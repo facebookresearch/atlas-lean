@@ -63,9 +63,9 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 INDEPENDENT DOMINATING SET has the instances and the well-formedness of GRAPH COLORING, and every
 graph on `n` vertices is `n`-colorable. So an instance `(n, E, K)` is well formed exactly when
-`(n, E, n)` is a yes-instance of GRAPH COLORING, whose certificates `gcCheck` checks. Sibling
-membership proofs for problems on the instances of GRAPH COLORING carry the same private glue
-(`reduce`, `reduce_decode`, `gc_complete`, `gc_sound`), which could become one shared lemma.
+`(n, E, n)` is a yes-instance of GRAPH COLORING, whose certificates `gcCheck` checks. Other
+membership proofs for problems on the instances of GRAPH COLORING carry the same private glue (here
+`reduce`, `reduce_decode`, `gc_complete` and `gc_sound`), which could become one shared lemma.
 -/
 
 -- The raw GRAPH COLORING instance `(n, E, n)` of a raw instance `(n, E, K)`.
@@ -391,8 +391,8 @@ private def coverRaw (D e : List Bool) : Bool :=
 
 The countdown on `delimit j ++ xs` gives the number that `j` encodes minus the number of frames of
 `xs`, truncated at zero. It is adapted from the private countdown `walk` of `FrameLoop.lean`
-(`Cslib.Complexity.PolynomialEncoding.FrameLoop`), which `frameAt` uses there. Sibling membership
-proofs that compare a count of entries with a binary number carry the same private glue, which could
+(`Cslib.Complexity.PolynomialEncoding.FrameLoop`), which `frameAt` uses there. Other membership
+proofs that compare a count of entries with a binary number need the same kind of glue, which could
 become one shared lemma.
 -/
 
