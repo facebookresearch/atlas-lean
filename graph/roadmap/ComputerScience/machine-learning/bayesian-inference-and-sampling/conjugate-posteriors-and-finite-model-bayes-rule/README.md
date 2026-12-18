@@ -6,3 +6,4 @@
 - [Dirichlet posterior of the shared law as a Bayes posterior](posterior-shared-seq-law-bayes-posterior.md)
 - [Finite-model weights are the kernel posterior](post-weight-eq-bayes-posterior.md)
 - [The Beta posterior mean is Bayes optimal for binomial counts](is-bayes-estimator-binomial-beta-posteri.md)
+- [Hardy–Weinberg genotype prior](hardy-weinberg-genotype-prior.md)
