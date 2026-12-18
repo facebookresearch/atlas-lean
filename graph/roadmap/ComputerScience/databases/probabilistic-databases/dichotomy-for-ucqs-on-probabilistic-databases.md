@@ -18,7 +18,7 @@ The remaining prerequisites are lineage equivalence and the construction of a ra
 - [Tuple-independent probabilistic databases and query probability](tuple-independent-probabilistic-databases.md)
 - [$\#P$-complete functions](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-pcomplete.md)
 - [The complexity class P](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
-- [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
+- [Positive existential calculus equals unions of conjunctive queries and SPJRU](../relational-calculus/positive-existential-calculus-equals-unions-of-conjunctive-queries.md)
 - [Ranked queries](ranked-queries.md)
 - [Separator variables for Boolean queries](separator-variables.md)
 - [Immediately unsafe queries](immediately-unsafe-queries.md)
