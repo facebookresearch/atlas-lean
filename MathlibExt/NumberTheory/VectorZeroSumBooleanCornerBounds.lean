@@ -29,6 +29,8 @@ open Finset
 Let $n\ge2$ and $d\ge1$. Take $n-1$ copies of each of the $2^d$ Boolean corners in
 $(\mathbb Z/n\mathbb Z)^d$. No selection of $n$ distinct positions sums to zero.
 Conversely, every sequence of length greater than $n^d(n-1)$ has such a selection.
+The hypothesis $d\ge1$ follows the source, where $d$ is a positive integer; the proof does
+not use it.
 
 Source: P. L. Clark, [*Number Theory: A Contemporary Introduction*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf),
 Chapter 15, §1.3, p. 191, gives the corner construction and attributes the upper bound
