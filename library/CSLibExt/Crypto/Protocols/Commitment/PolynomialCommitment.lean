@@ -78,7 +78,11 @@ witnesses in `W`, at one value of the security parameter `κ` and of the degree 
 `Open(PK, C, φ, d)` returns `φ` together with `d`, so it is not a separate field: a full opening
 is the pair `(φ, d)`. `κ` and `t` are not arguments: a scheme for each value of them is a family
 of these structures. Commitment and witness creation may be randomized, and the two verifiers are
-deterministic. Correctness is the separate `PolynomialCommitmentScheme.Correct`.
+deterministic. `commit`, `verifyPoly` and `createWitness` take every polynomial, whatever its
+degree: the degree bound `t` enters only through correctness
+(`PolynomialCommitmentScheme.Correct`, which constrains the honest algorithms on polynomials of
+degree at most `t`) and through the random polynomial of the hiding experiment (`hidingGame`).
+The binding experiments restrict no degree.
 
 Source: [A. Kate, G. M. Zaverucha and I. Goldberg, *Constant-size commitments to polynomials and
 their applications* (§3.1)][kate2010constant] and its extended version [A. Kate,
@@ -152,7 +156,8 @@ variable [DecidableEq F]
 
 /-- **The polynomial-binding experiment** for the scheme `S`: `(PK, SK) ← setup`, `r ← A.coins`,
 and the experiment outputs `1` when `A.run PK r = (C, (φ, d), (φ', d'))` opens `C` to two
-different polynomials (`PolyBindingWin`). The adversary sees only the public key.
+different polynomials (`PolyBindingWin`). The adversary sees only the public key. The two
+polynomials may have any degree: no degree bound enters the experiment.
 
 Source: [A. Kate, G. M. Zaverucha and I. Goldberg, *Constant-size commitments to polynomials and
 their applications* (§3.1, Definition 5, polynomial binding)][kate2010constant] and [A. Kate,
@@ -233,7 +238,11 @@ classes `AdmPoly` and `AdmEval` of admissible adversary families (with coin type
   (`evalBindingAdvantage`).
 
 The admissible classes stand for the efficient adversaries; the statement is vacuous for a class
-with no member. A constant `t` gives a fixed degree bound.
+with no member. A constant `t` gives a fixed degree bound. The degree bound `t κ` enters only the
+correctness clause, which constrains the honest algorithms; the binding experiments restrict no
+degree. This predicate does not include hiding: `PolynomialCommitmentScheme.ComputationallyHiding`
+and `PolynomialCommitmentScheme.UnconditionallyHiding` are separate predicates about the
+experiment `hidingGame`.
 
 Source: [A. Kate, G. M. Zaverucha and I. Goldberg, *Constant-size commitments to polynomials and
 their applications* (§3.1, Definition 5)][kate2010constant] and [A. Kate, G. M. Zaverucha and
@@ -297,8 +306,9 @@ and I. Goldberg, *Polynomial commitments* (§3.1, Definition 3.1, p. 6)][kate201
 state hiding in words for `deg φ` accepted evaluations of a random polynomial. The experiment is
 this definition's reading of it: the uniform law on the polynomials of degree at most `t`, the
 choice of the indices by the adversary after it sees `PK` and `C`, the loss of the adversary when it
-asks for more than `deg φ` evaluations, and evaluations produced by `createWitness`, which
-`verifyEval` accepts when `S` is correct. -/
+asks for more than `deg φ` evaluations, and evaluations produced by `createWitness`. The
+experiment does not run `verifyEval` on these evaluations: that they are accepted follows from
+`S.Correct t` (the random polynomial has degree at most `t`), not from a check in the experiment. -/
 noncomputable def hidingGame (S : PolynomialCommitmentScheme F PK SK C D W) (t : ℕ)
     (A : HidingAdversary PK C F W R) : PMF Bool :=
   S.setup.bind fun k => (uniformPolynomial t).bind fun φ => (S.commit k.1 φ).bind fun cd =>
@@ -321,7 +331,9 @@ noncomputable def hidingAdvantage (S : PolynomialCommitmentScheme F PK SK C D W)
 **unconditionally hiding** when every hiding adversary, with no bound on its computation and coins
 in any type of the universe `u`, has hiding advantage at most `1 / |F|`, the probability of
 guessing the value at one index of the random polynomial, which is uniform on `F`, without any
-information.
+information. The bound is on the success probability over the whole experiment `hidingGame`; the
+predicate does not state that each answered transcript reveals nothing about the values at the
+unqueried indices.
 
 Source: [A. Kate, G. M. Zaverucha and I. Goldberg, *Constant-size commitments to polynomials and
 their applications* (§3.1, Definition 5, unconditional hiding)][kate2010constant] and [A. Kate,
@@ -343,12 +355,19 @@ admissible family has a negligible hiding advantage (`hidingAdvantage`,
 `Cslib.Crypto.Framework.NegligibleAdv`) as a function of `κ`. The class stands for the efficient
 adversaries; the statement is vacuous for a class with no member.
 
+The predicate bounds the raw success probability in `hidingGame`, not its excess over the success
+probability `1 / |F κ|` of a guess that uses no information. It is meant for fields that grow with
+the security parameter, so that `1 / |F κ|` is negligible in `κ`, and for a class of efficient
+adversaries; in the source's constructions the field is `ℤ/pℤ` for the prime order `p` of groups
+providing `κ`-bit security. It does not cover every convention for computational hiding.
+
 Source: [A. Kate, G. M. Zaverucha and I. Goldberg, *Constant-size commitments to polynomials and
 their applications* (§3.1, Definition 5, computational hiding)][kate2010constant] and [A. Kate,
 G. M. Zaverucha and I. Goldberg, *Polynomial commitments* (§3.1, Definition 3.1,
 p. 6)][kate2010polynomial], where no adversary can determine the value at an unqueried index with
-non-negligible probability. The experiment (`hidingGame`) and the admissible class as a parameter
-are this definition's conventions. -/
+non-negligible probability; their constructions take groups of prime order `p` providing `κ`-bit
+security (§3.2; p. 6 of the extended version). The experiment (`hidingGame`), the bound on the raw
+success probability and the admissible class as a parameter are this definition's conventions. -/
 def PolynomialCommitmentScheme.ComputationallyHiding {F PK SK C D W R : ℕ → Type*}
     [∀ κ, Field (F κ)] [∀ κ, Fintype (F κ)] [∀ κ, DecidableEq (F κ)]
     (S : (κ : ℕ) → PolynomialCommitmentScheme (F κ) (PK κ) (SK κ) (C κ) (D κ) (W κ))

@@ -18,7 +18,7 @@ public import Mathlib.Algebra.Field.ZMod
 scheme `plain F` over every semiring `F` with decidable equality. It is correct for every degree
 bound, including `t = 0`, and both binding advantages are `0` for every adversary, so the family
 that uses it at every security parameter is a secure polynomial commitment scheme against all
-adversary families: `IsSecure` is satisfiable.
+adversary families with coins in `Unit`: `IsSecure` is satisfiable.
 
 **Hiding is not implied.** The commitment of the plain scheme reveals the polynomial. An adversary
 that asks for no evaluation and reads the value at `0` off the commitment wins the hiding
@@ -86,7 +86,8 @@ theorem evalBindingAdvantage_plain {R : Type} (A : EvalBindingAdversary Unit F F
   simp [evalBindingAdvantage, this, winProb]
 
 /-- **Non-vacuity of `IsSecure`**: the plain scheme at every security parameter, with any degree
-bounds, is a secure polynomial commitment scheme against all adversary families. -/
+bounds, is a secure polynomial commitment scheme against all adversary families whose coin types
+are `Unit` (both coin-type families are fixed to `Unit` here). -/
 theorem plain_isSecure (t : ℕ → ℕ) :
     PolynomialCommitmentScheme.IsSecure (F := fun _ => F) (R := fun _ => Unit)
       (R' := fun _ => Unit) (fun _ => plain F) t (fun _ => True) (fun _ => True) := by
