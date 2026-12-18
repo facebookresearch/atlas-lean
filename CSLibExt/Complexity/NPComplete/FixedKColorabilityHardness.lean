@@ -593,14 +593,9 @@ private theorem pair_step (m : ℕ) (c u v : ℕ) (acc g : List Bool) (w : Bool)
   simp only [ASite.val, ASite.src, Src.val]
   omega
 
-private theorem bitEncode_cons (p q : ℕ) (l : List (ℕ × ℕ)) :
-    bitEncode ((p, q) :: l) = pairBits p q ++ bitEncode l := rfl
-
 private theorem bitEncode_append (l₁ l₂ : List (ℕ × ℕ)) :
     bitEncode (l₁ ++ l₂) = bitEncode l₁ ++ bitEncode l₂ := by
-  change ((l₁ ++ l₂).map bitEncode |>.map delimit).flatten =
-    (l₁.map bitEncode |>.map delimit).flatten ++ (l₂.map bitEncode |>.map delimit).flatten
-  simp
+  simp only [DenseSAT.Converter.bitEncode_eq_flatMap, List.flatMap_append]
 
 -- The inner loop: the apex edges `(c, v - 1), …, (c, 0)`, then the vertex counter is incremented.
 private theorem inner_run (m c u : ℕ) (g : List Bool) :
@@ -619,7 +614,9 @@ private theorem inner_run (m c u : ℕ) (g : List Bool) :
     obtain ⟨w₂, r₂⟩ := inner_run m c u g v ((pairBits c v).reverse ++ acc) w₁
     have e : (bitEncode (row c v)).reverse ++ ((pairBits c v).reverse ++ acc) =
         (bitEncode (row c (v + 1))).reverse ++ acc := by
-      rw [row, bitEncode_cons]; simp
+      rw [row, DenseSAT.Converter.bitEncode_cons]
+      change _ = (pairBits c v ++ bitEncode (row c v)).reverse ++ acc
+      simp
     rw [e] at r₂
     refine ⟨w₂, (r₁.trans r₂).mono ?_⟩
     nlinarith
@@ -1046,8 +1043,9 @@ private theorem row_bits_le (a : ℕ) :
   | 0 => by simp [row]; rfl
   | v + 1 => by
     have ih := row_bits_le a v
-    rw [row, bitEncode_cons, List.length_append]
+    rw [row, DenseSAT.Converter.bitEncode_cons, List.length_append]
     have := pairBits_length_le a v
+    change (pairBits a v).length + _ ≤ _
     nlinarith
 
 private theorem apex_bits_le :
