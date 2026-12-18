@@ -8,23 +8,29 @@ Neither top component is assumed to preserve $I$.
 
 ## Depends on
 
+
 - [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
 - [Extending a fixed sequence and integrating a derivation](integrals-of-sequences.md)
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Logarithmic subgroups and integrable first-component submodules](integrable-submodules.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [The no-leap condition at nonpower lengths below a bound](nonpower-logarithmic-integrability.md)
 
 ## Proof depends on
+
 
 - [Series maps and the group law for higher derivations](composition.md)
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Extending a fixed sequence and integrating a derivation](integrals-of-sequences.md)
+- [The largest exponent below the extraction length](exponent-below-extraction-length.md)
+- [The next spaced length reaches past the extraction index](truncation-bound-off-multiples.md)
+- [Top-component control under logarithmic right composition](top-component-under-log-composition.md)
 
 ## Expansion
 
-Use Hypothesis 3.7, not an unrestricted integrability assumption at powers of $p$. The proof inducts on $s$ and adjusts components away from multiples of $e$ by composing logarithmic correcting sequences. The index bounds and successive removal lemmas of §3 are needed to keep the error at the last index ideal-preserving.
+Induct on $s$ under Hypothesis 3.7. The case $e=1$ needs no correction; the base case $s=1$ uses the block-removal argument of Lemmas 3.10–3.11. For the inductive step, obtain logarithmic integrability to length $p^r$ for a first surviving component in degree $m$ by truncating to $mp^r<ep^s$ and applying the smaller-exponent case when $r>0$ (Lemma 3.15). Use the nonpower equalities only to pass from $p^r$ to $p^{r+1}-1$, not to $p^{r+1}$. Construct and truncate the signed, spaced correction (Lemmas 1.11–1.13, Definition 1.14, and Lemma 3.12): length $ep^s-1$ suffices when $e$ divides $m$, and the sharper bound permits length $ep^s$ otherwise. Account for the component-by-component removal on the truncation, first removing the earlier multiples of $e$ without changing the off-multiple block, then constructing corrections for that block (Lemmas 3.13 and 3.16–3.17). Use the coefficient rules for composition to combine those corrections at full length (Lemmas 1.16–1.19 and 3.18). Verify that each block removal leaves $D_e$ fixed and changes the top component only by a map preserving $I$. Finally, iterate the block removal and compress the sequence supported at multiples of $e$ using Lemma 1.12, carrying the accumulated top-component difference through the compression as in Theorem 3.14.
 
 ## Sources
 

@@ -1,6 +1,10 @@
 # Hasse–Schmidt integrability and leaps
 
 How far can an ordinary derivation be continued as the first coefficient of a multiplicative series map? Higher integrability records which first coefficients occur at each length. In prime characteristic the modules can shrink only at powers of the characteristic. This does not identify higher coefficients with iterates of the first one, or force every prescribed integral to extend another step.
+- [The no-leap condition at nonpower lengths below a bound](nonpower-logarithmic-integrability.md)
+- [The largest exponent below the extraction length](exponent-below-extraction-length.md)
+- [The next spaced length reaches past the extraction index](truncation-bound-off-multiples.md)
+- [Top-component control under logarithmic right composition](top-component-under-log-composition.md)
 
 ## Sequences and integrability
 
