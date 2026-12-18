@@ -8,7 +8,11 @@ Basic ($q$-) and multivariate extensions of creative telescoping: $q$-hypergeome
 - [q-Zeilberger creative telescoping algorithm and termination](q-zeilberger-creative-telescoping.md)
 - [q-WZ certificate for the q-Vandermonde central binomial identity](q-central-binomial-wz-certificate.md)
 - [q-Zeilberger certification of Schur's finite Rogers–Ramanujan polynomial identity](finite-rogers-ramanujan-q-wz-recurrence.md)
-- [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem.md)
+- [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem-statement.md)
+- [Proper hypergeometric terms in several summation variables](multivariate-proper-hypergeometric-term.md)
+- [Every multivariate proper hypergeometric term has a k-free recurrence](multivariate-sister-celine-existence.md)
+- [Telescoping certificates from the shift-operator remainder](multivariate-shift-remainder-decomposition.md)
+- [A recurrence for the multisum of an admissible term](multivariate-multisum-recurrence.md)
 - [Wegschaider's multivariate creative telescoping algorithm](wegschaider-multivariate-creative-telescoping.md)
 - [Creative telescoping certificate for Apéry's recurrence](apery-recurrence-creative-telescoping.md)
 
