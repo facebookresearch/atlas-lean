@@ -29,12 +29,12 @@ The map $\mathcal F:L^1(\mathbb T,m)\to c_0(\mathbb Z,\mathbb C)$ is bounded, co
 
 ## Expansion
 
-- Prove that $L^2(\mathbb T, m)$ is dense in $L^1(\mathbb T, m)$ (used without proof in Driver, 2003, proof of Lemma 28.12, p. 604).
-- Prove that a complex $L^1(\mathbb T, m)$ class $f$ with $\int_{\mathbb T} f g\, dm = 0$ for every continuous $g$ on $\mathbb T$ vanishes $m$-[almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) (Driver, 2003, Lemma 11.7, p. 263).
+- Prove that $L^2(\mathbb T, m)$ is dense in $L^1(\mathbb T, m)$ (stated without proof in Driver, 2003, proof of Lemma 28.12, p. 604).
+- Prove that a complex $L^1(\mathbb T, m)$ class $f$ with $\int_{\mathbb T} f g\, dm = 0$ for every continuous $g$ on $\mathbb T$ vanishes $m$-[almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) (Driver, 2003, Lemma 11.7, p. 263, for the circle with its normalized measure).
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=616), UC San Diego lecture notes, June 9, 2003, §28.1.1, Lemma 28.12, printed p. 603 and proof with (28.4), p. 604; normalized circle measure at the start of §28.1.1, p. 602.
+- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=616), UC San Diego lecture notes, June 9, 2003, §28.1.1, Lemma 28.12, printed p. 603 and proof with (28.4), p. 604; normalized circle measure at the start of §28.1.1, p. 602; §11, Lemma 11.7, p. 263.
 
 ## Related topics
 
