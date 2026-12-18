@@ -212,10 +212,11 @@ private theorem block_selector_binary_error_limit (θ : Weight) :
   simpa only [heq, add_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub hs
 
 /-- **A hidden copy-or-redraw switch gives an exact finite decoding plateau.**
-With probability $t$ the whole input word is copied; otherwise the output is sampled from
-an input-independent law $Q$. For $m>0$ equiprobable messages and $a>0$ words, the largest
-average success is $[t\min(m,a)+1-t]/m$, attained by deterministic encoding and decoding.
-Thus at one bit per binary symbol ($m=a=2^n$) the best error tends to $1-t$, not to one.
+With probability $\theta\in[0,1]$ the whole input word is copied; otherwise the output is
+sampled from an input-independent law $Q$. For $m>0$ equiprobable messages and $a>0$ words, the
+largest average success is $[\theta\min(m,a)+1-\theta]/m$, attained by deterministic encoding
+and decoding. Thus at one bit per binary symbol ($m=a=2^n$) the best error tends to $1-\theta$,
+which is below one when $\theta>0$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.18(b,d), (IV.5), p. 465, asks for a capacity converse
