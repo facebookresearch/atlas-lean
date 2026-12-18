@@ -14,7 +14,6 @@ public import MathlibExt.NumberTheory.SplitThueRecurrenceSplitThueRecurrenceRoot
 
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
-import all MathlibExt.NumberTheory.SplitThueRecurrenceSplitThueRecurrenceRootsGrowth
 
 /-!
 # Determinants of logarithms in a split Thue family
@@ -23,6 +22,9 @@ This module proves `MetaMathlibExt.splitThue_recurrence_logUnitDet_asymptotic`.
 -/
 
 namespace MetaMathlibExt
+
+open MetaMathlibExt.SplitThueRecurrence (pos_gamma_of_mem order_of_pair_eq gamma_ne_of_pair_ne
+  tendsto_G_div_pow tendsto_pair_div_pow tendsto_delta_div_pow exp_lower_of_tendsto)
 
 @[expose] public section
 
@@ -158,10 +160,9 @@ private theorem pair_base_top {d : ℕ} {γ : ℕ → ℝ} {δ : ℕ → ℂ}
     (hi : i ∈ Finset.Icc 1 (d - 2)) (hj : j = d - 1 ∨ j = d) :
     pair_base d γ δ i j = γ d := by
   have hi' := Finset.mem_Icc.mp hi
-  have hij : i ≠ j := by rcases hj with hj | hj <;> omega
   have hp : ({i, j} : Finset ℕ) ≠ {d - 1, d} := by
     intro heq
-    rcases order_of_pair_eq hij heq with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+    rcases order_of_pair_eq heq with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
   have hle : γ i ≤ γ (d - 1) := hmono.monotoneOn
     ⟨hi'.1, by omega⟩ ⟨by omega, le_rfl⟩ (by omega)
   have hjγ : γ j = γ d := by
@@ -209,7 +210,7 @@ private theorem log_offdiag_limits {d : ℕ} {G : ℕ → ℕ → ℤ}
     obtain ⟨L, hL, ht⟩ := tendsto_delta_div_pow hG hdom hd hγeq hceq hδ hδlt
     have hu : δ d ≠ 0 := norm_pos_iff.mp (lt_of_le_of_lt (norm_nonneg _) hδlt)
     rw [pair_base, ite_eq_left hp]
-    rcases order_of_pair_eq hij hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rcases order_of_pair_eq hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1] at hoff
       rw [h1, h2] at hlo ⊢
       exact log_offset_div_tendsto hu hL hc₀ ht hoff hlo
