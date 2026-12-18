@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Probability.Moments.Variance
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation
+public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepExplosionTimeMean
 
 /-!
 # Sweep duration and hitchhiking genealogy under dominance: the limit theorems
@@ -46,12 +47,11 @@ beneficial allele with dominance `h`, stated for solutions of the martingale pro
 * `fixationTime_dominant` (Theorem 3, item 2): for `h = 1`,
   `E_0[T*] - π^{3/2} / (2 √α) ~ 3 log α / (2α)`, and `V_0[T*] ~ c''' / α` for some `c''' > 0`.
 * `lineageBeneficialProb_recessive` (Theorem 2, equation (3.6)): for `h = 0` and recombination
-  rates with `ρ_α / √α → κ ∈ (0, ∞)`, the probability that a single lineage stays in the
-  beneficial background through the sweep is `~ E_0[e^{-κ √α T*}]`.
+  rates with `ρ_α / √α → κ ∈ (0, ∞)`, the probability that a single lineage is in the
+  beneficial background at the start of the sweep, given that it was sampled there at the end,
+  is `~ E_0[e^{-κ √α T*}]`.
 * `lineageBeneficialProb_incomplete` (Theorem 4, equation (4.5)): for `0 < h < 1` and
   `ρ_α log α / α → κ ∈ (0, ∞)`, the same probability tends to `e^{-κ / h}`.
-* `explosionTime_mean` (Lemma 6.3, equation (6.8)): the mean of `T_Y*` started at `0` equals
-  `4 c_cat / √π`.
 * `tendsto_sqrt_mul_fixationTime` (Lemma 6.3, equation (6.9)): for `h = 0`, `√α T*` converges
   in distribution to `T_Y*`.
 
@@ -60,6 +60,8 @@ beneficial allele with dominance `h`, stated for solutions of the martingale pro
 `measureReal_fixation_sweepDrift` (equation (6.2)) in
 `Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation`, and `fixationTime_moments`
 (equation (6.4)) in `Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMoments`.
+`explosionTime_mean` (Lemma 6.3, equation (6.8)), the mean `4 c_cat / √π` of `T_Y*` started at `0`,
+is proved in `Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepExplosionTimeMean`.
 
 Theorem 2's statement (3.7) on `n` lineages and Theorem 4's statement (4.6) on two lineages need
 the full structured coalescent along the path of `X*`; they are not stated here.
@@ -144,20 +146,5 @@ theorem_wanted lineageBeneficialProb_incomplete (h : ℝ) (hh : h ∈ Ioo (0 : �
     Tendsto (fun α => ∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
         (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) atTop
       (𝓝 (exp (-(κ / h))))
-
-/-- **Mean explosion time of the diffusion conditioned to explode.** For every sample space
-`Ω`, filtration `ℱ`, probability measure `μ` and process `Y` solving the martingale problem
-`IsExplodingSolution ℱ μ Y` with `Y 0 = 0` almost surely, the explosion time
-`T_Y* = explosionTime Y` is integrable and `E[T_Y*] = 4 c_cat / √π`, with
-`c_cat = Real.catalanConstant`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Lemma 6.3, equation (6.8). -/
-theorem_wanted explosionTime_mean (Ω : Type) [mΩ : MeasurableSpace Ω] (ℱ : Filtration ℝ≥0 mΩ)
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : ℝ≥0 → Ω → ℝ≥0∞)
-    (hY : IsExplodingSolution ℱ μ Y) (hY0 : ∀ᵐ ω ∂μ, Y 0 ω = 0) :
-    Integrable (fun ω => (explosionTime Y ω : ℝ)) μ ∧
-      ∫ ω, (explosionTime Y ω : ℝ) ∂μ = 4 * Real.catalanConstant / √π
 
 end WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted
