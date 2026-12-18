@@ -21,19 +21,15 @@ open scoped BigOperators
 open Real
 
 /-- **An interval-mass bound removes the shift in a polynomial threshold comparison.**
-Let $F,G$ be two real cumulative distribution functions. For every real threshold and
-every width $h>0$, suppose $F$ lies between the values of $G$ at thresholds shifted by
-$-h$ and $+h$, with additional vertical error $D/h^4$, where $D\ge0$. Suppose each
-half-open interval of length $h$ has reference mass at most $A h^{1/k}$ for a positive
-integer $k$ and $A\ge0$. Then the unshifted CDF error is uniformly bounded by
-$(A+1)D^{1/(4k+1)}$. Only the displayed sandwich and interval bounds on the functions
-are needed; a zero comparison budget forces the functions to agree.
+Let $F,G:\mathbb R\to\mathbb R$ be arbitrary functions, $k$ a positive integer, and
+$A\ge0$, $D\ge0$ real numbers. Suppose that for every real $u$ and every $h>0$,
+$G(u-h)-D/h^4\le F(u)\le G(u+h)+D/h^4$ and $G(u+h)-G(u)\le A h^{1/k}$. Then
+$|F(u)-G(u)|\le(A+1)D^{1/(4k+1)}$ for every real $u$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Theorem 11.71, p. 364, and the preceding Carbery–Wright estimate, p. 363.
-The book removes the shift for polynomial threshold distributions with an asymptotic error
-estimate. The abstract interval-bound formulation, explicit coefficient and zero-budget
-conclusion are proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Theorem 11.71, p. 364, and the
+preceding Carbery–Wright estimate, p. 363)][odonnell2021boolean]. The book removes the shift
+for distributions of polynomial threshold functions, with an asymptotic error estimate; this
+abstract lemma, with its explicit coefficient and the case $D=0$, is proved here. -/
 theorem unshifted_threshold_comparison (F G : ℝ → ℝ) (k : ℕ) (hk : 0 < k) (A D : ℝ)
     (hA : 0 ≤ A) (hD : 0 ≤ D)
     (shift : ∀ u h : ℝ, 0 < h → G (u-h)-D/h^4 ≤ F u ∧ F u ≤ G (u+h)+D/h^4)
