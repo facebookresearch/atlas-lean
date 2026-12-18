@@ -8,7 +8,7 @@ Think of the variables in the chosen set as part of the coefficients. The test a
 
 ## Statements
 
-- [When a variable is transcendental over the other variables](variable-outside-support.md)
+- [When a variable is transcendental over the other variables](variable-outside-support.md) — `MvPolynomial.transcendental_supported_X_iff`.
 
 ## In Mathlib
 

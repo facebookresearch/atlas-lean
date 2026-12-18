@@ -8,4 +8,4 @@ The coefficients for testing the new element may already involve the old entries
 
 ## Statements
 
-- [The one-element extension test](adjoining-one-more-element.md)
+- [The one-element extension test](adjoining-one-more-element.md) — `AlgebraicIndependent.option_iff_transcendental`.

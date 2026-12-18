@@ -8,7 +8,7 @@ With no variables available, evaluation only sends coefficients to the algebra.
 
 ## Statements
 
-- [The empty family tests the coefficient map](empty-family-test.md)
+- [The empty family tests the coefficient map](empty-family-test.md) — `algebraicIndependent_empty_type_iff`.
 
 ## In Mathlib
 
