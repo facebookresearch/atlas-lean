@@ -12,6 +12,9 @@ public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.ComputeDegree
+import Mathlib.Algebra.Polynomial.PartialFractions
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
 
 /-! # Three polynomial digits in a quadratic base -/
 
@@ -19,12 +22,16 @@ namespace MetaMathlibExt
 open Polynomial
 
 /-- **The three digits of a quintic in polynomial base $X^2+1$.**
-Over the reals, the low-to-high digits of $X^5+X^2-2$ are $X-3,1-2X,X$. Each successive
-quotient and remainder is specified, and no other triple of degree-less-than-two digits
-gives the same expansion.
+Over the reals, let $B=X^2+1$. Dividing $X^5+X^2-2$ by $B$ gives quotient $X^3-X+1$ and
+remainder $X-3$; dividing $X^3-X+1$ by $B$ gives quotient $X$ and remainder $1-2X$; dividing
+$X$ by $B$ gives quotient $0$ and remainder $X$. Moreover, for polynomials $u,v,w$ each of
+degree less than two (the zero polynomial included),
+$X^5+X^2-2=u+Bv+B^2w$ if and only if $u=X-3$, $v=1-2X$ and $w=X$.
 
 Source: K. Conrad, [*The division algorithm in Z and F[T]*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/divthmZF%5BT%5D.pdf),
-Theorem 5.2, p. 8, and Example 5.3, p. 9. -/
+Example 5.3, p. 9, for the three divisions. Uniqueness of the digits of degree less than two
+is proved here from the uniqueness of quotient and remainder in division by a monic
+polynomial. -/
 public theorem quadratic_polynomial_radix_three_digits :
     let B := (X : ℝ[X]) ^ 2 + 1; let F := (X : ℝ[X]) ^ 5 + X ^ 2 - 2
     let Q := (X : ℝ[X]) ^ 3 - X + 1
@@ -43,12 +50,20 @@ public theorem quadratic_polynomial_radix_three_digits :
     h _ (by compute_degree)⟩
   have K := div_modByMonic_unique 0 X M ⟨(by ring : X+B*0=X),h _ (by compute_degree)⟩
   refine ⟨A.1,A.2,J.1,J.2,K.1,K.2,?_⟩
-  intro u v w U V _; change (F=u+B*v+B^2*w) ↔ _
+  intro u v w U V W; change (F=u+B*v+B^2*w) ↔ _
   constructor
   · intro E
-    have E₁ := div_modByMonic_unique (f:=F) (v+B*w) u M ⟨by rw [E]; ring,D.symm ▸ U⟩
-    have E₂ := div_modByMonic_unique (f:=Q) w v M ⟨E₁.1.symm.trans A.1,D.symm ▸ V⟩
-    exact ⟨E₁.2.symm.trans A.2,E₂.2.symm.trans J.2,E₂.1.symm.trans J.1⟩
+    have hr₁ : ∀ i, ((![u, v, w] : Fin 3 → ℝ[X]) i).degree < B.degree := by
+      rw [D]; intro i; fin_cases i <;> assumption
+    have hr₂ : ∀ i, (![(X : ℝ[X]) - 3, 1 - 2 * X, X] i).degree < B.degree := by
+      intro i; fin_cases i <;> dsimp <;> exact h _ (by compute_degree)
+    have hf : 0 * B ^ 3 + ∑ i, (![u, v, w] : Fin 3 → ℝ[X]) i * B ^ i.1 =
+        0 * B ^ 3 + ∑ i, ![(X : ℝ[X]) - 3, 1 - 2 * X, X] i * B ^ i.1 := by
+      simp only [Fin.sum_univ_three]; dsimp
+      have E₀ : X - 3 + B * (1 - 2 * X) + B ^ 2 * X = F := by dsimp [B, F]; ring
+      linear_combination E₀ - E
+    have R := (quo_mul_pow_add_sum_rem_mul_pow_unique M hr₁ hr₂ hf).2
+    exact ⟨congrFun R 0, congrFun R 1, congrFun R 2⟩
   · rintro ⟨rfl,rfl,rfl⟩; dsimp [B,F]; ring
 
 end MetaMathlibExt
