@@ -12,7 +12,7 @@ For a single-step reaction ($\alpha_a+\alpha_c=1$), $R_{\mathrm{ct}}=RT/(nFj_0)$
 
 ## Remarks
 
-The source's claims beyond the statement above. For total current with complementary transfer coefficients, Bazant, *10.626 Electrochemical Energy Systems*, Lecture 13, §3A: “Ract (>0) is the constant resistance of the Faradaic reaction.”
+The source's claims beyond the statement above. For total current with complementary transfer coefficients, Bazant, *10.626 Electrochemical Energy Systems*, Lecture 13, §3A: Ract (>0) denotes the Faradaic reaction's constant resistance.
 
 ## Sources
 
