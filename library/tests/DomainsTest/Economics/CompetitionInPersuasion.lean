@@ -19,15 +19,16 @@ import Mathlib.Tactic.NormNum
 
 * Revealing facts: each signal is a set of facts, the outcome of a set of signals is the set of
   facts they reveal, ordered by inclusion, and every sender can reveal any facts. This environment
-  is Blackwell-connected, so every sender alone reaches every feasible outcome.
+  is Blackwell-connected, so, for finitely many senders, every sender alone reaches every feasible
+  outcome.
 * Own drugs: two firms can each reveal only the efficacy of its own drug. With the payoffs of the
   source's introductory example (a prisoner's dilemma), both firms revealing nothing is an
   equilibrium, and a Nash equilibrium of the firms' game, while revealing both efficacies is the
   unique collusive outcome, strictly more informative than that equilibrium outcome. The
   environment is not Blackwell-connected: neither firm alone reaches the outcome in which both
   efficacies are known.
-* Without a null signal, a Blackwell-connected environment can have an individually unreachable
-  feasible outcome.
+* When neither sender can choose a null signal, a Blackwell-connected environment can have an
+  individually unreachable feasible outcome.
 -/
 
 @[expose] public section
@@ -252,10 +253,10 @@ theorem not_holdsRegardlessOfPreferences_ownDrugs :
     hasUniqueCollusiveOutcome_ownDrugs.1 ⟨_, isEquilibrium_ownDrugs_empty, hout⟩
     (Set.empty_ssubset.mpr Set.univ_nonempty)
 
-/-! ### Without a null signal -/
+/-! ### Neither sender can choose a null signal -/
 
-/-- Two senders who must each reveal one fact of their own, with no null signal. The only profile
-reveals both facts. -/
+/-- Two senders who must each reveal one fact of their own, so that neither sender can choose a
+null signal, although revealing no facts is one. The only profile reveals both facts. -/
 def mustReveal : Environment (Fin 2) (Set (Fin 2)) (Set (Fin 2)) where
   outcome P := ⋃₀ P
   signals j := {{j}}
