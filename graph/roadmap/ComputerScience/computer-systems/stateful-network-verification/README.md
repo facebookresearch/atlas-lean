@@ -4,11 +4,12 @@ Networks of hosts and finite-state middleboxes exchanging packets over channels,
 
 - [Stateful networks of middleboxes](stateful-networks-of-middleboxes.md)
 - [Relation states and transitions of AMDL middleboxes](amdl-relation-effect-semantics.md)
-- [Safety of stateful networks is undecidable under reverting FIFO semantics](safety-of-reverting-fifo-networks-undecidable.md)
+- [Error reachability under ordered reverting semantics](ordered-reverting-error-reachability.md)
+- [Error reachability is undecidable for reverting AMDL networks with FIFO channels](reverting-amdl-fifo-error-reachability-undecidable.md)
 
 ## Packet order and resets
 
-Without resets, Alpernas et al. credit Velner et al. with undecidability for FIFO channels and EXPSPACE-completeness for unordered channels (Theorems 1 and 2(i)). Appendix B describes how one host and one middlebox with a self-loop suffice for undecidability of FIFO isolation without resets. For the reverting case the authors introduce a marker: the middlebox puts it on its loop and discards packets until it sees a marker. FIFO order puts the older packets ahead of the new marker. The reset step itself does not empty the channel.
+Without resets, Alpernas et al. credit Velner et al. with undecidability for FIFO channels and EXPSPACE-completeness for unordered channels (Theorems 1 and 2(i)). Appendix B describes how one host and one middlebox with a self-loop suffice for undecidability of FIFO isolation without resets. Safety remains undecidable when middleboxes may reset but channels stay FIFO (Theorem 2(ii)). For the reverting case the authors introduce a marker: the middlebox puts it on its loop and discards packets until it sees a marker. FIFO order puts the older packets ahead of the new marker. The reset step itself does not empty the channel.
 
 With both reordering and resets, the abstract interpretation of Alpernas et al. decides safety exactly. Its running time is polynomial in the numbers of hosts, middleboxes, channels and packets, with an exponential factor in the maximum number of distinct membership queries in one middlebox program (§§4.1–4.2). When this number can grow, checking that **no** error is reachable is coNP-hard (Theorem 2(iii), with the safety polarity of the reduction in Appendix B).
 
