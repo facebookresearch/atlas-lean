@@ -21,3 +21,6 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Mathematical phase retrieval and stability](phase-retrieval/README.md)
 - [Phase-retrieval recovery algorithms](phase-retrieval-algorithms/README.md)
 - [Hilbert and second-order Riesz multipliers](hilbert-and-second-order-riesz-multipliers/README.md)
+- [Character of the second degree](second-degree-character.md)
+- [Symmetric morphism associated to a second-degree character](associated-symmetric-morphism.md)
+- [Coordinate criterion for center-fixing Heisenberg automorphisms](heisenberg-center-fixing-automorphisms.md)
