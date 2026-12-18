@@ -18,3 +18,7 @@
 - [Witness in Level](witness-in-level.md)
 - [Witness free Vars](witness-free-vars.md)
 - [Strict language separation for iterated bindings](witness-language-separation.md)
+- [Data, expression, and combined model-checking complexity](model-checking-complexity-measures.md)
+- [Polynomial-time evaluation of a fixed first-order sentence](fixed-fo-sentence-polynomial-time.md)
+- [Constant-depth circuits for fixed first-order sentences](fo-data-complexity-nonuniform-ac0.md)
+- [Quantified Boolean truth on a fixed two-element structure](qbf-on-a-two-element-structure.md)
