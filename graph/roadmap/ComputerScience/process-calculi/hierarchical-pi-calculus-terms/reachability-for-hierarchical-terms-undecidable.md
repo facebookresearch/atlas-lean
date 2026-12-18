@@ -11,13 +11,18 @@ Reachability of a given term remains undecidable for hierarchical π-calculus te
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [π-calculus processes for Minsky instructions](../calculus/minsky-instruction-processes.md)
+- [A reset leaves the old counter tokens behind](../calculus/minsky-counter-reset-residue.md)
 
 ## Expansion
 
-The reduction is from reachability of Minsky (two-counter) machines, through a *weak* encoding: not every run of the encoded term represents a real run of the machine. Reachability of an exact target term, unlike coverability, distinguishes the reachable terms that encode reachable configurations from the others, so the machine reaches its target configuration iff the encoding reaches the corresponding term. The encoding is typably hierarchical: it is typable in the source's type system for hierarchical terms (Section 4), so reachability stays undecidable for typably hierarchical terms. A good expansion states that type system on a page of its own and links it here, together with a page for the undecidability of reachability for Minsky machines in the form the reduction uses.
+State the undecidability of two-counter Minsky configuration reachability for the instruction and input conventions used in the reduction. Define the full encoding of a machine configuration, including its instruction processes, counter servers, pointers, and current instruction signal. Prove that each genuine machine run reaches the corresponding clean encoding and, conversely, that reaching a term structurally congruent to a clean target encoding implies that the machine reaches the target configuration. For the converse, a decrement command issued at zero must be shown to stall the simulation, and a reset command issued at a positive counter value must be shown to prevent any subsequent match with a clean target because of the private residue.
 
-The result separates the fragment from models such as Petri nets, whose reachability is decidable, and from $\mathrm{CCS}^!$, which is contained in it and has decidable reachability. Coverability (reaching a term into which a given query embeds) is decidable for depth-bounded and hence for hierarchical terms, which suffices for many safety properties.
+State the hierarchical type system of Section 4 and verify that the initial encoding has a typing derivation in a safe environment and is shaped by the same finite hierarchy, so that the soundness result applies. This establishes undecidability even with the initial process restricted to typably hierarchical terms.
+
+For comparison, ordinary Petri nets have decidable reachability, and $\mathrm{CCS}^!$ (CCS with replication) embeds in the typably hierarchical fragment while retaining decidable reachability. Coverability asks whether a reachable term embeds a given query, rather than whether it matches the query up to structural congruence. Decidability of coverability for depth-bounded terms yields decidability for hierarchical terms because every hierarchical term is depth-bounded. In particular, coverability decides safety properties that prohibit a specified pattern from embedding in any reachable term.
 
 ## Sources
 
