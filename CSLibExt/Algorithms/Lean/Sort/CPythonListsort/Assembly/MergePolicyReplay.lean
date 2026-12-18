@@ -392,6 +392,20 @@ theorem replayPolicyEventsFrom_append_eq_some_iff
   | none => simp
   | some middle => simp
 
+/-- Success over a nonempty trace exposes the forest after its first event:
+the first event applies successfully and the remaining events replay from the
+resulting forest. -/
+private theorem replayPolicyEventsFrom_cons_eq_some_iff
+    (input : RunSpan) (forest result : List SpannedMergeTree)
+    (event : PolicyEvent) (events : List PolicyEvent) :
+    replayPolicyEventsFrom? input forest (event :: events) = some result ↔
+      ∃ middle,
+        applyPolicyEvent? input forest event = some middle ∧
+          replayPolicyEventsFrom? input middle events = some result := by
+  change (applyPolicyEvent? input forest event).bind
+      (fun middle => replayPolicyEventsFrom? input middle events) = some result ↔ _
+  exact Option.bind_eq_some_iff
+
 /-- Every formed-run observation accepted by a successful replay satisfies
 the exact adaptive-minrun branch equation recorded in that observation.  This
 exports the arithmetic check performed by `applyPolicyEvent?`; downstream
@@ -404,22 +418,17 @@ theorem replayPolicyEventsFrom_formedLengthRelation
   induction events generalizing initial with
   | nil => simp
   | cons event events ih =>
-      simp only [replayPolicyEventsFrom?] at hreplay
-      cases hstep : applyPolicyEvent? input initial event with
-      | none => simp [hstep] at hreplay
-      | some middle =>
-          rw [hstep] at hreplay
-          intro push hpush
-          simp only [List.mem_cons] at hpush
-          rcases hpush with hhead | htail
-          · cases event with
-            | formed observed =>
-                cases hhead
-                exact
-                  ((applyPolicyEvent_formed_eq_some_iff input initial middle
-                    push).mp hstep).1.2.2.2.2.2
-            | merge observed => contradiction
-          · exact ih hreplay push htail
+      obtain ⟨middle, hstep, hrest⟩ :=
+        (replayPolicyEventsFrom_cons_eq_some_iff input initial result event
+          events).mp hreplay
+      intro push hpush
+      simp only [List.mem_cons] at hpush
+      rcases hpush with hhead | htail
+      · cases hhead
+        exact
+          ((applyPolicyEvent_formed_eq_some_iff input initial middle
+            push).mp hstep).1.2.2.2.2.2
+      · exact ih hrest push htail
 
 /-- Complete replay from the empty forest inherits the same per-event
 adaptive-minrun equation. -/
@@ -535,6 +544,25 @@ private theorem forestMergeCost_merge_splice
   simp [forestMergeCost, SpannedMergeTree.merge, MergeTree.mergeCost]
   omega
 
+/-- A successful merge event splices one merged node in place of two adjacent
+roots: the forest is `before ++ left :: right :: after`, the two roots have the
+recorded spans, those spans are adjacent, and the result is
+`before ++ merge power left right :: after` with the replayed boundary power. -/
+private theorem applyPolicyEvent_merge_splice
+    {input : RunSpan} {forest result : List SpannedMergeTree}
+    {event : LogicalMergeEvent}
+    (hreplay : applyPolicyEvent? input forest (.merge event) = some result) :
+    ∃ before after left right,
+      forest = before ++ left :: right :: after ∧
+      left.span = event.left ∧ right.span = event.right ∧
+      event.left.Adjacent event.right ∧
+      result = before ++ SpannedMergeTree.merge
+        (replayBoundaryPower input event.left event.right) left right :: after := by
+  obtain ⟨left, right, hleft, hright, hchecks⟩ :=
+    (applyPolicyEvent_merge_eq_some_iff input forest result event).mp hreplay
+  exact ⟨forest.take event.index, forest.drop (event.index + 2), left, right,
+    replay_merge_decomposition hleft hright, hchecks⟩
+
 theorem applyPolicyEvent_runLengths
     {input : RunSpan} {forest result : List SpannedMergeTree}
     {event : PolicyEvent}
@@ -543,22 +571,15 @@ theorem applyPolicyEvent_runLengths
       forestRunLengths forest ++ PolicyEvent.formedLengths [event] := by
   cases event with
   | formed push =>
-      simp only [applyPolicyEvent?] at hreplay
-      split at hreplay
-      · have hresult := Option.some.inj hreplay
-        subst result
-        exact forestRunLengths_append_leaf forest push.run
-      · simp at hreplay
+      obtain ⟨_, rfl⟩ :=
+        (applyPolicyEvent_formed_eq_some_iff input forest result push).mp hreplay
+      exact forestRunLengths_append_leaf forest push.run
   | merge event =>
-      rcases (applyPolicyEvent_merge_eq_some_iff input forest result event).mp
-          hreplay with
-        ⟨left, right, hleft, hright, _, _, _, hresult⟩
-      subst result
+      obtain ⟨before, after, left, right, rfl, _, _, _, rfl⟩ :=
+        applyPolicyEvent_merge_splice hreplay
       rw [forestRunLengths_merge_splice]
       simp only [PolicyEvent.formedLengths_merge,
         PolicyEvent.formedLengths_nil, List.append_nil]
-      exact congrArg forestRunLengths
-        (replay_merge_decomposition hleft hright).symm
 
 theorem applyPolicyEvent_cost
     {input : RunSpan} {forest result : List SpannedMergeTree}
@@ -569,33 +590,15 @@ theorem applyPolicyEvent_cost
       forestMergeCost forest + PolicyEvent.logicalMergeCost [event] := by
   cases event with
   | formed push =>
-      simp only [applyPolicyEvent?] at hreplay
-      split at hreplay
-      · have hresult := Option.some.inj hreplay
-        subst result
-        exact forestMergeCost_append_leaf forest push.run
-      · simp at hreplay
+      obtain ⟨_, rfl⟩ :=
+        (applyPolicyEvent_formed_eq_some_iff input forest result push).mp hreplay
+      exact forestMergeCost_append_leaf forest push.run
   | merge event =>
-      rcases (applyPolicyEvent_merge_eq_some_iff input forest result event).mp
-          hreplay with
-        ⟨left, right, hleft, hright, hleftSpan, hrightSpan, _, hresult⟩
-      subst result
-      rcases List.getElem?_eq_some_iff.mp hleft with
-        ⟨hleftBound, hleftEq⟩
-      rcases List.getElem?_eq_some_iff.mp hright with
-        ⟨hrightBound, hrightEq⟩
-      have hleftMem : left ∈ forest :=
-        List.mem_iff_getElem.mpr
-          ⟨event.index, hleftBound, hleftEq⟩
-      have hrightMem : right ∈ forest :=
-        List.mem_iff_getElem.mpr
-          ⟨event.index + 1, hrightBound, hrightEq⟩
-      have hleftValid := (hinv.1 left hleftMem).1
-      have hrightValid := (hinv.1 right hrightMem).1
+      obtain ⟨before, after, left, right, rfl, hleftSpan, hrightSpan, _, rfl⟩ :=
+        applyPolicyEvent_merge_splice hreplay
+      have hleftValid := (hinv.1 left (by simp)).1
+      have hrightValid := (hinv.1 right (by simp)).1
       rw [forestMergeCost_merge_splice]
-      have hdecompCost := congrArg forestMergeCost
-        (replay_merge_decomposition hleft hright)
-      rw [← hdecompCost]
       simp only [PolicyEvent.logicalMergeCost_merge,
         PolicyEvent.logicalMergeCost_nil, Nat.add_zero]
       simp only [SpannedMergeTree.Valid] at hleftValid hrightValid
@@ -761,20 +764,13 @@ theorem applyPolicyEvent_preserves_inv
     PolicyForestInv input result := by
   cases event with
   | formed push =>
-      simp only [applyPolicyEvent?] at hreplay
-      split at hreplay
-      · rename_i hvalid
-        simp only [Option.some.injEq] at hreplay
-        subst result
-        exact policyForestInv_append_leaf hinv hvalid
-      · simp at hreplay
+      obtain ⟨hvalid, rfl⟩ :=
+        (applyPolicyEvent_formed_eq_some_iff input forest result push).mp hreplay
+      exact policyForestInv_append_leaf hinv hvalid
   | merge event =>
-      rcases (applyPolicyEvent_merge_eq_some_iff input forest result event).mp
-          hreplay with
-        ⟨left, right, hleft, hright, hleftSpan, hrightSpan,
-          heventAdjacent, hresult⟩
-      subst result
-      rw [replay_merge_decomposition hleft hright] at hinv
+      obtain ⟨before, after, left, right, rfl, hleftSpan, hrightSpan,
+          heventAdjacent, rfl⟩ :=
+        applyPolicyEvent_merge_splice hreplay
       have hactual : left.span.Adjacent right.span := by
         rw [hleftSpan, hrightSpan]
         exact heventAdjacent
@@ -794,15 +790,11 @@ theorem replayPolicyEventsFrom_runLengths
       subst result
       simp
   | cons event events ih =>
-      simp only [replayPolicyEventsFrom?] at hreplay
-      cases hstep : applyPolicyEvent? input initial event with
-      | none => simp [hstep] at hreplay
-      | some middle =>
-          rw [hstep] at hreplay
-          have hfirst := applyPolicyEvent_runLengths hstep
-          have hrest := ih hreplay
-          rw [hrest, hfirst]
-          cases event <;> simp [List.append_assoc]
+      obtain ⟨middle, hstep, hrest⟩ :=
+        (replayPolicyEventsFrom_cons_eq_some_iff input initial result event
+          events).mp hreplay
+      rw [ih hrest, applyPolicyEvent_runLengths hstep]
+      cases event <;> simp [List.append_assoc]
 
 theorem replayPolicyEventsFrom_preserves_inv
     {input : RunSpan} {initial result : List SpannedMergeTree}
@@ -816,12 +808,10 @@ theorem replayPolicyEventsFrom_preserves_inv
       subst result
       exact hinv
   | cons event events ih =>
-      simp only [replayPolicyEventsFrom?] at hreplay
-      cases hstep : applyPolicyEvent? input initial event with
-      | none => simp [hstep] at hreplay
-      | some middle =>
-          rw [hstep] at hreplay
-          exact ih (applyPolicyEvent_preserves_inv hinv hstep) hreplay
+      obtain ⟨middle, hstep, hrest⟩ :=
+        (replayPolicyEventsFrom_cons_eq_some_iff input initial result event
+          events).mp hreplay
+      exact ih (applyPolicyEvent_preserves_inv hinv hstep) hrest
 
 theorem replayPolicyEventsFrom_cost
     {input : RunSpan} {initial result : List SpannedMergeTree}
@@ -836,17 +826,13 @@ theorem replayPolicyEventsFrom_cost
       subst result
       simp
   | cons event events ih =>
-      simp only [replayPolicyEventsFrom?] at hreplay
-      cases hstep : applyPolicyEvent? input initial event with
-      | none => simp [hstep] at hreplay
-      | some middle =>
-          rw [hstep] at hreplay
-          have hmiddle := applyPolicyEvent_preserves_inv hinv hstep
-          have hfirst := applyPolicyEvent_cost hinv hstep
-          have hrest := ih hmiddle hreplay
-          rw [hrest, hfirst]
-          cases event <;> simp
-          omega
+      obtain ⟨middle, hstep, hrest⟩ :=
+        (replayPolicyEventsFrom_cons_eq_some_iff input initial result event
+          events).mp hreplay
+      have hmiddle := applyPolicyEvent_preserves_inv hinv hstep
+      rw [ih hmiddle hrest, applyPolicyEvent_cost hinv hstep]
+      cases event <;> simp
+      omega
 
 @[simp]
 theorem policyForestInv_empty (input : RunSpan) :

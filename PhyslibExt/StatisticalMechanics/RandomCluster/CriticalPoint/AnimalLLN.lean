@@ -91,13 +91,20 @@ lemma greedyAnimalValue_nonneg {w : V → ℝ} (hw : ∀ v, 0 ≤ w v) (o : V) (
     exact Finset.sum_nonneg (fun v _ => hw v)
   · exact le_refl 0
 
+/-- On a finite vertex type `V` with decidable equality, if `S ∈ animalsLE o n`
+  (equivalently, `o ∈ S` and `S.card ≤ n`), then the total weight of `S` is at most
+  `greedyAnimalValue w o n`. -/
+private lemma sum_le_greedyAnimalValue (w : V → ℝ) {o : V} {n : ℕ} {S : Finset V}
+    (hS : S ∈ animalsLE o n) : ∑ v ∈ S, w v ≤ greedyAnimalValue w o n := by
+  rw [greedyAnimalValue, dite_eq_left ⟨S, hS⟩]
+  exact Finset.le_sup' (fun S => ∑ v ∈ S, w v) hS
+
 lemma greedyAnimalValue_ge_root {w : V → ℝ} (o : V) {n : ℕ} (hn : 1 ≤ n) :
     w o ≤ greedyAnimalValue w o n := by
-  rw [greedyAnimalValue, dite_eq_left (animalsLE_nonempty o hn)]
   have hmem : ({o} : Finset V) ∈ animalsLE o n := by
     rw [mem_animalsLE]; exact ⟨mem_singleton_self o, by simpa using hn⟩
   calc w o = ∑ v ∈ ({o} : Finset V), w v := by simp
-    _ ≤ _ := Finset.le_sup' (fun S => ∑ v ∈ S, w v) hmem
+    _ ≤ _ := sum_le_greedyAnimalValue w hmem
 
 lemma greedyAnimalValue_mono {w : V → ℝ} (hw : ∀ v, 0 ≤ w v) (o : V) {m n : ℕ}
     (hmn : m ≤ n) : greedyAnimalValue w o m ≤ greedyAnimalValue w o n := by
@@ -105,8 +112,7 @@ lemma greedyAnimalValue_mono {w : V → ℝ} (hw : ∀ v, 0 ≤ w v) (o : V) {m 
   split
   · rename_i hm
     refine Finset.sup'_le hm _ (fun S hS => ?_)
-    rw [greedyAnimalValue, dite_eq_left (hm.mono (animalsLE_mono o hmn))]
-    exact Finset.le_sup' (fun S => ∑ v ∈ S, w v) (animalsLE_mono o hmn hS)
+    exact sum_le_greedyAnimalValue w (animalsLE_mono o hmn hS)
   · exact greedyAnimalValue_nonneg hw o n
 
 lemma greedyAnimalValue_le_card_mul {w : V → ℝ} {M : ℝ} (hM : ∀ v, w v ≤ M)
@@ -157,12 +163,8 @@ lemma greedyAnimalValue_split {w : V → ℝ} (hw : ∀ v, 0 ≤ w v) (o : V) (m
     rw [mem_animalsLE]; exact ⟨by rw [hA]; exact mem_insert_self _ _, hAcard⟩
   have hBanimal : B ∈ animalsLE o (n + 1) := by
     rw [mem_animalsLE]; exact ⟨by rw [hB]; exact mem_insert_self _ _, hBcard⟩
-  have hgA : ∑ v ∈ A, w v ≤ greedyAnimalValue w o (m + 1) := by
-    rw [greedyAnimalValue, dite_eq_left (animalsLE_nonempty o (by omega))]
-    exact Finset.le_sup' (fun S => ∑ v ∈ S, w v) hAanimal
-  have hgB : ∑ v ∈ B, w v ≤ greedyAnimalValue w o (n + 1) := by
-    rw [greedyAnimalValue, dite_eq_left (animalsLE_nonempty o (by omega))]
-    exact Finset.le_sup' (fun S => ∑ v ∈ S, w v) hBanimal
+  have hgA := sum_le_greedyAnimalValue w hAanimal
+  have hgB := sum_le_greedyAnimalValue w hBanimal
   calc ∑ v ∈ S, w v = w o + (∑ v ∈ P, w v + ∑ v ∈ Q, w v) := by rw [hsumS, hsumPQ]
     _ ≤ (w o + ∑ v ∈ P, w v) + (w o + ∑ v ∈ Q, w v) := by nlinarith [hw o]
     _ = ∑ v ∈ A, w v + ∑ v ∈ B, w v := by rw [hsumA, hsumB]
@@ -240,8 +242,7 @@ lemma subGreedyAnimalValue_le {𝒜 : ℕ → Finset (Finset V)} {w : V → ℝ}
   split
   · rename_i h
     refine Finset.sup'_le h _ (fun S hS => ?_)
-    rw [greedyAnimalValue, dite_eq_left (h.mono (hsub n))]
-    exact Finset.le_sup' (fun S => ∑ v ∈ S, w v) (hsub n hS)
+    exact sum_le_greedyAnimalValue w (hsub n hS)
   · exact greedyAnimalValue_nonneg hw o n
 
 lemma subGreedyAnimalValue_le_card_mul {𝒜 : ℕ → Finset (Finset V)} {w : V → ℝ}

@@ -40,6 +40,13 @@ private lemma parent_rank_isTree {n : Nat}
     Classical.choose (htotal v v.property)
   have hparent (v : {v : Fin n // v ≠ root}) : parents[(v : Fin n)] = some (parent v) :=
     Classical.choose_spec (htotal v v.property)
+  have hadj : ∀ v p : Fin n, parents[v] = some p → G.Adj v p := by
+    intro v p hvp
+    change (SimpleGraph.fromRel
+      (fun u w : Fin n => parents[w] = some u)).Adj v p
+    rw [SimpleGraph.fromRel_adj]
+    exact ⟨fun he => lt_irrefl _
+      ((hrank v p hvp).trans_le (le_of_eq (congrArg rank he))), Or.inr hvp⟩
   have reaches_root : ∀ v : Fin n, G.Reachable v root := by
     intro v
     generalize hv : rank v = k
@@ -52,26 +59,13 @@ private lemma parent_rank_isTree {n : Nat}
         have hvp := hparent v'
         have hpv := hrank v (parent v') hvp
         have hpk : rank (parent v') < k := by omega
-        have hadj : G.Adj v (parent v') := by
-          change (SimpleGraph.fromRel
-            (fun u w : Fin n => parents[w] = some u)).Adj v (parent v')
-          rw [SimpleGraph.fromRel_adj]
-          exact ⟨fun he => lt_irrefl _
-            (hpv.trans_le (le_of_eq (congrArg rank he))), Or.inr hvp⟩
-        exact hadj.reachable.trans (ih _ hpk _ rfl)
+        exact (hadj v (parent v') hvp).reachable.trans (ih _ hpk _ rfl)
   have hconnected : G.Connected := by
     refine SimpleGraph.Connected.mk ?_
     intro u v
     exact (reaches_root u).trans (reaches_root v).symm
   let edgeMap : {v : Fin n // v ≠ root} → G.edgeSet := fun v =>
-    ⟨s((v : Fin n), parent v), by
-      change G.Adj v (parent v)
-      change (SimpleGraph.fromRel
-        (fun u w : Fin n => parents[w] = some u)).Adj v (parent v)
-      rw [SimpleGraph.fromRel_adj]
-      exact ⟨fun he => lt_irrefl _
-        ((hrank v (parent v) (hparent v)).trans_le
-          (le_of_eq (congrArg rank he))), Or.inr (hparent v)⟩⟩
+    ⟨s((v : Fin n), parent v), hadj v (parent v) (hparent v)⟩
   have edgeMap_injective : Function.Injective edgeMap := by
     intro v w hvw
     apply Subtype.ext
@@ -85,6 +79,11 @@ private lemma parent_rank_isTree {n : Nat}
       have hforward := hv.trans_le (le_of_eq (congrArg rank h.1))
       have hbackward := hw.trans_le (le_of_eq (congrArg rank h.2.symm))
       exact False.elim (lt_asymm hforward hbackward)
+  have hnonroot : ∀ v p : Fin n, parents[v] = some p → v ≠ root := by
+    intro v p hp hvr
+    subst v
+    rw [hroot] at hp
+    contradiction
   have edgeMap_surjective : Function.Surjective edgeMap := by
     rintro ⟨e, he⟩
     revert he
@@ -95,24 +94,14 @@ private lemma parent_rank_isTree {n : Nat}
       (fun u w : Fin n => parents[w] = some u)).Adj a b at hab
     rw [SimpleGraph.fromRel_adj] at hab
     rcases hab.2 with hp | hp
-    · have hbnr : b ≠ root := by
-        intro hbr
-        subst b
-        rw [hroot] at hp
-        contradiction
-      let vb : {v : Fin n // v ≠ root} := ⟨b, hbnr⟩
+    · let vb : {v : Fin n // v ≠ root} := ⟨b, hnonroot b a hp⟩
       have hpa : parent vb = a := by
         have hpb : parents[b] = some (parent vb) := hparent vb
         exact Option.some.inj (hpb.symm.trans hp)
       refine ⟨vb, Subtype.ext ?_⟩
       change s((vb : Fin n), parent vb) = s(a, b)
       rw [hpa, Sym2.eq_swap]
-    · have hanr : a ≠ root := by
-        intro har
-        subst a
-        rw [hroot] at hp
-        contradiction
-      let va : {v : Fin n // v ≠ root} := ⟨a, hanr⟩
+    · let va : {v : Fin n // v ≠ root} := ⟨a, hnonroot a b hp⟩
       have hpb : parent va = b := by
         have hpa : parents[a] = some (parent va) := hparent va
         exact Option.some.inj (hpa.symm.trans hp)

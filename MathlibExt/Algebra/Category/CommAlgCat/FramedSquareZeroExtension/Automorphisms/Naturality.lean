@@ -167,14 +167,9 @@ composition with the given coefficient linear map. -/
 @[simp]
 theorem toDerivation_pushout (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (h : e ⟶ e) :
-    ((pushoutFunctor φ).map h).toDerivation = φ.compDer h.toDerivation := by
-  have hmap := pushout_ofDerivation e φ h.toDerivation
-  have hinput := congrArg (fun q : e ⟶ e => (pushoutFunctor φ).map q)
-    (ofDerivation_toDerivation h)
-  have hout : (show e.pushout φ ⟶ e.pushout φ from (pushoutFunctor φ).map h) =
-      ofDerivation (e.pushout φ) (φ.compDer h.toDerivation) := hinput.symm.trans hmap
-  exact (congrArg (toDerivation (e := e.pushout φ)) hout).trans
-    (toDerivation_ofDerivation (e.pushout φ) (φ.compDer h.toDerivation))
+    ((pushoutFunctor φ).map h).toDerivation = φ.compDer h.toDerivation :=
+  (derivationEquiv (e.pushout φ)).eq_symm_apply.mp <| by
+    rw [derivationEquiv_symm_apply, ← pushout_ofDerivation, ofDerivation_toDerivation]
 
 /-- The endomorphism equivalence commutes with arbitrary coefficient pushout. -/
 @[simp]
@@ -227,16 +222,9 @@ with values in the exact restricted coefficient module. -/
 theorem toDerivation_basePullback (e : FramedSquareZeroExtension S M)
     (f : S' ⟶ S) (h : e ⟶ e) :
     ((basePullbackFunctor f).map h).toDerivation =
-      basePullbackDerivation f h.toDerivation := by
-  have hmap := basePullback_ofDerivation e f h.toDerivation
-  have hinput := congrArg (fun q : e ⟶ e => (basePullbackFunctor f).map q)
-    (ofDerivation_toDerivation h)
-  have hout : (show e.basePullback f ⟶ e.basePullback f from
-      (basePullbackFunctor f).map h) =
-      ofDerivation (e.basePullback f) (basePullbackDerivation f h.toDerivation) :=
-    hinput.symm.trans hmap
-  exact (congrArg (toDerivation (e := e.basePullback f)) hout).trans
-    (toDerivation_ofDerivation (e.basePullback f) (basePullbackDerivation f h.toDerivation))
+      basePullbackDerivation f h.toDerivation :=
+  (derivationEquiv (e.basePullback f)).eq_symm_apply.mp <| by
+    rw [derivationEquiv_symm_apply, ← basePullback_ofDerivation, ofDerivation_toDerivation]
 
 /-- The endomorphism equivalence commutes with arbitrary algebra pullback. -/
 @[simp]

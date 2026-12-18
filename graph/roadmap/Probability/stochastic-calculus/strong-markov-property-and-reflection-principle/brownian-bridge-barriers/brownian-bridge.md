@@ -4,7 +4,7 @@ Let $W$ be standard real Brownian motion with measurable coordinates, every path
 
 ## Remarks
 
-The source's claims beyond the statement above. K. Siegrist, “The General Brownian Bridge”, with $Z$ the standard bridge: “$X_t = (1 - t) a + t b + Z_t$ for $t \in [0, 1]$.”
+The source's claims beyond the statement above. K. Siegrist, “The General Brownian Bridge”, with $Z$ the standard bridge: $X_t = (1 - t) a + t b + Z_t$ for $t \in [0, 1]$.
 
 ## Expansion
 

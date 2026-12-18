@@ -93,11 +93,12 @@ private lemma prod_same_zpow {alpha : Type*} [DecidableEq alpha]
       simp only [Finset.prod_insert ha, Finset.sum_insert ha, ih]
       exact (zpow_add₀ hu _ _).symm
 
-lemma prod_ons_dirPhase {alpha : Type*} [Fintype alpha] [DecidableEq alpha]
+lemma prod_ons_dirPhase {alpha : Type*} [Fintype alpha]
     (u v : ℂ) (hu : u ≠ 0) (hv : v ≠ 0) (d : alpha → Fin 4) :
     (∏ i, ons_dirPhase u v (d i)) =
       u ^ (∑ i, ons_dirExponentX (d i)) *
         v ^ (∑ i, ons_dirExponentY (d i)) := by
+  classical
   rw [← prod_same_zpow Finset.univ u hu (fun i => ons_dirExponentX (d i)),
     ← prod_same_zpow Finset.univ v hv (fun i => ons_dirExponentY (d i)),
     ← Finset.prod_mul_distrib]

@@ -127,6 +127,18 @@ private theorem two_bins (as : List ℕ) :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
     rcases hb with rfl | rfl <;> dsimp <;> omega
 
+/-- An instance $(s, B, K)$ is feasible as soon as some list of at most $K$ bins, each of sum at
+most $B$, has a concatenation that is a permutation of $s$: pad it with empty bins up to $K$. -/
+private theorem feasible_of_length_le (i : BinPackingInstance) (bins : List (List ℕ))
+    (hk : bins.length ≤ i.2.2) (hp : bins.flatten.Perm i.1)
+    (hcap : ∀ bin ∈ bins, bin.sum ≤ i.2.1) : BinPackingFeasible i := by
+  refine ⟨bins ++ List.replicate (i.2.2 - bins.length) [], ?_, by simpa using hp, ?_⟩
+  · simp; omega
+  · intro b hb
+    rcases List.mem_append.mp hb with hb | hb
+    · exact hcap b hb
+    · simp [List.eq_of_mem_replicate hb]
+
 private theorem short_bins (i : BinPackingInstance) :
     BinPackingFeasible i ↔
       ∃ bins : List (List ℕ), bins.length ≤ i.2.2 ∧ bins.length ≤ i.1.length ∧
@@ -150,18 +162,7 @@ private theorem short_bins (i : BinPackingInstance) :
     exact ⟨bs, hsub.length_le.trans_eq hk, hlen.trans_eq hp.length_eq,
       hflat.symm ▸ hp, fun b hb => hcap b (hsub.subset hb)⟩
   · rintro ⟨bins, hk, _, hp, hcap⟩
-    have emp (n : ℕ) : (List.replicate n ([] : List ℕ)).flatten = [] := by
-      induction n with
-      | zero => rfl
-      | succ n ih => simp [List.replicate_succ, ih]
-    refine ⟨bins ++ List.replicate (i.2.2 - bins.length) [], ?_,
-      by simpa [emp] using hp, ?_⟩
-    · simp; omega
-    · intro b hb
-      rcases List.mem_append.mp hb with hb | hb
-      · exact hcap b hb
-      · have he := List.eq_of_mem_replicate hb
-        simp [he]
+    exact feasible_of_length_le i bins hk hp hcap
 
 -- The PARTITION reduction already computes the doubled items and their target sum.
 -- The remaining machine rearranges these fields into a BIN PACKING instance.
@@ -1857,18 +1858,7 @@ private theorem check_correct (x : List Bool) :
     · rintro ⟨w, -, ws, -, hcount, hvalid⟩
       obtain ⟨bins, hlen, hf, hc⟩ := Certificate.masks_sound B ws as hvalid
       have hk : bins.length ≤ k := by omega
-      have emp (n : ℕ) : (List.replicate n ([] : List ℕ)).flatten = [] := by
-        induction n with
-        | zero => rfl
-        | succ n ih => simp [List.replicate_succ, ih]
-      refine ⟨bins ++ List.replicate (k - bins.length) [], ?_,
-        by simpa [emp] using hf, ?_⟩
-      · simp
-        omega
-      · intro b hb
-        rcases List.mem_append.mp hb with hb | hb
-        · exact hc b hb
-        · simp [List.eq_of_mem_replicate hb]
+      exact feasible_of_length_le (as, B, k) bins hk hf hc
 
 private theorem mem_np : binPackingDec ∈ NP :=
   ⟨witnessPoly, fun p => check p.1 p.2, check_poly, check_correct⟩

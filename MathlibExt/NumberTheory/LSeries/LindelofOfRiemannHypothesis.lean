@@ -316,6 +316,18 @@ private theorem eq_log_of_slitPlane {f g : ℂ → ℂ} {c : ℂ} {r : ℝ}
   rw [hgc, sub_self] at hconst
   exact sub_eq_zero.mp hconst
 
+/-- For `a < b`, a function differentiable on the closed vertical strip `a ≤ re z ≤ b` is
+differentiable on the open strip `a < re z < b` and continuous on its closure. -/
+private theorem diffContOnCl_verticalStrip {F : ℂ → ℂ} {a b : ℝ} (hab : a < b)
+    (h : DifferentiableOn ℂ F (HadamardThreeLines.verticalClosedStrip a b)) :
+    DiffContOnCl ℂ F (HadamardThreeLines.verticalStrip a b) := by
+  apply DifferentiableOn.diffContOnCl
+  have : closure (HadamardThreeLines.verticalStrip a b) =
+      HadamardThreeLines.verticalClosedStrip a b := by
+    simp only [HadamardThreeLines.verticalStrip, HadamardThreeLines.verticalClosedStrip,
+      closure_preimage_re, closure_Ioo hab.ne]
+  rw [this]; exact h
+
 /-- **Hadamard's three-circles theorem**, from the three-lines theorem applied to
 `w ↦ g (c + exp w)` on the strip `log r₁ ≤ re w ≤ log r₃`. -/
 private theorem three_circles {g : ℂ → ℂ} {c : ℂ} {r₁ r₃ R M₁ M₃ : ℝ}
@@ -345,13 +357,8 @@ private theorem three_circles {g : ℂ → ℂ} {c : ℂ} {r₁ r₃ R M₁ M₃
     have hin : DifferentiableAt ℂ (fun w => c + Complex.exp w) w :=
       (differentiableAt_const c).add Complex.differentiable_exp.differentiableAt
     exact (hgd.comp w hin).differentiableWithinAt
-  have hd : DiffContOnCl ℂ F (HadamardThreeLines.verticalStrip (Real.log r₁) (Real.log r₃)) := by
-    apply DifferentiableOn.diffContOnCl
-    have : closure (HadamardThreeLines.verticalStrip (Real.log r₁) (Real.log r₃)) =
-        HadamardThreeLines.verticalClosedStrip (Real.log r₁) (Real.log r₃) := by
-      simp only [HadamardThreeLines.verticalStrip, HadamardThreeLines.verticalClosedStrip,
-        closure_preimage_re, closure_Ioo hlu.ne]
-    rw [this]; exact hFdiff
+  have hd : DiffContOnCl ℂ F (HadamardThreeLines.verticalStrip (Real.log r₁) (Real.log r₃)) :=
+    diffContOnCl_verticalStrip hlu hFdiff
   have hgcont : ContinuousOn g (Metric.closedBall c r₃) := (hg.mono hball).continuousOn
   obtain ⟨B, hB⟩ := (isCompact_closedBall c r₃).exists_bound_of_continuousOn hgcont
   have hBdd : BddAbove ((norm ∘ F) ''
@@ -552,16 +559,8 @@ private theorem norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η �
     have h3 : DifferentiableAt ℂ (fun z : ℂ => Complex.exp (-(z - 1 / 2) * ↑L)) z := by fun_prop
     have h4 : DifferentiableAt ℂ (fun z : ℂ => Complex.exp ((z - ↑t₀ * I) ^ 2)) z := by fun_prop
     exact ((hG.mul h2).mul h3).mul h4
-  have hclosure : closure (Complex.HadamardThreeLines.verticalStrip (1 / 2) (3 / 2)) =
-      Complex.HadamardThreeLines.verticalClosedStrip (1 / 2) (3 / 2) := by
-    simp only [Complex.HadamardThreeLines.verticalStrip,
-      Complex.HadamardThreeLines.verticalClosedStrip]
-    rw [closure_preimage_re, closure_Ioo (by norm_num)]
   have hd : DiffContOnCl ℂ F (Complex.HadamardThreeLines.verticalStrip (1 / 2) (3 / 2)) := by
-    apply DifferentiableOn.diffContOnCl
-    rw [hclosure]
-    apply hdiff.mono
-    intro z hz
+    refine diffContOnCl_verticalStrip (by norm_num) (hdiff.mono fun z hz => ?_)
     simp only [Complex.HadamardThreeLines.verticalClosedStrip, Set.mem_preimage,
       Set.mem_Icc] at hz
     change 0 < z.re
@@ -1062,6 +1061,17 @@ private theorem rpow_mul_rpow_le_max {x y θ : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y
         (mul_le_mul_of_nonneg_left (le_max_right _ _) hθ0)
     _ = max x y := by ring
 
+/-- Gaussian localisation: if `0 ≤ A`, `N ≤ A (1 + |v|)` and
+`exp (x² - v²) ≤ 3 exp (-v²)`, then `N exp (x² - v²) ≤ 6 A`. -/
+private theorem mul_exp_sq_sub_sq_le {N A x v : ℝ} (hA : 0 ≤ A) (hN : N ≤ A * (1 + |v|))
+    (hE : Real.exp (x ^ 2 - v ^ 2) ≤ 3 * Real.exp (-v ^ 2)) :
+    N * Real.exp (x ^ 2 - v ^ 2) ≤ 6 * A := by
+  calc N * Real.exp (x ^ 2 - v ^ 2) ≤ (A * (1 + |v|)) * (3 * Real.exp (-v ^ 2)) :=
+        mul_le_mul hN hE (Real.exp_pos _).le (by positivity)
+    _ = 3 * A * ((1 + |v|) * Real.exp (-v ^ 2)) := by ring
+    _ ≤ 3 * A * 2 := by gcongr; exact one_add_abs_mul_exp_neg_sq_le v
+    _ = 6 * A := by ring
+
 /-- Under RH, `‖ζ(σ + it)‖ ≤ C |t| ^ (δ + ε)` for `1/2 - δ ≤ σ ≤ 1/2 + δ` and large `|t|`: the
 functional equation bounds `ζ` on `re s = 1/2 - δ`, and the three-lines theorem, applied to
 `ζ(s) exp ((s - i t₀)²)`, interpolates. -/
@@ -1120,16 +1130,10 @@ private theorem lindelof_critical (hRH : RiemannHypothesis) {δ ε : ℝ} (hδ0 
         have h := hR u z.im le_rfl (by linarith) hs
         rwa [← hz, Complex.re_add_im] at h
       rw [hFn]
-      calc ‖riemannZeta z‖ * Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2)
-          ≤ |z.im| ^ ε * (3 * Real.exp (-(z.im - t₀) ^ 2)) := by
-            gcongr
-            exact hE z (by linarith) hz2
-        _ ≤ (|t₀| ^ ε * (1 + |z.im - t₀|)) * (3 * Real.exp (-(z.im - t₀) ^ 2)) := by
-            gcongr
-            exact abs_rpow_le ht₀1 hε.le (by linarith)
-        _ = 3 * |t₀| ^ ε * ((1 + |z.im - t₀|) * Real.exp (-(z.im - t₀) ^ 2)) := by ring
-        _ ≤ 3 * |t₀| ^ ε * 2 := by gcongr; exact one_add_abs_mul_exp_neg_sq_le _
-        _ ≤ 3 * |t₀| ^ κ * 2 := by
+      calc ‖riemannZeta z‖ * Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) ≤ 6 * |t₀| ^ ε :=
+            mul_exp_sq_sub_sq_le (by positivity)
+              (hζ.trans (abs_rpow_le ht₀1 hε.le (by linarith))) (hE z (by linarith) hz2)
+        _ ≤ 6 * |t₀| ^ κ := by
             gcongr
             linarith
         _ ≤ (33 + 12 * t₁) * |t₀| ^ κ := by nlinarith
@@ -1195,28 +1199,18 @@ private theorem lindelof_critical (hRH : RiemannHypothesis) {δ ε : ℝ} (hδ0 
           _ = 2 * C' * |s| ^ κ := by
             rw [hκ, Real.rpow_add (by linarith)]; ring
       rw [hFn]
-      calc ‖riemannZeta z‖ * Real.exp (z.re ^ 2 - (s - t₀) ^ 2)
-          ≤ (2 * C' * |s| ^ κ) * (3 * Real.exp (-(s - t₀) ^ 2)) := by
-            gcongr
-            exact hE z (by linarith) hz2
-        _ ≤ (2 * C' * (|t₀| ^ κ * (1 + |s - t₀|))) * (3 * Real.exp (-(s - t₀) ^ 2)) := by
-            gcongr
-            exact abs_rpow_le ht₀1 hκ0 hδε
-        _ = 6 * C' * |t₀| ^ κ * ((1 + |s - t₀|) * Real.exp (-(s - t₀) ^ 2)) := by ring
-        _ ≤ 6 * C' * |t₀| ^ κ * 2 := by gcongr; exact one_add_abs_mul_exp_neg_sq_le _
+      have hN : ‖riemannZeta z‖ ≤ 2 * C' * |t₀| ^ κ * (1 + |s - t₀|) := by
+        rw [mul_assoc (2 * C')]
+        exact hζz.trans (by gcongr; exact abs_rpow_le ht₀1 hκ0 hδε)
+      calc ‖riemannZeta z‖ * Real.exp (z.re ^ 2 - (s - t₀) ^ 2) ≤ 6 * (2 * C' * |t₀| ^ κ) :=
+            mul_exp_sq_sub_sq_le (by positivity) hN (hE z (by linarith) hz2)
         _ ≤ (12 * C' + 27 + 12 * t₁) * |t₀| ^ κ := by nlinarith
     · push Not at hs
       exact (hsmall z hz1 hz2 hs).trans (by gcongr; linarith)
   -- three lines on the strip `l ≤ re ≤ u`
   have hlu : l < u := by linarith
-  have hclosure : closure (HadamardThreeLines.verticalStrip l u) =
-      HadamardThreeLines.verticalClosedStrip l u := by
-    simp only [HadamardThreeLines.verticalStrip, HadamardThreeLines.verticalClosedStrip,
-      closure_preimage_re, closure_Ioo hlu.ne]
   have hd : DiffContOnCl ℂ F (HadamardThreeLines.verticalStrip l u) := by
-    apply DifferentiableOn.diffContOnCl
-    rw [hclosure]
-    intro z hz
+    refine diffContOnCl_verticalStrip hlu fun z hz => ?_
     have hz1 : z ≠ 1 := by
       intro h
       have := hz.2
@@ -1235,14 +1229,7 @@ private theorem lindelof_critical (hRH : RiemannHypothesis) {δ ε : ℝ} (hδ0 
     have hpoly : 9 + 4 * |z.im| ≤ (9 + 4 * |t₀|) * (1 + |z.im - t₀|) := by
       have := abs_sub_abs_le_abs_sub z.im t₀
       nlinarith [abs_nonneg (z.im - t₀), abs_nonneg t₀]
-    calc ‖riemannZeta z‖ * Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2)
-        ≤ ((9 + 4 * |t₀|) * (1 + |z.im - t₀|)) * (3 * Real.exp (-(z.im - t₀) ^ 2)) := by
-          gcongr
-          · exact hζ.trans hpoly
-          · exact hE z (by linarith) hz2
-      _ = 3 * (9 + 4 * |t₀|) * ((1 + |z.im - t₀|) * Real.exp (-(z.im - t₀) ^ 2)) := by ring
-      _ ≤ 3 * (9 + 4 * |t₀|) * 2 := by gcongr; exact one_add_abs_mul_exp_neg_sq_le _
-      _ = 6 * (9 + 4 * |t₀|) := by ring
+    exact mul_exp_sq_sub_sq_le (by positivity) (hζ.trans hpoly) (hE z (by linarith) hz2)
   set z₀ : ℂ := σ + t₀ * I with hz₀def
   have hz₀re : z₀.re = σ := by simp [hz₀def]
   have hz₀im : z₀.im = t₀ := by simp [hz₀def]

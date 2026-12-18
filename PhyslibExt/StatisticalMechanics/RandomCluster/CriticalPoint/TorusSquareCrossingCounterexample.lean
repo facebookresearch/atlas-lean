@@ -56,10 +56,12 @@ noncomputable def torusSquareShiftCounterexampleConfig
     (L : ℕ) [Fact (2 < L)] : TorusAmbientConfig L :=
   fun e => decide (e = torusHorizontalEdge L 0 0)
 
-lemma torusSquareShiftCounterexample_horizontal
-    (L : ℕ) [Fact (2 < L)] :
-    torusSquareHorizontalCrossing L 1
-      (torusSquareShiftCounterexampleConfig L) := by
+/-- For `L > 2`, if the horizontal edge from `(0, 0)` to `(1, 0)` is open in `ω`, then `ω`
+  crosses the unit square horizontally. -/
+private lemma torusSquareHorizontalCrossing_one_of_open
+    (L : ℕ) [Fact (2 < L)] (ω : TorusAmbientConfig L)
+    (hopen : ω (torusHorizontalEdge L 0 0) = true) :
+    torusSquareHorizontalCrossing L 1 ω := by
   let : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
   let x : ZMod L × ZMod L := (0, 0)
   let y : ZMod L × ZMod L := (1, 0)
@@ -75,13 +77,16 @@ lemma torusSquareShiftCounterexample_horizontal
   apply SimpleGraph.Adj.reachable
   rw [SimpleGraph.induce_adj, FK.openSub_adj]
   refine ⟨hadj, ?_⟩
-  have hedge : s(x, y) ∈ (onsTorusGraph L).edgeFinset := by
-    simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using hadj
-  rw [torusAmbientConfigExtend, dite_eq_left hedge]
-  change torusSquareShiftCounterexampleConfig L ⟨s(x, y), hedge⟩ = true
-  simp only [torusSquareShiftCounterexampleConfig, decide_eq_true_eq]
-  apply Subtype.ext
-  simp [x, y, torusHorizontalEdge_val]
+  have h := congrFun (torusAmbientConfigRestrict_extend L ω) (torusHorizontalEdge L 0 0)
+  rw [torusAmbientConfigRestrict, torusHorizontalEdge_val, zero_add] at h
+  exact h.trans hopen
+
+lemma torusSquareShiftCounterexample_horizontal
+    (L : ℕ) [Fact (2 < L)] :
+    torusSquareHorizontalCrossing L 1
+      (torusSquareShiftCounterexampleConfig L) := by
+  apply torusSquareHorizontalCrossing_one_of_open
+  simp [torusSquareShiftCounterexampleConfig]
 
 lemma torusSquareShiftCounterexample_dual_vertical
     (L : ℕ) [Fact (2 < L)] :
@@ -89,31 +94,12 @@ lemma torusSquareShiftCounterexample_dual_vertical
       torusSquareVerticalCrossingEvent L 1 := by
   let : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
   rw [mem_torusSquareVerticalCrossingEvent]
-  let x : ZMod L × ZMod L := (0, 0)
-  let y : ZMod L × ZMod L := (1, 0)
-  have hx : x ∈ torusSquareVertexSet L 1 := by
-    simp [x, torusSquareVertexSet]
-  have hy : y ∈ torusSquareVertexSet L 1 := by
-    simp [y, torusSquareVertexSet, ZMod.val_one L]
-  refine ⟨x, y, hx, hy, by simp [x],
-    by simp [y, ZMod.val_one L], ?_⟩
-  have hadj : (onsTorusGraph L).Adj x y := by
-    change onsTorusAdj L (0, 0) (1, 0)
-    exact Or.inr ⟨rfl, Or.inr (by ring)⟩
-  apply SimpleGraph.Adj.reachable
-  rw [SimpleGraph.induce_adj, FK.openSub_adj]
-  refine ⟨hadj, ?_⟩
-  have hedge : s(x, y) ∈ (onsTorusGraph L).edgeFinset := by
-    simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using hadj
-  rw [torusAmbientConfigExtend, dite_eq_left hedge]
-  change torusAmbientSwapConfig L
-      (torusCellDualAmbientConfig L (torusSquareShiftCounterexampleConfig L))
-      ⟨s(x, y), hedge⟩ = true
+  apply torusSquareHorizontalCrossing_one_of_open
   unfold torusAmbientSwapConfig
-  have hswap : (torusAmbientSwapEdgeEquiv L).symm ⟨s(x, y), hedge⟩ =
+  have hswap : (torusAmbientSwapEdgeEquiv L).symm (torusHorizontalEdge L 0 0) =
       torusVerticalEdge L 0 0 := by
     apply Subtype.ext
-    simp [torusAmbientSwapEdgeEquiv, x, y, torusVerticalEdge_val]
+    simp [torusAmbientSwapEdgeEquiv, torusHorizontalEdge_val, torusVerticalEdge_val]
   rw [hswap]
   simp only [torusCellDualAmbientConfig, torusCellCrossing_symm_vertical,
     Bool.not_eq_true']
