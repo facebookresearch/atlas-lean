@@ -11,14 +11,13 @@ $$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\,dx\,d
 
 ## Proof depends on
 
-- [Stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md)
 - [Variance of the integral of a bounded process](../../../Probability/moments/covariance-of-random-variables/variance-integral.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 
-- Prove that the ancestry-indicator process $(I_x)_{0\le x\le L}$ is bounded and jointly [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) on $\Omega \times [0, L]$ (Gravel, 2012, Appendix 3).
+- Prove that the ancestry-indicator process $(I_x)_{0\le x\le L}$ is bounded and jointly [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) on $\Omega \times [0, L]$ (used without proof in Gravel, 2012, Appendix 3, before Equation (A15)).
 
 ## Sources
 
-- S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, Appendix 3, Ancestry variance under a Markov model of ancestry, double-integral covariance equation.
+- S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, Appendix 3, “Ancestry variance under a Markov model of ancestry”, Equations (A15) and (A16).

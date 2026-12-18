@@ -30,6 +30,8 @@ between chromosomes are not represented by this fixed-$\alpha$ process.
 The exposure convention in the model is not silently identified with a
 calendar-generation count.
 
+- Find a source for the limit $2(TL-1+e^{-TL})/(TL)^2\to1$ as $TL\to0$; Gravel (2012, Appendix 3) states only the regime $TL\gg0$.
+
 ## Sources
 
 - S. Gravel, *Population genetics models of local ancestry* (2012), <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, assortment-variance discussion and equation (8), pp. 15–16. The exact covariance integral above belongs to the specified Poisson-relabeling model, not to all terms of equation (8).
