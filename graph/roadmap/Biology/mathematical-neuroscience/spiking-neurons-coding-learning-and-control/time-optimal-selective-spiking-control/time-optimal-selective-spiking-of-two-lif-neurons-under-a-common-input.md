@@ -4,11 +4,17 @@
 
 $$\dot v_i = -a_i v_i + b_i u, \qquad a_i = \frac{1}{R_i C_i} > 0, \quad b_i = \frac{\beta_i}{C_i} > 0, \quad i = 1,2,$$
 
-and neuron $i$ spikes when $v_i$ reaches the threshold $V_T$, after which $v_i$ resets to $0$. A guard $V_G < V_T$ is chosen below $V_T$ minus the largest synaptic kick, so a neuron kept at or below $V_G$ cannot be pushed to spike by its partner.
+and neuron $i$ spikes when $v_i$ reaches the threshold $V_T$, after which $v_i$ resets to $0$. A guard $0 < V_G < V_T$ is chosen below $V_T$ minus the largest synaptic kick, so a neuron kept at or below $V_G$ cannot be pushed to spike by its partner.
 
-**Selective spiking problem (P1).** From $v(0) \in G = [0,V_T] \times [0,V_G]$, find measurable $u$ minimizing $\tau$ subject to $v_1(\tau) = V_T$ and $v_2(t) \le V_G$ on $[0,\tau]$. The pair is **pairwise feasible** if P1 is solvable for both labelings. Define
+**Selective spiking problem (P1).** From $v(0) \in G = [0,V_T] \times [0,V_G]$, find measurable $u$ minimizing $\tau$ subject to $v_1(\tau) = V_T$ and $v_2(t) \le V_G$ on $[0,\tau]$. The pair is **pairwise feasible** if P1 is solvable from every admissible initial state for each labeling. Define
 
 $$\gamma_1 = \frac{b_1 a_2}{b_2 a_1}.$$
+
+Propositions 1 and 2 assume that the maximal input can drive neuron 1 to threshold and can hold neuron 2 at its guard:
+
+$$a_1 V_T < b_1 U, \qquad a_2 V_G \le b_2 U.$$
+
+The source's Propositions 1 and 2 omit these drive conditions, which its boundary control (17) and its condition (45) need.
 
 **Proposition 1 (Case 1, $\gamma_1 > V_T/V_G$).** The time-optimal feedback control is
 
@@ -20,9 +26,11 @@ where $u_{arc}$ is the unique input keeping $v_2 \equiv V_G$. Optimal stimuli ar
 
 $$\Bigl(1 - \frac{a_1 V_T}{b_1 U}\Bigr)^{a_2} > \Bigl(1 - \frac{a_2 V_G}{b_2 U}\Bigr)^{a_1}.$$
 
-**Lemma 1 (pairwise feasibility).** If neuron 1 is in Case 1 and neuron 2 is in Case 2 (for its own spike, with labels swapped), the pair is pairwise feasible iff
+**Lemma 1 (pairwise feasibility).** Assume, besides the drive conditions above, the swapped ones $a_2 V_T < b_2 U$ and $a_1 V_G \le b_1 U$. If neuron 1 is in Case 1 and neuron 2 is in Case 2 (for its own spike, with labels swapped), the pair is pairwise feasible iff
 
-$$\Bigl(1 - \frac{a_2 V_T}{b_2 U}\Bigr)^{a_1} \ge \Bigl(1 - \frac{a_1 V_G}{b_1 U}\Bigr)^{a_2}.$$
+$$\Bigl(1 - \frac{a_2 V_T}{b_2 U}\Bigr)^{a_1} > \Bigl(1 - \frac{a_1 V_G}{b_1 U}\Bigr)^{a_2}.$$
+
+Equation (49) in the source is nonstrict, but equation (45), with the labels exchanged, is strict for feasibility from every admissible initial state.
 
 If both neurons are in Case 2, pairwise feasibility is impossible unless $V_G = V_T$.
 
