@@ -55,3 +55,14 @@ example :
     rw [hpow, show (2 : ℝ) - 1 = 1 by norm_num, Real.one_rpow]
     linarith)
   exact_mod_cast hlt
+
+example (n : ℕ) : lunarDecomposableSet 2 n = lunarLevelDecomposableSet 2 n := rfl
+
+example {b : ℕ} (hb : 2 ≤ b) :
+    ((lunarDecomposableSet b 0 \ lunarLevelDecomposableSet b 0) \
+      lunarHoeffdingExtremalSet b 0 (1 / 3)).ncard = 0 := by
+  obtain ⟨C, _, hC⟩ := lunarIndecomposableLevel_diff_ncard_le hb
+  have h := hC 0 (1 / 3) (1 / 2) (by norm_num) (by norm_num)
+  simp only [Nat.cast_zero, Real.zero_rpow (by norm_num : 2 * (1 / 3 : ℝ) + 2 ≠ 0),
+    zero_pow (by decide : 2 ≠ 0), zero_mul, mul_zero, add_zero] at h
+  exact Nat.eq_zero_of_le_zero (by exact_mod_cast h)
