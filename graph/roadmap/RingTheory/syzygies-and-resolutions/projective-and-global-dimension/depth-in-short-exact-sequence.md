@@ -1,8 +1,6 @@
 # Depth inequalities in a short exact sequence
 
-Let $R$ be a [local](../../local-rings/local-rings-and-residue-fields/local-ring.md) [Noetherian](../../noetherian-and-artinian-rings/noetherian-ring.md) ring. Let $0 \to N' \to N \to N'' \to 0$ be a short exact sequence
-of nonzero [finite](../../modules/finitely-generated-module.md) $R$-modules. Then, with
-[depths](../../local-rings/depth-and-regular-sequences/local-depth.md) taken over $R$:
+Suppose $0 \to N' \to N \to N'' \to 0$ is exact, where $N'$, $N$ and $N''$ are nonzero [finitely generated](../../modules/finitely-generated-module.md) modules over a [Noetherian](../../noetherian-and-artinian-rings/noetherian-ring.md) [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) $R$. Their [depths](../../local-rings/depth-and-regular-sequences/local-depth.md) over $R$ satisfy three inequalities:
 
 1. $\operatorname{depth}(N) \ge \min\{\operatorname{depth}(N'), \operatorname{depth}(N'')\}$;
 2. $\operatorname{depth}(N'') \ge \min\{\operatorname{depth}(N), \operatorname{depth}(N') - 1\}$;

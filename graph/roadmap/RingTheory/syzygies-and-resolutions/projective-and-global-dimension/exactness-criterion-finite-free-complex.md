@@ -27,7 +27,7 @@ Then the complex is exact at each of $R^{n_e}, \ldots, R^{n_1}$ if and only if, 
 ## Expansion
 
 - Prove that if $R$ is a Noetherian local ring of depth $0$ and the complex is exact at $R^{n_e}, \ldots, R^{n_1}$, then it is isomorphic to a direct sum of trivial complexes (The Stacks project authors, 2026, Tag 00MY, Lemma 10.102.3).
-- Prove that a direct sum of trivial complexes has $\operatorname{rank}(\varphi_i) = r_i$ and $I(\varphi_i) = R$ for every $i$ (The Stacks project authors, 2026, Tag 00MW, Lemma 10.102.6).
+- Prove that a direct sum of trivial complexes has $\operatorname{rank}(\varphi_i) = r_i$ and $I(\varphi_i) = R$ for every $i$ (stated without proof in The Stacks project authors, 2026, Tag 00MW, Lemma 10.102.6).
 - Prove that if the complex is exact at $R^{n_e}, \ldots, R^{n_1}$ over a local ring and $x \in \mathfrak m$ is a nonzerodivisor, then the complex modulo $x$ is exact at $(R/xR)^{n_e}, \ldots, (R/xR)^{n_2}$ (The Stacks project authors, 2026, Tag 00MZ, Lemma 10.102.7).
 - Prove that for a complex $0 \to M_e \to \cdots \to M_0$ of finite modules over a Noetherian local ring with $\operatorname{depth}(M_i) \ge i$, if $i > 0$ is the largest index where it is not exact, the cohomology at $M_i$ has depth $\ge 1$ (The Stacks project authors, 2026, Tag 00N0, Lemma 10.102.8).
 

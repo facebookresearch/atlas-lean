@@ -25,7 +25,7 @@ follows by induction and gives the formula for $M$.
 
 ## Expansion
 
-- Prove that when $\operatorname{depth} M > 0$ and $M$ has finite projective dimension, $\operatorname{depth} R > 0$ (The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
+- Prove that when $\operatorname{depth} M > 0$ and $M$ has finite projective dimension, $\operatorname{depth} R > 0$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
 - Prove that when $\operatorname{depth} R > 0$ and $\operatorname{depth} M > 0$ there is $x \in \mathfrak m$ that is a nonzerodivisor on both $R$ and $M$ (The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
 - Prove that for such $x$, reducing a minimal finite free resolution of $M$ modulo $x$ gives a minimal finite free resolution of $M/xM$ over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
 - Prove that for such $x$, the depth of $M/xM$ over $R$ equals its depth over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
