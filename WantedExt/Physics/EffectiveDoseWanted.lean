@@ -9,27 +9,45 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Basic.Real.Basic
+public import PhyslibExt.BiomedicalImaging.EquivalentDose
 
 /-! # Effective dose in radiological protection -/
 
+open MeasureTheory
+
 namespace WantedExt.Physics
 
-/-- **Effective dose for a reference person.** Fix an exposure scenario and a sex-averaged
-reference person of a given age. For each tissue `T` in the finite set `tissues`, let `H T`
-be its equivalent dose in sieverts for that reference person and `w T` its prescribed
-dimensionless tissue weight. The effective dose in sieverts is the real number
-$E = \sum_{T \in \mathrm{tissues}} w_T H_T$.
+/-- **Effective dose for a reference person.** Fix an age and an exposure scenario. In the
+male and female reference models, use finite mass measures in kilograms and represent each
+specified tissue `T` by a measurable region of positive mass in each model. For each radiation
+category in the finite set `radiations`, supply the signed measures of mean energy imparted
+in joules in the two models. Use the same prescribed radiation weights `wR` for both.
 
-The reference convention is already reflected in `H`; the sum runs over tissues, not people.
-The formula takes the weights as supplied, without renormalising them. It returns one value
-for protection comparisons, not a breakdown by organ or an assessment of an individual's risk.
-Such an assessment calls for organ doses and information such as age at exposure.
+Compute the two equivalent doses in sieverts for each tissue and take their arithmetic mean
+$H_T = (H_T^M + H_T^F)/2$ for the sex-averaged reference person. With `ι` indexing exactly
+the specified tissues and `wT` their prescribed dimensionless weights, the effective dose in
+sieverts is $E = \sum_T w_T H_T$. The sum uses the weights without renormalising them.
+
+This single value serves protection comparisons. It is not a breakdown by organ or an
+assessment of an individual's risk. Such an assessment calls for organ doses and information
+such as age at exposure.
 
 Source: [ICRP, *Use of Dose Quantities in Radiological Protection*, Publication 147
-(Executive Summary (a)–(c), (f)–(g); Key Points)][icrp2021dose]. -/
-public def_wanted effectiveDose {ι : Type*} (tissues : Finset ι) (w H : ι → ℝ) :
-    { E : ℝ // E = ∑ T ∈ tissues, w T * H T }
+(Executive Summary (a)–(c), (f)–(g); Key Points)][icrp2021dose]. Paragraph (c) specifies
+sex averaging and the two models; the arithmetic mean above makes that convention explicit
+here. The measure inputs follow the library's single-tissue dose calculation. -/
+public def_wanted effectiveDose {ι ρ M F : Type*} [Fintype ι]
+    [MeasurableSpace M] [MeasurableSpace F]
+    (massM : Measure M) [IsFiniteMeasure massM] (massF : Measure F) [IsFiniteMeasure massF]
+    (regionM : ι → Set M) (regionF : ι → Set F)
+    (hM : ∀ T, MeasurableSet (regionM T)) (hF : ∀ T, MeasurableSet (regionF T))
+    (hmM : ∀ T, 0 < massM.real (regionM T)) (hmF : ∀ T, 0 < massF.real (regionF T))
+    (radiations : Finset ρ) (wR : ρ → ℝ)
+    (energyM : ρ → SignedMeasure M) (energyF : ρ → SignedMeasure F) (wT : ι → ℝ) :
+    { E : ℝ //
+      let H := fun T =>
+        ((equivalentDose massM (regionM T) (hM T) (hmM T) radiations wR energyM).val +
+          (equivalentDose massF (regionF T) (hF T) (hmF T) radiations wR energyF).val) / 2
+      E = ∑ T, wT T * H T }
 
 end WantedExt.Physics
