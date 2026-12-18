@@ -10,9 +10,18 @@ transition density.
 
 ## Expansion
 
-A sound expansion builds on the biallelic case, states the multi-allelic eigenvalue problem and the
-convergence of the spectral series for positive times, and states the duality expansion separately with
-its construction of the birth-and-death process.
+Build from the linked biallelic selected-diffusion case. For general $K$, the differential eigenvalue problem is stated for a specified symmetric realization, and the differential action on tilted Jacobi functions is stated separately. Specify and justify the diffusion generator realization, including its boundary domain. To obtain the sparse left matrix eigenvalue equation, establish the neutral Jacobi eigenvalue formula, the weighted basis properties, and the coordinate-multiplication recurrence used in the reduction. State the resulting transition-density spectral series and justify its convergence for positive times, specifying the mode of convergence and the spatial scope. Separately state the duality expansion and construct the $K$-type birth-and-death process, including its entrance law from infinity.
+
+## Depends on
+
+- [Multi-allelic Wright–Fisher generator with diploid selection](multi-allele-selection-generator.md)
+- [Differential eigenvalue problem for the selected Wright–Fisher generator](selected-wright-fisher-eigenproblem.md)
+
+## Proof depends on
+
+- [Transition density of the Wright–Fisher diffusion with diploid selection](transition-density-with-diploid-selection.md)
+- [Exponentially tilted Jacobi functions on the allele-frequency simplex](tilted-multivariate-jacobi-functions.md)
+- [Generator action on a tilted Jacobi function](selected-generator-on-tilted-jacobi.md)
 
 ## Sources
 

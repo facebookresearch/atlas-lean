@@ -22,3 +22,7 @@
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
+- [Multi-allelic Wright–Fisher generator with diploid selection](multi-allele-selection-generator.md)
+- [Differential eigenvalue problem for the selected Wright–Fisher generator](selected-wright-fisher-eigenproblem.md)
+- [Exponentially tilted Jacobi functions on the allele-frequency simplex](tilted-multivariate-jacobi-functions.md)
+- [Generator action on a tilted Jacobi function](selected-generator-on-tilted-jacobi.md)
