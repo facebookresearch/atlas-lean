@@ -9,6 +9,7 @@ module
 
 public import Cslib.Computability.Automata.Acceptors.Acceptor
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.Data.List.Chain
 public import Mathlib.Logic.Equiv.Fin.Basic
@@ -896,8 +897,297 @@ private theorem isReversalBounded_oneReversal (M : OneWayCounterMachine ι Q α)
     · rw [hj, hd'] at hP'
       exact hP (Or.inl (by simpa using hP'))
 
+-- The invariant tying the phase `(j, down)` and the simulating counters `C` of one counter of `M` to
+-- its value `x` and to the list `v` of its values so far.
+private def CounterInv (j : Fin (n + 1)) (down : Bool) (C : Fin (n + 1) → ℕ) (x : ℕ)
+    (v : List ℕ) : Prop :=
+  ∑ t, C t = x ∧ (∀ t : Fin (n + 1), (j : ℕ) < t → C t = 0) ∧
+    (down = true ↔ lastDir v = some false) ∧
+    2 * (j : ℕ) + (if down then 1 else 0) = reversalCount v ∧ (lastDir v = none → x = 0) ∧
+    v.getLast? = some x
+
+private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
+    {C : Fin (l / 2 + 1) → ℕ} {x y : ℕ} {s : SignType} {v : List ℕ}
+    (hinv : CounterInv j down C x v) (hy : (y : ℤ) = x + s) (hs : x = 0 → 0 ≤ s)
+    (hbound : reversalCount (v ++ [y]) ≤ l) :
+    ∃ p f, phaseStep j down (fun t => decide (C t ≠ 0)) s = some (p, f) ∧
+      ∃ C' : Fin (l / 2 + 1) → ℕ, (∀ t, (C' t : ℤ) = C t + f t) ∧
+        CounterInv p.1 p.2 C' y (v ++ [y]) := by
+  obtain ⟨hsum, hzero, hdown, hrev, hnone, hlast⟩ := hinv
+  have hrc := reversalCount_concat hlast y
+  have hld := lastDir_concat hlast y
+  -- The new simulating counters, once the increments `f` add up to `s` and make none negative.
+  have mk : ∀ (f : Fin (l / 2 + 1) → SignType), (∀ t, 0 ≤ (C t : ℤ) + f t) →
+      ∑ t, (f t : ℤ) = s → ∃ C' : Fin (l / 2 + 1) → ℕ, (∀ t, (C' t : ℤ) = C t + f t) ∧
+        ∑ t, C' t = y := fun f hf hfs => by
+    refine ⟨fun t => ((C t : ℤ) + f t).toNat, fun t => Int.toNat_of_nonneg (hf t), ?_⟩
+    have : ((∑ t, ((C t : ℤ) + f t).toNat : ℕ) : ℤ) = y := by
+      push_cast
+      simp only [Int.toNat_of_nonneg (hf _), Finset.sum_add_distrib, hfs, hy, ← hsum]
+      push_cast
+      rfl
+    exact_mod_cast this
+  -- Increments at one index `t₀` leave the simulating counters beyond the phase at zero.
+  have beyond : ∀ (C' : Fin (l / 2 + 1) → ℕ) (t₀ : Fin (l / 2 + 1)) (a : SignType)
+      (k : ℕ), (∀ t, (C' t : ℤ) = C t + ((Pi.single t₀ a : Fin (l / 2 + 1) → SignType) t : ℤ)) → (t₀ : ℕ) ≤ k →
+      (j : ℕ) ≤ k →
+      ∀ t : Fin (l / 2 + 1), k < t → C' t = 0 := by
+    intro C' t₀ a k hC' ht₀ hj t ht
+    have h1 := hC' t
+    have h2 := hzero t (by omega)
+    have hne : t ≠ t₀ := by rintro rfl; omega
+    simp [hne, h2] at h1
+    omega
+  cases s with
+  | zero =>
+    have hxy : y = x := by simp at hy; omega
+    subst hxy
+    refine ⟨(j, down), 0, rfl, C, fun t => by simp, hsum, hzero, ?_, ?_, ?_, by simp⟩
+    · simpa [hld] using hdown
+    · simpa [hrc] using hrev
+    · simpa [hld] using hnone
+  | pos =>
+    have hxy : y = x + 1 := by simp at hy; omega
+    subst hxy
+    cases down with
+    | true =>
+      have hd : lastDir v = some false := hdown.1 rfl
+      have hr : reversalCount (v ++ [x + 1]) = reversalCount v + 1 := by simp [hrc, hd]
+      have hj : (j : ℕ) + 1 < l / 2 + 1 := by simp at hrev; omega
+      have hps : phaseStep j true (fun t => decide (C t ≠ 0)) .pos =
+          some ((⟨j + 1, hj⟩, false), Pi.single ⟨j + 1, hj⟩ 1) := by
+        simp only [phaseStep, ↓reduceIte, hj, ↓reduceDIte]
+      obtain ⟨C', hC', hsum'⟩ := mk _ (fun t => by
+        rw [Pi.single_apply]; split_ifs <;> simp; omega) (sum_phaseStep hps)
+      refine ⟨_, _, hps, C', hC', hsum', beyond C' _ 1 _ hC' le_rfl (by simp), ?_, ?_,
+        by simp [hld], by simp⟩
+      · simp [hld]
+      · simp at hrev
+        simp [hr]
+        omega
+    | false =>
+      have hd : lastDir v ≠ some false := fun h => by simpa using hdown.2 h
+      have hr : reversalCount (v ++ [x + 1]) = reversalCount v := by
+        rw [hrc]
+        rcases h : lastDir v with _ | _ | _
+        · simp
+        · exact absurd h hd
+        · simp
+      have hps : phaseStep j false (fun t => decide (C t ≠ 0)) .pos = some ((j, false), Pi.single j 1) := by
+        simp only [phaseStep, Bool.false_eq_true, ↓reduceIte]
+      obtain ⟨C', hC', hsum'⟩ := mk _ (fun t => by
+        rw [Pi.single_apply]; split_ifs <;> simp; omega) (sum_phaseStep hps)
+      refine ⟨_, _, hps, C', hC', hsum', beyond C' _ 1 _ hC' le_rfl le_rfl, ?_, ?_,
+        by simp [hld], by simp⟩
+      · simp [hld]
+      · simp at hrev
+        simp [hr]
+        omega
+  | neg =>
+    have hx : x ≠ 0 := fun h => absurd (hs h) (by decide)
+    have hxy : y + 1 = x := by simp at hy; omega
+    subst hxy
+    obtain ⟨t, ht⟩ : ∃ t, C t ≠ 0 := by
+      by_contra hcon
+      simp only [not_exists, not_not] at hcon
+      exact hx (by rw [← hsum]; exact Finset.sum_eq_zero fun t _ => hcon t)
+    have htj : t ≤ j := by
+      by_contra h
+      rw [not_le, Fin.lt_def] at h
+      exact ht (hzero t h)
+    obtain ⟨t₀, ht₀⟩ :=
+      exists_firstNonzero (z := fun t => decide (C t ≠ 0)) htj (by simpa using ht)
+    obtain ⟨ht₀j, ht₀C⟩ := firstNonzero_spec ht₀
+    simp only [decide_eq_true_eq] at ht₀C
+    have hps : phaseStep j down (fun t => decide (C t ≠ 0)) .neg =
+        some ((j, true), Pi.single t₀ (-1)) := by
+      simp only [phaseStep, ht₀, Option.map_some]
+    obtain ⟨C', hC', hsum'⟩ := mk _ (fun t => by
+      rw [Pi.single_apply]
+      split_ifs with h
+      · subst h; simp; omega
+      · simp) (sum_phaseStep hps)
+    refine ⟨_, _, hps, C', hC', hsum', beyond C' _ (-1) _ hC' (Fin.le_def.1 ht₀j) le_rfl, ?_, ?_,
+      by simp [hld], by simp⟩
+    · simp [hld]
+    · have hr : reversalCount (v ++ [y]) = 2 * (j : ℕ) + 1 := by
+        rw [hrc, ← hrev]
+        rcases h : lastDir v with _ | _ | _
+        · exact absurd (hnone h) hx
+        · have : down = true := hdown.2 h
+          simp [this]
+        · have : down = false := by
+            cases down
+            · rfl
+            · simpa [h] using hdown.1 rfl
+          simp [this]
+      simp [hr]
+
+-- The invariant tying a configuration of the simulating machine to a configuration of `M` and to
+-- the lists of the values of the counters of `M` so far.
+private def SimInv {l : ℕ}
+    (D : Config (ι × Fin (l / 2 + 1)) (Q × (ι → Fin (l / 2 + 1) × Bool)) α)
+    (c : Config ι Q α) (vs : ι → List ℕ) : Prop :=
+  D.state.1 = c.state ∧ D.tape = c.tape ∧
+    ∀ i, CounterInv (D.state.2 i).1 (D.state.2 i).2 (fun t => D.counters (i, t)) (c.counters i)
+      (vs i)
+
+private theorem exists_step_of_simInv {M : OneWayCounterMachine ι Q α} {l : ℕ}
+    {D : Config (ι × Fin (l / 2 + 1)) (Q × (ι → Fin (l / 2 + 1) × Bool)) α}
+    {c c' : Config ι Q α} {vs : ι → List ℕ} (hinv : SimInv D c vs) (h : M.Step c c')
+    (hbound : ∀ i, reversalCount (vs i ++ [c'.counters i]) ≤ l) :
+    ∃ D', (M.oneReversal (l / 2)).Step D D' ∧ SimInv D' c' fun i => vs i ++ [c'.counters i] := by
+  obtain ⟨⟨q₀, ph⟩, tape, C⟩ := D
+  obtain ⟨hq, htape, hcnt⟩ := hinv
+  cases h with
+  | @stay q p a t cc cc' e h hc =>
+    simp only at hq htape hcnt
+    subst hq htape
+    have hside : ∀ i, cc i = 0 → 0 ≤ e i := fun i hi => M.nonneg_of_zero h i (by simp [hi])
+    choose pr f hps C' hC' hinv' using
+      fun i => counterInv_step (hcnt i) (hc i) (hside i) (hbound i)
+    have hz : (fun i => decide (∃ t, decide (C (i, t) ≠ 0) = true)) =
+        fun i => decide (cc i ≠ 0) := funext fun i => by
+      rw [decide_exists_ne_zero, (hcnt i).1]
+    exact ⟨⟨(p, pr), a :: t, fun x => C' x.1 x.2⟩,
+      Step.stay (e := fun x => f x.1 x.2) ⟨e, hz ▸ h, hps⟩ fun x => hC' x.1 x.2,
+      rfl, rfl, hinv'⟩
+  | @right q p a t cc cc' e h hc =>
+    simp only at hq htape hcnt
+    subst hq htape
+    have hside : ∀ i, cc i = 0 → 0 ≤ e i := fun i hi => M.nonneg_of_zero h i (by simp [hi])
+    choose pr f hps C' hC' hinv' using
+      fun i => counterInv_step (hcnt i) (hc i) (hside i) (hbound i)
+    have hz : (fun i => decide (∃ t, decide (C (i, t) ≠ 0) = true)) =
+        fun i => decide (cc i ≠ 0) := funext fun i => by
+      rw [decide_exists_ne_zero, (hcnt i).1]
+    exact ⟨⟨(p, pr), t, fun x => C' x.1 x.2⟩,
+      Step.right (e := fun x => f x.1 x.2) ⟨e, hz ▸ h, hps⟩ fun x => hC' x.1 x.2,
+      rfl, rfl, hinv'⟩
+
+-- Every computation of `M` from the initial configuration on `w` whose counters switch direction
+-- at most `l` times is followed by a computation of the simulating machine.
+private theorem exists_reach_of_isChain {M : OneWayCounterMachine ι Q α} {l : ℕ} (w : List α)
+    (cs : List (Config ι Q α))
+    (hchain : ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).IsChain M.Step)
+    (hbound : ∀ i, reversalCount
+      (((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).map
+        fun c => c.counters i) ≤ l) :
+    ∃ D, Relation.ReflTransGen (M.oneReversal (l / 2)).Step
+        ⟨(M.oneReversal (l / 2)).init, w.map some ++ [none], fun _ => 0⟩ D ∧
+      SimInv D (((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).getLast
+          (List.cons_ne_nil _ _))
+        fun i => ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).map
+          fun c => c.counters i := by
+  induction cs using List.reverseRecOn with
+  | nil =>
+    refine ⟨_, Relation.ReflTransGen.refl, rfl, rfl, fun i => ?_⟩
+    refine ⟨by simp, fun t _ => rfl, ?_, rfl, fun _ => rfl, rfl⟩
+    simp [oneReversal, lastDir_singleton]
+  | append_singleton cs c' ih =>
+    rw [← List.cons_append, List.isChain_append] at hchain
+    obtain ⟨hchain, -, hlast⟩ := hchain
+    have hstep : M.Step (((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).getLast
+        (List.cons_ne_nil _ _)) c' :=
+      hlast _ (List.getLast_mem_getLast? _) c' rfl
+    have hmap : ∀ i, ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: (cs ++ [c'])).map
+        (fun c => c.counters i) =
+        ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).map
+          (fun c => c.counters i) ++ [c'.counters i] := fun i => by simp
+    obtain ⟨D, hreach, hinv⟩ := ih hchain fun i =>
+      (reversalCount_le_reversalCount_append _ [c'.counters i]).trans
+        ((hmap i).symm ▸ hbound i)
+    obtain ⟨D', hstep', hinv'⟩ :=
+      exists_step_of_simInv hinv hstep fun i => (hmap i).symm ▸ hbound i
+    refine ⟨D', hreach.tail hstep', ?_⟩
+    have hl : ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: (cs ++ [c'])).getLast
+        (List.cons_ne_nil _ _) = c' := by simp
+    rw [hl]
+    convert hinv' using 1
+    funext i
+    exact hmap i
+
+private theorem language_subset_oneReversal {M : OneWayCounterMachine ι Q α} {l : ℕ}
+    (hM : M.IsReversalBounded l) (w : List α) (hw : w ∈ Acceptor.language M) :
+    w ∈ Acceptor.language (M.oneReversal (l / 2)) := by
+  obtain ⟨cs, hhead, hchain, c, hc, hacc, htape⟩ :=
+    accepts_iff_exists_isAcceptingComputation.1 hw
+  cases cs with
+  | nil => simp at hhead
+  | cons c₀ cs =>
+    simp only [List.head?_cons, Option.some.injEq] at hhead
+    subst hhead
+    obtain ⟨D, hreach, hq, htape', -⟩ := exists_reach_of_isChain w cs hchain
+      fun i => hM w _ ⟨rfl, hchain, c, hc, hacc, htape⟩ i
+    have hlast : ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).getLast
+        (List.cons_ne_nil _ _) = c := by
+      rw [Option.mem_def, List.getLast?_eq_some_getLast (List.cons_ne_nil _ _)] at hc
+      exact Option.some.inj hc
+    refine ⟨D, hreach, ?_, ?_⟩
+    · change D.state.1 ∈ M.accept
+      rw [hq, hlast]
+      exact hacc
+    · rw [htape', hlast]
+      exact htape
+
 end oneReversal
 
 end OneWayCounterMachine
+
+/-- **One-reversal counters simulate reversal-bounded counters.** For natural numbers $k$ and $l$
+and an input alphabet $\alpha$,
+$\mathrm{NCM}(k, l) \subseteq \mathrm{NCM}(k (\lfloor l/2 \rfloor + 1), 1)$, where
+$\lfloor l/2 \rfloor + 1 = \lceil (l+1)/2 \rceil$: every language over $\alpha$ accepted by an
+$l$-reversal-bounded one-way $k$-counter machine with a finite set of states is accepted by a
+$1$-reversal-bounded one-way counter machine with $k (\lfloor l/2 \rfloor + 1)$ counters and a
+finite set of states.
+
+Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
+Languages* (§2, p. 4)][eremondi2019density], which states that a counter making $l \ge 1$
+reversals can be simulated by $\lceil (l+1)/2 \rceil$ counters making one reversal each; the proof
+is derived here. -/
+theorem NCM_subset_NCM_mul (α : Type*) (k l : ℕ) : NCM α k l ⊆ NCM α (k * (l / 2 + 1)) 1 := by
+  rintro L ⟨Q, hQ, M, hM, rfl⟩
+  refine ⟨Q × (Fin k → Fin (l / 2 + 1) × Bool), inferInstance,
+    (M.oneReversal (l / 2)).reindex finProdFinEquiv,
+    (OneWayCounterMachine.isReversalBounded_oneReversal M _).reindex _, ?_⟩
+  rw [OneWayCounterMachine.language_reindex]
+  ext w
+  exact ⟨OneWayCounterMachine.language_oneReversal_subset M _ w,
+    OneWayCounterMachine.language_subset_oneReversal hM w⟩
+
+/-- **One-reversal counters simulate reversal-bounded counters, deterministically.** For natural
+numbers $k$ and $l$ and an input alphabet $\alpha$,
+$\mathrm{DCM}(k, l) \subseteq \mathrm{DCM}(k (\lfloor l/2 \rfloor + 1), 1)$, where
+$\lfloor l/2 \rfloor + 1 = \lceil (l+1)/2 \rceil$: every language over $\alpha$ accepted by a
+deterministic $l$-reversal-bounded one-way $k$-counter machine with a finite set of states is
+accepted by a deterministic $1$-reversal-bounded one-way counter machine with
+$k (\lfloor l/2 \rfloor + 1)$ counters and a finite set of states.
+
+Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
+Languages* (§2, p. 4)][eremondi2019density], which states
+$\mathrm{DCM}(1, l) \subseteq \mathrm{DCM}(\lceil (l+1)/2 \rceil, 1)$ for $l \ge 1$ and that
+results for machines with $k$ counters making $l$ reversals carry over to machines with
+$k \lceil (l+1)/2 \rceil$ counters making one reversal; the proof is derived here. -/
+theorem DCM_subset_DCM_mul (α : Type*) (k l : ℕ) : DCM α k l ⊆ DCM α (k * (l / 2 + 1)) 1 := by
+  rintro L ⟨Q, hQ, M, hdet, hM, rfl⟩
+  refine ⟨Q × (Fin k → Fin (l / 2 + 1) × Bool), inferInstance,
+    (M.oneReversal (l / 2)).reindex finProdFinEquiv, (hdet.oneReversal _).reindex _,
+    (OneWayCounterMachine.isReversalBounded_oneReversal M _).reindex _, ?_⟩
+  rw [OneWayCounterMachine.language_reindex]
+  ext w
+  exact ⟨OneWayCounterMachine.language_oneReversal_subset M _ w,
+    OneWayCounterMachine.language_subset_oneReversal hM w⟩
+
+/-- **Three reversals of one counter by two one-reversal counters.** For every input alphabet
+$\alpha$, $\mathrm{DCM}(1, 3) \subseteq \mathrm{DCM}(2, 1)$: every language over $\alpha$ accepted by
+a deterministic $3$-reversal-bounded one-way $1$-counter machine with a finite set of states is
+accepted by a deterministic $1$-reversal-bounded one-way $2$-counter machine with a finite set of
+states.
+
+Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
+Languages* (§2, p. 4)][eremondi2019density]. -/
+theorem DCM_one_three_subset_DCM_two_one (α : Type*) : DCM α 1 3 ⊆ DCM α 2 1 :=
+  DCM_subset_DCM_mul α 1 3
 
 end Cslib.Automata
