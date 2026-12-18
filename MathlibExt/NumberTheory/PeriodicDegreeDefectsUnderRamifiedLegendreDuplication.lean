@@ -489,10 +489,13 @@ Let $H_n$ be the larger of the degrees of the relatively prime numerator and den
 $x_n$. Put $v_0=a$ and $v_{n+1}=2\min(v_n,N-v_n)$. Then $v_n$ is the order of $x_n$ at
 $s=0$. For every $n\ge1$,
 $$H_n=4^n\frac{a^2+(N-a)^2}{2N}+\frac{v_n(N-v_n)}{N}.$$
-Thus $\lim_{n\to\infty}4^{-n}H_n=(a^2+(N-a)^2)/(2N)$, and the bounded correction has exact
-period $\min\{k>0:2^k\equiv\pm1\pmod N\}$ from $n=1$. For $N=11$, $a=3$ the limit is
-$73/22$; the first four positive-iterate degrees are $16,54,214,852$ and the correction
-numerators over 11 repeat as $30,10,18,28,24$.
+Thus $\lim_{n\to\infty}4^{-n}H_n=(a^2+(N-a)^2)/(2N)$. For all $n,k\ge0$,
+$v_{n+k}(N-v_{n+k})=v_n(N-v_n)$ if and only if $2^k\equiv\pm1\pmod N$, and some $k>0$ has
+$2^k\equiv\pm1\pmod N$. So from $n=1$ the bounded correction has exact period
+$\min\{k>0:2^k\equiv\pm1\pmod N\}$ and takes distinct values within a period. For $N=11$,
+$a=3$ the limit is $73/22$; the first four positive-iterate degrees are $16,54,214,852$; for
+$n=1,\dots,5$ the correction numerators over 11 are $30,10,18,28,24$; and
+$2^k\not\equiv\pm1\pmod{11}$ for $0<k<5$.
 
 Source: Laura DeMarco, [Arithmetic dynamics and intersection problems](https://swc-math.github.io/aws/2023/2023DeMarcoNotes.pdf#page=14), §1.1, equation (1.2), p. 2, and §4.1, pp. 14–15, on geometric heights. The ramified family, exact degrees and period are derived here.
 -/
