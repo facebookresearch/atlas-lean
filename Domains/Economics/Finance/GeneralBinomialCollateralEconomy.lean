@@ -350,10 +350,10 @@ contract trades. Issue-proceeds sums $\sum_{j\in J_s}\varphi_j\pi_j$ must be sum
 every state, repayment sums $\sum_{j\in J_{s^*}}\varphi_j\delta_s(j)$ at every nonroot
 state, and both sales and credit sums for each asset at every nonterminal state.
 At every state the budget inequality is
-$$q_s\cdot(c_s-e_s^h-F_s^h(c_{s^*})-z_{sc})
-+p_s\cdot(y_s-y_{s^*}-z_{sy})
-\le q_s\cdot d_s y_{s^*}+\sum_{j\in J_s}\varphi_j\pi_j
--\sum_{j\in J_{s^*}}\varphi_j\delta_s(j).$$
+
+$$q_s\cdot(c_s-e_s^h-F_s^h(c_{s^*})-z_{sc})+p_s\cdot(y_s-y_{s^*}-z_{sy})
+\le q_s\cdot d_s y_{s^*}+\sum_{j\in J_s}\varphi_j\pi_j-\sum_{j\in J_{s^*}}\varphi_j\delta_s(j).$$
+
 At every nonterminal state and for every asset the collateral constraint is
 $\sum_{j\in J_s^k}\max\{0,\varphi_j\}\le y_{sk}$.
 At the root, predecessor consumption and production output are zero, predecessor holdings
@@ -361,9 +361,13 @@ are $y_{0^*}^h$, and repayment is zero.
 
 The collateral-equilibrium set consists of admissible prices and investor plans satisfying
 goods clearing at every state,
+
 $$\sum_h(c_s^h-e_s^h-F_s^h(c_{s^*}^h)-z_{sc}^h)=\sum_h d_s y_{s^*}^h,$$
+
 asset clearing at every nonterminal state,
+
 $$\sum_h(y_s^h-y_{s^*}^h-z_{sy}^h)=0,$$
+
 and contract clearing $\sum_h\varphi_j^h=0$ for every contract. Each investor's plan belongs
 to $B_h(q,p,\pi)$ and maximizes expected utility there:
 $U_h(c')\le U_h(c^h)$ for every alternative plan in $B_h(q,p,\pi)$.
