@@ -12,6 +12,7 @@ No boundary limit of the unscaled real part is assumed.
 
 ## Depends on
 
+- [Real-line representing data of a Herglotz–Nevanlinna function](../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md): $a$, $b$ and $\mu$ are the real-line representing data of $F$.
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the representing measure is on the Borel sets of the real line.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the compensated complex kernel is integrated as a single function; the two summands need not separately be integrable.
 
