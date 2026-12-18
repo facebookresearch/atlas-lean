@@ -16,16 +16,15 @@ namespace MathlibExt.Probability
 open Finset Set MathlibExt.Combinatorics.Graph.ArcNetwork
 
 /-- **Only density thresholds have to be tested when steering two independent nominees.**
-Two nominees are drawn independently with the same positive label frequencies $p_i$.
-After seeing their ordered labels a selector chooses one. Its probability of naming the
-first must stay within $l/2$ of one half. To realize target frequencies $q_i$, form the
-sets on which $q_i>s p_i$ as $s$ varies. On each such set with proposal mass $P$ the
-target mass may exceed $P$ by at most $lP(1-P)$. These tests suffice, despite examining
-only prefixes sorted by target-to-proposal ratio rather than all subsets. At a tied
-ratio the entire tie class may be included or excluded together. In the formula $x_{ij}$
-is the first-choice probability above its floor $(1-l)/2$. A repeated nominee wins
-regardless of this probability. Algebraically the criterion holds for any nonnegative
-$l$ and any targets of total one; for the stated lottery take $l\le1$.
+Let $I$ be a finite set, $p_i>0$ with $\sum_i p_i=1$, $q_i$ real with $\sum_i q_i=1$, and
+$l\ge0$. Write $P(S)=\sum_{i\in S}p_i$, $Q(S)=\sum_{i\in S}q_i$ and $T_s=\{i : q_i>s\,p_i\}$.
+Then there are numbers $x_{ij}\in[0,l]$ with $q_i=p_i+\sum_j p_ip_j(x_{ij}-x_{ji})$ for every
+$i$ if and only if $Q(T_s)-P(T_s)\le l\,P(T_s)(1-P(T_s))$ for every real $s$.
+
+Reading, for $l\le1$: two nominees are drawn independently with label frequencies $p_i$, and
+on the ordered pair of labels $(i,j)$ a selector names the first with probability
+$(1-l)/2+x_{ij}$, which stays within $l/2$ of one half; a repeated nominee is named
+regardless. Then $q_i$ is the frequency of the named label $i$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent nominations. The
