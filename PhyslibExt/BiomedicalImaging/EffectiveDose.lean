@@ -8,14 +8,38 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import PhyslibExt.BiomedicalImaging.EquivalentDose
 
-/-! # Effective dose in radiological protection -/
+/-!
+# Effective dose in radiological protection
+
+## i. Overview
+
+For a fixed exposure, first average the equivalent doses of the two reference models within
+one tissue. Then sum those averages with the prescribed tissue weights.
+
+## ii. Key results
+
+- `WantedExt.Physics.effectiveDose` returns the dose in sieverts together with its defining
+  equality.
+
+## iii. Table of contents
+
+- A. Effective dose for a reference person
+
+## iv. References
+
+- [ICRP, *Use of Dose Quantities in Radiological Protection*, Publication 147
+  (Executive Summary (a)–(c), (f)–(g); Key Points)][icrp2021dose].
+-/
+
+@[expose] public section
 
 open MeasureTheory
 
 namespace WantedExt.Physics
+
+/-! ## A. Effective dose for a reference person -/
 
 /-- **Effective dose for a reference person.** Fix an age and an exposure scenario. In the
 male and female reference models, use finite mass measures in kilograms and represent each
@@ -36,7 +60,7 @@ Source: [ICRP, *Use of Dose Quantities in Radiological Protection*, Publication 
 (Executive Summary (a)–(c), (f)–(g); Key Points)][icrp2021dose]. Paragraph (c) specifies
 sex averaging and the two models; the arithmetic mean above makes that convention explicit
 here. The measure inputs follow the library's single-tissue dose calculation. -/
-public def_wanted effectiveDose {ι ρ M F : Type*} [Fintype ι]
+noncomputable def effectiveDose {ι ρ M F : Type*} [Fintype ι]
     [MeasurableSpace M] [MeasurableSpace F]
     (massM : Measure M) [IsFiniteMeasure massM] (massF : Measure F) [IsFiniteMeasure massF]
     (regionM : ι → Set M) (regionF : ι → Set F)
@@ -48,6 +72,7 @@ public def_wanted effectiveDose {ι ρ M F : Type*} [Fintype ι]
       let H := fun T =>
         ((equivalentDose massM (regionM T) (hM T) (hmM T) radiations wR energyM).val +
           (equivalentDose massF (regionF T) (hF T) (hmF T) radiations wR energyF).val) / 2
-      E = ∑ T, wT T * H T }
+      E = ∑ T, wT T * H T } :=
+  ⟨_, rfl⟩
 
 end WantedExt.Physics
