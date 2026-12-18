@@ -87,6 +87,32 @@ def isDelaunay (P : Finset (ℝ × ℝ))
     (tris : Finset ((ℝ × ℝ) × (ℝ × ℝ) × (ℝ × ℝ))) : Prop :=
   ∀ t ∈ tris, ∀ p ∈ P, ¬ inCircumcircleInterior t.1 t.2.1 t.2.2 p
 
+/-- **Delaunay triangulation.** Let `P` be a finite set of points in the plane. A finite set
+`tris` of triangles is a *Delaunay triangulation* of `P` if it is a triangulation of `P`
+(`isTriangulation`) and, for every triangle of `tris`, no point of `P` lies in the interior of the
+circle through its three vertices, its circumcircle (`isDelaunay`).
+
+The sources consider `n ≥ 3` points not all on one line, and define a triangulation as a maximal
+planar subdivision with vertex set `P`: a maximal set of closed segments with endpoints in `P` that
+meet only in common endpoints and contain no other point of `P`, whose bounded faces are triangles
+covering the convex hull of `P`. Here a triangulation is given by these triangles, as
+`isTriangulation` describes it. For such `P` the two descriptions agree, the triangles being the
+bounded faces of the subdivision; that equivalence is not stated here. For nonempty `P` with fewer
+than three points, or with all its points on one line, no set of triangles is a triangulation; for
+empty `P` the empty set is one.
+
+Source: Geometric Algorithms, Utrecht University, 2023, “Delaunay triangulations”,
+https://ics-websites.science.uu.nl/docs/vakken/ga/2023/slides/slides9.pdf, slide 6 (a
+triangulation of `P` is a maximal planar subdivision with vertex set `P`) and slide 22 (the empty
+circle property characterizes the Delaunay triangulations of `P`).
+
+Source: D. M. Mount, CMSC 754: Computational Geometry, Spring 2020,
+https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf,
+Lecture 12, p. 75 (circumcircle property). -/
+def IsDelaunayTriangulation (P : Finset (ℝ × ℝ))
+    (tris : Finset ((ℝ × ℝ) × (ℝ × ℝ) × (ℝ × ℝ))) : Prop :=
+  isTriangulation P tris ∧ isDelaunay P tris
+
 open Classical in
 /-- **A finite planar point set in general position has a Delaunay triangulation.**
 Let `P` be a set of `n ≥ 3` points in the plane, not all on one line. Suppose that no
