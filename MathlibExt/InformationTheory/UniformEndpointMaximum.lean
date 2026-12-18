@@ -19,15 +19,16 @@ open MeasureTheory Real Finset Set
 open scoped unitInterval ENNReal
 
 /-- **Exact squared risk of the maximum for a uniform endpoint.**
-For $N>0$ independent uniform observations from $[0,\theta]$, $\theta>0$, estimate the
-unknown endpoint by the largest observation. The probability that this maximum is at most
-$\theta t$ is $t^N$ for $0\le t\le1$. Its expected squared error is exactly
-$2\theta^2/((N+1)(N+2))$, so it achieves the inverse-square sample-size rate rather than
-the inverse sample-size rate of a rescaled empirical mean.
+Let $\theta>0$ and $N=n+1$. Model $N$ observations of the uniform law on $[0,\theta]$ as
+$\theta U_1,\dots,\theta U_N$, where $U_1,\dots,U_N$ are independent and uniform on $[0,1]$,
+and estimate the unknown endpoint $\theta$ by the largest observation $\theta\max_i U_i$.
+For every $t$ with $0\le t\le1$, the probability that this maximum is at most $\theta t$ is
+$t^N$, and its expected squared error $E(\theta-\theta\max_i U_i)^2$ is exactly
+$2\theta^2/((N+1)(N+2))$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §31.1, Example 31.2, p. 596, for the maximum estimator and its rate.
-The finite-sample risk is calculated for that estimator.
+of August 16, 2024, §31.1, Example 31.2, p. 596, for the model, the maximum estimator and its
+$1/N^2$ rate; the distribution function and the exact risk are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem uniform_endpoint_maximum (n : ℕ) {θ : ℝ} (hθ : 0 < θ) :
     let N := n+1
