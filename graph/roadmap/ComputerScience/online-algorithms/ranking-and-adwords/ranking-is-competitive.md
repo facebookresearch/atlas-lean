@@ -13,6 +13,7 @@ Randomized primal-dual (Devanur-Jain-Kleinberg): replace the rank order by indep
 ## Depends on
 
 - [The RANKING algorithm](ranking-algorithm.md)
+- [Number of arrivals an online matcher matches](../online-bipartite-matching/matched.md)
 - [Greedy online matching is $1/2$-competitive](../online-bipartite-matching/card-le-two-mul-greedy-all.md)
 
 ## Sources

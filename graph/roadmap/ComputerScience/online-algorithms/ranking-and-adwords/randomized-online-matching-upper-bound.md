@@ -1,6 +1,6 @@
 # No randomized online matching algorithm beats 1 - 1/e
 
-For $n \ge 1$, let $T$ be the $n \times n$ upper-triangular $0/1$ matrix, $T_{ij} = 1$ exactly when $i \le j$. For a permutation $\sigma$ of $\{1, \dots, n\}$, the instance $\mathcal{T}_\sigma$ (Karp, Vazirani and Vazirani's $(T, \pi)$ with $\pi = \sigma$) is the online bipartite graph with $n$ offline vertices (the rows) and $n$ online vertices (the columns) whose adjacency matrix is obtained by permuting the rows of $T$ by $\sigma$, with the columns arriving in the order $n, n-1, \dots, 1$. There is a function $\delta(n) = o(n)$ such that for every $n \ge 1$ and every randomized online bipartite matching algorithm $\mu$ on $n$ offline vertices there is a permutation $\sigma$ such that the instance $\mathcal{T}_\sigma$ has a perfect matching of size $n$ while
+For $n \ge 1$, let $T$ be the $n \times n$ upper-triangular $0/1$ matrix, $T_{ij} = 1$ exactly when $i \le j$. For a permutation $\sigma$ of $\{1, \dots, n\}$, the instance $\mathcal{T}_\sigma$ (Karp, Vazirani and Vazirani's $(T, \pi)$ with $\pi = \sigma$) is the online bipartite graph with $n$ offline vertices (the rows) and $n$ online vertices (the columns) whose adjacency matrix is obtained by permuting the rows of $T$ by $\sigma$, with the columns arriving in the order $n, n-1, \dots, 1$. Each arriving column is revealed as the list of the rows in which it has a $1$, in increasing order of row label, a fixed encoding of the column (this page's convention), so the list gives an online algorithm the neighbour set and not the order given by $\sigma$. There is a function $\delta(n) = o(n)$ such that for every $n \ge 1$ and every randomized online bipartite matching algorithm $\mu$ on $n$ offline vertices there is a permutation $\sigma$ such that the instance $\mathcal{T}_\sigma$ has a perfect matching of size $n$ while
 
 $$
 \mathbb{E}_\mu\big[\,|\text{matching}|\,\big] \le \Big(1 - \frac{1}{e}\Big) n + \delta(n) .
@@ -17,6 +17,7 @@ Explicit additive constant: given the harmonic bound $n - s(H_n - H_s)$ for ever
 ## Depends on
 
 - [The RANKING algorithm](ranking-algorithm.md)
+- [Number of arrivals an online matcher matches](../online-bipartite-matching/matched.md)
 - [Randomized online strategies against an oblivious adversary](../competitive-analysis/randomized-online-strategies.md)
 
 ## Proof depends on
@@ -26,4 +27,4 @@ Explicit additive constant: given the harmonic bound $n - s(H_n - H_s)$ for ever
 
 ## Sources
 
-- R. M. Karp, U. V. Vazirani and V. V. Vazirani, "An Optimal Algorithm for On-line Bipartite Matching", Proceedings of the 22nd ACM Symposium on Theory of Computing (STOC), 1990, Section 3 (Theorem 2, Lemmas 13, 14 and 16).
+- R. M. Karp, U. V. Vazirani and V. V. Vazirani, "An Optimal Algorithm for On-line Bipartite Matching", Proceedings of the 22nd ACM Symposium on Theory of Computing (STOC), 1990, Section 2, "Problem Statement" (p. 352: the adjacency matrix is revealed column by column) and Section 3 (Theorem 2, Lemmas 13, 14 and 16).
