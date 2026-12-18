@@ -176,10 +176,11 @@ private theorem list_exists {I F : Type*} [Fintype I] [Field F] [Fintype F] {n t
     (fun j ↦ mem_filter.mpr ⟨mem_univ _, h j⟩)⟩
 
 /-- **One quadratic-size test list hits all bounded arithmetic circuits at once.**
-Let $m\ge4$ and let the number of variables plus the size of the named constant alphabet be at
-most $m$. Over any finite field of size $q$, there is a list of $m ^ 2$ evaluation points such
-that every $m$-gate program whose formal output is nonzero of degree $d$ with $10d<q$ has
-nonzero scalar output somewhere on the list. The points may repeat; neither the list nor its
+Fix a finite field $F$ of size $q$, a finite alphabet $K$ of constant names and their values
+$c : K \to F$. Let $m \ge 4$ and $|K| + n \le m$. Then there is a list of $m^2$ points of $F^n$,
+depending on $c$, such that every $m$-gate program over these constants whose formal output is a
+nonzero polynomial of total degree $d$ with $10d < q$ has nonzero scalar output at some point of
+the list. The points may repeat; neither the list nor its
 construction is claimed to be uniformly polynomial-time computable.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 16.1, pp. 282–283,
