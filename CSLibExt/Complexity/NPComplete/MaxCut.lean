@@ -26,16 +26,15 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 This module proves `maxCut_mem_NP`. A certificate for an instance `(n, E, K)` has two parts.
 
 * A certificate of GRAPH COLORING for the instance `(n, E, n)`, checked by the verifier
-  `GraphColoring.Verification.gcCheck`. MAXIMUM CUT and GRAPH COLORING ask the same of a
-  well-formed edge list, and every graph on `n` vertices is `n`-colorable, so `(n, E, n)` is a
-  yes-instance of GRAPH COLORING exactly when `(n, E, K)` is well formed (`gc_complete`,
-  `gc_sound`).
+  `GraphColoring.Verification.gcCheck`. MAXIMUM CUT and GRAPH COLORING define well-formed edge
+  lists alike, and every graph on `n` vertices is `n`-colorable, so `(n, E, n)` is a yes-instance
+  of GRAPH COLORING exactly when `(n, E, K)` is well formed (`gc_complete`, `gc_sound`).
 * A side `S`, a list of vertices, and a list `B` of Booleans, one for each edge, that marks the
-  edges of a cut. The check `check` asks that the vertices of `S` are below `n`, that each marked
-  edge has exactly one endpoint in `S`, and that exactly `K` edges are marked. The marked edges
-  form a sublist of `E` (`check_sound`). A feasible instance passes with `K` edges of a cut and,
-  as `S`, the endpoints of edges that lie in a side of that cut, so the certificate is short
-  (`check_complete`).
+  edges of a cut. The check `check` asks that the vertices of `S` are below `n`, that `B` has one
+  entry for each edge, that each marked edge has exactly one endpoint in `S`, and that exactly `K`
+  edges are marked. The marked edges form a sublist of `E` (`check_sound`). A feasible instance
+  passes with `K` edges of a cut and, as `S`, the endpoints of edges that lie in a side of that
+  cut, so the certificate is short (`check_complete`).
 
 `checkRaw` reads the check on the raw input with the loops over frames of
 `Cslib.Complexity.PolynomialEncoding.FrameLoop`, and a finite-state scan writes one frame for each
