@@ -8,6 +8,7 @@ The assertion does not say that $2$ is the least positive period.
 
 ## Depends on
 
+- [Entire functions](../../entire-functions/growth-of-entire-functions-along-continua/entire.md): $f$ is complex differentiable at every point of $\mathbb C$.
 - [Complex derivative at a point](../cauchy-riemann-equations/complex-derivative.md): an entire function has a complex derivative at every point of the plane.
 - [Imaginary axis](imag-axis.md): the two lines are the imaginary axis and its translate by one.
 - [Real axis](real-axis.md): the values on both lines lie on the real axis, so conjugation fixes those values.
