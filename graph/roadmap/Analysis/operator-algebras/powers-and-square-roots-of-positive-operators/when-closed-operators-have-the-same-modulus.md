@@ -11,6 +11,7 @@ In particular $A$ is normal, in the sense that $D(A)=D(A^*)$ and $\|Ax\|=\|A^*x\
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the domain of $T^*T$ consists of the vectors $x$ in $D(T)$ with $Tx$ in $D(T^*)$.
+- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md): defines $|T|=(T^*T)^{1/2}$ for closed densely defined $T$.
 
 ## Proof depends on
 
