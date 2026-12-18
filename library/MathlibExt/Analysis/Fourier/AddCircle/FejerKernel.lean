@@ -43,16 +43,19 @@ open MeasureTheory AddCircle Finset Filter Complex
 
 namespace AddCircle
 
-/-- **The Fejér kernel.** Let $T > 0$ and, for $n \in \mathbb{Z}$, let
-$e_n(x) = e^{2\pi i n x / T}$ be the $n$-th Fourier character on the circle
-$\mathbb{R}/T\mathbb{Z}$. For a natural number $N$, the $N$-th Fejér kernel is the function
-$K_N : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ given by the Cesàro mean of the Dirichlet kernels,
-$K_N(x) = \frac{1}{N+1} \sum_{k=0}^{N} \sum_{n=-k}^{k} e_n(x)$.
+/-- **The Fejér kernel.** Let $T \in \mathbb{R}$ and, for $n \in \mathbb{Z}$, let $e_n$ be the
+$n$-th Fourier character on the quotient $\mathbb{R}/T\mathbb{Z}$, given by
+$e_n(x) = e^{2\pi i n x / T}$ for $T \ne 0$ and $e_n \equiv 1$ for $T = 0$ (where
+$\mathbb{R}/0\mathbb{Z} = \mathbb{R}$). For a natural number $N$, the $N$-th Fejér kernel is the
+function $K_N : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ given by the Cesàro mean of the Dirichlet
+kernels, $K_N(x) = \frac{1}{N+1} \sum_{k=0}^{N} \sum_{n=-k}^{k} e_n(x)$ (which is identically
+$N + 1$ when $T = 0$).
 
-Writing $x$ also for a real representative, when $\sin(\pi x / T) \ne 0$ the kernel has the closed
-form $K_N(x) = \frac{1}{N+1} \left(\frac{\sin((N+1)\pi x / T)}{\sin(\pi x / T)}\right)^2$.
-This normalization is for the Haar probability measure on $\mathbb{R}/T\mathbb{Z}$; for $T = 2\pi$,
-the kernel for integration against Lebesgue measure is $K_N / (2\pi)$. -/
+For $T \ne 0$, writing $x$ also for a real representative, when $\sin(\pi x / T) \ne 0$ the kernel
+has the closed form
+$K_N(x) = \frac{1}{N+1} \left(\frac{\sin((N+1)\pi x / T)}{\sin(\pi x / T)}\right)^2$, and this
+normalization is for the Haar probability measure on $\mathbb{R}/T\mathbb{Z}$ (for $T = 2\pi$, the
+kernel for integration against Lebesgue measure is $K_N / (2\pi)$). -/
 noncomputable def fejerKernel (N : ℕ) : AddCircle T → ℂ :=
   fun x => ((N : ℂ) + 1)⁻¹ • ∑ k ∈ range (N + 1),
     ∑ n ∈ Finset.Icc (-(k : ℤ)) (k : ℤ), fourier n x
@@ -103,9 +106,10 @@ theorem integral_dirichlet_sum (k : ℕ) :
     simp [hn.1]
   rw [this, add_zero]
 
-set_option linter.unusedSectionVars false in
-/-- **Symmetry of the Fejér kernel.** Let $T > 0$. For every natural number $N$ and every
-$x \in \mathbb{R}/T\mathbb{Z}$, the $N$-th Fejér kernel satisfies $K_N(-x) = K_N(x)$. -/
+omit [Fact (0 < T)] in
+/-- **Symmetry of the Fejér kernel.** Let $T \in \mathbb{R}$. For every natural number $N$ and
+every $x$ in the quotient $\mathbb{R}/T\mathbb{Z}$ (which is $\mathbb{R}$ with $K_N \equiv N + 1$
+when $T = 0$), the $N$-th Fejér kernel satisfies $K_N(-x) = K_N(x)$. -/
 theorem fejerKernel_symmetric (N : ℕ) (x : AddCircle T) :
     fejerKernel N (-x) = fejerKernel N x := by
   unfold fejerKernel
@@ -152,10 +156,10 @@ private lemma sum_odd_eq_sq (N : ℕ) :
   | zero => simp
   | succ n ih => rw [Finset.sum_range_succ, ih]; push_cast; ring
 
-set_option linter.unusedSectionVars false in
-/-- **Pointwise bound for the Fejér kernel.** Let $T > 0$ and $N \in \mathbb{N}$. For every point
-$x$ of the circle $\mathbb{R}/T\mathbb{Z}$, the $N$-th Fejér kernel satisfies
-$|K_N(x)| \le N + 1$.
+omit [Fact (0 < T)] in
+/-- **Pointwise bound for the Fejér kernel.** Let $T \in \mathbb{R}$ and $N \in \mathbb{N}$.
+For every point $x$ of the quotient $\mathbb{R}/T\mathbb{Z}$ (which is $\mathbb{R}$ with
+$K_N \equiv N + 1$ when $T = 0$), the $N$-th Fejér kernel satisfies $|K_N(x)| \le N + 1$.
 
 This follows from the triangle inequality applied to the iterated Dirichlet sum defining
 $K_N$, together with $\sum_{k=0}^{N} (2k+1) = (N+1)^2$. -/
@@ -192,10 +196,10 @@ theorem norm_fejerKernel_le (N : ℕ) (x : AddCircle T) :
     ≤ ((N : ℝ) + 1)⁻¹ * ((N : ℝ) + 1) ^ 2 := by gcongr
     _ = (N : ℝ) + 1 := by field_simp
 
-set_option linter.unusedSectionVars false in
-/-- **Continuity of the Fejér kernel.** Let $T > 0$. For every natural number $N$, the $N$-th
-Fejér kernel $K_N$ is a continuous function from the circle $\mathbb{R}/T\mathbb{Z}$ to
-$\mathbb{C}$. -/
+omit [Fact (0 < T)] in
+/-- **Continuity of the Fejér kernel.** Let $T \in \mathbb{R}$. For every natural number $N$,
+the $N$-th Fejér kernel $K_N$ is a continuous function from the quotient $\mathbb{R}/T\mathbb{Z}$
+to $\mathbb{C}$ (for $T = 0$, the quotient is $\mathbb{R}$ and $K_N \equiv N + 1$). -/
 theorem fejerKernel_continuous (N : ℕ) : Continuous (fejerKernel (T := T) N) := by
   unfold fejerKernel
   fun_prop
@@ -230,10 +234,11 @@ private lemma sum_range_add_eq_sum_Icc (f : ℤ → ℂ) (a b : ℤ) (N : ℕ) (
   simp only [Function.Embedding.trans_apply, Nat.castEmbedding_apply, addLeftEmbedding_apply,
     add_comm]
 
-set_option linter.unusedSectionVars false in
-/-- **Reindexing a sum of Fourier characters, negative range.** Let $T > 0$, let
-$e_n(t) = e^{2\pi i n t / T}$ be the $n$-th Fourier character on the circle
-$\mathbb{R}/T\mathbb{Z}$, and let $N \in \mathbb{N}$. For every point $x$ of the circle,
+omit [Fact (0 < T)] in
+/-- **Reindexing a sum of Fourier characters, negative range.** Let $T \in \mathbb{R}$, let
+$e_n$ be the $n$-th Fourier character on the quotient $\mathbb{R}/T\mathbb{Z}$, given by
+$e_n(t) = e^{2\pi i n t / T}$ for $T \ne 0$ and $e_n \equiv 1$ for $T = 0$, and let
+$N \in \mathbb{N}$. For every $x \in \mathbb{R}/T\mathbb{Z}$,
 $\sum_{k=0}^{N} e_{k-(N+1)}(x) = \sum_{n=-(N+1)}^{-1} e_n(x)$.
 
 It is used in the proof that the iterated Dirichlet sum defining the Fejér kernel equals
@@ -243,10 +248,11 @@ lemma sum_range_fourier_shift_neg (N : ℕ) (x : AddCircle T) :
     ∑ n ∈ Finset.Icc (-(↑(N + 1) : ℤ)) (-1 : ℤ), (fourier n x : ℂ) :=
   sum_range_add_eq_sum_Icc (fun n => fourier n x) (-(↑(N + 1) : ℤ)) (-1) N (by push_cast; ring)
 
-set_option linter.unusedSectionVars false in
-/-- **Reindexing a sum of Fourier characters, positive range.** Let $T > 0$, let
-$e_n(t) = e^{2\pi i n t / T}$ be the $n$-th Fourier character on the circle
-$\mathbb{R}/T\mathbb{Z}$, and let $N \in \mathbb{N}$. For every point $x$ of the circle,
+omit [Fact (0 < T)] in
+/-- **Reindexing a sum of Fourier characters, positive range.** Let $T \in \mathbb{R}$, let
+$e_n$ be the $n$-th Fourier character on the quotient $\mathbb{R}/T\mathbb{Z}$, given by
+$e_n(t) = e^{2\pi i n t / T}$ for $T \ne 0$ and $e_n \equiv 1$ for $T = 0$, and let
+$N \in \mathbb{N}$. For every $x \in \mathbb{R}/T\mathbb{Z}$,
 $\sum_{k=0}^{N} e_{(N+1)-k}(x) = \sum_{n=1}^{N+1} e_n(x)$. -/
 lemma sum_range_fourier_shift_pos (N : ℕ) (x : AddCircle T) :
     ∑ k ∈ range (N + 1), (fourier ((↑(N + 1) : ℤ) + -↑k) x : ℂ) =
@@ -258,9 +264,11 @@ lemma sum_range_fourier_shift_pos (N : ℕ) (x : AddCircle T) :
   congr 2
   omega
 
-/-- **The sum of Dirichlet kernels is a squared modulus.** Let $T > 0$ and, for $n \in \mathbb{Z}$,
-let $e_n(x) = e^{2\pi i n x / T}$ be the $n$-th Fourier character on the circle
-$\mathbb{R}/T\mathbb{Z}$. For every natural number $N$ and every $x \in \mathbb{R}/T\mathbb{Z}$,
+omit [Fact (0 < T)] in
+/-- **The sum of Dirichlet kernels is a squared modulus.** Let $T \in \mathbb{R}$ and, for
+$n \in \mathbb{Z}$, let $e_n$ be the $n$-th Fourier character on the quotient
+$\mathbb{R}/T\mathbb{Z}$, given by $e_n(x) = e^{2\pi i n x / T}$ for $T \ne 0$ and $e_n \equiv 1$
+for $T = 0$. For every natural number $N$ and every $x \in \mathbb{R}/T\mathbb{Z}$,
 put $G = \sum_{k=0}^{N} e_k(x)$. Then the iterated sum of Dirichlet kernels satisfies
 $\sum_{k=0}^{N} \sum_{n=-k}^{k} e_n(x) = G\,\overline{G} = |G|^2$. -/
 theorem fejer_dirichlet_sum_eq_sq (N : ℕ) (x : AddCircle T) :
@@ -305,9 +313,11 @@ theorem fejer_dirichlet_sum_eq_sq (N : ℕ) (x : AddCircle T) :
     rw [h_union, Finset.sum_union h_disj1, Finset.sum_union h_disj2, Finset.sum_singleton]
     ring
 
-/-- **The Fejér kernel as a squared modulus.** Let $T > 0$ and, for $k \in \mathbb{Z}$, let
-$e_k(x) = e^{2\pi i k x / T}$ be the $k$-th Fourier character on the circle
-$\mathbb{R}/T\mathbb{Z}$. For every natural number $N$ and every $x \in \mathbb{R}/T\mathbb{Z}$,
+omit [Fact (0 < T)] in
+/-- **The Fejér kernel as a squared modulus.** Let $T \in \mathbb{R}$ and, for $k \in \mathbb{Z}$,
+let $e_k$ be the $k$-th Fourier character on the quotient $\mathbb{R}/T\mathbb{Z}$, given by
+$e_k(x) = e^{2\pi i k x / T}$ for $T \ne 0$ and $e_k \equiv 1$ for $T = 0$. For every natural
+number $N$ and every $x \in \mathbb{R}/T\mathbb{Z}$,
 the $N$-th Fejér kernel satisfies $K_N(x) = \frac{1}{N+1} \left|\sum_{k=0}^{N} e_k(x)\right|^2$.
 
 In particular $K_N(x)$ is a nonnegative real number, so $|K_N(x)| = \operatorname{Re} K_N(x)$. -/
@@ -323,8 +333,10 @@ theorem fejerKernel_eq_ofReal (N : ℕ) (x : AddCircle T) :
     rw [fejer_dirichlet_sum_eq_sq, mul_conj]
   rw [h_inv, h_sum, ← Complex.ofReal_mul]
 
-/-- **Nonnegativity of the Fejér kernel.** Let $T > 0$. For every natural number $N$ and every
-$x \in \mathbb{R}/T\mathbb{Z}$, the real part of the $N$-th Fejér kernel at $x$ is nonnegative:
+omit [Fact (0 < T)] in
+/-- **Nonnegativity of the Fejér kernel.** Let $T \in \mathbb{R}$. For every natural number $N$
+and every $x$ in the quotient $\mathbb{R}/T\mathbb{Z}$ (which is $\mathbb{R}$ with
+$K_N \equiv N + 1$ when $T = 0$), the real part of the $N$-th Fejér kernel at $x$ is nonnegative:
 $\operatorname{Re} K_N(x) \ge 0$. -/
 theorem fejerKernel_nonneg (N : ℕ) (x : AddCircle T) :
     0 ≤ (fejerKernel N x).re := by
