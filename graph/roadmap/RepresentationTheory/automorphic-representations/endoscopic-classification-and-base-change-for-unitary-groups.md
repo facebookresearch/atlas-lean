@@ -55,25 +55,25 @@ and $U_{E/F}(N)$ the quasi-split unitary group in $N$ variables.
 
 ## Expansion
 
-A good expansion has pages for the global parameters and their localizations, the local and global
-packets and the sign character, the classification for quasi-split unitary groups, the weak base change,
-and the classification and base change for inner forms, with the conditional status of each statement
-recorded; the base change for definite unitary groups should also be checked against J.-P. Labesse,
-"Changement de base CM et séries discrètes", in *On the Stabilization of the Trace Formula*, International
-Press, 2011, with locators.
+The formal general-linear parameters and the square-integrable unitary labels have separate definitions. The associated global $L$-homomorphisms and the localization maps still need separate treatment, including the split-place convention and the possibility that a localization is not bounded. Give the local packets and their pairings, the restricted tensor product construction of the global packet and its pairing, and the root-number formula for the sign character $\varepsilon_\psi$, with the hypotheses of each construction.
 
-A good expansion also writes out these steps of its own proof:
+For the parity argument, prove that the factor with the pole at $s=1$ is $\mathrm{Asai}^{\eta}$ for $\eta=(-1)^{N-1}\kappa$, where $\kappa$ is the sign of the simple endoscopic datum (Mok, Theorem 2.5.4(a) and Remark 2.5.6, p. 36). The Rankin–Selberg factorization and nonvanishing give a unique simple pole but do not identify that factor with the transfer sign.
 
-- the identification of the Asai $L$-function with the pole, $\mathrm{Asai}^\eta$ with $\eta = (-1)^{N-1}\kappa$ (Mok, Theorem 2.5.4 (a), p. 36, and Remark 2.5.6), for the parity: the simple pole of the product alone determines neither.
-- for the quasi-split groups, Mok's comparison of the stabilized trace formula of $U_{E/F}(N)$ with the stabilized twisted trace formula of $\mathrm{R}_{E/F}\mathrm{GL}_N$, and the analysis of the parity that it gives; the classification is conditional on the stabilizations it compares.
-- for inner forms, the comparison of the untwisted trace formula of the inner twist with Mok's results (KMSW, Theorem* 1.7.1, p. 89, and Chapter 5, Theorem 5.0.5, pp. 205–206), which holds under the two local hypotheses at every place and the stabilization of that trace formula.
+For the quasi-split group, give the discrete-spectrum classification and weak base change separately (Mok, Theorem 2.5.2 and §4.3, including (4.3.5) and Corollary 4.3.8). Write out the comparison of the stabilized unitary trace formula with the stabilized twisted trace formula of the restriction of scalars of $\mathrm{GL}_N$, including the parity analysis it yields, and record the stabilization assumptions used in the proof.
+
+For inner forms, separate weak base change for unitary groups of Hermitian spaces (Mok, Proposition 10.0.1 and Corollary 10.0.2) from the discrete-spectrum classification. Write out the comparison of the inner twist's untwisted trace formula with Mok's results (Kaletha–Mínguez–Shin–White, Theorem* 1.7.1, p. 89, and Theorem 5.0.5, pp. 205–206). Record the stabilization input and the two local hypotheses at every place, namely local classification and the local intertwining relation. Distinguish the generic pure-inner-twist range proved in that work from the general result conditional on the local hypotheses.
+
+For the standard definite group over a CM extension unramified at every finite place, check the stronger base-change package against J.-P. Labesse, "Changement de base CM et séries discrètes", in On the Stabilization of the Trace Formula, International Press, 2011. Locate support for the discrete block description, including residual blocks, the finite-place subquotients and sphericity assertions, the split-place comparison, the inert unramified Satake comparison conditional on sphericity, and the archimedean equality of infinitesimal characters. An identification of local parameters beyond these assertions, in particular at ramified inert places in a broader setting, requires its own source.
 
 ## Depends on
+
 
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic and cuspidal automorphic representations
 - [Jacquet–Shalika classification of automorphic representations of GLₙ](automorphic-representations-of-gl-n/jacquet-shalika-classification.md), for isobaric sums of cuspidal representations of general linear groups
 - [Discreteness of the cuspidal spectrum](automorphic-forms-on-reductive-groups/discreteness-of-the-cuspidal-spectrum.md), for the cuspidal part of the discrete spectrum (the residual part is described through Eisenstein series)
 - [Eisenstein series and their meromorphic continuation](automorphic-forms-on-reductive-groups/eisenstein-series.md), for the residual spectrum
+- [Formal global parameters for general linear groups](formal-global-parameters-for-gl.md)
+- [Square-integrable global parameter labels for quasi-split unitary groups](square-integrable-unitary-global-labels.md)
 
 ## Proof depends on
 
