@@ -19,10 +19,12 @@ open Finset Real
 open scoped BigOperators
 
 open Classical in
-/-- **Biased influences are pivotal probabilities and, for monotone rules, correlations.**
+/-- **Biased influences are $\sigma^2$ times pivotal probabilities and, for monotone functions,
+$\sigma$ times the degree-one biased Fourier coefficient.**
 On $n$ independent signs, let $p\in(0,1)$ be the probability of the negative sign and
 write $\sigma=2\sqrt{p(1-p)}$. For any sign-valued response the influence of each bit,
-the mean square of its biased derivative, is $\sigma^2$ times its flip probability.
+the mean square of its biased derivative, is $\sigma^2$ times the probability that
+flipping that bit changes the response.
 Summing gives $\sigma^2$ times mean sensitivity, the count of pivotal positions. When
 the response is monotone in the signs, each influence is $\sigma$ times its singleton
 coefficient against the centered, unit-variance sign.
