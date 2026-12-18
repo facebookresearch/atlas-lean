@@ -9,6 +9,7 @@ There is an algorithm that takes an initialized reset net with place set $S$ and
 
 ## Proof depends on
 
+- [Dickson's lemma for finite products of well-quasi-orders](../../../petri-nets/decision-procedures/dickson-s-lemma.md)
 - [Coverability is decidable for well-structured transition systems](../../../../../Logic/temporal-logic/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
 
 ## Sources
