@@ -15,7 +15,7 @@ The force law is a linearization in the slope and enters only as a hypothesis; i
 
 ## Proof depends on
 
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply planar Stokes to the flux form $T(u_x\,dy-u_y\,dx)$ with the outward-first boundary orientation. Its integral gives $T\int_D\Delta u\,dx\,dy$. Thus the continuous residual $\rho u_{tt}-T\Delta u$ integrates to zero on every disk compactly contained in the membrane; a nonzero value would give a disk of strict sign.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply planar Stokes to the flux form $T(u_x\,dy-u_y\,dx)$ with the outward-first boundary orientation. Its integral gives $T\int_D\Delta u\,dx\,dy$. Thus the continuous residual $\rho u_{tt}-T\Delta u$ integrates to zero on every disk compactly contained in the membrane; a nonzero value would give a disk of strict sign.
 
 ## Sources
 
