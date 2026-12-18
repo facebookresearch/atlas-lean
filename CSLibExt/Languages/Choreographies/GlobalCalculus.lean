@@ -115,8 +115,9 @@ inductive Cong : {K X : Type} → Term E K X → Term E K X → Prop where
   | mu {K X} {c d : Term E K (Option X)} : Cong c d → Cong (.mu c) (.mu d)
 
 /-- The three observations: opening a service with a fresh session, communicating on a
-session, and selecting a branch. The initiation label names the fresh representative `h`
-of the bound channel, the same name that enters the continuation.
+session, and selecting a branch. In Table 1, G-INIT displays the binder `k` on the label
+but replaces it by a fresh `h` in the continuation. Here the label records the allocated
+name `h` itself, matching the channel used in the continuation.
 
 Source: [M. Carbone et al., *A Logic for Choreographies* (§2.2, Table 1)][carbone2011logic]. -/
 inductive Label where
@@ -150,8 +151,13 @@ abbrev Config (E : Type u) (V : Type v) := GlobalStore ℕ ℕ V × Term E ℕ �
 /-- Labelled steps of the global calculus. Initiation opens the body at a fresh name,
 communication writes the sender's result at the receiver, and selection follows the named
 branch. A conditional takes its chosen branch's step, not a silent step. Parallel composition
-interleaves steps (the right side can move by commutativity); freshness for an initiation
-extends to the other component or alternative. Both endpoints admit structural congruence.
+interleaves steps (the right side can move by commutativity). Both endpoints admit
+structural congruence.
+
+Table 1 gives the rule scheme. Here G-INIT observes the fresh name `h` as in `Label`, and
+freshness means absence from the free session names of the entire source choreography.
+The premises for the other parallel component and the unchosen alternative make this
+convention explicit; they are not separately printed in G-PAR or G-IfT/G-IfF.
 
 Source: [M. Carbone et al., *A Logic for Choreographies*
 (§2.2, Table 1 and Remark 2.3)][carbone2011logic]. -/
