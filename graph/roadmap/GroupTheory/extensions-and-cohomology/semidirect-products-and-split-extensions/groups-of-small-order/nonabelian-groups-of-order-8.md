@@ -5,7 +5,7 @@ Let $G$ be a nonabelian group of order $8$. Then $G$ is isomorphic to the dihedr
 ## Depends on
 
 - [Abelian group](../../../group-basics/abelian-group.md), for the nonabelian hypothesis
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md), for $D_4$
+- [Dihedral group](../../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md), for $D_4$
 - [Quaternion group](quaternion-group.md), for $Q$
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the isomorphism classes
 - [Order of an element of a group](../../../orders-and-spectra/element-orders/order-of-an-element.md), for the elements of order $2$

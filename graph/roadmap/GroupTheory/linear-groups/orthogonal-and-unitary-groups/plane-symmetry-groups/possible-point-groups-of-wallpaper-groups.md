@@ -7,7 +7,7 @@ Let $G$ be a wallpaper group in $\mathbb R^2$ and $P$ its group of linear parts.
 - [Is Crystallographic](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/is-crystallographic.md)
 - [Point group of a group of plane isometries](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/point-group-set.md)
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on

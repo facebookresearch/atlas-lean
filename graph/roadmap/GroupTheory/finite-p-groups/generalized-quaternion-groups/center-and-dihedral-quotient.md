@@ -7,7 +7,7 @@ Let $n\ge3$, and let $x,y$ be the standard generators of $Q_{2^n}$, with $x$ of 
 - [Generalized quaternion group](../is-generalized-quaternion.md)
 - [Center of a group](../../group-basics/group-center.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md)
 

@@ -18,7 +18,7 @@ Let $p:\mathrm{SU}(2)\to\mathrm{SO}(3)$ be the double cover with kernel $\{I,-I\
 - [Unit quaternions represent rotations](../../../../ComputerScience/computational-geometry/geometric-modeling-and-rendering/unit-quaternion-conjugation-is-onto-so-3.md)
 - [Conjugate Subgroups](../../../conjugacy-classes/conjugation-and-the-class-equation/conjugate-subgroups.md)
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 
 ## Proof depends on
 

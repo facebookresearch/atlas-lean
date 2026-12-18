@@ -7,7 +7,7 @@ Every finite subgroup of the isometry group of $\mathbb R^2$ is isomorphic eithe
 - [Isometry group of the Euclidean plane](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/m.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on

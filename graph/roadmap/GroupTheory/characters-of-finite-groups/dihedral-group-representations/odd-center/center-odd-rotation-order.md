@@ -5,7 +5,7 @@ For every odd integer $n\ge3$, the identity is the only central element of the d
 ## Related pages
 
 - [Center of a group](../../../group-basics/group-center.md)
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 
 ## Sources
 

@@ -4,7 +4,7 @@ Let $V=\langle a\rangle\times\langle b\rangle$ with both factors cyclic of order
 
 ## Depends on
 
-- [Dihedral group](dihedral-group.md)
+- [Dihedral group](../standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Semidirect product of groups](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
 - [Direct product of two groups](direct-product-of-groups.md)
 - [Cyclic group](../cyclic-groups/cyclic-group.md)

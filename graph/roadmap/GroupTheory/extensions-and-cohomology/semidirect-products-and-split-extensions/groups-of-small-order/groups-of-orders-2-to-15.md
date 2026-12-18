@@ -24,7 +24,7 @@ So there are $1$ group of each prime order $n \le 13$, $2$ groups of each of the
 - [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md), for the direct products
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md), for $S_3$
 - [Alternating group on a finite set](../../../permutation-groups/symmetric-groups/alternating-group.md), for $A_4$
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md), for $D_4$, $D_5$ and $D_7$
+- [Dihedral group](../../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md), for $D_4$, $D_5$ and $D_7$
 - [Quaternion group](quaternion-group.md), for $Q$
 - [Semidirect product of groups](../semidirect-product.md), for $C_3 \rtimes C_4$
 - [Group given by generators and relations](../../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md), for the presentation of $C_3 \rtimes C_4$
