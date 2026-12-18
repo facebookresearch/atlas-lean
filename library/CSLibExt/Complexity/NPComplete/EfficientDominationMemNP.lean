@@ -22,8 +22,8 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 A certificate for an instance `(n, E)` has two parts. The first is a certificate of the sparse
 GRAPH COLORING verifier for the instance `(n, E, n)`: every graph on `n` vertices is
-`n`-colorable, so it passes exactly when `(n, E)` is well formed. The second is a list `D` of
-pairs `(v, u)`, read "`u` dominates `v`". The check `domCheck E D` asks that
+`n`-colorable, so a passing certificate exists exactly when `(n, E)` is well formed. The second is
+a list `D` of pairs `(v, u)`, read "`u` dominates `v`". The check `domCheck E D` asks that
 
 * both endpoints of every edge occur as the first entry of a pair of `D`;
 * in every pair `(v, u)` of `D`, `u = v` or `u` and `v` are the endpoints of an edge;
@@ -82,10 +82,6 @@ private def domCheck (E : List (ℕ × ℕ)) (D : Certificate) : Bool :=
 private theorem named_iff {D : Certificate} {y : ℕ} : named D y = true ↔ ∃ p ∈ D, p.2 = y := by
   simp [named]
 
-private theorem adj_iff {n : ℕ} {E : List (ℕ × ℕ)} {u v : Fin n} :
-    (Graph (n, E)).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ E ∨ (v.val, u.val) ∈ E) :=
-  Iff.rfl
-
 private theorem pairUnique_iff {D : Certificate} {e p : ℕ × ℕ} :
     pairUnique D e p = true ↔ (p.1 = e.1 ∨ p.1 = e.2) →
       (named D e.1 = true → p.2 = e.1) ∧ (named D e.2 = true → p.2 = e.2) := by
@@ -133,11 +129,13 @@ private theorem domCheck_sound {n : ℕ} {E : List (ℕ × ℕ)} {D : Certificat
     refine ⟨u, ⟨by simp [S, hpu], ?_⟩, ?_⟩
     · rcases hcl with hcl | ⟨e', he', ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩
       · exact Or.inl (Fin.ext (hcl.trans hpv))
-      · refine Or.inr (adj_iff.mpr ⟨fun huv => (hw.2 e' he').2.2.1 ?_, Or.inr ?_⟩)
+      · refine Or.inr ((SimpleGraph.fromRel_adj _ _ _).mpr
+          ⟨fun huv => (hw.2 e' he').2.2.1 ?_, Or.inr ?_⟩)
         · rw [h₁, h₂, hpv]; exact congrArg Fin.val huv.symm
         · have he'' : e' = (v.val, u.val) := Prod.ext (h₁.trans hpv) h₂
           exact he'' ▸ he'
-      · refine Or.inr (adj_iff.mpr ⟨fun huv => (hw.2 e' he').2.2.1 ?_, Or.inl ?_⟩)
+      · refine Or.inr ((SimpleGraph.fromRel_adj _ _ _).mpr
+          ⟨fun huv => (hw.2 e' he').2.2.1 ?_, Or.inl ?_⟩)
         · rw [h₁, h₂, hpv]; exact congrArg Fin.val huv
         · have he'' : e' = (u.val, v.val) := Prod.ext h₁ (h₂.trans hpv)
           exact he'' ▸ he'
@@ -152,7 +150,7 @@ private theorem domCheck_sound {n : ℕ} {E : List (ℕ × ℕ)} {D : Certificat
           · exact absurd ⟨e, he, hev⟩ hyS
         exact (key e he p hp y.val (hev.imp (fun h => hpv.trans h.symm) fun h => hpv.trans h.symm)
           (hev.imp Eq.symm Eq.symm) hy).symm
-      · obtain ⟨-, hyv⟩ := adj_iff.mp hadj
+      · obtain ⟨-, hyv⟩ := (SimpleGraph.fromRel_adj _ _ _).mp hadj
         have hy : named D y.val = true := by
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hyS
           rcases hyS with hyS | hyS
@@ -168,7 +166,7 @@ private theorem domCheck_sound {n : ℕ} {E : List (ℕ × ℕ)} {D : Certificat
     refine ⟨v, ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hv⟩, Or.inl rfl⟩, ?_⟩
     rintro y ⟨-, rfl | hadj⟩
     · rfl
-    · obtain ⟨-, hyv⟩ := adj_iff.mp hadj
+    · obtain ⟨-, hyv⟩ := (SimpleGraph.fromRel_adj _ _ _).mp hadj
       rcases hyv with hyv | hyv
       · exact absurd ⟨_, hyv, Or.inr rfl⟩ hv
       · exact absurd ⟨_, hyv, Or.inl rfl⟩ hv
@@ -226,7 +224,7 @@ private theorem domCheck_complete {n : ℕ} {E : List (ℕ × ℕ)} (hw : WellFo
       Bool.and_eq_true]
     rcases hcl with hcl | hcl
     · exact Or.inl (by rw [hp₂, hu, hcl])
-    · obtain ⟨-, hadj⟩ := adj_iff.mp hcl
+    · obtain ⟨-, hadj⟩ := (SimpleGraph.fromRel_adj _ _ _).mp hcl
       rw [hp₂, hu]
       rcases hadj with hadj | hadj
       · exact Or.inr ⟨_, hadj, Or.inr ⟨rfl, rfl⟩⟩
@@ -243,7 +241,7 @@ private theorem domCheck_complete {n : ℕ} {E : List (ℕ × ℕ)} (hw : WellFo
       refine (congrArg Fin.val (huniq ⟨y, hyn⟩ hyS ?_)).symm
       by_cases hyp : y = p.1
       · exact Or.inl (Fin.ext hyp)
-      · refine Or.inr (adj_iff.mpr ⟨fun h => hyp (congrArg Fin.val h), ?_⟩)
+      · refine Or.inr ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨fun h => hyp (congrArg Fin.val h), ?_⟩)
         rcases hpe with hpe | hpe <;> rcases hye with hye | hye
         · exact absurd (hye.trans hpe.symm) hyp
         · exact Or.inr (show (p.1, y) ∈ E by rw [show (p.1, y) = e from Prod.ext hpe hye]; exact he)
@@ -393,7 +391,7 @@ private theorem polyDomCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime
 -- as a raw bit string, goes to the instance `(n, E, n)`, which GRAPH COLORING accepts exactly
 -- when `(n, E)` is well formed, since every graph on `n` vertices is `n`-colorable. Membership
 -- proofs for other problems on graphs given as `(n, E)` can delegate well-formedness the same
--- way; the glue is kept private here so that such proofs can later share one lemma.
+-- way, through one shared lemma once a second proof needs it.
 
 /-- The instance `(n, E, n)` of GRAPH COLORING, written on the raw instance `(n, E)`. -/
 private def toColoring (x : List Bool) : List Bool :=
