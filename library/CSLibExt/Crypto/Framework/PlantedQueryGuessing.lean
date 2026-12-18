@@ -14,11 +14,12 @@ public import CSLibExt.Crypto.Framework.Monadic
 /-!
 # Planted-query guessing
 
-A bad event that a stateful oracle handler latches at the first bad query of a designated
-*target* kind is bounded, for a program that asks at most `Q` target queries, by `Q` times the
-success probability of a reduction that guesses the index of that query: it draws `j` uniformly
-from `{0, …, Q - 1}`, runs the program against a simulating handler up to its target query
-number `j` (counted from `0`), and outputs that query.
+A stateful oracle handler can latch a bad event at the first bad query of a designated *target*
+kind. For a program that asks at most `Q` target queries, the probability of that event is at
+most `Q` times the success probability of a reduction that guesses the index of the first bad
+target query: it draws `j` uniformly from `{0, …, Q - 1}`, runs the program up to its target
+query number `j` (counted from `0`) against a handler that simulates the real one faithfully
+until the bad event, and outputs that query.
 
 * `LazySampling.latchTargetBad isTarget isBad H`: the handler `H` with a Boolean flag beside its
   state, which a target query `q` (`isTarget q = true`) asked in a state `s` with
@@ -117,8 +118,8 @@ The two latched handlers are identical until bad, the bad states being those who
 (from every state whose flag is false, they give the same probability to every answer paired
 with every next state whose flag is false, and from every state whose flag is true, neither gives
 positive probability to a next state whose flag is false), if and only if $H(s, q) = S(s, q)$
-for every state $s$ and every query $q$ that is not a target query with $\mathrm{isBad}(q, s)$
-true.
+for every state $s$ and every query $q$ such that $q$ is not a target query or
+$\mathrm{isBad}(q, s)$ is false.
 
 Source: derived here. -/
 theorem identicalUntilBad_latchTargetBad_iff {isTarget : X → Bool} {isBad : X → σ → Bool}
@@ -293,11 +294,13 @@ queries are not counted. Let $\sigma_0$ be a state. The guessing reduction draws
 from $\{0, \dots, Q - 1\}$ and $r$ from $\rho$, runs $A_r$ against $S$ from $\sigma_0$ until
 $A_r$ is about to ask its target query number $j$, counted from $0$, and outputs that query $q$
 without asking it, the state of $S$ being $s$ at that point; if $A_r$ ends after at most $j$
-target queries, it outputs no query. Then
+target queries, it outputs no query. Then the run that draws $r$ from $\rho$ and runs $A_r$
+against $H^{\flat}$ from $(\sigma_0, \text{false})$ ends with the flag true with probability at
+most $Q$ times the probability that the reduction outputs a query $q$ in a state $s$ with
+$\mathrm{isBad}(q, s)$ true:
 
-$$\Pr\bigl[A^{H^{\flat}} \text{ run from } (\sigma_0, \text{false}) \text{ ends with the flag
-true}\bigr] \le Q \cdot \Pr\bigl[\text{the reduction outputs a query } q \text{ in a state } s
-\text{ with } \mathrm{isBad}(q, s) \text{ true}\bigr].$$
+$$\Pr[\text{the flag ends true}] \le
+Q \cdot \Pr[\text{the reduction outputs } q \text{ with } \mathrm{isBad}(q, s) \text{ true}].$$
 
 Both sides are probabilities of sets of outcomes, read without any measurability condition and
 compared as extended nonnegative reals. The state, query, answer, output and coin sets need not
@@ -320,9 +323,8 @@ theorem toOuterMeasure_runCoinsStateful_latchTargetBad_le {α R : Type*} (isTarg
         runCoinsStateful S coins (fun r => OracleComp.stopAtTarget isTarget j (A r))
           σ0).toOuterMeasure {p | ∃ q, p.1 = some q ∧ isBad q p.2 = true} := by
   set G : Set (Option X × (σ × Bool)) :=
-    {p | p.2.2 = false ∧ ∃ q, p.1 = some q ∧ isBad q p.2.1 = true} with hG
+    {p | p.2.2 = false ∧ ∃ q, p.1 = some q ∧ isBad q p.2.1 = true}
   set B : ℕ → R → OracleComp X Y (Option X) := fun j r => OracleComp.stopAtTarget isTarget j (A r)
-    with hB
   -- Split the bad event by the index of the target query that sets the flag, coin by coin.
   have h1 : (runCoinsStateful (latchTargetBad isTarget isBad H) coins A (σ0, false)).toOuterMeasure
         {p | p.2.2 = true} ≤
