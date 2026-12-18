@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.InversionSequenceEightPatternPair
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf101110
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoid011102120
@@ -103,35 +104,6 @@ public theorem_wanted invSeq_wilf_102_110_six_class :
         : Set (Fin 3 → ℕ)) =
       invSeqAvoidCount ({![0, 1, 1], ![0, 2, 1], ![1, 0, 2], ![1, 1, 0], ![2, 0, 1], ![2, 1, 0]}
           : Set (Fin 3 → ℕ))
-
-/-- **Eight-pattern sets differing in 201 and 210: equivalence and generating function.** Write a
-length-3 pattern as the word of its values, so $101$ is the pattern $(1, 0, 1)$. For a set $B$ of
-patterns let $|I_n(B)|$ be the number of inversion sequences of length $n$ that avoid every
-pattern in $B$, and let $F_B(x) = \sum_{n \ge 1} |I_n(B)| x^n \in \mathbb{Q}[[x]]$. Let
-$B_\tau = \{000, 010, 100, 101, 102, 110, 120, \tau\}$. Then $|I_n(B_{201})| = |I_n(B_{210})|$
-for every $n \ge 0$, and for every power series $s \in \mathbb{Q}[[x]]$ with constant term $1$
-and $s^2 = 1 - 2x - 3x^2$,
-$$
-2x^3 (1 + x)(x^2 + 2x + 2) F_{B_{201}}(x) =
-1 - x^2 - 4x^3 - 7x^4 - 5x^5 - 2x^6 - (1 + x + 2x^2 + 2x^3 + x^4) s.
-$$
-
-This is the paper's closed form for $F_{B_{201}}$ with the denominator cleared, where $s$ plays
-the role of $\sqrt{1 - 2x - 3x^2}$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 17 (`integers-2024-A76-thm-17`). -/
-public theorem_wanted invSeq_wilf_eight_201_210_and_gf :
-    invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0],
-        ![1, 2, 0], ![2, 0, 1]} : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0],
-        ![1, 2, 0], ![2, 1, 0]} : Set (Fin 3 → ℕ)) ∧
-    ∀ s : ℚ⟦X⟧, constantCoeff s = 1 → s ^ 2 = 1 - 2 * X - 3 * X ^ 2 →
-      2 * X ^ 3 * (1 + X) * (X ^ 2 + 2 * X + 2) *
-          invSeqAvoidGF ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0],
-            ![1, 2, 0], ![2, 0, 1]} : Set (Fin 3 → ℕ)) =
-        1 - X ^ 2 - 4 * X ^ 3 - 7 * X ^ 4 - 5 * X ^ 5 - 2 * X ^ 6 -
-          (1 + X + 2 * X ^ 2 + 2 * X ^ 3 + X ^ 4) * s
 
 /-- **A common generating function for three sets of eight patterns.** Let
 $B_1 = \{000, 010, 100, 101, 102, 120, 201, 210\}$,
