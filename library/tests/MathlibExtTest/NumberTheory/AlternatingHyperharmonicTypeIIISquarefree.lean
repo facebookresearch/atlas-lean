@@ -111,3 +111,23 @@ example : (fun n : ℕ => signedIteratedPartialSum true (generalizedHarmonic 2) 
     fun _ : ℕ => -(((∑' i : ℕ, 1 / (i : ℝ) ^ 2) - alternatingZeta 2) / 2) := by
   simpa using (alternatingHyperharmonic_typeI_isEquivalent (y := 1) (p := 2)
     (by decide) (by decide)).2.2.2.1
+
+-- For prime weights and orders one, squaring the ordinary harmonic number makes the
+-- restricted sum's denominator exponent -1, leaving a log in the numerator.
+example :
+    let p := fun l : ℕ => Nat.nth (fun t => Squarefree t ∧ t.primeFactors.card = 1) (l - 1)
+    let f := fun l : ℕ => (p l : ℝ) * generalizedHarmonic 2 l * (hyperharmonic 1 l : ℝ) ^ 2 *
+      alternatingGeneralizedHarmonic 1 l
+    let Z := (∑' i : ℕ, ((i : ℝ) ^ 2)⁻¹) * Real.log 2
+    ((fun x : ℕ => ∑ l ∈ Icc 1 x, f l) ~[atTop]
+      fun x : ℕ => Z * Real.log x ^ 3 * (x : ℝ) ^ 2 / 2) ∧
+    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => p l ≤ x), f l) ~[atTop]
+      fun x : ℕ => Z * (x : ℝ) ^ 2 * Real.log x / 2) := by
+  intro p f Z
+  have h := sum_squarefreeKPrime_pow_mul_hyperharmonic_products_isEquivalent
+    (q₁ := 2) (q₂ := 1) (α := 1) (β := 1) (m := 1) (k := 1) (s := 1) (n := 2)
+    (r₁ := 1) (r₂ := 1) le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl (by decide) le_rfl le_rfl
+  norm_num [signedIteratedPartialSum_one, alternatingZeta_one, Nat.factorial] at h
+  refine ⟨h.1, h.2.congr_right (Eventually.of_forall fun x => ?_)⟩
+  simp only [Z, div_eq_mul_inv, mul_inv, inv_inv]
+  ring
