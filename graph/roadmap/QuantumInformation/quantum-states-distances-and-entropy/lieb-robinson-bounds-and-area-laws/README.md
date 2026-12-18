@@ -14,6 +14,10 @@ Qudit frustration-free local Hamiltonians and spectral gaps, lattice spin system
 - [Sub-exponential improved 1D area law for frustration-free systems](improved-1d-area-law-for-frustration-free-systems.md)
 - [Rényi area law implies efficient matrix product state approximation](area-law-implies-efficient-mps-approximation.md)
 - [Polynomial-time randomized algorithm for 1D gapped ground states (LVV)](polynomial-time-algorithm-for-gapped-1d-ground-states.md)
+- [Viable prefix set for a quantum state](lvv-viable-prefix-set.md)
+- [One-site extension preserves viability error](lvv-viable-set-one-site-extension.md)
+- [Gluing energy bound from a boundary contraction](lvv-boundary-contraction-gluing.md)
+- [LVV sampling approximate ground-state projector](lvv-sampling-agsp.md)
 
 ## Related topics
 
