@@ -232,15 +232,16 @@ so that $Y_i = \zeta Z_i L_i^{1-\alpha} \bigl(\sum_j A_{i,j}^{1/\sigma_i}
 X_{i,j}^{(\sigma_i - 1)/\sigma_i}\bigr)^{\alpha\sigma_i/(\sigma_i - 1)}$ for $\sigma_i \ne 1$,
 from labor $L_i \ge 0$ and quantities $X_{i,j} \ge 0$ of the goods $j$, where $Z_i > 0$ is its
 productivity, $A_{i,j} \ge 0$ with $\sum_j A_{i,j} = 1$, $0 < 1 - \alpha \le 1$ is the labor share
-and $\sigma_i > 0$ is the elasticity of substitution among material inputs. For $\sigma_i < 1$, the
-material aggregate $M_i$ is $0$ when the unit uses none of a good $j$ with $A_{i,j} > 0$. For
-$\sigma_i = 1$ it is the Cobb–Douglas aggregate
-$M_i = \prod_{j : A_{i,j} > 0} (X_{i,j}/A_{i,j})^{A_{i,j}}$. Real powers take $0^0 = 1$. A
-representative consumer supplies one unit of labor inelastically and has utility
+and $\sigma_i > 0$ is the elasticity of substitution among material inputs; goods with
+$A_{i,j} = 0$ do not enter the sum. For $\sigma_i < 1$, the material aggregate $M_i$ is $0$ when
+the unit uses none of a good $j$ with $A_{i,j} > 0$. For $\sigma_i = 1$ it is the Cobb–Douglas
+aggregate $M_i = \prod_{j : A_{i,j} > 0} (X_{i,j}/A_{i,j})^{A_{i,j}}$. Real powers take $0^0 = 1$.
+A representative consumer supplies one unit of labor inelastically and has utility
 $U(C_1, \dots, C_N) = \prod_i C_i^{\beta_i}$ with $\beta_i \ge 0$ and $\sum_j \beta_j = 1$.
 
 A *competitive equilibrium* consists of prices $P_i$ and a wage $W$, any real numbers, and
 quantities $Y_i$, $X_{i,j}$, $C_i$ and $L_i$ such that:
+
 - each unit maximizes its profit: $Y_i$ is unit $i$'s output from $L_i \ge 0$ and
   $X_{i,j} \ge 0$, and no nonnegative labor and input quantities give a larger profit than
   $P_i Y_i - W L_i - \sum_j P_j X_{i,j}$;
