@@ -61,7 +61,7 @@ private theorem miss_card (S : Finset G) (k : ℕ) (r : G) :
 
 /-- **Counting unsuccessful cover certificates.**
 For $S$ in a finite additive group of order $N$, at most $N|S^c|^k$ of the $N^k$ ordered
-$k$-tuples of shifts fail to cover. Hence a uniform independent shift tuple fails with
+$k$-tuples of shifts fail to cover. Dividing by the $N^k$ tuples, a uniform tuple fails with
 probability at most $N(|S^c|/N)^k$. For $k=0$ every tuple fails; the count still holds.
 
 Source: Arora and Barak, 8 January 2007 draft, Claim 2 in the proof of Theorem 7.18, p. 128,
@@ -78,12 +78,13 @@ theorem failure_count (S : Finset G) (k : ℕ) :
 
 /-- **Dense and sparse regimes of the shift-cover certificate.**
 For a subset $S$ of a finite additive group of order $N$, $k|S|<N$ rules out every list of $k$
-covering shifts, whereas $N|S^c|^k<N^k$ ensures that such a list exists. Neither assertion
-requires the sets of points missed at different positions of the group to be independent.
+covering shifts, whereas $N|S^c|^k<N^k$ ensures that such a list exists.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 7.18, Claims 1–2, p. 128,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The claims concern binary sets of
-density at most $2^{-n}$ or at least $1-2^{-n}$. The exact cardinal tests are derived here. -/
+density at most $2^{-n}$ or at least $1-2^{-n}$. The proof of Claim 1 uses the test
+$k|S| < 2^m$ directly; the exact form $N|S^c|^k < N^k$ of the union bound in Claim 2, and the
+statement for arbitrary finite additive groups, are derived here. -/
 theorem cover_gap (S : Finset G) (k : ℕ) :
     (k * S.card < Fintype.card G → ¬∃ u : Fin k → G, Covers S u) ∧
     (Fintype.card G * Sᶜ.card ^ k < Fintype.card G ^ k → ∃ u : Fin k → G, Covers S u) := by
@@ -106,7 +107,7 @@ theorem cover_gap (S : Finset G) (k : ℕ) :
 Let $n>0$, $k=\lfloor m/n\rfloor+1$ and $k<2^n$. For a set $S$ of $m$-bit strings, a list
 of $k$ XOR offsets can cover the cube if the complement has relative size at most $2^{-n}$.
 No such list exists if $S$ itself has relative size at most $2^{-n}$. The integer conditions
-multiply through by $2^m$, so they also make sense for $m<n$. The small-set side uses the
+multiply through by $2^{m+n}$, so they also make sense for $m<n$. The small-set side uses the
 strict inequality on $k$; the large-set side only needs $nk>m$.
 
 Source: Arora and Barak, 8 January 2007 draft, Claims 1–2 in the proof of Theorem 7.18,
