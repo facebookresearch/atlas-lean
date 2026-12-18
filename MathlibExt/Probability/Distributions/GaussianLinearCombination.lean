@@ -51,10 +51,10 @@ Source: derived here. -/
 theorem iIndepFun.hasLaw_sum_mul_gaussianReal (hind : iIndepFun X P)
     (hX : ∀ i, HasLaw (X i) (gaussianReal (μ i) (v i)) P) (a : ι → ℝ) :
     HasLaw (fun ω => ∑ i, a i * X i ω)
-      (gaussianReal (∑ i, a i * μ i) (∑ i, ⟨a i ^ 2, sq_nonneg _⟩ * v i)) P := by
-  set Y : ι → Ω → ℝ := fun i ω => a i * X i ω with hYdef
+      (gaussianReal (∑ i, a i * μ i) (∑ i, NNReal.mk (a i ^ 2) (sq_nonneg _) * v i)) P := by
+  set Y : ι → Ω → ℝ := fun i ω => a i * X i ω
   have hY (i : ι) :
-      HasLaw (Y i) (gaussianReal (a i * μ i) (⟨a i ^ 2, sq_nonneg _⟩ * v i)) P :=
+      HasLaw (Y i) (gaussianReal (a i * μ i) (NNReal.mk (a i ^ 2) (sq_nonneg _) * v i)) P :=
     gaussianReal_const_mul (hX i) (a i)
   have hindY : iIndepFun Y P :=
     hind.comp (fun i t => a i * t) fun i => measurable_const_mul (a i)
@@ -69,13 +69,12 @@ theorem iIndepFun.hasLaw_sum_mul_gaussianReal (hind : iIndepFun X P)
       IndepFun.variance_sum (fun i _ => (hY i).hasGaussianLaw.memLp_two)
         fun i _ j _ hij => hindY.indepFun hij]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [(hY i).variance_eq, variance_id_gaussianReal]
-    rfl
+    rw [(hY i).variance_eq, variance_id_gaussianReal, NNReal.coe_mul, NNReal.coe_mk]
   refine ⟨hG.aemeasurable, ?_⟩
   rw [hG.map_eq_gaussianReal, hmean, hvar]
   congr 1
   ext
   rw [Real.coe_toNNReal _ (Finset.sum_nonneg fun i _ => by positivity), NNReal.coe_sum]
-  exact Finset.sum_congr rfl fun i _ => rfl
+  simp
 
 end ProbabilityTheory

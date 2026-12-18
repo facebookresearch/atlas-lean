@@ -218,12 +218,12 @@ Source: [T. B. Armstrong and M. Kolesár, *Optimal inference in a class of regre
 (§2.2, p. 10)][armstrong2017optimalv4], where $\mathrm{sd}(\hat L)^2$ is written as
 $\sum_i (w_+(x_i, h_+) + w_-(x_i, h_-))^2 \sigma^2(x_i)$. -/
 def linearEstimatorSd {n : ℕ} (x : Fin n → ℝ) (σsq : ℝ → ℝ≥0) (w : ℝ → ℝ) : ℝ≥0 :=
-  NNReal.sqrt (∑ i, ⟨w (x i) ^ 2, sq_nonneg _⟩ * σsq (x i))
+  NNReal.sqrt (∑ i, NNReal.mk (w (x i) ^ 2) (sq_nonneg _) * σsq (x i))
 
 theorem linearEstimatorSd_sq {n : ℕ} (x : Fin n → ℝ) (σsq : ℝ → ℝ≥0) (w : ℝ → ℝ) :
-    ((linearEstimatorSd x σsq w : ℝ)) ^ 2 = ∑ i, w (x i) ^ 2 * (σsq (x i) : ℝ) := by
+    (linearEstimatorSd x σsq w : ℝ) ^ 2 = ∑ i, w (x i) ^ 2 * (σsq (x i) : ℝ) := by
   rw [← NNReal.coe_pow, linearEstimatorSd, NNReal.sq_sqrt, NNReal.coe_sum]
-  exact Finset.sum_congr rfl fun i _ => rfl
+  simp
 
 theorem mem_taylorClass_congr {p : ℕ} {C : ℝ} {X : Set ℝ} {g g' : ℝ → ℝ} (h : EqOn g g' X)
     (h0 : (0 : ℝ) ∈ X) : g ∈ taylorClass p C X ↔ g' ∈ taylorClass p C X := by
