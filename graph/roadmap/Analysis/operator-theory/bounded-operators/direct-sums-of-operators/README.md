@@ -1,12 +1,13 @@
 # Direct sums of operators
 
-A direct sum acts separately on each coordinate: $(T\oplus S)(x,y)=(Tx,Sy)$. The articles below take the maximum norm on the product of two normed spaces. For bounded operators $T$ and $S$ on those spaces, $T\oplus S$ has a bounded inverse exactly when both blocks do. Applying this to $zI-(T\oplus S)$ gives the union of the two block spectra.
+A direct sum acts separately on each coordinate: $(T\oplus S)(x,y)=(Tx,Sy)$. The two-block bounded-operator articles use the maximum norm. For countable orthogonal sums the ambient norm is the Hilbert sum norm, and the operator domain requires square-summable block images. For bounded operators $T$ and $S$ on those spaces, $T\oplus S$ has a bounded inverse exactly when both blocks do. Applying this to $zI-(T\oplus S)$ gives the union of the two block spectra.
 
 On a countable orthogonal sum, the inverses of the blocks must fit together to give a bounded operator. Let $T_n$ be a bounded linear operator on a nonzero complex Hilbert space $H_n$ for each $n$, with $\sup_n\|T_n\|<\infty$. A number $z\in\mathbb C$ lies in the resolvent set of $\bigoplus_n T_n$ exactly when every $zI-T_n$ has a bounded inverse and the norms of those inverses have a common finite bound. If the blocks are self-adjoint, the norm of each inverse, where it exists, is the reciprocal of the distance from $z$ to that block’s spectrum. The spectrum of the sum is then the **closure** of the union of the block spectra.
 
 For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for $n\geq 1$. Every block is invertible, but its inverse has norm $n$. Thus zero belongs to the spectrum of the [resulting diagonal operator](../../integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md), though it belongs to none of the block spectra.
 
 - [Composition of direct sum operators is componentwise](prod-map-comp.md)
+- [The supersymmetric Dirac block and the domain of its square](domain-and-square-of-the-supersymmetric-dirac-block.md)
 - [Direct sum of identity operators is the identity](prod-map-one.md)
 - [Direct sum of zero operators is zero](prod-map-zero.md)
 - [Scalar multiplication of a direct sum operator](prod-map-smul.md)

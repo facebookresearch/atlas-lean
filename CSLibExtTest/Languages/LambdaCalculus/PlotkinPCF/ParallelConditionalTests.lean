@@ -17,9 +17,12 @@ import CSLibExt.Languages.LambdaCalculus.PlotkinPCF.Model
 Evaluation of small programs; the predecessor of `k_0`, which is stuck, and `Ω`, which diverges,
 both without a value; a program with two different reducts that evaluate to the same constant;
 parallel and sequential or, operationally and in the standard model; predecessor and zero test in
-the standard model; the sequential conditional recovered from the parallel one; and contexts with
+the standard model; the sequential conditional recovered from the parallel one; contexts with
 holes under binders, including two holes under the same two binders whose renamings select the outer
-and the inner binder, and contexts that separate terms in the operational preorder.
+and the inner binder, and contexts that separate terms in the operational preorder; and the
+operational equivalence of PCF, which relates only terms of PCF, with the terms `M_n`, of which
+`M₀` and `M₁` are Plotkin's: with the parallel conditional, the context `[ ] V` separates `M₀`
+from `M₁`, and in the model `M_n` sends parallel or to `n` and sequential or to `⊥`.
 -/
 
 namespace Cslib.Languages.LambdaCalculus.PlotkinPCF.Tests
@@ -239,5 +242,66 @@ example (η : Env []) : denote isZero η (Part.some 3) = Part.some false := by
 example (η : Env []) : denote isZero η Part.none = Part.none := by
   show isZeroFun Part.none = Part.none
   simp [isZeroFun]
+
+/-! ### Operational equivalence of PCF and the terms `M_n` of Plotkin's counterexample -/
+
+/-- `M_n` is a term of PCF, so it is operationally equivalent in PCF to itself. -/
+example (n : ℕ) : EquivA (parallelOrTest n) (parallelOrTest n) :=
+  EquivA.refl (parallelOrTest_isSequential n)
+
+/-- Parallel or is no term of PCF, so `EquivA` does not relate it even to itself, unlike
+`ApproxPA`. -/
+example : ¬ EquivA (parallelOr : Tm [] (Ty.o ⇒ Ty.o ⇒ Ty.o)) parallelOr := fun h => h.1.1.1.1
+
+example : ApproxPA (parallelOr : Tm [] (Ty.o ⇒ Ty.o ⇒ Ty.o)) parallelOr := ApproxPA.refl _
+
+/-- The context made of one hole, a context of PCF, separates `tt` from `ff`. -/
+example : ¬ EquivA (tt : Tm [] Ty.o) ff := by
+  rintro ⟨-, -, h⟩
+  obtain ⟨hs, -⟩ := (h .o (.hole idRen idRen_injective) trivial trivial tt).1 ⟨.refl, .tt⟩
+  have := hs.eq_of_normal fun _ => not_step_ff
+  cases this
+
+/-- With the parallel conditional, `M_n` applied to parallel or evaluates to `k_n`: the three
+tests `V tt Ω`, `V Ω tt` and `V ff ff` evaluate to `tt`, `tt` and `ff`. -/
+theorem evalPA_parallelOrTest_parallelOr (n : ℕ) :
+    EvalPA (app (parallelOrTest n) parallelOr) (num n) := by
+  refine ⟨.head .beta ?_, .num n⟩
+  refine .head (.appL (.appL (.condTest (.appL .beta)))) ?_
+  refine .head (.appL (.appL (.condTest .beta))) ?_
+  refine .head (.appL (.appL (.condTest .pcondTT))) ?_
+  refine .head .condTT ?_
+  refine .head (.appL (.appL (.condTest (.appL .beta)))) ?_
+  refine .head (.appL (.appL (.condTest .beta))) ?_
+  refine .head (.appL (.appL (.condTest (.pcondConst .tt)))) ?_
+  refine .head .condTT ?_
+  refine .head (.appL (.appL (.condTest (.appL .beta)))) ?_
+  refine .head (.appL (.appL (.condTest .beta))) ?_
+  refine .head (.appL (.appL (.condTest .pcondFF))) ?_
+  exact .single .condFF
+
+/-- So the context `[ ] V`, which contains the parallel conditional, separates `M₀` from `M₁` in
+PCF with the parallel conditional. -/
+example : ¬ EquivPA (parallelOrTest 0) (parallelOrTest 1) := by
+  rintro ⟨h, -⟩
+  have h₀ := h .ι (.app (.hole idRen idRen_injective) (.term parallelOr)) (num 0)
+    (evalPA_parallelOrTest_parallelOr 0)
+  have h₁ : EvalPA (app (parallelOrTest 1) parallelOr) (num 1) :=
+    evalPA_parallelOrTest_parallelOr 1
+  cases h₀.unique h₁
+
+/-- In the model, `M_n` applied to the denotation of parallel or is `n`, and applied to that of
+sequential or, which is `⊥` at `(⊥, tt)`, it is `⊥`. -/
+example (η : Env []) : denote (parallelOrTest 2) η (denote parallelOr η) = Part.some 2 :=
+  denote_parallelOrTest_apply η _ (fun _ => by rw [denote_parallelOr_eq]; simp)
+    (fun _ => by rw [denote_parallelOr_eq]; simp) (by rw [denote_parallelOr_eq]; simp) 2
+
+example (η : Env []) (n : ℕ) :
+    denote (parallelOrTest n) η (denote sequentialOr η) = Part.none := by
+  rw [denote_parallelOrTest, denote_sequentialOr, denote_sequentialOr]
+  simp only [condFun_tt, condFun_none]
+
+example : denote (parallelOrTest 0) ≠ denote (parallelOrTest 1) :=
+  denote_parallelOrTest_zero_ne_one
 
 end Cslib.Languages.LambdaCalculus.PlotkinPCF.Tests

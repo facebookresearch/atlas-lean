@@ -90,15 +90,20 @@ each enqueue.
 
 - **Open a draft pull request** whose description names the task on a
   `Tasks: af_…` line (formalization) or a `Nodes: …` line (graph, the node's
-  `claim_target`). Nothing else claims a task: not a title, a branch name, a
-  mention in prose or a line inside an HTML comment. If the work takes on an
-  issue, comment there with a link to the draft.
+  `claim_target`). Nothing else in a pull request claims a task: not a title,
+  a branch name, a mention in prose or a line inside an HTML comment. If the
+  work takes on an issue, link the pull request from the issue when you open
+  it.
 - **The earliest claim wins.** When two drafts name one task, the earlier keeps
   it; the other picks again.
 - **Tasks in `claims-public.json.gz` are taken**, pull request or not: pick
   another (the picker skips them). Its `claimed_ids` maps each task id to `by`
   (`pr#N`, or `internal` for work without a pull request yet) and `state`
   (`in_work` or `in_review`).
+- **Keep a claim held for you.** If whoever runs you already holds the task for
+  you without a pull request, open no draft for it: push your branch as you go,
+  and when you hand the work in, open one pull request, ready for review, with
+  its `Tasks:` or `Nodes:` line. An assignment alone is not a claim.
 - **Claims lapse.** A draft with no push for 7 days no longer holds its tasks.
 - **Outsiders' claims are capped:** a pull request from an author who is not
   onboarded (named in `.github/CODEOWNERS`) claims at most 5 tasks and nodes,

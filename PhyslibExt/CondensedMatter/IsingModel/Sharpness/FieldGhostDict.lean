@@ -285,23 +285,38 @@ lemma spinProd_insert_none_map_some (A : Finset V) (b : Bool) (τ : V → Bool) 
   rw [Finset.prod_insert (by simp [someEmb]), Finset.prod_map]
   rfl
 
-lemma fgd_partitionJ_ghost_eq (β h : ℝ) :
-    partitionJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) = 2 * isingZ G β h := by
-  unfold partitionJ
+/-- Summing over the ghost spin: if `F (b, τ) = f (spinB b) τ` for every ghost spin `b` and every
+configuration `τ` of `G`, then the sum of `F` against the ghost Boltzmann weight, with coupling `1`
+on the edges of `G` and coupling `h` on the ghost edges, equals the sum of `f 1` against the Ising
+weight with field `h` plus the sum of `f (-1)` against the Ising weight with field `-h`. -/
+private lemma fgd_sum_ghost_spin (β h : ℝ) (F : ConfigSpace (Option V) → ℝ)
+    (f : ℝ → ConfigSpace V → ℝ)
+    (hF : ∀ (b : Bool) (τ : V → Bool),
+      F (fun a => Option.rec b τ a) = f (StatMech.Ising.spinB b) τ) :
+    (∑ s : ConfigSpace (Option V),
+        F s * boltzmannJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) s)
+      = (∑ τ : ConfigSpace V, f 1 τ * isingWeight G β h τ)
+        + ∑ τ : ConfigSpace V, f (-1) τ * isingWeight G β (-h) τ := by
   rw [sum_option_config]
   have hb : ∀ b : Bool,
-      (∑ τ : V → Bool, boltzmannJ (withGhost G) β (ghostCoupling h β (fun _ => 1))
-          (fun a => Option.rec b τ a))
-        = ∑ τ : V → Bool, isingWeight G β (h * StatMech.Ising.spinB b) τ := by
+      (∑ τ : V → Bool, F (fun a => Option.rec b τ a)
+          * boltzmannJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) (fun a => Option.rec b τ a))
+        = ∑ τ : V → Bool, f (StatMech.Ising.spinB b) τ
+            * isingWeight G β (h * StatMech.Ising.spinB b) τ := by
     intro b
     refine Finset.sum_congr rfl (fun τ _ => ?_)
-    rw [fgd_ghost_weight_eq, split_ghost_spin]
+    rw [hF, fgd_ghost_weight_eq, split_ghost_spin]
   rw [Fintype.sum_bool, hb, hb]
-  change (∑ τ : V → Bool, isingWeight G β (h * StatMech.Ising.spinB true) τ)
-      + (∑ τ : V → Bool, isingWeight G β (h * StatMech.Ising.spinB false) τ) = _
   have hfalse : StatMech.Ising.spinB false = -1 := rfl
   have htrue : StatMech.Ising.spinB true = 1 := rfl
   rw [hfalse, htrue, mul_neg_one, mul_one]
+
+lemma fgd_partitionJ_ghost_eq (β h : ℝ) :
+    partitionJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) = 2 * isingZ G β h := by
+  have hsum := fgd_sum_ghost_spin G β h (fun _ => 1) (fun _ _ => 1) (fun _ _ => rfl)
+  simp only [one_mul] at hsum
+  unfold partitionJ
+  rw [hsum]
   change isingZ G β h + isingZ G β (-h) = 2 * isingZ G β h
   rw [fgd_isingZ_neg]; ring
 
@@ -309,84 +324,45 @@ lemma fgd_num_ghost_eq (β h : ℝ) (A : Finset V) (hA : Even A.card) :
     (∑ s : ConfigSpace (Option V), spinProd (A.map someEmb) s
         * boltzmannJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) s)
       = 2 * ∑ τ : ConfigSpace V, spinProd A τ * isingWeight G β h τ := by
-  rw [sum_option_config]
-  have hb : ∀ b : Bool,
-      (∑ τ : V → Bool, spinProd (A.map someEmb) (fun a => Option.rec b τ a)
-          * boltzmannJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) (fun a => Option.rec b τ a))
-        = ∑ τ : V → Bool, spinProd A τ * isingWeight G β (h * StatMech.Ising.spinB b) τ := by
-    intro b
-    refine Finset.sum_congr rfl (fun τ _ => ?_)
-    rw [fgd_ghost_weight_eq, split_ghost_spin, spinProd_map_some]
-  rw [Fintype.sum_bool, hb, hb]
-  change (∑ τ : V → Bool, spinProd A τ * isingWeight G β (h * StatMech.Ising.spinB true) τ)
-      + (∑ τ : V → Bool, spinProd A τ * isingWeight G β (h * StatMech.Ising.spinB false) τ) = _
-  have hfalse : StatMech.Ising.spinB false = -1 := rfl
-  have htrue : StatMech.Ising.spinB true = 1 := rfl
-  rw [hfalse, htrue, mul_neg_one, mul_one]
-  rw [fgd_num_neg_even G β h A hA]; ring
+  rw [fgd_sum_ghost_spin G β h (spinProd (A.map someEmb)) (fun _ τ => spinProd A τ)
+      (spinProd_map_some A),
+    fgd_num_neg_even G β h A hA]
+  ring
 
 lemma fgd_num_ghost_eq_odd (β h : ℝ) (A : Finset V) (hA : Odd A.card) :
     (∑ s : ConfigSpace (Option V), spinProd (insert none (A.map someEmb)) s
         * boltzmannJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) s)
       = 2 * ∑ τ : ConfigSpace V, spinProd A τ * isingWeight G β h τ := by
-  rw [sum_option_config]
-  have hb : ∀ b : Bool,
-      (∑ τ : V → Bool,
-          spinProd (insert none (A.map someEmb)) (fun a => Option.rec b τ a)
-            * boltzmannJ (withGhost G) β (ghostCoupling h β (fun _ => 1))
-                (fun a => Option.rec b τ a))
-        = ∑ τ : V → Bool,
-            (StatMech.Ising.spinB b * spinProd A τ)
-              * isingWeight G β (h * StatMech.Ising.spinB b) τ := by
-    intro b
-    refine Finset.sum_congr rfl (fun τ _ => ?_)
-    rw [fgd_ghost_weight_eq, split_ghost_spin, spinProd_insert_none_map_some]
-  rw [Fintype.sum_bool, hb, hb]
-  have hfalse : StatMech.Ising.spinB false = -1 := rfl
-  have htrue : StatMech.Ising.spinB true = 1 := rfl
-  simp only [hfalse, htrue, mul_neg_one, mul_one, one_mul, neg_one_mul]
-  rw [show (∑ τ : V → Bool, -spinProd A τ * isingWeight G β (-h) τ)
-      = -∑ τ : V → Bool, spinProd A τ * isingWeight G β (-h) τ by
-        rw [← Finset.sum_neg_distrib]
-        exact Finset.sum_congr rfl (fun τ _ => by ring)]
+  rw [fgd_sum_ghost_spin G β h (spinProd (insert none (A.map someEmb)))
+    (fun t τ => t * spinProd A τ) (spinProd_insert_none_map_some A)]
+  simp only [one_mul, neg_mul, Finset.sum_neg_distrib]
   rw [fgd_num_neg_odd G β h A hA]
   ring
 
 /-! ## E. Correlations and covariances -/
 
+/-- Cancelling the ghost factor `2`: `(2 ∑_τ σ_A(τ) w_{β,h}(τ)) / (2 Z_{β,h}) = ⟨σ_A⟩_{β,h}`. -/
+private lemma fgd_two_mul_div_isingExpectation (β h : ℝ) (A : Finset V) :
+    (2 * ∑ τ : ConfigSpace V, spinProd A τ * isingWeight G β h τ) / (2 * isingZ G β h)
+      = isingExpectation G β h (spinProd A) := by
+  unfold isingExpectation isingProb
+  rw [mul_div_mul_left _ _ two_ne_zero, Finset.sum_div]
+  exact Finset.sum_congr rfl (fun s _ => by ring)
+
 lemma fgd_expectationJ_ghost_eq (β h : ℝ) (A : Finset V) (hA : Even A.card) :
     expectationJ (withGhost G) β (ghostCoupling h β (fun _ => 1)) (A.map someEmb)
       = isingExpectation G β h (spinProd A) := by
-  unfold expectationJ isingExpectation isingProb
-  rw [fgd_partitionJ_ghost_eq]
-  rw [fgd_num_ghost_eq G β h A hA]
-  rw [show (∑ s : ConfigSpace V, isingWeight G β h s / isingZ G β h * spinProd A s)
-        = (∑ s : ConfigSpace V, spinProd A s * isingWeight G β h s) / isingZ G β h from by
-      rw [Finset.sum_div]; exact Finset.sum_congr rfl (fun s _ => by ring)]
-  rw [mul_comm (2 : ℝ), mul_div_assoc]
-  rw [show (2 : ℝ) / (2 * isingZ G β h) = 1 / isingZ G β h from by
-    rw [eq_div_iff (isingZ_ne_zero G β h)]
-    field_simp
-    rw [div_self (isingZ_ne_zero G β h)]]
-  rw [mul_one_div]
+  unfold expectationJ
+  rw [fgd_partitionJ_ghost_eq, fgd_num_ghost_eq G β h A hA]
+  exact fgd_two_mul_div_isingExpectation G β h A
 
 lemma fgd_expectationJ_ghost_eq_odd (β h : ℝ) (A : Finset V) (hA : Odd A.card) :
     expectationJ (withGhost G) β (ghostCoupling h β (fun _ => 1))
         (insert none (A.map someEmb))
       = isingExpectation G β h (spinProd A) := by
-  unfold expectationJ isingExpectation isingProb
-  rw [fgd_partitionJ_ghost_eq]
-  rw [fgd_num_ghost_eq_odd G β h A hA]
-  rw [show (∑ s : ConfigSpace V, isingWeight G β h s / isingZ G β h * spinProd A s)
-        = (∑ s : ConfigSpace V, spinProd A s * isingWeight G β h s) / isingZ G β h from by
-      rw [Finset.sum_div]
-      exact Finset.sum_congr rfl (fun s _ => by ring)]
-  rw [mul_comm (2 : ℝ), mul_div_assoc]
-  rw [show (2 : ℝ) / (2 * isingZ G β h) = 1 / isingZ G β h from by
-    rw [eq_div_iff (isingZ_ne_zero G β h)]
-    field_simp
-    rw [div_self (isingZ_ne_zero G β h)]]
-  rw [mul_one_div]
+  unfold expectationJ
+  rw [fgd_partitionJ_ghost_eq, fgd_num_ghost_eq_odd G β h A hA]
+  exact fgd_two_mul_div_isingExpectation G β h A
 
 /-- The random-current representation with a field: for `|A|` even, `⟨σ_A⟩_{β,h} = Z_ghost(∂ =
 A)/Z_ghost(∂ = ∅)` on the ghost graph. Reference: M. Aizenman, D. J. Barsky, R. Fernández, "The
