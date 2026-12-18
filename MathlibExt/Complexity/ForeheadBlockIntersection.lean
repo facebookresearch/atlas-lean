@@ -59,9 +59,9 @@ private lemma local_ok {k} (v w : Fin k → Bool) (i : Fin k) :
 /-- **One visible-row message per player recovers a short block's intersection size.**
 A Boolean matrix has $k$ rows and $n$ columns, with $2n<2^k$. Each of the $k$ players can
 send one integer of magnitude at most $n2^k$ without seeing their own row. The sum of the
-messages differs from $2^k$ times the number of all-one columns by at most $n$. Thus a
-single decoder recovers the exact intersection size from the messages. Longer inputs can
-use these messages separately on each short block.
+messages differs from $2^k$ times the number of all-one columns by at most $n$. A single
+decoder, the same for every matrix, applied to the sum of the messages, returns the number
+of all-one columns.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
