@@ -30,6 +30,7 @@ fonction thêta de Riemann*, Compositio Math. 75 (1990), 203–217.
   for $\hat h_L$
 - [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$
+- [Abelian Scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 
 ## Sources
 
