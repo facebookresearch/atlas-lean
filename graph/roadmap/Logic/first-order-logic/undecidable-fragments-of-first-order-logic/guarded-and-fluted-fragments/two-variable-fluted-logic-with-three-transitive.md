@@ -8,18 +8,25 @@ Both results continue to hold for sentences in the intersection of the fluted fr
 
 ## Depends on
 
+
 - [Fluted fragment](fluted-fragment.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Two-variable guarded fragment](two-variable-guarded-fragment.md)
 
 ## Proof depends on
 
-None.
+
+- [Tiling a quadrant or rectangle](quadrant-or-rectangle-tiling.md)
+- [Vertical tile compatibility along the fluted grid map](fluted-grid-vertical-tile-transfer.md)
+- [Rightmost marks persist down a witness column](finite-grid-rightmost-mark-propagation.md)
 
 ## Expansion
 
-*Satisfiability.* The proof reduces the infinite tiling problem with initial condition: given a tiling system $\mathcal C$ and a tile $C_0$, is there a tiling of $\mathbb N^2$ with $C_0$ at the origin? A sentence $\varphi_{\mathrm{grid}}$ forces an infinite chain of witnesses, carrying local address and control predicates, that is laid out along a boustrophedon curve through $\mathbb N^2$; the three transitive relations make the grid's horizontal and vertical neighbors definable along this chain, and tile conjuncts transfer the constraints. A model yields a grid embedding and hence a tiling, and conversely.
+*Satisfiability.* The reduction starts with a tiling system and a tile $C_0$ prescribed at the origin of $\mathbb N^2$. It needs the full sentence $\varphi_{\mathrm{grid}}$: the local-address partition, the control predicates and their address restrictions, the initial witness, and the clauses that force an infinite chain in boustrophedon order. The grid argument must show that the sentence is an axiom of infinity and that the three transitive relations supply the required horizontal and vertical neighbor links along the chain. The vertical tile-transfer lemma checks compatibility once the grid map and its vertical links are given; it does not construct the map or prove those links. The full tile sentence $\varphi_{\mathrm{tile}}$, the unique-tile and initial-tile checks, and the horizontal transfer still enter the extraction of a tiling from a model. The converse needs the intended grid model and its expansion by the tile labels of a given tiling.
 
-*Finite satisfiability.* Since $\varphi_{\mathrm{grid}}$ is an axiom of infinity, the finite case reduces instead the finite tiling problem with initial and final conditions: a modified sentence $\varphi_{\mathrm{sgrid}}$ lets the chain of witnesses stop when the boustrophedon reaches the bottom row, so that its models describe square domains $[0, 2n-1]^2$, and a new conjunct places the final tile at the corner. Both tiling problems are undecidable (Proposition 22 of the source).
+*Finite satisfiability.* Since $\varphi_{\mathrm{grid}}$ is an axiom of infinity, Proposition 23 does not give the finite result by that sentence. The finite reduction starts with positive rectangles and prescribed initial and final tiles. It needs the full modified sentence $\varphi_{\mathrm{sgrid}}$, including the rightmost-column restriction, propagation, the revised initial witness, and the bottom-row stopping rule. The propagation lemma explains why a marked downward witness passes its mark to subsequent witnesses in the same column, but does not show that the chain can stop. The stopping argument must reconcile the printed index ranges: (66) permits the rightmost mark at even first address indices, whereas (69) introduces the stopping exception in clauses for odd first address indices. The proof must extract an even square $\{0,\ldots,2n-1\}^2$ with $n\ge1$ from a finite model. In the conjunction of $\varphi_{\mathrm{sgrid}}$ and $\varphi_{\mathrm{tile}}$, equation (70) requires elements marked both diagonal and rightmost to carry the prescribed final tile $C_1$, using the same unary tile predicate as the tile sentence. The proof must show that these two marks identify the final corner of the extracted square and that a tiling of an even square yields a finite model of the full conjunction. The passage from arbitrary positive rectangles with the two prescribed corner tiles to even squares also needs justification.
+
+*Tiling undecidability.* The two premises are undecidability of quadrant tiling with a prescribed initial tile and of tiling some positive rectangle with prescribed initial and final tiles. Proposition 22 states both results; their proofs remain separate prerequisites.
 
 ## Sources
 
