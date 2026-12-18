@@ -1,4 +1,4 @@
-# Natural trails without conflict that contain a trail's decisions contain its propagated literals in QCDCL without reduction
+# Natural trails that stop only when nothing is left to propagate, without conflict, contain the propagated literals of a trail whose decisions they contain, in QCDCL without reduction
 
 Unit propagation in QCDCL cannot be postponed, so a natural trail over at least the same clauses that makes or implies every
 decision of a trail, never reaches a conflict and stops only when nothing is left to propagate also contains every literal that trail propagated.

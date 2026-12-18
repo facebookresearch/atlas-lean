@@ -5,7 +5,7 @@ Resolution-based calculi for quantified Boolean formulas, strategy extraction an
 - [Expansion-based QBF calculi: universal expansion resolution, IR-calc and IRM-calc](expansion-based-qbf-calculi.md)
 - [Feasible interpolation for QBF resolution calculi](feasible-interpolation-for-qbf-resolution.md)
 - [The Kleine Büning-Karpinski-Flögel formulas are hard for IR-calc](kbkf-formulas-hard-for-ir-calc.md)
-- [Natural trails without conflict that contain a trail's decisions contain its propagated literals in QCDCL without reduction](natural-trails-repeat-propagations.md)
+- [Natural trails that stop only when nothing is left to propagate, without conflict, contain the propagated literals of a trail whose decisions they contain, in QCDCL without reduction](natural-trails-repeat-propagations.md)
 - [QBF parity formulas are hard for QU-resolution but easy for expansion](parity-formulas-hard-for-qu-resolution.md)
 - [Q-resolution and its long-distance and universal variants](q-resolution-calculi.md)
 - [QCDCL and Q-resolution are incomparable](qcdcl-and-q-resolution-incomparable.md)
