@@ -22,3 +22,7 @@ Normed group modules, the homogeneous bounded bar resolution, bounded cohomology
 - [Gromov's algebraic mapping theorem for bounded cohomology](gromov-algebraic-mapping-theorem.md)
 - [Gromov's topological mapping theorem for bounded singular cohomology](gromov-topological-mapping-theorem.md)
 - [The canonical seminorm on second bounded cohomology is a Banach norm](second-bounded-cohomology-is-a-banach-space.md)
+- [Isometric descent of bounded cochains along a universal cover](bounded-cochain-descent.md)
+- [Relative injectivity of bounded cochains on a universal cover](universal-cover-cochain-injectivity.md)
+- [The vertex-label map from bounded bar cochains to cover cochains](vertex-label-bounded-comparison.md)
+- [The natural comparison from bounded group to bounded singular cohomology](group-to-bounded-singular-comparison.md)
