@@ -56,7 +56,9 @@ noncomputable def berlekampSubalgebra (f : K[X]) : Subalgebra K (AdjoinRoot f) :
 $f \in F[X]$, an element $z$ of $F[X]/(f)$ lies in the Berlekamp subalgebra $B_f$ exactly when
 $z^q = z$.
 
-Source: derived here. -/
+Source: derived here; for a monic square-free $f$ of positive degree, it is how
+[V. Shoup, *A Computational Introduction to Number Theory and Algebra*
+(§20.5, p. 538)][shoup2008ntb] describes the Berlekamp subalgebra. -/
 theorem mem_berlekampSubalgebra_iff {f : K[X]} {z : AdjoinRoot f} :
     z ∈ berlekampSubalgebra f ↔ z ^ Fintype.card K = z :=
   Iff.rfl
