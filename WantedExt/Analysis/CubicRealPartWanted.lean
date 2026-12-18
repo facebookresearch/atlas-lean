@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Analysis.AMR22Problem3027Wanted
+public import MathlibExt.Analysis.PDE.HarmonicDecay
 public import WantedExt.Analysis.ContinuumLimsupConstantWanted
 
 @[expose] public section
