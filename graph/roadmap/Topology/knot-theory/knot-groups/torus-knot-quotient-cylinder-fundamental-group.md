@@ -11,15 +11,16 @@ $$
 - [The quotient-cylinder complex for two circle power maps](torus-knot-quotient-cylinder.md)
 - [Free group](../../../GroupTheory/free-groups/free-group.md)
 - [Normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md)
+- [Finitely presented group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Proof depends on
 
-- [Seifert–van Kampen for an open two-set cover (groupoid form)](../../not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
-- [Fundamental group of the circle](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
-- [Fundamental groups under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
-- [A mapping cylinder retracts onto its target](../../algebraic-topology/homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
+- [Seifert van Kampen fundamental Groupoid universal Property](../../not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
+- [The fundamental group of the circle is infinite cyclic](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
+- [Mul Equiv Of Homotopy Equiv At](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
+- [The mapping cylinder $M_f$ of a map $f\colon X \to Y$ deformation retracts onto $Y$, by a retraction $r\colon M_f \to Y$ with $r \circ i = f$ for the inclusion $i\colon X \to M_f$](../../algebraic-topology/homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
 - [Two mapping cylinders with a common domain circle](torus-knot-mapping-cylinder-halves.md)
 
 ## Sources
 
-- A. Hatcher, _Algebraic Topology_, Cambridge University Press, 2002, Section 1.2, Example 1.24.
+- A. Hatcher, _Algebraic Topology_, Cambridge University Press, 2002; read in the author's online edition (PDF of 26 October 2022, SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618), formerly at https://pi.math.cornell.edu/~hatcher/AT/AT.pdf and archived at https://web.archive.org/web/20261121202812id_/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf (capture of 21 November 2026, the same file), whose locators are used here: Section 1.2, Example 1.24, p. 48, second paragraph, and pp. 48–49, last paragraph (the computation does not use that $m$ and $n$ are relatively prime); van Kampen's theorem is Theorem 1.20, p. 43.
