@@ -52,15 +52,16 @@ noncomputable def twoLocusA (a b : ℝ) : ℝ := carrierProb a * (1 - carrierPro
 /-- Frequency of blood group `B` under the two-locus model. -/
 noncomputable def twoLocusB (a b : ℝ) : ℝ := (1 - carrierProb a) * carrierProb b
 
-set_option linter.unusedVariables false in
 /-- **The two-locus constraint** (von Dungern–Hirszfeld model, as used by Bernstein; Crow 1993,
-p. 4): if the `A` and `B` antigens are dominant at two independent loci with allele frequencies
-`a, b ∈ [0, 1]`, in Hardy–Weinberg and linkage equilibrium, then the phenotype frequencies
-satisfy `(A + AB)(B + AB) = AB`.
+p. 4): for any real numbers `a` and `b`, set `p = 1 - (1 - a)^2` and `q = 1 - (1 - b)^2`, and
+define `A = p(1 - q)`, `B = (1 - p)q`, and `AB = pq` (the name of the third quantity, not `A`
+times `B`). Then `(A + AB)(B + AB) = AB`. When `a, b ∈ [0, 1]` are allele frequencies for dominant
+`A` and `B` antigens at two independent loci in Hardy–Weinberg and linkage equilibrium, these
+expressions describe the phenotype frequencies (the unrestricted real polynomial identity is derived
+here).
 
 Sources: Bernstein (1925); Crow (1993), p. 4. -/
-public theorem twoLocus_constraint (a b : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1) (hb₀ : 0 ≤ b)
-    (hb₁ : b ≤ 1) :
+public theorem twoLocus_constraint (a b : ℝ) :
     (twoLocusA a b + twoLocusAB a b) * (twoLocusB a b + twoLocusAB a b) = twoLocusAB a b := by
   simp only [twoLocusA, twoLocusB, twoLocusAB]
   ring
