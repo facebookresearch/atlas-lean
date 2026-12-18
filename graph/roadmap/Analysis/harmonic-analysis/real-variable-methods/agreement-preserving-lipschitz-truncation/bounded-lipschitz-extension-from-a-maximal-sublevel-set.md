@@ -17,11 +17,13 @@ The extension agrees with $u$ at **every** point of $E_\lambda\setminus N$. To c
 
 ## Depends on
 
+
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Centered Hardy–Littlewood maximal function](centered-hardy-littlewood-maximal-function.md)
 
 ## Proof depends on
 
@@ -29,7 +31,7 @@ The extension agrees with $u$ at **every** point of $E_\lambda\setminus N$. To c
 
 ## Expansion
 
-Attach the two-point estimate outside one common null set in Theorem 5.37, pp. 144–145: on $E_\lambda\setminus N$ both maximal terms are at most $\lambda$, giving a Lipschitz constant depending only on dimension times $\lambda$.
+Attach the two-point Sobolev estimate of Theorem 5.37 (pp. 144–145), valid for every pair of points outside one common Lebesgue-null set $N$ independent of the threshold. Its proof uses the smooth two-point estimate of Theorem 5.35 (p. 144), density of compactly supported smooth functions in $W^{1,p}(\mathbb R^n)$ (Lemma 1.28), and strong $L^p$ boundedness of the centered maximal operator (Theorem 5.3(2)). The strong bound also ensures that $M(|\nabla u|)$ is finite after enlarging $N$ by a null set. The smooth estimate uses the [ball oscillation bound](ball-oscillation-gradient-potential.md) through Remark 5.23(1); the other input there is Lemma 5.16, which bounds the local gradient potential by a constant times the radius and the centered maximal function. On $E_\lambda\setminus N$, each endpoint maximal term is at most $\lambda$, so the two-point estimate gives a Lipschitz bound of $2C_n\lambda$, where $C_n$ is the dimension-only constant in Theorem 5.37. This is the restriction estimate used in Theorem 5.61, proof Step 1 (p. 154).
 
 ## Sources
 
