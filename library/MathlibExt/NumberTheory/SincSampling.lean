@@ -323,7 +323,9 @@ is conditional when $t \ne \pi$, whereas all summands vanish when $t = \pi$.
 
 Source: Jan W. H. Swanepoel, *A Short Simple Probabilistic Proof of a Well Known Identity
 and the Derivation of Related New Identities Involving the Bernoulli Numbers and the Euler
-Numbers*, INTEGERS 25 (2025), Article A50, Proposition 4 (not read; unverified). -/
+Numbers*, INTEGERS 25 (2025), Article A50, Proposition 4
+(`integers-2025-A50-prop-4`) (not read; unverified).
+Original attribution: A50, reference [18] (not read; unverified). -/
 public theorem tendsto_sum_sin_pow_div_pow (k : ℕ) (hk : 1 ≤ k) (t : ℝ)
     (ht₁ : k = 1 → 0 < t ∧ t < 2 * Real.pi) (ht₂ : 2 ≤ k → 0 ≤ t ∧ t ≤ 2 * Real.pi / k)
     (L : ℝ) (hL : Filter.Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (Real.sin x / x) ^ k)
