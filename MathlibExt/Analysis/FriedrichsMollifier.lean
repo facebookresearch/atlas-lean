@@ -33,10 +33,11 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 The standard Friedrichs mollifier on `ℝⁿ` is `η x = C * exp (-1 / (1 - ‖x‖ ^ 2))` on the open
 unit ball and `0` outside it, with the constant `C > 0` that makes its integral `1`. This module
 defines its rescalings `η_ε`, the shrunk domains `U_ε` and the mollification of a function, and
-proves that `η` and every `η_ε` are test functions, that each `η_ε` is nonnegative, supported in
-the closed ball of radius `ε` and of integral `1`, that the mollifications of a continuous function
-converge to it pointwise as `ε → 0⁺`, and that on `U_ε` the mollification is the integral of
-`η_ε y * u (x - y)` over the open ball of radius `ε` about `0`.
+proves that `η` is a test function, that for every `ε > 0` the rescaling `η_ε` is a nonnegative
+test function supported in the closed ball of radius `ε` and of integral `1`, that the
+mollifications of a continuous function converge to it pointwise as `ε → 0⁺`, and that for
+`ε > 0` the mollification on `U_ε` is the integral of `η_ε y * u (x - y)` over the open ball of
+radius `ε` about `0`.
 
 ## Main declarations
 
@@ -49,10 +50,10 @@ converge to it pointwise as `ε → 0⁺`, and that on `U_ε` the mollification 
 
 The kernel is `x ↦ C * expNegInvGlue (1 - ‖x‖ ^ 2)`, smooth as a composition of smooth maps. The
 pointwise convergence is Mathlib's `convolution_tendsto_right`, applied to the nonnegative kernels
-`η_ε` of integral `1`, whose supports shrink to `0`. The mollification identity needs neither an
-open set nor local integrability: for `x ∈ U_ε` the open ball of radius `ε` around `x` lies in
-`U`, so the integrand vanishes off `U`, and the measure-preserving map `y ↦ x - y` exchanges the
-two integrals, whether or not they converge.
+`η_ε` of integral `1` for `ε > 0`, whose supports shrink to `0`. The mollification identity needs
+neither an open set nor local integrability: for `ε > 0` and `x ∈ U_ε` the open ball of radius `ε`
+around `x` lies in `U`, so the integrand vanishes off `U`, and the measure-preserving map
+`y ↦ x - y` exchanges the two integrals, whether or not they converge.
 -/
 
 @[expose] public noncomputable section
@@ -199,8 +200,8 @@ $\eta_\varepsilon(x) = \varepsilon^{-n} \eta(x / \varepsilon)$ is smooth with co
 nonnegative, supported in the closed ball $\overline{B}(0, \varepsilon)$, and has integral $1$
 over $\mathbb{R}^n$. For every continuous $u : \mathbb{R}^n \to \mathbb{R}$ and every
 $x \in \mathbb{R}^n$, $\int_{\mathbb{R}^n} \eta_\varepsilon(x - y)\, u(y)\,dy \to u(x)$ as
-$\varepsilon \to 0^+$. For every set $U \subseteq \mathbb{R}^n$, every function
-$u : \mathbb{R}^n \to \mathbb{R}$, every $\varepsilon > 0$ and every $x$ in
+$\varepsilon \to 0^+$. For every set $U \subseteq \mathbb{R}^n$ with boundary $\partial U$, every
+function $u : \mathbb{R}^n \to \mathbb{R}$, every $\varepsilon > 0$ and every $x$ in
 $U_\varepsilon = \{x \in U : \operatorname{dist}(x, \partial U) > \varepsilon\}$, with
 $U_\varepsilon = \mathbb{R}^n$ when $U = \mathbb{R}^n$,
 
