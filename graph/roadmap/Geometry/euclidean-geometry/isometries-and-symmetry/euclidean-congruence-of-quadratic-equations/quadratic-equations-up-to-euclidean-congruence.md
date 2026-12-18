@@ -1,6 +1,6 @@
 # Euclidean congruence of quadratic equations
 
-Fix $n\ge 1$. Write a real quadratic polynomial on Euclidean $\mathbb R^n$ as $f(x)=\langle Ax,x\rangle+2\langle b,x\rangle+c$, where $A$ is symmetric and nonzero. Two such **equations** are congruent if $g(x)=\lambda f(Ux+t)$ for some orthogonal $U$, translation vector $t$ and real $\lambda\ne0$. Reflections are allowed; dilations of the space are not. Multiplying the equation by a nonzero scalar is allowed even before changing coordinates.
+Fix $n \in \mathbb N$. Write a real quadratic polynomial on Euclidean $\mathbb R^n$ as $f(x)=\langle Ax,x\rangle+2\langle b,x\rangle+c$, where $A$ is symmetric. Two such **equations** are congruent if $g(x)=\lambda f(Ux+t)$ for some orthogonal $U$, translation vector $t$ and real $\lambda\ne0$. Reflections are allowed; dilations of the space are not. Multiplying the equation by a nonzero scalar is allowed even before changing coordinates.
 
 Let $K=\ker A$, and let $u$ be the orthogonal projection of $b$ onto $K$. A centre is a point $a$ with $Aa=-b$. A centre exists exactly when $u=0$; in that case $c_0=f(a)$ has the same value at every centre. Write $\operatorname{spec}(A)$ for the multiset of all $n$ eigenvalues, including the zeros. Two equations are congruent exactly when they are in the same one of the following three cases and their indicated data agree:
 

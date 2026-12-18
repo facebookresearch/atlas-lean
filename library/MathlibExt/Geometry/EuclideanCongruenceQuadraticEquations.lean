@@ -446,9 +446,9 @@ private lemma uncentred_congruence {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
   rw [hg, hf, hW, hlin]
   ring
 
-/-- **Euclidean congruence of quadratic equations.** In dimension `n ≥ 1`, let
-`f(x) = ⟪A x, x⟫ + 2 * ⟪b, x⟫ + c` and `g(x) = ⟪B x, x⟫ + 2 * ⟪d, x⟫ + e`, with real,
-symmetric, nonzero quadratic matrices. Write `u`, `v` for the respective projections of the
+/-- **Euclidean congruence of quadratic equations.** In any dimension `n`, let
+`f(x) = ⟪A x, x⟫ + 2 * ⟪b, x⟫ + c` and `g(x) = ⟪B x, x⟫ + 2 * ⟪d, x⟫ + e`, with real
+symmetric matrices `A` and `B`, either of which may be zero. Write `u`, `v` for the respective projections of the
 linear coefficients onto the kernels. Each polynomial has a centre exactly when its projection
 vanishes, and its value is independent of the centre chosen.
 
@@ -464,12 +464,13 @@ https://matematicas.unex.es/~brequejo/GEOMETRIA%20PROYECTIVA%2C%20AFIN%20Y%20EUC
 Frédéric Paulin, *Cours d'agrégation : algèbre et géométrie euclidienne et hermitienne*,
 Definition 3.11, p. 99, and Theorem 3.15, pp. 108–109,
 https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_Agregation.pdf#page=108.
+The sources treat `n ≥ 1` and nonzero matrices; the remaining cases are derived here.
 Requejo's nonzero-centre row normalizes the centre value to `-1`, giving `-A/c₀`; his
 no-centre row uses a linear coefficient of magnitude one, giving half our normalized
 quadratic coefficients, up to the same common sign. -/
 public theorem euclidean_congruence_quadratic_equations
-    (n : ℕ) (hn : 1 ≤ n) (A B : Matrix (Fin n) (Fin n) ℝ)
-    (hA : A.IsSymm) (hB : B.IsSymm) (hA0 : A ≠ 0) (hB0 : B ≠ 0)
+    (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℝ)
+    (hA : A.IsSymm) (hB : B.IsSymm)
     (b d : EuclideanSpace ℝ (Fin n)) (c e : ℝ) :
     let f := quadraticPolynomial A b c
     let g := quadraticPolynomial B d e
@@ -495,9 +496,6 @@ public theorem euclidean_congruence_quadratic_equations
         ∃ σ : Equiv.Perm (Fin n), ∀ i : Fin n,
           ε * (α i / ‖u‖) = β (σ i) / ‖v‖))
     := by
-  have _ := hn
-  have _ := hA0
-  have _ := hB0
   refine ⟨centre_iff_kernelComponent_eq_zero A hA b,
     centre_iff_kernelComponent_eq_zero B hB d,
     centre_value_eq A hA b c, centre_value_eq B hB d e, ?_⟩
