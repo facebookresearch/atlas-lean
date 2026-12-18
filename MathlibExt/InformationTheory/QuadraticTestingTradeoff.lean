@@ -66,9 +66,11 @@ private lemma divergence_integrals :
 /-- **A uniform law and a triangular law realize a quadratic testing frontier.**
 On $[0,1]$ take densities $1$ and $2x$ with respect to length. At required acceptance
 $\alpha$ under the uniform law, the least acceptance under the triangular law over all
-measurable randomized tests is $\alpha^2$. A cutoff at $\alpha$ attains it, including
-both endpoints. The largest difference of the two acceptance probabilities is $1/4$,
-and the two relative entropies in nats are $1-\log 2$ and $\log 2-1/2$, respectively.
+measurable randomized tests is $\alpha^2$. The minimum is attained for every
+$\alpha\in[0,1]$, including both endpoints. The largest difference of the two acceptance
+probabilities is $1/4$. Writing $P$ for the uniform law and $Q$ for the law of density $2x$, the
+relative entropies in nats are $D(P\|Q)=\int_0^1-\log(2x)\,dx=1-\log 2$ and
+$D(Q\|P)=\int_0^1 2x\log(2x)\,dx=\log 2-1/2$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part III, Exercise III.9, p. 331, asks for total variation and both KL
