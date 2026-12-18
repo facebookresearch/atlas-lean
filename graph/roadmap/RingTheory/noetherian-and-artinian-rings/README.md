@@ -9,6 +9,7 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [Finitely generated modules over a Noetherian ring are Noetherian](finitely-generated-module-noetherian.md)
 - [Coherent commutative rings and modules](coherent-rings-and-modules/README.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](lasker-noether-theorem.md)
+- [Oka families and the prime ideal principle](oka-families-and-the-prime-ideal-principle/README.md)
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](noetherian-acc.md)
 - [Surjections from submodules of Noetherian modules](surjections-from-noetherian-submodules/README.md)
 - [Maximal condition for Noetherian modules](noetherian-maximal-condition.md)

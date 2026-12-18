@@ -15,16 +15,15 @@ is $\Sigma^0_3$-m-complete (Proposition 40.3 of the notes).
 ## Depends on
 
 - [The arithmetical class $\Sigma_n$](is-sigma.md)
+- [Codes with finite domain](../../computability/finiteness-problem-for-programs/finite-code.md)
 
 ## Proof depends on
 
-- [Parametrized s-m-n theorem](../../computability/exists-computable-code.md)
-
-## Expansion
-
-Membership: $e\in\mathrm{COF}$ iff $\exists n\,\forall m>n\,\exists s$ ($m$ is enumerated into $W_e$ within $s$ steps). Hardness: a $\Sigma^0_3$ set has the form $A(x)\iff\exists n\,\exists^\infty m\,P(n,m,x)$ with $P$ computable. For each $x$ a c.e. set $B_x$ is built with movable markers $p_{0,s}<p_{1,s}<\cdots$ listing its complement at stage $s$: at stage $s$, for the least $n<s$ with $P(n,s,x)$, marker $n$ is bumped, that is, $p_{n,s}$ is enumerated into $B_x$. If $A(x)$ holds, some marker is bumped infinitely often, so all later markers move off to infinity and $B_x$ is cofinite; otherwise every marker settles and $B_x$ is coinfinite. The s-m-n theorem gives a total computable $f$ with $W_{f(x)}=B_x$, so $A(x)\iff f(x)\in\mathrm{COF}$.
+- [The cofiniteness index set is in Σ⁰₃](cofiniteness-index-set-is-in-sigma03.md)
+- [Normal form of Σ⁰₃ sets by a witness and infinitely many stages](sigma03-sets-are-exists-exists-infinitely-many.md)
+- [Moving markers: cofinite exactly when ∃n ∃∞m P(n,m,x)](moving-marker-cofinite-sets.md)
 
 ## Sources
 
-- Arnold W. Miller, *Lecture Notes in Computability Theory*, lecture notes for Math 773, University of Wisconsin–Madison, version of December 3, 2008; read in the [open-access copy](https://people.math.wisc.edu/~awmille1/old/m773-07/cmpthy.pdf): Section 40 ("EMP, TOT, FIN, and REC"), Proposition 40.3 and its proof (the set displayed there as having $W_e$ finite is the cofinite one, as its proof shows).
+- Arnold W. Miller, *Lecture Notes in Computability Theory*, lecture notes for Math 773, University of Wisconsin–Madison, version of December 3, 2008; read in the [open-access copy](https://people.math.wisc.edu/~awmille1/old/m773-07/cmpthy.pdf): Section 40 ("EMP, TOT, FIN, and REC"), Proposition 40.3 and its proof, where the set is printed as $\{e:\overline{W_e}\text{ is finite}\}$.
 - Hartley Rogers Jr., *Theory of Recursive Functions and Effective Computability*, McGraw-Hill, 1967 (reprinted by MIT Press, 1987), the standard reference for index sets in the arithmetical hierarchy; not read, cited beside the notes above.

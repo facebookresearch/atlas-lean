@@ -22,3 +22,5 @@ Tsitsiklis's asynchronous stochastic-approximation iteration with the boundednes
 - [A history-dependent policy never takes an action of probability zero](law-apply-eq-zero-of-action-law-eq-zero.md)
 - [The Bellman optimality operator dominates the Bellman operators of policies](q-bellman-eq-max-stoch-qbellman.md)
 - [The V-trace operator is the series of the expectations at each time](trajectory-operator-eq-operator.md)
+- [ODE method, two-timescale approximation and actor-critic](ode-method-two-timescale-and-actor-critic/README.md)
+- [Temporal-difference learning with linear function approximation](linear-function-approximation-and-gradient-td/README.md)
