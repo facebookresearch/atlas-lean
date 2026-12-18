@@ -4,6 +4,7 @@ A real function $f$ is operator convex when $f(tA + (1-t)B) \le t f(A) + (1-t) f
 
 - [The square is operator convex, as a convex function](convex-on-mul-self.md)
 - [The square is not operator monotone](not-monotone-sq.md)
+- [Sharp resolvent stability from one heat operator](sharp-resolvent-stability-from-one-heat-operator.md)
 - [Convex-combination identity for squares](smul-sq-add-smul-sq-sub-sq.md)
 - [The square is operator convex](sq-convex-comb-le.md)
 - [Operator convexity of $t^p$ for $1 \le p \le 2$ (Loewner–Heinz)](convex-on-cfc-rpow.md)
