@@ -41,17 +41,17 @@ unrolled, so the certificate stays small when `n` is large and most vertices are
   certificate whose colors are endpoints of edges.
 * `Verification.dominatingSetDec_iff`: DOMINATING SET accepts `x` exactly when some witness of
   length at most `15 (|x| + 1)²` passes `Verification.dsCheck`, the check on bit strings.
-* `Verification.Top.prog`: a multi-stack Turing machine that decodes the instance and the
-  witness as the GRAPH COLORING verifier does and runs the check phase `Verification.Check.prog`,
-  which counts the links in binary on the stack holding `K`; `Verification.Top.full_run` bounds
-  its running time.
+* `Verification.isPolyTime_dsCheck`: the check on bit strings is polynomial-time. Its machine,
+  private to this module, decodes the instance and the witness as the GRAPH COLORING verifier
+  does and runs a check phase that counts the links in binary on the stack holding `K`.
 * `dominatingSet_mem_NP`: DOMINATING SET is in NP.
 
 The machine reuses the stacks, bit-stack primitives, register files, list recursions and decoding
 embeddings of `CSLibExt.Complexity.NPComplete.GraphColoring.Membership`. Its check phase adapts
 that module's check phase (the tests on one record, the counter and the final comparison are
-new), and its increment `Verification.incr` follows the private increment of
-`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership`.
+new), and its increment follows the private increment of
+`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership`; on numbers it is the carry-one case
+of the public `Cslib.Complexity.Karp.SSVerify.incB`, whose module this one does not import.
 -/
 
 @[expose] public section
@@ -90,26 +90,61 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
   (Rec recs pairOk allPairs pairOk_iff allPairs_iff pairOk_of_mem map_recs mem_es recs_map
     encoded_pairs_length colorOf)
 
-/-- The conditions on one record `(u, v, a, b)`: `u, v < n`, `u ≠ v`, the color `b` of `v` is
-`v` when the color `a` of `u` is `v`, and `a` is `u` when `b` is `u`. -/
+/-- **Check of one record of a DOMINATING SET certificate.** A certificate for an instance
+$(n, E, K)$ of DOMINATING SET gives each edge $(u, v)$ of $E$ a pair $(a, b)$ of natural numbers,
+read as the colors of $u$ and of $v$; the record of the edge is $(u, v, a, b)$. For a natural number
+$n$, the check of a record $(u, v, a, b)$ holds exactly when $u < n$, $v < n$, $u \ne v$, $b = v$
+whenever $a = v$, and $a = u$ whenever $b = u$.
+
+Source: derived here. -/
 def single (n : ℕ) (r : Rec) : Bool :=
   decide (r.1 < n) && decide (r.2.1 < n) && r.1 != r.2.1 &&
     (if r.2.2.1 == r.2.1 then r.2.2.2 == r.2.1 else r.2.2.2 != r.1 || r.2.2.1 == r.1)
 
-/-- A record `(u, v, a, b)` is a link when the color `a` of `u` is `v` or the color `b` of `v` is
-`u`. -/
+/-- **Link record of a DOMINATING SET certificate.** A certificate for an instance $(n, E, K)$ of
+DOMINATING SET gives each edge $(u, v)$ of $E$ a pair $(a, b)$ of natural numbers, read as the
+colors of $u$ and of $v$; the record of the edge is $(u, v, a, b)$. A record $(u, v, a, b)$ is a
+link when $a = v$ or $b = u$, that is, when an endpoint has the other endpoint as color.
+
+Source: derived here. -/
 def link (r : Rec) : Bool := r.2.2.1 == r.2.1 || r.2.2.2 == r.1
 
 /-- The linked endpoint of a record `(u, v, a, b)`: `u` when the color `a` of `u` is `v`, and `v`
 otherwise. For a link record it is an endpoint whose color is the other endpoint. -/
-def linked (r : Rec) : ℕ := if r.2.2.1 = r.2.1 then r.1 else r.2.1
+private def linked (r : Rec) : ℕ := if r.2.2.1 = r.2.1 then r.1 else r.2.1
 
-/-- The certificate check on decoded data. -/
+/-- **Certificate check for DOMINATING SET.** An instance of DOMINATING SET is a triple $(n, E, K)$
+of a natural number $n$, a finite list $E = (e_1, \dots, e_m)$ of pairs of natural numbers, the
+edges, and a natural number $K$, the bound. A certificate is a finite list $C = (c_1, \dots, c_k)$
+of pairs of natural numbers. For $i \le \min(m, k)$, with $e_i = (u_i, v_i)$ and $c_i = (a_i, b_i)$,
+the record of the $i$-th edge is $(u_i, v_i, a_i, b_i)$, and $a_i$ and $b_i$ are read as the colors
+of $u_i$ and of $v_i$. The certificate passes the check for $(n, E, K)$ exactly when:
+
+* $k = m$;
+* every record $(u, v, a, b)$ has $u < n$, $v < n$ and $u \ne v$, with $b = v$ whenever $a = v$ and
+  $a = u$ whenever $b = u$;
+* any two records $(u, v, a, b)$ and $(u', v', a', b')$ at different positions have
+  $(u, v) \ne (u', v')$ and $(u, v) \ne (v', u')$, and give equal endpoints equal colors: $a = a'$
+  when $u = u'$, $a = b'$ when $u = v'$, $b = a'$ when $v = u'$, and $b = b'$ when $v = v'$;
+* $n \le K + T$, where $T$ is the number of link records, the records $(u, v, a, b)$ with $a = v$
+  or $b = u$.
+
+Source: derived here. -/
 def ok (n K : ℕ) (es cs : List (ℕ × ℕ)) : Bool :=
   es.length == cs.length && (recs es cs).all (single n) && allPairs (recs es cs) &&
     decide (n ≤ K + (recs es cs).countP link)
 
-/-- The certificate check on bit strings: both decode and the decoded data pass `ok`. -/
+/-- **Certificate verifier for DOMINATING SET.** For bit strings $x$ and $w$, the verifier accepts
+$(x, w)$ exactly when the canonical bitstring decoder reads from $x$ an instance $(n, E, K)$ of
+DOMINATING SET, a triple of a natural number $n$, a finite list $E$ of pairs of natural numbers and
+a natural number $K$, reads from $w$ a finite list $C$ of pairs of natural numbers, and $C$ passes
+the certificate check for $(n, E, K)$. That check asks that $C$ give each edge $(u, v)$ of $E$, in
+order, one pair $(a, b)$, read as the colors of $u$ and of $v$; that every edge have $u < n$,
+$v < n$ and $u \ne v$, with $b = v$ whenever $a = v$ and $a = u$ whenever $b = u$; that no two edges
+be equal or reversed, and that equal endpoints get equal colors; and that $n \le K + T$, where $T$
+is the number of edges with $a = v$ or $b = u$.
+
+Source: derived here. -/
 def dsCheck (x w : List Bool) : Bool :=
   match bitDecode (α := DominatingSetInstance) x, bitDecode (α := List (ℕ × ℕ)) w with
   | some (n, es, K), some cs => ok n K es cs
@@ -135,7 +170,7 @@ theorem single_iff (n : ℕ) (r : Rec) : single n r = true ↔
 
 /-- On records with distinct endpoints that pass `allPairs`, `colorOf` gives every endpoint the
 color its record gives it. -/
-theorem colorOf_rec {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
+private theorem colorOf_rec {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
     {r : Rec} (hr : r ∈ rs) : colorOf rs r.1 = r.2.2.1 ∧ colorOf rs r.2.1 = r.2.2.2 := by
   have huv := hs r hr
   constructor
@@ -174,13 +209,15 @@ theorem colorOf_rec {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : all
         · exact hpo.2.2.2.1 h₁
         · exact hpo.2.2.2.2.2 (hq.resolve_left h₁)
 
-theorem nodup_of_allPairs {rs : List Rec} (hp : allPairs rs = true) : rs.Nodup :=
+private theorem nodup_of_allPairs {rs : List Rec} (hp : allPairs rs = true) : rs.Nodup :=
   ((allPairs_iff rs).1 hp).imp fun {r s} h hrs => by
     subst hrs
     exact ((pairOk_iff r r).1 h).1 ⟨rfl, rfl⟩
 
-/-- The two endpoints of a link record are its linked endpoint and the color of that endpoint. -/
-theorem link_ends {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
+/-- For a list of records with distinct endpoints that passes `allPairs`, the two endpoints of a
+link record of the list are its linked endpoint and the color that `colorOf` gives that
+endpoint. -/
+private theorem link_ends {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
     {r : Rec} (hr : r ∈ rs) (hl : link r = true) :
     (r.1 = linked r ∧ r.2.1 = colorOf rs (linked r)) ∨
       (r.2.1 = linked r ∧ r.1 = colorOf rs (linked r)) := by
@@ -191,8 +228,9 @@ theorem link_ends {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPa
   · exact Or.inl ⟨rfl, by rw [c₁, h]⟩
   · exact Or.inr ⟨rfl, by rw [c₂, hl.resolve_left h]⟩
 
-/-- Two link records with the same linked endpoint are equal. -/
-theorem linked_inj {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
+/-- In a list of records with distinct endpoints that passes `allPairs`, two link records with the
+same linked endpoint are equal. -/
+private theorem linked_inj {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
     {r s : Rec} (hr : r ∈ rs) (hs' : s ∈ rs) (hlr : link r = true) (hls : link s = true)
     (he : linked r = linked s) : r = s := by
   by_contra hne
@@ -204,8 +242,9 @@ theorem linked_inj {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allP
   · exact hpo.2.1 ⟨a₂.trans b₂.symm, a₁.trans b₁.symm⟩
   · exact hpo.1 ⟨a₂.trans b₂.symm, a₁.trans b₁.symm⟩
 
-/-- The color of a vertex that a link record names as a color is that vertex itself. -/
-theorem colorOf_partner {n : ℕ} {rs : List Rec} (hs : ∀ r ∈ rs, single n r = true)
+/-- In a list of records that all pass `single n` and that passes `allPairs`, the vertex that a
+link record of the list names as the color of its linked endpoint has itself as color. -/
+private theorem colorOf_partner {n : ℕ} {rs : List Rec} (hs : ∀ r ∈ rs, single n r = true)
     (hp : allPairs rs = true) {r : Rec} (hr : r ∈ rs) (hl : link r = true) :
     colorOf rs (colorOf rs (linked r)) = colorOf rs (linked r) := by
   have hs' : ∀ r ∈ rs, r.1 ≠ r.2.1 := fun r hr => ((single_iff n r).1 (hs r hr)).2.2.1
@@ -218,7 +257,7 @@ theorem colorOf_partner {n : ℕ} {rs : List Rec} (hs : ∀ r ∈ rs, single n r
   · rw [c₂, hl.resolve_left h, c₁, h₂ (hl.resolve_left h)]
 
 /-- For a finite set `F` of numbers below `n`, there are `n - |F|` vertices `v < n` outside `F`. -/
-theorem card_filter_not_mem {n : ℕ} {F : Finset ℕ} (hF : ∀ x ∈ F, x < n) :
+private theorem card_filter_not_mem {n : ℕ} {F : Finset ℕ} (hF : ∀ x ∈ F, x < n) :
     (Finset.univ.filter fun v : Fin n => v.val ∉ F).card = n - F.card := by
   have h₁ := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin n))) (fun v : Fin n => v.val ∈ F)
@@ -235,6 +274,24 @@ theorem card_filter_not_mem {n : ℕ} {F : Finset ℕ} (hF : ∀ x ∈ F, x < n)
 
 /-! ### Soundness -/
 
+/-- **Soundness of the DOMINATING SET certificate check.** Let $(n, E, K)$ be an instance of
+DOMINATING SET, a triple of a natural number $n$, a finite list $E$ of pairs of natural numbers and
+a natural number $K$, and let $C$ be a finite list of pairs of natural numbers that passes the
+certificate check for $(n, E, K)$. Then $(n, E, K)$ is well formed and has a dominating set of at
+most $K$ vertices.
+
+Well formed means that $E$ has no repeated entries and every $(u, v) \in E$ has $u < n$, $v < n$,
+$u \ne v$ and $(v, u) \notin E$. A dominating set is a set $S$ of vertices of the graph on
+$\{0, \dots, n - 1\}$ in which distinct $i$ and $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs
+to $E$, such that every vertex is in $S$ or adjacent to a vertex of $S$.
+
+The certificate check for $(n, E, K)$ asks of a finite list $C$ of pairs of natural numbers that $C$
+give each edge $(u, v)$ of $E$, in order, one pair $(a, b)$, read as the colors of $u$ and of $v$;
+that every edge have $u < n$, $v < n$ and $u \ne v$, with $b = v$ whenever $a = v$ and $a = u$
+whenever $b = u$; that no two edges be equal or reversed, and that equal endpoints get equal colors;
+and that $n \le K + T$, where $T$ is the number of edges with $a = v$ or $b = u$.
+
+Source: derived here. -/
 theorem sound {n K : ℕ} {es cs : List (ℕ × ℕ)} (h : ok n K es cs = true) :
     WellFormed (n, es, K) ∧ DominatingSetFeasible (n, es, K) := by
   simp only [ok, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.all_eq_true] at h
@@ -335,8 +392,29 @@ namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
 
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
-  (Rec recs pairOk allPairs pairOk_iff allPairs_iff recs_map encoded_pairs_length)
+  (Rec recs pairOk allPairs pairOk_iff allPairs_iff recs_map encoded_pairs_length witnessBound
+    eval_witnessBound)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (enc_le_be)
 
+/-- **Completeness of the DOMINATING SET certificate check.** Let $(n, E, K)$ be an instance of
+DOMINATING SET, a triple of a natural number $n$, a finite list $E$ of pairs of natural numbers and
+a natural number $K$, that is well formed and has a dominating set of at most $K$ vertices. Then
+some finite list $C$ of pairs of natural numbers passes the certificate check for $(n, E, K)$, has
+as many entries as $E$, and has both components of each of its pairs among the endpoints of the
+edges of $E$.
+
+Well formed means that $E$ has no repeated entries and every $(u, v) \in E$ has $u < n$, $v < n$,
+$u \ne v$ and $(v, u) \notin E$. A dominating set is a set $S$ of vertices of the graph on
+$\{0, \dots, n - 1\}$ in which distinct $i$ and $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs
+to $E$, such that every vertex is in $S$ or adjacent to a vertex of $S$.
+
+The certificate check for $(n, E, K)$ asks of a finite list $C$ of pairs of natural numbers that $C$
+give each edge $(u, v)$ of $E$, in order, one pair $(a, b)$, read as the colors of $u$ and of $v$;
+that every edge have $u < n$, $v < n$ and $u \ne v$, with $b = v$ whenever $a = v$ and $a = u$
+whenever $b = u$; that no two edges be equal or reversed, and that equal endpoints get equal colors;
+and that $n \le K + T$, where $T$ is the number of edges with $a = v$ or $b = u$.
+
+Source: derived here. -/
 theorem complete {n K : ℕ} {es : List (ℕ × ℕ)} (hw : WellFormed (n, es, K))
     (hf : DominatingSetFeasible (n, es, K)) :
     ∃ cs : List (ℕ × ℕ), ok n K es cs = true ∧ cs.length = es.length ∧
@@ -444,18 +522,9 @@ theorem complete {n K : ℕ} {es : List (ℕ × ℕ)} (hw : WellFormed (n, es, K
     exact ⟨hends _ (List.mem_append_left _ (List.mem_map_of_mem he)),
       hends _ (List.mem_append_right _ (List.mem_map_of_mem he))⟩
 
-theorem size_le_of_mem {y : ℕ} {us : List ℕ} (h : y ∈ us) : y.size ≤ (bitEncode us).length := by
-  induction us with
-  | nil => simp at h
-  | cons u us ih =>
-    change y.size ≤ (delimit (bitEncode u) ++ bitEncode us).length
-    rw [List.length_append, length_delimit, MetaMathlibExt.BinaryNatEncoding.length_bitEncode]
-    rcases List.mem_cons.1 h with rfl | h
-    · omega
-    · have := ih h
-      omega
-
-theorem witness_length_le (cs : List (ℕ × ℕ)) (M : ℕ)
+-- GRAPH COLORING's `witness_length_le` bounds the colors themselves; here the colors are vertices,
+-- whose values need not be polynomial in the input length, so the bound is on their bit sizes.
+private theorem witness_length_le (cs : List (ℕ × ℕ)) (M : ℕ)
     (h : ∀ c ∈ cs, c.1.size ≤ M ∧ c.2.size ≤ M) :
     (bitEncode cs).length ≤ cs.length * (6 * M + 3) := by
   rw [encoded_pairs_length]
@@ -469,7 +538,7 @@ theorem witness_length_le (cs : List (ℕ × ℕ)) (M : ℕ)
     nlinarith
 
 /-- The endpoints of the edges of the instance decoded from `x` have sizes at most `2 |x|`. -/
-theorem endpoint_size_le {x : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)}
+private theorem endpoint_size_le {x : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)}
     (hd : bitDecode (α := DominatingSetInstance) x = some (n, es, K)) :
     ∀ y ∈ es.map Prod.fst ++ es.map Prod.snd, y.size ≤ 2 * x.length := by
   obtain ⟨p, r, hx, -, hr⟩ := decoded_pair_parts hd
@@ -479,17 +548,32 @@ theorem endpoint_size_le {x : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)}
     rw [hx, hr', List.length_append, List.length_append, length_delimit, length_delimit]
   intro y hy
   rcases List.mem_append.1 hy with hy | hy
-  · have := size_le_of_mem hy
+  · have := MetaMathlibExt.BinaryNatEncoding.length_encodeNat y ▸ enc_le_be hy
     omega
-  · have := size_le_of_mem hy
+  · have := MetaMathlibExt.BinaryNatEncoding.length_encodeNat y ▸ enc_le_be hy
     omega
 
-/-- The witness bound. -/
-noncomputable def witnessBound : Polynomial ℕ := Polynomial.C 15 * (Polynomial.X + 1) ^ 2
+/-- **Certificate characterization of DOMINATING SET.** For every bit string $x$, of length $|x|$,
+the decision problem DOMINATING SET accepts $x$ exactly when some bit string $w$ of length at most
+$15(|x| + 1)^2$ makes the certificate verifier accept $(x, w)$.
 
-theorem eval_witnessBound (n : ℕ) : witnessBound.eval n = 15 * (n + 1) ^ 2 := by
-  simp [witnessBound]
+The decision problem accepts $x$ exactly when the canonical bitstring decoder reads from $x$ an
+instance $(n, E, K)$, a triple of a natural number $n$, a finite list $E$ of pairs of natural
+numbers and a natural number $K$, that is well formed and has a dominating set of at most $K$
+vertices. Well formed means that $E$ has no repeated entries and every $(u, v) \in E$ has $u < n$,
+$v < n$, $u \ne v$ and $(v, u) \notin E$. A dominating set is a set $S$ of vertices of the graph on
+$\{0, \dots, n - 1\}$ in which distinct $i$ and $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs
+to $E$, such that every vertex is in $S$ or adjacent to a vertex of $S$.
 
+The verifier accepts $(x, w)$ exactly when the decoder reads an instance $(n, E, K)$ from $x$ and a
+finite list $C$ of pairs of natural numbers from $w$, and $C$ passes the certificate check for
+$(n, E, K)$. The certificate check for $(n, E, K)$ asks of a finite list $C$ of pairs of natural
+numbers that $C$ give each edge $(u, v)$ of $E$, in order, one pair $(a, b)$, read as the colors of
+$u$ and of $v$; that every edge have $u < n$, $v < n$ and $u \ne v$, with $b = v$ whenever $a = v$
+and $a = u$ whenever $b = u$; that no two edges be equal or reversed, and that equal endpoints get
+equal colors; and that $n \le K + T$, where $T$ is the number of edges with $a = v$ or $b = u$.
+
+Source: derived here. -/
 theorem dominatingSetDec_iff (x : List Bool) : dominatingSetDec x = true ↔
     ∃ w : List Bool, w.length ≤ witnessBound.eval x.length ∧ dsCheck x w = true := by
   rw [eval_witnessBound]
@@ -528,7 +612,7 @@ theorem dominatingSetDec_iff (x : List Bool) : dominatingSetDec x = true ↔
         simp only [decide_eq_true_eq]
         exact sound hc
 
-theorem dominatingSetDec_mem_NP_of_isPolyTime
+private theorem dominatingSetDec_mem_NP_of_isPolyTime
     (h : MetaMathlibExt.ComplexityTheory.IsPolyTime fun q : List Bool × List Bool =>
       dsCheck q.1 q.2) :
     dominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP :=
@@ -548,13 +632,16 @@ namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification (Stk moveAll moveAll_run)
 
+-- The carry-one case `incB true` of the public `Cslib.Complexity.Karp.SSVerify.incB`, whose module
+-- this file does not import.
 /-- Least-significant-bit-first increment of a raw bit list. -/
-def incrBits : List Bool → List Bool
+private def incrBits : List Bool → List Bool
   | [] => [true]
   | true :: r => false :: incrBits r
   | false :: r => true :: r
 
-theorem incrBits_encodeNat (k : ℕ) :
+-- The carry-one case of the public `Cslib.Complexity.Karp.SSVerify.incB_encodeNat`.
+private theorem incrBits_encodeNat (k : ℕ) :
     incrBits (Computability.encodeNat k) = Computability.encodeNat (k + 1) := by
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -581,14 +668,15 @@ variable {K Λ : Type} [DecidableEq K] {M : Λ → TM2.Stmt (fun _ : K => Bool) 
 
 /-- One carry step of the increment of the raw stack `c`, moving the bit read onto `t`: a `true`
 becomes `false` and the carry goes on, a `false` or the end becomes `true` and it stops. -/
-def incr (c t : K) (self back : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
+private def incr (c t : K) (self back : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
   .peek c (fun _ o => o.isNone) <| .branch id
     (.push t (fun _ => true) <| .goto fun _ => back)
     (.pop c (fun _ o => o.getD false) <| .branch id
       (.push t (fun _ => false) <| .goto fun _ => self)
       (.push t (fun _ => true) <| .goto fun _ => back))
 
-theorem incr_run {self back : Λ} {c t : K} (hp : M self = incr c t self back) (hct : c ≠ t) :
+private theorem incr_run {self back : Λ} {c t : K} (hp : M self = incr c t self back)
+    (hct : c ≠ t) :
     ∀ (p : List Bool) (v : Bool) (S : Stk K), S c = p →
       ∃ v' S', RunLe M (p.length + 1) ⟨some self, v, S⟩ ⟨some back, v', S'⟩ ∧
         (S' t).reverse ++ S' c = (S t).reverse ++ incrBits p ∧
@@ -634,9 +722,10 @@ theorem incr_run {self back : Λ} {c t : K} (hp : M self = incr c t self back) (
         simp only [List.length_cons]
         omega
 
-/-- The increment followed by the move back: the raw stack `c` holding `p` ends up holding
-`incrBits p`, with the scratch stack `t` empty before and after. -/
-theorem incr_full {self back next : Λ} {c t : K} (hp : M self = incr c t self back)
+/-- When `M self` is the carry step `incr c t self back`, `M back` moves the stack `t` back onto `c`
+and goes to `next`, and `c ≠ t`, a run from `self` with `p` on `c` and `t` empty reaches `next`
+within `2 |p| + 4` steps, with `incrBits p` on `c` and every other stack unchanged. -/
+private theorem incr_full {self back next : Λ} {c t : K} (hp : M self = incr c t self back)
     (hb : M back = moveAll t c back next) (hct : c ≠ t) {p : List Bool} {S : Stk K}
     (hc : S c = p) (ht : S t = []) (v : Bool) :
     ∃ v', RunLe M (2 * p.length + 4) ⟨some self, v, S⟩
@@ -681,22 +770,22 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check
   (K F src hold tmp TL Kind)
 
 /-- The test sites. -/
-inductive Site | lu | lv | nuv | av | bv | bu | au
+private inductive Site | lu | lv | nuv | av | bv | bu | au
   | e1 | e2 | aa | e2' | bb | e3 | e4 | ab | e4' | ba | fin
   deriving DecidableEq
 
-instance : Fintype Site where
+private instance : Fintype Site where
   elems := ⟨↑[Site.lu, .lv, .nuv, .av, .bv, .bu, .au, .e1, .e2, .aa, .e2', .bb, .e3, .e4, .ab,
     .e4', .ba, .fin], by decide⟩
   complete k := by cases k <;> decide
 
 /-- The labels. -/
-inductive Lab | oh | oh2 | oh3 | cp (i : F) | cq (i : F) | t (s : Site) (l : TL) | ic | ib
+private inductive Lab | oh | oh2 | oh3 | cp (i : F) | cq (i : F) | t (s : Site) (l : TL) | ic | ib
   | ih | ih2 | mv (i : F) | rs (i : F) | cl (i : F) | yes | no
   deriving DecidableEq
 
 /-- Every label is named by a small sum type. -/
-def labOf : (Fin 9 ⊕ F ⊕ F ⊕ (Site × TL) ⊕ F ⊕ F ⊕ F) → Lab
+private def labOf : (Fin 9 ⊕ F ⊕ F ⊕ (Site × TL) ⊕ F ⊕ F ⊕ F) → Lab
   | .inl i => match i with
     | 0 => .oh | 1 => .oh2 | 2 => .oh3 | 3 => .ic | 4 => .ib | 5 => .ih | 6 => .ih2
     | 7 => .yes | _ => .no
@@ -707,7 +796,7 @@ def labOf : (Fin 9 ⊕ F ⊕ F ⊕ (Site × TL) ⊕ F ⊕ F ⊕ F) → Lab
   | .inr (.inr (.inr (.inr (.inr (.inl i))))) => .rs i
   | .inr (.inr (.inr (.inr (.inr (.inr i))))) => .cl i
 
-instance : Fintype Lab :=
+private instance : Fintype Lab :=
   Fintype.ofSurjective labOf fun l => by
     cases l with
     | oh => exact ⟨.inl 0, rfl⟩
@@ -727,13 +816,13 @@ instance : Fintype Lab :=
     | cl i => exact ⟨.inr (.inr (.inr (.inr (.inr (.inr i))))), rfl⟩
 
 /-- The kind of a site. -/
-def Site.kind : Site → Kind
+private def Site.kind : Site → Kind
   | .lu | .lv | .fin => .lt
   | .nuv | .av | .bv | .bu | .au => .raw
   | _ => .hb
 
 /-- The first compared stack of a site. -/
-def Site.h : Site → K
+private def Site.h : Site → K
   | .lu | .nuv | .e1 | .e3 => .HU
   | .lv | .e2 | .e2' | .e4 | .e4' => .HV
   | .av | .au | .aa | .ab => .HA
@@ -741,7 +830,7 @@ def Site.h : Site → K
   | .fin => .Kc
 
 /-- The second compared stack of a site. -/
-def Site.x : Site → K
+private def Site.x : Site → K
   | .lu | .lv | .fin => .N
   | .nuv | .av | .bv => .HV
   | .bu | .au => .HU
@@ -751,7 +840,7 @@ def Site.x : Site → K
   | .bb | .ab => .B
 
 /-- Where a test continues with outcome `o`. -/
-def Site.out : Site → Bool → Lab
+private def Site.out : Site → Bool → Lab
   | .lu, o => if o then .t .lv (.loop false) else .no
   | .lv, o => if o then .t .nuv (.loop false) else .no
   | .nuv, o => if o then .no else .t .av (.loop false)
@@ -772,11 +861,11 @@ def Site.out : Site → Bool → Lab
   | .fin, o => if o then .no else .yes
 
 /-- Peek at a stack: go to `ne` if it has a symbol, to `em` if it is empty. -/
-def peekS (k : K) (ne em : Lab) : TM2.Stmt (fun _ : K => Bool) Lab Bool :=
+private def peekS (k : K) (ne em : Lab) : TM2.Stmt (fun _ : K => Bool) Lab Bool :=
   .peek k (fun _ o => o.isSome) <| .branch id (.goto fun _ => ne) (.goto fun _ => em)
 
 /-- The program. -/
-def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
+private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .oh => peekS .U .oh3 .oh2
   | .oh2 => peekS .A .no (.t .fin (.loop false))
   | .oh3 => peekS .A (.cp .u) .no
@@ -822,7 +911,7 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
 
 /-- Every record alone and against every later record, adding the link records to the count `c`,
 and at the end `n ≤ c`. It stops when the endpoints or the colors run out. -/
-def outerP (n : ℕ) : ℕ → List ℕ → List ℕ → List ℕ → List ℕ → Bool
+private def outerP (n : ℕ) : ℕ → List ℕ → List ℕ → List ℕ → List ℕ → Bool
   | c, [], _, [], _ => decide (n ≤ c)
   | c, u :: us, v :: vs, a :: as, b :: bs =>
       single n (u, v, a, b) && innerP (u, v, a, b) us vs as bs &&
@@ -830,9 +919,9 @@ def outerP (n : ℕ) : ℕ → List ℕ → List ℕ → List ℕ → List ℕ �
   | _, _, _, _, _ => false
 
 /-- The check phase. -/
-def checkP (n K : ℕ) (us vs as bs : List ℕ) : Bool := outerP n K us vs as bs
+private def checkP (n K : ℕ) (us vs as bs : List ℕ) : Bool := outerP n K us vs as bs
 
-theorem outerP_eq (n : ℕ) : ∀ (c : ℕ) (es cs : List (ℕ × ℕ)),
+private theorem outerP_eq (n : ℕ) : ∀ (c : ℕ) (es cs : List (ℕ × ℕ)),
     outerP n c (es.map Prod.fst) (es.map Prod.snd) (cs.map Prod.fst) (cs.map Prod.snd) =
       (es.length == cs.length && (recs es cs).all (single n) && allPairs (recs es cs) &&
         decide (n ≤ c + (recs es cs).countP link))
@@ -855,7 +944,7 @@ theorem outerP_eq (n : ℕ) : ∀ (c : ℕ) (es cs : List (ℕ × ℕ)),
         (MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.pairOk
           (e.1, e.2, d.1, d.2)) <;> simp [Bool.and_comm, Bool.and_left_comm]
 
-theorem checkP_eq_ok (n K : ℕ) (es cs : List (ℕ × ℕ)) :
+private theorem checkP_eq_ok (n K : ℕ) (es cs : List (ℕ × ℕ)) :
     checkP n K (es.map Prod.fst) (es.map Prod.snd) (cs.map Prod.fst) (cs.map Prod.snd) =
       ok n K es cs := by
   rw [checkP, outerP_eq, ok]
@@ -883,19 +972,20 @@ local notation "e" => Computability.encodeNat
 
 /-! ### Peeks -/
 
-theorem peek_run {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) (S : Stk K) :
+private theorem peek_run {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool)
+    (S : Stk K) :
     Run prog 1 ⟨some l, v, S⟩ ⟨some (if S k ≠ [] then ne else em), (S k).head?.isSome, S⟩ := by
   apply Run.single
   cases h : S k <;> simp [hp, peekS, TM2.stepAux, h]
 
-theorem peek_ne {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) {S : Stk K}
+private theorem peek_ne {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) {S : Stk K}
     (h : S k ≠ []) : ∃ v', RunLe prog 1 ⟨some l, v, S⟩ ⟨some ne, v', S⟩ :=
   ⟨_, by
     have r := (peek_run hp v S).le le_rfl
     have he : (if S k ≠ [] then ne else em) = ne := by simp [h]
     rwa [he] at r⟩
 
-theorem peek_em {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) {S : Stk K}
+private theorem peek_em {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) {S : Stk K}
     (h : S k = []) : ∃ v', RunLe prog 1 ⟨some l, v, S⟩ ⟨some em, v', S⟩ :=
   ⟨_, by
     have r := (peek_run hp v S).le le_rfl
@@ -904,10 +994,10 @@ theorem peek_em {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool)
 
 /-! ### Tests -/
 
-theorem site_distinct (s : Site) : Distinct4 s.h s.x .S1 .S2 := by
+private theorem site_distinct (s : Site) : Distinct4 s.h s.x .S1 .S2 := by
   cases s <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-theorem test_lt {s : Site} (hk : s.kind = .lt) {p q : List Bool} {S : Stk K}
+private theorem test_lt {s : Site} (hk : s.kind = .lt) {p q : List Bool} {S : Stk K}
     (hh : S s.h = p) (hx : S s.x = q) (h₁ : S .S1 = []) (h₂ : S .S2 = []) (v : Bool) :
     ∃ v', RunLe prog (3 * p.length + 5) ⟨some (.t s (.loop false)), v, S⟩
       ⟨some (s.out (ltSer false p q)), v', S⟩ :=
@@ -915,7 +1005,7 @@ theorem test_lt {s : Site} (hk : s.kind = .lt) {p q : List Bool} {S : Stk K}
     (r₂ := fun o => .t s (.r2 o)) (out := s.out) (fun f => by simp [prog, hk]) (fun _ => rfl)
     (fun _ => rfl) (site_distinct s) hh hx h₁ h₂ v
 
-theorem test_raw {s : Site} (hk : s.kind = .raw) {p q : List Bool} {S : Stk K}
+private theorem test_raw {s : Site} (hk : s.kind = .raw) {p q : List Bool} {S : Stk K}
     (hh : S s.h = p) (hx : S s.x = q) (h₁ : S .S1 = []) (h₂ : S .S2 = []) (v : Bool) :
     ∃ v', RunLe prog (3 * p.length + 5) ⟨some (.t s (.loop false)), v, S⟩
       ⟨some (s.out (decide (p = q))), v', S⟩ :=
@@ -923,7 +1013,7 @@ theorem test_raw {s : Site} (hk : s.kind = .raw) {p q : List Bool} {S : Stk K}
     (r₂ := fun o => .t s (.r2 o)) (out := s.out) (by simp [prog, hk]) (fun _ => rfl)
     (fun _ => rfl) (site_distinct s) hh hx h₁ h₂ v
 
-theorem test_hb {s : Site} (hk : s.kind = .hb) {p q rest : List Bool} {S : Stk K}
+private theorem test_hb {s : Site} (hk : s.kind = .hb) {p q rest : List Bool} {S : Stk K}
     (hh : S s.h = p) (hx : S s.x = delimit q ++ rest) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
     (v : Bool) :
     ∃ v', RunLe prog (4 * q.length + 5) ⟨some (.t s (.loop false)), v, S⟩
@@ -933,28 +1023,28 @@ theorem test_hb {s : Site} (hk : s.kind = .hb) {p q rest : List Bool} {S : Stk K
     (fun _ => rfl) (site_distinct s) hx hh h₁ h₂ v
 
 /-- Canonical encodings are equal exactly when the numbers are. -/
-theorem decide_e_eq (x z : ℕ) : decide (e x = e z) = decide (x = z) :=
+private theorem decide_e_eq (x z : ℕ) : decide (e x = e z) = decide (x = z) :=
   decide_eq_decide.2 ⟨fun h => by simpa using congrArg Computability.decodeNat h, fun h => h ▸ rfl⟩
 
 /-! ### Test chains -/
 
 /-- From `l` the program reaches `T` within `B` steps, with the stacks unchanged. -/
-def Reaches (l : Lab) (B : ℕ) (S : Stk K) (T : Lab) : Prop :=
+private def Reaches (l : Lab) (B : ℕ) (S : Stk K) (T : Lab) : Prop :=
   ∀ v, ∃ v', RunLe prog B ⟨some l, v, S⟩ ⟨some T, v', S⟩
 
-theorem Reaches.mono {l : Lab} {B B' : ℕ} {S : Stk K} {T : Lab} (h : Reaches l B S T)
+private theorem Reaches.mono {l : Lab} {B B' : ℕ} {S : Stk K} {T : Lab} (h : Reaches l B S T)
     (hB : B ≤ B') : Reaches l B' S T := fun v => by
   obtain ⟨v', r⟩ := h v
   exact ⟨v', r.mono hB⟩
 
-theorem Reaches.congr {l : Lab} {B : ℕ} {S : Stk K} {T T' : Lab} (h : Reaches l B S T)
+private theorem Reaches.congr {l : Lab} {B : ℕ} {S : Stk K} {T T' : Lab} (h : Reaches l B S T)
     (hT : T = T') : Reaches l B S T' := hT ▸ h
 
-theorem reaches_self {S : Stk K} (l : Lab) : Reaches l 0 S l :=
+private theorem reaches_self {S : Stk K} (l : Lab) : Reaches l 0 S l :=
   fun v => ⟨v, RunLe.refl _ _⟩
 
 /-- A test with outcome `o` followed by the continuations for both outcomes. -/
-theorem Reaches.step {l : Lab} {B C : ℕ} {S : Stk K} {o : Bool} {T₁ T₀ : Lab}
+private theorem Reaches.step {l : Lab} {B C : ℕ} {S : Stk K} {o : Bool} {T₁ T₀ : Lab}
     {out : Bool → Lab} (ht : ∀ v, ∃ v', RunLe prog C ⟨some l, v, S⟩ ⟨some (out o), v', S⟩)
     (h₁ : Reaches (out true) B S T₁) (h₀ : Reaches (out false) B S T₀) :
     Reaches l (B + C) S (cond o T₁ T₀) := by
@@ -966,7 +1056,7 @@ theorem Reaches.step {l : Lab} {B C : ℕ} {S : Stk K} {o : Bool} {T₁ T₀ : L
   · obtain ⟨v₂, r₂⟩ := h₁ v₁
     exact ⟨v₂, (r₁.trans r₂).mono (by omega)⟩
 
-theorem hb_step {s : Site} (hk : s.kind = .hb) {x z : ℕ} {rest : List Bool} {S : Stk K}
+private theorem hb_step {s : Site} (hk : s.kind = .hb) {x z : ℕ} {rest : List Bool} {S : Stk K}
     (hh : S s.h = e x) (hx : S s.x = delimit (e z) ++ rest) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
     {Q B : ℕ} (hQ : (e z).length ≤ Q) {T₁ T₀ : Lab}
     (ht : Reaches (s.out true) B S T₁) (hf : Reaches (s.out false) B S T₀) :
@@ -976,7 +1066,7 @@ theorem hb_step {s : Site} (hk : s.kind = .hb) {x z : ℕ} {rest : List Bool} {S
   rw [decide_e_eq] at r₁
   exact ⟨v₁, r₁.mono (by omega)⟩
 
-theorem lt_step {s : Site} (hk : s.kind = .lt) {x z : ℕ} {S : Stk K}
+private theorem lt_step {s : Site} (hk : s.kind = .lt) {x z : ℕ} {S : Stk K}
     (hh : S s.h = e x) (hx : S s.x = e z) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
     {Q B : ℕ} (hQ : (e x).length ≤ Q) {T₁ T₀ : Lab}
     (ht : Reaches (s.out true) B S T₁) (hf : Reaches (s.out false) B S T₀) :
@@ -986,7 +1076,7 @@ theorem lt_step {s : Site} (hk : s.kind = .lt) {x z : ℕ} {S : Stk K}
   rw [ltSer_false_encodeNat] at r₁
   exact ⟨v₁, r₁.mono (by omega)⟩
 
-theorem raw_step {s : Site} (hk : s.kind = .raw) {x z : ℕ} {S : Stk K}
+private theorem raw_step {s : Site} (hk : s.kind = .raw) {x z : ℕ} {S : Stk K}
     (hh : S s.h = e x) (hx : S s.x = e z) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
     {Q B : ℕ} (hQ : (e x).length ≤ Q) {T₁ T₀ : Lab}
     (ht : Reaches (s.out true) B S T₁) (hf : Reaches (s.out false) B S T₀) :
@@ -1002,7 +1092,7 @@ variable {r : Regs} {x₁ x₂ x₃ x₄ u v a b Q : ℕ} {RU RV RA RB : List Bo
   (hHU : r.HU = e x₁) (hHV : r.HV = e x₂) (hHA : r.HA = e x₃) (hHB : r.HB = e x₄)
 
 include hHU hHV hHA hHB in
-theorem pair_reaches (hU : r.U = delimit (e u) ++ RU) (hV : r.V = delimit (e v) ++ RV)
+private theorem pair_reaches (hU : r.U = delimit (e u) ++ RU) (hV : r.V = delimit (e v) ++ RV)
     (hA : r.A = delimit (e a) ++ RA) (hB : r.B = delimit (e b) ++ RB)
     (qu : (e u).length ≤ Q) (qv : (e v).length ≤ Q) (qa : (e a).length ≤ Q)
     (qb : (e b).length ≤ Q) :
@@ -1041,7 +1131,7 @@ theorem pair_reaches (hU : r.U = delimit (e u) ++ RU) (hV : r.V = delimit (e v) 
     cases d₈ <;> rfl
 
 include hHU hHV hHA hHB in
-theorem single_reaches {n : ℕ} (hN : r.N = e n)
+private theorem single_reaches {n : ℕ} (hN : r.N = e n)
     (q₁ : (e x₁).length ≤ Q) (q₂ : (e x₂).length ≤ Q) (q₃ : (e x₃).length ≤ Q)
     (q₄ : (e x₄).length ≤ Q) :
     Reaches (.t .lu (.loop false)) (7 * (4 * Q + 5)) r.stk
@@ -1090,11 +1180,12 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F 
 
 local notation "e" => Computability.encodeNat
 
-theorem RunLe.of_eq' {B : ℕ} {c d d' : TM2.Cfg (fun _ : K => Bool) Lab Bool}
+private theorem RunLe.of_eq' {B : ℕ} {c d d' : TM2.Cfg (fun _ : K => Bool) Lab Bool}
     (h : RunLe prog B c d) (hd : d = d') : RunLe prog B c d' := hd ▸ h
 
-theorem moveAll_regs {l next : Lab} {a b : K} (hp : prog l = moveAll a b l next) (hab : a ≠ b)
-    (ha₁ : a ≠ .S1) (ha₂ : a ≠ .S2) (hb₁ : b ≠ .S1) (hb₂ : b ≠ .S2) (r : Regs) (v : Bool) :
+private theorem moveAll_regs {l next : Lab} {a b : K} (hp : prog l = moveAll a b l next)
+    (hab : a ≠ b) (ha₁ : a ≠ .S1) (ha₂ : a ≠ .S2) (hb₁ : b ≠ .S1) (hb₂ : b ≠ .S2) (r : Regs)
+    (v : Bool) :
     ∃ v', Run prog ((r.stk a).length + 1) ⟨some l, v, r.stk⟩
       ⟨some next, v', ((r.set a []).set b ((r.stk a).reverse ++ r.stk b)).stk⟩ := by
   obtain ⟨v', hr⟩ := moveAll_run hp hab v r.stk
@@ -1103,7 +1194,7 @@ theorem moveAll_regs {l next : Lab} {a b : K} (hp : prog l = moveAll a b l next)
     (set_stk_ne r a b (Ne.symm hab) []).symm, update_stk _ b hb₁ hb₂,
     ← show r.stk b = (r.set a []).stk b from (set_stk_ne r a b (Ne.symm hab) []).symm] at hr
 
-theorem mvBlk_regs {l next : Lab} {a b : K} (hp : prog l = mvBlk a b l next) (hab : a ≠ b)
+private theorem mvBlk_regs {l next : Lab} {a b : K} (hp : prog l = mvBlk a b l next) (hab : a ≠ b)
     (ha₁ : a ≠ .S1) (ha₂ : a ≠ .S2) (hb₁ : b ≠ .S1) (hb₂ : b ≠ .S2) (r : Regs) {q rest : List Bool}
     (hq : r.stk a = delimit q ++ rest) (v : Bool) :
     ∃ v', Run prog (q.length + 1) ⟨some l, v, r.stk⟩
@@ -1114,8 +1205,8 @@ theorem mvBlk_regs {l next : Lab} {a b : K} (hp : prog l = mvBlk a b l next) (ha
     (set_stk_ne r a b (Ne.symm hab) rest).symm, update_stk _ b hb₁ hb₂,
     ← show r.stk b = (r.set a rest).stk b from (set_stk_ne r a b (Ne.symm hab) rest).symm] at hr
 
-theorem read_regs {i : F} (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = delimit q ++ rest)
-    (v : Bool) :
+private theorem read_regs {i : F} (r : Regs) {q rest : List Bool}
+    (hq : r.stk (src i) = delimit q ++ rest) (v : Bool) :
     ∃ v' S', Run prog (q.length + 1) ⟨some (.cp i), v, r.stk⟩ ⟨some (.cq i), v', S'⟩ ∧
       S' = update (r.set (src i) rest).stk .S1 q.reverse := by
   have hne : src i ≠ .S1 := by cases i <;> decide
@@ -1132,12 +1223,12 @@ theorem read_regs {i : F} (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = 
     · rw [hk k h₂ h₁, update_of_ne h₁, set_stk_ne _ _ _ h₂]
 
 /-- The label after copying field `i`. -/
-def cpNext (i : F) : Lab := match i.next with
+private def cpNext (i : F) : Lab := match i.next with
   | some j => .cp j
   | none => .t .lu (.loop false)
 
-theorem copy_one (i : F) (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = delimit q ++ rest)
-    (v : Bool) :
+private theorem copy_one (i : F) (r : Regs) {q rest : List Bool}
+    (hq : r.stk (src i) = delimit q ++ rest) (v : Bool) :
     ∃ v', RunLe prog (2 * q.length + 3) ⟨some (.cp i), v, r.stk⟩
       ⟨some (cpNext i), v', ((r.set (src i) rest).set (hold i) (q ++ r.stk (hold i))).stk⟩ := by
   obtain ⟨v₁, S', r₁, hS'⟩ := read_regs r hq v
@@ -1158,7 +1249,7 @@ theorem copy_one (i : F) (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = d
     · subst k₂; rw [update_self]; rfl
     · rw [update_of_ne k₂, update_of_ne k₂, set_stk_ne _ _ _ k₁]
 
-theorem copy_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
+private theorem copy_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
     (hU : r.U = delimit pu ++ RU) (hV : r.V = delimit pv ++ RV) (hA : r.A = delimit pa ++ RA)
     (hB : r.B = delimit pb ++ RB) (v : Bool) :
     ∃ v', RunLe prog (2 * (pu.length + pv.length + pa.length + pb.length) + 12)
@@ -1177,12 +1268,12 @@ theorem copy_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
   exact ⟨v₄, h.mono (by omega)⟩
 
 /-- The label after moving field `i`. -/
-def mvNext (i : F) : Lab := match i.next with
+private def mvNext (i : F) : Lab := match i.next with
   | some j => .mv j
   | none => .ih
 
-theorem mv_one (i : F) (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = delimit q ++ rest)
-    (v : Bool) :
+private theorem mv_one (i : F) (r : Regs) {q rest : List Bool}
+    (hq : r.stk (src i) = delimit q ++ rest) (v : Bool) :
     ∃ v', RunLe prog (q.length + 1) ⟨some (.mv i), v, r.stk⟩
       ⟨some (mvNext i), v', ((r.set (src i) rest).set (tmp i)
         ((delimit q).reverse ++ r.stk (tmp i))).stk⟩ := by
@@ -1192,7 +1283,7 @@ theorem mv_one (i : F) (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = del
     r hq v
   exact ⟨v', h.le le_rfl⟩
 
-theorem mv_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
+private theorem mv_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
     (hU : r.U = delimit pu ++ RU) (hV : r.V = delimit pv ++ RV) (hA : r.A = delimit pa ++ RA)
     (hB : r.B = delimit pb ++ RB) (v : Bool) :
     ∃ v', RunLe prog (pu.length + pv.length + pa.length + pb.length + 4)
@@ -1212,16 +1303,16 @@ theorem mv_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
   exact ⟨v₄, h.mono (by omega)⟩
 
 /-- The label after restoring field `i`. -/
-def rsNext (i : F) : Lab := match i.next with
+private def rsNext (i : F) : Lab := match i.next with
   | some j => .rs j
   | none => .cl .u
 
 /-- The label after clearing field `i`. -/
-def clNext (i : F) : Lab := match i.next with
+private def clNext (i : F) : Lab := match i.next with
   | some j => .cl j
   | none => .oh
 
-theorem rs_one (i : F) (r : Regs) (v : Bool) :
+private theorem rs_one (i : F) (r : Regs) (v : Bool) :
     ∃ v', RunLe prog ((r.stk (tmp i)).length + 1) ⟨some (.rs i), v, r.stk⟩
       ⟨some (rsNext i), v', ((r.set (tmp i) []).set (src i)
         ((r.stk (tmp i)).reverse ++ r.stk (src i))).stk⟩ := by
@@ -1230,7 +1321,7 @@ theorem rs_one (i : F) (r : Regs) (v : Bool) :
   obtain ⟨v', h⟩ := moveAll_regs (l := .rs i) (next := rsNext i) rfl ht₃ ht₁ ht₂ hs₁ hs₂ r v
   exact ⟨v', h.le le_rfl⟩
 
-theorem cl_one (i : F) (r : Regs) (v : Bool) :
+private theorem cl_one (i : F) (r : Regs) (v : Bool) :
     ∃ v', RunLe prog ((r.stk (hold i)).length + 1) ⟨some (.cl i), v, r.stk⟩
       ⟨some (clNext i), v', ((r.set (hold i) []).set .Z
         ((r.stk (hold i)).reverse ++ r.Z)).stk⟩ := by
@@ -1239,7 +1330,7 @@ theorem cl_one (i : F) (r : Regs) (v : Bool) :
     (by decide) r v
   exact ⟨v', h.le le_rfl⟩
 
-theorem restore_all (r : Regs) (v : Bool) :
+private theorem restore_all (r : Regs) (v : Bool) :
     ∃ v', RunLe prog (r.TU.length + r.TV.length + r.TA.length + r.TB.length + r.HU.length +
         r.HV.length + r.HA.length + r.HB.length + 8) ⟨some (.rs .u), v, r.stk⟩
         ⟨some .oh, v', (restoreRegs r).stk⟩ := by
@@ -1267,7 +1358,7 @@ theorem restore_all (r : Regs) (v : Bool) :
 
 /-- The counter step: the increment turns `Kc = e k` into `e (k + 1)` and goes on to the inner
 loop. -/
-theorem incr_regs (r : Regs) {k : ℕ} (hK : r.Kc = e k) (v : Bool) :
+private theorem incr_regs (r : Regs) {k : ℕ} (hK : r.Kc = e k) (v : Bool) :
     ∃ v', RunLe prog (2 * (e k).length + 4) ⟨some .ic, v, r.stk⟩
       ⟨some .ih, v', (r.set .Kc (e (k + 1))).stk⟩ := by
   obtain ⟨v', h⟩ := incr_full (M := prog) (self := .ic) (back := .ib) (next := .ih) (c := .Kc)
@@ -1287,15 +1378,11 @@ open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification (Stk innerP pairOk)
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind
   Regs be_ne_nil)
+open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons)
 
 local notation "e" => Computability.encodeNat
 
--- The equation of `Cslib.Complexity.DenseSAT.Converter.bitEncode_cons`, whose module this file
--- does not import, for lists of numbers.
-private theorem be_cons (u : ℕ) (us : List ℕ) :
-    bitEncode (u :: us) = delimit (e u) ++ bitEncode us := rfl
-
-theorem inner_run (N Kc HU HV HA HB Z : List Bool) (x₁ x₂ x₃ x₄ Q : ℕ) (hHU : HU = e x₁)
+private theorem inner_run (N Kc HU HV HA HB Z : List Bool) (x₁ x₂ x₃ x₄ Q : ℕ) (hHU : HU = e x₁)
     (hHV : HV = e x₂) (hHA : HA = e x₃) (hHB : HB = e x₄) :
     ∀ (us vs as bs : List ℕ) (TU TV TA TB : List Bool), us.length = vs.length →
       as.length = bs.length → (∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q) → ∀ v,
@@ -1351,7 +1438,8 @@ theorem inner_run (N Kc HU HV HA HB Z : List Bool) (x₁ x₂ x₃ x₄ Q : ℕ)
         simp only [List.mem_append, List.mem_cons]
         tauto
       obtain ⟨v₃, r₃⟩ := pair_reaches (r := R₀) (x₁ := x₁) (x₂ := x₂) (x₃ := x₃) (x₄ := x₄)
-        hHU hHV hHA hHB (be_cons u us) (be_cons v₀ vs) (be_cons a as) (be_cons b bs)
+        hHU hHV hHA hHB (bitEncode_cons u us) (bitEncode_cons v₀ vs) (bitEncode_cons a as)
+        (bitEncode_cons b bs)
         (hQ u (by simp)) (hQ v₀ (by simp)) (hQ a (by simp)) (hQ b (by simp)) v₂
       have hin : innerP (x₁, x₂, x₃, x₄) (u :: us) (v₀ :: vs) (a :: as) (b :: bs) =
           (pairOk (x₁, x₂, x₃, x₄) (u, v₀, a, b) && innerP (x₁, x₂, x₃, x₄) us vs as bs) := rfl
@@ -1366,7 +1454,8 @@ theorem inner_run (N Kc HU HV HA HB Z : List Bool) (x₁ x₂ x₃ x₄ Q : ℕ)
       · rw [hpo] at r₃
         obtain ⟨v₄, r₄⟩ := mv_all R₀ (pu := e u) (pv := e v₀) (pa := e a) (pb := e b)
           (RU := bitEncode us) (RV := bitEncode vs) (RA := bitEncode as) (RB := bitEncode bs)
-          (be_cons u us) (be_cons v₀ vs) (be_cons a as) (be_cons b bs) v₃
+          (bitEncode_cons u us) (bitEncode_cons v₀ vs) (bitEncode_cons a as)
+          (bitEncode_cons b bs) v₃
         have hq' : ∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q := by
           intro y hy
           apply hq
@@ -1385,10 +1474,10 @@ theorem inner_run (N Kc HU HV HA HB Z : List Bool) (x₁ x₂ x₃ x₄ Q : ℕ)
           omega
         · obtain ⟨U', V', A', B', TU', TV', TA', TB', h₀, h₁, h₂, h₃, h₄⟩ := hS' h
           refine ⟨U', V', A', B', TU', TV', TA', TB', h₀, ?_, ?_, ?_, ?_⟩
-          · rw [h₁]; simp [be_cons]
-          · rw [h₂]; simp [be_cons]
-          · rw [h₃]; simp [be_cons]
-          · rw [h₄]; simp [be_cons]
+          · rw [h₁]; simp [bitEncode_cons]
+          · rw [h₂]; simp [bitEncode_cons]
+          · rw [h₃]; simp [bitEncode_cons]
+          · rw [h₄]; simp [bitEncode_cons]
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
 
@@ -1403,10 +1492,11 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
   (Stk innerP ltSer_false_encodeNat)
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind
   Regs be_ne_nil restoreRegs wt enc_le_be initRegs checkBound)
+open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons)
 
 local notation "e" => Computability.encodeNat
 
-theorem e_succ_length_le (c : ℕ) : (e (c + 1)).length ≤ (e c).length + 1 := by
+private theorem e_succ_length_le (c : ℕ) : (e (c + 1)).length ≤ (e c).length + 1 := by
   rw [MetaMathlibExt.BinaryNatEncoding.length_encodeNat,
     MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
   apply Nat.size_le.2
@@ -1414,7 +1504,7 @@ theorem e_succ_length_le (c : ℕ) : (e (c + 1)).length ≤ (e c).length + 1 := 
   rw [pow_succ]
   omega
 
-theorem outer_run (n Q L : ℕ) (hQL : Q ≤ L) :
+private theorem outer_run (n Q L : ℕ) (hQL : Q ≤ L) :
     ∀ (c : ℕ) (us vs as bs : List ℕ) (Z : List Bool), us.length = vs.length →
       as.length = bs.length → (∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q) →
       wt us vs as bs ≤ L → (e c).length + us.length ≤ L → ∀ v,
@@ -1491,7 +1581,8 @@ theorem outer_run (n Q L : ℕ) (hQL : Q ≤ L) :
       have qa := hQ a (by simp); have qb := hQ b (by simp)
       obtain ⟨v₃, r₃⟩ := copy_all R₀ (pu := e u) (pv := e v₀) (pa := e a) (pb := e b)
         (RU := bitEncode us) (RV := bitEncode vs) (RA := bitEncode as) (RB := bitEncode bs)
-        (be_cons u us) (be_cons v₀ vs) (be_cons a as) (be_cons b bs) v₂
+        (bitEncode_cons u us) (bitEncode_cons v₀ vs) (bitEncode_cons a as)
+        (bitEncode_cons b bs) v₂
       let R₁ : Regs := { R₀ with
           U := bitEncode us, V := bitEncode vs, A := bitEncode as, B := bitEncode bs
           HU := e u ++ R₀.HU, HV := e v₀ ++ R₀.HV, HA := e a ++ R₀.HA, HB := e b ++ R₀.HB }
@@ -1501,7 +1592,7 @@ theorem outer_run (n Q L : ℕ) (hQL : Q ≤ L) :
       have hwt : wt (u :: us) (v₀ :: vs) (a :: as) (b :: bs) =
           wt us vs as bs + (2 * (e u).length + 1) + (2 * (e v₀).length + 1) +
             (2 * (e a).length + 1) + (2 * (e b).length + 1) := by
-        simp [wt, be_cons]; omega
+        simp [wt, bitEncode_cons]; omega
       have hml : us.length ≤ L := by
         have := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le
           (MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode us)
@@ -1572,7 +1663,7 @@ theorem outer_run (n Q L : ℕ) (hQL : Q ≤ L) :
           simp only [wt] at hwt hw
           omega
 
-theorem check_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.length)
+private theorem check_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.length)
     (hl₂ : as.length = bs.length) (v : Bool) :
     ∃ v' S', RunLe prog (checkBound (wt us vs as bs + (e K).length)) ⟨some .oh, v,
       (initRegs n K us vs as bs).stk⟩ ⟨some (cond (checkP n K us vs as bs) .yes .no), v', S'⟩ := by
@@ -1619,13 +1710,14 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top
   (TK s1E s2E n1E n2E itE wiE ckE tst)
 
 /-- The labels: the six decoding phases, the check phase, and the outcomes. -/
-inductive TL | s1 (l : PairSplit.Lab) | n1 (l : NormalizeMachine.Lab) | s2 (l : PairSplit.Lab)
+private inductive TL | s1 (l : PairSplit.Lab) | n1 (l : NormalizeMachine.Lab)
+  | s2 (l : PairSplit.Lab)
   | it (l : ListNatPair.Lab) | n2 (l : NormalizeMachine.Lab) | wi (l : ListNatPair.Lab)
   | ck (l : Check.Lab) | yes | no
   deriving DecidableEq
 
 /-- Every label is named by a small sum type. -/
-def tlOf : (PairSplit.Lab ⊕ NormalizeMachine.Lab ⊕ PairSplit.Lab ⊕ ListNatPair.Lab ⊕
+private def tlOf : (PairSplit.Lab ⊕ NormalizeMachine.Lab ⊕ PairSplit.Lab ⊕ ListNatPair.Lab ⊕
     NormalizeMachine.Lab ⊕ ListNatPair.Lab ⊕ Check.Lab ⊕ Bool) → TL
   | .inl l => .s1 l
   | .inr (.inl l) => .n1 l
@@ -1636,7 +1728,7 @@ def tlOf : (PairSplit.Lab ⊕ NormalizeMachine.Lab ⊕ PairSplit.Lab ⊕ ListNat
   | .inr (.inr (.inr (.inr (.inr (.inr (.inl l)))))) => .ck l
   | .inr (.inr (.inr (.inr (.inr (.inr (.inr b)))))) => if b then .yes else .no
 
-instance : Fintype TL :=
+private instance : Fintype TL :=
   Fintype.ofSurjective tlOf fun l => by
     cases l with
     | s1 l => exact ⟨.inl l, rfl⟩
@@ -1652,22 +1744,22 @@ instance : Fintype TL :=
 /-! ### Label maps and the program -/
 
 /-- The labels of the first split, which goes on to the first normalization. -/
-def s1L : PairSplit.Lab → TL | .good => .n1 (.read none) | .bad => .no | l => .s1 l
+private def s1L : PairSplit.Lab → TL | .good => .n1 (.read none) | .bad => .no | l => .s1 l
 /-- The labels of the first normalization, which goes on to the second split. -/
-def n1L : NormalizeMachine.Lab → TL | .done => .s2 .read | l => .n1 l
+private def n1L : NormalizeMachine.Lab → TL | .done => .s2 .read | l => .n1 l
 /-- The labels of the second split, which goes on to the edge projection. -/
-def s2L : PairSplit.Lab → TL | .good => .it .loop | .bad => .no | l => .s2 l
+private def s2L : PairSplit.Lab → TL | .good => .it .loop | .bad => .no | l => .s2 l
 /-- The labels of the edge projection, which goes on to the second normalization. -/
-def itL : ListNatPair.Lab → TL | .good => .n2 (.read none) | .bad => .no | l => .it l
+private def itL : ListNatPair.Lab → TL | .good => .n2 (.read none) | .bad => .no | l => .it l
 /-- The labels of the second normalization, which goes on to the color projection. -/
-def n2L : NormalizeMachine.Lab → TL | .done => .wi .loop | l => .n2 l
+private def n2L : NormalizeMachine.Lab → TL | .done => .wi .loop | l => .n2 l
 /-- The labels of the color projection, which goes on to the check phase. -/
-def wiL : ListNatPair.Lab → TL | .good => .ck .oh | .bad => .no | l => .wi l
+private def wiL : ListNatPair.Lab → TL | .good => .ck .oh | .bad => .no | l => .wi l
 /-- The labels of the check phase, whose outcomes are the verifier's. -/
-def ckL : Check.Lab → TL | .yes => .yes | .no => .no | l => .ck l
+private def ckL : Check.Lab → TL | .yes => .yes | .no => .no | l => .ck l
 
 /-- The verifier program. -/
-def prog : TL → TM2.Stmt (fun _ : TK => Bool) TL Bool
+private def prog : TL → TM2.Stmt (fun _ : TK => Bool) TL Bool
   | .s1 l => mapS s1E s1L (PairSplit.prog l)
   | .n1 l => mapS n1E n1L (NormalizeMachine.prog l)
   | .s2 l => mapS s2E s2L (PairSplit.prog l)
@@ -1677,37 +1769,37 @@ def prog : TL → TM2.Stmt (fun _ : TK => Bool) TL Bool
   | .ck l => mapS ckE ckL (Check.prog l)
   | .yes | .no => .halt
 
-theorem embeds_s1 : Embeds s1E s1L PairSplit.prog prog := by
+private theorem embeds_s1 : Embeds s1E s1L PairSplit.prog prog := by
   intro l; cases l with
   | read | copy => exact Or.inl rfl
   | good | bad => exact Or.inr rfl
 
-theorem embeds_s2 : Embeds s2E s2L PairSplit.prog prog := by
+private theorem embeds_s2 : Embeds s2E s2L PairSplit.prog prog := by
   intro l; cases l with
   | read | copy => exact Or.inl rfl
   | good | bad => exact Or.inr rfl
 
-theorem embeds_n1 : Embeds n1E n1L NormalizeMachine.prog prog := by
+private theorem embeds_n1 : Embeds n1E n1L NormalizeMachine.prog prog := by
   intro l; cases l with
   | read _ | copy => exact Or.inl rfl
   | done => exact Or.inr rfl
 
-theorem embeds_n2 : Embeds n2E n2L NormalizeMachine.prog prog := by
+private theorem embeds_n2 : Embeds n2E n2L NormalizeMachine.prog prog := by
   intro l; cases l with
   | read _ | copy => exact Or.inl rfl
   | done => exact Or.inr rfl
 
-theorem embeds_it : Embeds itE itL ListNatPair.prog prog := by
+private theorem embeds_it : Embeds itE itL ListNatPair.prog prog := by
   intro l; cases l with
   | loop | block | back | pair _ | emit _ | finish _ => exact Or.inl rfl
   | good | bad => exact Or.inr rfl
 
-theorem embeds_wi : Embeds wiE wiL ListNatPair.prog prog := by
+private theorem embeds_wi : Embeds wiE wiL ListNatPair.prog prog := by
   intro l; cases l with
   | loop | block | back | pair _ | emit _ | finish _ => exact Or.inl rfl
   | good | bad => exact Or.inr rfl
 
-theorem embeds_ck : Embeds ckE ckL Check.prog prog := by
+private theorem embeds_ck : Embeds ckE ckL Check.prog prog := by
   intro l; cases l with
   | yes | no => exact Or.inr rfl
   | _ => exact Or.inl rfl
@@ -1728,7 +1820,7 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (wt i
 
 local notation "CK" => MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K
 
-theorem s1_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
+private theorem s1_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
     ∃ v', RunLe prog ((delimit p ++ r).length + 1)
       ⟨some (.s1 .read), v, tst (delimit p ++ r) w [] [] C⟩
       ⟨some (.n1 (.read none)), v', tst r w p [] C⟩ := by
@@ -1746,7 +1838,7 @@ theorem s1_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
     | _ => exact hf _ (by intro j; cases j <;> simp [s1E])
   exact ⟨v', he ▸ hr⟩
 
-theorem s1_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK → List Bool)
+private theorem s1_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK → List Bool)
     (v : Bool) : ∃ v' T, RunLe prog (x.length + 1) ⟨some (.s1 .read), v, tst x w [] [] C⟩
       ⟨some .no, v', T⟩ := by
   obtain ⟨v', T, hr, -, -⟩ := PairSplit.run_embedded s1E s1L embeds_s1 x v
@@ -1754,7 +1846,7 @@ theorem s1_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK 
   rw [h] at hr
   exact ⟨v', T, hr⟩
 
-theorem s2_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
+private theorem s2_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
     ∃ v', RunLe prog ((delimit p ++ r).length + 1)
       ⟨some (.s2 .read), v, tst (delimit p ++ r) w [] [] C⟩
       ⟨some (.it .loop), v', tst r w [] p C⟩ := by
@@ -1772,7 +1864,7 @@ theorem s2_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
     | _ => exact hf _ (by intro j; cases j <;> simp [s2E])
   exact ⟨v', he ▸ hr⟩
 
-theorem s2_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK → List Bool)
+private theorem s2_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK → List Bool)
     (v : Bool) : ∃ v' T, RunLe prog (x.length + 1) ⟨some (.s2 .read), v, tst x w [] [] C⟩
       ⟨some .no, v', T⟩ := by
   obtain ⟨v', T, hr, -, -⟩ := PairSplit.run_embedded s2E s2L embeds_s2 x v
@@ -1780,7 +1872,7 @@ theorem s2_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK 
   rw [h] at hr
   exact ⟨v', T, hr⟩
 
-theorem n1_run (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
+private theorem n1_run (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
     ∃ v', RunLe prog (2 * p.length + 3) ⟨some (.n1 (.read none)), v, tst r w p [] C⟩
       ⟨some (.s2 .read), v', tst r w [] [] (update C .N (normalizeNat p ++ C .N))⟩ := by
   obtain ⟨v', hr⟩ := normalizeNat_run_frame p (C .N) v
@@ -1799,7 +1891,7 @@ theorem n1_run (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
     | _ => exact hf _ (by intro j; cases j <;> simp [n1E])
   exact ⟨v', he ▸ ht⟩
 
-theorem n2_run (r w : List Bool) (C : CK → List Bool) (v : Bool) :
+private theorem n2_run (r w : List Bool) (C : CK → List Bool) (v : Bool) :
     ∃ v', RunLe prog (2 * r.length + 3) ⟨some (.n2 (.read none)), v, tst r w [] [] C⟩
       ⟨some (.wi .loop), v', tst [] w [] [] (update C .Kc (normalizeNat r ++ C .Kc))⟩ := by
   obtain ⟨v', hr⟩ := normalizeNat_run_frame r (C .Kc) v
@@ -1818,7 +1910,7 @@ theorem n2_run (r w : List Bool) (C : CK → List Bool) (v : Bool) :
     | _ => exact hf _ (by intro j; cases j <;> simp [n2E])
   exact ⟨v', he ▸ ht⟩
 
-theorem it_run (p r w : List Bool) (C : CK → List Bool) (hU : C .U = []) (hV : C .V = [])
+private theorem it_run (p r w : List Bool) (C : CK → List Bool) (hU : C .U = []) (hV : C .V = [])
     (v : Bool) : ∃ v' T, RunLe prog (16 * p.length + 3) ⟨some (.it .loop), v, tst r w [] p C⟩
       ⟨some (itL (if (bitDecode (α := List (ℕ × ℕ)) p).isSome then .good else .bad)), v', T⟩ ∧
       ∀ es : List (ℕ × ℕ), bitDecode p = some es →
@@ -1854,7 +1946,7 @@ theorem it_run (p r w : List Bool) (C : CK → List Bool) (hU : C .U = []) (hV :
         simp [tst, h₁, h₂]
   | _ => exact hf _ (by intro j; rcases j with _ | b | b | j <;> (try cases b) <;> simp [itE])
 
-theorem wi_run (w : List Bool) (C : CK → List Bool) (hA : C .A = []) (hB : C .B = [])
+private theorem wi_run (w : List Bool) (C : CK → List Bool) (hA : C .A = []) (hB : C .B = [])
     (v : Bool) : ∃ v' T, RunLe prog (16 * w.length + 3) ⟨some (.wi .loop), v, tst [] w [] [] C⟩
       ⟨some (wiL (if (bitDecode (α := List (ℕ × ℕ)) w).isSome then .good else .bad)), v', T⟩ ∧
       ∀ cs : List (ℕ × ℕ), bitDecode w = some cs →
@@ -1890,7 +1982,7 @@ theorem wi_run (w : List Bool) (C : CK → List Bool) (hA : C .A = []) (hB : C .
         simp [tst, h₁, h₂]
   | _ => exact hf _ (by intro j; rcases j with _ | b | b | j <;> (try cases b) <;> simp [wiE])
 
-theorem ck_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.length)
+private theorem ck_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.length)
     (hl₂ : as.length = bs.length) (v : Bool) :
     ∃ v' T, RunLe prog (checkBound (wt us vs as bs + (Computability.encodeNat K).length))
       ⟨some (.ck .oh), v, tst [] [] [] [] (initRegs n K us vs as bs).stk⟩
@@ -1937,16 +2029,16 @@ private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [Bit
   cases bitDecode (α := α) p <;> cases bitDecode (α := β) r <;> rfl
 
 /-- The step bound of the verifier. -/
-noncomputable def bound : Polynomial ℕ :=
+private noncomputable def bound : Polynomial ℕ :=
   Polynomial.C 40 * Polynomial.X + Polynomial.C 22 +
     (Polynomial.C 5 * Polynomial.X + 2) *
       (Polynomial.C 200 * (Polynomial.C 5 * Polynomial.X + 2) * (Polynomial.C 5 * Polynomial.X + 2))
 
-theorem eval_bound (n : ℕ) : bound.eval n = 40 * n + 20 + checkBound (5 * n + 1) := by
+private theorem eval_bound (n : ℕ) : bound.eval n = 40 * n + 20 + checkBound (5 * n + 1) := by
   simp [bound, checkBound]
   ring
 
-theorem full_run (x w : List Bool) :
+private theorem full_run (x w : List Bool) :
     ∃ v S', RunLe prog (bound.eval (x.length + w.length))
       ⟨some (.s1 .read), false, update (update (fun _ => []) TK.X (x.map id)) TK.W (w.map id)⟩
       ⟨some (if dsCheck x w then .yes else .no), v, S'⟩ := by
@@ -2094,7 +2186,7 @@ end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Top
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
 
 /-- The verifier as a host component. -/
-noncomputable abbrev comp : Cslib.Complexity.Host.Comp where
+private noncomputable abbrev comp : Cslib.Complexity.Host.Comp where
   K := MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top.TK
   Γ := fun _ => Bool
   finΓ := fun _ => inferInstance
@@ -2105,7 +2197,28 @@ noncomputable abbrev comp : Cslib.Complexity.Host.Comp where
   ks_nodup := Finset.nodup_toList _
   mem_ks k := Finset.mem_toList.2 (Finset.mem_univ k)
 
-/-- The certificate check is computable in polynomial time. -/
+/-- **The DOMINATING SET certificate verifier is polynomial-time.** The certificate verifier for
+DOMINATING SET is the function that sends a pair $(x, w)$ of bit strings, an encoded instance and an
+encoded certificate, to true or false. It accepts $(x, w)$ exactly when the canonical bitstring
+decoder reads from $x$ an instance $(n, E, K)$, a triple of a natural number $n$, a finite list $E$
+of pairs of natural numbers and a natural number $K$, reads from $w$ a finite list $C$ of pairs of
+natural numbers, and $C$ passes the certificate check for $(n, E, K)$. The certificate check for
+$(n, E, K)$ asks of a finite list $C$ of pairs of natural numbers that $C$ give each edge $(u, v)$
+of $E$, in order, one pair $(a, b)$, read as the colors of $u$ and of $v$; that every edge have
+$u < n$, $v < n$ and $u \ne v$, with $b = v$ whenever $a = v$ and $a = u$ whenever $b = u$; that no
+two edges be equal or reversed, and that equal endpoints get equal colors; and that $n \le K + T$,
+where $T$ is the number of edges with $a = v$ or $b = u$.
+
+This function is polynomial-time computable with respect to the canonical bitstring encodings: there
+are a multi-stack Turing machine with finitely many stacks, function labels and internal states and
+a finite input stack alphabet, identifications of its input and output stack alphabets with the
+booleans, and a polynomial $p$ with natural-number coefficients, such that for every pair $(x, w)$
+the machine, started at its main function in its initial state with the encoding of $(x, w)$ on its
+input stack and every other stack empty, halts within $p(N)$ steps, where $N$ is the length of that
+encoding, with the encoding of the verifier's answer on its output stack, every other stack empty
+and its internal state equal to its initial state.
+
+Source: derived here. -/
 theorem isPolyTime_dsCheck :
     MetaMathlibExt.ComplexityTheory.IsPolyTime fun q : List Bool × List Bool =>
       dsCheck q.1 q.2 :=

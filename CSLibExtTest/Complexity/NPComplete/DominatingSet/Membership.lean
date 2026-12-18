@@ -20,12 +20,12 @@ example : dominatingSetDec ∈ Cslib.Complexity.NP :=
   dominatingSet_mem_NP
 
 example (x : List Bool) : dominatingSetDec x = true ↔
-    ∃ w : List Bool, w.length ≤ Verification.witnessBound.eval x.length ∧
+    ∃ w : List Bool, w.length ≤ GraphColoring.Verification.witnessBound.eval x.length ∧
       Verification.dsCheck x w = true :=
   Verification.dominatingSetDec_iff x
 
-example (n : ℕ) : Verification.witnessBound.eval n = 15 * (n + 1) ^ 2 :=
-  Verification.eval_witnessBound n
+example (n : ℕ) : GraphColoring.Verification.witnessBound.eval n = 15 * (n + 1) ^ 2 :=
+  GraphColoring.Verification.eval_witnessBound n
 
 /-- The path `0 - 1 - 2` with the bound `1`: the middle vertex dominates the path, and the
 certificate gives every endpoint the color `1`. -/
@@ -45,6 +45,12 @@ example : Verification.ok 3 1 [(0, 1), (1, 2)] [(1, 2), (2, 2)] = false := by de
 /-- A loop is rejected. -/
 example : Verification.ok 1 1 [(0, 0)] [(0, 0)] = false := by decide
 
+/-- A repeated edge is rejected, even with colors that would pass on one copy. -/
+example : Verification.ok 2 1 [(0, 1), (0, 1)] [(1, 1), (1, 1)] = false := by decide
+
+/-- A reversed edge is rejected, even with colors that would pass on one copy. -/
+example : Verification.ok 2 1 [(0, 1), (1, 0)] [(1, 1), (1, 1)] = false := by decide
+
 /-- The passing certificate above, on the bit-string encodings. -/
 example : Verification.dsCheck (bitEncode ((3, [(0, 1), (1, 2)], 1) : DominatingSetInstance))
     (bitEncode ([(1, 1), (1, 1)] : List (ℕ × ℕ))) = true := by
@@ -52,16 +58,10 @@ example : Verification.dsCheck (bitEncode ((3, [(0, 1), (1, 2)], 1) : Dominating
   decide
 
 /-- The path `0 - 1 - 2` is a yes-instance with the bound `1`, by soundness of the check. -/
-example : dominatingSetDec (bitEncode ((3, [(0, 1), (1, 2)], 1) : DominatingSetInstance)) = true := by
+example :
+    dominatingSetDec (bitEncode ((3, [(0, 1), (1, 2)], 1) : DominatingSetInstance)) = true := by
   have h := Verification.sound (n := 3) (K := 1) (es := [(0, 1), (1, 2)])
     (cs := [(1, 1), (1, 1)]) (by decide)
   simp [dominatingSetDec, bitDecode_bitEncode, h]
-
-/-- The increment of the counter, least significant bit first: `3 + 1 = 4`. -/
-example : Verification.incrBits [true, true] = [false, false, true] := rfl
-
-example (k : ℕ) : Verification.incrBits (Computability.encodeNat k) =
-    Computability.encodeNat (k + 1) :=
-  Verification.incrBits_encodeNat k
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSet
