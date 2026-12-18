@@ -12,5 +12,6 @@
 - [The squared modulus has no complex derivative away from zero](squared-modulus-has-no-complex-derivative-away-from-zero.md)
 - [Complex differentiability of a cubic map on two lines](complex-differentiability-of-a-cubic-on-two-lines.md)
 - [Complex conjugation is nowhere complex-differentiable](not-differentiable-at-conj.md)
+- [Conjugation is not a uniform limit of holomorphic polynomials on the closed disc](conjugation-is-not-a-uniform-limit-of-holomorphic-polynomials-on-the-closed-disc.md)
 - [A holomorphic function with holomorphic conjugate is constant](exists-eq-on-const-of-differentiable-on.md)
 - [Holomorphic functions are continuous](holomorphic-implies-continuous.md)
