@@ -26,7 +26,7 @@ Lipschitz estimate pass to the limit and give its distance and uniqueness.
 
 ## References
 
-* Keith Conrad, *Hensel's lemma*, Lemma 8.1 and Theorem 8.2, pp. 15–16,
+* Keith Conrad, *Hensel's lemma*, Lemma 8.1 and Theorem 8.2, p. 16,
   <https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf>.
 -/
 
@@ -107,14 +107,15 @@ private lemma limitHensel (P : ℕ → ℤ_[p][X]) (F D : ℤ_[p] → ℤ_[p])
     exact sub_eq_zero.mp (norm_eq_zero.mp this)
 
 /-- **Quantitative Hensel lifting for restricted p-adic power series.**
-Let the coefficients $c_n$ in $\mathbb Z_p$ tend to zero, so the series $F$ and its formal
-derivative $D$ converge throughout $\mathbb Z_p$. If $|F(a)|_p<|D(a)|_p^2$, there is exactly
+Let $c_n \to 0$ in $\mathbb Z_p$, and let $F(x) = \sum_n c_n x^n$ and
+$D(x) = \sum_n n c_n x^{n-1}$. If $|F(a)|_p<|D(a)|_p^2$, there is exactly
 one zero $z$ in $|z-a|_p<|D(a)|_p$. Its distance is $|F(a)|_p/|D(a)|_p$, and
 $|D(z)|_p=|D(a)|_p$.
 
 Source: Keith Conrad, *Hensel's lemma*, Theorem 8.2, p. 16,
-<https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf>. Unlike the polynomial version of Hensel's lemma, this result treats genuinely infinite restricted power series. The proof
-using compactness of polynomial lifts is derived here. -/
+<https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf>. It applies to every power
+series over $\mathbb Z_p$ whose coefficients tend to zero. The proof using compactness of
+polynomial lifts is derived here. -/
 public theorem restricted_series_hensel (p : ℕ) [Fact p.Prime] (c : ℕ → ℤ_[p])
     (hc : Tendsto c atTop (𝓝 0)) (a : ℤ_[p]) :
     let F (x : ℤ_[p]) := ∑' n, c n * x ^ n
