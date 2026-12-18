@@ -33,3 +33,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [The force-log-at-commit rule](force-log-at-commit.md)
 - [Compensation log records and their undo-next field](compensation-log-record.md)
 - [Page-sequence-number-guarded redo is idempotent](page-lsn-redo-idempotence.md)
+- [Snapshot isolation with first-committer-wins](snapshot-isolation-model.md)
+- [Snapshot isolation excludes dirty reads](snapshot-isolation-no-dirty-reads.md)
+- [Snapshot isolation excludes fuzzy rereads](snapshot-isolation-no-fuzzy-reads.md)
+- [A write-skew history under snapshot isolation](snapshot-isolation-write-skew-witness.md)
