@@ -23,8 +23,6 @@ public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFItera
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFLeSucc
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofCountEqWitnesses
 
-import all MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt
-
 /-!
 # Limits of Hofstadter iterates and letter frequencies
 
