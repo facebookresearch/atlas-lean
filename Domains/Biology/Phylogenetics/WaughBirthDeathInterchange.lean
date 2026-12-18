@@ -115,29 +115,13 @@ private lemma transition_upper_support (b d t : ℝ) (h2 : ∀ k, prob b d t (k 
     · rw [ih j (by omega), mul_zero]
     · simp [h2]
 
-private lemma diagonal_lower (b d t : ℝ) (h0 : prob b d t 0 = 0) (n : ℕ) :
-    transitionProb b d t n n = prob b d t 1 ^ n := by
-  induction n with
-  | zero => simp [transitionProb]
-  | succ n ih =>
-    rw [transitionProb, Finset.sum_eq_single (1, n)]
-    · simp only [ih, pow_succ]
-      ring
-    · rintro ⟨i, j⟩ hij hne
-      have hsum : i + j = n + 1 := Finset.mem_antidiagonal.mp hij
-      cases i with
-      | zero => simp [h0]
-      | succ i =>
-        have hj : j < n := by
-          by_contra hj
-          have he : (i + 1, j) = (1, n) := by
-            congr 1 <;> omega
-          exact hne he
-        rw [transition_lower_support b d t h0 n j hj, mul_zero]
-    · simp [Nat.add_comm]
-
-private lemma diagonal_upper (b d t : ℝ) (h2 : ∀ k, prob b d t (k + 2) = 0) (n : ℕ) :
-    transitionProb b d t n n = prob b d t 1 ^ n := by
+/-- The diagonal value `transitionProb b d t n n` equals `prob b d t 1 ^ n`,
+provided `prob b d t 0 * transitionProb b d t n (n + 1) = 0` for every `n`, and
+`prob b d t (k + 2) * transitionProb b d t n j = 0` for every `k` whenever `j < n`. -/
+private lemma diagonal_of_offdiag_zero (b d t : ℝ)
+    (hz0 : ∀ n, prob b d t 0 * transitionProb b d t n (n + 1) = 0)
+    (hz2 : ∀ k n j, j < n → prob b d t (k + 2) * transitionProb b d t n j = 0)
+    (n : ℕ) : transitionProb b d t n n = prob b d t 1 ^ n := by
   induction n with
   | zero => simp [transitionProb]
   | succ n ih =>
@@ -147,12 +131,24 @@ private lemma diagonal_upper (b d t : ℝ) (h2 : ∀ k, prob b d t (k + 2) = 0) 
     · rintro ⟨i, j⟩ hij hne
       have hsum : i + j = n + 1 := Finset.mem_antidiagonal.mp hij
       rcases i with _ | (_ | i)
-      · rw [transition_upper_support b d t h2 n j (by omega), mul_zero]
+      · obtain rfl : j = n + 1 := by omega
+        exact hz0 n
       · exfalso
         apply hne
         congr 1; omega
-      · simp [h2]
+      · exact hz2 i n j (by omega)
     · simp [Nat.add_comm]
+
+private lemma diagonal_lower (b d t : ℝ) (h0 : prob b d t 0 = 0) (n : ℕ) :
+    transitionProb b d t n n = prob b d t 1 ^ n :=
+  diagonal_of_offdiag_zero b d t (fun n => by simp [h0])
+    (fun k n j hj => by rw [transition_lower_support b d t h0 n j hj, mul_zero]) n
+
+private lemma diagonal_upper (b d t : ℝ) (h2 : ∀ k, prob b d t (k + 2) = 0) (n : ℕ) :
+    transitionProb b d t n n = prob b d t 1 ^ n :=
+  diagonal_of_offdiag_zero b d t
+    (fun n => by rw [transition_upper_support b d t h2 n (n + 1) (by omega), mul_zero])
+    (fun k n j _ => by simp [h2]) n
 
 private lemma founder_diagonal (b d t : ℝ) (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
     prob b d t 1 = prob d b t 1 := by

@@ -13,7 +13,9 @@ public import Mathlib.GroupTheory.OrderOfElement
 /-!
 # Orders of `p`-th roots
 
-If `b ^ p = a` for a prime `p` dividing the (finite) order of `a`, then `orderOf b = p * orderOf a`.
+If `b ^ p = a` for a prime `p` dividing `orderOf a`, then `orderOf b = p * orderOf a`.
+With `orderOf`, an element of infinite order has `orderOf = 0`, in which case both `a` and `b`
+have infinite order and the identity holds as `0 = p * 0`.
 
 ## Main declarations
 
@@ -22,18 +24,14 @@ If `b ^ p = a` for a prime `p` dividing the (finite) order of `a`, then `orderOf
 
 @[expose] public section
 
-/-- If `b ^ p = a`, `p` is prime and `p ∣ orderOf a` with `orderOf a > 0`, then
-`orderOf b = p * orderOf a`. -/
+/-- If `b ^ p = a`, `p` is prime and `p ∣ orderOf a`, then `orderOf b = p * orderOf a`.
+With `orderOf`, an element of infinite order has `orderOf = 0`, so when `a` has infinite order
+both sides are `0`. -/
 theorem orderOf_eq_prime_mul_of_pow_eq_of_dvd {G : Type*} [Group G] (a b : G) (p : ℕ)
     (hp : Nat.Prime p)
-    (hba : b ^ p = a) (hpa : p ∣ orderOf a) (ha : 0 < orderOf a) :
+    (hba : b ^ p = a) (hpa : p ∣ orderOf a) :
     orderOf b = p * orderOf a := by
   have hp0 : p ≠ 0 := hp.ne_zero
-  have hfin_a : IsOfFinOrder a := orderOf_pos_iff.mp ha
-  have hfin_b : IsOfFinOrder b := by
-    have : IsOfFinOrder (b ^ p) := hba ▸ hfin_a
-    exact this.of_pow hp0
-  have hob : 0 < orderOf b := hfin_b.orderOf_pos
   have hord : orderOf a = orderOf b / Nat.gcd (orderOf b) p := by
     rw [← hba, orderOf_pow' _ hp0]
   have hdvd : p ∣ orderOf b := by

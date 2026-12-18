@@ -103,10 +103,31 @@ noncomputable def coneBaseNatTrans :
 lemma coneBaseNatTrans_app (X : TopCat.{u}) :
     coneBaseNatTrans.app X = coneBase X := rfl
 
+/-- Two cylinder points with the same image in the cone are equal, or both have
+interval coordinate `1`. -/
+private theorem eq_or_snd_eq_one_of_cone_inl_eq (X : TopCat.{u}) (p q : ↑(X ⊗ I))
+    (h : pushout.inl ι₁ (isTerminalPUnit.from X) p =
+      pushout.inl ι₁ (isTerminalPUnit.from X) q) :
+    p = q ∨ (p.2 = 1 ∧ q.2 = 1) := by
+  have hP := (IsPushout.of_hasPushout (ι₁ : X ⟶ X ⊗ I)
+    (isTerminalPUnit.from X)).map (forget TopCat)
+  have hinl := hP.inl_desc (Types.Pushout.inl _ _) (Types.Pushout.inr _ _)
+    (Types.Pushout.condition _ _)
+  have h' : Types.Pushout.inl ((forget TopCat).map ι₁)
+      ((forget TopCat).map (isTerminalPUnit.from X)) p = Types.Pushout.inl _ _ q := by
+    rw [← hinl]
+    exact congrArg (hP.desc _ _ (Types.Pushout.condition _ _)) h
+  have : Mono ((forget TopCat).map (ι₁ : X ⟶ X ⊗ I)) :=
+    (CategoryTheory.mono_iff_injective _).2 fun x y hxy ↦ congrArg Prod.fst hxy
+  have hrel := (Types.Pushout.quot_mk_eq_iff _ _ (Sum.inl p) (Sum.inl q)).1 h'
+  rw [Types.Pushout.inl_rel'_inl_iff] at hrel
+  rcases hrel with h' | ⟨x₀, y₀, -, rfl, rfl⟩
+  · exact Or.inl h'
+  · exact Or.inr ⟨rfl, rfl⟩
+
 /-- The inclusion of a space as the base of its topological cone is an embedding. -/
 theorem coneBase_isEmbedding (X : TopCat.{u}) :
     Topology.IsEmbedding (coneBase X) := by
-  classical
   have zero_ne_one_I : (0 : I.{u}) ≠ 1 := by
     intro h
     exact zero_ne_one (congrArg (fun t : I.{u} ↦ (I.homeomorph t : ℝ)) h)
@@ -149,32 +170,10 @@ theorem coneBase_isEmbedding (X : TopCat.{u}) :
     rw [← ConcreteCategory.comp_apply, pushout.inl_desc]
     change (ULift.up.{u, 0} (x ∈ s ∧ (0 : I) ≠ 1)).down ↔ x ∈ s
     simp [zero_ne_one_I]
-  · let _ : TopologicalSpace (Option X) := ⊤
-    let cylinderLabel : X ⊗ I ⟶ TopCat.of (Option X) :=
-      TopCat.ofHom ⟨fun p ↦ if p.2 = 1 then none else some p.1,
-        continuous_of_indiscreteTopology⟩
-    let pointLabel : TopCat.of PUnit ⟶ TopCat.of (Option X) :=
-      TopCat.ofHom ⟨fun _ ↦ none, continuous_of_indiscreteTopology⟩
-    have hcompat : ι₁ ≫ cylinderLabel =
-        isTerminalPUnit.from X ≫ pointLabel := by
-      apply ConcreteCategory.hom_ext
-      intro x
-      change (if (1 : I) = 1 then none else some x) = none
-      simp
-    let label : cone X ⟶ TopCat.of (Option X) :=
-      pushout.desc cylinderLabel pointLabel hcompat
-    intro x y hxy
-    have hx : label (coneBase X x) = some x := by
-      change label ((pushout.inl ι₁ (isTerminalPUnit.from X)) (ι₀ x)) = some x
-      rw [← ConcreteCategory.comp_apply, pushout.inl_desc]
-      change (if (0 : I) = 1 then none else some x) = some x
-      simp [zero_ne_one_I]
-    have hy : label (coneBase X y) = some y := by
-      change label ((pushout.inl ι₁ (isTerminalPUnit.from X)) (ι₀ y)) = some y
-      rw [← ConcreteCategory.comp_apply, pushout.inl_desc]
-      change (if (0 : I) = 1 then none else some y) = some y
-      simp [zero_ne_one_I]
-    exact Option.some.inj (hx.symm.trans ((congrArg (fun z ↦ label z) hxy).trans hy))
+  · intro x y hxy
+    obtain hEq | ⟨h0, -⟩ := eq_or_snd_eq_one_of_cone_inl_eq X (ι₀ x) (ι₀ y) hxy
+    · exact congrArg Prod.fst hEq
+    · exact absurd h0 zero_ne_one_I
 
 /-- The apex of the topological cone on `X`: the map from a point given by the
 second leg of the pushout defining the cone, collapsing all of `X × {1}`. -/
@@ -1193,43 +1192,8 @@ theorem coneHeight_coneMap_apply {X Y : TopCat.{u}} (f : X ⟶ Y)
 /-- Two cylinder points identified in the cone agree, or are both at the apex. -/
 theorem coneCylinder_eq_or (X : TopCat.{u}) (p q : ↑(X ⊗ TopCat.I))
     (h : TopCat.coneCylinder X p = TopCat.coneCylinder X q) :
-    p = q ∨ (p.2 = 1 ∧ q.2 = 1) := by
-  classical
-  have hH : p.2 = q.2 := by
-    have hHp := coneHeight_coneCylinder_apply X p
-    have hHq := coneHeight_coneCylinder_apply X q
-    rw [h] at hHp
-    rw [← hHp, hHq]
-  by_cases hp : p.2 = 1
-  · exact Or.inr ⟨hp, by rw [← hH]; exact hp⟩
-  · have hq : q.2 ≠ 1 := fun hqq => hp (hH.trans hqq)
-    let _ : TopologicalSpace (Option X) := ⊤
-    let cylinderLabel : X ⊗ TopCat.I ⟶ TopCat.of (Option X) :=
-      TopCat.ofHom ⟨fun r ↦ if r.2 = 1 then none else some r.1,
-        continuous_of_indiscreteTopology⟩
-    let pointLabel : TopCat.of PUnit ⟶ TopCat.of (Option X) :=
-      TopCat.ofHom ⟨fun _ ↦ none, continuous_of_indiscreteTopology⟩
-    have hcompat : TopCat.ι₁ ≫ cylinderLabel =
-        TopCat.isTerminalPUnit.from X ≫ pointLabel := by
-      apply ConcreteCategory.hom_ext
-      intro x
-      change (if (1 : TopCat.I) = 1 then none else some x) = none
-      simp
-    let label : TopCat.cone X ⟶ TopCat.of (Option X) :=
-      pushout.desc cylinderLabel pointLabel hcompat
-    have hlab : ∀ r : ↑(X ⊗ TopCat.I),
-        label (TopCat.coneCylinder X r) =
-          if r.2 = 1 then none else some r.1 := by
-      intro r
-      change label ((pushout.inl TopCat.ι₁
-        (TopCat.isTerminalPUnit.from X)) r) = _
-      rw [← ConcreteCategory.comp_apply, pushout.inl_desc]
-      rfl
-    have hL := congrArg (fun z ↦ label z) h
-    rw [hlab p, hlab q] at hL
-    simp only [hp, hq, ite_false] at hL
-    have h1 : p.1 = q.1 := Option.some.inj hL
-    exact Or.inl (Prod.ext h1 hH)
+    p = q ∨ (p.2 = 1 ∧ q.2 = 1) :=
+  TopCat.eq_or_snd_eq_one_of_cone_inl_eq X p q h
 
 /-- Height zero consists exactly of base points. -/
 theorem coneHeight_eq_zero_exists_base (X : TopCat.{u})
@@ -1294,10 +1258,11 @@ theorem isClosed_singleton_I (t : TopCat.I.{u}) :
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     exact TopCat.I.homeomorph.injective.eq_iff
 
-/-- The cone base inclusion is a closed map. -/
-theorem isClosedMap_coneBase (X : TopCat.{u}) :
-    IsClosedMap (TopCat.coneBase X) := by
-  intro F hF
+/-- A subset of the cone is closed if and only if its preimage in the cylinder
+is closed. -/
+private theorem isClosed_cone_iff (X : TopCat.{u}) (S : Set (TopCat.cone X)) :
+    IsClosed S ↔ IsClosed (TopCat.coneCylinder X ⁻¹' S) := by
+  refine ⟨fun hS ↦ hS.preimage (TopCat.coneCylinder X).hom.continuous, fun hS ↦ ?_⟩
   have hColim := pushout.isColimit (TopCat.ι₁ : X ⟶ X ⊗ TopCat.I)
     (TopCat.isTerminalPUnit.from X)
   refine (TopCat.isClosed_iff_of_isColimit _ hColim _).mpr ?_
@@ -1312,87 +1277,55 @@ theorem isClosedMap_coneBase (X : TopCat.{u}) :
         (TopCat.isTerminalPUnit.from X)).ι.naturality
         WalkingSpan.Hom.fst).symm
     rw [hzero]
-    have hEq : ((TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-        (TopCat.isTerminalPUnit.from X)) ⁻¹' (TopCat.coneBase X '' F)) = ∅ := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_image, Set.mem_empty_iff_false,
-        iff_false]
-      rintro ⟨y, hyF, hy⟩
-      have hy' : TopCat.coneCylinder X (x, (1 : TopCat.I)) =
-          TopCat.coneCylinder X (y, (0 : TopCat.I)) := hy.symm
-      obtain hEq | ⟨h1, h2⟩ := coneCylinder_eq_or X _ _ hy'
-      · have hs : (1 : TopCat.I) = 0 :=
-          congrArg (fun p : ↥(X ⊗ TopCat.I) ↦ p.2) hEq
-        exact absurd hs.symm zero_ne_one_I
-      · exact absurd h2 zero_ne_one_I
-    rw [hEq]
-    exact isClosed_empty
+    exact hS.preimage TopCat.ι₁.hom.continuous
   | some j =>
     cases j with
-    | left =>
-      change IsClosed ((pushout.inl TopCat.ι₁
-        (TopCat.isTerminalPUnit.from X)) ⁻¹' (TopCat.coneBase X '' F))
-      have hEq : ((pushout.inl TopCat.ι₁
-          (TopCat.isTerminalPUnit.from X)) ⁻¹' (TopCat.coneBase X '' F)) =
-          {p : ↥(X ⊗ TopCat.I) | p.1 ∈ F ∧ p.2 = (0 : TopCat.I)} := by
-        ext p
-        simp only [Set.mem_preimage, Set.mem_image, Set.mem_ofPred]
-        constructor
-        · rintro ⟨y, hyF, hy⟩
-          obtain ⟨x, t⟩ := p
-          have hy' : TopCat.coneCylinder X (x, t) =
-              TopCat.coneCylinder X (y, (0 : TopCat.I)) := hy.symm
-          obtain hEq | ⟨h1, h2⟩ := coneCylinder_eq_or X _ _ hy'
-          · have hx : x = y :=
-              congrArg (fun p : ↥(X ⊗ TopCat.I) ↦ p.1) hEq
-            have ht : t = (0 : TopCat.I) :=
-              congrArg (fun p : ↥(X ⊗ TopCat.I) ↦ p.2) hEq
-            have hxF : (x, t).1 ∈ F := by
-              change x ∈ F
-              rw [hx]
-              exact hyF
-            have ht0 : (x, t).2 = (0 : TopCat.I) := ht
-            exact ⟨hxF, ht0⟩
-          · exact absurd h2 zero_ne_one_I
-        · rintro ⟨hxF, ht⟩
-          obtain ⟨x, t⟩ := p
-          refine ⟨x, hxF, ?_⟩
-          have ht' : t = (0 : TopCat.I) := ht
-          rw [ht']
-          rfl
-      rw [hEq]
-      have hf1 : Continuous (fun p : ↥(X ⊗ TopCat.I) ↦ p.1) := continuous_fst
-      have hf2 : Continuous (fun p : ↥(X ⊗ TopCat.I) ↦ p.2) := continuous_snd
-      have hset : {p : ↥(X ⊗ TopCat.I) | p.1 ∈ F ∧ p.2 = (0 : TopCat.I)} =
-          (fun p : ↥(X ⊗ TopCat.I) ↦ p.1) ⁻¹' F ∩
-            (fun p : ↥(X ⊗ TopCat.I) ↦ p.2) ⁻¹' {(0 : TopCat.I)} := by
-        ext s
-        exact Iff.rfl
-      rw [hset]
-      exact IsClosed.inter (IsClosed.preimage hf1 hF)
-        (IsClosed.preimage hf2 (isClosed_singleton_I 0))
-    | right =>
-      change IsClosed ((pushout.inr TopCat.ι₁
-        (TopCat.isTerminalPUnit.from X)) ⁻¹' (TopCat.coneBase X '' F))
-      have hEq : ((pushout.inr TopCat.ι₁
-          (TopCat.isTerminalPUnit.from X)) ⁻¹' (TopCat.coneBase X '' F)) = ∅ := by
-        ext u
-        obtain ⟨⟩ := u
-        simp only [Set.mem_preimage, Set.mem_image, Set.mem_empty_iff_false,
-          iff_false]
-        rintro ⟨y, hyF, hy⟩
-        have hh := congrArg (fun w ↦ TopCat.coneHeight X w) hy
-        have hA : TopCat.coneHeight X
-            ((pushout.inr TopCat.ι₁ (TopCat.isTerminalPUnit.from X))
-              PUnit.unit) = 1 :=
-          ConcreteCategory.congr_hom (TopCat.conePoint_coneHeight X)
-            PUnit.unit
-        have hB : TopCat.coneHeight X (TopCat.coneBase X y) = 0 :=
-          coneHeight_coneBase_apply X y
-        rw [hB, hA] at hh
-        exact absurd hh zero_ne_one_I
-      rw [hEq]
-      exact isClosed_empty
+    | left => exact hS
+    | right => exact isClosed_discrete (α := PUnit.{u + 1}) _
+
+/-- The cone base inclusion is a closed map. -/
+theorem isClosedMap_coneBase (X : TopCat.{u}) :
+    IsClosedMap (TopCat.coneBase X) := by
+  intro F hF
+  rw [isClosed_cone_iff]
+  have hEq : TopCat.coneCylinder X ⁻¹' (TopCat.coneBase X '' F) =
+      {p : ↥(X ⊗ TopCat.I) | p.1 ∈ F ∧ p.2 = (0 : TopCat.I)} := by
+    ext p
+    simp only [Set.mem_preimage, Set.mem_image, Set.mem_ofPred]
+    constructor
+    · rintro ⟨y, hyF, hy⟩
+      obtain ⟨x, t⟩ := p
+      have hy' : TopCat.coneCylinder X (x, t) =
+          TopCat.coneCylinder X (y, (0 : TopCat.I)) := hy.symm
+      obtain hEq | ⟨h1, h2⟩ := coneCylinder_eq_or X _ _ hy'
+      · have hx : x = y :=
+          congrArg (fun p : ↥(X ⊗ TopCat.I) ↦ p.1) hEq
+        have ht : t = (0 : TopCat.I) :=
+          congrArg (fun p : ↥(X ⊗ TopCat.I) ↦ p.2) hEq
+        have hxF : (x, t).1 ∈ F := by
+          change x ∈ F
+          rw [hx]
+          exact hyF
+        have ht0 : (x, t).2 = (0 : TopCat.I) := ht
+        exact ⟨hxF, ht0⟩
+      · exact absurd h2 zero_ne_one_I
+    · rintro ⟨hxF, ht⟩
+      obtain ⟨x, t⟩ := p
+      refine ⟨x, hxF, ?_⟩
+      have ht' : t = (0 : TopCat.I) := ht
+      rw [ht']
+      rfl
+  rw [hEq]
+  have hf1 : Continuous (fun p : ↥(X ⊗ TopCat.I) ↦ p.1) := continuous_fst
+  have hf2 : Continuous (fun p : ↥(X ⊗ TopCat.I) ↦ p.2) := continuous_snd
+  have hset : {p : ↥(X ⊗ TopCat.I) | p.1 ∈ F ∧ p.2 = (0 : TopCat.I)} =
+      (fun p : ↥(X ⊗ TopCat.I) ↦ p.1) ⁻¹' F ∩
+        (fun p : ↥(X ⊗ TopCat.I) ↦ p.2) ⁻¹' {(0 : TopCat.I)} := by
+    ext s
+    exact Iff.rfl
+  rw [hset]
+  exact IsClosed.inter (IsClosed.preimage hf1 hF)
+    (IsClosed.preimage hf2 (isClosed_singleton_I 0))
 
 /-! ## Cone maps of closed embeddings are closed maps -/
 
@@ -1419,75 +1352,28 @@ theorem iota_coneCylinder_apply (Y : TopCat.{u}) (y : Y) :
 /-- The cone apex is a closed point. -/
 theorem isClosed_singleton_conePoint (Y : TopCat.{u}) :
     IsClosed ({TopCat.conePoint Y PUnit.unit} : Set (TopCat.cone Y)) := by
-  have hColim := pushout.isColimit (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-    (TopCat.isTerminalPUnit.from Y)
-  refine (TopCat.isClosed_iff_of_isColimit _ hColim _).mpr ?_
-  intro j
-  cases j with
-  | none =>
-    have hzero : (pushout.cocone (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-        (TopCat.isTerminalPUnit.from Y)).ι.app WalkingSpan.zero =
-        TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-          (TopCat.isTerminalPUnit.from Y) :=
-      ((pushout.cocone (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-        (TopCat.isTerminalPUnit.from Y)).ι.naturality
-        WalkingSpan.Hom.fst).symm
-    rw [hzero]
-    have hEq : ((TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-        (TopCat.isTerminalPUnit.from Y)) ⁻¹'
-        {TopCat.conePoint Y PUnit.unit}) = Set.univ := by
-      ext y
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_univ,
-        iff_true]
-      exact iota_coneCylinder_apply Y y
-    rw [hEq]
-    exact isClosed_univ
-  | some j =>
-    cases j with
-    | left =>
-      change IsClosed ((pushout.inl TopCat.ι₁
-        (TopCat.isTerminalPUnit.from Y)) ⁻¹'
-        {TopCat.conePoint Y PUnit.unit})
-      have hEq : ((pushout.inl TopCat.ι₁
-          (TopCat.isTerminalPUnit.from Y)) ⁻¹'
-          {TopCat.conePoint Y PUnit.unit}) =
-          {q : ↥(Y ⊗ TopCat.I) | q.2 = (1 : TopCat.I)} := by
-        ext q
-        simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred]
-        constructor
-        · intro h
-          have hC : TopCat.coneCylinder Y q =
-              TopCat.conePoint Y PUnit.unit := h
-          have hh := congrArg (fun w ↦ TopCat.coneHeight Y w) hC
-          rw [coneHeight_coneCylinder_apply,
-            coneHeight_conePoint_apply] at hh
-          exact hh
-        · intro h
-          obtain ⟨y, t⟩ := q
-          exact TopCat.coneCylinder_eq_conePoint_of_snd_eq_one Y (y, t) h
-      rw [hEq]
-      have hf2 : Continuous (fun q : ↥(Y ⊗ TopCat.I) ↦ q.2) :=
-        continuous_snd
-      have hset : {q : ↥(Y ⊗ TopCat.I) | q.2 = (1 : TopCat.I)} =
-          (fun q : ↥(Y ⊗ TopCat.I) ↦ q.2) ⁻¹' {(1 : TopCat.I)} := by
-        ext s
-        exact Iff.rfl
-      rw [hset]
-      exact IsClosed.preimage hf2 (isClosed_singleton_I 1)
-    | right =>
-      change IsClosed ((pushout.inr TopCat.ι₁
-        (TopCat.isTerminalPUnit.from Y)) ⁻¹'
-        {TopCat.conePoint Y PUnit.unit})
-      have hEq : ((pushout.inr TopCat.ι₁
-          (TopCat.isTerminalPUnit.from Y)) ⁻¹'
-          {TopCat.conePoint Y PUnit.unit}) = Set.univ := by
-        ext u
-        obtain ⟨⟩ := u
-        simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_univ,
-          iff_true]
-        rfl
-      rw [hEq]
-      exact isClosed_univ
+  rw [isClosed_cone_iff]
+  have hEq : TopCat.coneCylinder Y ⁻¹' {TopCat.conePoint Y PUnit.unit} =
+      {q : ↥(Y ⊗ TopCat.I) | q.2 = (1 : TopCat.I)} := by
+    ext q
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred]
+    constructor
+    · intro hC
+      have hh := congrArg (fun w ↦ TopCat.coneHeight Y w) hC
+      rw [coneHeight_coneCylinder_apply,
+        coneHeight_conePoint_apply] at hh
+      exact hh
+    · intro h
+      exact TopCat.coneCylinder_eq_conePoint_of_snd_eq_one Y q h
+  rw [hEq]
+  have hf2 : Continuous (fun q : ↥(Y ⊗ TopCat.I) ↦ q.2) :=
+    continuous_snd
+  have hset : {q : ↥(Y ⊗ TopCat.I) | q.2 = (1 : TopCat.I)} =
+      (fun q : ↥(Y ⊗ TopCat.I) ↦ q.2) ⁻¹' {(1 : TopCat.I)} := by
+    ext s
+    exact Iff.rfl
+  rw [hset]
+  exact IsClosed.preimage hf2 (isClosed_singleton_I 1)
 
 /-- A cone map of a closed embedding is a closed map. -/
 theorem isClosedMap_coneMap {X Y : TopCat.{u}} {f : X ⟶ Y}
@@ -1502,180 +1388,55 @@ theorem isClosedMap_coneMap {X Y : TopCat.{u}} {f : X ⟶ Y}
         (Prod.map f (id : ↑(TopCat.I) → ↑(TopCat.I))) :=
       hf.prodMap Topology.IsClosedEmbedding.id
     have hCM : IsClosedMap (f ▷ TopCat.I) := hCE.isClosedMap
+    rw [isClosed_cone_iff]
     by_cases hA : TopCat.conePoint X PUnit.unit ∈ F
-    · have hColim := pushout.isColimit (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-        (TopCat.isTerminalPUnit.from Y)
-      refine (TopCat.isClosed_iff_of_isColimit _ hColim _).mpr ?_
-      intro j
-      cases j with
-      | none =>
-        have hzero : (pushout.cocone (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-            (TopCat.isTerminalPUnit.from Y)).ι.app WalkingSpan.zero =
-            TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-              (TopCat.isTerminalPUnit.from Y) :=
-          ((pushout.cocone (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-            (TopCat.isTerminalPUnit.from Y)).ι.naturality
-            WalkingSpan.Hom.fst).symm
-        rw [hzero]
-        have hEq : ((TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-            (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F)) =
-            Set.univ := by
-          ext y
-          simp only [Set.mem_preimage, Set.mem_image, Set.mem_univ,
-            iff_true]
-          have eA := coneMap_conePoint_apply f
-          have eI := iota_coneCylinder_apply Y y
-          exact ⟨TopCat.conePoint X PUnit.unit, hA, eA.trans eI.symm⟩
-        rw [hEq]
-        exact isClosed_univ
-      | some j =>
-        cases j with
-        | left =>
-          change IsClosed ((pushout.inl TopCat.ι₁
-            (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F))
-          have hEq : ((pushout.inl TopCat.ι₁
-              (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F)) =
-              (f ▷ TopCat.I) '' (TopCat.coneCylinder X ⁻¹' F) ∪
-                {q : ↥(Y ⊗ TopCat.I) | q.2 = (1 : TopCat.I)} := by
-            ext q
-            simp only [Set.mem_preimage, Set.mem_image, Set.mem_union,
-              Set.mem_ofPred]
-            constructor
-            · rintro ⟨z, hzF, hz⟩
-              obtain ⟨p, rfl⟩ :=
-                (TopCat.coneCylinder_isQuotientMap X).surjective z
-              have hzC : TopCat.coneMap f (TopCat.coneCylinder X p) =
-                  TopCat.coneCylinder Y q := hz
-              rw [coneMap_coneCylinder_apply] at hzC
-              obtain ⟨x, s⟩ := p
-              obtain hEq | ⟨h1, h2⟩ := coneCylinder_eq_or Y _ _ hzC
-              · exact Or.inl ⟨(x, s), hzF, hEq⟩
-              · exact Or.inr h2
-            · rintro (⟨p, hpG, hpq⟩ | ht)
-              · refine ⟨TopCat.coneCylinder X p, hpG, ?_⟩
-                rw [coneMap_coneCylinder_apply, hpq]
-                rfl
-              · refine ⟨TopCat.conePoint X PUnit.unit, hA, ?_⟩
-                rw [coneMap_conePoint_apply]
-                exact (TopCat.coneCylinder_eq_conePoint_of_snd_eq_one Y q
-                  ht).symm
-          rw [hEq]
-          refine IsClosed.union (hCM _ hG) ?_
-          have hf2 : Continuous (fun q : ↥(Y ⊗ TopCat.I) ↦ q.2) :=
-            continuous_snd
-          have hset : {q : ↥(Y ⊗ TopCat.I) | q.2 = (1 : TopCat.I)} =
-              (fun q : ↥(Y ⊗ TopCat.I) ↦ q.2) ⁻¹' {(1 : TopCat.I)} := by
-            ext s
-            exact Iff.rfl
-          rw [hset]
-          exact IsClosed.preimage hf2 (isClosed_singleton_I 1)
-        | right =>
-          change IsClosed ((pushout.inr TopCat.ι₁
-            (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F))
-          have hEq : ((pushout.inr TopCat.ι₁
-              (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F)) =
-              Set.univ := by
-            ext u
-            obtain ⟨⟩ := u
-            simp only [Set.mem_preimage, Set.mem_image, Set.mem_univ,
-              iff_true]
-            exact ⟨TopCat.conePoint X PUnit.unit, hA,
-              coneMap_conePoint_apply f⟩
-          rw [hEq]
-          exact isClosed_univ
-    · have hColim := pushout.isColimit (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-        (TopCat.isTerminalPUnit.from Y)
-      refine (TopCat.isClosed_iff_of_isColimit _ hColim _).mpr ?_
-      intro j
-      cases j with
-      | none =>
-        have hzero : (pushout.cocone (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-            (TopCat.isTerminalPUnit.from Y)).ι.app WalkingSpan.zero =
-            TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-              (TopCat.isTerminalPUnit.from Y) :=
-          ((pushout.cocone (TopCat.ι₁ : Y ⟶ Y ⊗ TopCat.I)
-            (TopCat.isTerminalPUnit.from Y)).ι.naturality
-            WalkingSpan.Hom.fst).symm
-        rw [hzero]
-        have hEq : ((TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-            (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F)) =
-            ∅ := by
-          ext y
-          simp only [Set.mem_preimage, Set.mem_image,
-            Set.mem_empty_iff_false, iff_false]
-          rintro ⟨z, hzF, hz⟩
-          have hh := congrArg (fun w ↦ TopCat.coneHeight Y w) hz
-          have eL : TopCat.coneHeight Y (TopCat.coneMap f z) =
-              TopCat.coneHeight X z := coneHeight_coneMap_apply f z
-          have eR : TopCat.coneHeight Y
-              ((TopCat.ι₁ ≫ pushout.inl TopCat.ι₁
-                (TopCat.isTerminalPUnit.from Y)) y) = 1 := by
-            have h1 := coneHeight_conePoint_apply Y
-            have h2 := iota_coneCylinder_apply Y y
-            rw [h2]
-            exact h1
-          rw [eL, eR] at hh
-          rw [TopCat.coneHeight_eq_one_iff X z] at hh
-          rw [hh] at hzF
-          exact absurd hzF hA
-        rw [hEq]
-        exact isClosed_empty
-      | some j =>
-        cases j with
-        | left =>
-          change IsClosed ((pushout.inl TopCat.ι₁
-            (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F))
-          have hEq : ((pushout.inl TopCat.ι₁
-              (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F)) =
-              (f ▷ TopCat.I) '' (TopCat.coneCylinder X ⁻¹' F) := by
-            ext q
-            simp only [Set.mem_preimage, Set.mem_image]
-            constructor
-            · rintro ⟨z, hzF, hz⟩
-              obtain ⟨p, rfl⟩ :=
-                (TopCat.coneCylinder_isQuotientMap X).surjective z
-              have hzC : TopCat.coneMap f (TopCat.coneCylinder X p) =
-                  TopCat.coneCylinder Y q := hz
-              rw [coneMap_coneCylinder_apply] at hzC
-              obtain ⟨x, s⟩ := p
-              obtain hEq | ⟨h1, h2⟩ := coneCylinder_eq_or Y _ _ hzC
-              · exact ⟨(x, s), hzF, hEq⟩
-              · have hs : s = (1 : TopCat.I) := h1
-                have eC : TopCat.coneCylinder X (x, s) =
-                    TopCat.conePoint X PUnit.unit :=
-                  TopCat.coneCylinder_eq_conePoint_of_snd_eq_one X (x, s) hs
-                have hzF' : TopCat.coneCylinder X (x, s) ∈ F := hzF
-                rw [eC] at hzF'
-                exact absurd hzF' hA
-            · rintro ⟨p, hpG, hpq⟩
-              refine ⟨TopCat.coneCylinder X p, hpG, ?_⟩
-              rw [coneMap_coneCylinder_apply, hpq]
-              rfl
-          rw [hEq]
-          exact hCM _ hG
-        | right =>
-          change IsClosed ((pushout.inr TopCat.ι₁
-            (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F))
-          have hEq : ((pushout.inr TopCat.ι₁
-              (TopCat.isTerminalPUnit.from Y)) ⁻¹' (TopCat.coneMap f '' F)) =
-              ∅ := by
-            ext u
-            obtain ⟨⟩ := u
-            simp only [Set.mem_preimage, Set.mem_image,
-              Set.mem_empty_iff_false, iff_false]
-            rintro ⟨z, hzF, hz⟩
-            have hh := congrArg (fun w ↦ TopCat.coneHeight Y w) hz
-            have eL : TopCat.coneHeight Y (TopCat.coneMap f z) =
-                TopCat.coneHeight X z := coneHeight_coneMap_apply f z
-            have eR : TopCat.coneHeight Y
-                ((pushout.inr TopCat.ι₁ (TopCat.isTerminalPUnit.from Y))
-                  PUnit.unit) = 1 := coneHeight_conePoint_apply Y
-            rw [eL, eR] at hh
-            rw [TopCat.coneHeight_eq_one_iff X z] at hh
-            rw [hh] at hzF
-            exact absurd hzF hA
-          rw [hEq]
-          exact isClosed_empty
+    · have hEq : TopCat.coneCylinder Y ⁻¹' (TopCat.coneMap f '' F) =
+          (f ▷ TopCat.I) '' (TopCat.coneCylinder X ⁻¹' F) ∪
+            TopCat.coneCylinder Y ⁻¹' {TopCat.conePoint Y PUnit.unit} := by
+        ext q
+        simp only [Set.mem_preimage, Set.mem_image, Set.mem_union,
+          Set.mem_singleton_iff]
+        constructor
+        · rintro ⟨z, hzF, hz⟩
+          obtain ⟨p, rfl⟩ :=
+            (TopCat.coneCylinder_isQuotientMap X).surjective z
+          rw [coneMap_coneCylinder_apply] at hz
+          obtain hEq | ⟨h1, h2⟩ := coneCylinder_eq_or Y _ _ hz
+          · exact Or.inl ⟨p, hzF, hEq⟩
+          · exact Or.inr (TopCat.coneCylinder_eq_conePoint_of_snd_eq_one Y q h2)
+        · rintro (⟨p, hpG, hpq⟩ | hq)
+          · refine ⟨TopCat.coneCylinder X p, hpG, ?_⟩
+            rw [coneMap_coneCylinder_apply, hpq]
+          · refine ⟨TopCat.conePoint X PUnit.unit, hA, ?_⟩
+            rw [coneMap_conePoint_apply]
+            exact hq.symm
+      rw [hEq]
+      exact IsClosed.union (hCM _ hG) ((isClosed_singleton_conePoint Y).preimage
+        (TopCat.coneCylinder Y).hom.continuous)
+    · have hEq : TopCat.coneCylinder Y ⁻¹' (TopCat.coneMap f '' F) =
+          (f ▷ TopCat.I) '' (TopCat.coneCylinder X ⁻¹' F) := by
+        ext q
+        simp only [Set.mem_preimage, Set.mem_image]
+        constructor
+        · rintro ⟨z, hzF, hz⟩
+          obtain ⟨p, rfl⟩ :=
+            (TopCat.coneCylinder_isQuotientMap X).surjective z
+          rw [coneMap_coneCylinder_apply] at hz
+          obtain ⟨x, s⟩ := p
+          obtain hEq | ⟨h1, h2⟩ := coneCylinder_eq_or Y _ _ hz
+          · exact ⟨(x, s), hzF, hEq⟩
+          · have hs : s = (1 : TopCat.I) := h1
+            have eC : TopCat.coneCylinder X (x, s) =
+                TopCat.conePoint X PUnit.unit :=
+              TopCat.coneCylinder_eq_conePoint_of_snd_eq_one X (x, s) hs
+            have hzF' : TopCat.coneCylinder X (x, s) ∈ F := hzF
+            rw [eC] at hzF'
+            exact absurd hzF' hA
+        · rintro ⟨p, hpG, hpq⟩
+          refine ⟨TopCat.coneCylinder X p, hpG, ?_⟩
+          rw [coneMap_coneCylinder_apply, hpq]
+      rw [hEq]
+      exact hCM _ hG
   · have : IsEmpty X := not_nonempty_iff.mp hX
     by_cases hA : TopCat.conePoint X PUnit.unit ∈ F
     · have hEq : TopCat.coneMap f '' F =

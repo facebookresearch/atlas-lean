@@ -74,18 +74,12 @@ def centralizerEquivStabilizer (g : G) :
     exact eq_comm)
 
 open Classical in
-theorem centralizer_card_eq_stabilizer_card (g : G) :
-    Fintype.card (Subgroup.centralizer {g}) =
-      Fintype.card (MulAction.stabilizer (ConjAct G) g) :=
-  Fintype.card_congr (centralizerEquivStabilizer g)
-
-open Classical in
 /-- **Class size times centralizer order.** Let $g$ be an element of a finite group $G$, let
 $g^G$ be its conjugacy class and let $C_G(g) = \{x \in G : xg = gx\}$ be its centralizer.
 Then $|g^G| \cdot |C_G(g)| = |G|$. -/
 theorem conjClass_card_mul_centralizer_card (g : G) :
     (conjClass g).card * Fintype.card (Subgroup.centralizer {g}) = Fintype.card G := by
-  rw [centralizer_card_eq_stabilizer_card]
+  rw [Fintype.card_congr (centralizerEquivStabilizer g)]
   exact conjClass_card_mul_stabilizer_card g
 
 open Classical in

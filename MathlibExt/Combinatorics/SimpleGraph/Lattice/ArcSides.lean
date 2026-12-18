@@ -158,7 +158,7 @@ def ArcS_TwoPathsCross (ω : ConfigSpace (Sym2 (Site 2))) (α β m m' c d : ℤ)
 
 theorem arcS_rightWall_in_L_gives_avoiding_walk (ω : ConfigSpace (Sym2 (Site 2)))
     {α β m m' c d : ℤ} (hαβ : α < β) (xB : Site 2) (hxB : xB ∈ rect m m' c d) {y : Site 2}
-    (_hy : y ∈ rect α β c d) (hyβ : y 0 = β)
+    (hyβ : y 0 = β)
     (hyL : y ∈ arcS_leftRegion ω α β m m' c d xB hxB) :
     ∃ (x : Site 2) (γ : (hypercubicLattice 2).Walk x y),
       x ∈ rect α β c d ∧ x 0 = α ∧
@@ -188,7 +188,7 @@ theorem arcS_leftRegion_right (ω : ConfigSpace (Sym2 (Site 2))) {α β m m' c d
   classical
   intro hzL
   obtain ⟨x, γ, hxbox, hxα, hsupp⟩ :=
-    arcS_rightWall_in_L_gives_avoiding_walk ω hαβ xB hxB hz hzβ hzL
+    arcS_rightWall_in_L_gives_avoiding_walk ω hαβ xB hxB hzβ hzL
   obtain ⟨w, hwsupp, hwP⟩ :=
     hcross hαm hmm' hm'β x z hxbox hz hxα hzβ γ (fun z hz => (hsupp z hz).1)
   exact (hsupp w hwsupp).2 hwP

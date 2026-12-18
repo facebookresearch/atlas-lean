@@ -140,6 +140,15 @@ private theorem finsuppSubmodule_free [LinearOrder ι] [WellFoundedLT ι]
       simpa only [pivotFamily, leadingPivot_apply] using hsingle
     have hgk_zero : g k = 0 := (mul_eq_zero.mp hmul).resolve_right k.2
     exact hgk hgk_zero
+  -- To show `y ∈ S`, it suffices to treat a nonzero `y` via the largest index of its support.
+  have mem_of_max_support (y : N)
+      (h : ∀ i ∈ y.1.support, (y.1.support : Set ι) ⊆ Set.Iic i → y ∈ S) : y ∈ S := by
+    by_cases hy0 : y = 0
+    · subst y
+      exact S.zero_mem
+    have hsupp : y.1.support.Nonempty :=
+      Finsupp.support_nonempty_iff.mpr fun h => hy0 (Subtype.ext h)
+    exact h _ (Finset.max'_mem _ hsupp) fun j hj => y.1.support.le_max' j hj
   have hbounded : ∀ i : ι, ∀ y : N,
       (y.1.support : Set ι) ⊆ Set.Iic i → y ∈ S := by
     intro i
@@ -154,18 +163,12 @@ private theorem finsuppSubmodule_free [LinearOrder ι] [WellFoundedLT ι]
       (Submodule.IsPrincipal.mem_iff_eq_smul_generator (leadingIdeal N i)).mp hy_leading
     have hc' : y.1 i = c * leadingGenerator N i := by
       simpa only [smul_eq_mul, leadingGenerator] using hc
-    have lower_mem (z : N) (hz : (z.1.support : Set ι) ⊆ Set.Iio i) : z ∈ S := by
-      by_cases hz0 : z = 0
-      · subst z
-        exact S.zero_mem
-      have hzval : z.1 ≠ 0 := fun h => hz0 (Subtype.ext h)
-      have hsupp : z.1.support.Nonempty := Finsupp.support_nonempty_iff.mpr hzval
-      let j : ι := z.1.support.max' hsupp
-      have hjmem : j ∈ z.1.support := Finset.max'_mem _ _
-      have hji : j < i := hz hjmem
-      apply ih j hji z
-      intro q hq
-      exact z.1.support.le_max' q hq
+    have lower_mem (z : N) (hz : (z.1.support : Set ι) ⊆ Set.Iic i) (hzi : z.1 i = 0) :
+        z ∈ S := by
+      refine mem_of_max_support z fun j hjmem hj => ih j ?_ z hj
+      refine lt_of_le_of_ne (hz hjmem) ?_
+      rintro rfl
+      exact (Finsupp.mem_support_iff.mp hjmem) hzi
     by_cases ha : leadingGenerator N i ≠ 0
     · let k : PivotIndex N := ⟨i, ha⟩
       let z : N := y - c • pivotFamily N k
@@ -176,15 +179,7 @@ private theorem finsuppSubmodule_free [LinearOrder ι] [WellFoundedLT ι]
         change y.1 - c • leadingPivot N i ∈ Finsupp.supported R R (Set.Iic i)
         exact Submodule.sub_mem _ hy_supported
           (Submodule.smul_mem _ c (leadingPivot_supported N i))
-      have hzlt : (z.1.support : Set ι) ⊆ Set.Iio i := by
-        intro j hj
-        have hji : j ≤ i := (Finsupp.mem_supported R z.1).mp hz_supported hj
-        have hjne : j ≠ i := by
-          intro h
-          subst j
-          exact (Finsupp.mem_support_iff.mp hj) hzi
-        exact lt_of_le_of_ne hji hjne
-      have hzS : z ∈ S := lower_mem z hzlt
+      have hzS : z ∈ S := lower_mem z ((Finsupp.mem_supported R z.1).mp hz_supported) hzi
       have hpS : pivotFamily N k ∈ S :=
         Submodule.subset_span (Set.mem_range_self k)
       have := S.add_mem hzS (S.smul_mem c hpS)
@@ -194,26 +189,10 @@ private theorem finsuppSubmodule_free [LinearOrder ι] [WellFoundedLT ι]
       exact hcancel ▸ this
     · have hgen : leadingGenerator N i = 0 := not_ne_iff.mp ha
       have hyi : y.1 i = 0 := by simpa [hgen] using hc'
-      have hylt : (y.1.support : Set ι) ⊆ Set.Iio i := by
-        intro j hj
-        have hji : j ≤ i := hy hj
-        have hjne : j ≠ i := by
-          intro h
-          subst j
-          exact (Finsupp.mem_support_iff.mp hj) hyi
-        exact lt_of_le_of_ne hji hjne
-      exact lower_mem y hylt
+      exact lower_mem y hy hyi
   have htop : (⊤ : Submodule R N) ≤ S := by
     intro y _
-    by_cases hy0 : y = 0
-    · subst y
-      exact S.zero_mem
-    have hyval : y.1 ≠ 0 := fun h => hy0 (Subtype.ext h)
-    have hsupp : y.1.support.Nonempty := Finsupp.support_nonempty_iff.mpr hyval
-    let i : ι := y.1.support.max' hsupp
-    apply hbounded i y
-    intro j hj
-    exact y.1.support.le_max' j hj
+    exact mem_of_max_support y fun i _ hi => hbounded i y hi
   exact Module.Free.of_basis (Basis.mk hp htop)
 
 /-- Over a commutative principal ideal domain, every submodule of a free semimodule is free.
