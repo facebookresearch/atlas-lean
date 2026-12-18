@@ -64,6 +64,9 @@ private lemma eq_amount_of_hasDerivAt_all {k R A₀ : ℝ} {f : ℝ → ℝ}
     (Real.exp_pos (k * t)).ne', or_false] at ht
   linarith
 
+-- Fixed wanted statement includes physical-domain hypotheses `hq`, `ha`, `hr` not needed in the
+-- ODE proof.
+set_option linter.unusedVariables false in
 /-- **Decay and recovery under constant supply.** A product supplied at a constant rate `q ≥ 0` and
 decaying at rate `k > 0` has equilibrium amount `Ninf = q / k`. After removing `a ≥ 0` and retaining
 `r ≥ 0`, the existing constant-input relaxation functions with inputs zero and `q` are the unique
@@ -107,7 +110,6 @@ public theorem decayRecovery_constantSupply {q k a r : ℝ}
       (Ns 0 - Ns (halfLife k)) / a = (1 / 2 : ℝ)) ∧
     (a + r = Ninf → ∀ t : ℝ,
       Ns t + Nr t = Ninf ∧ k * Ns t + k * Nr t = q) := by
-  have _ := hq; have _ := ha; have _ := hr
   intro Ninf Ns Nr
   have hNs : ∀ t : ℝ, Ns t = a * Real.exp (-k * t) := fun t => amount_bolus k a t
   have hNr : ∀ t : ℝ, Nr t = Ninf + (r - Ninf) * Real.exp (-k * t) :=

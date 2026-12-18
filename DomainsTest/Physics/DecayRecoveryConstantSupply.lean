@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 # Tests for `Domains.Physics.DecayRecoveryConstantSupply`
 
 Positive nonzero test for `decayRecovery_constantSupply` at $q = 6$, $k = 2$, $a = 2$, $r = 1$
-($N_\infty = 3$, $a + r = N_\infty$, $t_{1/2} = \ln 2 / 2$), plus a genuine negative boundary test
+($N_\infty = 3$, $a + r = N_\infty$, $t_{1/2} = \ln 2 / 2$), plus a negative boundary test
 dropping only $k > 0$ ($k = 0$, $q = 6$, $a = 2$, $r = 1$) where the explicit exponential recovery
 formula fails at $t = 1$ ($N_r(1) = 7 \ne 1 = N_\infty + (r - N_\infty) e^0$).
 -/
@@ -45,7 +45,7 @@ example :
   have hcons := h.2.2.2.2.2.2 (by rw [hNinf]; norm_num) 5
   exact ⟨h.1.1, h.1.2.1, hNinf, hnorm.2.1, hnorm.2.2, by rw [hcons.1, hNinf], hcons.2⟩
 
-/-- Genuine negative boundary test: taking `k = 0` (dropping ONLY `0 < k`) with `q = 6 ≥ 0`,
+/-- Negative boundary test: taking `k = 0` (dropping ONLY `0 < k`) with `q = 6 ≥ 0`,
 `a = 2 ≥ 0`, `r = 1 ≥ 0`, the explicit exponential recovery formula
 `Nr t = Ninf + (r - Ninf) * exp (-k * t)` fails at `t = 1` (`Nr 1 = 7 ≠ 1`). -/
 example :
