@@ -69,8 +69,8 @@ lemma bc4_witness_coord (n : Site d) (h : ∑ j, (n j).natAbs = 1) :
     omega
   have hni1 : (n i).natAbs = 1 := by
     have hle : (n i).natAbs ≤ ∑ j, (n j).natAbs :=
-      Finset.single_le_sum (f := fun j => (n j).natAbs)
-        (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
+      Finset.single_le_sum_of_canonicallyOrdered (f := fun j => (n j).natAbs)
+        (Finset.mem_univ i)
     rw [h] at hle; omega
   refine ⟨i, ?_, ?_⟩
   · rcases Int.natAbs_eq_iff.mp hni1 with h1 | h1
@@ -90,17 +90,18 @@ lemma bc4_witness_coord (n : Site d) (h : ∑ j, (n j).natAbs = 1) :
 lemma bc4_openNbr_adj (ω : ConfigSpace (Sym2 (Site d))) {n : Site d}
     (hn : (openSubgraph d ω).Adj 0 n) : (hypercubicLattice d).Adj 0 n := hn.1
 
-lemma bc4_openNbr_mem_box_one (ω : ConfigSpace (Sym2 (Site d))) {n : Site d}
-    (hn : (openSubgraph d ω).Adj 0 n) : n ∈ box d 1 := by
+/-- A lattice neighbour of the origin lies in the box `B_1`. -/
+private lemma bc4_latticeNbr_mem_box_one {n : Site d} (hn : (hypercubicLattice d).Adj 0 n) :
+    n ∈ box d 1 := by
   rw [mem_box]
   intro i
-  have hadj : (hypercubicLattice d).Adj 0 n := bc4_openNbr_adj ω hn
-  rw [hypercubicLattice_adj] at hadj
-  have hle : ((0 : Site d) i - n i).natAbs ≤ ∑ j, ((0 : Site d) j - n j).natAbs :=
-    Finset.single_le_sum (f := fun j => ((0 : Site d) j - n j).natAbs)
-      (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
-  rw [hadj] at hle
-  simpa using hle
+  have hle : (n i).natAbs ≤ ∑ j, (n j).natAbs :=
+    Finset.single_le_sum_of_canonicallyOrdered (f := fun j => (n j).natAbs) (Finset.mem_univ i)
+  rwa [bc4_adj_origin_sum n hn] at hle
+
+lemma bc4_openNbr_mem_box_one (ω : ConfigSpace (Sym2 (Site d))) {n : Site d}
+    (hn : (openSubgraph d ω).Adj 0 n) : n ∈ box d 1 :=
+  bc4_latticeNbr_mem_box_one (bc4_openNbr_adj ω hn)
 
 lemma bc4_origin_openNeighbours_subset_box (ω : ConfigSpace (Sym2 (Site d))) :
     {n : Site d | (openSubgraph d ω).Adj 0 n} ⊆ box d 1 :=
@@ -190,17 +191,7 @@ lemma bc4_origin_openNeighbours_ncard_le (ω : ConfigSpace (Sym2 (Site d))) :
     {n : Site d | (openSubgraph d ω).Adj 0 n}.ncard ≤ 2 * d := by
   refine le_trans (Set.ncard_le_ncard ?_ ?_) bc4_origin_latticeNeighbours_ncard_le
   · intro n hn; exact bc4_openNbr_adj ω hn
-  · apply (box_finite d 1).subset
-    intro n hn
-    rw [mem_box]
-    intro i
-    have hadj : (hypercubicLattice d).Adj 0 n := hn
-    rw [hypercubicLattice_adj] at hadj
-    have hle : ((0 : Site d) i - n i).natAbs ≤ ∑ j, ((0 : Site d) j - n j).natAbs :=
-      Finset.single_le_sum (f := fun j => ((0 : Site d) j - n j).natAbs)
-        (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
-    rw [hadj] at hle
-    simpa using hle
+  · exact (box_finite d 1).subset fun _ hn => bc4_latticeNbr_mem_box_one hn
 
 end Walls
 

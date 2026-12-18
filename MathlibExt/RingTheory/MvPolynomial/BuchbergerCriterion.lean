@@ -99,17 +99,11 @@ private theorem LeDeg.mul {δ₁ δ₂ : σ →₀ ℕ} {f g : _root_.MvPolynomi
     (hg : LeDeg m δ₂ g) : LeDeg m (δ₁ + δ₂) (f * g) := by
   classical
   intro d hd
-  rw [coeff_mul]
-  refine Finset.sum_eq_zero fun x hx ↦ ?_
-  rw [Finset.mem_antidiagonal] at hx
-  by_cases h1 : m.toSyn x.1 ≤ m.toSyn δ₁
-  · by_cases h2 : m.toSyn x.2 ≤ m.toSyn δ₂
-    · exfalso
-      have := add_le_add h1 h2
-      rw [← map_add, ← map_add, hx] at this
-      exact absurd hd (not_lt.2 this)
-    · rw [hg _ (not_le.1 h2), mul_zero]
-  · rw [hf _ (not_le.1 h1), zero_mul]
+  refine notMem_support_iff.mp fun hmem ↦ hd.not_ge ?_
+  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.mem_add.mp (support_mul f g hmem)
+  rw [← hxy, map_add, map_add]
+  exact add_le_add (not_lt.1 fun h ↦ mem_support_iff.mp hx (hf x h))
+    (not_lt.1 fun h ↦ mem_support_iff.mp hy (hg y h))
 
 /-- A product of a polynomial bounded by `δ₁` and one strictly below `δ₂` is strictly below
 `δ₁ + δ₂`. -/
@@ -117,17 +111,11 @@ private theorem LtDeg.mul {δ₁ δ₂ : σ →₀ ℕ} {f g : _root_.MvPolynomi
     (hg : LtDeg m δ₂ g) : LtDeg m (δ₁ + δ₂) (f * g) := by
   classical
   intro d hd
-  rw [coeff_mul]
-  refine Finset.sum_eq_zero fun x hx ↦ ?_
-  rw [Finset.mem_antidiagonal] at hx
-  by_cases h1 : m.toSyn x.1 ≤ m.toSyn δ₁
-  · by_cases h2 : m.toSyn x.2 < m.toSyn δ₂
-    · exfalso
-      have := add_lt_add_of_le_of_lt h1 h2
-      rw [← map_add, ← map_add, hx] at this
-      exact absurd hd (not_le.2 this)
-    · rw [hg _ (not_lt.1 h2), mul_zero]
-  · rw [hf _ (not_le.1 h1), zero_mul]
+  refine notMem_support_iff.mp fun hmem ↦ hd.not_gt ?_
+  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.mem_add.mp (support_mul f g hmem)
+  rw [← hxy, map_add, map_add]
+  exact add_lt_add_of_le_of_lt (not_lt.1 fun h ↦ mem_support_iff.mp hx (hf x h))
+    (not_le.1 fun h ↦ mem_support_iff.mp hy (hg y h))
 
 private theorem leDeg_degree (f : _root_.MvPolynomial σ K) : LeDeg m (m.degree f) f := by
   intro d hd
@@ -275,19 +263,24 @@ private theorem step {G : Set (_root_.MvPolynomial σ K)}
     rw [div_mul_cancel₀ c hlcj, show c / m.leadingCoeff gj * m.leadingCoeff gi =
       c * m.leadingCoeff gi / m.leadingCoeff gj by ring]
     ring
+  -- each summand of the new representation splits into its three parts
+  have hsplit : ∀ b : G, (b : _root_.MvPolynomial σ K) *
+      (q - Finsupp.single i LT + Finsupp.single j Xj + M • p) b =
+      (b : _root_.MvPolynomial σ K) * (q b - Finsupp.single i LT b) +
+        (b : _root_.MvPolynomial σ K) * Finsupp.single j Xj b +
+        M * ((b : _root_.MvPolynomial σ K) * p b) := fun b ↦ by
+    simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.smul_apply, smul_eq_mul]; ring
+  -- the part coming from `S(gi, gj)` is strictly below `δ`
+  have hMp : ∀ b : G, LtDeg m δ (M * ((b : _root_.MvPolynomial σ K) * p b)) := fun b ↦ by
+    have := LtDeg.mul (leDeg_monomial (m := m) (δ - γ) (c / m.leadingCoeff gj)) (hpdeg b)
+    rwa [tsub_add_cancel_of_le hγδ] at this
   refine ⟨q - Finsupp.single i LT + Finsupp.single j Xj + M • p, ?_, ?_, ?_⟩
   · simp only [lin, map_add, map_sub, map_smul, Finsupp.linearCombination_single, smul_eq_mul]
     change lin q - LT * gi + Xj * gj + M * lin p = lin q
     rw [← hp, hkey]; ring
   · intro b
-    have hexp : (b : _root_.MvPolynomial σ K) *
-        (q - Finsupp.single i LT + Finsupp.single j Xj + M • p) b =
-        (b : _root_.MvPolynomial σ K) * q b - (b : _root_.MvPolynomial σ K) *
-          Finsupp.single i LT b + (b : _root_.MvPolynomial σ K) * Finsupp.single j Xj b +
-          M * ((b : _root_.MvPolynomial σ K) * p b) := by
-      simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.smul_apply, smul_eq_mul]; ring
-    rw [hexp]
-    refine (((hq b).sub ?_).add ?_).add ?_
+    rw [hsplit, mul_sub]
+    refine (((hq b).sub ?_).add ?_).add (hMp b).leDeg
     · by_cases hb : b = i
       · subst hb
         rw [Finsupp.single_eq_same, ← hdi]
@@ -300,27 +293,8 @@ private theorem step {G : Set (_root_.MvPolynomial σ K)}
           (c * m.leadingCoeff gi / m.leadingCoeff gj))
         rwa [add_tsub_cancel_of_le (hdj ▸ le_self_add)] at this
       · rw [Finsupp.single_eq_of_ne hb, mul_zero]; exact leDeg_zero δ
-    · have := LtDeg.mul (leDeg_monomial (m := m) (δ - γ) (c / m.leadingCoeff gj)) (hpdeg b)
-      rw [tsub_add_cancel_of_le hγδ] at this
-      exact this.leDeg
   · intro b hb
-    rw [mem_top] at hb
-    have hMp : (M * ((b : _root_.MvPolynomial σ K) * p b)).coeff δ = 0 := by
-      have := LtDeg.mul (leDeg_monomial (m := m) (δ - γ) (c / m.leadingCoeff gj)) (hpdeg b)
-      rw [tsub_add_cancel_of_le hγδ] at this
-      exact this δ le_rfl
-    have hexp : ((b : _root_.MvPolynomial σ K) *
-        (q - Finsupp.single i LT + Finsupp.single j Xj + M • p) b).coeff δ =
-        ((b : _root_.MvPolynomial σ K) * (q b - Finsupp.single i LT b)).coeff δ +
-          ((b : _root_.MvPolynomial σ K) * Finsupp.single j Xj b).coeff δ := by
-      have e : (b : _root_.MvPolynomial σ K) *
-          (q - Finsupp.single i LT + Finsupp.single j Xj + M • p) b =
-          (b : _root_.MvPolynomial σ K) * (q b - Finsupp.single i LT b) +
-            (b : _root_.MvPolynomial σ K) * Finsupp.single j Xj b +
-            M * ((b : _root_.MvPolynomial σ K) * p b) := by
-        simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.smul_apply, smul_eq_mul]; ring
-      rw [e, coeff_add, hMp, add_zero, coeff_add]
-    rw [hexp] at hb
+    rw [mem_top, hsplit, coeff_add, hMp b δ le_rfl, add_zero, coeff_add] at hb
     have hbi : b ≠ i := by
       rintro rfl
       apply hb

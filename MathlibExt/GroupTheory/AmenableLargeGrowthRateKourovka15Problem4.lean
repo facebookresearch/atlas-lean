@@ -97,12 +97,15 @@ private theorem unpad_padWord {α : Type*} (n : ℕ) (w : List α) (hw : w.lengt
     (padWord n w hw).1.filterMap id = w := by
   simp [padWord, List.filterMap_map]
 
+/-- Words of length at most `n` are equal if their paddings to length `n` are equal. -/
+private theorem padWord_injective {α : Type*} {n : ℕ} {w v : List α} {hw : w.length ≤ n}
+    {hv : v.length ≤ n} (h : padWord n w hw = padWord n v hv) : w = v := by
+  rw [← unpad_padWord n w hw, ← unpad_padWord n v hv, h]
+
 private theorem finite_shortWords (α : Type*) [Finite α] (n : ℕ) :
-    Finite {w : List α // w.length ≤ n} := by
-  refine Finite.of_injective (fun w : {w : List α // w.length ≤ n} => padWord n w.1 w.2) ?_
-  intro w v e
-  apply Subtype.ext
-  simpa only [unpad_padWord] using congrArg (fun x : List.Vector (Option α) n => x.1.filterMap id) e
+    Finite {w : List α // w.length ≤ n} :=
+  Finite.of_injective (fun w : {w : List α // w.length ≤ n} => padWord n w.1 w.2)
+    (fun _ _ e => Subtype.ext (padWord_injective e))
 
 private abbrev FreeBall (α : Type*) [DecidableEq α] (n : ℕ) :=
   {g : FreeGroup α // g.norm ≤ n}
@@ -305,6 +308,12 @@ private theorem exists_padded_block {α : Type*} [Nontrivial α] (w : List (Lett
     simp only [ite_true]
     omega
 
+private theorem card_vector {α : Type*} [Finite α] (n : ℕ) :
+    Nat.card (List.Vector α n) = Nat.card α ^ n := by
+  let : Fintype α := Fintype.ofFinite α
+  rw [Nat.card_congr (Equiv.vectorEquivFin α n)]
+  simp [Nat.card_eq_fintype_card]
+
 private theorem card_blocks (k n : ℕ) (hk : 2 ≤ k) :
     (2 * k - 1) ^ n ≤ 2 * Nat.card (Block (Fin k) (n + 2)) := by
   classical
@@ -355,11 +364,7 @@ private theorem card_blocks (k n : ℕ) (hk : 2 ≤ k) :
     · simpa [good, hv, hequiv.mp hv] using hblock
     · exact FreeGroup.invRev_injective (by simpa [good, hv, mt hequiv.mpr hv] using hblock)
   have hcard := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool)] at hcard
-  have hW : Nat.card W = (2 * k - 1) ^ n := by
-    rw [Nat.card_congr (Equiv.vectorEquivFin (Fin (2 * k - 1)) n)]
-    simp [Nat.card_eq_fintype_card]
-  rw [hW] at hcard
+  rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), card_vector, Nat.card_fin] at hcard
   simpa only [Fintype.card_bool] using hcard
 
 private def concatenate {α : Type*} {l : ℕ} (bs : List (Block α l)) : List (Letter α) :=
@@ -859,12 +864,6 @@ private theorem concatenate_injective {α : Type*} {l : ℕ} (hl : 0 < l) :
       subst c
       exact congrArg (List.cons b) (ih (List.append_cancel_left h))
 
-private theorem card_vector {α : Type*} [Finite α] (n : ℕ) :
-    Nat.card (List.Vector α n) = Nat.card α ^ n := by
-  let : Fintype α := Fintype.ofFinite α
-  rw [Nat.card_congr (Equiv.vectorEquivFin α n)]
-  simp [Nat.card_eq_fintype_card]
-
 private theorem card_wordBall_upper {G : Type*} [Group G] {k : ℕ}
     (S : Group.Generators G (Fin k)) (n : ℕ) :
     Finite {g : G // S.wordLength g ≤ n} ∧
@@ -875,9 +874,7 @@ private theorem card_wordBall_upper {G : Type*} [Group G] {k : ℕ}
   let enc (g : {g : G // S.wordLength g ≤ n}) := padWord n (get g) (hlen g)
   have hinj : Function.Injective enc := by
     intro g h e
-    have ee : get g = get h := by
-      simpa only [enc, unpad_padWord] using
-        congrArg (fun x : List.Vector (Option (Letter (Fin k))) n => x.1.filterMap id) e
+    have ee : get g = get h := padWord_injective e
     exact Subtype.ext ((hget g).symm.trans (ee ▸ hget h))
   refine ⟨Finite.of_injective enc hinj, ?_⟩
   have hh := Nat.card_le_card_of_injective enc hinj
