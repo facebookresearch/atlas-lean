@@ -12,6 +12,9 @@ Restriction to a normal subgroup keeps track of conjugate simple constituents. T
 - [Clifford’s theorem on semisimplicity of restriction](semisimple-restriction-to-a-normal-subgroup.md)
 - [Inertia group of a module](inertia-group.md)
 - [Conjugacy and equal multiplicities of the constituents of a restriction](restriction-orbit-and-multiplicities.md)
+- [A translate is isomorphic to the twisted module](translate-isomorphic-to-twist.md)
+- [Sum of translates is completely reducible](sum-of-translates-completely-reducible.md)
+- [Transitive decomposition into homogeneous components](transitive-decomposition-into-homogeneous-components.md)
 
 ## Induction and the inertia group
 
