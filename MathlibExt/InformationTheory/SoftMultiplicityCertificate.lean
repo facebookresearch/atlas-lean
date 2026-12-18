@@ -44,7 +44,7 @@ def Vanishes (x b : I → F) (s : I → ℕ) (Q : F[X][X]) := ∀ i u v, u + v <
 
 /-- **Univariate divisor for the $j$-th column.**
 At site $i$ the coefficient of symbol-degree $j$ must supply the missing $s_i-j$ factors,
-truncated at zero. The product is monic, and is one when all assigned orders are at most $j$.
+truncated at zero. The product is monic (see `column_shape`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.6(2), p. 162;
 the variable column divisors and their exact role in the graph ideal are derived here. -/
@@ -96,8 +96,8 @@ theorem membership (x : I ↪ F) (b : I → F) (s : I → ℕ) (R : F[X]) (hr : 
 omit [Fintype I] in
 /-- **An interpolating shift exists and its inverse is subtraction.**
 Over a field $F$, the Lagrange polynomial through a finite graph is one valid choice of $R$.
-Translating back by $-R$ recovers every bivariate polynomial, even with no sites. Membership
-consequently cannot depend on which interpolating polynomial was used to form the columns.
+Translating back by $-R$ recovers every bivariate polynomial, even with no sites.
+See `independent`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.2, Theorem 5.19, p. 142
 and §5.5, Problem 5.6(2), p. 162; this coordinate-change statement is specific to the normal form
@@ -122,8 +122,6 @@ private lemma tail (x : I → F) (s : I → ℕ) {j : ℕ} (h : ∀ i, s i ≤ j
 /-- **The graph-jet ideal in the bivariate polynomial ring.**
 In coordinates shifted by $R$, impose divisibility by $G_j$ in every column. The divisors
 satisfy $G_{j+1}\mid G_j$, so multiplying by a polynomial preserves all column conditions.
-With $R$ interpolating the graph, the membership theorem identifies this ideal exactly
-with the graph jets; this definition still makes sense without distinctness of the sites.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.6(2), p. 162;
 this ideal structure and diagonal description are local refinements of the uniform multiplicity
@@ -189,8 +187,7 @@ theorem column_shape (x : I → F) (s : I → ℕ) (j : ℕ) : (divisor x s j).M
 /-- **Low columns of a canonical coset representative.**
 In the translated coordinates retain the first $h$ columns and in each reduce its coefficient
 modulo the monic $G_j$. The target consists of independent polynomials of degrees strictly
-below $\sum_i(s_i-j)_+$. When all orders are at most $h$, the omitted columns carry no
-quotient information. If a column has degree bound zero its residue space is trivial.
+below $\sum_i(s_i-j)_+$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.6(2), p. 162; this explicit linear remainder map is proved here for the full interpolation space. -/
 noncomputable def residues (x : I → F) (s : I → ℕ) (R : F[X]) (h : ℕ) :
@@ -205,8 +202,7 @@ noncomputable def residues (x : I → F) (s : I → ℕ) (R : F[X]) (h : ℕ) :
 /-- **All remainder vectors occur and the kernel is exactly the ideal.**
 Over a field $F$, assume $s_i\le h$ throughout. Every legal vector of low-degree residues can be
 lifted by assembling its columns, then translating by $-R$. Vanishing residues are equivalent to
-membership, hence two bivariate polynomials have the same residues iff their difference is in the
-graph ideal. No independence assumption on the jet equations is used.
+membership. No independence assumption on the jet equations is used.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.6(2), p. 162;
 this exact kernel and surjectivity are derived for the unbounded graph-jet space, not the
