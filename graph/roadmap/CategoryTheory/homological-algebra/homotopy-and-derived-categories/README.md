@@ -14,4 +14,6 @@ Chain homotopies, mapping cones and cylinders, the homotopy category of complexe
 - [Homotopy fibers and cofibers of complexes](homotopy-fibers-and-cofibers-of-complexes/README.md)
 - [Mapping cones and mapping cocones](mapping-cones-and-mapping-cocones/README.md)
 - [Acyclic models theorem: for functors $F, G$ from a category with models to nonnegatively graded chain complexes of abelian groups, with $F$ free and $G$ acyclic on the models, every natural transformation on $H_0$ extends to a natural chain map $F \to G$, unique up to natural chain homotopy](acyclic-models-theorem.md)
+- [$\operatorname{Tor}(H, G)$ of abelian groups: the first homology group of $F \otimes G$ for a free resolution $F$ of $H$](tor-abelian-groups.md)
+- [Canonical isomorphisms $H_n(F \otimes G) \cong H_n(F' \otimes G)$ for any two free resolutions $F$ and $F'$ of $H$](tor-independent-of-free-resolution.md)
 - [Algebraic Künneth formula for chain complexes of free abelian groups: the homology of a tensor product, up to a Tor term, is the tensor product of the homologies](algebraic-kunneth-formula.md)

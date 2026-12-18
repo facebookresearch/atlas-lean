@@ -12,15 +12,27 @@ Let $Z_n$ and $B_n$ be the cycles and boundaries of $C$; subgroups of free abeli
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Chain complex of modules over a ring $R$ (of abelian groups when $R = \mathbb{Z}$); Direct sum $\bigoplus_\alpha A_\alpha$ of a family of abelian groups, with the summand inclusions $A_\beta \to \bigoplus_\alpha A_\alpha$; Free abelian group on a set: the abelian group of finite formal integer linear combinations of its elements, which form a basis; Homology modules of a chain complex of $R$-modules: $H_n(C) = \ker \partial_n / \operatorname{im} \partial_{n+1}$, the $n$-cycles modulo the $n$-boundaries; Split short exact sequence of modules over a ring $R$ (of abelian groups when $R = \mathbb{Z}$): a short exact sequence $0 \to A \to B \to C \to 0$ whose surjection has a right inverse homomorphism; Tensor product M ⊗_R N of modules over a commutative ring: the module through which every R-bilinear map from M × N factors uniquely; Tor(H, G) of abelian groups: the first homology group of F ⊗ G for a free resolution F of H; Every free module over a commutative ring is flat; A short exact sequence of abelian groups $0 \to A \to B \to F \to 0$ with $F$ free abelian splits; Every subgroup of a free abelian group is free abelian; Tensor product is right exact: M ⊗_R − carries an exact sequence N' → N → N'' → 0 to an exact sequence; $\operatorname{Tor}(H, G)$ of abelian groups does not depend, up to canonical isomorphism, on the choice of free resolution of $H$.
+- Define direct sum of abelian groups (Hatcher, Section 3.B, p. 274).
+- Define tensor product of abelian groups (Hatcher, Section 3.A, p. 262).
+- Define split short exact sequence of abelian groups (Hatcher, Section 3.B, p. 274).
+- Prove that every subgroup of a free abelian group is free abelian (used without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 274).
+- Prove that a short exact sequence $0 \to A \to B \to F \to 0$ of abelian groups with $F$ free abelian splits (used without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 274).
+- Prove that tensoring a degreewise split short exact sequence of chain complexes of abelian groups with any [chain complex](../complexes-and-homology/cochain-complex.md) of abelian groups gives a short exact sequence of chain complexes (used without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 274).
+- Prove that the short exact sequence of the statement is natural in $C$ and $C'$ (stated without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 275).
 
 ## Depends on
 
+- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Tensor product of homological complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
+- [Homology of a chain complex](../classes-of-concrete-module-cycles/homology-of-chain-complex.md)
+- [$\operatorname{Tor}(H, G)$ of abelian groups: the first homology group of $F \otimes G$ for a free resolution $F$ of $H$](tor-abelian-groups.md)
+- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
 
 ## Proof depends on
 
 - [Exactness of the six-term segments of the long exact homology sequence](../complexes-and-homology/long-exact-homology-sequence.md)
+- [Right exactness of tensor products](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/right-exactness.md)
+- [Canonical isomorphisms $H_n(F \otimes G) \cong H_n(F' \otimes G)$ for any two free resolutions $F$ and $F'$ of $H$](tor-independent-of-free-resolution.md)
 
 ## Sources
 
