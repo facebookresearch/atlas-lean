@@ -1,5 +1,15 @@
 # General linear groups
 
+Linear automorphisms and invertible matrices: their centres and finite orders, finite-order transformations, invertible two-by-two matrices, polynomial identities, special and projective linear groups with transvections, line stabilizers and projective simplicity, and subspaces and subgroups stable under GL_n and GL₂(ℤ/pℤ).
+
+- [Finite order from a finite spanning set](finite-order-from-a-finite-spanning-set/README.md)
+- [Counting invertible matrices by determinant](counting-invertible-matrices-by-determinant/README.md)
+- [Conjugacy invariance of parabolicity](conjugacy-invariance-of-parabolicity/README.md)
+- [Testing polynomial identities on invertible matrices](testing-polynomial-identities-on-invertible-matr/README.md)
+- [Projective general linear groups](projective-general-linear-groups/README.md)
+- [Special linear groups](special-linear-groups/README.md)
+- [Linear transvections](linear-transvections/README.md)
+- [Special linear maps fixing a quotient pointwise](special-linear-maps-fixing-a-quotient-pointwise/README.md)
 - [Linear groups, their centers and finite orders](centers-and-orders/README.md)
 - [Projective simplicity and the small fields](projective-simplicity/README.md)
 
