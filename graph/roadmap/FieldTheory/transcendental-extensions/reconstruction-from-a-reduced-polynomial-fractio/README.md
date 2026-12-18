@@ -4,7 +4,7 @@ Let $K$ be a field. For every $f\in K(X)$, the quotient of its normalized numera
 
 ## Idea
 
-The two polynomials give a chosen representative of the rational function.
+Think of reducing $X/X^2$ to $1/X$ over a field. The written pair of polynomials changes, but putting the reduced pair back into a quotient recovers the same rational function.
 
 ## Statements
 
