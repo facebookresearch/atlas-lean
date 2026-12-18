@@ -17,3 +17,7 @@ Extends the three-dimensional contact and Reeb pages in [Weinstein conjecture](.
 - [Symplectization and contact-type hypersurfaces](symplectization-and-contact-type-hypersurfaces.md)
 - [Liouville domains and Weinstein domains](liouville-domains-and-weinstein-domains.md)
 - [Weinstein handle attachment and symplectic handlebody structure](weinstein-handle-attachment-and-structure-theorem.md)
+- [Conformal symplectic normal bundle](conformal-symplectic-normal-bundle.md)
+- [Quadratic Liouville model for an index-k handle](weinstein-quadratic-handle-model.md)
+- [A transversality criterion for Weinstein handle boundaries](weinstein-handle-boundary-transversality.md)
+- [The framed isotropic sphere in the standard Weinstein handle](weinstein-handle-attaching-sphere.md)
