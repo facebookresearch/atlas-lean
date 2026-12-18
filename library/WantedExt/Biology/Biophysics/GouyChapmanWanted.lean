@@ -57,15 +57,4 @@ namespace WantedExt.Biology.Biophysics.GouyChapmanWanted
 
 open Filter Topology Set
 
-/-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
-and `σ > 0`, with `h = 4π ℓ_B σ λ_D / e` and `a = x₀ / λ_D > 0`,
-`h / (2 + √(4 + h²)) = -a + √(1 + a²)`, and this value lies in `(0, 1)`.
-
-Source: Tokmakoff, Section 6.7. -/
-public theorem_wanted g_eq_printed_of_pos (e ε kB T C₀ σ : ℝ) (he : 0 < e) (hε : 0 < ε)
-    (hkB : 0 < kB) (hT : 0 < T) (hC : 0 < C₀) (hσ : 0 < σ) :
-    reducedCharge e ε kB T C₀ σ / (2 + Real.sqrt (4 + reducedCharge e ε kB T C₀ σ ^ 2)) =
-        -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∧
-      -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∈ Ioo 0 1
-
 end WantedExt.Biology.Biophysics.GouyChapmanWanted
