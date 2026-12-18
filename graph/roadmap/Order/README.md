@@ -7,3 +7,4 @@ Order theory studies comparison relations, lattices, intervals, monotonicity, an
 - [Lattices and Boolean algebras](lattices-boolean-algebras/README.md)
 - [Fixed points and domain theory](fixed-points-domain-theory/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
+- [Filters and ultrafilters](filters/README.md)

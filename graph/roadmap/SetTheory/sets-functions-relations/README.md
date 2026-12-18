@@ -9,3 +9,5 @@ Sets and their operations, images and preimages, products, disjoint unions, quot
 - [Power set of a subset of a fixed set](power-set.md)
 - [Partition of a set into nonempty pairwise disjoint blocks](set-partition.md)
 - [Operation of finite arity on a set](finitary-operation.md)
+- [Union A ∪ B of two sets: the set whose members are exactly the members of A or of B](union-of-two-sets.md)
+- [Distributive laws for sets: A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) and A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)](union-intersection-distributive.md)
