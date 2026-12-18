@@ -39,7 +39,7 @@ The tensor products are over `ℤ`, with `AddMonoidHom.toIntLinearMap`.
 ## References
 
 * [J. S. Milne, *Class Field Theory* (Chapter II, (12), p. 58; (15), p. 62; Lemma 1.37, p. 72;
-  proof of Proposition 1.38, p. 73)][milne-cft-v4-03]
+  proof of Proposition 1.38, p. 73)][milne2020cft]
 -/
 
 @[expose] public section
@@ -68,7 +68,7 @@ quotient map $\pi \colon M_* \to M_\dagger$. Then:
   exact.
 
 Source: [J. S. Milne, *Class Field Theory* (Chapter II, (12), p. 58; (15), p. 62; Lemma 1.37 and its
-proof, p. 72; proof of Proposition 1.38, p. 73)][milne-cft-v4-03], which states this for a group
+proof, p. 72; proof of Proposition 1.38, p. 73)][milne2020cft], which states this for a group
 $G$ and the exactness after tensoring for $G$-modules $N$. -/
 theorem coinduced_embedding_splits (G M : Type*) [Monoid G] [AddCommGroup M]
     [DistribMulAction G M] :
