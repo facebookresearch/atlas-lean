@@ -17,7 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Combinatorics.SimpleGraph.Metric
+import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
 # DEGREE-BOUNDED CONNECTED SUBGRAPH belongs to NP
@@ -294,19 +294,6 @@ private theorem check_sound {i : DegreeBoundedConnectedSubgraphInstance} {C : Ce
     classical
     exact degree_le v hL (fun e he hev => hcov e he (by rwa [hrv]))
 
-/-- A vertex other than `v₀` of a connected graph has a neighbor closer to `v₀`. -/
-private theorem exists_parent {V : Type} {G : SimpleGraph V} (hG : G.Connected) {v₀ u : V}
-    (hu : u ≠ v₀) : ∃ w, G.Adj u w ∧ G.dist v₀ w < G.dist v₀ u := by
-  obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist u v₀
-  cases p with
-  | nil => exact absurd rfl hu
-  | cons h q =>
-    refine ⟨_, h, ?_⟩
-    rw [SimpleGraph.dist_comm, SimpleGraph.dist_comm (u := v₀)]
-    calc G.dist _ v₀ ≤ q.length := SimpleGraph.dist_le q
-      _ < (SimpleGraph.Walk.cons h q).length := by simp
-      _ = G.dist u v₀ := hp
-
 /-- In an edge list without repeated edges, reversed edges or loops, the edges at `u` are at most
 as many as the neighbors of `u`. -/
 private theorem length_filter_le_degree {n : ℕ} {es : List (ℕ × ℕ)} (hnd : es.Nodup)
@@ -409,7 +396,7 @@ private theorem check_complete {i : DegreeBoundedConnectedSubgraphInstance} (hw 
     rw [edgeGraph, SimpleGraph.fromRel_adj]
   let v₀ : Fin n := ⟨0, hn⟩
   let par : Fin n → Fin n := fun u =>
-    if h : u = v₀ then v₀ else Classical.choose (exists_parent hconn h)
+    if h : u = v₀ then v₀ else Classical.choose (SimpleGraph.exists_parent hconn h)
   let recOf : Fin n → Rec := fun u => ((u : ℕ), (edgeGraph n es).dist v₀ u, (par u : ℕ),
     es.filter fun e => decide (e.1 = u) || decide (e.2 = u))
   have hkeys : ((List.finRange n).map recOf).map (·.1) = List.range n := by
@@ -458,11 +445,12 @@ private theorem check_complete {i : DegreeBoundedConnectedSubgraphInstance} (hw 
       · by_cases hu : u = v₀
         · exact Or.inl (by rw [hu])
         · right
-          have hspec := Classical.choose_spec (exists_parent hconn hu)
-          have hpar : par u = Classical.choose (exists_parent hconn hu) := by simp [par, hu]
+          have hspec := Classical.choose_spec (SimpleGraph.exists_parent hconn hu)
+          have hpar : par u = Classical.choose (SimpleGraph.exists_parent hconn hu) := by
+            simp [par, hu]
           rw [hpar]
-          refine ⟨⟨recOf (Classical.choose (exists_parent hconn hu)),
-            List.mem_map.mpr ⟨_, List.mem_finRange _, rfl⟩, rfl, hspec.2⟩, ?_⟩
+          refine ⟨⟨recOf (Classical.choose (SimpleGraph.exists_parent hconn hu)),
+            List.mem_map.mpr ⟨_, List.mem_finRange _, rfl⟩, rfl, by simp only [recOf]; omega⟩, ?_⟩
           obtain ⟨hne, hmem⟩ := (hadj _ _).mp hspec.1
           rcases hmem with hmem | hmem
           · exact ⟨_, hmem, Or.inr (by simp)⟩
