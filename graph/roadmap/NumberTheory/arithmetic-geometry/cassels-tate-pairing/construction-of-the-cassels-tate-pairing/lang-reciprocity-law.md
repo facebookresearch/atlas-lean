@@ -11,7 +11,9 @@ $P_0 \in V(\bar k)$ as $\sum_i n_i = 0$.
 Let $D$ be a divisor on $V \times W$. For $x \in V(\bar k)$ let $D(x) \in \operatorname{Div}(W_{\bar k})$ be the pull-back of
 $D$ along $W \to V \times W$, $w \mapsto (x, w)$, defined when $\{x\} \times W$ is not contained in the support of $D$, and
 extend linearly to $0$-cycles $\mathfrak{a}$ on
-$V_{\bar k}$. For $\mathfrak{a} \in Y^0(V_{\bar k})$ with $D(\mathfrak{a})$ defined, $D(\mathfrak{a})$ is the divisor of a
+$V_{\bar k}$. If $\mathfrak{a}$ or the second cycle $\mathfrak{a}' \in Z^0(W_{\bar k})$ below is zero, define the evaluation
+$D(\mathfrak{a}, \mathfrak{a}')$ to be $1$, without requiring any fiber pullbacks.
+Otherwise, for $\mathfrak{a} \in Y^0(V_{\bar k})$ with $D(\mathfrak{a})$ defined, $D(\mathfrak{a})$ is the divisor of a
 function $f$ on $W_{\bar k}$, determined up to a constant; for $\mathfrak{a}' = \sum_j n_j y_j \in Z^0(W_{\bar k})$ avoiding
 the zeros and poles of $f$, put
 
@@ -32,18 +34,17 @@ $f(\operatorname{div} g) = g(\operatorname{div} f)$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- that $D(\mathfrak{a})$ is principal for $\mathfrak{a} \in Y^0(V_{\bar k})$, by the theorem of the square, through which the
-  class of $D(x)$ in $\operatorname{Pic}(W_{\bar k})$ depends on $x$ through a homomorphism to $\operatorname{Pic}^0$ plus a
-  constant (Poonen and Stoll refer to the proof of Lang's Theorem 10 for this);
-- the reciprocity itself, Lang, *Abelian Varieties*, Chapter VI, §4, Theorem 10;
-- [Weil reciprocity](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/evaluation-at-rational-places/weil-reciprocity.md),
-  for the case of curves, with the comparison of the two formulations.
+- For either factor $X$, let $B$ be its acting abelian variety, taking $X=B$ with the translation action when $X$ is itself an abelian variety. Choose $P_0\in X(\bar k)$. The torsor identification $x\mapsto x-P_0$ from $X_{\bar k}$ to $B_{\bar k}$ is the Albanese morphism based at $P_0$: after this identification, any morphism to an abelian variety sending $P_0$ to zero becomes a morphism of abelian varieties sending zero to zero, hence a homomorphism by rigidity. Its induced map on degree-zero cycles is therefore the summation map in the statement, so the two definitions of $Y^0$ agree.
+- Prove that the class of the fiber divisor $D(x)$, wherever the fiber pullback is defined, is a constant plus a homomorphism from the acting abelian variety to $\operatorname{Pic}^0(W_{\bar k})$, using the theorem of the square. Deduce that $D(a)$ is principal for $a\in Y^0(V_{\bar k})$ whenever its fiber restrictions are defined. The evaluation definition assumes this principality; it does not prove it.
+- Establish the disjoint-support definability and the equality of the two evaluations from Lang, *Abelian Varieties*, Chapter VI, §4, Theorem 10. This concerns nonzero cycles. When either cycle is zero, both evaluations are $1$ by definition; disjointness with the empty product support would not by itself make the fiber restrictions defined.
+- For the curve comparison, take a smooth projective geometrically integral curve $C$ over an algebraically closed field. Its degree-zero Albanese map sends a divisor to its class in the Jacobian. For the diagonal $\Delta$ on $C\times C$, the fiber divisor $\Delta(x)$ is $[x]$ and the transpose is again $\Delta$. Thus, for nonzero rational functions $f,g$ with disjoint divisor supports, taking $a=\operatorname{div}(f)$ and $b=\operatorname{div}(g)$ turns the two evaluations into $f(\operatorname{div}(g))$ and $g(\operatorname{div}(f))$. Their equality is the existing [Weil reciprocity](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/evaluation-at-rational-places/weil-reciprocity.md) result, not a proof of reciprocity for a general product divisor.
 
 ## Depends on
 
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field and their group law
+- [Albanese kernel of degree-zero cycles](albanese-kernel-of-zero-cycles.md)
+- [Fiber restriction of a product divisor along a zero-cycle](fiber-divisor-along-zero-cycle.md)
+- [Evaluation of a product divisor on two cycles](product-divisor-cycle-evaluation.md)
 
 ## Proof depends on
 
