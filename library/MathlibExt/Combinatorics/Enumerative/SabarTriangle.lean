@@ -464,7 +464,7 @@ public theorem sabarNumber_central_eq_fineNumber (n : ℕ) (hn : 1 ≤ n) :
   · subst n
     simp only [fineNumber_eq_sum]
     decide +kernel
-  have hprev := two_pow_mul_fineNumber_eq_whittGeneralizedCatalan (n - 1) (by omega)
+  have hprev := two_pow_mul_fineNumber_eq_whittGeneralizedCatalan (n - 1)
   rw [show n - 1 + 2 = n + 1 by omega, Nat.sub_add_cancel hn] at hprev
   have hsign : (-1 : ℚ) ^ n = -(-1) ^ (n - 1) := by
     conv_lhs => rw [← Nat.sub_add_cancel hn, pow_succ, mul_neg_one]
@@ -478,7 +478,7 @@ public theorem sabarNumber_central_eq_fineNumber (n : ℕ) (hn : 1 ≤ n) :
     ring
   -- The signs in the two consecutive Fine–Whitt identities cancel.
   have hfine : 2 * fineNumber n + fineNumber (n - 1) = catalan n := by
-    have hcurr := two_pow_mul_fineNumber_eq_whittGeneralizedCatalan n hn
+    have hcurr := two_pow_mul_fineNumber_eq_whittGeneralizedCatalan n
     rw [pow_succ (2 : ℚ) (n + 1)] at hcurr
     apply mul_left_cancel₀ (pow_ne_zero (n + 1) (show (2 : ℚ) ≠ 0 by norm_num))
     linear_combination hcurr + whittGeneralizedCatalan_two_add_succ n hn - hwhitt
