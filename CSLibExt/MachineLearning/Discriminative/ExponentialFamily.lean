@@ -116,10 +116,6 @@ theorem density_eq (η : ι → ℝ) (x : X) :
     density h T η x = h x * exp (η ⬝ᵥ T x) / ∑ y, h y * exp (η ⬝ᵥ T y) := by
   rw [density, exp_sub, logPartition, exp_log (partition_pos hh hpos T η), mul_div_assoc]
 
-omit hpos in
-theorem density_nonneg (η : ι → ℝ) (x : X) : 0 ≤ density h T η x :=
-  mul_nonneg (hh x) (exp_pos _).le
-
 /-- **The density of an exponential family sums to one.** Let $X$ be a finite set, $\iota$ a finite
 index set, $h : X \to \mathbb{R}$ base weights with $h(x) \ge 0$ for every $x$ and
 $\sum_{x} h(x) > 0$, and $T : X \to \mathbb{R}^\iota$ a sufficient statistic. Write
@@ -135,7 +131,8 @@ theorem sum_density (η : ι → ℝ) : ∑ x, density h T η x = 1 := by
 
 /-- The distribution with natural parameters `η`, a point of the standard simplex. -/
 noncomputable def dist (η : ι → ℝ) : StdSimplex ℝ X :=
-  StdSimplex.ofWeights (density h T η) (density_nonneg hh T η) (sum_density hh hpos T η)
+  StdSimplex.ofWeights (density h T η) (fun x => mul_nonneg (hh x) (exp_pos _).le)
+    (sum_density hh hpos T η)
 
 @[simp]
 theorem dist_weights (η : ι → ℝ) (x : X) : (dist hh hpos T η).weights x = density h T η x :=
@@ -190,7 +187,7 @@ theorem logPartition_sub_ge (η η' : ι → ℝ) :
   have hZ := partition_pos hh hpos T η
   -- Jensen: exp (∑ p x u x) ≤ ∑ p x exp (u x) with u x = (η' - η) ⬝ᵥ T x
   have hJ := convexOn_exp.map_sum_le (t := univ) (w := density h T η)
-    (p := fun x => (η' - η) ⬝ᵥ T x) (fun x _ => density_nonneg hh T η x)
+    (p := fun x => (η' - η) ⬝ᵥ T x) (fun x _ => mul_nonneg (hh x) (exp_pos _).le)
     (sum_density hh hpos T η) (fun x _ => Set.mem_univ _)
   have hrhs : ∑ x, density h T η x • exp ((η' - η) ⬝ᵥ T x) =
       exp (logPartition h T η' - logPartition h T η) := by
@@ -234,15 +231,17 @@ noncomputable def densityFamily [MeasurableSpace X] [MeasurableSingletonClass X]
   dens η x := ENNReal.ofReal (density h T η x)
   measurable _ := (measurable_of_finite _).aemeasurable
   normalized η := by
+    have hnn : ∀ x, 0 ≤ density h T η x := fun x => mul_nonneg (hh x) (exp_pos _).le
     rw [MeasureTheory.lintegral_count, tsum_fintype,
-      ← ENNReal.ofReal_sum_of_nonneg fun x _ => density_nonneg hh T η x, sum_density hh hpos T η,
-      ENNReal.ofReal_one]
+      ← ENNReal.ofReal_sum_of_nonneg fun x _ => hnn x,
+      sum_density hh hpos T η, ENNReal.ofReal_one]
 
 theorem iidLikelihood_eq [MeasurableSpace X] [MeasurableSingletonClass X] {m : ℕ}
     (x : Fin m → X) (η : ι → ℝ) :
     (densityFamily hh hpos T).iidLikelihood m η x = ENNReal.ofReal (likelihood h T x η) := by
+  have hnn : ∀ y, 0 ≤ density h T η y := fun y => mul_nonneg (hh y) (exp_pos _).le
   rw [ProbabilityTheory.NormalizedDensityFamily.iidLikelihood_apply, likelihood,
-    ENNReal.ofReal_prod_of_nonneg fun k _ => density_nonneg hh T η (x k)]
+    ENNReal.ofReal_prod_of_nonneg fun k _ => hnn (x k)]
   rfl
 
 /-- Moment matching in the iid-likelihood interface. -/
