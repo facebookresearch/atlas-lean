@@ -1,18 +1,18 @@
 # Half-plane residues of a rational Fourier integral
 
-Let $r=P/Q$ for complex polynomials with $\deg P<\deg Q$ and no real zeros of $Q$. At a real frequency $k\ne0$ put $F_k(z)=e^{-ikz}r(z)$. With the negative Fourier phase, the improper integral is determined by poles in just one half-plane:
+Let $r=P/Q$ for complex polynomials with $\deg P<\deg Q$ and no real zeros of $Q$. At a real frequency $k\ne0$ put $F_k(z)=e^{-ikz}r(z)$. With the negative Fourier phase, the improper integral is determined by the zeros of $Q$ in just one half-plane:
 
 $$\frac{1}{2\pi}\int_{-\infty}^{\infty}F_k(x)\,dx=
 \begin{cases}
--i\displaystyle\sum_{\operatorname{Im}z<0}\operatorname{Res}_{z}F_k,&k>0,\\[3pt]
-+i\displaystyle\sum_{\operatorname{Im}z>0}\operatorname{Res}_{z}F_k,&k<0.
+-i\displaystyle\sum_{Q(z)=0,\ \operatorname{Im}z<0}\operatorname{Res}_{z}F_k,&k>0,\\[3pt]
++i\displaystyle\sum_{Q(z)=0,\ \operatorname{Im}z>0}\operatorname{Res}_{z}F_k,&k<0.
 \end{cases}$$
 
-Each sum ranges only over poles; repeated poles are allowed. The integral means the sum of the two convergent half-line integrals, not necessarily an absolutely convergent Lebesgue integral.
+Each sum ranges over the distinct zeros of $Q$ in that half-plane, each taken once whatever its multiplicity; at a zero that $P$ cancels completely, $F_k$ extends holomorphically and its residue there is $0$. The integral means the sum of the two convergent half-line integrals, not necessarily an absolutely convergent Lebesgue integral.
 
 ## Depends on
 
-- [Residue of a function at a point](residue.md): each term is the residue of the exponential times the rational function at a pole; a removable singularity contributes nothing.
+- [Residue of a function at a point](residue.md): each term is the residue of the exponential times the rational function at a zero of $Q$; where $F_k$ extends holomorphically, the residue is $0$.
 
 ## Proof depends on
 
