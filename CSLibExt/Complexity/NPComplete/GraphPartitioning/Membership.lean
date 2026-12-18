@@ -747,8 +747,10 @@ private theorem pick_append : ∀ (l₁ l₂ : List ℕ) (w₁ w₂ : List Bool)
   | [], _, _ :: _, _, h => by simp at h
   | _ :: _, _, [], _, h => by simp at h
 
-/-- Check that the masked subset of the normalized list `numsN` plus the slack `sl` equals the
-normalized framed target `tgt`. -/
+/-- Run `ssCheck` on the framed target `tgt`, the normalized list `numsN` followed by the
+normalized slack `sl`, and the mask `mask ++ [true]`. When `mask` has one bit per number
+encoded by `numsN`, this checks that the masked sum of `numsN` plus `sl` equals `tgt`
+(`sumSlackOk_eq`). -/
 private def sumSlackOk (tgt numsN sl mask : List Bool) : Bool :=
   ssCheck (tgt ++ (numsN ++ delimit (normalizeNat sl))) (mask ++ [true])
 
