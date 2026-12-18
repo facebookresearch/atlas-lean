@@ -10,3 +10,7 @@
 - [Greedy design](greedy-design.md)
 - [Combinatorial design](is-design.md)
 - [Encoding of a list of blocks](encode-design.md)
+- [Nisan's pseudorandom generator for constant-depth circuits](nisan-prg-for-constant-depth-circuits.md)
+- [Babai–Fortnow–Nisan–Wigderson: BPP has subexponential simulations unless EXP = MA](babai-fortnow-nisan-wigderson-subexponential-bpp.md)
+- [Impagliazzo–Wigderson: derandomization under a uniform assumption](impagliazzo-wigderson-uniform-derandomization.md)
+- [O'Donnell: hardness amplification within NP](odonnell-hardness-amplification-in-np.md)

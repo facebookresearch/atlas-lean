@@ -13,3 +13,5 @@
 - [Braverman–Cohen–Garg: weighted PRGs and hitting sets with near-optimal error dependence for ROBPs](braverman-cohen-garg-near-optimal-error.md)
 - [Doron–Hoza: better PRGs for width-6 permutation ROBPs would give hitting sets for width-4 ROBPs](doron-hoza-permutation-prgs-imply-width-four-hitting-sets.md)
 - [Hoza: randomized space S is in deterministic space O(S^{3/2} / sqrt(log S))](hoza-bpspace-in-dspace-s-three-halves-over-sqrt-log.md)
+- [Braverman–Rao–Raz–Yehudayoff: pseudorandom generators for regular branching programs](braverman-rao-raz-yehudayoff-regular-robps.md)
+- [Nisan–Zuckerman: randomness is linear in space](nisan-zuckerman-randomness-linear-in-space.md)

@@ -13,3 +13,4 @@
 - [Success probability for a fixed question pair](success-prob-of-question-law-eq-pure.md)
 - [Attained deterministic maximum](is-greatest-success-prob.md)
 - [Shared randomness does not increase the value](is-greatest-shared-randomness.md)
+- [Dinur–Steurer: set cover is NP-hard to approximate within (1 − ε) ln n](dinur-steurer-set-cover-ln-n.md)

@@ -20,3 +20,4 @@
 - [Impagliazzo's five worlds](impagliazzo-five-worlds.md)
 
 - [Does average-case hardness of NP imply one-way functions?](does-average-case-hardness-of-np-imply-one-way-functions.md)
+- [Feigenbaum–Fortnow: random self-reducibility of complete sets](feigenbaum-fortnow-random-self-reducibility.md)

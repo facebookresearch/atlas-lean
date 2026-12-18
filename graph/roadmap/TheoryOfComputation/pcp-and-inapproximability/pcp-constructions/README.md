@@ -16,3 +16,4 @@
 - [Satisfaction of one unique-game edge](ug-edge-sat.md)
 - [Satisfied-edge count of a labelling](ug-sat-count.md)
 - [Optimum of a unique game](ug-opt.md)
+- [Babai–Fortnow–Levin–Szegedy: checking computations in polylogarithmic time](babai-fortnow-levin-szegedy-checking.md)

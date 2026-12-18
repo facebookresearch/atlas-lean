@@ -13,3 +13,5 @@
 - [Zero infimum of deterministic 3-SAT rates on finite-stack machines](three-sat-exponential-rate-on-finite-stack-machines.md)
 - [Uniform exact CNF counting on finite-stack Turing machines](exact-cnf-counting-on-finite-stack-machines.md)
 - [Sparse triangles and thin products](sparse-triangles-and-thin-products/README.md)
+- [Impagliazzo–Paturi: the exponents of k-SAT increase infinitely often](impagliazzo-paturi-k-sat-exponents.md)
+- [Impagliazzo–Paturi–Zane sparsification lemma](impagliazzo-paturi-zane-sparsification.md)

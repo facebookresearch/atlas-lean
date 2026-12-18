@@ -19,3 +19,6 @@
 - [Certificate Complexity For eq zero of absent](certificate-complexity-for-eq-zero-of-ab.md)
 - [Certificate Complexity eq max](certificate-complexity-eq-max.md)
 - [Query, Communication, and Boolean-Function Frontiers](query-communication-and-boolean-frontiers/README.md)
+- [Kahn–Saks–Sturtevant: monotone graph properties are evasive on prime-power vertex counts](kahn-saks-sturtevant-evasiveness.md)
+- [Rivest–Vuillemin: monotone graph properties need quadratically many queries](rivest-vuillemin-graph-property-bound.md)
+- [Saks–Wigderson: randomized decision-tree complexity of AND-OR trees](saks-wigderson-and-or-tree.md)
