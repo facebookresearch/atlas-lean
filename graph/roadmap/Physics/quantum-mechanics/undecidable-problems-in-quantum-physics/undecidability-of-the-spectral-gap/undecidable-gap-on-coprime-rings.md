@@ -33,8 +33,10 @@ For a fixed universal machine, halting on $n$ gives a gapless family, while nonh
 
 ## Expansion
 
-Account for the marker charges when every interval closes on a ring. Replace the open-end energy offset by cyclic labels in the computing branch. Check the contribution of a defect, the bounds for nonuniform sectors and the dense-spectrum limit along the permitted lengths.
+Check a construction in which a failed cyclic-label bond between active sites replaces the active interaction by a unit charge and cuts the interval. Keep the reference branch unshifted. Verify the local matrix bounds and the two-phase form. For an all-active labeling with $r$ defects, compare $r$ open pieces plus charge $r$ with one open piece plus a single defect. For $k$ active runs separated by reference runs and $j$ internal defects, check the charge $2k+j$ and the contributions of all $r=k+j$ active pieces. Include singleton pieces and the two directed bonds at length two.
+
+Bound the cost of joining the pieces by $r-1$. Compare the result with the reference energy zero in the nonhalting case. In the halting case show that a minimizing sector can be chosen with one active interval whose length tends to infinity along the allowed lengths, and place dense levels above the true minimum. Counting defects alone does not compare the sector energies.
 
 ## Sources
 
-- J. Bausch, T. S. Cubitt, A. Lucia and D. Perez-Garcia, [*Undecidability of the spectral gap in one dimension*](https://arxiv.org/pdf/1810.01858v2), Physical Review X 10 (2020), 031038; read in arXiv:1810.01858v2, whose numbering and pages are used: §VIII.A, Lemma 27 and proof, pp. 19–20, with Theorem 1, pp. 2–3.
+- J. Bausch, T. S. Cubitt, A. Lucia and D. Perez-Garcia, [*Undecidability of the spectral gap in one dimension*](https://arxiv.org/pdf/1810.01858v2), Physical Review X 10 (2020), 031038; read in arXiv:1810.01858v2, whose numbering and pages are used: §VIII.A, Lemma 27 and proof, pp. 19–20, with Theorem 1, pp. 2–3. The cut-bond construction in the expansion is a separate approach to the energy comparison.

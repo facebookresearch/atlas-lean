@@ -1,24 +1,17 @@
 # Ground space of unitary propagation on a clock path
 
-For $T\ge1$ unitary steps $U_t$ on a nonzero finite-dimensional complex Hilbert space $V$, take clock basis states $|t\rangle$ indexed by $0\le t\le T$. Write $E_{ab}=|a\rangle\langle b|$ and $I=I_V$. The operator
-
-$$
-\sum_{t=1}^T\left((E_{tt}+E_{t-1,t-1})\otimes I-E_{t,t-1}\otimes U_t-E_{t-1,t}\otimes U_t^\dagger\right)
-$$
-
-has ground energy zero. Its ground space is spanned by the history states of these steps as the initial unit vector varies over $V$. Here $\dagger$ denotes the adjoint.
+For an integer $T\ge1$ and unitary steps $U_1,\ldots,U_T$ on a nonzero finite-dimensional complex Hilbert space $V$, let $H_{\mathrm{prop}}$ be the propagation Hamiltonian on the computation and clock spaces, in that order. Let $S$ exchange the two tensor factors. The zero eigenspace of $2S H_{\mathrm{prop}} S^\dagger$ is exactly the span of the clock-first history states as the initial unit vector ranges over $V$. This is the ground space; the initial vector has not yet been fixed by an initialization term.
 
 ## Depends on
 
+- [Propagation Hamiltonian spectral gap](../../../../TheoryOfComputation/randomized-and-quantum-complexity/propagation-hamiltonian-spectral-gap.md)
 - [History state of a finite computation](clocked-computation-history.md)
 - [Kronecker product of matrices](../../../../LinearAlgebra/matrix-algebra/kronecker-products-and-vectorization/kronecker.md)
 - [Ground Energy](ground-energy.md)
 
 ## Proof depends on
 
-- [Propagation Hamiltonian spectral gap](../../../../TheoryOfComputation/randomized-and-quantum-complexity/propagation-hamiltonian-spectral-gap.md)
-- [Weighted Laplacian of a multigraph](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [The Laplacian of nonnegative weights is positive semidefinite](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+None.
 
 ## Sources
 

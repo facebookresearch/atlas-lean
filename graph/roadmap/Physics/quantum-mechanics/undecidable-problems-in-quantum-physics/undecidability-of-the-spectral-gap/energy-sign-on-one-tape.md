@@ -6,9 +6,9 @@ $$
 \mu(n)H_{\mathrm{mark}}+H_{\mathrm{hist}}+P
 $$
 
-on this segment. The following sign conditions hold:
+on this segment. Write $p(w)$ for the least energy of $H_{\mathrm{hist}}+P$ on the initialized computational track, including all its clock components. The target signs are subject to the following quantitative condition in the truncated case:
 
-- If readout truncates the encoded input, then $\nu(w)>0$.
+- If readout truncates the input and $p(w)>\mu(n)2^{-f(w)}$, then $\nu(w)>0$.
 - If readout is exact but the simulation does not halt within the available space, then $\nu(w)>0$.
 - If readout is exact and the simulation halts with spare tape, then $\nu(w)<0$.
 
@@ -32,8 +32,8 @@ on this segment. The following sign conditions hold:
 
 ## Expansion
 
-Separate the cost of a truncated readout from the final-step penalty on a space-limited simulation. Bound the encoded time in terms of the tape size and choose the path evolution so the bonus cannot cancel either cost. Isolate the unpenalized history when the computation finishes.
+Establish the missing uniform bound $p(w)>\mu(n)2^{-f(w)}$ on every admissible truncated tape, or modify the readout and recheck the allowed matrix form. In (10), for even precision $k$ and phase $\phi$, distinguish the probe probability $\sin^2(\pi 2^{k-1}\phi)$ from the amplitude. Do not use the order-$\mu(n)$ probability estimate in Lemma 15 as a uniform bound. A bound on one history also needs a lower bound for the penalized operator on the whole block. Separately bound the cost of a failed simulation after exact readout and isolate the unpenalized history after successful termination.
 
 ## Sources
 
-- J. Bausch, T. S. Cubitt, A. Lucia and D. Perez-Garcia, [*Undecidability of the spectral gap in one dimension*](https://arxiv.org/pdf/1810.01858v2), Physical Review X 10 (2020), 031038; read in arXiv:1810.01858v2, whose numbering and pages are used: Remark 13 and (9), p. 13, §VI.A, Theorem 20, pp. 16–17, (13), and note [65], p. 23.
+- J. Bausch, T. S. Cubitt, A. Lucia and D. Perez-Garcia, [*Undecidability of the spectral gap in one dimension*](https://arxiv.org/pdf/1810.01858v2), Physical Review X 10 (2020), 031038; read in arXiv:1810.01858v2, whose numbering and pages are used: Remark 13 and (9), p. 13, §V, (10) and Lemma 15, p. 14, §VI.A, Theorem 20, pp. 16–17, (13), and note [65], p. 23. The truncated case here requires a separate penalty bound, not the disputed probability estimate.
