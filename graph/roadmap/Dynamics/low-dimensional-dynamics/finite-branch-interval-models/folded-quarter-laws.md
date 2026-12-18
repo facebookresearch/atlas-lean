@@ -26,7 +26,7 @@ Join the heights $0,1,1/2,1,0$ by straight lines at the successive quarter marks
 - [Perron vectors for a primitive matrix](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 - [Convergence of primitive stochastic matrix powers](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
 - [Mixing implies ergodicity](../../ergodic-theory/mixing/ergodic.md)
-- [The pointwise ergodic theorem](../../ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [The pointwise ergodic theorem](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 
 ## Sources
 
