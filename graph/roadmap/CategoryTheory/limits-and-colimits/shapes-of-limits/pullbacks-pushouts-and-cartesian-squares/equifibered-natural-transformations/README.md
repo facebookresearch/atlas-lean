@@ -3,7 +3,7 @@
 - [Cartesian Morphisms](cartesian-morphisms.md)
 - [Cartesian Morphisms iff](cartesian-morphisms-iff.md)
 - [Equifibered iff cartesian Morphisms eq top](equifibered-iff-cartesian-morphisms-eq-t.md)
-- [Cartesian Morphisms of is Iso app](cartesian-morphisms-of-is-iso-app.md)
+- [Commutative squares with vertical isomorphisms are pullbacks](cartesian-morphisms-of-is-iso-app.md)
 - [Of is Pullback](of-is-pullback.md)
 - [Cartesian Morphisms comp of is Iso](cartesian-morphisms-comp-of-is-iso.md)
 - [Cartesian Morphisms whisker Left](cartesian-morphisms-whisker-left.md)

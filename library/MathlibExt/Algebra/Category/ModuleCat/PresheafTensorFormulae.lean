@@ -114,12 +114,6 @@ section Restrict
 
 variable {M : Type z} [AddCommGroup M] [Module S M] {N : Type z₁} [AddCommGroup N] [Module S N]
 
-/-- Moving a scalar acting through restriction of scalars out of the first factor of a
-pure tensor. -/
-lemma smul_tmul_restrictScalars (r : R) (m : M) (n : N) :
-    (φ r • m) ⊗ₜ[S] n = φ r • (m ⊗ₜ[S] n) :=
-  (TensorProduct.smul_tmul' _ _ _).symm
-
 /-- Moving a scalar acting through restriction of scalars out of the second factor of a
 pure tensor. -/
 lemma tmul_smul_restrictScalars (r : R) (m : M) (n : N) :

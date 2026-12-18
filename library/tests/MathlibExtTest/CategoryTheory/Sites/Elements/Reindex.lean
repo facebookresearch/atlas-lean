@@ -39,7 +39,10 @@ variable {B : Sheaf J (Type w)} (f : B ⟶ A) (g : D ⟶ A) (Y : Cᵒᵖ)
 example (z : (pullback f g).obj.obj Y) :
     (Sheaf.pullbackObjEquiv f g Y z).1 =
       ((pullback.fst f g).hom.app Y z, (pullback.snd f g).hom.app Y z) :=
-  Prod.ext (Sheaf.pullbackObjEquiv_apply_fst f g Y z) (Sheaf.pullbackObjEquiv_apply_snd f g Y z)
+  let hc := isLimitOfHasPullbackOfPreservesLimit
+    (sheafToPresheaf J (Type w) ⋙ (evaluation Cᵒᵖ (Type w)).obj Y) f g
+  Prod.ext (PullbackCone.IsLimit.equivPullbackObj_apply_fst hc z)
+    (PullbackCone.IsLimit.equivPullbackObj_apply_snd hc z)
 
 example (x : Types.PullbackObj (f.hom.app Y) (g.hom.app Y)) :
     (pullback.fst f g).hom.app Y ((Sheaf.pullbackObjEquiv f g Y).symm x) = x.1.1 ∧
