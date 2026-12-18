@@ -22,6 +22,9 @@ gets into a batch, and whose approval counts, is in
   and `skipKernelTC`.
 - **Protected paths:** a change to CI, the build, agent guidance or security
   files also needs an approval accepted for those paths.
+- **Within the merge task's areas:** every path it changes lies in the areas
+  of the merge task the batch lands under
+  ([Merge tasks](merging.md#merge-tasks)).
 
 Pull requests that change only comments, links, placements or credits get
 scripted checks and a light read; a full review is kept for the risky kinds:
