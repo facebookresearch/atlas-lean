@@ -15,13 +15,14 @@ public import MathlibExt.Analysis.PDE.ScalarConservationLaw
 # The initial-label map of the inviscid Burgers equation
 
 For the inviscid Burgers equation `u_t + u u_x = 0` on the line with initial velocity `g`, the
-solution keeps the value `g a` along a straight characteristic that starts at the initial
-position `a`.
+formal characteristic labelled by the initial position `a` is the straight line along which the
+position at time `t` is `a + t * g a`. A classical `C¹` solution with initial data `g` on
+`[0, T) × ℝ` keeps the value `g a` along this line for `0 ≤ t < T`.
 
 ## Main definitions
 
 * `MathlibExt.Analysis.ScalarConservationLawWanted.burgersLabelMap`: the position `a + t * g a`
-  that the characteristic labelled by `a` reaches at time `t`.
+  that the formal characteristic labelled by `a` reaches at time `t`.
 
 * `MathlibExt.Analysis.ScalarConservationLawWanted.burgersLabelLine`: the line labelled by `a`
   as a curve in time-space coordinates, with time first as in `spacetimePoint`.
@@ -33,8 +34,10 @@ position `a`.
 
 ## Implementation notes
 
-The map is defined for every real time, since its formula needs no restriction; forward times
-`t ≥ 0` are those at which it describes the flow out of the initial data.
+The map is defined for every real time, since its formula needs no restriction; `t ≥ 0` is
+forward time. The lines are formal characteristics: two of them can cross, as for the initial
+velocity `g a = -a` at time `1`, and past a crossing no classical solution keeps the values `g a`
+on both.
 
 ## References
 
@@ -51,8 +54,8 @@ namespace MathlibExt.Analysis.ScalarConservationLawWanted
 /-- **Initial-label map for the inviscid Burgers equation.** Let $g : \mathbb R \to \mathbb R$ be
 the velocity prescribed at time zero for the inviscid Burgers equation $u_t + u\,u_x = 0$ on the
 line. The characteristic map at time $t$ sends the initial position $a$ to
-$\Psi_t(a) = a + t\,g(a)$. It is defined here for every real $t$; the flow out of the initial
-data uses the forward times $t \ge 0$.
+$\Psi_t(a) = a + t\,g(a)$, the position at time $t$ on the formal characteristic that starts at
+$a$. It is defined here for every real $t$; forward time is $t \ge 0$.
 
 Source: [V. Ivrii, *Partial Differential Equations* (§2.1.6, Example 2.1.7, p. 31)][ivrii2021pde],
 where the characteristic through the initial point $(y, 0)$ moves with the constant speed
