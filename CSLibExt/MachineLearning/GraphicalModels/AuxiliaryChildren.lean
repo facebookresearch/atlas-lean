@@ -14,7 +14,7 @@ public import CSLibExt.MachineLearning.GraphicalModels.BayesianNetwork
 # Expectations of products as probabilities of evidence on auxiliary binary children
 
 Let `b : BayesNet α n` be a Bayesian network on the nodes `0, …, n - 1` with values in a finite
-type `α`, with joint distribution `P`, and let `h(x) = ∏_j h_j (x_{B_j})` be a product of
+nonempty type `α`, with joint distribution `P`, and let `h(x) = ∏_j h_j (x_{B_j})` be a product of
 nonnegative factors, the factor `h_j` depending only on the values on a set `B_j` of nodes. For
 each factor pick `k_j ≥ h_j` and add a binary child `Y^j` of the nodes of `B_j` that takes the
 value `true` with probability `h_j (x_{B_j}) / k_j`. Then the expectation of the product of any
@@ -282,9 +282,10 @@ distributions on $\{\mathrm{false}, \mathrm{true}\}$ with
 $p_j(\mathrm{true} \mid z) = h_j(z) / k_j$ for all $z$, where $h_j(z)/k_j$ is read as $0$ when
 $k_j = 0$. Let $P'$ be the joint distribution of the network with binary children, on the nodes
 $0, \dots, n + m - 1$ with values in the disjoint union of $\alpha$ and
-$\{\mathrm{false}, \mathrm{true}\}$, in which node $n + j$ (the child $Y^j$) has the nodes of
-$B_j$ as parents and the table $p_j$. Let $S$ be a set of indices $j < m$, and write $x_{B_j}$ for
-the restriction of $x \in \alpha^n$ to $B_j$. Then:
+$\{\mathrm{false}, \mathrm{true}\}$ (false and true playing the roles of $0$ and $1$), in which
+node $n + j$ (the child $Y^j$) has the nodes of $B_j$ as parents and the table $p_j$. Let $S$ be
+a set of indices $j < m$, and write $x_{B_j}$ for the restriction of $x \in \alpha^n$ to $B_j$.
+Then:
 
 1. The expectation of the product of the factors in $S$ is the probability that the children in
    $S$ all take the value $\mathrm{true}$, times the product of their constants:
