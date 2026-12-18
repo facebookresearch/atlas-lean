@@ -33,4 +33,4 @@ The generating family of $J$ may be empty; in that case $J=(0)$ and the second e
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (2007), read, §2.1, proof of Proposition 2.5, pp. 5–6; published as Michigan Math. J. 57 (2008), 43–61.
+- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, Michigan Math. J. 57 (2008), 43–61, read in the publisher's PDF, <https://projecteuclid.org/journalArticle/Download?urlId=10.1307%2Fmmj%2F1220879396> (SHA-256 a543ef98468c3fb63ff1debed02b1411924b83b92d03040958890124bc6df1b0, fetched 18 December 2026), §2.1, Proposition 2.5 (p. 46) and its proof (p. 47).
