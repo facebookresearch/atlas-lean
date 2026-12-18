@@ -33,9 +33,9 @@ private theorem isLeast_periodic_start_of_constant_tail {α : Type*} {f : ℕ �
   have hrepeat : f (m + (k + s * T)) = f (m + k) := hperiod.nat_mul s k
   exact hrepeat.symm.trans (hconst _ (by omega))
 
-set_option linter.unusedVariables false in
 /-- **Start of the period of generalized Fermat numbers modulo the square of a prime.** For
-natural numbers $a$, $b$ and $k$ write $F_k(a, b) = a^{b^k} + 1$. Let $a, b \ge 2$, let $p$ be a
+natural numbers $a$, $b$ and $k$ write $F_k(a, b) = a^{b^k} + 1$. Let $a, b \in \mathbb{N}$,
+let $p$ be a
 prime, and let $n_0$ be the least natural number with $p^2 \mid F_{n_0}(a, b)$. Say that the
 sequence $(F_k(a, b))_k$ is periodic modulo $p^2$ from index $m$ if there is a $T > 0$ with
 $F_{m+k+T}(a, b) \equiv F_{m+k}(a, b) \pmod{p^2}$ for every $k \ge 0$. If $b$ is odd, then $n_0$
@@ -47,8 +47,8 @@ the index of the last term of the pre-period when $b$ is even.
 
 Source: Klaška, *Several Notes on Jakóbczyk's Hypothesis on Fermat Numbers*,
 INTEGERS 26 (2026), Article A77, Corollary 2 (`integers-2026-A77-cor-2`). -/
-public theorem isLeast_periodic_start_pow_pow_add_one_mod_sq {a b p n₀ : ℕ} (ha : 2 ≤ a)
-    (hb : 2 ≤ b) (hp : p.Prime) (hn₀ : p ^ 2 ∣ a ^ b ^ n₀ + 1)
+public theorem isLeast_periodic_start_pow_pow_add_one_mod_sq {a b p n₀ : ℕ}
+    (hp : p.Prime) (hn₀ : p ^ 2 ∣ a ^ b ^ n₀ + 1)
     (hmin : ∀ n < n₀, ¬ p ^ 2 ∣ a ^ b ^ n + 1) :
     (Odd b → IsLeast {m : ℕ | ∃ T, 0 < T ∧
         Function.Periodic (fun k => (a ^ b ^ (m + k) + 1) % p ^ 2) T} n₀) ∧

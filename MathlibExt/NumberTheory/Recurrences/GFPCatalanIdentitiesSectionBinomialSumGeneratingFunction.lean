@@ -88,12 +88,12 @@ private theorem alternating_section_zero {ℓ s N : ℕ} (hs : s < ℓ) (hℓN :
       · have hA1 : (∑ i ∈ range (ℓ + 1), (ℓ.choose i : ℤ) * (-1) ^ i *
             (((N - 1) - i).choose ℓ : ℤ)) = 1 := by
           have h := alternating_sum_choose_mul_choose_sub (ℓ := ℓ) (n := N - 1) (j := 1)
-            (s := 0) (by omega) (by omega) (by omega) (by omega)
+            (s := 0) (by omega) (by omega)
           simpa [Nat.choose_zero_right] using h
         have hB1 : (∑ k ∈ range (ℓ + 1), (ℓ.choose k : ℤ) * (-1) ^ k *
             ((N - k).choose ℓ : ℤ)) = 1 := by
           have h := alternating_sum_choose_mul_choose_sub (ℓ := ℓ) (n := N) (j := 1)
-            (s := 0) (by omega) (by omega) (by omega) (by omega)
+            (s := 0) (by omega) (by omega)
           simpa [Nat.choose_zero_right] using h
         rw [hB1, hA1, sub_self]
 
@@ -145,7 +145,7 @@ private theorem sectionBinomialSum_recurrence {R : Type*} [CommRing R] (t : R) {
     · rw [ite_eq_right hj0]
       by_cases hle : ℓ * j + s ≤ n + ℓ
       · have h := alternating_sum_choose_mul_choose_sub (ℓ := ℓ) (n := n + ℓ) (j := j)
-          (s := s) hℓ (by omega) (by omega) hle
+          (s := s) (by omega) (by omega)
         have hcast := congrArg (fun z : ℤ => (z : R)) h
         simpa only [Int.cast_sum, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
           Int.cast_natCast, Nat.add_sub_cancel] using hcast

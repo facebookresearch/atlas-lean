@@ -83,9 +83,8 @@ private theorem coeff_prod_tuple {k : ℕ} (f : Fin k → ℤ⟦X⟧) (n : ℕ) 
 
 @[expose] public section
 
-set_option linter.unusedVariables false in
-/-- **$\tau_{-k}$ and partition convolutions modulo a prime.** Let $l$ be an odd prime, let $k$ be a
-natural number with $2 \le k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
+/-- **$\tau_{-k}$ and partition convolutions modulo a prime.** Let $l$ be a prime, let $k$ be a
+natural number with $k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
 partitions of $s$. Then
 $$\tau_{-k}(n + 1) \equiv \sum_{s=0}^{\lfloor n/l \rfloor} \tau_{l-k}(n - ls + 1)\, p(s) \pmod{l},$$
 and the composition sum $\sum p(a_1) p(a_2) \cdots p(a_k)$, taken over all $k$-tuples
@@ -101,8 +100,8 @@ Corollary 4.3 (the record's Corollary 6) uses this shifted form, $\omega(t) = \t
 Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
 Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
 Article A39, Theorem 21 (`integers-2024-A39-thm-21`). -/
-public theorem generalizedTau_neg_succ_modEq_partition_convolution (k : ℕ) (hk : 2 ≤ k)
-    (l : ℕ) (hl : l.Prime) (hodd : Odd l) (hkl : k < l) (n : ℕ) :
+public theorem generalizedTau_neg_succ_modEq_partition_convolution (k : ℕ)
+    (l : ℕ) (hl : l.Prime) (hkl : k < l) (n : ℕ) :
     generalizedTau (-(k : ℤ)) (n + 1) ≡
         ∑ s ∈ Finset.range (n / l + 1),
           generalizedTau ((l : ℤ) - k) (n - l * s + 1)
