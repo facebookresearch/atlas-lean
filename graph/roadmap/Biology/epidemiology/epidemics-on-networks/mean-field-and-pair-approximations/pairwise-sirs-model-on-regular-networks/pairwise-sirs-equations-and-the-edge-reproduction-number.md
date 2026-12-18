@@ -13,7 +13,7 @@ $$\begin{aligned}
 [II]' &= 2\beta[SI] - 2\gamma[II] + 2\beta\tfrac{n-1}{n}\tfrac{[SI]^2}{[S]} .
 \end{aligned}$$
 
-It is well posed on the forward-invariant convex set $\{([S],[I],[SS],[SI],[II]) \in \mathbb{R}^5_{\ge 0} :\ 0 \le [S] + [I] \le 1,\ 0 \le [SS] + [SI] \le n[S],\ 0 \le [SI] + [II] \le n[I]\}$.
+At $[S]=0$, take each product divided by $[S]$ in the closed system to be zero.
 
 **Thresholds.** For $\epsilon \to 0$, the pairwise SIR threshold is $\mathcal{R}_0 = \beta(n-2)/\gamma$, equivalently
 
@@ -33,8 +33,8 @@ $$[S] = \frac{(n-1)(\gamma + \beta)}{(n^2 - n - 1)\beta - \gamma} + O(\epsilon),
 
 ## Expansion
 
-$\mathcal{R}_1$ counts $SI$ edges produced by one $SI$ edge in a susceptible network: the edge becomes $II$ (infection) with probability $\beta/(\beta+\gamma)$, creating $n - 1$ new $SI$ edges at the newly infected node. With waning immunity the original edge, after passing through $IR$, returns to $SI$ with probability $\epsilon/(\epsilon + \gamma)$ and starts again, because the pair approximation forgets earlier infections of the neighbourhood; solving $\mathcal{R}_1 = \frac{\beta}{\beta+\gamma}\big(n - 1 + \frac{\epsilon}{\epsilon + \gamma}\mathcal{R}_1\big)$ gives the formula. Hence on networks, unlike homogeneous mixing, the SIRS and SIR thresholds differ. Approximating edges by $[XY] \approx n[X][Y]$ (first-order closure) instead loses the network structure and reduces the model to the mean-field SIRS with transmission $n\beta$. The term $[SI]/[S]$ is bounded by $n$ on the invariant set, so the apparent singularity at $[S] = 0$ is harmless.
+$\mathcal{R}_1$ counts $SI$ edges produced by one $SI$ edge in a susceptible network: the edge becomes $II$ (infection) with probability $\beta/(\beta+\gamma)$, creating $n - 1$ new $SI$ edges at the newly infected node. With waning immunity the original edge, after passing through $IR$, returns to $SI$ with probability $\epsilon/(\epsilon + \gamma)$ and starts again, because the pair approximation forgets earlier infections of the neighbourhood; solving $\mathcal{R}_1 = \frac{\beta}{\beta+\gamma}\big(n - 1 + \frac{\epsilon}{\epsilon + \gamma}\mathcal{R}_1\big)$ gives the formula. Hence on networks, unlike homogeneous mixing, the SIRS and SIR thresholds differ. Approximating edges by $[XY] \approx n[X][Y]$ (first-order closure) instead loses the network structure and reduces the model to the mean-field SIRS with transmission $n\beta$. For nonnegative edge counts and $[S]>0$, the first degree identity gives $0\le[SI]/[S]\le n$. As $[S]$ tends to zero within this constraint, $[SS]$ and $[SI]$ also tend to zero, so the products with $[SI]/[S]$ tend to zero.
 
 ## Sources
 
-- H. Jardón-Kojakhmetov, C. Kuehn, A. Pugliese, M. Sensi, "A geometric analysis of the SIRS epidemiological model on a homogeneous network", Journal of Mathematical Biology (2021), equations (1)–(10), Lemma 1, Proposition 1 with equations (11)–(12), Remark 2, Lemma 2 and Proposition 4 with equation (31), <https://doi.org/10.1007/s00285-021-01664-5>.
+- H. Jardón-Kojakhmetov, C. Kuehn, A. Pugliese, M. Sensi, "A geometric analysis of the SIRS epidemiological model on a homogeneous network", Journal of Mathematical Biology (2021), equations (1)–(10), Lemma 1, Proposition 1 with equations (11)–(12), Remark 2 and Proposition 4 with equation (31), <https://doi.org/10.1007/s00285-021-01664-5>.
