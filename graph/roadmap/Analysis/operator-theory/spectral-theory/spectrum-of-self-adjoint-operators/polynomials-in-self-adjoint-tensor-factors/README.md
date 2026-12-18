@@ -11,3 +11,5 @@ These pages cover polynomial operators on distinct Hilbert tensor factors, their
 - [Compactly supported functions form a core for real multiplication](compact-support-core-for-multiplication.md)
 - [Product multiplication model for a real tensor polynomial](tensor-polynomial-multiplication-model.md)
 - [Compactly supported functions lie in the tensor polynomial graph closure](compact-support-in-tensor-graph-closure.md)
+- [Spectrum of a coordinate multiplier](spectrum-of-a-coordinate-multiplier.md)
+- [Inverse multiplier outside the closed polynomial image](tensor-polynomial-inverse-multiplier.md)
