@@ -1,0 +1,44 @@
+# Satisfiability of global truncated-ReLU GNNs is undecidable over undirected graphs
+
+No multi-stack machine decides whether a given $n$-GNN in the class $\mathrm{BGTrReLU}$ accepts at least one vertex of some finite nonempty undirected $n$-graph. The edge relation must be symmetric. Loops are allowed.
+
+The $n$ colors are arbitrary vertex subsets. Each vertex starts with its vector of color indicators. A layer adds four rational matrix products and a rational bias, then applies $q\mapsto\min(1,\max(0,q))$ entrywise. The four inputs are the previous features of the vertex itself, the sums over its out- and in-neighbors separately, and the sum over all vertices (global readout). Empty sums are zero. No matrix is required to be nonzero. The vertex is accepted if its first final feature is at least $1/2$.
+
+Use the following coding convention for the network description, with the standard primitive recursive product and list encodings:
+
+$$
+\mathbb N\times\mathbb N\times\operatorname{List}(\mathbb N)\times\operatorname{List}(\mathbb N)\times\operatorname{List}(\mathbb Z\times\mathbb N).
+$$
+
+The fields are the color count $n$, depth $L$, widths $d_0=n,\ldots,d_L$, $L$ activation codes (all $1$ for truncated ReLU), and the concatenated layer data. Depth and all widths are positive and may vary. For $\ell=1,\ldots,L$ list the $d_\ell\times d_{\ell-1}$ self, outgoing, incoming and global matrices in that order, row by row, then the bias of length $d_\ell$. Encode each rational by its reduced numerator and positive denominator. Reject malformed inputs. The graph is not part of the input.
+
+## Depends on
+
+- [Aggregate-combine graph neural networks](aggregate-combine-graph-neural-networks.md)
+- [NGraph](ngraph.md)
+- [GNN](gnn.md)
+- [Semantics](semantics.md)
+- [Computable Activation](computable-activation.md)
+- [Std Activation](std-activation.md)
+- [Eval](eval.md)
+- [Truncated Re LU](truncated-re-lu.md)
+- [Description](description.md)
+- [Matrix Code](matrix-code.md)
+- [Rat Code](rat-code.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+## Proof depends on
+
+- [Finite satisfiability with global Presburger counts is undecidable](finite-satisfiability-of-modal-presburger-counts.md)
+- [Modal formulas with local and global Presburger counts](modal-presburger-counts.md)
+- [Truncated-ReLU GNNs express modal formulas with global Presburger counts](modal-presburger-formulas-in-truncated-relu-gnns.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+
+## Expansion
+
+Make the reduction from finite satisfiability of $\mathrm{MP}^2$ on undirected graphs explicit on codes. Check that the translation preserves the existence of an accepted vertex, including how to handle an empty color vocabulary when the input width must be positive, and give a rejecting output for invalid codes.
+
+## Sources
+
+- M. Benedikt, C.-H. Lu, B. Motik and T. Tan, [*Decidability of Graph Neural Networks via Logical Characterizations*](https://doi.org/10.4230/LIPIcs.ICALP.2024.127), ICALP 2024, LIPIcs 297, article 127, §2, Definitions 1–5 and 14 (model and decision problem); §3.1, Theorem 26 (translation), §3.2, Lemma 31 and §3.3, Theorems 37 and 38, pp. 127:10–12 (the same simple equation reduction is indicated for symmetric graphs).
+- M. Benedikt, C.-H. Lu and T. Tan, [*Decidability of Graph Neural Networks via Logical Characterizations*](https://arxiv.org/abs/2404.18151v4), arXiv:2404.18151v4 (2025), an unrefereed preprint of the journal version, cited for proof details only and settling nothing on this page: Appendix A.2, Lemma A.4 and Theorems A.5 and A.6 (symmetric witnesses).
