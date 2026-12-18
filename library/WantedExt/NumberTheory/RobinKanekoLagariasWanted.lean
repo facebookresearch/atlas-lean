@@ -151,25 +151,6 @@ public theorem_wanted prod_succ_div_prime_le (k j : ℕ) (hj : 1 ≤ j) (hjk : j
         exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
           5 / log (Nat.nth Nat.Prime k))
 
-/-- **Explicit bound for a product over the first primes with one prime omitted.** Let $p_\ell$ be
-the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B$ the Meissel–Mertens constant.
-For natural numbers $k \ge 6$ and $j$ with $1 \le j \le k + 1$, put
-$U = (k+1)(\log(k+1) + \log \log(k+1))$ and $L = (k+1)(\log(k+1) + \log \log(k+1) - 1)$. Then
-
-$$\prod_{1 \le \ell \le k+1,\ \ell \ne j} \frac{p_\ell + 1}{p_\ell} <
-\log U \cdot \exp\Bigl(B - \frac{1}{p_j} + \frac{5}{\log L}\Bigr).$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 3
-(`integers-2026-A86-lem-3`). -/
-public theorem_wanted prod_succ_div_prime_lt_bound (k j : ℕ) (hk : 6 ≤ k) (hj : 1 ≤ j)
-    (hjk : j ≤ k + 1) :
-    ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-        ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) + 1) / Nat.nth Nat.Prime (ℓ - 1) <
-      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
-        exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
-          5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1)))
-
 /-- **Eventual bound for $C(k)B(k)$ by an explicit logarithm.** Let $p_\ell$ denote the $\ell$-th
 prime ($p_1 = 2$), $\log$ the natural logarithm, $\gamma$ the Euler–Mascheroni constant and $c_1$
 the Meissel–Mertens constant. For $j \in \{1, 2, 3\}$ and $k \in \mathbb{N}$ put
@@ -193,7 +174,6 @@ public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul (j : �
         exp eulerMascheroniConstant *
           log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
             log (Nat.nth Nat.Prime (j - 1)))
-
 
 end
 
