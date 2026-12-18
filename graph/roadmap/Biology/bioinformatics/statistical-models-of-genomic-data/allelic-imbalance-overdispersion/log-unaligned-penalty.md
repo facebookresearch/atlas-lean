@@ -1,3 +1,4 @@
 # Natural logarithm of a natural-number power
 
-For any real number $x \in \mathbb{R}$ and any natural number $n \in \mathbb{N}$, $\log(x^n) = n \log(x)$, where $\log$ is the real natural logarithm (with $\log 0 = 0$).
+Set $L(0) = 0$ and $L(t) = \ln |t|$ for $t \ne 0$. For all real $x \in \mathbb{R}$ and integers
+$n \ge 0$, $L(x^n) = n L(x)$, with $0^0 = 1$.
