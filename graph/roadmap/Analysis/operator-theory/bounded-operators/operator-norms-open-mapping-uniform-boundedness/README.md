@@ -3,6 +3,9 @@
 Bounded linear maps between normed spaces and their operator norms, norms of bilinear maps, completeness of spaces of operators and extension from dense subspaces, the open mapping and bounded inverse theorems, the Bartle–Graves theorem, uniform boundedness and the Hellinger–Toeplitz theorem.
 
 - [Operator norm of a bounded linear map](operator-norm-of-a-bounded-linear-map/README.md)
+- [Operator norm bound for a bilinear map](operator-norm-bound-for-a-bilinear-map/README.md)
+- [Completeness of the space of continuous linear maps](completeness-of-the-space-of-continuous-linear-m/README.md)
+- [A norm bound for extension from a dense range](a-norm-bound-for-extension-from-a-dense-range/README.md)
 - [Bounded extension, equivalent norms and operator convergence](bounded-extension-and-operator-convergence/README.md)
 - [Uniform boundedness principle](uniform-boundedness-principle/README.md)
 - [A symmetric linear map from a Banach space to its dual is bounded](exists-bound-of-symmetric-linear-map-to.md)
