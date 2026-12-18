@@ -4,6 +4,10 @@
 - [Relational interpretation of PDL programs](relational-interpretation-of-pdl-programs/README.md)
 - [Partial correctness and loop invariants for PDL](partial-correctness-and-loop-invariants-for-pdl/README.md)
 - [Propositional dynamic logic with parallel composition](propositional-dynamic-logic-with-parallel-compos/README.md)
+- [The acceptance concept for a one-counter language](one-counter-acceptance-concept.md)
+- [The acceptance concept marks one-counter words along paths](one-counter-path-marking.md)
+- [Self-concept satisfiability detects a common nonempty one-counter word](one-counter-intersection-reduction.md)
+- [White-bordered rectangle tiling systems](white-bordered-rectangle-tilings.md)
 
 ## Axiomatization, completeness and decidability
 

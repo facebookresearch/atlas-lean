@@ -16,15 +16,15 @@ Without Self and nominals, concept satisfiability for $\mathcal{ALC}_{vpl}$ is 2
 
 ## Proof depends on
 
-None.
+
+- [Self-concept satisfiability detects a common nonempty one-counter word](one-counter-intersection-reduction.md)
+- [White-bordered rectangle tiling systems](white-bordered-rectangle-tilings.md)
 
 ## Expansion
 
-*Part 1.* For deterministic one-counter automata $\mathcal A_1, \mathcal A_2$ the proof builds concepts $C_{\mathcal A_1}, C_{\mathcal A_2}$ such that $C_{\mathcal A_1} \sqcap C_{\mathcal A_2} \sqcap \exists x^*.(\mathit{Acc}_{\mathcal A_1} \sqcap \mathit{Acc}_{\mathcal A_2})$ is satisfiable iff $L(\mathcal A_1) \cap L(\mathcal A_2) \neq \emptyset$ (Lemma 3.4); non-emptiness of the intersection of two deterministic one-counter languages is undecidable (Valiant).
+*Part 1.* The [intersection reduction](one-counter-intersection-reduction.md) gives the satisfiability equivalence for common nonempty words, using the [acceptance concept](one-counter-acceptance-concept.md) and [path-marking lemma](one-counter-path-marking.md). The remaining prerequisites are the effective construction of the decorated visibly pushdown encodings (Lemma 3.1), closure of deterministic one-counter languages under complement, separate treatment of the empty word for unrestricted intersection non-emptiness, and Valiant's undecidability theorem for that problem.
 
-*Part 2.* The proof reduces the solvability of domino tiling systems: for a domino system $\mathcal D$ a concept $C_{\mathcal D}$ is built whose models contain a structure from which a solution of $\mathcal D$ is read off, and conversely (Lemmas 4.4, 4.11 and 4.13).
-
-A good expansion links the undecidability of non-emptiness of the intersection of deterministic one-counter languages (Valiant) and of the solvability of white-bordered rectangle tiling systems (Section 4 of the source), the variant of the tiling problem that Part 2 reduces.
+*Part 2.* The [rectangle tiling definition](white-bordered-rectangle-tilings.md) specifies the source problem, not its undecidability. The remaining steps are the undecidability of solvability for this white-bordered rectangle variant; the construction of $C_{\mathcal D}$ and its characterization by $\mathcal D$-metricobras (Lemma 4.11); the passage from a metricobra to a snake (Lemma 4.13) and from a snake to a tiling (Lemma 4.4); and the converse construction from a tiling to a snake and then to a metricobra (Lemmas 4.3 and 4.12). Together these steps yield the solvability–satisfiability equivalence of Lemma 4.14.
 
 ## Sources
 
