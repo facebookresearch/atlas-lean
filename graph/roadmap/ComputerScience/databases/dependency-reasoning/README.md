@@ -17,7 +17,7 @@
 - [Piece-wise linear sets of TGDs](piece-wise-linear-sets-of-tgds.md)
 - [Query answering over a linear order with inclusion dependencies is undecidable](owqa-linear-order-ids-undecidable.md)
 - [Query answering over transitive closure with inclusion dependencies is undecidable](tc-query-answering-with-ids-undecidable.md)
-- [Query answering over transitive relations with disjunctive inclusion dependencies is undecidable](owqa-transitive-disjunctive-ids-undecidable.md)
+- [Query answering over transitive relations with disjunctive inclusion dependencies](transitive-did-undecidability/README.md)
 - [Query answering under piece-wise linear TGDs is undecidable](query-answering-under-piece-wise-linear-tgds.md)
 - [Query answering with transitive relations, transitive closure and linear orders](query-answering-over-transitive-and-ordered-data.md)
 - [Semantic acyclicity under full tgds is undecidable](semantic-acyclicity-under-full-tgds-undecidable.md)
