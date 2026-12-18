@@ -14,4 +14,3 @@
 - [Compact spaces require no support restriction](is-iso-inclusion-of-compact-space.md)
 - [Compactly supported cohomology of a compact space](cohomology-iso-of-compact-space.md)
 - [Relative cohomology Künneth isomorphism for CW pairs](relative-cohomology-kunneth-cw-pairs.md)
-- [Cross products of mod-two cubical cohomology generators](cubical-cohomology-generator-cross-product.md)
