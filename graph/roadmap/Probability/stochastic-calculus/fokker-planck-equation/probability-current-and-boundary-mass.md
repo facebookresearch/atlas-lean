@@ -8,16 +8,25 @@ so the interior mass changes only through the currents at the ends of the interv
 
 ## Depends on
 
+
 - [Wright's stationary density solves the zero-flux equation](../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion/deriv-flux-wright-density.md)
 - [Probability current of the Poisson random field density](../../../Biology/population-genetics/diffusion-theory/poisson-random-field-model/current-prf-density.md)
 - [Fixation rate of the Poisson random field](../../../Biology/population-genetics/diffusion-theory/poisson-random-field-model/fixation-rate-of-the-poisson-random-field.md)
+- [Probability flux of a diffusion](flux.md)
 
 ## Expansion
 
-1. The current, the conservation form of the forward equation, and interior mass balance on subintervals.
-2. A separate target, not stated in the cited sources: when $0$ and $1$ are absorbing and $J(t, x)$ tends to $J(t, 1^-)$ as $x \uparrow 1$ and to $J(t, 0^+)$ as $x \downarrow 0$ uniformly for $t$ in compact intervals, with limits continuous in $t$, the mass of the fixation atom grows at rate $J(t, 1^-)$ and that of the loss atom at rate $-J(t, 0^+)$.
-3. Zero-current stationary densities as the reversible stationary solutions.
-4. Influx boundary conditions and constant nonzero currents in the Poisson random field.
+1. Use the probability-flux definition to put the one-dimensional forward equation in conservation form, $\partial_t p=-\partial_xJ$. For each closed subinterval $[c,d]\subset(0,1)$, justify differentiation under the integral and integrate the spatial derivative to obtain the mass balance $J(t,c)-J(t,d)$.
+2. For absorbing endpoints, assume the one-sided limits $J(t,0^+)$ and $J(t,1^-)$ exist uniformly on compact time intervals and are continuous in $t$. Prove separately that the fixation atom grows at rate $J(t,1^-)$ and the loss atom at rate $-J(t,0^+)$.
+3. Under appropriate boundary hypotheses, prove the characterization of reversible stationary densities by zero current, beyond the linked Wright stationary density example.
+4. The influx argument uses the integrated mutation-input density, the absorbing heat-kernel integral, and the Wright–Fisher specialization of the general boundary condition. To complete the derivation, justify the rescaled entrance-law limit and its integration in time, the time-reversal and time-change steps that give the lower-end occupation asymptotic, and the passage from time-homogeneous to time-dependent coefficients and population size. The linked Poisson random field current and fixation-rate pages cover the constant nonzero stationary current and its fixation interpretation.
+
+## Proof depends on
+
+- [Differentiation under the integral sign](integral-has-deriv-at.md)
+- [Density of the integrated mutation input](../one-dimensional-diffusions/mutation-influx-kernel-density.md)
+- [Diagonal heat-kernel integral at an absorbing endpoint](../one-dimensional-diffusions/killed-brownian-diagonal-integral.md)
+- [Wright–Fisher specialization of the influx normalization](../one-dimensional-diffusions/wright-fisher-influx-normalization.md)
 
 ## Sources
 

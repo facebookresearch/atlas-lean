@@ -10,3 +10,6 @@
 - [Threshold passages of a one-dimensional diffusion](threshold-passages-and-overshoot-free-paths.md)
 - [Brownian local time, Ray–Knight theorems, and Itô excursion theory](brownian-local-time-and-excursions/README.md)
 - [Persistence exponents, Brownian excursions, Airy area, and Feynman–Kac functionals](persistence-and-brownian-functionals/README.md)
+- [Density of the integrated mutation input](mutation-influx-kernel-density.md)
+- [Diagonal heat-kernel integral at an absorbing endpoint](killed-brownian-diagonal-integral.md)
+- [Wright–Fisher specialization of the influx normalization](wright-fisher-influx-normalization.md)
