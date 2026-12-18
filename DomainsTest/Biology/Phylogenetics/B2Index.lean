@@ -60,8 +60,7 @@ example : b2Index (rootJoin cherry none cherry none) (.inl (.inl none)) = 2 := b
 
 Root `0` with children `1` and `2`; `1` has children `3` and `4`, and `2` has the single child
 `4`, a reticulation. The walk stops at `3` with probability `1 / 4` and at `4` with probability
-`1 / 4 + 1 / 2`, and `B₂ = 2 - (3 / 4) log₂ 3`, while the sum of `p_v log₂ d⁺(v)` over the
-internal vertices is `3 / 2`. -/
+`1 / 4 + 1 / 2`, and `B₂ = 2 - (3 / 4) log₂ 3`. -/
 
 def reticulated : Digraph (Fin 5) where
   Adj i j := (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 1 ∧ j = 4) ∨
