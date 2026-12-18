@@ -4,9 +4,12 @@ Let $M$ be a commutative additive monoid. A subset of $M$ is semilinear when it 
 
 ## Idea
 
-Each component has its own starting point. From that point one adds finite sums of its generators, allowing the empty sum.
+On the natural numbers, semilinear sets are exactly those with a repeating tail: beyond some threshold, the membership pattern repeats in blocks of a fixed positive length.
 
-Source: [Mathlib, `IsSemilinearSet`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Arithmetic/Presburger/Semilinear/Defs.lean#L109 "IsSemilinearSet").
+Sources:
+
+- [Mathlib, `IsSemilinearSet`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Arithmetic/Presburger/Semilinear/Defs.lean#L109 "IsSemilinearSet").
+- [Mathlib, `Nat.isSemilinearSet_iff_ultimately_periodic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Arithmetic/Presburger/Semilinear/Defs.lean#L394 "Nat.isSemilinearSet_iff_ultimately_periodic").
 
 ## Statements
 

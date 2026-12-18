@@ -4,9 +4,14 @@ Let $A$ be a set of generators and let $R$ be any binary relation on the finite 
 
 ## Idea
 
-The relations specify pairs of words, not just pairs of letters. The quotient identifies words according to the congruence these pairs generate.
+To define a homomorphism from the presented monoid, choose images of the generators in a target monoid so that the two words in each defining relation evaluate equally; these choices determine the homomorphism uniquely.
 
-Source: [Mathlib, `PresentedMonoid`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/PresentedMonoid/Basic.lean#L40 "PresentedMonoid").
+Sources:
+
+- [Mathlib, `PresentedMonoid`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/PresentedMonoid/Basic.lean#L40 "PresentedMonoid").
+- [Mathlib, `PresentedMonoid.lift`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/PresentedMonoid/Basic.lean#L127 "PresentedMonoid.lift").
+- [Mathlib, `PresentedMonoid.lift_of`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/PresentedMonoid/Basic.lean#L136 "PresentedMonoid.lift_of").
+- [Mathlib, `PresentedMonoid.toMonoid.unique`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/PresentedMonoid/Basic.lean#L131 "PresentedMonoid.toMonoid.unique").
 
 ## Statements
 
