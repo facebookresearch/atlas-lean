@@ -1,0 +1,46 @@
+# Rényi entropy rate of order two for a Markov DNA source
+
+Let $(S_k)$ be an [order-one Markov chain](../../motifs-and-regulatory-genomics/pattern-counts-under-markov-sources/is-order-markov-chain.md) on the alphabet $\{1,2,3,4\}$ that is [ergodic](../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/is-ergodic.md) with transition matrix $Q=[q_{ij}]_{i,j\in\{1,2,3,4\}}$ under the indexing convention
+
+$$
+q_{ij}=\Pr(S_k=i\mid S_{k-1}=j),
+$$
+
+started from a [stationary distribution](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md) $\pi$ of the [row-stochastic](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md) transpose $Q^\mathsf{T}$, so $\sum_{j=1}^{4} q_{ij}\pi_j = \pi_i$ for every $i\in\{1,2,3,4\}$.
+
+Define the matrix of squared entries by
+
+$$
+\bar Q=[q_{ij}^{2}]_{i,j\in\{1,2,3,4\}},
+$$
+
+and write
+
+$$
+\rho_{\max}(\bar Q)
+=
+\max\{|\rho|:\rho\text{ is an eigenvalue of }\bar Q\}
+$$
+
+over the [eigenvalues](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md) of $\bar Q$. With $\log$ denoting the natural logarithm, the order-two Rényi entropy rate is
+
+$$
+H_2(Q)=\log\left(\frac{1}{\rho_{\max}(\bar Q)}\right).
+$$
+
+## Depends on
+
+- [Stochastic matrix](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
+- [Order-d Markov chain of letters](../../motifs-and-regulatory-genomics/pattern-counts-under-markov-sources/is-order-markov-chain.md)
+- [Stationary distribution](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [Ergodic finite Markov chain](../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/is-ergodic.md)
+- [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- A. S. Motahari, G. Bresler and D. N. C. Tse, *Information theory of DNA shotgun sequencing*, IEEE Transactions on Information Theory 59 (2013), 6273–6289. <https://doi.org/10.1109/TIT.2013.2270273>
+- Open copy: arXiv:1203.6233, Section 3.1. <https://arxiv.org/abs/1203.6233>
