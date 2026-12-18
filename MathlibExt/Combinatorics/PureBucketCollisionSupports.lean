@@ -78,22 +78,21 @@ theorem reconstruct {I K : Type*} [Fintype K] [DecidableEq K] (p : I → K → �
       rw [column o k ho] at h; exact pos_of_mul_pos_right h (pos k).le
     · intro incl o h; obtain ⟨k,a,b⟩ := (hit i o).mp h; exact (hit j o).mpr ⟨k,incl k a,b⟩
   have single i k (hi : pure i k) t : 0 < p i t ↔ t=k := by rw [hi]; split_ifs <;> simp_all
+  -- A nonnegative normalized row below a row pure at `k` in `le` is pure at `k`.
+  have pure_of_le_pure a b k (hb : pure b k) (hab : le a b) : pure a k := by
+    have support t (h : 0 < p a t) : t = k := (single b k hb t).mp ((order a b).mp hab t h)
+    have off t (ht : t ≠ k) := ((nn a t).eq_of_not_lt (mt (support t) ht)).symm
+    have atBucket := (Fintype.sum_eq_single k off).symm.trans (norm a)
+    intro t; by_cases ht : t = k <;> simp [ht, atBucket, off]
   refine ⟨order,?_,?_,?_⟩
   · intro i; constructor
     · intro minimal; obtain ⟨k,pk⟩ : ∃ k,0 < p i k := by
         by_contra! h; have z k := (h k).antisymm (nn i k); have n := norm i; simp [z] at n
       obtain ⟨o,ho⟩ := anchors k
       have back : le o i := (order o i).mpr (fun t h ↦ (single o k ho t).mp h ▸ pk)
-      have off t (ne : t≠k) : p i t=0 := by
-        apply le_antisymm _ (nn i t); by_contra! h
-        exact ne ((single o k ho t).mp ((order i o).mp (minimal o back) t h))
-      have val := (sum_eq_single k (fun t _ ht ↦ off t ht) (by simp)).symm.trans (norm i)
-      exact ⟨k,fun t ↦ by by_cases eq : t=k <;> simp [eq,val,off]⟩
+      exact ⟨k,pure_of_le_pure i o k ho (minimal o back)⟩
     · rintro ⟨k,hi⟩ j le'; apply (order i j).mpr; intro t pt; obtain rfl := (single i k hi t).mp pt
-      have off u (ne : u≠t) : p j u=0 := by
-        apply le_antisymm _ (nn j u); by_contra! h
-        exact ne ((single i t hi u).mp ((order j i).mp le' u h))
-      have v := (sum_eq_single t (fun u _ hu ↦ off u hu) (by simp)).symm.trans (norm j); linarith
+      simp [pure_of_le_pure j i t hi le' t]
   · intro i j k l hi hj; rw [order]; simp_rw [single i k hi,single j l hj]; simp
   · intro i k hi; have d : G i i=e k := by rw [column i k hi,hi]; simp
     exact ⟨d,fun j ↦ by rw [column i k hi,d,mul_div_cancel_left₀ _ (pos k).ne']⟩
