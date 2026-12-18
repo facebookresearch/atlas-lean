@@ -263,24 +263,74 @@ theorem exists_bsc_unit (φ : F ≃+ (Fin t → ZMod 2)) (ht : 0 < t) (p : unitI
     field_simp
     linarith only [htwo]
 
+private theorem exists_unit_zero (φ : F ≃+ (Fin t → ZMod 2)) (T : Finset (W t)) (h0 : 0 ∈ T)
+    (hT : T.card < 2 ^ t) : ∃ u : Fˣ, u ∉ competitors φ T 0 := by
+  by_contra! h
+  let D := competitors φ T 0
+  have wit (u : D) : ∃ d : F, d ≠ 0 ∧ 0 - wozencraftEncode φ u.val d ∈ T :=
+    (mem_filter.mp u.property).2
+  choose d hd ht using wit
+  have hne (u : D) : 0 - wozencraftEncode φ u.val (d u) ≠ 0 := by
+    rw [zero_sub, neg_ne_zero]; intro h
+    exact hd u ((wozencraftEncode_eq_iff φ).mp
+      (h.trans (map_zero (wozencraftEncode φ u.val)).symm)).1
+  let f (u : D) : T.erase 0 :=
+    ⟨0 - wozencraftEncode φ u.val (d u), mem_erase.mpr ⟨hne u, ht u⟩⟩
+  have inj : Function.Injective f := by
+    intro u v he
+    have h := sub_right_inj.mp (show 0 - wozencraftEncode φ u.val (d u) =
+      0 - wozencraftEncode φ v.val (d v) from congrArg Subtype.val he)
+    exact Subtype.ext (((wozencraftEncode_eq_iff φ).mp h).2.resolve_left (hd u))
+  have h1 := Fintype.card_le_of_injective f inj
+  have hD : D = univ := eq_univ_of_forall h
+  have hq : Fintype.card F = 2 ^ t := by simpa [ZMod.card] using Fintype.card_congr φ.toEquiv
+  have hu : Fintype.card D = 2 ^ t - 1 := by
+    rw [Fintype.card_coe, hD, card_univ, Fintype.card_units, hq]
+  rw [hu, Fintype.card_coe, card_erase_of_mem h0] at h1
+  have : 0 < T.card := card_pos.mpr ⟨0, h0⟩
+  omega
+
+private theorem zero_noise_risk (φ : F ≃+ (Fin t → ZMod 2)) (T : Finset (W t)) (h0 : 0 ∈ T)
+    (u : Fˣ) (hu : u ∉ competitors φ T 0) (p : unitInterval) (a : F) :
+    (bscMeasure (t + t) p p.2.1 p.2.2).real
+      {z | decode φ u T (wozencraftEncode φ u a + z) ≠ some a} ≤ 1 - (1 - (p : ℝ)) ^ (t + t) := by
+  classical
+  let ν := bscMeasure (t + t) p p.2.1 p.2.2
+  let _ : IsProbabilityMeasure ν := by dsimp [ν, bscMeasure]; infer_instance
+  have hsub : {z | decode φ u T (wozencraftEncode φ u a + z) ≠ some a} ⊆ ({0} : Set (W t))ᶜ := by
+    intro z hz h; rw [Set.mem_singleton_iff] at h; subst h
+    exact hz ((decode_correct_iff φ u T 0 a).mpr ⟨h0, hu⟩)
+  have h0m : ν.real {0} = (1 - (p : ℝ)) ^ (t + t) := by
+    dsimp [ν, bscMeasure]
+    rw [measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
+    have hi (i : Fin (t + t)) : ((bernoulliMeasure (1 : ZMod 2) 0 p) {(0 : W t) i}).toReal =
+        1 - (p : ℝ) := by
+      rw [← measureReal_def]
+      exact bernoulliMeasure_real_apply_of_notMem_of_mem _ (measurableSet_singleton _)
+        (by simp) (by simp)
+    simp only [hi, prod_const, card_univ, Fintype.card_fin]
+  calc ν.real _ ≤ ν.real ({0} : Set (W t))ᶜ := measureReal_mono hsub
+    _ = _ := by rw [probReal_compl_eq_one_sub (measurableSet_singleton _), h0m]
+
 open Filter Topology
 
-/-- **Exponential maximal error at the Wozencraft half-rate threshold.** Fix BSC crossover
+omit [DecidableEq F] in
+/-- **Exponential maximal error below the Wozencraft half-rate threshold.** Fix BSC crossover
 $0\le p<1/2$ with binary entropy in bits strictly below $1/2$. There are a radius fraction
-$p<r<1/2$, a constant $\gamma>0$, and $N$ depending only on $p$ such that, for each $t\ge N$
-and each additive labeling of a finite field by $t$ bits, one multiplier yields $2^t$ distinct
-words of length $2t$. For that multiplier the same typical-noise decoder has error at most
-$\exp(-\gamma t)$ for every transmitted message. No statement at the threshold or for other
-rates is made.
+$p<r<1/2$ and a constant $\gamma>0$, depending only on $p$, such that for every $t$ and every
+additive labeling of a finite field by $t$ bits, some multiplier yields $2^t$ distinct words of
+length $2t$, and for that multiplier the typical-noise decoder over the Hamming ball of radius
+$\lfloor 2tr\rfloor$ has error at most $\exp(-\gamma t)$ for every transmitted message.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196. The exercise asks for a multiplier
-and a decoder with error at most 2^(−γt) at every t below the half-rate threshold. Here the
-typical-noise decoder gives exp(−γt) for every sufficiently large t and every message. -/
-theorem eventually_reliable (p : unitInterval) (hp : (p : ℝ) < 1 / 2)
+version of August 26, 2025, §10.5, Exercise 10.5, p. 196, asks for every crossover
+$p<H^{-1}(1/2)$, a $\gamma>0$ such that for every $t$ some multiplier and decoder have error at
+most $2^{-\gamma t}$ for every message. The error is stated here with base $e$, which is
+equivalent, and the decoder is the typical-noise decoder above. -/
+theorem reliable (p : unitInterval) (hp : (p : ℝ) < 1 / 2)
     (hH : binEntropy p / log 2 < 1 / 2) :
-    ∃ r ∈ Set.Ioo (p : ℝ) (1 / 2), ∃ γ : ℝ, 0 < γ ∧ ∃ N : ℕ, ∀ t ≥ N,
+    ∃ r ∈ Set.Ioo (p : ℝ) (1 / 2), ∃ γ : ℝ, 0 < γ ∧ ∀ t : ℕ,
       ∀ (F : Type*) [Field F] [Fintype F] [DecidableEq F] (φ : F ≃+ (Fin t → ZMod 2)),
       ∃ u : Fˣ, (univ.image (wozencraftEncode φ u)).card = 2 ^ t ∧ ∀ a : F,
         (bscMeasure (t + t) p p.2.1 p.2.2).real
@@ -291,17 +341,26 @@ theorem eventually_reliable (p : unitInterval) (hp : (p : ℝ) < 1 / 2)
   obtain ⟨r,hpr,hr,hrH⟩ := ((gt_mem_nhds hp).and hcont).exists_gt
   let c := min (4 * (r - p) ^ 2) (log 2 - 2 * binEntropy r)
   have hc : 0 < c := lt_min (by positivity [sub_pos.mpr hpr]) (by linarith)
-  obtain ⟨N,hN⟩ := exists_nat_gt (log 3 / (c / 2))
-  refine ⟨r, ⟨hpr,hr⟩, c / 2, half_pos hc, max N 1, fun t ht F _ _ _ φ ↦ ?_⟩
-  obtain ⟨u,hu⟩ := exists_bsc_unit φ (lt_of_lt_of_le Nat.zero_lt_one (le_of_max_le_right ht))
-    p hpr hr.le
-  have hinj : Function.Injective (wozencraftEncode φ u) := fun _ _ h ↦
-    ((wozencraftEncode_eq_iff φ).mp h).1
-  refine ⟨u, ?_, fun a ↦ (hu a).trans ?_⟩
-  · rw [card_image_of_injective _ hinj, card_univ]
-    simpa [ZMod.card] using Fintype.card_congr φ.toEquiv
-  · have hlen := (div_lt_iff₀ (half_pos hc)).mp
-      (hN.trans_le (Nat.cast_le.mpr (le_of_max_le_left ht)))
+  obtain ⟨N₀,hN⟩ := exists_nat_gt (log 3 / (c / 2))
+  let N := max N₀ 1
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast le_max_right N₀ 1
+  have hp1 : 0 < 1 - (p : ℝ) := by linarith
+  let m := max (1 - (1 - (p : ℝ)) ^ (N + N)) (1 / 2)
+  have hm0 : 0 < m := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
+  have hm1 : m < 1 := max_lt (by linarith [pow_pos hp1 (N + N)]) (by norm_num)
+  let γ := min (c / 2) (-log m / N)
+  have hγ : 0 < γ :=
+    lt_min (half_pos hc) (div_pos (neg_pos.mpr (log_neg hm0 hm1)) (by linarith))
+  refine ⟨r, ⟨hpr,hr⟩, γ, hγ, fun t F _ _ _ φ ↦ ?_⟩
+  have hq : Fintype.card F = 2 ^ t := by simpa [ZMod.card] using Fintype.card_congr φ.toEquiv
+  have hcard (u : Fˣ) : (univ.image (wozencraftEncode φ u)).card = 2 ^ t := by
+    rw [card_image_of_injective _ fun _ _ h ↦ ((wozencraftEncode_eq_iff φ).mp h).1, card_univ, hq]
+  by_cases htN : N ≤ t
+  · obtain ⟨u,hu⟩ := exists_bsc_unit φ (lt_of_lt_of_le Nat.zero_lt_one (le_of_max_le_right htN))
+      p hpr hr.le
+    refine ⟨u, hcard u, fun a ↦ (hu a).trans ?_⟩
+    have hlen := (div_lt_iff₀ (half_pos hc)).mp
+      (hN.trans_le (Nat.cast_le.mpr (le_of_max_le_left htN)))
     have hc₁ : c ≤ 4 * (r - p) ^ 2 := min_le_left ..
     have hc₂ : c ≤ log 2 - 2 * binEntropy r := min_le_right ..
     have e₁ : exp (-4 * (r - p) ^ 2 * t) ≤ exp (-c * t) := exp_le_exp.mpr (by
@@ -311,6 +370,38 @@ theorem eventually_reliable (p : unitInterval) (hp : (p : ℝ) < 1 / 2)
     have h3 : 3 ≤ exp (t * (c / 2)) := (log_lt_iff_lt_exp (by norm_num)).mp hlen |>.le
     calc _ ≤ 3 * exp (-c * t) := by linarith only [e₁,e₂]
          _ ≤ exp (t * (c / 2)) * exp (-c * t) := mul_le_mul_of_nonneg_right h3 (exp_pos _).le
-         _ = _ := by rw [← exp_add]; congr 1; ring
+         _ = exp (-(c / 2) * t) := by rw [← exp_add]; congr 1; ring
+         _ ≤ _ := exp_le_exp.mpr (mul_le_mul_of_nonneg_right
+              (neg_le_neg (min_le_left _ _)) (Nat.cast_nonneg t))
+  · replace htN := not_le.mp htN
+    have ht : 0 < t := by
+      rcases Nat.eq_zero_or_pos t with rfl | h
+      · exact absurd hq (Fintype.one_lt_card (α := F)).ne'
+      · exact h
+    let T := Hamming.ball (0 : W t) ⌊r * (t + t : ℕ)⌋₊
+    have h0 : (0 : W t) ∈ T := Hamming.mem_ball.mpr (by simp)
+    have hV : (T.card : ℝ) ≤ exp ((t + t : ℕ) * binEntropy r) := by
+      have hw := MathlibExt.InformationTheory.HammingBallVolume.sum_choose_mul_pow_le_exp
+        (q := 2) (n := t + t) (by decide) (p.2.1.trans hpr.le) (by norm_num; exact hr.le)
+        (Nat.floor_le (mul_nonneg (p.2.1.trans hpr.le) (Nat.cast_nonneg (t + t))))
+      simpa [T, ZMod.card] using hw
+    have hT : T.card < 2 ^ t := by
+      have ht' : (0 : ℝ) < t := Nat.cast_pos.mpr ht
+      have : exp ((t + t : ℕ) * binEntropy r) < 2 ^ t := by
+        rw [← exp_log (by norm_num : (0 : ℝ) < 2), ← exp_nat_mul]
+        exact exp_lt_exp.mpr (by push_cast; nlinarith)
+      exact_mod_cast hV.trans_lt this
+    obtain ⟨u, hu⟩ := exists_unit_zero φ T h0 hT
+    refine ⟨u, hcard u, fun a ↦ (zero_noise_risk φ T h0 u hu p a).trans ?_⟩
+    have hNt : (t : ℝ) ≤ N := by exact_mod_cast htN.le
+    calc 1 - (1 - (p : ℝ)) ^ (t + t) ≤ 1 - (1 - (p : ℝ)) ^ (N + N) := by
+          gcongr 1 - ?_
+          exact pow_le_pow_of_le_one hp1.le (by linarith [p.2.1]) (by omega)
+      _ ≤ m := le_max_left _ _
+      _ = exp (-(-log m / N) * N) := by
+          rw [neg_mul, div_mul_cancel₀ _ (by linarith), neg_neg, exp_log hm0]
+      _ ≤ exp (-γ * N) := exp_le_exp.mpr (mul_le_mul_of_nonneg_right
+          (neg_le_neg (min_le_right _ _)) (by linarith))
+      _ ≤ exp (-γ * t) := exp_le_exp.mpr (by nlinarith)
 
 end Cslib.CodingTheory.WozencraftChannelReliability
