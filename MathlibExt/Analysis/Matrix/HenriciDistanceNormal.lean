@@ -129,8 +129,12 @@ Source: stated in T. Needham and C. Shonkwiler, *Geometric approaches to matrix 
 and graph balancing*, Forum of Mathematics, Sigma 13 (2025), e149
 (https://doi.org/10.1017/fms.2025.10105), read in arXiv:2405.06190v2, Proposition 2.1, p. 4
 (https://arxiv.org/pdf/2405.06190v2#page=4), attributing the distance bound to Henrici. Their
-fourth-root formula for the infimum is equivalent to the fourth-power distance bound; the
-isospectral witness and the empty case are derived here. -/
+fourth-root formula for the infimum is equivalent to the fourth-power distance bound. The
+isospectral form is Henrici's Theorem 1, in P. Henrici, *Bounds for iterates, inverses, spectral
+variation and fields of values of non-normal matrices*, Numer. Math. 4 (1962), 24–40 (not read;
+unverified), stated as Theorem 2.5 of S. L. Lee, *A sharp upper bound for departure from
+normality*, ORNL/TM-12426 (1993), §2 (not read; unverified): for a Schur form
+$U^*AU=\Lambda+T$ it bounds $\|T\|_F=\|A-U\Lambda U^*\|_F$. The empty case is derived here. -/
 public theorem exists_normal_henrici_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
     ∃ N : Matrix (Fin n) (Fin n) ℂ, IsStarNormal N ∧ N.charpoly = A.charpoly ∧
       ‖A - N‖ ^ 4 ≤ ((n : ℝ) ^ 3 - n) / 12 * ‖A * star A - star A * A‖ ^ 2 := by
