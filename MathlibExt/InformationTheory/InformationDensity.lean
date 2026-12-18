@@ -90,9 +90,8 @@ measure on $X \times Y$ with respect to which $P_X P_Y$ is absolutely continuous
 real number. Then for $P$-almost every $(x, y)$ the information density of $P$ with respect to
 $\mu$, in base $b$, is the real number
 $$\ln \frac{dP}{d(P_X P_Y)}(x, y) \Big/ \ln b,$$
-where $\frac{dP}{d(P_X P_Y)}$ is the Radon–Nikodym derivative of $P$ with respect to $P_X P_Y$. In
-particular, any two such measures $\mu$ give information densities that agree $P$-almost
-everywhere.
+where $\frac{dP}{d(P_X P_Y)}$ is the Radon–Nikodym derivative of $P$ with respect to $P_X P_Y$,
+with $\ln b$ read as $\ln |b|$ for $b < 0$ and the quotient read as $0$ when $\ln b = 0$.
 
 Source: derived here. [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
 (§18.1, p. 351)][polyanskiy2024itbook] states the case of a joint distribution $P$ with
