@@ -12,6 +12,7 @@ public import CSLibExt.Computability.Automata.Pomset.Automaton
 public import CSLibExt.Computability.Automata.Pomset.Grammar
 public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsExpressionOfWellNested
 public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsGrammarOfFinitePa
+public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsFinitePaOfGrammar
 
 /-!
 # Correspondences for pomset languages
@@ -35,10 +36,5 @@ supported PA. -/
 public theorem_wanted exists_wellNested_of_expression {α : Type u} [Finite α] (e : Expr α) :
     ∃ (Q : Type u) (A : PA Q α) (t : A.Terminals) (q : Q),
       A.WellNested t ∧ A.FinitelySupported t.sink ∧ A.language q = e.denote
-
-/-- Theorem 6.1, grammar to automaton: every finite context-free pomset grammar is recognized
-at some state of an unrestricted finite PA. -/
-public theorem_wanted exists_finite_pa_of_grammar {α N : Type*} [Finite α] [Finite N]
-    (G : Grammar N α) : ∃ (n : ℕ) (A : PA (Fin n) α) (q : Fin n), A.language q = G.language
 
 end Cslib.Pomset
