@@ -11,7 +11,6 @@ Let $p>3$ be prime with $p\equiv1\pmod 4$ and let $E$ be an elliptic curve over 
 
 - [Possible traces of $y^2=x^3+ax$](traces-for-x-cubed-plus-ax.md) with $a=1$.
 - [A representation of $p$ by two squares](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-split-prime-sq-add-sq.md)
-- [Hasse bound](../hasse-bound/hasse-bound.md)
 - [Supersingularity and divisibility of the Frobenius trace](../hasse-invariant-and-the-legendre-curve/supersingular-iff-frobenius-trace-divisible.md)
 - [Change of variables for equal $j$-invariants](../weierstrass-curves/variable-change-from-equal-j.md)
 - [Variable changes give additive equivalences on points](../weierstrass-curves/variable-change-add-equiv.md)

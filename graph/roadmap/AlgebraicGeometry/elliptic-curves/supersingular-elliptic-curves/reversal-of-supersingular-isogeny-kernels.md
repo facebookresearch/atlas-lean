@@ -23,7 +23,7 @@ The assignment $H\mapsto\ker\widehat\varphi$ gives a well-defined bijection from
 - [Automorphisms of supersingular curves when $p\equiv1\pmod{12}$](automorphisms-of-supersingular-curves-mod-twelve.md)
 - [Frobenius factorization and separability in degree prime to $p$](../isogenies-of-elliptic-curves/frobenius-factorization-of-an-isogeny.md)
 - [Kernel order and separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
-- [Negation and biduality for dual isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
+- [Uniqueness and degree of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md), applied to $-\varphi$ and to $\widehat\varphi$.
 
 ## Sources
 
