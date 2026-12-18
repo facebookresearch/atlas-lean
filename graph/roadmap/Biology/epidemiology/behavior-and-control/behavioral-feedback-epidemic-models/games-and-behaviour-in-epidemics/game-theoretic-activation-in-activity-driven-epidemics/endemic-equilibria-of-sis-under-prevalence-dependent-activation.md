@@ -17,7 +17,7 @@ $$
 
 **The source's claims beyond the statement above.**
 
-Hota, Sneh and Gupta, homogeneous-degree proposition (Proposition 4.6 of arXiv:2011.00445v2), items 2 and 3 (its mathematics typeset here): "if $\delta < \beta d$ and $x^*_d := 1 - \frac{\delta}{\beta d} \le \frac{1}{L\beta d}$, then there are two equilibrium points, $0$ and $x^*_d$; furthermore, $x^*_d$ is stable with domain of attraction $(0, 1]$", and "if $\delta < \beta d$ and $x^*_d > \frac{1}{L\beta d}$, then $\frac{1}{L\beta d}$ acts as a sliding surface for $x_d(k)$ for $x_d(0) \in (0, 1]$". The discussion after it adds that "$x_d(k)$ oscillates around the threshold $\frac{1}{L\beta d}$". The source defines no notion of stability, and its proof (Appendix A.3.1) shows convergence to $x^*_d$ from $(0,1]$ and, for item 3, monotonicity on each side of the threshold. Read as Lyapunov stability, as printed, the claim of item 2 fails when $x^*_d = \frac{1}{L\beta d}$ (see the Expansion).
+The source defines no notion of stability, and its proof (Appendix A.3.1) shows convergence to $x^*_d$ from $(0,1]$ and, for item 3, monotonicity on each side of the threshold. Read as Lyapunov stability, as printed, the claim of item 2 fails when $x^*_d = \frac{1}{L\beta d}$ (see the Expansion).
 
 ## Depends on
 

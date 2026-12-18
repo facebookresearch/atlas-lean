@@ -21,16 +21,6 @@ sheaf, in Mathlib's convention for the class of a short exact sequence
    $\varphi(p \cdot m) = \varphi(p) \cdot \alpha(m)$, the image of $[P]$ under the map
    $\operatorname{Ext}^1(R, M) \to \operatorname{Ext}^1(R, M')$ induced by $\alpha$ is $[P']$.
 
-Item 3 contains item 1 ($\alpha$ the identity) and item 2 ($\alpha = s^{-1}$ and $\varphi$ the
-identity of $P$, from $P$ to $P^s$). Each follows from the naturality of extension classes, for the
-morphism of short exact sequences $E_P \to E_{P'}$ induced by $\varphi$.
-
-## Depends on
-
-- [The extension attached to a torsor](extension-attached-to-a-torsor.md), for the extension $E_P$
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md), for morphisms of
-  torsors and the twist
-
 ## Sources
 
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit
