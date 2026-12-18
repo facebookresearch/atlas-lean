@@ -120,9 +120,11 @@ conditional expected log score among probability forecasts positive on every
 outcome of positive predictive mass.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part VI, Exercise VI.10(e), p. 665, asks to show the displayed Bayes
-estimator under KL loss for a uniform prior on supports of fixed size. Evidence positivity
-and the support-aware expected log-score comparison are proved here.
+of August 16, 2024, Part VI, Exercise VI.10(e), p. 665, asks to show that, for a uniform prior
+on supports of fixed size, the Bayes estimator under KL loss is the displayed posterior
+predictive law; being this Bayes estimator means maximizing the conditional expected log
+score. Evidence positivity is derived here, as is the restriction to forecasts positive
+wherever the predictive mass is positive.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem hidden_support_bayes_predictor {k n s : ℕ} (x : Fin n → Fin k)
     (hs : 0 < s) (hsk : s < k) (hobs : (univ.image x).card ≤ s) :
