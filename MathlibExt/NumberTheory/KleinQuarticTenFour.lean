@@ -67,17 +67,15 @@ private lemma irrKlein : Irreducible (X^4-10*X^2+4 : ℚ[X]) := by
         (by simpa using congrArg (Int.castRingHom (ZMod 8)) odd)
   simpa [f] using (IsPrimitive.Int.irreducible_iff_irreducible_map_cast hm.isPrimitive).mp hirr
 
-/-- **A quartic with split cubic resolvent and Klein four Galois group.**
+/-- **A quartic with Klein four Galois group.**
 For $f=X^4-10X^2+4$ and any complex root $\alpha$, the simple field $\mathbb Q(\alpha)$
 splits $f$, which is irreducible over $\mathbb Q$. Its Galois group is a Klein four group.
-Its pair-product resolvent is $X^3+10X^2-16X-160=(X+10)(X+4)(X-4)$.
 
-Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), version 5.10, Example 4.12, p. 51, with the resolvent convention of Lemma 4.9, p. 50. The root coordinates and mod-eight irreducibility check are derived here. -/
+Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), version 5.10, Example 4.12, p. 51. The splitting of $f$ in $\mathbb Q(\alpha)$, via the roots $\pm\alpha, \pm 2/\alpha$, and the mod-eight irreducibility check are derived here. -/
 public theorem klein_quartic_ten_four_splitting {α : ℂ} (hα : α ^ 4 - 10 * α ^ 2 + 4 = 0) :
     let f : ℚ[X] := X ^ 4 - 10 * X ^ 2 + 4
     let K := ℚ⟮α⟯
-    Irreducible f ∧ f.IsSplittingField ℚ K ∧ IsKleinFour (K ≃ₐ[ℚ] K) ∧
-      (X^3+10*X^2-16*X-160 : ℚ[X]) = (X+10)*(X+4)*(X-4) := by
+    Irreducible f ∧ f.IsSplittingField ℚ K ∧ IsKleinFour (K ≃ₐ[ℚ] K) := by
   classical
   intro f K
   let x : K := AdjoinSimple.gen ℚ α
@@ -128,6 +126,6 @@ public theorem klein_quartic_ten_four_splitting {α : ℂ} (hα : α ^ 4 - 10 * 
       rw [he,pow_one] at A B; exact A.trans B.symm⟩
     have one : Nat.card (K ≃ₐ[ℚ] K)=1 := Nat.card_of_subsingleton 1
     omega
-  exact ⟨irrKlein,sf,⟨card,((Nat.dvd_prime Nat.prime_two).mp dv).resolve_left ne⟩,by ring⟩
+  exact ⟨irrKlein,sf,⟨card,((Nat.dvd_prime Nat.prime_two).mp dv).resolve_left ne⟩⟩
 
 end IntermediateField
