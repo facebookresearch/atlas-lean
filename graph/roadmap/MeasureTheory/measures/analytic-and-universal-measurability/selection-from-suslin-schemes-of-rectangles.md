@@ -32,8 +32,15 @@ The steps from Fremlin 421G and 423N are listed under `## Expansion`.
 
 ## Expansion
 
-Separate projection of cylinder schemes (421G) from selection by nested cylinders for closed sections in Baire space (423N(a)). Then treat the extra branch coordinate in 423N(b) and the pullback along a continuous surjection in 423N(c).
+- In 423N(a) let $Y=\mathbb N^{\mathbb N}$, let $I_s$ be the cylinder of extensions of a finite prefix $s$ (with $I_\varnothing=Y$), and put $\mathcal R=\{C\times I_s:C\in\mathcal C,\ |s|\ge1\}$. For closed $F\subseteq Y$ establish the prefix description
+
+$$
+F=\bigcap_{k\ge1}\ \bigcup_{\substack{s\in\mathbb N^k\\I_s\cap F\ne\varnothing}}I_s.
+$$
+
+- For each prefix $t$, restrict the scheme for $W$ to $X\times I_t$ by replacing each closed target factor $F$ by $F\cap I_t$. Use the prefix description and countable unions and intersections (421E) to place $C\times(F\cap I_t)$ in $\mathbf A[\mathcal R]$, including the empty case since $\varnothing\in\mathcal C$. Use idempotence (421D) to place the entire restricted relation in $\mathbf A[\mathcal R]$.
+- Apply 421G to project each restricted relation onto $X$ before selecting by nested cylinders for closed sections in 423N(a). Then treat the extra branch coordinate in 423N(b) and the pullback along a continuous surjection in 423N(c).
 
 ## Sources
 
-- D. H. Fremlin, *Measure Theory*, vol. 4, chapter 42 (PDF of 1 May 2025), [421A–B, pp. 1–2](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=1) (Suslin schemes), [423A, p. 19](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=19) (analytic spaces) and [423N, pp. 24–25](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=24) (projection and selection, with the factors exchanged). The hypothesis on the empty set is the one in [421G, p. 5](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=5), used in 423N(a).
+- D. H. Fremlin, *Measure Theory*, vol. 4, chapter 42 (PDF of 1 May 2025), [421A–B, pp. 1–2](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=1) (Suslin schemes), [421D–E, pp. 3–4](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=3) (idempotence and closure under countable unions and intersections), [423A, p. 19](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=19) (analytic spaces) and [423N, pp. 24–25](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=24) (projection and selection, with the factors exchanged). The hypothesis on the empty set is the one in [421G, p. 5](https://www1.essex.ac.uk/maths/people/fremlin/chap42.pdf#page=5), used in 423N(a).
