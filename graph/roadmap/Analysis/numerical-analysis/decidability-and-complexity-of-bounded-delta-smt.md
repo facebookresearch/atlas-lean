@@ -5,29 +5,24 @@ reals.
 
 ## Expansion
 
-A sound expansion has separate pages for:
+1. **δ-decidability.** The finite-net lemma supplies correctness once a suitable net and rational evaluations are available. Establish the effective construction, including computable uniform moduli on the closed rational boxes, and state the full bounded existential δ-decision theorem for finite Type-2 computable signatures and every positive rational δ. Account for the inclusion of exp, sin, and computable solution maps of Lipschitz initial-value problems, with solutions defined throughout the required domains.
+2. **Complexity.** Uniform boundedness specifies the input class. Establish the polynomial bound on sample descriptions and the oracle evaluation step giving the $\mathsf{NP}^{\mathsf C}$ upper bound for $\mathsf P\subseteq\mathsf C\subseteq\mathsf{PSPACE}$. Give the $\mathsf{NP}$ upper bound for polynomial-time functions and the hardness reduction for signatures that can encode Boolean satisfiability, such as real arithmetic with exp and sin. Give the $\mathsf{PSPACE}$ upper bound for the Lipschitz ODE setting over compact domains and the hardness argument for a signature attaining it. Provide separate bounds for formulas with quantifier alternation.
+3. **Contrast.** Supply a proof of undecidability of exact, unrestricted satisfiability over real arithmetic expanded by sine. Section 1 states the contrast and cites prior work without proving it.
+4. **Interval constraint propagation.** The pruning page specifies contraction, consistency with the interval enclosure, and preservation of exact zeros. Establish termination and the δ-completeness characterization for conjunctive bounded formulas at a suitable precision $\varepsilon>0$ for each rational $\delta>0$, with the branching and stopping assumptions explicit. Distinguish sufficiency from the scope of the necessity argument: the source gives counterexamples showing that dropping any one condition can invalidate the guarantee. Establish the extension to DPLL with ICP by Boolean abstraction and theory checks on conjunctions.
 
-1. **δ-decidability.** For finite signatures of Type-2 computable functions that are total on the bounded domains used
-   (including $\exp$, $\sin$ and solutions of Lipschitz ODEs with existence assumed on the domain), the bounded
-   existential δ-SMT problem is decidable by a δ-complete procedure, for every rational $\delta > 0$.
-2. **Complexity.** If all functions in a finite signature $F$ are in a Type-2 complexity class $\mathsf{C}$ with
-   $\mathsf{P} \subseteq \mathsf{C} \subseteq \mathsf{PSPACE}$, the δ-SMT problem for a uniformly bounded class (all variable
-   bounds inside one fixed interval $[l, u]$, every atom $f(x) = 0$ with $f \in F$) is in $\mathsf{NP}^{\mathsf{C}}$; it is
-   $\mathsf{NP}$-complete for polynomial-time computable functions such as $+$, $\times$, $\exp$, $\sin$, and
-   $\mathsf{PSPACE}$-complete for Lipschitz-continuous ODEs over compact domains. Formulas with quantifier alternation
-   have their own bounds.
-3. **Contrast.** Exact satisfiability over the reals with $\sin$ is undecidable.
-4. **Interval constraint propagation.** For every rational $\delta > 0$ there is $\varepsilon > 0$ such that ICP with
-   precision $\varepsilon$ is δ-complete on conjunctive bounded formulas if and only if its pruning operator is
-   well-defined; the source's analysis of DPLL⟨ICP⟩ rests on this.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Turing machine.
+**Statement prerequisite:** A standalone definition of a Turing machine. The Type-2 computability page describes access to a function oracle but does not supply that standalone definition.
 
 ## Depends on
 
+
 - [delta-weakening and delta-complete decision procedures](delta-weakening-and-delta-complete-decision-procedures.md)
+- [Type-2 computable real functions](type-two-computable-real-functions.md)
+- [Uniformly bounded existential SMT classes](uniformly-bounded-existential-smt-classes.md)
+- [Well-defined equality pruning on bounded boxes](well-defined-equality-pruning.md)
+
+## Proof depends on
+
+- [Correctness of the finite-net test for bounded delta-SMT](bounded-delta-smt-finite-net-test.md)
 
 ## Sources
 

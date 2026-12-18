@@ -73,6 +73,10 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Output data for a $k$-step method](linear-multistep-data.md)
 - [Certified interval results](real-arithmetic-result.md)
 - [Adjoint formula for an implicitly defined output](adjoint-gradient-eq.md)
+- [Type-2 computable real functions](type-two-computable-real-functions.md)
+- [Correctness of the finite-net test for bounded delta-SMT](bounded-delta-smt-finite-net-test.md)
+- [Uniformly bounded existential SMT classes](uniformly-bounded-existential-smt-classes.md)
+- [Well-defined equality pruning on bounded boxes](well-defined-equality-pruning.md)
 
 ## Related topics
 
