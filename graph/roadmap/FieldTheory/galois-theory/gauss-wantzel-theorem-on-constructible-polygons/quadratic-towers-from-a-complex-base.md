@@ -26,6 +26,13 @@ with $z\in F_n$. A tower with no extension steps is allowed. It is the base $F$,
 
 Construction from all points of $F$ needs straightedge-and-compass construction from an infinite set of initial points, which [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-constructions/straightedge-and-compass-closure.md) does not yet cover; see [The field of points constructible from prescribed initial data](construction-field-from-initial-points.md).
 
+- Prove that every extension $K'/K$ of subfields of $\mathbb C$ with $[K':K]=2$ is $K'=K(\sqrt a)$ for some $a\in K$ (Lipman, 2009, p. 2, Remark 1).
+- Prove that the points constructible from $F$ form the smallest subfield of $\mathbb C$ containing $F$ that is closed under complex conjugation and square roots ([The field of points constructible from prescribed initial data](construction-field-from-initial-points.md)).
+- Prove that if a subfield $K$ of $\mathbb C$ is contained in the set of points constructible from $F$ and $[K':K]=2$, then $K'$ is contained in that set too (Lipman, 2009, p. 2, proof of Theorem 2).
+- Prove that if $\overline F=F$, then the set $G$ of points lying in some quadratic tower over $F$ is closed under complex conjugation (Lipman, 2009, p. 2, proof of Theorem 2).
+- Prove that $G$ is a subfield of $\mathbb C$ (Lipman, 2009, p. 2, proof of Theorem 2).
+- Prove that $G$ is closed under square roots (Lipman, 2009, p. 2, proof of Theorem 2).
+
 ## Sources
 
 - Joseph Lipman, *Notes and Exercises on Constructibility*, Purdue MA 553, Fall 2009, PDF dated 9 November 2009, <https://www.math.purdue.edu/~jlipman/553-F09/constructibility-notes.pdf>, p. 2, Theorem 2, Remark 1 and the proof of the theorem; the conjugation hypothesis is on the starting field.
