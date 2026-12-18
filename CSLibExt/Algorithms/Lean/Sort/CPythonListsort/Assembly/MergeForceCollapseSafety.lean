@@ -130,55 +130,48 @@ private theorem pendingRunRead_safe (state : MergeState κ ν) (index : Nat)
       AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
       AccessEvent.TempPayloadLive]
 
+/-- With at least three pending runs, the selector succeeds and returns the
+lower pair index `size - 3` when the length of run `size - 3` is signed-less
+than the length of run `size - 1`, and the top pair index `size - 2`
+otherwise. -/
+private theorem forceCollapseIndexTraced_result_of_three (state : MergeState κ ν)
+    (hthree : 2 < state.pending.size) :
+    (forceCollapseIndexTraced? state).result =
+      some (if state.pending[state.pending.size - 2 - 1].len.slt
+          state.pending[state.pending.size - 2 + 1].len then
+        state.pending.size - 2 - 1 else state.pending.size - 2) := by
+  have hmany : 1 < state.pending.size := by omega
+  have hpositive : 0 < state.pending.size - 2 := by omega
+  unfold forceCollapseIndexTraced?
+  simp only [hmany, hpositive, ↓reduceIte]
+  rw [TraceResult.bind_result_of_eq_some _ _ _
+    (pendingRunRead_result_of_bounds state (state.pending.size - 2 - 1)
+      (by omega))]
+  change Option.map _ _ = _
+  rw [pendingRunRead_result_of_bounds state (state.pending.size - 2 + 1)
+    (by omega)]
+  rfl
+
 /-- Erasing the selector trace recovers the reviewed transcription exactly. -/
 @[simp]
 theorem erase_forceCollapseIndexTraced (state : MergeState κ ν) :
     (forceCollapseIndexTraced? state).erase = forceCollapseIndex? state := by
-  unfold forceCollapseIndexTraced? forceCollapseIndex?
-  by_cases hmany : 1 < state.pending.size
-  · simp only [hmany, if_true]
-    let i := state.pending.size - 2
-    by_cases hpositive : 0 < i
-    · have hlower : i - 1 < state.pending.size := by omega
-      have hupper : i + 1 < state.pending.size := by
-        dsimp [i]
-        omega
-      let previous := state.pending[i - 1]
-      let following := state.pending[i + 1]
-      have hprevious : state.pending[i - 1]? = some previous :=
-        Array.getElem?_eq_getElem hlower
-      have hfollowing : state.pending[i + 1]? = some following :=
-        Array.getElem?_eq_getElem hupper
-      have hpositive' : 0 < state.pending.size - 2 := by
-        simpa [i] using hpositive
-      rw [if_pos hpositive']
-      simp only [TraceResult.erase_bind, TraceResult.erase_pendingRunRead]
-      have hlowerNonnegative : 0 ≤ Int.ofNat (i - 1) := Int.natCast_nonneg _
-      rw [if_pos hlowerNonnegative]
-      have hlowerToNat : (Int.ofNat (i - 1)).toNat = i - 1 := rfl
-      rw [hlowerToNat, hprevious]
-      rw [if_pos hpositive']
-      simp only [Option.bind_some, TraceResult.erase_map,
-        TraceResult.erase_pendingRunRead]
-      have hupperNonnegative :
-          0 ≤ Int.ofNat (state.pending.size - 2 + 1) := Int.natCast_nonneg _
-      rw [if_pos hupperNonnegative]
-      have hupperToNat :
-          (Int.ofNat (state.pending.size - 2 + 1)).toNat =
-            state.pending.size - 2 + 1 := rfl
-      rw [hupperToNat]
-      have hfollowing' :
-          state.pending[state.pending.size - 2 + 1]? = some following := by
-        simpa [i] using hfollowing
-      rw [hfollowing']
-      simp only [Option.map_some]
-      by_cases hcomparison : previous.len.slt following.len <;>
-        simp [hcomparison]
-    · have hnotThree : ¬2 < state.pending.size := by
-        dsimp [i] at hpositive
-        omega
-      simp [hnotThree]
-  · simp [hmany, TraceResult.erase_failure]
+  by_cases hthree : 2 < state.pending.size
+  · have hmany : 1 < state.pending.size := by omega
+    have hpositive : 0 < state.pending.size - 2 := by omega
+    have hlower : state.pending.size - 2 - 1 < state.pending.size := by omega
+    have hupper : state.pending.size - 2 + 1 < state.pending.size := by omega
+    change (forceCollapseIndexTraced? state).result = _
+    rw [forceCollapseIndexTraced_result_of_three state hthree]
+    unfold forceCollapseIndex?
+    simp only [hmany, hpositive, ↓reduceIte]
+    rw [Array.getElem?_eq_getElem hlower, Array.getElem?_eq_getElem hupper]
+    split_ifs with hcomparison <;> simp [hcomparison]
+  · unfold forceCollapseIndexTraced? forceCollapseIndex?
+    by_cases hmany : 1 < state.pending.size
+    · have hpositive : ¬0 < state.pending.size - 2 := by omega
+      simp [hmany, hpositive]
+    · simp [hmany, TraceResult.erase_failure]
 
 /-- The neighboring-length selector performs ordinary pending-stack reads but
 never emits a merge-memory lifecycle boundary. -/
@@ -224,20 +217,16 @@ theorem forceCollapseIndexTraced_safe (state : MergeState κ ν)
       (i + 2 = state.pending.size ∨ i + 3 = state.pending.size) := by
   let topPair := state.pending.size - 2
   by_cases hpositive : 0 < topPair
-  · have hlower : topPair - 1 < state.pending.size := by omega
-    have hupper : topPair + 1 < state.pending.size := by
-      dsimp [topPair]
+  · have hthree : 2 < state.pending.size := by
+      dsimp [topPair] at hpositive
       omega
+    have hlower : topPair - 1 < state.pending.size := by omega
+    have hupper : topPair + 1 < state.pending.size := by omega
     let previous := state.pending[topPair - 1]
-    let following := state.pending[topPair + 1]
     have hprevious :
         (TraceResult.pendingRunRead? state
           (Int.ofNat (topPair - 1))).result = some previous :=
       pendingRunRead_result_of_bounds state _ hlower
-    have hfollowing :
-        (TraceResult.pendingRunRead? state
-          (Int.ofNat (topPair + 1))).result = some following :=
-      pendingRunRead_result_of_bounds state _ hupper
     have hpreviousSafe := pendingRunRead_safe state (topPair - 1) hlower
     have hfollowingSafe := pendingRunRead_safe state (topPair + 1) hupper
     have hselectorSafe : MovementTraceSafe
@@ -249,31 +238,12 @@ theorem forceCollapseIndexTraced_safe (state : MergeState κ ν)
                 else topPair) := by
       apply MovementTraceSafe.bind _ _ previous hprevious hpreviousSafe
       exact MovementTraceSafe.map _ _ hfollowingSafe
-    by_cases hlowerChosen : previous.len.slt following.len
-    · refine ⟨topPair - 1, ?_, ?_, erase_forceCollapseIndexTraced state, ?_⟩
-      · unfold forceCollapseIndexTraced?
-        simp only [hmany, hpositive, if_true, topPair]
-        rw [TraceResult.bind_result_of_eq_some _ _ previous hprevious]
-        change Option.map _ _ = _
-        rw [hfollowing]
-        simp [hlowerChosen]
-      · simpa [forceCollapseIndexTraced?, hmany, hpositive, topPair] using
-          hselectorSafe
-      · right
-        dsimp [topPair]
-        omega
-    · refine ⟨topPair, ?_, ?_, erase_forceCollapseIndexTraced state, ?_⟩
-      · unfold forceCollapseIndexTraced?
-        simp only [hmany, hpositive, if_true, topPair]
-        rw [TraceResult.bind_result_of_eq_some _ _ previous hprevious]
-        change Option.map _ _ = _
-        rw [hfollowing]
-        simp [hlowerChosen]
-      · simpa [forceCollapseIndexTraced?, hmany, hpositive, topPair] using
-          hselectorSafe
-      · left
-        dsimp [topPair]
-        omega
+    refine ⟨if previous.len.slt state.pending[topPair + 1].len then topPair - 1
+        else topPair, forceCollapseIndexTraced_result_of_three state hthree, ?_,
+      erase_forceCollapseIndexTraced state, ?_⟩
+    · simpa [forceCollapseIndexTraced?, hmany, hpositive, topPair] using
+        hselectorSafe
+    · split_ifs <;> omega
   · have htopPair : topPair = 0 := by omega
     have hsize : state.pending.size = 2 := by
       dsimp [topPair] at hpositive

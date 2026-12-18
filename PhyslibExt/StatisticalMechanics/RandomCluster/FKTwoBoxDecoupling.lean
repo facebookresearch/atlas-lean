@@ -424,8 +424,7 @@ lemma ftb_freeIV_isErgodic_of_farBoxProductDom {p : ℝ} (hp : 0 < p) (hp1 : p <
   rw [abs_of_nonneg (by linarith)]
   linarith
 
-lemma ftb_farBoxProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
-    [MeasurableSingletonClass (ConfigSpace (Sym2 (Site d)))] :
+lemma ftb_farBoxProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     ftb_FarBoxProductDom hp hp1
       (fun _ => (Measure.dirac (fun _ : Sym2 (Site d) => true)))
       (Measure.dirac (fun _ : Sym2 (Site d) => true)) := by
@@ -434,8 +433,7 @@ lemma ftb_farBoxProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
   intro T hT T' hT'
   simp [Measure.real, fmu_multiOpen, hδ.le]
 
-lemma ftb_finiteBoxDisjointProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
-    [MeasurableSingletonClass (ConfigSpace (Sym2 (Site d)))] :
+lemma ftb_finiteBoxDisjointProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     ftb_FiniteBoxDisjointProductDom hp hp1
       (fun _ => (Measure.dirac (fun _ : Sym2 (Site d) => true))) := by
   intro P N

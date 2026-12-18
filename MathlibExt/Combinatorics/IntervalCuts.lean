@@ -142,13 +142,8 @@ theorem self_mem_of_mem_blocksIn {B : Finset (Fin (n + 1))} {G : Finset (Fin n)}
     (hi : i ∈ B) : i ∈ B.filter (Uncut G i) := by
   simp [hi, uncut_refl]
 
--- The blocks within `B` are the parts of a finpartition of `B`: the next five facts are
--- Mathlib's `Finpartition.le`, `nonempty_of_mem_parts`, `eq_of_mem_parts`, `disjoint` and
--- `exists_mem` for it.
-theorem subset_of_mem_blocksIn {B C : Finset (Fin (n + 1))} {G : Finset (Fin n)}
-    (hC : C ∈ blocksIn B G) : C ⊆ B :=
-  (Finpartition.ofSetSetoid (uncutSetoid G) B).le hC
-
+-- The blocks within `B` are the parts of a finpartition of `B`: the next four facts are
+-- Mathlib's `nonempty_of_mem_parts`, `eq_of_mem_parts`, `disjoint` and `exists_mem` for it.
 theorem nonempty_of_mem_blocksIn {B C : Finset (Fin (n + 1))} {G : Finset (Fin n)}
     (hC : C ∈ blocksIn B G) : C.Nonempty :=
   (Finpartition.ofSetSetoid (uncutSetoid G) B).nonempty_of_mem_parts hC
@@ -203,8 +198,9 @@ theorem pairwiseDisjoint_blocksIn_blocks (H H' : Finset (Fin n)) :
   rw [Function.onFun, disjoint_left]
   intro C hC hC'
   obtain ⟨i, hi⟩ := nonempty_of_mem_blocksIn hC
-  exact hne (eq_of_mem_blocksIn hB hB' (subset_of_mem_blocksIn hC hi)
-    (subset_of_mem_blocksIn hC' hi))
+  exact hne (eq_of_mem_blocksIn hB hB'
+    ((Finpartition.ofSetSetoid (uncutSetoid H') B).le hC hi)
+    ((Finpartition.ofSetSetoid (uncutSetoid H') B').le hC' hi))
 
 /-- **Products over refined blocks.** If `H ⊆ H'`, a product over the blocks of `H'` is the product,
 over the blocks `B` of `H`, of the products over the blocks into which `H'` cuts `B`. -/
@@ -277,7 +273,7 @@ theorem innerCuts_subset_of_mem_blocksIn {B C : Finset (Fin (n + 1))} {F : Finse
     (hC : C ∈ blocksIn B F) : innerCuts C ⊆ innerCuts B \ F := by
   intro k hk
   simp only [innerCuts, mem_filter, mem_univ, true_and, mem_sdiff] at hk ⊢
-  have hCB := subset_of_mem_blocksIn hC
+  have hCB : C ⊆ B := (Finpartition.ofSetSetoid (uncutSetoid F) B).le hC
   refine ⟨⟨hCB hk.1, hCB hk.2⟩, fun hkF => ?_⟩
   obtain ⟨i, -, rfl⟩ := mem_blocksIn.1 hC
   simp only [mem_filter] at hk

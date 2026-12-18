@@ -467,7 +467,7 @@ theorem fixed_point_fir_error_bound (s w m : ℕ) (hw : 1 ≤ w)
     exact h2
   rw [heq]
   have hb := OrderedDotProductError.orderedDotProduct_error_bound m h dh0 x dx0 dp0 da0
-    δ δ δ 0 hδ hδ hδ le_rfl hdx' hdh' hdp' hda'
+    δ δ δ 0 hδ hdx' hdh' hdp' hda'
   rw [mul_zero, add_zero] at hb
   exact hb
 

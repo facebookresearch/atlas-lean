@@ -220,20 +220,21 @@ private theorem comp_pow_half_eq_neg_one_of {p : ℕ} [Fact p.Prime] (x : (ZMod 
     exact (Nat.not_even_iff_odd.mpr hmodd) (even_iff_two_dvd.mpr h2m)
   · exact h1
 
+/-- If `a` has exact 2-level `j` (`2 ^ j ∣ a` and `¬ 2 ^ (j + 1) ∣ a`), then
+`a = 2 ^ j * o` with `o` odd. -/
+private theorem two_level_cofactor_odd {a j : ℕ} (h : 2 ^ j ∣ a ∧ ¬ 2 ^ (j + 1) ∣ a) :
+    ∃ o, a = 2 ^ j * o ∧ Odd o := by
+  have hfin : FiniteMultiplicity (2 : ℕ) a := ⟨j, h.2⟩
+  have hmult : multiplicity (2 : ℕ) a = j := hfin.multiplicity_eq_iff.mpr h
+  obtain ⟨o, ho, hndvd⟩ := hfin.exists_eq_pow_mul_and_not_dvd
+  rw [hmult] at ho
+  exact ⟨o, ho, Nat.not_even_iff_odd.mp (fun he => hndvd (even_iff_two_dvd.mp he))⟩
+
 /-- If `a` has exact 2-level `j` and `2 ^ (j+1) ∣ a * c`, then `2 ∣ c`. -/
 private theorem two_dvd_cofactor {a c j : ℕ}
     (h : 2 ^ j ∣ a ∧ ¬ 2 ^ (j + 1) ∣ a)
     (hd : 2 ^ (j + 1) ∣ a * c) : 2 ∣ c := by
-  obtain ⟨o, ho⟩ := h.1
-  have hoodd : Odd o := by
-    by_contra hcon
-    rcases Nat.even_or_odd o with hevo | hoo
-    · obtain ⟨t, ht⟩ := even_iff_two_dvd.mp hevo
-      have hcon' : 2 ^ (j + 1) ∣ a := by
-        rw [pow_succ, ho, ht]
-        exact mul_dvd_mul_left (2 ^ j) (dvd_mul_right 2 t)
-      exact absurd hcon' h.2
-    · exact absurd hoo hcon
+  obtain ⟨o, ho, hoodd⟩ := two_level_cofactor_odd h
   have hd2 : 2 ^ j * 2 ∣ 2 ^ j * (o * c) := by
     have hd' : 2 ^ j * 2 ∣ 2 ^ j * o * c := by
       rw [pow_succ, ho] at hd
@@ -249,6 +250,30 @@ private theorem two_dvd_cofactor {a c j : ℕ}
   · exact even_iff_two_dvd.mp hevc
   · exfalso
     exact (Nat.not_even_iff_odd.mpr (hoodd.mul hoc')) hev
+
+/-- If `a ≠ 0` has exact 2-level `j1` and `b ≠ 0` has exact 2-level `j2`, then
+`lcm a b / a` is odd iff `j2 ≤ j1`. -/
+private theorem odd_lcm_div_iff_level_le {a b j1 j2 : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
+    (h1 : 2 ^ j1 ∣ a ∧ ¬ 2 ^ (j1 + 1) ∣ a) (h2 : 2 ^ j2 ∣ b ∧ ¬ 2 ^ (j2 + 1) ∣ b) :
+    Odd (Nat.lcm a b / a) ↔ j2 ≤ j1 := by
+  have hm : Nat.lcm a b = a * (Nat.lcm a b / a) :=
+    (Nat.mul_div_cancel' (Nat.dvd_lcm_left a b)).symm
+  constructor
+  · intro hodd
+    by_contra hlt
+    have hdvd : 2 ^ (j1 + 1) ∣ a * (Nat.lcm a b / a) := by
+      rw [← hm]
+      exact (pow_dvd_pow 2 (by omega : j1 + 1 ≤ j2)).trans (h2.1.trans (Nat.dvd_lcm_right a b))
+    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (two_dvd_cofactor h1 hdvd))
+  · intro hle
+    by_contra heven
+    have h2m : 2 ∣ Nat.lcm a b / a := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp heven)
+    have hdvd : 2 ^ (j1 + 1) ∣ Nat.lcm a b := by
+      rw [pow_succ, hm]
+      exact mul_dvd_mul h1.1 h2m
+    rcases (two_pow_dvd_lcm_iff ha hb).mp hdvd with h | h
+    · exact h1.2 h
+    · exact h2.2 ((pow_dvd_pow 2 (by omega : j2 + 1 ≤ j1 + 1)).trans h)
 
 /-- A pair is bad iff the exact 2-levels of the component orders agree. -/
 private theorem bad_iff_levels_eq {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
@@ -274,43 +299,17 @@ private theorem bad_iff_levels_eq {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
       have h2r2 : ¬ 2 ∣ r2 := fun hd => h2r (dvd_trans hd (Nat.dvd_lcm_right _ _))
       have j1eq : j1 = 0 := by
         by_contra hj
-        have hpos : 0 < j1 := Nat.pos_of_ne_zero hj
-        have hd : 2 ∣ r1 := by
-          calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
-          _ ∣ 2 ^ j1 := pow_dvd_pow 2 hpos
-          _ ∣ r1 := h1.1
-        exact h2r1 hd
+        exact h2r1 ((dvd_pow_self 2 hj).trans h1.1)
       have j2eq : j2 = 0 := by
         by_contra hj
-        have hpos : 0 < j2 := Nat.pos_of_ne_zero hj
-        have hd : 2 ∣ r2 := by
-          calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
-          _ ∣ 2 ^ j2 := pow_dvd_pow 2 hpos
-          _ ∣ r2 := h2.1
-        exact h2r2 hd
+        exact h2r2 ((dvd_pow_self 2 hj).trans h2.1)
       exact j1eq.trans j2eq.symm
     · have hC1 := comp_odd_of_pow_half_eq_neg_one x hm1 hne1 hx
       have hC2 := comp_odd_of_pow_half_eq_neg_one y hm2 hne2 hy
-      rcases lt_trichotomy j1 j2 with hlt | heq | hgt
-      · exfalso
-        have hle : j1 + 1 ≤ j2 := by omega
-        have h2k : 2 ^ (j1 + 1) ∣ r1 * (r / r1) := by
-          have h1' : 2 ^ (j1 + 1) ∣ 2 ^ j2 := pow_dvd_pow 2 hle
-          have h2' : (2 : ℕ) ^ j2 ∣ r := dvd_trans h2.1 (Nat.dvd_lcm_right _ _)
-          have h3 : (2 : ℕ) ^ (j1 + 1) ∣ r := dvd_trans h1' h2'
-          rwa [hm1] at h3
-        have hd2 : 2 ∣ r / r1 := two_dvd_cofactor h1 h2k
-        exact (Nat.not_even_iff_odd.mpr hC1.1) (even_iff_two_dvd.mpr hd2)
-      · exact heq
-      · exfalso
-        have hle : j2 + 1 ≤ j1 := by omega
-        have h2k : 2 ^ (j2 + 1) ∣ r2 * (r / r2) := by
-          have h1' : 2 ^ (j2 + 1) ∣ 2 ^ j1 := pow_dvd_pow 2 hle
-          have h2' : (2 : ℕ) ^ j1 ∣ r := dvd_trans h1.1 (Nat.dvd_lcm_left _ _)
-          have h3 : (2 : ℕ) ^ (j2 + 1) ∣ r := dvd_trans h1' h2'
-          rwa [hm2] at h3
-        have hd2 : 2 ∣ r / r2 := two_dvd_cofactor h2 h2k
-        exact (Nat.not_even_iff_odd.mpr hC2.1) (even_iff_two_dvd.mpr hd2)
+      have hle21 : j2 ≤ j1 := (odd_lcm_div_iff_level_le hr1 hr2 h1 h2).mp hC1.1
+      have hle12 : j1 ≤ j2 :=
+        (odd_lcm_div_iff_level_le hr2 hr1 h2 h1).mp (by rw [Nat.lcm_comm]; exact hC2.1)
+      omega
   · intro heq
     subst heq
     by_cases hj : j1 = 0
@@ -325,45 +324,14 @@ private theorem bad_iff_levels_eq {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
         · exact h2r1 (by simpa using h)
         · exact h2r2 (by simpa using h)
       exact Or.inl (Nat.not_even_iff_odd.mp (fun he => h2r (even_iff_two_dvd.mp he)))
-    · have hpos : 1 ≤ j1 := Nat.pos_of_ne_zero hj
-      have hevr1 : Even r1 := by
-        apply even_iff_two_dvd.mpr
-        calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
-        _ ∣ 2 ^ j1 := pow_dvd_pow 2 hpos
-        _ ∣ r1 := h1.1
-      have hevr2 : Even r2 := by
-        apply even_iff_two_dvd.mpr
-        calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
-        _ ∣ 2 ^ j1 := pow_dvd_pow 2 hpos
-        _ ∣ r2 := h2.1
+    · have hevr1 : Even r1 := even_iff_two_dvd.mpr ((dvd_pow_self 2 hj).trans h1.1)
+      have hevr2 : Even r2 := even_iff_two_dvd.mpr ((dvd_pow_self 2 hj).trans h2.1)
       have hevr : Even r :=
         even_iff_two_dvd.mpr (dvd_trans (even_iff_two_dvd.mp hevr1) (Nat.dvd_lcm_left _ _))
-      have hm1odd : Odd (r / r1) := by
-        by_contra hcon
-        rcases Nat.even_or_odd (r / r1) with hevm | hom
-        · have h2m : 2 ∣ r / r1 := even_iff_two_dvd.mp hevm
-          have hdvd : 2 ^ (j1 + 1) ∣ r := by
-            have hmul : 2 ^ j1 * 2 ∣ r1 * (r / r1) := mul_dvd_mul h1.1 h2m
-            rw [← pow_succ, ← hm1] at hmul
-            exact hmul
-          have := (two_pow_dvd_lcm_iff hr1 hr2).mp hdvd
-          rcases this with h | h
-          · exact absurd h h1.2
-          · exact absurd h h2.2
-        · exact absurd hom hcon
+      have hm1odd : Odd (r / r1) := (odd_lcm_div_iff_level_le hr1 hr2 h1 h2).mpr le_rfl
       have hm2odd : Odd (r / r2) := by
-        by_contra hcon
-        rcases Nat.even_or_odd (r / r2) with hevm | hom
-        · have h2m : 2 ∣ r / r2 := even_iff_two_dvd.mp hevm
-          have hdvd : 2 ^ (j1 + 1) ∣ r := by
-            have hmul : 2 ^ j1 * 2 ∣ r2 * (r / r2) := mul_dvd_mul h2.1 h2m
-            rw [← pow_succ, ← hm2] at hmul
-            exact hmul
-          have := (two_pow_dvd_lcm_iff hr1 hr2).mp hdvd
-          rcases this with h | h
-          · exact absurd h h1.2
-          · exact absurd h h2.2
-        · exact absurd hom hcon
+        rw [hrdef, Nat.lcm_comm]
+        exact (odd_lcm_div_iff_level_le hr2 hr1 h2 h1).mpr le_rfl
       have hx : x ^ (r / 2) = -1 := comp_pow_half_eq_neg_one_of x hm1 hevr hm1odd hevr1
       have hy : y ^ (r / 2) = -1 := comp_pow_half_eq_neg_one_of y hm2 hevr hm2odd hevr2
       exact Or.inr ⟨hx, hy⟩
@@ -485,16 +453,7 @@ private theorem level_card_le {p : ℕ} [Fact p.Prime] (hp : p.Prime) {s m : ℕ
         have h2e : (x ^ (2 ^ j' * m)) ^ 2 = 1 := by
           have e2 : 2 * (2 ^ j' * m) = 2 ^ (j' + 1) * m := by rw [pow_succ']; ring
           have hdvd : orderOf x ∣ 2 ^ (j' + 1) * m := by
-            obtain ⟨o, ho⟩ := hx.1
-            have ho_odd : Odd o := by
-              by_contra hcon
-              rcases Nat.even_or_odd o with hevo | hoo
-              · obtain ⟨t, ht⟩ := even_iff_two_dvd.mp hevo
-                have hcon' : 2 ^ (j' + 1 + 1) ∣ orderOf x := by
-                  rw [pow_succ, ho, ht]
-                  exact mul_dvd_mul_left (2 ^ (j' + 1)) (dvd_mul_right 2 t)
-                exact absurd hcon' hx.2
-              · exact absurd hoo hcon
+            obtain ⟨o, ho, ho_odd⟩ := two_level_cofactor_odd hx
             have ho_pred : o ∣ p - 1 :=
               dvd_trans (by rw [ho]; exact dvd_mul_left o _) (hord_dvd x)
             have hodvd : o ∣ m := odd_dvd_of_dvd_pred hpm ho_odd ho_pred

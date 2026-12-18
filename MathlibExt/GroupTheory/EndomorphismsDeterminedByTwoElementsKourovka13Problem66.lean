@@ -124,23 +124,19 @@ private lemma heisenberg_derivedSeries_two :
     intro u _ v _
     rw [MonoidHom.mem_ker, heisenberg_commutator]
     rfl
+  have hcoord : ∀ z ∈ _root_.commutator Heisenberg, z.a = 0 ∧ z.b = 0 := by
+    intro z hz
+    have h := hcomm hz
+    rw [MonoidHom.mem_ker] at h
+    have h2 : (z.a, z.b) = (0, 0) := by
+      have h3 := congrArg Multiplicative.toAdd h
+      simpa [heisAB] using h3
+    exact ⟨congrArg Prod.fst h2, congrArg Prod.snd h2⟩
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  have hx0 : x.a = 0 ∧ x.b = 0 := by
-    have h := hcomm hx
-    rw [MonoidHom.mem_ker] at h
-    have h2 : (x.a, x.b) = (0, 0) := by
-      have h3 := congrArg Multiplicative.toAdd h
-      simpa [heisAB] using h3
-    exact ⟨congrArg Prod.fst h2, congrArg Prod.snd h2⟩
-  have hy0 : y.a = 0 ∧ y.b = 0 := by
-    have h := hcomm hy
-    rw [MonoidHom.mem_ker] at h
-    have h2 : (y.a, y.b) = (0, 0) := by
-      have h3 := congrArg Multiplicative.toAdd h
-      simpa [heisAB] using h3
-    exact ⟨congrArg Prod.fst h2, congrArg Prod.snd h2⟩
+  have hx0 := hcoord x hx
+  have hy0 := hcoord y hy
   have hxy : y * x = x * y := by
     ext
     · simp [mul_a, hx0.1, hy0.1]
@@ -309,6 +305,16 @@ private lemma alphaHom_injective : Function.Injective alphaHom := by
     exact Multiplicative.toAdd.injective h2
   exact (mul_inv_eq_one).mp hxy1
 
+/-- The exponents `x` and `y` in `⁅gen 0, gen 1⁆ ^ x * ⁅gen 0, gen 2⁆ ^ y` are uniquely
+determined: equal products of this form have equal exponent pairs. -/
+private lemma commutator_exponents_inj {x y x' y' : ℤ}
+    (h : ⁅gen 0, gen 1⁆ ^ x * ⁅gen 0, gen 2⁆ ^ y = ⁅gen 0, gen 1⁆ ^ x' * ⁅gen 0, gen 2⁆ ^ y') :
+    x = x' ∧ y = y' := by
+  have hxy := alphaHom_injective (a₁ := Multiplicative.ofAdd ![x, y])
+    (a₂ := Multiplicative.ofAdd ![x', y']) h
+  have h' := congrArg Multiplicative.toAdd hxy
+  exact ⟨by simpa using congrFun h' 0, by simpa using congrFun h' 1⟩
+
 /-- The dot product of two vectors in `ℤ ^ 3`, written out in coordinates. -/
 private def dot3 (a z : Fin 3 → ℤ) : ℤ := a 0 * z 0 + a 1 * z 1 + a 2 * z 2
 
@@ -465,39 +471,15 @@ private lemma not_cyclic_of_gen (E : MetabelianThree →* MetabelianThree)
   have hsj : (d : MetabelianThree) ^ s = E (gen j) := by
     have h := congrArg (fun x : E.range => (x : MetabelianThree)) hs
     simpa using h
-  have keyi : r • u = ![K * a i, 0] := by
-    have h1 : alphaHom (Multiplicative.ofAdd (r • u)) = ⁅gen 0, gen 1⁆ ^ (K * a i) := by
-      have hpow : (alphaHom (Multiplicative.ofAdd u)) ^ r =
-          alphaHom (Multiplicative.ofAdd (r • u)) := by
-        rw [← map_zpow, ofAdd_zsmul]
-      rw [← hpow, ← hd_eq, hri, hEi]
-    have h2 : alphaHom (Multiplicative.ofAdd (r • u)) =
-        alphaHom (Multiplicative.ofAdd ![K * a i, 0]) := by
-      rw [h1]
-      simp [alphaHom_apply]
-    have h3 := alphaHom_injective h2
-    have h4 := congrArg Multiplicative.toAdd h3
-    simpa using h4
-  have keyj : s • u = ![K * a j, 1] := by
-    have h1 : alphaHom (Multiplicative.ofAdd (s • u)) =
-        ⁅gen 0, gen 1⁆ ^ (K * a j) * ⁅gen 0, gen 2⁆ ^ 1 := by
-      have hpow : (alphaHom (Multiplicative.ofAdd u)) ^ s =
-          alphaHom (Multiplicative.ofAdd (s • u)) := by
-        rw [← map_zpow, ofAdd_zsmul]
-      rw [← hpow, ← hd_eq, hsj, hEj]
-    have h2 : alphaHom (Multiplicative.ofAdd (s • u)) =
-        alphaHom (Multiplicative.ofAdd ![K * a j, 1]) := by
-      rw [h1]
-      simp [alphaHom_apply]
-    have h3 := alphaHom_injective h2
-    have h4 := congrArg Multiplicative.toAdd h3
-    simpa using h4
-  have h1i : r * u 1 = 0 := by
-    have h := congrFun keyi 1
-    simpa [Pi.smul_apply, smul_eq_mul] using h
-  have h1j : s * u 1 = 1 := by
-    have h := congrFun keyj 1
-    simpa [Pi.smul_apply, smul_eq_mul] using h
+  have hpow : ∀ n : ℤ, (d : MetabelianThree) ^ n =
+      ⁅gen 0, gen 1⁆ ^ (n * u 0) * ⁅gen 0, gen 2⁆ ^ (n * u 1) := by
+    intro n
+    rw [hd_eq, ← map_zpow, ← ofAdd_zsmul, alphaHom_apply]
+    simp
+  obtain ⟨h0i, h1i⟩ : r * u 0 = K * a i ∧ r * u 1 = 0 :=
+    commutator_exponents_inj (by rw [← hpow r, hri, hEi, zpow_zero, mul_one])
+  obtain ⟨-, h1j⟩ : s * u 0 = K * a j ∧ s * u 1 = 1 :=
+    commutator_exponents_inj (by rw [← hpow s, hsj, hEj, pow_one, zpow_one])
   have hu1 : u 1 ≠ 0 := by
     intro hz
     rw [hz, mul_zero] at h1j
@@ -505,9 +487,6 @@ private lemma not_cyclic_of_gen (E : MetabelianThree →* MetabelianThree)
   have hr0 : r = 0 := by
     have := (mul_eq_zero.mp h1i).resolve_right hu1
     exact this
-  have h0i : r * u 0 = K * a i := by
-    have h := congrFun keyi 0
-    simpa [Pi.smul_apply, smul_eq_mul] using h
   rw [hr0, zero_mul] at h0i
   exact hK (by
     have : K * a i = 0 := h0i.symm
@@ -555,25 +534,10 @@ private lemma keyLemma (g h : MetabelianThree) (a : Fin 3 → ℤ) (i j : Fin 3)
     rw [eval_gen id hf1 i, eval_gen (fun z => ![2 * z 0, z 1]) hf2 i] at hgi
     simp only [id] at hgi
     rw [hbi] at hgi
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, zpow_zero, mul_one] at hgi
-    have h2a : (2 : ℤ) * a i = a i + a i := by ring
-    rw [h2a, zpow_add] at hgi
-    have hcan : (1 : MetabelianThree) = ⁅gen 0, gen 1⁆ ^ (a i) := by
-      have h' : ⁅gen 0, gen 1⁆ ^ (a i) * (1 : MetabelianThree) =
-          ⁅gen 0, gen 1⁆ ^ (a i) * ⁅gen 0, gen 1⁆ ^ (a i) := by
-        rw [mul_one]
-        exact hgi
-      exact mul_left_cancel h'
-    have hα : alphaHom (Multiplicative.ofAdd ![a i, 0]) = 1 := by
-      simp [alphaHom_apply, hcan.symm]
-    have hinj := alphaHom_injective (show alphaHom (Multiplicative.ofAdd ![a i, 0]) =
-        alphaHom 1 from by rw [hα, map_one])
-    have h0 : ![a i, 0] = (0 : Fin 2 → ℤ) := by
-      have h := congrArg Multiplicative.toAdd hinj
-      simpa using h
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hgi
     have h0i : a i = 0 := by
-      have h' := congrFun h0 0
-      simpa using h'
+      have h := (commutator_exponents_inj hgi).1
+      omega
     exact hi h0i
   · apply not_cyclic_of_gen (endoOf a b id hf1) a i j 1 (by norm_num) hi
     · rw [eval_gen id hf1 i, hbi]

@@ -251,49 +251,44 @@ private theorem card_latCp (n : ℕ) (hn : 3 ≤ n) : (latCp n).card = 2 * n - 1
   simp only [latCp, Int.card_Icc]
   omega
 
+/-- Let $n, m, d, x, i$ be natural numbers and $c$ an integer. If $n \ge 3$, $n + 1 \le x$,
+$i \le m$, and $0 \le c \le 1$, then the point $x + id - c$ lies in the cross block
+$[x + id - n + 1, x + id]$ and is at least $n$, so it is in `latG n m d x`. -/
+private theorem add_mul_sub_mem_latG (n m d x i : ℕ) (c : ℤ) (hn : 3 ≤ n) (hx₁ : n + 1 ≤ x)
+    (hi : i < m + 1) (hc₀ : 0 ≤ c) (hc₁ : c ≤ 1) :
+    (x : ℤ) + (i : ℤ) * (d : ℤ) - c ∈ latG n m d x := by
+  have hnn : (0 : ℤ) ≤ (i : ℤ) * (d : ℤ) := by positivity
+  simp only [latG, latF, Finset.mem_filter, Finset.mem_biUnion, Finset.mem_range,
+    Finset.mem_Icc]
+  refine ⟨⟨i, hi, by omega, by omega⟩, by omega⟩
+
 private theorem latP_subset (n m d x : ℕ) (hn : 3 ≤ n) (hx₁ : n + 1 ≤ x) :
     latP m d x ⊆ latG n m d x := by
   intro p hp
   simp only [latP, Finset.mem_image, Finset.mem_range] at hp
   obtain ⟨i, hi, rfl⟩ := hp
-  have hnn : (0 : ℤ) ≤ (i : ℤ) * (d : ℤ) := by positivity
-  simp only [latG, latF, Finset.mem_filter, Finset.mem_biUnion, Finset.mem_range,
-    Finset.mem_Icc]
-  refine ⟨⟨i, hi, by omega, by omega⟩, by omega⟩
+  exact add_mul_sub_mem_latG n m d x i 1 hn hx₁ hi zero_le_one le_rfl
 
 private theorem latQ_subset (n m d x : ℕ) (hn : 3 ≤ n) (hx₁ : n + 1 ≤ x) :
     latQ m d x ⊆ latG n m d x := by
   intro p hp
   simp only [latQ, Finset.mem_image, Finset.mem_range] at hp
   obtain ⟨i, hi, rfl⟩ := hp
-  have hnn : (0 : ℤ) ≤ (i : ℤ) * (d : ℤ) := by positivity
-  simp only [latG, latF, Finset.mem_filter, Finset.mem_biUnion, Finset.mem_range,
-    Finset.mem_Icc]
-  refine ⟨⟨i, hi, by omega, by omega⟩, by omega⟩
+  simpa only [sub_zero] using add_mul_sub_mem_latG n m d x i 0 hn hx₁ hi le_rfl zero_le_one
 
 private theorem card_latP (m d x : ℕ) (hd : 2 ≤ d) : (latP m d x).card = m + 1 := by
+  have hd0 : (d : ℤ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
   have hinj : Function.Injective
-      (fun i : ℕ => (x : ℤ) + (i : ℤ) * (d : ℤ) - 1) := by
-    intro i j h
-    dsimp only at h
-    have h2 : (i : ℤ) * (d : ℤ) = (j : ℤ) * (d : ℤ) := by omega
-    have hd0 : (d : ℤ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-    have hij : (i : ℤ) = (j : ℤ) := mul_right_cancel₀ hd0 h2
-    exact_mod_cast hij
+      (fun i : ℕ => (x : ℤ) + (i : ℤ) * (d : ℤ) - 1) :=
+    (sub_left_injective (b := (1 : ℤ))).comp
+      ((add_right_injective (x : ℤ)).comp ((mul_left_injective₀ hd0).comp Nat.cast_injective))
   unfold latP
   rw [Finset.card_image_of_injective _ hinj, Finset.card_range]
 
 private theorem card_latQ (m d x : ℕ) (hd : 2 ≤ d) : (latQ m d x).card = m + 1 := by
-  have hinj : Function.Injective
-      (fun i : ℕ => (x : ℤ) + (i : ℤ) * (d : ℤ)) := by
-    intro i j h
-    dsimp only at h
-    have h2 : (i : ℤ) * (d : ℤ) = (j : ℤ) * (d : ℤ) := by omega
-    have hd0 : (d : ℤ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-    have hij : (i : ℤ) = (j : ℤ) := mul_right_cancel₀ hd0 h2
-    exact_mod_cast hij
-  unfold latQ
-  rw [Finset.card_image_of_injective _ hinj, Finset.card_range]
+  have hQP : latQ m d x = (latP m d x).image (· + 1) := by
+    simp [latP, latQ, Finset.image_image, Function.comp_def]
+  rw [hQP, Finset.card_image_of_injective _ (add_left_injective 1), card_latP m d x hd]
 
 private theorem disjoint_latP_latQ (m d x : ℕ) (hd : 2 ≤ d) :
     Disjoint (latP m d x) (latQ m d x) := by
@@ -794,6 +789,19 @@ public theorem not_isMSTDSet_union_two_ap (a b d₁ d₂ : ℝ) (m₁ m₂ : ℕ
     exact (not_congr h).mp (not_isMSTDSet_separated_ordered _ _ _ _ _ _ hd₂ hstep.le
       (Or.inl (by omega)) (by linarith))
 
+/-- For natural numbers $n \ge 1$, $m$, $s$, $p$, $q$ with $0 < p < q$, and real numbers
+$x > n - 1$ and $d = s + p/q$, the set $I_n \cup J(x, m, d)$ is not an MSTD set. -/
+private theorem not_isMSTDSet_intervalAP_real_rat_step {n m s p q : ℕ} {x d : ℝ} (hn : 1 ≤ n)
+    (hp : 0 < p) (hpq : p < q) (hd : d = s + (p : ℝ) / q) (hx : (n : ℝ) - 1 < x) :
+    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d) := by
+  have hq : 0 < q := hp.trans hpq
+  have hd₀ : 0 < d := by rw [hd]; positivity
+  have hI : realAPSet 0 (n - 1) 1 = realIntervalSet n := by
+    rw [realAPSet_zero_start_one_step, Nat.sub_add_cancel hn]
+  rw [← hI]
+  apply not_isMSTDSet_union_two_ap 0 x 1 d (n - 1) m zero_lt_one hd₀
+  simpa only [Nat.cast_sub hn, Nat.cast_one, mul_one, zero_add] using hx
+
 /-- **An interval and a later rational-step progression with an integer term are not MSTD.** Let
 $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
 number, and let $d = s + p/q$, where $s, p, q$ are natural numbers with $0 < p < q$ and
@@ -814,17 +822,7 @@ public theorem not_isMSTDSet_intervalAP_real_rat_diff_of_exists_nat (n m : ℕ) 
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d) := by
   -- Separation already suffices; keep the other hypotheses to state Lemma 12 verbatim.
   have _ := And.intro hxN (And.intro hcop (And.intro hnat hm))
-  have hd₀ : 0 < d := by
-    rw [hd]
-    have hp' : (0 : ℝ) < p := by exact_mod_cast hp
-    have hq' : (0 : ℝ) < q := by exact_mod_cast hp.trans hpq
-    exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (div_pos hp' hq')
-  have hn₁ : 1 ≤ n := by omega
-  have hI : realAPSet 0 (n - 1) 1 = realIntervalSet n := by
-    rw [realAPSet_zero_start_one_step, Nat.sub_add_cancel hn₁]
-  rw [← hI]
-  apply not_isMSTDSet_union_two_ap 0 x 1 d (n - 1) m zero_lt_one hd₀
-  simpa only [Nat.cast_sub hn₁, Nat.cast_one, mul_one, zero_add] using hx
+  exact not_isMSTDSet_intervalAP_real_rat_step (by omega) hp hpq hd hx
 
 /-- **An interval and a later progression with non-integer start and small step are not MSTD.**
 Let $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
@@ -844,13 +842,6 @@ public theorem not_isMSTDSet_intervalAP_real_rat_diff_of_le (n m : ℕ) (x d : �
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d) := by
   -- Separation suffices; the other assumptions retain the statement of Lemma 13.
   have _ := And.intro hxN (And.intro hcop (And.intro hqd hm))
-  have hq : 0 < q := hp.trans hpq
-  have hd₀ : 0 < d := by rw [hd]; positivity
-  have hn₁ : 1 ≤ n := by omega
-  have hI : realAPSet 0 (n - 1) 1 = realIntervalSet n := by
-    rw [realAPSet_zero_start_one_step, Nat.sub_add_cancel hn₁]
-  rw [← hI]
-  apply not_isMSTDSet_union_two_ap 0 x 1 d (n - 1) m zero_lt_one hd₀
-  simpa only [Nat.cast_sub hn₁, Nat.cast_one, mul_one, zero_add] using hx
+  exact not_isMSTDSet_intervalAP_real_rat_step (by omega) hp hpq hd hx
 
 end MetaMathlibExt

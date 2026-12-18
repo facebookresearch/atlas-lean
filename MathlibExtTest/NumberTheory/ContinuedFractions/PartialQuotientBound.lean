@@ -47,7 +47,7 @@ example : 1 / 6 < |(3 + Real.sqrt 2)⁻¹| ∧ 1 / 12 < |2 * (3 + Real.sqrt 2)�
     have h : (4 : ℝ) = b := by simpa [hj₀, partDen_eq_s_b hs] using hb
     exact h.ge
   have lower (x : ℤ) := one_div_partialQuotient_bound_mul_lt_abs_mul_sub hγ
-    (M := 3) (N := 0) (by decide) hq₀ hq₁ ha₀ ha (x := x) (y := 0)
+    (M := 3) (N := 0) hq₀ hq₁ ha₀ ha (x := x) (y := 0)
   constructor
   · have h := lower 1 (by decide) (by decide)
     norm_num at h ⊢

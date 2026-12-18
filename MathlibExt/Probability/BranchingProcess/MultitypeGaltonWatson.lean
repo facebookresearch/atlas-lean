@@ -173,7 +173,7 @@ theorem integral_prod_pow_offspringSum [∀ j, IsProbabilityMeasure (ν j)] (z :
   simp [genFun, Finset.prod_const]
 
 omit [Fintype ι] in
-private lemma integral_bind_of_mem_Icc [Finite ι] (m : Measure (ι → ℕ)) [IsFiniteMeasure m]
+private lemma integral_bind_of_mem_Icc [Finite ι] (m : Measure (ι → ℕ))
     (κ : (ι → ℕ) → Measure (ι → ℕ)) [∀ a, IsProbabilityMeasure (κ a)]
     {g : (ι → ℕ) → ℝ} (hg : ∀ x, g x ∈ Icc (0 : ℝ) 1) :
     ∫ x, g x ∂(m.bind κ) = ∫ a, ∫ x, g x ∂(κ a) ∂m := by
