@@ -1,3 +1,3 @@
-# Dimension Size dvd order Of
+# The order of a homomorphic image divides the order of the element
 
-The order of `u` modulo `previous` divides its full order.
+For any monoids $G$ and $H$, any monoid homomorphism $\psi : G \to H$, and any $x \in G$, the order of $\psi(x)$ divides the order of $x$.
