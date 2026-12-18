@@ -14,6 +14,7 @@ The root $\zeta_m$ is supplied at the start; $i$ is the point whose constructibi
 
 - [Standard primitive n-th root of unity $e^{2\pi i/n}$](../../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta.md), for the distinguished root $\zeta_m$.
 - [A field criterion for constructing the imaginary unit](field-criterion-for-the-imaginary-unit.md), for the starting data, allowed operations and meaning of Thalian.
+- [The bisector through a segment midpoint](../../../../Geometry/euclidean-geometry/distances-and-projections/perpendicular-bisectors/the-bisector-through-a-segment-midpoint.md), for the perpendicular bisectors among the allowed operations.
 
 ## Proof depends on
 
