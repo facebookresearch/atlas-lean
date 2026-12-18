@@ -524,19 +524,17 @@ public theorem power_dilate_congr {r p : ℕ} (hp : p.Prime) (e : ℕ)
   apply Int.modEq_iff_dvd.mpr
   exact ⟨C.coeff j, by simpa [dilate] using h⟩
 
-/-- For a prime `p` and a Laurent polynomial `P` in `r` variables with integer coefficients,
-the constant term of `P ^ p ^ e` is congruent to the constant term of `P` modulo `p`. -/
+/-- For a prime `p`, a natural number `e` and a Laurent polynomial `P` in `r` variables with
+integer coefficients, the constant term of `P ^ p ^ e` is congruent to the constant term of `P`
+modulo `p`. This is `constantTerm_pow_mul_modEq_of_laurentDeg_lt` with `R = 1`, `s = e` and
+`n = 1`, whose degree condition `laurentDeg 1 = 0 < p ^ e` always holds. -/
 public theorem coeff_zero_pow_prime_pow {r p : ℕ} (hp : p.Prime) (e : ℕ)
     (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) : (P ^ p ^ e).coeff 0 ≡ P.coeff 0 [ZMOD p] := by
-  induction e with
-  | zero => simp
-  | succ e ih =>
-    rw [pow_succ, pow_mul]
-    apply (prime_dilate_coeff hp _ 0).trans
-    convert ih using 1
-    change Finsupp.mapDomain (fun j : Fin r → ℤ => p • j) (P ^ p ^ e).coeff 0 = _
-    simpa only [smul_zero] using Finsupp.mapDomain_apply_of_injective
-      (smul_right_injective (Fin r → ℤ) hp.ne_zero) (P ^ p ^ e).coeff 0
+  have hdeg : laurentDeg (1 : AddMonoidAlgebra ℤ (Fin r → ℤ)) = 0 := by
+    simp [laurentDeg, one_def, coeff_single]
+  have h := constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P 1 e 1
+    (by rw [hdeg]; exact pow_pos hp.pos e)
+  simpa [one_def, coeff_single] using h
 
 end LaurentPowerCongruence
 
