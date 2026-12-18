@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -37,8 +38,9 @@ This module proves `maxCut_mem_NP`. A certificate for an instance `(n, E, K)` ha
   cut, so the certificate is short (`check_complete`).
 
 `checkRaw` reads the check on the raw input with the loops over frames of
-`Cslib.Complexity.PolynomialEncoding.FrameLoop`, and a finite-state scan writes one frame for each
-marked edge, which `frameCountEq` counts (`marks`).
+`Cslib.Complexity.PolynomialEncoding.FrameLoop`, and the frame transformer of
+`Cslib.Complexity.PolynomialEncoding.StreamScan` writes one frame for each marked edge, which
+`frameCountEq` counts (`marks`).
 
 Source: derived here.
 -/
@@ -47,16 +49,14 @@ namespace MetaMathlibExt.Complexity.NPComplete.MaxCut
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan polyCombinePair)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (blocks blocks_frame polyBlocks polyCombinePair)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Well-formedness through GRAPH COLORING
 
 MAXIMUM CUT has the instances and the well-formedness of GRAPH COLORING, and every graph on `n`
 vertices is `n`-colorable. So an instance `(n, E, K)` is well formed exactly when `(n, E, n)` is a
-yes-instance of GRAPH COLORING, whose certificates `gcCheck` checks. Sibling membership proofs for
-problems on the instances of GRAPH COLORING repeat this glue (`reduce`, `reduce_decode`,
-`gc_complete`, `gc_sound`), which could become one shared lemma.
+yes-instance of GRAPH COLORING, whose certificates `gcCheck` checks.
 -/
 
 -- The raw GRAPH COLORING instance `(n, E, n)` of a raw instance `(n, E, K)`.
@@ -66,27 +66,14 @@ private def reduce (x : List Bool) : List Bool :=
 private theorem polyReduce : IsPolyTime reduce :=
   polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame) polyFirstFrame)
 
--- Decoding a pair whose first field is framed.
-private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (p r : List Bool) :
-    bitDecode (α := α × β) (delimit p ++ r) =
-      (bitDecode (α := α) p).bind fun a => (bitDecode (α := β) r).map fun b => (a, b) := by
-  change (match undelimit (delimit p ++ r) with
-    | none => none
-    | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-  dsimp only
-  cases bitDecode (α := α) p <;> cases bitDecode (α := β) r <;> rfl
-
 private theorem reduce_decode {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
     (hx : bitDecode (α := MaxCutInstance) x = some (n, E, K)) :
     bitDecode (α := GraphColoring.GraphColoringInstance) (reduce x) = some (n, E, n) := by
   obtain ⟨p, r, rfl, hp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
   obtain ⟨q, t, rfl, hq, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
   simp only [reduce, firstFrame_delimit, afterFrame_delimit]
-  rw [decode_delimit_append, hp, decode_delimit_append, hq, hp]
+  simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
+    Option.bind_some, hp, hq]
   rfl
 
 private theorem length_reduce_le (x : List Bool) : (reduce x).length ≤ 2 * x.length + 2 := by
@@ -244,13 +231,10 @@ private def eqRaw (u s : List Bool) : Bool := decide (decodeNat s = decodeNat u)
 private def edgeRaw (S e b : List Bool) : Bool :=
   !(b.headD false) || (anyF eqRaw (firstFrame e) S != anyF eqRaw (afterFrame e) S)
 
--- One step of the scan `marks` at the position `0`, `1` or `2` inside the frame
--- `delimit [b] = [true, b, false]` of a mark `b`: a mark `true` writes the frame `[false]`.
-private def marksStep (q : Fin 3) (b : Bool) : Fin 3 × List Bool :=
-  if q = 0 then (1, []) else if q = 1 then (2, if b then [false] else []) else (0, [])
-
--- One frame for each mark `true` of a raw list of marks.
-private def marks : List Bool → List Bool := scan marksStep (fun _ => []) 0
+-- One frame for each mark `true` of a raw list of marks: the frame transformer writes the frame
+-- `[false]` after each frame whose last payload bit is `true`.
+private def marks : List Bool → List Bool :=
+  blocks [] (fun _ => []) (fun o => if o = some true then [false] else [])
 
 -- The check on a raw instance `x` and a raw certificate `w`.
 private def checkRaw (x w : List Bool) : Bool :=
@@ -263,9 +247,10 @@ private def checkRaw (x w : List Bool) : Bool :=
 private theorem marks_frames (B : List Bool) :
     marks (B.map fun b => delimit [b]).flatten = List.replicate (B.count true) false := by
   induction B with
-  | nil => rfl
+  | nil => simp [marks]
   | cons b B ih =>
-    cases b <;> simp_all [marks, scan, marksStep, delimit, List.replicate_succ]
+    rw [List.map_cons, List.flatten_cons, marks, blocks_frame, ← marks, ih]
+    cases b <;> simp [List.replicate_succ]
 
 private theorem bools_of_decode {y B : List Bool} (h : bitDecode (α := List Bool) y = some B) :
     y = (B.map fun b => delimit [b]).flatten := by
@@ -330,7 +315,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
       (combine (fun a b => a != b) (polyAnyF hEq ((hA.comp hF).comp hF) hF)
         (polyAnyF hEq ((hA.comp hF).comp hA) hF))
   have hBelow : IsPolyTime fun s => belowRaw (firstFrame s) (afterFrame s) := polyNatLt hA hF
-  have hMarks : IsPolyTime marks := polyScan _ _ _
+  have hMarks : IsPolyTime marks := polyBlocks _ _ _
   exact combine Bool.and (combine Bool.and (polyAllF hBelow (hX.comp hF) (hW.comp hF))
       (polyAll2 hEdge (hW.comp hF) ((hX.comp hA).comp hF) (hW.comp hA)))
     (polyFrameCountEq ((hX.comp hA).comp hA) ((hW.comp hA).comp hMarks))
