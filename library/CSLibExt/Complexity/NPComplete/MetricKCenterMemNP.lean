@@ -165,7 +165,8 @@ private def symCell (e a b : ℕ) : Bool := !decide (a = 0) || decide (b = e)
 private def symPair (ru : List ℕ) (e : ℕ) (rv : List ℕ) : Bool :=
   decide (ru.length = rv.length) && (ru.zip rv).all fun p => symCell e p.1 p.2
 
-/-- The row `ru` of `u` has an entry for every vertex `v`, and passes `symPair` with its row. -/
+/-- The row `ru` of `u` has one entry for each row of `D`, and passes `symPair` with the row `rv`
+of each vertex `v`, with `e = d(u, v)`. -/
 private def symRow (D : List (List ℕ)) (ru : List ℕ) : Bool :=
   decide (ru.length = D.length) && (ru.zip D).all fun p => symPair ru p.1 p.2
 
@@ -173,11 +174,12 @@ private def symRow (D : List (List ℕ)) (ru : List ℕ) : Bool :=
 private def sumPair (rv : List ℕ) (e : ℕ) (Tvu : List ℕ) : Bool :=
   decide (rv.length = Tvu.length) && (rv.zip Tvu).all fun p => decide (e + p.1 = p.2)
 
-/-- The sums `T_{v,·,·}` of the row `rv` of `v`. -/
+/-- With `rv` the row of `v`: `Tv` has one entry for each entry `e = d(v, u)` of `rv`, and that
+entry `T_{v,u,·}` passes `sumPair` with `e`. -/
 private def sumRow (rv : List ℕ) (Tv : List (List ℕ)) : Bool :=
   decide (rv.length = Tv.length) && (rv.zip Tv).all fun p => sumPair rv p.1 p.2
 
-/-- All the sums. -/
+/-- `T` has one entry `T_{v,·,·}` for each row `rv` of `D`, and each passes `sumRow` with `rv`. -/
 private def sumsOk (D : List (List ℕ)) (T : List (List (List ℕ))) : Bool :=
   decide (D.length = T.length) && (D.zip T).all fun p => sumRow p.1 p.2
 
@@ -185,7 +187,8 @@ private def sumsOk (D : List (List ℕ)) (T : List (List (List ℕ))) : Bool :=
 private def lePair (ru Tvu : List ℕ) : Bool :=
   decide (ru.length = Tvu.length) && (ru.zip Tvu).all fun p => decide (p.1 ≤ p.2)
 
-/-- `d(u, w) ≤ T_{v,u,w}` for every `u` and `w`. -/
+/-- With `Tv = T_{v,·,·}`: `Tv` has one entry for each row of `D`, and `d(u, w) ≤ T_{v,u,w}` for
+every `u` and `w`. -/
 private def leRow (D : List (List ℕ)) (Tv : List (List ℕ)) : Bool :=
   decide (D.length = Tv.length) && (D.zip Tv).all fun p => lePair p.1 p.2
 
@@ -193,7 +196,7 @@ private def leRow (D : List (List ℕ)) (Tv : List (List ℕ)) : Bool :=
 private def assignCell (F : List ℕ) (B a : ℕ) (r : List ℕ) : Bool :=
   F.any (fun f => decide (a = f)) && decide (r.getD a 0 ≤ B)
 
-/-- Every vertex, with row `r`, has a center `a` in `A` that passes `assignCell`. -/
+/-- `A` has one entry `a` for each row `r` of `D`, and each such pair passes `assignCell`. -/
 private def assignOk (F : List ℕ) (B : ℕ) (A : List ℕ) (D : List (List ℕ)) : Bool :=
   decide (A.length = D.length) && (A.zip D).all fun p => assignCell F B p.1 p.2
 
@@ -713,8 +716,8 @@ private theorem size_add_le {a b n : ℕ} (ha : a.size ≤ n) (hb : b.size ≤ n
   rw [pow_succ]
   omega
 
-/-- **The certificate is short.** The certificate of a feasible solution of a well-formed
-instance is at most `12 (|x| + 1)⁴` bits long on an encoding `x`. -/
+/-- **The certificate is short.** On an encoding `x` of a well-formed instance, the certificate of
+a feasible solution is at most `12 (|x| + 1)⁴` bits long. -/
 private theorem length_certificate_le {x : List Bool} {i : KCenterInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) {fs as : List ℕ}
     (hfs : fs.length ≤ i.2.1) (hfN : ∀ f ∈ fs, f < (i.1.getD 0 []).length)
