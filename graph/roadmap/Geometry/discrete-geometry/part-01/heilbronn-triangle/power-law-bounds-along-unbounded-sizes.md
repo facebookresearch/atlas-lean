@@ -6,9 +6,7 @@ In particular, no single constant $C>0$ gives an eventual upper bound $f(n)\le C
 
 ## Remarks
 
-Heilbronn's triangle problem, which remains open (as described in B. Green, "100 open problems" (unpublished list, most recent update December 2025), Problem 77, read 9 December 2026), asks for the order of $\Delta(n)$, the largest possible value, over sets of $n$ points in the unit square, of the smallest area of a triangle with vertices among those points.
-
-The source's claims beyond the statement above. For the logarithmic lower bound of Komlós, Pintz and Szemerédi, Zakharov gives the inequality “$n^{-2}\log n\lesssim\Delta(n)$” (Section 1, equation (1), left inequality). Cohen, Pohoata and Zakharov state: “For any $\varepsilon > 0$, every set of $n$ points in the unit square contains a triangle of area $\Delta \lesssim_{\varepsilon} n^{-7/6+\varepsilon}$.” (Section 1.3, Theorem 1.8.)
+The source's claims beyond the statement above. For the logarithmic lower bound of Komlós, Pintz and Szemerédi, he gives the inequality $n^{-2}\log n\lesssim\Delta(n)$ (Section 1, equation (1), left inequality). Cohen, Pohoata and Zakharov (Section 1.3, Theorem 1.8.)
 
 ## Sources
 
