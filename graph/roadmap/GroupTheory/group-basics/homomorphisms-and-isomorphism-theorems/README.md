@@ -6,6 +6,7 @@ Group isomorphisms, kernels and injectivity, the second isomorphism theorem and 
 - [The kernel of a homomorphism from a group is a normal subgroup](kernel-is-normal.md)
 - [A homomorphism from a group is injective if and only if its kernel is trivial](injective-iff-trivial-kernel.md)
 - [Second isomorphism theorem for groups](second-isomorphism-theorem.md)
+- [Third isomorphism theorem for groups](third-isomorphism-theorem.md)
 - [Correspondence theorem for groups](correspondence-theorem.md)
 
 ## In Mathlib
