@@ -142,47 +142,6 @@ public theorem_wanted semiprime_reciprocal_sum_explicit_estimate {x : ℝ} (hx :
           Real.log x)| <
       Real.log x ^ (-(3 / 2 : ℝ))
 
-/-- **Logarithmic expansions of the prime counting function.** Let $\pi(x)$ be the number of
-primes $p \le x$. As $x \to \infty$,
-
-$$
-\log \pi(x) = \log x - \log \log x + \frac{1}{\log x} + \frac{3}{2 (\log x)^2} +
-O\left(\frac{1}{(\log x)^3}\right),
-$$
-
-$$
-\log \log \pi(x) = \log \log x - \frac{\log \log x}{\log x} -
-\frac{(\log \log x)^2}{2 (\log x)^2} + \frac{1}{(\log x)^2} +
-O\left(\frac{(\log \log x)^3}{(\log x)^3}\right),
-$$
-
-and
-
-$$
-\frac{1}{\log \pi(x)} - \frac{1}{\log x}\left(1 + \frac{\log \log x}{\log x} +
-\frac{(\log \log x)^2 - 1}{(\log x)^2} + \frac{(\log \log x)^3}{(\log x)^3}\right) =
-O\left(\frac{\log \log x}{(\log x)^4}\right).
-$$
-
-The last expansion is the paper's form, whose error term $O(\log \log x / (\log x)^3)$ sits
-inside the parentheses, multiplied out by the factor $1/\log x$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Lemma 5 (`integers-2024-A99-lem-5`). -/
-public theorem_wanted log_primeCounting_asymptotics :
-    ((fun x : ℝ => Real.log (Nat.primeCounting ⌊x⌋₊) -
-        (Real.log x - Real.log (Real.log x) + 1 / Real.log x + 3 / (2 * Real.log x ^ 2)))
-      =O[atTop] fun x => 1 / Real.log x ^ 3) ∧
-    ((fun x : ℝ => Real.log (Real.log (Nat.primeCounting ⌊x⌋₊)) -
-        (Real.log (Real.log x) - Real.log (Real.log x) / Real.log x -
-          Real.log (Real.log x) ^ 2 / (2 * Real.log x ^ 2) + 1 / Real.log x ^ 2))
-      =O[atTop] fun x => Real.log (Real.log x) ^ 3 / Real.log x ^ 3) ∧
-    ((fun x : ℝ => 1 / Real.log (Nat.primeCounting ⌊x⌋₊) -
-        1 / Real.log x * (1 + Real.log (Real.log x) / Real.log x +
-          (Real.log (Real.log x) ^ 2 - 1) / Real.log x ^ 2 +
-          Real.log (Real.log x) ^ 3 / Real.log x ^ 3))
-      =O[atTop] fun x => Real.log (Real.log x) / Real.log x ^ 4)
-
 /-- **Expansion of the reciprocal logarithm of the semiprime count.** Let $\pi_2(x)$ be the
 number of integers $n$ with $1 \le n \le x$ that have exactly two prime factors counted with
 multiplicity, and let $\beta$ be the Meissel–Mertens constant. Then, as $x \to \infty$,

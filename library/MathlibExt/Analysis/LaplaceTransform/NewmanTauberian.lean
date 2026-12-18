@@ -1445,18 +1445,16 @@ private lemma newman_left_part_bound (G : ℂ → ℂ) (R δ : ℝ) (hδ : 0 < �
     (fun x hx => le_trans (hC₂ x hx) hC₂M)
     (fun y hy => le_trans (hC₃ y hy) hC₃M)
 
-/-- The contour estimate with a given bound on the left part. -/
-private lemma newman_estimate_aux (f : ℝ → ℂ) (B : ℝ)
-    (hfmeas : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
+-- Separate the part controlled by the continuation from the two universal tail estimates.
+private lemma newman_bound_of_left (f : ℝ → ℂ) (B : ℝ)
+    (hfmeas : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (hB : 0 ≤ B) (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ B)
     (G : ℂ → ℂ) (hG : ∀ s : ℂ, 0 < s.re → HasLaplace f s (G s))
-    (R δ M T : ℝ) (hδ : 0 < δ) (hδR : δ < R) (hT : 0 < T)
-    (hmem : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ R → |z.im| ≤ R → AnalyticAt ℂ G z)
-    (h14 : ‖newman_JL (newman_FG G T R) δ R‖ ≤ 2 * M / T + 2 * R * M * Real.exp (-δ * T)) :
+    (R δ T : ℝ) (hδ : 0 < δ) (hδR : δ < R) (hT0 : 0 ≤ T)
+    (hmem : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ R → |z.im| ≤ R → AnalyticAt ℂ G z) :
     2 * Real.pi * ‖G 0 - newman_partial f T 0‖ ≤
-      20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by
+      20 * B / R + ‖newman_JL (newman_FG G T R) δ R‖ := by
   have hR := hδ.trans hδR
-  have hT0 : (0 : ℝ) ≤ T := hT.le
   have hN11 := newman_contour_identity f B hfmeas hB hbound G R δ T hδ hδR hT0 hmem
   have h12 := newman_right_part_bound f B hB hbound G hG R T hR hT0
   have h13 := newman_far_left_bound f B hB hbound R T hR hT0
@@ -1471,10 +1469,105 @@ private lemma newman_estimate_aux (f : ℝ → ℂ) (B : ℝ)
         ≤ ‖newman_JR (newman_F f G T R) R‖ + ‖newman_JL (newman_FG G T R) δ R‖
           + ‖newman_JF (newman_FT f T R) R‖ := by
           exact (norm_sub_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
-      _ ≤ (10 * B / R) + (2 * M / T + 2 * R * M * Real.exp (-δ * T))
-          + (10 * B / R) :=
-          add_le_add (add_le_add h12 h14) h13
-      _ = 20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by ring
+      _ ≤ 10 * B / R + ‖newman_JL (newman_FG G T R) δ R‖ + 10 * B / R :=
+          add_le_add (add_le_add h12 le_rfl) h13
+      _ = 20 * B / R + ‖newman_JL (newman_FG G T R) δ R‖ := by ring
+
+/-- **Newman's estimate with a specified rectangle.** Let $f : \mathbb R \to \mathbb C$ be
+almost everywhere strongly measurable on $(0,\infty)$, with $|f(t)| \le B$ for $t \ge 0$,
+where $B \ge 0$. Let $G : \mathbb C \to \mathbb C$ satisfy
+$G(z) = \int_0^\infty e^{-zt} f(t)\,dt$ with absolute convergence for $\operatorname{Re} z > 0$.
+Suppose $0 < \delta < R$ and $G$ is analytic at every point of the rectangle
+$-\delta \le \operatorname{Re} z \le R$, $|\operatorname{Im} z| \le R$, with $|G| \le M$ on its
+portion in $\operatorname{Re} z \le 0$, where $M \ge 0$. Then for every $T \ge 0$,
+
+$$
+2\pi \left|G(0)-\int_0^T f(t)\,dt\right| \le
+\frac{20B}{R} + \frac{4M\delta^2}{R^2} + \frac{10 R M}{\delta} e^{-\delta T}.
+$$
+-/
+theorem newman_tauberian_bound_of_norm_le (f : ℝ → ℂ) (B : ℝ)
+    (hfmeas : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
+    (hB : 0 ≤ B) (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ B)
+    (G : ℂ → ℂ) (hG : ∀ s : ℂ, 0 < s.re → HasLaplace f s (G s))
+    (R δ M T : ℝ) (hδ : 0 < δ) (hδR : δ < R) (hM : 0 ≤ M) (hT : 0 ≤ T)
+    (hmem : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ R → |z.im| ≤ R → AnalyticAt ℂ G z)
+    (hleft : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ 0 → |z.im| ≤ R → ‖G z‖ ≤ M) :
+    2 * Real.pi * ‖G 0 - ∫ t in (0 : ℝ)..T, f t‖ ≤
+      20 * B / R + 4 * M * δ ^ 2 / R ^ 2 + 10 * R * M / δ * Real.exp (-δ * T) := by
+  have hR := hδ.trans hδR
+  have hnorm (z : ℂ) : ‖newman_FG G T R z‖ =
+      ‖G z‖ * Real.exp (z.re * T) * ‖newman_kernel R z‖ := by
+    simp [newman_FG, Complex.norm_exp, Complex.mul_re]
+  -- The kernel vanishes at ±iR, giving an extra factor of δ/R on the horizontal sides.
+  have hhor (s : ℝ) (hs : s = R ∨ s = -R) :
+      ‖∫ x : ℝ in (-δ)..0, newman_FG G T R (x + s * Complex.I)‖ ≤
+        M * 1 * (2 * δ / R ^ 2) * δ := by
+    have hs' : |s| ≤ R := by rcases hs with rfl | rfl <;> simp [abs_of_pos hR]
+    have hb : ∀ x ∈ Set.uIoc (-δ) 0, ‖newman_FG G T R (x + s * Complex.I)‖ ≤
+        M * 1 * (2 * δ / R ^ 2) := by
+      intro x hx
+      rw [Set.uIoc_of_le (neg_nonpos.mpr hδ.le)] at hx
+      have hg := hleft (x + s * Complex.I) (by simpa using hx.1.le)
+        (by simpa using hx.2) (by simpa using hs')
+      have hx' : |x| ≤ δ := by rw [abs_of_nonpos hx.2]; linarith [hx.1]
+      rw [hnorm]
+      refine mul_le_mul (mul_le_mul hg ?_ (Real.exp_pos _).le hM)
+        ((newman_kernel_norm_horizontal R x hR s hs).trans ?_) (norm_nonneg _) (by positivity)
+      · simp only [Real.exp_le_one_iff, Complex.add_re, Complex.ofReal_re, Complex.mul_I_re,
+          Complex.ofReal_im, neg_zero, add_zero]
+        exact mul_nonpos_of_nonpos_of_nonneg hx.2 hT
+      · gcongr
+    simpa [abs_of_pos hδ] using intervalIntegral.norm_integral_le_of_norm_le_const hb
+  have hver : ∀ y ∈ Set.uIoc (-R) R, ‖newman_FG G T R (((-δ : ℝ) : ℂ) + y * Complex.I)‖ ≤
+      M * Real.exp (-δ * T) * (5 / δ) := by
+    intro y hy
+    rw [Set.uIoc_of_le (by linarith : -R ≤ R)] at hy
+    have hy' := abs_le.mpr ⟨hy.1.le, hy.2⟩
+    let z : ℂ := ((-δ : ℝ) : ℂ) + y * Complex.I
+    have hre : z.re = -δ := by simp [z]
+    have him : |z.im| ≤ R := by simpa [z] using hy'
+    have hlo : δ ≤ ‖z‖ := by simpa [hre, abs_of_pos hδ] using Complex.abs_re_le_norm z
+    have hhi : ‖z‖ ≤ 2 * R := by
+      apply (Complex.norm_le_abs_re_add_abs_im z).trans
+      rw [hre, abs_neg, abs_of_pos hδ]
+      linarith
+    have hk : ‖newman_kernel R z‖ ≤ 5 / δ := by
+      unfold newman_kernel
+      rw [norm_div]
+      refine div_le_div₀ (by norm_num) ?_ hδ hlo
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_one, norm_div, norm_pow, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos hR]
+      have : ‖z‖ ^ 2 / R ^ 2 ≤ 4 := by
+        rw [div_le_iff₀ (by positivity : 0 < R ^ 2)]
+        nlinarith [norm_nonneg z]
+      linarith
+    change ‖newman_FG G T R z‖ ≤ _
+    rw [hnorm, hre]
+    have hg := hleft z hre.ge (by linarith) him
+    gcongr
+  have h := newman_contour_piece_norm_le (-Complex.I) (by simp) hR
+    (hhor (-R) (.inr rfl)) (hhor R (.inl rfl)) hver
+  rw [neg_smul, ← sub_eq_add_neg] at h
+  have hmain := newman_bound_of_left f B hfmeas hB hbound G hG R δ T hδ hδR hT hmem
+  simp only [newman_partial, neg_zero, zero_mul, Complex.exp_zero, one_mul] at hmain
+  refine hmain.trans ((add_le_add le_rfl h).trans ?_)
+  exact le_of_eq (by ring)
+
+/-- The contour estimate with a given bound on the left part. -/
+private lemma newman_estimate_aux (f : ℝ → ℂ) (B : ℝ)
+    (hfmeas : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
+    (hB : 0 ≤ B) (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ B)
+    (G : ℂ → ℂ) (hG : ∀ s : ℂ, 0 < s.re → HasLaplace f s (G s))
+    (R δ M T : ℝ) (hδ : 0 < δ) (hδR : δ < R) (hT : 0 < T)
+    (hmem : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ R → |z.im| ≤ R → AnalyticAt ℂ G z)
+    (h14 : ‖newman_JL (newman_FG G T R) δ R‖ ≤ 2 * M / T + 2 * R * M * Real.exp (-δ * T)) :
+    2 * Real.pi * ‖G 0 - newman_partial f T 0‖ ≤
+      20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by
+  rw [add_assoc]
+  exact (newman_bound_of_left f B hfmeas hB hbound G hG R δ T hδ hδR hT.le hmem).trans
+    (add_le_add le_rfl h14)
 
 /-- **Newman's estimate at finite height.** Let $B,M \ge 0$, $0 < \delta < R$ and $T > 0$.
 Let $f : \mathbb{R} \to \mathbb{C}$ be almost everywhere strongly measurable with respect to

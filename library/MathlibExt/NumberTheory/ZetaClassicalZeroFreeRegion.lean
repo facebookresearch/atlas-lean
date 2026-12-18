@@ -82,13 +82,12 @@ private lemma norm_le_of_forall_mem_sphere {f : ℂ → ℂ} {s0 : ℂ} {R C : �
   · rwa [frontier_ball s0 hR.ne']
   · rwa [closure_ball s0 hR.ne']
 
-/-- The zero-free case of Landau's lemma. If `g` is holomorphic on the closed disc of radius `R`
-around `s0`, has no zero in the closed disc of radius `R / 3`, and satisfies
-`‖g z‖ ≤ exp M * ‖g s0‖` on the boundary circle, then `‖g'(s) / g(s)‖ ≤ 72 M / R` whenever
-`‖s - s0‖ ≤ R / 6`. The proof takes a holomorphic logarithm `h` of `g / g s0` on the disc of radius
-`R / 3` (a primitive of `g' / g`), bounds `‖h‖` by the Borel–Carathéodory theorem since
-`Re h ≤ M`, and bounds `h'` by a Cauchy estimate. -/
-private lemma norm_deriv_div_le {g : ℂ → ℂ} {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
+/-- **Zero-free case of Landau's lemma.** Let $g : \mathbb C \to \mathbb C$ be complex
+differentiable on the closed disc of radius $R > 0$ around $s_0$ and nonvanishing on the
+concentric closed disc of radius $R/3$. Suppose $M > 0$ and
+$|g(z)| \le e^M |g(s_0)|$ whenever $|z-s_0| = R$. Then for $|s-s_0| \le R/6$,
+$|g'(s)/g(s)| \le 72 M/R$. -/
+lemma norm_deriv_div_le {g : ℂ → ℂ} {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
     (hg : DifferentiableOn ℂ g (closedBall s0 R))
     (hg0 : ∀ z ∈ closedBall s0 (R / 3), g z ≠ 0)
     (hB : ∀ z ∈ sphere s0 R, ‖g z‖ ≤ Real.exp M * ‖g s0‖)
