@@ -92,7 +92,7 @@ lemma Valid.cons {a : ℝ × ℝ} {l : List (ℝ × ℝ)} (h : Valid (a :: l)) :
 lemma Valid.of_subset {l l' : List (ℝ × ℝ)} (h : Valid l) (hs : ∀ a ∈ l', a ∈ l) : Valid l' :=
   fun a ha => h a (hs a ha)
 
-lemma triRefuse_nonneg {v q p : ℝ} (_hv : 0 ≤ v) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+lemma triRefuse_nonneg {v q p : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     0 ≤ triRefuse v q p := by
   unfold triRefuse
   split_ifs with h1 h2
@@ -101,7 +101,7 @@ lemma triRefuse_nonneg {v q p : ℝ} (_hv : 0 ≤ v) (hq0 : 0 ≤ q) (hq1 : q �
   · push Not at h1
     apply div_nonneg <;> nlinarith
 
-lemma triRefuse_le_one {v q p : ℝ} (hv : 0 ≤ v) (hq0 : 0 ≤ q) (_hq1 : q ≤ 1) :
+lemma triRefuse_le_one {v q p : ℝ} (hv : 0 ≤ v) (hq0 : 0 ≤ q) :
     triRefuse v q p ≤ 1 := by
   unfold triRefuse
   split_ifs with h1 h2
@@ -143,12 +143,12 @@ lemma list_prod_nonneg_le_one {α : Type*} (l : List α) {f : α → ℝ} (h0 : 
   simpa using this
 
 lemma triProd_nonneg {L : List (ℝ × ℝ)} (hL : Valid L) (x : ℝ) : 0 ≤ triProd L x :=
-  (list_prod_nonneg_le_one L (fun a ha => triRefuse_nonneg (hL a ha).1 (hL a ha).2.1 (hL a ha).2.2)
-    (fun a ha => triRefuse_le_one (hL a ha).1 (hL a ha).2.1 (hL a ha).2.2)).1
+  (list_prod_nonneg_le_one L (fun a ha => triRefuse_nonneg (hL a ha).2.1 (hL a ha).2.2)
+    (fun a ha => triRefuse_le_one (hL a ha).1 (hL a ha).2.1)).1
 
 lemma triProd_le_one {L : List (ℝ × ℝ)} (hL : Valid L) (x : ℝ) : triProd L x ≤ 1 :=
-  (list_prod_nonneg_le_one L (fun a ha => triRefuse_nonneg (hL a ha).1 (hL a ha).2.1 (hL a ha).2.2)
-    (fun a ha => triRefuse_le_one (hL a ha).1 (hL a ha).2.1 (hL a ha).2.2)).2
+  (list_prod_nonneg_le_one L (fun a ha => triRefuse_nonneg (hL a ha).2.1 (hL a ha).2.2)
+    (fun a ha => triRefuse_le_one (hL a ha).1 (hL a ha).2.1)).2
 
 lemma survProd_nonneg_le_one {L : List (ℝ × ℝ)} (hL : Valid L) :
     0 ≤ survProd L ∧ survProd L ≤ 1 :=
@@ -608,8 +608,8 @@ lemma triProd_le_filter {L : List (ℝ × ℝ)} (hL : Valid L) (p : ℝ × ℝ �
   | cons a l ih =>
     obtain ⟨⟨h1, h2, h3⟩, hl⟩ := hL.cons
     have ih := ih hl
-    have t0 := triRefuse_nonneg (p := x) h1 h2 h3
-    have t1 := triRefuse_le_one (p := x) h1 h2 h3
+    have t0 := triRefuse_nonneg (v := a.1) (p := x) h2 h3
+    have t1 := triRefuse_le_one (p := x) h1 h2
     have hl0 := triProd_nonneg hl x
     by_cases hp : p a
     · rw [List.filter_cons_of_pos hp]

@@ -290,13 +290,26 @@ omit [MeasurableSpace α] [IsFiniteMeasure μ] in
 theorem gStarLow_le_gStar (x : α) : gStarLow T X x ≤ gStar T X x := liminf_le_limsup
 
 omit [IsFiniteMeasure μ] in
+/-- For a subadditive cocycle `X` over `T` with respect to `μ`, the inequality
+`X (n + 1) x ≤ X 1 x + X n (T x)` holds for all `n` simultaneously, for `μ`-almost every
+`x`. -/
+private theorem ae_succ_subadditive (h : SubadditiveCocycle T μ X) :
+    ∀ᵐ x ∂μ, ∀ n, X (n + 1) x ≤ X 1 x + X n (T x) := by
+  filter_upwards [ae_all_subadditive h] with x hx n
+  simpa [Nat.add_comm 1 n] using hx 1 n
+
+/-- If `z n → a`, then `c / (n + 1) + (n / (n + 1)) * z n → a` for any constant `c`. -/
+private theorem tendsto_div_succ_add_mul {z : ℕ → ℝ} {a : ℝ} (c : ℝ)
+    (hz : Tendsto z atTop (𝓝 a)) :
+    Tendsto (fun n : ℕ => c / ((n : ℝ) + 1) + ((n : ℝ) / (n + 1)) * z n) atTop (𝓝 a) := by
+  have h1 : Tendsto (fun n : ℕ => c / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  simpa using h1.add ((tendsto_natCast_div_add_atTop (1 : ℝ)).mul hz)
+
+omit [IsFiniteMeasure μ] in
 theorem gStar_le_comp (h : SubadditiveCocycle T μ X) :
     ∀ᵐ x ∂μ, gStar T X x ≤ gStar T X (T x) := by
-  have hsub : ∀ᵐ x ∂μ, ∀ n, X (n + 1) x ≤ X 1 x + X n (T x) := by
-    rw [ae_all_iff]; intro n
-    filter_upwards [h.subadditive 1 n] with x hx
-    rw [show 1 + n = n + 1 by ring] at hx; simpa using hx
-  filter_upwards [hsub] with x hx
+  filter_upwards [ae_succ_subadditive h] with x hx
   unfold gStar
   set L : EReal := limsup (fun n => ((X n (T x) / n : ℝ) : EReal)) atTop with hL
   rw [limsup_le_iff']
@@ -306,21 +319,8 @@ theorem gStar_le_comp (h : SubadditiveCocycle T μ X) :
     eventually_lt_of_limsup_lt (hL ▸ hLz)
   have hev : ∀ᶠ n in atTop, X n (T x) / n < z := by
     filter_upwards [h0] with n hn; exact_mod_cast hn
-  have hr : Tendsto (fun n : ℕ => X 1 x / (n + 1) + ((n : ℝ) / (n + 1)) * z) atTop (𝓝 z) := by
-    have h1 : Tendsto (fun n : ℕ => X 1 x / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-      simpa using (tendsto_const_nhds (x := X 1 x)).div_atTop
-        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-    have h2 : Tendsto (fun n : ℕ => (n : ℝ) / (n + 1)) atTop (𝓝 1) := by
-      have key : ∀ᶠ n : ℕ in atTop, (n : ℝ) / (n + 1) = 1 - 1 / ((n : ℝ) + 1) := by
-        filter_upwards [eventually_gt_atTop 0] with n hn
-        have : ((n : ℝ) + 1) ≠ 0 := by positivity
-        field_simp; ring
-      rw [tendsto_congr' key]
-      have ht : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-        simpa using (tendsto_const_nhds (x := (1 : ℝ))).div_atTop
-          (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-      simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub ht
-    simpa using h1.add (h2.mul tendsto_const_nhds)
+  have hr : Tendsto (fun n : ℕ => X 1 x / (n + 1) + ((n : ℝ) / (n + 1)) * z) atTop (𝓝 z) :=
+    tendsto_div_succ_add_mul (X 1 x) (tendsto_const_nhds (x := z))
   have hbound : ∀ᶠ n in atTop,
       X (n + 1) x / (n + 1) < X 1 x / (n + 1) + ((n : ℝ) / (n + 1)) * z := by
     filter_upwards [hev, eventually_gt_atTop 0] with n hn hpos
@@ -390,31 +390,13 @@ theorem limit_le_comp_of_tendsto (h : SubadditiveCocycle T μ X) {ℓ : α → �
     ∀ᵐ x ∂μ, ℓ x ≤ ℓ (T x) := by
   have hconvT : ∀ᵐ x ∂μ, Tendsto (fun n => X n (T x) / n) atTop (𝓝 (ℓ (T x))) :=
     h.measurePreserving.quasiMeasurePreserving.ae hconv
-  have hsub : ∀ᵐ x ∂μ, ∀ n, X (n + 1) x ≤ X 1 x + X n (T x) := by
-    rw [ae_all_iff]; intro n
-    filter_upwards [h.subadditive 1 n] with x hx
-    rw [show 1 + n = n + 1 by ring] at hx; simpa using hx
-  filter_upwards [hconv, hconvT, hsub] with x hx hxT hxsub
+  filter_upwards [hconv, hconvT, ae_succ_subadditive h] with x hx hxT hxsub
   have hL : Tendsto (fun n => X (n + 1) x / ((n : ℝ) + 1)) atTop (𝓝 (ℓ x)) := by
     have hc := hx.comp (tendsto_add_atTop_nat 1)
     refine hc.congr (fun n => ?_); simp [Function.comp_apply]
   have hR : Tendsto (fun n : ℕ => X 1 x / (n + 1) + ((n : ℝ) / (n + 1)) * (X n (T x) / n)) atTop
-      (𝓝 (ℓ (T x))) := by
-    have h1 : Tendsto (fun n : ℕ => X 1 x / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-      simpa using (tendsto_const_nhds (x := X 1 x)).div_atTop
-        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-    have h2 : Tendsto (fun n : ℕ => (n : ℝ) / (n + 1)) atTop (𝓝 1) := by
-      have key : ∀ᶠ n : ℕ in atTop, (n : ℝ) / (n + 1) = 1 - 1 / ((n : ℝ) + 1) := by
-        filter_upwards [eventually_gt_atTop 0] with n hn
-        have : ((n : ℝ) + 1) ≠ 0 := by positivity
-        field_simp; ring
-      rw [tendsto_congr' key]
-      have ht : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-        simpa using (tendsto_const_nhds (x := (1 : ℝ))).div_atTop
-          (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-      simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub ht
-    have hsum := h1.add (h2.mul hxT)
-    simpa using hsum
+      (𝓝 (ℓ (T x))) :=
+    tendsto_div_succ_add_mul (X 1 x) hxT
   have hle : (fun n => X (n + 1) x / ((n : ℝ) + 1)) ≤ᶠ[atTop]
       (fun n : ℕ => X 1 x / (n + 1) + ((n : ℝ) / (n + 1)) * (X n (T x) / n)) := by
     filter_upwards [eventually_gt_atTop 0] with n hpos

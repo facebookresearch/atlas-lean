@@ -54,6 +54,17 @@ theorem HasHausdorffCodimAtLeast.mono {S T : Set X} {n c : ℕ}
   · exact Or.inl (Set.subset_empty_iff.mp hTS)
   · exact Or.inr (le_trans (add_le_add_left (dimH_mono hTS) _) h)
 
+/-- Let $n, c$ be natural numbers and $a \in [0, \infty]$. Then $a + c \le n$ holds if and only
+if $c \le n$ and $a \le n - c$, the inequalities being taken in $[0, \infty]$ and $n - c$
+denoting subtraction in $\mathbb{N}$. -/
+private theorem add_natCast_le_natCast_iff {a : ℝ≥0∞} {n c : ℕ} :
+    a + (c : ℝ≥0∞) ≤ (n : ℝ≥0∞) ↔ c ≤ n ∧ a ≤ ((n - c : ℕ) : ℝ≥0∞) := by
+  by_cases hcn : c ≤ n
+  · rw [ENNReal.natCast_sub,
+      ENNReal.le_sub_iff_add_le_right (ENNReal.natCast_ne_top c) (by exact_mod_cast hcn)]
+    exact (and_iff_right hcn).symm
+  · exact iff_of_false (fun h ↦ hcn (by exact_mod_cast le_of_add_le_right h)) (fun h ↦ hcn h.1)
+
 /-- **Sets of codimension larger than the dimension are empty.** Let $S$ be a subset of an
 extended metric space and let $n < c$ be natural numbers. If $S$ has Hausdorff codimension at
 least $c$ in dimension $n$, then $S$ is empty. -/
@@ -61,9 +72,7 @@ theorem HasHausdorffCodimAtLeast.eq_empty_of_lt {S : Set X} {n c : ℕ}
     (hS : S.HasHausdorffCodimAtLeast n c) (hlt : n < c) : S = ∅ := by
   rcases hS with rfl | h
   · rfl
-  · have hc : (c : ℝ≥0∞) ≤ dimH S + (c : ℝ≥0∞) := le_add_self
-    have hle : (c : ℝ≥0∞) ≤ (n : ℝ≥0∞) := le_trans hc h
-    have hcn : c ≤ n := by exact_mod_cast hle
+  · have hcn : c ≤ n := (add_natCast_le_natCast_iff.mp h).1
     exact absurd hcn (by omega)
 
 /-- **A dimension bound gives a codimension bound.** Let $S$ be a subset of an extended metric
@@ -71,12 +80,8 @@ space and let $c \le n$ be natural numbers. If the Hausdorff dimension of $S$ sa
 $\dim_H S \le n - c$, then $S$ has Hausdorff codimension at least $c$ in dimension $n$. -/
 theorem hasHausdorffCodimAtLeast_of_dimH_le {S : Set X} {n c : ℕ}
     (hcn : c ≤ n) (hdim : dimH S ≤ ((n - c : ℕ) : ℝ≥0∞)) :
-    S.HasHausdorffCodimAtLeast n c := by
-  refine Or.inr ?_
-  have hnc : (n : ℝ≥0∞) = ((n - c : ℕ) : ℝ≥0∞) + (c : ℝ≥0∞) := by
-    rw [← Nat.cast_add, Nat.sub_add_cancel hcn]
-  rw [hnc]
-  exact add_le_add_left hdim _
+    S.HasHausdorffCodimAtLeast n c :=
+  Or.inr (add_natCast_le_natCast_iff.mpr ⟨hcn, hdim⟩)
 
 /-- **Characterization of Hausdorff codimension.** Let $S$ be a subset of an extended metric
 space and let $n, c$ be natural numbers. Then $S$ has Hausdorff codimension at least $c$ in
@@ -88,17 +93,7 @@ theorem hasHausdorffCodimAtLeast_iff {S : Set X} {n c : ℕ} :
   constructor
   · rintro (rfl | h)
     · exact Or.inl rfl
-    · have hc : (c : ℝ≥0∞) ≤ dimH S + (c : ℝ≥0∞) := le_add_self
-      have hle : (c : ℝ≥0∞) ≤ (n : ℝ≥0∞) := le_trans hc h
-      have hcn : c ≤ n := by exact_mod_cast hle
-      have hnc : (n : ℝ≥0∞) = ((n - c : ℕ) : ℝ≥0∞) + (c : ℝ≥0∞) := by
-        rw [← Nat.cast_add, Nat.sub_add_cancel hcn]
-      have hle2 : dimH S + (c : ℝ≥0∞) ≤
-          ((n - c : ℕ) : ℝ≥0∞) + (c : ℝ≥0∞) := by
-        rw [← hnc]; exact h
-      have hdim : dimH S ≤ ((n - c : ℕ) : ℝ≥0∞) :=
-        (ENNReal.add_le_add_iff_right (ENNReal.natCast_ne_top c)).mp hle2
-      exact Or.inr ⟨hcn, hdim⟩
+    · exact Or.inr (add_natCast_le_natCast_iff.mp h)
   · rintro (rfl | ⟨hcn, hdim⟩)
     · exact Or.inl rfl
     · exact hasHausdorffCodimAtLeast_of_dimH_le hcn hdim

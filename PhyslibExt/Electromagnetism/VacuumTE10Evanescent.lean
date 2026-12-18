@@ -634,6 +634,21 @@ lemma evanescentFields_eq_exp_smul (a E0 omega kappa : ℝ) (t x y z : ℝ) :
       simp only [mul_zero, Real.exp_zero]
       ring
 
+/-- For `0 ≤ C ≤ D`, `ω > 0`, `e ≥ 0`, `|p| ≤ 1` and `|q| ≤ 1`, a magnetic component of the form
+`-(C E0 / ω) p e q` is bounded in absolute value by `(D |E0| / ω) e`. -/
+private lemma abs_neg_coeff_mul_le {C D E0 omega e p q : ℝ} (hC : 0 ≤ C) (hCD : C ≤ D)
+    (homega : 0 < omega) (he : 0 ≤ e) (hp : |p| ≤ 1) (hq : |q| ≤ 1) :
+    |-(C * E0 / omega * p * e * q)| ≤ D * |E0| / omega * e := by
+  have hpq : |p| * |q| ≤ 1 := (mul_le_of_le_one_left (abs_nonneg q) hp).trans hq
+  have hK : 0 ≤ C * |E0| / omega * e := by positivity
+  calc |-(C * E0 / omega * p * e * q)| = C * |E0| / omega * e * (|p| * |q|) := by
+        simp only [abs_neg, abs_mul, abs_div, abs_of_nonneg hC, abs_of_pos homega,
+          abs_of_nonneg he]
+        ring
+    _ ≤ C * |E0| / omega * e * 1 := mul_le_mul_of_nonneg_left hpq hK
+    _ = C * |E0| / omega * e := mul_one _
+    _ ≤ D * |E0| / omega * e := by gcongr
+
 /-- **Exponential bound on the half-guide.** For a guide of positive width, `ω > 0` and a rate
 `κ ≥ 0`, on `z ≥ 0` every electric component is bounded by `|E0| exp (-κ z)` and every magnetic
 component by `((κ + kc) |E0| / ω) exp (-κ z)`. -/
@@ -662,52 +677,18 @@ theorem evanescentFields_abs_le (a E0 omega kappa : ℝ) (ha : 0 < a) (homega : 
           = -(kappa * E0 / omega * Real.sin (cutoffWavenumber a * x) * Real.exp (-kappa * z)
             * Real.sin (omega * t)) := by
         rw [hBv]; simp
-      have hST : |Real.sin (cutoffWavenumber a * x)| * |Real.sin (omega * t)| ≤ 1 := by
-        have h1 : |Real.sin (cutoffWavenumber a * x)| * |Real.sin (omega * t)|
-            ≤ 1 * |Real.sin (omega * t)| :=
-          mul_le_mul_of_nonneg_right (Real.abs_sin_le_one _) (abs_nonneg _)
-        have h2 : (1 : ℝ) * |Real.sin (omega * t)| ≤ 1 := by
-          have h2' : (1 : ℝ) * |Real.sin (omega * t)| ≤ 1 * 1 :=
-            mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) zero_le_one
-          rwa [mul_one] at h2'
-        linarith [h1, h2]
-      have habs : |evanescentMagneticField a E0 omega kappa t x y z 0|
-          = ((kappa * (|E0| / omega)) * Real.exp (-kappa * z))
-            * (|Real.sin (cutoffWavenumber a * x)| * |Real.sin (omega * t)|) := by
-        rw [hB0c]
-        simp only [abs_neg, abs_mul, abs_div, abs_of_nonneg hkappa, abs_of_pos homega,
-          abs_of_pos (Real.exp_pos _)]
-        ring
-      rw [habs]
-      have hK : 0 ≤ kappa * (|E0| / omega) * Real.exp (-kappa * z) :=
-        mul_nonneg (mul_nonneg hkappa (div_nonneg (abs_nonneg _) (le_of_lt homega))) hexpnn
-      have hKK' : kappa * (|E0| / omega) * Real.exp (-kappa * z)
-          ≤ (kappa + cutoffWavenumber a) * (|E0| / omega) * Real.exp (-kappa * z) :=
-        mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (by linarith [hkc])
-            (div_nonneg (abs_nonneg _) (le_of_lt homega))) hexpnn
-      calc ((kappa * (|E0| / omega)) * Real.exp (-kappa * z))
-              * (|Real.sin (cutoffWavenumber a * x)| * |Real.sin (omega * t)|)
-            ≤ (kappa * (|E0| / omega) * Real.exp (-kappa * z)) * 1 :=
-              mul_le_mul_of_nonneg_left hST hK
-          _ = kappa * (|E0| / omega) * Real.exp (-kappa * z) := mul_one _
-          _ ≤ (kappa + cutoffWavenumber a) * (|E0| / omega) * Real.exp (-kappa * z) := hKK'
-          _ = (kappa + cutoffWavenumber a) * |E0| / omega * Real.exp (-kappa * z) := by ring
+      rw [hB0c]
+      exact abs_neg_coeff_mul_le hkappa (by linarith [hkc]) homega hexpnn
+        (Real.abs_sin_le_one _) (Real.abs_sin_le_one _)
   · rw [show (⟨1, hv⟩ : Fin 3) = 1 from rfl]
     refine ⟨?_, ?_⟩
     · have hE1c : evanescentElectricField a E0 omega kappa t x y z 1
           = E0 * Real.sin (cutoffWavenumber a * x) * Real.exp (-kappa * z) *
             Real.cos (omega * t) := by
         rw [hEv]; simp
-      have hST : |Real.sin (cutoffWavenumber a * x)| * |Real.cos (omega * t)| ≤ 1 := by
-        have h1 : |Real.sin (cutoffWavenumber a * x)| * |Real.cos (omega * t)|
-            ≤ 1 * |Real.cos (omega * t)| :=
-          mul_le_mul_of_nonneg_right (Real.abs_sin_le_one _) (abs_nonneg _)
-        have h2 : (1 : ℝ) * |Real.cos (omega * t)| ≤ 1 := by
-          have h2' : (1 : ℝ) * |Real.cos (omega * t)| ≤ 1 * 1 :=
-            mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) zero_le_one
-          rwa [mul_one] at h2'
-        linarith [h1, h2]
+      have hST : |Real.sin (cutoffWavenumber a * x)| * |Real.cos (omega * t)| ≤ 1 :=
+        (mul_le_of_le_one_left (abs_nonneg _) (Real.abs_sin_le_one _)).trans
+          (Real.abs_cos_le_one _)
       have habs : |evanescentElectricField a E0 omega kappa t x y z 1|
           = ((|E0| * Real.exp (-kappa * z))
             * (|Real.sin (cutoffWavenumber a * x)| * |Real.cos (omega * t)|)) := by
@@ -737,37 +718,9 @@ theorem evanescentFields_abs_le (a E0 omega kappa : ℝ) (ha : 0 < a) (homega : 
           = -(cutoffWavenumber a * E0 / omega * Real.cos (cutoffWavenumber a * x)
             * Real.exp (-kappa * z) * Real.sin (omega * t)) := by
         rw [hBv]; simp
-      have hST : |Real.cos (cutoffWavenumber a * x)| * |Real.sin (omega * t)| ≤ 1 := by
-        have h1 : |Real.cos (cutoffWavenumber a * x)| * |Real.sin (omega * t)|
-            ≤ 1 * |Real.sin (omega * t)| :=
-          mul_le_mul_of_nonneg_right (Real.abs_cos_le_one _) (abs_nonneg _)
-        have h2 : (1 : ℝ) * |Real.sin (omega * t)| ≤ 1 := by
-          have h2' : (1 : ℝ) * |Real.sin (omega * t)| ≤ 1 * 1 :=
-            mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) zero_le_one
-          rwa [mul_one] at h2'
-        linarith [h1, h2]
-      have habs : |evanescentMagneticField a E0 omega kappa t x y z 2|
-          = ((cutoffWavenumber a * (|E0| / omega)) * Real.exp (-kappa * z))
-            * (|Real.cos (cutoffWavenumber a * x)| * |Real.sin (omega * t)|) := by
-        rw [hB2c]
-        simp only [abs_neg, abs_mul, abs_div, abs_of_pos homega, abs_of_nonneg hkc,
-          abs_of_pos (Real.exp_pos _)]
-        ring
-      rw [habs]
-      have hK : 0 ≤ cutoffWavenumber a * (|E0| / omega) * Real.exp (-kappa * z) :=
-        mul_nonneg (mul_nonneg hkc (div_nonneg (abs_nonneg _) (le_of_lt homega))) hexpnn
-      have hKK' : cutoffWavenumber a * (|E0| / omega) * Real.exp (-kappa * z)
-          ≤ (kappa + cutoffWavenumber a) * (|E0| / omega) * Real.exp (-kappa * z) :=
-        mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (by linarith [hkappa])
-            (div_nonneg (abs_nonneg _) (le_of_lt homega))) hexpnn
-      calc ((cutoffWavenumber a * (|E0| / omega)) * Real.exp (-kappa * z))
-              * (|Real.cos (cutoffWavenumber a * x)| * |Real.sin (omega * t)|)
-            ≤ (cutoffWavenumber a * (|E0| / omega) * Real.exp (-kappa * z)) * 1 :=
-              mul_le_mul_of_nonneg_left hST hK
-          _ = cutoffWavenumber a * (|E0| / omega) * Real.exp (-kappa * z) := mul_one _
-          _ ≤ (kappa + cutoffWavenumber a) * (|E0| / omega) * Real.exp (-kappa * z) := hKK'
-          _ = (kappa + cutoffWavenumber a) * |E0| / omega * Real.exp (-kappa * z) := by ring
+      rw [hB2c]
+      exact abs_neg_coeff_mul_le hkc (by linarith [hkappa]) homega hexpnn
+        (Real.abs_cos_le_one _) (Real.abs_sin_le_one _)
 
 /-- For a positive rate every field component tends to zero as `z → ∞`. -/
 lemma tendsto_evanescentFields_atTop (a E0 omega kappa : ℝ) (hkappa : 0 < kappa)
@@ -779,82 +732,19 @@ lemma tendsto_evanescentFields_atTop (a E0 omega kappa : ℝ) (hkappa : 0 < kapp
     simpa using (tendsto_const_mul_atBot_of_neg hκneg).mpr tendsto_id
   have hexp : Tendsto (fun z => Real.exp (-kappa * z)) atTop (𝓝 0) :=
     Real.tendsto_exp_atBot.comp hinner
-  have hBv : ∀ z : ℝ, evanescentMagneticField a E0 omega kappa t x y z
-      = ![-(kappa * E0 / omega * Real.sin (cutoffWavenumber a * x) * Real.exp (-kappa * z)
-          * Real.sin (omega * t)), 0,
-        -(cutoffWavenumber a * E0 / omega * Real.cos (cutoffWavenumber a * x)
-          * Real.exp (-kappa * z) * Real.sin (omega * t))] :=
-    fun z => evanescentMagneticField_apply a E0 omega kappa t x y z
-  obtain ⟨v, hv⟩ := i
-  have h013 : v = 0 ∨ v = 1 ∨ v = 2 := by omega
-  obtain rfl | rfl | rfl := h013
-  · rw [show (⟨0, hv⟩ : Fin 3) = 0 from rfl]
-    refine ⟨?_, ?_⟩
-    · have hEz0 : ∀ z : ℝ, evanescentElectricField a E0 omega kappa t x y z 0 = 0 := by
-        intro z
-        simp [evanescentElectricField, separableElectricField]
-      have hfun : (fun z => evanescentElectricField a E0 omega kappa t x y z 0)
-          = fun _ => 0 := funext hEz0
-      rw [hfun]
-      exact tendsto_const_nhds
-    · have hB0c : ∀ z : ℝ, evanescentMagneticField a E0 omega kappa t x y z 0
-          = -(kappa * E0 / omega * Real.sin (cutoffWavenumber a * x) * Real.exp (-kappa * z)
-            * Real.sin (omega * t)) := by
-        intro z
-        rw [hBv z]
-        simp
-      have hfun : (fun z => evanescentMagneticField a E0 omega kappa t x y z 0)
-          = fun z => (-(kappa * E0 / omega * Real.sin (cutoffWavenumber a * x)
-            * Real.sin (omega * t))) * Real.exp (-kappa * z) := by
-        funext z
-        rw [hB0c z]
-        ring
-      rw [hfun]
-      simpa using hexp.const_mul
-        (-(kappa * E0 / omega * Real.sin (cutoffWavenumber a * x) * Real.sin (omega * t)))
-  · rw [show (⟨1, hv⟩ : Fin 3) = 1 from rfl]
-    refine ⟨?_, ?_⟩
-    · have hfun : (fun z => evanescentElectricField a E0 omega kappa t x y z 1)
-          = fun z => (-(te10Profile a x * ((-(E0 / omega)) * (omega * Real.cos (omega * t)))))
-            * Real.exp (-kappa * z) := by
-        funext z
-        rw [E_comp_one, partialTime_eq]
-        ring
-      rw [hfun]
-      simpa using hexp.const_mul
-        (-(te10Profile a x * ((-(E0 / omega)) * (omega * Real.cos (omega * t)))))
-    · have hBz1 : ∀ z : ℝ, evanescentMagneticField a E0 omega kappa t x y z 1 = 0 := by
-        intro z
-        simp [evanescentMagneticField, separableMagneticField]
-      have hfun : (fun z => evanescentMagneticField a E0 omega kappa t x y z 1)
-          = fun _ => 0 := funext hBz1
-      rw [hfun]
-      exact tendsto_const_nhds
-  · rw [show (⟨2, hv⟩ : Fin 3) = 2 from rfl]
-    refine ⟨?_, ?_⟩
-    · have hEz2 : ∀ z : ℝ, evanescentElectricField a E0 omega kappa t x y z 2 = 0 := by
-        intro z
-        simp [evanescentElectricField, separableElectricField]
-      have hfun : (fun z => evanescentElectricField a E0 omega kappa t x y z 2)
-          = fun _ => 0 := funext hEz2
-      rw [hfun]
-      exact tendsto_const_nhds
-    · have hB2c : ∀ z : ℝ, evanescentMagneticField a E0 omega kappa t x y z 2
-          = -(cutoffWavenumber a * E0 / omega * Real.cos (cutoffWavenumber a * x)
-            * Real.exp (-kappa * z) * Real.sin (omega * t)) := by
-        intro z
-        rw [hBv z]
-        simp
-      have hfun : (fun z => evanescentMagneticField a E0 omega kappa t x y z 2)
-          = fun z => (-(cutoffWavenumber a * E0 / omega * Real.cos (cutoffWavenumber a * x)
-            * Real.sin (omega * t))) * Real.exp (-kappa * z) := by
-        funext z
-        rw [hB2c z]
-        ring
-      rw [hfun]
-      simpa using hexp.const_mul
-        (-(cutoffWavenumber a * E0 / omega * Real.cos (cutoffWavenumber a * x)
-          * Real.sin (omega * t)))
+  have hE : (fun z => evanescentElectricField a E0 omega kappa t x y z i)
+      = fun z => Real.exp (-kappa * z) * evanescentElectricField a E0 omega kappa t x y 0 i := by
+    funext z
+    rw [(evanescentFields_eq_exp_smul a E0 omega kappa t x y z).1, Pi.smul_apply, smul_eq_mul]
+  have hB : (fun z => evanescentMagneticField a E0 omega kappa t x y z i)
+      = fun z => Real.exp (-kappa * z) * evanescentMagneticField a E0 omega kappa t x y 0 i := by
+    funext z
+    rw [(evanescentFields_eq_exp_smul a E0 omega kappa t x y z).2, Pi.smul_apply, smul_eq_mul]
+  refine ⟨?_, ?_⟩
+  · rw [hE]
+    simpa using hexp.mul_const (evanescentElectricField a E0 omega kappa t x y 0 i)
+  · rw [hB]
+    simpa using hexp.mul_const (evanescentMagneticField a E0 omega kappa t x y 0 i)
 
 /-- Decay is only toward positive `z`: for a guide of positive width, `E0 ≠ 0`, `ω > 0` and
 `κ > 0`, the electric component `E_y` at `t = 0`, `x = a / 2` is unbounded on `z ≤ 0`. -/
