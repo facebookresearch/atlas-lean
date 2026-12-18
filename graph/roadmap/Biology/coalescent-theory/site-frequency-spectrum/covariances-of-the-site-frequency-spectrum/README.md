@@ -1,4 +1,7 @@
 # Covariances of the site frequency spectrum
+- [Epoch decomposition of an unfolded SFS entry](unfolded-sfs-epoch-decomposition.md)
+- [Recursion for the size of a sampled Kingman lineage](kingman-lineage-size-recursion.md)
+- [Mean of a Kingman SFS entry as a sum over epochs](kingman-sfs-mean-by-epoch.md)
 
 ## Conditional moments given the genealogy
 
