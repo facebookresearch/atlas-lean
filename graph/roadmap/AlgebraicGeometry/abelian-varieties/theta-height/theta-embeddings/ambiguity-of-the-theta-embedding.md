@@ -20,18 +20,23 @@ the group of permutations. Then:
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links the arguments for item 1
-(Birkenhake–Lange, *Complex Abelian Varieties*, p. 168, and David–Philippon, Comment. Math. Helv. 77
-(2002), p. 654, as cited by Pazuki, p. 9) and for item 3 (David–Philippon, p. 654, as cited by
-Pazuki, p. 9), and the compatibility of item 2, which Pazuki calls clear ("clearly compatible",
-p. 9).
+For item 1, complete the comparison of projective coordinates by accounting for changes in the rigidification at the origin, the good choice of isomorphisms, the coset representatives, and their ordering. Use the linked basis and scalar comparisons as ingredients for the argument referred to by Pazuki in Birkenhake–Lange, *Complex Abelian Varieties*, 2nd ed., p. 168, and David–Philippon, Comment. Math. Helv. 77 (2002), p. 654. Item 2 is covered by the linked scalar-extension lemma with the induced choices, including transport along field automorphisms. For item 3, give the argument that replacing the symmetric ample line bundle by another inducing the same principal polarization changes the embedding only by the projective action of the same group, as referred to by Pazuki in David–Philippon, p. 654.
 
 ## Depends on
+
 
 - [Theta embedding of level r](theta-embedding.md)
 - [Good choice of isomorphisms](good-choice-of-isomorphisms.md)
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
 - [Polarization](../../polarization.md)
+- [The theta-coordinate ambiguity group](theta-coordinate-ambiguity-group.md)
+
+## Proof depends on
+
+- [The theta embedding commutes with extension of scalars](theta-embedding-base-change.md)
+- [Bases for the sections of $L^{\otimes r^2}$ from a good choice](bases-for-sections-of-l-tensor-r-squared.md)
+- [Existence and uniqueness of good choices](existence-of-good-choices.md)
+- [Maps defined by a good choice agree up to a root of unity on cosets of the r-torsion](good-choice-maps-agree-on-r-torsion-cosets.md)
 
 ## Sources
 
