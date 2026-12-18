@@ -113,9 +113,7 @@ Compare two instruments with finite hidden state sets, the same observation alph
 possibly different labelled transition arrays and their own real terminal payoffs.
 A horizon passes when, for *every* observed word of precisely that length and every
 pair of starting states, the payoff numerators agree after cross-multiplication by
-the two word likelihoods. For nonnegative probabilistic instruments this compares
-conditional expectations wherever both words are possible and imposes no condition
-on an impossible word. If any common horizon passes, then the product of the hidden
+the two word likelihoods. If any common horizon passes, then the product of the hidden
 state counts passes. Equivalently, failure at that one length rules out every finite
 agreement horizon. Neither stationarity nor equality of the two likelihoods is needed;
 the algebraic cross-product test also holds for signed arrays and infinite alphabets.
