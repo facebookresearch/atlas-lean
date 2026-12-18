@@ -56,8 +56,7 @@ def mean (n k : ℕ) (T : Fin (2 ^ n) → ℕ) : ℚ :=
 
 /-- **All integer moments for the one-exception clock.**
 At width $n$, the conditional $k$-th moment is the sum of $2^{nk}$ from the exceptional word
-and $(2^n-1)n^k$ from the ordinary words, divided by $2^n$. In particular the original mean is
-at most $n+1$. The ordinary words also contribute after every power slowdown.
+and $(2^n-1)n^k$ from the ordinary words, divided by $2^n$.
 
 Source: Arora and Barak, 8 January 2007 draft, §15.2.1, p. 273,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source bounds the first and second
