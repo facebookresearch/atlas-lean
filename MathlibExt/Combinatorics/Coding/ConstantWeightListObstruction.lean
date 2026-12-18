@@ -52,7 +52,7 @@ private lemma mem_shared {T : Finset (Fin n → A)} {i : Fin n} :
     i ∈ shared T ↔ ∀ x ∈ T, x i ≠ 0 := by simp [shared]
 
 /-- **Center constructed from common support.**
-For a set $T$ of length-$n$ words all of weight $w$, let $e\le w$. If at least $|T|(w-e)$
+Let $T$ be a set of length-$n$ words all of weight $w$. If at least $|T|(w-e)$
 coordinates are nonzero on every word, some center is within Hamming distance $e$ of every word
 in $T$. Disjoint blocks of $w-e$ coordinates copy the respective words, even over a nonbinary
 alphabet; changing the zero center anywhere in the common support never adds a disagreement.
@@ -99,7 +99,7 @@ theorem exists_center (T : Finset (Fin n → A)) (hw : ∀ x ∈ T, hammingNorm 
   omega
 
 /-- **Binary common-support certificate.**
-If length-$n$ binary words of weight $w$ have at least $w-e$ common ones, for $e\le w$, a
+If length-$n$ binary words of weight $w$ have at least $w-e$ common ones, a
 single radius-$e$ ball contains all of them. Here the same $w-e$ positions can serve every word,
 because the sole nonzero binary symbol is one.
 
@@ -255,7 +255,7 @@ theorem force_list (C : Finset (Fin n → A)) (hw : ∀ x ∈ C, hammingNorm x =
   exact ⟨y, hcard ▸ card_le_card (fun x hx ↦ mem_filter.mpr ⟨hsub hx, hy x hx⟩)⟩
 
 /-- **Constant-weight list-size obstruction.**
-Let $C$ be a nonempty set of distinct length-$n$ words over an alphabet with a zero symbol,
+Let $C$ be a set of distinct length-$n$ words over an alphabet with a zero symbol,
 $n>0$, all of weight $0<w\le n$. Write $\lambda=w/n$ and $\rho=e/n$, where $0\le e\le w$ is
 an integer. For $L\ge1$, assume $\lambda\le\rho+\rho^L/(2L)$, including equality as in the
 exercise. If every radius-$e$ Hamming ball meets $C$ in at most $L-1$ words, then
