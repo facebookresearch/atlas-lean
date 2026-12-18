@@ -12,7 +12,7 @@ The page reads the consistency of HA in Sørensen and Urzyczyn's Corollary 11.5.
 
 ## Proof depends on
 
-- [Every formula provable in Heyting arithmetic is realizable](every-formula-provable-in-heyting-arithmetic-is-realizable.md)
+- [Every formula provable in Heyting arithmetic is realizable](realizability-soundness/every-formula-provable-in-heyting-arithmetic-is-realizable.md)
 - [No number realizes ⊥](no-number-realizes-falsum.md)
 
 ## Sources
