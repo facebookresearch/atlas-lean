@@ -39,7 +39,7 @@ def originalKernelPointFunctor : J ⥤ C where
   obj X := (K X).pt
   map {X Y} f := KernelFork.mapOfIsLimit (K X) (hK Y)
     (Arrow.homMk (F.map f).f₁.τ₃ (F.map f).f₂.τ₃
-      (by exact (congrArg (fun g => g.τ₃) (F.map f).comm₁₂).symm))
+      (by exact (congrArg (fun g => g.τ₃) (F.map f).comm₁₂)))
   map_id X := by
     letI := mono_of_isLimit_fork (hK X)
     apply (cancel_mono (K X).ι).1
@@ -56,7 +56,7 @@ def originalCokernelPointFunctor : J ⥤ C where
   obj X := (Q X).pt
   map {X Y} f := CokernelCofork.mapOfIsColimit (hQ X) (Q Y)
     (Arrow.homMk (F.map f).f₁.τ₁ (F.map f).f₂.τ₁
-      (by exact (congrArg (fun g => g.τ₁) (F.map f).comm₁₂).symm))
+      (by exact (congrArg (fun g => g.τ₁) (F.map f).comm₁₂)))
   map_id X := by
     letI := epi_of_isColimit_cofork (hQ X)
     apply (cancel_epi (Q X).π).1
