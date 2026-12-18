@@ -72,23 +72,19 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-- The certificate: a list `T` of vertices, and one pair of indices into the arc list per arc. -/
 private abbrev Certificate := List ℕ × List (ℕ × ℕ)
 
-/-- The list `T` lists the vertex `v`. -/
-private def listed (T : List ℕ) (v : ℕ) : Bool :=
-  T.any fun t => decide (t = v)
-
 /-- An arc `a` joins two different vertices below `n`. -/
 private def arcOk (n : ℕ) (a : ℕ × ℕ) : Bool :=
   decide (a.1 < n) && decide (a.2 < n) && !decide (a.1 = a.2)
 
 /-- An arc `a` does not join two vertices that `T` lists. -/
 private def arcIndep (T : List ℕ) (a : ℕ × ℕ) : Bool :=
-  !(listed T a.1 && listed T a.2)
+  !(T.contains a.1 && T.contains a.2)
 
 /-- The vertex `u` is listed in `T`, or the arc of `A` at index `j` leaves `u` for a vertex listed
 in `T`. -/
 private def absorbed (A : List (ℕ × ℕ)) (T : List ℕ) (u j : ℕ) : Bool :=
-  listed T u || (decide (j < A.length) && decide ((A.getD j (0, 0)).1 = u) &&
-    listed T (A.getD j (0, 0)).2)
+  T.contains u || (decide (j < A.length) && decide ((A.getD j (0, 0)).1 = u) &&
+    T.contains (A.getD j (0, 0)).2)
 
 /-- Both endpoints of the arc `a` pass `absorbed` with the indices `jj`. -/
 private def arcAbsorbed (A : List (ℕ × ℕ)) (T : List ℕ) (a jj : ℕ × ℕ) : Bool :=
@@ -98,9 +94,6 @@ private def arcAbsorbed (A : List (ℕ × ℕ)) (T : List ℕ) (a jj : ℕ × �
 private def check (i : KernelInstance) (C : Certificate) : Bool :=
   decide i.2.Nodup && i.2.all (arcOk i.1) && i.2.all (arcIndep C.1) &&
     (decide (i.2.length = C.2.length) && (i.2.zip C.2).all fun p => arcAbsorbed i.2 C.1 p.1 p.2)
-
-private theorem listed_iff (T : List ℕ) (v : ℕ) : listed T v = true ↔ v ∈ T := by
-  simp [listed]
 
 /-- **Soundness.** A passing certificate gives a well-formed instance with a kernel. -/
 private theorem check_sound {i : KernelInstance} {C : Certificate} (h : check i C = true) :
@@ -124,17 +117,17 @@ private theorem check_sound {i : KernelInstance} {C : Certificate} (h : check i 
     simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
     have hu' : (u : ℕ) ∈ T := hu.resolve_right fun h => (h _ huv).1 rfl
     have hv' : (v : ℕ) ∈ T := hv.resolve_right fun h => (h _ huv).2 rfl
-    have h1 := (listed_iff T u).mpr hu'
-    have h2 := (listed_iff T v).mpr hv'
     have := hind _ huv
-    simp [arcIndep, h1, h2] at this
+    simp only [arcIndep] at this
+    rw [List.contains_iff_mem.mpr hu', List.contains_iff_mem.mpr hv'] at this
+    simp at this
   · simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_forall] at hu
     obtain ⟨huT, a, ha, hau⟩ := hu
     -- An index that passes `absorbed` for `u` names an arc from `u` into `S`.
     have key : ∀ j, absorbed A T u j = true → ∃ v ∈ S, (Graph (n, A)).Adj u v := by
       intro j hj
-      simp only [absorbed, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, listed_iff]
-        at hj
+      simp only [absorbed, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+        List.contains_iff_mem] at hj
       rcases hj with hj | ⟨⟨hjl, hj1⟩, hj2⟩
       · exact absurd hj huT
       · rw [List.getD_eq_getElem _ _ hjl] at hj1 hj2
@@ -184,9 +177,9 @@ private theorem check_complete {n : ℕ} {A : List (ℕ × ℕ)} (hw : WellForme
   set p : ℕ → Bool := fun v => decide (∃ h : v < n, (⟨v, h⟩ : Fin n) ∈ S) with hp
   -- On an arc endpoint, `T` lists exactly the vertices of `S`.
   have hT : ∀ a ∈ A, ∀ v, (a.1 = v ∨ a.2 = v) →
-      (listed ((A.flatMap fun a => [a.1, a.2]).filter p) v = true ↔ p v = true) := by
+      (((A.flatMap fun a => [a.1, a.2]).filter p).contains v = true ↔ p v = true) := by
     intro a ha v hv
-    rw [listed_iff, List.mem_filter, mem_endpoints]
+    rw [List.contains_iff_mem, List.mem_filter, mem_endpoints]
     exact ⟨fun h => h.2, fun h => ⟨⟨a, ha, hv⟩, h⟩⟩
   have habs : ∀ a ∈ A, ∀ u, (a.1 = u ∨ a.2 = u) →
       absorbed A ((A.flatMap fun a => [a.1, a.2]).filter p) u (witnessIdx A p u) = true := by
@@ -196,7 +189,7 @@ private theorem check_complete {n : ℕ} {A : List (ℕ × ℕ)} (hw : WellForme
       · exact (hok a ha).1
       · exact (hok a ha).2.1
     by_cases hpu : p u = true
-    · simp [absorbed, (hT a ha u hu).mpr hpu]
+    · simp only [absorbed, (hT a ha u hu).mpr hpu, Bool.true_or]
     · have huS : (⟨u, hun⟩ : Fin n) ∉ S := fun h => hpu (by simp [hp, hun, h])
       obtain ⟨v, hvS, huv⟩ := hS₂ _ huS
       change (u, (v : ℕ)) ∈ A at huv
@@ -399,9 +392,9 @@ private theorem arcOkRaw_eq (N a : List Bool) {e : ℕ × ℕ} (ha : bitDecode a
   simp only [arcOkRaw, arcOk, eu, ev]
 
 private theorem listedRaw_eq {Tw : List Bool} {T : List ℕ} (hT : bitDecode Tw = some T)
-    (v : List Bool) : listedRaw Tw v = listed T (decodeNat v) := by
-  simp only [listedRaw, listed]
-  rw [anyF_decode hT]
+    (v : List Bool) : listedRaw Tw v = T.contains (decodeNat v) := by
+  rw [listedRaw, anyF_decode hT (Q := fun k => decide (k = decodeNat v))]
+  · exact List.any_beq'
   intro t k ht
   have et : decodeNat t = k := Option.some.inj ht
   simp only [natEqRaw, et]
@@ -522,6 +515,9 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
+-- The case `a = b` of the private lemma of the same name in `ConjunctiveBooleanQueryMemNP`. The
+-- public `encoded_pairs_length` and `witness_length_le` of `GraphColoring.Membership` give the
+-- exact length, and a bound for entries below a number; this bound uses the entries' bit sizes.
 private theorem length_encode_pairs_le (W : List (ℕ × ℕ)) (m : ℕ)
     (h : ∀ q ∈ W, q.1.size ≤ m ∧ q.2.size ≤ m) :
     (bitEncode W).length ≤ W.length * (6 * m + 3) := by
