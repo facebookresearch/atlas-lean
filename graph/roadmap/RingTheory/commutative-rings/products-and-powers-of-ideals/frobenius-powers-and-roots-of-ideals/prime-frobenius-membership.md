@@ -15,11 +15,10 @@ Here $J^{[p]}$ is the [Frobenius power](bracket-power.md) of $J$. The quantifier
 - [Ideal of a ring](../../ideal.md)
 - [Frobenius power of an ideal](bracket-power.md)
 - [Faithfully flat module](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Proof depends on
 
-None.
+- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Expansion
 
