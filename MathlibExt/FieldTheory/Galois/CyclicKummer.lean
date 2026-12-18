@@ -24,9 +24,12 @@ some `α ∈ L` with `α ^ n` in `K` and nonzero.
 
 ## Implementation notes
 
-Write `n = [L : K] * m`. Then `ζ ^ m` is a primitive `[L : K]`-th root of unity, so
+For `0 < n`, write `n = [L : K] * m`. Then `ζ ^ m` is a primitive `[L : K]`-th root of unity, so
 `exists_root_adjoin_eq_top_of_isCyclic`, the case where the degree equals the order of the root,
-gives `α` with `L = K(α)` and `α ^ [L : K] ∈ K`; then `α ^ n` is a power of `α ^ [L : K]`.
+gives `α` with `L = K(α)` and `α ^ [L : K] ∈ K`; then `α ^ n` is a power of `α ^ [L : K]`, and if
+this `α` is `0`, then `L = K` and `α = 1` serves instead. For `n = 0` this reduction does not apply,
+since `IsPrimitiveRoot ζ 0` holds for instance for `ζ = 0`; there the primitive element theorem
+gives `α` with `L = K(α)`, and `a = 1`.
 -/
 
 @[expose] public section
