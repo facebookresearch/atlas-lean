@@ -281,17 +281,20 @@ def pcVdec (f : List Bool → List Bool) (k : Polynomial ℕ)
   tqbfVdec (f inp.1,
     rechunk (k.eval inp.1.length) (pcPrime (f inp.1)) (tqbfRounds (f inp.1)) inp.2.1, inp.2.2)
 
+-- The prime of a decoded input is the prime of its instance.
 theorem pcPrime_eq {y : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
     (hy : bitDecode (α := List (Bool × ℕ) × CNF) y = some (Q, φ)) :
     pcPrime y = tqbfPrime Q φ := by
   simp [pcPrime, decodeD, hy]
 
+-- The number of rounds of a decoded input is the number of operators of its instance.
 theorem tqbfRounds_eq {y : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
     (hy : bitDecode (α := List (Bool × ℕ) × CNF) y = some (Q, φ)) :
     tqbfRounds y = (shamirOps Q).length := by
   unfold tqbfRounds
   rw [hy]
 
+-- The message-length cap of a decoded input.
 theorem tqbfCap_eq {y : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
     (hy : bitDecode (α := List (Bool × ℕ) × CNF) y = some (Q, φ)) :
     tqbfCap y = (max 2 (numLits φ) + 1) * tqbfPrime Q φ := by
