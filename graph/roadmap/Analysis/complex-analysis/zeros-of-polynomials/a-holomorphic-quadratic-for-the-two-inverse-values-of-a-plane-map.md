@@ -8,6 +8,9 @@ are precisely the inverse values of $f$ over $w$. There is no assumption that th
 
 ## Depends on
 
+- [Topological space](../../../Topology/topological-spaces/topological-space.md): open sets, here the open set $U\subseteq\mathbb C$.
+- [Holomorphic function](../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): holomorphy of $f$ on $U$ and of $S$ and $P$ on $V$.
+- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the quadratic polynomial $Z^2-S(w)Z+P(w)$ and its roots.
 - [Multiplicity of a root of $f = w$](../entire-functions/tur-n-s-three-value-problem/root-mult.md): the multiplicity over $w$ is the order of the zero of $f-w$ at the corresponding point of $U$.
 - [Complex derivative at a point](../cauchy-theory/cauchy-riemann-equations/complex-derivative.md): holomorphy of the coefficients means complex differentiability in the target variable $w$, including at a value with a double preimage.
 
