@@ -283,7 +283,7 @@ private lemma point_test {T : TopCat.{0}} (b : TopCat.of PUnit ⟶ T) (M : Ab₀
       ∀ n : ℕ, IsIso (((H n).obj M).map (TopCat.isTerminalPUnit.from T)) :=
   forall_congr' fun n ↦ (reducedSingularHomologySplitting Ab₀ M n b).shortExact.isIso_g_iff.symm
 
-private lemma empty_reduced (T : TopCat.{0}) [IsEmpty T] (M : Ab₀) (n : ℕ) : IsZero (Red M n T) :=
+public lemma empty_reduced (T : TopCat.{0}) [IsEmpty T] (M : Ab₀) (n : ℕ) : IsZero (Red M n T) :=
   (IsZero.of_mono (kernel.ι ((singularHomologyAugmentation Ab₀ M n).app T))
     ((homologyFunctor Ab₀ (.down ℕ) n).map_isZero
       (isZero_singularChainFunctor_of_isEmpty Ab₀ M T))).of_iso
