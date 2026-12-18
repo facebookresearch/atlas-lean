@@ -28,4 +28,4 @@ that does not decode to such a triple.
 
 - J. E. Savage, *Models of Computation: Exploring the Power of Computing*, Addison-Wesley, 1998 (author's electronic edition of 23 July 2008, <https://cs.brown.edu/people/jsavage/book/book.html>), Chapter 2, Definitions 2.2.1-2.2.2 (p. 38), and Chapter 8, Section 8.9 (MONOTONE CIRCUIT VALUE, p. 353).
 - R. Greenlaw, H. J. Hoover and W. L. Ruzzo, *Limits to Parallel Computation: P-Completeness Theory*, Oxford University Press, 1995 (authors' PDF at <https://homes.cs.washington.edu/~ruzzo/papers/limits.pdf>), Chapter 2, Definitions 2.3.1-2.3.4 (pp. 27-29), and Appendix A, Problem A.1.3 (p. 122).
-- M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Chapter 37 (Problem MCVP, p. 342).
+- M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community/blob/9f403e4f8bb14eccca301eda2feafe90179b98df/pdm-public.pdf>, Chapter 37 (Problem MCVP, p. 342).
