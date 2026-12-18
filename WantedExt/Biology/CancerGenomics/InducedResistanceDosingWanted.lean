@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.InducedResistanceDosing
+public import Domains.Biology.CancerGenomics.InducedResistanceDosingExistsIsExtremalLiftOfIsTimeOptimal
 
 /-!
 # Time-optimal dosing with drug-induced resistance: maximum principle and synthesis
@@ -39,23 +40,6 @@ open MeasureTheory Set Domains.Biology.CancerGenomics.InducedResistanceDosing
 @[expose] public section
 
 namespace WantedExt.Biology.CancerGenomics.InducedResistanceDosingWanted
-
-/-- **Maximum principle before the critical line** (Greene, Sanchez-Tapia and Sontag 2020,
-Theorems 1 and 6). Let `u` with trajectory `x` be time-optimal from `x₀` with failure time `T`,
-where `x₀ ∈ Ω_c` and `x₀₁ > 0`. Let `t₁ > 0` be the first time on the critical line:
-`x₁(t₁) + x₂(t₁) = V_c` and `x₁(t) + x₂(t) < V_c` for every `t ∈ [0, t₁)`. Then for every
-`δ` with `0 < δ < t₁` there is an extremal lift `(p₀, p)` of `(x, u)` on `[0, t₁ - δ]`: `p₀ ≥ 0`,
-`p` solves the adjoint equation (24), `(p₀, p(t)) ≠ 0`, `u` minimizes the Hamiltonian over
-`[0, M]` almost everywhere, and the Hamiltonian vanishes almost everywhere.
-Source: J. M. Greene, C. Sanchez-Tapia and E. D. Sontag, *Mathematical details on a cancer
-resistance model*, Frontiers in Bioengineering and Biotechnology 8 (2020), 501,
-<https://doi.org/10.3389/fbioe.2020.00501>, Section 4.1, Theorem 1, and Section 4.2, Theorem 6. -/
-public theorem_wanted exists_isExtremalLift_of_isTimeOptimal (P : Params) {x₀ : ℝ × ℝ}
-    {u : ℝ → ℝ} {x : ℝ → ℝ × ℝ} {T t₁ δ : ℝ} (hopt : IsTimeOptimal P x₀ u x T)
-    (hx₀ : x₀ ∈ preFailureRegion P) (hx₀₁ : 0 < x₀.1) (ht₁ : 0 < t₁)
-    (hN : tumourVolume (x t₁) = P.Vc) (hbefore : ∀ t ∈ Ico 0 t₁, tumourVolume (x t) < P.Vc)
-    (hδ : 0 < δ) (hδt : δ < t₁) :
-    ∃ p₀ p, IsExtremalLift P u x (t₁ - δ) p₀ p
 
 /-- **Singular arcs are not optimal** (Greene, Sanchez-Tapia and Sontag 2020, Theorem 16). Let
 `α > 0`, and let `c / a ≤ V_c` and `c / b ≤ V_c` for the coefficients `a`, `b`, `c` of the line
