@@ -18,7 +18,9 @@ is a dense $G_\delta$ in $X$: it is a countable intersection of open sets and me
 
 - [Norm of the Fourier partial sum functional at zero](norm-of-fourier-summation-at-zero.md)
 - [The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients](../../riemann-lebesgue-lemma/dirichlet-kernels-test-the-circle-coefficient-norm.md): only the divergence of the normalized integral of the absolute value is needed.
-- [The integral over one period is independent of the starting point](integral-over-a-period.md): for translation from zero to the evaluation point.
+- [Translation of a Lebesgue interval integral](translation-of-a-lebesgue-interval-integral.md): the substitution $s=t+x$ shifts the endpoints to $x$ and $2\pi+x$.
+- [A constant left factor in an interval integral](constant-left-factor-in-an-interval-integral.md): pull out $e^{ikx}$ in the translated coefficient.
+- [The integral over one period is independent of the starting point](integral-over-a-period.md): reset the shifted integral to $[0,2\pi]$ by periodicity.
 - [Completeness of continuous functions in the maximum norm](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/maximum-norm-completeness.md): on the interval $[0,2\pi]$ before imposing equality at the endpoints.
 - [Pointwise bound by the uniform norm](pointwise-bound-by-the-uniform-norm.md): applied to differences at the endpoints.
 - [The set where two continuous maps into a Hausdorff space agree is closed](../../../../../Topology/general-topology/hausdorff-separation/hausdorff-agreement-set-closed.md)

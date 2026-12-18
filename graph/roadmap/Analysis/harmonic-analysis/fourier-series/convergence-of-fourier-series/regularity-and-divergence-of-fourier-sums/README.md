@@ -4,6 +4,10 @@ Pointwise convergence at a differentiability point, uniform convergence under a 
 
 - [Fourier convergence at a point of differentiability](fourier-convergence-at-a-point-of-differentiability.md)
 - [Uniform Fourier convergence for periodic Lipschitz functions](uniform-fourier-convergence-for-periodic-lipschitz-functions.md)
+- [Interval integrability from continuity on the closed segment](interval-integrability-from-continuity-on-the-segment.md)
+- [Finite sums inside an interval integral](finite-sums-inside-an-interval-integral.md)
+- [A constant left factor in an interval integral](constant-left-factor-in-an-interval-integral.md)
+- [Translation of a Lebesgue interval integral](translation-of-a-lebesgue-interval-integral.md)
 - [The integral over one period is independent of the starting point](integral-over-a-period.md)
 - [Pointwise bound by the uniform norm](pointwise-bound-by-the-uniform-norm.md)
 - [Completeness of a closed subset](completeness-of-a-closed-subset.md)

@@ -16,6 +16,10 @@ $$
 
 ## Proof depends on
 
+- [Interval integrability from continuity on the closed segment](interval-integrability-from-continuity-on-the-segment.md): each product of a continuous periodic function with a Fourier character is continuous on $[0,2\pi]$.
+- [Finite sums inside an interval integral](finite-sums-inside-an-interval-integral.md): combine the finitely many coefficient integrals.
+- [A constant left factor in an interval integral](constant-left-factor-in-an-interval-integral.md): for linearity over the complex numbers.
+- [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): apply this to $fD_N$ for normalized Lebesgue measure on $(0,2\pi]$.
 - [Pointwise bound by the uniform norm](pointwise-bound-by-the-uniform-norm.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the continuous approximations to the sign of the kernel.
 

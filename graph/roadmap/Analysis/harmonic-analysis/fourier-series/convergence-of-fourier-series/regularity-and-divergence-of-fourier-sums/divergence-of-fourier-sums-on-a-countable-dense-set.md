@@ -25,8 +25,8 @@ $$
 
 ## Sources
 
-- Juha Kinnunen, *Partial Differential Equations*, Aalto University lecture notes, 2025, [§2.10, Remark 2.51(2), p. 36](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=39) (existence and the choice of rationals, without a proof of divergence) and [§2.3, Definition 2.18, p. 15](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=18) (normalization).
-- Paul Garrett, [*Fourier series, II*, §1](https://www-users.cse.umn.edu/~garrett/m/fun/notes_2012-13/05b_banach_fourier.pdf), University of Minnesota lecture notes, 25 September 2012, Corollary 1.0.1, pp. 1–2, including the final intersection argument for a countable dense set. The witness is continuous and periodic before restriction to the interval.
+- Juha Kinnunen, *Partial Differential Equations*, Aalto University lecture notes, 2025, [§2.10, Remark 2.51(2), p. 36](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=39) (divergence on some countable dense set, stated without proof; the rationals are an example of a dense set) and [§2.3, Definition 2.18, p. 15](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=18) (normalization).
+- Paul Garrett, [*Fourier series, II*, §1](https://www-users.cse.umn.edu/~garrett/m/fun/notes_2012-13/05b_banach_fourier.pdf), University of Minnesota lecture notes, 25 September 2012, Corollary 1.0.1, pp. 1–2. The prescribed-countable-set conclusion allows the choice $D=\mathbb Q\cap[-\pi,\pi]$. The witness is continuous and periodic before restriction to the interval.
 - Mathlib, [`dense_iInter_of_Gδ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Baire/Lemmas.lean#L214-L216).
 
 ## Related topics
