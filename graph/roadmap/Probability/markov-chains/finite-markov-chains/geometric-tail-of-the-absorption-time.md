@@ -21,7 +21,10 @@ $T=0$ by definition, regardless of later transitions within $A$.
 ## Proof depends on
 
 - [Markov property of the path law](../markov-and-strong-markov-properties/markov-property-full.md)
-- [Geometric return tail for a finite irreducible Markov chain](../convergence-theorem-for-finite-markov-chains/geometric-return-tail-for-a-finite-irreducible-markov-chain.md)
+
+## Informally uses
+
+- [Geometric return tail for a finite irreducible Markov chain](../convergence-theorem-for-finite-markov-chains/geometric-return-tail-for-a-finite-irreducible-markov-chain.md): the proof below applies its argument to the modified chain.
 
 ## Proof
 
