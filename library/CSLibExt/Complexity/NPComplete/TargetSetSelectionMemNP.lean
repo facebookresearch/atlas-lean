@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -616,14 +617,8 @@ private theorem decode_reduce {x : List Bool} {i : TargetSetSelectionInstance}
       (a : α) (b : β), bitDecode p = some a → bitDecode r = some b →
         bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
     intro α β _ _ p r a b hp hr
-    have hs : (bitDecode (α := α × β) (delimit p ++ r)).isSome := by
-      rw [decode_pair_isSome, undelimit_delimit, firstFrame_delimit, afterFrame_delimit, hp, hr]
-      rfl
-    obtain ⟨⟨a', b'⟩, h⟩ := Option.isSome_iff_exists.1 hs
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-    rw [firstFrame_delimit, hp, Option.some.injEq] at h₁
-    rw [afterFrame_delimit, hr, Option.some.injEq] at h₂
-    rw [h, h₁, h₂]
+    rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
+    simp [hp, hr]
   exact hpair _ _ _ _ hN (hpair _ _ _ _ hE hN)
 
 open Classical in
