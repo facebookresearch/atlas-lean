@@ -89,24 +89,24 @@ theorem decodeCNF_nonempty_length {w : List Bool} (h : (DenseSAT.decodeCNF w).is
 /-! ### Two-bit pair alphabet and exact relation to `decodeCNF` -/
 
 /- Two-bit symbol alphabet for dense CNF-SAT pairs. -/
-inductive Sym2 | end00 | none01 | pos10 | neg11
+inductive PairSym | end00 | none01 | pos10 | neg11
   deriving DecidableEq
 
-/- Fintype instance for `Sym2`. -/
-instance instFintypeSym2 : Fintype Sym2 where
-  elems := ⟨↑[Sym2.end00, .none01, .pos10, .neg11], by decide⟩
+/- Fintype instance for `PairSym`. -/
+instance instFintypePairSym : Fintype PairSym where
+  elems := ⟨↑[PairSym.end00, .none01, .pos10, .neg11], by decide⟩
   complete s := by cases s <;> decide
 
-/- Decode two raw bits into a `Sym2` token. -/
-def toSym2 : Bool → Bool → Sym2
+/- Decode two raw bits into a `PairSym` token. -/
+def toPairSym : Bool → Bool → PairSym
   | false, false => .end00
   | false, true => .none01
   | true, false => .pos10
   | true, true => .neg11
 
-/- Convert a raw bitstring to a list of `Sym2` tokens, dropping any trailing odd bit. -/
-def toPairs : List Bool → List Sym2
-  | b₁ :: b₂ :: r => toSym2 b₁ b₂ :: toPairs r
+/- Convert a raw bitstring to a list of `PairSym` tokens, dropping any trailing odd bit. -/
+def toPairs : List Bool → List PairSym
+  | b₁ :: b₂ :: r => toPairSym b₁ b₂ :: toPairs r
   | _ => []
 
 theorem length_toPairs (w : List Bool) : (toPairs w).length = w.length / 2 := by
@@ -120,27 +120,27 @@ theorem length_toPairs (w : List Bool) : (toPairs w).length = w.length / 2 := by
       | nil => simp [toPairs]
       | cons b₂ r' => exact absurd rfl (h b b₂ r')
 
-/- Encode a single clause slot as a non-terminator `Sym2` token. -/
-def slotSym : Option Bool → Sym2
+/- Encode a single clause slot as a non-terminator `PairSym` token. -/
+def slotSym : Option Bool → PairSym
   | none => .none01
   | some true => .pos10
   | some false => .neg11
 
-/- Encode a dense clause as `Sym2` tokens terminated by `end00`. -/
-def clausePairs (c : Clause) : List Sym2 :=
+/- Encode a dense clause as `PairSym` tokens terminated by `end00`. -/
+def clausePairs (c : Clause) : List PairSym :=
   c.map slotSym ++ [.end00]
 
-/- Encode a dense CNF formula as `Sym2` tokens. -/
-def cnfPairs (φ : CNF) : List Sym2 :=
+/- Encode a dense CNF formula as `PairSym` tokens. -/
+def cnfPairs (φ : CNF) : List PairSym :=
   φ.flatMap clausePairs
 
-/- Drop trailing non-`end00` tokens from a reversed `Sym2` stream. -/
-def trimRev : List Sym2 → List Sym2
+/- Drop trailing non-`end00` tokens from a reversed `PairSym` stream. -/
+def trimRev : List PairSym → List PairSym
   | [] => []
   | .end00 :: r => .end00 :: r
   | _ :: r => trimRev r
 
-private theorem trimRev_append_end00 (ps qs : List Sym2) :
+private theorem trimRev_append_end00 (ps qs : List PairSym) :
     trimRev (ps ++ .end00 :: qs) =
       if .end00 ∈ ps then trimRev ps ++ .end00 :: qs else .end00 :: qs := by
   induction ps with
@@ -152,7 +152,7 @@ private theorem trimRev_append_end00 (ps qs : List Sym2) :
       simp only [List.cons_append, trimRev, List.mem_cons, reduceCtorEq, false_or]
       exact ih
 
-private theorem trimRev_of_no_end00 {ps : List Sym2} (h : .end00 ∉ ps) : trimRev ps = [] := by
+private theorem trimRev_of_no_end00 {ps : List PairSym} (h : .end00 ∉ ps) : trimRev ps = [] := by
   induction ps with
   | nil => rfl
   | cons s ps ih =>
@@ -173,14 +173,14 @@ private theorem trimRev_toPairs_aux (w : List Bool) (cur : Clause) :
   | case1 r cur ih =>
     have hrev : (toPairs (false :: false :: r)).reverse ++ cur.map slotSym =
         (toPairs r).reverse ++ .end00 :: cur.map slotSym := by
-      simp [toPairs, toSym2]
+      simp [toPairs, toPairSym]
     rw [hrev, trimRev_append_end00]
     have ihr : trimRev (toPairs r).reverse = (cnfPairs (DenseSAT.decodeAux r [])).reverse := by
       simpa using ih
     rw [DenseSAT.decodeAux, cnfPairs, List.flatMap_cons, List.reverse_append,
       clausePairs, List.reverse_append, List.reverse_singleton, List.singleton_append,
       ← List.map_reverse, List.reverse_reverse]
-    change _ = (cnfPairs (DenseSAT.decodeAux r [])).reverse ++ Sym2.end00 :: cur.map slotSym
+    change _ = (cnfPairs (DenseSAT.decodeAux r [])).reverse ++ PairSym.end00 :: cur.map slotSym
     rw [← ihr]
     by_cases hmem : .end00 ∈ (toPairs r).reverse
     · simp [hmem]
@@ -188,11 +188,11 @@ private theorem trimRev_toPairs_aux (w : List Bool) (cur : Clause) :
   | case2 r cur ih =>
     have hrev : (toPairs (false :: true :: r)).reverse ++ cur.map slotSym =
         (toPairs r).reverse ++ (none :: cur).map slotSym := by
-      simp [toPairs, toSym2, slotSym]
+      simp [toPairs, toPairSym, slotSym]
     rw [hrev, DenseSAT.decodeAux]
     exact ih
   | case3 s r cur ih =>
-    have hsym : toSym2 true s = slotSym (some (!s)) := by cases s <;> rfl
+    have hsym : toPairSym true s = slotSym (some (!s)) := by cases s <;> rfl
     have hrev : (toPairs (true :: s :: r)).reverse ++ cur.map slotSym =
         (toPairs r).reverse ++ (some (!s) :: cur).map slotSym := by
       simp [toPairs, hsym]
@@ -249,7 +249,7 @@ instance instFintypeK : Fintype K where
 
 /- Stack alphabets of the Stage-1 padding machine. -/
 @[reducible] def Γ : K → Type
-  | .P | .Q => Sym2
+  | .P | .Q => PairSym
   | _ => Bool
 
 /- Fintype instance for `Γ`. -/
@@ -281,8 +281,10 @@ def prog : Lab → TM2.Stmt Γ Lab Bool
       (.goto fun _ => .trim)
   | .read2 b₁ => .peek .X (fun _ o => o.isSome) <| .branch id
       (.pop .X (fun _ o => o.getD false) <| .branch id
-        (.push .P (fun _ => toSym2 b₁ true) <| .push .N (fun _ => true) (.goto fun _ => .read1))
-        (.push .P (fun _ => toSym2 b₁ false) <| .push .N (fun _ => true) (.goto fun _ => .read1)))
+        (.push .P (fun _ => toPairSym b₁ true) <|
+          .push .N (fun _ => true) (.goto fun _ => .read1))
+        (.push .P (fun _ => toPairSym b₁ false) <|
+          .push .N (fun _ => true) (.goto fun _ => .read1)))
       (.goto fun _ => .trim)
   | .trim => .peek .P (fun _ o =>
         match o with | none => false | some .end00 => false | _ => true) <|
@@ -329,7 +331,7 @@ def prog : Lab → TM2.Stmt Γ Lab Bool
   | .done => .halt
 
 /- Explicit stack layout of the Stage-1 padding machine. -/
-def st (x : List Bool) (p q : List Sym2) (n m r : ℕ) (a o : List Bool) : ∀ k, List (Γ k)
+def st (x : List Bool) (p q : List PairSym) (n m r : ℕ) (a o : List Bool) : ∀ k, List (Γ k)
   | .X => x
   | .P => p
   | .Q => q
@@ -339,7 +341,7 @@ def st (x : List Bool) (p q : List Sym2) (n m r : ℕ) (a o : List Bool) : ∀ k
   | .A => a
   | .O => o
 
-private theorem run_read (w : List Bool) : ∀ (p : List Sym2) (n : ℕ) (v : Bool),
+private theorem run_read (w : List Bool) : ∀ (p : List PairSym) (n : ℕ) (v : Bool),
     ∃ v', Run prog (w.length + 1) ⟨some .read1, v, st w p [] n 0 0 [] []⟩
       ⟨some .trim, v', st [] ((toPairs w).reverse ++ p) [] (n + (toPairs w).length) 0 0 [] []⟩ := by
   induction w using toPairs.induct with
@@ -353,15 +355,15 @@ private theorem run_read (w : List Bool) : ∀ (p : List Sym2) (n : ℕ) (v : Bo
           Bool.cond_true, Bool.cond_false, Option.getD_some, List.tail_cons]
          congr 1; funext k; cases k <;> rfl)
     have h2 : Run prog 1 ⟨some (.read2 b₁), b₁, st (b₂ :: r) p [] n 0 0 [] []⟩
-        ⟨some .read1, b₂, st r (toSym2 b₁ b₂ :: p) [] (n + 1) 0 0 [] []⟩ := by
+        ⟨some .read1, b₂, st r (toPairSym b₁ b₂ :: p) [] (n + 1) 0 0 [] []⟩ := by
       refine Run.single ?_
       cases b₂ <;>
         (simp only [prog, TM2.stepAux, st, List.head?_cons, Option.isSome_some, id_eq,
           Bool.cond_true, Bool.cond_false, Option.getD_some, List.tail_cons]
          congr 1; funext k; cases k <;> simp [st, cnt_succ])
-    obtain ⟨v', hr⟩ := ih (toSym2 b₁ b₂ :: p) (n + 1) b₂
+    obtain ⟨v', hr⟩ := ih (toPairSym b₁ b₂ :: p) (n + 1) b₂
     have hcfg : (⟨some .trim, v',
-          st [] ((toPairs r).reverse ++ toSym2 b₁ b₂ :: p) []
+          st [] ((toPairs r).reverse ++ toPairSym b₁ b₂ :: p) []
             (n + 1 + (toPairs r).length) 0 0 [] []⟩ : TM2.Cfg Γ Lab Bool) =
         ⟨some .trim, v',
           st [] ((toPairs (b₁ :: b₂ :: r)).reverse ++ p) []
@@ -395,7 +397,7 @@ private theorem run_read (w : List Bool) : ∀ (p : List Sym2) (n : ℕ) (v : Bo
         exact ⟨false, hcfg ▸ (h1.trans h2).of_eq (by simp)⟩
       | cons b₂ r' => exact absurd rfl (h b₁ b₂ r')
 
-private theorem run_trim (p : List Sym2) (n : ℕ) (v : Bool) :
+private theorem run_trim (p : List PairSym) (n : ℕ) (v : Bool) :
     ∃ t v', t ≤ p.length + 1 ∧
       Run prog t ⟨some .trim, v, st [] p [] n 0 0 [] []⟩
         ⟨some .revP, v', st [] (trimRev p) [] n 0 0 [] []⟩ := by
@@ -449,7 +451,7 @@ private theorem count_end00_cnfPairs (φ : CNF) : (cnfPairs φ).count .end00 = �
     rw [ih]
     simp; omega
 
-private theorem run_revP (p : List Sym2) : ∀ (q : List Sym2) (n m : ℕ) (v : Bool),
+private theorem run_revP (p : List PairSym) : ∀ (q : List PairSym) (n m : ℕ) (v : Bool),
     ∃ v', Run prog (p.length + 1) ⟨some .revP, v, st [] p q n m 0 [] []⟩
       ⟨some .checkM, v', st [] [] (p.reverse ++ q) n (m + p.count .end00) 0 [] []⟩ := by
   induction p with
@@ -496,7 +498,7 @@ private theorem run_revP (p : List Sym2) : ∀ (q : List Sym2) (n m : ℕ) (v : 
       cases s <;> simp [List.reverse_cons, List.append_assoc, Nat.add_right_comm, Nat.add_assoc]
     exact ⟨v', hcfg ▸ (h1.trans hr).of_eq (by simp; omega)⟩
 
-private theorem run_emitN (q : List Sym2) (n m : ℕ) : ∀ (r : ℕ) (a : List Bool) (v : Bool),
+private theorem run_emitN (q : List PairSym) (n m : ℕ) : ∀ (r : ℕ) (a : List Bool) (v : Bool),
     Run prog (n + 1) ⟨some .emitN, v, st [] [] q n m r a []⟩
       ⟨some .restN, false, st [] [] q 0 m (r + n) (false :: List.replicate n true ++ a) []⟩ := by
   induction n with
@@ -525,7 +527,7 @@ private theorem run_emitN (q : List Sym2) (n m : ℕ) : ∀ (r : ℕ) (a : List 
       rw [hrep, show r + 1 + n = r + (n + 1) by omega]
     exact hcfg ▸ (h1.trans (ih (r + 1) (true :: a) true)).of_eq (by omega)
 
-private theorem run_emitM (q : List Sym2) (n m : ℕ) : ∀ (a : List Bool) (v : Bool),
+private theorem run_emitM (q : List PairSym) (n m : ℕ) : ∀ (a : List Bool) (v : Bool),
     Run prog (m + 1) ⟨some .emitM, v, st [] [] q n m 0 a []⟩
       ⟨some .clauseLoop, false, st [] [] q n 0 0 (false :: List.replicate m true ++ a) []⟩ := by
   induction m with
@@ -555,7 +557,7 @@ private theorem run_emitM (q : List Sym2) (n m : ℕ) : ∀ (a : List Bool) (v :
     exact hcfg ▸ (h1.trans (ih (true :: a) true)).of_eq (by omega)
 
 private theorem run_slotLoop (c : Clause) :
-    ∀ (rest : List Sym2) (n r : ℕ) (_hc : c.length ≤ r) (a : List Bool) (v : Bool),
+    ∀ (rest : List PairSym) (n r : ℕ), c.length ≤ r → ∀ (a : List Bool) (v : Bool),
     ∃ v', Run prog (c.length + 1)
       ⟨some .slotLoop, v, st [] [] (clausePairs c ++ rest) n 0 r a []⟩
       ⟨some .padLoop, v',
@@ -611,7 +613,7 @@ private theorem run_slotLoop (c : Clause) :
       simp [List.flatMap_cons, List.reverse_append, List.append_assoc, Nat.succ_sub_succ_eq_sub]
     exact ⟨v', hcfg ▸ (hs1.trans hs2).of_eq (by simp; omega)⟩
 
-private theorem run_padLoop (rest : List Sym2) (n r : ℕ) : ∀ (a : List Bool) (v : Bool),
+private theorem run_padLoop (rest : List PairSym) (n r : ℕ) : ∀ (a : List Bool) (v : Bool),
     Run prog (r + 1) ⟨some .padLoop, v, st [] [] rest n 0 r a []⟩
       ⟨some .clauseLoop, false, st [] [] rest n 0 0 (List.replicate (2 * r) false ++ a) []⟩ := by
   induction r with

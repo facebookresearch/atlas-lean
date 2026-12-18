@@ -44,10 +44,10 @@ reduction from `denseSatDec` to `dominatingSetPartialGridDec`:
   its incidence bit is set, and the rightmost column omits the escape edge so every clause must
   receive a true literal.
 
-For a geometric reduction from 3SAT to DOMINATING SET on induced grid graphs, see M. de Berg,
-H. L. Bodlaender, S. Kisfaludi-Bak, D. Marx, and T. C. van der Zanden, *A framework for
-exponential-time-hypothesis-tight algorithms and lower bounds in geometric intersection graphs*,
-SIAM Journal on Computing 49 (2020), 1291-1331, arXiv:1803.10633, Theorem 32.
+For an ETH-tight reduction from Grid Embedded SAT to DOMINATING SET on induced grid graphs, see
+M. de Berg, H. L. Bodlaender, S. Kisfaludi-Bak, D. Marx, and T. C. van der Zanden, *A framework
+for ETH-tight algorithms and lower bounds in geometric intersection graphs*, arXiv:1803.10633v4,
+Section 4.1, Theorem 32.
 -/
 
 @[expose] public section
