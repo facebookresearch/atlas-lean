@@ -29,6 +29,7 @@ example in which a class on the two-sphere makes the theory periodic.
 - [The reduced cohomology theory of a spectrum](spectrum-cohomology.md)
 - [Generalized homology represented by a spectrum](generalized-homology.md)
 - [Brown representability for reduced cohomology theories](brown-representability.md)
+- [Milnor exact sequence for an increasing union of CW subcomplexes](milnor-exact-sequence-absolute.md)
 - [Milnor exact sequence for a CW union](milnor-exact-sequence.md)
 - [Milnor exact sequence for a tower of spectra](milnor-exact-sequence-of-a-tower.md)
 - [Complex topological $K$-theory in degree zero](complex-k-theory.md)
