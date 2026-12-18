@@ -141,7 +141,7 @@ noncomputable def observablesLaw (μ : Measure (Fin L → ℝ)) (m' : (Fin L →
   (μ.prod F').map fun p => (m' p.1 p.2, p.1)
 
 -- A product measure that gives `Aᶜ` and `Eᶜ` measure zero is concentrated on `A ×ˢ E`.
-theorem ae_mem_prod {μ : Measure (Fin L → ℝ)} {F : Measure ℝ} [SFinite F]
+private theorem ae_mem_prod {μ : Measure (Fin L → ℝ)} {F : Measure ℝ} [SFinite F]
     {A : Set (Fin L → ℝ)} {E : Set ℝ} (hμ : μ Aᶜ = 0) (hF : F Eᶜ = 0) :
     ∀ᵐ p ∂μ.prod F, p ∈ A ×ˢ E := by
   change μ.prod F (A ×ˢ E)ᶜ = 0
