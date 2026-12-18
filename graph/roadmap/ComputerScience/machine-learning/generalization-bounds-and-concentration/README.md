@@ -25,6 +25,10 @@ In the [PAC-Bayes bounds](pac-bayes-bounds/README.md), Catoni's bound for bounde
 - [Weak learnability implies PAC learnability via boosting](weak-learnability-implies-pac-learnability-via-boosting.md)
 - [VC and Natarajan classes: uniform convergence and the fundamental theorems](vc-and-natarajan-classes/README.md)
 - [Limits of uniform convergence for explaining deep-learning generalization](limits-of-uniform-convergence-for-explaining-deep-learning-g.md)
+- [Algorithm-dependent two-sided uniform deviation](algorithm-dependent-uniform-deviation.md)
+- [One-step Gaussian linear learning problem](one-step-gaussian-linear-learner.md)
+- [Generalization upper bound for the Gaussian linear learner](gaussian-linear-generalization-upper-bound.md)
+- [Sphere-swap invariance in the ReLU task](relu-task-sphere-swap-invariance.md)
 
 ## Related topics
 
