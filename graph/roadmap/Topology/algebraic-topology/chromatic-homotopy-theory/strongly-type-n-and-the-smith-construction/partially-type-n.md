@@ -10,6 +10,7 @@ Fix a prime $p$ and an integer $n>0$. A [finite $p$-local spectrum](../../stable
 - [Finite spectra](../../stable-homotopy-theory/finite-spectra.md)
 - [Morava K-theory](../morava-k-theory.md)
 - [Strongly type n](strongly-type-n.md)
+- [The mod-p Steenrod algebra](../../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/steenrod-algebra.md)
 
 ## Proof depends on
 
@@ -17,4 +18,4 @@ None.
 
 ## Sources
 
-- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Annals of Mathematics Studies 128, Princeton University Press, 1992, Definition 6.2.5.
+- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Annals of Mathematics Studies 128, Princeton University Press, 1992, Definition 6.2.5; read in the author's posted copy of the book, revised October 2026 (PDF created 2026-11-17, SHA-256 0879fb4f1521db1780df1b1a52667ca942cdc76468b2ba5697c773f92ed639d5), whose numbering the locators follow.

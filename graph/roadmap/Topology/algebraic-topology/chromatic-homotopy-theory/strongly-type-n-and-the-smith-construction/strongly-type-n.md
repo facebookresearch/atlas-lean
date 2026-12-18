@@ -19,8 +19,8 @@ None.
 
 ## Expansion
 
-- Define the Margolis homology groups: $H_*(Y;Q_i)$, and at $p=2$ also $H_*(Y;P_t^s)$, is the homology of $H^*(Y)$ with boundary multiplication by that operation; at odd $p$, $H_*(Y;P_t^s)$ is the homology of $M^+\oplus M^-$, two copies of $M=H^*(Y)$, with $d(m^+)=(P_t^sm)^-$ and $d(m^-)=((P_t^s)^{p-1}m)^+$ (Ravenel, 1992, Section 6.2, Definition 6.2.1).
+- Define the Margolis homology groups: $H_*(Y;Q_i)$, and at $p=2$ also $H_*(Y;P_t^s)$, is the homology of $H^*(Y)$ with boundary multiplication by that operation; at odd $p$, $H_*(Y;P_t^s)$ is the homology of $M^+\oplus M^-$, two copies of $M=H^*(Y)$, with $d(m^+)=(P_t^sm)^-$ and $d(m^-)=((P_t^s)^{p-1}m)^+$ (Ravenel, 2026, Section 6.2, Definition 6.2.1).
 
 ## Sources
 
-- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Annals of Mathematics Studies 128, Princeton University Press, 1992, Definition 6.2.3 and the opening of Appendix C, Section C.3.
+- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Annals of Mathematics Studies 128, Princeton University Press, 1992, Definition 6.2.3 (worded for p-local finite CW-complexes; Section 6.2 after Definition 6.2.3 and Theorem C.3.2 apply it to finite p-local spectra, the reading used here) and the opening of Appendix C, Section C.3; read in the author's posted copy of the book, revised October 2026 (PDF created 2026-11-17, SHA-256 0879fb4f1521db1780df1b1a52667ca942cdc76468b2ba5697c773f92ed639d5), whose numbering the locators follow.
