@@ -1,6 +1,6 @@
 # Squire's theorem for inviscid parallel shear flows
 
-An oblique normal-mode solution of the linearized equations for a parallel shear flow of an ideal fluid is mapped to a two-dimensional solution whose streamwise wavenumber is the full wavenumber of the oblique one, with the frequency rescaled by the same factor as the streamwise wavenumber and the same wall-normal velocity profile (the zero solution when that profile vanishes), so a growing oblique disturbance with nonzero vertical velocity comes with a two-dimensional one that grows faster.
+An oblique normal-mode solution of the linearized equations for a parallel shear flow of an ideal incompressible fluid in a channel with impermeable walls is mapped to a two-dimensional solution whose streamwise wavenumber is the full wavenumber of the oblique one, with the frequency rescaled by the same factor as the streamwise wavenumber and the same wall-normal velocity profile (the zero solution when that profile vanishes), so a growing oblique disturbance with nonzero vertical velocity comes with a two-dimensional one that grows faster.
 
 Let $h > 0$ and let $U \in C^1([-h, h])$ be real-valued, the profile of the base flow $u = U(z)\,e_x$ of an ideal incompressible fluid in the channel $-h \le z \le h$. For wavenumbers $k_x > 0$ and $k_y \ge 0$ and a frequency $\omega \in \mathbb C$, call a normal-mode solution a quadruple $(\tilde u_x, \tilde u_y, \tilde u_z, \tilde P)$ with $\tilde u_x, \tilde u_y \in C([-h, h]; \mathbb C)$ and $\tilde u_z, \tilde P \in C^1([-h, h]; \mathbb C)$ that solves the Euler equations linearized about the base flow for a disturbance velocity $\tilde u(z)\,e^{i(k_xx + k_yy - \omega t)}$ and a pressure disturbance $\rho\tilde P(z)\,e^{i(k_xx + k_yy - \omega t)}$, where $\rho$ is the density:
 
@@ -28,7 +28,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. The rescaling changes the size of a growth rate but not its sign, so an oblique disturbance cannot make a parallel inviscid flow unstable unless a two-dimensional one already does; the source therefore studies the onset of instability with two-dimensional disturbances, through the Rayleigh equation of [Rayleigh's inflection-point criterion](../rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md) (Section 5.4, pp. 206–207).
+The source's claims beyond the statement above. The rescaling changes the size of a growth rate but not its sign, so in this channel problem a growing oblique normal mode exists only if a growing two-dimensional one does; the source therefore studies the onset of instability with two-dimensional disturbances, through the Rayleigh equation of [Rayleigh's inflection-point criterion](../rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md) (Section 5.4, pp. 206–207).
 
 ## Sources
 
