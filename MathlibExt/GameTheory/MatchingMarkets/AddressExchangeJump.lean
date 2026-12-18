@@ -19,10 +19,11 @@ namespace MathlibExt.GameTheory.AddressExchangeJump
 
 /-- **Improving exchange among distinct residents.** Houses are indexed cyclically in
 an $N$-address town. Each resident strictly prefers the house either one or $k$
-steps clockwise and has no other improving move. List the steps around one proposed
-trading cycle. The sum must return to the starting address, and no nonempty proper
-contiguous segment may already do so: no resident participates twice. A coalition
-permuting several disjoint cycles can always use just one of them instead.
+steps clockwise and has no other improving move. `exchange N k L` says that the
+nonempty list `L` of steps around one proposed trading cycle has every step equal to
+$1$ or $k$, that its sum is a multiple of $N$ (the cycle returns to its starting
+address), and that no nonempty contiguous segment of `L` other than `L` itself has a
+sum that is a multiple of $N$ (no resident participates twice).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 10.15, p. 192, compares office assignments with
@@ -31,12 +32,12 @@ def exchange (N k : ℕ) (L : List ℕ) := L ≠ [] ∧ (∀ v ∈ L, v = 1 ∨ 
   ∀ pre seg post : List ℕ, L = pre ++ seg ++ post → seg≠[] → pre ++ post ≠ [] → ¬N ∣ seg.sum
 
 /-- **A one-address change can make small voluntary trades disappear.** Let the town
-have $mq$ houses with $m≥2$ and $q≥2$. At long jump $m$ the least number of residents
-who can all improve together is $q$. Write $q=(m+1)h+r+1$, $0≤r≤m$. Replacing only
-the long jump by $m+1$ changes that minimum to $m(h+1)$: every cycle now has length
-divisible by $m$, yet a shortest cycle can still be made in a single lap. In a town
-of $2m$, changing the preferred long destination by one address thus takes the
-minimum from two residents to $m$ residents.
+have $mq$ houses with $m≥2$ and $q≥2$. At long jump $m$ the shortest improving
+exchange (one trading cycle) has $q$ residents. Write $q=(m+1)h+r+1$, $0≤r≤m$.
+Replacing only the long jump by $m+1$ changes that minimum to $m(h+1)$, and every
+improving exchange then has length divisible by $m$. In a town of $2m$, changing the
+preferred long destination by one address thus takes the shortest exchange from two
+residents to $m$ residents.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 10.15, p. 192, asks about a group's own
