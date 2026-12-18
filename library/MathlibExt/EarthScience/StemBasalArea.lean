@@ -7,8 +7,39 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+/-!
+# Stem basal area from a diameter tape
+
+This module defines `WantedExt.EarthScience.stem_basal_area`, the circular basal area of a
+stem in square meters from its recorded over-bark diameter in centimeters, and proves
+`WantedExt.EarthScience.stem_basal_area_spec`: for a stem with recorded over-bark diameter
+`d > 0` in centimeters at breast height, the circular basal area in square meters is
+`Real.pi * (d / 200) ^ 2`; the radius `d / 200` in meters is the radius `d / 2` in
+centimeters divided by 100, and the area is `π r ^ 2` for that radius; for every positive
+circumference `C` in centimeters the corresponding diameter is `C / π` with area
+`(C / 200) ^ 2 / π`; and a second division of the diameter-tape reading by `π` scales the
+area by `1 / π ^ 2`, hence gives a different value.
+
+## Main results
+
+- `WantedExt.EarthScience.stem_basal_area`: circular basal area in square meters from a
+  recorded over-bark diameter in centimeters.
+- `WantedExt.EarthScience.stem_basal_area_spec`: the diameter-tape spec described above.
+
+Sources: University of Minnesota Duluth, Great Lakes Worm Watch, "Sampling Trees," for the
+diameter scale, the half-diameter radius, the circle area and the metric conversion,
+https://wormwatch.d.umn.edu/research/research-methods/sampling-trees; DuPlissis et al.,
+_Woodland Stewardship_, 3rd ed., ch. 2, "Tree Diameter," for the ordinary-tape conversion
+`d = C / π`, https://open.lib.umn.edu/woodlandstewardship/chapter/conducting-a-woodland-inventory/;
+FAO, _National Forest Inventory Field Manual: Template_, §6.2.1 "Tree (Dbh) measurement," for
+the over-bark measurement protocol, https://www.fao.org/4/ae578e/AE578E06.htm. The cited sources do
+not prove the circumference-input area identity or the exact factor and disequality for a second
+division by π; these are algebraic consequences of the circular-area definition.
+-/
+
+public section
 
 namespace WantedExt.EarthScience
 
@@ -44,7 +75,7 @@ FAO, _National Forest Inventory Field Manual: Template_, §6.2.1 "Tree (Dbh) mea
 the over-bark measurement protocol, https://www.fao.org/4/ae578e/AE578E06.htm. The cited sources do
 not prove the circumference-input area identity or the exact factor and disequality for a second
 division by π; these are algebraic consequences of the circular-area definition. -/
-public theorem_wanted stem_basal_area_spec (d : ℝ) (hd : 0 < d) :
+public theorem stem_basal_area_spec (d : ℝ) (hd : 0 < d) :
     let r_cm := d / 2
     let r_m := d / 200
     stem_basal_area d = Real.pi * (d / 200) ^ 2 ∧
@@ -52,6 +83,26 @@ public theorem_wanted stem_basal_area_spec (d : ℝ) (hd : 0 < d) :
     stem_basal_area d = Real.pi * r_m ^ 2 ∧
     (∀ C : ℝ, 0 < C → stem_basal_area (C / Real.pi) = (C / 200) ^ 2 / Real.pi) ∧
     stem_basal_area (d / Real.pi) = stem_basal_area d / Real.pi ^ 2 ∧
-    stem_basal_area (d / Real.pi) ≠ stem_basal_area d
+    stem_basal_area (d / Real.pi) ≠ stem_basal_area d := by
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  have hfactor : stem_basal_area (d / Real.pi) = stem_basal_area d / Real.pi ^ 2 := by
+    unfold stem_basal_area
+    field_simp
+  refine ⟨rfl, by ring, rfl, ?_, hfactor, ?_⟩
+  · intro C _
+    unfold stem_basal_area
+    field_simp
+    ring
+  · have hpos : 0 < stem_basal_area d := by
+      unfold stem_basal_area
+      have hd200 : 0 < d / 200 := by linarith
+      have hsq : 0 < (d / 200) ^ 2 := by positivity
+      exact mul_pos Real.pi_pos hsq
+    have h1 : (1 : ℝ) < Real.pi ^ 2 := by
+      nlinarith [Real.two_le_pi, Real.pi_pos]
+    have hlt : stem_basal_area (d / Real.pi) < stem_basal_area d := by
+      rw [hfactor]
+      exact div_lt_self hpos h1
+    exact ne_of_lt hlt
 
 end WantedExt.EarthScience
