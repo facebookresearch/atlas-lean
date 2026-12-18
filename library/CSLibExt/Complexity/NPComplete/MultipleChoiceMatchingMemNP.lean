@@ -498,15 +498,12 @@ private def consistentRaw (p q : List Bool) : Bool :=
   !decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) ||
     decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))
 
--- One transition of the scan that keeps the payload of the first frame of its input.
+-- One transition of the scan that keeps the payload of the first frame of its input: the step of
+-- `firstFrame`, named so that `FrameMap.frameMap` can run it inside every frame.
 private def firstStep : Option Bool → Bool → Option Bool × List Bool := fun q b => match q with
   | none => (none, [])
   | some false => (if b then some true else none, [])
   | some true => (some false, [b])
-
-private theorem scan_firstStep (p r : List Bool) :
-    scan firstStep (fun _ => []) (some false) (delimit p ++ r) = p :=
-  firstFrame_delimit p r
 
 -- The bits that close a frame whose payload is read as a binary natural number and normalized:
 -- one more payload bit `true` after a last payload bit `false`.
@@ -609,7 +606,9 @@ private theorem classCheck_eq {Mr : List Bool} {M : List (ℕ × ℕ × ℕ)}
       obtain ⟨C, r, rfl, hC, -⟩ := decoded_pair_parts hb
       simp only [List.map_cons]
       rw [decode_nat, Option.some.injEq] at hC
-      rw [ih, scan_firstStep, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hC]
+      -- `firstStep` is the step of `firstFrame`.
+      rw [ih, show scan firstStep (fun _ => []) (some false) (delimit C ++ r) = C from
+        firstFrame_delimit C r, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hC]
   rw [classFrames, FrameMap.frameMap_frames,
     show (bs.map fun p => delimit (scan firstStep (fun _ => []) (some false) p)) =
       (bs.map fun p => scan firstStep (fun _ => []) (some false) p).map delimit by simp,
