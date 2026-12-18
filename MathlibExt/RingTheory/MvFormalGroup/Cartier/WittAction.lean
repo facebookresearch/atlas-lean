@@ -88,7 +88,7 @@ namespace MvFormalGroup
 
 open MvPowerSeries WittLaw
 
-theorem _root_.WittVector.mk_coeff_eq {p : ℕ} {A : Type*} [CommRing A] (x : WittVector p A) :
+theorem _root_.WittVector.mk_coeff_eq {p : ℕ} {A : Type*} (x : WittVector p A) :
     WittVector.mk p (fun m => x.coeff m) = x := by
   ext m; rfl
 

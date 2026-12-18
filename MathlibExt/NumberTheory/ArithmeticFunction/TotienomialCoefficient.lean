@@ -203,6 +203,41 @@ private theorem legendre_le (n m p : ℕ) (hp : Nat.Prime p) :
     rw [hcast1, key]
     exact hsingle
 
+/-- For `K ≤ N`, the product of `φ` over `1, .., K` times `∏ p ^ (K / p)` equals `K !` times
+`∏ (p - 1) ^ (K / p)`, where both products run over the primes `p ≤ N`: the primes in
+`(K, N]` only contribute factors `1`. -/
+private theorem prod_totient_mul_pow_of_le {K N : ℕ} (h : K ≤ N) :
+    (∏ i ∈ Finset.Icc 1 K, i.totient) * ∏ p ∈ Nat.primesLE N, p ^ (K / p)
+      = K.factorial * ∏ p ∈ Nat.primesLE N, (p - 1) ^ (K / p) := by
+  have ext : ∀ g : ℕ → ℕ, ∏ p ∈ Nat.primesLE K, g p ^ (K / p)
+      = ∏ p ∈ Nat.primesLE N, g p ^ (K / p) := by
+    intro g
+    refine prod_primesLE_extend _ h ?_
+    intro p hp hpn
+    show g p ^ (K / p) = 1
+    have hle : K < p :=
+      lt_of_not_ge (fun hle => hpn (Nat.mem_primesLE.mpr ⟨hle, (Nat.mem_primesLE.mp hp).2⟩))
+    rw [Nat.div_eq_of_lt hle, pow_zero]
+  have hK := prod_totient_mul_pow K
+  rwa [ext (fun p => p), ext (fun p => p - 1)] at hK
+
+/-- Writing `(n + m) / p = n / p + m / p + ((n + m) / p - n / p - m / p)` splits
+`∏ p ∈ s, g p ^ ((n + m) / p)` into the corresponding three products. -/
+private theorem prod_pow_add_div_split (g : ℕ → ℕ) (n m : ℕ) (s : Finset ℕ) :
+    ∏ p ∈ s, g p ^ ((n + m) / p)
+      = (∏ p ∈ s, g p ^ (n / p)) *
+        ((∏ p ∈ s, g p ^ (m / p)) * ∏ p ∈ s, g p ^ ((n + m) / p - n / p - m / p)) := by
+  have hexp : ∀ p : ℕ, (n + m) / p
+      = n / p + m / p + ((n + m) / p - n / p - m / p) := by
+    intro p
+    rw [Nat.sub_sub]
+    exact (Nat.add_sub_cancel' Nat.div_add_div_le_add_div).symm
+  simp only [← Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro p hp
+  nth_rewrite 1 [hexp p]
+  rw [pow_add, pow_add, mul_assoc]
+
 /--
 **Integrality and prime factorization of totienomial coefficients.** For all natural numbers
 $n$ and $m$, the totienomial coefficient $\binom{n+m}{n}_\varphi$ of Euler's totient function
@@ -234,69 +269,6 @@ theorem totienomial_integral_factorization (n m : ℕ) :
         / ((((∏ i ∈ Finset.Icc 1 n, i.totient : ℕ)) : ℚ)
           * ((((∏ i ∈ Finset.Icc 1 m, i.totient : ℕ))) : ℚ)) := rfl
   have keyN := prod_totient_mul_pow (n + m)
-  have extn1 : ∏ p ∈ Nat.primesLE n, p ^ (n / p)
-      = ∏ p ∈ Nat.primesLE (n + m), p ^ (n / p) := by
-    refine prod_primesLE_extend _ (Nat.le_add_right n m) ?_
-    intro p hp hpn
-    show p ^ (n / p) = 1
-    have hle : n < p :=
-      lt_of_not_ge (fun hle => hpn (Nat.mem_primesLE.mpr ⟨hle, (Nat.mem_primesLE.mp hp).2⟩))
-    rw [Nat.div_eq_of_lt hle, pow_zero]
-  have extn2 : ∏ p ∈ Nat.primesLE n, (p - 1) ^ (n / p)
-      = ∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (n / p) := by
-    refine prod_primesLE_extend _ (Nat.le_add_right n m) ?_
-    intro p hp hpn
-    show (p - 1) ^ (n / p) = 1
-    have hle : n < p :=
-      lt_of_not_ge (fun hle => hpn (Nat.mem_primesLE.mpr ⟨hle, (Nat.mem_primesLE.mp hp).2⟩))
-    rw [Nat.div_eq_of_lt hle, pow_zero]
-  have extm1 : ∏ p ∈ Nat.primesLE m, p ^ (m / p)
-      = ∏ p ∈ Nat.primesLE (n + m), p ^ (m / p) := by
-    refine prod_primesLE_extend _ (Nat.le_add_left m n) ?_
-    intro p hp hpn
-    show p ^ (m / p) = 1
-    have hle : m < p :=
-      lt_of_not_ge (fun hle => hpn (Nat.mem_primesLE.mpr ⟨hle, (Nat.mem_primesLE.mp hp).2⟩))
-    rw [Nat.div_eq_of_lt hle, pow_zero]
-  have extm2 : ∏ p ∈ Nat.primesLE m, (p - 1) ^ (m / p)
-      = ∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (m / p) := by
-    refine prod_primesLE_extend _ (Nat.le_add_left m n) ?_
-    intro p hp hpn
-    show (p - 1) ^ (m / p) = 1
-    have hle : m < p :=
-      lt_of_not_ge (fun hle => hpn (Nat.mem_primesLE.mpr ⟨hle, (Nat.mem_primesLE.mp hp).2⟩))
-    rw [Nat.div_eq_of_lt hle, pow_zero]
-  have keyn : (∏ i ∈ Finset.Icc 1 n, i.totient) * ∏ p ∈ Nat.primesLE (n + m), p ^ (n / p)
-      = n.factorial * ∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (n / p) := by
-    have h := prod_totient_mul_pow n
-    rwa [extn1, extn2] at h
-  have keym : (∏ i ∈ Finset.Icc 1 m, i.totient) * ∏ p ∈ Nat.primesLE (n + m), p ^ (m / p)
-      = m.factorial * ∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (m / p) := by
-    have h := prod_totient_mul_pow m
-    rwa [extm1, extm2] at h
-  have hexp : ∀ p : ℕ, (n + m) / p
-      = n / p + m / p + ((n + m) / p - n / p - m / p) := by
-    intro p
-    rw [Nat.sub_sub]
-    exact (Nat.add_sub_cancel' Nat.div_add_div_le_add_div).symm
-  have hQsplit : ∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ ((n + m) / p)
-      = (∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (n / p)) *
-        ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (m / p)) *
-          ∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ ((n + m) / p - n / p - m / p)) := by
-    simp only [← Finset.prod_mul_distrib]
-    apply Finset.prod_congr rfl
-    intro p hp
-    nth_rewrite 1 [hexp p]
-    rw [pow_add, pow_add, mul_assoc]
-  have hPsplit : ∏ p ∈ Nat.primesLE (n + m), p ^ ((n + m) / p)
-      = (∏ p ∈ Nat.primesLE (n + m), p ^ (n / p)) *
-        ((∏ p ∈ Nat.primesLE (n + m), p ^ (m / p)) *
-          ∏ p ∈ Nat.primesLE (n + m), p ^ ((n + m) / p - n / p - m / p)) := by
-    simp only [← Finset.prod_mul_distrib]
-    apply Finset.prod_congr rfl
-    intro p hp
-    nth_rewrite 1 [hexp p]
-    rw [pow_add, pow_add, mul_assoc]
   have hCeq : Nat.choose (n + m) n * n.factorial * m.factorial = (n + m).factorial := by
     have h := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right n m)
     rwa [Nat.add_sub_cancel_left] at h
@@ -351,23 +323,23 @@ theorem totienomial_integral_factorization (n m : ℕ) :
         * ((∏ p ∈ Nat.primesLE (n + m), p ^ (n / p) : ℕ) : ℚ)
       = (((n.factorial : ℕ)) : ℚ)
         * ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (n / p) : ℕ) : ℚ) := by
-    exact_mod_cast keyn
+    exact_mod_cast prod_totient_mul_pow_of_le (Nat.le_add_right n m)
   have keymQ : ((∏ i ∈ Finset.Icc 1 m, i.totient : ℕ) : ℚ)
         * ((∏ p ∈ Nat.primesLE (n + m), p ^ (m / p) : ℕ) : ℚ)
       = (((m.factorial : ℕ)) : ℚ)
         * ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (m / p) : ℕ) : ℚ) := by
-    exact_mod_cast keym
+    exact_mod_cast prod_totient_mul_pow_of_le (Nat.le_add_left m n)
   have hQsplitQ : ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ ((n + m) / p) : ℕ) : ℚ)
       = ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (n / p) : ℕ) : ℚ)
         * (((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (m / p) : ℕ) : ℚ)
           * ((∏ p ∈ Nat.primesLE (n + m),
             (p - 1) ^ ((n + m) / p - n / p - m / p) : ℕ) : ℚ)) := by
-    exact_mod_cast hQsplit
+    exact_mod_cast prod_pow_add_div_split (fun p => p - 1) n m (Nat.primesLE (n + m))
   have hPsplitQ : ((∏ p ∈ Nat.primesLE (n + m), p ^ ((n + m) / p) : ℕ) : ℚ)
       = ((∏ p ∈ Nat.primesLE (n + m), p ^ (n / p) : ℕ) : ℚ)
         * (((∏ p ∈ Nat.primesLE (n + m), p ^ (m / p) : ℕ) : ℚ)
           * ((∏ p ∈ Nat.primesLE (n + m), p ^ ((n + m) / p - n / p - m / p) : ℕ) : ℚ)) := by
-    exact_mod_cast hPsplit
+    exact_mod_cast prod_pow_add_div_split (fun p => p) n m (Nat.primesLE (n + m))
   have hCeqQ : ((((Nat.choose (n + m) n : ℕ)) : ℚ) * (((n.factorial : ℕ)) : ℚ))
         * (((m.factorial : ℕ)) : ℚ) = (((n + m).factorial : ℕ) : ℚ) := by
     exact_mod_cast hCeq
@@ -387,37 +359,25 @@ theorem totienomial_integral_factorization (n m : ℕ) :
             ((n + m) / p - n / p - m / p)) : ℕ) : ℚ) := by
     simp only [Nat.cast_prod, Nat.cast_mul, Nat.cast_pow]
     rw [Finset.prod_mul_distrib]
-  have hPn : ((∏ p ∈ Nat.primesLE (n + m), p ^ (n / p) : ℕ) : ℚ) ≠ 0 := by
+  have hne : ∀ g e : ℕ → ℕ, (∀ p ∈ Nat.primesLE (n + m), 0 < g p) →
+      ((∏ p ∈ Nat.primesLE (n + m), g p ^ e p : ℕ) : ℚ) ≠ 0 := by
+    intro g e hg
     apply Nat.cast_ne_zero.mpr
     apply ne_of_gt
     apply Finset.prod_pos
     intro p hp
-    exact pow_pos (hPpos p hp) _
-  have hPm : ((∏ p ∈ Nat.primesLE (n + m), p ^ (m / p) : ℕ) : ℚ) ≠ 0 := by
-    apply Nat.cast_ne_zero.mpr
-    apply ne_of_gt
-    apply Finset.prod_pos
-    intro p hp
-    exact pow_pos (hPpos p hp) _
+    exact pow_pos (hg p hp) _
+  have hPn : ((∏ p ∈ Nat.primesLE (n + m), p ^ (n / p) : ℕ) : ℚ) ≠ 0 :=
+    hne (fun p => p) (fun p => n / p) hPpos
+  have hPm : ((∏ p ∈ Nat.primesLE (n + m), p ^ (m / p) : ℕ) : ℚ) ≠ 0 :=
+    hne (fun p => p) (fun p => m / p) hPpos
   have hRp : ((∏ p ∈ Nat.primesLE (n + m), p ^ ((n + m) / p - n / p - m / p) : ℕ) : ℚ)
-      ≠ 0 := by
-    apply Nat.cast_ne_zero.mpr
-    apply ne_of_gt
-    apply Finset.prod_pos
-    intro p hp
-    exact pow_pos (hPpos p hp) _
-  have hQn : ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (n / p) : ℕ) : ℚ) ≠ 0 := by
-    apply Nat.cast_ne_zero.mpr
-    apply ne_of_gt
-    apply Finset.prod_pos
-    intro p hp
-    exact pow_pos (hQpos p hp) _
-  have hQm : ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (m / p) : ℕ) : ℚ) ≠ 0 := by
-    apply Nat.cast_ne_zero.mpr
-    apply ne_of_gt
-    apply Finset.prod_pos
-    intro p hp
-    exact pow_pos (hQpos p hp) _
+      ≠ 0 :=
+    hne (fun p => p) (fun p => (n + m) / p - n / p - m / p) hPpos
+  have hQn : ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (n / p) : ℕ) : ℚ) ≠ 0 :=
+    hne (fun p => p - 1) (fun p => n / p) hQpos
+  have hQm : ((∏ p ∈ Nat.primesLE (n + m), (p - 1) ^ (m / p) : ℕ) : ℚ) ≠ 0 :=
+    hne (fun p => p - 1) (fun p => m / p) hQpos
   have hFn : (((n.factorial : ℕ)) : ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   have hFm : (((m.factorial : ℕ)) : ℚ) ≠ 0 :=
