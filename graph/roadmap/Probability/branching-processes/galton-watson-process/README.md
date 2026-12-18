@@ -31,7 +31,7 @@
 - [Decomposition and dichotomy for martingale densities](dichotomy-lemma-for-a-nonnegative-martingale-den.md)
 - [The size-biased Galton–Watson tree and its spine](size-biased-galton-watson-measure-and-spine-deco.md)
 - [The logarithmic offspring moment controls size-biased tree growth](spine-growth-lemma-log-moment-controls-w-n-under.md)
-- [The Kesten–Stigum theorem](kesten-stigum-theorem.md)
+- [The Kesten–Stigum theorem](kesten-stigum-l-log-l-criterion.md)
 
 ## Several types
 

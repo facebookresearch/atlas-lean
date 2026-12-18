@@ -27,7 +27,7 @@ $$
 ## Proof depends on
 
 - [Branching random walk and the critical derivative martingale](branching-random-walk-and-derivative-martingale.md)
-- [The Kesten–Stigum theorem](../../../branching-processes/galton-watson-process/kesten-stigum-theorem.md)
+- [The Kesten–Stigum theorem](../../../branching-processes/galton-watson-process/kesten-stigum-l-log-l-criterion.md)
 
 ## Sources
 
