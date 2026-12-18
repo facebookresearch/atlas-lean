@@ -12,9 +12,17 @@ Multivector grade projection via the exterior-algebra isomorphism, volume elemen
 - [Real and complex Clifford algebra periodicity isomorphisms](clifford-periodicity-isomorphisms.md)
 - [Atiyah–Bott–Shapiro classification of real and complex Clifford algebras](atiyah-bott-shapiro-classification-table.md)
 - [Grothendieck ring of graded Clifford modules and its mod-8 table](graded-clifford-module-grothendieck-group.md)
-- [Atiyah–Bott–Shapiro isomorphism with topological K-theory of spheres](atiyah-bott-shapiro-ko-isomorphism.md)
+- [Clifford multiplication on the boundary sphere](clifford-boundary-isomorphism.md)
+- [Difference class of a graded Clifford module](clifford-difference-class.md)
+- [Descent of the Clifford difference class through restriction](restriction-kills-clifford-difference-class.md)
+- [Graded tensor products and external products of Clifford classes](clifford-tensor-and-external-products.md)
+- [Complexification of the real Clifford generators](clifford-generators-under-complexification.md)
+- [Hopf and Bott classes from graded Clifford modules](clifford-classes-of-hopf-and-bott-generators.md)
+- [Atiyah–Bott–Shapiro isomorphisms for spheres](clifford-difference-ring-isomorphisms.md)
 - [Collapse of the Clifford algebra to the exterior algebra when Q vanishes](degenerate-clifford-collapse-to-exterior-algebra.md)
 
 ## Related topics
 
+- [Relative $K$-theory by triples of bundles](../../../../Topology/algebraic-topology/stable-homotopy-theory/relative-bundle-triples.md)
+- [Real Bott periodicity by the degree-eight product](../../../../Topology/algebraic-topology/stable-homotopy-theory/real-bott-product-on-compact-pairs.md)
 - [Isometries of quadratic forms](../../isometries-of-quadratic-forms/README.md)
