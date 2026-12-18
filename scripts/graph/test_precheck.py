@@ -134,7 +134,7 @@ For every natural number $n$, $P(n)$ holds.
 """
 
 FIXTURE_ID = "af_" + "e" * 24
-MODULE = "WantedExt/GroupTheory/PrecheckFixtureWanted.lean"
+MODULE = "library/WantedExt/GroupTheory/PrecheckFixtureWanted.lean"
 PAGE = "graph/roadmap/GroupTheory/precheck-fixture-page.md"
 
 
@@ -214,6 +214,16 @@ class Checks(unittest.TestCase):
         found = self.found("wanted-contents")
         self.assertEqual(len(found), 1, found)
         self.assertIn("`def rate`", found[0].message)
+
+    def test_wanted_contents_reads_wantedext_where_the_libraries_are(self):
+        # WantedExt is read where lakefile.toml's srcDir keeps the libraries (generate_wiki.source_folder). Under any
+        # other prefix, such as `WantedExt/` from before the libraries moved into library/, the check would find
+        # nothing in the fixture's module, and say nothing.
+        folder = precheck.wiki.source_folder("WantedExt") + "/"
+        self.assertEqual(precheck.WANTED_FOLDER, folder)
+        self.assertTrue(MODULE.startswith(folder))
+        self.assertTrue((ROOT / folder / "README.md").is_file())
+        self.assertTrue(any(finding.path.startswith(MODULE + ":") for finding in self.found("wanted-contents")))
 
     def test_colour_in_the_configuration_changes_nothing(self):
         self.assertTrue(self.result.findings)

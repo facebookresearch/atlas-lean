@@ -100,6 +100,10 @@ class Rule:
         return f"{self.doc}#{self.anchor}"
 
 
+# Where the WantedExt library's modules are: under library/, where lakefile.toml's srcDir keeps the libraries
+# (generate_wiki.source_folder).
+WANTED_FOLDER = "library/WantedExt/"
+
 RULES = {
     "drops-sections": Rule("docs/graph/rules.md", "writing-pages", "it then drops those sections"),
     "tools-own": Rule("docs/graph/rules.md", "what-the-tools-own",
@@ -121,7 +125,7 @@ RULES = {
                          "\"derived here\" for a clause the Lean proves"),
     "wanted-role": Rule("docs/contributing/reviewing.md", "library-roles",
                         "A pull request leaves nothing it proves in `WantedExt`"),
-    "wanted-reuse": Rule("WantedExt/README.md", "wantedext", "Reuse the proved models' definitions"),
+    "wanted-reuse": Rule(f"{WANTED_FOLDER}README.md", "wantedext", "Reuse the proved models' definitions"),
 }
 
 # Each check, in the order it prints, with its title and the rules it quotes.
@@ -542,7 +546,10 @@ def untitled(citation: str) -> bool:
 
 
 def target_path(target) -> str:
-    return f"{'/'.join(target.module)}.lean:{target.line}" if target.line else f"{'/'.join(target.module)}.lean"
+    """Where *target*'s declaration is: its module's file, in its library's folder (generate_wiki.module_file), and
+    its line when known."""
+    path = wiki.module_file(target.module).as_posix()
+    return f"{path}:{target.line}" if target.line else path
 
 
 def docstring_findings(plan: Plan, merged: str) -> list[Finding]:
@@ -649,7 +656,7 @@ def page_findings(base: str, merged: str, changed: list[str], linked: dict[str, 
 def wanted_findings(base: str, merged: str, changed: list[str]) -> list[Finding]:
     found = []
     for path in changed:
-        if not (path.startswith("WantedExt/") and path.endswith(".lean")):
+        if not (path.startswith(WANTED_FOLDER) and path.endswith(".lean")):
             continue
         text = text_at(merged, path)
         if text is None:
