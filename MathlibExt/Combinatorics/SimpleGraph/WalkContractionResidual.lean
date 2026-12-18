@@ -30,8 +30,8 @@ On nonempty $V$ it is the walk that chooses the next vertex uniformly, independe
 current one; acting on a function it gives the constant function equal to its mean.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Lemma 4.19, p. 95; The source identifies J with the complete walk including loops; here J
-has constant entries 1/N and averages functions on a finite vertex set. -/
+§4.2, Lemma 4.19, p. 95; the source defines J as the N × N matrix with every entry 1/N, the walk
+matrix of the complete graph with self-loops; here it acts on column vectors as averaging. -/
 @[expose] noncomputable def uniformWalk (V : Type*) [Fintype V] : Matrix V V ℝ :=
   fun _ _ ↦ (Fintype.card V : ℝ)⁻¹
 
@@ -123,9 +123,10 @@ when every entry of $M$ is at least $(1-t)/N$. These conclusions need the matrix
 not a spectral hypothesis.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, proof and remark following Lemma 4.19, pp. 95–96; The source gives the quotient formula
-and notes possible negative entries; here t>0 gives uniqueness, both sums one, and stochasticity
-iff every Mᵢⱼ≥(1−t)/N. -/
+§4.2, proof and remark following Lemma 4.19, pp. 95–96; the source's proof gives the quotient
+formula and uE = u (every column of E sums to one), and notes that E may have negative entries;
+derived here: uniqueness for t>0, unit row sums, and that E is doubly stochastic iff every
+Mᵢⱼ ≥ (1−t)/N. -/
 theorem residual_stochastic_iff {M E : Matrix V V ℝ} (hM : M ∈ doublyStochastic ℝ V)
     {t : ℝ} (ht : 0 < t) (he : M = (1 - t) • uniformWalk V + t • E) :
     E = t⁻¹ • (M - (1 - t) • uniformWalk V) ∧
