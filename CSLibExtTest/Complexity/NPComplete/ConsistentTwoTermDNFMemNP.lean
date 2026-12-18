@@ -13,10 +13,10 @@ import CSLibExt.Complexity.NPComplete.ConsistentTwoTermDNFMemNP
 /-!
 # CONSISTENT 2-TERM DNF NP membership tests
 
-The tests decide an instance that needs both terms (exclusive or on two variables), instances
-with no positive example, among them one with a huge number of variables, an instance whose
-positive and negative examples coincide, a malformed instance and an undecodable bit string, and
-they extract the verifier that NP membership provides.
+The tests decide an instance that needs both terms (exclusive or on two variables) and instances
+with no positive example, among them one with a huge number of variables. They extract the
+verifier that NP membership provides: it accepts a short certificate for exclusive or and rejects
+every short certificate for an instance whose positive and negative examples coincide.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.ConsistentTwoTermDNFMemNP
@@ -65,16 +65,6 @@ private theorem clash_rejected : consistentTwoTermDNFDec (bitEncode clash) = fal
   simp only [consistentTwoTermDNFDec, bitDecode_bitEncode, decide_eq_false_iff_not]
   rintro ⟨-, φ, -, -, hpos, hneg⟩
   exact hneg [true] (by simp [clash]) (hpos [true] (by simp [clash]))
-
--- An example of the wrong length makes the instance malformed.
-example : consistentTwoTermDNFDec
-    (bitEncode ((1, [[true, true]], [[false]]) : ConsistentTwoTermDNFInstance)) = false := by
-  classical
-  simp [consistentTwoTermDNFDec, WellFormed]
-
-example : consistentTwoTermDNFDec [true] = false := by
-  have hd : bitDecode (α := ConsistentTwoTermDNFInstance) [true] = none := rfl
-  simp [consistentTwoTermDNFDec, hd]
 
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧

@@ -256,9 +256,6 @@ private theorem termBoundRaw_eq {N T : List Bool} {t : List (ℕ × Bool)}
   obtain ⟨hv, -⟩ := decode_pair_fields hL
   simp only [litBoundRaw, decodeNat_eq_of_decode hv]
 
-private theorem decodeNat_two : decodeNat (bitEncode (2 : ℕ)) = 2 :=
-  decodeNat_eq_of_decode (bitDecode_bitEncode 2)
-
 /-- On a decoded instance and certificate, the raw check is the check. -/
 private theorem checkRaw_eq {x w : List Bool} {i : ConsistentTwoTermDNFInstance} {φ : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some φ) : checkRaw x w = check i φ := by
@@ -267,7 +264,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : ConsistentTwoTermDNFInstance}
   obtain ⟨hP, hNg⟩ := decode_pair_fields hx₁
   have en := decodeNat_eq_of_decode hN
   simp only [checkRaw, check]
-  rw [frameLt_decode hw, decodeNat_two,
+  rw [frameLt_decode hw, show decodeNat (bitEncode (2 : ℕ)) = 2 from decode_encodeNat 2,
     allF_decode hw (fun T t hT => by rw [termBoundRaw_eq hT, en]),
     allF_decode hP (fun X x hX => by rw [lengthRaw, frameCountEq_decode hX, en]),
     allF_decode hNg (fun X x hX => by rw [lengthRaw, frameCountEq_decode hX, en]),
@@ -364,8 +361,8 @@ private theorem length_bitEncode_lit_le {n : ℕ} {l : ℕ × Bool} (hl : l.1 < 
   dsimp only at hl
   omega
 
-/-- **The certificate is short.** The certificate of a consistent formula of a well-formed
-instance is at most `40 (|x| + 1)²` bits long on an encoding `x`. -/
+/-- **The certificate is short.** For a well-formed instance and a formula with at most two
+terms, the certificate is at most `40 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
     {i : ConsistentTwoTermDNFInstance} (hx : bitDecode x = some i) (hw : WellFormed i)
     {φ : Certificate} (hφ : φ.length ≤ 2) :
