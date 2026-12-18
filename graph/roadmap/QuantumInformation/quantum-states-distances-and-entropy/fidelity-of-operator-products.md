@@ -16,7 +16,6 @@ $$
 ## Proof depends on
 
 - [Block polar decomposition identities](block-polar-decomposition-identities.md)
-- [Fidelity of positive semidefinite matrices](density-matrices-and-fidelity/root-fidelity.md)
 - [Trace norm and trace distance](density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
 
 ## Expansion
