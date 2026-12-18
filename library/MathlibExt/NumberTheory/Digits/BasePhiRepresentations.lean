@@ -363,7 +363,8 @@ public lemma pow_add_prev (i : ℤ) : φ ^ i + φ ^ (i - 1) = φ ^ (i + 1) := by
 private theorem value_nonneg (S : Finset ℤ) : 0 ≤ basePhiValue S := by
   exact Finset.sum_nonneg fun _ _ => (zpow_pos Real.goldenRatio_pos _).le
 
-/-- Adding a position `i ∉ S` to a support adds `φ ^ i` to its base-φ value. -/
+/-- Adding a position `i ∉ S` to a support adds `φ ^ i` to its base-φ value. This is
+`Finset.sum_insert` for the sum `basePhiValue S = ∑ i ∈ S, φ ^ i`. -/
 public theorem value_insert {S : Finset ℤ} {i : ℤ} (hi : i ∉ S) :
     basePhiValue (insert i S) = φ ^ i + basePhiValue S :=
   Finset.sum_insert hi
@@ -610,15 +611,13 @@ public theorem positions_bounds (R : ℤ) (w : List Bool) :
 public theorem add_length_notMem_positions (R : ℤ) (w : List Bool) : R + w.length ∉ positions R w :=
   fun h => lt_irrefl _ (positions_bounds R w _ h).2
 
-/-- The digit of a letter: `digit true = 1` and `digit false = 0`. -/
-@[expose] public def digit (a : Bool) : ℝ := if a then 1 else 0
-
-/-- Prepending the letter `a` to the word `w` adds `digit a * φ ^ (R + w.length)` to the
-base-φ value of its positions. -/
+/-- Prepending the letter `a` to the word `w` adds `(if a then 1 else 0) * φ ^ (R + w.length)`
+to the base-φ value of its positions: `φ ^ (R + w.length)` if `a` is `true`, and nothing if `a` is
+`false`. -/
 public theorem value_cons (R : ℤ) (a : Bool) (w : List Bool) :
     basePhiValue (positions R (a :: w)) =
-      basePhiValue (positions R w) + digit a * φ ^ (R + w.length : ℤ) := by
-  cases a <;> simp [positions, digit, value_insert (add_length_notMem_positions R w), add_comm]
+      basePhiValue (positions R w) + (if a then 1 else 0) * φ ^ (R + w.length : ℤ) := by
+  cases a <;> simp [positions, value_insert (add_length_notMem_positions R w), add_comm]
 
 /-- Leading zeros do not change the positions of a word. -/
 public theorem positions_replicate_false (R : ℤ) (w : List Bool) (m : ℕ) :
@@ -717,7 +716,8 @@ private theorem count_nil (R : ℤ) (c : ℝ) : count R [] c = if c = 0 then 1 e
   split <;> simp
 
 private theorem count_cons (R : ℤ) (w : List Bool) (a : Bool) (c : ℝ) :
-    count R (a :: w) c = count R w (φ * c + digit a) + count R w (φ * c + digit a - 1) := by
+    count R (a :: w) c =
+      count R w (φ * c + if a then 1 else 0) + count R w (φ * c + (if a then 1 else 0) - 1) := by
   simp only [count, List.length_cons, value_cons, slice_card_succ]
   rw [show (R + (w.length + 1 : ℕ) : ℤ) = R + w.length + 1 by omega,
     zpow_add_one₀ Real.goldenRatio_ne_zero]
@@ -750,7 +750,7 @@ private theorem count_zero (R : ℤ) (w : List Bool)
       count R (false :: w) 1 = count R w (φ - 1) ∧
       count R (false :: w) (φ - 1) = count R w 1 + count R w 0 := by
   have hφ : φ * (φ - 1) = 1 := by nlinarith only [Real.goldenRatio_sq]
-  simp [count_cons, digit, hφ, count_neg_one R w hB, count_eq_zero_of_ge R w le_rfl]
+  simp [count_cons, hφ, count_neg_one R w hB, count_eq_zero_of_ge R w le_rfl]
 
 private theorem count_one (R : ℤ) (w : List Bool) :
     count R (true :: w) 0 = count R w 0 + count R w 1 ∧
@@ -759,7 +759,7 @@ private theorem count_one (R : ℤ) (w : List Bool) :
   have hφ : φ * (φ - 1) = 1 := by nlinarith only [Real.goldenRatio_sq]
   have h₁ : φ ≤ φ + 1 := by linarith
   rw [count_cons, count_cons, count_cons]
-  simp only [digit, ↓reduceIte, mul_zero, zero_add, sub_self, mul_one, hφ, add_sub_cancel_right]
+  simp only [↓reduceIte, mul_zero, zero_add, sub_self, mul_one, hφ, add_sub_cancel_right]
   rw [show (1 : ℝ) + 1 = 2 by norm_num, count_eq_zero_of_ge R w h₁,
     count_eq_zero_of_ge R w le_rfl, count_eq_zero_of_ge R w Real.goldenRatio_lt_two.le]
   simp [add_comm]
