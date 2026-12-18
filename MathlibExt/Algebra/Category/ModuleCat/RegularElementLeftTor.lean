@@ -239,8 +239,13 @@ theorem principalLeftTorOneIso_coefficient (a : R) (ha : IsRightRegular a)
   apply (cancel_mono (annihilatorInclusion Rᵐᵒᵖ M' (op a))).1
   simp only [Category.assoc, principalLeftTorOneIso_hom_inclusion,
     principalLeftTorOneIso_hom_inclusion_assoc, annihilatorInclusion_naturality]
-  simp only [S, hS, α, projectivePresentationDelta] at hc
-  simpa only [Category.assoc] using hc
+  change (α.leftDerived 1).app S.X₃ ≫
+      (projectivePresentationDelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M') S hS ≫
+        (regularLeftTensorUnitIso R M').hom) =
+    (projectivePresentationDelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) S hS ≫
+      (regularLeftTensorUnitIso R M).hom) ≫
+        (forget₂ (ModuleCat.{max u v} Rᵐᵒᵖ) AddCommGrpCat.{max u v}).map g
+  exact hc
 
 /-- The actual native coefficient transformation retains the original first left-Tor class. -/
 theorem principalLeftTorOneClass_coefficient (a : R) (ha : IsRightRegular a)
