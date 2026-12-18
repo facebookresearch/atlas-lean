@@ -11,3 +11,4 @@ Rings of invariants of finite groups acting on commutative rings: finiteness of 
 - [Poincaré series of modular invariant rings](poincar-series-of-modular-invariant-rings/README.md)
 - [Quotient actions on fixed rings](quotient-actions-on-fixed-rings/README.md)
 - [Finiteness over a subring containing the invariants](module-finite-and-finite-type-of-finite.md)
+- [Separating rational cyclic orbits by polynomial invariants](separating-rational-cyclic-orbits-by-polynomial/README.md)
