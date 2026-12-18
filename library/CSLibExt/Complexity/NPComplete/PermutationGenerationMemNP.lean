@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PERMUTATION GENERATION belongs to NP
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [MS6] PERMUTATION GENERATION.
--/
 module
 
 public import CSLibExt.Complexity.NPComplete.PermutationGenerationDefs
@@ -83,16 +76,12 @@ private def stepOk (S b a : List ℕ) : Bool :=
 /-- The record of a subset `S`: its list `a` is a permutation and its step stays in `S`. -/
 private def recOk (σ U S : List ℕ) (r : Rec) : Bool := permOk σ U r.2 && stepOk S r.1 r.2
 
-/-- The records chain: each `a` is the next `b`, and the last `a` is `σ`. -/
-private def linked (σ : List ℕ) : List Rec → Bool
-  | [] => false
-  | [r] => decide (r.2 = σ)
-  | r :: r' :: R => decide (r.2 = r'.1) && linked σ (r' :: R)
+/-- The records chain: there is one, each `a` is the next `b`, and the last `a` is `σ`. -/
+private def linked (σ : List ℕ) (R : List Rec) : Bool :=
+  decide (R ≠ [] ∧ (R ++ [(σ, [])]).IsChain fun r r' : Rec => r.2 = r'.1)
 
-/-- Every entry of `U` is below the next, and the last is below `n`. -/
-private def rangeOk (n : ℕ) (U : List ℕ) : Bool :=
-  decide (U.length = (U.tail ++ [n]).length) &&
-    (U.zip (U.tail ++ [n])).all fun q => decide (q.1 < q.2)
+/-- `U` is not empty, every entry of `U` is below the next, and the last is below `n`. -/
+private def rangeOk (n : ℕ) (U : List ℕ) : Bool := decide (U ≠ [] ∧ (U ++ [n]).IsChain (· < ·))
 
 /-- The check of a certificate against a decoded instance. -/
 private def check (i : PermutationGenerationInstance) (c : Certificate) : Bool :=
@@ -124,41 +113,14 @@ private theorem all_zip_of_getElem {α β : Type} {g : α × β → Bool} {xs : 
 
 private theorem rangeOk_eq {n : ℕ} {U : List ℕ} (h : rangeOk n U = true) (hn : U.length = n) :
     U = List.range n := by
-  simp only [rangeOk, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨hl, hz⟩ := h
-  have hne : U ≠ [] := by rintro rfl; simp at hl
-  have hlt : ∀ i (hi : i < U.length), U[i] < (U.tail ++ [n])[i]'(hl ▸ hi) := fun i hi =>
-    by simpa using all_zip_getElem (g := fun q => decide (q.1 < q.2)) hz hl i hi
-  -- consecutive entries increase, and the last is below `n`
-  have hstep : ∀ i (hi : i + 1 < U.length), U[i] < U[i + 1] := by
-    intro i hi
-    have := hlt i (by omega)
-    rwa [List.getElem_append_left (by simp; omega), List.getElem_tail] at this
-  have hpos : 0 < U.length := List.length_pos_of_ne_nil hne
-  have hlast : U[U.length - 1]'(Nat.sub_lt hpos Nat.one_pos) < n := by
-    have := hlt (U.length - 1) (by have := List.length_pos_of_ne_nil hne; omega)
-    rw [List.getElem_append_right (by simp)] at this
-    simpa using this
-  have hgap : ∀ k i (hi : i + k < U.length), U[i]'(Nat.lt_of_le_of_lt (Nat.le_add_right i k) hi) +
-      k ≤ U[i + k] := by
-    intro k
-    induction k with
-    | zero => intro i hi; simp
-    | succ k ih =>
-      intro i hi
-      have := ih i (by omega)
-      have := hstep (i + k) (by omega)
-      simp only [← Nat.add_assoc] at *
-      omega
-  apply List.ext_getElem (by simp [hn])
-  intro i hi _
-  rw [List.getElem_range]
-  have h₁ := hgap i 0 (by omega)
-  have h₂ := hgap (U.length - 1 - i) i (by omega)
-  simp only [Nat.zero_add] at h₁
-  have : i + (U.length - 1 - i) = U.length - 1 := by omega
-  simp only [this] at h₂
-  omega
+  simp only [rangeOk, decide_eq_true_eq] at h
+  have hp : (U ++ [n]).Pairwise (· < ·) := List.isChain_iff_pairwise.mp h.2
+  obtain ⟨hU, -, hlt⟩ := List.pairwise_append.mp hp
+  have hnd : U.Nodup := hU.imp ne_of_lt
+  have hsub : U.Subperm (List.range n) :=
+    hnd.subperm fun u hu => List.mem_range.mpr (hlt u hu n (by simp))
+  exact List.Perm.eq_of_pairwise (fun a _ _ _ h₁ h₂ => absurd (h₁.trans h₂) (lt_irrefl a)) hU
+    List.pairwise_lt_range (hsub.perm_of_length_le (by simp [hn]))
 
 private theorem perm_of_permOk {σ p : List ℕ} (h : permOk σ (List.range σ.length) p = true) :
     p.Perm (List.range σ.length) := by
@@ -204,23 +166,18 @@ private theorem foldl_states {N : ℕ} : ∀ (ts : List (Equiv.Perm (Fin N))) (G
     exact foldl_states ts (fun j => G (j + 1))
       (fun j hj z => h (j + 1) (by simp; omega) z) y
 
-private theorem linked_spec {σ : List ℕ} : ∀ {R : List Rec}, linked σ R = true →
+private theorem linked_spec {σ : List ℕ} {R : List Rec} (h : linked σ R = true) :
     (∀ k (hk : k + 1 < R.length), R[k].2 = R[k + 1].1) ∧
-      ∀ hR : R ≠ [], (R[R.length - 1]'(by have := List.length_pos_of_ne_nil hR; omega)).2 = σ
-  | [], h => absurd h (by simp [linked])
-  | [r], h => by
-    simp only [linked, decide_eq_true_eq] at h
-    exact ⟨fun k hk => by simp at hk, fun _ => by simpa using h⟩
-  | r :: r' :: R, h => by
-    simp only [linked, Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨ih₁, ih₂⟩ := linked_spec h.2
-    refine ⟨fun k hk => ?_, fun _ => ?_⟩
-    · cases k with
-      | zero => simpa using h.1
-      | succ k =>
-        have := ih₁ k (by simp at hk ⊢; omega)
-        simpa only [List.getElem_cons_succ] using this
-    · simpa using ih₂ (List.cons_ne_nil _ _)
+      ∀ hR : R ≠ [], (R[R.length - 1]'(by have := List.length_pos_of_ne_nil hR; omega)).2 = σ := by
+  simp only [linked, decide_eq_true_eq] at h
+  have hc := List.isChain_iff_getElem.mp h.2
+  refine ⟨fun k hk => ?_, fun hR => ?_⟩
+  · have := hc k (by simp; omega)
+    rwa [List.getElem_append_left (by omega), List.getElem_append_left (by omega)] at this
+  · have hpos := List.length_pos_of_ne_nil hR
+    have := hc (R.length - 1) (by simp; omega)
+    rw [List.getElem_append_left (by omega), List.getElem_append_right (by omega)] at this
+    simpa using this
 
 /-- **Soundness.** A passing certificate gives a well-formed instance and factors that fix every
 element outside their subsets and whose product is `σ`. -/
@@ -234,7 +191,7 @@ private theorem check_sound {i : PermutationGenerationInstance} {c : Certificate
   have hUr : U = List.range N := rangeOk_eq (hn ▸ hrange) hU
   subst hUr
   have hNpos : 0 < N := by
-    simp only [rangeOk, Bool.and_eq_true, decide_eq_true_eq] at hrange
+    simp only [rangeOk, decide_eq_true_eq] at hrange
     rcases Nat.eq_zero_or_pos N with h0 | h0
     · rw [← hn, h0] at hrange; simp at hrange
     · exact h0
@@ -354,31 +311,27 @@ private theorem permOk_stateList {N m : ℕ} {σ : List ℕ} (hN : σ.length = N
 private def certificateOf {N m : ℕ} (τ : Fin m → Equiv.Perm (Fin N)) : Certificate :=
   (N, List.range N, List.ofFn fun k : Fin m => (stateList τ k.1, stateList τ (k.1 + 1)))
 
-private theorem linked_of_getElem {σ : List ℕ} : ∀ {R : List Rec}, R ≠ [] →
-    (∀ k (hk : k + 1 < R.length), R[k].2 = R[k + 1].1) →
-      (∀ hR : R ≠ [], (R[R.length - 1]'(by have := List.length_pos_of_ne_nil hR; omega)).2 = σ) →
-        linked σ R = true
-  | [], hne, _, _ => absurd rfl hne
-  | [r], _, _, h => by simpa [linked] using h (List.cons_ne_nil _ _)
-  | r :: r' :: R, _, h₁, h₂ => by
-    simp only [linked, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨by simpa using h₁ 0 (by simp),
-      linked_of_getElem (List.cons_ne_nil _ _) (fun k hk => ?_) fun _ => ?_⟩
-    · have := h₁ (k + 1) (by simp at hk ⊢; omega)
-      simpa only [List.getElem_cons_succ] using this
-    · simpa using h₂ (List.cons_ne_nil _ _)
+private theorem linked_of_getElem {σ : List ℕ} {R : List Rec} (hne : R ≠ [])
+    (h₁ : ∀ k (hk : k + 1 < R.length), R[k].2 = R[k + 1].1)
+    (h₂ : ∀ hR : R ≠ [], (R[R.length - 1]'(by have := List.length_pos_of_ne_nil hR; omega)).2 = σ) :
+    linked σ R = true := by
+  simp only [linked, decide_eq_true_eq]
+  refine ⟨hne, List.isChain_iff_getElem.mpr fun k hk => ?_⟩
+  simp only [List.length_append, List.length_singleton] at hk
+  rw [List.getElem_append_left (by omega)]
+  by_cases hk' : k + 1 < R.length
+  · rw [List.getElem_append_left hk']
+    exact h₁ k hk'
+  · have hkR : k = R.length - 1 := by omega
+    subst hkR
+    rw [List.getElem_append_right (by omega)]
+    simpa using h₂ hne
 
 private theorem rangeOk_range {N : ℕ} (hN : 0 < N) : rangeOk N (List.range N) = true := by
-  have hl : (List.range N).length = ((List.range N).tail ++ [N]).length := by simp; omega
-  simp only [rangeOk, hl, decide_true, Bool.true_and]
-  refine all_zip_of_getElem hl fun i hi => ?_
-  simp only [List.getElem_range, decide_eq_true_eq]
-  by_cases h : i < N - 1
-  · rw [List.getElem_append_left (by simp; omega), List.getElem_tail, List.getElem_range]
-    omega
-  · rw [List.getElem_append_right (by simp; omega)]
-    simp at hi ⊢
-    omega
+  refine decide_eq_true ⟨fun h => ?_, ?_⟩
+  · rw [List.range_eq_nil] at h; omega
+  · rw [← List.range_succ]
+    exact List.pairwise_lt_range.isChain
 
 /-- **Completeness.** A well-formed instance with factors that fix every element outside their
 subsets and whose product is `σ` passes the certificate of the factors. -/
@@ -578,6 +531,19 @@ private theorem setOkRaw_eq {sR SR : List Bool} {σ S : List ℕ} (hs : bitDecod
   rw [setOkRaw, allF_decode hS (fun e a he => by
     rw [ltLenRaw, frameLt_decode hs, decodeNat_eq_of_decode he])]
 
+/-- A test of consecutive entries, closed by `c`, is the chain condition on `l ++ [c]`. -/
+private theorem zip_tail_all {α : Type} (f : α → α → Bool) (c : α) : ∀ l : List α, l ≠ [] →
+    ((l.zip (l.tail ++ [c])).all fun p => f p.1 p.2) =
+      decide ((l ++ [c]).IsChain fun a b => f a b = true)
+  | [], h => absurd rfl h
+  | [a], _ => by simp
+  | a :: b :: l, _ => by
+    have ih := zip_tail_all f c (b :: l) (List.cons_ne_nil _ _)
+    have hz : (a :: b :: l).zip ((a :: b :: l).tail ++ [c]) =
+        (a, b) :: (b :: l).zip ((b :: l).tail ++ [c]) := by simp
+    rw [hz, List.all_cons, ih]
+    simp only [List.cons_append, List.isChain_cons_cons, Bool.decide_and, Bool.decide_eq_true]
+
 private theorem rangeRaw_eq {NR UR : List Bool} {n : ℕ} {U : List ℕ}
     (hN : bitDecode NR = some n) (hU : bitDecode UR = some U) :
     all2 ltRaw3 [] UR (afterFrame UR ++ delimit NR) = rangeOk n U := by
@@ -588,15 +554,19 @@ private theorem rangeRaw_eq {NR UR : List Bool} {n : ℕ} {U : List ℕ}
   have hys : (bs.tail.map delimit).flatten ++ delimit NR =
       ((bs.tail ++ [NR]).map delimit).flatten := by simp
   rw [hafter, hys, all2_frames, rangeOk, ← hmap]
-  simp only [List.length_append, List.length_tail, List.length_singleton, List.length_map]
-  congr 1
-  have hz : ((bs.map decodeNat).zip ((bs.map decodeNat).tail ++ [n])) =
-      (bs.zip (bs.tail ++ [NR])).map fun p => (decodeNat p.1, decodeNat p.2) := by
+  by_cases hne : bs = []
+  · subst hne; simp
+  · have hlen : decide (bs.length = (bs.tail ++ [NR]).length) = true := by
+      have := List.length_pos_of_ne_nil hne
+      simp; omega
+    rw [hlen, Bool.true_and, zip_tail_all (fun a b => ltRaw3 [] a b) NR bs hne]
     have hn : [n] = [NR].map decodeNat := by simp [decodeNat_eq_of_decode hN]
-    rw [hn, ← List.map_tail, ← List.map_append, List.zip_map]
-    rfl
-  rw [hz, List.all_map]
-  rfl
+    rw [hn, ← List.map_append]
+    have hiff : List.IsChain (fun a b => ltRaw3 [] a b = true) (bs ++ [NR]) ↔
+        List.IsChain (· < ·) ((bs ++ [NR]).map decodeNat) := by
+      rw [List.isChain_map]
+      exact List.IsChain.iff fun a b => by simp [ltRaw3]
+    refine decide_eq_decide.mpr ⟨fun h => ⟨by simpa using hne, hiff.mp h⟩, fun h => hiff.mpr h.2⟩
 
 private theorem isEmpty_of_decode_rec {b : List Bool} {r : Rec}
     (h : bitDecode (α := Rec) b = some r) : b.isEmpty = false := by
@@ -606,6 +576,13 @@ private theorem isEmpty_of_decode_rec {b : List Bool} {r : Rec}
     have := congrArg List.length hp
     simp [length_delimit] at this
   | cons _ _ => rfl
+
+private theorem linked_singleton (σ : List ℕ) (r : Rec) : linked σ [r] = decide (r.2 = σ) := by
+  simp [linked]
+
+private theorem linked_cons_cons (σ : List ℕ) (r r' : Rec) (R : List Rec) :
+    linked σ (r :: r' :: R) = (decide (r.2 = r'.1) && linked σ (r' :: R)) := by
+  simp [linked, List.isChain_cons_cons]
 
 private theorem link_zip {sR : List Bool} {σ : List ℕ} (hs : bitDecode sR = some σ)
     {bs : List (List Bool)} {R : List Rec}
@@ -617,14 +594,14 @@ private theorem link_zip {sR : List Bool} {σ : List ℕ} (hs : bitDecode sR = s
     obtain ⟨-, ha⟩ := decode_pair_fields (b := r.2) (a := r.1) hbr
     cases hrest with
     | nil =>
-      simp [linkRaw, linked, listEqRaw_eq ha hs]
+      simp [linkRaw, linked_singleton, listEqRaw_eq ha hs]
     | @cons b' r' bs' R' hbr' hrest' =>
       obtain ⟨hb', -⟩ := decode_pair_fields (b := r'.2) (a := r'.1) hbr'
       have hz : (b :: b' :: bs').zip ((b :: b' :: bs').tail ++ [[]]) =
           (b, b') :: (b' :: bs').zip ((b' :: bs').tail ++ [[]]) := by simp
       rw [hz, List.all_cons, ih (List.cons_ne_nil _ _)]
       simp only [linkRaw, isEmpty_of_decode_rec hbr', Bool.false_eq_true, ite_false,
-        listEqRaw_eq ha hb', linked]
+        listEqRaw_eq ha hb', linked_cons_cons]
 
 private theorem linkRaw_eq {sR RR : List Bool} {σ : List ℕ} {R : List Rec}
     (hs : bitDecode sR = some σ) (hR : bitDecode RR = some R) :
