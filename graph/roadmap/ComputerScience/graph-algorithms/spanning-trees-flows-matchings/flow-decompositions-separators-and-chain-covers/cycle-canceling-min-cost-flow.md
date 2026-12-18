@@ -8,12 +8,12 @@ Each cancellation lowers the integral cost by at least one, and the cost is boun
 
 ## Depends on
 
-- [Optimality conditions for minimum-cost flows](../../linear-programming-and-flows/optimality-conditions-for-minimum-cost-flows.md)
+- [Negative-cycle optimality criterion for minimum-cost flows](../../../../GraphTheory/matchings-and-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md)
 - [Bellman–Ford result](../../shortest-paths/bellman-ford-algorithm/result.md)
 
 ## Proof depends on
 
-- [Optimality conditions for minimum-cost flows](../../linear-programming-and-flows/optimality-conditions-for-minimum-cost-flows.md)
+- [Negative-cycle optimality criterion for minimum-cost flows](../../../../GraphTheory/matchings-and-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md)
 
 ## Sources
 
