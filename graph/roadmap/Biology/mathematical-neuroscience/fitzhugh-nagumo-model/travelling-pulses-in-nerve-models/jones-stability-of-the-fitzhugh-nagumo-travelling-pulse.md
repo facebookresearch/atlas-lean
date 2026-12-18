@@ -14,16 +14,21 @@ The stability of the fast pulse for all sufficiently small $\epsilon > 0$ (Jones
 
 ## Proof depends on
 
+
 - [Argument principle on a piecewise-smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Moving-frame linearization at a FitzHugh–Nagumo pulse](fitzhugh-nagumo-pulse-linearization.md)
+- [Imaginary-part bound for FitzHugh–Nagumo pulse eigenvalues](fhn-pulse-imaginary-part-bound.md)
+- [Evans function of the homoclinic FitzHugh–Nagumo pulse](fhn-homoclinic-pulse-evans-function.md)
+- [Linear decay implies exponential pulse stability up to translation](fhn-pulse-linear-to-nonlinear-stability.md)
 
 ## Expansion
 
-1. The model and the pulse on each domain, whose [existence for these parameter values](existence-of-travelling-pulse-solutions-of-the-fitzhugh-nagumo-equatio.md) is stated there, and the solution class (bounded, uniformly continuous, with bounded uniformly continuous $\partial_x w_1$, $\partial_x^2 w_1$, $\partial_x w_2$).
-2. The linearized operator about the pulse in a moving frame, the bound excluding its spectrum outside a small region near $0$, and the simple eigenvalue $0$ from translation invariance.
-3. Circle: the reduction of the eigenvalue problem for the periodic pulse to finite matrix estimates, verified by computer.
-4. Line: the Evans function of the homoclinic pulse, its computer-assisted estimates on the boundary of the small region, and the argument principle, showing that $0$ is the only point of the spectrum in the half-plane $\mathrm{Re}\,z > -\eta$.
-5. From linear stability to exponential stability modulo translation in the sense of Eq. (1.6), on each domain.
-6. Separate targets: the stability of the fast pulse for small $\epsilon > 0$ by the singular-limit Evans-function argument of Jones (and Yanagida), and the instability of the slow pulse (Flores 1991), each with the hypotheses on $a$ and $\gamma$ recovered from the original papers.
+1. The existing pulse-existence page specifies the model and the two pulse profiles. The nonlinear stability implication states the bounded, uniformly continuous solution class, including the three required spatial derivatives.
+2. The moving-frame operator is defined, and the imaginary-part bound confines square-integrable eigenvalues near the imaginary axis to a strip. The real-part bound (Proposition 4.1) and the passage from these point-spectrum bounds to confinement of the spectrum on the bounded uniformly continuous space remain. Identify $\phi'$ as the zero mode from translation invariance and certify algebraic simplicity separately on each domain.
+3. On the circle, establish the analytic eigenvector reduction (Proposition 4.3), the low-mode matrix and high-mode remainder decomposition, and the computer-assisted eigenvalue and contour resolvent estimates (Lemma 4.4). Use them to transport the simple eigenvalue count to the full periodic operator.
+4. On the line, the normalized Evans pairing is defined. Establish analyticity and the correspondence between order of vanishing and algebraic eigenvalue multiplicity (Theorem 4.6). Represent the validated estimates on the disk and the boundary of the rectangle outside it (Lemma 4.7), and apply the already linked argument principle and spectral confinement to show that $0$ is the only spectral point in $\operatorname{Re}z>-\eta$ for some $\eta>0$.
+5. The nonlinear implication from projected linear decay to exponential stability up to a single translation is stated for both domains. Establish the step from a generator spectral gap with a simple zero to that projected semigroup decay (Proposition 3.5), including the required semigroup estimates and compactness.
+6. Treat separately the fast-pulse stability results of Jones and Yanagida for sufficiently small $\epsilon>0$, including Jones's singular-limit Evans-function argument, and Flores's slow-pulse instability result. Recover the hypotheses on $a$ and $\gamma$ from the original papers.
 
 ## Sources
 
