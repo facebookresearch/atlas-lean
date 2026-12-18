@@ -110,16 +110,16 @@ theorem matches_iff (b : Bool) (k : ℕ) (w : List Bool) :
         Language.mem_mul.mpr ⟨[false],rfl,s,(ih _).mpr ?_,rfl⟩,rfl⟩
       cases b <;> simp_all
 
-/-- **Possible placements of the mandatory zero positions.**
-In a loose expression choose $k$ positions actually carrying zero; all unchosen letters are
-admitted in the intervening gaps. In a tight expression every zero must also be selected.
-A placement records only literal positions, not syntax-tree nodes or a parser's backtracking
-steps. Increasing order is supplied by the positions in the word.
+/-- **Sets of $k$ zero positions in a word.**
+For a word $w$ over the bits and a number $k$, this is the family of $k$-element sets of
+positions of $w$ that carry a zero. In the loose convention every such set is kept; in the
+tight convention only the set of all zero positions of $w$ is kept, and only when it has $k$
+elements.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
-29 August 2024, §2.7, p. 53, displays the contrasting gap alphabets. This finite-set
-representation of their literal placements is introduced here. -/
+29 August 2024, §2.7, p. 53, displays the contrasting gap alphabets. These sets of zero
+positions are introduced here. -/
 def placements (b : Bool) (k : ℕ) (w : List Bool) : Finset (Finset (Fin w.length)) :=
   let Z := univ.filter fun i : Fin w.length => w[i.val] = false
   (Z.powersetCard k).filter fun S => b = true ∨ S = Z
@@ -144,15 +144,16 @@ private theorem zeroCard (w : List Bool) :
     change _ + (univ.filter fun i : Fin w.length => w[i.val] = false).card = _
     rw [ih]; cases c <;> simp [Nat.add_comm]
 
-/-- **Literal-placement counts distinguish the two gap conventions.**
-If a word contains $m$ zeros, a loose expression has $\binom{m}{k}$ placements. Its tight
-counterpart has one placement for $k=m$ and none otherwise. In either convention, a placement
-exists exactly when the native regular expression matches the word.
+/-- **Counting sets of zero positions in the two gap conventions.**
+If a word $w$ contains $m$ zeros, there are $\binom{m}{k}$ sets of $k$ zero positions of $w$ in
+the loose convention, and in the tight convention there is one (the set of all zero positions)
+if $k=m$ and none otherwise. In either convention, such a set exists exactly when the
+expression with $k$ zeros and gaps of that convention matches $w$.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
-29 August 2024, §2.7, p. 53, gives the two languages via their expressions. The placement
-counts are derived from the positions of the required literals, not asserted by the text. -/
+29 August 2024, §2.7, p. 53, gives the two languages via their expressions. The counts of
+zero-position sets are derived here. -/
 theorem placement_spec (b : Bool) (k : ℕ) (w : List Bool) :
     (placements b k w).card = (if b then (w.count false).choose k else
       if k = w.count false then 1 else 0) ∧
