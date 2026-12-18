@@ -18,9 +18,9 @@ For every integer $n \ge 1$ and basepoint $s_0 \in S^n$, the $n$-th [homotopy gr
 
 ## Expansion
 
-- Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (used without definition in Hatcher, 2002, Section 4.2, Corollary 4.25, p. 361).
-- Prove that suspension preserves the integer degree of maps $S^k \to S^k$ for all $k \ge 1$ (Hatcher, 2002, Section 2.2, Proposition 2.33, p. 136).
+- Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (Hatcher, 2002, Standard Notations, p. xii).
+- Prove that suspension preserves the integer degree of maps $S^k \to S^k$ for all $k \ge 1$ (Hatcher, 2002, Section 2.2, Proposition 2.33, p. 137).
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.2, Corollary 4.25, p. 361; author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/ATch4.pdf>.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.2, Corollary 4.25, p. 361; author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>, archived at <https://web.archive.org/web/20261121202812/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>. Version read: the author's online PDF `AT.pdf` of 26 October 2022, SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618, whose page numbers match the cited print pages.
