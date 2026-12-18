@@ -18,7 +18,8 @@ The conjugates are the complex roots of the minimal polynomial over $\mathbb Q$,
 ## Depends on
 
 - [Evaluation of a regular function at a point](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/aeval.md) specializes to evaluating a single integer polynomial at $\alpha$. The image of this evaluation is $\mathbb Z[\alpha]$ (`Algebra.adjoin_singleton_eq_range_aeval`); by the [First isomorphism theorem for commutative rings](../../../commutative-rings/operations-on-ideals/first-isomorphism-theorem-for-rings.md), two representatives of the same value give the same class modulo the evaluation kernel.
-- Algebraicity over $\mathbb Q$ means satisfying a nonzero rational polynomial. The roots used in [Sum of the conjugates of a complex number](../../../../NumberTheory/heights-mahler-measure/schur-siegel-smyth-trace-problem/trace-2.md) are the conjugates in the theorem (`isConjRoot_iff_aeval_eq_zero`); their sum is not needed here.
+- [Algebraic element](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-element-and-algebraic-extension.md): algebraicity of $\alpha$ over $\mathbb Q$.
+- [Minimal polynomial of an algebraic element](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/minimal-polynomial.md): the conjugates of $\alpha$ over $\mathbb Q$ are the complex roots of its minimal polynomial (`isConjRoot_iff_aeval_eq_zero`).
 - [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md) gives the absolute value used to compare each conjugate with the unit circle.
 
 ## Proof depends on
