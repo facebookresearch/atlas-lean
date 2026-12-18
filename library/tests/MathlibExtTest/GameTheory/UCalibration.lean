@@ -42,7 +42,8 @@ private noncomputable def half : I := ⟨1 / 2, by norm_num, by norm_num⟩
 
 private theorem baseRate_y₂ : baseRate y₂ = half := by
   apply Subtype.ext
-  simp only [baseRate, half]
+  simp only [baseRate, MathlibExt.Probability.Statistics.BernoulliMLE.sampleProportionParam,
+    MathlibExt.Probability.Statistics.BernoulliMLE.sampleProportion, half]
   have : (Finset.univ.filter fun t : Fin 2 => y₂ t = true) = {0} := by decide
   rw [this]
   norm_num
@@ -68,7 +69,7 @@ private theorem isBoundedProperLoss_quadLoss : IsBoundedProperLoss quadLoss := b
   · have h0 := unitInterval.nonneg p
     have h1 := unitInterval.le_one p
     cases b <;>
-      simp only [quadLoss, quadraticRule, forecastReport, Fintype.sum_bool, Bool.false_eq_true,
+      simp only [quadLoss, quadraticRule, forecastReport_eq, Fintype.sum_bool, Bool.false_eq_true,
         ↓reduceIte] <;>
       constructor <;> nlinarith
 
@@ -77,7 +78,7 @@ example : 3 / 2 ≤ uCalibrationError wrong y₂ := by
   have h := le_ciSup (bddAbove_range_lossRegret wrong y₂) ⟨quadLoss, isBoundedProperLoss_quadLoss⟩
   have hr : lossRegret quadLoss wrong y₂ = 3 / 2 := by
     rw [lossRegret_eq_sub_baseRate isBoundedProperLoss_quadLoss.1, baseRate_y₂]
-    simp [quadLoss, quadraticRule, forecastReport, wrong, y₂, half, Fin.sum_univ_two]
+    simp [quadLoss, quadraticRule, forecastReport_eq, wrong, y₂, half, Fin.sum_univ_two]
     norm_num
   exact hr ▸ h
 

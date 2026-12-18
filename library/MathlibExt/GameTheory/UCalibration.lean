@@ -11,6 +11,8 @@ module
 public import MathlibExt.GameTheory.BestReplyAlternative
 public import MathlibExt.GameTheory.ProperScoring
 public import MathlibExt.GameTheory.Regret
+public import MathlibExt.InformationTheory.ChernoffInformation
+public import MathlibExt.Probability.Statistics.BernoulliMLE
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.UnitInterval
 
@@ -76,12 +78,17 @@ open scoped unitInterval
 
 /-- **Report of a binary forecast.** For a forecast $p \in [0,1]$ of a binary event, the
 probability distribution $q_p$ on the outcomes $\{\mathrm{false}, \mathrm{true}\}$ that gives the
-outcome true (the event happens) probability $p$ and the outcome false probability $1 - p$.
+outcome true (the event happens) probability $p$ and the outcome false probability $1 - p$: the
+Bernoulli mass vector of $p$ (`MathlibExt.InformationTheory.bernoulliMass`).
 
 Source: [R. Kleinberg, R. Paes Leme, J. Schneider and Y. Teng, *U-Calibration: Forecasting for
 an Unknown Agent* (§2.1, p. 4)][kleinberg2023ucalibration]. -/
 noncomputable def forecastReport (p : I) : Bool → ℝ :=
-  fun b => if b then (p : ℝ) else 1 - p
+  MathlibExt.InformationTheory.bernoulliMass p
+
+-- The report of a forecast, written out.
+theorem forecastReport_eq (p : I) : forecastReport p = fun b => if b then (p : ℝ) else 1 - p :=
+  rfl
 
 /-- **Bounded proper losses for binary forecasts.** A scoring rule $S$ on the outcomes
 $\{\mathrm{false}, \mathrm{true}\}$, which scores a reported distribution $q$ and an outcome $b$
@@ -104,14 +111,14 @@ def IsBoundedProperLoss (S : ScoringRule Bool) : Prop :=
 
 /-- **Base rate of binary outcomes.** For outcomes $y_1, \dots, y_T \in \{\mathrm{false},
 \mathrm{true}\}$, the point $\frac1T\, \#\{t : y_t = \mathrm{true}\}$ of $[0,1]$, the fraction of
-rounds in which the event happens; for $T = 0$ it is $0$.
+rounds in which the event happens; for $T = 0$ it is $0$. It is the sample proportion of the
+outcomes, with true counted as a success
+(`MathlibExt.Probability.Statistics.BernoulliMLE.sampleProportionParam`).
 
 Source: [R. Kleinberg, R. Paes Leme, J. Schneider and Y. Teng, *U-Calibration: Forecasting for
 an Unknown Agent* (§2.2, p. 5)][kleinberg2023ucalibration]. -/
 noncomputable def baseRate {T : ℕ} (y : Fin T → Bool) : I :=
-  ⟨((Finset.univ.filter fun t => y t = true).card : ℝ) / T, by
-    refine ⟨by positivity, div_le_one_of_le₀ ?_ (Nat.cast_nonneg T)⟩
-    exact_mod_cast (Finset.card_filter_le _ _).trans (Finset.card_fin T).le⟩
+  MathlibExt.Probability.Statistics.BernoulliMLE.sampleProportionParam y
 
 /-- **Regret of binary forecasts under a loss.** For forecasts $p_1, \dots, p_T \in [0,1]$ of
 outcomes $y_1, \dots, y_T \in \{\mathrm{false}, \mathrm{true}\}$ and a scoring rule $S$ on the
@@ -185,8 +192,8 @@ an Unknown Agent* (§2.2, p. 5, and §2.3, p. 7)][kleinberg2023ucalibration]. -/
 def IsBestResponse {A : Type*} (u : A → Bool → ℝ) (a : I → A) : Prop :=
   ∀ p : I, BestReplyAlternative.IsBestResponse u
     (Convexity.StdSimplex.ofWeights (forecastReport p)
-      (fun b => by cases b <;> simp [forecastReport, p.2.1, p.2.2])
-      (by simp [forecastReport])) (a p)
+      (fun b => by cases b <;> simp [forecastReport_eq, p.2.1, p.2.2])
+      (by simp [forecastReport_eq])) (a p)
 
 -- A best response to every forecast, written out.
 theorem isBestResponse_iff {A : Type*} (u : A → Bool → ℝ) (a : I → A) :
@@ -194,7 +201,7 @@ theorem isBestResponse_iff {A : Type*} (u : A → Bool → ℝ) (a : I → A) :
       (1 - (p : ℝ)) * u (a p) false + p * u (a p) true := by
   simp only [IsBestResponse, BestReplyAlternative.IsBestResponse,
     BestReplyAlternative.expectedPayoff, Convexity.StdSimplex.ofWeights_weights,
-    Fintype.sum_bool, forecastReport, Bool.false_eq_true, ↓reduceIte]
+    Fintype.sum_bool, forecastReport_eq, Bool.false_eq_true, ↓reduceIte]
   constructor
   · intro h p b
     linarith [h p b]
@@ -206,9 +213,9 @@ theorem isSimplex_forecastReport (p : I) : IsSimplex (forecastReport p) := by
   rw [isSimplex_iff]
   refine ⟨fun b => ?_, ?_⟩
   · cases b
-    · simpa [forecastReport] using unitInterval.le_one p
-    · simpa [forecastReport] using unitInterval.nonneg p
-  · simp [forecastReport]
+    · simpa [forecastReport_eq] using unitInterval.le_one p
+    · simpa [forecastReport_eq] using unitInterval.nonneg p
+  · simp [forecastReport_eq]
 
 -- Every probability distribution on the outcomes is the report of a forecast.
 theorem exists_forecastReport_eq {w : Bool → ℝ} (hw : IsSimplex w) :
@@ -217,9 +224,9 @@ theorem exists_forecastReport_eq {w : Bool → ℝ} (hw : IsSimplex w) :
   have hsum : w false + w true = 1 := by simpa [add_comm] using h1
   refine ⟨⟨w true, h0 true, by linarith [h0 false]⟩, funext fun b => ?_⟩
   cases b
-  · simp only [forecastReport, Bool.false_eq_true, ↓reduceIte]
+  · simp only [forecastReport_eq, Bool.false_eq_true, ↓reduceIte]
     linarith
-  · simp [forecastReport]
+  · simp [forecastReport_eq]
 
 -- A total over the rounds is the horizon times the expectation at the base rate.
 theorem sum_comp_eq {T : ℕ} (y : Fin T → Bool) (f : Bool → ℝ) :
@@ -240,14 +247,15 @@ theorem sum_comp_eq {T : ℕ} (y : Fin T → Bool) (f : Bool → ℝ) :
   · have : n = 0 := by simp [hn]
     simp [this]
   · have hT' : (T : ℝ) ≠ 0 := by positivity
-    simp only [baseRate, ← hn]
+    simp only [baseRate, MathlibExt.Probability.Statistics.BernoulliMLE.sampleProportionParam,
+      MathlibExt.Probability.Statistics.BernoulliMLE.sampleProportion, ← hn]
     field_simp
     ring
 
 -- The expected score at a forecast's report, as a mixture of the two outcomes.
 theorem expectedScore_forecastReport (S : ScoringRule Bool) (w : I) (q : Bool → ℝ) :
     expectedScore Bool S (forecastReport w) q = (1 - (w : ℝ)) * S q false + w * S q true := by
-  simp [expectedScore, forecastReport, add_comm]
+  simp [expectedScore, forecastReport_eq, add_comm]
 
 -- Properness of a loss, at the reports of forecasts.
 theorem self_le_of_isProper_neg {S : ScoringRule Bool} (hS : IsProper Bool fun q b => -S q b)
@@ -283,19 +291,12 @@ theorem isLeast_sum_baseRate {T : ℕ} {S : ScoringRule Bool}
   rw [sum_comp_eq y (S (forecastReport (baseRate y))), sum_comp_eq y (S (forecastReport r))]
   exact mul_le_mul_of_nonneg_left (self_le_of_isProper_neg hS (baseRate y) r) (Nat.cast_nonneg T)
 
--- The infimum in the regret is the total loss of the base rate.
-theorem iInf_sum_eq_baseRate {T : ℕ} {S : ScoringRule Bool}
-    (hS : IsProper Bool fun q b => -S q b) (y : Fin T → Bool) :
-    ⨅ r : I, ∑ t, S (forecastReport r) (y t) = ∑ t, S (forecastReport (baseRate y)) (y t) := by
-  have h := isLeast_sum_baseRate hS y
-  exact le_antisymm (ciInf_le ⟨_, h.2⟩ (baseRate y)) (le_ciInf fun r => h.2 ⟨r, rfl⟩)
-
 -- The regret is the source's regret against the base-rate forecaster.
 theorem lossRegret_eq_sub_baseRate {T : ℕ} {S : ScoringRule Bool}
     (hS : IsProper Bool fun q b => -S q b) (p : Fin T → I) (y : Fin T → Bool) :
     lossRegret S p y =
       ∑ t, S (forecastReport (p t)) (y t) - ∑ t, S (forecastReport (baseRate y)) (y t) := by
-  rw [lossRegret, iInf_sum_eq_baseRate hS y]
+  rw [lossRegret, iInf, (isLeast_sum_baseRate hS y).csInf_eq]
 
 -- The zero rule is a bounded proper loss.
 theorem isBoundedProperLoss_zero : IsBoundedProperLoss (fun _ _ => 0) := by
@@ -359,14 +360,14 @@ theorem exists_lossRegret_eq_agentRegret {T n : ℕ} (u : Fin (n + 1) → Bool �
     (a : I → Fin (n + 1)) (hu : ∀ b x, |u b x| ≤ 1) (ha : IsBestResponse u a)
     (p : Fin T → I) (y : Fin T → Bool) :
     ∃ S, IsBoundedProperLoss S ∧
-      lossRegret S p y = externalRegret (fun t => Pi.single (a (p t)) 1) (fun t b => -u b (y t))
-      := by
+      lossRegret S p y =
+        externalRegret (fun t => Pi.single (a (p t)) 1) (fun t b => -u b (y t)) := by
   rw [isBestResponse_iff] at ha
   -- The loss of a report is minus the utility of the best response to its forecast.
   set S : ScoringRule Bool := fun q b => -u (a (Set.projIcc 0 1 zero_le_one (q true))) b with hSdef
   have hSf : ∀ (r : I) (b : Bool), S (forecastReport r) b = -u (a r) b := by
     intro r b
-    simp [hSdef, forecastReport, Set.projIcc_val]
+    simp [hSdef, forecastReport_eq, Set.projIcc_val]
   have hproper : IsProper Bool fun q b => -S q b := by
     intro w q hw hq
     obtain ⟨r, rfl⟩ := exists_forecastReport_eq hw
@@ -523,7 +524,7 @@ theorem exists_lossRegret_eq_uCalibrationError {T : ℕ} (p : Fin T → I) (y : 
   let S : ScoringRule Bool := fun q b => v (a (Set.projIcc 0 1 zero_le_one (q true))) b
   have hSf : ∀ (r : I) (b : Bool), S (forecastReport r) b = v (a r) b := by
     intro r b
-    simp [S, forecastReport, Set.projIcc_val]
+    simp [S, forecastReport_eq, Set.projIcc_val]
   have hSprop : IsProper Bool fun q b => -S q b := by
     intro w q hw hq
     obtain ⟨r, rfl⟩ := exists_forecastReport_eq hw
@@ -562,7 +563,9 @@ of such an agent against the best fixed action in hindsight: every such agent's 
 most the U-calibration error, and some such agent's regret equals it.
 
 Source: [R. Kleinberg, R. Paes Leme, J. Schneider and Y. Teng, *U-Calibration: Forecasting for
-an Unknown Agent* (§2.3, Lemma 3, p. 7, and §4.1, p. 10)][kleinberg2023ucalibration]. -/
+an Unknown Agent* (§2.3, Lemma 3, p. 7, and §4.1, p. 10)][kleinberg2023ucalibration]; that some
+such agent attains the U-calibration error, and the agent with finitely many actions and the same
+regret built from any bounded proper loss, are introduced here. -/
 theorem isGreatest_agentRegret_uCalibrationError {T : ℕ} (p : Fin T → I) (y : Fin T → Bool) :
     IsGreatest {r | ∃ (n : ℕ) (u : Fin (n + 1) → Bool → ℝ) (a : I → Fin (n + 1)),
       (∀ b x, |u b x| ≤ 1) ∧ IsBestResponse u a ∧
