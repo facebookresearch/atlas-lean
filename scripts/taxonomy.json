@@ -25967,6 +25967,7 @@
   "PhyslibExt/FluidDynamics/PrandtlRankineHugoniot": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Oblique shock waves"},
   "PhyslibExt/FluidDynamics/RotorPorts": {"to": "Physics/fluid-mechanics/aerodynamics-and-turbomachinery", "title": "Turbomachine rotors and actuator disks"},
   "PhyslibExt/FluidDynamics/ScalarShockPorts": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Scalar shocks: jump relations for one-dimensional conservation laws"},
+  "PhyslibExt/FluidDynamics/ToyVesselLoading": {"to": "Physics/fluid-mechanics/hydrostatics", "title": "Buoyancy and flotation of a prism"},
   "PhyslibExt/HeatTransfer/CorrelationDomains": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Range-guarded empirical heat-transfer correlations"},
   "PhyslibExt/HeatTransfer/EnclosureRadiation": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Enclosure radiation"},
   "PhyslibExt/HeatTransfer/EnergySourceRemoval": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Energy source removal: steady slab, heated cylinder and coolant channel"},
