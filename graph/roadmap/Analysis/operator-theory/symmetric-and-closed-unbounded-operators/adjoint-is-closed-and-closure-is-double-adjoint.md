@@ -31,3 +31,4 @@ Attach the adjoint-graph identity and the closedness, double-complement and unit
 ## Sources
 
 - G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§2.2, Lemma 2.4(i)–(ii), p. 73, and its proof, (2.44)–(2.45), p. 74](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=85). For the unitary transport of orthogonal complements used in the proof, see [§1.3, Problem 1.4, p. 51](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=63).
+- Version read: G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., online edition posted with the permission of the AMS (PDF of 13 March 2018), SHA-256 ee2cfd1c9fdc41ef5a585ef8e9657dc632f92b557aeb9c052afe5164a02a2917.
