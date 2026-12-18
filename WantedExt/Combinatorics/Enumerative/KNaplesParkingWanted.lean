@@ -15,6 +15,7 @@ public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesOneFineNumber
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPath
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPaddedPaths
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesBinaryTrees
@@ -25,6 +26,13 @@ public import MathlibExt.Combinatorics.Enumerative.KNaplesParkingInt
 public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Tree
+
+/-!
+# k-Naples parking functions (wanted)
+
+The remaining statements concern ascending parking counts, a path criterion for all
+rearrangements, and counts of descending preferences via dissections and noncrossing partitions.
+-/
 
 namespace MetaMathlibExt
 
@@ -52,18 +60,6 @@ public theorem isNaplesParkingFunction_example :
     IsNaplesParkingFunction 2 ![6, 6, 6, 5, 5, 2, 1] ∧
       ¬ IsNaplesParkingFunction 1 ![6, 6, 6, 5, 5, 2, 1] := by
   decide
-
-/-- **Number of ascending $k$-Naples parking functions starting with $1$.** For natural numbers
-$n$ and $k$, $U_{n,k}$ is the number of weakly increasing $k$-Naples parking functions
-$(a_1, \dots, a_n)$ of length $n$ with $a_1 = 1$; in particular $U_{0,k} = 0$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 3. -/
-public def ascendingNaplesOneCount (n k : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin n => Finset.Icc 1 n).filter fun α =>
-    (∀ i j : Fin n, i ≤ j → α i ≤ α j) ∧ IsNaplesParkingFunction k α ∧
-      ∃ i : Fin n, i.val = 0 ∧ α i = 1).card
 
 /-- **Naples counts for $n = 2$ and $k = 1$.** Among the preferences of length $2$ with entries
 in $\{1, 2\}$, exactly $3$ are weakly increasing $1$-Naples parking functions ($I_{2,1} = 3$),
@@ -133,17 +129,6 @@ public theorem_wanted ascendingNaplesCount_recurrence {n k : ℕ} (hk : 1 ≤ k)
       ascendingNaplesOneCount n k = ascendingNaplesOneCount n (k - 1) + catalan k *
         ∑ i ∈ Finset.range (n - k + 1),
           ascendingNaplesOneCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k
-
-/-- **Ascending $1$-Naples parking functions starting with $1$ and Fine numbers.** For every
-natural number $n$, the number $U_{n,1}$ of weakly increasing $1$-Naples parking functions of
-length $n$ whose first entry is $1$ equals the Fine number $F(n + 1)$, where the Fine numbers
-$1, 0, 1, 2, 6, 18, \dots$ are indexed so that $F(0) = 1$ and $F(1) = 0$ (OEIS A000957).
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 4. -/
-public theorem_wanted ascendingNaplesOneCount_one_eq_fineNumber (n : ℕ) :
-    (ascendingNaplesOneCount n 1 : ℚ) = fineNumber (n + 1)
 
 /-- **Counting ascending $1$-Naples parking functions.** For every natural number $n$, let
 $I_{n,1}$ be the number of weakly increasing $1$-Naples parking functions of length $n$. Then
