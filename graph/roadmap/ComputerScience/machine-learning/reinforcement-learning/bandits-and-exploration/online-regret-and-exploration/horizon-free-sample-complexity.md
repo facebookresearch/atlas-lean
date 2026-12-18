@@ -15,6 +15,7 @@ episodes, where $\pi^\star$ is an optimal non-stationary Markov policy (optimal 
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
 - [Online episodic learning and regret](online-episodic-learning-and-regret.md)
 - [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [Stationary episodic Markov decision process](is-stationary.md)
 
 ## Proof depends on
 
@@ -28,6 +29,8 @@ episodes, where $\pi^\star$ is an optimal non-stationary Markov policy (optimal 
 - [Chebyshev's inequality](../../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Deterministic stationary policies suffice](../../../../heuristic-search-and-planning/markov-decision-processes/deterministic-stationary-policies-suffice.md)
 - [Pairs that can be visited twice in an episode have small rewards](repeated-visits-force-small-rewards.md), Lemma 2.1 of the full version
+- [Shortening a finite Markov chain prefix without lowering its probability](../../markov-decision-processes/markov-prefix-loop-deletion.md), Lemma 4.1 of the full version
+- [Fourfold observation-window bound for finite Markov chain occupancy](../../markov-decision-processes/fourfold-markov-occupancy-bound.md), Lemma 4.2 of the full version
 
 ## Expansion
 
@@ -69,9 +72,9 @@ of $\mathbb{E}R(s, a)$. This is the source's printed shape with the second-order
 
 *Budget and constants.* These events, with Lemmas 5.2 and 5.3 at $\delta/3$ each and the initial-distribution event at $\delta/9$, fail with total probability at most $\delta$. Every candidate model of Algorithm 3 (line 7) uses the estimated rewards $\hat R$. Enlarging the transition and initial-distribution widths of Algorithm 3 by absolute factors keeps the model $(P, \hat R, \mu)$ among the candidates, at pairs with a positive cap by the transition bound above and at pairs with a zero cap because no constraint applies there; the reward accuracy enters Lemma 5.8 for every candidate and Lemma 5.9 for that model; and enlarging $N$ by an absolute factor times $b$ restores the accuracies that Lemmas 5.8 and 5.9 require. The dependence on $\varepsilon$ stays $\varepsilon^{-5}$, and the factor $O(S^2A^{2S+1})$ is absorbed into $(S+1)^{CS}A^{CS}$ by enlarging the absolute constant $C$. The sample sizes printed in the source's Algorithms 2 and 3 are calibrated to its own constants.
 
-Lemma 2.1 of the full version has a page: [Pairs that can be visited twice in an episode have small rewards](repeated-visits-force-small-rewards.md). A good expansion adds pages for the other steps of the proof in the full version, arXiv:2111.00633v1, which the graph does not state yet:
+Three lemmas of the full version have pages: Lemma 2.1 is [Pairs that can be visited twice in an episode have small rewards](repeated-visits-force-small-rewards.md), Lemma 4.1 is [Shortening a finite Markov chain prefix without lowering its probability](../../markov-decision-processes/markov-prefix-loop-deletion.md), and Lemma 4.2 is [Fourfold observation-window bound for finite Markov chain occupancy](../../markov-decision-processes/fourfold-markov-occupancy-bound.md). A good expansion adds pages for the other steps of the proof in the full version, arXiv:2111.00633v1, which the graph does not state yet:
 
-- The comparison of stationary and non-stationary policies through discounted values: the reaching-probability Lemmas 4.1 to 4.4 for Markov chains, Lemma 4.5 (finite-horizon against discounted values of a stationary policy for $H \ge 2\ln(8S^{4S})$), Lemma 4.6, and Corollaries 4.7 to 4.9 (some stationary policy has value, and visitation quantiles, within factors $\exp(O(S\log S))$ of the best non-stationary ones).
+- The comparison of stationary and non-stationary policies through discounted values: the reaching-probability Lemmas 4.3 and 4.4 for Markov chains, Lemma 4.5 (finite-horizon against discounted values of a stationary policy for $H \ge 2\ln(8S^{4S})$), Lemma 4.6, and Corollaries 4.7 to 4.9 (some stationary policy has value, and visitation quantiles, within factors $\exp(O(S\log S))$ of the best non-stationary ones).
 - The data collection and quantile estimation of Section 5.1: Lemmas 5.1 to 5.4.
 - The perturbation analysis of Section 5.2: Lemma 5.5, the per-trajectory visit bounds Lemmas 5.6 and 5.7, Lemma 5.8 (in every model consistent with the estimates, every policy's value is at least its true value minus the accuracy parameter) and Lemma 5.9 (in a model that keeps the true transitions and initial distribution and whose mean rewards meet the estimation bounds, every policy's value is at most its true value plus the accuracy parameter); the proof of Theorem 5.10 applies both with accuracy $\varepsilon/2$, Lemma 5.9 only to the model with the estimated rewards.
 - The pessimistic planning of Section 5.3: Theorem 5.10 (an $\varepsilon/2$-accurate value oracle for every non-stationary policy) and Corollary 5.11, the formal statement of the theorem above.

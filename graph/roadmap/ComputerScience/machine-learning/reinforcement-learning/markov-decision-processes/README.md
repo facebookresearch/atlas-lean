@@ -23,3 +23,5 @@ These identities use deterministic policies and costs fixed by the state and act
 - [Average-reward optimality from a Bellman solution](average-reward-verification.md)
 - [Single-state hard family for reward-free exploration](reward-free-single-state-instance.md)
 - [Binary-tree embedding for reward-free exploration](reward-free-binary-tree-embedding.md)
+- [Shortening a finite Markov chain prefix without lowering its probability](markov-prefix-loop-deletion.md)
+- [Fourfold observation-window bound for finite Markov chain occupancy](fourfold-markov-occupancy-bound.md)
