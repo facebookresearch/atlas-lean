@@ -10,12 +10,13 @@ module
 
 public import CSLibExt.Complexity.NPComplete.O3UnitChainsLateJobsDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import Mathlib.Data.List.Sort
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -45,8 +46,10 @@ This module proves `o3UnitChainsLateJobs_mem_NP`: the decision problem `o3UnitCh
     most `K` late jobs), together with `L` and a strict upper bound `top` for `jobIds` and
     `arcIds`.
   Acyclicity of `chains` follows from the precedence inequalities on machine `0`.
-* **Verifier.** The verifier checks canonical decodability of the instance and certificate and runs
-  the raw check composed from `Cslib.Complexity.PolynomialEncoding.FrameLoop` and
+* **Verifier.** `o3UnitChainsLateJobsVerify` checks that the instance and certificate are decodable
+  under the repository encoding (accepting noncanonical binary natural payloads as well as
+  canonical ones) and runs the raw check composed from
+  `Cslib.Complexity.PolynomialEncoding.FrameLoop` and
   `Cslib.Complexity.PolynomialEncoding.StreamScan`.
 
 Source: derived here.
@@ -229,23 +232,10 @@ private theorem strictInc_step {top : ℕ} {xs : List ℕ} (h : strictInc top xs
     simp only [List.getElem_append_left hk'] at hlt
     simpa [List.getElem_cons_succ] using hlt
 
-private theorem strictInc_getElem_lt {top : ℕ} {xs : List ℕ} (h : strictInc top xs = true) :
-    ∀ {p q : ℕ} (hp : p < xs.length) (hq : q < xs.length), p < q → xs[p] < xs[q] := by
-  intro p q hp hq hpq
-  induction q with
-  | zero => omega
-  | succ q ih =>
-    rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hpq) with hlt | rfl
-    · exact (ih (by omega) hlt).trans (strictInc_step h hq)
-    · exact strictInc_step h hq
-
 private theorem strictInc_inj {top : ℕ} {xs : List ℕ} (h : strictInc top xs = true)
-    {p q : Fin xs.length} (heq : xs[p.1] = xs[q.1]) : p = q := by
-  apply Fin.ext
-  rcases lt_trichotomy p.1 q.1 with hlt | he | hgt
-  · exact absurd heq (strictInc_getElem_lt h p.2 q.2 hlt).ne
-  · exact he
-  · exact absurd heq.symm (strictInc_getElem_lt h q.2 p.2 hgt).ne
+    {p q : Fin xs.length} (heq : xs[p.1] = xs[q.1]) : p = q :=
+  (List.isChain_iff_getElem.mpr fun _ hk => strictInc_step h hk).sortedLT.strictMono_get.injective
+    (by simpa only [List.get_eq_getElem] using heq)
 
 private theorem strictInc_range {k top : ℕ} (h : k ≤ top) :
     strictInc top (List.range k) = true := by
@@ -631,63 +621,31 @@ private theorem check_complete {i : F3UnitChainsLateJobsInstance} (hw : WellForm
     by simp, hJobsOk⟩, strictInc_range (chains_length_le hw)⟩,
     by simp, hArcInv⟩, hChainsOk⟩, trivial⟩, decide_eq_false_iff_not.mpr (Nat.not_lt.mpr hlate_len)⟩
 
-/-! ### The check on raw bit strings -/
+/-! ### The raw bitstring verifier -/
 
-private def strictIncRaw (top xs : List Bool) : Bool :=
-  xs.isEmpty ||
-    all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] xs (afterFrame xs ++ delimit top)
+/-- **Certificate verifier for `O3|p_ij=1;chains|ΣU_i`.** Given a pair `(x, w)` of bit strings,
+`o3UnitChainsLateJobsVerify (x, w)` returns `true` if and only if `x` is decodable under the
+repository encoding as an instance `(d, chains, K)` of type `List ℕ × List (ℕ × ℕ) × ℕ`, `w` is
+decodable under the repository encoding as a certificate
+`((jobs, jobIds, mInv0, mInv1, mInv2), (arcIds, cInv1, cInv2), (lateInv, L, top))` of type
+`(List ((ℕ × ℕ × ℕ) × (ℕ × ℕ)) × List ℕ × List ℕ × List ℕ × List ℕ) ×`
+`(List ℕ × List ℕ × List ℕ) × (List ℕ × ℕ × ℕ)`
+(with natural-number payloads decoded by `Computability.decodeNat`, so noncanonical binary natural
+payloads are accepted), and the decoded fields satisfy:
+- `jobIds` and `arcIds` are strictly increasing with all entries strictly below `top`;
+- `jobs` has the length of `d` and of `jobIds`, with each entry `((s0, s1, s2), (jid, lidx))`
+  matching `jobIds` at `jid`, having pairwise distinct start times `s0, s1, s2`, satisfying
+  `mInv0.getD s0 0 = jid`, `mInv1.getD s1 0 = jid`, `mInv2.getD s2 0 = jid`, and either
+  `s0 < d_j ∧ s1 < d_j ∧ s2 < d_j` or `lidx < lateInv.length ∧ lateInv.getD lidx 0 = jid`;
+- `chains` has the length of `arcIds`, with each arc `(u, v)` matching `arcIds` via
+  `cInv1.getD u 0 = aid` and `cInv2.getD v 0 = aid`, satisfying `u < d.length`, `v < d.length`,
+  `u < jobs.length`, `v < jobs.length`, and `s_k(u) < s_{k'}(v)` for all `k, k' ∈ {0, 1, 2}`;
+- `lateInv.length = L` and `L ≤ K`.
 
-private def jobOkRaw (ctx dj je : List Bool) : Bool :=
-  let m0 := firstFrame ctx
-  let m1 := firstFrame (afterFrame ctx)
-  let m2 := firstFrame (afterFrame (afterFrame ctx))
-  let linv := afterFrame (afterFrame (afterFrame ctx))
-  let st := firstFrame je
-  let s0 := firstFrame st
-  let s1 := firstFrame (afterFrame st)
-  let s2 := afterFrame (afterFrame st)
-  let jid := firstFrame (afterFrame je)
-  let lidx := afterFrame (afterFrame je)
-  !decide (decodeNat s0 = decodeNat s1) &&
-    !decide (decodeNat s0 = decodeNat s2) &&
-    !decide (decodeNat s1 = decodeNat s2) &&
-    decide (decodeNat (frameAt s0 m0) = decodeNat jid) &&
-    decide (decodeNat (frameAt s1 m1) = decodeNat jid) &&
-    decide (decodeNat (frameAt s2 m2) = decodeNat jid) &&
-    ((decide (decodeNat s0 < decodeNat dj) &&
-        decide (decodeNat s1 < decodeNat dj) &&
-        decide (decodeNat s2 < decodeNat dj)) ||
-      (frameLt lidx linv && decide (decodeNat (frameAt lidx linv) = decodeNat jid)))
-
-private def arcInvOkRaw (ctx arc aid : List Bool) : Bool :=
-  decide (decodeNat (frameAt (firstFrame arc) (firstFrame ctx)) = decodeNat aid) &&
-    decide (decodeNat (frameAt (afterFrame arc) (afterFrame ctx)) = decodeNat aid)
-
-private def chainOkRaw (ctx arc : List Bool) : Bool :=
-  let d := firstFrame ctx
-  let jobs := afterFrame ctx
-  let u := firstFrame arc
-  let v := afterFrame arc
-  let us := firstFrame (frameAt u jobs)
-  let vs := firstFrame (frameAt v jobs)
-  let u0 := firstFrame us
-  let u1 := firstFrame (afterFrame us)
-  let u2 := afterFrame (afterFrame us)
-  let v0 := firstFrame vs
-  let v1 := firstFrame (afterFrame vs)
-  let v2 := afterFrame (afterFrame vs)
-  frameLt u d && frameLt v d && frameLt u jobs && frameLt v jobs &&
-    decide (decodeNat u0 < decodeNat v0) &&
-    decide (decodeNat u0 < decodeNat v1) &&
-    decide (decodeNat u0 < decodeNat v2) &&
-    decide (decodeNat u1 < decodeNat v0) &&
-    decide (decodeNat u1 < decodeNat v1) &&
-    decide (decodeNat u1 < decodeNat v2) &&
-    decide (decodeNat u2 < decodeNat v0) &&
-    decide (decodeNat u2 < decodeNat v1) &&
-    decide (decodeNat u2 < decodeNat v2)
-
-private def checkRaw (x w : List Bool) : Bool :=
+Source: derived here. -/
+public def o3UnitChainsLateJobsVerify (q : List Bool × List Bool) : Bool :=
+  let x := q.1
+  let w := q.2
   let d := firstFrame x
   let chains := firstFrame (afterFrame x)
   let K := afterFrame (afterFrame x)
@@ -705,23 +663,72 @@ private def checkRaw (x w : List Bool) : Bool :=
   let linv := firstFrame g3
   let L := firstFrame (afterFrame g3)
   let top := afterFrame (afterFrame g3)
-  strictIncRaw top jobIds &&
+  (bitDecode (α := F3UnitChainsLateJobsInstance) x).isSome &&
+    (bitDecode (α :=
+      (List ((ℕ × ℕ × ℕ) × (ℕ × ℕ)) × List ℕ × List ℕ × List ℕ × List ℕ) ×
+      (List ℕ × List ℕ × List ℕ) × (List ℕ × ℕ × ℕ)) w).isSome &&
+    (jobIds.isEmpty ||
+      all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] jobIds
+        (afterFrame jobIds ++ delimit top)) &&
     all2 (fun _ e jid => decide (decodeNat (firstFrame (afterFrame e)) = decodeNat jid)) []
       jobs jobIds &&
-    all2 jobOkRaw (delimit m0 ++ (delimit m1 ++ (delimit m2 ++ linv))) d jobs &&
-    strictIncRaw top arcIds &&
-    all2 arcInvOkRaw (delimit c1 ++ c2) chains arcIds &&
-    allF chainOkRaw (delimit d ++ jobs) chains &&
+    all2 (fun ctx dj je =>
+      let rm0 := firstFrame ctx
+      let rm1 := firstFrame (afterFrame ctx)
+      let rm2 := firstFrame (afterFrame (afterFrame ctx))
+      let rlinv := afterFrame (afterFrame (afterFrame ctx))
+      let st := firstFrame je
+      let s0 := firstFrame st
+      let s1 := firstFrame (afterFrame st)
+      let s2 := afterFrame (afterFrame st)
+      let jid := firstFrame (afterFrame je)
+      let lidx := afterFrame (afterFrame je)
+      !decide (decodeNat s0 = decodeNat s1) &&
+        !decide (decodeNat s0 = decodeNat s2) &&
+        !decide (decodeNat s1 = decodeNat s2) &&
+        decide (decodeNat (frameAt s0 rm0) = decodeNat jid) &&
+        decide (decodeNat (frameAt s1 rm1) = decodeNat jid) &&
+        decide (decodeNat (frameAt s2 rm2) = decodeNat jid) &&
+        ((decide (decodeNat s0 < decodeNat dj) &&
+            decide (decodeNat s1 < decodeNat dj) &&
+            decide (decodeNat s2 < decodeNat dj)) ||
+          (frameLt lidx rlinv && decide (decodeNat (frameAt lidx rlinv) = decodeNat jid))))
+      (delimit m0 ++ (delimit m1 ++ (delimit m2 ++ linv))) d jobs &&
+    (arcIds.isEmpty ||
+      all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] arcIds
+        (afterFrame arcIds ++ delimit top)) &&
+    all2 (fun ctx arc aid =>
+      decide (decodeNat (frameAt (firstFrame arc) (firstFrame ctx)) = decodeNat aid) &&
+        decide (decodeNat (frameAt (afterFrame arc) (afterFrame ctx)) = decodeNat aid))
+      (delimit c1 ++ c2) chains arcIds &&
+    allF (fun ctx arc =>
+      let rd := firstFrame ctx
+      let rjobs := afterFrame ctx
+      let u := firstFrame arc
+      let v := afterFrame arc
+      let us := firstFrame (frameAt u rjobs)
+      let vs := firstFrame (frameAt v rjobs)
+      let u0 := firstFrame us
+      let u1 := firstFrame (afterFrame us)
+      let u2 := afterFrame (afterFrame us)
+      let v0 := firstFrame vs
+      let v1 := firstFrame (afterFrame vs)
+      let v2 := afterFrame (afterFrame vs)
+      frameLt u rd && frameLt v rd && frameLt u rjobs && frameLt v rjobs &&
+        decide (decodeNat u0 < decodeNat v0) &&
+        decide (decodeNat u0 < decodeNat v1) &&
+        decide (decodeNat u0 < decodeNat v2) &&
+        decide (decodeNat u1 < decodeNat v0) &&
+        decide (decodeNat u1 < decodeNat v1) &&
+        decide (decodeNat u1 < decodeNat v2) &&
+        decide (decodeNat u2 < decodeNat v0) &&
+        decide (decodeNat u2 < decodeNat v1) &&
+        decide (decodeNat u2 < decodeNat v2))
+      (delimit d ++ jobs) chains &&
     frameCountEq L linv &&
     !decide (decodeNat K < decodeNat L)
 
-/-- The verifier on pairs of bit strings `(x, w)`. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := F3UnitChainsLateJobsInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome &&
-    checkRaw q.1 q.2
-
-/-! ### The raw check matches the decoded check -/
+/-! ### The raw verifier matches the decoded check -/
 
 private theorem decodeNat_frameAt {xs : List Bool} {as : List ℕ}
     (h : bitDecode (α := List ℕ) xs = some as) (j : List Bool) :
@@ -747,20 +754,22 @@ private theorem all_zip_map_nat (bs cs : List (List Bool)) :
 
 private theorem strictIncRaw_eq {xs : List Bool} {as : List ℕ}
     (h : bitDecode (α := List ℕ) xs = some as) (top : List Bool) :
-    strictIncRaw top xs = strictInc (decodeNat top) as := by
+    (xs.isEmpty ||
+      all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] xs (afterFrame xs ++ delimit top)) =
+      strictInc (decodeNat top) as := by
   rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at h
   obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
   have ex := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
   cases bs with
   | nil =>
-    simp [strictIncRaw, strictInc, ex]
+    simp [strictInc, ex]
   | cons b bs' =>
     have hne : (delimit b ++ (bs'.map delimit).flatten).isEmpty = false := by
       cases b <;> simp [delimit]
     have happ : (bs'.map delimit).flatten ++ delimit top =
         ((bs' ++ [top]).map delimit).flatten := by
       simp
-    simp only [strictIncRaw, strictInc, ex, List.map_cons, List.flatten_cons, hne, Bool.false_or,
+    simp only [strictInc, ex, List.map_cons, List.flatten_cons, hne, Bool.false_or,
       afterFrame_delimit, happ, List.isEmpty_cons, List.tail_cons]
     have hfrm := all2_frames (fun _ x y => decide (decodeNat x < decodeNat y)) [] (b :: bs')
       (bs' ++ [top])
@@ -769,92 +778,9 @@ private theorem strictIncRaw_eq {xs : List Bool} {as : List ℕ}
     simp only [List.length_cons, List.length_append, List.length_nil, zero_add, decide_true,
       Bool.true_and, all_zip_map_nat, List.map_append, List.map_cons, List.map_nil]
 
-private theorem jobOkRaw_eq {m0 m1 m2 linv dj je : List Bool}
-    {m0l m1l m2l linvl : List ℕ} {d : ℕ} {j : JobCert}
-    (hm0 : bitDecode m0 = some m0l) (hm1 : bitDecode m1 = some m1l)
-    (hm2 : bitDecode m2 = some m2l) (hlinv : bitDecode linv = some linvl)
-    (hd : bitDecode dj = some d) (hj : bitDecode je = some j) :
-    jobOkRaw (delimit m0 ++ (delimit m1 ++ (delimit m2 ++ linv))) dj je =
-      jobOk m0l m1l m2l linvl d j := by
-  obtain ⟨⟨s0, s1, s2⟩, ⟨jid, lidx⟩⟩ := j
-  obtain ⟨hst, hjl⟩ := decode_pair_fields hj
-  obtain ⟨hs0, hs12⟩ := decode_pair_fields hst
-  obtain ⟨hs1, hs2⟩ := decode_pair_fields hs12
-  obtain ⟨hjid, hlidx⟩ := decode_pair_fields hjl
-  have ed : decodeNat dj = d := Option.some.inj hd
-  have es0 : decodeNat (firstFrame (firstFrame je)) = s0 := Option.some.inj hs0
-  have es1 : decodeNat (firstFrame (afterFrame (firstFrame je))) = s1 := Option.some.inj hs1
-  have es2 : decodeNat (afterFrame (afterFrame (firstFrame je))) = s2 := Option.some.inj hs2
-  have ejid : decodeNat (firstFrame (afterFrame je)) = jid := Option.some.inj hjid
-  have elidx : decodeNat (afterFrame (afterFrame je)) = lidx := Option.some.inj hlidx
-  simp only [jobOkRaw, firstFrame_delimit, afterFrame_delimit, jobOk,
-    decodeNat_frameAt hm0, decodeNat_frameAt hm1, decodeNat_frameAt hm2, decodeNat_frameAt hlinv,
-    frameLt_decode hlinv, ed, es0, es1, es2, ejid, elidx]
-
-private theorem arcInvOkRaw_eq {c1 c2 arc aid : List Bool}
-    {c1l c2l : List ℕ} {a : ℕ × ℕ} {k : ℕ}
-    (hc1 : bitDecode c1 = some c1l) (hc2 : bitDecode c2 = some c2l)
-    (ha : bitDecode arc = some a) (hk : bitDecode aid = some k) :
-    arcInvOkRaw (delimit c1 ++ c2) arc aid = arcInvOk c1l c2l a k := by
-  obtain ⟨hu, hv⟩ := decode_pair_fields ha
-  have eu : decodeNat (firstFrame arc) = a.1 := Option.some.inj hu
-  have ev : decodeNat (afterFrame arc) = a.2 := Option.some.inj hv
-  have ek : decodeNat aid = k := Option.some.inj hk
-  simp only [arcInvOkRaw, firstFrame_delimit, afterFrame_delimit, arcInvOk,
-    decodeNat_frameAt hc1, decodeNat_frameAt hc2, eu, ev, ek]
-
-private theorem chainOkRaw_eq {d jobs arc : List Bool}
-    {dl : List ℕ} {jl : List JobCert} {a : ℕ × ℕ}
-    (hd : bitDecode d = some dl) (hj : bitDecode jobs = some jl)
-    (ha : bitDecode arc = some a) :
-    chainOkRaw (delimit d ++ jobs) arc = chainOk dl jl a := by
-  obtain ⟨hu, hv⟩ := decode_pair_fields ha
-  have eu : decodeNat (firstFrame arc) = a.1 := Option.some.inj hu
-  have ev : decodeNat (afterFrame arc) = a.2 := Option.some.inj hv
-  simp only [chainOkRaw, firstFrame_delimit, afterFrame_delimit, chainOk,
-    frameLt_decode hd, frameLt_decode hj, eu, ev]
-  by_cases hlt : a.1 < dl.length ∧ a.2 < dl.length ∧ a.1 < jl.length ∧ a.2 < jl.length
-  · obtain ⟨_, _, hju, hjv⟩ := hlt
-    have hfu := frameAt_decode hj (by rw [eu]; exact hju)
-    have hfv := frameAt_decode hj (by rw [ev]; exact hjv)
-    simp only [eu] at hfu
-    simp only [ev] at hfv
-    obtain ⟨hus, -⟩ := decode_pair_fields hfu
-    obtain ⟨hu0, hu12⟩ := decode_pair_fields hus
-    obtain ⟨hu1, hu2⟩ := decode_pair_fields hu12
-    obtain ⟨hvs, -⟩ := decode_pair_fields hfv
-    obtain ⟨hv0, hv12⟩ := decode_pair_fields hvs
-    obtain ⟨hv1, hv2⟩ := decode_pair_fields hv12
-    have eu0 : decodeNat (firstFrame (firstFrame (frameAt (firstFrame arc) jobs))) =
-        jl[a.1].1.1 := Option.some.inj hu0
-    have eu1 : decodeNat (firstFrame (afterFrame (firstFrame (frameAt (firstFrame arc) jobs)))) =
-        jl[a.1].1.2.1 := Option.some.inj hu1
-    have eu2 : decodeNat (afterFrame (afterFrame (firstFrame (frameAt (firstFrame arc) jobs)))) =
-        jl[a.1].1.2.2 := Option.some.inj hu2
-    have ev0 : decodeNat (firstFrame (firstFrame (frameAt (afterFrame arc) jobs))) =
-        jl[a.2].1.1 := Option.some.inj hv0
-    have ev1 : decodeNat (firstFrame (afterFrame (firstFrame (frameAt (afterFrame arc) jobs)))) =
-        jl[a.2].1.2.1 := Option.some.inj hv1
-    have ev2 : decodeNat (afterFrame (afterFrame (firstFrame (frameAt (afterFrame arc) jobs)))) =
-        jl[a.2].1.2.2 := Option.some.inj hv2
-    rw [List.getD_eq_getElem _ _ hju, List.getD_eq_getElem _ _ hjv,
-      eu0, eu1, eu2, ev0, ev1, ev2]
-  · have hfalse : (decide (a.1 < dl.length) && decide (a.2 < dl.length) &&
-        decide (a.1 < jl.length) && decide (a.2 < jl.length)) = false := by
-      by_cases h1 : a.1 < dl.length
-      · by_cases h2 : a.2 < dl.length
-        · by_cases h3 : a.1 < jl.length
-          · have h4 : ¬ a.2 < jl.length := fun h4 => hlt ⟨h1, h2, h3, h4⟩
-            simp [h1, h2, h3, h4]
-          · simp [h1, h2, h3]
-        · simp [h1, h2]
-      · simp [h1]
-    rw [hfalse]
-    simp only [Bool.false_and]
-
-private theorem checkRaw_eq {x w : List Bool} {i : F3UnitChainsLateJobsInstance} {cert : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some cert) :
-    checkRaw x w = check i cert := by
+private theorem verify_of_decode {x w : List Bool} {i : F3UnitChainsLateJobsInstance}
+    {cert : Cert} (hx : bitDecode x = some i) (hw : bitDecode w = some cert) :
+    o3UnitChainsLateJobsVerify (x, w) = check i cert := by
   obtain ⟨d, chains, K⟩ := i
   obtain ⟨⟨jobs, jobIds, m0, m1, m2⟩, ⟨arcIds, c1, c2⟩, ⟨linv, L, top⟩⟩ := cert
   obtain ⟨hd, hx1⟩ := decode_pair_fields hx
@@ -874,37 +800,164 @@ private theorem checkRaw_eq {x w : List Bool} {i : F3UnitChainsLateJobsInstance}
     Option.some.inj hL
   have etop : decodeNat (afterFrame (afterFrame (afterFrame (afterFrame w)))) = top :=
     Option.some.inj htop
-  simp only [checkRaw, check]
+  have hJobEq : ∀ (dj je : List Bool) (d0 : ℕ) (j0 : JobCert),
+      bitDecode dj = some d0 → bitDecode je = some j0 →
+      (fun ctx dj je =>
+        let rm0 := firstFrame ctx
+        let rm1 := firstFrame (afterFrame ctx)
+        let rm2 := firstFrame (afterFrame (afterFrame ctx))
+        let rlinv := afterFrame (afterFrame (afterFrame ctx))
+        let st := firstFrame je
+        let s0 := firstFrame st
+        let s1 := firstFrame (afterFrame st)
+        let s2 := afterFrame (afterFrame st)
+        let jid := firstFrame (afterFrame je)
+        let lidx := afterFrame (afterFrame je)
+        !decide (decodeNat s0 = decodeNat s1) &&
+          !decide (decodeNat s0 = decodeNat s2) &&
+          !decide (decodeNat s1 = decodeNat s2) &&
+          decide (decodeNat (frameAt s0 rm0) = decodeNat jid) &&
+          decide (decodeNat (frameAt s1 rm1) = decodeNat jid) &&
+          decide (decodeNat (frameAt s2 rm2) = decodeNat jid) &&
+          ((decide (decodeNat s0 < decodeNat dj) &&
+              decide (decodeNat s1 < decodeNat dj) &&
+              decide (decodeNat s2 < decodeNat dj)) ||
+            (frameLt lidx rlinv && decide (decodeNat (frameAt lidx rlinv) = decodeNat jid))))
+        (delimit (firstFrame (afterFrame (afterFrame (firstFrame w)))) ++
+          (delimit (firstFrame (afterFrame (afterFrame (afterFrame (firstFrame w))))) ++
+            (delimit (afterFrame (afterFrame (afterFrame (afterFrame (firstFrame w))))) ++
+              firstFrame (afterFrame (afterFrame w))))) dj je =
+      jobOk m0 m1 m2 linv d0 j0 := by
+    intro dj je d0 j0 hd0 hj0
+    obtain ⟨⟨s0, s1, s2⟩, ⟨jid, lidx⟩⟩ := j0
+    obtain ⟨hst, hjl⟩ := decode_pair_fields hj0
+    obtain ⟨hs0, hs12⟩ := decode_pair_fields hst
+    obtain ⟨hs1, hs2⟩ := decode_pair_fields hs12
+    obtain ⟨hjid, hlidx⟩ := decode_pair_fields hjl
+    have ed : decodeNat dj = d0 := Option.some.inj hd0
+    have es0 : decodeNat (firstFrame (firstFrame je)) = s0 := Option.some.inj hs0
+    have es1 : decodeNat (firstFrame (afterFrame (firstFrame je))) = s1 := Option.some.inj hs1
+    have es2 : decodeNat (afterFrame (afterFrame (firstFrame je))) = s2 := Option.some.inj hs2
+    have ejid : decodeNat (firstFrame (afterFrame je)) = jid := Option.some.inj hjid
+    have elidx : decodeNat (afterFrame (afterFrame je)) = lidx := Option.some.inj hlidx
+    simp only [firstFrame_delimit, afterFrame_delimit, jobOk,
+      decodeNat_frameAt hm0, decodeNat_frameAt hm1, decodeNat_frameAt hm2, decodeNat_frameAt hlinv,
+      frameLt_decode hlinv, ed, es0, es1, es2, ejid, elidx]
+  have hArcEq : ∀ (arc aid : List Bool) (a : ℕ × ℕ) (k : ℕ),
+      bitDecode arc = some a → bitDecode aid = some k →
+      (decide (decodeNat (frameAt (firstFrame arc)
+          (firstFrame (delimit (firstFrame (afterFrame (firstFrame (afterFrame w)))) ++
+            afterFrame (afterFrame (firstFrame (afterFrame w)))))) = decodeNat aid) &&
+        decide (decodeNat (frameAt (afterFrame arc)
+          (afterFrame (delimit (firstFrame (afterFrame (firstFrame (afterFrame w)))) ++
+            afterFrame (afterFrame (firstFrame (afterFrame w)))))) = decodeNat aid)) =
+      arcInvOk c1 c2 a k := by
+    intro arc aid a k ha hk
+    obtain ⟨hu, hv⟩ := decode_pair_fields ha
+    have eu : decodeNat (firstFrame arc) = a.1 := Option.some.inj hu
+    have ev : decodeNat (afterFrame arc) = a.2 := Option.some.inj hv
+    have ek : decodeNat aid = k := Option.some.inj hk
+    simp only [firstFrame_delimit, afterFrame_delimit, arcInvOk,
+      decodeNat_frameAt hc1, decodeNat_frameAt hc2, eu, ev, ek]
+  have hChainEq : ∀ (arc : List Bool) (a : ℕ × ℕ), bitDecode arc = some a →
+      (fun ctx arc =>
+        let rd := firstFrame ctx
+        let rjobs := afterFrame ctx
+        let u := firstFrame arc
+        let v := afterFrame arc
+        let us := firstFrame (frameAt u rjobs)
+        let vs := firstFrame (frameAt v rjobs)
+        let u0 := firstFrame us
+        let u1 := firstFrame (afterFrame us)
+        let u2 := afterFrame (afterFrame us)
+        let v0 := firstFrame vs
+        let v1 := firstFrame (afterFrame vs)
+        let v2 := afterFrame (afterFrame vs)
+        frameLt u rd && frameLt v rd && frameLt u rjobs && frameLt v rjobs &&
+          decide (decodeNat u0 < decodeNat v0) &&
+          decide (decodeNat u0 < decodeNat v1) &&
+          decide (decodeNat u0 < decodeNat v2) &&
+          decide (decodeNat u1 < decodeNat v0) &&
+          decide (decodeNat u1 < decodeNat v1) &&
+          decide (decodeNat u1 < decodeNat v2) &&
+          decide (decodeNat u2 < decodeNat v0) &&
+          decide (decodeNat u2 < decodeNat v1) &&
+          decide (decodeNat u2 < decodeNat v2))
+        (delimit (firstFrame x) ++ firstFrame (firstFrame w)) arc =
+      chainOk d jobs a := by
+    intro arc a ha
+    obtain ⟨hu, hv⟩ := decode_pair_fields ha
+    have eu : decodeNat (firstFrame arc) = a.1 := Option.some.inj hu
+    have ev : decodeNat (afterFrame arc) = a.2 := Option.some.inj hv
+    simp only [firstFrame_delimit, afterFrame_delimit, chainOk,
+      frameLt_decode hd, frameLt_decode hjobs, eu, ev]
+    by_cases hlt : a.1 < d.length ∧ a.2 < d.length ∧ a.1 < jobs.length ∧ a.2 < jobs.length
+    · obtain ⟨_, _, hju, hjv⟩ := hlt
+      have hfu := frameAt_decode hjobs (by rw [eu]; exact hju)
+      have hfv := frameAt_decode hjobs (by rw [ev]; exact hjv)
+      simp only [eu] at hfu
+      simp only [ev] at hfv
+      obtain ⟨hus, -⟩ := decode_pair_fields hfu
+      obtain ⟨hu0, hu12⟩ := decode_pair_fields hus
+      obtain ⟨hu1, hu2⟩ := decode_pair_fields hu12
+      obtain ⟨hvs, -⟩ := decode_pair_fields hfv
+      obtain ⟨hv0, hv12⟩ := decode_pair_fields hvs
+      obtain ⟨hv1, hv2⟩ := decode_pair_fields hv12
+      have eu0 : decodeNat (firstFrame (firstFrame (frameAt (firstFrame arc)
+          (firstFrame (firstFrame w))))) = jobs[a.1].1.1 := Option.some.inj hu0
+      have eu1 : decodeNat (firstFrame (afterFrame (firstFrame (frameAt (firstFrame arc)
+          (firstFrame (firstFrame w)))))) = jobs[a.1].1.2.1 := Option.some.inj hu1
+      have eu2 : decodeNat (afterFrame (afterFrame (firstFrame (frameAt (firstFrame arc)
+          (firstFrame (firstFrame w)))))) = jobs[a.1].1.2.2 := Option.some.inj hu2
+      have ev0 : decodeNat (firstFrame (firstFrame (frameAt (afterFrame arc)
+          (firstFrame (firstFrame w))))) = jobs[a.2].1.1 := Option.some.inj hv0
+      have ev1 : decodeNat (firstFrame (afterFrame (firstFrame (frameAt (afterFrame arc)
+          (firstFrame (firstFrame w)))))) = jobs[a.2].1.2.1 := Option.some.inj hv1
+      have ev2 : decodeNat (afterFrame (afterFrame (firstFrame (frameAt (afterFrame arc)
+          (firstFrame (firstFrame w)))))) = jobs[a.2].1.2.2 := Option.some.inj hv2
+      rw [List.getD_eq_getElem _ _ hju, List.getD_eq_getElem _ _ hjv,
+        eu0, eu1, eu2, ev0, ev1, ev2]
+    · have hfalse : (decide (a.1 < d.length) && decide (a.2 < d.length) &&
+          decide (a.1 < jobs.length) && decide (a.2 < jobs.length)) = false := by
+        by_cases h1 : a.1 < d.length
+        · by_cases h2 : a.2 < d.length
+          · by_cases h3 : a.1 < jobs.length
+            · have h4 : ¬ a.2 < jobs.length := fun h4 => hlt ⟨h1, h2, h3, h4⟩
+              simp [h1, h2, h3, h4]
+            · simp [h1, h2, h3]
+          · simp [h1, h2]
+        · simp [h1]
+      rw [hfalse]
+      simp only [Bool.false_and]
+  simp only [o3UnitChainsLateJobsVerify, check, hx, hw, Option.isSome_some, Bool.true_and]
   rw [strictIncRaw_eq hjids, etop,
     all2_decode hjobs hjids (fun e jid je k he hk => by
       obtain ⟨-, hjl⟩ := decode_pair_fields he
       obtain ⟨hjid', -⟩ := decode_pair_fields hjl
       rw [Option.some.inj hjid', Option.some.inj hk]),
-    all2_decode hd hjobs (fun dj je d0 j0 hd0 hj0 => jobOkRaw_eq hm0 hm1 hm2 hlinv hd0 hj0),
+    all2_decode hd hjobs hJobEq,
     strictIncRaw_eq haids, etop,
-    all2_decode hch haids (fun arc aid a k ha hk => arcInvOkRaw_eq hc1 hc2 ha hk),
-    allF_decode hch (fun arc a ha => chainOkRaw_eq hd hjobs ha),
+    all2_decode hch haids hArcEq,
+    allF_decode hch hChainEq,
     frameCountEq_decode hlinv, eL, eK]
-
-private theorem verify_of_decode {x w : List Bool} {i : F3UnitChainsLateJobsInstance}
-    {cert : Cert} (hx : bitDecode x = some i) (hw : bitDecode w = some cert) :
-    verify (x, w) = check i cert := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
 
 private theorem verify_of_decode_none_left {x : List Bool}
     (hx : bitDecode (α := F3UnitChainsLateJobsInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
+    o3UnitChainsLateJobsVerify (x, w) = false := by
+  simp [o3UnitChainsLateJobsVerify, hx]
 
 private theorem verify_of_decode_none_right {w : List Bool}
     (hw : bitDecode (α := Cert) w = none) (x : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hw]
+    o3UnitChainsLateJobsVerify (x, w) = false := by
+  simp [o3UnitChainsLateJobsVerify, hw]
 
 /-! ### Polynomial-time verification -/
 
 private theorem polyStrictInc {T Xs : List Bool → List Bool} (hT : IsPolyTime T)
-    (hXs : IsPolyTime Xs) : IsPolyTime fun s => strictIncRaw (T s) (Xs s) := by
+    (hXs : IsPolyTime Xs) :
+    IsPolyTime fun s => (Xs s).isEmpty ||
+      all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] (Xs s)
+        (afterFrame (Xs s) ++ delimit (T s)) := by
   have hlt : IsPolyTime fun s => decide (decodeNat (firstFrame (afterFrame s)) <
       decodeNat (afterFrame (afterFrame s))) :=
     polyNatLt (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
@@ -912,16 +965,55 @@ private theorem polyStrictInc {T Xs : List Bool → List Bool} (hT : IsPolyTime 
     (polyAll2 (P := fun _ a b => decide (decodeNat a < decodeNat b)) hlt (polyConst []) hXs
       (polyAppend (hXs.comp polyAfterFrame) (hT.comp polyDelimit)))
 
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
+private theorem polyVerify : IsPolyTime o3UnitChainsLateJobsVerify := by
+  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
+  have hX := polyFirstFrame.comp hu
+  have hW := polyAfterFrame.comp hu
+  have hinst : PolyDecodable F3UnitChainsLateJobsInstance :=
+    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
+        polyDecodable_nat)) polyDecodable_nat)
+  have hjob : PolyDecodable JobCert :=
+    polyDecodable_prod
+      (polyDecodable_prod polyDecodable_nat
+        (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have hln : PolyDecodable (List ℕ) := polyDecodable_list polyDecodable_nat
+  have hcert : PolyDecodable Cert :=
+    polyDecodable_prod
+      (polyDecodable_prod (polyDecodable_list hjob)
+        (polyDecodable_prod hln (polyDecodable_prod hln (polyDecodable_prod hln hln))))
+      (polyDecodable_prod (polyDecodable_prod hln (polyDecodable_prod hln hln))
+        (polyDecodable_prod hln (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   have hMatchP : IsPolyTime fun s =>
       decide (decodeNat (firstFrame (afterFrame (firstFrame (afterFrame s)))) =
         decodeNat (afterFrame (afterFrame s))) :=
     polyNatEq (((hA.comp hF).comp hA).comp hF) (hA.comp hA)
+  let jobP : List Bool → List Bool → List Bool → Bool := fun ctx dj je =>
+    let rm0 := firstFrame ctx
+    let rm1 := firstFrame (afterFrame ctx)
+    let rm2 := firstFrame (afterFrame (afterFrame ctx))
+    let rlinv := afterFrame (afterFrame (afterFrame ctx))
+    let st := firstFrame je
+    let s0 := firstFrame st
+    let s1 := firstFrame (afterFrame st)
+    let s2 := afterFrame (afterFrame st)
+    let jid := firstFrame (afterFrame je)
+    let lidx := afterFrame (afterFrame je)
+    !decide (decodeNat s0 = decodeNat s1) &&
+      !decide (decodeNat s0 = decodeNat s2) &&
+      !decide (decodeNat s1 = decodeNat s2) &&
+      decide (decodeNat (frameAt s0 rm0) = decodeNat jid) &&
+      decide (decodeNat (frameAt s1 rm1) = decodeNat jid) &&
+      decide (decodeNat (frameAt s2 rm2) = decodeNat jid) &&
+      ((decide (decodeNat s0 < decodeNat dj) &&
+          decide (decodeNat s1 < decodeNat dj) &&
+          decide (decodeNat s2 < decodeNat dj)) ||
+        (frameLt lidx rlinv && decide (decodeNat (frameAt lidx rlinv) = decodeNat jid)))
   have hJobP : IsPolyTime fun s =>
-      jobOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
+      jobP (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
     have hm0 := hF.comp hF
     have hm1 := (hF.comp hA).comp hF
     have hm2 := ((hF.comp hA).comp hA).comp hF
@@ -948,12 +1040,38 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
         (combine Bool.and (combine Bool.and (polyNatLt hs0 hdj) (polyNatLt hs1 hdj))
           (polyNatLt hs2 hdj))
         (combine Bool.and (polyFrameLt hlidx hlinv) (polyNatEq (polyFrameAt hlidx hlinv) hjid)))
+  let arcP : List Bool → List Bool → List Bool → Bool := fun ctx arc aid =>
+    decide (decodeNat (frameAt (firstFrame arc) (firstFrame ctx)) = decodeNat aid) &&
+      decide (decodeNat (frameAt (afterFrame arc) (afterFrame ctx)) = decodeNat aid)
   have hArcP : IsPolyTime fun s =>
-      arcInvOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
+      arcP (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
     combine Bool.and
       (polyNatEq (polyFrameAt ((hA.comp hF).comp hF) (hF.comp hF)) (hA.comp hA))
       (polyNatEq (polyFrameAt ((hA.comp hF).comp hA) (hF.comp hA)) (hA.comp hA))
-  have hChainP : IsPolyTime fun s => chainOkRaw (firstFrame s) (afterFrame s) := by
+  let chainP : List Bool → List Bool → Bool := fun ctx arc =>
+    let rd := firstFrame ctx
+    let rjobs := afterFrame ctx
+    let u := firstFrame arc
+    let v := afterFrame arc
+    let us := firstFrame (frameAt u rjobs)
+    let vs := firstFrame (frameAt v rjobs)
+    let u0 := firstFrame us
+    let u1 := firstFrame (afterFrame us)
+    let u2 := afterFrame (afterFrame us)
+    let v0 := firstFrame vs
+    let v1 := firstFrame (afterFrame vs)
+    let v2 := afterFrame (afterFrame vs)
+    frameLt u rd && frameLt v rd && frameLt u rjobs && frameLt v rjobs &&
+      decide (decodeNat u0 < decodeNat v0) &&
+      decide (decodeNat u0 < decodeNat v1) &&
+      decide (decodeNat u0 < decodeNat v2) &&
+      decide (decodeNat u1 < decodeNat v0) &&
+      decide (decodeNat u1 < decodeNat v1) &&
+      decide (decodeNat u1 < decodeNat v2) &&
+      decide (decodeNat u2 < decodeNat v0) &&
+      decide (decodeNat u2 < decodeNat v1) &&
+      decide (decodeNat u2 < decodeNat v2)
+  have hChainP : IsPolyTime fun s => chainP (firstFrame s) (afterFrame s) := by
     have hd := hF.comp hF
     have hjobs := hF.comp hA
     have hu := hA.comp hF
@@ -1006,13 +1124,15 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hlinv := hg3.comp hF
   have hL := (hg3.comp hA).comp hF
   have htop := (hg3.comp hA).comp hA
-  exact combine Bool.and
+  have h := combine Bool.and
     (combine Bool.and
       (combine Bool.and
         (combine Bool.and
           (combine Bool.and
             (combine Bool.and
-              (combine Bool.and (polyStrictInc htop hjids)
+              (combine Bool.and
+                (combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW))
+                  (polyStrictInc htop hjids))
                 (polyAll2 (P := fun _ e jid =>
                   decide (decodeNat (firstFrame (afterFrame e)) = decodeNat jid))
                   hMatchP (polyConst []) hjobs hjids))
@@ -1022,33 +1142,12 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
         (polyAllF hChainP (polyPack hd hjobs) hch))
       (polyFrameCountEq hL hlinv))
     (polyNotB (polyNatLt hK hL))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable F3UnitChainsLateJobsInstance :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        polyDecodable_nat)) polyDecodable_nat)
-  have hjob : PolyDecodable JobCert :=
-    polyDecodable_prod
-      (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hln : PolyDecodable (List ℕ) := polyDecodable_list polyDecodable_nat
-  have hcert : PolyDecodable Cert :=
-    polyDecodable_prod
-      (polyDecodable_prod (polyDecodable_list hjob)
-        (polyDecodable_prod hln (polyDecodable_prod hln (polyDecodable_prod hln hln))))
-      (polyDecodable_prod (polyDecodable_prod hln (polyDecodable_prod hln hln))
-        (polyDecodable_prod hln (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
   refine polyFromRaw h fun q => ?_
   obtain ⟨x, w⟩ := q
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+    unframeBits_encode, o3UnitChainsLateJobsVerify]
+  rfl
 
 /-! ### Polynomial certificate size bound -/
 
@@ -1168,7 +1267,8 @@ certificate checkable in polynomial time. -/
 public theorem o3UnitChainsLateJobs_mem_NP :
     o3UnitChainsLateJobsDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 1500 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  refine ⟨Polynomial.C 1500 * (Polynomial.X + 1) ^ 2, o3UnitChainsLateJobsVerify, polyVerify,
+    fun x => ?_⟩
   cases hx : bitDecode (α := F3UnitChainsLateJobsInstance) x with
   | none =>
     simp [o3UnitChainsLateJobsDec, hx, verify_of_decode_none_left hx]

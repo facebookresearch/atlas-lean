@@ -9,18 +9,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.O3UnitChainsLateJobsMemNP
+meta import CSLibExt.Complexity.NPComplete.O3UnitChainsLateJobsMemNP
+meta import MathlibExt.Computability.BinaryNatEncoding
 import Mathlib.Data.Fin.VecNotation
 
 /-!
 # OPEN SHOP `O3|p_ij=1;chains|ΣU_i` NP membership tests
 
-The tests exercise the verifier provided by `o3UnitChainsLateJobs_mem_NP` across yes-instances
-(empty instance, zero due date with budget `1`, single job, two jobs sharing machines in a Latin
-square, two chained jobs with budget `1`) and no-instances (zero due date with budget `0`,
-infeasible chain, malformed chains with out-of-range job, self-loop, 2-cycle, duplicate arc,
-branching out-degree `2`, merging in-degree `2`, non-empty chain on zero jobs, and undecodable
-bit strings including the empty string and a lone continuation bit, plus a noncanonical binary
-encoding).
+The tests cover both the decision problem `o3UnitChainsLateJobsDec` (together with the NP
+membership theorem `o3UnitChainsLateJobs_mem_NP`) and direct calls to the certificate verifier
+`o3UnitChainsLateJobsVerify`:
+
+* Decision fixtures: yes-instances (empty instance, zero due date with budget `1`, two jobs sharing
+  machines in a Latin square, two chained jobs with budget `1`, and a noncanonical binary encoding)
+  and no-instances (zero due date with budget `0`, infeasible chain, malformed chains with
+  out-of-range job, self-loop, 2-cycle, duplicate arc, branching out-degree `2`, merging in-degree
+  `2`, non-empty chain on zero jobs, empty bit string, and truncated bit string).
+* Direct verifier fixtures on concrete `(x, w)` bit strings: empty instance and certificate,
+  completion exactly at the due date (`C_j = d_j`) and one unit past it, a chain with strictly
+  increasing starts on corresponding machines but invalid cross-machine precedence (plus a valid
+  control), two late jobs claiming the same late slot (plus a valid two-slot control), malformed
+  input and certificate framing, and noncanonical binary numerals in compared and indexed fields
+  (due date, chain endpoint, budget, and certificate start time).
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.O3UnitChainsLateJobsMemNP
@@ -33,6 +43,8 @@ open MetaMathlibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLateness
   (IsUnitOpenShopSchedule)
 open MetaMathlibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespan (Prec)
 open MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespan (completionTime)
+
+/-! ### Decision-problem fixtures -/
 
 private theorem accepts_encoding (i : F3UnitChainsLateJobsInstance) :
     o3UnitChainsLateJobsDec (bitEncode i) = true ↔
@@ -240,5 +252,206 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
       have ha := (h x).mpr ⟨w, hw, hr⟩
       rw [hno] at ha
       contradiction
+
+/-! ### Direct tests of `o3UnitChainsLateJobsVerify` -/
+
+private abbrev TestCert :=
+  (List ((ℕ × ℕ × ℕ) × (ℕ × ℕ)) × List ℕ × List ℕ × List ℕ × List ℕ) ×
+  (List ℕ × List ℕ × List ℕ) ×
+  (List ℕ × ℕ × ℕ)
+
+private def wEmpty : TestCert :=
+  (([], [], [], [], []), ([], [], []), ([], 0, 0))
+
+/-- Single job at `(0, 1, 2)`, completing at `3`, with `0` late slots. -/
+private def wSingleExact : TestCert :=
+  (([((0, 1, 2), (0, 0))], [0], [0, 0, 0], [0, 0, 0], [0, 0, 0]),
+    ([], [0], [0]), ([], 0, 1))
+
+/-- Single job at `(0, 1, 2)` marked late in slot `0`. -/
+private def wSingleLate : TestCert :=
+  (([((0, 1, 2), (0, 0))], [0], [0, 0, 0], [0, 0, 0], [0, 0, 0]),
+    ([], [0], [0]), ([0], 1, 1))
+
+/-- Two jobs in a Latin square: job `0` at `(0, 1, 2)` and job `1` at `(1, 2, 0)`, both completing
+at `3`, with `0` late slots. -/
+private def wLatinExact : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((1, 2, 0), (1, 0))], [0, 1], [0, 1, 0], [0, 0, 1], [1, 0, 0]),
+    ([], [0, 0], [0, 0]), ([], 0, 2))
+
+/-- Chain `0 → 1` with increasing starts on each corresponding machine (`0 < 1`, `1 < 2`, `2 < 3`)
+and valid machine/job injectivity, but invalid cross-machine precedence (`σ 2 0 = 2 ≮ 1 = σ 0 1`
+and `σ 1 0 = 1 ≮ 1 = σ 0 1`). -/
+private def wCrossMachineBad : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((1, 2, 3), (1, 0))], [0, 1],
+      [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]),
+    ([0], [0, 0], [0, 0]), ([], 0, 2))
+
+/-- Valid chain `0 → 1` with job `0` at `(0, 1, 2)` and job `1` at `(3, 4, 5)` (all 9 cross-machine
+precedence inequalities hold; both complete by due date `6`). -/
+private def wChainValid : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((3, 4, 5), (1, 0))], [0, 1],
+      [0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 1]),
+    ([0], [0, 0], [0, 0]), ([], 0, 2))
+
+/-- Valid chain `0 → 1` on `([3, 3], [(0, 1)], 1)`: job `0` completes at `3 = d₀`, job `1` is late
+in slot `0` with `lateInv = [1]`. -/
+private def wChainOneLate : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((3, 4, 5), (1, 0))], [0, 1],
+      [0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 1]),
+    ([0], [0, 0], [0, 0]), ([1], 1, 2))
+
+/-- Two late jobs (`d = [2, 2]`, Latin-square schedule) both claiming late slot `0`, with
+`lateInv = [0]`. -/
+private def wTwoLateOneSlot0 : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((1, 2, 0), (1, 0))], [0, 1], [0, 1, 0], [0, 0, 1], [1, 0, 0]),
+    ([], [0, 0], [0, 0]), ([0], 1, 2))
+
+/-- Same two late jobs both claiming late slot `0`, with `lateInv = [1]`. -/
+private def wTwoLateOneSlot1 : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((1, 2, 0), (1, 0))], [0, 1], [0, 1, 0], [0, 0, 1], [1, 0, 0]),
+    ([], [0, 0], [0, 0]), ([1], 1, 2))
+
+/-- Two late jobs claiming distinct late slots `0` and `1` (`lateInv = [0, 1]`, `L = 2`). -/
+private def wTwoLateTwoSlots : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((1, 2, 0), (1, 1))], [0, 1], [0, 1, 0], [0, 0, 1], [1, 0, 0]),
+    ([], [0, 0], [0, 0]), ([0, 1], 2, 2))
+
+-- Empty instance and empty certificate.
+example : o3UnitChainsLateJobsVerify
+    (bitEncode (([], [], 0) : F3UnitChainsLateJobsInstance), bitEncode wEmpty) = true := by
+  decide
+
+-- Completion exactly at the due date (`C_j = d_j = 3`) is on time; due date `2` rejects the same
+-- schedule with no late slots.
+#guard o3UnitChainsLateJobsVerify
+  (bitEncode (([3], [], 0) : F3UnitChainsLateJobsInstance), bitEncode wSingleExact)
+
+#guard !o3UnitChainsLateJobsVerify
+  (bitEncode (([2], [], 0) : F3UnitChainsLateJobsInstance), bitEncode wSingleExact)
+
+#guard o3UnitChainsLateJobsVerify
+  (bitEncode (([3, 3], [], 0) : F3UnitChainsLateJobsInstance), bitEncode wLatinExact)
+
+-- Chain with increasing starts on corresponding machines (`0 < 1`, `1 < 2`, `2 < 3`) but invalid
+-- cross-machine precedence is rejected; shifting job `1` to `(3, 4, 5)` passes.
+#guard !o3UnitChainsLateJobsVerify
+  (bitEncode (([5, 5], [(0, 1)], 0) : F3UnitChainsLateJobsInstance), bitEncode wCrossMachineBad)
+
+#guard o3UnitChainsLateJobsVerify
+  (bitEncode (([6, 6], [(0, 1)], 0) : F3UnitChainsLateJobsInstance), bitEncode wChainValid)
+
+#guard o3UnitChainsLateJobsVerify
+  (bitEncode (([3, 3], [(0, 1)], 1) : F3UnitChainsLateJobsInstance), bitEncode wChainOneLate)
+
+-- Two late jobs claiming the same late slot `0` are rejected regardless of which job id `lateInv`
+-- stores; distinct slots pass when `K = 2`.
+#guard !o3UnitChainsLateJobsVerify
+  (bitEncode (([2, 2], [], 1) : F3UnitChainsLateJobsInstance), bitEncode wTwoLateOneSlot0)
+
+#guard !o3UnitChainsLateJobsVerify
+  (bitEncode (([2, 2], [], 1) : F3UnitChainsLateJobsInstance), bitEncode wTwoLateOneSlot1)
+
+#guard o3UnitChainsLateJobsVerify
+  (bitEncode (([2, 2], [], 2) : F3UnitChainsLateJobsInstance), bitEncode wTwoLateTwoSlots)
+
+-- Malformed input framing and malformed certificate framing are rejected.
+example : o3UnitChainsLateJobsVerify ([], bitEncode wEmpty) = false := by decide
+
+example : o3UnitChainsLateJobsVerify ([true], bitEncode wEmpty) = false := by decide
+
+example : o3UnitChainsLateJobsVerify
+    (bitEncode (([], [], 0) : F3UnitChainsLateJobsInstance), []) = false := by decide
+
+example : o3UnitChainsLateJobsVerify
+    (bitEncode (([], [], 0) : F3UnitChainsLateJobsInstance), [true]) = false := by decide
+
+example : o3UnitChainsLateJobsVerify
+    (bitEncode (([3], [], 0) : F3UnitChainsLateJobsInstance), delimit [] ++ [true]) = false := by
+  decide
+
+/-! ### Noncanonical numerals in compared and indexed fields -/
+
+/-- Instance `([4], [], 0)` with due date `4` encoded noncanonically as `[false, false]`. -/
+private def xNcDue4 : List Bool :=
+  delimit (delimit [false, false]) ++ (delimit [] ++ [])
+
+/-- Instance `([2], [], 0)` with due date `2` encoded noncanonically as `[false]`. -/
+private def xNcDue2 : List Bool :=
+  delimit (delimit [false]) ++ (delimit [] ++ [])
+
+/-- Instance `([0], [], 2)` with budget `K = 2` encoded noncanonically as `[false]`. -/
+private def xNcBudget2 : List Bool :=
+  delimit (bitEncode ([0] : List ℕ)) ++ (delimit [] ++ [false])
+
+/-- Instance `([3, 3, 6], [(0, 2)], 0)` with chain endpoint `v = 2` encoded noncanonically as
+`[false]` (indexed into `d`, `jobs`, and `cInv2` and compared in precedence). -/
+private def xNcChainEndpoint : List Bool :=
+  delimit (bitEncode ([3, 3, 6] : List ℕ)) ++
+    (delimit (delimit (delimit [] ++ [false])) ++ [])
+
+/-- Valid certificate for `([3, 3, 6], [(0, 2)], 0)`: job `0` at `(0, 1, 2)`, job `1` at
+`(1, 2, 0)`, job `2` at `(3, 4, 5)`. -/
+private def wNcChainValid : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((1, 2, 0), (1, 0)), ((3, 4, 5), (2, 0))], [0, 1, 2],
+      [0, 1, 0, 2, 0, 0], [0, 0, 1, 0, 2, 0], [1, 0, 0, 0, 0, 2]),
+    ([0], [0, 0, 0], [0, 0, 0]), ([], 0, 3))
+
+/-- Certificate for `([3, 3, 6], [(0, 2)], 0)` violating cross-machine precedence on arc `(0, 2)`:
+job `2` runs at `(2, 3, 4)`, so `σ 2 0 = 2 ≮ 2 = σ 0 2`. -/
+private def wNcChainInvalid : TestCert :=
+  (([((0, 1, 2), (0, 0)), ((1, 2, 0), (1, 0)), ((2, 3, 4), (2, 0))], [0, 1, 2],
+      [0, 1, 2, 0, 0], [0, 0, 1, 2, 0], [1, 0, 0, 0, 2]),
+    ([0], [0, 0, 0], [0, 0, 0]), ([], 0, 3))
+
+/-- Certificate decoding to `wSingleExact` with start time `s₂ = 2` encoded noncanonically as
+`[false]` (compared against `s₀`, `s₁`, `d₀` and indexed into `mInv2`). -/
+private def wNcStart : List Bool :=
+  let jobEntry : List Bool :=
+    delimit (delimit [] ++ (delimit [true] ++ [false])) ++ (delimit [] ++ [])
+  let g1 : List Bool :=
+    delimit (delimit jobEntry) ++
+      (delimit (bitEncode ([0] : List ℕ)) ++
+        (delimit (bitEncode ([0, 0, 0] : List ℕ)) ++
+          (delimit (bitEncode ([0, 0, 0] : List ℕ)) ++ bitEncode ([0, 0, 0] : List ℕ))))
+  let g2 : List Bool :=
+    delimit (bitEncode ([] : List ℕ)) ++
+      (delimit (bitEncode ([0] : List ℕ)) ++ bitEncode ([0] : List ℕ))
+  let g3 : List Bool :=
+    delimit (bitEncode ([] : List ℕ)) ++ (delimit (bitEncode (0 : ℕ)) ++ bitEncode (1 : ℕ))
+  delimit g1 ++ (delimit g2 ++ g3)
+
+example : bitDecode (α := F3UnitChainsLateJobsInstance) xNcDue4 = some ([4], [], 0) := rfl
+
+example : bitDecode (α := F3UnitChainsLateJobsInstance) xNcDue2 = some ([2], [], 0) := rfl
+
+example : bitDecode (α := F3UnitChainsLateJobsInstance) xNcBudget2 = some ([0], [], 2) := rfl
+
+example : bitDecode (α := F3UnitChainsLateJobsInstance) xNcChainEndpoint =
+    some ([3, 3, 6], [(0, 2)], 0) := rfl
+
+example : bitDecode (α := TestCert) wNcStart = some wSingleExact := rfl
+
+-- Noncanonical due dates compared against operation start times.
+#guard o3UnitChainsLateJobsVerify (xNcDue4, bitEncode wSingleExact)
+
+#guard !o3UnitChainsLateJobsVerify (xNcDue2, bitEncode wSingleExact)
+
+-- Noncanonical budget `K = 2` compared against `L = 1`.
+#guard o3UnitChainsLateJobsVerify (xNcBudget2, bitEncode wSingleLate)
+
+-- Noncanonical chain endpoint `v = 2` indexed into `d`, `jobs`, and `cInv2` and checked for
+-- cross-machine precedence.
+#guard o3UnitChainsLateJobsVerify (xNcChainEndpoint, bitEncode wNcChainValid)
+
+#guard !o3UnitChainsLateJobsVerify (xNcChainEndpoint, bitEncode wNcChainInvalid)
+
+-- Noncanonical start time `s₂ = 2` in the certificate, indexed into `mInv2` and compared against
+-- the due date `3` (accepted) and `2` (rejected).
+#guard o3UnitChainsLateJobsVerify
+  (bitEncode (([3], [], 0) : F3UnitChainsLateJobsInstance), wNcStart)
+
+#guard !o3UnitChainsLateJobsVerify
+  (bitEncode (([2], [], 0) : F3UnitChainsLateJobsInstance), wNcStart)
 
 end CSLibExtTest.Complexity.NPComplete.O3UnitChainsLateJobsMemNP
