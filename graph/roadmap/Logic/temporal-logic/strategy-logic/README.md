@@ -32,7 +32,7 @@ Strategy logic and its imperfect-information variant over concurrent game struct
 - [Map Agents](map-agents-2.md)
 - [Satisfiable](satisfiable.md)
 - [Of LTL](of-ltl.md)
-- [Satisfiability of ATLsc under partial observation is undecidable](satisfiability-of-atlsc-under-partial.md)
+- [ATLsc satisfiability under partial observation](atlsc-satisfiability-under-partial-observation/README.md)
 - [Satisfiability of ATLsc with memoryless strategies is undecidable](satisfiability-of-atlsc-with-memoryless.md)
 - [Game](game.md)
 - [Is Turn Based](is-turn-based.md)
