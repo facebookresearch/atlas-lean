@@ -9,4 +9,4 @@ each occurrence of a root $z$ by $-1/z$. The empty product is $1$.
 
 ## Sources
 
-- R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition, Exercise 8.31(a), p. 239, organizes bit strings by their count. The polynomial factorization criterion and the formula recovering the multiset of parameters are proved here.
+- R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition, Exercise 8.31(a), p. 239, draws a uniform weight, then a uniform string of that weight. The polynomial factorization criterion and the formula recovering the multiset of parameters are proved here.
