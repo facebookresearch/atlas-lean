@@ -9,5 +9,7 @@
 - [Isometric inclusion of compact continuous functions](isometric-inclusion-of-compact-continuous-functi/README.md)
 - [Measurable spaces of matrices](measurable-spaces-of-matrices/README.md)
 - [Pointwise bounded measurable functions and uniform approximation](pointwise-bounded-measurable-functions-and-unifo/README.md)
+- [Constructions of measurable spaces](constructions-of-measurable-spaces/README.md)
+- [Strongly measurable functions](strongly-measurable-functions/README.md)
 - [Measurable spaces and measurable functions](measurable-infinite-pi.md)
 - [Monotone class theorem](monotone-class-theorem/README.md)

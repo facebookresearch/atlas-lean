@@ -10,6 +10,7 @@
 - [Acyclic digraphs have no loops](irrefl.md)
 - [Subgraphs of acyclic digraphs are acyclic](is-acyclic-of-le.md)
 - [Finite acyclic digraphs are those with well-founded adjacency](is-acyclic-iff-well-founded.md)
+- [A directed cycle from a closed walk](exists-cycle-of-not-is-acyclic.md)
 - [A digraph with a topological order is acyclic](is-acyclic-2.md)
 - [Every finite acyclic digraph has a topological order](exists-is-topological-order.md)
 - [A finite digraph is acyclic if and only if it has a topological order](is-acyclic-iff-exists-is-topological-ord.md)
