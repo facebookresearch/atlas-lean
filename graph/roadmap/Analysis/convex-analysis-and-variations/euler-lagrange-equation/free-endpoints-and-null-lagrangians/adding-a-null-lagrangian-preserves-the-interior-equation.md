@@ -1,6 +1,6 @@
 # Adding a null Lagrangian preserves the interior equation
 
-Suppose two smooth Lagrangians $L$ and $\widetilde L$ for curves on $[0,1]$ differ by a null Lagrangian. Their actions yield the same interior Euler–Lagrange equation.
+Let $L(x,y,v)$ and $\widetilde L(x,y,v)$ be smooth real functions of $x\in[0,1]$ and $y,v\in\mathbb R^m$ such that $\widetilde L-L$ is a null Lagrangian. Then $E_{\widetilde L}(u)=E_L(u)$ on $[0,1]$ for every smooth curve $u:[0,1]\to\mathbb R^m$, so the two actions have the same Euler–Lagrange equation.
 
 ## Depends on
 
