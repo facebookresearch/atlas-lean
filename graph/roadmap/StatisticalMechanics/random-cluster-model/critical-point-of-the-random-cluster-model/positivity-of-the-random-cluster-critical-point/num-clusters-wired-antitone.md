@@ -1,3 +1,4 @@
-# Wired cluster count is antitone
+# Adding edges does not increase the number of connected components of a finite simple graph
 
-Let $G = (V, E)$ be a finite simple graph and $\partial \subseteq V$. If $a \le b$ are assignments of open/closed states to the unordered pairs of vertices (coordinatewise, closed $<$ open), then $k^w(b) \le k^w(a)$, where $k^w(\omega)$ is the number of connected components of the graph whose edges are the open edges of $G$ together with all pairs of distinct vertices of $\partial$.
+Let $V$ be a finite type and $G, G'$ simple graphs on $V$ with $G \le G'$. Then the number of
+connected components of $G'$ is at most the number of connected components of $G$.
