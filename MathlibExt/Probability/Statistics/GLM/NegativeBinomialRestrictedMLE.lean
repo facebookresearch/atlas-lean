@@ -209,11 +209,6 @@ theorem nbJointLogLik_le_nbProfileLogLik (X : Matrix ι κ ℝ) (o : ι → ℝ)
     (hθ : 0 < θ) (β : κ → ℝ) : nbJointLogLik X o y (β, θ) ≤ nbProfileLogLik X o y θ :=
   le_ciSup (bddAbove_range_nbJointLogLik X o y hθ) β
 
-/-- The profile is nonpositive for `θ > 0`. -/
-theorem nbProfileLogLik_nonpos (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : ι → ℕ) {θ : ℝ}
-    (hθ : 0 < θ) : nbProfileLogLik X o y θ ≤ 0 :=
-  ciSup_le fun β => nbJointLogLik_nonpos X o y (p := (β, θ)) hθ
-
 /-- **The profile is attained at a section maximizer.** -/
 theorem nbProfileLogLik_eq_of_isMaxOn (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : ι → ℕ) {β : κ → ℝ}
     {θ : ℝ} (h : IsMaxOn (fun b => nbJointLogLik X o y (b, θ)) Set.univ β) :

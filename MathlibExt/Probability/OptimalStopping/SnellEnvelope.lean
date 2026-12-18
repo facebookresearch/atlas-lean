@@ -174,10 +174,6 @@ noncomputable def snellStoppingTime (𝒢 : Filtration ℕ m0) (μ : Measure Ω)
     (N : ℕ) : Ω → ℕ :=
   hittingBtwn (fun k ω => snellEnvelope 𝒢 μ G N k ω - G k ω) {0} 0 N
 
-/-- **The first meeting time is at most the horizon.** -/
-theorem snellStoppingTime_le (ω : Ω) : snellStoppingTime 𝒢 μ G N ω ≤ N :=
-  hittingBtwn_le ω
-
 /-- **First time from `n` on that the Snell envelope meets the reward.** For `n ≤ N`,
 `τₙ = min {k ∈ [n, N] : S k = G k}` (Peskir–Shiryaev, equation (1.1.8)); for `n = 0` it is
 `snellStoppingTime`. -/

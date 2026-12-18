@@ -12,7 +12,7 @@ grouped at the distinct observation times.
 - [Aalen–Johansen estimate of the cumulative incidence](cumulative-incidence.md)
 - [Number at risk from the competing-risks counts](at-risk-eq.md)
 - [Overall survival from the competing-risks counts](survival-before-eq.md)
-- [Failures from one cause are among all failures](events-le-total-events.md)
+- [A single term is at most the sum of nonnegative terms over a finite set](events-le-total-events.md)
 - [Failures from one cause are among those at risk](events-le-at-risk.md)
 - [The overall survival before a time is nonnegative](survival-before-nonneg.md)
 - [The Aalen–Johansen increments are nonnegative](cif-increment-nonneg.md)

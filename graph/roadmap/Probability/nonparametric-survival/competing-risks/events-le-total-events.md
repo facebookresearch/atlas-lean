@@ -1,4 +1,5 @@
-# Failures from one cause are among all failures
+# A single term is at most the sum of nonnegative terms over a finite set
 
-In grouped competing-risks data, $d_{j,c} \le d_j$: the failures from cause $c$ at $t_j$ are among the
-failures from any cause there.
+Let $s$ be a finite set and $f \colon \iota \to M$ a function into an ordered commutative additive
+monoid such that $0 \le f(i)$ for every $i \in s$. Then $f(a) \le \sum_{i \in s} f(i)$ for every
+$a \in s$.
