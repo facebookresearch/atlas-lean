@@ -101,7 +101,8 @@ Source: [M. Niepert and G. Van den Broeck, *Tractability through Exchangeability
 on Efficient Probabilistic Inference* (Definition 3, Theorem 1 and the two paragraphs after it,
 p. 3)][niepert2014tractability], where it is stated for a probability distribution of binary
 variables and a statistic with values in a finite set, with the sum over all values of the
-statistic. -/
+statistic. The result is due to [P. Diaconis and D. Freedman, *De Finetti's generalizations of
+exchangeability*][diaconis1980definetti] (not read; unverified), as the source attributes it. -/
 theorem partialExchangeability_mixture {Ω τ : Type*} [Fintype Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] [DecidableEq τ] (μ : Measure Ω) (T : Ω → τ)
     (hT : Function.FactorsThrough (fun x => μ {x}) T) :
