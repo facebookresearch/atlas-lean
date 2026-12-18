@@ -58,6 +58,7 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import MathlibExt.Combinatorics.Enumerative.Avoid3214123
+public import MathlibExt.Combinatorics.Enumerative.BlockFountainAvoiders
 public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
@@ -110,18 +111,6 @@ theorem_wanted card_avoid_321_3412_pos_zero_le (n : ℕ)
 /-! ### Revisit with the journal text: vincular `2143`,
 bijection partner classes -/
 
-/-- The vincular pattern `2143`: a classical `2143`
-occurrence at positions `i₁ < i₂ < i₃ < i₄` with
-`i₂ = i₁ + 1`, i.e. `σ(i₁ + 1) < σ(i₁) < σ(i₄) < σ(i₃)`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 1 (vincular
-pattern `2143`). -/
-def HasVincular2143 {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
-  ∃ i i' j k : Fin n, i'.val = i.val + 1 ∧ i' < j ∧ j < k ∧
-    σ i' < σ i ∧ σ i < σ k ∧ σ k < σ j
-
 /-- The identity permutation avoids the vincular pattern
 `2143`.
 
@@ -134,23 +123,6 @@ theorem not_hasVincular2143_one (n : ℕ) :
   have h' : i'.val < i.val := h
   rw [hi] at h'
   exact Nat.lt_irrefl _ (Nat.lt_of_succ_lt h')
-
-/-- Rows of coins stacked on a row occupying the positions
-`a, …, a + l - 1`: each further row `(a', l')` is a nonempty
-contiguous block whose coin at position `p` rests on the
-coins at positions `p` and `p + 1` of the row beneath, i.e.
-`a ≤ a'` and `a' + l' + 1 ≤ a + l` (a row at height `h`
-is drawn shifted right by `h/2`). A block `n`-fountain is a
-list `rows` with `IsBlockFountainAbove 0 n rows`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 3.1
-(block `n`-fountains). -/
-def IsBlockFountainAbove : ℕ → ℕ → List (ℕ × ℕ) → Prop
-  | _, _, [] => True
-  | a, l, (a', l') :: rows =>
-      a ≤ a' ∧ 1 ≤ l' ∧ a' + l' + 1 ≤ a + l ∧ IsBlockFountainAbove a' l' rows
 
 /-- The bare bottom row is a block fountain, and so is a
 single row of `l - 1` coins on a row of `l ≥ 2` coins.
@@ -267,17 +239,6 @@ theorem_wanted avoid_321_vincular2143_max_position :
           PowerSeries.mk (fun n => ∑ k ∈ Finset.Icc 1 n,
             (a n k : Polynomial ℚ) * Polynomial.X ^ k) =
         t * PowerSeries.X * (1 - t * PowerSeries.X) * (1 - 2 * t * PowerSeries.X)
-
-/-- **Proposition 6**: the block `n`-fountains (see
-`IsBlockFountainAbove`) are in bijection with
-`Sₙ(321, 2143)` (vincular `2143`).
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 6. -/
-theorem_wanted blockFountain_equiv_avoid_321_vincular2143 (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty ({rows : List (ℕ × ℕ) // IsBlockFountainAbove 0 n rows} ≃
-      {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ pat321 ∧ ¬ HasVincular2143 σ})
 
 /-- **Corollary 1**: the noncrossing, nonnesting set
 partitions of `[n]` are in bijection with `Sₙ(321, 3412)`.
