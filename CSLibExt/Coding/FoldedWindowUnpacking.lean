@@ -42,7 +42,7 @@ private lemma site_eq (γ : Fˣ) (i : Fin N) (j : Fin m) : site γ i j =
 /-- **Extract a window's starting site.**
 For $1\le s\le m$, each of the $N$ folded blocks has $m-s+1$ allowable starts. If at most
 $order(γ)$ scalar positions are used, these starts are distinct, even across different
-blocks. The embedding does not include the zero field element.
+blocks.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.2, Construction 5.23 and Step 0 of Theorem 5.24, pp. 148–149;
 the book uses a conservative $m-s$ count. This injection retains the last valid start as well. -/
@@ -124,8 +124,8 @@ theorem window_test (γ : Fˣ) (hN : N * m ≤ orderOf γ) (hs : 0 < s) (hm : s 
 
 /-- **Exact accounting of omitted sites for a primitive multiplier.**
 Put $q=|F|$, take $N=\lfloor(q-1)/m\rfloor$ and assume $\operatorname{ord}(γ)=q-1$.
-The field complement of the start sites has $1+((q-1)\bmod m)+N(s-1)$ elements:
-zero, the unused tail powers, and the last $s-1$ positions of every full block.
+The start sites form $N(m-s+1)$ distinct field elements, and their complement in the field
+has $1+((q-1)\bmod m)+N(s-1)$ elements.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.2, Construction 5.23, p. 148
 and Theorem 5.24, Step 0, p. 149; the floor blocklength is given there, and the exact deficit is
@@ -194,10 +194,10 @@ theorem damage [DecidableEq F] (hm : s ≤ m) (r c : Fin N → Fin m → F) (i :
 
 omit [Field F] in
 /-- **Number of starts spoiled by one mismatch.**
-If the only erroneous position in a block is $a$, the bad starts are exactly the integers
-from $\max(0,a+1-s)$ to $\min(a,m-s)$ inclusive. A boundary error need not destroy as
-many windows as an interior one. This also gives the cardinality of each interval in the
-union for a general error pattern.
+Let $s\le m$. If $a$ is the only position of block $i$ where the words $r$ and $c$ differ,
+then exactly $\min(a+1,m-s+1)-(a+1-s)$ starts of that block (with truncated subtraction) give
+different windows of $r$ and $c$; this is the number of integers from $\max(0,a+1-s)$ to
+$\min(a,m-s)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.2, Eq. (5.5) and Theorem 5.24, Step 0, pp. 147–149;
 this sharp finite single-mismatch count is computed here. -/
