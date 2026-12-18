@@ -18,10 +18,7 @@ $$
 ## Proof depends on
 
 - [Recovering a differential expression from an augmented Wronskian](augmented-wronskian-recovers-the-differential-expression.md)
-
-## Expansion
-
-Attach the three-column expansion (3.112), whose middle coefficient is minus the derivative of the two-function Wronskian, §3.5, p. 88.
+- [Second-order expansion of an augmented Wronskian](second-order-wronskian-expansion.md)
 
 ## Sources
 
