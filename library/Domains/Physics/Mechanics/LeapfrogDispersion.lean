@@ -20,7 +20,7 @@ import MathlibExt.Analysis.Numerical.StormerVerlet
 /-! # Numerical dispersion of the leapfrog oscillator
 
 `WantedExt.Physics.leapfrog_dispersion` proves that the half-step (leapfrog) scheme for
-`x'' = -ω² x` with step `h`, `0 < ω h < 2`, has positions `A cos (n θ + φ)` with
+`x'' = -ω² x` with `ω > 0`, step `h > 0` and `ω h < 2` has positions `A cos (n θ + φ)` with
 `θ = 2 arcsin (ω h / 2)`, that `θ / h > ω`, and the expansion of `2 arcsin (u / 2) / u` to order
 `u ^ 4` with remainder `O (u ^ 6)`, together with a uniform bound on the accumulated phase error.
 
@@ -175,7 +175,7 @@ theorem leapfrog_dispersion {ω h : ℝ} (hω : 0 < ω) (hh : 0 < h)
       |(2 * arcsin (ω' * h' / 2) / h' - ω') * (N * h') - ω' ^ 3 * h' ^ 2 * (N * h') / 24| ≤
         C * ω' ^ 5 * h' ^ 4 * (N * h') := by
   intro θ
-  set u := ω * h with hu_def
+  set u := ω * h
   have hu0 : 0 < u := mul_pos hω hh
   have hy0 : 0 < u / 2 := by positivity
   have hy1 : u / 2 < 1 := by linarith
@@ -210,7 +210,7 @@ theorem leapfrog_dispersion {ω h : ℝ} (hω : 0 < ω) (hh : 0 < h)
     linear_combination h2
   -- The closed form `x n = x 0 cos (n θ) + b sin (n θ)`.
   have hsin : sin θ ≠ 0 := (sin_pos_of_pos_of_lt_pi hθ0 hθπ).ne'
-  set b := (x 1 - x 0 * cos θ) / sin θ with hb
+  set b := (x 1 - x 0 * cos θ) / sin θ
   have hclosed : ∀ n : ℕ, x n = x 0 * cos (n * θ) + b * sin (n * θ) ∧
       x (n + 1) = x 0 * cos ((n + 1 : ℕ) * θ) + b * sin ((n + 1 : ℕ) * θ) := by
     intro n
