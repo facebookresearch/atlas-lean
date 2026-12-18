@@ -10,18 +10,26 @@ For classical population protocols $\mathrm{PP}[\emptyset]$, being a decider is 
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Population protocols over ordered agents](ordered-population-protocol.md)
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 - [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../../../../TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
+- [Positive stable reachability reduces to failure of the decider property](emptiness-to-nondecider.md)
+- [A successor handshake simulates one original protocol step](successor-handshake-step-simulation.md)
+- [A language is decidable by a protocol exactly when both sides are semi-decidable](complementary-semi-deciders.md)
 
 ## Expansion
 
-The *emptiness problem* asks whether some initial configuration of a protocol can reach a $\top$-stable configuration. It reduces to the complement of the decider property (Lemma 35, proved in Appendix A.9). If some initial state has opinion $\top$, the one-agent configuration of that state is $\top$-stable, and the reduction outputs a fixed protocol that is not a decider. Otherwise the new protocol has, for each initial state $a$, a fresh initial copy $\bar a$ with opinion $\bot$ and a transition $(\bar a, q) \to (a, q)$ for every state $q$, and a fresh sink $q_\bot$ with opinion $\bot$ and a transition $(q_1, q_2) \to (q_1, q_\bot)$ for every pair of states at least one of which has opinion $\bot$, all with the always-true predicate. Then from every configuration with at least two agents that is not a $\top$-consensus the sink consensus $q_\bot^\ast$ is reachable, so the new protocol is a decider exactly when the old one has empty language; each new transition changes one agent, so immediate observation is preserved. Emptiness is undecidable for $\mathrm{IOPP}[+1]$, and hence for $\mathrm{PP}[+1]$, because such protocols simulate linear bounded automata with the same language (Section 6, Corollary 36), and it is undecidable for $\mathrm{PP}[<]$ by a reduction from Post's correspondence problem (Theorem 37).
+Lemma 35 supplies the reduction from positive stable reachability to failure of the decider property, with immediate observation preserved. Its sink rules allow any configuration of length at least two containing a bottom-opinion agent to reach the all-sink consensus. The one-agent cases are handled separately: an original top-opinion initial state witnesses nonemptiness immediately, while in the other branch each new one-agent input is bottom-stable.
 
-A good expansion links pages for the simulation of linear bounded automata by $\mathrm{IOPP}[+1]$ protocols and for the reduction of Lemma 35.
+For the successor case, the one-step handshake simulation and the combination of complementary semi-deciders are separate prerequisites. The full effective translation from a linear-bounded nondeterministic Turing machine to an immediate-observation successor protocol with the same language on nonempty words remains to be established (Section 6.1, Lemmas 32–33, Corollary 34 and Appendix A.8). This includes projecting and cleaning up partial handshakes and proving preservation of semi-decision; simulating the machine with resets and rejecting invalid tape encodings; restricting to initial tape configurations, projecting to input letters and handling one-letter inputs; and using closure of nondeterministic linear space under complement to obtain a decider. The remaining reduction uses that translation to transfer undecidable machine emptiness to immediate-observation successor protocols, hence to unrestricted successor protocols, and then applies Lemma 35 (Corollary 36).
+
+For the order-only case, the reduction from Post correspondence to protocol emptiness remains to be represented (Theorem 37 and Appendix A.9). It uses a format check for a delimited pair of words and two homomorphism checks whose reading heads verify the same proposed image. Their product must reach a positive stable consensus exactly when the Post correspondence instance has a solution; Lemma 35 then transfers this undecidability to the decider property.
 
 ## Sources
 
