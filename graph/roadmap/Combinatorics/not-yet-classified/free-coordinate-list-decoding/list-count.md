@@ -8,4 +8,4 @@ Over a finite alphabet of $q$ letters with
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151, which asks for a $qL$ list bound, not an exact count; the statement above goes beyond the exercise.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §7.6, Exercise 7.3(1), p. 151)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>). The exercise asks for a list bound of $qL$, not a formula for the number of candidates. The exact count for each center at positive integer radius is derived here.

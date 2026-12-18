@@ -35,7 +35,7 @@ encoding with the primary voltage negated as well is false
 (`-6 * 4 + (-3) * 8 = -48` in the wrong sign arrangement). -/
 example : netPortPower 6 4 (-3) 8 = 0 := by
   have h := netPortPower_eq_zero_polarity_reversed_secondary (n := 2) (V1 := 6)
-    (V2 := 3) (I1 := 4) (I2 := -8) (by norm_num) (by norm_num) (by norm_num)
+    (V2 := 3) (I1 := 4) (I2 := -8) (by norm_num) (by norm_num)
   simpa using h
 
 /-- The erroneous entering sign breaks conservation: with `I2`

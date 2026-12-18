@@ -261,6 +261,12 @@ private theorem quadratic_compare (a b : ℝ) (m : ℕ)
 
 include hdir
 
+omit hpos hdir in
+/-- If `a - b = c - d` and `s * d ≤ s * c`, then `s * b ≤ s * a`. -/
+private theorem scale_le_of_sub_eq {a b c d : ℝ} (h : a - b = c - d) (hcd : s * d ≤ s * c) :
+    s * b ≤ s * a := by
+  rwa [← sub_nonneg, ← mul_sub, h, mul_sub, sub_nonneg]
+
 -- The case `n = p = 1`: the two differences reduce to the same degree-two comparison.
 private theorem case_np (j : ℕ) :
     s * (E x (j + 2) 2 * S x (j + 1) * S x j) ≤
@@ -282,15 +288,9 @@ private theorem case_np (j : ℕ) :
     linear_combination x (j + 1) * quadratic_identity (x := x) j -
       H x j 2 * sum_succ (x := x) j
   have hs := (sum_pos_prefix hpos (m := j + 1) (by omega)).le
-  have he' : s * (S x j * E x (j + 2) 2) ≤ s * (S x (j + 2) * E x (j + 1) 2) := by
-    apply sub_nonneg.mp
-    rwa [← mul_sub, he, mul_sub, sub_nonneg]
-  have hh' : s * (S x (j + 2) * H x j 2) ≤ s * (S x j * H x (j + 1) 2) := by
-    apply sub_nonneg.mp
-    rwa [← mul_sub, hh, mul_sub, sub_nonneg]
   constructor
-  · linarith only [scale_mul_le he' hs]
-  · linarith only [scale_mul_le hh' hs]
+  · linarith only [scale_mul_le (scale_le_of_sub_eq he h) hs]
+  · linarith only [scale_mul_le (scale_le_of_sub_eq hh h) hs]
 
 -- The case `p = j = 1` on the elementary side uses the complements of the subsets.
 private theorem e_case_pj (n : ℕ) :
@@ -329,13 +329,9 @@ private theorem prefix_inv_compare (m : ℕ) :
     linear_combination x (k + 1) * S x (k + 1) * sum_succ (x := y) k -
       x (k + 2) * S y (k + 1) * sum_succ (x := x) k + S x (k + 1) * (ha - hb)
   induction m with
-  | zero =>
-    apply sub_nonneg.mp
-    rw [← mul_sub, diff]
-    simp [S]
+  | zero => exact scale_le_of_sub_eq (diff 0) (by simp [S])
   | succ m ih =>
-    apply sub_nonneg.mp
-    rw [← mul_sub, diff, mul_sub, sub_nonneg]
+    refine scale_le_of_sub_eq (diff (m + 1)) ?_
     apply (mul_le_mul_iff_right₀ (hpos (m + 2) (by omega))).mp
     have h₁ := scale_mul_le ih (hpos (m + 3) (by omega)).le
     have h₂ := scale_mul_le (hdir (m + 2) (by omega))
@@ -357,17 +353,18 @@ private theorem e_case_nj (p : ℕ) :
   linarith only [hm]
 
 omit hpos hdir in
+/-- The recurrence `H x 2 (k + 1) = x 1 ^ (k + 1) + x 2 * H x 2 k`, which splits off the
+monomials that do not use `x 2`. -/
+private theorem h_two_succ (k : ℕ) : H x 2 (k + 1) = x 1 ^ (k + 1) + x 2 * H x 2 k := by
+  rw [← h_single]
+  exact h_succ 1 k
+
+omit hpos hdir in
 private theorem h_two_step (k : ℕ) :
     H x 2 (k + 1) = x 1 * H x 2 k + x 2 ^ (k + 1) := by
   induction k with
   | zero => simp [h_one, h_zero, S, sum_range_succ]
-  | succ k ih =>
-    have h₁ := h_succ (x := x) 1 (k + 1)
-    have h₂ := h_succ (x := x) 1 k
-    rw [h_single, pow_succ (x 1) (k + 1)] at h₁
-    rw [h_single] at h₂
-    rw [pow_succ (x 2) (k + 1)]
-    linear_combination h₁ + x 2 * ih - x 1 * h₂
+  | succ k ih => linear_combination h_two_succ (k + 1) + x 2 * ih - x 1 * h_two_succ k
 
 omit hpos hdir in
 private theorem h_two_sum (k : ℕ) :
@@ -416,13 +413,9 @@ private theorem h_case_pj (n : ℕ) :
   let C (k : ℕ) := x 1 * S x 2 * x 1 ^ (k + 1) * H x 2 (k + 1)
   have s₂ : S x 2 = x 1 + x 2 := by simp [S, sum_range_succ]
   have ha (k : ℕ) : A (k + 1) = x 2 ^ 2 * A k + C k := by
-    have h₁ := h_succ (x := x) 1 (k + 1)
-    have h₂ := h_succ (x := x) 1 k
-    rw [h_single, pow_succ (x 1) (k + 1)] at h₁
-    rw [h_single] at h₂
     dsimp only [A, C]
     rw [s₂]
-    linear_combination x 1 * H x 2 (k + 1) * (h₁ + x 2 * h₂)
+    linear_combination x 1 * H x 2 (k + 1) * (h_two_succ (k + 1) + x 2 * h_two_succ k)
   have hb (k : ℕ) : B (k + 1) = (x 1 * x 3) * B k + C k := by
     dsimp only [B, C]
     rw [h_succ 2 k, pow_succ (x 1) (k + 1)]
