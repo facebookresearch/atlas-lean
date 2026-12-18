@@ -14,6 +14,8 @@ Then there is a point $a\in k^2$ whose forward orbit $\{f^n(a):n\ge 0\}$ has Zar
 
 - [Regular functions](../regular-function.md) describes $f$ by its two coordinate polynomials; [Evaluation respects composition](../comp-aeval.md) identifies evaluating the iterates with successively applying $f$ to the starting point.
 - [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) describes the orbit closure as the common zero locus of the polynomials vanishing on the orbit.
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) and [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) give the two hypotheses on the base field $k$.
+- [Forward orbit](../../../../Dynamics/topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md) defines the set $\{f^n(a):n\ge 0\}$ whose Zariski closure the conclusion concerns.
 
 ## Proof depends on
 
