@@ -131,7 +131,8 @@ private lemma rescaled_properties {n : ℕ} {η : E n → ℝ} (htest : IsTestFu
     rw [integral_const_mul, Measure.integral_comp_inv_smul_of_nonneg volume η hε.le,
       finrank_euclideanSpace_fin, hint, smul_eq_mul, mul_one, inv_mul_cancel₀ (pow_pos hε n).ne']
 
-private lemma tendsto_mollification_univ {n : ℕ} {η : E n → ℝ} (hnonneg : ∀ x : E n, 0 ≤ η x)
+private lemma tendsto_mollification_univ {n : ℕ} {η : E n → ℝ}
+    (htest : IsTestFunctionOn Set.univ η) (hnonneg : ∀ x : E n, 0 ≤ η x)
     (hzero : ∀ x : E n, 1 ≤ ‖x‖ → η x = 0) (hint : ∫ x, η x ∂volume = 1) {u : E n → ℝ}
     (hu : Continuous u) (x : E n) :
     Tendsto (fun ε : ℝ => mollification η u Set.univ ε ⟨x, Set.mem_univ x, Or.inl rfl⟩)
@@ -145,12 +146,10 @@ private lemma tendsto_mollification_univ {n : ℕ} {η : E n → ℝ} (hnonneg :
   simp only [key]
   refine convolution_tendsto_right ?_ ?_ ?_ (Eventually.of_forall fun _ => hu.aestronglyMeasurable)
     (hu.continuousAt.tendsto.comp tendsto_snd) tendsto_const_nhds
-  · filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε) x
-    exact mul_nonneg (inv_nonneg.2 (pow_nonneg hε.le n)) (hnonneg _)
   · filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-    simp only [mollifierRescaled]
-    rw [integral_const_mul, Measure.integral_comp_inv_smul_of_nonneg volume η hε.le,
-      finrank_euclideanSpace_fin, hint, smul_eq_mul, mul_one, inv_mul_cancel₀ (pow_pos hε n).ne']
+    exact (rescaled_properties htest hnonneg hzero hint hε).2.1
+  · filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+    exact (rescaled_properties htest hnonneg hzero hint hε).2.2.2
   · rw [tendsto_smallSets_iff]
     intro t ht
     obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 ht
@@ -190,22 +189,23 @@ private lemma mollification_eq_integral_ball {n : ℕ} {η : E n → ℝ}
     ← integral_sub_left_eq_self (fun y => mollifierRescaled η ε y * u (↑x - y)) volume (x : E n)]
   simp only [sub_sub_cancel]
 
-/-- **Standard Friedrichs mollifier in every dimension.** For every natural number $n$, including
-$n = 0$, where $\mathbb{R}^0$ is a single point, this is a function $\eta : \mathbb{R}^n \to
-\mathbb{R}$, for the Euclidean norm $|x|$ and the Lebesgue measure, with these properties. It is
-smooth ($C^\infty$) with compact support, and for some $C > 0$, $\eta(x) = C \exp(-1/(1 - |x|^2))$
-when $|x| < 1$, $\eta(x) = 0$ when $|x| \ge 1$, and $\int_{\mathbb{R}^n} \eta(x)\,dx = 1$. For each
-$\varepsilon > 0$, the rescaled kernel $\eta_\varepsilon(x) = \varepsilon^{-n}
-\eta(x / \varepsilon)$ is smooth with compact support, nonnegative, supported in the closed ball
-$\overline{B}(0, \varepsilon)$, and has integral $1$ over $\mathbb{R}^n$. For every continuous
-$u : \mathbb{R}^n \to \mathbb{R}$ and every $x \in \mathbb{R}^n$, $\int_{\mathbb{R}^n}
-\eta_\varepsilon(x - y)\, u(y)\,dy \to u(x)$ as $\varepsilon \to 0^+$. For every set
-$U \subseteq \mathbb{R}^n$, every function $u : \mathbb{R}^n \to \mathbb{R}$, every
-$\varepsilon > 0$ and every $x$ in $U_\varepsilon = \{x \in U : \operatorname{dist}(x, \partial U)
-> \varepsilon\}$ (with $U_\varepsilon = \mathbb{R}^n$ when $U = \mathbb{R}^n$),
+/-- **Standard Friedrichs mollifier in every dimension.** For every natural number $n$,
+including $n = 0$, where $\mathbb{R}^0$ is a single point, this is a function
+$\eta : \mathbb{R}^n \to \mathbb{R}$, for the Euclidean norm $|x|$ and the Lebesgue measure,
+bundled with these properties. It is smooth ($C^\infty$) with compact support, and for some
+$C > 0$, $\eta(x) = C \exp(-1/(1 - |x|^2))$ when $|x| < 1$, $\eta(x) = 0$ when $|x| \ge 1$, and
+$\int_{\mathbb{R}^n} \eta(x)\,dx = 1$. For each $\varepsilon > 0$, the rescaled kernel
+$\eta_\varepsilon(x) = \varepsilon^{-n} \eta(x / \varepsilon)$ is smooth with compact support,
+nonnegative, supported in the closed ball $\overline{B}(0, \varepsilon)$, and has integral $1$
+over $\mathbb{R}^n$. For every continuous $u : \mathbb{R}^n \to \mathbb{R}$ and every
+$x \in \mathbb{R}^n$, $\int_{\mathbb{R}^n} \eta_\varepsilon(x - y)\, u(y)\,dy \to u(x)$ as
+$\varepsilon \to 0^+$. For every set $U \subseteq \mathbb{R}^n$, every function
+$u : \mathbb{R}^n \to \mathbb{R}$, every $\varepsilon > 0$ and every $x$ in
+$U_\varepsilon = \{x \in U : \operatorname{dist}(x, \partial U) > \varepsilon\}$, with
+$U_\varepsilon = \mathbb{R}^n$ when $U = \mathbb{R}^n$,
 
-$$\int_U \eta_\varepsilon(x - y)\, u(y)\,dy = \int_{B(0, \varepsilon)} \eta_\varepsilon(y)\,
-u(x - y)\,dy,$$
+$$\int_U \eta_\varepsilon(x - y)\, u(y)\,dy =
+\int_{B(0, \varepsilon)} \eta_\varepsilon(y)\, u(x - y)\,dy,$$
 
 where the integral of a function that is not integrable is read as $0$.
 
@@ -231,22 +231,19 @@ def friedrichsMollifierAnyDim (n : ℕ) :
               mollifierRescaled η ε y * u (↑x - y) ∂volume) } :=
   ⟨fun x => (∫ y : E n, expNegInvGlue (1 - ‖y‖ ^ 2))⁻¹ * expNegInvGlue (1 - ‖x‖ ^ 2), by
     have hI := integral_profile_pos n
-    have htest : IsTestFunctionOn Set.univ fun x : E n =>
-        (∫ y : E n, expNegInvGlue (1 - ‖y‖ ^ 2))⁻¹ * expNegInvGlue (1 - ‖x‖ ^ 2) :=
+    set C := (∫ y : E n, expNegInvGlue (1 - ‖y‖ ^ 2))⁻¹ with hC
+    have htest : IsTestFunctionOn Set.univ fun x : E n => C * expNegInvGlue (1 - ‖x‖ ^ 2) :=
       ⟨contDiff_const.mul (contDiff_profile n), (hasCompactSupport_profile n).mul_left,
         Set.subset_univ _⟩
-    have hnonneg : ∀ x : E n,
-        0 ≤ (∫ y : E n, expNegInvGlue (1 - ‖y‖ ^ 2))⁻¹ * expNegInvGlue (1 - ‖x‖ ^ 2) :=
+    have hnonneg : ∀ x : E n, 0 ≤ C * expNegInvGlue (1 - ‖x‖ ^ 2) :=
       fun x => mul_nonneg (inv_nonneg.2 hI.le) (expNegInvGlue.nonneg _)
-    have hzero : ∀ x : E n, 1 ≤ ‖x‖ →
-        (∫ y : E n, expNegInvGlue (1 - ‖y‖ ^ 2))⁻¹ * expNegInvGlue (1 - ‖x‖ ^ 2) = 0 :=
+    have hzero : ∀ x : E n, 1 ≤ ‖x‖ → C * expNegInvGlue (1 - ‖x‖ ^ 2) = 0 :=
       fun x hx => by rw [profile_eq_zero hx, mul_zero]
-    have hint : ∫ x : E n,
-        (∫ y : E n, expNegInvGlue (1 - ‖y‖ ^ 2))⁻¹ * expNegInvGlue (1 - ‖x‖ ^ 2) = 1 := by
-      rw [integral_const_mul, inv_mul_cancel₀ hI.ne']
-    exact ⟨htest, ⟨_, inv_pos.2 hI, fun x hx => by dsimp only; rw [profile_eq_exp hx], hzero, hint⟩,
+    have hint : ∫ x : E n, C * expNegInvGlue (1 - ‖x‖ ^ 2) = 1 := by
+      rw [integral_const_mul, hC, inv_mul_cancel₀ hI.ne']
+    exact ⟨htest, ⟨C, inv_pos.2 hI, fun x hx => by dsimp only; rw [profile_eq_exp hx], hzero, hint⟩,
       fun ε hε => rescaled_properties htest hnonneg hzero hint hε,
-      fun u x hu => tendsto_mollification_univ hnonneg hzero hint hu x,
+      fun u x hu => tendsto_mollification_univ htest hnonneg hzero hint hu x,
       fun U u ε hε x => mollification_eq_integral_ball hzero U u hε x⟩⟩
 
 -- `hn` is unused: `friedrichsMollifierAnyDim` gives the mollifier in every dimension.
