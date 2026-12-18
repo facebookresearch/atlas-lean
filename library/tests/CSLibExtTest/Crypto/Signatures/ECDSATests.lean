@@ -20,7 +20,8 @@ public import CSLibExt.Crypto.Signatures.ECDSA
 * Key generation and verification are those the statement of `ecdsa` fixes.
 * With random nonces, signing never returns the failure `none`, and when every nonce gives a
   signature, signing is the nonce law mapped through the attempt.
-* Correctness: with a deterministic nonce, a successful attempt verifies, and with random nonces
+* Correctness: a successful attempt verifies under any field, conversion and message map; with a
+  deterministic nonce, a successful attempt verifies through the scheme, and with random nonces
   the scheme is `SigScheme.Correct`.
 -/
 
@@ -110,6 +111,15 @@ example (nonces : Scalar n → M → PMF (Scalar n))
   congr 1
   ext k
   simp [hall]
+
+-- Correctness of a successful attempt needs only a prime order for `G`: no condition on the
+-- field, the conversion or the message map.
+example {K M : Type*} [Field K] [DecidableEq K] (E : WeierstrassCurve K) (G : E.toAffine.Point)
+    (n : ℕ) (hn : n.Prime) (hOrder : addOrderOf G = n) (convert : K → ℕ) (e : M → ℕ)
+    (d k : Scalar n) (message : M) (r s : ℕ)
+    (h : signAttempt E G n convert e d message k = some (r, s)) :
+    verify E G n convert e (d.val • G) message (some (r, s)) = true :=
+  verify_of_signAttempt_eq_some E G n hn hOrder convert e d message k h
 
 -- Correctness with a deterministic nonce: when the attempt returns `(r, s)`, signing outputs it
 -- and verification under `[d]G` accepts it.

@@ -20,7 +20,8 @@ import Mathlib.Algebra.Field.ZMod
 The mathematical core of the Elliptic Curve Digital Signature Algorithm: the field-element
 conversion `IsNISTConversion`, the hash truncation `hashToInteger`, a signing attempt with a
 supplied nonce `signAttempt`, verification `verify`, the signature scheme `ecdsaScheme` for any
-nonce generator, `ecdsa`, the same scheme under the standard's conditions, and its correctness
+nonce generator, `ecdsa`, the same scheme under the standard's conditions, and correctness:
+`verify_of_signAttempt_eq_some` for a successful attempt, and its consequence for the scheme,
 `ecdsa_verify_of_mem_support_sign`.
 
 ## Implementation notes
@@ -232,9 +233,30 @@ noncomputable def ecdsa {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E :
     | .inl _, _ => exact ⟨rfl, fun _ _ => map_filter_eq_bind _ _ _, rfl⟩
     | .inr _, _ => exact ⟨rfl, fun _ _ => rfl, rfl⟩⟩
 
-/-- An attempt that returns `(r, s)` passes verification under `Q = [d]G`, when `n` is prime and
-`G` has order `n`. -/
-private theorem verify_of_signAttempt_eq_some {K M : Type*} [Field K] [DecidableEq K]
+/-- **Correctness of ECDSA: a signature from a successful attempt verifies.** Let $K$ be a field
+with decidable equality, $E$ a Weierstrass curve over $K$, $G$ a point of $E$ whose additive
+order is a prime $n$, $x \mapsto \bar x$ any map from $K$ to the natural numbers, and $e$ any map
+from messages to natural numbers; the same $\bar x$ and $e$ serve signing and verification. Let
+$d$ be a private key, an integer with $1 \le d < n$, with public key $Q = [d]G$, let $m$ be a
+message and $k$ a per-message secret, an integer with $1 \le k < n$. If the signing attempt
+`signAttempt` on $m$ with the key $d$ and the secret $k$ succeeds with the output $(r, s)$, then
+`verify` accepts $(r, s)$ on $m$ under $Q$. The hypothesis is that this attempt succeeds; an
+attempt fails, with no output, when $[k]G$ is the point at infinity, $r = 0$ or $s = 0$.
+
+Source: `signAttempt` and `verify` take their formulas from [NIST, *Digital Signature Standard
+(DSS)* (§6.4.1, Steps 3–12, and §6.4.2, Steps 1–9, pp. 24–25)][nist2023fips186-5], abstracted:
+here the field, the curve, the conversion $x \mapsto \bar x$ and the message map $e$ are
+arbitrary, so the statement covers parameters outside the standard's scope, and one map $e$
+serves both algorithms, where the standard derives $e$ from the hash in each algorithm
+(§6.4.1, Step 2, and §6.4.2, Step 3) in wording that differs between the two. That verification
+succeeds on the values signing outputs is
+[S. D. Galbraith, *Mathematics of Public Key Cryptography*, extended and corrected version 2.0,
+as posted by the author (§22.2.2, Exercise 22.2.9, p. 486)][galbraith2012mathematics], an
+exercise stated for an element of prime order $r$ in a group with a map $F$ to
+$\mathbb{Z}/r\mathbb{Z}$, which the source leaves to the reader; the proof is derived here. The
+published edition is Cambridge University Press (2012), doi:10.1017/CBO9781139012843, whose
+numbering may differ (not read; unverified). -/
+theorem verify_of_signAttempt_eq_some {K M : Type*} [Field K] [DecidableEq K]
     (E : WeierstrassCurve K) (G : E.toAffine.Point) (n : ℕ) (hn : n.Prime)
     (hOrder : addOrderOf G = n) (convert : K → ℕ) (e : M → ℕ) (d : Scalar n) (message : M)
     (k : Scalar n) {r s : ℕ}
@@ -278,8 +300,8 @@ private theorem verify_of_signAttempt_eq_some {K M : Type*} [Field K] [Decidable
     rw [← hu, ← hv, hpt]
     simp [hR]
 
-/-- **Correctness of ECDSA.** Fix ECDSA domain parameters as in `ecdsa`: a finite field $K$ of
-odd prime cardinality or of cardinality $2^m$, with the field-element conversion
+/-- **Correctness of the ECDSA scheme.** Fix ECDSA domain parameters as in `ecdsa`: a finite field
+$K$ of odd prime cardinality or of cardinality $2^m$, with the field-element conversion
 $x \mapsto \bar x$ of `IsNISTConversion` (least nonnegative representatives in the first case,
 polynomial-basis coefficients evaluated at $2$ in the second); an elliptic curve $E$ over $K$; a
 point $G$ of $E$ of prime order $n$, with cofactor $\#E(K)/n$; and the message-to-integer map
@@ -291,9 +313,12 @@ Let $d$ be a private key, an integer with $1 \le d < n$, with public key $Q = [d
 be a message. If signing $m$ with $d$ in this scheme outputs the pair $(r, s)$ with positive
 probability, then the verification algorithm of the scheme accepts $(r, s)$ on $m$ under $Q$.
 
-Source: the signing and verification algorithms, with the same domain parameters and hash for
-both, are those of [NIST, *Digital Signature Standard (DSS)* (§6.4, §6.4.1 and §6.4.2,
-pp. 23–25)][nist2023fips186-5]. That verification succeeds on the values signing outputs is
+Source: the scheme follows the signing and verification algorithms of [NIST, *Digital Signature
+Standard (DSS)* (§6.4, §6.4.1 and §6.4.2, pp. 23–25)][nist2023fips186-5], abstracted as
+`ecdsa` records: the standard's approved curves, hash functions and nonce generators are not
+required, and one map $e$ serves both algorithms, where the standard derives $e$ from the hash in
+each algorithm (§6.4.1, Step 2, and §6.4.2, Step 3) in wording that differs between the two.
+That verification succeeds on the values signing outputs is
 [S. D. Galbraith, *Mathematics of Public Key Cryptography*, extended and corrected version 2.0,
 as posted by the author (§22.2.2, Exercise 22.2.9, p. 486)][galbraith2012mathematics], an
 exercise stated for an element of prime order $r$ in a group with a map $F$ to
