@@ -14,7 +14,7 @@ is a henselization of $(A,I)$. In particular $H$ is Henselian at the extended id
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
 - [The universal property defining henselization along an ideal](universal-map-of-pairs.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Category](../../../CategoryTheory/categories-and-functors/category.md)
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 
@@ -25,10 +25,10 @@ is a henselization of $(A,I)$. In particular $H$ is Henselian at the extended id
 - [Maps from a closed-fibre neighborhood to a Henselian target](maps-from-a-neighborhood.md)
 - [The universal property defining henselization along an ideal](universal-map-of-pairs.md)
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
-- [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/tensor-products-and-base-change-of-algebras/is-pushout-of-forall-exists-unique-alg-h.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md)
+- [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
 
 ## Expansion
 

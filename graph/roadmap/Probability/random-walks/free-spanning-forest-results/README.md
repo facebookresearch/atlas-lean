@@ -8,3 +8,4 @@ Finite weighted spanning-tree comparisons lead to the free uniform spanning fore
 - [Spanning-tree inclusion probabilities decrease under network enlargement](spanning-tree-inclusion-under-network-enlargement.md)
 - [Existence and uniqueness of the free uniform spanning forest law](free-uniform-spanning-forest-law.md)
 - [A universal factor of IID for the free uniform spanning forest](free-uniform-spanning-forest-iid-factor.md)
+- [Weighted rooted forests and conditioning on branches](forest-branch-conditioning/README.md)

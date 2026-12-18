@@ -17,12 +17,12 @@ The node needs: the derivation of $C_d$ from the normal equations after eliminat
 ## Depends on
 
 - [One-way ANOVA $F$ test](../../../linear-models-multivariate/cochran-s-theorem/analysis-of-variance/has-law-one-way-anova-f.md)
-- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
+- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
 
 ## Proof depends on
 
 - [One-way ANOVA $F$ test](../../../linear-models-multivariate/cochran-s-theorem/analysis-of-variance/has-law-one-way-anova-f.md)
-- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
+- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
 
 ## Sources
 

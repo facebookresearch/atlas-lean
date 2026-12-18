@@ -23,7 +23,7 @@ The series is the *Karhunen–Loève expansion* of the Gaussian measure $N(0, C)
 
 ## Proof depends on
 
-- [Closure of Gaussian laws under $L^2$ limits](../distributions/continuous/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm.md), for the Gaussianity of $u$ (equivalently of every $\langle \ell, u \rangle$) as an $L^2$ limit of the Gaussian vectors $u_N$.
+- [Closure of Gaussian laws under $L^2$ limits](../distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm.md), for the Gaussianity of $u$ (equivalently of every $\langle \ell, u \rangle$) as an $L^2$ limit of the Gaussian vectors $u_N$.
 
 ## Sources
 

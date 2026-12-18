@@ -11,14 +11,14 @@ Then $(r,i)\mapsto(r,r+i)$ is a ring isomorphism from this ring onto $R\bowtie I
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
 
 ## Proof depends on
 
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

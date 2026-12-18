@@ -11,8 +11,8 @@ where $\mathfrak{m}_R$ carries the group law $x \oplus_\Gamma y = \Gamma(x, y)$ 
 - [Frobenius eigenspaces of B_cris^+ and the ring B_e](frobenius-eigenspaces-of-b-cris-plus.md), for $P_{h,d}^+$
 - [Fontaine's ring R and its valuation](ring-r-and-b-dr/the-ring-r.md), for $R$, $\mathfrak{m}_R$ and $\theta$
 - [The ring A_cris and its embedding in B_dR^+](a-cris-and-b-cris/a-cris.md), for $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}^+$
-- [One-dimensional formal group laws](../../../../../../RingTheory/formal-power-series/formal-group-law.md), for $\Gamma$
-- [Commutativity of a formal group law](../../../../../../RingTheory/formal-power-series/commutative-formal-group-law.md), for the commutativity of $\Gamma$
+- [One-dimensional formal group laws](../../../../../../RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/formal-group-law.md), for $\Gamma$
+- [Commutativity of a formal group law](../../../../../../RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/commutative-formal-group-law.md), for the commutativity of $\Gamma$
 
 ## Expansion
 

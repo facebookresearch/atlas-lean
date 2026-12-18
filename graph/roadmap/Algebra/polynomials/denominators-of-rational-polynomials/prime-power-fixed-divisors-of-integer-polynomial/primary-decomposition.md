@@ -12,8 +12,8 @@ The intersection is a minimal primary decomposition in $\mathbb Z[X]$. Each $Q_{
 - [Primary ideals and their specified radicals](../../../../RingTheory/noetherian-and-artinian-rings/primary-decomposition/primary-ideal.md)
 - [Integer polynomials with all values divisible by a prime power](prime-power-value-ideal.md)
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)
-- [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/maximal-ideal-field.md)
+- [Radical of an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Proof depends on
 

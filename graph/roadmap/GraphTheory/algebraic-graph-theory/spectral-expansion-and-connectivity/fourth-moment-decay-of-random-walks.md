@@ -12,8 +12,8 @@ Jensen's inequality gives $(Wf)^2 \le W(f^2)$ pointwise. Put $g = W^s f$; then $
 
 ## Depends on
 
-- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
-- [Normalized Walk](../../graph-families-and-operations/expander-graph-operations/walk-operator.md)
+- [Walk Lambda](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/spectral-expansion.md)
+- [Normalized Walk](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/walk-operator.md)
 
 ## Sources
 

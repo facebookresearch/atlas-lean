@@ -28,8 +28,8 @@ A rational polynomial can take integer values even when it has a nontrivial coef
 - [Divisibility by a polynomial denominator](../polynomial-denominator-dvd-iff.md)
 - [Denominator after natural scaling](../polynomial-denominator-nat-cast-mul.md)
 - [Denominator one characterizes integer polynomials](../polynomial-denominator-eq-one-iff.md)
-- [Integer-valued rational polynomials in a set of variables](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for integer-valued polynomials as the ambient ring.
-- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md), for the binomial basis in one variable.
+- [Integer-valued rational polynomials in a set of variables](../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for integer-valued polynomials as the ambient ring.
+- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md), for the binomial basis in one variable.
 
 ## Sources
 
