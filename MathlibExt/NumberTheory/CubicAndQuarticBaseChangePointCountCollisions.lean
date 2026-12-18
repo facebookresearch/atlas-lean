@@ -1060,16 +1060,20 @@ end SchoofExtensions
 open SchoofExtensions
 
 /-- **Point counts that coincide after cubic or quartic extension.**
-For all nonsingular $y^2=x^3+Ax+B$ over $\mathbb F_5$, extension to $\mathbb F_{625}$ gives
-$576,595,640,675$ points for base counts in $\{6\},\{5,7\},\{2,4,8,10\},\{3,9\}$, respectively.
-The corresponding numbers of equations are $4,4,8,4$. Over $\mathbb F_7$, extension to
-$\mathbb F_{343}$ gives $308,310,324,344,364,378,380$ points for base counts in
-$\{11\},\{10\},\{3,9,12\},\{8\},\{4,7,13\},\{6\},\{5\}$, with multiplicities $3,6,9,6,9,6,3$.
-Each count includes infinity. The extension fields are defined by $T^4+2$ and $T^3-2$.
-Schoof discusses rational points and the Frobenius trace; these coincidences are derived here.
+Consider the nonsingular equations $y^2=x^3+Ax+B$, that is, the pairs $(A,B)$ with
+$4A^3+27B^2\ne0$. Over $\mathbb F_5$ the base point counts that occur are exactly
+$2,\dots,10$, and extension to $\mathbb F_{625}$ gives $576,595,640,675$ points for base
+counts in $\{6\},\{5,7\},\{2,4,8,10\},\{3,9\}$, respectively. The numbers of equations with
+these extended counts are $4,4,8,4$. Over $\mathbb F_7$ the base point counts that occur are
+exactly $3,\dots,13$, and extension to $\mathbb F_{343}$ gives $308,310,324,344,364,378,380$
+points for base counts in $\{11\},\{10\},\{3,9,12\},\{8\},\{4,7,13\},\{6\},\{5\}$,
+respectively, with numbers of equations $3,6,9,6,9,6,3$. Each count includes the point at
+infinity. The extension fields are defined by $T^4+2$ over $\mathbb F_5$ and $T^3-2$ over
+$\mathbb F_7$; both polynomials are irreducible, and the fields have $625$ and $343$ elements.
 
 Source: René Schoof, *Counting points on elliptic curves over finite fields*,
-[introduction, pp. 219–220; §3, p. 225](https://reneschoof.github.io/ctg.pdf#page=7). -/
+[introduction, pp. 219–220; §3, p. 225](https://reneschoof.github.io/ctg.pdf#page=7).
+Schoof discusses rational points and the Frobenius trace; these coincidences are derived here. -/
 public theorem point_counts_that_coincide_after_cubic_or_quartic_extension :
     (Irreducible At5.f ∧ Nat.card At5.K = 625 ∧ At5.outcomes = At5.pairs ∧
       ∀ e ∈ At5.histogram, (At5.models.filter
