@@ -27,8 +27,8 @@ theorem taylorClass_zero_eq (C : ℝ) (X : Set ℝ) :
   ext g
   simp [taylorClass]
 
-/-- The sine function, which is no polynomial, lies in the class of order `1` with constant `1` on
-`[0, ∞)`: `|sin x - sin 0| ≤ |x|`. -/
+/-- The sine function, which is no polynomial, belongs to the class of order `1` with constant
+`1` on `[0, ∞)`: `|sin x - sin 0| ≤ |x|`. -/
 theorem sin_mem_taylorClass : Real.sin ∈ taylorClass 1 1 (Ici 0) := by
   refine ⟨fun j hj => by omega, fun j hj => by omega, fun x _ => ?_⟩
   simpa using Real.abs_sin_le_abs (x := x)
@@ -88,7 +88,7 @@ theorem rdJump_of_no_left_limit :
     rw [ite_eq_left (show x < 0 from hx)]
   exact not_tendsto_nhds_of_tendsto_atBot hbot y hy
 
--- Two design points on either side of the cutoff and the difference of the outcomes.
+-- One design point on each side of the cutoff, and the difference of the two outcomes.
 private noncomputable def x2 : Fin 2 → ℝ := ![-1, 1]
 
 private noncomputable def w2 (x : ℝ) : ℝ := if 0 ≤ x then 1 else -1

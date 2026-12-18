@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.Degree.Defs
-public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -23,10 +23,11 @@ import MathlibExt.Probability.Distributions.GaussianIndependentCombination
 
 In the sharp regression-discontinuity (RD) model of Armstrong and Kolesár, the running variable
 takes fixed values `x i`, the outcomes are `y i = f (x i) + u i` with independent errors
-`u i ~ 𝓝(0, σ² (x i))` and a known variance function `σ²`, and the parameter of interest is the
-jump `Lf` of the regression function `f` at the cutoff `0`. The function `f` is known to lie in
-the class `𝓕_{RDT,p}(C)` of functions whose pieces on either side of the cutoff have a Taylor
-remainder of order `p` at `0` bounded by `C * |x| ^ p`.
+`u i ~ 𝓝(0, σ² (x i))` and a known variance function `σ²`, and the target is
+`Lf = f 0 - lim_{x ↑ 0} f x`, the signed size of the discontinuity of `f` at the cutoff `0`. The
+function `f` is assumed to belong to the class `𝓕_{RDT,p}(C)`: its restrictions to each side of
+the cutoff differ from their Taylor polynomials of degree `p - 1` at `0` by at most
+`C * |x| ^ p`.
 
 ## Main definitions
 
@@ -45,8 +46,7 @@ remainder of order `p` at `0` bounded by `C * |x| ^ p`.
 
 * `tendsto_of_mem_taylorClass`: for `p ≥ 1`, the Taylor bound forces `g x → g 0` within `X`.
 * `rdJump_eq_sub`: for `f` equal to `gp` on `[0, ∞)` and to `gm ∈ taylorClass p C (Iic 0)` on
-  `(-∞, 0)`, with `p ≥ 1`, `Lf = gp 0 - gm 0`; `f x → gm 0` as `x ↑ 0`
-  (`tendsto_nhdsLT_zero_of_eq_ite`).
+  `(-∞, 0)`, with `p ≥ 1`, `Lf = gp 0 - gm 0`.
 * `mem_rdTaylorClass_zero_iff`: `𝓕_{RDT,p}(0)` consists of the piecewise polynomials of degree
   less than `p` on each side of `0`.
 * `hasLaw_linearEstimator`: in the RD model the linear estimator is normal with mean
@@ -56,8 +56,10 @@ remainder of order `p` at `0` bounded by `C * |x| ^ p`.
 
 ## Implementation notes
 
-* The Taylor polynomial is written as the explicit sum of the source; for `p ≥ 1` it is Mathlib's
-  `taylorWithinEval g (p - 1) X 0` (`sum_range_succ_eq_taylorWithinEval`).
+* The Taylor polynomial is written as the explicit sum of the source; for `p ≥ 1` it equals
+  Mathlib's `taylorWithinEval g (p - 1) X 0 x`, by `taylor_within_apply`.
+* `tendsto_nhdsLT_zero_of_eq_ite` is the left-limit lemma behind `rdJump_eq_sub`: for such an
+  `f`, `f x → gm 0` as `x ↑ 0`.
 * A function on `X` is represented by any function `ℝ → ℝ` that agrees with it on `X`; membership
   in `taylorClass p C X` depends only on the values on `X` when `0 ∈ X`
   (`mem_taylorClass_congr`).
@@ -117,7 +119,7 @@ def taylorClass (p : ℕ) (C : ℝ) (X : Set ℝ) : Set (ℝ → ℝ) :=
 $\mathcal F_{\mathrm{RDT},p}(C)$ is the set of functions $f : \mathbb R \to \mathbb R$ for which
 there are $g_+ \in \mathcal F_{T,p}(C; [0, \infty))$ and $g_- \in \mathcal F_{T,p}(C; (-\infty, 0])$
 with $f(x) = g_+(x)$ for $x \ge 0$ and $f(x) = g_-(x)$ for $x < 0$. Here, for
-$X \subseteq \mathbb R$, $\mathcal F_{T,p}(C; X)$ is the set of functions
+$X = [0, \infty)$ and $X = (-\infty, 0]$, $\mathcal F_{T,p}(C; X)$ is the set of functions
 $g : \mathbb R \to \mathbb R$ that are $p - 1$ times differentiable at $0$ within $X$ and satisfy
 $|g(x) - \sum_{j=0}^{p-1} g^{(j)}(0)\, x^j / j!| \le C|x|^p$ for all $x \in X$, where $g^{(j)}$ is
 the $j$-th derivative of $g$ within $X$ (one-sided at $0$, and read as $0$ where it does not
@@ -127,7 +129,7 @@ Source: introduced here, for the class $\mathcal F_{\mathrm{RDT},p}(C)$ of
 [T. B. Armstrong and M. Kolesár, *Optimal inference in a class of regression models*
 (§2, p. 5)][armstrong2017optimalv4], which is defined there as the set of sums $f_+ + f_-$ of a
 part $f_+ \in \mathcal F_{T,p}(C;\mathbb R_+)$ above the cutoff and a part
-$f_- \in \mathcal F_{T,p}(C;\mathbb R_-)$ below it. -/
+$f_- \in \mathcal F_{T,p}(C;\mathbb R_-)$ below it, for integers $p \ge 1$ (§2.2, p. 10). -/
 def rdTaylorClass (p : ℕ) (C : ℝ) : Set (ℝ → ℝ) :=
   {f | ∃ gp ∈ taylorClass p C (Ici 0), ∃ gm ∈ taylorClass p C (Iic 0),
     ∀ x, f x = if 0 ≤ x then gp x else gm x}
@@ -149,7 +151,8 @@ $y_1, \dots, y_n \in \mathbb R$ to $\hat L = \sum_{i=1}^n w(x_i)\, y_i$.
 
 Source: [T. B. Armstrong and M. Kolesár, *Optimal inference in a class of regression models*
 (§2.2, (10), p. 10)][armstrong2017optimalv4], with weight function
-$w(x) = w_+(x, h_+) - w_-(x, h_-)$. -/
+$w(x) = w_+(x, h_+) - w_-(x, h_-)$ for smoothing parameters $h_+$ and $h_-$, where $w_+$ vanishes
+below the cutoff and $w_-$ at and above it. -/
 def linearEstimator {n : ℕ} (x : Fin n → ℝ) (w : ℝ → ℝ) (y : Fin n → ℝ) : ℝ :=
   ∑ i, w (x i) * y i
 
@@ -209,8 +212,8 @@ def leastBias {n : ℕ} (x : Fin n → ℝ) (w : ℝ → ℝ) (G : Set (ℝ → 
   ⨅ f ∈ G, (linearEstimatorBias x w f : EReal)
 
 /-- **Standard deviation of a linear estimator.** For design points
-$x_1, \dots, x_n \in \mathbb R$, a function $\sigma^2 : \mathbb R \to [0, \infty)$ and a weight
-function $w : \mathbb R \to \mathbb R$, the standard deviation of the linear estimator
+$x_1, \dots, x_n \in \mathbb R$, a variance function $\sigma^2 : \mathbb R \to [0, \infty)$ and a
+weight function $w : \mathbb R \to \mathbb R$, the standard deviation of the linear estimator
 $\hat L = \sum_i w(x_i)\, y_i$ is denoted and defined by
 
 $$
@@ -219,7 +222,9 @@ $$
 
 Source: [T. B. Armstrong and M. Kolesár, *Optimal inference in a class of regression models*
 (§2.2, p. 10)][armstrong2017optimalv4], where $\mathrm{sd}(\hat L)^2$ is written as
-$\sum_i (w_+(x_i, h_+) + w_-(x_i, h_-))^2 \sigma^2(x_i)$. -/
+$\sum_i (w_+(x_i, h_+) + w_-(x_i, h_-))^2 \sigma^2(x_i)$ for the weight function
+$w = w_+ - w_-$, with smoothing parameters $h_+$ and $h_-$, $w_+$ vanishing below the cutoff and
+$w_-$ at and above it, so that $(w_+ + w_-)^2 = w^2$. -/
 def linearEstimatorSd {n : ℕ} (x : Fin n → ℝ) (σsq : ℝ → ℝ≥0) (w : ℝ → ℝ) : ℝ≥0 :=
   NNReal.sqrt (∑ i, NNReal.mk (w (x i) ^ 2) (sq_nonneg _) * σsq (x i))
 
@@ -227,14 +232,6 @@ theorem linearEstimatorSd_sq {n : ℕ} (x : Fin n → ℝ) (σsq : ℝ → ℝ�
     (linearEstimatorSd x σsq w : ℝ) ^ 2 = ∑ i, w (x i) ^ 2 * (σsq (x i) : ℝ) := by
   rw [← NNReal.coe_pow, linearEstimatorSd, NNReal.sq_sqrt, NNReal.coe_sum]
   simp
-
-theorem sum_range_succ_eq_taylorWithinEval (p : ℕ) (g : ℝ → ℝ) (X : Set ℝ) (x : ℝ) :
-    ∑ j ∈ Finset.range (p + 1), iteratedDerivWithin j g X 0 / j.factorial * x ^ j =
-      taylorWithinEval g p X 0 x := by
-  rw [taylor_within_apply]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [sub_zero, smul_eq_mul]
-  ring
 
 theorem mem_taylorClass_congr {p : ℕ} {C : ℝ} {X : Set ℝ} {g g' : ℝ → ℝ} (h : EqOn g g' X)
     (h0 : (0 : ℝ) ∈ X) : g ∈ taylorClass p C X ↔ g' ∈ taylorClass p C X := by
@@ -365,15 +362,15 @@ polynomials $q_+$ and $q_-$ of degree less than $p$ (at most $p - 1$; only the z
 when $p = 0$) with $f(x) = q_+(x)$ for $x \ge 0$ and $f(x) = q_-(x)$ for $x < 0$. Here
 $\mathcal F_{\mathrm{RDT},p}(0)$ is the set of functions $f$ for which there are
 $g_+ \in \mathcal F_{T,p}(0; [0, \infty))$ and $g_- \in \mathcal F_{T,p}(0; (-\infty, 0])$ with
-$f = g_+$ on $[0, \infty)$ and $f = g_-$ on $(-\infty, 0)$, where, for $X \subseteq \mathbb R$,
-$\mathcal F_{T,p}(0; X)$ is the set of functions $g : \mathbb R \to \mathbb R$ that are $p - 1$
-times differentiable at $0$ within $X$ and satisfy
+$f = g_+$ on $[0, \infty)$ and $f = g_-$ on $(-\infty, 0)$, where, for $X = [0, \infty)$ and
+$X = (-\infty, 0]$, $\mathcal F_{T,p}(0; X)$ is the set of functions $g : \mathbb R \to \mathbb R$
+that are $p - 1$ times differentiable at $0$ within $X$ and satisfy
 $g(x) = \sum_{j=0}^{p-1} g^{(j)}(0)\, x^j / j!$ for all $x \in X$, with $g^{(j)}$ the $j$-th
 derivative of $g$ within $X$ (one-sided at $0$, and read as $0$ where it does not exist).
 
 Source: derived here; [T. B. Armstrong and M. Kolesár, *Optimal inference in a class of
-regression models* (§3.3, p. 18)][armstrong2017optimalv4] describes
-$\mathcal F_{\mathrm{RDT},p}(0)$ as the class of piecewise polynomial functions. -/
+regression models* (§3.3, p. 18)][armstrong2017optimalv4] refers to
+$\mathcal F_{\mathrm{RDT},p}(0)$ as the piecewise polynomials. -/
 theorem mem_rdTaylorClass_zero_iff {p : ℕ} {f : ℝ → ℝ} :
     f ∈ rdTaylorClass p 0 ↔ ∃ qp qm : ℝ[X], qp.degree < p ∧ qm.degree < p ∧
       ∀ x, f x = if 0 ≤ x then qp.eval x else qm.eval x := by
@@ -400,15 +397,20 @@ with $u_i$ normal with mean $0$ and variance $\sigma^2(x_i)$ under $P$ (the poin
 $\sigma^2(x_i) = 0$). For functions $f, w : \mathbb R \to \mathbb R$ let $y_i = f(x_i) + u_i$ and
 $\hat L = \sum_{i=1}^n w(x_i)\, y_i$. Then $\hat L$ is normal under $P$ with mean
 $Lf + \mathrm{bias}_f(\hat L) = \sum_i w(x_i)\, f(x_i)$ and variance
-$\mathrm{sd}(\hat L)^2 = \sum_i w(x_i)^2 \sigma^2(x_i)$, which does not depend on $f$. Here
+$\mathrm{sd}(\hat L)^2 = \sum_i w(x_i)^2 \sigma^2(x_i)$, in which $f$ does not appear. Here
 $Lf = f(0) - \lim_{x \uparrow 0} f(x)$ is the jump of $f$ at $0$ (the limit read as $f(0)$ when $f$
 has no limit from the left at $0$), $\mathrm{bias}_f(\hat L) = \sum_i w(x_i)\, f(x_i) - Lf$ is
 the bias and $\mathrm{sd}(\hat L) = (\sum_i w(x_i)^2 \sigma^2(x_i))^{1/2}$ the standard
 deviation of $\hat L$.
 
-Source: derived here, for the model (1) of [T. B. Armstrong and M. Kolesár, *Optimal inference in
-a class of regression models* (§2, p. 5)][armstrong2017optimalv4], which states that linear
-estimators are normal with a variance that does not depend on $f$ (§2.2, p. 10). -/
+Source: [T. B. Armstrong and M. Kolesár, *Optimal inference in a class of regression models*
+(§2.2, p. 10)][armstrong2017optimalv4], which states, in the model (1) (§2, p. 5) with
+$f \in \mathcal F_{\mathrm{RDT},p}(C)$, that each estimator (10) is normal with variance
+$\sum_i (w_+(x_i, h_+) + w_-(x_i, h_-))^2 \sigma^2(x_i)$, the same for every such $f$, for
+smoothing parameters $h_+$ and $h_-$, with $w_+$ vanishing below the cutoff and $w_-$ at and
+above it and the weight function $w = w_+ - w_-$, so that $(w_+ + w_-)^2 = w^2$. The mean is the
+one §3.2 (p. 15) gives for affine estimators; the statement for every $f$ and every $w$ is derived
+here. -/
 theorem hasLaw_linearEstimator {n : ℕ} (x : Fin n → ℝ) (σsq : ℝ → ℝ≥0) (w f : ℝ → ℝ)
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {u : Fin n → Ω → ℝ}
     (hu : iIndepFun u P) (hlaw : ∀ i, HasLaw (u i) (gaussianReal 0 (σsq (x i))) P) :
