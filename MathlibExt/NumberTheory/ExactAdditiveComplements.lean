@@ -568,6 +568,16 @@ private theorem sum_cut {f : ℕ → ℤ} {x n : ℕ} (hxn : x ≤ n)
   simp only [Finset.mem_range] at hi
   omega
 
+/-- If `n` has exactly one representation `a + (n - a)` with `a ≤ n`, `P a` and `Q (n - a)`,
+then the convolution of the marks of `P` and `Q` equals `1` at `n`. -/
+private theorem conv_marks_eq_one {P Q : ℕ → Prop} {n : ℕ}
+    (h : ∃! a : ℕ, P a ∧ a ≤ n ∧ Q (n - a)) :
+    conv (fun i => mark (P i)) (fun i => mark (Q i)) n = 1 := by
+  obtain ⟨a, ⟨hp, han, hq⟩, huniq⟩ := h
+  rw [conv_marks]
+  exact sum_marks_unique (i := a) (Finset.mem_range.mpr (by omega)) ⟨hp, hq⟩
+    fun j hj hjp => huniq j ⟨hjp.1, Nat.le_of_lt_succ (Finset.mem_range.mp hj), hjp.2⟩
+
 /-- Uniqueness past `n₀` and a sufficiently long consecutive gap in `A` force the
 corresponding interval in `B` to be empty. -/
 private theorem forcedGap (A B : Set ℕ) {n₀ x y : ℕ} (hn0 : 1 ≤ n₀)
@@ -602,11 +612,7 @@ private theorem forcedGap (A B : Set ℕ) {n₀ x y : ℕ} (hn0 : 1 ≤ n₀)
     have hax : a ≤ x := Nat.le_of_not_gt (fun hxa => by
       have hay := hgap ha hxa
       omega)
-    change conv (fun a => mark (a ∈ A ∧ a ≤ x)) (fun b => mark (b ∈ B)) n = 1
-    rw [conv_marks]
-    refine sum_marks_unique (i := a) (Finset.mem_range.mpr (by omega)) ⟨⟨ha, hax⟩, hb⟩ ?_
-    intro j hj hjp
-    exact huniq j ⟨hjp.1.1, Nat.le_of_lt_succ (Finset.mem_range.mp hj), hjp.2⟩
+    exact conv_marks_eq_one ⟨a, ⟨⟨ha, hax⟩, han, hb⟩, fun j hj => huniq j ⟨hj.1.1, hj.2⟩⟩
   -- Reversal preserves the total of the truncated indicator.
   have htot (n : ℕ) (hn : x ≤ n) : conv f one n = conv r one n := by
     simp only [conv_range, one, mul_one]
@@ -653,13 +659,13 @@ private theorem forcedGap (A B : Set ℕ) {n₀ x y : ℕ} (hn0 : 1 ≤ n₀)
       have hh := cross hiA hjA hjB hiB (by omega) he
       omega
     change 0 ≤ 1 - conv (fun i => mark (i ≤ x ∧ x - i ∈ A)) (fun i => mark (i ∈ B)) n
-    rw [conv_marks]
-    change 0 ≤ 1 - ∑ i ∈ range (n + 1), mark (P i)
-    by_cases hex : ∃ i ∈ range (n + 1), P i
-    · obtain ⟨i, hi, hip⟩ := hex
-      rw [sum_marks_unique hi hip (fun j _ hj => hun i j hip hj)]
+    by_cases hex : ∃ i, (i ≤ x ∧ x - i ∈ A) ∧ i ≤ n ∧ n - i ∈ B
+    · obtain ⟨i, hiA, hin, hiB⟩ := hex
+      rw [conv_marks_eq_one
+        ⟨i, ⟨hiA, hin, hiB⟩, fun j hj => hun i j ⟨hiA, hiB⟩ ⟨hj.1, hj.2.2⟩⟩]
       omega
-    · rw [sum_marks_empty (fun i hi hp => hex ⟨i, hi, hp⟩)]
+    · rw [conv_marks, sum_marks_empty (fun i hi hp =>
+        hex ⟨i, hp.1, Nat.le_of_lt_succ (Finset.mem_range.mp hi), hp.2⟩)]
       omega
   -- In the upper band all summands are nonnegative, and the x - summand is D(u).
   have hhigh (u : ℕ) (hu₁ : x + n₀ ≤ u) (hu₂ : u < 2 * x + n₀) : D u = 0 := by
@@ -741,12 +747,11 @@ private theorem conv_indicator_card (A B : Set ℕ) (n : ℕ) :
     GapProof.conv (indicator A) (indicator B) n =
       ((Finset.range (n + 1)).filter (fun a ↦ a ∈ A ∧ n - a ∈ B)).card := by
   classical
-  rw [GapProof.conv_range]
-  have he : ∀ a : ℕ, indicator A a * indicator B (n - a) =
-      if a ∈ A ∧ n - a ∈ B then (1 : ℤ) else 0 := by
-    intro a
-    by_cases ha : a ∈ A <;> by_cases hb : n - a ∈ B <;> simp [indicator, ha, hb]
-  simp only [he, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
+  change GapProof.conv (fun a ↦ GapProof.mark (a ∈ A)) (fun b ↦ GapProof.mark (b ∈ B)) n = _
+  rw [GapProof.conv_marks]
+  convert (Finset.natCast_card_filter (R := ℤ) (fun a ↦ a ∈ A ∧ n - a ∈ B)
+    (Finset.range (n + 1))).symm using 2
+  simp [GapProof.mark]
 
 open Classical in
 private theorem conv_indicator_const_card (A : Set ℕ) (n : ℕ) :
@@ -813,16 +818,7 @@ private def shiftSet (A : Set ℕ) (y : ℕ) : Set ℕ := {a | y + a ∈ A}
 private theorem conv_indicator_eq_one {A B : Set ℕ} {n : ℕ}
     (h : ∃! a : ℕ, a ∈ A ∧ a ≤ n ∧ n - a ∈ B) :
     GapProof.conv (indicator A) (indicator B) n = 1 := by
-  classical
-  rw [conv_indicator_card]
-  suffices hn : ((Finset.range (n + 1)).filter (fun a ↦ a ∈ A ∧ n - a ∈ B)).card = 1 by
-    exact_mod_cast hn
-  rw [Finset.card_eq_one_iff_existsUnique]
-  obtain ⟨a, ha, hunique⟩ := h
-  refine ⟨a, ?_, fun z hz ↦ ?_⟩
-  · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le ha.2.1), ha.1, ha.2.2⟩
-  · obtain ⟨hz', hzA, hzB⟩ := Finset.mem_filter.mp hz
-    exact hunique z ⟨hzA, Nat.le_of_lt_succ (Finset.mem_range.mp hz'), hzB⟩
+  exact GapProof.conv_marks_eq_one h
 
 private theorem shift_unique (A B : Set ℕ) {N x y n : ℕ} (hn0 : 1 ≤ N)
     (hgap : ∀ ⦃a : ℕ⦄, a ∈ A → x < a → y ≤ a) (_hxy : x < y) (hN : N ≤ n)

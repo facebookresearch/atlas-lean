@@ -504,28 +504,36 @@ theorem kellerSegel_steadyState (r α : ℝ) {β : ℝ} (hβ : β ≠ 0) :
     field_simp
     ring
 
+/-- The Jacobian matrix of the Keller–Segel kinetics at any state `x = (u, v)` is
+`[[r (1 - 2 u), 0], [α, -β]]`. -/
+private theorem jacobianMatrix_kellerSegelKinetics (r α β : ℝ) (x : Fin 2 → ℝ) :
+    MetaMathlibExt.jacobianMatrix (kellerSegelKinetics r α β) x =
+      !![r * (1 - 2 * x 0), 0; α, -β] := by
+  have h0 : HasDerivAt (fun t : ℝ => x 0 + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
+  have h1 : HasDerivAt (fun t : ℝ => x 1 + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one,
+      MetaMathlibExt.jacobianMatrix_apply, kellerSegelKinetics, Pi.add_apply, cons_val_zero,
+      Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, cons_val_one, cons_val_fin_one,
+      ne_eq, one_ne_zero, zero_ne_one, not_false_eq_true, Pi.single_eq_of_ne, mul_zero,
+      add_zero, of_apply, cons_val']
+  · rw [((h0.const_mul r).fun_mul (h0.const_sub 1)).deriv]
+    ring
+  · simp
+  · rw [((h0.const_mul α).sub_const (β * x 1)).deriv]
+    ring
+  · rw [((h1.const_mul β).const_sub (α * x 0)).deriv]
+    ring
+
 /-- The Jacobian matrix of the Keller–Segel kinetics at `(1, α / β)` is
 `kellerSegelJacobian r α β`. This holds for all real inputs; for `β = 0` the state is `(1, 0)`
 (`α / 0 = 0`). -/
 theorem jacobianMatrix_kellerSegel (r α β : ℝ) :
     MetaMathlibExt.jacobianMatrix (kellerSegelKinetics r α β) (kellerSegelSteadyState α β) =
       kellerSegelJacobian r α β := by
-  have h1 : HasDerivAt (fun t : ℝ => 1 + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
-  have h2 : HasDerivAt (fun t : ℝ => α / β + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [kellerSegelSteadyState, Fin.zero_eta, Fin.isValue, Fin.mk_one,
-      MetaMathlibExt.jacobianMatrix_apply, kellerSegelKinetics, Pi.add_apply, cons_val_zero,
-      Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, cons_val_one, cons_val_fin_one,
-      ne_eq, one_ne_zero, zero_ne_one, not_false_eq_true, Pi.single_eq_of_ne, mul_zero,
-      add_zero, kellerSegelJacobian, of_apply, cons_val']
-  · rw [((h1.const_mul r).fun_mul (h1.const_sub 1)).deriv]
-    ring
-  · simp
-  · rw [(h1.const_mul α).sub_const (β * (α / β)) |>.deriv]
-    ring
-  · rw [((h2.const_mul β).const_sub α).deriv]
-    ring
+  rw [jacobianMatrix_kellerSegelKinetics, kellerSegelSteadyState, kellerSegelJacobian]
+  norm_num
 
 /-- `b = α χ u₀ - r d_v - β d_u` for the Keller–Segel system. -/
 theorem crossCoeff_kellerSegel (r α β du dv χ u₀ : ℝ) :
@@ -602,21 +610,7 @@ theorem minimalKellerSegel_steadyState (α : ℝ) {β : ℝ} (hβ : β ≠ 0) (u
 `(u₀, α u₀ / β)`. -/
 theorem jacobianMatrix_minimalKellerSegel (α β : ℝ) (x : Fin 2 → ℝ) :
     MetaMathlibExt.jacobianMatrix (kellerSegelKinetics 0 α β) x = kellerSegelJacobian 0 α β := by
-  have h0 : HasDerivAt (fun t : ℝ => x 0 + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
-  have h1 : HasDerivAt (fun t : ℝ => x 1 + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one,
-      MetaMathlibExt.jacobianMatrix_apply, kellerSegelKinetics, Pi.add_apply, cons_val_zero,
-      Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, cons_val_one, cons_val_fin_one,
-      ne_eq, one_ne_zero, zero_ne_one, not_false_eq_true, Pi.single_eq_of_ne, mul_zero,
-      add_zero, kellerSegelJacobian, of_apply, cons_val']
-  · simp
-  · simp
-  · rw [((h0.const_mul α).sub_const (β * x 1)).deriv]
-    ring
-  · rw [((h1.const_mul β).const_sub (α * x 0)).deriv]
-    ring
+  rw [jacobianMatrix_kellerSegelKinetics, kellerSegelJacobian, zero_mul, neg_zero]
 
 /-- The minimal Keller–Segel dispersion polynomial: with `r = 0`,
 `h(k²) = k² (d_u d_v k² - (α χ u₀ - β d_u))`. -/

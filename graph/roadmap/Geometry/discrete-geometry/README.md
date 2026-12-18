@@ -44,8 +44,6 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Squaring the square with distinct squares](part-02/squaring-the-square-distinct-squares.md)
 - [Sylvester–Gallai theorem](part-02/sylvester-gallai.md)
 - [No proper five-coloring of the unit-distance plane](part-02/no-five-coloring.md)
-- [Derivatives of model trigonometry](part-02/derivatives-of-model-trigonometry/README.md)
-- [Four-point comparison for curvature bounded below](part-02/four-point-comparison-for-curvature-bounded-belo/README.md)
 
 ## [Acute triangulations of the cube to Integral heptagons in general position](part-03/README.md)
 
