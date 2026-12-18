@@ -22,7 +22,7 @@ This file defines reciprocal and non-cyclotomic integer polynomials and proves
 Question Concerning Palindromic Non-cyclotomic 0,1-Polynomials", *INTEGERS* 24 (2024),
 Article A71 (<https://math.colgate.edu/~integers/vol24.html>): let `f` be an irreducible,
 reciprocal, non-cyclotomic `0,1`-polynomial of degree `2 * m` such that `f(x^2)` is
-reducible, and write `f(x) = f_e(x^2) + x^l f_o(x^2)` with `l` odd and positive,
+reducible, and write `f(x) = f_e(x^2) + x^l f_o(x^2)` with `l` odd (hence positive),
 `deg f_e = m` and `deg f_o = m - l`. Then `x^l` is the first monomial of `f` after the
 constant term, and `2 * l < m`.
 
