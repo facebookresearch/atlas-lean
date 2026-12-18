@@ -33,3 +33,7 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Extended Frege and bounded arithmetic](extended-frege-and-bounded-arithmetic/README.md)
 - [Bounded-depth Frege, Res(k) and algebraic proofs](bounded-depth-frege-and-resk/README.md)
 - [Sum-of-Squares Lower Bounds and Pseudocalibration](sum-of-squares-lower-bounds-and-pseudocalibration/README.md)
+- [Robinson arithmetic](robinson-arithmetic.md)
+- [Strong representability of a numerical relation](strong-representability.md)
+- [Weak representability of a numerical relation](weak-representability.md)
+- [Decidability of the coded proof relation](decidable-coded-proof-relation.md)
