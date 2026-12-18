@@ -18,10 +18,11 @@ public import MathlibExt.Analysis.ODE.LocalExponentialStability
 For an autonomous differential equation `x' = f(x)` on a real normed space `E`, this file defines
 
 * `IsLyapunovStableSet f Γ`: the set `Γ` is stable, in that every neighborhood of `Γ` contains a
-  neighborhood of `Γ` from which no forward solution leaves the first one; for the image of a
-  nonconstant periodic solution, this is the stability of the periodic orbit as a set;
+  neighborhood of `Γ` from which no forward solution leaves the first one; only solutions defined
+  on all of `[0, ∞)` are counted;
 * `IsVariationalSolution f γ v`: the curve `v` solves the first variational equation
-  `v' = Df(γ(t)) v` of `f` along the curve `γ`.
+  `v' = Df(γ(t)) v` of `f` along the curve `γ`, with `Df(γ(t))` read as `0` where `f` is not
+  differentiable.
 
 ## References
 
@@ -43,15 +44,16 @@ every $t \ge 0$ (`IsForwardSolution`). The set $\Gamma$ is stable when each neig
 $\Gamma$ contains a neighborhood $V$ of $\Gamma$ such that every forward solution $x$ with
 $x(0) \in V$ satisfies $x(t) \in U$ for all $t \ge 0$. A neighborhood of $\Gamma$
 is a set that contains an open set containing $\Gamma$; the neighborhoods are of $\Gamma$ as a
-whole, and no point of $\Gamma$ is compared with a moving point on it. For the image $\Gamma$ of a
-nonconstant periodic solution, this is the stability of the periodic orbit as a set. The condition
-is relative to forward solutions, which are defined on all of $[0, \infty)$; it says nothing about
-solutions that blow up in finite time.
+whole, and no point of $\Gamma$ is compared with a moving point on it. The condition is relative
+to forward solutions, which are defined on all of $[0, \infty)$; it says nothing about solutions
+that are not, such as solutions that blow up in finite time.
 
-Source: introduced here, for any set $\Gamma$ and any map $f$ on a real normed space, as the
-stability of an orbit of [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
-(§12.1, p. 315)][teschl2012ode], which is defined there for the orbit of a periodic solution of
-$x' = f(x)$, with $f$ of class $C^1$ on an open subset of $\mathbb{R}^n$. -/
+Source: introduced here, for any set $\Gamma$ and any map $f$ on a real normed space and for
+forward solutions, as the stability of an orbit of [G. Teschl, *Ordinary Differential Equations
+and Dynamical Systems* (§12.1, p. 315; §6.2, p. 188)][teschl2012ode], which is defined there for
+an orbit of $x' = f(x)$, in a section on periodic solutions, with $f$ of class $C^1$ on an open
+subset of $\mathbb{R}^n$, and asks that every solution starting in $V$ remain in $U$ at every
+time $t \ge 0$, where this definition counts only the forward solutions. -/
 def IsLyapunovStableSet (f : E → E) (Γ : Set E) : Prop :=
   ∀ U ∈ 𝓝ˢ Γ, ∃ V ∈ 𝓝ˢ Γ, V ⊆ U ∧
     ∀ x : ℝ → E, IsForwardSolution f x → x 0 ∈ V → ∀ t, 0 ≤ t → x t ∈ U
@@ -64,14 +66,15 @@ $v : \mathbb{R} \to E$ solves the first variational equation of $x' = f(x)$ alon
 
 $$v'(t) = A(t)\,v(t) \quad \text{for every } t \in \mathbb{R}.$$
 
-When $\gamma$ is a periodic solution of $x' = f(x)$, this is the first variational equation along
-that periodic solution.
+Where $f$ is differentiable at $\gamma(t)$, $A(t)$ is its derivative there; so when $\gamma$ is a
+periodic solution of $x' = f(x)$ and $f$ is differentiable at every point $\gamma(t)$, the
+equation is the first variational equation along that periodic solution.
 
 Source: introduced here, for any map $f$ on a real normed space and any curve $\gamma$, as the
 first variational equation of [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
-(§12.1, pp. 315–316, (12.2)–(12.4); §2.4, p. 46, (2.49))][teschl2012ode], which is defined there
-along a periodic solution $\gamma$ of $x' = f(x)$, with $f$ of class $C^1$ on an open subset of
-$\mathbb{R}^n$, and in §2.4 along a solution of a nonautonomous equation. -/
+(§12.1, pp. 315–316, (12.2)–(12.4); §2.4, p. 46, (2.49); §6.2, p. 188)][teschl2012ode], which is
+defined there along a periodic solution $\gamma$ of $x' = f(x)$, with $f$ of class $C^1$ on an
+open subset of $\mathbb{R}^n$, and in §2.4 along a solution of a nonautonomous equation. -/
 def IsVariationalSolution (f : E → E) (γ v : ℝ → E) : Prop :=
   ∀ t, HasDerivAt v (fderiv ℝ f (γ t) (v t)) t
 
