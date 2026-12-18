@@ -8,6 +8,8 @@ Then $\|KU(t)x\|\to0$ as $t\to+\infty$. If $K$ is bounded on all of $H$, the con
 
 ## Depends on
 
+- [The unitary exponential of a self-adjoint operator](../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md): the unitary group $U(t)=e^{-itA}$ of the self-adjoint $A$.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the projection-valued measure of $A$, which gives the spectral measure $\mu_x$ of $x$.
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md): the hypothesis is decay of the diagonal coefficient $\langle x,U(t)x\rangle$.
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md): compactness is imposed on the bounded product $C$, not on $K$ alone.
 
