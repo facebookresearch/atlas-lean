@@ -34,7 +34,8 @@ private lemma period {p : ℕ} [Fact p.Prime] (t i : ℕ) (hi : i < p ^ t) :
 Let $p$ be prime, $t>0$ and $M$ a vector space over $\mathbb F_p$. For $0\le i<p^t$, the
 function $x\mapsto\binom{x}{i}\bmod p$ on the natural numbers has period $p^t$. Every
 $M$-valued function of that period has a unique expansion as a sum of those binomial functions
-with coefficients in $M$. The indicated period need not be the least one.
+with coefficients in $M$. The indicated period need not be the least one. The hypothesis
+$t>0$ follows the source; the proof does not use it.
 
 Source: P. L. Clark, [*Algebraic Number Theory II*](https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf),
 Proposition 4.6 and Theorem 4.7, pp. 130–131, state the periodicity and finite expansion. -/
