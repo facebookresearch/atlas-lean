@@ -46,7 +46,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCountableProducts C]
 /-- The least cutoff strictly beyond an integer factor. -/
 def cofinalIntegerTailBound (s : ℤ) : ℕ := Nat.find (hcofinal s)
 
-local notation "B" s => cofinalIntegerTailBound c hcofinal s
+local notation "B" s:arg => cofinalIntegerTailBound c hcofinal s
 
 /-- The canonical bound lies strictly beyond the factor. -/
 theorem cofinalIntegerTailBound_spec (s : ℤ) : s < c (B s) :=
@@ -56,6 +56,7 @@ theorem cofinalIntegerTailBound_spec (s : ℤ) : s < c (B s) :=
 theorem cofinalIntegerTailBound_le (s : ℤ) (N : ℕ) (hs : s < c N) : B s ≤ N :=
   Nat.find_min' (hcofinal s) hs
 
+include hc in
 /-- A factor retained by a cutoff occurs before its canonical finite bound. -/
 theorem cofinalIntegerTailIndex_lt_bound (s : ℤ) (N : ℕ) (hs : c N ≤ s) : N < B s := by
   by_contra hn
@@ -74,9 +75,9 @@ def cofinalIntegerProductTailTower : ℕᵒᵖ ⥤ C where
 
 local notation "T" => cofinalIntegerProductTailTower A c hc
 local notation "P" => sequentialProduct T
-local notation "π" N => Pi.π (fun N : ℕ => T.obj (op N)) N
-local notation "μ" N s => integerProductTailCoordinate A (c N) s
-local notation "z" N s => π N ≫ μ N s
+local notation "π" N:arg => Pi.π (fun N : ℕ => T.obj (op N)) N
+local notation "μ" N:arg s:arg => integerProductTailCoordinate A (c N) s
+local notation "z" N:arg s:arg => π N ≫ μ N s
 local notation "D" => sequentialDifference T
 
 /-- The inverse row is a finite sum at each factor. -/
@@ -88,7 +89,7 @@ def cofinalIntegerProductTailInverseRow (N : ℕ) : P ⟶ T.obj (op N) :=
 def cofinalIntegerProductTailRoosInverse : P ⟶ P :=
   Pi.lift (cofinalIntegerProductTailInverseRow A c hc hcofinal)
 
-local notation "U" N => cofinalIntegerProductTailInverseRow A c hc hcofinal N
+local notation "U" N:arg => cofinalIntegerProductTailInverseRow A c hc hcofinal N
 local notation "I" => cofinalIntegerProductTailRoosInverse A c hc hcofinal
 
 /-- The inverse row has the canonical finite sum at every integer coordinate. -/
