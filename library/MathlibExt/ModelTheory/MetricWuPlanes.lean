@@ -654,16 +654,6 @@ theorem exists_inc_of_not_parallel {ℓ m : Ln} (h : ¬ S.Parallel ℓ m) :
 
 namespace IsMetricWuPlane
 
--- Two distinct points lie on at most one line.
-theorem line_eq (hS : S.IsMetricWuPlane) {A B : Pt} (hAB : A ≠ B) {ℓ m : Ln} (hAℓ : S.Inc A ℓ)
-    (hBℓ : S.Inc B ℓ) (hAm : S.Inc A m) (hBm : S.Inc B m) : ℓ = m :=
-  (hS.exists_unique_line A B hAB).unique ⟨hAℓ, hBℓ⟩ ⟨hAm, hBm⟩
-
--- Two distinct points lie on a line.
-theorem exists_line (hS : S.IsMetricWuPlane) {A B : Pt} (hAB : A ≠ B) :
-    ∃ ℓ : Ln, S.Inc A ℓ ∧ S.Inc B ℓ :=
-  (hS.exists_unique_line A B hAB).exists
-
 -- Through every point passes a line parallel to a given line.
 theorem exists_parallel (hS : S.IsMetricWuPlane) (ℓ : Ln) (P : Pt) :
     ∃ k : Ln, S.Inc P k ∧ S.Parallel k ℓ := by
@@ -722,12 +712,14 @@ private theorem Construction.facts (hS : S.IsMetricWuPlane) {A B C E D : Pt}
   have hEA : E ≠ A := fun e ↦ h.hEℓ (e ▸ h.hAℓ)
   have hEB : E ≠ B := fun e ↦ h.hEℓ (e ▸ h.hBℓ)
   have hkℓ : k ≠ ℓ := fun e ↦ h.hEℓ (e ▸ h.hEk)
-  have hBm : ¬ S.Inc B m := fun hBm ↦ h.hEℓ (hS.line_eq hAB h.hAm hBm h.hAℓ h.hBℓ ▸ h.hEm)
+  have hBm : ¬ S.Inc B m := fun hBm ↦
+    h.hEℓ ((hS.exists_unique_line _ _ hAB).unique ⟨h.hAm, hBm⟩ ⟨h.hAℓ, h.hBℓ⟩ ▸ h.hEm)
   have hDℓ : ¬ S.Inc D ℓ := h.hkℓ.not_inc_of_ne hkℓ h.hDk
   have hk'm : k' ≠ m := fun e ↦ hBm (e ▸ h.hBk')
   have hDE : D ≠ E := fun e ↦ h.hk'm.not_inc_of_ne hk'm h.hDk' (e ▸ h.hEm)
   have hDn : ¬ S.Inc D n := fun hDn ↦
-    h.hkℓ.not_inc_of_ne hkℓ (hS.line_eq hDE hDn h.hEn h.hDk h.hEk ▸ h.hBn) h.hBℓ
+    h.hkℓ.not_inc_of_ne hkℓ
+      ((hS.exists_unique_line _ _ hDE).unique ⟨hDn, h.hEn⟩ ⟨h.hDk, h.hEk⟩ ▸ h.hBn) h.hBℓ
   have hk''n : k'' ≠ n := fun e ↦ hDn (e ▸ h.hDk'')
   have hCB : C ≠ B := fun e ↦ h.hk''n.not_inc_of_ne hk''n (e ▸ h.hCk'') h.hBn
   have hk''ℓ : k'' ≠ ℓ := fun e ↦ hDℓ (e ▸ h.hDk'')
@@ -743,29 +735,31 @@ private theorem Construction.parallel (hS : S.IsMetricWuPlane) {A B C₁ C₂ E�
     S.Parallel p q := by
   obtain ⟨hE₁A, -, hk₁ℓ, -, hD₁ℓ, hD₁E₁, -, -, -, -⟩ := h₁.facts hS hAB
   obtain ⟨hE₂A, -, hk₂ℓ, -, hD₂ℓ, hD₂E₂, -, -, -, -⟩ := h₂.facts hS hAB
-  have hℓ : ℓ₂ = ℓ₁ := hS.line_eq hAB h₂.hAℓ h₂.hBℓ h₁.hAℓ h₁.hBℓ
+  have hℓ : ℓ₂ = ℓ₁ := (hS.exists_unique_line _ _ hAB).unique ⟨h₂.hAℓ, h₂.hBℓ⟩ ⟨h₁.hAℓ, h₁.hBℓ⟩
   subst hℓ
   have hE₁E₂ : E₁ ≠ E₂ := fun e ↦ hE (e ▸ h₁.hEk)
   have hk₁k₂ : k₁ ≠ k₂ := fun e ↦ hE (e ▸ h₂.hEk)
   have hD₁D₂ : D₁ ≠ D₂ := fun e ↦ hk₁k₂ (hS.parallel_eq h₁.hDk (e ▸ h₂.hDk) h₁.hkℓ h₂.hkℓ)
   by_cases hEm : S.Inc E₂ m₁
   · -- `E₂` on the line `AE₁`: then `p = AE₁` and `q` is the line through `B` parallel to it.
-    have hp : p = m₁ := hS.line_eq hE₁E₂ hE₁p hE₂p h₁.hEm hEm
-    have hm : m₂ = m₁ := hS.line_eq hE₂A.symm h₂.hAm h₂.hEm h₁.hAm hEm
+    have hp : p = m₁ := (hS.exists_unique_line _ _ hE₁E₂).unique ⟨hE₁p, hE₂p⟩ ⟨h₁.hEm, hEm⟩
+    have hm : m₂ = m₁ := (hS.exists_unique_line _ _ hE₂A.symm).unique ⟨h₂.hAm, h₂.hEm⟩ ⟨h₁.hAm, hEm⟩
     have hk' : k₂' = k₁' := hS.parallel_eq h₂.hBk' h₁.hBk' (hm ▸ h₂.hk'm) h₁.hk'm
-    have hq : q = k₁' := hS.line_eq hD₁D₂ hD₁q hD₂q h₁.hDk' (hk' ▸ h₂.hDk')
+    have hq : q = k₁' :=
+      (hS.exists_unique_line _ _ hD₁D₂).unique ⟨hD₁q, hD₂q⟩ ⟨h₁.hDk', hk' ▸ h₂.hDk'⟩
     rw [hp, hq]
     exact h₁.hk'm.symm
   · -- Otherwise (De-2) applies to the triangles `A E₁ E₂` and `B D₁ D₂`.
     have hAE₁E₂ : ¬ S.Collinear A E₁ E₂ := by
       rintro ⟨L, hAL, hE₁L, hE₂L⟩
-      exact hEm (hS.line_eq hE₁A.symm hAL hE₁L h₁.hAm h₁.hEm ▸ hE₂L)
+      exact hEm ((hS.exists_unique_line _ _ hE₁A.symm).unique ⟨hAL, hE₁L⟩ ⟨h₁.hAm, h₁.hEm⟩ ▸ hE₂L)
     have hBD₁D₂ : ¬ S.Collinear B D₁ D₂ := by
       rintro ⟨L, hBL, hD₁L, hD₂L⟩
       have hBD₁ : B ≠ D₁ := fun e ↦ hD₁ℓ (e ▸ h₁.hBℓ)
       have hBD₂ : B ≠ D₂ := fun e ↦ hD₂ℓ (e ▸ h₂.hBℓ)
-      have hL : L = k₁' := hS.line_eq hBD₁ hBL hD₁L h₁.hBk' h₁.hDk'
-      have hk' : k₁' = k₂' := hS.line_eq hBD₂ h₁.hBk' (hL ▸ hD₂L) h₂.hBk' h₂.hDk'
+      have hL : L = k₁' := (hS.exists_unique_line _ _ hBD₁).unique ⟨hBL, hD₁L⟩ ⟨h₁.hBk', h₁.hDk'⟩
+      have hk' : k₁' = k₂' :=
+        (hS.exists_unique_line _ _ hBD₂).unique ⟨h₁.hBk', hL ▸ hD₂L⟩ ⟨h₂.hBk', h₂.hDk'⟩
       have hk'm₂ : S.Parallel k₁' m₂ := hk' ▸ h₂.hk'm
       have hm : m₁ = m₂ := (hS.parallel_trans h₁.hk'm.symm hk'm₂).eq_of_inc h₁.hAm h₂.hAm
       exact hEm (hm ▸ h₂.hEm)
@@ -783,37 +777,39 @@ private theorem Construction.eq (hS : S.IsMetricWuPlane) {A B C₁ C₂ E₁ D�
     (h₂ : Construction S A B C₂ E₂ D₂ ℓ₂ k₂ m₂ k₂' n₂ k₂'') (hE : ¬ S.Inc E₂ k₁) : C₁ = C₂ := by
   obtain ⟨-, hE₁B, hk₁ℓ, -, hD₁ℓ, hD₁E₁, -, hC₁B, -, -⟩ := h₁.facts hS hAB
   obtain ⟨-, hE₂B, hk₂ℓ, -, hD₂ℓ, hD₂E₂, -, -, hk₂''ℓ, -⟩ := h₂.facts hS hAB
-  have hℓ : ℓ₂ = ℓ₁ := hS.line_eq hAB h₂.hAℓ h₂.hBℓ h₁.hAℓ h₁.hBℓ
+  have hℓ : ℓ₂ = ℓ₁ := (hS.exists_unique_line _ _ hAB).unique ⟨h₂.hAℓ, h₂.hBℓ⟩ ⟨h₁.hAℓ, h₁.hBℓ⟩
   subst hℓ
   have hE₁E₂ : E₁ ≠ E₂ := fun e ↦ hE (e ▸ h₁.hEk)
   have hk₁k₂ : k₁ ≠ k₂ := fun e ↦ hE (e ▸ h₂.hEk)
   have hD₁D₂ : D₁ ≠ D₂ := fun e ↦ hk₁k₂ (hS.parallel_eq h₁.hDk (e ▸ h₂.hDk) h₁.hkℓ h₂.hkℓ)
-  obtain ⟨p, hE₁p, hE₂p⟩ := hS.exists_line hE₁E₂
-  obtain ⟨q, hD₁q, hD₂q⟩ := hS.exists_line hD₁D₂
+  obtain ⟨p, hE₁p, hE₂p⟩ := (hS.exists_unique_line _ _ hE₁E₂).exists
+  obtain ⟨q, hD₁q, hD₂q⟩ := (hS.exists_unique_line _ _ hD₁D₂).exists
   have hpq : S.Parallel p q := h₁.parallel hS hAB h₂ hE hE₁p hE₂p hD₁q hD₂q
   -- It suffices that `C₁` lies on the line `k₂''` through `D₂` parallel to `E₂B`.
   suffices hC₁ : S.Inc C₁ k₂'' by
     by_contra hC
-    exact hk₂''ℓ (hS.line_eq hC hC₁ h₂.hCk'' h₁.hCℓ h₂.hCℓ)
+    exact hk₂''ℓ ((hS.exists_unique_line _ _ hC).unique ⟨hC₁, h₂.hCk''⟩ ⟨h₁.hCℓ, h₂.hCℓ⟩)
   by_cases hEn : S.Inc E₂ n₁
   · -- `E₂` on the line `E₁B`: then `D₂` is on the line `k₁''` through `D₁` parallel to it.
-    have hn : n₂ = n₁ := hS.line_eq hE₂B h₂.hEn h₂.hBn hEn h₁.hBn
-    have hp : p = n₁ := hS.line_eq hE₁E₂ hE₁p hE₂p h₁.hEn hEn
+    have hn : n₂ = n₁ := (hS.exists_unique_line _ _ hE₂B).unique ⟨h₂.hEn, h₂.hBn⟩ ⟨hEn, h₁.hBn⟩
+    have hp : p = n₁ := (hS.exists_unique_line _ _ hE₁E₂).unique ⟨hE₁p, hE₂p⟩ ⟨h₁.hEn, hEn⟩
     have hq : q = k₁'' := hS.parallel_eq hD₁q h₁.hDk'' (hp ▸ hpq.symm) h₁.hk''n
     have hk'' : k₂'' = k₁'' :=
       hS.parallel_eq h₂.hDk'' (hq ▸ hD₂q) (hn ▸ h₂.hk''n) h₁.hk''n
     exact hk'' ▸ h₁.hCk''
   · -- Otherwise (De-2) applies to the triangles `E₁ B E₂` and `D₁ C₁ D₂`.
     have hC₁D₂ : C₁ ≠ D₂ := fun e ↦ hD₂ℓ (e ▸ h₁.hCℓ)
-    obtain ⟨r, hC₁r, hD₂r⟩ := hS.exists_line hC₁D₂
+    obtain ⟨r, hC₁r, hD₂r⟩ := (hS.exists_unique_line _ _ hC₁D₂).exists
     have hE₁BE₂ : ¬ S.Collinear E₁ B E₂ := by
       rintro ⟨L, hE₁L, hBL, hE₂L⟩
-      exact hEn (hS.line_eq hE₁B hE₁L hBL h₁.hEn h₁.hBn ▸ hE₂L)
+      exact hEn ((hS.exists_unique_line _ _ hE₁B).unique ⟨hE₁L, hBL⟩ ⟨h₁.hEn, h₁.hBn⟩ ▸ hE₂L)
     have hD₁C₁D₂ : ¬ S.Collinear D₁ C₁ D₂ := by
       rintro ⟨L, hD₁L, hC₁L, hD₂L⟩
       have hD₁C₁ : D₁ ≠ C₁ := fun e ↦ hD₁ℓ (e ▸ h₁.hCℓ)
-      have hL : L = k₁'' := hS.line_eq hD₁C₁ hD₁L hC₁L h₁.hDk'' h₁.hCk''
-      have hq : q = k₁'' := hS.line_eq hD₁D₂ hD₁q hD₂q h₁.hDk'' (hL ▸ hD₂L)
+      have hL : L = k₁'' :=
+        (hS.exists_unique_line _ _ hD₁C₁).unique ⟨hD₁L, hC₁L⟩ ⟨h₁.hDk'', h₁.hCk''⟩
+      have hq : q = k₁'' :=
+        (hS.exists_unique_line _ _ hD₁D₂).unique ⟨hD₁q, hD₂q⟩ ⟨h₁.hDk'', hL ▸ hD₂L⟩
       have hpn : S.Parallel p n₁ := hS.parallel_trans hpq (hq ▸ h₁.hk''n)
       exact hEn (hpn.eq_of_inc hE₁p h₁.hEn ▸ hE₂p)
     have hn₂r : S.Parallel n₂ r := hS.desargues_two E₁ B E₂ D₁ C₁ D₂ n₂ p n₁ r q k₁'' k₁ ℓ₂ k₂
@@ -832,11 +828,11 @@ private theorem exists_construction (hS : S.IsMetricWuPlane) {A B E : Pt} {ℓ :
   have hAE : A ≠ E := fun e ↦ hEℓ (e ▸ hAℓ)
   have hEB : E ≠ B := fun e ↦ hEℓ (e ▸ hBℓ)
   obtain ⟨k, hEk, hkℓ⟩ := hS.exists_parallel ℓ E
-  obtain ⟨m, hAm, hEm⟩ := hS.exists_line hAE
+  obtain ⟨m, hAm, hEm⟩ := (hS.exists_unique_line _ _ hAE).exists
   obtain ⟨k', hBk', hk'm⟩ := hS.exists_parallel m B
   obtain ⟨D, hDk, hDk'⟩ := exists_inc_of_not_parallel (S := S) (ℓ := k) (m := k') fun hkk' ↦
     hEℓ ((hS.parallel_trans (hS.parallel_trans hkℓ.symm hkk') hk'm).eq_of_inc hAℓ hAm ▸ hEm)
-  obtain ⟨n, hEn, hBn⟩ := hS.exists_line hEB
+  obtain ⟨n, hEn, hBn⟩ := (hS.exists_unique_line _ _ hEB).exists
   obtain ⟨k'', hDk'', hk''n⟩ := hS.exists_parallel n D
   obtain ⟨C, hCℓ, hCk''⟩ := exists_inc_of_not_parallel (S := S) (ℓ := ℓ) (m := k'') fun hℓk'' ↦
     hEℓ ((hS.parallel_trans hℓk'' hk''n).eq_of_inc hBℓ hBn ▸ hEn)
@@ -854,7 +850,7 @@ private theorem Construction.exists_point (hS : S.IsMetricWuPlane) {A B C E D : 
     hBm ((hS.parallel_trans hmk'' h.hk''n).eq_of_inc h.hEm h.hEn ▸ h.hBn)
   have hABD : ¬ S.Collinear A B D := by
     rintro ⟨L, hAL, hBL, hDL⟩
-    exact hDℓ (hS.line_eq hAB hAL hBL h.hAℓ h.hBℓ ▸ hDL)
+    exact hDℓ ((hS.exists_unique_line _ _ hAB).unique ⟨hAL, hBL⟩ ⟨h.hAℓ, h.hBℓ⟩ ▸ hDL)
   have hDm : ¬ S.Inc D m := h.hk'm.not_inc_of_ne hk'm h.hDk'
   have step₁ : S.InfLinesStep m B D A E := ⟨h.hEm, k, ℓ, h.hDk, h.hEk, h.hAℓ, h.hBℓ, h.hkℓ⟩
   have step₂ : S.InfLinesStep m B D E X := ⟨hXm, k'', n, h.hDk'', hXk'', h.hEn, h.hBn, h.hk''n⟩
@@ -873,8 +869,9 @@ private theorem Construction.exists_point (hS : S.IsMetricWuPlane) {A B C E D : 
     · exact step₂
     · exact hXA ▸ step₁
   refine ⟨X, fun hXℓ ↦ ?_, fun hXk ↦ ?_⟩
-  · exact h.hEℓ (hS.line_eq hXA hXℓ h.hAℓ hXm h.hAm ▸ h.hEm)
-  · exact h.hkℓ.not_inc_of_ne hkℓ (hS.line_eq hEX.symm hXk h.hEk hXm h.hEm ▸ h.hAm) h.hAℓ
+  · exact h.hEℓ ((hS.exists_unique_line _ _ hXA).unique ⟨hXℓ, h.hAℓ⟩ ⟨hXm, h.hAm⟩ ▸ h.hEm)
+  · exact h.hkℓ.not_inc_of_ne hkℓ
+      ((hS.exists_unique_line _ _ hEX.symm).unique ⟨hXk, h.hEk⟩ ⟨hXm, h.hEm⟩ ▸ h.hAm) h.hAℓ
 
 end IsMetricWuPlane
 
@@ -914,7 +911,7 @@ theorem WuStructure.IsMetricWuPlane.isSymmetricPoint_unique {Pt Ln : Type*}
     obtain ⟨C₃, D₃, k₃, m₃, k₃', n₃, k₃'', h₃⟩ :=
       WuStructure.IsMetricWuPlane.exists_construction hS h₁.hAℓ h₁.hBℓ hXℓ
     have hk : k₂ = k₁ := hS.parallel_eq h₂.hEk hE
-      (hS.line_eq hAB h₂.hAℓ h₂.hBℓ h₁.hAℓ h₁.hBℓ ▸ h₂.hkℓ) h₁.hkℓ
+      ((hS.exists_unique_line _ _ hAB).unique ⟨h₂.hAℓ, h₂.hBℓ⟩ ⟨h₁.hAℓ, h₁.hBℓ⟩ ▸ h₂.hkℓ) h₁.hkℓ
     exact (h₁.eq hS hAB h₃ hXk).trans (h₂.eq hS hAB h₃ (hk ▸ hXk)).symm
   · exact h₁.eq hS hAB h₂ hE
 
