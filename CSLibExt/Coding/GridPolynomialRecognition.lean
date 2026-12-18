@@ -183,10 +183,10 @@ public noncomputable def recognize (r : ℕ) (g : (σ → F) → F) : Option (Mv
   if (interpolate g).totalDegree ≤ r then some (interpolate g) else none
 
 /-- **Recognition is sound and complete at every cutoff.** For a finite field $F$, a finite
-variable set $σ$, any full table $g$ and any natural $r$, the recognizer succeeds exactly
-when $g$ belongs to the order-$r$ Reed–Muller code, namely when any polynomial of total degree
-at most $r$ induces $g$. On success it returns the unique reduced representative; on failure
-there is no such polynomial, even among those with individual degrees at least $|F|$.
+variable set $σ$, any full table $g$ and any natural $r$, the recognizer returns
+`some (interpolate g)` exactly when $g$ belongs to the order-$r$ Reed–Muller code, that is,
+when some polynomial of total degree at most $r$ induces $g$, and returns `none` exactly when
+no polynomial of total degree at most $r$ induces $g$, whatever its individual degrees.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
