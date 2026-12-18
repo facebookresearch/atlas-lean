@@ -56,3 +56,9 @@ Iterating gives $f_4^n(h(\theta))=h(2^n\theta)$. This is a **semiconjugacy from 
 **Exceptions are part of the example.** The angles $1/3$ and $2/3$ form a doubling two-cycle, yet both project to the *fixed* point $3/4$. A dyadic angle eventually doubles to zero; for instance $1/4$ projects to the orbit $1/2\mapsto1\mapsto0\mapsto0$. In binary digits doubling acts as the [one-sided shift](../../ergodic-theory/mixing/shift.md); use the terminating expansion for dyadics, which have two names. Rational angles have finite orbits because only finitely many residues occur at a fixed denominator, hence are [eventually periodic](../../topological-symbolic-dynamics/eventually-periodic-sequences/of-finite-orbit.md). Chaos is a property of this map on this space, **not** the assertion that every orbit is irregular or dense.
 
 **Hand in:** the two multipliers at the positive fixed point, the two-step multiplier of the alternating pair, the commuting identity at four, and one exceptional orbit. Mark which conclusions come from algebra and which ones your plot merely illustrates. These are claims about deterministic maps, not evidence that a measured population follows the recurrence.
+
+## Period three in the logistic family
+
+- [An explicit logistic three-cycle at four](an-explicit-logistic-three-cycle-at-four.md)
+- [First three-cycle of the logistic family](first-three-cycle-of-the-logistic-family.md)
+- [All least periods from the logistic three-cycle threshold](all-least-periods-above-the-logistic-threshold.md)
