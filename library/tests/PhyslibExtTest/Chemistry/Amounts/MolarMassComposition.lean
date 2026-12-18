@@ -437,7 +437,6 @@ end PhyslibExtTest.Chemistry.Amounts
 #print axioms Chemistry.Amounts.clearDenominators
 #print axioms Chemistry.Amounts.empiricalFormula
 #print axioms Chemistry.Amounts.commonDenominator_pos
-#print axioms Chemistry.Amounts.den_dvd_commonDenominator
 #print axioms Chemistry.Amounts.clearDenominators_cast
 #print axioms Chemistry.Amounts.exists_clearDenominators_ne_zero
 #print axioms Chemistry.Amounts.gcd_empiricalFormula

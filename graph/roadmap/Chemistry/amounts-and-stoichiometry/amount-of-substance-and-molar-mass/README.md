@@ -42,7 +42,7 @@
 - [Clearing the denominators of nonnegative mole ratios](clear-denominators.md)
 - [Empirical formula of nonnegative mole ratios](empirical-formula.md)
 - [The common denominator is positive](common-denominator-pos.md)
-- [Each denominator divides the common denominator](den-dvd-common-denominator.md)
+- [Each value divides the least common multiple of a finite set](den-dvd-common-denominator.md)
 - [Clearing denominators multiplies by the common denominator](clear-denominators-cast.md)
 - [Clearing denominators of nonzero ratios leaves a nonzero entry](exists-clear-denominators-ne-zero.md)
 - [The empirical formula is primitive](gcd-empirical-formula.md)
