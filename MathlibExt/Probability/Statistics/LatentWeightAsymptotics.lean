@@ -35,8 +35,10 @@ bootstrap of `√n (λ̂*_n - λ̂_n)` is consistent for almost every sequence o
 ## Main results
 
 * `latentWeight_empiricalDistribution_asymptotics`: the limit law of `√n (λ̂_n - λ)`, its
-  normality when the minimizers are unique, and then the almost sure consistency of the
+  normality when the minimizers are unique, and then the almost sure weak consistency of the
   bootstrap.
+* `latentWeight_bootstrap_cdf_of_variance_zero`: in the zero-variance case the sampling and
+  bootstrap CDFs coincide at every sample size, including at zero, the jump of the limit CDF.
 
 ## Proof
 
@@ -361,6 +363,66 @@ private theorem sum_weights_mul_limitCoeff
   have hmem : a ∈ orbitMinimizers P z := ha ▸ mem_singleton_self a
   rw [ha, Finset.sum_singleton, (mem_orbitMinimizers.1 hmem).2]
 
+private theorem latentWeight_eq_of_support_of_const_coeff (Q : StdSimplex ℝ (ι → 𝒳))
+    (hU : ∀ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, #(orbitMinimizers P z) = 1)
+    (hQ : ∀ x, P.weights x = 0 → Q.weights x = 0) {c : ℝ}
+    (hc : ∀ x, P.weights x ≠ 0 → limitCoeff P x = c) :
+    latentWeight (exchangeableDistributions ι 𝒳) Q = c := by
+  rw [(latentWeight_exchangeableDistributions Q).1]
+  calc
+    _ = ∑ x, Q.weights x * limitCoeff P x := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      let z := coordOrbit x
+      have hz := coordOrbit_nonempty x
+      have := hz.to_subtype
+      have hxz : x ∈ z := self_mem_coordOrbit x
+      change (⨅ y : z, Q.weights y) = Q.weights x * limitCoeff P x
+      by_cases h0 : (⨅ y : z, P.weights y) = 0
+      · obtain ⟨a, ha⟩ := exists_eq_ciInf_of_finite (f := fun y : z => P.weights y)
+        have hQa : Q.weights a = 0 := hQ a (ha.trans h0)
+        have hminQ : (⨅ y : z, Q.weights y) = 0 :=
+          le_antisymm ((ciInf_le (Finite.bddBelow_range _) a).trans hQa.le)
+            (le_ciInf fun y => Q.weights_nonneg y)
+        by_cases hx : x ∈ orbitMinimizers P z
+        · rw [hminQ, hQ x ((mem_orbitMinimizers.1 hx).2.trans h0), zero_mul]
+        · have hcx : limitCoeff P x = 0 := by
+            change (if x ∈ orbitMinimizers P z then (#z : ℝ) else 0) = 0
+            simp [hx]
+          simp [hminQ, hcx]
+      · obtain ⟨a, ha⟩ := Finset.card_eq_one.1 (hU z (mem_image.2 ⟨x, mem_univ _, rfl⟩))
+        have haMin : a ∈ orbitMinimizers P z := ha ▸ mem_singleton_self a
+        have haz : a ∈ z := orbitMinimizers_subset P z haMin
+        have hP (y : z) : P.weights y ≠ 0 := by
+          intro hy
+          exact h0 (le_antisymm ((ciInf_le (Finite.bddBelow_range _) y).trans hy.le)
+            (le_ciInf fun b => P.weights_nonneg b))
+        have hac : limitCoeff P a = (#z : ℝ) := by
+          have heq : coordOrbit a = z := mem_coordOrbit_iff_coordOrbit_eq.1 haz
+          simp [limitCoeff, heq, haMin]
+        have hyEq (y : z) : y.val = a := by
+          by_contra hy
+          have hyMin : (y : ι → 𝒳) ∉ orbitMinimizers P z := by simpa [ha] using hy
+          have heq : coordOrbit (y : ι → 𝒳) = z := mem_coordOrbit_iff_coordOrbit_eq.1 y.2
+          have hyc : limitCoeff P y = 0 := by simp [limitCoeff, heq, hyMin]
+          have hc0 : c = 0 := (hc y (hP y)).symm.trans hyc
+          have hz0 : (0 : ℝ) < #z := by exact_mod_cast hz.card_pos
+          exact hz0.ne' (hac.symm.trans ((hc a (hP ⟨a, haz⟩)).trans hc0))
+        have hxa : x = a := hyEq ⟨x, hxz⟩
+        have hzx : z = {x} := by
+          ext y
+          simp only [mem_singleton]
+          exact ⟨fun hy => (hyEq ⟨y, hy⟩).trans hxa.symm, fun hy => hy.symm ▸ hxz⟩
+        have hxc : limitCoeff P x = 1 := by rw [hxa, hac, hzx]; simp
+        rw [hxc, mul_one]
+        exact le_antisymm (ciInf_le (Finite.bddBelow_range fun y : z => Q.weights y) ⟨x, hxz⟩)
+          (le_ciInf fun y => by rw [show (y : ι → 𝒳) = x from (hyEq y).trans hxa.symm])
+    _ = ∑ x, Q.weights x * c := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      by_cases hx : P.weights x = 0
+      · simp [hQ x hx]
+      · rw [hc x hx]
+    _ = c := by rw [← Finset.sum_mul, Q.total_of_fintype, one_mul]
+
 end Coeff
 
 /-! ### Laws of functions of a discrete observation -/
@@ -605,6 +667,104 @@ theorem latentWeight_empiricalDistribution_asymptotics (P : StdSimplex ℝ (ι �
               rw [← Bootstrap.map_world_bootstrapMeasure]
         _ = (Bootstrap.world fun i => X' i ω).map (S n ∘ R) := Measure.map_map (hS n) hR
         _ = (Bootstrap.world fun i => X' i ω).map (S n) := by rw [hSR n]
+
+private theorem measureReal_le_eq_of_ae_zero {β : Type*} [MeasurableSpace β]
+    (ν : Measure β) [IsProbabilityMeasure ν] {Y : β → ℝ} (hY : ∀ᵐ ω ∂ν, Y ω = 0) (t : ℝ) :
+    ν.real {ω | Y ω ≤ t} = if 0 ≤ t then 1 else 0 := by
+  have hset : {ω | Y ω ≤ t} =ᵐ[ν] {ω : β | (0 : ℝ) ≤ t} := by
+    filter_upwards [hY] with ω hω
+    simp [hω]
+  rw [measureReal_congr hset]
+  split_ifs with ht <;> simp [ht]
+
+/-- When every coordinate-permutation orbit has a unique minimizer and the asymptotic
+variance of the plug-in exchangeable weight is zero, the centered, scaled statistic and its
+conditional bootstrap counterpart are both zero almost surely at every sample size.
+Consequently, for almost every original sample, their distribution functions both equal
+`1` at and above zero and `0` below zero, including at the jump. The observations have
+common finite law `P`; independence is not needed for this exact degenerate case.
+
+Source: A. Pearson and M. E. Lladser, *On contamination of symbolic datasets*,
+Corollaries 4.2 and 4.5, https://arxiv.org/abs/2002.05592. This finite-sample identity
+is derived here for the zero-variance case of the pointwise CDF statement. -/
+theorem latentWeight_bootstrap_cdf_of_variance_zero (P : StdSimplex ℝ (ι → 𝒳))
+    (X : ℕ → Ω → ι → 𝒳) (hlaw : ∀ a, μ.real {ω | X 0 ω = a} = P.weights a)
+    (hident : ∀ n, IdentDistrib (X n) (X 0) μ μ)
+    (hU : ∀ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, #(orbitMinimizers P z) = 1)
+    (hV : (∑ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit,
+        (#z : ℝ) ^ 2 * (⨅ y : z, P.weights y)) -
+      latentWeight (exchangeableDistributions ι 𝒳) P ^ 2 = 0) :
+    let ℰ := exchangeableDistributions ι 𝒳
+    ∀ᵐ ω ∂μ, ∀ (n : ℕ) (t : ℝ),
+      (bootstrapMeasure (fun k => X k ω)).real {y | √(n : ℝ) *
+        (latentWeight ℰ (empiricalDistribution (y n) n) -
+          latentWeight ℰ (empiricalDistribution (fun k => X k ω) n)) ≤ t} =
+        (if 0 ≤ t then 1 else 0) ∧
+      μ.real {ω' | √(n : ℝ) *
+        (latentWeight ℰ (empiricalDistribution (fun k => X k ω') n) - latentWeight ℰ P) ≤ t} =
+        (if 0 ≤ t then 1 else 0) := by
+  intro ℰ
+  let weight := latentWeight ℰ P
+  let f : Ω → ℝ := fun ω => limitCoeff P (X 0 ω)
+  have hX₀ := (hident 0).aemeasurable_fst
+  have hsum1 : ∑ a, P.weights a * limitCoeff P a = weight := by
+    have hs := sum_weights_mul_limitCoeff hU (g := id) rfl
+    simp only [id] at hs
+    change (∑ a, P.weights a * limitCoeff P a) =
+      latentWeight (exchangeableDistributions ι 𝒳) P
+    rw [hs, (latentWeight_exchangeableDistributions P).2.1]
+    exact Finset.sum_congr rfl fun z _ => mul_comm _ _
+  have hsum2 := sum_weights_mul_limitCoeff hU (g := fun r => r ^ 2) (by simp)
+  have hfMean : ∫ ω, f ω ∂μ = weight := by
+    rw [show (∫ ω, f ω ∂μ) = ∫ ω, limitCoeff P (X 0 ω) ∂μ from rfl]
+    rw [integral_comp_eq_sum_of_measureReal_preimage hX₀ hlaw (fun a => limitCoeff P a), hsum1]
+  have hfVar : Var[f; μ] = 0 := by
+    change Var[fun ω => limitCoeff P (X 0 ω); μ] = 0
+    rw [variance_comp_eq_sum hX₀ hlaw (fun a => limitCoeff P a), hsum1, hsum2]
+    simpa only [mul_comm (⨅ y : _, _), weight, ℰ] using hV
+  have hfConst : ∀ᵐ ω ∂μ, f ω = weight :=
+    hfMean ▸ ae_eq_integral_of_variance_eq_zero
+      (memLp_comp_of_discrete hX₀ fun a => limitCoeff P a) hfVar
+  have hc (a : ι → 𝒳) (ha : P.weights a ≠ 0) : limitCoeff P a = weight := by
+    by_contra hne
+    have hs : {ω | X 0 ω = a} ⊆ {ω | f ω ≠ weight} := by
+      intro ω hω
+      change limitCoeff P (X 0 ω) ≠ weight
+      exact hω.symm ▸ hne
+    exact ha ((hlaw a).symm.trans ((measureReal_eq_zero_iff (measure_ne_top μ _)).2
+      (measure_mono_null hs (ae_iff.1 hfConst))))
+  have hsample : ∀ᵐ ω ∂μ, ∀ k, P.weights (X k ω) ≠ 0 := by
+    refine ae_all_iff.2 fun k => ?_
+    have havoid : ∀ᵐ ω ∂μ, ∀ a, P.weights a = 0 → X k ω ≠ a := ae_all_iff.2 fun a => by
+      by_cases ha : P.weights a = 0
+      · refine (ae_iff.2 ?_).mono fun ω hω _ => hω
+        simp only [not_not]
+        change μ (X k ⁻¹' {a}) = 0
+        rw [(hident k).measure_mem_eq (measurableSet_singleton a)]
+        exact (measureReal_eq_zero_iff (measure_ne_top μ _)).1 ((hlaw a).trans ha)
+      · exact ae_of_all _ fun _ ha' => (ha ha').elim
+    filter_upwards [havoid] with ω hw hzero
+    exact hw _ hzero rfl
+  have hweight (x : ℕ → ι → 𝒳) (hx : ∀ k, P.weights (x k) ≠ 0) (n : ℕ) :
+      latentWeight ℰ (empiricalDistribution x n) = weight := by
+    apply latentWeight_eq_of_support_of_const_coeff _ hU _ hc
+    intro a ha
+    have hne (k : ℕ) : x k ≠ a := fun hk => hx k (hk.symm ▸ ha)
+    simp [empiricalDistribution, hne]
+  filter_upwards [hsample] with ω hω n t
+  let x : ℕ → ι → 𝒳 := fun k => X k ω
+  have he : ∀ᵐ a ∂empiricalLaw x (max n 1), P.weights a ≠ 0 := by
+    rw [empiricalLaw, ae_map_iff measurable_from_nat.aemeasurable .of_discrete]
+    exact ae_of_all _ hω
+  have hrow : ∀ᵐ y ∂bootstrapMeasure x, ∀ k, P.weights (y n k) ≠ 0 :=
+    ae_all_iff.2 fun k => (measurePreserving_bootstrap_coord x n k).quasiMeasurePreserving.ae he
+  constructor
+  · apply measureReal_le_eq_of_ae_zero
+    filter_upwards [hrow] with y hy
+    rw [hweight (y n) hy n, hweight x hω n, sub_self, mul_zero]
+  · apply measureReal_le_eq_of_ae_zero
+    filter_upwards [hsample] with ω' hω'
+    rw [hweight (fun k => X k ω') hω' n, sub_self, mul_zero]
 
 end Asymptotics
 
