@@ -11,3 +11,7 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Local basin convergence of Wirtinger flow for Gaussian phase retrieval](wirtinger-flow-local-basin-convergence.md)
 - [Gerchberg–Saxton alternating projections and error-reduction monotonicity](gerchberg-saxton-alternating-projections.md)
 - [Local linear convergence of alternating projections for Gaussian phase retrieval](alternating-projections-local-linear-convergence.md)
+- [Trace comparison for positive semidefinite Gaussian measurements](phaselift-gaussian-trace-comparison.md)
+- [Real Gaussian PhaseLift certificate for a fixed signal](phaselift-fixed-signal-gaussian-certificate.md)
+- [Real Gaussian PhaseLift certificates simultaneously for all directions](phaselift-uniform-gaussian-certificates.md)
+- [A deterministic PhaseLift matrix error bound from a dual certificate](phaselift-certificate-matrix-error-bound.md)
