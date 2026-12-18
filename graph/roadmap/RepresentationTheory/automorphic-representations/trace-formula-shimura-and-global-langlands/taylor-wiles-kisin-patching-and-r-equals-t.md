@@ -16,7 +16,11 @@ Let $\mathcal{S}$ be a deformation problem specifying local conditions at a fini
 
 ## Expansion
 
-Break into: (1) Mazur's universal deformation ring $R_{\mathcal{S}}$ and tangent-space computation via Galois cohomology $H^1_{\mathcal{S}}(G_{\mathbb{Q}}, \mathrm{ad}^0 \bar{\rho})$; (2) existence of Taylor–Wiles auxiliary prime sets $Q_n$ via the Chebotarev density theorem and Poitou–Tate duality balancing global $H^1$ against dual Selmer $H^1_{\mathcal{S}^\perp}(G_{\mathbb{Q}}, \mathrm{ad}^0 \bar{\rho}(1))$; (3) Diamond–Fujiwara–Kisin ultrafilter / inverse-limit patching on a Taylor–Wiles patching datum producing $S_\infty \to R_\infty \to \mathrm{End}_{S_\infty}(M_\infty)$; (4) Auslander–Buchsbaum depth argument showing $M_\infty$ is maximal Cohen–Macaulay (hence supported on unions of irreducible components of $\mathrm{Spec} R_\infty$); and (5) specialization modulo the augmentation ideal $\mathfrak{a} \subset S_\infty$ to deduce $(R_{\mathcal{S}})^{\mathrm{red}} \cong \mathbb{T}_{\mathcal{S}}$.
+1. **Global deformation theory.** The relative generator bound computes the framed tangent contribution with trivial local restrictions. Establish Mazur's representability for the global deformation problem $\mathcal S$ and identify the unframed fixed-determinant tangent space with $H^1_{\mathcal S}(G_{\mathbb Q},\operatorname{ad}^0\bar\rho)$ for the specified local conditions.
+2. **Auxiliary primes.** Wiles's formula supplies the Selmer dimension balance. Use Poitou–Tate duality and Chebotarev to construct $Q_n$ for every $n\ge1$, with $q\equiv1\pmod{p^n}$ and distinct residual Frobenius eigenvalues for each $q\in Q_n$. Show how restrictions at these primes control the dual Selmer group $H^1_{\mathcal S^\perp}(G_{\mathbb Q},\operatorname{ad}^0\bar\rho(1))$.
+3. **Patching.** Starting from the patching datum and its levels, give the Diamond–Fujiwara–Kisin inverse-limit or ultrafilter construction of $S_\infty\to R_\infty\to\operatorname{End}_{S_\infty}(M_\infty)$. Establish the power series description of $R_\infty$ over the local deformation ring, the freeness of $M_\infty$ over $S_\infty$, and compatibility with the finite-level maps.
+4. **Depth and support.** The full-depth lemma identifies the support as a union of components once the depth bound is known. Establish that bound from the patched module's freeness and the dimension count for $R_\infty$. In an argument using Auslander–Buchsbaum, specify the ring over which finite projective dimension is established; it cannot be assumed over a singular patched ring.
+5. **Augmentation and the Hecke comparison.** Identify the quotients by the augmentation ideal $\mathfrak a\subset S_\infty$ with the original deformation ring and Hecke module, and establish near faithfulness on the components being compared. The quotient lemma then preserves near faithfulness under specialization. Identify the kernel of the action with the kernel of the map to the Hecke algebra and justify the reduced comparison $(R_{\mathcal S})^{\mathrm{red}}\cong\mathbb T_{\mathcal S}$ on those components.
 
 ## Depends on
 
@@ -27,9 +31,14 @@ Break into: (1) Mazur's universal deformation ring $R_{\mathcal{S}}$ and tangent
 
 ## Proof depends on
 
+
 - [Taylor–Wiles patching datum](../../../NumberTheory/modular-forms-q-series/modular-forms/taylor-wiles-patching/patching-datum.md), for the patched ring $R_\infty$ and patched module $M_\infty$
 - [Level of a Taylor–Wiles patching datum](../../../NumberTheory/modular-forms-q-series/modular-forms/taylor-wiles-patching/patching-level.md), for the diamond-operator freeness at each level $n$
 - [Eichler–Shimura congruence relation and isomorphism for modular curves](eichler-shimura-congruence-relation.md), for constructing the modular Hecke module $M_{Q_n}$
+- [Relative generators for a framed global deformation ring](framed-deformation-generator-bound.md)
+- [Wiles's formula for Selmer groups](../../../NumberTheory/algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/greenberg-wiles-formula.md)
+- [Full depth forces support on irreducible components](full-depth-module-support.md)
+- [Near faithfulness survives specialization](nearly-faithful-module-quotient.md)
 
 ## Sources
 

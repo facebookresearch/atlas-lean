@@ -14,3 +14,7 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Potential automorphy theorem for regular algebraic polarized Galois representations](potential-automorphy-theorem.md)
 - [Global Langlands correspondence for GLᵣ over function fields (Drinfeld, L. Lafforgue)](laurent-lafforgue-global-langlands-glr-function-fields.md)
 - [Vincent Lafforgue's automorphic-to-Galois correspondence for reductive groups over function fields](vincent-lafforgue-automorphic-to-galois-function-fields.md)
+- [Relative generators for a framed global deformation ring](framed-deformation-generator-bound.md)
+- [Nearly faithful module](nearly-faithful-module.md)
+- [Near faithfulness survives specialization](nearly-faithful-module-quotient.md)
+- [Full depth forces support on irreducible components](full-depth-module-support.md)
