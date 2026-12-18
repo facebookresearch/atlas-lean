@@ -157,14 +157,18 @@ private def negativeCoefficientIso : T ≅ T :=
         inv := -(𝟙 (T.obj X))
         hom_inv_id := by simp
         inv_hom_id := by simp })
-    (by intro X Y f; simp)
+    (by
+      intro X Y f
+      change T.map f ≫ (-(𝟙 (T.obj Y))) = (-(𝟙 (T.obj X))) ≫ T.map f
+      rw [Preadditive.comp_neg, Preadditive.neg_comp,
+        Category.comp_id, Category.id_comp])
 
 private def αNeg : T ≅ T ⋙ B := negativeCoefficientIso ≪≫ α
 
 private theorem negative_coefficient_component :
     αNeg.hom.app V = -(𝟙 (T.obj V)) := by
   change -(𝟙 (T.obj V)) ≫ 𝟙 (T.obj V) = -(𝟙 (T.obj V))
-  exact Category.comp_id _
+  exact Category.comp_id (-(𝟙 (T.obj V)) : T.obj V ⟶ T.obj V)
 
 private theorem negative_coefficient_value :
     (αNeg.hom.app V).hom (ULift.up (3 : ℤ)) =
