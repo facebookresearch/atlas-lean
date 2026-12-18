@@ -8,20 +8,7 @@ $$
 P = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad Q = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix} .
 $$
 
-The monoid morphism $\{a, b\}^* \to \mathrm{SL}(2, \mathbb{Z})$ with $a \mapsto P$ and $b \mapsto Q$ is injective, and its image is the set of matrices in $\mathrm{SL}(2, \mathbb{Z})$ whose four entries are natural numbers. Consequently a word equation over $\{a, b\}$ in unknowns $x_1, \dots, x_n$ has a solution exactly when the system of polynomial equations obtained by replacing each $x_i$ by a matrix of four unknowns ranging over $\mathbb{N}$ with determinant $1$ and equating the four entries of the two products has a solution.
-
-## Depends on
-
-- [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
-- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Right multiplication by $P$ adds the first column to the second, and by $Q$ the second column to the first; so a product ending in $P$ has its second column dominating its first entrywise, and a product ending in $Q$ has its first column dominating its second. Let $M = \begin{pmatrix} p & q \\ r & s \end{pmatrix}$ have natural entries, $ps - qr = 1$ and $M \neq I$. If neither column dominated the other, then either $p > q$ and $s > r$, which gives $ps \ge (q + 1)(r + 1)$, hence $1 = ps - qr \ge q + r + 1$, so $q = r = 0$, $p = s = 1$ and $M = I$; or $p < q$ and $s < r$, which gives $ps < qr$, impossible. Both columns cannot dominate, since then $p = q$ and $r = s$ and the determinant is $0$. So exactly one column dominates, say the second; then $M P^{-1} = \begin{pmatrix} p & q - p \\ r & s - r \end{pmatrix}$ again has natural entries and determinant $1$, and its entry sum is smaller by $p + r \ge 1$. By induction on the entry sum, every such matrix is a product of $P$ and $Q$, and the product is unique because its last factor is determined by which column dominates. This gives the description of the image and injectivity.
+The [monoid morphism](../unimodular-hom.md) $\{a, b\}^* \to \mathrm{SL}(2, \mathbb{Z})$ with $a \mapsto P$ and $b \mapsto Q$ is injective, and its image is the set of matrices in $\mathrm{SL}(2, \mathbb{Z})$ whose four entries are natural numbers. Consequently, for every set $V$ of unknowns, a [word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md) over $\{a, b\}$ with unknowns in $V$ [has a solution](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md) (an assignment of a word over $\{a, b\}$ to each unknown that makes the two sides equal) exactly when the [system of polynomial equations](../word-eq-system.md) obtained by replacing each unknown $x$ by a matrix $\alpha_x$ of four unknowns ranging over $\mathbb{N}$, requiring $\det \alpha_x = 1$ for every $x \in V$, and equating the four entries of the two products has a solution.
 
 ## Sources
 
