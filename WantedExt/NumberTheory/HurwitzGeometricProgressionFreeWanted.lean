@@ -18,6 +18,7 @@ public import Mathlib.Data.Nat.Totient
 public import MathlibExt.NumberTheory.HurwitzQuaternionGreedy
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeQuaternionGreedyNeNormPreimage
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeCardHurwitzNormEq
+public import MathlibExt.NumberTheory.HurwitzNormSqNotUnitMulSq
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeSSupUpperDensityHurwitzGpFreeBounds
 
 /-!
@@ -239,24 +240,6 @@ public theorem_wanted quaternionGreedy_squarefree_norm_and_lowerDensity
     (∀ q ∈ 𝐇, (∃ n : ℕ, Squarefree n ∧ Quaternion.normSq q = (n : ℚ)) → q ∈ Gq) ∧
       60 / (7 * Real.pi ^ 2 * ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 3) ≤
         Filter.liminf (fun N : ℕ => ρ Gq N) Filter.atTop
-
-/-- **Hurwitz quaternions of square norm that are not a unit times a square.** A Hurwitz
-quaternion is a quaternion whose four rational coordinates are either all integers or all halves
-of odd integers; its norm is the sum of the squares of its coordinates, and a Hurwitz unit is a
-Hurwitz quaternion of norm $1$. Let $r$ be a positive integer that is not a sum of three squares
-of integers, or that is divisible by an odd integer greater than $24$. Then some Hurwitz
-quaternion $Q$ of norm $r^2$ cannot be written as $Q = UR^2$ with $U$ a Hurwitz unit and $R$ a
-Hurwitz quaternion of norm $r$. If $r$ is not a sum of three squares of integers, then $Q = r$,
-viewed as a quaternion with zero imaginary part, is such a quaternion.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Proposition 20. -/
-public theorem_wanted exists_hurwitz_norm_sq_not_unit_mul_sq (r : ℕ) (hr : 0 < r)
-    (h : (¬ ∃ a b c : ℕ, r = a ^ 2 + b ^ 2 + c ^ 2) ∨ ∃ m : ℕ, Odd m ∧ 24 < m ∧ m ∣ r) :
-    (∃ Q ∈ 𝐇, Quaternion.normSq Q = ((r ^ 2 : ℕ) : ℚ) ∧ ¬ IsUnitMulSq Q r) ∧
-      ((¬ ∃ a b c : ℕ, r = a ^ 2 + b ^ 2 + c ^ 2) →
-        ¬ IsUnitMulSq ((r : ℚ) : Quaternion ℚ) r)
 
 end
 
