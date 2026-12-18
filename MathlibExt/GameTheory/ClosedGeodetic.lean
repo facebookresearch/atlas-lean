@@ -250,10 +250,11 @@ private lemma arc_legal {n : ℕ} [NeZero n] (hn : 3 ≤ n) {S : Finset (Fin n)}
     rw [chart hn a, chart hn a, chart hn a]
     exact outside (hs i hi) (hs j hj) hshort h (x - a).isLt
 
-/-- **Three short gaps cover the full cycle.**
+-- Under these hypotheses no vertex is left uncovered, so no move is legal.
+/-- **Three short gaps give a cycle position of nimber zero.**
 In a finite simple cycle of order $n\ge3$, suppose the selected set contains $a,b,x$, with
 clockwise offsets $d$ and $e$ of $b$ and $x$ from $a$. If $d\le n/2$, $e\ge n/2$, and
-$e-d\le n/2$, there is no uncovered point and the position has nimber zero.
+$e-d\le n/2$, then the position has nimber zero.
 
 Source: Dailly, Gahlawat and Myint, [*The Closed Geodetic Game*](https://arxiv.org/abs/2409.20505v3), August 4, 2026, §4, Theorem 14 and Proposition 15 (terminal replies); the three-gap criterion is proved here. -/
 theorem cycle_filled {n : ℕ} [NeZero n] (hn : 3 ≤ n) {S : Finset (Fin n)} {a b x : Fin n}
@@ -333,9 +334,10 @@ theorem cycle_arc {n : ℕ} [NeZero n] (hn : 3 ≤ n) (S : Finset (Fin n)) (a b 
 termination_by n - cw a b
 decreasing_by have h : cw u v < n := (v - u).isLt; omega
 
-/-- **Antipodal selections end play immediately.**
-In a simple cycle of order $n\ge3$, if two selected vertices are exactly half a turn apart,
-their two equally short paths cover every vertex. Any position containing them has value zero.
+-- The two equally short paths between antipodal vertices cover every vertex, so no move is left.
+/-- **An antipodal selected pair gives a cycle position of nimber zero.**
+In a simple cycle of order $n\ge3$, if two selected vertices are exactly half a turn apart
+(the clockwise offset of one from the other is $n/2$), then the position has nimber zero.
 
 Source: Dailly, Gahlawat and Myint, [*The Closed Geodetic Game*](https://arxiv.org/abs/2409.20505v3), August 4, 2026, §4, Theorem 14 and Proposition 15 (even cycles). -/
 theorem antipodal {n : ℕ} [NeZero n] (hn : 3 ≤ n) (S : Finset (Fin n)) {a x : Fin n}
