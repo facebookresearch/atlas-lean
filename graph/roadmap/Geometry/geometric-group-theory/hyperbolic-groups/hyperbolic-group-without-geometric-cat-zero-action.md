@@ -10,7 +10,7 @@ This library's maintainers checked the cited formal development independently on
 
 ## Depends on
 
-- [CAT(0) four-point condition](../../../Geometry/metric-geometry/cat-0-spaces/is-cat0-four-point.md)
+- [CAT(0) four-point condition](../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-cat0-four-point.md)
 - [Word-hyperbolic groups](is-hyperbolic.md)
 
 ## Sources
