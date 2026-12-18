@@ -14,11 +14,11 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for FLOW SHOP F|p_ij=1;prec|Cmax membership in NP
 
-Concrete instances exercise feasible schedules with precedence arcs, tight precedence-sensitive
-negative instances, empty job lists with zero bound and large machine counts, malformed inputs
-(zero machines, non-unit lengths, mismatched row sizes, out-of-range arcs, cycles, and
-undecodable bitstrings), noncanonical binary payloads, and bounded verification extracted from
-`unitFlowShopPrecedenceMakespan_mem_NP`.
+Concrete instances exercise a feasible schedule with a precedence arc, a tight,
+precedence-sensitive negative instance, empty job lists with zero bound and large machine counts,
+malformed inputs (zero machines, non-unit lengths, mismatched row sizes, out-of-range arcs,
+cycles, and undecodable bitstrings), a noncanonical binary payload, and bounded verification
+extracted from `unitFlowShopPrecedenceMakespan_mem_NP`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.UnitFlowShopPrecedenceMakespan.Membership

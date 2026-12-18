@@ -491,16 +491,10 @@ private def normList : List Bool → List Bool :=
 
 private theorem polyNormList : IsPolyTime normList := polyBlocks _ _ _
 
-private theorem delimit_eq_flatMap (p : List Bool) :
-    delimit p = p.flatMap (fun b => [true, b]) ++ [false] := by
-  induction p with
-  | nil => rfl
-  | cons b p ih => simp [delimit, ih]
-
 private theorem normList_delimit (p r : List Bool) :
     normList (delimit p ++ r) = delimit (normalizeNat p) ++ normList r := by
   unfold normList
-  rw [blocks_frame, List.nil_append, delimit_eq_flatMap]
+  rw [blocks_frame, List.nil_append, Cslib.Complexity.DenseSAT.Converter.delimit_eq]
   unfold normalizeNat
   split_ifs with h <;> simp
 
