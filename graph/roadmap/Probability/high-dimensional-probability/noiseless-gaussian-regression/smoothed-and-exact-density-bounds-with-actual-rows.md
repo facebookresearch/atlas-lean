@@ -20,7 +20,7 @@ Adjoin $r$ independent fresh Gaussian rows $Z$ and set $G=(X,Z)$, $Y=GS$. Write 
 ## Proof depends on
 
 - [Row information of an actual message is at most its entropy](row-information-at-most-message-entropy.md)
-- [Absolute continuity of the actual-row observation law](actual-row-observation-absolute-continuity.md)
+- [Absolute continuity of labels given the actual rows and message](conditional-actual-row-label-law.md)
 - [Almost-sure exact-density limit of selected cube averages with actual rows](actual-row-exact-density-limit.md)
 - [Logarithmic bound on smoothed selected densities with actual rows](actual-row-smoothed-logarithmic-bound.md)
 - [Logarithmic integral bounds pass to almost-everywhere limits](logarithmic-bound-under-almost-everywhere-limits.md)
