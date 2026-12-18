@@ -17,8 +17,7 @@ open Cslib.SeparatingWordsWanted Cslib.SeparatingWords
 /-- The automaton over `Fin 2` whose state is the last letter read, accepting the letter `a`. -/
 def lastLetter (a : Fin 2) : DFA (Fin 2) (Fin 2) := ⟨fun _ b => b, a, {a}⟩
 
-/-- An automaton with at most one state accepts both one-letter words `[0]` and `[1]` or
-neither. -/
+/-- A binary DFA with at most one state that accepts `[0]` also accepts `[1]`. -/
 theorem not_separates_of_card_le_one {Q : Type} [Fintype Q] (hQ : Fintype.card Q ≤ 1)
     (M : DFA (Fin 2) Q) (h0 : [0] ∈ M.accepts) : [1] ∈ M.accepts := by
   have := Fintype.card_le_one_iff_subsingleton.mp hQ
