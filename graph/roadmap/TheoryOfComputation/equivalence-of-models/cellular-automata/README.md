@@ -35,7 +35,7 @@ The group conventions specialize to the lattice model below.
 - [The Game of Life is computationally universal](the-game-of-life-is-computationally-universal.md)
 - [Rule 110 is computationally universal](rule-110-is-computationally-universal.md)
 - [Communication-bounded cellular automata](communication-bounded-cellular-automata/README.md)
-- [Conjugacy of cellular automata is undecidable](conjugacy-of-cellular-automata-is-undecidable.md)
+- [Conjugacy problems for cellular automata](conjugacy-problems/README.md)
 - [Equality of stochastic cellular automata is undecidable in dimension two and higher](equality-of-stochastic-cellular-automata.md)
 - [Freezing and convergent cellular automata](freezing-and-convergent-cellular-automata/README.md)
 - [Whether a periodic configuration has a periodic preimage under the Game of Life is Σ⁰₁-complete](whether-a-periodic-configuration-has-a-periodic.md)
