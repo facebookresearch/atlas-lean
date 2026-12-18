@@ -4,7 +4,9 @@ A *dynamic rank/select dictionary* (dynamic fully indexable dictionary) maintain
 
 ## Depends on
 
-- [Information-theoretic space bound and redundancy of a dictionary](../../hashing/stable-and-tiny-pointer-hash-tables/information-theoretic-space-and-redundancy.md)
+- [Information-theoretic lower bound for dictionaries](../../hashing/stable-and-tiny-pointer-hash-tables/info-bound-le.md)
+- [Information-theoretic space bound of a dictionary](../../hashing/stable-and-tiny-pointer-hash-tables/information-theoretic-space-and-redundancy.md)
+- [Redundancy of a dictionary](../../hashing/stable-and-tiny-pointer-hash-tables/redundancy.md)
 
 ## Sources
 
