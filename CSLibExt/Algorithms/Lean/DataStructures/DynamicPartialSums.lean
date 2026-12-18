@@ -25,6 +25,8 @@ of `G` is encoded in `Nat.clog 2 (Fintype.card G)` bits, the least `δ` with `|G
 
 * [M. Pătraşcu and E. D. Demaine, *Logarithmic Lower Bounds in the Cell-Probe Model*
   (§2.1, p. 3; §5.2, p. 10; §6.1–6.2, pp. 14–16)][patrascu2005logarithmic]
+* [M. L. Fredman and M. E. Saks, *The Cell Probe Complexity of Dynamic Data Structures*
+  (STOC 1989, pp. 345–354)][fredman1989cellprobe] (not read; unverified)
 -/
 
 @[expose] public section
@@ -54,7 +56,10 @@ Source: [M. Pătraşcu and E. D. Demaine, *Logarithmic Lower Bounds in the Cell-
 to represent an update argument (§2.1); for the problem over an arbitrary group (§5.2); and
 for a non-abelian group, the symmetric group, whose partial sums compose the entries in index
 order (§6.1–6.2). The source does not state the initial contents of the array; the all-zero
-start is a convention of this definition. -/
+start is a convention of this definition. Also: [M. L. Fredman and M. E. Saks, *The Cell Probe
+Complexity of Dynamic Data Structures* (STOC 1989, pp. 345–354)][fredman1989cellprobe]
+(not read; unverified), for the partial-sums problem over a group, in the cell-probe and
+group models. -/
 def dynamicPartialSums (G : Type u) [AddGroup G] [Fintype G] (n : ℕ) :
     ℕ × (Fin n → G) × ((Fin n → G) → Fin n × G → Fin n → G) × ((Fin n → G) → Fin n → G) :=
   (Nat.clog 2 (Fintype.card G), 0, fun A u => Function.update A u.1 u.2,
