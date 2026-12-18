@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.PropertyTesting.DenseGraphModel
+import Mathlib.Combinatorics.SimpleGraph.Clique
+import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Probability.ProbabilityMassFunction.Monad
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -27,6 +29,18 @@ def noGraphs : GraphProperty where
   graphs _ := ∅
   iso_mem _ h := h
 
+/-- The property of edgeless graphs. -/
+def edgeless : GraphProperty where
+  graphs _ := {⊥}
+  iso_mem := by
+    rintro n G H ⟨e⟩ hG
+    rw [Set.mem_singleton_iff] at hG ⊢
+    subst hG
+    ext u v
+    simp only [SimpleGraph.bot_adj, iff_false]
+    intro h
+    simpa using (e.symm.map_adj_iff (v := u) (w := v)).mpr h
+
 /-- Triangle-free graphs form a graph property. -/
 def triangleFree : GraphProperty where
   graphs _ := {G | G.CliqueFree 3}
@@ -43,6 +57,25 @@ example : editDist (⊥ : SimpleGraph (Fin 3)) ⊤ = 3 := by
     ← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset,
     SimpleGraph.card_edgeFinset_top_eq_card_choose_two]
   rfl
+
+-- The threshold is strict: the complete graph on two vertices is at edit distance `1` from the
+-- edgeless graph, which equals `ε n ^ 2` for `ε = 1 / 4` and `n = 2`, so it is not `1 / 4`-far
+-- from the edgeless property. Counting ordered pairs would give distance `2` and make it far.
+example : editDist (⊤ : SimpleGraph (Fin 2)) ⊥ = 1 := by
+  classical
+  rw [editDist, SimpleGraph.edgeSet_bot, ← Set.bot_eq_empty, symmDiff_bot,
+    ← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset,
+    SimpleGraph.card_edgeFinset_top_eq_card_choose_two]
+  rfl
+
+example : ¬ IsFar edgeless (1 / 4) (⊤ : SimpleGraph (Fin 2)) := by
+  classical
+  intro h
+  have := h ⊥ rfl
+  rw [editDist, SimpleGraph.edgeSet_bot, ← Set.bot_eq_empty, symmDiff_bot,
+    ← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset,
+    SimpleGraph.card_edgeFinset_top_eq_card_choose_two] at this
+  norm_num at this
 
 -- When the property has no graph on `n` vertices, every graph on `n` vertices is far from it.
 example (P : GraphProperty) (ε : ℝ) {n : ℕ} (h : P.graphs n = ∅) (G : SimpleGraph (Fin n)) :

@@ -81,10 +81,11 @@ noncomputable def editDist {n : ℕ} (G H : SimpleGraph (Fin n)) : ℕ :=
   (symmDiff G.edgeSet H.edgeSet).ncard
 
 /-- A simple graph $G$ on the vertex set $\{0, \dots, n - 1\}$ is **$\varepsilon$-far** from a
-graph property $\Pi$ when every graph $H \in \Pi_n$ differs from $G$ in more than
+graph property $\Pi$ when every graph $H \in \Pi_n$ differs from $G$ in strictly more than
 $\varepsilon n^2$ unordered vertex pairs: $\varepsilon n^2 < \operatorname{dist}(G, H)$ for
 the edit distance $\operatorname{dist}$ (the number of edge insertions and deletions turning
-$G$ into $H$). Here $\varepsilon$ is any real number.
+$G$ into $H$); edit distance exactly $\varepsilon n^2$ is not enough. Here $\varepsilon$ is
+any real number.
 
 Degenerate cases: when $\Pi_n$ is empty, every graph on $n$ vertices is $\varepsilon$-far
 from $\Pi$; for $n = 0$, the empty graph is $\varepsilon$-far from $\Pi$ exactly when $\Pi_0$
