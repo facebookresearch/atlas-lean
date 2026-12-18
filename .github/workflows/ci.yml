@@ -646,10 +646,10 @@ jobs:
           specs=(
             .github/workflows/ci.yml lean-toolchain lakefile.toml lake-manifest.json
             scripts ':(exclude,glob)scripts/**/*.json' ':(exclude,glob)scripts/**/*.jsonl'
-            MathlibExt/AlgebraicGeometry/ProjHomExtBasicOpen.lean
-            MathlibExt/AlgebraicGeometry/SeparatedOpenCover.lean
-            MathlibExtTest/AlgebraicGeometry/ProjHomExtBasicOpen.lean
-            MathlibExtTest/AlgebraicGeometry/SeparatedOpenCover.lean
+            library/MathlibExt/AlgebraicGeometry/ProjHomExtBasicOpen.lean
+            library/MathlibExt/AlgebraicGeometry/SeparatedOpenCover.lean
+            library/tests/MathlibExtTest/AlgebraicGeometry/ProjHomExtBasicOpen.lean
+            library/tests/MathlibExtTest/AlgebraicGeometry/SeparatedOpenCover.lean
           )
           # Any failure leaves no fingerprint, so the tests run.
           digest="$({
@@ -831,8 +831,8 @@ jobs:
           skip() { echo "::notice title=work lists skipped::$1"; exit 0; }
           # What the work lists read: the graph, with the files of it kept in scripts/ (sync_wiki.py's GRAPH_FILES and
           # GRAPH_FOLDERS), the v2 libraries and their pins, AutoformBot, their scripts and this file.
-          inputs=(graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl
-                  scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains WantedExt
+          inputs=(graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl scripts/card-moves.d
+                  library/MathlibExt library/CSLibExt library/PhyslibExt library/Domains library/WantedExt
                   lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph
                   scripts/checks/list_v2_modules.sh .github/workflows/ci.yml)
           # The last published job list's commit and that commit's date, read without a token.
@@ -963,8 +963,8 @@ jobs:
           key: work-lists-dump-${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu'
             }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml',
             'scripts/graph/dump_v2_dependencies.lean', 'scripts/checks/list_v2_modules.sh', 'build/mathlib-names.txt',
-            'MathlibExt/**/*.lean', 'CSLibExt/**/*.lean', 'PhyslibExt/**/*.lean', 'Domains/**/*.lean',
-            'WantedExt/**/*.lean') }}
+            'library/MathlibExt/**/*.lean', 'library/CSLibExt/**/*.lean', 'library/PhyslibExt/**/*.lean',
+            'library/Domains/**/*.lean', 'library/WantedExt/**/*.lean') }}
 
       # Its peak memory and time, as a notice anyone can read: what decides whether the standard runner will do.
       - name: Dump the declarations' dependencies
