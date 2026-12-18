@@ -9,3 +9,7 @@
 ## Levi geometry of real hypersurfaces
 
 - [Complex lines in a hypersurface with indefinite Levi form](complex-lines-in-a-hypersurface-with-indefinite-levi-form.md)
+
+## Tangential types under maps
+
+- [Holomorphic maps preserve the two hypersurface tangent types](holomorphic-maps-preserve-hypersurface-tangent-types.md)
