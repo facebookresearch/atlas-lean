@@ -41,11 +41,11 @@ means of their first two values.
 By both reflections of `δ` (`higherANumberDelta_reflection`), `δ₀(k) = δ₀(T p - d + k)` for
 `1 ≤ k ≤ d - 1`. Hence the two sums of `δ₀` together run over `1 ≤ k ≤ T p`, the last term
 `δ₀(T p)` being `0`, and Proposition 2 (`higherANumberDeltaZero_average`) gives
-`F_y(1) + F_y(2) = c`. The average digit is `(p - 1)/2`, so both sides of Proposition 6 are
+`F_y(1) + F_y(2) = c`. The average digit is `(p - 1)/2`, so both terms of Proposition 6 are
 `(1/4)(1 - 1/p)(1 - 1/T)`.
 
 For the δ sums, `γ = τ + (p - 1) r / d` differs from `τ` by a natural number, so it has the same
-denominator, and Proposition 5 applies at both. Their difference is the sum over
+denominator, and Proposition 5 applies at both. The difference of the two is the sum over
 `⌊p ^ n/γ⌋ < i ≤ ⌊p ^ n/τ⌋`, Proposition 6 removes the linear term of `τ`, and the difference of
 the two periodic remainders repeats with period `lcm(L_{τ⁻¹}, L_{γ⁻¹})` from `D_{γ⁻¹}` on, since
 `D_{τ⁻¹} = 0`. Nothing uses `r ≥ 1`.
