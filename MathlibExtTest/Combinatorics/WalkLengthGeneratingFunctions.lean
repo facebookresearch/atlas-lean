@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.WalkLengthGeneratingFunctions
-import Mathlib.Tactic.FinCases
 
 /-!
 # Tests for `MathlibExt.Combinatorics.WalkLengthGeneratingFunctions`
@@ -19,7 +18,7 @@ import Mathlib.Tactic.FinCases
    $G = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$ over $\mathbb{Z}$, verifying all six
    transfer-matrix identities, the nonzero walk count $[z^4] F_{00} = 5$, and the nonzero
    characteristic determinant coefficient $[z^2] \det(I - z G) = -1$.
-2. Genuine negative boundary test (`test_boundary_plus_sign_denominator_not_inverse`):
+2. Negative boundary test (`test_boundary_plus_sign_denominator_not_inverse`):
    replaces the transfer denominator $I - z G$ with the wrong-sign matrix $I + z G$ on the same
    Fibonacci matrix $G$ and shows $(I + z G) \cdot \mathrm{walkGenMatrix}(G) \ne I$.
 -/
