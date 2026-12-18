@@ -104,7 +104,9 @@ private theorem sum_pick (as : List ℕ) (w : List Bool) :
       cases w <;> simp
     · cases w <;> simp
 
-/-- A mask cut into blocks as long as the blocks of numbers selects block by block. -/
+/-- For blocks of numbers and a mask cut into blocks of the same lengths, the flattened mask is as
+long as the flattened numbers, and the sum it selects is the sum of the sums selected block by
+block. -/
 private theorem sum_pick_flatten : ∀ (D : List (List ℕ)) (V : List (List Bool)),
     V.length = D.length → (∀ c < D.length, (V.getD c []).length = (D.getD c []).length) →
       V.flatten.length = D.flatten.length ∧ (pick D.flatten V.flatten).sum =
@@ -147,7 +149,8 @@ private theorem sum_le_sum_pick {as : List ℕ} {w : List Bool} {l : List ℕ} (
 private def indicator (n : ℕ) (l : List ℕ) : List Bool :=
   (List.range n).map fun j => decide (j ∈ l)
 
-/-- The mask of a duplicate-free list of positions selects exactly the numbers there. -/
+/-- The mask of a duplicate-free list of positions below the length selects exactly the numbers at
+those positions. -/
 private theorem sum_pick_indicator {as : List ℕ} {l : List ℕ} (hl : l.Nodup)
     (hlt : ∀ j ∈ l, j < as.length) :
     (pick as (indicator as.length l)).sum = (l.map fun j => as.getD j 0).sum := by
@@ -402,7 +405,9 @@ private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := FacilityLocationInstance) q.1).isSome &&
     (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
 
-/-! ### The raw check reads the decoded instance -/
+/-! ### The raw check reads the decoded instance
+
+Sibling membership proofs that read framed lists may carry the same decoding glue. -/
 
 private theorem decode_list_iff {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α} :
     bitDecode r = some as ↔ ∃ bs : List (List Bool), r = (bs.map delimit).flatten ∧
@@ -613,7 +618,7 @@ private theorem length_encode_table (V : List (List Bool)) (n : ℕ) (h : ∀ v 
     ring
 
 /-- **The certificate is short.** On an encoding `x` of a well-formed instance, the certificate of
-a plan within the budget has at most `8 (|x| + 1)` bits. -/
+any lists `assign` and `used` has at most `8 (|x| + 1)` bits. -/
 private theorem length_certificateOf_le {x : List Bool} {i : FacilityLocationInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) (assign used : List ℕ) :
     (bitEncode (certificateOf i assign used)).length ≤ 8 * (x.length + 1) := by
