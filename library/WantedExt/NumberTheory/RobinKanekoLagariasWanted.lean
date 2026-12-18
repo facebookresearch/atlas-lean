@@ -89,24 +89,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd (k : ℕ) (hk : 1 ≤ k) 
     (ArithmeticFunction.sigma 1 (2 ^ k * n) : ℝ) <
       exp eulerMascheroniConstant * (2 ^ k * n : ℕ) * log (log (2 ^ k * n : ℕ))
 
-/-- **Robin's inequality for $2n$ with $n \ge 620$ odd and for primorials above $30$.** Let
-$\sigma(N)$ denote the sum of the divisors of $N$ and $\gamma$ the Euler–Mascheroni constant. For
-every odd natural number $n \ge 620$, Robin's inequality
-$\sigma(2n) < e^{\gamma} \cdot 2n \log \log (2n)$ holds. For every natural number $m$ whose
-primorial $m\# = \prod_{p \le m,\ p \text{ prime}} p$ exceeds $30$, Robin's inequality
-$\sigma(m\#) < e^{\gamma} \, m\# \log \log (m\#)$ holds.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Corollary 2
-(`integers-2026-A86-cor-2`). -/
-public theorem_wanted robin_inequality_two_mul_odd_and_primorial :
-    (∀ n : ℕ, Odd n → 620 ≤ n →
-      (ArithmeticFunction.sigma 1 (2 * n) : ℝ) <
-        exp eulerMascheroniConstant * (2 * n : ℕ) * log (log (2 * n : ℕ))) ∧
-    ∀ m : ℕ, 30 < primorial m →
-      (ArithmeticFunction.sigma 1 (primorial m) : ℝ) <
-        exp eulerMascheroniConstant * primorial m * log (log (primorial m))
-
 /-- **Robin's inequality for $2^k n > 5040$ with $n$ odd under a bound on $k$, and for $21$-free
 $n > 5040$.** Let $\sigma(N)$ denote the sum of the divisors of $N$ and $\gamma$ the
 Euler–Mascheroni constant, and let $C = 10^{10^{13.11485}}$. First, let $k \ge 1$ be such that
@@ -193,7 +175,6 @@ public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul (j : �
         exp eulerMascheroniConstant *
           log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
             log (Nat.nth Nat.Prime (j - 1)))
-
 
 end
 
