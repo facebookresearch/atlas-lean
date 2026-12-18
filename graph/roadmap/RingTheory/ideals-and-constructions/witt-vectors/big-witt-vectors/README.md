@@ -1,6 +1,10 @@
 # Restriction and power-series addition for big Witt vectors
 
 Restriction discards coordinates, while Verschiebung places them at multiples of a chosen index. The power-series model describes the additive group of a big Witt ring: adding Witt vectors corresponds to multiplying series.
+- [Big Witt ghost coordinates determine the vector over a torsion-free ring](ghost-injectivity.md)
+- [Verschiebung shifts and scales the ghost components](verschiebung-ghost-formula.md)
+- [Every pair of big Witt vectors is a polynomial specialization](polynomial-specialization-of-witt-pairs.md)
+- [Verschiebung commutes with maps of coefficient rings](verschiebung-coefficient-naturality.md)
 
 ## Changing the index set
 

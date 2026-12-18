@@ -8,17 +8,20 @@ The map $V_n$ is a homomorphism for Witt addition.
 
 ## Depends on
 
+
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
 
 ## Proof depends on
 
+
 - [Torsion-free abelian group](../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
-
-## Expansion
-
-The proof needs the big ghost map, its injectivity over torsion-free rings, and passage from a torsion-free polynomial ring to a general coefficient ring.
+- [Big Witt ghost coordinates determine the vector over a torsion-free ring](ghost-injectivity.md)
+- [Verschiebung shifts and scales the ghost components](verschiebung-ghost-formula.md)
+- [Every pair of big Witt vectors is a polynomial specialization](polynomial-specialization-of-witt-pairs.md)
+- [Verschiebung commutes with maps of coefficient rings](verschiebung-coefficient-naturality.md)
 
 ## Sources
 
