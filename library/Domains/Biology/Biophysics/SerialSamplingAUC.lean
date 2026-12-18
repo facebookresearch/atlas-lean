@@ -6,17 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+
 module
 
-public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
 
-@[expose] public section
+/-!
+# The serial-sampling estimator of the area to infinity
+
+This file constructs `serialSamplingAUC`, the serial-sampling estimator of the area under the mean
+concentration curve to infinity: the estimated terminal rate, the sample estimate, absent where the
+rate vanishes, and the population area, present when the terminal log measurements are integrable
+and the population rate is positive.
+
+The estimated rate is independent of the vector of early sample means because the two are
+functions of disjoint groups of the jointly independent measurements. The tail term of the
+population area is the integral of `μ_K * exp (-λ * (s - t_K))` over `s > t_K`.
+-/
+
+@[expose] public noncomputable section
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators
 
 namespace WantedExt.Biology.Biophysics.SerialSamplingAUC
 
@@ -62,7 +76,7 @@ independence only for the trapezoidal sum $\sum_{j\le K}w_j\bar x_j$ (“Area Es
 source does not prove the tail-integral identity. Its theoretical area (1) uses
 $\mu_{\hat\lambda}=-\sum_{j>K}u_j\ln\mu_j$ from (10); the population output here uses
 $\lambda=-\sum_{j>K}u_j\mathbb E[y_{ij}]$ instead, as the page does. -/
-public def_wanted serialSamplingAUC {Ω : Type*} [MeasurableSpace Ω] {J : ℕ}
+def serialSamplingAUC {Ω : Type*} [MeasurableSpace Ω] {J : ℕ}
     (K : Fin J) (_hK : 0 < K.val) (_hTerminal : K.val + 2 < J)
     (t : Fin J → ℝ) (_hZero : t ⟨0, Nat.zero_lt_of_lt K.isLt⟩ = 0)
     (_hTimes : StrictMono t) (n : Fin J → ℕ) (hn : ∀ j, 0 < n j) (P : Measure Ω)
@@ -101,6 +115,64 @@ public def_wanted serialSamplingAUC {Ω : Type*} [MeasurableSpace Ω] {J : ℕ}
         (hasPopulation →
           population = some ((∑ j ∈ early, w j * μ j) + μ K / lambdaPop) ∧
           μ K / lambdaPop = ∫ s in Set.Ioi (t K), μ K * Real.exp (-lambdaPop * (s - t K))) ∧
-        (¬ hasPopulation → population = none) }
+        (¬ hasPopulation → population = none) } := by
+  intro early beforeK terminal prev w xBar y yBar tBar a u lambdaHat μ lambdaPop hasPopulation
+  classical
+  refine ⟨(lambdaHat,
+    fun ω ↦ if lambdaHat ω = 0 then none
+      else some ((∑ j ∈ early, w j * xBar j ω) + xBar K ω / lambdaHat ω),
+    if hasPopulation then some ((∑ j ∈ early, w j * μ j) + μ K / lambdaPop) else none), ?_⟩
+  refine ⟨rfl, ?_, fun ω h ↦ ite_eq_left h,
+    fun ω h ↦ ⟨ite_eq_right h, (ite_eq_right h).trans (congrArg some ?_)⟩,
+    fun h ↦ ⟨ite_eq_left h, ?_⟩, fun h ↦ ite_eq_right h⟩
+  · -- The early means and the estimated rate use disjoint groups of the independent measurements.
+    let S : Finset (Sigma fun j : Fin J => Fin (n j)) := Finset.univ.filter fun p ↦ p.1 ≤ K
+    let T : Finset (Sigma fun j : Fin J => Fin (n j)) := Finset.univ.filter fun p ↦ K < p.1
+    have hST : Disjoint S T := by
+      rw [Finset.disjoint_filter]
+      exact fun p _ h1 h2 ↦ absurd h2 (not_lt.2 h1)
+    have hS : ∀ (j : {j : Fin J // j ≤ K}) (i : Fin (n j.1)),
+        (⟨j.1, i⟩ : Sigma fun j : Fin J => Fin (n j)) ∈ S :=
+      fun j i ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, j.2⟩
+    have hT : ∀ (j : terminal) (i : Fin (n j.1)),
+        (⟨j.1, i⟩ : Sigma fun j : Fin J => Fin (n j)) ∈ T :=
+      fun j i ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 j.2).2⟩
+    have h0 := hIndependent.indepFun_finset₀ S T hST fun p ↦
+      (hVariance p.1 p.2).aestronglyMeasurable.aemeasurable
+    have hφ : Measurable fun (g : S → ℝ) (j : {j : Fin J // j ≤ K}) ↦
+        (∑ i : Fin (n j.1), g ⟨⟨j.1, i⟩, hS j i⟩) / (n j.1 : ℝ) :=
+      Measurable.of_eval fun j ↦
+        (Finset.measurable_sum (f := fun (i : Fin (n j.1)) (g : S → ℝ) ↦ g ⟨⟨j.1, i⟩, hS j i⟩)
+          Finset.univ fun i _ ↦ measurable_pi_apply _).div_const _
+    have hψ : Measurable fun g : T → ℝ ↦ -(∑ j ∈ terminal.attach, u j.1 *
+        ((∑ i : Fin (n j.1), (Real.log (g ⟨⟨j.1, i⟩, hT j i⟩) + c j.1)) / (n j.1 : ℝ))) := by
+      refine Measurable.neg (Finset.measurable_sum (f := fun (j : terminal) (g : T → ℝ) ↦ u j.1 *
+        ((∑ i : Fin (n j.1), (Real.log (g ⟨⟨j.1, i⟩, hT j i⟩) + c j.1)) / (n j.1 : ℝ))) _
+          fun j _ ↦ ?_)
+      refine Measurable.const_mul (Measurable.div_const ?_ _) _
+      exact Finset.measurable_sum (f := fun (i : Fin (n j.1)) (g : T → ℝ) ↦
+        Real.log (g ⟨⟨j.1, i⟩, hT j i⟩) + c j.1) _ fun i _ ↦
+          (Real.measurable_log.comp (measurable_pi_apply _)).add_const _
+    refine (h0.comp hφ hψ).congr (ae_of_all _ fun ω ↦ rfl) (ae_of_all _ fun ω ↦ ?_)
+    exact congrArg Neg.neg (Finset.sum_attach terminal fun j ↦ u j * yBar j ω)
+  · -- The two forms of the sample estimate.
+    have hE : early = insert K beforeK := by
+      ext j
+      simp only [early, beforeK, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+      exact le_iff_eq_or_lt
+    have hK : K ∉ beforeK := by simp [beforeK]
+    rw [hE, Finset.sum_insert hK]
+    ring
+  · -- The tail term is the integral of the exponential tail beyond the last early time.
+    have hl : 0 < lambdaPop := h.2
+    have hfun : (fun s ↦ μ K * Real.exp (-lambdaPop * (s - t K))) =
+        fun s ↦ μ K * Real.exp (lambdaPop * t K) * Real.exp (-lambdaPop * s) := by
+      funext s
+      rw [mul_assoc, ← Real.exp_add]
+      congr 2
+      ring
+    rw [hfun, integral_const_mul, integral_exp_mul_Ioi (neg_lt_zero.2 hl), neg_div_neg_eq,
+      mul_div_assoc', mul_assoc, ← Real.exp_add,
+      show lambdaPop * t K + -lambdaPop * t K = 0 by ring, Real.exp_zero, mul_one]
 
 end WantedExt.Biology.Biophysics.SerialSamplingAUC
