@@ -29,15 +29,17 @@ private lemma quotientLimit (d : ℝ) : Tendsto (fun t => (1-exp (-t*d))/t) (�
 Let $a_i$ be real coefficients with summable squares and $d_i$ natural-number degrees.
 Damp each coefficient by $e^{-td_i}$ for $t>0$. The difference from its original value,
 divided by $t$, converges in square-sum norm exactly when $(d_i a_i)$ is square summable;
-it then converges to that family alone. Positive-time damping sends every square-summable
-family into this domain. This statement is in coefficient space, not physical Gaussian space.
+it then converges to that family alone. For every $s>0$ the damped family
+$(e^{-sd_i}a_i)$ meets this criterion: $(d_i e^{-sd_i}a_i)$ is square summable. This statement
+is in coefficient space, not physical Gaussian space.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.18(a,c), p. 373, which asks about the Gaussian noise
 generator domain and smoothing. The coefficient-space equivalence and uniqueness of the
 derivative are proved here for any natural-number degree grading, not an identification of
 actual Gaussian functions with their Hermite expansions. The differential representation in part
-(b) is not claimed. -/
+(b) is not claimed. Part (c) is covered only for $\rho=e^{-s}\in(0,1)$, not for all
+$\rho\in(-1,1)$. -/
 theorem hermite_diagonal_generator_domain {I : Type*} (d : I → ℕ) (a : I → ℝ)
     (ha : Summable (fun i => (a i) ^ 2)) :
     let D := fun i => (d i:ℝ)*a i
