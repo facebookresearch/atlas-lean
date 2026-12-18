@@ -239,18 +239,8 @@ private theorem leftInvGroup (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Co
     (x : (groups E.field G).obj (completedTest p E.field d U Q)) :
     ((groups E.field G).map (periodTestInv p K R I A T D V d U Q B)).hom
         (((groups E.field G).map (periodTestMap p K R I A T D V d U Q B)).hom x) = x := by
-  have hcomp := _root_.CategoryTheory.Functor.map_comp (groups E.field G)
-    (periodTestMap p K R I A T D V d U Q B) (periodTestInv p K R I A T D V d U Q B)
-  have hleft := leftInv p K R I A T D V d U Q B
-  have h1 : ((groups E.field G).map (periodTestInv p K R I A T D V d U Q B)).hom
-        (((groups E.field G).map (periodTestMap p K R I A T D V d U Q B)).hom x) =
-      ((groups E.field G).map
-        (periodTestMap p K R I A T D V d U Q B ≫ periodTestInv p K R I A T D V d U Q B)).hom x := by
-    rw [hcomp]
-    rfl
-  rw [h1, hleft]
-  have hmapid := _root_.CategoryTheory.Functor.map_id (groups E.field G) (completedTest p E.field d U Q)
-  rw [hmapid]
+  rw [← Functor.map_comp_apply, leftInv p K R I A T D V d U Q B,
+    _root_.CategoryTheory.Functor.map_id]
   rfl
 
 private theorem posTransportRev (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
@@ -269,27 +259,7 @@ private theorem posTransportRev (p : ℕ) [Fact p.Prime] {E : MixedField p} (K :
           (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom a) =
       ((groups E.field G).map (positiveTestMap p E.field d U Q)).hom
         (((groups E.field G).map (testIso p K R I A T D V d U Q B).inv).hom a) := by
-  have hcomp1 := _root_.CategoryTheory.Functor.map_comp (groups E.field G)
-    (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)
-    (periodTestInv p K R I A T D V d U Q B)
-  have hcomp2 := _root_.CategoryTheory.Functor.map_comp (groups E.field G)
-    (testIso p K R I A T D V d U Q B).inv (positiveTestMap p E.field d U Q)
-  have hsq := revSquare p K R I A T D V d U Q B
-  have hlhs : ((groups E.field G).map (periodTestInv p K R I A T D V d U Q B)).hom
-        (((groups E.field G).map
-          (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom a) =
-      ((groups E.field G).map
-        (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter ≫
-          periodTestInv p K R I A T D V d U Q B)).hom a := by
-    rw [hcomp1]
-    rfl
-  have hrhs : ((groups E.field G).map (positiveTestMap p E.field d U Q)).hom
-        (((groups E.field G).map (testIso p K R I A T D V d U Q B).inv).hom a) =
-      ((groups E.field G).map
-        ((testIso p K R I A T D V d U Q B).inv ≫ positiveTestMap p E.field d U Q)).hom a := by
-    rw [hcomp2]
-    rfl
-  rw [hlhs, hrhs, hsq]
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, revSquare p K R I A T D V d U Q B]
 
 private theorem revUnit (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)
@@ -307,15 +277,8 @@ private theorem revUnit (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Coeffic
           (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter)) := by
   apply Units.ext
   rw [Units.val_mul, Units.coe_map, Units.coe_map, Units.coe_map]
-  have hlt : ((localParameterUnit p E.field d U Q).val =
-    algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)
-      (formalParameter p E.field d U Q)) := IsUnit.unit_spec _
-  have hpt : ((MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar
-    V.parameter).val =
-    algebraMap (DeRhamPlus p V.chart.refinement.untilt.affine.pair)
-      (FractionRing (DeRhamPlus p V.chart.refinement.untilt.affine.pair) V.parameter.value)
-      V.parameter.value) := IsUnit.unit_spec _
-  rw [hlt, hpt]
+  rw [localParameterUnit, MarkedUntiltingPeriodModels.parameterUnit, IsUnit.unit_spec,
+    IsUnit.unit_spec]
   change algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)
       (formalParameter p E.field d U Q) =
     algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)
@@ -329,6 +292,19 @@ private theorem revUnit (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Coeffic
   have h2 := congrArg (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)) hsymm
   simp only [map_mul] at h2
   exact h2
+
+/-- Let `E` be a commutative ring, `G` a group object over `Spec E`, and `μ` a cocharacter of `G`.
+If a morphism `f : T ⟶ T'` of commutative `E`-algebras sends a unit `x` of `T` to the product of
+units `y` and `z` of `T'`, then the induced map on `G`-points sends `μ.app T x` to
+`μ.app T' y * μ.app T' z`. -/
+private theorem map_cocharacter_of_units_eq_mul {E : Type} [CommRing E] (G : Over (Spec (.of E)))
+    [GrpObj G] (μ : Cocharacter E G) {T T' : CommAlgCat E} (f : T ⟶ T') {x : Tˣ} {y z : T'ˣ}
+    (h : Units.map f.hom.toMonoidHom x = y * z) :
+    ((groups E G).map f).hom ((μ.app T).hom x) = (μ.app T').hom y * (μ.app T').hom z := by
+  calc ((groups E G).map f).hom ((μ.app T).hom x)
+      = (μ.app T').hom (Units.map f.hom.toMonoidHom x) := (NatTrans.naturality_apply μ f x).symm
+    _ = (μ.app T').hom (y * z) := by rw [h]
+    _ = (μ.app T').hom y * (μ.app T').hom z := map_mul _ _ _
 
 private theorem midTransportRev (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)
@@ -348,121 +324,13 @@ private theorem midTransportRev (p : ℕ) [Fact p.Prime] {E : MixedField p} (K :
             ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
               B.parameterUnit)))⁻¹) *
         (μ.app (completedTest p E.field d U Q)).hom (localParameterUnit p E.field d U Q) := by
-  have hnat1 : ((groups E.field G).map (periodTestInv p K R I A T D V d U Q B)).hom
-        ((μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-          (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter)) =
-      (μ.app (completedTest p E.field d U Q)).hom
-        ((Units.map (genericPeriodInv p K R I A T D V d U Q B).toMonoidHom)
-          (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter)) := by
-    have h := (ConcreteCategory.congr_hom
-      (μ.naturality (periodTestInv p K R I A T D V d U Q B))
-      (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter)).symm
-    exact h
-  have hrev := revUnit p K R I A T D V d U Q B
-  have hgp : (Units.map (genericPeriodInv p K R I A T D V d U Q B).toMonoidHom
-          (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter)) =
-      ((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-        ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-          B.parameterUnit)))⁻¹ *
-        localParameterUnit p E.field d U Q := by
-    have hw : (Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-        ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-          B.parameterUnit))⁻¹ *
-        ((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-          ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-            B.parameterUnit)) *
-          (Units.map (genericPeriodInv p K R I A T D V d U Q B).toMonoidHom
-            (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter))) =
-        (Units.map (genericPeriodInv p K R I A T D V d U Q B).toMonoidHom
-          (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter)) := by
-      rw [←mul_assoc, inv_mul_cancel, one_mul]
-    have h := congrArg (fun u : (GenericRing p E.field d U Q)ˣ =>
-      ((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-        ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-          B.parameterUnit)))⁻¹ * u) hrev
-    rw [hw] at h
-    exact h.symm
-  have h1 := congrArg (μ.app (completedTest p E.field d U Q)).hom hgp
-  have h2 : (μ.app (completedTest p E.field d U Q)).hom
-        (((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-          ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-            B.parameterUnit)))⁻¹ *
-          localParameterUnit p E.field d U Q) =
-      (μ.app (completedTest p E.field d U Q)).hom
-        (((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-          ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-            B.parameterUnit)))⁻¹) *
-        (μ.app (completedTest p E.field d U Q)).hom (localParameterUnit p E.field d U Q) :=
-    map_mul _ _ _
-  have hnat2 : ((groups E.field G).map (positiveTestMap p E.field d U Q)).hom
-        ((μ.app (positiveTest p E.field d U Q)).hom
-          ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-            B.parameterUnit)) =
-      (μ.app (completedTest p E.field d U Q)).hom
-        ((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-          ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-            B.parameterUnit))) := by
-    have h := (ConcreteCategory.congr_hom
-      (μ.naturality (positiveTestMap p E.field d U Q))
-      ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-        B.parameterUnit)).symm
-    exact h
-  calc ((groups E.field G).map (periodTestInv p K R I A T D V d U Q B)).hom
-          ((μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-            (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter))
-      = (μ.app (completedTest p E.field d U Q)).hom
-          ((Units.map (genericPeriodInv p K R I A T D V d U Q B).toMonoidHom)
-            (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter)) := hnat1
-    _ = (μ.app (completedTest p E.field d U Q)).hom
-          (((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-            ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-              B.parameterUnit)))⁻¹ *
-            localParameterUnit p E.field d U Q) := h1
-    _ = (μ.app (completedTest p E.field d U Q)).hom
-            (((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-              ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                B.parameterUnit)))⁻¹) *
-          (μ.app (completedTest p E.field d U Q)).hom (localParameterUnit p E.field d U Q) := h2
-    _ = (((groups E.field G).map (positiveTestMap p E.field d U Q)).hom
-            (((μ.app (positiveTest p E.field d U Q)).hom
-              ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                B.parameterUnit)))⁻¹) *
-          (μ.app (completedTest p E.field d U Q)).hom (localParameterUnit p E.field d U Q) := by
-          have h_a : (μ.app (completedTest p E.field d U Q)).hom
-              (((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-                ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                  B.parameterUnit)))⁻¹) =
-              (((μ.app (completedTest p E.field d U Q)).hom
-                ((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-                  ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                    B.parameterUnit))))⁻¹) :=
-            map_inv _ _
-          have h_b : (((μ.app (completedTest p E.field d U Q)).hom
-                ((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-                  ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                    B.parameterUnit))))⁻¹) =
-              ((((groups E.field G).map (positiveTestMap p E.field d U Q)).hom
-                (((μ.app (positiveTest p E.field d U Q)).hom
-                  ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                    B.parameterUnit))))⁻¹) :=
-            congrArg Inv.inv hnat2.symm
-          have h3 : (μ.app (completedTest p E.field d U Q)).hom
-              (((Units.map (algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)).toMonoidHom
-                ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                  B.parameterUnit)))⁻¹) =
-              ((((groups E.field G).map (positiveTestMap p E.field d U Q)).hom
-                (((μ.app (positiveTest p E.field d U Q)).hom
-                  ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                    B.parameterUnit))))⁻¹) :=
-            h_a.trans h_b
-          exact congrArg (· * (μ.app (completedTest p E.field d U Q)).hom
-            (localParameterUnit p E.field d U Q)) h3
-    _ = ((groups E.field G).map (positiveTestMap p E.field d U Q)).hom
-            ((((μ.app (positiveTest p E.field d U Q)).hom
-              ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
-                B.parameterUnit)))⁻¹) *
-          (μ.app (completedTest p E.field d U Q)).hom (localParameterUnit p E.field d U Q) := by
-          rw [map_inv]
+  rw [map_cocharacter_of_units_eq_mul G μ (periodTestInv p K R I A T D V d U Q B)
+    (eq_inv_mul_of_mul_eq (revUnit p K R I A T D V d U Q B).symm)]
+  congr 1
+  rw [map_inv, ← NatTrans.naturality_apply μ (positiveTestMap p E.field d U Q)
+    ((Units.map (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary).symm.toMonoidHom)
+      B.parameterUnit)]
+  exact map_inv _ _
 
 private theorem revImp (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)
@@ -561,27 +429,7 @@ private theorem posTransport (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Co
       ((groups E.field G).map
         (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
         (((groups E.field G).map (testIso p K R I A T D V d U Q B).hom).hom a) := by
-  have hcomp1 := _root_.CategoryTheory.Functor.map_comp (groups E.field G)
-    (positiveTestMap p E.field d U Q) (periodTestMap p K R I A T D V d U Q B)
-  have hcomp2 := _root_.CategoryTheory.Functor.map_comp (groups E.field G)
-    (testIso p K R I A T D V d U Q B).hom
-    (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)
-  have hsq := fwdSquare p K R I A T D V d U Q B
-  have hlhs : ((groups E.field G).map (periodTestMap p K R I A T D V d U Q B)).hom
-        (((groups E.field G).map (positiveTestMap p E.field d U Q)).hom a) =
-      ((groups E.field G).map
-        (positiveTestMap p E.field d U Q ≫ periodTestMap p K R I A T D V d U Q B)).hom a := by
-    rw [hcomp1]
-    rfl
-  have hrhs : ((groups E.field G).map
-        (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-        (((groups E.field G).map (testIso p K R I A T D V d U Q B).hom).hom a) =
-      ((groups E.field G).map
-        ((testIso p K R I A T D V d U Q B).hom ≫
-          PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom a := by
-    rw [hcomp2]
-    rfl
-  rw [hlhs, hrhs, hsq]
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, fwdSquare p K R I A T D V d U Q B]
 
 private theorem fwdUnit (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)
@@ -599,15 +447,8 @@ private theorem fwdUnit (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Coeffic
         MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter := by
   apply Units.ext
   rw [Units.val_mul, Units.coe_map, Units.coe_map]
-  have hlt : ((localParameterUnit p E.field d U Q).val =
-    algebraMap (FormalRing p E.field d U Q) (GenericRing p E.field d U Q)
-      (formalParameter p E.field d U Q)) := IsUnit.unit_spec _
-  have hpt : ((MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar
-    V.parameter).val =
-    algebraMap (DeRhamPlus p V.chart.refinement.untilt.affine.pair)
-      (FractionRing (DeRhamPlus p V.chart.refinement.untilt.affine.pair) V.parameter.value)
-      V.parameter.value) := IsUnit.unit_spec _
-  rw [hlt, hpt]
+  rw [localParameterUnit, MarkedUntiltingPeriodModels.parameterUnit, IsUnit.unit_spec,
+    IsUnit.unit_spec]
   have hmap := genericPeriodMap_coefficients p K R I A T D V d U Q B
     (formalParameter p E.field d U Q)
   rw [B.parameter, map_mul] at hmap
@@ -631,66 +472,12 @@ private theorem midTransportFwd (p : ℕ) [Fact p.Prime] {E : MixedField p} (K :
           B.parameterUnit) *
         (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
           (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter) := by
-  have hnat1 : ((groups E.field G).map (periodTestMap p K R I A T D V d U Q B)).hom
-        ((μ.app (completedTest p E.field d U Q)).hom (localParameterUnit p E.field d U Q)) =
-      (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-        ((Units.map (genericPeriodMap p K R I A T D V d U Q B).toMonoidHom)
-          (localParameterUnit p E.field d U Q)) := by
-    have h := (ConcreteCategory.congr_hom
-      (μ.naturality (periodTestMap p K R I A T D V d U Q B))
-      (localParameterUnit p E.field d U Q)).symm
-    exact h
-  have hfw := fwdUnit p K R I A T D V d U Q B
-  have h1 := congrArg
-    (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-    hfw
-  have h2 : (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-        (((Units.map (algebraMap (DeRhamPlus p V.chart.refinement.untilt.affine.pair)
-          (FractionRing (DeRhamPlus p V.chart.refinement.untilt.affine.pair) V.parameter.value)).toMonoidHom
-          B.parameterUnit)) *
-          MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter) =
-      (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-        ((Units.map (algebraMap (DeRhamPlus p V.chart.refinement.untilt.affine.pair)
-          (FractionRing (DeRhamPlus p V.chart.refinement.untilt.affine.pair) V.parameter.value)).toMonoidHom
-          B.parameterUnit)) *
-        (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-          (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter) :=
-    map_mul _ _ _
-  have hnat2 : ((groups E.field G).map
-        (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-        ((μ.app (PeriodGroupPositionModels.positiveTest p K V.chart.refinement.untilt V.scalar)).hom
-          B.parameterUnit) =
-      (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-        ((Units.map (algebraMap (DeRhamPlus p V.chart.refinement.untilt.affine.pair)
-          (FractionRing (DeRhamPlus p V.chart.refinement.untilt.affine.pair) V.parameter.value)).toMonoidHom
-          B.parameterUnit)) := by
-    have h := (ConcreteCategory.congr_hom
-      (μ.naturality (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter))
-      B.parameterUnit).symm
-    exact h
-  calc ((groups E.field G).map (periodTestMap p K R I A T D V d U Q B)).hom
-          ((μ.app (completedTest p E.field d U Q)).hom (localParameterUnit p E.field d U Q))
-      = (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-          ((Units.map (genericPeriodMap p K R I A T D V d U Q B).toMonoidHom)
-            (localParameterUnit p E.field d U Q)) := hnat1
-    _ = (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-          (((Units.map (algebraMap (DeRhamPlus p V.chart.refinement.untilt.affine.pair)
-            (FractionRing (DeRhamPlus p V.chart.refinement.untilt.affine.pair) V.parameter.value)).toMonoidHom
-            B.parameterUnit)) *
-            MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter) := h1
-    _ = (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-          ((Units.map (algebraMap (DeRhamPlus p V.chart.refinement.untilt.affine.pair)
-            (FractionRing (DeRhamPlus p V.chart.refinement.untilt.affine.pair) V.parameter.value)).toMonoidHom
-            B.parameterUnit)) *
-          (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-            (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter) := h2
-    _ = ((groups E.field G).map
-          (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-          ((μ.app (PeriodGroupPositionModels.positiveTest p K V.chart.refinement.untilt V.scalar)).hom
-            B.parameterUnit) *
-          (μ.app (PeriodGroupPositionModels.genericTest p K V.chart.refinement.untilt V.scalar V.parameter)).hom
-            (MarkedUntiltingPeriodModels.parameterUnit p K V.chart.refinement.untilt V.scalar V.parameter) := by
-          rw [hnat2]
+  rw [map_cocharacter_of_units_eq_mul G μ (periodTestMap p K R I A T D V d U Q B)
+    (fwdUnit p K R I A T D V d U Q B)]
+  rw [← NatTrans.naturality_apply μ
+    (PeriodGroupPositionModels.localizationTest p K V.chart.refinement.untilt V.scalar V.parameter)
+    B.parameterUnit]
+  rfl
 
 private theorem fwdImp (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)

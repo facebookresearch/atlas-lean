@@ -8,4 +8,4 @@ whole symbol errors.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151, which asks for a $(\rho,qL)$-list-decodable code of length $n+1$ when $0<\rho<1$ and $\rho n$ is an integer; the statement above, which also covers $\rho=0$, goes beyond the exercise.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §7.6, Exercise 7.3(1), p. 151)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>). The exercise takes a positive relative radius with an integral threshold. The endpoint $ρ=0$ and the floor identity at the extended length are derived here.
