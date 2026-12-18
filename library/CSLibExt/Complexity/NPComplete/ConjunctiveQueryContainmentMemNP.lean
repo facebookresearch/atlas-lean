@@ -22,11 +22,13 @@ module
 public import CSLibExt.Complexity.NPComplete.ConjunctiveQueryContainmentDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Complexity.NPComplete.Internal.VariableMapCertificates
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.QMA.EnergyTest.PolyTimeKit
 
 /-!
 # CONJUNCTIVE QUERY CONTAINMENT belongs to NP
@@ -72,6 +74,8 @@ open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
 open DecodedInputTests
+open Internal.VariableMapCertificates
+open MinimumEquivalentDigraph (size_decodeNat_le)
 
 /-! ### The check on decoded instances -/
 
@@ -91,25 +95,9 @@ private def atomsCompat (as bs : List (ℕ × List ℕ)) : Bool :=
 private def headInBody (h : List ℕ) (b : List (ℕ × List ℕ)) : Bool :=
   h.all fun x => b.any fun a => a.2.any fun y => decide (x = y)
 
-/-- The pair `(u, v)` is recorded in the certificate `T`. -/
-private def mapsTo (T : Certificate) (u v : ℕ) : Bool :=
-  T.any fun p => decide (p.1 = u) && decide (p.2 = v)
-
-/-- The tuple `us` maps positionwise to `vs` under `T`. -/
-private def tupleMapsTo (T : Certificate) (us vs : List ℕ) : Bool :=
-  decide (us.length = vs.length) && (us.zip vs).all fun p => mapsTo T p.1 p.2
-
-/-- The atom `a` maps to the atom `b` under `T`: same relation name and mapped argument tuple. -/
-private def atomMapsTo (T : Certificate) (a b : ℕ × List ℕ) : Bool :=
-  decide (a.1 = b.1) && tupleMapsTo T a.2 b.2
-
 /-- Every body atom of `b₂` maps to some body atom of `b₁` under `T`. -/
 private def bodyMapsTo (T : Certificate) (b₁ b₂ : List (ℕ × List ℕ)) : Bool :=
   b₂.all fun a => b₁.any (atomMapsTo T a)
-
-/-- The certificate assigns each variable at most one image. -/
-private def certificateOk (T : Certificate) : Bool :=
-  T.all fun p => T.all fun q => !decide (p.1 = q.1) || decide (p.2 = q.2)
 
 /-- The check of a certificate against a decoded instance. -/
 private def check (i : ConjunctiveQueryContainmentInstance) (T : Certificate) : Bool :=
@@ -142,16 +130,15 @@ private theorem check_sound {i : ConjunctiveQueryContainmentInstance} {T : Certi
     · exact heq
   have htuple : ∀ {us vs}, tupleMapsTo T us vs = true → us.map f = vs := by
     intro us vs ht
-    simp only [tupleMapsTo, mapsTo, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-      List.any_eq_true] at ht
+    simp only [tupleMapsTo, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+      List.contains_iff_mem] at ht
     apply List.ext_getElem (by simp [ht.1])
     intro k hk₁ hk₂
     rw [List.getElem_map]
     have hmem : (us[k]'(by simpa using hk₁), vs[k]'hk₂) ∈ us.zip vs := by
       rw [List.mem_iff_getElem]
       exact ⟨k, by simp [ht.1, hk₂], by simp⟩
-    obtain ⟨⟨u, w⟩, huw, rfl, rfl⟩ := ht.2 _ hmem
-    exact hf huw
+    exact hf (ht.2 _ hmem)
   have hhead_eq : h₂.map f = h₁ := htuple hhead
   have hlen : h₁.length = h₂.length := by rw [← hhead_eq, List.length_map]
   have hschema : ∀ a ∈ b₁ ++ b₂, ∀ b ∈ b₁ ++ b₂, a.1 = b.1 → a.2.length = b.2.length := by
@@ -223,14 +210,14 @@ private theorem check_complete {i : ConjunctiveQueryContainmentInstance} (hw : W
   have htuple : ∀ us, (∀ v ∈ us, ∃ a ∈ b₂, v ∈ a.2) →
       tupleMapsTo (certificateOf b₂ h) us (us.map h) = true := by
     intro us hus
-    simp only [tupleMapsTo, mapsTo, List.length_map, decide_true, Bool.true_and,
-      List.all_eq_true, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    simp only [tupleMapsTo, List.length_map, decide_true, Bool.true_and, List.all_eq_true,
+      List.contains_iff_mem]
     intro p hp
     rw [List.mem_iff_getElem] at hp
     obtain ⟨k, hk, rfl⟩ := hp
     simp only [List.length_zip, List.length_map, min_self] at hk
     simp only [List.getElem_zip, List.getElem_map]
-    exact ⟨(us[k], h us[k]), hmem_cert us[k] (hus us[k] (List.getElem_mem hk)), rfl, rfl⟩
+    exact hmem_cert us[k] (hus us[k] (List.getElem_mem hk))
   simp only [check, Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · exact hatoms b₁ b₁ (fun _ ha => List.mem_append_left _ ha)
@@ -264,22 +251,14 @@ private theorem check_complete {i : ConjunctiveQueryContainmentInstance} (hw : W
 
 /-! ### Polynomial time on decoded instances -/
 
-@[local fun_prop]
-private theorem polyTupleMapsTo {α : Type} [enc : BitstringEncoding α]
-    {T : α → Certificate} {us vs : α → List ℕ} (ht : PolyRaw T) (hu : PolyRaw us)
-    (hv : PolyRaw vs) : PolyRaw (fun x => tupleMapsTo (T x) (us x) (vs x)) := by
-  unfold tupleMapsTo mapsTo
-  apply PolyRaw.and_comp
-  · fun_prop
-  · apply PolyRaw.all_comp
-    · exact (hu.pair hv).comp PolyRaw.zip
-    · fun_prop
+attribute [local fun_prop] Cslib.Complexity.Classes.QMA.EnergyTest.PolyTime.zip
 
 private theorem checkPoly : Checks (fun z : ConjunctiveQueryContainmentInstance × Certificate =>
     check z.1 z.2 = true) := by
   have hp : PolyRaw (fun z : ConjunctiveQueryContainmentInstance × Certificate =>
       check z.1 z.2) := by
-    unfold check atomsCompat atomCompat headInBody bodyMapsTo atomMapsTo certificateOk
+    unfold check atomsCompat atomCompat headInBody bodyMapsTo atomMapsTo tupleMapsTo certificateOk
+    simp only [List.contains_eq_mem]
     fun_prop
   refine ⟨_, polyDecodeThen hp.isPolyTime false, ?_⟩
   intro s z hz
@@ -290,20 +269,14 @@ private theorem checkPoly : Checks (fun z : ConjunctiveQueryContainmentInstance 
 private theorem size_le_of_decode_body {B : List Bool} {b : List (ℕ × List ℕ)}
     (hB : bitDecode B = some b) {a : ℕ × List ℕ} (ha : a ∈ b) {v : ℕ} (hv : v ∈ a.2) :
     v.size ≤ B.length + 1 := by
-  -- A noncanonical payload can be one bit shorter than the canonical encoding.
   let cost (n : ℕ) := n.size - 1
   have hsum : (b.map fun a => (a.2.map cost).sum).sum ≤ B.length := by
     refine sum_le_of_decode (fun a : ℕ × List ℕ => (a.2.map cost).sum) ?_ hB
     intro q atom hq
     obtain ⟨pr, pv, rfl, -, hpv⟩ := decoded_pair_parts hq
     rw [List.length_append]
-    refine (sum_le_of_decode cost ?_ hpv).trans (Nat.le_add_left _ _)
-    intro p n hp
-    have en : decodeNat p = n := Option.some.inj hp
-    apply Nat.sub_le_iff_le_add.mpr
-    rw [← en, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+    exact (sum_le_of_decode cost (fun p _ hp => Nat.sub_le_iff_le_add.mpr
+      (Option.some.inj hp ▸ size_decodeNat_le p)) hpv).trans (Nat.le_add_left _ _)
   have h1 : cost v ≤ (a.2.map cost).sum := List.le_sum_of_mem (List.mem_map_of_mem hv)
   have h2 : (a.2.map cost).sum ≤ (b.map fun a => (a.2.map cost).sum).sum :=
     List.le_sum_of_mem (List.mem_map_of_mem ha)

@@ -16,10 +16,10 @@ public import CSLibExt.Databases.ConjunctiveQueryCores
 /-!
 # UNION OF CONJUNCTIVE QUERIES CONTAINMENT: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.UnionOfConjunctiveQueriesContainmentWanted` use, moved here
-unchanged so that their proofs can import them. `unionContained_iff_uContained` identifies
-`UnionContained` with CSLibExt's containment of unions of queries with constants.
+These are the definitions of UNION OF CONJUNCTIVE QUERIES CONTAINMENT.
+`UnionOfConjunctiveQueriesContainmentMemNP` proves that it belongs to NP, and
+`UnionOfConjunctiveQueriesContainmentHardness` reduces SAT to it. `unionContained_iff_uContained`
+identifies `UnionContained` with CSLibExt's containment of unions of queries with constants.
 
 INSTANCE: two unions of conjunctive queries `U₁ = Q₁ ∪ ⋯ ∪ Qₖ` and `U₂ = Q'₁ ∪ ⋯ ∪ Q'ₗ`
 (`k, l ≥ 1`) over one relational schema, all heads of the same arity.

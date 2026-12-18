@@ -22,8 +22,9 @@ module
 public import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.Internal.VariableMapCertificates
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -57,6 +58,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.ConjunctiveBooleanQuery
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Internal.VariableMapCertificates (certificateOk)
+open MinimumEquivalentDigraph (size_decodeNat_le)
 
 /-! ### The check on decoded instances -/
 
@@ -66,7 +69,7 @@ abbrev Certificate := List (ℕ × ℕ)
 /-- An argument term `u` takes the value `e`: `(v, e) ∈ T` for the variable `y_v`, and `e = c`
 for the domain element `c`. -/
 private def termTakes (T : Certificate) (u : Bool × ℕ) (e : ℕ) : Bool :=
-  if u.1 then T.any fun p => decide (p.1 = u.2) && decide (p.2 = e) else decide (u.2 = e)
+  if u.1 then T.contains (u.2, e) else decide (u.2 = e)
 
 /-- The arguments `us` of an atom take the values of the tuple `t`, position by position. -/
 private def argsTake (T : Certificate) (us : List (Bool × ℕ)) (t : List ℕ) : Bool :=
@@ -86,10 +89,6 @@ private def atomOk (n : ℕ) (rels : List (ℕ × List (List ℕ))) (l : ℕ) (T
     (a : ℕ × List (Bool × ℕ)) : Bool :=
   decide (a.1 < rels.length) && decide (a.2.length = (rels.getD a.1 (0, [])).1) &&
     a.2.all (termOk n l) && (rels.getD a.1 (0, [])).2.any (argsTake T a.2)
-
-/-- The certificate gives each variable at most one value. -/
-private def certificateOk (T : Certificate) : Bool :=
-  T.all fun p => T.all fun q => !decide (p.1 = q.1) || decide (p.2 = q.2)
 
 /-- The check of a certificate against a decoded instance. -/
 private def check (i : ConjunctiveBooleanQueryInstance) (T : Certificate) : Bool :=
@@ -140,10 +139,8 @@ private theorem check_sound {i : ConjunctiveBooleanQueryInstance} {T : Certifica
     obtain ⟨⟨b, v⟩, e⟩ := p
     cases b with
     | true =>
-      simp only [termTakes, ite_true, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-        at hp'
-      obtain ⟨⟨k, e'⟩, hk, rfl, rfl⟩ := hp'
-      exact hσ a ha k e' hu hk
+      simp only [termTakes, ite_true, List.contains_iff_mem] at hp'
+      exact hσ a ha v e hu hp'
     | false =>
       simpa [termTakes, termValue] using hp'
   refine ⟨⟨hrels, fun a ha => ⟨(hatoms a ha).1.1.1, (hatoms a ha).1.1.2, fun u hu => ?_⟩⟩,
@@ -217,9 +214,8 @@ private theorem check_complete {i : ConjunctiveBooleanQueryInstance} (hw : WellF
       subst hpe
       cases b with
       | true =>
-        simp only [termTakes, ite_true, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-        refine ⟨(v, σ v), ?_, rfl, rfl⟩
-        simp only [certificateOf, List.mem_flatMap, List.mem_map, List.mem_filter]
+        simp only [termTakes, ite_true, List.contains_iff_mem, certificateOf, List.mem_flatMap,
+          List.mem_map, List.mem_filter]
         exact ⟨a, ha, (true, v), ⟨hu, rfl⟩, rfl⟩
       | false => simp [termTakes, termValue]
   · by_cases hl : l = 0
@@ -337,12 +333,13 @@ private theorem termTakesRaw_eq (Tw u e : List Bool) {T : Certificate} {term : B
   cases b with
   | true =>
     simp only [termTakesRaw, hb', List.headD_cons, ite_true, termTakes]
-    rw [anyF_decode hT]
+    rw [← List.any_beq', anyF_decode hT]
     intro p q hp
     obtain ⟨q₁, q₂⟩ := q
     obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
     simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hp₁,
       decodeNat_eq_of_decode hp₂, decodeNat_eq_of_decode hk, decodeNat_eq_of_decode he]
+    rfl
   | false =>
     simp only [termTakesRaw, hb', List.headD_cons, Bool.false_eq_true, ite_false, termTakes,
       decodeNat_eq_of_decode hk, decodeNat_eq_of_decode he]
@@ -511,11 +508,6 @@ theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
       List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
 /-- **The certificate is short.** The certificate of an assignment that keeps the variables of a
 well-formed instance in `D` is at most `9 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
@@ -527,8 +519,6 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
   obtain ⟨Np, r₁, rfl, hNp, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
   obtain ⟨Rp, r₂, rfl, -, hr₂⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
   obtain ⟨Lp, Ap, rfl, hLp, hAp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₂
-  have en : decodeNat Np = n := Option.some.inj hNp
-  have el : decodeNat Lp = l := Option.some.inj hLp
   dsimp only at hσ ⊢
   have hcount : (certificateOf atoms σ).length ≤ Ap.length :=
     (length_certificateOf_le atoms σ).trans (sum_le_of_decode (fun a => a.2.length)
@@ -539,10 +529,8 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
     have hv := ((hw.2 a ha).2.2 _ hu).1 rfl
     exact ⟨Nat.size_le_size hv.le, hp₂ ▸ Nat.size_le_size (hσ _ hv).le⟩
   have hl := length_encode_pairs_le _ _ _ hsize
-  have hsl := size_decodeNat_le Lp
-  have hsn := size_decodeNat_le Np
-  rw [el] at hsl
-  rw [en] at hsn
+  have hsl : l.size ≤ Lp.length + 1 := Option.some.inj hLp ▸ size_decodeNat_le Lp
+  have hsn : n.size ≤ Np.length + 1 := Option.some.inj hNp ▸ size_decodeNat_le Np
   have h₁ : (certificateOf atoms σ).length * (4 * l.size + 2 * n.size + 3) ≤
       Ap.length * (4 * (Lp.length + 1) + 2 * (Np.length + 1) + 3) :=
     Nat.mul_le_mul hcount (by omega)
