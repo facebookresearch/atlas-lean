@@ -317,32 +317,8 @@ private lemma erase_eq_of_singleton_union_disjoint' (B1 B2 : Finset (Fin 3))
     (a : Fin 3) (h_B2_eq : B2 = {a})
     (h_union : B1 ∪ B2 = Finset.univ) (h_disj : Disjoint B1 B2) :
     B1 = Finset.univ.erase a := by
-  ext x
-  constructor
-  · intro hx
-    rw [mem_erase]
-    constructor
-    · intro h_x_eq_a
-      have h_x_in_B2 : x ∈ B2 := by rw [h_B2_eq, mem_singleton]; exact h_x_eq_a
-      have h_not_disj : ¬ Disjoint B1 B2 := by
-        rw [Finset.not_disjoint_iff]
-        exact ⟨x, hx, h_x_in_B2⟩
-      exact absurd h_disj h_not_disj
-    · have h_B1_sub : B1 ⊆ B1 ∪ B2 := subset_union_left
-      have h_mem : x ∈ B1 ∪ B2 := h_B1_sub hx
-      rw [h_union] at h_mem
-      exact h_mem
-  · intro hx
-    rw [mem_erase] at hx
-    obtain ⟨h_ne_a, h_mem_univ⟩ := hx
-    have h_x_not_in_B2 : x ∉ B2 := by
-      rw [h_B2_eq, mem_singleton]
-      exact h_ne_a
-    have h_x_in_union : x ∈ B1 ∪ B2 := h_union ▸ h_mem_univ
-    rw [mem_union] at h_x_in_union
-    rcases h_x_in_union with h_in_B1 | h_in_B2
-    · exact h_in_B1
-    · exact absurd h_in_B2 h_x_not_in_B2
+  rw [union_comm] at h_union
+  exact erase_eq_of_singleton_union_disjoint B2 B1 a h_B2_eq h_union h_disj.symm
 
 private lemma exists_block_card_one_of_card_two_three (P : NoncrossingPartition 3)
     (h_card : P.val.parts.card = 2) :
@@ -424,26 +400,17 @@ private lemma twoBlockPartition_surjective_on_two_blocks (P : NoncrossingPartiti
     rcases hB_mem with rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr rfl
-  rcases h_B_eq with h_eq_B1 | h_eq_B2
-  · have h_B1_singleton : B1 = {a} := by rw [← h_eq_B1]; exact h_B_eq_singleton
-    have h_B2_erase : B2 = Finset.univ.erase a :=
-      erase_eq_of_singleton_union_disjoint B1 B2 a h_B1_singleton h_union h_disj
-    have h_parts_eq : P.val.parts = { {a}, Finset.univ.erase a } := by
-      calc P.val.parts = insert B1 {B2} := h_eq_parts
-        _ = insert {a} {Finset.univ.erase a} := by rw [h_B1_singleton, h_B2_erase]
-        _ = { {a}, Finset.univ.erase a } := rfl
-    exact ⟨a, parts_eq_twoBlock_imp_eq_twoBlock P a h_parts_eq⟩
-  · have h_B2_singleton : B2 = {a} := by rw [← h_eq_B2]; exact h_B_eq_singleton
-    have h_B1_erase : B1 = Finset.univ.erase a :=
-      erase_eq_of_singleton_union_disjoint' B1 B2 a h_B2_singleton h_union h_disj
-    have h_parts_eq : P.val.parts = { {a}, Finset.univ.erase a } := by
-      calc P.val.parts = insert B1 {B2} := h_eq_parts
-        _ = insert (Finset.univ.erase a) {{a}} := by rw [h_B1_erase, h_B2_singleton]
-        _ = { {a}, Finset.univ.erase a } := by
-            ext p
-            simp [mem_insert, mem_singleton]
-            tauto
-    exact ⟨a, parts_eq_twoBlock_imp_eq_twoBlock P a h_parts_eq⟩
+  have h_parts_eq : P.val.parts = { {a}, Finset.univ.erase a } := by
+    rcases h_B_eq with h_eq_B1 | h_eq_B2
+    · have h_B1_singleton : B1 = {a} := by rw [← h_eq_B1]; exact h_B_eq_singleton
+      have h_B2_erase : B2 = Finset.univ.erase a :=
+        erase_eq_of_singleton_union_disjoint B1 B2 a h_B1_singleton h_union h_disj
+      rw [h_eq_parts, h_B1_singleton, h_B2_erase]
+    · have h_B2_singleton : B2 = {a} := by rw [← h_eq_B2]; exact h_B_eq_singleton
+      have h_B1_erase : B1 = Finset.univ.erase a :=
+        erase_eq_of_singleton_union_disjoint' B1 B2 a h_B2_singleton h_union h_disj
+      rw [h_eq_parts, h_B1_erase, h_B2_singleton, pair_comm]
+  exact ⟨a, parts_eq_twoBlock_imp_eq_twoBlock P a h_parts_eq⟩
 
 /-- **Noncrossing partitions of three points have one, two or three blocks.** Every noncrossing
 partition of $\{0, 1, 2\}$ has one, two, or three blocks. -/

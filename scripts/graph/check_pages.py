@@ -7,14 +7,13 @@ and the Lean declarations its pages credit, in seconds rather than the hours of 
 It checks only what the change from REV to HEAD (or --head) touches, as `git diff -M --name-status` lists it, and,
 like graph_batch.math_issues, reports only what the change introduces: what the base already had is left out. It
 reads both commits from Git's objects alone, as data, and never checks one out or runs anything of it, so a trusted
-checkout of main can check a pull request's merge commit (docs/infra/website.md, Checking a pull request's pages). It
+checkout of main can check a pull request's merge commit. It
 never fetches a missing object either: it refuses a partial clone (`--filter=blob:none`) before reading anything, and
 exits 2, as it needs a clone that has the blobs of both commits; it runs git with lazy fetching off besides.
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
 `--files -` reads the list from standard input, one path a line.
 
-Errors are what the site's build (Blueprint Pages: `build the wiki` and `check the cards`) fails on or publishes
-broken, on what the change touches:
+Errors are what the site's build fails on or publishes broken, on what the change touches:
 
 - a changed page that Autoform's check of what the site may publish refuses (sync_wiki.published), which the site
   shows as typed, with no link or heading; a changed page that is a symbolic link or in a folder that is one;
@@ -44,7 +43,8 @@ broken, on what the change touches:
 - a changed path with a `..`, `.` or empty part, or an absolute one, which a crafted tree may hold and no checkout
   writes: the check reads nothing of it.
 
-Warnings: a page or folder the change adds that its folder page does not list; a folder the change adds whose name is
+Warnings: a page or folder the change adds that its folder page does not list (a part of a folder split into parts is
+listed by the heading that links it, as the sync writes one); a folder the change adds whose name is
 longer than the 48 characters of a title's slug or holds a character that is not ASCII, or that is its title's slug
 but for generate_wiki.slugify's cut at 48 characters or the letters that are not ASCII, which slugify drops, so that
 the tools would name the topic otherwise (slugify is mirrored, not imported: nothing of folder layout is); a card the
@@ -67,9 +67,9 @@ all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
-graph-sync check does. Run it with a Python that has Autoform installed from autoform/ and the site's Markdown
-extensions (see blueprint-pages.yml).
+It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
+scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
+from autoform/ and those Markdown extensions (AutoformBot's locked environment has them).
 """
 
 from __future__ import annotations
@@ -108,7 +108,8 @@ else:
 # to them fails the tests rather than this check.
 IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
-                  "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner", "CreditError"),
+                  "blocks", "PART_HEADING", "masked_item", "ITEM_LABEL", "held_name", "LINKS", "LINKS_FILE",
+                  "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
     "generate_wiki": ("ROOT", "VAULT", "docstring_before", "safe_math_markdown"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
@@ -1053,7 +1054,7 @@ class Check:
 
     def left_anchors(self, side: Side) -> dict[str, set[str]]:
         """By folder address, the anchors of the statements the move ledger moves or retires out of it, which
-        website/hooks/card_pages.py keeps on its page."""
+        the site keeps on its page."""
         if side.commit not in self._left:
             found: dict[str, set[str]] = {}
             try:
@@ -1713,6 +1714,10 @@ class Check:
                         copy = Path(folder) / "README.md"
                         copy.write_text(text, encoding="utf-8")
                         listed_cache[readme] = {unquote(link) for link in sync.listed_links(copy)}
+                    # A folder split into parts lists each part by the heading that links it, "## [Part N of M]
+                    # (part-NN/README.md)", as the sync writes it (sync_wiki.PART_HEADING; none in code or a comment).
+                    listed_cache[readme] |= {heading.group(2) for block in sync.blocks(text)
+                                             if (heading := sync.PART_HEADING.match(block))}
             return listed_cache[readme]
 
         taxonomy = None
@@ -2023,8 +2028,11 @@ def card_warnings(side: Side, folder: str) -> list[str]:
     if statements is None:
         found.append("the card has no `## Statements` section listing its pages")
     else:
-        linked = [posixpath.normpath(posixpath.join(folder, unquote(match.group(1))))
-                  for match in re.finditer(r"(?m)^- \[[^\]]*\]\(([^()\s#]+\.md)\)", statements)]
+        # Each item read as the sync reads one (masked_item, ITEM_LABEL), so that a bracket in a code span or a formula
+        # of its label, which the site reads before the link, an escaped one, or a matched pair ends no link's text.
+        linked = [posixpath.normpath(posixpath.join(folder, unquote(line[match.start(1):match.end(1)])))
+                  for line in statements.split("\n")
+                  if (match := re.match(rf"- \[{sync.ITEM_LABEL}\]\(([^()\s#]+\.md)\)", sync.masked_item(line)))]
         counts = Counter(linked)
         for page in sorted(set(pages) - set(counts)):
             found.append(f"the card's `## Statements` does not list {posixpath.basename(page)}")

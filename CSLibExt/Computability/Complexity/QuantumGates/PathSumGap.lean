@@ -534,17 +534,7 @@ theorem pathPairGap_pos_iff {gs : List QGate} (x : List Bool) (a : ℕ)
     (hgs : ∀ g ∈ gs, QGateWellFormed (x.length + a) g) :
     0 < pathPairGap (x.length + a) gs (bqpInitIndex x a) ↔
       1 / 2 < acceptProb (applyCircuit (x.length + a) gs (bqpInitState x a)) := by
-  have hreal := pathPairGap_eq _ _ hgs
-  have hD : (0 : ℝ) < (((gs.map gateDenom).prod : ℝ) ^ 2) := by
-    have hpos : (0 : ℝ) < ((gs.map gateDenom).prod : ℝ) := by
-      have h : 0 < (gs.map gateDenom).prod :=
-        List.prod_pos (fun a ha => by
-          obtain ⟨g, -, rfl⟩ := List.mem_map.mp ha
-          exact gateDenom_pos g)
-      exact_mod_cast h
-    positivity
-  rw [← Int.cast_pos (R := ℝ), hreal, mul_pos_iff_of_pos_left hD]
-  constructor <;> intro h <;> linarith
+  rw [← sign_eq_one_iff, sign_pathPairGap x a hgs, sign_eq_one_iff, sub_pos]
 
 /-- **BQP form of the sign lemma.** Every language `L` in `BQP` has a polynomial-time computable
 family of circuits of well-formed gates (unitary 2-local gates, `QGateWellFormed`), with

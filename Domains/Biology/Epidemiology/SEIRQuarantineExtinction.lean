@@ -319,34 +319,21 @@ public theorem tendsto_zero_of_R0_lt_one (N lambda1 lambda2 lambda3 alpha1 alpha
     · change 0 ≤ y t 0; rw [hy0 t]; exact hnonneg t (le_trans zero_le_one ht) 1
     · change 0 ≤ y t 1; rw [hy1 t]; exact hnonneg t (le_trans zero_le_one ht) 2
   -- Since `S / N ≤ 1`, the infected derivatives are bounded by the linear system `W`.
-  have hSNle : ∀ t : ℝ, 1 ≤ t → x t 0 / N ≤ 1 :=
-    fun t ht => (div_le_one₀ hN).2 (hSle t (le_trans zero_le_one ht))
+  have hincidence : ∀ t : ℝ, 1 ≤ t → ∀ lam c : ℝ, 0 ≤ lam → 0 ≤ c →
+      lam / N * x t 0 * c ≤ lam * c := by
+    intro t ht lam c hlam hc
+    have hSN : x t 0 / N ≤ 1 := (div_le_one₀ hN).2 (hSle t (le_trans zero_le_one ht))
+    calc lam / N * x t 0 * c = lam * c * (x t 0 / N) := by ring
+      _ ≤ lam * c := mul_le_of_le_one_right (mul_nonneg hlam hc) hSN
   have hF1le : ∀ t : ℝ, 1 ≤ t →
       (lambda1 / N) * x t 0 * x t 1 + (lambda2 / N) * x t 0 * x t 2 -
         (alpha1 + alpha2) * x t 1 ≤
         (lambda1 - (alpha1 + alpha2)) * x t 1 + lambda2 * x t 2 := by
     intro t ht
-    have hE0 := hnonneg t (le_trans zero_le_one ht) 1
-    have hI0 := hnonneg t (le_trans zero_le_one ht) 2
-    have hSN : x t 0 * N⁻¹ ≤ 1 := by
-      have h := hSNle t ht
-      rwa [div_eq_mul_inv] at h
-    have e1 : (lambda1 / N) * x t 0 * x t 1 ≤ lambda1 * x t 1 := by
-      have h : lambda1 * x t 1 * (x t 0 * N⁻¹) ≤ lambda1 * x t 1 * 1 :=
-        mul_le_mul_of_nonneg_left hSN (mul_nonneg hlambda1.le hE0)
-      have heq : (lambda1 / N) * x t 0 * x t 1
-          = lambda1 * x t 1 * (x t 0 * N⁻¹) := by
-        rw [div_eq_mul_inv]; ring
-      rw [heq]
-      rwa [mul_one] at h
-    have e2 : (lambda2 / N) * x t 0 * x t 2 ≤ lambda2 * x t 2 := by
-      have h : lambda2 * x t 2 * (x t 0 * N⁻¹) ≤ lambda2 * x t 2 * 1 :=
-        mul_le_mul_of_nonneg_left hSN (mul_nonneg hlambda2.le hI0)
-      have heq : (lambda2 / N) * x t 0 * x t 2
-          = lambda2 * x t 2 * (x t 0 * N⁻¹) := by
-        rw [div_eq_mul_inv]; ring
-      rw [heq]
-      rwa [mul_one] at h
+    have e1 := hincidence t ht lambda1 (x t 1) hlambda1.le
+      (hnonneg t (le_trans zero_le_one ht) 1)
+    have e2 := hincidence t ht lambda2 (x t 2) hlambda2.le
+      (hnonneg t (le_trans zero_le_one ht) 2)
     linarith [e1, e2]
   -- The Lyapunov inequality along the curve.
   have hle : ∀ t : ℝ, 1 ≤ t → u ⬝ᵥ x'v t ≤ u ⬝ᵥ (W *ᵥ y t) := by
@@ -374,40 +361,6 @@ public theorem tendsto_zero_of_R0_lt_one (N lambda1 lambda2 lambda3 alpha1 alpha
       u ⬝ᵥ y t ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 := fun t ht =>
     MetaMathlibExt.Matrix.dotProduct_le_exp_mul_of_vecMul_eq_smul (fun i => (hu i).le) huW
       hr hyderiv hy_nonneg hle ht
-  have hu0 : 0 < u 0 := hu 0
-  have hu1 : 0 < u 1 := hu 1
-  have hEbound : ∀ t : ℝ, 1 ≤ t →
-      x t 1 ≤ u ⬝ᵥ y 1 / u 0 * Real.exp (-(-r * (t - 1))) := by
-    intro t ht
-    have hdt := hdecay t ht
-    have hdt2 : u 0 * x t 1 + u 1 * x t 2
-        ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 := by
-      have e : u ⬝ᵥ y t = u 0 * x t 1 + u 1 * x t 2 := by
-        simp only [dotProduct, Fin.sum_univ_two, hy0, hy1]
-      rwa [e] at hdt
-    have hnn : 0 ≤ u 1 * x t 2 :=
-      mul_nonneg (hu 1).le (hnonneg t (le_trans zero_le_one ht) 2)
-    have hle1 : u 0 * x t 1 ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 :=
-      le_trans (le_add_of_nonneg_right hnn) hdt2
-    calc x t 1 ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 / u 0 :=
-          (le_div_iff₀ hu0).2 (by rw [mul_comm (x t 1)]; exact hle1)
-      _ = u ⬝ᵥ y 1 / u 0 * Real.exp (-(-r * (t - 1))) := by ring
-  have hIbound : ∀ t : ℝ, 1 ≤ t →
-      x t 2 ≤ u ⬝ᵥ y 1 / u 1 * Real.exp (-(-r * (t - 1))) := by
-    intro t ht
-    have hdt := hdecay t ht
-    have hdt2 : u 0 * x t 1 + u 1 * x t 2
-        ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 := by
-      have e : u ⬝ᵥ y t = u 0 * x t 1 + u 1 * x t 2 := by
-        simp only [dotProduct, Fin.sum_univ_two, hy0, hy1]
-      rwa [e] at hdt
-    have hnn : 0 ≤ u 0 * x t 1 :=
-      mul_nonneg (hu 0).le (hnonneg t (le_trans zero_le_one ht) 1)
-    have hle1 : u 1 * x t 2 ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 :=
-      le_trans (le_add_of_nonneg_left hnn) hdt2
-    calc x t 2 ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 / u 1 :=
-          (le_div_iff₀ hu1).2 (by rw [mul_comm (x t 2)]; exact hle1)
-      _ = u ⬝ᵥ y 1 / u 1 * Real.exp (-(-r * (t - 1))) := by ring
   -- The exponential bounds tend to zero.
   have hc : 0 < -r := neg_pos.mpr hrneg
   have h1exp : Filter.Tendsto (fun t : ℝ => -r * (t - 1)) Filter.atTop Filter.atTop :=
@@ -415,19 +368,23 @@ public theorem tendsto_zero_of_R0_lt_one (N lambda1 lambda2 lambda3 alpha1 alpha
       ((Filter.tendsto_atTop_add_const_right Filter.atTop (-1) Filter.tendsto_id).const_mul_atTop
         hc)
   have h2exp := Real.tendsto_exp_neg_atTop_nhds_zero.comp h1exp
-  have hlimE : Tendsto (fun t => u ⬝ᵥ y 1 / u 0 * Real.exp (-(-r * (t - 1)))) atTop (𝓝 0) := by
-    simpa [Function.comp_def, mul_zero] using h2exp.const_mul (u ⬝ᵥ y 1 / u 0)
-  have hlimI : Tendsto (fun t => u ⬝ᵥ y 1 / u 1 * Real.exp (-(-r * (t - 1)))) atTop (𝓝 0) := by
-    simpa [Function.comp_def, mul_zero] using h2exp.const_mul (u ⬝ᵥ y 1 / u 1)
-  -- Squeeze both infected compartments to zero.
-  have hEtend : Tendsto (fun t => x t 1) atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlimE
-      (Filter.eventually_atTop.2 ⟨1, fun t ht => hnonneg t (le_trans zero_le_one ht) 1⟩)
-      (Filter.eventually_atTop.2 ⟨1, fun t ht => hEbound t ht⟩)
-  have hItend : Tendsto (fun t => x t 2) atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlimI
-      (Filter.eventually_atTop.2 ⟨1, fun t ht => hnonneg t (le_trans zero_le_one ht) 2⟩)
-      (Filter.eventually_atTop.2 ⟨1, fun t ht => hIbound t ht⟩)
-  exact ⟨hEtend, hItend⟩
+  -- Squeeze both infected compartments to zero, using `u i * y t i ≤ u ⬝ᵥ y t`.
+  have hytend : ∀ i, Tendsto (fun t => y t i) atTop (𝓝 0) := by
+    intro i
+    have hbound : ∀ t : ℝ, 1 ≤ t →
+        y t i ≤ u ⬝ᵥ y 1 / u i * Real.exp (-(-r * (t - 1))) := by
+      intro t ht
+      have hterm : u i * y t i ≤ u ⬝ᵥ y t :=
+        Finset.single_le_sum (fun j _ => mul_nonneg (hu j).le (hy_nonneg t ht j))
+          (Finset.mem_univ i)
+      calc y t i ≤ Real.exp (-(-r * (t - 1))) * u ⬝ᵥ y 1 / u i :=
+            (le_div_iff₀' (hu i)).2 (hterm.trans (hdecay t ht))
+        _ = u ⬝ᵥ y 1 / u i * Real.exp (-(-r * (t - 1))) := by ring
+    have hlim : Tendsto (fun t => u ⬝ᵥ y 1 / u i * Real.exp (-(-r * (t - 1)))) atTop (𝓝 0) := by
+      simpa [Function.comp_def, mul_zero] using h2exp.const_mul (u ⬝ᵥ y 1 / u i)
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+      (Filter.eventually_atTop.2 ⟨1, fun t ht => hy_nonneg t ht i⟩)
+      (Filter.eventually_atTop.2 ⟨1, hbound⟩)
+  exact ⟨hytend 0, hytend 1⟩
 
 end WantedExt.Biology.SEIRQuarantineExtinctionWanted

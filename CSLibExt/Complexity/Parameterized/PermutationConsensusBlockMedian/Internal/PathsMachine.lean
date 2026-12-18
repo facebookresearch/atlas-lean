@@ -781,13 +781,8 @@ theorem run (seed : Bits) (p : Traces) (d : Targets) (v : Bool) :
       simp only [p', update_of_ne hne]
       have hcases : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> decide
       rcases hcases with rfl | rfl | rfl <;> unfold B inputSize <;> omega
-    have hsame (is : List (Fin 3)) : charges s p' d is = charges s p d is := by
-      induction is with
-      | nil => rfl
-      | cons i is ih =>
-        have hne : Job.target i ≠ Job.center := by intro h; cases h
-        have hkeep : p' (.target i) = p (.target i) := update_of_ne hne _ _
-        simp only [charges, hkeep, ih]
+    have hsame : charges s p' d [0, 1, 2] = charges s p d [0, 1, 2] := by
+      simp [charges, p']
     obtain ⟨w, T, h₂, hn⟩ := charges_run s p' d c (Flag.tag false) B hsize [0, 1, 2]
       ⟨rfl, rfl, rfl, True.intro⟩ (by decide)
     have h := ((h₀'.trans h₁).trans h₂).mono (show
@@ -799,7 +794,7 @@ theorem run (seed : Bits) (p : Traces) (d : Targets) (v : Bool) :
     · simpa [verify, hp, hsame] using h
     · intro k hk
       have hks : charges s p d [0, 1, 2] = some k := by simpa [verify, hp] using hk
-      have ht := hn k ((hsame [0, 1, 2]).symm ▸ hks)
+      have ht := hn k (hsame.symm ▸ hks)
       simpa [c] using ht
 
 end Cslib.Complexity.PermutationConsensus.BlockMedianInternal.Machine.PathSequence

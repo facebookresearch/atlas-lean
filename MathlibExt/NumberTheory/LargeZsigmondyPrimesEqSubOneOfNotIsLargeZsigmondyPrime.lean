@@ -41,38 +41,6 @@ def IsLargeZsigmondyPrime (a b n p : ℕ) : Prop :=
   IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n p ∧
     ((p : ℤ) ^ 2 ∣ (a : ℤ) ^ n - (b : ℤ) ^ n ∨ n + 1 < p)
 
-/-- A prime dividing $a^m - b^m$ with $m \ge 1$ cannot divide $b$ when $a$ and $b$ are coprime. -/
-private theorem not_dvd_b_of_prime_dvd_sub {a b m p : ℕ} (hp : Nat.Prime p)
-    (hcop : Nat.Coprime a b)
-    (hdvd : (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) (hm : 1 ≤ m) : ¬ p ∣ b := by
-  intro hpb
-  have hpbm : (p : ℤ) ∣ (b : ℤ) ^ m :=
-    dvd_pow (Int.natCast_dvd_natCast.mpr hpb) (by omega)
-  have hpam : (p : ℤ) ∣ (a : ℤ) ^ m := by
-    have h := dvd_add hdvd hpbm
-    rwa [sub_add_cancel] at h
-  have hpa : p ∣ a ^ m := Int.natCast_dvd_natCast.mp (by simpa using hpam)
-  have hpa' : p ∣ a := hp.dvd_of_dvd_pow hpa
-  have hgcd : p ∣ Nat.gcd a b := Nat.dvd_gcd hpa' hpb
-  have h1 : Nat.gcd a b = 1 := hcop
-  rw [h1] at hgcd
-  exact hp.not_dvd_one hgcd
-
-/-- A prime dividing $a^m - b^m$ with $m \ge 1$ cannot divide $a$ either, once it does not
-divide $b$. -/
-private theorem not_dvd_a_of_prime_dvd_sub {a b m p : ℕ} (hp : Nat.Prime p)
-    (hdvd : (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) (hm : 1 ≤ m)
-    (hpb : ¬ p ∣ b) : ¬ p ∣ a := by
-  intro hpa
-  have hpam : (p : ℤ) ∣ (a : ℤ) ^ m :=
-    dvd_pow (Int.natCast_dvd_natCast.mpr hpa) (by omega)
-  have hpbm : (p : ℤ) ∣ (b : ℤ) ^ m := by
-    have h : (b : ℤ) ^ m = (a : ℤ) ^ m - ((a : ℤ) ^ m - (b : ℤ) ^ m) := by ring
-    rw [h]
-    exact dvd_sub hpam hdvd
-  have hpbm' : p ∣ b ^ m := Int.natCast_dvd_natCast.mp (by simpa using hpbm)
-  exact hpb (hp.dvd_of_dvd_pow hpbm')
-
 set_option linter.unusedVariables false in
 /-- **A Zsigmondy prime $q$ that is not large satisfies $n = q - 1$.** Let $a > b$ be coprime
 positive integers and let $n \ge 2$. If $q$ is a primitive prime divisor of the term $a^n - b^n$
@@ -87,8 +55,8 @@ theorem eq_sub_one_of_not_isLargeZsigmondyPrime {a b n q : ℕ} (hb : 0 < b)
     n = q - 1 := by
   have hprime : q.Prime := hq.prime
   have hle : q ≤ n + 1 := not_lt.mp fun h => hql ⟨hq, Or.inr h⟩
-  have hqb : ¬ q ∣ b := not_dvd_b_of_prime_dvd_sub hprime hcop hq.dvd hq.one_le
-  have hqa : ¬ q ∣ a := not_dvd_a_of_prime_dvd_sub hprime hq.dvd hq.one_le hqb
+  have hqb : ¬ q ∣ b := not_dvd_right_of_prime_dvd_pow_sub_pow hprime hcop hq.dvd hq.one_le
+  have hqa : ¬ q ∣ a := not_dvd_left_of_prime_dvd_pow_sub_pow hprime hq.dvd hq.one_le hqb
   have hfermat : ∀ x : ℕ, ¬ q ∣ x → (x : ℤ) ^ (q - 1) ≡ 1 [ZMOD q] := fun x hx =>
     Int.ModEq.pow_card_sub_one_eq_one hprime
       (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hprime).mpr hx)).isCoprime

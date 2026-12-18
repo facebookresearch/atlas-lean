@@ -15,3 +15,7 @@ ventricular filling to stroke volume within physiological limits, is presented a
 - [Mathematical hemodynamics](mathematical-hemodynamics/README.md): reduced flow models, fluid–structure coupling, microvascular networks, membrane energies and Bayesian calibration.
 - [Windkessel models and arterial pulse waves](windkessel-and-arterial-pulse-waves/README.md): lumped two-, three-, and four-element arterial impedance models, Moens–Korteweg pulse-wave velocity, and terminal wave reflection.
 - [Vascular branching and pulsatile flow](vascular-branching-and-pulsatile-flow/README.md)
+
+## Further mathematical reading
+
+- [From a pressure–flow law to a distributed vessel model](circulatory-and-microvascular-hemodynamics-reading-guide.md)
