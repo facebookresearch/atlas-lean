@@ -10,12 +10,16 @@ Assume the common-interval hypotheses of the nonlinear Volterra equation, with $
 
 ## Proof depends on
 
+
 - [A common existence interval and deviation estimate for the Volterra solution](common-existence-interval-and-deviation-from-the-free-term.md): first obtain the continuous solution. Subtract the free term before differentiating the Picard recursion, so that the shifted kernel contains the dependence of the free term on the parameter. With $y=x-k$, the shifted integrand is $F(s,y,\lambda)=K(s,k(s,\lambda)+y,\lambda)$. Thus $D_\lambda F=D_\lambda K+D_xK\,D_\lambda k$ at fixed $y$; the derivative iterate has the additional term $D_xK\,D_\lambda y$.
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): at each finite iterate the chain rule gives the parameter derivative of the shifted integrand. Its continuous derivatives are bounded on a local compact tube, so the derivative passes under the finite integral; reverse endpoints when necessary.
+- [The parameter-derivative update for a centered Volterra equation](volterra-parameter-derivative-update.md)
+- [Moving-parameter iteration with summable composition bounds](moving-parameter-composition-convergence.md)
+- [Identification of a continuous pointwise limit of derivatives](identify-continuous-derivative-limit.md)
 
 ## Expansion
 
-Attach the convergence argument for the coupled curve and derivative iterates of (9.55), including continuity of the derivative operator in the input curve (posed as an exercise in §9.4, Problem 9.17, p. 275), identification of the continuous derivative limit by Corollary 9.14, and induction in the derivative order.
+Establish continuity of the [derivative update (9.55)](volterra-parameter-derivative-update.md) in the input curve for the supremum norm, as posed in §9.4, Problem 9.17, p. 275. Prove convergence of the coupled Picard iterates on the common time interval: use the converging state iterates as inputs to the derivative updates and verify the [summable composition bounds](moving-parameter-composition-convergence.md) in the derivative variable. Establish local uniform bounds for the derivative iterates and joint continuity of their limit, then apply the [continuous-limit case of Corollary 9.14](identify-continuous-derivative-limit.md) to identify that limit as the parameter derivative. Justify the induction for all higher parameter derivatives on the same time interval.
 
 ## Sources
 

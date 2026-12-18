@@ -6,3 +6,7 @@ These pages describe a finite-interval integral equation with a time-dependent f
 - [A common existence interval and deviation estimate for the Volterra solution](common-existence-interval-and-deviation-from-the-free-term.md)
 - [Parameter derivatives of the Volterra solution with continuous time data](smooth-parameter-dependence-without-time-derivatives.md)
 - [Joint time and parameter regularity on the guaranteed Volterra interval](joint-regularity-in-time-and-parameters.md)
+- [Iteration of uniform contractions along a convergent parameter sequence](moving-parameter-contraction-iteration.md)
+- [Moving-parameter iteration with summable composition bounds](moving-parameter-composition-convergence.md)
+- [The parameter-derivative update for a centered Volterra equation](volterra-parameter-derivative-update.md)
+- [Identification of a continuous pointwise limit of derivatives](identify-continuous-derivative-limit.md)
