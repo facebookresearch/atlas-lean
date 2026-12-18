@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.BrauerFieldCoefficientPair
 public import MathlibExt.AlgebraicGeometry.BrauerZeroCycles
+public import MathlibExt.RepresentationTheory.Continuous.EnoughInjectives
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 
@@ -44,13 +46,6 @@ open _root_.CategoryTheory _root_.AlgebraicGeometry
 open BrauerCoefficients BrauerEvaluation BrauerInteroperability
 open BrauerCorestriction BrauerLocalInvariant BrauerZeroCycles IntegerSchemeChow
 open DiscreteGModules
-
-/-- For every topological group $G$, the category of discrete $G$-modules (`ContinuousGModule`:
-abelian groups with an action of $G$ that is continuous for the discrete topology) has enough
-injectives. -/
-public def_wanted source_enough_injectives (G : Type) [Group G]
-    [TopologicalSpace G] [IsTopologicalGroup G] :
-    EnoughInjectives (ContinuousGModule.{0, 0} G)
 
 /-- The absolute Galois group of every field $K$, with its Krull topology, is compact. -/
 public def_wanted source_absolute_galois_compact (K : Type) [Field K] :
@@ -90,12 +85,6 @@ and is $B$ in degree two (`two_agrees`). -/
 public def_wanted source_axiom_factorization (K : Type) [Field K]
     [EnoughInjectives (ContinuousGModule.{0, 0} (Field.absoluteGaloisGroup K))]
     (B : FieldGmComparison K) : AxiomFieldFactorization K B
-
-/-- Construct the unit embedding compatible with the actual closure-induced group map. -/
-public def_wanted source_field_coefficient_pair (K L : Type) [Field K] [Field L]
-    [Algebra K L] [Algebra (AlgebraicClosure K) (AlgebraicClosure L)]
-    [IsScalarTower K (AlgebraicClosure K) (AlgebraicClosure L)] :
-    FieldCoefficientPair (K := K) L (Field.absoluteGaloisGroup.mapOfAlgebra K L)
 
 /-- The geometric field-extension map agrees on every actual two-cocycle class. -/
 public theorem_wanted geometric_restriction_normalized
@@ -308,10 +297,6 @@ public theorem_wanted completed_evaluation_on_cycles
   rw [BrauerArithmeticCompletion.completedEvaluation_unit]
   exact (❰zero_cycle_descent❱ k X a).property c
 
-private def check_source_enough_injectives (G : Type) [Group G]
-    [TopologicalSpace G] [IsTopologicalGroup G] :
-    DefWanted (EnoughInjectives (ContinuousGModule.{0, 0} G)) := source_enough_injectives G
-
 private def check_source_absolute_galois_compact (K : Type) [Field K] :
     DefWanted (CompactSpace (Field.absoluteGaloisGroup K)) := source_absolute_galois_compact K
 
@@ -330,12 +315,6 @@ private def check_source_axiom_factorization (K : Type) [Field K]
     [EnoughInjectives (ContinuousGModule.{0, 0} (Field.absoluteGaloisGroup K))]
     (B : FieldGmComparison K) : DefWanted (AxiomFieldFactorization K B) :=
   source_axiom_factorization K B
-
-private def check_source_field_coefficient_pair (K L : Type) [Field K] [Field L]
-    [Algebra K L] [Algebra (AlgebraicClosure K) (AlgebraicClosure L)]
-    [IsScalarTower K (AlgebraicClosure K) (AlgebraicClosure L)] :
-    DefWanted (FieldCoefficientPair (K := K) L (Field.absoluteGaloisGroup.mapOfAlgebra K L)) :=
-  source_field_coefficient_pair K L
 
 private def check_source_finite_field_pair (K L : Type) [Field K] [Field L]
     [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K) :

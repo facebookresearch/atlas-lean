@@ -85,7 +85,7 @@ section ForwardHandshake
 
 variable {V : Type*} [DecidableEq V] {Gp : SimpleGraph V}
 
-lemma evenOnCycles_of_isCoboundary [Fintype V] [DecidableRel Gp.Adj]
+lemma evenOnCycles_of_isCoboundary
     {δ : Finset (Sym2 V)} (c : V → Bool)
     (hδ : ∀ {u v : V}, Gp.Adj u v → (s(u, v) ∈ δ ↔ c u ≠ c v)) :
     EvenOnCycles Gp δ := by
@@ -151,8 +151,7 @@ def DualWalkHasSideColouring (Gp Gd : SimpleGraph V) [DecidableRel Gp.Adj]
     ∀ {u v : V}, Gp.Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image ψ.symm ↔ c u ≠ c v)
 
-omit [DecidableRel Gd.Adj] in
-
+omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma closedDualWalkParity_of_sideColouring
     (ψ : Sym2 V ≃ Sym2 V) (hside : DualWalkHasSideColouring Gp Gd ψ) :
     ClosedDualWalkParity Gp Gd ψ := by
@@ -504,12 +503,6 @@ lemma subgraphF_le_of_subset {Gd : SimpleGraph V} [DecidableRel Gd.Adj]
   have : s(a,b) ∈ Gd.edgeFinset := hFsub hab.1
   rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at this
   exact this
-
-omit [DecidableEq V] in
-@[deprecated "Use `SimpleGraph.not_isDiag_of_mem_edgeFinset`." (since := "2026-11-12")]
-lemma evenSubgraphs_no_diag {Gd : SimpleGraph V} [DecidableRel Gd.Adj]
-    {F : Finset (Sym2 V)} (hFsub : F ⊆ Gd.edgeFinset) (e : Sym2 V) (he : e ∈ F) : ¬ e.IsDiag :=
-  SimpleGraph.not_isDiag_of_mem_edgeFinset (hFsub he)
 
 omit [Fintype V] in
 lemma edges_mapLe_toFinset {G H : SimpleGraph V} (h : G ≤ H) {a b : V} (p : G.Walk a b) :

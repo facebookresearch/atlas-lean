@@ -11,26 +11,15 @@ converges. Each prime in either set is counted once; $p=2$ and $q=5$ are
 included. This is an unconditional convergence statement, not a claim that
 there are infinitely many Sophie Germain primes.
 
+This is the case $(a,b)=(2,1)$ of [the reciprocal sums of primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md) (Wagstaff, Theorem 1, with the definition of $S'_{a,b}$ on p. 2); the safe-prime sum is the part of the series $S'_{2,1}$ there over the primes $2p+1$.
+
 ## Depends on
 
 - [Sophie Germain primes](../../primes-primality/special-primes/sophie-germain-primes/is-sophie-germain-prime.md).
 
 ## Proof depends on
 
-- [Selberg's upper bound with the optimal level weights](../../distribution-of-primes/sieve-methods/selberg-sieve/sifted-sum-le-total-mass-div-level-sum-a.md).
-
-The two-linear-form specialization and summation bridge are specified under Expansion.
-
-## Expansion
-
-Specialize the linked Selberg upper bound to the distinct forms $n$ and $2n+1$,
-accounting separately for the prime $2$, to obtain
-$\#(\mathcal S\cap[1,x])=O(x/(\log x)^2)$. Add the summation lemma that
-makes the tail integral converge. Prove the safe-prime consequence by the
-injective map $p\mapsto2p+1$ and reciprocal comparison. Link these
-prerequisites before exposing the final theorem as a proof task. Do not
-substitute the conjectural asymptotic or a density-zero estimate for the
-sieve upper bound.
+- [Reciprocal sums of primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md), at $(a,b)=(2,1)$.
 
 ## Sources
 

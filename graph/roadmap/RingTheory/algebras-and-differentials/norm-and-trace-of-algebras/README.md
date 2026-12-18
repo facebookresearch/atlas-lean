@@ -1,5 +1,6 @@
 # Norm and trace of algebras
 
+- [Discriminants of power bases](discriminants-of-power-bases/README.md)
 - [The norm commutes with base change](norm-base-change.md)
 - [The trace commutes with base change](trace-base-change.md)
 - [Norm in a product algebra is the product of norms](norm-prod.md)

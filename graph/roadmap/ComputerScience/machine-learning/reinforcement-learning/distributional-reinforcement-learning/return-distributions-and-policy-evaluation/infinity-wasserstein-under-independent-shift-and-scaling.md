@@ -8,7 +8,7 @@ inequalities in $[0, \infty]$, with $0 \cdot \infty = 0$.
 
 ## Remarks
 
-*The source.* Bellemare, Dabney and Munos write: "Given two random variables $U$, $V$ with c.d.fs $F_U$, $F_V$, we will write $d_p(U, V) := d_p(F_U, F_V)$." and "Consider a scalar $a$ and a random variable $A$ independent of $U, V$. The metric $d_p$ has the following properties: $d_p(aU, aV) \le |a| d_p(U, V)$ (P1) $d_p(A + U, A + V) \le d_p(U, V)$ (P2)" (Section 3.2, p. 451), their $L_p$ norms being defined "for $1 \le p \le \infty$" (Section 3.1, p. 451).
+*The source.* Bellemare, Dabney and Munos (Section 3.2, p. 451) extend $d_p$ to random variables through their distribution functions, setting $d_p(U, V) := d_p(F_U, F_V)$ when $U$ and $V$ have c.d.f.s $F_U$ and $F_V$. For a scalar $a$ and a random variable $A$ independent of $U$ and $V$, they then list two properties of the metric, scaling, $d_p(aU, aV) \le |a| d_p(U, V)$ (P1), and translation by an independent variable, $d_p(A + U, A + V) \le d_p(U, V)$ (P2). Their $L_p$ norms cover every $1 \le p \le \infty$ (Section 3.1, p. 451).
 
 ## Depends on
 

@@ -238,6 +238,17 @@ theorem promptObjective_le (r : X × Y → ℝ) (πref : X → PMF Y) {β : ℝ}
   exact EReal.sub_le_of_le_add (le_add_of_nonneg_right
     (EReal.mul_nonneg (EReal.coe_nonneg.2 hβ.le) (EReal.coe_ennreal_nonneg _)))
 
+omit [Fintype Y] in
+/-- Let `p` and `q` be probability mass functions on a measurable space `Y` in which every
+singleton is measurable. For `β ≠ 0` and `KL(p ‖ q) ≠ ∞`, if `β KL(p ‖ q) = 0`, with the
+divergence as a real number, then `p = q`. -/
+private theorem eq_of_mul_toReal_klDiv_eq_zero {p q : PMF Y} {β : ℝ} (hβ : β ≠ 0)
+    (htop : klDiv p.toMeasure q.toMeasure ≠ ⊤)
+    (h : β * (klDiv p.toMeasure q.toMeasure).toReal = 0) : p = q := by
+  rcases (ENNReal.toReal_eq_zero_iff _).1 ((mul_eq_zero.1 h).resolve_left hβ) with h0 | h0
+  · exact PMF.toMeasure_inj.1 (klDiv_eq_zero_iff.1 h0)
+  · exact absurd h0 htop
+
 -- The objective at a prompt is `β log Z(x)` exactly at the tilted policy.
 theorem promptObjective_eq_iff (r : X × Y → ℝ) (πref : X → PMF Y) {β : ℝ} (hβ : 0 < β) (x : X)
     (δ : PMF Y) :
@@ -251,14 +262,7 @@ theorem promptObjective_eq_iff (r : X × Y → ℝ) (πref : X → PMF Y) {β : 
       exact absurd h.symm (EReal.coe_ne_bot _)
     · rw [← EReal.coe_ennreal_toReal htop, ← EReal.coe_mul, ← EReal.coe_sub,
         EReal.coe_eq_coe_iff] at h
-      have h0 : (klDiv δ.toMeasure (optimalPolicy r πref β x).toMeasure).toReal = 0 := by
-        rcases mul_eq_zero.1 (show β * (klDiv δ.toMeasure
-            (optimalPolicy r πref β x).toMeasure).toReal = 0 by linarith) with h1 | h1
-        · exact absurd h1 hβ.ne'
-        · exact h1
-      rcases (ENNReal.toReal_eq_zero_iff _).1 h0 with h1 | h1
-      · exact PMF.toMeasure_inj.1 (klDiv_eq_zero_iff.1 h1)
-      · exact absurd h1 htop
+      exact eq_of_mul_toReal_klDiv_eq_zero hβ.ne' htop (by linarith)
   · rintro rfl
     rw [klDiv_self]
     simp
@@ -322,17 +326,10 @@ theorem isMaxOn_objective_iff (ρ : PMF X) (r : X × Y → ℝ) (πref : X → P
     have hx0 := (Finset.sum_eq_zero_iff_of_nonneg fun x' _ => hnn x').1 hsum x
       (Finset.mem_univ _)
     have hρ : 0 < (ρ x).toReal := ENNReal.toReal_pos hx.ne' (ρ.apply_ne_top x)
-    have hkx : (klDiv (π x).toMeasure (optimalPolicy r πref β x).toMeasure).toReal = 0 := by
-      rcases mul_eq_zero.1 hx0 with h1 | h1
-      · exact absurd h1 hρ.ne'
-      · rcases mul_eq_zero.1 h1 with h2 | h2
-        · exact absurd h2 hβ.ne'
-        · exact h2
     have hac : (π x).toMeasure ≪ (optimalPolicy r πref β x).toMeasure :=
       (absolutelyContinuous_optimalPolicy_iff r πref β x _).2 (hπ x hx)
-    rcases (ENNReal.toReal_eq_zero_iff _).1 hkx with h1 | h1
-    · exact PMF.toMeasure_inj.1 (klDiv_eq_zero_iff.1 h1)
-    · exact absurd h1 (klDiv_ne_top hac Integrable.of_finite)
+    exact eq_of_mul_toReal_klDiv_eq_zero hβ.ne' (klDiv_ne_top hac Integrable.of_finite)
+      ((mul_eq_zero.1 hx0).resolve_left hρ.ne')
   · intro h π'
     have heq : objective ρ r πref β π = objective ρ r πref β (optimalPolicy r πref β) := by
       unfold objective

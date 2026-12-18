@@ -1,3 +1,4 @@
 # The Nerode automaton is accessible
 
-For every language $L$, the Nerode automaton of $L$ is accessible: every state is reachable from the start.
+For every language $L$, the Nerode automaton of $L$ is accessible: every state is reachable from the
+start.

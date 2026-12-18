@@ -173,33 +173,7 @@ isomorphic to the original one. The interval components are the functor right un
 def coefficientChangeSpectralObjectIdIso (C : Type uC) [Category.{vC} C] [Abelian C]
     (ι : Type uI) [Category.{vI} ι] :
     (𝟭 C).coefficientChangeSpectralObject ι ≅ 𝟭 (Abelian.SpectralObject C ι) :=
-  NatIso.ofComponents (fun X =>
-    { hom :=
-        { hom n := (Functor.rightUnitor (X.H n)).hom
-          comm := by
-            intro n₀ n₁ hn i j k f g
-            change X.δ f g n₀ n₁ hn ≫ 𝟙 _ = 𝟙 _ ≫ X.δ f g n₀ n₁ hn
-            rw [Category.comp_id, Category.id_comp] }
-      inv :=
-        { hom n := (Functor.rightUnitor (X.H n)).inv
-          comm := by
-            intro n₀ n₁ hn i j k f g
-            change X.δ f g n₀ n₁ hn ≫ 𝟙 _ = 𝟙 _ ≫ X.δ f g n₀ n₁ hn
-            rw [Category.comp_id, Category.id_comp] }
-      hom_inv_id := by
-        apply Abelian.SpectralObject.Hom.ext
-        funext n
-        exact (Functor.rightUnitor (X.H n)).hom_inv_id
-      inv_hom_id := by
-        apply Abelian.SpectralObject.Hom.ext
-        funext n
-        exact (Functor.rightUnitor (X.H n)).inv_hom_id }) (by
-    intro X Y φ
-    apply Abelian.SpectralObject.Hom.ext
-    funext n
-    ext S
-    change (φ.hom n).app S ≫ 𝟙 _ = 𝟙 _ ≫ (φ.hom n).app S
-    rw [Category.comp_id, Category.id_comp])
+  by exact Iso.refl ((𝟭 C).coefficientChangeSpectralObject ι)
 
 /-- Additive homology-preserving coefficient functors compose with the same property.
 The proof uses the native finite-limit and finite-colimit consequences of homology
@@ -227,35 +201,6 @@ def coefficientChangeSpectralObjectCompIso (U : C ⥤ D) [U.Additive] [U.Preserv
     (U ⋙ V).coefficientChangeSpectralObject ι ≅
       U.coefficientChangeSpectralObject ι ⋙ V.coefficientChangeSpectralObject ι := by
   letI instCompositePreservesHomology : (U ⋙ V).PreservesHomology := preservesHomology_comp U V
-  exact NatIso.ofComponents (fun X =>
-      { hom :=
-          { hom n := (Functor.associator (X.H n) U V).inv
-            comm := by
-              intro n₀ n₁ hn i j k f g
-              change V.map (U.map (X.δ f g n₀ n₁ hn)) ≫ 𝟙 _ =
-                𝟙 _ ≫ V.map (U.map (X.δ f g n₀ n₁ hn))
-              rw [Category.comp_id, Category.id_comp] }
-        inv :=
-          { hom n := (Functor.associator (X.H n) U V).hom
-            comm := by
-              intro n₀ n₁ hn i j k f g
-              change V.map (U.map (X.δ f g n₀ n₁ hn)) ≫ 𝟙 _ =
-                𝟙 _ ≫ V.map (U.map (X.δ f g n₀ n₁ hn))
-              rw [Category.comp_id, Category.id_comp] }
-        hom_inv_id := by
-          apply Abelian.SpectralObject.Hom.ext
-          funext n
-          exact (Functor.associator (X.H n) U V).inv_hom_id
-        inv_hom_id := by
-          apply Abelian.SpectralObject.Hom.ext
-          funext n
-          exact (Functor.associator (X.H n) U V).hom_inv_id }) (by
-      intro X Y φ
-      apply Abelian.SpectralObject.Hom.ext
-      funext n
-      ext S
-      change V.map (U.map ((φ.hom n).app S)) ≫ 𝟙 _ =
-        𝟙 _ ≫ V.map (U.map ((φ.hom n).app S))
-      rw [Category.comp_id, Category.id_comp])
+  exact Iso.refl ((U ⋙ V).coefficientChangeSpectralObject ι)
 
 end CategoryTheory.Functor
