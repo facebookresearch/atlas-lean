@@ -13,10 +13,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # The finite-`N` Kuramoto vector field
 
-The all-to-all Kuramoto vector field `kuramotoField`, shared by the statements on smoothness,
-synchronization and the two-oscillator phase difference of the finite Kuramoto model. It was moved
-unchanged out of `WantedExt/Dynamics/FiniteKuramotoModelWanted.lean`, so that proved libraries can
-use it.
+The all-to-all Kuramoto vector field `kuramotoField`, shared by the statements on smoothness
+(`MathlibExt/Dynamics/FiniteKuramotoModel.lean`), synchronization and the two-oscillator phase
+difference of the finite Kuramoto model.
 -/
 
 @[expose] public section

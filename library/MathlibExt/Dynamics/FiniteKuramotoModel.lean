@@ -5,13 +5,27 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Dynamics.FiniteKuramotoModelShared
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+
+/-!
+# Smoothness of the finite-$N$ Kuramoto vector field
+
+This module proves that the all-to-all finite-$N$ Kuramoto vector field
+$$\dot{\theta}_i = \omega_i + \frac{K}{N} \sum_{j=1}^N \sin(\theta_j - \theta_i)$$
+is $C^\infty$ on $\mathbb{R}^N$ and descends to a smooth vector field on the $N$-torus
+$(\mathbb{R} / 2\pi\mathbb{Z})^N$ via `Real.Angle.sin`.
+
+Sources: Y. Kuramoto (1975); S. H. Strogatz, *Physica D* 143 (2000), Section 2, Eq. (2.1).
+-/
 
 @[expose] public section
 
@@ -33,11 +47,29 @@ https://doi.org/10.1007/BFb0013365.
 Source: S. H. Strogatz, "From Kuramoto to Crawford: exploring the
 onset of synchronization in populations of coupled oscillators", Physica D 143 (2000), no. 1–4,
 1–20, Section 2, Equation (2.1), https://doi.org/10.1016/S0167-2789%2800%2900094-4. -/
-public theorem_wanted kuramotoField_contDiff (N : ℕ) (hN : 2 ≤ N) (omega : Fin N → ℝ)
-    (K : ℝ) (hK : 0 ≤ K) :
+public theorem kuramotoField_contDiff (N : ℕ) (_hN : 2 ≤ N) (omega : Fin N → ℝ)
+    (K : ℝ) (_hK : 0 ≤ K) :
     ContDiff ℝ ∞ (kuramotoField N omega K) ∧
       ∃ F : (Fin N → Real.Angle) → (Fin N → ℝ),
         (∀ θ : Fin N → ℝ, F (fun i => ↑(θ i)) = kuramotoField N omega K θ) ∧
-          ContDiff ℝ ∞ (fun θ : Fin N → ℝ => F (fun i => ↑(θ i)))
+          ContDiff ℝ ∞ (fun θ : Fin N → ℝ => F (fun i => ↑(θ i))) := by
+  have hsmooth : ContDiff ℝ ∞ (kuramotoField N omega K) := by
+    rw [contDiff_pi]
+    intro i
+    refine contDiff_const.add (contDiff_const.mul (ContDiff.sum fun j _ => ?_))
+    exact Real.contDiff_sin.comp
+      ((contDiff_apply ℝ (fun _ : Fin N => ℝ) j).sub (contDiff_apply ℝ (fun _ : Fin N => ℝ) i))
+  refine ⟨hsmooth,
+    fun φ i => omega i + K / (N : ℝ) * ∑ j, Real.Angle.sin (φ j - φ i), ?_, ?_⟩
+  · intro θ
+    funext i
+    simp only [kuramotoField, ← Real.Angle.coe_sub, Real.Angle.sin_coe]
+  · have hEq : (fun θ : Fin N → ℝ => fun i =>
+        omega i + K / (N : ℝ) * ∑ j, Real.Angle.sin ((↑(θ j) : Real.Angle) - ↑(θ i))) =
+        kuramotoField N omega K := by
+      funext θ i
+      simp only [kuramotoField, ← Real.Angle.coe_sub, Real.Angle.sin_coe]
+    rw [hEq]
+    exact hsmooth
 
 end WantedExt.Dynamics.FiniteKuramotoModel
