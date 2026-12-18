@@ -31,30 +31,20 @@ Proposition 9.
 namespace MetaMathlibExt
 
 private theorem s9 : ∑ d ∈ Nat.divisors (3 ^ 2), d = 13 := by
-  rw [← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_one_apply_prime_pow (by decide : Nat.Prime 3)]
+  rw [Nat.sum_divisors_prime_pow (by decide)]
   norm_num [Finset.sum_range_succ]
 private theorem s5 : ∑ d ∈ Nat.divisors 5, d = 6 := by
-  have h : (5 : ℕ) = 5 ^ 1 := by norm_num
-  rw [h, ← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_one_apply_prime_pow (by decide : Nat.Prime 5)]
-  norm_num [Finset.sum_range_succ]
+  rw [Nat.Prime.sum_divisors (by decide)]
 private theorem s121 : ∑ d ∈ Nat.divisors (11 ^ 2), d = 133 := by
-  rw [← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_one_apply_prime_pow (by decide : Nat.Prime 11)]
+  rw [Nat.sum_divisors_prime_pow (by decide)]
   norm_num [Finset.sum_range_succ]
 private theorem s13 : ∑ d ∈ Nat.divisors 13, d = 14 := by
-  have h : (13 : ℕ) = 13 ^ 1 := by norm_num
-  rw [h, ← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_one_apply_prime_pow (by decide : Nat.Prime 13)]
-  norm_num [Finset.sum_range_succ]
+  rw [Nat.Prime.sum_divisors (by decide)]
 private theorem s81 : ∑ d ∈ Nat.divisors (3 ^ 4), d = 121 := by
-  rw [← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_one_apply_prime_pow (by decide : Nat.Prime 3)]
+  rw [Nat.sum_divisors_prime_pow (by decide)]
   norm_num [Finset.sum_range_succ]
 private theorem s25 : ∑ d ∈ Nat.divisors (5 ^ 2), d = 31 := by
-  rw [← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_one_apply_prime_pow (by decide : Nat.Prime 5)]
+  rw [Nat.sum_divisors_prime_pow (by decide)]
   norm_num [Finset.sum_range_succ]
 private theorem abundant_m0 :
     2 * (3 ^ 2 * 5 * 11 ^ 2 * 13) < ∑ d ∈ Nat.divisors (3 ^ 2 * 5 * 11 ^ 2 * 13), d := by
@@ -150,6 +140,12 @@ private theorem even_factorization_of_ne {N Q K M p : ℕ} (hEq : N = Q ^ K * M 
     rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
   rw [hfact, hQKfp, hM2fp, zero_add]
   exact ⟨M.factorization p, two_mul _⟩
+/-- For coprime natural numbers `a` and `b`, the sum of the divisors of `a` divides the sum of
+the divisors of `a * b`. -/
+private theorem sum_divisors_dvd_sum_divisors_mul_of_coprime {a b : ℕ} (h : a.Coprime b) :
+    ∑ d ∈ Nat.divisors a, d ∣ ∑ d ∈ Nat.divisors (a * b), d := by
+  rw [h.sum_divisors_mul]
+  exact dvd_mul_right _ _
 private theorem sum_divisors_prime_pow_dvd_of_factorization {n p a : ℕ} (hp : p.Prime)
     (hn0 : n ≠ 0) (hfa : n.factorization p = a) :
     ∑ d ∈ Nat.divisors (p ^ a), d ∣ ∑ d ∈ Nat.divisors n, d := by
@@ -172,13 +168,18 @@ private theorem sum_divisors_prime_pow_dvd_of_factorization {n p a : ℕ} (hp : 
     rw [Nat.factorization_pow_self hp] at hfact
     omega
   have hcop : (p ^ a).Coprime t := (hp.coprime_iff_not_dvd.mpr hpt).pow_left a
-  have hmul :
-      ∑ d ∈ Nat.divisors n, d = (∑ d ∈ Nat.divisors (p ^ a), d) * ∑ d ∈ Nat.divisors t, d := by
-    rw [ht]
-    exact hcop.sum_divisors_mul
-  rw [hmul]
-  exact dvd_mul_right _ _
+  rw [ht]
+  exact sum_divisors_dvd_sum_divisors_mul_of_coprime hcop
 private theorem odd_of_mod4_eq_one {K : ℕ} (h : K % 4 = 1) : Odd K := Nat.odd_iff.mpr (by omega)
+/-- If a prime `p` divides a nonzero natural number `n` and the exponent of `p` in `n` is even,
+then `p ^ 2` divides `n`. -/
+private theorem sq_dvd_of_even_factorization {n p : ℕ} (hp : p.Prime) (hn0 : n ≠ 0)
+    (hdvd : p ∣ n) (heven : Even (n.factorization p)) : p ^ 2 ∣ n := by
+  have hpos : 0 < n.factorization p := hp.factorization_pos_of_dvd hn0 hdvd
+  have hge : 2 ≤ n.factorization p := by
+    obtain ⟨k, hk⟩ := heven
+    omega
+  exact (hp.pow_dvd_iff_le_factorization hn0).mpr hge
 private theorem factorization_five_eq_one_of_components {n : ℕ} (hperf : n.Perfect)
     (h165 : 165 ∣ n) {Q S M : ℕ} (hQprime : Q.Prime) (hEq : n = Q ^ S * M ^ 2)
     (hQ4 : Q % 4 = 1) (hCop : Q.Coprime M) : n.factorization 5 = 1 := by
@@ -197,16 +198,8 @@ private theorem factorization_five_eq_one_of_components {n : ℕ} (hperf : n.Per
     even_factorization_of_ne hEq hQprime hCop hnpos h3prime hQ3.symm
   have heven11 : Even (n.factorization 11) :=
     even_factorization_of_ne hEq hQprime hCop hnpos h11prime hQ11.symm
-  have hpos3 : 0 < n.factorization 3 := h3prime.factorization_pos_of_dvd hn0 h3n
-  have hpos11 : 0 < n.factorization 11 := h11prime.factorization_pos_of_dvd hn0 h11n
-  have hge3 : 2 ≤ n.factorization 3 := by
-    obtain ⟨k, hk⟩ := heven3
-    omega
-  have hge11 : 2 ≤ n.factorization 11 := by
-    obtain ⟨k, hk⟩ := heven11
-    omega
-  have h9n : 3 ^ 2 ∣ n := (h3prime.pow_dvd_iff_le_factorization hn0).mpr hge3
-  have h121n : 11 ^ 2 ∣ n := (h11prime.pow_dvd_iff_le_factorization hn0).mpr hge11
+  have h9n : 3 ^ 2 ∣ n := sq_dvd_of_even_factorization h3prime hn0 h3n heven3
+  have h121n : 11 ^ 2 ∣ n := sq_dvd_of_even_factorization h11prime hn0 h11n heven11
   have hne2 : n.factorization 3 ≠ 2 := by
     intro h2
     have hsig9_dvd : ∑ d ∈ Nat.divisors (3 ^ 2), d ∣ ∑ d ∈ Nat.divisors n, d :=
@@ -226,6 +219,7 @@ private theorem factorization_five_eq_one_of_components {n : ℕ} (hperf : n.Per
         (by decide : Nat.Coprime (3 ^ 2 * 5 * 11 ^ 2) 13) h45121 h13n
     exact not_perfect_of_abundant_dvd (by decide) abundant_m0 hm0_dvd hperf
   have hge4 : 4 ≤ n.factorization 3 := by
+    have hge2 : 2 ≤ n.factorization 3 := (h3prime.pow_dvd_iff_le_factorization hn0).mp h9n
     obtain ⟨k, hk⟩ := heven3
     omega
   have h81n : 3 ^ 4 ∣ n := (h3prime.pow_dvd_iff_le_factorization hn0).mpr hge4
@@ -270,20 +264,13 @@ private theorem dvd_165_of_eulerian {N Q K M : ℕ} (hEq : N = Q ^ K * M ^ 2)
     (hq165 : Q % 165 = 164) : 165 ∣ N := by
   have hNpos : 0 < N := hPerf.2
   have hCop2 : (Q ^ K).Coprime (M ^ 2) := (hCop.pow_left K).pow_right 2
-  have hsig_mul :
-      ∑ d ∈ Nat.divisors N, d =
-        (∑ d ∈ Nat.divisors (Q ^ K), d) * ∑ d ∈ Nat.divisors (M ^ 2), d := by
-    rw [hEq]
-    exact hCop2.sum_divisors_mul
   have hsig_N : ∑ d ∈ Nat.divisors N, d = 2 * N :=
     (Nat.perfect_iff_sum_divisors_eq_two_mul hNpos).mp hPerf
   have hsig_Q_dvd : ∑ d ∈ Nat.divisors (Q ^ K), d ∣ 2 * N := by
-    have heq2 : 2 * N = (∑ d ∈ Nat.divisors (Q ^ K), d) * ∑ d ∈ Nat.divisors (M ^ 2), d :=
-      hsig_N.symm.trans hsig_mul
-    rw [heq2]
-    exact dvd_mul_right _ _
+    have h := sum_divisors_dvd_sum_divisors_mul_of_coprime hCop2
+    rwa [← hEq, hsig_N] at h
   have hQ1_dvd_sig : Q + 1 ∣ ∑ d ∈ Nat.divisors (Q ^ K), d := by
-    rw [← ArithmeticFunction.sigma_one_apply, ArithmeticFunction.sigma_one_apply_prime_pow hQprime]
+    rw [Nat.sum_divisors_prime_pow hQprime]
     exact add_one_dvd_geom_sum_of_odd hKodd
   have h165_dvd_Q1 : 165 ∣ Q + 1 := by omega
   have h165_dvd_2N : 165 ∣ 2 * N := dvd_trans h165_dvd_Q1 (dvd_trans hQ1_dvd_sig hsig_Q_dvd)

@@ -464,6 +464,21 @@ lemma ecz_fkZEdge_empty {V : Type*} [Fintype V] [DecidableEq V] [IsEmpty V] (G :
     omega
   rw [ecz_fkZEdge_eq_div, hZ, hNE, pow_zero, div_one]
 
+/-- Peeling the block of tag `τ ∉ S` off the restriction to `insert τ S`: for `0 < p < 1` and
+`0 < q`, `ecz_uu` of that restriction is at most `ecz_uu` of the block plus `ecz_uu` of the
+restriction to `S`, minus the number of interface edges times `log (1 - p)`. -/
+private lemma ecz_uu_peel_step (τ : T) (S : Finset T) (hτ : τ ∉ S) {p q : ℝ}
+    (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
+    ecz_uu (qp_restG K₀ tag (insert τ S)) p q
+      ≤ ecz_uu (qp_blkG K₀ tag τ) p q + ecz_uu (qp_restG K₀ tag S) p q
+        - (agl_interfaceCard (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ) : ℝ)
+          * Real.log (1 - p) := by
+  have hpart := ecz_neglog_partition_le (qp_restG K₀ tag (insert τ S))
+    (fun x => tag x.1 = τ) hp hp1 hq
+  rw [ecz_left_eq K₀ tag τ S hτ, ecz_right_eq K₀ tag τ S hτ] at hpart
+  unfold ecz_uu
+  exact hpart
+
 lemma ecz_peel_le (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∀ S : Finset T, ∃ I : ℕ,
       ecz_uu (qp_restG K₀ tag S) p q
@@ -478,21 +493,11 @@ lemma ecz_peel_le (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     rw [ecz_uu, ecz_fkZEdge_empty, Real.log_one, neg_zero]
   | @insert τ S hτ ih =>
     obtain ⟨I0, hI0le, hI0bd⟩ := ih
-    have hpart := ecz_neglog_partition_le (qp_restG K₀ tag (insert τ S))
-      (fun x => tag x.1 = τ) hp hp1 hq
-    rw [show -Real.log (ecz_fkZEdge (agl_left (qp_restG K₀ tag (insert τ S))
-            (fun x => tag x.1 = τ)) p q)
-        = ecz_uu (qp_blkG K₀ tag τ) p q from by rw [ecz_uu, ecz_left_eq K₀ tag τ S hτ]] at hpart
-    rw [show -Real.log (ecz_fkZEdge (agl_right (qp_restG K₀ tag (insert τ S))
-            (fun x => tag x.1 = τ)) p q)
-        = ecz_uu (qp_restG K₀ tag S) p q from by rw [ecz_uu, ecz_right_eq K₀ tag τ S hτ]] at hpart
+    have huu := ecz_uu_peel_step K₀ tag τ S hτ hp hp1 hq
     set Istep := agl_interfaceCard (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)
       with hIstep
     refine ⟨Istep + I0, ?_, ?_⟩
     · rw [Finset.sum_insert hτ]; push_cast
-      have huu : ecz_uu (qp_restG K₀ tag (insert τ S)) p q
-          ≤ ecz_uu (qp_blkG K₀ tag τ) p q + ecz_uu (qp_restG K₀ tag S) p q
-            - (Istep : ℝ) * Real.log (1 - p) := by rw [ecz_uu]; exact hpart
       calc ecz_uu (qp_restG K₀ tag (insert τ S)) p q
           ≤ ecz_uu (qp_blkG K₀ tag τ) p q + ecz_uu (qp_restG K₀ tag S) p q
               - (Istep : ℝ) * Real.log (1 - p) := huu
@@ -1029,14 +1034,7 @@ lemma ecz_multiblock_subadd (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) 
     rw [ecz_uu, ecz_fkZEdge_empty, Real.log_one, neg_zero, hcard]
     simp
   | @insert τ S hτ ih =>
-    have hpart := ecz_neglog_partition_le (qp_restG K₀ tag (insert τ S))
-      (fun x => tag x.1 = τ) hp hp1 hq
-    rw [show -Real.log (ecz_fkZEdge (agl_left (qp_restG K₀ tag (insert τ S))
-            (fun x => tag x.1 = τ)) p q)
-        = ecz_uu (qp_blkG K₀ tag τ) p q from by rw [ecz_uu, ecz_left_eq K₀ tag τ S hτ]] at hpart
-    rw [show -Real.log (ecz_fkZEdge (agl_right (qp_restG K₀ tag (insert τ S))
-            (fun x => tag x.1 = τ)) p q)
-        = ecz_uu (qp_restG K₀ tag S) p q from by rw [ecz_uu, ecz_right_eq K₀ tag τ S hτ]] at hpart
+    have hstep := ecz_uu_peel_step K₀ tag τ S hτ hp hp1 hq
     set c := -Real.log (1 - p) with hc
     set Istep := agl_interfaceCard (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ) with hIstep
     have hedge := ecz_peel_edge_card K₀ tag τ S hτ
@@ -1045,10 +1043,7 @@ lemma ecz_multiblock_subadd (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) 
           + (Istep : ℝ) := by rw [← hIstep] at hedge; exact_mod_cast hedge
     have huu : ecz_uu (qp_restG K₀ tag (insert τ S)) p q
         ≤ ecz_uu (qp_blkG K₀ tag τ) p q + ecz_uu (qp_restG K₀ tag S) p q + (Istep : ℝ) * c := by
-      have : ecz_uu (qp_restG K₀ tag (insert τ S)) p q
-          ≤ ecz_uu (qp_blkG K₀ tag τ) p q + ecz_uu (qp_restG K₀ tag S) p q
-            - (Istep : ℝ) * Real.log (1 - p) := by rw [ecz_uu]; exact hpart
-      rw [hc]; linarith [this]
+      rw [hc]; linarith [hstep]
     rw [Finset.sum_insert hτ, Finset.sum_insert hτ]
     set A : ℝ := ecz_uu (qp_blkG K₀ tag τ) p q with hA
     set B : ℝ := ∑ σ ∈ S, ecz_uu (qp_blkG K₀ tag σ) p q with hB
@@ -1458,9 +1453,34 @@ lemma ecz_perEdge_vanHove (m n : ℕ) (s : ℝ)
   calc ecz_u d s n ≤ Td * ecz_u d s m + (En - Td * Em) * c := hsub
     _ = (Td * Em / En * (ecz_u d s m / Em) + (1 - Td * Em / En) * c) * En := hkey.symm
 
-lemma ecz_dyadic_f_tendsto (hd : 1 ≤ d) (s : ℝ)
+lemma ecz_f_bounds (hd : 1 ≤ d) (s : ℝ) (n : ℕ) (hn : 1 ≤ n)
+    (hEn : 0 < (boxGraph d n).edgeFinset.card) :
+    -(3 * Real.log 2) ≤ ecz_f d s n ∧ ecz_f d s n ≤ -Real.log (1 - fsc_logistic s) := by
+  set c := -Real.log (1 - fsc_logistic s) with hc
+  have hp0 : (0 : ℝ) < fsc_logistic s := fsc_logistic_pos s
+  have hp1 : fsc_logistic s < 1 := fsc_logistic_lt_one s
+  have hEnR : (0 : ℝ) < ((boxGraph d n).edgeFinset.card : ℝ) := by exact_mod_cast hEn
+  refine ⟨?_, ?_⟩
+  · have h := ecz_edgeFE_le_const d n hd hn s hEn
+    rw [ecz_edgeFE_eq, agl_E] at h
+    rw [ecz_f]
+    have hlog1 : (0 : ℝ) ≤ Real.log (1 + Real.exp s) :=
+      Real.log_nonneg (by have := Real.exp_pos s; linarith)
+    linarith
+  · have hge := ecz_neglogZEdge_le_edges (boxGraph d n) hp0 hp1 (by norm_num : (1 : ℝ) ≤ 2)
+    rw [ecz_f, div_le_iff₀ hEnR]
+    have : ecz_u d s n ≤ ((boxGraph d n).edgeFinset.card : ℝ) * c := by
+      simpa [ecz_u, hc] using hge
+    linarith [this, mul_comm ((boxGraph d n).edgeFinset.card : ℝ) c]
+
+/-- For `d ≥ 1` and boxes `Λ_{K_j}` with at least one edge for every `j`, the edge free energy
+`F_j = ecz_edgeFreeEnergy d s (agl_K j)` is almost increasing and bounded above: there are
+summable `δ_j ≥ 0` with `F_j - δ_j ≤ F_{j+1}` for all `j`. -/
+private lemma ecz_edgeFE_dyadic_almostMono (hd : 1 ≤ d) (s : ℝ)
     (hbox : ∀ j, 0 < (boxGraph d (agl_K j)).edgeFinset.card) :
-    ∃ L : ℝ, Tendsto (fun j => ecz_f d s (agl_K j)) atTop (𝓝 L) := by
+    ∃ δ : ℕ → ℝ, (∀ j, 0 ≤ δ j) ∧ Summable δ ∧
+      (∀ j, ecz_edgeFreeEnergy d s (agl_K j) - δ j ≤ ecz_edgeFreeEnergy d s (agl_K (j + 1))) ∧
+      BddAbove (Set.range fun j => ecz_edgeFreeEnergy d s (agl_K j)) := by
   classical
   obtain ⟨I, hInn, hIsum, hudbl, hEdge⟩ := ecz_additiveDoublingBound d hd s
   set c : ℝ := -Real.log (1 - fsc_logistic s) with hc
@@ -1484,24 +1504,15 @@ lemma ecz_dyadic_f_tendsto (hd : 1 ≤ d) (s : ℝ)
       (K := (2 : ℝ) ^ d) (c := c) (i := I j)
       (hEpos j) (hEpos (j + 1)) hc0 (hInn j) (hudbl j) (hEdge j)
     have hl2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-    have hupper : -(ecz_u d s (agl_K j) / agl_E d (agl_K j)) ≤ 3 * Real.log 2 := by
-      have h := ecz_edgeFE_le_const d (agl_K j) hd (agl_K_pos j) s (hbox j)
-      rw [ecz_edgeFE_eq] at h; linarith
-    have hlower : ecz_u d s (agl_K j) / agl_E d (agl_K j) ≤ c := by
-      have hEr : (0 : ℝ) < agl_E d (agl_K j) := hEpos j
-      have hge := ecz_neglogZEdge_le_edges (boxGraph d (agl_K j)) hp0 hp1
-          (by norm_num : (1 : ℝ) ≤ 2)
-      rw [div_le_iff₀ hEr]
-      change ecz_u d s (agl_K j) ≤ c * agl_E d (agl_K j)
-      have : ecz_u d s (agl_K j) ≤ agl_E d (agl_K j) * c := by
-        simpa [ecz_u, agl_E, hc] using hge
-      linarith [mul_comm (agl_E d (agl_K j)) c, this]
+    obtain ⟨hfLower, hfUpper⟩ := ecz_f_bounds hd s (agl_K j) (agl_K_pos j) (hbox j)
+    rw [ecz_f, ← agl_E] at hfLower hfUpper
+    rw [← hc] at hfUpper
     have huEbd : |ecz_u d s (agl_K j)| / agl_E d (agl_K j) ≤ M := by
       have hquot : |ecz_u d s (agl_K j)| / agl_E d (agl_K j)
           = |ecz_u d s (agl_K j) / agl_E d (agl_K j)| := by
         rw [abs_div, abs_of_pos (hEpos j)]
       rw [hquot, abs_le]
-      exact ⟨by rw [hM]; linarith [hupper, hc0], by rw [hM]; linarith [hlower, hl2]⟩
+      exact ⟨by rw [hM]; linarith [hfLower, hc0], by rw [hM]; linarith [hfUpper, hl2]⟩
     have hdefle : (|ecz_u d s (agl_K j)| / agl_E d (agl_K j) + c)
         * (I j / agl_E d (agl_K (j + 1))) ≤ δ j := by
       change _ ≤ (M + c) * (I j / agl_E d (agl_K (j + 1)))
@@ -1515,9 +1526,14 @@ lemma ecz_dyadic_f_tendsto (hd : 1 ≤ d) (s : ℝ)
     rintro x ⟨j, rfl⟩
     simp only
     exact ecz_edgeFE_le_const d (agl_K j) hd (agl_K_pos j) s (hbox j)
+  exact ⟨δ, fun j => mul_nonneg hMc0 (hIE0 j), hIsum.mul_left (M + c), hmono, hbdd⟩
+
+lemma ecz_dyadic_f_tendsto (hd : 1 ≤ d) (s : ℝ)
+    (hbox : ∀ j, 0 < (boxGraph d (agl_K j)).edgeFinset.card) :
+    ∃ L : ℝ, Tendsto (fun j => ecz_f d s (agl_K j)) atTop (𝓝 L) := by
+  obtain ⟨δ, hδ0, hδsum, hmono, hbdd⟩ := ecz_edgeFE_dyadic_almostMono hd s hbox
   obtain ⟨L', hL'⟩ := bpv_almost_mono_converges
-    (fun j => ecz_edgeFreeEnergy d s (agl_K j)) δ
-    (fun j => mul_nonneg hMc0 (hIE0 j)) (hIsum.mul_left (M + c)) hmono hbdd
+    (fun j => ecz_edgeFreeEnergy d s (agl_K j)) δ hδ0 hδsum hmono hbdd
   refine ⟨Real.log (1 + Real.exp s) - L', ?_⟩
   have heq : ∀ j, ecz_f d s (agl_K j)
       = Real.log (1 + Real.exp s) - ecz_edgeFreeEnergy d s (agl_K j) := by
@@ -1527,26 +1543,6 @@ lemma ecz_dyadic_f_tendsto (hd : 1 ≤ d) (s : ℝ)
     funext heq]
   have := (hL'.const_sub (Real.log (1 + Real.exp s)))
   simpa using this
-
-lemma ecz_f_bounds (hd : 1 ≤ d) (s : ℝ) (n : ℕ) (hn : 1 ≤ n)
-    (hEn : 0 < (boxGraph d n).edgeFinset.card) :
-    -(3 * Real.log 2) ≤ ecz_f d s n ∧ ecz_f d s n ≤ -Real.log (1 - fsc_logistic s) := by
-  set c := -Real.log (1 - fsc_logistic s) with hc
-  have hp0 : (0 : ℝ) < fsc_logistic s := fsc_logistic_pos s
-  have hp1 : fsc_logistic s < 1 := fsc_logistic_lt_one s
-  have hEnR : (0 : ℝ) < ((boxGraph d n).edgeFinset.card : ℝ) := by exact_mod_cast hEn
-  refine ⟨?_, ?_⟩
-  · have h := ecz_edgeFE_le_const d n hd hn s hEn
-    rw [ecz_edgeFE_eq, agl_E] at h
-    rw [ecz_f]
-    have hlog1 : (0 : ℝ) ≤ Real.log (1 + Real.exp s) :=
-      Real.log_nonneg (by have := Real.exp_pos s; linarith)
-    linarith
-  · have hge := ecz_neglogZEdge_le_edges (boxGraph d n) hp0 hp1 (by norm_num : (1 : ℝ) ≤ 2)
-    rw [ecz_f, div_le_iff₀ hEnR]
-    have : ecz_u d s n ≤ ((boxGraph d n).edgeFinset.card : ℝ) * c := by
-      simpa [ecz_u, hc] using hge
-    linarith [this, mul_comm ((boxGraph d n).edgeFinset.card : ℝ) c]
 
 lemma ecz_f_lower (hd : 1 ≤ d) (s : ℝ) (n : ℕ) (hn : 1 ≤ n)
     (hbox : ∀ k, 1 ≤ k → 0 < (boxGraph d k).edgeFinset.card) (L : ℝ)
@@ -1984,70 +1980,10 @@ lemma ecz_edgeFE_tendsto (hd : 1 ≤ d) (s : ℝ)
     (hbox : ∀ j, 0 < (boxGraph d (agl_K j)).edgeFinset.card)
     (hosc : ecz_BlockOscillation d s) :
     ∃ L : ℝ, Tendsto (fun n => ecz_edgeFreeEnergy d s n) atTop (𝓝 L) := by
-  classical
-  obtain ⟨I, hInn, hIsum, hudbl, hEdge⟩ := ecz_additiveDoublingBound d hd s
+  obtain ⟨δ, hδ0, hδsum, hmono, hbdd⟩ := ecz_edgeFE_dyadic_almostMono hd s hbox
   obtain ⟨bj, osc, hbj, hosc0, hsand⟩ := hosc
-  set c : ℝ := -Real.log (1 - fsc_logistic s) with hc
-  have hp1 : fsc_logistic s < 1 := fsc_logistic_lt_one s
-  have hp0 : (0 : ℝ) < fsc_logistic s := fsc_logistic_pos s
-  have hc0 : 0 ≤ c := by
-    rw [hc, neg_nonneg]; exact Real.log_nonpos (by linarith) (by linarith)
-  have hEpos : ∀ j, 0 < agl_E d (agl_K j) := fun j => by
-    unfold agl_E; exact_mod_cast hbox j
-  set M : ℝ := 3 * Real.log 2 + c with hM
-  have hMc0 : 0 ≤ M + c := by
-    rw [hM]; have hl2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num); linarith
-  have hIE0 : ∀ j, 0 ≤ I j / agl_E d (agl_K (j + 1)) := fun j =>
-    div_nonneg (hInn j) (hEpos (j + 1)).le
-  set δ : ℕ → ℝ := fun j => (M + c) * (I j / agl_E d (agl_K (j + 1))) with hδ
-  apply agl_perVolume_converges
-    (fun n => ecz_edgeFreeEnergy d s n) agl_K δ osc bj
-  · intro j; exact mul_nonneg hMc0 (hIE0 j)
-  · exact hIsum.mul_left (M + c)
-  · intro j
-    rw [ecz_edgeFE_eq s (agl_K j), ecz_edgeFE_eq s (agl_K (j + 1))]
-    have hstep := bxt_perVolume_doubling_step (a := ecz_u d s (agl_K j))
-      (A := ecz_u d s (agl_K (j + 1))) (e := agl_E d (agl_K j)) (E := agl_E d (agl_K (j + 1)))
-      (K := (2 : ℝ) ^ d) (c := c) (i := I j)
-      (hEpos j) (hEpos (j + 1)) hc0 (hInn j) (hudbl j) (hEdge j)
-    have hl2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-    have hle1 : (1 : ℝ) ≤ 1 + Real.exp s := by have := Real.exp_pos s; linarith
-    have hlog1 : (0 : ℝ) ≤ Real.log (1 + Real.exp s) := Real.log_nonneg hle1
-    have hupper : -(ecz_u d s (agl_K j) / agl_E d (agl_K j)) ≤ 3 * Real.log 2 := by
-      have h := ecz_edgeFE_le_const d (agl_K j) hd (agl_K_pos j) s (hbox j)
-      rw [ecz_edgeFE_eq] at h; linarith
-    have hlower : ecz_u d s (agl_K j) / agl_E d (agl_K j) ≤ c := by
-      have hEr : (0 : ℝ) < agl_E d (agl_K j) := hEpos j
-      have hge := ecz_neglogZEdge_le_edges (boxGraph d (agl_K j)) hp0 hp1
-          (by norm_num : (1 : ℝ) ≤ 2)
-      rw [div_le_iff₀ hEr]
-      change ecz_u d s (agl_K j) ≤ c * agl_E d (agl_K j)
-      have : ecz_u d s (agl_K j) ≤ agl_E d (agl_K j) * c := by
-        simpa [ecz_u, agl_E, hc] using hge
-      linarith [mul_comm (agl_E d (agl_K j)) c, this]
-    have huEbd : |ecz_u d s (agl_K j)| / agl_E d (agl_K j) ≤ M := by
-      have hquot : |ecz_u d s (agl_K j)| / agl_E d (agl_K j)
-          = |ecz_u d s (agl_K j) / agl_E d (agl_K j)| := by
-        rw [abs_div, abs_of_pos (hEpos j)]
-      rw [hquot, abs_le]
-      refine ⟨?_, ?_⟩
-      · rw [hM]; linarith [hupper, hc0]
-      · rw [hM]; linarith [hlower, hl2]
-    have hdefle : (|ecz_u d s (agl_K j)| / agl_E d (agl_K j) + c)
-        * (I j / agl_E d (agl_K (j + 1))) ≤ δ j := by
-      change _ ≤ (M + c) * (I j / agl_E d (agl_K (j + 1)))
-      apply mul_le_mul_of_nonneg_right _ (hIE0 j)
-      linarith [huEbd]
-    have hgoal : -(ecz_u d s (agl_K j) / agl_E d (agl_K j)) - δ j
-        ≤ -(ecz_u d s (agl_K (j + 1)) / agl_E d (agl_K (j + 1))) := by linarith [hstep, hdefle]
-    linarith
-  · refine ⟨3 * Real.log 2 + Real.log (1 + Real.exp s), ?_⟩
-    rintro x ⟨j, rfl⟩
-    simp only
-    exact ecz_edgeFE_le_const d (agl_K j) hd (agl_K_pos j) s (hbox j)
-  · exact hbj
-  · exact hosc0
-  · exact hsand
+  exact agl_perVolume_converges (fun n => ecz_edgeFreeEnergy d s n) agl_K δ osc bj
+    hδ0 hδsum hmono hbdd hbj hosc0 hsand
 
 lemma ecz_cfe_centered_tendsto (hd : 1 ≤ d) (t : ℝ)
     (hbox : ∀ n, 1 ≤ n → 0 < (boxGraph d n).edgeFinset.card)

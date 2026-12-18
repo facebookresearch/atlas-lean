@@ -46,6 +46,13 @@ private theorem ekeland_linear_aux
   set S : ↥B → Set ↥B := fun x => {z | ψ z + ε * dist z x ≤ ψ x} with hSdef
   have hSmem : ∀ x z : ↥B, z ∈ S x ↔ ψ z + ε * dist z x ≤ ψ x := by
     intro x z; simp only [hSdef, Set.mem_ofPred_eq]
+  -- The Ekeland sets are transitive: if `y ∈ S x` then `S y ⊆ S x`.
+  have hS_trans : ∀ x y : ↥B, y ∈ S x → S y ⊆ S x := by
+    intro x y hy z hz
+    rw [hSmem] at hy hz ⊢
+    have htri := dist_triangle z y x
+    have hmul := mul_le_mul_of_nonneg_left htri hε.le
+    linarith
   have hψcont : Continuous ψ := (f.continuous.comp continuous_subtype_val).neg
   have hlb : ∀ z : ↥B, -(‖f‖) ≤ ψ z := by
     intro z
@@ -86,13 +93,8 @@ private theorem ekeland_linear_aux
   obtain ⟨xn, h0, hsucc⟩ := hxn
   have hxS : ∀ n, xn (n + 1) ∈ S (xn n) := by
     intro n; rw [hSmem, hsucc n]; exact hgS n _
-  have hnest : ∀ n, S (xn (n + 1)) ⊆ S (xn n) := by
-    intro n z hz
-    rw [hSmem] at hz ⊢
-    have hle2 := (hSmem (xn n) (xn (n + 1))).mp (hxS n)
-    have htri := dist_triangle z (xn (n + 1)) (xn n)
-    have hmul := mul_le_mul_of_nonneg_left htri hε.le
-    linarith
+  have hnest : ∀ n, S (xn (n + 1)) ⊆ S (xn n) := fun n =>
+    hS_trans (xn n) (xn (n + 1)) (hxS n)
   have hsub : ∀ m n : ℕ, n ≤ m → S (xn m) ⊆ S (xn n) := by
     intro m n h; induction m, h using Nat.le_induction with
     | base => exact Subset.rfl
@@ -145,13 +147,7 @@ private theorem ekeland_linear_aux
     apply (hclosedS n).mem_of_tendsto hx1'
     rw [Filter.eventually_atTop]
     exact ⟨n, fun m hm => hmem_le m n hm⟩
-  have hSsub : ∀ n, S x1 ⊆ S (xn n) := by
-    intro n z hz
-    rw [hSmem] at hz ⊢
-    have hle1 := (hSmem (xn n) x1).mp (hx1S n)
-    have htri := dist_triangle z x1 (xn n)
-    have hmul := mul_le_mul_of_nonneg_left htri hε.le
-    linarith
+  have hSsub : ∀ n, S x1 ⊆ S (xn n) := fun n => hS_trans (xn n) x1 (hx1S n)
   have hSeq : S x1 ⊆ {x1} := by
     intro z hz
     have h1 : ∀ k, dist z (xn (k + 1)) ≤ ((1 / 2 : ℝ) ^ (k + 1)) / ε := by
@@ -467,24 +463,21 @@ private theorem bishop_phelps_real_core
         calc ‖t • y‖ = t * ‖y‖ := n1
           _ ≤ t * 1 := mul_le_mul_of_nonneg_left hy1 htz.le
           _ = t := mul_one _
-      have hmem1 : ε * ‖t • y + z‖ < f (t • y + z) := by
-        have e1 : f (t • y + z) = t * f y := by
-          rw [f.map_add, f.map_smul, smul_eq_mul, hz0, add_zero]
-        have e4 : ‖t • y + z‖ ≤ ‖t • y‖ + ‖z‖ := norm_add_le _ _
-        have e6 : ε * ‖t • y + z‖ ≤ ε * (‖t • y‖ + ‖z‖) :=
+      -- Any `w` with `f w = t * f y` and `‖w‖ ≤ ‖t • y‖ + ‖z‖` (e.g. `w = t • y ± z`)
+      -- satisfies `ε * ‖w‖ < f w`.
+      have hcone : ∀ w : F, f w = t * f y → ‖w‖ ≤ ‖t • y‖ + ‖z‖ → ε * ‖w‖ < f w := by
+        intro w e1 e4
+        have e6 : ε * ‖w‖ ≤ ε * (‖t • y‖ + ‖z‖) :=
           mul_le_mul_of_nonneg_left e4 hε0.le
         have e5' : ε * ‖t • y‖ ≤ ε * t :=
           mul_le_mul_of_nonneg_left e5 hε0.le
         linarith [e1, e2, e3, e5', e6]
-      have hmem2 : ε * ‖t • y - z‖ < f (t • y - z) := by
-        have e1 : f (t • y - z) = t * f y := by
-          rw [f.map_sub, f.map_smul, smul_eq_mul, hz0, sub_zero]
-        have e4 : ‖t • y - z‖ ≤ ‖t • y‖ + ‖z‖ := norm_sub_le _ _
-        have e6 : ε * ‖t • y - z‖ ≤ ε * (‖t • y‖ + ‖z‖) :=
-          mul_le_mul_of_nonneg_left e4 hε0.le
-        have e5' : ε * ‖t • y‖ ≤ ε * t :=
-          mul_le_mul_of_nonneg_left e5 hε0.le
-        linarith [e1, e2, e3, e5', e6]
+      have hmem1 : ε * ‖t • y + z‖ < f (t • y + z) :=
+        hcone (t • y + z) (by rw [f.map_add, f.map_smul, smul_eq_mul, hz0, add_zero])
+          (norm_add_le _ _)
+      have hmem2 : ε * ‖t • y - z‖ < f (t • y - z) :=
+        hcone (t • y - z) (by rw [f.map_sub, f.map_smul, smul_eq_mul, hz0, sub_zero])
+          (norm_sub_le _ _)
       have g1 := hgK _ hmem1
       have g2 := hgK _ hmem2
       have a1 : g (t • y + z) = t * g y + g z := by

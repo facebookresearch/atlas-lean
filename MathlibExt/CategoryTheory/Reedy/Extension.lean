@@ -765,14 +765,10 @@ theorem layerOfFunctor_direct (X : J ⥤ C) (d : D) {i j : r.Through d} (f : i �
       (layerOfFunctorObjIso r X d i).hom ≫ X.map f.hom := by
   classical
   by_cases hj : r.degree j.obj < d
-  · have hi : r.degree i.obj < d := (r.direct_le f.hom hf).trans_lt hj
-    rw [(layerOfFunctor r X d).directMap_old _ hf hj]
-    dsimp only [LayerData.oldMap]
-    rw [layerOfFunctor_oldIso r X d i hi, layerOfFunctor_oldIso r X d j hj]
-    simp only [Category.assoc]
-    change (layerOfFunctorObjIso r X d i).hom ≫ X.map f.hom ≫
-      (layerOfFunctorObjIso r X d j).inv ≫ (layerOfFunctorObjIso r X d j).hom = _
-    simp only [Iso.inv_hom_id, Category.comp_id]
+  · rw [(layerOfFunctor r X d).directMap_old _ hf hj]
+    apply (Iso.eq_comp_inv (layerOfFunctorObjIso r X d j)).mp
+    simp only [LayerData.oldMap, Category.assoc]
+    rfl
   · have hj' : r.degree j.obj = d := le_antisymm j.property (le_of_not_gt hj)
     by_cases hi : r.degree i.obj < d
     · rw [(layerOfFunctor r X d).directMap_incoming _ hf hi hj']
@@ -799,14 +795,10 @@ theorem layerOfFunctor_inverse (X : J ⥤ C) (d : D) {i j : r.Through d} (f : i 
       (layerOfFunctorObjIso r X d i).hom ≫ X.map f.hom := by
   classical
   by_cases hi : r.degree i.obj < d
-  · have hj : r.degree j.obj < d := (r.inverse_le f.hom hf).trans_lt hi
-    rw [(layerOfFunctor r X d).inverseMap_old _ hf hi]
-    dsimp only [LayerData.oldMap]
-    rw [layerOfFunctor_oldIso r X d i hi, layerOfFunctor_oldIso r X d j hj]
-    simp only [Category.assoc]
-    change (layerOfFunctorObjIso r X d i).hom ≫ X.map f.hom ≫
-      (layerOfFunctorObjIso r X d j).inv ≫ (layerOfFunctorObjIso r X d j).hom = _
-    simp only [Iso.inv_hom_id, Category.comp_id]
+  · rw [(layerOfFunctor r X d).inverseMap_old _ hf hi]
+    apply (Iso.eq_comp_inv (layerOfFunctorObjIso r X d j)).mp
+    simp only [LayerData.oldMap, Category.assoc]
+    rfl
   · have hi' : r.degree i.obj = d := le_antisymm i.property (le_of_not_gt hi)
     by_cases hj : r.degree j.obj < d
     · rw [(layerOfFunctor r X d).inverseMap_outgoing _ hf hi' hj]
@@ -939,10 +931,9 @@ theorem lowerIso_naturality {i j : r.Below d} (f : i ⟶ j) :
       (a.oldIso ((r.belowThrough d).obj j) j.property).hom =
       (a.oldIso ((r.belowThrough d).obj i) i.property).hom ≫ a.lower.map f := by
   rw [a.extension_map_old _ i.property j.property]
-  change ((a.oldIso ((r.belowThrough d).obj i) i.property).hom ≫ a.lower.map f ≫
-    (a.oldIso ((r.belowThrough d).obj j) j.property).inv) ≫
-      (a.oldIso ((r.belowThrough d).obj j) j.property).hom = _
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  apply (Iso.eq_comp_inv (a.oldIso ((r.belowThrough d).obj j) j.property)).mp
+  exact (Category.assoc (a.oldIso ((r.belowThrough d).obj i) i.property).hom (a.lower.map f)
+    (a.oldIso ((r.belowThrough d).obj j) j.property).inv).symm
 
 /-- The full actual smaller-degree restriction is naturally the supplied original lower diagram. -/
 def lowerIso : r.belowThrough d ⋙ a.extension ≅ a.lower :=
