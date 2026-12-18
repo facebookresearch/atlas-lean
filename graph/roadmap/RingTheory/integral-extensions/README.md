@@ -10,6 +10,7 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [The elements integral over a commutative ring form a subalgebra](algebraic-integers-ring.md)
 - [Denominators of algebraic elements](denominators-of-algebraic-elements/README.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](integral-extension.md)
+- [Universal splitting algebras of monic polynomials](splitting-algebras-of-monic-polynomials/README.md)
 - [Transitivity of integrality](integrality-transitive.md)
 - [Integral closure and reductions of ideals](integral-closure-and-reductions-of-ideals/README.md)
 - [Primes of the generic fibre of an integral extension](minimal-primes-tensor-product-fraction-r.md)
