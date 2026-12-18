@@ -20,10 +20,17 @@ This strengthens [the undecidability of finiteness for automaton semigroups](fin
 ## Proof depends on
 
 - [Wang tiles and valid tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
+- [Finite automaton semigroups have uniformly bounded orbits](finite-automaton-semigroups-have-bounded-orbits.md)
+- [Y-recurrent quadrant tilings and periodic plane tilings](y-recurrent-quadrant-tilings-and-periodic-tilings.md)
+- [Aperiodic tile sets and infinite automaton semigroups](aperiodic-tile-sets-and-infinite-automaton-semigroups.md)
+- [The tiling problem for 4-way deterministic tile sets is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-4-way-deterministic-tile.md)
 
 ## Expansion
 
-The source first relates finiteness of $\mathscr{S}(\mathcal{T})$ to the dynamics on $\Sigma^\omega$: in general the semigroup is infinite exactly when the orbital graphs on $\omega$-words have unbounded size (Proposition 4.1), and for the automaton associated with a SW-deterministic aperiodic tile set it is infinite exactly when the tile set tiles the plane, and exactly when some $\omega$-word has an infinite orbit (Proposition 4.6). It then reduces from Lukkarila's theorem that the tiling problem for Wang tiles remains undecidable for 4-way deterministic aperiodic tile sets, building from such a tile set a bi-reversible and bi-deterministic automaton in the spirit of Gillibert's construction. A good expansion links Lukkarila's theorem on 4-way deterministic tile sets.
+- Define $\mathcal T(\mathcal W)$ for a Wang tile set $\mathcal W$, with state set and alphabet equal to its finite color set and transition $t_W\xrightarrow{t_S/t_N}t_E$ for each tile $t\in\mathcal W$ (D'Angeli, Rodaro and Wächter, §4, construction preceding Lemma 4.5).
+- Prove that $\mathcal W$ is [$SE$-deterministic](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-4-way-deterministic-tile.md) if and only if $\mathcal T(\mathcal W)$ is [reversible](../synchronous-transducer-state-actions/reversible.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
+- Prove that $\mathcal W$ is [$NW$-deterministic](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-4-way-deterministic-tile.md) if and only if $\mathcal T(\mathcal W)$ is [inverse-deterministic](../synchronous-transducer-state-actions/inverse-deterministic.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
+- Prove that $\mathcal W$ is [$NE$-deterministic](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-4-way-deterministic-tile.md) if and only if $\mathcal T(\mathcal W)$ is [inverse-reversible](automaton-semigroups.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
 
 ## Sources
 
