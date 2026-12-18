@@ -70,7 +70,9 @@ $|\mathbb{Z}_{N^2}^*| = \varphi(N^2) = N \varphi(N)$.
 * [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercises 11.12 and 11.13,
   p. 462)][boneh2023graduate]
 * [P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity
-  Classes*][paillier1999public] (not read)
+  Classes*][paillier1999public] (not read; unverified)
+* [J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition][katz2020modern]
+  (not read; unverified)
 -/
 
 @[expose] public section
@@ -104,7 +106,12 @@ def onePlusN : (ZMod ((N : ℕ) ^ 2))ˣ where
 $(1 + N)^a = 1 + aN$ modulo $N^2$.
 
 Source: derived here, for the subgroup $\{[an + 1]_{n^2}\}$ of [D. Boneh and V. Shoup, *A Graduate
-Course in Applied Cryptography* (Exercise 11.12, p. 462)][boneh2023graduate]. -/
+Course in Applied Cryptography* (Exercise 11.12, p. 462)][boneh2023graduate]. The identity for
+$N = pq$ is also credited to
+[P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity Classes*,
+EUROCRYPT 1999, LNCS 1592, pp. 223–238][paillier1999public] (not read; unverified) and to
+[J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition, CRC Press,
+2020][katz2020modern] (not read; unverified). -/
 theorem val_onePlusN_pow (a : ℕ) :
     ((onePlusN N ^ a : (ZMod ((N : ℕ) ^ 2))ˣ) : ZMod ((N : ℕ) ^ 2)) =
       1 + (a : ZMod ((N : ℕ) ^ 2)) * ((N : ℕ) : ZMod ((N : ℕ) ^ 2)) := by
@@ -158,7 +165,12 @@ algorithm, read modulo $N$; it satisfies $\varphi s \equiv \gcd(\varphi, N) \pmo
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462,
 stated there with the secret key $(p - 1)(q - 1)/2$, key generation from two random primes, and
-decryption left as Exercise 11.13(a))][boneh2023graduate]; the decryption is introduced here. -/
+decryption left as Exercise 11.13(a))][boneh2023graduate]; the decryption is introduced here. The
+scheme with public key $N = pq$ and secret key $\varphi(N)$ is also credited to
+[P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity Classes*,
+EUROCRYPT 1999, LNCS 1592, pp. 223–238][paillier1999public] (not read; unverified) and to
+[J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition, CRC Press,
+2020][katz2020modern] (not read; unverified). -/
 noncomputable def scheme : PKEScheme (ZMod N) ℕ+ ℕ (ZMod ((N : ℕ) ^ 2))ˣ where
   gen := PMF.pure (N, (N : ℕ).totient)
   enc _ m := (uniformOfFintype (ZMod ((N : ℕ) ^ 2))ˣ).map (encrypt N m)
@@ -226,7 +238,11 @@ message $m \in \mathbb{Z}_N$ and every ciphertext $c$ that encryption of $m$ out
 probability, decryption of $c$ returns $m$.
 
 Source: derived here, for [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
-(Exercise 11.13(a), p. 462)][boneh2023graduate]. -/
+(Exercise 11.13(a), p. 462)][boneh2023graduate]. Correctness for $N = pq$ is also credited to
+[P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity Classes*,
+EUROCRYPT 1999, LNCS 1592, pp. 223–238][paillier1999public] (not read; unverified) and to
+[J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition, CRC Press,
+2020][katz2020modern] (not read; unverified). -/
 theorem scheme_correct (hN : Nat.Coprime (N : ℕ) (N : ℕ).totient) : (scheme N).Correct := by
   intro kp hkp m c hc
   rw [scheme, PMF.support_pure, Set.mem_singleton_iff] at hkp
@@ -238,7 +254,12 @@ theorem scheme_correct (hN : Nat.Coprime (N : ℕ) (N : ℕ).totient) : (scheme 
 $p \ne q$ be odd primes whose binary representations have the same length. Then
 $\gcd(pq, \varphi(pq)) = 1$, where $\varphi$ is Euler's totient function.
 
-Source: derived here. -/
+Source: derived here. That $\gcd(N, \varphi(N)) = 1$ for such public keys $N = pq$ is also credited
+to
+[P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity Classes*,
+EUROCRYPT 1999, LNCS 1592, pp. 223–238][paillier1999public] (not read; unverified) and to
+[J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition, CRC Press,
+2020][katz2020modern] (not read; unverified). -/
 theorem coprime_totient_of_prime_mul_prime {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
     (hpo : Odd p) (hqo : Odd q) (hsize : p.size = q.size) :
     Nat.Coprime (p * q) (p * q).totient := by
@@ -283,7 +304,11 @@ $\varphi(N)$, Euler's totient of $N$, is perfectly correct: decryption returns e
 every ciphertext that its encryption outputs with positive probability.
 
 Source: derived here, for [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
-(Exercise 11.13(a), p. 462)][boneh2023graduate]. -/
+(Exercise 11.13(a), p. 462)][boneh2023graduate]. Correctness for these moduli is also credited to
+[P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity Classes*,
+EUROCRYPT 1999, LNCS 1592, pp. 223–238][paillier1999public] (not read; unverified) and to
+[J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition, CRC Press,
+2020][katz2020modern] (not read; unverified). -/
 theorem scheme_correct_of_prime_mul_prime {p q : ℕ} (hN : (N : ℕ) = p * q) (hp : p.Prime)
     (hq : q.Prime) (hpq : p ≠ q) (hpo : Odd p) (hqo : Odd q) (hsize : p.size = q.size) :
     (scheme N).Correct :=
@@ -456,7 +481,11 @@ unit modulo $N^2$ that reduces to $b$ modulo $N$, chosen among all such units.
 
 Source: derived here, for the isomorphism that Paillier encryption uses; the map comes from the
 ciphertexts $g^m h^n$ of [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
-(Exercise 11.13, p. 462)][boneh2023graduate]. -/
+(Exercise 11.13, p. 462)][boneh2023graduate]. The isomorphism for $N = pq$ is also credited to
+[P. Paillier, *Public-Key Cryptosystems Based on Composite Degree Residuosity Classes*,
+EUROCRYPT 1999, LNCS 1592, pp. 223–238][paillier1999public] (not read; unverified) and to
+[J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition, CRC Press,
+2020][katz2020modern] (not read; unverified). -/
 noncomputable def unitsEquiv (hN : Nat.Coprime (N : ℕ) (N : ℕ).totient) :
     Multiplicative (ZMod (N : ℕ)) × (ZMod (N : ℕ))ˣ ≃* (ZMod ((N : ℕ) ^ 2))ˣ :=
   MulEquiv.ofBijective (unitsHom N)
