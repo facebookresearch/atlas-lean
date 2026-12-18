@@ -19,7 +19,7 @@ At $k=0$ the sum consists of the single product of the two zeroth Fitting ideals
 
 ## Proof depends on
 
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/exterior-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 - [Presentation independence of the ideals of shifted minors](presentation-independence.md)
 
 ## Sources

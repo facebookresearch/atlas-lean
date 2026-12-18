@@ -16,7 +16,7 @@ field. The following conditions are equivalent:
 - [Finitely generated module](../../finitely-generated-module.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
-- [Tensor products and extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/README.md)
+- [Tensor products and extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products/tensor-products-and-extension-of-scalars/README.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on

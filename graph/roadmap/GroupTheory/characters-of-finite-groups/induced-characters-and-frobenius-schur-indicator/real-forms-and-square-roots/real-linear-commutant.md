@@ -23,7 +23,7 @@ where $\mathbb H$ denotes Hamilton’s real quaternion algebra.
 - [Complexifying the underlying real representation](complexifying-the-underlying-real-representation.md)
 - [Frobenius theorem on real division algebras](../../../../Algebra/associative-algebras/frobenius-real-division-algebra.md)
 - [Schur's lemma, dimension form](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
-- [Extension of scalars of homomorphisms of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/hom-equiv.md)
+- [Extension of scalars of homomorphisms of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products/tensor-products-and-extension-of-scalars/hom-equiv.md)
 
 ## Sources
 

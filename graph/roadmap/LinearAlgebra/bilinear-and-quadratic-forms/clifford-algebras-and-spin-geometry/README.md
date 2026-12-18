@@ -12,6 +12,6 @@ Clifford algebras over nondegenerate quadratic spaces, Atiyah–Bott–Shapiro c
 
 - [Isometries of quadratic forms](../isometries-of-quadratic-forms/README.md)
 - [Lorentz transformations](../lorentz-transformations/README.md)
-- [Hodge star operator](../../multilinear-algebra/hodge-star-operator/README.md)
+- [Hodge star operator](../../multilinear-algebra/hodge-star-and-lefschetz/hodge-star-operator/README.md)
 - [Riemannian and Finsler geometry](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/README.md)
 - [Lorentz spinors and the celestial sphere](../../../Physics/relativity-and-mathematical-physics/lorentz-spinors-and-celestial-sphere/README.md)

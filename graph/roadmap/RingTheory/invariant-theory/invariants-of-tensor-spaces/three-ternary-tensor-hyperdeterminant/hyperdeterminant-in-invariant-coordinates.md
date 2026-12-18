@@ -34,7 +34,7 @@ The degree labels alone would not fix this formula: adding a multiple of $I_6^2$
 
 ## Depends on
 
-- [Tensor product maps](../../../../LinearAlgebra/multilinear-algebra/tensor-product-maps/README.md) gives the factorwise action: a triple $(g_1,g_2,g_3)$ acts by $g_1\otimes g_2\otimes g_3$.
+- [Tensor product maps](../../../../LinearAlgebra/multilinear-algebra/tensor-products/tensor-product-maps/README.md) gives the factorwise action: a triple $(g_1,g_2,g_3)$ acts by $g_1\otimes g_2\otimes g_3$.
 - The [Segre embedding](../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/segre-embedding/README.md) sends three projective covectors to their projective tensor product; its dual is the closure of its tangent hyperplanes (Definitions 2.1–2.2, v2, p. 3).
 
 ## Proof depends on

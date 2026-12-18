@@ -21,7 +21,7 @@ and at index $-1$ use the zero ideal.
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/exterior-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 - [Presentation independence of the ideals of shifted minors](presentation-independence.md)
 
 ## Sources

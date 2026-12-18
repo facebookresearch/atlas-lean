@@ -12,14 +12,14 @@ Each first integral is constant along solutions. All pairwise Poisson brackets v
 - [Separation of the central two-body Hamiltonian](separation-of-the-two-body-hamiltonian.md)
 - [Hamiltonian Vector Field](../hamiltonian-vector-field.md)
 - [Liouville integrable system on a subset of $\mathbb{R}^{2n}$](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/is-liouville-integrable.md)
-- [Cross](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
+- [Cross](../../../../LinearAlgebra/multilinear-algebra/multilinear-and-alternating-maps/cross-products-and-scalar-triple-products/cross.md)
 
 ## Proof depends on
 
 - [Separation of the central two-body Hamiltonian](separation-of-the-two-body-hamiltonian.md): the three components of $P$ are constant; $h$ is the energy of the autonomous relative motion.
 - [Noether's theorem for point symmetries of a mechanical Lagrangian](../../particles-and-oscillations/noether-symmetries-and-conservation/noether-point-symmetry-charge.md): apply the rotation symmetry to the relative Lagrangian on $q\ne0$. Its charge for an infinitesimal rotation with axis $a$ is $p\cdot(a\times q)=a\cdot\ell$, so the components of $\ell$ are conserved.
 - [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md): the $P_i$ have zero brackets with one another and with all relative observables. The brackets of angular-momentum components are alternating with cyclic components on the right up to the common bracket sign, so the product rule gives $\{|\ell|^2,\ell_3\}=0$. Rotation invariance gives zero brackets with $h$.
-- [Inner cross cross](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-cross-cross.md): Lagrange’s identity gives $|\ell|^2=|q|^2|p|^2-(q\cdot p)^2$, used when checking the rank of the three relative integrals; the independent center-momentum coordinates supply the remaining three differentials.
+- [Inner cross cross](../../../../LinearAlgebra/multilinear-algebra/multilinear-and-alternating-maps/cross-products-and-scalar-triple-products/inner-cross-cross.md): Lagrange’s identity gives $|\ell|^2=|q|^2|p|^2-(q\cdot p)^2$, used when checking the rank of the three relative integrals; the independent center-momentum coordinates supply the remaining three differentials.
 
 ## Sources
 
