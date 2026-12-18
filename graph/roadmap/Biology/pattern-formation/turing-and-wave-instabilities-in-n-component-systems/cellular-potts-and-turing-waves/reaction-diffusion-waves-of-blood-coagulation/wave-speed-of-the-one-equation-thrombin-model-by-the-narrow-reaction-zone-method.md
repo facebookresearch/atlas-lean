@@ -16,7 +16,7 @@ For a real number $c$ let $\lambda = \big(-c - \sqrt{c^2 + 4D\sigma}\big)/(2D)$,
 
 ## Remarks
 
-The source's claims beyond the statement above (Galochkina, Bouchnita, Kurbatova and Volpert, Section 5.3.1 after eq. (32)): "This formula gives a good approximation of the wave speed found numerically for n ≥ 3 (Fig. 4). The approximation improves with growth of n. The obtained formula gives an estimation of the speed from below (see Appendix B for the justification of the method)." The source takes $w_*$ as "the maximal solution of the equation F(u) = σu" (Appendix B); it states no condition corresponding to $(n-1)/n < w_*$ or $n \ge 2$.
+The source's claims beyond the statement above (Galochkina, Bouchnita, Kurbatova and Volpert, Section 5.3.1 after eq. (32)): for n ≥ 3 the formula approximates well the numerically computed wave speed (Fig. 4), and more closely as n grows, and it gives a lower estimate of the speed (Appendix B justifies the method). The source takes $w_*$ to be the largest solution of F(u) = σu (Appendix B); it states no condition corresponding to $(n-1)/n < w_*$ or $n \ge 2$.
 
 ## Sources
 

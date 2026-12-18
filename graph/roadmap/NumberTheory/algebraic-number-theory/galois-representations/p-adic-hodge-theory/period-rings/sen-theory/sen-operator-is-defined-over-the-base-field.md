@@ -13,6 +13,10 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 - linear algebra: the invariant factors of $\Theta$ then lie in $K_\infty^\Gamma = K$, and a matrix whose invariant factors have coefficients in $K$ is similar to a matrix with coefficients in $K$ (rational canonical form)
 - [Sen's operator of a C-representation](sen-operator.md), for (4.17): in such a basis, $\sigma$ acts by $\exp\bigl(\log(\sigma)\Theta\bigr)$, a matrix with coefficients in $K$, for $\sigma$ in an open subgroup of $\Gamma$, which gives the second assertion
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),

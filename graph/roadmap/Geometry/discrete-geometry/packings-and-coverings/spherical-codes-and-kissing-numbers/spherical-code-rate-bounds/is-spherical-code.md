@@ -6,4 +6,4 @@ The empty set is allowed, and neither the dimension nor the cutoff is restricted
 
 ## Sources
 
-- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, an unrefereed preprint. https://cdn.openai.com/pdf/ten-proofs-oai.pdf
+- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, an unrefereed preprint (not read; unverified). https://cdn.openai.com/pdf/ten-proofs-oai.pdf
