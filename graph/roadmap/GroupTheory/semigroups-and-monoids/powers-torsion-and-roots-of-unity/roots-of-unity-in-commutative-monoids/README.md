@@ -11,4 +11,4 @@ Source: [Mathlib, `rootsOfUnity`](https://github.com/leanprover-community/mathli
 ## Statements
 
 - [The subgroup cut out by a power equation](the-subgroup-cut-out-by-a-power-equation.md)
-- [Roots of unity of exponent zero](roots-of-unity-of-exponent-zero.md)
+- [Roots of unity of exponent zero](roots-of-unity-of-exponent-zero.md) — This specializes the subgroup definition to $n=0$: the power equation imposes no restriction, so every unit belongs.
