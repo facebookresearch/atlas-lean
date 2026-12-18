@@ -26,9 +26,9 @@ subsets of $B$ that were not subsets of $A$. Tests may be arbitrary real scores.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.17(a–b), p. 237, which asks for the conditional-mean
-martingale and its coordinate-reveal differences on a product space. The fair Boolean-cube
-Fourier projection, its conditional-mean test identity, and the exact energy gained by revealing
-an arbitrary block of coordinates are proved here. Other product alphabets are not covered. -/
+martingale and its coordinate-reveal differences on a product space. The mean-zero property of
+the increment against every test of the bits in $A$, for an arbitrary pair $A\subseteq B$, and
+its energy identity are proved here. Other product alphabets are not covered. -/
 theorem walsh_reveal_difference {n : ℕ} (f : BoolCube n → ℝ) (A B : Finset (Fin n))
     (hab : A ⊆ B) :
     let c := boolFourierCoeff n f
