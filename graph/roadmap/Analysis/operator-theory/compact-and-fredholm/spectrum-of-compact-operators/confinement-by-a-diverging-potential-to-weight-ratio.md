@@ -15,6 +15,7 @@ then **every** self-adjoint extension $A$ of $A_0$ has empty essential spectrum.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the Hilbert norm uses $\|u\|^2=\int_I |u|^2 r\,dx$; in particular a potential lower bound in the energy must dominate $r$.
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): the derivative in the outer divergence is that of the locally absolutely continuous quasi-derivative $pu^\prime$.
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the extensions in the statement act in the weighted Hilbert space and are self-adjoint on their respective domains. No fixed separated boundary condition is assumed.
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the essential spectrum of $A$ is defined from its spectrum and its eigenvalues.
 
 ## Proof depends on
 
