@@ -4,7 +4,7 @@ Let $\mu$ and $\nu$ be s-finite measures on measurable spaces $X$ and $Y$. Let $
 
 $$\int_{X\times Y} f\,d(\mu\times\nu)=\int_X\left(\int_Y f(x,y)\,d\nu(y)\right)d\mu(x).$$
 
-An exceptional nonintegrable section has totalised Bochner integral zero. Completeness of $E$ is not an assumption in this formulation: when the value space is not complete, the integrals use the zero convention. The statement starts with one integral on a product; it is distinct from interchanging two iterated integrals.
+Here $\mu\times\nu$ is the product measure on the product σ-algebra of $X\times Y$, defined by $(\mu\times\nu)(A)=\int_X\nu(\{y:(x,y)\in A\})\,d\mu(x)$ for $A$ in that σ-algebra. An exceptional nonintegrable section has totalised Bochner integral zero. Completeness of $E$ is not an assumption in this formulation: when the value space is not complete, the integrals use the zero convention. The statement starts with one integral on a product; it is distinct from interchanging two iterated integrals.
 
 ## Sources
 
