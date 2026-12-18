@@ -21,7 +21,7 @@ Releasing $\log_{10}P$ instead of $P$ is what makes the mechanism usable: the se
 
 - [Differential privacy](../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
 - [Laplace mechanism](../../../../ComputerScience/cryptography/laplace-and-exponential-mechanisms/laplace-mechanism.md)
-- [Cochran–Armitage trend statistic](../../genomic-prediction-from-summary-statistics/trend-stat.md)
+- [Cochran–Armitage trend statistic](../../polygenic-scores/genomic-prediction-from-summary-statistics/trend-stat.md)
 - [Fisher's exact conditional law](../../../../Probability/hypothesis-testing/fisher-s-exact-test/cond-measure-real-eq-hypergeometric-real.md)
 
 ## Expansion
