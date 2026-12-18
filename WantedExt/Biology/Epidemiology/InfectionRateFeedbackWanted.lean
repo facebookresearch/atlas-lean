@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.InfectionRateFeedback
 public import Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayExistsRootRePos
+public import Domains.Biology.Epidemiology.InfectionRateFeedbackHospitalFeedbackLocallyStable
 
 /-!
 # Stability of restriction feedback on infections and hospital occupancy
@@ -73,42 +74,5 @@ theorem_wanted delayedFeedback_unstable {γ R0 σ lamC d : ℝ} (hγ : 0 < γ) (
     ∃ ε > 0, ∀ η > 0, ∃ φ I : ℝ → ℝ, IsDelayedFeedbackSolution γ R0 σ lamC d φ I ∧
       (∀ s ∈ Icc (-d) 0, |φ s - feedbackEquilibrium R0 σ lamC| ≤ η) ∧
       ∃ t, 0 ≤ t ∧ ε < |I t - feedbackEquilibrium R0 σ lamC|
-
-/-- **Local asymptotic stability of hospital-based feedback (Theorem 3).** Let `σ, γ, φ, τ > 0`,
-let the type fractions `f` and activities `r` be nonnegative with `E[r] > 0` and `E[r²] > 0`,
-and let `p^{IH}, p^{HT}` take values in `[0, 1]`. Let `ρ_H` be `C¹` on `[0, H_max]` and `ρ_T`
-`C¹` on `[0, T_max]`, with `ρ_H 0 = ρ_T 0 = 1`, `ρ_H H_max = ρ_T T_max = ρ_max`, and derivatives
-at least some `c > 0` on `(0, H_max)` and `(0, T_max)` (Assumption 1). Let
-`(I⋆, H⋆, T⋆)` be an equilibrium of the hospital-controlled model with `Ĩ⋆ ≠ 0` whose totals
-satisfy `0 < ∑ H⋆ᵢ < H_max` and `0 < ∑ T⋆ᵢ < T_max`, and suppose either
-`ρ_H(∑ H⋆ᵢ) > ρ_T(∑ T⋆ᵢ)`, or `ρ_T(∑ T⋆ᵢ) > ρ_H(∑ H⋆ᵢ)` and
-`(∑ T⋆ᵢ) ρ_T'(∑ T⋆ᵢ) γ / R₀ < φ + τ` with `R₀ = basicReproductionNumber σ γ f r`. Then for every
-`ε > 0` there is `η > 0` such that every solution whose initial states are within `η` of the
-equilibrium in every component stays within `ε` of it in every component for all `t ≥ 0` and
-converges to it.
-
-Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
-controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section V, Assumption 1,
-Proposition 3 and Theorem 3, Eqs. (13)–(15). -/
-theorem_wanted hospitalFeedback_locallyStable {ι : Type*} [Fintype ι] {σ γ φ τ Hmax Tmax ρmax c : ℝ}
-    {f r pIH pHT : ι → ℝ} {ρH ρT : ℝ → ℝ} {Is Hs Ts : ι → ℝ} (hσ : 0 < σ) (hγ : 0 < γ)
-    (hφ : 0 < φ) (hτ : 0 < τ) (hf : ∀ i, 0 ≤ f i) (hr : ∀ i, 0 ≤ r i)
-    (hm : 0 < meanActivity f r) (hm2 : 0 < secondActivityMoment f r)
-    (hpIH : ∀ i, pIH i ∈ Icc 0 1) (hpHT : ∀ i, pHT i ∈ Icc 0 1)
-    (hρHc : ContDiffOn ℝ 1 ρH (Icc 0 Hmax)) (hρTc : ContDiffOn ℝ 1 ρT (Icc 0 Tmax))
-    (hρH0 : ρH 0 = 1) (hρT0 : ρT 0 = 1) (hρHm : ρH Hmax = ρmax) (hρTm : ρT Tmax = ρmax)
-    (hc : 0 < c) (hρH' : ∀ x ∈ Ioo 0 Hmax, c ≤ deriv ρH x)
-    (hρT' : ∀ x ∈ Ioo 0 Tmax, c ≤ deriv ρT x)
-    (heq : IsHospitalEquilibrium σ γ φ τ f r pIH pHT ρH ρT Hmax Tmax ρmax Is Hs Ts)
-    (hIs : weightedInfected r Is ≠ 0) (hH : ∑ i, Hs i ∈ Ioo 0 Hmax)
-    (hT : ∑ i, Ts i ∈ Ioo 0 Tmax)
-    (hcond : ρT (∑ i, Ts i) < ρH (∑ i, Hs i) ∨ (ρH (∑ i, Hs i) < ρT (∑ i, Ts i) ∧
-      (∑ i, Ts i) * deriv ρT (∑ i, Ts i) * γ / basicReproductionNumber σ γ f r < φ + τ)) :
-    ∀ ε > 0, ∃ η > 0, ∀ I H T : ℝ → ι → ℝ,
-      IsHospitalSolution σ γ φ τ f r pIH pHT ρH ρT Hmax Tmax ρmax I H T →
-      (∀ i, |I 0 i - Is i| ≤ η ∧ |H 0 i - Hs i| ≤ η ∧ |T 0 i - Ts i| ≤ η) →
-      (∀ t, 0 ≤ t → ∀ i, |I t i - Is i| ≤ ε ∧ |H t i - Hs i| ≤ ε ∧ |T t i - Ts i| ≤ ε) ∧
-        ∀ i, Tendsto (fun t => I t i) atTop (𝓝 (Is i)) ∧
-          Tendsto (fun t => H t i) atTop (𝓝 (Hs i)) ∧ Tendsto (fun t => T t i) atTop (𝓝 (Ts i))
 
 end WantedExt.Biology.Epidemiology.InfectionRateFeedbackWanted
