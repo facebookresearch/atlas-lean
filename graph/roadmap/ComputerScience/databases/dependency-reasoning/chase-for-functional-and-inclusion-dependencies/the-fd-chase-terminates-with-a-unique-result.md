@@ -9,6 +9,8 @@ so the number of distinct terms decreases at every step.
 ## Depends on
 
 - [The chase for functional dependencies on sets of atoms](the-chase-for-functional-dependencies-on-sets-of-atoms.md)
+- [Infinite run of the functional-dependency chase](infinite-run-of-the-fd-chase.md)
+- [Chase homomorphism of a successful functional-dependency chase sequence](chase-homomorphism-of-a-successful-fd-chase-sequence.md)
 
 ## Sources
 
