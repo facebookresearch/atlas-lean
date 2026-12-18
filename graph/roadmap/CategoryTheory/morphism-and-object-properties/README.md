@@ -5,3 +5,4 @@ Properties of morphisms and of objects and their stability under composition, ba
 - [Curriculum guide](curriculum/README.md)
 - [Functorial factorization](functorial-factorization/README.md)
 - [Weak factorization systems and the retract argument](weak-factorization-systems-and-the-retract-argum/README.md)
+- [Cell complexes and the small object argument](cell-complexes-and-small-object-argument/README.md)
