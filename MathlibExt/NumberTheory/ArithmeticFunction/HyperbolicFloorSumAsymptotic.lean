@@ -57,6 +57,12 @@ private theorem pair_coords {r N : ℕ} {a : (_ : ℕ) × (Fin r → ℕ)} (ha :
   · exact (Nat.le_of_dvd (mem_Icc.mp hn).1 (Nat.dvd_of_mem_finMulAntidiag ht i)).trans
       (mem_Icc.mp hn).2
 
+/-- Two elements of `pairs r N` with the same coordinate vector are equal: the first component
+is the product of the coordinates. -/
+private theorem pair_ext {r N : ℕ} {a b : (_ : ℕ) × (Fin r → ℕ)} (ha : a ∈ pairs r N)
+    (hb : b ∈ pairs r N) (h : a.2 = b.2) : a = b :=
+  Sigma.ext (by rw [← (pair_coords ha).2, ← (pair_coords hb).2, h]) (heq_of_eq h)
+
 private theorem box_sum (r N : ℕ) :
     ∑ a ∈ box r N, (∏ i, ((a i : ℕ) : ℝ))⁻¹ = (harmonic N : ℝ) ^ r := by
   simp only [box, ← Finset.prod_inv_distrib,
@@ -72,12 +78,7 @@ private theorem reciprocal_bound (r N : ℕ) :
     _ ≤ _ := by
       apply sum_le_sum_of_injOn (fun a => a.2)
       · intro a ha b hb hab
-        have h := (pair_coords ha).2
-        change a.2 = b.2 at hab
-        rw [hab, (pair_coords hb).2] at h
-        cases a
-        cases b
-        simp_all
+        exact pair_ext ha hb hab
       · exact image_subset_iff.mpr fun a ha => (pair_coords ha).1
       · intro a ha
         simp only [← Nat.cast_prod, (pair_coords ha).2, le_refl]
@@ -100,12 +101,7 @@ private theorem count_bound (k N : ℕ) :
     · intro a ha b hb hab
       have ht : Fin.tail a.2 = Fin.tail b.2 := congrArg Sigma.fst hab
       have hz : a.2 0 = b.2 0 := congrArg (fun z => z.2) hab
-      have he : a.2 = b.2 := by rw [← Fin.cons_self_tail a.2, ht, hz, Fin.cons_self_tail]
-      have hn := (pair_coords ha).2
-      rw [he, (pair_coords hb).2] at hn
-      cases a
-      cases b
-      simp_all
+      exact pair_ext ha hb (by rw [← Fin.cons_self_tail a.2, ht, hz, Fin.cons_self_tail])
   calc
     _ = ((pairs (k + 1) N).card : ℝ) := by simp [pairs, tau, card_sigma]
     _ ≤ (t.card : ℝ) := by exact_mod_cast hc

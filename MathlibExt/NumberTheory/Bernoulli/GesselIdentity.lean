@@ -34,20 +34,25 @@ private theorem myL_X_pow (n : ℕ) : myL (Polynomial.X ^ n : Polynomial ℚ) = 
 private theorem myL_C_mul (a : ℚ) (p : Polynomial ℚ) : myL (Polynomial.C a * p) = a * myL p := by
   have h : Polynomial.C a * p = a • p := by simp [Polynomial.smul_eq_C_mul]
   rw [h, map_smul, smul_eq_mul]
+/-- The binomial expansion of `(X + C a) ^ n` in `ℚ[X]`, with the coefficient of `X ^ i` written
+as a single constant `C (a ^ (n - i) * n.choose i)`, for `i` ranging over `0, …, n`. -/
+private theorem X_add_C_pow_eq_sum (a : ℚ) (n : ℕ) :
+    (Polynomial.X + Polynomial.C a) ^ n
+    = ∑ i ∈ Finset.range (n + 1),
+      Polynomial.C (a ^ (n - i) * (Nat.choose n i : ℚ)) * Polynomial.X ^ i := by
+  have hdeg : ((Polynomial.X + Polynomial.C a) ^ n).natDegree < n + 1 := by
+    rw [Polynomial.natDegree_pow_X_add_C]
+    exact Nat.lt_succ_self n
+  simpa only [Polynomial.coeff_X_add_C_pow] using
+    (Polynomial.as_sum_range_C_mul_X_pow' _ hdeg)
 private theorem myL_X_add_C_pow (n : ℕ) (m : ℕ) :
     myL (((Polynomial.X + Polynomial.C (m : ℚ)) ^ n : Polynomial ℚ))
     = ∑ i ∈ Finset.range (n + 1),
       (Nat.choose n i : ℚ) * _root_.bernoulli i * (m : ℚ) ^ (n - i) := by
-  rw [add_pow, map_sum]
+  rw [X_add_C_pow_eq_sum, map_sum]
   apply Finset.sum_congr rfl
   intro i hi
-  have hc : ((Nat.choose n i : Polynomial ℚ)) = Polynomial.C ((Nat.choose n i : ℚ)) := by
-    exact_mod_cast rfl
-  have h1 : (Polynomial.X ^ i * Polynomial.C (m : ℚ) ^ (n - i) * (↑(Nat.choose n i) : Polynomial ℚ))
-      = Polynomial.C (((m : ℚ) ^ (n - i) * (Nat.choose n i : ℚ))) * Polynomial.X ^ i := by
-    rw [hc, ← Polynomial.C_pow, mul_assoc, ← Polynomial.C_mul]
-    ring
-  rw [h1, myL_C_mul, myL_X_pow]
+  rw [myL_C_mul, myL_X_pow]
   ring
 private theorem shift_monomial (n : ℕ) (a : ℚ) (m : ℕ) :
     myL (((Polynomial.monomial n) a).comp (Polynomial.X + Polynomial.C (m : ℚ)))
@@ -165,28 +170,25 @@ private theorem comp_shift_succ (m : ℕ) :
     rw [add_comm]
     exact hm
   rw [add_assoc, h2]
+private theorem poly_deriv_comp_neg (F : Polynomial ℚ) (m : ℕ) :
+    (Polynomial.derivative F).comp (Polynomial.C (m : ℚ) - Polynomial.X)
+    = -(Polynomial.derivative (F.comp (Polynomial.C (m : ℚ) - Polynomial.X))) := by
+  have h := Polynomial.derivative_comp F (Polynomial.C (m : ℚ) - Polynomial.X)
+  have hd : Polynomial.derivative (Polynomial.C (m : ℚ) - Polynomial.X) = -1 := by simp
+  rw [hd] at h
+  have h2 : (-1 : Polynomial ℚ)
+      * (Polynomial.derivative F).comp (Polynomial.C (m : ℚ) - Polynomial.X)
+      = -((Polynomial.derivative F).comp (Polynomial.C (m : ℚ) - Polynomial.X)) := by
+    rw [neg_one_mul]
+  rw [h2] at h
+  rw [h, neg_neg]
 private theorem antisym_deriv_eval (q : Polynomial ℚ) (m : ℕ)
     (hanti : q.comp (Polynomial.C (m : ℚ) - Polynomial.X) = -q) :
     Polynomial.eval (m : ℚ) (Polynomial.derivative q)
     = Polynomial.eval 0 (Polynomial.derivative q) := by
-  have hder : Polynomial.derivative (q.comp (Polynomial.C (m : ℚ) - Polynomial.X))
-      = -((Polynomial.derivative q).comp (Polynomial.C (m : ℚ) - Polynomial.X)) := by
-    rw [Polynomial.derivative_comp]
-    have hd : Polynomial.derivative (Polynomial.C (m : ℚ) - Polynomial.X) = -1 := by simp
-    rw [hd]
-    have h2 : (-1 : Polynomial ℚ)
-        * (Polynomial.derivative q).comp (Polynomial.C (m : ℚ) - Polynomial.X)
-        = -((Polynomial.derivative q).comp (Polynomial.C (m : ℚ) - Polynomial.X)) := by
-      rw [neg_one_mul]
-    rw [h2]
-  have h2 : Polynomial.derivative (q.comp (Polynomial.C (m : ℚ) - Polynomial.X))
-      = -(Polynomial.derivative q) := by
-    rw [hanti, Polynomial.derivative_neg]
   have h3 : (Polynomial.derivative q).comp (Polynomial.C (m : ℚ) - Polynomial.X)
       = Polynomial.derivative q := by
-    have := hder.symm.trans h2
-    simp only [neg_inj] at this
-    exact this
+    rw [poly_deriv_comp_neg, hanti, Polynomial.derivative_neg, neg_neg]
   have hev := congrArg (Polynomial.eval (0 : ℚ)) h3
   simp only [Polynomial.eval_comp] at hev
   have h0 : Polynomial.eval (0 : ℚ) (Polynomial.C (m : ℚ) - Polynomial.X) = (m : ℚ) := by simp
@@ -240,18 +242,6 @@ private theorem base_invariance (N m : ℕ) :
       = ((Polynomial.X * (Polynomial.X - Polynomial.C (m : ℚ))) ^ N) := by
     rw [mul_pow]
   rw [hmul, hmul2, hbase]
-private theorem poly_deriv_comp_neg (F : Polynomial ℚ) (m : ℕ) :
-    (Polynomial.derivative F).comp (Polynomial.C (m : ℚ) - Polynomial.X)
-    = -(Polynomial.derivative (F.comp (Polynomial.C (m : ℚ) - Polynomial.X))) := by
-  have h := Polynomial.derivative_comp F (Polynomial.C (m : ℚ) - Polynomial.X)
-  have hd : Polynomial.derivative (Polynomial.C (m : ℚ) - Polynomial.X) = -1 := by simp
-  rw [hd] at h
-  have h2 : (-1 : Polynomial ℚ)
-      * (Polynomial.derivative F).comp (Polynomial.C (m : ℚ) - Polynomial.X)
-      = -((Polynomial.derivative F).comp (Polynomial.C (m : ℚ) - Polynomial.X)) := by
-    rw [neg_one_mul]
-  rw [h2] at h
-  rw [h, neg_neg]
 private theorem poly_deriv_comp_shift (F : Polynomial ℚ) (m : ℕ) :
     (Polynomial.derivative F).comp (Polynomial.X + Polynomial.C (m : ℚ))
     = Polynomial.derivative (F.comp (Polynomial.X + Polynomial.C (m : ℚ))) := by
@@ -305,29 +295,10 @@ private theorem left_expansion (n r m : ℕ) :
       = ∑ k ∈ Finset.range (n + r + 1),
         Polynomial.C (((m : ℚ) ^ (n + r - k) * (Nat.choose (n + r) k : ℚ)))
           * Polynomial.X ^ (n + r + k) := by
-    rw [poly_shifted, add_pow, Finset.sum_mul]
+    rw [poly_shifted, X_add_C_pow_eq_sum, Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro k hk
-    have hc : ((Nat.choose (n + r) k : Polynomial ℚ))
-        = Polynomial.C ((Nat.choose (n + r) k : ℚ)) := by
-      exact_mod_cast rfl
-    have e1 : (Polynomial.X ^ k * Polynomial.X ^ (n + r) : Polynomial ℚ)
-        = Polynomial.X ^ (n + r + k) := by
-      rw [← pow_add, add_comm k]
-    have tk : (Polynomial.X ^ k * Polynomial.C (m : ℚ) ^ (n + r - k)
-        * (↑(Nat.choose (n + r) k) : Polynomial ℚ)
-          * Polynomial.X ^ (n + r))
-        = Polynomial.C (((m : ℚ) ^ (n + r - k) * (Nat.choose (n + r) k : ℚ)))
-          * Polynomial.X ^ (n + r + k) := by
-      have step1 : (Polynomial.X ^ k * Polynomial.C (m : ℚ) ^ (n + r - k)
-            * (↑(Nat.choose (n + r) k) : Polynomial ℚ)
-            * Polynomial.X ^ (n + r))
-          = (Polynomial.C (((m : ℚ) ^ (n + r - k))) * Polynomial.C ((Nat.choose (n + r) k : ℚ)))
-            * (Polynomial.X ^ k * Polynomial.X ^ (n + r)) := by
-        rw [hc, ← Polynomial.C_pow]
-        ring
-      rw [step1, ← Polynomial.C_mul, e1]
-    exact tk
+    rw [mul_assoc, ← pow_add, add_comm k]
   rw [poly_iterate_deriv_comp_shift, hexpand, Polynomial.iterate_derivative_sum,
     map_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
