@@ -5,6 +5,17 @@ This node collects a step used in proving the [Gittins index theorem](gittins-in
 Markov chain for each arm, so that each arm's prevailing charges can be followed along its own chain, whatever the
 policy does.
 
+## Depends on
+
+- [Rested Markov bandit](rested-markov-bandit.md)
+- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Fix a rested Markov bandit with arms $(S_i, P_i, r_i)$ for $i = 1, \dots, k$, a policy $\pi$, a joint state $x$ and a

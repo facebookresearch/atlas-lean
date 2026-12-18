@@ -3,7 +3,7 @@
 Let $M$ be an additive commutative monoid with a topology, and let $f : \mathbb{N} \to M$ be summable: its sums over the
 finite subsets of $\mathbb{N}$ converge to some element of $M$ as the finite subset grows, that is, along the filter of
 finite subsets ordered by inclusion. Write $\sum_{i \ge 0} f(i)$ for the sum of $f$, an element to which these finite
-sums converge, chosen once for all (the only one when $M$ is Hausdorff). Then the partial sums $\sum_{i < n} f(i)$ tend
+sums converge, chosen once for all. Then the partial sums $\sum_{i < n} f(i)$ tend
 to $\sum_{i \ge 0} f(i)$ as $n \to \infty$.
 
 ## Sources
