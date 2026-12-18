@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.GrowingPopulationSFS
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSGrowth
+public import Domains.Biology.CancerGenomics.GrowingPopulationSFSTendstoImmortalFraction
 
 /-!
 # Limit theorems for neutral mutations in an exponentially growing population
@@ -83,22 +84,6 @@ open Domains.Biology.CancerGenomics.GrowingPopulationSFS
 open MathlibExt.Biology.PopulationGenetics.Coalescent (KingmanTimes)
 open MathlibExt.Biology.PopulationGenetics.Coalescent.SFSGrowth (growthTimes)
 open MathlibExt.Biology.PopulationGenetics.Coalescent.VariableSFS (variableSFS)
-
-/-- **Fraction of cells with an infinite line of descent (Eq. (2)).** For the cell tree started
-from one cell with division rate `b` and death rate `d`, `0 ≤ d < b`, under `noiseLaw 0`
-conditioned on persistence (`Persists 1 b d`), and for every `ε > 0`: the conditional probability
-that `|Y(t) / Z(t) - (b - d) / b| > ε`, where `Y(t)` (`immortalCount`) is the number of cells
-alive at time `t` with an infinite line of descent and `Z(t)` (`popSize`) the number of cells
-alive at time `t`, tends to `0` as `t → ∞`.
-
-Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 1.1, Eq. (2)
-(`Y₀(t) / Z₀(t) → γ = λ₀ / a₀` in probability, here `a₀ = b`, `λ₀ = b - d`); N. O'Connell,
-J. Appl. Probab. 30 (1993). -/
-public theorem_wanted tendsto_immortalFraction {b d ε : ℝ} (hd : 0 ≤ d) (hdb : d < b)
-    (hε : 0 < ε) :
-    Tendsto (fun t ↦ (noiseLaw 0)[|Persists 1 b d]
-      {ω | ε < |(immortalCount 1 b d t ω : ℝ) / popSize 1 b d t ω - (b - d) / b|})
-      atTop (𝓝 0)
 
 /-- **Population site frequency spectrum (Theorem 1).** For the process started from one cell
 with division rate `b` and death rate `d`, `0 ≤ d < b`, and neutral mutations at rate `ν > 0`,
