@@ -19,9 +19,9 @@ Let $M$ be a connected $n$-manifold (a Hausdorff space in which every point has 
 
 - [A nonempty connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
-- [Number of sheets equals the index of the image subgroup](../../covering-spaces-and-quotient-coverings/number-of-sheets-equals-index-of-image-subgroup.md)
+- [Number of sheets of a path-connected covering space equals the index of the image subgroup](../../covering-spaces-and-quotient-coverings/number-of-sheets-equals-index-of-image-subgroup.md)
 
 ## Sources
 
 - Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§3.3, Proposition 3.25, second statement, p. 234](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=243).
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §3.3, Proposition 3.25 and its proof, pp. 234–235; §1.3, Proposition 1.32, p. 61.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26, read in the [Internet Archive capture of 19 November 2026](https://web.archive.org/web/20261119151915/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) of the author's file; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §3.3, Proposition 3.25 and its proof, pp. 234–235; §1.3, Proposition 1.32, p. 61.

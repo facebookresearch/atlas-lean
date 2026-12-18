@@ -1,4 +1,4 @@
-# Number of sheets equals the index of the image subgroup
+# Number of sheets of a path-connected covering space equals the index of the image subgroup
 
 Let $p\colon (\widetilde X, \tilde x_0) \to (X, x_0)$ be a covering space with $\widetilde X$ and $X$ path-connected: that is, $p$ is a [continuous map](../../topological-spaces/continuous-map.md) such that every point of $X$ admits an open neighborhood $U$ whose preimage $p^{-1}(U)$ splits as a disjoint union of open sets in $\widetilde X$, each mapped [homeomorphically](../../topological-spaces/homeomorphism.md) onto $U$ by $p$, and any two points in either space can be joined by a continuous path. The *number of sheets* of $p$ is the common cardinality of the fibres $p^{-1}(x)$ for $x \in X$. Let $\pi_1(\widetilde X, \tilde x_0)$ and $\pi_1(X, x_0)$ be the [fundamental groups](../homotopy-theory/higher-homotopy-groups/homotopy-group.md) at $\tilde x_0$ and $x_0$, and let $p_*\colon \pi_1(\widetilde X, \tilde x_0) \to \pi_1(X, x_0)$ be the [induced homomorphism](../homotopy-theory/higher-homotopy-groups/homotopy-group-induced-homomorphism.md). Then the number of sheets of $p$ equals the [index](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md) $[\pi_1(X, x_0) : p_*\pi_1(\widetilde X, \tilde x_0)]$ of the image [subgroup](../../../GroupTheory/group-basics/subgroup.md) $p_*\pi_1(\widetilde X, \tilde x_0)$ in $\pi_1(X, x_0)$.
 
@@ -23,4 +23,4 @@ Let $p\colon (\widetilde X, \tilde x_0) \to (X, x_0)$ be a covering space with $
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §1.3, p. 56 and Propositions 1.31–1.32, p. 61.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26, read in the [Internet Archive capture of 19 November 2026](https://web.archive.org/web/20261119151915/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) of the author's file; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §1.3, p. 56 and Propositions 1.31–1.32, p. 61.
