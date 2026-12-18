@@ -18,15 +18,16 @@ namespace MathlibExt.Complexity
 open Real
 
 /-- **Sharp multiplier for the pointwise quartic reflection certificate.**
-Put $s=1+\sqrt3$ and $L=(s-\sqrt{s^2-4})/2$. The real roots of
-$c^4-2c^3-2c+1$ are $L$ and $(s+\sqrt{s^2-4})/2$, in that order. For a nonnegative
+Put $s=1+\sqrt3$, $L=(s-\sqrt{s^2-4})/2$ and $H=(s+\sqrt{s^2-4})/2$. Then
+$0<L<1<H$, and the real roots of $c^4-2c^3-2c+1$ are exactly $L$ and $H$. For a nonnegative
 multiplier $c$, the quadratic $(1-c^4)x^2+4(1+c^3)x+6(1-c^2)$ is nonnegative at every
-real $x$ exactly when $c\le L$. Thus the smaller root is attained.
+real $x$ exactly when $c\le L$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.14, p. 316, referring to inequality (10.20) in the proof of
-Lemma 10.43, p. 303. The exercise asks for the smaller real root of the quartic and gives an
-approximation; the exact radical and endpoint characterization are proved here. -/
+Lemma 10.43, p. 303. Exercise 10.14 states that the largest such $c$ is the smaller real root
+of $c^4-2c^3-2c+1$, $c\approx .435$, and leaves the proof to the reader. The proof, the closed
+form of $L$, the second real root $H$ and the ordering $0<L<1<H$ are derived here. -/
 theorem quartic_reflection_cutoff :
     let s := 1 + sqrt 3
     let L := (s - sqrt (s^2-4))/2
