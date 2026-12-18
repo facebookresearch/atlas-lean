@@ -315,6 +315,7 @@ def Bargaining (A : Allocation) (n t z : ℝ) : Prop :=
 
 -- Lebesgue measure on employment `n > 0` times the productivity distribution, for the
 -- aggregates `∫∫ … dn dF(z)` of the equilibrium conditions; points are pairs `(n, z)`.
+@[nolint docBlame]
 def firmMeasure : Measure (ℝ × ℝ) := (volume.restrict (Ioi 0)).prod E.F
 
 /-- **Unemployed worker's value equation of a search economy with multi-worker firms.** In a
@@ -345,6 +346,7 @@ def UnemployedValueEquation (A : Allocation) (t : ℝ) : Prop :=
         ∫ p, A.v p.1 t p.2 * A.g p.1 t p.2 ∂E.firmMeasure)
 
 -- The flow `(q(θ(t)) v(n, t; z) - s n) g(n, t; z)` of firms of productivity `z` across size `n`.
+@[nolint docBlame]
 def sizeFlow (A : Allocation) (n t z : ℝ) : ℝ :=
   (E.q (A.θ t) * A.v n t z - E.s * n) * A.g n t z
 
