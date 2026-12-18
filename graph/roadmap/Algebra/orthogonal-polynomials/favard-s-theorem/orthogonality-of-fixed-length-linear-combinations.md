@@ -52,6 +52,7 @@ $$
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) and [Formally orthogonal polynomial family](is-formally-orthogonal.md), here for monic real polynomials indexed by degree.
 - [Finite Hankel matrix](../../../LinearAlgebra/special-matrices/hankel-matrices/hankel-fin.md) and [Leading principal submatrix](../../../LinearAlgebra/positive-definite-matrices/sylvester-s-criterion/leading-principal-submatrix.md), for the moment matrices in the definition of quasi-definiteness (v1, p. 2).
+- [Linear map](../../modules/linear-map.md), for the linear functional $u\colon\mathbb R[x]\to\mathbb R$ in the definition of quasi-definiteness.
 
 ## Proof depends on
 
