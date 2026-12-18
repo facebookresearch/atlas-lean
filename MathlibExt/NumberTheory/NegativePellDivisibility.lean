@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.GeneralPellBisectors
-import Mathlib.Tactic.Linarith
 
 /-!
 # Divisibility in the negative Pell sequence
@@ -19,45 +18,6 @@ another power exactly when its index divides the other index.
 -/
 
 namespace MetaMathlibExt
-
-private theorem negPellFund_pos_spec {d : ℕ} (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
-    0 < negPellFundX d ∧ 0 < negPellFundY d ∧
-      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
-  obtain ⟨x, y, hxy⟩ := hneg
-  have hy : y ≠ 0 := by
-    rintro rfl
-    simp at hxy
-    linarith [sq_nonneg x]
-  have habs : (x.natAbs : ℤ) ^ 2 + 1 = (d : ℤ) * (y.natAbs : ℤ) ^ 2 := by
-    rw [Int.natCast_natAbs, Int.natCast_natAbs, sq_abs, sq_abs]
-    linarith
-  have ⟨hY, hnorm⟩ := negPellFund_spec (d := d)
-    ⟨y.natAbs, Int.natAbs_pos.mpr hy, x.natAbs, by exact_mod_cast habs⟩
-  have hge : 2 ≤ d * negPellFundY d ^ 2 :=
-    calc 2 = 2 * 1 := by simp
-      _ ≤ d * negPellFundY d ^ 2 := Nat.mul_le_mul (by omega) (Nat.succ_le_of_lt (pow_pos hY _))
-  refine ⟨Nat.pos_of_ne_zero ?_, hY, hnorm⟩
-  intro hX
-  simp [hX] at hnorm
-  omega
-
-private theorem negPellG_strictMono {d : ℕ} (hX : 0 < negPellFundX d)
-    (hY : 0 < negPellFundY d) : StrictMono (negPellG d) := by
-  have hpos (n : ℕ) : 0 < negPellF d n ∧ 0 ≤ negPellG d n := by
-    induction n with
-    | zero => simp [negPellF_zero_negPellG_zero]
-    | succ n ih =>
-      rw [(negPell_succ d n).1, (negPell_succ d n).2]
-      obtain ⟨_, _⟩ := ih
-      constructor <;> positivity
-  apply strictMono_nat_of_lt_succ
-  intro n
-  rw [(negPell_succ d n).2]
-  have hX' : (1 : ℤ) ≤ negPellFundX d := by exact_mod_cast hX
-  have hmul := mul_le_mul_of_nonneg_left hX' (hpos n).2
-  rw [mul_one] at hmul
-  exact hmul.trans_lt (lt_add_of_pos_left _ (mul_pos (hpos n).1 (by exact_mod_cast hY)))
 
 private theorem negPellG_dvd_mul_index (d n q : ℕ) : negPellG d n ∣ negPellG d (n * q) := by
   induction q with
