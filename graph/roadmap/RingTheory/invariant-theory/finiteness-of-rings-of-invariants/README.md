@@ -18,6 +18,7 @@
 ## Linear actions
 
 - [Noether numbers of modular cyclic modules](noether-numbers-of-modular-cyclic-modules/README.md)
+- [Modular cyclic vector invariants](modular-cyclic-vector-invariants/README.md)
 - [Linear change of variables by an invertible matrix](linear-subst.md)
 - [Vector and covector invariants](vector-and-covector-invariants/README.md)
 - [Invariant polynomial of a matrix group](is-invariant.md)
