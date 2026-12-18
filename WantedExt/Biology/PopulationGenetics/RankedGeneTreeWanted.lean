@@ -14,6 +14,7 @@ public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbability
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeIntervalMassEqSpectral
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeTotalRateStrictAnti
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeBalancedRankingsSuperpolynomial
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -87,15 +88,6 @@ theorem_wanted rankings_equiv_labeledHistories (G : RankedHistory n) (hn : 2 ≤
         ↥(Coalescent.MultifurcatingHistories.labeledHistories (topology G)),
       ∀ h B, let j := ((e h).val B).val
              B.val ∈ blocksAfter h.val (j + 1) ∧ B.val ∉ blocksAfter h.val j
-
-/-- Remark 6: for completely balanced binary topologies on `2^k` leaves, the number of
-rankings eventually exceeds every fixed polynomial bound. Perfect balance is expressed by
-every labeled leaf lying under exactly `k` internal clades. This is not a lower bound on
-all possible algorithms for unranked probability. -/
-theorem_wanted balanced_rankings_superpolynomial (A d : ℕ) : ∃ k₀, ∀ k ≥ k₀,
-    ∀ G : RankedHistory (2 ^ k), (∀ a : Fin (2 ^ k),
-      ((topology G).filter fun B => a ∈ B ∧ 1 < B.card).card = k) →
-    A * (2 ^ k) ^ d < (rankings (2 ^ k) (topology G)).card
 
 /-- Output-sensitive version of the polynomial-rankings consequence. For a dated tree on $n \ge 2$
 leaves, given one ordering as a presentation of the unranked topology, a single program computes
