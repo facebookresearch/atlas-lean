@@ -22,7 +22,8 @@ open MathlibExt.InformationTheory.FDivergence (fDiv)
 /-- **Quadratic curvature of a mixture f-divergence.**
 Let $p,q$ be laws on a finite alphabet, with $q$ positive everywhere. Mix them as
 $r_t=q+t(p-q)$. A generator $f$ with $f(1)=0$ is differentiable near one with derivative $g$,
-and $g$ has derivative $c$ at one. The limit of $D_f(r_t\Vert q)/t^2$ as $t$ decreases to
+and $g$ has derivative $c$ at one. Then for every $t\in[0,1]$, $r_t$ is a law: its entries
+are nonnegative and sum to one. The limit of $D_f(r_t\Vert q)/t^2$ as $t$ decreases to
 zero is $(c/2)\sum_x(p_x-q_x)^2/q_x$. Here $D_f(r\Vert q)=\sum_x q_x f(r_x/q_x)$.
 For convex $f$ this is the local divergence law; the formula itself requires no convexity or
 restriction on $g(1)$.
@@ -30,7 +31,8 @@ restriction on $g(1)$.
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §7.10, Theorem 7.20, (7.60), p. 139, for the mixture limit with finite
 chi-square divergence under the book’s smoothness and growth assumptions. The finite-alphabet
-formula under local derivative assumptions alone, without convexity, is proved here.
+formula under local derivative assumptions alone, without convexity, and the fact that $r_t$
+is a law for $t\in[0,1]$ are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem local_fdiv_pearson_curvature {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 < q x) (pn : ∑ x, p x = 1) (qn : ∑ x, q x = 1)
