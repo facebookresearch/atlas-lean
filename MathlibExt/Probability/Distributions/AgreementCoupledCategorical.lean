@@ -35,9 +35,7 @@ labels; a positive coupling `φ k l` raises the weight of the labellings with `c
 
 ## Main results
 
-* `one_le_agreementFactor` and `agreementWeight_nonneg`: for nonnegative couplings every
-  agreement factor is at least `1`, and for nonnegative weights and couplings every weight is
-  nonnegative.
+* `one_le_agreementFactor`: for nonnegative couplings every agreement factor is at least `1`.
 * `agreementLaw_apply` and `agreementLaw_singleton`: the masses of sets and points.
 * `measurable_agreementProb`: each probability depends measurably on `(π, φ)`.
 * `agreementNormalizer_zero`, `agreementProb_zero`, `agreementLaw_zero` and
@@ -157,17 +155,6 @@ theorem one_le_agreementFactor {ι α : Type*} [Fintype ι] [LinearOrder ι] [De
   have h1 : ∀ k l, (1 : ℝ) ≤ 1 + φ k l * if c k = c l then 1 else 0 := fun k l => by
     split_ifs <;> simp [hφ k l]
   exact Finset.one_le_prod₀ fun k _ => Finset.one_le_prod₀ fun l _ => h1 k l
-
-/-- **Agreement-coupled weights are nonnegative.** If every weight $\pi_k(a)$ and every coupling
-$\varphi_{kl}$ is nonnegative, then every agreement-coupled weight is nonnegative.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.2,
-Eq. (3). -/
-theorem agreementWeight_nonneg {ι α : Type*} [Fintype ι] [LinearOrder ι] [DecidableEq α]
-    {π : ι → α → ℝ} {φ : ι → ι → ℝ} (hπ : ∀ k a, 0 ≤ π k a) (hφ : ∀ k l, 0 ≤ φ k l)
-    (c : ι → α) : 0 ≤ agreementWeight π φ c :=
-  mul_nonneg (prod_nonneg fun k _ => hπ k (c k)) (zero_le_one.trans (one_le_agreementFactor hφ c))
 
 /-- **Value of the agreement-coupled law on a set.** For every set $A$ of labellings, the
 agreement-coupled law gives $A$ the mass $\sum_{c \in A} q_c^+$, where $q_c$ is the

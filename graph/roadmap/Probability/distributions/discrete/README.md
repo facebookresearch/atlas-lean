@@ -44,7 +44,7 @@ Laws on countable sets, with their mass functions, moments and tails: discrete u
 - [Agreement-coupled law of labellings](agreement-law.md)
 - [Zero couplings give agreement factor one](agreement-factor-zero.md)
 - [Agreement factors are at least one](one-le-agreement-factor.md)
-- [Agreement-coupled weights are nonnegative](agreement-weight-nonneg.md)
+- [The product of two nonnegative elements is nonnegative](agreement-weight-nonneg.md)
 - [Value of the agreement-coupled law on a set](agreement-law-apply.md)
 - [Value of the agreement-coupled law at a labelling](agreement-law-singleton.md)
 - [Agreement-coupled probabilities depend measurably on the parameters](measurable-agreement-prob.md)
