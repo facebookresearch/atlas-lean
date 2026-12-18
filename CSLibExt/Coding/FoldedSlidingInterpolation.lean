@@ -94,8 +94,9 @@ private lemma degree_cap {p : F[X]} {d : ℕ} (hp : p.degree < d) : p.natDegree 
   · exact Nat.le_pred_of_lt ((natDegree_lt_iff_degree_lt h).mpr hp)
 
 /-- **Agreement forces the folded root identity.** Let $F$ be a field and $N,m,s,D,k$ natural
-numbers, with $1\le s\le m$ and $k\ge1$. Suppose the unit $\gamma$ has multiplicative order at
-least $Nm$, so all scalar evaluation nodes are distinct. Let $a,A_j\in F[X]$ have degrees
+numbers, with $1\le s\le m$ and $k\ge1$. Suppose the unit $\gamma$ has finite multiplicative
+order at least $Nm$ (a unit of infinite order is excluded), so all scalar evaluation nodes
+are distinct. Let $a,A_j\in F[X]$ have degrees
 below $D+k,D+1$ respectively and satisfy the sliding-window constraints on the received array
 $y$. If a polynomial $f$ of degree below $k$ matches all $m$ symbols in each of $t$ distinct
 blocks at the nodes $\gamma^{mb+r}$, and $t(1+m-s)\ge D+k$, then the polynomial
@@ -103,8 +104,8 @@ $a(X)+\sum_{j<s}A_j(X)f(\gamma^j X)$ is identically zero.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §17.3.1, Lemma 17.3.2, Eqs. (17.5)–(17.7), pp. 354–355; the residual has degree ≤D+k−1 and
-enough agreeing whole blocks force it to vanish; here ord(γ)≥Nm and t(m−s+1)≥D+k give the
-polynomial identity for degree-<k messages over any field. -/
+enough agreeing whole blocks force it to vanish; here a finite order ord(γ)≥Nm and
+t(m−s+1)≥D+k give the polynomial identity for degree-<k messages over any field. -/
 theorem root_identity_of_block_agreement (γ : Fˣ) (horder : N * m ≤ orderOf γ)
     (y : Fin N → Fin m → F) (hs : 1 ≤ s ∧ s ≤ m) (hk : 1 ≤ k)
     (a : F[X]) (A : Fin s → F[X]) (ha : a.degree < ↑(D + k)) (hA : ∀ j, (A j).degree < ↑(D + 1))
