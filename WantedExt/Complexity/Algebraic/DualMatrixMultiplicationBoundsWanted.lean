@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBounds
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularOperationRankBridge
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularNaiveUpper
+public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsCoppersmith1997StrictLower
 
 /-!
 # Dual matrix-multiplication exponent: source-bound requests
@@ -45,14 +46,6 @@ $n^{2 + o(1)}$ arithmetic operations.
 Source: C15b/LGU2018 Section 1.1, Coppersmith's 1982 exponent equality. -/
 theorem_wanted coppersmith1982Exponent :
     ∀ (F : Type u) [Field F], rectangularCircuitExponent F ((172 : ℝ) / 1000) = 2
-
-/-- **Coppersmith's 1997 bound on the dual exponent.** For every field $F$, the dual matrix
-multiplication exponent $\alpha(F)$ of the arithmetic-circuit model satisfies
-$\alpha(F) > 0.29462$.
-
-Source: C15b/LG2012 abstract, the previous Coppersmith 1997 record is strict. -/
-theorem_wanted coppersmith1997StrictLower :
-    ∀ (F : Type u) [Field F], ENNReal.ofReal ((29462 : ℝ) / 100000) < dualCircuitExponent F
 
 /-- **Le Gall's 2012 bound on the dual exponent.** For every field $F$, the dual matrix
 multiplication exponent $\alpha(F)$ of the arithmetic-circuit model satisfies
