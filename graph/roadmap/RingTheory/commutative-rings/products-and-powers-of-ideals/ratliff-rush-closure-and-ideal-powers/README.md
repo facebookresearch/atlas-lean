@@ -4,7 +4,12 @@ For an ideal containing a non-zero-divisor, the Ratliff–Rush closure is the la
 
 ## The colon construction
 
-- [Ratliff–Rush closure of an ideal](closure.md)
+- [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
+- [The unit ideal is the whole semiring](one-as-an-ideal.md)
+- [Colons of consecutive ideal powers](successive-power-colons.md)
+- [Ratliff–Rush closure as a union of colons](colon-union.md)
+- [Ratliff–Rush closed ideal](closed-ideal.md)
+- [Regular ideal](regular-ideal.md)
 - [The colons of successive ordinary powers stabilize](stable-colon.md)
 - [The largest ideal with the same sufficiently high powers](largest.md)
 - [Integral closure bounds the Ratliff–Rush closure](integral-bounds.md)

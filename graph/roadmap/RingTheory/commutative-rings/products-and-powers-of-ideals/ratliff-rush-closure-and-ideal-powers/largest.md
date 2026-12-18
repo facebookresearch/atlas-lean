@@ -9,7 +9,10 @@ Let $I$ be a regular ideal of a commutative Noetherian ring $R$ with identity. T
 - [Ideal of a ring](../../ideal.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
-- [Ratliff–Rush closure of an ideal](closure.md)
+- [Ratliff–Rush closure as a union of colons](colon-union.md)
+- [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
+- [The unit ideal is the whole semiring](one-as-an-ideal.md)
+- [Regular ideal](regular-ideal.md)
 
 ## Proof depends on
 
