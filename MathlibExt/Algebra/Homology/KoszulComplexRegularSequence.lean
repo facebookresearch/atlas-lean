@@ -155,6 +155,29 @@ theorem finiteFamilyIdeal_eq_ofList {n : ℕ} (a : Fin n → R) :
   ext r
   simp
 
+/-- Positive-degree cycle exactness transfers along a linear equivalence
+`E : M ≃ₗ[R] N`: if `y' ∘ E = y` and every cycle of positive degree in the
+Koszul complex of `y` on `M` is a boundary, then the same holds for `y'` on `N`. -/
+private theorem exact_cycles_of_linearEquiv
+    {M : Type*} [AddCommGroup M] [Module R M] {N : Type*} [AddCommGroup N] [Module R N]
+    (E : M ≃ₗ[R] N) (y : M →ₗ[R] R) (y' : N →ₗ[R] R)
+    (hforward : y'.comp E.toLinearMap = y)
+    (hy : ∀ k : ℕ, ∀ z : ⋀[R]^(k + 1) M,
+      differential R M y k z = 0 → ∃ w : ⋀[R]^(k + 2) M, differential R M y (k + 1) w = z)
+    (k : ℕ) (z : ⋀[R]^(k + 1) N) (hz : differential R N y' k z = 0) :
+    ∃ w : ⋀[R]^(k + 2) N, differential R N y' (k + 1) w = z := by
+  let Λ : ∀ j : ℕ, ⋀[R]^j M ≃ₗ[R] ⋀[R]^j N := fun j =>
+    LinearEquiv.ofLinearMap (exteriorPower.map j E.toLinearMap)
+      (exteriorPower.map j E.symm.toLinearMap)
+      (by rw [← exteriorPower.map_comp, E.comp_symm, exteriorPower.map_id])
+      (by rw [← exteriorPower.map_comp, E.symm_comp, exteriorPower.map_id])
+  have hexact : Function.Exact (differential R M y (k + 1)) (differential R M y k) :=
+    LinearMap.exact_of_comp_of_mem_range (differential_comp_differential R M y k) (hy k)
+  exact (Function.Exact.of_ladder_linearEquiv_of_exact
+    (e₁ := Λ (k + 2)) (e₂ := Λ (k + 1)) (e₃ := Λ k)
+    (differential_naturality R M y y' E.toLinearMap hforward (k + 1))
+    (differential_naturality R M y y' E.toLinearMap hforward k) hexact z).1 hz
+
 /-- Every positive-degree cycle in the actual finite-family Koszul
 complex is a boundary when its original ordered coefficient list is
 weakly regular. The proof constructs the boundary by induction. -/
@@ -190,41 +213,10 @@ theorem finiteFamily_exact_cycles
       have hforward : (familyFunctional R a).comp e.toLinearMap =
           productOneFunctional R (Fin n → R) (familyFunctional R a₀) f :=
         familyFunctional_comp_snocModuleEquiv R a
-      have hId : e.toLinearMap.comp e.symm.toLinearMap = LinearMap.id := by
-        apply LinearMap.ext
-        intro m
-        exact e.apply_symm_apply m
-      have hback :
-          (productOneFunctional R (Fin n → R) (familyFunctional R a₀) f).comp
-            e.symm.toLinearMap = familyFunctional R a := by
-        rw [← hforward, LinearMap.comp_assoc, hId, LinearMap.comp_id]
-      let z' := exteriorPower.map (k + 1) e.symm.toLinearMap z
-      have hz' : differential R ((Fin n → R) × R)
-          (productOneFunctional R (Fin n → R) (familyFunctional R a₀) f) k z' = 0 := by
-        calc
-          _ = exteriorPower.map k e.symm.toLinearMap
-              (differential R (Fin (n + 1) → R) (familyFunctional R a) k z) :=
-            congrArg (fun q => q z)
-              (differential_naturality R (Fin (n + 1) → R) (familyFunctional R a)
-                (productOneFunctional R (Fin n → R) (familyFunctional R a₀) f)
-                e.symm.toLinearMap hback k)
-          _ = 0 := by rw [hz, map_zero]
-      obtain ⟨w', hw'⟩ := productOne_exact_cycles R (Fin n → R)
-        (familyFunctional R a₀) f (fun j x hx => ih a₀ ha₀ j x hx) hf k z' hz'
-      refine ⟨exteriorPower.map (k + 2) e.toLinearMap w', ?_⟩
-      calc
-        _ = exteriorPower.map (k + 1) e.toLinearMap
-            (differential R ((Fin n → R) × R)
-              (productOneFunctional R (Fin n → R) (familyFunctional R a₀) f) (k + 1) w') :=
-          congrArg (fun q => q w')
-            (differential_naturality R ((Fin n → R) × R)
-              (productOneFunctional R (Fin n → R) (familyFunctional R a₀) f)
-              (familyFunctional R a) e.toLinearMap hforward (k + 1))
-        _ = exteriorPower.map (k + 1) e.toLinearMap z' := by rw [hw']
-        _ = z := by
-          dsimp only [z']
-          rw [← LinearMap.comp_apply, ← exteriorPower.map_comp, hId, exteriorPower.map_id]
-          rfl
+      exact exact_cycles_of_linearEquiv R e
+        (productOneFunctional R (Fin n → R) (familyFunctional R a₀) f) (familyFunctional R a)
+        hforward (productOne_exact_cycles R (Fin n → R) (familyFunctional R a₀) f
+          (ih a₀ ha₀) hf) k z hz
 
 /-- Positive-degree cycle exactness for an original finite coefficient
 type in its own universe. The enumerator is an actual equivalence of
@@ -251,32 +243,8 @@ theorem family_exact_cycles_of_isWeaklyRegular
     change (∑ i : I, m (e.symm i) * a i) = ∑ j : Fin n, m j * a (e j)
     simpa only [e.symm_apply_apply] using
       (Equiv.sum_comp e (fun i => m (e.symm i) * a i)).symm
-  have hId : E.toLinearMap.comp E.symm.toLinearMap = LinearMap.id := by
-    apply LinearMap.ext
-    intro m
-    exact E.apply_symm_apply m
-  have hback : (familyFunctional R a₀).comp E.symm.toLinearMap = familyFunctional R a := by
-    rw [← hforward, LinearMap.comp_assoc, hId, LinearMap.comp_id]
-  let z' := exteriorPower.map (k + 1) E.symm.toLinearMap z
-  have hz' : differential R (Fin n → R) (familyFunctional R a₀) k z' = 0 := by
-    calc
-      _ = exteriorPower.map k E.symm.toLinearMap
-          (differential R (I → R) (familyFunctional R a) k z) :=
-        congrArg (fun q => q z) (differential_naturality R (I → R)
-          (familyFunctional R a) (familyFunctional R a₀) E.symm.toLinearMap hback k)
-      _ = 0 := by rw [hz, map_zero]
-  obtain ⟨w', hw'⟩ := finiteFamily_exact_cycles R a₀ ha k z' hz'
-  refine ⟨exteriorPower.map (k + 2) E.toLinearMap w', ?_⟩
-  calc
-    _ = exteriorPower.map (k + 1) E.toLinearMap
-        (differential R (Fin n → R) (familyFunctional R a₀) (k + 1) w') :=
-      congrArg (fun q => q w') (differential_naturality R (Fin n → R)
-        (familyFunctional R a₀) (familyFunctional R a) E.toLinearMap hforward (k + 1))
-    _ = exteriorPower.map (k + 1) E.toLinearMap z' := by rw [hw']
-    _ = z := by
-      dsimp only [z']
-      rw [← LinearMap.comp_apply, ← exteriorPower.map_comp, hId, exteriorPower.map_id]
-      rfl
+  exact exact_cycles_of_linearEquiv R E (familyFunctional R a₀) (familyFunctional R a)
+    hforward (finiteFamily_exact_cycles R a₀ ha) k z hz
 
 /-- The original finite-family Koszul complex is exact in every
 positive degree for a weakly regular coefficient sequence. -/
