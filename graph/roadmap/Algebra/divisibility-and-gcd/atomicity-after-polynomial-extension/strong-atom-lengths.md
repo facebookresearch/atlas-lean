@@ -6,7 +6,7 @@ $$
 I=(x^\alpha:|\alpha|>1),\qquad R=T/I.
 $$
 
-Thus terms of total exponent **one** survive. Let $M$ be the maximal ideal of $R$ consisting of elements whose scalar coefficient (the coefficient of $x^0$) is zero. Write $M[t]$ for the polynomials in the ordinary indeterminate $t$ all of whose coefficients are in $M$.
+Thus terms of total exponent **at most one** survive. Let $M$ be the ideal of $R$ consisting of elements whose scalar coefficient (the coefficient of $x^0$) is zero. Write $M[t]$ for the polynomials in the ordinary indeterminate $t$ all of whose coefficients are in $M$.
 
 For a nonzero nonunit $a$ of a commutative ring with identity, Definition 1.1 calls $a$ an **atom** if each equality $a=bc$ gives $(a)=(b)$ or $(a)=(c)$ as principal ideals. It calls $a$ a **strong atom** if $a=bc$ forces at least one of $b$ and $c$ to be a unit. Atomicity, respectively strong atomicity, means that each nonzero nonunit is a finite product of atoms, respectively strong atoms.
 
@@ -22,6 +22,8 @@ These are existence statements about a factorization of each $f$, not bounds on 
 
 - [Perfect field](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-field.md) describes the field hypothesis; [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md) gives the construction of $R$ from $T$ and $I$.
 - [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md) gives the principal ideal $(a)$ used in the atom condition, whereas [Irreducible elements in a monoid](../irreducible-elements.md) gives the unit-factor condition for a strong atom.
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $R$ and $R[t]$, used for nonzero nonunits, for the strong-atom condition and for the unit coefficients of case 1.
+- [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the hypothesis that $F$ has characteristic $p>0$.
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies $R[t]$; its degree in $t$ is separate from the total exponent used to truncate coefficients.
 
 ## Proof depends on
