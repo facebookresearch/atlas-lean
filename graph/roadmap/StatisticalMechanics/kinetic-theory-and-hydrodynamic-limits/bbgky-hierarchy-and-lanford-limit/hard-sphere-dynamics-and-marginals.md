@@ -26,15 +26,15 @@ $$
 
 ## Depends on
 
+- [Hard-sphere excluded-volume phase space](hard-sphere-excluded-volume-phase-space.md)
+- [Hard-sphere motion with elastic reflection](hard-sphere-motion-with-elastic-reflection.md)
+- [Pathological hard-sphere trajectories](pathological-hard-sphere-trajectories.md)
+- [Almost-everywhere absence of pathological hard-sphere trajectories](almost-everywhere-nonpathological-hard-sphere-motion.md)
 - [Elastic Boltzmann collision operator](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/elastic-boltzmann-collision-operator.md): elastic binary collision law
 
 ## Proof depends on
 
 - [Elastic Boltzmann collision operator](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/elastic-boltzmann-collision-operator.md): involution and unit Jacobian of elastic velocity reflection
-
-## Expansion
-
-The flow $\Psi_N^t$ is defined through Alexander's theorem that, for Lebesgue-almost every initial state in $\mathcal{D}_N^\varepsilon$, the hard-sphere dynamics has no grazing collisions, no multiple collisions and finitely many collisions in every bounded time interval. No page states that theorem yet; a planned page for it, listed under `## Depends on`, would make this definition ready.
 
 ## Sources
 
