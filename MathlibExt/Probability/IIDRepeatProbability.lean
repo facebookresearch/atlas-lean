@@ -277,10 +277,16 @@ private noncomputable def injectiveTupleFiberEquiv [DecidableEq α] (k : ℕ) (t
 
 variable [Fintype α] in
 open Finset in
-/-- Grouping injective tuples by their image gives `k!` copies of each squarefree product. -/
-private theorem toReal_iidDistinctProbability (p : PMF α) (k : ℕ) :
+/-- **Distinct draws grouped by their image.** For $k$ independent draws from a common law on a
+finite set, the probability of no repeat is $k!$ times the sum over $k$-element subsets of the
+product of their atom masses.
+
+Source: elementary finite-tuple count; cf. the squarefree sums in Frieze and Karoński,
+[§21.2, Thm. 21.8, p. 487](https://www.math.cmu.edu/~af1p/Book.pdf#page=497). -/
+theorem toReal_iidDistinctProbability (p : PMF α) (k : ℕ) :
     (p.iidDistinctProbability k).toReal =
-      (k.factorial : ℝ) * symmetricWeightSum univ k (fun i => (p i).toReal) := by
+      (k.factorial : ℝ) * ∑ t ∈ (univ : Finset α).powersetCard k, ∏ i ∈ t, (p i).toReal := by
+  change _ = (k.factorial : ℝ) * symmetricWeightSum univ k (fun i => (p i).toReal)
   classical
   rw [iidDistinctProbability_eq_sum,
     ENNReal.toReal_sum (fun x _ => ENNReal.prod_ne_top fun i _ => p.apply_ne_top (x i))]
