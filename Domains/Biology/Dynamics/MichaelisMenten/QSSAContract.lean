@@ -148,10 +148,6 @@ lemma qssaEpsilon_pos {k₁ kb k₂ s₀ e₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0
   have := michaelisConstant_pos hk₁ hkb hk₂
   unfold qssaEpsilon; positivity
 
-lemma qssaKappa_pos {k₁ kb k₂ s₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 ≤ kb) (hk₂ : 0 < k₂)
-    (hs₀ : 0 < s₀) : 0 < qssaKappa k₁ kb k₂ s₀ :=
-  div_pos (michaelisConstant_pos hk₁ hkb hk₂) hs₀
-
 /-- For `k₁, k₂ > 0`, `kb ≥ 0` and `s₀, e₀ > 0`, the Segel–Slemrod parameter is below the
 Heineken–Tsuchiya–Aris parameter `e₀ / s₀`. -/
 theorem qssaEpsilon_lt_div {k₁ kb k₂ s₀ e₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 ≤ kb) (hk₂ : 0 < k₂)

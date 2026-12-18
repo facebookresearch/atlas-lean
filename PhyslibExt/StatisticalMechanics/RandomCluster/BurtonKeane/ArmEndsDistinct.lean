@@ -81,8 +81,7 @@ private lemma exists_mem_injOn_of_pairwiseDisjoint {α β : Type*} [Nonempty β]
   choose! φ hφ using hne
   exact ⟨φ, hφ, fun x hx y hy hxy => hdisj.elim_finset hx hy (φ x) (hφ x hx) (hxy ▸ hφ y hy)⟩
 
-set_option linter.unusedDecidableInType false in
-lemma bk2_card_le_of_pairwiseDisjoint {α β : Type*} [DecidableEq β]
+lemma bk2_card_le_of_pairwiseDisjoint {α β : Type*}
     (S : Finset α) (T : Finset β) (A : α → Finset β)
     (hne : ∀ x ∈ S, (A x).Nonempty)
     (hsub : ∀ x ∈ S, A x ⊆ T)

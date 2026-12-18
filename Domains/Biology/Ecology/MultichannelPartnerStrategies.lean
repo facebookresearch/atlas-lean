@@ -383,7 +383,8 @@ private theorem payoffTwo_constProfile_succ_ge {b c : Fin m → ℝ} (hb : ∀ k
   have h3 : productProb r a * perturb ε (p k a) ≤ coopOne σ' τ' (t + 1) k := by
     rw [h1]
     exact Finset.single_le_sum (f := fun x => productProb r x * perturb ε (p k x))
-      (fun x _ => mul_nonneg (productProb_nonneg hrmem x) (perturb_mem ⟨hε₀, hε₁⟩ (hp k x)).1)
+      (fun x _ => mul_nonneg (Finset.prod_nonneg fun j _ => bern_nonneg (hrmem j) (x j))
+        (perturb_mem ⟨hε₀, hε₁⟩ (hp k x)).1)
       (Finset.mem_univ a)
   rw [hprod] at h3
   have hbern := one_sub_mul_le_pow hε₁ m
