@@ -22,8 +22,8 @@ Client examples with three hash functions into three slots:
   chooses uniformly among the other two. When the slot just left is two of the candidates, it
   takes the remaining one, and when it is all three, it stays;
 - both rules choose candidate slots, for any hash functions;
-- a rule that takes a free candidate, else a uniform candidate, is free-slot-first, while
-  the uniform rule is not;
+- a rule that takes a free candidate, else a uniform candidate, is free-slot-first, whereas
+  the uniform rule need not be free-slot-first (see `hDistinct`);
 - the insertion time of a trajectory is its first settled time, or infinity;
 - random-walk insertion starts at the pending configuration of the new key.
 -/
