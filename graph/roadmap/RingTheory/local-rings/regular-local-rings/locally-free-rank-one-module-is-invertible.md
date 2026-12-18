@@ -24,5 +24,5 @@ None.
 
 ## Sources
 
-- The Stacks Project, Section 10.78 (Finite projective modules), Definition 10.78.1 and Lemma 10.78.2, <https://stacks.math.columbia.edu/tag/00NV>.
-- The Stacks Project, Section 15.119 (Picard groups of rings), Definition 15.119.1 and Lemma 15.119.2, <https://stacks.math.columbia.edu/tag/0AFW>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.78 (Finite projective modules), Definition 10.78.1 and Lemma 10.78.2, <https://stacks.math.columbia.edu/tag/00NV>.
+- The Stacks Project, version a04446e (28 July 2026), Section 15.119 (Picard groups of rings), Definition 15.119.1 and Lemma 15.119.2, <https://stacks.math.columbia.edu/tag/0AFW>.

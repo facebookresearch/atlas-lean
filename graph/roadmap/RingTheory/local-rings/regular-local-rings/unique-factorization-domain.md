@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- The Stacks Project, Section 10.120 (Factorization), Definitions 10.120.1 and 10.120.4, <https://stacks.math.columbia.edu/tag/034O>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.120 (Factorization), Definitions 10.120.1 and 10.120.4, <https://stacks.math.columbia.edu/tag/034O>.
