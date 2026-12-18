@@ -64,7 +64,7 @@ private lemma column (C : Code) (j : Fin n) :
 $q$, let $a$ and $r$ be the integer quotient and remainder of $M$ by $q$ (at $q=0$, $a=0,r=M$).
 Let $S$ be the total distance of ordered pairs.
 Then $n((q-1)M^2-r(q-r))-qS$ is $q$ times the sum of $(h-a)(h-a-1)$ over all symbol counts
-$h$ in all columns. Every summand is a nonnegative integer.
+$h$ in all columns.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §4.5, Exercise 4.17(1)–(3), p. 92, asks for a row/column proof of the Plotkin bound above the
