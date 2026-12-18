@@ -17,6 +17,7 @@ A finite group $G$ is solvable if and only if, for each prime $p$ dividing $|G|$
 - [A group that embeds in a solvable group is solvable](../../soluble-finite-groups/derived-series-and-solvability/a-group-embedding-in-a-solvable-group-is-solvable.md)
 - [Minimal normal subgroups of finite solvable groups are elementary abelian](../../soluble-finite-groups/derived-series-and-solvability/minimal-normal-subgroups-of-finite-solvable-groups-are-elementary-abelian.md)
 - [An extension of solvable groups is solvable](../../soluble-finite-groups/derived-series-and-solvability/an-extension-of-solvable-groups-is-solvable.md)
+- [Subgroup](../../group-basics/subgroup.md)
 
 ## Expansion
 
@@ -29,5 +30,5 @@ A finite group $G$ is solvable if and only if, for each prime $p$ dividing $|G|$
 ## Sources
 
 - D. A. Craven, [*Finite Group Theory*](https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf), Hilary Term 2012, §2.2, Theorem 2.10, p. 29.
-- D. A. Craven, *Finite Group Theory*, Hilary Term 2012, read in the Internet Archive capture of 12 January 2024 of the author's PDF of 20 October 2012, <https://web.archive.org/web/20240112215408id_/https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf> (SHA-256 014a62146a975217d8849743c921523808ae9bd7b0f35ddb14799464451e4568): §2.2, proof of Theorem 2.10, p. 29.
 - K. Conrad, [*Subgroup series I*](https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf), §5, Theorem 5.25 and the comment before Theorem 5.27, p. 22.
+- D. A. Craven, *Finite Group Theory*, Hilary Term 2012, read in the Internet Archive capture of 12 January 2024 of the author's PDF of 20 October 2012, <https://web.archive.org/web/20240112215408id_/https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf> (SHA-256 014a62146a975217d8849743c921523808ae9bd7b0f35ddb14799464451e4568): §2.2, proof of Theorem 2.10, p. 29.
