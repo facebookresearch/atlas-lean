@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.LinearAlgebra.Matrix.DoubleCentering
-public import MathlibExt.LinearAlgebra.Matrix.GeneralizedMatrixDecomposition
+public import MathlibExt.LinearAlgebra.Matrix.GeneralizedMatrixDecompositionBiplot
 
 /-!
 # Tests for generalized matrix decomposition
@@ -166,6 +165,19 @@ example : variableShare loadings covValues (weightedFrobSq sampleMetric 1 covDat
 example : ∑ j, variableShare loadings covValues (weightedFrobSq sampleMetric 1 covData) j = 1 :=
   (variableShares_partition sample_pd.posSemidef cov_feasible cov_residual
     (cov_energy ▸ by norm_num)).2
+
+-- The leading columns of an ordered two-component solution solve the one-component problem.
+example : ∃ (U V : Mat) (S : Fin 2 → ℝ), Antitone S ∧
+    IsGMDSolution sampleMetric 1 covData (U.submatrix id (Fin.castLE one_le_two))
+      (fun i ↦ S (i.castLE one_le_two)) (V.submatrix id (Fin.castLE one_le_two)) ∧
+    weightedFrobSq sampleMetric 1 (covData - U.submatrix id (Fin.castLE one_le_two) *
+      diagonal (fun i ↦ S (i.castLE one_le_two)) * (V.submatrix id (Fin.castLE one_le_two))ᵀ) =
+      17 - S 0 ^ 2 := by
+  obtain ⟨U, S, V, hs, ha, -⟩ := exists_gmd_of_le_rank (q := 2) sample_pd.posSemidef
+    PosSemidef.one (by rw [rank_of_isUnit _ sample_pd.isUnit, Fintype.card_fin])
+    (by simp [rank_one]) covData
+  obtain ⟨h₁, h₂⟩ := hs.prefix sample_pd.posSemidef ha one_le_two
+  exact ⟨U, V, S, ha, h₁, by rw [h₂, cov_energy, Fin.sum_univ_one]; rfl⟩
 
 private abbrev proj : Mat := diagonal ![1, 0]
 private abbrev axis : Matrix (Fin 2) (Fin 1) ℝ := !![1; 0]
