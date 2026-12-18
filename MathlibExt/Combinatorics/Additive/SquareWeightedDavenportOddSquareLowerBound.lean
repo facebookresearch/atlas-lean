@@ -135,6 +135,52 @@ private theorem pow_dvd_squares_of_square_pair_sum {p u v : ℕ} (hp : p.Prime)
     rw [pow_mul] at hle
     exact ⟨hle.trans (pow_dvd_pow_of_dvd ha 2), hle.trans (pow_dvd_pow_of_dvd hb 2)⟩
 
+/-- **A weighted zero-sum subsequence of a unit pair uses both terms.** Let $A \subseteq
+\mathbb{Z}_n$ with $0 \notin A$, and let $t_1, t_2$ be units of $\mathbb{Z}_n$. If $(t_1, t_2)$
+has an $A$-weighted zero-sum subsequence, then $a_1 t_1 + a_2 t_2 = 0$ for some $a_1, a_2 \in A$:
+a single term $a_j t_j$ with $a_j \ne 0$ cannot vanish. -/
+private theorem hasWeightedZeroSum_of_subseq_of_isUnit {n : ℕ} {A : Set (ZMod n)}
+    (hA : (0 : ZMod n) ∉ A) {t : Fin 2 → ZMod n} (ht : ∀ i, IsUnit (t i))
+    (h : HasWeightedZeroSumSubseq A t) : HasWeightedZeroSum A t := by
+  classical
+  obtain ⟨J, ⟨j, hj⟩, a, ha, hsum⟩ := h
+  have hmem (i : Fin 2) : i ∈ J := by
+    by_contra hi
+    have hJ : J = {j} := by
+      ext l
+      simp only [Finset.mem_singleton]
+      refine ⟨fun hl => ?_, fun hl => hl ▸ hj⟩
+      have hji : j ≠ i := fun h => hi (h ▸ hj)
+      have hli : l ≠ i := fun h => hi (h ▸ hl)
+      omega
+    rw [hJ, Finset.sum_singleton] at hsum
+    exact hA ((ht j).mul_left_eq_zero.mp hsum ▸ ha j hj)
+  exact ⟨a, fun i => ha i (hmem i), by simpa only [Finset.eq_univ_of_forall hmem] using hsum⟩
+
+/-- **Natural square roots of a nonzero-square-weighted zero sum.** Let $N \ne 0$, let
+$J \subseteq \{0, \dots, k-1\}$, and let $t_0, \dots, t_{k-1}$ be natural numbers. If
+$w_i \in \mathbb{Z}_N$ is a nonzero square for each $i \in J$ and $\sum_{i \in J} w_i t_i = 0$
+in $\mathbb{Z}_N$, then there are natural numbers $r_0, \dots, r_{k-1}$ with
+$N \mid \sum_i r_i^2 t_i$ and $N \nmid r_i^2$ for every $i \in J$. -/
+private theorem exists_roots_dvd_sum_of_squareWeighted {N k : ℕ} [NeZero N] (J : Finset (Fin k))
+    (w : Fin k → ZMod N) (t : Fin k → ℕ) (hw : ∀ i ∈ J, w i ∈ squareSet N)
+    (hsum : ∑ i ∈ J, w i * (t i : ZMod N) = 0) :
+    ∃ r : Fin k → ℕ, N ∣ ∑ i, r i ^ 2 * t i ∧ ∀ i ∈ J, ¬ N ∣ r i ^ 2 := by
+  classical
+  -- Pad missing positions by zero so that the sum runs over all indices.
+  have hroot (i : Fin k) : ∃ r : ℕ, (r : ZMod N) ^ 2 = if i ∈ J then w i else 0 := by
+    by_cases hi : i ∈ J
+    · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (hw i hi)
+      exact ⟨y.val, by simp [hi, hy]⟩
+    · exact ⟨0, by simp [hi]⟩
+  choose r hr using hroot
+  refine ⟨r, (ZMod.natCast_eq_zero_iff _ _).mp ?_, fun i hi hdvd => ?_⟩
+  · simpa only [Nat.cast_sum, Nat.cast_mul, Nat.cast_pow, hr, ite_mul, zero_mul,
+      Finset.sum_ite_mem, Finset.univ_inter] using hsum
+  · have hz := (ZMod.natCast_eq_zero_iff _ _).mpr hdvd
+    rw [Nat.cast_pow, hr, ite_eq_left hi] at hz
+    exact (mem_squareSet_iff.mp (hw i hi)).1 hz
+
 /-- **Square-weighted zero-sum free unit pairs lift to odd prime powers.** Let $p$ be an odd
 prime, let $r \ge 1$, and let $x_1, x_2$ be units of $\mathbb{Z}_{p^r}$. Write $S(m)$ for the set
 of nonzero squares in $\mathbb{Z}_m$, and say that a sequence $(y_i)$ in $\mathbb{Z}_m$ has an
@@ -158,29 +204,11 @@ public theorem no_squareWeightedSubseq_pair_of_reduction (p r : ℕ)
   let : NeZero (p ^ r) := ⟨pow_ne_zero _ hpOdd.pos.ne'⟩
   let : Fact p.Prime := ⟨hp⟩
   intro h
-  obtain ⟨J, hJ, w, hw, hsum⟩ := hasWeightedZeroSumSubseq_iff.mp h
-  -- A singleton sum cannot vanish: the entry is a unit and its weight is nonzero.
-  have hnot_singleton : J.card ≠ 1 := by
-    intro hcard
-    obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp hcard
-    rw [Finset.sum_singleton] at hsum
-    exact (mem_squareSet_iff.mp (hw i (Finset.mem_singleton_self i))).1
-      ((hunit i).mul_left_eq_zero.mp hsum)
-  have hfull : J = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    have hpos := Finset.card_pos.mpr hJ
-    have hle := Finset.card_le_univ J
-    simp only [Fintype.card_fin] at hle ⊢
-    omega
-  subst J
-  have hroot (i : Fin 2) : ∃ a : ℕ, (a : ZMod (p ^ r)) ^ 2 = w i := by
-    obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (hw i (Finset.mem_univ i))
-    exact ⟨y.val, by simp [hy]⟩
-  choose a ha using hroot
-  have hd : p ^ r ∣ a 0 ^ 2 * (S 0).val + a 1 ^ 2 * (S 1).val := by
-    apply (ZMod.natCast_eq_zero_iff _ _).mp
-    simpa only [Fin.sum_univ_two, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
-      ZMod.natCast_zmod_val, ha] using hsum
+  obtain ⟨w, hw, hsum⟩ := hasWeightedZeroSum_of_subseq_of_isUnit
+    (fun h0 => (mem_squareSet_iff.mp h0).1 rfl) hunit h
+  obtain ⟨a, hd, ha⟩ := exists_roots_dvd_sum_of_squareWeighted Finset.univ w (fun i => (S i).val)
+    (fun i _ => hw i) (by simpa only [ZMod.natCast_zmod_val] using hsum)
+  rw [Fin.sum_univ_two] at hd
   let f := ZMod.castHom (dvd_pow_self p hr.ne') (ZMod p)
   have hcast : (fun i : Fin 2 => (ZMod.cast (S i) : ZMod p)) =
       ![((S 0).val : ZMod p), ((S 1).val : ZMod p)] := by
@@ -191,9 +219,7 @@ public theorem no_squareWeightedSubseq_pair_of_reduction (p r : ℕ)
   rw [hcast] at hred
   obtain ⟨h₀, -⟩ := pow_dvd_squares_of_square_pair_sum hp
     (fun _ _ => dvd_roots_of_square_pair_sum hred) r _ _ hd
-  have hz := (ZMod.natCast_eq_zero_iff _ _).mpr h₀
-  rw [Nat.cast_pow, ha] at hz
-  exact (mem_squareSet_iff.mp (hw 0 (Finset.mem_univ 0))).1 hz
+  exact ha 0 (Finset.mem_univ 0) h₀
 
 /-- **The square-weighted Davenport constant of an odd modulus is at least three.** Let $n \ge 2$
 be odd, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set of
@@ -212,23 +238,11 @@ public theorem weightedDavenport_squareSet_odd_lowerBound (n : ℕ)
   have hfree : IsWeightedZeroSumFree (zmodWeightReps (squareSet n)) S := by
     by_contra hfree
     obtain ⟨J, hJ, w, hw, hsum⟩ := not_isWeightedZeroSumFree_iff_exists_zmod_weights.mp hfree
-    -- Pad missing positions by zero so the same argument handles each possible support.
-    have hroot (i : Fin 2) : ∃ a : ℕ, (a : ZMod n) ^ 2 = if i ∈ J then w i else 0 := by
-      by_cases hi : i ∈ J
-      · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (hw i hi)
-        exact ⟨y.val, by simp [hi, hy]⟩
-      · exact ⟨0, by simp [hi]⟩
-    choose a ha using hroot
-    have hsum' : n ∣ a 0 ^ 2 * u.val + a 1 ^ 2 * v.val := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      calc
-        _ = ∑ i : Fin 2, (a i : ZMod n) ^ 2 * S.get i := by
-          simp only [Fin.sum_univ_two, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
-            ZMod.natCast_zmod_val]
-          rfl
-        _ = 0 := by
-          simp only [ha, ite_mul, zero_mul, Finset.sum_ite_mem, Finset.univ_inter]
-          exact hsum
+    have hget (i : Fin 2) : S.get i = ((![u.val, v.val] i : ℕ) : ZMod n) := by
+      fin_cases i <;> simp [S]
+    obtain ⟨a, hsum', ha⟩ := exists_roots_dvd_sum_of_squareWeighted (k := 2) J w ![u.val, v.val]
+      hw (by simp only [hget] at hsum; exact hsum)
+    rw [Fin.sum_univ_two] at hsum'
     have hdiv (p r : ℕ) (hp : p.Prime) (hpr : p ^ r ∣ n) :
         p ^ r ∣ a 0 ^ 2 ∧ p ^ r ∣ a 1 ^ 2 := by
       by_cases hr : r = 0
@@ -249,9 +263,7 @@ public theorem weightedDavenport_squareSet_odd_lowerBound (n : ℕ)
       fin_cases i
       · exact (hdiv p r hp hpr).1
       · exact (hdiv p r hp hpr).2
-    have hz := (ZMod.natCast_eq_zero_iff _ _).mpr hvanish
-    rw [Nat.cast_pow, ha, ite_eq_left hi] at hz
-    exact (mem_squareSet_iff.mp (hw i hi)).1 hz
+    exact ha i hi hvanish
   have hlt := lt_weightedDavenport hfree
   change (2 : ℕ∞) < _ at hlt
   exact (ENat.add_one_le_iff (by simp : (2 : ℕ∞) ≠ ⊤)).mpr hlt
@@ -295,23 +307,10 @@ public theorem no_squareWeightedSubseq_pair_and_prime_of_reduction (p r : ℕ)
     fin_cases i
     · exact hred 0
     · exact hred 1
-  -- A singleton cannot cancel a unit, so a nonempty zero-sum support must be the full pair.
   have hpair : ¬HasWeightedZeroSumSubseq (squareSet p) t := by
-    rintro ⟨J, ⟨j, hj⟩, a, ha, hsum⟩
-    have hmem (i : Fin 2) : i ∈ J := by
-      by_contra hi
-      have hJ : J = {j} := by
-        ext l
-        simp only [Finset.mem_singleton]
-        refine ⟨fun hl => ?_, fun hl => hl ▸ hj⟩
-        have hji : j ≠ i := fun h => hi (h ▸ hj)
-        have hli : l ≠ i := fun h => hi (h ▸ hl)
-        omega
-      rw [hJ, Finset.sum_singleton] at hsum
-      have htj : IsUnit (t j) := by rw [ht]; exact (hz j).map red
-      exact (mem_squareSet_iff.mp (ha j hj)).1 ((mul_eq_zero.mp hsum).resolve_right htj.ne_zero)
-    exact hzred ⟨a, fun i => ha i (hmem i), by
-      simpa only [Finset.eq_univ_of_forall hmem, ht, red, ZMod.castHom_apply] using hsum⟩
+    rw [show t = fun i => red (z i) from funext ht]
+    exact fun h => hzred (hasWeightedZeroSum_of_subseq_of_isUnit
+      (fun h0 => (mem_squareSet_iff.mp h0).1 rfl) (fun i => (hz i).map red) h)
   -- Express the third coefficient as `p * d` times the first unit, with `p ∤ d`.
   have hS0 : IsUnit (S 0) := by
     have hcop : (S 0).val.Coprime (p ^ 2) := (ZMod.isUnit_iff_coprime _ _).mp (by
@@ -353,14 +352,6 @@ public theorem no_squareWeightedSubseq_pair_and_prime_of_reduction (p r : ℕ)
       omega
     exact Nat.not_dvd_of_pos_of_lt hp.pos hlt ((ZMod.natCast_eq_zero_iff _ _).mp hpzero)
   rintro ⟨J, hJ, a, ha, hsum⟩
-  -- Pad omitted positions with zero roots before applying the two-pair descent with fourth root 0.
-  have hroot (i : Fin 3) : ∃ w : ℕ,
-      (w : ZMod (p ^ r)) ^ 2 = if i ∈ J then a i else 0 := by
-    by_cases hi : i ∈ J
-    · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (ha i hi)
-      exact ⟨y.val, by simp [hi, hy]⟩
-    · exact ⟨0, by simp [hi]⟩
-  choose w hw using hroot
   let c : Fin 3 → ℕ := ![(S 0).val, (S 1).val, (p * d) * (S 0).val]
   have hc (i : Fin 3) : (c i : ZMod (p ^ r)) = S i := by
     fin_cases i
@@ -369,13 +360,9 @@ public theorem no_squareWeightedSubseq_pair_and_prime_of_reduction (p r : ℕ)
     · change (((p * d) * (S 0).val : ℕ) : ZMod (p ^ r)) = S 2
       rw [Nat.cast_mul, Nat.cast_mul, ZMod.natCast_zmod_val (S 0)]
       exact hscale.symm
-  have hnat : p ^ r ∣ ∑ i, w i ^ 2 * c i := by
-    apply (ZMod.natCast_eq_zero_iff _ _).mp
-    calc
-      ((∑ i, w i ^ 2 * c i : ℕ) : ZMod (p ^ r)) = ∑ i, if i ∈ J then a i * S i else 0 := by
-        simp only [Nat.cast_sum, Nat.cast_mul, Nat.cast_pow, hw, hc]
-        exact Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
-      _ = 0 := by rwa [Finset.sum_ite_mem, Finset.univ_inter]
+  obtain ⟨w, hnat, hw⟩ := exists_roots_dvd_sum_of_squareWeighted J a c ha
+    (by simpa only [hc] using hsum)
+  -- Apply the two-pair descent with fourth root 0.
   have hsplit : (∑ i, w i ^ 2 * c i) =
       w 0 ^ 2 * (S 0).val + w 1 ^ 2 * (S 1).val +
         (p * d) * (w 2 ^ 2 * (S 0).val + (0 : ℕ) ^ 2 * (S 1).val) := by
@@ -386,10 +373,9 @@ public theorem no_squareWeightedSubseq_pair_and_prime_of_reduction (p r : ℕ)
     (fun _ _ h => dvd_roots_of_square_pair_sum hpair h) k _ _ _ 0 hnat
   obtain ⟨i, hi⟩ := hJ
   have hwi : p ^ k ∣ w i := by fin_cases i; exacts [h₀, h₁, h₂]
-  have hzero : ((w i : ZMod (p ^ r)) ^ 2) = 0 := by
-    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, hrk, pow_mul]
-    exact pow_dvd_pow_of_dvd hwi 2
-  exact (mem_squareSet_iff.mp (ha i hi)).1 ((ite_eq_left hi ▸ hw i).symm.trans hzero)
+  apply hw i hi
+  rw [hrk, pow_mul]
+  exact pow_dvd_pow_of_dvd hwi 2
 
 /-- **The square-weighted Davenport constant of an odd square is at least five.** Let $n \ge 2$
 be an odd perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$
@@ -411,31 +397,16 @@ public theorem weightedDavenport_squareSet_oddSquare_lowerBound (n : ℕ)
   have hfree : IsWeightedZeroSumFree (zmodWeightReps (squareSet n)) s := by
     intro I hI a ha hsum
     have hget (i : Fin 4) : s.get i = (t i : ZMod n) := by fin_cases i <;> rfl
-    -- Pad the chosen roots by zero outside the selected positions.
-    have hroot (i : Fin 4) : ∃ r : ℕ,
-        (r : ZMod n) ^ 2 = if i ∈ I then (a i : ZMod n) else 0 := by
-      by_cases hi : i ∈ I
-      · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (mem_zmodWeightReps.mp (ha i hi)).2
-        exact ⟨y.val, by simp [hi, hy]⟩
-      · exact ⟨0, by simp [hi]⟩
-    choose r hr using hroot
-    have hnat : n ∣ ∑ i, r i ^ 2 * t i := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      calc
-        ((∑ i, r i ^ 2 * t i : ℕ) : ZMod n) = ∑ i, if i ∈ I then a i • s.get i else 0 := by
-          simp only [Nat.cast_sum, Nat.cast_mul, Nat.cast_pow, hr, hget, nsmul_eq_mul]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          split_ifs <;> simp
-        _ = 0 := by rwa [Finset.sum_ite_mem, Finset.univ_inter]
+    obtain ⟨r, hnat, hr⟩ := exists_roots_dvd_sum_of_squareWeighted (k := 4) I
+      (fun i => (a i : ZMod n)) t (fun i hi => (mem_zmodWeightReps.mp (ha i hi)).2)
+      (by simp only [hget, nsmul_eq_mul] at hsum; exact hsum)
     -- A selected nonzero weight gives a prime-power divisor on which its root does not vanish.
     obtain ⟨i, hi⟩ := hI
     have hmissing : ¬ m ∣ r i := by
       intro hmi
-      have hzero : ((r i : ZMod n) ^ 2) = 0 := by
-        rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, hm, ← pow_two]
-        exact pow_dvd_pow_of_dvd hmi 2
-      exact (mem_squareSet_iff.mp (mem_zmodWeightReps.mp (ha i hi)).2).1
-        ((ite_eq_left hi ▸ hr i).symm.trans hzero)
+      apply hr i hi
+      rw [hm, ← pow_two]
+      exact pow_dvd_pow_of_dvd hmi 2
     rw [Nat.dvd_iff_prime_pow_dvd_dvd] at hmissing
     push Not at hmissing
     obtain ⟨p, k, hp, hpk, hri⟩ := hmissing

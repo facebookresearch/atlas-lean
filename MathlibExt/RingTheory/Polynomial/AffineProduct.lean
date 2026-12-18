@@ -76,11 +76,12 @@ theorem prod_C_add_X_mul_C_natDegree_le {ι R : Type*} [CommSemiring R]
 
 /-- If every constant and linear coefficient is at most one in absolute value,
 then the absolute value of coefficient `i` is at most `S.card.choose i`. -/
-theorem abs_prod_C_add_X_mul_C_coeff_le_choose {ι : Type*} [DecidableEq ι]
+theorem abs_prod_C_add_X_mul_C_coeff_le_choose {ι : Type*}
     (S : Finset ι) (r c : ι → ℤ) (i : ℕ)
     (hr : ∀ s ∈ S, |r s| ≤ 1) (hc : ∀ s ∈ S, |c s| ≤ 1) :
     |(∏ s ∈ S, (C (r s) + X * C (c s))).coeff i| ≤
       ((#S).choose i : ℤ) := by
+  classical
   rw [prod_C_add_X_mul_C_coeff]
   refine (abs_sum_le_sum_abs _ _).trans ?_
   have h : ∀ Q ∈ S.powersetCard i,

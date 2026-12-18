@@ -720,17 +720,9 @@ private lemma mfe_D1 (x : M) (a : ι → (E →L[ℝ] ℝ)) (z : E)
   have hdiff : ∀ j, DifferentiableAt ℝ (mfe_h fs x j) z := fun j =>
     ((mfe_h_smooth fs x j).contDiffAt
       ((isOpen_extChartAt_target _).mem_nhds hzT)).differentiableAt (by simp)
-  have hterm : ∀ j ∈ mfe_J fs x, HasFDerivAt ((a j) ∘ (mfe_h fs x j))
-      ((a j).comp (fderiv ℝ (mfe_h fs x j) z)) z := fun j _ =>
-    (a j).hasFDerivAt.comp z (hdiff j).hasFDerivAt
-  have hsum := HasFDerivAt.sum (u := mfe_J fs x) hterm
   rw [hevent.fderiv_eq]
-  have hfun : (fun z' => ∑ j ∈ mfe_J fs x, (a j) ((mfe_h fs x j) z'))
-      = (∑ i ∈ mfe_J fs x, ⇑(a i) ∘ mfe_h fs x i) := by
-    funext z'
-    simp only [Finset.sum_apply, Function.comp_apply]
-  rw [hfun]
-  exact hsum.fderiv
+  exact (HasFDerivAt.fun_sum fun j _ =>
+    (a j).hasFDerivAt.comp z (hdiff j).hasFDerivAt).fderiv
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- Joint continuity of a first-derivative term. -/
@@ -742,25 +734,13 @@ private lemma mfe_D1term_cont (x : M) (j : ι) :
       (extChartAt I (fs.c (mfe_idx fs x))).target :=
     (mfe_h_smooth fs x j).continuousOn_fderiv_of_isOpen
       (isOpen_extChartAt_target _) (by simp)
-  have hΩsub : mfe_Omega fs x ⊆ (extChartAt I (fs.c (mfe_idx fs x))).target := by
-    intro z hz
-    unfold mfe_Omega at hz
-    exact hz.1
   have hD : ContinuousOn ((fderiv ℝ (mfe_h fs x j)) ∘ Prod.snd)
       (Set.univ ×ˢ mfe_Omega fs x) :=
-    (hcont.mono hΩsub).comp continuous_snd.continuousOn
-      (fun (p : (ι → (E →L[ℝ] ℝ)) × E) (hp : p ∈ Set.univ ×ˢ mfe_Omega fs x) =>
-        hp.2)
-  have hj1 : Continuous (fun a : (ι → (E →L[ℝ] ℝ)) => a j) := continuous_apply j
-  have hL : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) × E =>
-      ContinuousLinearMap.compL ℝ E E ℝ (p.1 j)) :=
-    ((ContinuousLinearMap.compL ℝ E E ℝ).continuous.comp hj1).comp continuous_fst
-  have hmain : ContinuousOn (fun p : (ι → (E →L[ℝ] ℝ)) × E =>
-      (ContinuousLinearMap.compL ℝ E E ℝ (p.1 j))
-        (fderiv ℝ (mfe_h fs x j) p.2))
-      (Set.univ ×ˢ mfe_Omega fs x) :=
-    (hL.continuousOn.mono (Set.subset_univ _)).clm_apply hD
-  simpa [ContinuousLinearMap.compL_apply] using hmain
+    hcont.comp continuous_snd.continuousOn
+      fun (_ : (ι → (E →L[ℝ] ℝ)) × E) hp => hp.2.1
+  have hj : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) × E => p.1 j) :=
+    (continuous_apply j).comp continuous_fst
+  exact hj.continuousOn.clm_comp hD
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- Second-derivative formula on `mfe_Omega x`. -/
@@ -786,24 +766,10 @@ private lemma mfe_D2 (x : M) (a : ι → (E →L[ℝ] ℝ)) (z : E)
   have hdiff2 : ∀ j, DifferentiableAt ℝ (fderiv ℝ (mfe_h fs x j)) z := fun j =>
     ((hDf j).contDiffAt ((isOpen_extChartAt_target _).mem_nhds hzT)).differentiableAt
       (by simp)
-  have hterm : ∀ j ∈ mfe_J fs x,
-      HasFDerivAt (⇑(ContinuousLinearMap.compL ℝ E E ℝ (a j)) ∘
-        (fderiv ℝ (mfe_h fs x j)))
-        ((ContinuousLinearMap.compL ℝ E E ℝ (a j)).comp
-          (fderiv ℝ (fderiv ℝ (mfe_h fs x j)) z)) z := fun j _ =>
-    (ContinuousLinearMap.compL ℝ E E ℝ (a j)).hasFDerivAt.comp z
-      (hdiff2 j).hasFDerivAt
-  have hsum := HasFDerivAt.sum (u := mfe_J fs x) hterm
   rw [hevent1.fderiv_eq]
-  have hfun : (fun z' => ∑ j ∈ mfe_J fs x,
-        (a j).comp (fderiv ℝ (mfe_h fs x j) z'))
-      = (∑ i ∈ mfe_J fs x, ⇑(ContinuousLinearMap.compL ℝ E E ℝ (a i)) ∘
-        (fderiv ℝ (mfe_h fs x i))) := by
-    funext z'
-    simp only [Finset.sum_apply, Function.comp_apply,
-      ContinuousLinearMap.compL_apply]
-  rw [hfun]
-  exact hsum.fderiv
+  exact (HasFDerivAt.fun_sum fun j _ =>
+    (ContinuousLinearMap.compL ℝ E E ℝ (a j)).hasFDerivAt.comp z
+      (hdiff2 j).hasFDerivAt).fderiv
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- Joint continuity of a second-derivative term. -/
@@ -818,15 +784,10 @@ private lemma mfe_D2term_cont (x : M) (j : ι) :
   have hcont : ContinuousOn (fderiv ℝ (fderiv ℝ (mfe_h fs x j)))
       (extChartAt I (fs.c (mfe_idx fs x))).target :=
     hDf.continuousOn_fderiv_of_isOpen (isOpen_extChartAt_target _) (by simp)
-  have hΩsub : mfe_Omega fs x ⊆ (extChartAt I (fs.c (mfe_idx fs x))).target := by
-    intro z hz
-    unfold mfe_Omega at hz
-    exact hz.1
   have hD : ContinuousOn ((fderiv ℝ (fderiv ℝ (mfe_h fs x j))) ∘ Prod.snd)
       (Set.univ ×ˢ mfe_Omega fs x) :=
-    (hcont.mono hΩsub).comp continuous_snd.continuousOn
-      (fun (p : (ι → (E →L[ℝ] ℝ)) × E) (hp : p ∈ Set.univ ×ˢ mfe_Omega fs x) =>
-        hp.2)
+    hcont.comp continuous_snd.continuousOn
+      fun (_ : (ι → (E →L[ℝ] ℝ)) × E) hp => hp.2.1
   have hj1 : Continuous (fun a : (ι → (E →L[ℝ] ℝ)) => a j) := continuous_apply j
   have hinner : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) × E =>
       ContinuousLinearMap.compL ℝ E E ℝ (p.1 j)) :=
@@ -924,26 +885,29 @@ private noncomputable def mfe_F1 (x : M) :
   fun p => ∑ j ∈ mfe_J fs x, (p.1 j).comp
     (fderiv ℝ (mfe_h fs x j) ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))
 
+omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+/-- If `G` is continuous on `univ ×ˢ mfe_Omega x`, then `p ↦ G (p.1, chart p.2.1)` is
+continuous on `P × (K x × sphere)`. -/
+private lemma mfe_chart_param_cont (x : M) {β : Type*} [TopologicalSpace β]
+    {G : (ι → (E →L[ℝ] ℝ)) × E → β} (hG : ContinuousOn G (Set.univ ×ˢ mfe_Omega fs x)) :
+    Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
+      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
+        G (p.1, (extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M))) := by
+  have e_cont : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
+      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
+        (p.1, (extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M))) :=
+    continuous_fst.prodMk
+      ((mfe_chi_cont fs x).comp (continuous_fst.comp continuous_snd))
+  exact hG.comp_continuous e_cont
+    fun p => ⟨Set.mem_univ _, mfe_chi_mem fs x _ p.2.1.property⟩
+
 omit [SecondCountableTopology M] [Countable ι] in
 /-- `mfe_F1 x` is continuous. -/
 private lemma mfe_F1_cont (x : M) : Continuous (mfe_F1 fs x) := by
   unfold mfe_F1
   apply continuous_finsetSum
   intro j _
-  have e_cont : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
-      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
-        (p.1, (extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M))) :=
-    continuous_fst.prodMk
-      ((mfe_chi_cont fs x).comp (continuous_fst.comp continuous_snd))
-  have e_maps : Set.MapsTo (fun p : (ι → (E →L[ℝ] ℝ)) ×
-      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
-        (p.1, (extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))
-      Set.univ (Set.univ ×ˢ mfe_Omega fs x) := by
-    intro p _
-    refine ⟨Set.mem_univ _, ?_⟩
-    exact mfe_chi_mem fs x _ p.2.1.property
-  have hcomp := (mfe_D1term_cont fs x j).comp e_cont.continuousOn e_maps
-  rwa [continuousOn_univ] at hcomp
+  exact mfe_chart_param_cont fs x (mfe_D1term_cont fs x j)
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- Second-derivative map on `P × (K × sphere)`, evaluated at the sphere vector. -/
@@ -957,25 +921,12 @@ private noncomputable def mfe_F2 (x : M) :
 omit [SecondCountableTopology M] [Countable ι] in
 /-- `mfe_F2 x` is continuous. -/
 private lemma mfe_F2_cont (x : M) : Continuous (mfe_F2 fs x) := by
-  have e_cont : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
-      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
-        (p.1, (extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M))) :=
-    continuous_fst.prodMk
-      ((mfe_chi_cont fs x).comp (continuous_fst.comp continuous_snd))
-  have e_maps : Set.MapsTo (fun p : (ι → (E →L[ℝ] ℝ)) ×
-      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
-        (p.1, (extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))
-      Set.univ (Set.univ ×ˢ mfe_Omega fs x) := by
-    intro p _
-    refine ⟨Set.mem_univ _, ?_⟩
-    exact mfe_chi_mem fs x _ p.2.1.property
   have hD : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
       (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
         ∑ j ∈ mfe_J fs x, (ContinuousLinearMap.compL ℝ E E ℝ (p.1 j)).comp
           (fderiv ℝ (fderiv ℝ (mfe_h fs x j))
-            ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))) := by
-    have hcomp := (mfe_D2_cont fs x).comp e_cont.continuousOn e_maps
-    rwa [continuousOn_univ] at hcomp
+            ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))) :=
+    mfe_chart_param_cont fs x (mfe_D2_cont fs x)
   have hv : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
       (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) => ((p.2.2 : E))) :=
     continuous_subtype_val.comp (continuous_snd.comp continuous_snd)

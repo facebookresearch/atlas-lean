@@ -144,6 +144,15 @@ private theorem range_two (b a : ℕ) (ha : 2 ≤ a) :
       simp only [List.append_cancel_left_eq, List.cons.injEq, and_true]
       omega
 
+/-- For `2 ≤ a`, peeling the last two entries `b + a - 2, b + a - 1` of `List.range' b a` and
+the last entry `h + k` of `List.range' h (k + 1)` off their superimposition. -/
+private theorem superimpose_range_snoc (b a h k : ℕ) (ha : 2 ≤ a) :
+    superimpose (List.range' b a) (List.range' h (k + 1)) =
+      superimpose (List.range' b (a - 2)) (List.range' h k) ++
+        [b + a - 2, b + a - 2 + 1, h + k] := by
+  rw [range_two b a ha, List.range'_1_concat (s := h), superimpose_snoc,
+    show b + a - 1 = b + a - 2 + 1 by omega]
+
 private theorem runC_superimpose {b h a : ℕ} (k : ℕ) (ha : 2 * k + 1 ≤ a)
     (hh : b + a ≤ h) (ys : List ℕ) :
     runC (superimpose (List.range' b a) (List.range' h (k + 1)) ++ ys) [] =
@@ -156,24 +165,13 @@ private theorem runC_superimpose {b h a : ℕ} (k : ℕ) (ha : 2 * k + 1 ≤ a)
     obtain ⟨r, rfl⟩ : ∃ r, a = r + 1 := ⟨a - 1, by omega⟩
     simpa [superimpose_nil_right] using runC_above r (by omega : b + r < h) ys
   | succ k ih =>
-    have hI : superimpose (List.range' b a) (List.range' h (k + 1 + 1)) =
-        superimpose (List.range' b (a - 2)) (List.range' h (k + 1)) ++
-          [b + a - 2, b + a - 1, h + k + 1] := by
-      rw [range_two b a (by omega), List.range'_1_concat (s := h), superimpose_snoc]
-      simp only [Nat.add_assoc]
-    rw [hI, List.append_assoc, ih (by omega) (by omega)]
+    rw [superimpose_range_snoc b a h (k + 1) (by omega), List.append_assoc,
+      ih (by omega) (by omega)]
     have hB := runC_block_above (b := b) (u := b + a - 2) (h := h + k)
-      (w := h + k + 1) (by omega) (by omega) (by omega) ys
-    rw [show b + a - 1 = b + a - 2 + 1 by omega, hB]
-    have hO : superimpose (List.range' (b + 1) (a - 1)) (List.range' h (k + 1)) =
-        superimpose (List.range' (b + 1) (a - 2 - 1)) (List.range' h k) ++
-          [b + a - 2, b + a - 2 + 1, h + k] := by
-      rw [range_two (b + 1) (a - 1) (by omega), List.range'_1_concat (s := h),
-        superimpose_snoc]
-      rw [show a - 1 - 2 = a - 2 - 1 by omega,
-        show b + 1 + (a - 1) - 2 = b + a - 2 by omega,
-        show b + 1 + (a - 1) - 1 = b + a - 2 + 1 by omega]
-    rw [hO, List.append_assoc, Nat.add_assoc]
+      (w := h + (k + 1)) (by omega) (by omega) (by omega) ys
+    rw [hB, superimpose_range_snoc (b + 1) (a - 1) h k (by omega),
+      show a - 1 - 2 = a - 2 - 1 by omega, show b + 1 + (a - 1) - 2 = b + a - 2 by omega,
+      List.append_assoc]
 
 private theorem runW_above {h b : ℕ} (a : ℕ) (hh : b + a ≤ h) (ys : List ℕ) :
     runW (List.range' b a ++ h :: ys) [] = List.range' b a ++ runW ys [h] := by
@@ -210,21 +208,11 @@ private theorem runW_superimpose {b h a : ℕ} (k : ℕ) (ha : 2 * k ≤ a)
       List.append_assoc, List.singleton_append]
     simpa [superimpose_nil_right] using runW_above a hh ys
   | succ k ih =>
-    have hI : superimpose (List.range' b a) (List.range' h (k + 1 + 1)) =
-        superimpose (List.range' b (a - 2)) (List.range' h (k + 1)) ++
-          [b + a - 2, b + a - 1, h + k + 1] := by
-      rw [range_two b a (by omega), List.range'_1_concat (s := h), superimpose_snoc]
-      simp only [Nat.add_assoc]
-    rw [hI, List.append_assoc, ih (by omega) (by omega)]
-    have hB := runW_block_above (u := b + a - 2) (h := h + k) (w := h + k + 1)
+    rw [superimpose_range_snoc b a h (k + 1) (by omega), List.append_assoc,
+      ih (by omega) (by omega)]
+    have hB := runW_block_above (u := b + a - 2) (h := h + k) (w := h + (k + 1))
       (by omega) (by omega) ys
-    rw [show b + a - 1 = b + a - 2 + 1 by omega, hB]
-    have hO : superimpose (List.range' b a) (List.range' h (k + 1)) =
-        superimpose (List.range' b (a - 2)) (List.range' h k) ++
-          [b + a - 2, b + a - 2 + 1, h + k] := by
-      rw [range_two b a (by omega), List.range'_1_concat (s := h), superimpose_snoc]
-      rw [show b + a - 1 = b + a - 2 + 1 by omega]
-    rw [hO, List.append_assoc, Nat.add_assoc]
+    rw [hB, superimpose_range_snoc b a h k (by omega), List.append_assoc]
 
 private theorem machine_superimpose_prefix {b h a : ℕ} (q : ℕ) (ha : 2 * q + 3 ≤ a)
     (hh : b + a ≤ h) (ys : List ℕ) :

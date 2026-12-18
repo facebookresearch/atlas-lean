@@ -146,14 +146,19 @@ theorem not_cbad_of_length_le {st : List ℕ} (h : st.length ≤ 2) : ¬cbad st 
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl <;> simp at hl <;> omega
 
--- A list of length three is its only sublist of length three.
-private theorem contains_three_iff (a b c : ℕ) {p : List ℕ} (hp : p.length = 3) :
-    ContainsPatternSeq [a, b, c] p ↔ SameRelativeOrder [a, b, c] p := by
+/-- A sequence `w` contains a pattern `p` with `w.length = p.length` iff `w` has the same
+relative order as `p`: the only sublist of `w` of that length is `w` itself. -/
+private theorem contains_iff_of_length_eq {w p : List ℕ} (h : w.length = p.length) :
+    ContainsPatternSeq w p ↔ SameRelativeOrder w p := by
   constructor
   · rintro ⟨s, hs, ho⟩
-    have hlen : s.length = [a, b, c].length := by rw [ho.1, hp]; rfl
+    have hlen : s.length = w.length := by rw [ho.1, h]
     rwa [(List.mem_sublists.mp hs).eq_of_length hlen] at ho
-  · exact fun ho => ⟨_, List.mem_sublists.mpr (List.Sublist.refl _), ho⟩
+  · exact fun ho => ⟨w, List.mem_sublists.mpr (List.Sublist.refl w), ho⟩
+
+private theorem contains_three_iff (a b c : ℕ) {p : List ℕ} (hp : p.length = 3) :
+    ContainsPatternSeq [a, b, c] p ↔ SameRelativeOrder [a, b, c] p :=
+  contains_iff_of_length_eq (by simp [hp])
 
 /-- The stack `[a, b, c]` contains a rotation of `321` as a pattern exactly when its entries are
 in the relative order of `321` (`b < a` and `c < b`), of `213` (`b < a` and `a < c`) or of `132`
@@ -167,12 +172,8 @@ theorem cbad_three (a b c : ℕ) :
   omega
 
 private theorem contains_two_iff (a b : ℕ) {p : List ℕ} (hp : p.length = 2) :
-    ContainsPatternSeq [a, b] p ↔ SameRelativeOrder [a, b] p := by
-  constructor
-  · rintro ⟨s, hs, ho⟩
-    have hlen : s.length = [a, b].length := by rw [ho.1, hp]; rfl
-    rwa [(List.mem_sublists.mp hs).eq_of_length hlen] at ho
-  · exact fun ho => ⟨_, List.mem_sublists.mpr (List.Sublist.refl _), ho⟩
+    ContainsPatternSeq [a, b] p ↔ SameRelativeOrder [a, b] p :=
+  contains_iff_of_length_eq (by simp [hp])
 
 /-- The stack `[a, b]` contains the pattern `21` exactly when `b < a`. -/
 theorem wbad_pair (a b : ℕ) : wbad [a, b] ↔ b < a := by

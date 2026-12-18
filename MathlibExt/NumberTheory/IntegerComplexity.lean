@@ -108,24 +108,18 @@ noncomputable def complexity (n : ℕ+) : ℕ := by
   classical
   exact Nat.find (Pred_nonempty n)
 
-theorem complexity_spec (n : ℕ+) : Pred n (complexity n) := by
+theorem exists_optimal (n : ℕ+) : ∃ e : Expr, e.eval = (n : ℕ) ∧ e.count = complexity n := by
   classical
   exact Nat.find_spec (Pred_nonempty n)
-
-theorem complexity_min_le (n : ℕ+) {m : ℕ} (hm : Pred n m) : complexity n ≤ m := by
-  classical
-  exact Nat.find_min' (Pred_nonempty n) hm
-
-theorem exists_optimal (n : ℕ+) : ∃ e : Expr, e.eval = (n : ℕ) ∧ e.count = complexity n :=
-  complexity_spec n
 
 /-- **Expressions bound the integer complexity from above.** Let $n$ be a positive integer. If
 an expression $e$ has value $n$, then the integer complexity of $n$ is at most the number of
 ones of $e$.
 
 Source: C4. -/
-theorem complexity_le {n : ℕ+} {e : Expr} (he : e.eval = (n : ℕ)) : complexity n ≤ e.count :=
-  complexity_min_le n ⟨e, he, rfl⟩
+theorem complexity_le {n : ℕ+} {e : Expr} (he : e.eval = (n : ℕ)) : complexity n ≤ e.count := by
+  classical
+  exact Nat.find_min' (Pred_nonempty n) ⟨e, he, rfl⟩
 
 theorem complexity_le_count (n : ℕ+) (e : Expr) (he : e.eval = (n : ℕ)) :
     complexity n ≤ e.count := complexity_le he
@@ -137,7 +131,7 @@ theorem one_le_complexity (n : ℕ+) : 1 ≤ complexity n := by
 
 theorem complexity_one : complexity (1 : ℕ+) = 1 := by
   apply Nat.le_antisymm
-  · exact complexity_min_le _ ⟨.one, rfl, rfl⟩
+  · classical exact Nat.find_min' (Pred_nonempty (1 : ℕ+)) ⟨.one, rfl, rfl⟩
   · obtain ⟨e, _, hcount⟩ := exists_optimal (1 : ℕ+)
     have hpos := e.count_pos
     omega

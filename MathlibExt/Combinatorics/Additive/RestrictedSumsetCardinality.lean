@@ -83,31 +83,25 @@ private lemma restrictedSumset_map_eq_generalized {k : ℕ} (e : Fin k ↪ ℤ) 
     rw [← hb i]
     split <;> simp
 
+/-- For `k : ℕ`, a decidable predicate `p` on `ℕ`, and `f : ℕ → M` into an additive commutative
+monoid, summing `f i.val` over `i : Fin k` satisfying `p i.val` equals summing `f j` over `j < k`
+satisfying `p j`. -/
+private lemma sum_fin_filter_val_eq {M : Type*} [AddCommMonoid M] {k : ℕ} (p : ℕ → Prop)
+    [DecidablePred p] (f : ℕ → M) :
+    ∑ i : Fin k with p i.val, f i.val = ∑ j ∈ range k with p j, f j := by
+  simp only [sum_filter]
+  exact Fin.sum_univ_eq_sum_range (fun j => if p j then f j else 0) k
+
 -- With unit multiplicities the extremal packings are the first and last `h` indices.
 private lemma yangChenBound_unit {h k : ℕ} (hhk : h ≤ k) :
     yangChenBound (fun _ : Fin k => 1) h = (h : ℤ) * (k - (h : ℤ)) + 1 := by
   classical
-  have huniv : (univ : Finset (Fin k)).map Fin.valEmbedding = range k := by
-    ext i
-    simp only [mem_map, mem_univ, true_and, Fin.valEmbedding_apply, mem_range]
-    exact ⟨fun ⟨j, hj⟩ => hj ▸ j.isLt, fun hi => ⟨⟨i, hi⟩, rfl⟩⟩
-  have pre (m : ℕ) : (univ.filter fun i : Fin k => i.val < m).map Fin.valEmbedding =
-      range (min m k) := by
-    change (univ.filter ((· < m) ∘ (Fin.valEmbedding : Fin k ↪ ℕ))).map Fin.valEmbedding = _
-    rw [← filter_map, huniv]
-    ext i
-    simp [lt_min_iff, and_comm]
-  have suf (m : ℕ) : (univ.filter fun i : Fin k => m ≤ i.val).map Fin.valEmbedding = Ico m k := by
-    change (univ.filter ((m ≤ ·) ∘ (Fin.valEmbedding : Fin k ↪ ℕ))).map Fin.valEmbedding = _
-    rw [← filter_map, huniv]
-    ext i
-    simp [and_comm]
   have preCount (m : ℕ) : (∑ i : Fin k with i.val < m, (1 : ℕ)) = min m k := by
-    rw [sum_const, nsmul_eq_mul, mul_one, ← card_map Fin.valEmbedding, pre, card_range]
-    rfl
+    rw [sum_const, nsmul_eq_mul, mul_one]
+    exact (Fin.card_filter_val_lt (n := k) (m := m)).trans (min_comm k m)
   have sufCount (m : ℕ) : (∑ i : Fin k with m ≤ i.val, (1 : ℕ)) = k - m := by
-    rw [sum_const, nsmul_eq_mul, mul_one, ← card_map Fin.valEmbedding, suf, Nat.card_Ico]
-    rfl
+    rw [sum_fin_filter_val_eq (m ≤ ·) (fun _ => 1), range_eq_Ico, Ico_filter_le]
+    simp
   have first : Nat.findGreatest (fun m => min m k ≤ h) k = h := by
     exact Nat.findGreatest_eq_iff.mpr ⟨hhk, fun _ => min_le_left _ _,
       fun _ hlt hle hcap => hlt.not_ge (by rwa [min_eq_left hle] at hcap)⟩
@@ -121,9 +115,10 @@ private lemma yangChenBound_unit {h k : ℕ} (hhk : h ≤ k) :
     (∑ i : Fin k with k - h ≤ i.val, (i.val : ℤ)) -
         (∑ i : Fin k with i.val < h, (i.val : ℤ)) + 1 =
         (∑ i ∈ Ico (k - h) k, (i : ℤ)) - (∑ i ∈ range h, (i : ℤ)) + 1 := by
-      have hpre := pre h
-      rw [min_eq_left hhk] at hpre
-      simp only [← suf (k - h), ← hpre, sum_map, Fin.valEmbedding_apply]
+      rw [sum_fin_filter_val_eq (k - h ≤ ·) (fun i => (i : ℤ)),
+        sum_fin_filter_val_eq (· < h) (fun i => (i : ℤ)), range_eq_Ico, Ico_filter_le,
+        Ico_filter_lt]
+      simp [hhk]
     _ = _ := by
       rw [sum_Ico_eq_sum_range, Nat.sub_sub_self hhk]
       push_cast [Nat.cast_sub hhk]

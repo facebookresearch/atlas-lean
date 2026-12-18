@@ -261,25 +261,13 @@ theorem bolus_absolute_injective {D t V₁ V₂ CL₁ CL₂ : ℝ}
     (h0 : D / V₁ = D / V₂)
     (h1 : D / V₁ * exp (-(CL₁ / V₁) * t) = D / V₂ * exp (-(CL₂ / V₂) * t)) :
     V₁ = V₂ ∧ CL₁ = CL₂ := by
-  have hD' : D ≠ 0 := ne_of_gt hD
-  have hV₁' : V₁ ≠ 0 := ne_of_gt hV₁
-  have hV₂' : V₂ ≠ 0 := ne_of_gt hV₂
-  have ht' : t ≠ 0 := ne_of_gt ht
-  have hV : V₁ = V₂ := by
-    have h := (div_eq_div_iff hV₁' hV₂').mp h0
-    exact (mul_left_cancel₀ hD' h).symm
-  subst hV
-  have hDV₁ : D / V₁ ≠ 0 := ne_of_gt (div_pos hD hV₁)
-  have hExp : exp (-(CL₁ / V₁) * t) = exp (-(CL₂ / V₁) * t) :=
-    mul_left_cancel₀ hDV₁ h1
-  have hArg : -(CL₁ / V₁) * t = -(CL₂ / V₁) * t :=
-    Real.exp_strictMono.injective hExp
-  have hNeg : -(CL₁ / V₁) = -(CL₂ / V₁) := mul_right_cancel₀ ht' hArg
-  have hDiv : CL₁ / V₁ = CL₂ / V₁ := neg_inj.mp hNeg
-  have hCL : CL₁ = CL₂ := by
-    have hmul := congrArg (fun x => x * V₁) hDiv
-    rwa [div_mul_cancel₀ CL₁ hV₁', div_mul_cancel₀ CL₂ hV₁'] at hmul
-  exact ⟨rfl, hCL⟩
+  -- Both parameter pairs produce the observations of `(V₁, CL₁)`, so reconstruction from
+  -- those observations returns the same volume and clearance for each.
+  obtain ⟨-, -, hVol₁, -, hCL₁_eq⟩ := bolus_absolute_reconstruction hD hV₁ hCL₁ ht rfl rfl
+  obtain ⟨-, -, hVol₂, -, hCL₂_eq⟩ := bolus_absolute_reconstruction hD hV₂ hCL₂ ht h0 h1
+  have hV : V₁ = V₂ := hVol₁.trans hVol₂.symm
+  refine ⟨hV, ?_⟩
+  rw [hCL₁_eq, hCL₂_eq, hV]
 
 /-! ### Normalized identification from the washout ratio -/
 
