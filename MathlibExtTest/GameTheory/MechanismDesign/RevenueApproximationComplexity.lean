@@ -111,8 +111,8 @@ example (μ : Measure (Valuation (Fin 2))) (m : ℕ) :
         ∫⁻ v, (price (anyUtilityMaximizer S v) : ℝ≥0∞) ∂μ = menuRevenue μ m :=
   iSup_lintegral_price_tieRule_eq_menuRevenue anyUtilityMaximizer anyUtilityMaximizer_spec μ m
 
--- A product of two heavy-tailed laws: every bounded menu size earns an infinite supremum that
--- no finite menu attains.
+-- A product of two heavy-tailed laws: menus with at most three entries besides opting out earn an
+-- infinite supremum that no finite menu attains.
 example : ∃ μ : Measure (Valuation (Fin 2)), IsProbabilityMeasure μ ∧
     menuRevenue μ 3 = ∞ ∧ ∀ M : Menu (Fin 2), M.revenue μ < ∞ := by
   obtain ⟨ν, hν, htop⟩ := exists_monopolyRevenue_eq_top
