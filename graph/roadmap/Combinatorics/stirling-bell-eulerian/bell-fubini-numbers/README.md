@@ -2,6 +2,7 @@
 
 Bell numbers (Dobinski, Spivey, Touchard and Turán-type identities, log-convexity), complete, partial and generalized Bell polynomials, potential polynomials, Fubini (ordered Bell) numbers and their congruences, and horse numbers.
 
+- [Bell numbers for multisets](bell-numbers-for-multisets/README.md)
 - [Partial Bell polynomial](partial-bell-polynomial.md)
 - [Bell number identities](bell-number-identities/README.md)
 - [Fubini numbers](fubini-numbers/README.md)
