@@ -12,6 +12,7 @@ public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
+import MathlibExt.Probability.Distributions.PoissonGeneratingFunction
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
@@ -134,33 +135,14 @@ private lemma root_coarse_bound (s q : ℝ) (hs : 0 < s) (hs' : s < 1 / 2)
 
 /-! ### The Poisson offspring law -/
 
-/-- The Poisson(`r`) generating function: `∑ e^{-r} r^k / k! x^k = exp (r (x - 1))`. -/
+/-- For a nonnegative Poisson offspring mean `r` and every real argument `x`, the generating
+function is `exp (r (x - 1))`.
+
+Sources: J. B. S. Haldane (1927), *A mathematical theory of natural and artificial selection,
+part V: selection and mutation*, Proc. Camb. Phil. Soc. 23, 838–844. -/
 theorem pgf_poissonMeasure (r : ℝ≥0) (x : ℝ) :
-    pgf id (poissonMeasure r) x = exp (r * (x - 1)) := by
-  have hint : Integrable (fun n : ℕ => x ^ n) (poissonMeasure r) := by
-    rw [integrable_poissonMeasure_iff]
-    convert (Real.summable_pow_div_factorial ((r : ℝ) * |x|)).mul_left (exp (-r))
-      using 1
-    ext n
-    simp only [Real.norm_eq_abs, abs_pow, mul_pow]
-    ring
-  simp only [pgf, id_eq]
-  rw [integral_poissonMeasure' hint]
-  calc
-    ∑' n, (exp (-(r : ℝ)) * (r : ℝ) ^ n / n.factorial) • x ^ n =
-        exp (-r) * ∑' n, ((r : ℝ) * x) ^ n / n.factorial := by
-      rw [← tsum_mul_left]
-      apply tsum_congr
-      intro n
-      simp only [smul_eq_mul, mul_pow]
-      ring
-    _ = exp (-r) * exp ((r : ℝ) * x) := by
-      rw [(NormedSpace.expSeries_div_hasSum_exp ((r : ℝ) * x)).tsum_eq]
-      rw [← Real.exp_eq_exp_ℝ]
-    _ = exp (r * (x - 1)) := by
-      rw [← exp_add]
-      congr 1
-      ring
+    pgf id (poissonMeasure r) x = exp (r * (x - 1)) :=
+  MathlibExt.Probability.pgf_poissonMeasure r x
 
 /-- The Poisson(`r`) law has mean `r`. -/
 theorem mean_poissonMeasure (r : ℝ≥0) : GaltonWatson.mean (poissonMeasure r) = r := by
