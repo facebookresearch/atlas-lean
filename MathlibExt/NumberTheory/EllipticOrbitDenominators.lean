@@ -77,13 +77,14 @@ private lemma orbitCriterion (e : ℤ) (he : e = 0 ∨ e = 1) (w z : ℍ)
     linear_combination root-hdc
 
 /-- **Divisibility characterizes both elliptic orbits of the integral modular group.**
-An upper half-plane point lies in the orbit of $i$ precisely when it is $(a+i)/c$ with
-$c>0$ and $c$ dividing $a^2+1$. For the orbit of the upper half-plane cube root of
-unity $\omega$, replace $i$ by $\omega$ and the divisibility test by $c\mid a^2-a+1$.
+A point $z$ of the upper half-plane lies in the $\mathrm{SL}_2(\mathbb Z)$-orbit of $i$ if and
+only if $z=(a+i)/c$ for some integers $a$ and $c$ with $c>0$ and $c\mid a^2+1$. With
+$\rho=(-1+i\sqrt3)/2$, it lies in the orbit of $\rho$ if and only if $z=(a+\rho)/c$ for some
+integers $a$ and $c$ with $c>0$ and $c\mid a^2-a+1$.
 
 Source: Keith Conrad, *SL₂(ℤ)*, Theorem A.4, p. 16,
-<https://kconrad.math.uconn.edu/blurbs/grouptheory/SL(2,Z).pdf>. The converse using
-reduced binary quadratic forms is derived here. -/
+<https://kconrad.math.uconn.edu/blurbs/grouptheory/SL(2,Z).pdf>, which proves both directions.
+The proof of the converse via reduced binary quadratic forms is derived here. -/
 public theorem elliptic_orbit_denominators (z : ℍ) :
     ((∃ g : SL(2, ℤ), z = g • I) ↔ ∃ a c : ℤ, 0<c ∧ c∣a^2+1 ∧ (z:ℂ)=(a+I)/c) ∧
     ((∃ g : SL(2, ℤ), z = g • ρ) ↔ ∃ a c : ℤ, 0<c ∧ c∣a^2-a+1 ∧ (z:ℂ)=(a+ρ)/c) := by
