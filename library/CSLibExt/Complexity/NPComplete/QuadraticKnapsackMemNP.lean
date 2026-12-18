@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.Karp.PartitionSizes
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -516,26 +517,6 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
--- A sum of naturals is below two to the length of the encoding of the list. The same private
--- glue, in terms of `Nat.size`, is in `EnvyFreeAllocation/Membership.lean`.
-private theorem sum_lt_two_pow (as : List ℕ) : as.sum < 2 ^ (bitEncode as).length := by
-  induction as with
-  | nil => simp [bitEncode]
-  | cons a as ih =>
-    change a + as.sum < 2 ^ (delimit (bitEncode a) ++ bitEncode as).length
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    have ha := Nat.lt_size_self a
-    have h₁ : 2 ^ a.size ≤ 2 ^ (2 * a.size + (bitEncode as).length) :=
-      Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h₂ : 2 ^ (bitEncode as).length ≤ 2 ^ (2 * a.size + (bitEncode as).length) :=
-      Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h₃ : 2 ^ (2 * a.size + 1 + (bitEncode as).length) =
-        2 * 2 ^ (2 * a.size + (bitEncode as).length) := by
-      rw [show 2 * a.size + 1 + (bitEncode as).length =
-        (2 * a.size + (bitEncode as).length) + 1 by omega, pow_succ]
-      ring
-    omega
-
 private theorem length_bitEncode_masks (L : List (List Bool)) (n : ℕ)
     (h : ∀ r ∈ L, r.length = n) : (bitEncode L).length = L.length * (6 * n + 1) := by
   induction L with
@@ -580,8 +561,9 @@ private theorem length_certificateOf_le {x : List Bool} {i : QuadraticKnapsackIn
       rw [hflat, Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks]
       exact (Cslib.Complexity.PolynomialEncoding.normalized_nat_blocks_length_le bs).trans
         (by omega)
-    exact Nat.size_le.mpr (lt_of_le_of_lt h₁ (lt_of_lt_of_le (sum_lt_two_pow _)
-      (Nat.pow_le_pow_right (by norm_num) h₂)))
+    have h₃ := MetaMathlibExt.Complexity.NPComplete.Partition.sum_encoding_length_le rows.flatten
+    rw [BinaryNatEncoding.length_encodeNat] at h₃
+    exact (Nat.size_le_size h₁).trans (h₃.trans h₂)
   have hpm : (bitEncode (pairMask mk)).length = ws.length * (6 * ws.length + 1) := by
     rw [length_bitEncode_masks (pairMask mk) ws.length fun r hr => by
         obtain ⟨b, -, rfl⟩ := List.mem_map.1 hr
