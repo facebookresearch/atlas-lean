@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.BestReplyAlternative
 public import MathlibExt.GameTheory.ProperScoring
 public import MathlibExt.GameTheory.Regret
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -34,7 +35,8 @@ best responds to every forecast.
 * `lossRegret`: the regret of forecasts under a loss, against the best fixed forecast.
 * `uCalibrationError`: the U-calibration error.
 * `expectedUCalibrationError`: its integral against a measure on forecast sequences.
-* `IsBestResponse`: an agent's selection of a best response to every forecast.
+* `IsBestResponse`: an agent's selection of a best response to every forecast, in the sense of
+  `BestReplyAlternative.IsBestResponse`.
 
 ## Main statements
 
@@ -172,16 +174,32 @@ noncomputable def expectedUCalibrationError {T : ℕ} (μ : Measure (Fin T → I
 /-- **Best responses of an agent to binary forecasts.** For a set $A$ of actions with utilities
 $u(a, b)$ for action $a$ and outcome $b \in \{\mathrm{false}, \mathrm{true}\}$, a selection
 $a^* : [0,1] \to A$ plays a best response to every forecast when, for every forecast
-$p \in [0,1]$ and every action $a$,
+$p \in [0,1]$, the action $a^*(p)$ is a best response to the belief that gives the outcome true
+probability $p$ and false probability $1 - p$: for every action $a$,
 $(1 - p)\, u(a, \mathrm{false}) + p\, u(a, \mathrm{true}) \le
-(1 - p)\, u(a^*(p), \mathrm{false}) + p\, u(a^*(p), \mathrm{true})$: the action $a^*(p)$
+(1 - p)\, u(a^*(p), \mathrm{false}) + p\, u(a^*(p), \mathrm{true})$, so that $a^*(p)$
 maximizes the expected utility when the event happens with probability $p$.
 
 Source: [R. Kleinberg, R. Paes Leme, J. Schneider and Y. Teng, *U-Calibration: Forecasting for
 an Unknown Agent* (§2.2, p. 5, and §2.3, p. 7)][kleinberg2023ucalibration]. -/
 def IsBestResponse {A : Type*} (u : A → Bool → ℝ) (a : I → A) : Prop :=
-  ∀ (p : I) (b : A), (1 - (p : ℝ)) * u b false + p * u b true ≤
-    (1 - (p : ℝ)) * u (a p) false + p * u (a p) true
+  ∀ p : I, BestReplyAlternative.IsBestResponse u
+    (Convexity.StdSimplex.ofWeights (forecastReport p)
+      (fun b => by cases b <;> simp [forecastReport, p.2.1, p.2.2])
+      (by simp [forecastReport])) (a p)
+
+-- A best response to every forecast, written out.
+theorem isBestResponse_iff {A : Type*} (u : A → Bool → ℝ) (a : I → A) :
+    IsBestResponse u a ↔ ∀ (p : I) (b : A), (1 - (p : ℝ)) * u b false + p * u b true ≤
+      (1 - (p : ℝ)) * u (a p) false + p * u (a p) true := by
+  simp only [IsBestResponse, BestReplyAlternative.IsBestResponse,
+    BestReplyAlternative.expectedPayoff, Convexity.StdSimplex.ofWeights_weights,
+    Fintype.sum_bool, forecastReport, Bool.false_eq_true, ↓reduceIte]
+  constructor
+  · intro h p b
+    linarith [h p b]
+  · intro h p b
+    linarith [h p b]
 
 -- The report of a forecast is a probability distribution on the outcomes.
 theorem isSimplex_forecastReport (p : I) : IsSimplex (forecastReport p) := by
@@ -343,6 +361,7 @@ theorem exists_lossRegret_eq_agentRegret {T n : ℕ} (u : Fin (n + 1) → Bool �
     ∃ S, IsBoundedProperLoss S ∧
       lossRegret S p y = externalRegret (fun t => Pi.single (a (p t)) 1) (fun t b => -u b (y t))
       := by
+  rw [isBestResponse_iff] at ha
   -- The loss of a report is minus the utility of the best response to its forecast.
   set S : ScoringRule Bool := fun q b => -u (a (Set.projIcc 0 1 zero_le_one (q true))) b with hSdef
   have hSf : ∀ (r : I) (b : Bool), S (forecastReport r) b = -u (a r) b := by
@@ -397,7 +416,7 @@ theorem exists_agentRegret_eq_lossRegret {T : ℕ} {S : ScoringRule Bool}
   have hbest : ∀ q j, eu q j ≤ eu q (a q) := fun q => (Classical.choose_spec (hex q)).1
   have hpt : ∀ t, pt (a (p t)) = p t := fun t =>
     (Classical.choose_spec (hex (p t))).2 ⟨Fin.castSucc t, by simp [pt]⟩
-  refine ⟨u, a, fun i b => ?_, fun q b => hbest q b, ?_⟩
+  refine ⟨u, a, fun i b => ?_, (isBestResponse_iff u a).2 fun q b => hbest q b, ?_⟩
   · rw [abs_le]
     exact ⟨by linarith [(hS.2 (pt i) b).2], by linarith [(hS.2 (pt i) b).1]⟩
   · rw [externalRegret_single, lossRegret_eq_sub_baseRate hS.1]

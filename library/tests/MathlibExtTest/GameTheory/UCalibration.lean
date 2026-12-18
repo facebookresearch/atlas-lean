@@ -90,6 +90,7 @@ private noncomputable def bettor (a : Fin 2) (x : Bool) : ℝ :=
 private noncomputable def bet (p : I) : Fin 2 := if (1 : ℝ) / 10 ≤ p then 1 else 0
 
 private theorem isBestResponse_bet : IsBestResponse bettor bet := by
+  rw [isBestResponse_iff]
   intro p b
   have h0 := unitInterval.nonneg p
   have h1 := unitInterval.le_one p
