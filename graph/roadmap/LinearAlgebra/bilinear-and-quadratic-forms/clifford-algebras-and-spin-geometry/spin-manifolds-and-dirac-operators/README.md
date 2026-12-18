@@ -12,7 +12,7 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 - [Curvature endomorphism and Ricci contraction of the spin connection](spin-connection-curvature-formula.md)
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
 - [Principal symbol, ellipticity, and formal self-adjointness of the Dirac operator](dirac-operator-ellipticity-and-self-adjointness.md)
-- [Essential self-adjointness, discrete spectrum, and Fredholmness of Dirac operators](dirac-operator-essential-self-adjointness-and-fredholm-theory.md)
+- [Dirac domains, spectrum and chiral index](dirac-domains-and-spectrum/README.md)
 - [Generalized Bochner–Weitzenböck identity for Dirac bundles](generalized-bochner-weitzenbock-for-dirac-bundles.md)
 - [Schrödinger–Lichnerowicz formula for the spin Dirac operator](schrodinger-lichnerowicz-formula.md)
 - [Lichnerowicz vanishing theorem for harmonic spinors](lichnerowicz-harmonic-spinor-vanishing.md)

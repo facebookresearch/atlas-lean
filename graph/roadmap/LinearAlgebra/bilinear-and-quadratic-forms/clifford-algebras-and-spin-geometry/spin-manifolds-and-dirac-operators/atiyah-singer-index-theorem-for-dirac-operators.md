@@ -27,7 +27,7 @@ A proof via the heat-kernel method establishes the following staged components b
 
 - [Complex spinor bundle and chiral half-spinor splitting](spinor-bundle-and-chirality-splitting.md)
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
-- [Essential self-adjointness, discrete spectrum, and Fredholmness of Dirac operators](dirac-operator-essential-self-adjointness-and-fredholm-theory.md)
+- [Fredholm index of the twisted chiral Dirac operator](dirac-domains-and-spectrum/twisted-chiral-fredholm-index.md)
 - [The A-hat polynomial and A-hat genus from Pontryagin classes](a-hat-genus-from-pontryagin-classes.md)
 - [Chern classes via Chern–Weil theory](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
 
@@ -35,7 +35,7 @@ A proof via the heat-kernel method establishes the following staged components b
 
 - [Schrödinger–Lichnerowicz formula for the spin Dirac operator](schrodinger-lichnerowicz-formula.md)
 - [Lichnerowicz vanishing theorem for harmonic spinors](lichnerowicz-harmonic-spinor-vanishing.md)
-- [Essential self-adjointness, discrete spectrum, and Fredholmness of Dirac operators](dirac-operator-essential-self-adjointness-and-fredholm-theory.md)
+- [Fredholm index of the twisted chiral Dirac operator](dirac-domains-and-spectrum/twisted-chiral-fredholm-index.md)
 - [The A-hat polynomial and A-hat genus from Pontryagin classes](a-hat-genus-from-pontryagin-classes.md)
 - [Chern classes via Chern–Weil theory](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
 
