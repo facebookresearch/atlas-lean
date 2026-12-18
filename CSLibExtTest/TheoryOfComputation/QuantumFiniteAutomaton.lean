@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.TheoryOfComputation.QuantumFiniteAutomaton
+import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Tests for realtime quantum finite automata
@@ -18,7 +19,8 @@ the identity accepts every word with probability `1`. A two-state automaton that
 basis state on each letter, leaves it unchanged on both end-markers, and accepts on the second
 basis state accepts the one-letter word with probability `1` and the empty word with probability
 `0`: the letter is applied once, between the two end-markers, after the initial basis
-projector. Every realtime quantum finite automaton has exactly one semantics.
+projector. Every semantics of the two-state automaton is the one constructed, so it gives the
+same acceptance probabilities.
 -/
 
 namespace CSLibExtTest.TheoryOfComputation.QuantumFiniteAutomaton
@@ -66,18 +68,13 @@ example (w : List Bool) :
 
 /-! ### A two-state automaton that flips its basis state on each letter -/
 
-private def flip : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
-private theorem flip_conjTranspose_mul_flip : flip.conjTranspose * flip = 1 := by
-  ext i j
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply]
-  fin_cases i <;> fin_cases j <;> simp [flip]
+-- The flip `X`: the permutation matrix of the transposition of the two basis states.
+private def flip : Matrix (Fin 2) (Fin 2) ℂ :=
+  (Equiv.swap (0 : Fin 2) 1 : Equiv.Perm (Fin 2)).permMatrix ℂ
 
 private theorem flip_mul_single_zero :
     flip * Matrix.single 0 0 1 * flip.conjTranspose = Matrix.single 1 1 1 := by
-  ext i j
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply]
-  fin_cases i <;> fin_cases j <;> simp [flip]
+  simp [flip, PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
 
 private noncomputable def flipQFA : RealtimeQFA Unit (Fin 2) where
   initialBasis := 0
@@ -86,7 +83,10 @@ private noncomputable def flipQFA : RealtimeQFA Unit (Fin 2) where
     | .sym _, _ => flip
     | .marker _, _ => 1
   kraus_complete
-    | .sym _ => by simpa using flip_conjTranspose_mul_flip
+    | .sym _ => by
+      change ∑ _k : Fin 1, flip.conjTranspose * flip = 1
+      rw [Fin.sum_univ_one, flip, Matrix.conjTranspose_permMatrix, ← Matrix.permMatrix_mul,
+        mul_inv_cancel, Matrix.permMatrix_one]
     | .marker _ => by simp
   accepting := Matrix.single 1 1 1
   rejecting := Matrix.single 0 0 1
