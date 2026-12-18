@@ -276,13 +276,22 @@ end StanfordResolvent
 open StanfordResolvent Polynomial
 
 /-- **Frobenius collisions among six pure cubic conjugates.**
-For the six ordered sums $r_i+mr_j$ of distinct roots of $X^3-2$, the sextic is
-$Y^6-2(2-3m-3m^2+2m^3)Y^3+4(1-m+m^2)^3$. At primes $5,7,31$ all slopes other than
-$0,1$ give simple factors except $3,5$ at seven and $6,26$ at thirty-one. These four
-exceptional slopes give a linear factor of multiplicity three. At $0,1$ every factor doubles.
+Let $R$ be a commutative ring and $r, w, m \in R$ with $r^3 = 2$ and $w^2 + w + 1 = 0$,
+and put $r_1 = r$, $r_2 = rw$, $r_3 = rw^2$. Then in $R[Y]$,
+$\prod_{i \ne j} (Y - r_i - m r_j) = Y^6 - 2(2 - 3m - 3m^2 + 2m^3)Y^3 + 4(1 - m + m^2)^3$.
+For $p = 5, 7, 31$ and every $m \in \mathbb{F}_p$, this sextic over $\mathbb{F}_p$ is a product
+of powers of pairwise distinct monic irreducible polynomials, each factor $f$ dividing
+$Y^{p^n} - Y$ exactly when $\deg f$ divides $n$, with these degrees and multiplicities.
+For $p = 5$: a linear and a quadratic factor, each squared, if $m = 0$ or $m = 1$;
+otherwise three simple quadratic factors. For $p = 7$: the square of a cubic if $m = 0$ or
+$m = 1$; the cube of a linear factor times a simple cubic if $m = 3$ or $m = 5$; otherwise
+two simple cubics. For $p = 31$: three linear factors, each squared, if $m = 0$ or $m = 1$;
+three simple linear factors and the cube of a fourth if $m = 6$ or $m = 26$; otherwise six
+simple linear factors.
 
 Source: Brian Conrad, Stanford Math 154, *Frobenius’ surjectivity theorem*,
-[§§1–2, Theorem 2.1, p. 1](https://math.stanford.edu/~conrad/154Page/handouts/frobsurj.pdf#page=1).
+§§1–2, Theorem 2.1 and its proof,
+[pp. 1–2](https://math.stanford.edu/~conrad/154Page/handouts/frobsurj.pdf#page=1).
 Conrad relates residue automorphisms to a product over conjugates. The sixfold product and
 its Frobenius degrees and multiplicities at these three primes are derived here. -/
 public theorem frobenius_collisions_among_six_pure_cubic_conjugates :
