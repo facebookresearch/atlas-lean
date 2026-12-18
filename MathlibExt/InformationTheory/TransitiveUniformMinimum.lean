@@ -26,9 +26,10 @@ convex functional of probability vectors that is unchanged by these translations
 has a minimum at the uniform vector.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part V, Exercise V.23(a,b), p. 551, asks for the uniform orbit law and
-minimality under an invariant group distribution. The finite-group averaging identity and
-finite-simplex minimum are proved here.
+of August 16, 2024, Part V, Exercise V.23(a,b), p. 551, states the uniform orbit law and the
+minimality of the uniform law for a transitive action with an invariant group distribution; here
+the group and the alphabet are finite and the group element is uniform. The averaging identity
+for translates of a probability vector is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem transitive_uniform_minimum {G X : Type*} [Group G] [Fintype G] [Fintype X]
     [Nonempty X] [DecidableEq X] [MulAction G X] [IsPretransitive G X] :
