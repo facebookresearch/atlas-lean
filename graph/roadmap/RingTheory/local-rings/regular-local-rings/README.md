@@ -2,6 +2,7 @@
 
 - [Regular local ring](regular-local-ring.md)
 - [The associated graded ring of a regular local ring is a polynomial ring](associated-graded-polynomial.md)
+- [Localization does not increase projective dimension or global dimension](localization-dimension-nonincreasing.md)
 - [Localizations of a regular local ring are regular](localization-regular.md)
 - [A regular local ring is a unique factorization domain](regular-local-ufd.md)
 - [A regular local ring is Gorenstein](regular-local-gorenstein.md)
