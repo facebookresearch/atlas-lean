@@ -5,16 +5,29 @@ definitions and are not part of this node. This node collects the remaining clau
 
 ## Expansion
 
-A sound expansion has separate pages for:
+1. **Goal regions.** The linked point/region conversions and goal-ball and positive-measure results supply the geometric ingredients. State the transfer from point goals to goal regions in the conventions of Definitions 1 and 14: feasibility allows termination in the closure of the goal, whereas success in the sampled graph requires a vertex in the goal itself. Specify which goal and endpoint-clearance hypotheses give a reachable positive-measure part of the goal.
 
-1. **Goal regions.** The bridge from point goals to goal regions of positive measure, with the clearance condition at the goal.
-2. **Robust optimality.** Karaman and Frazzoli's robustly optimal solutions (an optimal path with weak $\delta$-clearance whose
-   cost is the limit of the costs of every sequence of collision-free paths converging to it in bounded-variation norm) and
-   the robust optimum of Solovey et al. (the infimum of the cost over paths with positive clearance), for path length or a
-   monotone cost bounded by a constant times total variation.
-3. **Asymptotic optimality:** almost sure convergence of the returned cost to the optimum (Karaman and Frazzoli,
-   Definition 24) versus convergence in probability to within a factor $1 + \varepsilon$ (Solovey et al., Theorem 1), as distinct
-   notions, each with the planners it applies to.
+2. **Robust optimality.** The weak-clearance and robustly optimal path definitions cover the Karaman–Frazzoli notion, including cost continuity along every sequence of collision-free paths converging in bounded-variation norm. Identify the linked point-problem robust optimum with the infimum in Solovey et al., Definitions 2–3, under their exact positive-clearance and cost hypotheses. Distinguish the path-length setting from the more general monotone, total-variation-bounded cost setting.
+
+3. **Asymptotic optimality.** Definition 24 supplies the almost-sure criterion, not the proofs that particular planners satisfy it. Account for the planner-specific hypotheses and proof steps for sPRM, PRM*, RRG, and RRT*, including the stated nearest-neighbor variants of PRM*, RRG, and RRT*. Separately, the [repaired-radius RRT* result](asymptotic-optimality-of-rrt-with-the-repaired-radius.md) needs the hypotheses and proof steps of Solovey et al., Theorem 1, for its in-probability bound within a factor $1+\varepsilon$ of the robust optimum. This bound is not an almost-sure convergence claim.
+
+## Depends on
+
+- [Feasible path to an open goal region](feasible-path-to-open-goal.md)
+- [Weak clearance of a collision-free path](weak-delta-clearance.md)
+- [Robustly optimal solution of a path-planning problem](robustly-optimal-path.md)
+- [Almost-sure asymptotic optimality of a sampling planner](almost-sure-planner-optimality.md)
+- [Point Problem](../../../not-yet-classified/robust-feasibility/point-problem.md)
+- [To Region](../../../not-yet-classified/robust-feasibility/to-region.md)
+- [Is Goal Rel Open](../../../not-yet-classified/robust-feasibility/is-goal-rel-open.md)
+- [Robustly Feasible](../../../not-yet-classified/robust-feasibility/robustly-feasible.md)
+- [Robust Optimum](../../../not-yet-classified/robust-feasibility/robust-optimum.md)
+
+## Proof depends on
+
+- [To Region](../../../not-yet-classified/robust-feasibility/to-region-2.md)
+- [Exists ball subset goal](../../../not-yet-classified/robust-feasibility/exists-ball-subset-goal.md)
+- [Measure goal pos](../../../not-yet-classified/robust-feasibility/measure-goal-pos.md)
 
 ## Sources
 
