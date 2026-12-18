@@ -37,3 +37,37 @@ example (j : Fin 9) : (8 : ℤ) ∣ regularCubicOverlinedCount 5 (23 + 2 * j.val
 
 end RegularCubicOverlinedRegularCubicOverlinedCountFiveModSixteenEight
 end MathlibExtTest.Combinatorics.Enumerative.Partition
+
+namespace MathlibExtTest.Combinatorics.Enumerative.Partition.FivePrimeProgressions
+
+open MetaMathlibExt PowerSeries
+
+-- At the smallest admissible prime the signed index is -1.
+local instance instPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
+private theorem five_nonsquare : legendreSym 5 (-3) = -1 := by
+  apply (legendreSym.eq_neg_one_iff 5).mpr
+  change ¬ ∃ x : ZMod 5, (-3 : ZMod 5) = x * x
+  decide
+
+example : regularCubicOverlinedCount 5 41 ≡ -2 [ZMOD 8] := by
+  have h := (regularCubicOverlinedCount_five_prime_mod_eight 5 (by decide)
+    five_nonsquare (-1) (by decide) 1).1 0
+  norm_num [constantCoeff_qEulerProduct (by decide : 1 ≤ 2)] at h
+  exact h
+
+example : regularCubicOverlinedCount 5 21 ≡ 4 [ZMOD 8] := by
+  have h := (regularCubicOverlinedCount_five_prime_mod_eight 5 (by decide)
+    five_nonsquare (-1) (by decide) 0).2.2.1 0
+  norm_num [constantCoeff_qEulerProduct (by decide : 1 ≤ 1),
+    constantCoeff_qEulerProduct (by decide : 1 ≤ 4),
+    constantCoeff_qEulerProduct (by decide : 1 ≤ 8)] at h
+  exact h
+
+example : regularCubicOverlinedCount 5 91 ≡ 0 [ZMOD 8] ∧
+    regularCubicOverlinedCount 5 1341 ≡ 0 [ZMOD 8] := by
+  have h := regularCubicOverlinedCount_five_prime_mod_eight 5 (by decide)
+    five_nonsquare (-1) (by decide) 0
+  exact ⟨h.2.1 0 1 (by decide) (by decide), h.2.2.2 0 4 (by decide) (by decide)⟩
+
+end MathlibExtTest.Combinatorics.Enumerative.Partition.FivePrimeProgressions

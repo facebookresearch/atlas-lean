@@ -26,7 +26,7 @@ example {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℕ) (hp : SlowANimReduced {n - 
     let r := slowANimReduction {n - 1} (slowANimAfter p S)
     let u := (∑ i, r i) % (2 * (n - 1))
     u < n - 2 ∧ oddPiles r = u + 2 := by
-  have opts := slowANim_n_sub_one_option_of_not_reduced n hn p hp S hS hpos hnr
+  have opts := slowANim_n_sub_one_option_of_not_reduced n p hp S hS hpos hnr
   dsimp only at opts ⊢
   obtain ⟨_, bound, residue, odds⟩ := (opts.2.2.2 (by simp [hs])).2.1 hs
   let T := Finset.univ.filter fun i => p i = Finset.univ.sup p
@@ -48,7 +48,7 @@ example : slowANimReduction {2} (slowANimAfter (![1, 2, 2] : Fin 3 → ℕ) {0, 
     (by decide)
   have hq : ¬ SlowANimReduced {2} (slowANimAfter p S) := by
     rw [slowANimReduced_iff_nirb 3 {2} (by decide) (by decide)]; decide
-  have h := slowANim_n_sub_one_option_of_not_reduced 3 (by decide) p hp S (by decide) (by decide) hq
+  have h := slowANim_n_sub_one_option_of_not_reduced 3 p hp S (by decide) (by decide) hq
   exact (h.2.2.1 (by decide)).1.trans (by decide)
 
 example : slowANimReduction {2} (slowANimAfter (![1, 1, 1] : Fin 3 → ℕ) {0, 1}) = ![0, 0, 0] := by
@@ -58,7 +58,7 @@ example : slowANimReduction {2} (slowANimAfter (![1, 1, 1] : Fin 3 → ℕ) {0, 
     (by decide)
   have hq : ¬ SlowANimReduced {2} (slowANimAfter p S) := by
     rw [slowANimReduced_iff_nirb 3 {2} (by decide) (by decide)]; decide
-  have h := slowANim_n_sub_one_option_of_not_reduced 3 (by decide) p hp S (by decide) (by decide) hq
+  have h := slowANim_n_sub_one_option_of_not_reduced 3 p hp S (by decide) (by decide) hq
   exact (h.2.2.1 (by decide)).1.trans (by decide)
 
 -- At zero surplus both tied maxima, including the one played, lose two tokens.
@@ -71,7 +71,7 @@ example : slowANimReduction {3} (slowANimAfter (![1, 3, 4, 4] : Fin 4 → ℕ) {
     (by decide)
   have hq : ¬ SlowANimReduced {3} (slowANimAfter p S) := by
     rw [slowANimReduced_iff_nirb 4 {3} (by decide) (by decide)]; decide
-  have h := slowANim_n_sub_one_option_of_not_reduced 4 (by decide) p hp S (by decide) (by decide) hq
+  have h := slowANim_n_sub_one_option_of_not_reduced 4 p hp S (by decide) (by decide) hq
   exact (h.2.2.2 (by decide)).1.trans (by decide)
 
 example : slowANimReduction {3} (slowANimAfter (![1, 2, 3, 3] : Fin 4 → ℕ) {0, 1, 2}) =
@@ -82,5 +82,5 @@ example : slowANimReduction {3} (slowANimAfter (![1, 2, 3, 3] : Fin 4 → ℕ) {
     (by decide)
   have hq : ¬ SlowANimReduced {3} (slowANimAfter p S) := by
     rw [slowANimReduced_iff_nirb 4 {3} (by decide) (by decide)]; decide
-  have h := slowANim_n_sub_one_option_of_not_reduced 4 (by decide) p hp S (by decide) (by decide) hq
+  have h := slowANim_n_sub_one_option_of_not_reduced 4 p hp S (by decide) (by decide) hq
   exact (h.2.2.2 (by decide)).1.trans (by decide)
