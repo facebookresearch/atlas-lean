@@ -14,7 +14,7 @@ The source asserts irreducibility without conditions: it prints "the linear ODE 
 
 ## Remarks
 
-The source's claims beyond the statement above. Münch et al. (2019), section "Long-term behavior and ESSS", Theorem 1 (its mathematics typeset here): "Let $N(t) = x_0(t) + \sum_{z=1}^{\hat z} y_z(t)$. Assume that the limit $\lim_{t\to\infty}\bar\lambda_0(t) = \hat\lambda_0$ exists and $\hat\lambda_0 > \lambda_1$, then $\sum_{z=1}^{\hat z} y_z/N(t) \to 0$ and the plasmid is lost by the population. If $\hat\lambda_0 < \lambda_1$, then $y(t)/N(t) \to c\,\hat y$ for some $c > 0$, and we find a stable plasmid bearing subpopulation." Its argument takes "$y(0) = \hat y$" and calls the theorem "an immediate consequence" of Eq. (9); as printed, the claim fails (see the Expansion).
+The source's claims beyond the statement above. Münch et al. (2019), section "Long-term behavior and ESSS", Theorem 1 (its mathematics typeset here): with $N(t) = x_0(t) + \sum_{z=1}^{\hat z} y_z(t)$, if the limit $\lim_{t\to\infty}\bar\lambda_0(t) = \hat\lambda_0$ exists and $\hat\lambda_0 > \lambda_1$, then $\sum_{z=1}^{\hat z} y_z/N(t) \to 0$ and the population loses the plasmid; if $\hat\lambda_0 < \lambda_1$, then $y(t)/N(t) \to c\,\hat y$ for some $c > 0$, and a plasmid-bearing subpopulation persists stably. Its argument takes $y(0) = \hat y$ and presents the theorem as following directly from Eq. (9); as printed, the claim fails (see the Expansion).
 
 ## Proof depends on
 
