@@ -47,13 +47,10 @@ example {G A : Type*} [AddZeroClass G] (U : Finset G) :
 -- The window `{0, e₀}` of `ℤ^1`, where `e₀` is the unit vector.
 private def window : Finset (Fin 1 → ℤ) := {0, fun _ => 1}
 
-private theorem zero_mem_window : (0 : Fin 1 → ℤ) ∈ window := by simp [window]
-
-private theorem one_mem_window : (fun _ => 1 : Fin 1 → ℤ) ∈ window := by simp [window]
-
 -- The patterns on `{0, e₀}` whose two letters differ.
 private def differ₁ : Set (window → Bool) :=
-  {p | p ⟨0, zero_mem_window⟩ ≠ p ⟨fun _ => 1, one_mem_window⟩}
+  {p | p ⟨0, Finset.mem_insert_self _ _⟩ ≠
+    p ⟨fun _ => 1, Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩}
 
 -- The alternating configuration lies in the subshift of finite type of `differ₁`.
 private theorem alternating_mem :
