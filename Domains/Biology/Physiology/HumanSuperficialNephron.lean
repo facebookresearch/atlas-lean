@@ -266,14 +266,10 @@ private noncomputable def calibrationWitness (Cortex : Type) : CalibrationData C
   cortical _ := medullaryComposition 0
   medullary := medullaryComposition
 
--- A quantity that is absent at all three levels is absent at every depth.
-private theorem depthProfile_zero (x : ℝ) : depthProfile (0, 0, 0) x = 0 := by
-  simp [depthProfile]
-
 -- Each table observable of the interstitial composition at depth `x` follows its depth profile.
 private theorem observe_medullaryComposition (x : ℝ) (q : Quantity) :
     (medullaryComposition x).observe q = depthProfile (boundaryValues q) x := by
-  cases q <;> simp [Composition.observe, medullaryComposition, soluteLevels, depthProfile_zero]
+  cases q <;> simp [Composition.observe, medullaryComposition, soluteLevels, depthProfile]
 
 -- From depth 5 mm on, a depth profile is the inner-medullary interpolation; at depth 5 mm both
 -- interpolations give the boundary value.
