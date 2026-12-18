@@ -521,13 +521,12 @@ private theorem ereal_hasRepresentation_diagReal (X : Type*) [Fintype X]
 private theorem ereal_expectedScore_eq_of_hasRepresentation (X : Type*) [Fintype X]
     (S : ERealScoringRule X)
     {G : (X → ℝ) → ℝ} {G' : (X → ℝ) → X → EReal}
-    (p r : X → ℝ) (hp : IsSimplex p) (hr : IsSimplex r)
+    (p r : X → ℝ) (hp : IsSimplex p)
     (hGreg : ∀ i, G' r i ≠ ⊤ ∧ (G' r i = ⊥ → r i = 0))
     (hrep : ∀ i, S r i = (G r : EReal) - ∑ j, G' r j * (r j : EReal) + G' r i) :
     expectedScore X S p r = (G r : EReal) + ∑ i, G' r i * ((p i - r i : ℝ) : EReal) := by
   classical
   have hp0 : ∀ i, 0 ≤ p i := ((isSimplex_iff p).mp hp).1
-  have hr0 : ∀ i, 0 ≤ r i := ((isSimplex_iff r).mp hr).1
   have hp1 : ∑ i, p i = 1 := ((isSimplex_iff p).mp hp).2
   have hTterm : ∀ j ∈ Finset.univ, ∃ t : ℝ, G' r j * (r j : EReal) = t := by
     intro j _
@@ -593,7 +592,7 @@ private theorem ereal_expectedScore_self_eq_of_hasRepresentation (X : Type*) [Fi
     (hGreg : ∀ i, G' r i ≠ ⊤ ∧ (G' r i = ⊥ → r i = 0))
     (hrep : ∀ i, S r i = (G r : EReal) - ∑ j, G' r j * (r j : EReal) + G' r i) :
     expectedScore X S r r = (G r : EReal) := by
-  have h := ereal_expectedScore_eq_of_hasRepresentation X S r r hr hr hGreg hrep
+  have h := ereal_expectedScore_eq_of_hasRepresentation X S r r hr hGreg hrep
   have hzero : (∑ i, G' r i * ((r i - r i : ℝ) : EReal)) = 0 := by
     apply Finset.sum_eq_zero
     intro i _
@@ -613,7 +612,7 @@ private theorem ereal_isProper_of_hasRepresentation (X : Type*) [Fintype X]
     IsProper X S := by
   intro p q hp hq
   show expectedScore X S p q ≤ expectedScore X S p p
-  have hEq := ereal_expectedScore_eq_of_hasRepresentation X S p q hp hq (hGreg q hq) (hrep q hq)
+  have hEq := ereal_expectedScore_eq_of_hasRepresentation X S p q hp (hGreg q hq) (hrep q hq)
   have hDiag := ereal_expectedScore_self_eq_of_hasRepresentation X S p hp (hGreg p hp) (hrep p hp)
   rw [hEq, hDiag]
   exact hsub q p hq hp
