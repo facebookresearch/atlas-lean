@@ -8,7 +8,7 @@ In one dimension the slope $p=f'(x)$ specifies the point of evaluation: the tran
 
 ## Depends on
 
-- [Hessian matrix](../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
+- [Hessian matrix](../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 - [The dot product with a fixed vector](../../../real-functions/multivariable-calculus/gradient/dot-l.md)

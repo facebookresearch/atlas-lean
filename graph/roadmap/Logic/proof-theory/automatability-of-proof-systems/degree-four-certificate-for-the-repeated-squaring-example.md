@@ -5,6 +5,7 @@
 ## Depends on
 
 - [Sum-of-squares certificate and total degree](../algebraic-and-semialgebraic-proof-systems/sum-of-squares-certificate-of-nonnegativity.md) and O’Donnell’s system (K).
+- [Exponential bit length for degree-two certificates in the repeated-squaring example](sos-bit-complexity.md): defines O’Donnell’s system (K) with box constraints and the polynomial $p_n=\sum_{i=1}^n x_i-2y_1$.
 
 ## Proof depends on
 

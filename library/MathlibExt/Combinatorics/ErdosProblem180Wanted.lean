@@ -103,8 +103,10 @@ abbrev matchGraph (n : Nat) : SimpleFiniteGraph where
 /-- Three distinct vertices `a`, `b`, `c` with `a` adjacent to `b` and to `c` give a copy of
 `K_{1,2}`. -/
 theorem contains_star3 (G : SimpleFiniteGraph) {a b c : Fin G.vertNum}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (h1 : G.Adj a b) (h2 : G.Adj a c) :
+    (hbc : b ≠ c) (h1 : G.Adj a b) (h2 : G.Adj a c) :
     ContainsSubgraph G (starGraph 3) := by
+  have hab : a ≠ b := fun h => G.loopless a (h ▸ h1)
+  have hac : a ≠ c := fun h => G.loopless a (h ▸ h2)
   refine ⟨![a, b, c], ?_, ?_⟩
   · rintro (i : Fin 3) (j : Fin 3) hij
     fin_cases i <;> fin_cases j <;> simp_all
@@ -115,9 +117,11 @@ theorem contains_star3 (G : SimpleFiniteGraph) {a b c : Fin G.vertNum}
 
 /-- Four distinct vertices `a`, `b`, `c`, `d` with `a ~ b` and `c ~ d` give a copy of `2 K_2`. -/
 theorem contains_match4 (G : SimpleFiniteGraph) {a b c d : Fin G.vertNum}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
+    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
     (h1 : G.Adj a b) (h2 : G.Adj c d) :
     ContainsSubgraph G (matchGraph 4) := by
+  have hab : a ≠ b := fun h => G.loopless a (h ▸ h1)
+  have hcd : c ≠ d := fun h => G.loopless c (h ▸ h2)
   refine ⟨![a, b, c, d], ?_, ?_⟩
   · rintro (i : Fin 4) (j : Fin 4) hij
     fin_cases i <;> fin_cases j <;> simp_all
@@ -136,33 +140,30 @@ theorem edgeCount_le_one (Fa : SimpleFiniteGraph)
     intro a b c d hab hcd
     have hba := Fa.symm _ _ hab
     have hdc := Fa.symm _ _ hcd
-    have hne1 : a ≠ b := fun h => Fa.loopless a (h ▸ hab)
     have hne2 : c ≠ d := fun h => Fa.loopless c (h ▸ hcd)
     rcases eq_or_ne c a with hca | hca
     · rcases eq_or_ne d b with hdb | hdb
       · exact Or.inl ⟨hca, hdb⟩
       · exfalso
-        have hda : d ≠ a := fun h => hne2 (hca.trans h.symm)
-        exact h1 (contains_star3 Fa hne1 (Ne.symm hda) (Ne.symm hdb) hab
+        exact h1 (contains_star3 Fa (Ne.symm hdb) hab
           (by rw [← hca]; exact hcd))
     · rcases eq_or_ne c b with hcb | hcb
       · rcases eq_or_ne d a with hda | hda
         · exact Or.inr ⟨hcb, hda⟩
         · exfalso
-          have hdb : d ≠ b := fun h => hne2 (hcb.trans h.symm)
-          exact h1 (contains_star3 Fa (Ne.symm hne1) (Ne.symm hdb) (Ne.symm hda) hba
+          exact h1 (contains_star3 Fa (Ne.symm hda) hba
             (by rw [← hcb]; exact hcd))
       · rcases eq_or_ne d a with hda | hda
         · exfalso
-          exact h1 (contains_star3 Fa hne1 (Ne.symm hca) (Ne.symm hcb) hab
+          exact h1 (contains_star3 Fa (Ne.symm hcb) hab
             (by rw [← hda]; exact hdc))
         · rcases eq_or_ne d b with hdb | hdb
           · exfalso
-            exact h1 (contains_star3 Fa (Ne.symm hne1) (Ne.symm hcb) (Ne.symm hca) hba
+            exact h1 (contains_star3 Fa (Ne.symm hca) hba
               (by rw [← hdb]; exact hdc))
           · exfalso
-            exact h2 (contains_match4 Fa hne1 (Ne.symm hca) (Ne.symm hda) (Ne.symm hcb)
-              (Ne.symm hdb) hne2 hab hcd)
+            exact h2 (contains_match4 Fa (Ne.symm hca) (Ne.symm hda) (Ne.symm hcb)
+              (Ne.symm hdb) hab hcd)
   have hsub : ∀ s : Finset (Fin Fa.vertNum × Fin Fa.vertNum),
       (∀ p ∈ s, Fa.Adj p.1 p.2) → s.card ≤ 2 := by
     intro s hs
