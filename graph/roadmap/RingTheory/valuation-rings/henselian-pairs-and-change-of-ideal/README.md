@@ -1,6 +1,10 @@
 # Henselian pairs and change of ideal
 
 The ideal in a Henselian pair need not be maximal. The distinction matters already for lifting a root: its derivative must be a unit modulo the ideal, not simply nonzero. The idempotent test lets one study changes of ideal using integral algebras.
+- [Extending Jacobson-radical containment using maximal-ideal contraction](jacobson-containment-via-contraction.md)
+- [The quotient by the intersection with a maximal ideal splits in the comaximal case](coprime-maximal-quotient-splitting.md)
+- [The finite-algebra idempotent test forces Jacobson-radical containment](finite-idempotent-test-forces-jacobson.md)
+- [A lifted factorization idempotent splits the polynomial quotient](summands-from-lifted-factor-idempotent.md)
 
 ## Lifting and the idempotent test
 
