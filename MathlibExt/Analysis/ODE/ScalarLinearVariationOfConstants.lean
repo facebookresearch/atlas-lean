@@ -245,11 +245,11 @@ theorem eq_scalarVariationOfConstants (hr : LocallyIntegrable r volume) (hg : Co
   rw [← hht]
   linear_combination (-(x t)) * hexp
 
-/-- **The variation-of-constants formula solves the equation on an interval.** Let $a \le 0 \le b$,
-let $r$ and $g$ be real functions continuous on $[a, b]$, let $x_0$ be real, and let
-$R(t) = \int_0^t r(s)\,ds$. Then at every $t \in [a, b]$ the function
+/-- **Variation of constants solves a scalar linear equation on an interval.** Let
+$a \le 0 \le b$, let $r$ and $g$ be real functions continuous on $[a, b]$, let $x_0$ be real, and
+let $R(t) = \int_0^t r(s)\,ds$. Then at every $t \in [a, b]$ the function
 $x(t) = e^{R(t)} \big(x_0 + \int_0^t e^{-R(s)} g(s)\,ds\big)$ has derivative $r(t) x(t) + g(t)$
-within $[a, b]$, one-sided at an endpoint.
+within $[a, b]$ (a one-sided derivative at an endpoint when $a < b$).
 
 Source: derived here. -/
 theorem hasDerivWithinAt_scalarVariationOfConstants {a b : ℝ} (h₀ : (0 : ℝ) ∈ Icc a b)

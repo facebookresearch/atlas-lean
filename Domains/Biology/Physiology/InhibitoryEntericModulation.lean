@@ -15,11 +15,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 /-!
 # Inhibitory enteric modulation of smooth-muscle calcium sensitivity and SK current
 
-Inhibitory enteric stimulation at a frequency `fi` acts on a smooth muscle cell through a weight,
-which scales the cell's calcium sensitivity and its small-conductance calcium-activated potassium
-(SK) current, and the SK gate relaxes towards a steady state set by the intracellular calcium
-`caI`. This file gives the ten outputs of that subsystem explicitly, the SK gate as the solution of
-its linear equation by an integrating factor.
+Inhibitory enteric stimulation at a frequency `fi` acts on a smooth muscle cell through a
+stimulation weight, which modulates the cell's calcium sensitivity and its small-conductance
+calcium-activated potassium (SK) current, while the SK gate relaxes towards a steady state set by
+the intracellular calcium `caI`. This file gives the ten outputs of that subsystem explicitly, the
+SK gate by the variation-of-constants formula of its linear equation, and proves that this gate
+solves the equation on `[0, tEnd]` when `caSK > 0` and `caI` is continuous and nonnegative there.
 
 ## Main definitions
 
@@ -137,8 +138,8 @@ $B(t) = \int_0^t b(s)\,ds$, $\tau_{SK}(t) = 1 / b(t)$ and
 $d_{SK\infty}(t) = 0.81\,Ca_i(t) / (Ca_i(t)^{n_{SK}} + Ca_{SK}^{n_{SK}})$, where $0^0 = 1$ and
 $0^y = 0$ for $y \neq 0$. Then at every $t \in [0, T]$ the gate
 $d_{SK}(t) = e^{-B(t)} \big( d_{SK,0} + \int_0^t e^{B(s)}\, d_{SK\infty}(s)\, b(s)\, ds \big)$
-has derivative $(d_{SK\infty}(t) - d_{SK}(t)) / \tau_{SK}(t)$ within $[0, T]$, one-sided at an
-endpoint.
+has derivative $(d_{SK\infty}(t) - d_{SK}(t)) / \tau_{SK}(t)$ within $[0, T]$ (a one-sided
+derivative at an endpoint when $T > 0$).
 
 Source: derived here. -/
 theorem hasDerivWithinAt_skGateSolution {caSK tEnd : ℝ} {caI : ℝ → ℝ} (nSK dSK₀ : ℝ)
