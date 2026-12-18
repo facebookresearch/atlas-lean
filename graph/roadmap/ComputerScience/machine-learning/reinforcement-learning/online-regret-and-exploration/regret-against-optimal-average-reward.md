@@ -18,6 +18,7 @@ $$
 
 - [Diameter of a Markov decision process](diameter-of-an-mdp.md)
 - [Average-reward optimality equation](../../../heuristic-search-and-planning/markov-decision-processes/average-reward-optimality-equation.md)
+- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
 
 ## Proof depends on
 

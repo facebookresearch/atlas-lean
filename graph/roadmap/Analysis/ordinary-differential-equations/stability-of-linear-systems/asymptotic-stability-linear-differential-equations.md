@@ -10,23 +10,15 @@ Condition 2 does not depend on the norm.
 
 ## Remarks
 
-**The source's claims beyond the statement above.**
+**The source's claims beyond the statement above.** E. D. Sontag (*Mathematical Control Theory*, 2nd ed. (1998), Proposition C.5.1, p. 491) works with a matrix $A$ of size $n \times n$, either real or complex. Part 1 of the proposition, with display (C.28) (ibid., p. 491): every solution, real if $A$ is real and complex if $A$ is complex, of
 
-> Let $A$ be an $n \times n$ real (respectively, complex) matrix.
+$$\dot\xi(t) = A\xi(t)$$
 
-— E. D. Sontag, *Mathematical Control Theory*, 2nd ed. (1998), Proposition C.5.1, p. 491.
+has
 
-> All real (respectively, complex) solutions of the differential equation
->
-> $$\dot\xi(t) = A\xi(t)$$
->
-> satisfy that
->
-> $$\xi(t) \to 0 \text{ as } t \to \infty$$
->
-> if and only if all eigenvalues of $A$ have negative real parts.
+$$\xi(t) \to 0 \text{ as } t \to \infty$$
 
-— ibid., Proposition C.5.1, part 1, with display (C.28), p. 491.
+exactly when every eigenvalue of $A$ has negative real part.
 
 ## Background
 

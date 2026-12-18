@@ -17,16 +17,56 @@ For a positive semidefinite $d\times d$ matrix $C$, with positive semidefinite s
 - [Existence of Brownian motion](exists-is-brownian-real.md)
 - [Positive elements are the squares of positive elements](../../../Analysis/operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
 - [Positive square roots are unique](../../../Analysis/operator-algebras/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
+- [$d$-dimensional Brownian motion](d-dimensional-brownian-motion.md)
+
+## Proof depends on
+
+- [Independent π-systems generate independent σ-algebras, for any index set](../../foundations/independent-events-and-random-variables/pi-systems-and-independence/i-indep.md)
+- [Independent real Brownian motions form a Brownian motion in $\mathbb R^d$](independent-real-brownian-motions-form-a-brownian-motion-in-rd.md)
+- [Affine images of standard Brownian motion in $\mathbb R^d$](affine-images-of-standard-brownian-motion.md)
+- [Covariance correlation eq zero of indep Fun](../../moments/covariance-of-random-variables/covariance-correlation-eq-zero-of-indep.md)
+- [Concatenation of independent Gaussian random vectors](../../distributions/continuous/gaussian-conditioning/map-sum-equiv-prod-symm-of-indep-fun.md)
+- [Linear images of multivariate Gaussians](../../distributions/continuous/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md)
+- [Gaussian process laws are determined by mean and covariance](../ornstein-uhlenbeck-process/map-restrict-eq-of-covariance-eq.md)
 
 ## Expansion
 
-A full proof page must establish the following.
+The first sentence of the statement is the definition of a standard
+[$d$-dimensional Brownian motion](d-dimensional-brownian-motion.md). A full expansion still needs the following.
 
-- Existence: take $d$ independent copies of a real Brownian motion on a product space, so that the coordinates are independent.
-- Item 1 from coordinatewise independence and the one-dimensional increments.
-- Item 2: linear images of Gaussian vectors are Gaussian, $\operatorname{Cov}(AB_s,AB_t)=\min(s,t)AA^{\mathsf T}$, and a centred Gaussian law is determined by its covariance; continuity of paths transfers through the linear map.
-- Item 3, including the case of singular $C$, where $B^C$ lives in the range of $C$.
+- Conventions: from independence of the vectors of finitely many values of the coordinates, as in the definition, to
+  independence of the σ-fields they generate:
+  [Independent π-systems generate independent σ-algebras, for any index set](../../foundations/independent-events-and-random-variables/pi-systems-and-independence/i-indep.md).
+  From almost surely continuous coordinates, as in the definition, to the hypotheses of
+  [Independent real Brownian motions form a Brownian motion in $\mathbb R^d$](independent-real-brownian-motions-form-a-brownian-motion-in-rd.md),
+  which ask every path to be continuous. From its conclusion to properties (1)–(4) of a
+  [Brownian motion with drift and diffusion matrix](brownian-motion-with-drift-and-diffusion-matrix.md) with drift
+  $0$ and diffusion matrix $I_d$, the hypothesis of
+  [Affine images of standard Brownian motion in $\mathbb R^d$](affine-images-of-standard-brownian-motion.md).
+- The filtered clause, an $(\mathcal F_t)$-Brownian motion. Leads: the book of Karatzas and Shreve cited below; Le
+  Gall's notes, Proposition 14.4.1 (iii), p. 227;
+  [Continuous process with independent increments](../blumenthal-zero-one-law/is-continuous-independent-increment-proc.md).
+- The name *Brownian motion with covariance matrix $C$* for $C^{1/2}B$. Leads:
+  [Brownian motion with drift and diffusion matrix](brownian-motion-with-drift-and-diffusion-matrix.md) and
+  [Affine images of standard Brownian motion in $\mathbb R^d$](affine-images-of-standard-brownian-motion.md).
+- Item 2, first half, the centred Gaussian finite-dimensional laws of $B^C$ with
+  $\operatorname{Cov}(B^C_s, B^C_t) = \min(s, t)\,C$:
+  [Covariance correlation eq zero of indep Fun](../../moments/covariance-of-random-variables/covariance-correlation-eq-zero-of-indep.md)
+  for $\operatorname{Cov}(B_s, B_t - B_s) = 0$, with the conventions above.
+- Item 2, converse, and item 3, including singular $C$: the law of a process with continuous paths in
+  $\mathbb R^d$ on $[0, \infty)$ is determined by its finite-dimensional laws. Leads:
+  [Continuous-path laws are determined by finite-dimensional marginals](../../convergence-of-measures/weak-convergence-in-the-space-of-continuous-func/continuous-path-measure-ext-of-finset-ev.md)
+  (real-valued paths on $[0, T]$); Le Gall's notes, Lemme 14.3.1 and the paragraph after Définition 14.3.1,
+  pp. 226–227.
+- Existence in every dimension: Le Gall's notes, Théorème 14.2.1, pp. 222–225. Leads:
+  [Of Product](../coalescing-brownian-paths/of-product.md), which gives $n$ independent real Brownian motions on a
+  product space, and
+  [Brownian motion as a continuous modification of pre-Brownian motion](exists-is-brownian-real-modification.md); from
+  their coordinates to the hypotheses of
+  [Independent real Brownian motions form a Brownian motion in $\mathbb R^d$](independent-real-brownian-motions-form-a-brownian-motion-in-rd.md).
 
 ## Sources
 
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer (1991), <https://link.springer.com/book/10.1007/978-1-4612-0949-2>, multidimensional Brownian motion (definition).
+- P. Mörters and Y. Peres, *Brownian Motion*, Cambridge University Press (2010), Motivation, pp. 1–2, and Definition 2.1, p. 36.
+- J.-F. Le Gall, *Intégration, Probabilités et Processus Aléatoires*, lecture notes, École normale supérieure, version of September 2006, Chapter 14, pp. 221–227.

@@ -6,6 +6,10 @@ Questions about tracial matrix ultraproducts, existential embeddings, central se
 
 - [Tracial-ultraproduct conventions](tracial-ultraproduct-conventions.md)
 - [Existential embeddings and existential closure](existential-embedding-conventions.md)
+- [Finite-set property Gamma](property-gamma.md)
+- [Finite-set McDuffness](finite-set-mcduffness.md)
+- [McDuff equivalences for II$_1$ factors](finite-set-mcduff-equivalences.md)
+- [Central-sequence algebra](central-sequence-algebra.md)
 - [Gamma, McDuff and super McDuff properties](central-sequence-properties.md)
 - [Sequential commutation orbits and diameter](sequential-commutation-conventions.md)
 - [Finite-order independence and lifting unitaries](independence-and-lifting-conventions.md)

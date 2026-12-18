@@ -25,7 +25,7 @@ An eigenfunction at $z$ is a nonzero member $u$ of this domain with $Lu=zu$; the
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS, Graduate Studies in Mathematics 140, author-hosted version, §5.1, (5.16)–(5.17), p. 144; §5.2, (5.37)–(5.38), p. 149; §5.3, (5.45), p. 153; §5.4, (5.52)–(5.55), pp. 155–156.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS, Graduate Studies in Mathematics 140, author-hosted version, §5.1, (5.16)–(5.17), p. 144; §5.2, (5.37)–(5.38), p. 149; §5.3, (5.45), p. 153; §5.2, (5.20), p. 146 (induced norm); §5.4, (5.52)–(5.55), pp. 155–156.
 
 ## Related topics
 

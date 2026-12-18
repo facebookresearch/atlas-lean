@@ -6,11 +6,11 @@ The *almost-quadratic Heilbronn conjecture* asserts that for every $\varepsilon>
 
 ## Remarks
 
-**The source's formulation.** Zakharov: "Even though Heilbronn's conjecture turned out false, many believe (including Szemerédi [1, 7]) that it is 'almost' true: $\Delta(N)\leqslant C_\varepsilon N^{-2+\varepsilon}$ for any $\varepsilon>0$." (Section 3), and later "we are still very far from the conjectured $\Delta(N)\lesssim N^{-2+o(1)}$" (Section 6). His $\Delta(P)$ is "the minimal area of a triangle spanned by three pairwise distinct points of $P$ (in particular, if $pqr$ are collinear, then $\Delta(P)=0$)", and $\Delta(N)=\max_P\Delta(P)$ over all sets $P$ of size $N$ in the unit square (Section 1).
+**The source's formulation.** Zakharov (Section 3): Heilbronn's conjecture is false, yet many, Szemerédi among them [1, 7], expect it to hold nearly, in the form $\Delta(N)\leqslant C_\varepsilon N^{-2+\varepsilon}$ for every $\varepsilon>0$; and later (Section 6) the conjectured bound $\Delta(N)\lesssim N^{-2+o(1)}$ remains far out of reach. His $\Delta(P)$ is the least area of a triangle with three pairwise distinct vertices in $P$ (so $\Delta(P)=0$ when some $pqr$ are collinear), and $\Delta(N)=\max_P\Delta(P)$ over all sets $P$ of size $N$ in the unit square (Section 1).
 
-**Heilbronn's original conjecture and its disproof.** "Heilbronn conjectured that a much stronger bound ought to hold: among any $N$ points in the unit square there exists a triangle of area at most $CN^{-2}$ for some absolute constant $C$ (that is, that $\Delta(N)\leqslant CN^{-2}$ holds)" (Zakharov, Section 1). Komlós, Pintz and Szemerédi disproved it; in Zakharov's words, they "showed that there exists a collection of $N$ points in $[0,1]^2$ with all triangles having area at least $\Delta(N)\geqslant\frac{c\log N}{N^2}$" (Section 2).
+**Heilbronn's original conjecture and its disproof.** Heilbronn conjectured a far stronger bound: any $N$ points of the unit square span a triangle whose area is at most $CN^{-2}$, $C$ an absolute constant, that is, $\Delta(N)\leqslant CN^{-2}$ (Zakharov, Section 1). Komlós, Pintz and Szemerédi disproved it, exhibiting, as Zakharov puts it, $N$ points of $[0,1]^2$ all of whose triangles have area at least $\Delta(N)\geqslant\frac{c\log N}{N^2}$ (Section 2).
 
-**Known bounds.** Below, the bound of Komlós, Pintz and Szemerédi above. Above, Cohen, Pohoata and Zakharov prove: "For any $\varepsilon>0$, every set of $n$ points in the unit square contains a triangle of area $\Delta\lesssim_\varepsilon n^{-7/6+\varepsilon}$." (Theorem 1.8).
+**Known bounds.** Below, the bound of Komlós, Pintz and Szemerédi above. Above, Cohen, Pohoata and Zakharov (Theorem 1.8).
 
 **An unrefereed claim.** OpenAI (2026), unrefereed preprint, is cited for this page's question; its claim is not stated here.
 
