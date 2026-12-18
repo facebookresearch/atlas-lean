@@ -39,8 +39,8 @@ $\sup_n f_n = \lambda\sigma.\, \sup_n f_n(\sigma)$. Constants, sums, scalar mult
 maxima and products with $[0, 1]$-valued functions of states are taken pointwise as well.
 
 Source: [B. L. Kaminski, J.-P. Katoen, C. Matheja and F. Olmedo, *Weakest precondition reasoning
-for expected run-times of probabilistic programs* (§3, author copy pp. 6, 8 and
-9)][kaminski2016weakest]. -/
+for expected run-times of probabilistic programs* (§3, author copy
+pp. 6–9)][kaminski2016weakest]. -/
 abbrev RunTime (Var Val : Type*) : Type _ :=
   (Var → Val) → ENNReal
 
