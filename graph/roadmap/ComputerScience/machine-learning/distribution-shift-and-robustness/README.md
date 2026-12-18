@@ -9,6 +9,10 @@ Robustness of learned predictors to input perturbations and to shifts between th
 - [Domain adaptation: the deterministic population bound](domain-adaptation-deterministic-population-bound/README.md)
 - [A fixed-ball gradient bound for a competing score](fixed-ball-score-gap-gradient-bound.md)
 - [Regression under covariate shift](regression-under-covariate-shift/README.md): [minimax upper bound](regression-under-covariate-shift/upper-bound.md).
+- [Relative ℓ∞ distance between finite probability laws](relative-linf-distance.md)
+- [Lipschitz classifiers for relative ℓ∞ distance](relative-linf-lipschitz-classifier.md)
+- [Linear programming under relative ℓ∞ Lipschitz constraints](relative-linf-fairness-linear-program.md)
+- [Polynomial-size linear programming under total-variation Lipschitz constraints](total-variation-fairness-linear-program.md)
 
 ## Validating a score across sites
 
