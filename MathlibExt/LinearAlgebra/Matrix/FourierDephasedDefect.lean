@@ -318,10 +318,11 @@ $\sum_{d=1}^{N-1}(\gcd(N,d)-1)$.
 Source: W. Tadej and K. Życzkowski, *Defect of a unitary matrix*, Linear Algebra Appl. 429
 (2008), no. 2–3, 447–481, DOI: 10.1016/j.laa.2008.02.036, read in
 [arXiv:math/0702510v2](https://arxiv.org/pdf/math/0702510v2), Definition 2.1, (5), p. 4;
-Definition 5.1, p. 26; Theorem 5.2, (134)–(140), pp. 27–28, where this sum is the defect
-$\mathbf d(F_N)$ of Definition 2.1. Theorem 5.3(a), (142), p. 28,
-assumes $N\ge2$; Wojciech Słomczyński proves (142) in Appendix B, pp. 42–43. Table 1,
-p. 29, gives $d(F_1)=0$. The Fourier cycles, the real/complex nullity comparison in
+Definition 5.1, p. 26. Theorem 5.2, (134)–(140), pp. 27–28, gives the defect
+$\mathbf d(F_N)$ of Definition 2.1 for every $N$ by gcd sums that split on parity;
+Theorem 5.3(a), (142), p. 28, states for $N\ge2$ that this sum is $\mathbf d(F_N)$, and
+Wojciech Słomczyński deduces (142) from Theorem 5.2 in Appendix B, pp. 42–43. Table 1,
+p. 29, gives $\mathbf d(F_1)=0$. The Fourier cycles, the real/complex nullity comparison in
 Lemma 2.2, (29)–(38), pp. 7–8, and dephasing at prime powers in §6, (149)–(151), pp. 30–31,
 are from the paper. The explicit linear equivalence using all ordered row pairs and the
 single coset parametrization for every positive order are proved here. -/
