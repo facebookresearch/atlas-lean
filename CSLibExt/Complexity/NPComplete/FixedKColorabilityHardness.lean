@@ -43,9 +43,10 @@ belongs to NP, and SAT is NP-hard), the reduction `Cslib.Complexity.Karp.reduceC
 3-COLOR, whose outputs are encodings of loop-free graphs with endpoints in range, and a transducer
 that writes the instance above for such an encoding. The transducer is an explicit multi-stack
 machine. It runs the edge-gadget transducer `GraphColoring.Transducer.prog` as a sub-machine on the
-input followed by one extra `1` bit, which makes that machine stop right after the last edge,
-before it writes its own vertex count and number of colors. It then writes the apex edges, using
-the vertex counter in unary, and finally the vertex count `N + m` and `K = m + 3`.
+input followed by one extra `1` bit: on a graph encoding, that machine then stops at the end of the
+input, after the gadget edges of the last edge and before it writes its own vertex count and number
+of colors. The transducer then adds the apex edges, using the vertex counter in unary, and writes
+`K = m + 3`, the edge list and the vertex count `N + m`.
 
 Source: derived here.
 -/
@@ -381,6 +382,202 @@ private theorem phase0_run (m : ℕ) (x : List Bool) :
   subst e
   exact ⟨w₃, (((r₁.trans r₂).trans r₃).le (by simp; omega))⟩
 
+/-! #### Phase 1: the edge loop -/
+
+-- The edge loop of the edge-gadget transducer on a rest `r` of its input: the final vertex counter
+-- and the gadget bits. It stops when the input ends inside an edge.
+private def loopT (c : ℕ) (r : List Bool) : ℕ × List Bool :=
+  match h₁ : r.dropWhile id with
+  | [] => (c, [])
+  | _ :: s =>
+    match h₂ : s.dropWhile id with
+    | [] => (c, [])
+    | _ :: t =>
+      have : t.length < r.length := by
+        have a := List.length_dropWhile_le id r
+        have b := List.length_dropWhile_le id s
+        rw [h₁] at a; rw [h₂] at b
+        simp only [List.length_cons] at a b
+        omega
+      ((loopT (c + 3) t).1, gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2)
+termination_by r.length
+
+private theorem loopT_nil₁ {c : ℕ} {r : List Bool} (h₁ : r.dropWhile id = []) :
+    loopT c r = (c, []) := by
+  rw [loopT]
+  split
+  · rfl
+  · rename_i h; rw [h₁] at h; cases h
+
+private theorem loopT_nil₂ {c : ℕ} {r s : List Bool} {b : Bool}
+    (h₁ : r.dropWhile id = b :: s) (h₂ : s.dropWhile id = []) : loopT c r = (c, []) := by
+  rw [loopT]
+  split
+  · rename_i h; simp [h₁] at h
+  · rename_i s' h
+    rw [h₁] at h
+    obtain ⟨-, rfl⟩ := List.cons.inj h
+    split
+    · rfl
+    · rename_i h'; rw [h₂] at h'; cases h'
+
+private theorem loopT_cons {c : ℕ} {r s t : List Bool} {b b' : Bool}
+    (h₁ : r.dropWhile id = b :: s) (h₂ : s.dropWhile id = b' :: t) :
+    loopT c r = ((loopT (c + 3) t).1, gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2) := by
+  rw [loopT]
+  split
+  · rename_i h; rw [h₁] at h; cases h
+  · rename_i s' h
+    rw [h₁] at h
+    obtain ⟨-, rfl⟩ := List.cons.inj h
+    split
+    · rename_i h'; rw [h₂] at h'; cases h'
+    · rename_i t' h'
+      rw [h₂] at h'
+      obtain ⟨-, rfl⟩ := List.cons.inj h'
+      rfl
+
+-- On a rest of the input that ends with a `1` bit, the edge loop ends at the exit label `done`.
+private theorem loopT_run (m : ℕ) (r : List Bool) (hr : r.getLast? = some true) (c : ℕ)
+    (acc g : List Bool) (w : Bool) :
+    ∃ w' u v g', RunLe (aprog m) (bnd c r.length acc.length)
+      ⟨some (.old .top), w, cfg r c 0 0 [] acc [] g⟩
+      ⟨some (.old .done), w', cfg [] (loopT c r).1 u v [] ((loopT c r).2.reverse ++ acc) [] g'⟩ ∧
+      u + v ≤ r.length := by
+  have hx : r ≠ [] := by rintro rfl; simp at hr
+  have hsplit := ones_split r
+  have r₀ := lift m ((top_step r hx c 0 0 [] acc [] g w).le le_rfl)
+  cases h₁ : r.dropWhile id with
+  | nil =>
+    rw [h₁, List.append_nil] at hsplit
+    obtain ⟨w₁, r₁⟩ := rdU_run (ones r) [] rfl c acc g true
+    rw [List.append_nil, ← hsplit] at r₁
+    have r₂ := pop_fail .popU .rdV rfl c (ones r) 0 [] acc [] g w₁
+    rw [loopT_nil₁ h₁]
+    refine ⟨false, ones r, 0, g,
+      ((r₀.trans (lift m (r₁.le le_rfl))).trans (lift m (r₂.le le_rfl))).mono ?_, ?_⟩
+    · have : ones r ≤ r.length := by rw [length_split r]; omega
+      simp only [bnd]; nlinarith
+    · have : ones r ≤ r.length := by rw [length_split r]; omega
+      omega
+  | cons b s =>
+    have hb := head_false h₁
+    subst hb
+    rw [h₁] at hsplit
+    have hsplit' := ones_split s
+    obtain ⟨w₁, r₁⟩ := rdU_run (ones r) (false :: s) rfl c acc g true
+    rw [← hsplit] at r₁
+    have r₂ := pop_step .popU .rdV rfl (false :: s) c (ones r) 0 [] acc [] g w₁ false s rfl
+    cases h₂ : s.dropWhile id with
+    | nil =>
+      rw [h₂, List.append_nil] at hsplit'
+      obtain ⟨w₃, r₃⟩ := rdV_run (ones s) [] rfl c (ones r) acc g true
+      rw [List.append_nil, ← hsplit'] at r₃
+      have r₄ := pop_fail .popV (.cp1 0) rfl c (ones r) (ones s) [] acc [] g w₃
+      rw [loopT_nil₂ h₁ h₂]
+      have h1 : ones r + 1 + s.length ≤ r.length := by
+        rw [length_split r, h₁, List.length_cons]; omega
+      have h2 : ones s ≤ s.length := by rw [length_split s]; omega
+      refine ⟨false, ones r, ones s, g,
+        ((((r₀.trans (lift m (r₁.le le_rfl))).trans (lift m (r₂.le le_rfl))).trans
+          (lift m (r₃.le le_rfl))).trans (lift m (r₄.le le_rfl))).mono ?_, by omega⟩
+      simp only [bnd]; nlinarith
+    | cons b' t =>
+      have hb' := head_false h₂
+      subst hb'
+      rw [h₂] at hsplit'
+      have hx' : r = List.replicate (ones r) true ++ false ::
+          (List.replicate (ones s) true ++ false :: t) := by
+        have h := hsplit
+        rw [hsplit'] at h
+        exact h
+      obtain ⟨w₁, g₁, re⟩ := edge_run (ones r) (ones s) t c acc g w
+      rw [← hx'] at re
+      have hlt : t.length + ones r + ones s + 2 = r.length := by
+        rw [length_split r, h₁, List.length_cons, length_split s, h₂, List.length_cons]; omega
+      have ht : t.getLast? = some true := by
+        have e : r = ((List.replicate (ones r) true ++ false :: List.replicate (ones s) true) ++
+            [false]) ++ t := by
+          conv_lhs => rw [hx']
+          simp
+        rw [e, List.getLast?_append, List.getLast?_concat] at hr
+        cases h : t.getLast? with
+        | none => rw [h] at hr; simp at hr
+        | some b => rw [h] at hr; simpa using hr
+      obtain ⟨w₂, u', v', g', rl, huv⟩ := loopT_run m t ht (c + 3)
+        ((gadBits (ones r) (ones s) c).reverse ++ acc) g₁ w₁
+      have e2 : (loopT (c + 3) t).2.reverse ++ ((gadBits (ones r) (ones s) c).reverse ++ acc) =
+          (gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2).reverse ++ acc := by
+        simp [List.reverse_append, List.append_assoc]
+      rw [e2] at rl
+      rw [loopT_cons h₁ h₂]
+      refine ⟨w₂, u', v', g', ((lift m re).trans rl).mono ?_, by omega⟩
+      have hg := gadBits_length_le (ones r) (ones s) c
+      have hb := bnd_step c (ones r) (ones s) t.length acc.length _ hg
+      simp only [List.length_append, List.length_reverse]
+      rw [← hlt]
+      convert hb using 2
+termination_by r.length
+decreasing_by omega
+
+-- The vertex counter and the gadget bits that phase 1 leaves on an input `x`.
+private def res (x : List Bool) : ℕ × List Bool :=
+  match (x ++ [true]).dropWhile id with
+  | [] => (ones (x ++ [true]), [])
+  | _ :: r => loopT (ones (x ++ [true])) r
+
+private theorem bnd_mono {c c' L L' A : ℕ} (hc : c ≤ c') (hL : L ≤ L') :
+    bnd c L A ≤ bnd c' L' A := by
+  unfold bnd
+  gcongr
+
+private theorem phase1_run (m : ℕ) (x : List Bool) (w : Bool) :
+    ∃ w' u v g, RunLe (aprog m) (x.length + 3 + bnd (x.length + 1) (x.length + 1) 0)
+      ⟨some (.old .rdN), w, cfg (x ++ [true]) 0 0 0 [] [] [] []⟩
+      ⟨some (.old .done), w', cfg [] (res x).1 u v [] (res x).2.reverse [] g⟩ ∧
+      u + v ≤ x.length + 1 := by
+  have hyl : (x ++ [true]).length = x.length + 1 := by simp
+  obtain ⟨w₁, r₁⟩ := rdN_run (ones (x ++ [true])) ((x ++ [true]).dropWhile id)
+    (ends_dropWhile _) w
+  rw [← ones_split (x ++ [true])] at r₁
+  have hlen := length_split (x ++ [true])
+  have hsplit := ones_split (x ++ [true])
+  unfold res
+  cases h : (x ++ [true]).dropWhile id with
+  | nil =>
+    rw [h] at r₁
+    have r₂ := pop_fail .popN .top rfl (ones (x ++ [true])) 0 0 [] [] [] [] w₁
+    refine ⟨false, 0, 0, [], ((lift m (r₁.le le_rfl)).trans (lift m (r₂.le le_rfl))).mono ?_,
+      by omega⟩
+    rw [h, List.length_nil] at hlen
+    have := bnd_mono (A := 0) (Nat.zero_le (x.length + 1)) (Nat.zero_le (x.length + 1))
+    simp only [bnd] at this ⊢
+    omega
+  | cons b r =>
+    rw [h] at r₁
+    have r₂ := pop_step .popN .top rfl (b :: r) (ones (x ++ [true])) 0 0 [] [] [] [] w₁ b r rfl
+    have hb := head_false h
+    subst hb
+    rw [h] at hsplit
+    have hr : r.getLast? = some true := by
+      have e : x ++ [true] = (List.replicate (ones (x ++ [true])) true ++ [false]) ++ r := by
+        conv_lhs => rw [hsplit]
+        simp
+      have hl : (x ++ [true]).getLast? = some true := List.getLast?_concat
+      rw [e, List.getLast?_append, List.getLast?_concat] at hl
+      cases h' : r.getLast? with
+      | none => rw [h'] at hl; simp at hl
+      | some b => rw [h'] at hl; simpa using hl
+    obtain ⟨w₃, u, v, g, r₃, huv⟩ := loopT_run m r hr (ones (x ++ [true])) [] [] true
+    rw [List.append_nil] at r₃
+    rw [h, List.length_cons] at hlen
+    refine ⟨w₃, u, v, g, (((lift m (r₁.le le_rfl)).trans (lift m (r₂.le le_rfl))).trans r₃).mono ?_,
+      by omega⟩
+    have := bnd_mono (A := 0) (show ones (x ++ [true]) ≤ x.length + 1 by omega)
+      (show r.length ≤ x.length + 1 by omega)
+    simp only [List.length_nil] at this ⊢
+    omega
+
 /-! #### Converter calls -/
 
 -- The number written at a converter call site, and the bits written above the current output.
@@ -400,30 +597,24 @@ private theorem site_run (m : ℕ) (s : ASite) (x : List Bool) (c u v : ℕ) (o 
   have hsrc : s.src.stack ≠ Own.tmp := by cases s <;> decide
   have hsv : cfg x c u v o acc [] g (.own s.src.stack) = List.replicate n true := by
     rw [cfg_src]; rfl
-  -- copy the source onto the buffer
-  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := aprog m) (self := ALab.cp1 s)
-    (next := .cp2 s) (a := K.own s.src.stack) (b := .own .tmp) (d := some) (g := id) rfl
-    (by simp [hsrc]) (List.replicate n true) (List.replicate n true) [] w
-    (cfg x c u v o acc [] g) (by rw [hsv]; simp) (by simp [IsBitBlock]) rfl
-  -- copy it back and into the converter's counter
-  obtain ⟨S₂, r₂, h2a, h2b, h2c, h2f⟩ := splitB_run (M := aprog m) (self := ALab.cp2 s)
-    (next := .un s (.emit .hv)) (a := K.own .tmp) (b := .own s.src.stack) (c := .ss .A)
-    (d := some) (gb := id) (gc := fun _ => EmitSS.U) rfl (by simp [Ne.symm hsrc]) (by simp)
-    (by simp) id (fun _ => rfl) (List.replicate n true) [] w₁ S₁ rfl (by simpa [cfg] using h1b)
+  -- copy the source count into the converter's counter, through the buffer
+  obtain ⟨S₂, r₂, h2a, h2t, h2b, h2f⟩ := copyB_run (M := aprog m) (first := ALab.cp1 s)
+    (second := .cp2 s) (next := .un s (.emit .hv)) (a := K.own s.src.stack) (t := .own .tmp)
+    (b := .ss .A) (da := some) (gt := id) (dt := some) (ga := id) (gb := fun _ => EmitSS.U)
+    rfl rfl (by simp) (by simp [hsrc]) (by simp) (fun _ => rfl) (fun _ => rfl)
+    (List.replicate n true) [] w (cfg x c u v o acc [] g) (by rw [hsv]; simp) rfl rfl
   have hA2 : S₂ (.ss .A) = cnt EmitSS.U n := by
-    rw [h2c, h1f _ (by simp) (by simp)]
+    rw [h2b]
     simp [cfg, cnt]
-  have hss2 : ∀ k, k ≠ EmitSS.K.A → S₂ (.ss k) = cfg x c u v o acc [] g (.ss k) := by
-    intro k hk
-    rw [h2f _ (by simp) (by simp) (by simpa using hk), h1f _ (by simp) (by simp)]
+  have hss2 : ∀ k, k ≠ EmitSS.K.A → S₂ (.ss k) = cfg x c u v o acc [] g (.ss k) :=
+    fun k hk => h2f _ (by simp) (by simpa using hk) (by simp)
   have hown2 : ∀ q, S₂ (.own q) = cfg x c u v o acc [] g (.own q) := by
     intro q
     by_cases hq : q = Own.tmp
-    · subst hq; rw [h2a]; rfl
+    · subst hq; exact h2t
     by_cases hq' : q = s.src.stack
-    · subst hq'; rw [h2b, h1a, hsv]; simp
-    · rw [h2f _ (by simpa using hq) (by simpa using hq') (by simp),
-        h1f _ (by simpa using hq') (by simpa using hq)]
+    · subst hq'; exact h2a
+    · exact h2f _ (by simpa using hq') (by simp) (by simpa using hq)
   -- the embedded converter
   let Si : ∀ k, List (EmitSS.Γ k) := fun k => S₂ (.ss k)
   have hag : Agree emb Si S₂ := fun k => by change S₂ (.ss k) = (S₂ (.ss k)).map id; simp
@@ -449,7 +640,7 @@ private theorem site_run (m : ℕ) (s : ASite) (x : List Bool) (c u v : ℕ) (o 
       all_goals first
         | (rw [hTf _ (fun k => by simp [emb])]; exact hown2 _)
     subst hTeq
-    refine ⟨w₂, (((r₁.trans r₂).le le_rfl).trans hT).mono ?_⟩
+    refine ⟨w₂, ((r₂.le le_rfl).trans hT).mono ?_⟩
     simp only [List.length_replicate]
     omega
   cases hf : s.framed
@@ -537,29 +728,25 @@ private theorem incr_step (m : ℕ) (x : List Bool) (c u v : ℕ) (o acc pay g :
 private theorem copy_run (m : ℕ) (x : List Bool) (c u : ℕ) (o acc g : List Bool) (w : Bool) :
     ∃ w', RunLe (aprog m) (2 * c + 2) ⟨some .cpA, w, cfg x c u 0 o acc [] g⟩
       ⟨some .inner, w', cfg x c u c o acc [] g⟩ := by
-  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := aprog m) (self := ALab.cpA)
-    (next := .cpB) (a := K.own .cnt) (b := .own .tmp) (d := some) (g := id) rfl (by simp)
-    (List.replicate c true) (List.replicate c true) [] w (cfg x c u 0 o acc [] g)
-    (by simp [cfg]) (by simp [IsBitBlock]) rfl
-  obtain ⟨S₂, r₂, h2a, h2b, h2c, h2f⟩ := splitB_run (M := aprog m) (self := ALab.cpB)
-    (next := .inner) (a := K.own .tmp) (b := .own .cnt) (c := .own .vv) (d := some)
-    (gb := id) (gc := id) rfl (by simp) (by simp) (by simp) id (fun _ => rfl)
-    (List.replicate c true) [] w₁ S₁ rfl (by simpa [cfg] using h1b)
-  have e : S₂ = cfg x c u c o acc [] g := by
+  obtain ⟨S, r, ha, ht, hb, hf⟩ := copyB_run (M := aprog m) (first := ALab.cpA) (second := .cpB)
+    (next := .inner) (a := K.own .cnt) (t := .own .tmp) (b := .own .vv) (da := some) (gt := id)
+    (dt := some) (ga := id) (gb := id) rfl rfl (by simp) (by simp) (by simp) (fun _ => rfl)
+    (fun _ => rfl) (List.replicate c true) [] w (cfg x c u 0 o acc [] g) (by simp [cfg]) rfl rfl
+  have e : S = cfg x c u c o acc [] g := by
     apply cfg_ext
     · intro k hk
-      rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]
+      rw [hf _ (by simp) (by simp) (by simp)]
       exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk
-    · rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
-    · rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
-    · rw [h2b, h1a]; simp
-    · rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
-    · rw [h2c, h1f _ (by simp) (by simp)]; simp [cfg]
-    · exact h2a
+    · rw [hf _ (by simp) (by simp) (by simp)]; rfl
+    · rw [hf _ (by simp) (by simp) (by simp)]; rfl
+    · exact ha
+    · rw [hf _ (by simp) (by simp) (by simp)]; rfl
+    · rw [hb]; simp [cfg]
+    · exact ht
     all_goals
-      rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
+      rw [hf _ (by simp) (by simp) (by simp)]; rfl
   subst e
-  exact ⟨false, ((r₁.trans r₂).le (by simp; omega))⟩
+  exact ⟨false, r.le (by simp)⟩
 
 -- One apex edge `(c, v)`: write `v` raw, then `c` framed, and frame the pair onto the reversed
 -- accumulator.
@@ -760,202 +947,6 @@ private theorem phase2_run (m C u v : ℕ) (acc g : List Bool) (w : Bool) :
   · simp only [List.length_append, List.length_reverse, List.length_replicate]
     omega
   · rw [hT]; simp
-
-/-! #### Phase 1: the edge loop -/
-
--- The edge loop of the edge-gadget transducer on a rest `r` of its input: the final vertex counter
--- and the gadget bits. It stops when the input ends inside an edge.
-private def loopT (c : ℕ) (r : List Bool) : ℕ × List Bool :=
-  match h₁ : r.dropWhile id with
-  | [] => (c, [])
-  | _ :: s =>
-    match h₂ : s.dropWhile id with
-    | [] => (c, [])
-    | _ :: t =>
-      have : t.length < r.length := by
-        have a := List.length_dropWhile_le id r
-        have b := List.length_dropWhile_le id s
-        rw [h₁] at a; rw [h₂] at b
-        simp only [List.length_cons] at a b
-        omega
-      ((loopT (c + 3) t).1, gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2)
-termination_by r.length
-
-private theorem loopT_nil₁ {c : ℕ} {r : List Bool} (h₁ : r.dropWhile id = []) :
-    loopT c r = (c, []) := by
-  rw [loopT]
-  split
-  · rfl
-  · rename_i h; rw [h₁] at h; cases h
-
-private theorem loopT_nil₂ {c : ℕ} {r s : List Bool} {b : Bool}
-    (h₁ : r.dropWhile id = b :: s) (h₂ : s.dropWhile id = []) : loopT c r = (c, []) := by
-  rw [loopT]
-  split
-  · rename_i h; simp [h₁] at h
-  · rename_i s' h
-    rw [h₁] at h
-    obtain ⟨-, rfl⟩ := List.cons.inj h
-    split
-    · rfl
-    · rename_i h'; rw [h₂] at h'; cases h'
-
-private theorem loopT_cons {c : ℕ} {r s t : List Bool} {b b' : Bool}
-    (h₁ : r.dropWhile id = b :: s) (h₂ : s.dropWhile id = b' :: t) :
-    loopT c r = ((loopT (c + 3) t).1, gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2) := by
-  rw [loopT]
-  split
-  · rename_i h; rw [h₁] at h; cases h
-  · rename_i s' h
-    rw [h₁] at h
-    obtain ⟨-, rfl⟩ := List.cons.inj h
-    split
-    · rename_i h'; rw [h₂] at h'; cases h'
-    · rename_i t' h'
-      rw [h₂] at h'
-      obtain ⟨-, rfl⟩ := List.cons.inj h'
-      rfl
-
--- On a rest of the input that ends with a `1` bit, the edge loop ends at the exit label `done`.
-private theorem loopT_run (m : ℕ) (r : List Bool) (hr : r.getLast? = some true) (c : ℕ)
-    (acc g : List Bool) (w : Bool) :
-    ∃ w' u v g', RunLe (aprog m) (bnd c r.length acc.length)
-      ⟨some (.old .top), w, cfg r c 0 0 [] acc [] g⟩
-      ⟨some (.old .done), w', cfg [] (loopT c r).1 u v [] ((loopT c r).2.reverse ++ acc) [] g'⟩ ∧
-      u + v ≤ r.length := by
-  have hx : r ≠ [] := by rintro rfl; simp at hr
-  have hsplit := ones_split r
-  have r₀ := lift m ((top_step r hx c 0 0 [] acc [] g w).le le_rfl)
-  cases h₁ : r.dropWhile id with
-  | nil =>
-    rw [h₁, List.append_nil] at hsplit
-    obtain ⟨w₁, r₁⟩ := rdU_run (ones r) [] rfl c acc g true
-    rw [List.append_nil, ← hsplit] at r₁
-    have r₂ := pop_fail .popU .rdV rfl c (ones r) 0 [] acc [] g w₁
-    rw [loopT_nil₁ h₁]
-    refine ⟨false, ones r, 0, g,
-      ((r₀.trans (lift m (r₁.le le_rfl))).trans (lift m (r₂.le le_rfl))).mono ?_, ?_⟩
-    · have : ones r ≤ r.length := by rw [length_split r]; omega
-      simp only [bnd]; nlinarith
-    · have : ones r ≤ r.length := by rw [length_split r]; omega
-      omega
-  | cons b s =>
-    have hb := head_false h₁
-    subst hb
-    rw [h₁] at hsplit
-    have hsplit' := ones_split s
-    obtain ⟨w₁, r₁⟩ := rdU_run (ones r) (false :: s) rfl c acc g true
-    rw [← hsplit] at r₁
-    have r₂ := pop_step .popU .rdV rfl (false :: s) c (ones r) 0 [] acc [] g w₁ false s rfl
-    cases h₂ : s.dropWhile id with
-    | nil =>
-      rw [h₂, List.append_nil] at hsplit'
-      obtain ⟨w₃, r₃⟩ := rdV_run (ones s) [] rfl c (ones r) acc g true
-      rw [List.append_nil, ← hsplit'] at r₃
-      have r₄ := pop_fail .popV (.cp1 0) rfl c (ones r) (ones s) [] acc [] g w₃
-      rw [loopT_nil₂ h₁ h₂]
-      have h1 : ones r + 1 + s.length ≤ r.length := by
-        rw [length_split r, h₁, List.length_cons]; omega
-      have h2 : ones s ≤ s.length := by rw [length_split s]; omega
-      refine ⟨false, ones r, ones s, g,
-        ((((r₀.trans (lift m (r₁.le le_rfl))).trans (lift m (r₂.le le_rfl))).trans
-          (lift m (r₃.le le_rfl))).trans (lift m (r₄.le le_rfl))).mono ?_, by omega⟩
-      simp only [bnd]; nlinarith
-    | cons b' t =>
-      have hb' := head_false h₂
-      subst hb'
-      rw [h₂] at hsplit'
-      have hx' : r = List.replicate (ones r) true ++ false ::
-          (List.replicate (ones s) true ++ false :: t) := by
-        have h := hsplit
-        rw [hsplit'] at h
-        exact h
-      obtain ⟨w₁, g₁, re⟩ := edge_run (ones r) (ones s) t c acc g w
-      rw [← hx'] at re
-      have hlt : t.length + ones r + ones s + 2 = r.length := by
-        rw [length_split r, h₁, List.length_cons, length_split s, h₂, List.length_cons]; omega
-      have ht : t.getLast? = some true := by
-        have e : r = ((List.replicate (ones r) true ++ false :: List.replicate (ones s) true) ++
-            [false]) ++ t := by
-          conv_lhs => rw [hx']
-          simp
-        rw [e, List.getLast?_append, List.getLast?_concat] at hr
-        cases h : t.getLast? with
-        | none => rw [h] at hr; simp at hr
-        | some b => rw [h] at hr; simpa using hr
-      obtain ⟨w₂, u', v', g', rl, huv⟩ := loopT_run m t ht (c + 3)
-        ((gadBits (ones r) (ones s) c).reverse ++ acc) g₁ w₁
-      have e2 : (loopT (c + 3) t).2.reverse ++ ((gadBits (ones r) (ones s) c).reverse ++ acc) =
-          (gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2).reverse ++ acc := by
-        simp [List.reverse_append, List.append_assoc]
-      rw [e2] at rl
-      rw [loopT_cons h₁ h₂]
-      refine ⟨w₂, u', v', g', ((lift m re).trans rl).mono ?_, by omega⟩
-      have hg := gadBits_length_le (ones r) (ones s) c
-      have hb := bnd_step c (ones r) (ones s) t.length acc.length _ hg
-      simp only [List.length_append, List.length_reverse]
-      rw [← hlt]
-      convert hb using 2
-termination_by r.length
-decreasing_by omega
-
--- The vertex counter and the gadget bits that phase 1 leaves on an input `x`.
-private def res (x : List Bool) : ℕ × List Bool :=
-  match (x ++ [true]).dropWhile id with
-  | [] => (ones (x ++ [true]), [])
-  | _ :: r => loopT (ones (x ++ [true])) r
-
-private theorem bnd_mono {c c' L L' A : ℕ} (hc : c ≤ c') (hL : L ≤ L') :
-    bnd c L A ≤ bnd c' L' A := by
-  unfold bnd
-  gcongr
-
-private theorem phase1_run (m : ℕ) (x : List Bool) (w : Bool) :
-    ∃ w' u v g, RunLe (aprog m) (x.length + 3 + bnd (x.length + 1) (x.length + 1) 0)
-      ⟨some (.old .rdN), w, cfg (x ++ [true]) 0 0 0 [] [] [] []⟩
-      ⟨some (.old .done), w', cfg [] (res x).1 u v [] (res x).2.reverse [] g⟩ ∧
-      u + v ≤ x.length + 1 := by
-  have hyl : (x ++ [true]).length = x.length + 1 := by simp
-  obtain ⟨w₁, r₁⟩ := rdN_run (ones (x ++ [true])) ((x ++ [true]).dropWhile id)
-    (ends_dropWhile _) w
-  rw [← ones_split (x ++ [true])] at r₁
-  have hlen := length_split (x ++ [true])
-  have hsplit := ones_split (x ++ [true])
-  unfold res
-  cases h : (x ++ [true]).dropWhile id with
-  | nil =>
-    rw [h] at r₁
-    have r₂ := pop_fail .popN .top rfl (ones (x ++ [true])) 0 0 [] [] [] [] w₁
-    refine ⟨false, 0, 0, [], ((lift m (r₁.le le_rfl)).trans (lift m (r₂.le le_rfl))).mono ?_,
-      by omega⟩
-    rw [h, List.length_nil] at hlen
-    have := bnd_mono (A := 0) (Nat.zero_le (x.length + 1)) (Nat.zero_le (x.length + 1))
-    simp only [bnd] at this ⊢
-    omega
-  | cons b r =>
-    rw [h] at r₁
-    have r₂ := pop_step .popN .top rfl (b :: r) (ones (x ++ [true])) 0 0 [] [] [] [] w₁ b r rfl
-    have hb := head_false h
-    subst hb
-    rw [h] at hsplit
-    have hr : r.getLast? = some true := by
-      have e : x ++ [true] = (List.replicate (ones (x ++ [true])) true ++ [false]) ++ r := by
-        conv_lhs => rw [hsplit]
-        simp
-      have hl : (x ++ [true]).getLast? = some true := List.getLast?_concat
-      rw [e, List.getLast?_append, List.getLast?_concat] at hl
-      cases h' : r.getLast? with
-      | none => rw [h'] at hl; simp at hl
-      | some b => rw [h'] at hl; simpa using hl
-    obtain ⟨w₃, u, v, g, r₃, huv⟩ := loopT_run m r hr (ones (x ++ [true])) [] [] true
-    rw [List.append_nil] at r₃
-    rw [h, List.length_cons] at hlen
-    refine ⟨w₃, u, v, g, (((lift m (r₁.le le_rfl)).trans (lift m (r₂.le le_rfl))).trans r₃).mono ?_,
-      by omega⟩
-    have := bnd_mono (A := 0) (show ones (x ++ [true]) ≤ x.length + 1 by omega)
-      (show r.length ≤ x.length + 1 by omega)
-    simp only [List.length_nil] at this ⊢
-    omega
 
 -- The output of the transducer on an input `x`.
 private def outK (m : ℕ) (x : List Bool) : List Bool :=
