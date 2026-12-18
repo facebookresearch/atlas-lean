@@ -3,6 +3,13 @@
 Moduli spaces and sheaf cohomology on algebraic stacks: coarse, tame, and good moduli spaces, the Keel–Mori theorem, lisse-étale and flat-fppf sites, quasi-coherent and coherent sheaves, stack cohomology, and representability of Coherent, Quot, Hilbert, and Picard moduli functors.
 
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
+- [Well-nigh affine algebraic stacks](well-nigh-affine-algebraic-stacks.md)
+- [Finite locally free groupoid presentation of well-nigh affine stacks](finite-locally-free-groupoid-presentation-of-well-nigh-affine-stacks.md)
+- [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
+- [Uniform categorical moduli spaces of well-nigh affine stacks](uniform-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
+- [Étale descent between well-nigh affine stacks](etale-descent-between-well-nigh-affine-stacks.md)
+- [Separated étale descent over well-nigh affine stacks](separated-etale-descent-over-well-nigh-affine-stacks.md)
+- [Étale-local well-nigh affine covering for finite inertia](etale-local-well-nigh-affine-covering-for-finite-inertia.md)
 - [Keel–Mori theorem on coarse moduli spaces](keel-mori-coarse-moduli-space-theorem.md)
 - [Permanence properties of Keel–Mori coarse moduli spaces](properties-of-keel-mori-coarse-moduli-spaces.md)
 - [Tame algebraic stacks and exactness of coarse moduli pushforward](tame-stacks-and-exactness-of-coarse-moduli-pushforward.md)

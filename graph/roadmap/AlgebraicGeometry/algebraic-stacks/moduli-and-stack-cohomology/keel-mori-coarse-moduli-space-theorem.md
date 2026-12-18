@@ -22,10 +22,19 @@ Decompose into: (1) étale-local structure theorem for algebraic stacks with fin
 
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Inertia stack and relative inertia of an algebraic stack](../artin-and-deligne-mumford-stacks/inertia-stack-of-an-algebraic-stack.md)
+- [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)
+- [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md)
 - [Quotient of an étale equivalence relation is an algebraic space](../algebraic-spaces/quotient-of-an-etale-equivalence-relation-is-an-algebraic-space.md)
+- [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
 
 ## Proof depends on
 
+- [Well-nigh affine algebraic stacks](well-nigh-affine-algebraic-stacks.md)
+- [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
+- [Uniform categorical moduli spaces of well-nigh affine stacks](uniform-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
+- [Étale descent between well-nigh affine stacks](etale-descent-between-well-nigh-affine-stacks.md)
+- [Separated étale descent over well-nigh affine stacks](separated-etale-descent-over-well-nigh-affine-stacks.md)
+- [Étale-local well-nigh affine covering for finite inertia](etale-local-well-nigh-affine-covering-for-finite-inertia.md)
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Inertia stack and relative inertia of an algebraic stack](../artin-and-deligne-mumford-stacks/inertia-stack-of-an-algebraic-stack.md)
 - [Quotient of an étale equivalence relation is an algebraic space](../algebraic-spaces/quotient-of-an-etale-equivalence-relation-is-an-algebraic-space.md)
