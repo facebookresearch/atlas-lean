@@ -29,10 +29,12 @@ first-level Fourier weight of the indicator of $A$ equals $\alpha^2\sum_i c_i^2$
 is therefore at most $2\alpha^2\ln(1/\alpha)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Level-1 Inequality and Remark 5.28, p. 126, for the sharp indicator
-bound with natural logarithm. Exercise 5.42, p. 139, asks for the order of the centroid bound;
-its explicit constant and the finite norm identity are proved here; the bound for all positive
-volumes is included here. -/
+May 2021 arXiv edition: Level-1 Inequality and Remark 5.28, p. 126, for the sharp indicator
+bound with natural logarithm when $\alpha \le 1/2$; Exercise 9.18(b), p. 273, for the sharp
+indicator bound at every volume (not read; unverified). Exercise 5.42, p. 139, asks for the
+order of the centroid bound when $\alpha \le 1/2$; the explicit constant $2\ln(1/\alpha)$,
+the centroid bound at every volume and the identity for the first-level weight are derived
+here. -/
 theorem small_cube_centroid {n : ℕ} (A : Finset (BoolCube n)) (nonempty : A.Nonempty) :
     let α := (A.card : ℝ) / 2^n
     let c := fun i => (∑ x ∈ A, cubeVal (x i)) / (A.card : ℝ)
