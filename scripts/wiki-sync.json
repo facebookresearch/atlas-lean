@@ -147251,6 +147251,7 @@
 "MathlibExt.Probability.XorConstruction.xorSeed": "a2ace743854942c9",
 "MathlibExt.Probability.archimedeanCopula": "674223e468e3a6fc",
 "MathlibExt.Probability.archimedeanCopula_comm": "f556af2dcb110d6c",
+"MathlibExt.Probability.binomial_mixture_concavity_window": "44094e5579e1b92d",
 "MathlibExt.Probability.blockRejectionAttempt": "c6d5a6a663d02173",
 "MathlibExt.Probability.brayCurtis": "849e5a235231eadf",
 "MathlibExt.Probability.brayCurtis_bounds": "15530632d0f5b1db",
