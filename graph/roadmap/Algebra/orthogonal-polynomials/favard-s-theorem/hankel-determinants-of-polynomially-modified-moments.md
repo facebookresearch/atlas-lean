@@ -17,7 +17,9 @@ The ordinary moment determinant in the left denominator is nonzero. On the right
 
 ## Depends on
 
-- [Field](../../rings-and-fields/field.md) and [Undergraduate ring theory: a reading guide](../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of $K$.
+- [Field](../../rings-and-fields/field.md), [The additive order of one determines the characteristic](../../rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md) and [Undergraduate ring theory: a reading guide](../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of $K$.
+- [Linear map](../../modules/linear-map.md), for the $K$-linearity of $L$.
+- [Multivariate polynomials over a commutative semiring](../../polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for $K[x_1,\ldots,x_d]$.
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) and [Formally orthogonal polynomial family](is-formally-orthogonal.md), here with leading coefficient $1$ in every degree and with respect to the given functional $L$.
 - [Finite Hankel matrix](../../../LinearAlgebra/special-matrices/hankel-matrices/hankel-fin.md) and [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the two moment determinants and the determinant of polynomial values.
 
