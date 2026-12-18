@@ -25,8 +25,9 @@ import Mathlib.Topology.MetricSpace.Thickening
 A smooth Maynard profile `F : ℝ^k → ℝ`
 (`MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile`) is infinitely differentiable with
 closed support inside the interior of Maynard's simplex `R_k = {x ∈ [0, ∞)^k : x₁ + ⋯ + x_k ≤ 1}`.
-This file records the elementary analytic facts about such profiles used in the proof of Maynard's
-Proposition 4.1:
+Maynard's Proposition 4.1 takes a smooth `F` supported on `R_k`; the closed support in the
+interior is the restriction made here. This file records the elementary analytic facts about such
+profiles used in the proof of the sieve asymptotics:
 
 * `IsSmoothMaynardProfile.exists_margin`: the support of `F` stays a positive distance `η` inside
   `R_k`, so `F x ≠ 0` forces `η ≤ x i` for every `i` and `∑ i, x i ≤ 1 - η`;
@@ -37,8 +38,9 @@ Proposition 4.1:
 * `IsSmoothMaynardProfile.exists_slice_variation_le`: the total variation on `[0, 1]` of the
   restriction of `F` to a coordinate line is bounded independently of the line.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Proposition 4.1 and Section 6.
+## References
+
+* [J. Maynard, *Small gaps between primes* (Proposition 4.1, Section 6)][maynard2015smallgaps]
 -/
 
 @[expose] public section

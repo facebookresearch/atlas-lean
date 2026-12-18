@@ -38,15 +38,16 @@ The proof combines the diagonalisation of `Q₂` (`abs_sieveS2_sub_le`), the asy
 (`sumInvGCoprime_le`, `sumInvGSq_le`, `sumInvGSqTail_le`) and the main sum
 (`tendsto_sum_prod_maynardMarginal_sq_div`).
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemmas 5.2, 5.3 and 6.3.
+## References
+
+* [J. Maynard, *Small gaps between primes* (Lemmas 5.2, 5.3 and 6.3)][maynard2015smallgaps]
 -/
 
 /-!
 ## Diagonalisation of Maynard's `S₂`
 
-The algebraic part of the proof of Lemma 5.2 of J. Maynard, *Small gaps between primes*
-(arXiv:1311.4600): for a supported family `y`, an index `m` and a bound `|y^{(m)}| ≤ y'_max`,
+The algebraic part of the proof of Maynard's Lemma 5.2: for a supported family `y`, an index `m`
+and a bound `|y^{(m)}| ≤ y'_max`,
 the quadratic form `∑_{d, e} λ_d λ_e / ∏ᵢ φ([dᵢ, eᵢ])` over `d_m = e_m = 1`, restricted to
 `(dᵢ, eⱼ) = 1` for `i ≠ j`, equals `∑_u (y_u^{(m)})² / ∏ᵢ g(uᵢ)` up to an error at most
 `k² y'_max² T_g^{k-1} σ'_D σ'^{k²}`, where `T_g = ∑_{u ≤ M, (u, W) = 1} μ(u)²/g(u)`,
@@ -168,8 +169,9 @@ coprimality with `abs_sum_prod_sfWeight_sub_le_of_fintype` (a version of
 `tendsto_sum_prod_mul_div_pow_of_fintype` with the one-dimensional asymptotic of
 `∑_{u ≤ x, (u, W) = 1} μ(u)² g(u)/φ(u)²`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemma 6.3.
+## References
+
+* [J. Maynard, *Small gaps between primes* (Lemma 6.3)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -315,17 +317,14 @@ private theorem sieveG_prime' {p : ℕ} (hp : p.Prime) : sieveG p = (p : ℝ) - 
 
 private theorem sieveG_div_totient_sq_nonneg (n : ℕ) :
     0 ≤ sieveG n / (n.totient : ℝ) ^ 2 :=
-  div_nonneg (prod_nonneg fun p hp => by
-    have : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
-    linarith) (sq_nonneg _)
+  div_nonneg (sieveG_nonneg n) (sq_nonneg _)
 
 /-- **The main sum of `S₂`.** Let `F` be a smooth Maynard profile, `m : Fin k`, `W(N) ≥ 1` even
 and divisible by every prime `p ≤ D(N)` with `D(N) → ∞`, `L(N) > 0`, and suppose
 `(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) / ((φ(W)/W) L) → 0`. With `M = ⌊e^L⌋`,
 `∑_u ∏_{i ≠ m} (g(uᵢ)/φ(uᵢ)²) F_m(log u / L)²` over `u ∈ [1, M]^k` with `u_m = 1` and `∏ uᵢ`
 squarefree and coprime to `W`, divided by `((φ(W)/W) L)^{k-1}`, tends to `J_k^{(m)}(F)`
-(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of Lemma 6.3, displays
-(6.16)-(6.21)). -/
+(compare (6.16)–(6.21) in the proof of Maynard's Lemma 6.3). -/
 private theorem tendsto_sum_prod_maynardMarginal_sq_div
     (hF : MaynardSieve.IsSmoothMaynardProfile k F)
     (m : Fin k) {W D : ℕ → ℕ} {L : ℕ → ℝ} (hW : ∀ N, 1 ≤ W N) (h2W : ∀ N, 2 ∣ W N)
@@ -566,8 +565,10 @@ marginal of `F` (`maynardMarginal`). The error is explicit:
   `a` coprime to `W ∏ rᵢ`;
 * `self_div_totient_mul_le`: the bound of that second error in terms of `W` and `L` alone.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemma 5.3 and the proof of Lemma 6.3, displays (6.10)-(6.14).
+## References
+
+* [J. Maynard, *Small gaps between primes* (Lemma 5.3; proof of Lemma 6.3,
+  (6.10)–(6.14))][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -577,11 +578,6 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 open Finset
 
 variable {k : ℕ} {F : (Fin k → ℝ) → ℝ}
-
-private theorem sieveG_nonneg_aux (n : ℕ) : 0 ≤ sieveG n :=
-  prod_nonneg fun p hp => by
-    have : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
-    linarith
 
 private theorem prod_update_of_eq_one {r : Fin k → ℕ} {m : Fin k} (hrm : r m = 1) (a : ℕ) :
     ∏ i, Function.update r m a i = a * ∏ i, r i := by
@@ -596,7 +592,7 @@ private theorem prod_sieveG_mul_div_totient_sq_mem {r : Fin k → ℕ}
     0 ≤ ∏ i ∈ s, sieveG (r i) * r i / ((r i).totient : ℝ) ^ 2 ∧
       ∏ i ∈ s, sieveG (r i) * r i / ((r i).totient : ℝ) ^ 2 ≤ 1 := by
   have h0 : ∀ i ∈ s, 0 ≤ sieveG (r i) * r i / ((r i).totient : ℝ) ^ 2 := fun i _ =>
-    div_nonneg (mul_nonneg (sieveG_nonneg_aux _) (Nat.cast_nonneg _)) (sq_nonneg _)
+    div_nonneg (mul_nonneg (sieveG_nonneg _) (Nat.cast_nonneg _)) (sq_nonneg _)
   refine ⟨prod_nonneg h0, prod_le_one₀ h0 fun i _ => ?_⟩
   have hφ : (0 : ℝ) < (r i).totient := by
     exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hsq i).ne_zero)
@@ -609,7 +605,7 @@ private theorem prod_sieveG_div_totient_mem {r : Fin k → ℕ} (hsq : ∀ i, Sq
     0 ≤ ∏ i ∈ s, sieveG (r i) / ((r i).totient : ℝ) ∧
       ∏ i ∈ s, sieveG (r i) / ((r i).totient : ℝ) ≤ 1 := by
   have h0 : ∀ i ∈ s, 0 ≤ sieveG (r i) / ((r i).totient : ℝ) := fun i _ =>
-    div_nonneg (sieveG_nonneg_aux _) (Nat.cast_nonneg _)
+    div_nonneg (sieveG_nonneg _) (Nat.cast_nonneg _)
   refine ⟨prod_nonneg h0, prod_le_one₀ h0 fun i _ => ?_⟩
   have hφ : (0 : ℝ) < (r i).totient := by
     exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hsq i).ne_zero)
@@ -650,9 +646,8 @@ private theorem abs_sum_maynardY_update_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF
 
 /-- **Uniform bound for `y^{(m)}`.** For Maynard's smooth choice `y_r = F(log r / L)` with
 `|F| ≤ C_F` and `M = ⌊e^L⌋`, every `y^{(m)}_r` is at most
-`C_F (1 + k e^{2(k+1)}) ∑_{u ≤ M, (u, W) = 1} μ(u)²/φ(u)` in absolute value (Maynard, *Small gaps
-between primes*, arXiv:1311.4600v3, Lemma 5.3; compare the bound for `y^{(m)}_max` after (6.10)).
--/
+`C_F (1 + k e^{2(k+1)}) ∑_{u ≤ M, (u, W) = 1} μ(u)²/φ(u)` in absolute value (compare Maynard's
+Lemma 5.3 and the bound for `y^{(m)}_max` after (6.10)). -/
 private theorem abs_sieveYm_maynardY_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF) (L : ℝ) {W D : ℕ}
     (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (m : Fin k) (r : Fin k → ℕ) :
     |sieveYm ⌊Real.exp L⌋₊ m (maynardY k F L ⌊Real.exp L⌋₊ W) r| ≤
@@ -695,8 +690,8 @@ private theorem abs_sieveYm_maynardY_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF) (
     (cr * ∑ a ∈ Icc 1 M, maynardY k F L M W (Function.update r m a) / (a.totient : ℝ))
   nlinarith
 
-/-- **The approximation of `y^{(m)}`** (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Lemma 5.3 and display (6.13) in the proof of Lemma 6.3). Let `F` be a smooth
+/-- **The approximation of `y^{(m)}`** (compare Maynard's Lemma 5.3 and (6.13) in the proof of
+his Lemma 6.3). Let `F` be a smooth
 Maynard profile with `|F| ≤ C_F` whose slices along the `m`-th coordinate have variation at
 most `K` on `[0, 1]`, and let `C₀` bound the error of
 `∑_{u ≤ x, (u, Q) = 1} μ(u)²/φ(u) = (φ(Q)/Q) log x + O(C₀ (Q/φ(Q)) (1 + ∑_{p ∣ Q} log p / p))`.
@@ -960,11 +955,6 @@ open Finset Filter Topology MathlibExt.NumberTheory.GPYMaynard
 
 variable {k : ℕ} {F : (Fin k → ℝ) → ℝ}
 
-private theorem sieveG_nonneg' (n : ℕ) : 0 ≤ sieveG n :=
-  prod_nonneg fun p hp => by
-    have : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
-    linarith
-
 /-- `∑ 1 / ∏ᵢ g(uᵢ)` over the tuples with `u_m = 1` and `∏ uᵢ` squarefree and coprime to the even
 number `W` is at most `(∑_{v ≤ M, (v, W) = 1} μ(v)² / g(v))^{k-1}`. -/
 private theorem sum_one_div_prod_sieveG_le {M W : ℕ} (hM : 1 ≤ M) (m : Fin k) :
@@ -979,7 +969,7 @@ private theorem sum_one_div_prod_sieveG_le {M W : ℕ} (hM : 1 ≤ M) (m : Fin k
     split_ifs
     · exact zero_le_one
     · exact le_rfl
-    · exact div_nonneg (sq_nonneg _) (sieveG_nonneg' _)
+    · exact div_nonneg (sq_nonneg _) (sieveG_nonneg _)
     · exact le_rfl
   have hterm : ∀ u ∈ (sieveBox k M).filter
       (fun u => u m = 1 ∧ Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W),
@@ -1089,8 +1079,7 @@ private theorem abs_qform₂_sub_ymSum_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF)
   set M := ⌊Real.exp L⌋₊
   set Y := (W.totient : ℝ) / W * L + errW C₀ W with hY
   have hT := sumInvTotientCoprime_floor_le hC₀ hW hL
-  have hT0 : 0 ≤ sumInvTotientCoprime M W :=
-    sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  have hT0 : 0 ≤ sumInvTotientCoprime M W := sumInvTotientCoprime_nonneg M W
   have hY0 : 0 ≤ Y := hT0.trans hT
   have hCF0 : 0 ≤ CF := (abs_nonneg _).trans (hCF 0)
   set CF' := CF * (1 + k * Real.exp 2 ^ (k + 1)) with hCF'
@@ -1101,7 +1090,7 @@ private theorem abs_qform₂_sub_ymSum_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF)
   have hTg := (sumInvGCoprime_le h2W M).trans
     (mul_le_mul_of_nonneg_left hT (Real.exp_pos 3).le)
   have hTg0 : 0 ≤ sumInvGCoprime M W :=
-    sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (sieveG_nonneg' _)
+    sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (sieveG_nonneg _)
   have hσD := sumInvGSqTail_le hD M
   have hσ := sumInvGSq_le M
   have hσD0 : 0 ≤ sumInvGSqTail M D := sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (sq_nonneg _)
@@ -1160,8 +1149,7 @@ private theorem abs_ymSum_sub_mainSum₂_le (hF : MaynardSieve.IsSmoothMaynardPr
   have hCFm0 : 0 ≤ CFm := (abs_nonneg _).trans (hCFm 0)
   have hM1 : 1 ≤ M := Nat.le_floor (by simpa using Real.one_le_exp hL.le)
   have hT := sumInvTotientCoprime_floor_le hC₀ hW hL
-  have hT0 : 0 ≤ sumInvTotientCoprime M W :=
-    sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  have hT0 : 0 ≤ sumInvTotientCoprime M W := sumInvTotientCoprime_nonneg M W
   have hY0 : 0 ≤ Y := hT0.trans hT
   have hΛ0 : 0 ≤ (W : ℝ) / W.totient * (1 + ∑ p ∈ W.primeFactors, Real.log p / p) *
       (1 + Real.log (1 + L)) ^ (c₁ + 1) :=
@@ -1189,10 +1177,8 @@ private theorem abs_ymSum_sub_mainSum₂_le (hF : MaynardSieve.IsSmoothMaynardPr
         obtain ⟨hs1, hs2⟩ := mem_filter.mp hs
         exact ⟨(mem_Icc.mp hs1).1, fun p hp => by exact_mod_cast hs2 p hp⟩
       have hσ : sumInvTotientSq M ≤ Real.exp 2 := sum_moebius_sq_div_totient_sq_le _
-      have hσD0 : 0 ≤ sumInvTotientSqTail M D :=
-        sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (sq_nonneg _)
-      have hσ0 : 0 ≤ sumInvTotientSq M :=
-        sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (sq_nonneg _)
+      have hσD0 : 0 ≤ sumInvTotientSqTail M D := sumInvTotientSqTail_nonneg M D
+      have hσ0 : 0 ≤ sumInvTotientSq M := sumInvTotientSq_nonneg M
       have b1 : (k : ℝ) * CF * sumInvTotientCoprime M W * sumInvTotientSqTail M D *
           sumInvTotientSq M ^ k ≤ B := by
         simp only [hBdef]
@@ -1265,7 +1251,7 @@ private theorem abs_ymSum_sub_mainSum₂_le (hF : MaynardSieve.IsSmoothMaynardPr
   refine (abs_sum_le_sum_abs _ _).trans ?_
   have hTg := (sumInvGCoprime_le h2W M).trans (mul_le_mul_of_nonneg_left hT (Real.exp_pos 3).le)
   have hTg0 : 0 ≤ sumInvGCoprime M W :=
-    sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (sieveG_nonneg' _)
+    sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (sieveG_nonneg _)
   have hAB : 0 ≤ (A + B) * (A + B + 2 * (X * CFm)) := by
     have : 0 ≤ X * CFm := mul_nonneg hX.le hCFm0
     positivity
@@ -1297,9 +1283,9 @@ and Maynard's `y_r = F(log r / L)`, the quadratic form `∑_{d, e} λ_d λ_e / �
 `d_m = e_m = 1` with `(dᵢ, eⱼ) = 1` for `i ≠ j`, divided by `((φ(W)/W) L)^{k+1}`, tends to
 `J_k^{(m)}(F)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Lemmas 5.2, 5.3 and 6.3 (displays (6.10)-(6.21)), stated for the quadratic
-form alone; the hypotheses on `W`, `D` and `L` in this form are derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (Lemmas 5.2, 5.3; Lemma 6.3,
+(6.10)–(6.21))][maynard2015smallgaps], stated here for the quadratic form alone; the hypotheses
+on `W`, `D` and `L` in this form are derived here. -/
 theorem tendsto_sieveQ₂_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile k F) (m : Fin k)
     {W D : ℕ → ℕ} {L : ℕ → ℝ} (hW : ∀ N, 1 ≤ W N) (h2W : ∀ N, 2 ∣ W N)

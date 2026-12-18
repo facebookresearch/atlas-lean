@@ -33,8 +33,10 @@ This file proves the size estimates for these quantities used in the error terms
 polylogarithmic in `N`, `∑_d |λ_d| ≪ (log N)^a R`, `1 / B_N ≪ (log N)^a / N`, and
 `W_N M_N² ≤ N^{θ - 3δ/2}` for large `N`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
-of arXiv:1311.4600v3), Sections 5 and 6, proofs of Lemmas 5.1 and 5.2.
+## References
+
+* [J. Maynard, *Small gaps between primes* (Sections 5 and 6; proofs of Lemmas 5.1 and
+  5.2)][maynard2015smallgaps]
 -/
 
 /-!
@@ -44,8 +46,8 @@ For Maynard's smooth choice of `y`, the sieve weights satisfy
 `|λ_d| ≤ y_max · e^{200} (1 + log (1 + log (M + 1)))^{98} · (log M + C)^k`, a power of
 `log M`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Section 5, display (5.9) (`λ_max ≪ y_max (log R)^k`).
+This is an explicit form of Maynard's bound `λ_max ≪ y_max (log R)^k`:
+[J. Maynard, *Small gaps between primes* (Section 5, (5.9))][maynard2015smallgaps].
 -/
 
 @[expose] public section
@@ -69,7 +71,7 @@ private theorem sumInvTotient_le {M : ℕ} (hM : 1 ≤ M) :
 
 /-- **Size of Maynard's `λ_d`.** If `|F| ≤ C_F`, `M ≥ 1` and `y_r = F(log r / L)` on its support,
 then `|λ_d| ≤ C_F · e^{200} (1 + log (1 + log (M + 1)))^{98} · (log M + 17 e² + 1)^k` for every
-`d` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, display (5.9)). -/
+`d` (an explicit form of Maynard's (5.9)). -/
 private theorem abs_sieveLambda_maynardY_le {k : ℕ} {F : (Fin k → ℝ) → ℝ} {CF : ℝ}
     (hCF : ∀ x, |F x| ≤ CF) (L : ℝ) {M : ℕ} (hM : 1 ≤ M) (W : ℕ) (d : Fin k → ℕ) :
     |sieveLambda M (maynardY k F L M W) d| ≤
@@ -137,9 +139,9 @@ open MetaMathlibExt.NumberTheory.PrimeCounting
 /-- **Maynard's sieve level at scale `N`:** `M_N = ⌊exp L_N⌋`, where `L_N = sieveL θ δ N`, so
 that `M_N = ⌊R⌋` for `R = (N + 3)^{θ/2 - δ}`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Proposition 4.1 (`R = N^{θ/2 - δ}`) and Section 5 (`λ_d` is
-supported on `∏ dᵢ < R`); the shift `N + 3` is a choice made here. -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1; Section
+5)][maynard2015smallgaps]: `R = N^{θ/2 - δ}`, and `λ_d` is supported on `∏ dᵢ < R`; the shift
+`N + 3` is a choice made here. -/
 noncomputable def sieveLevel (θ δ : ℝ) (N : ℕ) : ℕ := ⌊Real.exp (sieveL θ δ N)⌋₊
 
 /-- **Maynard's sieve coefficients at scale `N`:** `λ_d` of (5.8) for the level
@@ -147,8 +149,8 @@ noncomputable def sieveLevel (θ δ : ℝ) (N : ℕ) : ℕ := ⌊Real.exp (sieve
 `y_r = F(log r₁ / L_N, …, log r_k / L_N)` on squarefree `r` coprime to `W_N` with
 `∏ rᵢ ≤ M_N`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Proposition 4.1, and display (5.8) with the choice (6.3) of `y`. -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1; (5.8) with the choice (6.3)
+of `y`)][maynard2015smallgaps]. -/
 noncomputable def sieveCoeff (k : ℕ) (F : (Fin k → ℝ) → ℝ) (θ δ : ℝ) (h₀ N : ℕ) :
     (Fin k → ℕ) → ℝ :=
   sieveLambda (sieveLevel θ δ N)
@@ -158,9 +160,8 @@ noncomputable def sieveCoeff (k : ℕ) (F : (Fin k → ℝ) → ℝ) (θ δ : �
 `W = (sieveD h₀ N)#` and `L = sieveL θ δ N`, that is `φ(W)^k N (log R)^k / W^{k+1}` for
 `log R = L`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Proposition 4.1 (the factor `φ(W)^k N (log R)^k / W^{k+1}` of
-the main term of `S₁`). -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1)][maynard2015smallgaps]: the
+factor `φ(W)^k N (log R)^k / W^{k+1}` of the main term of `S₁`. -/
 noncomputable def sieveNorm (k : ℕ) (θ δ : ℝ) (h₀ N : ℕ) : ℝ :=
   N / primorial (sieveD h₀ N) *
     (((primorial (sieveD h₀ N)).totient : ℝ) / primorial (sieveD h₀ N) * sieveL θ δ N) ^ k
@@ -198,9 +199,8 @@ theorem sieveLevel_le_add_three (hα1 : θ / 2 - δ ≤ 1) (N : ℕ) :
 squarefree, coprime to `W_N` and at most `M_N`, that is, `sieveCoeff k F θ δ h₀ N` satisfies
 `IsSieveSupported M_N W_N`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Section 5 (the support of `λ_d`); derived here for these
-coefficients. -/
+Source: [J. Maynard, *Small gaps between primes* (Section 5)][maynard2015smallgaps] (the support
+of `λ_d`); derived here for these coefficients. -/
 theorem isSieveSupported_sieveCoeff (k : ℕ) (F : (Fin k → ℝ) → ℝ) (θ δ : ℝ) (h₀ N : ℕ) :
     IsSieveSupported (sieveLevel θ δ N) (primorial (sieveD h₀ N))
       (sieveCoeff k F θ δ h₀ N) :=
@@ -217,8 +217,8 @@ private theorem polylog_aux {CF C₀ x y ℓ : ℝ} (k : ℕ) (hCF : 0 ≤ CF) (
 /-- **The sieve coefficients are polylogarithmic:** for a smooth Maynard profile `F` and
 `0 < θ/2 - δ ≤ 1` there is `K ≥ 0` with `|λ_d| ≤ K (log (N + 3))^{98 + k}` for all `N` and `d`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.1, display (5.9) (`λ_max ≪ y_max (log R)^k`);
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.1,
+(5.9))][maynard2015smallgaps] (`λ_max ≪ y_max (log R)^k`);
 the explicit exponent `98 + k`, from an explicit bound for `d / φ(d)`, is derived here. -/
 theorem exists_abs_sieveCoeff_le {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : IsSmoothMaynardProfile k F) (hα : 0 < θ / 2 - δ) (hα1 : θ / 2 - δ ≤ 1) (h₀ : ℕ) :
@@ -255,9 +255,8 @@ theorem exists_abs_sieveCoeff_le {k : ℕ} {F : (Fin k → ℝ) → ℝ}
 `∑_d |λ_d| ≤ K (log (N + 3))^{98 + 2k} (N + 3)^{θ/2 - δ}` for all `N`, the sum running over
 `d ∈ [1, M_N]^k`, since `λ_d` is polylogarithmic and supported on `∏ dᵢ ≤ M_N`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.1, displays (5.3) and (5.9); derived here in
-this form. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.1, (5.3) and
+(5.9))][maynard2015smallgaps]; derived here in this form. -/
 theorem exists_sum_abs_sieveCoeff_le {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : IsSmoothMaynardProfile k F) (hα : 0 < θ / 2 - δ) (hα1 : θ / 2 - δ ≤ 1) (h₀ : ℕ) :
     ∃ K, 0 ≤ K ∧ ∀ N, ∑ d ∈ sieveBox k (sieveLevel θ δ N), |sieveCoeff k F θ δ h₀ N d| ≤
@@ -341,9 +340,8 @@ theorem exists_one_div_sieveNorm_le (k : ℕ) (hα : 0 < θ / 2 - δ) (h₀ : �
 /-- **The moduli stay below the level of distribution:** for `0 < δ < θ/2`, eventually
 `W_N M_N² ≤ ⌊N^{θ - 3δ/2}⌋`, since `W_N M_N² ≪ (log N)² N^{θ - 2δ}`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.2 (the moduli `q = W ∏ᵢ [dᵢ, eᵢ]` satisfy
-`q < R² W`); the explicit exponent `θ - 3δ/2` is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2)][maynard2015smallgaps] (the
+moduli `q = W ∏ᵢ [dᵢ, eᵢ]` satisfy `q < R² W`); the explicit exponent `θ - 3δ/2` is derived here. -/
 theorem eventually_primorial_mul_sieveLevel_mul_le (hδ : 0 < δ) (hδθ : δ < θ / 2) (h₀ : ℕ) :
     ∀ᶠ N : ℕ in atTop, primorial (sieveD h₀ N) * sieveLevel θ δ N * sieveLevel θ δ N ≤
       ⌊(N : ℝ) ^ (θ - 3 * δ / 2)⌋₊ := by

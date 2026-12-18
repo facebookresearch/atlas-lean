@@ -35,9 +35,10 @@ this file proves:
   coordinate is at least `1`;
 * `IsSmoothMaynardProfile.exists_abs_maynardMarginal_le`: `F_m` is bounded.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Proposition 4.1 (the functional `J_k^{(m)}`) and the proof of
-Lemma 6.3 (the marginal `F^{(m)}` of display (6.14)).
+## References
+
+* [J. Maynard, *Small gaps between primes* (Proposition 4.1; proof of Lemma 6.3,
+  (6.14))][maynard2015smallgaps]: the functional `J_k^{(m)}` and the marginal `F^{(m)}`.
 -/
 
 @[expose] public section
@@ -91,10 +92,9 @@ private theorem contDiff_insertCoord (m : Fin k) {n : WithTop ℕ∞} :
 `maynardMarginal m F s = ∫₀¹ F(s₁, …, s_{m-1}, t, s_{m+1}, …, s_k) dt`, the inner integral of
 Maynard's `J_k^{(m)}(F)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Proposition 4.1 (the inner integral in `J_k^{(m)}(F)`) and display (6.14) in
-the proof of Lemma 6.3, where `F^{(m)}_{r₁, …, r_k}` is this marginal at
-`s_i = log rᵢ / log R`. -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1; proof of Lemma 6.3,
+(6.14))][maynard2015smallgaps]. The inner integral of `J_k^{(m)}(F)`; the function
+`F^{(m)}_{r₁, …, r_k}` of (6.14) is this marginal at `sᵢ = log rᵢ / log R`. -/
 noncomputable def maynardMarginal (m : Fin k) (F : (Fin k → ℝ) → ℝ) (s : {i // i ≠ m} → ℝ) :
     ℝ :=
   ∫ t in (0 : ℝ)..1, F (insertCoord m s t)
@@ -134,8 +134,8 @@ private theorem setIntegral_Icc_comp_restrict (m : Fin k) (g : ({i // i ≠ m} �
 `∫_{[0,1]^{k-1}} F_m(s)² ds = J_k^{(m)}(F)`, where `F_m = maynardMarginal m F`: the integrand of
 `maynardJ` does not depend on the `m`-th coordinate, which ranges over an interval of length `1`.
 
-Source: derived here, from the definition of `J_k^{(m)}` in J. Maynard, *Small gaps between
-primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Proposition 4.1.
+Source: derived here from the definition of `J_k^{(m)}` in
+[J. Maynard, *Small gaps between primes* (Proposition 4.1)][maynard2015smallgaps].
 -/
 theorem setIntegral_maynardMarginal_sq (m : Fin k) (F : (Fin k → ℝ) → ℝ) :
     ∫ s in Icc (0 : {i // i ≠ m} → ℝ) 1, maynardMarginal m F s ^ 2 = maynardJ k m F := by

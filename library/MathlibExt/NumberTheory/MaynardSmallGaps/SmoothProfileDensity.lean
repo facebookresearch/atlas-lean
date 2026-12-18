@@ -10,10 +10,9 @@ module
 
 public import MathlibExt.NumberTheory.MaynardSieve.Defs
 public import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradovDefs
+import MathlibExt.NumberTheory.MaynardVariationalBounds
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Measure
-import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Normed.Group.Pointwise
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
@@ -28,10 +27,12 @@ import Mathlib.Topology.MetricSpace.Thickening
 
 Maynard's variational quantity `MathlibExt.NumberTheory.GPYMaynard.maynardM k` is a supremum of
 the ratio `(∑_m J_k^{(m)}(F)) / I_k(F)` over bounded measurable profiles vanishing off the simplex
-`R_k`. The sieve asymptotics (the conclusion of Maynard's Proposition 4.1,
-`MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics`) are stated for smooth profiles whose
-closed support lies in the interior of `R_k`. This file shows that such profiles already come
-arbitrarily close to `M_k` (`exists_isSmoothMaynardProfile_lt_maynardRatio`).
+`R_k`. The sieve asymptotics `MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics` (the form
+proved here of the conclusion of Maynard's Proposition 4.1) are stated for smooth profiles whose
+closed support lies in the interior of `R_k` and with `I_k(F) ≠ 0`, whereas Maynard's
+proposition takes a smooth `F` supported on `R_k` with `I_k(F) ≠ 0` and every `J_k^{(m)}(F) ≠ 0`.
+This file shows that such profiles already come arbitrarily close to `M_k`
+(`exists_isSmoothMaynardProfile_lt_maynardRatio`).
 
 ## Proof
 
@@ -50,11 +51,12 @@ arbitrarily close to `M_k` (`exists_isSmoothMaynardProfile_lt_maynardRatio`).
   Lebesgue's differentiation theorem
   (`ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable`).
 
-The bound `J_k^{(m)} ≤ I_k` and the Fubini lemmas behind it are adapted from the private lemmas of
-`MathlibExt.NumberTheory.MaynardVariationalBounds`.
+The bound `J_k^{(m)} ≤ I_k` is
+`MathlibExt.NumberTheory.MaynardVariationalBounds.maynardJ_le_maynardI`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering of
-arXiv:1311.4600v3), Propositions 4.1 and 4.2.
+## References
+
+* [J. Maynard, *Small gaps between primes* (Propositions 4.1 and 4.2)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -142,119 +144,6 @@ private theorem lineAvg_sub {k : ℕ} (m : Fin k) {F G : (Fin k → ℝ) → ℝ
   exact intervalIntegral.integral_sub (intervalIntegrable_update m hF x)
     (intervalIntegrable_update m hG x)
 
-/-! ### `J_k^{(m)} ≤ I_k` (adapted from `MathlibExt.NumberTheory.MaynardVariationalBounds`) -/
-
-/-- Lebesgue measure on `[0, 1]`. -/
-private noncomputable abbrev μ₁ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
-
-private theorem isProbabilityMeasure_μ₁ : IsProbabilityMeasure μ₁ :=
-  ⟨by simp [Real.volume_Icc]⟩
-
-attribute [local instance] isProbabilityMeasure_μ₁
-
-private theorem restrict_Icc_eq_pi (N : ℕ) :
-    volume.restrict (Icc (0 : Fin N → ℝ) 1) = Measure.pi fun _ => μ₁ := by
-  have h : Icc (0 : Fin N → ℝ) 1 = Set.univ.pi fun _ => Icc (0 : ℝ) 1 := by
-    rw [← Set.pi_univ_Icc]
-    rfl
-  rw [h, volume_pi, Measure.restrict_pi_pi]
-
-private theorem measurePreserving_removeNth {n : ℕ} (m : Fin (n + 1)) :
-    MeasurePreserving (fun x : Fin (n + 1) → ℝ => Fin.removeNth m x)
-      (Measure.pi fun _ => μ₁) (Measure.pi fun _ => μ₁) :=
-  measurePreserving_snd.comp (measurePreserving_piFinSuccAbove (fun _ => μ₁) m)
-
-private theorem integral_comp_removeNth {n : ℕ} (m : Fin (n + 1)) {K : (Fin n → ℝ) → ℝ}
-    (hK : AEStronglyMeasurable K (Measure.pi fun _ => μ₁)) :
-    ∫ x, K (Fin.removeNth m x) ∂(Measure.pi fun _ => μ₁) = ∫ y, K y ∂(Measure.pi fun _ => μ₁) := by
-  have h := measurePreserving_removeNth m
-  rw [← h.map_eq] at hK ⊢
-  exact (integral_map h.measurable.aemeasurable hK).symm
-
-/-- Measurability of a line integral in the direction `m`. -/
-private theorem stronglyMeasurable_lineIntegral {n : ℕ} (m : Fin (n + 1))
-    {H : (Fin (n + 1) → ℝ) → ℝ} (hH : Measurable H) :
-    StronglyMeasurable fun x : Fin (n + 1) → ℝ => ∫ t, H (Function.update x m t) ∂μ₁ :=
-  StronglyMeasurable.integral_prod_right'
-    (f := fun p : (Fin (n + 1) → ℝ) × ℝ => H (Function.update p.1 m p.2))
-    (hH.comp measurable_update').stronglyMeasurable
-
-/-- Fubini in the direction `m` for a bounded measurable function on the cube. -/
-private theorem integral_lineIntegral {n : ℕ} (m : Fin (n + 1)) {G : (Fin (n + 1) → ℝ) → ℝ}
-    (hG : Measurable G) {C : ℝ} (hC : ∀ x, |G x| ≤ C) :
-    ∫ x, (∫ t, G (Function.update x m t) ∂μ₁) ∂(Measure.pi fun _ => μ₁) =
-      ∫ x, G x ∂(Measure.pi fun _ => μ₁) := by
-  set K : (Fin n → ℝ) → ℝ := fun y => ∫ t, G (Fin.insertNth m t y) ∂μ₁ with hK
-  have hKm : StronglyMeasurable K :=
-    StronglyMeasurable.integral_prod_right'
-      (f := fun p : (Fin n → ℝ) × ℝ => G (Fin.insertNth m p.2 p.1))
-      (hG.comp ((MeasurableEquiv.piFinSuccAbove (fun _ => ℝ) m).symm.measurable.comp
-        measurable_swap)).stronglyMeasurable
-  have h1 : (fun x : Fin (n + 1) → ℝ => ∫ t, G (Function.update x m t) ∂μ₁) =
-      fun x => K (Fin.removeNth m x) := by
-    funext x
-    simp only [hK, Fin.insertNth_removeNth]
-  rw [h1, integral_comp_removeNth m hKm.aestronglyMeasurable]
-  have hmp := measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => μ₁) m
-  have h2 := hmp.integral_comp'
-    (fun p => G ((MeasurableEquiv.piFinSuccAbove (fun _ => ℝ) m).symm p))
-  simp only [MeasurableEquiv.symm_apply_apply] at h2
-  rw [h2, integral_prod_symm]
-  · rfl
-  · refine Integrable.of_bound ((hG.comp (MeasurableEquiv.measurable _)).aestronglyMeasurable) C
-      (ae_of_all _ fun p => ?_)
-    simpa [Real.norm_eq_abs] using hC _
-
-/-! ### `J_k^{(m)} ≤ I_k`, so the ratios defining `M_k` are bounded -/
-
-/-- For `f` bounded and measurable, `(∫₀¹ f)² ≤ ∫₀¹ f²`. -/
-private theorem sq_integral_le {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ t, |f t| ≤ C) :
-    (∫ t, f t ∂μ₁) ^ 2 ≤ ∫ t, f t ^ 2 ∂μ₁ := by
-  have hfi : Integrable f μ₁ := Integrable.of_bound hf.aestronglyMeasurable C
-    (ae_of_all _ fun t => by simpa [Real.norm_eq_abs] using hC t)
-  have hgi : Integrable ((fun x : ℝ => x ^ 2) ∘ f) μ₁ := Integrable.of_bound
-    (hf.pow_const 2).aestronglyMeasurable (C ^ 2) (ae_of_all _ fun t => by
-      simp only [Function.comp, Real.norm_eq_abs, abs_pow]
-      exact pow_le_pow_left₀ (abs_nonneg _) (hC t) 2)
-  exact (even_two.convexOn_pow : ConvexOn ℝ univ fun x : ℝ => x ^ 2).map_integral_le
-    (continuous_pow 2).continuousOn isClosed_univ (ae_of_all _ fun _ => mem_univ _) hfi hgi
-
-private theorem intervalIntegral_eq_μ₁ (f : ℝ → ℝ) :
-    ∫ t in (0 : ℝ)..1, f t = ∫ t, f t ∂μ₁ := by
-  rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc]
-
-private theorem maynardJ_eq {n : ℕ} (m : Fin (n + 1)) (F : (Fin (n + 1) → ℝ) → ℝ) :
-    maynardJ (n + 1) m F =
-      ∫ x, (∫ t, F (Function.update x m t) ∂μ₁) ^ 2 ∂(Measure.pi fun _ => μ₁) := by
-  unfold maynardJ
-  simp_rw [intervalIntegral_eq_μ₁]
-  rw [restrict_Icc_eq_pi]
-
-private theorem maynardI_eq (N : ℕ) (F : (Fin N → ℝ) → ℝ) :
-    maynardI N F = ∫ x, F x ^ 2 ∂(Measure.pi fun _ => μ₁) := by
-  unfold maynardI
-  rw [restrict_Icc_eq_pi]
-
-/-- **`J_k^{(m)}(F) ≤ I_k(F)`** for bounded measurable `F` (Cauchy–Schwarz in the `m`-th
-coordinate, then Fubini). -/
-private theorem maynardJ_le_maynardI {n : ℕ} (m : Fin (n + 1)) {F : (Fin (n + 1) → ℝ) → ℝ}
-    (hF : Measurable F) {C : ℝ} (hC : ∀ x, |F x| ≤ C) :
-    maynardJ (n + 1) m F ≤ maynardI (n + 1) F := by
-  rw [maynardJ_eq, maynardI_eq]
-  have hC2 : ∀ x, |F x ^ 2| ≤ C ^ 2 := fun x => by
-    rw [abs_pow]
-    exact pow_le_pow_left₀ (abs_nonneg _) (hC x) 2
-  rw [← integral_lineIntegral m (hF.pow_const 2) hC2]
-  refine integral_mono_of_nonneg (ae_of_all _ fun x => sq_nonneg _) ?_ (ae_of_all _ fun x => ?_)
-  · refine Integrable.of_bound
-      (stronglyMeasurable_lineIntegral m (hF.pow_const 2)).aestronglyMeasurable (C ^ 2)
-      (ae_of_all _ fun x => ?_)
-    have h := norm_integral_le_of_norm_le_const (μ := μ₁)
-      (f := fun t => F (Function.update x m t) ^ 2) (C := C ^ 2)
-      (ae_of_all _ fun t => by simpa [Real.norm_eq_abs] using hC2 _)
-    simpa using h
-  · exact sq_integral_le (hF.comp (measurable_update x)) (fun t => hC _)
-
 private theorem abs_sqrt_maynardJ_sub_le {n : ℕ} (m : Fin (n + 1))
     {f g : (Fin (n + 1) → ℝ) → ℝ} (hf : BM f) (hg : BM g) :
     |Real.sqrt (maynardJ (n + 1) m f) - Real.sqrt (maynardJ (n + 1) m g)| ≤
@@ -263,7 +152,8 @@ private theorem abs_sqrt_maynardJ_sub_le {n : ℕ} (m : Fin (n + 1))
   refine (abs_sqrt_maynardI_sub_le (bm_lineAvg m hf) (bm_lineAvg m hg)).trans ?_
   rw [← lineAvg_sub m hf hg, ← maynardJ_eq_maynardI_lineAvg]
   obtain ⟨hm, C, hC⟩ := bm_sub hf hg
-  exact Real.sqrt_le_sqrt (maynardJ_le_maynardI m hm hC)
+  exact Real.sqrt_le_sqrt
+    (MathlibExt.NumberTheory.MaynardVariationalBounds.maynardJ_le_maynardI m hm hC)
 
 private theorem tendsto_of_abs_sqrt_sub_le {a : ℕ → ℝ} {b : ℝ} {e : ℕ → ℝ}
     (ha : ∀ n, 0 ≤ a n) (hb : 0 ≤ b) (h : ∀ n, |Real.sqrt (a n) - Real.sqrt b| ≤ e n)
@@ -540,10 +430,10 @@ support in the interior of `R_k` are `L²`-dense among profiles vanishing off `R
 boundary of the convex set `R_k` is Lebesgue-null and mollification converges almost everywhere
 (Lebesgue's differentiation theorem).
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Proposition 4.2 (a Riemann-integrable `F₀` is replaced by a smooth
-`F₁` whose ratio is almost as large); the argument above, for the bounded measurable profiles of
-`maynardM`, is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Proposition
+4.2)][maynard2015smallgaps], where a Riemann-integrable `F₀` is replaced by a smooth `F₁` whose
+ratio is almost as large; the argument above, for the bounded measurable profiles of `maynardM`,
+is derived here. -/
 theorem exists_isSmoothMaynardProfile_lt_maynardRatio (k : ℕ) (r : ℝ)
     (hr : r < MathlibExt.NumberTheory.GPYMaynard.maynardM k) :
     ∃ F : (Fin k → ℝ) → ℝ, MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile k F ∧

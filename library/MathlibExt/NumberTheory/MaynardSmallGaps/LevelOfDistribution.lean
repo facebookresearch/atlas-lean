@@ -28,10 +28,12 @@ cancel in the discrepancy, so $|\Delta(\Lambda_x; a \bmod q)| \le 4 E^{\ast\ast}
 over $q \le Q(x) \le \sqrt{y_1} / (\log y_1)^{A + 5}$ bounds the averaged discrepancy by four
 times the Bombieri–Vinogradov sum at $y_1$.
 
-Sources: E. Bombieri, *On the large sieve*, Mathematika 12 (1965), 201-225; D. H. J. Polymath,
-*Variants of the Selberg sieve, and bounded intervals containing many primes*,
-arXiv:1407.4897v1, Claim 2.2 (the estimate $\mathrm{EH}[\vartheta]$) and Theorem 2.3 (the
-Bombieri–Vinogradov theorem, giving $\mathrm{EH}[\vartheta]$ for $0 < \vartheta < 1/2$).
+## References
+
+* [E. Bombieri, *On the large sieve*][bombieri1965largesieve]
+* [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many
+  primes* (Claim 2.2, Theorem 2.3)][polymath2014variants]: the estimate $\mathrm{EH}[\vartheta]$,
+  and the Bombieri–Vinogradov theorem giving it for $0 < \vartheta < 1/2$.
 -/
 
 @[expose] public section
@@ -242,9 +244,9 @@ $$\sum_{1 \le q \le Q(x)} \max_{(a, q) = 1} |\Delta(\Lambda_x; a \bmod q)| \le
 for all sufficiently large $x$, where $\Lambda_x$ is the von Mangoldt function restricted to
 $x \le n \le 2x$.
 
-Source: D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many
-primes*, arXiv:1407.4897v1, Claim 2.2 (the estimate) and Theorem 2.3 (the Bombieri–Vinogradov
-theorem gives it for every $0 < \theta < 1/2$). -/
+Source: [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing
+many primes* (Claim 2.2, Theorem 2.3)][polymath2014variants]: the estimate, and the
+Bombieri–Vinogradov theorem giving it for every $0 < \theta < 1/2$. -/
 theorem elliottHalberstamAt_of_bombieriVinogradovBound
     (h : MetaMathlibExt.NumberTheory.PrimeCounting.BombieriVinogradovBound) :
     ∀ θ : ℝ, 0 < θ → θ < 1 / 2 → WantedExt.NumberTheory.Polymath8b.ElliottHalberstamAt θ := by

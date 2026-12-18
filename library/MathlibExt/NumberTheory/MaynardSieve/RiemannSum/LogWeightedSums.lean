@@ -45,9 +45,12 @@ evaluated at `log u / L` into integrals:
 The `k`-dimensional estimate is proved by induction on `k`, applying the one-dimensional bound
 in the last coordinate and Fubini's theorem on the box `[0, T]^k`.
 
-Source: derived here. These estimates take the place of J. Maynard, *Small gaps between primes*,
-Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Lemma 6.1, which Maynard applies once in
+These estimates, derived here, take the place of Maynard's Lemma 6.1, which he applies once in
 each variable to evaluate the sums (6.6), (6.10) and (6.18).
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Lemma 6.1, (6.6), (6.10), (6.18))][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -103,8 +106,9 @@ $$\Bigl|\sum_{1 \le u \le e^{TL}} a_u\, G\Bigl(\frac{\log u}{L}\Bigr)
 The proof writes `G(log u / L) = -∫_{log u / L}^T G'`, exchanges the sum and the integral to get
 `-∫₀ᵀ G'(t) A(e^{L t}) dt`, replaces `A(e^{L t})` by `c L t` and integrates by parts.
 
-Source: derived here; it plays the role of the applications of Lemma 6.1 in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Section 6. -/
+Source: derived here; it plays the role of the applications of
+[J. Maynard, *Small gaps between primes* (Lemma 6.1)][maynard2015smallgaps] in Section 6 of that
+paper. -/
 theorem abs_sum_mul_log_div_sub_integral_le {a : ℕ → ℝ} {c L T E : ℝ} (hL : 0 < L)
     (hT : 0 ≤ T)
     (hA : ∀ x : ℝ, 1 ≤ x → x ≤ Real.exp (T * L) →
@@ -520,8 +524,9 @@ $$\Bigl|\sum_{u \in [1, e^{TL}]^k} \Bigl(\prod_i a_{u_i}\Bigr)
   G\Bigl(\frac{\log u_1}{L}, \dots, \frac{\log u_k}{L}\Bigr)
   - (cL)^k \int_{[0,T]^k} G\Bigr| \le K E (cL + E)^{k-1}.$$
 
-Source: derived here; it plays the role of the applications of Lemma 6.1 in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Section 6. -/
+Source: derived here; it plays the role of the applications of
+[J. Maynard, *Small gaps between primes* (Lemma 6.1)][maynard2015smallgaps] in Section 6 of that
+paper. -/
 private theorem exists_abs_sum_prod_mul_sub_integral_le (k : ℕ) {T : ℝ} (hT : 0 ≤ T)
     {G : (Fin k → ℝ) → ℝ} (hG : ContDiff ℝ 1 G) (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0) :
     ∃ K, 0 ≤ K ∧ ∀ (a : ℕ → ℝ) (c L E : ℝ), (∀ n, 0 ≤ a n) → 0 ≤ c → 0 < L →
@@ -538,8 +543,9 @@ private theorem exists_abs_sum_prod_mul_sub_integral_le (k : ℕ) {T : ℝ} (hT 
 /-- The bound of `exists_abs_sum_prod_mul_sub_integral_le` in the weaker form
 `K E (c L + E + 1)^{k-1}`, for `E ≥ 0`.
 
-Source: derived here; it plays the role of the applications of Lemma 6.1 in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Section 6. -/
+Source: derived here; it plays the role of the applications of
+[J. Maynard, *Small gaps between primes* (Lemma 6.1)][maynard2015smallgaps] in Section 6 of that
+paper. -/
 private theorem exists_abs_sum_prod_mul_sub_integral_le_add_one (k : ℕ) {T : ℝ} (hT : 0 ≤ T)
     {G : (Fin k → ℝ) → ℝ} (hG : ContDiff ℝ 1 G) (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0) :
     ∃ K, ∀ (a : ℕ → ℝ) (c L E : ℝ), (∀ n, 0 ≤ a n) → 0 ≤ c → 0 < L → 0 ≤ E →
@@ -556,15 +562,17 @@ private theorem exists_abs_sum_prod_mul_sub_integral_le_add_one (k : ℕ) {T : �
     (mul_nonneg hK hE)
 
 /-- **Limit form of partial summation in `k` variables.** Let `T ≥ 0` and let `G : ℝᵏ → ℝ` be
-`C¹` with `G x = 0` whenever some coordinate `x i ≥ T`. Let `a N : ℕ → ℝ` be nonnegative,
-`c N > 0`, `L N > 0`, and suppose `|∑_{u = 1}^{⌊x⌋} a N u - c N log x| ≤ E N` for
-`1 ≤ x ≤ e^{T L N}`. If `E N / (c N L N) → 0`, then
-$$\frac{1}{(c_N L_N)^k} \sum_{u \in [1, e^{T L_N}]^k} \Bigl(\prod_i a_N(u_i)\Bigr)
+`C¹` with `G x = 0` whenever some coordinate `x i ≥ T`. For every `N` let `a N : ℕ → ℝ` be
+nonnegative, `c N > 0` and `L N > 0`, and suppose the uniform partial-sum estimate
+`|∑_{u = 1}^{⌊x⌋} a N u - c N log x| ≤ E N` for all `1 ≤ x ≤ e^{T L N}`. If
+`E N / (c N L N) → 0`, then, with `u` running over `{1, …, ⌊e^{T L_N}⌋}^k`,
+$$\frac{1}{(c_N L_N)^k} \sum_{u} \Bigl(\prod_i a_N(u_i)\Bigr)
   G\Bigl(\frac{\log u_1}{L_N}, \dots, \frac{\log u_k}{L_N}\Bigr)
   \longrightarrow \int_{[0,T]^k} G.$$
 
-Source: derived here; it plays the role of the applications of Lemma 6.1 in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Section 6. -/
+Source: derived here; it plays the role of the applications of
+[J. Maynard, *Small gaps between primes* (Lemma 6.1)][maynard2015smallgaps] in Section 6 of that
+paper. -/
 theorem tendsto_sum_prod_mul_div_pow (k : ℕ) {T : ℝ} (hT : 0 ≤ T)
     {G : (Fin k → ℝ) → ℝ} (hG : ContDiff ℝ 1 G) (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0)
     {a : ℕ → ℕ → ℝ} {c L E : ℕ → ℝ} (ha : ∀ N n, 0 ≤ a N n) (hc : ∀ N, 0 < c N)
@@ -664,13 +672,16 @@ private theorem vanish_comp_equiv {ι : Type*} {n : ℕ} (e : ι ≃ Fin n) {T :
   rintro y ⟨j, hj⟩
   exact hGT _ ⟨e.symm j, by simpa using hj⟩
 
-/-- `exists_abs_sum_prod_mul_sub_integral_le` for coordinates indexed by an arbitrary finite
-type `ι`, with `k = card ι`: there is `K ≥ 0` depending only on `G` and `T` such that the sum of
-`∏ᵢ a (u i) G(log u / L)` over `u ∈ [1, e^{TL}]^ι` differs from `(c L)^{card ι} ∫_{[0,T]^ι} G` by
-at most `K E (c L + E)^{card ι - 1}`.
+/-- `exists_abs_sum_prod_mul_sub_integral_le` for coordinates indexed by a finite type `ι`. Let
+`T ≥ 0` and let `G : ℝ^ι → ℝ` be `C¹` with `G x = 0` whenever some coordinate `x i ≥ T`. There
+is `K ≥ 0`, depending only on `G` and `T`, such that for every nonnegative `a : ℕ → ℝ`, `c ≥ 0`,
+`L > 0` and every `E` with `|∑_{u = 1}^{⌊x⌋} a u - c log x| ≤ E` for `1 ≤ x ≤ e^{T L}`, the sum
+of `∏ᵢ a (u i) G(log u / L)` over `u ∈ {1, …, ⌊e^{TL}⌋}^ι` differs from
+`(c L)^{card ι} ∫_{[0,T]^ι} G` by at most `K E (c L + E)^{card ι - 1}`.
 
-Source: derived here; it plays the role of the applications of Lemma 6.1 in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Section 6. -/
+Source: derived here; it plays the role of the applications of
+[J. Maynard, *Small gaps between primes* (Lemma 6.1)][maynard2015smallgaps] in Section 6 of that
+paper. -/
 private theorem exists_abs_sum_prod_mul_sub_integral_le_of_fintype {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ℝ} (hT : 0 ≤ T) {G : (ι → ℝ) → ℝ} (hG : ContDiff ℝ 1 G)
     (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0) :
@@ -691,12 +702,19 @@ private theorem exists_abs_sum_prod_mul_sub_integral_le_of_fintype {ι : Type*} 
   simp_rw [hprod]
   exact h a c L E ha hc hL hA
 
-/-- `tendsto_sum_prod_mul_div_pow` for coordinates indexed by an arbitrary finite type `ι`: the
-normalized sums `(c N L N)^{-card ι} ∑_{u ∈ [1, e^{T L N}]^ι} ∏ᵢ a N (u i) G(log u / L N)` tend
-to `∫_{[0,T]^ι} G` when `E N / (c N L N) → 0`.
+/-- **Limit form of partial summation over a finite index type.** Let `ι` be a finite type,
+`T ≥ 0`, and let `G : ℝ^ι → ℝ` be `C¹` with `G x = 0` whenever some coordinate `x i ≥ T`. For
+every `N` let `a N : ℕ → ℝ` be nonnegative, `c N > 0` and `L N > 0`, and suppose the uniform
+partial-sum estimate `|∑_{u = 1}^{⌊x⌋} a N u - c N log x| ≤ E N` for all `1 ≤ x ≤ e^{T L N}`.
+If `E N / (c N L N) → 0`, then, with `u` running over `{1, …, ⌊e^{T L_N}⌋}^ι`,
+$$\frac{1}{(c_N L_N)^{|\iota|}} \sum_{u} \Bigl(\prod_{i \in \iota} a_N(u_i)\Bigr)
+  G\Bigl(\Bigl(\frac{\log u_i}{L_N}\Bigr)_{i \in \iota}\Bigr)
+  \longrightarrow \int_{[0,T]^\iota} G.$$
+This is `tendsto_sum_prod_mul_div_pow` with the coordinates indexed by `ι`.
 
-Source: derived here; it plays the role of the applications of Lemma 6.1 in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3), Section 6. -/
+Source: derived here; it plays the role of the applications of
+[J. Maynard, *Small gaps between primes* (Lemma 6.1)][maynard2015smallgaps] in Section 6 of that
+paper. -/
 theorem tendsto_sum_prod_mul_div_pow_of_fintype {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ℝ} (hT : 0 ≤ T) {G : (ι → ℝ) → ℝ} (hG : ContDiff ℝ 1 G)
     (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0)

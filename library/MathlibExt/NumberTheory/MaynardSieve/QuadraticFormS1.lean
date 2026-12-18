@@ -27,15 +27,16 @@ For a smooth Maynard profile `F`, Maynard's choice `y_r = F(log r₁ / L, …, l
 squarefree `r₁ ⋯ r_k` coprime to `W`, and the quadratic form `Q₁` of the sieve weights built
 from it, `Q₁ / ((φ(W)/W) L)^k → I_k(F)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemma 5.1, display (6.3) and Lemma 6.2.
+## References
+
+* [J. Maynard, *Small gaps between primes* (Lemma 5.1, (6.3), Lemma 6.2)][maynard2015smallgaps]
 -/
 
 /-!
 ## Diagonalisation of Maynard's `S₁`
 
-The algebraic part of the proof of Lemma 5.1 of J. Maynard, *Small gaps between primes*
-(arXiv:1311.4600): for a supported family `y` with `|y| ≤ y_max`, the quadratic form
+The algebraic part of the proof of Maynard's Lemma 5.1: for a supported family `y` with
+`|y| ≤ y_max`, the quadratic form
 `∑_{d, e} λ_d λ_e / ∏ᵢ [dᵢ, eᵢ]`, restricted to `(dᵢ, eⱼ) = 1` for `i ≠ j`, equals
 `∑_u y_u² / ∏ᵢ φ(uᵢ)` up to an error at most
 `k² y_max² T^k σ_D σ^{k²}`, where `T = ∑_{u ≤ M, (u, W) = 1} μ(u)²/φ(u)`,
@@ -117,9 +118,9 @@ open Finset Filter Topology MathlibExt.NumberTheory.GPYMaynard
 /-- **Maynard's smooth choice of `y`.** `maynardY k F L M W r = F(log r₁ / L, …, log r_k / L)`
 for `r ∈ [1, M]^k` with `∏ rᵢ` squarefree, coprime to `W` and at most `M`, and `0` otherwise.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), display (6.3), with `L = log R`; the explicit cutoff `∏ rᵢ ≤ M` (Maynard's
-support condition `r < R` from Section 5) is written into the definition here. -/
+Source: [J. Maynard, *Small gaps between primes* (display (6.3))][maynard2015smallgaps], with
+`L = log R`; the explicit cutoff `∏ rᵢ ≤ M` (in place of Maynard's support condition `r < R` of
+Section 5) is written into the definition here. -/
 noncomputable def maynardY (k : ℕ) (F : (Fin k → ℝ) → ℝ) (L : ℝ) (M W : ℕ)
     (r : Fin k → ℕ) : ℝ :=
   if r ∈ sieveBox k M ∧ Squarefree (∏ i, r i) ∧ Nat.Coprime (∏ i, r i) W ∧ ∏ i, r i ≤ M then
@@ -187,8 +188,7 @@ theorem sum_sfWeight_eq (W : ℕ) (f : ℕ → ℝ) (s : Finset ℕ) :
   exact Finset.sum_congr rfl fun u _ => sfWeight_eq W f u
 
 /-- **The diagonal form of `S₁` for Maynard's `y`.** With `M = ⌊e^L⌋`, `∑_u y_u² / ∏ φ(uᵢ) = ∑_{∏ uᵢ
-squarefree, coprime to W} (∏ 1/φ(uᵢ)) F(log u / L)²` (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, proof of Lemma 6.2, display (6.4)). -/
+squarefree, coprime to W} (∏ 1/φ(uᵢ)) F(log u / L)²`, the sum of Maynard's (6.4). -/
 private theorem sum_maynardY_sq_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hFs : ∀ x, F x ≠ 0 → ∑ i, x i < 1) {L : ℝ} (hL : 0 < L) (W : ℕ) :
     ∑ u ∈ sieveBox k ⌊Real.exp L⌋₊, maynardY k F L ⌊Real.exp L⌋₊ W u ^ 2 /
@@ -217,9 +217,9 @@ suppose `(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) / ((φ(W)/W) L) → 0`. With `M
 `y_r = F(log r / L)`, the quadratic form `∑_{d,e} λ_d λ_e / ∏ [dᵢ, eᵢ]` over cross-coprime pairs,
 divided by `((φ(W)/W) L)^k`, tends to `I_k(F)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Lemma 5.1 and Lemma 6.2 (displays (6.4)-(6.9)), stated for the quadratic
-form alone; the hypotheses on `W`, `D` and `L` in this form are derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (Lemma 5.1; Lemma 6.2,
+(6.4)–(6.9))][maynard2015smallgaps], stated here for the quadratic form alone; the hypotheses
+on `W`, `D` and `L` in this form are derived here. -/
 theorem tendsto_sieveQ₁_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile k F) {W D : ℕ → ℕ}
     {L : ℕ → ℝ} (hW : ∀ N, 1 ≤ W N) (hWD : ∀ N p, p.Prime → p ≤ D N → p ∣ W N)

@@ -354,9 +354,22 @@ private theorem maynardI_eq (N : ℕ) (F : (Fin N → ℝ) → ℝ) :
   unfold maynardI
   rw [restrict_Icc_eq_pi]
 
-/-- **`J_k^{(m)}(F) ≤ I_k(F)`** for bounded measurable `F` (Cauchy–Schwarz in the `m`-th
-coordinate, then Fubini). -/
-private theorem maynardJ_le_maynardI {n : ℕ} (m : Fin (n + 1)) {F : (Fin (n + 1) → ℝ) → ℝ}
+end WantedExt.NumberTheory.MaynardVariationalBounds
+
+namespace MathlibExt.NumberTheory.MaynardVariationalBounds
+
+open WantedExt.NumberTheory.MaynardVariationalBounds
+
+attribute [local instance] isProbabilityMeasure_μ₁
+
+/-- **`J_k^{(m)}(F) ≤ I_k(F)` for bounded measurable profiles.** For every `k = n + 1 ≥ 1`, every
+coordinate `m : Fin k` and every measurable `F : ℝᵏ → ℝ` with `|F x| ≤ C` for all `x`, Maynard's
+functionals satisfy `J_k^{(m)}(F) ≤ I_k(F)`: by the Cauchy–Schwarz inequality,
+`(∫₀¹ F dtₘ)² ≤ ∫₀¹ F² dtₘ` along every line in the direction `m`, and Fubini's theorem integrates
+this over the other coordinates of the unit cube.
+
+Source: derived here. -/
+theorem maynardJ_le_maynardI {n : ℕ} (m : Fin (n + 1)) {F : (Fin (n + 1) → ℝ) → ℝ}
     (hF : Measurable F) {C : ℝ} (hC : ∀ x, |F x| ≤ C) :
     maynardJ (n + 1) m F ≤ maynardI (n + 1) F := by
   rw [maynardJ_eq, maynardI_eq]
@@ -373,6 +386,14 @@ private theorem maynardJ_le_maynardI {n : ℕ} (m : Fin (n + 1)) {F : (Fin (n + 
       (ae_of_all _ fun t => by simpa [Real.norm_eq_abs] using hC2 _)
     simpa using h
   · exact sq_integral_le (hF.comp (measurable_update x)) (fun t => hC _)
+
+end MathlibExt.NumberTheory.MaynardVariationalBounds
+
+namespace WantedExt.NumberTheory.MaynardVariationalBounds
+
+open MathlibExt.NumberTheory.MaynardVariationalBounds
+
+attribute [local instance] isProbabilityMeasure_μ₁
 
 private theorem maynardRatio_le {n : ℕ} {F : (Fin (n + 1) → ℝ) → ℝ}
     (hF : IsMaynardProfile (n + 1) F) : maynardRatio (n + 1) F ≤ n + 1 := by
