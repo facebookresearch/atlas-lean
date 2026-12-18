@@ -11,14 +11,15 @@ See also: [`A_cris` inside `B_dR^+`](../../../fontaine-s-crystalline-period-ring
 
 ## Expansion
 
-A good expansion states and links:
+- Establish that $K/K_0$ in the target setup is finite and totally ramified. For a uniformizer $\pi_K$, establish the unique expansions $\sum_{n\ge 0}\pi_K^n[x_n]$ with $x_n\in R$ in the integral tensor ring $W_{\mathcal O_K}(R)=\mathcal O_K\otimes_W W(R)$. Give the formula for $\theta$ on these expansions, show that its kernel is principal, and prove $\bigcap_{n\ge 1}(\ker\theta)^n=0$. The existing algebraic-closure embedding supplies $K\subseteq B_{\mathrm{dR}}^+$; Remark 6.18 gives the localized construction, which must be related to these integral assertions.
+- Prove that the series ring $S_K=W_{\mathcal O_K}(R)[[\xi/p]]$ inside $B_{\mathrm{dR}}^+$ is separated and complete for its intrinsic $p$-adic topology, equivalently its $\pi_K$-adic topology. This requires the ramified analogue of the argument in Lemma 7.2, whose statement concerns $W(R)$.
+- The uncompleted base-change lemma records the inclusion into $W_{\mathcal O_K}(R)[\xi/p]$, and the completion comparison identifies the two inverse limits defining $A_{\mathrm{cris},\mathcal O_K}$. Record that $\mathcal O_K$ is finite free, hence flat, over $W$. Use finite freeness to identify $A_{\mathrm{cris},\mathcal O_K}$ with $\mathcal O_K\otimes_W A_{\mathrm{cris}}$, and relate the polynomial inclusion to the inclusion into $S_K$.
+- Prove injectivity on completion to obtain $A_{\mathrm{cris},\mathcal O_K}\subseteq S_K\subseteq B_{\mathrm{dR},K}^+$, and identify $B_{\mathrm{dR},K}^+$ with $B_{\mathrm{dR}}^+$ compatibly with the coefficient maps. The comparison of the $p$-adic and $\pi_K$-adic inverse limits alone does not imply injectivity.
 
-- $K/K_0$ is totally ramified; with $\pi_K$ a uniformizer, $W_{\mathcal{O}_K}(R) = \mathcal{O}_K \otimes_W W(R)$, its expansions $\sum \pi_K^n [x_n]$, $\theta$ on it with principal kernel, and $\bigcap_n (\ker \theta)^n = 0$ ([The algebraic closure of K inside B_dR^+](../ring-r-and-b-dr/bar-k-in-b-dr-plus.md), Remark 6.18 of Fontaine–Ouyang).
-- The analogue of Lemma 7.2 for $S_K = W_{\mathcal{O}_K}(R)[[\xi/p]] \subset B_{\mathrm{dR}}^+$: it is $p$-adically (equivalently $\pi_K$-adically) separated and complete.
-- Flatness of $\mathcal{O}_K$ over $W$, giving $\mathcal{O}_K \otimes_W A_{\mathrm{cris}}^0 \subset S_K$, and the identification of the completion $A_{\mathrm{cris},\mathcal{O}_K} = \varprojlim_n (\mathcal{O}_K \otimes_W A_{\mathrm{cris}}^0)/\pi_K^n$ with $\mathcal{O}_K \otimes_W A_{\mathrm{cris}}$, $\mathcal{O}_K$ being free of finite rank over $W$.
-- The resulting injection $A_{\mathrm{cris},\mathcal{O}_K} \subset S_K \subset B^+_{\mathrm{dR},K} = B_{\mathrm{dR}}^+$.
+## Proof depends on
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context. Brinon–Conrad state the injectivity of $K \otimes_{K_0} B_{\mathrm{cris}} \to B_{\mathrm{dR}}$ as Theorem 9.1.5 (p. 131), referring for its proof to J.-M. Fontaine, Ann. of Math. (2) 115 (1982), 529–577, Proposition 4.7, and note there that the injectivity proof in Fontaine's Exposé II, §§4.1.2–4.1.3, is incomplete when $e(K) > 1$.
+- [The uncompleted crystalline ring after ramified base change](ramified-divided-power-inclusion.md)
+- [The p-adic and uniformizer-adic crystalline completions agree](ramified-crystalline-completion-topologies.md)
 
 ## Sources
 
