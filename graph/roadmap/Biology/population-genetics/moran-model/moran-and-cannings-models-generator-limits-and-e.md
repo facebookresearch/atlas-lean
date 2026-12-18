@@ -21,6 +21,11 @@ uniformly in $x\in\{0,1/M,\dots,1\}$ for $f\in C^3[0,1]$, because the third- and
 - [Wright–Fisher diffusion limit, generator form](../diffusion-theory/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
 - [Diffusion limit of the Moran fixation probability](tendsto-moran-fixation-diffusion.md)
 
+## Proof depends on
+
+- [Closed form of Kimura's fixation probability](kimura-fixation-half.md)
+- [Inbreeding, variance and eigenvalue effective population sizes](../effective-population-size/effective-population-size-definitions.md)
+
 ## Expansion
 
 An expansion states each part as a page of its own:
