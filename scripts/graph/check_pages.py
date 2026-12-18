@@ -243,6 +243,32 @@ class GitError(RuntimeError):
     """A git command that failed: the check cannot run."""
 
 
+# The bytes of paths that one git command takes on its command line. Linux limits a command's arguments and
+# environment together to 2 MiB (ARG_MAX): a change of tens of thousands of files, such as a move of the libraries,
+# is read in several commands of at most this many bytes of paths each.
+PATH_BYTES = 100_000
+
+
+def batched(paths: tuple[str, ...]) -> list[tuple[str, ...]]:
+    """*paths* in their order, in runs of at most PATH_BYTES bytes (a longer path alone); one empty run when there are
+    none, so that a command without paths still runs, once. Paths that take several runs must be plain: a pathspec
+    with magic (a leading ":") may be an exclusion, which git applies to all of a command's pathspecs, not to its own
+    run, so such paths are refused (GitError) rather than read wrong; in one run they go to git as they are."""
+    runs, run, size = [], [], 0
+    for path in paths:
+        length = len(os.fsencode(path)) + 1
+        if run and size + length > PATH_BYTES:
+            runs.append(tuple(run))
+            run, size = [], 0
+        run.append(path)
+        size += length
+    runs.append(tuple(run))
+    if len(runs) > 1 and any(path.startswith(":") for path in paths):
+        raise GitError(f"{len(paths)} paths take {len(runs)} git commands, and some have pathspec magic (a leading "
+                       "\":\"), which one command alone reads right")
+    return runs
+
+
 class Git:
     """The repository this checkout is, read with git: commits, trees and blobs as data, each blob read once."""
 
@@ -285,13 +311,19 @@ class Git:
         return sha
 
     def tree(self, commit: str, *paths: str) -> dict[str, tuple[str, str, str]]:
-        """Each entry below *paths* in *commit*: its mode, type and object, by path from the repository's root."""
+        """Each entry below *paths* in *commit*: its mode, type and object, by path from the repository's root, in
+        git's order (by path, bytewise) however many commands the paths take (batched)."""
+        runs = batched(paths)
+        records = [record for run in runs
+                   for record in self.run("ls-tree", "-r", "-z", "--full-tree", commit, "--", *run).split(b"\0")
+                   if record]
+        if len(runs) > 1:
+            records.sort(key=lambda record: record.partition(b"\t")[2])
         found = {}
-        for record in self.run("ls-tree", "-r", "-z", "--full-tree", commit, "--", *paths).split(b"\0"):
-            if record:
-                meta, _, raw = record.partition(b"\t")
-                mode, kind, oid = meta.decode("ascii").split(" ")
-                found[os.fsdecode(raw)] = (mode, kind, oid)
+        for record in records:
+            meta, _, raw = record.partition(b"\t")
+            mode, kind, oid = meta.decode("ascii").split(" ")
+            found[os.fsdecode(raw)] = (mode, kind, oid)
         return found
 
     def sizes(self, oids) -> dict[str, int]:
@@ -359,15 +391,16 @@ class Git:
         return found
 
     def grep(self, commit: str, patterns: list[str], *paths: str) -> set[str]:
-        """The files under *paths* at *commit* that hold any of *patterns*, as fixed strings."""
+        """The files under *paths* at *commit* that hold any of *patterns*, as fixed strings, however many commands
+        the paths take (batched)."""
         patterns = [pattern for pattern in dict.fromkeys(patterns) if pattern and "\n" not in pattern]
         if not patterns:
             return set()
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt") as listed:
             listed.write("\n".join(patterns) + "\n")
             listed.flush()
-            output = self.run("grep", "-l", "-z", "-I", "-F", "--no-color", "-f", listed.name, commit, "--", *paths,
-                              ok=(0, 1))
+            output = b"".join(self.run("grep", "-l", "-z", "-I", "-F", "--no-color", "-f", listed.name, commit, "--",
+                                       *run, ok=(0, 1)) for run in batched(paths))
         prefix = f"{commit}:"
         return {name.removeprefix(prefix) for name in (os.fsdecode(raw) for raw in output.split(b"\0")) if name}
 

@@ -16,6 +16,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.NumberTheory.Chebyshev
 public import MathlibExt.NumberTheory.ArithmeticFunction.BalazardBordelles.Tools
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -1251,28 +1252,6 @@ private lemma sum_log_ge (n : ℕ) (hn : 1 ≤ n) :
       push_cast at hmul ⊢
       linarith
 
-private lemma sum_log_le (n : ℕ) (hn : 1 ≤ n) :
-    ∑ m ∈ Finset.Icc 1 n, Real.log m ≤ (n : ℝ) * Real.log n - n + Real.log n + 1 := by
-  induction n with
-  | zero => omega
-  | succ k ih =>
-    rcases eq_or_ne k 0 with rfl | hk0
-    · simp
-    · have hk1 : 1 ≤ k := by omega
-      have ih' := ih hk1
-      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ k + 1)]
-      have hpos : (0 : ℝ) < (k : ℝ) / ((k + 1 : ℕ) : ℝ) := by positivity
-      have hlog := Real.log_le_sub_one_of_pos hpos
-      rw [Real.log_div (by positivity) (by positivity)] at hlog
-      have hk1pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
-      have hmul : ((k + 1 : ℕ) : ℝ) * (Real.log k - Real.log ((k + 1 : ℕ) : ℝ)) ≤ -1 := by
-        have := mul_le_mul_of_nonneg_left hlog hk1pos.le
-        have hrhs : ((k + 1 : ℕ) : ℝ) * ((k : ℝ) / ((k + 1 : ℕ) : ℝ) - 1) = -1 := by
-          push_cast; field_simp; ring
-        linarith
-      push_cast at hmul ⊢
-      linarith
-
 private lemma sum_log_eq_sum_vonMangoldt_mul_div (N : ℕ) :
     ∑ m ∈ Finset.Icc 1 N, Real.log m =
       ∑ k ∈ Finset.Icc 1 N, Λ k * ((N / k : ℕ) : ℝ) := by
@@ -1375,7 +1354,10 @@ private lemma Tsum_le_chebyshev {u : ℝ} (hu : 1 ≤ u) :
     calc (n : ℝ) * (Λ k / (k : ℝ)) - Λ k
         = Λ k * ((n : ℝ) / (k : ℝ) - 1) := by ring
       _ ≤ Λ k * ((n / k : ℕ) : ℝ) := mul_le_mul_of_nonneg_left hdiv_ge hΛ0
-  have hfact := sum_log_le n hn1
+  have hfact : ∑ m ∈ Finset.Icc 1 n, Real.log m ≤
+      (n : ℝ) * Real.log n - n + Real.log n + 1 := by
+    rw [show Finset.Icc 1 n = Finset.Ioc 0 n by ext k; simp; omega]
+    simpa [Nat.floor_natCast] using Real.sum_log_le (by exact_mod_cast hn1 : (1 : ℝ) ≤ n)
   have hpsi := Chebyshev.psi_le (by exact_mod_cast hn1 : (1 : ℝ) ≤ n)
   have hT_div : Tsum u ≤ Real.log n - 1 + (Real.log n + 1) / (n : ℝ) +
       Real.log 4 + 2 * Real.log n / Real.sqrt (n : ℝ) := by
