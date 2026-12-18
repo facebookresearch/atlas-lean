@@ -36,7 +36,7 @@ example : (![1, 0] : Site 2) ∈ box 2 1 :=
 
 -- The three arms of a coarse trifurcation reach the boundary.
 example (ω : ConfigSpace (Sym2 (Site 2))) (L R : ℕ) (hR : 1 ≤ R) (y : Site 2)
-    (h : bc61_IsCoarseTrifurcation ω L y) {a₁ a₂ a₃ : Site 2}
+    {a₁ a₂ a₃ : Site 2}
     (hbox : a₁ ∈ box 2 R ∧ a₂ ∈ box 2 R ∧ a₃ ∈ box 2 R)
     (harm : (cluster 2 (removeSites (bc61_boxAround 2 L y) ω) a₁).Infinite ∧
       (cluster 2 (removeSites (bc61_boxAround 2 L y) ω) a₂).Infinite ∧
@@ -44,7 +44,7 @@ example (ω : ConfigSpace (Sym2 (Site 2))) (L R : ℕ) (hR : 1 ≤ R) (y : Site 
     (∃ z ∈ vertexBoundary 2 R, (bc67_contractedLattice ω L y).Reachable a₁ z) ∧
     (∃ z ∈ vertexBoundary 2 R, (bc67_contractedLattice ω L y).Reachable a₂ z) ∧
     (∃ z ∈ vertexBoundary 2 R, (bc67_contractedLattice ω L y).Reachable a₃ z) :=
-  bc107_three_arms_reach_boundary ω L R hR y h hbox harm
+  bc107_three_arms_reach_boundary ω L R hR y hbox harm
 
 -- One infinite arm reaches the boundary.
 example (ω : ConfigSpace (Sym2 (Site 2))) (L R : ℕ) (hR : 1 ≤ R) (y a : Site 2)

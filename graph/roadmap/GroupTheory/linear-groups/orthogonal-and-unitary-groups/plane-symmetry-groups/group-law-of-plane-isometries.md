@@ -24,4 +24,4 @@ $$
 
 Source: Thomas W. Judson, [*Abstract Algebra: Theory and Applications*](https://judsonbooks.org/aata-files/aata-20260811.pdf), edition dated 4 August 2026, §12.1, p. 153, definition of the Euclidean group, and §12.2, Theorem 12.2.3 and preceding computation, p. 155.
 
-Additional reference: Keith Conrad, [*Isometries of the plane and linear algebra*](https://kconrad.math.uconn.edu/blurbs/grouptheory/isometryR2.pdf), §3, Theorem 3.6, pp. 7–8.
+Additional reference: Keith Conrad, [*Isometries of the plane and linear algebra*](https://kconrad.math.uconn.edu/blurbs/grouptheory/isometryR2.pdf), §3, Theorem 3.6, p. 7, with the proof concluding on p. 8.

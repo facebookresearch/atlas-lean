@@ -246,11 +246,9 @@ theorem sum_riCov_right (i : δ × κ) :
 theorem variance_cellMean [IsFiniteMeasure μ] [Nonempty δ] [Nonempty κ]
     (h : IsRandomIntercept μ Y σb2 σe2) :
     Var[cellMean Y; μ] = trueVar σb2 σe2 (Fintype.card δ) (Fintype.card κ) := by
-  have hm := memLp_sum_div h.memLp ((Fintype.card δ : ℝ) * Fintype.card κ)
   unfold cellMean
-  rw [← covariance_self hm.aemeasurable, covariance_sum_div h.memLp h.memLp]
-  simp_rw [h.cov_eq, sum_riCov_right, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
-    nsmul_eq_mul, trueVar]
+  simp_rw [div_eq_mul_inv, variance_mul_const, variance_fun_sum h.memLp, h.cov_eq,
+    sum_riCov_right, Finset.sum_const, Finset.card_univ, Fintype.card_prod, nsmul_eq_mul, trueVar]
   have hD : (Fintype.card δ : ℝ) ≠ 0 := by positivity
   have hk : (Fintype.card κ : ℝ) ≠ 0 := by positivity
   push_cast
@@ -418,11 +416,9 @@ theorem variance_pseudobulkMean [DecidableEq δ] [DecidableEq κ] [IsFiniteMeasu
     Var[pseudobulkMean Y; μ] = (σb2 + σe2 / Fintype.card κ) / Fintype.card δ ∧
       Var[pseudobulkMean Y; μ] = trueVar σb2 σe2 (Fintype.card δ) (Fintype.card κ) := by
   have h1 : Var[pseudobulkMean Y; μ] = (σb2 + σe2 / Fintype.card κ) / Fintype.card δ := by
-    have hm := memLp_sum_div (memLp_pseudobulk h) (Fintype.card δ : ℝ)
     unfold pseudobulkMean
-    rw [← covariance_self hm.aemeasurable,
-      covariance_sum_div (memLp_pseudobulk h) (memLp_pseudobulk h)]
-    simp_rw [covariance_pseudobulk h, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+    simp_rw [div_eq_mul_inv, variance_mul_const, variance_fun_sum (memLp_pseudobulk h),
+      covariance_pseudobulk h, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
       Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have hD : (Fintype.card δ : ℝ) ≠ 0 := by positivity
     field_simp

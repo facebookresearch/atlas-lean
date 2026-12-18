@@ -106,6 +106,7 @@ noncomputable def activeBCProbOf (pf : Sym2 V -> Real) (q : Real)
     (A : Set (ConfigSpace G.edgeSet)) : Real :=
   activeBCMean G C pf q (A.indicator fun _ => (1 : Real))
 
+omit [DecidableEq V] in
 lemma activeBCWeight_pos {pf : Sym2 V -> Real}
     (hpf : forall e, 0 < pf e) (hpf1 : forall e, pf e < 1)
     {q : Real} (hq : 0 < q) (omega : ConfigSpace G.edgeSet) :

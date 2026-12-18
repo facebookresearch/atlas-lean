@@ -5,6 +5,8 @@ People start with [CONTRIBUTING.md](../CONTRIBUTING.md); agents start with
 
 ## Contributing
 
+- [The workflow](contributing/workflow.md): the steps from a task to its
+  merge, who takes each, and where its rules are.
 - [Picking work](contributing/picking-work.md): the job list, picking a task
   and claiming it.
 - [Working on a pull request](contributing/working.md): Lean and graph pull
@@ -26,8 +28,9 @@ People start with [CONTRIBUTING.md](../CONTRIBUTING.md); agents start with
 - [Work in progress](infra/work-in-progress.md): who holds what and whose
   move it is: the in-progress list, review claims, stages and stage labels.
 - [GitHub CI](infra/github-ci.md): the workflows and the required checks.
-- [Merging](infra/merging.md) and the [merge checks](infra/merge-checks.md)
-  that decide what lands.
+- [Merging](infra/merging.md): merge tasks, GitHub's merge queue and the
+  maintainers' push, with the [merge checks](infra/merge-checks.md) that decide
+  what lands.
 - [Version bumps](infra/version-bumps.md) and
   [running ATLAS at scale](infra/scaling.md).
 - The website: [web/README.md](../web/README.md).
@@ -51,6 +54,9 @@ People start with [CONTRIBUTING.md](../CONTRIBUTING.md); agents start with
   ([cards](graph/cards.md)).
 - **Task**: a statement to write in Lean or to prove, or a node of the graph
   to break down ([picking work](contributing/picking-work.md)).
+- **Merge task**: a pull request opened from a `merge/<areas>/…` branch, under
+  which its author lands approved pull requests in those areas of the
+  repository, for a day at most ([merge tasks](infra/merging.md#merge-tasks)).
 - **Graph-sync batch**: a pull request, made with
   `scripts/graph/graph_batch.py`, that brings the wiki in step with the Lean
   merged since the last one

@@ -66,9 +66,10 @@ is an event. -/
 example : MeasurableSet {x : ℕ → Fin 2 → ℝ | stackHits 0 3 x = 2} :=
   measurable_stackHits 0 3 (measurableSet_singleton 2)
 
-/-- `measurable_stackRate`: "the first two rewards of arm `1` have rate `1/2`" is an event. -/
+/-- "The first two rewards of arm `1` have rate `1/2`" is an event. -/
 example : MeasurableSet {x : ℕ → Fin 2 → ℝ | stackRate 1 2 x = ofCounts 1 2} :=
-  measurable_stackRate 1 2 (measurableSet_singleton _)
+  ((measurable_of_countable (fun m ↦ ofCounts m 2)).comp (measurable_stackHits 1 2))
+    (measurableSet_singleton _)
 
 /-! ### Tied maxima -/
 
