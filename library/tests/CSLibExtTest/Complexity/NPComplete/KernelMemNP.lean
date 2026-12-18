@@ -45,8 +45,8 @@ private abbrev triangle : KernelInstance := (3, [(0, 1), (1, 2), (2, 0)])
 
 -- No vertex set of the directed triangle is a kernel: a kernel holds a vertex `a`, then not the
 -- vertex `b` after it, whose only arc leads to the vertex `c` before `a`, which the kernel cannot
--- hold either. The proof is adapted from the private `cycle3_not_feasible` of
--- `CSLibExtTest/Complexity/NPComplete/KernelDefs.lean`.
+-- hold either. The proof is adapted from the private `cycle3_not_feasible` of the test module
+-- `CSLibExtTest.Complexity.NPComplete.KernelDefs`.
 private theorem triangle_rejected : kernelDec (bitEncode triangle) = false := by
   simp only [kernelDec, bitDecode_bitEncode, decide_eq_false_iff_not, not_and]
   rintro - ⟨S, hind, hdom⟩
