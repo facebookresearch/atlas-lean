@@ -73,11 +73,11 @@ every gene property) and `sidakPValue_mem_Icc` (the Šidák gene p-value lies in
 
 ## References
 
-* A. V. Segrè, DIAGRAM Consortium, MAGIC investigators, L. Groop, V. K. Mootha, M. J. Daly and
+* [A. V. Segrè, DIAGRAM Consortium, MAGIC investigators, L. Groop, V. K. Mootha, M. J. Daly and
   D. Altshuler, *Common Inherited Variation in Mitochondrial Genes Is Not Enriched for
-  Associations with Type 2 Diabetes or Related Glycemic Traits*, PLoS Genetics 6 (2010),
-  e1001058, Results (Table 1) and Materials and Methods, Steps 1–3 and the comparison with
-  analytical corrections (Eqs. (1)–(5)).
+  Associations with Type 2 Diabetes or Related Glycemic Traits* (Results, Table 1; Materials and
+  Methods, Steps 1–3 and the comparison to analytical gene score correction methods,
+  Eqs. (1)–(5))][segre2010mitochondrial].
 -/
 
 @[expose] public section
@@ -89,7 +89,7 @@ open Cslib.MachineLearning.LeastSquares MathlibExt.Probability.Statistics.Multip
 
 variable {S G C R : Type*}
 
-open Classical in
+open scoped Classical in
 /-- **SNPs in the extended boundaries of a gene.** Let $\mathcal S$ be a finite set of SNPs, SNP
 $i$ lying on chromosome $\kappa_i$ at the real position $x_i$, and let gene $g$ lie on chromosome
 $c_g$, with its most extreme transcription start at position $a_g$ and its most extreme
