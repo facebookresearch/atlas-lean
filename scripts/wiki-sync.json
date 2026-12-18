@@ -117987,6 +117987,8 @@
 "MathlibExt.Combinatorics.SingleSetSumDifferenceExponentWanted.singleSetSumDifferenceExponent": "1401dbbca00493ef",
 "MathlibExt.Combinatorics.SingleSetSumDifferenceExponentWanted.singleSetSumDifferenceExponent_eq_two": "eaad5a2618b3c527",
 "MathlibExt.Combinatorics.SingleSetSumDifferenceExponentWanted.singleSetSumDifferenceExponent_eq_two_holds": "28894f3b6dccbe78",
+"MathlibExt.Combinatorics.SingletonProbeInteractionAtlas.detect": "b2f7adfb277e708e",
+"MathlibExt.Combinatorics.SingletonProbeInteractionAtlas.score": "2201be95eae77b04",
 "MathlibExt.Combinatorics.SixPointsThreeTriplesErdosProblem716Wanted.sixThreeExtremalNumber": "354cfcd831104b72",
 "MathlibExt.Combinatorics.SixPointsThreeTriplesErdosProblem716Wanted.sixThreeExtremalNumberLittleO": "dc8d3b525f8065d5",
 "MathlibExt.Combinatorics.SixPointsThreeTriplesErdosProblem716Wanted.sixThreeExtremalNumberLittleO_holds": "23887f5c3d1c47ab",
