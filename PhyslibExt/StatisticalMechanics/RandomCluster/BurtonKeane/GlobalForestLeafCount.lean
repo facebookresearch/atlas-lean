@@ -113,7 +113,7 @@ lemma bc69_leaf_card_le_boundary_subtype (R : ℕ) {S : Set (Site d)} [Fintype (
   flc2_leaf_card_le_boundary G R (Subtype.val : (↑S : Type) → Site d) hlammap
     (bc69_subtypeVal_injOn _)
 
-lemma bc69_single_edge_degree {V : Type*} [Fintype V] [DecidableEq V] (a b : V) (hab : a ≠ b)
+lemma bc69_single_edge_degree {V : Type*} [Fintype V] (a b : V) (hab : a ≠ b)
     [DecidableRel (SimpleGraph.fromEdgeSet {s(a,b)}).Adj] :
     (SimpleGraph.fromEdgeSet {s(a,b)}).degree a = 1 := by
   refine SimpleGraph.degree_eq_one_iff_existsUnique_adj.mpr
