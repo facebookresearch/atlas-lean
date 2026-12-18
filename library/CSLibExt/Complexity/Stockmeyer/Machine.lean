@@ -54,6 +54,7 @@ def finalEstimate (p : Polynomial ℕ) (a : List Bool × List (List Bool × Bool
       (List.range (100 * (decodeD a.1 : List Bool × List Bool × List Bool).2.2.length ^ 2 + 1))
       k (a.2.map Prod.snd))
 
+/-- **The query function of the approximate counter is polynomial-time.** -/
 theorem isPolyTime_nextQuery : IsPolyTime nextQuery := by
   have h : IsPolyTime fun a : List Bool × List (List Bool × Bool) => (a.1, a.2.length) := by
     fun_prop
@@ -63,6 +64,8 @@ section poly
 
 variable {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
 
+/-- **Counts of positive answers are polynomial-time.** The count at level $k(a)$ over the list
+$L(a)$ and the answers $b(a)$ is polynomial-time when $L$, $k$ and $b$ are. -/
 @[fun_prop]
 theorem isPolyTime_levelCount {L : α → List ℕ} {k : α → ℕ} {ans : α → List Bool}
     (hL : IsPolyTime L) (hk : IsPolyTime k) (hans : IsPolyTime ans) :
@@ -86,6 +89,7 @@ private theorem pick_fst_le (T m : ℕ) (t : ℕ → ℕ) : (pick T m t).1 ≤ m
     have := List.mem_range.1 hk
     omega
 
+/-- **The output function of the approximate counter is polynomial-time.** -/
 theorem isPolyTime_finalEstimate (p : Polynomial ℕ) : IsPolyTime (finalEstimate p) := by
   have d : IsPolyTime (decodeD (α := List Bool × List Bool × List Bool)) :=
     PolyDecode.isPolyTime_decodeD

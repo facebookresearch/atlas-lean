@@ -63,7 +63,7 @@ noncomputable def oracle (p : Polynomial ℕ) (R : List Bool × List Bool → Bo
   @decide (∃ w : List Bool, w.length ≤ (witnessBound p).eval q.length ∧
     verifier p R (q, w) = true) (Classical.propDecidable _)
 
-theorem isPolyTime_verifier (p : Polynomial ℕ) {R : List Bool × List Bool → Bool}
+private theorem isPolyTime_verifier (p : Polynomial ℕ) {R : List Bool × List Bool → Bool}
     (hR : IsPolyTime R) : IsPolyTime (verifier p R) := by
   have d1 : IsPolyTime (decodeD (α := List Bool × ℕ)) := PolyDecode.isPolyTime_decodeD
   have d2 : IsPolyTime (decodeD (α := List Bool × List Bool × List Bool)) :=
@@ -96,6 +96,9 @@ private theorem listOk_shape {R : List Bool × List Bool → Bool} {x rl : List 
   simp only [listOk, witnessOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
   exact ⟨h.1, fun w hw => (h.2 w hw).1.1.1⟩
 
+/-- **Length of a query of the approximate counter.** The query encoding the pair $(s, i)$, where
+$s$ encodes $(x, r, w)$, has length $6(6|x| + 6|r| + 3|w| + 2) + 1 + \lvert i \rvert_2$, where
+$\lvert i \rvert_2$ is the number of binary digits of $i$. -/
 theorem length_query (x rl prec : List Bool) (i : ℕ) :
     (bitEncode (bitEncode (x, rl, prec), i)).length =
       2 * (3 * (6 * x.length + 6 * rl.length + 3 * prec.length + 2)) + 1 + i.size := by

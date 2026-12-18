@@ -14,7 +14,7 @@ import CSLibExt.Complexity.Stockmeyer.Machine
 open Cslib.Complexity.Classes MetaMathlibExt.ComplexityTheory
 open MetaMathlibExt.Complexity.Stockmeyer
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.Stockmeyer.Tests
+namespace MetaMathlibExt.Complexity.KeyTheorems.Stockmeyer
 
 -- With no level at or below the threshold, the estimate is zero.
 example : estimateOf 0 0 (fun _ => 1) = 0 := by decide
@@ -46,4 +46,4 @@ example (f : List Bool → ℕ) (hf : f ∈ SharpP) :
           2 * 2 ^ (pRand.eval (x.length + prec.length)) :=
   stockmeyer_approximate_counting f hf
 
-end MetaMathlibExt.Complexity.KeyTheorems.Stockmeyer.Tests
+end MetaMathlibExt.Complexity.KeyTheorems.Stockmeyer

@@ -33,9 +33,9 @@ two hashes independent. Hence the bucket size has mean `|S| / 2^k` and variance 
 far from the mean. Probabilities are stated as counts over all `2^(m^2 + m)` pairs.
 
 `MathlibExt.Complexity.AffineHash` defines the same affine hash over `ZMod 2`, with matrices and
-vectors, and proves its pairwise independence. This file keeps a Boolean encoding of the hash, as
-a fold of `xor` over the columns, because the downstream statements that use these buckets fix
-that encoding.
+vectors, and proves its pairwise independence. This file writes the hash on Booleans, as a fold
+of `xor` over the columns, because the oracle of Stockmeyer's approximate counter computes hashes
+on bit lists in its polynomial-time checks.
 
 ## Main definitions
 
