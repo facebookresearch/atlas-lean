@@ -13,7 +13,7 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 - [Exactly the evil triangles have negative charge before Step 4](blue-arrangement-charge-before-step-four.md)
 - [Nonnegative quadrangle charges after Step 2](nonnegative-charge-on-blue-quadrangles.md), for the exact charge remaining on quadrangles with no red diagonals.
 - [Helping pairs and evil pairs in the blue arrangement](helping-and-evil-pairs.md)
-- [Failed Fano duality from a blue quadrangle with opposite triangular neighbours](../failed-fano-from-opposite-triangle-neighbours.md)
+- [The failed Fano dual from a blue quadrangle between two triangles](../failed-fano-dual-from-a-blue-quadrangle.md)
 - [Levi's three-triangle bound for a projective line](../triangles-in-arrangements-of-projective-lines/levi-three-triangles-along-a-line.md)
 
 ## Expansion

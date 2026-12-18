@@ -10,7 +10,7 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 ## Proof depends on
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
-- [Failed Fano duality from a blue quadrangle with opposite triangular neighbours](failed-fano-from-opposite-triangle-neighbours.md)
+- [The failed Fano dual from a blue quadrangle between two triangles](failed-fano-dual-from-a-blue-quadrangle.md)
 
 ## Expansion
 
