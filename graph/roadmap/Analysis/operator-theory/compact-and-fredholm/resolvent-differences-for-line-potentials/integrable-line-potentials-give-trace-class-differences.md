@@ -12,12 +12,18 @@ Let $q\in L^1(\mathbb R)$ be real. Let $H_q$ be the form sum of $-d^2/dx^2$ and 
 
 ## Proof depends on
 
+
 - [Operators determined by square-integrable kernels](../../integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
 - [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): multiplying a trace-class difference on the left and right by bounded factors preserves trace class.
+- [Diagonal Hilbert–Schmidt test for the free line resolvent](free-line-hilbert-schmidt-test.md)
+- [Bounded composition preserves the Hilbert–Schmidt class](hilbert-schmidt-bounded-composition.md)
+- [Adjoint of a Hilbert–Schmidt operator](../hilbert-schmidt-operators/adjoint-hs-operator.md)
+- [A product of two Hilbert–Schmidt operators is trace class](hilbert-schmidt-product-is-trace-class.md)
+- [Bounded-factor identity for changing the resolvent point](resolvent-difference-change-of-point.md)
 
 ## Expansion
 
-Attach the diagonal Hilbert–Schmidt test at a nonreal point ((9.32), (9.35), pp. 227, 229), the trace-class implication of Lemma 6.29 (p. 178), and the change of resolvent point using the bounded-factor identity in the proof of Lemma 6.21 (p. 172).
+Complete the form-sum part of the trace-class implication in Lemma 6.29 (p. 178). Specify the unbounded spectral-calculus factors, including $|B|^{1/2}$, $\operatorname{sgn}(B)$, and $(A-\gamma I)^{1/2}$ for a self-adjoint perturbation $B$ and an operator $A$ bounded below by $\gamma I$. Verify the relative form bound less than one for multiplication by $q$, justify the closed form sum and its representing operator by KLMN and closed-form representation, and justify the bounded form factors by Lemma 6.28. Use the form-sum resolvent formula in Theorem 6.25, equation (6.44), at a sufficiently negative real common resolvent point $w$ to establish the factorization $R_C(w)-R_A(w)=-K^*MK$, where $C$ is the operator of the form sum and $K=|B|^{1/2}R_A(w)$; justify the bounded inverse in the middle factor $M$. Carry the Hilbert–Schmidt property of the free resolvent multiplied by $|q|^{1/2}$ from the nonreal test point to $w$ using the first resolvent identity and stability under bounded right multiplication.
 
 ## Sources
 
