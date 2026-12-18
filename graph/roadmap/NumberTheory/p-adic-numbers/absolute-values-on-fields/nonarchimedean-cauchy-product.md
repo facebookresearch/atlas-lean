@@ -21,4 +21,4 @@ $$
 
 ## Sources
 
-- Keith Conrad, 2025, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf>, Section 2, Corollary 2.11, pp. 7–8.
+- Keith Conrad, 2025, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf> (PDF SHA-256 `2b6789abb4b3e5b762b493fbf59a667bd0173f6212556098b3a6c76f9ef10e5d`), Section 2, Corollary 2.11, pp. 7–8.

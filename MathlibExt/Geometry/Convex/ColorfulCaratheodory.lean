@@ -88,8 +88,7 @@ theorem colorful_caratheodory_finrank
   have hsumU : ∑ i ∈ Finset.univ, w i = 1 := hsum
   have hrflU : ∑ i ∈ Finset.univ, w i • z i = x T := hrfl
   have swap : ∀ (l : Fin m) (u : V) (hu : u ∈ S l) (hle : inner ℝ (x T) u ≤ 0),
-      Set.range z ⊆ Set.range (fun i => ((Function.update T l ⟨u, hu⟩ i : V))) →
-        False := by
+      (∀ k, ∃ j, j ≠ l ∧ ((T j : V)) = z k) → False := by
     intro l u hu hle hsub
     have hxT' : x T ∈ convexHull ℝ (Set.range fun i => ((Function.update T l ⟨u, hu⟩ i : V))) := by
       rw [← hrfl]
@@ -98,9 +97,11 @@ theorem colorful_caratheodory_finrank
         exact le_of_lt (hpos i)
       · exact hsum
       · intro i _
-        obtain ⟨k, hk⟩ := hsub (Set.mem_range_self i)
-        rw [← hk]
-        exact subset_convexHull ℝ _ (Set.mem_range_self k)
+        obtain ⟨j, hjl, hj⟩ := hsub i
+        apply subset_convexHull ℝ _
+        refine ⟨j, ?_⟩
+        change ((Function.update T l ⟨u, hu⟩ j : ↥(S j)) : V) = z i
+        rw [Function.update_of_ne hjl, hj]
     have hu' : u ∈ convexHull ℝ (Set.range fun i => ((Function.update T l ⟨u, hu⟩ i : V))) := by
       apply subset_convexHull ℝ _
       exact ⟨l, by simp⟩
@@ -269,38 +270,22 @@ theorem colorful_caratheodory_finrank
       obtain ⟨u, hu, hle⟩ := findswap a
       exfalso
       apply swap a u hu hle
-      intro v hv
-      obtain ⟨k, hk⟩ := hv
+      intro k
       obtain ⟨j, hj⟩ := hrange (Set.mem_range_self k)
-      have hj' : ((T j : V)) = z k := hj
       by_cases hja : j = a
-      · refine ⟨b, ?_⟩
-        have hab2 : ((T b : V)) = ((T a : V)) := hab.symm
-        rw [hja] at hj'
-        change ((Function.update T a ⟨u, hu⟩ b : ↥(S b)) : V) = v
-        rw [Function.update_of_ne (Ne.symm hne2), hab2, hj', hk]
-      · refine ⟨j, ?_⟩
-        change ((Function.update T a ⟨u, hu⟩ j : ↥(S j)) : V) = v
-        rw [Function.update_of_ne hja, hj']
-        exact hk
+      · subst hja
+        exact ⟨b, Ne.symm hne2, hab.symm.trans hj⟩
+      · exact ⟨j, hja, hj⟩
   · push Not at hfull
     obtain ⟨l, hl⟩ := hfull
     obtain ⟨u, hu, hle⟩ := findswap l
     exfalso
     apply swap l u hu hle
-    intro v hv
-    obtain ⟨k, hk⟩ := hv
+    intro k
     obtain ⟨j, hj⟩ := hrange (Set.mem_range_self k)
-    have hj' : ((T j : V)) = z k := hj
-    by_cases hjl : j = l
-    · exfalso
-      apply hl
-      rw [hjl] at hj'
-      exact ⟨k, hj'.symm⟩
-    · refine ⟨j, ?_⟩
-      change ((Function.update T l ⟨u, hu⟩ j : ↥(S j)) : V) = v
-      rw [Function.update_of_ne hjl, hj']
-      exact hk
+    refine ⟨j, ?_, hj⟩
+    rintro rfl
+    exact hl ⟨k, hj.symm⟩
 
 /--
 **Colorful Carathéodory theorem for finite sets.** Let $d \ge 0$ and let $S_0, \dots, S_d$ be
