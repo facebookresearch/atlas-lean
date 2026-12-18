@@ -18,7 +18,7 @@ $$E_{\mathcal N, \mathcal I}(\mathbf x) = E_{\mathcal N}(\mathbf x) + \sum_{i \i
 
 ## Remarks
 
-The source's claims beyond the statement above. Jonke, Habenschuss and Maass (2016), Section 2.1: "If there is a sufficient amount of noise in the network, caused for example by the stochastic firing of neurons according to Equation (1), the distribution of these network states converges exponentially fast from any initial state to a unique stationary (equilibrium) distribution p(x) of network states (Habenschuss et al., 2013)."
+The source's claims beyond the statement above. Jonke, Habenschuss and Maass (2016), Section 2.1: in a sufficiently noisy network, for example one whose neurons fire stochastically as in Equation (1), the network-state distribution converges at an exponential rate, from every initial state, to a single stationary (equilibrium) distribution p(x) over the states of the network (Habenschuss et al., 2013).
 
 ## Expansion
 

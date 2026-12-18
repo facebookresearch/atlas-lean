@@ -335,21 +335,13 @@ private theorem nonempty_equiv_range_of_isCompl_ker {M N : Type*} [AddCommGroup 
     (hR : ∀ g, LinearMap.range φ ≤ (LinearMap.range φ).comap (σ g)) :
     Nonempty ((ρ.subrepresentation C hC).Equiv (σ.subrepresentation (LinearMap.range φ) hR)) := by
   let ψ : C →ₗ[k] LinearMap.range φ := (φ ∘ₗ C.subtype).codRestrict _ (fun c => ⟨c, rfl⟩)
-  have hinj : Function.Injective ψ := by
-    intro x y hxy
-    have h : φ (x : M) = φ (y : M) := congrArg Subtype.val hxy
-    have hk : (x : M) - (y : M) ∈ LinearMap.ker φ := by rw [LinearMap.mem_ker, map_sub, h, sub_self]
-    have hC' : (x : M) - (y : M) ∈ C := C.sub_mem x.2 y.2
-    have hmem : (x : M) - (y : M) ∈ LinearMap.ker φ ⊓ C := ⟨hk, hC'⟩
-    rw [hc.inf_eq_bot] at hmem
-    have h0 : (x : M) - (y : M) = 0 := (Submodule.mem_bot k).1 hmem
-    exact Subtype.ext (sub_eq_zero.1 h0)
+  have hinj : Function.Injective ψ := fun x y hxy =>
+    LinearMap.injective_domRestrict_iff.2 hc.disjoint.symm (congrArg Subtype.val hxy)
   have hsurj : Function.Surjective ψ := by
     rintro ⟨_, m, rfl⟩
-    obtain ⟨⟨a, b⟩, rfl⟩ := (Submodule.prodEquivOfIsCompl _ _ hc).surjective m
-    refine ⟨b, Subtype.ext ?_⟩
-    change φ (b : M) = φ (Submodule.prodEquivOfIsCompl _ _ hc (a, b))
-    rw [Submodule.coe_prodEquivOfIsCompl', map_add, LinearMap.mem_ker.1 a.2, zero_add]
+    obtain ⟨c, hcC, hcm⟩ : φ m ∈ C.map φ :=
+      Submodule.map_eq_range_iff.2 hc.codisjoint.symm ▸ LinearMap.mem_range_self φ m
+    exact ⟨⟨c, hcC⟩, Subtype.ext hcm⟩
   refine ⟨Representation.Equiv.mk (LinearEquiv.ofBijective ψ ⟨hinj, hsurj⟩) fun g => LinearMap.ext
     fun c => Subtype.ext ?_⟩
   exact hφ g (c : M)
@@ -362,22 +354,9 @@ private theorem nonempty_equiv_of_isCompl_ker_of_surjective {M N : Type*} [AddCo
       Function.Surjective φ) :
     Nonempty ((ρ.subrepresentation C hC).Equiv σ) := by
   let ψ : C →ₗ[k] N := φ ∘ₗ C.subtype
-  have hinj : Function.Injective ψ := by
-    intro x y hxy
-    have h : φ (x : M) = φ (y : M) := hxy
-    have hk : (x : M) - (y : M) ∈ LinearMap.ker φ := by rw [LinearMap.mem_ker, map_sub, h, sub_self]
-    have hC' : (x : M) - (y : M) ∈ C := C.sub_mem x.2 y.2
-    have hmem : (x : M) - (y : M) ∈ LinearMap.ker φ ⊓ C := ⟨hk, hC'⟩
-    rw [hc.inf_eq_bot] at hmem
-    have h0 : (x : M) - (y : M) = 0 := (Submodule.mem_bot k).1 hmem
-    exact Subtype.ext (sub_eq_zero.1 h0)
-  have hsurj : Function.Surjective ψ := by
-    intro n
-    obtain ⟨m, rfl⟩ := hs n
-    obtain ⟨⟨a, b⟩, rfl⟩ := (Submodule.prodEquivOfIsCompl _ _ hc).surjective m
-    refine ⟨b, ?_⟩
-    change φ (b : M) = φ (Submodule.prodEquivOfIsCompl _ _ hc (a, b))
-    rw [Submodule.coe_prodEquivOfIsCompl', map_add, LinearMap.mem_ker.1 a.2, zero_add]
+  have hinj : Function.Injective ψ := LinearMap.injective_domRestrict_iff.2 hc.disjoint.symm
+  have hsurj : Function.Surjective ψ :=
+    (LinearMap.surjective_domRestrict_iff hs).2 hc.codisjoint.symm
   refine ⟨Representation.Equiv.mk (LinearEquiv.ofBijective ψ ⟨hinj, hsurj⟩) fun g => LinearMap.ext
     fun c => ?_⟩
   exact hφ g (c : M)
@@ -455,8 +434,6 @@ private theorem main (hG : (Nat.card G).Coprime p) (n : ℕ) : ∀ (A : Type*) [
 
   set T : Submodule ℤ A := Submodule.torsionBy ℤ A (p : ℤ) with hTdef
   set P : Submodule ℤ A := (p : ℤ) • (⊤ : Submodule ℤ A) with hPdef
-  have hp0 : ∀ a : A, p • a ∈ P := fun a => by
-    rw [← natCast_zsmul]; exact Submodule.smul_mem_pointwise_smul _ _ _ Submodule.mem_top
   by_cases htop : P = ⊤
   ·
     have hsurj : Function.Surjective (fun a : A => (p : ℤ) • a) := fun b => by
@@ -502,13 +479,8 @@ private theorem main (hG : (Nat.card G).Coprime p) (n : ℕ) : ∀ (A : Type*) [
       rintro g _ ⟨t, rfl⟩
       exact ⟨ρT g t, hf g t⟩
 
-    have hTp : ∀ t : T, p • t = 0 := fun t => by
-      rw [← natCast_zsmul]
-      exact Subtype.ext ((Submodule.mem_torsionBy_iff (p : ℤ) (t : A)).1 t.2)
-    have hVp : ∀ x : A ⧸ P, p • x = 0 := fun x => by
-      obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective P x
-      rw [← Submodule.mkQ_apply, ← map_nsmul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-      exact hp0 a
+    have hTp : ∀ t : T, p • t = 0 := Rep.nsmul_torsionBy_eq_zero p
+    have hVp : ∀ x : A ⧸ P, p • x = 0 := Rep.nsmul_quot_eq_zero p
 
     obtain ⟨C₁, hC₁, hcW⟩ := exists_isCompl_of_coprime hG ρT hTp W₁ hW₁
     obtain ⟨C₂, hC₂, hcK⟩ := exists_isCompl_of_coprime hG ρV hVp (LinearMap.range f) hK₀

@@ -28,8 +28,9 @@ product of exponential laws of rate `u L` is a Poisson process of rate `u L`. -/
 theorem isPoissonProcess_infinitePi {u : ℝ≥0} {L : ℕ} (hu : 0 < u) (hL : 0 < L) :
     IsPoissonProcess (count fun i (ω : ℕ → ℝ) ↦ ω i) (passengerRate u L)
       (Measure.infinitePi fun _ : ℕ ↦ expMeasure (passengerRate u L)) := by
-  have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr (passengerRate_pos hu hL))
-  exact isPoissonProcess_count (passengerRate_pos hu hL)
+  have hr : 0 < passengerRate u L := mul_pos hu (Nat.cast_pos.2 hL)
+  have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
+  exact isPoissonProcess_count hr
     (fun i ↦ ⟨(measurable_pi_apply i).aemeasurable, Measure.infinitePi_map_eval _ i⟩)
     (iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id)
 

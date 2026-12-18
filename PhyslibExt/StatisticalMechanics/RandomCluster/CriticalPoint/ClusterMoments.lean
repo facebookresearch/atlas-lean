@@ -161,11 +161,6 @@ lemma subcritical_expMomentRadius_of_treeMean (b : ℕ) {p : ℝ}
   rw [treeMean] at hmean
   exact subcritical_expMomentRadius b hmean
 
-lemma subcritical_expectedProgeny (b : ℕ) {p : ℝ} (hp0 : 0 ≤ p)
-    (hmean : (b : ℝ) * p < 1) :
-    ∑' k : ℕ, ((b : ℝ) * p) ^ k = (1 - (b : ℝ) * p)⁻¹ :=
-  tsum_geometric_of_lt_one (by positivity) hmean
-
 lemma subcritical_expectedProgeny_pos (b : ℕ) {p : ℝ}
     (hmean : (b : ℝ) * p < 1) : 0 < (1 - (b : ℝ) * p)⁻¹ := by
   have : 0 < 1 - (b : ℝ) * p := by linarith

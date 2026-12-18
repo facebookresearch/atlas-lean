@@ -268,23 +268,43 @@ private theorem jointPMF_bind_apply (h : HMM S O ℝ) (hN : Normalized h)
 
 /-! ## Mass-identification theorems -/
 
+/-- For `x : Fin 1 → X`, the image of `q` under the constant-path map
+`a ↦ fun _ => a` has mass `q (x 0)` at `x`. -/
+private theorem map_const_fin_one_apply {X : Type*} (q : PMF X) (x : Fin 1 → X) :
+    (PMF.map (fun a (_ : Fin 1) => a) q) x = q (x 0) :=
+  map_apply_single q _ (x 0) x (fun a h => congrFun h 0)
+    (funext fun i => by rw [Fin.fin_one_eq_zero i])
+
+/-- Mass of a one-step `Fin.snoc` extension: if `q` samples a prefix
+`z : Fin n → X` and `k z` samples the new last coordinate, the resulting PMF
+on `Fin (n + 1) → X` has mass `q z' * k z' s` at `Fin.snoc z' s`. -/
+private theorem snoc_bind_map_apply {X : Type*} {n : ℕ} (q : PMF (Fin n → X))
+    (k : (Fin n → X) → PMF X) (z' : Fin n → X) (s : X) :
+    (PMF.bind q fun z => PMF.map (Fin.snoc (α := fun _ => X) z) (k z))
+        (Fin.snoc (α := fun _ => X) z' s) = q z' * k z' s := by
+  have h_outer : ∀ z : Fin n → X, z ≠ z' →
+      q z * (PMF.map (Fin.snoc (α := fun _ => X) z) (k z))
+        (Fin.snoc (α := fun _ => X) z' s) = 0 := by
+    intro z hz
+    rw [map_apply_eq_zero (k z) (Fin.snoc (α := fun _ => X) z)
+      (Fin.snoc (α := fun _ => X) z' s)
+      (fun a heq => hz (by simpa [Fin.init_snoc] using congrArg Fin.init heq)),
+      mul_zero]
+  rw [PMF.bind_apply, tsum_eq_single z' h_outer,
+    map_apply_single (k z') (Fin.snoc (α := fun _ => X) z') s
+      (Fin.snoc (α := fun _ => X) z' s)
+      (fun a heq => by simpa using congrArg (fun w => w (Fin.last n)) heq) rfl]
+
 theorem pathPMF_apply (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
     (z : Fin (t + 1) → S) :
     (pathPMF h hN t) z = ENNReal.ofReal (pathWeight h t z) := by
   induction t with
   | zero =>
-      haveI : Unique (Fin (0 + 1)) := Fin.instUnique
-      have hz : z = fun _ => z 0 := by
-        funext i
-        have hi : i = 0 :=
-          (Unique.eq_default i).trans (Unique.eq_default 0).symm
-        rw [hi]
       have hof : (initPMF h hN) (z 0) =
           ENNReal.ofReal (h.init (z 0)) := rfl
       have hpw : pathWeight h 0 z = h.init (z 0) := by simp [pathWeight]
       simp only [pathPMF]
-      rw [map_apply_single _ (fun s _ => s) (z 0) z
-        (fun s' h => congrFun h 0) hz.symm, hof, hpw]
+      rw [map_const_fin_one_apply, hof, hpw]
   | succ t IH =>
       have hzz : z = Fin.snoc (Fin.init z) (z (Fin.last (t + 1))) := by
         simp
@@ -293,25 +313,8 @@ theorem pathPMF_apply (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
             ENNReal.ofReal
               (pathWeight h (t + 1) (Fin.snoc (α := fun _ => S) z' s)) := by
         intro z' s
-        simp only [pathPMF, PMF.bind_apply]
-        have h_outer : ∀ z'' : Fin (t + 1) → S, z'' ≠ z' →
-            (pathPMF h hN t) z'' *
-              (PMF.map (Fin.snoc (α := fun _ => S) z'')
-                (transPMF h hN (z'' (Fin.last t)))) (Fin.snoc (α := fun _ => S) z' s) =
-              0 := by
-          intro z'' hz''
-          have hmap0 := map_apply_eq_zero
-            (transPMF h hN (z'' (Fin.last t))) (Fin.snoc (α := fun _ => S) z'')
-            (Fin.snoc (α := fun _ => S) z' s)
-            (fun a heq => hz'' (by
-              simpa [Fin.init_snoc] using congrArg Fin.init heq))
-          rw [hmap0, mul_zero]
-        rw [tsum_eq_single z' h_outer]
-        rw [map_apply_single _ (Fin.snoc (α := fun _ => S) z') s (Fin.snoc (α := fun _ => S) z' s)
-          (fun a heq => by
-            simpa [snoc_last_apply] using
-              congrArg (fun w => w (Fin.last (t + 1))) heq) rfl]
-        rw [IH,
+        simp only [pathPMF]
+        rw [snoc_bind_map_apply, IH,
           show (transPMF h hN (z' (Fin.last t))) s =
               ENNReal.ofReal (h.trans (z' (Fin.last t)) s) from rfl,
           ← ENNReal.ofReal_mul (pathWeight_nonneg h hN t z'),
@@ -324,12 +327,6 @@ theorem obsPMF_apply (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
     (obsPMF h hN t z) x = ENNReal.ofReal (obsWeight h t z x) := by
   induction t with
   | zero =>
-      haveI : Unique (Fin (0 + 1)) := Fin.instUnique
-      have hx : x = fun _ => x 0 := by
-        funext i
-        have hi : i = 0 :=
-          (Unique.eq_default i).trans (Unique.eq_default 0).symm
-        rw [hi]
       have hof : (emitPMF h hN (z 0)) (x 0) =
           ENNReal.ofReal (h.emit (z 0) (x 0)) := rfl
       have how : obsWeight h 0 z x = h.emit (z 0) (x 0) := by
@@ -337,8 +334,7 @@ theorem obsPMF_apply (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
         rw [Fin.prod_univ_succ]
         simp
       simp only [obsPMF]
-      rw [map_apply_single _ (fun o _ => o) (x 0) x
-        (fun o' h => congrFun h 0) hx.symm, hof, how]
+      rw [map_const_fin_one_apply, hof, how]
   | succ t IH =>
       have hzz : z = Fin.snoc (Fin.init z) (z (Fin.last (t + 1))) := by
         simp
@@ -351,24 +347,9 @@ theorem obsPMF_apply (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
               (obsWeight h (t + 1) (Fin.snoc z' s)
                 (Fin.snoc (α := fun _ => O) x' o)) := by
         intro z' x' s o
-        simp only [obsPMF, PMF.bind_apply, Fin.init_snoc,
-          snoc_last_apply]
-        have h_outer : ∀ x'' : Fin (t + 1) → O, x'' ≠ x' →
-            (obsPMF h hN t z') x'' *
-              (PMF.map (Fin.snoc (α := fun _ => O) x'') (emitPMF h hN s))
-                (Fin.snoc (α := fun _ => O) x' o) = 0 := by
-          intro x'' hx''
-          have hmap0 := map_apply_eq_zero (emitPMF h hN s)
-            (Fin.snoc (α := fun _ => O) x'') (Fin.snoc (α := fun _ => O) x' o)
-            (fun a heq => hx'' (by
-              simpa [Fin.init_snoc] using congrArg Fin.init heq))
-          rw [hmap0, mul_zero]
-        rw [tsum_eq_single x' h_outer]
-        rw [map_apply_single _ (Fin.snoc (α := fun _ => O) x') o (Fin.snoc (α := fun _ => O) x' o)
-          (fun a heq => by
-            simpa [snoc_last_apply] using
-              congrArg (fun w => w (Fin.last (t + 1))) heq) rfl]
-        rw [IH, show (emitPMF h hN s) o =
+        simp only [obsPMF, Fin.init_snoc, snoc_last_apply]
+        rw [snoc_bind_map_apply (obsPMF h hN t z') (fun _ => emitPMF h hN s),
+          IH, show (emitPMF h hN s) o =
             ENNReal.ofReal (h.emit s o) from rfl,
           ← ENNReal.ofReal_mul (obsWeight_nonneg h hN t z' x'),
           ← obsWeight_snoc]

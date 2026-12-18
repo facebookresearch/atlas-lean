@@ -200,15 +200,11 @@ private theorem prior_support (N K L : ℕ) (J : Fin L → ℕ)
 private theorem label_prior_marginal (N K : ℕ) (i : Fin N) (k : Fin (K + 1)) :
     (labelPrior N K) {z | z i = k} = (K + 1 : ℝ≥0∞)⁻¹ := by
   classical
-  have h := (measurePreserving_eval
-    (μ := fun _ : Fin N => (PMF.uniformFintype (Fin (K + 1))).toMeasure) i).map_eq
-  have hh := congrArg (fun μ : Measure (Fin (K + 1)) => μ {k}) h
-  rw [Measure.map_apply (measurable_pi_apply i) (measurableSet_singleton k)] at hh
-  have he : (fun z : Labels N K => z i) ⁻¹' ({k} : Set (Fin (K + 1))) =
-      {z : Labels N K | z i = k} := by
-    ext z
-    simp
-  rw [he] at hh
+  have hh : (labelPrior N K) {z | z i = k} =
+      (PMF.uniformFintype (Fin (K + 1))).toMeasure {k} :=
+    (measurePreserving_eval
+      (μ := fun _ : Fin N => (PMF.uniformFintype (Fin (K + 1))).toMeasure) i).measure_preimage
+      (measurableSet_singleton k).nullMeasurableSet
   simpa [labelPrior, PMF.toMeasure_apply_eq_toOuterMeasure,
     PMF.toOuterMeasure_apply_singleton] using hh
 
@@ -232,28 +228,18 @@ private theorem observation_marginal (N K L : ℕ) (J : Fin L → ℕ)
     · simp only [f, ha, ↓reduceIte, iidGenotype, PMF.map_bind, PMF.map_comp,
         Function.comp_def, PMF.bind_const]
       exact PMF.map_id q
-  have he := (measurePreserving_eval
-    (μ := fun t : Fin N × Fin L => (offspring (iidGenotype
-      (alleleLaw (p (z t.1, t.2)) (hp.1 (z t.1, t.2)) (hp.2 (z t.1, t.2))))).toMeasure)
-    (i, l)).map_eq
-  have hm : (observationLaw z p hp).map (fun y => f (y (i, l))) = q.toMeasure := by
-    have hfm : Measurable f := by
-      dsimp [f]
-      fun_prop
-    calc
-      _ = ((observationLaw z p hp).map (Function.eval (i, l))).map f := by
-        rw [Measure.map_map hfm (measurable_pi_apply (i, l))]
-        rfl
-      _ = q.toMeasure := by
-        rw [observationLaw, he, PMF.toMeasure_map _ _ hfm, hf]
-  have hh := congrArg (fun μ : Measure (Fin (J l + 1)) => μ {j}) hm
-  rw [Measure.map_apply (by fun_prop) (measurableSet_singleton j),
-    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)] at hh
-  have hs : (fun y : Observations N L J => f (y (i, l))) ⁻¹' {j} =
-      {y | (if a = 0 then (y (i, l)).1 else (y (i, l)).2) = j} := by
-    ext y
-    simp [f]
-  rw [hs] at hh
+  have hfm : Measurable f := by
+    dsimp [f]
+    fun_prop
+  have hfp : MeasurePreserving f (offspring (iidGenotype q)).toMeasure q.toMeasure :=
+    ⟨hfm, by rw [PMF.toMeasure_map _ _ hfm, hf]⟩
+  have hh : (observationLaw z p hp)
+      {y | (if a = 0 then (y (i, l)).1 else (y (i, l)).2) = j} = q.toMeasure {j} :=
+    (hfp.comp (measurePreserving_eval
+      (μ := fun t : Fin N × Fin L => (offspring (iidGenotype
+        (alleleLaw (p (z t.1, t.2)) (hp.1 (z t.1, t.2)) (hp.2 (z t.1, t.2))))).toMeasure)
+      (i, l))).measure_preimage (measurableSet_singleton j).nullMeasurableSet
+  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)] at hh
   exact hh
 
 private theorem label_weight_ne_top (N K L : ℕ) (J : Fin L → ℕ)
@@ -294,14 +280,9 @@ private theorem label_draw_marginal (N K L : ℕ) (J : Fin L → ℕ)
     (labelDraw x p) {z | z i = k} = labelWeight x p i k / ∑ k', labelWeight x p i k' := by
   classical
   have (i : Fin N) := individual_draw_probability N K L J x p i
-  have he := (measurePreserving_eval (μ := fun i : Fin N => individualLabelDraw x p i) i).map_eq
-  have hh := congrArg (fun μ : Measure (Fin (K + 1)) => μ {k}) he
-  rw [Measure.map_apply (measurable_pi_apply i) (measurableSet_singleton k)] at hh
-  have hs : (fun z : Labels N K => z i) ⁻¹' ({k} : Set (Fin (K + 1))) =
-      {z : Labels N K | z i = k} := by
-    ext z
-    simp
-  rw [hs] at hh
+  have hh : (labelDraw x p) {z | z i = k} = (individualLabelDraw x p i) {k} :=
+    (measurePreserving_eval (μ := fun i : Fin N => individualLabelDraw x p i) i).measure_preimage
+      (measurableSet_singleton k).nullMeasurableSet
   exact hh.trans (individual_draw_mass N K L J x p i h k)
 
 private theorem measurable_likelihood (N K L : ℕ) (J : Fin L → ℕ)
@@ -313,17 +294,25 @@ private theorem measurable_likelihood (N K L : ℕ) (J : Fin L → ℕ)
       ENNReal.ofReal (p (z i, l) (x (i, l)).2)
   fun_prop
 
+/-- `labelWeight x p i k` is positive when every frequency `p t j` is positive. -/
+private theorem label_weight_pos (N K L : ℕ) (J : Fin L → ℕ)
+    (x : Observations N L J) (p : Frequencies K L J) (hp : ∀ t j, 0 < p t j)
+    (i : Fin N) (k : Fin (K + 1)) : 0 < labelWeight x p i k := by
+  unfold labelWeight
+  apply pos_iff_ne_zero.mpr
+  apply Finset.prod_ne_zero_iff.mpr
+  intro l _
+  exact mul_ne_zero (ENNReal.ofReal_pos.mpr (hp _ _)).ne'
+    (ENNReal.ofReal_pos.mpr (hp _ _)).ne'
+
 private theorem likelihood_pos (N K L : ℕ) (J : Fin L → ℕ)
     (x : Observations N L J) (s : Labels N K × Frequencies K L J)
     (hs : ∀ t j, 0 < s.2 t j) : 0 < likelihood x s := by
-  unfold likelihood labelWeight
+  unfold likelihood
   apply pos_iff_ne_zero.mpr
   apply Finset.prod_ne_zero_iff.mpr
   intro i _
-  apply Finset.prod_ne_zero_iff.mpr
-  intro l _
-  exact mul_ne_zero (ENNReal.ofReal_pos.mpr (hs _ _)).ne'
-    (ENNReal.ofReal_pos.mpr (hs _ _)).ne'
+  exact (label_weight_pos N K L J x s.2 hs i (s.1 i)).ne'
 
 private theorem evidence_bounds (N K L : ℕ) (J : Fin L → ℕ)
     (α : (l : Fin L) → Fin (J l + 1) → ℝ) (hα : ∀ l j, 0 < α l j)
@@ -412,12 +401,7 @@ private theorem posterior_label_evidence (N K L : ℕ) (J : Fin L → ℕ)
     fun_prop
   filter_upwards [hAC.ae_le (prior_support N K L J α hα)] with s hs
   intro i
-  have hk : 0 < labelWeight x s.2 i (0 : Fin (K + 1)) := by
-    apply pos_iff_ne_zero.mpr
-    apply Finset.prod_ne_zero_iff.mpr
-    intro l _
-    exact mul_ne_zero (ENNReal.ofReal_pos.mpr (hs.1 _ _)).ne'
-      (ENNReal.ofReal_pos.mpr (hs.1 _ _)).ne'
+  have hk : 0 < labelWeight x s.2 i (0 : Fin (K + 1)) := label_weight_pos N K L J x s.2 hs.1 i 0
   exact hk.trans_le (Finset.single_le_sum (fun k _ => zero_le) (Finset.mem_univ _))
 
 private theorem model_fiber (N K L : ℕ) (J : Fin L → ℕ)
@@ -798,6 +782,15 @@ private theorem frequency_draw_probability (N K L : ℕ) (J : Fin L → ℕ)
   unfold frequencyDraw
   infer_instance
 
+/-- If `ν` is a probability measure, `f` is measurable and the kernel `κ` sends every point
+`f a` to `ν.map f`, then binding `ν.map f` with `κ` gives back `ν.map f`. -/
+private theorem bind_map_eq_self {A S : Type*} [MeasurableSpace A] [MeasurableSpace S]
+    (ν : Measure A) [IsProbabilityMeasure ν] {f : A → S} (hf : Measurable f)
+    (κ : Kernel S S) (hκ : ∀ a, κ (f a) = ν.map f) : (ν.map f).bind κ = ν.map f := by
+  rw [Measure.bind_map hf.aemeasurable κ.measurable.aemeasurable]
+  simp_rw [hκ]
+  simp
+
 private theorem block_kernels (N K L : ℕ) (J : Fin L → ℕ)
     (α : (l : Fin L) → Fin (J l + 1) → ℝ) (hα : ∀ l j, 0 < α l j)
     (x : Observations N L J) :
@@ -819,36 +812,25 @@ private theorem block_kernels (N K L : ℕ) (J : Fin L → ℕ)
     ⟨fun s => q s.1, hq.comp measurable_fst⟩
   let κZ : Kernel (Labels N K × Frequencies K L J) (Labels N K × Frequencies K L J) :=
     ⟨fun s => r s.2, hr.comp measurable_snd⟩
+  have (z : Labels N K) := frequency_draw_probability N K L J α hα x z
+  have (p : Frequencies K L J) : IsProbabilityMeasure (labelDraw x p) := by
+    have (i : Fin N) := individual_draw_probability N K L J x p i
+    unfold labelDraw
+    infer_instance
   have hP : IsMarkovKernel κP := by
     constructor
     intro s
-    have := frequency_draw_probability N K L J α hα x s.1
     change IsProbabilityMeasure ((frequencyDraw α x s.1).map (fun p => (s.1, p)))
-    refine ⟨?_⟩
-    rw [Measure.map_apply (by fun_prop) MeasurableSet.univ]
-    simp
+    infer_instance
   have hZ : IsMarkovKernel κZ := by
     constructor
     intro s
-    have (i : Fin N) := individual_draw_probability N K L J x s.2 i
-    have : IsProbabilityMeasure (labelDraw x s.2) := by unfold labelDraw; infer_instance
     change IsProbabilityMeasure ((labelDraw x s.2).map (fun z => (z, s.2)))
-    refine ⟨?_⟩
-    rw [Measure.map_apply (by fun_prop) MeasurableSet.univ]
-    simp
-  have hinnerP (z : Labels N K) : (q z).bind κP = q z := by
-    have := frequency_draw_probability N K L J α hα x z
-    change ((frequencyDraw α x z).map (fun p => (z, p))).bind κP = q z
-    rw [Measure.bind_map (by fun_prop) κP.measurable.aemeasurable]
-    change (frequencyDraw α x z).bind (fun _ => q z) = q z
-    simp
-  have hinnerZ (p : Frequencies K L J) : (r p).bind κZ = r p := by
-    have (i : Fin N) := individual_draw_probability N K L J x p i
-    have : IsProbabilityMeasure (labelDraw x p) := by unfold labelDraw; infer_instance
-    change ((labelDraw x p).map (fun z => (z, p))).bind κZ = r p
-    rw [Measure.bind_map (by fun_prop) κZ.measurable.aemeasurable]
-    change (labelDraw x p).bind (fun _ => r p) = r p
-    simp
+    infer_instance
+  have hinnerP (z : Labels N K) : (q z).bind κP = q z :=
+    bind_map_eq_self (frequencyDraw α x z) (f := fun p => (z, p)) (by fun_prop) κP fun _ => rfl
+  have hinnerZ (p : Frequencies K L J) : (r p).bind κZ = r p :=
+    bind_map_eq_self (labelDraw x p) (f := fun z => (z, p)) (by fun_prop) κZ fun _ => rfl
   let π := posterior (K := K) α x
   have := posterior_probability N K L J α hα x
   have hcond (z : Labels N K) : cond π {s | s.1 = z} = q z := by

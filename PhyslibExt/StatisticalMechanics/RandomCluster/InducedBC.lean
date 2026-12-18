@@ -571,10 +571,6 @@ noncomputable def psiShift (d n : ℕ) (ψ : ConfigSpace (Sym2 (boxVerts d (n + 
     (p q : ℝ) : ℝ :=
   psiEdgeFactor d n ψ p * q ^ outsideShift d n ψ
 
-lemma psiShift_pos {d n : ℕ} {ψ : ConfigSpace (Sym2 (boxVerts d (n + 1)))} {p q : ℝ}
-    (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) : 0 < psiShift d n ψ p q :=
-  mul_pos (psiEdgeFactor_pos hp hp1) (pow_pos hq _)
-
 lemma bcWeight_psiExt (d n : ℕ) {p q : ℝ} (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1))))
     (ω : ConfigSpace (Sym2 (boxVerts d n))) :
     bcWeight (boxGraph d (n + 1))
@@ -603,9 +599,9 @@ lemma condBcProb_psiExt_eq_bcProb (d n : ℕ) {p q : ℝ}
         (StatMech.Lattice.boundaryCliqueGraph (boxBoundary d (n + 1))) p q
         (innerEdgeFinset d n) ψ (psiExt d n ψ ω)
       = bcProb (boxGraph d n) (inducedWiring d n ψ) p q ω := by
+  have hpsi : 0 < psiShift d n ψ p q := mul_pos (psiEdgeFactor_pos hp hp1) (pow_pos hq _)
   rw [condBcProb, ite_eq_left (agreesOff_psiExt d n ψ ω), bcWeight_psiExt,
-    inducedBcZ_innerEdgeFinset_psi, bcProb,
-    mul_div_mul_right _ _ (psiShift_pos hp hp1 hq).ne']
+    inducedBcZ_innerEdgeFinset_psi, bcProb, mul_div_mul_right _ _ hpsi.ne']
 
 /-!
 ## F. The induced wiring lives on the boundary
