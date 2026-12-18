@@ -13,10 +13,15 @@ $$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\,dx\,d
 
 - [Variance of the integral of a bounded process](../../../Probability/moments/covariance-of-random-variables/variance-integral.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Expansion
 
-- Prove that the ancestry-indicator process $(I_x)_{0\le x\le L}$ is bounded and jointly [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) on $\Omega \times [0, L]$ (used without proof in Gravel, 2012, Appendix 3, before Equation (A15)).
+- Find a source for the boundedness and joint [measurability](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) of the ancestry-indicator process $(I_x)_{0\le x\le L}$ on $\Omega \times [0, L]$, which the interchange of expectation and integrals before Equation (A15) needs.
+
+## Remarks
+
+Gravel writes the model as a two-state Markov chain with switching rates $q_1$ and $q_2$; in the Poisson-relabeling model used here the total switching rate $q_1+q_2$ is $T$ per Morgan and Gravel's $\alpha_k$ is $\alpha$. Gravel's own identification $q_1+q_2=T-2$, with $T$ a number of generations, is a different parameterization, which this page does not use.
 
 ## Sources
 
