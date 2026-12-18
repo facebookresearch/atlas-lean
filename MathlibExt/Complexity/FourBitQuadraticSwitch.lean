@@ -20,13 +20,17 @@ open scoped BigOperators
 /-- **A four-bit sign rule can have its entire spectrum on pairs and still use every bit.**
 The four pair coefficients, in cyclic order $01,12,23,30$, are $1/2,1/2,1/2,-1/2$;
 all other coefficients vanish. The resulting polynomial takes only the two signs.
-Each coordinate has influence $1/2$, so no three coordinates determine the output.
+Each coordinate has influence $1/2$, and flipping any single coordinate changes the value at
+some input, so no three coordinates determine the output.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.19(c), p. 37, which asks whether Boolean functions whose
 Fourier mass is on levels at most two, or on level two alone, must depend on at most two or
-three inputs. The four-bit counterexample, its coefficient pattern, and its individual
-influences are proved here. -/
+three inputs; and Exercise 1.1(m), p. 34 (not read; unverified), which defines the sortedness
+function $\mathrm{Sort}_4$, credited to Ambainis in the notes of §1.7 (not read; unverified),
+and asks for its Fourier expansion. The function here is $-\mathrm{Sort}_4$, with the
+coordinates $1,\dots,4$ renamed $0,\dots,3$. Its influences and the relevance of each
+coordinate are derived here from its coefficients. -/
 theorem four_bit_quadratic_switch :
     let a := fun S : Finset (Fin 4) =>
       ((if S={0,1} then 1 else 0)+(if S={1,2} then 1 else 0)+
