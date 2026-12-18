@@ -49,9 +49,11 @@ private lemma irrfive : Irreducible (X^5-2 : ℚ[X]) := by
 
 /-- **The affine Galois action on the five fifth roots of two.**
 Let $\alpha^5=2$ and let $\zeta$ be a primitive fifth root of unity in $\mathbb C$.
-Then $E=\mathbb Q(\zeta,\alpha)$ is the degree-twenty splitting field. Index the roots
-by $j\in\mathbb F_5$ as $\zeta^j\alpha$. Every automorphism of $E/\mathbb Q$ acts by a unique
-affine permutation $j\mapsto uj+v$ with $u\ne0$, and all such pairs occur.
+Then $E=\mathbb Q(\zeta,\alpha)$ is a splitting field of $X^5-2$ over $\mathbb Q$, of degree
+twenty. There is a bijection $e$ from the automorphisms of $E/\mathbb Q$ to the pairs $(u,v)$
+with $u\in\mathbb F_5^\times$ and $v\in\mathbb F_5$ such that every automorphism $\sigma$ with
+$e(\sigma)=(u,v)$ sends $\zeta^j\alpha$ to $\zeta^{uj+v}\alpha$ for every $j\in\mathbb F_5$
+(exponents read as representatives in $\{0,\dots,4\}$).
 
 Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), version 5.10, Example 3.23, p. 43, gives the degree, group order and actions of two generators. The affine-coordinate bijection is derived here. -/
 public theorem fifth_radical_two_affine_root_action {ζ α : ℂ} (hz : IsPrimitiveRoot ζ 5)
