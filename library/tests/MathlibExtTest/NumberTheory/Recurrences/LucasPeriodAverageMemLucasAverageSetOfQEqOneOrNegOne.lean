@@ -19,8 +19,9 @@ import Mathlib.Tactic.NormNum.Prime
 For `Q = 1`, the pairs with `P = 5`, `7`, `9`, `12` and `4` exercise every clause of
 `mem_lucasAverageSet_of_q_eq_one`, both signs of `P ≡ ±1 (mod 6)` included. For `Q = -1`, the
 pairs with `P = 1`, `3`, `10` and `6` exercise every clause of
-`mem_lucasAverageSet_of_q_eq_neg_one`, and `mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr` is
-applied at `t = 1`, which the wanted statement excludes.
+`mem_lucasAverageSet_of_q_eq_neg_one`. The general forms are applied where the wanted statements
+do not reach: `mem_lucasAverageSet_of_q_eq_one_of_dvd_discr` at `t = 1` and at `t = 3`, and
+`mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr` at `t = 1`.
 -/
 
 namespace MathlibExtTest.NumberTheory.Recurrences
@@ -109,6 +110,23 @@ example : 4 ∈ lucasAverageSet p4 ∧ lucasAllAveragesIntegral p4 4 :=
   (mem_lucasAverageSet_of_q_eq_one p4 rfl p4_nd).2.2 1 ⟨0, rfl⟩
     (fun ℓ hℓ h => absurd (Nat.le_of_dvd one_pos h) (by have := hℓ.two_le; omega)) 0
     (by decide)
+
+-- The general form for `Q = 1`: (i) at `t = 1`, and (ii) at `t = 3`, which the wanted statement
+-- excludes (its prime factors must be at least `5`), and at `t = 1`.
+example : 1 ∈ lucasAverageSet p5 ∧ lucasAllAveragesIntegral p5 1 :=
+  (mem_lucasAverageSet_of_q_eq_one_of_dvd_discr p5 rfl p5_nd).1 1 odd_one
+    (fun ℓ hℓ h => absurd (Nat.le_of_dvd one_pos h) (by have := hℓ.two_le; omega))
+
+-- `3 ∣ P ^ 2 - 4 = 21` for `P = 5`, so `2 · 3 · 3` is good.
+example : 18 ∈ lucasAverageSet p5 ∧ lucasAllAveragesIntegral p5 18 :=
+  ((mem_lucasAverageSet_of_q_eq_one_of_dvd_discr p5 rfl p5_nd).2.1 3 ⟨1, rfl⟩
+    (fun ℓ hℓ h => by obtain rfl := eq_of_dvd_prime Nat.prime_three hℓ h; decide) 0 0).1
+    (Or.inr (by decide))
+
+example : 6 ∈ lucasAverageSet p7 ∧ lucasAllAveragesIntegral p7 6 :=
+  ((mem_lucasAverageSet_of_q_eq_one_of_dvd_discr p7 rfl p7_nd).2.1 1 odd_one
+    (fun ℓ hℓ h => absurd (Nat.le_of_dvd one_pos h) (by have := hℓ.two_le; omega)) 0 0).1
+    (Or.inl (by decide))
 
 private def m1 : LucasSequenceParams := ⟨1, -1, by decide⟩
 private def m3 : LucasSequenceParams := ⟨3, -1, by decide⟩

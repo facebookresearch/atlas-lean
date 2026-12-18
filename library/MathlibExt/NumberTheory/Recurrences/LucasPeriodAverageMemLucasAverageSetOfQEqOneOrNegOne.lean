@@ -31,8 +31,10 @@ import Mathlib.Tactic.Ring
 For the Lucas sequence `U` with parameters `(P, Q)` and `Q = 1` or `Q = -1`, this module proves
 that explicit moduli lie in the average set `S'(U)` and have integral averages:
 `mem_lucasAverageSet_of_q_eq_one` for `Q = 1` and `mem_lucasAverageSet_of_q_eq_neg_one` for
-`Q = -1`. The latter keeps the hypothesis `t ≠ 1` of its wanted statement; it is derived from
-`mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr`, which also covers `t = 1`.
+`Q = -1`. Both keep their wanted statements, and are derived from the general theorems
+`mem_lucasAverageSet_of_q_eq_one_of_dvd_discr` and
+`mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr`, which drop the hypotheses on `t` that the
+proofs do not use.
 
 ## Implementation notes
 
@@ -483,33 +485,34 @@ private theorem prime_pow_dvd_prime_pow {p ℓ k e : ℕ} (hp : p.Prime) (hℓ :
     (h : p ^ k ∣ ℓ ^ e) : p = ℓ :=
   (Nat.prime_dvd_prime_iff_eq hp hℓ).mp (hp.dvd_of_dvd_pow ((dvd_pow_self p (by omega)).trans h))
 
-/-- **Integral averages for $U(P, 1)$.** Let $U = U(P, Q)$ be a nondegenerate Lucas sequence with
-$Q = 1$, so that its discriminant is $D = P^2 - 4$, and let $\pi_U(n)$ be the least period of $U$
-modulo $n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of positive integers
-$n$ coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and every integer
-sequence $w$ with $w_{k+2} = P w_{k+1} - w_k$ for all $k$ satisfies $n \mid w_1 + \dots + w_n$.
-(i) Every odd $t > 1$ all of whose prime factors divide $P - 2$ is good.
-(ii) Let $t \ne 1$ be odd with all prime factors at least $5$ and dividing $D$, and let
-$i, j \ge 0$. If $P \equiv \pm 1 \pmod 6$, then $2^{i+1} 3^{j+1} t$ is good; if
-$P \equiv 3 \pmod 6$ or $P \equiv 0 \pmod{12}$, then $2^{i+2} 3^{j+1} t$ is good.
+/-- **Integral averages for $U(P, 1)$, for every odd $t$.** Let $U = U(P, Q)$ be a nondegenerate
+Lucas sequence with $Q = 1$, so that its discriminant is $D = P^2 - 4$, and let $\pi_U(n)$ be the
+least period of $U$ modulo $n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of
+positive integers $n$ coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and
+every integer sequence $w$ with $w_{k+2} = P w_{k+1} - w_k$ for all $k$ satisfies
+$n \mid w_1 + \dots + w_n$.
+(i) Every odd $t$ all of whose prime factors divide $P - 2$ is good.
+(ii) Let $t$ be odd with all prime factors dividing $D$, and let $i, j \ge 0$. If
+$P \equiv \pm 1 \pmod 6$, then $2^{i+1} 3^{j+1} t$ is good; if $P \equiv 3 \pmod 6$ or
+$P \equiv 0 \pmod{12}$, then $2^{i+2} 3^{j+1} t$ is good.
 (iii) If $P \equiv 0 \pmod 4$, $t$ is odd with all prime factors dividing $D$, and $i \ge 0$,
 then $2^{i+2} t$ is good.
 
-In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = -1$. The
-paper's "for all recurrences $W(a, 1)$" is read as $W(a, -1)$, the recurrences of $U(a, -1)$
-(Theorem 2.5); as printed it is false: for $a = 5$, $n = 3$ and $W = U(5, 1)$ in the paper's
-notation, $W_1 + W_2 + W_3 = 1 + 5 + 26 = 32$, which $3$ does not divide. The paper's condition
-$a \ne 0, \pm 1, \pm 2$ in (i) is nondegeneracy.
+In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = -1$; the
+paper's recurrences $W(a, 1)$ are read as $W(a, -1)$, as `mem_lucasAverageSet_of_q_eq_one`
+explains. The paper states (i) for $n > 1$, and (ii) for odd $q_2$ whose least prime factor
+$Q(q_2)$ is at least $5$, which by its convention $Q(1) = \infty$ includes $q_2 = 1$. Here (i) also
+covers $t = 1$, where it holds trivially, and (ii) also covers $t$ divisible by $3$, a case the
+paper does not state.
 
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.6
-(`integers-2024-A36-cor-2-6`). -/
-public theorem mem_lucasAverageSet_of_q_eq_one (params : LucasSequenceParams)
+(`integers-2024-A36-cor-2-6`), which assumes $n > 1$ and, in (ii), $Q(q_2) \ge 5$. -/
+public theorem mem_lucasAverageSet_of_q_eq_one_of_dvd_discr (params : LucasSequenceParams)
     (hq : params.q = 1) (hnd : IsNondegenerateLucasPair params.p params.q) :
-    (∀ t : ℕ, 1 < t → Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p - 2) →
+    (∀ t : ℕ, Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p - 2) →
       t ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params t) ∧
-    (∀ t : ℕ, Odd t → t ≠ 1 → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → 5 ≤ ℓ) →
-      (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 - 4) → ∀ i j : ℕ,
+    (∀ t : ℕ, Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 - 4) → ∀ i j : ℕ,
       ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) →
         2 ^ (i + 1) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
         lucasAllAveragesIntegral params (2 ^ (i + 1) * 3 ^ (j + 1) * t)) ∧
@@ -538,10 +541,10 @@ public theorem mem_lucasAverageSet_of_q_eq_one (params : LucasSequenceParams)
   have hPD : ∀ ℓ : ℕ, (ℓ : ℤ) ∣ params.p - 2 → (ℓ : ℤ) ∣ params.p ^ 2 - 4 := fun ℓ h =>
     h.trans ⟨params.p + 2, by ring⟩
   refine ⟨?_, ?_, ?_⟩
-  · -- (i): odd `t > 1` whose prime factors divide `P - 2`
-    intro t ht1 htodd htP
+  · -- (i): odd `t` whose prime factors divide `P - 2`
+    intro t htodd htP
     have ht : t * 1 ∈ lucasPeriodSet params :=
-      mul_mem_lucasPeriodSet_of_prime_periods params 1 hone t (by omega) (hcopQ t)
+      mul_mem_lucasPeriodSet_of_prime_periods params 1 hone t htodd.pos (hcopQ t)
         fun ℓ hℓ hℓt => by
           rw [mul_one]
           exact lucasUPeriod_dvd_of_dvd_p_sub_two params hq ℓ hℓ.pos (htP ℓ hℓ hℓt)
@@ -551,8 +554,8 @@ public theorem mem_lucasAverageSet_of_q_eq_one (params : LucasSequenceParams)
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · simp
     · exact absurd ((dvd_pow_self p hk.ne').trans hpk) hpt
-  · -- (ii): `t` odd with prime factors at least `5` dividing `P ^ 2 - 4`
-    intro t htodd ht1 ht5 htD i j
+  · -- (ii): odd `t` whose prime factors divide `P ^ 2 - 4`
+    intro t htodd htD i j
     have hcong3 : ∀ e : ℕ, ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ 3 ^ e → ℓ = 3 := fun e ℓ hℓ h =>
       (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).mp (hℓ.dvd_of_dvd_pow h)
     refine ⟨?_, ?_, ?_⟩
@@ -632,6 +635,51 @@ public theorem mem_lucasAverageSet_of_q_eq_one (params : LucasSequenceParams)
     exact mul_mem_lucasAverageSet_of_q_eq_one params hq hnd _ t hm (dvd_pow_self 2 (by omega))
       htodd htD
 
+-- The frozen statement's hypotheses `1 < t` in (i), and `t ≠ 1` and that every prime factor of
+-- `t` is at least `5` in (ii), are not used; `mem_lucasAverageSet_of_q_eq_one_of_dvd_discr`
+-- drops them.
+/-- **Integral averages for $U(P, 1)$.** Let $U = U(P, Q)$ be a nondegenerate Lucas sequence with
+$Q = 1$, so that its discriminant is $D = P^2 - 4$, and let $\pi_U(n)$ be the least period of $U$
+modulo $n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of positive integers
+$n$ coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and every integer
+sequence $w$ with $w_{k+2} = P w_{k+1} - w_k$ for all $k$ satisfies $n \mid w_1 + \dots + w_n$.
+(i) Every odd $t > 1$ all of whose prime factors divide $P - 2$ is good.
+(ii) Let $t \ne 1$ be odd with all prime factors at least $5$ and dividing $D$, and let
+$i, j \ge 0$. If $P \equiv \pm 1 \pmod 6$, then $2^{i+1} 3^{j+1} t$ is good; if
+$P \equiv 3 \pmod 6$ or $P \equiv 0 \pmod{12}$, then $2^{i+2} 3^{j+1} t$ is good.
+(iii) If $P \equiv 0 \pmod 4$, $t$ is odd with all prime factors dividing $D$, and $i \ge 0$,
+then $2^{i+2} t$ is good.
+
+In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = -1$. The
+paper's "for all recurrences $W(a, 1)$" is read as $W(a, -1)$, the recurrences of $U(a, -1)$
+(Theorem 2.5); as printed it is false: for $a = 5$, $n = 3$ and $W = U(5, 1)$ in the paper's
+notation, $W_1 + W_2 + W_3 = 1 + 5 + 26 = 32$, which $3$ does not divide. The paper's condition
+$a \ne 0, \pm 1, \pm 2$ in (i) is nondegeneracy.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.6
+(`integers-2024-A36-cor-2-6`). -/
+public theorem mem_lucasAverageSet_of_q_eq_one (params : LucasSequenceParams)
+    (hq : params.q = 1) (hnd : IsNondegenerateLucasPair params.p params.q) :
+    (∀ t : ℕ, 1 < t → Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p - 2) →
+      t ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params t) ∧
+    (∀ t : ℕ, Odd t → t ≠ 1 → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → 5 ≤ ℓ) →
+      (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 - 4) → ∀ i j : ℕ,
+      ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) →
+        2 ^ (i + 1) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
+        lucasAllAveragesIntegral params (2 ^ (i + 1) * 3 ^ (j + 1) * t)) ∧
+      (params.p ≡ 3 [ZMOD 6] →
+        2 ^ (i + 2) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
+        lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ (j + 1) * t)) ∧
+      (params.p ≡ 0 [ZMOD 12] →
+        2 ^ (i + 2) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
+        lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ (j + 1) * t))) ∧
+    ∀ t : ℕ, Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 - 4) → ∀ i : ℕ,
+      params.p ≡ 0 [ZMOD 4] →
+      2 ^ (i + 2) * t ∈ lucasAverageSet params ∧
+      lucasAllAveragesIntegral params (2 ^ (i + 2) * t) := by
+  obtain ⟨h1, h2, h3⟩ := mem_lucasAverageSet_of_q_eq_one_of_dvd_discr params hq hnd
+  exact ⟨fun t _ htodd htP => h1 t htodd htP, fun t htodd _ _ htD i j => h2 t htodd htD i j, h3⟩
 end QEqOne
 
 
@@ -905,15 +953,10 @@ public theorem mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr (params : LucasS
     (params.p ≡ 6 [ZMOD 12] →
       2 ^ (i + 2) * 3 ^ j * t ∈ lucasAverageSet params ∧
       lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ j * t)) := by
-  have hcongP : ∀ (a : ℤ) (b : ℕ), params.p ≡ a [ZMOD b] → params.p ≠ 0 →
-      True := fun _ _ _ _ => trivial
-  clear hcongP
   have ht0 : t ≠ 0 := by
     rintro rfl
     have := ht5 2 Nat.prime_two (dvd_zero 2)
     omega
-  have ht2 : ¬ 2 ∣ t := fun h => by have := ht5 2 Nat.prime_two h; omega
-  have ht3 : ¬ 3 ∣ t := fun h => by have := ht5 3 Nat.prime_three h; omega
   have hq1 : -params.q ≡ 1 [ZMOD 6] := by rw [hq, neg_neg]
   have hq4 : -params.q ≡ 1 [ZMOD 4] := by rw [hq, neg_neg]
   have hpow2 : ∀ a : ℕ, 2 ≤ a → 4 ∣ 2 ^ a := fun a ha => by
