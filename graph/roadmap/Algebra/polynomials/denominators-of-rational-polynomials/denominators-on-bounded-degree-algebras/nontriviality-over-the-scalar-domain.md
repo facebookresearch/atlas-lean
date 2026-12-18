@@ -29,7 +29,7 @@ In particular, under the same torsion-free and scalar-intersection hypotheses, a
 ## Proof depends on
 
 - Lemma 2.7 shows $\operatorname{Int}_K(M_n(D))\subseteq\operatorname{Int}_K(A)$: for a fraction $g/d$ taking integral matrix values, a monic annihilator of $a$ padded to degree $n$ divides $g$ modulo $d$, so $g(a)\in dA$ (p. 4).
-- Proposition 2.11 constructs a polynomial outside $D[X]$ taking $M_n(D)$ into itself from the scalar nontriviality criterion, using annihilating polynomials over finite residue fields and a uniform power that annihilates matrices with entries in the [Nilradical of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/nilradical.md) after reduction modulo the conductor; conversely, restriction to $D$ takes values in $A\cap K=D$ (pp. 4–5).
+- Proposition 2.11 constructs a polynomial outside $D[X]$ taking $M_n(D)$ into itself from the scalar nontriviality criterion, using annihilating polynomials over finite residue fields and a uniform power that annihilates matrices with entries in the [Nilradical of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/nilradical.md) after reduction modulo the conductor (pp. 4–5). Conversely, restriction to $D$ takes values in $A\cap K=D$, so $\operatorname{Int}_K(A)\subseteq\operatorname{Int}(D)$ (pp. 1–2).
 
 ## Expansion
 
@@ -42,4 +42,4 @@ State the two rings inside the same polynomial ring and formalize the two implic
 
 ## Sources
 
-- Giulio Peruginelli and Nicholas J. Werner, *Non-triviality conditions for integer-valued polynomial rings on algebras*, *Monatshefte für Mathematik* **183** (2017), no. 1, 177–189. DOI `10.1007/s00605-016-0951-8`; Zbl 1364.13018. Locators for [arXiv:1604.06912v2](https://arxiv.org/abs/1604.06912v2): evaluation and scalar-intersection setup, p. 1; Definitions 1.1 and 2.1 and the introduction’s attribution of the module-finite case to Theorem 2.12, p. 2; Definition 2.6, p. 3 and the module-finite observation on p. 4; Lemma 2.7, p. 4; Proposition 2.11 and proof, pp. 4–5; Theorem 2.12, p. 5.
+- Giulio Peruginelli and Nicholas J. Werner, *Non-triviality conditions for integer-valued polynomial rings on algebras*, *Monatshefte für Mathematik* **183** (2017), no. 1, 177–189. DOI `10.1007/s00605-016-0951-8`; Zbl 1364.13018. Locators for [arXiv:1604.06912v2](https://arxiv.org/abs/1604.06912v2): evaluation and scalar-intersection setup, p. 1; the containment $\operatorname{Int}_K(A)\subseteq\operatorname{Int}(D)$, pp. 1–2; Definitions 1.1 and 2.1 and the introduction’s attribution of the module-finite case to Theorem 2.12, p. 2; Definition 2.6, p. 3 and the module-finite observation on p. 4; Lemma 2.7, p. 4; Proposition 2.11 and proof, pp. 4–5; Theorem 2.12, p. 5.
