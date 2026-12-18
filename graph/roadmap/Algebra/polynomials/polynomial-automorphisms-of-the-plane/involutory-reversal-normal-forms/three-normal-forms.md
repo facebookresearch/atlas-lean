@@ -28,6 +28,7 @@ With these normalizations the composition is determined up to finitely many choi
 
 ## Depends on
 
+- [Polynomial automorphisms of ℂ²](../../../../Dynamics/complex-dynamics/wandering-domains-in-higher-dimensional-complex/is-polynomial-automorphism.md), for the group $G$.
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md) and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for polynomial coordinates and the order of substitution.
 - [Amalgamated free product (pushout of groups)](../../../../GroupTheory/free-groups/free-products/amalgamated-free-product.md), for the reduced-word convention in the plane automorphism group: Gómez–Meiss recall Jung’s description in §2 (pp. 3–4).
 - Gómez–Meiss, (2), (4)–(8) and (13) (pp. 2–4, 8), for Hénon maps, the two subgroups and the nontrivial type (R2).
