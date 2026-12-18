@@ -33,3 +33,4 @@ Contour integrals, Cauchy's theorem, residues, argument principle, Rouché, Laur
 - [Schwarz reflection principle](schwarz-reflection.md)
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](maximum-modulus-principle.md)
 - [Hermite's interpolation formula on circles](hermite-interpolation-formula-circles.md)
+- [Identity theorem for analytic functions](identity-theorem-for-analytic-functions.md)
