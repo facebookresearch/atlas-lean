@@ -17,9 +17,10 @@ public import Mathlib.Topology.Order.Compact
 
 A rule for choosing the next point of a black-box minimization, used as a cheap substitute for
 a Gaussian-process posterior: every past observation carries a function on the domain (a kernel
-density in the source), the observed values are averaged with these functions as weights,
-and one constant term, the uniform density of the domain, enters both the numerator, scaled by
-a sampling parameter `λ`, and the denominator.
+density in the source), the observed values are combined with these functions as weights (a
+weighted average when the weights are nonnegative with a positive sum), and one constant term,
+the uniform density `1 / μ(X)` of a domain of positive finite measure, enters both the
+numerator, scaled by a sampling parameter `λ`, and the denominator.
 
 For observed values `f k` and functions `p k` on a space `X` carrying a measure `μ`:
 
@@ -33,8 +34,9 @@ For observed values `f k` and functions `p k` on a space `X` carrying a measure 
 
 * `kernelDensityAcquisition_denominator_pos`: both denominators are positive for positive
   weights and at least one observation.
-* `kernelDensityAcquisition_eq_mix`: the acquisition function is the average of the surrogate
-  and `λ` with weights `P / (P + u)` and `u / (P + u)`, where `P = ∑ k, p k x` and `u = 1 / μ(X)`.
+* `kernelDensityAcquisition_eq_mix`: for nonnegative weights the acquisition function is
+  `P / (P + u)` times the surrogate plus `u / (P + u)` times `λ`, where `P = ∑ k, p k x` and
+  `u = 1 / μ(X)`; when `P + u > 0` this is a weighted average of the surrogate and `λ`.
 * `kernelDensityAcquisition_strictMono`: it is strictly increasing in `λ`, with derivative
   `u / (P + u)` in `(0, 1]`.
 * `kernelSurrogate_eq_one_and_kernelDensityAcquisition_zero_lt_one`: with one observation of
@@ -114,15 +116,17 @@ theorem kernelDensityAcquisition_denominator_pos [Nonempty ι] {x : X}
   have h : 0 < ∑ k, p k x := Finset.sum_pos (fun k _ => hp k) Finset.univ_nonempty
   exact ⟨h, add_pos_of_pos_of_nonneg h (inv_nonneg.2 ENNReal.toReal_nonneg)⟩
 
-/-- **The acquisition function averages the surrogate and the sampling parameter.** Let $\mu$
-be a measure on a measurable space $X$, let $f_k$ be finitely many observed values, and let the
-weights $p_k(x)$ at a point $x$ be nonnegative. Write $P = \sum_k p_k(x)$ and $u = 1/\mu(X)$,
-read as $0$ when $\mu(X)$ is $0$ or $\infty$. Then for every real $\lambda$,
+/-- **The acquisition function in terms of the surrogate.** Let $\mu$ be a measure on a
+measurable space $X$, let $f_k$ be finitely many observed values, and let the weights $p_k(x)$
+at a point $x$ be nonnegative. Write $P = \sum_k p_k(x)$ and $u = 1/\mu(X)$, read as $0$ when
+$\mu(X)$ is $0$ or $\infty$, and write $s(x) = \sum_k f_k \, p_k(x) / P$ for the
+kernel-regression surrogate and $\alpha_\lambda(x) = (\sum_k f_k \, p_k(x) + \lambda u) / (P + u)$
+for the acquisition function, each quotient read as $0$ when its denominator vanishes. Then for
+every real $\lambda$,
 
 $$\alpha_\lambda(x) = \frac{P}{P + u} \, s(x) + \frac{u}{P + u} \, \lambda,$$
 
-where $s$ is the kernel-regression surrogate and quotients with a zero denominator are read as
-$0$.
+with the same reading of the quotients.
 
 Source: derived here. -/
 theorem kernelDensityAcquisition_eq_mix {x : X} (hp : ∀ k, 0 ≤ p k x) (lam : ℝ) :
@@ -149,7 +153,8 @@ theorem kernelDensityAcquisition_eq_mix {x : X} (hp : ∀ k, 0 ≤ p k x) (lam :
 
 /-- **The sampling parameter acts monotonically.** Let $\mu$ be a finite measure on a
 measurable space $X$ with $\mu(X) > 0$, let $f_k$ be finitely many observed values, and let the
-weights $p_k(x)$ at a point $x$ be nonnegative. Write $P = \sum_k p_k(x)$ and $u = 1/\mu(X)$.
+weights $p_k(x)$ at a point $x$ be nonnegative. Write $P = \sum_k p_k(x)$, $u = 1/\mu(X)$ and
+$\alpha_\lambda(x) = (\sum_k f_k \, p_k(x) + \lambda u) / (P + u)$ for the acquisition function.
 Then $\lambda \mapsto \alpha_\lambda(x)$ has derivative $u / (P + u)$ at every real $\lambda$,
 this derivative lies in $(0, 1]$, and $\lambda \mapsto \alpha_\lambda(x)$ is strictly increasing.
 
@@ -176,9 +181,11 @@ theorem kernelDensityAcquisition_strictMono [IsFiniteMeasure μ] [NeZero μ] {x 
   exact strictMono_of_deriv_pos fun lam => (hderiv lam).deriv ▸ hpos
 
 /-- **At $\lambda = 0$ the acquisition rule and the surrogate disagree.** Let $\mu$ be a
-finite measure on a measurable space $X$ with $\mu(X) > 0$, and take one observation, of value
-$1$, with a positive function $q$ on $X$ as its weight. Then for every $x \in X$ the surrogate is
-$s(x) = 1$, while $\alpha_0(x) = q(x) / (q(x) + 1/\mu(X)) < 1$.
+finite measure on a measurable space $X$ with $\mu(X) > 0$, write $u = 1/\mu(X)$, and take one
+observation, of value $1$, with a positive function $q$ on $X$ as its weight, so that the
+kernel-regression surrogate is $s(x) = 1 \cdot q(x) / q(x)$ and the acquisition function at
+$\lambda = 0$ is $\alpha_0(x) = (1 \cdot q(x) + 0 \cdot u) / (q(x) + u)$. Then for every
+$x \in X$, $s(x) = 1$, while $\alpha_0(x) = q(x) / (q(x) + u) < 1$.
 
 Source: derived here. -/
 theorem kernelSurrogate_eq_one_and_kernelDensityAcquisition_zero_lt_one [IsFiniteMeasure μ]
@@ -198,9 +205,10 @@ theorem kernelSurrogate_eq_one_and_kernelDensityAcquisition_zero_lt_one [IsFinit
 
 /-- **A minimizer exists on a compact domain.** Let $X$ be a nonempty compact topological space
 with a measurable structure, let $\mu$ be a finite measure on $X$ with $\mu(X) > 0$, let $f_k$ be
-finitely many observed values, and let the weights $p_k$ be continuous and nonnegative. Then for
-every real $\lambda$ there is $x_0 \in X$ with $\alpha_\lambda(x_0) \le \alpha_\lambda(x)$ for all
-$x \in X$.
+finitely many observed values, let the weights $p_k$ be continuous and nonnegative, and write
+$u = 1/\mu(X)$ and $\alpha_\lambda(x) = (\sum_k f_k \, p_k(x) + \lambda u) / (\sum_k p_k(x) + u)$
+for the acquisition function. Then for every real $\lambda$ there is $x_0 \in X$ with
+$\alpha_\lambda(x_0) \le \alpha_\lambda(x)$ for all $x \in X$.
 
 Source: derived here. -/
 theorem exists_forall_kernelDensityAcquisition_le [TopologicalSpace X] [CompactSpace X]
@@ -218,9 +226,11 @@ theorem exists_forall_kernelDensityAcquisition_le [TopologicalSpace X] [CompactS
   exact ⟨x₀, fun x => hx₀ (Set.mem_univ x)⟩
 
 /-- **Positive continuous weights need not give a minimizer.** Let $X = (0, 1)$ carry Lebesgue
-measure, take one observation, of value $0$, with weight $p(x) = x$, and take $\lambda = 1$.
-Then $p$ is positive and continuous on $X$, $\alpha_1(x) = 1 / (1 + x)$ for every $x \in X$, and
-no $x_0 \in X$ satisfies $\alpha_1(x_0) \le \alpha_1(x)$ for all $x \in X$.
+measure $\mu$, take one observation, of value $0$, with weight $p(x) = x$, and take
+$\lambda = 1$, so that the acquisition function is $\alpha_1(x) = (0 \cdot x + 1 \cdot u) / (x + u)$
+with $u = 1/\mu(X) = 1$. Then $p$ is positive and continuous on $X$, $\alpha_1(x) = 1 / (1 + x)$
+for every $x \in X$, and no $x_0 \in X$ satisfies $\alpha_1(x_0) \le \alpha_1(x)$ for all
+$x \in X$.
 
 Source: derived here. -/
 theorem not_exists_forall_kernelDensityAcquisition_le_Ioo :
