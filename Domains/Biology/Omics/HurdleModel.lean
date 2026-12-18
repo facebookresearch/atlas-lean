@@ -20,8 +20,8 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 For one gene measured in `n` cells, the two-part hurdle model splits each expression value `y i`
 at the hurdle `0`: the value is detected when `0 < y i`. A logistic regression on the design rows
-`X i` gives the detection probability `sigmoid (X i ⬝ᵥ βD)`, a Gaussian linear regression on the
-same rows gives the law `N(X i ⬝ᵥ βC, v)` of a detected value, and the coefficient vectors `βD`,
+`X i` gives the detection probability `sigmoid (X i ⬝ᵥ βD)`, a Gaussian linear working regression
+on the same rows models a detected value by `N(X i ⬝ᵥ βC, v)`, and the coefficient vectors `βD`,
 `βC` and the variance `v` are separate parameters. The likelihood of one value is the detection
 probability times the Gaussian density for a detected value, and one minus the detection
 probability otherwise.
@@ -91,11 +91,10 @@ Gaussian working density for a detected value.
 Source: introduced here, for the hurdle model of [G. Finak, A. McDavid, M. Yajima et al., *MAST:
 a flexible statistical framework for assessing transcriptional changes and characterizing
 heterogeneity in single-cell RNA sequencing data* (Methods, Single-cell RNA-seq hurdle
-model)][finak2015mast], which is stated there through the logistic regression
-$\operatorname{logit}(\Pr(Z_{ig} = 1)) = X_i \beta^D_g$ for the indicator $Z_{ig}$ of
-$y_{ig} > 0$ and the Gaussian law $N(X_i \beta^C_g, \sigma_g^2)$ of $Y_{ig}$ given
-$Z_{ig} = 1$, for normalized expression values $y_{ig}$ on the scale
-$\log_2(\mathrm{TPM} + 1)$. -/
+model)][finak2015mast], which models whether a normalized expression value, on the scale
+$\log_2(\mathrm{TPM} + 1)$, is positive by a logistic regression on the covariates of its cell,
+and the value, given that it is positive, by a Gaussian law with mean linear in the same
+covariates. -/
 noncomputable def hurdleLikelihood (η μ : ℝ) (v : ℝ≥0) (y : ℝ) : ℝ :=
   if 0 < y then Real.sigmoid η * gaussianPDFReal μ v y else 1 - Real.sigmoid η
 
@@ -119,10 +118,9 @@ rows, with coefficients $\beta^C$ and variance $\sigma^2$, models its detected v
 Source: introduced here, for the hurdle model of [G. Finak, A. McDavid, M. Yajima et al., *MAST:
 a flexible statistical framework for assessing transcriptional changes and characterizing
 heterogeneity in single-cell RNA sequencing data* (Methods, Single-cell RNA-seq hurdle
-model)][finak2015mast], which fits for each gene $g$ a logistic regression
-$\operatorname{logit}(\Pr(Z_{ig} = 1)) = X_i \beta^D_g$ for the indicators $Z_{ig}$ of
-$y_{ig} > 0$ and a Gaussian linear model $N(X_i \beta^C_g, \sigma_g^2)$ for the detected values,
-on normalized expression values $y_{ig}$ on the scale $\log_2(\mathrm{TPM} + 1)$. -/
+model)][finak2015mast], which fits, gene by gene, a logistic regression of the detection
+indicators on the covariates over all cells and a Gaussian linear model of the detected values on
+the same covariates, for normalized expression values on the scale $\log_2(\mathrm{TPM} + 1)$. -/
 noncomputable def hurdleLogLikelihood (X : Matrix (Fin n) ι ℝ) (y : Fin n → ℝ) (βD βC : ι → ℝ)
     (v : ℝ≥0) : ℝ :=
   ∑ i, Real.log (hurdleLikelihood ((X *ᵥ βD) i) ((X *ᵥ βC) i) v (y i))
@@ -135,9 +133,9 @@ cellular detection rate $\#\{g : y_{ig} > t\} / N$ of cell $i$.
 Source: introduced here, for the design of [G. Finak, A. McDavid, M. Yajima et al., *MAST: a
 flexible statistical framework for assessing transcriptional changes and characterizing
 heterogeneity in single-cell RNA sequencing data* (Methods, Single-cell RNA-seq hurdle
-model)][finak2015mast], which adds the cellular detection rate
-$\mathrm{CDR}_i = \frac{1}{N} \sum_{g=1}^{N} z_{ig}$, with $z_{ig}$ the indicator of
-$y_{ig} > 0$, as a column of the design matrix of both parts of the hurdle model. -/
+model)][finak2015mast], which adds the cellular detection rate of each cell, the fraction of
+genes with a positive expression value in it, as a column of the design matrix of both parts of
+the hurdle model. -/
 noncomputable def detectionRateDesign {κ : Type*} {N : ℕ} (W : Matrix (Fin n) κ ℝ)
     (expr : Matrix (Fin n) (Fin N) ℝ) (threshold : ℝ≥0) (hN : 0 < N) :
     Matrix (Fin n) (κ ⊕ Fin 1) ℝ :=
@@ -243,14 +241,13 @@ $$N(\mu, \sigma^2)\big((-\infty, 0]\big) > 0, \qquad
 Here $f(y) = \Lambda(\eta)\, \varphi_{\mu, \sigma^2}(y)$ for $y > 0$ and
 $f(y) = 1 - \Lambda(\eta)$ for $y \le 0$, with the logistic function
 $\Lambda(t) = 1/(1 + e^{-t})$ and the density $\varphi_{\mu, \sigma^2}$ of $N(\mu, \sigma^2)$;
-$\delta_0$ is the unit mass at $0$, where an undetected value sits, and $\lambda|_{[0, \infty)}$
-is Lebesgue measure on $[0, \infty)$.
+$\delta_0$ is the unit mass at $0$ and $\lambda|_{[0, \infty)}$ is Lebesgue measure on
+$[0, \infty)$.
 
 Source: derived here, for the hurdle model of [G. Finak, A. McDavid, M. Yajima et al., *MAST: a
 flexible statistical framework for assessing transcriptional changes and characterizing
 heterogeneity in single-cell RNA sequencing data* (Methods, Single-cell RNA-seq hurdle
-model)][finak2015mast], which models an expression value, given that it is detected, by the
-Gaussian law $N(X_i \beta^C_g, \sigma_g^2)$. -/
+model)][finak2015mast], which models a detected expression value by a Gaussian law. -/
 theorem gaussianReal_Iic_pos_and_lintegral_hurdleLikelihood_lt_one (η μ : ℝ) {v : ℝ≥0}
     (hv : v ≠ 0) :
     0 < gaussianReal μ v (Set.Iic 0) ∧
@@ -296,9 +293,8 @@ $A \subseteq \mathbb{R}$.
 Source: derived here, for the hurdle model of [G. Finak, A. McDavid, M. Yajima et al., *MAST: a
 flexible statistical framework for assessing transcriptional changes and characterizing
 heterogeneity in single-cell RNA sequencing data* (Methods, Single-cell RNA-seq hurdle
-model)][finak2015mast], which gives a value of gene $g$ in cell $i$ the detection probability
-$\Lambda(X_i \beta^D_g)$ and, given that it is detected, the Gaussian law
-$N(X_i \beta^C_g, \sigma_g^2)$. -/
+model)][finak2015mast], which models detection by a logistic regression and a detected
+expression value by a Gaussian law. -/
 theorem restrict_Ioi_ne_smul_gaussianReal (η μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (P : Measure ℝ) :
     P.restrict (Set.Ioi 0) ≠ ENNReal.ofReal (Real.sigmoid η) • gaussianReal μ v := by
   intro h
