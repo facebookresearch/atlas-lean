@@ -186,8 +186,13 @@ private theorem esymm_le (s : Finset ι) (x : ι → ℝ) (hx : ∀ i ∈ s, 0 �
         mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 omit [DecidableEq ι] in
-/-- The exponential average bound used by the Chernoff argument. -/
-private theorem avg_exp_le (s : Finset ι) (c : ι → ℝ) {R : ℝ} (hR : 0 < R)
+/-- **Exponential moment of a single uniform draw.** If the population values lie in $[0,R]$,
+the log moment of one draw is bounded by its linear mean term plus $(θR)^2/8$.
+
+Source: R. Bardenet and O.-A. Maillard, *Concentration inequalities for sampling without
+replacement*, [§1, Lemma 1.3, p. 3](https://arxiv.org/pdf/1309.4029v2#page=3),
+applied to a centered uniform draw. -/
+theorem sample_one_exp_le (s : Finset ι) (c : ι → ℝ) {R : ℝ} (hR : 0 < R)
     (hc : ∀ i ∈ s, 0 ≤ c i ∧ c i ≤ R) (hs : s.Nonempty) (θ : ℝ) :
     (∑ i ∈ s, Real.exp (θ * c i)) / #s ≤
       Real.exp (θ * ((∑ i ∈ s, c i) / #s) + (θ * R) ^ 2 / 8) := by
@@ -301,7 +306,7 @@ theorem card_sample_tail_le (s : Finset ι) (c : ι → ℝ) {R t : ℝ} (hR : 0
       ((∑ i ∈ s, Real.exp (θ * c i)) / #s) ^ n ≤
         Real.exp (n * (θ * μ + (θ * R) ^ 2 / 8)) := by
     rw [Real.exp_nat_mul, hμ]
-    exact pow_le_pow_left₀ (by positivity) (avg_exp_le s c hR hc hs θ) n
+    exact pow_le_pow_left₀ (by positivity) (sample_one_exp_le s c hR hc hs θ) n
   have h4 :
       (#{S ∈ powersetCard n s |
           n * μ + t * n * R ≤ ∑ i ∈ S, c i} : ℝ) *
