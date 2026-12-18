@@ -28,7 +28,7 @@ Since $L$ is $\mathbb{F}_2$-linear, for every $t \ge 0$ the coordinate polynomia
 ## Depends on
 
 - [Algebraic immunity of a Boolean function](algebraic-immunity-of-boolean-functions.md)
-- [Linear feedback shift register](../../symmetric-key/pseudorandom-generator-attacks-and-transformations/linear-feedback-shift-register.md)
+- [Step](../../symmetric-key/pseudorandom-generator-attacks-and-transformations/step.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 - [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
@@ -36,7 +36,7 @@ Since $L$ is $\mathbb{F}_2$-linear, for every $t \ge 0$ the coordinate polynomia
 
 - [Algebraic immunity of a Boolean function](algebraic-immunity-of-boolean-functions.md)
 - [Dimension and distance of binary Reed–Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-dimension-and-distance.md)
-- [Linear feedback shift register](../../symmetric-key/pseudorandom-generator-attacks-and-transformations/linear-feedback-shift-register.md)
+- [Step](../../symmetric-key/pseudorandom-generator-attacks-and-transformations/step.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 - [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
