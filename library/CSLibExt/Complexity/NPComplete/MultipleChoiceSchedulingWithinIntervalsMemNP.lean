@@ -50,10 +50,9 @@ long.
 ## Implementation notes
 
 `bitsVal_eq`, `cmp_bit`, `polyBit` and `bitsVal_normalizeNat` are adapted from the private
-declarations of the same names in
-`CSLibExt/Computability/Complexity/PolynomialEncoding/FrameLoop.lean`, and
-`decodeNat_eq_of_decode` and `size_decodeNat_le` from those of
-`CSLibExt/Complexity/NPComplete/ConjunctiveBooleanQueryMemNP.lean`.
+declarations of the same names in `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`,
+and `decodeNat_eq_of_decode` and `size_decodeNat_le` from those of
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -/
 
 @[expose] public section
