@@ -15,7 +15,7 @@ Apply the tree lemma to the given external-regret learner: it needs only an exte
 
 ## Proof depends on
 
-- [Swap regret of the path mixture is controlled by external regret of the levels](treeswap-path-mixture-lemma.md)
+- [Swap regret of TreeSwap over a countable set of actions](../swap-and-internal-regret/swap-regret-of-treeswap-over-a-countable-set-of-actions.md)
 - [Agnostic online learnability is characterized by the Littlestone dimension](../agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
 - [No-swap-regret dynamics converge to correlated equilibria](../../../../GameTheory/noncooperative-games/no-regret-dynamics/no-swap-regret-dynamics-converge-to-correlated-equilibria.md)
 
