@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/SierpinskiRepunitsMod641.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ff5a6f973381ec4668740cafbc2ea9920abaf59f85138ed2803ea6cfa5fad47", "rationale": "Move and prove `infinite_sierpinski_repunits_mod_641` from WantedExt/NumberTheory/SierpinskiRieselRepdigitsWanted.lean, preserving its statement and docstring. Also: Reuse repinteger_eq_sum from RepintegerCongruences for the geometric sum and length bound. Also: Move and prove infinite_sierpinski_repunits_of_primitive_divisors, preserving its name, statement and docstring, and reuse the repunit residue lemmas. Also: Use Mathlib's integer-cast divisibility equivalence for the power at the extra covering prime. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
