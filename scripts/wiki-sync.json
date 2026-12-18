@@ -141322,6 +141322,8 @@
 "MathlibExt.Probability.FokkerPlanck.pderiv_eq_of_flux_eq_zero": "a88b0411c55121f2",
 "MathlibExt.Probability.FokkerPlanck.pderiv_mul": "04fca286762ee070",
 "MathlibExt.Probability.FokkerPlanck.pderiv_pderiv_mul": "34d6f068bdfba53e",
+"MathlibExt.Probability.FourReplicateSeedIndependence.certify": "38a593449a919219",
+"MathlibExt.Probability.FourReplicateSeedIndependence.terms": "b371c4546679e3d8",
 "MathlibExt.Probability.FreeProbability.AreFree": "1d6ed6cde091dae4",
 "MathlibExt.Probability.FreeProbability.IsFreelyIndependent": "3616ca19ff22ec36",
 "MathlibExt.Probability.FreeProbability.IsFreelyIndependent.map_mul": "9daf65196138f624",
