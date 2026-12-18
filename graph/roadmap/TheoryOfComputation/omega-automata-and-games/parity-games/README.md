@@ -66,7 +66,10 @@ Parity games on finite graphs: players, winning conditions, attractors, position
 
 - [Progress measures give winning strategies in parity games](progress-measures-give-winning-strategies-in.md)
 - [Finite parity games are positionally determined](finite-parity-games-are-positionally-determined.md)
-- [Small progress measures](small-progress-measures.md)
+- [Winner-preserving compression of parity-game priorities](winner-preserving-priority-compression.md)
+- [Small game parity progress measures witness the winning region](small-game-parity-progress-measures.md)
+- [The least game parity progress measure gives the winning region](least-game-parity-progress-measure.md)
+- [Progress measure lifting solves parity games](progress-measure-lifting.md)
 - [Min-parity and max-parity games have the same winners after reversing priorities](min-parity-and-max-parity-games-have-the-same.md)
 - [Uniform positional winning strategies on winning regions](uniform-positional-winning-strategies-on.md)
 - [Small progress measures for parity games: a costed verifier](small-progress-measures-for-parity-games-a-coste/README.md)
