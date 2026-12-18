@@ -386,6 +386,15 @@ theorem forall_ne_iff_lt {n : ℕ} {R : Fin n → Fin n → Prop} (hR : ∀ i j,
   ⟨fun h i j hij => h i j hij.ne, fun h i j hij =>
     (lt_or_gt_of_ne hij).elim (h i j) fun hji => hR _ _ (h j i hji)⟩
 
+/-- **The pair condition on all ordered pairs.** A vertex set $s$ meets the condition of a mode
+$m$ on every pair $i < j$ if and only if $\mathrm{ok}_m(b_{ij}, [i \in s], [j \in s])$ holds for
+all vertices $i \ne j$, with the pair bit $b_{ij}$ and the flags $[i \in s]$ as in `SetOk`. -/
+private theorem setOk_iff_forall_ne {m : Mode} {n : ℕ} {bits : List Bool} {s : Finset (Fin n)} :
+    SetOk m n bits s ↔ ∀ i j : Fin n, i ≠ j →
+      m.ok (adjBits n bits i j) (decide (i ∈ s)) (decide (j ∈ s)) = true := by
+  have hsymm : ∀ b si sj, m.ok b si sj = m.ok b sj si := by cases m <;> decide
+  exact (forall_ne_iff_lt fun i j h => by rwa [adjBits_comm, hsymm]).symm
+
 /-- **Cliques of the graph given by pair bits.** For natural numbers $n$ and $k$ and a list of
 bits $b$, the graph on the vertices $0, \dots, n-1$ read off $b$ has a clique of exactly $k$
 vertices if and only if there is a set $s$ of exactly $k$ of these vertices meeting the
@@ -394,15 +403,10 @@ bit of the pair $\{i, j\}$ in $b$ is set. -/
 theorem clique_iff (n k : ℕ) (bits : List Bool) : (∃ s, (toGraph n bits).IsNClique k s) ↔
     ∃ s : Finset (Fin n), s.card = k ∧ SetOk .clique n bits s := by
   refine exists_congr fun s => ?_
-  rw [SimpleGraph.isNClique_iff, and_comm]
+  rw [SimpleGraph.isNClique_iff, and_comm, setOk_iff_forall_ne]
   refine and_congr_right fun _ => ?_
-  have h₁ : (toGraph n bits).IsClique (s : Set (Fin n)) ↔
-      ∀ i j : Fin n, i ≠ j → i ∈ s → j ∈ s → adjBits n bits i j = true := by
-    simp only [SimpleGraph.IsClique, Set.Pairwise, Finset.mem_coe, toGraph]
-    exact ⟨fun h i j hij hi hj => (h hi hj hij).2, fun h i hi j hj hij => ⟨hij, h i j hij hi hj⟩⟩
-  rw [h₁, forall_ne_iff_lt fun i j h hj hi => by rw [adjBits_comm]; exact h hi hj]
-  refine forall₂_congr fun i j => forall_congr' fun _ => ?_
-  by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;> simp [Mode.ok, hi, hj]
+  simp +contextual [SimpleGraph.IsClique, Set.Pairwise, toGraph, Mode.ok, or_iff_not_imp_left,
+    imp_forall_iff, imp.swap]
 
 /-- **Independent sets of the graph given by pair bits.** For natural numbers $n$ and $k$ and a
 list of bits $b$, the graph on the vertices $0, \dots, n-1$ read off $b$ has an independent set
@@ -412,16 +416,10 @@ lie in $s$, the bit of the pair $\{i, j\}$ in $b$ is not set. -/
 theorem indep_iff (n k : ℕ) (bits : List Bool) : (∃ s, (toGraph n bits).IsNIndepSet k s) ↔
     ∃ s : Finset (Fin n), s.card = k ∧ SetOk .indep n bits s := by
   refine exists_congr fun s => ?_
-  rw [SimpleGraph.isNIndepSet_iff, and_comm]
+  rw [SimpleGraph.isNIndepSet_iff, and_comm, setOk_iff_forall_ne]
   refine and_congr_right fun _ => ?_
-  have h₁ : (toGraph n bits).IsIndepSet (s : Set (Fin n)) ↔
-      ∀ i j : Fin n, i ≠ j → i ∈ s → j ∈ s → adjBits n bits i j = false := by
-    simp only [SimpleGraph.IsIndepSet, Set.Pairwise, Finset.mem_coe, toGraph, not_and,
-      Bool.not_eq_true]
-    exact ⟨fun h i j hij hi hj => h hi hj hij hij, fun h i hi j hj hij _ => h i j hij hi hj⟩
-  rw [h₁, forall_ne_iff_lt fun i j h hj hi => by rw [adjBits_comm]; exact h hi hj]
-  refine forall₂_congr fun i j => forall_congr' fun _ => ?_
-  by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;> simp [Mode.ok, hi, hj]
+  simp [SimpleGraph.IsIndepSet, Set.Pairwise, toGraph, Mode.ok, or_iff_not_imp_left, imp_forall_iff,
+    imp.swap]
 
 /-- **Vertex covers of the graph given by pair bits.** For natural numbers $n$ and $k$ and a list
 of bits $b$, the graph on the vertices $0, \dots, n-1$ read off $b$ has a vertex cover of
@@ -432,13 +430,8 @@ theorem cover_iff (n k : ℕ) (bits : List Bool) :
     (∃ s : Finset (Fin n), s.card = k ∧ (toGraph n bits).IsVertexCover (s : Set (Fin n))) ↔
       ∃ s : Finset (Fin n), s.card = k ∧ SetOk .cover n bits s := by
   refine exists_congr fun s => and_congr_right fun _ => ?_
-  have h₁ : (toGraph n bits).IsVertexCover (s : Set (Fin n)) ↔
-      ∀ i j : Fin n, i ≠ j → adjBits n bits i j = true → i ∈ s ∨ j ∈ s := by
-    simp only [SimpleGraph.IsVertexCover, Finset.mem_coe, toGraph]
-    exact ⟨fun h i j hij hb => h ⟨hij, hb⟩, fun h i j hij => h i j hij.1 hij.2⟩
-  rw [h₁, forall_ne_iff_lt fun i j h hb => by rw [adjBits_comm] at hb; exact (h hb).symm]
-  refine forall₂_congr fun i j => forall_congr' fun _ => ?_
-  by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;> simp [Mode.ok, hi, hj]
+  rw [setOk_iff_forall_ne]
+  simp [SimpleGraph.IsVertexCover, toGraph, Mode.ok, or_iff_not_imp_left]
 
 /-- **CLIQUE is verified with witnesses no longer than the input.** For every bit string $x$,
 $x$ is in CLIQUE if and only if there is a bit string $w$ of length at most the length of $x$

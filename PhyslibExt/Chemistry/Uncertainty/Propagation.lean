@@ -328,10 +328,11 @@ lemma powerLaw_ne_zero {ι : Type*} [Fintype ι] (p : ι → ℤ) {x : ι → �
 
 /-- At inputs with every `x i ≠ 0`, the power law has derivative `∑ i, (p i * y / x i) • dxᵢ`,
 where `y = powerLaw p x`: the sensitivity coefficients are `∂y/∂xᵢ = p i * y / x i`. -/
-lemma hasFDerivAt_powerLaw {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι → ℤ) {x : ι → ℝ}
+lemma hasFDerivAt_powerLaw {ι : Type*} [Fintype ι] (p : ι → ℤ) {x : ι → ℝ}
     (hx : ∀ i, x i ≠ 0) :
     HasFDerivAt (powerLaw p)
       (∑ i, (p i * powerLaw p x / x i) • (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
+  classical
   have hcoord : ∀ i ∈ (Finset.univ : Finset ι), HasFDerivAt (fun ξ : ι → ℝ => ξ i ^ p i)
       (((p i : ℝ) * x i ^ (p i - 1)) • (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x :=
     fun i _ => by
@@ -358,10 +359,11 @@ lemma fderiv_powerLaw_single {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι 
 /-- The gradient of the logarithm of a power law: `∂(log |y|)/∂xᵢ = p i / x i` when every
 `x i ≠ 0`, where Mathlib's `Real.log y` is `log |y|` for `y < 0`. Equivalently
 `∂y/∂xᵢ = y * (p i / x i)`. -/
-lemma hasFDerivAt_log_powerLaw {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι → ℤ)
+lemma hasFDerivAt_log_powerLaw {ι : Type*} [Fintype ι] (p : ι → ℤ)
     {x : ι → ℝ} (hx : ∀ i, x i ≠ 0) :
     HasFDerivAt (fun ξ => Real.log (powerLaw p ξ))
       (∑ i, ((p i : ℝ) / x i) • (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
+  classical
   convert (hasFDerivAt_powerLaw p hx).log (powerLaw_ne_zero p hx) using 1
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -382,12 +384,13 @@ It is the law `measurementFunction_linearizedVariance_firstOrder_uncorrelated` w
 sensitivity coefficients `y * (p i / x i)` of `fderiv_powerLaw_single`. The rule is first-order:
 it is exact for the linearization, not for `y` evaluated at random inputs. -/
 lemma relativeUncertainty_powerLaw_firstOrder {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype ι] [DecidableEq ι]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype ι]
     (p : ι → ℤ) {x : ι → ℝ} (hx : ∀ i, x i ≠ 0) (u : ι → ℝ)
     (X : ι → Ω → ℝ) (hX : ∀ i, MemLp (X i) 2 μ) (hu : ∀ i, Var[X i; μ] = u i ^ 2)
     (hcov : ∀ i j, i ≠ j → cov[X i, X j; μ] = 0) :
     (√(Var[fun ω => powerLaw p x + fderiv ℝ (powerLaw p) x (fun i => X i ω - x i); μ]) /
       powerLaw p x) ^ 2 = ∑ i, (p i * u i / x i) ^ 2 := by
+  classical
   have hd := (hasFDerivAt_powerLaw p hx).differentiableAt.hasFDerivAt
   have hy := powerLaw_ne_zero p hx
   rw [div_pow, Real.sq_sqrt (variance_nonneg _ _),
@@ -403,13 +406,14 @@ probability space, `x i ≠ 0`, `Var[X i] = u i ^ 2`, zero covariances), the fir
 `Real.log y` (which is `log |y|`, also for negative `y`), with sensitivity coefficients
 `p i / x i` from `hasFDerivAt_log_powerLaw`, is the same sum `∑ i, (p i * u i / x i) ^ 2`. -/
 lemma linearizedVariance_log_powerLaw_firstOrder {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype ι] [DecidableEq ι]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype ι]
     (p : ι → ℤ) {x : ι → ℝ} (hx : ∀ i, x i ≠ 0) (u : ι → ℝ)
     (X : ι → Ω → ℝ) (hX : ∀ i, MemLp (X i) 2 μ) (hu : ∀ i, Var[X i; μ] = u i ^ 2)
     (hcov : ∀ i j, i ≠ j → cov[X i, X j; μ] = 0) :
     Var[fun ω => Real.log (powerLaw p x) +
         fderiv ℝ (fun ξ => Real.log (powerLaw p ξ)) x (fun i => X i ω - x i); μ] =
       ∑ i, (p i * u i / x i) ^ 2 := by
+  classical
   have hd := (hasFDerivAt_log_powerLaw p hx).differentiableAt.hasFDerivAt
   rw [measurementFunction_linearizedVariance_firstOrder_uncorrelated hd X hX u hu hcov]
   refine Finset.sum_congr rfl fun i _ => ?_

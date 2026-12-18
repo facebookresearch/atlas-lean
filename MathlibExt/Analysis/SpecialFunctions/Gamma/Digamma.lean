@@ -20,6 +20,7 @@ import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -35,7 +36,8 @@ The file also proves that `Complex.Gamma` and `Complex.digamma` are analytic awa
 nonpositive integers, that the complex derivative of `Gamma` restricts to the real one on
 `(0, ∞)`, and that `∑ 1/(z+k+1)²` converges absolutely for every complex `z` away from the
 negative integers, and that for `1 < s.re` the complex digamma function satisfies
-the expansion `ψ(s) + γ = ∑ j, (1/(j+1) - 1/(j+s))` (as a `HasSum` statement).
+the expansion `ψ(s) + γ = ∑ j, (1/(j+1) - 1/(j+s))` (as a `HasSum` statement). Finally it
+evaluates the trigamma function `ψ'` at `1/2` and `1` and proves `ψ'(z + 1) = ψ'(z) - 1/z²`.
 -/
 
 @[expose] public section
@@ -1026,6 +1028,112 @@ theorem hasSum_digamma_series (s : ℂ) (hs : 1 < s.re) :
   have heq := helper_complex_digamma_series s hs
   rw [heq]
   exact hsum.hasSum
+
+/-- **Derivative of the digamma function in the right half-plane.** At every complex $z$ with
+$\operatorname{Re} z > 0$, the digamma function $\psi$ has derivative $\psi'(z)$. -/
+theorem hasDerivAt_digamma_of_re_pos (z : ℂ) (hz : 0 < z.re) :
+    HasDerivAt Complex.digamma (deriv Complex.digamma z) z := by
+  apply (Complex.analyticAt_digamma z ?_).differentiableAt.hasDerivAt
+  intro m he
+  have := congrArg Complex.re he
+  simp only [Complex.neg_re, Complex.natCast_re] at this
+  linarith [Nat.cast_nonneg (α := ℝ) m]
+
+/-- **The trigamma function at one half.** The derivative of the digamma function $\psi$ at
+$\tfrac12$ is $\psi'(\tfrac12) = \pi^2/2$, by differentiating the reflection formula
+$\psi(1 - z) = \psi(z) + \pi \cot(\pi z)$ at $z = \tfrac12$. -/
+theorem deriv_digamma_one_half :
+    deriv Complex.digamma (1 / 2) = (Real.pi : ℂ) ^ 2 / 2 := by
+  have hd := hasDerivAt_digamma_of_re_pos (1 / 2) (by norm_num)
+  have hl := (hasDerivAt_digamma_of_re_pos (1 - (1 / 2 : ℂ)) (by norm_num)).comp (1 / 2)
+    ((hasDerivAt_id' (1 / 2 : ℂ)).const_sub 1)
+  have hc : HasDerivAt (fun z : ℂ => (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z))
+      (-(Real.pi : ℂ) ^ 2) (1 / 2) := by
+    have hi := (hasDerivAt_id' (1 / 2 : ℂ)).const_mul (Real.pi : ℂ)
+    have he : (Real.pi : ℂ) * (1 / 2) = (Real.pi : ℂ) / 2 := by ring
+    have hs : Complex.sin ((Real.pi : ℂ) * (1 / 2)) ≠ 0 := by
+      rw [he, Complex.sin_pi_div_two]
+      norm_num
+    have h := (((Complex.hasDerivAt_cos _).comp _ hi).div
+      ((Complex.hasDerivAt_sin _).comp _ hi) hs).const_mul (Real.pi : ℂ)
+    convert h using 1
+    · rfl
+    · simp only [Function.comp_apply]
+      rw [he, Complex.sin_pi_div_two, Complex.cos_pi_div_two]
+      ring
+  have heq : (fun z : ℂ => Complex.digamma (1 - z)) =ᶠ[𝓝 (1 / 2 : ℂ)]
+      (fun z : ℂ => Complex.digamma z + (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z)) := by
+    have hn : {z : ℂ | 0 < z.re ∧ z.re < 1} ∈ 𝓝 (1 / 2 : ℂ) :=
+      ((isOpen_lt continuous_const Complex.continuous_re).inter
+        (isOpen_lt Complex.continuous_re continuous_const)).mem_nhds (by norm_num)
+    filter_upwards [hn] with z hz
+    apply Complex.digamma_one_sub
+    intro m he
+    have hr := congrArg Complex.re he
+    simp only [Complex.intCast_re] at hr
+    have h0 : 0 < (m : ℝ) := by linarith [hz.1]
+    have h1 : (m : ℝ) < 1 := by linarith [hz.2]
+    have h0' : (0 : ℤ) < m := by exact_mod_cast h0
+    have h1' : m < (1 : ℤ) := by exact_mod_cast h1
+    omega
+  have he := (hl.congr_of_eventuallyEq heq.symm).unique (hd.add hc)
+  norm_num at he
+  linear_combination (-1 / 2 : ℂ) * he
+
+/-- **The trigamma function at one.** The derivative of the digamma function $\psi$ at $1$ is
+$\psi'(1) = \pi^2/6$, by differentiating the duplication formula
+$\psi(2z) = \tfrac12 (\psi(z) + \psi(z + \tfrac12)) + \log 2$ at $z = \tfrac12$. -/
+theorem deriv_digamma_one :
+    deriv Complex.digamma 1 = (Real.pi : ℂ) ^ 2 / 6 := by
+  have hhalf := hasDerivAt_digamma_of_re_pos (1 / 2) (by norm_num)
+  have hone := hasDerivAt_digamma_of_re_pos ((1 / 2 : ℂ) + 1 / 2) (by norm_num)
+  have hl := (hasDerivAt_digamma_of_re_pos (2 * (1 / 2 : ℂ)) (by norm_num)).comp (1 / 2)
+    ((hasDerivAt_id' (1 / 2 : ℂ)).const_mul 2)
+  have hr := ((hhalf.add
+    (hone.comp (h := fun w : ℂ => w + 1 / 2) (1 / 2)
+      ((hasDerivAt_id' (1 / 2 : ℂ)).add_const (1 / 2)))).const_mul
+      (1 / 2 : ℂ)).add_const (Complex.log 2)
+  have heq : (fun z : ℂ => Complex.digamma (2 * z)) =ᶠ[𝓝 (1 / 2 : ℂ)]
+      (fun z : ℂ => (1 / 2) * (Complex.digamma z + Complex.digamma (z + 1 / 2)) +
+        Complex.log 2) := by
+    have hn : {z : ℂ | 0 < z.re} ∈ 𝓝 (1 / 2 : ℂ) :=
+      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
+    filter_upwards [hn] with z hz
+    apply Complex.digamma_two_mul
+    intro m he
+    have := congrArg Complex.re he
+    simp only [Complex.mul_re, Complex.neg_re, Complex.natCast_re] at this
+    norm_num at this
+    linarith [Nat.cast_nonneg (α := ℝ) m]
+  have he := (hl.congr_of_eventuallyEq heq.symm).unique hr
+  rw [deriv_digamma_one_half] at he
+  norm_num at he
+  linear_combination (2 / 3 : ℂ) * he
+
+/-- **Recurrence for the trigamma function.** For every complex $z$ with $\operatorname{Re} z > 0$,
+the derivative of the digamma function $\psi$ satisfies $\psi'(z + 1) = \psi'(z) - 1/z^2$. -/
+theorem deriv_digamma_add_one (z : ℂ) (hz : 0 < z.re) :
+    deriv Complex.digamma (z + 1) = deriv Complex.digamma z - 1 / z ^ 2 := by
+  have hz0 : z ≠ 0 := by
+    intro he
+    simp only [he, Complex.zero_re] at hz
+    linarith
+  have hl := (hasDerivAt_digamma_of_re_pos (z + 1)
+    (by simpa using (by linarith : 0 < z.re + 1))).comp z
+    ((hasDerivAt_id' z).add_const 1)
+  have hr := (hasDerivAt_digamma_of_re_pos z hz).add ((hasDerivAt_id' z).inv hz0)
+  have heq : (fun w : ℂ => Complex.digamma (w + 1)) =ᶠ[𝓝 z]
+      (fun w : ℂ => Complex.digamma w + w⁻¹) := by
+    have hn : {w : ℂ | 0 < w.re} ∈ 𝓝 z :=
+      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hz
+    filter_upwards [hn] with w hw
+    apply Complex.digamma_apply_add_one
+    intro m he
+    have := congrArg Complex.re he
+    simp only [Complex.neg_re, Complex.natCast_re] at this
+    linarith [Nat.cast_nonneg (α := ℝ) m]
+  simpa only [mul_one, sub_eq_add_neg, neg_div, one_div] using
+    hl.unique (hr.congr_of_eventuallyEq heq)
 
 end Complex
 

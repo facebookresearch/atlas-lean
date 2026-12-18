@@ -95,7 +95,7 @@ private theorem lw_exists_rat_of_forall_aut_eq {K : IntermediateField ℚ ℂ}
 
 /-- Integral rational elements of `K` are integers. -/
 private theorem lw_exists_int_of_isIntegral_rat {K : IntermediateField ℚ ℂ}
-    [FiniteDimensional ℚ K] [IsGalois ℚ K] (q : ℚ)
+    (q : ℚ)
     (h : IsIntegral ℤ (algebraMap ℚ K q)) :
     ∃ z : ℤ, (z : ℚ) = q := by
   have hinj : Function.Injective (IsScalarTower.toAlgHom ℤ ℚ K) :=
@@ -166,7 +166,6 @@ private theorem lw_evK_mapRingHom_eq {K : IntermediateField ℚ ℂ}
 open Classical in
 /-- The initial group-ring element and its evaluation. -/
 private theorem lw_initial {K : IntermediateField ℚ ℂ}
-    [FiniteDimensional ℚ K] [IsGalois ℚ K]
     {ι : Type*} [Fintype ι] (a b : ι → K)
     (ha : Function.Injective (fun i => ((a i : K) : ℂ)))
     (i₀ : ι) (hb : ((b i₀ : K) : ℂ) ≠ 0) :
@@ -380,7 +379,6 @@ private theorem lw_expNorm_props {K : IntermediateField ℚ ℂ}
 open Classical in
 /-- Invariant elements have invariant coefficients. -/
 private theorem lw_invariant_coeff {K : IntermediateField ℚ ℂ}
-    [FiniteDimensional ℚ K] [IsGalois ℚ K]
     (E : AddMonoidAlgebra ℚ K) (τ : (K ≃ₐ[ℚ] K))
     (h : AddMonoidAlgebra.mapDomainRingHom ℚ (τ : K →+ K) E = E) :
     (∀ x : K, E.coeff (τ x) = E.coeff x)
@@ -503,7 +501,6 @@ private theorem lw_reflect {K : IntermediateField ℚ ℂ}
 open Classical in
 /-- Integer weights on the support. -/
 private theorem lw_weights {K : IntermediateField ℚ ℂ}
-    [FiniteDimensional ℚ K] [IsGalois ℚ K]
     (E₄ : AddMonoidAlgebra ℚ K) (hev : lw_evQ E₄ = 0)
     (hinv : ∀ τ : (K ≃ₐ[ℚ] K),
       AddMonoidAlgebra.mapDomainRingHom ℚ (τ : K →+ K) E₄ = E₄)
@@ -578,7 +575,7 @@ private theorem lw_weights {K : IntermediateField ℚ ℂ}
 open Classical in
 /-- A common integer denominator making all of `S` integral. -/
 private theorem lw_common_denom {K : IntermediateField ℚ ℂ}
-    [FiniteDimensional ℚ K] [IsGalois ℚ K]
+    [FiniteDimensional ℚ K]
     (S : Finset K) : ∃ d : ℤ, d ≠ 0 ∧ ∀ x ∈ S, IsIntegral ℤ (d • x) := by
   have halg : ∀ x : K, IsAlgebraic ℚ (x : K) := by
     intro x
@@ -669,7 +666,6 @@ open Classical in
 /-- Auxiliary integer polynomial vanishing at the nonzero points of `S`
 after scaling by `d`, with nonzero constant term. -/
 private theorem lw_aux_poly {K : IntermediateField ℚ ℂ}
-    [FiniteDimensional ℚ K] [IsGalois ℚ K]
     (S : Finset K) (d : ℤ) (hd : d ≠ 0)
     (hint : ∀ x ∈ S, IsIntegral ℤ (d • x)) :
     ∃ F : Polynomial ℤ, Polynomial.eval 0 F ≠ 0 ∧

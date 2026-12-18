@@ -125,9 +125,6 @@ noncomputable def fwt (w : α → Bool → ℝ) (S : Finset α) : ℝ :=
 noncomputable def fwt' (w : α → Bool → ℝ) (i : α) (S : Finset α) : ℝ :=
   ∏ x ∈ univ.erase i, w x (decide (x ∈ S))
 
-lemma fwt_nonneg {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤ w x b) (S : Finset α) : 0 ≤ fwt w S :=
-  Finset.prod_nonneg (fun x _ => hw x _)
-
 lemma fwt'_nonneg {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤ w x b) (i : α) (S : Finset α) :
     0 ≤ fwt' w i S :=
   Finset.prod_nonneg (fun x _ => hw x _)
@@ -176,7 +173,8 @@ theorem wdpairs_le_mul {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤ w x b) (�
   rw [Finset.sum_mul_sum, ← Finset.sum_product']
   apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
   intro p _ _
-  exact mul_nonneg (fwt_nonneg hw _) (fwt_nonneg hw _)
+  exact mul_nonneg (Finset.prod_nonneg fun x _ => hw x _)
+    (Finset.prod_nonneg fun x _ => hw x _)
 
 theorem wdpairs'_le_mul {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤ w x b) (i : α)
     (𝒜 ℬ : Finset (Finset α)) :

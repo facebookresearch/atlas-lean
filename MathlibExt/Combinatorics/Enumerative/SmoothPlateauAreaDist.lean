@@ -168,14 +168,6 @@ private theorem trail_spec {n j : ℕ} {w : Fin (n + 2) → ℕ} (hw : w 0 = j) 
   · have hlt : q < k.val := by omega
     exact Nat.findGreatest_is_greatest hlt hkn (show P k.val from ⟨k, rfl, he⟩)
 
-private theorem snoc_eq_of_last {n j : ℕ} {w : Fin (n + 1) → ℕ}
-    (h : w (Fin.last n) = j) : Fin.snoc (Fin.init w) j = w := by
-  funext i
-  refine Fin.lastCases ?_ (fun k => ?_) i
-  · simpa using h.symm
-  · rw [Fin.snoc_castSucc]
-    rfl
-
 private theorem fiber_zero {n j : ℕ} (hj : 1 ≤ j) :
     ∑ w ∈ (plateauWords (n + 2) j).filter (fun w => trail w j = 0), (X : ℤ[X]) ^ wordArea w =
       X ^ j * smoothPlateauAreaDist (n + 1) j := by
@@ -207,7 +199,7 @@ private theorem fiber_zero {n j : ℕ} (hj : 1 ≤ j) :
     · exact ⟨fun i => hv.bounds i.castSucc, fun i k h => hv.step i.castSucc k.castSucc h⟩
     · intro i hi
       exact hf i.castSucc hi
-    · exact snoc_eq_of_last (plateau_last hw (Fin.last (n + 1)) rfl)
+    · exact plateau_last hw (Fin.last (n + 1)) rfl ▸ Fin.snoc_init_self w
   · intro w _
     rw [wordArea_snoc, pow_add, mul_comm]
 

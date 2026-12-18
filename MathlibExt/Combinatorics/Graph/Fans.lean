@@ -395,27 +395,9 @@ theorem exists_fan_of_isVertexConnected {V : Type*} [Fintype V]
           subst hxeq'
           exact hsub _ hx
   choose hleg _htrue using hex
-  refine ⟨Fan.mk (fun i => (hleg i).endpoint)
-    (fun i => Finset.mem_coe.mpr (hTB (hleg i).endpoint_mem)) ?_ ?_ ?_⟩
-  · intro i j hij
-    have hij' : (hleg i).endpoint = (hleg j).endpoint := hij
-    by_contra hne
-    have hmemI : some (hleg i).endpoint ∈
-        (paths ⟨i.val, lt_of_lt_of_le i.isLt hkn⟩).val.support :=
-      (hleg i).walk_mem _ (hleg i).walk.end_mem_support
-    have hmemJ : some (hleg i).endpoint ∈
-        (paths ⟨j.val, lt_of_lt_of_le j.isLt hkn⟩).val.support := by
-      rw [hij']
-      exact (hleg j).walk_mem _ (hleg j).walk.end_mem_support
-    rcases hdisj _ _ (hidx hne) _ hmemI hmemJ with h | h
-    · have heq : (hleg i).endpoint = a := Option.some_inj.mp h
-      have hmem := (hleg i).endpoint_mem
-      rw [heq] at hmem
-      exact haT hmem
-    · simp at h
-  · exact fun i => ⟨(hleg i).walk,
-      SimpleGraph.Walk.IsPath.mk' (hleg i).walk_nodup⟩
-  · intro i j hne v hvi hvj
+  have hleg_disj : ∀ i j : Fin k, i ≠ j → ∀ v, v ∈ (hleg i).walk.support →
+      v ∈ (hleg j).walk.support → v = a := by
+    intro i j hne v hvi hvj
     have hmemI : some v ∈
         (paths ⟨i.val, lt_of_lt_of_le i.isLt hkn⟩).val.support :=
       (hleg i).walk_mem v hvi
@@ -425,6 +407,21 @@ theorem exists_fan_of_isVertexConnected {V : Type*} [Fintype V]
     rcases hdisj _ _ (hidx hne) _ hmemI hmemJ with h | h
     · exact Option.some_inj.mp h
     · simp at h
+  refine ⟨Fan.mk (fun i => (hleg i).endpoint)
+    (fun i => Finset.mem_coe.mpr (hTB (hleg i).endpoint_mem)) ?_
+    (fun i => ⟨(hleg i).walk, SimpleGraph.Walk.IsPath.mk' (hleg i).walk_nodup⟩)
+    hleg_disj⟩
+  · intro i j hij
+    have hij' : (hleg i).endpoint = (hleg j).endpoint := hij
+    by_contra hne
+    have hmemJ : (hleg i).endpoint ∈ (hleg j).walk.support := by
+      rw [hij']
+      exact (hleg j).walk.end_mem_support
+    have heq : (hleg i).endpoint = a :=
+      hleg_disj i j hne _ (hleg i).walk.end_mem_support hmemJ
+    have hmem := (hleg i).endpoint_mem
+    rw [heq] at hmem
+    exact haT hmem
 
 /-- In a `k`-connected graph, every separator of `a` from `B` has size at least
 `k` when `a ∉ B` and `B` has at least `k` vertices. -/
