@@ -4,24 +4,27 @@
 
 $$\begin{aligned}\dot S&=\Lambda-\lambda S-(\omega+\mu)S+\varepsilon S_q, & \dot S_q&=\omega S-(\varepsilon+\mu)S_q,\\ \dot E&=\lambda S-(\sigma+\mu+\phi_2)E, & \dot I&=\theta_1\sigma E-(\alpha_i+\gamma_i+d+\mu+\phi_4)I,\\ \dot A&=\theta_2\sigma E-(\gamma_a+\mu+\phi_3)A, & \dot Q&=(\theta_3\sigma+\phi_2)E-(\alpha_q+\gamma_q+\mu)Q,\\ \dot H&=(\alpha_i+\phi_4)I+\phi_3A+\alpha_qQ-(\gamma_h+d+\mu+\phi_5)H, & \dot R&=(\gamma_h+\phi_5)H+\gamma_qQ+\gamma_iI+\gamma_aA-\mu R.\end{aligned}$$
 
-**Theorem 1.** With $g_1=\sigma+\mu+\phi_2$, $g_2=\alpha_i+\gamma_i+d+\mu+\phi_4$, $g_3=\gamma_a+\mu+\phi_3$, $g_4=\alpha_q+\gamma_q+\mu$, $g_5=\alpha_i+\phi_4$, $g_6=\gamma_h+d+\mu+\phi_5$ and disease-free susceptible level $S^*=\Lambda(\varepsilon+\mu)/(\mu(\varepsilon+\omega+\mu))$, the control reproduction number is
+**Theorem.** Write $g_1=\sigma+\mu+\phi_2$, $g_2=\alpha_i+\gamma_i+d+\mu+\phi_4$, $g_3=\gamma_a+\mu+\phi_3$, $g_4=\alpha_q+\gamma_q+\mu$, $g_5=\alpha_i+\phi_4$, $g_6=\gamma_h+d+\mu+\phi_5$, and $S^*=\Lambda(\varepsilon+\mu)/(\mu(\varepsilon+\omega+\mu))$, $S_q^*=\Lambda\omega/(\mu(\varepsilon+\omega+\mu))$. Let
 
 $$R_c=\frac{(1-\phi_1)\beta S^*}{g_1g_2g_3g_4g_6}\Bigl(g_3g_4g_6\theta_1\sigma+g_3g_4g_5\rho\theta_1\sigma+g_2g_4g_6\eta\theta_2\sigma+g_2g_4\rho\theta_2\sigma\phi_3+g_2g_3\rho\alpha_q(\theta_3\sigma+\phi_2)\Bigr).$$
 
-The disease-free equilibrium is locally asymptotically stable if $R_c<1$ and unstable if $R_c>1$ (Lemma 3), and globally asymptotically stable in the feasible region if $R_c\le1$ (Theorem 3). Setting all $\phi_i=0$ gives the basic reproduction number $R_0$ (Eqs. 10–11), which splits into contributions from symptomatic, asymptomatic and hospitalized transmission.
+States list $(E,I,A,Q,H)$ and then $(S,S_q,R)$ and carry the sup norm. A [solution](is-solution.md) is a map $x:\mathbb R\to\mathbb R^8$ that has the derivative given by the model at every $t\ge0$. The [feasible region](feasible-region.md) is the set of states with all eight compartments nonnegative and total population $E+I+A+Q+H+S+S_q+R\le\Lambda/\mu$. Then:
 
-## Depends on
+1. The disease-free state $x^*=(0,0,0,0,0,S^*,S_q^*,0)$ is an equilibrium.
+2. The infected components of the [field](field.md) are $\mathcal F-\mathcal V$, with new infections $\mathcal F=(\lambda S,0,0,0,0)$ and the other transfers $\mathcal V$. Their Jacobians in $(E,I,A,Q,H)$ at $x^*$ are $F$, whose only nonzero row is $(1-\phi_1)\beta S^*(0,1,\eta,0,\rho)$, and the lower-triangular $V$; $F$ is entrywise nonnegative and $V$ is a [nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md).
+3. $R_c$ is the spectral radius of $FV^{-1}$ (the [basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md) of $F$ and $V$); $FV^{-1}$ vanishes outside its first row, and its $(1,1)$ entry is $R_c$.
+4. The Jacobian of the field at $x^*$ is block lower triangular, $\begin{pmatrix}F-V&0\\ C&D\end{pmatrix}$, with $C$ the Jacobian of the $(S,S_q,R)$ components of the field in $(E,I,A,Q,H)$ at $x^*$, whose rows are $(0,-\beta_eS^*,-\beta_e\eta S^*,0,-\beta_e\rho S^*)$, $0$ and $(0,\gamma_i,\gamma_a,\gamma_q,\gamma_h+\phi_5)$ with $\beta_e=(1-\phi_1)\beta$, and $D$ their Jacobian in $(S,S_q,R)$, with rows $(-(\omega+\mu),\varepsilon,0)$, $(\omega,-(\varepsilon+\mu),0)$ and $(0,0,-\mu)$. All its eigenvalues have negative real part if and only if $R_c<1$, and if $R_c>1$ it has an eigenvalue with positive real part.
+5. If $R_c<1$, $x^*$ is locally exponentially stable: there are $\delta,K,\alpha>0$ such that every state $x_0$ with $\|x_0-x^*\|<\delta$ starts a solution, and every solution with $x(0)=x_0$ satisfies $\|x(t)-x^*\|\le Ke^{-\alpha t}\|x_0-x^*\|$ for all $t\ge0$.
+6. If $R_c>1$, $x^*$ is unstable in the feasible region: for some $\epsilon>0$, every $\delta>0$ has a state $x_0$ of the feasible region with $\|x_0-x^*\|<\delta$ from which every solution reaches distance at least $\epsilon$ from $x^*$ at some time $t\ge0$.
+7. If $R_c\le1$, $x^*$ is globally asymptotically stable in the feasible region: for every $\epsilon>0$ some $\delta>0$ keeps every solution starting in the feasible region within $\delta$ of $x^*$ within $\epsilon$ of $x^*$ for all $t\ge0$, and every solution starting in the feasible region tends to $x^*$.
+8. Every state of the feasible region starts a solution, and every solution starting in the feasible region stays in it for all $t\ge0$.
+9. With all $\phi_i=0$, the spectral radius of the next-generation matrix is the basic reproduction number
 
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+    $$R_0=\frac{\beta\sigma(\varepsilon+\mu)\bigl(\kappa_2\kappa_4\kappa_5\eta\theta_2+\kappa_3\kappa_4\alpha_i\rho\theta_1+\kappa_2\kappa_3\rho\theta_3\alpha_q+\kappa_3\kappa_4\kappa_5\theta_1\bigr)\Lambda}{\kappa_1\kappa_2\kappa_3\kappa_4\kappa_5\,\mu(\varepsilon+\omega+\mu)},$$
 
-## Proof depends on
+    with $\kappa_1=\sigma+\mu$, $\kappa_2=\alpha_i+\gamma_i+d+\mu$, $\kappa_3=\gamma_a+\mu$, $\kappa_4=\alpha_q+\gamma_q+\mu$ and $\kappa_5=\gamma_h+d+\mu$ (Eq. 10). It is the sum $R_0=R_{0I}+R_{0A}+R_{0H}$ of the symptomatic, asymptomatic and hospitalized contributions (Eq. 11)
 
-- [$R_0$ as a threshold for the linearized infected subsystem](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
-- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
-
-## Expansion
-
-Follow one exposed individual in a fully susceptible population. It leaves $E$ at rate $g_1$, entering $I$, $A$ or $Q$ with probabilities $\theta_1\sigma/g_1$, $\theta_2\sigma/g_1$ and $(\theta_3\sigma+\phi_2)/g_1$. In $I$ it infects at rate $(1-\phi_1)\beta S^*$ for mean time $1/g_2$ and then moves to $H$ with probability $g_5/g_2$; in $A$ it infects at relative rate $\eta$ for mean time $1/g_3$ and moves to $H$ with probability $\phi_3/g_3$; from $Q$ it reaches $H$ with probability $\alpha_q/g_4$; in $H$ it infects at relative rate $\rho$ for mean time $1/g_6$. Summing the expected secondary infections over these paths and clearing denominators gives the five terms above, which is the spectral radius of the rank-one next-generation matrix. The source prints $g_6$ as $\gamma_h+d\mu+\phi_5$; the outflow of $H$ in the model is $\gamma_h+d+\mu+\phi_5$.
+    $$R_{0I}=\frac{\beta\sigma(\varepsilon+\mu)\theta_1\Lambda}{\kappa_1\kappa_2\,\mu(\varepsilon+\omega+\mu)},\qquad R_{0A}=\frac{\beta\sigma(\varepsilon+\mu)\eta\theta_2\Lambda}{\kappa_1\kappa_3\,\mu(\varepsilon+\omega+\mu)},\qquad R_{0H}=\frac{\beta\sigma(\varepsilon+\mu)\rho(\kappa_4\alpha_i\theta_1+\kappa_2\alpha_q\theta_3)\Lambda}{\kappa_1\kappa_2\kappa_4\kappa_5\,\mu(\varepsilon+\omega+\mu)}.$$
 
 ## Sources
 
