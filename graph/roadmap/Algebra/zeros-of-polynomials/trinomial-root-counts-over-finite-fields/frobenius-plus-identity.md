@@ -16,5 +16,6 @@ $$
 
 ## Sources
 
+- V. Shoup, [*A Computational Introduction to Number Theory and Algebra*](https://shoup.net/ntb/ntb-v2.pdf), version 2 (2008), §19.4, pp. 518–519, trace formula and Theorem 19.18, for the linear trace of a quadratic extension viewed in the extension field.
 - Z. Kelley and S. W. Owen, [*Estimating the number of roots of trinomials over finite fields*](https://arxiv.org/pdf/1510.01758v4), arXiv:1510.01758v4, proof of Theorem 1.3, p. 6.
 - Journal edition: [*Journal of Symbolic Computation* **79**, Part 1 (2017), 108–118](https://doi.org/10.1016/j.jsc.2016.08.008) (not read; unverified).

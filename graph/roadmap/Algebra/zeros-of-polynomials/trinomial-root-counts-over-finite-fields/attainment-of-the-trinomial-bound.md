@@ -18,5 +18,6 @@ $$
 
 ## Sources
 
+- A. Böttcher, L. Fukshansky, S. R. Garcia and H. Maharaj, [*Lattices from Hermitian function fields*](https://pages.pomona.edu/~sg064747/PAPERS/LFHFF.pdf), *Journal of Algebra* **447** (2016), §2, p. 564, and Lemma 3.1(e), p. 565, with the norm surjectivity on p. 566, for the count at norm two. The expression for the bound is the one on the coset bound page.
 - Z. Kelley and S. W. Owen, [*Estimating the number of roots of trinomials over finite fields*](https://arxiv.org/pdf/1510.01758v4), arXiv:1510.01758v4, Theorem 1.2, the discussion of equality for square fields and Theorem 1.3, p. 2; proof of Theorem 1.3, p. 6.
 - Journal edition: [*Journal of Symbolic Computation* **79**, Part 1 (2017), 108–118](https://doi.org/10.1016/j.jsc.2016.08.008) (not read; unverified).

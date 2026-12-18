@@ -26,5 +26,7 @@ The roots of a trinomial with nonzero constant term can come in whole multiplica
 
 ## Sources
 
+- V. Shoup, [*A Computational Introduction to Number Theory and Algebra*](https://shoup.net/ntb/ntb-v2.pdf), version 2 (2008), §19.4, pp. 518–519, trace formula and Theorem 19.18, for the linear trace of a quadratic extension.
+- A. Böttcher, L. Fukshansky, S. R. Garcia and H. Maharaj, [*Lattices from Hermitian function fields*](https://pages.pomona.edu/~sg064747/PAPERS/LFHFF.pdf), *Journal of Algebra* **447** (2016), §2, p. 564, and Lemma 3.1(e) with the norm surjectivity in the proof of Lemma 3.1(c), pp. 565–566, for the trace fibers.
 - Z. Kelley and S. W. Owen, [*Estimating the number of roots of trinomials over finite fields*](https://arxiv.org/pdf/1510.01758v4), arXiv:1510.01758v4, Theorems 1.2 and 1.3, p. 2; proofs in §2, pp. 5–6. The [version record](https://arxiv.org/abs/1510.01758v4) lists the journal publication.
 - Journal edition: [*Journal of Symbolic Computation* **79**, Part 1 (2017), 108–118](https://doi.org/10.1016/j.jsc.2016.08.008) (not read; unverified).

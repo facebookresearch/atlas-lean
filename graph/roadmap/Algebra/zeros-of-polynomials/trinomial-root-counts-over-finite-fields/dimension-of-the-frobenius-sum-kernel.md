@@ -13,12 +13,12 @@ Let $p$ be an odd prime, $k\ge 1$ an integer and $E=\mathbb F_{p^{2k}}$. Write $
 ## Proof depends on
 
 - [A nonzero element in the kernel of the Frobenius sum](nonzero-element-in-the-frobenius-sum-kernel.md)
-- [Strict dimension bound for nested subspaces](strict-dimension-bound-for-subspaces.md)
+- [Strict dimension bound for nested subspaces](strict-dimension-bound-for-subspaces.md), for both strict inclusions $\{0\}\subsetneq\ker T\subsetneq E$.
 - [Every subspace of a finite-dimensional space is finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional-submodule.md)
-- [A linearly independent family is no larger than a finite spanning set](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md)
-- [Size of a finite vector space](size-of-a-finite-vector-space.md)
+- [Size of a finite vector space](size-of-a-finite-vector-space.md), for the ambient dimension $\dim_F E=2$ from $|E|=|F|^2$.
 
 ## Sources
 
+- V. Shoup, [*A Computational Introduction to Number Theory and Algebra*](https://shoup.net/ntb/ntb-v2.pdf), version 2 (2008), §13.5, Example 13.31 and Theorem 13.28, pp. 374–375 (cardinality and dimension of a kernel); §19.4, pp. 518–519, trace formula and Theorem 19.18 (the quadratic trace onto the base field).
 - Z. Kelley and S. W. Owen, [*Estimating the number of roots of trinomials over finite fields*](https://arxiv.org/pdf/1510.01758v4), arXiv:1510.01758v4, proof of Theorem 1.3, p. 6.
 - Journal edition: [*Journal of Symbolic Computation* **79**, Part 1 (2017), 108–118](https://doi.org/10.1016/j.jsc.2016.08.008) (not read; unverified).
