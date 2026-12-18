@@ -625,10 +625,10 @@ private theorem inv_run {σ : List (SnapshotStep P C Q M)} {A₀ A : SnapshotSta
 end SnapshotRuns
 
 /-- **Correctness of the Chandy–Lamport snapshot algorithm.** Consider a FIFO system, whose
-processes and channels need not be finite and whose channels need not form a strongly connected
-network, and a run of the system with the Chandy–Lamport algorithm superimposed on it, from its
-initial state through finitely many steps to a state $A$ in which the algorithm has terminated:
-every process has recorded its state and the marker along every channel has been received. Let
+channels need not form a strongly connected network, and a run of the system with the
+Chandy–Lamport algorithm superimposed on it, from its initial state through finitely many steps to
+a state $A$ in which the algorithm has terminated: every process has recorded its state and the
+marker along every channel has been received. Let
 $\mathit{seq} = (e_0, \dots, e_{n-1})$ be the events of the system among these steps, in order,
 and let $\iota \le \varphi \le n$ be such that each step of the algorithm itself (a recording, or
 the sending or receipt of a marker) comes after at least $\iota$ and at most $\varphi$ of these
