@@ -20,17 +20,22 @@ namespace InformationTheory
 open Finset Set
 
 /-- **The optimal population F1 test thresholds the posterior at half its attained score.**
-On a finite observation alphabet, let $u_x,v_x$ be the joint masses of observing $x$ with
-positive and negative labels. Their total is one and the positive prior $\pi$ is nonzero.
-With $w_x=u_x+v_x$, there is a unique real $c$ satisfying
-$\sum_x\max(u_x-cw_x,0)=c\pi$. The best F1 score over randomized tests is $2c$. Every
-optimizer accepts wherever $u_x>cw_x$ and rejects wherever $u_x<cw_x$, with no restriction
-at equality. In particular a deterministic rule suffices, even when some cells have zero mass.
+On a finite observation set, let $u_x,v_x\ge0$ be the joint masses of observing $x$ with
+positive and negative labels, with $\sum_x(u_x+v_x)=1$ and positive prior $\pi=\sum_xu_x>0$.
+Write $w_x=u_x+v_x$. An admissible rule is any $a$ with values $a_x\in[0,1]$, the probability
+of accepting at $x$; its population F1 score is
+$2\sum_xu_xa_x/(\pi+\sum_xw_xa_x)$. Then there is a unique real $c$ with
+$\sum_x\max(u_x-cw_x,0)=c\pi$, and $0<c\le1/2$. The greatest score of an admissible rule is
+$2c$. An admissible rule attains it if and only if $a_x=1$ wherever $u_x>cw_x$ and $a_x=0$
+wherever $u_x<cw_x$; its values where $u_x=cw_x$ are arbitrary. In particular the
+deterministic rule that accepts exactly where $u_x>cw_x$, rejecting ties, attains $2c$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §14.1, Table 14.1, p. 277, expresses the F1 score using the prior and
-binary-test operating probabilities. The population threshold, uniqueness of the scalar
-root and the full equality criterion for finite randomized tests are proved here.
+Sources: Z. C. Lipton et al., arXiv:1402.1892v2, Theorem 1 and Corollary 1 (not read;
+unverified), for the threshold at half the optimal F1 score and the freedom at equality.
+Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §14.1, Table 14.1, p. 277, for the F1 score in terms of the prior and the
+operating probabilities of a binary test. The uniqueness of the scalar root and the exact
+characterisation of the optimal randomized rules on a finite set are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem f1_optimal_test_threshold {X : Type*} [Fintype X] (u v : X → ℝ)
     (hu : ∀ x, 0 ≤ u x) (hv : ∀ x, 0 ≤ v x) (hn : ∑ x, (u x + v x) = 1)
