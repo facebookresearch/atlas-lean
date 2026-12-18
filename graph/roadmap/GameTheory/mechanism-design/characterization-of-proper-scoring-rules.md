@@ -10,7 +10,11 @@ extended convention at the boundary.
 
 ## Depends on
 
-- [Scoring rules and properness for finite outcomes](remaining-clauses-of-scoring-rules-and-properness.md)
+- [EReal Scoring Rule](proper-scoring-rules/ereal-scoring-rule.md)
+- [Is Regular](proper-scoring-rules/is-regular.md)
+- [Expected Score](proper-scoring-rules/expected-score.md)
+- [Is Proper](proper-scoring-rules/is-proper.md)
+- [Is Strictly Proper](proper-scoring-rules/is-strictly-proper.md)
 
 ## Sources
 

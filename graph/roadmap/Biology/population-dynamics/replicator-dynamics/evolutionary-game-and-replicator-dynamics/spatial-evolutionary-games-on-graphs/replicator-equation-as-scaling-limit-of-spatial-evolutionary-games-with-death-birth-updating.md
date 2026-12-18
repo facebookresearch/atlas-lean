@@ -14,7 +14,7 @@ $$ \widetilde F_\sigma(X) = (\overline\kappa_{(2,3)|0} - \overline\kappa_{0|2|3}
 
 with the combined constant strictly positive, so selection acts nontrivially.
 
-*(2)* If moreover $\gamma_n\nu_n(\mathbf{1})/\theta_n \to 0$, the rescaled martingale fluctuations $(\gamma_n/\theta_n)^{1/2}M^{(n)}$ converge to a centered Gaussian martingale with Wright–Fisher covariation $\int_0^t X_\sigma(s)[\delta_{\sigma\sigma'} - X_{\sigma'}(s)]\,ds$.
+*(2)* If moreover $\gamma_n\nu_n(\mathbf{1})/\theta_n \to 0$, the rescaled martingale fluctuations $(\gamma_n/\theta_n)^{1/2}M^{(n)}$ converge to a continuous centered martingale with covariation $\int_0^tX_\sigma(s)[\delta_{\sigma\sigma'}-X_{\sigma'}(s)]\,ds$, which is Gaussian when $\overline\nu_\infty$ is a point mass (deterministic initial densities).
 
 **Corollary (prisoner's dilemma).** For two strategies with $\Pi = \begin{pmatrix} b - c & -c\\ b & 0\end{pmatrix}$ (cooperator $1$, defector $0$), symmetric $q^{(n)}$ and asymptotically constant two-step return probability $q^{(n),2}(x,x) \approx q^{(\infty),2}$, the cooperator density satisfies
 
