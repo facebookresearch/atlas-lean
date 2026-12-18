@@ -14,13 +14,16 @@ For $0 < \beta < 2$, that is $\beta = 2m/(m+1)$ with $m = \beta/(2 - \beta) > 0$
 
 ## Depends on
 
-None.
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the class $C^3([0, \infty); \mathbb R)$ of the statement.
 
 ## Proof depends on
 
 - [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): local existence and uniqueness for the initial-value problem with $f''(0) = \gamma$, used in the shooting and in the source's Lemma 1; its existence time is uniform on a compact neighbourhood of a point, so finitely many such steps along a reference shot give all nearby shots on a common compact interval, which the openness of the two sets of shooting parameters needs (p. 18).
 - [Continuous dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-solutions-of-locally-lipsc.md): at each of those steps, nearby shots stay close to the reference shot, which makes the two sets of shooting parameters open (p. 18).
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): each shot exists as long as $f'' > 0$ and $f' < 1$ (p. 17).
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrating the equation gives the identity (11), and integrating (11) once more gives the lower bound $P_\gamma$ by which large shears reach $f' = 1$ (pp. 17–18).
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): the two open, disjoint, nonempty sets of failing shears cannot cover $(0, \infty)$, since otherwise the indicator of one of them would be continuous there and take only the values $0$ and $1$ (p. 18).
+- [Inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md): in dimension one, the inverse of $\eta \mapsto y = f'(\eta)^2$ is differentiable on $0 < y < 1$ with derivative $1/\big(2f'(\eta)f''(\eta)\big)$, so the function $v$ with $v(f'(\eta)^2) = f(\eta)$ of the uniqueness proof has $v'(y) = 1/\big(2f''(\eta)\big)$ there; at $y = 0$, $v'(0) = 1/(2f''(0))$ is a one-sided limit (pp. 18–19).
 - [Compact return criterion for extending an ODE solution](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/compact-return-criterion-for-extending-an-ode-solution.md): continues the limiting shot to all of $[0, \infty)$, since on a bounded interval $0 \le f' < 1$ bounds $f$ and $0 < f'' \le f''(0)$ (p. 18).
 
 ## Remarks
