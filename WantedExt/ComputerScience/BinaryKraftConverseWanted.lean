@@ -60,7 +60,9 @@ Sources:
   starting from one side of the "codeword supermarket" of Figure 5.8 and taking each time the
   codeword adjacent to the last purchase, so that the $k$-th purchase starts at distance $S_k$
   from that side. The source does not write the codewords as binary digits of $S_k$, nor state
-  the leftmost-free-node clause; these are read off from that layout here.
+  the leftmost-free-node clause; these are read off from that layout here. Its codeword lengths
+  are positive: the empty family ($n = 0$) and the single empty codeword ($n = 1$, $\ell_0 = 0$)
+  are extensions made here, not cases taken from the source.
 - L. G. Kraft, *A Device for Quantizing, Grouping, and Coding Amplitude-Modulated Pulses*, MS
   thesis, Massachusetts Institute of Technology, 1949 (not read; unverified), to which MacKay
   (§5.2, p. 95) attributes the converse. -/
