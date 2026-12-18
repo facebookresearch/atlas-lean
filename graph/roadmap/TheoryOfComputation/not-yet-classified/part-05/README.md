@@ -286,3 +286,4 @@
 - [Truth Table Gate Cap](part-02/truth-table-gate-cap/README.md)
 - [Two Word Reductions](part-02/two-word-reductions/README.md)
 - [Walsh Butterfly Cost](part-02/walsh-butterfly-cost/README.md)
+- [Capped Nfa Run Vector](part-02/capped-nfa-run-vector/README.md)
