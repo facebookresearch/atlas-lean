@@ -25,7 +25,9 @@ For translates alone there is a threshold $T_r(n)\le L_r(n)$: if $q>T_r(n)$ and 
 
 ## Proof depends on
 
-- The indicator in §3, equations (4)–(6) (v2, pp. 3–4), selects elements of exact order $(q^n-1)/r$ by multiplicative characters, so its sum on $L_{\alpha,\theta}$ counts the desired elements.
+- [A finite subgroup of the units of an integral domain is cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md): $\mathbb F_{q^n}^{\times}$ is cyclic, which gives the character orthogonality behind the power indicator and the count of exactly $\varphi(d)$ multiplicative characters of each order $d\mid q^n-1$ used in §4.
+- Lemma 2.1 (v2, p. 2, recalled from Huczynska, Mullen, Panario and Thomson, Proposition 5.3) characterises $m$-free elements by their multiplicative order; §3 uses it to turn $u$-freeness into a condition on the order.
+- The indicator in §3, equations (4)–(6) (v2, pp. 3–4), selects elements of exact order $(q^n-1)/r$ by multiplicative characters, so its sum on $L_{\alpha,\theta}$ counts the desired elements. It is built from Vinogradov's formula (1) and the power indicator (2), which use the [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) $\mu$ and [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) $\varphi$, the latter also through $\theta(m)=\varphi(m)/m$.
 - Katz's character-sum bound, recalled as Proposition 2.2 (v2, p. 3), bounds $\left|\sum_{x\in\mathbb F_q}\chi(\theta+x)\right|$ by $(n-1)\sqrt q$ for a nontrivial multiplicative character $\chi$ of $\mathbb F_{q^n}^{\times}$; scaling the line multiplies this sum by $\chi(\alpha)$ of absolute value one.
 - Proposition 2.3 (v2, p. 3) gives $d(N)=o(N^\delta)$ for the number of positive divisors and every fixed $\delta>0$, making the nontrivial-character error smaller than the main term for fixed $n,r$ and sufficiently large $q$ (§4, v2, pp. 5–6).
 
