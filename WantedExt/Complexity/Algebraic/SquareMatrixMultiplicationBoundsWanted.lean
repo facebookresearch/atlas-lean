@@ -13,6 +13,7 @@ public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
 public import CSLibExt.Complexity.Algebraic.StrassenCircuit
 public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsCohnKleinbergSzegedyUmans2005Upper
 
 /-!
 # Square matrix-multiplication exponent: source-bound requests
@@ -159,16 +160,6 @@ theorem_wanted coppersmithWinograd1990Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((2375477 : ℝ) / 1000000)
-
-/-- **Cohn–Kleinberg–Szegedy–Umans bound on the square exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.41$.
-
-Source: C15a [CKSU2005], group-theoretic bound `2.41`. -/
-theorem_wanted cohnKleinbergSzegedyUmans2005Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((241 : ℝ) / 100)
 
 /-- **Stothers–Davie bound on the matrix multiplication exponent.** For every field $F$, the
 square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
