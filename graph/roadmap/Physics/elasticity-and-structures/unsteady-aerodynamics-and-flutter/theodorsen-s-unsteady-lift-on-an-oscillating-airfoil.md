@@ -13,9 +13,17 @@ functions of the second kind.
 
 ## Expansion
 
-A good expansion fixes the sign conventions, states the linearized potential problem with the shed planar wake, separates the
-noncirculatory and circulatory parts, and evaluates the wake integral to obtain $C(k)$. The pitching moment, flutter determinants for a typical
-section, strip theory and nonlinear limit cycles are separate nodes.
+Use the linked motion and force conventions and planar wake convection law to state the full linearized potential problem, including the plate boundary condition, the potential jump across the wake, the far-field condition, and trailing-edge regularity under the Kutta condition. Derive the noncirculatory chord trace from the plate boundary condition, then separate the total lift into the linked noncirculatory load and the circulatory load, deriving the latter from the wake and the Kutta condition. Combine the linked zeroth-order integral with the first-order wake integral, specifying the latter’s limiting interpretation, to obtain the wake-integral quotient and its Hankel form $C(k)$. Pitching moment, typical-section flutter determinants, strip theory, and nonlinear limit cycles are separate topics.
+
+## Depends on
+
+- [Theodorsen’s force and motion sign convention](theodorsen-force-and-motion-signs.md)
+- [Strength of a planar wake convected by the stream](convected-planar-wake-strength.md)
+
+## Proof depends on
+
+- [Noncirculatory lift from the pitch–plunge chord potential](noncirculatory-pitch-plunge-lift.md)
+- [Zeroth-order wake integral in Bessel form](zeroth-order-theodorsen-wake-integral.md)
 
 ## Sources
 
