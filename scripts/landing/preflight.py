@@ -3701,7 +3701,8 @@ def merges_to_read(simulation: dict, main: str) -> list[dict]:
 MERGE_LAPSE = dt.timedelta(hours=24)  # a merge task holds its areas this long after it was opened, at most
 MERGE_SEARCH = 100  # the merge tasks one author's search lists, on one page: more saturates it, which fails closed
 CLOSURES_QUERY = """query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) {
-  pullRequest(number: $number) { timelineItems(itemTypes: [CLOSED_EVENT, REOPENED_EVENT]) { totalCount } } } }"""
+  pullRequest(number: $number) { timelineItems(first: 1, itemTypes: [CLOSED_EVENT, REOPENED_EVENT]) {
+    nodes { __typename } pageInfo { hasNextPage } } } } }"""
 SEARCHABLE_LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
 
 
@@ -3765,15 +3766,22 @@ def merge_task(gh: GitHub, task: int, main: str, now: dt.datetime, owners: set[s
                 "branch": branch, "areas": merge_areas.task_areas(branch, entries) or []}
 
     def reopened(number: int) -> bool:
-        """Whether it was ever closed, as its timeline counts closings and reopenings; read only for a pull request
+        """Whether it was ever closed, from its filtered closing and reopening events; read only for a pull request
         that could hold an area, and failing closed."""
         owner, name = gh.repo.split("/")
-        pull = (graphql_data(gh.graphql(CLOSURES_QUERY, {"owner": owner, "name": name, "number": number}),
-                             f"#{number}'s timeline").get("repository") or {}).get("pullRequest") or {}
-        count = (pull.get("timelineItems") or {}).get("totalCount")
-        if type(count) is not int:
+        repository = graphql_data(gh.graphql(CLOSURES_QUERY, {"owner": owner, "name": name, "number": number}),
+                                  f"#{number}'s timeline").get("repository")
+        pull = repository.get("pullRequest") if isinstance(repository, dict) else None
+        items = pull.get("timelineItems") if isinstance(pull, dict) else None
+        nodes = items.get("nodes") if isinstance(items, dict) else None
+        page = items.get("pageInfo") if isinstance(items, dict) else None
+        # GitHub's totalCount can include events outside itemTypes, so inspect the filtered nodes instead.
+        if not isinstance(nodes, list) or len(nodes) > 1 or not isinstance(page, dict) \
+                or type(page.get("hasNextPage")) is not bool \
+                or any(not isinstance(node, dict) or node.get("__typename") not in ("ClosedEvent", "ReopenedEvent")
+                       for node in nodes) or (not nodes and page["hasNextPage"]):
             raise Failure(f"#{number}'s timeline cannot tell whether it was ever closed")
-        return count > 0
+        return bool(nodes)
 
     writers: dict[str, bool] = {}
 
