@@ -1,6 +1,6 @@
 # Support after affine changes for every nonaffine element
 
-Let $K$ be any field and $N\ge 3$ an integer. In the polynomial automorphism group in three variables, let $A$ be the affine subgroup and $H_N=\langle A,\theta_N\rangle$ the subgroup obtained by adjoining the conjugate swap. For every $\varphi\in H_N\setminus A$ there are $a,b\in A$ such that the second coordinate of $a\circ\varphi\circ b$ belongs to the polynomial class $\mathcal P^*$.
+Let $K$ be a field of characteristic different from two and $N\ge 3$ an integer. In the polynomial automorphism group in three variables, let $A$ be the affine subgroup and $H_N=\langle A,\theta_N\rangle$ the subgroup obtained by adjoining the conjugate swap. For every $\varphi\in H_N\setminus A$ there are $a,b\in A$ such that the second coordinate of $a\circ\varphi\circ b$ belongs to the polynomial class $\mathcal P^*$.
 
 ## Depends on
 
@@ -15,4 +15,4 @@ Let $K$ be any field and $N\ge 3$ an integer. In the polynomial automorphism gro
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: §3.2, p. 7, and Corollary 5, p. 8.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: §3.2, p. 7, and Corollary 5, p. 8. The preprint allows arbitrary characteristic (§1, p. 1), but the proof of Proposition 14 (pp. 13–15) infers $d_2=0$ from $2d_2=0$. This page takes the case in which $2$ is invertible.

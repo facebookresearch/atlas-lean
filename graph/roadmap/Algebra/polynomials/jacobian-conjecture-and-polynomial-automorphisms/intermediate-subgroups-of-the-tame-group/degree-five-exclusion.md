@@ -1,6 +1,6 @@
 # Excluding tame maps by a degree bound on linear polynomials
 
-Let $K$ be any field and $N\ge 3$ an integer. Let $A$ and $T$ be the affine and tame groups in three variables, and put $H_N=\langle A,\theta_N\rangle$ for the conjugate swap $\theta_N$. Suppose $\varphi\in T\setminus A$. If every $f\in K[x,y,z]$ of total degree exactly one satisfies
+Let $K$ be a field of characteristic different from two and $N\ge 3$ an integer. Let $A$ and $T$ be the affine and tame groups in three variables, and put $H_N=\langle A,\theta_N\rangle$ for the conjugate swap $\theta_N$. Suppose $\varphi\in T\setminus A$. If every $f\in K[x,y,z]$ of total degree exactly one satisfies
 
 $$
 \deg(f\circ\varphi)\le 5,
@@ -20,4 +20,4 @@ then $\varphi\notin H_N$. Here composition is formal polynomial substitution and
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Corollary 7, p. 9.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Corollary 7, p. 9. The preprint allows arbitrary characteristic (§1, p. 1), but the proof of Proposition 14 (pp. 13–15) infers $d_2=0$ from $2d_2=0$. This page takes the case in which $2$ is invertible.

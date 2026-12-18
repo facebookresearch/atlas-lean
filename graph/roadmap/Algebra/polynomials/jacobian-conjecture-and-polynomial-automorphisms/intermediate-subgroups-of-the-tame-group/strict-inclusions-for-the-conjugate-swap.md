@@ -1,6 +1,6 @@
 # Strict inclusions for the conjugate swap
 
-Let $K$ be a field of arbitrary characteristic. In three variables let $A$ and $T$ be the affine and tame polynomial automorphism groups. With $\pi=(y,x,z)$ and $\beta=(x+y^2(y+z^2)^2,y+z^2,z)$, use composition with the rightmost factor applied first. For every integer $N\ge 3$, the involution $\theta_N=(\pi\beta)^N\pi(\pi\beta)^{-N}$ satisfies
+Let $K$ be a field of characteristic different from two. In three variables let $A$ and $T$ be the affine and tame polynomial automorphism groups. With $\pi=(y,x,z)$ and $\beta=(x+y^2(y+z^2)^2,y+z^2,z)$, use composition with the rightmost factor applied first. For every integer $N\ge 3$, the involution $\theta_N=(\pi\beta)^N\pi(\pi\beta)^{-N}$ satisfies
 
 $$
 A\subsetneq H_N=\langle A,\theta_N\rangle\subsetneq T.
@@ -20,4 +20,4 @@ Equivalently, $\theta_N$ is nonaffine and tame but not co-tame.
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: abstract, p. 1, Main Theorem and Definition 1, p. 2, §3, p. 5, Corollary 4, p. 8, and Corollary 7 and Example 3, p. 9.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: abstract, p. 1, Main Theorem and Definition 1, p. 2, §3, p. 5, Corollary 4, p. 8, and Corollary 7 and Example 3, p. 9. The preprint allows arbitrary characteristic (§1, p. 1), but the proof of Proposition 14 (pp. 13–15) infers $d_2=0$ from $2d_2=0$. This page takes the case in which $2$ is invertible.

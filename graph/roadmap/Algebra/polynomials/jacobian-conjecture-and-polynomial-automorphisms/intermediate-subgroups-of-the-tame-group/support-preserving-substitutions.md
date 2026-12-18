@@ -1,6 +1,6 @@
 # Substitutions preserving the extremal support class
 
-Over an arbitrary field $K$, let $A$ be the affine group in three variables and let $\pi$, $\beta$ and $A_4$ be the swap, the triangular map and the diagonal subgroup of the conjugate swap page, and let $\mathcal P^*$ be the extremal support class, both linked under **Depends on**. For every polynomial $F\in\mathcal P^*$ and every $\alpha\in A\setminus A_4$, substitution of each of the following three maps into $F$ gives a member of $\mathcal P^*$:
+Over a field $K$ of characteristic different from two, let $A$ be the affine group in three variables and let $\pi$, $\beta$ and $A_4$ be the swap, the triangular map and the diagonal subgroup of the conjugate swap page, and let $\mathcal P^*$ be the extremal support class, both linked under **Depends on**. For every polynomial $F\in\mathcal P^*$ and every $\alpha\in A\setminus A_4$, substitution of each of the following three maps into $F$ gives a member of $\mathcal P^*$:
 
 $$
 \pi\beta,\qquad \pi\beta^{-1},\qquad (\pi\beta^{-1})^3\alpha\pi(\pi\beta)^3.
@@ -20,4 +20,4 @@ Separate the auxiliary class $\mathcal Q^*$ of §3.1 from the return to $\mathca
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Theorem 3 and its proof, pp. 7–8; Propositions 10, 12, 14, 15 and 16, pp. 10, 11, 13 and 15.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Theorem 3 and its proof, pp. 7–8; Propositions 10, 12, 14, 15 and 16, pp. 10–15. The preprint allows arbitrary characteristic (§1, p. 1), but the proof of Proposition 14 (pp. 13–15) infers $d_2=0$ from $2d_2=0$. This page takes the case in which $2$ is invertible.

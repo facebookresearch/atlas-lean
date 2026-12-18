@@ -1,6 +1,6 @@
 # Support of a coordinate of an alternating word
 
-Let $K$ be any field, $N\ge 3$ an integer, $A$ the affine group in three variables, $\theta_N$ the conjugate swap and $A_4$ the diagonal subgroup defined with it. Take an integer $r\ge 1$ and $\alpha_0,\ldots,\alpha_r\in A$ with $\alpha_i\notin A_4$ for $1\le i<r$. Set
+Let $K$ be a field of characteristic different from two, $N\ge 3$ an integer, $A$ the affine group in three variables, $\theta_N$ the conjugate swap and $A_4$ the diagonal subgroup defined with it. Take an integer $r\ge 1$ and $\alpha_0,\ldots,\alpha_r\in A$ with $\alpha_i\notin A_4$ for $1\le i<r$. Set
 
 $$
 \varphi=\alpha_0\theta_N\alpha_1\cdots\theta_N\alpha_r.
@@ -21,4 +21,4 @@ There exist $a,b\in A$ such that substituting $a\circ\varphi\circ b$ into the co
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Corollary 4, p. 8.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Corollary 4, p. 8. The preprint allows arbitrary characteristic (§1, p. 1), but the proof of Proposition 14 (pp. 13–15) infers $d_2=0$ from $2d_2=0$. This page takes the case in which $2$ is invertible.
