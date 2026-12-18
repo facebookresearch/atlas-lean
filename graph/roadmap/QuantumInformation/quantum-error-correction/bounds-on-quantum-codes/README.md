@@ -20,6 +20,9 @@ violations for qubit codes of distance below $127$. For erasures, four qubits ar
 - [Uniform extension counts for weakly self-dual codes](weakly-self-dual-extension-uniformity.md)
 - [Weakly self-dual hyperplanes omitting a specified word](weakly-self-dual-hyperplanes-omitting-word.md)
 - [Dual incidence from two extension counts](weakly-self-dual-dual-incidence-count.md)
+- [Number of Pauli tensors of weight less than a threshold](low-weight-pauli-count.md)
+- [Every stabilizer syndrome is realized by a Pauli operator](../stabilizer-formalism/every-syndrome-is-the-syndrome-of-a-pauli-operator.md): take $a=n-k$ generators; scalar phases do not change the commutation signs.
+- [Order of the normalizer of a stabilizer group](../stabilizer-formalism/order-of-the-normalizer-of-a-stabilizer-group.md): after quotienting by the four scalar phases, the commuting Pauli classes form $V^\perp$, of dimension $n+k$, so there are $2^{n+k}=2^{2n-a}$ classes for $a=n-k$.
 - [Uniform incidence in the duals of weakly self-dual codes](weakly-self-dual-dual-uniformity.md)
 
 ## Counting weakly self-dual codes
