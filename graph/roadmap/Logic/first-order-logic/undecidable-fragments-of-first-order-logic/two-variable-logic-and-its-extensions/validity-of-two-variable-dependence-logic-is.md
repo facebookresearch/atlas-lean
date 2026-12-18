@@ -14,11 +14,18 @@ The satisfiability and finite satisfiability problems of $\mathcal D^2$ are NEXP
 
 ## Proof depends on
 
+
 - [The tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Two-variable first-order test for non-tilability](two-variable-nontilability-test.md)
+- [Quadrant non-tilability is equivalent to non-tilability of all striped gridlike structures](nontilability-of-striped-gridlike-structures.md)
 
 ## Expansion
 
-The proof reduces the non-tiling problem, the complement of the tiling problem for the quadrant, which is $\Sigma^0_1$-complete (Corollary 11). For a tile set $T$ there is a two-variable first-order sentence $\varphi_T$, over $H$, $V$ and unary tile predicates, such that an $\{H, V\}$-structure is not $T$-tilable iff every expansion of it satisfies $\varphi_T$ (Lemma 12), and the grid is not $T$-tilable iff no *striped gridlike* structure is $T$-tilable (Lemma 15). Dependence atoms, used in two-variable formulas, characterize the striped gridlike structures among all models of a fixed vocabulary: a structure is striped and gridlike iff it does not satisfy a $\mathcal D^2$ sentence $\varphi_{\mathrm{non\text{-}grid}}$ (Lemma 17). Then $\varphi_{\mathrm{non\text{-}grid}} \vee \varphi_T$ is valid iff the grid is not $T$-tilable. The $\Sigma^0_1$-hardness rests on Theorem 10 of the source, that tiling of $\mathbb N \times \mathbb N$ is $\Pi^0_1$-complete, whose complement gives Corollary 11. A good expansion links a page for the $\Pi^0_1$-completeness of tiling the quadrant, and pages for the gridlike-structure characterization of Lemmas 12, 15 and 17.
+The complexity input is the $\Pi^0_1$-completeness of tiling the quadrant $\mathbb N^2$ (Theorem 10, attributed to Berger), which gives $\Sigma^0_1$-completeness of the complementary non-tiling problem on the same finite nonempty tile sets (Corollary 11). The existing undecidability link does not supply that completeness claim.
+
+The dependence-logic step is to detect failure of the gridlike square condition with a two-variable sentence under the striping condition and the hypothesis that the interpretation of $U$ has exactly two elements (Lemma 16). Combining this test with tests for failures of seriality, the singleton and union requirements on $P,Q,U$, and the stripe conditions gives a $\mathcal D^2$ sentence $\varphi_{\mathrm{non\text{-}grid}}$ that is false exactly on striped gridlike structures (Lemma 17).
+
+The final step (Theorem 18) uses the first-order sentence $\varphi_T$ from Lemma 12, with tile predicates fresh for the striped vocabulary. A disjunction of sentences is true under team semantics exactly when at least one disjunct is true. Thus validity of $\varphi_{\mathrm{non\text{-}grid}}\vee\varphi_T$ is equivalent to truth of $\varphi_T$ in every tile-predicate expansion of every striped gridlike structure. Lemma 12 converts this to non-tilability of all their $\{H,V\}$-reducts, and Lemma 15 identifies that condition with non-tilability of the quadrant.
 
 ## Sources
 
