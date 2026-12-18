@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.BinaryNatEncoding
-public import WantedExt.Logic.RandomFunctionalPigeonholeResolutionWanted
+public import CSLibExt.Logic.RandomFunctionalPigeonholeResolutionResolutionLengthLowerBound
 
 /-!
 # Resolution length for perfect matching formulas
