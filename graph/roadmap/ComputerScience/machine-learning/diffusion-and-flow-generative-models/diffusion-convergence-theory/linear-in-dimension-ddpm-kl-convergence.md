@@ -25,7 +25,7 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 - [Sampling guarantee for score-based diffusion (DDPM)](../sampling-guarantees-for-score-based-diffusion-mo/tv-dist-ddpm-output-le.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
+- [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
 - [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
 
 ## Proof depends on
@@ -33,7 +33,7 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 - [Sampling guarantee for score-based diffusion (DDPM)](../sampling-guarantees-for-score-based-diffusion-mo/tv-dist-ddpm-output-le.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
+- [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
 - [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
 
 ## Expansion
