@@ -183,4 +183,16 @@ theorem exists_maximum_matching [Finite V] (G : SimpleGraph V) :
   rw [ncard_edgeSet_subgraphOfFinset, Set.ncard_eq_toFinset_card']
   exact hle
 
+/-- **Vertex-disjoint edges give a matching subgraph.** A finite set of edges of `G`
+with no common vertex between distinct members is the exact edge set of a Mathlib matching.
+This requires no finiteness assumption on the ambient graph.
+
+Source: Dudycz, Lewandowski and Marcinkowski, [§1, p. 1](https://arxiv.org/pdf/1811.08506v1#page=1),
+for the matching convention. This bridge uses the existing finite-edge subgraph construction. -/
+theorem exists_matching_with_edgeSet (G : SimpleGraph V) (D : Finset (Sym2 V))
+    (edges : ∀ e ∈ D, e ∈ G.edgeSet)
+    (disj : ∀ e ∈ D, ∀ f ∈ D, e ≠ f → ∀ v : V, v ∈ e → v ∉ f) :
+    ∃ M : G.Subgraph, M.IsMatching ∧ M.edgeSet = (D : Set (Sym2 V)) :=
+  ⟨_, isMatching_subgraphOfFinset G D ⟨edges, disj⟩, edgeSet_subgraphOfFinset G D edges⟩
+
 end MathlibExt.Combinatorics.Matching
