@@ -42,6 +42,9 @@ from `0` instead of `1` hashes the empty message and the message `(0)` to `0` un
 
 * `polyHash`: the polynomial hash, by Horner's rule from `1`; `polyHash_eq_pow_add_sum` is the
   closed form, equation (7.3).
+* `hornerPoly`: the monic polynomial of a message, whose value at the key is the hash
+  (`eval_hornerPoly`); over a field its degree is the length of the message and it determines
+  the message (`natDegree_hornerPoly`, `hornerPoly_injective`).
 * `eval_isBoundedUniversal`: over a finite field, evaluation at a uniform point is
   `d / |F|`-bounded universal on polynomials of degree at most `d` (root counting).
 * `polyHash_isBoundedUniversal`: over a finite field `F`, the polynomial hash on messages of
@@ -97,22 +100,25 @@ private theorem foldl_aux {F : Type*} [CommRing F] (k : F) (t : F)
     ring
 
 open Polynomial in
-/-- Horner polynomial of a message. -/
-private noncomputable def E {F : Type*} [CommRing F] (m : List F) :
+/-- **Horner polynomial of a message.** For a message `m = (a₁, …, a_v)` over a commutative
+ring, the polynomial `X ^ v + a₁ * X ^ (v - 1) + ⋯ + a_v`, built by Horner's rule from `1`.
+Its value at a key `k` is `polyHash k m` (`eval_hornerPoly`). -/
+noncomputable def hornerPoly {F : Type*} [CommRing F] (m : List F) :
     Polynomial F :=
   m.foldl (fun p a => p * X + C a) 1
 
 open Polynomial in
 /-- Appending a symbol multiplies by `X` and adds the symbol. -/
-private theorem E_append_singleton {F : Type*} [CommRing F] (m : List F)
+private theorem hornerPoly_append_singleton {F : Type*} [CommRing F] (m : List F)
     (a : F) :
-    E (m ++ [a]) = E m * X + C a := by
-  simp [E, List.foldl_append]
+    hornerPoly (m ++ [a]) = hornerPoly m * X + C a := by
+  simp [hornerPoly, List.foldl_append]
 
 open Polynomial in
-/-- Evaluating `E m` recovers `polyHash`. -/
-private theorem E_eval {F : Type*} [CommRing F] (k : F) (m : List F) :
-    (E m).eval k = polyHash k m := by
+/-- The Horner polynomial of a message, evaluated at a key `k`, is the polynomial hash of
+the message under `k`. -/
+theorem eval_hornerPoly {F : Type*} [CommRing F] (k : F) (m : List F) :
+    (hornerPoly m).eval k = polyHash k m := by
   have hgen : ∀ (p : Polynomial F) (l : List F),
       (l.foldl (fun p a => p * X + C a) p).eval k =
         l.foldl (fun t a => t * k + a) (p.eval k) := by
@@ -123,81 +129,85 @@ private theorem E_eval {F : Type*} [CommRing F] (k : F) (m : List F) :
       simp only [List.foldl_cons]
       rw [ih]
       simp [eval_add, eval_mul, eval_X, eval_C]
-  simpa [E, polyHash] using hgen 1 m
+  simpa [hornerPoly, polyHash] using hgen 1 m
 
 open Polynomial in
-/-- `E m` is monic of degree `m.length`. -/
-private theorem E_monic_and_degree {F : Type*} [Field F] (m : List F) :
-    (E m).Monic ∧ (E m).natDegree = m.length := by
+/-- `hornerPoly m` is monic of degree `m.length`. -/
+private theorem hornerPoly_monic_and_natDegree {F : Type*} [Field F] (m : List F) :
+    (hornerPoly m).Monic ∧ (hornerPoly m).natDegree = m.length := by
   induction m using List.reverseRecOn with
   | nil =>
     constructor
-    · simp [E]
-    · simp [E]
+    · simp [hornerPoly]
+    · simp [hornerPoly]
   | append_singleton l a ih =>
     obtain ⟨hm, hd⟩ := ih
-    have hne : E l ≠ 0 := hm.ne_zero
+    have hne : hornerPoly l ≠ 0 := hm.ne_zero
     have hXne : (X : Polynomial F) ≠ 0 := X_ne_zero
-    have hmul_monic : (E l * X).Monic := hm.mul monic_X
-    have hdeg_mul : (E l * X).natDegree = l.length + 1 := by
+    have hmul_monic : (hornerPoly l * X).Monic := hm.mul monic_X
+    have hdeg_mul : (hornerPoly l * X).natDegree = l.length + 1 := by
       rw [natDegree_mul hne hXne, hd, natDegree_X]
-    have hlt : (C a).natDegree < (E l * X).natDegree := by
+    have hlt : (C a).natDegree < (hornerPoly l * X).natDegree := by
       rw [natDegree_C, hdeg_mul]
       omega
-    have hmonic : (E l * X + C a).Monic :=
+    have hmonic : (hornerPoly l * X + C a).Monic :=
       hmul_monic.add_of_left (degree_lt_degree hlt)
-    have hdeg : (E l * X + C a).natDegree = l.length + 1 := by
+    have hdeg : (hornerPoly l * X + C a).natDegree = l.length + 1 := by
       rw [natDegree_add_eq_left_of_natDegree_lt hlt, hdeg_mul]
-    rw [E_append_singleton]
+    rw [hornerPoly_append_singleton]
     constructor
     · exact hmonic
     · rw [hdeg, List.length_append, List.length_singleton]
 
-/-- `E m` has degree `m.length`. -/
-private theorem E_degree {F : Type*} [Field F] (m : List F) :
-    (E m).natDegree = m.length :=
-  (E_monic_and_degree m).2
+/-- Over a field, the Horner polynomial of a message is monic. -/
+theorem monic_hornerPoly {F : Type*} [Field F] (m : List F) : (hornerPoly m).Monic :=
+  (hornerPoly_monic_and_natDegree m).1
+
+/-- Over a field, the Horner polynomial of a message of length `v` has degree `v`. -/
+theorem natDegree_hornerPoly {F : Type*} [Field F] (m : List F) :
+    (hornerPoly m).natDegree = m.length :=
+  (hornerPoly_monic_and_natDegree m).2
 
 open Polynomial in
-/-- `E` is injective. -/
-private theorem E_injective {F : Type*} [Field F] :
-    Function.Injective (@E F _) := by
-  have aux : ∀ (m1 m2 : List F), E m1 = E m2 → m1 = m2 := by
+/-- Over a field, distinct messages have distinct Horner polynomials. -/
+theorem hornerPoly_injective {F : Type*} [Field F] :
+    Function.Injective (@hornerPoly F _) := by
+  have aux : ∀ (m1 m2 : List F), hornerPoly m1 = hornerPoly m2 → m1 = m2 := by
     intro m1
     induction m1 using List.reverseRecOn with
     | nil =>
       intro m2 h
       have hdeg : m2.length = 0 := by
-        have h1 : (E m2).natDegree = (1 : Polynomial F).natDegree := by
+        have h1 : (hornerPoly m2).natDegree = (1 : Polynomial F).natDegree := by
           rw [← h]
-          simp [E]
-        rw [E_degree, natDegree_one] at h1
+          simp [hornerPoly]
+        rw [natDegree_hornerPoly, natDegree_one] at h1
         exact h1
       have hm2 : m2 = [] := List.length_eq_zero_iff.mp hdeg
       simp [hm2]
     | append_singleton l1 a ih =>
       intro m2 h
-      have hdeg1 : (E (l1 ++ [a])).natDegree = l1.length + 1 := by
-        rw [E_degree, List.length_append, List.length_singleton]
+      have hdeg1 : (hornerPoly (l1 ++ [a])).natDegree = l1.length + 1 := by
+        rw [natDegree_hornerPoly, List.length_append, List.length_singleton]
       have hne2 : m2 ≠ [] := by
         intro hnil
         rw [hnil] at h
-        have hdeg : (E ([] : List F)).natDegree = l1.length + 1 := by
+        have hdeg : (hornerPoly ([] : List F)).natDegree = l1.length + 1 := by
           rw [← h, hdeg1]
-        simp [E] at hdeg
+        simp [hornerPoly] at hdeg
       rcases List.eq_nil_or_concat' m2 with rfl | ⟨l2, b, rfl⟩
       · exact absurd rfl hne2
-      · have heq : E l1 * X + C a = E l2 * X + C b := by
-          rw [← E_append_singleton, ← E_append_singleton]
+      · have heq : hornerPoly l1 * X + C a = hornerPoly l2 * X + C b := by
+          rw [← hornerPoly_append_singleton, ← hornerPoly_append_singleton]
           exact h
         have hab : a = b := by
           have h0 := congrArg (fun p => Polynomial.eval 0 p) heq
           simpa [eval_add, eval_mul] using h0
-        have hX : E l1 * X = E l2 * X := by
+        have hX : hornerPoly l1 * X = hornerPoly l2 * X := by
           have hCb : C a = C b := by rw [hab]
           rw [hCb] at heq
           exact add_right_cancel heq
-        have hE12 : E l1 = E l2 :=
+        have hE12 : hornerPoly l1 = hornerPoly l2 :=
           mul_right_cancel₀ X_ne_zero hX
         have hl : l1 = l2 := ih l2 hE12
         simp [hl, hab]
@@ -263,20 +273,20 @@ theorem polyHash_isBoundedUniversal {F : Type*} [Field F] [Fintype F] (ℓ : ℕ
   obtain ⟨m1, hm1⟩ := x
   obtain ⟨m2, hm2⟩ := y
   have hne : m1 ≠ m2 := fun h => hxy (Subtype.ext h)
-  have hp1 : (E m1).natDegree ≤ ℓ := by rw [E_degree]; exact hm1
-  have hp2 : (E m2).natDegree ≤ ℓ := by rw [E_degree]; exact hm2
-  have hpne : E m1 ≠ E m2 := fun h => hne (E_injective h)
+  have hp1 : (hornerPoly m1).natDegree ≤ ℓ := by rw [natDegree_hornerPoly]; exact hm1
+  have hp2 : (hornerPoly m2).natDegree ≤ ℓ := by rw [natDegree_hornerPoly]; exact hm2
+  have hpne : hornerPoly m1 ≠ hornerPoly m2 := fun h => hne (hornerPoly_injective h)
   have heval := eval_isBoundedUniversal (F := F) ℓ
   unfold IsBoundedUniversal at heval
   obtain ⟨-, -, hbound⟩ := heval
-  have hxy' : (⟨E m1, hp1⟩ : {f : Polynomial F // f.natDegree ≤ ℓ}) ≠
-      ⟨E m2, hp2⟩ :=
+  have hxy' : (⟨hornerPoly m1, hp1⟩ : {f : Polynomial F // f.natDegree ≤ ℓ}) ≠
+      ⟨hornerPoly m2, hp2⟩ :=
     fun h => hpne (congrArg Subtype.val h)
   have hle := hbound _ _ hxy'
   unfold collisionProbability at hle ⊢
   have hfilter : (Finset.univ.filter fun k : F => polyHash k m1 = polyHash k m2) =
-      Finset.univ.filter fun k : F => (E m1).eval k = (E m2).eval k := by
-    simp only [← E_eval]
+      Finset.univ.filter fun k : F => (hornerPoly m1).eval k = (hornerPoly m2).eval k := by
+    simp only [← eval_hornerPoly]
   rw [hfilter]
   exact hle
 

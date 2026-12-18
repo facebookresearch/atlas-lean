@@ -198,7 +198,6 @@ class Vault(unittest.TestCase):
             patch.object(wiki, "PAGE_MAP", vault / "pages.json"),
             patch.object(wiki, "TAXONOMY", self.tmp / "scripts" / "taxonomy.json"),
             patch.object(sync, "LINKS", vault / "links"),
-            patch.object(sync, "STATE", self.tmp / "wiki-sync.json"),
             patch.object(sync, "checkout_problem", lambda: None),
         ]
         for one in patches:
@@ -1948,7 +1947,6 @@ class Declarations(Vault):
         self.assertEqual(report["added"], ["Ext.new -> Algebra/groups/new.md", "Other.lone -> Algebra/lone.md"])
         self.assertEqual(report["unindexed"], ["wanted (no Lean name)"])
         self.assertEqual(report["gone"], ["Ext.gone (Algebra/groups/gone.md)"])
-        self.assertEqual(report["changed"], [])
         self.assertEqual(old.read_text(), "# Old, as the wiki wrote it\n\nEdited text.\n")
         self.assertEqual((wiki.ROADMAP / "Algebra" / "groups" / "new.md").read_text(), "# New result\n\nA new statement.\n")
         # In source order: the targets' order here.
@@ -2480,7 +2478,7 @@ class Declarations(Vault):
         self.page("Algebra/README.md", "# Algebra\n")
         self.annotate([self.about("Algebra/groups/old.md", object=[{"location": {"declaration": "Ext.Framework.old"}}])])
         after = sync.apply_declarations(moved, index)
-        self.assertEqual((after["added"], after["gone"], after["changed"]), ([], [], []))
+        self.assertEqual((after["added"], after["gone"]), ([], []))
         self.assertEqual(old.read_text(), "# Old, as the wiki wrote it\n\nEdited text.\n")
         self.assertEqual((wiki.ROADMAP / "Algebra" / "groups" / "README.md").read_text(), readme)
         self.assertEqual((wiki.ROADMAP / "Algebra" / "README.md").read_text(), "# Algebra\n")
@@ -3142,7 +3140,6 @@ class Declarations(Vault):
             "a Mathlib-credited row names exactly one Mathlib declaration and none of this project"])
         self.assertEqual((report["added"], report["gone"]), ([], []))
         self.assertEqual(files(), before)
-        self.assertFalse(sync.STATE.exists())
         lean = SimpleNamespace(index_project=lambda *args, **kwargs: index)
         reader = sync.reader()
         refreshed = []
@@ -3193,7 +3190,6 @@ class Declarations(Vault):
                 report = sync.apply_declarations(targets, index)
                 self.assertEqual((report["credit_problems"], report["added"]), ([message], []))
                 self.assertEqual(files(), before)
-                self.assertFalse(sync.STATE.exists())
                 self.assertIn(message, sync.credited_mathlib(sync.read_annotations())[1])
 
     def test_a_legacy_row_and_an_explicit_one_neither_place_nor_keep_a_page(self) -> None:
@@ -3215,7 +3211,7 @@ class Declarations(Vault):
         self.assertEqual(report["credit_problems"], [
             "Algebra/a.md and Algebra/b.md (by the module and name an earlier sync wrote) both stand for the "
             "declaration Ext.main of this project; a declaration has one page"])
-        self.assertEqual((files(), sync.STATE.exists()), (before, False))
+        self.assertEqual(files(), before)
         self.annotate([self.about("Algebra/README.md"), self.about("Algebra/a.md"), legacy])
         report = sync.apply_declarations(targets, index)
         self.assertEqual((report["credit_problems"], report["added"], report["unindexed"]), ([], [], []))
@@ -3633,18 +3629,11 @@ class Declarations(Vault):
                          "## Related topics\n\n- [Rings](../rings/README.md): rings.\n\n## Sources\n\nA book.\n")
         self.assertEqual(report["appended"], [])
 
-    def test_a_docstring_edit_is_reported_from_the_second_run(self) -> None:
-        self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n")
-        self.page("Algebra/groups/old.md", "# Old\n\nWiki text.\n")
-        self.annotate([self.about("Algebra/groups/old.md", object=[{"location": {"declaration": "Ext.old"}}])])
-        self.assertEqual(sync.apply_declarations([declaration("Ext.old", "old", "Old", "First.")], INDEX)["changed"], [])
-        self.assertEqual(sync.apply_declarations([declaration("Ext.old", "old", "Old", "First.")], INDEX)["changed"], [])
-        changed = sync.apply_declarations([declaration("Ext.old", "old", "Old", "Second.")], INDEX)["changed"]
-        self.assertEqual(changed, ["Ext.old (Algebra/groups/old.md)"])
-        self.assertEqual((wiki.ROADMAP / "Algebra" / "groups" / "old.md").read_text(), "# Old\n\nWiki text.\n")
-
 
 class DocstringReport(Vault):
+    """The pages a scoped run names because the changes edit or remove their declaration's docstring: the base's Lean
+    against the working tree's, both read afresh, with no record kept between runs (lean_view, scoped_plan)."""
+
     def setUp(self) -> None:
         super().setUp()
         self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n")
@@ -3655,53 +3644,43 @@ class DocstringReport(Vault):
         self.source.write_text("/-- First. -/\ntheorem old : True := trivial\n")
         self.index = SimpleNamespace(declarations={"Ext.old": SimpleNamespace(path=Path("Ext/Groups.lean"), line=2)})
 
+    def plan(self, before: list, after: list) -> sync.Plan:
+        """The scoped plan from a base whose Lean gives the targets *before* to a working tree whose Lean gives *after*,
+        on the wiki as it is."""
+        base = {**sync.lean_view(before, [], frozenset()), **sync.link_view(self.index), "folders": set()}
+        return sync.scoped_plan(base, sync.lean_view(after, [], frozenset()), self.index, after, frozenset())
+
+    def test_a_docstring_edit_is_reported_and_needs_no_write(self) -> None:
+        first = declaration("Ext.old", "old", "Old", "First.")
+        self.assertEqual(self.plan([first], [first]).changed, [])
+        plan = self.plan([first], [declaration("Ext.old", "old", "Old", "Second.")])
+        self.assertEqual((plan.changed, plan.in_step(), plan.writes()),
+                         (["Ext.old (Algebra/groups/old.md)"], True, False))
+
     def test_a_citation_only_edit_is_reported(self) -> None:
-        target = declaration("Ext.old", "old", "Old", "First.")
-        target.citations = ["Book, p. 1."]
-        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], [])
-        target.citations = ["Book, p. 2."]
-        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], ["Ext.old (Algebra/groups/old.md)"])
-
-    def test_a_docstring_without_sources_keeps_its_digest(self) -> None:
-        self.assertEqual(sync.docstring_digest(declaration("Ext.old", "old", "Old", "First.")), sync.digest("First."))
-
-    def test_a_bulleted_sources_list_keeps_its_digest(self) -> None:
-        # The page lists one source per item, but the digest reads the list joined, as earlier baselines have it.
-        parts = wiki.docstring_parts("First.\n\nSources:\n- Book, p. 1.\n- Paper, p. 2.")
-        target = declaration("Ext.old", "old", "Old", "First.")
-        target.citations = parts.citations
-        target.digest_citations = None if parts.joined_citations == parts.citations else parts.joined_citations
-        self.assertEqual(target.citations, ["Book, p. 1.", "Paper, p. 2."])
-        self.assertEqual(sync.docstring_digest(target), sync.digest("First.\n\nSource: - Book, p. 1. - Paper, p. 2."))
-
-    def test_a_docstring_without_source_claims_keeps_its_digest(self) -> None:
-        target = declaration("Ext.old", "old", "Old", "First.")
-        target.citations = ["Book, p. 1."]
-        self.assertEqual(sync.docstring_digest(target), sync.digest("First.\n\nSource: Book, p. 1."))
+        before, after = declaration("Ext.old", "old", "Old", "First."), declaration("Ext.old", "old", "Old", "First.")
+        before.citations, after.citations = ["Book, p. 1."], ["Book, p. 2."]
+        self.assertEqual(self.plan([before], [before]).changed, [])
+        self.assertEqual(self.plan([before], [after]).changed, ["Ext.old (Algebra/groups/old.md)"])
 
     def test_a_source_claims_edit_is_reported(self) -> None:
-        target = declaration("Ext.old", "old", "Old", "First.")
-        target.remarks = ['A claim (p. 1).']
-        self.assertNotEqual(sync.docstring_digest(target), sync.digest("First."))
-        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], [])
-        target.remarks = ['A claim (p. 2).']
-        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], ["Ext.old (Algebra/groups/old.md)"])
+        before, after = declaration("Ext.old", "old", "Old", "First."), declaration("Ext.old", "old", "Old", "First.")
+        before.remarks, after.remarks = ["A claim (p. 1)."], ["A claim (p. 2)."]
+        self.assertEqual(self.plan([before], [before]).changed, [])
+        self.assertEqual(self.plan([before], [after]).changed, ["Ext.old (Algebra/groups/old.md)"])
 
     def test_a_removed_docstring_is_reported_until_it_returns(self) -> None:
-        self.assertEqual(sync.apply_declarations([declaration("Ext.old", "old", "Old", "First.")], self.index)["changed"], [])
+        first = declaration("Ext.old", "old", "Old", "First.")
         self.source.write_text("theorem old : True := trivial\n")
         self.index.declarations["Ext.old"].line = 1
-        for _ in range(2):
-            self.assertEqual(sync.apply_declarations([], self.index)["changed"],
-                             ["Ext.old (Algebra/groups/old.md; docstring removed)"])
+        self.assertEqual(self.plan([first], []).changed, ["Ext.old (Algebra/groups/old.md; docstring removed)"])
         self.source.write_text("/-- First. -/\ntheorem old : True := trivial\n")
         self.index.declarations["Ext.old"].line = 2
-        self.assertEqual(sync.apply_declarations([declaration("Ext.old", "old", "Old", "First.")], self.index)["changed"], [])
+        self.assertEqual(self.plan([first], [first]).changed, [])
 
     def test_a_documented_declaration_the_sync_leaves_out_is_not_reported(self) -> None:
         # A page of a declaration the sync no longer pages (one private by module visibility, say) keeps quiet.
-        self.assertEqual(sync.apply_declarations([declaration("Ext.old", "old", "Old", "First.")], self.index)["changed"], [])
-        self.assertEqual(sync.apply_declarations([], self.index)["changed"], [])
+        self.assertEqual(self.plan([declaration("Ext.old", "old", "Old", "First.")], []).changed, [])
 
 
 class UnindexedDeclarations(Vault):
@@ -4050,9 +4029,9 @@ class UnindexedDeclarations(Vault):
         self.assertIn("# Upper bound\n\n**Upper bound holds** only when n is even.\n", pages["upper_bound_holds"])
         self.assertIn("# Negation of Lower bound\n\nThe bound fails for n = 3.\n", pages["lower_bound_refuted"])
 
-    def test_an_unchanged_verdict_docstring_keeps_its_digest(self) -> None:
-        # The page leaves out a label that only spells out the verdict name, but the docstring digest still reads
-        # the whole statement, as earlier baselines have it: an unedited docstring is not reported as changed.
+    def test_a_verdict_docstring_s_digest_reads_its_whole_statement(self) -> None:
+        # The page leaves out a label that only spells out the verdict name, but the docstring digest reads the whole
+        # statement: an edit of the label alone is a docstring edit too.
         statement = "**Conjecture holds.** Every nil ideal lies in a nil one-sided ideal."
         source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
@@ -4064,16 +4043,16 @@ class UnindexedDeclarations(Vault):
         self.page("Algebra/README.md", "# Algebra\n\n- [Kothe conjecture](conjecture-holds.md)\n")
         self.page("Algebra/conjecture-holds.md", "# Kothe conjecture\n\nWiki text.\n")
         self.annotate([self.about("Algebra/conjecture-holds.md", object=[{"location": {"declaration": name}}])])
-        # The baseline an earlier sync wrote for this docstring, before verdict labels were left out of pages.
-        sync.STATE.write_text(json.dumps({"docstrings": {name: sync.digest(statement)}}))
         targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
         for target in targets:
             target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
         self.assertEqual([(t.description, t.shown) for t in targets],
                          [(statement, "Every nil ideal lies in a nil one-sided ideal.")])
-        report = sync.apply_declarations(targets, index)
-        self.assertEqual((report["added"], report["changed"]), ([], []))
-        self.assertEqual(json.loads(sync.STATE.read_text())["docstrings"], {name: sync.digest(statement)})
+        self.assertEqual(sync.apply_declarations(targets, index)["added"], [])
+        # The label edited alone: the page shows the same statement, and the docstring still counts as edited.
+        (target,), digest = targets, sync.docstring_digest(targets[0])
+        target.description = statement.replace("**Conjecture holds.**", "**Holds.**")
+        self.assertNotEqual(sync.docstring_digest(target), digest)
 
     def test_a_legacy_page_without_a_compiled_row_claims_no_prerequisites(self) -> None:
         # A row an earlier sync wrote with a module and a name that the Lean index resolves stands for that
@@ -4414,8 +4393,7 @@ class ScopedRun(unittest.TestCase):
                     patch.object(wiki, "ROADMAP", vault / "roadmap"), patch.object(wiki, "PAGE_MAP", vault / "pages.json"),
                     patch.object(wiki, "SOURCES", vault / "sources"),
                     patch.object(wiki, "TAXONOMY", self.root / "scripts" / "taxonomy.json"),
-                    patch.object(sync, "LINKS", vault / "links"),
-                    patch.object(sync, "STATE", self.root / "scripts" / "wiki-sync.json")):
+                    patch.object(sync, "LINKS", vault / "links")):
             one.start()
             self.addCleanup(one.stop)
         self.write("scripts/taxonomy.json", json.dumps(self.TAXONOMY))
@@ -4433,9 +4411,6 @@ class ScopedRun(unittest.TestCase):
         self.write("graph/links/Algebra.jsonl", "".join(json.dumps(row) + "\n" for row in rows[1:]))
         # The defaults the repository's links folder has, which Autoform merges every row over.
         self.write("graph/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
-        self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {
-            "Ext.backlog": sync.digest("A result that has no page yet."), "Ext.lagrange": sync.digest(self.LAGRANGE)}},
-            indent=0) + "\n")
         self.git("init", "-q")
         self.git("add", "-A")
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base")
@@ -4485,7 +4460,7 @@ class ScopedRun(unittest.TestCase):
                          ["README.md", "fields.md", "units.md"])
         self.assertIn("- [Unsorted yet](not-yet-classified/README.md)", (roadmap / "Algebra/README.md").read_text())
         self.assertIn("- [Rings](rings/README.md)", (roadmap / "Algebra/not-yet-classified/README.md").read_text())
-        # Only the new pages, the folder pages that list them, the links file and the baseline changed; no catalog.
+        # Only the new pages, the folder pages that list them and the links file changed; no catalog.
         after = self.tree()
         self.assertEqual(sorted(path for path in after if before.get(path) != after[path]), sorted(report["written"]))
         self.assertEqual(sorted(report["written"]), [
@@ -4494,7 +4469,7 @@ class ScopedRun(unittest.TestCase):
             "graph/roadmap/Algebra/not-yet-classified/README.md",
             "graph/roadmap/Algebra/not-yet-classified/rings/README.md",
             "graph/roadmap/Algebra/not-yet-classified/rings/fields.md",
-            "graph/roadmap/Algebra/not-yet-classified/rings/units.md", "scripts/wiki-sync.json"])
+            "graph/roadmap/Algebra/not-yet-classified/rings/units.md"])
         # The rows the base had keep their bytes and places; each new one sits in path order with a fresh id.
         old = before["graph/links/Algebra.jsonl"].decode().splitlines()
         new = after["graph/links/Algebra.jsonl"].decode().splitlines()
@@ -4504,12 +4479,9 @@ class ScopedRun(unittest.TestCase):
         ids = [json.loads(row)["id"] for row in new]
         self.assertEqual(len(set(ids)), len(ids))
         self.assertTrue(all(sync.ARTICLE_ID.fullmatch(article_id) for article_id in ids))
-        state = json.loads(after["scripts/wiki-sync.json"])["docstrings"]
-        self.assertEqual(sorted(state), ["Ext.Rings.fields", "Ext.Rings.units", "Ext.backlog", "Ext.fresh", "Ext.lagrange"])
-        self.assertEqual(state["Ext.fresh"], sync.digest("A new result."))
         # A second run writes nothing, and the check finds the tree in step, its wiki changes the sync's own.
         status, out, err, report = self.run_sync()
-        self.assertEqual((status, report["missing"], report["digests"]), (0, [], {}))
+        self.assertEqual((status, report["missing"]), (0, []))
         self.assertIn("Nothing to write.", out)
         self.assertEqual(self.tree(), after)
         status, out, err, report = self.run_sync("--check")
@@ -4523,13 +4495,12 @@ class ScopedRun(unittest.TestCase):
         status, out, err, report = self.run_sync("--check")
         self.assertEqual(status, 1)
         self.assertEqual((report["in_step"], report["missing"], report["wiki_changes"]), (False, ["Ext.fresh"], "none"))
-        self.assertEqual(report["digests"], {"Ext.fresh": sync.digest("A new result.")})
         self.assertIn(f"  python3 scripts/graph/sync_wiki.py declarations --base {self.base}\n", out)
         self.assertEqual(self.tree(), before)
 
-    def test_a_withheld_declaration_gets_no_page_and_keeps_its_digest(self) -> None:
+    def test_a_withheld_declaration_gets_no_page(self) -> None:
         # As a graph-sync batch withholds a declaration that may state a planned page a merged pull request names: no
-        # page, as for a held one, its digest written all the same; the check agrees only given the same list.
+        # page, as for a held one; the check agrees only given the same list.
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n"
                          "/-- Another result. -/\ntheorem other : True := trivial\n\n")
         status, out, err, report = self.run_sync("--withhold", "Ext.fresh", "--withhold", "Ext.lagrange")
@@ -4539,8 +4510,6 @@ class ScopedRun(unittest.TestCase):
         roadmap = self.root / "graph" / "roadmap"
         self.assertEqual(list(roadmap.rglob("fresh.md")), [])
         self.assertTrue((roadmap / "Algebra/groups/group-basics/other.md").is_file())
-        state = json.loads((self.root / "scripts/wiki-sync.json").read_text())["docstrings"]
-        self.assertEqual(state["Ext.fresh"], sync.digest("A new result."))
         status, out, err, report = self.run_sync("--check", "--withhold", "Ext.fresh")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
         status, out, err, report = self.run_sync("--check")
@@ -4671,17 +4640,52 @@ class ScopedRun(unittest.TestCase):
         status, out, err, report = self.run_sync("--check")
         self.assertEqual(report["row_changes"], [])
 
-    def test_a_docstring_edit_rewrites_its_digest_and_names_its_page(self) -> None:
+    def test_a_docstring_edit_names_its_page_and_writes_nothing(self) -> None:
+        # The edit, the base's docstring against the working tree's, names the page for a reader and needs nothing
+        # written: the tree is in step.
         self.groups(lagrange="The order of a subgroup divides the order of a finite group.")
+        page = "Ext.lagrange (Algebra/groups/group-basics/lagrange.md)"
         status, out, err, report = self.run_sync("--check")
-        self.assertEqual((status, report["missing"]), (1, []))
-        self.assertEqual(report["changed"], ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md)"])
+        self.assertEqual((status, report["in_step"], report["missing"], report["wiki_changes"], report["changed"]),
+                         (0, True, [], "none", [page]), out + err)
+        self.assertIn(f"Pages whose declaration's docstring changed, to check: 1\n  {page}\n", out)
+        self.assertNotIn("To bring it in step", out)
+        before = self.tree()
         status, out, err, report = self.run_sync()
-        self.assertEqual((status, report["written"]), (0, ["scripts/wiki-sync.json"]))
-        self.assertEqual(json.loads((self.root / "scripts/wiki-sync.json").read_text())["docstrings"]["Ext.lagrange"],
-                         sync.digest("The order of a subgroup divides the order of a finite group."))
+        self.assertEqual((status, report["changed"]), (0, [page]), err)
+        self.assertIn("Nothing to write.", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_a_removed_docstring_names_its_page_until_it_returns(self) -> None:
+        self.write("MathlibExt/Algebra/Groups.lean",
+                   self.GROUPS.format(lagrange=self.LAGRANGE, more="").replace(f"/-- {self.LAGRANGE} -/\n", ""))
         status, out, err, report = self.run_sync("--check")
-        self.assertEqual((status, report["wiki_changes"]), (0, "sync"))
+        self.assertEqual((status, report["in_step"], report["changed"]),
+                         (0, True, ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md; docstring removed)"]),
+                         out + err)
+        # Returned as the base has it: nothing to name.
+        self.groups()
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["changed"]), (0, True, []), out + err)
+
+    def test_a_base_with_the_retired_baseline_is_read_from_git_alone(self) -> None:
+        # A base from before the sync read docstring changes from git alone has scripts/wiki-sync.json, which the
+        # changes delete: no file the sync reads or writes, so its deletion is no wiki change, and a docstring edit is
+        # named all the same.
+        self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {"Ext.lagrange": "0" * 16}}, indent=0) + "\n")
+        self.base = self.commit("a base with the retired baseline")
+        self.git("rm", "-q", "scripts/wiki-sync.json")
+        self.groups(lagrange="The order of a subgroup divides the order of a finite group.",
+                    more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        status, out, err, report = self.run_sync()
+        self.assertEqual((status, report["missing"]), (0, ["Ext.fresh"]), err)
+        self.assertNotIn("scripts/wiki-sync.json", report["written"])
+        self.assertFalse((self.root / "scripts/wiki-sync.json").exists())
+        self.assertEqual(report["changed"], ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md)"])
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
+                         (0, True, "sync", []), out + err)
+        self.assertNotIn("wiki-sync", out + err)
 
     def test_a_renamed_declaration_stops_the_run_until_its_link_follows(self) -> None:
         self.groups(name="lagrange_divides")
@@ -4698,17 +4702,17 @@ class ScopedRun(unittest.TestCase):
         links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace('"Ext.lagrange"', '"Ext.lagrange_divides"'))
         status, out, err, report = self.run_sync()
-        self.assertEqual((status, report["missing"], report["written"]), (0, [], ["scripts/wiki-sync.json"]))
+        self.assertEqual((status, report["missing"]), (0, []))
+        self.assertIn("Nothing to write.", out)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"))
         # The sync never relinks a row: on the base's wiki it stops at the stale link instead, and writes nothing, so
-        # the relinked row and the digests are not its either.
+        # the relinked row is not its either.
         stop = ("the sync stops on the base's wiki: graph/links/Algebra.jsonl:4 (Algebra/groups/group-basics/"
                 "lagrange.md) links Ext.lagrange, which the Lean no longer has: relink the row to the declaration's "
                 "successor and keep its article id, or remove the link and keep the page as a planned page")
         other = "the changes write it otherwise than the sync"
-        self.assertEqual(report["differences"], [stop, f"graph/links/Algebra.jsonl: {other}",
-                                                 f"scripts/wiki-sync.json: {other}"])
+        self.assertEqual(report["differences"], [stop, f"graph/links/Algebra.jsonl: {other}"])
         # A file the sync never writes is listed ahead of where it stops, and a page edited by hand with the rest.
         taxonomy = json.loads(json.dumps(self.TAXONOMY))
         taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
@@ -4716,7 +4720,7 @@ class ScopedRun(unittest.TestCase):
         self.write("graph/roadmap/Algebra/README.md", self.PAGES["Algebra/README.md"] + "\nMore prose.\n")
         self.assertEqual(self.run_sync("--check")[3]["differences"], [
             "scripts/taxonomy.json: the sync never writes it", stop, f"graph/links/Algebra.jsonl: {other}",
-            f"graph/roadmap/Algebra/README.md: {other}", f"scripts/wiki-sync.json: {other}"])
+            f"graph/roadmap/Algebra/README.md: {other}"])
 
     def test_a_held_marker_the_changes_leave_unusable_stops_the_run(self) -> None:
         links = self.root / "graph/links/Algebra.jsonl"
@@ -4756,7 +4760,7 @@ class ScopedRun(unittest.TestCase):
 
     def test_a_declaration_a_page_lists_as_a_duplicate_gets_no_page(self) -> None:
         # The pull request adds Ext.lagrange_again, which states Lagrange's theorem again: unlisted, it needs a page;
-        # listed under the Lagrange page's duplicates, it needs none, and only its baseline entry is written.
+        # listed under the Lagrange page's duplicates, it needs none, and nothing is written.
         self.groups(more="/-- Lagrange's theorem, stated again. -/\ntheorem lagrange_again : True := trivial\n\n")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["missing"], report["duplicates"]), (1, ["Ext.lagrange_again"], []))
@@ -4764,12 +4768,11 @@ class ScopedRun(unittest.TestCase):
         before = self.tree()
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
-        self.assertEqual((report["missing"], report["duplicates"], report["written"]),
-                         ([], ["Ext.lagrange_again"], ["scripts/wiki-sync.json"]))
+        self.assertEqual((report["missing"], report["duplicates"]), ([], ["Ext.lagrange_again"]))
         self.assertIn("Of them, those a page's row lists as duplicates, so with no page: 1\n  Ext.lagrange_again\n",
                       out)
-        self.assertEqual([path for path, text in self.tree().items() if before.get(path) != text],
-                         ["scripts/wiki-sync.json"])
+        self.assertIn("Nothing to write.", out)
+        self.assertEqual(self.tree(), before)
         # In step; the list on a row the base has is an editor's change, not the sync's.
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"), out + err)
@@ -4787,10 +4790,11 @@ class ScopedRun(unittest.TestCase):
                       "keeping the row's article id and its credit", err)
         self.assertIn("The run wrote nothing", err)
         self.assertEqual(self.tree(), before)
-        # Its entry gone, the row keeps its id and its credit, and the run drops the declaration's baseline entry.
+        # Its entry gone, the row keeps its id and its credit, and the run has nothing to write.
         self.list_duplicates(None)
         status, out, err, report = self.run_sync()
-        self.assertEqual((status, report["written"]), (0, ["scripts/wiki-sync.json"]), err)
+        self.assertEqual(status, 0, err)
+        self.assertIn("Nothing to write.", out)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"]), (0, True), out + err)
 
@@ -4806,8 +4810,8 @@ class ScopedRun(unittest.TestCase):
 
     def test_a_duplicates_list_the_base_had_unusable_stops_no_run(self) -> None:
         # The base lists Ext.backlog twice. A pull request that leaves the list as it is, as one that leaves a held
-        # marker unusable, is judged on its own changes: the run writes the page and the docstring digests they need,
-        # and the check finds its wiki changes the sync's.
+        # marker unusable, is judged on its own changes: the run writes the page they need, and the check finds its
+        # wiki changes the sync's.
         self.list_duplicates(["Ext.backlog", "Ext.backlog"])
         self.commit_base("listed twice")
         self.groups(lagrange="The order of a subgroup divides the order of a finite group.",
@@ -4815,7 +4819,6 @@ class ScopedRun(unittest.TestCase):
         status, out, err, report = self.run_sync()
         self.assertEqual((status, report["errors"]), (0, []), err)
         self.assertIn("graph/roadmap/Algebra/groups/group-basics/fresh.md", report["written"])
-        self.assertIn("scripts/wiki-sync.json", report["written"])
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
 
@@ -4857,9 +4860,10 @@ class ScopedRun(unittest.TestCase):
                       "as a duplicate, which the Lean no longer has: drop the entry from `duplicates`", err)
         # A stale entry the base already had stays the base's: an unrelated change is written.
         self.commit_base("a stale entry")
-        self.groups(lagrange="The order of a subgroup divides the order of a finite group.")
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         status, out, err, report = self.run_sync()
-        self.assertEqual((status, report["errors"], report["written"]), (0, [], ["scripts/wiki-sync.json"]), err)
+        self.assertEqual((status, report["errors"]), (0, []), err)
+        self.assertIn("graph/roadmap/Algebra/groups/group-basics/fresh.md", report["written"])
 
     def test_rows_that_list_one_duplicate_are_judged_by_their_pairs(self) -> None:
         # On the base, the Lagrange, Other and Third rows all list Ext.backlog: one problem for each pair of them.
@@ -4911,7 +4915,8 @@ class ScopedRun(unittest.TestCase):
         self.groups(lagrange="The order of a subgroup divides the order of a finite group.",
                     more="/-- Lagrange's theorem, stated again. -/\ntheorem fresh : True := trivial\n\n")
         status, out, err, report = self.run_sync()
-        self.assertEqual((status, report["errors"], report["written"]), (0, [], ["scripts/wiki-sync.json"]), err)
+        self.assertEqual((status, report["errors"]), (0, []), err)
+        self.assertIn("Nothing to write.", out)
 
     def test_restoring_one_end_of_a_stale_association_is_no_new_problem(self) -> None:
         # On the base, Lagrange's row credits Ext.review_c and lists Ext.review_t, and the Lean declares neither: both
@@ -5025,8 +5030,8 @@ class ScopedRun(unittest.TestCase):
                          ["graph/roadmap/Algebra/groups/group-basics/lagrange.md: the changes delete it"])
 
     def test_graph_files_the_sync_never_writes_are_not_its(self) -> None:
-        # Each graph file outside the pages, the links and the baseline makes the wiki changes not the sync's, with
-        # or without a Lean change.
+        # Each graph file outside the pages and the links makes the wiki changes not the sync's, with or without a
+        # Lean change.
         for path in ("scripts/taxonomy.json", "scripts/card-moves.jsonl", "scripts/mathgraph-map.jsonl",
                      "graph/atlas.json", "scripts/card-moves.d/20200101T000000Z-move.jsonl"):
             target = self.root / path
@@ -5043,7 +5048,7 @@ class ScopedRun(unittest.TestCase):
             listed = [f"graph/links/Algebra.jsonl: {left}",
                       f"graph/roadmap/Algebra/groups/group-basics/README.md: {left}",
                       "graph/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do "
-                      "not", f"scripts/wiki-sync.json: {left}"]
+                      "not"]
             if path.startswith("scripts/card-moves.d/"):
                 # Fragments without the frozen file are no ledger the writer can read (see retired_addresses): the
                 # replay stops there, as the writer would, and writes nothing to compare.
@@ -5178,34 +5183,26 @@ class ScopedRun(unittest.TestCase):
                       "file", report["differences"])
 
     def test_the_check_replays_what_the_writer_does_and_no_more(self) -> None:
-        # A Lean change that needs nothing writes nothing, the baseline included, so a hand reformat of the baseline
-        # is not the sync's.
-        state = self.root / "scripts/wiki-sync.json"
-        canonical = state.read_text()
-        state.write_text(json.dumps(json.loads(canonical), indent=2) + "\n")
-        self.base = self.commit("an indented baseline")
+        # A Lean change that needs nothing writes nothing, the links files included, so a hand reformat of one is not
+        # the sync's.
+        links = self.root / "graph/links/Algebra.jsonl"
+        canonical = links.read_text()
+        links.write_text("".join(json.dumps(json.loads(line), separators=(",", ":")) + "\n"
+                                 for line in canonical.splitlines()))
+        self.base = self.commit("compact rows")
         self.write("MathlibExt/Algebra/Groups.lean", self.GROUPS.format(lagrange=self.LAGRANGE, more="") + "-- note\n")
         status, out, err, report = self.run_sync()
         self.assertEqual((status, "Nothing to write." in out), (0, True))
-        state.write_text(canonical)
+        links.write_text(canonical)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["wiki_changes"]), (0, "other"))
-        self.assertEqual(report["differences"], ["scripts/wiki-sync.json: the changes write it otherwise than the sync"])
+        self.assertEqual(report["differences"],
+                         ["graph/links/Algebra.jsonl: the changes write it otherwise than the sync"])
 
-    def test_a_baseline_the_base_lacks_is_made(self) -> None:
-        self.git("rm", "-q", "scripts/wiki-sync.json")
-        self.base = self.commit("no baseline yet")
-        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
-        self.assertEqual(self.run_sync()[0], 0)
-        self.assertEqual(json.loads((self.root / "scripts/wiki-sync.json").read_text()),
-                         {"docstrings": {"Ext.fresh": sync.digest("A new result.")}})
-        status, out, err, report = self.run_sync("--check")
-        self.assertEqual((status, report["wiki_changes"]), (0, "sync"))
-
-    def test_the_baseline_follows_each_transition_the_changes_make(self) -> None:
-        # An undeprecated declaration with no entry gets one with its page; a declaration the changes delete loses
-        # the entry its unlinked page kept, though the base had it undocumented; and a docstring edit names its page
-        # for a reader even once its digest is written.
+    def test_an_undeprecated_declaration_gets_its_page_beside_an_edited_docstring(self) -> None:
+        # An undeprecated declaration is the changes' own and gets its page; a declaration the changes delete, whose
+        # page they unlink, needs nothing; and a docstring edit names its page for a reader, the run's and the
+        # check's.
         groups = self.root / "MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text().replace("theorem backlog", "@[deprecated lagrange]\ntheorem backlog")
                           .replace("end Ext", "theorem undocumented : True := trivial\n\nend Ext"))
@@ -5214,23 +5211,15 @@ class ScopedRun(unittest.TestCase):
         row = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/undocumented.md"}],
                "id": "af_" + "c" * 24, "object": [{"location": {"declaration": "Ext.undocumented"}}]}
         links.write_text(links.read_text() + json.dumps(row) + "\n")
-        state = self.root / "scripts/wiki-sync.json"
-        digests = json.loads(state.read_text())["docstrings"]
-        digests.pop("Ext.backlog")
-        digests["Ext.undocumented"] = sync.digest("A docstring it lost.")
-        state.write_text(json.dumps({"docstrings": dict(sorted(digests.items()))}, indent=0) + "\n")
         self.base = self.commit("an undocumented page, a deprecated declaration")
         groups.write_text(self.GROUPS.format(lagrange="The order of a subgroup divides the group's.", more=""))
         links.write_text(links.read_text().replace(', "object": [{"location": {"declaration": "Ext.undocumented"}}]', ""))
+        edited = ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md)"]
         status, out, err, report = self.run_sync()
-        self.assertEqual(status, 0, err)
-        self.assertEqual(report["new"], {"Ext.backlog": "MathlibExt/Algebra/Groups.lean"})
-        self.assertEqual(report["digests"], {"Ext.backlog": sync.digest("A result that has no page yet."),
-                                             "Ext.lagrange": sync.digest("The order of a subgroup divides the group's."),
-                                             "Ext.undocumented": None})
+        self.assertEqual((status, report["new"], report["changed"]),
+                         (0, {"Ext.backlog": "MathlibExt/Algebra/Groups.lean"}, edited), err)
         status, out, err, report = self.run_sync("--check")
-        self.assertEqual((status, report["digests"]), (0, {}))
-        self.assertEqual(report["changed"], ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md)"])
+        self.assertEqual((status, report["in_step"], report["changed"]), (0, True, edited), out + err)
 
     def test_a_new_folder_joins_its_neighbours_through_generate_wikis_parts(self) -> None:
         # generate_wiki splits the field by its 21 topics without pages, so it lists the subfield under a part; the
@@ -5362,8 +5351,8 @@ class ScopedRun(unittest.TestCase):
         self.assertIn(copy, field.read_text())
         field.write_text(field.read_text().replace(copy, ""))
         status, out, err, report = self.run_sync("--check")
-        self.assertEqual((status, report["in_step"], report["parts"], report["errors"], report["missing"],
-                          report["digests"]), (1, False, ["Algebra/groups/part-01/README.md"], [], [], {}))
+        self.assertEqual((status, report["in_step"], report["parts"], report["errors"], report["missing"]),
+                         (1, False, ["Algebra/groups/part-01/README.md"], [], []))
         self.assertIn(f"python3 scripts/graph/sync_wiki.py declarations --base {self.base}", out)
         status, out, err, report = self.run_sync()
         self.assertEqual((status, "Nothing to write." in out), (0, False))
@@ -5456,10 +5445,6 @@ class ScopedRun(unittest.TestCase):
                 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/part-01/one.md"}],
                  "id": "af_" + "e" * 24, "object": [{"location": {"declaration": "Ext.Cosets.one"}}]}]
         links.write_text(links.read_text() + "".join(json.dumps(row) + "\n" for row in rows))
-        state = self.root / "scripts/wiki-sync.json"
-        digests = json.loads(state.read_text())["docstrings"]
-        digests["Ext.Cosets.one"] = sync.digest("One coset.")
-        state.write_text(json.dumps({"docstrings": dict(sorted(digests.items()))}, indent=0) + "\n")
         self.base = self.commit("a field split into parts")
         return field
 
@@ -5516,40 +5501,6 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(report["errors"], [f"the row af_{'f' * 24} is one Autoform cannot read: a row of Algebra.jsonl "
                                             "about ../../outside/one.md is one Autoform leaves out: its subject names no "
                                             "page below roadmap/; a row names its page whole; fix it"])
-
-    def test_a_page_whose_declaration_loses_its_docstring_keeps_the_bases_digest(self) -> None:
-        # The digest the base reviewed stays, whatever the pull request does to its entry; none is made up when the
-        # base had none.
-        state = self.root / "scripts/wiki-sync.json"
-        reviewed = sync.digest(self.LAGRANGE)
-        groups = self.root / "MathlibExt/Algebra/Groups.lean"
-        groups.write_text(groups.read_text().replace(f"/-- {self.LAGRANGE} -/\n", ""))
-        self.assertEqual(self.run_sync()[0], 0)
-        self.assertEqual(json.loads(state.read_text())["docstrings"]["Ext.lagrange"], reviewed)
-        for entry in (None, sync.digest("Something else.")):
-            digests = json.loads(state.read_text())["docstrings"]
-            if entry is None:
-                digests.pop("Ext.lagrange")
-            else:
-                digests["Ext.lagrange"] = entry
-            state.write_text(json.dumps({"docstrings": digests}, indent=0) + "\n")
-            status, out, err, report = self.run_sync("--check")
-            self.assertEqual((status, report["in_step"], report["digests"]), (1, False, {"Ext.lagrange": reviewed}),
-                             entry)
-            self.assertEqual(self.run_sync()[0], 0)
-            self.assertEqual(json.loads(state.read_text())["docstrings"]["Ext.lagrange"], reviewed)
-            # The baseline is the base's again, as are the wiki's other files.
-            status, out, err, report = self.run_sync("--check")
-            self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "none"))
-        # A base without the entry: nothing to keep.
-        digests = json.loads(state.read_text())["docstrings"]
-        digests.pop("Ext.lagrange")
-        state.write_text(json.dumps({"docstrings": digests}, indent=0) + "\n")
-        groups.write_text(self.GROUPS.format(lagrange=self.LAGRANGE, more=""))
-        self.base = self.commit("no entry for lagrange")
-        groups.write_text(groups.read_text().replace(f"/-- {self.LAGRANGE} -/\n", ""))
-        status, out, err, report = self.run_sync("--check")
-        self.assertEqual((status, report["digests"]), (0, {}))
 
     def test_a_row_credits_its_declaration_without_the_folders_defaults(self) -> None:
         # Without defaults to complete the shorthand, the run writes the Lean end whole, so the row credits the
@@ -5699,8 +5650,8 @@ class ScopedRun(unittest.TestCase):
         self.assertFalse(any("af_" + "a" * 24 in row for row in report["errors"]), report["errors"])
 
     def test_a_folder_row_clears_a_declaration_its_defaults_name_only_when_one_is_made(self) -> None:
-        # Defaults that name a declaration, which the base's folder rows clear: a docstring edit writes its digest,
-        # with no folder row to check, and a new folder's row clears the declaration too.
+        # Defaults that name a declaration, which the base's folder rows clear: a docstring edit writes nothing, with
+        # no folder row to check, and a new folder's row clears the declaration too.
         self.write("graph/links/_defaults.json", json.dumps({"object": {**sync.DEFAULTS["object"],
                                                                             "location": {"declaration": "Ext.lagrange"}}})
                    + "\n")
@@ -5713,8 +5664,7 @@ class ScopedRun(unittest.TestCase):
         self.base = self.commit("defaults that name a declaration")
         self.groups(lagrange="The order of a subgroup divides the group's.")
         status, out, err, report = self.run_sync()
-        self.assertEqual(status, 0, err)
-        self.assertEqual(report["written"], ["scripts/wiki-sync.json"])
+        self.assertEqual((status, "Nothing to write." in out), (0, True), err)
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.assertEqual(self.run_sync()[0], 0)
         links = self.root / "graph/links/Algebra.jsonl"
@@ -5840,7 +5790,7 @@ class ScopedRun(unittest.TestCase):
 
     def test_a_row_the_run_cannot_settle_stops_it_before_it_writes(self) -> None:
         # Every row the run may add is checked before anything is written: one that would not credit its declaration
-        # leaves the tree as it was, the baseline included.
+        # leaves the tree as it was.
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         before = self.tree()
@@ -5945,21 +5895,6 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(report["errors"], ["graph/roadmap/Algebra/groups/group-basics/fresh.md, which the row "
                                             "holding Ext.fresh back names, is not a page: restore it there, keeping the "
                                             "row, its article id and its held marker"])
-
-    def test_an_entry_to_drop_is_dropped_whatever_its_value(self) -> None:
-        # The changes remove backlog, whose entry the baseline must lose: an entry left as null is still there.
-        groups = self.root / "MathlibExt/Algebra/Groups.lean"
-        groups.write_text(groups.read_text().replace("/-- A result that has no page yet. -/\ntheorem backlog : True := "
-                                                     "trivial\n\n", ""))
-        state = self.root / "scripts/wiki-sync.json"
-        digests = json.loads(state.read_text())["docstrings"]
-        digests["Ext.backlog"] = None
-        state.write_text(json.dumps({"docstrings": digests}, indent=0) + "\n")
-        status, out, err, report = self.run_sync("--check")
-        self.assertEqual((status, report["digests"]), (1, {"Ext.backlog": None}))
-        self.assertEqual(self.run_sync()[0], 0)
-        self.assertNotIn("Ext.backlog", json.loads(state.read_text())["docstrings"])
-
 
     def test_a_link_among_the_files_the_run_reads_or_the_changes_touch_stops_it(self) -> None:
         # The page map and the Lean the changes add are read too: a link there stops the run before anything is read.
@@ -6338,8 +6273,7 @@ class ScopedRun(unittest.TestCase):
             self.assertEqual(self.run_sync("--check")[3]["differences"][1:], [
                 f"graph/links/Algebra.jsonl: {other}", f"graph/roadmap/Algebra/README.md: {other}",
                 f"graph/roadmap/Algebra/groups/group-basics/README.md: {other}",
-                "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
-                f"scripts/wiki-sync.json: {other}"], line)
+                "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not"], line)
             self.git("checkout", "-q", "--", ".")
             self.git("clean", "-qfd")
 
@@ -6359,8 +6293,7 @@ class ScopedRun(unittest.TestCase):
                 + line,
                 f"graph/links/Algebra.jsonl: {other}",
                 f"graph/roadmap/Algebra/groups/group-basics/README.md: {other}",
-                "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
-                f"scripts/wiki-sync.json: {other}"], line)
+                "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not"], line)
         # The writer reads the ledger only when it has something to write and no row stops it first. With nothing to
         # write, the ledger is only a file the sync never writes; a stale link on the base's wiki stops the run first.
         self.git("checkout", "-q", "--", ".")
@@ -6405,8 +6338,7 @@ class ScopedRun(unittest.TestCase):
             "scripts/card-moves.jsonl: the sync never writes it",
             f"graph/links/Algebra.jsonl: {other}",
             f"graph/roadmap/Algebra/groups/group-basics/README.md: {other}",
-            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
-            f"scripts/wiki-sync.json: {other}"])
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not"])
 
     def test_the_replay_writes_what_it_can_beside_its_plans_other_problems(self) -> None:
         # The changes document a declaration whose page its folder page does not list, a problem the writer reports
@@ -6431,8 +6363,7 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"], report["differences"]), (1, False, [
             "scripts/taxonomy.json: the sync never writes it", problem, f"graph/links/Algebra.jsonl: {left}",
             f"graph/roadmap/Algebra/groups/group-basics/README.md: {left}",
-            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do not",
-            f"scripts/wiki-sync.json: {left}"]))
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do not"]))
         # The writer writes what it can and fails; what it writes is the sync's.
         self.assertEqual(self.run_sync()[0], 1)
         status, out, err, report = self.run_sync("--check")
@@ -6593,7 +6524,7 @@ class ScopedRunAcrossTheMove(unittest.TestCase):
         self.assertEqual(status, 0, err)
         self.assertEqual(sorted(report["written"]), [
             "graph/links/Algebra.jsonl", "graph/roadmap/Algebra/groups/group-basics/README.md",
-            "graph/roadmap/Algebra/groups/group-basics/fresh.md", "scripts/wiki-sync.json"])
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md"])
         after = self.tree()
         self.assertEqual(sorted(path for path in after if before.get(path) != after[path]), sorted(report["written"]))
         self.assertFalse((self.root / "blueprint").exists())

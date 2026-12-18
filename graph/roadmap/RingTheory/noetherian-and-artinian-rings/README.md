@@ -10,6 +10,7 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [Coherent commutative rings and modules](coherent-rings-and-modules/README.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](lasker-noether-theorem.md)
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](noetherian-acc.md)
+- [Surjections from submodules of Noetherian modules](surjections-from-noetherian-submodules/README.md)
 - [Maximal condition for Noetherian modules](noetherian-maximal-condition.md)
 - [Lifting finite generation from a colon and an enlarged ideal](finite-generation-from-a-colon.md)
 - [Noetherian ring](noetherian-ring.md)

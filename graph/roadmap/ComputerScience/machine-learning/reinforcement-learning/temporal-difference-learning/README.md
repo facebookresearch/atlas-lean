@@ -5,6 +5,8 @@ Tsitsiklis's asynchronous stochastic-approximation iteration with the boundednes
 - [Boundedness of asynchronous stochastic-approximation iterates](boundedness-of-asynchronous-stochastic-approximation-iterate.md)
 - [Asynchronous stochastic approximation: convergence by box shrinking](asynchronous-stochastic-approximation-convergence-by-box-shr.md)
 - [Tabular Q-learning and TD(0) converge](tabular-q-learning-and-td-converge.md)
+- [Synchronous speedy Q-learning](synchronous-speedy-q-learning.md)
+- [Sup-norm error bound for speedy Q-learning](speedy-q-learning-error-bound.md)
 - [Single-cue error-correction learning and zero-discount TD(0)](td0-with-zero-discount-is-error-correction-learning.md)
 - [Return-based off-policy learning](return-based-off-policy-learning/README.md)
 - [V-trace](v-trace/README.md)

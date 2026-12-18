@@ -1083,6 +1083,36 @@ theorem xorNet_condIndep_zero_two : CondIndep xorNet.joint {0} {2} ∅ := by
     simp <;>
     norm_num
 
+set_option hygiene false in
+/-- `xor_singleton_case k` proves a case of `lawOracle_xorNet_iff` in which `k` is the only node
+that the nonempty set `S` can contain: it shows `S = {k}` and evaluates the independence at the
+assignment `![false, false, false]`, where it fails. It names `S`, `hS`, `fin3_cases`, `sum_trans`,
+`e_symm` and the `agree_*` facts from the context of the proof. -/
+local macro "xor_singleton_case " k:term : tactic => `(tactic| (
+  have hmem : ($k : Fin 3) ∈ S := by
+    by_contra hcon
+    have hempty : S = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro v hv
+      rcases fin3_cases v with rfl | rfl | rfl <;> simp_all
+    exact hS hempty
+  have hSeq : S = {($k)} := Finset.Subset.antisymm
+    (fun v hv => by rcases fin3_cases v with rfl | rfl | rfl <;> simp_all)
+    (Finset.singleton_subset_iff.mpr hmem)
+  subst hSeq
+  have hne : (({($k)} : Finset (Fin 3)) ≠ ∅) := by decide
+  refine ⟨?_, ?_⟩
+  · intro h
+    have heq := h ![false, false, false]
+    simp only [Finset.coe_singleton, marginal, xorNet_joint_apply, Finset.sum_filter,
+      sum_trans, agree_triple _ _ _ _ _, agree_pair _ _ _ _, agree_single _ _ _,
+      Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons] at heq
+    simp at heq
+  · intro h
+    exact absurd h hne))
+
 /-- **Answers of the XOR law.** For any two distinct nodes i and j of the three-node XOR collider,
 and any conditioning set S containing neither, the population oracle of the joint law declares i and
 j independent given S if and only if S is empty. -/
@@ -1170,145 +1200,13 @@ theorem lawOracle_xorNet_iff {i j : Fin 3} {S : Finset (Fin 3)} (hij : i ≠ j) 
               norm_num))
   · rcases fin3_cases i with rfl | rfl | rfl <;> rcases fin3_cases j with rfl | rfl | rfl
     · exact (hij rfl).elim
-    · have h2mem : (2 : Fin 3) ∈ S := by
-        by_contra hcon
-        have hempty : S = ∅ := by
-          rw [Finset.eq_empty_iff_forall_notMem]
-          intro v hv
-          rcases fin3_cases v with rfl | rfl | rfl <;> simp_all
-        exact hS hempty
-      have hSeq : S = {2} := Finset.Subset.antisymm
-        (fun v hv => by rcases fin3_cases v with rfl | rfl | rfl <;> simp_all)
-        (Finset.singleton_subset_iff.mpr h2mem)
-      subst hSeq
-      have hne : (({2} : Finset (Fin 3)) ≠ ∅) := by decide
-      refine ⟨?_, ?_⟩
-      · intro h
-        have heq := h ![false, false, false]
-        simp only [Finset.coe_singleton, marginal, xorNet_joint_apply, Finset.sum_filter,
-          sum_trans, agree_triple _ _ _ _ _, agree_pair _ _ _ _, agree_single _ _ _,
-          Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] at heq
-        simp at heq
-      · intro h
-        exact absurd h hne
-    · have h1mem : (1 : Fin 3) ∈ S := by
-        by_contra hcon
-        have hempty : S = ∅ := by
-          rw [Finset.eq_empty_iff_forall_notMem]
-          intro v hv
-          rcases fin3_cases v with rfl | rfl | rfl <;> simp_all
-        exact hS hempty
-      have hSeq : S = {1} := Finset.Subset.antisymm
-        (fun v hv => by rcases fin3_cases v with rfl | rfl | rfl <;> simp_all)
-        (Finset.singleton_subset_iff.mpr h1mem)
-      subst hSeq
-      have hne : (({1} : Finset (Fin 3)) ≠ ∅) := by decide
-      refine ⟨?_, ?_⟩
-      · intro h
-        have heq := h ![false, false, false]
-        simp only [Finset.coe_singleton, marginal, xorNet_joint_apply, Finset.sum_filter,
-          sum_trans, agree_triple _ _ _ _ _, agree_pair _ _ _ _, agree_single _ _ _,
-          Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] at heq
-        simp at heq
-      · intro h
-        exact absurd h hne
-    · have h2mem : (2 : Fin 3) ∈ S := by
-        by_contra hcon
-        have hempty : S = ∅ := by
-          rw [Finset.eq_empty_iff_forall_notMem]
-          intro v hv
-          rcases fin3_cases v with rfl | rfl | rfl <;> simp_all
-        exact hS hempty
-      have hSeq : S = {2} := Finset.Subset.antisymm
-        (fun v hv => by rcases fin3_cases v with rfl | rfl | rfl <;> simp_all)
-        (Finset.singleton_subset_iff.mpr h2mem)
-      subst hSeq
-      have hne : (({2} : Finset (Fin 3)) ≠ ∅) := by decide
-      refine ⟨?_, ?_⟩
-      · intro h
-        have heq := h ![false, false, false]
-        simp only [Finset.coe_singleton, marginal, xorNet_joint_apply, Finset.sum_filter,
-          sum_trans, agree_triple _ _ _ _ _, agree_pair _ _ _ _, agree_single _ _ _,
-          Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] at heq
-        simp at heq
-      · intro h
-        exact absurd h hne
+    · xor_singleton_case 2
+    · xor_singleton_case 1
+    · xor_singleton_case 2
     · exact (hij rfl).elim
-    · have h0mem : (0 : Fin 3) ∈ S := by
-        by_contra hcon
-        have hempty : S = ∅ := by
-          rw [Finset.eq_empty_iff_forall_notMem]
-          intro v hv
-          rcases fin3_cases v with rfl | rfl | rfl <;> simp_all
-        exact hS hempty
-      have hSeq : S = {0} := Finset.Subset.antisymm
-        (fun v hv => by rcases fin3_cases v with rfl | rfl | rfl <;> simp_all)
-        (Finset.singleton_subset_iff.mpr h0mem)
-      subst hSeq
-      have hne : (({0} : Finset (Fin 3)) ≠ ∅) := by decide
-      refine ⟨?_, ?_⟩
-      · intro h
-        have heq := h ![false, false, false]
-        simp only [Finset.coe_singleton, marginal, xorNet_joint_apply, Finset.sum_filter,
-          sum_trans, agree_triple _ _ _ _ _, agree_pair _ _ _ _, agree_single _ _ _,
-          Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] at heq
-        simp at heq
-      · intro h
-        exact absurd h hne
-    · have h1mem : (1 : Fin 3) ∈ S := by
-        by_contra hcon
-        have hempty : S = ∅ := by
-          rw [Finset.eq_empty_iff_forall_notMem]
-          intro v hv
-          rcases fin3_cases v with rfl | rfl | rfl <;> simp_all
-        exact hS hempty
-      have hSeq : S = {1} := Finset.Subset.antisymm
-        (fun v hv => by rcases fin3_cases v with rfl | rfl | rfl <;> simp_all)
-        (Finset.singleton_subset_iff.mpr h1mem)
-      subst hSeq
-      have hne : (({1} : Finset (Fin 3)) ≠ ∅) := by decide
-      refine ⟨?_, ?_⟩
-      · intro h
-        have heq := h ![false, false, false]
-        simp only [Finset.coe_singleton, marginal, xorNet_joint_apply, Finset.sum_filter,
-          sum_trans, agree_triple _ _ _ _ _, agree_pair _ _ _ _, agree_single _ _ _,
-          Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] at heq
-        simp at heq
-      · intro h
-        exact absurd h hne
-    · have h0mem : (0 : Fin 3) ∈ S := by
-        by_contra hcon
-        have hempty : S = ∅ := by
-          rw [Finset.eq_empty_iff_forall_notMem]
-          intro v hv
-          rcases fin3_cases v with rfl | rfl | rfl <;> simp_all
-        exact hS hempty
-      have hSeq : S = {0} := Finset.Subset.antisymm
-        (fun v hv => by rcases fin3_cases v with rfl | rfl | rfl <;> simp_all)
-        (Finset.singleton_subset_iff.mpr h0mem)
-      subst hSeq
-      have hne : (({0} : Finset (Fin 3)) ≠ ∅) := by decide
-      refine ⟨?_, ?_⟩
-      · intro h
-        have heq := h ![false, false, false]
-        simp only [Finset.coe_singleton, marginal, xorNet_joint_apply, Finset.sum_filter,
-          sum_trans, agree_triple _ _ _ _ _, agree_pair _ _ _ _, agree_single _ _ _,
-          Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] at heq
-        simp at heq
-      · intro h
-        exact absurd h hne
+    · xor_singleton_case 0
+    · xor_singleton_case 1
+    · xor_singleton_case 0
     · exact (hij rfl).elim
 
 /-- The XOR law is a Markov oracle for its graph. -/

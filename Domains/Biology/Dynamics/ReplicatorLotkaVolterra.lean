@@ -527,9 +527,6 @@ section LVToReplicator
 
 variable {A : Matrix (Option ι) (Option ι) ℝ} {y : ℝ → ι → ℝ}
 
-theorem repTimeChange_zero (y : ℝ → ι → ℝ) : repTimeChange y 0 = 0 :=
-  intervalIntegral.integral_same
-
 /-- For `y` solving the Lotka–Volterra equation on `[0, ∞)`, the derivative of the replicator
 time is `1 + ∑ y_j(τ)` for `τ ≥ 0` (clamped at `0` for `τ < 0`). -/
 theorem hasDerivAt_repTimeChange
@@ -580,7 +577,8 @@ theorem le_repTimeChange_self
   have := mul_sub_le_image_sub_of_le_deriv
     (fun s => (hasDerivAt_repTimeChange hy s).differentiableAt)
     (fun s => (hasDerivAt_repTimeChange hy s).deriv ▸ one_le_repTimeChange_deriv hpos s) hτ
-  simp only [repTimeChange_zero, sub_zero] at this
+  have h0 : repTimeChange y 0 = 0 := intervalIntegral.integral_same
+  simp only [h0, sub_zero] at this
   linarith
 
 /-- **Time is not preserved.** Along a positive Lotka–Volterra solution with at least one
@@ -593,7 +591,8 @@ theorem lt_repTimeChange_self [Nonempty ι]
     (fun s => (hasDerivAt_repTimeChange hy s).differentiableAt)
     (fun s => (hasDerivAt_repTimeChange hy s).deriv ▸ lt_add_of_pos_right 1
       (Finset.sum_pos (fun j _ => hpos _ (le_max_right s 0) j) Finset.univ_nonempty)) hτ
-  simp only [repTimeChange_zero, sub_zero] at this
+  have h0 : repTimeChange y 0 = 0 := intervalIntegral.integral_same
+  simp only [h0, sub_zero] at this
   linarith
 
 /-- Along a positive Lotka–Volterra solution, every replicator time `t ≥ 0` is reached:
@@ -605,8 +604,9 @@ theorem exists_repTimeChange_eq
     ∃ τ ∈ Icc 0 t, repTimeChange y τ = t := by
   have hcont : Continuous (repTimeChange y) :=
     continuous_iff_continuousAt.2 fun s => (hasDerivAt_repTimeChange hy s).continuousAt
+  have h0 : repTimeChange y 0 = 0 := intervalIntegral.integral_same
   have hmem : t ∈ Icc (repTimeChange y 0) (repTimeChange y t) :=
-    ⟨(repTimeChange_zero y).symm ▸ ht, le_repTimeChange_self hy hpos ht⟩
+    ⟨h0.symm ▸ ht, le_repTimeChange_self hy hpos ht⟩
   exact intermediate_value_Icc ht hcont.continuousOn hmem
 
 /-- **The replicator trajectory solves the replicator equation** of the game `A` for all
@@ -650,7 +650,8 @@ theorem lotkaVolterra_orbitEquiv_replicator [Nonempty ι]
     (∀ τ, 0 ≤ τ → repTrajectory y (repTimeChange y τ) = ofLV (y τ)) ∧
     (∀ t, 0 ≤ t → (∀ k, 0 < repTrajectory y t k) ∧ ∑ k, repTrajectory y t k = 1) ∧
     ∀ τ, 0 < τ → τ < repTimeChange y τ := by
-  refine ⟨repTimeChange_zero y, contDiff_repTimeChange hy, fun τ => ⟨hasDerivAt_repTimeChange hy τ,
+  refine ⟨intervalIntegral.integral_same, contDiff_repTimeChange hy, fun τ =>
+    ⟨hasDerivAt_repTimeChange hy τ,
     one_le_repTimeChange_deriv hpos τ⟩, isSolution_repTrajectory hy hpos,
     fun τ _ => repTrajectory_repTimeChange hy hpos τ, fun t ht => ?_,
     fun τ hτ => lt_repTimeChange_self hy hpos hτ⟩

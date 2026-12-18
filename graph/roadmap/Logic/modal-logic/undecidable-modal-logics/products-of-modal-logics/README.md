@@ -24,7 +24,6 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [Marx’s tiling formula is globally satisfiable in Alt² iff in K²](marx-tiling-in-alt-squared-iff-k-squared.md)
 - [Global satisfiability for K × K is undecidable](global-satisfiability-for-k-times-k-is-undecidable.md)
 - [Undecidability of global K × K consequence](undecidability-of-global-k-times-k-consequence.md)
-- [It is undecidable whether a finite frame is a frame for a logic between Kⁿ and S5ⁿ](frame-problem-for-logics-between-kn-and-s5n.md)
 - [Logics between the commutator and the product of n copies of S5 are undecidable for n ≥ 3](logics-between-commutator-and-product-of-s5.md)
 - [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
 - [Undecidability with unbounded cluster-depth in product frames](unbounded-cluster-depth-product-frames.md)

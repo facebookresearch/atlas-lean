@@ -14,7 +14,7 @@ $$\bar m_c = \sum_{z=1}^{\infty} u\,\delta^z = \frac{\delta u}{1-\delta}.$$
 
 $$\frac{u}{2(1-\delta)}\left(\frac1f - \frac{1}{0.25}\right),$$
 
-a $1/f$ law whose amplitude $u/(1-\delta)$ identifies only the ratio of mutation rate to $1-\delta$.
+a $1/f$ law whose amplitude $u/(2(1-\delta))$ identifies only the ratio $u/(1-\delta)$ of mutation rate to $1-\delta$.
 
 ## Remarks
 
@@ -30,4 +30,4 @@ The source's claims beyond the statement above. Bozic, Gerold and Nowak, Results
 
 ## Sources
 
-- I. Bozic, J. M. Gerold, M. A. Nowak, "Quantifying clonal and subclonal passenger mutations in cancer evolution", PLoS Computational Biology 12 (2016) e1004731, Results Eqs (5)–(7) and Methods Eqs (37)–(46), <https://doi.org/10.1371/journal.pcbi.1004731> (PMC4734774).
+- I. Bozic, J. M. Gerold, M. A. Nowak, "Quantifying clonal and subclonal passenger mutations in cancer evolution", PLoS Computational Biology 12 (2016) e1004731, Results Eqs (5)–(7) and the caption of Fig 4, and Methods Eqs (37)–(46), <https://doi.org/10.1371/journal.pcbi.1004731> (PMC4734774).
