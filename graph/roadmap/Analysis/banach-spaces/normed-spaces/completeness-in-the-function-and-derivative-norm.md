@@ -15,7 +15,7 @@ Then $C^1(I)$ is a Banach space. The derivative extends continuously to the endp
 ## Proof depends on
 
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the moduli of $f$ and its continuous derivative attain finite maxima on $I$.
-- [Completeness of continuous functions in the maximum norm](two-norms-on-continuous-functions/completeness-in-the-maximum-norm.md): if $(f_n)$ is $N$-Cauchy, both $(f_n)$ and $(f_n^\prime)$ are uniformly Cauchy in $C(I)$. Write $f$ and $g$ for the two continuous uniform limits. It remains to check that these limits form a function and its derivative.
+- [Completeness of continuous functions in the maximum norm](two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/maximum-norm-completeness.md): if $(f_n)$ is $N$-Cauchy, both $(f_n)$ and $(f_n^\prime)$ are uniformly Cauchy in $C(I)$. Write $f$ and $g$ for the two continuous uniform limits. It remains to check that these limits form a function and its derivative.
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for each $x\in I$ use $f_n(x)-f_n(a)=\int_a^x f_n^\prime(s)\,ds$. The error on replacing the integrand by $g$ is at most $(b-a)\max_I|f_n^\prime-g|$, hence $f(x)=f(a)+\int_a^x g(s)\,ds$. For $h\ne0$ with $x+h\in I$, the modulus of $(f(x+h)-f(x))/h-g(x)$ is bounded by the maximum of $|g(s)-g(x)|$ between $x$ and $x+h$. Continuity makes it tend to zero, including with one-sided increments at the endpoints. Therefore $f^\prime=g$, and the two uniform convergences give $N(f_n-f)\to0$.
 
 ## Sources
