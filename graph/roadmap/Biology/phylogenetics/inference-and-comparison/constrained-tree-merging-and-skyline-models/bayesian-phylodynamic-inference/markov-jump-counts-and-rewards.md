@@ -12,7 +12,10 @@ Dividing by $P_{ij}(t)$ (when positive) gives the expected number of $a \to b$ j
 
 ## Depends on
 
-- [Site likelihood of a phylogenetic tree](../../../likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
+- [Rate matrix](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Transition semigroup of a continuous-time Markov chain](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
+- [Path of a continuous-time Markov chain](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Law of the driving step sequence of a Markov chain](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
 
 ## Sources
 
