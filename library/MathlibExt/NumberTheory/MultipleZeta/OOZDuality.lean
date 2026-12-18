@@ -639,7 +639,10 @@ private lemma szWord_szBlockIndex (kd : List (ℕ × ℕ)) (hd : ∀ p ∈ kd, 1
     rw [word_cons, szWord_replicate_zero_append, ih ht, ← List.cons_append,
       ← List.replicate_succ, Nat.sub_add_cancel h, ← List.append_assoc, List.flatMap_cons]
 
-private lemma szWord_szBlockIndex_dual (kd : List (ℕ × ℕ))
+/-- For a list of blocks with positive entries, reversing the word of the SZ block index
+and exchanging its two letters gives the word of the SZ block index of the reversed list
+with each pair swapped. -/
+public lemma szWord_szBlockIndex_dual (kd : List (ℕ × ℕ))
     (hkd : ∀ p ∈ kd, 1 ≤ p.1 ∧ 1 ≤ p.2) :
     (szWord (szBlockIndex kd)).reverse.map not =
       szWord (szBlockIndex (kd.reverse.map Prod.swap)) := by
