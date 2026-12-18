@@ -251,30 +251,8 @@ def chordCount (g m : ℕ) : ℕ :=
   (univ.filter fun σ : PartialChordDiagram (2 * m) =>
     IsLinearChordDiagram m σ.1 ∧ σ.genus = g).card
 
--- A permutation of `Fin (2 * m)` is a linear chord diagram exactly when its cycle type is `m`
--- copies of `2`.
-open Equiv.Perm in
-private theorem isLinearChordDiagram_iff_cycleType {m : ℕ} (π : Equiv.Perm (Fin (2 * m))) :
-    IsLinearChordDiagram m π ↔ π.cycleType = Multiset.replicate m 2 := by
-  have hsum := π.sum_cycleType
-  constructor
-  · intro h
-    have hs : π.support = univ := eq_univ_of_forall fun i => mem_support.mpr (h i).1
-    have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
-    have htype := cycleType_of_pow_prime_eq_one hpow
-    rw [htype, hs] at hsum
-    simp at hsum
-    rwa [show π.cycleType.card = m by omega] at htype
-  · intro h
-    have hpow : π ^ 2 = 1 := pow_prime_eq_one_iff.mpr fun c hc =>
-      Multiset.eq_of_mem_replicate (h ▸ hc)
-    have hs : π.support = univ := by
-      apply eq_univ_of_card
-      simp [← hsum, h, mul_comm]
-    intro i
-    exact ⟨mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
-
--- The same condition read on the set partition of the cycles: `m` blocks of size `2`.
+-- `isLinearChordDiagram_iff_cycleType` read on the set partition of the cycles: `m` blocks of
+-- size `2`.
 private theorem isLinearChordDiagram_iff_parts {m : ℕ} (π : Equiv.Perm (Fin (2 * m))) :
     IsLinearChordDiagram m π ↔ π.partition.parts = Multiset.replicate m 2 := by
   rw [isLinearChordDiagram_iff_cycleType]
