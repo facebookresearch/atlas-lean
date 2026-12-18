@@ -24,6 +24,7 @@ The law is concentrated near $0$ and $1$ rather than $1/2$: a typical Brownian p
 ## Proof depends on
 
 - [Arcsine distribution on the unit interval](arcsine-distribution.md)
+- [Cumulative distribution function of the arcsine law](../cdf-arcsine-measure.md)
 - [Discrete arcsine laws for continuous symmetric random walks](../fluctuation-theory-and-sparre-andersen/discrete-arcsine-law-for-symmetric-walks.md)
 - [Donsker's invariance principle](../../../central-limit-theorems/donsker-s-invariance-principle/donsker-invariance-principle.md)
 
