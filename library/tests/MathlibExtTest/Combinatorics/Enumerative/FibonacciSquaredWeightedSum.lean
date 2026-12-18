@@ -16,10 +16,16 @@ namespace MathlibExtTest.FibonacciSquaredWeightedSum
 
 open Finset MetaMathlibExt
 
--- At the lower endpoint the parity correction is zero and each sum has one term.
+-- The extension covers zero: both sums and the parity-corrected square vanish.
+example : (∑ k ∈ Icc 1 (0 : ℕ), ((0 - k + 1 : ℕ) : ℤ) * (Nat.fib k : ℤ) ^ 2) = 0 ∧
+    (∑ k ∈ Icc 1 (0 : ℕ), (k : ℤ) * (Nat.fib (0 - k + 1) : ℤ) ^ 2) = 0 := by
+  obtain ⟨h₁, h₂⟩ := fib_succ_sq_sub_parity_eq_sum_all (n := 0)
+  exact ⟨h₁.symm, h₂.symm⟩
+
+-- At the original lower endpoint the correction is zero and each sum has one term.
 example : (∑ k ∈ Icc 1 (1 : ℕ), ((1 - k + 1 : ℕ) : ℤ) * (Nat.fib k : ℤ) ^ 2) = 1 ∧
     (∑ k ∈ Icc 1 (1 : ℕ), (k : ℤ) * (Nat.fib (1 - k + 1) : ℤ) ^ 2) = 1 := by
-  obtain ⟨h₁, h₂⟩ := fib_succ_sq_sub_parity_eq_sum (n := 1) le_rfl
+  obtain ⟨h₁, h₂⟩ := fib_succ_sq_sub_parity_eq_sum (n := 1) (hn := le_rfl)
   exact ⟨h₁.symm, h₂.symm⟩
 
 -- At n = 4 the first sum is 4 + 3 + 8 + 9, and the second has those terms in reverse order.
