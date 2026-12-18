@@ -27,7 +27,7 @@ Link the winding-number form of Cauchy's theorem (Wilkins, Course 214, Theorem 6
 
 ## Related topics
 
-- [Cauchy's theorem for a curve minus small circles](../../cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [Cauchy's theorem for a curve minus small circles](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 
 ## Sources
 

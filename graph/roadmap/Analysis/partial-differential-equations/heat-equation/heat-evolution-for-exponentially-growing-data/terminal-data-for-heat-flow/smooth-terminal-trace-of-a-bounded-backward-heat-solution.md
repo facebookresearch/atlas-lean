@@ -14,7 +14,7 @@ where $dy$ denotes Lebesgue volume. In particular $g\in C^\infty(\mathbb R^n)$: 
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Classical time derivative](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Fundamental solution of the heat equation](../../heat-kernel.md)
 - [Heat convolution](../../heat-convolution.md)

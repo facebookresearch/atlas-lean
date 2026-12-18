@@ -26,7 +26,7 @@ Attach the noncommutative telescoping identity, graph-norm completeness and the 
 
 ## Related topics
 
-- [Trotter product formula](../../../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/tendsto-trotter-product.md) — norm convergence for exponentials in a normed algebra.
+- [Trotter product formula](../../../../operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-trotter-product.md) — norm convergence for exponentials in a normed algebra.
 
 ## Sources
 

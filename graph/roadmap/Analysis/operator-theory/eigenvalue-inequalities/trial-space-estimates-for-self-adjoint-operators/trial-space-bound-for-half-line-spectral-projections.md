@@ -22,7 +22,7 @@ Fix $a\in\mathbb R$ and linearly independent vectors $v_1,\ldots,v_k\in Q(A)$. L
 
 ## Proof depends on
 
-- [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
+- [Finite complex coefficient measure of a PVM](../../spectral-theory/scalar-measure/scalar-measure.md)
 - [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 

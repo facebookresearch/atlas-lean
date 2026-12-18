@@ -29,8 +29,8 @@ $$
 
 - [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
-- [Spectral radius from a Perron–Frobenius eigenpair](../../../LinearAlgebra/special-matrices/spectral-radius-eq-of-perron.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
+- [Spectral radius from a Perron–Frobenius eigenpair](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/irreducibility-and-connectivity/spectral-radius-eq-of-perron.md)
 
 ## Sources
 

@@ -10,7 +10,7 @@ If $f$ is jointly $C^\infty$ on $\Omega$, then so is $u$: every mixed derivative
 
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smooth on the open set means continuously differentiable there to every finite order.
 - [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md): the time derivative holds the spatial variable fixed.
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): a classical solution has continuous derivatives through order two in space and order one in time.
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): a classical solution has continuous derivatives through order two in space and order one in time.
 
 ## Proof depends on
 

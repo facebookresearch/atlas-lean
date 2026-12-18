@@ -16,7 +16,7 @@ with principal branches. Then $[w^n]F(w)=o(n^{a-1}(\log n)^b)$ as $n\to\infty$, 
 - [Local contour bounds for Delta transfer](local-transfer-contour-bound.md)
 - [Kernel tail on a rectilinear part of the Delta contour](rectilinear-contour-kernel-tail.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 
 ## Proof outline

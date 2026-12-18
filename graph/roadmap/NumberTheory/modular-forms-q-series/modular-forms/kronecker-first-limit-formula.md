@@ -81,7 +81,7 @@ This node has no prerequisites.
 - [Laurent expansion of $\zeta$ at $s = 1$](../../zeta-l-functions/riemann-zeta/stieltjes-constants/ramanujan-part1-ch7-entry13-bernoullirec.md), for the pole of $\zeta(2s - 1)$ and its constant term $c_0$
 - [Stieltjes constants exist, and the zeroth is Euler's constant](../../zeta-l-functions/riemann-zeta/stieltjes-constants/ramanujan-part1-ch7-entry13-bernoullipol.md), for $c_0 = \gamma$
 - [Even zeta values and Bernoulli numbers](../../zeta-l-functions/riemann-zeta/zeta-even-integers-bernoulli.md), for $\zeta(2) = \pi^2/6$
-- [Residue theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/residue-theorem-closed-ball.md), for the integrals $\int_{\mathbb{R}} (1 + \xi^2)^{-1} e^{2\pi i a \xi} \, d\xi$, computed from the residues at $\pm i$
+- [Residue theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem-closed-ball.md), for the integrals $\int_{\mathbb{R}} (1 + \xi^2)^{-1} e^{2\pi i a \xi} \, d\xi$, computed from the residues at $\pm i$
 
 ## Sources
 

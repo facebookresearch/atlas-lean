@@ -13,7 +13,7 @@ $$\lim_{c\downarrow0}\omega_1(c)=\omega_0,\qquad \lim_{c\uparrow2\sqrt{mk}}\omeg
 - [Mass–spring–damper as a damped harmonic oscillator](../forced-damped-oscillator-and-resonance/mass-spring-damper.md)
 - [Natural angular frequency of the forced-oscillator convention](../forced-damped-oscillator-and-resonance/atlas-natural-frequency.md)
 - [Frequency](../../../../Analysis/control-theory/feedback-stability-and-classical-design/frequency.md): this concerns the frequency of the free motion’s oscillatory factor, not an external drive frequency.
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

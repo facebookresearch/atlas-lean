@@ -32,16 +32,16 @@ $(i_1, x_{i_1}(1), \dots, i_{t-1}, x_{i_{t-1}}(t-1))$ of the arms chosen and the
 $p_i(t) \ge \gamma/K > 0$, so $\hat x_j(t)$ is well defined. Exp3.P is the policy that, in round $t$ and at that
 history, chooses arm $i$ with probability $p_i(t)$. The source runs these steps for the rounds $t \le T$; after round $T$
 the policy goes on with the same steps and the same parameters, so that it chooses an arm in every round. Here $\exp$ is the
-[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md) and $\sqrt{\cdot}$ the
-[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md) and $\sqrt{\cdot}$ the
+[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md).
 
 ## Depends on
 
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 - [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
 - [Policy for an oblivious adversarial bandit](policy.md)
 - [History of play on a reward table](history.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

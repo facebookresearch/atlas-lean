@@ -30,7 +30,7 @@ $$
 - [Reward-stack model of a stochastic bandit](../multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
 - [Mean of an arm](../multi-armed-bandits/canonical-bandit-model/mean.md)
 - [Largest mean of a bandit](../multi-armed-bandits/canonical-bandit-model/max-mean.md)
-- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 

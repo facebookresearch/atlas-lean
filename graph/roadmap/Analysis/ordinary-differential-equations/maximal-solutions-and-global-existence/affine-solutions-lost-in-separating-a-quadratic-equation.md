@@ -25,7 +25,7 @@ Exponentiation, with the sign of the quotient restored in the constant, gives $(
 ## Proof depends on
 
 - [Integral affine reciprocal](../../real-functions/integration/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): integrate the two reciprocal affine factors, fixing their signs on the interval of separation.
-- [Real logarithm](../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): invert the logarithm of the absolute value before restoring the sign.
+- [Real logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): invert the logarithm of the absolute value before restoring the sign.
 
 ## Sources
 

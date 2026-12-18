@@ -10,7 +10,7 @@ in operator norm on $L^2(0,1)$.
 
 ## Depends on
 
-- [The space $L^2((0, 1))$](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/l2-unit-interval.md)
+- [The space $L^2((0, 1))$](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/l2-unit-interval.md)
 - [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
@@ -27,4 +27,4 @@ in operator norm on $L^2(0,1)$.
 
 ## Related topics
 
-- [Spectral decomposition of the Dirichlet Green's operator](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-operator-eigendecomposition.md): this is the zero-potential sine-basis inverse of the Dirichlet Laplacian at zero, with the sign convention for the Green operator.
+- [Spectral decomposition of the Dirichlet Green's operator](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-operator-eigendecomposition.md): this is the zero-potential sine-basis inverse of the Dirichlet Laplacian at zero, with the sign convention for the Green operator.

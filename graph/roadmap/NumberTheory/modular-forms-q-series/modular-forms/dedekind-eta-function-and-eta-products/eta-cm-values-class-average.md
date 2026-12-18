@@ -42,7 +42,7 @@ which is the identity above, rewritten with $N(\mathfrak{b}_c) = 2 \operatorname
 
 - [Quadratic Dirichlet character of a fundamental discriminant](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md)
 - [The class group of a number field is finite](../../../algebraic-number-theory/number-fields-embeddings/class-group-finite.md), for the $h$ ideal classes
-- [A finitely generated torsion-free module over a principal ideal domain is free](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/finite-torsion-free-module-pid-free.md), for the $\mathbb{Z}$-bases $(\omega_1, \omega_2)$ of the fractional ideals $\mathfrak{a}_c$
+- [A finitely generated torsion-free module over a principal ideal domain is free](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/finite-torsion-free-module-pid-free.md), for the $\mathbb{Z}$-bases $(\omega_1, \omega_2)$ of the fractional ideals $\mathfrak{a}_c$
 
 ## Proof depends on
 

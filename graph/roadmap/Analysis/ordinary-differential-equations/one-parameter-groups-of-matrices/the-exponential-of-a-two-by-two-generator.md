@@ -13,9 +13,9 @@ Here $\cosh z=(e^z+e^{-z})/2$ and $\sinh z=(e^z-e^{-z})/2$. Both coefficients of
 ## Depends on
 
 - [Exponential curves are one-parameter groups](is-one-parameter-group-exp-smul.md): the matrix exponential gives the time-one map.
-- [Complex hyperbolic sine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
+- [Complex hyperbolic sine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
 - [Homogeneous first-order system with constant matrix coefficients](homogeneous-system-with-a-constant-coefficient-matrix.md)
-- [Complex hyperbolic cosine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
+- [Complex hyperbolic cosine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
 
 ## Proof depends on
 

@@ -12,13 +12,13 @@ $$
 
 ## Depends on
 
-- [GMRES iterate](../../../../LinearAlgebra/matrix-decompositions/gmres/is-gmresiterate.md)
-- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/gmres/rss-le-of-is-gmresiterate.md)
-- [Krylov subspace](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/krylov.md)
+- [GMRES iterate](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/is-gmresiterate.md)
+- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/rss-le-of-is-gmresiterate.md)
+- [Krylov subspace](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/krylov.md)
 
 ## Proof depends on
 
-- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/gmres/rss-le-of-is-gmresiterate.md)
+- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/rss-le-of-is-gmresiterate.md)
 
 ## Expansion
 

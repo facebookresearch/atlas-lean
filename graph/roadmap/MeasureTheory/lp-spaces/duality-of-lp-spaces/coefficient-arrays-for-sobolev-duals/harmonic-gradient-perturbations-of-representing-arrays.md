@@ -21,7 +21,7 @@ Here $D_j u$ is a weak partial derivative. Representing arrays need not be uniqu
 - [Weak partial derivative on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [The space $L^p$ of a measure](../../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Is Harmonic On](../../../../Analysis/not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../Analysis/potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 

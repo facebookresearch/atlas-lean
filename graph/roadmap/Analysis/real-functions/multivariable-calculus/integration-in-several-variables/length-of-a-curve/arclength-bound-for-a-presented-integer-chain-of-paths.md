@@ -29,7 +29,7 @@ In particular, if $|f|\le M$ on the path images, then $\big|\int_\Gamma f(z)\,dz
 
 - [Length of a $C^1$ curve](curve-length-eq-integral-norm-deriv.md): identifies the speed integral with arclength.
 - [ML estimate for contour integrals](../../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md): compares a single smooth unit-interval path with a uniform bound on its speed. Here the right-hand side first integrates the actual speed weighted by the varying modulus of the integrand.
-- [Length bound for a grid-contour integral](../../../../not-yet-classified/riesz-integral/norm-to-cycle-integral-le-of-norm-le.md): the grid result counts surviving boundary edges after cancellation, rather than the absolute multiplicities of a given chain presentation.
+- [Length bound for a grid-contour integral](../../../../operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/norm-to-cycle-integral-le-of-norm-le.md): the grid result counts surviving boundary edges after cancellation, rather than the absolute multiplicities of a given chain presentation.
 
 ## Sources
 

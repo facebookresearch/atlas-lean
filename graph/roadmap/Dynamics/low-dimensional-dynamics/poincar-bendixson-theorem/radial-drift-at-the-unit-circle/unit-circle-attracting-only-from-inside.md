@@ -9,12 +9,12 @@ The unit circle is a periodic orbit, traced by $(\sin t,\cos t)$. A solution wit
 ## Depends on
 
 - [The Euclidean plane](../plane.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Unit circle in the plane](../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md)
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): the radial term points outward on either side: differentiating $r^2=x^2+y^2$ gives $\dot r=r(r^2-1)^2$ for $r>0$, while the tangential part has angular velocity $-1$. Inside, the increasing radius cannot have a limit strictly between $r_0$ and $1$, since its derivative would then stay bounded away from zero.
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): the radial term points outward on either side: differentiating $r^2=x^2+y^2$ gives $\dot r=r(r^2-1)^2$ for $r>0$, while the tangential part has angular velocity $-1$. Inside, the increasing radius cannot have a limit strictly between $r_0$ and $1$, since its derivative would then stay bounded away from zero.
 - [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the polynomial radial right-hand side is locally Lipschitz. Solutions meeting at a time agree locally in both time directions (apply the estimate with initial difference zero, also to the reversed equation), so a nonconstant radial solution cannot reach either equilibrium radius in finite time.
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): A bounded forward trajectory on the whole plane cannot end at a finite forward time; an exterior radius cannot have a finite limit above one by the same radial sign argument.
 - [Poincaré–Bendixson theorem](../poincare-bendixson.md): the forward orbit from a nonzero interior point stays in a compact annulus with no zero of the field. The theorem applies there, not to an escaping exterior orbit.

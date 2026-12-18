@@ -65,7 +65,7 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
   of $n_A$, used in 2, 4 and 5
 - [Standard results of coherent cohomology on projective varieties](../birational-geometry/standard-results-of-coherent-cohomology.md),
   for the Riemann–Roch polynomial and Serre duality used in 2 and 3
-- [Smith normal form with a divisibility chain](../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md),
+- [Smith normal form with a divisibility chain](../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md),
   for the reduction of a nonsingular integral matrix to elementary divisors, applied to the image of
   $\alpha$ in $\mathbb{Z}^r$, in the degree formula of 4 (van der Geer–Moonen, (11.28) (i))
 

@@ -6,7 +6,7 @@ On a regular parabolic coordinate patch, let $n$ be a positive integer. Take $S(
 
 - [Confocal parabolic coordinates in the plane](confocal-parabolic-coordinates-in-the-plane.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): take the real planar function whose pullback on the patch is the displayed product; harmonicity means it is twice continuously differentiable there with zero Laplacian.
+- [Is Harmonic On](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): take the real planar function whose pullback on the patch is the displayed product; harmonicity means it is twice continuously differentiable there with zero Laplacian.
 
 ## Proof depends on
 

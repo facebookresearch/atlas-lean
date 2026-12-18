@@ -20,7 +20,7 @@ Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th p
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the coordinate functionals of the chosen finite free basis.
+- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the coordinate functionals of the chosen finite free basis.
 
 ## Expansion
 

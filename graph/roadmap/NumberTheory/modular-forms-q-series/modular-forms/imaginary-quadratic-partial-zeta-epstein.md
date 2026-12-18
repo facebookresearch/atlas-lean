@@ -23,7 +23,7 @@ $\zeta_K(s) = \frac{1}{w} \bigl(2/\sqrt{|D|}\bigr)^{s} \sum_A Z(z_A, s)$ for $\o
 
 For the representatives, let $\mathfrak{c}$ be a fractional ideal of the class, $d$ a positive integer with
 $d \mathfrak{c} \subseteq \mathcal{O}_K$ and $0 \neq x \in d \mathfrak{c}$. Then $\mathfrak{c}$ is a finitely generated torsion-free
-$\mathbb{Z}$-module, hence [free](../../../LinearAlgebra/eigenvalues-and-canonical-forms/finite-torsion-free-module-pid-free.md), of rank $2$, because
+$\mathbb{Z}$-module, hence [free](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/finite-torsion-free-module-pid-free.md), of rank $2$, because
 $x \mathcal{O}_K \subseteq d \mathfrak{c} \subseteq \mathcal{O}_K$, where $d \mathfrak{c} \cong \mathfrak{c}$, and $x \mathcal{O}_K \cong \mathcal{O}_K$ has rank
 $[K : \mathbb{Q}] = 2$. For a
 $\mathbb{Z}$-basis $(\alpha, \beta)$ of $\mathfrak{c}$, the quotient $\beta / \alpha$ is not rational, hence not real, as
@@ -58,7 +58,7 @@ $(\det T)^2 D = -d^4 N(\mathfrak{b})^2 |D|$; dividing by $-d^4$ gives $4 (\opera
 
 ## Proof depends on
 
-- [A finitely generated torsion-free module over a principal ideal domain is free](../../../LinearAlgebra/eigenvalues-and-canonical-forms/finite-torsion-free-module-pid-free.md), for the $\mathbb{Z}$-bases of the fractional ideals
+- [A finitely generated torsion-free module over a principal ideal domain is free](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/finite-torsion-free-module-pid-free.md), for the $\mathbb{Z}$-bases of the fractional ideals
 - [Dedekind domains via principal products](../../../RingTheory/dedekind-domains/characterizations-of-dedekind-domains/is-dedekind-domain-iff-principal-product.md), for the inverse $\mathfrak{b}^{-1}$
 - [The absolute norm of a principal ideal](../../../RingTheory/dedekind-domains/ideal-absolute-norm-principal.md), for $N((d \gamma)) = d^2 |\gamma|^2$
 - [Absolute norm of an ideal](../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for $N(IJ) = N(I) N(J)$, in $N(\mathfrak{a}) N(d \mathfrak{b}) = N((d \gamma))$

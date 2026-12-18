@@ -34,3 +34,8 @@ PDE existence, regularity and qualitative results: Cauchy–Kovalevskaya, heat a
 
 - [Elliptic rigidity, extrema and inverse problems](elliptic-rigidity-extrema-and-inverse-problems/README.md)
 - [Viscous, dispersive and kinetic evolution](viscous-dispersive-and-kinetic-evolution/README.md)
+- [PQLaplacian Liouville](eq-const-of-pq-laplacian-supersolution.md)
+- [Gaussian smoothing and the Laplacian](gaussian-smoothing/README.md)
+- [Parabolic Minimum Principle](nonneg-of-parabolic-inequality.md)
+- [Uniqueness for the stationary Ornstein–Uhlenbeck equation](ornstein-uhlenbeck-uniqueness/README.md)
+- [Nonnegativity for scalar parabolic equations](scalar-parabolic-comparison/README.md)

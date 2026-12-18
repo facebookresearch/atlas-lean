@@ -26,8 +26,8 @@ the law of $(J/H)\,Z^2$ with $Z$ standard normal. Hence, for consistent estimato
 ## Proof depends on
 
 - [Multivariate central limit theorem](../../central-limit-theorems/multivariate-central-limit-theorem/tendsto-in-distribution-inv-sqrt-smul-su.md)
-- [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Slutsky's theorem (product form)](../../statistical-estimation/asymptotic-normality-of-maximum-likelihood/mul-of-tendsto-in-measure-const.md)
 - [Slutsky's theorem (ratio form)](../../statistical-estimation/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
 - [Pairing limits in probability](../../statistical-estimation/asymptotic-normality-of-maximum-likelihood/prod-mk.md)

@@ -42,7 +42,7 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 
 ## Related topics
 
-- [Céa's lemma](../../numerical-analysis/c-a-s-lemma/README.md): the Lax–Milgram solution of a
+- [Céa's lemma](../../numerical-analysis/discretization-of-differential-equations/c-a-s-lemma/README.md): the Lax–Milgram solution of a
   coercive variational problem and its Galerkin approximation in subspaces, the basis of the finite
   element method for these weak formulations.
 - [Stampacchia's theorem](../../convex-analysis-and-variations/stampacchia-s-theorem/README.md):
@@ -50,7 +50,7 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
   problems).
 - [Sobolev embedding theorem](../../function-spaces/sobolev-embedding-theorem/README.md): Sobolev
   spaces on $\mathbb{R}^n$ defined by weak derivatives, and their embedding into Hölder spaces.
-- [Green's operator of the Dirichlet Laplacian on [0, 1]](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/README.md):
+- [Green's operator of the Dirichlet Laplacian on [0, 1]](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/README.md):
   the one-dimensional Dirichlet problem $-u'' = f$, solved explicitly.
 - [Pólya's conjecture on Laplacian eigenvalues](../p-lya-s-conjecture-on-laplacian-eigenvalues/README.md):
   the spectrum of the Dirichlet Laplacian, whose weak formulation lives on $H^1_0(U)$.

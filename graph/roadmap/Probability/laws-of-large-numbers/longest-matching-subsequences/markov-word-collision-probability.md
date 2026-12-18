@@ -13,7 +13,7 @@ where $\mathbb P_{i,i}$ means the law of the independent chains both started at 
 
 ## Proof depends on
 
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 - [Powers of the entrywise squared transition matrix applied to the all-ones vector](squared-transition-pow-mul-vec-one-bound.md)
 
 ## Proof
