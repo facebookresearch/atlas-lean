@@ -21,6 +21,7 @@ work over an algebraically closed field.
 - [Simplicity of a ring and its two-sided ideals](simple-ring.md)
 - [Simplicity of differential polynomial rings](simplicity-of-differential-polynomial-rings.md)
 - [Semisimple modules and complements](../../modules/simple-and-semisimple-modules/complements.md)
+- [Two fixed commutators for trace-zero matrices](two-fixed-commutators-for-trace-zero-matrices/README.md)
 - [Decomposition of a semisimple module into simple modules](../../modules/simple-and-semisimple-modules/decomposition.md)
 - [Trace-zero commutators over a PID](trace-zero-commutators-over-a-pid/README.md)
 - [Semisimplicity of the left regular module](../../modules/simple-and-semisimple-modules/semisimple-ring.md)
