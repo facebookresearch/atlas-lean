@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
+import Mathlib.LinearAlgebra.Basis.Flag
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import MathlibExt.GroupTheory.UnitriangularSylow
@@ -60,15 +61,6 @@ section Helpers
 
 variable {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
 
-/-- Each step of a complete flag is a strict inclusion. -/
-private lemma flag_castSucc_lt_succ (V : Fin (finrank K W + 1) → Submodule K W)
-    (hV : Monotone V) (hdim : ∀ i, finrank K (V i) = i) (i : Fin (finrank K W)) :
-    V i.castSucc < V i.succ := by
-  refine lt_of_le_of_ne (hV (Fin.castSucc_le_succ i)) fun h => ?_
-  have h' := congrArg (fun S : Submodule K W => finrank K S) h
-  simp only [hdim, Fin.val_castSucc, Fin.val_succ] at h'
-  omega
-
 /-- Vectors chosen in each step of a complete flag span its terms. -/
 private lemma span_image_eq_flag [FiniteDimensional K W] (V : Fin (finrank K W + 1) → Submodule K W)
     (hV : Monotone V) (hdim : ∀ i, finrank K (V i) = i) (v : Fin (finrank K W) → W)
@@ -107,7 +99,8 @@ private lemma exists_basis_flag [FiniteDimensional K W] (V : Fin (finrank K W + 
     (hV : Monotone V) (hdim : ∀ i, finrank K (V i) = i) :
     ∃ b : Basis (Fin (finrank K W)) K W,
       ∀ i : Fin (finrank K W + 1), V i = Submodule.span K (b '' {j | j.val < i.val}) := by
-  have hstep := flag_castSucc_lt_succ V hV hdim
+  have hstep : ∀ i : Fin (finrank K W), V i.castSucc < V i.succ := fun i =>
+    Submodule.lt_of_le_of_finrank_lt_finrank (hV (Fin.castSucc_le_succ i)) (by simp [hdim])
   choose v hv hv' using fun i => IsConcreteLE.exists_of_lt (hstep i)
   have hspan := span_image_eq_flag V hV hdim v hv hv'
   have htop : V (Fin.last _) = ⊤ :=
@@ -117,14 +110,6 @@ private lemma exists_basis_flag [FiniteDimensional K W] (V : Fin (finrank K W + 
     exact Submodule.span_mono (Set.image_subset_range _ _)
   refine ⟨basisOfTopLeSpanOfCardEqFinrank v hrange (by simp), fun i => ?_⟩
   rw [coe_basisOfTopLeSpanOfCardEqFinrank, hspan i]
-
-/-- A vector lies in the span of an initial segment of a basis when its coordinates vanish past
-that segment. -/
-private lemma mem_span_image_iff {n : ℕ} (b : Basis (Fin n) K W) (k : ℕ) (x : W) :
-    x ∈ Submodule.span K (b '' {j | j.val < k}) ↔ ∀ j, b.repr x j ≠ 0 → j.val < k := by
-  rw [Basis.mem_span_image]
-  exact ⟨fun h j hj => h (Finsupp.mem_support_iff.mpr hj),
-    fun h j hj => h j (Finsupp.mem_support_iff.mp hj)⟩
 
 end Helpers
 
@@ -151,130 +136,60 @@ theorem adaptedBasis_unitriangular (p : ℕ) [Fact p.Prime] (W : Type*)
         ((LinearMap.toMatrix b b f).IsUpperTriangular ∧ ∀ i, LinearMap.toMatrix b b f i i = 1) := by
   obtain ⟨b, hb⟩ := exists_basis_flag V hV hdim
   refine ⟨b, hb, fun f => ?_⟩
+  have hflag : ∀ k, V k = b.flag k := fun k => by
+    rw [hb k, Basis.flag]
+    rfl
   have hmem : ∀ (k : Fin (finrank (ZMod p) W + 1)) (x : W),
-      x ∈ V k ↔ ∀ j, b.repr x j ≠ 0 → j.val < k.val := fun k x => by
-    rw [hb k, mem_span_image_iff]
+      x ∈ V k ↔ ∀ j : Fin (finrank (ZMod p) W), k ≤ j.castSucc → b.repr x j = 0 := fun k x => by
+    rw [hflag k, Basis.mem_flag_iff_repr_eq_zero]
   have hbasis : ∀ j : Fin (finrank (ZMod p) W), b j ∈ V j.succ := fun j => by
-    rw [hmem]
-    intro l hl
-    rw [Basis.repr_self, Finsupp.single_apply] at hl
-    split_ifs at hl with h
-    · simp [← h]
-    · exact absurd rfl hl
+    rw [hflag]
+    exact b.self_mem_flag Fin.castSucc_lt_succ
   constructor
   · rintro ⟨hpres, hquot⟩
     refine ⟨fun i j hji => ?_, fun i => ?_⟩
     · rw [LinearMap.toMatrix_apply]
-      by_contra hne
-      have h := (hmem j.succ (f (b j))).mp (hpres _ _ (hbasis j)) i hne
       have hji' : j.val < i.val := hji
-      rw [Fin.val_succ] at h
+      refine (hmem j.succ (f (b j))).mp (hpres _ _ (hbasis j)) i ?_
+      rw [Fin.le_def, Fin.val_succ, Fin.val_castSucc]
       omega
     · rw [LinearMap.toMatrix_apply]
-      have h := (hmem i.castSucc _).mp (hquot i (b i) (hbasis i)) i
-      rw [map_sub, Basis.repr_self, Finsupp.sub_apply, Finsupp.single_eq_same,
-        Fin.val_castSucc] at h
-      by_contra hne
-      exact absurd (h (sub_ne_zero.mpr hne)) (lt_irrefl _)
+      have h := (hmem i.castSucc _).mp (hquot i (b i) (hbasis i)) i le_rfl
+      rwa [map_sub, Basis.repr_self, Finsupp.sub_apply, Finsupp.single_eq_same, sub_eq_zero] at h
   · rintro ⟨htri, hdiag⟩
-    have hcol : ∀ i j : Fin (finrank (ZMod p) W), b.repr (f (b j)) i ≠ 0 → i ≤ j :=
-      fun i j h => by
-        by_contra hlt
-        exact h (by simpa [LinearMap.toMatrix_apply] using htri (not_le.mp hlt))
+    have hcol : ∀ i j : Fin (finrank (ZMod p) W), j < i → b.repr (f (b j)) i = 0 :=
+      fun i j h => by simpa [LinearMap.toMatrix_apply] using htri h
     refine ⟨fun k v hv => ?_, fun i v hv => ?_⟩
-    · rw [hb k] at hv ⊢
-      refine Submodule.span_induction (p := fun v _ => f v ∈ Submodule.span (ZMod p)
-        (b '' {j | j.val < k.val})) ?_ (by simp) (fun x y _ _ hx hy => ?_)
-        (fun a x _ hx => ?_) hv
-      · rintro _ ⟨j, hj, rfl⟩
-        rw [mem_span_image_iff]
+    · have hle : V k ≤ (V k).comap f := by
+        rw [hb k, Submodule.span_le]
+        rintro _ ⟨j, hj, rfl⟩
+        rw [SetLike.mem_coe, Submodule.mem_comap, ← hb k, hmem]
         intro l hl
-        exact lt_of_le_of_lt (Fin.le_iff_val_le_val.mp (hcol l j hl)) hj
-      · rw [map_add]
-        exact add_mem hx hy
-      · rw [map_smul]
-        exact Submodule.smul_mem _ a hx
-    · rw [hb i.succ] at hv
-      rw [hb i.castSucc]
-      refine Submodule.span_induction (p := fun v _ => f v - v ∈ Submodule.span (ZMod p)
-        (b '' {j | j.val < i.castSucc.val})) ?_ (by simp) (fun x y _ _ hx hy => ?_)
-        (fun a x _ hx => ?_) hv
-      · rintro _ ⟨j, hj, rfl⟩
-        rw [mem_span_image_iff]
+        refine hcol l j ?_
+        rw [Fin.le_def, Fin.val_castSucc] at hl
+        rw [Fin.lt_def]
+        exact lt_of_lt_of_le hj hl
+      exact hle hv
+    · have hle : V i.succ ≤ (V i.castSucc).comap (f - LinearMap.id) := by
+        rw [hb i.succ, Submodule.span_le]
+        rintro _ ⟨j, hj, rfl⟩
+        rw [SetLike.mem_coe, Submodule.mem_comap, LinearMap.sub_apply, LinearMap.id_apply, hmem]
         intro l hl
-        rw [map_sub, Basis.repr_self, Finsupp.sub_apply, Finsupp.single_apply] at hl
-        have hlj : l ≤ j := by
-          by_contra hlt
-          have hjl : j ≠ l := fun h => hlt (h ▸ le_refl _)
-          simp only [hjl, ↓reduceIte, sub_zero] at hl
-          exact hlt (hcol l j hl)
-        have hne : l ≠ j := by
-          rintro rfl
-          have hd := hdiag l
+        rw [Fin.le_def, Fin.val_castSucc, Fin.val_castSucc] at hl
+        have hj' : j.val ≤ i.val := by
+          have : j.val < i.val + 1 := by simpa [Fin.val_succ] using hj
+          omega
+        rw [map_sub, Basis.repr_self, Finsupp.sub_apply, Finsupp.single_apply]
+        rcases eq_or_lt_of_le (le_trans hj' hl) with hjl | hjl
+        · have hjl' : j = l := Fin.ext hjl
+          subst hjl'
+          have hd := hdiag j
           rw [LinearMap.toMatrix_apply] at hd
-          simp [hd] at hl
-        simp only [Set.mem_ofPred_eq, Fin.val_succ] at hj
-        rw [Fin.val_castSucc]
-        have := Fin.lt_def.mp (lt_of_le_of_ne hlj hne)
-        omega
-      · rw [map_add, add_sub_add_comm]
-        exact add_mem hx hy
-      · rw [map_smul, ← smul_sub]
-        exact Submodule.smul_mem _ a hx
-
-
-section SylowHelpers
-
-variable {p : ℕ} [Fact p.Prime] {W : Type*} [AddCommGroup W] [Module (ZMod p) W]
-
-/-- A vector lies in the image of a subspace under an invertible map exactly when its image under
-the inverse lies in the subspace. -/
-private lemma mem_map_units_iff (g : LinearMap.GeneralLinearGroup (ZMod p) W)
-    (S : Submodule (ZMod p) W) (y : W) :
-    y ∈ S.map (g : W →ₗ[ZMod p] W) ↔
-      ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod p) W) : W →ₗ[ZMod p] W) y ∈ S := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rwa [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      one_apply_eq_self]
-  · intro h
-    refine ⟨_, h, ?_⟩
-    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      one_apply_eq_self]
-
-/-- The images of a complete flag under an invertible map form a complete flag. -/
-private lemma isFlag_map (V : Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W) (hV : Monotone V)
-    (hdim : ∀ i, finrank (ZMod p) (V i) = i) (g : LinearMap.GeneralLinearGroup (ZMod p) W) :
-    Monotone (fun i => (V i).map (g : W →ₗ[ZMod p] W)) ∧
-      ∀ i, finrank (ZMod p) ((V i).map (g : W →ₗ[ZMod p] W)) = i := by
-  refine ⟨fun i j hij => Submodule.map_mono (hV hij), fun i => ?_⟩
-  rw [← LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap, LinearEquiv.finrank_map_eq,
-    hdim]
-
-/-- The spans of the initial segments of a basis form a complete flag. -/
-private lemma exists_flag [FiniteDimensional (ZMod p) W] :
-    ∃ V : Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W,
-      Monotone V ∧ ∀ i, finrank (ZMod p) (V i) = i := by
-  let b := Module.finBasis (ZMod p) W
-  refine ⟨fun i => Submodule.span (ZMod p) (b '' {j | j.val < i.val}), fun i k hik =>
-    Submodule.span_mono (Set.image_mono fun j (hj : j.val < i.val) =>
-      (lt_of_lt_of_le hj hik : j.val < k.val)), fun i => ?_⟩
-  have hli := b.linearIndependent.comp (Subtype.val : {j : Fin (finrank (ZMod p) W) //
-    j.val < i.val} → Fin (finrank (ZMod p) W)) Subtype.val_injective
-  have h := finrank_span_eq_card hli
-  rw [Fintype.card_fin_lt_of_le (Nat.lt_succ_iff.mp i.isLt)] at h
-  change finrank (ZMod p) (Submodule.span (ZMod p) (b '' {j | j.val < i.val})) = i
-  have hrange : b '' {j | j.val < i.val} = Set.range (b ∘ (Subtype.val :
-      {j : Fin (finrank (ZMod p) W) // j.val < i.val} → Fin (finrank (ZMod p) W))) := by
-    ext x
-    constructor
-    · rintro ⟨j, hj, rfl⟩
-      exact ⟨⟨j, hj⟩, rfl⟩
-    · rintro ⟨⟨j, hj⟩, rfl⟩
-      exact ⟨j, hj, rfl⟩
-  rw [hrange, h]
-
-end SylowHelpers
+          simp [hd]
+        · have hne : j ≠ l := fun h => (ne_of_lt hjl) (congrArg Fin.val h)
+          rw [hcol l j (Fin.lt_def.mpr hjl)]
+          simp [hne]
+      simpa using hle hv
 
 /-- **Sylow $p$-subgroups of $\mathrm{GL}(V)$ from complete flags.** Let $p$ be a prime and $W$ a
 finite-dimensional vector space over $\mathbb{F}_p$ of dimension $n$. For a complete flag
@@ -306,33 +221,30 @@ theorem sylow_eq_flagUnipotent (p : ℕ) [Fact p.Prime] (W : Type*)
   have hinv : ∀ (g : LinearMap.GeneralLinearGroup (ZMod p) W) (w : W),
       ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod p) W) : W →ₗ[ZMod p] W)
         ((g : W →ₗ[ZMod p] W) w) = w := fun g w => by
-    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      one_apply_eq_self]
-  have hinv' : ∀ (g : LinearMap.GeneralLinearGroup (ZMod p) W) (w : W),
-      (g : W →ₗ[ZMod p] W)
-        (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod p) W) : W →ₗ[ZMod p] W) w) = w :=
-    fun g w => by
-      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
   have hconj : ∀ (g : LinearMap.GeneralLinearGroup (ZMod p) W) V, IsFlag V →
       U (fun i => (V i).map (g : W →ₗ[ZMod p] W)) = {x | ∃ h ∈ U V, x = g * h * g⁻¹} := by
     intro g V _
     ext x
-    simp only [U, Set.mem_ofPred_eq, mem_map_units_iff]
+    simp only [U, Set.mem_ofPred_eq, Submodule.mem_map]
     constructor
     · rintro ⟨hpres, hquot⟩
       refine ⟨g⁻¹ * x * g, ⟨fun i v hv => ?_, fun i v hv => ?_⟩, by group⟩
-      · have h := hpres i ((g : W →ₗ[ZMod p] W) v) (by rwa [hinv])
-        simpa only [Units.val_mul, mul_apply_eq_comp] using h
-      · have h := hquot i ((g : W →ₗ[ZMod p] W) v) (by rwa [hinv])
-        rw [map_sub, hinv] at h
-        simpa only [Units.val_mul, mul_apply_eq_comp] using h
+      · obtain ⟨w, hw, hwv⟩ := hpres i ((g : W →ₗ[ZMod p] W) v) ⟨v, hv, rfl⟩
+        simp only [Units.val_mul, mul_apply_eq_comp]
+        rwa [← hwv, hinv]
+      · obtain ⟨w, hw, hwv⟩ := hquot i ((g : W →ₗ[ZMod p] W) v) ⟨v, hv, rfl⟩
+        simp only [Units.val_mul, mul_apply_eq_comp]
+        rw [eq_sub_iff_add_eq] at hwv
+        rwa [← hwv, map_add, hinv, hinv, add_sub_cancel_right]
     · rintro ⟨h, ⟨hpres, hquot⟩, rfl⟩
       refine ⟨fun i v hv => ?_, fun i v hv => ?_⟩
-      · simp only [Units.val_mul, mul_apply_eq_comp, hinv]
-        exact hpres i _ hv
-      · simp only [Units.val_mul, mul_apply_eq_comp, map_sub, hinv]
-        exact hquot i _ hv
+      · obtain ⟨w, hw, rfl⟩ := hv
+        exact ⟨(h : W →ₗ[ZMod p] W) w, hpres i w hw, by
+          simp only [Units.val_mul, mul_apply_eq_comp, hinv]⟩
+      · obtain ⟨w, hw, rfl⟩ := hv
+        exact ⟨(h : W →ₗ[ZMod p] W) w - w, hquot i w hw, by
+          simp only [Units.val_mul, mul_apply_eq_comp, hinv, map_sub]⟩
   have : Finite (W →ₗ[ZMod p] W) := Module.finite_of_finite (ZMod p)
   have hsylow : ∀ V, IsFlag V → ∃ P : Sylow p (LinearMap.GeneralLinearGroup (ZMod p) W),
       (P : Set (LinearMap.GeneralLinearGroup (ZMod p) W)) = U V := by
@@ -358,10 +270,30 @@ theorem sylow_eq_flagUnipotent (p : ℕ) [Fact p.Prime] (W : Type*)
       Matrix.GeneralLinearGroup.mem_upperUnitriangular]
     exact (hb g).symm
   refine ⟨hsylow, fun P => ?_, hconj⟩
-  obtain ⟨V₀, hV₀⟩ := exists_flag (p := p) (W := W)
+  -- A complete flag: the spans of the initial segments of a basis.
+  let b₀ := Module.finBasis (ZMod p) W
+  let V₀ : Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W :=
+    fun i => Submodule.span (ZMod p) (b₀ '' {j | j.val < i.val})
+  have hV₀ : IsFlag V₀ := by
+    refine ⟨fun i k hik => Submodule.span_mono (Set.image_mono fun j (hj : j.val < i.val) =>
+      (lt_of_lt_of_le hj hik : j.val < k.val)), fun i => ?_⟩
+    have hrange : b₀ '' {j | j.val < i.val} = Set.range (b₀ ∘ (Subtype.val :
+        {j : Fin (finrank (ZMod p) W) // j.val < i.val} → Fin (finrank (ZMod p) W))) := by
+      ext x
+      constructor
+      · rintro ⟨j, hj, rfl⟩
+        exact ⟨⟨j, hj⟩, rfl⟩
+      · rintro ⟨⟨j, hj⟩, rfl⟩
+        exact ⟨j, hj, rfl⟩
+    change finrank (ZMod p) (Submodule.span (ZMod p) (b₀ '' {j | j.val < i.val})) = i
+    rw [hrange, finrank_span_eq_card (b₀.linearIndependent.comp _ Subtype.val_injective),
+      Fintype.card_fin_lt_of_le (Nat.lt_succ_iff.mp i.isLt)]
   obtain ⟨P₀, hP₀⟩ := hsylow V₀ hV₀
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (LinearMap.GeneralLinearGroup (ZMod p) W) P₀ P
-  refine ⟨fun i => (V₀ i).map (g : W →ₗ[ZMod p] W), isFlag_map V₀ hV₀.1 hV₀.2 g, ?_⟩
+  refine ⟨fun i => (V₀ i).map (g : W →ₗ[ZMod p] W),
+    ⟨fun i j hij => Submodule.map_mono (hV₀.1 hij), fun i => ?_⟩, ?_⟩
+  · rw [← LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap,
+      LinearEquiv.finrank_map_eq, hV₀.2]
   rw [hconj g V₀ hV₀, Sylow.coe_smul, hP₀]
   ext x
   simp only [Set.mem_smul_set, MulAut.smul_def, MulAut.conj_apply, Set.mem_ofPred_eq]
