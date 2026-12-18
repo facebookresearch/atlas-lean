@@ -16,6 +16,7 @@ Let $G\le\mathrm{PGL}_2(\mathbb F_q)$ be noncyclic. If $[A]*f=f$ for every $[A]\
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the field of prime-power size over which the polynomial and matrix are defined.
 - In the ring of [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) with coefficients in $\mathbb F_q$, monicity means leading coefficient one, and [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factorization condition on $f$.
 - [Center of the general linear group and its action on lines](../../../../GroupTheory/linear-groups/general-linear-groups/centers-and-orders/general-linear-center.md) identifies the nonzero scalar matrices used in passing from $A$ to its projective class.
+- [Projectivity and projective linear group](../../../../Geometry/affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md) supplies $\mathrm{PGL}_2(\mathbb F_q)=\mathrm{GL}_2(\mathbb F_q)/\mathbb F_q^\times I$, the group containing $G$.
 - [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) specifies the excluded case of a group with a single generator; the fixed-polynomial condition says that $G$ lies in the [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md), with $f$ as the point.
 
 ## Proof depends on
