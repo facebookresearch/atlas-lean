@@ -31,10 +31,12 @@ rooted triplets, which are the quartets `ab|cρ` with `a, b, c ∈ L \ {ρ}`; a 
 determined by its triplets (`Splits.eq_of_displaysTriplet_iff`, for cluster systems). The
 minimal subtree `T(L)` is `spanVerts T L` of `CSLibExt.Complexity.NPComplete.TBRDistanceDefs`.
 
-Recorded: Theorem 2.1 (`d_rSPR = m`) and Corollary 2.2 (the rSPR distance decision problem is
-NP-complete; NP-hardness is Theorem 1.1). Not recorded: Theorem 1.2 and Section 3 (fixed-parameter
-tractability, the subtree and chain reductions and the `28 k` kernel), which need the reduction
-operations and a parameterized complexity class.
+Recorded: Corollary 2.2 (the rSPR distance decision problem is NP-complete; NP-hardness is
+Theorem 1.1). Theorem 2.1 (`d_rSPR = m`) is proved in
+`Domains.Biology.ComputationalBiology.RootedSPRAgreementForest`, which this module imports so
+that the two remaining statements can use it. Not recorded: Theorem 1.2 and Section 3
+(fixed-parameter tractability, the subtree and chain reductions and the `28 k` kernel), which
+need the reduction operations and a parameterized complexity class.
 
 Sources: M. Bordewich and C. Semple, "On the computational complexity of the rooted subtree prune
 and regraft distance", Annals of Combinatorics 8 (2005) 409–423, doi:10.1007/s00026-004-0229-z,
@@ -47,6 +49,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
 public import CSLibExt.Computability.CookLevin
+public import Domains.Biology.ComputationalBiology.RootedSPRAgreementForest
 
 @[expose] public section
 
@@ -57,14 +60,6 @@ open Cslib.Bioinformatics.Phylogenetics.Splits
 open MetaMathlibExt.Complexity.NPComplete.TBRDistance
 
 variable {Y : Type} [Fintype Y] [DecidableEq Y]
-
-/-- **rSPR distance equals the maximum agreement forest number** (Bordewich and Semple 2005,
-Theorem 2.1): for rooted binary phylogenetic trees `T` and `T'` on the same taxa, given as
-`ρ`-augmented unrooted binary trees, `d_rSPR(T, T') = m(T, T')`.
-
-Source: Bordewich and Semple (2005), Theorem 2.1. -/
-public theorem_wanted rsprDist_eq_rootedMafNumber (ρ : Y) (T T' : UnrootedBinaryTree Y) :
-    rsprDist ρ T T' = rootedMafNumber ρ T T'
 
 /-- **rSPR DISTANCE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
