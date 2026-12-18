@@ -6,8 +6,6 @@ $$D(A^2)=\{u\in D(A):Au\in D(A)\}.$$
 
 Suppose $D(A^2)$ is dense and $A^2$ has no proper symmetric extension in $H$: every symmetric operator agreeing with $A^2$ throughout $D(A^2)$ has exactly that domain. Then $A$ is self-adjoint on $D(A)$.
 
-The maximality hypothesis is on the **square**. In the observable argument the square is itself the operator representing the squared observable, with the stated composition domain.
-
 ## Depends on
 
 - [Symmetric operator](symmetric-operator.md): symmetry is the inner-product identity on the given dense domain.
