@@ -1110,4 +1110,107 @@ public theorem kruskal_connected_filter_nonloops_iff {n : Nat} (g : Graph n)
     exact scan_connects_processed (initial_invariant n) (ordered.filter P) e
       (List.mem_filter.mpr ⟨List.mem_filter.mpr ⟨ho, hn⟩, hp⟩)
 
+/-! ### Single-edge exchanges of spanning forests -/
+
+/-- **Union-find tests connectivity of an arbitrary edge list.** Merging the endpoints
+from an initially discrete partition identifies two vertices exactly when the input list
+connects them. This does not require acyclicity or sorted edges.
+
+Source: Pettie, [§1.1, pp. 2–3](https://arxiv.org/pdf/1407.1910v1#page=2), for connectivity
+after deletion in cut queries. This computational bridge uses the existing union-find API. -/
+public theorem fold_union_iff_connected {n : Nat} (T : List (WeightedEdge n)) (u v : Fin n) :
+    Equivalent (T.reverse.foldr (fun e uf => union uf e.source e.target) (initialForest n)) u v ↔
+      Connected T u v := by
+  have eq (L : List (WeightedEdge n)) :
+      L.foldr (fun e uf => union uf e.source e.target) (initialForest n) = partitionRev L := by
+    induction L with
+    | nil => rfl
+    | cons e L ih => simp only [List.foldr_cons, partitionRev, ih]
+  rw [eq]; exact partitionRev_equivalent_iff_connectedRev _ _ _
+
+/-- **Connectivity decision for finite edge records.** Test whether two vertices belong
+to the same component by comparing union-find representatives.
+
+Source: Pettie, [§1.1, pp. 2–3](https://arxiv.org/pdf/1407.1910v1#page=2), for fundamental
+cut queries; this instance implements the connectivity test used here. -/
+public instance decidableConnected {n : Nat} (T : List (WeightedEdge n)) (u v : Fin n) :
+    Decidable (Connected T u v) := decidable_of_iff _ (fold_union_iff_connected T u v)
+
+private theorem acyclic_as_rev {n : Nat} {T : List (WeightedEdge n)} (h : Acyclic T) :
+    AcyclicRev T := (acyclicRev_perm (List.reverse_perm _)).mp h
+
+private theorem conn_as_rev {n : Nat} (T : List (WeightedEdge n)) (u v : Fin n) :
+    Connected T u v ↔ ConnectedRev T u v := connectedRev_perm (List.reverse_perm _) u v
+
+/-- **Deleting a forest edge separates its endpoints.** The remaining list contains no
+other copy of the deleted record and cannot join its endpoints, even through parallel
+input edges. Edge identity here includes the input ordinal.
+
+Source: Pettie, [§1.1, pp. 2–3](https://arxiv.org/pdf/1407.1910v1#page=2), for the fundamental
+cut induced by a tree edge. The statement applies componentwise to edge-list forests. -/
+public theorem Acyclic.separates_erase {n : Nat} {T : List (WeightedEdge n)} (h : Acyclic T)
+    {f : WeightedEdge n} (hf : f ∈ T) :
+    f ∉ T.erase f ∧ ¬Connected (T.erase f) f.source f.target := by
+  have hr := acyclic_as_rev h
+  exact ⟨(acyclicRev_nodup hr).not_mem_erase, fun hc =>
+    (acyclicRev_erase hr f hf).1 ((conn_as_rev _ _ _).mp hc)⟩
+
+/-- **Spanning-forest exchange test.** Removing a selected edge `f` and inserting a valid
+edge `e` again gives a spanning forest exactly when the endpoints of `e` lie in different
+components after the removal. This tests a proposed replacement without using its weight.
+
+Source: Pettie, [§1.1, pp. 2–3](https://arxiv.org/pdf/1407.1910v1#page=2), for fundamental
+paths and cuts; the record-level test also distinguishes parallel inputs. -/
+public theorem IsSpanningForest.exchange_iff {n : Nat} {g : Graph n}
+    {T : List (WeightedEdge n)} (h : IsSpanningForest g T) {f e : WeightedEdge n}
+    (hf : f ∈ T) (he : e ∈ validEdges g) :
+    IsSpanningForest g (e :: T.erase f) ↔ ¬Connected (T.erase f) e.source e.target := by
+  have ht := acyclic_as_rev h.2.1
+  constructor
+  · intro hh hc
+    exact (acyclic_as_rev hh.2.1).1 ((conn_as_rev _ _ _).mp hc)
+  · intro sep
+    have broken : ¬ConnectedRev (T.erase f) e.source e.target :=
+      fun hh => sep ((conn_as_rev _ _ _).mpr hh)
+    have conn := (conn_as_rev _ _ _).mp (h.2.2 e he)
+    refine ⟨?_, (acyclicRev_perm (List.reverse_perm _)).mpr ?_, ?_⟩
+    · intro a ha; rcases List.mem_cons.mp ha with rfl | hm
+      · exact he
+      · exact h.1 a (List.erase_subset hm)
+    · exact ⟨broken, (acyclicRev_erase ht f hf).2⟩
+    · intro a ha
+      exact (conn_as_rev _ _ _).mpr ((connectedRev_exchange_iff T f e hf conn broken _ _).mpr
+        ((conn_as_rev _ _ _).mp (h.2.2 a ha)))
+
+/-- **Two-sided exchange of spanning forests.** For a selected edge `e` of `T` absent
+from `U`, some edge of `U` absent from `T` can be exchanged with `e` in both forests at
+once. Equivalently each removed edge separates the endpoints of the other one.
+
+Source: Pettie, [§1.1, p. 2](https://arxiv.org/pdf/1407.1910v1#page=2), for fundamental
+paths and cuts. The two-sided exchange statement is derived here. -/
+public theorem IsSpanningForest.exists_symmetric_exchange {n : Nat} {g : Graph n}
+    {T U : List (WeightedEdge n)} (ht : IsSpanningForest g T) (hu : IsSpanningForest g U)
+    {e : WeightedEdge n} (het : e ∈ T) (heu : e ∉ U) :
+    ∃ f ∈ U, f ∉ T ∧ ¬Connected (U.erase f) e.source e.target ∧
+      ¬Connected (T.erase e) f.source f.target := by
+  have broken := (ht.2.1.separates_erase het).2
+  obtain ⟨f, hf, cut, path⟩ := connectedRev_cut_edge U _ (connectedRev_equivalence (T.erase e))
+    (acyclic_as_rev hu.2.1) ((conn_as_rev _ _ _).mp (hu.2.2 e (ht.1 e het)))
+    (fun hc => broken ((conn_as_rev _ _ _).mpr hc))
+  have ne : f ≠ e := fun eq => heu (eq ▸ hf)
+  exact ⟨f, hf, fun hm => cut (connectedRev_mem _ f ((List.mem_erase_of_ne ne).mpr hm)),
+    fun hc => path ((conn_as_rev _ _ _).mp hc), fun hc => cut ((conn_as_rev _ _ _).mp hc)⟩
+
+/-- **A nontrivial forest path contains a separating edge.** If two different vertices
+are connected in an acyclic edge list, some edge in the list disconnects them on deletion.
+
+Source: Pettie, [§1.1, p. 2](https://arxiv.org/pdf/1407.1910v1#page=2), for the fundamental
+path connecting the endpoints of an edge. -/
+public theorem Acyclic.exists_separating_edge {n : Nat} {T : List (WeightedEdge n)} (h : Acyclic T)
+    {u v : Fin n} (hc : Connected T u v) (hn : u ≠ v) :
+    ∃ f ∈ T, ¬Connected (T.erase f) u v := by
+  obtain ⟨f, hf, _, hb⟩ := connectedRev_cut_edge T (· = ·) ⟨Eq.refl, Eq.symm, Eq.trans⟩
+    (acyclic_as_rev h) ((conn_as_rev _ _ _).mp hc) hn
+  exact ⟨f, hf, fun h' => hb ((conn_as_rev _ _ _).mp h')⟩
+
 end Cslib.Algorithms.Lean.Kruskal
