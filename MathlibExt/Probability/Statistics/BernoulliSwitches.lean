@@ -35,10 +35,10 @@ every `q`, so it does not identify `q`.
 
 ## Implementation notes
 
-The switches are modelled through their joint law. Any independent pair of random variables with
-these Bernoulli laws has the product law as joint law (`ProbabilityTheory.IndepFun.hasLaw_prod`),
-and the law of their product is the multiplicative convolution
-(`ProbabilityTheory.IndepFun.hasLaw_mul`).
+The switches are modelled through their joint law. On a probability space, any independent pair
+of random variables with these Bernoulli laws has the product law as joint law
+(`ProbabilityTheory.IndepFun.hasLaw_prod`), and the law of their product is the multiplicative
+convolution (`ProbabilityTheory.IndepFun.hasLaw_mul`).
 -/
 
 @[expose] public section
@@ -57,8 +57,8 @@ Source: introduced here. -/
 noncomputable def firstSwitchAndLightLaw (θ : I × I) : Measure (ℝ × ℝ) :=
   ((bernoulliMeasure (1 : ℝ) 0 θ.1).prod (bernoulliMeasure 1 0 θ.2)).map fun x => (x.1, x.1 * x.2)
 
--- The product of independent Bernoulli variables with success probabilities `p` and `q` is a
--- Bernoulli variable with success probability `p * q`.
+-- The multiplicative convolution of the Bernoulli laws on `{0, 1}` with success probabilities `p`
+-- and `q` is the Bernoulli law with success probability `p * q`.
 private lemma bernoulliMeasure_mconv_bernoulliMeasure (p q : I) :
     bernoulliMeasure (1 : ℝ) 0 p ∗ₘ bernoulliMeasure 1 0 q = bernoulliMeasure 1 0 (p * q) := by
   have h0 : Measure.dirac (0 : ℝ) ∗ₘ bernoulliMeasure 1 0 q = Measure.dirac 0 := by
@@ -81,22 +81,18 @@ private lemma bernoulliMeasure_one_zero_injective :
     (Set.mem_singleton 1) (by norm_num : (0 : ℝ) ∉ ({1} : Set ℝ))] at h1
   exact Subtype.ext h1
 
-private lemma measurable_firstSwitchAndLight :
-    Measurable fun x : ℝ × ℝ => (x.1, x.1 * x.2) := by
-  fun_prop
-
--- The first switch is on with probability `p`.
+-- Under `firstSwitchAndLightLaw (p, q)`, the first coordinate is `1` with probability `p`.
 private lemma firstSwitchAndLightLaw_real_fst (θ : I × I) :
     (firstSwitchAndLightLaw θ).real ({1} ×ˢ Set.univ) = θ.1 := by
   have hpre : (fun x : ℝ × ℝ => (x.1, x.1 * x.2)) ⁻¹' ({1} ×ˢ Set.univ) = {1} ×ˢ Set.univ := by
     ext x
     simp
-  rw [firstSwitchAndLightLaw, map_measureReal_apply measurable_firstSwitchAndLight
+  rw [firstSwitchAndLightLaw, map_measureReal_apply (by fun_prop)
     ((measurableSet_singleton 1).prod MeasurableSet.univ), hpre, measureReal_prod_prod,
     probReal_univ, mul_one, bernoulliMeasure_real_apply_of_mem_of_notMem _
     (measurableSet_singleton (1 : ℝ)) (Set.mem_singleton 1) (by norm_num)]
 
--- The first switch and the light are both on with probability `p * q`.
+-- Under `firstSwitchAndLightLaw (p, q)`, the point `(1, 1)` has probability `p * q`.
 private lemma firstSwitchAndLightLaw_real_one_one (θ : I × I) :
     (firstSwitchAndLightLaw θ).real {(1, 1)} = θ.1 * θ.2 := by
   have hpre : (fun x : ℝ × ℝ => (x.1, x.1 * x.2)) ⁻¹' {(1, 1)} = {1} ×ˢ {1} := by
@@ -107,20 +103,20 @@ private lemma firstSwitchAndLightLaw_real_one_one (θ : I × I) :
       exact ⟨rfl, by simpa using h⟩
     · rintro ⟨rfl, rfl⟩
       simp
-  rw [firstSwitchAndLightLaw, map_measureReal_apply measurable_firstSwitchAndLight
+  rw [firstSwitchAndLightLaw, map_measureReal_apply (by fun_prop)
     (measurableSet_singleton _), hpre, measureReal_prod_prod]
   simp only [bernoulliMeasure_real_apply_of_mem_of_notMem _ (measurableSet_singleton (1 : ℝ))
     (Set.mem_singleton 1) (by norm_num : (0 : ℝ) ∉ ({1} : Set ℝ))]
 
-/-- **What the light and the first switch identify.** For $p, q \in [0, 1]$, model two
+/-- **Identifiability in the one-light, two-switch model.** For $p, q \in [0, 1]$, model two
 independent switches by the product law $\mu_{p,q} = \mathrm{Ber}(p) \otimes \mathrm{Ber}(q)$ of
 their values $(A, B)$ in $\{0, 1\}^2 \subset \mathbb{R}^2$, where
 $\mathrm{Ber}(r) = r\,\delta_1 + (1 - r)\,\delta_0$ is the Bernoulli law with success probability
 $r$. Let $L_{p,q}$ be the law of the light $Y = AB$, the image of $\mu_{p,q}$ under
 $(a, b) \mapsto ab$ (the multiplicative convolution of the two Bernoulli laws), and let $R_{p,q}$
 be the law of the record $(A, Y)$, the image of $\mu_{p,q}$ under $(a, b) \mapsto (a, ab)$. A real
-function $\tau$ of the pair is identified by a family of laws $(P_{p,q})$ when
-$P_{p,q} = P_{p',q'}$ implies $\tau(p, q) = \tau(p', q')$. Then:
+function $\tau$ of the pair is identified by a family of laws $(P_{p,q})$ when, for all pairs
+$(p, q)$ and $(p', q')$, $P_{p,q} = P_{p',q'}$ implies $\tau(p, q) = \tau(p', q')$. Then:
 
 - for all pairs $(p, q)$ and $(p', q')$ in $[0, 1]^2$, $L_{p,q} = L_{p',q'}$ if and only if
   $pq = p'q'$;
@@ -161,7 +157,7 @@ theorem bernoulliSwitches_identification :
   have hR0 : ∀ q : I, firstSwitchAndLightLaw (0, q) = Measure.dirac (0, 0) := by
     intro q
     rw [firstSwitchAndLightLaw, bernoulliMeasure_zero, Measure.dirac_prod,
-      Measure.map_map measurable_firstSwitchAndLight measurable_prodMk_left]
+      Measure.map_map (by fun_prop) measurable_prodMk_left]
     have hconst : ((fun x : ℝ × ℝ => (x.1, x.1 * x.2)) ∘ Prod.mk (0 : ℝ)) =
         fun _ => ((0 : ℝ), (0 : ℝ)) := by
       funext b
