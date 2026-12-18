@@ -19,3 +19,4 @@ Projective points can carry multiplicities that specify orders of vanishing.
 - [Division by Fermat binomials gives the projective reduction of a monomial](fermat-division-of-monomials.md)
 - [Projective reduction detects membership in the Fermat ideal](projective-reduction-and-fermat-ideal-membership.md)
 - [Fermat binomials generate the vanishing ideal of projective rational points](fermat-generators-of-projective-vanishing-ideal.md)
+- [Complete intersections on degenerate projective tori](complete-intersections-on-degenerate-tori/README.md)
