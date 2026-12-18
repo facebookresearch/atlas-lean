@@ -8,10 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Computability.CommunicationComplexity.Deterministic
 public import MathlibExt.Computability.CommunicationComplexity.Minimax
+public import MathlibExt.Computability.CommunicationComplexity.Randomized
 
 /-!
-# One-way communication complexity
+# One-way communication complexity: definitions
+
+These are the definitions that the `theorem_wanted` statement
+`exists_oneWay_optimal` of
+`WantedExt.TheoryOfComputation.OneWayCommunicationComplexityWanted` uses,
+moved here from that module so that its proof can import them from `CSLibExt`.
 
 A one-way protocol restricts interaction to a single message sent by Alice to Bob,
 after which Bob outputs the answer. A deterministic `Protocol` is one-way (`IsOneWay`)
@@ -60,26 +67,6 @@ def oneWayDepth {X Y : Type*} : Protocol X Y → ℕ
   | Protocol.output _ => 0
   | Protocol.alice _ p₀ p₁ => max (oneWayDepth p₀) (oneWayDepth p₁) + 1
   | Protocol.bob _ p₀ p₁ => max (oneWayDepth p₀) (oneWayDepth p₁)
-
-/-- **A protocol computes a promise function.** `ComputesOn p f D` holds when the output
-of `p` on every promise pair `(x, y) ∈ D` is `f x y`; outside `D` anything may happen.
-This is the promise analogue of `Protocol.Computes`. The total-function case is
-`D = Set.univ`. -/
-def ComputesOn {X Y : Type*} (p : Protocol X Y) (f : X → Y → Bool)
-    (D : Set (X × Y)) : Prop :=
-  ∀ x y, (x, y) ∈ D → p.eval x y = f x y
-
-/-- **Deterministic one-way complexity `D^→(f, D)`.** The least one-way cost of a one-way
-deterministic protocol computing `f` on the promise domain `D`. If no such protocol
-exists, the value is `0` by the convention `sInf ∅ = 0`, as for `commComplexity`;
-`exists_oneWay_optimal` states that under its hypotheses the infimum is attained. The
-total-function case is `D = Set.univ`.
-
-E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press,
-1997, Section 4.2, doi:10.1017/CBO9780511574948. -/
-noncomputable def oneWayCommComplexity {X Y : Type*} (f : X → Y → Bool)
-    (D : Set (X × Y)) : ℕ :=
-  sInf {d | ∃ p : Protocol X Y, ComputesOn p f D ∧ IsOneWay p ∧ oneWayDepth p = d}
 
 /-- **One-way randomized protocol.** A `RandomizedProtocol` supported on one-way
 deterministic protocols: whichever protocol is drawn, Alice sends a single message and
