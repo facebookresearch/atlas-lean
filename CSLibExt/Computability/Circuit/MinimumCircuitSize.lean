@@ -126,11 +126,12 @@ structure CircuitComplexitySpecification (n : ℕ) where
   formulaLeafSize_eq : ∀ (c : Circuit Boolean.signature n 1) (h : formula c),
     formulaLeafSize c h = leafSize c
 
-/-- **Lexicographic enumeration of assignments.** For every number $n$ of inputs, the map sending
-$i \in \{0, \dots, 2^n - 1\}$ to the $i$-th assignment in lexicographic order, the
-$x \in \{0,1\}^n$ whose coordinate $j$ is the binary digit of $i$ at the place of $2^{n-1-j}$
-(so that coordinate zero varies slowest), is a bijection from $\{0, \dots, 2^n - 1\}$ onto
-$\{0,1\}^n$. This includes $n = 0$, where both sets have exactly one element.
+/-- **Lexicographic enumeration of assignments.** For every number $n$ of inputs, the map that
+sends $i \in \{0, \dots, 2^n - 1\}$ to the assignment $x \in \{0,1\}^n$ with
+$x_j = \lfloor i / 2^{n-1-j} \rfloor \bmod 2$ for $0 \le j < n$, the $i$-th assignment in
+lexicographic order with coordinate zero varying slowest, is a bijection from
+$\{0, \dots, 2^n - 1\}$ onto $\{0,1\}^n$, where $0$ and $1$ stand for the two Boolean values.
+This includes $n = 0$, where both sets have exactly one element.
 
 Source: derived here. -/
 theorem lexInput_bijective (n : ℕ) : Function.Bijective (lexInput n) := by
