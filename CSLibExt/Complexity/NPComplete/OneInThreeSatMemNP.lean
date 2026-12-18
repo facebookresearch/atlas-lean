@@ -17,29 +17,35 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.Preimage
+import Mathlib.Data.List.ModifyLast
 import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # 1-IN-3-SAT belongs to NP
 
-`oneInThreeSat_mem_NP` reduces 1-IN-3-SAT in polynomial time to MINIMUM ONES 3-SAT, which belongs
-to NP (`MetaMathlibExt.Complexity.NPComplete.MinOnesThreeSat.minOnesThreeSat_npComplete`).
+`oneInThreeSat_mem_NP` proves that 1-IN-3-SAT belongs to NP by a polynomial-time many-one
+reduction to MINIMUM ONES 3-SAT, which belongs to NP
+(`MetaMathlibExt.Complexity.NPComplete.MinOnesThreeSat.minOnesThreeSat_npComplete`).
 
 A clause $(\ell_0, \ell_1, \ell_2)$ has exactly one true position exactly when the five clauses
 $(\ell_0, \ell_1, \ell_2)$, $(\lnot\ell_0, \lnot\ell_1, \ell_2)$,
 $(\lnot\ell_0, \ell_1, \lnot\ell_2)$, $(\ell_0, \lnot\ell_1, \lnot\ell_2)$ and
-$(\lnot\ell_0, \lnot\ell_1, \lnot\ell_2)$ all hold: the first rules out no true position, and each
-of the others rules out one pattern of two or three true positions. This holds also when
-positions repeat a variable. The reduction maps a well-formed instance $(n, \varphi)$ to the
-instance $(n, \psi, n)$ of MINIMUM ONES 3-SAT, where $\psi$ lists, for each of these five sign
-patterns, the clauses of $\varphi$ with the literals at the negated positions negated. An
-assignment to $n$ variables sets at most $n$ of them to true, so the bound $n$ is no constraint.
+$(\lnot\ell_0, \lnot\ell_1, \lnot\ell_2)$ all hold: the first rules out the case of no true
+position, and each of the others rules out one pattern of two or three true positions. Only the
+truth values of the three positions matter, so this holds also when positions share a variable.
+The reduction maps an instance $(n, \varphi)$ to the instance $(n, \psi, n)$ of
+MINIMUM ONES 3-SAT, where $\psi$ lists, for each of these five sign patterns, the clauses of
+$\varphi$ with the literals at the negated positions negated. The first copy is $\varphi$ itself,
+and negating literals changes neither the length of a clause nor its variables, so
+$(n, \psi, n)$ is well formed exactly when $(n, \varphi)$ is. An assignment to $n$ variables sets
+at most $n$ of them to true, so the bound $n$ is no constraint.
 
 Each copy of $\varphi$ differs from $\varphi$ only in the polarity bits of some literals, which
 end the payloads of the literals' frames. A finite-state scan inside the frames of the encoding
 writes it (`Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap`), copying the binary variable
-indices as they stand, canonical or not. Input that does not decode goes to the empty bit string,
-which does not decode as an instance of MINIMUM ONES 3-SAT.
+indices as they stand, canonical or not; the bound is a copy of the payload that encodes $n$.
+Input that does not decode goes to the empty bit string, which does not decode as an instance of
+MINIMUM ONES 3-SAT.
 -/
 
 @[expose] public section
@@ -57,8 +63,8 @@ open MetaMathlibExt.Complexity.NPComplete.MinOnesThreeSat
 -- The position after `i`, stopping at `3`: sign patterns read the positions `0`, `1` and `2`.
 private def bump (i : Fin 4) : Fin 4 := ⟨min (i.val + 1) 3, by omega⟩
 
--- Negate the literals of a clause at the positions `j` with `s[j]` true, counting positions
--- from `i`.
+-- Negate the literals of a clause at the positions `j` with `s[j]` true, numbering the positions
+-- from `i` and stopping at `3`.
 private def flipClause (s : List Bool) : Fin 4 → CNFClause → CNFClause
   | _, [] => []
   | i, l :: c => (l.1, xor (s.getD i false) l.2) :: flipClause s (bump i) c
@@ -99,14 +105,14 @@ private theorem exactlyOne_iff (v : ℕ → Bool) (l₀ l₁ l₂ : ℕ × Bool)
       ∀ j < [l₀, l₁, l₂].length,
         CNFLiteral.Satisfies v ([l₀, l₁, l₂].getD j (0, false)) → j = k) ↔
       ∀ s ∈ signs, CNFClause.Satisfies v (flipClause s 0 [l₀, l₁, l₂]) := by
-  simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd,
-    Nat.exists_lt_succ_left, Nat.forall_lt_succ_left]
   obtain ⟨x₀, b₀⟩ := l₀
   obtain ⟨x₁, b₁⟩ := l₁
   obtain ⟨x₂, b₂⟩ := l₂
-  simp only [signs, flipClause, bump, CNFLiteral.Satisfies, CNFClause.Satisfies]
-  simp
-  cases v x₀ <;> cases v x₁ <;> cases v x₂ <;> cases b₀ <;> cases b₁ <;> cases b₂ <;> simp
+  simp only [List.length_cons, List.length_nil, Nat.exists_lt_succ_left, Nat.forall_lt_succ_left,
+    List.getD_cons_zero, List.getD_cons_succ, CNFLiteral.Satisfies, signs, List.forall_mem_cons,
+    flipClause, CNFClause.Satisfies]
+  cases h₀ : v x₀ <;> cases h₁ : v x₁ <;> cases h₂ : v x₂ <;> cases b₀ <;> cases b₁ <;> cases b₂ <;>
+    simp [bump, h₀, h₁, h₂]
 
 private theorem feasible_gadget {n : ℕ} {φ : CNF} (hw : WellFormed (n, φ)) :
     MinOnesThreeSatFeasible (n, gadget φ, n) ↔ OneInThreeSatFeasible (n, φ) := by
@@ -123,22 +129,6 @@ private theorem feasible_gadget {n : ℕ} {φ : CNF} (hw : WellFormed (n, φ)) :
 
 /-! ### Negating polarity bits in the encoding -/
 
--- Negate the last bit of a bit string when `f` is true. The polarity bit ends the payload of the
--- frame of a literal.
-private def flipLast (f : Bool) : List Bool → List Bool
-  | [] => []
-  | [b] => [xor f b]
-  | b :: c :: l => b :: flipLast f (c :: l)
-
-private theorem flipLast_append (f : Bool) (l : List Bool) (b : Bool) :
-    flipLast f (l ++ [b]) = l ++ [xor f b] := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    cases l with
-    | nil => rfl
-    | cons c l => simpa [flipLast] using ih
-
 -- A scan state inside the payload of a clause: the position of the current literal (from `0`,
 -- stopping at `3`), whether the next bit is a payload bit of the literal's frame, and the last
 -- payload bit read and not yet written. Writing each payload bit one bit late lets the scan negate
@@ -154,18 +144,28 @@ private def litStep (s : List Bool) : LitState → Bool → LitState × List Boo
 private theorem litStep_frame (s : List Bool) (i : Fin 4) (q : Option Bool)
     (p r : List Bool) :
     scan (litStep s) (fun _ => []) (i, false, q) (delimit p ++ r) =
-      delimit (flipLast (s.getD i false) (q.toList ++ p)) ++
+      delimit ((q.toList ++ p).modifyLast (xor (s.getD i false))) ++
         scan (litStep s) (fun _ => []) (bump i, false, none) r := by
   induction p generalizing q with
-  | nil => cases q <;> rfl
+  | nil =>
+    cases q with
+    | none => rfl
+    | some c =>
+      rw [show (some c).toList ++ [] = [] ++ [c] from rfl, List.modifyLast_concat]
+      rfl
   | cons b p ih =>
-    have h := ih (some b)
-    cases q <;> cases p <;> simp_all [scan, litStep, delimit, flipLast]
+    cases q with
+    | none => simpa [scan, litStep, delimit] using ih (some b)
+    | some c =>
+      rw [show (some c).toList ++ b :: p = [c] ++ b :: p from rfl,
+        List.modifyLast_append_of_right_ne_nil _ _ _ (List.cons_ne_nil _ _)]
+      simpa [scan, litStep, delimit] using ih (some b)
 
--- Negate the polarity bits of a list of raw literals by position, counting from `i`.
+-- Negate the polarity bits of a list of raw literals as `flipClause` negates literals: the last
+-- bit of each payload, at the positions `j` with `s[j]` true.
 private def flipRaw (s : List Bool) : Fin 4 → List (List Bool) → List (List Bool)
   | _, [] => []
-  | i, p :: ps => flipLast (s.getD i false) p :: flipRaw s (bump i) ps
+  | i, p :: ps => p.modifyLast (xor (s.getD i false)) :: flipRaw s (bump i) ps
 
 private theorem litStep_frames (s : List Bool) (i : Fin 4) (ps : List (List Bool)) :
     scan (litStep s) (fun _ => []) (i, false, none) (ps.map delimit).flatten =
@@ -218,12 +218,12 @@ private theorem decode_pair_of {α β : Type} [BitstringEncoding α] [BitstringE
       | _, _ => none) = _
   simp [hp, hr]
 
-private theorem decode_flipLast {f : Bool} {p : List Bool} {l : ℕ × Bool}
+private theorem decode_modifyLast {f : Bool} {p : List Bool} {l : ℕ × Bool}
     (h : bitDecode (α := ℕ × Bool) p = some l) :
-    bitDecode (α := ℕ × Bool) (flipLast f p) = some (l.1, xor f l.2) := by
+    bitDecode (α := ℕ × Bool) (p.modifyLast (xor f)) = some (l.1, xor f l.2) := by
   obtain ⟨x, b⟩ := l
   obtain ⟨u, r, rfl, hu, hr⟩ := decoded_pair_parts h
-  rw [bool_eq_of_decode hr, flipLast_append]
+  rw [bool_eq_of_decode hr, List.modifyLast_concat]
   exact decode_pair_of hu rfl
 
 private theorem mapM_map_of {α β : Type} {f : α → Option β} {g : α → α} {F : β → β}
@@ -239,7 +239,7 @@ private theorem decode_flipRaw (s : List Bool) {i : Fin 4} {ps : List (List Bool
   rw [List.mapM_eq_some_iff_forall₂] at h ⊢
   induction h generalizing i with
   | nil => exact List.Forall₂.nil
-  | cons hd _ ih => exact List.Forall₂.cons (decode_flipLast hd) ih
+  | cons hd _ ih => exact List.Forall₂.cons (decode_modifyLast hd) ih
 
 private theorem decode_scan (s : List Bool) {p : List Bool} {c : CNFClause}
     (h : bitDecode (α := CNFClause) p = some c) :
@@ -298,9 +298,8 @@ private theorem reduce_correct (x : List Bool) :
   cases hx : bitDecode (α := OneInThreeSatInstance) x with
   | none =>
     have hr : reduce x = [] := by simp [reduce, hx]
-    rw [hr]
-    simp [oneInThreeSatDec, hx]
-    rfl
+    have hn : minOnesThreeSatDec [] = false := rfl
+    simp [oneInThreeSatDec, hx, hr, hn]
   | some i =>
     obtain ⟨n, φ⟩ := i
     obtain ⟨u, v, rfl, hu, hv⟩ := decoded_pair_parts hx
