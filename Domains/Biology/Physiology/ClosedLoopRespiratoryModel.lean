@@ -8,10 +8,25 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.GoldbeterKoshland
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+
+/-!
+# A closed-loop model of respiratory rhythm, lung oxygen and chemosensory feedback
+
+The model's parameters and state, the steady-state gates and gate time constants of its
+pacemaker, the predicate saying that a trajectory follows a vector field, and the closed-loop
+vector field itself.
+
+## Implementation notes
+
+The specification of `closedLoopRespiratoryField` gives every component of the vector field at
+each state with positive lung volume and arterial oxygen pressure: six components directly, and
+the membrane component through its product with the capacitance `C`. The field is the one whose
+components are those right-hand sides at every state, the membrane one divided by `C`, which is
+positive. The alveolar component uses the lung-volume component, which is computed first.
+-/
 
 @[expose] public section
 
@@ -116,7 +131,7 @@ Source: C. O. Diekman, P. J. Thomas and C. G. Wilson, "Eupnea, tachypnea, and au
 in a closed-loop respiratory control model", Journal of Neurophysiology 118(4) (2017),
 2194–2215, Methods, "Model Equations", Equations (1)–(22),
 https://doi.org/10.1152/jn.00170.2017. -/
-public def_wanted closedLoopRespiratoryField (p : Parameters) :
+noncomputable def closedLoopRespiratoryField (p : Parameters) :
     {F : State → State // ∀ s : State, 0 < s.volL → 0 < s.Pa →
       let gtonic := p.φ * (1 - Real.tanh ((s.Pa - p.θg) / p.σg))
       let IK := p.gK * s.n ^ 4 * (s.V - p.EK)
@@ -137,6 +152,27 @@ public def_wanted closedLoopRespiratoryField (p : Parameters) :
       (F s).volL = p.E₁ * s.α - p.E₂ * (s.volL - p.vol₀) ∧
       (F s).PA = (p.Pext - s.PA) / s.volL * max ((F s).volL) 0 -
         (s.PA - s.Pa) / p.τLB ∧
-      (F s).Pa = (JLB - JBT) / (p.ζ * (p.β + p.η * deriv (hill p.c p.K) s.Pa))}
+      (F s).Pa = (JLB - JBT) / (p.ζ * (p.β + p.η * deriv (hill p.c p.K) s.Pa))} :=
+  ⟨fun s =>
+    let gtonic := p.φ * (1 - Real.tanh ((s.Pa - p.θg) / p.σg))
+    let IK := p.gK * s.n ^ 4 * (s.V - p.EK)
+    let INaP := p.gNaP * gateInfinity s.V p.θp p.σp * s.h * (s.V - p.ENa)
+    let INa := p.gNa * (gateInfinity s.V p.θm p.σm) ^ 3 * (1 - s.n) * (s.V - p.ENa)
+    let IL := p.gL * (s.V - p.EL)
+    let Itonic := gtonic * (s.V - p.Etonic)
+    let T := p.Tmax / (1 + Real.exp (-(s.V - p.VT) / p.Kp))
+    let Sa := hill p.c p.K s.Pa
+    let JLB := (s.PA - s.Pa) / p.τLB * s.volL / (p.R * p.Tbody)
+    let JBT := p.M * p.ζ * (p.β * s.Pa + p.η * Sa)
+    let volL' := p.E₁ * s.α - p.E₂ * (s.volL - p.vol₀)
+    { V := (-IK - INaP - INa - IL - Itonic) / p.C
+      n := (gateInfinity s.V p.θn p.σn - s.n) / gateTime s.V p.θn p.σn p.τn
+      h := (gateInfinity s.V p.θh p.σh - s.h) / gateTime s.V p.θh p.σh p.τh
+      α := p.ra * T * (1 - s.α) - p.rd * s.α
+      volL := volL'
+      PA := (p.Pext - s.PA) / s.volL * max volL' 0 - (s.PA - s.Pa) / p.τLB
+      Pa := (JLB - JBT) / (p.ζ * (p.β + p.η * deriv (hill p.c p.K) s.Pa)) },
+    fun _ _ _ =>
+      ⟨mul_div_cancel₀ _ (p.positive p.C (by simp)).ne', rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 end WantedExt.Biology.ClosedLoopRespiratoryModelWanted
