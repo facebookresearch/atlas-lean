@@ -15,7 +15,7 @@ Let the input be a regular word equation $E$ given by $\alpha = \beta$ over an a
 
 - [Nielsen transformations decide quadratic word equations](nielsen-transformations-solve-quadratic-equations.md)
 - [Nielsen graphs of regular equations have polynomial diameter](nielsen-graphs-of-regular-equations-diameter.md)
-- [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
+- [Regular-ordered word equation satisfiability is NP-hard](regular-ordered-satisfiability/regular-ordered-satisfiability-is-np-hard.md)
 
 ## Expansion
 
