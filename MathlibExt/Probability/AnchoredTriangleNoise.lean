@@ -34,10 +34,7 @@ the probability of the route $(o,i,j,o)$ to that of $(o,o,j,o)$ in the same tabl
 Suppose the resulting odds in the two tables differ by at most a multiplicative factor
 $b≥1$ in either direction (zeros are permitted). If $1/b^2>1-d$, every transition
 probability in either table is at most $b^2(b^2-1+d)/(1/b^2-1+d)$ times its counterpart.
-At least one edge is absent from both tables. No lower bound on nonanchor edges,
-stationary data, reversibility or absolute loop
-frequencies are required. A recording gain shared by the two routes for a given $j$
-does not affect their odds. At unit tolerance the factor equals one.
+At least one edge is absent from both tables.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies powers of random-walk transition
