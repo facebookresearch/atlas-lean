@@ -12,6 +12,7 @@ public import CSLibExt.Crypto.Framework.Games
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.Data.Nat.Log
 public import Mathlib.RingTheory.PowerBasis
+import Mathlib.Algebra.Field.ZMod
 
 /-!
 # ECDSA
@@ -19,7 +20,8 @@ public import Mathlib.RingTheory.PowerBasis
 The mathematical core of the Elliptic Curve Digital Signature Algorithm: the field-element
 conversion `IsNISTConversion`, the hash truncation `hashToInteger`, a signing attempt with a
 supplied nonce `signAttempt`, verification `verify`, the signature scheme `ecdsaScheme` for any
-nonce generator, and `ecdsa`, the same scheme under the standard's conditions.
+nonce generator, `ecdsa`, the same scheme under the standard's conditions, and its correctness
+`ecdsa_verify_of_mem_support_sign`.
 
 ## Implementation notes
 
@@ -229,5 +231,101 @@ noncomputable def ecdsa {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E :
     match generator, hSuccess with
     | .inl _, _ => exact ⟨rfl, fun _ _ => map_filter_eq_bind _ _ _, rfl⟩
     | .inr _, _ => exact ⟨rfl, fun _ _ => rfl, rfl⟩⟩
+
+/-- An attempt that returns `(r, s)` passes verification under `Q = [d]G`, when `n` is prime and
+`G` has order `n`. -/
+private theorem verify_of_signAttempt_eq_some {K M : Type*} [Field K] [DecidableEq K]
+    (E : WeierstrassCurve K) (G : E.toAffine.Point) (n : ℕ) (hn : n.Prime)
+    (hOrder : addOrderOf G = n) (convert : K → ℕ) (e : M → ℕ) (d : Scalar n) (message : M)
+    (k : Scalar n) {r s : ℕ}
+    (h : signAttempt E G n convert e d message k = some (r, s)) :
+    verify E G n convert e (d.val • G) message (some (r, s)) = true := by
+  have : Fact n.Prime := ⟨hn⟩
+  unfold signAttempt at h
+  generalize k.val = kv at h
+  generalize d.val = dv at h ⊢
+  rcases hk : kv • G with _ | ⟨x, y, hxy⟩
+  · simp [hk] at h
+  · simp only [hk] at h
+    split_ifs at h with h0
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h).symm
+    push Not at h0
+    set R : ℕ := convert x % n with hR
+    set A : ZMod n := (e message : ZMod n) + (R : ZMod n) * (dv : ZMod n) with hA
+    set S : ZMod n := (kv : ZMod n)⁻¹ * A with hS
+    have hS0 : S ≠ 0 := fun h => h0.2 (by simp [h])
+    have hk0 : (kv : ZMod n) ≠ 0 := fun h => hS0 (by rw [hS, h, ZMod.inv_zero, zero_mul])
+    set u := ((e message : ZMod n) * ((S.val : ℕ) : ZMod n)⁻¹).val with hu
+    set v := ((R : ZMod n) * ((S.val : ℕ) : ZMod n)⁻¹).val with hv
+    have hsum : ((u + v * dv : ℕ) : ZMod n) = (kv : ZMod n) := by
+      rw [hu, hv]
+      push_cast
+      rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
+      have hSS : S * S⁻¹ = 1 := ZMod.mul_inv_of_unit _ hS0.isUnit
+      have hkk : (kv : ZMod n) * (kv : ZMod n)⁻¹ = 1 :=
+        ZMod.mul_inv_of_unit _ hk0.isUnit
+      linear_combination (-S⁻¹) * hA + (-((kv : ZMod n) * S⁻¹)) * hS + (kv : ZMod n) * hSS +
+        (-(A * S⁻¹)) * hkk
+    have hpt : u • G + v • (dv • G) = .some x y hxy := by
+      rw [← hk, ← mul_nsmul', ← add_nsmul, ← mod_addOrderOf_nsmul G (u + v * dv),
+        ← mod_addOrderOf_nsmul G kv, hOrder]
+      congr 1
+      exact (ZMod.natCast_eq_natCast_iff' _ _ _).1 hsum
+    have hcond : 1 ≤ R ∧ R < n ∧ 1 ≤ S.val ∧ S.val < n :=
+      ⟨Nat.one_le_iff_ne_zero.2 h0.1, Nat.mod_lt _ hn.pos, Nat.one_le_iff_ne_zero.2 h0.2,
+        ZMod.val_lt _⟩
+    simp only [verify, hcond, and_self, ↓reduceIte]
+    rw [← hu, ← hv, hpt]
+    simp [hR]
+
+/-- **Correctness of ECDSA.** Fix ECDSA domain parameters as in `ecdsa`: a finite field $K$ of
+odd prime cardinality or of cardinality $2^m$, with the field-element conversion
+$x \mapsto \bar x$ of `IsNISTConversion` (least nonnegative representatives in the first case,
+polynomial-basis coefficients evaluated at $2$ in the second); an elliptic curve $E$ over $K$; a
+point $G$ of $E$ of prime order $n$, with cofactor $\#E(K)/n$; and the message-to-integer map
+$e$ that takes the leftmost $\min(\mathrm{len}(n), \mathrm{hashlen})$ bits of a hash of the
+message. Fix also a law on private keys and a nonce generator, either a function of the private
+key and the message or, for each private key and message, a law on nonces that gives positive
+probability to a nonce whose signing attempt succeeds; together they make up the scheme `ecdsa`.
+Let $d$ be a private key, an integer with $1 \le d < n$, with public key $Q = [d]G$, and let $m$
+be a message. If signing $m$ with $d$ in this scheme outputs the pair $(r, s)$ with positive
+probability, then the verification algorithm of the scheme accepts $(r, s)$ on $m$ under $Q$.
+
+Source: the signing and verification algorithms, with the same domain parameters and hash for
+both, are those of [NIST, *Digital Signature Standard (DSS)* (§6.4, §6.4.1 and §6.4.2,
+pp. 23–25)][nist2023fips186-5]. That verification succeeds on the values signing outputs is
+[S. D. Galbraith, *Mathematics of Public Key Cryptography*, extended and corrected version 2.0,
+as posted by the author (§22.2.2, Exercise 22.2.9, p. 486)][galbraith2012mathematics], an
+exercise stated for an element of prime order $r$ in a group with a map $F$ to
+$\mathbb{Z}/r\mathbb{Z}$, which the source leaves to the reader; the proof is derived here. The
+published edition is Cambridge University Press (2012), doi:10.1017/CBO9781139012843, whose
+numbering may differ (not read; unverified). -/
+theorem ecdsa_verify_of_mem_support_sign {K M : Type*} [Field K] [Fintype K] [DecidableEq K]
+    (E : WeierstrassCurve K) [E.IsElliptic] (n : ℕ) (hn : n.Prime) (G : E.toAffine.Point)
+    (hOrder : addOrderOf G = n) (cofactor : ℕ)
+    (hCofactor : cofactor = Nat.card E.toAffine.Point / n)
+    (convert : K → ℕ) (hConversion : IsNISTConversion convert)
+    (hashlen : ℕ) (hash : M → Fin (2 ^ hashlen)) (e : M → ℕ)
+    (hHash : ∀ message, e message = hashToInteger n hashlen (hash message))
+    (keys : PMF (Scalar n)) (generator : NonceGenerator n M)
+    (hSuccess : match generator with
+      | .inl nonces => ∀ d message, ∃ k,
+          signAttempt E G n convert e d message k ≠ none ∧ k ∈ (nonces d message).support
+      | .inr _ => True)
+    (d : Scalar n) (message : M) (r s : ℕ)
+    (hSign : some (r, s) ∈ ((ecdsa E n hn G hOrder cofactor hCofactor convert hConversion
+      hashlen hash e hHash keys generator hSuccess).1.sign d message).support) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      generator hSuccess).1.verify (d.val • G) message (some (r, s)) = true := by
+  rcases generator with nonces | nonce
+  · change some (r, s) ∈ (((nonces d message).filter
+      {k | signAttempt E G n convert e d message k ≠ none} (hSuccess d message)).map
+        (signAttempt E G n convert e d message)).support at hSign
+    obtain ⟨k, -, hk⟩ := (PMF.mem_support_map_iff _ _ _).1 hSign
+    exact verify_of_signAttempt_eq_some E G n hn hOrder convert e d message k hk
+  · change some (r, s) ∈
+      (PMF.pure (signAttempt E G n convert e d message (nonce d message))).support at hSign
+    exact verify_of_signAttempt_eq_some E G n hn hOrder convert e d message (nonce d message)
+      ((PMF.mem_support_pure_iff _ _).1 hSign).symm
 
 end Cslib.Crypto.Signatures.ECDSA
