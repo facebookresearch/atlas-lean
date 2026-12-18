@@ -21,13 +21,15 @@ Only the inverted frozen variables occur in this product. If $p=n$, the product 
 
 ## Proof depends on
 
+
 - Fomin–Zelevinsky’s Laurent phenomenon, as recalled in Geiß–Leclerc–Schröer, Theorem 1.1 (v4, p. 4): in every seed, $A$ lies in the Laurent ring in the mutable variables over $L$.
 - Geiß–Leclerc–Schröer, Lemma 2.1 (v4, p. 7), describes the units in that partially Laurent polynomial ring; only inverted variables can occur with nonzero exponents in a unit monomial.
 - The proof of Theorem 2.2 compares a unit in two seeds differing by one mutation. Connectedness and $m>1$ ensure the two monomials in the exchange sum are distinct.
+- [A common unit monomial has zero exponent at the mutated position](unit-monomials-across-mutation.md)
 
 ## Expansion
 
-Follow the comparison of unit monomials in adjacent Laurent rings in Theorem 2.2.
+To apply the adjacent comparison to a cluster-algebra unit, use the Laurent phenomenon with frozen coefficients (Theorem 1.1, p. 4) to place the unit and its inverse in the Laurent rings of the initial seed and each one-step mutation. Use Lemma 2.1 (p. 7) in both rings to express the unit as a scalar unit times a monomial in the inverted variables. Apply the comparison at every mutable position to eliminate all mutable exponents. Conversely, the remaining monomials and their inverses belong to the coefficient ring, including the empty-product case $p=n$.
 
 ## Related results
 
