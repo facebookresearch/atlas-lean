@@ -1,11 +1,9 @@
 # Periodic storage in a spill-capped reservoir
 
-Consider the inflows and demands of the [two-cycle sizing problem](two-cycle-active-storage.md).
 One period has $n$ steps, with $n$ a positive integer. Write $Q_i$ and $D_i$ for the
-nonnegative inflow and demand volumes at step $i$, for $0\le i<n$. Use the step of the
-[spill-capped model](../reservoir-storage-capacity-by-the-sequent-peak-m/storage-eq-capacity-sub-required-storage.md),
-but allow the initial volume $S_0$ to vary in $[0,C]$, where $C\ge 0$ is capacity.
-With no evaporation or seepage, the storage after withdrawal and spill is
+nonnegative inflow and demand volumes at step $i$, for $0\le i<n$. Let $C\ge 0$ be the
+reservoir capacity and $S_0\in[0,C]$ the initial volume. With no evaporation or seepage,
+the storage after withdrawal and spill is
 
 $$
 S_{i+1}=\min\{C,S_i+Q_i-D_i\}\qquad (0\le i<n).
@@ -15,10 +13,12 @@ Which conditions on the record and capacity suffice to choose $S_0$ so that
 $S_i\ge 0$ throughout the period and $S_n=S_0$? The starting volume is part of the
 question, not prescribed to be $C$.
 
+For comparison, see [sizing on a doubled record](two-cycle-active-storage.md) and the
+[storage identity for a full start](../reservoir-storage-capacity-by-the-sequent-peak-m/storage-eq-capacity-sub-required-storage.md).
+
 ## Depends on
 
-- [Active storage capacity for two copies of a flow record](two-cycle-active-storage.md)
-- [Spill-capped storage from a full start](../reservoir-storage-capacity-by-the-sequent-peak-m/storage-eq-capacity-sub-required-storage.md)
+None.
 
 ## Proof depends on
 

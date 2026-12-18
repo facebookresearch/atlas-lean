@@ -1,10 +1,11 @@
 # Reservoir water balance with precipitation and evaporation
 
 **Definition.** Consider one interval of length $\Delta t>0$. At its start and end, indexed
-by $j=0,1$ respectively, write $S_j$ for stored volume, $I_j$ for catchment inflow and
-$Q_j$ for discharge from the reservoir. Let $P_j$ be the rate at which precipitation adds
-water directly to the pool and $E_j$ the rate at which evaporation removes it. The storages
-are real volumes and all four rates use the same volume and time units as $S_j$ and $\Delta t$.
+by $j=0,1$ respectively, write $S_j$ for stored volume, $I_j$ for the total inflow rate
+excluding direct precipitation and $Q_j$ for discharge from the reservoir. Let $P_j$ be
+the rate at which precipitation adds water directly to the pool and $E_j$ the rate at
+which evaporation removes it. The storages are real volumes. All four rates are volumetric,
+using the volume unit of $S_j$ per time unit of $\Delta t$.
 
 The **reservoir balance constraint** in the model of Yassin and coauthors is
 
