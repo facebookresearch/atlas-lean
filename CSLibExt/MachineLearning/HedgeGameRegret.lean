@@ -20,10 +20,11 @@ In Hedge dynamics on a finite cost-minimization game (`gameDynamics`), every pla
 its expected-cost vectors against the other players' current mixed strategies. For costs in
 `[-M, M]` and any positive learning rates, each player's external regret against these vectors
 after `T` rounds is at most `log nᵢ / ηᵢ + ηᵢ M² T / 2` (`externalRegret_gameDynamics_le`). For
-costs in `[-1, 1]`, `T ≥ 1` rounds and the rates `ηᵢ = √(log nᵢ / T)`, it is at most
+costs in `[-1, 1]`, `T ≥ 1` rounds and the rates `ηᵢ = √(log nᵢ / T)` for the players with
+`nᵢ ≥ 2` (a player with a single strategy may use any positive rate), it is at most
 `2 √(T log nᵢ)`, and the average over the rounds of the players' product distributions is an
-`ε`-coarse correlated equilibrium with `ε = maxᵢ 2 √(log nᵢ / T)`
-(`externalRegret_gameDynamics_le_two_sqrt_and_isCoarseCorrelatedEq`).
+`ε`-coarse correlated equilibrium with `ε = maxᵢ 2 √(log nᵢ / T)`, read as `0` when there are no
+players (`externalRegret_gameDynamics_le_two_sqrt_and_isCoarseCorrelatedEq`).
 
 ## Main results
 
@@ -34,13 +35,14 @@ costs in `[-1, 1]`, `T ≥ 1` rounds and the rates `ηᵢ = √(log nᵢ / T)`, 
 ## Implementation notes
 
 Normalizing the weights of `gameDynamics` gives the multiplicative-weights update
-`pᵗ⁺¹(a) = pᵗ(a) exp (-η Cᵗ(a)) / Zᵗ` from the uniform distribution, so the regret bound is the
-entropic mirror descent bound
+`pᵗ⁺¹(a) = pᵗ(a) exp (-η Cᵗ(a)) / Zᵗ` from the uniform distribution, so for `M > 0` the regret
+bound is the entropic mirror descent bound
 `MathlibExt.Analysis.Convex.MirrorDescentEntropy.multiplicative_weights_regret_le` for the losses
-`Cᵗ / M ∈ [-1, 1]` at rate `η M`. That bound holds for every loss sequence, so the coupling of the
-players' cost sequences through the joint profile plays no role. At the tuned rate it is
-`(3 / 2) √(T log nᵢ)`. A player with a single strategy has no regret. The equilibrium statement
-follows from these bounds by
+`Cᵗ / M ∈ [-1, 1]` at the positive rate `η M`. For `M = 0` every expected cost is `0`, so the
+regret is `0` and the bound holds directly. The mirror descent bound holds for every loss
+sequence, so the coupling of the players' cost sequences through the joint profile plays no role.
+At the tuned rate it is `(3 / 2) √(T log nᵢ)`. A player with a single strategy has no regret. The
+equilibrium statement follows from these bounds by
 `EmpiricalDeviations.isCoarseCorrelatedEq_expect_productDist_iff_externalRegret`.
 
 ## References
