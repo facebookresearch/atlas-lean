@@ -1,6 +1,6 @@
-# Polygons and quadrilaterals
+# Euclidean polygon geometry
 
-Theorems about quadrilaterals, cyclic polygons and squares erected on polygon sides.
+Metric and affine identities for quadrilaterals in Euclidean spaces, circle and square constructions, and reflection in planar polygonal rooms. The last topic allows any number of sides at least three.
 
 - [Finsler–Hadwiger theorem](finsler-hadwiger-theorem/README.md)
 - [Van Aubel's theorem](van-aubel-s-theorem/README.md)

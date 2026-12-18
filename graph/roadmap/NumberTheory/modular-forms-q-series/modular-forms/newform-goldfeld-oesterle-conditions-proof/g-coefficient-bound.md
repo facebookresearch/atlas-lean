@@ -22,9 +22,9 @@ for $\eta$, and a product of dominated series is dominated by the product of the
 
 For a normalized newform $f$ of weight $2$ and level $N$ prime to $D$, write, for $p \nmid N$,
 $1 - a_p(f) X + p X^2 = (1 - \sqrt p\, \alpha_p X)(1 - \sqrt p\, \beta_p X)$, and for $p \mid N$ put $\alpha_p = a_p(f)/\sqrt p$
-and $\beta_p = 0$. By the [Euler product, the reality of $a_p(f)$ and its bounds](weight-two-newform-euler-product-and-sign.md),
+and $\beta_p = 0$. By the [reality of $a_p(f)$ and its bounds](weight-two-newform-euler-product-and-sign.md),
 $\alpha_p$ and $\beta_p$ are complex conjugate of absolute value $1$ for $p \nmid N$, and $|\alpha_p| \le 1$ for $p \mid N$, so
-$|\alpha_p|, |\beta_p| \le 1$; by the definition of the [twist](../quadratic-twist-of-newform.md) $f \otimes \chi$ and
+$|\alpha_p|, |\beta_p| \le 1$; by the [Euler product](../l-functions-of-modular-forms/hecke-relations-and-euler-product-of-a-weight-two-newform.md) of $L(f, s)$, the definition of the [twist](../quadratic-twist-of-newform.md) $f \otimes \chi$ and
 of $L(f \otimes \lambda, s)$, $\lambda$ being completely multiplicative with $\lambda(p) = -1$, $G$ is
 $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$. This is the second half of condition (C1) of Oesterlé's form
 of Goldfeld's criterion.

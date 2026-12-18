@@ -44,6 +44,8 @@ separated according to $\tau$.
   Math. 179 (2014), arXiv:1010.2561 (version 2), Notation, p. 8 (the multiset $\mathrm{HT}_\tau(W)$ "contains $i$
   with multiplicity $\dim_{\overline{\mathbb{Q}}_l} (W \otimes_{\tau, K} \widehat{\bar K}(i))^{G_K}$. Thus for example
   $\mathrm{HT}_\tau(\epsilon_l) = \{-1\}$").
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the second convention, with weights read off as jumps for an embedding, as `GlobalTheory.Pst.IsJumpsAt`.
