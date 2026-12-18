@@ -54,6 +54,8 @@ $\widehat{\deg} \, \widetilde{P}^*(\mathcal{O}(E), \lVert \cdot \rVert)$, these 
   for $\widehat{\deg} \, \widetilde{P}^*(\mathcal{O}(E), \lVert \cdot \rVert)$
 - [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$ on hermitian line bundles on $S$
+- [The blow-up of the base points of a hermitian linear system](blow-up-of-the-base-points-of-a-linear-system.md),
+  for $\nu$, $E$ and $i$
 
 ## Sources
 
