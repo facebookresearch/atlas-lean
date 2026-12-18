@@ -14,7 +14,7 @@ When $\operatorname{vol}_n(K) > 0$, equality holds if and only if $K$ is a Eucli
 
 ## Depends on
 
-- [Support function](../../../straszewicz-s-theorem/supp-func.md)
+- [Support function](../../../exposed-and-extreme-faces/straszewicz-s-theorem/supp-func.md)
 - [Minkowski mixed volumes and Steiner's formula](minkowski-mixed-volumes-and-steiner-formula.md)
 
 ## Proof depends on

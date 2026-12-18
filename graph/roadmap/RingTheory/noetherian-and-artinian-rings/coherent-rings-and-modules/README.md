@@ -23,7 +23,7 @@ Coherence controls the relations of finitely generated submodules. For a ring, i
 
 ## Related results
 
-For the finite-presentation input to the kernel argument, see [Finite generation of the kernel of a map onto a finitely presented module](https://github.com/facebookresearch/atlas-lean/blob/7fcde7c1821a1ec7fff9c31749b392d644801751/graph/roadmap/Algebra/modules/finite-presentations-of-modules/relations-in-a-surjection-from-a-finite-module.md). For the Noetherian example, see [Finite generation and finite presentation over a Noetherian ring](https://github.com/facebookresearch/atlas-lean/blob/a993577cac6436564c2aa53455e8568cb0e31871/graph/roadmap/RingTheory/noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/finite-presentations.md). Compare Chase’s product test with the distinct statement about direct sums: [Flatness of a direct sum is tested on its summands](https://github.com/facebookresearch/atlas-lean/blob/1768ef0e0a29c734ce2f5eb7e77e7801e43bab38/graph/roadmap/RingTheory/modules/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md).
+For the Noetherian example, see [Finite generation and finite presentation over a Noetherian ring](../noetherian-modules-and-rings-basics/finite-presentations.md). Compare Chase’s product test with the distinct statement about direct sums: [Flatness of a direct sum is tested on its summands](../../modules/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md).
 
 ## Sources
 

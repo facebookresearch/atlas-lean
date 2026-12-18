@@ -15,13 +15,17 @@ Here a logic $L$ is *protoalgebraic* if it has a set $\rho(x, y)$ of formulas wi
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [The Hilbert calculus attached to a Diophantine equation](diophantine-hilbert-calculus.md)
+- [The Diophantine Hilbert calculus is consistent](diophantine-calculus-consistency.md)
+- [The Hilbert calculus attached to a one-variable identity](one-variable-identity-hilbert-calculus.md)
 
 ## Expansion
 
-*Leibniz hierarchy.* To each Diophantine equation $p \approx 0$ one effectively assigns a consistent finite Hilbert calculus whose logic $L(p)$ belongs to $\mathsf K$ iff $p \approx 0$ has an integer solution; this works for every class $\mathsf K$ containing the finitely regularly algebraizable logics and contained in the protoalgebraic logics or in the logics whose truth sets are implicitly definable (Theorem 4.8). An algorithm for membership in $\mathsf K$ would solve Hilbert's tenth problem.
+*Leibniz hierarchy.* The rule list gives an effective finite construction of $L(p)$, and Corollary 4.9 supplies consistency for every input. The remaining equivalence (Theorem 4.8) identifies integer solvability of $p\approx 0$ with each of finite regular algebraizability, protoalgebraicity, and implicit definability of truth in the reduced models of $L(p)$. The positive implication uses the finite commutative-ring axiomatization (Theorem 4.6), not just its rule list. For every class $\mathsf K$ containing the finitely regularly algebraizable logics and contained either in the protoalgebraic logics or in the logics with implicitly definable truth in reduced models, this equivalence gives $L(p)\in\mathsf K$ exactly when $p\approx 0$ has an integer solution. The hierarchy inclusions and the resulting reduction from Hilbert’s tenth problem give Theorem 4.10.
 
-*Frege hierarchy.* For a one-variable equation $\alpha \approx \beta$ in the language of a finitely based variety of finite type, a finitely algebraizable logic $L(\alpha, \beta)$ is built that is fully Fregean, and equally lies in any level of the Frege hierarchy, iff $\alpha \approx \beta$ holds in the variety (Theorem 5.2); varieties of this kind with undecidable equational theory in one variable exist, which gives the reduction.
+*Frege hierarchy.* Definition 5.1 supplies the effective finite construction of $L(\alpha,\beta)$ from a finite identity basis in a finite signature and a one-variable identity. The remaining steps are to establish finite algebraizability via the syntactic criterion of Theorem 3.2 and to establish the two directions of the classification equivalence in Theorem 5.2: validity in the variety gives full Fregeanity, and selfextensionality forces validity. Every level of the Frege hierarchy contains the fully Fregean logics and is contained in the selfextensional logics, so the equivalence applies at all four levels. Theorem 5.3 also uses consistency of the constructed calculus for every relation-algebra input, whether the identity is valid or invalid, and the undecidability of one-variable validity in the finitely based, finite-type variety of relation algebras (Tarski and Givant, Section 8.5(viii), as cited by Moraschini).
 
 ## Sources
 

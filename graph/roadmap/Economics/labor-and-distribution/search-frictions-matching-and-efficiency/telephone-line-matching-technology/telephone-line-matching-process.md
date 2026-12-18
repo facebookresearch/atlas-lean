@@ -11,7 +11,7 @@ The *contact rate* is $\alpha u\, v_0/v$, the rate at which applications reach w
 
 ## Remarks
 
-The working paper's matching rate is the rate of meetings, with no match probability: "Since this expression is the probability of any individual application encountering an open vacancy, the total number of successful meetings per unit time – that is the matching rate – is given by" $m(u, v, \alpha, \gamma) = \frac{\alpha\gamma u v}{\alpha u + \gamma v}$ (Eq. (18), typeset here from the copy). There, a firm that finishes processing an application "either enters into the match (if it is sufficiently productive) or rejects the application and waits for further calls" (Section 3). The match probability $p$ and the matching rate $m = p\, \alpha u\, v_0/v$ follow the published version, not read here; this page takes $p$ as given.
+The working paper's matching rate is the rate of meetings, with no match probability: $m(u, v, \alpha, \gamma) = \frac{\alpha\gamma u v}{\alpha u + \gamma v}$ (Eq. (18)). The match probability $p$ and the matching rate $m = p\, \alpha u\, v_0/v$ follow the published version, not read here; this page takes $p$ as given.
 
 ## Depends on
 
@@ -22,5 +22,5 @@ None: the definition is stated directly in terms of rates; it uses no other page
 None: this page is a definition and states no result to prove.
 
 ## Sources
-- M. Stevens, "New microfoundations for the aggregate matching function, with empirical and theoretical implications", working paper, Oxford University Department of Economics and Lincoln College, April 2002 (IZA seminar copy, <http://legacy.iza.org/iza/en/papers/Stevens160402.pdf>): Section 3, "The Matching Technology", for the telephone-line process, open and busy vacancies, the rates $\alpha$ and $\gamma$, the arrival rate $\alpha u/v$ at each vacancy and the flow balance (Eq. (17)). Version read.
+- M. Stevens, "New microfoundations for the aggregate matching function, with empirical and theoretical implications", working paper, Oxford University Department of Economics and Lincoln College, April 2002 (IZA seminar copy, <http://legacy.iza.org/iza/en/papers/Stevens160402.pdf>): Section 3, "The Matching Technology", for the telephone-line process, open and busy vacancies, the rates $\alpha$ and $\gamma$, the arrival rate $\alpha u/v$ at each vacancy and the flow balance (Eq. (17)) (not read; unverified).
 - M. Stevens, "New microfoundations for the aggregate matching function", *International Economic Review* 48(3):847–868, 2007, <https://doi.org/10.1111/j.1468-2354.2007.00447.x>: the published version, not read here.
