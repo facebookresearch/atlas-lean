@@ -34,10 +34,11 @@ def countableSupports (A : Type*) : Order.Ideal (Set A) where
   nonempty' := ⟨∅, countable_empty⟩
   directed' := fun D h E k => ⟨D ∪ E, h.union k, subset_union_left, subset_union_right⟩
 
-/-- **The Boolean sigma-product is countably compact and has the cube as its compactification.**
-For the ideal of countable coordinate sets, the subspace of countably supported Boolean
-functions is countably compact. Its canonical comparison to the full cube is a homeomorphism
-and takes the original points to their original bit functions.
+/-- **The Boolean sigma-product is countably compact and has the cube as its Stone–Čech
+compactification.** For the ideal of countable coordinate sets, the subspace of countably
+supported Boolean functions is countably compact. The canonical map from its Stone–Čech
+compactification to the full cube, extending the inclusion, is a homeomorphism and sends
+the image of each point under the unit map to that point's bit function.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
