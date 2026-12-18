@@ -13,6 +13,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSumStirling
 public import MathlibExt.Combinatorics.Enumerative.Hypersequence
+public import MathlibExt.NumberTheory.HyperLeonardo
 public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Sum
@@ -21,6 +22,8 @@ import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSmallCases
 import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSumRecurrences
 import MathlibExt.Combinatorics.Enumerative.HypersequenceAbelSummation
+import MathlibExt.Combinatorics.Enumerative.HypersequenceBinomial
+import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
 
 /-!
 # Recurrence and closed forms for power-weighted sums of hypersequences
@@ -32,6 +35,11 @@ Stirling numbers of the second kind. For the Fibonacci sequence, the power-weigh
 sum through any natural cutoff equals the difference of two shifted Fibonacci sums, one
 at the cutoff and one at zero. The proof telescopes in the binomial order using the shift
 identity and the Fibonacci recurrence.
+
+The hyperfibonacci numbers are the hypersequences of the Fibonacci numbers $F_k$. With their
+closed form and the binomial formulas for hypersequences, this gives, for $r \ge 1$ and every
+natural number $n$, two ways of writing $F_{n+2r}$ as a binomially weighted sum of
+$F_0, \dots, F_n$ plus a binomially weighted sum of $F_2, F_4, \dots, F_{2r}$.
 
 ## References
 
@@ -50,6 +58,54 @@ identity and the Fibonacci recurrence.
 namespace MetaMathlibExt
 
 open Finset
+
+/-- **Hyperfibonacci numbers are the hypersequences of the Fibonacci numbers.** Let $F_k$ denote
+the $k$th Fibonacci number. For all natural numbers $r$ and $n$, the hyperfibonacci number
+$F^{(r)}_n$ equals the $r$th hypersequence of the Fibonacci sequence at $n$, that is,
+$F^{(r)}_n = a^{(r)}_n$ for $a_k = F_k$, where $a^{(0)}_n = a_n$ and
+$a^{(r+1)}_n = \sum_{k=0}^{n} a^{(r)}_k$.
+
+Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
+INTEGERS 24 (2024), Article A70, Example 3 (hyperfibonacci numbers). -/
+public theorem hyperFibonacci_eq_hypersequence (r n : ℕ) :
+    hyperFibonacci r n = hypersequence Nat.fib r n := by
+  induction r generalizing n with
+  | zero => rfl
+  | succ r ih => simp [hyperFibonacci, hypersequence, ih]
+
+/-- **Fibonacci numbers as binomially weighted sums.** Let $F_k$ denote the $k$th Fibonacci
+number. For every natural number $r \ge 1$ and every natural number $n$,
+$$F_{n+2r} = \sum_{k=0}^{n} \binom{n + r - 1 - k}{r - 1} F_k +
+\sum_{k=0}^{r-1} \binom{n + k - 1}{k} F_{2(r-k)}$$
+and
+$$F_{n+2r} = \sum_{k=0}^{n} \binom{r + k - 1}{k} F_{n-k} +
+\sum_{k=0}^{r-1} \binom{n + k - 1}{k} F_{2(r-k)}.$$
+
+Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
+INTEGERS 24 (2024), Article A70, Corollary 1 (`integers-2024-A70-cor-1`). -/
+public theorem fib_add_two_mul_eq_sum_choose {r : ℕ} (hr : 1 ≤ r) (n : ℕ) :
+    Nat.fib (n + 2 * r) = ∑ k ∈ range (n + 1), (n + r - 1 - k).choose (r - 1) * Nat.fib k +
+        ∑ k ∈ range r, (n + k - 1).choose k * Nat.fib (2 * (r - k)) ∧
+      Nat.fib (n + 2 * r) = ∑ k ∈ range (n + 1), (r + k - 1).choose k * Nat.fib (n - k) +
+        ∑ k ∈ range r, (n + k - 1).choose k * Nat.fib (2 * (r - k)) := by
+  have hshift : Nat.fib (n + 2 * r) = hypersequence Nat.fib r n +
+      ∑ k ∈ range r, (n + k - 1).choose k * Nat.fib (2 * (r - k)) := by
+    have h := hyperFibonacci_eq_fib_sub_sum r n
+    rw [hyperFibonacci_eq_hypersequence, eq_sub_iff_add_eq] at h
+    exact_mod_cast h.symm
+  have hcast (s m : ℕ) : hypersequence (fun k ↦ (Nat.fib k : ℂ)) s m =
+      ((hypersequence Nat.fib s m : ℕ) : ℂ) := by
+    induction s generalizing m with
+    | zero => rfl
+    | succ s ih => simp only [hypersequence_succ, Nat.cast_sum, ih]
+  obtain ⟨h₁, h₂⟩ := hypersequence_eq_sum_choose (fun k ↦ (Nat.fib k : ℂ)) hr n
+  rw [hcast] at h₁ h₂
+  rw [hshift]
+  constructor
+  · congr 1
+    exact_mod_cast h₁
+  · congr 1
+    exact_mod_cast h₂
 
 /-- **Recurrence for power-weighted sums of hypersequences.** Let $a$ be a sequence of complex
 numbers, let $a^{(r)}_k$ denote its hypersequence of generation $r$, and for natural numbers
