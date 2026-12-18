@@ -112,7 +112,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Discrete Jordan Separation False](part-17/discrete-jordan-separation-false/README.md)
 - [Discrete Jordan Separation Variant](part-17/discrete-jordan-separation-variant/README.md)
 - [Ehrenfest Urn](part-17/ehrenfest-urn/README.md)
-- [Empirical Bernoulli KL](part-17/empirical-bernoulli-kl/README.md)
 - [Eulerian Hitting Time](part-17/eulerian-hitting-time/README.md)
 - [Even Batch Span Folded Inventory](part-17/even-batch-span-folded-inventory/README.md)
 - [Event Budget Schedule](part-17/event-budget-schedule/README.md)
