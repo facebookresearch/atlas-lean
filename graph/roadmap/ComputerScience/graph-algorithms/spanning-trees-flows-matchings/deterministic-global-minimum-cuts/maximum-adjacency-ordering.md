@@ -1,11 +1,16 @@
 # Maximum adjacency orderings
 
-Let $f$ be a symmetric set function on a finite set $V$ with $|V| \ge 2$ (for a weighted graph, $f(X) = w(\delta(X))$). An ordering $v_1, \dots, v_n$ of $V$ is a **maximum adjacency (MA) ordering** of a weighted graph if each $v_{i+1}$ maximizes the total weight of edges to $\{v_1, \dots, v_i\}$ among the remaining vertices; for a general symmetric submodular $f$, $v_{i+1}$ minimizes $f(\{v_1, \dots, v_i\} \cup \{v\}) - f(\{v\})$. The last two vertices $(v_{n-1}, v_n)$ form a **pendent pair**.
+Let $V$ be a finite set with $n + 2$ elements, $n \ge 0$, and $f$ a real set function on $V$ that is symmetric, $f(S) = f(V \setminus S)$ for every $S \subseteq V$, and [submodular](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md). An ordering $v_1, \dots, v_{n+2}$ of $V$ is a **maximum adjacency (MA) ordering** with **pendent pair** $(u, w)$ if $(u, w) = (v_{n+1}, v_{n+2})$, its last two vertices in that order, and for all $i \le j$, with $P_i = \{v_1, \dots, v_{i-1}\}$,
 
-## Depends on
+$$
+f(P_i \cup \{v_i\}) - f(\{v_i\}) \le f(P_i \cup \{v_j\}) - f(\{v_j\}),
+$$
 
-- [Minimum cut size](../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
-- [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+that is, each $v_i$ minimizes $f(P_i \cup \{v\}) - f(\{v\})$ among the vertices $v = v_i, \dots, v_{n+2}$ not yet ordered. At the first step all these scores are $0$, so the first vertex is arbitrary, and ties are allowed.
+
+## Related topics
+
+- [Maximum adjacency equals maximum prefix weight for graph cuts](is-maximum-adjacency-ordering-cut-capaci.md): for a weighted graph, with symmetric nonnegative weights and $f$ the cut capacity $f(X) = w(\delta(X))$, the MA orderings are those in which each $v_i$ maximizes the total weight of edges to $P_i$ among the remaining vertices.
 
 ## Sources
 
