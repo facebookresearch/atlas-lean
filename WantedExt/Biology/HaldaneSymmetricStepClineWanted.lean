@@ -19,8 +19,9 @@ Selection that favours an allele with coefficient `s` on one side of a sharp bou
 disfavours it with coefficient `s` on the other, balanced against migration with displacement
 variance `m`, maintains an equilibrium cline: a frequency profile that rises from `0` far on the
 disfavoured side to `1` far on the favoured side. Haldane found it in closed form, through
-`Real.tanh` and `Real.artanh`, with frequency `1 / 2` on the boundary and slope `√(s / (3m))`
-there. The statement below takes the profile as a function `p : ℝ → ℝ` given by its defining
+`Real.tanh` and `Real.artanh`, with frequency `1 / 2` on the boundary (*The theory of a cline*,
+pp. 282–283, his (4)–(6)), and Felsenstein derives its slope `√(s / (3m))` there (§IV.11,
+(IV-71)). The statement below takes the profile as a function `p : ℝ → ℝ` given by its defining
 equations and states each condition of a cline with Mathlib's `deriv` and `Filter.Tendsto`.
 -/
 
@@ -48,10 +49,15 @@ for $x > 0$, and $p(x) = 1 - p(-x)$ for $x < 0$. Then $p$ is a cline:
 
 Its slope at the center is $p'(0) = (s/(3m))^{1/2}$.
 
-Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (§IV.11, pp. 204–207, (IV-61) and
-(IV-63)–(IV-71))][felsenstein2019teg], for the equation, the cline for $x > 0$ with its reflection
-for $x < 0$, and the slope at the center; [J. B. S. Haldane, *The theory of a cline*
-(pp. 278 and 280)][haldane1948cline], for the conditions that define a cline. -/
+Source: [J. B. S. Haldane, *The theory of a cline* ("Theory of a cline in the absence of
+interbreeding", pp. 282–283, (4)–(6), and pp. 278 and 280)][haldane1948cline], for the equation,
+the cline on both sides of the boundary and the conditions that define a cline; [J. Felsenstein,
+*Theoretical Evolutionary Genetics* (§IV.11, pp. 204–207, (IV-61) and
+(IV-63)–(IV-71))][felsenstein2019teg], for the equation in this form, the cline for $x > 0$ with its
+reflection for $x < 0$, and the slope at the center. Haldane's $K$ and $k$ are both $s$ here. His
+(4) measures length in units of the displacement's standard deviation across the boundary, and in
+(6) he writes $m^2$ for the expected squared migration distance, the displacement across the
+boundary having variance $m^2/2$, so his $m^2$ is $2m$ here. -/
 theorem_wanted haldane_symmetric_step_cline (s m : ℝ) (hs : 0 < s) (hm : 0 < m) (p : ℝ → ℝ)
     (hp0 : p 0 = 1 / 2)
     (hpos : ∀ x, 0 < x →
