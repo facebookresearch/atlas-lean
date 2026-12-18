@@ -110,7 +110,8 @@ private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
     have hw : spaced a b = u ++ v := by simp [u, v, List.append_assoc]
     have hne : u ≠ v := by
       intro he
-      have ha := eq_padding_of_eq (b := 1) (u := []) (v := List.replicate b false) he
+      have ha := eq_padding_of_eq Bool.false_ne_true (b := 1) (u := [])
+        (v := List.replicate b false) he
       have hl := congrArg List.length he
       simp [u, v] at hl
       omega
@@ -122,7 +123,8 @@ private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
     have hw : spaced a b = u ++ v := by simp [u, v, List.append_assoc]
     have hne : u ≠ v := by
       intro he
-      have ha := eq_padding_of_eq (b := 0) (u := [false]) (v := List.replicate b false) he
+      have ha := eq_padding_of_eq Bool.false_ne_true (b := 0) (u := [false])
+        (v := List.replicate b false) he
       have hl := congrArg List.length he
       simp [u, v] at hl
       omega

@@ -428,18 +428,19 @@ theorem length_eq_one_of_replicate {f n : ℕ} {c : Bool}
 abbrev pad (a : ℕ) (middle : List Bool) (b : ℕ) : List Bool :=
   List.replicate a false ++ middle ++ List.replicate b false
 
-/-- The number of leading zeros before the first `1` is determined by the word: if
-`0^a 1 u = 0^b 1 v`, then `a = b`. -/
-theorem eq_padding_of_eq {a b : ℕ} {u v : List Bool}
-    (h : List.replicate a false ++ (true :: u) = List.replicate b false ++ (true :: v)) :
+/-- The number of padding symbols before the first delimiter is determined by the word: for
+symbols `p ≠ d` of any type and lists `u`, `v`, if `a` copies of `p` followed by `d :: u` equal
+`b` copies of `p` followed by `d :: v`, then `a = b`. -/
+theorem eq_padding_of_eq {α : Type*} {p d : α} (hpd : p ≠ d) {a b : ℕ} {u v : List α}
+    (h : List.replicate a p ++ (d :: u) = List.replicate b p ++ (d :: v)) :
     a = b := by
-  have less_impossible {i j : ℕ} {x y : List Bool} (hij : i < j)
-      (he : List.replicate i false ++ (true :: x) = List.replicate j false ++ (true :: y)) :
+  have less_impossible {i j : ℕ} {x y : List α} (hij : i < j)
+      (he : List.replicate i p ++ (d :: x) = List.replicate j p ++ (d :: y)) :
       False := by
-    have hget := congrArg (fun l : List Bool => l[i]?) he
+    have hget := congrArg (fun l : List α => l[i]?) he
     rw [List.getElem?_append_right (by simp),
       List.getElem?_append_left (by simpa using hij)] at hget
-    simp [hij] at hget
+    simp [hij, hpd.symm] at hget
   rcases lt_trichotomy a b with hlt | he | hgt
   · exact (less_impossible hlt h).elim
   · exact he
@@ -868,7 +869,8 @@ private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
     have hw : spaced a b = u ++ v := by simp [u, v, List.append_assoc]
     have hne : u ≠ v := by
       intro he
-      have ha := eq_padding_of_eq (b := 1) (u := []) (v := List.replicate b false) he
+      have ha := eq_padding_of_eq Bool.false_ne_true (b := 1) (u := [])
+        (v := List.replicate b false) he
       have hl := congrArg List.length he
       simp [u, v] at hl
       omega
@@ -883,7 +885,8 @@ private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
     have hw : spaced a b = u ++ v := by simp [u, v, List.append_assoc]
     have hne : u ≠ v := by
       intro he
-      have ha := eq_padding_of_eq (b := 0) (u := [false]) (v := List.replicate b false) he
+      have ha := eq_padding_of_eq Bool.false_ne_true (b := 0) (u := [false])
+        (v := List.replicate b false) he
       have hl := congrArg List.length he
       simp [u, v] at hl
       omega
@@ -1024,7 +1027,7 @@ private theorem twice_card_padded_le (n : ℕ) (s t : Finset ℕ) (u v : List Bo
   have hinj : Function.Injective w := by
     have same {a b : ℕ} {z : List Bool}
         (h : placed n (true :: z) a = placed n (true :: z) b) : a = b := by
-      apply eq_padding_of_eq
+      apply eq_padding_of_eq Bool.false_ne_true
         (u := z ++ List.replicate (n - (true :: z).length - a) false)
         (v := z ++ List.replicate (n - (true :: z).length - b) false)
       simpa only [placed, pad, List.append_assoc, List.cons_append] using h
