@@ -12,7 +12,7 @@ import MathlibExt.NumberTheory.IntegralWeierstrassPointNegativeValuationPair
 
 open MetaMathlibExt
 
-example {K : Type*} [Field K] (W : WeierstrassCurve.Affine K) [W.IsElliptic]
+example {K : Type*} [Field K] (W : WeierstrassCurve.Affine K)
     (v : AddValuation K (WithTop ℤ)) (h₁ : 0 ≤ v W.a₁) (h₂ : 0 ≤ v W.a₂)
     (h₃ : 0 ≤ v W.a₃) (h₄ : 0 ≤ v W.a₄) (h₆ : 0 ≤ v W.a₆)
     (x y : K) (h : W.Equation x y) (hx : 0 ≤ v x) : 0 ≤ v y := by
