@@ -5,3 +5,4 @@
 - [Hall–Hayman–Weitsman bound on capacity and asymmetry](convex-asymmetric-capacity-bound-holds.md)
 - [Inhomogeneous Sobolev capacity: balls and points](inhomogeneous-sobolev-capacity-balls-and-points/README.md)
 - [Capacity and zero Sobolev boundary values](capacity-and-zero-sobolev-boundary-values/README.md)
+- [Sobolev order and traces modulo capacity zero](sobolev-order-and-traces/README.md)
