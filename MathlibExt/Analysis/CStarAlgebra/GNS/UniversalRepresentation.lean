@@ -123,14 +123,6 @@ theorem universalStateGNSRepresentation_apply (a : A) (x : UniversalStateGNSpace
 /-- Let `A` be a possibly nonunital complex C*-algebra. Its normalized states are positive
 complex-linear functionals whose associated continuous linear functional has operator norm one.
 
-The universal representation keeps the coefficient contraction estimate. -/
-theorem norm_universalStateGNSRepresentation_le (a : A) :
-    ‖universalStateGNSRepresentation A a‖ ≤ ‖a‖ :=
-  NonUnitalStarAlgHom.norm_apply_le (universalStateGNSRepresentation A) a
-
-/-- Let `A` be a possibly nonunital complex C*-algebra. Its normalized states are positive
-complex-linear functionals whose associated continuous linear functional has operator norm one.
-
 The nonunital cyclic vector for each normalized state. -/
 def universalStateCyclicVector (s : NormalizedStateIndex A) : StateGNSpace A s :=
   PositiveLinearMap.nonunitalGNSVector s.1 s.2

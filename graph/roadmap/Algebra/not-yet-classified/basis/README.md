@@ -11,7 +11,7 @@
 - [Pbw Coordinates comp ordered Word Linear](pbw-coordinates-comp-ordered-word-linear.md)
 - [Ordered Word Equiv](ordered-word-equiv.md)
 - [Ordered Basis](ordered-basis.md)
-- [Free of basis](free-of-basis.md)
+- [A module with a basis is free](free-of-basis.md)
 - [Free of free](free-of-free.md)
 - [Degree One Projection](degree-one-projection.md)
 - [Ι injective of basis](injective-of-basis.md)

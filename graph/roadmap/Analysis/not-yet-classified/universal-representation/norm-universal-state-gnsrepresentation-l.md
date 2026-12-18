@@ -1,6 +1,5 @@
-# Norm universal State GNSRepresentation le
+# Non-unital star algebra homomorphisms of complex C*-algebras are contractive
 
-Let `A` be a possibly nonunital complex C*-algebra. Its normalized states are positive
-complex-linear functionals whose associated continuous linear functional has operator norm one.
+Let $A$ and $B$ be possibly non-unital complex $C^*$-algebras, and let $\varphi : A \to B$ be a non-unital $*$-algebra homomorphism. Then for every $a \in A$,
 
-The universal representation keeps the coefficient contraction estimate.
+$$\|\varphi(a)\| \le \|a\|.$$
