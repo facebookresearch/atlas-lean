@@ -28,7 +28,8 @@ example (α β γ : ℝ) :
     obtain ⟨h1, h2, h3⟩ := sin_angle_pos hpq hr
     have pos : ∀ {θ : ℝ}, 0 < sin θ → 0 ≤ θ → 0 < θ := fun hs h0 =>
       lt_of_le_of_ne h0 fun h => by rw [← h, sin_zero] at hs; exact lt_irrefl _ hs
-    exact ⟨pos h1 (angle_nonneg _ _ _), pos h2 (angle_nonneg _ _ _), pos h3 (angle_nonneg _ _ _),
+    exact ⟨pos h1 (Real.arccos_nonneg _), pos h2 (Real.arccos_nonneg _),
+      pos h3 (Real.arccos_nonneg _),
       angle_add_angle_add_angle_lt_pi hpq hr⟩
   · rintro ⟨hα, hβ, hγ, hs⟩
     exact exists_angle_eq_of_add_lt_pi hα hβ hγ hs

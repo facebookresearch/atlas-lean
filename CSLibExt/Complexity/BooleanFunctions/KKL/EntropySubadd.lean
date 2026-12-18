@@ -97,6 +97,13 @@ theorem esd_eq_zero_of_expect_zero {ν : E → Bool → ℝ} (hpos : esd_PosWeig
   · exact absurd h (hwpos ω).ne'
   · exact h
 
+/-- For `0 < c`, `0 ≤ a` and `0 < M`, `c a log (c a / (c M)) = c a (log a - log M)`. -/
+private theorem esd_mul_log_div_mul_left (c a M : ℝ) (hc : 0 < c) (ha : 0 ≤ a) (hM : 0 < M) :
+    c * a * Real.log (c*a/(c*M)) = c * a * (Real.log a - Real.log M) := by
+  rcases eq_or_lt_of_le ha with h | h
+  · rw [← h]; ring
+  · rw [mul_div_mul_left a M hc.ne', Real.log_div h.ne' hM.ne']
+
 theorem esd_dpi_fiber (c0 c1 a0 a1 M0 M1 : ℝ) (hc0 : 0 < c0) (hc1 : 0 < c1)
     (ha0 : 0 ≤ a0) (ha1 : 0 ≤ a1) (hM0 : 0 < M0) (hM1 : 0 < M1) :
     (c0*a0+c1*a1) * (Real.log (c0*a0+c1*a1) - Real.log (c0*M0+c1*M1))
@@ -110,15 +117,8 @@ theorem esd_dpi_fiber (c0 c1 a0 a1 M0 M1 : ℝ) (hc0 : 0 < c0) (hc1 : 0 < c1)
       (by intro ε _; cases ε <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> positivity)
       (by intro ε _; cases ε <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> positivity)
     simp only [Fintype.sum_bool, Bool.false_eq_true, ite_false, ite_true] at hLS
-    have e2 : c0 * a0 * Real.log (c0*a0/(c0*M0)) = c0 * a0 * (Real.log a0 - Real.log M0) := by
-      rcases eq_or_lt_of_le ha0 with h | h
-      · rw [← h]; ring
-      · rw [show c0*a0/(c0*M0) = a0/M0 by field_simp, Real.log_div h.ne' hM0.ne']
-    have e3 : c1 * a1 * Real.log (c1*a1/(c1*M1)) = c1 * a1 * (Real.log a1 - Real.log M1) := by
-      rcases eq_or_lt_of_le ha1 with h | h
-      · rw [← h]; ring
-      · rw [show c1*a1/(c1*M1) = a1/M1 by field_simp, Real.log_div h.ne' hM1.ne']
-    rw [e2, e3] at hLS
+    rw [esd_mul_log_div_mul_left c0 a0 M0 hc0 ha0 hM0,
+      esd_mul_log_div_mul_left c1 a1 M1 hc1 ha1 hM1] at hLS
     have e1' : (c1*a1+c0*a0) * Real.log ((c1*a1+c0*a0)/(c1*M1+c0*M0))
         = (c0*a0+c1*a1) * (Real.log (c0*a0+c1*a1) - Real.log (c0*M0+c1*M1)) := by
       rw [show c1*a1+c0*a0 = c0*a0+c1*a1 by ring, show c1*M1+c0*M0 = c0*M0+c1*M1 by ring,
@@ -142,6 +142,18 @@ theorem esd_Phi_scale (p x : ℝ) (hp : 0 < p) (hx : 0 ≤ x) :
   · rw [← h]; simp
   · rw [Real.log_mul hp.ne' h.ne']; ring
 
+/-- For a probability weight `μ`, `0 < q` and nonnegative `g`, the expectation of
+  `q Φ(g) - Φ(q g)` is `q Φ(𝔼 g) - Φ(q 𝔼 g)`: both equal `-q 𝔼[g] log q` by `esd_Phi_scale`. -/
+private theorem esd_expect_scale {μ : E → Bool → ℝ} (hprob : OSSS.IsProbWeight μ) {q : ℝ}
+    (hq : 0 < q) {g : ConfigSpace E → ℝ} (hg : ∀ ω, 0 ≤ g ω) :
+    OSSS.expect μ (fun ω => q * esd_Phi (g ω) - esd_Phi (q * g ω))
+      = q * esd_Phi (OSSS.expect μ g) - esd_Phi (q * OSSS.expect μ g) := by
+  rw [show (fun ω => q * esd_Phi (g ω) - esd_Phi (q * g ω))
+      = (fun ω => (-(q * Real.log q)) * g ω) from by
+        funext ω; rw [esd_Phi_scale q (g ω) hq (hg ω)]; ring]
+  rw [OSSS.expect_const_mul, esd_Phi_scale q (OSSS.expect μ g) hq (OSSS.expect_nonneg hprob hg)]
+  ring
+
 /-- Data-processing inequality for entropy under a two-point mixture: for nonnegative `g₀, g₁`, `p
   Φ(𝔼 g₁) + (1-p) Φ(𝔼 g₀) - Φ(p 𝔼 g₁ + (1-p) 𝔼 g₀) ≤ 𝔼[p Φ(g₁) + (1-p) Φ(g₀) - Φ(p g₁ + (1-p)
   g₀)]`. -/
@@ -158,28 +170,14 @@ theorem esd_dpi {μ : E → Bool → ℝ} (hpos : esd_PosWeight μ)
   · have hg0z : ∀ ω, g0 ω = 0 :=
       esd_eq_zero_of_expect_zero hpos hg0 hM0z.symm
     rw [← hM0z]
-    simp only [esd_Phi_zero, mul_zero, add_zero]
-    rw [esd_Phi_scale p (OSSS.expect μ g1) hp0 hM1nn]
-    rw [show (fun ω => p * esd_Phi (g1 ω) + (1-p) * esd_Phi (g0 ω)
-        - esd_Phi (p * g1 ω + (1-p) * g0 ω))
-        = (fun ω => (-(p * Real.log p)) * g1 ω) from by
-          funext ω; rw [hg0z ω]; simp only [esd_Phi_zero, mul_zero, add_zero]
-          rw [esd_Phi_scale p (g1 ω) hp0 (hg1 ω)]; ring]
-    rw [OSSS.expect_const_mul]
-    apply le_of_eq; ring
+    simp only [hg0z, esd_Phi_zero, mul_zero, add_zero]
+    exact (esd_expect_scale hprob hp0 hg1).ge
   rcases eq_or_lt_of_le hM1nn with hM1z | hM1pos
   · have hg1z : ∀ ω, g1 ω = 0 :=
       esd_eq_zero_of_expect_zero hpos hg1 hM1z.symm
     rw [← hM1z]
-    simp only [esd_Phi_zero, mul_zero, zero_add]
-    rw [esd_Phi_scale (1-p) (OSSS.expect μ g0) (by linarith) hM0nn]
-    rw [show (fun ω => p * esd_Phi (g1 ω) + (1-p) * esd_Phi (g0 ω)
-        - esd_Phi (p * g1 ω + (1-p) * g0 ω))
-        = (fun ω => (-((1-p) * Real.log (1-p))) * g0 ω) from by
-          funext ω; rw [hg1z ω]; simp only [esd_Phi_zero, mul_zero, zero_add]
-          rw [esd_Phi_scale (1-p) (g0 ω) (by linarith) (hg0 ω)]; ring]
-    rw [OSSS.expect_const_mul]
-    apply le_of_eq; ring
+    simp only [hg1z, esd_Phi_zero, mul_zero, zero_add]
+    exact (esd_expect_scale hprob (by linarith) hg0).ge
   set M0 := OSSS.expect μ g0 with hM0d
   set M1 := OSSS.expect μ g1 with hM1d
   set c0 := 1 - p with hc0d
@@ -228,33 +226,19 @@ theorem esd_dpi {μ : E → Bool → ℝ} (hpos : esd_PosWeight μ)
 
 theorem esd_setOpen_succ_cons {n : ℕ} (e' : Fin n) (b : Bool) (ω' : Fin n → Bool) :
     StatMech.setOpen (Fin.succ e') (Fin.cons b ω') = Fin.cons b (StatMech.setOpen e' ω') := by
-  unfold StatMech.setOpen; funext j; refine Fin.cases ?_ ?_ j
-  · simp [Function.update_of_ne (Fin.succ_ne_zero e').symm]
-  · intro i; by_cases hi : i = e'
-    · subst hi; simp [Function.update_self]
-    · rw [Function.update_of_ne (by exact fun h => hi (Fin.succ_injective n h)),
-          Fin.cons_succ, Fin.cons_succ, Function.update_of_ne hi]
+  unfold StatMech.setOpen; exact (Fin.cons_update (α := fun _ => Bool) b ω' e' true).symm
 
 theorem esd_setClosed_succ_cons {n : ℕ} (e' : Fin n) (b : Bool) (ω' : Fin n → Bool) :
     StatMech.setClosed (Fin.succ e') (Fin.cons b ω') = Fin.cons b (StatMech.setClosed e' ω') := by
-  unfold StatMech.setClosed; funext j; refine Fin.cases ?_ ?_ j
-  · simp [Function.update_of_ne (Fin.succ_ne_zero e').symm]
-  · intro i; by_cases hi : i = e'
-    · subst hi; simp [Function.update_self]
-    · rw [Function.update_of_ne (by exact fun h => hi (Fin.succ_injective n h)),
-          Fin.cons_succ, Fin.cons_succ, Function.update_of_ne hi]
+  unfold StatMech.setClosed; exact (Fin.cons_update (α := fun _ => Bool) b ω' e' false).symm
 
 theorem esd_setOpen_zero_cons {n : ℕ} (b : Bool) (ω' : Fin n → Bool) :
     StatMech.setOpen 0 (Fin.cons b ω') = Fin.cons true ω' := by
-  unfold StatMech.setOpen; funext j; refine Fin.cases ?_ ?_ j
-  · simp
-  · intro i; rw [Function.update_of_ne (Fin.succ_ne_zero i), Fin.cons_succ, Fin.cons_succ]
+  unfold StatMech.setOpen; exact Fin.update_cons_zero (α := fun _ => Bool) b ω' true
 
 theorem esd_setClosed_zero_cons {n : ℕ} (b : Bool) (ω' : Fin n → Bool) :
     StatMech.setClosed 0 (Fin.cons b ω') = Fin.cons false ω' := by
-  unfold StatMech.setClosed; funext j; refine Fin.cases ?_ ?_ j
-  · simp
-  · intro i; rw [Function.update_of_ne (Fin.succ_ne_zero i), Fin.cons_succ, Fin.cons_succ]
+  unfold StatMech.setClosed; exact Fin.update_cons_zero (α := fun _ => Bool) b ω' false
 
 theorem esd_entCoord_succ_cons {n : ℕ} (p : ℝ) (g : (Fin (n + 1) → Bool) → ℝ)
     (e' : Fin n) (b : Bool) (ω' : Fin n → Bool) :

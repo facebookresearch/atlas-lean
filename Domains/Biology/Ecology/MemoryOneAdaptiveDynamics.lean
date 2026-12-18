@@ -224,10 +224,12 @@ theorem adaptiveDynamics_eq_div {R S T P : ℝ} {q : Fin 4 → ℝ} (hq : IsInte
   set u := Function.update q k
   have hN : HasDerivAt (fun y => payoffNumerator R S T P q (u y))
       ((numeratorQ R S T P q *ᵥ q) k + numeratorC R S T P q k) (q k) :=
-    hasDerivAt_quadraticForm_update (numeratorQ_isSymm _ _ _ _ _) _ _ q k
+    hasDerivAt_quadraticForm_update
+      (IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl) _ _ q k
   have hD : HasDerivAt (fun y => payoffDenominator q (u y))
       ((denominatorQ q *ᵥ q) k + denominatorC q k) (q k) :=
-    hasDerivAt_quadraticForm_update (denominatorQ_isSymm _) _ _ q k
+    hasDerivAt_quadraticForm_update
+      (IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl) _ _ q k
   have huq : u (q k) = q := Function.update_eq_self k q
   have hD0 : payoffDenominator q (u (q k)) ≠ 0 := by
     rw [huq]

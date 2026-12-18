@@ -89,7 +89,7 @@ lemma ons_decEdgeMicroDarts_edges
   rfl
 
 lemma ons_decEdgeMicroDarts_sum_exponentX_external
-    (L : ℕ) [Fact (2 < L)] (d e : ons_Dart L)
+    (L : ℕ) (d e : ons_Dart L)
     (hrev : e = ons_dartRev L d) :
     ((ons_decEdgeMicroDarts L d e).map
       (fun a => ons_dirExponentX a.2)).sum =
@@ -101,7 +101,7 @@ lemma ons_decEdgeMicroDarts_sum_exponentX_external
       ons_dartRev, ons_dirExponentX]
 
 lemma ons_decEdgeMicroDarts_sum_exponentY_external
-    (L : ℕ) [Fact (2 < L)] (d e : ons_Dart L)
+    (L : ℕ) (d e : ons_Dart L)
     (hrev : e = ons_dartRev L d) :
     ((ons_decEdgeMicroDarts L d e).map
       (fun a => ons_dirExponentY a.2)).sum =
@@ -113,7 +113,7 @@ lemma ons_decEdgeMicroDarts_sum_exponentY_external
       ons_dartRev, ons_dirExponentY]
 
 lemma ons_decEdgeMicroDarts_sum_exponentX_internal
-    (L : ℕ) [Fact (2 < L)] (d e : ons_Dart L)
+    (L : ℕ) (d e : ons_Dart L)
     (hint : ons_decInternalAdj d e) :
     ((ons_decEdgeMicroDarts L d e).map
       (fun a => ons_dirExponentX a.2)).sum =
@@ -128,7 +128,7 @@ lemma ons_decEdgeMicroDarts_sum_exponentX_internal
       ons_dirExponentX] at hint ⊢
 
 lemma ons_decEdgeMicroDarts_sum_exponentY_internal
-    (L : ℕ) [Fact (2 < L)] (d e : ons_Dart L)
+    (L : ℕ) (d e : ons_Dart L)
     (hint : ons_decInternalAdj d e) :
     ((ons_decEdgeMicroDarts L d e).map
       (fun a => ons_dirExponentY a.2)).sum =
@@ -312,7 +312,7 @@ lemma ons_decExpandedDartList_edges
         (fun t => (ons_decEdgeRoute L u w huw).edges ++ t) ih
 
 lemma ons_decEdgeMicroDarts_isChain
-    (L : ℕ) [Fact (2 < L)] (d e : ons_Dart L)
+    (L : ℕ) (d e : ons_Dart L)
     (_hde : (ons_decGraph L).Adj d e) :
     List.IsChain
       (fun a b : ons_Dart (8 * L) =>

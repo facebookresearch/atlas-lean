@@ -56,7 +56,7 @@ noncomputable def principalRayIdealMap (m : Modulus K) :
     rayElements m →* coprimeFractionalIdeals m :=
   ((toPrincipalIdeal (𝓞 K) K).domRestrict (rayElements m)).codRestrict
     (coprimeFractionalIdeals m)
-    (fun x => (mem_rayElements_iff m _).mp x.property)
+    (fun x => Subgroup.mem_comap.mp x.property)
 
 /-- **Value of the principal ray ideal map.** Let $\mathfrak m$ be a modulus of a number field
 $K$ with ring of integers $\mathcal O_K$. For every ray element $x \in K^\times$ for

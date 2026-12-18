@@ -104,8 +104,7 @@ private theorem finrank_algebraMapRange_eq :
   simp only [Cardinal.lift_id] at h
   exact congrArg Cardinal.toNat h.symm
 
-private theorem finrank_frobeniusSubfield_eq [FiniteDimensional E M]
-    [FiniteDimensional (frobeniusSubfield E p) E] :
+private theorem finrank_frobeniusSubfield_eq [FiniteDimensional E M] :
     Module.finrank (frobeniusSubfield M p) M = Module.finrank (frobeniusSubfield E p) E := by
   set Mp : Subfield M := frobeniusSubfield M p with hMp
   set Ep' : Subfield M := frobeniusSubfieldImageInM (E := E) (M := M) p with hEp'
@@ -318,11 +317,6 @@ public theorem finrank_frobeniusSubfield_eq_of_transcendental {K M : Type*} [Fie
   show Module.finrank (frobeniusSubfield M p) M = p
   haveI : ExpChar (↥(IntermediateField.adjoin K ({t} : Set M))) p :=
     expChar_of_injective_algebraMap (algebraMap K _).injective p
-  haveI : FiniteDimensional
-      (frobeniusSubfield (↥(IntermediateField.adjoin K ({t} : Set M))) p)
-      (↥(IntermediateField.adjoin K ({t} : Set M))) :=
-    FiniteDimensional.of_finrank_pos (by
-      rw [finrank_frobeniusSubfield_adjoin_transcendental p htr]; exact hp.out.pos)
   rw [finrank_frobeniusSubfield_eq (E := ↥(IntermediateField.adjoin K ({t} : Set M))) p,
     finrank_frobeniusSubfield_adjoin_transcendental p htr]
 

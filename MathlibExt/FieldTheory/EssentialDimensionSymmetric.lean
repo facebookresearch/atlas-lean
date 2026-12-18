@@ -209,18 +209,12 @@ theorem isAlgebraic_adjoin_roots (n : ℕ) :
       (rootsField n) := by
   rw [Algebra.isAlgebraic_iff]
   intro z _hz
-  obtain ⟨⟨p, q⟩, hz⟩ :=
-    IsLocalization.surj (nonZeroDivisors (MvPolynomial (Fin n) ℂ)) z
-  have hq0 : (q : MvPolynomial (Fin n) ℂ) ≠ 0 :=
-    mem_nonZeroDivisors_iff_ne_zero.mp q.2
-  have hqimg : algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n) (q : _) ≠ 0 := by
-    intro h
-    apply hq0
-    apply IsFractionRing.injective (MvPolynomial (Fin n) ℂ) (rootsField n)
-    rw [h, map_zero]
+  obtain ⟨p, q, hq, rfl⟩ := IsFractionRing.div_surjective (MvPolynomial (Fin n) ℂ) z
+  have hqimg : algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n) q ≠ 0 :=
+    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hq
   refine ⟨(Polynomial.C
-      (⟨algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n)
-        (q : MvPolynomial (Fin n) ℂ), algebraMap_mem_adjoin_roots n q⟩ :
+      (⟨algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n) q,
+        algebraMap_mem_adjoin_roots n q⟩ :
         ↥(Algebra.adjoin ℂ (Set.range (root n)))) * Polynomial.X -
     Polynomial.C
       (⟨algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n) p,
@@ -232,9 +226,8 @@ theorem isAlgebraic_adjoin_roots (n : ℕ) :
     simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_one, mul_one, Polynomial.coeff_C,
       ite_eq_right (by norm_num : (1 : ℕ) ≠ 0), sub_zero, Polynomial.coeff_zero] at hcoeff
     exact hqimg (congrArg Subtype.val hcoeff)
-  · dsimp only at hz
-    rw [map_sub, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, Polynomial.aeval_C]
-    exact sub_eq_zero_of_eq (by rw [mul_comm]; exact hz)
+  · rw [map_sub, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, Polynomial.aeval_C]
+    exact sub_eq_zero_of_eq (mul_div_cancel₀ _ hqimg)
 
 /-- **Transcendence degree of $\mathbb{C}(x_1, \dots, x_n)$.** For every $n \in \mathbb{N}$, the
 function field $\mathbb{C}(x_1, \dots, x_n)$ has transcendence degree $n$ over $\mathbb{C}$, as a
@@ -402,26 +395,12 @@ theorem adjoin_roots_eq_top (n : ℕ) :
     IntermediateField.adjoin ℂ (Set.range (root n)) = ⊤ := by
   apply top_unique
   intro z _hz
-  obtain ⟨⟨p, q⟩, hz⟩ :=
-    IsLocalization.surj (nonZeroDivisors (MvPolynomial (Fin n) ℂ)) z
-  have hq0 : (q : MvPolynomial (Fin n) ℂ) ≠ 0 :=
-    mem_nonZeroDivisors_iff_ne_zero.mp q.2
-  have hqimg : algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n) (q : _) ≠ 0 := by
-    intro h
-    apply hq0
-    apply IsFractionRing.injective (MvPolynomial (Fin n) ℂ) (rootsField n)
-    rw [h, map_zero]
+  obtain ⟨p, q, -, rfl⟩ := IsFractionRing.div_surjective (MvPolynomial (Fin n) ℂ) z
   have hle : Algebra.adjoin ℂ (Set.range (root n)) ≤
       (IntermediateField.adjoin ℂ (Set.range (root n))).toSubalgebra := by
     apply Algebra.adjoin_le
     intro x hx
     exact (IntermediateField.subset_adjoin ℂ _) hx
-  dsimp only at hz
-  have hz2 : z = algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n) p /
-      algebraMap (MvPolynomial (Fin n) ℂ) (rootsField n) (q : _) := by
-    rw [eq_div_iff hqimg]
-    exact hz
-  rw [hz2]
   exact div_mem (hle (algebraMap_mem_adjoin_roots n p))
     (hle (algebraMap_mem_adjoin_roots n q))
 

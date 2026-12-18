@@ -119,6 +119,20 @@ def IsHicksianDemand {ι : Type*} [Fintype ι] (u : (ι → ℝ) → ℝ)
     (X : Set (ι → ℝ)) (p : ι → ℝ) (ubar : ℝ) (h : ι → ℝ) : Prop :=
   h ∈ X ∧ ubar ≤ u h ∧ ∀ y ∈ X, ubar ≤ u y → p ⬝ᵥ h ≤ p ⬝ᵥ y
 
+/-- For a finite index type `ι`, if some bundle `h ∈ X` reaches `ubar` and the costs of reaching
+`ubar` are bounded below for all prices near `p₀`, then near `p₀` the expenditure
+`expenditure u X p ubar` is the greatest lower bound of those costs. -/
+private theorem eventually_isGLB_expenditure {ι : Type*} [Fintype ι]
+    {u : (ι → ℝ) → ℝ} {X : Set (ι → ℝ)} {ubar : ℝ} {p₀ h : ι → ℝ}
+    (hbdd : ∀ᶠ p in 𝓝 p₀,
+      BddBelow ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x}))
+    (hX : h ∈ X) (hu : ubar ≤ u h) :
+    ∀ᶠ p in 𝓝 p₀,
+      IsGLB ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x})
+        ((fun p => expenditure u X p ubar) p) := by
+  filter_upwards [hbdd] with p hp
+  exact isGLB_csInf ⟨p ⬝ᵥ h, h, ⟨hX, hu⟩, rfl⟩ hp
+
 /-- **Shephard's lemma** for the expenditure function `expenditure u X · ubar`.
 If the costs of reaching `ubar` are bounded below for all prices near `p₀`, `h`
 is a Hicksian demand at `p₀`, and `p ↦ expenditure u X p ubar` has derivative
@@ -131,22 +145,9 @@ theorem hasFDerivAt_expenditure_eq_of_isHicksianDemand {ι : Type*} [Fintype ι]
     (hh : IsHicksianDemand u X p₀ ubar h)
     (hdiff : HasFDerivAt (fun p => expenditure u X p ubar) e' p₀) :
     ∀ v, e' v = h ⬝ᵥ v := by
-  have hh' : h ∈ X ∧ ubar ≤ u h ∧ ∀ y ∈ X, ubar ≤ u y → p₀ ⬝ᵥ h ≤ p₀ ⬝ᵥ y := hh
-  obtain ⟨hX, hu, hmin⟩ := hh'
-  have he : ∀ᶠ p in 𝓝 p₀,
-      IsGLB ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x})
-        ((fun p => expenditure u X p ubar) p) := by
-    filter_upwards [hbdd] with p hp
-    exact isGLB_csInf ⟨_, h, ⟨hX, hu⟩, rfl⟩ hp
-  have hcost : p₀ ⬝ᵥ h = (fun p => expenditure u X p ubar) p₀ := by
-    symm
-    apply IsLeast.csInf_eq
-    constructor
-    · exact ⟨h, ⟨hX, hu⟩, rfl⟩
-    · intro b hb
-      obtain ⟨y, ⟨yX, yu⟩, rfl⟩ := hb
-      exact hmin y yX yu
-  exact hasFDerivAt_expenditure_eq_hicksianDemand he hX hu hcost hdiff
+  obtain ⟨hX, hu, hmin⟩ := hh
+  exact hasFDerivAt_expenditure_eq_hicksianDemand (eventually_isGLB_expenditure hbdd hX hu) hX hu
+    (MathlibExt.Economics.ExpenditureFunction.expenditure_eq_of_minimizer hX hu hmin).symm hdiff
 
 /-- Uniqueness of Hicksian demand when the expenditure function
 `expenditure u X · ubar` is differentiable at `p₀` and costs are bounded below
@@ -159,32 +160,11 @@ theorem isHicksianDemand_unique_of_hasFDerivAt {ι : Type*} [Fintype ι]
     (hh : IsHicksianDemand u X p₀ ubar h) (hk : IsHicksianDemand u X p₀ ubar k)
     (hdiff : HasFDerivAt (fun p => expenditure u X p ubar) e' p₀) :
     h = k := by
-  have hh' : h ∈ X ∧ ubar ≤ u h ∧ ∀ y ∈ X, ubar ≤ u y → p₀ ⬝ᵥ h ≤ p₀ ⬝ᵥ y := hh
-  obtain ⟨hX, hu, hmin⟩ := hh'
-  have hk' : k ∈ X ∧ ubar ≤ u k ∧ ∀ y ∈ X, ubar ≤ u y → p₀ ⬝ᵥ k ≤ p₀ ⬝ᵥ y := hk
-  obtain ⟨kX, ku, kmin⟩ := hk'
-  have he : ∀ᶠ p in 𝓝 p₀,
-      IsGLB ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x})
-        ((fun p => expenditure u X p ubar) p) := by
-    filter_upwards [hbdd] with p hp
-    exact isGLB_csInf ⟨_, h, ⟨hX, hu⟩, rfl⟩ hp
-  have hcost : p₀ ⬝ᵥ h = (fun p => expenditure u X p ubar) p₀ := by
-    symm
-    apply IsLeast.csInf_eq
-    constructor
-    · exact ⟨h, ⟨hX, hu⟩, rfl⟩
-    · intro b hb
-      obtain ⟨y, ⟨yX, yu⟩, rfl⟩ := hb
-      exact hmin y yX yu
-  have kcost : p₀ ⬝ᵥ k = (fun p => expenditure u X p ubar) p₀ := by
-    symm
-    apply IsLeast.csInf_eq
-    constructor
-    · exact ⟨k, ⟨kX, ku⟩, rfl⟩
-    · intro b hb
-      obtain ⟨y, ⟨yX, yu⟩, rfl⟩ := hb
-      exact kmin y yX yu
-  exact hicksianDemand_unique_of_hasFDerivAt he hX hu hcost kX ku kcost hdiff
+  obtain ⟨hX, hu, hmin⟩ := hh
+  obtain ⟨kX, ku, kmin⟩ := hk
+  exact hicksianDemand_unique_of_hasFDerivAt (eventually_isGLB_expenditure hbdd hX hu) hX hu
+    (MathlibExt.Economics.ExpenditureFunction.expenditure_eq_of_minimizer hX hu hmin).symm kX ku
+    (MathlibExt.Economics.ExpenditureFunction.expenditure_eq_of_minimizer kX ku kmin).symm hdiff
 
 /-- Shephard's lemma in canonical gradient form: if the costs of reaching `ubar` are bounded below
 for all prices near `p₀`, `h` is a Hicksian demand at `p₀`, and `p ↦ expenditure u X p ubar` has

@@ -379,7 +379,6 @@ independent witness makes `F(P, E)` invalid: for `e₀ ≥ 1` with `E ∈ {e₀,
 private theorem quotientCombiner_admissible
     (F : unitInterval → ℝ≥0∞ → unitInterval)
     (hFp : ∀ e, Monotone (fun p => F p e))
-    (_hFe : ∀ p, Antitone (F p))
     (hFvalid : ∀ (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω)
       [IsProbabilityMeasure μ] (P : Ω → unitInterval) (E : Ω → ℝ≥0∞)
       (_hPm : Measurable P) (_hEm : Measurable E)
@@ -779,6 +778,6 @@ public theorem quotientCombiner_valid_and_admissible :
   · intro Ω _ μ _ P E hPm hEm hP hE hPE
     exact quotientCombiner_valid Ω μ P E hPm hEm hP hE hPE
   · intro F hFp hFe hFvalid hFle
-    exact quotientCombiner_admissible F hFp hFe hFvalid hFle
+    exact quotientCombiner_admissible F hFp hFvalid hFle
 
 end WantedExt.Biology.QuotientCombinerWanted
