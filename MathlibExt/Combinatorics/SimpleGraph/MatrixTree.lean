@@ -316,26 +316,31 @@ private theorem isRootedMap_of_forall_iterate {V : Type*} [Finite V]
   change Nat.find (hreach (g x)) < Nat.find (hreach x)
   omega
 
-/-- N4: a rank function yields reachability to the root. -/
-private theorem forall_iterate_of_isRootedMap {V : Type*} [Finite V]
-    (rt : V) (g : V → V) (h : IsRootedMap rt g) :
-    ∀ x : V, ∃ k : ℕ, (g^[k]) x = rt := by
-  have := Fintype.ofFinite V
-  classical
-  obtain ⟨hroot, hrank, hrank_lt⟩ := h
-  suffices hsuff : ∀ (n : ℕ) (y : V), hrank y = n → ∃ k : ℕ, (g^[k]) y = rt from
+/-- Induction along a rooted map: if `g` is a rooted map with root `root`, `P root` holds, and
+`P (g x)` implies `P x` for every `x ≠ root`, then `P x` holds for every `x`. -/
+private theorem IsRootedMap.induction {V : Type*} {root : V} {g : V → V}
+    (h : IsRootedMap root g) {P : V → Prop} (hroot : P root)
+    (hstep : ∀ x : V, x ≠ root → P (g x) → P x) : ∀ x : V, P x := by
+  obtain ⟨_, hrank, hrank_lt⟩ := h
+  suffices hsuff : ∀ (n : ℕ) (y : V), hrank y = n → P y from
     fun y => hsuff (hrank y) y rfl
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     intro y hy
-    by_cases hyr : y = rt
+    by_cases hyr : y = root
     · subst hyr
-      exact ⟨0, by simp⟩
+      exact hroot
     · have hlt : hrank (g y) < hrank y := hrank_lt y hyr
       rw [hy] at hlt
-      obtain ⟨k, hk⟩ := ih (hrank (g y)) hlt (g y) rfl
-      exact ⟨k + 1, by rw [Function.iterate_succ_apply]; exact hk⟩
+      exact hstep y hyr (ih (hrank (g y)) hlt (g y) rfl)
+
+/-- N4: a rank function yields reachability to the root. -/
+private theorem forall_iterate_of_isRootedMap {V : Type*} [Finite V]
+    (rt : V) (g : V → V) (h : IsRootedMap rt g) :
+    ∀ x : V, ∃ k : ℕ, (g^[k]) x = rt := by
+  refine h.induction ⟨0, by simp⟩ fun y _ ⟨k, hk⟩ => ?_
+  exact ⟨k + 1, by rw [Function.iterate_succ_apply]; exact hk⟩
 
 /-- N6: non-rooted parent maps give determinant zero. -/
 private theorem det_parentMatrix_eq_zero_of_not_reach {V : Type*} [Fintype V] [DecidableEq V]
@@ -478,31 +483,22 @@ private theorem isTree_fromRel_of_isRootedMap {V : Type*} [Finite V]
     (SimpleGraph.fromRel (fun u w => g u = w)).IsTree := by
   have := Fintype.ofFinite V
   classical
+  have hrooted := h
   obtain ⟨hgroot, hrank, hrank_lt⟩ := h
   have hne_self : ∀ x : V, x ≠ root → g x ≠ x := by
     intro x hx hcon
     have hlt := hrank_lt x hx
     rw [hcon] at hlt
     exact lt_irrefl _ hlt
-  have hReach : ∀ (n : ℕ) (y : V), hrank y = n →
-      (SimpleGraph.fromRel (fun u w => g u = w)).Reachable y root := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro y hy
-      by_cases hyr : y = root
-      · subst hyr
-        exact SimpleGraph.Reachable.rfl
-      · have hlt : hrank (g y) < hrank y := hrank_lt y hyr
-        rw [hy] at hlt
-        have hadj : (SimpleGraph.fromRel (fun u w => g u = w)).Adj y (g y) := by
-          rw [SimpleGraph.fromRel_adj]
-          exact ⟨Ne.symm (hne_self y hyr), Or.inl rfl⟩
-        exact SimpleGraph.Reachable.trans (SimpleGraph.Adj.reachable hadj)
-          (ih (hrank (g y)) hlt (g y) rfl)
+  have hReach : ∀ y : V, (SimpleGraph.fromRel (fun u w => g u = w)).Reachable y root := by
+    refine hrooted.induction SimpleGraph.Reachable.rfl fun y hyr ih => ?_
+    have hadj : (SimpleGraph.fromRel (fun u w => g u = w)).Adj y (g y) := by
+      rw [SimpleGraph.fromRel_adj]
+      exact ⟨Ne.symm (hne_self y hyr), Or.inl rfl⟩
+    exact SimpleGraph.Reachable.trans (SimpleGraph.Adj.reachable hadj) ih
   have hconn : (SimpleGraph.fromRel (fun u w => g u = w)).Connected := by
     rw [SimpleGraph.connected_iff_exists_forall_reachable]
-    exact ⟨root, fun w => SimpleGraph.Reachable.symm (hReach (hrank w) w rfl)⟩
+    exact ⟨root, fun w => SimpleGraph.Reachable.symm (hReach w)⟩
   rw [SimpleGraph.isTree_iff_connected_and_card]
   refine ⟨hconn, ?_⟩
   have hbij : (Finset.univ.erase root).card =
@@ -571,47 +567,66 @@ private theorem fromRel_injective_on_rooted {V : Type*} [Finite V]
       SimpleGraph.fromRel (fun u w => g₂ u = w)) : g₁ = g₂ := by
   have := Fintype.ofFinite V
   classical
-  obtain ⟨hg₂root, hrank, hrank_lt⟩ := h₂
   funext x
-  suffices hsuff : ∀ (n : ℕ) (y : V), hrank y = n → g₁ y = g₂ y from
-    hsuff (hrank x) x rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro y hy
-    by_cases hyr : y = root
-    · subst hyr
-      rw [h₁, hg₂root]
-    · have hne : g₂ y ≠ y := by
-        intro hcon
-        have hlt := hrank_lt y hyr
-        rw [hcon] at hlt
-        exact lt_irrefl _ hlt
-      have hadj2 : (SimpleGraph.fromRel (fun u w => g₂ u = w)).Adj y (g₂ y) := by
-        rw [SimpleGraph.fromRel_adj]
-        exact ⟨Ne.symm hne, Or.inl rfl⟩
-      have hadj1 : (SimpleGraph.fromRel (fun u w => g₁ u = w)).Adj y (g₂ y) := by
-        rw [heq]
-        exact hadj2
-      rw [SimpleGraph.fromRel_adj] at hadj1
-      obtain ⟨_, hor⟩ := hadj1
-      cases hor with
-      | inl h => exact h
-      | inr h =>
-        set z := g₂ y with hz
-        have hzroot : z ≠ root := by
-          intro hcon
-          apply hyr
-          rw [← h, hcon, h₁]
-        have hlt : hrank z < hrank y := hrank_lt y hyr
-        rw [hy] at hlt
-        have hih := ih (hrank z) hlt z rfl
-        have hgz : g₂ z = y := by
-          rw [← hih]
-          exact h
-        have hlt2 : hrank (g₂ z) < hrank z := hrank_lt z hzroot
-        rw [hgz] at hlt2
-        omega
+  refine h₂.induction (P := fun y => g₁ y = g₂ y) (by rw [h₁, h₂.1])
+    (fun y hyr hih => ?_) x
+  obtain ⟨_, hrank, hrank_lt⟩ := h₂
+  have hne : g₂ y ≠ y := by
+    intro hcon
+    have hlt := hrank_lt y hyr
+    rw [hcon] at hlt
+    exact lt_irrefl _ hlt
+  have hadj2 : (SimpleGraph.fromRel (fun u w => g₂ u = w)).Adj y (g₂ y) := by
+    rw [SimpleGraph.fromRel_adj]
+    exact ⟨Ne.symm hne, Or.inl rfl⟩
+  have hadj1 : (SimpleGraph.fromRel (fun u w => g₁ u = w)).Adj y (g₂ y) := by
+    rw [heq]
+    exact hadj2
+  rw [SimpleGraph.fromRel_adj] at hadj1
+  obtain ⟨_, hor⟩ := hadj1
+  cases hor with
+  | inl h => exact h
+  | inr h =>
+    set z := g₂ y with hz
+    have hzroot : z ≠ root := by
+      intro hcon
+      apply hyr
+      rw [← h, hcon, h₁]
+    have hlt : hrank z < hrank y := hrank_lt y hyr
+    have hgz : g₂ z = y := by
+      rw [← hih]
+      exact h
+    have hlt2 : hrank (g₂ z) < hrank z := hrank_lt z hzroot
+    rw [hgz] at hlt2
+    omega
+
+/-- If `g` fixes `root` and every vertex `x ≠ root` is adjacent in `H` to `g x`, then the simple
+graph with edges `{x, g x}` for `x ≠ root` is a subgraph of `H`. -/
+private theorem fromRel_le_of_adj {V : Type*} (root : V) (g : V → V) (hgroot : g root = root)
+    (H : SimpleGraph V) (hadj : ∀ x : V, x ≠ root → H.Adj x (g x)) :
+    SimpleGraph.fromRel (fun u w => g u = w) ≤ H := by
+  rw [SimpleGraph.le_iff_adj]
+  intro v w hadjvw
+  rw [SimpleGraph.fromRel_adj] at hadjvw
+  obtain ⟨hne, hor⟩ := hadjvw
+  cases hor with
+  | inl h =>
+    have hvne : v ≠ root := by
+      intro hcon
+      subst hcon
+      rw [hgroot] at h
+      exact hne h
+    rw [← h]
+    exact hadj v hvne
+  | inr h =>
+    have hwne : w ≠ root := by
+      intro hcon
+      subst hcon
+      rw [hgroot] at h
+      exact hne h.symm
+    have h2 : H.Adj w (g w) := hadj w hwne
+    rw [h] at h2
+    exact SimpleGraph.Adj.symm h2
 
 private theorem exists_rootedMap_of_isTree {V : Type*} [Finite V]
     (root : V) (H : SimpleGraph V) (hH : H.IsTree) :
@@ -643,28 +658,7 @@ private theorem exists_rootedMap_of_isTree {V : Type*} [Finite V]
   have hdist : ∀ x : V, x ≠ root → H.dist (g x) root < H.dist x root :=
     fun x hx => ((hg x).2 hx).2
   refine ⟨g, ⟨hgroot, fun x => H.dist x root, fun x hx => hdist x hx⟩, hadj, ?_⟩
-  rw [SimpleGraph.le_iff_adj]
-  intro v w hadjvw
-  rw [SimpleGraph.fromRel_adj] at hadjvw
-  obtain ⟨hne, hor⟩ := hadjvw
-  cases hor with
-  | inl h =>
-    have hvne : v ≠ root := by
-      intro hcon
-      subst hcon
-      rw [hgroot] at h
-      exact hne h
-    rw [← h]
-    exact hadj v hvne
-  | inr h =>
-    have hwne : w ≠ root := by
-      intro hcon
-      subst hcon
-      rw [hgroot] at h
-      exact hne h.symm
-    have h2 : H.Adj w (g w) := hadj w hwne
-    rw [h] at h2
-    exact SimpleGraph.Adj.symm h2
+  exact fromRel_le_of_adj root g hgroot H hadj
 
 /-- N11: two nested trees on the same vertices are equal. -/
 private theorem eq_of_le_of_isTree {V : Type*} [Finite V]
@@ -700,40 +694,12 @@ private theorem card_rooted_eq_card_trees_le {V : Type*} [Fintype V] [DecidableE
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_, ?_⟩
     · -- the fromRel graph lies below G
-      show SimpleGraph.fromRel (fun u w => parentExt root f u = w) ≤ G
-      rw [SimpleGraph.le_iff_adj]
-      intro v w hadjvw
-      rw [SimpleGraph.fromRel_adj] at hadjvw
-      obtain ⟨hne, hor⟩ := hadjvw
       have hfmem : ∀ (a : { v : V // v ≠ root }), f a ∈ G.neighborFinset (a : V) :=
         Fintype.mem_piFinset.mp hfmem0
-      cases hor with
-      | inl h =>
-        have hvne : v ≠ root := by
-          intro hcon
-          subst hcon
-          rw [parentExt_root] at h
-          exact hne h
-        have hpa := parentExt_apply root f (⟨v, hvne⟩ : { v : V // v ≠ root })
-        have hfv : f ⟨v, hvne⟩ = w := by
-          rw [← hpa]
-          exact h
-        have hadjmem := (SimpleGraph.mem_neighborFinset G _ _).mp (hfmem ⟨v, hvne⟩)
-        rw [hfv] at hadjmem
-        exact hadjmem
-      | inr h =>
-        have hwne : w ≠ root := by
-          intro hcon
-          subst hcon
-          rw [parentExt_root] at h
-          exact hne h.symm
-        have hpa := parentExt_apply root f (⟨w, hwne⟩ : { v : V // v ≠ root })
-        have hfw : f ⟨w, hwne⟩ = v := by
-          rw [← hpa]
-          exact h
-        have hadjmem := (SimpleGraph.mem_neighborFinset G _ _).mp (hfmem ⟨w, hwne⟩)
-        rw [hfw] at hadjmem
-        exact SimpleGraph.Adj.symm hadjmem
+      refine fromRel_le_of_adj root (parentExt root f) (parentExt_root root f) G
+        fun x hx => ?_
+      rw [parentExt_apply root f ⟨x, hx⟩]
+      exact (SimpleGraph.mem_neighborFinset G _ _).mp (hfmem ⟨x, hx⟩)
     · show (SimpleGraph.fromRel (fun u w => parentExt root f u = w)).IsTree
       exact isTree_fromRel_of_isRootedMap root _ hfrooted
   · intro f₁ hf₁ f₂ hf₂ heq
