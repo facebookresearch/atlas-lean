@@ -1,4 +1,3 @@
-# Left forget
+# Extensionality for functors via heterogeneous equality on morphisms
 
-The complete original left record retains the whole original underlying functor before
-projection.
+Let $F, G : C \to D$ be two functors between categories. If $F(X) = G(X)$ for every object $X$ of $C$ and $F(f)$ is heterogeneously equal to $G(f)$ for every morphism $f : X \to Y$ of $C$, then $F = G$.

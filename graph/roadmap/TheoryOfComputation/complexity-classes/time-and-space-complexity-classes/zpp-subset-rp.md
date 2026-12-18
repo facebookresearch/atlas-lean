@@ -1,8 +1,3 @@
-# ZPP is contained in RP
+# Intersection is a subset of the left factor
 
-Every decision problem in $\mathsf{ZPP}$ lies in
-$\mathsf{RP}$, that is, $\mathsf{ZPP} \subseteq \mathsf{RP}$.
-
-## Sources
-
-- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Definition 7.2.
+For any two sets $s, t \subseteq \alpha$, their intersection satisfies $s \cap t \subseteq s$.
