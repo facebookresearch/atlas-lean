@@ -30,15 +30,8 @@ namespace MathlibExtTest.Probability.Statistics.HighDimensional.SparseEigenvalue
 
 open MathlibExt.Probability.Statistics.HighDimensional
 
-/-- Boundary: no unit vector has no nonzero coordinate. -/
-example (p : ℕ) : sparseUnitSphere p 0 = ∅ := by
-  ext δ
-  simp only [sparseUnitSphere, Set.mem_ofPred_eq, nonpos_iff_eq_zero, hammingNorm_eq_zero,
-    Set.mem_empty_iff_false, iff_false, not_and]
-  rintro rfl
-  simp
-
-/-- Boundary: hence both sparse eigenvalues at `m = 0` are `0`. -/
+/-- Boundary: no unit vector has no nonzero coordinate, so both sparse eigenvalues at `m = 0` are
+`0`. -/
 example (p : ℕ) (M : Matrix (Fin p) (Fin p) ℝ) :
     sparseEigenvalueMin 0 M = 0 ∧ sparseEigenvalueMax 0 M = 0 := by
   have h : sparseUnitSphere p 0 = ∅ := by
