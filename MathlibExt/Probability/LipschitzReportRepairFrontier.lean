@@ -17,8 +17,8 @@ import Mathlib.Tactic
 # Repairing incompatible finite measurements of a Lipschitz oracle
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, real-valued oracle sampling, pp. 24–25. Vadhan samples numerical values of an oracle. The
-Lipschitz promise, discard budget, conflict graph and sharp repair tradeoff are proved here.
+§2.3.1, real-valued oracle sampling, pp. 24–25. Vadhan samples numerical values of an oracle.
+Here discards are budgeted, and the least tolerance for a Lipschitz fit is proved attainable.
 -/
 
 @[expose] public section

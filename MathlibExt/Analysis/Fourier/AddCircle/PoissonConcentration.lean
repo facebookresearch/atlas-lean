@@ -24,8 +24,7 @@ open scoped Topology
 $1-r\le\delta/2$. For any $z$ on the complex unit circle with $|z-1|\ge\delta$, the kernel
 $P_r(z)=(1-r^2)/|z-r|^2$ satisfies $|P_r(z)|\le(1-r^2)/(\delta/2)^2$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem norm_poissonKernel_radial_le {δ r : ℝ} (hδ : 0 < δ) (hr : 0 ≤ r) (hr' : r < 1)
     (hclose : 1 - r ≤ δ / 2) (z : Circle) (hz : δ ≤ ‖(z : ℂ) - 1‖) :
     ‖poissonKernel 0 (r : ℂ) z‖ ≤ (1 - r ^ 2) / (δ / 2) ^ 2 := by
@@ -55,8 +54,7 @@ private theorem tendsto_tail_bound (δ : ℝ) :
 $P_r(z)=(1-r^2)/|z-r|^2$ converges to zero uniformly on the part of the complex unit circle
 where $|z-1|\ge\delta$. The set of such points may be empty.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem tendstoUniformlyOn_poissonKernel_radial_off_one {δ : ℝ} (hδ : 0 < δ) :
     TendstoUniformlyOn (fun (r : ℝ) (z : Circle) ↦ poissonKernel 0 (r : ℂ) z)
       (fun _ ↦ 0) (𝓝[<] 1) {z : Circle | δ ≤ ‖(z : ℂ) - 1‖} := by
@@ -74,8 +72,7 @@ unit circle: $z(t)=\exp(2\pi i t/T)$ if $T\ne0$, and $z(t)=1$ if $T=0$. Given $\
 the integral of $P_r(z(t))=(1-r^2)/|z(t)-r|^2$ over $|z(t)-1|\ge\delta$ tends to zero as
 $r\uparrow1$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem tendsto_setIntegral_poissonKernel_radial_off_one {T : ℝ}
     (m : Measure (AddCircle T)) [IsFiniteMeasure m] {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun r : ℝ ↦ ∫ t in {t : AddCircle T | δ ≤ ‖(AddCircle.toCircle t : ℂ) - 1‖},

@@ -144,6 +144,20 @@ private theorem unique_aux (b c : ℝ) (f g : ℕ → ℝ) (n : ℕ)
         exact add_right_cancel h
       exact ih f g h' k hk'
 
+/-- If $\prod_{i=0}^{n-1} (x - i a) = \sum_{k=0}^{n} f(k) \prod_{i=0}^{k-1} (x - c - i b)$ holds
+for every real $x$, then the same identity holds in `ℝ[X]`, with `X` in place of $x$. -/
+private theorem poly_eq_of_eval_aux (a b c : ℝ) (n : ℕ) (f : ℕ → ℝ)
+    (hf : ∀ x : ℝ, (∏ i ∈ Finset.range n, (x - (i : ℝ) * a)) =
+      ∑ k ∈ Finset.range (n + 1), f k * ∏ i ∈ Finset.range k, ((x - c) - (i : ℝ) * b)) :
+    (∏ i ∈ Finset.range n, (Polynomial.X - Polynomial.C ((i : ℝ) * a) : Polynomial ℝ)) =
+      (∑ k ∈ Finset.range (n + 1),
+        Polynomial.C (f k) *
+          (∏ i ∈ Finset.range k,
+            (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) := by
+  apply Polynomial.funext
+  intro x
+  simpa [Polynomial.eval_finsetSum, Polynomial.eval_prod, sub_sub] using hf x
+
 private theorem poly_from_fun_aux
     (S : ℝ → ℝ → ℝ → ℕ → ℕ → ℝ)
     (hS : ∀ (a b c : ℝ) (n : ℕ) (x : ℝ),
@@ -155,32 +169,8 @@ private theorem poly_from_fun_aux
       (∑ k ∈ Finset.range (n + 1),
         Polynomial.C (S a b c n k) *
           (∏ i ∈ Finset.range k,
-            (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) := by
-  apply Polynomial.funext
-  intro x
-  have h := hS a b c n x
-  have hL : Polynomial.eval x
-      (∏ i ∈ Finset.range n, (Polynomial.X - Polynomial.C ((i : ℝ) * a) : Polynomial ℝ)) =
-      ∏ i ∈ Finset.range n, (x - (i : ℝ) * a) := by
-    rw [Polynomial.eval_prod]
-    apply Finset.prod_congr rfl
-    intro i _
-    rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-  have hR : Polynomial.eval x (∑ k ∈ Finset.range (n + 1),
-        Polynomial.C (S a b c n k) *
-          (∏ i ∈ Finset.range k, (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) =
-      ∑ k ∈ Finset.range (n + 1), S a b c n k *
-        ∏ i ∈ Finset.range k, ((x - c) - (i : ℝ) * b) := by
-    rw [Polynomial.eval_finsetSum]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod]
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-    ring
-  rw [hL, hR, h]
+            (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) :=
+  poly_eq_of_eval_aux a b c n (S a b c n) (hS a b c n)
 
 /--
 **Factorization of the generalized Stirling matrix.** Let $S$ assign to real numbers $a, b, c$
@@ -238,51 +228,11 @@ theorem generalized_stirling_matrix_factorization
             S α 0 0 n j * S 0 0 γ j l * S 0 β 0 l k') *
             (∏ i ∈ Finset.range k',
               (Polynomial.X - Polynomial.C (γ + (i : ℝ) * β) : Polynomial ℝ))) := by
-      apply Polynomial.funext
+      apply poly_eq_of_eval_aux α β γ n
       intro x
-      have hLQ : Polynomial.eval x
-          (∏ i ∈ Finset.range n, (Polynomial.X - Polynomial.C ((i : ℝ) * α) : Polynomial ℝ)) =
-          ∏ i ∈ Finset.range n, (x - (i : ℝ) * α) := by
-        rw [Polynomial.eval_prod]
-        apply Finset.prod_congr rfl
-        intro i _
-        rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-      have hRQ : Polynomial.eval x
-          (∑ k' ∈ Finset.range (n + 1),
-            Polynomial.C (∑ j ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (j + 1),
-              S α 0 0 n j * S 0 0 γ j l * S 0 β 0 l k') *
-              (∏ i ∈ Finset.range k',
-                (Polynomial.X - Polynomial.C (γ + (i : ℝ) * β) : Polynomial ℝ))) =
-          ∑ k' ∈ Finset.range (n + 1),
-            (∑ j ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (j + 1),
-              S α 0 0 n j * S 0 0 γ j l * S 0 β 0 l k') *
-            ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
-        rw [Polynomial.eval_finsetSum]
-        apply Finset.sum_congr rfl
-        intro k' _
-        rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod]
-        congr 1
-        apply Finset.prod_congr rfl
-        intro i _
-        rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-        ring
-      rw [hLQ, hRQ]
       have prod_pow : ∀ (y : ℝ) (j : ℕ), (∏ i ∈ Finset.range j, (y - (i : ℝ) * 0)) = y ^ j := by
         intro y j
         have h1 : ∀ i ∈ Finset.range j, (y - (i : ℝ) * 0) = y := by
-          intro i _
-          ring
-        rw [Finset.prod_congr rfl h1, Finset.prod_const, Finset.card_range]
-      have prod_pow_shift : ∀ (j : ℕ), (∏ i ∈ Finset.range j, ((x - 0) - (i : ℝ) * 0)) = x ^ j := by
-        intro j
-        have h1 : ∀ i ∈ Finset.range j, ((x - 0) - (i : ℝ) * 0) = x := by
-          intro i _
-          ring
-        rw [Finset.prod_congr rfl h1, Finset.prod_const, Finset.card_range]
-      have prod_pow_gamma : ∀ (l : ℕ),
-          (∏ i ∈ Finset.range l, ((x - γ) - (i : ℝ) * 0)) = (x - γ) ^ l := by
-        intro l
-        have h1 : ∀ i ∈ Finset.range l, ((x - γ) - (i : ℝ) * 0) = (x - γ) := by
           intro i _
           ring
         rw [Finset.prod_congr rfl h1, Finset.prod_const, Finset.card_range]
@@ -295,7 +245,7 @@ theorem generalized_stirling_matrix_factorization
           _ = ∑ j ∈ Finset.range (n + 1), S α 0 0 n j * x ^ j := by
               apply Finset.sum_congr rfl
               intro j _
-              rw [prod_pow_shift j]
+              rw [prod_pow (x - 0) j, sub_zero]
       have eB : ∀ j ∈ Finset.range (n + 1),
           x ^ j = ∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * (x - γ) ^ l := by
         intro j _
@@ -306,30 +256,16 @@ theorem generalized_stirling_matrix_factorization
           _ = ∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * (x - γ) ^ l := by
               apply Finset.sum_congr rfl
               intro l _
-              rw [prod_pow_gamma l]
+              rw [prod_pow (x - γ) l]
       have eC : ∀ l ∈ Finset.range (n + 1),
           (x - γ) ^ l = ∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
             ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
         intro l hl
         rw [Finset.mem_range] at hl
         have hl_le : l ≤ n := by omega
-        set y := x - γ with hy
-        have h := hS 0 β 0 l y
-        rw [prod_pow y l] at h
-        have hprod_eq : ∀ k' ∈ Finset.range (l + 1),
-            S 0 β 0 l k' * ∏ i ∈ Finset.range k', ((y - 0) - (i : ℝ) * β) =
-            S 0 β 0 l k' * ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
-          intro k' _
-          congr 1
-          apply Finset.prod_congr rfl
-          intro i _
-          rw [hy]
-          ring
-        have hsmall : y ^ l = ∑ k' ∈ Finset.range (l + 1), S 0 β 0 l k' *
-            ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
-          calc y ^ l = ∑ k' ∈ Finset.range (l + 1), S 0 β 0 l k' *
-                ∏ i ∈ Finset.range k', ((y - 0) - (i : ℝ) * β) := h
-            _ = _ := Finset.sum_congr rfl hprod_eq
+        have h := hS 0 β 0 l (x - γ)
+        rw [prod_pow (x - γ) l] at h
+        simp only [sub_zero] at h
         have hext : (∑ k' ∈ Finset.range (l + 1), S 0 β 0 l k' *
             ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) =
             (∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
@@ -342,8 +278,7 @@ theorem generalized_stirling_matrix_factorization
             rw [Finset.mem_range] at hk'
             have hlk : l < k' := by omega
             rw [hzero 0 β 0 l k' hlk, zero_mul]
-        rw [hy] at hsmall
-        rw [hsmall, hext]
+        rw [h, hext]
       calc (∏ i ∈ Finset.range n, (x - (i : ℝ) * α))
           = ∑ j ∈ Finset.range (n + 1), S α 0 0 n j * x ^ j := eA
         _ = ∑ j ∈ Finset.range (n + 1), S α 0 0 n j *

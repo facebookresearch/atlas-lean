@@ -350,17 +350,9 @@ public theorem genDelannoyUpper_succ_right_sub (k m n : ℕ) (hm : 1 ≤ m) :
     (genDelannoyUpper k m (n + 1) : ℤ) - genDelannoyUpper k m n =
       2 * genDelannoyUpper (k + 1) (m - 1) n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hm
-  have hpascal : genDelannoyUpper (k + 1) (m + 1) n =
-      genDelannoyUpper k (m + 1) n + genDelannoyUpper (k + 1) m n := by
-    unfold genDelannoyUpper
-    rw [← sum_add_distrib]
-    refine sum_congr rfl fun j hj ↦ ?_
-    have hj' := mem_range.mp hj
-    have htop : m + n + (k + 1) - j = m + 1 + n + k - j := by omega
-    have hsucc : m + 1 + n + (k + 1) - j = m + 1 + n + k - j + 1 := by omega
-    rw [hsucc, htop, ← Nat.add_assoc n k 1, ← Nat.add_mul, Nat.choose_succ_succ']
-  have hsum := genDelannoyUpper_add_succ_right k (m + 1) n
-  simp only [Nat.add_sub_cancel]
+  have hv := genDelannoyUpper_add_succ_left (k + 1) m n (Nat.le_add_left 1 k)
+  have hh := genDelannoyUpper_add_succ_right k (m + 1) n
+  simp only [Nat.add_sub_cancel] at hv ⊢
   omega
 
 /-- **Parity of a sum of adjacent binomial coefficients.** For all natural numbers $n$ and $k$
@@ -377,22 +369,28 @@ public theorem choose_add_choose_succ_modEq_two (n k : ℕ) (hk : 1 ≤ k) :
 private def horizontalSum (S : ℕ → ℕ → ℤ) (m n : ℕ) : ℤ :=
   S m n + S m (n + 1)
 
+/-- Iterated horizontal sums are linear and act row by row: if row `a` of `A` equals row `b`
+of `B` plus `r` times row `c` of `C`, then the same holds after `p` horizontal sums. -/
+private theorem iterate_horizontalSum_row_linear (A B C : ℕ → ℕ → ℤ) (a b c : ℕ) (r : ℤ)
+    (h : ∀ n, A a n = B b n + r * C c n) (p n : ℕ) :
+    horizontalSum^[p] A a n = horizontalSum^[p] B b n + r * horizontalSum^[p] C c n := by
+  induction p generalizing n with
+  | zero => exact h n
+  | succ p ih =>
+    simp only [Function.iterate_succ_apply', horizontalSum, ih]
+    ring
+
 -- Adjacent rows of a horizontal sum differ by twice the lower entry before summing.
 private theorem iterate_horizontalSum_succ_row (R : ℕ → ℕ → ℤ)
     (hR : ∀ m n, R (m + 1) (n + 1) = R m (n + 1) + R (m + 1) n + R m n)
     (i m n : ℕ) :
     horizontalSum^[i + 1] R (m + 1) n =
       horizontalSum^[i + 1] R m n + 2 * horizontalSum^[i] R (m + 1) n := by
-  induction i generalizing n with
-  | zero =>
-    change R (m + 1) n + R (m + 1) (n + 1) = R m n + R m (n + 1) + 2 * R (m + 1) n
-    rw [hR]
-    omega
-  | succ i ih =>
-    have hn := ih n
-    have hn' := ih (n + 1)
-    simp only [Function.iterate_succ_apply', horizontalSum] at hn hn' ⊢
-    omega
+  rw [Function.iterate_succ_apply]
+  refine iterate_horizontalSum_row_linear (horizontalSum R) (horizontalSum R) R (m + 1) m (m + 1)
+    2 (fun n ↦ ?_) i n
+  rw [horizontalSum, horizontalSum, hR]
+  ring
 
 /-- **Rows of iterated horizontal sums of a Delannoy array agree mod 2.** Let $R(m, n)$, for
 $m, n \in \mathbb{N}$, be integers with $R(m+1, n+1) = R(m, n+1) + R(m+1, n) + R(m, n)$ for all
@@ -504,18 +502,15 @@ private theorem two_pow_dvd_iterate_horizontalSum_choose (k p d n : ℕ) :
   -- Pascal's identity gives twice the same binomial row plus the row of one lower degree.
   have hpascal (p d n : ℕ) :
       horizontalSum^[p + 1] (fun _ b => ((k + b).choose (d + 1) : ℤ)) 0 n =
-        2 * horizontalSum^[p] (fun _ b => ((k + b).choose (d + 1) : ℤ)) 0 n +
-          horizontalSum^[p] (fun _ b => ((k + b).choose d : ℤ)) 0 n := by
-    induction p generalizing n with
-    | zero =>
-      simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, horizontalSum,
-        ← Nat.add_assoc, Nat.choose_succ_succ', Nat.cast_add, two_mul]
-      omega
-    | succ p ih =>
-      have hn := ih n
-      have hn' := ih (n + 1)
-      simp only [Function.iterate_succ_apply', horizontalSum] at hn hn' ⊢
-      omega
+        horizontalSum^[p] (fun _ b => ((k + b).choose d : ℤ)) 0 n +
+          2 * horizontalSum^[p] (fun _ b => ((k + b).choose (d + 1) : ℤ)) 0 n := by
+    rw [Function.iterate_succ_apply]
+    refine iterate_horizontalSum_row_linear
+      (horizontalSum fun _ b => ((k + b).choose (d + 1) : ℤ))
+      (fun _ b => ((k + b).choose d : ℤ)) (fun _ b => ((k + b).choose (d + 1) : ℤ))
+      0 0 0 2 (fun n ↦ ?_) p n
+    simp only [horizontalSum, ← Nat.add_assoc, Nat.choose_succ_succ', Nat.cast_add]
+    ring
   induction p generalizing d with
   | zero => simp
   | succ p ih =>
@@ -525,7 +520,7 @@ private theorem two_pow_dvd_iterate_horizontalSum_choose (k p d n : ℕ) :
     | zero => simp [iterate_horizontalSum_one]
     | succ d =>
       rw [hpascal, Nat.add_sub_add_right]
-      refine Int.dvd_add ?_ (ih d)
+      refine Int.dvd_add (ih d) ?_
       rw [show p - d = p - (d + 1) + 1 by omega, pow_succ']
       exact mul_dvd_mul_left _ (ih (d + 1))
 

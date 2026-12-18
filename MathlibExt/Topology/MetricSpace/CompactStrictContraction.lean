@@ -34,7 +34,8 @@ If $d(f(x),f(y))<d(x,y)$ for every $x\ne y$, then $f$ has a unique fixed point $
 $f^n(x)\to z$ for every starting point $x$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §5.2.1, Theorem 5.2.2, p. 102, with nonemptiness explicit. -/
+authors' version of December 13, 2016, §5.2.1, Theorem 5.2.2, p. 102. The chapter notes on p. 112
+attribute this theorem to Edelstein. Here the space is explicitly nonempty. -/
 theorem exists_fixedPoint_tendsto_iterate_of_dist_lt {X : Type*} [MetricSpace X] [CompactSpace X]
     [Nonempty X] (f : X → X) (hf : ∀ x y, x ≠ y → dist (f x) (f y) < dist x y) :
     ∃ z, IsFixedPt f z ∧ (∀ y, IsFixedPt f y → y = z) ∧
