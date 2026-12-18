@@ -9,6 +9,7 @@ variables.
 
 - [Monomial ideals](monomial-ideals/README.md)
 - [Gröbner basis](is-groebner-basis.md)
+- [Strong robustness in codimension two](strong-robustness-in-codimension-two/README.md)
 - [Ideal membership by remainder zero](mem-iff-remainder-eq-zero.md)
 - [A Gröbner basis generates its ideal](span-eq.md)
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md)
@@ -19,6 +20,7 @@ variables.
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
 - [Buchberger's algorithm terminates with a Gröbner basis](buchberger-algorithm-terminates.md)
+- [Reciprocal linear spaces](reciprocal-linear-spaces/README.md)
 
 ## Related topics
 

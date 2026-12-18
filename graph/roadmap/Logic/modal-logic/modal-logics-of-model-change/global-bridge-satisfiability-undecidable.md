@@ -6,14 +6,6 @@ $\langle gbr\rangle$ as a relation-changing diamond in addition to the basic mod
 connectives. The diamond performs insertion of a missing edge anywhere in the model and
 then stays at the current world.
 
-**Reduction.** The construction in §4 uses a fresh letter $s$. The initial structure rules out reachable
-$s$-worlds up to one step more than the modal depth of the input. In the intended encoding,
-remember adds an edge from the current world to an $s$-world, and known tests $\Diamond s$.
-The global operator adds the edge without moving the evaluation world.
-The construction starts from [monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md)
-in proper normal form, which tests whether a world is already known before applying
-remember (§3, Definition 6, p. 5).
-
 ## Depends on
 
 - [Relation-changing modal logics](relation-changing-modal-logics.md)
@@ -23,13 +15,19 @@ remember (§3, Definition 6, p. 5).
 ## Proof depends on
 
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
-- [Add rel](add-rel.md)
-- [Update valuation](update-valuation.md)
+- [Every memory-logic formula has an equivalent formula in proper normal form](memory-logic-proper-normal-form-equivalent.md)
+- [Memory satisfiability reduces to global bridge satisfiability](global-bridge-satisfiability-undecidable-proof/memory-satisfiability-reduces-to-global-bridge-satisfiability.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Remarks
 
-Supply and link a published correctness argument in both directions, including how the structure guarantees a target world for the marking edge. The 2015 thesis cited by the GandALF survey is a source to check for this step.
+**Reduction.** The construction in §4 uses a fresh letter $s$. The initial structure rules out reachable
+$s$-worlds up to one step more than the modal depth of the input. In the intended encoding,
+remember adds an edge from the current world to an $s$-world, and known tests $\Diamond s$.
+The global operator adds the edge without moving the evaluation world.
+The construction starts from [monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md)
+in proper normal form, which tests whether a world is already known before applying
+remember (§3, Definition 6, p. 5).
 
 ## Sources
 

@@ -34,12 +34,12 @@ and for well-prepared initial data $(u, \theta)$ is a Leray solution. Here the k
 ## Depends on
 
 - [First-order Chapman–Enskog Navier–Stokes closure and transport coefficients](../boltzmann-theory-and-chapman-enskog/chapman-enskog-navier-stokes-transport-coefficients.md): Chapman–Enskog Navier–Stokes transport coefficients $\mu$ and $\kappa$
-- [DiPerna–Lions global existence of renormalized Boltzmann solutions](diperna-lions-renormalized-boltzmann-solutions.md): global DiPerna–Lions renormalized Boltzmann solutions and entropy inequality
+- [DiPerna–Lions global existence of renormalized Boltzmann solutions](diperna-lions-renormalized-boltzmann-solutions.md): global renormalized solutions with mass conservation, kinetic-energy control, and absolute-entropy and entropy-production bounds
 
 ## Proof depends on
 
 - [First-order Chapman–Enskog Navier–Stokes closure and transport coefficients](../boltzmann-theory-and-chapman-enskog/chapman-enskog-navier-stokes-transport-coefficients.md): identification of the limiting viscous stress and heat flux via $L^{-1} B$ and $L^{-1} A$
-- [DiPerna–Lions global existence of renormalized Boltzmann solutions](diperna-lions-renormalized-boltzmann-solutions.md): uniform relative-entropy and dissipation bounds as $\varepsilon \downarrow 0$
+- [DiPerna–Lions global existence of renormalized Boltzmann solutions](diperna-lions-renormalized-boltzmann-solutions.md): existence, mass conservation, kinetic-energy control, and absolute-entropy and entropy-production bounds; the relative-entropy inequality the limit also uses is not stated on that page
 
 ## Expansion
 
