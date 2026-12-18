@@ -27,3 +27,4 @@ Erdős primitive-set sums, Behrend's logarithmic-density bound, Lichtman's odd-p
 - [Intersecting rough-multiple sets are nested](rough-multiples-intersection.md)
 - [Disjointness of shifted rough-multiple sets](lichtman-shifted-multiples-disjoint.md)
 - [Relative rough-multiple density for large largest prime factors](lichtman-rough-multiple-density-bound.md)
+- [Hildebrand’s functional identity for smooth-number counts](hildebrand-smooth-number-identity.md)
