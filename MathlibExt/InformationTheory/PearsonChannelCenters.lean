@@ -15,12 +15,15 @@ namespace InformationTheory
 
 open Real Finset Set
 
+-- The forward minimum ranges over strictly positive laws: in the source a law with a zero
+-- gives infinite forward divergence, while Lean's `x / 0 = 0` would give a finite value.
 /-- **The optimal Pearson center depends on which argument is averaged.**
 Let a probability vector $w$ weight the rows of a strictly positive finite channel $P$.
 For output symbol $y$ put $a_y=\sqrt{\sum_x w_xP_x(y)^2}$ and
-$b_y=(\sum_x w_x/P_x(y))^{-1}$. Among positive output laws $q$, the minimum of the mean
-$\chi^2(P_x\Vert q)$ equals $(\sum a_y)^2-1$ and is attained by normalizing $a$. Reversing
-the arguments gives minimum $1/(\sum b_y)-1$, attained by normalizing $b$. Here Pearson
+$b_y=(\sum_x w_x/P_x(y))^{-1}$. Among strictly positive output laws $q$, the minimum of the
+mean $\chi^2(P_x\Vert q)$ equals $(\sum a_y)^2-1$ and is attained by normalizing $a$.
+Reversing the arguments, the minimum over all output laws $q$ (nonnegative, summing to one,
+zeros allowed) is $1/(\sum b_y)-1$, attained by normalizing $b$. Here Pearson
 divergence sums squared mass differences divided by the reference mass. Both alphabets
 are finite and nonempty.
 
@@ -40,7 +43,7 @@ public theorem pearson_channel_centers {X Y : Type*} [Fintype X] [Fintype Y] [No
     let F := fun q => ∑ x, w x * chi (W x) q
     let G := fun q => ∑ x, w x * chi q (W x)
     IsLeast {r | ∃ q, (∀ y, 0 < q y) ∧ (∑ y, q y) = 1 ∧ r = F q} (A ^ 2 - 1) ∧
-      IsLeast {r | ∃ q, (∀ y, 0 < q y) ∧ (∑ y, q y) = 1 ∧ r = G q} (1 / B - 1) ∧
+      IsLeast {r | ∃ q, (∀ y, 0 ≤ q y) ∧ (∑ y, q y) = 1 ∧ r = G q} (1 / B - 1) ∧
       F (fun y => a y / A) = A ^ 2 - 1 ∧ G (fun y => b y / B) = 1 / B - 1 := by
   intro chi a b A B F G
   obtain ⟨i,hi⟩ : ∃ i, 0<w i := by
@@ -103,7 +106,7 @@ public theorem pearson_channel_centers {X Y : Type*} [Fintype X] [Fintype Y] [No
     rw [← sum_div]
     change B/B^2-1=_
     field_simp
-  refine ⟨⟨⟨_,af,an,fa.symm⟩,?_⟩,⟨⟨_,bf,bn,gb.symm⟩,?_⟩,fa,gb⟩
+  refine ⟨⟨⟨_,af,an,fa.symm⟩,?_⟩,⟨⟨_,fun y => (bf y).le,bn,gb.symm⟩,?_⟩,fa,gb⟩
   · rintro _ ⟨q,q0,qn,rfl⟩
     rw [f _ q0 qn]
     have h := bound a q q0 A
