@@ -55,8 +55,8 @@ genome by comparing its `k`-mers with those of high-accuracy reads of the same i
 * `qualityValue_eq_coe_iff`: `QV = q` exactly when `E = 10 ^ (-q / 10)`; so QV `30` is accuracy
   `99.9%` and QV `40` is accuracy `99.99%` (`qualityValue_eq_thirty_iff`,
   `qualityValue_eq_forty_iff`).
-* `kmerHistogram_le_of_lt_reliableThreshold`: `x*` is the first multiplicity at which the
-  histogram rises.
+* `kmerHistogram_le_of_lt_reliableThreshold` (together with `Nat.find_spec`): the histogram does
+  not rise at any multiplicity `2 ≤ x < x*`, and rises at `x*`.
 * `reliableKmers_nonempty`, `completeness_mem_Icc`, `completeness_eq_one_iff`: some read `k`-mer
   is reliable, so the completeness is a fraction in `[0, 1]`, equal to `1` exactly when every
   reliable read `k`-mer occurs in the assembly.
