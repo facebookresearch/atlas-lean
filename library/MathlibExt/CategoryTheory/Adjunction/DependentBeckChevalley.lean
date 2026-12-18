@@ -247,12 +247,9 @@ def pullbackSquareHom (h : CommSq i f' f g) (E : Over Y) :
     (pullback.lift
       (pullback.fst (pullback.snd E.hom f) i ≫ pullback.fst E.hom f)
       (pullback.snd (pullback.snd E.hom f) i ≫ f') (by
-        simp only [Category.assoc]
-        rw [pullback.condition]
-        simp only [← Category.assoc]
-        rw [pullback.condition]
-        simpa only [Category.assoc] using congrArg
-          (fun q ↦ pullback.snd (pullback.snd E.hom f) i ≫ q) h.w))
+        simpa only [Category.assoc, h.w] using
+          ((IsPullback.of_hasPullback (pullback.snd E.hom f) i).paste_horiz
+            (IsPullback.of_hasPullback E.hom f)).w))
     (pullback.snd (pullback.snd E.hom f) i)
     (pullback.lift_snd _ _ _)
 
@@ -267,12 +264,9 @@ def pullbackSquareInv (h : CommSq i f' f g) (E : Over Y) :
     (pullback.lift
       (pullback.fst (pullback.snd E.hom g) f' ≫ pullback.fst E.hom g)
       (pullback.snd (pullback.snd E.hom g) f' ≫ i) (by
-        simp only [Category.assoc]
-        rw [pullback.condition]
-        simp only [← Category.assoc]
-        rw [pullback.condition]
-        simpa only [Category.assoc] using congrArg
-          (fun q ↦ pullback.snd (pullback.snd E.hom g) f' ≫ q) h.w.symm))
+        simpa only [Category.assoc, ← h.w] using
+          ((IsPullback.of_hasPullback (pullback.snd E.hom g) f').paste_horiz
+            (IsPullback.of_hasPullback E.hom g)).w))
     (pullback.snd (pullback.snd E.hom g) f')
     (pullback.lift_snd _ _ _)
 
@@ -320,41 +314,13 @@ theorem pullbackSquareInv_snd (h : CommSq i f' f g) (E : Over Y) :
 
 theorem pullbackSquareHom_inv (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareHom h E ≫ pullbackSquareInv h E = 𝟙 _ := by
-  apply pullback.hom_ext
-  · apply pullback.hom_ext
-    · simp only [Category.assoc, pullbackSquareInv_fst_fst,
-        pullbackSquareHom_fst_fst, Category.id_comp]
-    · have q := congrArg (fun k ↦ pullbackSquareHom h E ≫ k)
-          (pullbackSquareInv_fst_snd h E)
-      have q' := q.trans (pullbackSquareHom_snd_assoc h E i)
-      simp only [Category.assoc, Category.id_comp]
-      exact q'.trans
-        (pullback.condition :
-          pullback.fst (pullback.snd E.hom f) i ≫ pullback.snd E.hom f =
-            pullback.snd (pullback.snd E.hom f) i ≫ i).symm
-  · have q := congrArg (fun k ↦ pullbackSquareHom h E ≫ k)
-        (pullbackSquareInv_snd h E)
-    have q' := q.trans (pullbackSquareHom_snd h E)
-    simpa only [Category.assoc, Category.id_comp] using q'
+  apply ((IsPullback.of_hasPullback (pullback.snd E.hom f) i).paste_horiz
+    (IsPullback.of_hasPullback E.hom f)).hom_ext <;> simp
 
 theorem pullbackSquareInv_hom (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareInv h E ≫ pullbackSquareHom h E = 𝟙 _ := by
-  apply pullback.hom_ext
-  · apply pullback.hom_ext
-    · simp only [Category.assoc, pullbackSquareHom_fst_fst,
-        pullbackSquareInv_fst_fst, Category.id_comp]
-    · have q := congrArg (fun k ↦ pullbackSquareInv h E ≫ k)
-          (pullbackSquareHom_fst_snd h E)
-      have q' := q.trans (pullbackSquareInv_snd_assoc h E f')
-      simp only [Category.assoc, Category.id_comp]
-      exact q'.trans
-        (pullback.condition :
-          pullback.fst (pullback.snd E.hom g) f' ≫ pullback.snd E.hom g =
-            pullback.snd (pullback.snd E.hom g) f' ≫ f').symm
-  · have q := congrArg (fun k ↦ pullbackSquareInv h E ≫ k)
-        (pullbackSquareHom_snd h E)
-    have q' := q.trans (pullbackSquareInv_snd h E)
-    simpa only [Category.assoc, Category.id_comp] using q'
+  apply ((IsPullback.of_hasPullback (pullback.snd E.hom g) f').paste_horiz
+    (IsPullback.of_hasPullback E.hom g)).hom_ext <;> simp
 
 /-- For a commutative square and `E : Over Y`, the isomorphism in `Over X'` between
 `(Over.pullback f ⋙ Over.pullback i).obj E` and

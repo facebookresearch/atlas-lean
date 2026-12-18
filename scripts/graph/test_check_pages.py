@@ -1463,5 +1463,114 @@ class Command(Fixture):
         self.assertTrue(any(line.startswith("... and ") for line in lines))
 
 
+class ManyPaths(unittest.TestCase):
+    """A change of tens of thousands of files, as a move of the libraries is, does not fit one git command line (Linux
+    takes 2 MiB of arguments and environment): the paths go to several commands, with the result one command gives."""
+
+    # Names whose order shows git's: a file before a folder of a longer name, a folder before a name with a byte above
+    # "/", a folder before a file whose name extends it, and a name that is not ASCII.
+    NAMES = ("a-b.lean", "a.b/y.lean", "a/x.lean", "a0.lean", "ab/z.lean", "abc", "é/x.lean", "MathlibExt/A.lean")
+    # Exclusions in each form, and the names they leave.
+    EXCLUSIONS = (":(exclude)a/x.lean", ":!abc", ":^é/x.lean", ":(top,exclude)a0.lean")
+    KEPT = {"a-b.lean", "a.b/y.lean", "ab/z.lean", "MathlibExt/A.lean"}
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="check-pages-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.repo = Repository(self.tmp)
+        self.head = self.repo.commit({name: f"text {index}\n" for index, name in enumerate(self.NAMES)})
+        self.git = check_pages.Git(self.repo.root)
+        # More than 60,000 paths, about 4 MB: none of them is in the commit but the fixture's, spread among them.
+        self.paths = [f"MathlibExt/Generated/Deeply/Nested/Folder/Module{index:06d}.lean" for index in range(65_000)]
+        for at, name in enumerate(reversed(self.NAMES)):
+            self.paths.insert(at * 7_000, name)
+
+    def listed(self) -> dict[str, tuple[str, str, str]]:
+        """The whole tree, as one command lists it."""
+        found = {}
+        for record in self.repo.git("ls-tree", "-r", "-z", "--full-tree", self.head).split("\0"):
+            if record:
+                meta, _, path = record.partition("\t")
+                found[path] = tuple(meta.split(" "))
+        return found
+
+    def bounded(self, read):
+        """What *read* returns, checking that each git command it runs takes at most PATH_BYTES bytes of paths (or one
+        path); and how many commands it ran."""
+        commands = []
+        run = check_pages.Git.run
+
+        def spy(git, *arguments, **options):
+            paths = arguments[arguments.index("--") + 1:] if "--" in arguments else ()
+            commands.append(paths)
+            return run(git, *arguments, **options)
+
+        with patch.object(check_pages.Git, "run", spy):
+            result = read()
+        for paths in commands:
+            self.assertTrue(len(paths) <= 1 or sum(len(os.fsencode(path)) + 1 for path in paths)
+                            <= check_pages.PATH_BYTES, f"{len(paths)} paths in one command")
+        return result, len(commands)
+
+    def test_more_paths_than_one_command_line_takes(self) -> None:
+        found, commands = self.bounded(lambda: self.git.tree(self.head, *self.paths))
+        self.assertEqual(list(found.items()), list(self.listed().items()))
+        self.assertGreater(commands, 30)
+        self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *self.paths))[0], set(self.NAMES))
+        self.assertEqual(self.git.grep(self.head, ["text 7"], *self.paths), {"MathlibExt/A.lean"})
+        runs = check_pages.batched(tuple(self.paths))
+        self.assertEqual([path for run in runs for path in run], self.paths)
+
+    def test_the_result_is_one_command_s_however_the_paths_are_cut(self) -> None:
+        whole = list(self.git.tree(self.head, *self.NAMES).items())
+        self.assertEqual(whole, list(self.listed().items()))
+        self.assertEqual([path for path, _ in whole], ["MathlibExt/A.lean", "a-b.lean", "a.b/y.lean", "a/x.lean",
+                                                       "a0.lean", "ab/z.lean", "abc", "é/x.lean"])
+        folders = ("ab", "ab/z.lean", "a", "a/x.lean")
+        some = list(self.git.tree(self.head, *folders).items())
+        self.assertEqual([path for path, _ in some], ["a/x.lean", "ab/z.lean"])
+        for limit in (1, 20, 40):
+            with self.subTest(limit=limit), patch.object(check_pages, "PATH_BYTES", limit):
+                self.assertGreater(len(check_pages.batched(self.NAMES)), 2)
+                self.assertEqual(list(self.bounded(lambda: self.git.tree(self.head, *reversed(self.NAMES)))[0].items()),
+                                 whole)
+                self.assertEqual(list(self.bounded(lambda: self.git.tree(self.head, *folders))[0].items()), some)
+                self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *self.NAMES))[0],
+                                 set(self.NAMES))
+        self.assertEqual(check_pages.batched(()), [()])
+        self.assertEqual(list(self.git.tree(self.head).items()), whole)
+        self.assertEqual(self.git.grep(self.head, ["text"]), set(self.NAMES))
+
+    def test_pathspec_magic_goes_to_one_command_or_is_refused(self) -> None:
+        # Git applies an exclusion to all of a command's pathspecs: paths with magic that fit one command go to git as
+        # they are; paths with magic that take several commands stop the check rather than give a wrong result.
+        mixed = (*self.NAMES[:2], self.EXCLUSIONS[0], *self.NAMES[2:5], *self.EXCLUSIONS[1:], *self.NAMES[5:])
+        self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *mixed)), (self.KEPT, 1))
+        self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *self.EXCLUSIONS)), (self.KEPT, 1))
+        many = [f":(exclude)MathlibExt/Generated/Deeply/Nested/Folder/Module{index:06d}.lean"
+                for index in range(52_001)]
+        reads = [lambda: self.git.grep(self.head, ["text"], *many),
+                 lambda: self.git.grep(self.head, ["text"], *self.paths[:30_000], *many, *self.paths[30_000:]),
+                 lambda: self.git.tree(self.head, ":(top)a/x.lean", *self.paths)]
+        for at, read in enumerate(reads):
+            with self.subTest(read=at), self.assertRaises(check_pages.GitError) as raised:
+                self.bounded(read)
+            self.assertIn("pathspec magic", str(raised.exception))
+        with patch.object(check_pages, "PATH_BYTES", 20), self.assertRaises(check_pages.GitError):
+            self.git.grep(self.head, ["text"], *mixed)
+
+    def test_magic_that_excludes_nothing_is_refused_too_when_it_takes_several_commands(self) -> None:
+        # An attribute whose value holds an escaped comma, and a name that git reads literally under
+        # GIT_LITERAL_PATHSPECS: neither excludes; each goes to git whole in one command, or stops the check in several.
+        head = self.repo.commit({".gitattributes": "other kind=tag,exclude\n", "other": "text\n",
+                                 ":!literal": "text\n"})
+        for pathspec, env, found in ((r":(attr:kind=tag\,exclude)other", {}, "other"),
+                                     (":!literal", {"GIT_LITERAL_PATHSPECS": "1"}, ":!literal")):
+            with self.subTest(pathspec=pathspec), patch.dict(os.environ, env):
+                self.assertEqual(self.git.grep(head, ["text"], pathspec, "a-b.lean"), {found, "a-b.lean"})
+                with patch.object(check_pages, "PATH_BYTES", 10), self.assertRaises(check_pages.GitError):
+                    self.git.grep(head, ["text"], pathspec, "a-b.lean")
+
+
 if __name__ == "__main__":
     unittest.main()
