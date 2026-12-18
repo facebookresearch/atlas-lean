@@ -15,3 +15,7 @@ Wang tiles placed on the Cayley graph of a finitely generated group define the d
 - [Nonemptiness of effective half-lamp subshifts is $\Pi^0_1$-complete](nonemptiness-of-effective-half-lamp-subshifts-is-pi01-complete.md)
 - [The domino problem of the lamplighter group is undecidable](the-domino-problem-of-the-lamplighter-group-is.md)
 - [The seeded tiling problem on the lamplighter group is undecidable](seeded-tiling-problem-on-the-lamplighter-group.md)
+- [Tetrahedral tilings of the lamplighter group](lamplighter-tetrahedral-tilings.md)
+- [Count, instruction, value, and carry patterns for tetrahedral tiles](tetrahedral-tile-layer-patterns.md)
+- [Local affine compatibility for tetrahedral tiles](tetrahedral-affine-compatibility.md)
+- [Balanced sequences represent their slopes by interval averages](balanced-sequence-averages.md)
