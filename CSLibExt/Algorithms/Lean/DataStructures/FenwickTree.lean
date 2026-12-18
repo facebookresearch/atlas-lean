@@ -746,7 +746,7 @@ public theorem add_eq_self_of_le {α : Type u} [AddCommMonoid α]
 
 private lemma getD_add_of_valid {α : Type u} [AddCommMonoid α]
     {t : FenwickTree α} {arr : List α} (hv : Valid t arr) (i : Nat) (δ : α)
-    {j : Nat} (_hj1 : 1 ≤ j) (hj : j ≤ arr.length) :
+    {j : Nat} (hj : j ≤ arr.length) :
     (add t i δ).bit.getD j 0 =
       t.bit.getD j 0 + (if j - lowbit j ≤ i ∧ i < j then δ else 0) := by
   have hsize : t.size = arr.length := size_eq_length_of_valid hv
@@ -789,7 +789,7 @@ public theorem valid_add {α : Type u} [AddCommMonoid α] {t : FenwickTree α}
   · intro j hj1 hj2
     have hjlen : j ≤ arr.length := by
       rwa [List.length_set] at hj2
-    rw [getD_add_of_valid ⟨hlen, hsum⟩ i δ hj1 hjlen, hsum j hj1 hjlen,
+    rw [getD_add_of_valid ⟨hlen, hsum⟩ i δ hjlen, hsum j hj1 hjlen,
       blockSum_set arr hi δ j]
 
 /-- **Prefix sums after a point update.** Let $t$ be a Fenwick tree representing a list $a$ of
