@@ -22,6 +22,16 @@ in $\mathbb{Z}$.
 - [Relation-to-stream operators (Istream, Dstream, Rstream)](relation-to-stream-operators.md)
 - [Z-relations and delta rules for incremental maintenance](../provenance-and-incremental-maintenance/z-relations-and-delta-rules-for-incremental-maintenance.md)
 
+## Proof depends on
+
+- [Relation-to-stream operators (Istream, Dstream, Rstream)](relation-to-stream-operators.md), for
+  the multiplicity formulas $\max(0, \pm x)$
+- [Z-relations and delta rules for incremental maintenance](../provenance-and-incremental-maintenance/z-relations-and-delta-rules-for-incremental-maintenance.md),
+  for pointwise subtraction of $\mathbb{Z}$-relations
+
+The pointwise integer step $x = x^+ - x^-$ in $\mathbb{Z}$ uses pinned Mathlib's
+`posPart_sub_negPart` (`Mathlib/Algebra/Order/Group/PosPart.lean`).
+
 ## Sources
 
 - A. Arasu, S. Babu and J. Widom, *The CQL continuous query language: semantic foundations and query

@@ -41,10 +41,11 @@ $s \in \operatorname{Tup}(U)$.
 
 - A. Arasu, S. Babu and J. Widom, *The CQL continuous query language: semantic foundations and query
   execution*, The VLDB Journal 15(2) (2006), 121–142, §6.1.2 (p. 127; ties at the boundary
-  timestamp are broken arbitrarily there, which is made explicit here via the parameter $\rho$),
+  timestamp are broken arbitrarily there, which is made explicit here by fixing a time-independent
+  tie-breaking rule $\rho$),
   doi:10.1007/s00778-004-0147-z.
   <https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/cql.pdf>
 - A. Arasu and J. Widom, *A denotational semantics for continuous queries over streams and
-  relations*, ACM SIGMOD Record 33(3) (2004), 6–12, §3.3 (Figure 5 and footnote 1, noting an
+  relations*, ACM SIGMOD Record 33(3) (2004), 6–11, §3.3 (Figure 5 and footnote 1, noting an
   alternative deterministic variant that may return fewer than $N$ elements when timestamps repeat),
   doi:10.1145/1031570.1031572.
