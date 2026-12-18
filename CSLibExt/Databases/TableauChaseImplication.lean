@@ -11,11 +11,10 @@ module
 public import CSLibExt.Databases.TableauChase
 
 /-!
-# The chase test for join dependencies and lossless joins
+# Chase tests for functional and join dependencies
 
-On top of `CSLibExt/Databases/TableauChase.lean`, this module proves the chase test for
-implication of a join dependency and the lossless-join tableau test for any finite number of
-schemes.
+This module uses the tableau chase to test implication of functional and join dependencies,
+and losslessness of a decomposition into finitely many schemes.
 
 * `jdTableau`: the tableau query of a join dependency built from supplied labels, the usual
   fresh tableau when the labelling is injective.
@@ -26,6 +25,9 @@ schemes.
 * `LosslessDecomposition` and the lossless-join test `losslessDecomposition_iff_summary_mem`,
   with `losslessDecomposition_iff_impliesJD` tying losslessness to implication of `⋈[l]` and
   `losslessDecomposition_pair_iff` tying the two-scheme case to `LosslessJoin`.
+* `fdTableau` and `impliesFD_iff_column_card_eq_one`: the two-row tableau and singleton-column
+  test for implication of a functional dependency (Abiteboul, Hull and Vianu, Theorem 8.4.12(a);
+  the trivial case where the right-side attribute lies in the determinant is derived here).
 
 Uniqueness of terminal chase results is outside this module; no result here depends on it.
 
@@ -496,5 +498,194 @@ theorem losslessDecomposition_iff_summary_mem (e : V ↪ D) {l : List (Finset A)
     (ht : IsTerminal F ∅ q) : LosslessDecomposition D F l ↔ q.summary ∈ q.rows := by
   exact (losslessDecomposition_iff_impliesJD hl).trans
     (impliesJD_iff_summary_mem e (by simp) hl hxy hq ht)
+
+/-! ### The chase test for a functional dependency -/
+
+/-- The two-row tableau for the functional dependency from `X` to `{a}` on a finite attribute
+ type. The rows share their label at each attribute in `X` and use separate fresh labels at every
+ other attribute. The summary records the two entries at `a`. -/
+def fdTableau (e : (A ⊕ A) ↪ V) (X : Finset A) (a : A) : TableauQuery A V (Fin 2) := by
+  let u : A → V := fun b => e (Sum.inl b)
+  let v : A → V := fun b => if b ∈ X then e (Sum.inl b) else e (Sum.inr b)
+  refine ⟨{u, v}, fun i => if i = 0 then u a else v a, ?_⟩
+  intro i
+  by_cases hi : i = 0
+  · exact ⟨u, by simp, a, by simp [hi]⟩
+  · exact ⟨v, by simp, a, by simp [hi]⟩
+
+omit [Fintype A] in
+private theorem fdColumn_cover {l : List (Finset A)} {a : A} (ha : a ∈ schemaUnion l) :
+    ∃ S ∈ l, a ∈ S := by
+  induction l with
+  | nil => simp [schemaUnion] at ha
+  | cons S l ih =>
+    simp only [schemaUnion, List.foldr_cons, Finset.mem_union] at ha
+    rcases ha with ha | ha
+    · exact ⟨S, List.mem_cons_self, ha⟩
+    · obtain ⟨T, hT, haT⟩ := ih ha
+      exact ⟨T, List.mem_cons_of_mem _ hT, haT⟩
+
+omit [DecidableEq A] in
+private theorem fdColumn_map (a : A) (q : TableauQuery A V (Fin 2)) (θ : V → V)
+    (h : q.rows.image (fun u => u a) = {q.summary 0, q.summary 1}) :
+    (q.map θ).rows.image (fun u => u a) = {(q.map θ).summary 0, (q.map θ).summary 1} := by
+  calc
+    (q.map θ).rows.image (fun u => u a) = (q.rows.image (fun u => u a)).image θ := by
+      simp only [TableauQuery.map, Finset.image_image, Function.comp_def]
+    _ = {(q.map θ).summary 0, (q.map θ).summary 1} := by
+      rw [h]
+      simp only [Finset.image_insert, Finset.image_singleton, TableauQuery.map, Function.comp_def]
+
+omit [DecidableEq A] in
+private theorem fdColumn_add (a : A) (q : TableauQuery A V (Fin 2)) (u : A → V)
+    (hu : u a ∈ q.rows.image (fun w => w a))
+    (h : q.rows.image (fun w => w a) = {q.summary 0, q.summary 1}) :
+    (q.addRow u).rows.image (fun w => w a) =
+      {(q.addRow u).summary 0, (q.addRow u).summary 1} := by
+  change (insert u q.rows).image (fun w => w a) = {q.summary 0, q.summary 1}
+  rw [Finset.image_insert, Finset.insert_eq_of_mem hu, h]
+
+private theorem fdColumn_eq_summary (e : (A ⊕ A) ↪ V) (X : Finset A) (a : A)
+    (hJ : ∀ j ∈ J, j.IsOver Finset.univ) {q : TableauQuery A V (Fin 2)}
+    (hq : Relation.ReflTransGen (ChaseStep F J) (fdTableau e X a) q) :
+    q.rows.image (fun u => u a) = {q.summary 0, q.summary 1} := by
+  induction hq with
+  | refl =>
+    let u : A → V := fun b => e (Sum.inl b)
+    let v : A → V := fun b => if b ∈ X then e (Sum.inl b) else e (Sum.inr b)
+    change ({u, v} : Finset (A → V)).image (fun w => w a) = {u a, v a}
+    simp only [Finset.image_insert, Finset.image_singleton]
+  | tail _ step ih =>
+    cases step with
+    | fd _ _ _ _ _ _ => exact fdColumn_map a _ _ ih
+    | @jd j u hj _ hcov =>
+      apply fdColumn_add a _ u _ ih
+      have ha : a ∈ schemaUnion j.schemes := by
+        have hcover : schemaUnion j.schemes = Finset.univ := hJ j hj
+        rw [hcover]
+        exact Finset.mem_univ a
+      obtain ⟨S, hS, haS⟩ := fdColumn_cover ha
+      obtain ⟨w, hw, hag⟩ := hcov S hS
+      exact Finset.mem_image.mpr ⟨w, hw, hag a haS⟩
+
+/-- **The chase test for functional dependency implication.** Let the attribute type be finite,
+ let `V` be the linearly ordered value type, and let `e` supply two fresh labels per attribute.
+ Suppose every join dependency of `J` covers the full schema. Then `F` and `J` imply `X → {a}`
+ if and only if column `a` has exactly one value in any reachable terminal tableau for that
+ dependency. Compare Abiteboul, Hull and Vianu, *Foundations of Databases*,
+ Theorem 8.4.12(a), p. 181; the case `a ∈ X` is derived here. -/
+theorem impliesFD_iff_column_card_eq_one (e : (A ⊕ A) ↪ V) (X : Finset A) (a : A)
+    (hJ : ∀ j ∈ J, j.IsOver Finset.univ) {q : TableauQuery A V (Fin 2)}
+    (hq : Relation.ReflTransGen (ChaseStep F J) (fdTableau e X a) q) (ht : IsTerminal F J q) :
+    ImpliesFD V Finset.univ F J ⟨X, {a}⟩ ↔ (q.rows.image (fun u => u a)).card = 1 := by
+  have hcol : (q.rows.image (fun u => u a)).card = 1 ↔ q.summary 0 = q.summary 1 := by
+    rw [fdColumn_eq_summary e X a hJ hq]
+    constructor
+    · intro hc
+      obtain ⟨z, hz⟩ := Finset.card_eq_one.mp hc
+      have h0 : q.summary 0 ∈ ({q.summary 0, q.summary 1} : Finset V) := by simp
+      have h1 : q.summary 1 ∈ ({q.summary 0, q.summary 1} : Finset V) := by simp
+      rw [hz] at h0 h1
+      exact (Finset.mem_singleton.mp h0).trans (Finset.mem_singleton.mp h1).symm
+    · intro h
+      simp [h]
+  let left : A → V := fun b => e (Sum.inl b)
+  let right : A → V := fun b => if b ∈ X then e (Sum.inl b) else e (Sum.inr b)
+  have hrows : (fdTableau e X a).rows = {left, right} := rfl
+  have hleft : left ∈ (fdTableau e X a).rows := by simp [hrows]
+  have hright : right ∈ (fdTableau e X a).rows := by simp [hrows]
+  refine Iff.trans ?_ hcol.symm
+  constructor
+  · rintro ⟨-, -, -, himp⟩
+    have hsat := (isTerminal_iff_satisfies hJ q).mp ht
+    let r := q.rows.image (valuate (id : V → V))
+    have hr : IsOver Finset.univ r := by
+      intro t htr
+      obtain ⟨w, -, rfl⟩ := Finset.mem_image.mp htr
+      intro b
+      simp [valuate]
+    have hF : SatisfiesOn F Finset.univ r := by
+      intro X' _ Y' _ hXY t htVal u huVal hag b hb
+      rw [Finset.mem_coe] at htVal huVal
+      obtain ⟨t', htRow, rfl⟩ :
+          ∃ w : A → V, w ∈ q.rows ∧ valuate (id : V → V) w = t :=
+        Finset.mem_image.mp htVal
+      obtain ⟨u', huRow, rfl⟩ :
+          ∃ w : A → V, w ∈ q.rows ∧ valuate (id : V → V) w = u :=
+        Finset.mem_image.mp huVal
+      have htu : ∀ c ∈ X', t' c = u' c := by
+        intro c hc
+        simpa only [valuate, id_eq, Option.some.injEq] using hag c hc
+      have hval := Derives.sound hsat.1 hXY t' (Finset.mem_coe.mpr htRow) u'
+        (Finset.mem_coe.mpr huRow) htu b hb
+      simp [valuate, hval]
+    have hJr : ∀ j ∈ J, j.HoldsIn r := hsat.2
+    have hanswer : valuate (id : V → V) q.summary ∈ q.answers r :=
+      ⟨id, fun w hw => Finset.mem_image_of_mem _ hw, rfl⟩
+    rw [answers_eq_of_reflTransGen hq hr hF hJr] at hanswer
+    obtain ⟨ν, hν, hsum⟩ := hanswer
+    have hagree : ∀ b ∈ X, valuate ν left b = valuate ν right b := by
+      intro b hb
+      simp [valuate, left, right, hb]
+    have ha := himp r hr hF hJr _ (Finset.mem_coe.mpr (hν left hleft)) _
+      (Finset.mem_coe.mpr (hν right hright)) hagree a (Finset.mem_singleton_self a)
+    have h0 := congrFun hsum 0
+    have h1 := congrFun hsum 1
+    change some (q.summary 0) = some (ν (left a)) at h0
+    change some (q.summary 1) = some (ν (right a)) at h1
+    exact Option.some.inj (h0.trans (ha.trans h1.symm))
+  · intro hsummary
+    refine ⟨hJ, Finset.subset_univ _, Finset.subset_univ _, ?_⟩
+    intro r hr hF hJr t ht' u hu' hag b hb
+    have hba : b = a := Finset.mem_singleton.mp hb
+    subst b
+    classical
+    choose f hf using fun c =>
+      Option.isSome_iff_exists.mp ((hr t (Finset.mem_coe.mp ht') c).2 (Finset.mem_univ c))
+    choose g hg using fun c =>
+      Option.isSome_iff_exists.mp ((hr u (Finset.mem_coe.mp hu') c).2 (Finset.mem_univ c))
+    let values : A ⊕ A → V := Sum.elim f g
+    let ν (v : V) : V :=
+      if h : ∃ x : A ⊕ A, e x = v then values (Classical.choose h) else e (Sum.inl a)
+    have hν (x : A ⊕ A) : ν (e x) = values x := by
+      have hex : ∃ z : A ⊕ A, e z = e x := ⟨x, rfl⟩
+      change (if h : ∃ z : A ⊕ A, e z = e x then values (Classical.choose h)
+        else e (Sum.inl a)) = values x
+      rw [dite_eq_left hex]
+      exact congrArg values (e.injective (Classical.choose_spec hex))
+    have hνl : valuate ν left = t := by
+      funext c
+      change some (ν (e (Sum.inl c))) = t c
+      rw [hν]
+      exact (hf c).symm
+    have hνr : valuate ν right = u := by
+      funext c
+      by_cases hc : c ∈ X
+      · change some (ν (if c ∈ X then e (Sum.inl c) else e (Sum.inr c))) = u c
+        rw [ite_eq_left hc, hν]
+        exact (hf c).symm.trans (hag c hc)
+      · change some (ν (if c ∈ X then e (Sum.inl c) else e (Sum.inr c))) = u c
+        rw [ite_eq_right hc, hν]
+        exact (hg c).symm
+    have hanswer : valuate ν (fdTableau e X a).summary ∈ (fdTableau e X a).answers r := by
+      refine ⟨ν, ?_, rfl⟩
+      intro w hw
+      rw [hrows] at hw
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+      rcases hw with rfl | rfl
+      · rw [hνl]
+        exact Finset.mem_coe.mp ht'
+      · rw [hνr]
+        exact Finset.mem_coe.mp hu'
+    rw [← answers_eq_of_reflTransGen hq hr hF hJr] at hanswer
+    obtain ⟨μ, -, hsum⟩ := hanswer
+    have h0 := congrFun hsum 0
+    have h1 := congrFun hsum 1
+    change valuate ν left a = some (μ (q.summary 0)) at h0
+    change valuate ν right a = some (μ (q.summary 1)) at h1
+    rw [hνl] at h0
+    rw [hνr] at h1
+    rw [hsummary] at h0
+    exact h0.trans h1.symm
 
 end Cslib.Databases.TableauChase
