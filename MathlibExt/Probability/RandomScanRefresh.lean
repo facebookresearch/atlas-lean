@@ -15,7 +15,9 @@ import Mathlib.Tactic
 /-!
 # Spectrum of asynchronous coordinate refresh
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., §12.4, (12.22),
+Lemma 12.12 and Corollary 12.13, pp. 169–171 (not read; unverified), for the random-scan kernel,
+its weighted eigenvalues and its gap. Contrast: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33, pp. 107–109. Vadhan treats simultaneous steps in a tensor product of regular
 walks. The one-coordinate random-scan operation is different; its projectors, exact factors and
 trace are calculated here.
@@ -36,22 +38,24 @@ private noncomputable abbrev J (i : I) : Matrix (A i) (A i) ℝ :=
 private noncomputable abbrev H (i : I) := 1 - J A i
 private abbrev box (M : (i : I) → Matrix (A i) (A i) ℝ) : Mat A := fun x y ↦ ∏ i, M i (x i) (y i)
 
-/-- **Refresh one coordinate.** For a finite index set and finite nonempty coordinate alphabets
+/-- **Refresh one coordinate.** For a finite index set and finite coordinate alphabets
 with decidable equalities, this row kernel samples coordinate $k$ uniformly from its alphabet,
 including the previous value, and requires every other coordinate to stay fixed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.3.2.2, Lemma 4.33 p. 107 uses simultaneous moves; the single-coordinate kernel here is
-different. -/
+Sources: D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., §12.4, (12.22),
+pp. 169–171 (not read; unverified), for the one-coordinate kernel. Contrast: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.2.2, Lemma 4.33 p. 107 uses simultaneous moves. -/
 @[expose] noncomputable def refresh (k : I) : Matrix ((i : I) → A i) ((i : I) → A i) ℝ :=
   fun x y ↦ ∏ i, if i = k then (Fintype.card (A i) : ℝ)⁻¹ else if x i = y i then 1 else 0
 
-/-- **Random-scan transition matrix.** On a product of finite nonempty alphabets over a finite
-index set, all with decidable equalities, select coordinate $i$ with probability $p_i$ and
-refresh only it. Stochastic results assume nonnegative weights summing to one; zero weights
-are allowed. Matrix action on a column observable averages its values at the next state.
+/-- **Random-scan matrix.** On a product of finite alphabets over a finite index set, all with
+decidable equalities, for real weights $p$ this is $\sum_i p_i R_i$, where $R_i$ is `refresh`
+of coordinate $i$. When the weights are nonnegative and sum to one, it is the transition matrix
+that selects coordinate $i$ with probability $p_i$ and refreshes only it; zero weights are
+allowed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., §12.4,
+pp. 169–171 (not read; unverified), for the random-scan chain. Contrast: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 p. 107 concerns the tensor product of walks, not this weighted sum of
 coordinate operators. -/
 @[expose] noncomputable def kernel (p : I → ℝ) := ∑ i, p i • refresh A i
@@ -99,9 +103,9 @@ private lemma refresh_sector (k : I) (S : Finset I) : refresh A k * sector A S =
     · subst i; simp [R, E, h, jj]
     · simp [R, hi]
 
-/-- **Orthogonal resolution by subsets.** In a finite product of finite nonempty alphabets
-with decidable equalities the sector matrices sum to the identity. Each is idempotent and
-different ones annihilate each other; since they are symmetric their images are orthogonal.
+/-- **Resolution of the identity by subsets.** In a finite product of finite nonempty alphabets
+with decidable equalities, the sector matrices over all subsets sum to the identity, each is
+idempotent, and the product of the matrices of two different subsets is zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 pp. 107–109 concerns a two-factor tensor product. The full subset resolution
@@ -124,14 +128,16 @@ theorem resolution : (∑ S : Finset I, sector A S) = 1 ∧ ∀ S T : Finset I,
       ext x y; apply prod_eq_zero (mem_univ i)
       by_cases hs : i ∈ S <;> by_cases ht : i ∈ T <;> simp_all [E, H, mul_sub, sub_mul, jj]
 
-/-- **A scan step is diagonal on the interaction sectors.** With finite nonempty coordinate
-alphabets and decidable equalities, any normalized real weights (nonnegative for a walk)
-give eigenvalue $1-\sum_{i\in S}p_i$ on the image of the $S$ projector. Each coordinate in
-$S$ kills the interaction if selected; every coordinate outside $S$ leaves it unchanged.
+/-- **A scan step acts as a scalar on each interaction sector.** With finite nonempty
+coordinate alphabets and decidable equalities, let $p$ be real weights summing to one (signs
+are not restricted). Then the scan matrix times the $S$ sector matrix equals
+$1-\sum_{i\in S}p_i$ times the $S$ sector matrix. The scalar need not be an eigenvalue: the
+$S$ sector matrix is zero when a coordinate of $S$ has a one-letter alphabet.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.3.2.2, Lemma 4.33 p. 107 gives the simultaneous-product gap. The additive subset-weight
-eigenvalues for asynchronous refresh are proved here. -/
+Sources: D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., §12.4,
+Lemma 12.12, pp. 169–171 (not read; unverified), for the weighted eigenvalues. Contrast: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.2.2, Lemma 4.33 p. 107 gives the simultaneous-product gap. The sector
+projector identity is proved here. -/
 theorem action (p : I → ℝ) (hp : ∑ i, p i = 1) (S : Finset I) :
     kernel A p * sector A S = (1 - ∑ i ∈ S, p i) • sector A S := by
   rw [kernel, Matrix.sum_mul]; simp_rw [Matrix.smul_mul, refresh_sector]
@@ -158,10 +164,11 @@ theorem product_mode (S : Finset I) (g : (i : I) → A i → ℝ) (hg : ∀ i �
   · simp [E, H, J, h, Matrix.one_apply, sub_mul, ite_mul, sum_sub_distrib, ← mul_sum, hg i h]
   · simp [E, J, h, Fintype.card_ne_zero]
 
-/-- **All finite powers of the scan.** In a finite product of finite nonempty alphabets with
-decidable equalities, for normalized coordinate weights and $t≥0$ the actual transition
-matrix power is the sum of the interaction projectors scaled by the $t$th powers of their
-scan eigenvalues. This also covers unreached coordinates of weight zero and $t=0$.
+/-- **Matrix powers of the scan.** In a finite product of finite nonempty alphabets with
+decidable equalities, for real weights $p$ summing to one (signs are not restricted) and every
+$t\ge0$, the $t$th power of the scan matrix is the sum over all subsets $S$ of
+$(1-\sum_{i\in S}p_i)^t$ times the $S$ sector matrix. For nonnegative weights it is the
+$t$-step transition matrix; weights may be zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 pp. 107–109 is about the tensor product; this finite power formula is for
@@ -180,7 +187,7 @@ private lemma symK (p : I → ℝ) : (kernel A p)ᵀ = kernel A p := by
 
 /-- **Random scan is doubly stochastic.** For a finite set of coordinates with finite nonempty
 alphabets and decidable equalities, nonnegative weights summing to one produce a nonnegative
-symmetric transition matrix whose row and column sums equal one, including with zero weights.
+matrix whose row and column sums equal one, including with zero weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 p. 107 uses regular product walks; stochasticity here is verified for the
@@ -208,11 +215,11 @@ private lemma diagform (S : Finset I) (x : W A) :
     split_ifs <;> field_simp [Fintype.card_ne_zero]
   simp only [eq, prod_ite, prod_const_one, mul_one, filter_mem_eq_inter, univ_inter]
 
-/-- **Exact finite return trace.** For a product of finite nonempty alphabets of sizes $q_i$
-with decidable equalities and normalized scan weights, the trace after $t$ steps is the sum
-of $(1-\sum_{i∈S}p_i)^t$ weighted by $\prod_{i∈S}(q_i-1)$. Coincident eigenvalues thus get
-the combined weights of their sectors; singleton alphabets contribute no nonconstant modes.
-Dividing by the number of states gives the uniform-start return probability for a stochastic scan.
+/-- **Exact finite trace of scan powers.** For a product of finite nonempty alphabets of sizes
+$q_i$ with decidable equalities, real weights $p$ summing to one (signs are not restricted) and
+$t\ge0$, the trace of the $t$th power of the scan matrix is the sum over all subsets $S$ of
+$(1-\sum_{i\in S}p_i)^t\prod_{i\in S}(q_i-1)$. A subset containing a coordinate with a
+one-letter alphabet contributes zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 pp. 107–109 discusses tensor directions. The exact trace and subset weights
@@ -268,13 +275,14 @@ private lemma witness [∀ i, Nontrivial (A i)] (S : Finset I) (hne : S.Nonempty
 
 omit [∀ i, Nonempty (A i)] in
 /-- **Full centered point spectrum.** For finitely many finite alphabets each of size at least
-two, with decidable equalities and normalized weights, a real scalar occurs on a nonzero
-centered real observable exactly when it is $1-\sum_{i∈S}p_i$ for a nonempty subset $S$.
-If some coordinates are never selected, eigenvalue one can occur on centered functions.
+two, with decidable equalities, and real weights $p$ summing to one (signs are not
+restricted), a real number $r$ satisfies $Kf=rf$ for some nonzero real function $f$ with sum
+zero, $K$ the scan matrix, exactly when $r=1-\sum_{i\in S}p_i$ for a nonempty subset $S$.
+If some coordinate has weight zero, $r=1$ occurs.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.3.2.2, Lemma 4.33 pp. 107–109 treats simultaneous products. Occurrence of every nonempty
-interaction eigenvalue for the scan is shown here. -/
+Sources: D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., §12.4,
+Lemma 12.12, pp. 169–171 (not read; unverified), for the weighted eigenvalues. Contrast: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.2.2, Lemma 4.33 pp. 107–109 treats simultaneous products. -/
 theorem spectrum [∀ i, Nontrivial (A i)] (p : I → ℝ) (hp : ∑ i, p i = 1) (r : ℝ) :
     (∃ f : ((i : I) → A i) → ℝ, f ≠ 0 ∧ ∑ x, f x = 0 ∧ kernel A p *ᵥ f = r • f) ↔
       ∃ S : Finset I, S.Nonempty ∧ r = 1 - ∑ i ∈ S, p i := by
@@ -296,13 +304,14 @@ theorem spectrum [∀ i, Nontrivial (A i)] (p : I → ℝ) (hp : ∑ i, p i = 1)
 omit [∀ i, Nonempty (A i)] in
 /-- **Exact centered Euclidean gap of random scan.** On a finite product of finite alphabets
 each of size at least two, with decidable equalities, let nonnegative weights sum to one and
-let $j$ be a least-weight coordinate. Then the least nonnegative centered norm bound is
-$1-p_j$, i.e. the gap is exactly $p_j$. In particular it vanishes when a coordinate is
-never refreshed, even if all the other coordinates have positive weights.
+let $j$ be a least-weight coordinate. Then $1-p_j$ is the least nonnegative $c$ such that
+$\lVert Kx\rVert\le c\lVert x\rVert$ for every real function $x$ with sum zero, $K$ the scan
+matrix; that is, the gap is exactly $p_j$. In particular it vanishes when a coordinate has
+weight zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.3.2.2, Lemma 4.33 p. 107 gives a simultaneous-product gap; the exact least-weight formula here
-is for the uniform-refresh scan, not that product. -/
+Sources: D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., §12.4,
+Corollary 12.13, pp. 169–171 (not read; unverified), for the weighted gap. Contrast: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.2.2, Lemma 4.33 p. 107 gives a simultaneous-product gap. -/
 theorem optimal [∀ i, Nontrivial (A i)] (p : I → ℝ) (hp : ∑ i, p i = 1) (hn : ∀ i, 0 ≤ p i)
     (j : I) (hj : ∀ i, p j ≤ p i) :
     IsLeast {l : ℝ | 0 ≤ l ∧ IsSpectralBound (kernel A p) l} (1 - p j) := by
