@@ -67,10 +67,6 @@ open Cslib.Complexity.Karp.SSVerify (ssCheck pick)
 private theorem polyId : IsPolyTime (fun x : List Bool => x) :=
   ⟨Turing.idComputableInPolyTime bitEncode⟩
 
-private theorem polyPairOf {f g : List Bool → List Bool} (hf : IsPolyTime f)
-    (hg : IsPolyTime g) : IsPolyTime (fun x => (f x, g x)) :=
-  ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
-
 private theorem bitEncode_bits_append (x y : List Bool) :
     bitEncode (x ++ y) = bitEncode x ++ bitEncode y := by
   change (((x ++ y).map bitEncode).map delimit).flatten =
@@ -95,7 +91,7 @@ private theorem polyBit {g : List Bool → Bool} (hg : IsPolyTime g) : IsPolyTim
 
 private theorem polySsCheck {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
     IsPolyTime (fun s => ssCheck (a s) (b s)) :=
-  (polyPairOf ha hb).comp isPolyTime_ssCheck
+  (polyPair ha hb).comp isPolyTime_ssCheck
 
 /-! ### Fields of raw tuples -/
 
@@ -293,7 +289,6 @@ private theorem count_true_eq (c : List Bool) : c.count true = (c.filter id).len
   rw [List.count_eq_length_filter]
   congr 2
 
-private theorem decodeNat_nil : decodeNat [] = 0 := rfl
 
 private theorem wfRaw_iff (mR kR nR : List Bool) (cs rr : List (List Bool)) :
     wfRaw (delimit mR ++ (delimit kR ++ (delimit (frames cs) ++
@@ -309,7 +304,7 @@ private theorem wfRaw_iff (mR kR nR : List Bool) (cs rr : List (List Bool)) :
     simp [schedOK, frameCountEq_encode, trues_encode]
   simp only [wfRaw, h0, h1, h2, h3, hall, frameCountEq_frames, WellFormed, Bool.and_eq_true,
     decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, not_lt, List.all_eq_true,
-    List.length_map, count_true_eq, decodeNat_nil]
+    List.length_map, count_true_eq, show decodeNat [] = 0 from rfl]
   tauto
 
 /-! ### The period loop -/
@@ -360,7 +355,7 @@ private theorem polyStepRaw : IsPolyTime stepRaw := by
 private theorem polyStep : IsPolyTime step := by
   have hc : IsPolyTime canStep :=
     polyAnd (polyNotB (polyFld3.comp polyIsEmpty))
-      ((polyPairOf polyId polyStepRaw).comp polyLengthLe)
+      ((polyPair polyId polyStepRaw).comp polyLengthLe)
   exact polyIte hc polyStepRaw polyId
 
 private theorem length_step (s : List Bool) : (step s).length ≤ s.length := by
@@ -407,9 +402,6 @@ private def verdict : List (List Bool) → List (List Bool) → List Bool → Li
   | cs, r :: rs, TL, FL =>
     periodOK (frames cs) (firstFrame TL) r FL && verdict (cs.map List.tail) rs (afterFrame TL) FL
 
-private theorem map_drop_zero (cs : List (List Bool)) : cs.map (List.drop 0) = cs := by
-  induction cs <;> simp_all
-
 private theorem map_tail_drop (cs : List (List Bool)) (n : ℕ) :
     (cs.map List.tail).map (List.drop n) = cs.map (List.drop (n + 1)) := by
   simp [List.map_map, Function.comp_def, List.drop_tail]
@@ -423,7 +415,8 @@ private theorem step_iterate (FL : List Bool) :
   induction rs with
   | nil =>
     intro cs v TL N _
-    simpa [verdict, map_drop_zero] using Function.iterate_fixed (step_nil [v] (frames cs) TL FL) N
+    have hd0 : cs.map (List.drop 0) = cs := List.map_id'' (fun _ => rfl) cs
+    simpa [verdict, hd0] using Function.iterate_fixed (step_nil [v] (frames cs) TL FL) N
   | cons r rs ih =>
     intro cs v TL N hN
     obtain ⟨N, rfl⟩ : ∃ k, N = k + 1 := ⟨N - 1, by simp at hN; omega⟩
@@ -436,12 +429,13 @@ private theorem verdict_iff : ∀ (rs cs : List (List Bool)) (TL FL : List Bool)
       periodOK (frames (cs.map (List.drop j))) (firstFrame (afterFrame^[j] TL)) rs[j] FL = true
   | [], _, _, _ => by simp [verdict]
   | r :: rs, cs, TL, FL => by
+    have hd0 : cs.map (List.drop 0) = cs := List.map_id'' (fun _ => rfl) cs
     rw [verdict, Bool.and_eq_true, verdict_iff rs]
     constructor
     · rintro ⟨h0, h⟩ j hj
       cases j with
       | zero =>
-        rw [List.getElem_cons_zero, map_drop_zero, Function.iterate_zero_apply]
+        rw [List.getElem_cons_zero, hd0, Function.iterate_zero_apply]
         exact h0
       | succ j =>
         have := h j (by simpa using hj)
@@ -451,7 +445,7 @@ private theorem verdict_iff : ∀ (rs cs : List (List Bool)) (TL FL : List Bool)
     · intro h
       refine ⟨?_, fun j hj => ?_⟩
       · have := h 0 (by simp)
-        rwa [List.getElem_cons_zero, map_drop_zero, Function.iterate_zero_apply] at this
+        rwa [List.getElem_cons_zero, hd0, Function.iterate_zero_apply] at this
       · rw [map_tail_drop, ← Function.iterate_succ_apply]
         have := h (j + 1) (by simpa using hj)
         rwa [List.getElem_cons_succ] at this
@@ -476,8 +470,6 @@ private theorem finP_frames (cs rs : List (List Bool)) (TL FL : List Bool) :
     omega
 
 /-! ### Decoding raw instances -/
-
-private theorem decode_nat (p : List Bool) : bitDecode (α := ℕ) p = some (decodeNat p) := rfl
 
 -- A list decodes only from the encoding of its value when its entries do.
 private theorem eq_encode_of_decode_list {α : Type} [BitstringEncoding α]
@@ -518,8 +510,9 @@ private theorem raw_of_decode {x : List Bool} {i : StaffSchedulingInstance}
   obtain ⟨rr, hrr, rfl⟩ := Option.map_eq_some_iff.mp hR
   refine ⟨mR, kR, nR, cs, rr, ?_, ?_⟩
   · rw [hCR, ← Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hrr]
-  · rw [Option.some.inj ((decode_nat mR).symm.trans hm), Option.some.inj
-      ((decode_nat kR).symm.trans hk), Option.some.inj ((decode_nat nR).symm.trans hn)]
+  · have hnat (p : List Bool) : bitDecode (α := ℕ) p = some (decodeNat p) := rfl
+    rw [Option.some.inj ((hnat mR).symm.trans hm), Option.some.inj ((hnat kR).symm.trans hk),
+      Option.some.inj ((hnat nR).symm.trans hn)]
 
 /-! ### The SUBSET-SUM check on raw numbers -/
 
