@@ -73,8 +73,8 @@ Further API: `Model.integral_idiosyncraticShock` ($E[x_t] = x e^{\mu t}$),
 $(\mu - \sigma^2/2) t$ and variance $\sigma^2 t$), `Model.ae_idiosyncraticShock_zero` and
 `Model.ae_aggregateShock_zero` (the shocks start at $x$ and $y_i$ almost surely),
 `Model.abandonmentValue_mul`, `Model.abandonmentValue_nonneg` and
-`Debt.retirementDensity_eq_exponentialPDFReal` (for $t \ge 0$ the retirement density is the
-exponential density with rate $m$).
+`Debt.retirementDensity_eq_exponentialPDFReal` (for $t \ge 0$ the retirement density equals
+Mathlib's `exponentialPDFReal` with rate $m$, the exponential density when $m > 0$).
 
 ## Implementation notes
 
@@ -695,7 +695,7 @@ theorem outstandingFraction_zero : D.outstandingFraction 0 = 1 := by
 theorem retirementDensity_eq (t : ℝ) :
     D.retirementDensity t = D.retirementRate * D.outstandingFraction t := rfl
 
--- For `t ≥ 0` the retirement density is the exponential density with rate `m`.
+-- For `t ≥ 0` the retirement density equals Mathlib's `exponentialPDFReal` with rate `m`.
 theorem retirementDensity_eq_exponentialPDFReal {t : ℝ} (ht : 0 ≤ t) :
     D.retirementDensity t = exponentialPDFReal D.retirementRate t := by
   simp [retirementDensity, exponentialPDFReal, gammaPDFReal, ht]
