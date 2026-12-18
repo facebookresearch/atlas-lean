@@ -122,7 +122,7 @@ theorem payoff_eq_of_play_eq {a b c d : PureStrategy} (h : play c.1 d.1 = play a
   rw [discountedDist_eq_of_play_eq a.2 b.2 c.2 d.2 h]
 
 /- Player I's stage payoffs are bounded by `|R| + |S| + |T| + |P|`. -/
-private theorem abs_payoffX_le (o : Fin 4) : |payoffX R S T P o| ≤ |R| + |S| + |T| + |P| := by
+theorem abs_payoffX_le (o : Fin 4) : |payoffX R S T P o| ≤ |R| + |S| + |T| + |P| := by
   fin_cases o <;> simp [payoffX] <;>
     linarith [abs_nonneg R, abs_nonneg S, abs_nonneg T, abs_nonneg P]
 
