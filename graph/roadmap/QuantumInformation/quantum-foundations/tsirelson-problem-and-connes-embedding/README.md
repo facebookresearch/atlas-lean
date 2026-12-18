@@ -16,3 +16,7 @@
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](perfect-commuting-operator-play-is-undecidable.md)
 - [Membership in fixed-size quantum-approximate and commuting-operator correlation sets is undecidable for all large enough sizes](membership-in-fixed-size-correlation-sets.md)
 - [Perfect play of linear system games in the quantum-approximate and finite-dimensional models is undecidable](perfect-play-in-c-qa-and-c-q-is-undecidable.md)
+- [Homogeneous solution group of a binary linear system](homogeneous-solution-group.md)
+- [Perfect correlations for a homogeneous binary linear system](perfect-homogeneous-system-correlations.md)
+- [Finite intersection is decidable exactly when single-correlation membership is decidable](finite-intersection-membership-equivalence.md)
+- [Padding preserves quantum-approximate and commuting-operator membership](padding-preserves-correlation-membership.md)
