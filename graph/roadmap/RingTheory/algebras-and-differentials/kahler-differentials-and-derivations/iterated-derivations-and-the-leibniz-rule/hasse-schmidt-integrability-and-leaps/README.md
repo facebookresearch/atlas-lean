@@ -41,6 +41,8 @@ For a polynomial presentation $R/I$, two questions arise at each length. Which i
 
 - [Bivariate substitution and the mixed coefficients of a Hasse–Schmidt correction](bivariate-correction.md)
 - [A weighted correction isolates a higher component modulo an ideal](weighted-correction.md)
+- [The stabilized base-p digit sum](stabilized-base-p-digit-sum.md)
+- [Finite-field weights with zero sum of powers](finite-field-power-cancellation.md)
 - [A component outside an additively closed set of indices is a derivation](component-outside-an-additive-set-is-a-derivation.md)
 - [A sequence supported on the multiples of an integer is a spaced sequence](sequences-supported-on-multiples.md)
 - [A logarithmic integral spaced to start at a given index](spaced-logarithmic-corrections.md)

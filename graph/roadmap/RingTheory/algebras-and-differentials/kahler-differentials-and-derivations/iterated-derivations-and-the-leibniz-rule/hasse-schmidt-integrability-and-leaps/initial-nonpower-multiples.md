@@ -26,6 +26,10 @@ Each equality concerns first components; neither asserts that every prescribed s
 - [Logarithmic integrals of higher derivations](logarithmic-integrals.md), for the logarithmically integrable first-component modules of the quotient reduction
 - [Roots of unity of order dividing the prime minus one](../../../../../FieldTheory/finite-fields/structure-of-finite-fields/all-nonzero-residues-modulo-a-prime-are-roots-of/roots-of-unity-of-order-dividing-the-prime-minus.md), for $2^p=2$ in the prime field when $p$ is odd
 
+## Related results
+
+- [The stabilized base-p digit sum](stabilized-base-p-digit-sum.md) and [Finite-field weights with zero sum of powers](finite-field-power-cancellation.md): the source uses them in Theorem 2.12, from which it gets the case of odd $p$
+
 ## Sources
 
 - M. de la Paz Tirado Hernández, [*Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*](https://arxiv.org/pdf/1901.03580v1), arXiv:1901.03580v1 (11 January 2019), §2, Proposition 2.3, p. 13, and Corollary 2.13 using Theorem 2.12, p. 15. Published in *Journal of Pure and Applied Algebra* 224 (2020), article 106209.
