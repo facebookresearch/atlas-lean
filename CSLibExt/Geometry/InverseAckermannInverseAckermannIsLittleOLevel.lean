@@ -13,7 +13,6 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Order.Filter.AtTopBot.Defs
 
 import Mathlib.Analysis.Asymptotics.Basic
-import Mathlib.Order.Iterate
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -35,30 +34,13 @@ open scoped Asymptotics
 
 namespace Cslib.Algorithms.Lean.Geometry.DavenportSchinzel
 
-private theorem level_le_half (k n : ℕ) : inverseAckermannLevel k n ≤ (n + 1) / 2 := by
-  induction k generalizing n with
-  | zero => simp
-  | succ k hk =>
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      by_cases hn : n ≤ 1
-      · rw [inverseAckermannLevel_succ_of_le_one k hn]
-        exact Nat.zero_le _
-      have hb := hk n
-      rw [inverseAckermannLevel_succ_of_one_lt k (by omega)]
-      by_cases hm : inverseAckermannLevel k n ≤ 1
-      · rw [inverseAckermannLevel_succ_of_le_one k hm]
-        omega
-      have := ih (inverseAckermannLevel k n) (by omega)
-      omega
-
 private theorem level_succ_contract (k n : ℕ) :
     2 * inverseAckermannLevel (k + 1) n ≤ inverseAckermannLevel k n + 3 := by
   by_cases hn : n ≤ 1
   · rw [inverseAckermannLevel_succ_of_le_one k hn]
     omega
   rw [inverseAckermannLevel_succ_of_one_lt k (by omega)]
-  have := level_le_half (k + 1) (inverseAckermannLevel k n)
+  have := inverseAckermannLevel_le_half (k + 1) (inverseAckermannLevel k n)
   omega
 
 private theorem level_add_contract (k p n : ℕ) :
@@ -87,30 +69,6 @@ private theorem inverse_le_level (k n : ℕ) :
     have h := ih (inverseAckermannLevel (k + 1) n) hlt (k + 1) rfl
     omega
 
-private theorem level_tendsto (k : ℕ) : Tendsto (inverseAckermannLevel k) atTop atTop := by
-  induction k with
-  | zero =>
-    refine tendsto_atTop.2 fun b => eventually_atTop.2 ⟨2 * b, ?_⟩
-    intro n hn
-    rw [inverseAckermannLevel_zero]
-    omega
-  | succ k ih =>
-    refine tendsto_atTop.2 fun b => ?_
-    have ht := (ih.iterate b).eventually (eventually_gt_atTop 1)
-    refine ht.mono fun n hn => ?_
-    by_contra h
-    have hle : inverseAckermannLevel k ≤ id := fun t => by
-      have := level_le_half k t
-      dsimp
-      omega
-    have hd : ((inverseAckermannLevel k)^[b]) n ≤
-        ((inverseAckermannLevel k)^[inverseAckermannLevel (k + 1) n]) n :=
-      Function.antitone_iterate_of_le_id hle
-        (by omega : inverseAckermannLevel (k + 1) n ≤ b) n
-    have hr := (inverseAckermannLevel_succ_isLeast k n).1
-    change ((inverseAckermannLevel k)^[inverseAckermannLevel (k + 1) n]) n ≤ 1 at hr
-    exact (not_lt_of_ge (hd.trans hr)) hn
-
 /-- The inverse Ackermann function is little-o of each fixed positive source row as the natural
 input `t` tends to infinity. Both values are regarded as real numbers. -/
 public theorem inverseAckermann_isLittleO_level (k : ℕ) :
@@ -118,7 +76,7 @@ public theorem inverseAckermann_isLittleO_level (k : ℕ) :
       (fun t : ℕ ↦ (inverseAckermannLevel k t : ℝ)) := by
   refine Asymptotics.isLittleO_iff_nat_mul_le.2 fun m => ?_
   have hp : 2 * m ≤ 2 ^ (2 * m) := Nat.lt_two_pow_self.le
-  have ht := (level_tendsto k).eventually_ge_atTop
+  have ht := (tendsto_inverseAckermannLevel_atTop_atTop k).eventually_ge_atTop
     (2 * m * (k + 2 * m + 1) + 3 * 2 ^ (2 * m))
   refine ht.mono fun n hn => ?_
   have hi := Nat.mul_le_mul_left (2 * m) (inverse_le_level (k + 2 * m) n)
