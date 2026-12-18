@@ -16,14 +16,15 @@ In spherical coordinates $x=\rho\sin\phi\cos\theta$, $y=\rho\sin\phi\sin\theta$,
 
 ## Depends on
 
-- [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md): the squared radius is one on the boundary, but varies in the interior.
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): the Euclidean Laplacian must vanish at every interior point. Homogeneity of degree $j$ means scaling the argument by $t$ multiplies the value by $t^j$.
+- [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md)
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
 
 ## Proof depends on
 
-- [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md): apply the sum of the three second partial derivatives. One has $\Delta x^3=6x$, $\Delta(xQ)=10x$, $\Delta x^5=20x^3$, $\Delta(x^3Q)=18x^3+6xQ$ and $\Delta(xQ^2)=28xQ$. Substitution cancels each term in $\Delta H_3$ and $\Delta H_5$; $H_1$ is linear. Thus every row is harmonic. At $Q=1$, expanding the three rows gives $x^5$, $x^3-x^5$, and $x-2x^3+x^5$, respectively. Since $y^2+z^2=1-x^2$ there, these are precisely the three required traces.
-- [Uniqueness for the Dirichlet problem for Poisson's equation](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): the displayed polynomials give existence. The uniqueness theorem with zero forcing on the bounded open unit ball shows that no other classical solution continuous up to the boundary has the same trace. Substitution of the spherical coordinates into each homogeneous term gives its stated radial power and angular polynomial.
+- [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
+- [Uniqueness for the Dirichlet problem for Poisson's equation](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md)
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=289), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The extension, homogeneous decomposition and spherical-coordinate expression are posed as an exercise in Chapter 8, Problem 3(i–iii), data (m–o), printed p. 279. In (n) the printed 2 after $z$ is on the baseline; here it is read as an exponent, giving the axially symmetric quintic $x^3(y^2+z^2)$. In (iii) the second coordinate is printed as $x$; the formula above uses $y=\rho\sin\phi\sin\theta$. See also §8.1, pp. 269–270, for separation by homogeneous harmonic degree.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=289), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Chapter 8, Problem 3, data (m–o) and part (iii), printed p. 279, for the setting: the Dirichlet problem for the Laplacian in the unit ball with these three boundary data, and the spherical coordinates. In (n) the printed 2 after $z$ is on the baseline; here it is read as an exponent, giving the axially symmetric quintic $x^3(y^2+z^2)$. In (iii) the second coordinate is printed as $x$; here $y=\rho\sin\phi\sin\theta$. The main result is derived here.
