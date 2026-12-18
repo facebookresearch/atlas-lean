@@ -306,7 +306,7 @@ private lemma exists_runners {s : ℕ} (hs : 0 < s) (B : Finset ℕ) (hc : Close
   have inj : Function.Injective g := by
     intro i j h
     have hh := (hg i).1.symm.trans (h ▸ (hg j).1 : g i ≡ j.val [MOD s])
-    exact Fin.ext (by simpa [Nat.ModEq, Nat.mod_eq_of_lt i.isLt, Nat.mod_eq_of_lt j.isLt] using hh)
+    exact Fin.ext (hh.eq_of_lt_of_lt i.isLt j.isLt)
   let A := univ.image g
   have hcard : A.card = s := by simp [A, card_image_of_injective _ inj]
   let p := A.orderEmbOfFin hcard
@@ -318,8 +318,7 @@ private lemma exists_runners {s : ℕ} (hs : 0 < s) (B : Finset ℕ) (hc : Close
     obtain ⟨b, hb⟩ := memp j
     rw [← ha, ← hb] at hij
     have hh := (hg a).1.symm.trans (hij.trans (hg b).1)
-    have he : a = b := Fin.ext (by
-      simpa [Nat.ModEq, Nat.mod_eq_of_lt a.isLt, Nat.mod_eq_of_lt b.isLt] using hh)
+    have he : a = b := Fin.ext (hh.eq_of_lt_of_lt a.isLt b.isLt)
     exact p.injective (ha.symm.trans (he ▸ hb))
   · intro i x hres
     obtain ⟨r, hr⟩ := memp i
@@ -336,7 +335,7 @@ private lemma exists_runners {s : ℕ} (hs : 0 < s) (B : Finset ℕ) (hc : Close
 private lemma progression_distinct {s t : ℕ} (h : s.Coprime t) (a : ℕ) {i j : Fin s}
     (he : a + i.val * t ≡ a + j.val * t [MOD s]) : i = j := by
   have hh := Nat.ModEq.cancel_right_of_coprime h ((Nat.ModEq.refl a).add_left_cancel he)
-  exact Fin.ext (by simpa [Nat.ModEq, Nat.mod_eq_of_lt i.isLt, Nat.mod_eq_of_lt j.isLt] using hh)
+  exact Fin.ext (hh.eq_of_lt_of_lt i.isLt j.isLt)
 
 -- Choose equally spaced first gaps. Padding by a ensures at least a beads.
 private lemma canonical {s t : ℕ} (hs : 0 < s) (hc : s.Coprime t) (a : ℕ) :
