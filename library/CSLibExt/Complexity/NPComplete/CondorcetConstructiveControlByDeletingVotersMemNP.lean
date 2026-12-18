@@ -34,20 +34,21 @@ of deleted votes. The check `check i T` asks that
 * `c < m` and `0 < k ≤ |V|`;
 * each vote lists `m` distinct candidates below `m`, so that it ranks all the candidates, and the
   given positions are those of its candidates;
-* the mask has one bit per vote, the number of kept votes is right, and the number of deleted
-  votes plus the slack is `k`;
-* for each candidate `d ≠ c` of the first vote, the mask `b` selects only kept votes that rank
-  `c` above `d`, `t` is twice the number of votes that `b` selects, and the number of kept votes is
-  below `t`.
+* the mask has one bit per vote, the given number of kept votes is the number of its bits `true`,
+  and the number of its bits `false` plus the slack is `k`;
+* for each candidate `d ≠ c` of the first vote, the mask `b` selects only kept votes that put `c`
+  at a smaller position than `d`, `t` is twice the number of votes that `b` selects, and the number
+  of kept votes is below `t`.
 
-The votes are compared through their positions, never by searching them, and the counts are
-checked by the SUBSET-SUM verifier `Cslib.Complexity.Karp.SSVerify.ssCheck`, run on lists of ones
-(or twos) with a selecting mask, so the certificate stays short however large `m` and `k` are.
+The votes are compared through the given positions, and the counts are checked by the SUBSET-SUM
+verifier `Cslib.Complexity.Karp.SSVerify.ssCheck`, run on lists of ones (or twos) with a selecting
+mask.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance in which
   deleting the votes that its mask drops makes `c` the Condorcet winner, and for a well-formed
-  instance such a mask of deleted votes gives a passing certificate, with at most
-  `16 (|x| + 1)³` bits on an encoding `x` (`length_certificateOf_le`).
+  instance, a mask that drops at most `k` votes whose deletion makes `c` the Condorcet winner gives
+  a passing certificate, with at most `16 (|x| + 1)³` bits on an encoding `x`
+  (`length_certificateOf_le`).
 * `verify`: the check on bit strings, read on the raw input with the loops over frames of
   `Cslib.Complexity.PolynomialEncoding.FrameLoop`, the frame-multiplicity check of
   `Cslib.Complexity.PolynomialEncoding.FrameCount` (on normalized payloads, for distinct
@@ -96,7 +97,7 @@ private def check (i : CondorcetConstructiveControlByDeletingVotersInstance) (T 
     (decide (i.2.2.2 < i.2.1.length) || decide (i.2.1.length = i.2.2.2)) &&
     (decide (i.2.1.length = T.2.1.length) &&
       (i.2.1.zip T.2.1).all fun q => voteOk i.1 q.1 q.2) &&
-    (decide (T.1.length = i.2.1.length) && (T.1.zip i.2.1).all fun _ => true) &&
+    decide (T.1.length = i.2.1.length) &&
     decide (T.1.count true = T.2.2.2.1) && decide (T.1.count false + T.2.2.2.2 = i.2.2.2) &&
     (decide ((i.2.1.headD []).length = T.2.2.1.length) &&
       ((i.2.1.headD []).zip T.2.2.1).all fun q => candOk i.2.2.1 T.1 T.2.1 T.2.2.2.1 q.1 q.2)
@@ -228,7 +229,7 @@ private theorem check_sound {i : CondorcetConstructiveControlByDeletingVotersIns
   obtain ⟨m, V, c, k⟩ := i
   obtain ⟨km, P, D, K, s⟩ := T
   simp only [check, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨hc, hk⟩, hkV⟩, hVP, hvotes⟩, hkm, -⟩, hK⟩, hs⟩, hD, hcand⟩ := h
+  obtain ⟨⟨⟨⟨⟨⟨⟨hc, hk⟩, hkV⟩, hVP, hvotes⟩, hkm⟩, hK⟩, hs⟩, hD, hcand⟩ := h
   have hkV' : k ≤ V.length := by omega
   have hvote (j : ℕ) (hj : j < V.length) : voteOk m V[j] (P[j]'(hVP ▸ hj)) = true :=
     of_zip_all hvotes j hj (hVP ▸ hj)
@@ -331,7 +332,6 @@ private theorem check_complete {i : CondorcetConstructiveControlByDeletingVoters
     simp only [List.getElem_map]
     exact voteOk_positions (hperm _ (List.getElem_mem h₁))
   · exact decide_eq_true hkm
-  · exact zip_all_of fun _ _ _ => rfl
   · trivial
   · exact decide_eq_true (by omega)
   · trivial
@@ -658,8 +658,10 @@ private theorem checkRaw_eq {x w : List Bool}
     rw [all2_decode (P := voteOkRaw) (Q := voteOk (decodeNat (firstFrame x))) hV hP
       fun _ _ _ _ hv hp => voteOkRaw_eq _ hv hp, decodeNat_of_decode hM]
   have hlen : all2 (fun _ _ _ => true) [] (firstFrame w) (firstFrame (afterFrame x)) =
-      (decide (km.length = V.length) && (km.zip V).all fun _ => true) :=
-    all2_decode (P := fun _ _ _ => true) (Q := fun _ _ => true) hkm hV fun _ _ _ _ _ _ => rfl
+      decide (km.length = V.length) := by
+    rw [all2_decode (P := fun _ _ _ => true) (Q := fun _ _ => true) hkm hV
+      fun _ _ _ _ _ _ => rfl]
+    simp
   have hcand : all2 candOkRaw (delimit (firstFrame (afterFrame (afterFrame x))) ++
       (delimit (firstFrame w) ++ (delimit (firstFrame (afterFrame w)) ++
         firstFrame (afterFrame (afterFrame (afterFrame w))))))
