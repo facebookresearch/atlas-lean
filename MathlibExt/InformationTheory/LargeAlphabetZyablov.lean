@@ -107,9 +107,8 @@ For every integer $q\ge2$ and $0\le x\le1-1/q$, the normalized entropy $H_q(x)$ 
 between $x$ and $x+\ln 2/\ln q$. The bound is independent of the trial distance.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§10.5, Exercise 10.12(4), p. 198, assumes q large enough that inverse q-ary entropy approximates
-1−R. Here the forward normalized entropy is bounded uniformly between x and x+ln(2)/ln(q) on its
-increasing branch. -/
+§3.3.2, proof of Proposition 3.3.4, p. 64, for the upper bound H_q(x) ≤ x + ln(2)/ln(q). The
+lower bound x ≤ H_q(x) on the increasing branch is derived here. -/
 theorem entropy_gap {q : ℕ} (hq : 2 ≤ q) {x : ℝ} (hx : x ∈ Icc 0 (1 - 1 / (q : ℝ))) :
     x ≤ qaryEntropy q x / log q ∧ qaryEntropy q x / log q ≤ x + log 2 / log q := by
   have hQ : (2 : ℝ) ≤ q := by exact_mod_cast hq
