@@ -118,7 +118,7 @@ private theorem pi_expMeasure_real_raceEvent {n : ℕ} (q : Fin (n + 1) → ℝ)
   ring
 
 private theorem real_raceEvent {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {n : ℕ} {X : Fin (n + 1) → Ω → ℝ}
+    {n : ℕ} {X : Fin (n + 1) → Ω → ℝ}
     (q : Fin (n + 1) → ℝ) (hq : ∀ i, 0 < q i) (hX : ∀ i, Measurable (X i))
     (hlaw : ∀ i, HasLaw (X i) (expMeasure (q i)) μ) (hind : iIndepFun X μ)
     (j : Fin (n + 1)) {t : ℝ} (ht : 0 ≤ t) :

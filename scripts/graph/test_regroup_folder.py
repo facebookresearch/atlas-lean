@@ -252,7 +252,9 @@ class Fixture:
         base = self.root.parent / f"{self.root.name}-base"
         shutil.rmtree(base, ignore_errors=True)
         (base / "ledger").mkdir(parents=True)
-        (base / "ledger" / "card-moves.jsonl").write_text(self.git("show", f"{self.base}:scripts/card-moves.jsonl"))
+        # git show's output, stripped of its last line feed by self.git, is the ledger's text without it: put it back.
+        ledger = self.git("show", f"{self.base}:scripts/card-moves.jsonl")
+        (base / "ledger" / "card-moves.jsonl").write_text(ledger + "\n" if ledger else "")
         links = base / "links"
         links.mkdir()
         for name in self.git("ls-tree", "--name-only", f"{self.base}:graph/links").splitlines():
@@ -3097,10 +3099,10 @@ def holding(fixture: Fixture) -> dict[str, str]:
     fixture.write("MathlibExt/Algebra/LooseOne.lean", module(["loose_one_a", "loose_one_b", "loose_one_c"]))
     fixture.write("MathlibExt/Algebra/LooseTwo.lean", module(["loose_two"]))
     fixture.write("MathlibExt/Algebra/LooseThree.lean", module(["loose_three"]))
-    # The site's configuration, whose Markdown extensions the sync renders a folder page's edit with (verify_edit), and
-    # the site hook, which the cards' check asks where an emptied folder's old address leads.
-    for path in ("website/mkdocs.yml", "website/hooks/card_pages.py"):
-        fixture.write(path, (ROOT / path).read_text(encoding="utf-8"))
+    # The graph's copy of the site's Markdown extensions, which the sync renders a folder page's edit with
+    # (verify_edit); where an emptied folder's old address leads, the cards' check asks autoform_cli.moved.
+    fixture.write("scripts/graph/site_markdown.yml",
+                  (ROOT / "scripts" / "graph" / "site_markdown.yml").read_text(encoding="utf-8"))
     fixture.write("graph/roadmap/Algebra/README.md", "# Algebra\n\nOperations.\n\n- [Polynomials](polynomials/README.md)\n"
                   "- [Groups](groups/README.md)\n- [Unsorted yet](not-yet-classified/README.md)\n")
     pages = {
@@ -3123,6 +3125,27 @@ def holding(fixture: Fixture) -> dict[str, str]:
 
 PLACED = [{"topic": f"{HOLDING}/part-02/loose-one", "to": "Algebra/groups", "title": "Loose ones", "reason": "groups"},
           {"topic": f"graph/roadmap/{HOLDING}/part-02/loose-two.md", "to": "Algebra/polynomials", "title": "Loose two"}]
+
+GEOMETRY = {"title": "Geometry", "description": "Shapes.", "fields": [
+    {"slug": "convexity", "title": "Convexity", "description": "Convex sets.", "msc": ["52"], "subfields": []}]}
+
+
+def geometry(fixture: Fixture) -> dict[str, str]:
+    """A second subject, Geometry, in its own area, whose one field (convexity) lists a page: where a place across
+    subjects goes. The article id of each of its pages, by page."""
+    taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+    taxonomy["regions"]["Geometry & Topology"] = ["Geometry"]
+    taxonomy["subjects"]["Geometry"] = GEOMETRY
+    fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+    fixture.write("graph/roadmap/README.md",
+                  PAGES["README.md"] + "\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n")
+    fixture.write("graph/links/Geometry.jsonl", "")
+    pages = {"Geometry/README.md": "# Geometry\n\nShapes.\n\n- [Convexity](convexity/README.md)\n",
+             "Geometry/convexity/README.md": "# Convexity\n\nConvex sets.\n\n- [Hull](hull.md)\n",
+             "Geometry/convexity/hull.md": "# Hull\n\nA planned statement.\n"}
+    ids = {page: fixture.add_page(page, text, subject="Geometry") for page, text in pages.items()}
+    fixture.base = fixture.commit("a second subject")
+    return ids
 
 
 @unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
@@ -3357,6 +3380,289 @@ class Place(unittest.TestCase):
                      "MathlibExt/Algebra/LooseOne: its pages go to two places")
         self.refused([{"topic": f"{HOLDING}/poly-a3.md", "to": "Algebra/groups", "title": "A3"}],
                      "MathlibExt/Algebra/PolyA: placed already by MathlibExt/Algebra/PolyA (Algebra/polynomials)")
+
+    def across(self, fixture: Fixture) -> tuple[dict[str, str], str]:
+        """The setup of a move across subjects: a second subject (geometry), the row of a page that moves written as the
+        sync writes a docstring's page (`"from": "docstring"`), and a retirement in the move ledger whose replacement is
+        that page. The second subject's pages' ids, and the moving page's id."""
+        ids = geometry(fixture)
+        moving = self.ids[f"{HOLDING}/part-02/loose-one/loose-one-a.md"]
+        lines = fixture.read("graph/links/Algebra.jsonl").splitlines()
+        lines = [json.dumps({**json.loads(line), "extensions": {"org.atlas-wiki": {"from": "docstring"}}},
+                            ensure_ascii=False) if json.loads(line)["id"] == moving else line for line in lines]
+        fixture.write("graph/links/Algebra.jsonl", "".join(line + "\n" for line in lines))
+        retired = {"statement": "af_" + "e" * 24, "page": "Algebra/polynomials/old-wish", "replaced_by": moving}
+        fixture.write("scripts/card-moves.jsonl", json.dumps(retired) + "\n")
+        fixture.base = fixture.commit("a docstring's row and a retirement replaced by its page")
+        return ids, moving
+
+    def test_a_line_into_another_subject_says_across_and_the_plan_reports_it(self) -> None:
+        geometry(self.fixture)
+        line = {**PLACED[0], "to": "Geometry/convexity"}
+        self.refused([line], 'is not in Algebra; place moves a topic within its subject only, unless the line says '
+                             '"across": true')
+        self.refused([{**line, "across": "yes"}], "'across' must be true or false")
+        self.refused([{**PLACED[0], "across": True}], 'it says "across": true, but Algebra/groups is in Algebra')
+        self.refused([{**line, "to": "Geometry/plane", "across": True}],
+                     "Geometry/plane is not a field or subfield of Geometry")
+        self.refused([{**line, "title": "Convexity", "across": True}], "'Convexity' is the title of Geometry/convexity")
+        moving = self.ids[f"{HOLDING}/part-02/loose-one/loose-one-a.md"]
+        self.refused([{**line, "across": True}], "it moves held pages", held=[moving])
+        result = self.place([{**line, "across": True, "held_ok": True}, PLACED[1]], "--plan-only", held=[moving])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        out = result.stdout
+        self.assertIn(f"  {HOLDING}/part-02/loose-one/README.md -> Geometry/convexity/loose-one/README.md\n", out)
+        self.assertIn("  across: Algebra -> Geometry: the 3 rows go from graph/links/Algebra.jsonl to "
+                      "graph/links/Geometry.jsonl, ids kept\n", out)
+        self.assertEqual(out.count("  across: "), 1)
+        self.assertIn(f"  held: {moving}, Algebra -> Geometry\n", out)
+        self.assertIn('  taxonomy: + "MathlibExt/Algebra/LooseOne": {"to": "Geometry/convexity", "title": "Loose ones", '
+                      '"folder": "loose-one"}\n', out)
+        self.assertIn("  Geometry/convexity: 2 entries once placed\n", out)
+
+    def test_an_apply_across_subjects_moves_the_rows_into_the_other_subjects_file(self) -> None:
+        fixture = self.fixture
+        geometry_ids, moving = self.across(fixture)
+        before = {json.loads(line)["id"]: line for line in fixture.read("graph/links/Algebra.jsonl").splitlines()}
+        others = fixture.read("graph/links/Geometry.jsonl").splitlines()
+        lines = [{**PLACED[0], "to": "Geometry/convexity", "across": True}, PLACED[1]]
+        result = self.place(lines)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("rows moved to another subject's links file, ids kept: 3 (to graph/links/Geometry.jsonl)",
+                      result.stdout)
+        roadmap = fixture.root / "graph" / "roadmap"
+        old, new = f"{HOLDING}/part-02/loose-one", "Geometry/convexity/loose-one"
+        for name in ("README.md", "loose-one-a.md", "loose-one-b.md"):
+            self.assertTrue((roadmap / new / name).is_file(), name)
+        self.assertFalse((roadmap / HOLDING / "part-02").exists())
+        # Each row leaves Algebra's file whole and joins Geometry's, its id and every byte kept but for its page.
+        algebra = {json.loads(line)["id"]: line for line in fixture.read("graph/links/Algebra.jsonl").splitlines()}
+        geometry_rows = fixture.read("graph/links/Geometry.jsonl").splitlines()
+        for name in ("README.md", "loose-one-a.md", "loose-one-b.md"):
+            article = self.ids[f"{old}/{name}"]
+            self.assertNotIn(article, algebra)
+            line = before[article].replace(f'"../roadmap/{old}/{name}"', f'"../roadmap/{new}/{name}"')
+            self.assertNotEqual(line, before[article])
+            self.assertEqual(geometry_rows.count(line), 1, line)
+        self.assertIn('"from": "docstring"', next(line for line in geometry_rows if moving in line))
+        self.assertEqual([line for line in geometry_rows if line in others], others)
+        self.assertEqual(len(geometry_rows), len(others) + 3)
+        self.assertEqual(set(algebra), set(before) - {self.ids[f"{old}/{name}"] for name in
+                                                      ("README.md", "loose-one-a.md", "loose-one-b.md")}
+                         - {self.ids[f"{HOLDING}/part-02/README.md"]})
+        self.assertEqual(fixture.read("graph/roadmap/Geometry/convexity/README.md"),
+                         "# Convexity\n\nConvex sets.\n\n- [Hull](hull.md)\n- [Loose ones](loose-one/README.md)\n")
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/README.md"),
+                         PAGES["Algebra/polynomials/README.md"] + "- [Loose two](loose-two.md)\n")
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertEqual(placements["MathlibExt/Algebra/LooseOne"],
+                         {"to": "Geometry/convexity", "title": "Loose ones", "folder": "loose-one"})
+        self.assertEqual({row["to"] for row in fixture.fragment()},
+                         {f"{new}/loose-one-a", f"{new}/loose-one-b", new, "Algebra/polynomials/loose-two"})
+        # The retirement's replacement is found by its id, which the move kept: it leads to the page's new address.
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        self.assertEqual(json.loads(fixture.read("scripts/card-moves.jsonl"))["replaced_by"], moving)
+        # The moves, the pages and the rows are those of a whole-vault apply.
+        other = Fixture(self)
+        holding(other)
+        self.across(other)
+        plan = other.root.parent / f"{other.root.name}-plan.jsonl"
+        plan.write_text("".join(json.dumps(line) + "\n" for line in lines))
+        self.addCleanup(plan.unlink, True)
+        whole = other.tool("place", HOLDING, "--plan", str(plan), "--whole-vault")
+        self.assertEqual(whole.returncode, 0, whole.stdout + whole.stderr)
+        self.assertEqual(self.files(other), self.files(fixture))
+        self.assertEqual(other.fragment(), fixture.fragment())
+        self.assertEqual(set(geometry_ids.values()) & set(algebra), set())
+
+    def from_field(self, folder: str, lines: list, *flags: str) -> subprocess.CompletedProcess:
+        """place run on *folder*, a field or subfield, with the plan *lines*."""
+        plan = self.fixture.root.parent / f"{self.fixture.root.name}-field-plan.jsonl"
+        plan.write_text("".join(json.dumps(line) + "\n" for line in lines))
+        self.addCleanup(plan.unlink, True)
+        return self.fixture.tool("place", folder, "--plan", str(plan), *flags)
+
+    def test_a_topic_placed_in_a_field_goes_with_its_placements(self) -> None:
+        fixture = self.fixture
+        line = {"topic": "Algebra/polynomials/topic-a", "to": "Algebra/groups", "title": "Topic A"}
+        result = self.from_field("Algebra/polynomials", [line], "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("  Algebra/polynomials/topic-a/README.md -> Algebra/groups/topic-a/README.md\n", result.stdout)
+        # PolyA's placement goes with its pages, and PolyAWanted's, of the same title, which the generator lists with it.
+        for key in ("MathlibExt/Algebra/PolyA", "WantedExt/Algebra/PolyAWanted"):
+            self.assertIn(f'  taxonomy: ~ "{key}": {{"to": "Algebra/groups", "title": "Topic A"}} (was {{"to": '
+                          '"Algebra/polynomials", "title": "Topic A"})\n', result.stdout)
+        self.assertIn("emptied, and removed with their folder pages and rows: none\n", result.stdout)
+        result = self.from_field("Algebra/polynomials", [line])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        roadmap = fixture.root / "graph" / "roadmap"
+        self.assertTrue((roadmap / "Algebra/groups/topic-a/poly-a1.md").is_file())
+        self.assertFalse((roadmap / "Algebra/polynomials/topic-a").exists())
+        self.assertNotIn("topic-a/README.md", fixture.read("graph/roadmap/Algebra/polynomials/README.md"))
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/groups/README.md"),
+                         PAGES["Algebra/groups/README.md"] + "- [Topic A](topic-a/README.md)\n")
+        # The planned page that links into the topic follows it.
+        self.assertIn("(../../groups/topic-a/poly-a1.md)",
+                      fixture.read("graph/roadmap/Algebra/polynomials/planned-topic/wish.md"))
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        for key in ("MathlibExt/Algebra/PolyA", "WantedExt/Algebra/PolyAWanted"):
+            self.assertEqual(placements[key], {"to": "Algebra/groups", "title": "Topic A"})
+        self.assertEqual(placements["MathlibExt/Algebra/PolyB"], TAXONOMY["placements"]["MathlibExt/Algebra/PolyB"])
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_topic_placed_in_a_field_goes_across_subjects_with_its_rows(self) -> None:
+        fixture = self.fixture
+        geometry(fixture)
+        old = {json.loads(line)["id"]: line for line in fixture.read("graph/links/Algebra.jsonl").splitlines()}
+        line = {"topic": "Algebra/polynomials/topic-b", "to": "Geometry/convexity", "title": "Topic B", "across": True}
+        result = self.from_field("Algebra/polynomials", [line])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("rows moved to another subject's links file, ids kept: 2 (to graph/links/Geometry.jsonl)",
+                      result.stdout)
+        self.assertTrue((fixture.root / "graph/roadmap/Geometry/convexity/topic-b/poly-b1.md").is_file())
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertEqual(placements["MathlibExt/Algebra/PolyB"], {"to": "Geometry/convexity", "title": "Topic B"})
+        moved = [article for article, row in old.items() if '"../roadmap/Algebra/polynomials/topic-b/' in row]
+        self.assertEqual(len(moved), 2)
+        geometry_rows = fixture.read("graph/links/Geometry.jsonl")
+        for article in moved:
+            self.assertNotIn(article, fixture.read("graph/links/Algebra.jsonl"))
+            self.assertIn(old[article].replace("roadmap/Algebra/polynomials/topic-b/",
+                                               "roadmap/Geometry/convexity/topic-b/"), geometry_rows.splitlines())
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_row_the_move_would_rewrite_is_refused_before_anything_moves(self) -> None:
+        fixture = self.fixture
+        geometry(fixture)
+        moving = self.ids[f"{HOLDING}/part-02/loose-one/loose-one-a.md"]
+        line = {**PLACED[0], "to": "Geometry/convexity", "across": True}
+        rows = fixture.read("graph/links/Algebra.jsonl").splitlines()
+        own = next(row for row in rows if json.loads(row)["id"] == moving)
+        cases = (([json.dumps(json.loads(row), separators=(",", ":")) if row == own else row for row in rows],
+                  f"the row {moving} is not written as the sync writes a row, so moving it to "
+                  "graph/links/Geometry.jsonl would change its bytes"),
+                 (rows + [own], f"2 rows have the id {moving}, which a line moves to graph/links/Geometry.jsonl"))
+        for lines, message in cases:
+            with self.subTest(message=message[:30]):
+                fixture.write("graph/links/Algebra.jsonl", "".join(row + "\n" for row in lines))
+                fixture.base = fixture.commit("a row the move would rewrite")
+                for flag in ("--plan-only", "--dry-run"):
+                    result = self.place([line], flag)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(message, result.stderr)
+                    self.assertEqual(fixture.status(), "")
+                # Within its subject the row stays in its file: no such check.
+                self.assertEqual(self.place([PLACED[0]], "--plan-only").returncode, 0)
+
+    def test_a_line_that_joins_a_topic_goes_inside_it_with_its_placement(self) -> None:
+        fixture = self.fixture
+        # "topic a" names Topic A, placed in Algebra/polynomials, whose folder is topic-a.
+        line = {**PLACED[0], "to": "Algebra/polynomials", "title": "topic a", "join": True}
+        result = self.place([line], "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"  {HOLDING}/part-02/loose-one/README.md -> Algebra/polynomials/topic-a/loose-one/README.md\n",
+                      result.stdout)
+        self.assertIn("  joins the topic Algebra/polynomials/topic-a: it goes inside that topic's folder", result.stdout)
+        self.assertIn('  taxonomy: + "MathlibExt/Algebra/LooseOne": {"to": "Algebra/polynomials", "title": "Topic A"}\n',
+                      result.stdout)
+        result = self.place([line])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        roadmap = fixture.root / "graph" / "roadmap"
+        self.assertTrue((roadmap / "Algebra/polynomials/topic-a/loose-one/loose-one-a.md").is_file())
+        # It keeps its heading, and the topic's page lists it after its own items.
+        self.assertTrue(fixture.read("graph/roadmap/Algebra/polynomials/topic-a/loose-one/README.md")
+                        .startswith("# Loose one\n"))
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/topic-a/README.md"),
+                         PAGES["Algebra/polynomials/topic-a/README.md"] + "- [Loose one](loose-one/README.md)\n")
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertEqual(placements["MathlibExt/Algebra/LooseOne"], {"to": "Algebra/polynomials", "title": "Topic A"})
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_join_needs_its_topic_and_names_no_folder(self) -> None:
+        cases = (({**PLACED[0], "to": "Algebra/groups", "title": "No such topic", "join": True},
+                  "it says \"join\": true, but no topic titled 'No such topic' is placed in Algebra/groups to join"),
+                 ({**PLACED[0], "to": "Algebra/polynomials", "title": "Topic A", "join": True, "folder": "elsewhere"},
+                  'names no "folder"'),
+                 ({**PLACED[0], "to": "Algebra/polynomials", "title": "Topic A"},
+                  'or say "join": true to move it inside that topic'),
+                 ({**PLACED[0], "join": "yes"}, "'join' must be true or false"))
+        for line, message in cases:
+            with self.subTest(message=message[:30]):
+                result = self.place([line], "--plan-only")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+        self.assertEqual(self.fixture.status(), "")
+        # Two topics of Algebra/polynomials whose titles differ only in case: a join names neither alike.
+        fixture = self.fixture
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        taxonomy["placements"]["MathlibExt/Algebra/Single"] = {"to": "Algebra/polynomials", "title": "topic b",
+                                                               "folder": "lower-topic-b"}
+        fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+        fixture.base = fixture.commit("two titles alike")
+        result = self.place([{**PLACED[0], "to": "Algebra/polynomials", "title": "Topic B", "join": True}], "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("Algebra/polynomials places topics titled 'Topic B', 'topic b', which the title matches alike",
+                      result.stderr)
+
+    def test_a_placement_that_places_pages_outside_the_folder_goes_only_with_them(self) -> None:
+        fixture = self.fixture
+        # A directory's placement in Algebra/polynomials: its module One has a topic there, its module Two a page in
+        # Algebra/groups, which FOLDER's rows do not show and moving the topic alone would leave where it is.
+        fixture.write("MathlibExt/Algebra/Dir/One.lean", module(["dir_one"]))
+        fixture.write("MathlibExt/Algebra/Dir/Two.lean", module(["dir_two"]))
+        fixture.add_page("Algebra/polynomials/dir-topic/README.md", "# Dir topic\n\n- [Dir one](dir-one.md)\n")
+        fixture.add_page("Algebra/polynomials/dir-topic/dir-one.md", "# Dir one\n\nThe statement dir_one.\n", "Ext.dir_one")
+        outside = fixture.add_page("Algebra/groups/dir-two.md", "# Dir two\n\nThe statement dir_two.\n", "Ext.dir_two")
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        taxonomy["placements"]["MathlibExt/Algebra/Dir"] = {"to": "Algebra/polynomials", "title": "Dir topic"}
+        fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+        fixture.base = fixture.commit("a directory placed in Algebra/polynomials")
+        line = {"topic": "Algebra/polynomials/dir-topic", "to": "Algebra/groups", "title": "Dir topic"}
+        result = self.from_field("Algebra/polynomials", [line], "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("--plan line 1: MathlibExt/Algebra/Dir: it places Algebra/groups/dir-two.md too, which the plan "
+                      "leaves where they are", result.stderr)
+        self.assertEqual(fixture.status(), "")
+        # Without that page, the placement goes whole with its topic.
+        (fixture.root / "graph/roadmap/Algebra/groups/dir-two.md").unlink()
+        rows = [row for row in fixture.rows() if row["id"] != outside]
+        fixture.write("graph/links/Algebra.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        fixture.base = fixture.commit("the outside page gone")
+        result = self.from_field("Algebra/polynomials", [line], "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('  taxonomy: ~ "MathlibExt/Algebra/Dir": {"to": "Algebra/groups", "title": "Dir topic"} (was '
+                      '{"to": "Algebra/polynomials", "title": "Dir topic"})\n', result.stdout)
+
+    def test_what_a_move_out_of_a_field_cannot_take_is_refused(self) -> None:
+        fixture = self.fixture
+
+        def refused(folder: str, lines: list, message: str) -> None:
+            result = self.from_field(folder, lines, "--plan-only")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn(message, result.stderr)
+            self.assertEqual(fixture.status(), "")
+
+        refused("Algebra/groups/big-topic", [{"topic": "Algebra/groups/big-topic/sub", "to": "Algebra/polynomials",
+                                              "title": "Sub"}], "Algebra/groups/big-topic: a topic; place moves topics")
+        refused("Algebra/groups", [{"topic": "Algebra/groups/finite-groups", "to": "Algebra/polynomials",
+                                    "title": "Finite"}], "a subfield of Algebra/groups in scripts/taxonomy.json")
+        # A page of PolyA outside its topic stays when the topic goes, and a page of Second (placed in Algebra/groups)
+        # sits in Algebra/polynomials.
+        fixture.write("MathlibExt/Algebra/PolyA.lean", module(["poly_a1", "poly_a2", "poly_a3"]))
+        fixture.add_page("Algebra/polynomials/poly-a3.md", "# Poly a3\n\nThe statement poly_a3.\n", "Ext.poly_a3")
+        fixture.add_page("Algebra/polynomials/second-9.md", "# Second 9\n\nThe statement second_9.\n", "Ext.second_9")
+        fixture.base = fixture.commit("two pages out of their topics")
+        refused("Algebra/polynomials", [{"topic": "Algebra/polynomials/topic-a", "to": "Algebra/groups",
+                                         "title": "Topic A"}],
+                "MathlibExt/Algebra/PolyA: its pages Algebra/polynomials/poly-a3.md stay in Algebra/polynomials")
+        refused("Algebra/polynomials", [{"topic": "Algebra/polynomials/second-9.md", "to": "Algebra/groups",
+                                         "title": "Second nine"}],
+                "MathlibExt/Algebra/Second: placed already by MathlibExt/Algebra/Second (Algebra/groups); its pages "
+                "in Algebra/polynomials are a taxonomy disagreement")
 
     def test_new_placements_go_among_the_others_in_key_order(self) -> None:
         # One placement written over several lines, as scripts/taxonomy.json has some.

@@ -54,6 +54,22 @@ private lemma specMap_inv_closedPoint {R S : CommRingCat.{u}} [IsLocalRing R] [I
   change Spec.map φ _ = Spec.map φ _
   exact (h _).trans (IsLocalRing.comap_closedPoint φ.hom).symm
 
+/-- Every object of the diagram `Scheme.affineOpenNhdsDiagram X x` of affine open neighbourhoods
+of a point `x` of a scheme `X` is an affine scheme. -/
+private lemma isAffine_affineOpenNhdsDiagram_obj (X : Scheme.{u}) (x : X)
+    (W : Scheme.AffineOpenNhds X x) : IsAffine ((Scheme.affineOpenNhdsDiagram X x).obj W) :=
+  W.2.1
+
+attribute [local instance] isAffine_affineOpenNhdsDiagram_obj
+  Scheme.isAffineHom_affineOpenNhdsDiagram_map
+
+/-- The inclusions `W ⟶ X` of the affine open neighbourhoods `W` of a point `x` of a scheme `X`,
+as a natural transformation from `Scheme.affineOpenNhdsDiagram X x` to the constant functor at
+`X`. -/
+private noncomputable def affineOpenNhdsDiagramι (X : Scheme.{u}) (x : X) :
+    Scheme.affineOpenNhdsDiagram X x ⟶ (Functor.const _).obj X :=
+  Functor.whiskerLeft (Scheme.overAffineOpenNhdsDiagram X x) (Over.forgetCocone X).ι
+
 /-- **Isomorphisms of local rings spread out.** Let `p : Γ ⟶ Z` be a morphism of schemes locally of
 finite presentation and `ξ` a point of `Γ` at which `p` induces an isomorphism of local rings
 `𝒪_{Z, p ξ} ≅ 𝒪_{Γ, ξ}`. Then `p` restricts to an open immersion on an open neighbourhood `U` of
@@ -70,27 +86,9 @@ theorem exists_mem_isOpenImmersion_of_isIso_stalkMap {Γ Z : Scheme.{u}} (p : Γ
     rfl
   -- spread it out to a section `σ : W ⟶ Γ` of `p` over an affine neighbourhood `W` of `η`
   obtain ⟨hcZ⟩ := Scheme.isLimit_specStalkCone Z η
-  have : ∀ {W W' : Scheme.AffineOpenNhds Z η} (f : W ⟶ W'),
-      IsAffineHom ((Scheme.affineOpenNhdsDiagram Z η).map f) :=
-    fun f => Scheme.isAffineHom_affineOpenNhdsDiagram_map Z η f
-  have : ∀ W : Scheme.AffineOpenNhds Z η, CompactSpace ((Scheme.affineOpenNhdsDiagram Z η).obj W) :=
-    fun W => by
-      have : IsAffine (W.1 : Scheme) := W.2.1
-      change CompactSpace (W.1 : Scheme)
-      infer_instance
-  have : ∀ W : Scheme.AffineOpenNhds Z η,
-      QuasiSeparatedSpace ((Scheme.affineOpenNhdsDiagram Z η).obj W) :=
-    fun W => by
-      have : IsAffine (W.1 : Scheme) := W.2.1
-      change QuasiSeparatedSpace (W.1 : Scheme)
-      infer_instance
-  let tZ : Scheme.affineOpenNhdsDiagram Z η ⟶ (Functor.const _).obj Z :=
-    { app := fun W => W.1.ι
-      naturality := fun W W' f => by
-        change Z.homOfLE (leOfHom f) ≫ W'.1.ι = W.1.ι ≫ 𝟙 _
-        rw [Scheme.homOfLE_ι, Category.comp_id] }
   obtain ⟨W, σ₁, hσ1, hσ2⟩ := Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation
-    (Scheme.affineOpenNhdsDiagram Z η) tZ p (Scheme.specStalkCone Z η) hcZ σ₀ (by
+    (Scheme.affineOpenNhdsDiagram Z η) (affineOpenNhdsDiagramι Z η) p (Scheme.specStalkCone Z η)
+    hcZ σ₀ (by
       ext W
       change W.1.fromSpecStalkOfMem η W.2.2 ≫ W.1.ι = σ₀ ≫ p
       rw [Scheme.Opens.fromSpecStalkOfMem_ι, hσ₀])
@@ -120,27 +118,14 @@ theorem exists_mem_isOpenImmersion_of_isIso_stalkMap {Γ Z : Scheme.{u}} (p : Γ
   have hq₀ : q₀ ≫ W.1.ι = W₀.1.ι ≫ p := Scheme.Hom.resLE_comp_ι _ _
   -- `σ ∘ p` is the identity near `ξ`
   obtain ⟨hcΓ⟩ := Scheme.isLimit_specStalkCone Γ ξ
-  have : ∀ {V V' : Scheme.AffineOpenNhds Γ ξ} (f : V ⟶ V'),
-      IsAffineHom ((Scheme.affineOpenNhdsDiagram Γ ξ).map f) :=
-    fun f => Scheme.isAffineHom_affineOpenNhdsDiagram_map Γ ξ f
-  have : ∀ V : Scheme.AffineOpenNhds Γ ξ,
-      CompactSpace ((Scheme.affineOpenNhdsDiagram Γ ξ).obj V) :=
-    fun V => by
-      have : IsAffine (V.1 : Scheme) := V.2.1
-      change CompactSpace (V.1 : Scheme)
-      infer_instance
-  let tΓ : Scheme.affineOpenNhdsDiagram Γ ξ ⟶ (Functor.const _).obj Z :=
-    { app := fun V => V.1.ι ≫ p
-      naturality := fun V V' f => by
-        change Γ.homOfLE (leOfHom f) ≫ V'.1.ι ≫ p = (V.1.ι ≫ p) ≫ 𝟙 _
-        rw [Scheme.homOfLE_ι_assoc, Category.comp_id] }
   have hstalk : W₀.1.fromSpecStalkOfMem ξ W₀.2.2 ≫ q₀ =
       Spec.map (p.stalkMap ξ) ≫ W.1.fromSpecStalkOfMem η W.2.2 := by
     rw [← cancel_mono W.1.ι, Category.assoc, hq₀, Category.assoc,
       Scheme.Opens.fromSpecStalkOfMem_ι, Scheme.Opens.fromSpecStalkOfMem_ι_assoc,
       Scheme.SpecMap_stalkMap_fromSpecStalk]
   obtain ⟨W₁, f₁, hf₁⟩ := Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType
-    (Scheme.affineOpenNhdsDiagram Γ ξ) tΓ p (Scheme.specStalkCone Γ ξ) hcΓ
+    (Scheme.affineOpenNhdsDiagram Γ ξ)
+    (affineOpenNhdsDiagramι Γ ξ ≫ (Functor.const _).map p) p (Scheme.specStalkCone Γ ξ) hcΓ
     (i := W₀) W₀.1.ι (q₀ ≫ σ) rfl (by
       change W₀.1.ι ≫ p = (q₀ ≫ σ) ≫ p
       rw [Category.assoc, hσ2, hq₀]) (by

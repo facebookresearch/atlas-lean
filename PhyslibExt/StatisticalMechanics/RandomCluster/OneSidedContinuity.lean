@@ -72,7 +72,7 @@ lemma osc_fsc_logistic_continuous : Continuous fsc_logistic := by
     (fun s => by positivity)
 
 /-- The Bernoulli edge weight of a fixed configuration is continuous in `p`. -/
-lemma osc_edgeProduct_continuous {V : Type*} [Fintype V] [DecidableEq V]
+lemma osc_edgeProduct_continuous {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (ω : ConfigSpace (Sym2 V)) :
     Continuous (fun p : ℝ => edgeProduct G p ω) := by
   unfold edgeProduct

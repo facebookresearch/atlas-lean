@@ -128,14 +128,10 @@ lemma cov_coordI_mono (hν : IsProbWeight ν) {g : ConfigSpace E → ℝ} (hg : 
     cov ν (coordI e) g = ν e true * ν e false * infl ν g e := by
   rw [cov_coordI hν e g, infl_mono hg ν e]
 
-omit [Fintype E] [DecidableEq E] in
-lemma siteVar_nonneg (hν : IsProbWeight ν) (e : E) : 0 ≤ ν e true * ν e false :=
-  mul_nonneg (hν.nonneg e true) (hν.nonneg e false)
-
 lemma cov_coordI_nonneg (hν : IsProbWeight ν) {g : ConfigSpace E → ℝ} (hg : Monotone g) (e : E) :
     0 ≤ cov ν (coordI e) g := by
   rw [cov_coordI_mono hν hg e]
-  exact mul_nonneg (siteVar_nonneg hν e) (infl_nonneg hν g e)
+  exact mul_nonneg (mul_nonneg (hν.nonneg e true) (hν.nonneg e false)) (infl_nonneg hν g e)
 
 /-- Covariance lower bound for an increasing event computed by a family of decision
 trees: the covariance is bounded below by the revealment-weighted coordinate

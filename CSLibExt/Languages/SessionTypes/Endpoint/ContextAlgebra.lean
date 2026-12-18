@@ -26,6 +26,20 @@ private theorem lookup_insert_if (Δ : Context) (e : Key) (c : Capability)
     simp
   · simp [Finmap.lookup_insert_of_ne, h]
 
+/-- If `f` is injective on the domain of each of `Δ` and `Δ'`, and their
+lookups agree at every key other than `e`, then their rekeyed lookups agree
+at every key other than `f e`. -/
+private theorem lookup_rekey_congr_off {f : Key → Key} {Δ Δ' : Context} {e : Key}
+    (hΔ : Set.InjOn f {x | x ∈ Δ}) (hΔ' : Set.InjOn f {x | x ∈ Δ'})
+    (h : ∀ d, d ≠ e → Δ'.lookup d = Δ.lookup d) {x : Key} (hx : x ≠ f e) :
+    (Context.rekey f Δ' hΔ').lookup x = (Context.rekey f Δ hΔ).lookup x := by
+  apply Option.ext
+  intro c
+  rw [Context.lookup_rekey, Context.lookup_rekey]
+  refine exists_congr fun d => and_congr_left fun hdx => ?_
+  have hne : d ≠ e := fun hde => hx (hde ▸ hdx.symm)
+  rw [h d hne]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Rekeying commutes with capability insertion when the combined domain
 has no key collision. The condition is on ownership, not execution. -/
@@ -36,12 +50,11 @@ theorem Context.rekey_insert {f : Key → Key} {Δ : Context} {e : Key}
     rekey f (Δ.insert e c) hI = (rekey f Δ hΔ).insert (f e) c := by
   apply Finmap.ext_lookup
   intro x
-  apply Option.ext
-  intro t
-  rw [lookup_rekey]
   by_cases hx : x = f e
   · subst x
-    rw [Finmap.lookup_insert]
+    apply Option.ext
+    intro t
+    rw [lookup_rekey, Finmap.lookup_insert]
     constructor
     · rintro ⟨d, hd, hde⟩
       have hm := Finmap.mem_of_lookup_eq_some hd
@@ -50,21 +63,9 @@ theorem Context.rekey_insert {f : Key → Key} {Δ : Context} {e : Key}
       simpa only [Finmap.lookup_insert] using hd
     · intro ht
       exact ⟨e, by simpa only [Finmap.lookup_insert] using ht, rfl⟩
-  · rw [Finmap.lookup_insert_of_ne _ hx, lookup_rekey]
-    constructor
-    · rintro ⟨d, hd, hdx⟩
-      have he : d ≠ e := by
-        intro h
-        exact hx (h ▸ hdx.symm)
-      rw [lookup_insert_if, ite_eq_right he] at hd
-      exact ⟨d, hd, hdx⟩
-    · rintro ⟨d, hd, hdx⟩
-      have he : d ≠ e := by
-        intro h
-        exact hx (h ▸ hdx.symm)
-      refine ⟨d, ?_, hdx⟩
-      rw [lookup_insert_if, ite_eq_right he]
-      exact hd
+  · rw [Finmap.lookup_insert_of_ne _ hx]
+    exact lookup_rekey_congr_off hΔ hI
+      (fun d hd => by rw [lookup_insert_if, ite_eq_right hd]) hx
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Erasing an owned key commutes with collision-free rekeying. -/
@@ -82,21 +83,8 @@ theorem Context.rekey_erase {f : Key → Key} {Δ : Context} {e : Key}
     obtain ⟨d, hd, hde⟩ := mem_rekey.mp h
     obtain ⟨hne, hm⟩ := Finmap.mem_erase.mp hd
     exact hne (hΔ hm he hde)
-  · apply Option.ext
-    intro c
-    rw [lookup_rekey, Finmap.lookup_erase_ne hx, lookup_rekey]
-    constructor
-    · rintro ⟨d, hd, hdx⟩
-      have hne : d ≠ e := by
-        intro h
-        exact hx (h ▸ hdx.symm)
-      rw [Finmap.lookup_erase_ne hne] at hd
-      exact ⟨d, hd, hdx⟩
-    · rintro ⟨d, hd, hdx⟩
-      have hne : d ≠ e := by
-        intro h
-        exact hx (h ▸ hdx.symm)
-      exact ⟨d, by simpa only [Finmap.lookup_erase_ne hne] using hd, hdx⟩
+  · rw [Finmap.lookup_erase_ne hx]
+    exact lookup_rekey_congr_off hΔ hE (fun d hd => Finmap.lookup_erase_ne hd) hx
 
 private theorem lookup_disjoint_union {Δ Θ : Context}
     (hd : Finmap.Disjoint Δ Θ) (e : Key) (c : Capability) :
