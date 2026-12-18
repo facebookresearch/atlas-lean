@@ -16,3 +16,5 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Reading lengths from a pair of parameters](length-in-parameters.md)
 - [Unsigned area on one patch and across charts](unsigned-area.md)
 - [Fundamental forms, Theorema Egregium, and Gauss–Bonnet](fundamental-forms-and-gauss-bonnet/README.md)
+- [Affine tangent plane of a smooth graph](tangent-plane-of-a-graph.md)
+- [Scalar differentiation along a surface curve in chart coordinates](scalar-derivative-along-a-curve.md)

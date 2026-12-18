@@ -4,24 +4,30 @@ For a smooth embedded chart $X$ with $X(q)=p$, the affine plane $p+\operatorname
 
 ## Expansion
 
-- For a graph of $h$ the linearised plane is the graph of $Dh$; in a regular scalar equation it is perpendicular to the defining gradient. In particular the coordinate and level descriptions of the unit sphere both give the plane perpendicular to its radius.
-- Among affine planes through $p$, the unique one for which the distance from $s\in S$ to the plane is $o(\|s-p\|)$ as $s\to p$ is $p+\operatorname{im}A$.
-- Orthogonal projection onto a prescribed plane gives smooth graph coordinates near $p$ if and only if its restriction to $\operatorname{im}A$ is invertible. Merely being one-to-one on the surface is not the differentiable inverse test.
-- If a plane meets a boundaryless smooth surface in a locally isolated point, it is the affine tangent plane there. If the plane through the point is not tangent, signed height relative to it has a nonzero derivative on the chart and its zero set contains an arc.
-- Given $w=A(a,b)$, every smooth curve in the sheet with initial velocity $w$ differentiates a smooth scalar $f$ to the same number: $a\,\partial_u(f\circ X)(q)+b\,\partial_v(f\circ X)(q)$. The resulting point derivation determines $w$; the restrictions of the three ambient coordinate functions recover its components.
-- For a smooth surface-to-surface map $H$, componentwise differentiation in direction $w$ gives the velocity of the image curve. On scalar test functions this vector acts by differentiating their composites with $H$.
-- A tangent field is smooth precisely when its two coefficients in each chart frame are smooth. Two smooth tangent fields independent at $p$ admit local coordinates in which they follow the two coordinate directions up to nonzero scalar factors: use smooth local existence of the flow, including smooth dependence on initial conditions, to carry a transverse coordinate constantly along each field. The fields themselves need not commute.
+- For a locally regular scalar equation, use the level-set velocity lemmas to identify the tangent directions with the kernel of the defining derivative and hence with the orthogonal complement of the defining gradient. Compute the tangent plane of the unit sphere from both a graph chart and its scalar level equation, checking that both give the plane through the point perpendicular to its radius.
+- Among affine planes through $p$, show that $p+\operatorname{im}A$ is the unique one for which $\operatorname{dist}(s,P)=o(\|s-p\|)$ as $s\to p$ along the surface with $s\ne p$.
+- Show that orthogonal projection onto a prescribed plane gives smooth local graph coordinates at $p$ exactly when the linear part of the projection restricts to an isomorphism from $\operatorname{im}A$ onto the direction space of that plane. Distinguish local injectivity from existence of a smooth local inverse.
+- For a plane through a point of a boundaryless smooth surface, show that if the plane is not tangent then its signed height has nonzero derivative in the chart, so the local zero set contains a smooth arc through the point. Deduce that a locally isolated intersection point forces tangency.
+- Show that the scalar derivative functional given by the chart formula is a point derivation and determines the initial velocity: applying it to the restrictions of the three ambient coordinate functions returns the three components of the velocity.
+- For a smooth map $H$ between surfaces, identify componentwise differentiation in direction $w$ with the velocity of the image curve. Show that the resulting tangent vector acts on scalar test functions by differentiating their composites with $H$.
+- Show that a tangent field is smooth exactly when its two coefficients in each chart frame are smooth. For two smooth tangent fields independent at $p$, use local flows with smooth dependence on initial conditions to construct a transverse coordinate constant along each field. Show that the two coordinates together give a chart in which the fields are nonzero multiples of the two coordinate directions, without assuming that the fields commute.
 
 ## Depends on
+
 
 - [Recognising a sheet in a subset of space](recognising-a-sheet.md)
 - [Differential of a smooth map at a point, acting on derivations](../../../differentiable-manifolds/tangent-spaces-and-point-derivations/differential-smooth-map.md)
 - [Kernel vectors are velocities of curves in a regular level set](../../../../../Analysis/real-functions/multivariable-calculus/tangent-spaces-of-level-sets/level-set-curve-of-tangent-vel.md)
 - [Velocities of curves in a level set lie in the kernel of the derivative](../../../../../Analysis/real-functions/multivariable-calculus/tangent-spaces-of-level-sets/level-set-tangent-vel-of-curve.md)
+- [Smooth regular surface chart](is-surface-chart.md)
+- [Affine tangent plane](affine-tangent-plane.md)
 
 ## Proof depends on
 
+
 - [Inverse function theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
+- [Affine tangent plane of a smooth graph](tangent-plane-of-a-graph.md)
+- [Scalar differentiation along a surface curve in chart coordinates](scalar-derivative-along-a-curve.md)
 
 ## Sources
 
