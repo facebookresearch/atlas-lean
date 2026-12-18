@@ -17,6 +17,7 @@ import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetTwoP
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicPeriodFour
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfFourDvd
+import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Ring.Finite
 import Mathlib.Data.Nat.Factorization.Basic
@@ -40,17 +41,19 @@ proofs do not use.
 
 The parts made of powers of `2` and `3` come from `mem_lucasPeriodSet_of_two_three_smooth`,
 `isLeast_lucasAverageSet_of_three_dvd`, `isLeast_lucasAverageSet_of_four_dvd`,
-`lucasAverageSet_two_pow_of_p_two_mod_four` and `lucasAverageSet_two_pow_of_p_zero_mod_four`.
-The other prime factors are added one at a time. Modulo an odd prime `ℓ` dividing the
-discriminant, `P ≡ 2 r` and `Q ≡ r ^ 2` for `r = P / 2`, so `U (k + 1) ≡ (k + 1) r ^ k` and the
-period of `U` modulo `ℓ` divides `ℓ` (`Q = 1`, `ℓ ∣ P - 2`), `2 ℓ` (`Q = 1`, `ℓ ∣ P + 2`) or
-`4 ℓ` (`Q = -1`); then `mul_mem_lucasPeriodSet_of_primeFactors` (a prime already present) and
-`lucasUPeriod_lcm` (a new prime) give membership in the period set `S(U)`. Divisibility of the
-sums is checked one prime power at a time: a prime not dividing `P - Q - 1` by
-`secondOrder_sum_formula`; a prime power dividing a member of `S'(U)` that divides the modulus by
-`lcm_mem_lucasAverageSet`; and the primes dividing `P - 2` (for `Q = 1`), or `3` when `3 ∣ P`
-(for `Q = -1`), by splitting the sum into blocks whose length is a multiple of the period. For
-`Q = -1` and `P ≠ 0` the pair is nondegenerate, as the theorems used require.
+`lucasAverageSet_two_pow_of_p_two_mod_four` and `lucasAverageSet_two_pow_of_p_zero_mod_four`, and
+clause (i) for `Q = 1` is `isLeast_lucasAverageSet_of_odd` (Theorem 2.19). The other prime factors
+are added one at a time. For `Q = 1`, `isLeast_lucasAverageSet_of_odd` puts every power of an odd
+prime dividing `P - 2` in `S'(U)`. Modulo an odd prime `ℓ` dividing `P + 2` (for `Q = 1`) or
+`P ^ 2 + 4` (for `Q = -1`), `P ≡ 2 r` and `Q ≡ r ^ 2` for `r = P / 2`, so
+`U (k + 1) ≡ (k + 1) r ^ k` and the period of `U` modulo `ℓ` divides `2 ℓ` or `4 ℓ`; then
+`mul_mem_lucasPeriodSet_of_primeFactors` (a prime already present) and `lucasUPeriod_lcm` (a new
+prime) give membership in the period set `S(U)`. Divisibility of the sums is checked one prime
+power at a time: a prime not dividing `P - Q - 1` by `secondOrder_sum_dvd_of_period_dvd`
+(Corollary 2.2); a prime power dividing a member of `S'(U)` that divides the modulus by
+`lcm_mem_lucasAverageSet`; and, for `Q = -1`, the prime `3` when `3 ∣ P` by splitting the sum into
+blocks whose length is a multiple of the period. For `Q = -1` and `P ≠ 0` the pair is
+nondegenerate, as the theorems used require.
 
 ## References
 
@@ -114,23 +117,6 @@ private theorem sum_Icc_mul_eq (w : ℕ → ℤ)
     rw [hblock]
     ring
 
--- A shifted recurrence is a recurrence.
-private theorem shift_rec (w : ℕ → ℤ)
-    (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
-    ∀ k, w (k + 2 + 1) = params.p * w (k + 1 + 1) - params.q * w (k + 1) := fun k => by
-  rw [show k + 2 + 1 = k + 1 + 2 by omega]
-  exact hw (k + 1)
-
--- If `x` divides every sum of `N` terms, it divides every sum of `g N` terms.
-private theorem dvd_sum_Icc_mul (N : ℕ) (x : ℤ)
-    (hx : ∀ w : ℕ → ℤ, (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
-      x ∣ ∑ i ∈ Finset.Icc 1 N, w i)
-    (g : ℕ) (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
-    x ∣ ∑ i ∈ Finset.Icc 1 (g * N), w i := by
-  rw [sum_Icc_mul_eq params w hw]
-  exact dvd_add (dvd_mul_of_dvd_right (hx w hw) _)
-    (dvd_mul_of_dvd_right (hx (fun k => w (k + 1)) (shift_rec params w hw)) _)
-
 -- If `π(g) ∣ N` and `x` divides every sum of `N` terms, then `g x` divides every sum of `g N`
 -- terms: the `g` blocks agree modulo `g`.
 private theorem mul_dvd_sum_Icc_mul (g N : ℕ) (hg : lucasUPeriod params g ∣ N) (x : ℤ)
@@ -156,13 +142,7 @@ private theorem mul_dvd_sum_Icc_mul (g N : ℕ) (hg : lucasUPeriod params g ∣ 
     Finset.dvd_sum fun r _ => (hret r).1
   rw [sum_Icc_mul_eq params w hw]
   exact dvd_add (mul_dvd_mul hA (hx w hw))
-    (mul_dvd_mul hB (hx (fun k => w (k + 1)) (shift_rec params w hw)))
-
--- Divisibility checked one prime power at a time.
-private theorem natCast_dvd_of_prime_pow_dvd (n : ℕ) (z : ℤ)
-    (h : ∀ p k : ℕ, p.Prime → p ^ k ∣ n → ((p ^ k : ℕ) : ℤ) ∣ z) : (n : ℤ) ∣ z := by
-  rw [Int.natCast_dvd, Nat.dvd_iff_prime_pow_dvd_dvd]
-  exact fun p k hp hpk => Int.natCast_dvd.mp (h p k hp hpk)
+    (mul_dvd_mul hB (hx (fun k => w (k + 1)) (fun k => hw (k + 1))))
 
 -- A member of the period set whose sums are divisible prime power by prime power lies in the
 -- average set and has integral averages.
@@ -171,30 +151,10 @@ private theorem mem_lucasAverageSet_of_prime_pow (n : ℕ) (hn : n ∈ lucasPeri
       (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
       ((p ^ k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i) :
     n ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params n := by
-  have havg : lucasAllAveragesIntegral params n := fun w hw =>
-    natCast_dvd_of_prime_pow_dvd n _ fun p k hp hpk => h p k hp hpk w hw
+  have havg : lucasAllAveragesIntegral params n := fun w hw => by
+    rw [Int.natCast_dvd, Nat.dvd_iff_prime_pow_dvd_dvd]
+    exact fun p k hp hpk => Int.natCast_dvd.mp (h p k hp hpk w hw)
   exact ⟨⟨hn, havg _ (lucasU_add_two params)⟩, havg⟩
-
--- A prime power of a member of the period set, coprime to `P - Q - 1`, divides every sum.
-private theorem prime_pow_dvd_sum_of_not_dvd (hD : params.p ^ 2 - 4 * params.q ≠ 0)
-    (hd : params.p - params.q - 1 ≠ 0) (n : ℕ) (hn : n ∈ lucasPeriodSet params) (p k : ℕ)
-    (hp : p.Prime) (hpd : ¬ (p : ℤ) ∣ params.p - params.q - 1) (hpk : p ^ k ∣ n) (w : ℕ → ℤ)
-    (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
-    ((p ^ k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i := by
-  have hsum := ((secondOrder_sum_formula params hD w hw).1 hd)
-  have hnd : (n : ℤ) ∣ (params.p - params.q - 1) * ∑ i ∈ Finset.Icc 1 n, w i := by
-    rw [hsum.1 n]
-    exact hsum.2 n n hn.1 hn.2.1 hn.2.2
-  have hcop : IsCoprime ((p ^ k : ℕ) : ℤ) (params.p - params.q - 1) := by
-    push_cast
-    exact ((Prime.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp hp)).mpr hpd).pow_left
-  exact hcop.dvd_of_dvd_mul_left ((Int.natCast_dvd_natCast.mpr hpk).trans hnd)
-
--- A divisor of `n` in the average set divides every sum of `n` terms.
-private theorem dvd_sum_of_mem_lucasAverageSet (m n : ℕ) (hm : m ∈ lucasAverageSet params)
-    (hmn : m ∣ n) (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
-    (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i :=
-  (lcm_mem_lucasAverageSet params m m n hm hm hmn).2.2.2.2.2 w hw
 
 -- Building members of the period set one prime at a time: a repeated prime by Corollary 2.3, a
 -- new prime `ℓ` by the period of a least common multiple, provided `π(ℓ) ∣ ℓ n₀`.
@@ -253,14 +213,6 @@ private theorem lucasU_succ_eq_of_double_root {R : Type*} [CommRing R] (r : R)
     push_cast
     ring
 
--- The period modulo `m` divides `N` when `U N ≡ 0` and `U (N + 1) ≡ 1` in `ZMod m`.
-private theorem lucasUPeriod_dvd_of_zmod (m N : ℕ)
-    (h0 : (lucasU params N : ZMod m) = 0) (h1 : (lucasU params (N + 1) : ZMod m) = 1) :
-    lucasUPeriod params m ∣ N := by
-  refine (lucasUPeriod_dvd_iff params m N).mpr ⟨?_, ?_⟩
-  · exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mp h0
-  · exact (ZMod.intCast_eq_intCast_iff_dvd_sub 1 _ m).mp (by simpa using h1.symm)
-
 end Tools
 
 
@@ -277,23 +229,6 @@ private theorem p_ne_two_of_q_eq_one (hq : params.q = 1)
   · rw [div_self (by norm_num)]
     exact isOfFinOrder_iff_pow_eq_one.mpr ⟨1, one_pos, one_pow 1⟩
 
--- With `Q = 1` and `m ∣ P - 2`, `U k ≡ k (mod m)`, so `π(m) ∣ m`.
-private theorem lucasUPeriod_dvd_of_dvd_p_sub_two (hq : params.q = 1) (m : ℕ) (hm : 0 < m)
-    (hmP : (m : ℤ) ∣ params.p - 2) : lucasUPeriod params m ∣ m := by
-  have hP : (params.p : ZMod m) = 2 * 1 := by
-    rw [mul_one, show (2 : ZMod m) = ((2 : ℤ) : ZMod m) by norm_num]
-    exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ m).mpr (by rw [← neg_sub]; exact hmP.neg_right)
-  have hQ : (params.q : ZMod m) = 1 ^ 2 := by rw [hq]; simp
-  have hU := lucasU_succ_eq_of_double_root params (R := ZMod m) 1 hP hQ
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  refine lucasUPeriod_dvd_of_zmod params _ _ ?_ ?_
-  · rw [hU k, one_pow, mul_one]
-    exact_mod_cast ZMod.natCast_self (k + 1)
-  · rw [hU (k + 1), one_pow, mul_one]
-    have h := ZMod.natCast_self (k + 1)
-    push_cast at h ⊢
-    rw [h, zero_add]
-
 -- With `Q = 1` and `m ∣ P + 2`, `U k ≡ (-1) ^ (k - 1) k (mod m)`, so `π(m) ∣ 2 m`.
 private theorem lucasUPeriod_dvd_of_dvd_p_add_two (hq : params.q = 1) (m : ℕ) (hm : 0 < m)
     (hmP : (m : ℤ) ∣ params.p + 2) : lucasUPeriod params m ∣ 2 * m := by
@@ -309,86 +244,13 @@ private theorem lucasUPeriod_dvd_of_dvd_p_add_two (hq : params.q = 1) (m : ℕ) 
     have h := congrArg (fun x : ℕ => (x : ZMod m)) hk
     push_cast at h
     rw [← h, h0, mul_zero]
-  refine lucasUPeriod_dvd_of_zmod params _ _ ?_ ?_
+  refine (lucasUPeriod_dvd_iff params _ _).mpr ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ?_,
+    (ZMod.intCast_eq_intCast_iff_dvd_sub 1 _ _).mp ?_⟩
   · rw [hk, hU k, hk', zero_mul]
-  · rw [hk, hU (k + 1)]
+  · rw [Int.cast_one, eq_comm, hk, hU (k + 1)]
     push_cast
     rw [hk', zero_add, one_mul, ← hk, pow_mul]
     norm_num
-
--- For an odd prime `p ∣ P - 2` and `Q = 1`, `p` divides every sum of `p` terms.
-private theorem prime_dvd_sum_Icc_prime (hq : params.q = 1) (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpP : (p : ℤ) ∣ params.p - 2) (w : ℕ → ℤ)
-    (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
-    (p : ℤ) ∣ ∑ i ∈ Finset.Icc 1 p, w i := by
-  have hodd : Odd p := hp.odd_of_ne_two hp2
-  have hP : (params.p : ZMod p) = 2 * 1 := by
-    rw [mul_one, show (2 : ZMod p) = ((2 : ℤ) : ZMod p) by norm_num]
-    exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ p).mpr (by rw [← neg_sub]; exact hpP.neg_right)
-  have hQ : (params.q : ZMod p) = 1 ^ 2 := by rw [hq]; simp
-  have hU : ∀ r, (lucasU params r : ZMod p) = r := by
-    intro r
-    rcases r with _ | r
-    · simp [lucasU_zero]
-    · rw [lucasU_succ_eq_of_double_root params (R := ZMod p) 1 hP hQ r]
-      push_cast
-      ring
-  have hsum : (∑ r ∈ Finset.range p, (r : ZMod p)) = 0 := by
-    obtain ⟨c, hc⟩ := hodd
-    have h := Finset.sum_range_id_mul_two p
-    have h' : ∑ r ∈ Finset.range p, r = p * c := by
-      apply Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2)
-      rw [h, hc, show 2 * c + 1 - 1 = 2 * c by omega]
-      ring
-    rw [← Nat.cast_sum, h']
-    push_cast
-    rw [ZMod.natCast_self, zero_mul]
-  have hblocks := sum_Icc_mul_eq params w hw p 1
-  rw [mul_one] at hblocks
-  rw [hblocks]
-  have hA : (p : ℤ) ∣ ∑ r ∈ Finset.range p,
-      (lucasU params (r * 1 + 1) - params.p * lucasU params (r * 1)) := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    push_cast
-    simp only [mul_one, hU, hP]
-    push_cast
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, hsum]
-    simp
-  have hB : (p : ℤ) ∣ ∑ r ∈ Finset.range p, lucasU params (r * 1) := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    push_cast
-    simp only [mul_one, hU, hsum]
-  exact dvd_add (dvd_mul_of_dvd_left hA _) (dvd_mul_of_dvd_left hB _)
-
--- For an odd prime `p ∣ P - 2` and `Q = 1`, `p ^ k` divides every sum of `n` terms when
--- `p ^ k ∣ n`.
-private theorem prime_pow_dvd_sum_of_dvd_p_sub_two (hq : params.q = 1) (p : ℕ) (hp : p.Prime)
-    (hp2 : p ≠ 2) (hpP : (p : ℤ) ∣ params.p - 2) (k n : ℕ) (hpk : p ^ k ∣ n) (w : ℕ → ℤ)
-    (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
-    ((p ^ k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i := by
-  obtain ⟨c, rfl⟩ := hpk
-  rcases k with _ | a
-  · simp
-  have hper : lucasUPeriod params p ∣ p :=
-    lucasUPeriod_dvd_of_dvd_p_sub_two params hq p hp.pos hpP
-  have key : ∀ a : ℕ, ∀ w : ℕ → ℤ, (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
-      ((p ^ (a + 1) : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 (p ^ (a + 1) * c), w i := by
-    intro a
-    induction a with
-    | zero =>
-      intro w hw
-      rw [zero_add, pow_one, Nat.mul_comm]
-      exact dvd_sum_Icc_mul params p (p : ℤ) (prime_dvd_sum_Icc_prime params hq p hp hp2 hpP) c w
-        hw
-    | succ a ih =>
-      intro w hw
-      have h := mul_dvd_sum_Icc_mul params p (p ^ (a + 1) * c)
-        (hper.trans (Dvd.dvd.mul_right (dvd_pow_self p (by omega)) c)) _ ih w hw
-      rw [show p ^ (a + 1 + 1) * c = p * (p ^ (a + 1) * c) by ring]
-      push_cast at h ⊢
-      rwa [pow_succ, mul_comm]
-  exact key a w hw
-
 
 -- With `Q = 1` and `P` odd, `U = 0, 1, 1, 0, 1, …` modulo `2`, so `π(2) ∣ 3`.
 private theorem lucasUPeriod_two_dvd_three_of_q_eq_one (hq : params.q = 1) (hP : Odd params.p) :
@@ -404,28 +266,41 @@ private theorem lucasUPeriod_two_dvd_three_of_q_eq_one (hq : params.q = 1) (hP :
     rw [show (1 : ZMod 2) = ((1 : ℤ) : ZMod 2) by norm_num]
     obtain ⟨c, hc⟩ := hP
     exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ 2).mpr ⟨-c, by rw [hc]; ring⟩
-  refine lucasUPeriod_dvd_of_zmod params 2 3 ?_ ?_
+  refine (lucasUPeriod_dvd_iff params 2 3).mpr ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ?_,
+    (ZMod.intCast_eq_intCast_iff_dvd_sub 1 _ _).mp ?_⟩
   · rw [h3]
     push_cast
     rw [hP2, hq]
     decide
-  · rw [show 3 + 1 = 4 from rfl, h4]
+  · rw [Int.cast_one, eq_comm, show 3 + 1 = 4 from rfl, h4]
     push_cast
     rw [hP2, hq]
     decide
 
 -- Members of the period set built from an even `m ∈ S(U)` and an odd `t` all of whose prime
 -- factors divide `P ^ 2 - 4 = (P - 2)(P + 2)`, for `Q = 1`.
-private theorem mul_mem_lucasPeriodSet_of_q_eq_one (hq : params.q = 1) (m t : ℕ)
-    (hm : m ∈ lucasPeriodSet params) (hm2 : 2 ∣ m) (ht : 0 < t)
+private theorem mul_mem_lucasPeriodSet_of_q_eq_one (hq : params.q = 1)
+    (hnd : IsNondegenerateLucasPair params.p params.q) (m t : ℕ)
+    (hm : m ∈ lucasPeriodSet params) (hm2 : 2 ∣ m) (htodd : Odd t)
     (htD : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 - 4) :
     t * m ∈ lucasPeriodSet params := by
-  refine mul_mem_lucasPeriodSet_of_prime_periods params m hm t ht
+  refine mul_mem_lucasPeriodSet_of_prime_periods params m hm t htodd.pos
     (by rw [hq]; exact isCoprime_one_right) fun ℓ hℓ hℓt => ?_
   have hD := htD ℓ hℓ hℓt
   rw [show params.p ^ 2 - 4 = (params.p - 2) * (params.p + 2) by ring] at hD
   rcases (Nat.prime_iff_prime_int.mp hℓ).dvd_or_dvd hD with h | h
-  · exact (lucasUPeriod_dvd_of_dvd_p_sub_two params hq ℓ hℓ.pos h).trans (dvd_mul_right ℓ m)
+  · -- Theorem 2.19 at `n = ℓ` gives `ℓ ∈ S(U)`, so `π(ℓ) ∣ ℓ`.
+    have hab : params.p - params.q - 1 ≠ 0 := by
+      rw [hq]
+      intro h0
+      exact (p_ne_two_of_q_eq_one params hq hnd).1 (by linarith)
+    have hodd : Odd ℓ := hℓ.odd_of_ne_two fun h2 => by
+      subst h2
+      exact (Nat.not_even_iff_odd.mpr htodd) (even_iff_two_dvd.mpr hℓt)
+    have hℓS := (isLeast_lucasAverageSet_of_odd params hnd hab ℓ hℓ.pos hodd fun ℓ' hℓ' h' => by
+      obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ' hℓ).mp h'
+      exact ⟨(Int.modEq_iff_dvd.mpr h).symm, by rw [hq]⟩).2.2.1.1.2
+    exact hℓS.2.2.trans (dvd_mul_right ℓ m)
   · obtain ⟨c, rfl⟩ := hm2
     exact (lucasUPeriod_dvd_of_dvd_p_add_two params hq ℓ hℓ.pos h).trans ⟨c, by ring⟩
 
@@ -440,14 +315,7 @@ private theorem mem_lucasAverageSet_of_q_eq_one_aux (hq : params.q = 1)
       (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
       ((p ^ k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i) :
     n ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params n := by
-  obtain ⟨hP2, hPm2⟩ := p_ne_two_of_q_eq_one params hq hnd
-  have hD : params.p ^ 2 - 4 * params.q ≠ 0 := by
-    rw [hq]
-    intro h
-    have h' : (params.p - 2) * (params.p + 2) = 0 := by linear_combination h
-    rcases mul_eq_zero.mp h' with h'' | h''
-    · exact hP2 (by linarith)
-    · exact hPm2 (by linarith)
+  obtain ⟨hP2, -⟩ := p_ne_two_of_q_eq_one params hq hnd
   have hd : params.p - params.q - 1 ≠ 0 := by
     rw [hq]
     intro h
@@ -458,8 +326,20 @@ private theorem mem_lucasAverageSet_of_q_eq_one_aux (hq : params.q = 1)
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr htodd) (even_iff_two_dvd.mpr hpt)
     by_cases hpP : (p : ℤ) ∣ params.p - 2
-    · exact prime_pow_dvd_sum_of_dvd_p_sub_two params hq p hp hp2 hpP k n hpk w hw
-    · refine prime_pow_dvd_sum_of_not_dvd params hD hd n hn p k hp ?_ hpk w hw
+    · -- Theorem 2.19 at `n = p ^ k` gives `p ^ k ∈ S'(U)`.
+      have hodd : Odd (p ^ k) := (hp.odd_of_ne_two hp2).pow
+      have hmem := (isLeast_lucasAverageSet_of_odd params hnd hd (p ^ k) hodd.pos hodd
+        fun ℓ hℓ h => by
+          obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ hp).mp (hℓ.dvd_of_dvd_pow h)
+          exact ⟨(Int.modEq_iff_dvd.mpr hpP).symm, by rw [hq]⟩).2.1.1.2
+      exact (lcm_mem_lucasAverageSet params (p ^ k) (p ^ k) n hmem hmem hpk).2.2.2.2.2 w hw
+    · have hpkZ := Int.natCast_dvd_natCast.mpr hpk
+      have hnU := (lucasUPeriod_dvd_iff params _ _).mp hn.2.2
+      refine (secondOrder_sum_dvd_of_period_dvd params hd (p ^ k) (pow_pos hp.pos k)
+        ((hn.2.1.of_isCoprime_of_dvd_left hpkZ).mul_right ?_)).2 _
+        ((lucasUPeriod_dvd_iff params _ _).mpr ⟨hpkZ.trans hnU.1, hpkZ.trans hnU.2⟩) w hw
+      rw [Nat.cast_pow]
+      refine ((Prime.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp hp)).mpr ?_).pow_left
       rwa [hq, show params.p - 1 - 1 = params.p - 2 by ring]
   · exact hrest p k hp hpt hpk w hw
 
@@ -472,18 +352,13 @@ private theorem mul_mem_lucasAverageSet_of_q_eq_one (hq : params.q = 1)
     m * t ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params (m * t) := by
   have hn : m * t ∈ lucasPeriodSet params := by
     rw [Nat.mul_comm]
-    exact mul_mem_lucasPeriodSet_of_q_eq_one params hq m t hm.1 hm2 htodd.pos htD
+    exact mul_mem_lucasPeriodSet_of_q_eq_one params hq hnd m t hm.1 hm2 htodd htD
   refine mem_lucasAverageSet_of_q_eq_one_aux params hq hnd (m * t) t hn htodd ?_
   intro p k hp hpt hpk w hw
   have hpk' : p ^ k ∣ m :=
     (Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpt)).dvd_of_dvd_mul_right hpk
   exact (Int.natCast_dvd_natCast.mpr hpk').trans
-    (dvd_sum_of_mem_lucasAverageSet params m (m * t) hm (dvd_mul_right m t) w hw)
-
--- A prime power dividing a power of a prime `ℓ` is a power of `ℓ`.
-private theorem prime_pow_dvd_prime_pow {p ℓ k e : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hk : 1 ≤ k)
-    (h : p ^ k ∣ ℓ ^ e) : p = ℓ :=
-  (Nat.prime_dvd_prime_iff_eq hp hℓ).mp (hp.dvd_of_dvd_pow ((dvd_pow_self p (by omega)).trans h))
+    ((lcm_mem_lucasAverageSet params m m (m * t) hm hm (dvd_mul_right m t)).2.2.2.2.2 w hw)
 
 /-- **Integral averages for $U(P, 1)$, for every odd $t$.** Let $U = U(P, Q)$ be a nondegenerate
 Lucas sequence with $Q = 1$, so that its discriminant is $D = P^2 - 4$, and let $\pi_U(n)$ be the
@@ -536,26 +411,16 @@ public theorem mem_lucasAverageSet_of_q_eq_one_of_dvd_discr (params : LucasSeque
   have hcopQ : ∀ n : ℕ, IsCoprime (n : ℤ) params.q := fun n => by
     rw [hq]
     exact isCoprime_one_right
-  have hone : 1 ∈ lucasPeriodSet params :=
-    ⟨one_pos, hcopQ 1, (lucasUPeriod_dvd_iff params 1 1).mpr ⟨one_dvd _, one_dvd _⟩⟩
   have hqm1 : -params.q ≡ -1 [ZMOD 6] := by rw [hq]
   have hsmooth := mem_lucasPeriodSet_of_two_three_smooth params hnd hab
   have hPD : ∀ ℓ : ℕ, (ℓ : ℤ) ∣ params.p - 2 → (ℓ : ℤ) ∣ params.p ^ 2 - 4 := fun ℓ h =>
     h.trans ⟨params.p + 2, by ring⟩
   refine ⟨?_, ?_, ?_⟩
-  · -- (i): odd `t` whose prime factors divide `P - 2`
+  · -- (i): Theorem 2.19, for odd `t` whose prime factors divide `P - 2`
     intro t htodd htP
-    have ht : t * 1 ∈ lucasPeriodSet params :=
-      mul_mem_lucasPeriodSet_of_prime_periods params 1 hone t htodd.pos (hcopQ t)
-        fun ℓ hℓ hℓt => by
-          rw [mul_one]
-          exact lucasUPeriod_dvd_of_dvd_p_sub_two params hq ℓ hℓ.pos (htP ℓ hℓ hℓt)
-    rw [mul_one] at ht
-    refine mem_lucasAverageSet_of_q_eq_one_aux params hq hnd t t ht htodd ?_
-    intro p k hp hpt hpk w hw
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp
-    · exact absurd ((dvd_pow_self p hk.ne').trans hpk) hpt
+    obtain ⟨-, h1, -, h3⟩ := isLeast_lucasAverageSet_of_odd params hnd hab t htodd.pos htodd
+      fun ℓ hℓ h => ⟨(Int.modEq_iff_dvd.mpr (htP ℓ hℓ h)).symm, by rw [hq]⟩
+    exact ⟨h1.1.2, h3⟩
   · -- (ii): odd `t` whose prime factors divide `P ^ 2 - 4`
     intro t htodd htD i j
     have hcong3 : ∀ e : ℕ, ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ 3 ^ e → ℓ = 3 := fun e ℓ hℓ h =>
@@ -596,23 +461,24 @@ public theorem mem_lucasAverageSet_of_q_eq_one_of_dvd_discr (params : LucasSeque
               Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 3 (2 ^ (i + 1)))
             have hpk' : 3 ^ k ∣ 3 ^ (j + 1) := hcop.dvd_of_dvd_mul_left hpk
             exact (Int.natCast_dvd_natCast.mpr hpk').trans
-              (dvd_sum_of_mem_lucasAverageSet params _ _ h3 (dvd_mul_left _ _) w hw)
+              ((lcm_mem_lucasAverageSet params _ _ _ h3 h3 (dvd_mul_left _ _)).2.2.2.2.2 w hw)
           · have hpk' : p ^ k ∣ 2 ^ (i + 1) :=
               (Nat.Coprime.pow_left k (((Nat.coprime_primes hp Nat.prime_three).mpr hp3).pow_right
                 (j + 1))).dvd_of_dvd_mul_right hpk
-            obtain rfl := prime_pow_dvd_prime_pow hp Nat.prime_two hk hpk'
-            refine prime_pow_dvd_sum_of_not_dvd params ?_ hab _ hmS 2 k Nat.prime_two ?_ hpk w hw
-            · rw [hq]
-              intro h
-              have h' : (params.p - 2) * (params.p + 2) = 0 := by linear_combination h
-              rcases mul_eq_zero.mp h' with h'' | h''
-              · exact hP2 (by linarith)
-              · obtain ⟨c, hc⟩ := hPodd
-                omega
-            · rw [hq]
-              obtain ⟨c, hc⟩ := hPodd
-              rintro ⟨d, hd⟩
-              omega
+            obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+              (hp.dvd_of_dvd_pow ((dvd_pow_self p hk.ne').trans hpk'))
+            have hpkZ := Int.natCast_dvd_natCast.mpr hpk
+            have hnU := (lucasUPeriod_dvd_iff params _ _).mp hmS.2.2
+            refine (secondOrder_sum_dvd_of_period_dvd params hab (2 ^ k) (by positivity)
+              ((hmS.2.1.of_isCoprime_of_dvd_left hpkZ).mul_right ?_)).2 _
+              ((lucasUPeriod_dvd_iff params _ _).mpr ⟨hpkZ.trans hnU.1, hpkZ.trans hnU.2⟩) w hw
+            rw [Nat.cast_pow]
+            refine ((Prime.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp Nat.prime_two)).mpr
+              ?_).pow_left
+            rw [hq]
+            obtain ⟨c, hc⟩ := hPodd
+            rintro ⟨d, hd⟩
+            omega
       exact mul_mem_lucasAverageSet_of_q_eq_one params hq hnd _ t hm
         (Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _) htodd htD
     · intro hP3
@@ -757,9 +623,10 @@ private theorem lucasUPeriod_dvd_of_dvd_discr_of_q_eq_neg_one (hq : params.q = -
     have h := congrArg (fun x : ℕ => (x : ZMod m)) hk
     push_cast at h
     rw [← h, h0, mul_zero]
-  refine lucasUPeriod_dvd_of_zmod params _ _ ?_ ?_
+  refine (lucasUPeriod_dvd_iff params _ _).mpr ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ?_,
+    (ZMod.intCast_eq_intCast_iff_dvd_sub 1 _ _).mp ?_⟩
   · rw [hk, hU k, hk', zero_mul]
-  · rw [hk, hU (k + 1)]
+  · rw [Int.cast_one, eq_comm, hk, hU (k + 1)]
     push_cast
     rw [hk', zero_add, one_mul, ← hk, pow_mul, show r ^ 4 = (r ^ 2) ^ 2 by ring, hr2]
     norm_num
@@ -787,10 +654,11 @@ private theorem lucasUPeriod_three_dvd_eight (hq : params.q = -1) (h3 : ¬ (3 : 
     linear_combination E2 + (params.p : ZMod 3) * E1 + ((params.p : ZMod 3) ^ 2 + 1) * E0 +
       ((lucasU params n : ZMod 3) + (params.p : ZMod 3) * lucasU params (n + 1)) * hx +
       ((lucasU params n : ZMod 3) + (params.p : ZMod 3) * lucasU params (n + 1)) * h3z
-  refine lucasUPeriod_dvd_of_zmod params 3 8 ?_ ?_
+  refine (lucasUPeriod_dvd_iff params 3 8).mpr ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ?_,
+    (ZMod.intCast_eq_intCast_iff_dvd_sub 1 _ _).mp ?_⟩
   · rw [show 8 = 4 + 4 from rfl, h4, show 4 = 0 + 4 from rfl, h4]
     simp [lucasU_zero]
-  · rw [show 8 + 1 = 5 + 4 from rfl, h4, show 5 = 1 + 4 from rfl, h4]
+  · rw [Int.cast_one, eq_comm, show 8 + 1 = 5 + 4 from rfl, h4, show 5 = 1 + 4 from rfl, h4]
     simp [lucasU_one]
 
 -- With `Q = -1` and `3 ∣ P`, `U = 0, 1, 0, 1, …` modulo `3`, so `π(3) ∣ 2`.
@@ -857,16 +725,19 @@ private theorem mem_lucasAverageSet_of_q_eq_neg_one_aux (hq : params.q = -1) (hP
       (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
       ((p ^ k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i) :
     n ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params n := by
-  have hD : params.p ^ 2 - 4 * params.q ≠ 0 := by
-    rw [hq]
-    nlinarith [sq_nonneg params.p]
   have hd : params.p - params.q - 1 ≠ 0 := by
     rw [hq]
     intro h
     exact hP0 (by linarith)
   refine mem_lucasAverageSet_of_prime_pow params n hn fun p k hp hpk w hw => ?_
   by_cases hpt : p ∣ t
-  · refine prime_pow_dvd_sum_of_not_dvd params hD hd n hn p k hp ?_ hpk w hw
+  · have hpkZ := Int.natCast_dvd_natCast.mpr hpk
+    have hnU := (lucasUPeriod_dvd_iff params _ _).mp hn.2.2
+    refine (secondOrder_sum_dvd_of_period_dvd params hd (p ^ k) (pow_pos hp.pos k)
+      ((hn.2.1.of_isCoprime_of_dvd_left hpkZ).mul_right ?_)).2 _
+      ((lucasUPeriod_dvd_iff params _ _).mpr ⟨hpkZ.trans hnU.1, hpkZ.trans hnU.2⟩) w hw
+    rw [Nat.cast_pow]
+    refine ((Prime.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp hp)).mpr ?_).pow_left
     rw [hq, show params.p - -1 - 1 = params.p by ring]
     intro hpP
     have h4 : (p : ℤ) ∣ 4 := by
@@ -893,7 +764,7 @@ private theorem mul_mem_lucasAverageSet_of_q_eq_neg_one (hq : params.q = -1) (hP
   have hpk' : p ^ k ∣ m :=
     (Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpt)).dvd_of_dvd_mul_right hpk
   exact (Int.natCast_dvd_natCast.mpr hpk').trans
-    (dvd_sum_of_mem_lucasAverageSet params m (m * t) hm (dvd_mul_right m t) w hw)
+    ((lcm_mem_lucasAverageSet params m m (m * t) hm hm (dvd_mul_right m t)).2.2.2.2.2 w hw)
 
 -- The exact power of `3` dividing a `P ≡ 3 (mod 6)`.
 private theorem exists_three_pow_dvd_not_dvd (P : ℤ) (hP : P ≡ 3 [ZMOD 6]) :
@@ -1013,9 +884,6 @@ public theorem mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr (params : LucasS
       (hpowS' (i + 2) (by omega)) (hpow2 _ (by omega)) (Nat.pos_of_ne_zero ht0) ht5 htD
     refine ⟨hfirst.1, hfirst.2, ?_⟩
     · -- `2 ^ (i + 3) * 3 ^ (j + 1) ∈ S'(U)`: the prime `3` does not divide `P = P - Q - 1`
-      have hD : params.p ^ 2 - 4 * params.q ≠ 0 := by
-        rw [hq]
-        nlinarith [sq_nonneg params.p]
       have hd : params.p - params.q - 1 ≠ 0 := by
         rw [hq]
         intro h
@@ -1034,14 +902,21 @@ public theorem mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr (params : LucasS
         · simp
         by_cases hp3 : p = 3
         · subst hp3
-          refine prime_pow_dvd_sum_of_not_dvd params hD hd _ hmS 3 k Nat.prime_three ?_ hpk w hw
+          have hpkZ := Int.natCast_dvd_natCast.mpr hpk
+          have hnU := (lucasUPeriod_dvd_iff params _ _).mp hmS.2.2
+          refine (secondOrder_sum_dvd_of_period_dvd params hd (3 ^ k) (by positivity)
+            ((hmS.2.1.of_isCoprime_of_dvd_left hpkZ).mul_right ?_)).2 _
+            ((lucasUPeriod_dvd_iff params _ _).mpr ⟨hpkZ.trans hnU.1, hpkZ.trans hnU.2⟩) w hw
+          rw [Nat.cast_pow]
+          refine ((Prime.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp Nat.prime_three)).mpr
+            ?_).pow_left
           rwa [hq, show params.p - -1 - 1 = params.p by ring]
         · have hcop : Nat.Coprime (p ^ k) (3 ^ (j + 1)) :=
             Nat.Coprime.pow_left k (((Nat.coprime_primes hp Nat.prime_three).mpr hp3).pow_right
               (j + 1))
+          have h8 := hpowS' (i + 3) (by omega)
           exact (Int.natCast_dvd_natCast.mpr (hcop.dvd_of_dvd_mul_right hpk)).trans
-            (dvd_sum_of_mem_lucasAverageSet params _ _ (hpowS' (i + 3) (by omega))
-              (dvd_mul_right _ _) w hw)
+            ((lcm_mem_lucasAverageSet params _ _ _ h8 h8 (dvd_mul_right _ _)).2.2.2.2.2 w hw)
       exact mul_mem_lucasAverageSet_of_q_eq_neg_one params hq hP0 _ t hm
         (Dvd.dvd.mul_right (hpow2 _ (by omega)) _) (Nat.pos_of_ne_zero ht0) ht5 htD
   · -- (iv): `P ≡ 6 (mod 12)`
@@ -1088,8 +963,8 @@ public theorem mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr (params : LucasS
         rw [Nat.mul_assoc] at hpk
         exact hcop.dvd_of_dvd_mul_right hpk
       exact (Int.natCast_dvd_natCast.mpr hpk').trans
-        (dvd_sum_of_mem_lucasAverageSet params _ _ hm
-          (by rw [Nat.mul_assoc]; exact dvd_mul_right _ _) w hw)
+        ((lcm_mem_lucasAverageSet params _ _ _ hm hm
+          (by rw [Nat.mul_assoc]; exact dvd_mul_right _ _)).2.2.2.2.2 w hw)
 
 -- The hypothesis `ht1 : t ≠ 1` keeps the statement of the wanted declaration; the proof does
 -- not use it, and `mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr` also covers `t = 1`.
