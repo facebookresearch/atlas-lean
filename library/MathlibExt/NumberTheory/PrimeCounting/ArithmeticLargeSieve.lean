@@ -12,6 +12,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import MathlibExt.NumberTheory.PrimeCounting.WeightedLargeSieve
+import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.LargeSieveFarey
 import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Tactic
@@ -19,72 +20,6 @@ import Mathlib.Tactic
 open scoped BigOperators
 
 namespace MathlibExt.NumberTheory.PrimeCounting
-
-private theorem btFareySpacing (a b r s z : ℕ) (hr : 0 < r) (hs : 0 < s)
-    (har : a < r) (hbs : b < s) (hsz : s ≤ z)
-    (hne : a * s ≠ b * r) :
-    1 / ((r : ℝ) * z) ≤
-      ‖((((a : ℝ) / r - (b : ℝ) / s) : ℝ) : AddCircle (1 : ℝ))‖ := by
-  let d : ℝ := (a : ℝ) / r - (b : ℝ) / s
-  let k : ℤ := round d
-  let m : ℤ := (a : ℤ) * s - (b : ℤ) * r - k * (r * s)
-  have hrR : (0 : ℝ) < r := by exact_mod_cast hr
-  have hsR : (0 : ℝ) < s := by exact_mod_cast hs
-  have ha0 : (0 : ℝ) ≤ a := by positivity
-  have hb0 : (0 : ℝ) ≤ b := by positivity
-  have hadiv : 0 ≤ (a : ℝ) / r ∧ (a : ℝ) / r < 1 := by
-    constructor
-    · positivity
-    · rw [div_lt_one hrR]
-      exact_mod_cast har
-  have hbdiv : 0 ≤ (b : ℝ) / s ∧ (b : ℝ) / s < 1 := by
-    constructor
-    · positivity
-    · rw [div_lt_one hsR]
-      exact_mod_cast hbs
-  have hd : -1 < d ∧ d < 1 := by
-    simp only [d]
-    constructor <;> linarith [hadiv.1, hadiv.2, hbdiv.1, hbdiv.2]
-  have hm0 : m ≠ 0 := by
-    intro hm
-    have hmR : ((m : ℤ) : ℝ) = 0 := by rw [hm]; norm_num
-    have hdk : d = (k : ℝ) := by
-      simp only [m] at hmR
-      push_cast at hmR
-      simp only [d]
-      field_simp at hmR ⊢
-      nlinarith
-    have hkLower : (-1 : ℤ) < k := by
-      exact_mod_cast (hd.1.trans_eq hdk)
-    have hkUpper : k < (1 : ℤ) := by
-      exact_mod_cast (hdk.symm.trans_lt hd.2)
-    have hk0 : k = 0 := by omega
-    have hd0 : d = 0 := by rw [hdk, hk0]; norm_num
-    have hcrossR : (a : ℝ) * s = (b : ℝ) * r := by
-      simp only [d] at hd0
-      field_simp at hd0
-      linarith
-    apply hne
-    exact_mod_cast hcrossR
-  have hmOne : (1 : ℝ) ≤ |(m : ℝ)| := by
-    exact_mod_cast Int.one_le_abs hm0
-  have hrepr : d - (k : ℝ) = (m : ℝ) / ((r : ℝ) * s) := by
-    simp only [d, m]
-    push_cast
-    field_simp
-  rw [show (((a : ℝ) / r - (b : ℝ) / s) : ℝ) = d by rfl]
-  rw [AddCircle.norm_eq]
-  simp only [inv_one, one_mul]
-  have hk : round d = k := by rfl
-  rw [hk]
-  simp only [mul_one]
-  rw [hrepr, abs_div, abs_of_pos (mul_pos hrR hsR)]
-  calc
-    1 / ((r : ℝ) * z) ≤ 1 / ((r : ℝ) * s) := by
-      apply one_div_le_one_div_of_le (mul_pos hrR hsR)
-      gcongr
-    _ ≤ |(m : ℝ)| / ((r : ℝ) * s) := by
-      exact div_le_div_of_nonneg_right hmOne (mul_pos hrR hsR).le
 
 private def btFareyIndex (z : ℕ) :=
   {p : Fin (z + 1) × Fin (z + 1) //
@@ -129,7 +64,7 @@ private theorem btFareyDelta_pos {z : ℕ} (hz : 0 < z) (p : btFareyIndex z) :
 private theorem btFarey_separated {z : ℕ} (p q : btFareyIndex z) (hpq : p ≠ q) :
     btFareyDelta p ≤
       ‖((btFareyPoint p - btFareyPoint q : ℝ) : AddCircle (1 : ℝ))‖ := by
-  apply btFareySpacing p.1.1.1 q.1.1.1 p.1.2.1 q.1.2.1 z
+  apply one_div_mul_le_norm_div_sub_div p.1.1.1 q.1.1.1 p.1.2.1 q.1.2.1 z
   · exact p.2.1
   · exact q.2.1
   · exact p.2.2.1
