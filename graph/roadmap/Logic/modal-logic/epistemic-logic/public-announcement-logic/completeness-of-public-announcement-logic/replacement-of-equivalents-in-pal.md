@@ -2,12 +2,12 @@
 
 Fix a nonempty set $P$ of propositional letters and a finite nonempty set $A$ of agents. Work in the [PAL grammar](../pal-formulas.md) and the [public announcement calculus $\mathrm{PAL}$ over multi-agent $K_n$](../pal-derivable.md).
 
-An occurrence of a subformula $\varphi$ inside a formula $\psi$ is a *non-modality occurrence* if it does not lie inside the announcement formula $F$ of any subformula $[F!]G$ of $\psi$ (occurrences inside negation, conjunction, knowledge operators $K_a$, and the postcondition $G$ of an announcement $[F!]G$ are non-modality occurrences, provided they do not lie inside an enclosing announcement condition).
+Call a subformula position in a formula $H$ *outside announcements* (a *non-modality position*) when no enclosing subformula $[F!]G$ of $H$ contains that position within its announcement condition $F$. Positions reached only through negation, conjunction, knowledge operators $K_a$, and the postcondition $G$ of an announcement $[F!]G$ are of this kind.
 
-If $\mathrm{PAL} \vdash \varphi \leftrightarrow \chi$, and $\psi'$ is obtained from $\psi$ by replacing one or more non-modality occurrences of $\varphi$ in $\psi$ with $\chi$, then
+Suppose $\mathrm{PAL} \vdash G_1 \leftrightarrow G_2$. Choose a nonempty set of pairwise disjoint positions in $H$ that lie outside announcements and are occupied by $G_1$, and form $H'$ by substituting $G_2$ at precisely those positions while keeping the rest of $H$ fixed. Then
 
 $$
-\mathrm{PAL} \vdash \psi \leftrightarrow \psi'.
+\mathrm{PAL} \vdash H \leftrightarrow H'.
 $$
 
 ## Depends on
