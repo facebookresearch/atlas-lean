@@ -40,56 +40,84 @@ variable {R : Type uR} {S : Type uS} [Ring R] [Ring S] (f : R →+* S)
   (ha : IsLeftRegular a) (hfa : IsLeftRegular (f a))
 
 abbrev sourceRingTensor := rightTensorGroup.{uR, max uR uS v} R
-  (ringMapRestrictedCoefficient f N)
+  (ringMapRestrictedCoefficient.{uR, uS, v} f N)
 abbrev targetRingTensor := rightTensorGroup.{uS, max uR uS v} S N
 
 /-- The actual cycle map of the two regular tensor presentation differentials. -/
 def principalTensorCycleRingMap :
-    kernel ((sourceRingTensor f N).map (leftMultiplication.{uR, max uR uS v} R a)) ⟶
+    kernel ((sourceRingTensor.{uR, uS, v} f N).map (leftMultiplication.{uR, max uR uS v} R a)) ⟶
       kernel ((targetRingTensor.{uR, uS, v} (S := S) N).map
         (leftMultiplication.{uS, max uR uS v} S (f a))) :=
-  kernel.map _ _ (regularTensorRingMap f N) (regularTensorRingMap f N)
-    (regularTensorRingMap_differential f N a)
+  kernel.map _ _ (regularTensorRingMap.{uR, uS, v} f N) (regularTensorRingMap.{uR, uS, v} f N)
+    (regularTensorRingMap_differential.{uR, uS, v} f N a)
 
-instance principalTensorCycleRingMap_isIso : IsIso (principalTensorCycleRingMap f N a) := by
-  dsimp only [principalTensorCycleRingMap]
+instance principalTensorCycleRingMap_isIso :
+    IsIso (principalTensorCycleRingMap.{uR, uS, v} f N a) := by
+  dsimp only [principalTensorCycleRingMap.{uR, uS, v}]
   infer_instance
 
 /-- Transport the actual free-model cycle map by the original native connecting maps. -/
 def principalRightTorChangeOfRings :
-    ((sourceRingTensor f N).leftDerived 1).obj (quotient.{uR, max uR uS v} R a) ⟶
+    ((sourceRingTensor.{uR, uS, v} f N).leftDerived 1).obj (quotient.{uR, max uR uS v} R a) ⟶
       ((targetRingTensor.{uR, uS, v} (S := S) N).leftDerived 1).obj
-        (quotient.{uS, max uR uS v} S (f a)) :=
-  (projectivePresentationFirstDerivedKernelIso (sourceRingTensor f N)
-    (sequence.{uR, max uR uS v} R a) (sequence_shortExact R a ha)).hom ≫
-      principalTensorCycleRingMap f N a ≫
+        (quotient.{uS, max uR uS v} S (f a)) := by
+  letI : Projective (sequence.{uR, max uR uS v} R a).X₁ := by
+    change Projective (rightRegular.{uR, max uR uS v} R)
+    infer_instance
+  letI : Projective (sequence.{uR, max uR uS v} R a).X₂ := by
+    change Projective (rightRegular.{uR, max uR uS v} R)
+    infer_instance
+  letI : Projective (sequence.{uS, max uR uS v} S (f a)).X₁ := by
+    change Projective (rightRegular.{uS, max uR uS v} S)
+    infer_instance
+  letI : Projective (sequence.{uS, max uR uS v} S (f a)).X₂ := by
+    change Projective (rightRegular.{uS, max uR uS v} S)
+    infer_instance
+  exact (projectivePresentationFirstDerivedKernelIso (sourceRingTensor.{uR, uS, v} f N)
+    (sequence.{uR, max uR uS v} R a) (sequence_shortExact.{uR, max uR uS v} R a ha)).hom ≫
+      principalTensorCycleRingMap.{uR, uS, v} f N a ≫
         (projectivePresentationFirstDerivedKernelIso (targetRingTensor.{uR, uS, v} (S := S) N)
-          (sequence.{uS, max uR uS v} S (f a)) (sequence_shortExact S (f a) hfa)).inv
+          (sequence.{uS, max uR uS v} S (f a))
+          (sequence_shortExact.{uS, max uR uS v} S (f a) hfa)).inv
 
 instance principalRightTorChangeOfRings_isIso :
-    IsIso (principalRightTorChangeOfRings f N a ha hfa) := by
-  dsimp only [principalRightTorChangeOfRings]
+    IsIso (principalRightTorChangeOfRings.{uR, uS, v} f N a ha hfa) := by
+  dsimp only [principalRightTorChangeOfRings.{uR, uS, v}]
   infer_instance
 
 /-- The comparison retains the original connecting map into the first tensor term. -/
 @[reassoc]
 theorem principalRightTorChangeOfRings_delta :
-    principalRightTorChangeOfRings f N a ha hfa ≫
+    principalRightTorChangeOfRings.{uR, uS, v} f N a ha hfa ≫
         projectivePresentationDelta (targetRingTensor.{uR, uS, v} (S := S) N)
-          (sequence.{uS, max uR uS v} S (f a)) (sequence_shortExact S (f a) hfa) =
-      projectivePresentationDelta (sourceRingTensor f N)
-        (sequence.{uR, max uR uS v} R a) (sequence_shortExact R a ha) ≫
-          regularTensorRingMap f N := by
+          (sequence.{uS, max uR uS v} S (f a)) (sequence_shortExact.{uS, max uR uS v} S (f a) hfa) =
+      projectivePresentationDelta (sourceRingTensor.{uR, uS, v} f N)
+        (sequence.{uR, max uR uS v} R a) (sequence_shortExact.{uR, max uR uS v} R a ha) ≫
+          regularTensorRingMap.{uR, uS, v} f N := by
+  letI : Projective (sequence.{uR, max uR uS v} R a).X₁ := by
+    change Projective (rightRegular.{uR, max uR uS v} R)
+    infer_instance
+  letI : Projective (sequence.{uR, max uR uS v} R a).X₂ := by
+    change Projective (rightRegular.{uR, max uR uS v} R)
+    infer_instance
+  letI : Projective (sequence.{uS, max uR uS v} S (f a)).X₁ := by
+    change Projective (rightRegular.{uS, max uR uS v} S)
+    infer_instance
+  letI : Projective (sequence.{uS, max uR uS v} S (f a)).X₂ := by
+    change Projective (rightRegular.{uS, max uR uS v} S)
+    infer_instance
   rw [← projectivePresentationFirstDerivedKernelIso_hom_ι
     (targetRingTensor.{uR, uS, v} (S := S) N) (sequence.{uS, max uR uS v} S (f a))
-    (sequence_shortExact S (f a) hfa)]
-  simp only [principalRightTorChangeOfRings, Category.assoc, Iso.inv_hom_id_assoc,
-    principalTensorCycleRingMap, kernel.map, kernel.lift_ι,
+    (sequence_shortExact.{uS, max uR uS v} S (f a) hfa)]
+  simp only [principalRightTorChangeOfRings.{uR, uS, v}, Category.assoc, Iso.inv_hom_id_assoc,
+    principalTensorCycleRingMap.{uR, uS, v}, kernel.map, kernel.lift_ι,
     projectivePresentationFirstDerivedKernelIso_hom_ι_assoc]
 
 /-- The scalar-annihilator map is literally the unchanged coefficient element. -/
 def principalAnnihilatorRingIso :
-    annihilatorGroup R a (ringMapRestrictedCoefficient f N) ≅ annihilatorGroup S (f a) N where
+    annihilatorGroup.{uR, max uR uS v} R a
+        (ringMapRestrictedCoefficient.{uR, uS, v} f N) ≅
+      annihilatorGroup.{uS, max uR uS v} S (f a) N where
   hom := AddCommGrpCat.ofHom
     { toFun := fun x => ⟨x.val, x.property⟩
       map_zero' := rfl
@@ -103,63 +131,72 @@ def principalAnnihilatorRingIso :
 
 @[reassoc (attr := simp)]
 theorem principalAnnihilatorRingIso_hom_inclusion :
-    (principalAnnihilatorRingIso f N a).hom ≫ annihilatorInclusion S N (f a) =
-      annihilatorInclusion R (ringMapRestrictedCoefficient f N) a := by
+    (principalAnnihilatorRingIso.{uR, uS, v} f N a).hom ≫
+        annihilatorInclusion.{uS, max uR uS v} S N (f a) =
+      annihilatorInclusion.{uR, max uR uS v} R
+        (ringMapRestrictedCoefficient.{uR, uS, v} f N) a := by
   ext x
   rfl
 
 @[reassoc]
 theorem principalAnnihilatorRingIso_coefficient
     {N' : ModuleCat.{max uR uS v} S} (g : N ⟶ N') :
-    annihilatorMap R a ((ModuleCat.restrictScalars f).map g) ≫
-        (principalAnnihilatorRingIso f N' a).hom =
-      (principalAnnihilatorRingIso f N a).hom ≫ annihilatorMap S (f a) g := by
+    annihilatorMap.{uR, max uR uS v} R a ((ModuleCat.restrictScalars f).map g) ≫
+        (principalAnnihilatorRingIso.{uR, uS, v} f N' a).hom =
+      (principalAnnihilatorRingIso.{uR, uS, v} f N a).hom ≫
+        annihilatorMap.{uS, max uR uS v} S (f a) g := by
   ext x
   rfl
 
 /-- The two actual annihilator readers normalize the same derived comparison. -/
 @[reassoc]
 theorem principalRightTorChangeOfRings_annihilator :
-    principalRightTorChangeOfRings f N a ha hfa ≫
+    principalRightTorChangeOfRings.{uR, uS, v} f N a ha hfa ≫
         (principalRightTorOneIso.{uS, max uR uS v} S N (f a) hfa).hom =
       (principalRightTorOneIso.{uR, max uR uS v} R
-        (ringMapRestrictedCoefficient f N) a ha).hom ≫
-          (principalAnnihilatorRingIso f N a).hom := by
-  apply (cancel_mono (annihilatorInclusion S N (f a))).1
-  simp only [Category.assoc, principalRightTorOneIso_hom_inclusion,
-    principalAnnihilatorRingIso_hom_inclusion]
-  change principalRightTorChangeOfRings f N a ha hfa ≫
+        (ringMapRestrictedCoefficient.{uR, uS, v} f N) a ha).hom ≫
+          (principalAnnihilatorRingIso.{uR, uS, v} f N a).hom := by
+  apply (cancel_mono (annihilatorInclusion.{uS, max uR uS v} S N (f a))).1
+  simp only [Category.assoc, principalRightTorOneIso_hom_inclusion.{uR, max uR uS v},
+    principalRightTorOneIso_hom_inclusion.{uS, max uR uS v},
+    principalAnnihilatorRingIso_hom_inclusion.{uR, uS, v}]
+  change principalRightTorChangeOfRings.{uR, uS, v} f N a ha hfa ≫
       (projectivePresentationDelta (targetRingTensor.{uR, uS, v} (S := S) N)
-        (sequence.{uS, max uR uS v} S (f a)) (sequence_shortExact S (f a) hfa) ≫
+        (sequence.{uS, max uR uS v} S (f a)) (sequence_shortExact.{uS, max uR uS v} S (f a) hfa) ≫
           (regularRightTensorUnitIso.{uS, max uR uS v} S N).hom) =
-    (projectivePresentationDelta (sourceRingTensor f N)
-      (sequence.{uR, max uR uS v} R a) (sequence_shortExact R a ha) ≫
+    (projectivePresentationDelta (sourceRingTensor.{uR, uS, v} f N)
+      (sequence.{uR, max uR uS v} R a) (sequence_shortExact.{uR, max uR uS v} R a ha) ≫
         (regularRightTensorUnitIso.{uR, max uR uS v} R
-          (ringMapRestrictedCoefficient f N)).hom)
-  simp only [principalRightTorChangeOfRings_delta_assoc, regularTensorRingMap_unit]
+          (ringMapRestrictedCoefficient.{uR, uS, v} f N)).hom)
+  simp only [principalRightTorChangeOfRings_delta_assoc.{uR, uS, v},
+    regularTensorRingMap_unit.{uR, uS, v}]
 
 @[reassoc]
 theorem principalRightTorChangeOfRings_coefficient
     {N' : ModuleCat.{max uR uS v} S} (g : N ⟶ N') :
-    (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor R).flip.map
+    (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor.{uR, max uR uS v} R).flip.map
         ((ModuleCat.restrictScalars f).map g)) 1).app
-      (quotient.{uR, max uR uS v} R a) ≫ principalRightTorChangeOfRings f N' a ha hfa =
-    principalRightTorChangeOfRings f N a ha hfa ≫
-      (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor S).flip.map g) 1).app
+      (quotient.{uR, max uR uS v} R a) ≫ principalRightTorChangeOfRings.{uR, uS, v} f N' a ha hfa =
+    principalRightTorChangeOfRings.{uR, uS, v} f N a ha hfa ≫
+      (NatTrans.leftDerived
+        ((ModuleCat.BalancedTensor.groupBifunctor.{uS, max uR uS v} S).flip.map g) 1).app
         (quotient.{uS, max uR uS v} S (f a)) := by
   apply (cancel_mono (principalRightTorOneIso.{uS, max uR uS v} S N' (f a) hfa).hom).1
-  simp only [Category.assoc, principalRightTorChangeOfRings_annihilator,
-    principalRightTorChangeOfRings_annihilator_assoc,
-    principalRightTorOneIso_coefficient, principalRightTorOneIso_coefficient_assoc,
-    principalAnnihilatorRingIso_coefficient]
+  simp only [Category.assoc, principalRightTorChangeOfRings_annihilator.{uR, uS, v},
+    principalRightTorChangeOfRings_annihilator_assoc.{uR, uS, v},
+    principalRightTorOneIso_coefficient.{uR, max uR uS v},
+    principalRightTorOneIso_coefficient.{uS, max uR uS v},
+    principalRightTorOneIso_coefficient_assoc.{uR, max uR uS v},
+    principalRightTorOneIso_coefficient_assoc.{uS, max uR uS v},
+    principalAnnihilatorRingIso_coefficient.{uR, uS, v}]
 
 theorem sourceRingModel_d_one_zero :
-    (((sourceRingTensor f N).mapHomologicalComplex (.down ℕ)).obj
+    (((sourceRingTensor.{uR, uS, v} f N).mapHomologicalComplex (.down ℕ)).obj
       (projectiveResolution.{uR, max uR uS v} R a ha).complex).d 1 0 =
-      (sourceRingTensor f N).map (leftMultiplication.{uR, max uR uS v} R a) := by
-  change (sourceRingTensor f N).map
+      (sourceRingTensor.{uR, uS, v} f N).map (leftMultiplication.{uR, max uR uS v} R a) := by
+  change (sourceRingTensor.{uR, uS, v} f N).map
     ((projectiveResolution.{uR, max uR uS v} R a ha).complex.d 1 0) = _
-  rw [projectiveResolution_d_one_zero]
+  rw [projectiveResolution_d_one_zero.{uR, max uR uS v}] <;> rfl
 
 theorem targetRingModel_d_one_zero :
     (((targetRingTensor.{uR, uS, v} (S := S) N).mapHomologicalComplex (.down ℕ)).obj
@@ -168,7 +205,7 @@ theorem targetRingModel_d_one_zero :
         (leftMultiplication.{uS, max uR uS v} S (f a)) := by
   change (targetRingTensor.{uR, uS, v} (S := S) N).map
     ((projectiveResolution.{uS, max uR uS v} S (f a) hfa).complex.d 1 0) = _
-  rw [projectiveResolution_d_one_zero]
+  rw [projectiveResolution_d_one_zero.{uS, max uR uS v}] <;> rfl
 
 end ModuleCat.RegularElement
 
@@ -194,12 +231,13 @@ def principalRightTorChangeOfRingsAt (N : ModuleCat.{w} S) :
 theorem principalRightTorChangeOfRingsAt_coefficient
     {N N' : ModuleCat.{w} S} (g : N ⟶ N') :
     let L := ModuleCat.uliftFunctor.{max uR uS w t, w} S
-    (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor R).flip.map
+    (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor.{uR, max uR uS w t} R).flip.map
       ((ModuleCat.restrictScalars f).map (L.map g))) 1).app
         (quotient.{uR, max uR uS w t} R a) ≫
           principalRightTorChangeOfRingsAt.{uR, uS, w, t} f a ha hfa N' =
       principalRightTorChangeOfRingsAt.{uR, uS, w, t} f a ha hfa N ≫
-        (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor S).flip.map
+        (NatTrans.leftDerived
+          ((ModuleCat.BalancedTensor.groupBifunctor.{uS, max uR uS w t} S).flip.map
           (L.map g)) 1).app (quotient.{uS, max uR uS w t} S (f a)) :=
   principalRightTorChangeOfRings_coefficient.{uR, uS, max w t} f
     ((ModuleCat.uliftFunctor.{max uR uS w t, w} S).obj N) a ha hfa
