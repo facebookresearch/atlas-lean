@@ -59,10 +59,11 @@ theorem rightDerivedCompIso_inv_app
   let J := R.isoRightDerivedObj (F ⋙ U) n
   let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
   have he : (F.rightDerivedCompIso U n).app X = J ≪≫ B ≪≫ (U.mapIso I).symm := by
+    rw [← rightDerivedCompIsoOfPreservesHomology_symm_eq_native F U n]
     apply Iso.ext
     simpa only [I, J, B, K, R, Iso.trans_hom, Iso.symm_hom, Iso.symm_inv,
       Iso.app_hom, Functor.mapIso_inv, Category.assoc] using
-      rightDerivedCompIso_hom_app F U n X
+      rightDerivedCompIsoOfPreservesHomology_inv_app F U n X
   change ((F.rightDerivedCompIso U n).app X).inv = _
   rw [he]
   simp only [I, J, B, K, R, Iso.app_inv, Iso.trans_inv, Iso.symm_inv,

@@ -79,9 +79,10 @@ theorem rightDerivedCompIso_hom_cycleClass
   have hComp : (F.rightDerivedCompIso U q).hom.app Y
         ((NatTrans.rightDerived α q).app Y ((R.isoRightDerivedObj P q).inv a)) =
       U.map (R.isoRightDerivedObj F q).inv
-        (M.hom (HomologicalComplex.homologyMap β q a)) :=
-    ConcreteCategory.congr_hom
-      (rightDerivedCompIso_hom_naturality_functor F U P α Y q) a
+        (M.hom (HomologicalComplex.homologyMap β q a)) := by
+    rw [← rightDerivedCompIsoOfPreservesHomology_symm_eq_native F U q]
+    exact ConcreteCategory.congr_hom
+      (rightDerivedCompIsoOfPreservesHomology_inv_naturality_functor F U P α Y q) a
   exact hComp.trans (congrArg (U.map (R.isoRightDerivedObj F q).inv) hH)
 
 end CategoryTheory.Functor
