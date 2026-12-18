@@ -14,11 +14,13 @@ Local nilpotence means that for each $a\in A$ some positive iterate kills $a$; t
 ## Depends on
 
 - [Finitely generated cone](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/polyhedra-and-cones-basic-definitions/fg-cone.md) describes nonnegative spans in real coordinates; the weight cone here uses rational coefficients and the test uses all its lattice points, not just the occurring weights (§2, p. 3).
-- A $k$-derivation is a $k$-linear map satisfying the product rule; [Weighted derivation of a basis term](../weighted-derivation-single.md) gives the unshifted weight multiplier used in the root description (§3, p. 4).
+- A $k$-derivation is a $k$-linear map satisfying the product rule.
+- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/finitely-generated-algebra.md), [Domain](../../../rings-and-fields/domain.md) and [Normal domain](../../../../RingTheory/integral-extensions/krull-cohen-seidenberg-theory/normal-domain.md) give the hypotheses on $A$.
+- [Fraction classes of an integral domain form a field](../../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives $\operatorname{Frac}(A)$, and [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md) gives the invariant subfield $\operatorname{Frac}(A)^T$.
 
 ## Proof depends on
 
-- Liendo’s classification, recalled as Theorem 1 (p. 4), describes each fiber-type summand on lattice characters by a shift $e_i$, multiplication by the pairing with a primitive ray generator $\rho_i$ of the dual cone, and an invariant coefficient.
+- Liendo’s classification, recalled as Theorem 1 (p. 4), describes each fiber-type summand on lattice characters by a shift $e_i$, multiplication by the pairing with a primitive ray generator $\rho_i$ of the dual cone, and an invariant coefficient; [Weighted derivation of a basis term](../weighted-derivation-single.md) gives the unshifted weight multiplier used in this root description (§3, p. 4).
 - For sufficiency, §5 (p. 6) uses commutation for a common ray (Lemma 2, p. 5) and, for different rays, induction on the weight paired with a ray on which the other shift is zero.
 - For necessity, §5 (pp. 6–9) treats rank one directly, invokes Kotenkova’s rank-two analysis and studies the iterated action in weight planes for higher rank, using a nonzero eigenvalue in the parallel-line case.
 
@@ -28,7 +30,7 @@ Formalize the equivalence for two nonzero homogeneous derivations of fiber type,
 
 ## Related results
 
-- [Homogeneous locally nilpotent derivations of toric semigroup algebras](https://github.com/facebookresearch/atlas-lean/blob/0187a12fc805cbf9ff13f788627829f8c1f48a48/graph/roadmap/Algebra/polynomials/weighted-derivations-of-monoid-algebras/homogeneous-locally-nilpotent-derivations-of-toric-semigroup-algebras.md) classifies individual derivations in the toric case; it does not impose the cone test for the sum.
+- [Homogeneous locally nilpotent derivations of toric semigroup algebras](../homogeneous-locally-nilpotent-derivations-of-toric-semigroup-algebras.md) classifies individual derivations in the toric case; it does not impose the cone test for the sum.
 
 ## Sources
 
