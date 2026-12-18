@@ -18,11 +18,11 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.CircularMeterAudit
 open Finset
 
-/-- **Revenue escaping collection on one uninterrupted run.** There are $N$ billing
-slots on a circle. The owner's single inspection has periodic slot probabilities
-$p_i$. A user selects a start $i$ and length $d≤N$, retaining $d$ units if the
-inspection misses every used slot, and nothing otherwise. The product below is the
-user's expected gain, counting slots cyclically through the periodic extension.
+/-- **Expected gain from one uninterrupted run.** For any $p : \mathbb N \to \mathbb R$ and
+$i, d \in \mathbb N$, the gain is $d\,(1 - \sum_{j<d} p_{i+j})$. When $p$ is the $N$-periodic
+extension of the law of a single audit slot on $N$ billing slots (nonnegative, with
+$\sum_{j<N} p_j = 1$) and $d \le N$, this is the expected gain of a user who uses the slots
+$i, \dots, i+d-1$ and keeps $d$ units if the audit misses all of them, nothing otherwise.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes independent
