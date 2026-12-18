@@ -28,7 +28,7 @@ second-order arithmetic and System F.
 
 - Check a complete proof of the equivalence for arbitrary finite arity with the iterator before the initial value, using term and type β-conversion.
 - Check which normalization claim for a fixed defining term the proof formalizes in second-order arithmetic.
-- Check that the proof uses the linked $\Sigma^0_1$ graph criterion or proves it equivalent to its own totality condition.
+- Check the arithmetic signature as well as the totality condition: the linked $\Sigma^0_1$ graph criterion uses a symbol for exponentiation, so a proof in a different language needs a comparison of the two formulations.
 
 ## Sources
 
