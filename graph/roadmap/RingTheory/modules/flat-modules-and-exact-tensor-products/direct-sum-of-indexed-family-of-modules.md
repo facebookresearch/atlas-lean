@@ -8,6 +8,10 @@ Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), edition of 1 September 2013 (PDF sha256 `d3273e492ae9f1fd26d05c54755e20cd5b2707975a3857be3ab31ae11a8376fc`), (4.15), pp. 21–22; there every ring is commutative with identity, (1.1), p. 1.

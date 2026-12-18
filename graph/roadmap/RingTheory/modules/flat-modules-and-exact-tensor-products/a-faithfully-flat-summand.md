@@ -16,6 +16,10 @@ Let $R$ be a commutative ring with identity and $(M_i)_{i\in I}$ a family of fla
 - [Tensoring distributes over an indexed direct sum](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
 - [Interchanging the two factors of a tensor product](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
 
+## Remarks
+
+For the nonzero-module test with the sum in the left tensor factor, the relevant isomorphism is [TensorProduct.directSumLeft](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/DirectSum/TensorProduct.lean#L68 "TensorProduct.directSumLeft").
+
 ## Related results
 
 - [Tensoring distributes over an indexed direct sum](https://github.com/facebookresearch/atlas-lean/blob/45a239f9e38871428b032664cb8cdd47ba24c958/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
