@@ -6,6 +6,9 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Shifting big Witt coordinates along multiples is additive](verschiebung.md)
+- [Verschiebung shifts and scales the ghost components](verschiebung-ghost-formula.md)
+- [Every pair of big Witt vectors is a polynomial specialization](polynomial-specialization-of-witt-pairs.md)
+- [Verschiebung commutes with maps of coefficient rings](verschiebung-coefficient-naturality.md)
 - [Removing one maximal index from a finite Witt truncation](single-coordinate-kernel.md)
 - [Invertible and regular integers in a big Witt ring](integers.md)
 

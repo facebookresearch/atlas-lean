@@ -19,6 +19,9 @@ The map $V_n$ is a homomorphism for Witt addition.
 - [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md), for the ghost map and for the functoriality of the Witt ring
 - [Multivariate polynomials over a commutative semiring](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the universal coordinates
 - [Big Witt ghosts determine the vector over a torsion-free ring](../binomial-rings-and-integer-valued-polynomials/big-witt-ghost-injectivity.md), for the ghost map over a polynomial ring
+- [Verschiebung shifts and scales the ghost components](verschiebung-ghost-formula.md)
+- [Every pair of big Witt vectors is a polynomial specialization](polynomial-specialization-of-witt-pairs.md)
+- [Verschiebung commutes with maps of coefficient rings](verschiebung-coefficient-naturality.md)
 
 ## Sources
 
