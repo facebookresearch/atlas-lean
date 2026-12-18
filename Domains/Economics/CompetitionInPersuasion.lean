@@ -117,8 +117,8 @@ def IsNullSignal (s : S) : Prop :=
 
 /-- **Feasible outcomes of senders competing to persuade.** In an environment of senders competing
 to persuade with a set $\iota$ of senders and a set $S$ of signals, in which each set
-$P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and each sender $i$ can choose
-the signals in $\Pi_i \subseteq S$, the feasible outcomes are the outcomes
+$P \subseteq S$ of signals has an outcome $\langle P \rangle$ in a set $T$ of outcomes and each
+sender $i$ can choose the signals in $\Pi_i \subseteq S$, the feasible outcomes are the outcomes
 $\langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ of the profiles
 $\pi \in \Pi = \prod_{i \in \iota} \Pi_i$.
 
@@ -129,15 +129,15 @@ def feasibleOutcomes : Set T :=
   (fun π : ι → S => E.outcome (Set.range π)) '' Set.univ.pi E.signals
 
 /-- **Equilibrium of senders competing to persuade.** In an environment of senders competing to
-persuade with a set $\iota$ of senders and a set $S$ of signals, in which each set
-$P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and each sender $i$ can choose
-the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff $v_i(\tau) \in \mathbb{R}$
-at each outcome $\tau \in T$. A profile $\pi \in \Pi = \prod_{i \in \iota} \Pi_i$ is an
-equilibrium, a pure-strategy Nash equilibrium of the game in which each sender $i$ chooses a
-signal in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$, when no sender gains by changing its own
-signal: $v_i(\langle \pi_{-i} \cup \pi_i' \rangle) \le v_i(\langle \pi \rangle)$ for every sender
-$i$ and every $\pi_i' \in \Pi_i$. Here
-$\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$ and
+persuade with a set $\iota$ of senders and a set $S$ of signals, in which each set $P \subseteq S$
+of signals has an outcome $\langle P \rangle$ in a set $T$ of outcomes and each sender $i$ can
+choose the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff
+$v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. A profile
+$\pi \in \Pi = \prod_{i \in \iota} \Pi_i$ is an equilibrium, a pure-strategy Nash equilibrium of the
+game in which each sender $i$ chooses a signal in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$, when
+no sender gains by changing its own signal:
+$v_i(\langle \pi_{-i} \cup \pi_i' \rangle) \le v_i(\langle \pi \rangle)$ for every sender $i$ and
+every $\pi_i' \in \Pi_i$. Here $\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$ and
 $\langle \pi_{-i} \cup \pi_i' \rangle = \langle \{\pi_j : j \ne i\} \cup \{\pi_i'\} \rangle$.
 
 Source: introduced here, for the equilibria of [M. Gentzkow and E. Kamenica, *Competition in
@@ -149,14 +149,14 @@ def IsEquilibrium (v : ι → T → ℝ) (π : ι → S) : Prop :=
       v i (E.outcome (insert s (Set.range fun j : {j // j ≠ i} => π j))) ≤
         v i (E.outcome (Set.range π))
 
-/-- **Equilibrium outcome of senders competing to persuade.** In an environment of senders
-competing to persuade with a set $\iota$ of senders and a set $S$ of signals, in which each set
-$P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and each sender $i$ can choose
-the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff $v_i(\tau) \in \mathbb{R}$
-at each outcome $\tau \in T$. An outcome $\tau$ is an equilibrium outcome when
-$\tau = \langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ for a profile
-$\pi \in \prod_{i \in \iota} \Pi_i$ that is a pure-strategy Nash equilibrium: no sender $i$ gains
-by changing its own signal,
+/-- **Equilibrium outcome of senders competing to persuade.** In an environment of senders competing
+to persuade with a set $\iota$ of senders and a set $S$ of signals, in which each set
+$P \subseteq S$ of signals has an outcome $\langle P \rangle$ in a set $T$ of outcomes and each
+sender $i$ can choose the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff
+$v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. An outcome $\tau$ is an equilibrium outcome
+when $\tau = \langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ for a profile
+$\pi \in \prod_{i \in \iota} \Pi_i$ that is a pure-strategy Nash equilibrium: no sender $i$ gains by
+changing its own signal,
 $v_i(\langle \{\pi_j : j \ne i\} \cup \{\pi_i'\} \rangle) \le v_i(\langle \pi \rangle)$ for every
 $\pi_i' \in \Pi_i$.
 
@@ -168,12 +168,13 @@ def IsEquilibriumOutcome (v : ι → T → ℝ) (τ : T) : Prop :=
   ∃ π, E.IsEquilibrium v π ∧ E.outcome (Set.range π) = τ
 
 /-- **Game of senders competing to persuade.** In an environment of senders competing to persuade
-with a set $\iota$ of senders and a set $S$ of signals, in which each set $P \subseteq S$ of
-signals has an outcome $\langle P \rangle \in T$ and each sender $i$ can choose the signals in a
-nonempty set $\Pi_i \subseteq S$, let each sender $i$ have the payoff $v_i(\tau) \in \mathbb{R}$ at
-each outcome $\tau \in T$. The senders' game is the strategic-form game in which each sender $i$
-chooses a signal in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$ at each profile $\pi$ of the
-chosen signals, where $\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$.
+with a set $\iota$ of senders and a set $S$ of signals, in which each set $P \subseteq S$ of signals
+has an outcome $\langle P \rangle$ in a set $T$ of outcomes and each sender $i$ can choose the
+signals in a nonempty set $\Pi_i \subseteq S$, let each sender $i$ have the payoff
+$v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. The senders' game is the strategic-form
+game in which each sender $i$ chooses a signal in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$ at
+each profile $\pi$ of the chosen signals, where
+$\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$.
 
 Source: introduced here, for the game of [M. Gentzkow and E. Kamenica, *Competition in
 persuasion* (§2.1, p. 303)][gentzkow2017competition], where $\langle P \rangle$ is the
@@ -184,16 +185,16 @@ def game (v : ι → T → ℝ) (hne : ∀ i, (E.signals i).Nonempty) :
   strategy_nonempty i := (hne i).to_subtype
 
 /-- **Equilibria of senders competing to persuade are the Nash equilibria of their game.** In an
-environment of senders competing to persuade with a set $\iota$ of senders and a set $S$ of
-signals, in which each set $P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and
-each sender $i$ can choose the signals in a nonempty set $\Pi_i \subseteq S$, let each sender $i$
-have the payoff $v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. A profile
+environment of senders competing to persuade with a set $\iota$ of senders and a set $S$ of signals,
+in which each set $P \subseteq S$ of signals has an outcome $\langle P \rangle$ in a set $T$ of
+outcomes and each sender $i$ can choose the signals in a nonempty set $\Pi_i \subseteq S$, let each
+sender $i$ have the payoff $v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. A profile
 $\pi \in \prod_{i \in \iota} \Pi_i$ is an equilibrium, that is,
 $v_i(\langle \{\pi_j : j \ne i\} \cup \{\pi_i'\} \rangle) \le v_i(\langle \pi \rangle)$ for every
 sender $i$ and every $\pi_i' \in \Pi_i$, with
 $\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$, if and only if it is a
-pure-strategy Nash equilibrium of the strategic-form game in which each sender $i$ chooses a
-signal in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$.
+pure-strategy Nash equilibrium of the strategic-form game in which each sender $i$ chooses a signal
+in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$.
 
 Source: derived here. -/
 theorem isEquilibrium_iff_isNash [DecidableEq ι] (v : ι → T → ℝ)
@@ -230,10 +231,10 @@ theorem isEquilibrium_iff_isNash [DecidableEq ι] (v : ι → T → ℝ)
 
 /-- **Collusive outcome of senders competing to persuade.** In an environment of senders competing
 to persuade with a finite set $\iota$ of senders and a set $S$ of signals, in which each set
-$P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and each sender $i$ can choose
-the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff $v_i(\tau) \in \mathbb{R}$
-at each outcome $\tau \in T$. An outcome $\tau$ is a collusive outcome when
-$\tau = \langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ for a profile
+$P \subseteq S$ of signals has an outcome $\langle P \rangle$ in a set $T$ of outcomes and each
+sender $i$ can choose the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff
+$v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. An outcome $\tau$ is a collusive outcome
+when $\tau = \langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ for a profile
 $\pi \in \Pi = \prod_{i \in \iota} \Pi_i$ that maximizes the sum of the payoffs over $\Pi$:
 $\sum_{i \in \iota} v_i(\langle \pi' \rangle) \le \sum_{i \in \iota} v_i(\langle \pi \rangle)$ for
 every $\pi' \in \Pi$.
@@ -249,8 +250,8 @@ def IsCollusiveOutcome [Fintype ι] (v : ι → T → ℝ) (τ : T) : Prop :=
 
 /-- **Unique collusive outcome of senders competing to persuade.** In an environment of senders
 competing to persuade with a finite set $\iota$ of senders and a set $S$ of signals, in which each
-set $P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and each sender $i$ can
-choose the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff
+set $P \subseteq S$ of signals has an outcome $\langle P \rangle$ in a set $T$ of outcomes and each
+sender $i$ can choose the signals in $\Pi_i \subseteq S$, let each sender $i$ have the payoff
 $v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. The collusive outcome is unique when
 exactly one $\tau \in T$ is a collusive outcome:
 $\tau = \langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ for a profile
@@ -266,11 +267,11 @@ def HasUniqueCollusiveOutcome [Fintype ι] (v : ι → T → ℝ) : Prop :=
 
 /-- **Results of senders competing to persuade that hold regardless of preferences.** In an
 environment of senders competing to persuade with a finite set $\iota$ of senders and a set $S$ of
-signals, in which each set $P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and
-each sender $i$ can choose the signals in $\Pi_i \subseteq S$, a property $R$ of payoffs
-$v = (v_i)_{i \in \iota}$, $v_i \colon T \to \mathbb{R}$, holds regardless of preferences when
-$R(v)$ holds for all payoffs $v$ for which the collusive outcome is unique: exactly one outcome is
-$\langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ for a profile
+signals, in which each set $P \subseteq S$ of signals has an outcome $\langle P \rangle$ in a set
+$T$ of outcomes and each sender $i$ can choose the signals in $\Pi_i \subseteq S$, a property $R$ of
+payoffs $v = (v_i)_{i \in \iota}$, $v_i \colon T \to \mathbb{R}$, holds regardless of preferences
+when $R(v)$ holds for all payoffs $v$ for which the collusive outcome is unique: exactly one outcome
+is $\langle \pi \rangle = \langle \{\pi_i : i \in \iota\} \rangle$ for a profile
 $\pi \in \Pi = \prod_{i \in \iota} \Pi_i$ that maximizes
 $\sum_{i \in \iota} v_i(\langle \pi \rangle)$ over $\Pi$.
 
@@ -292,14 +293,14 @@ def HasSameSignals : Prop :=
   ∀ i j, E.signals i = E.signals j
 
 /-- **Blackwell-connected environment of senders competing to persuade.** In an environment of
-senders competing to persuade with a set $\iota$ of senders and a set $S$ of signals, in which
-each set $P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and each sender $i$
-can choose the signals in $\Pi_i \subseteq S$, let the outcomes carry a relation $\le$, with
-$\tau' \le \tau$ read as $\tau$ being at least as informative as $\tau'$. The environment is
+senders competing to persuade with a set $\iota$ of senders and a set $S$ of signals, in which each
+set $P \subseteq S$ of signals has an outcome $\langle P \rangle$ in a set $T$ of outcomes and each
+sender $i$ can choose the signals in $\Pi_i \subseteq S$, let the outcomes carry a relation $\le$,
+with $\tau' \le \tau$ read as $\tau$ being at least as informative as $\tau'$. The environment is
 Blackwell-connected when for every sender $i$, every profile
-$\pi \in \Pi = \prod_{j \in \iota} \Pi_j$ and every profile $\pi_{-i}' \in \prod_{j \ne i} \Pi_j$
-of the other senders with $\langle \pi_{-i}' \rangle \le \langle \pi \rangle$, some
-$\pi_i \in \Pi_i$ has $\langle \pi_{-i}' \cup \pi_i \rangle = \langle \pi \rangle$. Here
+$\pi \in \Pi = \prod_{j \in \iota} \Pi_j$ and every profile $\pi_{-i}' \in \prod_{j \ne i} \Pi_j$ of
+the other senders with $\langle \pi_{-i}' \rangle \le \langle \pi \rangle$, some $\pi_i \in \Pi_i$
+has $\langle \pi_{-i}' \cup \pi_i \rangle = \langle \pi \rangle$. Here
 $\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$,
 $\langle \pi_{-i}' \rangle = \langle \{\pi_j' : j \ne i\} \rangle$ and
 $\langle \pi_{-i}' \cup \pi_i \rangle = \langle \{\pi_j' : j \ne i\} \cup \{\pi_i\} \rangle$.
