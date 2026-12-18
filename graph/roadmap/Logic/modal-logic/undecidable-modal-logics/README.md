@@ -12,7 +12,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [The modal logic of semilattices is undecidable](modal-logic-of-semilattices-is-undecidable.md)
 - [Products of modal logics](products-of-modal-logics/README.md)
 - [Spatial modal logics](spatial-modal-logics/README.md)
-- [A universal frame condition with undecidable global satisfiability and finite satisfiability](a-universal-frame-condition-undecidable-globally.md)
+- [A universal frame condition with undecidable global satisfiability and finite satisfiability](universal-grid-frame-condition/README.md)
 - [Elementary modal logic with decidable SAT and undecidable FINSAT](elementary-modal-logics/README.md)
 - [An elementary modal logic that is undecidable but finitely decidable](elementary-modal-logic-undecidable-but-finitely.md)
 - [Decidability, the finite model property and tabularity of finitely axiomatized modal logics are undecidable](decidability-fmp-and-tabularity-of-modal.md)
