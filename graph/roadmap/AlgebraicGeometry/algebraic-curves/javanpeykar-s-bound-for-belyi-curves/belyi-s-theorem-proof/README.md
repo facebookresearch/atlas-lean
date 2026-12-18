@@ -8,6 +8,9 @@ rational points to $\{0, 1, \infty\}$ with the polynomials $c \, z^m (1 - z)^n$,
 of a composite, and the constancy of the degree.
 
 - [Belyi's theorem](belyi-s-theorem.md)
+- [The function field of a curve is finite over a transcendental element](finite-over-a-transcendental-element.md)
+- [Curves and function fields](curves-and-function-fields.md)
+- [A morphism from a proper curve to a separated scheme is finite](finite-morphism-from-a-proper-curve.md)
 - [A curve has a finite morphism to the projective line](finite-morphism-to-the-projective-line.md)
 - [Finitely many branch points in characteristic zero](branch-points-of-a-finite-morphism-of-curves.md)
 - [Branch Value Complement](branch-value-complement.md)
