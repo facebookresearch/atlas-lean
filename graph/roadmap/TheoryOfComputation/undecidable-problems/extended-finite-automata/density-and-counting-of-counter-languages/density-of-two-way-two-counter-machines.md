@@ -6,7 +6,10 @@ Let $2\mathrm{DCM}(2)$ denote the two-way deterministic finite automata with end
 
 **Theorem (Ibarra and McQuillan).** It is undecidable, given a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is dense (Corollary 12).
 
-By contrast, density is decidable for unary two-way nondeterministic finite automata with reversal-bounded counters, since these accept regular languages (Proposition 13); for two-way deterministic automata with one unrestricted counter over a unary alphabet it is undecidable again.
+By contrast, density is [decidable for unary two-way nondeterministic finite automata with
+reversal-bounded counters](density-is-decidable-for-unary-two-way-reversal-bounded-counter-machines.md), since these accept regular languages (Proposition 13); for
+two-way deterministic automata with one unrestricted counter over a unary alphabet it is
+[undecidable again](density-of-unary-two-way-one-counter-automata.md).
 
 ## Depends on
 
