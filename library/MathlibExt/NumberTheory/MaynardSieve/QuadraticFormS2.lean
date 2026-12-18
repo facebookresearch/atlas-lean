@@ -312,9 +312,6 @@ private theorem prod_le_of_maynardMarginal_ne_zero (hF : MaynardSieve.IsSmoothMa
     exact (Real.exp_lt_exp.mpr hlog).le
   exact Nat.le_floor this
 
-private theorem sieveG_prime' {p : ℕ} (hp : p.Prime) : sieveG p = (p : ℝ) - 2 := by
-  rw [sieveG, Nat.Prime.primeFactors hp, prod_singleton]
-
 private theorem sieveG_div_totient_sq_nonneg (n : ℕ) :
     0 ≤ sieveG n / (n.totient : ℝ) ^ 2 :=
   div_nonneg (sieveG_nonneg n) (sq_nonneg _)
@@ -480,7 +477,7 @@ private theorem tendsto_sum_prod_maynardMarginal_sq_div
     · have hpp := (mem_filter.mp hp).2.1
       rw [ArithmeticFunction.moebius_apply_prime hpp, Nat.totient_prime hpp,
         Nat.cast_sub hpp.one_le]
-      simp only [hfgdef, sieveG_prime' hpp, Nat.totient_prime hpp, Nat.cast_sub hpp.one_le]
+      simp only [hfgdef, sieveG_prime hpp, Nat.totient_prime hpp, Nat.cast_sub hpp.one_le]
       have h2 : (2 : ℝ) ≤ p := by exact_mod_cast hpp.two_le
       have h1 : (0 : ℝ) < (p : ℝ) - 1 := by linarith
       push_cast

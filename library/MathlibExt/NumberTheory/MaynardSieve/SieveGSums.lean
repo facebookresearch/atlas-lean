@@ -95,15 +95,6 @@ Source: derived here. -/
 theorem sieveG_prime {p : ℕ} (hp : p.Prime) : sieveG p = (p : ℝ) - 2 := by
   rw [sieveG, Nat.Prime.primeFactors hp, prod_singleton]
 
-private theorem exp_sub_one_le' {t T : ℝ} (ht : 0 ≤ t) (htT : t ≤ T) :
-    Real.exp t - 1 ≤ t * Real.exp T := by
-  have h := Real.add_one_le_exp (-t)
-  have hmul : Real.exp (-t) * Real.exp t = 1 := by rw [← Real.exp_add]; simp
-  have h1 : Real.exp t - 1 ≤ t * Real.exp t := by
-    have := mul_le_mul_of_nonneg_right h (Real.exp_pos t).le
-    nlinarith
-  exact h1.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr htT) ht)
-
 /-- The weight `s ↦ μ(s)² / g(s)²`. -/
 private noncomputable def invGSq : ArithmeticFunction ℝ :=
   ⟨fun s => if Squarefree s then 1 / sieveG s ^ 2 else 0, by simp⟩
@@ -227,7 +218,7 @@ theorem sumInvGSqTail_le {D : ℕ} (hD : 1 ≤ D) (M : ℕ) :
   calc ∑ s ∈ S, invGSq s ≤ ∏ p ∈ P, (1 + invGSq p) - 1 := hmain
     _ ≤ Real.exp (∑ p ∈ P, invGSq p) - 1 := by
         linarith [Real.prod_one_add_le_exp_sum P invGSq_nonneg]
-    _ ≤ (∑ p ∈ P, invGSq p) * Real.exp 6 := exp_sub_one_le' hsum0 (hsum.trans h6D)
+    _ ≤ (∑ p ∈ P, invGSq p) * Real.exp 6 := exp_sub_one_le_mul_exp hsum0 (hsum.trans h6D)
     _ ≤ 6 / D * Real.exp 6 := mul_le_mul_of_nonneg_right hsum (Real.exp_pos 6).le
     _ = 6 * Real.exp 6 / D := by ring
 

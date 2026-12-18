@@ -963,9 +963,9 @@ For `k = 6` the profile `F(t) = (1 - ∑ tᵢ) + (∑ tᵢ²) / 4` on the simple
 shape of Maynard's (8.16), has `I₆(F) = 19/268800` and `J₆^{(m)}(F) = 13/532224` for every `m`, by
 the same factorial moments of the simplex, so its ratio is `1300/627 = 2.0733…`. This exceeds
 `2 / 0.971 = 2.0597…`, the threshold for detecting two primes in admissible `6`-tuples at level of
-distribution `0.971` (D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*,
-arXiv:math/0508185v1, Theorem 1, second sentence; J. Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Proposition 4.2). -/
+distribution `0.971`: the second sentence of Theorem 1 of
+[D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*][goldston2009primestuples], and
+Proposition 4.2 of [J. Maynard, *Small gaps between primes*][maynard2015smallgaps]. -/
 
 /-- The polynomial `w + q / 4` in the slack `w = 1 - P₁` and second power sum `q = P₂`. -/
 private noncomputable def sixPolynomial (w q : ℝ) : ℝ :=
@@ -1097,11 +1097,11 @@ open WantedExt.NumberTheory.MaynardVariationalBounds
 /-- **`M₆ ≥ 1300/627`.** Maynard's variational quantity for `k = 6` is at least `1300/627`, the
 ratio `(∑ₘ J₆^{(m)}(F)) / I₆(F)` of the profile `F(t) = (1 - ∑ tᵢ) + (∑ tᵢ²) / 4` on the simplex.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Section 8: the profile has the form (8.1) with
-`P = (1 - P₁) + P₂ / 4`, and `I₆(F) = 19/268800` and `J₆^{(m)}(F) = 13/532224` follow from the
-factorial moments of the simplex as in Lemmas 8.1 and 8.2. This profile and the value `1300/627`
-are derived here. -/
+Source: [J. Maynard, *Small gaps between primes*
+(Section 8, (8.1), Lemmas 8.1 and 8.2)][maynard2015smallgaps]: the profile has the form (8.1)
+with `P = (1 - P₁) + P₂ / 4`, and `I₆(F) = 19/268800` and `J₆^{(m)}(F) = 13/532224` follow from
+the factorial moments of the simplex as in Lemmas 8.1 and 8.2. This profile and the value
+`1300/627` are derived here. -/
 theorem div_le_maynardM_six : (1300 : ℝ) / 627 ≤ maynardM 6 := by
   have hratio : maynardRatio 6 sixProfile = 1300 / 627 := by
     change (∑ m : Fin 6, maynardJ 6 m sixProfile) / maynardI 6 sixProfile = _
@@ -1115,10 +1115,10 @@ theorem div_le_maynardM_six : (1300 : ℝ) / 627 ≤ maynardM 6 := by
 /-- **`M₆ > 2 / 0.971`.** Maynard's variational quantity for `k = 6` exceeds `2000/971`, which is
 what level of distribution `0.971` needs to give two primes in every admissible `6`-tuple.
 
-Sources: D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*, Ann. of Math. 170
-(2009) 819–862 (arXiv:math/0508185v1), Theorem 1, second sentence; J. Maynard, *Small gaps
-between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3), Proposition 4.2 (two
-primes when `θ M_k / 2 > 1`). The bound follows here from `div_le_maynardM_six`. -/
+Sources: [D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I* (Theorem 1, second
+sentence)][goldston2009primestuples];
+[J. Maynard, *Small gaps between primes* (Proposition 4.2)][maynard2015smallgaps], two primes
+when `θ M_k / 2 > 1`. The bound follows here from `div_le_maynardM_six`. -/
 theorem two_thousand_div_971_lt_maynardM_six : (2000 : ℝ) / 971 < maynardM 6 :=
   lt_of_lt_of_le (by norm_num) div_le_maynardM_six
 

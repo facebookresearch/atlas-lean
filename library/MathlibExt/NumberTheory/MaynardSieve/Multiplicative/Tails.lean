@@ -137,14 +137,17 @@ private theorem one_div_sub_one_sq_le {p : ℕ} (hp : p.Prime) :
   rw [mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
 
-private theorem exp_sub_one_le {t : ℝ} (ht : 0 ≤ t) (ht4 : t ≤ 4) :
-    Real.exp t - 1 ≤ t * Real.exp 4 := by
+/-- **Linear bound for `e^t - 1`.** For real numbers `0 ≤ t ≤ T`, `e^t - 1 ≤ t e^T`.
+
+Source: derived here, from `1 - t ≤ e^{-t}`. -/
+theorem exp_sub_one_le_mul_exp {t T : ℝ} (ht : 0 ≤ t) (htT : t ≤ T) :
+    Real.exp t - 1 ≤ t * Real.exp T := by
   have h := Real.add_one_le_exp (-t)
   have hmul : Real.exp (-t) * Real.exp t = 1 := by rw [← Real.exp_add]; simp
   have h1 : Real.exp t - 1 ≤ t * Real.exp t := by
     have := mul_le_mul_of_nonneg_right h (Real.exp_pos t).le
     nlinarith
-  exact h1.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ht4) ht)
+  exact h1.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr htT) ht)
 
 /-- **Tail of `∑ μ² / φ²`.** If `D ≥ 1` and every `s ∈ S` satisfies `s ≥ 2` and has all its prime
 factors greater than `D`, then `∑_{s ∈ S} μ(s)² / φ(s)² ≤ 4 e⁴ / D`.
@@ -200,7 +203,8 @@ theorem sum_moebius_sq_div_totient_sq_le_of_lt {D : ℝ} (hD : 1 ≤ D) {S : Fin
   calc ∑ s ∈ S, moebiusSqDivTotientSq s ≤ ∏ p ∈ P, (1 + moebiusSqDivTotientSq p) - 1 := hmain
     _ ≤ Real.exp (∑ p ∈ P, moebiusSqDivTotientSq p) - 1 := by
         linarith [Real.prod_one_add_le_exp_sum P moebiusSqDivTotientSq_nonneg]
-    _ ≤ (∑ p ∈ P, moebiusSqDivTotientSq p) * Real.exp 4 := exp_sub_one_le hsum0 (by linarith)
+    _ ≤ (∑ p ∈ P, moebiusSqDivTotientSq p) * Real.exp 4 :=
+        exp_sub_one_le_mul_exp hsum0 (by linarith)
     _ ≤ 4 / D * Real.exp 4 := mul_le_mul_of_nonneg_right hsum (Real.exp_pos 4).le
     _ = 4 * Real.exp 4 / D := by ring
 
