@@ -4,7 +4,7 @@ Let $M$ and $N$ be monoids. Suppose $M$ acts on $N$ so that each scalar preserve
 
 ## Idea
 
-The action on a unit applies the original scalar both to its underlying element and to its inverse.
+To track a unit, track two elements at once: the element and its inverse. Since the scalar preserves products and one, their two images still multiply to one in either order.
 
 Source: Mathlib, [`Units.mulDistribMulActionRight`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Units.lean#L150 "Units.mulDistribMulActionRight").
 
