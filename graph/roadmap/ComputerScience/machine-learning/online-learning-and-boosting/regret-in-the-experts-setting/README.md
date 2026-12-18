@@ -8,7 +8,6 @@
 - [Greedy (follow-the-leader) loss bound with N experts](greedy-follow-the-leader-loss-bound.md)
 - [Multiplicative weights (polynomial weights) algorithm](polynomial-weights-algorithm.md)
 - [Randomized greedy loss bound $\ln N + (1 + \ln N) L_{\min}$](randomized-greedy-logarithmic-loss-bound.md)
-- [Leader tie-breaking](leader-tie-breaking/README.md)
 - [Short-horizon lower bound: expected loss T/2 with a perfect expert when 2^T <= N](short-horizon-experts-lower-bound.md)
 - [Every experts algorithm has expected regret at least $\sqrt{T}/(2e)$ against fair coin losses](two-experts-sqrt-t-lower-bound.md)
 - [Block-exploration reduction from bandit feedback to full information: regret $O(T^{2/3} N^{1/3} \ln N)$](bandit-block-exploration-reduction.md)
