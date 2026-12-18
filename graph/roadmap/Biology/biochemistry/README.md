@@ -5,6 +5,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 ## Reading order
 
 - [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
+- [Carbohydrate conversions](carbohydrate-conversions/README.md): reactions of single enzymes that act on sugars and related compounds.
 - [Amino acid products](amino-acid-products/README.md): enzyme steps for making heme, the catecholamines, serotonin and creatine from amino acids.
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
 - [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
