@@ -35,10 +35,12 @@ public import Mathlib.RingTheory.Regular.RegularSequence
 /-!
 # Ideals of power series spanned by powers of variables
 
-A power series lies in the ideal spanned by powers `X i ^ N i` of some of the variables exactly
-when its coefficients vanish at the monomials below every exponent (`mem_span_X_pow_iff`): split
-off the part of the series divisible by `X i ^ N i`, one variable at a time. Consequently the
-powers of all the variables form a weakly regular sequence (`isWeaklyRegular_X_pow`).
+For a finite set `S` of variables, a power series lies in the ideal spanned by the powers
+`X i ^ N i`, `i ∈ S`, exactly when its coefficients vanish at every monomial `m` with
+`m i < N i` for all `i ∈ S` (`mem_span_X_pow_iff`): split off the part of the series divisible
+by `X i ^ N i`, one variable at a time. Consequently, for power series in the `n` variables
+`X 0, …, X (n - 1)`, the powers `X 0 ^ N 0, …, X (n - 1) ^ N (n - 1)` form a weakly regular
+sequence (`isWeaklyRegular_X_pow`).
 -/
 
 @[expose] public section
@@ -91,9 +93,9 @@ private theorem coeff_eq_zero_of_mem_span (T : Set σ) (N : σ → ℕ) {h : MvP
     rw [← this, Finsupp.add_apply]
     exact Nat.le_add_left _ _
 
-/-- **Ideals spanned by powers of variables.** A power series lies in the ideal spanned by the
-powers `X i ^ N i`, `i ∈ S`, exactly when its coefficients vanish at every monomial `m` with
-`m i < N i` for all `i ∈ S`. -/
+/-- **Ideals spanned by powers of variables.** For a finite set `S` of variables, a power series
+lies in the ideal spanned by the powers `X i ^ N i`, `i ∈ S`, exactly when its coefficients vanish
+at every monomial `m` with `m i < N i` for all `i ∈ S`. -/
 theorem mem_span_X_pow_iff (S : Finset σ) (N : σ → ℕ) (h : MvPowerSeries σ R) :
     h ∈ Ideal.span ((fun i => (X i : MvPowerSeries σ R) ^ N i) '' (↑S : Set σ)) ↔
       ∀ m : σ →₀ ℕ, (∀ i ∈ S, m i < N i) → coeff m h = 0 := by
