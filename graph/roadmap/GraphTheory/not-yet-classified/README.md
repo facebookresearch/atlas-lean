@@ -15,6 +15,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Erdos Problem71](erdos-problem71/README.md)
 - [Factor Critical Lifting](factor-critical-lifting/README.md)
 - [Forest Union Certificate](forest-union-certificate/README.md)
+- [Gallai Edmonds Deletion](gallai-edmonds-deletion/README.md)
 - [Goldberg Conjecture](goldberg-conjecture/README.md)
 - [Harary Hill Crossing Number](harary-hill-crossing-number/README.md)
 - [Hill Conjecture For Complete Graph Crossing Numbers](hill-conjecture-for-complete-graph-crossing-numb/README.md)
