@@ -86,6 +86,17 @@ if (ENGINE / "autoform_cli").is_dir() and str(ENGINE) not in sys.path:
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
 BLUEPRINT = ROOT / graph_folder.at_import(ROOT)
 LIBRARIES = frozenset({"MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"})
+
+
+def module_name(path: Path) -> str:
+    """The module the Lean file *path*, relative to the repository root, holds: the path without `.lean` and without
+    its library's folder above the library, library/ or library/tests/ (generate_wiki.module_parts)."""
+    parts = path.with_suffix("").parts
+    if parts[:2] == ("library", "tests") and len(parts) > 2:
+        parts = parts[2:]
+    elif parts[:1] == ("library",) and len(parts) > 1:
+        parts = parts[1:]
+    return ".".join(parts)
 # The key of `missing_articles` for absent targets whose names start with no library name.
 UNPREFIXED = "unprefixed"
 # A definition is its body and an inductive type its constructors, so their values are part of the statement
@@ -455,7 +466,7 @@ def join_missing_quoted_articles(rows: dict[str, dict], missing: set[str], manif
         sources = index.occurrences(authored)
         row = rows[compiled]
         if (len(sources) != 1 or sources[0].private or row.get("private") is not False or
-                sources[0].path.with_suffix("").as_posix().replace("/", ".") != row["module"]):
+                module_name(sources[0].path) != row["module"]):
             raise ValueError(f"cannot bind {compiled} to the unique public source owner of {authored}")
 
     result: dict[str, dict] = {}
