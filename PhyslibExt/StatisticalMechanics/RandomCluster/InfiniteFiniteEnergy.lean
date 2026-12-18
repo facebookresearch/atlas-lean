@@ -448,6 +448,55 @@ lemma setPattern_insert_eq
       · rw [setClosed_of_ne hxe]
         simp [setPattern, hxI, hxe]
 
+/-- Finite energy for single edges gives finite energy for patterns. Let `μ` be a measure and
+`0 ≤ c`. For an event `A` of `Λ_N` write `m(A) = μ.real {ω | ω|_{Λ_N} ∈ A}`, the real-valued
+mass (zero if infinite) of the event that the full configuration restricted to `Λ_N` lies in `A`.
+Suppose that for every edge `e` of `Λ_N` and every event `S` of `Λ_N`,
+`c · m(ω^e ∈ S) ≤ m(S)` and `c · m(ω_e ∈ S) ≤ m(S)`, where `ω^e` (resp. `ω_e`) is `ω` with `e`
+open (resp. closed). Then for every set `I` of edges of `Λ_N`, every pattern `η` on `I` and every
+event `S` of `Λ_N`, `c ^ |I| · m(ω^η ∈ S) ≤ m(S)`, where `ω^η` is `ω` with `η` forced on `I`. -/
+private lemma pattern_cylinder_bound_of_single
+    (N : ℕ) (mu : Measure (ConfigSpace (Sym2 (Site d)))) {c : ℝ} (hc : 0 ≤ c)
+    (hopen : ∀ (eb : Sym2 (boxVerts d N)) (S : Set (ConfigSpace (Sym2 (boxVerts d N)))),
+      c * mu.real (boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S)) ≤ mu.real (boxRestrict d N ⁻¹' S))
+    (hclosed : ∀ (eb : Sym2 (boxVerts d N)) (S : Set (ConfigSpace (Sym2 (boxVerts d N)))),
+      c * mu.real (boxRestrict d N ⁻¹' (setClosed eb ⁻¹' S)) ≤ mu.real (boxRestrict d N ⁻¹' S))
+    (I : Finset (Sym2 (boxVerts d N))) (eta : ConfigSpace ↥I)
+    (S : Set (ConfigSpace (Sym2 (boxVerts d N)))) :
+    c ^ I.card * mu.real (boxRestrict d N ⁻¹' (setPattern I eta ⁻¹' S)) ≤
+      mu.real (boxRestrict d N ⁻¹' S) := by
+  classical
+  induction I using Finset.induction generalizing S with
+  | empty =>
+      simp only [Finset.card_empty, pow_zero, one_mul]
+      have hset : setPattern ∅ eta = id := by
+        funext psi
+        exact setPattern_empty eta psi
+      rw [hset]
+      rfl
+  | @insert e I he ih =>
+      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
+      -- `g` forces the edge `e` to its value under `eta`
+      let g := if eta ⟨e, Finset.mem_insert_self e I⟩ then setOpen e else setClosed e
+      have hpre : setPattern (insert e I) eta ⁻¹' S = setPattern I etaI ⁻¹' (g ⁻¹' S) := by
+        ext psi
+        simp only [Set.mem_preimage, setPattern_insert_eq he eta psi, g, etaI]
+        split <;> rfl
+      have hone : c * mu.real (boxRestrict d N ⁻¹' (g ⁻¹' S)) ≤
+          mu.real (boxRestrict d N ⁻¹' S) := by
+        simp only [g]
+        split
+        · exact hopen e S
+        · exact hclosed e S
+      rw [Finset.card_insert_of_notMem he, pow_succ, hpre]
+      calc
+        c ^ I.card * c * mu.real (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (g ⁻¹' S))) =
+            c * (c ^ I.card *
+              mu.real (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (g ⁻¹' S)))) := by ring
+        _ ≤ c * mu.real (boxRestrict d N ⁻¹' (g ⁻¹' S)) :=
+          mul_le_mul_of_nonneg_left (ih etaI (g ⁻¹' S)) hc
+        _ ≤ _ := hone
+
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for forcing a pattern under the wired
 infinite-volume measure `φ`, on box events: for every set `I` of edges of `Λ_N`, every pattern `η`
 on `I` and every event `S` of `Λ_N`, `cFE p q ^ |I| · φ(ω^η ∈ S) ≤ φ(S)`, where `ω^η` is `ω` with
@@ -461,63 +510,10 @@ lemma wiredInfinite_pattern_cylinder_bound
           (boxRestrict d N ⁻¹' (setPattern I eta ⁻¹' S)) ≤
       (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  induction I using Finset.induction generalizing S with
-  | empty =>
-      simp only [Finset.card_empty, pow_zero, one_mul]
-      have hset : setPattern ∅ eta = id := by
-        funext psi
-        exact setPattern_empty eta psi
-      rw [hset]
-      rfl
-  | @insert e I he ih =>
-      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
-      have hdecomp := setPattern_insert_eq he eta
-      rw [Finset.card_insert_of_notMem he, pow_succ]
-      by_cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ = true
-      · have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setOpen e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta, ite_true, etaI]
-        rw [hpre]
-        have hih := ih etaI (setOpen e ⁻¹' S)
-        have hone := wiredInfinite_singleOpen_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setOpen e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hone
-      · have heta0 : eta ⟨e, Finset.mem_insert_self e I⟩ = false :=
-          Bool.eq_false_of_not_eq_true heta
-        have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setClosed e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta0, Bool.false_eq_true,
-            ite_false, etaI]
-        rw [hpre]
-        have hih := ih etaI (setClosed e ⁻¹' S)
-        have hclosed := wiredInfinite_singleClosed_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setClosed e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hclosed
+  exact pattern_cylinder_bound_of_single N
+    (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) (cFE_pos hp hp1 hq).le
+    (wiredInfinite_singleOpen_cylinder_bound N hp hp1 hq)
+    (wiredInfinite_singleClosed_cylinder_bound N hp hp1 hq) I eta S
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for forcing a pattern under the free
 infinite-volume measure `φ`, on box events: for every set `I` of edges of `Λ_N`, every pattern `η`
@@ -532,63 +528,10 @@ lemma freeInfinite_pattern_cylinder_bound
           (boxRestrict d N ⁻¹' (setPattern I eta ⁻¹' S)) ≤
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  induction I using Finset.induction generalizing S with
-  | empty =>
-      simp only [Finset.card_empty, pow_zero, one_mul]
-      have hset : setPattern ∅ eta = id := by
-        funext psi
-        exact setPattern_empty eta psi
-      rw [hset]
-      rfl
-  | @insert e I he ih =>
-      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
-      have hdecomp := setPattern_insert_eq he eta
-      rw [Finset.card_insert_of_notMem he, pow_succ]
-      by_cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ = true
-      · have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setOpen e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta, ite_true, etaI]
-        rw [hpre]
-        have hih := ih etaI (setOpen e ⁻¹' S)
-        have hone := freeInfinite_singleOpen_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setOpen e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hone
-      · have heta0 : eta ⟨e, Finset.mem_insert_self e I⟩ = false :=
-          Bool.eq_false_of_not_eq_true heta
-        have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setClosed e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta0, Bool.false_eq_true,
-            ite_false, etaI]
-        rw [hpre]
-        have hih := ih etaI (setClosed e ⁻¹' S)
-        have hclosed := freeInfinite_singleClosed_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setClosed e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hclosed
+  exact pattern_cylinder_bound_of_single N
+    (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) (cFE_pos hp hp1 hq).le
+    (freeInfinite_singleOpen_cylinder_bound N hp hp1 hq)
+    (freeInfinite_singleClosed_cylinder_bound N hp hp1 hq) I eta S
 
 /-! ## D. Lifting patterns between boxes -/
 

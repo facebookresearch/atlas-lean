@@ -104,6 +104,18 @@ lemma fkWeight_setClosed_ge {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q
 
 /-! ## B. Closing a set of edges -/
 
+/-- For `e ∉ γ`, the configurations agreeing with `ψ` off `insert e γ` that take the value `b` at
+`e` are exactly the configurations agreeing with `Function.update ψ e b` off `γ`. -/
+private lemma condFibre_insert_filter {e : Sym2 V} {γ : Finset (Sym2 V)} (he : e ∉ γ)
+    (ψ : ConfigSpace (Sym2 V)) (b : Bool) :
+    (condFibre (insert e γ) ψ).filter (fun σ => σ e = b)
+      = condFibre γ (Function.update ψ e b) := by
+  ext σ
+  simp only [Finset.mem_filter, mem_condFibre, AgreesOff]
+  rw [Function.forall_update_iff (a := e) (b := b) ψ (fun x v => x ∉ γ → σ x = v)]
+  simp only [he, Finset.mem_insert, not_or, and_imp, not_false_eq_true, true_implies]
+  exact and_comm
+
 lemma agreeWeightSum_insert (p q : ℝ) {e : Sym2 V} {γ : Finset (Sym2 V)} (he : e ∉ γ)
     (ψ : ConfigSpace (Sym2 V)) :
     inducedFkZ G p q (insert e γ) ψ
@@ -111,39 +123,9 @@ lemma agreeWeightSum_insert (p q : ℝ) {e : Sym2 V} {γ : Finset (Sym2 V)} (he 
   classical
   unfold inducedFkZ
   rw [← Finset.sum_filter_add_sum_filter_not _ (fun σ => σ e = false)]
-  congr 1
-  · apply Finset.sum_congr ?_ (fun _ _ => rfl)
-    ext σ
-    simp only [Finset.mem_filter, mem_condFibre, AgreesOff]
-    constructor
-    · rintro ⟨hfree, h0⟩
-      intro e' he'
-      by_cases hee : e' = e
-      · subst hee; rw [h0, setClosed_self]
-      · rw [setClosed_of_ne hee]; exact hfree e' (by simp [Finset.mem_insert, hee, he'])
-    · intro hfree
-      refine ⟨fun e' he' => ?_, ?_⟩
-      · have hne : e' ≠ e := fun h => he' (h ▸ Finset.mem_insert_self e γ)
-        have := hfree e' (fun hc => he' (Finset.mem_insert_of_mem hc))
-        rwa [setClosed_of_ne hne] at this
-      · have := hfree e (by simpa using he)
-        rwa [setClosed_self] at this
-  · apply Finset.sum_congr ?_ (fun _ _ => rfl)
-    ext σ
-    simp only [Finset.mem_filter, mem_condFibre, AgreesOff, Bool.not_eq_false]
-    constructor
-    · rintro ⟨hfree, h1⟩
-      intro e' he'
-      by_cases hee : e' = e
-      · subst hee; rw [h1, setOpen_self]
-      · rw [setOpen_of_ne hee]; exact hfree e' (by simp [Finset.mem_insert, hee, he'])
-    · intro hfree
-      refine ⟨fun e' he' => ?_, ?_⟩
-      · have hne : e' ≠ e := fun h => he' (h ▸ Finset.mem_insert_self e γ)
-        have := hfree e' (fun hc => he' (Finset.mem_insert_of_mem hc))
-        rwa [setOpen_of_ne hne] at this
-      · have := hfree e (by simpa using he)
-        rwa [setOpen_self] at this
+  simp only [Bool.not_eq_false]
+  rw [condFibre_insert_filter he ψ false, condFibre_insert_filter he ψ true]
+  rfl
 
 lemma agreeWeightSum_empty (p q : ℝ) (ψ : ConfigSpace (Sym2 V)) :
     inducedFkZ G p q ∅ ψ = fkWeight G p q ψ := by
@@ -157,6 +139,16 @@ lemma agreeWeightSum_empty (p q : ℝ) (ψ : ConfigSpace (Sym2 V)) :
     constructor
     · intro h; funext e'; exact h e'
     · rintro rfl; intro e'; rfl
+
+omit [Fintype V] in
+/-- For `e ∉ γ`, projecting off `γ` commutes with setting the value at `e` to `b`. -/
+private lemma projOff_update_of_notMem {e : Sym2 V} {γ : Finset (Sym2 V)} (he : e ∉ γ)
+    (ψ : ConfigSpace (Sym2 V)) (b : Bool) :
+    projOff γ (Function.update ψ e b) = Function.update (projOff γ ψ) e b := by
+  let mask (x : Sym2 V) (v : Bool) : Bool := if x ∈ γ then false else v
+  change Pi.map mask (Function.update ψ e b) = Function.update (Pi.map mask ψ) e b
+  rw [Pi.map_update]
+  simp [mask, he]
 
 lemma cFE_pow_mul_agreeWeightSum_le {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (γ : Finset (Sym2 V)) (ψ : ConfigSpace (Sym2 V)) :
@@ -172,24 +164,10 @@ lemma cFE_pow_mul_agreeWeightSum_le {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq :
     have hcfe_nonneg : (0 : ℝ) ≤ cFE p q := (cFE_pos hp hp1 hq).le
     have ihc := ih (setClosed e ψ)
     have iho := ih (setOpen e ψ)
-    have hc : projOff γ (setClosed e ψ) = setClosed e (projOff γ ψ) := by
-      funext x
-      by_cases hx : x = e
-      · subst hx; simp only [setClosed_self, projOff, ite_eq_right he]
-      · rw [setClosed_of_ne hx]
-        simp only [projOff]
-        by_cases hxg : x ∈ γ
-        · simp [hxg]
-        · rw [ite_eq_right hxg, ite_eq_right hxg, setClosed_of_ne hx]
-    have ho : projOff γ (setOpen e ψ) = setOpen e (projOff γ ψ) := by
-      funext x
-      by_cases hx : x = e
-      · subst hx; simp only [setOpen_self, projOff, ite_eq_right he]
-      · rw [setOpen_of_ne hx]
-        simp only [projOff]
-        by_cases hxg : x ∈ γ
-        · simp [hxg]
-        · rw [ite_eq_right hxg, ite_eq_right hxg, setOpen_of_ne hx]
+    have hc : projOff γ (setClosed e ψ) = setClosed e (projOff γ ψ) :=
+      projOff_update_of_notMem he ψ false
+    have ho : projOff γ (setOpen e ψ) = setOpen e (projOff γ ψ) :=
+      projOff_update_of_notMem he ψ true
     have htarget : projOff (insert e γ) ψ = setClosed e (projOff γ ψ) := by
       funext x
       by_cases hx : x = e
@@ -244,34 +222,34 @@ noncomputable def closedFibreConfigs (e : Sym2 V) (γ : Finset (Sym2 V)) :
     Finset (ConfigSpace (Sym2 V)) :=
   Finset.univ.filter (fun ψ : ConfigSpace (Sym2 V) => ψ e = false ∧ ∀ e' ∈ γ, ψ e' = false)
 
+lemma closedMass_insert_reindex {p q : ℝ} (e : Sym2 V) {γ : Finset (Sym2 V)} (he : e ∉ γ) :
+    closedMass G p q (insert e γ)
+      = ∑ ψ ∈ closedFibreConfigs e γ, fkProb G p q (setClosed e ψ) := by
+  classical
+  unfold closedMass closedFibreConfigs
+  apply Finset.sum_nbij' (fun ω => ω) (fun ψ => ψ)
+  · intro ω hω
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.forall_mem_insert] at hω ⊢
+    exact ⟨hω.1, hω.2⟩
+  · intro ψ hψ
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.forall_mem_insert] at hψ ⊢
+    exact ⟨hψ.1, hψ.2⟩
+  · intro ω _; rfl
+  · intro ψ _; rfl
+  · intro ω hω
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.forall_mem_insert] at hω
+    congr 1
+    funext x; by_cases hx : x = e
+    · subst hx; simp [hω.1]
+    · rw [setClosed_of_ne hx]
+
 lemma closedMass_reindex {p q : ℝ} (e : Sym2 V) {γ : Finset (Sym2 V)} (he : e ∉ γ) :
     closedMass G p q γ
       = ∑ ψ ∈ closedFibreConfigs e γ,
           (fkProb G p q (setOpen e ψ) + fkProb G p q (setClosed e ψ)) := by
   classical
+  rw [Finset.sum_add_distrib, ← closedMass_insert_reindex G e he]
   unfold closedMass closedFibreConfigs
-  rw [Finset.sum_add_distrib]
-  have hclosed : (∑ ψ ∈ Finset.univ.filter
-        (fun ψ : ConfigSpace (Sym2 V) => ψ e = false ∧ ∀ e' ∈ γ, ψ e' = false),
-        fkProb G p q (setClosed e ψ))
-      = ∑ ω ∈ Finset.univ.filter
-          (fun ω : ConfigSpace (Sym2 V) => (∀ e' ∈ γ, ω e' = false) ∧ ω e = false),
-          fkProb G p q ω := by
-    apply Finset.sum_nbij' (fun ψ => ψ) (fun ω => ω)
-    · intro ψ hψ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hψ ⊢
-      exact ⟨hψ.2, hψ.1⟩
-    · intro ω hω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hω ⊢
-      exact ⟨hω.2, hω.1⟩
-    · intro ψ _; rfl
-    · intro ω _; rfl
-    · intro ψ hψ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hψ
-      congr 1
-      funext x; by_cases hx : x = e
-      · subst hx; simp [hψ.1]
-      · rw [setClosed_of_ne hx]
   have hopen : (∑ ψ ∈ Finset.univ.filter
         (fun ψ : ConfigSpace (Sym2 V) => ψ e = false ∧ ∀ e' ∈ γ, ψ e' = false),
         fkProb G p q (setOpen e ψ))
@@ -300,7 +278,7 @@ lemma closedMass_reindex {p q : ℝ} (e : Sym2 V) {γ : Finset (Sym2 V)} (he : e
       · subst hx; simp [hω.2]
       · rw [setOpen_of_ne hx, setClosed_of_ne hx]
     · intro ψ _; rfl
-  rw [hopen, hclosed]
+  rw [hopen]
   have hset1 : (Finset.univ.filter
         (fun ω : ConfigSpace (Sym2 V) => (∀ e' ∈ γ, ω e' = false) ∧ ω e = true))
       = (Finset.univ.filter (fun ω : ConfigSpace (Sym2 V) => ∀ e' ∈ γ, ω e' = false)).filter
@@ -308,36 +286,15 @@ lemma closedMass_reindex {p q : ℝ} (e : Sym2 V) {γ : Finset (Sym2 V)} (he : e
     ext ω
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Bool.not_eq_false]
   have hset0 : (Finset.univ.filter
-        (fun ω : ConfigSpace (Sym2 V) => (∀ e' ∈ γ, ω e' = false) ∧ ω e = false))
+        (fun ω : ConfigSpace (Sym2 V) => ∀ e' ∈ insert e γ, ω e' = false))
       = (Finset.univ.filter (fun ω : ConfigSpace (Sym2 V) => ∀ e' ∈ γ, ω e' = false)).filter
           (fun ω => ω e = false) := by
     ext ω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.forall_mem_insert, and_comm]
   rw [hset1, hset0, add_comm]
   exact (Finset.sum_filter_add_sum_filter_not
         (Finset.univ.filter (fun ω : ConfigSpace (Sym2 V) => ∀ e' ∈ γ, ω e' = false))
         (fun ω => ω e = false) (fkProb G p q)).symm
-
-lemma closedMass_insert_reindex {p q : ℝ} (e : Sym2 V) {γ : Finset (Sym2 V)} (he : e ∉ γ) :
-    closedMass G p q (insert e γ)
-      = ∑ ψ ∈ closedFibreConfigs e γ, fkProb G p q (setClosed e ψ) := by
-  classical
-  unfold closedMass closedFibreConfigs
-  apply Finset.sum_nbij' (fun ω => ω) (fun ψ => ψ)
-  · intro ω hω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.forall_mem_insert] at hω ⊢
-    exact ⟨hω.1, hω.2⟩
-  · intro ψ hψ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.forall_mem_insert] at hψ ⊢
-    exact ⟨hψ.1, hψ.2⟩
-  · intro ω _; rfl
-  · intro ψ _; rfl
-  · intro ω hω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.forall_mem_insert] at hω
-    congr 1
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hω.1]
-    · rw [setClosed_of_ne hx]
 
 lemma cFE_mul_closedMass_le_insert {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (e : Sym2 V) {γ : Finset (Sym2 V)} (he : e ∉ γ) :

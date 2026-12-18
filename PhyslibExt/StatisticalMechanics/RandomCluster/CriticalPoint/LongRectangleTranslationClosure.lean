@@ -408,51 +408,36 @@ lemma thinTranslationClosureCounterexample_translated_open
     · interval_cases y <;> norm_num
   simpa using hopen
 
+/-- In the induced open subgraph of the translated counterexample on
+`rect 0 2 0 4`, the sites `![0, y]` and `![0, y + 1]` are adjacent when
+`0 ≤ y ≤ 3` and both sites belong to `rect 0 2 0 4`. -/
+private lemma thinTranslationClosureCounterexample_translated_adj
+    (y : ℤ) (hy0 : 0 ≤ y) (hy3 : y ≤ 3)
+    (hp : ![0, y] ∈ (rect 0 2 0 4 : Set (Site 2)))
+    (hq : ![0, y + 1] ∈ (rect 0 2 0 4 : Set (Site 2))) :
+    (openSubgraphInduce 2
+      (torusPlanarPullback 8
+        (torusAmbientTranslateConfig 8 ![0, 1]
+          thinTranslationClosureCounterexampleConfig))
+      (rect 0 2 0 4)).Adj ⟨![0, y], hp⟩ ⟨![0, y + 1], hq⟩ := by
+  rw [openSubgraphInduce_adj, openSubgraph_adj]
+  exact thinTranslationClosureCounterexample_translated_open y hy0 hy3
+
 lemma thinTranslationClosureCounterexample_translated_crossing :
     VerticalCrossing
       (torusPlanarPullback 8
         (torusAmbientTranslateConfig 8 ![0, 1]
           thinTranslationClosureCounterexampleConfig))
       0 2 0 4 := by
-  let omega := torusPlanarPullback 8
-    (torusAmbientTranslateConfig 8 ![0, 1]
-      thinTranslationClosureCounterexampleConfig)
-  let v0 : (rect 0 2 0 4 : Set (Site 2)) :=
-    ⟨![0, 0], by simp [mem_rect]⟩
-  let v1 : (rect 0 2 0 4 : Set (Site 2)) :=
-    ⟨![0, 1], by simp [mem_rect]⟩
-  let v2 : (rect 0 2 0 4 : Set (Site 2)) :=
-    ⟨![0, 2], by simp [mem_rect]⟩
-  let v3 : (rect 0 2 0 4 : Set (Site 2)) :=
-    ⟨![0, 3], by simp [mem_rect]⟩
-  let v4 : (rect 0 2 0 4 : Set (Site 2)) :=
-    ⟨![0, 4], by simp [mem_rect]⟩
-  have h01 : (openSubgraphInduce 2 omega (rect 0 2 0 4)).Adj v0 v1 := by
-    rw [openSubgraphInduce_adj, openSubgraph_adj]
-    simpa [omega, v0, v1] using
-      (thinTranslationClosureCounterexample_translated_open 0
-        (by norm_num) (by norm_num)).2
-  have h12 : (openSubgraphInduce 2 omega (rect 0 2 0 4)).Adj v1 v2 := by
-    rw [openSubgraphInduce_adj, openSubgraph_adj]
-    simpa [omega, v1, v2] using
-      (thinTranslationClosureCounterexample_translated_open 1
-        (by norm_num) (by norm_num)).2
-  have h23 : (openSubgraphInduce 2 omega (rect 0 2 0 4)).Adj v2 v3 := by
-    rw [openSubgraphInduce_adj, openSubgraph_adj]
-    simpa [omega, v2, v3] using
-      (thinTranslationClosureCounterexample_translated_open 2
-        (by norm_num) (by norm_num)).2
-  have h34 : (openSubgraphInduce 2 omega (rect 0 2 0 4)).Adj v3 v4 := by
-    rw [openSubgraphInduce_adj, openSubgraph_adj]
-    simpa [omega, v3, v4] using
-      (thinTranslationClosureCounterexample_translated_open 3
-        (by norm_num) (by norm_num)).2
+  have hadj (y : ℤ) (hy0 : 0 ≤ y) (hy3 : y ≤ 3) :=
+    thinTranslationClosureCounterexample_translated_adj y hy0 hy3
+      (by simp [mem_rect]; omega) (by simp [mem_rect]; omega)
   refine ⟨⟨![0, 0], by simp [bottomSide, mem_rect]⟩,
     ⟨![0, 4], by simp [topSide, mem_rect]⟩, ?_⟩
-  have hconn : ConnectedWithin 2 omega (rect 0 2 0 4) v0 v4 :=
-    h01.reachable.trans (h12.reachable.trans
-      (h23.reachable.trans h34.reachable))
-  simpa [omega, v0, v4] using hconn
+  exact (hadj 0 (by norm_num) (by norm_num)).reachable.trans
+    ((hadj 1 (by norm_num) (by norm_num)).reachable.trans
+      ((hadj 2 (by norm_num) (by norm_num)).reachable.trans
+        (hadj 3 (by norm_num) (by norm_num)).reachable))
 
 lemma thinTranslationClosureCounterexample_mem_closure :
     bdcTorusThinCrossingTranslationClosure 8 2 1
@@ -536,27 +521,25 @@ lemma thinTranslationClosureCounterexample_no_vertical_of_cut
   rw [hq1] at hbound
   omega
 
+/-- In the counterexample configuration, every vertical edge from height `h` to
+`h + 1` is closed, provided `h` is not congruent to `1`, `2`, `3` or `4`
+modulo `8`. -/
+private lemma thinTranslationClosureCounterexample_cut_closed {h : ℤ}
+    (hh : ¬ ((h : ZMod 8) = 1 ∨ (h : ZMod 8) = 2 ∨
+      (h : ZMod 8) = 3 ∨ (h : ZMod 8) = 4)) (x : ℤ) :
+    torusPlanarPullback 8 thinTranslationClosureCounterexampleConfig
+      s(![x, h], ![x, h + 1]) ≠ true := fun hopen =>
+  hh ((thinTranslationClosureCounterexample_vertical_iff x h).mp hopen).2
+
 lemma thinTranslationClosureCounterexample_cut_zero (x : ℤ) :
     torusPlanarPullback 8 thinTranslationClosureCounterexampleConfig
-      s(![x, 0], ![x, 1]) ≠ true := by
-  intro hopen
-  have h := (thinTranslationClosureCounterexample_vertical_iff x 0).mp hopen
-  rcases h.2 with h | h | h | h
-  · exact (by decide : (0 : ZMod 8) ≠ 1) h
-  · exact (by decide : (0 : ZMod 8) ≠ 2) h
-  · exact (by decide : (0 : ZMod 8) ≠ 3) h
-  · exact (by decide : (0 : ZMod 8) ≠ 4) h
+      s(![x, 0], ![x, 1]) ≠ true :=
+  thinTranslationClosureCounterexample_cut_closed (h := 0) (by decide) x
 
 lemma thinTranslationClosureCounterexample_cut_five (x : ℤ) :
     torusPlanarPullback 8 thinTranslationClosureCounterexampleConfig
-      s(![x, 5], ![x, 6]) ≠ true := by
-  intro hopen
-  have h := (thinTranslationClosureCounterexample_vertical_iff x 5).mp hopen
-  rcases h.2 with h | h | h | h
-  · exact (by decide : (5 : ZMod 8) ≠ 1) h
-  · exact (by decide : (5 : ZMod 8) ≠ 2) h
-  · exact (by decide : (5 : ZMod 8) ≠ 3) h
-  · exact (by decide : (5 : ZMod 8) ≠ 4) h
+      s(![x, 5], ![x, 6]) ≠ true :=
+  thinTranslationClosureCounterexample_cut_closed (h := 5) (by decide) x
 
 lemma thinTranslationClosureCounterexample_not_coarse :
     ¬ bdcTorusThinCrossing 8 2 1
