@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a25af785a337554681fb66caf99096f64490ac75d72ace1fd8acf0714b6d38d6", "rationale": "Move the proved `jointsOrderThreeHalves_holds`, and the definitions it uses, to MathlibExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250.lean and re-export them here.", "upstream_sha256": "5efa189eb314f5db86f8db25ca69eeab18e7370e5c1d89d9d0d75338a071d4a5"}
-  ]
-}

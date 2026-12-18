@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusHalfTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b3d1384219312e4878849a438b448cc45af7b2b9ae00ef866c246db8642e9c4", "rationale": "Prove squareTorus_r2_even by specializing the rectangular formula and move it from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean, preserving the existing statement and docstring."}
-  ]
-}

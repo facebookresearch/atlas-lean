@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/YangChen.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b0e7cca41e95bbb972dd36b07757486e0ac080f9aa70a65031193af9607c332", "rationale": "Moved from WantedExt/Combinatorics/Additive/BoundedSubsetSumsWanted.lean when the sharp Yang–Chen bound was proved, preserving its name and statement. Its previously revised declaration docstring still awaits backport. Also: Expose the consecutive Yang–Chen extremizer for positive sum lengths, including one term, while preserving the original theorem's statement and docstring. Also: Prove the three-term Yang–Chen equality criterion unchanged, using the existing bounded-coefficient formula for generalized sumsets."}
-  ]
-}
