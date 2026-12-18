@@ -3,10 +3,7 @@
 Hyperbolicity at real directions and logarithmic boundary fibres, followed by local estimates on supplied contours and the homogeneity of conical Fourier terms.
 
 - [Quadratic cone point of a hypersurface](quadratic-cone-point.md)
-- [Hyperbolicity in a real direction](hyperbolicity-in-a-real-direction.md)
-- [Tube criterion for directional hyperbolicity](tube-criterion-for-hyperbolicity.md)
-- [Geometry of a hyperbolicity cone](open-hyperbolicity-cone.md)
-- [Hyperbolicity of a localized homogeneous polynomial](localization-of-hyperbolicity.md)
+- [Directional hyperbolicity and its cones](directional-hyperbolicity/README.md)
 - [Strong and weak local hyperbolicity](strong-and-weak-local-hyperbolicity.md)
 - [Variation of the radius of strong hyperbolicity](strong-hyperbolicity-radius.md)
 - [Local hyperbolicity and the initial form](initial-form-between-local-hyperbolicities.md)
