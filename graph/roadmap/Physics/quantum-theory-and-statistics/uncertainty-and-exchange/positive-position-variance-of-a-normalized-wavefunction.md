@@ -10,6 +10,7 @@ Here the position distribution has density $|\psi|^2$ with respect to volume. Th
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the wavefunction is a square-integrable equivalence class, so concentrating at a single point cannot change that class.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): mean position is the integral of the position vector against the normalized density.
+- [Probability density of a wavefunction](../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/schrodinger-wave-mechanics/density.md): the mean and the mean-square deviation are the first and centered second moments of the position density at a fixed time.
 
 ## Proof depends on
 
