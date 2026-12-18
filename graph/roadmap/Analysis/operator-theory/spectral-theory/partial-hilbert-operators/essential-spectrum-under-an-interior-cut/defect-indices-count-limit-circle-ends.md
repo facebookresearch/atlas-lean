@@ -11,7 +11,15 @@ On an open interval $I=(a,b)$ take real coefficients with $p^{-1},q,r\in L^1_{\r
 
 ## Expansion
 
-Attach maximal-adjoint identification (9.13), initial-data uniqueness and existence (Theorem 9.1), and the endpoint results (Theorem 9.6, Lemma 9.7 and Theorem 9.9) used to count the globally square-integrable solutions at $i$; complex conjugation exchanges the two defect spaces for these real coefficients (Theorem 2.29, p. 93).
+Attach the endpoint characterization from Theorem 9.9 that identifies vanishing of the endpoint Wronskian on the maximal domain with the limit-point criterion at $i$. This identification connects the linked results to the global dimension count: with two limit-point ends the maximal realization is self-adjoint and has no eigenvector at $i$; with one limit-point end, square integrability there selects a one-dimensional subspace of the two-dimensional solution space, and the other end adds no restriction; with two limit-circle ends the full solution space is square integrable. The maximal-adjoint identification turns this count into the positive defect index, and conjugation gives the same count for the negative defect index.
+
+## Proof depends on
+
+- [Maximal adjoint of the compactly supported realization](../../../../ordinary-differential-equations/sturm-liouville-dirichlet-problem/minimal-and-maximal-sturm-liouville-domains/maximal-adjoint-of-the-compactly-supported-realization.md)
+- [Initial data determine a Sturm–Liouville solution](sturm-liouville-initial-value-problem.md)
+- [Self-adjoint separated Sturm–Liouville realization](separated-sturm-liouville-realization.md)
+- [A nonzero square-integrable solution near a chosen endpoint](endpoint-square-integrable-solution.md)
+- [Conjugation exchanges the two defect spaces](conjugation-exchanges-defect-spaces.md)
 
 ## Sources
 
