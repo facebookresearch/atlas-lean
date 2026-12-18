@@ -31,17 +31,18 @@ limit of weak equilibria of perturbations that approximate the economy.
 * `equilibriumSet`: the set of equilibria of an economy, for any topological spaces of types and
   of contracts whose open sets are measurable, the space of contracts second countable, any
   finite measure of types and any utility and cost functions.
-* `equilibrium`: the same set, under the assumptions of the source: compact separable metric
-  spaces with their Borel σ-algebras, a nonzero measure, a continuous utility strictly decreasing
-  in price, a continuous nonnegative cost and bounded marginal rates of substitution.
+* `equilibrium`: the same set, for an economy that meets the source's assumptions, with a nonzero
+  finite measure of types: compact separable metric spaces with their Borel σ-algebras, a
+  continuous utility strictly decreasing in price, a continuous nonnegative cost and bounded
+  marginal rates of substitution.
 
 ## Implementation notes
 
 The declarations keep the namespace `WantedExt.Economics.PerfectCompetitionWithAdverseSelection`
 in which they were stated, so their full names match the page. `equilibrium` is built from
-`equilibriumSet`, which uses none of its assumptions on the spaces, the measure, the utility and
-the cost; those binders are kept verbatim from the wanted statement, and the linters for unused
-arguments are silenced on that declaration only.
+`equilibriumSet`, which uses none of the assumptions of `equilibrium` on the spaces, the measure,
+the utility and the cost; those binders are kept verbatim from the wanted statement, and the
+linters for unused arguments are silenced on that declaration only.
 
 Behavioral types are the right summand of `Θ ⊕ X`, perturbed prices are measurable functions on
 all of `X`, and perturbed allocations are finite measures on `(Θ ⊕ X) × X`, so that the
@@ -176,7 +177,7 @@ competition in markets with adverse selection* (Sections 3.1 and 3.3, Definition
 footnote 18, pp. 11–14)][azevedo2016perfect], which are defined there for economies whose types and
 contracts form compact separable metric spaces with their Borel σ-algebras (Section 2.3,
 Assumption 1, p. 10), with a positive mass of consumers, nonnegative costs and utilities strictly
-decreasing in price (Section 2.1, p. 6), and whose standing assumptions also include bounded
+decreasing in price (Section 2.1, p. 6); the source's standing assumptions also include bounded
 marginal rates of substitution and continuity of $U$ and $c$ (Section 2.3, Assumptions 2 and 3,
 p. 10). -/
 def equilibriumSet (Θ X : Type*) [TopologicalSpace Θ] [TopologicalSpace X]
