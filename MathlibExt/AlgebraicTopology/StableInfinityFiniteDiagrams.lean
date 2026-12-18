@@ -47,7 +47,8 @@ abbrev indexNerve (J : Type) [Category.{0} J] : SSet.{u} :=
 
 /-- The actual index functor induces its native lifted nerve map. -/
 def indexMap {J K : Type} [Category.{0} J] [Category.{0} K] (F : J ⥤ K) :
-    indexNerve.{u} J ⟶ indexNerve.{u} K := (SSet.uliftFunctor : SSet.{0} ⥤ SSet.{u}).map (nerveMap F)
+    indexNerve.{u} J ⟶ indexNerve.{u} K :=
+  (SSet.uliftFunctor : SSet.{0} ⥤ SSet.{u}).map (nerveMap F)
 
 /-- The lifted nerve map preserves native index identities. -/
 @[simp]
