@@ -7,6 +7,7 @@
 - [Polydegree stratum degenerations](polydegree-stratum-degenerations/README.md)
 - [Recognizing a retract of the polynomial plane](recognizing-plane-polynomial-retracts/README.md)
 - [Normal generation by short plane automorphisms](normal-generation-by-short-plane-automorphisms/README.md)
+- [Maximality of the plane triangular subgroup](maximality-of-the-plane-triangular-subgroup/README.md)
 - [Negation of Mazur–Orlicz Problem 79 for the plane, as a statement](mazur-orlicz79-refuted.md)
 - [Counting plane polynomial automorphisms by degree](counting-plane-polynomial-automorphisms-by-degre/README.md)
 - [Bounded-degree stabilizers of plane curves](bounded-degree-stabilizers-of-plane-curves/README.md)
