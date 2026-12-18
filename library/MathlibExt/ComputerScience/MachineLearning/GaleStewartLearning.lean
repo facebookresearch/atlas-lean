@@ -8,12 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Cslib.MachineLearning.PACLearning.VersionSpace
 public import MathlibExt.SetTheory.Determinacy.GaleStewart
 
 /-!
-# The learning game is a Gale–Stewart game (wanted statement)
+# The learning game is a Gale–Stewart game
 
 A Gale–Stewart game is an infinite two-player game of perfect information in which the players
 `P_A` and `P_L` alternate moves and `P_L` wins exactly on the plays in a set `W` that is
@@ -23,31 +22,22 @@ finitely decidable: every play in `W` has a finite prefix forcing every continua
 For a concept class `H ⊆ {0,1}^X`, the version space after finitely many labeled examples is
 `Cslib.MachineLearning.PACLearning.VersionSpace`. In the learning game `𝔊`, each round `P_A`
 plays `ξ ∈ X` and then `P_L` plays `η ∈ {0,1}`; `P_L` wins in the first round with an empty
-version space (`learnerWins`), and `P_A` wins if this never happens (`adversaryWins`). The
-winning set of `P_L` is finitely decidable, so `𝔊` is a Gale–Stewart game
-(`learnerWins_isFinitelyDecidable`).
+version space (`learnerWins`), and `P_A` wins if this never happens (`adversaryWins`). Rounds
+are counted from `0`: a play is `p : ℕ → X × Bool`.
 
-Rounds are counted from `0`: a play is `p : ℕ → X × Bool`. In the online-learning reading,
-`η` is the label opposite to the learner's prediction, so an adversary keeping the version
-space nonempty forces a mistake in every round (cf.
-`Cslib.MachineLearning.OnlineClassification.regret`).
+The turn order within a round is causal. `AdversaryStrategy` and `LearnerStrategy` are the
+strategies of `P_A` and `P_L`, each a single function of the list of completed rounds (and, for
+`P_L`, of the current point), which is the sequence of functions `f_t`, `g_t` of Appendix A.1
+with the round read off the length of the list. `play` is the play a pair of strategies
+induces, and `play_eq` states the recursion that defines it, with the completed rounds written
+as the history `MathlibExt.SetTheory.Determinacy.history (play A L) n`. Its first `n` rounds are
+the sample that `learnerWins` reads, so `P_L` wins when `play A L ∈ learnerWins H` and `P_A`
+wins when `play A L ∈ adversaryWins H`.
 
-The wanted statement concerns the payoff sets and their finite decidability only; it does not
-formalize the opposite-prediction reading as a separate claim.
-
-The turn order within a round is causal: `P_A` chooses `ξ_τ` from the completed rounds
-`(ξ₁, η₁), …, (ξ_{τ-1}, η_{τ-1})` only, and `P_L` then chooses `η_τ` from those rounds and the
-current `ξ_τ`, never from later moves. `AdversaryStrategy` and `LearnerStrategy` are such
-strategies, each a single function of the list of completed rounds (whose length is the round
-index), which is the sequence of functions `f_t`, `g_t` of Appendix A.1 with the round read off
-the length of the list. `play` is the play they induce. Its first `n` rounds are the sample
-`fun i : Fin n => play A L i` that `learnerWins` reads, so the payoff sets above apply to it
-unchanged: `P_L` wins when `play A L ∈ learnerWins H` and `P_A` wins when
-`play A L ∈ adversaryWins H`. `play_eq` states the recursion that defines `play`, with the
-completed rounds written as `MathlibExt.SetTheory.Determinacy.history (play A L) n`, the list of
-the first `n` terms of a sequence; the same-alphabet game of `MathlibExt.SetTheory.Determinacy`,
-whose players alternate by the parity of the turn, can encode typed turns, and the typed turns of
-the learning game are stated here directly.
+The main theorem `learnerWins_isFinitelyDecidable` shows that the winning set of `P_L` is
+finitely decidable, so `𝔊` is a Gale–Stewart game: the sample that empties the version space
+is a prefix after which every continuation is still a win for `P_L`. It concerns the payoff
+set only, not determinacy of the game.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of
 Universal Learning*, STOC (2021), arXiv:2011.04483, Section 3.2 and Appendix A.1.
@@ -148,7 +138,12 @@ version space is empty after some rounds, it stays empty whatever follows. This 
 decidability of the payoff set, not determinacy of the game. Source: O. Bousquet, S. Hanneke,
 S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal Learning*, STOC (2021),
 arXiv:2011.04483, Section 3.2 and Appendix A.1. -/
-theorem_wanted learnerWins_isFinitelyDecidable {X : Type*} (H : Set (X → Bool)) :
-    IsFinitelyDecidable (learnerWins H)
+public theorem learnerWins_isFinitelyDecidable {X : Type*} (H : Set (X → Bool)) :
+    IsFinitelyDecidable (learnerWins H) := by
+  rintro p ⟨n, hn⟩
+  refine ⟨n, fun q hq => ⟨n, ?_⟩⟩
+  have hs : (fun i : Fin n => q i) = (fun i : Fin n => p i) :=
+    funext fun i => hq i i.isLt
+  rw [hs, hn]
 
 end Cslib.MachineLearning.GaleStewartLearning
