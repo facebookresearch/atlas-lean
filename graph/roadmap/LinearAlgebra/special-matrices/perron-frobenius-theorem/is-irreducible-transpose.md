@@ -1,0 +1,3 @@
+# Irreducibility passes to the transpose
+
+Let $R$ be a ring with a linear order, which need not be compatible with the ring operations, and let $A$ be a square matrix with entries in $R$ whose rows and columns are indexed by a set $\iota$, which may be empty or infinite. Suppose $A$ is irreducible: $A_{ij} \ge 0$ for all $i, j \in \iota$, and for all $i, j \in \iota$ there is a path $i = i_0, i_1, \dots, i_k = j$ of length $k \ge 1$ with $A_{i_{t-1} i_t} > 0$ for every $t$. Then the transpose $A^{\mathsf T}$, the matrix with entries $(A^{\mathsf T})_{ij} = A_{ji}$, is irreducible in the same sense.
