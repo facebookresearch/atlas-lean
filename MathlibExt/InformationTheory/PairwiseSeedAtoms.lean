@@ -189,8 +189,10 @@ public theorem saturated (h : PairLaw p H) (tight : (univ.filter fun s ↦ 0 < p
   have htz : z t = 0 := (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp ht0
   exact_mod_cast sub_eq_zero.mp htz
 
-/-- **Probability of an entire row.** Sum the masses of all seeds encoding the given function;
-this is a law on functions even if the seed labels include unused labels or duplicate rows.
+/-- **Total weight of the seeds whose row is a given function.** For real seed weights $p$ and a
+seed table $H$, the value at a function $u$ is the sum of $p(s)$ over the seeds $s$ with
+$H(s)=u$. When $p$ is a probability vector (for instance under `PairLaw`, see `induced`), this
+is the induced law on functions, which merges duplicate rows and drops zero-weight labels.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5, p. 75, asks for family size. Here all occurrences of one function in a
