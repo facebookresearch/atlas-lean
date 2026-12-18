@@ -59,7 +59,9 @@ example {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(�
     [Finite (MulAction.stabilizer G p)] :
     Function.Injective (RiemannSurface.stabilizerMultiplier hG p) ∧
       IsCyclic (MulAction.stabilizer G p) :=
-  ⟨RiemannSurface.stabilizerMultiplier_injective hG p, RiemannSurface.isCyclic_stabilizer hG p⟩
+  ⟨RiemannSurface.stabilizerMultiplier_injective hG p,
+    isCyclic_of_injective_ringHom (RiemannSurface.stabilizerMultiplier hG p)
+      (RiemannSurface.stabilizerMultiplier_injective hG p)⟩
 
 /-! The `n`-th roots of unity act faithfully on `ℂ` by multiplication; the stabilizer of `0` is the
 whole group, which is therefore cyclic. -/
@@ -82,6 +84,8 @@ example (n : ℕ) [NeZero n] :
     IsCyclic (MulAction.stabilizer (rootsOfUnity n ℂ) (0 : ℂ)) :=
   letI : Finite (MulAction.stabilizer (rootsOfUnity n ℂ) (0 : ℂ)) :=
     Finite.of_injective _ Subtype.val_injective
-  RiemannSurface.isCyclic_stabilizer (rootsOfUnity_mdifferentiable n) 0
+  isCyclic_of_injective_ringHom
+    (RiemannSurface.stabilizerMultiplier (rootsOfUnity_mdifferentiable n) 0)
+    (RiemannSurface.stabilizerMultiplier_injective (rootsOfUnity_mdifferentiable n) 0)
 
 end MathlibExtTest.Geometry.Manifold.RiemannSurface.Stabilizer

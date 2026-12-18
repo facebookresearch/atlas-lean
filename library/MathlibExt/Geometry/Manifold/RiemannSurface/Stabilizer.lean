@@ -24,8 +24,8 @@ import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
   manifold `X` by holomorphic maps and a point `p : X`, the derivative at `p`, read in the chart at
   `p`, of the elements of the stabilizer of `p` is a monoid homomorphism to `ℂ`.
 * `RiemannSurface.stabilizerMultiplier_injective`: if moreover `X` is preconnected and Hausdorff,
-  the action is faithful and the stabilizer of `p` is finite, this homomorphism is injective.
-* `RiemannSurface.isCyclic_stabilizer`: in that situation the stabilizer of `p` is cyclic.
+  the action is faithful and the stabilizer of `p` is finite, this homomorphism is injective (hence
+  the stabilizer of `p` is cyclic by `isCyclic_of_injective_ringHom`).
 
 An element `g` of a finite stabilizer with multiplier `1` has a chart representative that fixes the
 image of `p`, has derivative `1` there and has finite order, so it is the identity near the image of
@@ -259,13 +259,5 @@ theorem stabilizerMultiplier_injective [PreconnectedSpace X] [T2Space X] [Faithf
     rw [map_mul, hab, ← map_mul, inv_mul_cancel, map_one]
   calc a = b * (b⁻¹ * a) := by group
     _ = b := by rw [key _ h1, mul_one]
-
-/-- **Finite stabilizers of holomorphic actions are cyclic.** Let `G` act faithfully on a
-preconnected Hausdorff one-dimensional complex manifold `X` by holomorphic maps `g • ·`. If the
-stabilizer of `p : X` is finite, it is cyclic. -/
-theorem isCyclic_stabilizer [PreconnectedSpace X] [T2Space X] [FaithfulSMul G X]
-    (hG : ∀ g : G, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) fun x : X ↦ g • x) (p : X)
-    [Finite (MulAction.stabilizer G p)] : IsCyclic (MulAction.stabilizer G p) :=
-  isCyclic_of_injective_ringHom (stabilizerMultiplier hG p) (stabilizerMultiplier_injective hG p)
 
 end RiemannSurface

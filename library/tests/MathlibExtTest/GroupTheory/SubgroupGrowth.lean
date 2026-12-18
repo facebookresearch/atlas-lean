@@ -33,7 +33,7 @@ theorem growthType_le_of_nested_subgroups {G ι κ ν : Type*} [Group G]
     (T : Group.Generators H κ) (K : Subgroup H) (U : Group.Generators K ν) :
     GrowthComparison.growthType (growthFunction U) ≤
       GrowthComparison.growthType (growthFunction S) := by
-  apply (GrowthComparison.growthType_le_iff _ _).mpr
+  apply toAntisymmetrization_le_toAntisymmetrization_iff.mpr
   exact (growth_quasiDominated_of_subgroup T K U).trans
     (growth_quasiDominated_of_subgroup S H T)
 
