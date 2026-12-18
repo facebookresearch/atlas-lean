@@ -18,8 +18,10 @@ Shimer's market equilibrium of the on-the-job search economy in which wages are 
 worker and a firm who meet set the wage of their match by an alternating-offer game with a risk of
 breakdown, whose payoffs are the economy's values of employment, unemployment and filled jobs
 given its wage distribution. An assignment of wages to firms is a market equilibrium if every
-firm's wage is approximately the agreed wage of a subgame perfect equilibrium of that game whenever
-breakdown is unlikely enough.
+firm's wage is approximately the agreed wage of a subgame perfect equilibrium of that game for some
+breakdown probability, as the graph's page states it. The source asks for such an equilibrium for
+every small enough breakdown probability; `IsSmallBreakdownMarketEquilibriumGiven` states that
+condition for given values.
 
 ## Main definitions
 
@@ -205,10 +207,18 @@ theorem isSubgamePerfect_iff {E : ℝ → ℝ} {U : ℝ} {J : ℝ → ℝ} {δ :
 def AgreesOn (f : FirmStrategy) (g : WorkerStrategy) (w : ℝ) : Prop :=
   ∃ n, AcceptedAt f g [] n ∧ (∀ m < n, ¬ AcceptedAt f g [] m) ∧ proposal f g (play f g [] n) = w
 
--- For every `ε > 0` and every firm `j ∈ [0, v]` there is `δ₀ > 0` such that for every
--- `δ ∈ (0, δ₀)` the game with payoffs `E`, `U` and `J` and breakdown probability `δ` has a subgame
--- perfect equilibrium agreeing on a wage within `ε` of `W j`.
+-- The page's condition: for every `ε > 0` and every firm `j ∈ [0, v]` there is `δ ∈ (0, 1)` for
+-- which the game with payoffs `E`, `U` and `J` and breakdown probability `δ` has a subgame perfect
+-- equilibrium agreeing on a wage within `ε` of `W j`.
 def IsMarketEquilibriumGiven (v : ℝ) (W : ℝ → ℝ) (E : ℝ → ℝ) (U : ℝ) (J : ℝ → ℝ) : Prop :=
+  ∀ ε > 0, ∀ j ∈ Icc 0 v, ∃ δ ∈ Ioo 0 1, ∃ (f : FirmStrategy) (g : WorkerStrategy),
+    IsSubgamePerfect E U J δ f g ∧ ∃ w, AgreesOn f g w ∧ |w - W j| < ε
+
+-- The source's quantifier (Shimer, §2.2, p. 817): for every `ε > 0` and every firm `j ∈ [0, v]`
+-- there is `δ₀ > 0` such that for every `δ ∈ (0, δ₀)` the game has a subgame perfect equilibrium
+-- agreeing on a wage within `ε` of `W j`.
+def IsSmallBreakdownMarketEquilibriumGiven (v : ℝ) (W : ℝ → ℝ) (E : ℝ → ℝ) (U : ℝ)
+    (J : ℝ → ℝ) : Prop :=
   ∀ ε > 0, ∀ j ∈ Icc 0 v, ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
     ∃ (f : FirmStrategy) (g : WorkerStrategy),
       IsSubgamePerfect E U J δ f g ∧ ∃ w, AgreesOn f g w ∧ |w - W j| < ε
@@ -229,7 +239,7 @@ theorem isProbabilityMeasure_wageLaw {v : ℝ} (hv : 0 < v) (W : ℝ → ℝ) :
 attribute [nolint docBlame] FirmStrategy FirmStrategy.offer FirmStrategy.accept WorkerStrategy
   WorkerStrategy.accept WorkerStrategy.demand proposal accepts play AcceptedAt payoffs
   responsePayoffs Player Strategy profile payoffOf continuationGame responseGame IsSubgamePerfect
-  AgreesOn IsMarketEquilibriumGiven wageLaw
+  AgreesOn IsMarketEquilibriumGiven IsSmallBreakdownMarketEquilibriumGiven wageLaw
 
 /-- **Market equilibrium with alternating-offer wage bargaining.** In the on-the-job search economy
 with firms $j \in [0, v]$, discount rate $r$, separation rate $s$ and contact rate $\lambda$, where
@@ -243,25 +253,27 @@ employed chooses between employers with no recall and bargains anew with a new e
 her wage if she stays.
 
 A worker and a firm who meet set a wage by the following game in artificial time
-$t = 1, 2, 3, \dots$ with breakdown probability $\delta$, treating $F$, and hence $E$, $U$ and $J$,
-as given. In each odd stage the firm offers a wage $w$, any real number; if the worker accepts, the
-game ends with payoffs $E(w)$ to the worker and $J(w)$ to the firm. If she rejects, negotiations
-break down with probability $\delta$, leaving the worker with $U$ and the firm with $0$; otherwise
-the next, even, stage starts, in which the worker demands a wage that the firm accepts or rejects,
-rejection again leading to breakdown with probability $\delta$ and otherwise to the next odd stage.
+$t = 1, 2, 3, \dots$ with breakdown probability $\delta \in (0, 1)$, treating $F$, and hence $E$,
+$U$ and $J$, as given. In each odd stage the firm offers a wage $w$, any real number; if the worker
+accepts, the game ends with payoffs $E(w)$ to the worker and $J(w)$ to the firm. If she rejects,
+negotiations break down with probability $\delta$, leaving the worker with $U$ and the firm with
+$0$; otherwise the next, even, stage starts, in which the worker demands a wage that the firm
+accepts or rejects, rejection again leading to breakdown with probability $\delta$ and otherwise to
+the next odd stage.
 
 A strategy of a player specifies an action, an offer or an acceptance or rejection, after every
 history of offers and responses, and a *subgame perfect equilibrium* is a pair of strategies such
 that after every history each player's continuation strategy maximizes that player's expected
 payoff given the other's. The assignment $W$ is a *market equilibrium* if for every
-$\varepsilon > 0$ and every firm $j \in [0, v]$ there is $\delta_0 > 0$ such that for every
-$\delta \in (0, \delta_0)$ the game with breakdown probability $\delta$ has a subgame perfect
-equilibrium in which a wage is agreed, within $\varepsilon$ of $W(j)$.
+$\varepsilon > 0$ and every firm $j \in [0, v]$ there is $\delta \in (0, 1)$ such that the game
+with breakdown probability $\delta$ has a subgame perfect equilibrium in which a wage is agreed,
+within $\varepsilon$ of $W(j)$.
 
 Source: [R. Shimer, *On-the-job search and strategic bargaining*
 (§2.2, pp. 815–817)][shimer2006onthejob], for the economy of §2.1 (p. 814), whose wage
-distribution has a support $[\underline w, \bar w]$; the expected payoffs of the game are written
-here. -/
+distribution has a support $[\underline w, \bar w]$. The source requires such an equilibrium for
+every sufficiently small $\delta > 0$ (§2.2, p. 817), a stronger condition; this definition follows
+the graph's page. The expected payoffs of the game are written here. -/
 def IsMarketEquilibrium (v r s lam x z wMin wMax : ℝ) (hv : 0 < v) (hr : 0 < r) (hs : 0 < s)
     (hlam : 0 < lam) (hz : z < x) (hBounds : wMin ≤ wMax) (W : ℝ → ℝ) (hW : Measurable W)
     (hSupport : wageLaw v W (Icc wMin wMax)ᶜ = 0) : Prop :=
