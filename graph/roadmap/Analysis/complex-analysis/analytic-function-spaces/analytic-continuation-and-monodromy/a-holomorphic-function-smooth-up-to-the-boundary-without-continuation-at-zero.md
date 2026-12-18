@@ -4,7 +4,7 @@ Let $H=\{z\in\mathbb C:\operatorname{Re}z>0\}$, and choose the holomorphic squar
 
 $$f(z)=\exp\!\left(-\frac{1}{g(z)}\right)$$
 
-is holomorphic on $H$ and extends smoothly, in the real variables, to the closed half-plane. Its value at $0$ is $0$. Despite this smoothness, there is no neighborhood $V$ of $0$ and no holomorphic function on $V$ agreeing with $f$ on $V\cap H$. The obstruction is at the origin, not at every point of the boundary line.
+is holomorphic on $H$ and extends smoothly, in the real variables, to the closed half-plane. Despite this smoothness, there is no neighborhood $V$ of $0$ and no holomorphic function on $V$ agreeing with $f$ on $V\cap H$.
 
 ## Depends on
 
