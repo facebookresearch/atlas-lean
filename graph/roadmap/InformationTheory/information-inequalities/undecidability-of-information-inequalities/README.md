@@ -6,3 +6,4 @@ Conditional independence implication, conditional linear and affine information 
 - [Conditional linear information inequalities are undecidable](conditional-linear-information-inequalities-undecidable.md)
 - [Conditional independence constraints with one uniform bit are undecidable](conditional-independence-with-a-uniform-bit-undecidable.md)
 - [Satisfiability of affine constraints on joint entropies is undecidable](affine-entropic-constraints-are-undecidable.md)
+- [Non-Shannon information inequalities](non-shannon-information-inequalities/README.md)

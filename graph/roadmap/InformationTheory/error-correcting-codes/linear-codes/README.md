@@ -47,6 +47,7 @@
 - [Minimum distance is at most the length](min-dist-le-length.md)
 - [Singleton bound for linear codes](min-dist-le-of-ne-bot.md)
 - [Hamming bound for linear codes](pow-finrank-mul-sum-le-of-lt-min-dist.md)
+- [Weight enumerators, self-dual and perfect codes](weight-enumerators-self-dual-and-perfect-codes/README.md)
 
 ## Related topics
 

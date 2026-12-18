@@ -15,3 +15,4 @@ Shannon entropy, conditional entropy, mutual information and Kullback–Leibler 
 - [Measure-theoretic conditional mutual information](measure-theoretic-conditional-mutual-information/README.md)
 - [Mutual information on finite types, in nats](mutual-information-on-finite-types-in-nats/README.md)
 - [Continuity of Entropy and Guessing Bounds](entropy-continuity-and-guessing/README.md)
+- [Differential entropy and entropy power](differential-entropy-and-entropy-power/README.md)

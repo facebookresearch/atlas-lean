@@ -25,6 +25,11 @@ random. Every matrix of the ensemble is $(n, j, k)$-regular.
 - [Indices with a given quotient](card-filter-div-eq.md)
 - [Gallager's matrices are regular](is-regular-gallager-matrix.md)
 - [Rate of Gallager's low-density codes](one-sub-div-le-rate-gallager-matrix.md)
+- [Kudekar–Richardson–Urbanke threshold saturation via spatial coupling](kudekar-richardson-urbanke-threshold-saturation.md)
+- [Richardson–Urbanke concentration and density evolution for message passing](richardson-urbanke-density-evolution.md)
+- [Luby–Mitzenmacher–Shokrollahi–Spielman capacity-achieving erasure codes](lmss-capacity-achieving-erasure-codes.md)
+- [Shokrollahi Raptor codes](shokrollahi-raptor-codes.md)
+- [Gallager linear minimum distance of regular LDPC codes](gallager-ldpc-linear-distance.md)
 
 ## Related topics
 

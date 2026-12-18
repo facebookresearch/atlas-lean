@@ -32,6 +32,7 @@ $\delta$ exist, linear ones included.
 - [Gilbert–Varshamov bound, rate form](exists-code-exp-le-card.md)
 - [One greedy step](exists-extend.md)
 - [Gilbert–Varshamov bound for linear codes](exists-linear-code-finrank-eq.md)
+- [Insertion-deletion and interactive codes](insertion-deletion-and-interactive-codes/README.md)
 
 ## Related topics
 

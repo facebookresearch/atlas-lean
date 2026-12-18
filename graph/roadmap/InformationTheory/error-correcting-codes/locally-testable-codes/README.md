@@ -11,3 +11,4 @@
 - [Subsets with at most $q$ elements](card-le.md)
 - [Locally testable code](ltc.md)
 - [Good locally testable codes of every rate below one](theorem-1-2.md)
+- [Locally decodable codes](locally-decodable-codes/README.md)

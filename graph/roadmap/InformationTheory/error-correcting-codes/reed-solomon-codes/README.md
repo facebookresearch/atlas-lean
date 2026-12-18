@@ -30,6 +30,8 @@
 ## Interpolation for list decoding
 
 - [Bivariate interpolation: closed-form degree choices](bivariate-interpolation-closed-form-degree-choic/README.md)
+- [Goppa algebraic-geometry codes and their parameters](goppa-algebraic-geometry-codes.md)
+- [Gabidulin maximum rank distance codes](gabidulin-mrd-codes.md)
 
 ## Related topics
 
