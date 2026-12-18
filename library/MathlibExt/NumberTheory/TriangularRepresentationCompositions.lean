@@ -11,8 +11,9 @@ module
 public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.TriangularRepresentationWindow
+import Mathlib.Data.Nat.Cast.Field
 import Mathlib.RingTheory.PowerSeries.Log
-import all MathlibExt.Combinatorics.Enumerative.ColoredCompositionPartialBell
+import MathlibExt.Combinatorics.Enumerative.ColoredCompositionPartialBell
 import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherDivisorsSeriesDivisorRecurrences
 
 /-!
@@ -32,9 +33,11 @@ $b_n$ be the rational number
 $b_n = \sum_{d \mid n,\ n/d \text{ odd}} 1/d - \sum_{d \mid n,\ n/d \text{ even}} 1/d$, where $d$
 runs over the positive divisors of $n$; for $n = 0$ the sums are taken to be empty, so $b_0 = 0$.
 
-With $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$, $b_n$ is the coefficient of $q^n$ in
-$\log \psi(q)$. Testing the parity of $d$ instead of $n/d$ would give $b_2 = 1/2$ instead
-of $-1/2$.
+With $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$, the expansion
+$\log \psi(q) = \sum_{m \ge 1} \log(1 - q^{2m}) - \sum_{m \ge 1} \log(1 - q^{2m-1})$
+shows that $b_n$ is the coefficient of $q^n$ in $\log \psi(q)$. We use the correction recorded
+on the ATLAS page for these coefficients: test the parity of $n/d$ rather than $d$. Testing
+$d$ gives $b_2 = 1/2$ instead of $-1/2$.
 
 Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
@@ -180,7 +183,9 @@ $$t_k(n) = \sum_{(w_1, \dots, w_l)} \frac{k^l}{l!}\, b_{w_1} \cdots b_{w_l},$$
 where the sum runs over all compositions $(w_1, \dots, w_l)$ of $n$, that is, all tuples of positive
 integers with sum $n$, of every length $l$ (for $n = 0$, only the empty composition).
 
-Testing the parity of $d$ instead of $m/d$ would give $t_1(2) = 1$ although $t_1(2) = 0$.
+This is the corrected formula recorded on the ATLAS page, not a transcription of Theorem 2.
+The correction replaces the parity test on $d$ by one on $m/d$ in $b_m$; without it the
+formula fails, giving $t_1(2) = 1$ although $t_1(2) = 0$.
 
 Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
