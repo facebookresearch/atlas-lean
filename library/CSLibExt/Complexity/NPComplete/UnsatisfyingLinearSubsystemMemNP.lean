@@ -42,8 +42,8 @@ identity `dotPos a y + β.2 * D = dotNeg a y + β.1 * D`.
   `MathlibExt.Analysis.Convex.LPBasic.exists_rat_nonneg_mulVec_eq_abs_le` yields a short
   common-denominator certificate `(D, y)` whose canonical encoding has length at most
   `250 * (|x| + 1) ^ 4`.
-* `verify`, `polyVerify`: the verifier on bit strings, built from finite-state scans
-  (`Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan`), the frame loops of
+* `verify`, `verify_eq_true_iff`, `polyVerify`: the verifier on bit strings, built from finite-state
+  scans (`Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan`), the frame loops of
   `Cslib.Complexity.PolynomialEncoding.FrameLoop`, and bounded iteration
   (`MetaMathlibExt.ComplexityTheory.IsPolyTime.iterate`) for fixed-width binary addition, binary
   multiplication, equation evaluation, and counting unsatisfied equations up to `K`.
@@ -52,14 +52,14 @@ identity `dotPos a y + β.2 * D = dotNeg a y + β.1 * D`.
 ## References
 
 For the underlying decision problem:
-* P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
-  problem MINIMUM UNSATISFYING LINEAR SUBSYSTEM (not read; unverified).
-* E. Amaldi and V. Kann, "The complexity and approximability of finding maximum feasible subsystems
-  of linear relations", Theoretical Computer Science 147 (1995), 181-210,
-  doi:10.1016/0304-3975(94)00254-G (not read; unverified).
-* E. Amaldi and V. Kann, "On the approximability of minimizing nonzero variables or unsatisfied
-  relations in linear systems", Theoretical Computer Science 209 (1998), 237-260,
-  doi:10.1016/S0304-3975(97)00115-1 (not read; unverified).
+* [P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*
+  (MINIMUM UNSATISFYING LINEAR SUBSYSTEM, web edition of 20 March 2000)][crescenzi2000compendium].
+* [E. Amaldi and V. Kann, *The complexity and approximability of finding maximum feasible
+  subsystems of linear relations* (Theoretical Computer Science 147, 1995,
+  pp. 181-210)][amaldi1995maxfls] (not read; unverified).
+* [E. Amaldi and V. Kann, *On the approximability of minimizing nonzero variables or unsatisfied
+  relations in linear systems* (Theoretical Computer Science 209, 1998,
+  pp. 237-260)][amaldi1998minulr] (not read; unverified).
 
 Whereas the standard membership argument checks solvability of a guessed satisfied subsystem by
 Gaussian elimination, this formalization certifies a rational solution directly as a
@@ -68,7 +68,7 @@ common-denominator integer vector `(D, y)` via
 equation in cleared-denominator natural arithmetic using fixed-width iterative loops.
 -/
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnsatisfyingLinearSubsystem
 
@@ -1403,7 +1403,18 @@ private def checkRaw (x w : List Bool) : Bool :=
     frameCountEq N y &&
     countUnsatLeRaw w K eqs
 
-private def verify (q : List Bool × List Bool) : Bool :=
+/-- **Polynomial-time certificate verifier for UNSATISFYING LINEAR SUBSYSTEM.** Given a pair
+$(x, w)$ of finite bit strings, this function checks that $x$ decodes under the canonical bitstring
+encoding to a well-formed instance $(n, \mathrm{eqs}, K)$ (every equation row has length $n$ and
+$0 < K \le |\mathrm{eqs}|$), that $w$ decodes under the canonical bitstring encoding to a pair
+$(D, y)$ consisting of a positive natural number $D$ and a list $y$ of $n$ pairs of natural numbers
+$(p_j, q_j)$ encoding the integer numerators $p_j - q_j$, and that the rational vector
+$x_j = (p_j - q_j) / D$ leaves at most $K$ equations of $\mathrm{eqs}$ unsatisfied, evaluated in
+cleared-denominator natural arithmetic using fixed-width binary loops. Undecodable bit strings,
+malformed instances, and certificates with $D = 0$ or $|y| \neq n$ are rejected.
+
+Source: derived here. -/
+public def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := MinimumWeightSolutionToLinearEquationsInstance) q.1).isSome &&
     (bitDecode (α := Certificate) q.2).isSome &&
     checkRaw q.1 q.2
@@ -1490,6 +1501,70 @@ private theorem polyVerify : IsPolyTime verify := by
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
     verify]
+
+/-- **Specification of the UNSATISFYING LINEAR SUBSYSTEM verifier.** For every pair $(x, w)$ of
+finite bit strings, `verify (x, w)` is `true` if and only if $x$ decodes under the canonical
+bitstring encoding to a well-formed instance $(n, \mathrm{eqs}, K)$ (every equation row has length
+$n$ and $0 < K \le |\mathrm{eqs}|$), $w$ decodes under the canonical bitstring encoding to a pair
+$(D, y)$ with $D \in \mathbb{N}$, $0 < D$, and $y$ a list of $n$ pairs of natural numbers
+$(p_j, q_j)$ encoding the integer numerators $p_j - q_j$, and the rational vector
+$x_j = (p_j - q_j) / D$ leaves at most $K$ equations of $\mathrm{eqs}$ unsatisfied.
+
+Source: derived here. -/
+public theorem verify_eq_true_iff (x w : List Bool) :
+    verify (x, w) = true ↔
+      ∃ (i : MinimumWeightSolutionToLinearEquationsInstance) (D : ℕ) (y : List (ℕ × ℕ)),
+        bitDecode x = some i ∧ bitDecode w = some (D, y) ∧
+        WellFormed i ∧ 0 < D ∧ y.length = i.1 ∧
+        (i.2.1.filter fun e =>
+          rowValue e.1 (fun j : Fin i.1 => (intOf (y.getD j (0, 0)) : ℚ) / (D : ℚ)) ≠
+            intOf e.2).length ≤ i.2.2 := by
+  cases hx : bitDecode (α := MinimumWeightSolutionToLinearEquationsInstance) x with
+  | none => simp [verify, hx]
+  | some i =>
+    cases hw : bitDecode (α := Certificate) w with
+    | none => simp [verify, hw]
+    | some c =>
+      obtain ⟨D, y⟩ := c
+      obtain ⟨n, eqs, K⟩ := i
+      simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw_eq hx hw,
+        Option.some.injEq]
+      simp only [check, WellFormed, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
+      constructor
+      · rintro ⟨⟨⟨⟨⟨hrows, hKpos⟩, hKle⟩, hD⟩, hy⟩, hcnt⟩
+        refine ⟨(n, eqs, K), D, y, rfl, rfl, ⟨hrows, hKpos, hKle⟩, hD, hy, ?_⟩
+        have hfilt : (eqs.filter fun e =>
+            rowValue e.1 (fun j : Fin n => (intOf (y.getD j (0, 0)) : ℚ) / (D : ℚ)) ≠
+              intOf e.2) = eqs.filter fun e => !eqSat D y e := by
+          refine List.filter_congr fun e he => ?_
+          have hiff := eqSat_iff hD (hrows e he) hy e.2
+          cases hs : eqSat D y e
+          · simp only [Bool.not_false, decide_eq_true_eq]
+            intro heq
+            have := hiff.mpr heq
+            simp [hs] at this
+          · simp only [Bool.not_true, decide_eq_false_iff_not]
+            exact not_not.mpr (hiff.mp hs)
+        rw [hfilt]
+        exact hcnt
+      · rintro ⟨i', D', y', hi', hdy', ⟨hrows, hKpos, hKle⟩, hD, hy, hcnt⟩
+        cases hi'
+        cases hdy'
+        refine ⟨⟨⟨⟨⟨hrows, hKpos⟩, hKle⟩, hD⟩, hy⟩, ?_⟩
+        have hfilt : (eqs.filter fun e =>
+            rowValue e.1 (fun j : Fin n => (intOf (y.getD j (0, 0)) : ℚ) / (D : ℚ)) ≠
+              intOf e.2) = eqs.filter fun e => !eqSat D y e := by
+          refine List.filter_congr fun e he => ?_
+          have hiff := eqSat_iff hD (hrows e he) hy e.2
+          cases hs : eqSat D y e
+          · simp only [Bool.not_false, decide_eq_true_eq]
+            intro heq
+            have := hiff.mpr heq
+            simp [hs] at this
+          · simp only [Bool.not_true, decide_eq_false_iff_not]
+            exact not_not.mpr (hiff.mp hs)
+        rw [← hfilt]
+        exact hcnt
 
 /-- **UNSATISFYING LINEAR SUBSYSTEM belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
