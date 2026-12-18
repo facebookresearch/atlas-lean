@@ -25,3 +25,5 @@ Groups carrying a compatible topology: metrizability, profinite groups and profi
 - [Open mapping theorem for topological groups](open-mapping-theorem-for-topological-groups/README.md)
 - [Pontryagin dual groups](pontryagin-dual-groups/README.md)
 - [Topological monoids](topological-monoids/README.md)
+- [Limit of a finite sum](limit-of-a-finite-sum.md)
+- [Limit of a constant multiple](limit-of-a-constant-multiple.md)

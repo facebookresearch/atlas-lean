@@ -20,3 +20,5 @@
 - [Geometrically bounded steps give a Cauchy sequence](geometrically-bounded-steps-give-a-cauchy-sequence.md)
 - [Distance to the limit from geometrically bounded steps](distance-to-the-limit-from-geometrically-bounded-steps.md)
 - [A nonnegative sequence that drops by a multiple of its square tends to zero](tendsto-zero-of-le-sub-mul-sq.md)
+- [Comparison test for summable families](comparison-test-for-summable-families.md)
+- [Powers of a nonnegative number below one tend to zero](powers-of-a-nonnegative-number-below-one-tend-to-zero.md)
