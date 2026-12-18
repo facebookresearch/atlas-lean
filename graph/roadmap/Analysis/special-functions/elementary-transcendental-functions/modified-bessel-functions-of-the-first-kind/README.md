@@ -8,3 +8,5 @@
 - [Modified Bessel equation and normalization at zero](modified-bessel-i-equation.md)
 - [Exponential integral for the modified Bessel function](modified-bessel-i-weighted-integral.md)
 - [Growth of the modified Bessel function at fixed order](modified-bessel-i-fixed-order-growth.md)
+- [Derivatives of the modified Bessel functions of orders zero and one](derivatives-of-modified-bessel-i-zero-and-i-one.md)
+- [Solutions of the modified Bessel equation of order one bounded at the origin](bounded-solutions-of-the-modified-bessel-equation-of-order-one.md)
