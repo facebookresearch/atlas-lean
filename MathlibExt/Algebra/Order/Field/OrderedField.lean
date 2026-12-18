@@ -17,7 +17,7 @@ public import MathlibExt.Order.StrictTotalOrder
 
 An ordered field is a field with a strict total order `<` such that `x < y` implies
 `x + z < y + z`, and such that the product of two elements greater than `0` is greater than `0`.
-The order is data: a field may carry several such orders, or none.
+The order is part of the data of the structure, not a typeclass instance on the field.
 
 ## Main definitions
 
@@ -32,8 +32,9 @@ The order is data: a field may carry several such orders, or none.
 
 ## Implementation notes
 
-The partial order of an ordered field `O` is `partialOrderOfSO O.lt`, as for the least-upper-bound
-property of a strict total order. Mathlib's results on linearly ordered fields apply to `O` after
+The partial order of an ordered field `O` is `partialOrderOfSO O.lt`, in which `x ≤ y` means
+`x = y` or `O.lt x y`; the least-upper-bound property of a strict total order uses the same partial
+order. Mathlib's results on linearly ordered fields apply to `O` after
 `letI := Classical.decRel O.lt; letI := linearOrderOfSTO O.lt` and
 `haveI : IsStrictOrderedRing F := O.isStrictOrderedRing`.
 
