@@ -61,13 +61,17 @@ private theorem recover (n : ℕ) (w : ℕ → ℕ → ℤ) (i j : ℕ) (le : j 
   omega
 
 /-- **A pooled survival score has one optimal interval inventory at fixed occupancies.**
-Fix nonnegative integer occupancy on dates one through $n$, with zero counts at both
-sentinels. Charge an arbitrary positive integer reward for a ticket surviving an entire
-inspection window, and add these rewards over all windows. A single inventory attains
-the minimum occupancy in each window and thus maximizes every such pooled reward.
-Any other nonnegative interval inventory with the same occupancies ties even one such
-pooled score exactly when its multiplicity at every valid start and end agrees. Only
-nonempty intervals within the observed dates count as ticket types.
+Let $n$ be a natural number and $d$ an integer function on the natural numbers with
+$d(i)\ge0$ for every $i$, $d(0)=0$ and $d(n+1)=0$. An inventory is an integer function $w$ on
+pairs of natural numbers, $w(i,j)$ counting the tickets active on dates $i+1$ through $j$; write
+$S_w(l,r)=\sum_{i<l}\sum_{j=r}^{n}w(i,j)$. Let $c$ be an integer function on pairs with
+$c(l,r)>0$ whenever $0\le l\le r\le n$, and put
+$\operatorname{score}(w)=\sum_{0\le l\le r\le n}c(l,r)\,S_w(l,r)$. Then, for this $c$, there is an
+inventory $w$ with $w(i,j)\ge0$ whenever $i<j\le n$ and $S_w(l,r)=\min_{l\le k\le r}d(k)$
+whenever $l\le r\le n$, such that every inventory $v$ with $v(i,j)\ge0$ whenever $i<j\le n$
+and $S_v(i,i)=d(i)$ for every $i\le n$ satisfies
+$\operatorname{score}(v)\le\operatorname{score}(w)$, with equality
+if and only if $v(i,j)=w(i,j)$ whenever $i<j\le n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan models finite-seed samplers. Uniqueness from a pooled
