@@ -7,14 +7,13 @@ and the Lean declarations its pages credit, in seconds rather than the hours of 
 It checks only what the change from REV to HEAD (or --head) touches, as `git diff -M --name-status` lists it, and,
 like graph_batch.math_issues, reports only what the change introduces: what the base already had is left out. It
 reads both commits from Git's objects alone, as data, and never checks one out or runs anything of it, so a trusted
-checkout of main can check a pull request's merge commit (docs/infra/website.md, Checking a pull request's pages). It
+checkout of main can check a pull request's merge commit. It
 never fetches a missing object either: it refuses a partial clone (`--filter=blob:none`) before reading anything, and
 exits 2, as it needs a clone that has the blobs of both commits; it runs git with lazy fetching off besides.
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
 `--files -` reads the list from standard input, one path a line.
 
-Errors are what the site's build (Blueprint Pages: `build the wiki` and `check the cards`) fails on or publishes
-broken, on what the change touches:
+Errors are what the site's build fails on or publishes broken, on what the change touches:
 
 - a changed page that Autoform's check of what the site may publish refuses (sync_wiki.published), which the site
   shows as typed, with no link or heading; a changed page that is a symbolic link or in a folder that is one;
@@ -68,9 +67,9 @@ all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
-graph-sync check does. Run it with a Python that has Autoform installed from autoform/ and the site's Markdown
-extensions (see blueprint-pages.yml).
+It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
+scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
+from autoform/ and those Markdown extensions (AutoformBot's locked environment has them).
 """
 
 from __future__ import annotations
@@ -112,7 +111,7 @@ IMPORTED = {
                   "blocks", "PART_HEADING", "masked_item", "ITEM_LABEL", "held_name", "LINKS", "LINKS_FILE",
                   "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
-    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "safe_math_markdown"),
+    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "module_parts", "safe_math_markdown", "source_folder"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
     "graph_folder": ("ROADMAP", "at", "laid_out", "rebase"),
     "autoform_cli.lean": ("index_project",),
@@ -816,7 +815,8 @@ class Scope:
 
 
 def in_libraries(path: str | None) -> bool:
-    return bool(path) and path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES and "/" in path
+    parts = wiki.module_parts(path) if path and path.endswith(".lean") else ()
+    return len(parts) > 1 and parts[0] in LIBRARIES
 
 
 def safe(path: str) -> bool:
@@ -1055,7 +1055,7 @@ class Check:
 
     def left_anchors(self, side: Side) -> dict[str, set[str]]:
         """By folder address, the anchors of the statements the move ledger moves or retires out of it, which
-        website/hooks/card_pages.py keeps on its page."""
+        the site keeps on its page."""
         if side.commit not in self._left:
             found: dict[str, set[str]] = {}
             try:
@@ -1598,7 +1598,8 @@ class Check:
             words = sorted({word.rsplit(".", 1)[-1] for name in unresolved
                             for word in re.findall(r":=\s*([\w.'«»]+)", "\n".join(
                                 after_lines[after[name][0]][after[name][1] - 1:after[name][1] + 2]))})
-            others = sorted(path for path in self.git.grep(self.head.commit, words, *LIBRARIES)
+            others = sorted(path for path in self.git.grep(self.head.commit, words,
+                                                           *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in heads) if words else []
             if others:
                 wider, wider_lines = index(self.head.commit, heads + others[:200])
@@ -1662,7 +1663,8 @@ class Check:
         if removed:
             # A name the change's files no longer declare may be declared in another file of the head.
             short = {name.rsplit(".", 1)[-1].strip("«»") for name in removed}
-            others = sorted(path for path in self.git.grep(self.head.commit, sorted(short), *LIBRARIES)
+            others = sorted(path for path in self.git.grep(self.head.commit, sorted(short),
+                                                           *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in {new for _, new in files})
             if others:
                 elsewhere, _ = index(self.head.commit, others[:200])
