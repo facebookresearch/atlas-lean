@@ -15,17 +15,19 @@ The effective bound applies to zeros with indices in this fixed set $S$. This st
 
 Its proof uses the inputs listed under Expansion.
 
+- [Prime number](../../primes-primality/prime-number.md)
+
 ## Expansion
 
 State the set $S$ of Section 3. For a given index, account for the finite search over possible parameters and the membership conditions. Apply Proposition 4 to bound the zero indices in $S$ for a nonzero, nondegenerate simple input, then check the finitely many indices up to the bound. Use Theorem 7 for positive lower density of the same set. The effective reduction for degenerate inputs is not part of this statement.
 
 - Define the iterated logarithm by $\log_1 x = \log x$ and $\log_k x = \max\{1, \log_{k-1}(\log x)\}$ for $k \ge 2$ and $x > 0$ (Luca, Ouaknine and Worrell, 2022, Section 3).
-- Define, for an integer $X \ge 1$, a representation of an integer $n \in [X, 2X]$ as a triple $(q, P, a)$ of a prime $q \in [\log_2 X, \sqrt{\log X}]$, a prime $P$ and an integer $a \in [\sqrt{\log X}/\log_3 X, 2\sqrt{\log X}/\log_3 X]$ with $n = Pq + a$, two representations $(q, P, a)$ and $(q', P', a')$ being called overlapping when $a + q = a' + q'$ or $a - q = a' - q'$ (Luca, Ouaknine and Worrell, 2022, Section 3).
+- Define, for an integer $X \ge 1$, a representation of an integer $n \in [X, 2X]$ as a triple $(q, P, a)$ of a [prime](../../primes-primality/prime-number.md) $q \in [\log_2 X, \sqrt{\log X}]$, a prime $P$ and an integer $a \in [\sqrt{\log X}/\log_3 X, 2\sqrt{\log X}/\log_3 X]$ with $n = Pq + a$, two representations $(q, P, a)$ and $(q', P', a')$ being called overlapping when $a + q = a' + q'$ or $a - q = a' - q'$ (Luca, Ouaknine and Worrell, 2022, Section 3).
 - Define $S$ as the union over integers $X \ge 1$ of the sets $S(X)$ of the integers $n \in [X, 2X]$ that have more than $\log_4 X$ representations, no two of them overlapping (Luca, Ouaknine and Worrell, 2022, Section 3).
 - Prove that a nondegenerate simple linear recurrence sequence $u$ with distinct characteristic roots $\alpha_1, \dots, \alpha_\ell$ satisfies $u_n = \sum_i C_i \alpha_i^n$ for constants $C_i$ in $K = \mathbb Q(\alpha_1, \dots, \alpha_\ell)$, which after multiplying $u$ by a suitable nonzero integer lie in the ring of integers of $K$ (stated without proof in Luca, Ouaknine and Worrell, 2022, proof of Proposition 4).
 - Prove that if $u_n = 0$ for some $n \in S(X)$ and $X$ exceeds a bound computable from $u$, then for every representation $(q, P, a)$ of $n$ some automorphism $\sigma$ of $K$ satisfies $\sum_i C_i \sigma(\alpha_i)^q \alpha_i^a = 0$ (Luca, Ouaknine and Worrell, 2022, proof of Proposition 4, Equations (3)–(6)).
 - Prove that for every automorphism $\sigma$ of $K$, every set of pairwise non-overlapping integer solutions $(q, a)$ of $\sum_i C_i \sigma(\alpha_i)^q \alpha_i^a = 0$ has at most $B$ elements, for a bound $B$ computable from $u$ (Luca, Ouaknine and Worrell, 2022, proof of Proposition 4, Cases (i)–(iii)).
-- Prove that $\sum 1/q \sim \log_3 X$ as $X \to \infty$, the sum running over the primes $q \in [\log_2 X, \sqrt{\log X}]$ (Luca, Ouaknine and Worrell, 2022, Proposition 6).
+- Prove that $\sum 1/q \sim \log_3 X$ as $X \to \infty$, the sum running over the [primes](../../primes-primality/prime-number.md) $q \in [\log_2 X, \sqrt{\log X}]$ (Luca, Ouaknine and Worrell, 2022, Proposition 6).
 
 ## Sources
 
