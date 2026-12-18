@@ -58,6 +58,7 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import MathlibExt.Combinatorics.Enumerative.Avoid3214123
+public import MathlibExt.Combinatorics.Enumerative.Avoid321Vincular2143MaxPosition
 public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
@@ -109,18 +110,6 @@ theorem_wanted card_avoid_321_3412_pos_zero_le (n : ℕ)
 
 /-! ### Revisit with the journal text: vincular `2143`,
 bijection partner classes -/
-
-/-- The vincular pattern `2143`: a classical `2143`
-occurrence at positions `i₁ < i₂ < i₃ < i₄` with
-`i₂ = i₁ + 1`, i.e. `σ(i₁ + 1) < σ(i₁) < σ(i₄) < σ(i₃)`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 1 (vincular
-pattern `2143`). -/
-def HasVincular2143 {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
-  ∃ i i' j k : Fin n, i'.val = i.val + 1 ∧ i' < j ∧ j < k ∧
-    σ i' < σ i ∧ σ i < σ k ∧ σ k < σ j
 
 /-- The identity permutation avoids the vincular pattern
 `2143`.
@@ -241,32 +230,6 @@ theorem_wanted card_avoid_321_vincular2143 (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasVincular2143 σ} =
       Nat.fib (2 * n - 1)
-
-/-- **Proposition 5**: with `a(n, k)` the number of
-`σ ∈ Sₙ(321, 2143)` (vincular `2143`) with `σ(k) = n`
-(1-based), `a(n, 1) = 1` for `n ≥ 1`, `a(n, n) = F_{2n-3}`
-for `n > 1`, `a(n, k) = a(n-1, k-1) + a(n-1, k)` for
-`1 < k < n`, and `g(x, t) = Σ_{n ≥ 1} Σ_{k=1}^n a(n, k) tᵏ xⁿ`
-satisfies
-`(1 - x - tx)(1 - 3tx + t²x²) g = tx(1 - tx)(1 - 2tx)`
-in `ℚ[t][[x]]`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 5. -/
-theorem_wanted avoid_321_vincular2143_max_position :
-    let a : ℕ → ℕ → ℕ := fun n k => Nat.card {σ : Equiv.Perm (Fin n) //
-      ¬ HasPattern σ pat321 ∧ ¬ HasVincular2143 σ ∧
-        ∃ j : Fin n, j.val + 1 = k ∧ (σ j).val + 1 = n}
-    let t : PowerSeries (Polynomial ℚ) := PowerSeries.C Polynomial.X
-    (∀ n : ℕ, 1 ≤ n → a n 1 = 1) ∧
-      (∀ n : ℕ, 1 < n → a n n = Nat.fib (2 * n - 3)) ∧
-      (∀ n k : ℕ, 1 < k → k < n → a n k = a (n - 1) (k - 1) + a (n - 1) k) ∧
-      (1 - PowerSeries.X - t * PowerSeries.X) *
-          (1 - 3 * t * PowerSeries.X + t ^ 2 * PowerSeries.X ^ 2) *
-          PowerSeries.mk (fun n => ∑ k ∈ Finset.Icc 1 n,
-            (a n k : Polynomial ℚ) * Polynomial.X ^ k) =
-        t * PowerSeries.X * (1 - t * PowerSeries.X) * (1 - 2 * t * PowerSeries.X)
 
 /-- **Proposition 6**: the block `n`-fountains (see
 `IsBlockFountainAbove`) are in bijection with
