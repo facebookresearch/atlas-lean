@@ -745,6 +745,150 @@ private theorem card_circularWithExcedances (n m : ℕ) :
   apply Fintype.card_of_subtype
   simp
 
+-- With the size of the block of the largest point fixed, the circular part may have no excedance.
+private abbrev FixedBlockCase (r n j m : ℕ) :=
+  BlockChoice n j × (Σ i : ↥(Finset.range (m + 1)),
+    CircularWithExcedances (j + 1) i × AssociatedWithExcedances r (n - j) (m - i.val))
+
+private abbrev LastBlockOfSize (r n j m : ℕ) :=
+  {σ : AssociatedWithExcedances r (n + 1) m // (orbitFinset σ.val (Fin.last n)).card = j + 1}
+
+private noncomputable def fixedJoin {r n j m : ℕ} (hj : r ≤ j) (c : FixedBlockCase r n j m) :
+    LastBlockOfSize r n j m := by
+  rcases c with ⟨t, i, p, q⟩
+  have hi : i.val ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp i.property)
+  refine ⟨⟨joinChoice t p.val q.val,
+    joinChoice_associated t hj p.val q.val p.property.1.2 q.property.1, ?_⟩, ?_⟩
+  · rw [joinChoice_excedances t p.val q.val, p.property.2, q.property.2]
+    omega
+  · change (orbitFinset (joinChoice t p.val q.val) (Fin.last n)).card = j + 1
+    rw [joinChoice_orbit t p.val q.val p.property.1.2, blockChoice_left_card]
+
+private theorem fixedJoin_injective {r n j m : ℕ} (hj : r ≤ j) :
+    Function.Injective (fixedJoin (r := r) (n := n) (j := j) (m := m) hj) := by
+  rintro ⟨t, i, p, q⟩ ⟨t', i', p', q'⟩ h
+  have hval : joinChoice t p.val q.val = joinChoice t' p'.val q'.val :=
+    congrArg (fun σ : LastBlockOfSize r n j m => σ.val.val) h
+  clear h
+  have ht : t = t' := Subtype.ext <|
+    joinChoice_label_injective t t' p.val q.val p'.val q'.val p.property.1.2 p'.property.1.2 hval
+  subst t'
+  have hprod := joinChoice_injective t p.val p'.val q.val q'.val hval
+  have hp : p.val = p'.val := congrArg Prod.fst hprod
+  have hq : q.val = q'.val := congrArg Prod.snd hprod
+  have hi : i = i' := Subtype.ext <|
+    p.property.2.symm.trans ((congrArg (excedanceCount (j + 1)) hp).trans p'.property.2)
+  subst i'
+  have hp' : p = p' := Subtype.ext hp
+  have hq' : q = q' := Subtype.ext hq
+  subst p' q'
+  rfl
+
+private theorem fixedJoin_surjective {r n j m : ℕ} (hj : r ≤ j) :
+    Function.Surjective (fixedJoin (r := r) (n := n) (j := j) (m := m) hj) := by
+  rintro ⟨⟨σ, hσ, hm⟩, hcard⟩
+  let t₀ := blockLabel σ
+  let s := markedBlock t₀
+  have hs : s = orbitFinset σ (Fin.last n) := markedBlock_label σ
+  have ht₀ : t₀.card = j := by
+    have h := markedBlock_card t₀
+    change s.card = t₀.card + 1 at h
+    rw [hs, hcard] at h
+    omega
+  let t : BlockChoice n j := ⟨t₀, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ht₀⟩⟩
+  have ha : s.card = j + 1 := by rw [markedBlock_card, ht₀]
+  have hb : sᶜ.card = n - j := by rw [markedBlock_compl_card, ht₀]
+  have hpres (x : Fin (n + 1)) : σ x ∈ s ↔ x ∈ s := by
+    rw [hs, mem_orbitFinset, mem_orbitFinset, sameCycle_apply_right]
+  let p := restrictBlock s ha σ hpres
+  let q := restrictBlock sᶜ hb σ (fun x =>
+    by simpa only [Finset.mem_compl] using not_congr (hpres x))
+  have hjoin : joinChoice t p q = σ := spliceBlocks_restrictBlock s ha hb σ hpres
+  have hp : ∀ x y, p.SameCycle x y := by
+    apply (spliceBlocks_orbit_eq_iff s ha hb p q (last_mem_markedBlock t₀)).mp
+    change orbitFinset (joinChoice t p q) (Fin.last n) = s
+    exact hjoin.symm ▸ hs.symm
+  have hq : IsRAssociatedCyclePerm r (n - j) q := by
+    apply ((spliceBlocks_associated_iff s ha hb p q).mp ?_).2
+    change IsRAssociatedCyclePerm r (n + 1) (joinChoice t p q)
+    exact hjoin.symm ▸ hσ
+  have he : excedanceCount (j + 1) p + excedanceCount (n - j) q = m := by
+    rw [← spliceBlocks_excedances s ha hb p q]
+    change excedanceCount (n + 1) (joinChoice t p q) = m
+    rwa [hjoin]
+  let i : ↥(Finset.range (m + 1)) :=
+    ⟨excedanceCount (j + 1) p, Finset.mem_range.mpr (by omega)⟩
+  have hqe : excedanceCount (n - j) q = m - i.val := by
+    change _ = m - excedanceCount (j + 1) p
+    omega
+  refine ⟨⟨t, i, ⟨p, ⟨Nat.succ_pos _, hp⟩, rfl⟩, ⟨q, hq, hqe⟩⟩, ?_⟩
+  exact Subtype.ext (Subtype.ext hjoin)
+
+/-- **Permutations whose largest point lies in a cycle of a given length.** For natural numbers
+$r \le j$, $n$ and $m$, the number of permutations $\sigma$ of $\{0, \dots, n\}$ all of whose
+cycles, fixed points counted as cycles of length one, have length greater than $r$, that have
+exactly $m$ excedances, and whose cycle through the largest point $n$ has exactly $j + 1$ points,
+is $\binom{n}{j} \sum_{i=0}^{m} C_{j+1,i} A^r_{n-j,m-i}$, where $C$ denotes the circular Eulerian
+numbers and $A^r$ the $r$-associated Stirling Eulerian numbers: the other $j$ points of that cycle
+can be any $j$ of the points $0, \dots, n - 1$, the cycle is order-isomorphic to a circular
+permutation of $j + 1$ points, and the remaining $n - j$ points carry an $r$-associated
+permutation, excedances adding up.
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, proofs of Theorems 30 and 31 (the cycle containing the largest point). -/
+theorem card_rAssociated_lastCycle_card (r n j m : ℕ) (hj : r ≤ j) :
+    ((Finset.univ.filter (IsRAssociatedCyclePerm r (n + 1))).filter (fun σ =>
+        excedanceCount (n + 1) σ = m ∧
+          (Finset.univ.filter fun x => σ.SameCycle (Fin.last n) x).card = j + 1)).card =
+      n.choose j * ∑ i ∈ Finset.range (m + 1),
+        circularEulerian (j + 1) i * rAssociatedStirlingEulerian r (n - j) (m - i) := by
+  classical
+  have horb (σ : Perm (Fin (n + 1))) :
+      (Finset.univ.filter fun x => σ.SameCycle (Fin.last n) x) = orbitFinset σ (Fin.last n) := by
+    ext x
+    simp [mem_orbitFinset]
+  let e : FixedBlockCase r n j m ≃ LastBlockOfSize r n j m :=
+    Equiv.ofBijective (fixedJoin hj) ⟨fixedJoin_injective hj, fixedJoin_surjective hj⟩
+  have hcard : Fintype.card (LastBlockOfSize r n j m) =
+      ((Finset.univ.filter (IsRAssociatedCyclePerm r (n + 1))).filter (fun σ =>
+        excedanceCount (n + 1) σ = m ∧
+          (Finset.univ.filter fun x => σ.SameCycle (Fin.last n) x).card = j + 1)).card := by
+    rw [← Finset.card_univ]
+    refine Finset.card_bij (fun σ _ => σ.val.val) ?_ ?_ ?_
+    · intro σ _
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨σ.val.property.1, σ.val.property.2, (horb _).symm ▸ σ.property⟩
+    · intro a _ b _ h
+      exact Subtype.ext (Subtype.ext h)
+    · intro σ hσ
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hσ
+      exact ⟨⟨⟨σ, hσ.1, hσ.2.1⟩, (horb σ) ▸ hσ.2.2⟩, Finset.mem_univ _, rfl⟩
+  rw [← hcard, ← Fintype.card_congr e]
+  simp only [FixedBlockCase, Fintype.card_prod, Fintype.card_sigma, BlockChoice,
+    Fintype.card_coe, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin,
+    card_circularWithExcedances, card_associatedWithExcedances]
+  rw [Finset.sum_coe_sort (Finset.range (m + 1)) (fun i =>
+    circularEulerian (j + 1) i * rAssociatedStirlingEulerian r (n - j) (m - i))]
+
+/-- **Orbit-size characterization of $r$-associated cycle permutations.** A permutation
+$\sigma$ of $\{0, \dots, n-1\}$ has all its cycles, fixed points counted as cycles of length one,
+of length greater than $r$ if and only if every point lies in a cycle with more than $r$ points.
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, Section 5 (cycle lengths of $r$-associated permutations). -/
+theorem isRAssociatedCyclePerm_iff_card_sameCycle (r n : ℕ) (σ : Perm (Fin n)) :
+    IsRAssociatedCyclePerm r n σ ↔
+      ∀ x, r < (Finset.univ.filter fun y => σ.SameCycle x y).card := by
+  classical
+  rw [associated_iff_orbitFinset]
+  refine forall_congr' fun x => ?_
+  have h : (Finset.univ.filter fun y => σ.SameCycle x y) = orbitFinset σ x := by
+    ext y
+    simp [mem_orbitFinset]
+  rw [h]
+
 end
 
 /-- **Convolution recurrence for the $r$-associated Stirling Eulerian numbers.** For natural
