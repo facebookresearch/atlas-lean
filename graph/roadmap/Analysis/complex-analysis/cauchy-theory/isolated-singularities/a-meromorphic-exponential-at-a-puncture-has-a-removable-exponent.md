@@ -5,7 +5,7 @@ Let $p\in\mathbb C$, $r>0$, and let $g$ be a single-valued holomorphic function 
 ## Depends on
 
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): the exponent is defined and holomorphic on the entire punctured disc, not just on a slit disc.
-- [Meromorphic functions in the unit disc](../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphicity at the missing point permits a holomorphic extension or a pole.
+- [Isolated singularity, removable singularity, pole and essential singularity](isolated-singularity-and-its-types.md): the removable singularities and poles of the statement; being meromorphic at $p$ means that the singularity at $p$ is removable or a pole.
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): use the complex exponential.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): remove the center of an open complex disc of positive radius.
 
