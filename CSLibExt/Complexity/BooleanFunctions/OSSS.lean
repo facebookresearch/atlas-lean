@@ -304,8 +304,8 @@ lemma infl_cond (ν : E → Bool → ℝ) (e : E) (h : ConfigSpace E → ℝ) (i
   unfold infl
   exact expect_cond ν e _
 
-lemma infl_condMean_self (ν : E → Bool → ℝ) (e : E) (g : ConfigSpace E → ℝ) :
-    infl ν (condMean ν e g) e = 0 := by
+lemma infl_condMean_self' (μ ν : E → Bool → ℝ) (e : E) (g : ConfigSpace E → ℝ) :
+    infl μ (condMean ν e g) e = 0 := by
   unfold infl
   have : (fun ω => |condMean ν e g (setOpen e ω) - condMean ν e g (setClosed e ω)|)
        = (fun _ => (0 : ℝ)) := by
@@ -313,6 +313,10 @@ lemma infl_condMean_self (ν : E → Bool → ℝ) (e : E) (g : ConfigSpace E �
     rw [condMean_setOpen, condMean_setClosed, sub_self, abs_zero]
   rw [this]
   unfold expect; simp
+
+lemma infl_condMean_self (ν : E → Bool → ℝ) (e : E) (g : ConfigSpace E → ℝ) :
+    infl ν (condMean ν e g) e = 0 :=
+  infl_condMean_self' ν ν e g
 
 /-- The configuration `ω` with coordinate `e` flipped.
 
@@ -365,6 +369,27 @@ omit [Fintype E] in
 lemma setClosed_flipAt (e : E) (ω : ConfigSpace E) : setClosed e (flipAt e ω) = setClosed e ω := by
   unfold setClosed flipAt; rw [Function.update_idem]
 
+lemma expect_cond_eq_of_indep {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E) (b : Bool)
+    (k : ConfigSpace E → ℝ)
+    (hk : ∀ ω, k (flipAt e ω) = k ω) :
+    expect (Function.update ν e (pt b)) k = expect ν k := by
+  rw [expect_cond ν e k]
+  have hflip : expect (Function.update ν e (pt false)) k = expect
+      (Function.update ν e (pt true)) k := by
+    have := expect_cond_indep_flip ν e false k hk
+    rw [this]; norm_num
+  have hflip2 : expect (Function.update ν e (pt true)) k = expect
+      (Function.update ν e (pt b)) k := by
+    cases b with
+    | true => rfl
+    | false => exact hflip.symm
+  rw [hflip, ← hflip2]
+  have hsum : ν e false + ν e true = 1 := hν.normalized e
+  have : ν e true * expect (Function.update ν e (pt true)) k
+       + ν e false * expect (Function.update ν e (pt true)) k
+       = (ν e true + ν e false) * expect (Function.update ν e (pt true)) k := by ring
+  rw [this, add_comm (ν e true) (ν e false), hsum, one_mul]
+
 lemma expect_condT_setOpen (ν : E → Bool → ℝ) (e : E) (h : ConfigSpace E → ℝ) :
     expect (Function.update ν e (pt true)) (fun ω => h (setOpen e ω))
       = expect (Function.update ν e (pt true)) h := by
@@ -376,18 +401,8 @@ lemma expect_condT_setOpen (ν : E → Bool → ℝ) (e : E) (h : ConfigSpace E 
 
 lemma expect_setOpen {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E) (h : ConfigSpace E → ℝ) :
     expect ν (fun ω => h (setOpen e ω)) = expect (Function.update ν e (pt true)) h := by
-  rw [expect_cond ν e (fun ω => h (setOpen e ω))]
-  have hflip : expect (Function.update ν e (pt false)) (fun ω => h (setOpen e ω))
-        = expect (Function.update ν e (pt true)) (fun ω => h (setOpen e ω)) := by
-    have h2 := expect_cond_indep_flip ν e false (fun ω => h (setOpen e ω))
-      (fun ω => by simp only [setOpen_flipAt])
-    rw [h2]; norm_num
-  rw [hflip, expect_condT_setOpen]
-  have hsum : ν e false + ν e true = 1 := hν.normalized e
-  have : ν e true * expect (Function.update ν e (pt true)) h
-       + ν e false * expect (Function.update ν e (pt true)) h
-       = (ν e true + ν e false) * expect (Function.update ν e (pt true)) h := by ring
-  rw [this, add_comm (ν e true) (ν e false), hsum, one_mul]
+  rw [← expect_cond_eq_of_indep hν e true (fun ω => h (setOpen e ω))
+      (fun ω => by simp only [setOpen_flipAt]), expect_condT_setOpen]
 
 lemma expect_condF_setClosed (ν : E → Bool → ℝ) (e : E) (h : ConfigSpace E → ℝ) :
     expect (Function.update ν e (pt false)) (fun ω => h (setClosed e ω))
@@ -400,18 +415,8 @@ lemma expect_condF_setClosed (ν : E → Bool → ℝ) (e : E) (h : ConfigSpace 
 
 lemma expect_setClosed {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E) (h : ConfigSpace E → ℝ) :
     expect ν (fun ω => h (setClosed e ω)) = expect (Function.update ν e (pt false)) h := by
-  rw [expect_cond ν e (fun ω => h (setClosed e ω))]
-  have hflip : expect (Function.update ν e (pt true)) (fun ω => h (setClosed e ω))
-        = expect (Function.update ν e (pt false)) (fun ω => h (setClosed e ω)) := by
-    have h2 := expect_cond_indep_flip ν e true (fun ω => h (setClosed e ω))
-      (fun ω => by simp only [setClosed_flipAt])
-    rw [h2]; norm_num
-  rw [hflip, expect_condF_setClosed]
-  have hsum : ν e false + ν e true = 1 := hν.normalized e
-  have : ν e true * expect (Function.update ν e (pt false)) h
-       + ν e false * expect (Function.update ν e (pt false)) h
-       = (ν e true + ν e false) * expect (Function.update ν e (pt false)) h := by ring
-  rw [this, add_comm (ν e true) (ν e false), hsum, one_mul]
+  rw [← expect_cond_eq_of_indep hν e false (fun ω => h (setClosed e ω))
+      (fun ω => by simp only [setClosed_flipAt]), expect_condF_setClosed]
 
 omit [Fintype E] in
 lemma setOpen_comm {e i : E} (h : i ≠ e) (ω : ConfigSpace E) :
@@ -473,27 +478,6 @@ lemma infl_condMean_le {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e i : 
   rw [hT, hF]
   exact step
 
-lemma expect_cond_eq_of_indep {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E) (b : Bool)
-    (k : ConfigSpace E → ℝ)
-    (hk : ∀ ω, k (flipAt e ω) = k ω) :
-    expect (Function.update ν e (pt b)) k = expect ν k := by
-  rw [expect_cond ν e k]
-  have hflip : expect (Function.update ν e (pt false)) k = expect
-      (Function.update ν e (pt true)) k := by
-    have := expect_cond_indep_flip ν e false k hk
-    rw [this]; norm_num
-  have hflip2 : expect (Function.update ν e (pt true)) k = expect
-      (Function.update ν e (pt b)) k := by
-    cases b with
-    | true => rfl
-    | false => exact hflip.symm
-  rw [hflip, ← hflip2]
-  have hsum : ν e false + ν e true = 1 := hν.normalized e
-  have : ν e true * expect (Function.update ν e (pt true)) k
-       + ν e false * expect (Function.update ν e (pt true)) k
-       = (ν e true + ν e false) * expect (Function.update ν e (pt true)) k := by ring
-  rw [this, add_comm (ν e true) (ν e false), hsum, one_mul]
-
 lemma expect_condMean {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E) (g : ConfigSpace E → ℝ) :
     expect ν (condMean ν e g) = expect ν g := by
   have h1 : expect ν (condMean ν e g)
@@ -512,65 +496,54 @@ lemma diff_flip (e : E) (g : ConfigSpace E → ℝ) (ω : ConfigSpace E) :
       = g (setOpen e ω) - g (setClosed e ω) := by
   rw [setOpen_flipAt, setClosed_flipAt]
 
+/-- After replacing the weight `ν e` by the point mass at `b`, the expectation of the
+  fluctuation `F * (g - condMean ν e g)` is `c` times the `ν`-expectation of
+  `F (ω^{e ↦ b}) * (g(ω^{e ↦ 1}) - g(ω^{e ↦ 0}))`, given that pointwise the fluctuation at
+  `ω^{e ↦ b}` is `c` times this integrand at `ω`. Requires `ν` to be a probability weight.
+  The coordinate type `E` is finite and has decidable equality. -/
+private lemma expect_cond_fluct {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E) (b : Bool)
+    (F g : ConfigSpace E → ℝ) (c : ℝ)
+    (hint : ∀ ω : ConfigSpace E,
+      F (Function.update ω e b) * (g (Function.update ω e b)
+        - condMean ν e g (Function.update ω e b))
+      = c * (F (Function.update ω e b) * (g (setOpen e ω) - g (setClosed e ω)))) :
+    expect (Function.update ν e (pt b)) (fun ω => F ω * (g ω - condMean ν e g ω))
+      = c * expect ν (fun ω =>
+          F (Function.update ω e b) * (g (setOpen e ω) - g (setClosed e ω))) := by
+  rw [expect_cond_forces ν e b (fun ω => F ω * (g ω - condMean ν e g ω)), funext hint,
+    expect_const_mul (Function.update ν e (pt b)) c
+      (fun ω => F (Function.update ω e b) * (g (setOpen e ω) - g (setClosed e ω)))]
+  congr 1
+  refine expect_cond_eq_of_indep hν e b _ (fun ω => ?_)
+  rw [diff_flip]
+  unfold flipAt
+  rw [Function.update_idem]
+
 lemma expect_fluct_condT {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E)
     (F g : ConfigSpace E → ℝ) :
     expect (Function.update ν e (pt true)) (fun ω => F ω * (g ω - condMean ν e g ω))
       = ν e false * expect ν (fun ω =>
           F (setOpen e ω) * (g (setOpen e ω) - g (setClosed e ω))) := by
-  rw [expect_cond_forces ν e true (fun ω => F ω * (g ω - condMean ν e g ω))]
-  have hint : ∀ ω : ConfigSpace E,
-      F (Function.update ω e true) * (g (Function.update ω e true)
-        - condMean ν e g (Function.update ω e true))
-      = ν e false * (F (setOpen e ω) * (g (setOpen e ω) - g (setClosed e ω))) := by
-    intro ω
-    have hO : Function.update ω e true = setOpen e ω := rfl
-    rw [hO]
-    have hcm : condMean ν e g (setOpen e ω) = condMean ν e g ω := condMean_setOpen ν e g ω
-    rw [hcm]
-    unfold condMean
-    have hsum : ν e false + ν e true = 1 := hν.normalized e
-    have hnt : ν e true = 1 - ν e false := by linarith
-    rw [hnt]; ring
-  have heq : (fun ω => F (Function.update ω e true) * (g (Function.update ω e true)
-        - condMean ν e g (Function.update ω e true)))
-      = (fun ω => ν e false * (F (setOpen e ω) * (g (setOpen e ω) - g (setClosed e ω)))) := by
-    funext ω; exact hint ω
-  rw [heq]
-  rw [expect_const_mul (Function.update ν e (pt true)) (ν e false)
-        (fun ω => F (setOpen e ω) * (g (setOpen e ω) - g (setClosed e ω)))]
-  congr 1
-  exact expect_cond_eq_of_indep hν e true _
-    (fun ω => by simp only [setOpen_flipAt, setClosed_flipAt])
+  refine expect_cond_fluct hν e true F g (ν e false) (fun ω => ?_)
+  have hO : Function.update ω e true = setOpen e ω := rfl
+  rw [hO, condMean_setOpen ν e g ω]
+  unfold condMean
+  have hsum : ν e false + ν e true = 1 := hν.normalized e
+  have hnt : ν e true = 1 - ν e false := by linarith
+  rw [hnt]; ring
 
 lemma expect_fluct_condF {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E)
     (F g : ConfigSpace E → ℝ) :
     expect (Function.update ν e (pt false)) (fun ω => F ω * (g ω - condMean ν e g ω))
       = (- ν e true) * expect ν (fun ω =>
           F (setClosed e ω) * (g (setOpen e ω) - g (setClosed e ω))) := by
-  rw [expect_cond_forces ν e false (fun ω => F ω * (g ω - condMean ν e g ω))]
-  have hint : ∀ ω : ConfigSpace E,
-      F (Function.update ω e false) * (g (Function.update ω e false)
-        - condMean ν e g (Function.update ω e false))
-      = (- ν e true) * (F (setClosed e ω) * (g (setOpen e ω) - g (setClosed e ω))) := by
-    intro ω
-    have hC : Function.update ω e false = setClosed e ω := rfl
-    rw [hC]
-    have hcm : condMean ν e g (setClosed e ω) = condMean ν e g ω := condMean_setClosed ν e g ω
-    rw [hcm]
-    unfold condMean
-    have hsum : ν e false + ν e true = 1 := hν.normalized e
-    have hnf : ν e false = 1 - ν e true := by linarith
-    rw [hnf]; ring
-  have heq : (fun ω => F (Function.update ω e false) * (g (Function.update ω e false)
-        - condMean ν e g (Function.update ω e false)))
-      = (fun ω => (- ν e true) * (F (setClosed e ω) * (g (setOpen e ω) - g (setClosed e ω)))) := by
-    funext ω; exact hint ω
-  rw [heq]
-  rw [expect_const_mul (Function.update ν e (pt false)) (- ν e true)
-        (fun ω => F (setClosed e ω) * (g (setOpen e ω) - g (setClosed e ω)))]
-  congr 1
-  exact expect_cond_eq_of_indep hν e false _
-    (fun ω => by simp only [setOpen_flipAt, setClosed_flipAt])
+  refine expect_cond_fluct hν e false F g (- ν e true) (fun ω => ?_)
+  have hC : Function.update ω e false = setClosed e ω := rfl
+  rw [hC, condMean_setClosed ν e g ω]
+  unfold condMean
+  have hsum : ν e false + ν e true = 1 := hν.normalized e
+  have hnf : ν e false = 1 - ν e true := by linarith
+  rw [hnf]; ring
 
 lemma expect_fluctuation {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E)
     (F g : ConfigSpace E → ℝ) :
@@ -752,16 +725,6 @@ lemma isProbWeight_cond {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e : E
     by_cases h : e' = e
     · subst h; rw [Function.update_self]; unfold pt; cases b <;> norm_num
     · rw [Function.update_of_ne h]; exact hν.normalized e'
-
-lemma infl_condMean_self' (μ ν : E → Bool → ℝ) (e : E) (g : ConfigSpace E → ℝ) :
-    infl μ (condMean ν e g) e = 0 := by
-  unfold infl
-  have : (fun ω => |condMean ν e g (setOpen e ω) - condMean ν e g (setClosed e ω)|)
-       = (fun _ => (0 : ℝ)) := by
-    funext ω
-    rw [condMean_setOpen, condMean_setClosed, sub_self, abs_zero]
-  rw [this]
-  unfold expect; simp
 
 lemma recombine_term {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (e i : E) (t f : DecisionTree E)
     (g : ConfigSpace E → ℝ) :

@@ -99,21 +99,14 @@ theorem dotProduct_fromBlocks_mulVec_eq_schur_of_interior_zero {m p : Type*} [Fi
 both terms of the split are nonnegative: the port term `φPᵀ K φP` and the source term
 `jIᵀ D⁻¹ jI`. -/
 theorem schur_dotProduct_nonneg_and_source_nonneg_of_posDef {m p : Type*} [Fintype m]
-    [Fintype p] [DecidableEq m] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
+    [Fintype p] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
     (D : Matrix p p ℝ) (hG : (fromBlocks A B Bᵀ D).PosDef) (φP : m → ℝ) (jI : p → ℝ) :
     0 ≤ φP ⬝ᵥ ((SchurStrictPositivity.schurComplement A B D) *ᵥ φP) ∧ 0 ≤ jI ⬝ᵥ (D⁻¹ *ᵥ jI) := by
   have hDpd : D.PosDef := SchurStrictPositivity.interior_posDef hG
   have hInv : Invertible D := hDpd.isUnit.invertible
-  have hGsymm : (fromBlocks A B Bᵀ D).IsSymm := by
-    have hH : (fromBlocks A B Bᵀ D)ᴴ = (fromBlocks A B Bᵀ D) := hG.isHermitian
-    show (fromBlocks A B Bᵀ D)ᵀ = (fromBlocks A B Bᵀ D)
-    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
-    exact hH
-  have hDD : ∀ v : p → ℝ, D *ᵥ (D⁻¹ *ᵥ v) = v := fun v => by
-    rw [Matrix.mulVec_mulVec, Matrix.mul_inv_of_invertible, Matrix.one_mulVec]
+  have hGsymm : (fromBlocks A B Bᵀ D).IsSymm := hG.isHermitian.isSymm
   refine ⟨?_, ?_⟩
-  · have hI0 : Bᵀ *ᵥ φP + D *ᵥ (D⁻¹ *ᵥ (-(Bᵀ *ᵥ φP))) = 0 := by
-      rw [hDD, add_neg_cancel]
+  · have hI0 : Bᵀ *ᵥ φP + D *ᵥ (D⁻¹ *ᵥ (-(Bᵀ *ᵥ φP))) = 0 := by simp
     have hid := dotProduct_fromBlocks_mulVec_eq_schur_of_interior_zero A B D hGsymm φP _
       hI0
     rw [← hid]
@@ -126,7 +119,7 @@ theorem schur_dotProduct_nonneg_and_source_nonneg_of_posDef {m p : Type*} [Finty
 interior injection `jI = Bᵀ φP + D φI` is nonzero, then `φᵀ G φ ≠ φPᵀ K φP`: the source term is
 strictly positive and cannot be dropped. -/
 theorem dotProduct_fromBlocks_mulVec_ne_schur_of_source_ne_zero {m p : Type*} [Fintype m]
-    [Fintype p] [DecidableEq m] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
+    [Fintype p] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
     (D : Matrix p p ℝ) (hG : (fromBlocks A B Bᵀ D).PosDef) (φP : m → ℝ) (φI : p → ℝ)
     (hj : Bᵀ *ᵥ φP + D *ᵥ φI ≠ 0) :
     (φP ⊕ᵥ φI) ⬝ᵥ (fromBlocks A B Bᵀ D *ᵥ (φP ⊕ᵥ φI)) ≠
@@ -134,11 +127,7 @@ theorem dotProduct_fromBlocks_mulVec_ne_schur_of_source_ne_zero {m p : Type*} [F
   unfold SchurStrictPositivity.schurComplement
   have hDpd : D.PosDef := SchurStrictPositivity.interior_posDef hG
   have hInv : Invertible D := hDpd.isUnit.invertible
-  have hGsymm : (fromBlocks A B Bᵀ D).IsSymm := by
-    have hH : (fromBlocks A B Bᵀ D)ᴴ = (fromBlocks A B Bᵀ D) := hG.isHermitian
-    show (fromBlocks A B Bᵀ D)ᵀ = (fromBlocks A B Bᵀ D)
-    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
-    exact hH
+  have hGsymm : (fromBlocks A B Bᵀ D).IsSymm := hG.isHermitian.isSymm
   have hid := dotProduct_fromBlocks_mulVec_eq_schur_add_source_of_interior A B D hGsymm φP φI
     (Bᵀ *ᵥ φP + D *ᵥ φI) rfl
   have hpos : 0 < (Bᵀ *ᵥ φP + D *ᵥ φI) ⬝ᵥ (D⁻¹ *ᵥ (Bᵀ *ᵥ φP + D *ᵥ φI)) := by

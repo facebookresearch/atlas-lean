@@ -132,29 +132,19 @@ private theorem fiber_mass_sum {n : ℕ} (π : Fin n → ℝ) (k : Fin n) (u : F
   rw [restWeight_update π u k false]
   ring
 
+/-- If `w k = b'`, then updating `w` at `k` to `b` and then to `b'` gives back `w`. -/
+private theorem update_update_of_eq {n : ℕ} (w : Fin n → Bool) (k : Fin n) (b b' : Bool)
+    (h : w k = b') :
+    Function.update (Function.update w k b) k b' = w :=
+  (Function.update_idem b b' w).trans (Function.update_eq_self_iff.mpr h.symm)
+
 /-- Flipping coordinate `k` exchanges the `false`-fiber with the `true`-fiber. -/
 private def fiberEquiv {n : ℕ} (k : Fin n) :
     { w : Fin n → Bool // w k = false } ≃ { u : Fin n → Bool // u k = true } where
   toFun w := ⟨Function.update w.val k true, Function.update_self k true w.val⟩
   invFun u := ⟨Function.update u.val k false, Function.update_self k false u.val⟩
-  left_inv w := by
-    simp only
-    have h1 : Function.update (Function.update w.val k true) k false
-        = Function.update w.val k false :=
-      Function.update_idem true false w.val
-    have h2 : Function.update w.val k false = w.val := by
-      rw [Function.update_eq_self_iff]
-      exact w.property.symm
-    simp [h1, h2]
-  right_inv u := by
-    simp only
-    have h1 : Function.update (Function.update u.val k false) k true
-        = Function.update u.val k true :=
-      Function.update_idem false true u.val
-    have h2 : Function.update u.val k true = u.val := by
-      rw [Function.update_eq_self_iff]
-      exact u.property.symm
-    simp [h1, h2]
+  left_inv w := Subtype.ext (update_update_of_eq w.val k true false w.property)
+  right_inv u := Subtype.ext (update_update_of_eq u.val k false true u.property)
 
 /-- Reindex a sum over the `false`-fiber as a sum over the `true`-fiber. -/
 private theorem sum_false_eq_sum_true_update {n : ℕ} (k : Fin n) (f : (Fin n → Bool) → ℝ) :
@@ -175,16 +165,8 @@ private theorem sum_false_eq_sum_true_update {n : ℕ} (k : Fin n) (f : (Fin n �
     (fun u : { u : Fin n → Bool // u k = true } => f (Function.update u.val k false))
   have hcongr : ∀ w : { w : Fin n → Bool // w k = false },
       (fun u : { u : Fin n → Bool // u k = true } => f (Function.update u.val k false))
-        (fiberEquiv k w) = f w.val := by
-    intro w
-    change f (Function.update (Function.update w.val k true) k false) = f w.val
-    have h1 : Function.update (Function.update w.val k true) k false
-        = Function.update w.val k false :=
-      Function.update_idem true false w.val
-    have h2 : Function.update w.val k false = w.val := by
-      rw [Function.update_eq_self_iff]
-      exact w.property.symm
-    rw [h1, h2]
+        (fiberEquiv k w) = f w.val := fun w =>
+    congrArg (fun x => f x.val) ((fiberEquiv k).left_inv w)
   simp_rw [hcongr] at hcomp
   exact hcomp
 
@@ -220,7 +202,7 @@ private theorem expect_total_eq_fiber {n : ℕ} (Y : Fin n → (Fin n → Bool) 
   have e1 : Function.update u k true = u :=
     Function.update_eq_self_iff.mpr huk.symm
   have e2 : Function.update (Function.update u k false) k true = u :=
-    (Function.update_idem false true u).trans e1
+    update_update_of_eq u k false true huk
   have e3 : Function.update (Function.update u k false) k false
       = Function.update u k false :=
     Function.update_idem false false u
