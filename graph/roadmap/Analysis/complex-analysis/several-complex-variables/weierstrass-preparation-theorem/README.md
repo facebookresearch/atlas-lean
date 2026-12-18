@@ -10,3 +10,7 @@
 - [Is Weierstrass Polynomial](is-weierstrass-polynomial.md)
 - [Weierstrass preparation theorem, existence](exists-weierstrass-preparation.md)
 - [Weierstrass preparation theorem, uniqueness](weierstrass-preparation-unique.md)
+
+## Choice of the distinguished axis
+
+- [Near-identity linear coordinates realize the order of a germ on an axis](near-identity-linear-coordinates-realize-the-order-of-a-germ-on-an-axis.md)
