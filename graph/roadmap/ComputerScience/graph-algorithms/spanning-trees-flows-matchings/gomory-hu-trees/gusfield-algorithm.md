@@ -9,6 +9,8 @@ Invariant: for every processed $s$, the tree side of $s\,p(s)$ is a minimum $s$-
 ## Depends on
 
 - [Gomory-Hu trees](gomory-hu-tree.md)
+- [Is Symmetric Set Function iff](is-symmetric-set-function-iff.md), for symmetric set functions
+- [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 
