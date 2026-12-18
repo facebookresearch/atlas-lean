@@ -133,11 +133,12 @@ open EqualCardinalityPartition (positive positive_frames decodeNat_pos_iff decod
 -- The frame of an integer, from the bits of its positive and of its negative part.
 private def pairFrame (q : List Bool × List Bool) : List Bool := delimit (delimit q.1 ++ q.2)
 
--- The integer a pair of bit strings stands for.
+-- The pair of natural numbers that the two parts decode to.
 private def decodePair (q : List Bool × List Bool) : ℕ × ℕ := (decodeNat q.1, decodeNat q.2)
 
 -- Copy both parts of a payload `delimit A ++ B`, without framing. The state `some false` expects
--- a marker bit of the frame of `A`, `some true` a bit of `A`, and `none` copies `B`.
+-- a marker bit of the frame of `A`, `some true` a bit of `A`, and `none` copies `B`. This is the
+-- map `StreamScan.field true true`, whose step function is private; `frameMap` takes the step.
 private def joinStep : Option Bool → Bool → Option Bool × List Bool
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, [b])
