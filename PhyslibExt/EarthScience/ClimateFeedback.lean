@@ -126,6 +126,28 @@ theorem two_box_equilibrium {F lam gam Ts Td : ℝ} (hlam : 0 < lam) (hgam : 0 <
     rw [hTeq, hTs]
   exact ⟨hTs, hTd⟩
 
+/-- Anomaly energy within a set: for `Cs, Cd > 0` and any set `S`, if `xs, xd` satisfy
+the anomaly ODEs `Cs*xs' = -lam*xs - gam*(xs - xd)` and `Cd*xd' = gam*(xs - xd)` at `s`
+with derivatives within `S`, then `E(t) = (Cs*xs^2 + Cd*xd^2)/2` has derivative
+`-lam*xs^2 - gam*(xs - xd)^2` within `S` at `s`. -/
+private lemma anomaly_energy_hasDerivWithinAt {Cs Cd lam gam : ℝ} (hCs : 0 < Cs)
+    (hCd : 0 < Cd) (xs xd : ℝ → ℝ) (S : Set ℝ) (s : ℝ)
+    (hxs : HasDerivWithinAt xs ((-lam * xs s - gam * (xs s - xd s)) / Cs) S s)
+    (hxd : HasDerivWithinAt xd ((gam * (xs s - xd s)) / Cd) S s) :
+    HasDerivWithinAt (fun t => (Cs * (xs t) ^ 2 + Cd * (xd t) ^ 2) / 2)
+      (-lam * (xs s) ^ 2 - gam * (xs s - xd s) ^ 2) S s := by
+  have hCs' : Cs ≠ 0 := ne_of_gt hCs
+  have hCd' : Cd ≠ 0 := ne_of_gt hCd
+  have hxs2 : HasDerivWithinAt (fun t : ℝ => (xs t) ^ 2)
+      (2 * xs s * ((-lam * xs s - gam * (xs s - xd s)) / Cs)) S s := by
+    simpa using hxs.fun_pow 2
+  have hxd2 : HasDerivWithinAt (fun t : ℝ => (xd t) ^ 2)
+      (2 * xd s * ((gam * (xs s - xd s)) / Cd)) S s := by
+    simpa using hxd.fun_pow 2
+  convert ((hxs2.const_mul Cs).fun_add (hxd2.const_mul Cd)).div_const 2 using 1
+  field_simp
+  ring
+
 /-- Anomaly energy: for `Cs, Cd > 0`, if `xs, xd` satisfy the anomaly ODEs
 `Cs*xs' = -lam*xs - gam*(xs - xd)` and `Cd*xd' = gam*(xs - xd)` at `t`,
 then `E(t) = (Cs*xs^2 + Cd*xd^2)/2` has derivative
@@ -136,27 +158,9 @@ theorem anomaly_energy_hasDerivAt {Cs Cd lam gam : ℝ} (hCs : 0 < Cs) (hCd : 0 
     (hxd : HasDerivAt xd ((gam * (xs t - xd t)) / Cd) t) :
     HasDerivAt (fun t => (Cs * (xs t) ^ 2 + Cd * (xd t) ^ 2) / 2)
       (-lam * (xs t) ^ 2 - gam * (xs t - xd t) ^ 2) t := by
-  have hCs' : Cs ≠ 0 := ne_of_gt hCs
-  have hCd' : Cd ≠ 0 := ne_of_gt hCd
-  have hxs2 : HasDerivAt (fun t : ℝ => (xs t) ^ 2)
-      (2 * xs t * (((-lam * xs t - gam * (xs t - xd t)) / Cs))) t := by
-    have h := hxs.fun_pow 2
-    simpa using h
-  have hxd2 : HasDerivAt (fun t : ℝ => (xd t) ^ 2)
-      (2 * xd t * (((gam * (xs t - xd t)) / Cd))) t := by
-    have h := hxd.fun_pow 2
-    simpa using h
-  have hE : HasDerivAt (fun t => (Cs * (xs t) ^ 2 + Cd * (xd t) ^ 2) / 2)
-      ((Cs * (2 * xs t * (((-lam * xs t - gam * (xs t - xd t)) / Cs)))
-        + Cd * (2 * xd t * (((gam * (xs t - xd t)) / Cd)))) / 2) t := by
-    have h1 := hxs2.const_mul Cs
-    have h2 := hxd2.const_mul Cd
-    have h3 := h1.fun_add h2
-    have h4 := h3.div_const 2
-    exact h4
-  convert hE using 1
-  field_simp
-  ring
+  exact hasDerivWithinAt_univ.mp
+    (anomaly_energy_hasDerivWithinAt hCs hCd xs xd Set.univ t
+      hxs.hasDerivWithinAt hxd.hasDerivWithinAt)
 
 /-- Anomaly-energy dissipation bound (algebraic, pointwise in the state):
 for `Cs, Cd, lam, gam > 0` and with `c = min (2*lam/(Cs + 2*Cd)) (gam/Cd)`,
@@ -221,17 +225,9 @@ theorem anomaly_energy_exp_bound {Cs Cd lam gam : ℝ} (hCs : 0 < Cs) (hCd : 0 <
       Real.exp (-(min (2 * lam / (Cs + 2 * Cd)) (gam / Cd)) * t) *
         ((Cs * (xs 0) ^ 2 + Cd * (xd 0) ^ 2) / 2) := by
   have hE : ∀ s, 0 ≤ s → HasDerivWithinAt (fun t => (Cs * (xs t) ^ 2 + Cd * (xd t) ^ 2) / 2)
-      (-lam * (xs s) ^ 2 - gam * (xs s - xd s) ^ 2) (Set.Ici 0) s := by
-    intro s hs
-    have hxs2 : HasDerivWithinAt (fun t : ℝ => (xs t) ^ 2)
-        (2 * xs s * ((-lam * xs s - gam * (xs s - xd s)) / Cs)) (Set.Ici 0) s := by
-      simpa using (hxs s hs).fun_pow 2
-    have hxd2 : HasDerivWithinAt (fun t : ℝ => (xd t) ^ 2)
-        (2 * xd s * ((gam * (xs s - xd s)) / Cd)) (Set.Ici 0) s := by
-      simpa using (hxd s hs).fun_pow 2
-    convert ((hxs2.const_mul Cs).fun_add (hxd2.const_mul Cd)).div_const 2 using 1
-    field_simp
-    ring
+      (-lam * (xs s) ^ 2 - gam * (xs s - xd s) ^ 2) (Set.Ici 0) s :=
+    fun s hs =>
+      anomaly_energy_hasDerivWithinAt hCs hCd xs xd (Set.Ici 0) s (hxs s hs) (hxd s hs)
   exact le_exp_mul_of_hasDerivWithinAt_Ici hE
     (fun s _ =>
       (anomaly_energy_dissipation_bound (xs := xs s) (xd := xd s) hCs hCd hlam hgam).2.trans_eq

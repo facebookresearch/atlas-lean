@@ -226,69 +226,51 @@ lemma connK_iff (m : ↥G.edgeFinset → ℕ) (S : Finset (Copy G m)) (a b : V) 
 
 lemma fiber_card (m : ↥G.edgeFinset → ℕ) (e : ↥G.edgeFinset) :
     #((univ : Finset (Copy G m)).filter (fun i : Copy G m => i.1 = e)) = m e := by
-  rw [show ((univ : Finset (Copy G m)).filter (fun i : Copy G m => i.1 = e))
-        = (univ : Finset (Fin (m e))).image (fun j => (⟨e, j⟩ : Copy G m)) from ?_]
-  · rw [Finset.card_image_of_injective, card_univ, Fintype.card_fin]
-    intro j₁ j₂ h; simpa using h
-  · ext i; simp only [mem_filter, mem_univ, true_and, mem_image]
-    exact ⟨fun he => he ▸ ⟨i.2, rfl⟩, fun ⟨j, hj⟩ => hj ▸ rfl⟩
+  rw [← sigmaFinsetEquivPi_apply_card]
+  simp [sigmaFinsetEquivPi]
+
+/-- For a simple graph `G` on a finite vertex type with decidable equality and decidable
+adjacency, natural-number edge multiplicities `m`, and a finset `S` of copies in `Copy G m`,
+the profile of `S` at each edge `e` equals the cardinality of `sigmaFinsetEquivPi S e`. -/
+private lemma profileFlux_eq_card_sigmaFinsetEquivPi (m : ↥G.edgeFinset → ℕ)
+    (S : Finset (Copy G m)) : profileFlux G m S = fun e => #(sigmaFinsetEquivPi S e) := by
+  funext e; rw [sigmaFinsetEquivPi_apply_card]; rfl
 
 lemma profileFlux_le (m : ↥G.edgeFinset → ℕ) (S : Finset (Copy G m)) :
     profileFlux G m S ≤ m := by
-  intro e; unfold profileFlux; rw [← fiber_card G m e]
-  exact Finset.card_le_card (fun i hi => by
-    simp only [mem_filter, mem_univ, true_and] at hi ⊢; exact hi.2)
+  intro e
+  rw [profileFlux_eq_card_sigmaFinsetEquivPi]
+  simpa using card_le_univ (sigmaFinsetEquivPi S e)
 
 lemma profileFlux_compl (m : ↥G.edgeFinset → ℕ) (S : Finset (Copy G m)) :
     profileFlux G m (univ \ S) = fun e => m e - profileFlux G m S e := by
   funext e
-  unfold profileFlux
-  rw [← fiber_card G m e]
-  have hsub : (S.filter (fun i : Copy G m => i.1 = e))
-      ⊆ (univ.filter (fun i : Copy G m => i.1 = e)) := by
-    intro i hi; simp only [mem_filter, mem_univ, true_and] at hi ⊢; exact hi.2
-  rw [show ((univ \ S).filter (fun i : Copy G m => i.1 = e))
-        = (univ.filter (fun i : Copy G m => i.1 = e)) \ (S.filter (fun i : Copy G m => i.1 = e))
-      from by ext i; simp only [mem_filter, mem_sdiff, mem_univ, true_and]; tauto,
-    Finset.card_sdiff_of_subset hsub, fiber_card]
+  simp [profileFlux_eq_card_sigmaFinsetEquivPi, sigmaFinsetEquivPi, filter_not, card_univ_sdiff]
 
 lemma fin_filter_lt_card (n k : ℕ) (h : k ≤ n) :
     #((univ : Finset (Fin n)).filter (fun j => j.val < k)) = k := by
-  rw [show ((univ : Finset (Fin n)).filter (fun j => j.val < k))
-        = (univ : Finset (Fin k)).image (fun j => (⟨j.val, by omega⟩ : Fin n)) from ?_]
-  · rw [Finset.card_image_of_injective, card_univ, Fintype.card_fin]
-    intro a b hab; ext; simpa using hab
-  · ext j; simp only [mem_filter, mem_univ, true_and, mem_image]
-    exact ⟨fun hj => ⟨⟨j.val, hj⟩, by ext; rfl⟩, fun ⟨a, ha⟩ => ha ▸ a.2⟩
+  rw [Fin.card_filter_val_lt, min_eq_right h]
 
 lemma profileFlux_surj (m : ↥G.edgeFinset → ℕ) (K : ↥G.edgeFinset → ℕ) (hK : K ≤ m) :
     profileFlux G m (univ.filter (fun i : Copy G m => i.2.val < K i.1)) = K := by
+  rw [profileFlux_eq_card_sigmaFinsetEquivPi]
   funext e
-  unfold profileFlux
-  rw [show (univ.filter (fun i : Copy G m => i.2.val < K i.1)).filter (fun i : Copy G m => i.1 = e)
-        = ((univ : Finset (Fin (m e))).filter (fun j => j.val < K e)).image
-            (fun j => (⟨e, j⟩ : Copy G m)) from ?_]
-  · rw [Finset.card_image_of_injective _ (by intro j₁ j₂ h; simpa using h)]
-    exact fin_filter_lt_card (m e) (K e) (hK e)
-  · ext i
-    simp only [mem_filter, mem_univ, true_and, mem_image]
-    exact ⟨fun ⟨hlt, he⟩ => he ▸ ⟨i.2, hlt, rfl⟩, fun ⟨j, hj, he⟩ => he ▸ ⟨hj, rfl⟩⟩
+  simpa [sigmaFinsetEquivPi] using fin_filter_lt_card (m e) (K e) (hK e)
 
 lemma preimage_count (m : ↥G.edgeFinset → ℕ) (K : ↥G.edgeFinset → ℕ) :
     #(univ.filter (fun S : Finset (Copy G m) => profileFlux G m S = K))
       = ∏ e : ↥G.edgeFinset, (m e).choose (K e) := by
-  have hprof : ∀ S : Finset (Copy G m), profileFlux G m S = fun e => #(sigmaFinsetEquivPi S e) := by
-    intro S; funext e; rw [sigmaFinsetEquivPi_apply_card]; rfl
   have hbij : #(univ.filter (fun S : Finset (Copy G m) => profileFlux G m S = K))
       = #(univ.filter (fun f : Π e : ↥G.edgeFinset, Finset (Fin (m e)) =>
           (fun e => #(f e)) = K)) := by
     apply Finset.card_bij (fun S _ => sigmaFinsetEquivPi S)
-    · intro S hS; simp only [mem_filter, mem_univ, true_and] at hS ⊢; rw [← hS, hprof]
+    · intro S hS; simp only [mem_filter, mem_univ, true_and] at hS ⊢
+      rw [← hS, profileFlux_eq_card_sigmaFinsetEquivPi]
     · intro S₁ _ S₂ _ h; exact sigmaFinsetEquivPi.injective h
     · intro f hf
       refine ⟨sigmaFinsetEquivPi.symm f, ?_, by rw [Equiv.apply_symm_apply]⟩
       simp only [mem_filter, mem_univ, true_and] at hf ⊢
-      rw [hprof, Equiv.apply_symm_apply]; exact hf
+      rw [profileFlux_eq_card_sigmaFinsetEquivPi, Equiv.apply_symm_apply]; exact hf
   rw [hbij, pi_card_profile_count]
   exact Finset.prod_congr rfl (fun e _ => by rw [Fintype.card_fin])
 
@@ -399,14 +381,9 @@ lemma sourcePair_superposition_bridge_connK (β : ℝ) (J : Sym2 V → ℝ) (A B
             * (if RandomCurrent.sources (endsM G m) (univ \ S) = B then 1 else 0)
             * (if RandomCurrent.connK (endsM G m) univ u v then 1 else 0))
         * weight G β J (ofEdgeFun G m) := by
-  classical
-  rw [show (if RandomCurrent.connK (endsM G m) univ u v then (1 : ℝ) else 0)
-        = (if CurrentConnected G (ofEdgeFun G m) u v then (1 : ℝ) else 0) from by
-    by_cases h : CurrentConnected G (ofEdgeFun G m) u v <;> simp [connK_univ_iff, h]]
-  by_cases hC : CurrentConnected G (ofEdgeFun G m) u v
-  · simp only [hC, ite_true, mul_one]
-    exact sourcePair_superposition_bridge G β J A B m
-  · simp only [hC, ite_false, mul_zero, Finset.sum_const_zero, zero_mul]
+  rw [← Finset.sum_mul, ← Finset.sum_mul, sourcePair_superposition_bridge G β J A B m,
+    connK_univ_iff]
+  ring
 
 open Classical in
 lemma sourcePair_superposition_bridge_disconn (β : ℝ) (J : Sym2 V → ℝ) (A B : Finset V)
@@ -421,14 +398,9 @@ lemma sourcePair_superposition_bridge_disconn (β : ℝ) (J : Sym2 V → ℝ) (A
             * (if RandomCurrent.sources (endsM G m) (univ \ S) = B then 1 else 0)
             * (if ¬ RandomCurrent.connK (endsM G m) univ u v then 1 else 0))
         * weight G β J (ofEdgeFun G m) := by
-  classical
-  rw [show (if ¬ RandomCurrent.connK (endsM G m) univ u v then (1 : ℝ) else 0)
-        = (if ¬ CurrentConnected G (ofEdgeFun G m) u v then (1 : ℝ) else 0) from by
-    by_cases h : CurrentConnected G (ofEdgeFun G m) u v <;> simp [connK_univ_iff, h]]
-  by_cases hC : CurrentConnected G (ofEdgeFun G m) u v
-  · simp only [hC, not_true_eq_false, ite_false, mul_zero, Finset.sum_const_zero, zero_mul]
-  · simp only [hC, not_false_eq_true, ite_true, mul_one]
-    exact sourcePair_superposition_bridge G β J A B m
+  rw [← Finset.sum_mul, ← Finset.sum_mul, sourcePair_superposition_bridge G β J A B m,
+    connK_univ_iff]
+  ring
 
 /-! ## D. Disconnection sums -/
 

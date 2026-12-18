@@ -109,18 +109,17 @@ theorem infiniteSlopeDrivingStress_eq {A gamma z beta : ℝ} (hA : 0 < A) :
   unfold infiniteSlopeSlabVolume infiniteSlopeDrivingStress
   field_simp
 
+/-- On a genuine slope `0 < beta < π / 2`, the cosine of the slope angle is positive. -/
+private lemma cos_pos_of_slope {beta : ℝ} (hbeta0 : 0 < beta) (hbeta : beta < Real.pi / 2) :
+    0 < Real.cos beta :=
+  Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hbeta⟩
+
 /-- On a genuine slope, driving stress is normal stress times `tan beta`. -/
 theorem infiniteSlopeDriving_eq_normal_mul_tan {gamma z beta : ℝ}
     (hbeta0 : 0 < beta) (hbeta : beta < Real.pi / 2) :
     infiniteSlopeDrivingStress gamma z beta
       = infiniteSlopeNormalStress gamma z beta * Real.tan beta := by
-  have hcos : Real.cos beta ≠ 0 := by
-    have hmem : beta ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-      constructor
-      · have hpi : 0 < Real.pi := Real.pi_pos
-        linarith
-      · exact hbeta
-    exact (Real.cos_pos_of_mem_Ioo hmem).ne'
+  have hcos : Real.cos beta ≠ 0 := (cos_pos_of_slope hbeta0 hbeta).ne'
   unfold infiniteSlopeDrivingStress infiniteSlopeNormalStress
   rw [Real.tan_eq_sin_div_cos]
   field_simp
@@ -158,8 +157,7 @@ theorem infiniteSlopeDrivingStress_pos {gamma z beta : ℝ}
   have hpi : 0 < Real.pi := Real.pi_pos
   have hsin : 0 < Real.sin beta :=
     Real.sin_pos_of_pos_of_lt_pi hbeta0 (by linarith)
-  have hcos : 0 < Real.cos beta :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith, hbeta⟩
+  have hcos : 0 < Real.cos beta := cos_pos_of_slope hbeta0 hbeta
   exact mul_pos (mul_pos (mul_pos hgamma hz) hsin) hcos
 
 /-- Main result: on a genuine slope (`0 < gamma`, `0 < z`,
@@ -243,22 +241,11 @@ theorem infiniteSlopeSafetyRatio_antitoneOn_porePressure
     infiniteSlopeDrivingStress_pos hgamma hz hbeta0 hbeta
   have htan : 0 ≤ Real.tan phi :=
     Real.tan_nonneg_of_nonneg_of_le_pi_div_two hphi0 (le_of_lt hphi)
-  have hdiff := infiniteSlopeSafetyRatio_porePressure_sub
-    c phi gamma z beta y x
-  have hle : (x - y) * Real.tan phi
-      / infiniteSlopeDrivingStress gamma z beta ≤ 0 :=
-    div_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hxy) htan)
-      (le_of_lt hτd)
-  have hle' : infiniteSlopeSafetyRatio
-        (infiniteSlopeResistingStress c phi gamma z beta y)
-        gamma z beta
-      - infiniteSlopeSafetyRatio
-        (infiniteSlopeResistingStress c phi gamma z beta x)
-        gamma z beta ≤ 0 := by
-    rw [hdiff]
-    exact hle
-  exact sub_nonpos.mp hle'
+  dsimp only
+  rw [← sub_nonpos, infiniteSlopeSafetyRatio_porePressure_sub c phi gamma z beta y x]
+  exact div_nonpos_of_nonpos_of_nonneg
+    (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hxy) htan)
+    (le_of_lt hτd)
 
 /-- With positive friction `0 < phi < π / 2`, on a genuine slope
 (`0 < gamma`, `0 < z`, `0 < beta < π / 2`), the decrease is
@@ -279,21 +266,10 @@ theorem infiniteSlopeSafetyRatio_strictAntiOn_porePressure
     infiniteSlopeDrivingStress_pos hgamma hz hbeta0 hbeta
   have htan : 0 < Real.tan phi :=
     Real.tan_pos_of_pos_of_lt_pi_div_two hphi0 hphi
-  have hdiff := infiniteSlopeSafetyRatio_porePressure_sub
-    c phi gamma z beta y x
-  have hlt : (x - y) * Real.tan phi
-      / infiniteSlopeDrivingStress gamma z beta < 0 :=
-    div_neg_of_neg_of_pos
-      (mul_neg_of_neg_of_pos (sub_neg.mpr hxy) htan) hτd
-  have hlt' : infiniteSlopeSafetyRatio
-        (infiniteSlopeResistingStress c phi gamma z beta y)
-        gamma z beta
-      - infiniteSlopeSafetyRatio
-        (infiniteSlopeResistingStress c phi gamma z beta x)
-        gamma z beta < 0 := by
-    rw [hdiff]
-    exact hlt
-  exact sub_neg.mp hlt'
+  dsimp only
+  rw [← sub_neg, infiniteSlopeSafetyRatio_porePressure_sub c phi gamma z beta y x]
+  exact div_neg_of_neg_of_pos
+    (mul_neg_of_neg_of_pos (sub_neg.mpr hxy) htan) hτd
 
 /-- Without friction the pore pressure drops out: at `phi = 0` the ratio is `c / τd` on the whole
 contact domain, for all data, by `tan 0 = 0` (`c / τd` is the genuine ratio only on a genuine slope,
@@ -313,6 +289,15 @@ lemma infiniteSlopeSafetyRatio_eqOn_porePressure_of_phi_eq_zero
     = c / infiniteSlopeDrivingStress gamma z beta
   unfold infiniteSlopeSafetyRatio infiniteSlopeResistingStress
   simp [Real.tan_zero]
+
+/-- The normal stress is positive on a genuine slope
+(`0 < gamma`, `0 < z`, `0 < beta < π / 2`). -/
+private lemma infiniteSlopeNormalStress_pos {gamma z beta : ℝ}
+    (hgamma : 0 < gamma) (hz : 0 < z) (hbeta0 : 0 < beta)
+    (hbeta : beta < Real.pi / 2) :
+    0 < infiniteSlopeNormalStress gamma z beta := by
+  unfold infiniteSlopeNormalStress
+  exact mul_pos (mul_pos hgamma hz) (pow_pos (cos_pos_of_slope hbeta0 hbeta) 2)
 
 /-- Main result: for a slab on a genuine slope (`0 < gamma`,
 `0 < z`, `0 < beta < π / 2`) and
@@ -353,14 +338,8 @@ theorem infiniteSlopeSafetyRatio_porePressure_monotonicity
       refine not_le.mp ?_
       intro hle
       have hphi0' : phi = 0 := le_antisymm hle hphi0
-      have hcos : 0 < Real.cos beta := by
-        apply Real.cos_pos_of_mem_Ioo
-        refine ⟨?_, hbeta⟩
-        have hpi := Real.pi_pos
-        linarith
-      have hsign : 0 < infiniteSlopeNormalStress gamma z beta := by
-        unfold infiniteSlopeNormalStress
-        exact mul_pos (mul_pos hgamma hz) (pow_pos hcos 2)
+      have hsign : 0 < infiniteSlopeNormalStress gamma z beta :=
+        infiniteSlopeNormalStress_pos hgamma hz hbeta0 hbeta
       have h0mem : (0 : ℝ) ∈
           Set.Icc 0 (infiniteSlopeNormalStress gamma z beta) :=
         ⟨le_rfl, le_of_lt hsign⟩
