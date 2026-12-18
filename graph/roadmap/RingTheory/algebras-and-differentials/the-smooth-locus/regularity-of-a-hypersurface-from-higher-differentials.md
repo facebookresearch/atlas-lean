@@ -12,6 +12,9 @@ $$
 
 ## Depends on
 
+- [Ideal of a ring](../../commutative-rings/ideal.md) gives the ideals used here: the principal ideal $(f)$, the kernel $I$ and its power $I^{n+1}$.
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) specifies the ideal $M$ of $B$.
+- [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) specifies the property of $R$ in the conclusion.
 - [Perfect field](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-field.md) specifies the ground-field hypothesis.
 - Use [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) in the multiplicative monoid of the polynomial ring, then take the [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) for the principal ideal $(f)$.
 - The localization inverts $B\setminus M$; by [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md), its unique maximal ideal is $MR$, and the [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) here is $k$ via the structure map.
