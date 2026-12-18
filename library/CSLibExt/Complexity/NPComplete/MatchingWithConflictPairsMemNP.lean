@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -50,10 +51,10 @@ certificate lists exactly `K` edges.
   are pairwise distinct with `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` after
   normalizing them, and runs `gcCheck` on the first part (`polyVerify`); `checkRaw_eq` relates its
   reading of the second part to `check`.
-* `length_certificate_le`: a certificate whose first part is within GRAPH COLORING's bound
-  `15 (|y| + 1)²`, where `y` is the encoding of `(n, E, n)` that `reduce` builds from an encoding
-  `x` of the instance, and whose second part lists `K` edges of a feasible matching of a
-  well-formed instance, has at most `130 (|x| + 1)²` bits.
+* `length_certificate_le`: on an encoding `x` of a well-formed instance, a certificate whose
+  first part is within GRAPH COLORING's bound `15 (|y| + 1)²`, where `y` is the encoding of
+  `(n, E, n)` that `reduce` builds from `x`, and whose second part lists `K` pairs of `E` with
+  `2K` pairwise distinct ends, has at most `130 (|x| + 1)²` bits.
 * `matchingWithConflictPairs_mem_NP`: MATCHING WITH CONFLICT PAIRS belongs to NP.
 -/
 
@@ -68,38 +69,27 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 /-! ### The check on decoded instances -/
 
-/-- The pair `p` equals the pair `k`. -/
-private def pairEq (k p : ℕ × ℕ) : Bool := decide (p.1 = k.1) && decide (p.2 = k.2)
-
-/-- The edge with ends `k.1` and `k.2` is the edge with ends `u` and `w`. -/
-private def sameEdge (k : ℕ × ℕ) (u w : ℕ) : Bool :=
-  (decide (k.1 = u) && decide (k.2 = w)) || (decide (k.1 = w) && decide (k.2 = u))
-
-private theorem pairEq_iff (k p : ℕ × ℕ) : pairEq k p = true ↔ p = k := by
-  obtain ⟨a, b⟩ := k
-  obtain ⟨c, d⟩ := p
-  simp [pairEq]
-
-private theorem sameEdge_iff (k : ℕ × ℕ) (u w : ℕ) :
-    sameEdge k u w = true ↔ s(k.1, k.2) = s(u, w) := by
-  simp only [sameEdge, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Sym2.eq_iff]
-
 /-- The check of the matching part `(U, W)` of a certificate against a decoded instance
 `(n, E, C, K)`: `U` and `W` have the same length, each `(U[j], W[j])` is listed in `E`, the
 entries of `U ++ W` are pairwise distinct, `U` has `K` entries, each conflict pair consists of two
 different listed edges, and for each conflict pair one of its two edges is no edge
 `{U[j], W[j]}`. -/
 private def check (i : MatchingWithConflictPairsInstance) (U W : List ℕ) : Bool :=
-  (decide (U.length = W.length) && (U.zip W).all fun p => i.2.1.any (pairEq (p.1, p.2))) &&
+  (decide (U.length = W.length) &&
+      (U.zip W).all fun p => i.2.1.any fun e => decide (e = (p.1, p.2))) &&
     decide (U ++ W).Nodup && decide (U.length = i.2.2.2) &&
-    i.2.2.1.all (fun c => i.2.1.any (pairEq c.1) && i.2.1.any (pairEq c.2) && !pairEq c.1 c.2) &&
+    i.2.2.1.all (fun c => i.2.1.any (fun e => decide (e = c.1)) &&
+      i.2.1.any (fun e => decide (e = c.2)) && !decide (c.2 = c.1)) &&
     i.2.2.1.all fun c =>
-      (decide (U.length = W.length) && (U.zip W).all fun p => !sameEdge c.1 p.1 p.2) ||
-        (decide (U.length = W.length) && (U.zip W).all fun p => !sameEdge c.2 p.1 p.2)
+      (decide (U.length = W.length) &&
+          (U.zip W).all fun p => !decide (s(c.1.1, c.1.2) = s(p.1, p.2))) ||
+        (decide (U.length = W.length) &&
+          (U.zip W).all fun p => !decide (s(c.2.1, c.2.2) = s(p.1, p.2)))
 
-/-- A list `L` of listed edges whose first and second ends are `2 |L|` distinct vertices, with
-`K ≤ |L|`, and that misses one edge of each conflict pair, gives a feasible instance when the
-edge list is well formed. -/
+/-- If `E` satisfies the conditions that `WellFormed` asks of `n` and `E`, a list `L` of pairs
+listed in `E` whose `2 |L|` ends are pairwise distinct, with `K ≤ |L|`, and such that each
+conflict pair has an edge that, as an unordered pair of ends, is no pair of `L`, gives a feasible
+instance. -/
 private theorem feasible_of_list {i : MatchingWithConflictPairsInstance}
     (hw : GraphColoring.WellFormed (i.1, i.2.1, i.1)) {L : List (ℕ × ℕ)}
     (hL : ∀ p ∈ L, p ∈ i.2.1) (hnd : (L.map Prod.fst ++ L.map Prod.snd).Nodup)
@@ -186,8 +176,9 @@ private theorem feasible_of_list {i : MatchingWithConflictPairsInstance}
     · exact h p hp hp'
     · exact h q hq hq'
 
-/-- A feasible well-formed instance has a list of `K` listed edges whose first and second ends are
-`2K` distinct vertices and that misses one edge of each conflict pair. -/
+/-- A well-formed, feasible instance has a list `L` of `K` pairs listed in `E` whose `2K` ends are
+pairwise distinct and such that each conflict pair has an edge that, as an unordered pair of
+ends, is no pair of `L`. -/
 private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : WellFormed i)
     (hf : MatchingWithConflictPairsFeasible i) :
     ∃ L : List (ℕ × ℕ), L.length = i.2.2.2 ∧ (∀ p ∈ L, p ∈ i.2.1) ∧
@@ -199,8 +190,8 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
   obtain ⟨⟨hEnd, hE⟩, -⟩ := hw
   obtain ⟨M, hM, hK, hC⟩ := hf
   dsimp only at hEnd hE hK hC ⊢
-  set img := Sym2.map Fin.val '' M.edgeSet with himg
-  set L₀ := E.filter fun e => decide (s(e.1, e.2) ∈ img) with hL₀
+  set img := Sym2.map Fin.val '' M.edgeSet
+  set L₀ := E.filter fun e => decide (s(e.1, e.2) ∈ img)
   have hmem₀ : ∀ {e}, e ∈ L₀ ↔ e ∈ E ∧ s(e.1, e.2) ∈ img := by simp [L₀]
   -- An edge of `img` is an adjacency of `M` with its ends in the given order.
   have hadj : ∀ {x y : ℕ}, s(x, y) ∈ img →
@@ -213,8 +204,6 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
       rcases hzxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact ⟨a, b, rfl, rfl, hz⟩
       · exact ⟨b, a, rfl, rfl, hz.symm⟩
-  have uniq : ∀ {v a b : Fin n}, M.Adj v a → M.Adj v b → a = b := fun h₁ h₂ =>
-    (hM (M.edge_vert h₁)).unique h₁ h₂
   have hcount : K ≤ L₀.length := by
     let f : ℕ × ℕ → Sym2 ℕ := fun p => s(p.1, p.2)
     have hsub : img ⊆ ↑(L₀.map f).toFinset := by
@@ -249,13 +238,13 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
       obtain ⟨a, b, ha, hb, hab⟩ := hadj (hLmem p hp).2
       obtain ⟨a', b', ha', hb', hab'⟩ := hadj (hLmem q hq).2
       obtain rfl : a = a' := Fin.ext (by rw [ha, ha', hpq])
-      obtain rfl := uniq hab hab'
+      obtain rfl := hM.eq_of_adj_left hab hab'
       exact Prod.ext hpq (hb.symm.trans hb')
     · intro p hp q hq hpq
       obtain ⟨a, b, ha, hb, hab⟩ := hadj (hLmem p hp).2
       obtain ⟨a', b', ha', hb', hab'⟩ := hadj (hLmem q hq).2
       obtain rfl : b = b' := Fin.ext (by rw [hb, hb', hpq])
-      obtain rfl := uniq hab.symm hab'.symm
+      obtain rfl := hM.eq_of_adj_left hab.symm hab'.symm
       exact Prod.ext (ha.symm.trans ha') hpq
     · intro x hx y hy hxy
       simp only [List.mem_map] at hx hy
@@ -264,7 +253,7 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
       obtain ⟨a, b, ha, hb, hab⟩ := hadj (hLmem p hp).2
       obtain ⟨a', b', ha', hb', hab'⟩ := hadj (hLmem q hq).2
       obtain rfl : b' = a := Fin.ext (by rw [hb', ha, hxy])
-      obtain rfl := uniq hab hab'.symm
+      obtain rfl := hM.eq_of_adj_left hab hab'.symm
       apply (hE q (hLmem q hq).1).2.2.2
       have hqp : (q.2, q.1) = p := Prod.ext (by rw [← hxy]) (by rw [← ha', hb])
       rw [hqp]
@@ -278,20 +267,20 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
       intro p hp hcp
       exact h₁ (by rw [hcp]; exact (hLmem p hp).2)
 
-/-- **Soundness.** A passing matching part gives a well-formed, feasible instance when the edge
-list is well formed. -/
+/-- **Soundness.** If `E` satisfies the conditions that `WellFormed` asks of `n` and `E`, a
+matching part that passes the check gives a well-formed, feasible instance. -/
 private theorem check_sound {i : MatchingWithConflictPairsInstance} {U W : List ℕ}
     (hg : GraphColoring.WellFormed (i.1, i.2.1, i.1)) (h : check i U W = true) :
     WellFormed i ∧ MatchingWithConflictPairsFeasible i := by
   obtain ⟨n, E, C, K⟩ := i
   simp only [check, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true,
-    List.any_eq_true, Bool.not_eq_true', pairEq_iff] at h
+    List.any_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at h
   obtain ⟨⟨⟨⟨⟨hlen, hin⟩, hnd⟩, hK⟩, hC⟩, hfree⟩ := h
   have h₁ : (U.zip W).map Prod.fst = U := List.map_fst_zip hlen.le
   have h₂ : (U.zip W).map Prod.snd = W := List.map_snd_zip hlen.ge
   refine ⟨⟨hg, fun c hc => ?_⟩, feasible_of_list hg (L := U.zip W) (fun p hp => ?_) ?_ ?_ ?_⟩
   · obtain ⟨⟨⟨e, he, rfl⟩, ⟨e', he', rfl⟩⟩, hne⟩ := hC c hc
-    exact ⟨he, he', fun h => by simp [pairEq, h] at hne⟩
+    exact ⟨he, he', fun h => hne h.symm⟩
   · obtain ⟨e, he, rfl⟩ := hin p hp
     exact he
   · rw [h₁, h₂]
@@ -300,18 +289,13 @@ private theorem check_sound {i : MatchingWithConflictPairsInstance} {U W : List 
     rw [List.length_zip, ← hlen, Nat.min_self, hK]
   · intro c hc
     rcases hfree c hc with ⟨-, h⟩ | ⟨-, h⟩
-    · exact Or.inl fun p hp hcp => by
-        have := h p hp
-        rw [← Bool.not_eq_true, sameEdge_iff] at this
-        exact this hcp
-    · exact Or.inr fun p hp hcp => by
-        have := h p hp
-        rw [← Bool.not_eq_true, sameEdge_iff] at this
-        exact this hcp
+    · exact Or.inl h
+    · exact Or.inr h
 
-/-- **Completeness.** A list of `K` listed edges whose first and second ends are `2K` distinct
-vertices and that misses one edge of each conflict pair passes as the matching part, when the
-conflict pairs are well formed. -/
+/-- **Completeness.** For a well-formed instance, the matching part made of the first and the
+second ends of a list `L` of `K` pairs listed in `E` whose `2K` ends are pairwise distinct, and
+such that each conflict pair has an edge that, as an unordered pair of ends, is no pair of `L`,
+passes the check. -/
 private theorem check_complete {i : MatchingWithConflictPairsInstance} (hw : WellFormed i)
     {L : List (ℕ × ℕ)} (hK : L.length = i.2.2.2) (hE : ∀ p ∈ L, p ∈ i.2.1)
     (hnd : (L.map Prod.fst ++ L.map Prod.snd).Nodup)
@@ -324,19 +308,9 @@ private theorem check_complete {i : MatchingWithConflictPairsInstance} (hw : Wel
   have hz : (L.map Prod.fst).zip (L.map Prod.snd) = L := by
     rw [← List.unzip_fst, ← List.unzip_snd, List.zip_unzip]
   simp only [check, hz, List.length_map, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-    List.all_eq_true, List.any_eq_true, Bool.not_eq_true', pairEq_iff, true_and, hnd, hK,
-    and_true]
-  refine ⟨⟨fun p hp => ⟨p, hE p hp, rfl⟩, fun c hc => ?_⟩, fun c hc => ?_⟩
-  · obtain ⟨h₁, h₂, h₃⟩ := hC c hc
-    refine ⟨⟨⟨c.1, h₁, rfl⟩, ⟨c.2, h₂, rfl⟩⟩, ?_⟩
-    simpa [pairEq, Prod.ext_iff] using fun h₄ h₅ => h₃ (Prod.ext h₄ h₅).symm
-  · rcases hfree c hc with h | h
-    · refine Or.inl fun p hp => ?_
-      rw [← Bool.not_eq_true, sameEdge_iff]
-      exact h p hp
-    · refine Or.inr fun p hp => ?_
-      rw [← Bool.not_eq_true, sameEdge_iff]
-      exact h p hp
+    List.all_eq_true, List.any_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, true_and,
+    hnd, hK, and_true, exists_eq_right]
+  exact ⟨⟨hE, fun c hc => ⟨⟨(hC c hc).1, (hC c hc).2.1⟩, fun h => (hC c hc).2.2 h.symm⟩⟩, hfree⟩
 
 /-! ### The check on raw bit strings -/
 
@@ -383,10 +357,11 @@ private def checkRaw (x m : List Bool) : Bool :=
     allF conflictOkRaw (firstFrame (afterFrame x)) (firstFrame (afterFrame (afterFrame x))) &&
     allF conflictFreeRaw m (firstFrame (afterFrame (afterFrame x)))
 
--- Reading a certificate part with the GRAPH COLORING verifier, as here, is also how CUT COVER's
--- membership proof uses it; this glue stays private to each proof.
+-- CUT COVER's membership proof also runs the GRAPH COLORING verifier on a raw instance built
+-- from its input; such glue is private to each proof.
 
-/-- The GRAPH COLORING instance `(n, E, n)` of a raw instance `x`. -/
+/-- The raw instance `(n, E, n)` of GRAPH COLORING built from the fields `n` and `E` of a raw
+instance `x`. -/
 private def reduce (x : List Bool) : List Bool :=
   delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)
 
@@ -401,22 +376,24 @@ private def verify (q : List Bool × List Bool) : Bool :=
 /-! ### The raw check reads the decoded instance -/
 
 private theorem pairEqRaw_eq (k p : List Bool) {v : ℕ × ℕ} (hp : bitDecode p = some v) :
-    pairEqRaw k p = pairEq (decodeNat (firstFrame k), decodeNat (afterFrame k)) v := by
+    pairEqRaw k p = decide (v = (decodeNat (firstFrame k), decodeNat (afterFrame k))) := by
   obtain ⟨v₁, v₂⟩ := v
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
   have e₁ : decodeNat (firstFrame p) = v₁ := Option.some.inj h₁
   have e₂ : decodeNat (afterFrame p) = v₂ := Option.some.inj h₂
-  simp only [pairEqRaw, pairEq, e₁, e₂]
+  simp only [pairEqRaw, e₁, e₂, Prod.mk.injEq, Bool.decide_and]
 
 private theorem inEdgesRaw_eq {e : List Bool} {E : List (ℕ × ℕ)} (he : bitDecode e = some E)
-    (u w : List Bool) : inEdgesRaw e u w = E.any (pairEq (decodeNat u, decodeNat w)) := by
+    (u w : List Bool) :
+    inEdgesRaw e u w = E.any fun p => decide (p = (decodeNat u, decodeNat w)) := by
   rw [inEdgesRaw, anyF_decode he]
   intro p v hp
   rw [pairEqRaw_eq _ p hp, firstFrame_delimit, afterFrame_delimit]
 
 private theorem conflictOkRaw_eq {e c : List Bool} {E : List (ℕ × ℕ)}
     {cv : (ℕ × ℕ) × (ℕ × ℕ)} (he : bitDecode e = some E) (hc : bitDecode c = some cv) :
-    conflictOkRaw e c = (E.any (pairEq cv.1) && E.any (pairEq cv.2) && !pairEq cv.1 cv.2) := by
+    conflictOkRaw e c = (E.any (fun p => decide (p = cv.1)) &&
+      E.any (fun p => decide (p = cv.2)) && !decide (cv.2 = cv.1)) := by
   obtain ⟨⟨a, b⟩, ⟨a', b'⟩⟩ := cv
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hc
   obtain ⟨h₁₁, h₁₂⟩ := decode_pair_fields h₁
@@ -425,32 +402,36 @@ private theorem conflictOkRaw_eq {e c : List Bool} {E : List (ℕ × ℕ)}
   obtain ⟨h₂₁, h₂₂⟩ := decode_pair_fields h₂
   have e₃ : decodeNat (firstFrame (afterFrame c)) = a' := Option.some.inj h₂₁
   have e₄ : decodeNat (afterFrame (afterFrame c)) = b' := Option.some.inj h₂₂
-  rw [conflictOkRaw, anyF_decode he (Q := pairEq (a, b)) fun p v hp => by
+  rw [conflictOkRaw, anyF_decode he (Q := fun p => decide (p = (a, b))) fun p v hp => by
       rw [pairEqRaw_eq _ p hp, e₁, e₂],
-    anyF_decode he (Q := pairEq (a', b')) fun p v hp => by rw [pairEqRaw_eq _ p hp, e₃, e₄],
+    anyF_decode he (Q := fun p => decide (p = (a', b'))) fun p v hp => by
+      rw [pairEqRaw_eq _ p hp, e₃, e₄],
     pairEqRaw_eq _ _ h₂, e₁, e₂]
 
 private theorem offEdgeRaw_eq {k : List Bool} {kv : ℕ × ℕ} (hk : bitDecode k = some kv)
-    (u w : List Bool) : offEdgeRaw k u w = !sameEdge kv (decodeNat u) (decodeNat w) := by
+    (u w : List Bool) :
+    offEdgeRaw k u w = !decide (s(kv.1, kv.2) = s(decodeNat u, decodeNat w)) := by
   obtain ⟨k₁, k₂⟩ := kv
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hk
   have e₁ : decodeNat (firstFrame k) = k₁ := Option.some.inj h₁
   have e₂ : decodeNat (afterFrame k) = k₂ := Option.some.inj h₂
-  simp only [offEdgeRaw, sameEdge, e₁, e₂]
+  simp only [offEdgeRaw, e₁, e₂, Sym2.eq_iff, Bool.decide_or, Bool.decide_and]
 
 private theorem conflictFreeRaw_eq {m c : List Bool} {U W : List ℕ}
     {cv : (ℕ × ℕ) × (ℕ × ℕ)} (hm : bitDecode m = some (U, W)) (hc : bitDecode c = some cv) :
     conflictFreeRaw m c =
-      ((decide (U.length = W.length) && (U.zip W).all fun p => !sameEdge cv.1 p.1 p.2) ||
-        (decide (U.length = W.length) && (U.zip W).all fun p => !sameEdge cv.2 p.1 p.2)) := by
+      ((decide (U.length = W.length) &&
+          (U.zip W).all fun p => !decide (s(cv.1.1, cv.1.2) = s(p.1, p.2))) ||
+        (decide (U.length = W.length) &&
+          (U.zip W).all fun p => !decide (s(cv.2.1, cv.2.2) = s(p.1, p.2)))) := by
   obtain ⟨c₁, c₂⟩ := cv
   obtain ⟨hU, hW⟩ := decode_pair_fields hm
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hc
   rw [conflictFreeRaw,
-    all2_decode hU hW (Q := fun a b => !sameEdge c₁ a b) fun u w a b hu hw => by
+    all2_decode hU hW (Q := fun a b => !decide (s(c₁.1, c₁.2) = s(a, b))) fun u w a b hu hw => by
       rw [offEdgeRaw_eq h₁, (Option.some.inj hu : decodeNat u = a),
         (Option.some.inj hw : decodeNat w = b)],
-    all2_decode hU hW (Q := fun a b => !sameEdge c₂ a b) fun u w a b hu hw => by
+    all2_decode hU hW (Q := fun a b => !decide (s(c₂.1, c₂.2) = s(a, b))) fun u w a b hu hw => by
       rw [offEdgeRaw_eq h₂, (Option.some.inj hu : decodeNat u = a),
         (Option.some.inj hw : decodeNat w = b)]]
 
@@ -516,21 +497,11 @@ instance `(n, E, n)`. -/
 private theorem decode_reduce {x : List Bool} {i : MatchingWithConflictPairsInstance}
     (hx : bitDecode x = some i) :
     bitDecode (α := GraphColoring.GraphColoringInstance) (reduce x) = some (i.1, i.2.1, i.1) := by
-  have pair : ∀ {α β : Type} [BitstringEncoding α] [BitstringEncoding β] {p r : List Bool}
-      {a : α} {b : β}, bitDecode p = some a → bitDecode r = some b →
-        bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
-    intro α β _ _ p r a b hp hr
-    have hs := decode_pair_isSome (α := α) (β := β) (delimit p ++ r)
-    rw [undelimit_delimit, firstFrame_delimit, afterFrame_delimit, hp, hr] at hs
-    obtain ⟨⟨a', b'⟩, h⟩ := Option.isSome_iff_exists.mp (by simpa using hs)
-    obtain ⟨ha, hb⟩ := decode_pair_fields h
-    rw [firstFrame_delimit, hp, Option.some.injEq] at ha
-    rw [afterFrame_delimit, hr, Option.some.injEq] at hb
-    rw [h, ha, hb]
   obtain ⟨n, E, C, K⟩ := i
   obtain ⟨hN, hR⟩ := decode_pair_fields hx
   obtain ⟨hE, -⟩ := decode_pair_fields hR
-  exact pair hN (pair hE hN)
+  simp only [reduce, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
+    undelimit_delimit, Option.bind_some, hN, hE, Option.map_some]
 
 /-- On a decoded instance and matching part, the raw check is the check. -/
 private theorem checkRaw_eq {x m : List Bool} {i : MatchingWithConflictPairsInstance}
@@ -543,17 +514,12 @@ private theorem checkRaw_eq {x m : List Bool} {i : MatchingWithConflictPairsInst
   obtain ⟨hU, hW⟩ := decode_pair_fields hm
   have eK : decodeNat (afterFrame (afterFrame (afterFrame x))) = K := Option.some.inj hK
   rw [checkRaw, check,
-    all2_decode hU hW (Q := fun a b => E.any (pairEq (a, b))) fun u w a b hu hw => by
+    all2_decode hU hW (Q := fun a b => E.any fun p => decide (p = (a, b))) fun u w a b hu hw => by
       rw [inEdgesRaw_eq hE, (Option.some.inj hu : decodeNat u = a),
         (Option.some.inj hw : decodeNat w = b)],
     countCheck_eq hU hW, frameCountEq_decode hU, eK,
     allF_decode hC fun c cv hc => conflictOkRaw_eq hE hc,
     allF_decode hC fun c cv hc => conflictFreeRaw_eq hm hc]
-
-private theorem verify_of_decode_none {x : List Bool}
-    (hx : bitDecode (α := MatchingWithConflictPairsInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
 
 /-! ### The verifier is polynomial-time -/
 
@@ -628,9 +594,10 @@ private theorem length_reduce_le {x : List Bool} {i : MatchingWithConflictPairsI
   simp only [reduce, firstFrame_delimit, afterFrame_delimit, List.length_append, length_delimit]
   omega
 
-/-- **The certificate is short.** A certificate whose first part passes GRAPH COLORING's length
-bound, and whose matching part lists `K` distinct listed edges of a well-formed instance, has at
-most `130 (|x| + 1)²` bits on an encoding `x`. -/
+/-- **The certificate is short.** Let `x` encode a well-formed instance. A certificate whose first
+part has at most `15 (|y| + 1)²` bits, where `y` is `reduce x`, and whose matching part is made
+of the ends of a list of `K` pairs listed in `E` whose `2K` ends are pairwise distinct, has at
+most `130 (|x| + 1)²` bits. -/
 private theorem length_certificate_le {x : List Bool} {i : MatchingWithConflictPairsInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) {L : List (ℕ × ℕ)}
     (hK : L.length = i.2.2.2) (hE : ∀ p ∈ L, p ∈ i.2.1)
@@ -684,11 +651,10 @@ private theorem length_certificate_le {x : List Bool} {i : MatchingWithConflictP
 certificate checkable in polynomial time. -/
 public theorem matchingWithConflictPairs_mem_NP :
     matchingWithConflictPairsDec ∈ Cslib.Complexity.NP := by
-  classical
   refine ⟨Polynomial.C 130 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := MatchingWithConflictPairsInstance) x with
   | none =>
-    simp [matchingWithConflictPairsDec, hx, verify_of_decode_none hx]
+    simp [matchingWithConflictPairsDec, hx, verify]
   | some i =>
     simp only [matchingWithConflictPairsDec, hx, decide_eq_true_eq]
     constructor
