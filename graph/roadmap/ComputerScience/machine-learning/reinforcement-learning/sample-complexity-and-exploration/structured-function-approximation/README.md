@@ -13,7 +13,7 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Bernstein-type self-normalized bound for vector-valued martingales](bernstein-self-normalized-bound.md)
 - [Regret of UCRL-VTR+ in linear mixture MDPs](regret-of-ucrl-vtr-plus.md)
 - [Regret lower bound for linear mixture MDPs](regret-lower-bound-for-linear-mixture-mdps.md)
-- [Linear combination of base models](linear-combination-of-base-models.md)
+- [Linear combination of base models with feature-dependent weights](linear-combination-of-base-models.md)
 - [PAC bound for linearly combined model ensembles](pac-bound-for-linearly-combined-model-ensembles.md)
 - [Planning lower bound under linear realizability of the optimal action values](planning-lower-bound-under-q-star-realizability.md)
 - [Planning lower bound under linear realizability of the optimal state values](planning-lower-bound-under-v-star-realizability.md)
