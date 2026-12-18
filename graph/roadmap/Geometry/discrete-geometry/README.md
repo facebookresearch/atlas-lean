@@ -44,10 +44,6 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Squaring the square with distinct squares](part-02/squaring-the-square-distinct-squares.md)
 - [Sylvester–Gallai theorem](part-02/sylvester-gallai.md)
 - [No proper five-coloring of the unit-distance plane](part-02/no-five-coloring.md)
-- [Degenerate model angles and the real line](part-02/degenerate-model-angles-and-the-real-line/README.md)
-- [Derivatives of model trigonometry](part-02/derivatives-of-model-trigonometry/README.md)
-- [Euclidean affine spaces satisfy the curvature-0 four-point comparison](part-02/euclidean-affine-spaces-are-alexandrov-of-curvat/README.md)
-- [Four-point comparison for curvature bounded below](part-02/four-point-comparison-for-curvature-bounded-belo/README.md)
 
 ## [Acute triangulations of the cube to Integral heptagons in general position](part-03/README.md)
 
@@ -100,6 +96,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 ## Contents
 
+- [Delone sets](delone-sets/README.md)
 - [Discrete subgroups of Euclidean space](discrete-subgroups-of-euclidean-space/README.md)
 - [Banaszczyk's conjectures on Euclidean signed series and rearrangements](euclidean-signed-and-reordered-prefix-bound.md)
 - [Signed prefixes imply bounded orderings](signed-prefixes-imply-bounded-orderings.md)

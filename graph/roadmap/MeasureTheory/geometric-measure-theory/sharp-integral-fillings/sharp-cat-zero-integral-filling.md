@@ -8,7 +8,7 @@ Kleiner (1992) stated as Conjecture 1 that every compact domain with smooth boun
 
 ## Depends on
 
-- [CAT(0) four-point comparison](../../../Geometry/metric-geometry/cat-0-spaces/is-cat0-four-point.md)
+- [CAT(0) four-point comparison](../../../Geometry/metric-geometry/nonpositive-curvature/cat-0-spaces/is-cat0-four-point.md)
 
 ## Sources
 

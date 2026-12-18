@@ -27,14 +27,6 @@ Write $M=m_{\mathrm{carb}}+m_{\mathrm{fat}}+m_{\mathrm{prot}}$ for the total mas
 
 Food energy accounting. The report cited below says that the Atwater general factor system was developed at the end of the nineteenth century, is based on the heats of combustion of protein, fat and carbohydrate corrected for losses in digestion, absorption and urinary excretion of urea, and uses a single factor for each of the three regardless of the food in which it is found. It prints 17 kJ/g (4.0 kcal/g) for protein, 37 kJ/g (9.0 kcal/g) for fat and 17 kJ/g (4.0 kcal/g) for carbohydrate, and gives 1 kcal $=4.184$ kJ. The page uses the kilocalorie values only: $4\times4.184=16.736$ and $9\times4.184=37.656$, so the printed kilojoule values are not exact conversions of the kilocalorie ones. The same report adds alcohol at 7 kcal/g in the same system and lists other, more detailed factor systems; this page has no alcohol or fibre term and does not use them. The energy is an estimate by convention, not a measurement of any food. It is a different quantity from the [respiratory quotient of a fuel](../metabolism-and-bioenergetics/respiratory-quotient-of-complete-fuel-oxidation.md) and is not the 3,500 kcal figure of the [static 3,500 kcal per pound rule](../metabolism-and-bioenergetics/static-3500-kcal-per-pound-rule.md). Items 1–4 are computed here from the definition; they are not quoted from the sources.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Source status.* The three factors and their use for every food are printed by the report. The linearity, the energy per gram, the shares and the exchange of fat for the other two are computed here from the definition.
