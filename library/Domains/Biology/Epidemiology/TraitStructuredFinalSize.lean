@@ -238,7 +238,7 @@ private lemma subcritical (hr : generationGrowth M.K0 < 1) {y : Ω → ℝ}
     | zero => simp
     | succ n ih =>
       rw [pow_succ', mul_apply_eq_comp]
-      exact hle.trans ((isPositive_iff_monotone _).mp (positive_action hM) ih)
+      exact hle.trans ((monotone_iff_map_nonneg M.K0).mpr (positive_action hM) ih)
   have hnorm : ‖φ‖ ≤ 0 := le_of_tendsto_of_tendsto' tendsto_const_nhds
     (tendsto_norm_pow_apply_zero _ hr φ) fun n => norm_le_norm_of_abs_le_abs (by
       rw [abs_of_nonneg hφ, abs_of_nonneg (hφ.trans (hpow n))]; exact hpow n)
@@ -417,7 +417,7 @@ private lemma growth_le_of_supersolution {r d : ℝ} (hr : 0 < r) (hd : 0 < d)
   have hp : IsPositive L := fun f hf => by
     change 0 ≤ r⁻¹ • M.K0 f
     simpa using scale_mono hr' (positive_action hM f hf)
-  have hmono := (isPositive_iff_monotone L).mp hp
+  have hmono := (monotone_iff_map_nonneg L).mpr hp
   have hL : 1 < generationGrowth L := by
     change 1 < gelfandRadius (r⁻¹ • M.K0)
     rw [gelfandRadius_smul, Real.norm_of_nonneg hr', inv_mul_eq_div]

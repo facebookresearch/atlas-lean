@@ -3,7 +3,7 @@
 - [Full Bordered](full-bordered.md)
 - [Enhanced Space](enhanced-space.md)
 - [Base Projection](base-projection.md)
-- [Base Projection proper](base-projection-proper.md)
+- [First projection from a product with a compact space is proper](base-projection-proper.md)
 - [Base Image](base-image.md)
 - [Enhanced Null Generators](enhanced-null-generators.md)
 - [Null Envelope](null-envelope.md)

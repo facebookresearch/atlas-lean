@@ -101,7 +101,10 @@ theorem exists_wittCompatibleLift (p : ℕ) [Fact p.Prime]
     infer_instance
   obtain ⟨g, hg, hw⟩ := liftCompatible i (wittMap_injective i) j' (thetaInvertP p P)
     (IsLocalization.map_surjective_of_surjective (Submonoid.powers (p : Ainf p P))
-      (PreDeRham p P) (RationalPlus p P) (theta_surjective p P)) (e.symm.toRingHom.comp a) square
+      (PreDeRham p P) (RationalPlus p P)
+      (show Function.Surjective (theta p P) from
+        surjective_fontaineTheta (IntegralPeriodInput.frobenius (P := P))))
+    (e.symm.toRingHom.comp a) square
   exact ⟨g, RingHom.ext fun x ↦ (congrArg e (hg x)).trans (e.apply_symm_apply _), hw⟩
 
 end MathlibExt.AlgebraicGeometry.AffinoidPeriodRings

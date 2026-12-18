@@ -47,10 +47,6 @@ def enhancedSpace (M : TopCat.{0}) : BorderedSpace := product (fullBordered M) i
 def baseProjection (M : TopCat.{0}) : (enhancedSpace M).ambient ⟶ M :=
   TopCat.ofHom ⟨Prod.fst, continuous_fst⟩
 
-/-- Compactness of the real compactification makes this ambient projection proper. -/
-theorem baseProjection_proper (M : TopCat.{0}) : IsProperMap (baseProjection M) :=
-  isProperMap_fst_of_compactSpace
-
 variable (k : Type) [Field k] (M : TopCat.{0})
   [CompactSheafSource k M]
   [CompactSheafSource k (enhancedSpace M).ambient]
