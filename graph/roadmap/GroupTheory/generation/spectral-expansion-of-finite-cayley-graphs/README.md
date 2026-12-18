@@ -13,6 +13,10 @@ Kazhdan constants, spectral gaps, and uniform expansion on finite Cayley graphs:
 - [Breuillard–Green–Tao uniform expansion for finite Suzuki groups](breuillard-green-tao-suzuki-expanders.md)
 - [All non-abelian finite simple groups form a uniform family of Cayley expanders](all-finite-simple-groups-are-expanders.md)
 - [Diaconis–Saloff-Coste spectral comparison between generating sets of a finite group](diaconis-saloff-coste-cayley-comparison.md)
+- [Bounded ring generation for Kassabov's product of matrix rings](kassabov-cube-product-ring-generators.md)
+- [Kassabov's coordinate-line embeddings into an alternating group](kassabov-cube-line-embeddings.md)
+- [Kazhdan constant comparison after adjoining a normal subgroup](kazhdan-transfer-normal-subgroup.md)
+- [Passing a Kazhdan bound from the alternating group to the symmetric group](kazhdan-bound-adjoining-transposition.md)
 
 ## Related topics
 
