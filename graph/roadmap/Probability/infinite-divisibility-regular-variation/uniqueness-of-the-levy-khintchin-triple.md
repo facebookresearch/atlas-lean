@@ -12,4 +12,5 @@ Let $\mu$ be an infinitely divisible probability measure on $\mathbb R$. If $(\g
 
 ## Sources
 
-- E. Baurdoux and A. Papantoleon, *An introduction to Lévy processes*, lecture notes, 2019, <https://actuarweb.aegean.gr/levy2019/uploads/1/1/5/5/115582233/baurdoux_papapantoleon_levyprocesses.pdf>, Section 5, representation (5.2) with $D$ the closed unit ball and Proposition 5.12 (here in dimension one, with $c = \sigma^2$).
+- R. L. Schilling, *An Introduction to Lévy and Feller Processes*, arXiv:1603.00251v2 (2016), Definition 6.10 (p. 42), Eq. (7.1) (p. 44), and Remark 7.7 (p. 48). The remark gives uniqueness with the open unit-ball truncation. In dimension one, passing from the closed to the open truncation replaces the drift $\gamma$ by $\gamma - \int_{|x| = 1} x\,d\nu(x)$, leaving the Gaussian variance and the Lévy measure unchanged.
+- The closed-truncation version on the real line is proved directly by `levyKhintchin_triple_unique`.
