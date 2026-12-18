@@ -23,13 +23,17 @@ import Mathlib.Tactic.Ring
 # An index-two cubic overorder
 
 A repeated factor in the reduction modulo two signals a defect in the power order. Here
-one can see the defect directly by adjoining half the square of the defining root. Its
-coset is nontrivial and accounts for the entire overorder quotient.
+one can see the defect directly by adjoining half the square of the defining root, an
+algebraic integer outside the power order. Conrad gives this element in Section 4, table after
+Theorem 4.1, p. 7, and Remark 4.2, p. 8 (not read; unverified). Its coset is nontrivial and
+accounts for the entire overorder quotient.
 
 ## References
 
 * K. Conrad, *Dedekind's index theorem*, Example 2.6, p. 3,
   <https://kconrad.math.uconn.edu/blurbs/gradnumthy/dedekind-index-thm.pdf>.
+* K. Conrad, *Dedekind's index theorem*, Section 4, table after Theorem 4.1, p. 7, and
+  Remark 4.2, p. 8 (not read; unverified).
 -/
 
 namespace MathlibExt.NumberTheory
@@ -70,12 +74,15 @@ private lemma repr3 {K : Type*} [Field K] (θ : K) (F : ℤ[X]) (hm : F.Monic)
 /-- **An explicit cubic overorder of index two.**
 Let $\alpha$ be a root of $X^3+2X+4$ in a field of characteristic zero, and put
 $\beta=\alpha^2/2$. Then $\beta^3+2\beta^2+\beta-2=0$ and $\alpha=-\beta^2-\beta$.
-Thus $\beta$ is integral, and the additive index of $\mathbb Z[\alpha]$ in
-$\mathbb Z[\beta]$ is exactly two.
+Thus $\beta$ is integral, $\mathbb Z[\alpha]\subseteq\mathbb Z[\beta]$, and the
+additive index of $\mathbb Z[\alpha]$ in $\mathbb Z[\beta]$ is exactly two.
 
-Source: K. Conrad, *Dedekind's index theorem*, Example 2.6, p. 3,
-<https://kconrad.math.uconn.edu/blurbs/gradnumthy/dedekind-index-thm.pdf>. The explicit
-overorder and its exact index are derived here to witness the index obstruction. -/
+Source: K. Conrad, *Dedekind's index theorem*, Example 2.6, p. 3 (two divides the index),
+<https://kconrad.math.uconn.edu/blurbs/gradnumthy/dedekind-index-thm.pdf>, and Section 4,
+table after Theorem 4.1, p. 7, and Remark 4.2, p. 8, for $\alpha^2/2$ as an algebraic integer
+not in $\mathbb Z[\alpha]$ (not read; unverified). The relation
+$\beta^3+2\beta^2+\beta-2=0$, the identity $\alpha=-\beta^2-\beta$, the inclusion
+$\mathbb Z[\alpha]\subseteq\mathbb Z[\beta]$ and the index two are derived here. -/
 public theorem cubic_index_two_overorder {K : Type*} [Field K] [CharZero K] (α : K)
     (hα : α ^ 3 + 2 * α + 4 = 0) :
     let β := α^2/2
