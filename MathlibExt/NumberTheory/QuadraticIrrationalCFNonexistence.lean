@@ -69,6 +69,17 @@ $q_2 = a_2 a_1 + 1$.
 Source: Jun Ho Lee, INTEGERS 26 (2026), Article A69, notation of Proposition 2. -/
 theorem convergentDen_two (a : ℕ → ℕ) : convergentDen a 2 = a 2 * a 1 + 1 := rfl
 
+/-- **Consecutive convergent denominators are coprime.** For every sequence of natural
+numbers $a_0, a_1, a_2, \dots$ with convergent denominators $q_0, q_1, q_2, \dots$ and every
+natural number $n$, $q_{n+1}$ and $q_n$ are coprime. -/
+theorem convergentDen_succ_coprime (a : ℕ → ℕ) (n : ℕ) :
+    (convergentDen a (n + 1)).Coprime (convergentDen a n) := by
+  induction n with
+  | zero => simp [convergentDen]
+  | succ n ih =>
+    rw [convergentDen_add_two, Nat.coprime_mul_right_add_left]
+    exact ih.symm
+
 /-- **Continued fractions with a prescribed period.** For a real number $x$, natural numbers
 $a_0$, $l$, $c$ and a sequence of natural numbers $a_1, a_2, \dots$, we write
 $x = [a_0; \overline{a_1, \dots, a_{l-1}, c}]$ when the regular continued fraction of $x$ is the
