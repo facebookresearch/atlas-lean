@@ -11,7 +11,7 @@ The restriction to non-trivial databases matters: on the one-element database in
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Bag containment and bag equivalence of conjunctive queries](bag-containment-and-bag-equivalence-of-cqs.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

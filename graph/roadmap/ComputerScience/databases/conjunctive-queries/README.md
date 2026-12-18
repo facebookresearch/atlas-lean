@@ -1,6 +1,10 @@
 # Conjunctive queries
 
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Bag semantics of conjunctive queries](bag-semantics-of-conjunctive-queries.md)
+- [Bag containment and bag equivalence of conjunctive queries](bag-containment-and-bag-equivalence-of-cqs.md)
+- [Bag containment of conjunctive queries implies set containment, but not conversely](bag-containment-implies-set-containment.md)
+- [Isomorphism of conjunctive queries as bags of atoms](isomorphism-of-conjunctive-queries-as-bags-of-atoms.md)
+- [Bag-equivalent conjunctive queries are isomorphic](bag-equivalent-conjunctive-queries-are-isomorphic.md)
 - [Equivalence of conjunctive queries is NP-complete](remaining-clauses-of-containment-equivalence-and-evaluation.md)
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
 - [Conjunctive queries are preserved under homomorphisms](conjunctive-queries-are-preserved-under-homomorphisms.md)
