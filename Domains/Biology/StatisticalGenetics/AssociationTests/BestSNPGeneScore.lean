@@ -40,16 +40,19 @@ and its variant `1 - (1 - p_g^min) ^ ((N_g + 1) / 2)` (`modifiedSidakPValue`).
 
 * `bestSNPPValue_le_of_subset`: a gene whose SNP set contains another gene's has a best-SNP
   p-value at most the other's.
-* `one_sub_cdf_bestSNPZScore`: for `p_g^min ∈ (0, 1)`, `1 - Φ(z_g) = p_g^min`.
 * `correctedZScore_eq_of_mem_rssMinimizers`: the corrected z-scores are `z_g - ∑_r β_r v_{gr}`
-  for every least-squares coefficient vector `β`; `sum_mul_correctedZScore`: they are orthogonal
-  to every gene property.
+  for every least-squares coefficient vector `β`.
 * `measure_bestSNPPValue_le`, `hasLaw_sidakPValue`: when the p-values of the SNPs of a gene are
   independent and each uniform on `[0, 1]`, `P(p_g^min ≤ x) = 1 - (1 - x) ^ N_g` for
   `x ∈ [0, 1]`, and the Šidák gene p-value is uniform on `[0, 1]`.
 * `bestSNPPValue_le_modifiedSidakPValue`, `modifiedSidakPValue_le_sidakPValue`: for
   `p_g^min ∈ [0, 1]`, `p_g^min` is at most the modified Šidák gene p-value, which is at most the
   Šidák gene p-value.
+
+The file also proves `one_sub_cdf_bestSNPZScore` (`1 - Φ(z_g) = p_g^min` for
+`p_g^min ∈ (0, 1)`), `sum_mul_correctedZScore_eq_zero` (the corrected z-scores are orthogonal to
+every gene property) and `sidakPValue_mem_Icc` (the Šidák gene p-value lies in `[0, 1]` when
+`p_g^min` does).
 
 ## Implementation notes
 
@@ -131,10 +134,10 @@ $\Phi^{-1}(u) = \inf \lbrace x \in \mathbb R : u \le \Phi(x) \rbrace$ for $0 < u
 $\Phi$ the distribution function of the standard normal law, and $\Phi^{-1}(u) = 0$ for every
 other real $u$, so that $z_g = 0$ when $p_g^{\min} \le 0$ or $p_g^{\min} \ge 1$.
 
-Source: [A. V. Segrè et al., *Common Inherited Variation in Mitochondrial Genes Is Not Enriched
-for Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
-Step 2, p. 11)][segre2010mitochondrial], which computes the z-score of the best-SNP p-value from
-the normal law with mean $0$ and standard deviation $1$. -/
+Source: introduced here, for the z-score of the best-SNP p-value of [A. V. Segrè et al., *Common
+Inherited Variation in Mitochondrial Genes Is Not Enriched for Associations with Type 2 Diabetes
+or Related Glycemic Traits* (Materials and Methods, Step 2, p. 11)][segre2010mitochondrial], which
+is computed there from the normal law with mean $0$ and standard deviation $1$. -/
 noncomputable def bestSNPZScore (I : G → Finset S) (p : S → ℝ) (g : G) (hg : (I g).Nonempty) :
     ℝ :=
   cdfQuantile (gaussianReal 0 1) (1 - bestSNPPValue I p g hg)
@@ -152,14 +155,15 @@ $v_{gr}$ of property $r$. The corrected z-score of gene $g$ is the residual
 $$\varepsilon_g = z_g - \sum_{r \in R} \hat\beta_r v_{gr}$$
 of the least-squares regression of the z-scores on the properties with no intercept, where
 $\hat\beta \in \mathbb R^R$ is a minimizer, fixed once and for all, of the residual sum of squares
-$\beta \mapsto \sum_{g = 0}^{m - 1} \bigl(z_g - \sum_{r \in R} \beta_r v_{gr}\bigr)^2$.
+$$\beta \mapsto \sum_{g = 0}^{m - 1} \Bigl(z_g - \sum_{r \in R} \beta_r v_{gr}\Bigr)^2.$$
 
-Source: [A. V. Segrè et al., *Common Inherited Variation in Mitochondrial Genes Is Not Enriched
-for Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
-Step 3, Eqs. (2) and (3), p. 11)][segre2010mitochondrial], which fits this regression over all
-genes by step-wise multiple linear regression, a property entering at $p < 0.05$ and leaving at
-$p > 0.1$, and keeps five gene properties: gene size and the numbers of SNPs, of independent
-SNPs, of recombination hotspots and of linkage disequilibrium units per kilobase. -/
+Source: introduced here, for the corrected gene z-score of [A. V. Segrè et al., *Common Inherited
+Variation in Mitochondrial Genes Is Not Enriched for Associations with Type 2 Diabetes or Related
+Glycemic Traits* (Materials and Methods, Step 3, Eqs. (2) and (3), p. 11)][segre2010mitochondrial],
+which is defined there by a regression fitted over all genes by step-wise multiple linear
+regression, a property entering at $p < 0.05$ and leaving at $p > 0.1$, on five gene properties:
+gene size and the numbers of SNPs, of independent SNPs, of recombination hotspots and of linkage
+disequilibrium units per kilobase. -/
 noncomputable def correctedZScore (I : Fin m → Finset S) (hI : ∀ g, (I g).Nonempty) (p : S → ℝ)
     (V : Matrix (Fin m) R ℝ) (g : Fin m) : ℝ :=
   let z : Fin m → ℝ := fun g => bestSNPZScore I p g (hI g)
@@ -172,17 +176,18 @@ the distribution function of the standard normal law and $\Phi^{-1}$ its quantil
 $\Phi^{-1}(u) = \inf \lbrace x \in \mathbb R : u \le \Phi(x) \rbrace$ for $0 < u < 1$, and
 $\Phi^{-1}(u) = 0$ for every other real $u$. Let $R$ be a finite set of gene properties, gene $g$
 having the real value $v_{gr}$ of property $r$, and let
-$\varepsilon_g = z_g - \sum_{r \in R} \hat\beta_r v_{gr}$ be the corrected z-score, where
+$\varepsilon_g = z_g - \sum_{r \in R} \hat\beta_r v_{gr}$ be the corrected z-score, the residual
+of the least-squares regression of the z-scores on the properties with no intercept, where
 $\hat\beta \in \mathbb R^R$ is a minimizer, fixed once and for all, of the residual sum of squares
-$\beta \mapsto \sum_{g = 0}^{m - 1} \bigl(z_g - \sum_{r \in R} \beta_r v_{gr}\bigr)^2$ of the
-regression of the z-scores on the properties with no intercept. The corrected gene p-value of
-gene $g$ is
+$$\beta \mapsto \sum_{g = 0}^{m - 1} \Bigl(z_g - \sum_{r \in R} \beta_r v_{gr}\Bigr)^2.$$
+The corrected gene p-value of gene $g$ is
 $$p'_g = 1 - \Phi(\varepsilon_g).$$
 
-Source: [A. V. Segrè et al., *Common Inherited Variation in Mitochondrial Genes Is Not Enriched
-for Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
-Step 3, p. 11)][segre2010mitochondrial], which computes the corrected gene p-value from the
-corrected z-score with the normal law of mean $0$ and standard deviation $1$. -/
+Source: introduced here, for the corrected gene p-value of [A. V. Segrè et al., *Common Inherited
+Variation in Mitochondrial Genes Is Not Enriched for Associations with Type 2 Diabetes or Related
+Glycemic Traits* (Materials and Methods, Step 3, p. 11)][segre2010mitochondrial], which is
+computed there from the corrected z-score with the normal law of mean $0$ and standard deviation
+$1$. -/
 noncomputable def correctedPValue (I : Fin m → Finset S) (hI : ∀ g, (I g).Nonempty) (p : S → ℝ)
     (V : Matrix (Fin m) R ℝ) (g : Fin m) : ℝ :=
   1 - cdf (gaussianReal 0 1) (correctedZScore I hI p V g)
@@ -218,7 +223,7 @@ noncomputable def modifiedSidakPValue (I : G → Finset S) (p : S → ℝ) (g : 
 
 /-! ### The best-SNP score -/
 
-/-- **A larger SNP set gives a smaller best-SNP p-value.** Let $I$ and $J$ assign finite sets of
+/-- **Adding SNPs does not raise the best-SNP p-value.** Let $I$ and $J$ assign finite sets of
 SNPs to genes, let $p_i$ be real SNP p-values, and let $g$ and $g'$ be genes with $I(g)$ nonempty
 and $I(g) \subseteq J(g')$. Then
 $$\min_{i \in J(g')} p_i \le \min_{i \in I(g)} p_i.$$
@@ -244,9 +249,9 @@ $g$, where $\Phi$ is the distribution function of the standard normal law and $\
 quantile function ($\Phi^{-1}(u) = \inf \lbrace x : u \le \Phi(x) \rbrace$ for $0 < u < 1$ and
 $\Phi^{-1}(u) = 0$ otherwise), and let $v_{gr}$ be the real value of property $r$ of gene $g$,
 for $r$ in a finite set $R$. Let $\beta \in \mathbb R^R$ minimize the residual sum of squares
-$\beta' \mapsto \sum_{g} \bigl(z_g - \sum_{r \in R} \beta'_r v_{gr}\bigr)^2$. Then the corrected
-z-score of every gene $g$, the residual of the regression of the z-scores on the properties with
-no intercept at a fixed minimizer, is
+$$\beta' \mapsto \sum_{g = 0}^{m - 1} \Bigl(z_g - \sum_{r \in R} \beta'_r v_{gr}\Bigr)^2.$$
+Then the corrected z-score of every gene $g$, the residual of the regression of the z-scores on
+the properties with no intercept at a fixed minimizer, is
 $$\varepsilon_g = z_g - \sum_{r \in R} \beta_r v_{gr}.$$
 
 Source: derived here. -/
@@ -259,8 +264,8 @@ theorem correctedZScore_eq_of_mem_rssMinimizers (I : Fin m → Finset S)
   have hfit := (mem_rssMinimizers_iff_fit_eq hnormal β).1 hβ
   simp only [correctedZScore, hfit]
 
-theorem sum_mul_correctedZScore (I : Fin m → Finset S) (hI : ∀ g, (I g).Nonempty) (p : S → ℝ)
-    (V : Matrix (Fin m) R ℝ) (r : R) :
+theorem sum_mul_correctedZScore_eq_zero (I : Fin m → Finset S) (hI : ∀ g, (I g).Nonempty)
+    (p : S → ℝ) (V : Matrix (Fin m) R ℝ) (r : R) :
     ∑ g, V g r * correctedZScore I hI p V g = 0 := by
   set z : Fin m → ℝ := fun g => bestSNPZScore I p g (hI g)
   have hnormal := (normal_iff V z _).1
@@ -310,6 +315,12 @@ theorem sidakPValue_mem_Icc (I : G → Finset S) (p : S → ℝ) (g : G) (hg : (
     sidakPValue I p g hg ∈ Set.Icc (0 : ℝ) 1 :=
   sidakCorrection_mem_Icc _ hp
 
+/-- **The modified Šidák gene p-value is at least the best-SNP p-value.** Let gene $g$ be assigned
+a nonempty finite set $I(g)$ of $N_g$ SNPs with real association p-values $p_i$, and let
+$p_g^{\min} = \min_{i \in I(g)} p_i$ lie in $[0, 1]$. Then
+$$p_g^{\min} \le 1 - (1 - p_g^{\min})^{(N_g + 1)/2}.$$
+
+Source: derived here. -/
 theorem bestSNPPValue_le_modifiedSidakPValue (I : G → Finset S) (p : S → ℝ) (g : G)
     (hg : (I g).Nonempty) (hp : bestSNPPValue I p g hg ∈ Set.Icc (0 : ℝ) 1) :
     bestSNPPValue I p g hg ≤ modifiedSidakPValue I p g hg := by
@@ -320,6 +331,12 @@ theorem bestSNPPValue_le_modifiedSidakPValue (I : G → Finset S) (p : S → ℝ
   rw [modifiedSidakPValue]
   linarith
 
+/-- **The modified Šidák gene p-value is at most the Šidák gene p-value.** Let gene $g$ be
+assigned a nonempty finite set $I(g)$ of $N_g$ SNPs with real association p-values $p_i$, and let
+$p_g^{\min} = \min_{i \in I(g)} p_i$ lie in $[0, 1]$. Then
+$$1 - (1 - p_g^{\min})^{(N_g + 1)/2} \le 1 - (1 - p_g^{\min})^{N_g}.$$
+
+Source: derived here. -/
 theorem modifiedSidakPValue_le_sidakPValue (I : G → Finset S) (p : S → ℝ) (g : G)
     (hg : (I g).Nonempty) (hp : bestSNPPValue I p g hg ∈ Set.Icc (0 : ℝ) 1) :
     modifiedSidakPValue I p g hg ≤ sidakPValue I p g hg := by

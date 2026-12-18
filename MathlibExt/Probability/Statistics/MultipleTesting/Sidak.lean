@@ -59,10 +59,10 @@ open MeasureTheory ProbabilityTheory
 /-- **Šidák's correction.** For a real number $p$ and a natural number $n$ of tests, Šidák's
 correction of $p$ is $1 - (1 - p)^n$.
 
-Source: [A. V. Segrè et al., *Common Inherited Variation in Mitochondrial Genes Is Not Enriched
-for Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
-Eq. (4), p. 11)][segre2010mitochondrial], which applies it to the most significant of the $N$
-SNP p-values of a gene, with $n = N$. -/
+Source: introduced here, for the Šidák correction of [A. V. Segrè et al., *Common Inherited
+Variation in Mitochondrial Genes Is Not Enriched for Associations with Type 2 Diabetes or Related
+Glycemic Traits* (Materials and Methods, Eq. (4), p. 11)][segre2010mitochondrial], which is stated
+there for the most significant of the $N$ SNP p-values of a gene, with $n = N$. -/
 def sidakCorrection (n : ℕ) (p : ℝ) : ℝ :=
   1 - (1 - p) ^ n
 
