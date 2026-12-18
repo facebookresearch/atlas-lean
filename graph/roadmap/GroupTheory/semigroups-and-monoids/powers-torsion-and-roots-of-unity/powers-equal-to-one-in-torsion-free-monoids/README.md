@@ -4,15 +4,18 @@ Let $M$ be a torsion-free monoid, meaning that commuting elements with equal $k$
 
 ## Idea
 
-The exponent zero is an explicit part of the equivalence. It does not distinguish the identity from the other monoid elements.
+For $n>0$, compare $a$ with $1$: they commute, and if $a^n=1$ then $a^n=1^n$, so torsion-freeness forces $a=1$.
 
-Source: [Mathlib, `pow_eq_one_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Torsion.lean#L52 "pow_eq_one_iff").
+Sources:
+
+- [Mathlib, `pow_eq_one_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Torsion.lean#L52 "pow_eq_one_iff").
+- [Mathlib, `pow_eq_one_iff_left`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Torsion.lean#L47 "pow_eq_one_iff_left").
 
 ## Statements
 
 - [When a power is the identity](when-a-power-is-the-identity.md)
-- [Torsion-free products of monoids](torsion-free-products-of-monoids.md)
+- [Torsion-free products of monoids](torsion-free-products-of-monoids.md) — This supplies a family of examples for the criterion: in a product of torsion-free monoids, only the identity tuple can have a positive power equal to one.
 
 ## In Mathlib
 
-- [Checking uniqueness of nonzero roots in a reduced monoid with zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Torsion.lean#L29 "HasUniqueRoots.mk'")
+- [Testing uniqueness of roots on the nonzero elements of a reduced commutative monoid with zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Torsion.lean#L29 "HasUniqueRoots.mk'")
