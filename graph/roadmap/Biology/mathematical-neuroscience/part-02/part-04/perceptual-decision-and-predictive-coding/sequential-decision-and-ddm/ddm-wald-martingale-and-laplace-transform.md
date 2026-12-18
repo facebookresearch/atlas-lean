@@ -29,12 +29,12 @@ is a continuous martingale with $M_0(\lambda) = 1$. Choosing the two distinct re
 ## Depends on
 
 - [Two-boundary Wiener diffusion decision process](../../brain-and-cognitive-science/decisions/wiener-diffusion-decision-process.md)
-- [Optional stopping for right-continuous martingales](../../../../../../Probability/martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
+- [Optional stopping at bounded stopping times for right-continuous martingales](../../../../../../Probability/martingales/stopping-times-and-martingale-problems/optional-stopping-bounded-right-continuous.md)
 
 ## Proof depends on
 
 - [Two-boundary Wiener diffusion decision process](../../brain-and-cognitive-science/decisions/wiener-diffusion-decision-process.md)
-- [Optional stopping for right-continuous martingales](../../../../../../Probability/martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
+- [Optional stopping at bounded stopping times for right-continuous martingales](../../../../../../Probability/martingales/stopping-times-and-martingale-problems/optional-stopping-bounded-right-continuous.md)
 
 ## Sources
 
