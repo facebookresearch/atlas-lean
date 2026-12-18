@@ -18,6 +18,7 @@ Write $f^{\circ 0}(X)=X$ and $f^{\circ(i+1)}=f\circ f^{\circ i}$, so the exponen
 
 ## Depends on
 
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) gives the primes $p$ over which the reductions range.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the polynomial rings over $\mathbb Z$, $\mathbb Q$ and $\mathbb F_p$, and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) specializes to substitution of one polynomial in another.
 - [Reduction of an integer polynomial map modulo a natural number](../../../../NumberTheory/integer-sequences/iterated-self-referential/integer-polynomial-maps-modulo-primes/to-fun-reduce.md) describes reducing coefficients before evaluation; the factorization here is in the formal polynomial ring for a prime modulus.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md) supplies irreducibility for polynomial multiplication, with nonzero constants as the units over either field.
