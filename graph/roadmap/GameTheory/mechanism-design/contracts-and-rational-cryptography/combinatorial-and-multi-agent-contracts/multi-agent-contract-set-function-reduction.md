@@ -21,7 +21,7 @@ For linear $\alpha$, agent $i \in S$ is willing to work iff $\alpha_i f(i \mid S
 ## Depends on
 
 - [Multi-agent binary-action contract with a team reward function](multi-agent-binary-action-contract.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

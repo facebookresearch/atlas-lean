@@ -14,7 +14,7 @@ The bit-cut argument for graph cuts only uses symmetric submodularity of the cut
 
 ## Depends on
 
-- [Submodular set function](../../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 

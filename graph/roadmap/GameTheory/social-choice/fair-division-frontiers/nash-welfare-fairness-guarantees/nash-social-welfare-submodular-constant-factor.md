@@ -9,7 +9,7 @@ First assign to each agent at most one good via a maximum-weight matching in whi
 ## Depends on
 
 - [Approximation ratio for the Nash social welfare objective](nash-social-welfare-approximation-ratio.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 

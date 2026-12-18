@@ -21,7 +21,7 @@ not test unavailable elements. No monotonicity, payoff sign, or normalization is
 
 ## Related topics
 
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 - [Basic utility games](basic-utility-games.md)
 - [Monotone utility games](monotone-utility-games.md)
 - [Utility-game predicates on the whole ambient ground set](utility-game-predicates.md)

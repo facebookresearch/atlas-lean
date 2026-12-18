@@ -14,14 +14,14 @@ Draw $t_1,\ldots,t_n$ independently and uniformly from $\mathbb{F}_p^*$ and let 
 
 - [Hidden number problem](../hidden-number-problem.md)
 - [The hidden-number lattice and target](hidden-number-lattice.md)
-- [The Lenstra–Lenstra–Lovász algorithm](../../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
-- [Babai's nearest-plane algorithm](../../../../../algebraic-and-numerical-algorithms/nearest-plane-and-lll-potential/babai-nearest-plane-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [Babai's nearest-plane algorithm](../../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/nearest-plane-and-lll-potential/babai-nearest-plane-algorithm.md)
 
 ## Proof depends on
 
 - [The hidden secret gives a nearby lattice point](hidden-secret-gives-a-nearby-lattice-point.md)
 - [Uniqueness near the hidden-number lattice target](hidden-number-lattice-uniqueness.md)
-- [Babai's improved nearest-plane bound](../../../../../algebraic-and-numerical-algorithms/nearest-plane-and-lll-potential/babai-nearest-plane-improved-lll-bound.md)
+- [Babai's improved nearest-plane bound](../../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/nearest-plane-and-lll-potential/babai-nearest-plane-improved-lll-bound.md)
 
 ## Sources
 

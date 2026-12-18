@@ -9,7 +9,7 @@ By symmetry every machine has the same expected cost, so the uniform profile is 
 ## Depends on
 
 - [Expected makespan of a mixed profile in load balancing](expected-makespan-of-a-mixed-profile-in-load-balancing.md)
-- [Maximum load of balls into bins](../../../../ComputerScience/randomized-algorithms/maximum-load-of-balls-into-bins.md)
+- [Maximum load of balls into bins](../../../../ComputerScience/algorithm-design-and-optimization/randomized-algorithms/balls-into-bins/maximum-load-of-balls-into-bins.md)
 
 ## Proof depends on
 

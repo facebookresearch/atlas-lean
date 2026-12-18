@@ -8,7 +8,7 @@ Compute an almost-clique decomposition into sparse vertices and dense almost-cli
 
 ## Depends on
 
-- [The (deg + 1)-list-coloring problem (D1LC)](../../../randomized-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
+- [The (deg + 1)-list-coloring problem (D1LC)](../../../algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
 - [The CONGEST model of distributed computing](../deterministic-network-decomposition/the-congest-model.md)
 
 ## Proof depends on

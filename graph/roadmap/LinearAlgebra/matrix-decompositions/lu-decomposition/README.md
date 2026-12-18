@@ -13,5 +13,5 @@ Gaussian elimination without row exchanges subtracts multiples of each pivot row
 
 ## Related topics
 
-- [Rounding error analysis](../../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/README.md): the factors computed in floating point are the exact factors of $A + E$ with $|E| \le \gamma_n |\hat L|\,|\hat U|$.
+- [Rounding error analysis](../../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/README.md): the factors computed in floating point are the exact factors of $A + E$ with $|E| \le \gamma_n |\hat L|\,|\hat U|$.
 - [Condition number bound for linear systems](../perturbation-theory-for-linear-systems/condition-number-bound/norm-sub-div-norm-le.md): how such a backward error turns into an error bound for the solution of $Ax = b$.

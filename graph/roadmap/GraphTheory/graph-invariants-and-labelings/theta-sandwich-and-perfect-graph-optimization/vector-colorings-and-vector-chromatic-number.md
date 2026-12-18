@@ -12,7 +12,7 @@ it is *strict* if equality holds on every edge. The *vector chromatic number* $\
 
 Statement prerequisites:
 
-- [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
+- [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
 
 ## Sources
 

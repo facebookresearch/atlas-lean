@@ -13,12 +13,12 @@ Given an Orthogonal Vectors instance consisting of two sets $A = \{a_1, \dots, a
 ## Depends on
 
 - [SETH implies the Orthogonal Vectors hypothesis](../fine-grained-hypotheses/seth-implies-the-orthogonal-vectors-hypothesis.md)
-- [Longest common subsequence by dynamic programming](../../../ComputerScience/dynamic-programming/longest-common-subsequence/longest-common-subsequence.md)
+- [Longest common subsequence by dynamic programming](../../../ComputerScience/algorithm-design-and-optimization/dynamic-programming/longest-common-subsequence/longest-common-subsequence.md)
 
 ## Proof depends on
 
 - [SETH implies the Orthogonal Vectors hypothesis](../fine-grained-hypotheses/seth-implies-the-orthogonal-vectors-hypothesis.md)
-- [Longest common subsequence by dynamic programming](../../../ComputerScience/dynamic-programming/longest-common-subsequence/longest-common-subsequence.md)
+- [Longest common subsequence by dynamic programming](../../../ComputerScience/algorithm-design-and-optimization/dynamic-programming/longest-common-subsequence/longest-common-subsequence.md)
 
 ## Background
 

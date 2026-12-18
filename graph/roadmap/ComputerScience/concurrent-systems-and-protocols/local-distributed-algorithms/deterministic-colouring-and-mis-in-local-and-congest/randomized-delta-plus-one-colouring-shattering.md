@@ -8,7 +8,7 @@ Decompose the graph hierarchically by local sparsity, with about $\log\log\Delta
 
 ## Depends on
 
-- [The (deg + 1)-list-coloring problem (D1LC)](../../../randomized-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
+- [The (deg + 1)-list-coloring problem (D1LC)](../../../algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
 - [The LOCAL model](../../distributed-execution-models/the-local-model.md)
 
 ## Proof depends on

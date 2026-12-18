@@ -9,7 +9,7 @@ For an optimal set $S^\star$ and every $S \subseteq S^\star$, $\sum_{i \in S} \s
 ## Depends on
 
 - [Multi-agent binary-action contract with a team reward function](multi-agent-binary-action-contract.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 - [XOS valuations](xos-functions-demand-and-value-queries.md)
 - [XOS valuations are maxima of finitely many nonnegative additive clauses](../../combinatorial-auctions/is-xos-iff-eq-sup.md)
 - [Value Query](../../combinatorial-auctions/value-query.md)

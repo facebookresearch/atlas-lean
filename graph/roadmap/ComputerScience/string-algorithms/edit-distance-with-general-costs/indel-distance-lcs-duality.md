@@ -15,7 +15,7 @@ A script without substitutions of distinct letters keeps a common subsequence an
 ## Depends on
 
 - [Edit distance under general letter costs](general-cost-edit-distance.md)
-- [Longest common subsequence by dynamic programming](../../dynamic-programming/longest-common-subsequence/longest-common-subsequence.md)
+- [Longest common subsequence by dynamic programming](../../algorithm-design-and-optimization/dynamic-programming/longest-common-subsequence/longest-common-subsequence.md)
 
 ## Proof depends on
 

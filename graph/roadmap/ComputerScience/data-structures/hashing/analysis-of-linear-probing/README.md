@@ -46,7 +46,7 @@ $\alpha < 1$.
   is the scan analysed here.
 - [Parking functions](../../../../Combinatorics/parking-functions/README.md): non-overflow hash
   sequences are partial parking functions, and their count is Pollak's.
-- [Average-case running time](../../../randomized-algorithms/average-case-running-time/README.md):
+- [Average-case running time](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/README.md):
   the expected-cost framework for random inputs used elsewhere in the graph.
 - [Amortized analysis](../../amortized-persistent-and-concurrent-structures/amortized-analysis/README.md): the worst-case-over-sequences
   counterpart of the expected costs computed here.

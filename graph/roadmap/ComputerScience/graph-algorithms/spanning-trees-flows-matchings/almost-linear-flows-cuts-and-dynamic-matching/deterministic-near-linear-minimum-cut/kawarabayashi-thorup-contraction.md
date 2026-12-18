@@ -12,7 +12,7 @@ A side $S$ of a non-trivial cut with $|\partial S| \le \delta$ has $|S| \ge \del
 
 ## Proof depends on
 
-- [At most $n(n-1)/2$ minimum cuts](../../../../randomized-algorithms/karger-s-algorithm/two-mul-length-min-cuts-le.md)
+- [At most $n(n-1)/2$ minimum cuts](../../../../algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/two-mul-length-min-cuts-le.md)
 - [Volume of a vertex set](../../../../../GraphTheory/algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/volume.md)
 
 ## Sources

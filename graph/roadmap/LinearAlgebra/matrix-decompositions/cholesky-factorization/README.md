@@ -8,5 +8,5 @@ Every real symmetric positive definite matrix factors uniquely as $A = R^{\maths
 
 - [LU decomposition](../lu-decomposition/README.md)
 - [Sylvester's criterion](../../positive-definite-matrices/sylvester-s-criterion/README.md)
-- [Rounding error analysis](../../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/README.md)
-- [Exact rational linear algebra](../../../ComputerScience/algebraic-and-numerical-algorithms/exact-rational-linear-algebra/README.md): the $LDL^{\mathsf T}$ certificate of positive definiteness.
+- [Rounding error analysis](../../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/README.md)
+- [Exact rational linear algebra](../../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/exact-rational-linear-algebra/README.md): the $LDL^{\mathsf T}$ certificate of positive definiteness.

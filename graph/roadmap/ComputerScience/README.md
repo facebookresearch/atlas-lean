@@ -12,10 +12,10 @@ to [spanning trees, flows and matchings](graph-algorithms/spanning-trees-flows-m
 of Kruskal, Prim, Edmonds–Karp and Gale–Shapley.
 The design and analysis of algorithms continues with
 [sorting and searching](sorting-and-searching/README.md),
-[dynamic programming](dynamic-programming/README.md),
-[greedy algorithms and matroids](greedy-algorithms-and-matroids/README.md),
-[approximation](approximation-algorithms/README.md), [online](online-algorithms/README.md),
-[randomized](randomized-algorithms/README.md) and [parallel](parallel-algorithms/README.md)
+[dynamic programming](algorithm-design-and-optimization/dynamic-programming/README.md),
+[greedy algorithms and matroids](algorithm-design-and-optimization/greedy-algorithms-and-matroids/README.md),
+[approximation](algorithm-design-and-optimization/approximation-algorithms/README.md), [online](online-algorithms/README.md),
+[randomized](algorithm-design-and-optimization/randomized-algorithms/README.md) and [parallel](parallel-algorithms/README.md)
 algorithms, [algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md),
 [computational geometry](computational-geometry/README.md),
 [string algorithms](string-algorithms/README.md),
@@ -46,11 +46,9 @@ mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 - [Data structures](data-structures/README.md)
 - [Graph algorithms](graph-algorithms/README.md)
 - [Sorting and searching](sorting-and-searching/README.md)
-- [Dynamic programming](dynamic-programming/README.md)
-- [Greedy algorithms and matroids](greedy-algorithms-and-matroids/README.md)
-- [Approximation algorithms](approximation-algorithms/README.md)
+- [Algorithm design and optimization](algorithm-design-and-optimization/README.md)
+- [Algorithmic models and classical problems](algorithmic-models-and-classical-problems/README.md)
 - [Online algorithms](online-algorithms/README.md)
-- [Randomized algorithms and probabilistic analysis](randomized-algorithms/README.md)
 - [Parallel algorithms](parallel-algorithms/README.md)
 - [Memory-hierarchy algorithms](memory-hierarchy-algorithms/README.md)
 - [Algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md)

@@ -39,7 +39,7 @@ proving submodularity (where $\chi^{A \cup B} + \chi^{A \cap B} = \chi^A + \chi^
 ## Proof depends on
 
 - [Edmonds' polymatroid greedy theorem](../matroid-polytopes-and-polymatroids/edmonds-polymatroid-greedy-theorem.md)
-- [Diminishing marginal returns characterize submodularity](../../../ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/diminishing-marginal-returns.md)
+- [Diminishing marginal returns characterize submodularity](../../../ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/diminishing-marginal-returns.md)
 
 ## Sources
 

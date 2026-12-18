@@ -22,7 +22,7 @@ over real vectors $x \in \mathbb{R}^E$, with its optimal value defined in the sa
 
 ## Depends on
 
-- [Proper requirement function](../../../ComputerScience/approximation-algorithms/primal-dual-method-for-constrained-forests/is-proper.md)
+- [Proper requirement function](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/primal-dual-method-for-constrained-forests/is-proper.md)
 
 ## Proof depends on
 

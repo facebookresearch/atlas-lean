@@ -4,7 +4,7 @@ Let $A$ be an algorithm on inputs $x \in \mathbb{R}^N$ with cost $c_A(x)$. Its *
 
 ## Depends on
 
-- [Expected running time](../../randomized-algorithms/average-case-running-time/expected-time.md)
+- [Expected running time](../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time.md)
 
 ## Sources
 

@@ -5,7 +5,7 @@ A combinatorial contract instance has a finite set $A$ of $n$ actions with posit
 ## Depends on
 
 - [Linear contract and its critical values](../hidden-action-principal-agent-contracts/linear-contract-critical-values.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

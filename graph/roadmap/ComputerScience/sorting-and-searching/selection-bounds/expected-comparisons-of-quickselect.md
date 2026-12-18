@@ -4,7 +4,7 @@ Quickselect finds the element of rank $k$ among $n$ distinct keys by partitionin
 
 ## Depends on
 
-- [Expected running time](../../randomized-algorithms/average-case-running-time/expected-time.md)
+- [Expected running time](../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time.md)
 
 ## Expansion
 

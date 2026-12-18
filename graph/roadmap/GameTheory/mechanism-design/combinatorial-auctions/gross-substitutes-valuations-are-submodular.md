@@ -9,7 +9,7 @@ Choose prices making $S$ free, the items outside $S \cup \{a,b\}$ prohibitive, a
 ## Depends on
 
 - [Gross-substitutes valuation](gross-substitutes-valuation.md)
-- [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

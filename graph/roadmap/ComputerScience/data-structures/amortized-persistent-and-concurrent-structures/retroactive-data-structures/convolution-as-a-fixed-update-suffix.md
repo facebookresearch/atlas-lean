@@ -14,8 +14,8 @@ The schedule and its constants depend on $n,p,\omega$, not on the inputs. This i
 
 ## Proof depends on
 
-- [Ring operations of the radix-two FFT](../../../algebraic-and-numerical-algorithms/fast-fourier-transform/ring-operations-of-the-radix-two-fft-executor/fft-r.md)
-- [Ring-operation bound for the radix-two FFT](../../../algebraic-and-numerical-algorithms/fast-fourier-transform/ring-operations-of-the-radix-two-fft-executor/fft-r-time-le.md)
+- [Ring operations of the radix-two FFT](../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/fast-fourier-transform/ring-operations-of-the-radix-two-fft-executor/fft-r.md)
+- [Ring-operation bound for the radix-two FFT](../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/fast-fourier-transform/ring-operations-of-the-radix-two-fft-executor/fft-r-time-le.md)
 - Root-of-unity orthogonality and inversion of a Fourier transform over a field containing the root.
 
 ## Proof sketch

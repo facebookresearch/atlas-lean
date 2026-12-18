@@ -14,7 +14,7 @@ A low-memory pseudodeterministic algorithm for Find-Support-Elem yields a pseudo
 ## Depends on
 
 - [Pseudodeterministic algorithms for search problems (Gat–Goldwasser)](pseudodeterministic-algorithm-for-search-problem.md)
-- [Randomized streaming algorithm with $s$ bits of memory](../../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
+- [Randomized streaming algorithm with $s$ bits of memory](../../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
 
 ## Sources
 

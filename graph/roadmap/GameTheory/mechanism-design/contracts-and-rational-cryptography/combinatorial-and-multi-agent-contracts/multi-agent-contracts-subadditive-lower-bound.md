@@ -11,7 +11,7 @@ Give all agents the same cost and start from a symmetric subadditive reward func
 - [Multi-agent binary-action contract with a team reward function](multi-agent-binary-action-contract.md)
 - [Value Query](../../combinatorial-auctions/value-query.md)
 - [Demand Query](../../combinatorial-auctions/demand-query.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 

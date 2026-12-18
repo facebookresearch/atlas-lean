@@ -16,7 +16,7 @@ Replacing the shift by 2 with the species-tree distance $d_S(s_1, s_2)$ handles 
 
 ## Proof depends on
 
-- [Cost bound for FFT linear convolution](../../../../../ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-linear-time-le.md)
+- [Cost bound for FFT linear convolution](../../../../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/fast-fourier-transform/fft-linear-time-le.md)
 
 ## Expansion
 

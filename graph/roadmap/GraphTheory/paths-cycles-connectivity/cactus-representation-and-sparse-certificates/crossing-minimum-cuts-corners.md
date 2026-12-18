@@ -23,7 +23,7 @@ For the cut function $f(X) = w(\partial X)$ one has the identity $f(S \cap T) + 
 
 ## Proof depends on
 
-- [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

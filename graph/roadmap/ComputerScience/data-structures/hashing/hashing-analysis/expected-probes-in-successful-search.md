@@ -13,8 +13,8 @@ This is an average over stored keys, not a bound for each fixed stored key. The 
 - [Empty open-addressing table](../open-addressing/empty.md)
 - [Insertion into an open-addressing table](../open-addressing/insert.md)
 - [Lookup in an open-addressing table](../open-addressing/lookup.md)
-- [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
-- [Expected running time](../../../randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite probe count.
+- [Uniformly random rearrangement of a list](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Expected running time](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite probe count.
 
 ## Proof depends on
 

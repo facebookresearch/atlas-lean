@@ -32,7 +32,7 @@ which is $\le 0$ whenever $d \ge 0$ and equals $-2 \frac{\partial^2 F}{\partial 
 
 ## Proof depends on
 
-- [Diminishing marginal returns characterize submodularity](../../../ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/diminishing-marginal-returns.md)
+- [Diminishing marginal returns characterize submodularity](../../../ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/diminishing-marginal-returns.md)
 - [Multilinear extension of a submodular function](multilinear-extension-of-submodular-function.md)
 
 ## Sources

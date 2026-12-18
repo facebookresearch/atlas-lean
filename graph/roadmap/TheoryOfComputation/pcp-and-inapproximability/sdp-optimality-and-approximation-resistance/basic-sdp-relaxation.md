@@ -11,8 +11,8 @@ and $\sum_a b_{v,a}$ equal to a fixed unit vector. The SDP objective is $\operat
 ## Depends on
 
 - [Generalized constraint satisfaction problems with payoff functions](generalized-csp.md)
-- [Objective of the MAX CUT semidefinite program](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdp-objective.md)
-- [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
+- [Objective of the MAX CUT semidefinite program](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdp-objective.md)
+- [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
 
 ## Sources
 

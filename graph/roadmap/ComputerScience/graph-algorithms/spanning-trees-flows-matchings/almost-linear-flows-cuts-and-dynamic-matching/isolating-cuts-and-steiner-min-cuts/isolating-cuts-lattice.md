@@ -9,7 +9,7 @@ The cut function $f(X) = w(\partial X)$ of an undirected graph with nonnegative 
 ## Depends on
 
 - [Minimum isolating cuts of a terminal set](minimum-isolating-cuts.md)
-- [Submodular set function](../../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

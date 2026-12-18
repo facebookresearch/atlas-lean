@@ -10,7 +10,7 @@ For gross substitutes, the optimal contract is one of the critical values; enume
 
 - [Combinatorial-actions contract with a binary outcome](combinatorial-actions-binary-outcome-contract.md)
 - [Gross-substitutes valuation](../../combinatorial-auctions/gross-substitutes-valuation.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 - [Linear contract and its critical values](../hidden-action-principal-agent-contracts/linear-contract-critical-values.md)
 
 ## Proof depends on

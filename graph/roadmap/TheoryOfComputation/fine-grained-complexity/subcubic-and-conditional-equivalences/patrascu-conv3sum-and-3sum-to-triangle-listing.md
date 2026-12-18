@@ -17,14 +17,14 @@ Decompose the Pătrașcu and Kopelowitz–Pettie–Porat reduction chain into th
 ## Depends on
 
 - [The 3SUM, APSP and Orthogonal Vectors hypotheses](../fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
-- [Convolution-3SUM](../../../ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/convolution-three-sum.md)
+- [Convolution-3SUM](../../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/three-sum-reductions/convolution-three-sum.md)
 - [Fine-grained reductions](../fine-grained-hypotheses/fine-grained-reductions.md)
 
 ## Proof depends on
 
 - [The 3SUM, APSP and Orthogonal Vectors hypotheses](../fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
-- [Convolution-3SUM](../../../ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/convolution-three-sum.md)
-- [Chan-He: 3SUM reduces to polylogarithmically many Convolution-3SUM instances](../../../ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/chan-he-reduction.md)
+- [Convolution-3SUM](../../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/three-sum-reductions/convolution-three-sum.md)
+- [Chan-He: 3SUM reduces to polylogarithmically many Convolution-3SUM instances](../../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/three-sum-reductions/chan-he-reduction.md)
 - [Fine-grained reductions](../fine-grained-hypotheses/fine-grained-reductions.md)
 
 ## Sources

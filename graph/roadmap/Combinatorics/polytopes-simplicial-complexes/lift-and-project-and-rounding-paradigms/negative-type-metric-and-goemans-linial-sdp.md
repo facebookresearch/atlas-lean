@@ -24,7 +24,7 @@ In Lean, this relaxation is the [Goemans–Linial relaxation value](../../../The
 
 ## Depends on
 
-- [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
+- [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
 
 ## Proof depends on
 

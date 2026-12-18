@@ -4,7 +4,7 @@ Let $G$ be a connected graph with $n$ vertices, $m$ edges and real edge weights 
 
 ## Related topics
 
-- [Minimum spanning tree of a vertex list](../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
+- [Minimum spanning tree of a vertex list](../../algorithm-design-and-optimization/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
 
 ## Proof depends on
 

@@ -20,16 +20,16 @@ $$
 
 ## Remarks
 
-BKZ' differs from the original [BKZ algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/bkz-algorithm.md), with LLL insertion, which Hanrot–Pujol–Stehlé do not analyse. As background, bounds of this shape underlie the concrete lattice-reduction quality estimates used in primal uSVP and dual distinguishing attacks on LWE.
+BKZ' differs from the original [BKZ algorithm](../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/lattice-basis-reduction/bkz-algorithm.md), with LLL insertion, which Hanrot–Pujol–Stehlé do not analyse. As background, bounds of this shape underlie the concrete lattice-reduction quality estimates used in primal uSVP and dual distinguishing attacks on LWE.
 
 ## Depends on
 
-- [Root-Hermite factor and the geometric series assumption](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/root-hermite-factor-and-geometric-series-assumption.md)
-- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [Root-Hermite factor and the geometric series assumption](../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/lattice-basis-reduction/root-hermite-factor-and-geometric-series-assumption.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
 
 ## Proof depends on
 
-- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
 - [Minkowski's convex body theorem](../../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/minkowski-convex-body-theorem.md)
 - [Gram–Schmidt diagonal identity](../../../../../LinearAlgebra/matrix-decompositions/inner-gram-schmidt-eq-norm-sq.md)
 

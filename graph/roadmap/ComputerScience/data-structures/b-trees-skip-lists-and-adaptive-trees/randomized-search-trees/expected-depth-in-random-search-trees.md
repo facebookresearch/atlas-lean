@@ -13,9 +13,9 @@ Statement prerequisites:
 
 - [Valid treap](../treap/valid.md)
 - [Binary search tree built from a list](../../binary-search-trees-and-balanced-trees/binary-search-tree/from-list.md)
-- [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Uniformly random rearrangement of a list](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
 - [Ordered-set specification](../../binary-search-trees-and-balanced-trees/dictionary-specification-records/ordered-set-spec.md)
-- [Expected running time](../../../randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite count.
+- [Expected running time](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite count.
 
 Proof prerequisites:
 

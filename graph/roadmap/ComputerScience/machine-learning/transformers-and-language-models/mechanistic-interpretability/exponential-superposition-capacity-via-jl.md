@@ -23,7 +23,7 @@ Equivalently, $\mathbb{R}^d$ can store exponentially many features $m = \exp(\Om
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
 - [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
-- [Distributional Johnson–Lindenstrauss lemma](../../../randomized-algorithms/probabilistic-analysis-tools/distributional-johnsonlindenstrauss-lemma.md)
+- [Distributional Johnson–Lindenstrauss lemma](../../../algorithm-design-and-optimization/randomized-algorithms/probabilistic-analysis-tools/part-01/distributional-johnsonlindenstrauss-lemma.md)
 
 ## Sources
 

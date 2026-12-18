@@ -26,7 +26,7 @@ Since $S \mapsto -x(S)$ is modular (both submodular and supermodular), adding it
 ## Proof depends on
 
 - [Edmonds' matroid polytope theorem](edmonds-matroid-polytope-theorem.md)
-- [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 - [Polynomial-time submodular minimization via the ellipsoid method](../submodular-optimization/gls-ellipsoid-submodular-minimization.md)
 
 ## Sources

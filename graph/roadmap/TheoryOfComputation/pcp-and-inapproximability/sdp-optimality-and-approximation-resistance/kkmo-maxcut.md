@@ -14,7 +14,7 @@ Use the $\rho$-correlated noise dictatorship test: on input $F : \{-1,1\}^R \to 
 
 ## Depends on
 
-- [The Goemans–Williamson constant](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/gw-constant.md)
+- [The Goemans–Williamson constant](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/goemans-williamson-max-cut-algorithm/gw-constant.md)
 - [MAX-CUT as an optimization problem](../inapproximability-of-max-cut/max-cut.md)
 - [The Unique Games Conjecture](../pcp-constructions/the-unique-games-conjecture.md)
 

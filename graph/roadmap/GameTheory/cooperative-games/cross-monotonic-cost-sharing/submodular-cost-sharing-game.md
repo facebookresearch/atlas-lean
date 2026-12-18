@@ -5,7 +5,7 @@ A cost-sharing game is *submodular* (concave) if $c(S \cup T) + c(S \cap T) \le 
 ## Depends on
 
 - [Cost-sharing game and its γ-approximate core](../approximate-cores/cost-sharing-game-and-its-approximate-core.md)
-- [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

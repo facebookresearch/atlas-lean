@@ -4,7 +4,7 @@ On a finite directed graph, a *general threshold model* gives each vertex $v$ a 
 
 ## Depends on
 
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

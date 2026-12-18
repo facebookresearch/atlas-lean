@@ -24,8 +24,8 @@ Integer programming, semidefinite programming, and approximation paradigms: Jain
 
 ## Related topics
 
-- [Goemans–Williamson MAX-CUT algorithm](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/README.md): random-hyperplane SDP rounding for MAX-CUT.
-- [Primal–dual method for constrained forests](../../../ComputerScience/approximation-algorithms/primal-dual-method-for-constrained-forests/README.md): Goemans–Williamson primal–dual 2-approximation for proper cut requirements.
-- [Extended formulations and extension complexity](../../../ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/README.md): Yannakakis' factorization theorem and exponential lower bounds.
+- [Goemans–Williamson MAX-CUT algorithm](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/goemans-williamson-max-cut-algorithm/README.md): random-hyperplane SDP rounding for MAX-CUT.
+- [Primal–dual method for constrained forests](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/primal-dual-method-for-constrained-forests/README.md): Goemans–Williamson primal–dual 2-approximation for proper cut requirements.
+- [Extended formulations and extension complexity](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/extended-formulations-and-extension-complexity/README.md): Yannakakis' factorization theorem and exponential lower bounds.
 - [Theta function of a graph](../../../GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/README.md): Lovász's theta body and sandwich theorem.
 - [Semialgebraic proof systems](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/README.md): proof-complexity counterparts of Sherali–Adams, Lovász–Schrijver, and Sums-of-Squares.

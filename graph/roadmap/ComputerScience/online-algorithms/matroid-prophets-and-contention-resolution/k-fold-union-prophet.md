@@ -8,14 +8,14 @@ With every $M_i = \mathcal{M}$, Edmonds' matroid union theorem gives the rank fu
 
 ## Depends on
 
-- [Matroid union](../../greedy-algorithms-and-matroids/matroid-union-and-p-systems/matroid-union.md)
+- [Matroid union](../../algorithm-design-and-optimization/greedy-algorithms-and-matroids/matroid-union-and-p-systems/matroid-union.md)
 - [Matroid prophet inequality](matroid-prophet-problem.md)
 - [Online contention resolution schemes](online-contention-resolution.md)
 
 ## Proof depends on
 
 - [An OCRS yields a prophet inequality](ocrs-implies-prophet-inequality.md)
-- [Edmonds' matroid union theorem](../../greedy-algorithms-and-matroids/matroid-union-and-p-systems/matroid-union-rank-formula.md)
+- [Edmonds' matroid union theorem](../../algorithm-design-and-optimization/greedy-algorithms-and-matroids/matroid-union-and-p-systems/matroid-union-rank-formula.md)
 
 ## Sources
 

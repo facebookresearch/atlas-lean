@@ -19,7 +19,7 @@ The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering
 
 ## Proof depends on
 
-- [The fixed-width encoding has the stated length](../../../ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/length-to-bits-be.md)
+- [The fixed-width encoding has the stated length](../../../ComputerScience/algebraic-and-numerical-algorithms/bit-and-combinatorial-primitives/fixed-width-binary-encodings/length-to-bits-be.md)
 
 ## Expansion
 

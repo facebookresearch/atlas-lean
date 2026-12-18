@@ -9,12 +9,12 @@ Jobs inserted later are lighter, so they never make an earlier job want to move:
 ## Depends on
 
 - [Load balancing on uniformly related and unrelated machines](load-balancing-on-uniformly-related-and-unrelated-machines.md)
-- [Longest processing time first (LPT)](../../../../ComputerScience/approximation-algorithms/list-scheduling-on-identical-machines/lpt.md)
+- [Longest processing time first (LPT)](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/list-scheduling-on-identical-machines/lpt.md)
 
 ## Proof depends on
 
 - [Pure Nash equilibria of related load balancing](pure-nash-equilibria-of-related-load-balancing.md)
-- [Graham's bound for LPT scheduling](../../../../ComputerScience/approximation-algorithms/list-scheduling-on-identical-machines/lpt-approx.md)
+- [Graham's bound for LPT scheduling](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/list-scheduling-on-identical-machines/lpt-approx.md)
 
 ## Sources
 

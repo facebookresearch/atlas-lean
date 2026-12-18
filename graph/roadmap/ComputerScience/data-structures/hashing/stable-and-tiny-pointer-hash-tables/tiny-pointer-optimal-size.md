@@ -12,7 +12,7 @@ For fixed-size pointers, a primary *load-balancing table* hashes each key to one
 
 ## Proof depends on
 
-- [Maximum load of balls into bins](../../../randomized-algorithms/maximum-load-of-balls-into-bins.md)
+- [Maximum load of balls into bins](../../../algorithm-design-and-optimization/randomized-algorithms/balls-into-bins/maximum-load-of-balls-into-bins.md)
 
 ## Sources
 

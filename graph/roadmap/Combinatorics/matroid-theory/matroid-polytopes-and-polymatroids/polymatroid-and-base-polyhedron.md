@@ -28,7 +28,7 @@ When $f = r_M$ is the rank function of a matroid $M$, the defining rank inequali
 
 ## Depends on
 
-- [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 

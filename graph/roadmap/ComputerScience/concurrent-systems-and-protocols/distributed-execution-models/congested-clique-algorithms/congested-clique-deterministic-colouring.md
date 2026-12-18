@@ -9,7 +9,7 @@ The algorithm is a recursive procedure ColorReduce$(G, \ell)$, called first with
 ## Depends on
 
 - [The congested clique model](the-congested-clique-model.md)
-- [The (deg + 1)-list-coloring problem (D1LC)](../../../randomized-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
+- [The (deg + 1)-list-coloring problem (D1LC)](../../../algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
 
 ## Proof depends on
 

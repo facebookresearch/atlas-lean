@@ -23,7 +23,7 @@ Compute the cuts $X_i$ of the bit-cut construction with one oracle call each and
 ## Proof depends on
 
 - [Minimal minimum isolating cuts lie in disjoint bit-cut regions](bit-cut-region-containment.md)
-- [Contraction preserves the minimum cut size](../../../../randomized-algorithms/karger-s-algorithm/is-min-cut-contract.md)
+- [Contraction preserves the minimum cut size](../../../../algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/is-min-cut-contract.md)
 - [Max-flow min-cut theorem](../../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 
 ## Sources

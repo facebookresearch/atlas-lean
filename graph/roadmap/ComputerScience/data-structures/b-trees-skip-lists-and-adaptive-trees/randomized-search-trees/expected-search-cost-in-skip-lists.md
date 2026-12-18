@@ -11,7 +11,7 @@ Statement prerequisites:
 - [Skip-list search window](../skip-list/search-window.md), for the descending search and the resulting bottom-level suffix.
 - [Skip-list lookup](../skip-list/lookup.md), for the final equality test.
 - [Ordered-set specification](../../binary-search-trees-and-balanced-trees/dictionary-specification-records/ordered-set-spec.md)
-- [Expected running time](../../../randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of the step count.
+- [Expected running time](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of the step count.
 
 Proof prerequisites:
 
