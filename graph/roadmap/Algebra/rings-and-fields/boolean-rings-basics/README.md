@@ -8,6 +8,10 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 - [Doubling an element of a Boolean ring gives zero](adding-an-element-to-itself.md)
 - [Multiplication in a Boolean ring is commutative](commutative-multiplication.md)
 
+## Signed idempotents modulo nilpotents
+
+- [When every element is a nilpotent plus or minus an idempotent](signed-nilpotent-idempotent-decompositions/README.md)
+
 ## Changing between rings and lattices
 
 - [The Boolean algebra of a Boolean ring](boolean-algebra-from-a-ring.md)
