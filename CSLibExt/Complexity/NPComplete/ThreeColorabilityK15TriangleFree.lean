@@ -34,7 +34,8 @@ conditions are read from the edges alone:
 Both checks run on the raw input, as nested loops over the frames of the edge list
 (`Cslib.Complexity.PolynomialEncoding.FrameLoop`), so their conjunction `classTest` is
 polynomial-time on every bit string (`polyClassTest`). The problem is the intersection of
-`fixedKColorabilityDec 3`, which belongs to NP, with this test (`dec_eq`), so it belongs to NP
+`fixedKColorabilityDec 3`, which belongs to NP (`FixedKColorability.fixedKColorabilityDec_mem_NP`),
+with this test (`dec_eq`), so it belongs to NP
 (`MetaMathlibExt.ComplexityTheory.inf_mem_NP_of_mem_P`).
 
 Source: derived here.
@@ -98,6 +99,8 @@ private def starL5 (c e₅ : List Bool) : Bool :=
     (edgeOf (firstFrame (afterFrame (afterFrame c)))) (edgeOf (firstFrame (afterFrame c)))
     (edgeOf (firstFrame c)) (edgeOf e₅)
 
+-- The outer loops of the star check: each puts its edge in front of the edges `c` holds, and
+-- loops over the edge list `E` at the end of `c`.
 private def starL4 (c e₄ : List Bool) : Bool :=
   allF starL5 (delimit e₄ ++ c) (afterFrame (afterFrame (afterFrame c)))
 
