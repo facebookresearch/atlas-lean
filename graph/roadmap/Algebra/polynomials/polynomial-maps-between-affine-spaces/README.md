@@ -15,6 +15,7 @@
 ## Regular Function
 
 - [Jacobian matrix of a regular function](jacobian.md)
+- [Polynomial curves at nonproper values](degree-bound-at-nonproper-values/README.md)
 - [Composition of regular functions](comp.md)
 - [The identity is a left unit for composition](id-comp.md)
 - [Three-dimensional kernels over a degree-eight extension](three-dimensional-kernels-over-degree-eight/README.md)
