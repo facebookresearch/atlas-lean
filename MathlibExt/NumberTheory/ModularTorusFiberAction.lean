@@ -22,8 +22,8 @@ both determinant signs, so the base parameter is allowed in either half-plane.
 
 ## References
 
-* Brian Conrad, Math 248B, *GL₂(ℤ)-action and modular forms*, Proposition 2.1 and
-  Example 2.2, p. 2, <https://math.stanford.edu/~conrad/248BPage/handouts/gl2z.pdf>.
+* Brian Conrad, Math 248B, *GL₂(ℤ)-action and modular forms*, Proposition 2.1, p. 2,
+  <https://math.stanford.edu/~conrad/248BPage/handouts/gl2z.pdf>.
 -/
 
 namespace MathlibExt.NumberTheory
@@ -84,31 +84,20 @@ private lemma fiber (τ : ℂ) (hi : τ.im ≠ 0) (a b c d : ℤ) (det : IsUnit 
     exact QuotientAddGroup.continuous_mk.comp (continuous_id.mul_const D)
 
 /-- **A modular substitution acts on the complex torus by its reciprocal denominator.**
-Let $\Lambda_t=\mathbb Zt+\mathbb Z$. An integral matrix of determinant $\pm1$ takes
-nonreal $\tau$ to $t=(a\tau+b)/(c\tau+d)$ and induces a continuous additive isomorphism
-of the quotient tori by $[z]\mapsto[z/(c\tau+d)]$. In particular $-I$ fixes the parameter
-and negates the fiber; this is not the identity on the fiber.
+For complex $t$ let $\Lambda_t=\mathbb Zt+\mathbb Z$ be the additive subgroup of the numbers
+$mt+n$ with $m,n$ integers. For every nonreal $\tau$ and all integers $a,b,c,d$ with
+$ad-bc=\pm1$, put $D=c\tau+d$ and $t=(a\tau+b)/D$. Then $t$ is nonreal, and there is an additive
+isomorphism $f$ from $\mathbb C/\Lambda_\tau$ to $\mathbb C/\Lambda_t$, continuous with a
+continuous inverse, such that $f([z])=[z/D]$ for every complex $z$.
 
-Source: Brian Conrad, Math 248B, *GL₂(ℤ)-action and modular forms*, Proposition 2.1 and
-Example 2.2, p. 2, <https://math.stanford.edu/~conrad/248BPage/handouts/gl2z.pdf>. -/
+Source: Brian Conrad, Math 248B, *GL₂(ℤ)-action and modular forms*, Proposition 2.1, p. 2,
+<https://math.stanford.edu/~conrad/248BPage/handouts/gl2z.pdf>. -/
 public theorem modular_torus_fiber_action :
     ∃ Λ : ℂ → AddSubgroup ℂ, (∀ τ z, z ∈ Λ τ ↔ ∃ m n : ℤ, z=(m:ℂ)*τ+n) ∧
-    (∀ (τ : ℂ), τ.im ≠ 0 → ∀ a b c d : ℤ, IsUnit (a * d - b * c) →
+    ∀ (τ : ℂ), τ.im ≠ 0 → ∀ a b c d : ℤ, IsUnit (a * d - b * c) →
       let D := (c:ℂ)*τ+d; let t := ((a:ℂ)*τ+b)/D
       t.im ≠ 0 ∧ ∃ f : (ℂ ⧸ Λ τ) ≃+ (ℂ ⧸ Λ t), Continuous f ∧ Continuous f.symm ∧
-        ∀ z : ℂ, f (QuotientAddGroup.mk' _ z) = QuotientAddGroup.mk' _ (z/D)) ∧
-    ∀ τ : ℂ, τ.im ≠ 0 → (-(τ:ℂ))/(-1)=τ ∧ ∃ x : ℂ ⧸ Λ τ, -x ≠ x := by
-  refine ⟨period,fun _ _ ↦ Iff.rfl,fun τ h a b c d H ↦ fiber τ h a b c d H,?_⟩
-  intro τ h; refine ⟨by ring,QuotientAddGroup.mk' _ (1/3:ℂ),?_⟩
-  intro he
-  have z : (-(1/3:ℂ))-(1/3:ℂ) ∈ period τ :=
-    QuotientAddGroup.eq_iff_sub_mem.mp (by simpa using he)
-  obtain ⟨m,n,e⟩ := z; have im := congrArg Complex.im e; have re := congrArg Complex.re e
-  norm_num [Complex.mul_im,Complex.mul_re] at im re
-  have hz := im.resolve_right h
-  rw [hz] at re; norm_num at re
-  have n1 : (n:ℝ)<0 := by linarith
-  have n2 : (-1:ℝ)<n := by linarith
-  norm_cast at n1 n2; omega
+        ∀ z : ℂ, f (QuotientAddGroup.mk' _ z) = QuotientAddGroup.mk' _ (z/D) :=
+  ⟨period,fun _ _ ↦ Iff.rfl,fun τ h a b c d H ↦ fiber τ h a b c d H⟩
 
 end MathlibExt.NumberTheory
