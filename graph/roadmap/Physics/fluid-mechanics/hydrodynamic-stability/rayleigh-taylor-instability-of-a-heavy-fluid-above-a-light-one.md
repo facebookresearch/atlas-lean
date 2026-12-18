@@ -28,7 +28,7 @@ Then:
 
 ## Remarks
 
-The source's claims beyond the statement above. The source writes the cutoff through the capillary length $\ell_c = 1/k_c$ and takes the fastest-growing mode as setting the scale of the disturbance through which the upper layer starts to fall into the lower one (Section 5.1.4, p. 191). It credits Taylor with the observation that, by the equivalence principle, the analysis is the same when the heavier fluid is driven through the lighter one by an acceleration instead of by gravity, and calls that the more common situation (p. 191).
+The source's claims beyond the statement above. The source writes the cutoff through the capillary length $\ell_c = 1/k_c$ and takes the fastest-growing mode as setting the scale of the disturbance through which the upper layer starts to fall into the lower one (Section 5.1.4, p. 191). It credits Taylor with the observation that, by the equivalence principle, the analysis is unchanged when a uniform acceleration of the heavier fluid through the lighter one takes the place of gravity, the effective acceleration in the fluids' frame being normal to the interface and pointing from the heavier layer toward the lighter one, and calls that the more common situation (p. 191).
 
 ## Sources
 

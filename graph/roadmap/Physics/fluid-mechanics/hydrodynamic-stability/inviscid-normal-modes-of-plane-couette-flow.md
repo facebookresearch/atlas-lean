@@ -29,7 +29,7 @@ for the amplitude $w$ of the vertical velocity. Call a function $w : [-h, h] \to
 
 ## Remarks
 
-The source's claims beyond the statement above. The source states, without giving the argument, that neither the next orders of the perturbation expansion nor the addition of viscosity, the disturbance then obeying the no-slip conditions at the plates (p. 216), turn these neutral modes into growing ones, so that plane Couette flow is linearly stable (Section 5.4.4, p. 214). It sets this against experiments and simulations, in which the flow becomes turbulent once the Reynolds number passes roughly 400, set off by disturbances of finite size (pp. 214 and 218).
+The source's claims beyond the statement above. The source states, without giving the argument, that the next orders of the perturbation expansion do not turn these neutral modes into growing ones (Section 5.4.4, p. 214). Separately, for the viscous problem, in which the disturbance obeys the no-slip conditions at the plates (p. 216), it states that plane Couette flow is linearly stable, at every Reynolds number (pp. 214 and 218). It sets this against experiments and simulations, in which the flow becomes turbulent once the Reynolds number passes roughly 400, set off by disturbances of finite size (pp. 214 and 218).
 
 ## Sources
 

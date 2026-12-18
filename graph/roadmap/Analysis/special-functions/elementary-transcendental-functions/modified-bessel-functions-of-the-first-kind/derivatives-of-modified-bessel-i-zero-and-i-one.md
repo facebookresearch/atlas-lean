@@ -1,6 +1,6 @@
 # Derivatives of the modified Bessel functions of orders zero and one
 
-The modified Bessel function of order zero differentiates to the one of order one, and $xI_1(x)$ differentiates back to $xI_0(x)$.
+The modified Bessel function of the first kind of order zero, $I_0$, differentiates to the one of order one, $I_1$, and $xI_1(x)$ differentiates back to $xI_0(x)$.
 
 For every real $x$, with $I_0$ and $I_1$ the modified Bessel functions of the first kind of orders $0$ and $1$,
 
