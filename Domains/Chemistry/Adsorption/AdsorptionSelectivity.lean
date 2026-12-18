@@ -105,20 +105,12 @@ theorem adsorptionSelectivity_of_adsorbed_fractions (qᵢ qⱼ yᵢ yⱼ : ℝ) 
     adsorptionSelectivity (qᵢ / qTot) (qⱼ / qTot) yᵢ yⱼ = adsorptionSelectivity qᵢ qⱼ yᵢ yⱼ := by
   simp only [adsorptionSelectivity, div_div_div_cancel_right₀ hTot]
 
-/-- For positive bulk data and arbitrary real loadings, selectivity exceeds one exactly when the
-loading ratio exceeds the bulk ratio. For positive equilibrium loadings `qᵢ > 0` and `qⱼ > 0`,
-using bulk mole fractions makes this a criterion for relative enrichment of `i` over `j`.
-Using fugacities compares only with the fugacity ratio. -/
-theorem one_lt_adsorptionSelectivity_iff (qᵢ qⱼ : ℝ) {xᵢ xⱼ : ℝ} (hxi : 0 < xᵢ) (hxj : 0 < xⱼ) :
-    1 < adsorptionSelectivity qᵢ qⱼ xᵢ xⱼ ↔ xᵢ / xⱼ < qᵢ / qⱼ :=
-  one_lt_div (div_pos hxi hxj)
-
 /-- In a binary mixture with positive loadings and positive bulk mole fractions summing to one,
 composition selectivity exceeds one exactly when `i` has a larger adsorbed than bulk fraction. -/
 theorem one_lt_adsorptionSelectivity_binary_iff {qᵢ qⱼ yᵢ yⱼ : ℝ} (hqi : 0 < qᵢ) (hqj : 0 < qⱼ)
     (hyi : 0 < yᵢ) (hyj : 0 < yⱼ) (hsum : yᵢ + yⱼ = 1) :
     1 < adsorptionSelectivity qᵢ qⱼ yᵢ yⱼ ↔ yᵢ < qᵢ / (qᵢ + qⱼ) := by
-  rw [one_lt_adsorptionSelectivity_iff _ _ hyi hyj, div_lt_div_iff₀ hyj hqj,
+  rw [adsorptionSelectivity, one_lt_div (div_pos hyi hyj), div_lt_div_iff₀ hyj hqj,
     lt_div_iff₀ (add_pos hqi hqj)]
   calc
     yᵢ * qⱼ < qᵢ * yⱼ ↔ qᵢ * yᵢ + yᵢ * qⱼ < qᵢ * yᵢ + qᵢ * yⱼ := (add_lt_add_iff_left _).symm

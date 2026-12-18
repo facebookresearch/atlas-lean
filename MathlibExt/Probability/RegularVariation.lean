@@ -324,12 +324,6 @@ theorem rightTail_le_combinedTail (μ : Measure ℝ) (x : ℝ) :
     rightTail μ x ≤ combinedTail μ x :=
   le_add_of_nonneg_right (leftTail_nonneg μ x)
 
-/-- **The left tail is at most the combined tail.** For every measure $\mu$ on $\mathbb{R}$ and
-every real $x$, the left tail of $\mu$ at $x$ is at most the combined tail of $\mu$ at $x$. -/
-theorem leftTail_le_combinedTail (μ : Measure ℝ) (x : ℝ) :
-    leftTail μ x ≤ combinedTail μ x :=
-  le_add_of_nonneg_left (rightTail_nonneg μ x)
-
 /-- Auxiliary convergence criterion: a nonnegative antitone function on `ℝ`
 whose values at natural numbers tend to `0` tends to `0` at infinity. -/
 private theorem tendsto_atTop_of_antitone_of_tendsto_nat {F : ℝ → ℝ}

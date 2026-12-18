@@ -55,7 +55,7 @@ Single-component and mixture adsorption isotherms, isosteric enthalpies and stor
 - [Adsorption Selectivity fugacity correction](adsorption-selectivity-fugacity-correcti.md)
 - [Adsorption Selectivity equal coefficients](adsorption-selectivity-equal-coefficient.md)
 - [Adsorption Selectivity of adsorbed fractions](adsorption-selectivity-of-adsorbed-fract.md)
-- [One lt adsorption Selectivity iff](one-lt-adsorption-selectivity-iff.md)
+- [Criterion for a quotient to exceed one](one-lt-adsorption-selectivity-iff.md)
 - [One lt adsorption Selectivity binary iff](one-lt-adsorption-selectivity-binary-iff.md)
 - [Adsorption Selectivity henry](adsorption-selectivity-henry.md)
 - [Adsorption Selectivity competitive langmuir](adsorption-selectivity-competitive-langm.md)

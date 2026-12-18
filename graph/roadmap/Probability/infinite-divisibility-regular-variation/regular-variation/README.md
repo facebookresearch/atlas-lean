@@ -25,7 +25,7 @@
 - [Monotonicity of the left tail](left-tail-antitone.md)
 - [The combined tail is antitone](combined-tail-antitone.md)
 - [The right tail is at most the combined tail](right-tail-le-combined-tail.md)
-- [The left tail is at most the combined tail](left-tail-le-combined-tail.md)
+- [Adding a nonnegative element on the left increases an element](left-tail-le-combined-tail.md)
 - [The right tail of a finite measure vanishes at infinity](tendsto-right-tail-at-top.md)
 - [The left tail of a finite measure vanishes at infinity](tendsto-left-tail-at-top.md)
 - [The combined tail of a finite measure vanishes at infinity](tendsto-combined-tail-at-top.md)

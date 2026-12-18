@@ -1,4 +1,3 @@
-# The left tail is at most the combined tail
+# Adding a nonnegative element on the left increases an element
 
-For every measure $\mu$ on $\mathbb{R}$ and
-every real $x$, the left tail of $\mu$ at $x$ is at most the combined tail of $\mu$ at $x$.
+In a preordered additive monoid with right-monotone addition, if $0 \le b$, then $a \le b + a$.
