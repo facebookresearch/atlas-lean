@@ -315,7 +315,7 @@ private theorem unit_ends (m : ℕ) (hm : 4 ≤ m) : TripleP 1 m 1 := by
 
 /-- **One extra middle tile with equal ends.**
 For every natural $a\ge3$, the starter loses on $(a,a+1,a)$ under the normal Twyst-off rules
-with contraction. The bound on $a$ is necessary: the three smaller values give winning rows.
+with contraction.
 
 Source: A. Meadows and B. Putman, [*A New Twist on Wythoff's Game*](https://arxiv.org/pdf/1606.06819v1),
 arXiv:1606.06819v1 (22 June 2016), §2, Theorem 2, pp. 4–5. -/
