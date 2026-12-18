@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.MachineLearning.Sequence.KalmanFilter
+public import CSLibExt.MachineLearning.Sequence.InnovationHistory
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Probability.Moments.Covariance
 
@@ -20,13 +20,6 @@ namespace WantedExt.Physics
 open MeasureTheory ProbabilityTheory Matrix
 open Cslib.MachineLearning.Sequence.KalmanFilter
 open scoped BigOperators Matrix.Norms.Elementwise
-
-/-- Affine estimators from a finite observation history, with arbitrary matrix coefficients. -/
-@[expose] public def affineHistorySpace {Ω n p : Type*} [Fintype n] [DecidableEq n]
-    [Fintype p] [DecidableEq p] {k : ℕ}
-    (Z : Fin (k + 1) → Ω → EuclideanSpace ℝ p) : Set (Ω → EuclideanSpace ℝ n) :=
-  {Y | ∃ (a : EuclideanSpace ℝ n) (L : Fin (k + 1) → Matrix n p ℝ),
-    Y = fun ω => a + ∑ j, toEuclideanLin (L j) (Z j ω)}
 
 /-- For a discrete-time linear system on a probability space, square-integrable initial state
 and centered process and measurement noises need only be mutually uncorrelated. Their
