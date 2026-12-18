@@ -12,3 +12,4 @@ faithful model would have to state.
 - [Feedback in the ovarian and menstrual cycles](menstrual-cycle-feedback.md)
 - [Mathematical models of endocrine and metabolic homeostasis](mathematical-homeostasis/README.md): delayed hormonal feedback, pulse generation, dynamical compensation, circadian reductions and secretion inference under explicit model assumptions.
 - [Bergman minimal glucose–insulin model](bergman-minimal-glucose-insulin-model/README.md): intravenous glucose tolerance dynamics, positivity, basal convergence, and structural identifiability.
+- [Circadian, Metabolic and Blood Cell Control](circadian-metabolic-and-blood-cell-control/README.md)

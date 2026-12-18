@@ -10,3 +10,4 @@ Occupancy itself is the [single-class binding isotherm](../../biochemistry/molec
 - [Target-mediated drug disposition](target-mediated-drug-disposition/README.md)
 - [Pharmacodynamic hysteresis and indirect response](pd-hysteresis-and-indirect-response/README.md)
 - [Nonnegativity in the TMDD model](nonneg-of-nonneg.md)
+- [Compartmental PK and Receptor Theory](compartmental-pk-and-receptor-theory/README.md)

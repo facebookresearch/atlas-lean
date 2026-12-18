@@ -10,3 +10,4 @@ power on the pages [Shortening velocity under Hill's law](../../../Physics/class
 - [Sliding-filament model of sarcomere shortening](sliding-filament-model.md)
 - [Active length–tension relation of a sarcomere](sarcomere-length-tension-relation.md)
 - [Mathematical biomechanics](mathematical-biomechanics/README.md): crossbridge kinetics, active contraction, soft-tissue constitutive laws, benchmark data and numerical methods.
+- [Cross-Bridge and Soft Tissue Mechanics](cross-bridge-and-soft-tissue-mechanics/README.md)
