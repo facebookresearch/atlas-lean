@@ -4,7 +4,7 @@ The λΔ-calculus as a proof notation for classical implicational logic: its typ
 
 - [The λΔ-calculus](the-lambda-delta-calculus.md)
 - [Classical natural deduction for implication and falsity](classical-natural-deduction-for-implication-and-falsity.md)
-- [λΔ-terms are classical proofs](lambda-delta-terms-are-classical-proofs.md)
+- [λΔ inhabitation and labelled classical deduction](lambda-delta-inhabitation-and-labelled-deduction.md)
 - [Normal forms of λΔ-terms](normal-forms-of-lambda-delta-terms.md)
 - [A CPS translation of λΔ](a-cps-translation-of-lambda-delta.md)
 - [Strong normalization of λΔ via a CPS translation](strong-normalization-of-lambda-delta-via-a-cps.md)

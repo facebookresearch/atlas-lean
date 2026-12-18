@@ -1,4 +1,4 @@
-# λΔ-terms are classical proofs
+# λΔ inhabitation and labelled classical deduction
 
 Let $A$ be built from propositional variables and $\bot$ by implication, and let $\Gamma$ be a finite context of distinctly labelled assumptions of such formulas. In the simply typed λΔ-calculus, the typing rules are the proof-term presentation of classical natural deduction for this fragment:
 
