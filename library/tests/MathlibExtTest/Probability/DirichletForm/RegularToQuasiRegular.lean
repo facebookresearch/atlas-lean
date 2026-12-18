@@ -24,10 +24,10 @@ open MathlibExtTest.Probability.DirichletForm.Basic
 open MathlibExtTest.Probability.DirichletForm.QuasiRegular
 
 example : (innerForm (Measure.count : Measure Bool)).IsQuasiRegular :=
-  isQuasiRegular_of_isRegular _ (hD := innerForm_isDirichletForm _) innerForm_isRegular
+  isQuasiRegular_of_isRegular _ innerForm_isRegular
 
 example : (innerForm (0 : Measure Empty)).IsQuasiRegular := by
-  apply isQuasiRegular_of_isRegular _ (innerForm_isDirichletForm _)
+  apply isQuasiRegular_of_isRegular _
   refine ⟨fun u _ ε hε => ⟨u, Submodule.mem_top, ⟨0, ae_of_all _ isEmptyElim⟩, ?_⟩,
     fun g ε _ => ⟨g, ⟨0, Submodule.mem_top, ae_of_all _ isEmptyElim⟩, isEmptyElim⟩⟩
   simpa [innerForm_energyOne] using hε
