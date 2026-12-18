@@ -7,3 +7,5 @@
 - [An entire function of sublinear growth is constant](exists-const-of-differentiable-of-tendst.md)
 - [Boundedness on infinitely many complex lines in two variables](boundedness-on-infinitely-many-complex-lines-in-two-variables.md)
 - [The plane minus a closed countable set has no bounded conformal model](the-plane-minus-a-closed-countable-set-has-no-bounded-conformal-model.md)
+- [Cauchy's integral formula for the first derivative](cauchy-formula-for-first-derivative.md)
+- [Zero complex derivative implies constancy on a region](zero-derivative-implies-constancy.md)
