@@ -1,4 +1,4 @@
-# Geometric Triangular Series
+# Double series and the order of summation
 
 - [Triangular array with geometric upper entries](entry.md)
 - [Signed and absolute row sums of the triangular array](row-sums.md)

@@ -11,7 +11,7 @@ The sums and products both involve $|g_n|$. Only the reverse implication assumes
 
 ## Depends on
 
-- [Uniform convergence as convergence of the supremum errors](../../../not-yet-classified/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
+- [Uniform convergence as convergence of the supremum errors](../../uniform-convergence-of-sequences-of-functions/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
 - [Extended supremum norm on a set](sup-norm-on.md): uniform convergence to a finite-valued function is measured by the supremum norm of the difference; the limit itself need not have finite supremum norm except where boundedness is expressly assumed.
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the norm on the complex numbers is their absolute value.
 

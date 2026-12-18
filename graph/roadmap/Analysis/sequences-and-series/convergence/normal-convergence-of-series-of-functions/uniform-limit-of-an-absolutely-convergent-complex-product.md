@@ -4,7 +4,7 @@ On an arbitrary set $X$, take functions $g_j:X\to\mathbb C$ for $j\ge1$. If the 
 
 ## Depends on
 
-- [Uniform convergence as convergence of the supremum errors](../../../not-yet-classified/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
+- [Uniform convergence as convergence of the supremum errors](../../uniform-convergence-of-sequences-of-functions/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
 
 ## Proof depends on
 

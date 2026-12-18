@@ -31,6 +31,10 @@
 - [Negative modes for equal Robin parameters](negative-modes-for-equal-robin-parameters/README.md)
 - [Subordinacy and Weyl boundary values](subordinacy-and-weyl-boundary-values/README.md)
 
+## Invertible quadratic polynomials in a self-adjoint operator
+
+- [A quadratic with negative discriminant is invertible on a self-adjoint operator](is-unit-quadratic-of-discrim-neg.md)
+
 ## Half-line differential operators
 
 - [Boundary angle on the free half-line](boundary-angle-on-the-free-half-line/README.md)

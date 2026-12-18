@@ -6,4 +6,4 @@ singular values, indexed from $0$ and followed by zeros, and $\|U\|_2$ is the sp
 
 ## Informally uses
 
-- [Eckart–Young theorem in operator norm](../../../../Analysis/operator-theory/eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md): $\sigma_k(T + U)$ and $\sigma_k(T)$ are the Eckart–Young distances from $T + U$ and from $T$ to the maps of rank at most $k$.
+- [Eckart–Young theorem in operator norm](../../../../Analysis/operator-theory/eigenvalue-inequalities/eckart-young-theorem/eckart-young-best-rank-approx-operator-n.md): $\sigma_k(T + U)$ and $\sigma_k(T)$ are the Eckart–Young distances from $T + U$ and from $T$ to the maps of rank at most $k$.

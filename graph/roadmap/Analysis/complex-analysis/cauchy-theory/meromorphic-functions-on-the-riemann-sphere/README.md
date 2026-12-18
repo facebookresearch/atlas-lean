@@ -33,3 +33,7 @@
 
 - [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
 - [Runge approximation on open plane sets](runge-exhaustions/README.md)
+
+## Rational Fiber Degree
+
+- [Rational Fiber Degree](rational-fiber-degree/README.md)

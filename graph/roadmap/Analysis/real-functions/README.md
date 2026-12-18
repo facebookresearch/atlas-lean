@@ -7,3 +7,5 @@ Functions of one or several real variables: differentiation, partial derivatives
 - [Riemann integration and definite integrals](integration/README.md)
 - [Continuity, regularity and functional equations](continuity-and-functional-equations/README.md)
 - [Undecidable problems for elementary functions](undecidable-problems-for-elementary-functions/README.md)
+- [Jordan measurable sets](jordan-measurable-sets/README.md)
+- [Ranges of continuous periodic functions](ranges-of-continuous-periodic-functions/README.md)

@@ -6,3 +6,4 @@
 - [Nonnegativity of the modulus of continuity](modulus-of-continuity-nonneg.md)
 - [Monotonicity of the modulus of continuity](modulus-of-continuity-mono.md)
 - [Theorem I (Modulus of continuity vanishes)](modulus-of-continuity-tendsto-zero.md)
+- [Semicircle Modulus](semicircle-modulus/README.md)
