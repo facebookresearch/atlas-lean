@@ -9,7 +9,8 @@ where $u$ is real-valued and harmonic on the **whole** smaller disc, including i
 ## Depends on
 
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): holomorphy is required off the origin, and at the origin as well for the extension in the zero case.
-- [Multiplicity of a pole](../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): a pole of multiplicity $k$ contributes signed order $-k$. For a zero, $k$ is the index of the first nonzero Taylor coefficient.
+- [Multiplicity of a pole](../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): a pole of multiplicity $k$ contributes signed order $-k$.
+- [Multiplicity from the first nonzero Taylor coefficient](../local-normal-form-of-holomorphic-functions/multiplicity-from-the-first-nonzero-coefficient.md): the order $k$ of a zero is the index of the first nonzero Taylor coefficient.
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): only the real logarithm at positive arguments is used.
 - [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity of the remainder includes the origin, in the two real coordinates of the plane.
 
