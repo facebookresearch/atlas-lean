@@ -151,11 +151,12 @@ theorem fixed_message [Fintype K] [Fintype M] [Nonempty M] [Fintype B] [Decidabl
   change |obs zero - target| ≤ a + b; rw [abs_sub_comm] at ha
   exact (abs_sub_le _ mix _).trans (add_le_add ha hb)
 
-/-- **One common coloring for all fixed keys.** Write $K,M,R$ for the numbers of keys,
-messages and colors. If $2K2^R\exp(-2M b ^ 2)<1$ at positive error $b$, some deterministic
-coloring makes every fixed-key encryption of a uniform message $b$-close to uniform on the
-colors. Correct decryption guarantees distinct ciphertexts within a key; the images of
-different keys need not be disjoint. The coloring is existential, not efficiently computed.
+/-- **One common coloring for all fixed keys.** For a finite ciphertext set, write $K,M,R$
+for the numbers of keys, messages and colors, with $M,R\ge1$. If $2K2^R\exp(-2M b ^ 2)<1$
+at positive error $b$, some deterministic coloring makes every fixed-key encryption of a
+uniform message $b$-close to uniform on the colors. Correct decryption guarantees distinct
+ciphertexts within a key; the images of different keys need not be disjoint. The coloring is
+existential, not efficiently computed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.10(2a), p. 208, asks for a simultaneous deterministic extractor for fixed-key sources
@@ -234,10 +235,11 @@ private lemma threshold {b x : ℝ} (hb : 0 < b) (hx : 0 < x) (m : ℕ)
   field_simp at H; nlinarith
 
 /-- **Bit lengths in the converse.** Let the key have $n$ bits and the message $m$ bits. A
-correct one-time encryption with pairwise error $a$ yields a deterministic extractor with
-error $a+b$ and any integer output length $r$ satisfying $r+2\log_2(1/b)\le m$, provided
-$m\ge\log_2(n+1)+2\log_2(1/b)$ and $b>0$. The map is chosen once, independently of the law
-of the key. In particular the output length can be rounded down, not up.
+correct one-time encryption with ciphertexts in a finite set and pairwise error $a$ yields a
+deterministic extractor with error $a+b$ and any integer output length $r$ satisfying
+$r+2\log_2(1/b)\le m$, provided $m\ge\log_2(n+1)+2\log_2(1/b)$ and $b>0$. The map is chosen
+once, independently of the law of the key. In particular the output length can be rounded
+down, not up.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.10(2a–b), p. 208, asks for output $m-2\log_2(1/b)-O(1)$ with error $2b$ when
