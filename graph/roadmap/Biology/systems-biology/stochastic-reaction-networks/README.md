@@ -30,3 +30,7 @@
 - [Occupation measures of transcriptional processes](occupation-measures-of-transcriptional-processes/README.md)
 - [Glioblastoma–immune vector field](field.md)
 - [Tumour-free equilibrium and parameter dependence](tumour-free-equilibrium.md)
+- [The two-state transcription chain](telegraph-transcription-chain.md)
+- [Master equation for the two-state transcription chain](telegraph-master-equation.md)
+- [State-resolved generating-function equations for the transcription chain](telegraph-state-generating-equations.md)
+- [Reduction of the stationary transcription equation to Kummer’s equation](telegraph-stationary-kummer-reduction.md)
