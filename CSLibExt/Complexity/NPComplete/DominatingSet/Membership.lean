@@ -100,8 +100,8 @@ def single (n : ℕ) (r : Rec) : Bool :=
 `u`. -/
 def link (r : Rec) : Bool := r.2.2.1 == r.2.1 || r.2.2.2 == r.1
 
-/-- The vertex that a link record links to the other endpoint: `u` when the color of `u` is `v`,
-and `v` otherwise. -/
+/-- The linked endpoint of a record `(u, v, a, b)`: `u` when the color `a` of `u` is `v`, and `v`
+otherwise. For a link record it is an endpoint whose color is the other endpoint. -/
 def linked (r : Rec) : ℕ := if r.2.2.1 = r.2.1 then r.1 else r.2.1
 
 /-- The certificate check on decoded data. -/
@@ -179,7 +179,7 @@ theorem nodup_of_allPairs {rs : List Rec} (hp : allPairs rs = true) : rs.Nodup :
     subst hrs
     exact ((pairOk_iff r r).1 h).1 ⟨rfl, rfl⟩
 
-/-- The two endpoints of a link record are its linked vertex and the color of that vertex. -/
+/-- The two endpoints of a link record are its linked endpoint and the color of that endpoint. -/
 theorem link_ends {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
     {r : Rec} (hr : r ∈ rs) (hl : link r = true) :
     (r.1 = linked r ∧ r.2.1 = colorOf rs (linked r)) ∨
@@ -191,7 +191,7 @@ theorem link_ends {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPa
   · exact Or.inl ⟨rfl, by rw [c₁, h]⟩
   · exact Or.inr ⟨rfl, by rw [c₂, hl.resolve_left h]⟩
 
-/-- Two link records with the same linked vertex are equal. -/
+/-- Two link records with the same linked endpoint are equal. -/
 theorem linked_inj {rs : List Rec} (hs : ∀ r ∈ rs, r.1 ≠ r.2.1) (hp : allPairs rs = true)
     {r s : Rec} (hr : r ∈ rs) (hs' : s ∈ rs) (hlr : link r = true) (hls : link s = true)
     (he : linked r = linked s) : r = s := by
@@ -217,7 +217,7 @@ theorem colorOf_partner {n : ℕ} {rs : List Rec} (hs : ∀ r ∈ rs, single n r
   · rw [c₁, h, c₂, h₁ h]
   · rw [c₂, hl.resolve_left h, c₁, h₂ (hl.resolve_left h)]
 
-/-- The vertices `v < n` outside a finite set of numbers below `n` are `n` minus its size. -/
+/-- For a finite set `F` of numbers below `n`, there are `n - |F|` vertices `v < n` outside `F`. -/
 theorem card_filter_not_mem {n : ℕ} {F : Finset ℕ} (hF : ∀ x ∈ F, x < n) :
     (Finset.univ.filter fun v : Fin n => v.val ∉ F).card = n - F.card := by
   have h₁ := Finset.card_filter_add_card_filter_not
@@ -468,7 +468,7 @@ theorem witness_length_le (cs : List (ℕ × ℕ)) (M : ℕ)
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     nlinarith
 
-/-- The endpoints of the edges of a decoded instance have sizes at most twice its length. -/
+/-- The endpoints of the edges of the instance decoded from `x` have sizes at most `2 |x|`. -/
 theorem endpoint_size_le {x : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)}
     (hd : bitDecode (α := DominatingSetInstance) x = some (n, es, K)) :
     ∀ y ∈ es.map Prod.fst ++ es.map Prod.snd, y.size ≤ 2 * x.length := by
