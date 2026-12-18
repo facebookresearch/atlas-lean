@@ -33,4 +33,5 @@ There are strictly increasing maps $\sigma_r$ from the positive integers to them
 
 ## Sources
 
-- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=66), AMS, Graduate Studies in Mathematics 140 (2012), author's preliminary version, §2.7, (2.70) and the proof of Theorem 2.18 through the maximum-norm Cauchy estimate, p. 55.
+- A. Freire, [*Ascoli-Arzela Theorem-notes*](https://web.math.utk.edu/~afreire/teaching/m447f16/AscoliArzelaNotes.pdf#page=3), University of Tennessee, Knoxville, Math 447, version of 10 October 2017, p. 2 for the finite-dimensional target, Proposition 2 and its proof on p. 4 for the nested subsequences and their diagonal, and Proposition 1 and its proof on pp. 3–4 for the uniform Cauchy estimate on a compact set.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=66), author's preliminary version, §2.7, (2.70) and the proof of Theorem 2.18, p. 55, for the curve notation. [Published edition](https://doi.org/10.1090/gsm/140), AMS, Graduate Studies in Mathematics 140 (2012) (not read; unverified).

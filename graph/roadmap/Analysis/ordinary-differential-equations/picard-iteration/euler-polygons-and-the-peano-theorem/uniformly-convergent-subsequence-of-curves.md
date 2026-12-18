@@ -27,7 +27,8 @@ Then there are a strictly increasing map $\varphi:\mathbb N\to\mathbb N$ and a c
 
 ## Sources
 
-- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=66), AMS, Graduate Studies in Mathematics 140 (2012), author's preliminary version, §2.7, Theorem 2.18, (2.70) and proof, p. 55; §2.1, (2.2)–(2.6), p. 34, for the Euclidean norm and the relation between the supremum norm and uniform convergence.
+- A. Freire, [*Ascoli-Arzela Theorem-notes*](https://web.math.utk.edu/~afreire/teaching/m447f16/AscoliArzelaNotes.pdf#page=2), University of Tennessee, Knoxville, Math 447, version of 10 October 2017, definition (i) on p. 1, the corollary for $\mathbb R^n$ on p. 2 and the proof on p. 4. The compact metric domain here is $I$; the single bound and common modulus supply the corollary's pointwise bounds and equicontinuity.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=66), author's preliminary version, §2.7, Theorem 2.18, (2.70) and proof, p. 55; §2.1, (2.2)–(2.6), p. 34, for the curve and norm notation. [Published edition](https://doi.org/10.1090/gsm/140), AMS, Graduate Studies in Mathematics 140 (2012) (not read; unverified).
 
 ## Related topics
 
