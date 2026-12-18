@@ -9,6 +9,7 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Chebyshev polynomials of the second kind](chebyshev-polynomials-of-the-second-kind/README.md)
 - [Dickson polynomials](dickson-polynomials/README.md)
 - [Favard's theorem](favard-s-theorem/README.md)
+- [Hermite polynomials and Gaussian derivatives](hermite-polynomials-and-gaussian-derivatives/README.md)
 - [Kassel–Reutenauer polynomials](kassel-reutenauer-polynomials/README.md)
 - [Moment generating functions as J-fractions](moment-generating-functions-as-j-fractions/README.md)
 - [Polynomial sequences as bases](polynomial-sequences-as-bases/README.md)
