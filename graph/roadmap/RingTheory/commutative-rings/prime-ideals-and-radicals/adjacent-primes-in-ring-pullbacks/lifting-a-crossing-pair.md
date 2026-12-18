@@ -20,13 +20,13 @@ Adjacency is a hypothesis on the two primes in $D$; only strict inclusion is ass
 
 ## Proof depends on
 
-- The off-kernel correspondence recalled in the proof gives a prime $Q'$ of $B$ missing some element of $K$ and contracting to $H'$ (p. 5).
+- The off-kernel correspondence recalled in the proof gives a prime $Q'$ of $B$ missing some element of $K$ and contracting to $H'$ (p. 5). This correspondence has no page yet; see Expansion.
 - Since $p_B^{-1}(Q'+K)=H'+I\subseteq H''$, the ideal $Q'+K$ misses the multiplicative set $p_B(D\setminus H'')$; [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md) gives a maximal such overideal $Q''$, which is prime by [Ideals maximal among those disjoint from a multiplicative subset are prime](../ideals-maximal-disjoint-from-multiplicative-set.md) (p. 5).
 - [The preimage of a prime ideal under a ring homomorphism is prime](../preimage-of-prime-ideal.md) applies to $p_B^{-1}(Q'')$; since $H'\subsetneq H'+I\subseteq p_B^{-1}(Q'')\subseteq H''$, adjacency leaves $H''$ as its only possible value (p. 5).
 
 ## Expansion
 
-Formalize Proposition 2.7 for the two projections, retaining surjectivity on the $B$ side and the two different kernel conditions.
+A good expansion first adds a page for the off-kernel correspondence: when $\beta$ is surjective, contraction along $p_B$ is a bijection from the primes of $B$ not containing $K$ onto the primes of $D$ not containing $I$. The proof of Proposition 2.7 (p. 5) attributes it to M. Fontana, *Topologically defined classes of commutative rings*, *Annali di Matematica Pura ed Applicata* **123** (1980), 331–355, Theorem 1.4 (not read; unverified). Once that page exists and is linked from the first item under Proof depends on, every prerequisite of the proof has a page, and the node can be replaced by a statement page that keeps surjectivity on the $B$ side and the two different kernel conditions.
 
 ## Related results
 
