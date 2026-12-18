@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations
 import all MathlibExt.NumberTheory.FibonacciGeneratingFunctions
-import all MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg
+import MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg
 import Mathlib.Data.Int.Lemmas
 import Mathlib.Data.Set.Function
 import Mathlib.Order.WellFounded
@@ -47,7 +47,7 @@ nor a zero of the generating function, it has a representative of the displayed 
 * The Lean proof uses `gibonacci_denom_ne_zero` and `isGibonacciGood_transform` from
   `MathlibExt.NumberTheory.FibonacciGeneratingFunctions`, `knappM_recurrence_and_quadratic`
   from `MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations`, and
-  `exists_small_secondOrderMValue_of_nonneg.exists_intCast_eq_of_sq_eq` from
+  `Rat.exists_intCast_eq_of_sq_eq` from
   `MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg` to deduce integrality from the square.
 -/
 
@@ -224,7 +224,7 @@ public theorem gibonacci_good_families_classification (a b : ℤ) (hab : (a, b) 
         ((5 * k ^ 2 + (2 * b - 6 * a) * k + (a - b) ^ 2 : ℤ) : ℚ) := by
       push_cast
       exact hdisc
-    obtain ⟨M, hcast⟩ := exists_small_secondOrderMValue_of_nonneg.exists_intCast_eq_of_sq_eq hdisc'
+    obtain ⟨M, hcast⟩ := Rat.exists_intCast_eq_of_sq_eq hdisc'
     rw [hcast] at hM hdisc'
     refine ⟨k, M, by exact_mod_cast hk', hcast, by exact_mod_cast hdisc', ?_⟩
     have h2k : 2 * (k : ℚ) ≠ 0 := mul_ne_zero (by norm_num) hk'

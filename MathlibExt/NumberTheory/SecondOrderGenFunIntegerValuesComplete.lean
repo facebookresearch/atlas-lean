@@ -48,24 +48,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private theorem exists_intCast_eq_of_sq_eq_aux {x : ℚ} {n : ℤ} (h : x ^ 2 = n) :
-    ∃ z : ℤ, x = z := by
-  have hden : x.den = 1 := by
-    have hmul : (x.num : ℚ) ^ 2 = (n : ℚ) * (x.den : ℚ) ^ 2 := by
-      have := congrArg (· * (x.den : ℚ) ^ 2) h
-      rw [← mul_pow, Rat.mul_den_eq_num] at this
-      simpa using this
-    have hint : x.num ^ 2 = n * (x.den : ℤ) ^ 2 := by exact_mod_cast hmul
-    have hdvd : (x.den : ℤ) ∣ x.num * x.num := ⟨n * x.den, by linarith⟩
-    have hcop : IsCoprime (x.den : ℤ) x.num :=
-      Int.isCoprime_iff_gcd_eq_one.mpr (by rw [Int.gcd_comm]; exact x.reduced)
-    have h1 : (x.den : ℤ) ∣ x.num := hcop.dvd_of_dvd_mul_left hdvd
-    have h2 : x.den ∣ x.num.natAbs := Int.natCast_dvd.mp h1
-    have h3 : x.den ∣ Nat.gcd x.num.natAbs x.den := Nat.dvd_gcd h2 dvd_rfl
-    rw [x.reduced] at h3
-    exact Nat.dvd_one.mp h3
-  exact ⟨x.num, (Rat.intCast_num_of_den_eq_one hden).symm⟩
-
 private theorem secondOrderBiSeq_den_ne_zero {p r s : ℤ} (hp : p ≠ 0) (hrs : (r, s) ≠ (0, 0)) :
     s ^ 2 - p * r * s - r ^ 2 ≠ 0 := by
   intro h
@@ -81,7 +63,7 @@ private theorem secondOrderBiSeq_den_ne_zero {p r s : ℤ} (hp : p ≠ 0) (hrs :
         have hrq : (r : ℚ) ≠ 0 := by exact_mod_cast hr
         rw [div_pow, div_eq_iff (pow_ne_zero 2 hrq)]
         exact_mod_cast h1
-      obtain ⟨m, hm⟩ := exists_intCast_eq_of_sq_eq_aux hq
+      obtain ⟨m, hm⟩ := Rat.exists_intCast_eq_of_sq_eq hq
       refine ⟨m, ?_⟩
       have : ((m ^ 2 : ℤ) : ℚ) = ((p ^ 2 + 4 : ℤ) : ℚ) := by
         rw [Int.cast_pow, ← hm, hq]
@@ -578,12 +560,12 @@ public theorem secondOrderGenValue_algorithm (a b p : ℤ) (hp : p ≠ 0) (hab :
           rw [hx_eq, h0q, h1q, mul_div_mul_left _ _ hcq]
       · right; right
         have hMsq := mValue_sq_eq hp hv hk
-        obtain ⟨M, hM_eq⟩ := exists_intCast_eq_of_sq_eq_aux hMsq
+        obtain ⟨M, hM_eq⟩ := Rat.exists_intCast_eq_of_sq_eq hMsq
         have hk_next := secondOrderGenValue_family_integer a b p hp r s hs hrs hint (n₀ + 1)
           (by simpa [show n₀ + 1 + 1 = n₀ + 2 by ring] using hw)
         obtain ⟨k', hk'⟩ := hk_next
         have hNsq := mValue_sq_eq hp hw (by simpa [show n₀ + 1 + 1 = n₀ + 2 by ring] using hk')
-        obtain ⟨N, hN_eq⟩ := exists_intCast_eq_of_sq_eq_aux hNsq
+        obtain ⟨N, hN_eq⟩ := Rat.exists_intCast_eq_of_sq_eq hNsq
         have hrel :=
           (secondOrderMValue_relations a b p hp u v (fun h => hv (congrArg Prod.snd h))).2
         have hw_eq : u + p * v = w := by

@@ -51,42 +51,7 @@ namespace MetaMathlibExt
 
 namespace exists_small_secondOrderMValue_of_nonneg
 
-/-- A rational number whose square is an integer is an integer. -/
-private theorem exists_intCast_eq_of_sq_eq {x : ℚ} {n : ℤ} (h : x ^ 2 = n) :
-    ∃ z : ℤ, x = z := by
-  have hden : x.den = 1 := by
-    have := congrArg Rat.den h
-    rw [Rat.den_pow, Rat.den_intCast] at this
-    simpa using this
-  exact ⟨x.num, (Rat.intCast_num_of_den_eq_one hden).symm⟩
 
-/-- If the generating function takes an integer value `k` at `u / v`, then
-`M(u, v) ^ 2 = (k p + b - a p) ^ 2 - 4 k (a - k)`, so `M(u, v)` is an integer. -/
-private theorem exists_mValue_eq_intCast {a b p u v : ℤ} (hv : v ≠ 0)
-    (h : ∃ z : ℤ, secondOrderGenValue a b p ((u : ℚ) / v) = z) :
-    ∃ z : ℤ, secondOrderMValue a b p u v = z := by
-  obtain ⟨k, hk⟩ := h
-  have hvq : (v : ℚ) ≠ 0 := by exact_mod_cast hv
-  -- With a zero denominator, `M(u, v)` is `0` by convention.
-  by_cases hD : (v : ℚ) ^ 2 - p * u * v - u ^ 2 = 0
-  · exact ⟨0, by simp [secondOrderMValue, hD]⟩
-  have hδ : 1 - p * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 ≠ 0 := by
-    rw [show 1 - p * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 =
-      ((v : ℚ) ^ 2 - p * u * v - u ^ 2) / v ^ 2 by field_simp]
-    exact div_ne_zero hD (pow_ne_zero 2 hvq)
-  have hval : secondOrderGenValue a b p ((u : ℚ) / v) =
-      v * (a * v - a * p * u + b * u) / (v ^ 2 - p * u * v - u ^ 2) := by
-    unfold secondOrderGenValue
-    rw [div_eq_div_iff hδ hD]
-    field_simp
-  apply exists_intCast_eq_of_sq_eq (n := (k * p + b - a * p) ^ 2 - 4 * k * (a - k))
-  push_cast
-  rw [← hk, hval]
-  unfold secondOrderMValue
-  generalize hDdef : (v : ℚ) ^ 2 - p * u * v - u ^ 2 = D at hD ⊢
-  field_simp
-  rw [← hDdef]
-  ring
 
 /-- If `x ^ 2 ≤ y ^ 2` for integers `x` and `y`, then `x ^ 2 ≤ |x * y|`. -/
 private theorem sq_le_abs_mul_of_sq_le_sq {x y : ℤ} (h : x ^ 2 ≤ y ^ 2) : x ^ 2 ≤ |x * y| :=
@@ -142,6 +107,45 @@ private theorem exists_sq_le {q E : ℤ} (hq : 2 < q) (hE : 0 ≤ E) (μ : ℤ �
 
 end exists_small_secondOrderMValue_of_nonneg
 
+/-- A rational number whose square is an integer is an integer. -/
+public theorem _root_.Rat.exists_intCast_eq_of_sq_eq {x : ℚ} {n : ℤ} (h : x ^ 2 = n) :
+    ∃ z : ℤ, x = z := by
+  have hden : x.den = 1 := by
+    have := congrArg Rat.den h
+    rw [Rat.den_pow, Rat.den_intCast] at this
+    simpa using this
+  exact ⟨x.num, (Rat.intCast_num_of_den_eq_one hden).symm⟩
+
+/-- If `v ≠ 0` and the generating function `secondOrderGenValue a b p` takes an integer value
+at `u / v`, then `M(u, v) = secondOrderMValue a b p u v` is an integer. When
+`v ^ 2 - p u v - u ^ 2 ≠ 0`, this is because `M(u, v) ^ 2 = (k p + b - a p) ^ 2 - 4 k (a - k)`
+for that value `k`; otherwise `M(u, v) = 0` by the convention for a zero denominator. -/
+public theorem exists_secondOrderMValue_eq_intCast {a b p u v : ℤ} (hv : v ≠ 0)
+    (h : ∃ z : ℤ, secondOrderGenValue a b p ((u : ℚ) / v) = z) :
+    ∃ z : ℤ, secondOrderMValue a b p u v = z := by
+  obtain ⟨k, hk⟩ := h
+  have hvq : (v : ℚ) ≠ 0 := by exact_mod_cast hv
+  -- With a zero denominator, `M(u, v)` is `0` by convention.
+  by_cases hD : (v : ℚ) ^ 2 - p * u * v - u ^ 2 = 0
+  · exact ⟨0, by simp [secondOrderMValue, hD]⟩
+  have hδ : 1 - p * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 ≠ 0 := by
+    rw [show 1 - p * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 =
+      ((v : ℚ) ^ 2 - p * u * v - u ^ 2) / v ^ 2 by field_simp]
+    exact div_ne_zero hD (pow_ne_zero 2 hvq)
+  have hval : secondOrderGenValue a b p ((u : ℚ) / v) =
+      v * (a * v - a * p * u + b * u) / (v ^ 2 - p * u * v - u ^ 2) := by
+    unfold secondOrderGenValue
+    rw [div_eq_div_iff hδ hD]
+    field_simp
+  apply Rat.exists_intCast_eq_of_sq_eq (n := (k * p + b - a * p) ^ 2 - 4 * k * (a - k))
+  push_cast
+  rw [← hk, hval]
+  unfold secondOrderMValue
+  generalize hDdef : (v : ℚ) ^ 2 - p * u * v - u ^ 2 = D at hD ⊢
+  field_simp
+  rw [← hDdef]
+  ring
+
 open exists_small_secondOrderMValue_of_nonneg in
 /-- **A small value of $M$ in the family of $r/s$ when $abp + a^2 - b^2 \ge 0$.** Let $a, b, p$
 be integers with $p \ne 0$ and $abp + a^2 - b^2 \ge 0$. Let
@@ -196,14 +200,14 @@ public theorem exists_small_secondOrderMValue_of_nonneg (a b p : ℤ) (hp : p �
     exact h
   -- `M` is an integer at `(r, s)` and at `(s, p s + r)`, hence everywhere along the family.
   have hm0 : ∃ z : ℤ, secondOrderMValue a b p (A 0) (A (0 + 1)) = z :=
-    exists_mValue_eq_intCast hs hint
+    exists_secondOrderMValue_eq_intCast hs hint
   have hm1 : ∃ z : ℤ, secondOrderMValue a b p (A 1) (A (1 + 1)) = z := by
     have h2 : A (1 + 1) = p * s + r := rfl
     have hne : p * s + r ≠ 0 := h2 ▸ hnz (1 + 1)
     have hnb := (secondOrderGenValue_neighbors_integer a b p hp r s (hnz 0) hs
       (by rwa [add_comm]) hrs hint).1
     rw [h2]
-    refine exists_mValue_eq_intCast hne ?_
+    refine exists_secondOrderMValue_eq_intCast hne ?_
     push_cast
     rwa [add_comm]
   have hint_all (n : ℤ) : ∃ z : ℤ, secondOrderMValue a b p (A n) (A (n + 1)) = z := by
