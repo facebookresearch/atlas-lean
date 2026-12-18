@@ -259,12 +259,17 @@ Sources:
   Appetizer*, Springer, 2007 (not read; unverified), after H. R. Nielson, *A Hoare-like proof
   system for analysing the computation time of programs*, Science of Computer Programming 9(2),
   pp. 107–136, 1987 (not read; unverified).
-- Derived here: assertions and run-time expressions are functions rather than formulas, and the
-  variable $u$ and the loop index $z$ are components of the logical context, with each premise
-  one derivation for all of their values, after [Kaminski, Katoen, Matheja and Olmedo, *Weakest
-  Precondition Reasoning for Expected Run-Times of Probabilistic Programs* (App. A.8, proof of
-  Theorem 9, pp. 53–54)][kaminski2017weakestv2] and [Haslbeck and Nipkow, *Hoare Logics for Time
-  Bounds: A Study in Meta Theory* (§3.1 and Fig. 1, pp. 157–158)][haslbeck2018hoare]. -/
+- Derived here: assertions and run-time expressions are functions rather than formulas, after
+  [Haslbeck and Nipkow, *Hoare Logics for Time Bounds: A Study in Meta Theory* (§3.1,
+  p. 157)][haslbeck2018hoare]; the variable $u$ is a component of the logical context, with each
+  premise one derivation for all of its values, after [Kaminski, Katoen, Matheja and Olmedo,
+  *Weakest Precondition Reasoning for Expected Run-Times of Probabilistic Programs* (§6,
+  p. 21)][kaminski2017weakestv2], which treats $u$ as a universally quantified logical variable,
+  and [Haslbeck and Nipkow, *Hoare Logics for Time Bounds: A Study in Meta Theory* (Fig. 1,
+  p. 158)][haslbeck2018hoare]; and the loop index $z$ is a component of the logical context, with
+  the premise of the loop rule one derivation for all of its values, after [Kaminski, Katoen,
+  Matheja and Olmedo, *Weakest Precondition Reasoning for Expected Run-Times of Probabilistic
+  Programs* (App. A.8, proof of Theorem 9, pp. 53–54)][kaminski2017weakestv2]. -/
 inductive Derivable {Var Val : Type*} [DecidableEq Var] :
     {L : Type w} → ((Var → Val) → L → Prop) → ProbabilisticProgram Var Val →
     ((Var → Val) → ℕ) → ((Var → Val) → L → Prop) → Prop where
@@ -342,11 +347,12 @@ $C_1$, $C_2$, program variables $x$ and maps $e$ and $\xi$ as above.
 
 Source: [Kaminski, Katoen, Matheja and Olmedo, *Weakest Precondition Reasoning for Expected
 Run-Times of Probabilistic Programs* (§6 and Fig. 4, p. 21)][kaminski2017weakestv2], where this
-calculus is the system of Figure 4 with its run-time parts deleted. Derived here, after the proof
-of Theorem 8 in [Kaminski, Katoen, Matheja and Olmedo, *Weakest Precondition Reasoning for Expected
-Run-Times of Probabilistic Programs* (App. A.8, pp. 51–52)][kaminski2017weakestv2]: assertions are
-functions rather than formulas, and the loop index $z$ is a component of the logical context, with
-the premise of the loop rule one derivation for all of its values. -/
+calculus is the system of Figure 4 with its run-time parts deleted. Derived here: assertions are
+functions rather than formulas, after [Haslbeck and Nipkow, *Hoare Logics for Time Bounds: A Study
+in Meta Theory* (§3.1, p. 157)][haslbeck2018hoare], and the loop index $z$ is a component of the
+logical context, with the premise of the loop rule one derivation for all of its values, after the
+proof of Theorem 8 in [Kaminski, Katoen, Matheja and Olmedo, *Weakest Precondition Reasoning for
+Expected Run-Times of Probabilistic Programs* (App. A.8, pp. 51–52)][kaminski2017weakestv2]. -/
 inductive TotalDerivable {Var Val : Type*} [DecidableEq Var] :
     {L : Type w} → ((Var → Val) → L → Prop) → ProbabilisticProgram Var Val →
     ((Var → Val) → L → Prop) → Prop where
