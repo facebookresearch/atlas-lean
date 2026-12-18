@@ -429,4 +429,20 @@ example : (diagonalAndTriangulationDefinitions square squareRegion
   · rw [biUnion_insert, biUnion_singleton, biUnion_singleton]
     exact frontier_triangles
 
+/-! ### The construction for any set -/
+
+/-- At a polygon region, the predicates are those of the construction for any set. -/
+example : diagonalAndTriangulationDefinitions square squareRegion isPolygonRegion_square =
+    diagonalAndTriangulationDefinitionsOfCriteria square squareRegion :=
+  rfl
+
+/-- The whole plane is no polygon region, since it is not compact. -/
+example : ¬ IsPolygonRegion square univ :=
+  fun h => noncompact_univ (ℝ × ℝ) h.2.1
+
+/-- For the whole plane, the construction still applies, and an edge of the square is a diagonal. -/
+example : (diagonalAndTriangulationDefinitionsOfCriteria square univ).IsDiagonal (0, 1) := by
+  rw [DiagonalAndTriangulationDefinitions.diagonal_iff, interior_univ]
+  exact ⟨by decide, by simp [square], subset_univ _⟩
+
 end MathlibExt.Geometry.PolygonTriangulation
