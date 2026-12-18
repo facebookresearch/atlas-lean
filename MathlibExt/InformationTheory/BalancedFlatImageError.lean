@@ -146,9 +146,10 @@ theorem bucket_law (U B : Finset X) (g : ℕ → ℝ) :
   simp only [sum_const, nsmul_eq_mul, ways B (Nat.le_of_lt_succ (mem_range.mp hj)), hyper,
     Nat.cast_mul]; ring
 
-/-- **Output law of a shuffled coloring on a flat source.** A source point is drawn uniformly
-from a fixed nonempty $U$, permuted and then colored. The output atom is its count divided by
-$|U|$. If every bucket of the coloring has size $D$, the population size is $DM$.
+/-- **Output law of a shuffled coloring on a flat source.** For a finite set $U$ of population
+points, a permutation $\pi$ and a coloring, the mass of a color $y$ is the number of points of
+$\pi(U)$ with color $y$, divided by $|U|$; it is identically zero when $U$ is empty. For
+nonempty $U$ this is the law of the color of $\pi(x)$ for $x$ uniform on $U$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.12, p. 175, chooses a random function instead. The flat-input output law here is
@@ -168,10 +169,11 @@ private lemma avg_sum {A : Type*} [Fintype A] (f : A → Equiv.Perm X → ℝ) :
 private lemma avg_div (f : Equiv.Perm X → ℝ) (v : ℝ) : avg (fun π ↦ f π / v) = avg f / v := by
   simp only [avg, ← sum_div]; ring
 
-/-- **Exact expected total variation.** For a nonempty fixed support of size $K$ and $M>0$
-output symbols each with $D$ population points, the expectation is $M/(2K)$ times the mean
-absolute deviation of one hypergeometric count about $K/M$. The finite sum includes its zero
-and impossible counts; different output counts need not be independent.
+/-- **Exact expected total variation.** For a nonempty fixed support of size $K$ and a
+coloring of the population with $M$ output symbols, each with exactly $D$ population points,
+the expected total variation distance from uniform over a uniform random permutation is
+$M/(2K)$ times the mean absolute deviation of one hypergeometric count about $K/M$. The finite
+sum includes its zero and impossible counts.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.12, p. 175, gives an iid-table high-probability bound. This formula is the mean
@@ -234,8 +236,8 @@ private lemma two (n : ℕ) : 2*(n.choose 2 : ℝ) = (n : ℝ)*(n-1) := by
 
 /-- **Finite-population correction.** For $N>1$ points with $D$ copies of each of $M>0$
 outputs, a shuffled nonempty $K$-point flat source has expected squared deviation from uniform
-$(1-1/M)(N-K)/(K(N-1))$, summed over all outputs. The factor $(N-K)/(N-1)$ is absent under
-iid labeling; in particular the entire-population flat source has zero quadratic error.
+$(1-1/M)(N-K)/(K(N-1))$, summed over all outputs. In particular the entire-population flat
+source has zero quadratic error.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.12, p. 175, treats random functions. Here counting marked singletons and distinct
@@ -279,8 +281,9 @@ theorem squared [Fintype Y] [Nonempty Y] [DecidableEq Y] (color : X → Y) (U : 
   simp_rw [each]; simp only [sum_const, card_univ, nsmul_eq_mul]
   change M * _ = _; field_simp
 
-/-- **Sparse supports: the mean missing fraction.** If $1\le K\le M$, every occupied bucket
-has mass at least $1/M$. The expected TV is exactly the probability a specified color is never
+/-- **Sparse supports: the mean missing fraction.** Let every one of the $M$ colors have
+exactly $D$ of the $N$ population points, and let the source have size $K$ with $1\le K\le M$.
+The expected TV over a uniform permutation is exactly the probability a specified color is never
 sampled, $\binom{N-D}{K}/\binom NK$, with zero numerator when avoidance is impossible.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
