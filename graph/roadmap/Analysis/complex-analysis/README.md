@@ -6,6 +6,7 @@ Holomorphic and meromorphic functions of one and several complex variables: Cauc
 - [Complex integration, residues and singularities](cauchy-theory/README.md)
 - [Taylor radii for a bounded complex differential equation](taylor-radii-for-a-bounded-complex-differential/README.md)
 - [Entire and meromorphic functions](entire-functions/README.md)
+- [Weierstrass products and quotients on open plane sets](weierstrass-products-on-open-sets/README.md)
 - [Geometric function theory](geometric-function-theory/README.md)
 - [Möbius transformations and the Riemann sphere](mobius-transformations/README.md)
 - [Polynomials in the complex plane](zeros-of-polynomials/README.md)
