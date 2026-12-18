@@ -23,17 +23,19 @@ None.
 
 ## Proof depends on
 
+
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [A computable real parameter for diagonal halting](computable-diagonal-halting-parameter.md)
+- [Periodic orbits of the radial cubic family](periodic-orbits-of-halting-cubics.md)
+- [Orbit-count recurrence for the radial product family](orbit-count-for-halting-products.md)
 
 ## Expansion
 
-Let $g(k, i) = 1$ if the $k$-th Turing machine halts within $i$ steps on input $k$ and $g(k,i) = 0$ otherwise, and $G(k) = \sum_{i \ge 1} g(k,i)/2^{i+1}$; $G\colon \mathbb{N} \to [0, 1/2]$ is computable as a real-valued function, with $G(k) > 0$ exactly when the $k$-th machine halts on $k$. The cubic system
+The undecidability step uses the diagonal form of the halting problem: there is no algorithm deciding whether the machine of index $k$ halts on input $k$. Lemma 16 proves this by constructing a machine that halts precisely when a putative diagonal decider predicts nonhalting, then running that machine on its own index.
 
-$$
-x_1' = -x_2 + x_1(x_1^2 + x_2^2 - G(k)), \qquad x_2' = x_1 + x_2(x_1^2 + x_2^2 - G(k))
-$$
+For the cubic family, specialize the radial cubic to $c=G(k)$ and construct coefficient names uniformly in $k$ from the rational approximations to $G(k)$. By the cubic orbit classification, the counts on the unit disk and on the whole plane both equal the indicator of $G(k)>0$. On either domain, composing a putative exact counter with the coefficient-name construction would therefore decide diagonal halting.
 
-reads $r' = r(r^2 - G(k))$, $\theta' = 1$ in polar coordinates, so it has one periodic orbit, the circle of radius $\sqrt{G(k)} < 1$, if the machine halts and none otherwise. Since $k \mapsto p_k$ is computable, a computable $\Theta$ would decide the diagonal halting problem $\{k : \text{the } k\text{-th machine halts on } k\}$ (Lemma 16 of the source), which is impossible; the same argument works on $\mathbb{R}^2$, and a further construction separates the polynomials uniformly.
+For the restricted whole-plane result, specialize the radial product fields $q_k$ to $a_i=G(i)$ for every positive integer $i$. Construct coefficient names for these fields uniformly in $k$ using the finite sums and products of the real parameters. A counter on this family would compute $N_k$ uniformly, and the recurrence would decide diagonal halting from $N_k-N_{k-1}$. The uniform separation assertion still requires specifying the polynomial norm and proving that there exists a single $\delta>0$ with $\|q_k-q_\ell\|\ge\delta$ for all distinct positive integers $k$ and $\ell$. The component degrees $2k+1$ distinguish the fields, but distinct degrees alone do not supply the norm estimate.
 
 ## Sources
 
