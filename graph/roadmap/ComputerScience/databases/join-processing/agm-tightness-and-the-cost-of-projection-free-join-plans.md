@@ -24,6 +24,6 @@ and worst-case optimal join algorithms.
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, [*Size Bounds and Query Plans for Relational Joins*](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf), SIAM J. Comput. 42(4) (2013), §1, p. 1739; §3.1, Lemma 4, pp. 1743–1744; §3.2, Fact 5, Theorems 6 and 7 and Lemma 8, pp. 1745–1747.
+- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), author version [arXiv:1711.03860v1](https://arxiv.org/abs/1711.03860v1), §1, p. 3; §3.1, Lemma 4, pp. 7–8; §3.2, Fact 5 and Theorem 6, pp. 8–9, and Theorem 7 and Lemma 8, pp. 9–10.
 - H. Q. Ngo, E. Porat, C. Ré and A. Rudra, [*Worst-case Optimal Join Algorithms*](https://arxiv.org/pdf/1203.1952v1), arXiv:1203.1952v1 (2012), Example 2.2, p. 6 (preprint, even input sizes).
 - H. Q. Ngo, E. Porat, C. Ré and A. Rudra, [*Worst-case Optimal Join Algorithms*](https://cse.buffalo.edu/faculty/atri/papers/algos/paper49.Ngo.pdf), PODS 2012, §2.1, Example 1, p. 40 (odd input sizes).

@@ -21,4 +21,4 @@ A plan is a plan **for** $Q$ if its root has value $Q(D)$ on every database $D$ 
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, [*Size Bounds and Query Plans for Relational Joins*](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf), SIAM J. Comput. 42(4) (2013), §2, pp. 1741–1742.
+- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), author version [arXiv:1711.03860v1](https://arxiv.org/abs/1711.03860v1), §2, p. 5.

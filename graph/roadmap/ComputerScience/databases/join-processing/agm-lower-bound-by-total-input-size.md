@@ -25,4 +25,4 @@ $$
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, [*Size Bounds and Query Plans for Relational Joins*](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf), SIAM J. Comput. 42(4) (2013), §1, p. 1739; §2, p. 1741; §3.1, the implication from (1) to (4) of Theorem 1 following Lemma 4, p. 1744.
+- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), author version [arXiv:1711.03860v1](https://arxiv.org/abs/1711.03860v1), §1, p. 3; §2, p. 5; §3.1, Lemma 4 and the comparison in the proof of (1) implying (4) of Theorem 1, pp. 7–8.

@@ -21,6 +21,9 @@ for the triangle is $N^{3/2}$ on arbitrary inputs of $N$ tuples each.
 
 - [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
 - [Natural join](../relational-algebra/join.md)
+
+## Proof depends on
+
 - [AGM output-size bound for join queries](agm-output-size-bound-for-join-queries.md)
 
 ## Sources
