@@ -769,9 +769,9 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : Li
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
     omega
 
-/-- **The certificate is short.** A grid of `h` rows of `w` entries, each with the index of a tile
-and fewer than four turns, with as many entries as tiles, is at most `16 (|x| + 1)²` bits long on
-an encoding `x` of the instance. -/
+/-- **The certificate is short.** For positive width `w`, a grid of `h` rows of `w` entries, each
+with the index of a tile and fewer than four turns, with as many entries as tiles, is at most
+`16 (|x| + 1)²` bits long on an encoding `x` of the instance. -/
 private theorem length_encode_grid_le {x : List Bool} {i : EdgeMatchingPuzzleInstance}
     (hx : bitDecode x = some i) (hw : 0 < i.2.2) {G : Certificate} (hG : G.length = i.2.1)
     (hr : ∀ r ∈ G, r.length = i.2.2) (he : ∀ r ∈ G, ∀ e ∈ r, e.1 < i.1.length ∧ e.2 < 4)
