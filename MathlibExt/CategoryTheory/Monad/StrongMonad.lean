@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
 public import Mathlib.CategoryTheory.Monad.Basic
 
@@ -19,6 +18,16 @@ A strong monad over a category with chosen finite products is a monad equipped w
 tensorial strength `t A B : A ⨯ T.obj B ⟶ T.obj (A ⨯ B)`, natural in both arguments and
 satisfying Moggi's four laws for the terminal unit, associativity, monad unit, and
 multiplication. The strength lets a computation use a value from its context.
+
+## Main definitions
+
+* `CategoryTheory.IsStrongMonad`: the predicate on a monad and a family of morphisms that holds
+  exactly when the family is natural and satisfies the four laws.
+
+## Implementation notes
+
+* The predicate is defined as the conjunction of the five conditions, so its characterization
+  holds by `Iff.rfl`.
 -/
 
 @[expose] public section
@@ -42,7 +51,7 @@ t A (T.obj B) ≫ T.map (t A B) ≫ μ.app (A ⨯ B)`.
 Source: Eugenio Moggi, *Notions of computation and monads*, Information and Computation
 93(1):55–92 (1991), Section 3, Remark 3.1, Definition 3.2, Remark 3.3 and Example 3.5,
 <https://doi.org/10.1016/0890-5401(91)90052-4>. -/
-def_wanted IsStrongMonad (C : Type u) [Category.{v} C] [Limits.HasTerminal C]
+def IsStrongMonad (C : Type u) [Category.{v} C] [Limits.HasTerminal C]
     [Limits.HasBinaryProducts C] :
     { P : (M : Monad C) →
         (∀ A B : C, A ⨯ M.toFunctor.obj B ⟶ M.toFunctor.obj (A ⨯ B)) → Prop //
@@ -59,6 +68,19 @@ def_wanted IsStrongMonad (C : Type u) [Category.{v} C] [Limits.HasTerminal C]
         (∀ A B : C, Limits.prod.map (𝟙 A) (M.η.app B) ≫ t A B =
           M.η.app (A ⨯ B)) ∧
         ∀ A B : C, Limits.prod.map (𝟙 A) (M.μ.app B) ≫ t A B =
-          t A (M.toFunctor.obj B) ≫ M.toFunctor.map (t A B) ≫ M.μ.app (A ⨯ B) }
+          t A (M.toFunctor.obj B) ≫ M.toFunctor.map (t A B) ≫ M.μ.app (A ⨯ B) } :=
+  ⟨fun M t =>
+    (∀ {A A' B B' : C} (f : A ⟶ A') (g : B ⟶ B'),
+      Limits.prod.map f (M.toFunctor.map g) ≫ t A' B' =
+        t A B ≫ M.toFunctor.map (Limits.prod.map f g)) ∧
+    (∀ A : C, t (⊤_ C) A ≫ M.toFunctor.map (Limits.prod.leftUnitor A).hom =
+      (Limits.prod.leftUnitor (M.toFunctor.obj A)).hom) ∧
+    (∀ A B D : C, t (A ⨯ B) D ≫ M.toFunctor.map (Limits.prod.associator A B D).hom =
+      (Limits.prod.associator A B (M.toFunctor.obj D)).hom ≫
+        Limits.prod.map (𝟙 A) (t B D) ≫ t A (B ⨯ D)) ∧
+    (∀ A B : C, Limits.prod.map (𝟙 A) (M.η.app B) ≫ t A B = M.η.app (A ⨯ B)) ∧
+    ∀ A B : C, Limits.prod.map (𝟙 A) (M.μ.app B) ≫ t A B =
+      t A (M.toFunctor.obj B) ≫ M.toFunctor.map (t A B) ≫ M.μ.app (A ⨯ B),
+    fun _ _ => Iff.rfl⟩
 
 end CategoryTheory
