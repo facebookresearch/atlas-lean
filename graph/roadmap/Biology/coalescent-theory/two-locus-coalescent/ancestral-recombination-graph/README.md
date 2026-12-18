@@ -8,3 +8,7 @@
 - [SINGER](singer.md)
 - [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
+- [Sample-ancestral marginal forest](sample-ancestral-marginal-forest.md)
+- [Reduced sample marginal forest](reduced-sample-marginal-forest.md)
+- [Redundant adjacent edge rows](adjacent-redundant-edge-rows.md)
+- [Ancestral-segment map in the simplification sweep](simplification-ancestral-segment-map.md)
