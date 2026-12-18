@@ -27,10 +27,11 @@ namespace Padic
 open Filter
 open scoped Topology
 
-/-- **The exact convergence domain of the factorial exponential over a p-adic field.**
+/-- **The exact convergence domain of the factorial exponential over $\mathbb Q_p$.**
 Normalize the additive valuation on $\mathbb Q_p$ by $v_p(p)=1$. The series with terms
-$x^n/n!$ is summable precisely at zero and at nonzero $x$ with $(p-1)v_p(x)>1$. For
-nonzero $x$, the exact valuation of each term also involves the sum of the base-$p$ digits of $n$.
+$x^n/n!$ is summable precisely at zero and at nonzero $x$ with $(p-1)v_p(x)>1$. For nonzero
+$x$ and every $n$, writing $s_p(n)$ for the sum of the base-$p$ digits of $n$, the terms satisfy
+$(p-1)\,v_p(x^n/n!)=n\big((p-1)v_p(x)-1\big)+s_p(n)$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), version 3.08, Example 7.29, pp. 118–119. The subsequence of indices used here to exclude the boundary is derived here. -/
 public theorem padic_factorial_exponential_summable_iff (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) :
