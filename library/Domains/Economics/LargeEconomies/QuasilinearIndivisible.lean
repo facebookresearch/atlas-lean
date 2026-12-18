@@ -69,8 +69,8 @@ Public helpers: `TypeSpace`, `bundleValue`, `value`, `marginal`, `IsFeasible`, `
 
 ## References
 
-* E. M. Azevedo, E. G. Weyl and A. White, *Walrasian equilibrium in large, quasilinear markets*,
-  Theoretical Economics 8 (2013), 281–290 (the published version, the version read).
+* [E. M. Azevedo, E. G. Weyl and A. White, *Walrasian equilibrium in large, quasilinear markets*
+  (§2, pp. 283–284; §3, pp. 284–285)][azevedo2013walrasian]
 -/
 
 @[expose] public section
@@ -85,7 +85,7 @@ variable {G : Type*} [Fintype G] [DecidableEq G]
 
 -- The type space `U = ℝ^{2^|G| - 1}`: a type lists the values `u(S)` of the nonempty bundles `S`.
 -- It carries the product topology and the Lebesgue σ-algebra.
-def TypeSpace (G : Type*) [Fintype G] : Type _ := {S : Finset G // S.Nonempty} → ℝ
+def TypeSpace (G : Type*) : Type _ := {S : Finset G // S.Nonempty} → ℝ
 
 instance : TopologicalSpace (TypeSpace G) :=
   inferInstanceAs (TopologicalSpace ({S : Finset G // S.Nonempty} → ℝ))
@@ -156,11 +156,10 @@ $D(p, u) = \operatorname{arg\,max}_{x \in \Delta_X} \bigl(u(x) - p \cdot \tilde 
 vector $p$ and an allocation $x$ form a competitive equilibrium of $(q, \eta)$ when $x$ is
 feasible and $x(u) \in D(p, u)$ for every type $u \in U$.
 
-Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
-markets", *Theoretical Economics* 8 (2013), 281–290 (the published version, the version read),
-Section 3, pp. 284–285, the competitive equilibrium of an economy, with $q \in (0, 1)^G$ and $\eta$
-a probability measure. Introduced here: every supply vector $q \in \mathbb{R}^G$ and every measure
-$\eta$. -/
+Source: [E. M. Azevedo, E. G. Weyl and A. White, *Walrasian equilibrium in large, quasilinear
+markets* (§3, pp. 284–285)][azevedo2013walrasian], the competitive equilibrium of an economy, with
+$q \in (0, 1)^G$ and $\eta$ a probability measure. Introduced here: every supply vector
+$q \in \mathbb{R}^G$ and every measure $\eta$. -/
 def IsCompetitiveEquilibrium (q : G → ℝ) (η : Measure (TypeSpace G)) (p : G → ℝ)
     (x : TypeSpace G → StdSimplex ℝ (Finset G)) : Prop :=
   IsFeasible q η x ∧ ∀ u, x u ∈ demand p u
@@ -182,13 +181,13 @@ definition takes as an argument. Then every feasible allocation $x$ has an $\eta
 utility, as $|u(x(u))| \le \max_S |u(S)|$, and its welfare is $W(x) = \int_U u(x(u))\, d\eta(u)$.
 A feasible allocation is efficient when no feasible allocation has higher welfare.
 
-Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
-markets", *Theoretical Economics* 8 (2013), 281–290 (the published version, the version read),
-Section 3, pp. 284–285, the efficient allocations of an economy, with $q \in (0, 1)^G$ and $\eta$ a
-probability measure. Introduced here: every supply vector $q \in \mathbb{R}^G$, and every measure
-$\eta$ under which $u \mapsto \max_S |u(S)|$ is $\eta$-integrable; this integrability is a
-sufficient restriction of the formalization, not a hypothesis of the source, under which welfare
-is a true integral for every allocation that it compares. -/
+Source: [E. M. Azevedo, E. G. Weyl and A. White, *Walrasian equilibrium in large, quasilinear
+markets* (§3, pp. 284–285)][azevedo2013walrasian], the efficient allocations of an economy, with
+$q \in (0, 1)^G$ and $\eta$ a probability measure. Introduced here: every supply vector
+$q \in \mathbb{R}^G$, and every measure $\eta$ under which $u \mapsto \max_S |u(S)|$ is
+$\eta$-integrable; this integrability is a sufficient restriction of the formalization, not a
+hypothesis of the source, under which welfare is a true integral for every allocation that it
+compares. -/
 def IsEfficient (q : G → ℝ) (η : Measure (TypeSpace G))
     (_hη : Integrable (fun u => maxAbsValue u) η)
     (x : TypeSpace G → StdSimplex ℝ (Finset G)) : Prop :=
@@ -212,14 +211,13 @@ utility, as $|u(x(u))| \le \max_S |u(S)|$, and its welfare is $W(x) = \int_U u(x
 at most $\int_U \max_S |u(S)|\, d\eta(u)$. The maximal welfare $W^*(q)$ is the supremum of $W$
 over the feasible allocations, taken to be $0$ when no allocation is feasible.
 
-Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
-markets", *Theoretical Economics* 8 (2013), 281–290 (the published version, the version read),
-Section 3, pp. 284–285, the maximal welfare $W^*(q)$ of an economy, with $q \in (0, 1)^G$ and
-$\eta$ a probability measure. Introduced here: every supply vector $q \in \mathbb{R}^G$, every
-measure $\eta$ under which $u \mapsto \max_S |u(S)|$ is $\eta$-integrable, and the value $0$ when
-no allocation is feasible; the integrability is a sufficient restriction of the formalization, not
-a hypothesis of the source, under which welfare is a true integral for every allocation that it
-compares. -/
+Source: [E. M. Azevedo, E. G. Weyl and A. White, *Walrasian equilibrium in large, quasilinear
+markets* (§3, pp. 284–285)][azevedo2013walrasian], the maximal welfare $W^*(q)$ of an economy, with
+$q \in (0, 1)^G$ and $\eta$ a probability measure. Introduced here: every supply vector
+$q \in \mathbb{R}^G$, every measure $\eta$ under which $u \mapsto \max_S |u(S)|$ is
+$\eta$-integrable, and the value $0$ when no allocation is feasible; the integrability is a
+sufficient restriction of the formalization, not a hypothesis of the source, under which welfare is
+a true integral for every allocation that it compares. -/
 noncomputable def maxWelfare (q : G → ℝ) (η : Measure (TypeSpace G))
     (_hη : Integrable (fun u => maxAbsValue u) η) : ℝ :=
   sSup (welfare η '' {x | IsFeasible q η x})

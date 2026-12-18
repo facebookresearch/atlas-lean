@@ -14,13 +14,14 @@ import Mathlib.Tactic
 /-!
 # Tests for the continuum quasilinear economy with indivisible goods
 
-The continuum replication of the source's two-good example (Section 2): half of the agents are
-Charlie, who values the two goods as perfect complements (`1` for both, `0` otherwise), and half
-are Sonia, who values them as perfect substitutes (`3/4` for any nonempty bundle); the supply of
-each good is `1/2`. At the prices `(1/2, 1/2)`, the allocation that gives Charlie the bundle of
-both goods or nothing with probability `1/2` each, Sonia one good or the other with probability
-`1/2` each, and every other type a best bundle at those prices, is a competitive equilibrium. It
-is efficient, and `W*(q) = 5/8`.
+The continuum replication of the two-good example of [E. M. Azevedo, E. G. Weyl and A. White,
+*Walrasian equilibrium in large, quasilinear markets* (§2, pp. 283–284)][azevedo2013walrasian]: half
+of the agents are Charlie, who values the two goods as perfect complements (`1` for both, `0`
+otherwise), and half are Sonia, who values them as perfect substitutes (`3/4` for any nonempty
+bundle); the supply of each good is `1/2`. At the prices `(1/2, 1/2)`, the allocation that gives
+Charlie the bundle of both goods or nothing with probability `1/2` each, Sonia one good or the other
+with probability `1/2` each, and every other type a best bundle at those prices, is a competitive
+equilibrium. It is efficient, and `W*(q) = 5/8`.
 -/
 
 open MeasureTheory Convexity Domains.Economics.LargeEconomies MathlibExt.GameTheory.MechanismDesign
