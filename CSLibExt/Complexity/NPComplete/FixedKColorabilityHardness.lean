@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.FixedKColorabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
+import Mathlib.Data.List.TakeWhile
 
 /-!
 # 3-COLOR reduces to GRAPH K-COLORABILITY for every fixed K ≥ 4
@@ -762,6 +763,144 @@ private theorem phase2_run (m C u v : ℕ) (acc g : List Bool) (w : Bool) :
   · simp only [List.length_append, List.length_reverse, List.length_replicate]
     omega
   · rw [hT]; simp
+
+/-! #### Phase 1: the edge loop -/
+
+-- The edge loop of the edge-gadget transducer on a rest `r` of its input: the final vertex counter
+-- and the gadget bits. It stops when the input ends inside an edge.
+private def loopT (c : ℕ) (r : List Bool) : ℕ × List Bool :=
+  match h₁ : r.dropWhile id with
+  | [] => (c, [])
+  | _ :: s =>
+    match h₂ : s.dropWhile id with
+    | [] => (c, [])
+    | _ :: t =>
+      have : t.length < r.length := by
+        have a := List.length_dropWhile_le id r
+        have b := List.length_dropWhile_le id s
+        rw [h₁] at a; rw [h₂] at b
+        simp only [List.length_cons] at a b
+        omega
+      ((loopT (c + 3) t).1, gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2)
+termination_by r.length
+
+private theorem loopT_nil₁ {c : ℕ} {r : List Bool} (h₁ : r.dropWhile id = []) :
+    loopT c r = (c, []) := by
+  rw [loopT]
+  split
+  · rfl
+  · rename_i h; rw [h₁] at h; cases h
+
+private theorem loopT_nil₂ {c : ℕ} {r s : List Bool} {b : Bool}
+    (h₁ : r.dropWhile id = b :: s) (h₂ : s.dropWhile id = []) : loopT c r = (c, []) := by
+  rw [loopT]
+  split
+  · rename_i h; simp [h₁] at h
+  · rename_i s' h
+    rw [h₁] at h
+    obtain ⟨-, rfl⟩ := List.cons.inj h
+    split
+    · rfl
+    · rename_i h'; rw [h₂] at h'; cases h'
+
+private theorem loopT_cons {c : ℕ} {r s t : List Bool} {b b' : Bool}
+    (h₁ : r.dropWhile id = b :: s) (h₂ : s.dropWhile id = b' :: t) :
+    loopT c r = ((loopT (c + 3) t).1, gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2) := by
+  rw [loopT]
+  split
+  · rename_i h; rw [h₁] at h; cases h
+  · rename_i s' h
+    rw [h₁] at h
+    obtain ⟨-, rfl⟩ := List.cons.inj h
+    split
+    · rename_i h'; rw [h₂] at h'; cases h'
+    · rename_i t' h'
+      rw [h₂] at h'
+      obtain ⟨-, rfl⟩ := List.cons.inj h'
+      rfl
+
+-- On a rest of the input that ends with a `1` bit, the edge loop ends at the exit label `done`.
+private theorem loopT_run (m : ℕ) (r : List Bool) (hr : r.getLast? = some true) (c : ℕ)
+    (acc g : List Bool) (w : Bool) :
+    ∃ w' u v g', RunLe (aprog m) (bnd c r.length acc.length)
+      ⟨some (.old .top), w, cfg r c 0 0 [] acc [] g⟩
+      ⟨some (.old .done), w', cfg [] (loopT c r).1 u v [] ((loopT c r).2.reverse ++ acc) [] g'⟩ ∧
+      u + v ≤ r.length := by
+  have hx : r ≠ [] := by rintro rfl; simp at hr
+  have hsplit := ones_split r
+  have r₀ := lift m ((top_step r hx c 0 0 [] acc [] g w).le le_rfl)
+  cases h₁ : r.dropWhile id with
+  | nil =>
+    rw [h₁, List.append_nil] at hsplit
+    obtain ⟨w₁, r₁⟩ := rdU_run (ones r) [] rfl c acc g true
+    rw [List.append_nil, ← hsplit] at r₁
+    have r₂ := pop_fail .popU .rdV rfl c (ones r) 0 [] acc [] g w₁
+    rw [loopT_nil₁ h₁]
+    refine ⟨false, ones r, 0, g,
+      ((r₀.trans (lift m (r₁.le le_rfl))).trans (lift m (r₂.le le_rfl))).mono ?_, ?_⟩
+    · have : ones r ≤ r.length := by rw [length_split r]; omega
+      simp only [bnd]; nlinarith
+    · have : ones r ≤ r.length := by rw [length_split r]; omega
+      omega
+  | cons b s =>
+    have hb := head_false h₁
+    subst hb
+    rw [h₁] at hsplit
+    have hsplit' := ones_split s
+    obtain ⟨w₁, r₁⟩ := rdU_run (ones r) (false :: s) rfl c acc g true
+    rw [← hsplit] at r₁
+    have r₂ := pop_step .popU .rdV rfl (false :: s) c (ones r) 0 [] acc [] g w₁ false s rfl
+    cases h₂ : s.dropWhile id with
+    | nil =>
+      rw [h₂, List.append_nil] at hsplit'
+      obtain ⟨w₃, r₃⟩ := rdV_run (ones s) [] rfl c (ones r) acc g true
+      rw [List.append_nil, ← hsplit'] at r₃
+      have r₄ := pop_fail .popV (.cp1 0) rfl c (ones r) (ones s) [] acc [] g w₃
+      rw [loopT_nil₂ h₁ h₂]
+      have h1 : ones r + 1 + s.length ≤ r.length := by
+        rw [length_split r, h₁, List.length_cons]; omega
+      have h2 : ones s ≤ s.length := by rw [length_split s]; omega
+      refine ⟨false, ones r, ones s, g,
+        ((((r₀.trans (lift m (r₁.le le_rfl))).trans (lift m (r₂.le le_rfl))).trans
+          (lift m (r₃.le le_rfl))).trans (lift m (r₄.le le_rfl))).mono ?_, by omega⟩
+      simp only [bnd]; nlinarith
+    | cons b' t =>
+      have hb' := head_false h₂
+      subst hb'
+      rw [h₂] at hsplit'
+      have hx' : r = List.replicate (ones r) true ++ false ::
+          (List.replicate (ones s) true ++ false :: t) := by
+        have h := hsplit
+        rw [hsplit'] at h
+        exact h
+      obtain ⟨w₁, g₁, re⟩ := edge_run (ones r) (ones s) t c acc g w
+      rw [← hx'] at re
+      have hlt : t.length + ones r + ones s + 2 = r.length := by
+        rw [length_split r, h₁, List.length_cons, length_split s, h₂, List.length_cons]; omega
+      have ht : t.getLast? = some true := by
+        have e : r = ((List.replicate (ones r) true ++ false :: List.replicate (ones s) true) ++
+            [false]) ++ t := by
+          conv_lhs => rw [hx']
+          simp
+        rw [e, List.getLast?_append, List.getLast?_concat] at hr
+        cases h : t.getLast? with
+        | none => rw [h] at hr; simp at hr
+        | some b => rw [h] at hr; simpa using hr
+      obtain ⟨w₂, u', v', g', rl, huv⟩ := loopT_run m t ht (c + 3)
+        ((gadBits (ones r) (ones s) c).reverse ++ acc) g₁ w₁
+      have e2 : (loopT (c + 3) t).2.reverse ++ ((gadBits (ones r) (ones s) c).reverse ++ acc) =
+          (gadBits (ones r) (ones s) c ++ (loopT (c + 3) t).2).reverse ++ acc := by
+        simp [List.reverse_append, List.append_assoc]
+      rw [e2] at rl
+      rw [loopT_cons h₁ h₂]
+      refine ⟨w₂, u', v', g', ((lift m re).trans rl).mono ?_, by omega⟩
+      have hg := gadBits_length_le (ones r) (ones s) c
+      have hb := bnd_step c (ones r) (ones s) t.length acc.length _ hg
+      simp only [List.length_append, List.length_reverse]
+      rw [← hlt]
+      convert hb using 2
+termination_by r.length
+decreasing_by omega
 
 end Transducer
 
