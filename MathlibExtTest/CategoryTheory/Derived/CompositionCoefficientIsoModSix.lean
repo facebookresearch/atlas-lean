@@ -44,7 +44,7 @@ private theorem scalar_five_twice (V : C) (x : V) :
   calc
     _ = (5 : ZMod 6) • ((5 : ZMod 6) • x) := by
       simp only [Nat.cast_smul_eq_nsmul]
-    _ = ((5 : ZMod 6) * (5 : ZMod 6)) • x := (smul_smul _ _ _).symm
+    _ = ((5 : ZMod 6) * (5 : ZMod 6)) • x := (smul_smul _ _ _)
     _ = (1 : ZMod 6) • x := congrArg (fun r : ZMod 6 => r • x)
       (by decide : (5 : ZMod 6) * (5 : ZMod 6) = 1)
     _ = x := one_smul _ _
