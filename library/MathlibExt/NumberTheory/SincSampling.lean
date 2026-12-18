@@ -318,6 +318,9 @@ sums of $\sum_{n \ge 1} \sin^k(nt)/n^k$ converge and
 
 $$\sum_{n=1}^{\infty} \frac{\sin^k(nt)}{n^k} = t^{k-1} L - \frac{t^k}{2}.$$
 
+For $k = 1$, the examples in `MathlibExtTest.NumberTheory.SincSampling` show that convergence
+is conditional when $t \ne \pi$, whereas all summands vanish when $t = \pi$.
+
 Source: Jan W. H. Swanepoel, *A Short Simple Probabilistic Proof of a Well Known Identity
 and the Derivation of Related New Identities Involving the Bernoulli Numbers and the Euler
 Numbers*, INTEGERS 25 (2025), Article A50, Proposition 4 (not read; unverified). -/
