@@ -4,7 +4,7 @@ The Grothendieck group of a commutative monoid $M$ is its localization with the 
 
 ## Idea
 
-The denominator can be any element of the original monoid, not just an element of a smaller chosen submonoid.
+Group completion lets one use a group as the domain without choosing new images for the fractions: a homomorphism from $M$ to a commutative group extends uniquely to its completion.
 
 Sources:
 
@@ -13,8 +13,10 @@ Sources:
 - [Mathlib, `Localization.mk_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L252 "Localization.mk_mul").
 - [Mathlib, `Localization.mk_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L257 "Localization.mk_one").
 - [Mathlib, `Algebra.GrothendieckGroup.inv_mk`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/GrothendieckGroup.lean#L59 "Algebra.GrothendieckGroup.inv_mk").
+- [Mathlib, `Algebra.GrothendieckGroup.lift`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/GrothendieckGroup.lean#L81 "Algebra.GrothendieckGroup.lift").
+- [Mathlib, `Localization.mk_eq_mk_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L224 "Localization.mk_eq_mk_iff").
 
 ## Statements
 
 - [The group completion by formal fractions](the-group-completion-by-formal-fractions.md)
-- [Embedding a cancellative monoid in its completion](embedding-a-cancellative-monoid-in-its-completio.md)
+- [Embedding a cancellative monoid in its completion](embedding-a-cancellative-monoid-in-its-completio.md) — This specializes the completion construction to cancellative monoids, where distinct elements remain distinct under $a\mapsto a/1$.

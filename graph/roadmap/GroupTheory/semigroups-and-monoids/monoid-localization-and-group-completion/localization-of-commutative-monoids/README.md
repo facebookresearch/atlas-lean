@@ -12,13 +12,15 @@ Sources:
 - [Mathlib, `Localization.r_iff_exists`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L191 "Localization.r_iff_exists").
 - [Mathlib, `Localization.mk_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L252 "Localization.mk_mul").
 - [Mathlib, `Localization.mk_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L257 "Localization.mk_one").
+- [Mathlib, `Localization.mk_eq_mk_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L224 "Localization.mk_eq_mk_iff").
 
 ## Statements
 
 - [Fractions with denominators in a submonoid](fractions-with-denominators-in-a-submonoid.md)
-- [Multiplication of monoid fractions](multiplication-of-monoid-fractions.md)
+- [Multiplication of monoid fractions](multiplication-of-monoid-fractions.md) — This gives the monoid operation on the quotient just defined: multiply the numerators and the denominators separately.
 
 ## In Mathlib
 
-- [Equality of representatives after a common multiplier](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L191 "Localization.r_iff_exists")
+- [Equality of fractions via the congruence on representatives](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L224 "Localization.mk_eq_mk_iff")
+- [The common-multiplier description of that congruence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L191 "Localization.r_iff_exists")
 - [One common denominator for a finite family](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Lemmas.lean#L26 "Submonoid.IsLocalizationMap.surj_pi_of_finite")

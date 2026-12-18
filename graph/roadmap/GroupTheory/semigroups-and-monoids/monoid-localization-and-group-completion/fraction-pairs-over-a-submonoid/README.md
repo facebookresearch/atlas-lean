@@ -4,11 +4,14 @@ Let $M$ be a commutative monoid, $G$ a commutative group, and $f:M\to G$ a local
 
 ## Idea
 
-Here membership is tested in the group, but the object being defined is a submonoid of pairs in the original monoid.
+The test on pairs need not be done in the original model of the completion: transport $T$ back along the canonical isomorphism from another model, and exactly the same pairs in $M\times M$ pass the test.
 
-Source: [Mathlib, `Submonoid.divPairs`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/DivPairs.lean#L32 "Submonoid.divPairs").
+Sources:
+
+- [Mathlib, `Submonoid.divPairs`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/DivPairs.lean#L32 "Submonoid.divPairs").
+- [Mathlib, `Submonoid.divPairs_comap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/DivPairs.lean#L39 "Submonoid.divPairs_comap").
 
 ## Statements
 
 - [Pairs whose quotient lies in a given submonoid](pairs-whose-quotient-lies-in-a-given-submonoid.md)
-- [Fraction pairs do not depend on the model of the completion](fraction-pairs-do-not-depend-on-the-model-of-the.md)
+- [Fraction pairs do not depend on the model of the completion](fraction-pairs-do-not-depend-on-the-model-of-the.md) — This shows that the fraction-pair construction selects the same pairs in $M\times M$ when the target submonoid is transported to another model of the completion.
