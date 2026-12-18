@@ -1,6 +1,6 @@
 # Same-slice Gaussian recovery in the Baouendi–Trèves approximation
 
-In a smooth real hypersurface chart write $z(x,s)=x+i\varphi(x,s)$, where $x\in\mathbb R^n$, $s\in\mathbb R^{n-1}$ and $\varphi(x,s)=(s,\psi(x,s))$ is real. Choose $r,d>0$ so the chart is smooth on a neighborhood of the block $\|x\|\le r$, $\|s\|\le d$ and $\|D_x\varphi\|\le 1/4$ there, in the Euclidean operator norm. Write $f(x,s)$ for the values in these coordinates of a smooth CR function (its differential annihilates the tangential antiholomorphic directions). Let $g:\mathbb R^n\to[0,1]$ be smooth, equal to one for $\|x\|\le r/2$ and zero for $\|x\|\ge r$. Put $Q(v)=\sum_{k=1}^n v_k^2$ for $v\in\mathbb C^n$ and $A(x,s)=I+iD_x\varphi(x,s)$.
+Let $M\subset\mathbb C^n$ be a smooth real hypersurface through $0$, given near $0$, in coordinates $z=x+iy$ with $y=(s,y_n)$, as the graph $y_n=\psi(x,s)$ of a smooth real function with $\psi(0)=0$ and $d\psi(0)=0$. Write $z(x,s)=x+i\varphi(x,s)$, where $x\in\mathbb R^n$, $s\in\mathbb R^{n-1}$ and $\varphi(x,s)=(s,\psi(x,s))$. Write $f(x,s)$ for the values in these coordinates of a smooth CR function on $M$ (its differential annihilates the tangential antiholomorphic directions). Choose $r,d>0$ so that $\varphi$ and $f$ are smooth on a neighborhood of the block $\|x\|\le r$, $\|s\|\le d$, so that $\|D_x\varphi\|\le 1/4$ there in the Euclidean operator norm, and so that $d\le r/(32L)$, where $L$ is the supremum of $\|D_s\varphi\|$ on the block. Let $g:\mathbb R^n\to[0,1]$ be smooth, equal to one for $\|x\|\le r/2$ and zero for $\|x\|\ge r$. Put $Q(v)=\sum_{k=1}^n v_k^2$ for $v\in\mathbb C^n$ and $A(x,s)=I+iD_x\varphi(x,s)$.
 
 For positive integers $m$, set
 
@@ -31,4 +31,4 @@ Attach the determinant-weighted Gaussian normalization for $A=I+iD_x\varphi$ in 
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=124), v4.5 (December 9, 2026), §3.3, setup of Theorem 3.3.1 on pp. 120–122 and Claim 3.3.7 on pp. 124–125. The rescaling, the integrable Gaussian bound and normalization by Lemma 3.3.4 (pp. 118–119) give the pointwise limit. The uniform conclusion is stated in the claim; its proof is posed as an exercise in Exercise 3.3.8 on p. 125.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=124), v4.5 (December 9, 2026), §3.3, proof of Theorem 3.3.1 on pp. 120–123 (the normalization of the chart and the choice of $r$ and $d$) and Claim 3.3.7 on pp. 124–125. The rescaling, the integrable Gaussian bound and normalization by Lemma 3.3.4 (pp. 118–119) give the pointwise limit. The uniform conclusion is stated in the claim; its proof is posed as an exercise in Exercise 3.3.8 on p. 125.
