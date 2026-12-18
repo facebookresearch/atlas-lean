@@ -22,8 +22,7 @@ re-exports. The log return over one price period is the composition
 multiplicatively over two periods (`grossReturn_mul`) and telescope over a price
 path (`grossReturn_prod_range`); price log returns add over two periods on
 positive prices (`priceLogReturn_add`), and the total log return over many
-periods is the sum of the per-period log returns (`totalLogReturn_eq_sum`, from
-`Real.log_prod`).
+periods is the sum of the per-period log returns (by `Real.log_prod`).
 
 Domain notes: `grossReturn`, `logReturn` and `priceLogReturn` are total
 definitions in Mathlib style. A zero terminal price is a total loss with the
@@ -42,7 +41,6 @@ positivity.
 * `MathlibExt.Economics.Finance.Returns.grossReturn_mul`
 * `MathlibExt.Economics.Finance.Returns.grossReturn_prod_range`
 * `MathlibExt.Economics.Finance.Returns.priceLogReturn_add`
-* `MathlibExt.Economics.Finance.Returns.totalLogReturn_eq_sum`
 
 ## References
 
@@ -114,13 +112,5 @@ theorem priceLogReturn_add {P₀ P₁ P₂ : ℝ} (h₀ : 0 < P₀) (h₁ : 0 < 
   rw [grossReturn_mul (ne_of_gt h₀) (ne_of_gt h₁)]
   exact Real.log_mul (div_ne_zero (ne_of_gt h₁) (ne_of_gt h₀))
     (div_ne_zero (ne_of_gt h₂) (ne_of_gt h₁))
-
-/-- **The total log return is the sum of the per-period log returns** on strictly
-positive gross returns. -/
-theorem totalLogReturn_eq_sum {ι : Type*} {G : ι → ℝ} {s : Finset ι}
-    (hG : ∀ i ∈ s, 0 < G i) :
-    totalLogReturn G s = ∑ i ∈ s, logReturn (G i) := by
-  unfold totalLogReturn compoundedGross logReturn
-  exact Real.log_prod (fun i hi => ne_of_gt (hG i hi))
 
 end MathlibExt.Economics.Finance.Returns

@@ -8,7 +8,7 @@
 - [Gross returns compound multiplicatively over two periods](gross-return-mul.md)
 - [Gross returns telescope over a price path](gross-return-prod-range.md)
 - [Price log returns add over two periods](price-log-return-add.md)
-- [The total log return is the sum of the per-period log returns](total-log-return-eq-sum.md)
+- [Real logarithm of a finite product](total-log-return-eq-sum.md)
 - [Simple return of an asset over one period](asset-return.md)
 - [Initial-value weight of a holding in a portfolio](portfolio-weight.md)
 - [Portfolio return over one period](portfolio-return.md)

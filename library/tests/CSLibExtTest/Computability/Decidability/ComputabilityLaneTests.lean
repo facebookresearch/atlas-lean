@@ -96,12 +96,12 @@ example {P : ℕ → Prop} (h : Creative P) : ¬ ComputablePred P :=
 
 /-- Turing reducibility is reflexive. -/
 example (P : ℕ → Prop) : TuringReduciblePred P P :=
-  turingReduciblePred_refl P
+  TuringReducible.refl _
 
 /-- Turing reducibility is transitive. -/
 example {P Q R : ℕ → Prop} (hPQ : TuringReduciblePred P Q)
     (hQR : TuringReduciblePred Q R) : TuringReduciblePred P R :=
-  turingReduciblePred_trans hPQ hQR
+  TuringReducible.trans hPQ hQR
 
 /-- The enumeration of oracle codes is surjective. -/
 example : Function.Surjective oracleCodeOfNat :=

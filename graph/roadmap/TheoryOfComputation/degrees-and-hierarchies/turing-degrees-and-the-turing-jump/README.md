@@ -38,6 +38,6 @@
 - [Turing reducibility of predicates](turing-reducible-pred.md)
 - [Turing equivalence of predicates](turing-equivalent-pred.md)
 - [Turing degree of a predicate](turing-degree-of.md)
-- [Turing reducibility is reflexive](turing-reducible-pred-refl.md)
-- [Turing reducibility is transitive](turing-reducible-pred-trans.md)
+- [Reflexivity of Turing reducibility](turing-reducible-pred-refl.md)
+- [Transitivity of Turing reducibility](turing-reducible-pred-trans.md)
 - [Rigidity of the full Turing-degree order](rigidity-of-the-turing-degrees.md)
