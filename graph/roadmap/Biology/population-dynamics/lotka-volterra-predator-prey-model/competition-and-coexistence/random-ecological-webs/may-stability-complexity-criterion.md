@@ -15,19 +15,22 @@ Thus increasing species richness $S$, connectance $C$, or interaction variance $
 
 ## Depends on
 
+
 - [May's random ecological community matrix ensemble](may-random-community-matrix-model.md)
+- [Empirical spectral distribution of a square matrix](empirical-spectral-distribution.md)
 
 ## Proof depends on
 
+
 - [May's random ecological community matrix ensemble](may-random-community-matrix-model.md)
+- [Circular law for independent identically distributed entries](iid-circular-law.md)
+- [Uniform diagonal shift and the Hurwitz condition](may-hurwitz-spectral-shift.md)
 
 ## Expansion
 
-Decompose into three self-contained random-matrix sub-results:
-
-1. Tao–Vu circular law for i.i.d. zero-mean finite-variance non-Hermitian matrices, adapted to zero diagonal entries (which contribute a vanishing norm perturbation at scale $S^{-1/2}$).
-2. No-outlier / spectral-radius convergence $\rho(r^{-1} A_S) \to 1$ in probability under finite fourth moment (Bai–Yin / Geman–Tao–Vu spectral radius bound).
-3. Deduction of the sharp $0$–$1$ Hurwitz probability transition at $\sigma\sqrt{SC} = d$ from the spectral shift $\lambda_k(M_S) = -d + \lambda_k(A_S)$.
+1. Transfer the fully i.i.d. circular law to the ensemble with zero diagonal at scale $S^{-1/2}$, including the claimed almost-sure convergence. A perturbation that vanishes in operator norm does not by itself preserve a nonnormal empirical spectral limit. For the fully i.i.d. law, the replacement principle supplies the comparison criterion; the log-determinant estimates that justify the comparison and the complex-Gaussian circular law are separate proof ingredients.
+2. Establish convergence in probability of the spectral radius of $r^{-1}A_S$ to $1$ under the finite-fourth-moment assumption for the zero-diagonal ensemble. The bulk limit cannot exclude outliers; a separate upper bound is needed.
+3. Once the two limits hold, for every $\varepsilon>0$ the positive circular-law mass in the cap $|z|<1$, $\operatorname{Re}z>1-\varepsilon$ gives an eigenvalue there with probability tending to one. The spectral-radius bound gives a simultaneous upper bound of $1+\varepsilon$ on the largest real part. Thus the largest real part for $A_S$ converges in probability to the fixed $r=\sigma\sqrt{SC}$. Apply the linked spectral shift to get the limit $r-d$ for $M_S$. Its sign gives Hurwitz probability tending to $1$ for $r<d$ and to $0$ for $r>d$; this argument gives no limit at $r=d$.
 
 ## Sources
 
