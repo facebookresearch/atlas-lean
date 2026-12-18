@@ -8,7 +8,9 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [Mutation of a BFZ seed](mutation-of-a-bfz-seed.md)
-- [The upper bound from the adjacent Laurent rings](one-step-upper-bound.md)
+- [An adjacent cluster is a transcendence basis](adjacent-transcendence-basis.md)
+- [The Laurent ring of a cluster over the coefficient group ring](cluster-laurent-ring.md)
+- [The upper bound from the adjacent Laurent rings](seed-laurent-intersection.md)
 - [The lower bound from one-step exchange variables](one-step-lower-bound.md)
 - [Acyclicity of a seed from its exchange matrix](acyclic-seed.md)
 

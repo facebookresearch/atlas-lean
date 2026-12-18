@@ -9,14 +9,14 @@ This compares the bounds at one seed, using its initial cluster and its one-step
 ## Depends on
 
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
-- [The upper bound from the adjacent Laurent rings](one-step-upper-bound.md)
+- [The upper bound from the adjacent Laurent rings](seed-laurent-intersection.md)
 - [The lower bound from one-step exchange variables](one-step-lower-bound.md)
 - [Acyclicity of a seed from its exchange matrix](acyclic-seed.md)
 
 ## Proof depends on
 
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
-- [The upper bound from the adjacent Laurent rings](one-step-upper-bound.md)
+- [The upper bound from the adjacent Laurent rings](seed-laurent-intersection.md)
 - [Standard monomials in exchange pairs](standard-monomials.md)
 - [Standard monomials span the lower bound](straightening.md)
 - [A finite digraph is acyclic if and only if it has a topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic-iff-exists-is-topological-ord.md)
