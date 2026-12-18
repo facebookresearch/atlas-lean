@@ -28,11 +28,10 @@ $\frac1n\sum_{j=0}^{n-1}(1-V_j/2^n)^M$, where $V_j=\sum_{i=0}^j\binom ni$.
 In fact this expression is exactly the mean over all ordered codebooks under independent
 uniform sampling. The encoder selects a nearest list entry and repeated entries are allowed.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part V, Exercise V.3(b), (V.2), p. 545, asks for a binary lossy code
-satisfying this finite expected-distortion bound. The exact averaging identity and explicit
-choice of a nearest entry in a fixed list are proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (Part V,
+Exercise V.3(b), (V.2), p. 545)][polyanskiy2024itbook]. The exercise asks for a binary lossy
+code satisfying this finite expected-distortion bound. The exact averaging identity and explicit
+choice of a nearest entry in a fixed list are proved here. -/
 public theorem random_hamming_distortion (n M : ℕ) (hn : 0 < n) (hM : 0 < M) :
     let W := Fin n → Bool
     let V := fun j : ℕ => ∑ i ∈ range (j+1), n.choose i
