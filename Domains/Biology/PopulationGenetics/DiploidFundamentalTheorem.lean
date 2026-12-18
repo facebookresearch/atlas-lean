@@ -230,10 +230,11 @@ theorem diploidMeanFitness_diploidSelect_sub_of_domDev_eq_zero {ι : Type*} [Fin
 
 /-- **Change in mean fitness versus additive variance: a dominance example.** At one diploid
 locus with two alleles $A$ and $a$, indexed by $0$ and $1$, take the allele frequencies
-$p = (p_A, p_a) = (1/2, 1/2)$ and the fitnesses $w_{AA} = w_{Aa} = w_{aA} = 1$ and $w_{aa} = 0$
-of the ordered genotypes. Then the mean fitness $\bar w(p) = \sum_{i,j} p_i\, p_j\, w_{ij}$ is
-$3/4$; one generation of viability selection, $p'_i = p_i\, m_i / \bar w(p)$ with the marginal
-fitness $m_i = \sum_j \frac{1}{2} (w_{ij} + w_{ji})\, p_j$, gives $p' = (2/3, 1/3)$, with
+$p = (p_A, p_a) = (1/2, 1/2)$ and the fitnesses $w_{ij}$ of the ordered genotypes $(i, j)$:
+$w_{AA} = w_{Aa} = w_{aA} = 1$ and $w_{aa} = 0$. Sums below run over the two alleles. Then the
+mean fitness $\bar w(p) = \sum_{i,j} p_i\, p_j\, w_{ij}$ is $3/4$; one generation of viability
+selection, $p'_i = p_i\, m_i / \bar w(p)$ with the marginal fitness
+$m_i = \sum_j \frac{1}{2} (w_{ij} + w_{ji})\, p_j$, gives $p' = (2/3, 1/3)$, with
 $\bar w(p') = 8/9$ and $\bar w(p') - \bar w(p) = 5/36$. With the fitnesses read as genotypic
 values, the average effects $\alpha_i = \sum_j p_j\, w_{ij} - \bar w(p)$ are $\alpha_A = 1/4$ and
 $\alpha_a = -1/4$, the additive genetic variance in fitness $V_A = 2 \sum_i p_i\, \alpha_i^2$ is
