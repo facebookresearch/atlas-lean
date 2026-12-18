@@ -27,9 +27,9 @@ This is the finite combinatorial part of the exact signed-rank null law.
 The joint law of independent symmetric coordinates is invariant under sign
 flips. Continuity excludes zero coordinates and magnitude ties almost surely.
 Finite averaging of the orbit-count identity gives the exact null law, even
-when the coordinate laws differ. Wilcoxon's normal null, independent Gaussian
-coordinates with mean `0` and a common positive variance, is a special case,
-since a finite measure on `ℝ` that gives every point measure `0` has no atoms.
+when the coordinate laws differ. Independent Gaussian coordinates with mean `0`
+and a common positive variance are a special case, since a finite measure on
+`ℝ` that gives every point measure `0` has no atoms.
 
 ## References
 
