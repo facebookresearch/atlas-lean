@@ -11,10 +11,18 @@ The classical value is at most the entangled value, which is at most $1$.
 
 ## Expansion
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+- Statement prerequisite: Define finite-dimensional mixed quantum states.
+- Statement prerequisite: Define finite-outcome positive operator-valued measures (POVMs) and state the finite-dimensional Born rule for general POVMs on pure and mixed states, including the mixed-state projective case.
 
-- Statement prerequisite: Finite-dimensional quantum state (pure and mixed).
-- Statement prerequisite: Measurements (POVM, projective) and the Born rule.
+## Depends on
+
+- [Finite-dimensional pure quantum state](finite-dimensional-pure-state.md)
+- [Finite-outcome projective measurement](finite-projective-measurement.md)
+- [Joint Born rule for local projective measurements](joint-projective-born-rule.md)
+
+## Proof depends on
+
+- [Joint projective Born probabilities form a distribution](joint-projective-born-normalization.md)
 
 ## Sources
 
