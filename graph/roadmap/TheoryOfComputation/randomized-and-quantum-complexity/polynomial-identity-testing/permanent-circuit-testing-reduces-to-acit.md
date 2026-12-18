@@ -17,7 +17,8 @@ where a circuit $C$ on $n^2$ input variables ($n \ge 1$) is tested for computing
 ## Depends on
 
 - [Polynomial identity testing problems (ACIT, AFIT, SDIT, and hitting sets)](polynomial-identity-testing-problems.md)
-- [Permanent of an encoded 0-1 matrix](../../counting-complexity/complexity-of-the-permanent/perm-fun.md): the permanent formula restricted to 0-1 matrices; here $\mathrm{Perm}_n$ is taken as the formal polynomial over $\mathbb{Z}$ on $n^2$ variables
+- [Permanent of a square matrix](matrix-permanent.md)
+- [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 

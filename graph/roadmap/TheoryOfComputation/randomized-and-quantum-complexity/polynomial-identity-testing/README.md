@@ -5,6 +5,7 @@ Formal polynomial identity testing (PIT) for commutative arithmetic circuits, ar
 ## Definitions and prerequisites
 
 - [Schwartz–Zippel lemma](schwartz-zippel-lemma.md)
+- [Permanent of a square matrix](matrix-permanent.md)
 - [Polynomial identity testing problems (ACIT, AFIT, SDIT, and hitting sets)](polynomial-identity-testing-problems.md)
 - [Subexponential time classes and infinitely-often classes](subexponential-and-infinitely-often-classes.md)
 - [Degree bound for arithmetic circuits and formulas](circuit-and-formula-degree-bound.md)

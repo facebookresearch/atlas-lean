@@ -5,12 +5,12 @@ Suppose there is a family of polynomial-size arithmetic circuits over $\mathbb{Q
 ## Depends on
 
 - [Polynomial identity testing problems (ACIT, AFIT, SDIT, and hitting sets)](polynomial-identity-testing-problems.md)
-- [Permanent of an encoded 0-1 matrix](../../counting-complexity/complexity-of-the-permanent/perm-fun.md): the permanent formula restricted to 0-1 matrices; here $\mathrm{Perm}_n$ is taken over integer matrices
+- [Permanent of a square matrix](matrix-permanent.md)
 
 ## Proof depends on
 
-- [Degree bound for arithmetic circuits and formulas](circuit-and-formula-degree-bound.md): bounds the degree of the denominator polynomial $g$ obtained by tracking numerator and denominator pairs across gates of a size-$s$ circuit over $\mathbb{Q}$ with divisions by $2^{\mathrm{poly}(s)}$
-- [Schwartz–Zippel lemma](schwartz-zippel-lemma.md): guarantees an integer tuple $\vec{a}$ of bit-length $\mathrm{poly}(s)$ at which $g(\vec{a}) \ne 0$, so the circuit is defined at $\vec{a}$
+- [Degree bound for arithmetic circuits and formulas](circuit-and-formula-degree-bound.md): bounds the degree of the denominator polynomials associated with a size-$s$ circuit over $\mathbb{Q}$ with divisions by $2^{\mathrm{poly}(s)}$
+- [Schwartz–Zippel lemma](schwartz-zippel-lemma.md): used in Kabanets and Impagliazzo (proof of Corollary 3.9, p. 21 of the author's copy) to obtain an integer tuple $\vec{a}$ of bit-length $\mathrm{poly}(s)$ at which the circuit is defined
 - [Strassen's division elimination for arithmetic circuits](strassen-division-elimination.md): applied at $\vec{a}$ with degree $n = \deg(\mathrm{Perm}_n)$, eliminates variable-dependent divisions in size $\mathrm{poly}(n)$, after which tracking integer numerators and denominators yields $(C_1^n, C_2^n)$
 
 ## Sources
