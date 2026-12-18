@@ -18,32 +18,31 @@ import Mathlib.Tactic.Ring
 
 /-! # The extinction-free distance modulus
 
-A steady isotropic source of luminosity `L` has flux `L / (4 * π * d ^ 2)` at distance `d`, and
-apparent magnitude `-(5 / 2) * logb 10 (L / (4 * π * d ^ 2) / F₀)` for a reference flux `F₀`. The
-magnitudes at two distances differ by five times the base-ten logarithm of the distance ratio, so
-neither the luminosity nor the zero point enters. With the reference distance of ten parsecs this
-is the distance modulus.
+A steady isotropic source of luminosity `L > 0` has flux `L / (4 * π * d ^ 2)` at distance
+`d > 0`, and apparent magnitude `-(5 / 2) * logb 10 (L / (4 * π * d ^ 2) / F₀)` for a reference
+flux `F₀ > 0`. The magnitudes at two positive distances differ by five times the base-ten logarithm
+of the distance ratio, so neither the luminosity nor the reference flux enters. With the reference
+distance of ten parsecs this is the distance modulus.
 
 ## Main statements
 
-* `WantedExt.Physics.magnitude_sub_magnitude`: the magnitudes at two distances differ by
-  `5 * logb 10` of their ratio.
-* `WantedExt.Physics.distance_modulus`: with `m d` the magnitude at `d` parsecs and `M = m 10`, the
-  distance modulus `m d - M = 5 * logb 10 (d / 10)`, its inverse `d / 10 = 10 ^ ((m d - M) / 5)`,
-  and `m (10 * d) = m d + 5`.
+* `WantedExt.Physics.magnitude_sub_magnitude`: for `L > 0`, `F₀ > 0` and distances `d₁ > 0` and
+  `d₂ > 0`, the magnitude at `d₁` minus the magnitude at `d₂` is `5 * logb 10 (d₁ / d₂)`.
+* `WantedExt.Physics.distance_modulus`: for `L > 0` and `F₀ > 0`, with `m d` the magnitude at `d`
+  parsecs and `M = m 10`, every `d > 0` has the distance modulus `m d - M = 5 * logb 10 (d / 10)`,
+  its inverse `d / 10 = 10 ^ ((m d - M) / 5)`, and `m (10 * d) = m d + 5`.
 -/
 
 namespace WantedExt.Physics
 
 open Real
 
-/-- **Magnitudes at two distances.** For a source of luminosity `L > 0` and a reference flux
-`F₀ > 0`, let the apparent magnitude at distance `d` be
-`-(5 / 2) * logb 10 (L / (4 * π * d ^ 2) / F₀)`, with `logb 10` the base-ten logarithm. At two
-distances `d₁ > 0` and `d₂ > 0` the magnitudes differ by `5 * logb 10 (d₁ / d₂)`: the ratio of the
-two fluxes is `(d₂ / d₁) ^ 2`, so the luminosity and the reference flux cancel.
+/-- **Magnitudes at two distances.** For a source of luminosity $L > 0$ and a reference flux
+$F_0 > 0$, let $F(d) = L / (4 \pi d^2)$ be the flux and $m(d) = -\frac{5}{2} \log_{10}(F(d) / F_0)$
+the apparent magnitude at distance $d > 0$, with $\log_{10}$ the base-ten logarithm. Then for all
+$d_1 > 0$ and $d_2 > 0$, $m(d_1) - m(d_2) = 5 \log_{10}(d_1 / d_2)$.
 
-Derived here; with `d₂ = 10` it is the distance modulus of `distance_modulus`. -/
+Source: derived here. -/
 public theorem magnitude_sub_magnitude {L F₀ d₁ d₂ : ℝ} (hL : 0 < L) (hF₀ : 0 < F₀)
     (hd₁ : 0 < d₁) (hd₂ : 0 < d₂) :
     -(5 / 2) * logb 10 (L / (4 * π * d₁ ^ 2) / F₀) -
