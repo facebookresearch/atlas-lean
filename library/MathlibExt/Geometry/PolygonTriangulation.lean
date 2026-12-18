@@ -96,10 +96,10 @@ structure DiagonalAndTriangulationDefinitions {n : ℕ}
 
 /-- **Diagonal and triangulation predicates of any vertex list and any set.** Let
 $v_0, \dots, v_{n-1}$ be points of the plane, for any $n$, and let $P$ be any set of points of the
-plane. A pair $(i, j)$ of indices in $\{0, \dots, n-1\}$ is a diagonal when $i < j$, $v_i \ne v_j$
-and the open segment from $v_i$ to $v_j$ lies in the interior of $P$. A set $D$ of index pairs and
-a set $T$ of nondegenerate triangles in the plane form a triangulation when $D$ is an
-inclusion-maximal set of diagonals any two distinct members of which meet, if at all, only in
+plane. A pair $(i, j)$ of indices between $0$ and $n - 1$ is a diagonal when $i < j$,
+$v_i \ne v_j$ and the open segment from $v_i$ to $v_j$ lies in the interior of $P$. A set $D$ of
+index pairs and a set $T$ of nondegenerate triangles in the plane form a triangulation when $D$ is
+an inclusion-maximal set of diagonals any two distinct members of which meet, if at all, only in
 points that are endpoints of both; $T$ is finite; every vertex of a triangle in $T$ is one of the
 points $v_i$; the closed triangles in $T$ have union $P$; distinct triangles in $T$ have disjoint
 interiors; and the union of the boundaries of the triangles in $T$ equals the union of the closed
@@ -110,8 +110,8 @@ Source: introduced here, for the internal diagonals and triangulations of a poly
 [J. O'Rourke, *Art Gallery Theorems and Algorithms*
 (§1.2.1, p. 4; §1.3.1, p. 12)][orourke1987artgallery] and the diagonals and triangulations of a
 simple polygon of [D. M. Mount, *CMSC 754: Computational Geometry*
-(Lecture 33, pp. 193–194)][mount2020cmsc754], which are defined there for the closed region $P$
-bounded by a simple polygon with vertices $v_0, \dots, v_{n-1}$. -/
+(Lecture 33, pp. 193–194)][mount2020cmsc754], which are described there for the closed region
+$P$ bounded by a simple polygon with vertices $v_0, \dots, v_{n-1}$. -/
 def diagonalAndTriangulationDefinitionsOfCriteria {n : ℕ} (v : Fin n → ℝ × ℝ)
     (P : Set (ℝ × ℝ)) : DiagonalAndTriangulationDefinitions v P where
   IsDiagonal d := d.1 < d.2 ∧ v d.1 ≠ v d.2 ∧ openSegment ℝ (v d.1) (v d.2) ⊆ interior P
