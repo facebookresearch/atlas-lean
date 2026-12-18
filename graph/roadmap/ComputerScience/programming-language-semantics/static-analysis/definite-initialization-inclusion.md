@@ -5,6 +5,7 @@ definite initialization judgment $D(A,c,B)$ holds, then $A\subseteq B$.
 
 ## Depends on
 
+- [Syntax and variable occurrences for definite initialization](initialization-sensitive-imp-syntax.md)
 - [Definite initialization of IMP commands](definite-initialization-judgment.md)
 
 ## Sources

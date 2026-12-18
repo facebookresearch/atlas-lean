@@ -8,6 +8,7 @@ $(d,t)\to(e,u)$.
 
 ## Depends on
 
+- [Syntax and variable occurrences for definite initialization](initialization-sensitive-imp-syntax.md)
 - [Arithmetic evaluation with uninitialized variables](arithmetic-evaluation-with-uninitialized-variables.md)
 - [Small steps of IMP with uninitialized variables](initialization-sensitive-imp-steps.md)
 - [Definite initialization of IMP commands](definite-initialization-judgment.md)
