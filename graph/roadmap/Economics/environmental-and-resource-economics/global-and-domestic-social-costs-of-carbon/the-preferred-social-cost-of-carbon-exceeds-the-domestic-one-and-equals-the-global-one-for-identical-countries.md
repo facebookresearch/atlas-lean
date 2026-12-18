@@ -1,6 +1,6 @@
 # The preferred social cost of carbon exceeds the domestic one and equals the global one for identical countries
 
-In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), suppose a minimum shadow value $s$ on emissions is imposed on all countries. Country $j$ then emits $x_j(s)$ if $s \ge \alpha_j$ and $x_j(\alpha_j)$ otherwise, since it internalizes at least its DSCC. Country $i$'s *preferred social cost of carbon* (PSCC) $\tilde s_i$ is the uniform minimum it prefers, the maximizer of $B_i(x_i(s)) - \alpha_i\sum_jx_j(s)$. Assume it is attained at an interior point where every country's emissions are differentiable in $s$, with $x_j' \le 0$ and $x_i' < 0$.
+In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), with $n \ge 2$ countries and every $\alpha_i > 0$, suppose a minimum shadow value $s$ on emissions is imposed on all countries. Country $j$ then emits $x_j(s)$ if $s \ge \alpha_j$ and $x_j(\alpha_j)$ otherwise, since it internalizes at least its DSCC. Country $i$'s *preferred social cost of carbon* (PSCC) $\tilde s_i$ is the uniform minimum it prefers, the maximizer of $B_i(x_i(s)) - \alpha_i\sum_jx_j(s)$. Assume it is attained at an interior point where every country's emissions are differentiable in $s$, with $x_j' \le 0$ and $x_i' < 0$.
 
 **Theorem.**
 
