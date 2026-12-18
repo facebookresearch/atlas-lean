@@ -28,8 +28,9 @@ rate is an explicit function of the flux fractions.
 * `fluxFractionFormulation`: these quantities, the domain of the growth function and the
   maximizer predicate of growth maximization over feasible flux fractions, for arbitrary data.
 * `fluxFractionFormulationOfGrowthBalanceAnalysis`: the same construction, taking the model's
-  hypotheses (positive density, protein made only by the ribosome, the column sums of
-  ribosome, enzymes and transports, nonzero turnover times) as arguments; it uses none of them.
+  hypotheses as arguments (positive density; protein made only by the ribosome, which is not a
+  transport; zero column sums for the ribosome and the enzymes and nonzero ones for the
+  transports; nonzero turnover times); it uses none of them.
 
 ## Implementation notes
 
