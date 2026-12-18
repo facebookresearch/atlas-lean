@@ -8,7 +8,7 @@ Two quorums of size $n - t$ intersect, so at most one value can be proposed in s
 
 ## Depends on
 
-- [Ben-Or's randomized consensus](../ben-or-s-randomized-consensus.md)
+- [Ben-Or's randomized consensus protocol](../ben-or-protocol.md)
 - [Asynchronous message-passing systems](../../distributed-execution-models/asynchronous-message-passing-systems.md)
 - [Fail-stop, omission and Byzantine faults](../../distributed-execution-models/fail-stop-omission-and-byzantine-faults.md)
 
