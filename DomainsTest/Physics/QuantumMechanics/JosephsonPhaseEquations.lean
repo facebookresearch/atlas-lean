@@ -12,7 +12,7 @@ import Domains.Physics.QuantumMechanics.JosephsonPhaseEquations
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Tactic.NormNum
 
-open Complex Filter Set Topology
+open Complex Filter Set
 open Domains.Physics.QuantumMechanics.JosephsonPhaseEquations
 
 -- The general form takes `ħ = -1`, which the realized wanted statement excludes. With `K = 1`,
@@ -31,9 +31,9 @@ example (t : ℝ) :
   norm_num [derivWithin_univ]
 
 -- On a one-point interval every derivative within it is `0`. With `K = 1`, `U₁ = U₂ = -1`, unit
--- densities and the phases `θ₁ t = θ₂ t = t`, the four phase equations hold at `0`, and the realized
--- statement gives `i ψ₁' = U₁ ψ₁ + K ψ₂` there with `ψ₁' = 0`, although `t ↦ e^{i t}` has
--- derivative `i` at `0` on `ℝ`.
+-- densities and the phases `θ₁ t = θ₂ t = t`, the four phase equations hold at `0`, and the
+-- realized statement gives `i ψ₁' = U₁ ψ₁ + K ψ₂` there with `ψ₁' = 0`, although `t ↦ e^{i t}`
+-- has derivative `i` at `0` on `ℝ`.
 example :
     Complex.I * ↑(1 : ℝ) *
         derivWithin (fun x : ℝ => (↑(Real.sqrt 1) : ℂ) * exp (↑x * Complex.I)) {0} 0 =
