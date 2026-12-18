@@ -130,7 +130,7 @@ theorem isReversible_iff_ergodicFlow_comm :
   Iff.rfl
 
 -- For a Markov kernel, the flows from a measurable set `A` to `A` and to `Aᶜ` add up to `π A`.
-theorem ergodicFlow_add_ergodicFlow_compl [IsMarkovKernel P] (π : Measure X)
+theorem ergodicFlow_add_ergodicFlow_compl (P : Kernel X X) [IsMarkovKernel P] (π : Measure X)
     (hA : MeasurableSet A) :
     P.ergodicFlow π A A + P.ergodicFlow π A Aᶜ = π A := by
   rw [ergodicFlow, ergodicFlow, ← lintegral_add_left (P.measurable_coe hA)]
@@ -164,10 +164,10 @@ theorem ergodicFlow_compl_eq_measure_sub_and_measure_sub_eq [IsMarkovKernel P]
       π A - P.ergodicFlow π A A = P.ergodicFlow π Aᶜ A := by
   have hflow : P.ergodicFlow π A A ≠ ∞ := by
     refine ne_top_of_le_ne_top hπA ?_
-    rw [← ergodicFlow_add_ergodicFlow_compl (P := P) π hA]
+    rw [← ergodicFlow_add_ergodicFlow_compl P π hA]
     exact le_self_add
   refine ⟨ENNReal.eq_sub_of_add_eq hflow ?_, (ENNReal.eq_sub_of_add_eq hflow ?_).symm⟩
-  · rw [add_comm, ergodicFlow_add_ergodicFlow_compl π hA]
+  · rw [add_comm, ergodicFlow_add_ergodicFlow_compl P π hA]
   · rw [add_comm, ergodicFlow_add_ergodicFlow_compl_left hπ hA]
 
 -- For a Markov kernel with an invariant measure, the flow out of a measurable set of finite mass
@@ -261,7 +261,7 @@ private lemma ofReal_conductance_eq (P : Kernel α α) [IsMarkovKernel P] (π : 
       P.ergodicFlow π S (S : Set α)ᶜ / π S := by
   have hflow : P.ergodicFlow π S (S : Set α)ᶜ ≠ ∞ := by
     refine ne_top_of_le_ne_top (measure_ne_top π S) ?_
-    rw [← ergodicFlow_add_ergodicFlow_compl (P := P) π S.measurableSet]
+    rw [← ergodicFlow_add_ergodicFlow_compl P π S.measurableSet]
     exact le_add_self
   have hnum : ∑ x ∈ S, ∑ y ∈ Finset.univ \ S, (π {x}).toReal * (P x {y}).toReal =
       (P.ergodicFlow π S (S : Set α)ᶜ).toReal := by
@@ -324,7 +324,7 @@ namespace MeasureTheory.Measure
 
 variable {X : Type*} {mX : MeasurableSpace X}
 
-/-- **M-warm initial law.** Let $\mu_0$ and $\pi$ be measures on a measurable space
+/-- **M-warm measure.** Let $\mu_0$ and $\pi$ be measures on a measurable space
 $(\mathcal X, \mathcal B)$ and let $M \in [0, \infty]$. The measure $\mu_0$ is $M$-warm with
 respect to $\pi$ when $\mu_0(A) \le M \, \pi(A)$ for every $A \in \mathcal B$, where
 $\infty \cdot 0 = 0$.

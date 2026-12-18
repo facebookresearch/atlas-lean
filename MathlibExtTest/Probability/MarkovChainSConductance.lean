@@ -65,9 +65,10 @@ example (P : Kernel X X) [IsMarkovKernel P] (π : Measure X) [IsProbabilityMeasu
 invariant probability measure. -/
 example (P : Kernel X X) [IsMarkovKernel P] (π : Measure X) [IsProbabilityMeasure π]
     (hπ : P.Invariant π) {A : Set X} (hA : MeasurableSet A) :
-    P.ergodicFlow π A Aᶜ = P.ergodicFlow π Aᶜ A :=
-  (Kernel.ergodicFlow_compl_eq_measure_sub_and_measure_sub_eq hπ hA (measure_ne_top π A)).1.trans
-    (Kernel.ergodicFlow_compl_eq_measure_sub_and_measure_sub_eq hπ hA (measure_ne_top π A)).2
+    P.ergodicFlow π A Aᶜ = P.ergodicFlow π Aᶜ A := by
+  obtain ⟨h₁, h₂⟩ :=
+    Kernel.ergodicFlow_compl_eq_measure_sub_and_measure_sub_eq hπ hA (measure_ne_top π A)
+  exact h₁.trans h₂
 
 /-- Every measure is `1`-warm with respect to itself. -/
 example (π : Measure X) : π.IsWarm π 1 := fun A _ => by simp
