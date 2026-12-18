@@ -7,15 +7,18 @@ Let $R$ be a commutative ring with identity and $(M_i)_{i\in I}$ a family of fla
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Faithfully flat module](faithfully-flat-module.md)
+- [Direct sum of an indexed family of modules](direct-sum-of-indexed-family-of-modules.md)
 
 ## Proof depends on
 
 - [Flatness of a direct sum is tested on its summands](flatness-of-a-direct-sum.md)
 - [Faithful flatness tested on nonzero modules](faithful-flatness-and-nonzero-modules.md)
+- [Tensoring distributes over an indexed direct sum](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
+- [Interchanging the two factors of a tensor product](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
 
-## Expansion
+## Remarks
 
-The statement uses the indexed direct sum (Altman–Kleiman, (4.15)). The proof of (9.6) uses its summand inclusions and distribution of tensor product over a direct sum, (8.13). For the nonzero-module test with the sum in the left tensor factor, the relevant isomorphism is [TensorProduct.directSumLeft](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/DirectSum/TensorProduct.lean#L68 "TensorProduct.directSumLeft").
+For the nonzero-module test with the sum in the left tensor factor, the relevant isomorphism is [TensorProduct.directSumLeft](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/DirectSum/TensorProduct.lean#L68 "TensorProduct.directSumLeft").
 
 ## Related results
 

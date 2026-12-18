@@ -5,6 +5,7 @@
 - [Faithfully flat module](faithfully-flat-module.md)
 - [Faithful flatness tested on nonzero modules](faithful-flatness-and-nonzero-modules.md)
 - [Flatness of a direct sum is tested on its summands](flatness-of-a-direct-sum.md)
+- [Direct sum of an indexed family of modules](direct-sum-of-indexed-family-of-modules.md)
 - [A faithfully flat summand suffices in a direct sum of flat modules](a-faithfully-flat-summand.md)
 - [Projective semimodules are flat](projective-semimodules-are-flat.md)
 - [Nonzero free modules are faithfully flat](nonzero-free-modules-are-faithfully-flat.md)
