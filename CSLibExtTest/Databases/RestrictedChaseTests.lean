@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.RestrictedChase
+public import CSLibExtTest.Databases.TgdEgdChaseTests
 
 /-!
 # Tests for restricted chase sequences and their termination
@@ -40,11 +41,8 @@ example : IsRule brakeGrowRule := by simp [IsRule, brakeGrowRule]
 
 example : ¬ IsRule ⟨[(0, [.var 0])], []⟩ := by simp [IsRule]
 
-/-- The empty fact set. -/
-def emptyDB : ChaseDB := fun _ => ∅
-
 -- The empty fact set is a database.
-example : IsDatabase emptyDB := ⟨by simp [FiniteDB, emptyDB], by simp [emptyDB]⟩
+example : IsDatabase Tests.emptyDB := ⟨by simp [FiniteDB, Tests.emptyDB], by simp [Tests.emptyDB]⟩
 
 -- With no rules, the one-element sequence of a fact set is a terminating chase sequence.
 example (D : ChaseDB) :
@@ -71,51 +69,46 @@ example (D : ChaseDB) (r : ℕ) :
     | succ i => simp at hi
   · exact fun hrow => ⟨0, D, rfl, hrow⟩
 
-/-- The rule `R₀(x) → R₁(x)`, which copies the unary relation `0` into the relation `1`. -/
-def copyRule : TGD := ⟨[(0, [.var 0])], [(1, [.var 0])]⟩
-
-/-- The database whose relation `0` holds the row `[5]`, all other relations being empty. -/
-def fiveDB : ChaseDB := fun r => if r = 0 then {[.const 5]} else ∅
-
-/-- The database `fiveDB` with the row `[5]` added to the relation `1`. -/
+/-- The database `Tests.fiveDB` with the row `[5]` added to the relation `1`. -/
 def fiveCopiedDB : ChaseDB := fun r => if r = 0 ∨ r = 1 then {[.const 5]} else ∅
 
 -- The rule `R₀(x) → R₁(x)` on `{R₀(5)}` has the terminating chase sequence
 -- `{R₀(5)}, {R₀(5), R₁(5)}`.
-example : ExistentiallyTerminates {copyRule} fiveDB := by
+example : ExistentiallyTerminates {Tests.copyTGD} Tests.fiveDB := by
   have hfin : ∀ F : ChaseDB, (∀ r, 2 ≤ r → F r = ∅) → FiniteDB F := fun F hF =>
     (Set.finite_le_nat 1).subset fun r hr => by
       by_contra h
       have h2 : 1 < r := by simpa using h
       exact hr (hF r h2)
-  have hstep : (chase {copyRule} ∅).1.tgdStep copyRule (fun _ => .const 5) fiveDB
+  have hstep : (chase {Tests.copyTGD} ∅).1.tgdStep Tests.copyTGD (fun _ => .const 5) Tests.fiveDB
       fiveCopiedDB := by
-    have htrig : (chase {copyRule} ∅).1.tgdTrigger copyRule (fun _ => .const 5) fiveDB := by
+    have htrig : (chase {Tests.copyTGD} ∅).1.tgdTrigger Tests.copyTGD (fun _ => .const 5)
+        Tests.fiveDB := by
       rw [(chase _ ∅).2.1]
-      exact ⟨rfl, by simp [copyRule, fiveDB, Term.subst]⟩
+      exact ⟨rfl, by simp [Tests.copyTGD, Tests.fiveDB, Term.subst]⟩
     rw [(chase _ ∅).2.2.2.1]
-    refine ⟨rfl, hfin _ fun r hr => by simp [fiveDB]; omega,
+    refine ⟨rfl, hfin _ fun r hr => by simp [Tests.fiveDB]; omega,
       hfin _ fun r hr => by simp [fiveCopiedDB]; omega, htrig, ?_, fun _ => .const 5,
-      fun _ _ => rfl, fun y hy => by simp [TGD.exVars, copyRule, atomVars,
+      fun _ _ => rfl, fun y hy => by simp [TGD.exVars, Tests.copyTGD, atomVars,
         Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] at hy,
-      fun y hy => by simp [TGD.exVars, copyRule, atomVars,
+      fun y hy => by simp [TGD.exVars, Tests.copyTGD, atomVars,
         Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] at hy, ?_⟩
-    · rw [tgdActive_iff]
-      refine ⟨rfl, by simp [Loaded, copyRule, fiveDB, Term.subst], ?_⟩
+    · rw [(chase _ ∅).2.2.1]
+      refine ⟨htrig, ?_⟩
       rintro ⟨τ, -, h⟩
-      simpa [copyRule, fiveDB] using h (1, [.var 0]) (by simp [copyRule])
+      simpa [Tests.copyTGD, Tests.fiveDB] using h (1, [.var 0]) (by simp [Tests.copyTGD])
     · funext r
       ext row
       by_cases h0 : r = 0
       · subst h0
-        simp [mem_addFacts, fiveDB, fiveCopiedDB, copyRule]
+        simp [addFacts, Tests.fiveDB, fiveCopiedDB, Tests.copyTGD]
       · by_cases h1 : r = 1
         · subst h1
-          simp [mem_addFacts, fiveDB, fiveCopiedDB, copyRule, Term.subst]
-        · simp [mem_addFacts, fiveDB, fiveCopiedDB, copyRule, h0, h1]
-  let s : Stream'.Seq ChaseDB := Stream'.Seq.cons fiveDB (Stream'.Seq.cons fiveCopiedDB
+          simp [addFacts, Tests.fiveDB, fiveCopiedDB, Tests.copyTGD, Term.subst]
+        · simp [addFacts, Tests.fiveDB, fiveCopiedDB, Tests.copyTGD, h0, h1]
+  let s : Stream'.Seq ChaseDB := Stream'.Seq.cons Tests.fiveDB (Stream'.Seq.cons fiveCopiedDB
     Stream'.Seq.nil)
-  have hder : IsChaseDerivation {copyRule} fiveDB s := by
+  have hder : IsChaseDerivation {Tests.copyTGD} Tests.fiveDB s := by
     refine ⟨rfl, fun i F F' hi hi' => ?_⟩
     match i, hi, hi' with
     | 0, hi, hi' =>
@@ -128,8 +121,8 @@ example : ExistentiallyTerminates {copyRule} fiveDB := by
   rw [Set.mem_singleton_iff] at hT
   subst hT
   refine ⟨σ, fun _ _ => rfl, fun b hb => ?_⟩
-  have h0 := hload (0, [.var 0]) (by simp [copyRule])
-  simp only [copyRule, List.mem_cons, List.not_mem_nil, or_false] at hb
+  have h0 := hload (0, [.var 0]) (by simp [Tests.copyTGD])
+  simp only [Tests.copyTGD, List.mem_cons, List.not_mem_nil, or_false] at hb
   subst hb
   simpa [fiveCopiedDB, Term.subst] using h0
 

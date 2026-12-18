@@ -275,14 +275,20 @@ def ctRuleSetForall : Set (Finset TGD) :=
 ## Basic properties of derivations
 -/
 
+-- The facts below about the chase of `Cslib.Databases.TgdEgdChase` (`rc_tgdActive_iff`,
+-- `rc_tgdStep_subset`, `rc_occurs_of_mem_univVars`, `rc_mem_univVars_of_mem_head`,
+-- `rc_exists_hom_of_tgdStep` and `rc_mem_addFacts`) are private helpers of this file. A sibling
+-- contribution states some of the same facts next to `chase`; once both are on `main`, these
+-- copies can be folded into those.
+
 -- A restricted chase step for `R` is a loaded, non-obsolete trigger of a rule of `R`.
-theorem tgdActive_iff {R : Set TGD} {T : TGD} {σ : Match} {F : ChaseDB} :
+private theorem rc_tgdActive_iff {R : Set TGD} {T : TGD} {σ : Match} {F : ChaseDB} :
     (chase R ∅).1.tgdActive T σ F ↔ T ∈ R ∧ Loaded T σ F ∧ ¬ Obsolete T σ F := by
   rw [(chase R ∅).2.2.1, (chase R ∅).2.1]
   exact and_assoc
 
 -- A restricted chase step adds facts and removes none.
-theorem tgdStep_subset {R : Set TGD} {T : TGD} {σ : Match} {F F' : ChaseDB}
+private theorem rc_tgdStep_subset {R : Set TGD} {T : TGD} {σ : Match} {F F' : ChaseDB}
     (h : (chase R ∅).1.tgdStep T σ F F') (r : ℕ) : F r ⊆ F' r := by
   rw [(chase R ∅).2.2.2.1] at h
   obtain ⟨-, -, -, -, -, τ, -, -, -, rfl⟩ := h
@@ -300,13 +306,15 @@ theorem IsChaseDerivation.subset {R : Set TGD} {D : ChaseDB} {s : Stream'.Seq Ch
   | @step k _ ih =>
     obtain ⟨G, hG⟩ := s.ge_stable (Nat.le_succ k) hj
     obtain ⟨T, σ, hstep⟩ := h.2 k G F' hG hj
-    exact (ih hG).trans (tgdStep_subset hstep r)
+    exact (ih hG).trans (rc_tgdStep_subset hstep r)
 
-/-- **A derivation ends where no trigger applies.** For a set $R$ of tuple-generating
-dependencies, a fact set $D$ and a restricted chase derivation $F_0, F_1, \dots$ for
-$\langle R, D \rangle$, if every trigger $\langle \rho, \sigma \rangle$ with $\rho \in R$ that is
-loaded for $F_i$ is also obsolete for $F_i$, then the sequence ends at $F_i$: $F_{i+1}$ is not
-defined.
+/-- **A derivation ends where no trigger applies.** Let $R$ be a set of tuple-generating
+dependencies, $D$ a fact set, and $F_0, F_1, \dots$ a restricted chase derivation for
+$\langle R, D \rangle$: $F_0 = D$, and each defined $F_{i+1}$ arises from $F_i$ by one restricted
+chase step with a rule of $R$. Suppose that every trigger $\langle \rho, \sigma \rangle$ with
+$\rho \in R$ that is loaded for $F_i$ (the match $\sigma$ sends the body of $\rho$ into $F_i$) is
+also obsolete for $F_i$ (some match that agrees with $\sigma$ on the body variables of $\rho$ sends
+the head of $\rho$ into $F_i$). Then the sequence ends at $F_i$: $F_{i+1}$ is not defined.
 
 Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
 More than Fairness* (Section 2)][carral2025restrictedchase], stated there for the chase
@@ -321,15 +329,16 @@ theorem IsChaseDerivation.get?_succ_eq_none {R : Set TGD} {D : ChaseDB}
     obtain ⟨T, σ, hstep⟩ := h.2 i F F' hi hs
     rw [(chase R ∅).2.2.2.1] at hstep
     obtain ⟨hT, -, -, -, hact, -⟩ := hstep
-    obtain ⟨-, hload, hobs⟩ := tgdActive_iff.1 hact
+    obtain ⟨-, hload, hobs⟩ := rc_tgdActive_iff.1 hact
     exact absurd (hF T hT σ hload) hobs
 
-/-- **Fairness of a finite derivation.** For a set $R$ of tuple-generating dependencies, a fact
-set $D$ and a restricted chase derivation for $\langle R, D \rangle$ that ends at $F_n$ (it is
-defined at the index $n$ and not at $n + 1$), the derivation is fair exactly when every trigger
-$\langle \rho, \sigma \rangle$ with $\rho \in R$ that is loaded for $F_n$ is obsolete for $F_n$.
-In particular, no trigger with a rule of $R$ is loaded and not obsolete for the last fact set of
-a finite restricted chase sequence.
+/-- **Fairness of a finite derivation.** Let $R$ be a set of tuple-generating dependencies, $D$ a
+fact set, and $F_0, \dots, F_n$ a restricted chase derivation for $\langle R, D \rangle$ that ends
+at $F_n$: it is defined at the index $n$ and not at $n + 1$. The derivation is fair (every trigger
+with a rule of $R$ that is loaded for some $F_i$ is obsolete for some $F_j$ with $j \ge i$) exactly
+when every trigger $\langle \rho, \sigma \rangle$ with $\rho \in R$ that is loaded for $F_n$ (the
+match $\sigma$ sends the body of $\rho$ into $F_n$) is obsolete for $F_n$ (some match that agrees
+with $\sigma$ on the body variables of $\rho$ sends the head of $\rho$ into $F_n$).
 
 Source: derived here. -/
 theorem IsChaseDerivation.isFair_iff_of_terminatedAt {R : Set TGD} {D : ChaseDB}
@@ -414,7 +423,7 @@ theorem IsChaseDerivation.exists_get?_forall_mem {R : Set TGD} {D : ChaseDB}
       exact ⟨h.subset hji hj hi f.1 hG, hF⟩
 
 -- A variable of the body of a loaded trigger is sent to a term occurring in the fact set.
-theorem occurs_of_mem_univVars {T : TGD} {σ : Match} {F : ChaseDB} (hload : Loaded T σ F)
+private theorem rc_occurs_of_mem_univVars {T : TGD} {σ : Match} {F : ChaseDB} (hload : Loaded T σ F)
     {v : ℕ} (hv : v ∈ T.univVars) : occurs (σ v) F := by
   simp only [TGD.univVars, atomVars, List.mem_flatMap] at hv
   obtain ⟨a, ha, t, ht, hvt⟩ := hv
@@ -428,13 +437,13 @@ theorem occurs_of_mem_univVars {T : TGD} {σ : Match} {F : ChaseDB} (hload : Loa
     simp [Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] at hvt
 
 -- A variable of the head that is not existential is a variable of the body.
-theorem mem_univVars_of_mem_head {T : TGD} {v : ℕ} (hv : v ∈ atomVars T.head)
+private theorem rc_mem_univVars_of_mem_head {T : TGD} {v : ℕ} (hv : v ∈ atomVars T.head)
     (hex : v ∉ T.exVars) : v ∈ T.univVars := by
   by_contra hb
   exact hex (List.mem_filter.2 ⟨hv, by simpa [TGD.univVars] using hb⟩)
 
 -- One restricted chase step extends a constant-fixing map into a model of the rules.
-theorem exists_hom_of_tgdStep {R : Set TGD} {D : ChaseDB} {M : ℕ → Set (List Term)}
+private theorem rc_exists_hom_of_tgdStep {R : Set TGD} {D : ChaseDB} {M : ℕ → Set (List Term)}
     (hM : IsModel R D M) {T : TGD} {σ : Match} {F F' : ChaseDB}
     (hstep : (chase R ∅).1.tgdStep T σ F F') {g : Term → Term}
     (hc : ∀ c, g (Term.const c) = Term.const c) (hF : ∀ r, ∀ row ∈ F r, row.map g ∈ M r) :
@@ -511,20 +520,24 @@ theorem exists_hom_of_tgdStep {R : Set TGD} {D : ChaseDB} {M : ℕ → Set (List
         change g' (τ v) = τ' v
         by_cases hvex : v ∈ T.exVars
         · exact hex v hvex
-        · have hvu := mem_univVars_of_mem_head hvh hvex
-          rw [← hagree v hvu, hold _ (occurs_of_mem_univVars hload hvu)]
+        · have hvu := rc_mem_univVars_of_mem_head hvh hvex
+          rw [← hagree v hvu, hold _ (rc_occurs_of_mem_univVars hload hvu)]
           exact hagree' v hvu
 
-/-- **The result of a chase sequence is a universal model.** For a set $R$ of tuple-generating
-dependencies, a fact set $D$ and a restricted chase sequence $F_0, F_1, \dots$ for
-$\langle R, D \rangle$, the result $\bigcup_i F_i$ is a model of $\langle R, D \rangle$: it
-contains $D$, and every rule of $R$ holds in it. Moreover, for every model $M$ of
-$\langle R, D \rangle$, some map $h$ from terms to terms that fixes every constant sends every row
-of each relation of the result to a row of the same relation of $M$.
+/-- **The result of a chase sequence is a universal model.** Let $R$ be a set of tuple-generating
+dependencies, $D$ a fact set, and $F_0, F_1, \dots$ a restricted chase sequence for
+$\langle R, D \rangle$: $F_0 = D$, each defined $F_{i+1}$ arises from $F_i$ by one restricted
+chase step with a rule of $R$, and every trigger with a rule of $R$ whose match sends the rule's
+body into some $F_i$ is obsolete for some $F_j$ with $j \ge i$. Then the result
+$\bigcup_i F_i$ is a model of $\langle R, D \rangle$: it contains $D$, and every rule of $R$
+holds in it. Moreover, for every model $M$ of $\langle R, D \rangle$, some map $h$ from terms to
+terms that fixes every constant sends every row of each relation of the result to a row of the
+same relation of $M$.
 
 Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
-More than Fairness* (Section 2)][carral2025restrictedchase], stated there for the chase
-sequences of knowledge bases, made of a finite set of existential rules and a database. -/
+More than Fairness* (Section 2, with universal models as defined in
+Section 1)][carral2025restrictedchase], stated there for the chase sequences of knowledge bases,
+made of a finite set of existential rules and a database. -/
 theorem IsChaseSequence.isUniversalModel_result {R : Set TGD} {D : ChaseDB}
     {s : Stream'.Seq ChaseDB} (hs : IsChaseSequence R D s) :
     IsUniversalModel R D (result s) := by
@@ -554,7 +567,7 @@ theorem IsChaseSequence.isUniversalModel_result {R : Set TGD} {D : ChaseDB}
       | some F' =>
         obtain ⟨F, hF⟩ := s.ge_stable (Nat.le_succ k) hk
         obtain ⟨T, σ, hstep⟩ := h.2 k F F' hF hk
-        obtain ⟨g', hc', hF', hagree⟩ := exists_hom_of_tgdStep hM hstep hg.1 (hg.2 F hF)
+        obtain ⟨g', hc', hF', hagree⟩ := rc_exists_hom_of_tgdStep hM hstep hg.1 (hg.2 F hF)
         refine ⟨g', ⟨hc', fun G hG => ?_⟩, fun G hG => ?_⟩
         · rw [hk] at hG
           cases hG
@@ -643,7 +656,8 @@ noncomputable def brakeRules : Finset TGD := by
   classical exact {brakeGrowRule, brakeRule}
 
 -- Membership in a fact set extended by a list of facts.
-theorem mem_addFacts {F : ChaseDB} {facts : List (ℕ × List Term)} {r : ℕ} {row : List Term} :
+private theorem rc_mem_addFacts {F : ChaseDB} {facts : List (ℕ × List Term)} {r : ℕ}
+    {row : List Term} :
     row ∈ addFacts F facts r ↔ row ∈ F r ∨ (r, row) ∈ facts := by
   simp only [addFacts, Finset.mem_union, List.mem_toFinset, List.mem_map, List.mem_filter,
     decide_eq_true_eq]
@@ -726,30 +740,30 @@ private theorem brakeInv_step {T : TGD} {σ : Match} {F F' : ChaseDB}
         Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars]), h1]
     refine ⟨?_, ?_, fun y hy => ?_⟩
     · ext row
-      simp [mem_addFacts, brakeGrowRule, hF.1]
-    · exact mem_addFacts.2 (Or.inl hF.2.1)
-    · rcases mem_addFacts.1 hy with hy | hy
+      simp [rc_mem_addFacts, brakeGrowRule, hF.1]
+    · exact rc_mem_addFacts.2 (Or.inl hF.2.1)
+    · rcases rc_mem_addFacts.1 hy with hy | hy
       · rcases hF.2.2 y hy with h | h
         · exact Or.inl h
-        · exact Or.inr (mem_addFacts.2 (Or.inl h))
+        · exact Or.inr (rc_mem_addFacts.2 (Or.inl h))
       · have hy' : y = τ 2 := by simpa [brakeGrowRule, Term.subst] using hy
         subst hy'
-        exact Or.inr (mem_addFacts.2 (Or.inr (by simp [brakeGrowRule, Term.subst, hτ1])))
+        exact Or.inr (rc_mem_addFacts.2 (Or.inr (by simp [brakeGrowRule, Term.subst, hτ1])))
   · have h0 := brake_loaded hF hload
     have hτ0 : τ 0 = .const 1 := by
       rw [← hagree 0 (by simp [TGD.univVars, atomVars, brakeRule,
         Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars]), h0]
     refine ⟨?_, ?_, fun y hy => ?_⟩
     · ext row
-      simp [mem_addFacts, brakeRule, hF.1]
-    · exact mem_addFacts.2 (Or.inl hF.2.1)
-    · rcases mem_addFacts.1 hy with hy | hy
+      simp [rc_mem_addFacts, brakeRule, hF.1]
+    · exact rc_mem_addFacts.2 (Or.inl hF.2.1)
+    · rcases rc_mem_addFacts.1 hy with hy | hy
       · rcases hF.2.2 y hy with h | h
         · exact Or.inl h
-        · exact Or.inr (mem_addFacts.2 (Or.inl h))
+        · exact Or.inr (rc_mem_addFacts.2 (Or.inl h))
       · have hy' : y = τ 0 := by simpa [brakeRule, Term.subst] using hy
         subst hy'
-        exact Or.inr (mem_addFacts.2 (Or.inl (by rw [hτ0]; exact hF.2.1)))
+        exact Or.inr (rc_mem_addFacts.2 (Or.inl (by rw [hτ0]; exact hF.2.1)))
 
 private theorem brakeInv_of_derivation {s : Stream'.Seq ChaseDB}
     (h : IsChaseDerivation (brakeRules : Set TGD) brakeDB s) :
@@ -787,7 +801,7 @@ private theorem brake_step_witness {T : TGD} {σ : Match} {F F' : ChaseDB}
     ∃ w, [.const 0, w] ∈ F' 1 ∧ [w, .const 1] ∈ F' 1 ∧ [w] ∈ F' 0 := by
   rw [(chase _ ∅).2.2.2.1] at hstep
   obtain ⟨hT, -, -, -, hact, τ, hagree, -, -, rfl⟩ := hstep
-  obtain ⟨-, hload, hobs⟩ := tgdActive_iff.1 hact
+  obtain ⟨-, hload, hobs⟩ := rc_tgdActive_iff.1 hact
   rcases mem_brakeRules.1 hT with rfl | rfl
   · obtain ⟨h0, h1⟩ := brakeGrow_loaded hF hload
     rcases hF.2.2 (σ 0) h0 with hc | he
@@ -799,7 +813,7 @@ private theorem brake_step_witness {T : TGD} {σ : Match} {F F' : ChaseDB}
       have hτ0 : τ 0 = .const 0 := by rw [← hu 0 (by simp), hc]
       have hτ1 : τ 1 = .const 1 := by rw [← hu 1 (by simp), h1]
       refine ⟨τ 2, ?_, ?_, ?_⟩ <;>
-        simp [mem_addFacts, brakeGrowRule, Term.subst, hτ0, hτ1]
+        simp [rc_mem_addFacts, brakeGrowRule, Term.subst, hτ0, hτ1]
     · exact absurd (brakeGrow_obsolete h1 (.const 1) he hF.2.1 hb) hobs
   · exact absurd (brake_obsolete_of_real (brake_loaded hF hload) hb) hobs
 
@@ -841,7 +855,7 @@ private def brakeChain : ℕ → ChaseDB
 private theorem brakeChain_succ_eq (k : ℕ) (r : ℕ) (row : List Term) :
     row ∈ brakeChain (k + 1) r ↔ row ∈ brakeChain k r ∨
       (r, row) ∈ [(1, [brakeEnd k, .var k]), (1, [.var k, .const 1]), (0, [.var k])] :=
-  mem_addFacts
+  rc_mem_addFacts
 
 private theorem brakeChain_empty (k : ℕ) {r : ℕ} (hr : 3 ≤ r) : brakeChain k r = ∅ := by
   induction k with
@@ -945,7 +959,7 @@ private theorem brakeChain_step (k : ℕ) :
   refine ⟨hR, brakeChain_finite k, brakeChain_finite (k + 1), htrig, ?_,
     fun v => if v = 2 then .var k else if v = 0 then brakeEnd k else .const 1,
     fun v hv => ?_, fun y hy => ?_, fun y₁ hy₁ y₂ hy₂ hne => ?_, ?_⟩
-  · rw [tgdActive_iff]
+  · rw [rc_tgdActive_iff]
     refine ⟨hR, hload, ?_⟩
     rintro ⟨τ, hagree, hhead⟩
     rw [hu] at hagree
@@ -969,14 +983,15 @@ consist of the two existential rules
 $\mathrm{Real}(y) \land \mathrm{Brake}(z) \to \exists v.\,E(y,v)\land E(v,z)\land\mathrm{Real}(v)$
 and $\mathrm{Brake}(x) \to \mathrm{Real}(x)$, and let $D$ be the database
 $\{\mathrm{Real}(c), E(b, b), \mathrm{Brake}(b)\}$. Then $\langle R, D \rangle$ is a knowledge
-base all of whose restricted chase sequences are finite: it belongs to
-$\mathsf{CT}^{\mathrm{rest}}_{\mathrm{KB}\,\forall}$. Yet some infinite restricted chase
-derivation for $\langle R, D \rangle$ starves a trigger: the trigger of the rule
+base all of whose restricted chase sequences (fair restricted chase derivations) are finite: it
+belongs to $\mathsf{CT}^{\mathrm{rest}}_{\mathrm{KB}\,\forall}$. Yet some infinite restricted
+chase derivation for $\langle R, D \rangle$ starves a trigger: the trigger of the rule
 $\mathrm{Brake}(x) \to \mathrm{Real}(x)$ with the match sending every variable to $b$ is loaded
-and not obsolete for every fact set of the derivation. That derivation is not fair, and its
-result is not a model of $\langle R, D \rangle$.
+($\mathrm{Brake}(b)$ holds) and not obsolete ($\mathrm{Real}(b)$ does not hold) for every fact set
+of the derivation. That derivation is not fair, and its result, the union of its fact sets, is
+not a model of $\langle R, D \rangle$.
 
-Source: derived here; the knowledge base is a smaller instance of the emergency brake of
+Source: derived here; the knowledge base is a simpler use of the emergency-brake technique of
 [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want More
 than Fairness* (Section 1, Example 2)][carral2025restrictedchase]. -/
 theorem brake_mem_ctKBForall_and_exists_unfair_derivation :
