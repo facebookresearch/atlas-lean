@@ -225,8 +225,9 @@ degree below $k$. Here $L(f)=X(f(X+1)-f(X))$; the fiber may be empty.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(f), p. 370 (affine consequence of the
-homogeneous kernel bound). -/
+version of August 26, 2025, §17.5, Exercise 17.5(f), p. 370 (asks for the homogeneous
+dimension bound for 1≤k<p; the affine fiber bound, including k=p and an empty fiber, is proved
+here). -/
 public theorem fiber_bound {p k : ℕ} [Fact p.Prime] (hk : k ≤ p) (A : Fin s → (ZMod p)[X])
     (hA : A ≠ 0) (b : (ZMod p)[X]) :
     Nat.card {f : degreeLT (ZMod p) k // rootOp A f.val = b} ≤ p ^ (s - 1) := by
