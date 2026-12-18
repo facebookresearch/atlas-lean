@@ -1382,4 +1382,17 @@ public theorem inv_zeta_le_rpow_of_riemannHypothesis (hRH : RiemannHypothesis)
   refine ⟨1, t₁, fun t ht => ?_⟩
   simpa using (ht₁ σ t hδσ hσ1 ht).2
 
+open zeta_le_rpow_of_riemannHypothesis in
+-- The same threshold t₁ ≥ 4 works for every σ between σ₀ and 1.
+public theorem inv_zeta_le_rpow_uniform_of_riemannHypothesis (hRH : RiemannHypothesis)
+    {σ₀ : ℝ} (hσ₀ : 1 / 2 < σ₀) {ε : ℝ} (hε : 0 < ε) :
+    ∃ t₁ : ℝ, 4 ≤ t₁ ∧ ∀ σ t : ℝ, σ₀ ≤ σ → σ ≤ 1 → t₁ ≤ |t| →
+      ‖(riemannZeta (σ + t * I))⁻¹‖ ≤ |t| ^ ε := by
+  let δ : ℝ := min (σ₀ - 1 / 2) (1 / 4)
+  have hδ0 : 0 < δ := lt_min (by linarith) (by norm_num)
+  have hδ1 : δ ≤ 1 / 4 := min_le_right _ _
+  have hδσ : 1 / 2 + δ ≤ σ₀ := by linarith [min_le_left (σ₀ - 1 / 2) (1 / 4)]
+  obtain ⟨t₁, ht₁4, ht₁⟩ := lindelof_right hRH hδ0 hδ1 hε
+  exact ⟨t₁, ht₁4, fun σ t hσ1 hσ2 ht => (ht₁ σ t (hδσ.trans hσ1) hσ2 ht).2⟩
+
 end MetaMathlibExt
