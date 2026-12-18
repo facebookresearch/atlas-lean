@@ -145,11 +145,6 @@ theorem factoredUpdate_pos {c : (Fin d → Bool) → ℝ} (h1 : ∀ j, 0 < onesC
     (h0 : ∀ j, 0 < zerosCount c j) (j : Fin d) : 0 < factoredUpdate c j :=
   div_pos (h1 j) (add_pos (h1 j) (h0 j))
 
-/-- The factored update is below one when both counts are positive. -/
-theorem factoredUpdate_lt_one {c : (Fin d → Bool) → ℝ} (h1 : ∀ j, 0 < onesCount c j)
-    (h0 : ∀ j, 0 < zerosCount c j) (j : Fin d) : factoredUpdate c j < 1 :=
-  (div_lt_one (add_pos (h1 j) (h0 j))).2 (lt_add_of_pos_right _ (h0 j))
-
 /-! ## The model -/
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
@@ -322,7 +317,9 @@ theorem mStep_valid (hx : Rich T xs) (θ : ValidParams S d) : (mStep T xs θ).Va
     rw [← sum_div, div_self (sum_pos (fun s' _ => transCount_pos' hx _ s s')
       ⟨s, mem_univ _⟩).ne']
   prob_pos s := factoredUpdate_pos (onesCount_pos hx _ s) (zerosCount_pos hx _ s)
-  prob_lt_one s := factoredUpdate_lt_one (onesCount_pos hx _ s) (zerosCount_pos hx _ s)
+  prob_lt_one s j :=
+    (div_lt_one (add_pos (onesCount_pos hx _ s j) (zerosCount_pos hx _ s j))).2
+      (lt_add_of_pos_right _ (zerosCount_pos hx _ s j))
 
 variable (T xs) in
 /-- One ChromHMM step, on rich data. -/

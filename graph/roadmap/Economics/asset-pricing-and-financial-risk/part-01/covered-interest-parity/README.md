@@ -8,5 +8,5 @@
 - [Today's prices of the two deposits and the forward](asset-price.md)
 - [Covered interest parity from no arbitrage](forward-mul-foreign-gross-eq-of-no-funde.md)
 - [No arbitrage equalizes covered foreign and domestic payoffs](covered-interest-parity-of-no-funded-arb.md)
-- [Forward exchange rate implied by no arbitrage](forward-eq-of-no-funded-arbitrage.md)
+- [Element equals a quotient if and only if product equals numerator](forward-eq-of-no-funded-arbitrage.md)
 - [Numerical example of covered interest parity](covered-interest-parity-example.md)

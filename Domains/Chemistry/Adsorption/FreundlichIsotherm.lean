@@ -64,12 +64,6 @@ theorem freundlichUptake_pos {K_F n C_e : ℝ} (hK : 0 < K_F) (hn : 0 < n) (hC :
   simpa only [freundlichUptake_zero K_F hn] using
     freundlichUptake_strictMonoOn hK hn (le_refl (0 : ℝ)) hC.le hC
 
-/-- For `0 < K_F` and `0 < n`, uptake tends to `+∞` as `C_e → +∞`. This limit of the total
-function concerns physical concentrations and rules out a finite saturation capacity. -/
-theorem tendsto_freundlichUptake_atTop {K_F n : ℝ} (hK : 0 < K_F) (hn : 0 < n) :
-    Tendsto (freundlichUptake K_F n) atTop atTop :=
-  (tendsto_rpow_atTop (one_div_pos.mpr hn)).const_mul_atTop hK
-
 /-- At `n = 1` uptake equals `K_F * C_e` for all real `K_F` and `C_e`. The identity is total;
 it is Henry's law on the physical domain `0 < K_F`, `0 ≤ C_e`. -/
 @[simp] theorem freundlichUptake_one (K_F C_e : ℝ) : freundlichUptake K_F 1 C_e = K_F * C_e := by

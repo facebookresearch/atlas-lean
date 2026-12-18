@@ -35,9 +35,8 @@ consistently with the domestic deposit.
 
 * `forward_mul_foreignGross_eq_of_noFundedArbitrage`: no arbitrage on funded
   gains forces `forward * foreignGross = spot * domesticGross`.
-* `coveredInterestParity_of_noFundedArbitrage`, `forward_eq_of_noFundedArbitrage`:
-  under no arbitrage the two payoffs are equal (nonzero spot rate) and
-  `forward = spot * domesticGross / foreignGross` (nonzero foreign gross return).
+* `coveredInterestParity_of_noFundedArbitrage`:
+  under no arbitrage the two payoffs are equal (nonzero spot rate).
 * `coveredInterestParity_iff`: the algebra relating the payoff form and the rate
   form: for a nonzero spot rate and foreign gross return, the two payoffs are
   equal iff `forward = spot * domesticGross / foreignGross`.
@@ -158,16 +157,6 @@ theorem coveredInterestParity_of_noFundedArbitrage {Ω : Type*} [Fintype Ω] [No
     convertedForeignPayoff M = domesticDepositPayoff M := by
   unfold convertedForeignPayoff domesticDepositPayoff
   rw [div_eq_iff hS, forward_mul_foreignGross_eq_of_noFundedArbitrage M ST R hR hNA, mul_comm]
-
-/-- **Covered interest parity from no arbitrage**, rate form: for a nonzero
-foreign gross return, no arbitrage on funded gains at some gross funding rate
-`R > 0` in the market of the three assets (finitely many states, at least one) forces
-`forward = spot * domesticGross / foreignGross`. -/
-theorem forward_eq_of_noFundedArbitrage {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-    (M : CoveredInterestMarket) (ST : Ω → ℝ) (R : ℝ) (hR : 0 < R) (hRf : M.foreignGross ≠ 0)
-    (hNA : NoFundedArbitrage (assetPayoff M ST) (assetPrice M) R) :
-    M.forward = M.spot * M.domesticGross / M.foreignGross :=
-  (eq_div_iff hRf).mpr (forward_mul_foreignGross_eq_of_noFundedArbitrage M ST R hR hNA)
 
 /-- Concrete covered-interest-parity instance: spot `6/5`, domestic gross
 `21/20`, foreign gross `51/50`, forward `21/17`. -/

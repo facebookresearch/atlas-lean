@@ -155,7 +155,8 @@ example : ¬ IsStopped R4 (seRun R4 x10 1) ∧ IsStopped R4 (seRun R4 x10 2) := 
   rintro ⟨c, hc, hn⟩
   rcases Nat.eq_zero_or_pos c with rfl | hpos
   · simp at hc
-  · have := samplesThrough_mono (q := Q10) (r := R4) (Nat.one_le_iff_ne_zero.2 hpos.ne')
+  · have := (monotone_nat_of_le_succ (f := samplesThrough Q10 R4)
+      fun T => by rw [samplesThrough_succ]; omega) (Nat.one_le_iff_ne_zero.2 hpos.ne')
     rw [samplesThrough_x10_one] at this
     omega
 
@@ -206,7 +207,8 @@ example : MeasurableSet {h : History 2 2 | IsStopped R4 h} ∧ h10 ∈ {h | IsSt
   rintro ⟨c, hc, hn⟩
   rcases Nat.eq_zero_or_pos c with rfl | hpos
   · simp at hc
-  · have := samplesThrough_mono (q := Q10) (r := R4) (Nat.one_le_iff_ne_zero.2 hpos.ne')
+  · have := (monotone_nat_of_le_succ (f := samplesThrough Q10 R4)
+      fun T => by rw [samplesThrough_succ]; omega) (Nat.one_le_iff_ne_zero.2 hpos.ne')
     rw [samplesThrough_x10_one] at this
     omega
 

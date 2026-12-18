@@ -157,7 +157,9 @@ example : samplesThrough q3 r3 4 = 4 + 2 + 4 := by
 /-- The sample count is monotone: the first three phases draw at most the `10` samples of the
 first four. -/
 example : samplesThrough q3 r3 3 ≤ 10 :=
-  (samplesThrough_mono (by norm_num : 3 ≤ 4)).trans_eq samplesThrough3_four
+  ((monotone_nat_of_le_succ (f := samplesThrough q3 r3)
+    fun T => by rw [samplesThrough_succ]; omega) (by norm_num : 3 ≤ 4)).trans_eq
+    samplesThrough3_four
 
 /-- From phase `4` on a single arm survives, so the first `1000` phases also draw `10` samples. -/
 example : samplesThrough q3 r3 1000 = 10 := by

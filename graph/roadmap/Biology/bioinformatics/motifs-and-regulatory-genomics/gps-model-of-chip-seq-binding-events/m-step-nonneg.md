@@ -1,3 +1,4 @@
-# Nonnegativity of the GPS M-step update
+# Quotient of two nonnegative elements is nonnegative
 
-For all real $\alpha$ and $N$ and every event $j$, the [M-step update](m-step.md) satisfies $\hat\pi_j \ge 0$.
+In a group with zero equipped with a compatible partial order, if $0 \le a$ and $0 \le b$,
+then $0 \le a / b$.

@@ -65,7 +65,7 @@
 - [Samples of one arm drawn by successive elimination in its first phases](arm-samples-through.md)
 - [The sample count is the sum of the per-arm counts](samples-through-eq-sum-arm-samples-throu.md)
 - [The sample count after one more phase](samples-through-succ.md)
-- [The sample count is monotone in the number of phases](samples-through-mono.md)
+- [Sequence on natural numbers is monotone from consecutive inequalities](samples-through-mono.md)
 - [No samples once at most one arm survives](samples-through-eq-of-card-le-one.md)
 - [Samples of a suboptimal arm under successive elimination](arm-samples-through-le-cutoff.md)
 - [Successive elimination ends with the best arm](active-eq-singleton.md)
