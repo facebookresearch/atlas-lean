@@ -7,16 +7,31 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import CSLibExt.Complexity.NPComplete.Oredango
+import CSLibExt.Complexity.NPComplete.Oredango.Hardness
 import CSLibExt.Complexity.NPComplete.Oredango.Membership
 
-/-! # Tests for NP membership of OREDANGO -/
+/-! # Tests for the NP-completeness of OREDANGO -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Oredango
 
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
 
+-- The theorem statement, with its exact type.
+example :
+    oredangoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L oredangoDec :=
+  oredango_npComplete
+
 example : oredangoDec ∈ MetaMathlibExt.ComplexityTheory.NP :=
   oredangoDec_mem_NP
+
+example (L : MetaMathlibExt.ComplexityTheory.DecisionProblem)
+    (hL : L ∈ MetaMathlibExt.ComplexityTheory.NP) :
+    Cslib.CookLevin.PolyManyOneRed L oredangoDec :=
+  oredangoDec_npHard L hL
 
 private theorem dec_bitEncode_iff (i : OredangoInstance) :
     oredangoDec (bitEncode i) = true ↔ WellFormed i ∧ OredangoFeasible i := by
