@@ -58,7 +58,8 @@ every compact subset $E$ of the Euclidean plane $\mathbb{R}^2$ with Hausdorff di
 than $s$ has a distance set of positive Lebesgue measure.
 
 Source: optimization catalogue C34a. The finite ENNReal representation retains
-the source's order and measure; finiteness and the real roundtrip are proved below. -/
+the source's order and measure; finiteness is proved below (`planarDistanceThreshold_ne_top`),
+from which the real roundtrip follows by `ENNReal.ofReal_toReal`. -/
 noncomputable def planarDistanceThreshold : ℝ≥0∞ :=
   sInf {s | admissiblePlanarThreshold s}
 

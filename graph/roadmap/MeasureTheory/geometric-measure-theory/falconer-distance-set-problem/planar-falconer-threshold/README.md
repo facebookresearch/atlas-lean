@@ -31,7 +31,7 @@ show that the infimum is attained, and they relate it to its real-valued form.
 - [The planar distance threshold is at most two](planar-distance-threshold-le-two.md): the upper bound $2$.
 - [Trivial lower bound for the planar distance threshold](trivial-lower-bound.md): the lower bound $0$.
 - [The planar distance threshold is finite](planar-distance-threshold-ne-top.md): the threshold is a finite number.
-- [Recovering a finite extended nonnegative real from its real value](planar-distance-threshold-of-real-to-rea.md)
+- [Recovering a finite extended nonnegative real from its real value](planar-distance-threshold-of-real-to-rea.md): combined with finiteness, gives the threshold real roundtrip.
 - [The planar distance threshold as a real infimum](planar-distance-threshold-to-real-eq-rea.md): the real-valued form.
 - [Real form of admissible planar thresholds](of-real-admissible-planar-threshold-iff.md): the real-valued form.
 - [Real form of the admissible threshold family](real-threshold-family-eq-to-real-image.md): the real-valued form.

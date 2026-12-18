@@ -7,4 +7,4 @@ than $s$ has a distance set of positive Lebesgue measure.
 
 ## Sources
 
-- optimization catalogue C34a. The finite ENNReal representation retains the source's order and measure; finiteness and the real roundtrip are proved below.
+- optimization catalogue C34a. The finite ENNReal representation retains the source's order and measure; finiteness is proved below (`planarDistanceThreshold_ne_top`), from which the real roundtrip follows by `ENNReal.ofReal_toReal`.
