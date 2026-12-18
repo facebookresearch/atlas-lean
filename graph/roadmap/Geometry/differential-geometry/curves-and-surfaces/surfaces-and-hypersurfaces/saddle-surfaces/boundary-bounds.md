@@ -15,7 +15,7 @@ For the area bound, cut at a regular value $0<r<1$ of distance from $p$. The sub
 ## Depends on
 
 - [The smooth saddle condition](asymptotic-directions.md)
-- [Compactness of a finite-dimensional convex hull](../../../../convex-geometry/straszewicz-s-theorem/convex-hull-of-compact.md)
+- [Compactness of a finite-dimensional convex hull](../../../../convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/convex-hull-of-compact.md)
 - [Length of a smooth Euclidean arc](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 - [Riemannian volume, in dimension two](../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 

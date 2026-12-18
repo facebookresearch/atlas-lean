@@ -25,4 +25,4 @@ Then $\mathfrak a \mapsto V(\mathfrak a)$ is a bijection from the set of radical
 
 ## Sources
 
-- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Corollary 2.17, p. 42, with its proof; algebraic subsets, Section 2a, p. 36; the ideal $I(W)$, Section 2e, p. 40; Proposition 2.14 and radical ideals, p. 41; Theorem 2.16 (Strong Nullstellensatz), p. 42; the standing convention that $k$ is algebraically closed is in the Notation section, p. 5.
+- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Corollary 2.17, p. 42, with its proof; algebraic subsets, Section 2a, p. 36; the ideal $I(W)$, Section 2e, p. 40; Proposition 2.14 and radical ideals, p. 41; Theorem 2.16 (Strong Nullstellensatz), p. 42; the standing convention that $k$ is algebraically closed is in the Notation section, p. 6.

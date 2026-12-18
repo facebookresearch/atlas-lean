@@ -1,9 +1,8 @@
 """Write fixture articles as a migrated project keeps them, with their facts in ``blueprint/links/``.
 
 A fixture spells an article as frontmatter once held it, which reads best. :func:`write_annotated` writes it the way
-``autoform migrate links blueprint --write`` leaves one: the page loses its facts, and they go to its annotation,
-encoded by Autoform's own writer. Unlike migrate, it proposes no ``article_id`` for a page without one, so a test
-reads back the facts it wrote and no others. :func:`annotated_text` and :func:`edit_annotated` read and edit such a
+the links migration left one: the page loses its facts, and they go to its annotation, encoded by Autoform's own
+writer. It proposes no ``article_id`` for a page without one, so a test reads back the facts it wrote and no others. :func:`annotated_text` and :func:`edit_annotated` read and edit such a
 page as if its facts were still in its frontmatter. Tests about reading frontmatter write their pages directly, or
 through :func:`write_frontmatter`.
 """
