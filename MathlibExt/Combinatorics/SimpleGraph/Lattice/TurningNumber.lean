@@ -222,7 +222,7 @@ theorem four_dvd_totalTurnZ_of_iterate_eq (K : Set (Site 2)) (e : Dart) (p : ℕ
 theorem orbit_iterate_period_eq (K : Set (Site 2))
     (a : {e : Dart // IsBoundaryDart K e}) :
     (dartNext K)^[dartOrbitPeriod K a] a.1 = a.1 := by
-  have h := dartOrbitPeriod_iterate K a
+  have h : (dartNextSub K)^[dartOrbitPeriod K a] a = a := Function.iterate_minimalPeriod
   have h2 := congrArg Subtype.val h
   rwa [dartNextSub_iterate_val] at h2
 

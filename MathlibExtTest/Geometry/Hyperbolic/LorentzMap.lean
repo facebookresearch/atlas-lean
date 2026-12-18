@@ -41,7 +41,7 @@ example (n : ℕ) :
   have h := isLorentzMap_lorentzReflection hu
   refine (h.isPositive_or_isNegative).resolve_left fun hp => ?_
   have := (isPositiveLorentzMap_iff h).mp hp
-  rw [lorentzReflection_self hu] at this
+  rw [lorentzReflection, Module.reflection_apply_self] at this
   norm_num at this
 
 -- Lorentz reflections belong to the Lorentz group.

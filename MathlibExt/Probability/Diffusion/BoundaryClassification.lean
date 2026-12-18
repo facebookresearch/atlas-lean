@@ -291,12 +291,8 @@ private theorem integrableOn_left_of_le
     (hL : 0 < L)
     (hu : ∀ y ∈ Ioo (0 : ℝ) 1, u y = L * u' y)
     (hv : ∀ x ∈ Ioo (0 : ℝ) 1, v x = L⁻¹ * v' x)
-    (_hu_pos : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < u y)
-    (_hv_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < v x)
     (hu'_pos : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < u' y)
     (hv'_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < v' x)
-    (_hu_cont : ContinuousOn u (Ioo 0 1))
-    (_hv_cont : ContinuousOn v (Ioo 0 1))
     (hu'_cont : ContinuousOn u' (Ioo 0 1))
     (hv'_cont : ContinuousOn v' (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1)
@@ -439,14 +435,10 @@ private theorem integrableOn_right_of_le
     (hL : 0 < L)
     (hu : ∀ y ∈ Ioo (0 : ℝ) 1, u y = L * u' y)
     (hv : ∀ x ∈ Ioo (0 : ℝ) 1, v x = L⁻¹ * v' x)
-    (_hu_pos : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < u y)
-    (_hv_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < v x)
-    (hu'_pos : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < u' y)
-    (hv'_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < v' x)
+    (hu_pos : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < u y)
+    (hv_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < v x)
     (hu_cont : ContinuousOn u (Ioo 0 1))
     (hv_cont : ContinuousOn v (Ioo 0 1))
-    (hu'_cont : ContinuousOn u' (Ioo 0 1))
-    (hv'_cont : ContinuousOn v' (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1)
     (hcc' : c ≤ c') :
     IntegrableOn (fun x => (∫ y in c..x, u y) * v x) (Ioo c 1) volume ↔
@@ -463,11 +455,8 @@ private theorem integrableOn_right_of_le
   refine (integrableOn_left_of_le (fun y => u' (1 - y)) (fun y => u (1 - y))
     (fun x => v' (1 - x)) (fun x => v (1 - x)) L⁻¹ (1 - c') (1 - c)
     (inv_pos.mpr hL) (fun y hy => ?_) (fun x hx => ?_)
-    (fun y hy => hu'_pos (1 - y) (hmem y hy))
-    (fun x hx => hv'_pos (1 - x) (hmem x hx))
-    (fun y hy => _hu_pos (1 - y) (hmem y hy))
-    (fun x hx => _hv_pos (1 - x) (hmem x hx))
-    (hu'_cont.comp hrefl_cont hmem) (hv'_cont.comp hrefl_cont hmem)
+    (fun y hy => hu_pos (1 - y) (hmem y hy))
+    (fun x hx => hv_pos (1 - x) (hmem x hx))
     (hu_cont.comp hrefl_cont hmem) (hv_cont.comp hrefl_cont hmem)
     (hmem c' hc') (hmem c hc) (by linarith)).symm
   · rw [hu (1 - y) (hmem y hy), ← mul_assoc, inv_mul_cancel₀ hLne, one_mul]
@@ -493,8 +482,8 @@ private theorem integrableOn_left_of_rescale
     IntegrableOn (fun x => (∫ y in x..c, u y) * v x) (Ioo 0 c) volume ↔
     IntegrableOn (fun x => (∫ y in x..c', u' y) * v' x) (Ioo 0 c') volume := by
   rcases le_total c c' with h | h
-  · exact integrableOn_left_of_le u u' v v' L c c' hL hu hv hu_pos hv_pos
-      hu'_pos hv'_pos hu_cont hv_cont hu'_cont hv'_cont hc hc' h
+  · exact integrableOn_left_of_le u u' v v' L c c' hL hu hv
+      hu'_pos hv'_pos hu'_cont hv'_cont hc hc' h
   · have hLne : L ≠ 0 := ne_of_gt hL
     have hu's : ∀ y ∈ Ioo (0 : ℝ) 1, u' y = L⁻¹ * u y := by
       intro y hy
@@ -503,7 +492,7 @@ private theorem integrableOn_left_of_rescale
       intro x hx
       rw [inv_inv, hv x hx, ← mul_assoc, mul_inv_cancel₀ hLne, one_mul]
     have hsymm := integrableOn_left_of_le u' u v' v L⁻¹ c' c (inv_pos.mpr hL)
-      hu's hv's hu'_pos hv'_pos hu_pos hv_pos hu'_cont hv'_cont hu_cont hv_cont
+      hu's hv's hu_pos hv_pos hu_cont hv_cont
       hc' hc h
     exact hsymm.symm
 
@@ -527,7 +516,7 @@ private theorem integrableOn_right_of_rescale
     IntegrableOn (fun x => (∫ y in c'..x, u' y) * v' x) (Ioo c' 1) volume := by
   rcases le_total c c' with h | h
   · exact integrableOn_right_of_le u u' v v' L c c' hL hu hv hu_pos hv_pos
-      hu'_pos hv'_pos hu_cont hv_cont hu'_cont hv'_cont hc hc' h
+      hu_cont hv_cont hc hc' h
   · have hLne : L ≠ 0 := ne_of_gt hL
     have hu's : ∀ y ∈ Ioo (0 : ℝ) 1, u' y = L⁻¹ * u y := by
       intro y hy
@@ -536,7 +525,7 @@ private theorem integrableOn_right_of_rescale
       intro x hx
       rw [inv_inv, hv x hx, ← mul_assoc, mul_inv_cancel₀ hLne, one_mul]
     have hsymm := integrableOn_right_of_le u' u v' v L⁻¹ c' c (inv_pos.mpr hL)
-      hu's hv's hu'_pos hv'_pos hu_pos hv_pos hu'_cont hv'_cont hu_cont hv_cont
+      hu's hv's hu'_pos hv'_pos hu'_cont hv'_cont
       hc' hc h
     exact hsymm.symm
 

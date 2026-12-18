@@ -114,7 +114,8 @@ theorem starHeight_ofReg (e : RegularExpression α) :
     (ofReg e).starHeight = regularStarHeight e :=
   rfl
 
-/-- **Generalized regular expressions denote regular languages.** -/
+/-- **Generalized regular expressions denote regular languages.**
+Generalized regular expressions denote regular languages. -/
 theorem denote_isRegular : ∀ e : GenRegExp α, e.denote.IsRegular
   | .ofReg r => IsRegular.regex r
   | .compl e => IsRegular.compl (denote_isRegular e)
@@ -122,7 +123,9 @@ theorem denote_isRegular : ∀ e : GenRegExp α, e.denote.IsRegular
   | .comp e₁ e₂ => IsRegular.mul (denote_isRegular e₁) (denote_isRegular e₂)
   | .star e => IsRegular.kstar (denote_isRegular e)
 
-/-- `Σ*`, written without a star: the complement of the empty language. -/
+/-- **All words, written without a star.**
+The generalized regular expression for $\Sigma^*$, the set of all words, written without a star, is
+the complement of the regular expression denoting the empty language. -/
 def top : GenRegExp α :=
   compl (ofReg 0)
 
@@ -152,7 +155,8 @@ theorem mono (h : HasGenHeightLe L m) (hmn : m ≤ n) : HasGenHeightLe L n :=
   let ⟨e, he, hh⟩ := h
   ⟨e, he, hh.trans hmn⟩
 
-/-- Languages of bounded generalized star height are regular. -/
+/-- **Languages of bounded generalized star height are regular.**
+If a language has generalized star height at most $n$ for some $n$, then it is regular. -/
 theorem isRegular (h : HasGenHeightLe L n) : L.IsRegular := by
   obtain ⟨e, rfl, -⟩ := h
   exact e.denote_isRegular
@@ -173,15 +177,19 @@ theorem mul (h₁ : HasGenHeightLe L₁ n) (h₂ : HasGenHeightLe L₂ n) :
   let ⟨e₂, he₂, hh₂⟩ := h₂
   ⟨.comp e₁ e₂, by rw [← he₁, ← he₂]; rfl, max_le hh₁ hh₂⟩
 
-/-- A star raises the height bound by at most one. -/
+/-- **A star raises the generalized star height by at most one.**
+If a language $L$ has generalized star height at most $n$, then its Kleene star $L^*$ has
+generalized star height at most $n + 1$. -/
 theorem kstar (h : HasGenHeightLe L n) : HasGenHeightLe L∗ (n + 1) :=
   let ⟨e, he, hh⟩ := h
   ⟨.star e, by rw [← he]; rfl, Nat.succ_le_succ hh⟩
 
 end HasGenHeightLe
 
-/-- An ordinary regular expression bounds the generalized star height of its language by its
-own star height. -/
+/-- **A regular expression bounds the generalized star height.**
+For every regular expression $e$, the language of $e$ has generalized star height at most the star
+height of $e$, where the empty set, the empty word and single letters have star height $0$, unions
+and concatenations take the larger star height of their parts, and a star adds one. -/
 theorem hasGenHeightLe_regex (e : RegularExpression α) :
     HasGenHeightLe e.matches' (regularStarHeight e) :=
   ⟨.ofReg e, rfl, le_rfl⟩
@@ -195,7 +203,9 @@ theorem hasGenHeightLe_zero_zero : HasGenHeightLe (0 : Language α) 0 :=
 theorem hasGenHeightLe_zero_one : HasGenHeightLe (1 : Language α) 0 :=
   ⟨.ofReg 1, RegularExpression.matches'_epsilon, le_rfl⟩
 
-/-- Single words have generalized star height zero. -/
+/-- **Single words have generalized star height zero.**
+For every word $w$ over an alphabet, the language $\{w\}$ consisting of $w$ alone has generalized
+star height $0$; this includes the empty word. -/
 theorem hasGenHeightLe_zero_singleton : ∀ w : List α, HasGenHeightLe ({w} : Language α) 0
   | [] => ⟨.ofReg 1, by
       change RegularExpression.matches' (1 : RegularExpression α) = _
@@ -238,8 +248,11 @@ theorem mem_kstar_true {w : List Bool} :
         rw [h b List.mem_cons_self, List.map_cons, List.flatten_cons, List.singleton_append]
         exact congrArg _ (ih fun c hc => h c (List.mem_cons_of_mem _ hc))
 
-/-- **`true*` is star-free in the generalized sense**: over `Bool` it is the complement of
-`Σ* false Σ*`. -/
+/-- **The language of all-true words is star-free in the generalized sense.**
+Over the alphabet $\{\text{true}, \text{false}\}$, the language of all words consisting only of the
+letter true, the star of the one-letter word true, has generalized star height $0$: it is the
+complement of the set of words containing the letter false, $\Sigma^* \, \text{false} \, \Sigma^*$,
+where $\Sigma^*$ is itself the complement of the empty language. -/
 theorem hasGenHeightLe_zero_kstar_true : HasGenHeightLe (({[true]} : Language Bool)∗) 0 := by
   have h : ({[true]} : Language Bool)∗ = (⊤ * {[false]} * ⊤)ᶜ := by
     ext w

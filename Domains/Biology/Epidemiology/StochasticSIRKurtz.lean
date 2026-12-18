@@ -198,6 +198,24 @@ theorem scaled_mem_Icc (h : IsChainPath β γ N y₁ y₂ S I R) (hN : 0 < N) {t
   refine ⟨⟨by positivity, ?_⟩, ⟨by positivity, ?_⟩, ⟨by positivity, ?_⟩⟩ <;>
     rw [div_le_one hNr] <;> linarith
 
+/-- Let `f` be measurable, with `0 ≤ f x ≤ c` for every `x ≥ 0`. If `0 ≤ t ≤ T`, then `f` is
+interval integrable on `[0, t]` with respect to volume, and its integral over `[0, t]` lies in
+`[0, c T]`. -/
+private theorem integral_mem_Icc_of_bound {f : ℝ → ℝ} (hf : Measurable f) {c t T : ℝ}
+    (ht : t ∈ Icc 0 T) (hfc : ∀ x, 0 ≤ x → 0 ≤ f x ∧ f x ≤ c) :
+    IntervalIntegrable f volume 0 t ∧ (∫ x in (0 : ℝ)..t, f x) ∈ Icc 0 (c * T) := by
+  have hc : 0 ≤ c := (hfc 0 le_rfl).1.trans (hfc 0 le_rfl).2
+  have hfi : IntervalIntegrable f volume 0 t :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).2
+      (integrableOn_Icc_of_bound hf (C := c) (fun x hx => by
+        rw [abs_of_nonneg (hfc x hx).1]; exact (hfc x hx).2) t)
+  refine ⟨hfi, intervalIntegral.integral_nonneg ht.1 fun x hx => (hfc x hx.1).1, ?_⟩
+  have := intervalIntegral.integral_mono_on ht.1 hfi
+    (intervalIntegrable_const : IntervalIntegrable (fun _ => c) volume 0 t)
+    fun x hx => (hfc x hx.1).2
+  rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at this
+  nlinarith [ht.2]
+
 /-- **Kurtz's pathwise estimate.** Let `(S, I, R)` be a chain path of population size `N ≥ 1`
 and `(s, i, r)` a solution of the SIR system `s' = -β s i`, `i' = β s i - γ i`, `r' = γ i`
 started in the simplex. If on the clock ranges `[0, β T]` and `[0, γ T]` the scaled driving
@@ -294,22 +312,19 @@ theorem deviation_le (h : IsChainPath β γ N y₁ y₂ S I R) (hN : 0 < N) (hβ
     (intervalIntegrable_iff_integrableOn_Icc_of_le ht0).2
       (hu_int.mono_set (Icc_subset_Icc_right ht.2))
   -- the two clocks, in scaled form
-  have hA₁ii : IntervalIntegrable (fun x => β * ((S x : ℝ) / N) * ((I x : ℝ) / N)) volume 0 t :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le ht0).2
-    ((integrableOn_Icc_of_bound (f := fun x => β * ((S x : ℝ) / N) * ((I x : ℝ) / N))
-      ((hSm.const_mul β).mul hIm) (C := β) (fun x hx => by
-      obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, -⟩ := hbd hx
-      rw [abs_of_nonneg (by positivity)]
-      calc β * ((S x : ℝ) / N) * ((I x : ℝ) / N) ≤ β * 1 * 1 := by gcongr
-        _ = β := by ring) t))
-  have hA₂ii : IntervalIntegrable (fun x => γ * ((I x : ℝ) / N)) volume 0 t :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le ht0).2
-    ((integrableOn_Icc_of_bound (f := fun x => γ * ((I x : ℝ) / N))
-      (hIm.const_mul γ) (C := γ) (fun x hx => by
-      obtain ⟨-, ⟨h3, h4⟩, -⟩ := hbd hx
-      rw [abs_of_nonneg (by positivity)]
-      calc γ * ((I x : ℝ) / N) ≤ γ * 1 := by gcongr
-        _ = γ := by ring) t))
+  obtain ⟨hA₁ii, hA₁⟩ := integral_mem_Icc_of_bound
+      (f := fun x => β * ((S x : ℝ) / N) * ((I x : ℝ) / N))
+      ((hSm.const_mul β).mul hIm) ht fun x hx => by
+    obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, -⟩ := hbd hx
+    refine ⟨by positivity, ?_⟩
+    calc β * ((S x : ℝ) / N) * ((I x : ℝ) / N) ≤ β * 1 * 1 := by gcongr
+      _ = β := by ring
+  obtain ⟨hA₂ii, hA₂⟩ := integral_mem_Icc_of_bound
+      (f := fun x => γ * ((I x : ℝ) / N)) (hIm.const_mul γ) ht fun x hx => by
+    obtain ⟨-, ⟨h3, h4⟩, -⟩ := hbd hx
+    refine ⟨by positivity, ?_⟩
+    calc γ * ((I x : ℝ) / N) ≤ γ * 1 := by gcongr
+      _ = γ := by ring
   have hc₁ : infectionClock β N S I t =
       Real.toNNReal (N * ∫ x in (0 : ℝ)..t, β * ((S x : ℝ) / N) * ((I x : ℝ) / N)) := by
     unfold infectionClock
@@ -324,28 +339,6 @@ theorem deviation_le (h : IsChainPath β γ N y₁ y₂ S I R) (hN : 0 < N) (hβ
     congr 2
     funext x
     field_simp
-  have hA₁ : (∫ x in (0 : ℝ)..t, β * ((S x : ℝ) / N) * ((I x : ℝ) / N)) ∈ Icc 0 (β * T) := by
-    refine ⟨intervalIntegral.integral_nonneg ht0 fun x hx => ?_, ?_⟩
-    · obtain ⟨⟨h1, -⟩, ⟨h3, -⟩, -⟩ := hbd hx.1
-      positivity
-    · have := intervalIntegral.integral_mono_on ht0 hA₁ii
-        (intervalIntegrable_const : IntervalIntegrable (fun _ => β) volume 0 t) fun x hx => by
-          obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, -⟩ := hbd hx.1
-          calc β * ((S x : ℝ) / N) * ((I x : ℝ) / N) ≤ β * 1 * 1 := by gcongr
-            _ = β := by ring
-      rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at this
-      nlinarith [ht.2]
-  have hA₂ : (∫ x in (0 : ℝ)..t, γ * ((I x : ℝ) / N)) ∈ Icc 0 (γ * T) := by
-    refine ⟨intervalIntegral.integral_nonneg ht0 fun x hx => ?_, ?_⟩
-    · obtain ⟨-, ⟨h3, -⟩, -⟩ := hbd hx.1
-      positivity
-    · have := intervalIntegral.integral_mono_on ht0 hA₂ii
-        (intervalIntegrable_const : IntervalIntegrable (fun _ => γ) volume 0 t) fun x hx => by
-          obtain ⟨-, ⟨h3, h4⟩, -⟩ := hbd hx.1
-          calc γ * ((I x : ℝ) / N) ≤ γ * 1 := by gcongr
-            _ = γ := by ring
-      rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at this
-      nlinarith [ht.2]
   have hn₁ := hy₁ _ hA₁
   have hn₂ := hy₂ _ hA₂
   -- drift differences

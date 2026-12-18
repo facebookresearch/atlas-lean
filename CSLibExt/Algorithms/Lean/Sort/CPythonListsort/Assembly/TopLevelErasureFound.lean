@@ -26,6 +26,12 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
+/-- Erasing a traced pending-run read at a natural-number index `k` gives the
+raw optional read `state.pending[k]?`. -/
+private theorem erase_pendingRunRead_ofNat (state : MergeState κ ν) (k : Nat) :
+    (TraceResult.pendingRunRead? state (Int.ofNat k)).erase = state.pending[k]? := by
+  simp [TraceResult.erase_pendingRunRead]
+
 /-- Structural erasure for the recursive PowerSort-policy loop, parameterized
 only by the erasure bridge for each delegated `merge_at` call. -/
 theorem erase_foundNewRunLoopTraced_of_mergeAt
@@ -44,16 +50,17 @@ theorem erase_foundNewRunLoopTraced_of_mergeAt
   | succ fuel ih =>
       intro state power
       simp only [foundNewRunLoopTraced?, foundNewRunLoop?]
+      have hsetTop : ∀ result : MergeState κ ν → FoundNewRunResult κ ν,
+          ((setTopPowerTraced? state power).map result).erase =
+            match setTopPower? state power with
+            | none => none
+            | some after => some (result after) := by
+        intro result
+        rw [TraceResult.erase_map, erase_setTopPowerTraced]
+        cases setTopPower? state power <;> rfl
       by_cases hmany : 1 < state.pending.size
       · rw [if_pos hmany, if_pos hmany, TraceResult.erase_bind,
-          TraceResult.erase_pendingRunRead]
-        have hnonnegative :
-            0 ≤ Int.ofNat (state.pending.size - 2) := Int.natCast_nonneg _
-        rw [if_pos hnonnegative]
-        have htoi :
-            (Int.ofNat (state.pending.size - 2)).toNat =
-              state.pending.size - 2 := rfl
-        rw [htoi]
+          erase_pendingRunRead_ofNat]
         cases hpreceding : state.pending[state.pending.size - 2]? with
         | none => simp
         | some preceding =>
@@ -75,20 +82,10 @@ theorem erase_foundNewRunLoopTraced_of_mergeAt
                         exact ih merged.state power
                       · rw [if_neg hsuccess, if_neg hsuccess]
                         rfl
-                · rw [if_neg hcollapse, if_neg hcollapse,
-                    TraceResult.erase_map, erase_setTopPowerTraced]
-                  cases hset : setTopPower? state power with
-                  | none => simp
-                  | some after =>
-                      simp only [Option.map_some]
-                      rfl
-      · rw [if_neg hmany, if_neg hmany, TraceResult.erase_map,
-          erase_setTopPowerTraced]
-        cases hset : setTopPower? state power with
-        | none => simp
-        | some after =>
-            simp only [Option.map_some]
-            rfl
+                · rw [if_neg hcollapse, if_neg hcollapse]
+                  exact hsetTop _
+      · rw [if_neg hmany, if_neg hmany]
+        exact hsetTop _
 
 /-- Unconditional raw-domain erasure for the complete traced
 `found_new_run` evaluator. -/
@@ -100,14 +97,7 @@ theorem erase_foundNewRunTraced
   · rw [if_pos hempty, if_pos hempty]
     rfl
   · rw [if_neg hempty, if_neg hempty, TraceResult.erase_bind,
-      TraceResult.erase_pendingRunRead]
-    have hnonnegative :
-        0 ≤ Int.ofNat (state.pending.size - 1) := Int.natCast_nonneg _
-    rw [if_pos hnonnegative]
-    have htoi :
-        (Int.ofNat (state.pending.size - 1)).toNat =
-          state.pending.size - 1 := rfl
-    rw [htoi]
+      erase_pendingRunRead_ofNat]
     cases htop : state.pending[state.pending.size - 1]? with
     | none => simp
     | some top =>

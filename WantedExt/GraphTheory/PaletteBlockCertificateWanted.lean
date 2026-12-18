@@ -27,8 +27,8 @@ of distinct vertices. `PaletteBlockCertificate C j` specifies the type of these 
 by equality to the subtype of palettes, label maps and all five conditions; no certificate is
 required to exist.
 
-Source: OpenAI's unrefereed `ten-proofs` formal development, revision `94bc0feb`,
-[`PaletteBlockCertificate`, lines 1058–1084](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L1058-L1084).
+Source: OpenAI's unrefereed `ten-proofs` formal development, revision `94bc0feb`
+(not read; unverified).
 -/
 public def_wanted PaletteBlockCertificate {I V K : Type*}
     (C : SimpleGraph.TopEdgeLabeling (I × V) K) (j : ℕ) :

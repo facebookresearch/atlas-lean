@@ -22,7 +22,10 @@ import Mathlib.Tactic
 Utilities are gains relative to the threat point $(0,0)$. The graph of $f$ is the upper frontier
 on $[0,1]$. At a corner, a supporting line need not be the graph of a derivative.
 
-Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf), lecture notes of 8 September 2016, §5.6, Proposition 5.4, pp. 143–144.
+Source: Bernhard von Stengel, [*Game Theory
+Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
+8 September 2016 notes, §5.6, Proposition 5.4, pp. 143–144, characterizes the bargaining point
+by its supporting line, including at a corner.
 -/
 
 @[expose] public section
@@ -34,7 +37,10 @@ open Set
 /-- **Support at the reflected radial slope.** At abscissa $0<u\le1$, the line through
 $(u,f(u))$ of slope $-f(u)/u$ lies on or above the entire graph of $f$ over $[0,1]$.
 
-Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf), lecture notes of 8 September 2016, §5.6, Proposition 5.4, pp. 143–144. -/
+Source: Bernhard von Stengel, [*Game Theory
+Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
+8 September 2016 notes, §5.6, Proposition 5.4, pp. 143–144, gives the geometric condition.
+Here the supporting-line inequality is a predicate on $0<u\le 1$. -/
 def HasNashSupport (f : ℝ → ℝ) (u : ℝ) : Prop :=
   0 < u ∧ u ≤ 1 ∧ ∀ x ∈ Icc 0 1, f x ≤ f u + (-f u / u) * (x - u)
 
@@ -88,7 +94,11 @@ $uv$ for $0\le u\le1$ and $0\le v\le f(u)$. The line through $(u,f(u))$ of slope
 supports the frontier exactly when $u=U$. At any differentiable interior point, the equation
 $f'(u)=-f(u)/u$ likewise holds exactly when $u=U$.
 
-Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf), lecture notes of 8 September 2016, §5.6, Proposition 5.4, pp. 143–144. -/
+Source: Bernhard von Stengel, [*Game Theory
+Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
+8 September 2016 notes, §5.6, Proposition 5.4, pp. 143–144, characterizes the Nash product
+maximizer by support. Here the derivative condition is stated at each differentiable interior
+point, without assuming differentiability elsewhere. -/
 theorem exists_unique_nash_support {f : ℝ → ℝ} (hf : ConcaveOn ℝ (Icc 0 1) f)
     (hc : ContinuousOn f (Icc 0 1)) (hd : AntitoneOn f (Icc 0 1)) (h₀ : f 0 = 1) (h₁ : f 1 = 0) :
     ∃ U ∈ Ioo 0 1, 0 < f U ∧

@@ -97,10 +97,12 @@ set_option linter.unusedSectionVars false in
 domains with $B$ an $A$-algebra, let $\mathfrak{p}$ be a height-one prime of $A$, and let
 $\mathfrak{q}$ be a height-one prime of $B$ lying over $\mathfrak{p}$. Then for every $a \in A$,
 $a \in \mathfrak{p}$ if and only if the image of $a$ in $B$ lies in $\mathfrak{q}$. -/
+@[deprecated "Use `Ideal.mem_of_liesOver`." (since := "2026-12-15")]
 lemma mem_of_liesOver (𝔭 : HeightOneSpectrum A) (𝔮 : HeightOneSpectrum B)
     (hlo : 𝔮.asIdeal.LiesOver 𝔭.asIdeal) (a : A) :
-    a ∈ 𝔭.asIdeal ↔ algebraMap A B a ∈ 𝔮.asIdeal := by
-  rw [hlo.over]; exact Ideal.mem_comap
+    a ∈ 𝔭.asIdeal ↔ algebraMap A B a ∈ 𝔮.asIdeal :=
+  letI := hlo
+  Ideal.mem_of_liesOver 𝔮.asIdeal 𝔭.asIdeal a
 
 set_option maxHeartbeats 800000 in
 set_option linter.unusedSectionVars false in
@@ -119,7 +121,7 @@ theorem valuation_extends_of_liesOver
   obtain ⟨n, d, hnd⟩ := 𝔭.exists_primeCompl_mul_eq_or_mul_eq (K := K) x
   have hd_𝔭 : (d : A) ∉ 𝔭.asIdeal := d.prop
   have hd_𝔮 : algebraMap A B (d : A) ∉ 𝔮.asIdeal :=
-    (mem_of_liesOver A B 𝔭 𝔮 hlo _).not.mp hd_𝔭
+    (letI := hlo; Ideal.mem_of_liesOver 𝔮.asIdeal 𝔭.asIdeal (d : A)).not.mp hd_𝔭
   have hvd_𝔭 : 𝔭.valuation K (algebraMap A K (d : A)) = 1 := by
     rw [HeightOneSpectrum.valuation_of_algebraMap]
     exact HeightOneSpectrum.intValuation_eq_one_iff.mpr hd_𝔭
@@ -170,7 +172,8 @@ theorem valuation_extends_of_liesOver
       IsScalarTower.algebraMap_apply A B L,
       HeightOneSpectrum.valuation_of_algebraMap,
       HeightOneSpectrum.intValuation_eq_one_iff]
-    exact (mem_of_liesOver A B 𝔭 𝔮 hlo n).not.symm
+    let := hlo
+    exact (Ideal.mem_of_liesOver 𝔮.asIdeal 𝔭.asIdeal n).not.symm
 
 set_option maxHeartbeats 800000 in
 /-- **A valuation centered at a height-one prime is equivalent to its adic valuation.** Let $B$ be
