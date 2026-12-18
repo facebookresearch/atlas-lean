@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# 3-PARTITION belongs to NP
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), 3-PARTITION (strongly NP-
-complete).
--/
 module
 
 public import CSLibExt.Complexity.NPComplete.ThreePartitionDefs
@@ -31,18 +24,18 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 # 3-PARTITION belongs to NP
 
 A certificate for an instance `(a, B)` with `N` numbers gives each number a label, and for each
-number the mask of the `N` numbers that carry its label. The check asks that there are `N` labels
-and `N` masks, that the `j`-th mask marks exactly the numbers whose label is the `j`-th label, and
-that every mask selects exactly three numbers whose sum is `B`. The last two conditions are
-SUBSET-SUM checks (`Cslib.Complexity.Karp.SSVerify.ssCheck`), on the numbers with target `B` and on
-a list of `N` ones with target `3`. The classes of equal labels then split the numbers into triples
-summing to `B`, so `N` is three times the number of labels, and numbering the labels gives the
-assignment of `ThreePartitionFeasible`. Labels and masks are only compared and counted, never
-enumerated.
+number a mask over the `N` numbers that marks those carrying its label. The check asks that there
+are `N` labels and `N` masks, that the `j`-th mask marks exactly the numbers whose label is the
+`j`-th label, and that every mask selects exactly three numbers whose sum is `B`. Both parts of the
+last condition are SUBSET-SUM checks (`Cslib.Complexity.Karp.SSVerify.ssCheck`): the sum on the
+numbers with target `B`, and the count on a list of `N` ones with target `3`. The classes of equal
+labels then split the numbers into triples summing to `B`, so `N` is three times the number of
+distinct labels, and numbering the distinct labels gives the assignment of
+`ThreePartitionFeasible`.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance,
-  and a well-formed feasible instance passes the certificate built from its assignment, which has
-  at most `10 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le`).
+  and a feasible instance passes the certificate built from its assignment, which has at most
+  `10 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` and the polynomial-time SUBSET-SUM
   verifier `Cslib.Complexity.Karp.isPolyTime_ssCheck` (`polyVerify`); `checkRaw_eq` relates it
