@@ -20,12 +20,10 @@ where $J_f(x, t) = \int K(x - y) \omega' f(y, \omega', t)\, dy\, d\omega'$ is th
 
 ## Expansion
 
-This frontier umbrella result splits into the following modular kinetic and PDE components:
-
-- **Propagation of chaos:** prove convergence of the empirical measure of the $N$-particle continuous-time Vicsek SDE on $\mathbb{R}^d \times \mathbb{S}^{d-1}$ to the Vicsek–Fokker–Planck PDE (Bolley–Cañizo–Carrillo).
-- **Free-energy Lyapunov functional and von Mises–Fisher equilibria:** prove the explicit threshold $\kappa_c = d$ and characterize all stationary solutions of the spatially homogeneous Smoluchowski/Fokker–Planck equation on $\mathbb{S}^{d-1}$ via the self-consistency equation for the Langevin/Bessel order parameter (Frouvelle–Liu 2012; Degond–Frouvelle–Liu 2013).
-- **Nonlinear stability of the polar manifold:** prove exponential convergence in $L^2$/Wasserstein distance to the von Mises–Fisher manifold for $\kappa > d$ and to the uniform distribution for $\kappa \le d$.
-- **Hydrodynamic closure and Generalized Collision Invariants (GCI):** derive the non-conservative Degond–Motsch SOH PDE via generalized collision invariants and establish local-in-time strong-solution convergence as $\varepsilon \to 0$.
+- **Propagation of chaos:** Establish convergence of the empirical measure of the continuous-time stochastic Vicsek system to the unnormalized-flux kinetic equation under explicit kernel and initial-law hypotheses.
+- **Free energy and stationary states:** The free-energy identity and LaSalle argument provide the Lyapunov step. Prove that a smooth nonnegative probability density $g$ has zero dissipation exactly when $g(\omega)=\exp((C+\omega\cdot J[g])/\sigma)$ for some real constant $C$, without assuming strict positivity in advance. Relate this criterion to all stationary solutions in the intended solution class, derive the scalar von Mises–Fisher moment equation, and analyze its roots to prove the threshold $\kappa_c=d$ and uniqueness of the positive concentration when $\kappa>d$.
+- **Nonlinear stability and convergence rates:** Establish the smoothing and uniform regularity bounds for the initial-data class. LaSalle attraction to a set does not select a limiting orientation or give a rate. Prove convergence to an individual polar equilibrium for $\kappa>d$ with nonzero initial flux and convergence to the uniform distribution for $\kappa\le d$. Account separately for zero initial flux, where the equation reduces to spherical heat flow. Establish exponential convergence in $L^2$ away from criticality and its Wasserstein consequences; at $\kappa=d$ with nonzero initial flux, use the critical algebraic rate rather than a blanket exponential claim.
+- **Hydrodynamic closure and generalized collision invariants:** Derive the nonconservative Degond–Motsch orientation equation using generalized collision invariants and distinguish it from the unnormalized-flux macroscopic limit. Establish local-in-time strong-solution convergence as $\varepsilon\to0$ under explicit hypotheses; the formal closure does not establish this convergence.
 
 ## Depends on
 
@@ -34,8 +32,13 @@ This frontier umbrella result splits into the following modular kinetic and PDE 
 
 ## Proof depends on
 
+
 - [Vicsek self-propelled particle model](vicsek-self-propelled-particle-model.md)
 - [Mean-field Kuramoto critical coupling and square-root onset](mean-field-kuramoto-critical-coupling.md)
+- [Dipolar Onsager free energy on the sphere](../lasalle-s-invariance-principle/dipolar-onsager-free-energy.md)
+- [Dipolar free-energy dissipation functional](../lasalle-s-invariance-principle/dipolar-free-energy-dissipation-functional.md)
+- [Free-energy dissipation for homogeneous dipolar alignment](../lasalle-s-invariance-principle/dipolar-free-energy-dissipation.md)
+- [LaSalle attraction for the homogeneous dipolar equation](../lasalle-s-invariance-principle/dipolar-lasalle-attraction.md)
 
 ## Sources
 
