@@ -15,7 +15,8 @@ Packing lets one encoding symbol over $\mathcal{T}_\tau$ carry many small-field 
 
 - [Packing small-field elements into tower-field elements](tower-packing.md)
 - [Additive FFT in the novel polynomial basis](additive-fft.md)
-- [The sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [Perfect completeness of the sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/sum-check-perfect-completeness.md)
+- [Soundness of the sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/sum-check-soundness.md)
 
 ## Sources
 

@@ -8,7 +8,8 @@ The language $\{\langle \varphi, k\rangle : \varphi \text{ is a CNF formula with
 
 ## Proof depends on
 
-- [The sum-check protocol](the-sum-check-protocol.md)
+- [Perfect completeness of the sum-check protocol](sum-check-perfect-completeness.md)
+- [Soundness of the sum-check protocol](sum-check-soundness.md)
 - [PRIMES is in P](../../polynomial-time-problems/aks-primality-test/primes-in-p.md)
 
 ## Expansion
