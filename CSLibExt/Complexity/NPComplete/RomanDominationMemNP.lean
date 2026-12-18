@@ -29,7 +29,7 @@ A certificate for an instance `(n, E, K)` has two parts. The first is a certific
 GRAPH COLORING verifier for the instance `(n, E, n)`: ROMAN DOMINATION and GRAPH COLORING define
 well-formed edge lists alike, and every graph on `n` vertices is `n`-colorable, so it passes
 exactly when `(n, E, K)` is well formed. The second is a list `T` of entries `(v, b, u)`: the
-vertex `v` has label `2` when `b` is true, and label `0` when `b` is false, with `u` a neighbour
+vertex `v` has label `2` when `b` is true, and label `0` when `b` is false, with `u` a neighbor
 of label `2`; every vertex without an entry has label `1`. The check `check (n, E, K) T` asks
 that
 
@@ -68,7 +68,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### Labels of a certificate -/
 
 /-- The certificate: entries `(v, b, u)`, read "`v` has label `2`" when `b` is true, and "`v` has
-label `0`, and its neighbour `u` has label `2`" when `b` is false. -/
+label `0`, and its neighbor `u` has label `2`" when `b` is false. -/
 private abbrev Certificate := List (ℕ × Bool × ℕ)
 
 /-- The label of the number `v`: `2` when an entry of label `2` names it, else `0` when an entry
@@ -206,7 +206,7 @@ private theorem check_sound {i : RomanDominationInstance} {T : Certificate} (hw 
   obtain ⟨hsort, hlt⟩ := increasing_iff.1 hinc
   have hnd : (T.map (·.1)).Nodup := hsort.imp fun h => Nat.ne_of_lt h
   refine ⟨fun v => labelOf T v.val, fun v => labelOf_le_two T v.val, fun v hv => ?_, ?_⟩
-  · -- `v` has an entry `s` of label `0`, whose neighbour `u` has label `2`.
+  · -- `v` has an entry `s` of label `0`, whose neighbor `u` has label `2`.
     dsimp only at hv
     unfold labelOf at hv
     split_ifs at hv with h1 h2
@@ -243,7 +243,7 @@ private theorem check_sound {i : RomanDominationInstance} {T : Certificate} (hw 
 
 /-- **Completeness.** On a well-formed instance, a Roman dominating function `g` of weight at
 most `K` gives a passing list: the entries of the vertices on an edge whose label under `g` is `0`
-or `2`, an entry of label `0` naming a neighbour of label `2`. -/
+or `2`, an entry of label `0` naming a neighbor of label `2`. -/
 private theorem check_complete {i : RomanDominationInstance} (hw : WellFormed i)
     (hf : RomanDominationFeasible i) :
     ∃ T : Certificate, check i T = true ∧ T.length ≤ 2 * i.2.1.length ∧
@@ -261,7 +261,7 @@ private theorem check_complete {i : RomanDominationInstance} (hw : WellFormed i)
     obtain ⟨-, he | he⟩ := adj_iff.1 huv
     · exact ⟨List.mem_flatMap.2 ⟨_, he, by simp⟩, List.mem_flatMap.2 ⟨_, he, by simp⟩⟩
     · exact ⟨List.mem_flatMap.2 ⟨_, he, by simp⟩, List.mem_flatMap.2 ⟨_, he, by simp⟩⟩
-  -- A neighbour of label `2`, when there is one.
+  -- A neighbor of label `2`, when there is one.
   let wit : ℕ → ℕ := fun v =>
     if h : ∃ u : Fin n, ∃ hv : v < n, (Graph (n, E, K)).Adj u ⟨v, hv⟩ ∧ g u = 2 then
       h.choose.val else 0
@@ -287,7 +287,7 @@ private theorem check_complete {i : RomanDominationInstance} (hw : WellFormed i)
   refine ⟨T, ?_, ?_, fun t ht => ?_⟩
   · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
     refine ⟨⟨increasing_iff.2 ⟨hTvs ▸ hsorted, hlt⟩, fun t ht => ?_⟩, ?_⟩
-    · -- An entry of label `0` names a neighbour of label `2`.
+    · -- An entry of label `0` names a neighbor of label `2`.
       obtain ⟨hv, het⟩ := hmemT t ht
       obtain ⟨hvn, -, hv1⟩ := (hmem _).1 hv
       rw [het]
@@ -350,10 +350,10 @@ private theorem check_complete {i : RomanDominationInstance} (hw : WellFormed i)
 
 /-! ### Counting frames onto a binary numeral -/
 
--- Glue that sibling membership proofs carry too, in their own forms: a binary counter that goes
--- up by one at each counted frame of a raw list, so that a number of entries can be added to a
--- number given in binary. It is kept private here so that maintainers can later fold the copies
--- into one shared lemma.
+-- Glue: a binary counter that goes up by one at each counted frame of a raw list, so that a
+-- number of entries can be added to a number given in binary. Sibling membership proofs that
+-- compare counts of entries with numbers given in binary need the same glue; it is kept private
+-- here so that maintainers can fold the copies into one shared lemma later.
 
 /-- Least-significant-bit-first increment of a binary numeral. -/
 private def incrBits : List Bool → List Bool
@@ -677,8 +677,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
 -- `(n, E, K)` goes to the instance `(n, E, n)`, which GRAPH COLORING accepts exactly when
 -- `(n, E, K)` is well formed, since ROMAN DOMINATION and GRAPH COLORING define well-formed edge
 -- lists alike and every graph on `n` vertices is `n`-colorable. Sibling membership proofs for
--- problems on graphs given as `(n, E, K)` carry the same glue; it is kept private here so that
--- maintainers can later fold the copies into one shared lemma.
+-- problems on graphs given as `(n, E, K)` need the same glue; it is kept private here so that
+-- maintainers can fold the copies into one shared lemma later.
 
 /-- The instance `(n, E, n)` of GRAPH COLORING, written on the raw instance `(n, E, K)`. -/
 private def toColoring (x : List Bool) : List Bool :=
