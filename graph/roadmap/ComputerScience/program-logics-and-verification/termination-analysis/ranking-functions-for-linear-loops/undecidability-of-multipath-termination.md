@@ -29,13 +29,14 @@ The source's claims beyond the statement above. For a single affine path, in con
 
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Universal termination of two-counter programs is undecidable](universal-termination-of-two-counter-programs.md)
-- [Multipath loop associated to a counter program](counter-program-multipath-loop.md)
+- [Multipath loop associated to a counter program](counter-program-multipath-loop.md) (guarded version)
 
 ## Expansion
 
-The survey uses counter-program halting for a specified start and counter-program mortality for arbitrary starts. Its construction gives one variable per counter and one for the label. It reports agreement of universal termination over the integers, rationals and reals for the generated loops, not for arbitrary loops.
+The survey uses one variable per counter and one for the label. It reports agreement of universal termination over the integers, rationals and reals for the generated loops, not for arbitrary loops. The simulation here uses the guarded version of the construction, not the displayed paths alone. An expansion should establish the following correspondences:
 
-An expansion should make the simulation precise for both problems. It must account for the counter instruction conventions, including decrement at zero, and for starts outside the valid configurations in the universal case. It should also justify the domain transfer for the constructed loops and keep the specified start fixed in the halting reduction.
+- For universal termination, reduce from mortality over **all** valid starting labels and counter values. Embed each infinite valid execution as a loop run in each domain. Conversely, recover a valid execution from an infinite run: check that the location is already an instruction label and that flooring just the counter coordinates preserves the guards and commutes with each unit update.
+- For termination from a specified start, use the halting premise with both counters zero. Give each nonhalting control state a block entry and use the final label for halt. Translate a zero test by targeting the two successor entries. For a conditional decrement, target a separate decrement on the positive branch and the zero successor directly otherwise. Follow an increment or decrement by a test with both targets equal to its successor entry. Check the correspondence in both directions at block boundaries. The integer singleton consists of the entry label and zero counters. Flooring must fix that start; no rounding argument for a general initial polyhedron is required.
 
 ## Sources
 

@@ -7,7 +7,9 @@ Visit the instructions in label order. Each path contributed at label $j$ requir
 - An increment of counter $i$ contributes one path with $p'=j+1$ and $x'=x+e_i$. A decrement contributes one with $p'=j+1$ and $x'=x-e_i$.
 - A test of counter $i$ with targets $u,v$ contributes two paths. One additionally requires $x_i\ge 1$ and sets $p'=u$; the other requires $x_i\le 0$ and sets $p'=v$. Both set $x'=x$.
 
-The halt label contributes no path. There are no other guards. In particular the test has no branch for $0<x_i<1$, and a decrement has no positivity test. The vector notation takes coordinates not assigned by an instruction to retain their values.
+The halt label contributes no path. The paths as displayed in the survey have no other guards. In particular the test has no branch for $0<x_i<1$, and a decrement has no positivity test. The vector notation takes coordinates not assigned by an instruction to retain their values.
+
+**Guarded version.** For the simulation, this page imposes the nonnegativity condition from valid configurations as follows. Add $x_\ell\ge 0$ for every $1\le\ell\le r$ to every path guard. On a decrement of counter $i$, also require $x_i\ge 1$. Keep the location tests, the two test branches and all updates as above. These extra inequalities are not in the survey's displayed paths.
 
 ## Depends on
 
