@@ -150015,7 +150015,7 @@
 "Matrix.isSemiOrthogonal_iff": "6b1fea0a17b093e7",
 "Matrix.isSymm_prod_iff": "ea24b40afd1da59b",
 "Matrix.isSymm_symmetricNormalization": "d171d0c5ccfb9ac6",
-"Matrix.isTotallyUnimodular_iff_equicoloring": "d476427155b846a8",
+"Matrix.isTotallyUnimodular_iff_equicoloring": "4141d9ea02590af7",
 "Matrix.isTotallyUnimodular_of_signing": "08a9dff5e2b4313a",
 "Matrix.isUnit_add_vecMulVec_iff": "6b68e0af7dc081e6",
 "Matrix.isUnit_det_gaussSeidelPreconditioner": "655d228819cadab4",
