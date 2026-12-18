@@ -71,10 +71,9 @@ the latter can record log odds contrasts. There are distinct laws with identical
 exactly when the mass instrument kills a nonzero zero-sum direction and the log instrument
 kills a direction with exactly the same signs, including the same zeros. Furthermore,
 whenever ambiguity is possible there are indistinguishable positive laws with arbitrarily
-small total overlap, the sum of their coordinatewise minima. Their common readings need
-not be the readings of an initially proposed rival pair. Normalization must be imposed on
-the mass direction; the log direction need not have sum zero. Neither a dimension count
-nor independent sign choices for individual instruments suffice.
+small total overlap, the sum of their coordinatewise minima. The mass direction is required
+to sum to zero; the log direction is not. The common readings of the near-disjoint pair are
+not prescribed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical difference by observable events. The
