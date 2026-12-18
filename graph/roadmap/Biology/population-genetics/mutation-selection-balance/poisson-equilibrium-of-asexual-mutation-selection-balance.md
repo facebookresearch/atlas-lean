@@ -26,61 +26,56 @@ Proof prerequisites:
 
 ## Remarks
 
-Johnson writes: "I assume that there is an effectively infinite, strictly asexual population"; "Generations are
-assumed to be discrete and non-overlapping. There are only two events in the life cycle, selection and mutation, so
-the ordering does not matter. It is more convenient to choose the census point to be after mutation but before
-selection. The number of mutations arising per individual, per generation, is a Poisson variate with some mean ($U$
-in the wild-type subpopulation). The mutation rate is assumed to be independent of the fitness of an individual";
-and "the number of loci is effectively infinite, so that the frequencies of deleterious alleles are vanishingly
-small, and therefore there is no back-mutation or recurrent mutation" (p. 2390). Of selection he writes: "Each
-individual contributes to the next generation in proportion to its fitness" (p. 2391). He notes that "here a given
-mutation does not reduce fitness by a factor exactly $(1 - s)$, but by a factor $e^{-s}$" (p. 2390), and calls
-$\bar s$ "the mean reduction in log fitness caused by each mutation" (p. 2389): in the quotations from Johnson, $s$
-is the effect of a mutation on log-fitness and $\bar s$ its mean, not the $s$ of the statement. Of his recursion for
-mutation, (7), he writes: "This simple expression is obtained by making use of the convolution theorem for Laplace
-transforms, i.e. the LT of the distribution of the sum of independent random variables is the product of their
-individual LTs" (p. 2391). He writes: "Equilibrium fitness distributions exist for any chosen maximum fitness
-present in the population, so without loss of generality suppose that the fittest genotype, with fitness $w = 1$, is
-present in the population", and gives the mean fitness $e^{-U}$ at equilibrium (p. 2391). For "a distribution of
-effects composed of $n$ discrete classes, with a fraction $\alpha_i$ being in the $i$th class and having effect
-$s_i$ on log-fitness", he writes, after his (10): "the numbers of mutations in different classes are independently
-Poisson distributed, with the mean for the $i$th class being $\alpha_iU/(1 - e^{-s_i})$. For a single class of
-mutation, this is identical to Haigh's (1978) result, because $(1 - e^{-s_i})$ is the selection coefficient in the
-classical sense" (p. 2391). For a population "which is initially genetically homogenous", with $x = 0$ for all
-individuals at time zero, he gives the dynamics, his (12), and the mean fitness at time $t \ge 3$,
-$\langle w\rangle = e^{U(\tilde d(t) - 1)}$, his (14); of the limit (16) he writes: "This satisfies the recursion
-equation (9), which verifies that finding the limiting state of the dynamics as $t \to \infty$ gives the same result
-as finding the equilibrium directly" (Section 3(a)(ii), pp. 2391–2392). "If all mutations have an equal effect of
-increasing $x$ by some amount $\bar s$, then $\tilde d(z) = e^{-\bar sz}$" (Section 4(a), p. 2393).
+Johnson's population reproduces only asexually and is so large as to be effectively infinite; generations are discrete
+and do not overlap, and the life cycle has two events only, mutation and selection, so that their order is
+immaterial; he counts the population after mutation and before selection, lets the mutations that each individual
+gains in a generation be Poisson-distributed, the mean being $U$ for the wild-type subpopulation, and makes the
+mutation rate independent of an individual's fitness; and, the number of loci being in effect infinite, each
+deleterious allele stays vanishingly rare, so that neither back-mutation nor recurrent mutation occurs (p. 2390).
+For selection, each individual's share of offspring is proportional to its fitness (p. 2391). He notes that a given
+mutation here reduces fitness by a factor $e^{-s}$ rather than exactly $(1 - s)$ (p. 2390), and calls $\bar s$ the
+average drop in log fitness per mutation (p. 2389): in Johnson's usage, $s$ is the effect of a mutation on
+log-fitness and $\bar s$ its mean, not the $s$ of the statement. His recursion for mutation, (7), rests, he says, on
+the Laplace-transform convolution theorem, by which the distribution of a sum of independent terms has as its LT the
+product of the terms' LTs (p. 2391). Since an equilibrium distribution of fitness exists
+whatever the highest fitness found in the population, he assumes, as he may, that a genotype of fitness $w = 1$, the
+fittest, is present, and gives the mean fitness $e^{-U}$ at equilibrium (p. 2391). When mutational effects fall into
+$n$ discrete classes, a fraction $\alpha_i$ of mutations lying in the $i$th class with effect $s_i$ on log-fitness,
+he states after his (10) that the class-by-class mutation counts are independent Poisson variables, the $i$th with
+mean $\alpha_iU/(1 - e^{-s_i})$, which for a single class reproduces Haigh's (1978) result, $(1 - e^{-s_i})$ being
+the classical selection coefficient (p. 2391). For a population that is genetically homogeneous at the start, with
+$x = 0$ for every individual at time zero, he gives the dynamics, his (12), and the mean fitness at time $t \ge 3$,
+$\langle w\rangle = e^{U(\tilde d(t) - 1)}$, his (14); the limit (16), he notes, obeys the recursion equation (9),
+confirming that the long-time limit of the dynamics coincides with the equilibrium computed directly (Section
+3(a)(ii), pp. 2391–2392). When every mutation raises $x$ by the same amount $\bar s$, $\tilde d(z) = e^{-\bar sz}$
+(Section 4(a), p. 2393).
 
-Gordo and Charlesworth write: "An effectively infinite asexual population subject to recurrent deleterious mutations
-will achieve an equilibrium resulting from the continuous appearance of new mutations opposed by selection against
-them: deterministic mutation-selection balance. With independent and identical effects of each mutation, the
-equilibrium number of mutations in a haploid randomly mating population follows a Poisson distribution with mean
-$u/s$ (Kimura and Maruyama 1966; Haigh 1978), where $u$ is the per genome mutation rate and $s$ is the selection
-coefficient against a deleterious mutation. At this deterministic equilibrium, the number of individuals free of
-mutations (the best or 'least-loaded' class) in a large population of $N$ breeding adults, is $n_0 = N\exp(-u/s)$",
-and "Once the best class is lost, the new least-loaded class is now the one that has one mutation" (p. 1379). They
-write: "We start with a haploid asexual population at equilibrium under mutation-selection balance, with
-$x_0 = \exp(-u/s)$ being the frequency of individuals in the least-loaded class. The existence of this equilibrium
-requires that the number of individuals in the best class ($n_0 = Nx_0$) be $>1$", and "If by chance the
-least-loaded class goes extinct ($x = 0$), then the ratchet has clicked and the mean fitness will decline toward a
-new deterministic equilibrium value, $(1 - s)e^{-u}$" (p. 1380).
+Gordo and Charlesworth (p. 1379): an asexual population of effectively infinite size that keeps receiving
+deleterious mutations reaches an equilibrium in which the constant arrival of new mutations is countered by
+selection, a deterministic balance between mutation and selection; if every mutation acts independently with the
+same effect, then, in a haploid population mating at random, at equilibrium the mutation count of an individual
+follows a Poisson law with mean $u/s$ (Kimura and Maruyama 1966; Haigh 1978), with $u$ the mutation rate per genome
+and $s$ the selection coefficient acting against each deleterious mutation; at that deterministic equilibrium,
+$n_0 = N\exp(-u/s)$ of the $N$ breeding adults of a large population are mutation-free (the best or least-loaded
+class); and after the loss of the best class, the class with one mutation takes over as least-loaded. Their starting
+point (p. 1380) is mutation-selection balance in an asexual haploid population, with $x_0 = \exp(-u/s)$ for the
+least-loaded class's frequency, an equilibrium that exists only if the best class has more than one individual
+($n_0 = Nx_0 > 1$); should the least-loaded class die out by chance ($x = 0$), the ratchet clicks, and the mean
+fitness drops towards $(1 - s)e^{-u}$, its value at the next deterministic equilibrium.
 
-For asexual reproduction, "If the number of new mutations follows Poisson distribution with mean $2M$", Kimura and
-Maruyama find that at an equilibrium at which the frequency $f_0$ of individuals with no mutant genes is unchanged
-the mean fitness is $\bar w = w_0e^{-2M}$, their (3.3), where their (3.1) "is quite general and no restriction is
-given to the form of $w_i$'s"; "if we assume that mutations are deleterious and the individuals with no mutant genes
-have the highest fitness", the mutational load is $1 - e^{-2M}$, their (3.4) (p. 1343). Johnson cites this: "if
-mutations arise as a Poisson process at rate $U$ per generation, then the population mean fitness is $e^{-U}$,
-regardless of the distribution or magnitude of mutational effects, or the degree of epistasis (Kimura & Maruyama
-1966)" (p. 2389). Felsenstein writes that computing the effect of mutations on mean population fitness "leads to a
-rather surprising general result known as the Haldane-Muller principle", and that "the presence of mutation
-depresses the mean fitness of the population by an amount equal to the rate of mutation to the deleterious allele"
-(p. 156). He derives it at one locus, (III-28)–(III-33), and writes: "If population mean fitness is the product of
-mean fitnesses for the individual loci, as will be the case if there is multiplication of fitnesses between loci and
-no linkage disequilibrium, then for $n$ partially dominant loci $\bar w \simeq (1 - 2u)^n \simeq e^{-2nu}$",
-(III-34) (Section III.7, p. 157).
+For asexual reproduction with a Poisson count of new mutations of mean $2M$, Kimura and Maruyama find that at an
+equilibrium leaving unchanged the frequency $f_0$ of individuals without mutant genes, the mean fitness is
+$\bar w = w_0e^{-2M}$, their (3.3), their (3.1) being fully general, with no restriction on the form of the $w_i$;
+if mutations are taken to be harmful, with the mutation-free individuals fittest, the mutational load is
+$1 - e^{-2M}$, their (3.4) (p. 1343). Johnson cites this (p. 2389): when mutations arrive in each generation as a
+Poisson process of rate $U$, the population's mean fitness is $e^{-U}$, whatever the mutational effects'
+distribution and size and however much epistasis there is (Kimura & Maruyama 1966). Felsenstein writes that working
+out how mutations affect mean population fitness yields a general result, rather unexpected, the so-called
+Haldane-Muller principle: mutation lowers mean fitness by exactly the rate at which the deleterious allele arises by
+mutation (p. 156). He derives it at one locus, (III-28)–(III-33), and notes that if population mean fitness
+factorizes over loci into their separate mean fitnesses, as happens when fitnesses multiply across loci without
+linkage disequilibrium, $n$ partially dominant loci give $\bar w \simeq (1 - 2u)^n \simeq e^{-2nu}$, (III-34)
+(Section III.7, p. 157).
 
 ## Sources
 
