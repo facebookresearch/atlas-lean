@@ -5,7 +5,9 @@ Suppose $f$ is holomorphic near $0$, satisfies $f(0)=0$ and is not constant on a
 ## Depends on
 
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): all differentiability and all neighborhoods are complex one-dimensional; only the germ of the inner function at zero is relevant.
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): a punctured disc is an open disc of positive radius with its center removed. A removable singularity has a holomorphic filling, a pole has modulus tending to infinity, and an essential singularity has neither property.
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): a punctured disc is an open disc of positive radius with its center removed.
+- [Isolated singularity, removable singularity, pole and essential singularity](isolated-singularity-and-its-types.md), for the three types of singularity compared in the statement.
+- [A pole is a quotient $g(z)/(z - z_0)^m$ with $g(z_0) \neq 0$](pole-as-quotient-by-a-power.md), for the order of a pole as the exponent $m$.
 - [Multiplicity of a pole](../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the order of a pole is its positive multiplicity, the negative of its signed meromorphic order.
 
 ## Proof depends on
