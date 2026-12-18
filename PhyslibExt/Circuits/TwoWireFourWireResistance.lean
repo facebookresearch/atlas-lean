@@ -16,20 +16,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Two-wire and four-wire resistance readings
 
+A two-wire reading adds the force-lead resistances; an ideal four-wire reading gives the specimen's.
+
+## i. Overview
+
 A known direct current is driven through a specimen along a force path made of two leads and the
 specimen. A two-wire reading divides the voltage between the outer ends of the force path by the
 current, so the lead resistances add to the specimen's. A four-wire reading takes the voltage
 through two separate sense leads attached at the specimen's own terminals. When the sense leads
 carry no current they drop no voltage, and the reading is the specimen resistance alone.
-
-## Main statements
-
-* `twoWireFourWire_readings`: the two readings, and the drop between any two terminals of the
-  force path, for every nonzero current and all real resistances.
-* `twoWireFourWire_resistance`: the same readings, for a positive specimen resistance and
-  nonnegative force-lead resistances.
-
-## Implementation notes
 
 The circuit is stated with `satisfiesBranchEquations`: each branch voltage is the potential at the
 branch's tail minus the potential at its head, and every branch obeys Ohm's law.
@@ -37,7 +32,19 @@ branch's tail minus the potential at its head, and every branch obeys Ohm's law.
 specimen and force-lead resistances stay because the statement fixes them, although the readings
 need none of them.
 
-## References
+## ii. Key results
+
+* `twoWireFourWire_readings`: the two readings, and the drop between any two terminals of the
+  force path, for every nonzero current and all real resistances.
+* `twoWireFourWire_resistance`: the same readings, for a positive specimen resistance and
+  nonnegative force-lead resistances.
+
+## iii. Table of contents
+
+* A. Readings for every current
+* B. The readings under the stated hypotheses
+
+## iv. References
 
 * [T. R. Kuphaldt, *Lessons in Electric Circuits*, vol. I (ch. 8, "Kelvin (4-wire) Resistance
   Measurement")][kuphaldt2015lessons]
@@ -46,6 +53,8 @@ need none of them.
 namespace WantedExt.Physics
 
 open PhyslibExt.Circuits.LinearMNAStamping
+
+/-! ## A. Readings for every current -/
 
 /-- **Two-wire and four-wire readings for every current.** Consider six nodes $0, \dots, 5$
 and five ohmic branches, each running from a tail node to a head node: the force path
@@ -119,6 +128,8 @@ public theorem twoWireFourWire_readings
     rw [div_eq_iff hI]
     fin_cases a <;> fin_cases b <;> simp [Fin.le_def] at hab <;>
       simp [Finset.sum_filter, Fin.sum_univ_succ] <;> linarith
+
+/-! ## B. The readings under the stated hypotheses -/
 
 -- The statement fixes hypotheses that `twoWireFourWire_readings` does not use.
 set_option linter.unusedVariables false in
