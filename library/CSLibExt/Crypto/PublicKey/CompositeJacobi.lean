@@ -44,6 +44,9 @@ modulus `N = p q`, it defines Blum keys (`IsBlum`); the residuosity experiment t
 * `compositeJacobi_key`: the last three facts for every RSA key, its primes odd or not. At the
   prime `2` the Legendre symbol is Mathlib's, the quadratic character of `ZMod 2` (`1` at odd
   numbers, `0` at even ones), not the Kronecker symbol.
+* `bijOn_sq_quadraticResidues`: modulo a Blum integer `N`, each square unit has exactly four
+  square roots, exactly one of them a square unit, so squaring permutes the square units; `-1` is
+  a pseudosquare; and there are `φ(N) / 4` square units and `φ(N) / 4` pseudosquares.
 
 ## Proof outline
 
@@ -63,6 +66,12 @@ modulus `N = p q`, it defines Blum keys (`IsBlum`); the residuosity experiment t
   squaring.
 * On the keys that a family satisfying the assumption samples, the two worlds of `modulusExp` are
   those of `uniformModulusExp`, so the assumption's bound carries over.
+* Modulo a Blum integer, the Chinese remainder theorem splits the units that square to `1` into
+  `±1` modulo `p` times `±1` modulo `q`, four of them, and every fibre of squaring over a square
+  has that size. Since `-1` is not a square modulo `p` or `q`, the only square among them is `1`,
+  so squaring is injective on the finite set of square units and hence a permutation of it.
+  Counting fibres shows that `φ(N)` is four times the number of square units, and the
+  pseudosquares are `-1` times the squares.
 
 ## References
 
@@ -70,6 +79,8 @@ modulus `N = p q`, it defines Blum keys (`IsBlum`); the residuosity experiment t
 * [J. Katz and Y. Lindell, *Introduction to Modern Cryptography*][katz2020modern]
 * [K. Ireland and M. Rosen,
   *A Classical Introduction to Modern Number Theory*][ireland1990classical]
+* [S. Goldwasser and M. Bellare, *Lecture Notes on Cryptography*][goldwasser2008lecture]
+* [O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*][goldreich2001foundations]
 -/
 
 @[expose] public section
@@ -1234,6 +1245,123 @@ private theorem uniform_negligible (gen : ℕ → PMF RSA.Key)
   simp only [uniformModulusExp_eq gen y hQ D]
   exact hQ.2.2 D hD coins c
 
+/-! ### Squaring modulo a Blum integer -/
+
+/-- Modulo a prime `p ≡ 3 (mod 4)`, `-1` has quadratic character `-1`. -/
+private theorem chi_neg_one {N : ℕ} (p : ℕ) (hp : p.Prime) (h : p ∣ N) (hp4 : p % 4 = 3) :
+    chi p hp h (-1) = -1 := by
+  have := Fact.mk hp
+  rcases chi_dichotomy p hp h (-1) with h1 | h1
+  · exfalso
+    rw [chi, Units.val_neg, Units.val_one, map_neg, map_one,
+      quadraticChar_one_iff_isSquare (neg_ne_zero.mpr one_ne_zero)] at h1
+    exact (ZMod.exists_sq_eq_neg_one_iff (p := p)).mp h1 hp4
+  · exact h1
+
+/-- Modulo a prime `p ≡ 3 (mod 4)`, a square unit whose square is `1` is `1`, since `-1` is not
+a square. -/
+private theorem eq_one_of_sq_eq_one {p : ℕ} [Fact p.Prime] (hp : p % 4 = 3) {a b : (ZMod p)ˣ}
+    (hab : a = b ^ 2) (ha : a ^ 2 = 1) : a = 1 := by
+  have h1 : (a : ZMod p) * a = 1 := by
+    rw [← pow_two, ← Units.val_pow_eq_pow_val, ha, Units.val_one]
+  rcases mul_self_eq_one_iff.mp h1 with h | h
+  · exact Units.ext h
+  · exfalso
+    refine (ZMod.exists_sq_eq_neg_one_iff (p := p)).mp ⟨(b : ZMod p), ?_⟩ hp
+    rw [← h, hab, Units.val_pow_eq_pow_val, pow_two]
+
+/-- Modulo a prime `p ≡ 3 (mod 4)`, exactly two units square to `1`. -/
+private theorem card_sq_eq_one {p : ℕ} [Fact p.Prime] (hp : p % 4 = 3) :
+    (Finset.univ.filter fun a : (ZMod p)ˣ => a ^ 2 = 1).card = 2 := by
+  have : Fact (2 < p) := ⟨by omega⟩
+  have hne : (1 : (ZMod p)ˣ) ≠ -1 := fun h =>
+    ZMod.neg_one_ne_one (by simpa using (congrArg Units.val h).symm)
+  have hs : (Finset.univ.filter fun a : (ZMod p)ˣ => a ^ 2 = 1) = {1, -1} := by
+    ext a
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton, Units.ext_iff, Units.val_one, Units.val_neg, pow_two]
+    exact mul_self_eq_one_iff
+  rw [hs, Finset.card_pair hne]
+
+/-- The Chinese remainder theorem on the units modulo `p q`. -/
+private noncomputable def crt (key : RSA.Key) : (ZMod key.n)ˣ ≃* (ZMod key.p)ˣ × (ZMod key.q)ˣ :=
+  (Units.mapEquiv
+    (ZMod.chineseRemainder ((Nat.coprime_primes key.hp key.hq).mpr key.hpq)).toMulEquiv).trans
+    MulEquiv.prodUnits
+
+/-- Modulo a Blum integer, exactly four units square to `1`. -/
+private theorem card_sq_eq_one_blum (key : RSA.Key) (hB : IsBlum key) :
+    (Finset.univ.filter fun x : (ZMod key.n)ˣ => x ^ 2 = 1).card = 4 := by
+  have := Fact.mk key.hp
+  have := Fact.mk key.hq
+  rw [Finset.card_equiv (crt key).toEquiv
+    (t := (Finset.univ.filter fun a : (ZMod key.p)ˣ => a ^ 2 = 1) ×ˢ
+      (Finset.univ.filter fun b : (ZMod key.q)ˣ => b ^ 2 = 1)) ?_,
+    Finset.card_product, card_sq_eq_one hB.1, card_sq_eq_one hB.2]
+  intro x
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product,
+    MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
+  rw [← (crt key).injective.eq_iff, map_pow, map_one, Prod.ext_iff, Prod.pow_fst, Prod.pow_snd,
+    Prod.fst_one, Prod.snd_one]
+
+/-- Modulo a Blum integer, a square unit whose square is `1` is `1`. -/
+private theorem eq_one_of_isSquare_of_sq_eq_one (key : RSA.Key) (hB : IsBlum key)
+    {k : (ZMod key.n)ˣ} (hk : IsSquare k) (hk2 : k ^ 2 = 1) : k = 1 := by
+  have := Fact.mk key.hp
+  have := Fact.mk key.hq
+  obtain ⟨s, rfl⟩ := hk
+  apply (crt key).injective
+  have hc : crt key (s * s) = crt key s ^ 2 := by rw [map_mul, pow_two]
+  have h2 := congrArg (crt key) hk2
+  rw [map_pow, map_one, hc] at h2
+  rw [map_one, hc]
+  refine Prod.ext ?_ ?_
+  · exact eq_one_of_sq_eq_one hB.1 (b := (crt key s).1) (Prod.pow_fst _ _)
+      (by rw [← Prod.pow_fst, h2, Prod.fst_one])
+  · exact eq_one_of_sq_eq_one hB.2 (b := (crt key s).2) (Prod.pow_snd _ _)
+      (by rw [← Prod.pow_snd, h2, Prod.snd_one])
+
+private theorem mem_quadraticResidues_iff_isSquare (N : ℕ) [NeZero N] (z : (ZMod N)ˣ) :
+    z ∈ quadraticResidues N ↔ IsSquare z := by
+  simp [quadraticResidues]
+
+/-- Squaring maps the square units into themselves. -/
+private theorem mapsTo_sq (N : ℕ) [NeZero N] :
+    Set.MapsTo (fun x : (ZMod N)ˣ => x ^ 2) (quadraticResidues N : Set (ZMod N)ˣ)
+      (quadraticResidues N : Set (ZMod N)ˣ) := fun x _ => by
+  rw [Finset.mem_coe, mem_quadraticResidues_iff_isSquare]
+  exact ⟨x, sq x⟩
+
+/-- Modulo a Blum integer, squaring is injective on the square units. -/
+private theorem injOn_sq (key : RSA.Key) (hB : IsBlum key) :
+    Set.InjOn (fun x : (ZMod key.n)ˣ => x ^ 2) (quadraticResidues key.n : Set (ZMod key.n)ˣ) := by
+  intro a ha b hb hab
+  rw [Finset.mem_coe, mem_quadraticResidues_iff_isSquare] at ha hb
+  simp only at hab
+  have h1 : (a * b⁻¹) ^ 2 = 1 := by rw [mul_pow, hab, inv_pow, mul_inv_cancel]
+  exact mul_inv_eq_one.mp (eq_one_of_isSquare_of_sq_eq_one key hB (ha.mul hb.inv) h1)
+
+/-- The square roots in `ZMod N` of a unit are the coercions of its square roots among the
+units. -/
+private theorem card_roots_eq (N : ℕ) [NeZero N] (x : (ZMod N)ˣ) :
+    (Finset.univ.filter fun r : ZMod N => r ^ 2 = (x : ZMod N)).card =
+      (Finset.univ.filter fun r : (ZMod N)ˣ => r ^ 2 = x).card := by
+  have hs : (Finset.univ.filter fun r : ZMod N => r ^ 2 = (x : ZMod N)) =
+      (Finset.univ.filter fun r : (ZMod N)ˣ => r ^ 2 = x).map
+        ⟨Units.val, Units.val_injective⟩ := by
+    ext r
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map,
+      Function.Embedding.coeFn_mk]
+    constructor
+    · intro hr
+      have hu : IsUnit r := (isUnit_pow_iff two_ne_zero).mp (hr ▸ x.isUnit)
+      exact ⟨hu.unit, Units.ext (by rw [Units.val_pow_eq_pow_val, IsUnit.unit_spec, hr]),
+        hu.unit_spec⟩
+    · rintro ⟨a, ha, rfl⟩
+      show (a : ZMod N) ^ 2 = x
+      rw [← Units.val_pow_eq_pow_val, ha]
+  rw [hs, Finset.card_map]
+
 /-! ### The statements -/
 
 /-- **Jacobi symbols and the residuosity experiment modulo `p q`.** Let `key` be an RSA key, with
@@ -1324,5 +1452,79 @@ theorem compositeJacobi :
                 (if b then pseudosquares key.n else quadraticResidues key.n) hs).map
                 (fun z => D z r) :=
   ⟨jacobi_machine, uniform_negligible, fun key _ _ => compositeJacobi_key key⟩
+
+/-- **Squaring permutes the quadratic residues modulo a Blum integer.** Let `key` be an RSA key
+whose distinct primes `p` and `q` are both `3` modulo `4` (`IsBlum key`), and let `N = p q`.
+Write `QR_N` for the square units modulo `N` (`quadraticResidues`) and `QNR_N^{+1}` for the
+pseudosquares, the units with Jacobi symbol `+1` that are not squares (`pseudosquares`). Then:
+
+* every `x` in `QR_N` has exactly four square roots in `ZMod N`, and exactly one unit `r` in
+  `QR_N` satisfies `r ^ 2 = x`;
+* `r ↦ r ^ 2` maps `QR_N` bijectively onto `QR_N`;
+* `-1` is a pseudosquare;
+* `4 |QR_N| = φ(N)` and `4 |QNR_N^{+1}| = φ(N)`, so each of the two sets has `φ(N) / 4`
+  elements.
+
+The statement does not involve the exponents of the key.
+
+Source: [S. Goldwasser and M. Bellare, *Lecture Notes on Cryptography* (§2.3.5, Definition 2.45
+and Lemma 2.46 with its proof, pp. 32–33)][goldwasser2008lecture] for the first two items, for
+distinct odd primes `p ≡ q ≡ 3 (mod 4)`; their Definition 2.45 also asks the two primes to have
+the same bit length, which the proof of Lemma 2.46 does not use. Four square roots of every
+square modulo a product of two primes are also stated in
+[Goldwasser and Bellare (Appendix C.6, Fact C.25, p. 262)][goldwasser2008lecture]. The same
+notes state the third item for `p ≡ 3 (mod 8)` and `q ≡ 7 (mod 8)`
+[Goldwasser and Bellare (§10.4.2, item 1, p. 174)][goldwasser2008lecture]; for every Blum
+integer it is derived here, and so are the two counts. These facts about Blum integers are also
+credited to [J. Katz and Y. Lindell, *Introduction to Modern Cryptography*][katz2020modern]
+(not read; unverified) and to [O. Goldreich, *Foundations of Cryptography, Volume 1: Basic
+Tools* (Appendix A.2.4)][goldreich2001foundations] (not read; unverified). -/
+theorem bijOn_sq_quadraticResidues (key : RSA.Key) (hB : IsBlum key) :
+    (∀ x ∈ quadraticResidues key.n,
+      (Finset.univ.filter fun r : ZMod key.n => r ^ 2 = (x : ZMod key.n)).card = 4 ∧
+      ∃! r : (ZMod key.n)ˣ, r ∈ quadraticResidues key.n ∧ r ^ 2 = x) ∧
+    Set.BijOn (fun r : (ZMod key.n)ˣ => r ^ 2) (quadraticResidues key.n : Set (ZMod key.n)ˣ)
+      (quadraticResidues key.n : Set (ZMod key.n)ˣ) ∧
+    -1 ∈ pseudosquares key.n ∧
+    4 * (quadraticResidues key.n).card = key.n.totient ∧
+    4 * (pseudosquares key.n).card = key.n.totient := by
+  classical
+  have hinj := injOn_sq key hB
+  have hbij : Set.BijOn (fun r : (ZMod key.n)ˣ => r ^ 2)
+      (quadraticResidues key.n : Set (ZMod key.n)ˣ)
+      (quadraticResidues key.n : Set (ZMod key.n)ˣ) :=
+    ((quadraticResidues key.n).finite_toSet.injOn_iff_bijOn_of_mapsTo (mapsTo_sq key.n)).mp hinj
+  have hfib : ∀ x ∈ quadraticResidues key.n,
+      (Finset.univ.filter fun r : (ZMod key.n)ˣ => r ^ 2 = x).card = 4 := by
+    intro x hx
+    obtain ⟨w, rfl⟩ := (mem_quadraticResidues_iff_isSquare _ x).mp hx
+    have h := MonoidHom.card_fiber_eq_of_mem_range (powMonoidHom 2 : (ZMod key.n)ˣ →* _)
+      (x := w * w) (y := 1) ⟨w, sq w⟩ ⟨1, one_pow 2⟩
+    simp only [powMonoidHom_apply] at h
+    rw [h]
+    exact card_sq_eq_one_blum key hB
+  have hneg : (-1 : (ZMod key.n)ˣ) ∈ pseudosquares key.n :=
+    (mem_pseudosquares_iff key _).2
+      ⟨chi_neg_one key.p key.hp (dvd_n_left key) hB.1,
+        chi_neg_one key.q key.hq (dvd_n_right key) hB.2⟩
+  have hqr : 4 * (quadraticResidues key.n).card = key.n.totient := by
+    have hc := Finset.card_eq_sum_card_fiberwise (s := Finset.univ)
+      (f := fun r : (ZMod key.n)ˣ => r ^ 2) (t := quadraticResidues key.n)
+      (fun x _ => (mem_quadraticResidues_iff_isSquare _ _).2 ⟨x, sq x⟩)
+    rw [← ZMod.card_units_eq_totient, ← Finset.card_univ, hc, Finset.sum_congr rfl hfib,
+      Finset.sum_const, smul_eq_mul, mul_comm]
+  have hps : pseudosquares key.n = (quadraticResidues key.n).map (mulLeftEmbedding (-1)) := by
+    ext z
+    rw [mem_pseudosquares_iff_mul key _ hneg, Finset.mem_map]
+    constructor
+    · rintro ⟨x, rfl⟩
+      exact ⟨x ^ 2, (mem_quadraticResidues_iff_isSquare _ _).2 ⟨x, sq x⟩, rfl⟩
+    · rintro ⟨a, ha, rfl⟩
+      obtain ⟨w, rfl⟩ := (mem_quadraticResidues_iff_isSquare _ a).1 ha
+      exact ⟨w, by rw [sq]; rfl⟩
+  refine ⟨fun x hx => ⟨(card_roots_eq key.n x).trans (hfib x hx), ?_⟩, hbij, hneg, hqr, ?_⟩
+  · obtain ⟨r, hr, hrx⟩ := hbij.surjOn (Finset.mem_coe.mpr hx)
+    exact ⟨r, ⟨hr, hrx⟩, fun s ⟨hs, hsx⟩ => hinj hs hr (hsx.trans hrx.symm)⟩
+  · rw [hps, Finset.card_map, hqr]
 
 end Cslib.Crypto.PublicKey.CompositeJacobi
