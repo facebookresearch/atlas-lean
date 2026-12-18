@@ -11,4 +11,4 @@ The price level $p$ is predetermined at each instant, while $e$ and $r$ can jump
 
 ## Sources
 
-- Rudiger Dornbusch, "Expectations and Exchange Rate Dynamics", *Journal of Political Economy* 84(6):1161–1176, 1976, [doi:10.1086/260506](https://doi.org/10.1086/260506), Section II (the model, equations (1)–(8)) and Section III (consistent expectations).
+- Rudiger Dornbusch, *Expectations and Exchange Rate Dynamics*, *Journal of Political Economy* 84(6):1161–1176, 1976, [doi:10.1086/260506](https://doi.org/10.1086/260506), Section II (the model, equations (1)–(8), pp. 1162–1164) and Section III (consistent expectations, pp. 1167–1168).

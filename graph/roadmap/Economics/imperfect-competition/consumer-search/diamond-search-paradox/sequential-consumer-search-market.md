@@ -4,5 +4,6 @@ In the sequential consumer search market, $n\ge1$ firms sell a homogeneous good 
 
 ## Sources
 
-- Peter A. Diamond, "A model of price adjustment", *Journal of Economic Theory* 3(2):156–168, 1971, [doi:10.1016/0022-0531(71)90013-5](https://doi.org/10.1016/0022-0531(71)90013-5).
-- Paul Belleflamme and Martin Peitz, *Industrial Organization: Markets and Strategies*, Cambridge University Press, 2010, Section 7.1.2 (consumer search; the Diamond paradox).
+- Peter A. Diamond, *A Model of Price Adjustment*, *Journal of Economic Theory* 3(2):156–168, 1971, [doi:10.1016/0022-0531(71)90013-5](https://doi.org/10.1016/0022-0531(71)90013-5), for the sequential search market; no section or page locator is given because the article was not read (not read; unverified).
+- Economic Sciences Prize Committee of the Royal Swedish Academy of Sciences, *Markets with Search Frictions*, Scientific Background on the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 2010, [nobelprize.org](https://www.nobelprize.org/uploads/2018/06/advanced-economicsciences2010.pdf), Section 2.1, for the setting: identical buyers who each want one unit and buy at prices up to a common reservation value, sellers who commit to prices before meeting buyers, and sequential search in which a buyer knows the price distribution but learns one more seller's price at a fixed cost.
+- Paul Belleflamme and Martin Peitz, *Industrial Organization: Markets and Strategies*, Cambridge University Press, 2010, Section 7.1.2 (consumer search; the Diamond paradox), for a textbook treatment of the same market; not read, so the section is cited only by its listed title (not read; unverified).

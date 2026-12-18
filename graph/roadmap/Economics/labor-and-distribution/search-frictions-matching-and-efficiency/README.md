@@ -35,4 +35,3 @@ Who matches with whom, how large firms are, and whether the market allocation is
 - [Worker meeting rate with a prescribed value at infinite tightness](worker-meet.md)
 - [Employer meeting rate at finite and infinite tightness](employer-meet.md)
 - [Worker surplus integrated up to the hiring cutoff](worker-surplus.md)
-

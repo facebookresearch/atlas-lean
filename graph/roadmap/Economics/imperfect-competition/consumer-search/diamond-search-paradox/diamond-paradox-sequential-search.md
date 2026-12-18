@@ -21,5 +21,6 @@ Let $\underline p=\min_jp_j$ in a candidate equilibrium and put $p'=\min\{\under
 
 ## Sources
 
-- Peter A. Diamond, "A model of price adjustment", *Journal of Economic Theory* 3(2):156–168, 1971, [doi:10.1016/0022-0531(71)90013-5](https://doi.org/10.1016/0022-0531(71)90013-5).
-- Paul Belleflamme and Martin Peitz, *Industrial Organization: Markets and Strategies*, Cambridge University Press, 2010, Section 7.1.2 (consumer search; the Diamond paradox).
+- Peter A. Diamond, *A Model of Price Adjustment*, *Journal of Economic Theory* 3(2):156–168, 1971, [doi:10.1016/0022-0531(71)90013-5](https://doi.org/10.1016/0022-0531(71)90013-5), for the original result; no section or page locator is given because the article was not read, and the proof above does not rely on it (not read; unverified).
+- Economic Sciences Prize Committee of the Royal Swedish Academy of Sciences, *Markets with Search Frictions*, Scientific Background on the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 2010, [nobelprize.org](https://www.nobelprize.org/uploads/2018/06/advanced-economicsciences2010.pdf), Section 2.1, for Diamond's result that with any positive search cost the unique equilibrium has every seller charging the monopoly price, and for the deviation argument of step 2: a price slightly above a common price below the monopoly price, by less than the search cost, keeps every buyer who visits.
+- Paul Belleflamme and Martin Peitz, *Industrial Organization: Markets and Strategies*, Cambridge University Press, 2010, Section 7.1.2 (consumer search; the Diamond paradox), for a textbook treatment; not read, so the section is cited only by its listed title (not read; unverified).

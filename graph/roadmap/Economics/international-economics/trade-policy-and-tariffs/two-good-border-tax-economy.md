@@ -20,4 +20,4 @@ An *equilibrium under a border-tax regime* (an import tariff or an export tax at
 
 ## Sources
 
-- A. P. Lerner, "The Symmetry between Import and Export Taxes", *Economica* 3(11):306–313, 1936, [doi:10.2307/2549223](https://doi.org/10.2307/2549223).
+- A. P. Lerner, *The Symmetry between Import and Export Taxes*, *Economica* 3(11):306–313, 1936, [doi:10.2307/2549223](https://doi.org/10.2307/2549223), for the comparison of import and export taxes in a two-good economy; no section or page locator is given because the article was not read, and the definitions above, including the tax bases valued at world prices, are stated in full here rather than taken from it (not read; unverified).

@@ -25,4 +25,4 @@ Every equilibrium condition in one regime is therefore equivalent to the corresp
 
 ## Sources
 
-- A. P. Lerner, "The Symmetry between Import and Export Taxes", *Economica* 3(11):306–313, 1936, [doi:10.2307/2549223](https://doi.org/10.2307/2549223).
+- A. P. Lerner, *The Symmetry between Import and Export Taxes*, *Economica* 3(11):306–313, 1936, [doi:10.2307/2549223](https://doi.org/10.2307/2549223), for the original symmetry result; no section or page locator is given because the article was not read, and the proof above checks every equilibrium condition directly (not read; unverified).
