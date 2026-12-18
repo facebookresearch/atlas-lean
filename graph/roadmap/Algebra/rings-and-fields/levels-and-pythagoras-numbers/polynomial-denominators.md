@@ -24,6 +24,4 @@ The missing converse to the localization inequality is the Cassels–Pfister rep
 
 ## Sources
 
-- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), arXiv:1303.1005v2, (2.2)(3), p. 4, where Hu attributes the equality of Pythagoras numbers to the Cassels–Pfister theorem.
-- Yong Hu, The Pythagoras number and the u-invariant of Laurent series fields in several variables, *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. (not read; unverified)
-- Cassels–Pfister theorem on the polynomial and rational-function Pythagoras numbers; attribution in Hu, arXiv:1303.1005v2, (2.2)(3), p. 4. (not read; unverified)
+- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.2)(3), p. 4, where Hu attributes the equality of Pythagoras numbers to the Cassels–Pfister theorem.
