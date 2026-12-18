@@ -11,24 +11,28 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Pairing window for the middle-adjacent layout
+
+Model (not stated by any declaration here): six independently successful players with
+strictly increasing chances $a<\dots<f$ in $(0,1)$ are split into three pairs. A pair
+qualifies when both members pass and its independent eligibility coin, of the same chance
+$h$ for every pair, succeeds. For $h \ne 0$ and $t=1/(2h)$, the chance that exactly one pair
+qualifies, with pair products $x,y,z$, is $2h^2F(x,y,z)+3h^3xyz$, where $F$ is the score of
+`middle_qualifier_pairing_window`; the term $xyz=abcdef$ does not depend on the layout, so
+maximizing that chance amounts to maximizing $F$.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set
 
 /-- **The middle four players can keep adjacent partners only on a sharp qualifier window.**
-Six independently successful players have strictly increasing chances $a$ through $f$.
-Form three pairs. A pair qualifies when both members pass and its independent eligibility
-coin succeeds, with the same coin probability $h$ for every pair. Maximize the chance
-of exactly one qualifying pair. Write $t=1/(2h)$; after dropping a layout-independent
-triple product and a positive scale, the score on pair products $x,y,z$ is $F$ below.
-Of the fifteen possible layouts only four scores are needed to attain the maximum:
-$ab,cd,ef$; $ad,bc,ef$; $af,bc,de$; and $af,be,cd$. In particular the third layout,
-which pairs the extremes and leaves the middle four in adjacent pairs, is optimal
-precisely when $af\le t\le bc$. If the weakest and strongest have product exceeding
-$bc$, no eligibility setting can make this layout best. At strict interior settings it
-beats the other three listed designs. Ties at either boundary are included. The score
-comparison holds even without restricting the strengths to probabilities or $t$ to its
-physical range; for the experiment use $0<a<\cdots<f<1$ and $t\ge1/2$.
+Let $0<a<b<c<d<e<f$ and $t$ be real numbers, and let $F(x,y,z)=t(x+y+z)-(xy+yz+zx)$. Over
+the fifteen ways to split $a,\dots,f$ into three pairs, the largest value of $F$ at the three
+pair products equals the largest of its values at $ab,cd,ef$; $ad,bc,ef$; $af,bc,de$; and
+$af,be,cd$. The value at $af,bc,de$ is the largest of the fifteen if and only if
+$af\le t\le bc$. If $af<t<bc$, it is strictly larger than the other three listed values.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent player and eligibility
