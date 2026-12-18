@@ -15,10 +15,15 @@ The derivation is explicit. Put $B_r(t) = e^{-rt}B(t)$. Multiplying the renewal 
 
 ## Expansion
 
-1. The model: the renewal equation for births with the initial-population term $G$, and existence and uniqueness of its solution bounded on compact sets (Feller 1941, Theorem 2, for $\varphi$ and $G$ bounded on finite intervals with convergent Laplace integrals).
-2. The reduction by the factor $e^{-rt}$ to a renewal equation with a probability density $f$, and the representation of its solution through the renewal density $u$.
-3. Separate target, not used above: the same limit $e^{-rt}B(t) \to Q$ when the characteristic equation has a real root $r$ (for example when $1 \le \int_0^\infty \varphi < \infty$), $\mu_r < \infty$, and $G_r$ is non-increasing and integrable. It combines the reduction above, the representation $B_r(t) = G_r(t) + \int_0^t G_r(t - x)\, u(x)\, dx$ with $u = \sum_{n \ge 1} f^{*n}$, the key renewal theorem for directly Riemann integrable functions (Hyrien and Yanev 2012, Section 4, Theorem A(i)), and the direct Riemann integrability of a non-increasing integrable function, a separate step.
-4. The limit $Q$, and the case $\mu_r = \infty$, where $e^{-rt} B(t) \to 0$, as a separate statement.
+1. State the half-line birth model with $G$ accounting for births to women alive at time zero. Establish existence and uniqueness of its nonnegative solution bounded on compact intervals when $\varphi$ and $G$ are bounded on finite intervals and have convergent Laplace integrals (Feller 1941, Section 2 and Theorem 2).
+2. The [exponential reduction](exponential-tilt-of-renewal-equation.md) gives the probability density $f$. Starting from the [cumulative renewal function](cumulative-renewal-function.md) for the law with density $f$, identify the positive-order renewal measure with the density $u=\sum_{n\ge 1} f^{*n}$ and establish the solution formula $B_r(t)=G_r(t)+\int_0^t G_r(t-x)u(x)\,dx$.
+3. As a separate result, derive the same limit $e^{-rt}B(t)\to Q$ when a real characteristic root $r$ exists (for example, when $1\le\int_0^\infty\varphi<\infty$), $\mu_r<\infty$, and $G_r$ is non-increasing and integrable. This uses the reduction and representation in item 2, the finite-mean key renewal theorem for directly Riemann integrable forcing (Hyrien and Yanev 2012, Section 4, Theorem A(i)), and a separate proof that such a $G_r$ is directly Riemann integrable.
+4. Establish the limit $Q=\mu_r^{-1}\int_0^\infty e^{-rt}G(t)\,dt$ under the moment, variation, and forcing hypotheses of Feller's Theorem 4 and the following Remark. State and prove the zero limit $e^{-rt}B(t)\to 0$ separately for a regime allowing $\mu_r=\infty$, with explicit hypotheses on the forcing.
+
+## Proof depends on
+
+- [Exponential tilting of a half-line renewal equation](exponential-tilt-of-renewal-equation.md)
+- [Cumulative renewal function](cumulative-renewal-function.md)
 
 ## Sources
 
