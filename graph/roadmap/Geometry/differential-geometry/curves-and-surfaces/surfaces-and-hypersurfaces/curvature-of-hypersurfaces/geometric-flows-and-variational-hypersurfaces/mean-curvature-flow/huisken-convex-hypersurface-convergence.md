@@ -22,18 +22,21 @@ In dimension $n = 1$, the Gage–Hamilton theorem (1986) establishes the analogo
 
 ## Proof depends on
 
+
 - [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Hamilton's tensor and invariant-cone maximum principles](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-curvature-and-kahler/hamilton-tensor-maximum-principle.md)
+- [Preservation of two-sided curvature pinching under mean curvature flow](mcf-preserves-curvature-pinching.md)
+- [Algebraic lower bound for Huisken’s cubic pinching term](huisken-cubic-pinching-inequality.md)
+- [Algebraic lower bound for the contracted Gauss form](ricci-bound-from-curvature-pinching.md)
+- [Evolution equation for area-normalized mean curvature flow](area-normalized-mean-curvature-flow.md)
 
 ## Expansion
 
-A complete expansion should decompose Huisken's 1984 proof into:
-
-1. Preservation of strict pinching $h_{ij} \ge \varepsilon H g_{ij}$ via Hamilton's tensor maximum principle.
-2. Huisken's integral pinching estimate: controlling $f_\sigma = |A^\circ|^2 H^{\sigma - 2}$ (where $A^\circ = A - \frac{1}{n} H g$ is the traceless second fundamental form) in $L^p$ via the Michael–Simon Sobolev inequality and Stampacchia iteration to obtain $|A^\circ|^2 \le C H^{2 - \sigma}$ for some $\sigma > 0$.
-3. Gradient estimate $|\nabla H|^2 \le \eta H^4 + C(\eta)$ and Bonnet–Myers diameter comparison on $(M_t, g(t))$ yielding $H_{\max}(t)/H_{\min}(t) \to 1$ as $t \to T^-$.
-4. Higher derivative bounds on $|\nabla^m A|^2$ and smooth exponential convergence of the area-preserving rescaled flow $\tilde M_t$ to a round $n$-sphere.
+1. The pinching-preservation theorem supplies $A\ge\varepsilon H g$ with the same $\varepsilon>0$ throughout the flow, using Hamilton’s tensor maximum principle. Positivity of $H$ then gives strict convexity.
+2. Derive the differential and integral estimates for $f_\sigma=|A^\circ|^2H^{\sigma-2}$, with $A^\circ=A-(H/n)g$. The algebraic bound for $Z$ supplies one term in the integral argument. Establish the $L^p$ bounds for large $p$ and sufficiently small $\sigma>0$, then use the Michael–Simon Sobolev inequality and Stampacchia iteration to obtain $|A^\circ|^2\le C H^{2-\sigma}$.
+3. Prove $|\nabla H|^2\le\eta H^4+C(\eta)$ for each $\eta>0$ and establish curvature blow-up at the maximal time. Apply the contracted Euclidean Gauss identity on each time slice to turn the quadratic-form estimate into $\operatorname{Ric}_g\ge(n-1)\varepsilon^2H^2g$. Combine that bound with the gradient estimate along minimizing geodesics in the Bonnet–Myers diameter comparison to show $H_{\max}(t)/H_{\min}(t)\to 1$ as $t\to T^-$.
+4. Establish the higher covariant derivative bounds for $A$. Starting from the area-normalized evolution equation, prove uniform normalized curvature bounds and infinite normalized time, then establish exponential decay of the deviation from roundness and smooth exponential convergence in normalized time to the round sphere.
 
 ## Sources
 
