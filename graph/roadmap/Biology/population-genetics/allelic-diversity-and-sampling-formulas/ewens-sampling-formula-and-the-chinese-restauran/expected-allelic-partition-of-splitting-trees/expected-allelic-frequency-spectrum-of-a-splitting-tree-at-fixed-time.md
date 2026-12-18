@@ -18,7 +18,7 @@ These are exact finite-time formulas, valid for any lifetime law and any age of 
 
 ## Remarks
 
-In the source, $W_\theta$ is "the scale function $W_\theta$ associated with the lifetime of clonal families (standard lifetime killed at its first mutation event)" (Section 2.2), and the formula defining it above is its Theorem 3.1 at $\gamma = 1$, as restated in Section 4.1. The conditional mean of $Z_0(t)$ is its Corollary 4.4, stated "for any positive real number $t$ and positive integer $n$".
+In the source, $W_\theta$ is the scale function tied to how long clonal families live, namely the standard lifetime, killed when the first mutation occurs (Section 2.2), and the formula defining it above is its Theorem 3.1 at $\gamma = 1$, as restated in Section 4.1. The conditional mean of $Z_0(t)$ is its Corollary 4.4, stated for every positive real $t$ and every positive integer $n$.
 
 ## Expansion
 
