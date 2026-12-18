@@ -13,6 +13,7 @@ public import Domains.Biology.CancerGenomics.RandomFitnessGenerations
 public import MathlibExt.Probability.StableDistribution
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Domains.Biology.CancerGenomics.RandomFitnessGenerationsMeanFromAsymptotics
+public import Domains.Biology.CancerGenomics.RandomFitnessGenerationsFirstGenerationLaplaceLimit
 
 /-!
 # Limit theorems for mutant generations under bounded random fitness increments
@@ -57,41 +58,6 @@ open Domains.Biology.CancerGenomics.RandomFitnessGenerations
 open MathlibExt.Probability.StableDistribution
 
 namespace WantedExt.Biology.CancerGenomics.RandomFitnessGenerationsWanted
-
-/-- **Stable Laplace limit of the first generation (Theorem 2).** Let `V₀ > 0`, `0 ≤ d₀ < a₀`,
-`u₁ > 0` and `b > 0`, and let `g` be measurable with `0 ≤ g ≤ G` on `[0, b]`, continuous at `b`
-from the left (`ContinuousWithinAt g (Iic b) b`) and with `g(b) > 0`. Write `λ₀ = a₀ - d₀`,
-`α = λ₀ / (λ₀ + b)`, `S(t) = firstScale a₀ d₀ b t = t^{1 + b/λ₀} e^{-(λ₀ + b) t}` and
-`c_1 = firstConst (g b) a₀ λ₀ b`, and let `μ_t = firstGenerationLaw V₀ a₀ d₀ u₁ b g t` be the
-law of `Z₁(t)`. Then:
-
-* for every `θ ≥ 0`, `∫ e^{-θ S(t) n} dμ_t(n) → exp(-V₀ u₁ θ^α c_1)` as `t → ∞`;
-* there is a probability law `V₁` on `[0, ∞)` with `∫ e^{-θ v} dV₁(v) = exp(-V₀ u₁ θ^α c_1)`
-  for every `θ ≥ 0`, such that `∫ φ(S(t) n) dμ_t(n) → ∫ φ dV₁` for every bounded continuous
-  `φ : ℝ → ℝ` (convergence in distribution of `S(t) Z₁(t)` to `V₁`);
-* `V₁` is stable of index `α` (`IsStable`), and there are `C₁, C₂ > 0` with
-  `C₁ v^{-α} ≤ P(V₁ > v) ≤ C₂ v^{-α}` for all large `v`.
-
-Source: R. Durrett, J. Foo, K. Leder, J. Mayberry, F. Michor, Theor. Popul. Biol. 78 (2010);
-arXiv:1003.1927, Section 1.1, Theorem 2 and Eq. (1.1), with the constant of Eq. (3.8) and the
-tail remark after Theorem 2; proof in Section 3. -/
-public theorem_wanted firstGeneration_laplace_limit {V₀ a₀ d₀ u₁ b G : ℝ} {g : ℝ → ℝ}
-    (hV₀ : 0 < V₀) (hd₀ : 0 ≤ d₀) (hda : d₀ < a₀) (hu₁ : 0 < u₁) (hb : 0 < b)
-    (hgm : Measurable g) (hg : ∀ x ∈ Icc 0 b, 0 ≤ g x ∧ g x ≤ G)
-    (hgc : ContinuousWithinAt g (Iic b) b) (hgb : 0 < g b) :
-    (∀ θ : ℝ, 0 ≤ θ → Tendsto (fun t : ℝ => ∫ n : ℕ, exp (-(θ * firstScale a₀ d₀ b t * n))
-        ∂(firstGenerationLaw V₀ a₀ d₀ u₁ b g t)) atTop
-      (𝓝 (exp (-(V₀ * u₁ * θ ^ ((a₀ - d₀) / (a₀ - d₀ + b)) *
-        firstConst (g b) a₀ (a₀ - d₀) b))))) ∧
-    ∃ V : Measure ℝ, IsProbabilityMeasure V ∧ V (Iio 0) = 0 ∧
-      (∀ θ : ℝ, 0 ≤ θ → ∫ v, exp (-(θ * v)) ∂V =
-        exp (-(V₀ * u₁ * θ ^ ((a₀ - d₀) / (a₀ - d₀ + b)) * firstConst (g b) a₀ (a₀ - d₀) b))) ∧
-      (∀ φ : ℝ →ᵇ ℝ, Tendsto (fun t : ℝ => ∫ n : ℕ, φ (firstScale a₀ d₀ b t * n)
-        ∂(firstGenerationLaw V₀ a₀ d₀ u₁ b g t)) atTop (𝓝 (∫ v, φ v ∂V))) ∧
-      IsStable V ((a₀ - d₀) / (a₀ - d₀ + b)) ∧
-      ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ᶠ v in atTop,
-        C₁ * v ^ (-((a₀ - d₀) / (a₀ - d₀ + b))) ≤ V.real (Ioi v) ∧
-          V.real (Ioi v) ≤ C₂ * v ^ (-((a₀ - d₀) / (a₀ - d₀ + b)))
 
 /-- **Poisson point-process limit of the first generation (Theorem 3).** Under the hypotheses
 of `firstGeneration_laplace_limit` (`V₀ > 0`, `0 ≤ d₀ < a₀`, `u₁ > 0`, `b > 0`, `g` measurable
