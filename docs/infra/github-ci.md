@@ -57,6 +57,7 @@ or cancelled run of it there drops the group, so there it is no advisory check.
 | `bump-guard.yml` | yes, and on label changes; nothing once closed | no | yes | no |
 | `public-references.yml` (leak check: advisory on pull requests, required in merge groups) | on a new head or a title or body edit; nothing once closed | no | yes | no |
 | `actionlint.yml` (workflow lint, advisory) | when `.github/` changes | no | no | by hand |
+| `work-data.yml` | no | yes, once its build passes: publishes the job list | no | every 15 minutes, and by hand: publishes the in-progress list ([Work in progress](work-in-progress.md)) |
 | `website.yml` | no | no | no | by hand: publishes `web/` from a data bundle |
 | `bump-pinned-release.yml` | no | no | no | weekly: opens a bump pull request once every pinned library has tagged one final release |
 | `bump-cache.yml` | no | no | no | by hand: compiles a bump ahead of time, on a 64-core runner |
@@ -90,14 +91,3 @@ may need a maintainer to approve its first run.
   repository.
 - Every outside action is pinned to one exact commit; the workflow lint checks
   it.
-
-## Changes landing
-
-Delete each line once its change is on `main`.
-
-- **Removed workflows:** `graph-sync.yml`, `build-cache.yml` (it saved builds
-  from merge groups, which no longer run) and `auto-merge.yml` (it served the
-  unused merge queue).
-- **Work data:** a new `work-data.yml` publishes the job list after each push
-  to `main` whose build passes, and the in-progress list every 15 minutes
-  ([Work in progress](work-in-progress.md)).

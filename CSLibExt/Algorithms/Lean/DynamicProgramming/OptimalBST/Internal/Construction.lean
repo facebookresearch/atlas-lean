@@ -209,7 +209,7 @@ private theorem diagonal_prefix {n : Nat} (q : Vector R (n + 1))
 
 
 private theorem interval_write [AddCommMonoid R] [LinearOrder R]
-    [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
+    {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1))
     (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
     (roots₀ : Vector (Vector (Option (Fin n)) n) n)

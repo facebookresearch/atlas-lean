@@ -438,16 +438,19 @@ end Arena
 
 /-! ### Discounted payoffs -/
 
+private theorem summable_geom_mul {a : ℕ → ℝ} {C lam : ℝ} (ha : ∀ n, |a n| ≤ C) (h0 : 0 ≤ lam)
+    (h1 : lam < 1) : Summable fun t => lam ^ t * a t :=
+  Summable.of_norm_bounded (g := fun t => C * lam ^ t)
+    ((summable_geometric_of_lt_one h0 h1).mul_left C) fun t => by
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg h0 t), mul_comm]
+      exact mul_le_mul_of_nonneg_right (ha t) (pow_nonneg h0 t)
+
 /-- Along a bounded sequence `v` with `v n ≤ a n + λ v (n + 1)`, the first term is at most the
 discounted sum of the bounded sequence `a`. -/
 private theorem le_tsum_of_le_add {a v : ℕ → ℝ} {lam C D : ℝ} (h0 : 0 ≤ lam) (h1 : lam < 1)
     (ha : ∀ n, |a n| ≤ C) (hv : ∀ n, |v n| ≤ D) (h : ∀ n, v n ≤ a n + lam * v (n + 1)) :
     v 0 ≤ ∑' t, lam ^ t * a t := by
-  have hsum : Summable fun t => lam ^ t * a t := by
-    refine Summable.of_norm_bounded (g := fun t => C * lam ^ t)
-      ((summable_geometric_of_lt_one h0 h1).mul_left C) fun t => ?_
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg h0 t), mul_comm]
-    exact mul_le_mul_of_nonneg_right (ha t) (pow_nonneg h0 t)
+  have hsum : Summable fun t => lam ^ t * a t := summable_geom_mul ha h0 h1
   have hpart : ∀ N, v 0 ≤ ∑ t ∈ range N, lam ^ t * a t + lam ^ N * v N := by
     intro N
     induction N with
@@ -655,13 +658,6 @@ private theorem disc_le_discValue {lam : ℝ} (h0 : 0 ≤ lam) (h1 : lam < 1) (w
 end Arena
 
 /-! ### Abel limits of eventually periodic sequences -/
-
-private theorem summable_geom_mul {a : ℕ → ℝ} {C lam : ℝ} (ha : ∀ n, |a n| ≤ C) (h0 : 0 ≤ lam)
-    (h1 : lam < 1) : Summable fun t => lam ^ t * a t :=
-  Summable.of_norm_bounded (g := fun t => C * lam ^ t)
-    ((summable_geometric_of_lt_one h0 h1).mul_left C) fun t => by
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg h0 t), mul_comm]
-      exact mul_le_mul_of_nonneg_right (ha t) (pow_nonneg h0 t)
 
 /-- The normalized discounted sum of an eventually periodic sequence, in closed form. -/
 private theorem one_sub_mul_tsum_of_periodic {a : ℕ → ℝ} {C : ℝ} (ha : ∀ n, |a n| ≤ C)

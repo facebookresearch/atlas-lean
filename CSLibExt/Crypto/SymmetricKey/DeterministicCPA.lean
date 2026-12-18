@@ -108,6 +108,13 @@ end CPAAdversary
 
 namespace SymmEncScheme
 
+/-- For a correct scheme and a key `k` in the support of key generation, a ciphertext that is a
+possible encryption under `k` of both `m` and `m'` forces `m = m'`. -/
+private theorem eq_of_mem_support_enc (S : SymmEncScheme M K C) (hS : S.Correct) {k : K}
+    (hk : k ∈ S.gen.support) {m m' : M} {c : C} (h : c ∈ (S.enc k m).support)
+    (h' : c ∈ (S.enc k m').support) : m = m' :=
+  Option.some_injective _ ((hS k hk m c h).symm.trans (hS k hk m' c h'))
+
 -- A correct scheme with at most as many ciphertexts as messages encrypts, under every key in the
 -- support of key generation, by a bijection from messages to ciphertexts.
 theorem exists_bijective_of_card_le (S : SymmEncScheme M K C) (hS : S.Correct) [Finite C]
@@ -115,17 +122,12 @@ theorem exists_bijective_of_card_le (S : SymmEncScheme M K C) (hS : S.Correct) [
     ∀ k ∈ S.gen.support, ∃ e : M → C, Function.Bijective e ∧ ∀ m, S.enc k m = PMF.pure (e m) := by
   intro k hk
   choose e he using fun m => (S.enc k m).support_nonempty
-  have hinj : Function.Injective e := fun m m' h => by
-    have h₁ := hS k hk m (e m) (he m)
-    have h₂ := hS k hk m' (e m') (he m')
-    rw [h] at h₁
-    exact Option.some_injective _ (h₁.symm.trans h₂)
+  have hinj : Function.Injective e := fun m m' h =>
+    S.eq_of_mem_support_enc hS hk (he m) (h ▸ he m')
   have hbij := hinj.bijective_of_nat_card_le hcard
   refine ⟨e, hbij, fun m => eq_pure_of_forall_mem_support fun c hc => ?_⟩
   obtain ⟨m', rfl⟩ := hbij.2 c
-  have h₁ := hS k hk m (e m') hc
-  have h₂ := hS k hk m' (e m') (he m')
-  rw [Option.some_injective _ (h₁.symm.trans h₂)]
+  rw [S.eq_of_mem_support_enc hS hk hc (he m')]
 
 end SymmEncScheme
 
@@ -143,17 +145,13 @@ theorem cpaExp_reEncrypt (S : SymmEncScheme M K C) (hS : S.Correct) {m₀ m₁ :
   obtain ⟨c₀, hc₀⟩ := hdet k hk
   cases b with
   | false =>
-    rw [pick_false, hc₀, PMF.mem_support_pure_iff] at hc
-    rw [hc₀, PMF.mem_support_pure_iff] at hc'
+    simp only [pick_false, hc₀, PMF.mem_support_pure_iff] at hc hc'
     simp [hc, hc']
   | true =>
     rw [pick_true] at hc
-    have h₁ := hS k hk m₁ c hc
-    have h₂ := hS k hk m₀ c' hc'
-    have hcc' : c ≠ c' := by
-      rintro rfl
-      exact hm (Option.some_injective _ (h₂.symm.trans h₁))
-    simp [hcc']
+    apply decide_eq_true
+    rintro rfl
+    exact hm (S.eq_of_mem_support_enc hS hk hc' hc)
 
 -- The re-encryption adversary wins the CPA game with probability `1`.
 theorem cpaGame_reEncrypt (S : SymmEncScheme M K C) (hS : S.Correct) {m₀ m₁ : M} (hm : m₀ ≠ m₁)
