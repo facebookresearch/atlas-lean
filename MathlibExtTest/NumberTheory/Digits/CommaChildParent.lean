@@ -19,9 +19,17 @@ example : ∃! k : ℕ, 0 < k ∧ ∃ y : Fin 10, IsCommaCandidate 10 k y ∧
   · unfold IsCommaCandidate commaMsd
     decide
   · rintro k ⟨hk, hchild⟩
-    exact Int.ofNat_inj.mp ((commaChild_parent_eq 10 200 (by decide)).1 k hk hchild)
+    exact Int.ofNat_inj.mp ((commaChild_parent_eq 10 200 (hb := by decide)).1 k hk hchild)
 
 -- For 10 the formula gives −81, so there is no positive parent.
 example : ¬ ∃ k : ℕ, 0 < k ∧ ∃ y : Fin 10, IsCommaCandidate 10 k y ∧
     10 = k + 10 * (k % 10) + y.val :=
   (commaChild_parent_eq 10 10 (by decide)).2 (by decide)
+
+-- At b = 1 the companion's recovery formula would force any candidate parent of 1 to be zero.
+example : ¬ ∃ k : ℕ, 0 < k ∧ ∃ y : Fin 1, IsCommaCandidate 1 k y ∧
+    1 = k + 1 * (k % 1) + y.val := by
+  rintro ⟨k, hk, y, hy, heq⟩
+  have h := (commaChild_parent_eq_any_base 1 1).1 k hk ⟨y, hy, heq⟩
+  change (k : ℤ) = 0 at h
+  exact (Nat.ne_of_gt hk) (Int.ofNat_inj.mp h)

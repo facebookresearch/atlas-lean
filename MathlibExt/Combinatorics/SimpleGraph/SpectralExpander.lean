@@ -195,6 +195,26 @@ theorem card_interedges_eq_indicator_dotProduct (G : SimpleGraph V) [DecidableRe
     by_cases h : G.Adj i j <;> simp [indicator, h, hi]
 
 omit [DecidableEq V] in
+/-- **Expander mixing lemma, sharp unnormalised form.** For a `d`-regular spectral expander with
+parameter `λ` on `N` vertices and all vertex sets `S` and `T`,
+`|e(S, T) - d |S| |T| / N| ≤ d λ √(|S| (1 - |S| / N)) √(|T| (1 - |T| / N))`: the matrix form
+`abs_indicator_dotProduct_mulVec_sub_le` applied to the adjacency matrix. -/
+private theorem abs_card_interedges_sub_le_sqrt {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
+    {lam : ℝ} (h : IsSpectralExpander G d lam) (S T : Finset V) :
+    |((G.interedges S T).card : ℝ) - d * S.card * T.card / Fintype.card V| ≤
+      d * lam * √(S.card * (1 - S.card / Fintype.card V)) *
+        √(T.card * (1 - T.card / Fintype.card V)) := by
+  classical
+  obtain ⟨hreg, hlam, hb⟩ := h
+  have hrow : G.adjMatrix ℝ *ᵥ (1 : V → ℝ) = (d : ℝ) • (1 : V → ℝ) := by
+    funext v
+    have := G.adjMatrix_mulVec_const_apply_of_regular (α := ℝ) (a := 1) hreg (v := v)
+    simpa using this
+  rw [card_interedges_eq_indicator_dotProduct]
+  exact abs_indicator_dotProduct_mulVec_sub_le (G.transpose_adjMatrix (α := ℝ))
+    (by positivity : (0 : ℝ) ≤ d * lam) hrow hb S T
+
+omit [DecidableEq V] in
 /-- **Expander mixing lemma.** Let `G` be a `d`-regular graph on `N` vertices, `d ≥ 1`, that is a
 spectral expander with parameter `λ`. Then for all vertex sets `S` and `T` of densities
 `α = |S| / N` and `β = |T| / N`,
@@ -207,17 +227,9 @@ theorem expander_mixing_lemma {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
         S.card / Fintype.card V * (T.card / Fintype.card V)| ≤
       lam * √(S.card / Fintype.card V * (1 - S.card / Fintype.card V) *
         (T.card / Fintype.card V * (1 - T.card / Fintype.card V))) := by
-  classical
-  obtain ⟨hreg, hlam, hb⟩ := h
   by_cases hN : (Fintype.card V : ℝ) = 0
   · simp [hN]
-  have hrow : G.adjMatrix ℝ *ᵥ (1 : V → ℝ) = (d : ℝ) • (1 : V → ℝ) := by
-    funext v
-    have := G.adjMatrix_mulVec_const_apply_of_regular (α := ℝ) (a := 1) hreg (v := v)
-    simpa using this
-  have hmain := abs_indicator_dotProduct_mulVec_sub_le (G.transpose_adjMatrix (α := ℝ))
-    (by positivity : (0 : ℝ) ≤ d * lam) hrow hb S T
-  rw [← card_interedges_eq_indicator_dotProduct] at hmain
+  have hmain := abs_card_interedges_sub_le_sqrt h S T
   set N : ℝ := (Fintype.card V : ℝ)
   have hNpos : 0 < N := lt_of_le_of_ne (by positivity) (Ne.symm hN)
   have hdpos : (0 : ℝ) < d := by exact_mod_cast hd
@@ -254,15 +266,7 @@ theorem abs_card_interedges_sub_le {G : SimpleGraph V} [DecidableRel G.Adj] {d :
     (h : IsSpectralExpander G d lam) (S T : Finset V) :
     |((G.interedges S T).card : ℝ) - d * S.card * T.card / Fintype.card V| ≤
       d * lam * √(S.card * T.card) := by
-  classical
-  obtain ⟨hreg, hlam, hb⟩ := h
-  have hrow : G.adjMatrix ℝ *ᵥ (1 : V → ℝ) = (d : ℝ) • (1 : V → ℝ) := by
-    funext v
-    have := G.adjMatrix_mulVec_const_apply_of_regular (α := ℝ) (a := 1) hreg (v := v)
-    simpa using this
-  have hmain := abs_indicator_dotProduct_mulVec_sub_le (G.transpose_adjMatrix (α := ℝ))
-    (by positivity : (0 : ℝ) ≤ d * lam) hrow hb S T
-  rw [← card_interedges_eq_indicator_dotProduct] at hmain
+  have hmain := abs_card_interedges_sub_le_sqrt h S T
   have hS : S.card * (1 - S.card / (Fintype.card V : ℝ)) ≤ S.card := by
     have : (0 : ℝ) ≤ S.card / Fintype.card V := by positivity
     nlinarith [(by positivity : (0 : ℝ) ≤ S.card)]
@@ -277,7 +281,7 @@ theorem abs_card_interedges_sub_le {G : SimpleGraph V} [DecidableRel G.Adj] {d :
   calc _ ≤ _ := hmain
     _ = d * lam * (√(S.card * (1 - S.card / (Fintype.card V : ℝ))) *
           √(T.card * (1 - T.card / (Fintype.card V : ℝ)))) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hPQ (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_left hPQ (mul_nonneg (Nat.cast_nonneg d) h.2.1)
 
 omit [DecidableEq V] in
 /-- **Elementary lower bound on the spectral parameter.** If a `d`-regular graph on `N ≥ 2`
@@ -295,52 +299,20 @@ theorem mul_sub_le_sq_mul_of_isSpectralExpander {G : SimpleGraph V} [DecidableRe
   obtain ⟨v⟩ := hV
   set N : ℝ := (Fintype.card V : ℝ)
   have hNpos : (0 : ℝ) < N := by simp only [N]; exact_mod_cast (by omega : 0 < Fintype.card V)
-  set A := G.adjMatrix ℝ
-  set x : V → ℝ := fun w => (if w = v then 1 else 0) - 1 / N
-  have hsum : ∑ i, x i = 0 := by
-    simp only [x, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    field_simp
-    ring
-  -- Column sums: `∑_w A w v = d`, and `A w v ^ 2 = A w v`.
-  have hcol : ∑ w, A w v = d := by
-    have := G.adjMatrix_mulVec_const_apply_of_regular (α := ℝ) (a := 1) hreg (v := v)
-    simp only [mulVec, dotProduct, Function.const_apply, mul_one] at this
-    rw [← this]
-    refine Finset.sum_congr rfl fun w _ => ?_
-    simp only [A, SimpleGraph.adjMatrix_apply]
-    by_cases hw : G.Adj w v
-    · simp [hw, hw.symm]
-    · have : ¬ G.Adj v w := fun h => hw h.symm
-      simp [hw, this]
-  have hAx : ∀ w, (A *ᵥ x) w = A w v - d / N := by
-    intro w
-    have hdeg := G.adjMatrix_mulVec_const_apply_of_regular (α := ℝ) (a := 1) hreg (v := w)
-    simp only [mulVec, dotProduct, Function.const_apply, mul_one] at hdeg
-    simp only [mulVec, dotProduct, x, mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.sum_mul]
-    rw [hdeg]
-    ring
-  have hsq01 : ∀ w, A w v * A w v = A w v := by
-    intro w; by_cases hw : G.Adj w v <;> simp [A, SimpleGraph.adjMatrix_apply, hw]
-  have hAA : (A *ᵥ x) ⬝ᵥ (A *ᵥ x) = d - d ^ 2 / N := by
-    have : ∀ w, (A *ᵥ x) w * (A *ᵥ x) w = A w v * (1 - 2 * (d / N)) + (d / N) ^ 2 := by
-      intro w; rw [hAx]; nlinarith [hsq01 w]
-    rw [dotProduct, Finset.sum_congr rfl fun w _ => this w, Finset.sum_add_distrib,
-      ← Finset.sum_mul, hcol, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    field_simp
-    ring
-  have hxx : x ⬝ᵥ x = 1 - 1 / N := by
-    have : ∀ w, x w * x w = (if w = v then 1 else 0) * (1 - 2 / N) + (1 / N) ^ 2 := by
-      intro w; by_cases hw : w = v <;> simp [x, hw] <;> ring
-    rw [dotProduct, Finset.sum_congr rfl fun w _ => this w, Finset.sum_add_distrib,
-      ← Finset.sum_mul, Finset.sum_ite_eq']
-    simp only [Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    field_simp
-    ring
-  have key := hb x hsum
-  rw [hAA, hxx] at key
-  have : (d : ℝ) * (N - d) = N * (d - d ^ 2 / N) := by field_simp
+  have hN0 : N ≠ 0 := hNpos.ne'
+  -- The test vector `e_v - (1 / N) 1` is `centred {v}`, and `A` maps it to `centred (N(v))`,
+  -- since every vertex has degree `d`.
+  have hAx : G.adjMatrix ℝ *ᵥ centred {v} = centred (G.neighborFinset v) := by
+    funext w
+    simp [centred, indicator, SimpleGraph.adjMatrix_mulVec_apply, Finset.sum_sub_distrib,
+      G.adj_comm, hreg.degree_eq, div_eq_mul_inv]
+  have hAA : centred (G.neighborFinset v) ⬝ᵥ centred (G.neighborFinset v) = d * (1 - d / N) := by
+    rw [centred_dotProduct_self _ hN0, G.card_neighborFinset_eq_degree, hreg.degree_eq]
+  have hxx : centred {v} ⬝ᵥ centred {v} = 1 - 1 / N := by
+    rw [centred_dotProduct_self _ hN0, Finset.card_singleton, Nat.cast_one, one_mul]
+  have key := hb (centred {v}) (sum_centred {v} hN0)
+  rw [hAx, hAA, hxx] at key
+  have : (d : ℝ) * (N - d) = N * (d * (1 - d / N)) := by field_simp
   rw [this]
   have h2 : (d * lam : ℝ) ^ 2 * (N - 1) = N * ((d * lam) ^ 2 * (1 - 1 / N)) := by
     field_simp

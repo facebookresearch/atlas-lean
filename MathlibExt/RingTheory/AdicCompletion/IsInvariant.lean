@@ -54,6 +54,18 @@ variable {M : Type*} [AddCommGroup M] [Module R M]
 variable {N : Type*} [AddCommGroup N] [Module R N]
 variable {P : Type*} [AddCommGroup P] [Module R P]
 
+/-- Let `f` be injective and let `k` be an Artin–Rees exponent for `range f`, that is,
+`I ^ m • ⊤ ⊓ range f = I ^ (m - k) • (I ^ k • ⊤ ⊓ range f)` for all `m ≥ k`. Then
+`f z ∈ I ^ (k + n) • ⊤` implies `z ∈ I ^ n • ⊤`. -/
+private theorem mem_pow_smul_top_of_map_mem {f : M →ₗ[R] N} (hf : Function.Injective f) {k : ℕ}
+    (hk : ∀ m ≥ k, I ^ m • ⊤ ⊓ range f = I ^ (m - k) • (I ^ k • ⊤ ⊓ range f)) {n : ℕ} {z : M}
+    (hz : f z ∈ (I ^ (k + n) • ⊤ : Submodule R N)) : z ∈ (I ^ n • ⊤ : Submodule R M) := by
+  rw [← Submodule.comap_map_eq_of_injective hf (I ^ n • ⊤ : Submodule R M),
+    Submodule.map_smul'', Submodule.map_top]
+  apply (smul_mono_right _ inf_le_right : I ^ n • (I ^ k • ⊤ ⊓ range f) ≤ _)
+  have hz' : f z ∈ I ^ (k + n) • ⊤ ⊓ range f := ⟨hz, z, rfl⟩
+  rwa [hk (k + n) (Nat.le_add_right k n), Nat.add_sub_cancel_left] at hz'
+
 private theorem map_injective' [IsNoetherianRing R] [Module.Finite R N] {f : M →ₗ[R] N}
     (hf : Function.Injective f) : Function.Injective (AdicCompletion.map I f) := by
   obtain ⟨k, hk⟩ := Ideal.exists_pow_inf_eq_pow_smul I (range f)
@@ -61,13 +73,8 @@ private theorem map_injective' [IsNoetherianRing R] [Module.Finite R N] {f : M �
   intro x
   apply AdicCompletion.induction_on I M x (fun a ↦ ?_)
   intro hx
-  refine AdicCompletion.mk_zero_of _ _ _ ⟨42, fun n _ ↦ ⟨n + k, by lia, n, by lia, ?_⟩⟩
-  rw [← Submodule.comap_map_eq_of_injective hf (I ^ n • ⊤ : Submodule R M),
-    Submodule.map_smul'', Submodule.map_top]
-  apply (smul_mono_right _ inf_le_right : I ^ n • (I ^ k • ⊤ ⊓ (range f)) ≤ _)
-  nth_rw 1 [show n = n + k - k by lia]
-  rw [← hk (n + k) (show n + k ≥ k by lia)]
-  exact ⟨by simpa using congrArg (fun x ↦ x.val (n + k)) hx, ⟨a (n + k), rfl⟩⟩
+  refine AdicCompletion.mk_zero_of _ _ _ ⟨42, fun n _ ↦ ⟨k + n, by lia, n, by lia, ?_⟩⟩
+  exact mem_pow_smul_top_of_map_mem I hf hk (by simpa using congrArg (fun x ↦ x.val (k + n)) hx)
 
 variable [IsNoetherianRing R] [Module.Finite R N]
 
@@ -93,17 +100,8 @@ private noncomputable def mapExactAuxDelta {n : ℕ} {d : N}
       · rw [← Submodule.Quotient.eq]
         exact AdicCauchySequence.mk_eq_mk (by lia) _
       · exact (Submodule.smul_mono_left (Ideal.pow_le_pow_right (by lia))) hdmem
-  have hincl : I ^ (k + n - k) • (I ^ k • ⊤ ⊓ range f) ≤ I ^ (k + n - k) • (range f) :=
-    smul_mono_right _ inf_le_right
-  have hyyₙ : y - yₙ ∈ (I ^ n • ⊤ : Submodule R M) := by
-    convert_to y - yₙ ∈ (I ^ (k + n - k) • ⊤ : Submodule R M)
-    · simp
-    · rw [← Submodule.comap_map_eq_of_injective hf (I ^ (k + n - k) • ⊤ : Submodule R M),
-        Submodule.map_smul'', Submodule.map_top]
-      apply hincl
-      rw [← hkn (k + n) (by lia)]
-      exact ⟨h, ⟨y - yₙ, rfl⟩⟩
-  ⟨⟨y - yₙ, hyyₙ⟩, by simpa [hd, Nat.succ_eq_add_one, Nat.add_assoc]⟩
+  ⟨⟨y - yₙ, mem_pow_smul_top_of_map_mem I hf hkn h⟩,
+    by simpa [hd, Nat.succ_eq_add_one, Nat.add_assoc]⟩
 
 open Submodule
 

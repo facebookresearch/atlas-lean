@@ -51,8 +51,8 @@ private theorem sq_le_sq_of_le_of_nonneg {a b : ℝ} (ha : 0 ≤ a)
 complementary correct/wrong weights. -/
 private theorem aux_sum_le (P Q a b ε : ℝ) (hP0 : 0 ≤ P)
     (hQ0 : 0 ≤ Q) (hP : P ^ 2 ≤ (1 - a) * b)
-    (hQ : Q ^ 2 ≤ a * (1 - b)) (ha0 : 0 ≤ a) (ha : a ≤ ε)
-    (hb0 : 0 ≤ b) (hb : b ≤ ε) (hε0 : 0 ≤ ε)
+    (hQ : Q ^ 2 ≤ a * (1 - b)) (ha : a ≤ ε)
+    (hb : b ≤ ε) (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 2) : P + Q ≤ 2 * Real.sqrt (ε * (1 - ε)) := by
   have hsum : P ^ 2 + Q ^ 2 ≤ 2 * (ε * (1 - ε)) := by
     nlinarith [hP, hQ,
@@ -149,7 +149,7 @@ theorem norm_inner_le_of_ne {X E : Type*}
       (norm_inner_le_norm (𝕜 := ℂ) (u (!f x) x) (u (!f x) y))
     rwa [mul_pow, hc₂] at h
   refine le_trans (norm_add_le _ _)
-    (aux_sum_le _ _ _ _ _ ?_ ?_ hP hQ ?_ ha ?_ hb hε0 hε) <;> positivity
+    (aux_sum_le _ _ _ _ _ ?_ ?_ hP hQ ha hb hε0 hε) <;> positivity
 
 /-- Bilinear bound for `A ⊗ Id` against two families. -/
 private theorem bilin_le {X E : Type*} [Fintype X] [DecidableEq X]
@@ -283,7 +283,7 @@ private theorem adversary_sqrt_add_mul_le {a b c d : ℝ}
   exact (Real.le_sqrt hnn (mul_nonneg (add_nonneg ha hc) (add_nonneg hb hd))).mpr hsq
 
 private theorem adversary_mul_one_sub_le {q ε : ℝ}
-    (_hq0 : 0 ≤ q) (hqε : q ≤ ε) (hε : ε ≤ 1 / 2) :
+    (hqε : q ≤ ε) (hε : ε ≤ 1 / 2) :
     q * (1 - q) ≤ ε * (1 - ε) := by
   have h1 : 0 ≤ ε - q := sub_nonneg.mpr hqε
   have h2 : 0 ≤ 1 - ε - q := by linarith
@@ -430,7 +430,7 @@ theorem adversary_quadForm_le {X E : Type*}
   have hPQle : (C0 + C1) * (E0 + E1) ≤ ε * (1 - ε) := by
     have hPeq : C0 + C1 = 1 - (E0 + E1) := by linarith [hPQ]
     rw [hPeq, mul_comm (1 - (E0 + E1)) (E0 + E1)]
-    exact adversary_mul_one_sub_le (add_nonneg hE0nn hE1nn) hQle hε
+    exact adversary_mul_one_sub_le hQle hε
   have hsqrt : Real.sqrt ((C0 + C1) * (E0 + E1)) ≤ Real.sqrt (ε * (1 - ε)) :=
     Real.sqrt_le_sqrt hPQle
   calc ‖∑ x, ∑ y, A x y * inner ℂ (a0 x) (a0 y)‖ +
