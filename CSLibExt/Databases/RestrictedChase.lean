@@ -80,8 +80,10 @@ open Cslib.Databases.ConjunctiveQueries.WithConstants (Term)
 both lists of atoms, the frontier of $\rho$ is the list of the variables of $B$, in the order of
 $B$ and with repetitions, that also occur in $H$.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the frontier of a rule of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which is defined there
+for existential rules. -/
 def frontier (T : TGD) : List ℕ :=
   (atomVars T.body).filter fun v => v ∈ atomVars T.head
 
@@ -121,8 +123,11 @@ sending every variable to a term, and a fact set $F$, the trigger $\langle \rho,
 is loaded for $F$ when $\sigma(B) \subseteq F$: for every atom $P(\vec t)$ of $B$, the row
 $\sigma(\vec t)$ belongs to the relation $P$ of $F$, where $\sigma$ fixes constants.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the loaded triggers of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which are defined there
+for existential rules and for substitutions defined exactly on the universally quantified
+variables of the rule. -/
 def Loaded (T : TGD) (σ : Match) (F : ChaseDB) : Prop :=
   ∀ a ∈ T.body, a.2.map (Term.subst σ) ∈ F a.1
 
@@ -133,8 +138,11 @@ $\sigma$ on the variables of $B$ satisfies $\sigma'(H) \subseteq F$: for every a
 of $H$, the row $\sigma'(\vec t)$ belongs to the relation $P$ of $F$, where $\sigma'$ fixes
 constants.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the obsolete triggers of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which are defined there
+for existential rules and for substitutions defined exactly on the universally quantified
+variables of the rule. -/
 def Obsolete (T : TGD) (σ : Match) (F : ChaseDB) : Prop :=
   ∃ τ : Match, AgreesOn σ τ T.univVars ∧ ∀ b ∈ T.head, b.2.map (Term.subst τ) ∈ F b.1
 
@@ -152,8 +160,10 @@ names carry a row of $F_i$ or of $F_{i+1}$, and $F_{i+1} = F_i \cup \sigma'(H)$ 
 $\sigma'$ that agrees with $\sigma$ on the variables of $B$ and sends the variables of $H$ that do
 not occur in $B$ to pairwise distinct labelled nulls occurring in no row of $F_i$.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2, Definition 3)][carral2025restrictedchase]. -/
+Source: introduced here, for the restricted chase derivations of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2, Definition 3)][carral2025restrictedchase], which are
+defined there for knowledge bases, made of a finite set of existential rules and a database. -/
 def IsChaseDerivation (R : Set TGD) (D : ChaseDB) (s : Stream'.Seq ChaseDB) : Prop :=
   s.get? 0 = some D ∧
     ∀ i F F', s.get? i = some F → s.get? (i + 1) = some F' →
@@ -165,8 +175,11 @@ and every index $i$ such that the trigger $\langle \rho, \sigma \rangle$ is load
 there is an index $j \ge i$ of the sequence such that $\langle \rho, \sigma \rangle$ is obsolete
 for $F_j$.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2, Definition 3)][carral2025restrictedchase]. -/
+Source: introduced here, for the fairness of chase derivations of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2, Definition 3)][carral2025restrictedchase], which is
+defined there for the chase derivations of knowledge bases, made of a finite set of existential
+rules and a database. -/
 def IsFair (R : Set TGD) (s : Stream'.Seq ChaseDB) : Prop :=
   ∀ T ∈ R, ∀ σ i F, s.get? i = some F → Loaded T σ F →
     ∃ j, i ≤ j ∧ ∃ F', s.get? j = some F' ∧ Obsolete T σ F'
@@ -178,8 +191,10 @@ defined $F_{i+1}$ arises from $F_i$ by one restricted chase step with a rule of 
 every trigger $\langle \rho, \sigma \rangle$ with $\rho \in R$ that is loaded for some $F_i$ is
 obsolete for some $F_j$ with $j \ge i$.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2, Definition 3)][carral2025restrictedchase]. -/
+Source: introduced here, for the restricted chase sequences of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2, Definition 3)][carral2025restrictedchase], which are
+defined there for knowledge bases, made of a finite set of existential rules and a database. -/
 def IsChaseSequence (R : Set TGD) (D : ChaseDB) (s : Stream'.Seq ChaseDB) : Prop :=
   IsChaseDerivation R D s ∧ IsFair R s
 
@@ -191,8 +206,10 @@ def IsChaseSequence (R : Set TGD) (D : ChaseDB) (s : Stream'.Seq ChaseDB) : Prop
 dependencies and a fact set $D$, the pair $\langle R, D \rangle$ existentially terminates when
 some restricted chase sequence for $\langle R, D \rangle$ terminates, that is, is finite.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the existential termination of knowledge bases of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which is defined there
+for knowledge bases, made of a finite set of existential rules and a database. -/
 def ExistentiallyTerminates (R : Set TGD) (D : ChaseDB) : Prop :=
   ∃ s, IsChaseSequence R D s ∧ s.Terminates
 
@@ -200,8 +217,10 @@ def ExistentiallyTerminates (R : Set TGD) (D : ChaseDB) : Prop :=
 dependencies and a fact set $D$, the pair $\langle R, D \rangle$ universally terminates when every
 restricted chase sequence for $\langle R, D \rangle$ terminates, that is, is finite.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the universal termination of knowledge bases of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which is defined there
+for knowledge bases, made of a finite set of existential rules and a database. -/
 def UniversallyTerminates (R : Set TGD) (D : ChaseDB) : Prop :=
   ∀ s, IsChaseSequence R D s → s.Terminates
 
@@ -210,8 +229,10 @@ existentially terminates when, for every database $D$ (only finitely many relati
 row of $D$, and every term of every row of $D$ is a constant), some restricted chase sequence for
 $\langle R, D \rangle$ is finite.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the existential termination of rule sets of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which is defined there
+for finite sets of existential rules. -/
 def RuleSetExistentiallyTerminates (R : Set TGD) : Prop :=
   ∀ D, IsDatabase D → ExistentiallyTerminates R D
 
@@ -220,8 +241,10 @@ universally terminates when, for every database $D$ (only finitely many relation
 row of $D$, and every term of every row of $D$ is a constant), every restricted chase sequence
 for $\langle R, D \rangle$ is finite.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the universal termination of rule sets of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which is defined there
+for finite sets of existential rules. -/
 def RuleSetUniversallyTerminates (R : Set TGD) : Prop :=
   ∀ D, IsDatabase D → UniversallyTerminates R D
 
@@ -285,8 +308,9 @@ $\langle R, D \rangle$, if every trigger $\langle \rho, \sigma \rangle$ with $\r
 loaded for $F_i$ is also obsolete for $F_i$, then the sequence ends at $F_i$: $F_{i+1}$ is not
 defined.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], stated there for the chase
+derivations of knowledge bases, made of a finite set of existential rules and a database. -/
 theorem IsChaseDerivation.get?_succ_eq_none {R : Set TGD} {D : ChaseDB}
     {s : Stream'.Seq ChaseDB} (h : IsChaseDerivation R D s) {i : ℕ} {F : ChaseDB}
     (hi : s.get? i = some F) (hF : ∀ T ∈ R, ∀ σ, Loaded T σ F → Obsolete T σ F) :
@@ -335,8 +359,10 @@ theorem IsChaseDerivation.isFair_iff_of_terminatedAt {R : Set TGD} {D : ChaseDB}
 its result is the union $\bigcup_i F_i$: a row belongs to the relation $P$ of the result when it
 belongs to the relation $P$ of some $F_i$. The result may contain infinitely many rows.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: introduced here, for the result of a chase sequence of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], which is defined there
+for restricted chase sequences. -/
 def result (s : Stream'.Seq ChaseDB) (r : ℕ) : Set (List Term) :=
   {row | ∃ i F, s.get? i = some F ∧ row ∈ F r}
 
@@ -360,8 +386,10 @@ of $\langle R, D \rangle$ (it contains $D$ and every rule of $R$ holds in it) an
 $M$ of $\langle R, D \rangle$, some map $h$ from terms to terms that fixes every constant sends
 every row of each relation of $U$ to a row of the same relation of $M$.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 1)][carral2025restrictedchase]. -/
+Source: introduced here, for the universal models of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 1)][carral2025restrictedchase], which are defined there
+for knowledge bases, made of a finite set of existential rules and a database. -/
 def IsUniversalModel (R : Set TGD) (D : ChaseDB) (U : ℕ → Set (List Term)) : Prop :=
   IsModel R D U ∧
     ∀ M, IsModel R D M → ∃ h : Term → Term, (∀ c, h (Term.const c) = Term.const c) ∧
@@ -494,8 +522,9 @@ contains $D$, and every rule of $R$ holds in it. Moreover, for every model $M$ o
 $\langle R, D \rangle$, some map $h$ from terms to terms that fixes every constant sends every row
 of each relation of the result to a row of the same relation of $M$.
 
-Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
-Want More than Fairness* (Section 2)][carral2025restrictedchase]. -/
+Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
+More than Fairness* (Section 2)][carral2025restrictedchase], stated there for the chase
+sequences of knowledge bases, made of a finite set of existential rules and a database. -/
 theorem IsChaseSequence.isUniversalModel_result {R : Set TGD} {D : ChaseDB}
     {s : Stream'.Seq ChaseDB} (hs : IsChaseSequence R D s) :
     IsUniversalModel R D (result s) := by
@@ -578,9 +607,9 @@ an infinite derivation that never applies the brake is not fair.
 -/
 
 /-- **Growth rule of the brake example.** The existential rule
-$\mathrm{Real}(y) \wedge \mathrm{Brake}(z) \to \exists v.\ E(y, v) \wedge E(v, z) \wedge
-\mathrm{Real}(v)$, where $\mathrm{Real}$, $E$ and $\mathrm{Brake}$ are the relation names $0$, $1$
-and $2$, and $y$, $z$ and $v$ are the variables $0$, $1$ and $2$.
+$\mathrm{Real}(y) \land \mathrm{Brake}(z) \to \exists v.\,E(y,v)\land E(v,z)\land\mathrm{Real}(v)$,
+where $\mathrm{Real}$, $E$ and $\mathrm{Brake}$ are the relation names $0$, $1$ and $2$, and $y$,
+$z$ and $v$ are the variables $0$, $1$ and $2$.
 
 Source: derived here. -/
 def brakeGrowRule : TGD :=
@@ -605,9 +634,9 @@ def brakeDB : ChaseDB := fun r =>
   else if r = 2 then {[.const 1]} else ∅
 
 /-- **Rule set of the brake example.** The two existential rules
-$\mathrm{Real}(y) \wedge \mathrm{Brake}(z) \to \exists v.\ E(y, v) \wedge E(v, z) \wedge
-\mathrm{Real}(v)$ and $\mathrm{Brake}(x) \to \mathrm{Real}(x)$, where $\mathrm{Real}$, $E$ and
-$\mathrm{Brake}$ are the relation names $0$, $1$ and $2$.
+$\mathrm{Real}(y) \land \mathrm{Brake}(z) \to \exists v.\,E(y,v)\land E(v,z)\land\mathrm{Real}(v)$
+and $\mathrm{Brake}(x) \to \mathrm{Real}(x)$, where $\mathrm{Real}$, $E$ and $\mathrm{Brake}$ are
+the relation names $0$, $1$ and $2$.
 
 Source: derived here. -/
 noncomputable def brakeRules : Finset TGD := by
@@ -937,8 +966,8 @@ private theorem brakeChain_step (k : ℕ) :
 /-- **Fairness matters for universal termination.** Let $c$ and $b$ be the constants $0$ and
 $1$, and $\mathrm{Real}$, $E$ and $\mathrm{Brake}$ the relation names $0$, $1$ and $2$. Let $R$
 consist of the two existential rules
-$\mathrm{Real}(y) \wedge \mathrm{Brake}(z) \to \exists v.\ E(y, v) \wedge E(v, z) \wedge
-\mathrm{Real}(v)$ and $\mathrm{Brake}(x) \to \mathrm{Real}(x)$, and let $D$ be the database
+$\mathrm{Real}(y) \land \mathrm{Brake}(z) \to \exists v.\,E(y,v)\land E(v,z)\land\mathrm{Real}(v)$
+and $\mathrm{Brake}(x) \to \mathrm{Real}(x)$, and let $D$ be the database
 $\{\mathrm{Real}(c), E(b, b), \mathrm{Brake}(b)\}$. Then $\langle R, D \rangle$ is a knowledge
 base all of whose restricted chase sequences are finite: it belongs to
 $\mathsf{CT}^{\mathrm{rest}}_{\mathrm{KB}\,\forall}$. Yet some infinite restricted chase
