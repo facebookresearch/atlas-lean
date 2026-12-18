@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source, which fixes "an arbitrary, but fixed, continuous t-norm $\otimes$" with "$\Rightarrow$ … the associated residuum" (p. 6), states: "Using a t-norm $\otimes$ and its associated residuum $\Rightarrow$, one can express the minimum and maximum operators as follows [15]: – $\min(x, y) = x \otimes (x \Rightarrow y)$, – $\max(x, y) = \min(((x \Rightarrow y) \Rightarrow y), ((y \Rightarrow x) \Rightarrow x))$." (p. 13).
+The source works with one continuous t-norm $\otimes$, arbitrary but fixed, and its residuum $\Rightarrow$ (p. 6). On p. 13 it recalls, citing [15], that $\otimes$ and $\Rightarrow$ suffice to write the minimum and maximum: $\min(x, y) = x \otimes (x \Rightarrow y)$ and $\max(x, y) = \min(((x \Rightarrow y) \Rightarrow y), ((y \Rightarrow x) \Rightarrow x))$.
 
 ## Depends on
 

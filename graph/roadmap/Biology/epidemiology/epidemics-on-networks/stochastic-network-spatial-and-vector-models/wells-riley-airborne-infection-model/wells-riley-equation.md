@@ -18,8 +18,8 @@ $$Q \ \ge\ \frac{I q p t}{-\ln(1 - P^\ast)} .$$
 
 ## Remarks
 
-The source's claims beyond the statement above. “the quantum generation rate (q) by a COVID-19
-infector was obtained using a reproductive number-based fitting approach” — H. Dai and B. Zhao
+The source's claims beyond the statement above. The quantum generation rate (q) for a person infected
+with COVID-19 was obtained by fitting it to the reproductive number — H. Dai and B. Zhao
 (2020), publisher’s *Additional Details*, “Description”, doi:10.1007/s12273-020-0703-5.
 
 ## Sources

@@ -27,7 +27,7 @@ $T_L > 0$ (the positivity of $V_c$, $R_s$, $\delta$ and $T_L$ is not a statement
 
 ## Remarks
 
-The source's claims beyond the statement above. "The two differential equations (1) & (2) are coupled to a model of the lungs (also referred to in Figure 1) which is based on [68] and is described for convenience in Appendix A. The differential equations of the lung and heart-rate models are solved together: lung volume from the lung model acts as input to the heart rate model and the heart beat period from the heart rate model serves as input in the lung model. An important point to note is that respiration is in open-loop" (Ben-Tal, Shamailov and Paton 2014, Section 3).
+The source's claims beyond the statement above. Equations (1) and (2) are coupled to a lung model (also shown in Figure 1), based on [68] and set out in Appendix A for convenience; the equations of both models, lung and heart rate, are solved jointly, the lung model's lung volume feeding the heart-rate model, whose heart-beat period in turn feeds the lung model; and, importantly, respiration is open-loop (Ben-Tal, Shamailov and Paton 2014, Section 3).
 
 ## Sources
 

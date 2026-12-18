@@ -1,4 +1,4 @@
-# Conjecture holds
+# Log Concave Variance Conjecture (claim)
 
 The statement that there is a real `C` such that for every `n` and every log-concave density `f` on
 `ℝⁿ` (measurable, nonnegative, with `f x ^ (1 - t) * f y ^ t ≤ f ((1 - t) • x + t • y)` for
@@ -15,7 +15,7 @@ They obtain it from the Kannan–Lovász–Simonovits spectral gap conjecture (t
 "the particular case in which g(X) = |X|² but X is not necessarily isotropic".
 
 Three unrefereed preprints claim proofs of the KLS conjecture: Z. Song and X. Zhang, An O(1) Bound
-for the KLS Constant, arXiv:2610.01447 (v1 1 October 2026); P. Bizeul, B. Klartag and J. Lehec,
+for the KLS Constant, arXiv:2610.01447v2 (4 October 2026); P. Bizeul, B. Klartag and J. Lehec,
 Presenting a proof of the Kannan-Lovasz-Simonovits conjecture, arXiv:2610.05474 (4 October 2026); K.
 Balasubramanian and S. Kasiviswanathan, A Dimension-Free Bound on the Poincaré Constant of Isotropic
 Log-Concave Measures, arXiv:2610.07728 (v1 6 October 2026).
