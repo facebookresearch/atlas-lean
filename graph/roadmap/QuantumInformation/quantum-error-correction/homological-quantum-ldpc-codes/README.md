@@ -1,6 +1,5 @@
 # Homological Quantum LDPC Codes and the Square-Root Distance Barrier
 
-- [Binary chain complexes of length two and their homology](binary-chain-complexes-of-length-two.md)
 - [Balanced products of chain complexes over a group](balanced-product-of-chain-complexes.md)
 - [The CSS code of a chain complex](css-code-of-a-chain-complex.md)
 - [Evra-Kaufman-Zemor: decodable quantum LDPC codes with distance above the square root](quantum-ldpc-codes-from-cosystolic-expansion-of-ramanujan-complexes.md)

@@ -262,11 +262,13 @@ variable {k : Type u} [Field k] [CharP k r] [PerfectRing k r] {ρ₁ : Onr →+*
 private abbrev I (π : 𝒪) (Onr : Type u) [CommRing Onr] [Algebra 𝒪 Onr] (N : ℕ) : Ideal Onr :=
   Ideal.span {algebraMap 𝒪 Onr π ^ N}
 
+omit [IsDomain 𝒪] [CharZero 𝒪] [IsDomain Onr] [CharZero Onr] in
 private theorem I_le (N : ℕ) : I π Onr (N + 1) ≤ I π Onr N := by
   refine Ideal.span_le.2 ?_
   rintro _ rfl
   exact Ideal.mem_span_singleton'.2 ⟨algebraMap 𝒪 Onr π, by ring⟩
 
+omit [IsDomain 𝒪] [CharZero 𝒪] [IsDomain Onr] [CharZero Onr] in
 private theorem I_le_one : I π Onr 1 ≤ Ideal.span {algebraMap 𝒪 Onr π} := by
   rw [I, pow_one]
 
@@ -363,18 +365,21 @@ end residue
 
 section kernel
 
+omit [Fact r.Prime] [IsDomain 𝒪] [CharZero 𝒪] in
 private theorem exists_r_eq_mul (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π}) : ∃ u : 𝒪, ((r
   : ℕ) : 𝒪) = u * π := by
   have : ((r : ℕ) : 𝒪) ∈ Ideal.span {π} := by rw [← hunr]; exact Ideal.mem_span_singleton_self _
   obtain ⟨u, hu⟩ := Ideal.mem_span_singleton'.1 this
   exact ⟨u, hu.symm⟩
 
+omit [Fact r.Prime] [IsDomain 𝒪] [CharZero 𝒪] in
 private theorem exists_pi_eq_mul (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π}) : ∃ v : 𝒪, π
   = v * ((r : ℕ) : 𝒪) := by
   have : π ∈ Ideal.span {((r : ℕ) : 𝒪)} := by rw [hunr]; exact Ideal.mem_span_singleton_self _
   obtain ⟨v, hv⟩ := Ideal.mem_span_singleton'.1 this
   exact ⟨v, hv.symm⟩
 
+omit [IsDomain 𝒪] [CharZero 𝒪] [IsDomain Onr] in
 private theorem algebraMap_pi_ne_zero (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π}) :
   algebraMap 𝒪 Onr π ≠ 0 := by
   intro h0

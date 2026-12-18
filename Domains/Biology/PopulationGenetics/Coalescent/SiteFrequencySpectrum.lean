@@ -479,14 +479,11 @@ lemma joinStep_iterate_replicate {N : ℕ} :
     apply mul_right_cancel₀ hj1
     rw [mul_assoc, hch', ← mul_assoc, ih, mul_comm, htr, mul_comm]
 
+@[deprecated "Use `List.count_ofFn`." (since := "2026-12-15")]
 lemma count_ofFn {k : ℕ} (c : Fin k → ℕ) (i : ℕ) :
     ((List.ofFn c).count i : ℝ) = ∑ t, if c t = i then 1 else 0 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [List.ofFn_succ, List.count_cons, Fin.sum_univ_succ, ← ih]
-    push_cast
-    by_cases h : c 0 = i <;> simp [h, add_comm]
+  rw [List.count_ofFn, Finset.card_filter, Nat.cast_sum]
+  simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
 
 lemma card_comps {N k : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
     ((comps N k).card : ℝ) = ((N - 1).choose (k - 1) : ℝ) := by
@@ -514,7 +511,8 @@ lemma card_comps {N k : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
 private lemma sum_comps_count {n k i : ℕ} (hk : 2 ≤ k) (hi : 1 ≤ i) (hin : i < n) :
     ∑ c ∈ comps n k, ((List.ofFn c).count i : ℝ) = k * ((n - i - 1).choose (k - 2) : ℝ) := by
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-  simp only [count_ofFn]
+  simp only [List.count_ofFn, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one,
+    Nat.cast_zero]
   rw [sum_comm]
   have ht : ∀ t : Fin (k' + 1), ∑ c ∈ comps n (k' + 1), (if c t = i then (1 : ℝ) else 0) =
       ∑ c ∈ comps n (k' + 1), (if c 0 = i then (1 : ℝ) else 0) := by

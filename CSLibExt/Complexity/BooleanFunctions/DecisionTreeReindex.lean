@@ -85,10 +85,12 @@ theorem mem_queried_reindex_iff (iota : I -> E) (hiota : Function.Injective iota
   rw [queried_reindex]
   simp [hiota.eq_iff]
 
+omit [DecidableEq I] in
 theorem not_mem_queried_reindex_of_not_range (iota : I -> E)
     (T : DecisionTree I) (omega : ConfigSpace E) (e : E)
     (he : e ∉ Set.range iota) :
     e ∉ (T.reindex iota).queried omega := by
+  classical
   rw [queried_reindex]
   intro h
   rw [Finset.mem_image] at h

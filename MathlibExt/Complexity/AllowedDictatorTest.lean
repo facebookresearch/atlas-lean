@@ -32,27 +32,23 @@ private lemma factor {n} (h : Fin n → Coin → ℝ) : (𝔼 r : Fin n → Coin
 private lemma single (j : Fin 3) : (𝔼 c : Coin, cubeVal (pick j c)) = 0 := by
   fin_cases j <;> norm_num [Fintype.expect_eq_sum_div_card,Fintype.sum_prod_type,
     Fintype.sum_bool,pick,cubeVal]
+/-- Over uniform `r : Fin n → Coin`, the expectation of `∏ i ∈ S, g (r i)` is
+`(𝔼 c, g c) ^ #S`. -/
+private lemma expect_prod_mem {n} (S : Finset (Fin n)) (g : Coin → ℝ) :
+    (𝔼 r : Fin n → Coin, ∏ i ∈ S, g (r i)) = (𝔼 c, g c) ^ S.card := by
+  have h i : (𝔼 c, if i ∈ S then g c else 1) = if i ∈ S then 𝔼 c, g c else 1 := by
+    split_ifs <;> simp
+  simpa [h, prod_ite_mem] using factor fun i c => if i ∈ S then g c else 1
 private lemma unary {n} (j : Fin 3) (f : BoolCube n → ℝ) : (𝔼 r, f (view j r)) = 𝔼 x, f x := by
   have one (S : Finset (Fin n)) : (𝔼 r, cubeChi n S (view j r)) = if S = ∅ then 1 else 0 := by
-    have prod r : cubeChi n S (view j r) = ∏ i, if i ∈ S then cubeVal (pick j (r i)) else 1 := by
-      simp [cubeChi,view]
-    simp_rw [prod]; rw [factor (fun i c => if i ∈ S then cubeVal (pick j c) else 1)]
-    by_cases e : S = ∅
-    · simp [e]
-    · obtain ⟨i,hi⟩ := nonempty_iff_ne_empty.mpr e; rw [ite_eq_right e]
-      exact prod_eq_zero (mem_univ i) (by simpa [hi] using single j)
+    simp [cubeChi, view, expect_prod_mem S (fun c => cubeVal (pick j c)), single, zero_pow_eq]
   conv_lhs => enter [2,r]; rw [← sum_boolFourierCoeff_mul_cubeChi f (view j r)]
   simp_rw [expect_sum_comm, ← mul_expect,one]; simp [mul_ite, ← expect_eq_boolFourierCoeff_empty]
 private lemma pair {n} (S : Finset (Fin n)) (j k : Fin 3) :
     (𝔼 r, cubeChi n S (view j r) * cubeChi n S (view k r)) =
       (𝔼 c : Coin, cubeVal (pick j c)*cubeVal (pick k c))^S.card := by
-  let h (i : Fin n) (c : Coin) := if i ∈ S then cubeVal (pick j c)*cubeVal (pick k c) else 1
-  have eq r : cubeChi n S (view j r) * cubeChi n S (view k r) = ∏ i, h i (r i) := by
-    simp [h,cubeChi,view,prod_mul_distrib]
-  simp_rw [eq]; rw [factor]; have pt i : (𝔼 c, h i c) = if i ∈ S then
-      𝔼 c : Coin, cubeVal (pick j c)*cubeVal (pick k c) else 1 := by
-        by_cases hi : i∈S <;> simp [h,hi]
-  simp [pt]
+  simp only [cubeChi, view, ← prod_mul_distrib]
+  exact expect_prod_mem S fun c => cubeVal (pick j c) * cubeVal (pick k c)
 private noncomputable def reject {n} (f : BoolCube n → ℝ) : ℝ := 𝔼 r : Fin n → Coin,
   if f (view 2 r) ≠ f (view 0 r) ∧ f (view 2 r) ≠ f (view 1 r) then 1 else 0
 private lemma parity_rej {n} (S : Finset (Fin n)) (hs : S.Nonempty) :

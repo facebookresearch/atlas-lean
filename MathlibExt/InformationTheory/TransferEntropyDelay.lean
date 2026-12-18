@@ -100,7 +100,7 @@ private theorem reorder_compProd {Z S A : Type*}
     [MeasurableSpace Z] [MeasurableSpace S] [MeasurableSpace A]
     [StandardBorelSpace S] [Nonempty S]
     (ρ : Measure (Z × S)) [IsFiniteMeasure ρ]
-    (κ : Kernel (Z × S) A) [IsMarkovKernel κ] :
+    (κ : Kernel (Z × S) A) :
     (ρ ⊗ₘ κ).map (fun p ↦ (p.1.1, (p.2, p.1.2))) =
       ρ.fst ⊗ₘ ((ρ.condKernel ⊗ₖ κ).map Prod.swap) := by
   rw [Measure.compProd_map measurable_swap, ← Measure.compProd_assoc',
@@ -111,7 +111,7 @@ private theorem drop_compProd {Z S A : Type*}
     [MeasurableSpace Z] [MeasurableSpace S] [MeasurableSpace A]
     [StandardBorelSpace S] [Nonempty S]
     (ρ : Measure (Z × S)) [IsFiniteMeasure ρ]
-    (κ : Kernel (Z × S) A) [IsMarkovKernel κ] :
+    (κ : Kernel (Z × S) A) :
     (ρ ⊗ₘ κ).map (fun p ↦ (p.1.1, p.2)) =
       ρ.fst ⊗ₘ (ρ.condKernel ⊗ₖ κ).snd := by
   rw [Kernel.snd_eq, Measure.compProd_map measurable_snd, ← Measure.compProd_assoc',
@@ -195,7 +195,7 @@ private theorem information_drop_product {Z S A B : Type*}
 
 private theorem append_product {E A B : Type*}
     [MeasurableSpace E] [MeasurableSpace A] [MeasurableSpace B]
-    (ρ : Measure E) [IsFiniteMeasure ρ]
+    (ρ : Measure E)
     (κ : Kernel E A) (η : Kernel E B) [IsMarkovKernel κ] [IsMarkovKernel η] :
     ((ρ ⊗ₘ κ) ⊗ₘ η.prodMkRight A).map MeasurableEquiv.prodAssoc =
       ρ ⊗ₘ (κ ×ₖ η) := by

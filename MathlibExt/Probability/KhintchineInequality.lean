@@ -170,6 +170,21 @@ private theorem kh_second_moment (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [Mea
         rw [Finset.sum_ite_eq' Finset.univ i (fun j => a i * a j)]
         simp [pow_two]
 
+/-- If `ε i = 1` or `ε i = -1` a.e. for every `i ∈ s`, then `‖∑ i ∈ s, a i * ε i‖` is a.e.
+bounded by `∑ i ∈ s, |a i|`. -/
+private theorem kh_finset_sum_bound {Ω : Type*} [MeasurableSpace Ω]
+    {μ : MeasureTheory.Measure Ω} {ι : Type*} (s : Finset ι) (a : ι → ℝ) (ε : ι → Ω → ℝ)
+    (hae : ∀ i ∈ s, ∀ᵐ ω ∂μ, ε i ω = 1 ∨ ε i ω = -1) :
+    ∀ᵐ ω ∂μ, ‖(∑ i ∈ s, a i * ε i ω)‖ ≤ ∑ i ∈ s, |a i| := by
+  filter_upwards [kh_ae_all_of_finset hae] with ω hall
+  calc ‖(∑ i ∈ s, a i * ε i ω)‖ ≤ ∑ i ∈ s, ‖(a i * ε i ω)‖ := norm_sum_le _ _
+    _ = ∑ i ∈ s, |a i| := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        have e : |ε i ω| = 1 := by
+          rcases hall i hi with h | h <;> simp [h]
+        rw [Real.norm_eq_abs, abs_mul, e, mul_one]
+
 /-- Even moments of a Rademacher sum: `E[S_s^{2k}] ≤ (2k)! (∑_{s} aᵢ²)^k`. -/
 private theorem kh_even_moment (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
@@ -214,21 +229,10 @@ private theorem kh_even_moment (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [Measu
     have hXmeas : Measurable (fun ω => ∑ i ∈ s', a i * ε i ω) :=
       Finset.measurable_sum _ (fun i _ => (hmeas i).const_mul _)
     have hYb : ∀ᵐ ω ∂μ, ‖(a j * ε j ω)‖ ≤ |a j| := by
-      filter_upwards [hae j] with ω hω
-      have e : |ε j ω| = 1 := by rcases hω with h | h <;> simp [h]
-      rw [Real.norm_eq_abs, abs_mul, e, mul_one]
-    have hXb : ∀ᵐ ω ∂μ, ‖(∑ i ∈ s', a i * ε i ω)‖ ≤ ∑ i ∈ s', |a i| := by
-      have hall := kh_ae_all_of_finset (s := s') (fun i hi => hae i)
-      filter_upwards [hall] with ω hall
-      calc ‖(∑ i ∈ s', a i * ε i ω)‖ ≤ ∑ i ∈ s', ‖(a i * ε i ω)‖ :=
-            norm_sum_le _ _
-        _ = ∑ i ∈ s', |a i| := by
-            apply Finset.sum_congr rfl
-            intro i hi
-            have e : |ε i ω| = 1 := by
-              have hi2 := hall i hi
-              rcases hi2 with h | h <;> simp [h]
-            rw [Real.norm_eq_abs, abs_mul, e, mul_one]
+      simpa only [Finset.sum_singleton] using
+        kh_finset_sum_bound {j} a ε (fun i _ => hae i)
+    have hXb : ∀ᵐ ω ∂μ, ‖(∑ i ∈ s', a i * ε i ω)‖ ≤ ∑ i ∈ s', |a i| :=
+      kh_finset_sum_bound s' a ε (fun i _ => hae i)
     have hterm_int : ∀ m ∈ Finset.range (2 * k + 1),
         MeasureTheory.Integrable
           (fun ω => (a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)
@@ -522,18 +526,8 @@ private theorem kh_S_meas (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [Measurable
 private theorem kh_S_bound (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω)
     (ε : Fin N → Ω → ℝ) (hae : ∀ i, ∀ᵐ ω ∂μ, ε i ω = 1 ∨ ε i ω = -1) :
-    ∀ᵐ ω ∂μ, ‖(∑ i, a i * ε i ω)‖ ≤ ∑ i, |a i| := by
-  have hall := kh_ae_all_of_finset (s := (Finset.univ : Finset (Fin N)))
-    (fun i _ => hae i)
-  filter_upwards [hall] with ω hall
-  calc ‖(∑ i, a i * ε i ω)‖ ≤ ∑ i, ‖(a i * ε i ω)‖ := norm_sum_le _ _
-    _ = ∑ i, |a i| := by
-        apply Finset.sum_congr rfl
-        intro i _
-        have e : |ε i ω| = 1 := by
-          have hi2 := hall i (Finset.mem_univ i)
-          rcases hi2 with h | h <;> simp [h]
-        rw [Real.norm_eq_abs, abs_mul, e, mul_one]
+    ∀ᵐ ω ∂μ, ‖(∑ i, a i * ε i ω)‖ ≤ ∑ i, |a i| :=
+  kh_finset_sum_bound Finset.univ a ε (fun i _ => hae i)
 
 /-- A Rademacher sum is in every `MemLp` space. -/
 private theorem kh_S_memlp (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
@@ -544,6 +538,17 @@ private theorem kh_S_memlp (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [Measurabl
   MeasureTheory.MemLp.of_bound (kh_S_meas N a Ω ε hmeas).aestronglyMeasurable _
     (kh_S_bound N a Ω μ ε hae)
 
+/-- For a measurable `f : Ω → ℝ` and `0 ≤ q`, the real value of `∫⁻ ‖f‖ₑ ^ q` is the Bochner
+integral of `|f| ^ q`. -/
+private theorem kh_toReal_lintegral_enorm_rpow {Ω : Type*} [MeasurableSpace Ω]
+    (μ : MeasureTheory.Measure Ω) (f : Ω → ℝ) (hf : Measurable f) {q : ℝ} (hq : 0 ≤ q) :
+    (∫⁻ ω, ‖f ω‖ₑ ^ q ∂μ).toReal = MeasureTheory.integral μ (fun ω => |f ω| ^ q) := by
+  have h := MeasureTheory.integral_toReal (μ := μ) (f := fun ω => ‖f ω‖ₑ ^ q)
+    (hf.aemeasurable.eNorm.pow_const q)
+    (Filter.Eventually.of_forall fun ω => ENNReal.rpow_lt_top_of_nonneg hq
+      (by rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_ne_top))
+  simpa only [← ENNReal.toReal_rpow, toReal_eNorm, Real.norm_eq_abs] using h.symm
+
 /-- The `eLpNorm` of a Rademacher sum equals the `rpow` moment in the goal. -/
 private theorem kh_ebridge (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω)
@@ -553,24 +558,11 @@ private theorem kh_ebridge (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [Measurabl
     (MeasureTheory.eLpNorm (fun ω => ∑ i, a i * ε i ω) (ENNReal.ofReal p) μ).toReal
       = (MeasureTheory.integral μ (fun ω => |∑ i, a i * ε i ω| ^ p)) ^ (1 / p) := by
   have hS := kh_S_meas N a Ω ε hmeas
-  have hSint : MeasureTheory.AEStronglyMeasurable
-      (fun ω => |∑ i, a i * ε i ω| ^ p) μ :=
-    ((continuous_abs.rpow_const (fun _ => Or.inr hp.le)).measurable.comp
-      hS).aestronglyMeasurable
-  have hpos : 0 ≤ᵐ[μ] (fun ω => |∑ i, a i * ε i ω| ^ p) :=
-    Filter.Eventually.of_forall (fun ω => Real.rpow_nonneg (abs_nonneg _) p)
   have hep0 : ENNReal.ofReal p ≠ 0 := ne_of_gt (ENNReal.ofReal_pos.mpr hp)
   have heptop : ENNReal.ofReal p ≠ ⊤ := ENNReal.ofReal_ne_top
   rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal hep0 heptop
     hS.aestronglyMeasurable, ENNReal.toReal_ofReal hp.le]
-  have hcongr : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ p ∂μ)
-      = ∫⁻ ω, ENNReal.ofReal (|∑ i, a i * ε i ω| ^ p) ∂μ := by
-    apply MeasureTheory.lintegral_congr
-    intro ω
-    rw [Real.eNorm_eq_ofReal_abs,
-      ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le]
-  rw [hcongr, ← ENNReal.toReal_rpow,
-    ← MeasureTheory.integral_eq_lintegral_of_nonneg_ae hpos hSint]
+  rw [← ENNReal.toReal_rpow, kh_toReal_lintegral_enorm_rpow μ _ hS hp.le]
 
 /-- Lyapunov comparison of `rpow` moments on a probability space. -/
 private theorem kh_lyapunov (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
@@ -754,65 +746,17 @@ theorem khintchine_inequality :
             rw [← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
               kh_ennreal_split _ (mul_pos hp hp'pos)
                 (mul_pos (by norm_num : (0 : ℝ) < 4) hq'pos) (hetop ω), hexp]
-          have hposp : 0 ≤ᵐ[μ] (fun ω => |∑ i, a i * ε i ω| ^ p) :=
-            Filter.Eventually.of_forall
-              (fun ω => Real.rpow_nonneg (abs_nonneg _) p)
-          have haesp : MeasureTheory.AEStronglyMeasurable
-              (fun ω => |∑ i, a i * ε i ω| ^ p) μ :=
-            (((continuous_abs.rpow_const (fun _ => Or.inr hp.le)).measurable.comp
-              (kh_S_meas N a Ω ε hmeas))).aestronglyMeasurable
-          have hIntp : MeasureTheory.Integrable
-              (fun ω => |∑ i, a i * ε i ω| ^ p) μ := by
-            refine MeasureTheory.Integrable.of_bound haesp
-              ((∑ i, |a i|) ^ p) ?_
-            filter_upwards [kh_S_bound N a Ω μ ε hae] with ω hω
-            have h1 : |∑ i, a i * ε i ω| ≤ ∑ i, |a i| := by
-              rw [← Real.norm_eq_abs]
-              exact hω
-            rw [Real.norm_eq_abs,
-              abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) p)]
-            exact Real.rpow_le_rpow (abs_nonneg _) h1 hp.le
-          have hE1of : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ p ∂μ)
-              = ENNReal.ofReal (MeasureTheory.integral μ
-                (fun ω => |∑ i, a i * ε i ω| ^ p)) := by
-            have hc1 : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ p ∂μ)
-                = ∫⁻ ω, ENNReal.ofReal (|∑ i, a i * ε i ω| ^ p) ∂μ := by
-              apply MeasureTheory.lintegral_congr
-              intro ω
-              rw [Real.eNorm_eq_ofReal_abs,
-                ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le]
-            rw [hc1,
-              ← MeasureTheory.ofReal_integral_eq_lintegral_ofReal hIntp hposp]
-          have hpos4 : (0 : ℝ) < 4 := by norm_num
-          have hae4 : MeasureTheory.AEStronglyMeasurable
-              (fun ω => |∑ i, a i * ε i ω| ^ (4 : ℝ)) μ :=
-            ((((continuous_abs.rpow_const
-                (fun _ => Or.inr hpos4.le)).measurable.comp
-                (kh_S_meas N a Ω ε hmeas))).aestronglyMeasurable)
-          have hInt4 : MeasureTheory.Integrable
-              (fun ω => |∑ i, a i * ε i ω| ^ (4 : ℝ)) μ := by
-            refine MeasureTheory.Integrable.of_bound hae4
-              ((∑ i, |a i|) ^ (4 : ℝ)) ?_
-            filter_upwards [kh_S_bound N a Ω μ ε hae] with ω hω
-            have h1 : |∑ i, a i * ε i ω| ≤ ∑ i, |a i| := by
-              rw [← Real.norm_eq_abs]
-              exact hω
-            rw [Real.norm_eq_abs,
-              abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) 4)]
-            exact Real.rpow_le_rpow (abs_nonneg _) h1 hpos4.le
-          have hE2of : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ (4 : ℝ) ∂μ)
-              = ENNReal.ofReal (MeasureTheory.integral μ
-                (fun ω => |∑ i, a i * ε i ω| ^ (4 : ℝ))) := by
-            have hc2 : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ (4 : ℝ) ∂μ)
-                = ∫⁻ ω, ENNReal.ofReal (|∑ i, a i * ε i ω| ^ (4 : ℝ)) ∂μ := by
-              apply MeasureTheory.lintegral_congr
-              intro ω
-              rw [Real.eNorm_eq_ofReal_abs,
-                ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hpos4.le]
-            rw [hc2,
-              ← MeasureTheory.ofReal_integral_eq_lintegral_ofReal hInt4
-                (Filter.Eventually.of_forall
-                  (fun ω => Real.rpow_nonneg (abs_nonneg _) 4))]
+          have hEof : ∀ q : ℝ, 0 < q →
+              (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ q ∂μ)
+                = ENNReal.ofReal (MeasureTheory.integral μ
+                  (fun ω => |∑ i, a i * ε i ω| ^ q)) := by
+            intro q hq
+            have hfin := MeasureTheory.lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top
+              (ENNReal.ofReal_pos.mpr hq).ne' ENNReal.ofReal_ne_top
+              (kh_S_memlp N a Ω μ ε hmeas hae (ENNReal.ofReal q)).eLpNorm_lt_top
+            rw [ENNReal.toReal_ofReal hq.le] at hfin
+            rw [← kh_toReal_lintegral_enorm_rpow μ _ (kh_S_meas N a Ω ε hmeas) hq.le,
+              ENNReal.ofReal_toReal hfin.ne]
           have hM4_nonneg : (0 : ℝ) ≤ MeasureTheory.integral μ
               (fun ω => |∑ i, a i * ε i ω| ^ (4 : ℝ)) :=
             MeasureTheory.integral_nonneg_of_ae (Filter.Eventually.of_forall
@@ -833,31 +777,11 @@ theorem khintchine_inequality :
               Finset.univ 2
             norm_num at h ⊢
             exact h
-          have hae2 : MeasureTheory.AEStronglyMeasurable
-              (fun ω => (∑ i, a i * ε i ω) ^ 2) μ :=
-            ((kh_S_meas N a Ω ε hmeas).pow_const 2).aestronglyMeasurable
-          have hInt2 : MeasureTheory.Integrable
-              (fun ω => (∑ i, a i * ε i ω) ^ 2) μ := by
-            refine MeasureTheory.Integrable.of_bound hae2 ((∑ i, |a i|) ^ 2) ?_
-            filter_upwards [kh_S_bound N a Ω μ ε hae] with ω hω
-            have h1 : ‖(∑ i, a i * ε i ω) ^ 2‖ = ‖∑ i, a i * ε i ω‖ ^ 2 :=
-              norm_pow _ _
-            rw [h1]
-            exact pow_le_pow_left₀ (norm_nonneg _) hω 2
           have hSec : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ (2 : ℝ) ∂μ)
               = ENNReal.ofReal (∑ i, (a i) ^ 2) := by
-            have hc1 : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ (2 : ℝ) ∂μ)
-                = ∫⁻ ω, ENNReal.ofReal ((∑ i, a i * ε i ω) ^ 2) ∂μ := by
-              apply MeasureTheory.lintegral_congr
-              intro ω
-              rw [Real.eNorm_eq_ofReal_abs,
-                ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
-                Real.rpow_two, sq_abs]
-            rw [hc1,
-              ← MeasureTheory.ofReal_integral_eq_lintegral_ofReal hInt2
-                (Filter.Eventually.of_forall
-                  (fun ω => Even.pow_nonneg even_two _)),
-              kh_second_moment N a Ω μ ε hmeas hae hmean hindep]
+            rw [hEof 2 two_pos]
+            simp_rw [Real.rpow_two, sq_abs]
+            rw [kh_second_moment N a Ω μ ε hmeas hae hmean hindep]
           have hr1 : (0 : ℝ) ≤ 2 / (4 - p) :=
             div_nonneg (by norm_num) h4ppos.le
           have hr2 : (0 : ℝ) ≤ (2 - p) / (4 - p) :=
@@ -866,7 +790,7 @@ theorem khintchine_inequality :
               (fun ω => |∑ i, a i * ε i ω| ^ p)) ^ (2 / (4 - p)) :=
             Real.rpow_nonneg hMp_nonneg _
           rw [hLHS, hSec] at hHoelder
-          rw [hE1of, hE2of,
+          rw [hEof p hp, hEof 4 four_pos,
             ENNReal.ofReal_rpow_of_nonneg hMp_nonneg hr1,
             ENNReal.ofReal_rpow_of_nonneg hM4_nonneg hr2,
             ← ENNReal.ofReal_mul hMr1] at hHoelder

@@ -84,29 +84,32 @@ noncomputable def hca_gap (m : ↥H.edgeFinset → ℕ) (A : Finset V) (u v : V)
    else 0
 
 open Classical in
+/-- For `u ≠ v` and a current `m` whose sources are `A`, the switching gap `hca_gap H m A u v` is the
+number of sub-currents with sources `A` if `u` and `v` are not connected in `m`, and `0` otherwise. -/
+private lemma hca_gap_eq_of_sources (m : ↥H.edgeFinset → ℕ) (A : Finset V) {u v : V} (huv : u ≠ v)
+    (hAm : RandomCurrent.sources (endsM H m) univ = A) :
+    hca_gap H m A u v
+      = if ¬ connK (endsM H m) univ u v then
+          (#((univ : Finset (Copy H m)).powerset.filter
+            (fun K => RandomCurrent.sources (endsM H m) K = A)) : ℝ)
+        else 0 := by
+  classical
+  have hsw := switching_disconnect_card (endsM H m) (univ : Finset (Copy H m))
+    (fun i _ => endsM_not_isDiag H m i) A hAm huv
+  unfold hca_gap
+  rw [ite_eq_left hAm]
+  exact_mod_cast hsw
+
+open Classical in
 lemma hca_gap_disconn (m : ↥H.edgeFinset → ℕ) (A : Finset V) {u v : V} (huv : u ≠ v) :
     hca_gap H m A u v
       = (if ¬ connK (endsM H m) univ u v then (1 : ℝ) else 0) * hca_gap H m A u v := by
   classical
-  unfold hca_gap
   by_cases hAm : RandomCurrent.sources (endsM H m) univ = A
-  · rw [ite_eq_left hAm]
-    have hsw := switching_disconnect_card (endsM H m) (univ : Finset (Copy H m))
-      (fun i _ => endsM_not_isDiag H m i) A hAm huv
-    by_cases hC : connK (endsM H m) univ u v
-    · rw [ite_eq_right (not_not.mpr hC)] at hsw
-      have hgapR : ((#((univ : Finset (Copy H m)).powerset.filter
-              (fun K => RandomCurrent.sources (endsM H m) K = A)) : ℝ)
-            - #((univ : Finset (Copy H m)).powerset.filter
-              (fun K => RandomCurrent.sources (endsM H m) K = A ∆ {u, v}))) = 0 := by
-        have hz : ((#((univ : Finset (Copy H m)).powerset.filter
-              (fun K => RandomCurrent.sources (endsM H m) K = A)) : ℤ)
-            - #((univ : Finset (Copy H m)).powerset.filter
-              (fun K => RandomCurrent.sources (endsM H m) K = A ∆ {u, v}))) = 0 := by omega
-        exact_mod_cast hz
-      rw [hgapR, ite_eq_right (not_not.mpr hC), zero_mul]
-    · rw [ite_eq_left hC, one_mul]
-  · rw [ite_eq_right hAm, mul_zero]
+  · rw [hca_gap_eq_of_sources H m A huv hAm]
+    by_cases hC : connK (endsM H m) univ u v <;> simp [hC]
+  · unfold hca_gap
+    rw [ite_eq_right hAm, mul_zero]
 
 open Classical in
 /-- The current sum `∑_m 1_{P m} · gap(m) · w(m)` of the switching gap weighted by the current
@@ -185,13 +188,8 @@ lemma hca_pairSum_disconn_eq (β : ℝ) (J : Sym2 V → ℝ) (A : Finset V) {u v
   refine tsum_congr (fun m => ?_)
   simp only []
   congr 1
-  rw [show (if RandomCurrent.sources (endsM H m) univ = A then
-        ((#((univ : Finset (Copy H m)).powerset.filter
-            (fun K => RandomCurrent.sources (endsM H m) K = A)) : ℝ)
-          - #((univ : Finset (Copy H m)).powerset.filter
-            (fun K => RandomCurrent.sources (endsM H m) K = A ∆ {u, v})))
-       else 0) = hca_gap H m A u v from rfl]
   convert (hca_gap_disconn H m A huv).symm using 3
+  rfl
 
 lemma hca_gap_srcGate (m : ↥H.edgeFinset → ℕ) (A : Finset V) (u v : V) :
     hca_gap H m A u v
@@ -324,6 +322,44 @@ private lemma even_card_singleton_symmDiff_singleton (o z : V) :
     rw [heq, Finset.card_insert_of_notMem (by simp [hoz]), Finset.card_singleton]
     decide
 
+/-- Ghost-representation covariance with one `σ_o` factor: if `⟨σ_S⟩ = Z_A / Z` and `⟨σ_T⟩ = Z_B / Z`
+for ghost-graph source sets `A` and `B` with `A ∆ {o, ghost} = B`, where `Z = Z_∅ ≠ 0`, then
+`Z² (⟨σ_S⟩ - ⟨σ_T⟩ ⟨σ_o⟩)` is the ghost-graph double-current sum with sources `A` and `∅` in which
+`o` is not connected to the ghost. -/
+private lemma hca_ghost_covariance_sourcePair (β h : ℝ) (o : V) (S T : Finset V)
+    (A B : Finset (Option V))
+    (hrepS : isingExpectation G β h (spinProd S) =
+      currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) A /
+        currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅)
+    (hrepT : isingExpectation G β h (spinProd T) =
+      currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) B /
+        currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅)
+    (hdiff : A ∆ {some o, none} = B)
+    (hZne : currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ ≠ 0) :
+    (currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅) ^ 2
+        * (isingExpectation G β h (spinProd S)
+            - isingExpectation G β h (spinProd T)
+              * isingExpectation G β h (spinProd ({o} : Finset V)))
+      = sourcePairDisconnSum (withGhost G) β (ghostCoupling h β (fun _ => 1))
+          A ∅ (some o) none := by
+  classical
+  have hrepO := fgd_isingExpectation_eq_currentSum_ratio_odd G β h
+    ({o} : Finset V) (by simp)
+  have hpairSource : ({some o, none} : Finset (Option V)) =
+      insert none (({o} : Finset V).map someEmb) := by
+    ext z
+    simp [someEmb]
+    aesop
+  rw [← hdiff] at hrepT
+  rw [← hpairSource] at hrepO
+  exact GhostCurrentRep.gcr_ghostCurrentRep (withGhost G) β
+    (ghostCoupling h β (fun _ => 1)) A (by simp)
+    (currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅)
+    (isingExpectation G β h (spinProd S))
+    (isingExpectation G β h (spinProd T))
+    (isingExpectation G β h (spinProd ({o} : Finset V)))
+    rfl hZne hrepS hrepT hrepO
+
 lemma hca_bond_covariance_sourcePair (β h : ℝ) (o x y : V) (hxy : x ≠ y)
     (hZne : currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ ≠ 0) :
     (currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅) ^ 2
@@ -334,45 +370,25 @@ lemma hca_bond_covariance_sourcePair (β h : ℝ) (o x y : V) (hxy : x ≠ y)
       = hcaBondDelta G β h o s(x, y) := by
   classical
   let S : Finset V := ({o} : Finset V) ∆ {x, y}
-  let A : Finset (Option V) := insert none (S.map someEmb)
   have hSodd : Odd S.card := odd_card_singleton_symmDiff_pair o x y hxy
   have hpair : Even (({x, y} : Finset V).card) := by
     rw [Finset.card_insert_of_notMem (by simp [hxy]), Finset.card_singleton]
     decide
-  have hsingle : Odd (({o} : Finset V).card) := by simp
   have hrepS := fgd_isingExpectation_eq_currentSum_ratio_odd G β h S hSodd
   have hrepPair := fgd_isingExpectation_eq_currentSum_ratio G β h
     ({x, y} : Finset V) hpair
-  have hrepO := fgd_isingExpectation_eq_currentSum_ratio_odd G β h
-    ({o} : Finset V) hsingle
-  have hdiff : A ∆ {some o, none} = ({x, y} : Finset V).map someEmb := by
+  have hdiff : hcaBondSource o s(x, y) ∆ {some o, none} = ({x, y} : Finset V).map someEmb := by
     ext z
     cases z with
-    | none => simp [A, Finset.mem_symmDiff, someEmb]
+    | none => simp [Finset.mem_symmDiff, someEmb]
     | some w =>
-        simp only [A, S, Finset.mem_symmDiff, Finset.mem_insert,
+        simp only [hcaBondSource_mk, Finset.mem_symmDiff, Finset.mem_insert,
           Finset.mem_singleton, Finset.mem_map, someEmb_apply,
           Option.some.injEq, Option.some_ne_none, false_or]
         simp only [exists_eq_right]
         tauto
-  have hpairSource : ({some o, none} : Finset (Option V)) =
-      insert none (({o} : Finset V).map someEmb) := by
-    ext z
-    simp [someEmb]
-    aesop
-  change isingExpectation G β h (spinProd S) =
-    currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) A /
-      currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ at hrepS
-  rw [← hdiff] at hrepPair
-  rw [← hpairSource] at hrepO
-  have hgcr := GhostCurrentRep.gcr_ghostCurrentRep (withGhost G) β
-    (ghostCoupling h β (fun _ => 1)) A (by simp)
-    (currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅)
-    (isingExpectation G β h (spinProd S))
-    (isingExpectation G β h (spinProd ({x, y} : Finset V)))
-    (isingExpectation G β h (spinProd ({o} : Finset V)))
-    rfl hZne hrepS hrepPair hrepO
-  simpa [hcaBondDelta, hcaBondSource, A, S] using hgcr
+  exact hca_ghost_covariance_sourcePair G β h o S {x, y}
+    (hcaBondSource o s(x, y)) (({x, y} : Finset V).map someEmb) hrepS hrepPair hdiff hZne
 
 lemma hca_field_covariance_sourcePair (β h : ℝ) (o z : V)
     (hZne : currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ ≠ 0) :
@@ -384,44 +400,24 @@ lemma hca_field_covariance_sourcePair (β h : ℝ) (o z : V)
       = hcaFieldDelta G β h o z := by
   classical
   let S : Finset V := ({o} : Finset V) ∆ {z}
-  let A : Finset (Option V) := S.map someEmb
   have hSeven : Even S.card := even_card_singleton_symmDiff_singleton o z
   have hsingleZ : Odd (({z} : Finset V).card) := by simp
-  have hsingleO : Odd (({o} : Finset V).card) := by simp
   have hrepS := fgd_isingExpectation_eq_currentSum_ratio G β h S hSeven
   have hrepZ := fgd_isingExpectation_eq_currentSum_ratio_odd G β h
     ({z} : Finset V) hsingleZ
-  have hrepO := fgd_isingExpectation_eq_currentSum_ratio_odd G β h
-    ({o} : Finset V) hsingleO
-  have hdiff : A ∆ {some o, none} =
+  have hdiff : hcaFieldSource o z ∆ {some o, none} =
       insert none (({z} : Finset V).map someEmb) := by
     ext w
     cases w with
-    | none => simp [A, Finset.mem_symmDiff, someEmb]
+    | none => simp [hcaFieldSource, Finset.mem_symmDiff, someEmb]
     | some v =>
-        simp only [A, S, Finset.mem_symmDiff, Finset.mem_insert,
+        simp only [hcaFieldSource, Finset.mem_symmDiff, Finset.mem_insert,
           Finset.mem_singleton, Finset.mem_map, someEmb_apply,
           Option.some.injEq, Option.some_ne_none, false_or]
         simp only [exists_eq_right]
         tauto
-  have hpairSource : ({some o, none} : Finset (Option V)) =
-      insert none (({o} : Finset V).map someEmb) := by
-    ext w
-    simp [someEmb]
-    aesop
-  change isingExpectation G β h (spinProd S) =
-    currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) A /
-      currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ at hrepS
-  rw [← hdiff] at hrepZ
-  rw [← hpairSource] at hrepO
-  have hgcr := GhostCurrentRep.gcr_ghostCurrentRep (withGhost G) β
-    (ghostCoupling h β (fun _ => 1)) A (by simp)
-    (currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅)
-    (isingExpectation G β h (spinProd S))
-    (isingExpectation G β h (spinProd ({z} : Finset V)))
-    (isingExpectation G β h (spinProd ({o} : Finset V)))
-    rfl hZne hrepS hrepZ hrepO
-  simpa [hcaFieldDelta, hcaFieldSource, A, S] using hgcr
+  exact hca_ghost_covariance_sourcePair G β h o S {z}
+    (hcaFieldSource o z) (insert none (({z} : Finset V).map someEmb)) hrepS hrepZ hdiff hZne
 
 omit [Fintype V] in
 private lemma spin_mul_bond_eq_spinProd (o x y : V) (hxy : x ≠ y) :
@@ -558,13 +554,10 @@ lemma hca_odd_bond_covariance_sourcePair (β h : ℝ)
   have hpair : Even (({x, y} : Finset V).card) := by
     rw [Finset.card_insert_of_notMem (by simp [hxy]), Finset.card_singleton]
     decide
-  have hsingle : Odd (({o} : Finset V).card) := by simp
   have hrep3 := fgd_isingExpectation_eq_currentSum_ratio_odd G β h
     ({o, x, y} : Finset V) htriple
   have hrep1 := fgd_isingExpectation_eq_currentSum_ratio G β h
     ({x, y} : Finset V) hpair
-  have hrep2 := fgd_isingExpectation_eq_currentSum_ratio_odd G β h
-    ({o} : Finset V) hsingle
   let A : Finset (Option V) := insert none (({o, x, y} : Finset V).map someEmb)
   have hA : A = ({some o, some x, some y, none} : Finset (Option V)) := by
     ext z
@@ -580,24 +573,9 @@ lemma hca_odd_bond_covariance_sourcePair (β h : ℝ)
     simp only [Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton,
       Finset.mem_map, someEmb_apply]
     aesop
-  have hsingleMap : ({some o, none} : Finset (Option V)) =
-      insert none (({o} : Finset V).map someEmb) := by
-    ext z
-    simp [someEmb]
-    aesop
-  change isingExpectation G β h (spinProd ({o, x, y} : Finset V)) =
-    currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) A /
-      currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ at hrep3
-  rw [← hdiff] at hrep1
-  rw [← hsingleMap] at hrep2
-  have hgcr := GhostCurrentRep.gcr_ghostCurrentRep (withGhost G) β
-    (ghostCoupling h β (fun _ => 1)) A (by simp)
-    (currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅)
-    (isingExpectation G β h (spinProd ({o, x, y} : Finset V)))
-    (isingExpectation G β h (spinProd ({x, y} : Finset V)))
-    (isingExpectation G β h (spinProd ({o} : Finset V)))
-    rfl hZne hrep3 hrep1 hrep2
-  rwa [hA] at hgcr
+  rw [← hA]
+  exact hca_ghost_covariance_sourcePair G β h o {o, x, y} {x, y}
+    A (({x, y} : Finset V).map someEmb) hrep3 hrep1 hdiff hZne
 
 lemma hca_odd_bond_covariance_deltaRewrite (β h : ℝ)
     {o x y : V} (hox : o ≠ x) (hoy : o ≠ y) (hxy : x ≠ y)
@@ -709,22 +687,11 @@ lemma hca_pairSum_nonneg (β : ℝ) (J : Sym2 V → ℝ) (hβ : 0 ≤ β) (hJnn 
   · rw [ite_eq_left hPm, one_mul]
     refine mul_nonneg ?_ hw
     have hdisc := hP m hPm
-    rw [hca_gap_disconn H m A huv, ite_eq_left hdisc, one_mul]
-    unfold hca_gap
     by_cases hAm : RandomCurrent.sources (endsM H m) univ = A
-    · rw [ite_eq_left hAm]
-      have hsw := switching_disconnect_card (endsM H m) (univ : Finset (Copy H m))
-        (fun i _ => endsM_not_isDiag H m i) A hAm huv
-      rw [ite_eq_left hdisc] at hsw
-      have heq : ((#((univ : Finset (Copy H m)).powerset.filter
-            (fun K => RandomCurrent.sources (endsM H m) K = A)) : ℝ)
-          - #((univ : Finset (Copy H m)).powerset.filter
-            (fun K => RandomCurrent.sources (endsM H m) K = A ∆ {u, v})))
-          = (#((univ : Finset (Copy H m)).powerset.filter
-            (fun K => RandomCurrent.sources (endsM H m) K = A)) : ℝ) := by
-        exact_mod_cast hsw
-      rw [heq]; positivity
-    · rw [ite_eq_right hAm]
+    · rw [hca_gap_eq_of_sources H m A huv hAm, ite_eq_left hdisc]
+      positivity
+    · unfold hca_gap
+      rw [ite_eq_right hAm]
   · rw [ite_eq_right hPm, zero_mul, zero_mul]
 
 omit [Fintype V] [DecidableEq V] in

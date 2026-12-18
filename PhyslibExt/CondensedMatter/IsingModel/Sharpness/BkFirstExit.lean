@@ -147,7 +147,7 @@ lemma shk_occursOn_disjointOccurrence_union {A B : Set (ConfigSpace V)} {K L : S
 
 /-! ## B. The first-exit decomposition -/
 
-lemma shk_firstExit_triple [DecidableEq V] (G : SimpleGraph V) (ω : ConfigSpace (Sym2 V))
+lemma shk_firstExit_triple (G : SimpleGraph V) (ω : ConfigSpace (Sym2 V))
     (A S B : Set V) (u b : V) (huS : u ∈ S) (hbB : b ∈ B) (hbS : b ∉ S)
     (p : (openSub G ω).Walk u b) (hpath : p.IsPath) (hsuppA : ∀ z ∈ p.support, z ∈ A) :
     ∃ x y : V, x ∈ S ∧ y ∉ S ∧ G.Adj x y ∧

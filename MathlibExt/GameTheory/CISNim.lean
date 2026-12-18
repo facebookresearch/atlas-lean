@@ -520,7 +520,7 @@ private theorem Nim_hole_completion (F : Finset (Sym ℕ 3)) {x y z : ℕ}
   · exact False.elim (hS ((NimS_iff F x y).mpr ⟨hy, c, by omega, hPc⟩))
 
 private theorem Nim_hole_pair_not_swapped (F : Finset (Sym ℕ 3)) {x y z w : ℕ}
-    (hx : NimCutoff F < x) (hy : y < x) (_hS : ¬ NimS F x y)
+    (hx : NimCutoff F < x) (hy : y < x)
     (hz : z ∈ NimRSet F x y) (hw : w ∈ NimRSet F x y)
     (he : NimCompletion F x z = w) : False := by
   have hz' := Finset.mem_filter.mp hz
@@ -580,9 +580,9 @@ private theorem Nim_hole_balance (F : Finset (Sym ℕ 3)) {x y : ℕ}
     · rw [max_eq_right hzq, max_eq_right hwq] at he
       exact (NimCompletion_involutive F x).injective he
     · rw [max_eq_right hzq, max_eq_left hqw] at he
-      exact False.elim (Nim_hole_pair_not_swapped F hx hy hS hz hw he)
+      exact False.elim (Nim_hole_pair_not_swapped F hx hy hz hw he)
     · rw [max_eq_left hqz, max_eq_right hwq] at he
-      exact False.elim (Nim_hole_pair_not_swapped F hx hy hS hw hz he.symm)
+      exact False.elim (Nim_hole_pair_not_swapped F hx hy hw hz he.symm)
     · rwa [max_eq_left hqz, max_eq_left hqw] at he
 
 private theorem Nim_diagonal_balance (F : Finset (Sym ℕ 3)) {x : ℕ}
@@ -878,8 +878,6 @@ private theorem ExtendSeed_congr_rel (n : ℕ) (p q : ℕ × ℕ)
       exact iff_of_false (he s) (he t)
 
 private theorem ExtendSeed_swap_direction (n : ℕ) (p q : ℕ × ℕ)
-    (_hp : PairCone p ∧ n ≤ p.1 ∧ p.2 < n)
-    (_hq : PairCone q ∧ n ≤ q.1 ∧ q.2 < n)
     (s : ℕ → ℕ → Prop) (hsp : s p.1 p.2) (hsq : ¬ s q.1 q.2)
     (hD : PairD q ≤ PairD p) (hE : PairE p ≤ PairE q)
     (a b : ℕ × ℕ) (hR : TreeSwapRel n p q a b) :
@@ -1092,7 +1090,7 @@ private theorem PackedConfig_directed_step (F : Finset (Sym ℕ 3)) {n t : ℕ}
       exact ExtendSeed_congr_rel n p q hp hq (PackedSeed F n t)
         (PackedSeed F n (t + 1)) (fun b _ => hst b) a _ (TreeSwap_spec n p q hp hq a)
     · intro a ha
-      exact (ExtendSeed_swap_direction n p q hp hq (PackedSeed F n t)
+      exact (ExtendSeed_swap_direction n p q (PackedSeed F n t)
         hsp hsq hD hE a _ (TreeSwap_spec n p q hp hq a)).1 ha
 
 private theorem PackedConfig_directed_row (F : Finset (Sym ℕ 3)) {n : ℕ}
@@ -1182,7 +1180,7 @@ private theorem NimApprox_order (F : Finset (Sym ℕ 3)) (n : ℕ) {a : ℕ × �
   ExtendSeed_support n (PackedSeed F n 0) (fun _ _ h => h.1) ha
 
 private theorem NimR_support_bound (F : Finset (Sym ℕ 3)) {n b : ℕ}
-    (hn : NimCutoff F < n) (_hb : b < n) : NimR F n b ≤ 2 * b - n := by
+    (hn : NimCutoff F < n) : NimR F n b ≤ 2 * b - n := by
   classical
   have hmap : ∀ z ∈ NimRSet F n b, NimCompletion F b z ∈ Finset.Ico n (2 * b) := by
     intro z hz
@@ -1202,7 +1200,7 @@ private theorem NimApprox_cone_large (F : Finset (Sym ℕ 3)) {n : ℕ}
   unfold NimApprox PackedConfig at ha
   rw [ExtendSeed] at ha
   split_ifs at ha with hb
-  · have hr := NimR_support_bound F hn hb
+  · have hr := NimR_support_bound F hn (b := a.2)
     have hs : a.1 < n + NimR F n a.2 := by
       simp only [PackedSeed] at ha
       omega
@@ -1493,7 +1491,7 @@ private theorem WeightedConfig_nonneg (s : ℕ × ℕ → Prop) (N : ℕ)
   · exact le_rfl
 
 private theorem PairWeight_mono {N : ℕ} {a b : ℕ × ℕ}
-    (ha : a.2 < a.1) (_hb : b.2 < b.1)
+    (ha : a.2 < a.1)
     (hD : PairD b ≤ PairD a) (hE : PairE a ≤ PairE b) :
     PairWeight N b ≤ PairWeight N a := by
   have hD' : (PairD b : ℝ) ≤ PairD a := by exact_mod_cast hD
@@ -1507,7 +1505,7 @@ private theorem PairWeight_mono {N : ℕ} {a b : ℕ × ℕ}
   · exact le_rfl
 
 private theorem WeightedConfig_transport {s t : ℕ × ℕ → Prop} {N : ℕ}
-    (hs : ∀ a, s a → a.2 < a.1) (ht : ∀ a, t a → a.2 < a.1)
+    (hs : ∀ a, s a → a.2 < a.1)
     (e : (ℕ × ℕ) ≃ (ℕ × ℕ))
     (he : ∀ a, s a ↔ t (e a))
     (hdir : ∀ a, s a → PairD (e a) ≤ PairD a ∧ PairE a ≤ PairE (e a)) (a : ℕ × ℕ) :
@@ -1515,7 +1513,7 @@ private theorem WeightedConfig_transport {s t : ℕ × ℕ → Prop} {N : ℕ}
   by_cases ha : s a
   · have hb := (he a).mp ha
     simpa [WeightedConfig, ha, hb] using
-      PairWeight_mono (N := N) (hs a ha) (ht (e a) hb) (hdir a ha).1 (hdir a ha).2
+      PairWeight_mono (N := N) (hs a ha) (hdir a ha).1 (hdir a ha).2
   · have hb : ¬ t (e a) := fun h => ha ((he a).mpr h)
     simp [WeightedConfig, ha, hb]
 
@@ -1524,7 +1522,7 @@ private theorem potential_transport {s t : ℕ × ℕ → Prop} {N : ℕ}
     (he : DirectedEquiv s t) (hsum : Summable (WeightedConfig s N)) :
     Summable (WeightedConfig t N) ∧ ConfigPotential t N ≤ ConfigPotential s N := by
   obtain ⟨e, he, hd⟩ := he
-  have hmono := WeightedConfig_transport hs ht e he hd (N := N)
+  have hmono := WeightedConfig_transport hs e he hd (N := N)
   have hsum' : Summable (fun a => WeightedConfig t N (e a)) :=
     Summable.of_nonneg_of_le (fun a => WeightedConfig_nonneg t N ht (e a)) hmono hsum
   have hsumt : Summable (WeightedConfig t N) := (e.summable_iff).mp hsum'
@@ -1600,7 +1598,7 @@ private theorem NimB_zero_iff (F : Finset (Sym ℕ 3)) (x y : ℕ) :
     NimB F x y = 0 ↔ ∀ b < y, ¬ NimS F x b := by
   simp only [NimB, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Finset.mem_range]
 
-private theorem NimR_zero_iff (F : Finset (Sym ℕ 3)) {n y : ℕ} (_hy : y < n) :
+private theorem NimR_zero_iff (F : Finset (Sym ℕ 3)) {n y : ℕ} :
     NimR F n y = 0 ↔ ∀ a, n ≤ a → ¬ NimS F a y := by
   classical
   rw [NimR, NimRSet, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
@@ -1626,7 +1624,7 @@ private theorem Nim_zero_barrier (F : Finset (Sym ℕ 3)) {n : ℕ}
   have hR : NimR F n b = 0 := by
     have h := Nim_hole_balance F hn hbn hS
     omega
-  exact (NimR_zero_iff F hbn).mp hR a hna
+  exact (NimR_zero_iff F).mp hR a hna
 
 private theorem Nim_zero_halving (F : Finset (Sym ℕ 3)) {M : ℕ}
     (hM : 2 * NimCutoff F + 6 < M) (hzero : NimB F M M = 0) :
@@ -1634,7 +1632,7 @@ private theorem Nim_zero_halving (F : Finset (Sym ℕ 3)) {M : ℕ}
   classical
   have hMm : NimCutoff F < M - 1 := by omega
   have hM' : NimCutoff F < M := by omega
-  have hR0 : NimR F M (M - 1) = 0 := (NimR_zero_iff F (by omega)).mpr
+  have hR0 : NimR F M (M - 1) = 0 := (NimR_zero_iff F).mpr
     (fun a ha => Nim_zero_barrier F hM' hzero ha (by omega))
   have hR' := NimR_diag_succ F (M - 1)
   have hMs : M - 1 + 1 = M := by omega
@@ -1777,7 +1775,7 @@ private theorem Nim_nonwell_approx_stable (F : Finset (Sym ℕ 3))
       _ = NimApprox F (m + 1) := by unfold NimApprox; rw [hrow]
 
 private theorem PairWeight_exit_loss {N d : ℕ} {a b : ℕ × ℕ}
-    (ha : a ∈ CrossBox N) (hac : PairCone a) (_hb : b.2 < b.1)
+    (ha : a ∈ CrossBox N) (hac : PairCone a)
     (hD : PairD b ≤ PairD a) (hE : PairE a ≤ PairE b)
     (hx : N + d ≤ a.1) (hy : a.2 + d < N) (hout : b ∉ CrossBox N) :
     (d : ℝ) / 2 ≤ PairWeight N a - PairWeight N b := by
@@ -1869,7 +1867,7 @@ private theorem potential_drop {s t : ℕ × ℕ → Prop} (N d : ℕ)
       ConfigPotential s N - ConfigPotential t N := by
   classical
   obtain ⟨e, he, hd⟩ := htrans
-  have hm := WeightedConfig_transport hs ht e he hd (N := N)
+  have hm := WeightedConfig_transport hs e he hd (N := N)
   have hsum' : Summable (fun a => WeightedConfig t N (e a)) :=
     Summable.of_nonneg_of_le (fun a => WeightedConfig_nonneg t N ht (e a)) hm hsum
   let G := ((CrossBox N).filter s).filter
@@ -1879,7 +1877,7 @@ private theorem potential_drop {s t : ℕ × ℕ → Prop} (N d : ℕ)
     obtain ⟨ha, hout, hx, hy⟩ := Finset.mem_filter.mp ha
     obtain ⟨hac, has⟩ := Finset.mem_filter.mp ha
     have hbt := (he a).mp has
-    have h := PairWeight_exit_loss hac (hcone a hac has) (ht (e a) hbt)
+    have h := PairWeight_exit_loss hac (hcone a hac has)
       (hd a has).1 (hd a has).2 hx hy hout
     simpa [WeightedConfig, has, hbt] using h
   have hsumloss := Finset.sum_le_sum hloss
@@ -2146,7 +2144,7 @@ private theorem CrossCount_eq_outside (F : Finset (Sym ℕ 3)) {n : ℕ} (hn : N
   apply Finset.sum_congr rfl
   intro b hb
   have hbn := Finset.mem_range.mp hb
-  have hr := NimR_support_bound F hn hbn
+  have hr := NimR_support_bound F hn (b := b)
   have heq₁ : (Finset.Ico n (2 * n)).filter (fun a => NimApprox F n (a, b)) =
       Finset.Ico n (n + NimR F n b) := by
     ext a

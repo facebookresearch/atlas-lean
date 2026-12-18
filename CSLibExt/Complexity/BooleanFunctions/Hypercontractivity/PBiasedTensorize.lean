@@ -279,6 +279,37 @@ theorem ptn_expect_finsetSum {κ : Type*} (p : ℝ) (s : Finset κ) (g : κ → 
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
 
+/-- For a finite coordinate type `ι` with decidable equality, `0 < p < 1`, coefficient families
+  `a, b` on `s` and `T` injective on `s`:
+  `𝔼_p[(∑_{S ∈ s} a S φ_{T S}) (∑_{U ∈ s} b U φ_{T U})] = ∑_{S ∈ s} a S b S`. -/
+private theorem ptn_expect_sum_pchar_mul {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (s : Finset (Finset ι)) (a b : Finset ι → ℝ) (T : Finset ι → Finset ι)
+    (hTinj : Set.InjOn T s) :
+    OSSS.expect (OSSS.bernoulliWeight p)
+        (fun ω => (∑ S ∈ s, a S * ptn_pchar p (T S) ω) * (∑ U ∈ s, b U * ptn_pchar p (T U) ω))
+      = ∑ S ∈ s, a S * b S := by
+  rw [show (fun ω : ConfigSpace ι =>
+        (∑ S ∈ s, a S * ptn_pchar p (T S) ω) * (∑ U ∈ s, b U * ptn_pchar p (T U) ω))
+      = (fun ω => ∑ S ∈ s, ∑ U ∈ s,
+          (a S * b U) * (ptn_pchar p (T S) ω * ptn_pchar p (T U) ω)) from ?_]
+  · rw [ptn_expect_finsetSum]
+    apply Finset.sum_congr rfl
+    intro S hS
+    rw [ptn_expect_finsetSum]
+    have hterm : ∀ U ∈ s,
+        OSSS.expect (OSSS.bernoulliWeight p)
+          (fun ω => a S * b U * (ptn_pchar p (T S) ω * ptn_pchar p (T U) ω))
+          = a S * b U * (if T S = T U then 1 else 0) := by
+      intro U _; rw [OSSS.expect_const_mul, ptn_orthonormal hp0 hp1]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_eq_single_of_mem S hS]
+    · rw [ite_eq_left rfl, mul_one]
+    · intro U hU hUS
+      have hne : T S ≠ T U := fun h => hUS (hTinj hU hS h.symm)
+      rw [ite_eq_right hne, mul_zero]
+  · funext ω; rw [Finset.sum_mul_sum]
+    apply Finset.sum_congr rfl; intro S _
+    apply Finset.sum_congr rfl; intro U _; ring
+
 /-- Parseval's identity under `μ_p`: `𝔼_p[f g] = ∑_S f̂(S) ĝ(S)`. -/
 theorem ptn_parseval {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (f g : ConfigSpace ι → ℝ) :
     OSSS.expect (OSSS.bernoulliWeight p) (fun ω => f ω * g ω)
@@ -287,27 +318,8 @@ theorem ptn_parseval {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (f g : ConfigSpace ι
       = (fun ω => (∑ S : Finset ι, ptn_coeff p f S * ptn_pchar p S ω)
                   * (∑ T : Finset ι, ptn_coeff p g T * ptn_pchar p T ω)) := by
     funext ω; rw [ptn_expansion hp0 hp1 f ω, ptn_expansion hp0 hp1 g ω]
-  rw [hf]
-  have hdist : (fun ω : ConfigSpace ι =>
-        (∑ S : Finset ι, ptn_coeff p f S * ptn_pchar p S ω)
-          * (∑ T : Finset ι, ptn_coeff p g T * ptn_pchar p T ω))
-      = (fun ω => ∑ S : Finset ι, ∑ T : Finset ι,
-          (ptn_coeff p f S * ptn_coeff p g T) * (ptn_pchar p S ω * ptn_pchar p T ω)) := by
-    funext ω; rw [Finset.sum_mul_sum]
-    apply Finset.sum_congr rfl; intro S _
-    apply Finset.sum_congr rfl; intro T _; ring
-  rw [hdist, ptn_expect_finsetSum]
-  apply Finset.sum_congr rfl; intro S _
-  rw [ptn_expect_finsetSum]
-  have hterm : ∀ T ∈ (univ : Finset (Finset ι)),
-      OSSS.expect (OSSS.bernoulliWeight p)
-        (fun ω => ptn_coeff p f S * ptn_coeff p g T * (ptn_pchar p S ω * ptn_pchar p T ω))
-        = ptn_coeff p f S * ptn_coeff p g T * (if S = T then 1 else 0) := by
-    intro T _
-    rw [OSSS.expect_const_mul, ptn_orthonormal hp0 hp1 S T]
-  rw [Finset.sum_congr rfl hterm, Finset.sum_eq_single_of_mem S (Finset.mem_univ S)]
-  · rw [ite_eq_left rfl, mul_one]
-  · intro T _ hTS; rw [ite_eq_right (fun h => hTS h.symm), mul_zero]
+  rw [hf, ptn_expect_sum_pchar_mul hp0 hp1 univ (ptn_coeff p f) (ptn_coeff p g) (fun S => S)
+    (fun _ _ _ _ h => h)]
 
 theorem ptn_parseval_sq {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (f : ConfigSpace ι → ℝ) :
     OSSS.expect (OSSS.bernoulliWeight p) (fun ω => (f ω) ^ 2)
@@ -391,26 +403,8 @@ theorem ptn_expect_sum_pchar_sq {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     OSSS.expect (OSSS.bernoulliWeight p)
         (fun ω => (∑ S ∈ s, a S * ptn_pchar p (T S) ω) ^ 2)
       = ∑ S ∈ s, (a S) ^ 2 := by
-  rw [show (fun ω : ConfigSpace ι => (∑ S ∈ s, a S * ptn_pchar p (T S) ω) ^ 2)
-      = (fun ω => ∑ S ∈ s, ∑ U ∈ s,
-          (a S * a U) * (ptn_pchar p (T S) ω * ptn_pchar p (T U) ω)) from ?_]
-  · rw [ptn_expect_finsetSum]
-    apply Finset.sum_congr rfl
-    intro S hS
-    rw [ptn_expect_finsetSum]
-    have hterm : ∀ U ∈ s,
-        OSSS.expect (OSSS.bernoulliWeight p)
-          (fun ω => a S * a U * (ptn_pchar p (T S) ω * ptn_pchar p (T U) ω))
-          = a S * a U * (if T S = T U then 1 else 0) := by
-      intro U _; rw [OSSS.expect_const_mul, ptn_orthonormal hp0 hp1]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_eq_single_of_mem S hS]
-    · rw [ite_eq_left rfl, mul_one, sq]
-    · intro U hU hUS
-      have hne : T S ≠ T U := fun h => hUS (hTinj hU hS h.symm)
-      rw [ite_eq_right hne, mul_zero]
-  · funext ω; rw [sq, Finset.sum_mul_sum]
-    apply Finset.sum_congr rfl; intro S _
-    apply Finset.sum_congr rfl; intro U _; ring
+  simp only [sq]
+  exact ptn_expect_sum_pchar_mul hp0 hp1 s a a T hTinj
 
 /-- The influence of `e` on a Boolean function under `μ_p` is `∑_{S ∋ e} f̂(S)² / (p(1-p))`. -/
 theorem ptn_infl_eq_fourierWeight {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
@@ -464,11 +458,8 @@ noncomputable def ptn_qnorm (p q : ℝ) (f : ConfigSpace ι → ℝ) : ℝ :=
 
 theorem ptn_qnormPow_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (q : ℝ) (f : ConfigSpace ι → ℝ) :
     0 ≤ ptn_qnormPow p q f := by
-  unfold ptn_qnormPow OSSS.expect
-  exact Finset.sum_nonneg (fun ω _ =>
-    mul_nonneg
-        (Finset.prod_nonneg (fun e _ => (bernoulliWeight_isProbWeight hp0 hp1).nonneg e (ω e)))
-      (Real.rpow_nonneg (abs_nonneg _) q))
+  exact OSSS.expect_nonneg (bernoulliWeight_isProbWeight hp0 hp1)
+    (fun ω => Real.rpow_nonneg (abs_nonneg _) q)
 
 theorem ptn_qnorm_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (q : ℝ) (f : ConfigSpace ι → ℝ) :
     0 ≤ ptn_qnorm p q f :=
@@ -663,12 +654,8 @@ theorem ptn_expect_inner_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (u v : Con
   set Euv := OSSS.expect (OSSS.bernoulliWeight p) (fun ω => u ω * v ω)
   set Eu := OSSS.expect (OSSS.bernoulliWeight p) (fun ω => (u ω) ^ 2) with hEu
   set Ev := OSSS.expect (OSSS.bernoulliWeight p) (fun ω => (v ω) ^ 2) with hEv
-  have hEunn : 0 ≤ Eu := by
-    rw [hEu]; unfold OSSS.expect
-    exact Finset.sum_nonneg (fun ω _ => mul_nonneg (hWnn ω) (sq_nonneg _))
-  have hEvnn : 0 ≤ Ev := by
-    rw [hEv]; unfold OSSS.expect
-    exact Finset.sum_nonneg (fun ω _ => mul_nonneg (hWnn ω) (sq_nonneg _))
+  have hEunn : 0 ≤ Eu :=
+    OSSS.expect_nonneg (bernoulliWeight_isProbWeight hp0 hp1) (fun ω => sq_nonneg _)
   calc Euv ≤ Real.sqrt (Euv ^ 2) := by rw [Real.sqrt_sq_eq_abs]; exact le_abs_self _
     _ ≤ Real.sqrt (Eu * Ev) := Real.sqrt_le_sqrt hcs
     _ = Real.sqrt Eu * Real.sqrt Ev := Real.sqrt_mul hEunn Ev
@@ -780,16 +767,10 @@ theorem ptn_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ
   set Euv := OSSS.expect (OSSS.bernoulliWeight p) (fun ω : Fin n → Bool => F₀ ω * F₁ ω) with hEuv
   set u := Real.sqrt Eu with hu
   set v := Real.sqrt Ev with hv
-  have hEunn : 0 ≤ Eu := by
-    rw [hEu]; unfold OSSS.expect
-    exact Finset.sum_nonneg (fun ω _ => mul_nonneg
-      (Finset.prod_nonneg (fun e _ => (bernoulliWeight_isProbWeight hp0.le hp1.le).nonneg e (ω e)))
-      (sq_nonneg _))
-  have hEvnn : 0 ≤ Ev := by
-    rw [hEv]; unfold OSSS.expect
-    exact Finset.sum_nonneg (fun ω _ => mul_nonneg
-      (Finset.prod_nonneg (fun e _ => (bernoulliWeight_isProbWeight hp0.le hp1.le).nonneg e (ω e)))
-      (sq_nonneg _))
+  have hEunn : 0 ≤ Eu :=
+    OSSS.expect_nonneg (bernoulliWeight_isProbWeight hp0.le hp1.le) (fun ω => sq_nonneg _)
+  have hEvnn : 0 ≤ Ev :=
+    OSSS.expect_nonneg (bernoulliWeight_isProbWeight hp0.le hp1.le) (fun ω => sq_nonneg _)
   have hunn : 0 ≤ u := Real.sqrt_nonneg _
   have hvnn : 0 ≤ v := Real.sqrt_nonneg _
   have hu2 : u ^ 2 = Eu := Real.sq_sqrt hEunn
@@ -902,27 +883,27 @@ theorem ptn_lowDegreeWeight_fin {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 :
       ptn_noiseOp_l2sq hp0 hp1] at hsq
   exact hsq
 
-theorem ptn_expect_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (σ : κ ≃ ι) (p : ℝ)
-    (f : ConfigSpace ι → ℝ) :
-    OSSS.expect (OSSS.bernoulliWeight p) (khc_reindex σ f)
-      = OSSS.expect (OSSS.bernoulliWeight p) f := by
-  unfold OSSS.expect khc_reindex
+/-- For finite coordinate types `κ` and `ι` with decidable equality, reindexing a sum over
+  `{0, 1}^ι` along `σ : κ ≃ ι`, for a summand that is a coordinatewise product `∏_i h i (x i)`
+  times an arbitrary function `F x`. -/
+private theorem ptn_sum_prod_mul_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (σ : κ ≃ ι)
+    (h : ι → Bool → ℝ) (F : ConfigSpace ι → ℝ) :
+    ∑ x : ConfigSpace κ, (∏ j : κ, h (σ j) (x j)) * F (fun i => x (σ.symm i))
+      = ∑ x : ConfigSpace ι, (∏ i : ι, h i (x i)) * F x := by
   symm
   apply Fintype.sum_equiv (khc_cubeEquiv σ)
   intro x
   unfold khc_cubeEquiv
-  have hxj : ∀ j : κ, (σ.symm.arrowCongr (Equiv.refl Bool)) x j = x (σ j) := by
-    intro j; simp only [Equiv.arrowCongr_apply, Equiv.coe_refl, Function.comp, Equiv.symm_symm,
-      id_eq]
-  congr 1
-  · unfold OSSS.weight
-    rw [← Equiv.prod_comp σ (fun i : ι => OSSS.bernoulliWeight p i (x i))]
-    apply Finset.prod_congr rfl
-    intro j _
-    rw [hxj j]; simp only [OSSS.bernoulliWeight]
-  · congr 1; funext i
-    simp only [Equiv.arrowCongr_apply, Equiv.coe_refl, Function.comp, Equiv.symm_symm, id_eq,
-      Equiv.apply_symm_apply]
+  simp only [Equiv.arrowCongr_apply, Equiv.coe_refl, Function.comp, Equiv.symm_symm, id_eq,
+    Equiv.apply_symm_apply]
+  rw [Equiv.prod_comp σ (fun i : ι => h i (x i))]
+
+theorem ptn_expect_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (σ : κ ≃ ι) (p : ℝ)
+    (f : ConfigSpace ι → ℝ) :
+    OSSS.expect (OSSS.bernoulliWeight p) (khc_reindex σ f)
+      = OSSS.expect (OSSS.bernoulliWeight p) f := by
+  unfold OSSS.expect OSSS.weight khc_reindex
+  exact ptn_sum_prod_mul_reindex σ (OSSS.bernoulliWeight p) f
 
 theorem ptn_qnorm_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (σ : κ ≃ ι) (p q : ℝ)
     (f : ConfigSpace ι → ℝ) :
@@ -937,17 +918,9 @@ theorem ptn_kop_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (σ : κ ≃ 
     ptn_kop p ρ (khc_reindex σ f) = khc_reindex σ (ptn_kop p ρ f) := by
   funext y
   unfold ptn_kop khc_reindex ptn_kernel
-  symm
-  apply Fintype.sum_equiv (khc_cubeEquiv σ)
-  intro w
-  unfold khc_cubeEquiv
-  simp only [Equiv.arrowCongr_apply, Equiv.coe_refl, Function.comp, Equiv.symm_symm, id_eq]
-  congr 1
-  · rw [← Equiv.prod_comp σ (fun i : ι => ptn_kbit p ρ (y (σ.symm i)) (w i))]
-    apply Finset.prod_congr rfl
-    intro j _
-    simp only [Equiv.symm_apply_apply]
-  · congr 1; funext i; rw [Equiv.apply_symm_apply]
+  beta_reduce
+  rw [← ptn_sum_prod_mul_reindex σ (fun i => ptn_kbit p ρ (y (σ.symm i))) f]
+  simp only [Equiv.symm_apply_apply]
 
 /-- `p`-biased hypercontractivity in Fourier form on any finite index type: `∑_S ρ^{2|S|} f̂(S)² ≤
   ‖f‖_q²` for `ρ² = 4p(1-p)(q - 1)`. -/
