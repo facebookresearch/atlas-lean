@@ -13,10 +13,10 @@ public import Mathlib.Tactic.NormNum
 /-! # Tests for the anisotropic diffusion model of the helium-3 signal
 
 The orientation density integrates to one, so the voxel signal without diffusion weighting is
-the baseline signal; equal coefficients give the monoexponential decay of a single isotropic
-compartment; the model under the source's hypotheses computes its mean diffusivity and
-anisotropy; and the general construction also takes coefficients and baselines outside those
-hypotheses.
+the baseline signal; equal coefficients `D_L = D_T = D` give the monoexponential signal
+`S₀ exp (-b D)` of a single isotropic compartment; the model under the source's hypotheses
+computes its mean diffusivity and anisotropy; and the general construction also takes
+coefficients and baselines outside those hypotheses.
 -/
 
 namespace DomainsTest.Biology.Physiology.AnisotropicDiffusion
@@ -27,7 +27,7 @@ open WantedExt.Biology.AnisotropicDiffusionWanted
 example (D_L D_T S₀ : ℝ) : (signalModel D_L D_T S₀).voxelSignal 0 = S₀ := by
   simp [signalModel, intervalIntegral.integral_div, integral_sin]
 
--- Equal coefficients `D_L = D_T = D` give the monoexponential decay `S₀ exp (-b D)`.
+-- Equal coefficients `D_L = D_T = D` give the monoexponential signal `S₀ exp (-b D)`.
 example (D S₀ b : ℝ) : (signalModel D D S₀).voxelSignal b = S₀ * Real.exp (-b * D) := by
   simp only [signalModel, ← mul_add, Real.cos_sq_add_sin_sq, mul_one,
     intervalIntegral.integral_mul_const, intervalIntegral.integral_div, integral_sin,

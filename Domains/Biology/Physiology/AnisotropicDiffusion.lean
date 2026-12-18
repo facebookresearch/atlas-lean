@@ -80,8 +80,9 @@ cylindrical airways with longitudinal and transverse diffusion coefficients $D_L
 baseline signal $S_0$, each given by its formula at every real angle $\alpha$ and every real
 diffusion weighting $b$: the apparent diffusion coefficient
 $\mathrm{ADC}(\alpha) = D_L \cos^2\alpha + D_T \sin^2\alpha$, the orientation density
-$\sin\alpha / 2$, the single-airway signal $S_0 \exp(-b\, \mathrm{ADC}(\alpha))$, the voxel
-signal
+$\sin\alpha / 2$, which is a probability density of the angle on $[0, \pi]$ but can be negative
+outside it (it is $-1/2$ at $\alpha = -\pi/2$), the single-airway signal
+$S_0 \exp(-b\, \mathrm{ADC}(\alpha))$, the voxel signal
 
 $$S(b) = S_0 \int_0^\pi \frac{\sin\alpha}{2}
   \exp\bigl(-b\,(D_L \cos^2\alpha + D_T \sin^2\alpha)\bigr)\, d\alpha,$$
