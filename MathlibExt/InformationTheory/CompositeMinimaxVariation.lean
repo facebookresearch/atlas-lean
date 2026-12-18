@@ -26,9 +26,11 @@ convex hulls, where total variation is half the sum of absolute mass differences
 randomized test attains the error bound simultaneously for all original pairs.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §32.2.1, (32.28), p. 612. The display gives the minimax testing value using
-convex hulls of product laws. The finite one-observation formulation with a test and a
-least-favorable pair attaining their bounds is proved here.
+of August 16, 2024, §32.2.1, (32.28) and the paragraph after it, p. 612. The display gives the
+minimax value $1-\operatorname{TV}$ between the convex hulls of the product laws, and the text
+states that an optimal test attains it, built from a closest pair of mixtures attaining that
+distance when such a pair exists. This is the case $n=1$ on a finite alphabet. That a closest pair
+exists when both families are finite is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem composite_minimax_variation {X : Type*} [Fintype X] (A B : Set (X → ℝ))
     (af : A.Finite) (bf : B.Finite) (an : A.Nonempty) (bn : B.Nonempty)
