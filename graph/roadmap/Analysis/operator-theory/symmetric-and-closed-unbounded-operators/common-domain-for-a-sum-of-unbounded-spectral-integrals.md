@@ -11,6 +11,7 @@ The inclusion means equality of the two actions on the common domain, not equali
 ## Depends on
 
 - [Projection-valued measures on a Hilbert space](../spectral-theory/projection-valued-measures.md): the scalar measure used in each domain test is the diagonal coefficient measure of the given projections.
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): the bounded operators $\int h_n\,dP$ whose limit defines $T_h$.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the symbol must be square integrable for the measure of the particular input vector, not for one fixed background measure.
 - [Sum of two partial semilinear maps](../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/operator-sum-on-the-common-domain.md): the sum is formed only where both constituent operators are defined.
 
