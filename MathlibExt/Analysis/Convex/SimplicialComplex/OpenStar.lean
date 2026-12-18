@@ -58,8 +58,8 @@ geometric simplicial complex belongs to a smallest closed simplex. Its vertex se
 carrier of the point.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.C, p. 178, for the description by simplex interiors. The least-face
-characterization is derived here. -/
+online edition, §2.C, p. 178, for interiors of simplices ($\tau-\partial\tau$). The carrier and
+its least-face characterization are derived here. -/
 def carrierFace (x : K.space) : Finset E := (exists_carrier K x).choose
 
 theorem carrierFace_mem (x : K.space) : K.carrierFace x ∈ K.faces :=
@@ -240,8 +240,10 @@ If $f$ sends each open vertex star $\mathrm{st}(v)$ into $\mathrm{st}(g(v))$, th
 the vertices of each face of $K$ is a face of $L$. Distinct vertices may have the same image.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.C, proof of Theorem 2C.1, p. 178, for the vertex assignment of a continuous
-map after subdivision. The implication from star containment alone is derived here. -/
+online edition, §2.C, proof of Theorem 2C.1, p. 178, where the vertices of each simplex are
+shown to map to a simplex from $f(\mathrm{st}(v))\subseteq\mathrm{st}(g(v))$ via Lemma 2C.2. The
+source's map is continuous; this statement does not assume continuity of $f$, which that step
+does not use. -/
 theorem image_mem_faces_of_mapsTo_openStar {F : Type*} [AddCommGroup F] [Module ℝ F] [DecidableEq F]
     (L : SimplicialComplex ℝ F) (f : K.space → L.space) (g : E → F)
     (h : ∀ v ∈ K.vertices, MapsTo f (K.openStar {v}) (L.openStar {g v}))
