@@ -18,19 +18,25 @@ If $H$ is not the zero polynomial, all its roots are real, and consecutive roots
 
 ## Depends on
 
+
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the polynomial ring here with coefficients in $\mathbb R$.
 - [Real-rooted polynomials](../../zeros-of-polynomials/real-rooted-polynomials/is-real-rooted.md) uses the multiset of roots; the spacing condition compares consecutive entries in its ordered real list (Definition 1.3, v1, p. 2).
 - The difference on p. 2 of v1 uses the value at $x-b$, not at $x+b$; only the iterated difference of the second input is evaluated at zero.
+- [Scaled backward difference of a polynomial](scaled-backward-difference.md)
+- [Unscaled finite-difference convolution](unscaled-finite-difference-convolution.md)
+- [Root mesh at least a prescribed step](real-root-mesh-at-least-step.md)
 
 ## Proof depends on
+
 
 - Remark 3.1 (v1, p. 14) identifies the spacing condition with oriented interlacing of a real-rooted polynomial and its translate by $b$.
 - For inputs of degree $n$ with all gaps greater than $b$, Theorem 1.8 and the proof of Corollary 1.4 (v1, p. 19) transfer that interlacing to the convolution because backward differences commute with translation.
 - The authors pass to lower degrees by sending added roots to infinity (v1, p. 19) and to gaps equal to $b$ by taking limits (v1, p. 13); [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) supplies the local root-count continuity at each finite root of a nonzero limit.
+- [Right translation of a finite-difference convolution](finite-difference-convolution-right-shift.md)
 
 ## Expansion
 
-Formalize the backward-difference sum and the weak spacing bound for its nonzero outputs, including inputs of degree below $n$.
+For positive-degree inputs of degree $n$ with all gaps strictly greater than $b$, establish the criterion relating spacing to oriented interlacing with the right translate (Remark 3.1) and the interlacing-preservation induction (Theorem 1.8), including its polar-difference and recursive convolution steps. Combine these with translation of the convolution to obtain the weak output bound in the full-degree case. For inputs of degree below $n$, justify adjoining separated roots that tend to infinity while scaling the augmented inputs so their coefficients converge to those of the original inputs. For inputs with gaps exactly $b$, justify approximation by inputs with strictly larger gaps. In both limiting arguments, show that real-rootedness and the weak gap bound pass to each nonzero output limit by local root counts with multiplicity. Nonzero outputs of degree at most one have no consecutive gap to check.
 
 ## Sources
 
