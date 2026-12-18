@@ -130,8 +130,8 @@ private theorem sum_two_mul (T : Certificate) :
     · simp [h, ih]
       omega
 
-/-- The labels of the vertices below `n` sum to `n + |W| - |Z|`: a vertex without an entry has
-label `1`. -/
+/-- If the listed vertices are distinct and all below `n`, the labels of the vertices below `n`
+sum to `n + |W| - |Z|`: a vertex without an entry has label `1`. -/
 private theorem sum_labelOf {n : ℕ} {T : Certificate} (hnd : (T.map (·.1)).Nodup)
     (hlt : ∀ t ∈ T, t.1 < n) :
     (∑ v : Fin n, labelOf T v) + T.countP (fun t => !t.2.1) =
@@ -405,8 +405,8 @@ private theorem polyIncBits : IsPolyTime incBits := by
   exact polyScan _ _ _
 
 /-- One step of the counter on the state `delimit L ++ c`: the first frame of `L` leaves `L`, and
-the numeral `c` goes up by one when that frame passes the test `keep`. A state with `L` empty stays
-as it is. -/
+when that frame passes the test `keep`, `c` becomes `incBits c`, which is `encodeNat (m + 1)` for
+`c = encodeNat m`. A state with `L` empty stays as it is. -/
 private def countStep (keep : List Bool → Bool) (s : List Bool) : List Bool :=
   if (firstFrame s).isEmpty then delimit (firstFrame s) ++ afterFrame s
   else delimit (afterFrame (firstFrame s)) ++
