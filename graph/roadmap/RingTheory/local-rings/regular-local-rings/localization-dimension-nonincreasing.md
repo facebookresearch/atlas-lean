@@ -21,7 +21,7 @@ Fix a [commutative ring](../../../Algebra/rings-and-fields/commutative-ring-with
 ## Expansion
 
 - Prove that localization is exact (The Stacks project authors, 2026, Tag 00CS, Proposition 10.9.12).
-- Prove that a localization of a projective module is projective (stated without proof in The Stacks project authors, 2026, Tag 05A3, Lemma 10.94.1(4)).
+- Prove that a localization of a projective module is projective (stated without proof in The Stacks project authors, 2026, Tag 05A3, Lemma 10.94.1(4), with $S^{-1}M=M\otimes_RS^{-1}R$ as in the proof of Tag 00O8).
 
 ## Sources
 
