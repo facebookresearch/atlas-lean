@@ -57,11 +57,11 @@ open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 /-! ### Comparing a binary natural with a sum of two
 
 The loop follows the private comparison loop (`stepC`, `compare`) of
-`CSLibExt/Computability/Complexity/PolynomialEncoding/FrameLoop.lean`, with a carry; `bitsVal_eq`,
+`CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`, with a carry; `bitsVal_eq`,
 `cmp_bit` and `bitsVal_normalizeNat` copy its private lemmas of the same names. Other membership
 proofs carry similar private binary arithmetic (the increment of
-`CSLibExt/Complexity/NPComplete/FlowShopScheduling/Membership.lean`, for example); the comparison
-here can be folded with them into one shared lemma. -/
+`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership`, for example); the comparison here
+can be folded with them into one shared lemma. -/
 
 private theorem bitsVal_eq (a : List Bool) :
     bitsVal a = (a.headD false).toNat + 2 * bitsVal a.tail := by
@@ -254,39 +254,11 @@ private def rowOk (ts : List (ℕ × ℕ)) (recs : Certificate) (r : Rec) : Bool
     (decide (ts.length = recs.length) &&
       (ts.zip recs).all fun p => !runsAt r.2.1 p.1 p.2 || covers r.2.2 p.2.1 p.1.2)
 
-/-- Consecutive records have increasing indices. -/
-private def chainOk : Certificate → Bool
-  | r :: r' :: rs => decide (r.1 < r'.1) && chainOk (r' :: rs)
-  | _ => true
-
-/-- The check of a certificate against a decoded instance. -/
+/-- The check of a certificate against a decoded instance; its middle conjunct says that
+consecutive records have increasing indices. -/
 private def check (ts : List (ℕ × ℕ)) (K : ℕ) (recs : Certificate) : Bool :=
   (decide (ts.length = recs.length) && (ts.zip recs).all fun p => taskOk K p.1 p.2) &&
-    chainOk recs && recs.all (rowOk ts recs)
-
-private theorem pairwise_of_chainOk : ∀ {recs : Certificate}, chainOk recs = true →
-    (recs.map Prod.fst).Pairwise (· < ·)
-  | [], _ => List.Pairwise.nil
-  | [_], _ => by simp
-  | r :: r' :: rs, h => by
-    simp only [chainOk, Bool.and_eq_true, decide_eq_true_eq] at h
-    have ih := pairwise_of_chainOk h.2
-    simp only [List.map_cons] at ih ⊢
-    refine List.Pairwise.cons (fun a ha => ?_) ih
-    simp only [List.mem_cons] at ha
-    rcases ha with rfl | ha
-    · exact h.1
-    · exact h.1.trans (List.rel_of_pairwise_cons ih ha)
-
-private theorem chainOk_of_pairwise : ∀ {recs : Certificate},
-    (recs.map Prod.fst).Pairwise (· < ·) → chainOk recs = true
-  | [], _ => rfl
-  | [_], _ => rfl
-  | r :: r' :: rs, h => by
-    simp only [List.map_cons, List.pairwise_cons, List.mem_cons, forall_eq_or_imp] at h
-    simp only [chainOk, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨h.1.1, chainOk_of_pairwise ?_⟩
-    simpa only [List.map_cons, List.pairwise_cons] using h.2
+    decide ((recs.map Prod.fst).IsChain (· < ·)) && recs.all (rowOk ts recs)
 
 private theorem zip_mem {ts : List (ℕ × ℕ)} {recs : Certificate} (hlen : ts.length = recs.length)
     (j : ℕ) (hj : j < ts.length) : (ts[j], recs[j]'(hlen ▸ hj)) ∈ ts.zip recs := by
@@ -353,7 +325,7 @@ private theorem check_sound {ts : List (ℕ × ℕ)} {K : ℕ} {recs : Certifica
     fun j hj => htask _ (zip_mem hlen j hj)
   simp only [taskOk, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, not_lt] at hT
-  have hpw := pairwise_of_chainOk hchain
+  have hpw := hchain.pairwise
   have hinj : ∀ (k k' : ℕ) (hk : k < recs.length) (hk' : k' < recs.length),
       recs[k].1 = recs[k'].1 → k = k' := by
     intro k k' hk hk' he
@@ -470,7 +442,7 @@ private theorem check_complete {ts : List (ℕ × ℕ)} {K : ℕ} (hw : WellForm
     simp only [taskOk, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
       decide_eq_false_iff_not, not_lt]
     omega
-  · apply chainOk_of_pairwise
+  · apply List.Pairwise.isChain
     simp only [certificateOf, List.map_ofFn]
     rw [List.pairwise_ofFn]
     intro i j hij
@@ -614,8 +586,9 @@ private theorem chain_frames : ∀ (b : List Bool) (rec : Rec) (bs : List (List 
     (recs : Certificate), bitDecode b = some rec →
     List.Forall₂ (fun b r => bitDecode (α := Rec) b = some r) bs recs →
     (((b :: bs).zip (bs ++ [[]])).all fun p => p.2.isEmpty ||
-      decide (decodeNat (firstFrame p.1) < decodeNat (firstFrame p.2))) = chainOk (rec :: recs)
-  | b, rec, [], [], _, _ => by simp [chainOk]
+      decide (decodeNat (firstFrame p.1) < decodeNat (firstFrame p.2))) =
+      decide (((rec :: recs).map Prod.fst).IsChain (· < ·))
+  | b, rec, [], [], _, _ => by simp
   | b, rec, b' :: bs, rec' :: recs, hb, List.Forall₂.cons hb' hf => by
     have ih := chain_frames b' rec' bs recs hb' hf
     obtain ⟨h₁, -⟩ := decode_pair_fields hb
@@ -625,10 +598,10 @@ private theorem chain_frames : ∀ (b : List Bool) (rec : Rec) (bs : List (List 
     simp only [List.cons_append, List.zip_cons_cons, List.all_cons, hne, Bool.false_or,
       (Option.some.inj h₁ : decodeNat _ = _), (Option.some.inj h₁' : decodeNat _ = _)] at ih ⊢
     rw [ih]
-    rfl
+    simp only [List.map_cons, List.isChain_cons_cons, Bool.decide_and]
 
 private theorem chainRaw_eq {w : List Bool} {recs : Certificate} (hw : bitDecode w = some recs) :
-    chainRaw w = chainOk recs := by
+    chainRaw w = decide ((recs.map Prod.fst).IsChain (· < ·)) := by
   change (undelimitBlocks w).bind (List.mapM bitDecode) = some recs at hw
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hw
   have hf := List.mapM_eq_some_iff_forall₂.mp hm
@@ -759,8 +732,9 @@ private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.len
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
-private theorem mem_unitsAt_iff {ts : List (ℕ × ℕ)} {s : Fin ts.length → ℕ} {u : ℕ} {q : ℕ × ℕ}
-    (hq : q ∈ unitsAt ts s u) : ∃ k : Fin ts.length, q.1 = k ∧ q.2 < (ts.get k).2 := by
+private theorem exists_of_mem_unitsAt {ts : List (ℕ × ℕ)} {s : Fin ts.length → ℕ} {u : ℕ}
+    {q : ℕ × ℕ} (hq : q ∈ unitsAt ts s u) :
+    ∃ k : Fin ts.length, q.1 = k ∧ q.2 < (ts.get k).2 := by
   simp only [unitsAt, List.mem_flatMap, List.mem_finRange, true_and] at hq
   obtain ⟨k, hk⟩ := hq
   split at hk
@@ -769,8 +743,8 @@ private theorem mem_unitsAt_iff {ts : List (ℕ × ℕ)} {s : Fin ts.length → 
     exact ⟨k, rfl, hc⟩
   · simp at hk
 
-/-- **The certificate is short.** The certificate of start times that complete by `K` has at most
-`80 (|x| + 1)²` bits on an encoding `x` of a well-formed instance. -/
+/-- **The certificate is short.** The certificate of the start times of a feasible schedule has at
+most `80 (|x| + 1)²` bits on an encoding `x` of a well-formed instance. -/
 private theorem length_certificateOf_le {x : List Bool} {ts : List (ℕ × ℕ)} {K : ℕ}
     (hx : bitDecode x = some (ts, K)) (hw : WellFormed (ts, K)) {s : Fin ts.length → ℕ}
     (hs : ∀ j, s j + (ts.get j).1 ≤ K) (hcap : ∀ u, ∑ k ∈ running ts s u, (ts.get k).2 ≤ 3) :
@@ -784,7 +758,7 @@ private theorem length_certificateOf_le {x : List Bool} {ts : List (ℕ × ℕ)}
     Nat.size_le.mpr (lt_of_lt_of_le hk (Nat.lt_two_pow_self).le)
   have hunit : ∀ u, ∀ q ∈ unitsAt ts s u, (bitEncode q).length ≤ 2 * ts.length + 3 := by
     intro u q hq
-    obtain ⟨k, hk1, hk2⟩ := mem_unitsAt_iff hq
+    obtain ⟨k, hk1, hk2⟩ := exists_of_mem_unitsAt hq
     have hz := (hw _ (List.get_mem ts k)).2.2
     have hc : q.2.size ≤ 2 := Nat.size_le.mpr (by omega)
     have hk := hidx q.1 (by rw [hk1]; exact k.2)
