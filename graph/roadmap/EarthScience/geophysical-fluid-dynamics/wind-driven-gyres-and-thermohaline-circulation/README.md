@@ -5,6 +5,7 @@ Stommel and Munk theories of western boundary intensification in wind-driven oce
 - [Stommel barotropic wind-driven gyre equation](stommel-gyre-vorticity-model.md)
 - [Stommel's theorem on westward intensification of wind-driven gyres](stommel-westward-intensification.md)
 - [Munk western boundary layer and recirculation overshoot](munk-western-boundary-layer.md)
+- [Stability of separation in western boundary currents](western-boundary-current-separation-stability.md)
 - [Nondimensional reduced dynamics of Stommel's two-box thermohaline model](stommel-thermohaline-reduced-dynamics.md)
 - [Bistability, saddle-node bifurcation, and hysteresis in Stommel's two-box model](stommel-two-box-bistability-and-hysteresis.md)
 - [Rooth three-box interhemispheric thermohaline model](rooth-three-box-interhemispheric-model.md)
@@ -13,10 +14,10 @@ Stommel and Munk theories of western boundary intensification in wind-driven oce
 
 ## Pycnocline depth and Atlantic overturning
 
-For AMOC (Atlantic meridional overturning circulation), the models here ask
-how wind, eddies and mixing set its depth, and how it responds to freshwater
-forcing. The channel models distinguish meridional overturning from the
-eastward transport around Antarctica.
+What sets the depth of Atlantic overturning? How does the circulation respond
+to freshwater forcing? The models below describe the roles of wind, mixing
+and eddies. The channel models distinguish north–south flow from eastward
+transport around Antarctica.
 
 - [Cubic volume balance for the Atlantic pycnocline](pycnocline-volume-balance-cubic.md)
 - [Middepth stratification with eddy compensation in the Southern Ocean](southern-ocean-eddy-compensated-depth.md)
