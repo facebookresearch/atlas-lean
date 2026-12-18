@@ -1,5 +1,8 @@
 # ATLAS skills
 
+Each skill gives the steps of one kind of work and links the
+[docs](../../docs/README.md) that hold its rules.
+
 | Skill | Use it for |
 | --- | --- |
 | [atlas-security](atlas-security/SKILL.md) | Read first, before any other work: working safely |
