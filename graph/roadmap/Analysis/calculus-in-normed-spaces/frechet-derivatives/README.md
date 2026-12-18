@@ -6,6 +6,7 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 - [Fréchet differentiability](fr-chet-differentiability/README.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](chain-rule-holomorphic.md)
 - [First derivatives at constrained extrema](first-derivatives-at-constrained-extrema/README.md)
+- [Sobolev linearization of reaction and diffusion](sobolev-linearization-of-reaction-diffusion/README.md)
 - [Derivatives of pointwise superposition](derivatives-of-pointwise-superposition/README.md)
 - [Directional derivatives on Banach spaces](directional-derivatives-on-banach-spaces/README.md)
 - [Derivative of a product of functions with values in a normed algebra](derivative-of-a-product-in-a-normed-algebra.md)
