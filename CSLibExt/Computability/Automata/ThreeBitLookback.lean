@@ -11,6 +11,7 @@ module
 public import Mathlib.Computability.NFA
 public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.OfFn
+import CSLibExt.Computability.Languages.Congruences.Minimality
 
 /-! # A shift-register detector and its guessing automaton -/
 
@@ -135,13 +136,8 @@ theorem state_comparison {σ : Type*} [Fintype σ] (d : ℕ) (D : DFA Bool σ)
   have inj : Function.Injective (fun v => D.eval (history v)) := by
     intro v z he
     funext i
-    let u := List.replicate (d-i.val) false
-    have hr : D.eval (history v ++ u) = D.eval (history z ++ u) := by
-      change D.evalFrom D.start _ = D.evalFrom D.start _
-      simp only [DFA.evalFrom_of_append]
-      exact congrArg (fun q => D.evalFrom q u) he
-    have iff' : history v ++ u ∈ D.accepts ↔ history z ++ u ∈ D.accepts := by
-      simp only [DFA.mem_accepts,hr]
+    have iff' := Cslib.Language.nerodeRel_iff.mp (Cslib.Language.nerodeRel_of_eval_eq D he)
+      (List.replicate (d-i.val) false)
     rw [probe,probe] at iff'
     exact Bool.eq_iff_iff.mpr iff'
   refine ⟨?_,by simp,by simp⟩
