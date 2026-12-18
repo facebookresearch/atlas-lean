@@ -30,7 +30,7 @@ triple, well formed or not (`cspDec_mem_NP`), and derives the statement for well
 A certificate is a list `T` of pairs `(x, v)`: a value `v` for an element `x`. The check
 `check A X T` asks that `X` is well formed and has the signature `σ`, that `T` gives each element
 at most one value, that every value in `T` is below `m` and `0 < m`, and that every tuple
-`(x₁, …, x_k)` listed for a symbol `s` in `X` has a tuple `(v₁, …, v_k)` listed for `s` in `A`
+`(x₁, …, x_r)` listed for a symbol `s` in `X` has a tuple `(v₁, …, v_r)` listed for `s` in `A`
 with `(xⱼ, vⱼ) ∈ T` for each `j`. Elements are only compared, never enumerated, so the certificate
 stays short when `n` is large.
 
@@ -45,6 +45,13 @@ stays short when `n` is large.
   it to `check`.
 * `cspDec_mem_NP`: `CSP(A)` belongs to NP for every triple `A`; `csp_mem_NP`: the statement for
   well-formed templates.
+
+The raw checks of tuples, of certificate pairs and of their consistency, and the length bound for
+an encoded list of pairs, follow the private helpers of
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. The exact length of an encoded
+list of pairs is `encoded_pairs_length` of
+`MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification`, in
+`CSLibExt.Complexity.NPComplete.GraphColoring.Membership`, which this module does not import.
 -/
 
 @[expose] public section
@@ -305,10 +312,6 @@ private def verify (A : FinRelStruct) (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded structure -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
 private theorem tupleOkRaw_eq (N D t : List Bool) {tl : List ℕ}
     (ht : bitDecode (α := List ℕ) t = some tl) :
     tupleOkRaw (delimit N ++ D) t =
@@ -316,7 +319,7 @@ private theorem tupleOkRaw_eq (N D t : List Bool) {tl : List ℕ}
   simp only [tupleOkRaw, firstFrame_delimit, afterFrame_delimit, frameCountEq_decode ht]
   rw [allF_decode ht]
   intro e v he
-  rw [decodeNat_eq_of_decode he]
+  rw [Option.some.inj he]
 
 private theorem relationOkRaw_eq (N D R : List Bool) {r : ℕ} {rel : List (List ℕ)}
     (hD : bitDecode (α := ℕ) D = some r) (hR : bitDecode R = some rel) :
@@ -324,7 +327,7 @@ private theorem relationOkRaw_eq (N D R : List Bool) {r : ℕ} {rel : List (List
   simp only [relationOkRaw, relationOk]
   rw [allF_decode hR]
   intro t tl ht
-  rw [tupleOkRaw_eq N D t ht, decodeNat_eq_of_decode hD]
+  rw [tupleOkRaw_eq N D t ht, Option.some.inj hD]
 
 private theorem entryRaw_eq (Tw a b : List Bool) {T : Certificate} {u v : ℕ}
     (hT : bitDecode Tw = some T) (ha : bitDecode (α := ℕ) a = some u)
@@ -334,8 +337,8 @@ private theorem entryRaw_eq (Tw a b : List Bool) {T : Certificate} {u v : ℕ}
   intro p q hp
   obtain ⟨q₁, q₂⟩ := q
   obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
-  simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hp₁,
-    decodeNat_eq_of_decode hp₂, decodeNat_eq_of_decode ha, decodeNat_eq_of_decode hb]
+  simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj hp₁,
+    Option.some.inj hp₂, Option.some.inj ha, Option.some.inj hb]
 
 private theorem relationHomRaw_eq (Tw R U : List Bool) {T : Certificate}
     {rel urel : List (List ℕ)} (hT : bitDecode Tw = some T) (hR : bitDecode R = some rel)
@@ -354,8 +357,8 @@ private theorem consistent_eq {p q : List Bool} {x y : ℕ × ℕ} (hp : bitDeco
     consistentRaw p q = (!decide (x.1 = y.1) || decide (x.2 = y.2)) := by
   obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
   obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
-  simp only [consistentRaw, decodeNat_eq_of_decode hp₁, decodeNat_eq_of_decode hp₂,
-    decodeNat_eq_of_decode hq₁, decodeNat_eq_of_decode hq₂]
+  simp only [consistentRaw, Option.some.inj hp₁, Option.some.inj hp₂,
+    Option.some.inj hq₁, Option.some.inj hq₂]
 
 /-- On a decoded structure and certificate, the raw check is the check. -/
 private theorem checkRaw_eq (A : FinRelStruct) {x w : List Bool} {X : FinRelStruct}
@@ -364,21 +367,21 @@ private theorem checkRaw_eq (A : FinRelStruct) {x w : List Bool} {X : FinRelStru
   obtain ⟨σ, n, Rs⟩ := X
   obtain ⟨hS, hx₁⟩ := decode_pair_fields hx
   obtain ⟨hN, hR⟩ := decode_pair_fields hx₁
-  have en := decodeNat_eq_of_decode hN
-  have em := decodeNat_eq_of_decode (bitDecode_bitEncode A.2.1)
+  have en : decodeNat (firstFrame (afterFrame x)) = n := Option.some.inj hN
+  have em : decodeNat (bitEncode A.2.1) = A.2.1 := Option.some.inj (bitDecode_bitEncode A.2.1)
   have e0 : decodeNat [] = 0 := rfl
   simp only [checkRaw, check]
   rw [allF_decode (Q := fun r => decide (0 < r)) hS (fun b r hb => by
-      rw [decodeNat_eq_of_decode hb, e0]),
+      rw [Option.some.inj hb, e0]),
     all2_decode hS hR (fun D R r rel hD hR => relationOkRaw_eq _ D R hD hR),
     all2_decode hS (bitDecode_bitEncode A.1) (fun a b u v ha hb => by
-      rw [decodeNat_eq_of_decode ha, decodeNat_eq_of_decode hb]),
+      rw [Option.some.inj ha, Option.some.inj hb]),
     all2_decode hR (bitDecode_bitEncode (templateRels A)) (fun R U rel urel hR hU =>
       relationHomRaw_eq w R U hw hR hU),
     allF_decode hw (fun p y hp => by
       rw [allF_decode hw (fun q z hq => consistent_eq hp hq)]),
     allF_decode (Q := fun p => decide (p.2 < A.2.1)) hw (fun p y hp => by
-      rw [decodeNat_eq_of_decode (decode_pair_fields hp).2, em]),
+      rw [Option.some.inj (decode_pair_fields hp).2, em]),
     en, em, e0]
   rfl
 
@@ -496,7 +499,7 @@ private theorem length_certificateOf_le_of_decode {A : FinRelStruct} {x : List B
   obtain ⟨σ, n, Rs⟩ := X
   obtain ⟨Sp, r₁, rfl, -, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
   obtain ⟨Np, Rp, rfl, hNp, hRp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
-  have en : decodeNat Np = n := decodeNat_eq_of_decode hNp
+  have en : decodeNat Np = n := Option.some.inj hNp
   dsimp only at hent hf ⊢
   have hcount : (certificateOf Rs f).length ≤ Rp.length := by
     have hl : (certificateOf Rs f).length = (Rs.map fun R => (R.map List.length).sum).sum := by
@@ -526,8 +529,8 @@ private theorem length_certificateOf_le_of_decode {A : FinRelStruct} {x : List B
 
 /-! ### CSP(A) belongs to NP -/
 
-/-- **CSP(A) lies in NP for every finite relational triple.** Let $A = (\sigma, m, (R_s)_s)$ be any
-triple of a finite list $\sigma = (\sigma_0, \dots, \sigma_{k-1})$ of natural numbers, a natural
+/-- **CSP(A) lies in NP for every triple A, well formed or not.** Let $A = (\sigma, m, (R_s)_s)$ be
+any triple of a finite list $\sigma = (\sigma_0, \dots, \sigma_{k-1})$ of natural numbers, a natural
 number $m$ and a finite list $(R_s)_s$ of finite lists of tuples of natural numbers, well formed
 or not; for $s < k$, read $R_s$ as the empty list when $A$ lists at most $s$ relations. Let
 $\mathrm{CSP}(A)$ be the decision problem that accepts a bit string exactly when it decodes, under
@@ -544,7 +547,8 @@ $\sigma$ such that
 Then $\mathrm{CSP}(A)$ belongs to NP: there are a polynomial $p$ with natural-number coefficients
 and a polynomial-time computable test $V$ on pairs of bit strings such that a bit string $x$ is
 accepted exactly when $V(x, w)$ holds for some bit string $w$ of length at most
-$p(\lvert x \rvert)$, where $\lvert x \rvert$ is the length of $x$.
+$p(\lvert x \rvert)$, where $\lvert x \rvert$ is the length of $x$. Polynomial time refers to the
+canonical bitstring encodings of pairs of bit strings and of Booleans.
 
 Source: derived here. -/
 public theorem cspDec_mem_NP (A : FinRelStruct) : cspDec A ∈ Cslib.Complexity.NP := by
