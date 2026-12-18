@@ -6,7 +6,7 @@ $$\nu(c) \succeq_c \mu^*(c).$$
 
 In particular, the outcome of the [student-optimal stable mechanism](the-student-optimal-stable-mechanism.md) is, for every college, its least preferred stable matching: $\nu(c) \succeq_c \varphi(P, q)(c)$ for every matching $\nu$ stable for $(P, q)$.
 
-The argument below is derived on these pages from the definitions; it does not rest on the original sources of this fact.
+The argument below is derived on these pages from the definitions, except one step, that the round procedure gives the matching of resident-proposing deferred acceptance, which rests on its Lean proof; it does not rest on the original sources of this fact.
 
 ## Depends on
 
@@ -15,7 +15,8 @@ The argument below is derived on these pages from the definitions; it does not r
 
 ## Proof depends on
 
-- [Roth's rural hospitals theorem](../../../../GraphTheory/matchings-and-flows/stable-matching-structure-and-polytopes/rural-hospitals-many-to-one.md)
+- [Resident DA stable](../../stable-matching-mechanisms-and-incentives/resident-da-stable.md)
+- [Resident DA optimal](../../stable-matching-mechanisms-and-incentives/resident-da-optimal.md)
 
 Fix a stable $\nu$ and a college $c$, and write $A = \mu^*(c)$ and $B = \nu(c)$. Both have at most $q_c$ students, all acceptable to $c$, because both matchings are stable.
 
@@ -29,7 +30,7 @@ $$|B \setminus A| = |B| - |A \cap B| \ge |A| - |A \cap B| = |A \setminus B|,$$
 
 there are distinct students $b_1, \dots, b_r$ of $B \setminus A$ for the students $a_1, \dots, a_r$ of $A \setminus B$. Replace $a_i$ by $b_i$ for $i = 1, \dots, r$. Each step acts on a set of $|A| \le q_c$ students that contains $a_i$ and not $b_i$, and $c$ prefers $b_i$ to $a_i$, so responsiveness ranks the new set higher. The result is $(A \cap B) \cup \{b_1, \dots, b_r\}$. Then add the other students of $B \setminus A$ one at a time; each is acceptable, and each is added to a set of fewer than $|B| = q_c$ students. This ends at $B$, and $\succ_c$ is a strict linear order, so $B \succ_c A$.
 
-*The student-optimal stable mechanism.* Its procedure is resident-proposing deferred acceptance of a Hospitals-Residents market: the students are the residents, the colleges the hospitals, with quotas $q_c \ge 1$, and each agent's acceptable partners are those it ranks above remaining unmatched, in its own order. The two notions of a stable matching coincide. A student who prefers $c$ to her assignment finds $c$ acceptable, because her assignment is acceptable or empty. A college that prefers $s$ to one of its students finds $s$ acceptable, because its students are acceptable. So a blocking pair in either sense is a mutually acceptable pair that blocks in the other. By the rural hospitals theorem, deferred acceptance produces a stable matching that every student weakly prefers to every other stable matching. Taking $\mu^* = \varphi(P, q)$ gives the last claim.
+*The student-optimal stable mechanism.* Its market is a Hospitals-Residents market: the students are the residents, the colleges the hospitals, with quotas $q_c \ge 1$, and each agent's acceptable partners are those it ranks above remaining unmatched, in its own order. The two notions of a stable matching coincide. A student who prefers $c$ to her assignment finds $c$ acceptable, because her assignment is acceptable or empty. A college that prefers $s$ to one of its students finds $s$ acceptable, because its students are acceptable. So a blocking pair in either sense is a mutually acceptable pair that blocks in the other. The matching of [resident-proposing deferred acceptance](../../stable-matching-mechanisms-and-incentives/resident-da.md) for these lists and quotas is stable ([Resident DA stable](../../stable-matching-mechanisms-and-incentives/resident-da-stable.md)), and every student weakly prefers it to every other stable matching ([Resident DA optimal](../../stable-matching-mechanisms-and-incentives/resident-da-optimal.md)). The round procedure produces the same matching. Its outcome is stable and student-optimal, and strict preferences imply that two student-optimal stable matchings give each student the same assignment, including the possibility of being unmatched. The linked [Lean theorem](https://github.com/facebookresearch/atlas-lean/blob/67f2f4431126d3494d4b5dbd40240dbebf47b57b/MathlibExt/GameTheory/Matching/CollegeManipulation/StudentOptimal.lean#L461-L468) proves this identification. Taking $\mu^* = \varphi(P, q)$ gives the last claim.
 
 ## Sources
 
