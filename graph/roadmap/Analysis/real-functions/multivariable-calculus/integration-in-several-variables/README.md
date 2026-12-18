@@ -1,6 +1,6 @@
 # Integration in several variables
 
-Multiple integrals and integral theorems in several variables: changes of variables for an injective differentiable map and to spherical coordinates, the length of a curve as the integral of its speed, Green's theorem, and the Poincaré lemma for closed differential forms on star-shaped open sets with its radial homotopy formula. [Conservative curve integrals](../../integration/conservative-curve-integrals/README.md) are in Riemann integration and definite integrals.
+Multiple integrals, line integrals of differential forms and integral theorems in several variables: changes of variables for an injective differentiable map and to spherical coordinates, the length of a curve as the integral of its speed, Green's theorem, and the Poincaré lemma for closed differential forms on star-shaped open sets with its radial homotopy formula. [Conservative curve integrals](../../integration/conservative-curve-integrals/README.md) are in Riemann integration and definite integrals.
 
 - [Change of variables on an injective differentiable image](change-of-variables-on-an-injective-differentiable-image.md)
 - [Change of variables to spherical coordinates](integral-comp-spherical-symm.md)
