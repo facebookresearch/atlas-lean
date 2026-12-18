@@ -104,9 +104,10 @@ theorem walk_run (hM : ∀ l, M (ι l) = lookProg Sx ι Tl Fl l) (hxP : Sx ≠ .
           · rw [h3, e1, e2]; simp
           · rw [h4 k hk1 hk2 hk3, hS₁, update_of_ne hk3, update_of_ne hk2, update_of_ne hk1]
 
-/-- **Running a table lookup.** With the position $j$ in unary on $P$ and $H$ empty, the lookup
-reaches $T$ if bit $j$ of the table is true (false past its end) and $F$ otherwise within
-$2j + 4$ steps, leaving $P$ empty and every other stack, the table included, as it was. -/
+/-- **Running a table lookup.** For a table stack $S_x$ other than $P$ and $H$, with the position
+$j$ in unary on $P$ and $H$ empty, the lookup reaches $T$ if bit $j$ of the table is true (false
+past its end) and $F$ otherwise within $2j + 4$ steps, leaving $P$ empty and every other stack, the
+table included, as it was. -/
 theorem look_run (hM : ∀ l, M (ι l) = lookProg Sx ι Tl Fl l) (hxP : Sx ≠ .P) (hxH : Sx ≠ .H)
     (j : ℕ) (v : Bool) (S : Stk D) (hP : S .P = cnt true j) (hH : S .H = []) :
     ∃ v', RunLe M (2 * j + 4) ⟨some (ι .walk), v, S⟩
@@ -247,11 +248,11 @@ theorem horner_run (hM : ∀ l, M (ι l) = relProg R ι Tl Fl (some (Sx, c, ds))
           i * (Vb * (3 * m + 5) + 3 * m + 6) + (Vb * (3 * m + 5) + 3 * m + 6) := by ring
       omega
 
-/-- **Running a relation atom.** For atom data $(S_x, c, ds)$ with at most $R$ digit stacks,
-digits below $m$ in unary on their counters, $m > 0$ on $N$ and the scratch stacks $P$, $Q$,
-$A_D$, $T_T$, $H$ empty: from its entry, the code of the atom reaches $T$ if the bit of $S_x$ at
-the Horner value in base $m$ of $c$ and the digits is true and $F$ otherwise, restoring every
-stack. -/
+/-- **Running a relation atom.** For atom data $(S_x, c, ds)$ with a table stack $S_x$ other than
+$P$ and $H$ and at most $R$ digit stacks, digits below $m$ in unary on their counters, $m > 0$ on
+$N$ and the scratch stacks $P$, $Q$, $A_D$, $T_T$, $H$ empty: from its entry, the code of the atom
+reaches $T$ if the bit of $S_x$ at the Horner value in base $m$ of $c$ and the digits is true and
+$F$ otherwise, restoring every stack. -/
 theorem rel_run (hM : ∀ l, M (ι l) = relProg R ι Tl Fl (some (Sx, c, ds)) l)
     (hds : ∀ d ∈ ds, IsVar d) (hR : ds.length ≤ R) (hxP : Sx ≠ .P) (hxH : Sx ≠ .H)
     (m : ℕ) (hm : 0 < m) (S : Stk D) (hN : S .N = cnt true m) (hP : S .P = [])
@@ -469,13 +470,13 @@ theorem faginBase_zero_of_length (G : FaginGraph) (e : ℕ → List (Fin G.1) �
 
 open Classical in
 /-- **Running the code of a formula.** Let $(m, t)$ be a graph with $m > 0$, $w$ a relation table,
-$\psi$ a formula with $\ell + \mathrm{qdepth}(\psi) \le D$ and every relation atom of arity at
-most $A$, and let the stacks satisfy the evaluator's invariant, hold $\rho(j)$ in unary on the
-counter $V_{\ell - 1 - j}$ for each $j < \ell$ (variables $j \ge \ell$ read the empty stack $Z$,
-so $\rho(j) = 0$ for them), and have the counters $V_i$ with $i \ge \ell$ empty. Then the code of
-$\psi$ at depth $\ell$ reaches its true exit if $\psi$ holds in $(m, t)$ under $\rho$ with the
-relations read from $w$, and its false exit otherwise, within the step bound of $\psi$ evaluated at
-$m$ steps, leaving every stack as it was. -/
+$\psi$ a formula such that $\ell$ plus the quantifier depth of $\psi$ is at most $D$ and every
+relation atom of arity at most $A$, and let the stacks satisfy the evaluator's invariant, hold
+$\rho(j)$ in unary on the counter $V_{\ell - 1 - j}$ for each $j < \ell$ (variables $j \ge \ell$
+read the empty stack $Z$, so $\rho(j) = 0$ for them), and have the counters $V_i$ with $i \ge \ell$
+empty. Then the code of $\psi$ at depth $\ell$ reaches its true exit if $\psi$ holds in $(m, t)$
+under $\rho$ with the relations read from $w$, and its false exit otherwise, within the step bound
+of $\psi$ evaluated at $m$ steps, leaving every stack as it was. -/
 theorem eval_run (A k m : ℕ) (hm : 0 < m) (t w : List Bool) :
     ∀ (ψ : FaginFO) (ℓ : ℕ) {L : Type} (M : L → Stmt D L) (ι : FL (A + 2) ψ → L) (Tl Fl : L),
     (∀ l, M (ι l) = cprog D A k ψ ℓ ι Tl Fl l) → ℓ + qdepth ψ ≤ D → maxArity ψ ≤ A →

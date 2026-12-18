@@ -79,8 +79,9 @@ def SitHoldsS (v : List (Fin n)) (i : ℕ) : Prop :=
 /-- **Row update of a stack at a depth.** For time steps $v$, $v'$, a situation $i$, a stack $s$ and
 a depth $w$ (lists of vertices): the cell of $v'$ at $w$ holds the pushed symbol $r$ of $i$ when $w$
 has value $r$ below the number of pushed symbols; it holds every code $c$ that the cell of $v$ holds
-at a depth of value $\mu + \mathrm{cn}$ when $w$ has value $\mu + \mathrm{pl}$; and it holds the
-empty code when $w$ is at least the number of pushed symbols but no such shifted depth exists. -/
+at a depth of value $\mu + c_i$ when $w$ has value $\mu + p_i$, where $p_i$ and $c_i$ are the
+numbers of symbols that $i$ pushes on and consumes from $s$; and it holds the empty code when $w$ is
+at least the number of pushed symbols but no such shifted depth exists. -/
 def UpdS (v v' : List (Fin n)) (i s : ℕ) (w : List (Fin n)) : Prop :=
   (∀ r < D.pl i s, tval n w = r → S (D.cellS s (D.pu i s r)) (v' ++ w)) ∧
   (∀ m m0 : List (Fin n), m.length = D.k2 → m0.length = D.k2 →

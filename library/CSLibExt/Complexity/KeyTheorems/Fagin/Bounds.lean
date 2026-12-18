@@ -51,8 +51,8 @@ private theorem eval_le_pow_add (p : Polynomial ℕ) :
 
 /-- **Exponents and threshold for the tableau sentence.** For polynomials $p$ and $q$ with
 natural-number coefficients, a natural number $d$ and a list of natural numbers $c$, there are
-$k_1 \ge 1$, $k_2 \ge 3$ and $n_0$ such that every $n \ge n_0$ satisfies, with
-$X = 2\,\mathrm{size}(n) + 1 + 3n^2$: $n \ge 2$, $d < n$, every entry of $c$ is below $n$,
+$k_1 \ge 1$, $k_2 \ge 3$ and $n_0$ such that every $n \ge n_0$ satisfies, with $b$ the number of
+binary digits of $n$ and $X = 2b + 1 + 3n^2$: $n \ge 2$, $d < n$, every entry of $c$ is below $n$,
 $q(X + 1 + p(X)) \le n^{k_1} - 1$, and $X + 1 + p(X) + n^{k_1} d + 1 \le n^{k_2}$. -/
 theorem exists_params (p q : Polynomial ℕ) (d : ℕ) (cs : List ℕ) :
     ∃ k1 k2 n0 : ℕ, 1 ≤ k1 ∧ 3 ≤ k2 ∧ ∀ n, n0 ≤ n →

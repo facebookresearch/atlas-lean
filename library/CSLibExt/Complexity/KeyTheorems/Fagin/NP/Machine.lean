@@ -247,11 +247,11 @@ def exProg (D ℓ : ℕ) (ι : ExL → L) (body Tl Fl : L) : ExL → Stmt D L :=
 
 end Code
 
-/-- **Code of a formula.** For $D$ quantifier levels, a length bound $A$ for relation entries
-and $k$ relations, the code of $\psi$ at depth $\ell$, with its labels embedded by $\iota$ into
-the label type $L$ and exit labels $T$ and $F$. When $\ell + \mathrm{qdepth}(\psi) \le D$ and every
-relation atom of $\psi$ has arity at most $A$, it takes $T$ exactly when $\psi$ holds; otherwise
-quantifiers beyond level $D$ and atoms beyond arity $A$ go to $F$. -/
+/-- **Code of a formula.** For $D$ quantifier levels, a length bound $A$ for relation entries and
+$k$ relations, the code of $\psi$ at depth $\ell$, with its labels embedded by $\iota$ into the
+label type $L$ and exit labels $T$ and $F$. When $\ell$ plus the quantifier depth of $\psi$ is at
+most $D$ and every relation atom of $\psi$ has arity at most $A$, it takes $T$ exactly when $\psi$
+holds; otherwise quantifiers beyond level $D$ and atoms beyond arity $A$ go to $F$. -/
 def cprog (D A k : ℕ) : (ψ : FaginFO) → (ℓ : ℕ) → {L : Type} → (FL (A + 2) ψ → L) → L → L →
     FL (A + 2) ψ → Stmt D L
   | .eq a b, ℓ, _, ι, Tl, Fl => eqProg (vs D ℓ a) (vs D ℓ b) ι Tl Fl

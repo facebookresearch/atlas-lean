@@ -55,9 +55,9 @@ def StepD (H : ℕ) (lab : ℕ → ℕ) (cell : ℕ → ℕ → ℕ → ℕ) (t 
     lab (t + 1) = D.na i ∧ ∀ s < D.KK, ∀ j < H, cell (t + 1) s j = D.tabRowD H i (cell t) s j
 
 /-- **Input-stack codes of the first row.** For tableau data, a graph $(n, t)$, a certificate $y$
-and a depth $j$, with $X = 2\,\mathrm{size}(n) + 1 + 3|t|$: the code of bit $j$ of the canonical
-encoding of $(n, t)$ if $j < X$; the code of the separator if $j = X$; the code of the certificate
-bit $j - X - 1$ of $y$ if there is one; and the empty code otherwise. -/
+and a depth $j$, with $b$ the number of binary digits of $n$ and $X = 2b + 1 + 3|t|$: the code of
+bit $j$ of the canonical encoding of $(n, t)$ if $j < X$; the code of the separator if $j = X$; the
+code of the certificate bit $j - X - 1$ of $y$ if there is one; and the empty code otherwise. -/
 def inRow (n : ℕ) (t y : List Bool) (j : ℕ) : ℕ :=
   if j < 2 * n.size + 1 + 3 * t.length then D.cBit ((Tableau.xLayout n t j).getD false)
   else if j = 2 * n.size + 1 + 3 * t.length then D.cSep
