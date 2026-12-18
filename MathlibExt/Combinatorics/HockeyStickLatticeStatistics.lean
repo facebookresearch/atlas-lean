@@ -16,13 +16,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Lattice sequences counted by the statistics ω and μ
 
-For a lattice sequence `L ∈ 𝓛(m, h)`, that is `0 = L_0 ≤ L_1 ≤ ⋯ ≤ L_{m+1} = h`, and a position
-`η`, this file defines the entries `L_j`, the step `ω_η(L) = L_{η+1} - L_η`, the position
-`γ_η(L)` of the last ascent `L_j < L_{j+1}` with `j < η` (`-1` if there is none), and
-`μ_η(L) = η - 1 - γ_η(L)`. For `η = rk + n + 1` and `i ≤ k` it counts the `L ∈ 𝓛(η, k)` with
-`ω_η(L) = k - i` and `μ_η(L) ≥ r ω_η(L)`: there are `C((r + 1)i + n, i)` of them. Such an `L`
-takes the value `i` from position `ri + n + 1` to position `η`, so its first `ri + n + 2` entries
-form a lattice sequence of `𝓛(ri + n, i)`, which determines it.
+A map `L : Fin (m + 2) → Fin (h + 1)` is read as the sequence `L_0, …, L_{m+1}`; the lattice
+sequences of `𝓛(m, h)` are those with `0 = L_0 ≤ L_1 ≤ ⋯ ≤ L_{m+1} = h`. For a position `η`, this
+file defines the entries `L_j` (`0` past the end), the step `ω_η(L) = L_{η+1} - L_η` (truncated at
+`0`), the position `γ_η(L)` of the last ascent `L_j < L_{j+1}` with `j < η` (`-1` if there is none),
+and `μ_η(L) = η - 1 - γ_η(L)`. For `η = rk + n + 1` and `i ≤ k` it counts the `L ∈ 𝓛(η, k)` with
+`ω_η(L) = k - i` and `μ_η(L) ≥ r ω_η(L)`: there are `C((r + 1)i + n, i)` of them. Such an `L` takes
+the value `i` from position `ri + n + 1` to position `η`, so its first `ri + n + 2` entries form a
+lattice sequence of `𝓛(ri + n, i)`, which determines it.
 
 The file also holds small examples of compositions, labeled tableaux and lattice sequences.
 -/
@@ -105,6 +106,7 @@ private theorem latticeEntry_le {m h : ℕ} (L : Fin (m + 2) → Fin (h + 1)) (j
   · exact Nat.lt_succ_iff.mp (L ⟨j, hj⟩).isLt
   · exact Nat.zero_le h
 
+-- Inside the range, an entry is a value of `L`.
 private theorem latticeEntry_of_lt {m h : ℕ} (L : Fin (m + 2) → Fin (h + 1)) {j : ℕ}
     (hj : j < m + 2) : latticeEntry L j = L ⟨j, hj⟩ :=
   dite_eq_left hj
@@ -221,7 +223,7 @@ private theorem latticeEntry_capPrefix {q k p h : ℕ} (L : Fin (q + 2) → Fin 
   rw [latticeEntry_of_lt _ hj]
   rfl
 
--- `M`, then the value `h` up to position `q`, then `k`.
+-- The entries of `M`, then the value `h` up to position `q`, then `k` at position `q + 1`.
 private def extendConst {p h : ℕ} (q k : ℕ) (hhk : h ≤ k) (M : Fin (p + 2) → Fin (h + 1)) :
     Fin (q + 2) → Fin (k + 1) :=
   fun j => ⟨if (j : ℕ) ≤ p + 1 then latticeEntry M j else if (j : ℕ) ≤ q then h else k, by
