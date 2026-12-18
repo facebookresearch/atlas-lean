@@ -16,6 +16,10 @@ The comparison is with one trial of the Rescorla–Wagner rule with a single cue
 - [Simultaneous Update](../../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/learning-and-memory/simultaneous-update.md)
 - [Prediction Error](../../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/learning-and-memory/prediction-error.md)
 
+## Related topics
+
+- [Single-cue error-correction convergence](../../../../Analysis/sequences-and-series/convergence/single-cue-error-correction-convergence/README.md)
+
 ## Sources
 
 - R. S. Sutton and A. G. Barto, [*Reinforcement Learning: An Introduction*](http://incompleteideas.net/book/RLbook2020.pdf), second edition, MIT Press, 2018, authors' 2020 PDF: §6.1, p. 120, equation (6.2) and the tabular TD(0) algorithm (table entry and step size); §12.2, p. 294 (zero trace decay); §14.2.2, pp. 347–348, equations (14.1)–(14.3) (cue indicators, strength and trial update); §14.2.3, p. 350, equations (14.4)–(14.6) and the paragraph following (zero-discount reduction and target indexing), here for one present cue and a fixed target.

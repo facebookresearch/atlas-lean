@@ -1,6 +1,6 @@
 # One step of tabular TD(0)
 
-Let $V$ be a table of real value estimates for the finitely many states of an episodic task. Its initial entries are arbitrary except for the terminal state, where the entry is zero. Fix a policy $\pi$ giving the action probabilities in each nonterminal state, a constant step size $0 < \alpha \le 1$ and a discount $0 \le \gamma \le 1$. At step $t$ of an episode, an action drawn according to $\pi$ in a nonterminal state $S_t$ yields a real reward $R_{t+1}$ and a successor state $S_{t+1}$, which may be terminal.
+Let $V$ be a table of real value estimates for the finitely many states of an episodic task. Its initial entries are arbitrary except for the terminal state, where the entry is zero. Fix a stationary policy $\pi$ whose action distribution in each nonterminal state has finite support, a constant step size $0 < \alpha \le 1$ and a discount $0 \le \gamma \le 1$. At step $t$ of an episode, an action drawn according to $\pi$ in a nonterminal state $S_t$ yields a real reward $R_{t+1}$ and a successor state $S_{t+1}$, which may be terminal.
 
 The tabular one-step temporal-difference update, TD(0), replaces just the entry for $S_t$ by
 
