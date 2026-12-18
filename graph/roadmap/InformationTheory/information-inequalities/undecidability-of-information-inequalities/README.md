@@ -6,3 +6,7 @@ Conditional independence implication, conditional linear and affine information 
 - [Conditional linear information inequalities are undecidable](conditional-linear-information-inequalities-undecidable.md)
 - [Conditional independence constraints with one uniform bit are undecidable](conditional-independence-with-a-uniform-bit-undecidable.md)
 - [Satisfiability of affine constraints on joint entropies is undecidable](affine-entropic-constraints-are-undecidable.md)
+- [The three-variable entropy predicate](three-variable-entropy-predicate.md)
+- [An entropy criterion for bipartite supports that are unions of cycles](cycle-support-entropy-criterion.md)
+- [Independent cycle-support pairs form torus grids](independent-cycle-pairs-form-tori.md)
+- [The diagonal map preserves neighbors on a checkerboard torus](checkerboard-torus-neighbor-map.md)
