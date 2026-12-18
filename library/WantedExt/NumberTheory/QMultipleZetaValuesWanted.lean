@@ -228,7 +228,6 @@ public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × �
           (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
         bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
 
-
 /-- **Coefficients of qMZVs as polynomial functions on partitions.** Let $r \ge 1$ and let
 $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of a natural number $k_j$ and a polynomial
 $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every $j$ and $Q_1(0) = 0$. For $s, N \ge 0$
@@ -252,31 +251,6 @@ public theorem_wanted exists_mvPolynomial_coeff_qMZV_eq_sum_stanleyPartitions
     ∃ f : (s : ℕ) → MvPolynomial (Fin s ⊕ Fin s) ℚ, ∀ N,
       coeff N (qMZV kQ) = ∑ s ∈ Finset.Icc 1 kQ.length, ∑ p ∈ stanleyPartitions s N,
         MvPolynomial.eval (Sum.elim (fun j => (p.1 j : ℚ)) fun j => (p.2 j : ℚ)) (f s)
-
-/-- **Polynomial functions on partitions characterize $\mathcal{Z}_q$.** Let
-$\mathcal{Z}_q = \mathcal{Z}_{q,0}$ be the space of general qMZVs, and for natural numbers $r$
-and $N$ let $\mathcal{P}_r(N)$ be the set of partitions of $N$ of length $r$ in Stanley
-coordinates. A power series $S = \sum_{N \ge 0} a_N q^N \in \mathbb{Q}[[q]]$ lies in
-$\mathcal{Z}_q$ if and only if there are $f_0 \in \mathbb{Q}$, polynomials
-$f_r \in \mathbb{Q}[X_1, \dots, X_r, Y_1, \dots, Y_r]$ for $r \ge 1$ and a natural number $R$
-with $f_r = 0$ for every $r > R$, such that $a_0 = f_0$ and, for every $N \ge 1$,
-
-$$a_N = \sum_{r=1}^{N} \sum_{(\mathbf{m}, \mathbf{n}) \in \mathcal{P}_r(N)}
-f_r(\mathbf{m}, \mathbf{n}),$$
-
-where $f_r(\mathbf{m}, \mathbf{n})$ is the value of $f_r$ at $X_i = m_i$, $Y_i = n_i$.
-
-The sum over $r$ stops at $N$, which loses nothing because $\mathcal{P}_r(N)$ is empty for
-$r > N$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 19 (`integers-2024-A6-thm-19`). -/
-public theorem_wanted mem_qMZVSpace_zero_iff_exists_mvPolynomial (S : ℚ⟦X⟧) :
-    S ∈ qMZVSpace 0 ↔ ∃ (f₀ : ℚ) (f : (r : ℕ) → MvPolynomial (Fin r ⊕ Fin r) ℚ) (R : ℕ),
-      (∀ r, R < r → f r = 0) ∧
-      ∀ N, coeff N S = if N = 0 then f₀ else
-        ∑ r ∈ Finset.Icc 1 N, ∑ p ∈ stanleyPartitions r N,
-          MvPolynomial.eval (Sum.elim (fun j => (p.1 j : ℚ)) fun j => (p.2 j : ℚ)) (f r)
 
 /-- **The empty word is a left unit for the quasi-shuffle product.** For every alphabet, every
 product of letters and every word $w$, the quasi-shuffle product of the empty word $\mathbf{1}$
