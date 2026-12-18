@@ -18,10 +18,10 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.TwoGapInspectionRoster
 open Finset
 
-/-- **Escape on a pair of file addresses.** One means the address is left unread
-and zero means it is checked. Two copies lie at $i$ and $i+d$ on a periodic roster.
-The record escapes precisely when both sites are unread. For an inspection plan
-chosen at random in advance, average this indicator against its plan probabilities.
+/-- **Escape on a pair of file addresses.** `escape u i d` is the product `u i * u (i + d)`,
+with no reduction of `i + d` modulo a roster length. On a roster `u` with values in {0, 1},
+where 1 marks an unread address and 0 a checked one, it is 1 exactly when both copies, at `i`
+and `i + d`, are unread, and 0 otherwise.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, specifies independent
