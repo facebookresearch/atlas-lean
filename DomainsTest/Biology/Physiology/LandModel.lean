@@ -22,10 +22,10 @@ import Mathlib.Tactic.NormNum
 * For one set of parameters, the stretch `1`, the calcium concentration `1` and the state
   `CaTRPN = 1/2`, `B = W = S = 1/4`, `ζw = ζs = 0` form a calibration steady state, with duty
   ratio `1/3` and active tension `3/4`. Both relations are therefore satisfiable, and the dynamic
-  relation rejects every other tension for that constant trajectory.
-* With the same parameters, the stretch `1 + s` and the distortions `ζw = ζs = s`, with the other
-  states held at that steady state, satisfy the dynamic relation at time `0`, where the stretch
-  rate is `1`.
+  relation rejects every other constant tension for that constant trajectory.
+* With the same parameters, the stretch `1 + s`, the calcium concentration `1`, the distortions
+  `ζw = ζs = s` with the other states held at that steady state, and the tension `3/4` satisfy the
+  dynamic relation at time `0`, where the stretch rate is `1`.
 -/
 
 open WantedExt.Biology.LandModelWanted
