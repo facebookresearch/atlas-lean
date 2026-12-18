@@ -148,4 +148,12 @@ example : (∑ j ∈ Finset.Icc 1 (4 - 1), (1 : ℕ).choose j *
   simp only [rMinus_eq_computable_card]
   decide
 
+-- Two separated points and one unmarked point: only the identity and the two
+-- transpositions involving the unmarked point contribute, with weights 1, 2, 2.
+example : (∑ σ ∈ Finset.univ.filter (fun σ => IsRMinusAssociatedCyclePerm 2 3 σ ∧
+    FirstPointsInDistinctCycles 2 3 σ), (2 : ℕ) ^ excedanceCount 3 σ) = 5 := by
+  rw [rMinusFirstPoints_weight_succ (2 : ℕ) 2 1 1]
+  simp only [isRMinus_iff_computable]
+  decide
+
 end MathlibExtTest.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc

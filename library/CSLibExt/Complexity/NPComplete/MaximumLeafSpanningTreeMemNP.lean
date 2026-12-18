@@ -8,14 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -62,14 +63,14 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### The check on decoded instances -/
 
 /-- A vertex record `(v, d, a, b)`: the vertex `v`, its depth `d` and its edge `(a, b)`. -/
-private abbrev VRec := ℕ × ℕ × ℕ × ℕ
+abbrev VRec := ℕ × ℕ × ℕ × ℕ
 
 /-- The certificate `(c₁, c₂, T, R, L)`: GRAPH COLORING certificates `c₁` and `c₂`, the edges `T`,
 the vertex records `R` and the leaves `L`. -/
 private abbrev Certificate := List (ℕ × ℕ) × List (ℕ × ℕ) × List (ℕ × ℕ) × List VRec × List ℕ
 
 /-- The vertex `v` is an endpoint of the edge `e`. -/
-private def touches (v : ℕ) (e : ℕ × ℕ) : Bool := decide (e.1 = v) || decide (e.2 = v)
+def touches (v : ℕ) (e : ℕ × ℕ) : Bool := decide (e.1 = v) || decide (e.2 = v)
 
 /-- The record `σ` lies below the record `ρ`: it has smaller depth, and the edge of `ρ` joins the
 vertices of `ρ` and `σ`. -/
@@ -90,7 +91,7 @@ private def leafOk (T : List (ℕ × ℕ)) (v : ℕ) : Bool :=
     T.all fun e => T.all fun f => !touches v e || !touches v f || decide (e = f)
 
 /-- The list `l` is nonempty, and its keys followed by the key of `s` increase strictly. -/
-private def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
+def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
   decide (l.length = (l.tail ++ [s]).length) &&
     (l.zip (l.tail ++ [s])).all fun p => decide (key p.1 < key p.2)
 
@@ -106,7 +107,7 @@ private def check (i : MaximumLeafSpanningTreeInstance) (c : Certificate) : Bool
 
 /-- A list ascends towards `s` exactly when it is nonempty, its keys increase strictly, and they
 stay below the key of `s`. -/
-private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
+theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
     ascending key l s = true ↔
       l ≠ [] ∧ (l.map key).Pairwise (· < ·) ∧ ∀ a ∈ l, key a < key s := by
   cases l with
@@ -123,7 +124,7 @@ private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : 
       reduceCtorEq, not_false_eq_true]
 
 /-- `n` strictly increasing numbers below `n` include every number below `n`. -/
-private theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
+theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
     (hb : ∀ a ∈ l, a < n) (hl : l.length = n) {v : ℕ} (hv : v < n) : v ∈ l := by
   have hperm := (List.subperm_of_subset (hp.imp ne_of_lt) fun a ha =>
     List.mem_range.2 (hb a ha)).perm_of_length_le (by simp [hl])
@@ -235,8 +236,9 @@ private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G
   rw [hlen, Fintype.card_fin] at this
   exact this
 
-/-- A bound on the encoding of a list from a bound on the encodings of its entries. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
+/-- If every entry of a list encodes in at most `B` bits, the list of framed entries encodes in
+at most `2 * B + 1` bits per entry. -/
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
     (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
@@ -248,7 +250,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : Li
     nlinarith
 
 /-- A bound on the encoding of a vertex record with entries below `M`. -/
-private theorem length_encode_vrec_le (ρ : VRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
+theorem length_encode_vrec_le (ρ : VRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
     (h₃ : ρ.2.2.1 < M) (h₄ : ρ.2.2.2 < M) : (bitEncode ρ).length ≤ 7 * M + 3 := by
   have hs : ∀ a : ℕ, a < M → a.size ≤ M := fun a ha =>
     Nat.size_le.2 (ha.trans Nat.lt_two_pow_self)
@@ -417,15 +419,15 @@ private theorem check_complete {x : List Bool} {n K : ℕ} {es : List (ℕ × �
 /-! ### The check on raw bit strings -/
 
 /-- The GRAPH COLORING instance `(n, E, n)` read off raw `n` and `E`. -/
-private def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
+def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
 
-/-- Equal pairs, read on `delimit e ++ f`. -/
-private def pairEqRaw (e f : List Bool) : Bool :=
+/-- Compare the decoded natural numbers in the first frame and remaining bits of each string. -/
+def pairEqRaw (e f : List Bool) : Bool :=
   decide (decodeNat (firstFrame e) = decodeNat (firstFrame f)) &&
     decide (decodeNat (afterFrame e) = decodeNat (afterFrame f))
 
-/-- The edge `e` lies in the list `es`, read on `delimit es ++ e`. -/
-private def inListRaw (es e : List Bool) : Bool := anyF pairEqRaw e es
+/-- Test whether `es` is a sequence of frames with some payload matching `e` by `pairEqRaw`. -/
+def inListRaw (es e : List Bool) : Bool := anyF pairEqRaw e es
 
 /-- The vertex `v` is an endpoint of the edge `e`, read on `delimit v ++ e`. -/
 private def touchesRaw (v e : List Bool) : Bool :=
@@ -460,15 +462,15 @@ are equal, read on `delimit T ++ v`. -/
 private def leafOkRaw (T v : List Bool) : Bool :=
   anyF touchesRaw v T && allF leafRowRaw (delimit v ++ T) T
 
-/-- The vertices of two records increase, read on `delimit c ++ delimit ρ ++ σ`. -/
-private def keyLtRaw (_c ρ σ : List Bool) : Bool :=
+/-- Test strict increase of the first fields of two raw vertex records, ignoring the context. -/
+def keyLtRaw (_c ρ σ : List Bool) : Bool :=
   decide (decodeNat (firstFrame ρ) < decodeNat (firstFrame σ))
 
 /-- Two numbers increase, read on `delimit c ++ delimit a ++ b`. -/
-private def natLtRaw (_c a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
+def natLtRaw (_c a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
 
 /-- The raw record `(n, 0, 0, 0)` of a raw `n`, placed after the last record. -/
-private def sentinel (N : List Bool) : List Bool := delimit N ++ [false, false]
+def sentinel (N : List Bool) : List Bool := delimit N ++ [false, false]
 
 /-- The check on the raw fields `N`, `E`, `K` of an instance and `C₁`, `C₂`, `T`, `R`, `L` of a
 certificate. -/
@@ -494,7 +496,8 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
+/-- If `E` decodes to `es`, `gcInst N E` decodes to `(decodeNat N, es, decodeNat N)`. -/
+theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     (hE : bitDecode (α := List (ℕ × ℕ)) E = some es) :
     bitDecode (α := GraphColoring.GraphColoringInstance) (gcInst N E) =
       some (decodeNat N, es, decodeNat N) := by
@@ -502,7 +505,9 @@ private theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
     Option.bind_some, GraphColoring.Verification.Top.decode_nat, hE, Option.map_some]
 
-private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
+/-- The raw GRAPH COLORING check on `gcInst` agrees with the decoded check using as many
+colors as vertices. -/
+theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
     (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode E = some es)
     (hC : bitDecode C = some cs) :
     GraphColoring.Verification.gcCheck (gcInst N E) C =
@@ -511,7 +516,7 @@ private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × �
 
 /-- If `x` decodes to the list `as` and `s` decodes to `b`, then `x` with its first frame dropped,
 followed by the frame of `s`, decodes to `as.tail ++ [b]`. -/
-private theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : List α}
+theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : List α}
     {b : α} (hx : bitDecode (α := List α) x = some as) (hs : bitDecode (α := α) s = some b) :
     bitDecode (α := List α) (afterFrame x ++ delimit s) = some (as.tail ++ [b]) := by
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
@@ -529,7 +534,8 @@ private theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool
   | nil => exact List.Forall₂.cons hs List.Forall₂.nil
   | cons _ hrest => exact List.rel_append hrest (List.Forall₂.cons hs List.Forall₂.nil)
 
-private theorem decode_sentinel (N : List Bool) :
+/-- The sentinel decodes to a vertex record with the supplied key and three zero fields. -/
+theorem decode_sentinel (N : List Bool) :
     bitDecode (α := VRec) (sentinel N) = some (decodeNat N, 0, 0, 0) := by
   rw [sentinel, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
   rfl
@@ -548,7 +554,8 @@ private theorem frameLt_cons_nil {α : Type} [BitstringEncoding α] {x : List Bo
   have hl := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
   simp [frameLt, Cslib.Complexity.PolynomialEncoding.blocks_delimit, hb, hl]
 
-private theorem pairEqRaw_eq {e f : List Bool} {p q : ℕ × ℕ} (he : bitDecode e = some p)
+/-- When both inputs decode to pairs of naturals, `pairEqRaw` decides their equality. -/
+theorem pairEqRaw_eq {e f : List Bool} {p q : ℕ × ℕ} (he : bitDecode e = some p)
     (hf : bitDecode f = some q) : pairEqRaw e f = decide (p = q) := by
   obtain ⟨he₁, he₂⟩ := decode_pair_fields he
   obtain ⟨hf₁, hf₂⟩ := decode_pair_fields hf
@@ -573,13 +580,14 @@ private theorem belowRaw_eq {ρ σ : List Bool} {a b : VRec} (hρ : bitDecode ρ
   simp only [belowRaw, below, Option.some.inj hv, Option.some.inj hd, Option.some.inj hp,
     Option.some.inj hq, Option.some.inj hw, Option.some.inj hd']
 
-private theorem keyLtRaw_eq (c : List Bool) {ρ σ : List Bool} {a b : VRec}
+/-- The key comparison on raw records tests strict order of the decoded vertex numbers. -/
+theorem keyLtRaw_eq (c : List Bool) {ρ σ : List Bool} {a b : VRec}
     (hρ : bitDecode ρ = some a) (hσ : bitDecode σ = some b) :
     keyLtRaw c ρ σ = decide (a.1 < b.1) := by
   simp only [keyLtRaw, Option.some.inj (decode_pair_fields hρ).1,
     Option.some.inj (decode_pair_fields hσ).1]
 
-private theorem natLtRaw_eq (c : List Bool) {u v : List Bool} {a b : ℕ}
+theorem natLtRaw_eq (c : List Bool) {u v : List Bool} {a b : ℕ}
     (hu : bitDecode (α := ℕ) u = some a) (hv : bitDecode (α := ℕ) v = some b) :
     natLtRaw c u v = decide (a < b) := by
   simp only [natLtRaw, Option.some.inj hu, Option.some.inj hv]
