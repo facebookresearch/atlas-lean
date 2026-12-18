@@ -37,8 +37,8 @@ local notation "Gph" n:arg => (Fin n → Fin n → Bool)
 /-- **One adjacency-table query on a relabelled input.**
 For two labelled $n$-vertex graphs, a bit $b$ selects an input and a permutation shuffles both
 indices of its adjacency matrix. The verifier reads the proof bit at that matrix and accepts
-if it equals $b$. Permutations may be applied to arbitrary Boolean matrices, so the same test
-works for directed graphs and for undirected simple graphs.
+if it equals $b$. The definition accepts arbitrary Boolean matrices, so it applies to directed
+graphs and to adjacency matrices of undirected simple graphs.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 18.3(1), p. 354,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This implements the source's ideal
@@ -105,8 +105,8 @@ private def unrank : (n : ℕ) → Fin n.factorial ≃ Perm (Fin n)
 /-- **A bounded fair-bit version of the graph table query.**
 Read a selector bit and a binary permutation code of width $r=1+\lfloor\log_2(n!)\rfloor$.
 Codes less than $n!$ select permutations bijectively by factorial digits. Larger codes accept
-without a query. This preserves perfect completeness without unbounded rejection sampling;
-the one-trial soundness is not claimed to remain exactly one half.
+without reading the table; the completeness and soundness of three such trials are
+`three_trials`.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 18.3(1), p. 354,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source samples a uniform permutation.
