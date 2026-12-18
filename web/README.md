@@ -137,7 +137,8 @@ The old public site's addresses still lead somewhere: `roadmap/<path>.html` and 
 `/wiki/<path>` (looked up in the map's moved lists first), `dependencies/map/index.html#…` and `coverage/` open the
 Graph page with the same hash, as do the old explorer's `dependencies.html` and `dependencies/full.html`, its
 `dependencies/chapters/<id>.html` and `dependencies/scopes/<id>.html` open `/wiki/<id>` as `roadmap/<id>/index.html`
-does (the old site already sent them there), `mathlib/<module>.html` opens Mathlib's documentation of the module,
+does (the old site already sent them there), any of these with a result's `#node=<id>` opens `/wiki/<id>` the same
+way, `mathlib/<module>.html` opens Mathlib's documentation of the module,
 and `sources/…` opens the file on GitHub; `mathlib/index.html` opens Use ATLAS, or Mathlib's documentation in a build
 without it.
 `plugins/redirects` writes plain redirect pages for the entry points; `src/redirects.js` maps
