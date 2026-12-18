@@ -41,9 +41,9 @@ public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 public import Mathlib.GroupTheory.Abelianization.Defs
+public import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 import Mathlib.Tactic.Abel
@@ -582,6 +582,98 @@ private lemma pathSimplex_edge (σ : (S X) _⦋1⦌) : pathSimplex (edge σ) = �
   congr 1
   ext w
   simp [edge, stdPath]
+
+/- Path relations tested by functions on singular edges. -/
+
+section EdgeRelations
+
+variable {Z A : Type} [TopologicalSpace Z] [AddCommGroup A]
+
+/- The singular edge traced by a path, with its starting point at vertex zero. -/
+public noncomputable def _root_.Path.singularEdge {a b : Z} (p : Path a b) :
+    (TopCat.toSSet.obj (TopCat.of Z)) _⦋1⦌ := pathSimplex p
+
+/- The two faces of a path are its terminal and initial point, in that order. -/
+public lemma _root_.Path.singularEdge_faces {a b : Z} (p : Path a b) :
+    let T := TopCat.toSSet.obj (TopCat.of Z)
+    T.δ 0 p.singularEdge = TopCat.toSSetObj₀Equiv.symm b ∧
+      T.δ 1 p.singularEdge = TopCat.toSSetObj₀Equiv.symm a :=
+  ⟨δ_zero_pathSimplex p, δ_one_pathSimplex p⟩
+
+/- Tracing a path commutes with a continuous map of spaces. -/
+public lemma _root_.Path.singularEdge_map {Y : Type} [TopologicalSpace Y] (f : C(Z, Y))
+    {a b : Z} (p : Path a b) : (p.map f.continuous).singularEdge =
+      (TopCat.toSSet.map (TopCat.ofHom f)).app _ p.singularEdge := by rfl
+
+/- Every singular edge is traced by some path with its actual endpoints. -/
+public lemma _root_.Path.exists_singularEdge (s : (TopCat.toSSet.obj (TopCat.of Z)) _⦋1⦌) :
+    ∃ (a b : Z) (p : Path a b), p.singularEdge = s := ⟨_, _, edge s, pathSimplex_edge s⟩
+
+/- A function on singular edges satisfying the triangle identity sends concatenation to
+addition and respects homotopy relative to the endpoints. -/
+public theorem _root_.Path.singularEdge_relations
+    (f : (TopCat.toSSet.obj (TopCat.of Z)) _⦋1⦌ → A)
+    (h : ∀ s : (TopCat.toSSet.obj (TopCat.of Z)) _⦋2⦌,
+      let T := TopCat.toSSet.obj (TopCat.of Z)
+      f (T.δ 0 s) - f (T.δ 1 s) + f (T.δ 2 s) = 0) :
+    (∀ {a b c : Z} (p : Path a b) (q : Path b c),
+      f (p.trans q).singularEdge = f p.singularEdge + f q.singularEdge) ∧
+    (∀ {a b : Z} {p q : Path a b}, p.Homotopic q → f p.singularEdge = f q.singularEdge) := by
+  let F := descGen f
+  have kills : F.comp ((K Z).d 2 1).hom = 0 := by
+    apply hom_ext_gen
+    intro s
+    simpa [F, d_gen_two, descGen_gen] using h s
+  have vanish {z : (K Z).X 1} (hz : z ∈ B Z) : F z = 0 := by
+    obtain ⟨t, rfl⟩ := hz
+    exact DFunLike.congr_fun kills t
+  constructor
+  · intro a b c p q
+    have e := vanish (trans_mem p q)
+    symm
+    simpa only [F, map_sub, map_add, descGen_gen, sub_eq_zero, Path.singularEdge] using e
+  · intro a b p q h'
+    have e := vanish (homotopic_mem h')
+    simpa only [F, map_sub, descGen_gen, sub_eq_zero, Path.singularEdge] using e
+
+/- Paths with common endpoints trace equal singular edges only if they coincide. -/
+public lemma _root_.Path.singularEdge_injective {a b : Z} :
+    Function.Injective (Path.singularEdge (a := a) (b := b)) := by
+  intro p q h
+  have e := congrArg toMap₁ h
+  change toMap₁ (ofMap₁ _) = toMap₁ (ofMap₁ _) at e
+  rw [toMap₁_ofMap₁, toMap₁_ofMap₁] at e
+  ext t
+  have et := ContinuousMap.congr_fun e (StdSimplex.homeomorphI.symm t)
+  simpa using et
+
+/- The three ordered sides of a singular triangle are represented by paths: the
+$01$-side followed by the $12$-side is endpoint-homotopic to the $02$-side. -/
+public lemma _root_.Path.singularTriangle (s : (TopCat.toSSet.obj (TopCat.of Z)) _⦋2⦌) :
+    let T := TopCat.toSSet.obj (TopCat.of Z)
+    ∃ (a b c : Z) (p : Path a b) (q : Path b c) (r : Path a c),
+      p.singularEdge = T.δ 2 s ∧ q.singularEdge = T.δ 0 s ∧ r.singularEdge = T.δ 1 s ∧
+      (p.trans q).Homotopic r := by
+  let f := toMap₂ s
+  let a : StdSimplex ℝ (Fin 3) := StdSimplex.single 0
+  let b : StdSimplex ℝ (Fin 3) := StdSimplex.single 1
+  let c : StdSimplex ℝ (Fin 3) := StdSimplex.single 2
+  let p : Path a b := (stdPath.map (face 2).continuous).cast (by rw [face_single]; rfl)
+    (by rw [face_single]; rfl)
+  let q : Path b c := (stdPath.map (face 0).continuous).cast (by rw [face_single]; rfl)
+    (by rw [face_single]; rfl)
+  let r : Path a c := (stdPath.map (face 1).continuous).cast (by rw [face_single]; rfl)
+    (by rw [face_single]; rfl)
+  have := simplyConnected_stdSimplex
+  have es : ofMap₂ (toMap₂ s) = s := (TopCat.toSSetObjEquiv _ _).symm_apply_apply s
+  refine ⟨f a, f b, f c, p.map f.continuous, q.map f.continuous, r.map f.continuous, ?_, ?_, ?_, ?_⟩
+  all_goals try
+    change ofMap₁ _ = _
+    conv_rhs => rw [← es, δ_ofMap₂]
+    congr 1; ext w; simp [p, q, r, stdPath, f]
+  · rw [← Path.map_trans]; exact (SimplyConnectedSpace.paths_homotopic _ _).map f
+
+end EdgeRelations
 
 private lemma symm_trans_cancel {a b c : X} (γ : Path.Homotopic.Quotient a b)
     (δ : Path.Homotopic.Quotient b c) : γ.symm.trans (γ.trans δ) = δ := by
