@@ -32,7 +32,8 @@ spectrum, including at equilibria on extinction hyperplanes. The discriminant co
 
 * [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
   *Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
-  (§2 and §3, Proposition 1)][christodoulidi2026lotka] (not read; unverified)
+  (§2, (4)–(8); §3, proof of Proposition 1,
+  (9)–(10))][christodoulidi2026lotka] (not read; unverified)
 -/
 
 @[expose] public noncomputable section
@@ -54,12 +55,13 @@ def growth (r x : State) (i : Fin 4) : ℝ := (∑ j, interaction i j * x j) + r
 /-- The normalized vector field, with intrinsic rates `r`. -/
 def field (r x : State) : State := x * growth r x
 
-/-- Rescaling each population by its interaction weight conjugates the weighted system to
-`field`. The identity holds even for zero weights; positive weights give an invertible scaling. -/
+/-- Multiplication by the interaction weights takes the weighted vector field to `field` at
+the rescaled state, even for zero weights. This identity is derived here by associativity. -/
 theorem rescale (a r x : State) : a * (x * growth r (a * x)) = field r (a * x) := by
   rw [field, mul_assoc]
 
-/-- A species absent at `s` stays absent along a solution of the weighted system on `[s,t]`. -/
+/-- A species absent at `s` stays absent along a solution of the weighted system on `[s,t]`.
+This invariance is derived here from Grönwall's inequality. -/
 theorem extinction {a r : State} {x : ℝ → State} {s t : ℝ} {i : Fin 4} (hst : s ≤ t)
     (hx : ∀ u ∈ Set.Icc s t, HasDerivAt x (x u * growth r (a * x u)) u)
     (hi : x s i = 0) : x t i = 0 := by
@@ -185,7 +187,12 @@ private theorem unique_elliptic {r x : State} (h : Elliptic r x) : x = -k r := b
   funext i
   fin_cases i <;> simp [k] <;> linarith
 
-/-- At the candidate equilibrium the characteristic determinant is an even quartic. -/
+/-- At `-k r` the characteristic determinant is `z⁴ + αz² + β`, where `α` is the sum of
+pair products of the entries of `k r` and `β` is their product.
+
+Source: [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
+*Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
+(§3, proof of Proposition 1, (9))][christodoulidi2026lotka] (not read; unverified) -/
 theorem characteristic_eq (r : State) (z : ℂ) :
     characteristic r (-k r) z = z ^ 4 + alpha (k r) * z ^ 2 + beta (k r) := by
   unfold characteristic
@@ -280,12 +287,19 @@ log-canonical tensor is Poisson, and bracketing each coordinate with `energy r` 
 normalized vector field on the open positive orthant. For arbitrary real rates, `-k r` is an
 equilibrium. An equilibrium anywhere in real state space is elliptic exactly when it is this
 point and the pair sum and product are positive with nonnegative discriminant. In the elliptic
-case strict discriminant gives simple roots (nonvanishing derivative). The point is in the
+case a positive discriminant gives simple roots (nonvanishing derivative). The point is in the
 open positive orthant iff every entry of `k r` is negative, and is then elliptic.
+
+The source credit covers the model, bracket and Hamiltonian in §2 and the equilibrium and
+characteristic polynomial in §3. The equivalence for arbitrary signs is derived here and
+corrects Proposition 1: positivity of `α` and `β` alone does not suffice when the entries of
+`k r` have mixed signs. The additional condition `4β ≤ α²` and the simple-root conclusion
+for `4β < α²` both follow here from the quartic.
 
 Source: [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
 *Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
-(§2 and §3, Proposition 1)][christodoulidi2026lotka] (not read; unverified) -/
+(§2, (4)–(8); §3, proof of Proposition 1,
+(9)–(10))][christodoulidi2026lotka] (not read; unverified) -/
 theorem hamiltonian_elliptic (r : State) :
     IsPoisson 4 tensor ∧
     (∀ x : State, (∀ i, 0 < x i) → ∀ i,
