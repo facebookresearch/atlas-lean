@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Finset.NatDivisors
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.FieldSimp
@@ -32,14 +33,8 @@ open Finset
 $\tau(mn)\le\tau(m)\tau(n)$, with $\tau(0)=0$. -/
 public theorem card_divisors_mul_le (m n : ℕ) :
     (m * n).divisors.card ≤ m.divisors.card * n.divisors.card := by
-  have h : (m * n).divisors ⊆ (m.divisors ×ˢ n.divisors).image (fun p => p.1 * p.2) := by
-    intro d hd
-    obtain ⟨hdvd, hne⟩ := Nat.mem_divisors.mp hd
-    obtain ⟨x, y, hx, hy, he⟩ := Nat.dvd_mul.mp hdvd
-    exact mem_image.mpr ⟨(x, y), mem_product.mpr
-      ⟨Nat.mem_divisors.mpr ⟨hx, left_ne_zero_of_mul hne⟩,
-        Nat.mem_divisors.mpr ⟨hy, right_ne_zero_of_mul hne⟩⟩, he⟩
-  exact (Finset.card_le_card h).trans (Finset.card_image_le.trans (card_product _ _).le)
+  rw [Nat.divisors_mul]
+  exact Finset.card_mul_le
 
 private noncomputable def term (r n : ℕ) : ℝ := (n.divisors.card : ℝ) ^ r / n
 

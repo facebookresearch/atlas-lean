@@ -19,8 +19,8 @@ import Mathlib.Tactic.Ring
 
 For a polynomial of length $M$ twisting a fourth moment of length $K$,
 the ordinary mean square suffices if $MK^2\le U$, and the trivial pointwise
-bound on the twist suffices if $K^2\le U\le M^2$. Neither argument gives the
-full Watt estimate for $M^2<U<MK^2$.
+bound on the twist suffices if $K^2\le U\le M^2$. In the latter range we
+bound the twist uniformly and integrate the fourth power of the second factor.
 -/
 
 noncomputable section
@@ -29,9 +29,10 @@ namespace MetaMathlibExt.DirichletPolynomial
 
 open Finset MeasureTheory
 
-/-- **Divisor control of coefficients.** For $1\le n\le N$, the complex coefficients
-satisfy $n|c_n|^2\le C\tau(n)^r$, where $\tau(n)$ counts positive divisors.
-The $n^{-1/2}$ weight of the critical line is included in $c_n$. -/
+/-- **Divisor control of coefficients.** For nonnegative integers $N,r$ and a real
+constant $C$, the complex coefficients $c_n$ satisfy $n|c_n|^2\le C\tau(n)^r$ for
+$1\le n\le N$, where $\tau(n)$ counts positive divisors. The condition is vacuous at
+$N=0$. -/
 @[expose] public def Controlled (N r : ℕ) (C : ℝ) (c : ℕ → ℂ) : Prop :=
   ∀ n ∈ Icc 1 N, (n : ℝ) * ‖c n‖ ^ 2 ≤ C * n.divisors.card ^ r
 
@@ -172,10 +173,12 @@ private theorem small_square {N r : ℕ} {C U : ℝ} {c : ℕ → ℂ}
       5 * C * U * (1 + Real.log U) ^ (2 ^ r + 1 : ℕ) :=
   small_square_on hC hc hn hNU ((Nat.cast_nonneg N).trans hNU) le_rfl
 
-/-- **Twisted fourth moment with a product-length majorant.** Suppose $M,K\ge1$,
-$0\le U\le V$, $MK^2\le V$, and the two coefficient sequences satisfy
-$m|c_m|^2\le C\tau(m)^r$ and $k|d_k|^2\le D\tau(k)^s$ for nonnegative $C,D$.
-Then the mixed moment on $[U/2,U]$ is at most $5CD^2V(1+\log V)^{2^{r+2s+4}+1}$. -/
+/-- **Twisted fourth moment with a product-length majorant.** Let $M,K$ be positive
+integers, $r,s$ nonnegative integers and $C,D,U,V$ nonnegative reals with $U\le V$ and
+$MK^2\le V$. Let $A(t)=\sum_{m=1}^M c_m m^{-it}$ and $B(t)=\sum_{k=1}^K d_k k^{-it}$.
+Suppose the complex coefficients satisfy $m|c_m|^2\le C\tau(m)^r$ for $1\le m\le M$
+and $k|d_k|^2\le D\tau(k)^s$ for $1\le k\le K$, where $\tau$ counts positive divisors.
+Then $\int_{U/2}^U |A(t)|^2|B(t)|^4\,dt\le 5CD^2V(1+\log V)^{2^{r+2s+4}+1}$. -/
 public theorem twisted_fourth_of_length_le {M K r s : ℕ} {C D U V : ℝ} {c d : ℕ → ℂ}
     (hm : 1 ≤ M) (hk : 1 ≤ K) (hprod : (M : ℝ) * K ^ 2 ≤ V) (hU₀ : 0 ≤ U) (hUV : U ≤ V)
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hc : Controlled M r C c) (hd : Controlled K s D d) :
@@ -191,11 +194,12 @@ public theorem twisted_fourth_of_length_le {M K r s : ℕ} {C D U V : ℝ} {c d 
     show 5 * (C * (D * D)) = 5 * C * D ^ 2 by ring] at h
   simpa only [← pow_add] using h
 
-/-- **Twisted fourth moment for short products.** Let $M,K\ge1$, $MK^2\le U$, and
-$C,D\ge0$. Suppose $m|c_m|^2\le C\tau(m)^r$ and $k|d_k|^2\le D\tau(k)^s$ for the
-coefficients of the two Dirichlet polynomials, with $\tau$ the divisor count. Their
-mixed moment of orders two and four on $[U/2,U]$ is at most
-$5CD^2 U(1+\log U)^{2^{r+2s+4}+1}$. -/
+/-- **Twisted fourth moment for short products.** Let $M,K$ be positive integers,
+$r,s$ nonnegative integers and $C,D,U$ nonnegative reals with $MK^2\le U$.
+Let $A(t)=\sum_{m=1}^M c_m m^{-it}$ and $B(t)=\sum_{k=1}^K d_k k^{-it}$.
+Suppose the complex coefficients satisfy $m|c_m|^2\le C\tau(m)^r$ for $1\le m\le M$
+and $k|d_k|^2\le D\tau(k)^s$ for $1\le k\le K$, where $\tau$ counts positive divisors.
+Then $\int_{U/2}^U |A(t)|^2|B(t)|^4\,dt\le 5CD^2U(1+\log U)^{2^{r+2s+4}+1}$. -/
 public theorem twisted_fourth_short {M K r s : ℕ} {C D U : ℝ} {c d : ℕ → ℂ}
     (hm : 1 ≤ M) (hk : 1 ≤ K) (hprod : (M : ℝ) * K ^ 2 ≤ U)
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hc : Controlled M r C c) (hd : Controlled K s D d) :
@@ -218,13 +222,16 @@ private theorem pointwise {N r : ℕ} {C : ℝ} {c : ℕ → ℂ} (hC : 0 ≤ C)
   apply le_trans _ (mul_le_mul_of_nonneg_left (energy hC hc) (Nat.cast_nonneg N))
   simpa using hh
 
-/-- **Twisted fourth moment with a long twist.** Suppose $M,K\ge1$ and
-$K^2\le U\le M^2$. With the same divisor bounds $m|c_m|^2\le C\tau(m)^r$ and
-$k|d_k|^2\le D\tau(k)^s$, for nonnegative $C,D$, the mixed moment on $[U/2,U]$
-is at most $5CD^2 M^2\sqrt U (1+\log M)^{2^r}(1+\log U)^{2^{2s+2}+1}$.
-The estimate follows by putting the first factor outside the integral, as in
-Baker, Harman and Pintz, *The difference between consecutive primes, II*
-(2001), §2, proof of Lemma 2, p. 536. -/
+/-- **Twisted fourth moment with a long twist.** Let $M,K$ be positive integers,
+$r,s$ nonnegative integers and $C,D,U$ nonnegative reals with $K^2\le U\le M^2$.
+Let $A(t)=\sum_{m=1}^M c_m m^{-it}$ and $B(t)=\sum_{k=1}^K d_k k^{-it}$.
+Suppose the complex coefficients satisfy $m|c_m|^2\le C\tau(m)^r$ for $1\le m\le M$
+and $k|d_k|^2\le D\tau(k)^s$ for $1\le k\le K$, where $\tau$ counts positive divisors.
+Then $\int_{U/2}^U |A(t)|^2|B(t)|^4\,dt\le
+5CD^2 M^2\sqrt U (1+\log M)^{2^r}(1+\log U)^{2^{2s+2}+1}$.
+
+Source: [Baker, Harman and Pintz, *The difference between consecutive primes, II*
+(§2, proof of Lemma 2, p. 536)][baker2001difference]. -/
 public theorem twisted_fourth_long_twist {M K r s : ℕ} {C D U : ℝ} {c d : ℕ → ℂ}
     (hm : 1 ≤ M) (hk : 1 ≤ K) (hK : (K : ℝ) ^ 2 ≤ U) (hM : U ≤ (M : ℝ) ^ 2)
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hc : Controlled M r C c) (hd : Controlled K s D d) :

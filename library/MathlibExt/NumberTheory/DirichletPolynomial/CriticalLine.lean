@@ -77,10 +77,10 @@ private theorem eventually_absorb (q : ℕ) {ε : ℝ} (hε : 0 < ε) :
 
 /-- **Short-product critical-line moment.** Fix a natural number $r$ and $\varepsilon>0$.
 For all sufficiently large real $U$ and all positive integers $M,K$ with $MK^2\le U$,
-let $A(t)=\sum_{m\le M}a_m m^{-1/2-it}$ have coefficients bounded by
-$\tau(m)^r$, where $\tau$ counts positive divisors, and let
-$B(t)=\sum_{k\le K}b_k k^{-1/2-it}$ have coefficients bounded by one. Then
-$\int_{U/2}^U |A(t)|^2|B(t)|^4\,dt\le U^{1+\varepsilon}$. Both sums start at one. -/
+let $A(t)=\sum_{m=1}^M a_m m^{-1/2-it}$ and $B(t)=\sum_{k=1}^K b_k k^{-1/2-it}$.
+Suppose the complex coefficients satisfy $|a_m|\le\tau(m)^r$ for $1\le m\le M$ and
+$|b_k|\le1$ for $1\le k\le K$, where $\tau$ counts positive divisors. Then
+$\int_{U/2}^U |A(t)|^2|B(t)|^4\,dt\le U^{1+\varepsilon}$. -/
 public theorem eventually_critical_short (r : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ U : ℝ in atTop, ∀ (M K : ℕ) (a b : ℕ → ℂ), 1 ≤ M → 1 ≤ K →
       (M : ℝ) * K ^ 2 ≤ U → (∀ m ∈ Icc 1 M, ‖a m‖ ≤ (m.divisors.card : ℝ) ^ r) →
@@ -101,13 +101,14 @@ public theorem eventually_critical_short (r : ℕ) {ε : ℝ} (hε : 0 < ε) :
 
 /-- **Long-twist critical-line moment.** Fix a natural number $r$ and $\varepsilon>0$.
 For all sufficiently large real $U$ and positive integers $M,K$ with $K^2\le U\le M^2$
-and $M\le U$, let $A(t)=\sum_{m=1}^M a_m m^{-1/2-it}$ have coefficients bounded by
-$\tau(m)^r$, where $\tau$ counts divisors, and $B(t)=\sum_{k=1}^K b_k k^{-1/2-it}$ have
-coefficients bounded by one. Then the mixed moment on $[U/2,U]$ is at most
-$M^2\sqrt{U}\,U^{\varepsilon}$.
+and $M\le U$, let $A(t)=\sum_{m=1}^M a_m m^{-1/2-it}$ and
+$B(t)=\sum_{k=1}^K b_k k^{-1/2-it}$. Suppose the complex coefficients satisfy
+$|a_m|\le\tau(m)^r$ for $1\le m\le M$ and $|b_k|\le1$ for $1\le k\le K$, where
+$\tau$ counts positive divisors. Then
+$\int_{U/2}^U |A(t)|^2|B(t)|^4\,dt\le M^2\sqrt{U}\,U^{\varepsilon}$.
 
-This is the long-twist argument of Baker, Harman and Pintz, *The difference between
-consecutive primes, II* (2001), §2, proof of Lemma 2, p. 536. -/
+Source: [Baker, Harman and Pintz, *The difference between consecutive primes, II*
+(§2, proof of Lemma 2, p. 536)][baker2001difference]. -/
 public theorem eventually_critical_long_twist (r : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ U : ℝ in atTop, ∀ (M K : ℕ) (a b : ℕ → ℂ), 1 ≤ M → 1 ≤ K →
       (K : ℝ) ^ 2 ≤ U → U ≤ (M : ℝ) ^ 2 → (M : ℝ) ≤ U →
@@ -167,13 +168,12 @@ private theorem eventually_log_scale (q : ℕ) {ε : ℝ} (hε : 0 < ε) :
     _ ≤ _ := hu
 
 /-- **A product-length range for the twisted fourth moment.** Fix a natural number $r$
-and $\varepsilon>0$. For all sufficiently large $U$, put $V=U+M^2\sqrt U$ and take
-positive integers $M,K$ with $M\le U$ and $MK^2\le V$. Let
-$A(t)=\sum_{m=1}^M a_m m^{-1/2-it}$ and $B(t)=\sum_{k=1}^K b_k k^{-1/2-it}$, where
-$|a_m|\le \tau(m)^r$ and $|b_k|\le 1+\log U$, and $\tau$ counts divisors. Then
-$\int_{U/2}^U |A(t)|^2 |B(t)|^4\,dt\le V U^\varepsilon$.
-This includes the logarithmically weighted zeta factor when $K\le U$ but does not
-cover all the lengths of the full twisted fourth-moment estimate. -/
+and $\varepsilon>0$. For all sufficiently large real $U$ and all positive integers $M,K$,
+put $V=U+M^2\sqrt U$. Suppose $M\le U$ and $MK^2\le V$. Let
+$A(t)=\sum_{m=1}^M a_m m^{-1/2-it}$ and $B(t)=\sum_{k=1}^K b_k k^{-1/2-it}$.
+Suppose the complex coefficients satisfy $|a_m|\le\tau(m)^r$ for $1\le m\le M$ and
+$|b_k|\le 1+\log U$ for $1\le k\le K$, where $\tau$ counts positive divisors. Then
+$\int_{U/2}^U |A(t)|^2 |B(t)|^4\,dt\le V U^\varepsilon$. -/
 public theorem eventually_critical_product_bound (r : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ U : ℝ in atTop, ∀ (M K : ℕ) (a b : ℕ → ℂ), 1 ≤ M → 1 ≤ K → (M : ℝ) ≤ U →
       (M : ℝ) * K ^ 2 ≤ U + (M : ℝ) ^ 2 * Real.sqrt U →
