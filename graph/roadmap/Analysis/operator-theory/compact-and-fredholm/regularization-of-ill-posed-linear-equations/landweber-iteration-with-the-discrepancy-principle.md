@@ -28,7 +28,7 @@ For $1 \le k \le k(\delta)-1$, the residual $r_k$ after the step satisfies $\|r_
 
 A good expansion supplies the operator-theoretic prerequisites for residual convergence and exact-data convergence in the general bounded case, rather than relying only on the compact spectral theorem linked below. It separates the residual monotonicity and convergence argument (Jin, slides 26–27), the error monotonicity for $k < k(\delta)$ (slides 28–29), and the two-case consistency proof (slides 30–32), with each result's hypotheses stated before it is used.
 
-- Prove that if $A \colon X \to Y$ is an injective bounded linear operator between real Hilbert spaces with $\|A\| \le 1$, then the exact-data Landweber iterates $R_k y^\dagger = \sum_{j=0}^{k-1} (I - A^* A)^j A^* y^\dagger$ converge to $x^\dagger$ as $k \to \infty$ for every $y^\dagger = A x^\dagger$ (stated without proof in Jin 2024, *Computational Inverse Problems*, Lecture 6, slide 32).
+- Prove that if $A \colon X \to Y$ is an injective [bounded linear operator](../../bounded-operators/bounded-linear-operator.md) between real [Hilbert spaces](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) with $\|A\| \le 1$, then the exact-data Landweber iterates $R_k y^\dagger = \sum_{j=0}^{k-1} (I - A^* A)^j A^* y^\dagger$ converge to $x^\dagger$ as $k \to \infty$ for every $y^\dagger = A x^\dagger$ (stated without proof in Jin 2024, *Computational Inverse Problems*, Lecture 6, slide 32).
 - Prove that for a bounded linear operator $A \colon X \to Y$ between real Hilbert spaces with $\|A\| \le 1$ and every integer $k \ge 0$, $\|(I - A A^*)^k A A^*\| \le (k + 1)^{-1}$ (Jin 2024, *Computational Inverse Problems*, Lecture 6, slide 22).
 - Prove that for a bounded linear operator $A \colon X \to Y$ between real Hilbert spaces with $\|A\| \le 1$ and every integer $k \ge 0$, the linear reconstruction operator $R_k = \sum_{j=0}^{k-1} (I - A^* A)^j A^*$ satisfies $\|R_k\| \le \sqrt{k}$ (Jin 2024, *Computational Inverse Problems*, Lecture 6, slide 23).
 
@@ -42,6 +42,8 @@ A good expansion supplies the operator-theoretic prerequisites for residual conv
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md), which gives the spectral step when $A$ is compact; the general bounded case requires the operator-convergence prerequisites described under Expansion.
 - [Residual monotonicity and convergence of Landweber iteration](landweber-residual-monotonicity-and-convergence.md)
 - [Error monotonicity inequality for Landweber iteration before discrepancy stopping](landweber-error-monotonicity.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
 ## Sources
 
