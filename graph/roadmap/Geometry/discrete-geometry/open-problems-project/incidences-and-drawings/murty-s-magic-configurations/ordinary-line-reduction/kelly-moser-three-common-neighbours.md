@@ -8,8 +8,8 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 
 ## Expansion
 
-Link the noncollinearity and separation steps in Theorem 3.4. Its proof first notes that three points with a common neighbour cannot be collinear.
+Link the noncollinearity and separation steps in Theorem 3.4 (not read; unverified). Its proof first notes that three points with a common neighbour cannot be collinear.
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (p. 211) and Theorem 3.4 (p. 213).
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (p. 211) and Theorem 3.4 (p. 213) (not read; unverified).
