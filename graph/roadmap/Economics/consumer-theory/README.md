@@ -7,6 +7,7 @@ The consumer's problem and its duality: budget sets, Marshallian demand and its 
 - [Compensating variation](compensating-variation/README.md)
 - [Duality of expenditure and indirect utility](duality-of-expenditure-and-indirect-utility/README.md)
 - [Expenditure function](expenditure-function/README.md)
+- [Integrability and aggregation](integrability-and-aggregation/README.md)
 - [Local nonsatiation and budget exhaustion](local-nonsatiation-and-budget-exhaustion/README.md)
 - [Marshallian demand](marshallian-demand/README.md)
 - [Perfect-complements (Leontief) demand](perfect-complements-leontief-demand/README.md)
