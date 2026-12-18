@@ -16,19 +16,23 @@ The theorem supplies witnesses: for distinct $x,y\in X$, put $w_0=y$ and $w_{i+1
 
 ## Depends on
 
+
 - [Field](../../../rings-and-fields/field.md) gives the commutative scalar field $k$; commutativity is not assumed for $E$.
 - As a [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md) over $k$, $R$ has one basis element for each finite word in $X$, with the empty word representing $1$.
 - [Subring containing the identity](../../../rings-and-fields/subring-with-identity.md) gives the closure used to form $E_{j+1}$, before inverses of new nonzero elements become available at the following stage.
+- [Inversion stages inside a division ring](inversion-stages.md)
 
 ## Proof depends on
+
 
 - Reutenauer’s bound for inverse entries of generic matrices (Theorem 4.1 as recalled), applied through Corollary 4.2, provides elements of prescribed finite height over a countably generated free algebra.
 - In the proof of Theorem 4.5 the commutator embedding realizes $R$ as a differential polynomial ring $S[x;\delta]$ over that free subalgebra $S$, with Lemma 4.4 extending $\delta$ to its universal skew field of fractions (the bracket is the associative commutator, as in [Of nonunital associative ring bracket](../../../nonassociative-algebras/nonunital-commutator-lie-algebras/of-nonunital-associative-ring-bracket.md)).
 - Proposition 3.4(ii)–(iii) preserves the heights from the coefficient skew field for this differential extension, so adjoining $x$ in this construction does not reduce the unbounded heights to a bounded family.
+- [Differential polynomial extension preserves coefficient inversion heights](differential-extension-preserves-height.md)
 
 ## Expansion
 
-Construct the rings $E_j$ inside the specified free field, then transfer the lower bounds for inverse-matrix entries through the height-preserving embedding in the proof.
+Establish the generic inverse-entry height bound over the countably generated coefficient algebra using Reutenauer’s Theorem 4.1 and the finite-subalgebra reduction in Lemma 3.2 and Corollary 4.2. For the commutator construction in Theorem 4.5, construct the shift derivation on the coefficient algebra $S$ and extend it to its universal skew field of fractions $F$ using Lemma 4.4. Establish that the iterated-commutator substitution embeds $S$ into $R$, extends to an embedding $F\hookrightarrow E$, and identifies $R$ with $S[x;\delta]$ and the specified free field $E$ with $F(x;\delta)$; the source invokes Cohn for these identifications. Check that the displayed commutator matrix is the image of a generic matrix over $S$. Then apply differential height preservation to its inverse entries in the stages $E_j$ of the canonical embedding, and use the resulting heights for all matrix sizes to rule out stabilization at any finite stage.
 
 ## Sources
 
