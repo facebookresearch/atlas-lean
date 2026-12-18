@@ -17,7 +17,7 @@ Both the value and the gradient of the variation appear before any trace conditi
 ## Proof depends on
 
 - [Stokes’ theorem for a smooth manifold with boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply Stokes first to $\sum_{ij}u_{ij}\eta_j$ as a flux in index $i$ (sum over $j$ for each $i$), then to $\eta\nabla\Delta u$. Their signs reverse on passing to the inward normal.
-- [Symmetry of the Hessian](../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-symmetric.md)
+- [Symmetry of the Hessian](../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix-symmetric.md)
 
 ## Sources
 
