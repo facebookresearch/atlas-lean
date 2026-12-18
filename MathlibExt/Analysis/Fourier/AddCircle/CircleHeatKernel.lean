@@ -40,6 +40,11 @@ tend to $0$, the definition gives $0$. The angle lives in `AddCircle (2 * π)`, 
 function on the circle, and its $2\pi$-periodicity as a function of a real angle holds by
 construction.
 
+The kernel is Mathlib's Jacobi theta function after a change of variables: at a real angle
+$\theta$ and for every real $t$, $H_t(\theta)$ equals `jacobiTheta₂ (θ / (2 * π)) (I * t / π)`,
+term by term, as the test module proves; Mathlib's `summable_jacobiTheta₂_term_iff` gives the
+summability of the same terms exactly when $t > 0$. The definition keeps the page's form.
+
 ## References
 
 * [J. Kinnunen, *Partial Differential Equations* (§2.12, pp. 47–51)][kinnunen2025pde]
@@ -55,7 +60,10 @@ namespace MathlibExt.Analysis.Fourier
 /-- **Heat kernel on the circle.** For a real number $t$ and a point $\theta$ of the circle
 $\mathbb{R}/2\pi\mathbb{Z}$, the heat kernel on the circle is
 
-$$H_t(\theta) = \sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta}.$$
+$$H_t(\theta) = \sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta},$$
+
+where the sum is read as $0$ when the series does not converge, which happens exactly when
+$t \le 0$.
 
 Source: introduced here, for the heat kernel of [J. Kinnunen, *Partial Differential Equations*
 (§2.12, p. 51)][kinnunen2025pde], which is defined there for $t > 0$ and $-\pi \le \theta < \pi$. -/
@@ -78,7 +86,10 @@ theorem summable_circleHeatKernel {t : ℝ} (ht : 0 < t) (θ : T) :
 /-- **The heat kernel on the circle at a real angle.** For a real number $t$ and a real angle
 $\theta$, read on the circle $\mathbb{R}/2\pi\mathbb{Z}$,
 
-$$H_t(\theta) = \sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta}.$$
+$$H_t(\theta) = \sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta},$$
+
+where, on both sides, the sum is read as $0$ when the series does not converge, that is, when
+$t \le 0$.
 
 Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde], which
 defines the heat kernel by this series for $t > 0$ and $-\pi \le \theta < \pi$. -/
