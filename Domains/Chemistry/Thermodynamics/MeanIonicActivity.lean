@@ -53,7 +53,8 @@ $x^t = |x|^t\cos(\pi t)$ for $x < 0$), and $1/\nu$ and $x/0$ are read as $0$ whe
 is $0$. Each result states the hypotheses it uses. The source writes the ions' chemical potentials
 and the solute activity with pressure factors; the last two results are at the standard pressure,
 where these factors are one. In a solution of several electrolytes that share an ion, $m_+$ and
-$m_-$ are the molalities of the ions actually present, not $\nu_+m_B$ and $\nu_-m_B$.
+$m_-$ are the molalities of the ions actually present, which need not be $\nu_+m_B$ and $\nu_-m_B$
+for the molality $m_B$ of one of the solutes.
 
 ## References
 
@@ -73,9 +74,9 @@ of the anion. The mean ionic activity coefficient is
 $\gamma_\pm = (\gamma_+^{\nu_+}\gamma_-^{\nu_-})^{1/\nu}$.
 
 The definition takes any natural numbers $\nu_+, \nu_-$ and any real numbers $\gamma_+, \gamma_-$.
-The powers $\gamma_+^{\nu_+}$ and $\gamma_-^{\nu_-}$ have natural exponents; the power with
-exponent $1/\nu$ is the real power, with $1/\nu$ read as $0$ when $\nu = 0$, $x^0 = 1$, $0^t = 0$
-for $t \ne 0$, $x^t = e^{t\ln x}$ for $x > 0$ and $x^t = |x|^t\cos(\pi t)$ for $x < 0$.
+Every power takes $x^0 = 1$, so $0^0 = 1$; the power with exponent $1/\nu$ is the real power, with
+$1/\nu$ read as $0$ when $\nu = 0$, $0^t = 0$ for $t \ne 0$, $x^t = e^{t\ln x}$ for $x > 0$ and
+$x^t = |x|^t\cos(\pi t)$ for $x < 0$.
 
 Source: [H. DeVoe, *Thermodynamics and Chemistry*
 (§10.3, Eqs. 10.3.7–10.3.8)][devoe2022thermochem], which defines it for the numbers $\nu_+$ and
@@ -88,10 +89,10 @@ anions per formula unit, with $\nu = \nu_+ + \nu_-$, and let $m_+$ and $m_-$ be 
 the cation and of the anion actually present in the solution. The mean ionic molality is
 $m_\pm = (m_+^{\nu_+}m_-^{\nu_-})^{1/\nu}$.
 
-The definition takes any natural numbers $\nu_+, \nu_-$ and any real numbers $m_+, m_-$. The
-powers $m_+^{\nu_+}$ and $m_-^{\nu_-}$ have natural exponents; the power with exponent $1/\nu$ is
-the real power, with $1/\nu$ read as $0$ when $\nu = 0$, $x^0 = 1$, $0^t = 0$ for $t \ne 0$,
-$x^t = e^{t\ln x}$ for $x > 0$ and $x^t = |x|^t\cos(\pi t)$ for $x < 0$.
+The definition takes any natural numbers $\nu_+, \nu_-$ and any real numbers $m_+, m_-$. Every
+power takes $x^0 = 1$, so $0^0 = 1$; the power with exponent $1/\nu$ is the real power, with
+$1/\nu$ read as $0$ when $\nu = 0$, $0^t = 0$ for $t \ne 0$, $x^t = e^{t\ln x}$ for $x > 0$ and
+$x^t = |x|^t\cos(\pi t)$ for $x < 0$.
 
 Source: introduced here; [H. DeVoe, *Thermodynamics and Chemistry*
 (§10.3, Eq. 10.3.8)][devoe2022thermochem] defines the mean ionic activity coefficient by the same
@@ -108,9 +109,10 @@ is the mean ionic activity coefficient and $m_\pm = (m_+^{\nu_+}m_-^{\nu_-})^{1/
 ionic molality.
 
 The definition takes any natural numbers $\nu_+, \nu_-$ and any real numbers $\gamma_+$,
-$\gamma_-$, $m_+$, $m_-$ and $m^\circ$, with $x/0$ read as $0$. The powers with exponent $1/\nu$
-are real powers, with $1/\nu$ read as $0$ when $\nu = 0$, $x^0 = 1$, $0^t = 0$ for $t \ne 0$,
-$x^t = e^{t\ln x}$ for $x > 0$ and $x^t = |x|^t\cos(\pi t)$ for $x < 0$.
+$\gamma_-$, $m_+$, $m_-$ and $m^\circ$, with $x/0$ read as $0$. Every power takes $x^0 = 1$, so
+$0^0 = 1$; the powers with exponent $1/\nu$ are real powers, with $1/\nu$ read as $0$ when
+$\nu = 0$, $0^t = 0$ for $t \ne 0$, $x^t = e^{t\ln x}$ for $x > 0$ and
+$x^t = |x|^t\cos(\pi t)$ for $x < 0$.
 
 Source: introduced here, from the mean ionic activity coefficient of [H. DeVoe, *Thermodynamics
 and Chemistry* (§10.3, Eq. 10.3.8)][devoe2022thermochem]. -/
@@ -183,16 +185,19 @@ theorem meanIonicMolality_natCast_mul {νc νa : ℕ} (hν : νc + νa ≠ 0) {m
 /-- **Solute chemical potential from the mean ionic activity.** Let a strong electrolyte solute
 dissociate completely into $\nu_+$ cations of charge number $z_+$ and $\nu_-$ anions of charge
 number $z_-$ per formula unit, where $\nu_+, \nu_-$ are natural numbers, $z_+, z_-$ integers,
-$\nu = \nu_+ + \nu_-$ and $\nu_+z_+ + \nu_-z_- = 0$. At the standard pressure, let the molar
-electrochemical potentials of the ions in a phase of inner potential $\phi$ be
+$\nu = \nu_+ + \nu_-$ and $\nu_+z_+ + \nu_-z_- = 0$. At the standard pressure, where the pressure
+factors are one, let the molar electrochemical potentials of the ions in a phase of inner
+potential $\phi$ at temperature $T$, with gas constant $R$ and Faraday constant $F$, be
 
 $$\mu_i = \mu_i^\circ + RT\ln\frac{\gamma_im_i}{m^\circ} + z_iF\phi\quad(i = +, -),$$
 
-with standard chemical potentials $\mu_+^\circ, \mu_-^\circ$, positive single-ion molality-basis
-activity coefficients $\gamma_+, \gamma_-$, positive ion molalities $m_+, m_-$, a positive standard
-molality $m^\circ$, and any real numbers $R$, $T$, $F$ and $\phi$. Then
+where the standard chemical potentials $\mu_+^\circ, \mu_-^\circ$ and $R$, $T$, $F$, $\phi$ are any
+real numbers, the single-ion molality-basis activity coefficients $\gamma_+, \gamma_-$ and the ion
+molalities $m_+, m_-$ are positive, and the standard molality $m^\circ$ is positive. Then the
+chemical potential of the solute, $\mu_B = \nu_+\mu_+ + \nu_-\mu_-$, and its standard value
+$\mu_B^\circ = \nu_+\mu_+^\circ + \nu_-\mu_-^\circ$ satisfy
 
-$$\nu_+\mu_+ + \nu_-\mu_- = \nu_+\mu_+^\circ + \nu_-\mu_-^\circ + \nu RT\ln a_\pm,$$
+$$\mu_B = \mu_B^\circ + \nu RT\ln a_\pm,$$
 
 where $a_\pm = \gamma_\pm m_\pm/m^\circ$ is the mean ionic activity, with
 $\gamma_\pm = (\gamma_+^{\nu_+}\gamma_-^{\nu_-})^{1/\nu}$ and
@@ -200,9 +205,8 @@ $m_\pm = (m_+^{\nu_+}m_-^{\nu_-})^{1/\nu}$, the exponent $1/\nu$ being read as $
 
 Source: [H. DeVoe, *Thermodynamics and Chemistry* (§10.1, Eqs. 10.1.15–10.1.16; §10.3,
 Eqs. 10.3.3–10.3.5 and 10.3.16)][devoe2022thermochem], where $\nu_+\mu_+ + \nu_-\mu_-$ is the
-chemical potential $\mu_B$ of the solute and $\nu_+\mu_+^\circ + \nu_-\mu_-^\circ$ its standard
-chemical potential, and the ions' potentials carry pressure factors, which are one at the standard
-pressure. -/
+chemical potential of the solute and $\nu_+\mu_+^\circ + \nu_-\mu_-^\circ$ its standard chemical
+potential, and the ions' potentials are written with pressure factors. -/
 theorem chemicalPotential_eq_add_log_meanIonicActivity (μc₀ μa₀ R T F φ : ℝ) {νc νa : ℕ}
     {zc za : ℤ} {γc γa mc ma m₀ : ℝ} (hz : (νc : ℤ) * zc + νa * za = 0) (hγc : 0 < γc)
     (hγa : 0 < γa) (hmc : 0 < mc) (hma : 0 < ma) (hm₀ : 0 < m₀) :
@@ -234,15 +238,18 @@ theorem chemicalPotential_eq_add_log_meanIonicActivity (μc₀ μa₀ R T F φ :
 /-- **Solute activity as a power of the mean ionic activity.** Let a strong electrolyte solute
 dissociate completely into $\nu_+$ cations of charge number $z_+$ and $\nu_-$ anions of charge
 number $z_-$ per formula unit, where $\nu_+, \nu_-$ are natural numbers, $z_+, z_-$ integers,
-$\nu = \nu_+ + \nu_-$ and $\nu_+z_+ + \nu_-z_- = 0$. At the standard pressure, let the molar
-electrochemical potentials of the ions in a phase of inner potential $\phi$ be
+$\nu = \nu_+ + \nu_-$ and $\nu_+z_+ + \nu_-z_- = 0$. At the standard pressure, where the pressure
+factors are one, let the molar electrochemical potentials of the ions in a phase of inner
+potential $\phi$ at temperature $T$, with gas constant $R$ and Faraday constant $F$, be
 
 $$\mu_i = \mu_i^\circ + RT\ln\frac{\gamma_im_i}{m^\circ} + z_iF\phi\quad(i = +, -),$$
 
-with positive $\gamma_+$, $\gamma_-$, $m_+$, $m_-$ and $m^\circ$, nonzero $R$ and $T$, and any real
-$F$, $\phi$, $\mu_+^\circ$ and $\mu_-^\circ$. Then the relative activity
-$a_B = \exp\big((\mu_B - \mu_B^\circ)/(RT)\big)$ of the solute, as a neutral species (charge
-number $0$) with molar potential $\mu_B = \nu_+\mu_+ + \nu_-\mu_-$ and standard chemical potential
+where $R$ and $T$ are nonzero, the standard chemical potentials $\mu_+^\circ, \mu_-^\circ$ and $F$,
+$\phi$ are any real numbers, the single-ion molality-basis activity coefficients
+$\gamma_+, \gamma_-$ and the ion molalities $m_+, m_-$ are positive, and the standard molality
+$m^\circ$ is positive. Then the relative activity
+$a_B = \exp\big((\mu_B - \mu_B^\circ)/(RT)\big)$ of the solute, a neutral species (charge number
+$0$) with chemical potential $\mu_B = \nu_+\mu_+ + \nu_-\mu_-$ and standard chemical potential
 $\mu_B^\circ = \nu_+\mu_+^\circ + \nu_-\mu_-^\circ$, is
 
 $$a_B = a_\pm^{\nu},$$
@@ -251,9 +258,10 @@ where $a_\pm = \gamma_\pm m_\pm/m^\circ$ is the mean ionic activity, with
 $\gamma_\pm = (\gamma_+^{\nu_+}\gamma_-^{\nu_-})^{1/\nu}$ and
 $m_\pm = (m_+^{\nu_+}m_-^{\nu_-})^{1/\nu}$, the exponent $1/\nu$ being read as $0$ when $\nu = 0$.
 
-Source: [H. DeVoe, *Thermodynamics and Chemistry* (§10.3, Eq. 10.3.16)][devoe2022thermochem],
-which writes the solute activity with the pressure factor of the solute, one at the standard
-pressure (§10.2). -/
+Source: [H. DeVoe, *Thermodynamics and Chemistry* (§10.2, Eq. 10.2.9;
+§10.3, Eq. 10.3.16)][devoe2022thermochem], which defines the solute activity $a_B$ by
+$\mu_B = \mu_B^\circ + RT\ln a_B$ and writes it with the pressure factor of the solute, which is
+one at the standard pressure. -/
 theorem relativeActivity_eq_meanIonicActivity_pow (μc₀ μa₀ F φ : ℝ) {R T : ℝ} {νc νa : ℕ}
     {zc za : ℤ} {γc γa mc ma m₀ : ℝ} (hR : R ≠ 0) (hT : T ≠ 0)
     (hz : (νc : ℤ) * zc + νa * za = 0) (hγc : 0 < γc) (hγa : 0 < γa) (hmc : 0 < mc)
