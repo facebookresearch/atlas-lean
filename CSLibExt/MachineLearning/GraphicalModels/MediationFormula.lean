@@ -874,6 +874,25 @@ private theorem med_aux_noiseProb_congr (μ : (k : Fin n) → StdSimplex ℝ (U 
     exact h u
   rw [hfilter]
 
+/-- A conjunct that holds for every noise value does not change `noiseProb`. -/
+private theorem med_aux_noiseProb_and_of_forall (μ : (k : Fin n) → StdSimplex ℝ (U k))
+    {p q : ((k : Fin n) → U k) → Prop} [DecidablePred p] [DecidablePred fun u => p u ∧ q u]
+    (hq : ∀ u, q u) : noiseProb μ (fun u => p u ∧ q u) = noiseProb μ p :=
+  med_aux_noiseProb_congr μ fun u => ⟨And.left, fun h => ⟨h, hq u⟩⟩
+
+/-- A third conjunct that holds for every noise value does not change `noiseProb`. -/
+private theorem med_aux_noiseProb_and_and_of_forall (μ : (k : Fin n) → StdSimplex ℝ (U k))
+    {p r q : ((k : Fin n) → U k) → Prop} [DecidablePred fun u => p u ∧ r u]
+    [DecidablePred fun u => p u ∧ r u ∧ q u] (hq : ∀ u, q u) :
+    noiseProb μ (fun u => p u ∧ r u ∧ q u) = noiseProb μ (fun u => p u ∧ r u) :=
+  med_aux_noiseProb_congr μ fun u => ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, hq u⟩⟩
+
+/-- An event that holds for every noise value has the probability of `True`. -/
+private theorem med_aux_noiseProb_of_forall (μ : (k : Fin n) → StdSimplex ℝ (U k))
+    {q : ((k : Fin n) → U k) → Prop} [DecidablePred q] (hq : ∀ u, q u) :
+    noiseProb μ q = noiseProb μ (fun _ : (k : Fin n) → U k => True) :=
+  med_aux_noiseProb_congr μ fun u => ⟨fun _ => trivial, fun _ => hq u⟩
+
 private theorem med_aux_noiseProb_mono (μ : (k : Fin n) → StdSimplex ℝ (U k))
     {p q : ((k : Fin n) → U k) → Prop} [DecidablePred p] [DecidablePred q]
     (h : ∀ u, p u → q u) : noiseProb μ p ≤ noiseProb μ q := by
@@ -947,6 +966,7 @@ private theorem med_aux_noiseExpect_if_eq_sum (μ : (k : Fin n) → StdSimplex �
         intro u _
         by_cases h : Y u = y0 ∧ E u <;> simp [h, mul_comm]
 
+omit [Fintype α] in
 private theorem med_aux_mediator_NDE_eq (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t m : Fin n) (W : Finset (Fin n))
     (xstar : α) (w : W → α) (z : α)
@@ -1015,6 +1035,7 @@ private theorem med_aux_algebra_indep_eqs (A C D E G H : ℝ) (hDNe : D ≠ 0)
   have hGC : G * C = A * H := mul_right_cancel₀ hDNe hCD
   exact hGC.symm
 
+omit [Fintype α] in
 private theorem med_aux_outcome_prob_NDE_eq (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t m y : Fin n) (W : Finset (Fin n))
     (x' : α) (w : W → α) (z y0 : α)
@@ -1103,6 +1124,7 @@ private theorem med_aux_outcome_prob_NDE_eq (M : FiniteSCM α n U)
   rw [div_eq_div_iff hCNe hHNe]
   exact med_aux_algebra_indep_eqs _ _ _ _ _ _ hDNe hXYeq hZYeq0
 
+omit [DecidableEq α] in
 private theorem med_aux_sum_div (f : α → ℝ) (C : ℝ) :
     (∑ y0 : α, f y0) / C = ∑ y0 : α, f y0 / C := by
   simp [div_eq_mul_inv, Finset.sum_mul]
@@ -1505,6 +1527,7 @@ private theorem med_aux_noiseProb_eq_one_of_forall (μ : (k : Fin n) → StdSimp
   rw [hfilter]
   exact sum_noiseWeight_eq_one μ
 
+omit [DecidableEq α] in
 private theorem med_aux_lawProb_congr (P : (Fin n → α) → ℝ)
     {E1 E2 : (Fin n → α) → Prop} [DecidablePred E1] [DecidablePred E2]
     (h : ∀ v, E1 v ↔ E2 v) : lawProb P E1 = lawProb P E2 := by
@@ -1515,6 +1538,7 @@ private theorem med_aux_lawProb_congr (P : (Fin n → α) → ℝ)
     exact h v
   rw [hfilter]
 
+omit [DecidableEq α] in
 private theorem med_aux_lawMean_congr (P : (Fin n → α) → ℝ) (g : α → ℝ) (y : Fin n)
     {E1 E2 : (Fin n → α) → Prop} [DecidablePred E1] [DecidablePred E2]
     (h : ∀ v, E1 v ↔ E2 v) : lawMean P g y E1 = lawMean P g y E2 := by
@@ -1571,81 +1595,33 @@ theorem nde_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
     have h1 : noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
         M.solve u t = b ∧ (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, hWtrue u⟩
+      exact med_aux_noiseProb_and_and_of_forall _ hWtrue
     have h2 : noiseProb μ (fun u => (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        exact hWtrue u
+      exact med_aux_noiseProb_of_forall _ hWtrue
     have h3 : noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have h4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have hU1 : noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
         M.solve u t = b ∧ (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, rfl⟩
+      exact med_aux_noiseProb_and_and_of_forall _ fun _ => by rfl
     have hU2 : noiseProb μ (fun u => (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        rfl
+      exact med_aux_noiseProb_of_forall _ fun _ => by rfl
     have hU3 : noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hU4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hUnit := hXY x' hx' z a b ()
     rw [h1, h2, h3, h4]
     rw [hU1, hU2, hU3, hU4] at hUnit
@@ -1718,81 +1694,33 @@ theorem nde_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
     have h1 : noiseProb μ (fun u => M.counterfactual t xstar u m = a ∧
         M.solve u t = b ∧ (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual t xstar u m = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, hWtrue u⟩
+      exact med_aux_noiseProb_and_and_of_forall _ hWtrue
     have h2 : noiseProb μ (fun u => (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        exact hWtrue u
+      exact med_aux_noiseProb_of_forall _ hWtrue
     have h3 : noiseProb μ (fun u => M.counterfactual t xstar u m = a ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual t xstar u m = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have h4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have hU1 : noiseProb μ (fun u => M.counterfactual t xstar u m = a ∧
         M.solve u t = b ∧ (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual t xstar u m = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, rfl⟩
+      exact med_aux_noiseProb_and_and_of_forall _ fun _ => by rfl
     have hU2 : noiseProb μ (fun u => (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        rfl
+      exact med_aux_noiseProb_of_forall _ fun _ => by rfl
     have hU3 : noiseProb μ (fun u => M.counterfactual t xstar u m = a ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual t xstar u m = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hU4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hUnit := hXZ a b ()
     rw [h1, h2, h3, h4]
     rw [hU1, hU2, hU3, hU4] at hUnit
@@ -1810,82 +1738,34 @@ theorem nde_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
           M.counterfactual t xstar u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, hWtrue u⟩
+      exact med_aux_noiseProb_and_and_of_forall _ hWtrue
     have h2 : noiseProb μ (fun u => (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        exact hWtrue u
+      exact med_aux_noiseProb_of_forall _ hWtrue
     have h3 : noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have h4 : noiseProb μ (fun u => M.counterfactual t xstar u m = b ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual t xstar u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have hU1 : noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
         M.counterfactual t xstar u m = b ∧ (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
           M.counterfactual t xstar u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, rfl⟩
+      exact med_aux_noiseProb_and_and_of_forall _ fun _ => by rfl
     have hU2 : noiseProb μ (fun u => (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        rfl
+      exact med_aux_noiseProb_of_forall _ fun _ => by rfl
     have hU3 : noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t x' m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hU4 : noiseProb μ (fun u => M.counterfactual t xstar u m = b ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual t xstar u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hUnit := hcross x' hx' z a b ()
     rw [h1, h2, h3, h4]
     rw [hU1, hU2, hU3, hU4] at hUnit
@@ -2067,81 +1947,33 @@ theorem nie_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
     have h1 : noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
         M.solve u t = b ∧ (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, hWtrue u⟩
+      exact med_aux_noiseProb_and_and_of_forall _ hWtrue
     have h2 : noiseProb μ (fun u => (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        exact hWtrue u
+      exact med_aux_noiseProb_of_forall _ hWtrue
     have h3 : noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have h4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have hU1 : noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
         M.solve u t = b ∧ (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, rfl⟩
+      exact med_aux_noiseProb_and_and_of_forall _ fun _ => by rfl
     have hU2 : noiseProb μ (fun u => (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        rfl
+      exact med_aux_noiseProb_of_forall _ fun _ => by rfl
     have hU3 : noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hU4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hUnit := hXY z a b ()
     rw [h1, h2, h3, h4]
     rw [hU1, hU2, hU3, hU4] at hUnit
@@ -2215,81 +2047,33 @@ theorem nie_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
     have h1 : noiseProb μ (fun u => M.counterfactual t x' u m = a ∧
         M.solve u t = b ∧ (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual t x' u m = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, hWtrue u⟩
+      exact med_aux_noiseProb_and_and_of_forall _ hWtrue
     have h2 : noiseProb μ (fun u => (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        exact hWtrue u
+      exact med_aux_noiseProb_of_forall _ hWtrue
     have h3 : noiseProb μ (fun u => M.counterfactual t x' u m = a ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual t x' u m = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have h4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have hU1 : noiseProb μ (fun u => M.counterfactual t x' u m = a ∧
         M.solve u t = b ∧ (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual t x' u m = a ∧ M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, rfl⟩
+      exact med_aux_noiseProb_and_and_of_forall _ fun _ => by rfl
     have hU2 : noiseProb μ (fun u => (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        rfl
+      exact med_aux_noiseProb_of_forall _ fun _ => by rfl
     have hU3 : noiseProb μ (fun u => M.counterfactual t x' u m = a ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual t x' u m = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hU4 : noiseProb μ (fun u => M.solve u t = b ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.solve u t = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hUnit := hXZ x' hx' a b ()
     rw [h1, h2, h3, h4]
     rw [hU1, hU2, hU3, hU4] at hUnit
@@ -2307,82 +2091,34 @@ theorem nie_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
           M.counterfactual t x' u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, hWtrue u⟩
+      exact med_aux_noiseProb_and_and_of_forall _ hWtrue
     have h2 : noiseProb μ (fun u => (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        exact hWtrue u
+      exact med_aux_noiseProb_of_forall _ hWtrue
     have h3 : noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have h4 : noiseProb μ (fun u => M.counterfactual t x' u m = b ∧
         (fun (i : ↥(∅ : Finset (Fin n))) => M.solve u i) = c) =
         noiseProb μ (fun u => M.counterfactual t x' u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, hWtrue u⟩
+      exact med_aux_noiseProb_and_of_forall _ hWtrue
     have hU1 : noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
         M.counterfactual t x' u m = b ∧ (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
           M.counterfactual t x' u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact ⟨h.1, h.2.1⟩
-      · intro h
-        exact ⟨h.1, h.2, rfl⟩
+      exact med_aux_noiseProb_and_and_of_forall _ fun _ => by rfl
     have hU2 : noiseProb μ (fun u => (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun _ : (k : Fin n) → U k => True) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro _
-        trivial
-      · intro _
-        rfl
+      exact med_aux_noiseProb_of_forall _ fun _ => by rfl
     have hU3 : noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual₂ t xstar m z u y = a) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hU4 : noiseProb μ (fun u => M.counterfactual t x' u m = b ∧
         (fun _ : (k : Fin n) → U k => ()) u = ()) =
         noiseProb μ (fun u => M.counterfactual t x' u m = b) := by
-      apply med_aux_noiseProb_congr
-      intro u
-      constructor
-      · intro h
-        exact h.1
-      · intro h
-        exact ⟨h, rfl⟩
+      exact med_aux_noiseProb_and_of_forall _ fun _ => by rfl
     have hUnit := hcross x' hx' z a b ()
     rw [h1, h2, h3, h4]
     rw [hU1, hU2, hU3, hU4] at hUnit
@@ -2967,7 +2703,7 @@ private theorem med_aux_if_conj (c0 c1 c2 c3 : Prop) [Decidable (c0 ∧ c1 ∧ c
   by_cases h0 : c0 <;> by_cases h1 : c1 <;> by_cases h2 : c2 <;> by_cases h3 : c3 <;>
     simp [h0, h1, h2, h3]
 
-private theorem med_aux_sum_cons (n : ℕ) (β : Type) [Fintype β] [DecidableEq β]
+private theorem med_aux_sum_cons (n : ℕ) (β : Type) [Fintype β]
     (f : (Fin (n + 1) → β) → ℝ) :
     ∑ v, f v = ∑ b : β, ∑ w : Fin n → β, f (Fin.cons b w) := by
   let e : β × (Fin n → β) ≃ (Fin (n + 1) → β) :=
@@ -2979,7 +2715,7 @@ private theorem med_aux_sum_cons (n : ℕ) (β : Type) [Fintype β] [DecidableEq
     (fun v => (congrArg f (Fin.cons_self_tail v)).symm),
     Fintype.sum_prod_type]
 
-private theorem med_aux_sum_base (β : Type) [Fintype β] [DecidableEq β] (g : (Fin 0 → β) → ℝ) :
+private theorem med_aux_sum_base (β : Type) [Fintype β] (g : (Fin 0 → β) → ℝ) :
     ∑ w, g w = g Fin.elim0 := by
   haveI : Unique (Fin 0 → β) := Pi.uniqueOfIsEmpty _
   rw [Fintype.sum_unique]

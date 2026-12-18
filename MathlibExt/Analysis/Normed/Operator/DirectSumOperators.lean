@@ -202,21 +202,13 @@ theorem isCompactOperator_prodMap_iff (T : E →L[𝕜] E') (S : F →L[𝕜] F'
     IsCompactOperator (T.prodMap S) ↔ IsCompactOperator T ∧ IsCompactOperator S := by
   constructor
   · intro h
-    have hT : IsCompactOperator ((fst 𝕜 E' F') ∘L (T.prodMap S) ∘L (inl 𝕜 E F)) := by
-      have h1 : IsCompactOperator (⇑(T.prodMap S) ∘ ⇑(inl 𝕜 E F)) := h.comp_clm _
-      have h2 : IsCompactOperator (⇑(fst 𝕜 E' F') ∘ (⇑(T.prodMap S) ∘ ⇑(inl 𝕜 E F))) :=
-        h1.clm_comp _
-      rw [← ContinuousLinearMap.coe_comp, ← ContinuousLinearMap.coe_comp] at h2
-      exact h2
+    have hT : IsCompactOperator ((fst 𝕜 E' F') ∘L (T.prodMap S) ∘L (inl 𝕜 E F)) :=
+      (h.comp_clm (inl 𝕜 E F)).clm_comp (fst 𝕜 E' F')
     have hcompT : (fst 𝕜 E' F') ∘L (T.prodMap S) ∘L (inl 𝕜 E F) = T := by
       rw [← ContinuousLinearMap.comp_assoc, fst_comp_prodMap, ContinuousLinearMap.comp_assoc,
         ContinuousLinearMap.fst_comp_inl, ContinuousLinearMap.comp_id]
-    have hS : IsCompactOperator ((snd 𝕜 E' F') ∘L (T.prodMap S) ∘L (inr 𝕜 E F)) := by
-      have h1 : IsCompactOperator (⇑(T.prodMap S) ∘ ⇑(inr 𝕜 E F)) := h.comp_clm _
-      have h2 : IsCompactOperator (⇑(snd 𝕜 E' F') ∘ (⇑(T.prodMap S) ∘ ⇑(inr 𝕜 E F))) :=
-        h1.clm_comp _
-      rw [← ContinuousLinearMap.coe_comp, ← ContinuousLinearMap.coe_comp] at h2
-      exact h2
+    have hS : IsCompactOperator ((snd 𝕜 E' F') ∘L (T.prodMap S) ∘L (inr 𝕜 E F)) :=
+      (h.comp_clm (inr 𝕜 E F)).clm_comp (snd 𝕜 E' F')
     have hcompS : (snd 𝕜 E' F') ∘L (T.prodMap S) ∘L (inr 𝕜 E F) = S := by
       rw [← ContinuousLinearMap.comp_assoc, snd_comp_prodMap, ContinuousLinearMap.comp_assoc,
         ContinuousLinearMap.snd_comp_inr, ContinuousLinearMap.comp_id]
@@ -243,105 +235,63 @@ theorem isCompactOperator_prodMap_iff (T : E →L[𝕜] E') (S : F →L[𝕜] F'
     change (T x, S y) ∈ KT ×ˢ KS
     exact ⟨hTx, hSy⟩
 
+/-- Let `W` be a quasi-inverse of `A`, and let `i, p, j, q` satisfy `p ∘L i = id`,
+`q ∘L j = id`, `A ∘L i = j ∘L T` and `q ∘L A = T ∘L p`. Then `p ∘L W ∘L j` is a
+quasi-inverse of `T`. -/
+private theorem isQuasiInverse_comp_comp {X X₁ Y Y₁ : Type*}
+    [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedAddCommGroup X₁] [NormedSpace 𝕜 X₁]
+    [NormedAddCommGroup Y] [NormedSpace 𝕜 Y] [NormedAddCommGroup Y₁] [NormedSpace 𝕜 Y₁]
+    {A : X →L[𝕜] Y} {W : Y →L[𝕜] X} {T : X₁ →L[𝕜] Y₁}
+    {i : X₁ →L[𝕜] X} {p : X →L[𝕜] X₁} {j : Y₁ →L[𝕜] Y} {q : Y →L[𝕜] Y₁}
+    (hpi : p ∘L i = .id 𝕜 X₁) (hqj : q ∘L j = .id 𝕜 Y₁)
+    (hAi : A ∘L i = j ∘L T) (hqA : q ∘L A = T ∘L p) (hW : W.IsQuasiInverse A) :
+    (p ∘L W ∘L j).IsQuasiInverse T := by
+  refine ⟨?_, ?_⟩
+  · calc ((p ∘L W ∘L j) ∘L T : X₁ →ₗ[𝕜] X₁) = (p ∘L (W ∘L A) ∘L i : X₁ →ₗ[𝕜] X₁) := by
+          simp only [comp_assoc, hAi]
+      _ ≈ (p ∘L i : X₁ →ₗ[𝕜] X₁) := LinearMap.FiniteRangeSetoid.equiv_comp_left
+          (LinearMap.FiniteRangeSetoid.equiv_comp_right hW.1.equiv)
+      _ = LinearMap.id := by rw [hpi, coe_id]
+  · calc (T ∘L p ∘L W ∘L j : Y₁ →ₗ[𝕜] Y₁) = (q ∘L (A ∘L W) ∘L j : Y₁ →ₗ[𝕜] Y₁) := by
+          simp only [← comp_assoc, hqA]
+      _ ≈ (q ∘L j : Y₁ →ₗ[𝕜] Y₁) := LinearMap.FiniteRangeSetoid.equiv_comp_left
+          (LinearMap.FiniteRangeSetoid.equiv_comp_right hW.2.equiv)
+      _ = LinearMap.id := by rw [hqj, coe_id]
+
 /-- The first-component extraction of a quasi-inverse of a direct sum is a
 quasi-inverse of the first summand. -/
 private theorem isQuasiInverse_fst_of_prodMap
     {W : E' × F' →L[𝕜] E × F} {T : E →L[𝕜] E'} {S : F →L[𝕜] F'}
     (hW : W.IsQuasiInverse (T.prodMap S)) :
-    ((fst 𝕜 E F) ∘L W ∘L (inl 𝕜 E' F')).IsQuasiInverse T := by
-  have hWleft : ((↑W : (E' × F') →ₗ[𝕜] (E × F)) ∘ₗ
-        (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')))
-      ≈ (LinearMap.id : (E × F) →ₗ[𝕜] (E × F)) := hW.1.equiv
-  have hWright : ((↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')) ∘ₗ
-        (↑W : (E' × F') →ₗ[𝕜] (E × F)))
-      ≈ (LinearMap.id : (E' × F') →ₗ[𝕜] (E' × F')) := hW.2.equiv
-  have h2 := LinearMap.FiniteRangeSetoid.equiv_comp_right
-    (u := (↑(inl 𝕜 E F) : E →ₗ[𝕜] E × F)) hWleft
-  have h3 := LinearMap.FiniteRangeSetoid.equiv_comp_left
-    (u' := (↑(fst 𝕜 E F) : (E × F) →ₗ[𝕜] E)) h2
-  have eid : (↑(fst 𝕜 E F) : (E × F) →ₗ[𝕜] E) ∘ₗ
-      (LinearMap.id ∘ₗ (↑(inl 𝕜 E F) : E →ₗ[𝕜] E × F)) = LinearMap.id := by
-    ext x
-    rfl
-  have h2' := LinearMap.FiniteRangeSetoid.equiv_comp_left
-    (u' := (↑(fst 𝕜 E' F') : (E' × F') →ₗ[𝕜] E')) hWright
-  have h3' := LinearMap.FiniteRangeSetoid.equiv_comp_right
-    (u := (↑(inl 𝕜 E' F') : E' →ₗ[𝕜] E' × F')) h2'
-  have eid' : ((↑(fst 𝕜 E' F') : (E' × F') →ₗ[𝕜] E') ∘ₗ LinearMap.id) ∘ₗ
-      (↑(inl 𝕜 E' F') : E' →ₗ[𝕜] E' × F') = LinearMap.id := by
-    ext x
-    rfl
-  refine ⟨?_, ?_⟩
-  · show (↑((fst 𝕜 E F) ∘L W ∘L (inl 𝕜 E' F')) : E' →ₗ[𝕜] E) ∘ₗ
-        (↑T : E →ₗ[𝕜] E') ≈ LinearMap.id
-    have e : (↑((fst 𝕜 E F) ∘L W ∘L (inl 𝕜 E' F')) : E' →ₗ[𝕜] E) ∘ₗ
-        (↑T : E →ₗ[𝕜] E')
-        = (↑(fst 𝕜 E F) : (E × F) →ₗ[𝕜] E) ∘ₗ
-          (((↑W : (E' × F') →ₗ[𝕜] (E × F)) ∘ₗ (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F'))) ∘ₗ (↑(inl 𝕜 E F) : E →ₗ[𝕜] E × F)) := by
-      ext x
-      simp [map_zero]
-    rw [e]
-    rwa [eid] at h3
-  · show (↑T : E →ₗ[𝕜] E') ∘ₗ
-        (↑((fst 𝕜 E F) ∘L W ∘L (inl 𝕜 E' F')) : E' →ₗ[𝕜] E) ≈ LinearMap.id
-    have e : (↑T : E →ₗ[𝕜] E') ∘ₗ
-        (↑((fst 𝕜 E F) ∘L W ∘L (inl 𝕜 E' F')) : E' →ₗ[𝕜] E)
-        = ((↑(fst 𝕜 E' F') : (E' × F') →ₗ[𝕜] E') ∘ₗ ((↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')) ∘ₗ (↑W : (E' × F') →ₗ[𝕜] (E × F)))) ∘ₗ
-          (↑(inl 𝕜 E' F') : E' →ₗ[𝕜] E' × F') := by
-      ext x
-      simp
-    rw [e]
-    rwa [eid'] at h3'
+    ((fst 𝕜 E F) ∘L W ∘L (inl 𝕜 E' F')).IsQuasiInverse T :=
+  isQuasiInverse_comp_comp fst_comp_inl fst_comp_inl (prodMap_comp_inl T S)
+    (fst_comp_prodMap T S) hW
 
 /-- The second-component extraction of a quasi-inverse of a direct sum is a
 quasi-inverse of the second summand. -/
 private theorem isQuasiInverse_snd_of_prodMap
     {W : E' × F' →L[𝕜] E × F} {T : E →L[𝕜] E'} {S : F →L[𝕜] F'}
     (hW : W.IsQuasiInverse (T.prodMap S)) :
-    ((snd 𝕜 E F) ∘L W ∘L (inr 𝕜 E' F')).IsQuasiInverse S := by
-  have hWleft : ((↑W : (E' × F') →ₗ[𝕜] (E × F)) ∘ₗ
-        (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')))
-      ≈ (LinearMap.id : (E × F) →ₗ[𝕜] (E × F)) := hW.1.equiv
-  have hWright : ((↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')) ∘ₗ
-        (↑W : (E' × F') →ₗ[𝕜] (E × F)))
-      ≈ (LinearMap.id : (E' × F') →ₗ[𝕜] (E' × F')) := hW.2.equiv
-  have h2 := LinearMap.FiniteRangeSetoid.equiv_comp_right
-    (u := (↑(inr 𝕜 E F) : F →ₗ[𝕜] E × F)) hWleft
-  have h3 := LinearMap.FiniteRangeSetoid.equiv_comp_left
-    (u' := (↑(snd 𝕜 E F) : (E × F) →ₗ[𝕜] F)) h2
-  have eid : (↑(snd 𝕜 E F) : (E × F) →ₗ[𝕜] F) ∘ₗ
-      (LinearMap.id ∘ₗ (↑(inr 𝕜 E F) : F →ₗ[𝕜] E × F)) = LinearMap.id := by
-    ext x
-    rfl
-  have h2' := LinearMap.FiniteRangeSetoid.equiv_comp_left
-    (u' := (↑(snd 𝕜 E' F') : (E' × F') →ₗ[𝕜] F')) hWright
-  have h3' := LinearMap.FiniteRangeSetoid.equiv_comp_right
-    (u := (↑(inr 𝕜 E' F') : F' →ₗ[𝕜] E' × F')) h2'
-  have eid' : ((↑(snd 𝕜 E' F') : (E' × F') →ₗ[𝕜] F') ∘ₗ LinearMap.id) ∘ₗ
-      (↑(inr 𝕜 E' F') : F' →ₗ[𝕜] E' × F') = LinearMap.id := by
-    ext x
-    rfl
-  refine ⟨?_, ?_⟩
-  · show (↑((snd 𝕜 E F) ∘L W ∘L (inr 𝕜 E' F')) : F' →ₗ[𝕜] F) ∘ₗ
-        (↑S : F →ₗ[𝕜] F') ≈ LinearMap.id
-    have e : (↑((snd 𝕜 E F) ∘L W ∘L (inr 𝕜 E' F')) : F' →ₗ[𝕜] F) ∘ₗ
-        (↑S : F →ₗ[𝕜] F')
-        = (↑(snd 𝕜 E F) : (E × F) →ₗ[𝕜] F) ∘ₗ
-          (((↑W : (E' × F') →ₗ[𝕜] (E × F)) ∘ₗ (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F'))) ∘ₗ (↑(inr 𝕜 E F) : F →ₗ[𝕜] E × F)) := by
-      ext x
-      simp [map_zero]
-    rw [e]
-    rwa [eid] at h3
-  · show (↑S : F →ₗ[𝕜] F') ∘ₗ
-        (↑((snd 𝕜 E F) ∘L W ∘L (inr 𝕜 E' F')) : F' →ₗ[𝕜] F) ≈ LinearMap.id
-    have e : (↑S : F →ₗ[𝕜] F') ∘ₗ
-        (↑((snd 𝕜 E F) ∘L W ∘L (inr 𝕜 E' F')) : F' →ₗ[𝕜] F)
-        = ((↑(snd 𝕜 E' F') : (E' × F') →ₗ[𝕜] F') ∘ₗ ((↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')) ∘ₗ (↑W : (E' × F') →ₗ[𝕜] (E × F)))) ∘ₗ
-          (↑(inr 𝕜 E' F') : F' →ₗ[𝕜] E' × F') := by
-      ext x
-      simp
-    rw [e]
-    rwa [eid'] at h3'
+    ((snd 𝕜 E F) ∘L W ∘L (inr 𝕜 E' F')).IsQuasiInverse S :=
+  isQuasiInverse_comp_comp snd_comp_inr snd_comp_inr (prodMap_comp_inr T S)
+    (snd_comp_prodMap T S) hW
+
+/-- If `A ∘ₗ B ≈ id` and `A' ∘ₗ B' ≈ id`, then the direct sums satisfy
+`(A.prodMap A') ∘ₗ (B.prodMap B') ≈ id`. -/
+private theorem prodMap_comp_prodMap_equiv_id {X X' Y Y' : Type*}
+    [AddCommGroup X] [Module 𝕜 X] [AddCommGroup X'] [Module 𝕜 X']
+    [AddCommGroup Y] [Module 𝕜 Y] [AddCommGroup Y'] [Module 𝕜 Y']
+    {A : Y →ₗ[𝕜] X} {B : X →ₗ[𝕜] Y} {A' : Y' →ₗ[𝕜] X'} {B' : X' →ₗ[𝕜] Y'}
+    (h : A ∘ₗ B ≈ LinearMap.id) (h' : A' ∘ₗ B' ≈ LinearMap.id) :
+    A.prodMap A' ∘ₗ B.prodMap B' ≈ LinearMap.id := by
+  have e : A.prodMap A' ∘ₗ B.prodMap B' - LinearMap.id
+      = (A ∘ₗ B - LinearMap.id).prodMap (A' ∘ₗ B' - LinearMap.id) := by
+    refine LinearMap.ext fun ⟨x, y⟩ => ?_
+    simp
+  rw [LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange, e,
+    LinearMap.hasFiniteRange_iff_range, LinearMap.range_prodMap]
+  exact (LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange.mp h).fg_range.prod
+    (LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange.mp h').fg_range
 
 /-- A direct sum is Fredholm iff both summands are Fredholm. -/
 theorem isFredholm_prodMap_iff [CompleteSpace 𝕜] (T : E →L[𝕜] E') (S : F →L[𝕜] F') :
@@ -352,29 +302,8 @@ theorem isFredholm_prodMap_iff [CompleteSpace 𝕜] (T : E →L[𝕜] E') (S : F
     refine ⟨⟨(fst 𝕜 E F) ∘L W ∘L (inl 𝕜 E' F'), isQuasiInverse_fst_of_prodMap hW⟩,
       ⟨(snd 𝕜 E F) ∘L W ∘L (inr 𝕜 E' F'), isQuasiInverse_snd_of_prodMap hW⟩⟩
   · rintro ⟨⟨VT, hVT⟩, ⟨VS, hVS⟩⟩
-    refine ⟨VT.prodMap VS, ?_, ?_⟩
-    · show (↑(VT.prodMap VS) : (E' × F') →ₗ[𝕜] (E × F)) ∘ₗ (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F'))
-          ≈ LinearMap.id
-      have e : (↑(VT.prodMap VS) : (E' × F') →ₗ[𝕜] (E × F)) ∘ₗ (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F'))
-          - LinearMap.id
-          = LinearMap.prodMap (((↑VT : E' →ₗ[𝕜] E) ∘ₗ (↑T : E →ₗ[𝕜] E')) - LinearMap.id) (((↑VS : F' →ₗ[𝕜] F) ∘ₗ (↑S : F →ₗ[𝕜] F')) - LinearMap.id) := by
-        refine LinearMap.ext fun ⟨x, y⟩ => ?_
-        simp [ContinuousLinearMap.coe_prodMap]
-      rw [LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange, e,
-        LinearMap.hasFiniteRange_iff_range, LinearMap.range_prodMap]
-      exact (LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange.mp hVT.1).fg_range.prod
-        (LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange.mp hVS.1).fg_range
-    · show (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')) ∘ₗ (↑(VT.prodMap VS) : (E' × F') →ₗ[𝕜] (E × F))
-          ≈ LinearMap.id
-      have e : (↑(T.prodMap S) : (E × F) →ₗ[𝕜] (E' × F')) ∘ₗ (↑(VT.prodMap VS) : (E' × F') →ₗ[𝕜] (E × F))
-          - LinearMap.id
-          = LinearMap.prodMap (((↑T : E →ₗ[𝕜] E') ∘ₗ (↑VT : E' →ₗ[𝕜] E)) - LinearMap.id) (((↑S : F →ₗ[𝕜] F') ∘ₗ (↑VS : F' →ₗ[𝕜] F)) - LinearMap.id) := by
-        refine LinearMap.ext fun ⟨x, y⟩ => ?_
-        simp [ContinuousLinearMap.coe_prodMap]
-      rw [LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange, e,
-        LinearMap.hasFiniteRange_iff_range, LinearMap.range_prodMap]
-      exact (LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange.mp hVT.2).fg_range.prod
-        (LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange.mp hVS.2).fg_range
+    exact ⟨VT.prodMap VS, prodMap_comp_prodMap_equiv_id hVT.1 hVS.1,
+      prodMap_comp_prodMap_equiv_id hVT.2 hVS.2⟩
 
 set_option linter.style.haveILetI false in
 /-- The Fredholm index of a direct sum is the sum of the Fredholm indices. -/

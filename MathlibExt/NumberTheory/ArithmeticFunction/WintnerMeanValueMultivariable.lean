@@ -39,6 +39,17 @@ private noncomputable def wG (k : ℕ) (f : (Fin k → ℕ) → ℂ) (n : (Fin k
         f (fun i => n i / ((d i : ℕ) + 1))
     else 0
 
+/-- Split a sum over `(i : Fin (k+1)) → Fin (n i)` into head and tail sums. -/
+private lemma sum_split_head (k : ℕ) (n : Fin (k + 1) → ℕ) (F : ((i : Fin (k + 1)) → Fin (n i)) → ℂ)
+    :
+    (∑ d, F d) = ∑ d0 : Fin (n 0), ∑ dt : (i : Fin k) → Fin (n i.succ),
+      F (Fin.cons (α := fun i => Fin (n i)) d0 dt) := by
+  have h1 := Fintype.sum_equiv (Fin.consEquiv (fun i => Fin (n i)))
+    (fun p : Fin (n 0) × ((i : Fin k) → Fin (n i.succ)) =>
+      F (Fin.cons (α := fun i => Fin (n i)) p.1 p.2))
+    F (fun p => rfl)
+  rw [← h1, Fintype.sum_prod_type]
+
 /-- Factor `wG` at `k+1` through the head coordinate. -/
 private lemma wG_succ (k : ℕ) (f : (Fin (k + 1) → ℕ) → ℂ) (n : Fin (k + 1) → ℕ) :
     wG (k + 1) f n
@@ -46,37 +57,8 @@ private lemma wG_succ (k : ℕ) (f : (Fin (k + 1) → ℕ) → ℂ) (n : Fin (k 
         (ArithmeticFunction.moebius ((d0 : ℕ) + 1) : ℂ) *
           wG k (fun t => f (Fin.cons (n 0 / ((d0 : ℕ) + 1)) t)) (fun i => n i.succ)
       else 0 := by
-  have hwG : wG (k + 1) f n = (∑ d : (i : Fin (k + 1)) → Fin (n i),
-      (if ∀ i, ((d i : ℕ) + 1 ∣ n i) then
-        (∏ i, (ArithmeticFunction.moebius (((d i) : ℕ) + 1) : ℂ)) *
-          f (fun i => n i / (((d i) : ℕ) + 1))
-      else 0)) := rfl
-  have hsplit : (∑ d : (i : Fin (k + 1)) → Fin (n i),
-      (if ∀ i, ((d i : ℕ) + 1 ∣ n i) then
-        (∏ i, (ArithmeticFunction.moebius (((d i) : ℕ) + 1) : ℂ)) *
-          f (fun i => n i / (((d i) : ℕ) + 1))
-      else 0))
-      = ∑ d0 : Fin (n 0), ∑ dt : (i : Fin k) → Fin (n i.succ),
-        (if ∀ i, (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1 ∣ n i) then
-          (∏ i, (ArithmeticFunction.moebius
-              ((((Fin.cons (α := fun i => Fin (n i)) d0 dt i)) : ℕ) + 1) : ℂ)) *
-            f (fun i => n i / ((((Fin.cons (α := fun i => Fin (n i)) d0 dt i)) : ℕ) + 1))
-        else 0) := by
-    have h1 := Fintype.sum_equiv (Fin.consEquiv (fun i => Fin (n i)))
-      (fun p : Fin (n 0) × ((i : Fin k) → Fin (n i.succ)) =>
-        (if ∀ i, (((Fin.cons (α := fun i => Fin (n i)) p.1 p.2 i) : ℕ) + 1 ∣ n i) then
-          (∏ i, (ArithmeticFunction.moebius
-              ((((Fin.cons (α := fun i => Fin (n i)) p.1 p.2 i)) : ℕ) + 1) : ℂ)) *
-            f (fun i => n i / ((((Fin.cons (α := fun i => Fin (n i)) p.1 p.2 i)) : ℕ) + 1))
-        else 0))
-      (fun d : (i : Fin (k + 1)) → Fin (n i) =>
-        (if ∀ i, ((d i : ℕ) + 1 ∣ n i) then
-          (∏ i, (ArithmeticFunction.moebius (((d i) : ℕ) + 1) : ℂ)) *
-            f (fun i => n i / (((d i) : ℕ) + 1))
-        else 0))
-      (fun p => rfl)
-    rw [← h1, Fintype.sum_prod_type]
-  rw [hwG, hsplit]
+  rw [wG, sum_split_head]
+  simp only [Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ]
   apply Finset.sum_congr rfl
   intro d0 _
   have hwGk : wG k (fun t => f (Fin.cons (n 0 / ((d0 : ℕ) + 1)) t)) (fun i => n i.succ)
@@ -86,12 +68,6 @@ private lemma wG_succ (k : ℕ) (f : (Fin (k + 1) → ℕ) → ℂ) (n : Fin (k 
             (fun t => f (Fin.cons (n 0 / ((d0 : ℕ) + 1)) t))
               (fun i => n i.succ / ((((dt i)) : ℕ) + 1))
         else 0) := rfl
-  have hcond : ∀ dt : (i : Fin k) → Fin (n i.succ),
-      (∀ i : Fin (k + 1), (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1 ∣ n i))
-      ↔ ((((d0 : ℕ) + 1 ∣ n 0) ∧ ∀ i : Fin k, ((((dt i) : ℕ) + 1) ∣ n i.succ))) := by
-    intro dt
-    rw [Fin.forall_fin_succ]
-    simp only [Fin.cons_zero, Fin.cons_succ]
   have hprod : ∀ dt : (i : Fin k) → Fin (n i.succ),
       (∏ i, (ArithmeticFunction.moebius ((((Fin.cons (α := fun i => Fin (n i)) d0 dt i)) : ℕ) + 1) :
           ℂ))
@@ -120,15 +96,15 @@ private lemma wG_succ (k : ℕ) (f : (Fin (k + 1) → ℕ) → ℂ) (n : Fin (k 
     apply Finset.sum_congr rfl
     intro dt _
     by_cases ht : ∀ i, ((((dt i) : ℕ) + 1) ∣ n i.succ)
-    · rw [ite_eq_left ((hcond dt).mpr ⟨h0, ht⟩), ite_eq_left ht]
+    · rw [ite_eq_left (And.intro h0 ht), ite_eq_left ht]
       simp only []
       rw [hprod dt, hq dt]
       ring
-    · rw [ite_eq_right (fun h => ht ((hcond dt).mp h).2), ite_eq_right ht, mul_zero]
+    · rw [ite_eq_right (mt And.right ht), ite_eq_right ht, mul_zero]
   · rw [ite_eq_right h0]
     apply Finset.sum_eq_zero
     intro dt _
-    exact ite_eq_right (fun h => h0 ((hcond dt).mp h).1)
+    exact ite_eq_right (mt And.left h0)
 
 /-- Sum of `μ` over divisors: `∑ d ∈ n.divisors, μ d = [n = 1]`. -/
 private lemma sum_moebius_divisors (n : ℕ) (hn : 0 < n) :
@@ -304,17 +280,6 @@ private lemma moebius_inv_1d (N : ℕ) (hN : 0 < N) (Q : ℕ → ℂ) :
   have hmem : N ∈ N.divisors := Nat.mem_divisors.mpr ⟨dvd_rfl, hNne⟩
   simp only [hmem, ite_true]
 
-/-- Split a sum over `(i : Fin (k+1)) → Fin (n i)` into head and tail sums. -/
-private lemma sum_split_head (k : ℕ) (n : Fin (k + 1) → ℕ) (F : ((i : Fin (k + 1)) → Fin (n i)) → ℂ)
-    :
-    (∑ d, F d) = ∑ d0 : Fin (n 0), ∑ dt : (i : Fin k) → Fin (n i.succ),
-      F (Fin.cons (α := fun i => Fin (n i)) d0 dt) := by
-  have h1 := Fintype.sum_equiv (Fin.consEquiv (fun i => Fin (n i)))
-    (fun p : Fin (n 0) × ((i : Fin k) → Fin (n i.succ)) =>
-      F (Fin.cons (α := fun i => Fin (n i)) p.1 p.2))
-    F (fun p => rfl)
-  rw [← h1, Fintype.sum_prod_type]
-
 /-- Multivariable Möbius inversion: `f` is recovered from its `wG`-transform. -/
 private lemma wG_inversion (k : ℕ) (f : (Fin k → ℕ) → ℂ) (n : (Fin k → ℕ))
     (hn : ∀ i, 0 < n i) :
@@ -344,12 +309,6 @@ private lemma wG_inversion (k : ℕ) (f : (Fin k → ℕ) → ℂ) (n : (Fin k �
             wG (k + 1) f (fun i => (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1)) else
                 0) :=
       sum_split_head k n _
-    have hcond : ∀ d0 : Fin (n 0), ∀ dt : (i : Fin k) → Fin (n i.succ),
-        (∀ i : Fin (k + 1), (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1 ∣ n i))
-        ↔ ((((d0 : ℕ) + 1 ∣ n 0) ∧ ∀ i : Fin k, ((((dt i) : ℕ) + 1) ∣ n i.succ))) := by
-      intro d0 dt
-      rw [Fin.forall_fin_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ]
     have hexpand : ∀ (d0 : Fin (n 0)) (dt : (i : Fin k) → Fin (n i.succ)),
         wG (k + 1) f (fun i => (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1))
         = ∑ c0 : Fin ((d0 : ℕ) + 1), if ((c0 : ℕ) + 1 ∣ (d0 : ℕ) + 1) then
@@ -369,20 +328,10 @@ private lemma wG_inversion (k : ℕ) (f : (Fin k → ℕ) → ℂ) (n : (Fin k �
               (ArithmeticFunction.moebius c : ℂ) *
                 f (Fin.cons ((((d0 : ℕ) + 1) / c)) (fun i => n i.succ))) else 0) := by
       intro d0
+      simp only [Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ]
       by_cases h0 : ((d0 : ℕ) + 1 ∣ n 0)
       · rw [ite_eq_left h0]
-        have hcC : ∀ dt : (i : Fin k) → Fin (n i.succ),
-            (if ∀ i, (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1 ∣ n i) then
-              wG (k + 1) f (fun i => (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1)) else
-                  0)
-            = (if ∀ i, ((((dt i) : ℕ) + 1) ∣ n i.succ) then
-              wG (k + 1) f (fun i => (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1)) else
-                  0) := by
-          intro dt
-          by_cases ht : ∀ i, ((((dt i) : ℕ) + 1) ∣ n i.succ)
-          · rw [ite_eq_left ht, ite_eq_left ((hcond d0 dt).mpr ⟨h0, ht⟩)]
-          · rw [ite_eq_right ht, ite_eq_right (fun h => ht ((hcond d0 dt).mp h).2)]
-        simp only [hcC]
+        simp only [h0, true_and]
         simp only [hexpand d0]
         have hpush : (∑ dt : (i : Fin k) → Fin (n i.succ),
             (if ∀ i, ((((dt i) : ℕ) + 1) ∣ n i.succ) then
@@ -480,7 +429,7 @@ private lemma wG_inversion (k : ℕ) (f : (Fin k → ℕ) → ℂ) (n : (Fin k �
       · rw [ite_eq_right h0]
         apply Finset.sum_eq_zero
         intro dt _
-        exact ite_eq_right (fun h => h0 ((hcond d0 dt).mp h).1)
+        exact ite_eq_right (mt And.left h0)
     have hstep1 : (∑ d0 : Fin (n 0), ∑ dt : (i : Fin k) → Fin (n i.succ),
           (if ∀ i, (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1 ∣ n i) then
             wG (k + 1) f (fun i => (((Fin.cons (α := fun i => Fin (n i)) d0 dt i) : ℕ) + 1)) else

@@ -224,10 +224,13 @@ public theorem level_keys_nodup {α : Type u} {β : Type v} [LinearOrder α]
     rwa [List.pairwise_map]
   exact keysOrdered.nodup
 
-private theorem advanceAtLevel_go_some_suffix {α : Type u} {β : Type v}
+/-- For linearly ordered keys, if `advanceAtLevel.go key index entries = some suffix`, then
+`entries = pre ++ suffix` for some list `pre` whose entries all have keys strictly less than
+`key`. -/
+private theorem advanceAtLevel_go_some_eq_append {α : Type u} {β : Type v}
     [LinearOrder α] (key : α) (index : Nat) {entries suffix : List (Entry α β)}
     (found : advanceAtLevel.go key index entries = some suffix) :
-    suffix <:+ entries := by
+    ∃ pre, entries = pre ++ suffix ∧ ∀ entry ∈ pre, entry.key < key := by
   induction entries generalizing suffix with
   | nil => simp [advanceAtLevel.go] at found
   | cons entry entries ih =>
@@ -240,15 +243,22 @@ private theorem advanceAtLevel_go_some_suffix {α : Type u} {β : Type v}
             by_cases visible : index < entry.height
             · simp only [visible, ite_true] at found
               have suffix_eq : suffix = entries := (Option.some.inj found).symm
-              rw [suffix_eq]
-              simp
+              exact ⟨[entry], by rw [suffix_eq]; rfl, by simpa using before⟩
             · simp [visible] at found
         | some remaining =>
             simp only [scanned] at found
             have suffix_eq : suffix = remaining := (Option.some.inj found).symm
-            rw [suffix_eq]
-            exact (ih scanned).trans (by simp)
+            obtain ⟨pre, split, pre_before⟩ := ih scanned
+            refine ⟨entry :: pre, by rw [split, suffix_eq]; rfl, ?_⟩
+            simpa using ⟨before, pre_before⟩
       · simp [before] at found
+
+private theorem advanceAtLevel_go_some_suffix {α : Type u} {β : Type v}
+    [LinearOrder α] (key : α) (index : Nat) {entries suffix : List (Entry α β)}
+    (found : advanceAtLevel.go key index entries = some suffix) :
+    suffix <:+ entries := by
+  obtain ⟨pre, split, _⟩ := advanceAtLevel_go_some_eq_append key index found
+  exact ⟨pre, split.symm⟩
 
 /-- **One search step returns a suffix.** For every search key, every level $i$ and every list
 $L$ of skip-list nodes, advancing the search at level $i$ on $L$ returns a suffix of $L$. -/
@@ -285,31 +295,13 @@ private theorem advanceAtLevel_go_some_lookup_eq {α : Type u} {β : Type v}
     (found : advanceAtLevel.go key index entries = some suffix) :
     (suffix.map fun entry => (entry.key, entry.value)).lookup key =
       (entries.map fun entry => (entry.key, entry.value)).lookup key := by
-  induction entries generalizing suffix with
-  | nil => simp [advanceAtLevel.go] at found
-  | cons entry entries ih =>
-      rw [advanceAtLevel.go] at found
-      by_cases before : entry.key < key
-      · simp only [before, ite_true] at found
-        have mismatch : (key == entry.key) = false := by simp [ne_of_gt before]
-        rw [List.map_cons, List.lookup_cons]
-        simp only [mismatch]
-        cases scanned : advanceAtLevel.go key index entries with
-        | none =>
-            simp only [scanned] at found
-            by_cases visible : index < entry.height
-            · simp only [visible, ite_true] at found
-              exact congrArg
-                (fun remaining =>
-                  (remaining.map fun entry => (entry.key, entry.value)).lookup key)
-                (Option.some.inj found).symm
-            · simp [visible] at found
-        | some remaining =>
-            simp only [scanned] at found
-            have suffix_eq : suffix = remaining := (Option.some.inj found).symm
-            rw [suffix_eq]
-            exact ih scanned
-      · simp [before] at found
+  obtain ⟨pre, split, before⟩ := advanceAtLevel_go_some_eq_append key index found
+  have skipped : (pre.map fun entry => (entry.key, entry.value)).lookup key = none := by
+    rw [List.lookup_eq_none_iff]
+    intro pair member
+    obtain ⟨entry, entry_member, rfl⟩ := List.mem_map.mp member
+    simp [ne_of_gt (before entry entry_member)]
+  rw [split, List.map_append, List.lookup_append, skipped, Option.none_or]
 
 private theorem advanceAtLevel_lookup_eq {α : Type u} {β : Type v}
     [LinearOrder α] (key : α) (index : Nat) (entries : List (Entry α β)) :
@@ -344,47 +336,45 @@ public theorem lookup_eq_abstraction {α : Type u} {β : Type v} [LinearOrder α
       (List.range (list.entries.foldl (fun result entry => max result entry.height) 0)).reverse
       list.entries
 
+/-- For linearly ordered keys, every entry in `insert.go key value requestedHeight entries`
+equals the node with key `key`, value `value`, and height `max 1 requestedHeight`, or has the
+same key and height as an entry of `entries`. -/
+private theorem mem_insert_go {α : Type u} {β : Type v} [LinearOrder α]
+    {key : α} {value : β} {requestedHeight : Nat} {entries : List (Entry α β)}
+    {entry : Entry α β} (member : entry ∈ insert.go key value requestedHeight entries) :
+    entry = { key, value, height := max 1 requestedHeight } ∨
+      ∃ old ∈ entries, entry.key = old.key ∧ entry.height = old.height := by
+  induction entries with
+  | nil => simpa [insert.go] using member
+  | cons head entries ih =>
+      rw [insert.go] at member
+      split_ifs at member with key_head head_key
+      · simp only [List.mem_cons] at member
+        rcases member with new | rfl | member
+        · exact Or.inl new
+        · exact Or.inr ⟨entry, by simp, rfl, rfl⟩
+        · exact Or.inr ⟨entry, by simp [member], rfl, rfl⟩
+      · simp only [List.mem_cons] at member
+        rcases member with rfl | member
+        · exact Or.inr ⟨entry, by simp, rfl, rfl⟩
+        · rcases ih member with new | ⟨old, old_member, same⟩
+          · exact Or.inl new
+          · exact Or.inr ⟨old, by simp [old_member], same⟩
+      · simp only [List.mem_cons] at member
+        rcases member with rfl | member
+        · exact Or.inr ⟨head, by simp, rfl, rfl⟩
+        · exact Or.inr ⟨entry, by simp [member], rfl, rfl⟩
+
 private theorem all_lt_insert_go {α : Type u} {β : Type v} [LinearOrder α]
     {bound key : α} {value : β} {requestedHeight : Nat}
     {entries : List (Entry α β)} (bound_key : bound < key)
     (bound_entries : ∀ entry ∈ entries, bound < entry.key) :
     ∀ entry ∈ insert.go key value requestedHeight entries, bound < entry.key := by
-  induction entries with
-  | nil =>
-      intro entry member
-      simp only [insert.go, List.mem_singleton] at member
-      subst entry
-      exact bound_key
-  | cons head entries ih =>
-      have bound_head := bound_entries head (by simp)
-      have bound_tail : ∀ entry ∈ entries, bound < entry.key := by
-        intro entry member
-        exact bound_entries entry (by simp [member])
-      by_cases key_head : key < head.key
-      · rw [insert.go]
-        simp only [key_head, ite_true]
-        intro entry member
-        simp only [List.mem_cons] at member
-        rcases member with rfl | rfl | member
-        · exact bound_key
-        · exact bound_head
-        · exact bound_tail entry member
-      · by_cases head_key : head.key < key
-        · rw [insert.go]
-          simp only [key_head, ite_false, head_key, ite_true]
-          intro entry member
-          simp only [List.mem_cons] at member
-          rcases member with rfl | member
-          · exact bound_head
-          · exact ih bound_tail entry member
-        · have key_eq : key = head.key :=
-            le_antisymm (le_of_not_gt head_key) (le_of_not_gt key_head)
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, List.mem_cons]
-          intro entry member
-          rcases member with rfl | member
-          · simpa [key_eq] using bound_entries head (by simp)
-          · exact bound_entries entry (by simp [member])
+  intro entry member
+  rcases mem_insert_go member with rfl | ⟨old, old_member, same_key, -⟩
+  · exact bound_key
+  · rw [same_key]
+    exact bound_entries old old_member
 
 private theorem pairwise_insert_go {α : Type u} {β : Type v} [LinearOrder α]
     (key : α) (value : β) (requestedHeight : Nat) (entries : List (Entry α β))
@@ -419,40 +409,11 @@ private theorem heights_positive_insert_go {α : Type u} {β : Type v}
     (entries : List (Entry α β))
     (positive : ∀ entry ∈ entries, 0 < entry.height) :
     ∀ entry ∈ insert.go key value requestedHeight entries, 0 < entry.height := by
-  induction entries with
-  | nil =>
-      intro entry member
-      simp only [insert.go, List.mem_singleton] at member
-      subst entry
-      exact Nat.zero_lt_of_ne_zero (by simp)
-  | cons head entries ih =>
-      have headPositive := positive head (by simp)
-      have tailPositive : ∀ entry ∈ entries, 0 < entry.height := by
-        intro entry member
-        exact positive entry (by simp [member])
-      by_cases key_head : key < head.key
-      · rw [insert.go]
-        simp only [key_head, ite_true]
-        intro entry member
-        simp only [List.mem_cons] at member
-        rcases member with rfl | rfl | member
-        · exact Nat.zero_lt_of_ne_zero (by simp)
-        · exact headPositive
-        · exact tailPositive entry member
-      · by_cases head_key : head.key < key
-        · rw [insert.go]
-          simp only [key_head, ite_false, head_key, ite_true]
-          intro entry member
-          simp only [List.mem_cons] at member
-          rcases member with rfl | member
-          · exact headPositive
-          · exact ih tailPositive entry member
-        · rw [insert.go]
-          simp only [key_head, ite_false, head_key, List.mem_cons]
-          intro entry member
-          rcases member with rfl | member
-          · exact headPositive
-          · exact tailPositive entry member
+  intro entry member
+  rcases mem_insert_go member with rfl | ⟨old, old_member, -, same_height⟩
+  · exact Nat.zero_lt_of_ne_zero (by simp)
+  · rw [same_height]
+    exact positive old old_member
 
 /-- **Insertion preserves skip-list validity.** Let $\alpha$ be a linearly ordered type and
 $\beta$ a type. If a skip list with keys in $\alpha$ and values in $\beta$ is valid, then for every

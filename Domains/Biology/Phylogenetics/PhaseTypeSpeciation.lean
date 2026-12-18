@@ -70,6 +70,7 @@ gives the exponential density and survival, and the Yule tree likelihood.
 
 * `WantedExt.Biology.PhaseTypeSpeciationWanted.exp_nonnegative`
 * `WantedExt.Biology.PhaseTypeSpeciationWanted.exp_subgenerator_nonnegative`
+* `WantedExt.Biology.PhaseTypeSpeciationWanted.vecMul_exp_nonneg`
 * `WantedExt.Biology.PhaseTypeSpeciationWanted.density_nonnegative`
 * `WantedExt.Biology.PhaseTypeSpeciationWanted.matrix_function_deriv`
 * `WantedExt.Biology.PhaseTypeSpeciationWanted.survival_deriv`
@@ -309,18 +310,19 @@ private theorem exp_subgenerator_nonnegative {n : ℕ}
   exact mul_nonneg (exp_nonnegative _ (fun a b => mul_nonneg hz (hB a b)) i j)
     (Real.exp_pos _).le
 
+/-- For a nonnegative row vector `α`, a matrix `Q` with nonnegative off-diagonal
+entries and `0 ≤ z`, every entry of the row vector `α e^{zQ}` is nonnegative. -/
+private theorem vecMul_exp_nonneg {n : ℕ} (α : Fin n → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
+    (hα : ∀ i, 0 ≤ α i) (hoff : ∀ i j, i ≠ j → 0 ≤ Q i j) (z : ℝ) (hz : 0 ≤ z)
+    (i : Fin n) : 0 ≤ (α ᵥ* NormedSpace.exp (z • Q)) i :=
+  dotProduct_nonneg_of_nonneg hα fun j => exp_subgenerator_nonnegative Q hoff z hz j i
+
 private theorem density_nonnegative {n : ℕ} (α : Fin n → ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (hPH : IsValidPH α Q) (z : ℝ) (hz : 0 ≤ z) :
     0 ≤ phaseTypeDensity α Q z := by
-  unfold phaseTypeDensity dotProduct
-  apply Finset.sum_nonneg
-  intro i _
-  apply mul_nonneg (hPH.1.1 i)
-  unfold Matrix.mulVec dotProduct
-  apply Finset.sum_nonneg
-  intro j _
-  exact mul_nonneg (exp_subgenerator_nonnegative Q hPH.2.1.1 z hz i j)
-    (neg_nonneg.mpr (hPH.2.1.2.2 j))
+  rw [phaseTypeDensity, Matrix.dotProduct_mulVec]
+  exact dotProduct_nonneg_of_nonneg (vecMul_exp_nonneg α Q hPH.1.1 hPH.2.1.1 z hz)
+    fun j => neg_nonneg.mpr (hPH.2.1.2.2 j)
 
 set_option backward.isDefEq.respectTransparency false in
 open scoped Matrix.Norms.Operator in
@@ -432,24 +434,16 @@ private theorem density_from_cdf {n : ℕ} (α : Fin n → ℝ)
 private theorem survival_nonnegative {n : ℕ} (α : Fin n → ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (hPH : IsValidPH α Q) (z : ℝ) (hz : 0 ≤ z) :
     0 ≤ phaseTypeSurvival α Q z := by
-  unfold phaseTypeSurvival dotProduct
-  apply Finset.sum_nonneg
-  intro i _
-  apply mul_nonneg (hPH.1.1 i)
-  unfold Matrix.mulVec dotProduct
-  apply Finset.sum_nonneg
-  intro j _
-  simpa using exp_subgenerator_nonnegative Q hPH.2.1.1 z hz i j
+  rw [phaseTypeSurvival, Matrix.dotProduct_mulVec]
+  exact dotProduct_nonneg_of_nonneg (vecMul_exp_nonneg α Q hPH.1.1 hPH.2.1.1 z hz)
+    fun _ => zero_le_one
 
 private theorem matrix_function_tendsto {n : ℕ} (α : Fin n → ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (hPH : IsValidPH α Q) (v : Fin n → ℝ) :
     Tendsto (fun z : ℝ => α ⬝ᵥ (NormedSpace.exp (z • Q) *ᵥ v)) atTop (𝓝 0) := by
   let R := fun z : ℝ => α ᵥ* NormedSpace.exp (z • Q)
-  have hn (z : ℝ) (hz : 0 ≤ z) (i : Fin n) : 0 ≤ R z i := by
-    change 0 ≤ ∑ j, α j * NormedSpace.exp (z • Q) j i
-    apply Finset.sum_nonneg
-    intro j _
-    exact mul_nonneg (hPH.1.1 j) (exp_subgenerator_nonnegative Q hPH.2.1.1 z hz j i)
+  have hn (z : ℝ) (hz : 0 ≤ z) (i : Fin n) : 0 ≤ R z i :=
+    vecMul_exp_nonneg α Q hPH.1.1 hPH.2.1.1 z hz i
   have hs (z : ℝ) : ∑ i, R z i = phaseTypeSurvival α Q z := by
     rw [phaseTypeSurvival, Matrix.dotProduct_mulVec]
     simp [dotProduct, R]
@@ -624,10 +618,8 @@ private theorem coxian_valid (m : ℕ) (hm : 0 < m) (α : Fin m → ℝ)
   let R := fun z : ℝ => α ᵥ* NormedSpace.exp (z • Q)
   let G := fun i : Fin m => fun z : ℝ =>
     ∑ j : Fin m, if i.val = j.val + 1 then R z j * nextProb j * rate j else 0
-  have hn (i : Fin m) (z : ℝ) (hz : 0 ≤ z) : 0 ≤ R z i := by
-    change 0 ≤ ∑ j, α j * NormedSpace.exp (z • Q) j i
-    exact Finset.sum_nonneg fun j _ =>
-      mul_nonneg (hαn j) (exp_subgenerator_nonnegative Q hoff z hz j i)
+  have hn (i : Fin m) (z : ℝ) (hz : 0 ≤ z) : 0 ≤ R z i :=
+    vecMul_exp_nonneg α Q hαn hoff z hz i
   have hd (i : Fin m) (z : ℝ) :
       HasDerivAt (fun t => R t i) (-rate i * R z i + G i z) z := by
     have hd0 := matrix_function_deriv α Q (Pi.single i 1) z

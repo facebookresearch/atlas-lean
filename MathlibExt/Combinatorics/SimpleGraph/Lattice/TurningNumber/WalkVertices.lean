@@ -111,17 +111,20 @@ theorem lexmax_corner (d : Fin n → Fin 4)
   refine ⟨M, ?_⟩
   have hsucc := pos_succ d hclosed M
   have hpred := pos_pred d hclosed M
+  -- No vertex lies one east or one north step beyond the lexicographically largest vertex.
+  have hnotabove : ∀ (k : Fin n) (s : ℤ × ℤ), (s = (1, 0) ∨ s = (0, 1)) →
+      pos d k ≠ pos d M + s := by
+    intro k s hs hk
+    have hlt : toLex (pos d M) < toLex (pos d k) := by
+      rw [hk, Prod.Lex.lt_iff]; rcases hs with rfl | rfl <;> simp
+    exact absurd (hmax k (Finset.mem_univ k)) (not_le.2 hlt)
   have hout : d M = 2 ∨ d M = 3 := by
     have hcases := stepOf_coords (d M)
     by_contra hcon
     rw [not_or] at hcon
     rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · have : toLex (pos d M) < toLex (pos d (M + 1)) := by
-        rw [hsucc, hs]; apply Prod.Lex.lt_iff.2; left; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
-    · have : toLex (pos d M) < toLex (pos d (M + 1)) := by
-        rw [hsucc, hs]; apply Prod.Lex.lt_iff.2; right; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
+    · exact hnotabove (M + 1) (1, 0) (Or.inl rfl) (by rw [hsucc, hs])
+    · exact hnotabove (M + 1) (0, 1) (Or.inr rfl) (by rw [hsucc, hs])
     · exact hcon.1 he
     · exact hcon.2 he
   have hin : d (M - 1) = 0 ∨ d (M - 1) = 1 := by
@@ -131,14 +134,8 @@ theorem lexmax_corner (d : Fin n → Fin 4)
     rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
     · exact hcon.1 he
     · exact hcon.2 he
-    · have hlt : toLex (pos d M) < toLex (pos d (M - 1)) := by
-        have : pos d (M - 1) = pos d M + (1, 0) := by rw [hpred, hs]; ext <;> simp
-        rw [this]; apply Prod.Lex.lt_iff.2; left; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 hlt)
-    · have hlt : toLex (pos d M) < toLex (pos d (M - 1)) := by
-        have : pos d (M - 1) = pos d M + (0, 1) := by rw [hpred, hs]; ext <;> simp
-        rw [this]; apply Prod.Lex.lt_iff.2; right; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 hlt)
+    · exact hnotabove (M - 1) (1, 0) (Or.inl rfl) (by rw [hpred, hs]; ext <;> simp)
+    · exact hnotabove (M - 1) (0, 1) (Or.inr rfl) (by rw [hpred, hs]; ext <;> simp)
   have hrf := hreflexfree (M - 1)
   rw [sub_add_cancel] at hrf
   rcases hin with h0 | h1

@@ -47,17 +47,29 @@ theorem erase_mem_of_isLowerSet {𝒜 : Finset (Finset α)}
   have : (s.erase i : Finset α) ≤ s := Finset.erase_subset _ _
   exact h this hs
 
+theorem downComp_eq_self_iff (i : α) (𝒜 : Finset (Finset α)) :
+    Down.compression i 𝒜 = 𝒜 ↔ ∀ s ∈ 𝒜, s.erase i ∈ 𝒜 := by
+  constructor
+  · intro h s hs
+    rw [← h] at hs ⊢
+    exact Down.erase_mem_compression_of_mem_compression hs
+  · intro h
+    ext s
+    rw [Down.mem_compression]
+    constructor
+    · rintro (⟨hs, _⟩ | ⟨_, hins⟩)
+      · exact hs
+      · have herase := h _ hins
+        by_cases hi : i ∈ s
+        · rwa [insert_eq_of_mem hi] at hins
+        · rwa [erase_insert hi] at herase
+    · intro hs
+      exact Or.inl ⟨hs, h s hs⟩
+
 theorem downComp_eq_self_of_isLowerSet {𝒜 : Finset (Finset α)}
     (h : IsLowerSet (𝒜 : Set (Finset α))) (i : α) :
-    Down.compression i 𝒜 = 𝒜 := by
-  ext s
-  rw [Down.mem_compression]
-  constructor
-  · rintro (⟨hs, _⟩ | ⟨_, hins⟩)
-    · exact hs
-    · exact h (Finset.subset_insert i s) hins
-  · intro hs
-    exact Or.inl ⟨hs, erase_mem_of_isLowerSet h hs i⟩
+    Down.compression i 𝒜 = 𝒜 :=
+  (downComp_eq_self_iff i 𝒜).2 fun _ hs => erase_mem_of_isLowerSet h hs i
 
 /-- Down-compression at each coordinate of `cs` in turn (the head of `cs` is applied last). -/
 def iterDownComp (cs : List α) (𝒜 : Finset (Finset α)) : Finset (Finset α) :=
@@ -74,13 +86,23 @@ theorem iterDownComp_card (cs : List α) (𝒜 : Finset (Finset α)) :
   | nil => rfl
   | cons i cs ih => rw [iterDownComp_cons, Down.card_compression, ih]
 
+/-- For coordinates with decidable equality and a preorder-valued function `F` on pairs of
+finite families, suppose compressing both families at any `i ∈ cs` never decreases `F` for any
+pair. Then applying `iterDownComp cs` to both families does not decrease `F`. -/
+private theorem le_iterDownComp_of_le_downComp {β : Type*} [Preorder β]
+    (F : Finset (Finset α) → Finset (Finset α) → β) (cs : List α)
+    (hstep : ∀ i ∈ cs, ∀ 𝒜 ℬ, F 𝒜 ℬ ≤ F (Down.compression i 𝒜) (Down.compression i ℬ))
+    (𝒜 ℬ : Finset (Finset α)) :
+    F 𝒜 ℬ ≤ F (iterDownComp cs 𝒜) (iterDownComp cs ℬ) := by
+  unfold iterDownComp
+  exact List.foldr_rel (l := cs) (f := Down.compression) (g := Down.compression)
+    (a := 𝒜) (b := ℬ) (r := fun 𝒜' ℬ' => F 𝒜 ℬ ≤ F 𝒜' ℬ') le_rfl
+    (fun i hi 𝒜' ℬ' h => le_trans h (hstep i hi 𝒜' ℬ'))
+
 theorem dpairsCount_iterDownComp_mono (cs : List α) (𝒜 ℬ : Finset (Finset α)) :
-    dpairsCount 𝒜 ℬ ≤ dpairsCount (iterDownComp cs 𝒜) (iterDownComp cs ℬ) := by
-  induction cs with
-  | nil => simp
-  | cons i cs ih =>
-      rw [iterDownComp_cons, iterDownComp_cons]
-      exact le_trans ih (dpairsCount_downDown_mono _ _ i)
+    dpairsCount 𝒜 ℬ ≤ dpairsCount (iterDownComp cs 𝒜) (iterDownComp cs ℬ) :=
+  le_iterDownComp_of_le_downComp dpairsCount cs
+    (fun i _ 𝒜 ℬ => dpairsCount_downDown_mono 𝒜 ℬ i) 𝒜 ℬ
 
 section Weighted
 
@@ -88,22 +110,15 @@ variable [Fintype α]
 
 theorem wdpairs_iterDownComp_mono {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤ w x b) (cs : List α)
     (hdom : ∀ i ∈ cs, w i true ≤ w i false) (𝒜 ℬ : Finset (Finset α)) :
-    wdpairs w 𝒜 ℬ ≤ wdpairs w (iterDownComp cs 𝒜) (iterDownComp cs ℬ) := by
-  induction cs with
-  | nil => simp
-  | cons i cs ih =>
-      rw [iterDownComp_cons, iterDownComp_cons]
-      refine le_trans (ih (fun j hj => hdom j (List.mem_cons_of_mem i hj))) ?_
-      exact wdpairs_downDown_mono hw i (hdom i (List.mem_cons_self)) _ _
+    wdpairs w 𝒜 ℬ ≤ wdpairs w (iterDownComp cs 𝒜) (iterDownComp cs ℬ) :=
+  le_iterDownComp_of_le_downComp (wdpairs w) cs
+    (fun i hi 𝒜 ℬ => wdpairs_downDown_mono hw i (hdom i hi) 𝒜 ℬ) 𝒜 ℬ
 
 theorem wdpairs_symm_iterDownComp_mono {w : α → Bool → ℝ} (hsym : ∀ x, w x false = w x true)
     (cs : List α) (𝒜 ℬ : Finset (Finset α)) :
-    wdpairs w 𝒜 ℬ ≤ wdpairs w (iterDownComp cs 𝒜) (iterDownComp cs ℬ) := by
-  induction cs with
-  | nil => simp
-  | cons i cs ih =>
-      rw [iterDownComp_cons, iterDownComp_cons]
-      exact le_trans ih (wdpairs_symm_downDown_mono hsym i _ _)
+    wdpairs w 𝒜 ℬ ≤ wdpairs w (iterDownComp cs 𝒜) (iterDownComp cs ℬ) :=
+  le_iterDownComp_of_le_downComp (wdpairs w) cs
+    (fun i _ 𝒜 ℬ => wdpairs_symm_downDown_mono hsym i 𝒜 ℬ) 𝒜 ℬ
 
 end Weighted
 
@@ -160,13 +175,9 @@ theorem fmarg_le_downComp {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤ w x b) 
 
 theorem fmarg_le_iterDownComp {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤ w x b) (cs : List α)
     (hdom : ∀ i ∈ cs, w i true ≤ w i false) (𝒜 : Finset (Finset α)) :
-    fmarg w 𝒜 ≤ fmarg w (iterDownComp cs 𝒜) := by
-  induction cs with
-  | nil => simp
-  | cons i cs ih =>
-      rw [iterDownComp_cons]
-      refine le_trans (ih (fun j hj => hdom j (List.mem_cons_of_mem i hj))) ?_
-      exact fmarg_le_downComp hw i (hdom i (List.mem_cons_self)) _
+    fmarg w 𝒜 ≤ fmarg w (iterDownComp cs 𝒜) :=
+  le_iterDownComp_of_le_downComp (fun 𝒜 _ => fmarg w 𝒜) cs
+    (fun i hi 𝒜 _ => fmarg_le_downComp hw i (hdom i hi) 𝒜) 𝒜 𝒜
 
 end Weighted
 
@@ -177,25 +188,6 @@ theorem iterDownComp_eq_self_of_isLowerSet {𝒜 : Finset (Finset α)}
   | nil => rfl
   | cons i cs ih =>
       rw [iterDownComp_cons, ih, downComp_eq_self_of_isLowerSet h i]
-
-theorem downComp_eq_self_iff (i : α) (𝒜 : Finset (Finset α)) :
-    Down.compression i 𝒜 = 𝒜 ↔ ∀ s ∈ 𝒜, s.erase i ∈ 𝒜 := by
-  constructor
-  · intro h s hs
-    rw [← h] at hs ⊢
-    exact Down.erase_mem_compression_of_mem_compression hs
-  · intro h
-    ext s
-    rw [Down.mem_compression]
-    constructor
-    · rintro (⟨hs, _⟩ | ⟨_, hins⟩)
-      · exact hs
-      · have herase := h _ hins
-        by_cases hi : i ∈ s
-        · rwa [insert_eq_of_mem hi] at hins
-        · rwa [erase_insert hi] at herase
-    · intro hs
-      exact Or.inl ⟨hs, h s hs⟩
 
 theorem isLowerSet_of_erase_closed {𝒜 : Finset (Finset α)}
     (h : ∀ s ∈ 𝒜, ∀ i, s.erase i ∈ 𝒜) : IsLowerSet (𝒜 : Set (Finset α)) := by

@@ -108,16 +108,8 @@ private lemma card_covering {G L : ℕ} (hL : L ≤ G) (x : Fin G) :
   classical
   let : NeZero G := ⟨by have := x.isLt; omega⟩
   calc
-    _ = (Finset.univ.filter fun d : Fin G => d.val < L).card := by
-      refine Finset.card_bij (fun s _ => x - s) ?_ ?_ ?_
-      · intro s hs
-        simpa only [Finset.mem_filter, Finset.mem_univ, true_and, covers_iff] using hs
-      · intro s hs t ht h
-        exact sub_right_injective h
-      · intro d hd
-        refine ⟨x - d, ?_, by simp⟩
-        simpa only [Finset.mem_filter, Finset.mem_univ, true_and, covers_iff,
-          sub_sub_cancel] using hd
+    _ = (Finset.univ.filter fun d : Fin G => d.val < L).card :=
+      Finset.card_equiv (Equiv.subLeft x) (by simp [covers_iff])
     _ = L := by simpa [Nat.min_eq_right hL] using (Fin.card_filter_val_lt (n := G) (m := L))
 
 private lemma card_noncovering {G L : ℕ} (hL : L ≤ G) (x : Fin G) :
@@ -127,6 +119,15 @@ private lemma card_noncovering {G L : ℕ} (hL : L ≤ G) (x : Fin G) :
   rw [card_covering hL x, Finset.card_univ, Fintype.card_fin] at h
   omega
 
+/-- The tuples `Fin N → Fin G` whose `i`-th entry lies in `A` for `i ∈ S` and in `B` for
+`i ∉ S` number `A.card ^ S.card * B.card ^ (N - S.card)`. -/
+private lemma card_piFinset_ite {G N : ℕ} (S : Finset (Fin N)) (A B : Finset (Fin G)) :
+    (Fintype.piFinset fun i : Fin N => if i ∈ S then A else B).card =
+      A.card ^ S.card * B.card ^ (N - S.card) := by
+  simp_rw [Fintype.card_piFinset, apply_ite Finset.card]
+  rw [Finset.prod_ite]
+  simp [Finset.filter_not, Finset.card_sdiff]
+
 private lemma card_support {G L N : ℕ} (hL : L ≤ G) (x : Fin G) (S : Finset (Fin N)) :
     (Finset.univ.filter fun starts : Fin N → Fin G =>
       (Finset.univ.filter fun j => Covers G L (starts j) x) = S).card =
@@ -135,8 +136,8 @@ private lemma card_support {G L N : ℕ} (hL : L ≤ G) (x : Fin G) (S : Finset 
   have he :
       (Finset.univ.filter fun starts : Fin N → Fin G =>
         (Finset.univ.filter fun j => Covers G L (starts j) x) = S) =
-      Fintype.piFinset (fun j => Finset.univ.filter fun s : Fin G =>
-        if j ∈ S then Covers G L s x else ¬ Covers G L s x) := by
+      Fintype.piFinset (fun j => if j ∈ S then Finset.univ.filter (Covers G L · x)
+        else Finset.univ.filter fun s => ¬ Covers G L s x) := by
     ext starts
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fintype.mem_piFinset]
     constructor
@@ -144,25 +145,14 @@ private lemma card_support {G L N : ℕ} (hL : L ≤ G) (x : Fin G) (S : Finset 
       have hj : Covers G L (starts j) x ↔ j ∈ S := by
         simpa using (Finset.ext_iff.mp h j)
       split_ifs with hmem
-      · exact hj.mpr hmem
-      · exact fun hc => hmem (hj.mp hc)
+      · simpa using hj.mpr hmem
+      · simpa using fun hc => hmem (hj.mp hc)
     · intro h
       ext j
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       specialize h j
       split_ifs at h with hmem <;> simp_all
-  rw [he, Fintype.card_piFinset]
-  have hc (j : Fin N) :
-      (Finset.univ.filter fun s : Fin G =>
-        if j ∈ S then Covers G L s x else ¬ Covers G L s x).card =
-        if j ∈ S then L else G - L := by
-    split_ifs <;> simp only [card_covering hL x, card_noncovering hL x]
-  simp_rw [hc]
-  rw [Finset.prod_ite]
-  have hf : (Finset.univ.filter fun j : Fin N => j ∉ S) = Finset.univ \ S := by
-    ext j
-    simp
-  simp [hf, Finset.card_sdiff]
+  rw [he, card_piFinset_ite, card_covering hL x, card_noncovering hL x]
 
 /-- `normalizedCount` agrees with Mathlib's totalized uniform measure on all start tuples.
 This measure is a probability law only when the sample space is nonempty. -/
@@ -282,15 +272,8 @@ private lemma card_forward {G L : ℕ} (hL : L ≤ G) (x : Fin G) :
   classical
   let : NeZero G := ⟨by have := x.isLt; omega⟩
   calc
-    _ = (Finset.univ.filter fun d : Fin G => 0 < d.val ∧ d.val < L).card := by
-      refine Finset.card_bij (fun s _ => s - x) ?_ ?_ ?_
-      · intro s hs
-        simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using hs
-      · intro s hs t ht h
-        exact sub_left_injective h
-      · intro d hd
-        refine ⟨d + x, ?_, by simp⟩
-        simpa using hd
+    _ = (Finset.univ.filter fun d : Fin G => 0 < d.val ∧ d.val < L).card :=
+      Finset.card_equiv (Equiv.subRight x) (by simp)
     _ = (Finset.univ : Finset (Fin (L - 1))).card := by
       refine Finset.card_bij (fun d hd =>
         ⟨d.val - 1, by have hh := (Finset.mem_filter.mp hd).2; omega⟩) ?_ ?_ ?_
@@ -328,10 +311,11 @@ private lemma card_noSuccessor {G L N : ℕ} (hL : L ≤ G) (j : Fin N) :
       dsimp [allowed]
       omega
     have he : (event.filter fun starts => starts j = s) =
-        Fintype.piFinset (fun i : Fin N => if i = j then {s} else allowed) := by
+        Fintype.piFinset (fun i : Fin N => if i ∈ ({j} : Finset (Fin N)) then {s}
+          else allowed) := by
       ext starts
       simp only [event, Finset.mem_filter, Finset.mem_univ, true_and,
-        Fintype.mem_piFinset]
+        Fintype.mem_piFinset, Finset.mem_singleton]
       constructor
       · rintro ⟨h, hj⟩ i
         by_cases hi : i = j
@@ -347,10 +331,8 @@ private lemma card_noSuccessor {G L N : ℕ} (hL : L ≤ G) (j : Fin N) :
         simp only [ite_eq_right hi, allowed, Finset.mem_filter, Finset.mem_univ,
           true_and] at hmem
         simpa only [offset_eq, hj] using hmem
-    rw [he, Fintype.card_piFinset]
-    simp_rw [apply_ite Finset.card, Finset.card_singleton, ha]
-    rw [Finset.prod_ite]
-    simp [Finset.filter_ne']
+    rw [he, card_piFinset_ite]
+    simp [ha]
   change event.card = _
   rw [Finset.card_eq_sum_card_fiberwise
     (f := fun starts : Fin N → Fin G => starts j) (t := Finset.univ)

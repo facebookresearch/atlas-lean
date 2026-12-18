@@ -123,12 +123,8 @@ theorem card_le_of_isFinitePartition {Atom X : Type*} [Infinite Atom] [Decidable
   have h𝒢_inv : ∀ π : Equiv.Perm Atom, ∀ {G}, G ∈ 𝒢 → π • G ∈ 𝒢 := by
     intro π G hG
     have h := isSplit_smul hℱinv π hG
-    have hcompl : (π • G.carrier)ᶜ = π • G.carrierᶜ := by
-      ext x
-      rw [Set.mem_compl_iff, Set.mem_smul_set_iff_inv_smul_mem,
-        Set.mem_smul_set_iff_inv_smul_mem, Set.mem_compl_iff]
     change IsSplit (FSSet.carrier '' ℱ) (π • G.carrier) (π • G.carrier)ᶜ
-    rwa [hcompl]
+    rwa [← Set.smul_set_compl]
   have h𝒢_dim : ∀ G ∈ 𝒢, (permSupp (Atom := Atom) G).card ≤ splitSupportBound (2 * d) l d := by
     intro G hG
     obtain ⟨S, hScard, hSU, -⟩ := splits_support_card_le hℱinv hℱorb hℱdim hG
@@ -139,11 +135,7 @@ theorem card_le_of_isFinitePartition {Atom X : Type*} [Infinite Atom] [Decidable
     have hpair := hasAtMostOrbits_splits hℱinv hℱorb hℱdim
     refine hpair.of_injOn (f := fun G : FSSet Atom X => (G.carrier, G.carrierᶜ)) ?_ ?_ ?_ h𝒢_inv
     · intro π G
-      refine Prod.ext rfl ?_
-      ext x
-      change x ∈ (π • G.carrier)ᶜ ↔ x ∈ π • G.carrierᶜ
-      rw [Set.mem_compl_iff, Set.mem_smul_set_iff_inv_smul_mem,
-        Set.mem_smul_set_iff_inv_smul_mem, Set.mem_compl_iff]
+      exact Prod.ext rfl (Set.smul_set_compl (a := π) (s := G.carrier)).symm
     · intro G hG
       exact hG
     · intro G₁ _ G₂ _ hEq

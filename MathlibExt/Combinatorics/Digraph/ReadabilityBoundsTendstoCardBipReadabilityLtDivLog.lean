@@ -34,10 +34,8 @@ private theorem exists_bounded_alphabet (n R : ℕ) (G : Fin n → Fin n → Pro
   classical
   obtain ⟨α, ls, lp, hs, hp, hG⟩ := bipReadability_spec G
   let I := (Fin n ⊕ Fin n) × Fin R
-  let f : I → Option α := fun i =>
-    match i.1 with
-    | .inl u => (ls u)[i.2.val]?
-    | .inr v => (lp v)[i.2.val]?
+  let L : Fin n ⊕ Fin n → List α := Sum.elim ls lp
+  let f : I → Option α := fun i => (L i.1)[i.2.val]?
   let B := {a : α // ∃ i : I, f i = some a}
   let idx : B → I := fun a => a.property.choose
   have hidx (a : B) : f (idx a) = some a.val := a.property.choose_spec
@@ -51,16 +49,16 @@ private theorem exists_bounded_alphabet (n R : ℕ) (G : Fin n → Fin n → Pro
     simpa [I, Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, two_mul,
       Nat.add_mul] using Fintype.card_le_of_injective idx hinj
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hc
-  have hls (u : Fin n) (a : α) (ha : a ∈ ls u) : ∃ i : I, f i = some a := by
+  have hL : ∀ x, (L x).length = bipReadability G := Sum.rec hs hp
+  have exists_index_of_mem_label (x : Fin n ⊕ Fin n) (a : α) (ha : a ∈ L x) :
+      ∃ i : I, f i = some a := by
     obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp ha
-    exact ⟨(.inl u, ⟨j, lt_of_lt_of_le (by simpa [hs] using hj) hr⟩),
-      by simpa [f] using (List.getElem?_eq_getElem hj).trans (congrArg some he)⟩
-  have hlp (v : Fin n) (a : α) (ha : a ∈ lp v) : ∃ i : I, f i = some a := by
-    obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp ha
-    exact ⟨(.inr v, ⟨j, lt_of_lt_of_le (by simpa [hp] using hj) hr⟩),
-      by simpa [f] using (List.getElem?_eq_getElem hj).trans (congrArg some he)⟩
-  let lsB : Fin n → List B := fun u => (ls u).attachWith _ (hls u)
-  let lpB : Fin n → List B := fun v => (lp v).attachWith _ (hlp v)
+    exact ⟨(x, ⟨j, lt_of_lt_of_le (hL x ▸ hj) hr⟩),
+      (List.getElem?_eq_getElem hj).trans (congrArg some he)⟩
+  let lsB : Fin n → List B := fun u =>
+    (ls u).attachWith _ fun a ha => exists_index_of_mem_label (.inl u) a ha
+  let lpB : Fin n → List B := fun v =>
+    (lp v).attachWith _ fun a ha => exists_index_of_mem_label (.inr v) a ha
   have es (u : Fin n) : (lsB u).map Subtype.val = ls u := by simp [lsB]
   have ep (v : Fin n) : (lpB v).map Subtype.val = lp v := by simp [lpB]
   refine ⟨fun u => (lsB u).map e, fun v => (lpB v).map e,
@@ -88,22 +86,12 @@ private theorem card_bounded_bipReadability (n R : ℕ) :
     intro G H he
     have es : ls G = ls H := by
       funext u
-      apply List.ext_getElem?
-      intro i
-      by_cases hi : i < R
-      · exact congrFun (congrFun he (.inl u)) ⟨i, hi⟩
-      · rw [List.getElem?_eq_none, List.getElem?_eq_none]
-        · exact le_trans ((hG H).1 u ▸ H.property) (by omega)
-        · exact le_trans ((hG G).1 u ▸ G.property) (by omega)
+      refine List.ext_getElem?' fun i hi => congrFun (congrFun he (.inl u)) ⟨i, ?_⟩
+      exact hi.trans_le (max_le ((hG G).1 u ▸ G.property) ((hG H).1 u ▸ H.property))
     have ep : lp G = lp H := by
       funext v
-      apply List.ext_getElem?
-      intro i
-      by_cases hi : i < R
-      · exact congrFun (congrFun he (.inr v)) ⟨i, hi⟩
-      · rw [List.getElem?_eq_none, List.getElem?_eq_none]
-        · exact le_trans ((hG H).2.1 v ▸ H.property) (by omega)
-        · exact le_trans ((hG G).2.1 v ▸ G.property) (by omega)
+      refine List.ext_getElem?' fun i hi => congrFun (congrFun he (.inr v)) ⟨i, ?_⟩
+      exact hi.trans_le (max_le ((hG G).2.1 v ▸ G.property) ((hG H).2.1 v ▸ H.property))
     apply Subtype.ext
     funext u v
     exact propext (((hG G).2.2 u v).trans (by rw [es, ep]; exact ((hG H).2.2 u v).symm))

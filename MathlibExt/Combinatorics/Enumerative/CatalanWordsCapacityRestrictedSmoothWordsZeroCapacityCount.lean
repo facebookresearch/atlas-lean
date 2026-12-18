@@ -76,16 +76,18 @@ private theorem snoc_mem_restrictedSmoothWords {n : ℕ} (w : Fin (n + 1) → �
     Fin.succ_last]
   tauto
 
+/-- For a finite set `S` of words of length `m + 1`, `wordsEndingIn S k` is the filter of `S`
+by the condition that the last letter `w (Fin.last m)` equals `k`. -/
+private theorem wordsEndingIn_eq_filter {m : ℕ} (k : ℕ) (S : Finset (Fin (m + 1) → ℕ)) :
+    wordsEndingIn S k = S.filter fun w => w (Fin.last m) = k := by
+  ext w
+  rw [mem_wordsEndingIn_iff, Finset.mem_filter]
+  exact and_congr_right fun _ => ⟨fun ⟨_, h⟩ => h, fun h => ⟨Nat.succ_pos m, h⟩⟩
+
 -- A restricted smooth word ending in 1 is a restricted smooth word ending in 2 followed by 1.
 private theorem dist_one (n : ℕ) :
     restrictedSmoothCapacityDist (n + 2) 1 = restrictedSmoothCapacityDist (n + 1) 2 := by
-  have hfilter : ∀ (m k : ℕ) (S : Finset (Fin (m + 1) → ℕ)),
-      wordsEndingIn S k = S.filter fun w => w (Fin.last m) = k := by
-    intro m k S
-    ext w
-    rw [mem_wordsEndingIn_iff, Finset.mem_filter]
-    exact and_congr_right fun _ => ⟨fun ⟨_, h⟩ => h, fun h => ⟨Nat.succ_pos m, h⟩⟩
-  simp only [restrictedSmoothCapacityDist, hfilter, capacityDist_eq_sum]
+  simp only [restrictedSmoothCapacityDist, wordsEndingIn_eq_filter, capacityDist_eq_sum]
   symm
   apply Finset.sum_nbij' (Fin.snoc (α := fun _ => ℕ) · 1) Fin.init
   · intro w hw
@@ -213,6 +215,13 @@ private theorem dry_two {m : ℕ} {w : Fin (m + 2) → ℕ}
     le_min (by omega) (by omega)
   omega
 
+/-- For a finite set `S` of words of length `k`, the capacity distribution of `S` evaluated at
+`0` is the number of words of `S` with capacity zero. -/
+private theorem eval_capacityDist_zero {k : ℕ} (S : Finset (Fin k → ℕ)) :
+    (capacityDist S).eval 0 = ((S.filter fun w => wordCapacity w = 0).card : ℤ) := by
+  rw [capacityDist_eq_sum, Polynomial.eval_finsetSum]
+  simp [zero_pow_eq]
+
 private theorem reduce_two (m : ℕ) :
     (restrictedSmoothCapacityDist (m + 2) 2).eval 0 =
       (smoothCapacityDist (m + 1) 1).eval 0 := by
@@ -263,33 +272,15 @@ private theorem reduce_two (m : ℕ) :
     omega
   have liftMem (w : Fin (m + 1) → ℕ) (hp : ∀ j, 1 ≤ w j) :
       (Fin.cons 1 fun j => w j + 1) ∈ s.filter (dry _) ↔ w ∈ t.filter (dry _) := by
-    simp only [s, t, dry, mem_filter, wordsEndingIn, hcap_raise, raise_mem_iff hp]
-    have hj (j : Fin (m + 2)) (h : j.val + 1 = m + 2) : j = (Fin.last m).succ :=
-      Fin.ext (by simp; omega)
-    have hk (j : Fin (m + 1)) (h : j.val + 1 = m + 1) : j = Fin.last m :=
-      Fin.ext (by simp; omega)
-    have hend : (∃ j : Fin (m + 2), j.val + 1 = m + 2 ∧
-          (Fin.cons 1 (fun j => w j + 1) : Fin (m + 2) → ℕ) j = 2) ↔
-        ∃ j : Fin (m + 1), j.val + 1 = m + 1 ∧ w j = 1 := by
-      constructor
-      · rintro ⟨j, h, hval⟩
-        rw [hj j h] at hval
-        refine ⟨Fin.last m, by simp, ?_⟩
-        simp only [Fin.cons_succ] at hval
-        omega
-      · rintro ⟨j, h, hval⟩
-        rw [hk j h] at hval
-        refine ⟨(Fin.last m).succ, by simp, ?_⟩
-        simp only [Fin.cons_succ]
-        omega
-    rw [hend]
+    simp only [s, t, dry, mem_filter, wordsEndingIn_eq_filter, hcap_raise, raise_mem_iff hp,
+      ← Fin.succ_last, Fin.cons_succ, Nat.reduceEqDiff]
   have det (u : Fin (m + 2) → ℕ) (hu : u ∈ s.filter (dry _)) :
       (∀ j : Fin (m + 1), 1 ≤ u j.succ - 1) ∧
         (Fin.cons 1 fun j => u j.succ - 1 + 1) = u := by
     obtain ⟨hu', hd⟩ := mem_filter.mp hu
-    obtain ⟨hmem, j, hj, hend⟩ := mem_filter.mp hu'
-    have hlast : j = Fin.last (m + 1) := Fin.ext (by simp; omega)
-    have ht := dry_two hmem (by rw [← hlast, hend]) hd
+    simp only [s, wordsEndingIn_eq_filter, mem_filter] at hu'
+    obtain ⟨hmem, hend⟩ := hu'
+    have ht := dry_two hmem hend hd
     refine ⟨fun k => by have := ht k; omega, ?_⟩
     have h0 := ((mem_restrictedSmoothWords_iff _).mp hmem).2.1 0 rfl
     refine funext (Fin.cases (by simpa [Fin.cons_zero] using h0.symm) (fun k => ?_))
@@ -311,35 +302,20 @@ private theorem reduce_two (m : ℕ) :
       simp only [Fin.cons_succ]
       omega
   change (capacityDist s).eval 0 = (capacityDist t).eval 0
-  simp only [capacityDist, eval_finsetSum, eval_pow, eval_X, zero_pow_eq]
-  rw [← sum_filter, ← sum_filter]
-  simpa only [sum_const, nsmul_eq_mul, mul_one] using congrArg (fun k : ℕ => (k : ℤ)) hc
+  rw [eval_capacityDist_zero, eval_capacityDist_zero]
+  exact_mod_cast hc
 
 private theorem eval_ending_one_small : (restrictedSmoothCapacityDist 1 1).eval 0 = 1 := by
   have hcard : ((wordsEndingIn (restrictedSmoothWords 1) 1).filter
       fun w => wordCapacity w = 0).card = 1 := by
     decide
-  have heval : (capacityDist (wordsEndingIn (restrictedSmoothWords 1) 1)).eval 0 =
-      (((wordsEndingIn (restrictedSmoothWords 1) 1).filter
-        fun w => wordCapacity w = 0).card : ℤ) := by
-    rw [capacityDist, eval_finsetSum, Finset.card_filter]
-    push_cast
-    refine Finset.sum_congr rfl fun w _ => ?_
-    simp [zero_pow_eq]
-  simp [restrictedSmoothCapacityDist, heval, hcard]
+  simp [restrictedSmoothCapacityDist, eval_capacityDist_zero, hcard]
 
 private theorem eval_ending_two_one : (restrictedSmoothCapacityDist 1 2).eval 0 = 0 := by
   have hcard : ((wordsEndingIn (restrictedSmoothWords 1) 2).filter
       fun w => wordCapacity w = 0).card = 0 := by
     decide
-  have heval : (capacityDist (wordsEndingIn (restrictedSmoothWords 1) 2)).eval 0 =
-      (((wordsEndingIn (restrictedSmoothWords 1) 2).filter
-        fun w => wordCapacity w = 0).card : ℤ) := by
-    rw [capacityDist, eval_finsetSum, Finset.card_filter]
-    push_cast
-    refine Finset.sum_congr rfl fun w _ => ?_
-    simp [zero_pow_eq]
-  simp [restrictedSmoothCapacityDist, heval, hcard]
+  simp [restrictedSmoothCapacityDist, eval_capacityDist_zero, hcard]
 
 private theorem eval_ending_two_two : (restrictedSmoothCapacityDist 2 2).eval 0 = 1 := by
   rw [show (2 : ℕ) = 0 + 2 by omega, reduce_two]
@@ -374,13 +350,7 @@ private theorem eval_total_by_last (m : ℕ) :
       ∑ i ∈ Icc 1 (m + 1), (restrictedSmoothCapacityDist (m + 1) i).eval 0 := by
   rw [← Polynomial.eval_finsetSum]
   congr 1
-  have hfilter : ∀ (m k : ℕ) (S : Finset (Fin (m + 1) → ℕ)),
-      wordsEndingIn S k = S.filter fun w => w (Fin.last m) = k := by
-    intro m k S
-    ext w
-    rw [mem_wordsEndingIn_iff, Finset.mem_filter]
-    exact and_congr_right fun _ => ⟨fun ⟨_, h⟩ => h, fun h => ⟨Nat.succ_pos m, h⟩⟩
-  simp only [restrictedSmoothCapacityDist, hfilter, capacityDist_eq_sum]
+  simp only [restrictedSmoothCapacityDist, wordsEndingIn_eq_filter, capacityDist_eq_sum]
   exact (sum_fiberwise_of_maps_to
     (s := restrictedSmoothWords (m + 1)) (t := Icc 1 (m + 1)) (g := fun w => w (Fin.last m))
     (fun w hw => (Fintype.mem_piFinset.mp (mem_filter.mp (mem_filter.mp hw).1).1) (Fin.last m))
@@ -426,35 +396,17 @@ private theorem eval_total_add_four (m : ℕ) :
 private theorem eval_total_one : (capacityDist (restrictedSmoothWords 1)).eval 0 = 1 := by
   have hcard : ((restrictedSmoothWords 1).filter fun w => wordCapacity w = 0).card = 1 := by
     decide
-  have heval : (capacityDist (restrictedSmoothWords 1)).eval 0 =
-      (((restrictedSmoothWords 1).filter fun w => wordCapacity w = 0).card : ℤ) := by
-    rw [capacityDist, eval_finsetSum, Finset.card_filter]
-    push_cast
-    refine Finset.sum_congr rfl fun w _ => ?_
-    simp [zero_pow_eq]
-  simp [heval, hcard]
+  simp [eval_capacityDist_zero, hcard]
 
 private theorem eval_total_two : (capacityDist (restrictedSmoothWords 2)).eval 0 = 1 := by
   have hcard : ((restrictedSmoothWords 2).filter fun w => wordCapacity w = 0).card = 1 := by
     decide
-  have heval : (capacityDist (restrictedSmoothWords 2)).eval 0 =
-      (((restrictedSmoothWords 2).filter fun w => wordCapacity w = 0).card : ℤ) := by
-    rw [capacityDist, eval_finsetSum, Finset.card_filter]
-    push_cast
-    refine Finset.sum_congr rfl fun w _ => ?_
-    simp [zero_pow_eq]
-  simp [heval, hcard]
+  simp [eval_capacityDist_zero, hcard]
 
 private theorem eval_total_three : (capacityDist (restrictedSmoothWords 3)).eval 0 = 3 := by
   have hcard : ((restrictedSmoothWords 3).filter fun w => wordCapacity w = 0).card = 3 := by
     decide
-  have heval : (capacityDist (restrictedSmoothWords 3)).eval 0 =
-      (((restrictedSmoothWords 3).filter fun w => wordCapacity w = 0).card : ℤ) := by
-    rw [capacityDist, eval_finsetSum, Finset.card_filter]
-    push_cast
-    refine Finset.sum_congr rfl fun w _ => ?_
-    simp [zero_pow_eq]
-  simp [heval, hcard]
+  simp [eval_capacityDist_zero, hcard]
 
 end restrictedSmoothWords_zero_capacity_count
 

@@ -481,10 +481,6 @@ theorem IsFutureTimelike.one_le_timeAngle_arg {x y : Minkowski n} (hx : IsFuture
   have h := hx.lorentzForm_le hy
   nlinarith
 
-theorem IsFutureTimelike.timeAngle_nonneg {x y : Minkowski n} (hx : IsFutureTimelike x)
-    (hy : IsFutureTimelike y) : 0 ≤ timeAngle x y :=
-  Real.arcosh_nonneg (hx.one_le_timeAngle_arg hy)
-
 /-- For future-pointing time-like `x, y`, `⟪x, y⟫_L = -timeNorm x · timeNorm y · cosh η`, where
 `η = timeAngle x y`. -/
 theorem IsFutureTimelike.lorentzForm_eq_neg_mul_cosh_timeAngle {x y : Minkowski n}
