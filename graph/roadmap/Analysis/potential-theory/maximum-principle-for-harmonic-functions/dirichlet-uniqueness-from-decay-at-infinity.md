@@ -6,6 +6,7 @@ The decay condition is a limit over the whole domain: for each $\varepsilon>0$ t
 
 ## Depends on
 
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): $u$ and $v$ are $C^2$ in $\Omega$ and the sum of their pure second derivatives vanishes there.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): harmonicity means that the Euclidean Laplacian, the sum of coordinate second derivatives, vanishes in the interior.
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md): continuity on the closure gives classical boundary values, including where an artificial sphere meets the boundary.
 
