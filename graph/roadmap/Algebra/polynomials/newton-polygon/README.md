@@ -18,3 +18,7 @@
 - [Vertices of a Minkowski sum of Newton polygons are exponents of the product](add-mem-support-of-extreme.md)
 - [Ostrowski's theorem in the plane](newton-polygon-mul.md)
 - [Absolute irreducibility from indecomposable Newton polygons](absolute-irreducibility-from-indecomposable-newt/README.md)
+- [Positive scaling normalizes a triangular circuit polynomial](triangular-circuit-positive-scaling.md)
+- [Sign reduction for a triangular circuit polynomial](triangular-circuit-orthant-reduction.md)
+- [A positive zero at the negative circuit number](triangular-circuit-threshold-zero.md)
+- [Pointwise comparison with the threshold polynomial](triangular-circuit-coefficient-order.md)
