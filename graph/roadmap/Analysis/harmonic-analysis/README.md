@@ -20,3 +20,4 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Gabor frames and density theorems](gabor-frames/README.md)
 - [Mathematical phase retrieval and stability](phase-retrieval/README.md)
 - [Phase-retrieval recovery algorithms](phase-retrieval-algorithms/README.md)
+- [Hilbert and second-order Riesz multipliers](hilbert-and-second-order-riesz-multipliers/README.md)
