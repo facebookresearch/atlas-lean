@@ -20,3 +20,5 @@ Additive and Ramsey-type combinatorics inside groups: approximate subgroups and 
 - [Separated subsets of groups](separated-subsets-of-groups/README.md)
 - [Product theorem for special linear groups](product-theorem-special-linear.md)
 - [Product theorems and growth in finite simple groups](product-theorems-in-finite-simple-groups/README.md)
+- [Erdős Problem 1098: cliques of the non-commuting graph](erdos-problem1098/README.md)
+- [Kourovka 20.73: factorizations of countable groups into infinite subsets](kourovka20-problem73/README.md)

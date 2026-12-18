@@ -29,16 +29,18 @@ request's base branch.
      says; never make a leaf a wanted declaration only so that it shows as ready;
    - move a page as [Moving a page](../../../docs/graph/rules.md#moving-a-page)
      says, and edit cards as [the card guide](../../../docs/graph/cards.md) says;
-   - run the [declarations sync](../../../docs/graph/maintaining.md)
+   - run the [declarations sync](../../../docs/graph/maintaining.md#the-declarations-sync)
      for the documented declarations the pull request adds, keep article ids,
      leave alone what the tools own
      ([What the tools own](../../../docs/graph/rules.md#what-the-tools-own)), and
      keep unrelated sync changes and build output out of the pull request.
 4. **Check** with `autoform check graph --lean-root .` from the
-   [documented checkout](../../../docs/infra/website.md#local-environment-and-tests),
-   reading its warnings as well as its failures, and run the card checks or
-   Lean tests that your change touches. Say in the pull request what it
-   changes, from which sources, what you ran and what you could not run.
+   [documented checkout](../../../web/README.md#graph-data),
+   reading its warnings as well as its failures, and with
+   `python scripts/graph/sync_wiki.py declarations --check --base "$(git merge-base origin/main HEAD)"`;
+   run the card checks or Lean tests that your change touches. Say in the pull
+   request what it changes, from which sources, what you ran and what you could
+   not run.
 
 ## Bringing in a source
 
@@ -46,6 +48,9 @@ request's base branch.
   proof, dependency, citation or attribution that the sources do not support;
   the docstrings and comments of existing Lean locate code but never replace
   the source.
+- Write what a source says in your own words, credited with a locator; copy
+  text verbatim only if the source is in the public domain or under a
+  permissive license ([atlas-quoting-sources](../atlas-quoting-sources/SKILL.md)).
 - Never delete or reverse a real dependency to break a cycle.
 - Split a large source by independent sections among agents, with one owner
   for its coverage and the consistency of its dependencies.
