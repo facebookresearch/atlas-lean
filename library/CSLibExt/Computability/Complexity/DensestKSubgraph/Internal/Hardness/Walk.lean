@@ -57,7 +57,8 @@ private theorem markedEdges_append {ps qs : List (ℕ × ℕ)} {xs ys : List Boo
       | false => exact ih ht
       | true => exact congrArg (p :: ·) (ih ht)
 
-private theorem markedEdges_reverse {ps : List (ℕ × ℕ)} {xs : List Bool}
+/- Reversing both the pair list and the equal-length mark mask reverses the selected edges. -/
+theorem markedEdges_reverse {ps : List (ℕ × ℕ)} {xs : List Bool}
     (h : ps.length = xs.length) :
     markedEdges ps.reverse xs.reverse = (markedEdges ps xs).reverse := by
   induction ps generalizing xs with

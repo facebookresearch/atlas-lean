@@ -10,12 +10,14 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Complexity.NPComplete.DominatingSetBipartiteDefs
 
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Prepare
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import Mathlib.Data.Finset.Card
 
 /-!
@@ -74,18 +76,42 @@ open Computability (encodeNat)
 
 /-! ### Bipartite graph construction and combinatorial correctness -/
 
-private def subdivEdges (c : ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ)
+namespace Internal
+
+/- Subdivision edges `(u, c)` and `(v, c)` emitted in reverse traversal order from `c`. -/
+@[expose] public def subdivEdges (c : ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ)
   | [] => []
   | (u, v) :: ps => subdivEdges (c + 1) ps ++ [(u, c), (v, c)]
 
-private def starEdges (n : ℕ) : List (ℕ × ℕ) :=
+/- Star edges joining every original vertex `0, ..., n - 1` to the hub `n`. -/
+@[expose] public def starEdges (n : ℕ) : List (ℕ × ℕ) :=
   (List.range n).map (·, n)
 
-private def bipEdges (n : ℕ) (ps : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+/- Edge list of the bipartite dominating-set instance: pendant `(n, n + 1)`, star edges, and
+subdivision edges. -/
+@[expose] public def bipEdges (n : ℕ) (ps : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
   (n, n + 1) :: (starEdges n ++ subdivEdges (n + 2) ps)
 
-private def bipInst (k n : ℕ) (ps : List (ℕ × ℕ)) : DominatingSetInstance :=
+/- Target bipartite dominating-set instance `(n + 2 + |ps|, bipEdges n ps, k + 1)`. -/
+@[expose] public def bipInst (k n : ℕ) (ps : List (ℕ × ℕ)) : DominatingSetInstance :=
   (n + 2 + ps.length, bipEdges n ps, k + 1)
+
+/- Oriented edges selected by `bits` in reverse Karp pair order. -/
+@[expose] public def revEdges (n : ℕ) (bits : List Bool) : List (ℕ × ℕ) :=
+  ((pairs n).reverse.zip bits.reverse).filterMap fun (e, b) => if b then some e else none
+
+/- Pure reduction map from exact-size VERTEX COVER to DOMINATING SET on bipartite graphs. -/
+@[expose] public def vcToDomBip (x : List Bool) : List Bool :=
+  match decodeKG x with
+  | some (k, n, bits) =>
+    if bits.length = (pairs n).length ∧ k ≤ n then
+      bitEncode (bipInst k n (revEdges n bits))
+    else []
+  | none => []
+
+end Internal
+
+open Internal
 
 private theorem subdivEdges_append (c : ℕ) (ps qs : List (ℕ × ℕ)) :
     subdivEdges c (ps ++ qs) = subdivEdges (c + ps.length) qs ++ subdivEdges c ps := by
@@ -378,53 +404,23 @@ private theorem feasible_bipInst_iff {k n : ℕ} {ps : List (ℕ × ℕ)} (hk : 
                 refine Or.inr (Or.inr ⟨idx, Or.inr ?_⟩)
                 exact Prod.ext rfl (by simp [idx, Nat.add_sub_cancel' hsub])
 
-private def revEdges (n : ℕ) (bits : List Bool) : List (ℕ × ℕ) :=
-  markedEdges (CliqueWalk.revPairsPrefix n n) bits.reverse
+private theorem revEdges_eq_marked (n : ℕ) (bits : List Bool) :
+    revEdges n bits = markedEdges (CliqueWalk.revPairsPrefix n n) bits.reverse := by
+  rw [revEdges, CliqueWalk.revPairs_eq]
+  rfl
 
 private theorem revEdges_mem_iff {n : ℕ} {bits : List Bool} (hb : bits.length = (pairs n).length)
     {e : ℕ × ℕ} : e ∈ revEdges n bits ↔ e ∈ CliqueCorrect.edgesOfBits n bits := by
-  have hzip : (pairs n).reverse.zip bits.reverse = ((pairs n).zip bits).reverse := by
-    refine List.ext_getElem (by simp [hb]) fun t h1 h2 => ?_
-    simp only [List.getElem_zip, List.getElem_reverse, List.length_zip, hb, min_self]
-  unfold revEdges CliqueCorrect.edgesOfBits markedEdges
-  rw [CliqueWalk.revPairs_eq, hzip, List.filterMap_reverse, List.mem_reverse]
+  have hrev : revEdges n bits = (CliqueCorrect.edgesOfBits n bits).reverse :=
+    CliqueWalk.markedEdges_reverse hb.symm
+  rw [hrev, List.mem_reverse]
 
 private theorem revEdges_bounds {n : ℕ} {bits : List Bool} (hb : bits.length = (pairs n).length)
-    {e : ℕ × ℕ} (he : e ∈ revEdges n bits) : e.1 < e.2 ∧ e.2 < n := by
-  rw [revEdges_mem_iff hb] at he
-  obtain ⟨⟨p, b⟩, hmem, hfb⟩ := List.mem_filterMap.mp he
-  cases b with
-  | false => cases hfb
-  | true =>
-    obtain rfl : p = e := Option.some.inj hfb
-    exact mem_pairs.mp (List.of_mem_zip hmem).1
+    {e : ℕ × ℕ} (he : e ∈ revEdges n bits) : e.1 < e.2 ∧ e.2 < n :=
+  CliqueCorrect.edge_increasing ((revEdges_mem_iff hb).mp he)
 
 private theorem edgeGraph_revEdges_eq {n : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) : edgeGraph n (revEdges n bits) = toGraph n bits := by
-  have hmem_pair : ∀ {a b : ℕ}, a < b → b < n →
-      ((a, b) ∈ revEdges n bits ↔ adjBits n bits a b = true) := by
-    intro a b hab hbn
-    rw [revEdges_mem_iff hb]
-    have hkeys : ((pairs n).zip bits).map Prod.fst = pairs n := List.map_fst_zip hb.ge
-    have hlook (c : Bool) (h : ((a, b), c) ∈ (pairs n).zip bits) : adjBits n bits a b = c := by
-      rw [adjBits, min_eq_left hab.le, max_eq_right hab.le,
-        KGVerify.lookup_of_mem (by rw [hkeys]; exact pairs_nodup n) h]
-      rfl
-    simp only [CliqueCorrect.edgesOfBits, markedEdges, List.mem_filterMap]
-    constructor
-    · rintro ⟨⟨p, c⟩, hm, hc⟩
-      cases c with
-      | false => cases hc
-      | true =>
-        obtain rfl : p = (a, b) := Option.some.inj hc
-        exact hlook true hm
-    · intro hadj
-      have hm : (a, b) ∈ ((pairs n).zip bits).map Prod.fst := by
-        rw [hkeys]; exact mem_pairs.mpr ⟨hab, hbn⟩
-      obtain ⟨⟨p, c⟩, hmc, rfl : p = (a, b)⟩ := List.mem_map.mp hm
-      have hct : c = true := (hlook c hmc).symm.trans hadj
-      subst hct
-      exact ⟨((a, b), true), hmc, rfl⟩
   ext u v
   simp only [edgeGraph, SimpleGraph.fromRel_adj, toGraph]
   refine and_congr_right fun huv => ?_
@@ -432,20 +428,11 @@ private theorem edgeGraph_revEdges_eq {n : ℕ} {bits : List Bool}
   · have hno : (v.val, u.val) ∉ revEdges n bits := fun h =>
       hlt.not_gt (revEdges_bounds hb h).1
     simp only [hno, or_false]
-    exact hmem_pair hlt v.isLt
+    rw [revEdges_mem_iff hb, CliqueCorrect.mem_edges hb hlt v.isLt]
   · have hno : (u.val, v.val) ∉ revEdges n bits := fun h =>
       hgt.not_gt (revEdges_bounds hb h).1
     simp only [hno, false_or]
-    rw [adjBits_comm]
-    exact hmem_pair hgt u.isLt
-
-private def vcToDomBip (x : List Bool) : List Bool :=
-  match decodeKG x with
-  | some (k, n, bits) =>
-    if bits.length = (pairs n).length ∧ k ≤ n then
-      bitEncode (bipInst k n (revEdges n bits))
-    else []
-  | none => []
+    rw [adjBits_comm, revEdges_mem_iff hb, CliqueCorrect.mem_edges hb hgt u.isLt]
 
 private theorem vertexCoverDec_eq_dominatingSetBipartiteDec (x : List Bool) :
     vertexCoverDec x = dominatingSetBipartiteDec (vcToDomBip x) := by
@@ -1112,25 +1099,6 @@ private theorem embed_num (isN : Bool) (m : ℕ) (out : List Bool) (v : Bool)
     (hout .X (by decide)).trans hux, (hout .H (by decide)).trans huh,
     (hout .T (by decide)).trans hut, hf⟩
 
-private theorem encodeEdgeList_bound (N : ℕ) (es : List (ℕ × ℕ))
-    (h : ∀ e ∈ es, e.1 ≤ N ∧ e.2 ≤ N) :
-    (bitEncode es).length ≤ es.length * (6 * N + 3) := by
-  induction es with
-  | nil => exact Nat.zero_le _
-  | cons e es ih =>
-    have he := h e (by simp)
-    have h1 := (EmitSS.encodeNat_length_le e.1).trans he.1
-    have h2 := (EmitSS.encodeNat_length_le e.2).trans he.2
-    have ht := ih fun a ha => h a (List.mem_cons_of_mem _ ha)
-    have he_len :
-        (bitEncode e).length = 2 * (encodeNat e.1).length + (encodeNat e.2).length + 1 := by
-      change (delimit (encodeNat e.1) ++ encodeNat e.2).length = _
-      rw [List.length_append, length_delimit]
-      omega
-    rw [DenseSAT.Converter.bitEncode_cons, List.length_append, length_delimit, he_len,
-      List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
-
 private def init (x : List Bool) : (k : K) → List (Γ k)
   | .prep p => CliquePrepare.init x p
   | _ => []
@@ -1145,25 +1113,20 @@ private theorem bounded_total (x : List Bool) (v : Bool) :
   cases hparse : CliquePrepare.parse x with
   | none =>
     have hOut : vcToDomBip x = [] := by
-      unfold CliquePrepare.parse at hparse
+      have hnone := CliquePrepare.parse_eq_none_iff.mp hparse
       unfold vcToDomBip
       cases hd : decodeKG x with
       | none => rfl
       | some q =>
         obtain ⟨k, n, bits⟩ := q
-        by_cases hlen : bits.length = (pairs n).length
-        · simp [hd, hlen] at hparse
-        · simp [hlen]
+        simp [hnone k n bits hd]
     simp only [hparse, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, prepLabel] at r₁
     have hpows : (L + 1) ^ 2 ≤ (L + 1) ^ 3 := Nat.pow_le_pow_right (by omega) (by decide)
     refine ⟨w₁, S₁, r₁.mono (Nat.mul_le_mul (by decide) hpows), ?_⟩
     rw [f₁ _ (by intro s; simp [prepEmb]), hOut]; rfl
   | some q =>
     obtain ⟨k, n, bits⟩ := q
-    have hparse' : decodeKG x = some (k, n, bits) ∧ bits.length = (pairs n).length := by
-      unfold CliquePrepare.parse at hparse
-      exact (Option.filter_eq_some_iff.mp hparse).imp_right (by simp)
-    obtain ⟨hd, hbits⟩ := hparse'
+    obtain ⟨hd, hbits⟩ := CliquePrepare.parse_eq_some_iff.mp hparse
     have hx := decodeKG_eq_some_iff.mp hd
     have hlen : L = k + n + bits.length + 2 := by
       dsimp [L]; rw [hx]; simp [encodeKG]; omega
@@ -1221,9 +1184,7 @@ private theorem bounded_total (x : List Bool) (v : Bool) :
       rw [Nat.sub_self] at r₄
       have hwalk_eq := walkRes_eq n n (n + 2) bits.reverse [] hrev
       dsimp only at hwalk_eq
-      change walkRes n n bits.reverse (n + 2) [] =
-        (n + 2 + (revEdges n bits).length, bitEncode (subdivEdges (n + 2) (revEdges n bits)) ++ [])
-        at hwalk_eq
+      rw [← revEdges_eq_marked] at hwalk_eq
       rw [hwalk_eq, List.append_nil] at r₄
       set N := n + 2 + (revEdges n bits).length
       set subOut := bitEncode (subdivEdges (n + 2) (revEdges n bits))
@@ -1281,7 +1242,8 @@ private theorem bounded_total (x : List Bool) (v : Bool) :
         ho₁₀'
       simp only [↓reduceIte, codeLabel] at r₁₀ o₁₀
       have hps_len : (revEdges n bits).length ≤ bits.length := by
-        unfold revEdges markedEdges
+        rw [revEdges_eq_marked]
+        unfold markedEdges
         exact (List.length_filterMap_le _ _).trans (by simp)
       have hN_le : N ≤ 2 * L + 2 := by dsimp [N]; omega
       have hed_len : ed.length ≤ (3 * L + 1) * (12 * L + 15) := by
@@ -1297,7 +1259,8 @@ private theorem bounded_total (x : List Bool) (v : Bool) :
         have hbd : ∀ e ∈ bipEdges n (revEdges n bits), e.1 ≤ N ∧ e.2 ≤ N := fun e he => by
           have hb := bipEdges_bounds (fun _ h => revEdges_bounds hbits h) he
           exact ⟨(hb.1.trans hb.2).le, hb.2.le⟩
-        have h1 := encodeEdgeList_bound N (bipEdges n (revEdges n bits)) hbd
+        have h1 := PolynomialEncoding.list_nat_pair_encode_length_le N
+          (bipEdges n (revEdges n bits)) hbd
         exact h1.trans (Nat.mul_le_mul hblen (by omega))
       have hrun_all : RunLe prog (30000 * (L + 1) ^ 3)
           ⟨some (.prep .rk), v, init x⟩ ⟨some .done, w₁₁, T⟩ := by

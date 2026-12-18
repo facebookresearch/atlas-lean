@@ -163,4 +163,28 @@ theorem bounded_nat_list_encode_length_le (as : List Nat) (n : Nat)
     Nat.size_le.mpr ((h a ha).trans hn))
   exact hb.trans (Nat.mul_le_mul_right _ hlen)
 
+/-- **Length bound for the canonical encoding of a list of natural-number pairs.** Let
+$N \in \mathbb{N}$ and let $E$ be a list of pairs $(u, v) \in \mathbb{N} \times \mathbb{N}$
+such that $u \le N$ and $v \le N$ for every $(u, v) \in E$. Then the canonical bitstring encoding
+of $E$ has length at most $|E| (6 N + 3)$.
+
+Source: derived here. -/
+theorem list_nat_pair_encode_length_le (N : Nat) (es : List (Nat × Nat))
+    (h : ∀ e ∈ es, e.1 ≤ N ∧ e.2 ≤ N) :
+    (bitEncode es).length ≤ es.length * (6 * N + 3) := by
+  have hsize (m : Nat) : m.size ≤ m := Nat.size_le.mpr Nat.lt_two_pow_self
+  induction es with
+  | nil =>
+    simp only [List.length_nil, Nat.zero_mul]
+    rfl
+  | cons e es ih =>
+    have he := h e (by simp)
+    have h1 : e.1.size ≤ N := (hsize e.1).trans he.1
+    have h2 : e.2.size ≤ N := (hsize e.2).trans he.2
+    have ht := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
+    change (delimit (bitEncode e) ++ bitEncode es).length ≤ _
+    rw [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
+      List.length_cons, Nat.add_mul, Nat.one_mul]
+    omega
+
 end Cslib.Complexity.PolynomialEncoding

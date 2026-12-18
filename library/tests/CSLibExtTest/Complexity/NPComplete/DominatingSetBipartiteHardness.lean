@@ -14,9 +14,11 @@ import CSLibExt.Computability.Complexity.DenseToBinary
 /-!
 # Tests for the SAT reduction to DOMINATING SET on bipartite graphs
 
-Exercises `satDec_polyManyOneRed_dominatingSetBipartite` on satisfiable, unsatisfiable, empty,
-empty-clause, and malformed SAT inputs, together with bipartite and non-bipartite graph boundary
-cases of `dominatingSetBipartiteDec`.
+Exercises `Internal.vcToDomBip` directly on malformed headers, wrong adjacency bit lengths, `k > n`,
+small valid instances (checking exact canonical framing and subdivision vertex IDs), and the
+triangle `K₃` budget boundary at `k = 1` (demonstrating the role of the pendant leaf) and `k = 2`.
+Also exercises `satDec_polyManyOneRed_dominatingSetBipartite` on SAT fixtures and standalone
+bipartite and non-bipartite instances of `dominatingSetBipartiteDec`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.DominatingSetBipartiteHardness
@@ -26,7 +28,206 @@ open MetaMathlibExt.Complexity.NPComplete.DominatingSet
 open MetaMathlibExt.Complexity.NPComplete.DominatingSetBipartite
 open MetaMathlibExt.BitstringEncoding
 open Cslib.CookLevin Cslib.Logic.LegacyPL
+open Cslib.Complexity.Karp (encodeKG)
 open Cslib.Complexity.DenseSAT.ToBinary (satDec_encodeCNF satDec_of_decodeCNF_eq_none)
+
+/-! ### Direct tests of `Internal.vcToDomBip` -/
+
+-- Missing headers map to the empty bitstring.
+example : Internal.vcToDomBip [] = [] := rfl
+example : Internal.vcToDomBip [true, true] = [] := rfl
+example : Internal.vcToDomBip [true, false, true] = [] := rfl
+
+-- Short and overlong adjacency bitstrings for `n = 3` (which requires 3 pair bits) map to `[]`.
+example : Internal.vcToDomBip (encodeKG 1 3 [true, false]) = [] := rfl
+example : Internal.vcToDomBip (encodeKG 1 3 [true, false, true, false]) = [] := rfl
+
+-- Instances with `k > n` map to `[]`.
+example : Internal.vcToDomBip (encodeKG 1 0 []) = [] := rfl
+example : Internal.vcToDomBip (encodeKG 3 2 [true]) = [] := rfl
+
+-- Degenerate `n = 0, k = 0` produces the single pendant edge `(0, 1)` on 2 vertices with `K = 1`.
+private theorem vcToDomBip_zero_eq :
+    Internal.vcToDomBip (encodeKG 0 0 []) =
+      bitEncode ((2, [(0, 1)], 1) : DominatingSetInstance) := rfl
+
+example : Internal.vcToDomBip (encodeKG 0 0 []) =
+    delimit (bitEncode (2 : ℕ)) ++
+      delimit (bitEncode ([(0, 1)] : List (ℕ × ℕ))) ++ bitEncode (1 : ℕ) := rfl
+
+example : bitDecode (α := DominatingSetInstance) (Internal.vcToDomBip (encodeKG 0 0 [])) =
+    some (2, [(0, 1)], 1) := by
+  rw [vcToDomBip_zero_eq]
+  exact bitDecode_bitEncode _
+
+-- Valid path `P₃` (`n = 3, k = 1`, `pairs 3 = [(0, 2), (0, 1), (1, 2)]`, bits `[false, true, true]`):
+-- hub is 3, leaf is 4, subdivision vertex 5 splits `(1, 2)`, subdivision vertex 6 splits `(0, 1)`.
+private def p3OutEdges : List (ℕ × ℕ) :=
+  [(3, 4), (0, 3), (1, 3), (2, 3), (0, 6), (1, 6), (1, 5), (2, 5)]
+
+private theorem vcToDomBip_p3_eq :
+    Internal.vcToDomBip (encodeKG 1 3 [false, true, true]) =
+      bitEncode ((7, p3OutEdges, 2) : DominatingSetInstance) := rfl
+
+example : Internal.vcToDomBip (encodeKG 1 3 [false, true, true]) =
+    delimit (bitEncode (7 : ℕ)) ++ delimit (bitEncode p3OutEdges) ++ bitEncode (2 : ℕ) := rfl
+
+example : bitDecode (α := DominatingSetInstance)
+    (Internal.vcToDomBip (encodeKG 1 3 [false, true, true])) = some (7, p3OutEdges, 2) := by
+  rw [vcToDomBip_p3_eq]
+  exact bitDecode_bitEncode _
+
+example : dominatingSetBipartiteDec (Internal.vcToDomBip (encodeKG 1 3 [false, true, true])) =
+    true := by
+  classical
+  rw [vcToDomBip_p3_eq]
+  have hbip : (Graph ((7, p3OutEdges, 2) : DominatingSetInstance)).IsBipartite := by
+    refine ⟨SimpleGraph.Coloring.mk
+      (fun v : Fin 7 => if v.val < 3 ∨ v.val = 4 then 0 else 1) ?_⟩
+    intro a b hab
+    fin_cases a <;> fin_cases b <;>
+      simp [Graph, Cslib.Complexity.Karp.edgeGraph, p3OutEdges] at hab ⊢
+  have hwf : WellFormed ((7, p3OutEdges, 2) : DominatingSetInstance) :=
+    ⟨⟨by decide, by decide⟩, hbip, by decide⟩
+  have hfeas : DominatingSetFeasible ((7, p3OutEdges, 2) : DominatingSetInstance) := by
+    refine ⟨{1, 3}, by decide, fun v => ?_⟩
+    fin_cases v
+    · right; exact ⟨3, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, p3OutEdges]⟩
+    · left; simp
+    · right; exact ⟨3, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, p3OutEdges]⟩
+    · left; simp
+    · right; exact ⟨3, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, p3OutEdges]⟩
+    · right; exact ⟨1, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, p3OutEdges]⟩
+    · right; exact ⟨1, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, p3OutEdges]⟩
+  simp [dominatingSetBipartiteDec, hwf, hfeas]
+
+-- Triangle `K₃` (`n = 3`, bits `[true, true, true]`) at the vertex-cover budget boundary `k = 1`
+-- vs `k = 2`: hub is 3, pendant leaf is 4, subdivision vertices are 5 for `(1, 2)`, 6 for `(0, 1)`,
+-- and 7 for `(0, 2)`.
+private def triOutEdges : List (ℕ × ℕ) :=
+  [(3, 4), (0, 3), (1, 3), (2, 3), (0, 7), (2, 7), (0, 6), (1, 6), (1, 5), (2, 5)]
+
+private theorem vcToDomBip_tri1_eq :
+    Internal.vcToDomBip (encodeKG 1 3 [true, true, true]) =
+      bitEncode ((8, triOutEdges, 2) : DominatingSetInstance) := rfl
+
+private theorem vcToDomBip_tri2_eq :
+    Internal.vcToDomBip (encodeKG 2 3 [true, true, true]) =
+      bitEncode ((8, triOutEdges, 3) : DominatingSetInstance) := rfl
+
+example : bitDecode (α := DominatingSetInstance)
+    (Internal.vcToDomBip (encodeKG 1 3 [true, true, true])) = some (8, triOutEdges, 2) := by
+  rw [vcToDomBip_tri1_eq]
+  exact bitDecode_bitEncode _
+
+example : bitDecode (α := DominatingSetInstance)
+    (Internal.vcToDomBip (encodeKG 2 3 [true, true, true])) = some (8, triOutEdges, 3) := by
+  rw [vcToDomBip_tri2_eq]
+  exact bitDecode_bitEncode _
+
+-- Without the pendant leaf `4`, the size-2 set `{0, 5}` dominates every other vertex of the
+-- reduced triangle graph; `4` itself is not dominated by `{0, 5}`.
+example :
+    (∀ v : Fin 8, v ≠ 4 →
+      v ∈ ({0, 5} : Finset (Fin 8)) ∨
+        ∃ u ∈ ({0, 5} : Finset (Fin 8)),
+          (Graph ((8, triOutEdges, 2) : DominatingSetInstance)).Adj u v) ∧
+    ¬ ((4 : Fin 8) ∈ ({0, 5} : Finset (Fin 8)) ∨
+        ∃ u ∈ ({0, 5} : Finset (Fin 8)),
+          (Graph ((8, triOutEdges, 2) : DominatingSetInstance)).Adj u 4) := by
+  refine ⟨fun v hv => ?_, ?_⟩
+  · fin_cases v
+    · left; simp
+    · right; exact ⟨5, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · right; exact ⟨5, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · right; exact ⟨0, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · exact absurd rfl hv
+    · left; simp
+    · right; exact ⟨0, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · right; exact ⟨0, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+  · simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]
+
+-- At `k = 1` (`K = 2`), the reduced triangle graph is rejected.
+example : dominatingSetBipartiteDec (Internal.vcToDomBip (encodeKG 1 3 [true, true, true])) =
+    false := by
+  classical
+  rw [vcToDomBip_tri1_eq]
+  have hinfeas : ¬ DominatingSetFeasible ((8, triOutEdges, 2) : DominatingSetInstance) := by
+    rintro ⟨S, hScard, hdom⟩
+    have hcard : S.card ≤ 2 := hScard
+    have hleaf : (3 : Fin 8) ∈ S ∨ (4 : Fin 8) ∈ S := by
+      rcases hdom 4 with h4 | ⟨u, hu, hadj⟩
+      · exact Or.inr h4
+      · fin_cases u
+        all_goals first
+          | exact Or.inl hu
+          | simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges] at hadj
+    have hmiss : ∀ (p : Fin 8), (p = 3 ∨ p = 4) → p ∈ S → False := by
+      intro p hp hpS
+      have hrem : (S.erase p).card ≤ 1 := by
+        have := Finset.card_erase_of_mem hpS
+        omega
+      have hsub_dom : ∀ w : Fin 8, (w = 5 ∨ w = 6 ∨ w = 7) →
+          w ∈ S.erase p ∨ ∃ u ∈ S.erase p,
+            (Graph ((8, triOutEdges, 2) : DominatingSetInstance)).Adj u w := by
+        intro w hw
+        have hwp : w ≠ p := by rcases hw with rfl | rfl | rfl <;> rcases hp with rfl | rfl <;> decide
+        have hnotadj : ¬ (Graph ((8, triOutEdges, 2) : DominatingSetInstance)).Adj p w := by
+          rcases hw with rfl | rfl | rfl <;> rcases hp with rfl | rfl <;>
+            simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]
+        rcases hdom w with hwS | ⟨u, huS, hadj⟩
+        · exact Or.inl (Finset.mem_erase.mpr ⟨hwp, hwS⟩)
+        · refine Or.inr ⟨u, Finset.mem_erase.mpr ⟨?_, huS⟩, hadj⟩
+          rintro rfl
+          exact hnotadj hadj
+      rcases Finset.eq_empty_or_nonempty (S.erase p) with he | ⟨y, hy⟩
+      · rcases hsub_dom 5 (Or.inl rfl) with h | ⟨u, hu, _⟩
+        · simp [he] at h
+        · simp [he] at hu
+      · have hS' : S.erase p = {y} := Finset.eq_singleton_iff_unique_mem.mpr ⟨hy, fun z hz => by
+          by_contra hne
+          have h2 : ({y, z} : Finset (Fin 8)).card ≤ (S.erase p).card :=
+            Finset.card_le_card (by simp [Finset.insert_subset_iff, hy, hz])
+          rw [Finset.card_pair (Ne.symm hne)] at h2
+          omega⟩
+        have h5 := hsub_dom 5 (Or.inl rfl)
+        have h6 := hsub_dom 6 (Or.inr (Or.inl rfl))
+        have h7 := hsub_dom 7 (Or.inr (Or.inr rfl))
+        rw [hS'] at h5 h6 h7
+        fin_cases y <;>
+          simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges] at h5 h6 h7
+    rcases hleaf with h3 | h4
+    · exact hmiss 3 (Or.inl rfl) h3
+    · exact hmiss 4 (Or.inr rfl) h4
+  simp [dominatingSetBipartiteDec, hinfeas]
+
+-- At `k = 2` (`K = 3`), the reduced triangle graph is accepted (witness `{0, 1, 3}`).
+example : dominatingSetBipartiteDec (Internal.vcToDomBip (encodeKG 2 3 [true, true, true])) =
+    true := by
+  classical
+  rw [vcToDomBip_tri2_eq]
+  have hbip : (Graph ((8, triOutEdges, 3) : DominatingSetInstance)).IsBipartite := by
+    refine ⟨SimpleGraph.Coloring.mk
+      (fun v : Fin 8 => if v.val < 3 ∨ v.val = 4 then 0 else 1) ?_⟩
+    intro a b hab
+    fin_cases a <;> fin_cases b <;>
+      simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges] at hab ⊢
+  have hwf : WellFormed ((8, triOutEdges, 3) : DominatingSetInstance) :=
+    ⟨⟨by decide, by decide⟩, hbip, by decide⟩
+  have hfeas : DominatingSetFeasible ((8, triOutEdges, 3) : DominatingSetInstance) := by
+    refine ⟨{0, 1, 3}, by decide, fun v => ?_⟩
+    fin_cases v
+    · left; simp
+    · left; simp
+    · right; exact ⟨3, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · left; simp
+    · right; exact ⟨3, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · right; exact ⟨1, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · right; exact ⟨0, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+    · right; exact ⟨0, by simp, by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triOutEdges]⟩
+  simp [dominatingSetBipartiteDec, hwf, hfeas]
+
+/-! ### SAT reduction and target-decider tests -/
 
 private def satFormula : CNF := [[(0, true), (1, false)], [(0, false), (1, true)]]
 

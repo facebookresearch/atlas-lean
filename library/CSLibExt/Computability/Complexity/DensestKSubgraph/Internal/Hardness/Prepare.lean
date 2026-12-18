@@ -179,6 +179,24 @@ theorem triangle (b : Bool) (n p : ℕ) (v : Bool) (S : (k : K) → List (Γ k))
 def parse (x : List Bool) : Option (ℕ × ℕ × List Bool) :=
   (decodeKG x).filter fun q => q.2.2.length == (pairs q.2.1).length
 
+/- Parsing succeeds with `(k, n, bits)` iff `decodeKG` succeeds and `bits` has exact pair length. -/
+theorem parse_eq_some_iff {x bits : List Bool} {k n : ℕ} :
+    parse x = some (k, n, bits) ↔
+      decodeKG x = some (k, n, bits) ∧ bits.length = (pairs n).length := by
+  unfold parse
+  simp [Option.filter_eq_some_iff]
+
+/- Parsing fails iff `decodeKG` fails or the decoded adjacency bit length mismatches `pairs n`. -/
+theorem parse_eq_none_iff {x : List Bool} :
+    parse x = none ↔
+      ∀ k n bits, decodeKG x = some (k, n, bits) → bits.length ≠ (pairs n).length := by
+  unfold parse
+  cases h : decodeKG x with
+  | none => simp
+  | some q =>
+    obtain ⟨k, n, bits⟩ := q
+    simp [Option.filter_eq_none_iff]
+
 /- Input-only initial stacks. -/
 def init (x : List Bool) : (k : K) → List (Γ k)
   | .input => x
