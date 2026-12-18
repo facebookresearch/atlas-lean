@@ -14,6 +14,7 @@ The rank $r$ is the same in every test. No dimension check at an intermediate pr
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md), for a local ring and the field obtained by quotienting by its maximal ideal.
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for reducedness: the radical of the zero ideal is zero.
 - [Every element of a minimal prime ideal is a zero divisor](../../../local-rings/krull-dimension/minimal-prime-consists-of-zero-divisors.md), for prime ideals minimal under inclusion.
+- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md), for the field of fractions $K(\mathfrak p)$ of $A/\mathfrak p$.
 - [Finitely generated module](../../finitely-generated-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), for a basis with a prescribed number of elements.
 - [Linear maps out of an extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md), for the tensor product that extends scalars.
