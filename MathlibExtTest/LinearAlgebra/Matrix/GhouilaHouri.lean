@@ -9,15 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.Matrix.GhouilaHouri
-import Mathlib.Tactic.FinCases
+import MathlibExt.LinearAlgebra.Matrix.Determinant.TotallyUnimodularSigning
 
 /-!
 # Tests for `MathlibExt.LinearAlgebra.Matrix.GhouilaHouri`
 
-Positive nonzero test on a $3 \times 3$ totally unimodular directed-graph incidence matrix
-(`A = !![1, -1, 0; 0, 1, -1; 1, 0, -1]`) verifying equicoloring on `Finset.univ`, plus a
-genuine negative boundary test on the $2 \times 2$ Hadamard matrix `!![1, 1; 1, -1]` (entries in
-`{-1, 1}`, determinant `-2`, failing both `IsTotallyUnimodular` and row equicoloring).
+Positive nonzero test on a $3 \times 3$ totally unimodular matrix
+(`A = !![1, -1, 0; 0, 1, -1; 1, 0, -1]`) proving `A.IsTotallyUnimodular` via
+`Matrix.isTotallyUnimodular_of_signing` and deriving row and column equicolorings on
+`Finset.univ`, plus a negative boundary test on the $2 \times 2$ Hadamard matrix
+`!![1, 1; 1, -1]` (entries in `{-1, 1}`, determinant `-2`, failing both `IsTotallyUnimodular`
+and row equicoloring).
 -/
 
 open Matrix
@@ -26,20 +28,31 @@ namespace MathlibExtTest.LinearAlgebra.Matrix.GhouilaHouri
 
 example :
     let A : Matrix (Fin 3) (Fin 3) ℤ := !![1, -1, 0; 0, 1, -1; 1, 0, -1]
-    (∀ R : Finset (Fin 3), ∃ s : R → ℤ,
-      (∀ i : R, s i ∈ ({-1, 1} : Set ℤ)) ∧
-        ∀ j : Fin 3, (∑ i : R, s i * A i j) ∈ ({-1, 0, 1} : Set ℤ)) →
     A.IsTotallyUnimodular ∧
-      ∃ t : ↥(Finset.univ : Finset (Fin 3)) → ℤ,
+      (∃ s : ↥(Finset.univ : Finset (Fin 3)) → ℤ,
+        (∀ i, s i ∈ ({-1, 1} : Set ℤ)) ∧
+          ∀ j : Fin 3,
+            (∑ i : (Finset.univ : Finset (Fin 3)), s i * A i.1 j) ∈ ({-1, 0, 1} : Set ℤ)) ∧
+      (∃ t : ↥(Finset.univ : Finset (Fin 3)) → ℤ,
         (∀ j, t j ∈ ({-1, 1} : Set ℤ)) ∧
           ∀ i : Fin 3,
-            (∑ j : (Finset.univ : Finset (Fin 3)), A i j.1 * t j) ∈ ({-1, 0, 1} : Set ℤ) := by
-  intro A hrow
+            (∑ j : (Finset.univ : Finset (Fin 3)), A i j.1 * t j) ∈ ({-1, 0, 1} : Set ℤ)) := by
+  intro A
+  have htu : A.IsTotallyUnimodular := by
+    refine Matrix.isTotallyUnimodular_of_signing (s := ![(1 : ℤ), 1, -1]) ?_ ?_ ?_ ?_
+    · intro i; fin_cases i <;> simp
+    · intro i j
+      fin_cases i <;> fin_cases j <;>
+        first | exact ⟨SignType.pos, by decide⟩ | exact ⟨SignType.neg, by decide⟩
+              | exact ⟨SignType.zero, by decide⟩
+    · intro j i₁ i₂ i₃ h₁ h₂ h₃
+      fin_cases j <;> fin_cases i₁ <;> fin_cases i₂ <;> fin_cases i₃ <;> simp_all [A]
+    · intro j i₁ i₂ hne h₁ h₂
+      fin_cases j <;> fin_cases i₁ <;> fin_cases i₂ <;> simp_all [A]
   have hiff := isTotallyUnimodular_iff_equicoloring 3 3 A
-  have htu : A.IsTotallyUnimodular := hiff.1.mpr hrow
-  exact ⟨htu, hiff.2.mp htu Finset.univ⟩
+  exact ⟨htu, hiff.1.mp htu Finset.univ, hiff.2.mp htu Finset.univ⟩
 
-/-- Genuine negative boundary test: the $2 \times 2$ Hadamard matrix `H = !![1, 1; 1, -1]`
+/-- Negative boundary test: the $2 \times 2$ Hadamard matrix `H = !![1, 1; 1, -1]`
 has all entries in `{-1, 1}` yet `det H = -2 ∉ {-1, 0, 1}`, so `¬ H.IsTotallyUnimodular` and
 `Finset.univ` fails row equicoloring. -/
 example :

@@ -462,7 +462,7 @@ private lemma row_equicoloring_of_isTotallyUnimodular {m n : ℕ}
             apply hd0
             ext ⟨i, hi⟩
             simpa [d', hi] using h i
-          -- Choose sign of direction so at least one bound is positive-step reachable.
+          -- Take the least positive step along d' that hits a coordinate or sum bound.
           have hstep_pos : ∃ t : ℚ, 0 < t ∧ Valid (fun i => x i + t * d' i) ∧
               ((∃ i ∈ F, x i + t * d' i = 0 ∨ x i + t * d' i = 1) ∨
                 (∃ j ∉ J, (∑ i : R, (x i + t * d' i) * (M i j : ℚ)) = ⌊b j⌋ ∨
