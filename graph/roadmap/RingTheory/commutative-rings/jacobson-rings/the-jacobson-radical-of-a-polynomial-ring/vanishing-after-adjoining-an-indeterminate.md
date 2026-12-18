@@ -2,8 +2,6 @@
 
 Let $R$ be a commutative ring with identity. If the Jacobson radical of $R$ is zero, then the Jacobson radical of the polynomial ring $R[X]$ is zero as well.
 
-Indeed, each coefficient of a polynomial in $J(R[X])$ belongs to $J(R)$. When $J(R)=0$, that forces every coefficient to vanish. No Jacobson-ring hypothesis on $R$ is needed.
-
 ## Related results
 
 - [Coefficients of polynomials in the Jacobson radical](coefficients-in-the-base-radical.md)
