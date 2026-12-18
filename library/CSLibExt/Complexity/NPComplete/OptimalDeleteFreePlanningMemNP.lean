@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.OptimalDeleteFreePlanningDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -355,8 +356,7 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
--- `Option.some.inj` in the form the rewrites below use; the membership module of CONJUNCTIVE
--- BOOLEAN QUERY carries the same private specialization.
+-- `Option.some.inj` in the form the rewrites below use.
 private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
@@ -493,22 +493,6 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
--- A length bound for encoded lists of pairs of naturals; the membership module of CONJUNCTIVE
--- BOOLEAN QUERY carries a private bound of the same kind, and one shared lemma could replace both.
-private theorem length_encode_le (E : Certificate) (b : ℕ) (h : ∀ e ∈ E, e.1 ≤ b ∧ e.2 ≤ b) :
-    (bitEncode E).length ≤ E.length * (6 * b + 3) := by
-  induction E with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons e E ih =>
-    have he := h e List.mem_cons_self
-    have hE := ih fun e' he' => h e' (List.mem_cons_of_mem _ he')
-    have h₁ : e.1.size ≤ b := Nat.size_le.mpr (lt_of_le_of_lt he.1 Nat.lt_two_pow_self)
-    have h₂ : e.2.size ≤ b := Nat.size_le.mpr (lt_of_le_of_lt he.2 Nat.lt_two_pow_self)
-    change (delimit (bitEncode e) ++ bitEncode E).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.add_mul]
-    omega
-
 /-- **The certificate is short.** The certificate of a plan with at most `|O|` actions is at most
 `9 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
@@ -517,9 +501,10 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
     (bitEncode (certificateOf q 0)).length ≤ 9 * (x.length + 1) ^ 2 := by
   have hO : i.1.length ≤ x.length :=
     Cslib.Complexity.PolynomialEncoding.decoded_fst_list_length_le (b := i.2) hx
-  have h := length_encode_le (certificateOf q 0) x.length (fun e he => by
-    have := mem_certificateOf he
-    omega)
+  have h := GraphColoring.Verification.witness_length_le (certificateOf q 0) x.length
+    (fun e he => by
+      have := mem_certificateOf he
+      omega)
   rw [length_certificateOf] at h
   have h' : q.length * (6 * x.length + 3) ≤ x.length * (6 * x.length + 3) :=
     Nat.mul_le_mul_right _ (hq.trans hO)
