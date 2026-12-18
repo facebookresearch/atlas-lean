@@ -31,22 +31,17 @@ open Finset
 
 namespace prime_mul_sum_bernoulli_div_mod_prime
 
--- Implementation note: `integral_bernoulli` adapts the private
--- `padicValuation_bernoulli_le_one` of `MathlibExt/NumberTheory/Bernoulli/SumModPrime.lean`
--- to the index `p - 1`, `den_ne_zero` is the denominator argument in the proof of
+-- Implementation note: `integral_bernoulli` restates `padicValuation_bernoulli_le_one` of
+-- `MathlibExt/NumberTheory/Bernoulli/SumModPrime.lean` with the excluded index written
+-- `p - 1`, `den_ne_zero` is the denominator argument in the proof of
 -- `sum_bernoulli_to_prime_sub_three_mod_prime` (`Bernoulli/TruncatedSumModPrime.lean`), and
 -- `hres` below is the private `ratResidue_eq_ratCast` of `Bernoulli/SumModPrime.lean`.
 
 private lemma integral_bernoulli (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2)
     (j : ℕ) (hj : j ≤ p) (hjp : j ≠ p - 1) :
     Rat.padicValuation p (bernoulli j) ≤ 1 := by
-  by_cases hlt : j < p - 1
-  · rw [bernoulli.eq_def, map_mul]
-    exact mul_le_one' (by simp) (padicValuation_bernoulli'_le_one (p := p) j (by omega))
-  · have heq : j = p := by omega
-    rw [heq, bernoulli_eq_zero_of_odd ((Fact.out : p.Prime).odd_of_ne_two hp2)
-      (Fact.out : p.Prime).one_lt]
-    simp
+  obtain ⟨k, hk⟩ := (Fact.out : p.Prime).odd_of_ne_two hp2
+  exact padicValuation_bernoulli_le_one hk hj (by omega)
 
 private lemma den_ne_zero (p : ℕ) [Fact p.Prime] (x : ℚ)
     (hx : Rat.padicValuation p x ≤ 1) : (x.den : ZMod p) ≠ 0 :=
