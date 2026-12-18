@@ -19,7 +19,7 @@ public import Mathlib.Probability.UniformOn
 A target statement for offline $d$-ary cuckoo hashing in which every key has $d$ distinct
 candidate slots drawn uniformly at random: for $d \ge 3$ and for $d = 2$, the load factor below
 which all keys can be placed with probability tending to $1$, and above which, with probability
-tending to $1$, they cannot. The numerical values of the thresholds for three and four hash
+tending to $1$, they cannot. Bounds on the closed-form constants for three and four hash
 functions are proved in `CSLibExt/Algorithms/Lean/DataStructures/CuckooLoadThreshold.lean`.
 
 ## References

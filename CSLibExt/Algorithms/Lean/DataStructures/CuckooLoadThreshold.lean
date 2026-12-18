@@ -12,12 +12,13 @@ public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Numerical values of the d-ary cuckoo load thresholds for three and four hash functions
+# Bounds on the closed-form cuckoo threshold constants for three and four hash functions
 
 Fountoulakis and Panagiotou give the load threshold of $d$-ary cuckoo hashing, for $d \ge 3$, as
 $\xi / (d (1 - e^{-\xi})^{d - 1})$, where $\xi > 0$ solves
-$d = \xi (e^{\xi} - 1) / (e^{\xi} - 1 - \xi)$. This file proves that this number is $0.918$ to
-three decimal places for $d = 3$ and $0.977$ for $d = 4$, for every positive root of the equation.
+$d = \xi (e^{\xi} - 1) / (e^{\xi} - 1 - \xi)$. This file bounds this closed-form number: for every
+positive root of the equation, it lies within $0.0005$ of $0.918$ for $d = 3$ and of $0.977$ for
+$d = 4$.
 
 ## References
 
@@ -31,11 +32,15 @@ namespace Cslib.Algorithms.Lean.DAryCuckooHashing
 
 open Real
 
-/-- For $0 \le s \le 1$ and $u \ge 0$, $(s - u) e^u \le s$. -/
-private theorem sub_mul_exp_le {s u : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (hu : 0 ≤ u) :
+/-- For $s \le 1$ and $u \ge 0$, $(s - u) e^u \le s$. -/
+private theorem sub_mul_exp_le {s u : ℝ} (hs1 : s ≤ 1) (hu : 0 ≤ u) :
     (s - u) * exp u ≤ s := by
   have h1 := one_sub_le_exp_neg u
-  have h2 : s - u ≤ s * exp (-u) := by nlinarith
+  have hle : exp (-u) ≤ 1 := exp_le_one_iff.mpr (by linarith)
+  have h2 : s - u ≤ s * exp (-u) := by
+    rcases le_or_gt 0 s with hs0 | hs0
+    · nlinarith
+    · nlinarith [exp_pos (-u)]
   calc (s - u) * exp u ≤ s * exp (-u) * exp u :=
         mul_le_mul_of_nonneg_right h2 (exp_pos u).le
     _ = s := by rw [mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one]
@@ -134,8 +139,8 @@ private theorem lower_four {x : ℝ} (hx : 0 < x) (hxa : x ≤ 3591 / 1000) :
     rw [hR]; ring
   nlinarith [mul_le_mul_of_nonneg_left hS h4x]
 
-/-- **Numerical values of the load thresholds for three and four hash functions.** Write $e^{t}$
-for the real exponential function. For every real number $\xi > 0$ with
+/-- **Bounds on the closed-form threshold constants for three and four hash functions.** Write
+$e^{t}$ for the real exponential function. For every real number $\xi > 0$ with
 $3 = \xi (e^{\xi} - 1) / (e^{\xi} - 1 - \xi)$, the number $c_3^* = \xi / (3 (1 - e^{-\xi})^{2})$
 satisfies $|c_3^* - 0.918| < 0.0005$. For every real number $\xi > 0$ with
 $4 = \xi (e^{\xi} - 1) / (e^{\xi} - 1 - \xi)$, the number $c_4^* = \xi / (4 (1 - e^{-\xi})^{3})$
@@ -161,7 +166,7 @@ theorem load_threshold_three_four :
     have hb : ξ < 2154 / 1000 := by
       by_contra hle
       have hu : 0 ≤ ξ - 2154 / 1000 := by linarith [not_lt.mp hle]
-      have hs := sub_mul_exp_le (s := 3 - 2154 / 1000) (by norm_num) (by norm_num) hu
+      have hs := sub_mul_exp_le (s := 3 - 2154 / 1000) (by norm_num) hu
       have hsplit : exp ξ = exp (2154 / 1000) * exp (ξ - 2154 / 1000) := by
         rw [← exp_add]; ring_nf
       have hlt := exp_two_point_one_five_four_lt
@@ -202,7 +207,7 @@ theorem load_threshold_three_four :
     have hb : ξ < 36 / 10 := by
       by_contra hle
       have hu : 0 ≤ ξ - 36 / 10 := by linarith [not_lt.mp hle]
-      have hs := sub_mul_exp_le (s := 4 - 36 / 10) (by norm_num) (by norm_num) hu
+      have hs := sub_mul_exp_le (s := 4 - 36 / 10) (by norm_num) hu
       have hsplit : exp ξ = exp (36 / 10) * exp (ξ - 36 / 10) := by
         rw [← exp_add]; ring_nf
       have hlt := exp_three_point_six_lt
