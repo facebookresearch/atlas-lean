@@ -11,7 +11,7 @@ module
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 import MathlibExt.NumberTheory.ModularForms.OldForms
@@ -20,11 +20,11 @@ import MathlibExt.NumberTheory.ModularForms.SturmBoundGamma0
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
-import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-import all Mathlib.Combinatorics.Enumerative.Pentagonal.Basic
-import all Mathlib.NumberTheory.ArithmeticFunction.Misc
-import all Mathlib.NumberTheory.Divisors
-import Mathlib.RingTheory.PowerSeries.Expand
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
+import Mathlib.Combinatorics.Enumerative.Pentagonal.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.NumberTheory.Divisors
+public import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.Trunc
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -665,7 +665,8 @@ open scoped ArithmeticFunction.sigma
 local notation "𝐗" => (PowerSeries.X : PowerSeries ℂ)
 local notation "𝐂" => (PowerSeries.C : ℂ →+* PowerSeries ℂ)
 
-private lemma euler_eq_raw (q : ℂ) (hq : ‖q‖ < 1) :
+/-- Euler’s function equals the diagonal infinite q-Pochhammer product in the unit disk. -/
+public lemma euler_eq_raw (q : ℂ) (hq : ‖q‖ < 1) :
     eulerFunction q = 𝔣 q := by
   rw [eulerFunction_eq_tprod hq, QPochhammer.qPochhammerInfRaw]
   simp only [pow_succ']
@@ -694,7 +695,8 @@ private lemma qparam_dilate (i : Fin 8) (z : ℍ) :
 private lemma norm_qparam (z : ℍ) : ‖𝕢 (z : ℂ)‖ < 1 :=
   Function.Periodic.norm_qParam_lt_one one_pos z.2
 
-private lemma lambert_eq_e2 (z : ℍ) : 𝐏 (𝕢 (z : ℂ)) = E2 z := by
+/-- The Lambert series at the nome of `z` equals the Eisenstein series `E₂(z)`. -/
+public lemma lambert_eq_e2 (z : ℍ) : 𝐏 (𝕢 (z : ℂ)) = E2 z := by
   rw [E2_eq_tsum_cexp]
   have h := tsum_pow_div_one_sub_eq_tsum_sigma (norm_qparam z) 1
   rw [tsum_pnat_eq_tsum_succ (f := fun m : ℕ =>
@@ -705,23 +707,28 @@ private lemma lambert_eq_e2 (z : ℍ) : 𝐏 (𝕢 (z : ℂ)) = E2 z := by
   rw [he, ← h]
   simp only [pow_one]
 
-private def HasQSeries (P : PowerSeries ℂ) (F : ℍ → ℂ) : Prop :=
+/-- A power series representing `F` at the width-one nome throughout the upper half-plane. -/
+@[expose] public def HasQSeries (P : PowerSeries ℂ) (F : ℍ → ℂ) : Prop :=
   ∀ z : ℍ, HasSum (fun n : ℕ => P.coeff n * 𝕢 (z : ℂ) ^ n) (F z)
 
-private lemma HasQSeries.mul {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
+/-- The Cauchy product represents the pointwise product. -/
+public lemma HasQSeries.mul {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
     (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
     HasQSeries (P * Q) (F * G) :=
   ModularCurve.hasSum_qParam_mul 1 one_pos P Q F G hP hQ
 
-private lemma HasQSeries.add {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
+/-- The sum of two q-series represents the pointwise sum. -/
+public lemma HasQSeries.add {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
     (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
     HasQSeries (P + Q) (F + G) := fun z => by simpa [add_mul] using (hP z).add (hQ z)
 
-private lemma HasQSeries.sub {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
+/-- The difference of two q-series represents the pointwise difference. -/
+public lemma HasQSeries.sub {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
     (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
     HasQSeries (P - Q) (F - G) := fun z => by simpa [sub_mul] using (hP z).sub (hQ z)
 
-private lemma HasQSeries.monomial (m : ℕ) (c : ℂ) :
+/-- A single monomial represents the corresponding power of the nome with its scalar. -/
+public lemma HasQSeries.monomial (m : ℕ) (c : ℂ) :
     HasQSeries (𝐂 c * 𝐗 ^ m) (fun z => c * 𝕢 (z : ℂ) ^ m) := fun z => by
   refine (hasSum_ite_eq m (c * 𝕢 (z : ℂ) ^ m)).congr_fun fun n => ?_
   by_cases h : n = m <;> simp [PowerSeries.coeff_X_pow, h]
@@ -730,13 +737,15 @@ private lemma HasQSeries.one : HasQSeries 1 (1 : ℍ → ℂ) := by
   change HasQSeries 1 (fun _ => (1 : ℂ))
   simpa only [pow_zero, map_one, mul_one] using HasQSeries.monomial 0 1
 
-private lemma HasQSeries.smul (c : ℂ) {P : PowerSeries ℂ} {F : ℍ → ℂ}
+/-- Multiplication by a constant series represents scalar multiplication. -/
+public lemma HasQSeries.smul (c : ℂ) {P : PowerSeries ℂ} {F : ℍ → ℂ}
     (hP : HasQSeries P F) : HasQSeries (𝐂 c * P) (c • F) := by
   have h := (HasQSeries.monomial 0 c).mul hP
   rw [show (fun z : ℍ => c * 𝕢 (z : ℂ) ^ 0) * F = c • F by ext z; simp] at h
   simpa only [pow_zero, mul_one] using h
 
-private lemma HasQSeries.pow {P : PowerSeries ℂ} {F : ℍ → ℂ}
+/-- A natural power of a q-series represents the same power of its sum. -/
+public lemma HasQSeries.pow {P : PowerSeries ℂ} {F : ℍ → ℂ}
     (hP : HasQSeries P F) (n : ℕ) : HasQSeries (P ^ n) (F ^ n) := by
   induction n with
   | zero => simpa using HasQSeries.one
@@ -853,26 +862,41 @@ private lemma etaSeries_spec (s : Fin 8 → ℕ) (hs : 24 ∣ ∑ i, level i * s
 -- The common factor q^19 means degrees below 174 suffice for degrees 0 through 192.
 private def cutoff : ℕ := 174
 
-private def eisensteinCoefficient (n : ℕ) : ℤ :=
-  if n = 0 then 1 else -24 * (σ 1 n : ℕ)
+/-- Integral coefficients of `E₂`, computed with a finite divisor test. -/
+@[expose] public def eisensteinCoefficient (n : ℕ) : ℤ :=
+  if n = 0 then 1 else -24 * ((∑ d ∈ Finset.range (n + 1), if d ∣ n then d else 0 : ℕ) : ℤ)
+
+/-- The finite divisor test gives `1` at zero and `-24 σ₁(n)` at positive indices. -/
+public lemma eisensteinCoefficient_eq (n : ℕ) :
+    eisensteinCoefficient n = if n = 0 then 1 else (-24 : ℤ) * (σ 1 n : ℕ) := by
+  by_cases hn : n = 0
+  · simp [eisensteinCoefficient, hn]
+  have he : n.divisors = (Finset.range (n + 1)).filter (· ∣ n) := by
+    ext d
+    simp only [Nat.mem_divisors, hn, ne_eq, not_false_eq_true, and_true,
+      Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff]
+    exact ⟨fun h => ⟨Nat.le_of_dvd (Nat.pos_of_ne_zero hn) h, h⟩, And.right⟩
+  simp [eisensteinCoefficient, ArithmeticFunction.sigma_apply, he, Finset.sum_filter]
 
 private lemma eisensteinBase_coeff (n : ℕ) :
     eisensteinBase.coeff n = eisensteinCoefficient n := by
-  by_cases h : n = 0 <;> simp [eisensteinBase, eisensteinCoefficient, h]
+  by_cases h : n = 0 <;> simp [eisensteinBase, eisensteinCoefficient_eq, h]
 
 section CoefficientComputation
 
 variable {R : Type*} [CommRing R]
 
-private def cutMonomial (x : R) (n : ℕ) : R := if n < cutoff then x ^ n else 0
+/-- Drop monomials of degree at least `L`. -/
+@[expose] public def cutMonomial (L : ℕ) (x : R) (n : ℕ) : R := if n < L then x ^ n else 0
 
-private def eulerApprox (x : R) (d : ℕ) : R :=
-  ∑ j ∈ Finset.range 23, let k : ℤ := (j : ℤ) - 11
-    (-1 : R) ^ k.natAbs * cutMonomial x (d * pentagonal k)
+/-- Pentagonal sum at `x ^ d`, truncated at degree `L` and indices `-r, …, r`. -/
+@[expose] public def eulerApprox (L r : ℕ) (x : R) (d : ℕ) : R :=
+  ∑ j ∈ Finset.range (2 * r + 1), let k : ℤ := (j : ℤ) - r
+    (-1 : R) ^ k.natAbs * cutMonomial L x (d * (k * (3 * k - 1) / 2).toNat)
 
 private def eisensteinApprox (x : R) : R :=
   ∑ i, (eisensteinWeights i : R) * ∑ n ∈ Finset.range (cutoff / level i + 1),
-    (eisensteinCoefficient n : R) * cutMonomial x (level i * n)
+    (eisensteinCoefficient n : R) * cutMonomial cutoff x (level i * n)
 
 private def productFactors (F : Fin 8 → R) (p : Fin 8 → ℕ) : R := ∏ i, F i ^ p i
 
@@ -886,8 +910,8 @@ private def lastTerm (x : R) (F : Fin 8 → R) : R :=
   144 * x ^ 3 * productFactors F lastPowers
 
 private def differenceApprox (x : R) : R :=
-  combined x (fun i => eulerApprox x (level i)) (eisensteinApprox x) -
-    lastTerm x (fun i => eulerApprox x (level i))
+  combined x (fun i => eulerApprox cutoff 11 x (level i)) (eisensteinApprox x) -
+    lastTerm x (fun i => eulerApprox cutoff 11 x (level i))
 
 private lemma map_differenceApprox {S : Type*} [CommRing S] (f : R →+* S) (x : R) :
     f (differenceApprox x) = differenceApprox (f x) := by
@@ -908,9 +932,10 @@ set_option maxHeartbeats 2000000 in
 private lemma packed_coefficients : differenceApprox radix % radix ^ cutoff = 0 := by
   decide +kernel
 
-private lemma coeff_cutMonomial {n : ℕ} (hn : n < cutoff) (m : ℕ) :
-    (cutMonomial 𝐗 m).coeff n = if n = m then 1 else 0 := by
-  by_cases hm : m < cutoff
+/-- Below the cutoff the truncated monomial has the usual coefficients. -/
+public lemma coeff_cutMonomial {L n : ℕ} (hn : n < L) (m : ℕ) :
+    (cutMonomial L 𝐗 m).coeff n = if n = m then 1 else 0 := by
+  by_cases hm : m < L
   · simp [cutMonomial, hm, PowerSeries.coeff_X_pow]
   · have hne : n ≠ m := by omega
     simp [cutMonomial, hm, hne]
@@ -922,40 +947,45 @@ private lemma pentagonal_small {k : ℤ} (h : pentagonal k < cutoff) :
     have hmono := pentagonal_strictAntiOn.antitoneOn
       (show k ∈ Set.Iic 0 from by simpa using (show k ≤ 0 by omega))
       (show (-12 : ℤ) ∈ Set.Iic 0 from by decide) (show k ≤ -12 by omega)
-    exact (not_le_of_gt h) ((by decide : cutoff ≤ pentagonal (-12)).trans hmono)
+    have hb : cutoff ≤ pentagonal (-12) := by rw [pentagonal_def]; decide
+    exact (not_le_of_gt h) (hb.trans hmono)
   · by_contra! hk
     have hmono := pentagonal_strictMonoOn.monotoneOn
       (show (12 : ℤ) ∈ Set.Ici 0 from by decide)
       (show k ∈ Set.Ici 0 from by simpa using (show 0 ≤ k by omega)) (show 12 ≤ k by omega)
-    exact (not_le_of_gt h) ((by decide : cutoff ≤ pentagonal 12).trans hmono)
+    have hb : cutoff ≤ pentagonal 12 := by rw [pentagonal_def]; decide
+    exact (not_le_of_gt h) (hb.trans hmono)
 
-private lemma eulerApprox_coeff (i : Fin 8) {n : ℕ} (hn : n < cutoff) :
-    (eulerApprox 𝐗 (level i)).coeff n = (eulerSeries i).coeff n := by
+/-- The pentagonal approximation gives every coefficient below `L` when the radius
+covers the pentagonal numbers below `L` and the dilation is positive. -/
+public lemma eulerApprox_coeff {L r d n : ℕ} (hd : d ≠ 0)
+    (hr : ∀ {k : ℤ}, pentagonal k < L → -(r : ℤ) ≤ k ∧ k ≤ r) (hn : n < L) :
+    (eulerApprox L r 𝐗 d).coeff n = ((PowerSeries.pentagonalSeries ℂ).expand d hd).coeff n := by
   have hc (k : ℤ) : (PowerSeries.coeff n)
-      ((-1 : PowerSeries ℂ) ^ k.natAbs * cutMonomial 𝐗 (level i * pentagonal k)) =
-      if n = level i * pentagonal k then (-1 : ℂ) ^ k.natAbs else 0 := by
+      ((-1 : PowerSeries ℂ) ^ k.natAbs * cutMonomial L 𝐗 (d * pentagonal k)) =
+      if n = d * pentagonal k then (-1 : ℂ) ^ k.natAbs else 0 := by
     rw [show (-1 : PowerSeries ℂ) ^ k.natAbs = 𝐂 ((-1 : ℂ) ^ k.natAbs) by simp]
     rw [PowerSeries.coeff_C_mul, coeff_cutMonomial hn]
     split_ifs <;> simp
-  simp only [eulerApprox, map_sum, hc]
-  by_cases h : ∃ k : ℤ, n = level i * pentagonal k
+  simp only [eulerApprox, ← pentagonal_def, map_sum, hc]
+  by_cases h : ∃ k : ℤ, n = d * pentagonal k
   · obtain ⟨k, rfl⟩ := h
-    have hk := pentagonal_small ((Nat.le_mul_of_pos_left _ (level_pos i)).trans_lt hn)
-    let j : ℕ := (k + 11).toNat
-    have hj : (j : ℤ) - 11 = k := by omega
-    have hj' : j ∈ Finset.range 23 := Finset.mem_range.mpr (by omega)
+    have hk := hr ((Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero hd)).trans_lt hn)
+    let j : ℕ := (k + (r : ℤ)).toNat
+    have hj : (j : ℤ) - (r : ℤ) = k := by omega
+    have hj' : j ∈ Finset.range (2 * r + 1) := Finset.mem_range.mpr (by omega)
     rw [Finset.sum_eq_single_of_mem j hj']
-    · rw [hj, ite_eq_left rfl, eulerSeries, PowerSeries.coeff_expand_mul,
+    · rw [hj, ite_eq_left rfl, PowerSeries.coeff_expand_mul,
         PowerSeries.coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
     · intro l hl hlj
-      have hne : level i * pentagonal k ≠ level i * pentagonal ((l : ℤ) - 11) := by
+      have hne : d * pentagonal k ≠ d * pentagonal ((l : ℤ) - (r : ℤ)) := by
         intro he
-        have he' := pentagonal_injective (Nat.eq_of_mul_eq_mul_left (level_pos i) he)
+        have he' := pentagonal_injective (Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) he)
         omega
       rw [ite_eq_right hne]
   · rw [Finset.sum_eq_zero]
     · symm
-      rw [eulerSeries, PowerSeries.coeff_expand]
+      rw [PowerSeries.coeff_expand]
       split_ifs with hd
       · apply PowerSeries.coeff_pentagonalSeries_eq_zero
         rintro ⟨k, hk⟩
@@ -989,38 +1019,46 @@ private lemma eisensteinApprox_coeff {n : ℕ} (hn : n < cutoff) :
   · rw [ite_eq_right hd]
     exact Finset.sum_eq_zero fun j _ => ite_eq_right fun hj => hd ⟨j, hj⟩
 
-private def CoeffBound (p : Polynomial ℤ) (b : ℤ) : Prop :=
-  ∀ n < cutoff, |p.coeff n| ≤ b
+/-- Uniform bound on the absolute values of the coefficients of degrees less than `L`. -/
+@[expose] public def CoeffBound (L : ℕ) (p : Polynomial ℤ) (b : ℤ) : Prop :=
+  ∀ n < L, |p.coeff n| ≤ b
 
-private lemma CoeffBound.nonneg {p : Polynomial ℤ} {b : ℤ} (h : CoeffBound p b) : 0 ≤ b :=
-  (abs_nonneg _).trans (h 0 (by decide))
+section
+variable {L : ℕ}
 
-private lemma CoeffBound.weaken {p : Polynomial ℤ} {a b : ℤ}
-    (h : CoeffBound p a) (hab : a ≤ b) : CoeffBound p b :=
+/-- Increase a coefficient bound. -/
+public lemma CoeffBound.weaken {p : Polynomial ℤ} {a b : ℤ}
+    (h : CoeffBound L p a) (hab : a ≤ b) : CoeffBound L p b :=
   fun n hn => (h n hn).trans hab
 
-private lemma CoeffBound.add {p q : Polynomial ℤ} {a b : ℤ}
-    (hp : CoeffBound p a) (hq : CoeffBound q b) : CoeffBound (p + q) (a + b) := by
+/-- Add coefficient bounds for a sum. -/
+public lemma CoeffBound.add {p q : Polynomial ℤ} {a b : ℤ}
+    (hp : CoeffBound L p a) (hq : CoeffBound L q b) : CoeffBound L (p + q) (a + b) := by
   intro n hn
   rw [Polynomial.coeff_add]
   exact (abs_add_le ..).trans (add_le_add (hp n hn) (hq n hn))
 
-private lemma CoeffBound.sub {p q : Polynomial ℤ} {a b : ℤ}
-    (hp : CoeffBound p a) (hq : CoeffBound q b) : CoeffBound (p - q) (a + b) := by
+/-- Add coefficient bounds for a difference. -/
+public lemma CoeffBound.sub {p q : Polynomial ℤ} {a b : ℤ}
+    (hp : CoeffBound L p a) (hq : CoeffBound L q b) : CoeffBound L (p - q) (a + b) := by
   intro n hn
   rw [Polynomial.coeff_sub, sub_eq_add_neg]
   exact (abs_add_le ..).trans (by simpa only [abs_neg] using add_le_add (hp n hn) (hq n hn))
 
-private lemma CoeffBound.scale (c : ℤ) {p : Polynomial ℤ} {b : ℤ} (h : CoeffBound p b) :
-    CoeffBound ((c : Polynomial ℤ) * p) (|c| * b) := by
+/-- Scale a coefficient bound by the absolute value of an integer. -/
+public lemma CoeffBound.scale (c : ℤ) {p : Polynomial ℤ} {b : ℤ} (h : CoeffBound L p b) :
+    CoeffBound L ((c : Polynomial ℤ) * p) (|c| * b) := by
   intro n hn
   rw [Polynomial.coeff_intCast_mul, abs_mul]
   exact mul_le_mul_of_nonneg_left (h n hn) (abs_nonneg _)
 
-private lemma CoeffBound.mul {p q : Polynomial ℤ} {a b : ℤ}
-    (hp : CoeffBound p a) (hq : CoeffBound q b) :
-    CoeffBound (p * q) ((cutoff : ℤ) * (a * b)) := by
+/-- Bound each convolution below `L` by `L` times the product of the bounds. -/
+public lemma CoeffBound.mul {p q : Polynomial ℤ} {a b : ℤ}
+    (hp : CoeffBound L p a) (hq : CoeffBound L q b) :
+    CoeffBound L (p * q) ((L : ℤ) * (a * b)) := by
   intro n hn
+  have ha := (abs_nonneg _).trans (hp n hn)
+  have hb := (abs_nonneg _).trans (hq n hn)
   rw [Polynomial.coeff_mul]
   refine (Finset.abs_sum_le_sum_abs ..).trans ?_
   calc
@@ -1028,35 +1066,40 @@ private lemma CoeffBound.mul {p q : Polynomial ℤ} {a b : ℤ}
       refine Finset.sum_le_sum fun ij hij => ?_
       have hsum := Finset.mem_antidiagonal.mp hij
       rw [abs_mul]
-      exact mul_le_mul (hp _ (by omega)) (hq _ (by omega)) (abs_nonneg _) hp.nonneg
+      exact mul_le_mul (hp _ (by omega)) (hq _ (by omega)) (abs_nonneg _) ha
     _ = ((n + 1 : ℕ) : ℤ) * (a * b) := by simp
     _ ≤ _ := by
-      apply mul_le_mul_of_nonneg_right _ (mul_nonneg hp.nonneg hq.nonneg)
+      apply mul_le_mul_of_nonneg_right _ (mul_nonneg ha hb)
       exact_mod_cast Nat.succ_le_of_lt hn
 
-private lemma CoeffBound.sum {ι : Type*} (s : Finset ι) (p : ι → Polynomial ℤ) (b : ℤ)
-    (h : ∀ i ∈ s, CoeffBound (p i) b) : CoeffBound (∑ i ∈ s, p i) (s.card * b) := by
+/-- A finite sum of uniformly bounded polynomials has a bound linear in its size. -/
+public lemma CoeffBound.sum {ι : Type*} (s : Finset ι) (p : ι → Polynomial ℤ) (b : ℤ)
+    (h : ∀ i ∈ s, CoeffBound L (p i) b) : CoeffBound L (∑ i ∈ s, p i) (s.card * b) := by
   intro n hn
   rw [Polynomial.finsetSum_coeff]
   refine (Finset.abs_sum_le_sum_abs ..).trans ?_
   simpa [nsmul_eq_mul] using Finset.sum_le_sum (fun i hi => h i hi n hn)
 
-private lemma CoeffBound.X_pow (d : ℕ) : CoeffBound ((Polynomial.X : Polynomial ℤ) ^ d) 1 := by
+/-- A monomial with coefficient one has all coefficients bounded by one. -/
+public lemma CoeffBound.X_pow (d : ℕ) : CoeffBound L ((Polynomial.X : Polynomial ℤ) ^ d) 1 := by
   intro n _
   by_cases h : n = d <;> simp [Polynomial.coeff_X_pow, h]
 
-private lemma CoeffBound.one : CoeffBound (1 : Polynomial ℤ) 1 := by
-  simpa only [pow_zero] using CoeffBound.X_pow 0
+private lemma CoeffBound.one : CoeffBound L (1 : Polynomial ℤ) 1 := by
+  simpa only [pow_zero] using CoeffBound.X_pow (L := L) 0
 
-private lemma CoeffBound.pow {p : Polynomial ℤ} {b : ℤ} (hp : CoeffBound p b) (k : ℕ) :
-    CoeffBound (p ^ k) (((cutoff : ℤ) * b) ^ k) := by
+/-- Iterate the convolution bound for a natural power. -/
+public lemma CoeffBound.pow {p : Polynomial ℤ} {b : ℤ} (hp : CoeffBound L p b) (k : ℕ) :
+    CoeffBound L (p ^ k) (((L : ℤ) * b) ^ k) := by
   induction k with
   | zero => simpa only [pow_zero] using CoeffBound.one
   | succ k ih => simpa only [pow_succ, mul_left_comm] using ih.mul hp
 
-private lemma CoeffBound.prod {ι : Type*} (s : Finset ι) (p : ι → Polynomial ℤ) (b : ι → ℤ)
-    (h : ∀ i ∈ s, CoeffBound (p i) (b i)) :
-    CoeffBound (∏ i ∈ s, p i) ((cutoff : ℤ) ^ s.card * ∏ i ∈ s, b i) := by
+end
+
+private lemma CoeffBound.prod {L : ℕ} {ι : Type*} (s : Finset ι) (p : ι → Polynomial ℤ) (b : ι → ℤ)
+    (h : ∀ i ∈ s, CoeffBound L (p i) (b i)) :
+    CoeffBound L (∏ i ∈ s, p i) ((L : ℤ) ^ s.card * ∏ i ∈ s, b i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using CoeffBound.one
@@ -1066,22 +1109,24 @@ private lemma CoeffBound.prod {ι : Type*} (s : Finset ι) (p : ι → Polynomia
     simpa only [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, pow_succ, mul_assoc,
       mul_comm, mul_left_comm] using h1.mul h2
 
-private lemma cutMonomial_bdd (m : ℕ) :
-    CoeffBound (cutMonomial (Polynomial.X : Polynomial ℤ) m) 1 := by
-  by_cases hm : m < cutoff
-  · simpa only [cutMonomial, ite_eq_left hm] using CoeffBound.X_pow m
+/-- Below `L` a cut monomial has all coefficients bounded in absolute value by one. -/
+public lemma cutMonomial_bdd (L m : ℕ) :
+    CoeffBound L (cutMonomial L (Polynomial.X : Polynomial ℤ) m) 1 := by
+  by_cases hm : m < L
+  · simpa only [cutMonomial, ite_eq_left hm] using CoeffBound.X_pow (L := L) m
   · simp [cutMonomial, hm, CoeffBound]
 
-private lemma eulerApprox_bdd (i : Fin 8) :
-    CoeffBound (eulerApprox (Polynomial.X : Polynomial ℤ) (level i)) 23 := by
+/-- Below `L`, the `2r + 1` summands bound the absolute coefficients of the pentagonal sum. -/
+public lemma eulerApprox_bdd (L r d : ℕ) :
+    CoeffBound L (eulerApprox L r (Polynomial.X : Polynomial ℤ) d) (2 * r + 1) := by
   unfold eulerApprox
-  have hh := CoeffBound.sum (Finset.range 23)
-    (fun j => let k : ℤ := (j : ℤ) - 11
-      (-1 : Polynomial ℤ) ^ k.natAbs * cutMonomial Polynomial.X (level i * pentagonal k))
+  have hh := CoeffBound.sum (Finset.range (2 * r + 1))
+    (fun j => let k : ℤ := (j : ℤ) - r
+      (-1 : Polynomial ℤ) ^ k.natAbs * cutMonomial L Polynomial.X (d * pentagonal k))
     1 (fun j _ => by
-      let k : ℤ := (j : ℤ) - 11
-      simpa [abs_pow] using (cutMonomial_bdd (level i * pentagonal k)).scale ((-1 : ℤ) ^ k.natAbs))
-  simpa using hh
+      let k : ℤ := (j : ℤ) - r
+      simpa [abs_pow] using (cutMonomial_bdd L (d * pentagonal k)).scale ((-1 : ℤ) ^ k.natAbs))
+  simpa [pentagonal_def] using hh
 
 private lemma eisensteinCoefficient_bdd {n : ℕ} (hn : n ≤ cutoff) :
     |eisensteinCoefficient n| ≤ 1000000 := by
@@ -1090,12 +1135,12 @@ private lemma eisensteinCoefficient_bdd {n : ℕ} (hn : n ≤ cutoff) :
   have hc' : ((σ 1 n : ℕ) : ℤ) ≤ 30276 := by exact_mod_cast hc
   by_cases h : n = 0
   · norm_num [eisensteinCoefficient, h]
-  · rw [eisensteinCoefficient, ite_eq_right h, abs_mul, abs_of_nonneg (Int.natCast_nonneg _)]
+  · rw [eisensteinCoefficient_eq, ite_eq_right h, abs_mul, abs_of_nonneg (Int.natCast_nonneg _)]
     norm_num
     omega
 
 private lemma eisensteinApprox_bdd :
-    CoeffBound (eisensteinApprox (Polynomial.X : Polynomial ℤ)) 100000000000 := by
+    CoeffBound cutoff (eisensteinApprox (Polynomial.X : Polynomial ℤ)) 100000000000 := by
   unfold eisensteinApprox
   refine (CoeffBound.sum Finset.univ _ 7000000000 (fun i _ => ?_)).weaken (by decide)
   have h1 : cutoff / level i + 1 ≤ 175 := Nat.succ_le_succ (Nat.div_le_self _ _)
@@ -1103,7 +1148,7 @@ private lemma eisensteinApprox_bdd :
   refine ((CoeffBound.sum (Finset.range (cutoff / level i + 1)) _ 1000000 (fun n hn => ?_)).scale
     (eisensteinWeights i)).weaken ?_
   · have hn' := Finset.mem_range.mp hn
-    exact ((cutMonomial_bdd (level i * n)).scale (eisensteinCoefficient n)).weaken (by
+    exact ((cutMonomial_bdd cutoff (level i * n)).scale (eisensteinCoefficient n)).weaken (by
       simpa only [mul_one] using eisensteinCoefficient_bdd (n := n) (by
         have := Nat.div_le_self cutoff (level i)
         omega))
@@ -1115,24 +1160,30 @@ private def etaBound (r : Fin 8 → ℕ) : ℤ :=
   (cutoff : ℤ) ^ 8 * ∏ i, ((cutoff : ℤ) * 23) ^ r i
 
 private lemma etaApprox_bdd (r : Fin 8 → ℕ) :
-    CoeffBound (productFactors (fun i => eulerApprox (Polynomial.X : Polynomial ℤ) (level i)) r)
+    CoeffBound cutoff
+      (productFactors (fun i => eulerApprox cutoff 11 (Polynomial.X : Polynomial ℤ) (level i)) r)
       (etaBound r) := by
-  simpa only [productFactors, etaBound, Finset.card_univ, Fintype.card_fin] using
-    CoeffBound.prod Finset.univ _ _ fun i _ => (eulerApprox_bdd i).pow (r i)
+  simpa only [productFactors, etaBound, Finset.card_univ, Fintype.card_fin,
+    show (2 : ℤ) * (↑(11 : ℕ)) + 1 = 23 by decide] using
+    CoeffBound.prod Finset.univ _ _ fun i _ => (eulerApprox_bdd cutoff 11 (level i)).pow (r i)
 
 set_option maxRecDepth 10000 in
 private lemma differenceApprox_bdd (n : ℕ) (hn : n < cutoff) :
     |(differenceApprox (Polynomial.X : Polynomial ℤ)).coeff n| < radix := by
   have hA := (etaApprox_bdd (fun i => 2 * thetaPowers i)).scale 36
   have hD := (etaApprox_bdd (fun i => 2 * denominatorPowers i)).mul eisensteinApprox_bdd
-  have hB := ((CoeffBound.X_pow 1).mul (etaApprox_bdd (fun i => 2 * firstPowers i))).scale 120
-  have hC := ((CoeffBound.X_pow 2).mul (etaApprox_bdd (fun i => 2 * secondPowers i))).scale 96
-  have hG := ((CoeffBound.X_pow 3).mul (etaApprox_bdd lastPowers)).scale 144
+  have hB := ((CoeffBound.X_pow (L := cutoff) 1).mul
+    (etaApprox_bdd (fun i => 2 * firstPowers i))).scale 120
+  have hC := ((CoeffBound.X_pow (L := cutoff) 2).mul
+    (etaApprox_bdd (fun i => 2 * secondPowers i))).scale 96
+  have hG := ((CoeffBound.X_pow (L := cutoff) 3).mul (etaApprox_bdd lastPowers)).scale 144
   have hh := (((hA.add hD).sub hB).sub hC).sub hG
   have hval := (hh n hn).trans_lt (by decide +kernel : _ < radix)
   simpa only [differenceApprox, combined, lastTerm, mul_assoc, pow_one, Int.cast_ofNat] using hval
 
-private lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : ℕ)
+/-- If `x ^ m` divides `p(x)` and the first `m` coefficients have absolute value
+less than the positive radix `x`, all those coefficients vanish. -/
+public lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : ℕ)
     (p : Polynomial ℤ) (hdiv : x ^ m ∣ p.eval x)
     (hb : ∀ n < m, |p.coeff n| < x) :
     ∀ n < m, p.coeff n = 0 := by
@@ -1199,9 +1250,9 @@ private lemma normalized_difference_dvd :
   change combined 𝐗 eulerSeries eisensteinSeries40 - lastTerm 𝐗 eulerSeries ∈ truncIdeal
   rw [← Ideal.Quotient.eq_zero_iff_mem]
   have hA (i : Fin 8) :
-      Ideal.Quotient.mk truncIdeal (eulerApprox 𝐗 (level i)) =
+      Ideal.Quotient.mk truncIdeal (eulerApprox cutoff 11 𝐗 (level i)) =
         Ideal.Quotient.mk truncIdeal (eulerSeries i) :=
-    trunc_eq.mpr fun _ hn => eulerApprox_coeff i hn
+    trunc_eq.mpr fun _ hn => eulerApprox_coeff (level_pos i).ne' pentagonal_small hn
   have hE : Ideal.Quotient.mk truncIdeal (eisensteinApprox 𝐗) =
       Ideal.Quotient.mk truncIdeal eisensteinSeries40 :=
     trunc_eq.mpr fun _ hn => eisensteinApprox_coeff hn
@@ -1330,7 +1381,8 @@ private lemma modular_identity (z : ℍ) : combinedForm z = (144 : ℂ) * etaPow
   rw [series_identity] at h
   exact h.unique (hSeries_spec z)
 
-private lemma raw_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : 𝔣 q ≠ 0 :=
+/-- The diagonal infinite q-Pochhammer product does not vanish in the unit disk. -/
+public lemma raw_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : 𝔣 q ≠ 0 :=
   euler_eq_raw q hq ▸ euler_ne_zero q hq
 
 private lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
@@ -1357,7 +1409,8 @@ private lemma square_term (q : ℂ) (n : ℤ) :
     Int.toNat_of_nonneg (Int.ediv_nonneg hm (by decide)), Int.toNat_of_nonneg (mul_self_nonneg _)]
   linarith only [hp', hm']
 
-private lemma phi_eq_products (q : ℂ) (hq : ‖q‖ < 1) :
+/-- Ramanujan’s diagonal theta function as a quotient of Euler products on the unit disk. -/
+public lemma phi_eq_products (q : ℂ) (hq : ‖q‖ < 1) :
     φ q = (𝔣 (q ^ 2)) ^ 5 / ((𝔣 q) ^ 2 * (𝔣 (q ^ 4)) ^ 2) := by
   have hq2 := norm_pow_lt_one hq two_ne_zero
   have hq4 := norm_pow_lt_one hq (by decide : (4 : ℕ) ≠ 0)
