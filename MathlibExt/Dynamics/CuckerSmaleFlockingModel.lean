@@ -21,11 +21,12 @@ public import Mathlib.Topology.EMetricSpace.Lipschitz
 # The Cucker–Smale flocking model
 
 The Cucker–Smale system moves $N$ agents in $\mathbb{R}^d$. The time derivative of each agent's
-position is its velocity, and the time derivative of its velocity is a weighted average of the
-differences between the other agents' velocities and its own, each difference weighted by a
-function of the distance between the two agents. This module defines the vector field of the
-system, communication weights, a family of algebraically decaying weights, the mean and the
-fluctuation of a configuration, and asymptotic flocking.
+position is its velocity, and the time derivative of its velocity is the coupling strength
+$\lambda$ times the average, over all agents $j$, of $\psi(\lVert x_j - x_i \rVert)\,(v_j - v_i)$,
+the difference between agent $j$'s velocity and its own weighted by a function $\psi$ of their
+distance. This module defines the vector field of the system, communication weights, a family of
+algebraically decaying weights, the mean and the fluctuation of a configuration, and asymptotic
+flocking.
 
 ## Main definitions
 
@@ -37,10 +38,8 @@ fluctuation of a configuration, and asymptotic flocking.
 
 ## Implementation notes
 
-The definitions other than `cuckerSmaleVectorField` keep the full names, binders, statements and
-docstrings of `WantedExt/Dynamics/CuckerSmaleFlockingModelWanted.lean`, which they replace.
 `cuckerSmaleField` is `cuckerSmaleVectorField` with its characterization, which holds by
-definition; the hypotheses `hN`, `hd`, `hψ` and `hlam` of its statement are kept and not used.
+definition; its hypotheses `hN`, `hd`, `hψ` and `hlam` are not used.
 
 ## References
 
