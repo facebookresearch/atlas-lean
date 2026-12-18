@@ -49,8 +49,8 @@ hidden roster is assumed to be shared; the rival must have a repeated profile as
 Equal baseline and single-tag tables determine the aggregate report table after weighting
 by *any* function of the entire tag profile, with no joint-tag survey. They also fix the
 number of hidden classes having each exact profile. Coordinates may tie separately or
-together: within a common profile it is the block, not its individual components, that is
-identified. The identities extend to real factor weights; stochastic factors and class
+together; for classes sharing a whole profile, the conclusions concern their block as a
+whole. All three conclusions hold for arbitrary real matrices; stochastic factors and class
 masses give the independent-report interpretation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
