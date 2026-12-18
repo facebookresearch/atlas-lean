@@ -28,8 +28,7 @@ open MathlibExt.InformationTheory
 Distinguish one voter among $2m+1$ independent fair signs. Let $S$ consist of $k$ of the
 other $2m$ voters. The correlation between majority and the parity of $S$ together with
 the distinguished voter is $2^{-2m}\sum_{j=0}^m(-1)^j\binom{k}{j}\binom{2m-k}{m-j}$.
-It vanishes when $k$ is odd. Every nonempty frequency can be written this way by naming
-one of its voters first. The distinguished voter alone gives the central binomial mass.
+It vanishes when $k$ is odd. The distinguished voter alone gives the central binomial mass.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Theorem 5.19 and (5.12)–(5.14), pp. 122–123, give the odd-majority
