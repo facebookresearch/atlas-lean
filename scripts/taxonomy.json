@@ -451,7 +451,7 @@
     {"slug": "graph-algorithms", "title": "Graph algorithms", "description": "Algorithms computing properties of explicit graphs (traversal, connectivity, shortest paths, spanning trees, flows, matchings, Euler circuits) with correctness and cost proofs; pure graph theory belongs to GraphTheory, and verifiers or reductions for NP problems belong to TheoryOfComputation.", "msc": ["05C85", "68R10", "68W40"], "subfields": [
      {"slug": "traversal-and-connectivity", "title": "Graph traversal and connectivity", "description": "Graph representations as adjacency lists and adjacency matrices, breadth-first and depth-first search with predecessor trees, strongly connected components, topological sorting, transitive closure and Hierholzer's Euler circuits."},
      {"slug": "shortest-paths", "title": "Shortest paths", "description": "Single-source and all-pairs shortest paths: Dijkstra, Bellman-Ford, DAG relaxation, min-plus matrix products and APSP, Floyd-Warshall and Johnson."},
-     {"slug": "spanning-trees-flows-matchings", "title": "Spanning trees, flows and matchings", "description": "Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Karp), bipartite matching by augmenting paths, and Gale-Shapley stable matching."}
+     {"slug": "spanning-trees-flows-matchings", "title": "Spanning trees, flows and matchings", "description": "Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Karp), bipartite matching by augmenting paths, and Gale-Shapley stable matching.", "subfields": [{"slug": "weighted-bipartite-matching-and-assignment", "title": "Weighted bipartite matching and the assignment problem", "description": "Maximum-weight bipartite matching by the Hungarian method, its LP duality, and the assignment problem."}]}
     ]},
     {"slug": "sorting-and-searching", "title": "Sorting and searching", "description": "Comparison and distribution sorting algorithms (including their expected-cost analyses), and searching and selection in lists and arrays (binary and linear search, quickselect, median of medians, simultaneous min-max). Comparator sorting networks, their depth and the 0-1 principle form the Sorting networks subfield.", "msc": ["68P10", "68W40"], "subfields": [
      {"slug": "sorting-networks", "title": "Sorting networks", "description": "Comparator networks that sort: the bubble network, Batcher's bitonic and odd–even merge networks, depth bounds, and the zero-one and permutation principles."}
@@ -1278,7 +1278,7 @@
   "Mathlib/Geometry/Euclidean/Inversion/ImageHyperplane": {"to": "Geometry/euclidean-geometry/inversion", "title": "Inversion of spheres and hyperplanes"},
   "Mathlib/Geometry/Euclidean/Volume/Triangle": {"to": "Geometry/euclidean-geometry/area-and-volume", "title": "Area of a triangle and Heron’s formula"},
   "MathlibExt/Algorithms/AssignmentDual": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Linear Programs as Symmetric Zero-Sum Games"},
-  "MathlibExt/Algorithms/EpsilonComplementarySlackness": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "The Auction Algorithm for Assignment"},
+  "MathlibExt/Algorithms/EpsilonComplementarySlackness": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings/weighted-bipartite-matching-and-assignment", "title": "The Auction Algorithm for Assignment"},
   "MathlibExt/Algorithms/KCenter": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "MathlibExt/Algorithms/KCenterObjective": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "MathlibExt/Algorithms/LPCertificate": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Linear Programs as Symmetric Zero-Sum Games"},
@@ -2996,7 +2996,7 @@
   "MathlibExt/AlgebraicTopology/SimplicialSet/Marked/Colimits": {"to": "Topology/simplicial-homotopy-theory", "title": "Colimits of marked simplicial sets"},
   "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/Fiber": {"to": "Topology/homotopical-algebra", "title": "Simplicial sets"},
   "MathlibExt/AlgebraicTopology/SymmetricSpectrumLevelEvaluation": {"to": "Topology/algebraic-topology/stable-homotopy-theory", "title": "Colimits and level evaluation of symmetric spectra"},
-  "MathlibExt/Algorithms/AssignmentDualGap": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Assignment costs and dual potentials"},
+  "MathlibExt/Algorithms/AssignmentDualGap": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings/weighted-bipartite-matching-and-assignment", "title": "Assignment costs and dual potentials"},
   "MathlibExt/Algorithms/DominatedIntervalFilter": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Assembly graph repeat resolution"},
   "CSLibExt/Algorithms/CCS/AlternatingBit": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Alternating bit protocol"},
   "CSLibExt/Algorithms/CCS/AlternatingBitData": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Alternating bit protocol"},

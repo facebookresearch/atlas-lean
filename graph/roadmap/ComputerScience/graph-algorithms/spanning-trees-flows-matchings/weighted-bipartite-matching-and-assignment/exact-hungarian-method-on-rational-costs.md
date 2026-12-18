@@ -5,7 +5,7 @@ Consider the following implementation for an $n \times n$ cost matrix $w$ with r
 ## Proof depends on
 
 - [Dual certificate for the assignment problem](dual-certificate-for-the-assignment-problem.md): clause (3): the certificate for real costs.
-- [Correctness of the Hungarian algorithm](hungarian-algorithm.md): correctness of the shortest-augmenting-path method.
+- [The Hungarian method for maximum-weight bipartite matching](hungarian-method-for-maximum-weight-bipartite-matching.md): correctness of the shortest-augmenting-path method.
 
 ## Expansion
 

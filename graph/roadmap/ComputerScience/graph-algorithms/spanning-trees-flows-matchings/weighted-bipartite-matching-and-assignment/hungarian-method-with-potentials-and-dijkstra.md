@@ -1,0 +1,30 @@
+# The Hungarian method with vertex potentials and Dijkstra's method
+
+This node covers the refinement of the [Hungarian method](hungarian-method-for-maximum-weight-bipartite-matching.md) in which a vertex potential $p : V \to \mathbb{Q}$ is carried through the augmentations so that every arc of the auxiliary directed graph has nonnegative reduced length; each shortest augmenting path can then be found by Dijkstra's method instead of the Bellman–Ford method. Schrijver states, without proof, that this gives an $O(|V|(|E| + |V| \log |V|))$ algorithm for a maximum-weight matching in a bipartite graph $G = (V, E)$. For the $n \times n$ assignment problem, with $|V| = 2n$ and $|E| = n^2$, that bound is $O(n^3)$.
+
+## Expansion
+
+A sound expansion specifies the following and links their statements.
+
+- The precise algorithm: the initial potential, the reduced length $l(a) + p(\text{tail}) - p(\text{head})$ of each arc $a$, the update of $p$ by the shortest distances after each augmentation, and the invariant that all reduced lengths of the new auxiliary graph are nonnegative, from a source that proves it.
+- Dijkstra's method with Fibonacci heaps: a shortest $s$–$t$ path for nonnegative rational lengths in $O(|A| + |V| \log |V|)$ time (Schrijver, §1.2, Corollary 1.8a), with the change of distances under reduced lengths.
+- The resulting bound and its $O(n^3)$ case for the assignment problem.
+
+## Depends on
+
+- [The Hungarian method for maximum-weight bipartite matching](hungarian-method-for-maximum-weight-bipartite-matching.md): the method being refined.
+
+## Proof depends on
+
+- [The Hungarian method for maximum-weight bipartite matching](hungarian-method-for-maximum-weight-bipartite-matching.md): correctness of the shortest-augmenting-path iteration.
+- [Dijkstra's algorithm with a Fibonacci heap in O(m + n log n) word-RAM time](../../shortest-paths/dijkstra-priority-queue-costs/dijkstra-fibonacci-heap-word-ram.md): the per-augmentation bound, for natural-number weights.
+- [Reweighting by a price function shifts every distance by the endpoint prices and preserves cycle weights](../../shortest-paths/near-linear-negative-weight-sssp/price-function-distance-shift.md): distances under reduced lengths.
+
+## Related topics
+
+- [An exact implementation of the Hungarian method on rational costs](exact-hungarian-method-on-rational-costs.md): a dense $O(n^3)$ implementation with row and column potentials.
+- [The assignment problem as a maximum-weight bipartite matching problem](assignment-problem-as-maximum-weight-matching.md): the reduction behind the $O(n^3)$ case.
+
+## Sources
+
+- A. Schrijver, *A Course in Combinatorial Optimization*, lecture notes, CWI and University of Amsterdam, version of 23 March 2017, <https://homepages.cwi.nl/~lex/files/dict.pdf>, §3.5, remark after Theorem 3.6, p. 48 (potentials and Dijkstra's method, stated without proof); §1.2, Corollary 1.8a, p. 12. The $O(n^3)$ case is the arithmetic of the bound with $|V| = 2n$ and $|E| = n^2$.
