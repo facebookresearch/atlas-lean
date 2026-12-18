@@ -146,11 +146,6 @@ theorem expectedValue_convexCombPair {G I : Type*} [Fintype G] [DecidableEq I]
   simpa only [f, StdSimplex.affineMapMk_apply, expectedValue, convexCombPair_eq_sum, smul_eq_mul]
     using f.isAffineMap.map_convexCombPair hs ht h L M
 
-/-- A bidder's item marginal is nonnegative. -/
-theorem marginal_nonneg {G I : Type*} (L : AllocationLottery G I) (i : I) (g : G) :
-    0 ≤ L.marginal i g :=
-  StdSimplex.weights_nonneg _
-
 /-- For each good, the bidders' marginals sum to at most one. -/
 theorem sum_marginal_le_one {G I : Type*} [Fintype I] (L : AllocationLottery G I) (g : G) :
     ∑ i, L.marginal i g ≤ 1 := by

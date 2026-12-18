@@ -61,6 +61,9 @@ public theorem sourceRefinementCoefficients (p : ℕ) [Fact p.Prime]
   rw [positiveMap_coefficients, r.parameter]
   change IsUnit (completedCoefficientMap p E d U Q' (r.parameterUnit.val * Q'.parameter))
   rw [map_mul]
-  exact (r.parameterUnit.isUnit.map _).mul (completed_parameter_unit p E d U Q')
+  exact (r.parameterUnit.isUnit.map _).mul
+    (IsLocalization.Away.algebraMap_isUnit
+      (S := MeromorphicHeckeModels.GenericRing p E d U Q')
+      (MeromorphicHeckeModels.formalParameter p E d U Q'))
 
 end WantedExt.AlgebraicGeometry.MeromorphicTorsorCompletion
