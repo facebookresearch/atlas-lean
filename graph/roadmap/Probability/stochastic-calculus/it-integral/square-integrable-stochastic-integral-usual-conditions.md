@@ -37,6 +37,7 @@ $$
 - [Density of elementary integrands for the bracket measure](density-for-the-bracket-measure.md)
 - [Doob's continuous-time $L^2$ maximal inequality](../../martingales/doob-s-maximal-inequalities/lintegral-i-sup-sq-le-of-continuous.md)
 - [Completeness of continuous martingales in the terminal norm](complete-continuous-martingales.md)
+- [Unique bounded extension of a bounded linear map from a dense subspace](../../../Analysis/operator-theory/bounded-operators/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md): extend the elementary integral in the terminal norm.
 
 ## Sources
 

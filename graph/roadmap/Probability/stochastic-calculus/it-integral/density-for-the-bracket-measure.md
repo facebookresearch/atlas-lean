@@ -25,6 +25,8 @@ $$
 ## Proof depends on
 
 - [Orthogonal complement in a Hilbert space](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
+- [$L^p$ is complete for $1 \le p \le \infty$](../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md): take $p=2$ for the bracket measure on the progressive $\sigma$-algebra.
+- [A complete subspace has an orthogonal projection](../../../Analysis/hilbert-spaces/of-complete-space.md): use the closure of the elementary integrands in $L^2(M)$.
 - [A continuous local martingale of finite variation is constant](../../martingales/quadratic-variation-of-continuous-local-martingales/finite-variation-local-martingale-is-constant.md)
 
 ## Sources
