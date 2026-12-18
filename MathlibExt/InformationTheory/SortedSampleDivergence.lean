@@ -22,10 +22,10 @@ nats between the two resulting laws on sorted words is exactly $nD(p\Vert q)$. E
 may occur and zero draw count is allowed. An unattainable sorted output contributes zero.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.19(a), (I.3), p. 178. The exercise asks about the
-divergence between order statistics of iid real-valued samples. Sorting by an arbitrary finite
-linear order, including ties, zero input masses and the empty sample, with divergence in nats,
-is proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, Part I, Exercise I.19(a), (I.3), p. 178. The exercise is stated for
+distributions on $\mathbb{R}$. Here the alphabet is a finite linearly ordered type, which embeds
+monotonically into $\mathbb{R}$, and the reference law is strictly positive. Divergence is in
+nats. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem sorted_sample_divergence {X : Type*} [Fintype X] [LinearOrder X]
     (p q : X → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 < q i) (pn : ∑ i, p i = 1)
     (qn : ∑ i, q i = 1) (n : ℕ) :
