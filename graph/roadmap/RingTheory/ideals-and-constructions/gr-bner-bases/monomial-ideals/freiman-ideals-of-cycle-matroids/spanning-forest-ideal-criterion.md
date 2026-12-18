@@ -24,20 +24,26 @@ A monomial ideal is *quasi-equigenerated* if there are positive integer weights 
 
 ## Depends on
 
+
 - [Finite simple graph](../../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) specifies the graph convention; connectedness is not required.
 - [The unique irredundant monomial generating set](../minimal-generators.md) gives the set counted by $\mu$, both for $I_M$ and for its square.
 - [Krull dimension of a commutative semiring](../../../../local-rings/krull-dimension/krull-dimension.md) gives the ring dimension used for $\ell(I)$, not the dimension of a single graded component over $K$.
+- [The spanning-forest ideal of a finite simple graph](spanning-forest-ideal.md)
 
 ## Proof depends on
+
 
 - In the direction used in the proof of Theorem 2.5, Lemma 2.6 passes the Freiman property **from a Freiman cycle matroid** to the one obtained by restricting its edge set.
 - Lemma 2.7 rules out a Freiman cycle matroid for the union of two cycles that share at most one vertex.
 - Lemma 2.8 rules out the obstruction consisting of a cycle and a path joining nonconsecutive vertices of that cycle with its interior off the cycle.
 - Using a [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md) in each component, the acyclic case gives a single forest monomial and the one-cycle case gives one generator per omitted cycle edge; in the latter case the omissions distinguish all products of a fixed number of generators, giving the polynomial base ring used on p. 13.
+- [Generator counts of monomial ideal powers as sumset cardinalities](generator-counts-by-sumsets.md)
+- [At most one cycle gives a polynomial base ring](polynomial-base-ring-at-most-one-cycle.md)
+- [A polynomial base ring implies the Freiman equality](polynomial-base-ring-implies-freiman.md)
 
 ## Expansion
 
-Build the ideal from maximal forests, express the two generator counts in the Freiman equality, and compare the cycle condition with polynomiality of the base ring.
+The remaining implication is that the Freiman equality forces at most one cycle in the entire graph. It requires descent of the Freiman property under edge restriction (Lemma 2.6, with the original cycle matroid assumed Freiman), failure of the equality for two cycles sharing at most one vertex (Lemma 2.7), and failure for a cycle with a path between nonconsecutive vertices whose interior lies off the cycle (Lemma 2.8). The graph reduction must account for cycles in separate components and for overlapping cycles, justifying a choice of cycle with nonconsecutive endpoints if an exterior path first joins adjacent vertices. Together with polynomiality implying the Freiman equality, this remaining implication also shows that a polynomial base ring forces at most one cycle.
 
 ## Related results
 
