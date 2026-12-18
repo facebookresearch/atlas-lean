@@ -12,3 +12,5 @@ These pages relate continuous plurisubharmonic exhaustions to local boundary nei
 - [A continuous plurisubharmonic exhaustion controls plurisubharmonic hulls](../analytic-discs-and-boundary-distance/exhaustion-controls-hulls.md)
 - [Radial exhaustions on the unit ball and on complex space](../radial-exhaustions-on-the-unit-ball-and-on-complex-space.md)
 - [A plurisubharmonic negative logarithmic boundary distance yields an exhaustion](../analytic-discs-and-boundary-distance/boundary-distance-gives-exhaustion.md)
+- [A plurisubharmonic exhaustion confines closed analytic discs](disc-compactness-from-exhaustion.md)
+- [Affine discs approach the boundary in the negative Levi model](discs-in-negative-levi-model.md)
