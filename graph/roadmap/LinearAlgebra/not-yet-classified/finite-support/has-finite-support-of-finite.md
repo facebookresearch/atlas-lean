@@ -1,3 +1,4 @@
-# Every subset of a finite type is finite
+# Set finiteness from subtype finiteness
 
-Let $\alpha$ be a finite type. Then every subset $s \subseteq \alpha$ is finite.
+Let $\alpha$ be any type and $s$ a subset of $\alpha$. If the type of elements of $s$ is finite,
+then $s$ is a finite set.

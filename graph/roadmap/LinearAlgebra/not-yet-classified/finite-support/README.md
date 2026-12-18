@@ -9,7 +9,7 @@
 - [Map](map.md)
 - [Neg](neg.md)
 - [Sub](sub.md)
-- [Every subset of a finite type is finite](has-finite-support-of-finite.md)
+- [Set finiteness from subtype finiteness](has-finite-support-of-finite.md)
 - [Comp right](comp-right.md)
 - [Comp left](comp-left.md)
 - [Reindex](reindex.md)
