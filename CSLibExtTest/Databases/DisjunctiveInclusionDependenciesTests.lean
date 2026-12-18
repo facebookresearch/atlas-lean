@@ -33,7 +33,7 @@ private def schema : RelationalSchema where
   Attr _ := Fin 2
 
 -- The variables `x = 0` at the first attribute and `y = 1` at the second.
-private def xy : Fin 2 ↪ ℕ := ⟨Fin.val, Fin.val_injective⟩
+private def xy : Fin 2 ↪ ℕ := Fin.valEmbedding
 
 -- The variables `y = 1` at the first attribute and `x = 0` at the second.
 private def yx : Fin 2 ↪ ℕ :=
