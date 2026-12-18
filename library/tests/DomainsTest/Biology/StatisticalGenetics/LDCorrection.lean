@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum
 # Tests for LD correction of cross-population genetic correlation
 
 Concrete non-degenerate instance with two SNPs and one genotyped SNP (the second).
-The LD matrices `S₁Test = I` and `S₂Test = !![1, 0; 3/4, 1]` have genotyped block
+The test input matrices `S₁Test = I` and `S₂Test = !![1, 0; 3/4, 1]` have genotyped block
 `1`, giving the regression maps `M₁Test = !![0, 1]` and `M₂Test = !![3/4, 1]` with
 factor `tau M₁Test M₂Test = 4/5`: nonzero and strictly below one. The main theorem
 gives the identity `ρ_g = ρ_b * (4/5)`, the recovery `ρ_g / (4/5) = ρ_b`, and the
@@ -42,7 +42,7 @@ noncomputable def GTest : Fin 1 ↪ Fin 2 := ⟨![1], by decide⟩
 /-- Test LD matrix for population one (identity). -/
 noncomputable def S₁Test : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 1]
 
-/-- Test LD matrix for population two. -/
+/-- Test input matrix for population two. -/
 noncomputable def S₂Test : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 3 / 4, 1]
 
 /-- Test regression map for population one. -/
@@ -131,8 +131,6 @@ theorem test_main
     (b₁ b₂ : Ω → Fin 2 → ℝ) (σ₁ σ₂ ρ_b : ℝ)
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
     (hGaussian₁ : HasGaussianLaw b₁ μ) (hGaussian₂ : HasGaussianLaw b₂ μ)
-    (hMean₁ : ∀ i, ∫ ω, b₁ ω i ∂μ = 0)
-    (hMean₂ : ∀ i, ∫ ω, b₂ ω i ∂μ = 0)
     (hMoment₁ : ∀ i j, ∫ ω, b₁ ω i * b₁ ω j ∂μ = if i = j then σ₁ ^ 2 else 0)
     (hMoment₂ : ∀ i j, ∫ ω, b₂ ω i * b₂ ω j ∂μ = if i = j then σ₂ ^ 2 else 0)
     (hCross : ∀ i j, ∫ ω, b₁ ω i * b₂ ω j ∂μ = if i = j then ρ_b * σ₁ * σ₂ else 0) :
@@ -145,7 +143,7 @@ theorem test_main
   intro M₁ M₂ g₁ g₂ ρ_g
   have hMain := ld_corrected_cross_population_correlation μ 2 1 GTest
     S₁Test S₂Test inv₁Test inv₂Test b₁ b₂ σ₁ σ₂ ρ_b
-    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMean₁ hMean₂ hMoment₁ hMoment₂ hCross
+    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMoment₁ hMoment₂ hCross
     mapne₁Test mapne₂Test
   have hEq : ρ_g = ρ_b * tau M₁ M₂ := hMain.1
   have hRec : tau M₁ M₂ ≠ 0 → ρ_g / tau M₁ M₂ = ρ_b := hMain.2.1
@@ -170,8 +168,6 @@ theorem test_equal
     (b₁ b₂ : Ω → Fin 2 → ℝ) (σ₁ σ₂ ρ_b : ℝ)
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
     (hGaussian₁ : HasGaussianLaw b₁ μ) (hGaussian₂ : HasGaussianLaw b₂ μ)
-    (hMean₁ : ∀ i, ∫ ω, b₁ ω i ∂μ = 0)
-    (hMean₂ : ∀ i, ∫ ω, b₂ ω i ∂μ = 0)
     (hMoment₁ : ∀ i j, ∫ ω, b₁ ω i * b₁ ω j ∂μ = if i = j then σ₁ ^ 2 else 0)
     (hMoment₂ : ∀ i j, ∫ ω, b₂ ω i * b₂ ω j ∂μ = if i = j then σ₂ ^ 2 else 0)
     (hCross : ∀ i j, ∫ ω, b₁ ω i * b₂ ω j ∂μ = if i = j then ρ_b * σ₁ * σ₂ else 0) :
@@ -184,7 +180,7 @@ theorem test_equal
   intro M₁ M₂ g₁ g₂ ρ_g
   have hMain := ld_corrected_cross_population_correlation μ 2 1 GTest
     S₁Test S₁Test inv₁Test inv₁Test b₁ b₂ σ₁ σ₂ ρ_b
-    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMean₁ hMean₂ hMoment₁ hMoment₂ hCross
+    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMoment₁ hMoment₂ hCross
     mapne₁Test mapne₁Test
   have hSame : M₁ = M₂ → tau M₁ M₂ = 1 ∧ ρ_g = ρ_b ∧
       ∀ ρHat_g : ℝ, ρHat_g / tau M₁ M₂ = ρHat_g := hMain.2.2.2.1
@@ -196,8 +192,6 @@ theorem test_panel
     (b₁ b₂ : Ω → Fin 2 → ℝ) (σ₁ σ₂ ρ_b : ℝ)
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
     (hGaussian₁ : HasGaussianLaw b₁ μ) (hGaussian₂ : HasGaussianLaw b₂ μ)
-    (hMean₁ : ∀ i, ∫ ω, b₁ ω i ∂μ = 0)
-    (hMean₂ : ∀ i, ∫ ω, b₂ ω i ∂μ = 0)
     (hMoment₁ : ∀ i j, ∫ ω, b₁ ω i * b₁ ω j ∂μ = if i = j then σ₁ ^ 2 else 0)
     (hMoment₂ : ∀ i j, ∫ ω, b₂ ω i * b₂ ω j ∂μ = if i = j then σ₂ ^ 2 else 0)
     (hCross : ∀ i j, ∫ ω, b₁ ω i * b₂ ω j ∂μ = if i = j then ρ_b * σ₁ * σ₂ else 0) :
@@ -208,7 +202,7 @@ theorem test_panel
   intro MHat₁ MHat₂ ρHat_b
   have hMain := ld_corrected_cross_population_correlation μ 2 1 GTest
     S₁Test S₂Test inv₁Test inv₂Test b₁ b₂ σ₁ σ₂ ρ_b
-    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMean₁ hMean₂ hMoment₁ hMoment₂ hCross
+    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMoment₁ hMoment₂ hCross
     mapne₁Test mapne₂Test
   have hRef := hMain.2.2.2.2
   have e₁ : MHat₁ = M₁Test := map₁Test
@@ -238,8 +232,6 @@ theorem test_panel_equal
     (b₁ b₂ : Ω → Fin 2 → ℝ) (σ₁ σ₂ ρ_b : ℝ)
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
     (hGaussian₁ : HasGaussianLaw b₁ μ) (hGaussian₂ : HasGaussianLaw b₂ μ)
-    (hMean₁ : ∀ i, ∫ ω, b₁ ω i ∂μ = 0)
-    (hMean₂ : ∀ i, ∫ ω, b₂ ω i ∂μ = 0)
     (hMoment₁ : ∀ i j, ∫ ω, b₁ ω i * b₁ ω j ∂μ = if i = j then σ₁ ^ 2 else 0)
     (hMoment₂ : ∀ i j, ∫ ω, b₂ ω i * b₂ ω j ∂μ = if i = j then σ₂ ^ 2 else 0)
     (hCross : ∀ i j, ∫ ω, b₁ ω i * b₂ ω j ∂μ = if i = j then ρ_b * σ₁ * σ₂ else 0)
@@ -251,7 +243,7 @@ theorem test_panel_equal
   intro MHat₁ MHat₂ ρHat_b
   have hMain := ld_corrected_cross_population_correlation μ 2 1 GTest
     S₁Test S₂Test inv₁Test inv₂Test b₁ b₂ σ₁ σ₂ ρ_b
-    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMean₁ hMean₂ hMoment₁ hMoment₂ hCross
+    hσ₁ hσ₂ hGaussian₁ hGaussian₂ hMoment₁ hMoment₂ hCross
     mapne₁Test mapne₂Test
   have hRef := hMain.2.2.2.2
   have hTau1 : tau MHat₁ MHat₂ = 1 := by
