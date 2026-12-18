@@ -23,14 +23,14 @@ Induct on $m$. For $m = 0$, $\dim_k R_d = \binom{n + d - 1}{d}$, whose generatin
 ## Depends on
 
 - [Regular sequence on a module](../../../../RingTheory/local-rings/regular-sequence.md)
-- [Hilbert Series](../../../../RingTheory/not-yet-classified/multigraded-hilbert-series/hilbert-series.md)
-- [Hilbert Function](../../../../RingTheory/not-yet-classified/projective-hilbert-growth/hilbert-function.md)
+- [Hilbert Series](../../../../RingTheory/syzygies-and-resolutions/hilbert-series-of-graded-modules/multigraded-hilbert-series/hilbert-series.md)
+- [Hilbert Function](../../../../RingTheory/syzygies-and-resolutions/hilbert-functions-and-gotzmann-persistence/projective-hilbert-growth/hilbert-function.md)
 
 ## Proof depends on
 
 - [Regular sequence on a module](../../../../RingTheory/local-rings/regular-sequence.md)
-- [Hilbert Series](../../../../RingTheory/not-yet-classified/multigraded-hilbert-series/hilbert-series.md)
-- [Hilbert Function](../../../../RingTheory/not-yet-classified/projective-hilbert-growth/hilbert-function.md)
+- [Hilbert Series](../../../../RingTheory/syzygies-and-resolutions/hilbert-series-of-graded-modules/multigraded-hilbert-series/hilbert-series.md)
+- [Hilbert Function](../../../../RingTheory/syzygies-and-resolutions/hilbert-functions-and-gotzmann-persistence/projective-hilbert-growth/hilbert-function.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 
 ## Sources

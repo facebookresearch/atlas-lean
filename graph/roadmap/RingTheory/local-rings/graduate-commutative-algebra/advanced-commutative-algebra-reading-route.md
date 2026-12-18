@@ -40,7 +40,7 @@ Krull's intersection theorem fails for the ring of germs of smooth functions at 
 
 1. [Length of a module](filtrations-and-hilbert-functions/module-length.md).
 2. [Hilbert polynomials of graded modules](filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
-   and the [multigraded Hilbert–Serre theorem](../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md).
+   and the [multigraded Hilbert–Serre theorem](../../syzygies-and-resolutions/hilbert-series-of-graded-modules/hilbert-serre.md).
    A rational series $p(t)/(1-t)^d$ over a field of characteristic $0$ has coefficients given
    eventually by a unique polynomial ([`Polynomial.existsUnique_hilbertPoly`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/HilbertPoly.lean#L203 "Polynomial.existsUnique_hilbertPoly")).
 3. [Hilbert–Samuel function](filtrations-and-hilbert-functions/hilbert-samuel-function.md)

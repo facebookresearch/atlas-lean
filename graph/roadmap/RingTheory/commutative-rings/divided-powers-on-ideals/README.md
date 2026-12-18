@@ -1,4 +1,4 @@
-# Nilpotent
+# Divided powers on ideals
 
 - [Dpow Ideal](dpow-ideal.md)
 - [Is PDNilpotent](is-pdnilpotent.md)

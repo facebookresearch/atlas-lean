@@ -8,3 +8,4 @@
 - [Frobenius elements under trivial inertia](frobenius-elements-under-trivial-inertia/README.md)
 - [In an abelian group the Frobenius element depends only on the prime below](arith-frob-at-eq-of-under-eq.md)
 - [Restricting a Frobenius element to an intermediate field](restrict-normal-hom-eq-of-is-arith-frob.md)
+- [Frobenius Exists](frobenius-exists/README.md)

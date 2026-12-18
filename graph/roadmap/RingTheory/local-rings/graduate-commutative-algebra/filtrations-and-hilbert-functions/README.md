@@ -35,4 +35,4 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 
 ## Related result
 
-- [Multigraded Hilbert–Serre theorem](../../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md)
+- [Multigraded Hilbert–Serre theorem](../../../syzygies-and-resolutions/hilbert-series-of-graded-modules/hilbert-serre.md)

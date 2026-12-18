@@ -21,4 +21,4 @@ Dedekind domains and their characterizations, unique factorization of fractional
 - [The conductor-square boundary map to the Picard group](exists-boundary-hom-conductor-square-exa.md)
 - [The number of ideals of a given norm is multiplicative](nat-card-abs-norm-eq-mul-of-coprime.md)
 - [A common denominator for a compact set of finite adeles](exists-ne-zero-forall-mul-apply-mem-adic.md)
-- [Finiteness of the Selmer group of a Dedekind domain](finite-of-finite-class-group-of-fg-units.md)
+- [Finiteness of the Selmer group of a Dedekind domain](finiteness-of-the-selmer-group-of-a-dedekind-dom/README.md)

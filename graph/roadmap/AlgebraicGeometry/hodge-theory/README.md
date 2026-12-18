@@ -12,3 +12,4 @@ Transcendental methods for complex algebraic varieties: the complex analytic spa
 - [Real Coefficient Hodge Structures](pure-polarization.md)
 - [Noether–Lefschetz loci and the Hodge conjecture](noether-lefschetz-and-hodge-conjecture/README.md)
 - [Worked complex 2-torus capstone and Hopf surface non-Kähler check](worked-torus-and-non-kahler-examples/README.md)
+- [Complex Coordinates](exists-bij-on-eval-differentiable-on-pi.md)
