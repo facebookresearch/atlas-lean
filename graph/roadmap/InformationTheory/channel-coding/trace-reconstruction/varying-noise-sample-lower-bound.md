@@ -20,7 +20,7 @@ Separate a growing hard input family with full trace laws close to a common refe
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TraceReconstruction.lean#L62-L73)
+- [Claimed statement: `TraceReconstruction.lean`, lines 62–73](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TraceReconstruction.lean#L62-L73)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/122.md)
 - [Accompanying manuscript: Quantitative lower bounds for trace reconstruction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/quantitative-lower-bounds-for-trace-reconstruction-September-24-2026/paper.pdf)
 - [Background: Nazarov and Peres, *Trace reconstruction with exp(O(n^{1/3})) samples* (2017)](https://arxiv.org/abs/1612.03599)

@@ -2,7 +2,7 @@
 
 **Pair classification.** For SNPs $g_u, g_v$ let $[C_L, C_U]$ be a 90% confidence interval for $|D'|$. The pair is in **strong LD** if $C_L \ge 0.7$ and $C_U \ge 0.98$; it shows **strong evidence of historical recombination (EHR)** if $C_U < 0.9$; otherwise it is non-informative. Informative pairs are those in strong LD or strong EHR.
 
-**Haplotype block (Gabriel et al.).** Let $C = \langle g_1, \dots, g_n\rangle$ be a chromosome and $G = \langle g_i, \dots, g_j\rangle$ a region of adjacent SNPs containing $l$ strong-LD pairs and $r$ strong-EHR pairs. For a threshold $d \in (0,1)$ (classically $d = 0.95$), $G$ is a haplotype block if (a) the outermost SNPs $g_i, g_j$ are in strong LD and (b) $l/(l+r) \ge d$.
+**Haplotype block (Gabriel et al.).** Let $C = \langle g_1, \dots, g_n\rangle$ be a chromosome and $G = \langle g_i, \dots, g_j\rangle$, with $1\le i<j\le n$, a region of adjacent SNPs containing $l$ strong-LD pairs and $r$ strong-EHR pairs. For a threshold $d \in (0,1)$ (classically $d = 0.95$), $G$ is a haplotype block if (a) the outermost SNPs $g_i, g_j$ are in strong LD and (b) $l/(l+r) \ge d$.
 
 **Weights.** Define the SNP-pair weight
 
@@ -12,11 +12,13 @@ and the region weight $\bar w(i, j) = \sum_{v=i+1}^{j}\sum_{u=i}^{v-1} w(u, v)$,
 
 **Theorem.** $G = \langle g_i, \dots, g_j\rangle$ is a haplotype block if and only if $w(i, j) = 1 - d$ and $\bar w(i, j) \ge 0$.
 
-**Incremental computation.** Region weights satisfy
+## Remarks
 
-$$\bar w(i, j) = \bar w(i, j-1) + \sum_{u=i}^{j-1} w(u, j),$$
+The source's claims beyond the statement above. In MIG, the pass from left to right updates one working weight per possible start (Taliun, Gamper and Pattaro, Methods, MIG):
 
-so scanning SNPs left to right and keeping one running weight $W[i] = \bar w(i, j)$ per start position finds all candidate blocks with $\Theta(n)$ memory instead of an $n \times n$ confidence-interval matrix. **Pruning:** the weight of any extension $\langle g_i, \dots, g_k\rangle$, $k > j$, is at most $\bar w(i, j) + (1-d)\big[\binom{k-i+1}{2} - \binom{j-i+1}{2}\big]$ (all new pairs in strong LD); if this bound is negative for every admissible $k$, no block can start at $g_i$ and end beyond $g_j$, so pair weights $w(u, j')$ with $u$ left of the smallest still-viable start need not be computed. Selecting non-overlapping candidates by decreasing length, as in the classical two-step procedure, then yields exactly the same partition.
+$$\bar w(i,j)=\bar w(i,j-1)+\sum_{u=i}^{j-1}w(u,j).$$
+
+The working vector has $n$ entries instead of a matrix of all pairwise confidence intervals; this does not count storage for the candidate list. In MIG+, an extension from $j$ to $k>j$ adds at most $(1-d)[\binom{k-i+1}{2}-\binom{j-i+1}{2}]$ to $\bar w(i,j)$, the contribution if every new pair is in strong LD. If every extension has a negative upper bound, that start can be ruled out for later ends (Methods, MIG+). Processing the surviving candidates in the same order as Haploview, including its handling of ties, gives the same block selection (Background and Methods, MIG).
 
 ## Expansion
 

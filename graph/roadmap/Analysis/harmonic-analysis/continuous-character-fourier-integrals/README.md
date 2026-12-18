@@ -8,3 +8,14 @@
 - [L¹ integral upper bound of a character Fourier value](norm-fourier-integral-le-integral-norm.md)
 - [Integrable domain unchanged by the inverse-character kernel](fourier-integral-convergent-iff.md)
 - [Additivity of character Fourier integrals on the integrable domain](fourier-integral-add.md)
+- [Reciprocal cell averages of lattice translates](reciprocal-cell-averages-of-lattice-translates/README.md)
+- [Sine integral for a radial spatial Fourier transform](sine-integral-for-a-radial-spatial-fourier-transform.md)
+
+## Derivatives and decay for Schwartz functions
+
+- [Fourier transform of mixed partial derivatives of a Schwartz function](fourier-transform-of-schwartz-mixed-partials.md)
+- [Monomial bounds for the Fourier transform of a Schwartz function](monomial-bounds-for-fourier-transforms-of-schwartz-functions.md)
+
+## Time averages for measures on the line
+
+- [Wiener’s continuous-time mean-square formula on the real line](continuous-time-mean-square-of-a-fourier-transform-detects-the-atoms.md)

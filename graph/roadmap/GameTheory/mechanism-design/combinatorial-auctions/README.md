@@ -300,7 +300,6 @@
 - [The two optimization problems have the same optimum](is-greatest-unit-demand-welfare-iff.md)
 - [Finite optimum](exists-is-greatest-unit-demand-welfare.md)
 - [A maximum-weight matching exists](exists-is-greatest-matching-weight.md)
-- [XOS valuations](is-xos-2.md)
 - [Map empty](map-empty.md)
 - [Monotone](monotone.md)
 - [XOS valuations are maxima of finitely many nonnegative additive clauses](is-xos-iff-eq-sup.md)

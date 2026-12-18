@@ -19,8 +19,6 @@ $$
 
 In particular, every trace $\sigma \in E \cap \bigcap_{i=1}^n (E_i \xrightarrow{+} M_i)$ satisfies $\sigma \in \bigcap_{i=1}^n M_i$.
 
-**Proof.** Fix $\sigma = (s_0, s_1, \dots) \in \bigcap_{i=1}^n (E_i \xrightarrow{+} M_i)$ and $m \in \mathbb{N}$ with $\sigma|_m \in \mathrm{Pref}(E)$. We prove by induction on $k \in \{0, \dots, m\}$ that $\sigma|_{k+1} \in \mathrm{Pref}(M_i)$ for every $i$. For $k = 0$, $\varepsilon \in \mathrm{Pref}(E_i)$ and $\sigma \in (E_i \xrightarrow{+} M_i)$ give $\sigma|_1 \in \mathrm{Pref}(M_i)$ for all $i$. For $1 \le k \le m$, the induction hypothesis gives $\sigma|_k \in \mathrm{Pref}(M_j)$ for all $j$, while $\sigma|_m \in \mathrm{Pref}(E)$ implies $\sigma|_k \in \mathrm{Pref}(E)$. By stutter-extendability, $\tau = (s_0, \dots, s_{k-1}, s_{k-1}, \dots)$ lies in $E \cap \bigcap_{j=1}^n M_j \subseteq E_i$, so $\sigma|_k = \tau|_k \in \mathrm{Pref}(E_i)$ and therefore $\sigma|_{k+1} \in \mathrm{Pref}(M_i)$ for every $i$. At $k = m$, stutter-extendability again puts $\sigma|_{m+1} \cdot s_m^\omega \in \bigcap_{i=1}^n M_i$, so $\sigma|_{m+1} \in \mathrm{Pref}(\bigcap_{i=1}^n M_i)$. Because $\bigcap_{i=1}^n M_i$ is a safety property, the prefix condition also establishes $\sigma \in E \implies \sigma \in \bigcap_{i=1}^n M_i$.
-
 ## Depends on
 
 - [Safety closure and the strict assume–guarantee operator](safety-closure-and-assume-guarantee-composition.md)
@@ -28,6 +26,10 @@ In particular, every trace $\sigma \in E \cap \bigcap_{i=1}^n (E_i \xrightarrow{
 ## Proof depends on
 
 - [Safety closure and the strict assume–guarantee operator](safety-closure-and-assume-guarantee-composition.md)
+
+## Expansion
+
+Prove the inclusion by induction on the prefix length, using stutter-extendability to discharge each environment assumption (derived, not stated in the source).
 
 ## Sources
 

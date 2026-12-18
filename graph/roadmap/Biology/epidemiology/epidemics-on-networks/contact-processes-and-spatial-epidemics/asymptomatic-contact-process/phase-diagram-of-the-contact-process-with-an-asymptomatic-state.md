@@ -8,7 +8,7 @@ New infections are always asymptomatic; asymptomatic and symptomatic individuals
 
 **Mean-field contrast.** In the homogeneously mixing limit the infection-free state is the only equilibrium unless $\beta_1 + \gamma\beta_2 > 1 + \gamma$, in which case a globally stable endemic equilibrium exists; so without space, for every $0 < \gamma < \infty$, an epidemic occurs whenever either infection rate is large enough (at $\gamma = 0$ the condition reads $\beta_1 > 1$ whatever $\beta_2$ is).
 
-**Theorem.** Start with a positive density of infected sites (states $1$ and $2$).
+**Theorem.** In parts 1–3, start from a translation-invariant distribution under which almost surely infinitely many sites are in state $1$ and infinitely many sites are in state $2$ (the setting in which the source defines local survival and extinction, Section 1, p. 3).
 1. If $\beta_1 < \beta_c < \beta_2$: the infection survives locally for all sufficiently large $\gamma < \infty$ and dies out locally for all sufficiently small $\gamma > 0$.
 2. If $\beta_2 < \beta_c < \beta_1$: the infection survives locally for all sufficiently small $\gamma > 0$ and dies out locally for all sufficiently large $\gamma < \infty$.
 3. If $\beta_1 = 0$ and $\gamma < 1/(4d - 1)$, the infection dies out locally for every $\beta_2 \ge 0$, however large.

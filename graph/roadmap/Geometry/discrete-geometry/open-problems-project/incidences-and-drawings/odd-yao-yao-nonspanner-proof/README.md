@@ -1,6 +1,6 @@
 # Proof roadmap for the odd Yao–Yao counterexamples
 
-The [odd-count theorem](odd-yao-yao-nonspanner-theorem.md) rules out a uniform stretch bound for each fixed odd cone count. It is one part of the [cone-count question](../spanner-cone-counts-for-yao-yao-graphs.md), not a classification of the even counts. The construction below follows Jin, Li and Zhan's [extended author version, arXiv:1704.03132v4](https://arxiv.org/abs/1704.03132v4), §§2–6. The conference result is [SoCG 2018, Theorem 5](https://doi.org/10.4230/LIPIcs.SoCG.2018.49); the author version numbers the overall result Theorem 4.
+The [odd-count theorem](odd-yao-yao-nonspanner-theorem.md) rules out a uniform stretch bound for each fixed odd cone count. It is one part of the [cone-count question](../yao-yao-cone-counts/uniform-stretch-cone-count-question.md), not a classification of the even counts. The construction below follows Jin, Li and Zhan's [extended author version, arXiv:1704.03132v4](https://arxiv.org/abs/1704.03132v4), §§2–6. The conference result is [SoCG 2018, Theorem 5](https://doi.org/10.4230/LIPIcs.SoCG.2018.49); the author version numbers the overall result Theorem 4.
 
 - [Odd Yao–Yao graphs have no uniform stretch bound](odd-yao-yao-nonspanner-theorem.md)
 
