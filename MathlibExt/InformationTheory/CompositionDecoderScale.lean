@@ -87,18 +87,13 @@ private theorem swapBal {I : Type*} (a b y z : I) : balanced (swapTest a b y z) 
   List.Perm.swap b a []
 
 /-- **All constant-composition block rankings fix the symmetric decoding scale.**
-On any alphabet take a real substitution cost $C$ and a symmetric real dissimilarity
-$D$, both zero on the diagonal. Fix an anchor $o$ and a letter $a$ with $D(a,o)>0$.
-A comparison consists of two candidate words and one received word of the same finite
-length, displayed together coordinate by coordinate. The candidates must be permutations
-of each other. At every length, the two additive scores give exactly the same weak
-order on these comparisons, ties included, if and only if the symmetric part of $C$
-is a single positive multiple of $D$ and the skew part is the difference of label
-offsets. The offsets relative to the anchor are given by half the difference of its
-two directed costs. No input frequencies or word length are fixed across experiments.
-There is no triangle inequality assumption. A diagonal-normalized negative log channel
-likelihood is one possible $C$; the statement concerns actual rankings, not known costs
-of entire blocks or just the ranks of single substitutions.
+On any alphabet, let $C$ and $D$ be real functions on pairs of letters, of any sign, both
+zero on the diagonal, with $D$ symmetric ($D(i,j)=D(j,i)$). Fix letters $o$ and $a$ with
+$D(a,o)>0$, and put $v(i)=(C(i,o)-C(o,i))/2$. For words $x$, $y$, $r$ of a common finite
+length, write $S_C(x,r)=\sum_t C(x_t,r_t)$, and $S_D(x,r)$ likewise. Then
+$S_C(x,r)\le S_C(y,r)\iff S_D(x,r)\le S_D(y,r)$ holds for all such triples with $y$ a
+rearrangement of $x$ if and only if there is $s>0$ with $C(i,j)=s\,D(i,j)+v(i)-v(j)$ for all
+letters $i$, $j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan defines fractional Hamming distance on equal-length words.
