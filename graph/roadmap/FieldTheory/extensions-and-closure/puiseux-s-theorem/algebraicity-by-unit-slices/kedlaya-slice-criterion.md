@@ -36,7 +36,9 @@ This includes zero coefficients off the support. A series $z=\sum_r z_rt^r$ is *
 
 ## Depends on
 
-- [Hahn series](../../../../RingTheory/formal-power-series/hahn-series/README.md) supplies the coefficient and support conventions; here integer exponents embed $K((t))$ into the rational-exponent field.
+- [Hahn series](../../../../RingTheory/formal-power-series/hahn-series/README.md) supplies the coefficient and support conventions.
+- [The homomorphism induced by an additive embedding of exponents](../../../../RingTheory/formal-power-series/hahn-series/embedding-the-exponents-of-a-hahn-series/unital-homomorphism.md), for the embedding of Laurent series into the Hahn field.
+- [Extending a Hahn series by zero along an order embedding](../../../../RingTheory/formal-power-series/hahn-series/embedding-the-exponents-of-a-hahn-series/extension-by-zero.md), for the reindexing $r\mapsto ar+b$ of rational exponents.
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) gives the finite spanning condition for the family of slices.
 - [Frobenius on a perfect field is bijective](../../separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md) supplies the inverse Frobenius used for fractional digits, since $K$ is algebraically closed.
 - [Digits and numeration systems](../../../../NumberTheory/digits-numeration/README.md) gives the positional notation; the radix-point and reversal conventions here are those of Definition 4.1 (v3, pp. 6–7).
