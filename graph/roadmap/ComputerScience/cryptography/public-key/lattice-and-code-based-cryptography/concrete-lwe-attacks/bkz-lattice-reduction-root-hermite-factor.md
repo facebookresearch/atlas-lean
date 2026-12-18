@@ -25,11 +25,11 @@ BKZ' differs from the original [BKZ algorithm](../../../../algebraic-and-numeric
 ## Depends on
 
 - [Root-Hermite factor and the geometric series assumption](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/root-hermite-factor-and-geometric-series-assumption.md)
-- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/lll-basis-reduction-algorithm.md)
 
 ## Proof depends on
 
-- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/lll-basis-reduction-algorithm.md)
 - [Minkowski's convex body theorem](../../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/minkowski-convex-body-theorem.md)
 - [Gram–Schmidt diagonal identity](../../../../../LinearAlgebra/matrix-decompositions/inner-gram-schmidt-eq-norm-sq.md)
 

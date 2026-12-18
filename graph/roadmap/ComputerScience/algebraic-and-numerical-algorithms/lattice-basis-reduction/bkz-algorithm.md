@@ -32,7 +32,7 @@ A good expansion adds pages for:
 
 ## Depends on
 
-- [The Lenstra–Lenstra–Lovász algorithm](the-lenstralenstralovasz-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](lll-basis-reduction-algorithm.md)
 - [Shortest vector, independent vectors and guaranteed distance decoding problems](../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/svp-sivp-givp-and-gdd.md)
 
 ## Proof depends on

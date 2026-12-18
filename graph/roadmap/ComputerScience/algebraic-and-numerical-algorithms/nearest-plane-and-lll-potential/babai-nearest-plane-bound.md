@@ -15,7 +15,7 @@ Compare the Gram-Schmidt coordinates of $t - y$ and $t - v$ from the last index 
 ## Depends on
 
 - [Babai's nearest-plane algorithm](babai-nearest-plane-algorithm.md)
-- [The Lenstra–Lenstra–Lovász algorithm](../lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../lattice-basis-reduction/lll-basis-reduction-algorithm.md)
 
 ## Proof depends on
 
