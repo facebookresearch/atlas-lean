@@ -1191,25 +1191,35 @@ end SchoofTwist193
 open SchoofTwist193
 
 /-- **Least maximum point order in a generic twist pair at 193.**
-For $j\ne0,1728$ over $\mathbb F_{193}$ put $k=j/(1728-j)$. Compare $y^2=x^3+3kx+2k$
-with the twist having coefficients $25(3k),125(2k)$. The least possible maximum order of a
-rational point on either curve is 86, attained only at $j=87$. The next value is 90 at
-$j=115,172$; all other generic pairs exceed 90. At 87 the two curves have 172 and 216 points; on
-them, 126 and 72 points respectively have the maximum orders 86 and 36. At 115 and 172 the counts
-are 208 and 180, with maximum orders 52 and 90. At $j=1728$ the models $y^2=x^3+Ax$ for
-$A=1,5,25,125$ have counts $208,218,180,170$ and maximum orders $52,218,30,170$. Schoof discusses
-quadratic twists and Mestre’s bound; these finite extrema are derived here.
+Over $\mathbb F_{193}$, $5$ is not a square, and $191$ values of $j$ satisfy $j\ne0,1728$. For
+such $j$ put $k=j/(1728-j)$. Compare $y^2=x^3+3kx+2k$ with the twist having coefficients
+$25(3k),125(2k)$. The least possible maximum order of a rational point on either curve is 86,
+attained only at $j=87$. The next value is 90, attained at $j=115$ and at $j=172$; for every
+other $j\ne0,1728$ some rational point on one of the two curves has order greater than 90.
+
+The theorem also gives ten explicit curves $y^2=x^3+ax+b$, with $(a,b)$ equal to
+$(136,155),(119,75),(5,132),(125,95),(43,93),(110,45),(1,0),(5,0),(25,0),(125,0)$. The first
+six are the curve and its twist at $j=87$, at $j=115$ and at $j=172$, in this order. For these
+ten curves, the numbers of rational points, counting the point at infinity, are
+$172,216,208,180,208,180,208,218,180,170$, and the maximum orders of rational points are
+$86,36,52,90,52,90,52,218,30,170$. On the two curves at $j=87$, exactly 126 and 72 points
+respectively have the maximum orders 86 and 36.
 
 Source: René Schoof, *Counting points on elliptic curves over finite fields*,
-[§3, pp. 224–228](https://reneschoof.github.io/ctg.pdf#page=7). -/
+[§3, pp. 224–228](https://reneschoof.github.io/ctg.pdf#page=7). Schoof discusses quadratic
+twists and Mestre’s bound; these finite extrema are derived here. -/
 public theorem least_maximum_point_order_in_a_generic_twist_pair_at_193 :
     (¬∃ r : K, r^2 = 5) ∧ (Finset.univ.filter (fun j : K => j ≠ 0 ∧ j ≠ 1728)).card = 191 ∧
     maximumAt 87 86 ∧ maximumAt 115 90 ∧ maximumAt 172 90 ∧
     (∀ j : K, j ≠ 0 ∧ j ≠ 1728 ∧ j ≠ 87 ∧ j ≠ 115 ∧ j ≠ 172 → exceeds j 90) ∧
     (∀ u : S, largest (ca u) (cb u) (major u) ∧
       Nat.card (E (ca u) (cb u)).Point = major u * minor u) ∧
-    maxCount (ca 0) (cb 0) (major 0) = 126 ∧ maxCount (ca 1) (cb 1) (major 1) = 72 := by
+    maxCount (ca 0) (cb 0) (major 0) = 126 ∧ maxCount (ca 1) (cb 1) (major 1) = 72 ∧
+    (aa 87 false = ca 0 ∧ bb 87 false = cb 0 ∧ aa 87 true = ca 1 ∧ bb 87 true = cb 1) ∧
+    (aa 115 false = ca 2 ∧ bb 115 false = cb 2 ∧ aa 115 true = ca 3 ∧ bb 115 true = cb 3) ∧
+    (aa 172 false = ca 4 ∧ bb 172 false = cb 4 ∧ aa 172 true = ca 5 ∧ bb 172 true = cb 5) := by
   refine ⟨by decide +kernel, by decide +kernel, atPair 87 0 1 ?_ ?_ 86 ?_,
     atPair 115 2 3 ?_ ?_ 90 ?_, atPair 172 4 5 ?_ ?_ 90 ?_, generic,
-    fun u => ⟨largestAt u,cardG u⟩, ?_, ?_⟩ <;> first | decide +kernel | rw [cnt]; decide +kernel
+    fun u => ⟨largestAt u,cardG u⟩, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    first | decide +kernel | rw [cnt]; decide +kernel
 end MetaMathlibExt
