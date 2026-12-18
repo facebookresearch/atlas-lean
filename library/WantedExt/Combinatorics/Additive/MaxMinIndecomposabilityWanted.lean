@@ -76,22 +76,6 @@ public theorem_wanted maxMin_indecomposable_density {b : ℕ} (hb : 2 ≤ b) :
         ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0}.ncard : ℝ))
       atTop (𝓝 1)
 
-/-- **Asymptotic count of lunar primes.** Fix an integer $b \ge 2$. For $n \ge 1$ let $\pi_b(n)$
-be the number of digit strings $(a_0, \dots, a_{n-1})$ with $a_k \in \{0, \dots, b - 1\}$ and
-leading digit $a_{n-1} \ne 0$ whose coefficient sequence $(a_0, \dots, a_{n-1}, 0, 0, \dots)$ is a
-lunar prime of base $b$; these are the prime lunar numbers of base $b$ with $n$ digits. Then
-$\pi_b(n) \sim (b - 1)^2 b^{n-2}$ as $n \to \infty$, as conjectured by Applegate, LeBrun and
-Sloane.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Corollary 12
-(`jis-2025-25.2.7-cor-12`). -/
-public theorem_wanted lunar_prime_count_isEquivalent {b : ℕ} (hb : 2 ≤ b) :
-    Asymptotics.IsEquivalent atTop
-      (fun n : ℕ =>
-        ({a : Fin n → Fin b | digitSeq a (n - 1) ≠ 0 ∧ IsLunarPrime b (digitSeq a)}.ncard : ℝ))
-      (fun n : ℕ => ((b : ℝ) - 1) ^ 2 * (b : ℝ) ^ n / (b : ℝ) ^ 2)
-
 /-- **Monotone digit maps are lunar homomorphisms.** Let $d : \mathbb{N} \to \mathbb{N}$ be
 nondecreasing, and for a coefficient sequence $f : \mathbb{N} \to \mathbb{N}$ write $d(f)$ for the
 sequence $k \mapsto d(f_k)$. Write $f \oplus g$ for the pointwise maximum and $f \otimes g$ for the
@@ -243,7 +227,6 @@ public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
           (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ (d / 2 - (n + 1) / 3) +
           v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
           (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
-
 
 /-- **Decomposable lunar numbers with a low-degree factor.** Let $b \ge 2$ and $n$ be natural
 numbers and let $d > 0$ and $v > 0$ be reals. Count the lunar numbers $h$ of base $b$ and degree at
