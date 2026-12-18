@@ -670,7 +670,7 @@ public theorem thueMorseQuarto_complexity_formula (n : ℕ) (hn : 16 ≤ n) :
   obtain ⟨h₀, h₁, h₂, h₃⟩ := quarto_complexity_cases n hn
   have hd : ((rightSpecialFactors thueMorseQuarto n).ncard : ℤ) =
       wordFactorComplexity thueMorseQuarto (n + 1) - wordFactorComplexity thueMorseQuarto n := by
-    have h := wordFactorComplexity_succ_eq_add_rightSpecial thueMorseQuarto n (by omega)
+    have h := wordFactorComplexity_succ_eq_add_rightSpecial thueMorseQuarto n
     have hi : (wordFactorComplexity thueMorseQuarto (n + 1) : ℤ) =
         wordFactorComplexity thueMorseQuarto n + (rightSpecialFactors thueMorseQuarto n).ncard := by
       exact_mod_cast h

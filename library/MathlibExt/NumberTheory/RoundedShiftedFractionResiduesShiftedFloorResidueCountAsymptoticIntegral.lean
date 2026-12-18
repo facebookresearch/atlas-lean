@@ -338,7 +338,7 @@ private theorem residue_integral_error (n r m : ℕ) (α ν : ℝ) (hn : 1 ≤ n
     (residue_count_sum n r m α ν hn hr hrm hα₀ hα₁ hν₀ hν₁ hν)
   simp only [Int.cast_natCast, Int.cast_sum, Int.cast_sub] at hc
   rw [← hc] at herror
-  rw [← tsum_alternating_inv_eq_integral r m hr hrm α hα₀ hα₁]
+  rw [← tsum_alternating_inv_eq_integral r m hr hrm α hα₁]
   simpa only [mul_comm] using herror
 
 open scoped Classical in
