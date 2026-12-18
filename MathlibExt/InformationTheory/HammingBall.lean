@@ -37,7 +37,8 @@ $y : \iota \to F$ whose Hamming distance from $x$ is exactly $k$.
 
 Source: [R. V. Belavkin, A. Channon, E. Aston, J. Aston, R. Krašovec and C. G. Knight,
 *Monotonicity of fitness landscapes and mutation rate control* (section "Representation and
-assumptions")][belavkin2016monotonicity], which defines it for words in $\{1, \dots, \alpha\}^l$. -/
+assumptions")][belavkin2016monotonicity], which defines spheres in a metric space of genotypes,
+such as $\{1, \dots, \alpha\}^l$ with the Hamming distance. -/
 def sphere (x : ι → F) (k : ℕ) : Finset (ι → F) :=
   Finset.univ.filter fun y => hammingDist x y = k
 
