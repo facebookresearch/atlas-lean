@@ -73,11 +73,6 @@ lemma aie_conn_trans_ox (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
     (hxy : connK ends m x y) (hoy : connK ends m o y) : connK ends m o x :=
   Relation.ReflTransGen.trans hoy (connK_symm ends m hxy)
 
-omit [DecidableEq ι] [DecidableEq V] [Fintype V] [Fintype ι] in
-lemma aie_conn_trans_oy (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
-    (hxy : connK ends m x y) (hox : connK ends m o x) : connK ends m o y :=
-  Relation.ReflTransGen.trans hox hxy
-
 /-! ## A. Connectivity of three sites -/
 
 /-- The current `m` connects each of the pairs `{x, y}`, `{o, y}`, `{o, x}`. -/
@@ -102,7 +97,7 @@ lemma aie_backbone_trichotomy (ends : ι → Sym2 V) (m : Finset ι) (o x y : V)
     by_cases hox : connK ends m o x
   · right; right; rw [ite_eq_left hxy, ite_eq_left hoy, ite_eq_left hox]; norm_num
   · exact absurd (aie_conn_trans_ox ends m hxy hoy) hox
-  · exact absurd (aie_conn_trans_oy ends m hxy hox) hoy
+  · exact absurd (Relation.ReflTransGen.trans hox hxy) hoy
   · right; left; rw [ite_eq_left hxy, ite_eq_right hoy, ite_eq_right hox]; norm_num
   · exact absurd (aie_conn_trans_xy ends m hoy hox) hxy
   · right; left; rw [ite_eq_right hxy, ite_eq_left hoy, ite_eq_right hox]; norm_num
@@ -128,7 +123,7 @@ lemma aie_backbone_value_one (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
     by_cases hox : connK ends m o x
   · exact absurd ⟨hxy, hoy, hox⟩ hnotall
   · exact absurd (aie_conn_trans_ox ends m hxy hoy) hox
-  · exact absurd (aie_conn_trans_oy ends m hxy hox) hoy
+  · exact absurd (Relation.ReflTransGen.trans hox hxy) hoy
   · rw [ite_eq_left hxy, ite_eq_right hoy, ite_eq_right hox]; norm_num
   · exact absurd (aie_conn_trans_xy ends m hoy hox) hxy
   · rw [ite_eq_right hxy, ite_eq_left hoy, ite_eq_right hox]; norm_num

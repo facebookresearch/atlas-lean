@@ -108,13 +108,6 @@ theorem integral_means (hn : 0 < n) : (∫ z, M z ∂P) = m₀ ∧ (∫ z, B z �
     integral_sample_mean (X := fun (i : Fin n) (x : Fin n → S) ↦ f (x i))
       (fun _ ↦ Integrable.of_finite) hcoord
 
-/-- The squared prediction error is integrable for every real slope and every sample
-size, including `n = 0`. The class and claim spaces are finite with measurable singletons;
-one class is drawn from the probability prior, and its component probability law supplies
-the conditional product distribution of all `n` claims. Zero-mass classes are allowed. -/
-theorem integrable_squaredError (b : ℝ) :
-    Integrable (fun z ↦ (m₀ + b * (B z - m₀) - M z) ^ 2) P := Integrable.of_finite
-
 private theorem risk_eq_variance (hn : 0 < n) (b : ℝ) :
     centeredRisk μ ν f n b = variance (ControlVariate.adjusted M B m₀ b) P := by
   obtain ⟨hM, hB⟩ := integral_means μ ν f n hn

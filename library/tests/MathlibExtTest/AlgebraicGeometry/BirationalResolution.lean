@@ -18,7 +18,7 @@ open MathlibExt.AlgebraicGeometry.BirationalResolution
 universe u
 
 -- The identity is birational: it agrees with the identity partial isomorphism.
-example (X : Scheme.{u}) : IsBirationalMorphism (𝟙 X) := isBirationalMorphism_id X
+example (X : Scheme.{u}) : IsBirationalMorphism (𝟙 X) := Scheme.BirationalOver.refl (𝟙 X)
 
 -- Birationality of a morphism is Mathlib's birationality over the target.
 example {X Y : Scheme.{u}} (f : Y ⟶ X) :
