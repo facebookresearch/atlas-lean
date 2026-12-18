@@ -13,13 +13,15 @@ Let $G$ be finite and $\mathcal H$ a family of subgroups of $G$. Form the set $S
 
 - [Irreducible characters are linearly independent](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/linear-independent-irr-characters.md)
 - [Virtual representations and their characters](virtual-characters.md)
+- [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
+- [Group](../../../../GroupTheory/group-basics/group.md)
 
 ## Expansion
 
 Proof input to attach: extension of scalars from $\mathbb Q$ to $\mathbb C$ detects surjectivity of the rational summed-induction map (used in Cheng, §6.3, proof of Theorem 6.6, final paragraph, p. 33).
 
-- Prove that for any finite group $K$, the irreducible complex characters of $K$ are linearly independent over $\mathbb{C}$ ([Irreducible characters are linearly independent](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/linear-independent-irr-characters.md)).
-- Prove that for any subgroup $H \le G$ and any irreducible complex character $\psi$ of $H$, the induced character $\operatorname{Ind}_H^G \psi$ belongs to the virtual character group $R(G)$ (stated without proof in Duncan, 2023, Section 10, p. 17).
+- Prove that for any finite [group](../../../../GroupTheory/group-basics/group.md) $K$, the irreducible complex characters of $K$ are [linearly independent](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) over $\mathbb{C}$ ([Irreducible characters are linearly independent](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/linear-independent-irr-characters.md)).
+- Prove that for any [subgroup](../../../../GroupTheory/group-basics/subgroup.md) $H \le G$ and any irreducible complex [character](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun.md) $\psi$ of $H$, the [induced character](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-class-function.md) $\operatorname{Ind}_H^G \psi$ belongs to the [virtual character group](virtual-characters.md) $R(G)$ (stated without proof in Duncan, 2023, Section 10, p. 17).
 - Define the summed induction map $\Sigma_{\mathcal{H}}\operatorname{Ind} : \bigoplus_{H \in \mathcal{H}} R(H) \to R(G)$ by $(\chi_H)_{H \in \mathcal{H}} \mapsto \sum_{H \in \mathcal{H}} \operatorname{Ind}_H^G \chi_H$ (Duncan, 2023, Section 10, p. 17).
 
 ## Sources

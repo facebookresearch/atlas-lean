@@ -287,7 +287,7 @@ private theorem bsak_sum_range_mul_eq_sum_blocks
 
 /-- Range-sum estimate from dyadic block bounds. -/
 private theorem bsak_norm_sum_range_le_of_dyadic_blocks
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E]
     {w' : ℕ → E} {θ r : ℝ} (hθ0 : 0 ≤ θ) (hr0 : 0 ≤ r)
     (hbnd : ∀ i, ‖w' i‖ ≤ r)
     (hblock : ∀ k m : ℕ,
