@@ -1,6 +1,10 @@
 # BLP and AIP solvability for promise CSPs
 
 Given a finite promise template, can one tell whether a particular relaxation will correctly decide *every* instance? By a result of Larrauri (arXiv:2504.04639) (not read; unverified), the answer is no for AIP and for BLP separately, even if the left domain has at most two elements, and for their combination, BLP+AIP, already for left domains of size at most five. These are limits on recognizing templates, not on solving the linear equations of one instance.
+- [Block-symmetry width of an operation](block-symmetry-width.md)
+- [Compatible weights give nonnegative integer multiplicities](compatible-pair-integer-counts.md)
+- [Wide block-symmetric polymorphisms suffice for BLP+AIP](wide-block-symmetry-rounding.md)
+- [Compatible-pair minion maps yield odd–even block symmetry](compatible-pair-odd-even-blocks.md)
 
 ## From equations to minions
 
