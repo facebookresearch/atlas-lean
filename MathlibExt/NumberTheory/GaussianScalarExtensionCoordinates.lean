@@ -51,7 +51,7 @@ Let $A=\mathbb Q[j]/(j^2+1)$, with coordinates $s+tj$ for $s,t\in\mathbb Q$. The
 $\mathbb R\otimes_{\mathbb Q}A$ is isomorphic to $\mathbb C$; a simple tensor
 $r\otimes(s+tj)$ maps to the complex number with real part $rs$ and imaginary part $rt$.
 
-Source: A. Sutherland, [*18.785 Number Theory I*, Lecture 4](https://math.mit.edu/classes/18.785/2025/LectureNotes4.pdf), Fall 2025, Example 4.44, pp. 10–11. -/
+Source: A. Sutherland, [*18.785 Number Theory I*, Lecture 4](https://math.mit.edu/classes/18.785/2025/LectureNotes4.pdf), Fall 2025, Example 4.44, pp. 10–11, for the isomorphism with $\mathbb C$; the formula on simple tensors is derived here. -/
 public theorem gaussian_real_base_change :
     ∃ e : ℝ ⊗[ℚ] QuadraticAlgebra ℚ (-1) 0 ≃ₐ[ℝ] ℂ, ∀ r a b,
       e (r ⊗ₜ[ℚ] (⟨a,b⟩ : QuadraticAlgebra ℚ (-1) 0)) = ⟨r * (a : ℝ), r * (b : ℝ)⟩ := by
