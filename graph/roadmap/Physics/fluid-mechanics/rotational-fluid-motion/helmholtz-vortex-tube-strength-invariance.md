@@ -1,42 +1,42 @@
 # Helmholtz first and second vorticity theorems for vortex tubes
 
-Because vorticity $\boldsymbol{\omega} = \nabla\times\mathbf{u}$ is divergence-free, the flux (strength) $\Gamma = \iint_S \boldsymbol{\omega}\cdot d\mathbf{S}$ is identical across every cross-section of a vortex tube, so a vortex tube of nonzero strength cannot terminate in the interior of a fluid.
+The flux (strength) $\Gamma = \iint_S \boldsymbol{\omega}\cdot d\mathbf{S}$ is identical across every cross-section of a vortex tube satisfying the hypotheses below, and a vortex tube of nonzero strength cannot terminate at an interior point under the endpoint conditions in item 2.
 
-**Theorem (Helmholtz I & II).** Let $U \subseteq \mathbb{R}^3$ be open and let $\mathbf{u} \in C^2(U;\mathbb{R}^3)$ be a velocity field with vorticity $\boldsymbol{\omega} = \nabla\times\mathbf{u} \in C^1(U;\mathbb{R}^3)$. Let $V \subset U$ be a compact oriented vortex-tube segment bounded by two disjoint smooth cross-sectional disks $S_1, S_2$ (oriented consistently along the tube) and a lateral smooth surface $S_{\mathrm{lat}}$ tangent to $\boldsymbol{\omega}$ at every point ($\boldsymbol{\omega}\cdot\mathbf{n} = 0$ on $S_{\mathrm{lat}}$).
+**Theorem (Helmholtz I & II).** Let $U \subseteq \mathbb{R}^3$ be open, let $\mathbf{u}:\mathbb{R}^3\to\mathbb{R}^3$ be a field with $\mathbf{u}\in C^2(U;\mathbb{R}^3)$, and let $\boldsymbol{\omega}=\nabla\times\mathbf{u}$ be its curl, defined for every $x\in\mathbb{R}^3$ and $i\in\{0,1,2\}$ by
+$\omega(x)_i = \bigl(D\mathbf{u}(x)\,e_j\bigr)_k - \bigl(D\mathbf{u}(x)\,e_k\bigr)_j,\qquad j=i+1,\ k=i+2,$
+with indices taken cyclically modulo $3$ and $e_i$ the standard coordinate vectors. All derivatives are ordinary ambient derivatives. Assume $\boldsymbol{\omega}\in C^1(U;\mathbb{R}^3)$.
 
-**1. Invariance of vortex-tube strength (Helmholtz I).** Because $\nabla\cdot\boldsymbol{\omega} = 0$ identically on $U$, the vorticity flux (**strength**) through $S_1$ equals that through $S_2$:
+Let $D=\{z\in\mathbb{R}^2:\|z\|\le 1\}$ be the closed unit disk, let $O\subseteq\mathbb{R}^2\times\mathbb{R}$ be open with $D\times[0,1)\subseteq O$, and let $F:\mathbb{R}^2\times\mathbb{R}\to\mathbb{R}^3$ be $C^2$ on $O$. Assume that $F$ is injective on $D\times[0,1)$, that $DF(z,t):\mathbb{R}^2\times\mathbb{R}\to\mathbb{R}^3$ is bijective for every $(z,t)\in D\times[0,1)$, and that $F(D\times[0,1))\subseteq U$. The parameter $t$ indexes cross-sections $S_t=\{F(z,t):z\in D\}$.
 
-$$
-\Gamma(S_1) := \iint_{S_1} \boldsymbol{\omega}\cdot d\mathbf{S} = \iint_{S_2} \boldsymbol{\omega}\cdot d\mathbf{S} =: \Gamma(S_2),
-$$
+Orient every cross-section by
+$N(z,t)=\partial_1F(z,t)\times\partial_2F(z,t), \qquad \partial_jF(z,t)=DF(z,t)(e_j,0)\quad(j=1,2),$
+where $e_1,e_2$ are the standard coordinate vectors of $\mathbb{R}^2$. Its boundary loop has the positive parameterization
+$c(\theta)=(\cos\theta,\sin\theta),\qquad \gamma_t(\theta)=F(c(\theta),t),\qquad 0\le\theta\le2\pi.$
+Assume lateral tangency in the precise form
+$\boldsymbol{\omega}(F(c(\theta),t))\cdot \bigl(\gamma_t'(\theta)\times\partial_tF(c(\theta),t)\bigr)=0 \quad\text{for every }\theta\in\mathbb{R},\ 0\le t<1, \qquad \partial_tF(z,t)=DF(z,t)(0,1).$
+Define strength, cross-sectional area, and circulation by
+$\Gamma(t)=\int_D\boldsymbol{\omega}(F(z,t))\cdot N(z,t)\,dz,\qquad A(t)=\int_D\|N(z,t)\|\,dz,\qquad C(t)=\int_0^{2\pi}\mathbf{u}(\gamma_t(\theta))\cdot\gamma_t'(\theta)\,d\theta,$
+using ordinary Euclidean volume measure on $D$ and the indicated oriented interval integral for $C(t)$.
 
-and by Stokes' theorem equals the circulation $\oint_{\partial S_i} \mathbf{u}\cdot d\boldsymbol{\ell}$ around the boundary loop of each cross-section.
+Then the vorticity is divergence-free throughout $U$:
+$\nabla\cdot\boldsymbol{\omega}(x):=\operatorname{tr}(D\boldsymbol{\omega}(x))=0 \qquad\text{for every }x\in U.$
 
-**2. Non-termination of vortex tubes (Helmholtz II).** A vortex tube with nonzero strength $\Gamma \ne 0$ cannot end at an interior point of $U$ (where its cross-sectional area shrinks to zero while $\boldsymbol{\omega}$ remains bounded).
+**1. Invariance of vortex-tube strength (Helmholtz I).** The vorticity flux (**strength**) through $S_s$ equals that through $S_t$ for every $s,t\in[0,1)$:
+$\Gamma(S_s):=\iint_{S_s}\boldsymbol{\omega}\cdot d\mathbf{S} =\Gamma(s)=\Gamma(t) =\iint_{S_t}\boldsymbol{\omega}\cdot d\mathbf{S}=:\Gamma(S_t),$
+and equals the circulation $\oint_{\partial S_t}\mathbf{u}\cdot d\boldsymbol{\ell}$ around the boundary loop of each cross-section:
+$\Gamma(t)=C(t)\qquad\text{for every }t\in[0,1).$
 
-## Context
+**2. Non-termination of vortex tubes (Helmholtz II).** If $\Gamma(0)\ne0$, there do not exist an interior point $a\in U$ and a real number $M\ge0$ satisfying all of the following conditions:
 
-Purely kinematic conservation laws of vorticity geometry (valid for both inviscid and viscous, compressible and incompressible smooth flows because they rely only on $\nabla\cdot(\nabla\times\mathbf{u}) = 0$).
-
-Tong (*Fluid Mechanics*, §2.2.2, p. 30) gives a tube extending to infinity and a vortex loop as examples.
-
-## Depends on
-
-- [The vorticity equation of an ideal incompressible fluid](vorticity-equation-of-an-ideal-incompressible-fluid.md)
-
-## Proof depends on
-
-None.
+- The sections converge uniformly to $a$ as $t\to1^-$: for every $\varepsilon>0$, there is $\delta>0$ such that $\|F(z,t)-a\|<\varepsilon$ for every $1-\delta<t<1$ and every $z\in D$.
+- Vorticity is eventually uniformly bounded on the sections: there is $\delta>0$ such that $\|\boldsymbol{\omega}(F(z,t))\|\le M$ for every $1-\delta<t<1$ and every $z\in D$.
+- The cross-sectional area satisfies $\lim_{t\to1^-}A(t)=0$.
 
 ## Expansion
 
-Apply the Gauss divergence theorem to $\boldsymbol{\omega}$ on the tube segment $V$:
+Statement prerequisites:
 
-$$
-0 = \iiint_V (\nabla\cdot\boldsymbol{\omega})\,dV = \iint_{S_2} \boldsymbol{\omega}\cdot d\mathbf{S} - \iint_{S_1} \boldsymbol{\omega}\cdot d\mathbf{S} + \iint_{S_{\mathrm{lat}}} \boldsymbol{\omega}\cdot\mathbf{n}\,dS.
-$$
-
-Since $\boldsymbol{\omega}\cdot\mathbf{n} = 0$ on $S_{\mathrm{lat}}$, $\Gamma(S_1) = \Gamma(S_2)$. If the cross-section area $|S_2| \to 0$ inside a compact subset of $U$ where $|\boldsymbol{\omega}| \le M$, then $|\Gamma(S_1)| \le M|S_2| \to 0$, contradicting $\Gamma(S_1) \ne 0$.
+- [The vorticity equation of an ideal incompressible fluid](vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Sources
 
