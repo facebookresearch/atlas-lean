@@ -36,11 +36,12 @@ The source's claims beyond the statement above. With all global matrices zero, s
 - [Finite satisfiability with global Presburger counts is undecidable](finite-satisfiability-of-modal-presburger-counts.md)
 - [Modal formulas with local and global Presburger counts](modal-presburger-counts.md)
 - [Truncated-ReLU GNNs express modal formulas with global Presburger counts](modal-presburger-formulas-in-truncated-relu-gnns.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Make the reduction from finite satisfiability of $\mathrm{MP}^2$ on directed graphs explicit on codes. Check that the translation preserves the existence of an accepted vertex, including how to handle an empty color vocabulary when the input width must be positive, and give a rejecting output for invalid codes.
+Construct a total map from integer lists to the description tuples above. Send every malformed list to the rejected tuple $(0,0,[],[],[])$. Translate each valid $\mathrm{MP}^2$ formula, adding one unused color if $n=0$. Verify for every list that the finite satisfiability predicate holds exactly when the network satisfiability predicate holds on the output, both over directed graphs. Show that a multi-stack machine computes the output code on binary inputs, returning the code of the same rejected tuple if list decoding fails. Use the machine characterization of many-one reductions before transferring decidability.
 
 ## Sources
 

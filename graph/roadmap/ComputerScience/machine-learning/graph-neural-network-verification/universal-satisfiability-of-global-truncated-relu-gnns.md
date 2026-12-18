@@ -37,11 +37,14 @@ The source's claims beyond the statement above. For local networks with eventual
 - [The simpler Hilbert's tenth problem SHTP is undecidable](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem-is-undecidable.md)
 - [Modal formulas with local and global Presburger counts](modal-presburger-counts.md)
 - [Truncated-ReLU GNNs express modal formulas with global Presburger counts](modal-presburger-formulas-in-truncated-relu-gnns.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Verify that the simple equation system reduction gives a formula true at **every** vertex of some finite nonempty directed graph exactly when the system has a solution over $\mathbb N$. Ordinary finite satisfiability alone is not this assertion. Check the global tests for all equation slices, including the all-zero and empty-system cases, and the extraction of a solution from a witness. Compose the effective reduction with the vertexwise formula translation on the stated codes, ensuring a positive input width.
+Verify that the simple equation system reduction gives a formula true at **every** vertex of some finite nonempty directed graph exactly when the system has a solution over $\mathbb N$. Ordinary finite satisfiability alone is not this assertion. Check the global tests for all equation slices, including the all-zero and empty-system cases, and the extraction of a solution from a witness.
+
+Use the SHTP predicate on $\mathbb N$ that holds exactly for codes of solvable systems. With the computable coding and validity test of SHTP, construct a total map to the description tuples above. Send invalid codes to the rejected tuple $(0,0,[],[],[])$. For valid codes, translate the formula vertexwise, using truth over one color for the empty system. Verify that the output is universally satisfiable exactly on yes inputs. Show that a multi-stack machine computes the map on binary codes and use the machine characterization of many-one reductions before transferring decidability.
 
 ## Sources
 

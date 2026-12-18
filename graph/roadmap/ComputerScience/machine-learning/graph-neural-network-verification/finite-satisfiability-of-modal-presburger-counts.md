@@ -14,11 +14,14 @@ The input must encode an $\mathrm{MP}^2$ formula $\varphi(x)$ over $n$ colors. T
 
 - [The simpler Hilbert's tenth problem SHTP](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem.md)
 - [The simpler Hilbert's tenth problem SHTP is undecidable](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem-is-undecidable.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Verify the effective reduction from Hilbert's tenth problem in its simple equation form. As this page's own convention, start from SHTP, whose three variables in each equation are pairwise distinct; ICALP Definition 30 does not require this. For $r$ variables and $m$ equations the formula uses $r+m$ colors. In each equation slice $P_t$, the sizes of $P_t\cap U_j$ must give the same variable values as in every other slice. Check disjointness of each two distinct colors within each family, not coverage of the graph; ICALP's displayed test repeats one color, and the distinct-color test is again this page's convention.
+Use the SHTP predicate on $\mathbb N$ that holds exactly for codes of solvable systems. With the computable coding and validity test of SHTP, construct a total map from natural numbers to integer lists. Send invalid codes to the empty list, rejected by the formula predicate, and valid codes to the prefix code of the formula below, using truth for the empty system. For each graph class, verify the equivalence of the two predicates on every input. Show that a multi-stack machine computes the map on binary codes and use the machine characterization of many-one reductions before transferring decidability.
+
+As this page's own convention, use pairwise distinct variables in each sum or product, as in SHTP; ICALP Definition 30 does not require this. For $r$ variables and $m$ equations the formula uses $r+m$ colors. In each equation slice $P_t$, the sizes of $P_t\cap U_j$ must give the same variable values as in every other slice. Check disjointness of each two distinct colors within each family, not coverage of the graph; ICALP's displayed test repeats one color, and the distinct-color test is again this page's convention.
 
 For $a=1$ check the size of the $a$-class in that slice. For $a=b+c$ check the matching from the union of the $b$- and $c$-classes to the $a$-class. For $a=bc$ check that every $b$-vertex has as many outgoing neighbors in the $a$-class as there are $c$-vertices, and every $a$-vertex has exactly one incoming neighbor in the $b$-class. Verify both directions, including zero values, a system with no equations, nonempty witnesses and the effect of adding reverse edges in the symmetric case.
 
