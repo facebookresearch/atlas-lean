@@ -30,7 +30,7 @@ namespace CSLibExtTest.MachineLearning.LinearBandit.EffectiveDimension
 
 open Real Cslib.MachineLearning.LinearBandit
 
-/-- With one entry, the effective dimension is `1`. -/
+/-- With one positive entry, the effective dimension is `1`. -/
 example (lam : Fin 1 → ℝ) (hpos : 0 < lam 0) (T : ℕ) : effectiveDimension lam T = 1 :=
   le_antisymm (effectiveDimension_le lam T) (one_le_effectiveDimension hpos T)
 
