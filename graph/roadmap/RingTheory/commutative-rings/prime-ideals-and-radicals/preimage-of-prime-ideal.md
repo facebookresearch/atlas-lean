@@ -16,13 +16,13 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 - [The preimage of a multiplicative subset under a ring homomorphism is multiplicative](preimage-of-multiplicative-subset.md)
 
 
-## Remarks
-
-- Mathlib proves the first implication for homomorphisms of semirings: [Ideal.IsPrime.comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L137 "Ideal.IsPrime.comap").
-
 ## Expansion
 
 - Define a ring homomorphism $\varphi\colon R\to R'$ between commutative rings with identity as a map that preserves sums, products and $1$ (Altman and Kleiman, (1.1), p. 1).
+
+## Remarks
+
+- Mathlib proves the first implication for homomorphisms of semirings: [Ideal.IsPrime.comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L137 "Ideal.IsPrime.comap").
 
 ## Sources
 
