@@ -122,6 +122,18 @@ private theorem prodCount_cons {m : Multiset ℕ} {a : ℕ} (ha : a ≠ 0) :
     rw [h0]
     simp
 
+/-- In a division semiring of characteristic zero, the Bell number of a multiset `x` of
+naturals is `x.sum !` divided by the product of the factorials of its elements times the
+product of `(x.count j)!` over its distinct nonzero elements. -/
+private theorem cast_bell_eq_div {K : Type*} [DivisionSemiring K] [CharZero K] (x : Multiset ℕ) :
+    (x.bell : K) = x.sum.factorial
+      / (((x.map fun j => j.factorial).prod
+        * ∏ j ∈ x.toFinset.erase 0, (x.count j).factorial) : ℕ) := by
+  have hdvd : (x.map fun j => j.factorial).prod
+      * ∏ j ∈ x.toFinset.erase 0, (x.count j).factorial ∣ x.sum.factorial :=
+    ⟨x.bell, by rw [← Multiset.bell_mul_eq x]; ring⟩
+  rw [Multiset.bell_eq, Nat.cast_div_charZero hdvd]
+
 /-- Adding one occurrence of a positive part `a` to a multiset: the analogue
 of the private Mathlib lemma `Multiset.bell_cons_mul_count`, proved here from
 `Multiset.bell_mul_eq`. -/
@@ -141,14 +153,6 @@ private theorem bell_cons_mul_count' (m : Multiset ℕ) {a : ℕ} (ha : a ≠ 0)
     have h2 : 0 < ∏ j ∈ m.toFinset.erase 0, (m.count j).factorial :=
       Finset.prod_pos fun j _ => Nat.factorial_pos _
     exact_mod_cast Nat.mul_pos h1 h2
-  have hbell : ∀ x : Multiset ℕ, (x.bell : ℚ) = x.sum.factorial
-      / (((x.map fun j => j.factorial).prod
-        * ∏ j ∈ x.toFinset.erase 0, (x.count j).factorial) : ℕ) := by
-    intro x
-    have hdvd : (x.map fun j => j.factorial).prod
-        * ∏ j ∈ x.toFinset.erase 0, (x.count j).factorial ∣ x.sum.factorial :=
-      ⟨x.bell, by rw [← Multiset.bell_mul_eq x]; ring⟩
-    rw [Multiset.bell_eq, Nat.cast_div_charZero hdvd]
   have hchoose : ((m.sum + a).choose a : ℚ) * (m.sum.factorial : ℕ) * (a.factorial : ℕ)
       = ((m.sum + a).factorial : ℕ) := by
     exact_mod_cast (Nat.add_choose_mul_factorial_mul_factorial m.sum a)
@@ -162,7 +166,8 @@ private theorem bell_cons_mul_count' (m : Multiset ℕ) {a : ℕ} (ha : a ≠ 0)
       (Nat.mul_pos h1 h2)).ne'
   have hQ : ((a ::ₘ m).bell : ℚ) * ((a ::ₘ m).count a : ℚ)
       = ((m.sum + a).choose a : ℚ) * (m.bell : ℚ) := by
-    rw [Multiset.count_cons_self, hbell, hbell, Multiset.sum_cons, div_mul_eq_mul_div]
+    rw [Multiset.count_cons_self, cast_bell_eq_div, cast_bell_eq_div, Multiset.sum_cons,
+      div_mul_eq_mul_div]
     conv_rhs => rw [← mul_div_assoc]
     rw [div_eq_div_iff hne1 hDpos.ne', hD]
     push_cast
@@ -639,23 +644,28 @@ private theorem fiber_card_eq_bell : ∀ (n : ℕ) (π : Nat.Partition n),
         (fun a => n.choose (a - 1) * (π.parts.erase a).bell) (Multiset.mem_toFinset.mpr h1)
     · simp [h1]
 
-/-- The factorial product over the parts of a partition, as a product over
-`1 ≤ i ≤ n` of `(i !)` to the multiplicity of `i`. -/
-private theorem map_factorial_prod_eq {n : ℕ} (π : Nat.Partition n) :
-    (π.parts.map fun j => j.factorial).prod
-      = ∏ i ∈ Finset.Icc 1 n, i.factorial ^ π.parts.count i := by
-  rw [Finset.prod_multiset_map_count]
+/-- For a partition `π` of `n` and a function `F` into a commutative monoid with
+`F i = 1` whenever `i` does not occur in `π`, the product of `F` over the distinct parts
+of `π` equals the product of `F` over `1 ≤ i ≤ n`. -/
+private theorem prod_toFinset_eq_prod_Icc {n : ℕ} (π : Nat.Partition n) {M : Type*}
+    [CommMonoid M] (F : ℕ → M) (h : ∀ i, π.parts.count i = 0 → F i = 1) :
+    ∏ j ∈ π.parts.toFinset, F j = ∏ i ∈ Finset.Icc 1 n, F i := by
   apply Finset.prod_subset
   · intro j hj
     rw [Finset.mem_Icc]
     have hmem : j ∈ π.parts := Multiset.mem_toFinset.mp hj
     exact ⟨π.parts_pos hmem, Nat.Partition.le_of_mem_parts hmem⟩
   · intro j hj hjnot
-    have hcount : π.parts.count j = 0 :=
-      Multiset.count_eq_zero_of_notMem (by
-        intro hmem
-        exact hjnot (Multiset.mem_toFinset.mpr hmem))
-    rw [hcount, pow_zero]
+    exact h j (Multiset.count_eq_zero_of_notMem fun hmem => hjnot (Multiset.mem_toFinset.mpr hmem))
+
+/-- The factorial product over the parts of a partition, as a product over
+`1 ≤ i ≤ n` of `(i !)` to the multiplicity of `i`. -/
+private theorem map_factorial_prod_eq {n : ℕ} (π : Nat.Partition n) :
+    (π.parts.map fun j => j.factorial).prod
+      = ∏ i ∈ Finset.Icc 1 n, i.factorial ^ π.parts.count i := by
+  rw [Finset.prod_multiset_map_count]
+  exact prod_toFinset_eq_prod_Icc π (fun i => i.factorial ^ π.parts.count i)
+    (fun i hi => by rw [hi, pow_zero])
 
 /-- The factorial-of-multiplicity product over the parts of a partition, as a
 product over `1 ≤ i ≤ n`. -/
@@ -668,18 +678,8 @@ private theorem count_factorial_prod_eq {n : ℕ} (π : Nat.Partition n) :
       intro h
       exact Nat.lt_irrefl 0 (π.parts_pos h))
   rw [h0]
-  apply Finset.prod_subset
-  · intro j hj
-    rw [Finset.mem_Icc]
-    have hmem : j ∈ π.parts := Multiset.mem_toFinset.mp hj
-    exact ⟨π.parts_pos hmem, Nat.Partition.le_of_mem_parts hmem⟩
-  · intro j hj hjnot
-    have hcount : π.parts.count j = 0 :=
-      Multiset.count_eq_zero_of_notMem (by
-        intro hmem
-        exact hjnot (Multiset.mem_toFinset.mpr hmem))
-    rw [hcount]
-    simp
+  exact prod_toFinset_eq_prod_Icc π (fun i => (π.parts.count i).factorial)
+    (fun i hi => by rw [hi, Nat.factorial_zero])
 
 /-- Grouping the ordered-partition sum by the underlying integer partition. -/
 private theorem ordered_sum_eq_bell_sum {n : ℕ} (A B : ℕ → ℝ) :
@@ -748,11 +748,7 @@ public theorem taylorCoeff_comp_eq_sum_partitions (f g : ℝ → ℝ) (a : ℝ) 
           * ∏ i ∈ Finset.Icc 1 n, (π.parts.count i).factorial := by
       rw [taylorCoeff_comp_eq_sum_partitions.map_factorial_prod_eq,
         taylorCoeff_comp_eq_sum_partitions.count_factorial_prod_eq]
-    have hdvd : ((π.parts.map fun j => j.factorial).prod
-          * ∏ j ∈ π.parts.toFinset.erase 0, (π.parts.count j).factorial)
-          ∣ π.parts.sum.factorial :=
-      ⟨π.parts.bell, by rw [← Multiset.bell_mul_eq]; ring⟩
-    rw [Multiset.bell_eq, Nat.cast_div_charZero hdvd, π.parts_sum, hD]
+    rw [taylorCoeff_comp_eq_sum_partitions.cast_bell_eq_div, π.parts_sum, hD]
     push_cast
     rfl
   have hQ : ∏ i ∈ Finset.Icc 1 n,

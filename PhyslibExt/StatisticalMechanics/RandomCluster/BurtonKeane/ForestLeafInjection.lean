@@ -175,9 +175,8 @@ end ForestLeaf
 variable {d : ℕ}
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
 lemma fli_reachable_to_connected {ω : ConfigSpace (Sym2 (Site d))} {Vset : Finset (Site d)}
-    {F : SimpleGraph (↑Vset : Type)} [DecidableRel F.Adj]
+    {F : SimpleGraph (↑Vset : Type)}
     (hπ : ∀ u v, F.Adj u v → (openSubgraph d ω).Adj (u : Site d) (v : Site d))
     {u v : (↑Vset : Type)} (h : F.Reachable u v) :
     Connected d ω (u : Site d) (v : Site d) := by

@@ -21,19 +21,19 @@ public import Mathlib.Data.Set.Card
 
 @[expose] public section
 
-theorem Finset.Iio_eventually_nonempty (β : Type*) [PartialOrder β] [LocallyFiniteOrder β]
+theorem Finset.Iio_eventually_nonempty (β : Type*) [PartialOrder β] [LocallyFiniteOrderBot β]
     [OrderBot β] [Nontrivial β] : ∃ (b : β), ∀ n ≥ b, (Finset.Iio n).Nonempty :=
   let ⟨b, hb⟩ := exists_ne (⊥ : β)
   ⟨b, fun n hn => by simp [ne_bot_of_le_ne_bot hb hn]⟩
 
 theorem Finset.Iio_eventually_card_ne_zero (β : Type*) [PartialOrder β]
-    [LocallyFiniteOrder β] [OrderBot β] [Nontrivial β] :
+    [LocallyFiniteOrderBot β] [OrderBot β] [Nontrivial β] :
     ∃ (b : β), ∀ n ≥ b, (Finset.Iio n).card ≠ 0 :=
   let ⟨b, hb⟩ := Iio_eventually_nonempty β
   ⟨b, fun n hn => by simp [nonempty_iff_ne_empty.1 <| hb n hn]⟩
 
 theorem Set.Iio_eventually_ncard_ne_zero (β : Type*) [PartialOrder β]
-    [LocallyFiniteOrder β] [OrderBot β] [Nontrivial β] :
+    [LocallyFiniteOrderBot β] [OrderBot β] [Nontrivial β] :
     ∃ (b : β), ∀ n ≥ b, (Set.Iio n).ncard ≠ 0 :=
   let ⟨b, hb⟩ := Finset.Iio_eventually_card_ne_zero β
   ⟨b, fun n hn => by rw [← Finset.coe_Iio, Set.ncard_coe_finset]; exact hb n hn⟩

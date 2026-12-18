@@ -115,6 +115,12 @@ example : ∃ P Q : Ideal (integralClosure ℤ K4), P ≠ Q ∧
 
 end Gaussian
 
+example {K : Type*} [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
+    {θ : integralClosure ℤ K} (hθ : θ ^ 2 = 5) :
+    differentIdeal ℤ (integralClosure ℤ K) = Ideal.span {θ} := by
+  simpa using NumberField.differentIdeal_quadratic hK (d := 5)
+    (Int.squarefree_natAbs.mp Nat.prime_five.squarefree) (by decide) (θ := θ) (by simpa using hθ)
+
 end NumberField.QuadraticPrimeDecompositionTest
 
 end

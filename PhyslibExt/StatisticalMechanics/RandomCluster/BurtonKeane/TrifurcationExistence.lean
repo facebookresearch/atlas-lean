@@ -134,31 +134,65 @@ def tre_MergeFreeInsertion (ω : ConfigSpace (Sym2 (Site d))) : Prop :=
       (∀ u v, u ∈ R₃ → s(u, v) ∈ W → v ∈ R₃)) ∧
     (Disjoint R₁ R₂ ∧ Disjoint R₁ R₃ ∧ Disjoint R₂ R₃)
 
-lemma tre_threeClustersReachOrigin_of_insertion (ω : ConfigSpace (Sym2 (Site d)))
-    (h : tre_MergeFreeInsertion ω) :
+/-- The variant of merge-free insertion in which the regions are taken in the opened configuration.
+-/
+def tre_MergeFreeInsertionRho (ω : ConfigSpace (Sym2 (Site d))) : Prop :=
+  ∃ (a₁ a₂ a₃ : Site d) (W : Finset (Sym2 (Site d))) (x₁ x₂ x₃ : Site d)
+    (R₁ R₂ R₃ : Set (Site d)),
+    (a₁ ≠ a₂ ∧ a₁ ≠ a₃ ∧ a₂ ≠ a₃) ∧
+    ((hypercubicLattice d).Adj 0 a₁ ∧ (hypercubicLattice d).Adj 0 a₂ ∧
+      (hypercubicLattice d).Adj 0 a₃) ∧
+    (∀ e ∈ W, (0 : Site d) ∉ e) ∧
+    (Connected d (removeSite 0 (forceOpenFinset W ω)) a₁ x₁ ∧
+      Connected d (removeSite 0 (forceOpenFinset W ω)) a₂ x₂ ∧
+      Connected d (removeSite 0 (forceOpenFinset W ω)) a₃ x₃) ∧
+    ((cluster d (removeSite 0 ω) x₁).Infinite ∧ (cluster d (removeSite 0 ω) x₂).Infinite ∧
+      (cluster d (removeSite 0 ω) x₃).Infinite) ∧
+    (a₁ ∈ R₁ ∧ a₂ ∈ R₂ ∧ a₃ ∈ R₃) ∧
+    ((∀ u v, u ∈ R₁ → (openSubgraph d (removeSite 0 (forceOpenFinset W ω))).Adj u v → v ∈ R₁) ∧
+      (∀ u v, u ∈ R₂ → (openSubgraph d (removeSite 0 (forceOpenFinset W ω))).Adj u v → v ∈ R₂) ∧
+      (∀ u v, u ∈ R₃ → (openSubgraph d (removeSite 0 (forceOpenFinset W ω))).Adj u v → v ∈ R₃)) ∧
+    (Disjoint R₁ R₂ ∧ Disjoint R₁ R₃ ∧ Disjoint R₂ R₃)
+
+lemma tre_threeClustersReachOrigin_of_insertionRho (ω : ConfigSpace (Sym2 (Site d)))
+    (h : tre_MergeFreeInsertionRho ω) :
     ∃ W : Finset (Sym2 (Site d)),
       mco_ThreeClustersReachOrigin (forceOpenFinset W ω) := by
   obtain ⟨a₁, a₂, a₃, W, x₁, x₂, x₃, R₁, R₂, R₃, hne, hadj, hW,
     ⟨hc1, hc2, hc3⟩, ⟨hi1, hi2, hi3⟩, ⟨hm1, hm2, hm3⟩,
-    ⟨ho1, ho2, ho3⟩, ⟨hg1, hg2, hg3⟩, hd12, hd13, hd23⟩ := h
+    ⟨hcl1, hcl2, hcl3⟩, hd12, hd13, hd23⟩ := h
+  set ϱ := removeSite (0 : Site d) (forceOpenFinset W ω) with hϱ
   refine ⟨W, a₁, a₂, a₃, x₁, x₂, x₃, hadj, ⟨hc1, hc2, hc3⟩, ?_, ?_⟩
   · exact ⟨tre_cluster_infinite_of_omega ω W hW x₁ hi1,
       tre_cluster_infinite_of_omega ω W hW x₂ hi2,
       tre_cluster_infinite_of_omega ω W hW x₃ hi3⟩
-  · set ϱ := removeSite (0 : Site d) (forceOpenFinset W ω) with hϱ
-    have ea1 : cluster d ϱ a₁ = cluster d ϱ x₁ := cluster_eq_of_connected hc1
+  · have ea1 : cluster d ϱ a₁ = cluster d ϱ x₁ := cluster_eq_of_connected hc1
     have ea2 : cluster d ϱ a₂ = cluster d ϱ x₂ := cluster_eq_of_connected hc2
     have ea3 : cluster d ϱ a₃ = cluster d ϱ x₃ := cluster_eq_of_connected hc3
+    have hs1 : cluster d ϱ a₁ ⊆ R₁ := DisjointPaths.cluster_subset_of_adjClosed ϱ R₁ a₁ hm1 hcl1
+    have hs2 : cluster d ϱ a₂ ⊆ R₂ := DisjointPaths.cluster_subset_of_adjClosed ϱ R₂ a₂ hm2 hcl2
+    have hs3 : cluster d ϱ a₃ ⊆ R₃ := DisjointPaths.cluster_subset_of_adjClosed ϱ R₃ a₃ hm3 hcl3
     have nd12 : cluster d ϱ a₁ ≠ cluster d ϱ a₂ :=
-      tre_branch_distinct_of_regions ω W a₁ a₂ R₁ R₂ hm1 hm2 ho1 hg1 ho2 hg2 hd12
+      DisjointPaths.cluster_ne_of_disjoint ϱ a₁ a₂ R₁ R₂ hs1 hs2 hd12
     have nd13 : cluster d ϱ a₁ ≠ cluster d ϱ a₃ :=
-      tre_branch_distinct_of_regions ω W a₁ a₃ R₁ R₃ hm1 hm3 ho1 hg1 ho3 hg3 hd13
+      DisjointPaths.cluster_ne_of_disjoint ϱ a₁ a₃ R₁ R₃ hs1 hs3 hd13
     have nd23 : cluster d ϱ a₂ ≠ cluster d ϱ a₃ :=
-      tre_branch_distinct_of_regions ω W a₂ a₃ R₂ R₃ hm2 hm3 ho2 hg2 ho3 hg3 hd23
-    refine ⟨?_, ?_, ?_⟩
-    · rw [← ea1, ← ea2]; exact nd12
-    · rw [← ea1, ← ea3]; exact nd13
-    · rw [← ea2, ← ea3]; exact nd23
+      DisjointPaths.cluster_ne_of_disjoint ϱ a₂ a₃ R₂ R₃ hs2 hs3 hd23
+    exact ⟨by rw [← ea1, ← ea2]; exact nd12, by rw [← ea1, ← ea3]; exact nd13,
+      by rw [← ea2, ← ea3]; exact nd23⟩
+
+lemma tre_threeClustersReachOrigin_of_insertion (ω : ConfigSpace (Sym2 (Site d)))
+    (h : tre_MergeFreeInsertion ω) :
+    ∃ W : Finset (Sym2 (Site d)),
+      mco_ThreeClustersReachOrigin (forceOpenFinset W ω) := by
+  obtain ⟨a₁, a₂, a₃, W, x₁, x₂, x₃, R₁, R₂, R₃, hne, hadj, hW, hc, hi, hm,
+    ⟨ho1, ho2, ho3⟩, ⟨hg1, hg2, hg3⟩, hd⟩ := h
+  -- Regions closed under the open edges of `ω` and the edges of `W` are closed in the opened
+  -- configuration without the origin, so this is an instance of the variant insertion.
+  exact tre_threeClustersReachOrigin_of_insertionRho ω
+    ⟨a₁, a₂, a₃, W, x₁, x₂, x₃, R₁, R₂, R₃, hne, hadj, hW, hc, hi, hm,
+      ⟨bka_region_rhoAdjClosed ω W R₁ ho1 hg1, bka_region_rhoAdjClosed ω W R₂ ho2 hg2,
+        bka_region_rhoAdjClosed ω W R₃ ho3 hg3⟩, hd⟩
 
 lemma tre_mergeFree_of_insertion (ω : ConfigSpace (Sym2 (Site d)))
     (h : tre_MergeFreeInsertion ω) :
@@ -239,53 +273,6 @@ lemma tre_disjointRouting_of_finiteEnergy {n : ℕ}
   intro ω hω
   obtain ⟨W, hmf⟩ := tre_mergeFree_of_insertion ω (tre_insertion_of_boxResidue h hω)
   exact tre_precursor_of_modifiedMergeFree ω W hmf
-
-/-- The variant of merge-free insertion in which the regions are taken in the opened configuration.
--/
-def tre_MergeFreeInsertionRho (ω : ConfigSpace (Sym2 (Site d))) : Prop :=
-  ∃ (a₁ a₂ a₃ : Site d) (W : Finset (Sym2 (Site d))) (x₁ x₂ x₃ : Site d)
-    (R₁ R₂ R₃ : Set (Site d)),
-    (a₁ ≠ a₂ ∧ a₁ ≠ a₃ ∧ a₂ ≠ a₃) ∧
-    ((hypercubicLattice d).Adj 0 a₁ ∧ (hypercubicLattice d).Adj 0 a₂ ∧
-      (hypercubicLattice d).Adj 0 a₃) ∧
-    (∀ e ∈ W, (0 : Site d) ∉ e) ∧
-    (Connected d (removeSite 0 (forceOpenFinset W ω)) a₁ x₁ ∧
-      Connected d (removeSite 0 (forceOpenFinset W ω)) a₂ x₂ ∧
-      Connected d (removeSite 0 (forceOpenFinset W ω)) a₃ x₃) ∧
-    ((cluster d (removeSite 0 ω) x₁).Infinite ∧ (cluster d (removeSite 0 ω) x₂).Infinite ∧
-      (cluster d (removeSite 0 ω) x₃).Infinite) ∧
-    (a₁ ∈ R₁ ∧ a₂ ∈ R₂ ∧ a₃ ∈ R₃) ∧
-    ((∀ u v, u ∈ R₁ → (openSubgraph d (removeSite 0 (forceOpenFinset W ω))).Adj u v → v ∈ R₁) ∧
-      (∀ u v, u ∈ R₂ → (openSubgraph d (removeSite 0 (forceOpenFinset W ω))).Adj u v → v ∈ R₂) ∧
-      (∀ u v, u ∈ R₃ → (openSubgraph d (removeSite 0 (forceOpenFinset W ω))).Adj u v → v ∈ R₃)) ∧
-    (Disjoint R₁ R₂ ∧ Disjoint R₁ R₃ ∧ Disjoint R₂ R₃)
-
-lemma tre_threeClustersReachOrigin_of_insertionRho (ω : ConfigSpace (Sym2 (Site d)))
-    (h : tre_MergeFreeInsertionRho ω) :
-    ∃ W : Finset (Sym2 (Site d)),
-      mco_ThreeClustersReachOrigin (forceOpenFinset W ω) := by
-  obtain ⟨a₁, a₂, a₃, W, x₁, x₂, x₃, R₁, R₂, R₃, hne, hadj, hW,
-    ⟨hc1, hc2, hc3⟩, ⟨hi1, hi2, hi3⟩, ⟨hm1, hm2, hm3⟩,
-    ⟨hcl1, hcl2, hcl3⟩, hd12, hd13, hd23⟩ := h
-  set ϱ := removeSite (0 : Site d) (forceOpenFinset W ω) with hϱ
-  refine ⟨W, a₁, a₂, a₃, x₁, x₂, x₃, hadj, ⟨hc1, hc2, hc3⟩, ?_, ?_⟩
-  · exact ⟨tre_cluster_infinite_of_omega ω W hW x₁ hi1,
-      tre_cluster_infinite_of_omega ω W hW x₂ hi2,
-      tre_cluster_infinite_of_omega ω W hW x₃ hi3⟩
-  · have ea1 : cluster d ϱ a₁ = cluster d ϱ x₁ := cluster_eq_of_connected hc1
-    have ea2 : cluster d ϱ a₂ = cluster d ϱ x₂ := cluster_eq_of_connected hc2
-    have ea3 : cluster d ϱ a₃ = cluster d ϱ x₃ := cluster_eq_of_connected hc3
-    have hs1 : cluster d ϱ a₁ ⊆ R₁ := DisjointPaths.cluster_subset_of_adjClosed ϱ R₁ a₁ hm1 hcl1
-    have hs2 : cluster d ϱ a₂ ⊆ R₂ := DisjointPaths.cluster_subset_of_adjClosed ϱ R₂ a₂ hm2 hcl2
-    have hs3 : cluster d ϱ a₃ ⊆ R₃ := DisjointPaths.cluster_subset_of_adjClosed ϱ R₃ a₃ hm3 hcl3
-    have nd12 : cluster d ϱ a₁ ≠ cluster d ϱ a₂ :=
-      DisjointPaths.cluster_ne_of_disjoint ϱ a₁ a₂ R₁ R₂ hs1 hs2 hd12
-    have nd13 : cluster d ϱ a₁ ≠ cluster d ϱ a₃ :=
-      DisjointPaths.cluster_ne_of_disjoint ϱ a₁ a₃ R₁ R₃ hs1 hs3 hd13
-    have nd23 : cluster d ϱ a₂ ≠ cluster d ϱ a₃ :=
-      DisjointPaths.cluster_ne_of_disjoint ϱ a₂ a₃ R₂ R₃ hs2 hs3 hd23
-    exact ⟨by rw [← ea1, ← ea2]; exact nd12, by rw [← ea1, ← ea3]; exact nd13,
-      by rw [← ea2, ← ea3]; exact nd23⟩
 
 lemma tre_mergeFreeInsertionRho_of_reachOrigin (ω : ConfigSpace (Sym2 (Site d)))
     (h : mco_ThreeClustersReachOrigin ω) : tre_MergeFreeInsertionRho ω := by

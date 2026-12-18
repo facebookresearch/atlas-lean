@@ -126,7 +126,7 @@ lemma reactionMatrix_mulVec_apply {J R : Type*} [DecidableEq J] [Fintype R]
 /-- Conditional bridge: joint balance is the assembled
 matrix equation, given canonical force collection. -/
 private theorem jointBalance_iff_mulVec_of {J M R : Type*}
-    [Fintype J] [DecidableEq J] [Fintype M] [Fintype R]
+    [DecidableEq J] [Fintype M] [Fintype R]
     (hcollect : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ)
         (j : J) (k : Fin 2),
       ((axialCompatibilityUnit r a b)ᵀ *ᵥ N) (j, k)
@@ -173,7 +173,7 @@ theorem jointBalance_iff_mulVec {J M R : Type*}
 /-- Conditional explicit solve, given canonical force
 collection and the canonical inverse-solve equivalence. -/
 private theorem jointBalance_iff_eq_inv_of {J M R : Type*}
-    [Fintype J] [DecidableEq J] [Fintype M] [DecidableEq M]
+    [DecidableEq J] [Fintype M] [DecidableEq M]
     [Fintype R] [DecidableEq R]
     (hcollect : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ)
         (j : J) (k : Fin 2),
@@ -230,7 +230,7 @@ theorem jointBalance_iff_eq_inv {J M R : Type*}
 /-- Conditional unique balance, given canonical force
 collection and the canonical inverse-solve equivalence. -/
 private theorem jointBalance_existsUnique_of {J M R : Type*}
-    [Fintype J] [DecidableEq J] [Fintype M] [DecidableEq M]
+    [DecidableEq J] [Fintype M] [DecidableEq M]
     [Fintype R] [DecidableEq R]
     (hcollect : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ)
         (j : J) (k : Fin 2),

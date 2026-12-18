@@ -38,7 +38,7 @@ def Rlo : ℝ → E 2 → ℝ := fun _ _ => -1
 def Rhi : ℝ → E 2 → ℝ := fun _ _ => 1
 
 theorem massBudget_pos : 0 < massBudget M₀ 0 (1 / 4) := by
-  have h := M₀.Ω.volume_carrier_toReal_pos
+  have h := ENNReal.toReal_pos M₀.Ω.volume_carrier_pos.ne' M₀.Ω.volume_carrier_lt_top.ne
   have h0 : spatialMean M₀.Ω.carrier 0 = 0 := by simp [spatialMean]
   rw [massBudget, h0]
   norm_num

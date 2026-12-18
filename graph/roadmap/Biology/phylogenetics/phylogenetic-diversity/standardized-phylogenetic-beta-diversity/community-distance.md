@@ -8,9 +8,9 @@ the mean cost of the $ab$ paths from a tip of $A$ to a tip of $B$. The two sampl
 
 ## Remarks
 
-**The source's claims beyond the statement above.** C. Tsirogiannis and B. Sandel (2016), "The Community Distance": "**The CD is analogous to the** ***Mean Pairwise Distance*** **measure for computing the average distance between two samples of species**."
+**The source's claims beyond the statement above.** C. Tsirogiannis and B. Sandel (2016), "The Community Distance".
 
-C. Tsirogiannis and B. Sandel (2016), "The β Net Relatedness Index": "Given a phylogenetic tree $T$ and two samples of its tips *A*, *B* such that |*A*| = *a* and |*B*| = *b*, the standardized index of the CD for these samples is equal to: … where $ECD(T,a,b)$ and $sdCD(T,a,b)$ are respectively the expectation and the standard deviation of the CD for all pairs of tip samples such that one sample contains *a* tips and the other sample contains *b* tips." (formula elided; stated below): $\mathrm{NRI}_\beta(T,A,B) = (CD(T,A,B) - ECD(T,a,b))/sdCD(T,a,b)$, its Equation (1).
+C. Tsirogiannis and B. Sandel (2016), "The β Net Relatedness Index": $\mathrm{NRI}_\beta(T,A,B) = (CD(T,A,B) - ECD(T,a,b))/sdCD(T,a,b)$, its Equation (1).
 
 ## Related topics
 

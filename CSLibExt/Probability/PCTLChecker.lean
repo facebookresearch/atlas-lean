@@ -198,7 +198,8 @@ def stochastic (P : S → S → ℚ) : Bool :=
 /-- Every genuine chain passes validation. -/
 theorem stochastic_complete (D : DTMC S) : stochastic D.P = true := by
   simp only [stochastic, Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨D.nonneg, D.row_sum⟩
+  exact ⟨fun _ _ => Matrix.nonneg_of_mem_rowStochastic D.2,
+    fun s => Matrix.sum_row_of_mem_rowStochastic D.2 s⟩
 
 /-- The computable evaluation agrees with the path-sum definition on
 every genuine chain. -/

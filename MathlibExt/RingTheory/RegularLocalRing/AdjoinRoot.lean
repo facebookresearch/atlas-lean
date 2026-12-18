@@ -55,36 +55,26 @@ section AdjoinRootLemmas
 
 variable {S : Type*} [CommRing S]
 
+/-- For polynomials `g` and `p` over a commutative ring `S`, the image of `p` in
+`AdjoinRoot g` differs from the image of its constant coefficient `p.coeff 0` by a multiple
+of the root. -/
+private lemma mk_sub_algebraMap_coeff_zero_mem_span_root (g p : S[X]) :
+    AdjoinRoot.mk g p - algebraMap S (AdjoinRoot g) (p.coeff 0) ∈
+      Ideal.span {AdjoinRoot.root g} := by
+  rw [Ideal.mem_span_singleton]
+  simpa only [AdjoinRoot.mk_X, map_sub, AdjoinRoot.mk_C, ← AdjoinRoot.algebraMap_eq] using
+    map_dvd (AdjoinRoot.mk g) (Polynomial.X_dvd_sub_C (p := p))
+
 private lemma exists_sub_algebraMap_mem_span_root (g : S[X]) (t : AdjoinRoot g) :
     ∃ c : S, t - algebraMap S (AdjoinRoot g) c ∈ Ideal.span {AdjoinRoot.root g} := by
   induction t using AdjoinRoot.induction_on with
-  | ih p =>
-    refine ⟨p.coeff 0, ?_⟩
-    have e : p = X * p.divX + C (p.coeff 0) := by
-      rw [mul_comm]; exact (Polynomial.divX_mul_X_add p).symm
-    have : AdjoinRoot.mk g p =
-        AdjoinRoot.root g * AdjoinRoot.mk g p.divX + algebraMap S (AdjoinRoot g) (p.coeff 0) := by
-      conv_lhs => rw [e]
-      rw [map_add, map_mul, AdjoinRoot.mk_X, AdjoinRoot.mk_C, AdjoinRoot.algebraMap_eq]
-    rw [this, add_sub_cancel_right]
-    exact Ideal.mul_mem_right _ _ (Ideal.subset_span rfl)
+  | ih p => exact ⟨p.coeff 0, mk_sub_algebraMap_coeff_zero_mem_span_root g p⟩
 
 private lemma algebraMap_coeff_zero_mem_span_root (g : S[X]) :
     algebraMap S (AdjoinRoot g) (g.coeff 0) ∈ Ideal.span {AdjoinRoot.root g} := by
-  have h : AdjoinRoot.mk g g = 0 := AdjoinRoot.mk_self
-  have e : g = X * g.divX + C (g.coeff 0) := by
-    rw [mul_comm]; exact (Polynomial.divX_mul_X_add g).symm
-  have h' : AdjoinRoot.root g * AdjoinRoot.mk g g.divX +
-      algebraMap S (AdjoinRoot g) (g.coeff 0) = 0 := by
-    have : AdjoinRoot.mk g (X * g.divX + C (g.coeff 0)) = 0 := by
-      rw [← e]; exact AdjoinRoot.mk_self
-    rw [AdjoinRoot.algebraMap_eq]
-    rwa [map_add, map_mul, AdjoinRoot.mk_X, AdjoinRoot.mk_C] at this
-  have : algebraMap S (AdjoinRoot g) (g.coeff 0) =
-      -(AdjoinRoot.root g * AdjoinRoot.mk g g.divX) := by
-    linear_combination h'
-  rw [this]
-  exact Submodule.neg_mem _ (Ideal.mul_mem_right _ _ (Ideal.subset_span rfl))
+  have h := mk_sub_algebraMap_coeff_zero_mem_span_root g g
+  rw [AdjoinRoot.mk_self, zero_sub] at h
+  exact neg_mem_iff.mp h
 
 private lemma root_pow_natDegree_mem_map (g : S[X]) (hg : g.Monic) (I : Ideal S)
     (hcoeff : ∀ i < g.natDegree, g.coeff i ∈ I) :

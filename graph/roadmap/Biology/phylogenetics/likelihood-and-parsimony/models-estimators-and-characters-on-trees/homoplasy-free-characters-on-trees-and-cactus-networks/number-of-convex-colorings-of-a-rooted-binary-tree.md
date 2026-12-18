@@ -10,7 +10,7 @@ where $F_m$ is the $m$-th Fibonacci number ($F_1=F_2=1$). Both numbers depend on
 
 ## Remarks
 
-**The source's version.** Alexeev and Alekseyev use $p$ to score phylogenetic networks: "We propose to measure the specificity of a cactus network $\mathcal{N}$ with $n$ leaves as a decreasing function of $p(\mathcal{N})$. … We therefore find it convenient to define the *specificity score* of $\mathcal{N}$ as $\tau(\mathcal{N})=\frac{n}{\log_{2}(p(\mathcal{N})+n)}$" (Section 4, "Network Specificity"). Of a binary tree they write: "From Theorem 1, it can be easily seen that for a binary tree $\mathcal{T}$ with $n$ leaves, we have $\tau(\mathcal{T})\approx\frac{n}{\log_{2}\phi^{2n-1}}\approx 0.72$ when $n$ is large, where $\phi=\frac{1+\sqrt{5}}{2}$ is the golden ratio" (ibid.).
+**The source's version.** Alexeev and Alekseyev use $p$ to score phylogenetic networks (Section 4, "Network Specificity").
 
 ## Sources
 

@@ -103,17 +103,15 @@ public theorem euclidMoves_rank_lt (p q : ℕ × ℕ) (h : q ∈ euclidMoves p) 
   · simp at h
   · simp only [Finset.mem_image, Finset.mem_range] at h
     obtain ⟨k, hk, rfl⟩ := h
-    have ha : 0 < a := by omega
-    have h3 : (k + 1) * a ≤ b - 1 := (Nat.le_div_iff_mul_le ha).mp hk
-    have h4 : 0 < (k + 1) * a := Nat.mul_pos (Nat.succ_pos k) ha
+    have hk' := (Nat.lt_div_iff_mul_lt (by omega : 0 < a)).mp hk
     dsimp only
+    rw [Nat.add_one_mul]
     omega
   · simp only [Finset.mem_image, Finset.mem_range] at h
     obtain ⟨k, hk, rfl⟩ := h
-    have hb : 0 < b := by omega
-    have h3 : (k + 1) * b ≤ a - 1 := (Nat.le_div_iff_mul_le hb).mp hk
-    have h4 : 0 < (k + 1) * b := Nat.mul_pos (Nat.succ_pos k) hb
+    have hk' := (Nat.lt_div_iff_mul_lt (by omega : 0 < b)).mp hk
     dsimp only
+    rw [Nat.add_one_mul]
     omega
 
 /-- **The game Euclid.** Euclid as an impartial game: its positions are the pairs $(a, b)$ of
@@ -160,9 +158,7 @@ public theorem mem_euclidMoves_iff {a b : ℕ} {q : ℕ × ℕ} :
   have impossible {x y j : ℕ} (hj : 0 < j) (hxy : y ≤ x) : ¬j * x < y :=
     not_lt_of_ge (hxy.trans (Nat.le_mul_of_pos_left _ hj))
   have range_iff {x y k : ℕ} (hx : 0 < x) : k < (y - 1) / x ↔ (k + 1) * x < y := by
-    change k + 1 ≤ (y - 1) / x ↔ _
-    rw [Nat.le_div_iff_mul_le hx]
-    have hpos : 0 < (k + 1) * x := Nat.mul_pos (Nat.succ_pos k) hx
+    rw [Nat.lt_div_iff_mul_lt hx, Nat.add_one_mul]
     omega
   have shift (P : ℕ → Prop) : (∃ k, P (k + 1)) ↔ ∃ j > 0, P j := by
     constructor
@@ -224,19 +220,17 @@ public theorem euclidPPositionAux_eq_true_iff :
       simp only [List.mem_range, Finset.mem_image, Finset.mem_range, forall_exists_index,
         and_imp, forall_apply_eq_imp_iff₂, Bool.not_eq_true']
       refine forall_congr' fun k => imp_congr_right fun hk => ?_
-      have ha : 0 < a := by omega
-      have h3 : (k + 1) * a ≤ b - 1 := (Nat.le_div_iff_mul_le ha).mp hk
-      have h4 : 0 < (k + 1) * a := Nat.mul_pos (Nat.succ_pos k) ha
-      rw [← euclidPPositionAux_eq_true_iff fuel a (b - (k + 1) * a) (by omega)]
+      have hk' := (Nat.lt_div_iff_mul_lt (by omega : 0 < a)).mp hk
+      rw [Nat.add_one_mul]
+      rw [← euclidPPositionAux_eq_true_iff fuel a (b - (k * a + a)) (by omega)]
       simp
     · rw [List.all_eq_true]
       simp only [List.mem_range, Finset.mem_image, Finset.mem_range, forall_exists_index,
         and_imp, forall_apply_eq_imp_iff₂, Bool.not_eq_true']
       refine forall_congr' fun k => imp_congr_right fun hk => ?_
-      have hb : 0 < b := by omega
-      have h3 : (k + 1) * b ≤ a - 1 := (Nat.le_div_iff_mul_le hb).mp hk
-      have h4 : 0 < (k + 1) * b := Nat.mul_pos (Nat.succ_pos k) hb
-      rw [← euclidPPositionAux_eq_true_iff fuel (a - (k + 1) * b) b (by omega)]
+      have hk' := (Nat.lt_div_iff_mul_lt (by omega : 0 < b)).mp hk
+      rw [Nat.add_one_mul]
+      rw [← euclidPPositionAux_eq_true_iff fuel (a - (k * b + b)) b (by omega)]
       simp
 
 /-- **The Euclid P-position test is correct.** For all natural numbers $a$ and $b$, the Euclid
@@ -371,8 +365,7 @@ private theorem add_iff (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
     forall_apply_eq_imp_iff₂, euclidPPosition_eq_true_iff]
   refine forall_congr' fun k => ?_
   have bound : k < (a + b - 1) / b ↔ k * b < a := by
-    change k + 1 ≤ (a + b - 1) / b ↔ _
-    rw [Nat.le_div_iff_mul_le hb, Nat.add_one_mul]
+    rw [Nat.lt_div_iff_mul_lt hb]
     omega
   simp only [bound, Nat.add_one_mul, Nat.add_sub_add_right]
 
@@ -616,6 +609,22 @@ public theorem euclidPPosition_self_similar (k : ℕ) (V : ℕ × ℕ)
   apply Bool.eq_iff_iff.mpr
   simp [child_iff hp, child_iff (p := (1, 1)) hr, outcome, hP, euclidPPosition_small.1]
 
+/-- **Iterated son and daughter.** For natural numbers $j, x, y$, applying the son map
+$(p_1, p_2) \mapsto (p_1, p_1 + p_2)$ $j$ times to $(x, y)$ gives $(x, jx + y)$, and applying the
+daughter map $(p_1, p_2) \mapsto (p_1 + p_2, p_2)$ $j$ times gives $(x + jy, y)$. -/
+private theorem iterate_son_daughter (j x y : ℕ) :
+    (fun p : ℕ × ℕ => (p.1, p.1 + p.2))^[j] (x, y) = (x, j * x + y) ∧
+      (fun p : ℕ × ℕ => (p.1 + p.2, p.2))^[j] (x, y) = (x + j * y, y) := by
+  have hs : Function.Semiconj (fun z : ℕ => (x, z)) (x + ·)
+      (fun p : ℕ × ℕ => (p.1, p.1 + p.2)) := fun _ => rfl
+  have ht : Function.Semiconj (fun z : ℕ => (z, y)) (· + y)
+      (fun p : ℕ × ℕ => (p.1 + p.2, p.2)) := fun _ => rfl
+  constructor
+  · simpa only [add_left_iterate_apply, Nat.nsmul_eq_mul] using
+      ((hs.iterate_right j).eq y).symm
+  · simpa only [add_right_iterate_apply, Nat.nsmul_eq_mul] using
+      ((ht.iterate_right j).eq x).symm
+
 -- The formulas only need `b ≤ a` and `c ≤ d`; the statement keeps the hypotheses `hb` and `hc`.
 set_option linter.unusedVariables false in
 /-- **Levels of the branches of an arch.** On numerator–denominator pairs write
@@ -641,28 +650,24 @@ public theorem arch_branch_levels (a b c d k : ℕ) (hb : 0 < b) (hab : b < a) (
     ((L.1 : ℤ) = (k + 1) * a - k * b ∧ (L.2 : ℤ) = k * a - (k - 1) * b) ∧
       ((R.1 : ℤ) = k * d - (k - 1) * c ∧ (R.2 : ℤ) = (k + 1) * d - k * c) := by
   intro s t L R
-  -- Iterating the son adds the first entry to the second, and the daughter the reverse.
-  have hs (j x y : ℕ) : s^[j] (x, y) = (x, j * x + y) := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih]
-      refine Prod.ext rfl ?_
-      simp only [s]
-      ring
-  have ht (j x y : ℕ) : t^[j] (x, y) = (x + j * y, y) := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih]
-      refine Prod.ext ?_ rfl
-      simp only [t]
-      ring
-  simp only [L, R, hs, ht, s, t]
+  simp only [L, R, s, t, iterate_son_daughter]
   push_cast [Nat.cast_sub hab.le, Nat.cast_sub hcd.le]
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> ring
 
 namespace fibonacci_arch_tops
+
+/-- Writing $F_j$ for `Nat.fib j`, for every natural number $i$ the pair $(F_{2i+4}, F_{2i+3})$ is
+the son's daughter of $(F_{2i+2}, F_{2i+1})$: $F_{2i+3} = F_{2i+2} + F_{2i+1}$ and
+$F_{2i+4} = F_{2i+2} + (F_{2i+2} + F_{2i+1})$. -/
+private theorem fib_pair_succ (i : ℕ) :
+    Nat.fib (2 * i + 3) = Nat.fib (2 * i + 2) + Nat.fib (2 * i + 1) ∧
+      Nat.fib (2 * i + 4) = Nat.fib (2 * i + 2) + (Nat.fib (2 * i + 2) + Nat.fib (2 * i + 1)) := by
+  have h₃ : Nat.fib (2 * i + 3) = Nat.fib (2 * i + 2) + Nat.fib (2 * i + 1) := by
+    rw [Nat.add_comm (Nat.fib (2 * i + 2))]
+    exact Nat.fib_add_two (n := 2 * i + 1)
+  refine ⟨h₃, ?_⟩
+  rw [← h₃]
+  exact Nat.fib_add_two (n := 2 * i + 2)
 
 -- Each successive Fibonacci pair is the son's daughter of the preceding pair.
 private theorem fib_pair (i : ℕ) :
@@ -672,13 +677,11 @@ private theorem fib_pair (i : ℕ) :
   | succ i ih =>
     have tops := (euclidPPosition_tops_of_arch _ _ (Nat.fib_pos.mpr (by omega))
       (Nat.fib_pos.mpr (by omega)) ih).1
-    have h₃ : Nat.fib (2 * i + 3) = Nat.fib (2 * i + 1) + Nat.fib (2 * i + 2) :=
-      Nat.fib_add_two (n := 2 * i + 1)
-    have h₄ : Nat.fib (2 * i + 4) = Nat.fib (2 * i + 2) + Nat.fib (2 * i + 3) :=
-      Nat.fib_add_two (n := 2 * i + 2)
+    obtain ⟨h₃, h₄⟩ := fib_pair_succ i
     change euclidPPosition (Nat.fib (2 * i + 4)) (Nat.fib (2 * i + 3)) = true
     rw [h₄, h₃]
-    convert tops using 2 <;> omega
+    convert tops using 2
+    omega
 
 open euclidPPosition_aunt_xor_cousin in
 -- The only move subtracts the denominator and leaves (a, b + (k+1)a).
@@ -733,17 +736,11 @@ public theorem fibonacci_arch_tops (n k : ℕ) (hn : 1 ≤ n) :
   intro F s t P X Y
   let a := F (2 * (i + 1) - 1)
   let b := F (2 * (i + 1) - 2)
-  have ha : a = Nat.fib (2 * i + 2) := congrArg Nat.fib (by omega)
-  have hb : b = Nat.fib (2 * i + 1) := congrArg Nat.fib (by omega)
-  have ha₀ : 0 < a := ha ▸ Nat.fib_pos.mpr (by omega)
-  have hb₀ : 0 < b := hb ▸ Nat.fib_pos.mpr (by omega)
-  have hp : euclidPPosition a b = true := ha ▸ hb ▸ fib_pair i
-  have hsum : F (2 * (i + 1)) = a + b := by
-    rw [ha, hb, Nat.add_comm (Nat.fib (2 * i + 2))]
-    exact Nat.fib_add_two (n := 2 * i + 1)
-  have htop : F (2 * (i + 1) + 1) = a + (a + b) := by
-    rw [← hsum, ha]
-    exact Nat.fib_add_two (n := 2 * i + 2)
+  have ha₀ : 0 < a := Nat.fib_pos.mpr (by omega)
+  have hb₀ : 0 < b := Nat.fib_pos.mpr (by omega)
+  have hp : euclidPPosition a b = true := fib_pair i
+  obtain ⟨hsum, htop⟩ : F (2 * (i + 1)) = a + b ∧ F (2 * (i + 1) + 1) = a + (a + b) :=
+    fib_pair_succ i
   have hX : X = (a + (b + (k + 1) * a), b + (k + 1) * a) := by
     change (F _ + k * a, F _ + k * a - a) = _
     rw [htop, Nat.add_one_mul]
@@ -1009,40 +1006,17 @@ public theorem fibonacci_arch_positions (n k : ℕ) (hn : 1 ≤ n) :
   let b := F (2 * (i + 1) - 2)
   let c := F (2 * (i + 1))
   let d := F (2 * (i + 1) + 1)
-  have ha : a = Nat.fib (2 * i + 2) := congrArg Nat.fib (by omega)
-  have hb : b = Nat.fib (2 * i + 1) := congrArg Nat.fib (by omega)
-  have hp : euclidPPosition a b = true := ha ▸ hb ▸ fib_pair i
-  have hc : c = a + b := by
-    rw [ha, hb, Nat.add_comm (Nat.fib (2 * i + 2))]
-    exact Nat.fib_add_two (n := 2 * i + 1)
-  have hd : d = a + c := by
-    rw [ha]
-    exact Nat.fib_add_two (n := 2 * i + 2)
+  have hp : euclidPPosition a b = true := fib_pair i
+  obtain ⟨hc, hd⟩ : c = a + b ∧ d = a + (a + b) := fib_pair_succ i
+  rw [← hc] at hd
   have hsub : d - c = a := by rw [hd, Nat.add_sub_cancel]
-  -- Each iteration adds the fixed coordinate to the other one.
-  have hs (j : ℕ) : s^[j] (a, c) = (a, j * a + c) := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih]
-      refine Prod.ext rfl ?_
-      simp only [s]
-      ring
-  have ht (j : ℕ) : t^[j] (c, b) = (c + j * b, b) := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih]
-      refine Prod.ext ?_ rfl
-      simp only [t]
-      ring
   have hL : L = (d + k * a, k * a + c) := by
     change t (s^[k] (d - c, c)) = _
-    rw [hsub, hs, hd]
+    rw [hsub, (iterate_son_daughter k a c).1, hd]
     simp only [t, add_left_comm, add_assoc, add_comm]
   have hR : R = (c + k * b, c + (k + 1) * b) := by
     change s (t^[k] (c, b)) = _
-    rw [ht, Nat.add_one_mul]
+    rw [(iterate_son_daughter k c b).2, Nat.add_one_mul]
     simp only [s, add_assoc]
   -- The closed forms identify the iterated positions with the two P-positions.
   have hden : d + k * a - a = k * a + c := by rw [hd]; omega

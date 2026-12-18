@@ -874,7 +874,10 @@ theorem run (φ : CNF) (o : List Bool) (v : Bool) (St : ∀ k, List (Γ k))
     change L * (8 * L + 12) + 2 * m + 3 + (k * (30 * (4 * N * N) * (4 * N * N) +
       100 * (4 * N * N) + 100) + ((Karp.edgeBits (hamEdges φ)).length + 4 * hpT m k + 2 * m + 11))
         ≤ 2000 * N ^ 5
-    have hq := q_length φ
+    have hq : (Karp.edgeBits (hamEdges φ)).length ≤
+        (hamVars φ).length * (10 * φ.length + 4) * (2 * hpT φ.length (hamVars φ).length + 2) :=
+      le_trans (edgeBits_length_le _ _ (hamEdges_bound φ))
+        (Nat.mul_le_mul_right _ (hamEdges_length φ))
     have hN1 : 1 ≤ N := by omega
     have hkN : k ≤ N := by omega
     have hmN : m ≤ N := by omega

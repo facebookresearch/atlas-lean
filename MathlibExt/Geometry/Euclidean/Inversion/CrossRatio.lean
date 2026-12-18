@@ -477,17 +477,8 @@ theorem orthogonal_coefficientSphere_image (orthogonal : E ≃ₗᵢ[ℝ] E)
       change sphereEquation leading (orthogonal normal) constant (orthogonal x) ↔
         sphereEquation leading normal constant x
       simp [sphereEquation]
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (hmem x).mpr hx
-  · intro hy
-    refine ⟨OnePoint.map orthogonal.symm y, ?_, ?_⟩
-    · apply (hmem _).mp
-      have heq : OnePoint.map orthogonal (OnePoint.map orthogonal.symm y) = y := by
-        induction y using OnePoint.rec <;> simp
-      simpa only [heq] using hy
-    · induction y using OnePoint.rec <;> simp
+  exact (Set.eq_preimage_iff_image_eq orthogonal.toHomeomorph.onePointCongr.bijective).mp
+    (Set.ext fun z => (hmem z).symm)
 
 /-- For `r > 0`, the homothety `x ↦ a + r • x` carries the unit sphere to the sphere of centre `a`
 and radius `r`. -/
@@ -548,16 +539,9 @@ theorem unitSphereInversion_unitSphere_image (pole : E) (hpole : ‖pole‖ = 1)
         · intro h
           rw [h]
           norm_num
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (hmem x).mpr hx
-  · intro hy
-    have hinv : Function.Involutive (extendedInversion pole (Real.sqrt 2)) :=
-      extendedInversion_involutive pole (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
-    refine ⟨extendedInversion pole (Real.sqrt 2) y, ?_, hinv y⟩
-    apply (hmem _).mp
-    simpa only [hinv y] using hy
+  have hinv : Function.Involutive (extendedInversion pole (Real.sqrt 2)) :=
+    extendedInversion_involutive pole (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
+  exact (Set.eq_preimage_iff_image_eq hinv.bijective).mp (Set.ext fun z => (hmem z).symm)
 
 /-- The inverse of a homothety `x ↦ a + r • x` with `r > 0` is a Möbius transformation. -/
 theorem isMobius_addSMulHomeomorph_symm (a : E) (r : ℝ) (hr : 0 < r) :

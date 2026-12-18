@@ -661,9 +661,6 @@ integral `0`, it is `0` when `(k - m)²` is not `ν`-integrable. -/
 noncomputable def offspringVar (ν : Measure ℕ) : ℝ :=
   ∫ k, ((k : ℝ) - offspringMean ν) ^ 2 ∂ν
 
-theorem offspringVar_nonneg (ν : Measure ℕ) : 0 ≤ offspringVar ν :=
-  integral_nonneg fun _ => sq_nonneg _
-
 theorem integrable_natCast_of_sq {ν : Measure ℕ} (h2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) ν) :
     Integrable (fun k : ℕ => (k : ℝ)) ν :=
   h2.mono' (measurable_of_countable _).aestronglyMeasurable (Eventually.of_forall fun k => by
@@ -827,7 +824,7 @@ theorem integral_truncDev_sq_le [IsProbabilityMeasure ν] (h : IsFinalSizeEpidem
         rw [integral_finsetSum _ fun a _ => hGint a, mul_sum]
         exact sum_congr rfl fun a _ => mul_comm _ _
     _ ≤ offspringVar ν * L := by
-        refine mul_le_mul_of_nonneg_left ?_ (offspringVar_nonneg ν)
+        refine mul_le_mul_of_nonneg_left ?_ (integral_nonneg fun _ => sq_nonneg _)
         calc ∫ ω, ∑ a ∈ T, G a ω ∂P ≤ ∫ _, (L : ℝ) ∂P :=
               integral_mono (integrable_finsetSum _ fun a _ => hGint a) (integrable_const _)
                 fun ω => sum_gate_le S₀ L (config ξ U ω)
@@ -1438,7 +1435,7 @@ theorem measureReal_dyadic_le (h : IsFinalSizeEpidemic P ν N ξ U)
   have hN0 : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero h.ne_zero
   have hr : 0 < r := by linarith
   have hR0 : 0 < R := by linarith
-  have hσ : 0 ≤ σ2 := offspringVar_nonneg ν
+  have hσ : 0 ≤ σ2 := integral_nonneg fun _ => sq_nonneg _
   have hp0 : 0 ≤ p₀ := by positivity
   have hpos : (0 : ℝ) < 2 ^ j := by positivity
   have hcle : (c : ℝ) ≤ 4 * R * 2 ^ j := Nat.floor_le (by positivity)
@@ -1669,7 +1666,7 @@ theorem tendsto_measureReal_le_abs_truncDev
     (tendsto_const_nhds.div_atTop hNr :
       Tendsto (fun k => 2 * offspringVar ν / ε ^ 2 / N k) atTop (𝓝 0))
   filter_upwards [hNr.eventually_ge_atTop 1] with k hk
-  have hσ := offspringVar_nonneg ν
+  have hσ : 0 ≤ offspringVar ν := integral_nonneg fun _ => sq_nonneg _
   refine ((h k).measureReal_le_abs_truncDev h2 (S₀ k) (N k + 1) (by positivity)).trans ?_
   push_cast
   calc offspringVar ν * ((N k : ℝ) + 1) / (ε * N k) ^ 2
@@ -1776,7 +1773,7 @@ theorem exists_eventually_measureReal_finalSize_lt_le
   set σ2 := offspringVar ν with hσ2
   have hr : 0 < r := by linarith
   have hR0 : 0 < R := by linarith
-  have hσ := offspringVar_nonneg ν
+  have hσ : 0 ≤ offspringVar ν := integral_nonneg fun _ => sq_nonneg _
   have hgeo : Tendsto (fun j : ℕ => 12 * σ2 / r ^ 2 * (2 * (1 / 2 : ℝ) ^ j)) atTop (𝓝 0) := by
     simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by norm_num)).const_mul 2).const_mul (12 * σ2 / r ^ 2)

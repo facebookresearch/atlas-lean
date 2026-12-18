@@ -1,27 +1,36 @@
 # Universal coefficient theorem for homology of pairs
 
-Let $(X, A)$ be a pair of spaces (a space $X$ with a subspace $A$), let $G$ be an [abelian group](../../../GroupTheory/group-basics/abelian-group.md), and let $n$ be an integer. Let $H_n(X, A)$ denote integral [relative singular homology](../homology-cohomology/singular-homology/relative-homology.md), $H_n(X, A; G)$ [relative singular homology with coefficients](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md) in $G$, $\otimes$ the tensor product of abelian groups (over $\mathbb{Z}$), and $\mathrm{Tor}(H, G)$ the Tor group of abelian groups $H$ and $G$: the first homology of $P_\bullet \otimes G$ for a free resolution $P_\bullet$ of $H$ over $\mathbb{Z}$. Then
+Let $(X, A)$ be a pair of topological spaces ($A$ a [subspace](../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) of $X$), let $G$ be an [abelian group](../../../GroupTheory/group-basics/abelian-group.md), and let $n$ be an integer. Write $H_n(X, A)$ for the integral [relative singular homology](../homology-cohomology/singular-homology/relative-homology.md), $H_n(X, A; G)$ for [relative singular homology with coefficients](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md) in $G$, $\otimes$ for the tensor product of abelian groups over $\mathbb{Z}$, and $\mathrm{Tor}(H, G)$ for the first homology $H_1(P_\bullet \otimes G)$ of a free resolution $P_\bullet$ of $H$ over $\mathbb{Z}$. Then for every integer $n$ there is a split short [exact sequence](../../../Algebra/modules/exact-sequence-groups.md)
 
-$$0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0$$
+$$
+0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0,
+$$
 
-is a split [short exact sequence](../../../Algebra/not-yet-classified/short-exact-sequences/short-exact-sequences.md) for every $n$ (a short exact sequence $0 \to K \to L \to M \to 0$ of abelian groups splits when $L$ is isomorphic to the direct sum $K \oplus M$ compatibly with the maps), natural with respect to maps of pairs $(X, A) \to (Y, B)$ (a map $X \to Y$ carrying $A$ into $B$), where $(Y, B)$ is another pair of spaces.
+where splitting means the middle group decomposes as a direct sum of the image of the left term and a section of the right term; the short exact sequence (though not in general the splitting) is natural with respect to continuous maps of pairs $(X, A) \to (Y, B)$.
 
 ## Depends on
 
+- [Subspace topology](../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 - [Relative singular homology of a pair of spaces](../homology-cohomology/singular-homology/relative-homology.md)
 - [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
-- [Short Exact Sequences](../../../Algebra/not-yet-classified/short-exact-sequences/short-exact-sequences.md)
+- [Exact pair of maps and exact sequences of groups](../../../Algebra/modules/exact-sequence-groups.md)
 
 ## Proof depends on
 
-None.
+- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Right exactness of tensoring: equality of image and kernel](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/right-exactness.md)
+- [Tensor products of surjective module maps are surjective](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/surjections.md)
+- [Tensoring distributes over an indexed direct sum](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
+- [Short exact sequence of chain complexes of $R$-modules](../../../Algebra/modules/short-exact-sequence-chain-complexes.md)
+- [Exactness of the six-term segments of the long exact homology sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
 
 ## Expansion
 
-- Prove that for an exact sequence $A\to B\to C\to 0$ of abelian groups and an abelian group $G$, the sequence $A\otimes G\to B\otimes G\to C\otimes G\to 0$ is exact (Hatcher, 2002, §3.A, Lemma 3A.1, p. 262).
-- Prove that for two free resolutions $F$ and $F'$ of an abelian group $H$ there are canonical isomorphisms $H_n(F\otimes G)\cong H_n(F'\otimes G)$ for all $n$ (Hatcher, 2002, §3.A, Lemma 3A.2, p. 263).
+- Prove that the groups $H_n(F \otimes G)$ do not depend on the chosen free resolution $F$ of the abelian group $H$: a chain map between two free resolutions of $H$ lifting the identity induces, for each $n$, an isomorphism $H_n(F \otimes G) \to H_n(F' \otimes G)$ that does not depend on the chain map (Hatcher, 2002, §3.A, Lemma 3A.2 and its proof, p. 263).
+- Prove that for a chain complex $C$ of free abelian groups, the split [short exact sequence of chain complexes](../../../Algebra/modules/short-exact-sequence-chain-complexes.md) $0 \to Z \to C \to B \to 0$ stays split exact after tensoring with $G$ (using [Tensoring distributes over an indexed direct sum](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)), and its [long exact homology sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md) breaks into split short exact sequences $0 \to H_n(C) \otimes G \to H_n(C; G) \to \mathrm{Tor}(H_{n-1}(C), G) \to 0$ via [Right exactness of tensoring: equality of image and kernel](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/right-exactness.md) and [Tensor products of surjective module maps are surjective](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/surjections.md) (Hatcher, 2002, §3.A, pp. 261–262 and Theorem 3A.3 with proof, p. 264).
+- Prove that these short exact sequences for chain complexes of free abelian groups are natural with respect to chain maps $C \to C'$ (stated without proof in Hatcher, 2002, §3.A, proof of Theorem 3A.3, p. 264).
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§3.A, Theorem 3A.3 and Corollary 3A.4, p. 264](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=273).
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §3.A, Lemmas 3A.1–3A.2, Theorem 3A.3, and Corollary 3A.4, pp. 261–264.

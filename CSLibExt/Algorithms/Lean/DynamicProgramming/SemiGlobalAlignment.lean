@@ -65,25 +65,6 @@ theorem zero_le_listMax {xs : List ℤ} : 0 ≤ listMax xs := by
       exact le_trans ih (le_max_right _ _)
 
 
-/-- Local copies of the `listMax` API: the base file keeps its helper lemmas
-`private`, so the candidate-maximum lemmas here use these. -/
-private theorem listMax_le_of_all_le' {xs : List ℤ} {y : ℤ}
-    (h : ∀ a ∈ xs, a ≤ y) (hy : 0 ≤ y) : listMax xs ≤ y := by
-  induction xs with
-  | nil => exact hy
-  | cons a as ih =>
-    simp only [listMax, List.foldr_cons]
-    exact max_le (h a (by simp)) (ih (fun b hb => h b (by simp [hb])))
-
-private theorem le_listMax_of_mem' {xs : List ℤ} {a : ℤ} (ha : a ∈ xs) : a ≤ listMax xs := by
-  induction xs with
-  | nil => simp at ha
-  | cons b bs ih =>
-    rw [listMax, List.foldr_cons]
-    cases List.mem_cons.mp ha with
-    | inl h => rw [h]; exact le_max_left _ _
-    | inr h => exact le_trans (ih h) (le_max_right _ _)
-
 /-- Private `foldl max` API: the seed is itself a candidate, so unlike `listMax`
 there is no `0` floor. Used for `fittingScore`, whose seed is the empty infix's
 score. Stated about `List.foldl` directly (a public function) so the public
@@ -172,7 +153,7 @@ theorem nwScore_le_overlapScore {xs' ys' xs ys : List α}
     (h : (xs', ys') ∈ overlapPairs xs ys) :
     nwScore σ gap xs' ys' ≤ overlapScore σ gap xs ys := by
   unfold overlapScore
-  apply le_listMax_of_mem'
+  apply le_listMax_of_mem
   exact List.mem_map_of_mem h
 
 /-- **Upper bounds for the overlap score.** Fix a substitution score $\sigma$ and a gap score
@@ -183,7 +164,7 @@ theorem overlapScore_le {xs ys : List α} {y : ℤ}
     (h : ∀ p ∈ overlapPairs xs ys, nwScore σ gap p.1 p.2 ≤ y) :
     overlapScore σ gap xs ys ≤ y := by
   unfold overlapScore
-  apply listMax_le_of_all_le' _ ?_
+  apply listMax_le_of_forall_le _ ?_
   · intro a ha
     rw [List.mem_map] at ha
     obtain ⟨p, hp, rfl⟩ := ha
