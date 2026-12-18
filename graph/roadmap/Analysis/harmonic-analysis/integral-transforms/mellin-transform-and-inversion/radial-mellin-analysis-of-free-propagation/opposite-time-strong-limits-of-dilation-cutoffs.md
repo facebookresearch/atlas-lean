@@ -18,7 +18,7 @@ These are norm limits after applying the operators to each fixed vector. Here th
 
 - [Rapid escape from a ball at the minimal speed](rapid-escape-from-a-ball-at-the-minimal-speed.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../../../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): taking adjoints reverses the product: the expanding ball is applied to the input of the adjoint estimate, and time changes sign.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the part of a fixed square-integrable vector outside balls of radius $2a|t|$ tends to zero in norm.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the part of a fixed square-integrable vector outside balls of radius $2a|t|$ tends to zero in norm.
 
 ## Sources
 

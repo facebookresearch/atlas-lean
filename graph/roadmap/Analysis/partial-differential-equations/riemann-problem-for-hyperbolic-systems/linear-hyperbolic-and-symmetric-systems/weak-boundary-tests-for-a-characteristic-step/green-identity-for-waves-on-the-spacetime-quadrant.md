@@ -16,7 +16,7 @@ The signs here use increasing $x$ for the boundary derivative, not the outward n
 ## Proof depends on
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): at a fixed value of the other coordinate, integrate a derivative such as $\partial_t(u_t v-u v_t)$; compact support of the test removes the upper endpoint.
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): apply the one-variable identities first in time and then in space.
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): apply the one-variable identities first in time and then in space.
 
 ## Sources
 

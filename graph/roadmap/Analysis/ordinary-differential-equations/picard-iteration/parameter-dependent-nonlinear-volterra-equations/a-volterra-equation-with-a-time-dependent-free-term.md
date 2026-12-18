@@ -8,7 +8,7 @@ The integral is oriented when $t<0$. The given term $k$ is a function of time, n
 
 ## Depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)

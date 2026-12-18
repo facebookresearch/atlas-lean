@@ -9,7 +9,7 @@ The denominator inside the logarithm is $r^2$; in particular the logarithm tends
 ## Depends on
 
 - [Increasing-radius derivative on a circle](increasing-radius-derivative-on-a-circle.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on

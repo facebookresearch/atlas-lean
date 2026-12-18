@@ -13,7 +13,7 @@ A piecewise smooth contour is a continuous parametrized path on a compact interv
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the contour has the indicated initial and final points.
 - [Closed upper half-plane](../../../geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/closed-upper-half-plane.md): apart from its endpoints the contour lies in the interior of this half-plane.
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): the radial term in both determinations of the logarithm.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
 
 ## Proof depends on
 

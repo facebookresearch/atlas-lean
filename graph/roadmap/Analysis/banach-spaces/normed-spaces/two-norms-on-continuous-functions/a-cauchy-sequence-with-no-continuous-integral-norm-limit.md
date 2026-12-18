@@ -13,7 +13,7 @@ These functions form a Cauchy sequence for the norm $\|f\|_2=(\int_0^2|f(x)|^2\,
 - [Integral inner product on continuous functions](integral-inner-product-on-continuous-functions.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Expansion
