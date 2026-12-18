@@ -553,7 +553,7 @@ private theorem eq_zero_of_forall_mem_lattice0 [FiniteDimensional K(p, k) V] {y 
       exact add_nonneg (WittVector.FractionRing.addValuation_algebraMap_nonneg p k w) (hx i)
   have hrepr : (Module.finBasis K(p, k) V).repr y = 0 := by
     ext i
-    rw [Finsupp.zero_apply, ← WittVector.FractionRing.addValuation_eq_top_iff p k]
+    rw [Finsupp.zero_apply, ← AddValuation.top_iff (WittVector.FractionRing.addValuation p k)]
     have hn : ∀ n : ℕ, (0 : WithTop ℤ) ≤ (((-(n : ℤ)) : ℤ) : WithTop ℤ) +
         WittVector.FractionRing.addValuation p k ((Module.finBasis K(p, k) V).repr y i) := by
       intro n
