@@ -228,14 +228,19 @@ public theorem
   induction M using Nat.strong_induction_on with
   | _ M ih =>
   intro hM0 hp2M hM3 hresM
+  have exists_minimalLevel_of_div : ∀ d : ℕ, d.Prime → d ∣ M →
+      W.IsResiduallyModularOfLevel p (M / d) → ∃ N : ℕ, Squarefree N ∧
+        (∀ q : ℕ, q.Prime → q ≠ p → (q ∣ N ↔ ¬ ρbar.IsUnramifiedAt q)) ∧
+        (p ∣ N ↔ (¬ W.IsGoodPrimeFor p ∨ ¬ (p : ℤ) ∣ W.apOfModel p)) ∧
+        W.IsResiduallyModularOfLevel p N := fun d hd hdM hres =>
+    ih (M / d) (Nat.div_lt_self (Nat.pos_of_ne_zero hM0) hd.one_lt)
+      (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hM0) hdM) hd.pos).ne'
+      (fun h => hp2M (h.trans (Nat.div_dvd_of_dvd hdM)))
+      (fun r hr hrp h => hM3 r hr hrp (h.trans (Nat.div_dvd_of_dvd hdM))) hres
   by_cases hsq : ∃ q : ℕ, q.Prime ∧ q ≠ p ∧ q ^ 2 ∣ M
   · obtain ⟨q, hq, hqp, hq2⟩ := hsq
     have hqM : q ∣ M := (dvd_pow_self q two_ne_zero).trans hq2
-    have hlt : M / q < M := Nat.div_lt_self (Nat.pos_of_ne_zero hM0) hq.one_lt
-    have hMq0 : M / q ≠ 0 := (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hM0) hqM) hq.pos).ne'
-    exact ih (M / q) hlt hMq0 (fun h => hp2M (h.trans (Nat.div_dvd_of_dvd hqM)))
-      (fun r hr hrp h => hM3 r hr hrp (h.trans (Nat.div_dvd_of_dvd hqM)))
-      (hSq M q hq hqp hq2 (hM3 q hq hqp) hresM)
+    exact exists_minimalLevel_of_div q hq hqM (hSq M q hq hqp hq2 (hM3 q hq hqp) hresM)
   push Not at hsq
   have hMsqf : Squarefree M := by
     rw [Nat.squarefree_iff_prime_squarefree]
@@ -246,19 +251,11 @@ public theorem
     · exact hsq q hq hqp hq2
   by_cases hunr : ∃ q : ℕ, q.Prime ∧ q ≠ p ∧ q ∣ M ∧ ρbar.IsUnramifiedAt q
   · obtain ⟨q, hq, hqp, hqM, hu⟩ := hunr
-    have hlt : M / q < M := Nat.div_lt_self (Nat.pos_of_ne_zero hM0) hq.one_lt
-    have hMq0 : M / q ≠ 0 := (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hM0) hqM) hq.pos).ne'
-    exact ih (M / q) hlt hMq0 (fun h => hp2M (h.trans (Nat.div_dvd_of_dvd hqM)))
-      (fun r hr hrp h => hM3 r hr hrp (h.trans (Nat.div_dvd_of_dvd hqM)))
-      (hQ M q hMsqf hq hqp hqM (hsq q hq hqp) hu hresM)
+    exact exists_minimalLevel_of_div q hq hqM (hQ M q hMsqf hq hqp hqM (hsq q hq hqp) hu hresM)
   push Not at hunr
   by_cases hss : (W.IsGoodPrimeFor p ∧ (p : ℤ) ∣ W.apOfModel p) ∧ p ∣ M
   · obtain ⟨hgs, hpM⟩ := hss
-    have hlt : M / p < M := Nat.div_lt_self (Nat.pos_of_ne_zero hM0) hp.one_lt
-    have hMp0 : M / p ≠ 0 := (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hM0) hpM) hp.pos).ne'
-    exact ih (M / p) hlt hMp0 (fun h => hp2M (h.trans (Nat.div_dvd_of_dvd hpM)))
-      (fun r hr hrp h => hM3 r hr hrp (h.trans (Nat.div_dvd_of_dvd hpM)))
-      ((hP M hresM).1 hgs hpM hp2M)
+    exact exists_minimalLevel_of_div p hp hpM ((hP M hresM).1 hgs hpM hp2M)
   have hqiff : ∀ q : ℕ, q.Prime → q ≠ p → (q ∣ M ↔ ¬ ρbar.IsUnramifiedAt q) := fun q hq hqp =>
     ⟨fun hqM => hunr q hq hqp hqM,
       fun hram => by_contra fun hqM => hram (hU M q hq hqp hqM hresM)⟩

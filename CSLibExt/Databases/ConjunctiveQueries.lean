@@ -77,6 +77,11 @@ def canonDB (Q : CQ) : DB :=
   fun r => ((Q.body.filter (fun a => a.1 = r)).map
     (fun a => a.2)).toFinset
 
+/-- A tuple `l` is a fact of relation `r` in the canonical database of `Q` exactly when
+`(r, l)` is a body atom of `Q`. -/
+private theorem mem_canonDB {Q : CQ} {r : ℕ} {l : List ℕ} : l ∈ canonDB Q r ↔ (r, l) ∈ Q.body := by
+  simp [canonDB]
+
 /-- Chandra-Merlin: containment iff there is a homomorphism
 from `Q'` to `Q` mapping head to head. -/
 theorem contained_iff_hom (Q Q' : CQ) :
@@ -87,25 +92,14 @@ theorem contained_iff_hom (Q Q' : CQ) :
     have hid : Satisfies (canonDB Q) Q id := by
       intro a ha
       show (a.2.map id) ∈ canonDB Q a.1
-      rw [List.map_id]
-      unfold canonDB
-      rw [List.mem_toFinset, List.mem_map]
-      exact ⟨a, by simp [ha], rfl⟩
+      rw [List.map_id, mem_canonDB]
+      exact ha
     obtain ⟨τ, hτ, hhead⟩ := hC (canonDB Q) id hid
     refine ⟨τ, ?_, ?_⟩
     · rw [List.map_id] at hhead
       exact hhead
     · intro a ha
-      have hmem := hτ a ha
-      unfold canonDB at hmem
-      rw [List.mem_toFinset, List.mem_map] at hmem
-      obtain ⟨b, hbmem, hb2⟩ := hmem
-      simp only [List.mem_filter] at hbmem
-      obtain ⟨hbQ, hbeq⟩ := hbmem
-      have hbeq' : b.1 = a.1 := of_decide_eq_true hbeq
-      have heq : (a.1, a.2.map τ) = b := Prod.ext_iff.mpr ⟨hbeq'.symm, hb2.symm⟩
-      rw [heq]
-      exact hbQ
+      exact mem_canonDB.1 (hτ a ha)
   · -- (<=): a homomorphism yields containment, via `τ = σ ∘ h`.
     rintro ⟨h, hhead, hbody⟩ D σ hσ
     refine ⟨σ ∘ h, ?_, ?_⟩

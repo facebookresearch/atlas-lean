@@ -243,6 +243,24 @@ private theorem expand_marked {l : List ℕ} {i m b : ℕ}
     l.take i ++ [b, m, b] ++ (l.drop i).drop 3 = l := by
   rw [List.append_assoc, ← h, List.take_append_drop, List.take_append_drop]
 
+/-- If the composition `c` of `n` has the factor `[b, m, b]` at position `i`, then the
+remainder `rest = c.blocks.take i ++ (c.blocks.drop i).drop 3` left by removing it has positive
+parts, `rest.length + 3 = c.length` and `rest.sum + (2 * b + m) = n`. -/
+private theorem marked_remainder_pos_length_sum {n i m b : ℕ} (c : Composition n)
+    (h : (c.blocks.drop i).take 3 = [b, m, b]) :
+    let rest := c.blocks.take i ++ (c.blocks.drop i).drop 3
+    (∀ j ∈ rest, 0 < j) ∧ rest.length + 3 = c.length ∧ rest.sum + (2 * b + m) = n := by
+  intro rest
+  have hperm : ([b, m, b] ++ rest).Perm c.blocks := by
+    conv_rhs => rw [← expand_marked h, List.append_assoc]
+    exact List.perm_append_comm_assoc _ _ _
+  refine ⟨fun j hj => c.blocks_pos (hperm.subset (List.mem_append_right _ hj)), ?_, ?_⟩
+  · have hlen := hperm.length_eq
+    simp only [List.length_append, List.length_cons, List.length_nil, c.blocks_length] at hlen
+    omega
+  · simpa [List.sum_append, c.blocks_sum, two_mul, Nat.add_comm, Nat.add_left_comm,
+      Nat.add_assoc] using hperm.sum_eq
+
 open Finset in
 private theorem marked_card (n k i m b : ℕ) (hi : i ≤ k - 3) (hk : 3 < k)
     (hb : 0 < b) (hm : 0 < m) (hn : 2 * b + m ≤ n) :
@@ -251,14 +269,8 @@ private theorem marked_card (n k i m b : ℕ) (hi : i ≤ k - 3) (hk : 3 < k)
     (univ.filter (fun d : Composition (n - 2 * b - m) => d.length = k - 3)).card := by
   let remove (c : Composition n) (h : (c.blocks.drop i).take 3 = [b, m, b]) :
       Composition (n - 2 * b - m) :=
-    ⟨c.blocks.take i ++ (c.blocks.drop i).drop 3, fun {j} hj => by
-      apply c.blocks_pos
-      rw [← expand_marked h]
-      simp only [List.mem_append] at hj ⊢
-      tauto, by
-      have hc := congrArg List.sum (expand_marked h)
-      simp only [List.sum_append, List.sum_cons, List.sum_nil, Nat.add_zero, c.blocks_sum] at hc ⊢
-      omega⟩
+    have ⟨hpos, _, hsum⟩ := marked_remainder_pos_length_sum c h
+    ⟨c.blocks.take i ++ (c.blocks.drop i).drop 3, fun {j} hj => hpos j hj, by omega⟩
   let insert (d : Composition (n - 2 * b - m)) : Composition n :=
     ⟨d.blocks.take i ++ [b, m, b] ++ d.blocks.drop i, fun {j} hj => by
       simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hj
@@ -278,11 +290,10 @@ private theorem marked_card (n k i m b : ℕ) (hi : i ≤ k - 3) (hk : 3 < k)
   refine card_bij' (fun c hc => remove c (mem_filter.mp hc).2.2) (fun d _ => insert d) ?_ ?_ ?_ ?_
   · intro c hc
     obtain ⟨hl, hm⟩ := (mem_filter.mp hc).2
-    have hc' := congrArg List.length (expand_marked hm)
-    simp only [List.length_append, List.length_cons, List.length_nil, c.blocks_length, hl] at hc'
+    have hc' := (marked_remainder_pos_length_sum c hm).2.1
     refine mem_filter.mpr ⟨mem_univ _, ?_⟩
     rw [← Composition.blocks_length]
-    simp only [remove, List.length_append]
+    simp only [remove]
     omega
   · intro d hd
     have hd' := (mem_filter.mp hd).2
@@ -312,25 +323,9 @@ open Finset in
 private theorem marked_bounds {n k i m b : ℕ} (c : Composition n) (hl : c.length = k)
     (h : (c.blocks.drop i).take 3 = [b, m, b]) :
     0 < b ∧ 2 * b + m + (k - 3) ≤ n := by
-  let r := c.blocks.take i ++ (c.blocks.drop i).drop 3
-  have hsub : ∀ j ∈ r, 1 ≤ j := by
-    intro j hj
-    apply c.one_le_blocks
-    rw [← expand_marked h]
-    simp only [r, List.mem_append] at hj ⊢
-    tauto
+  obtain ⟨hpos, hlength, hsum⟩ := marked_remainder_pos_length_sum c h
   have hb : 0 < b := c.blocks_pos (by rw [← expand_marked h]; simp)
-  have hlength : r.length + 3 = k := by
-    have H := congrArg List.length (expand_marked h)
-    simp only [List.length_append, List.length_cons, List.length_nil, c.blocks_length, hl] at H
-    simp only [r, List.length_append]
-    omega
-  have hsum : r.sum + (2 * b + m) = n := by
-    have H := congrArg List.sum (expand_marked h)
-    simp only [List.sum_append, List.sum_cons, List.sum_nil, c.blocks_sum] at H
-    simp only [r, List.sum_append]
-    omega
-  exact ⟨hb, by have := List.length_le_sum_of_one_le r hsub; omega⟩
+  exact ⟨hb, by have := List.length_le_sum_of_one_le _ hpos; omega⟩
 
 open Finset in
 private theorem sum_peakAt (n k i : ℕ) (hi : i < k - 2) (hk : 3 < k) :

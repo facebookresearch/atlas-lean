@@ -198,7 +198,6 @@ section Lattice
 variable {d : ℕ}
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
-set_option linter.unusedDecidableInType false in
 lemma reachProb_le_connBox_of_clusterMeasurable {μ : ConfigSpace E → ℝ}
     (hμ0 : ∀ ω, 0 ≤ μ ω)
     {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
@@ -208,8 +207,6 @@ lemma reachProb_le_connBox_of_clusterMeasurable {μ : ConfigSpace E → ℝ}
     (k : ℕ) (e : E)
     (hfmeas : ClusterMeasurable f endU endV (vertexBoundary d k))
     (hcover : PrefixCoversCluster σ endU endV (vertexBoundary d k) e)
-    [DecidablePred (fun X => ConnOpenSet endU endV X (endU e) (vertexBoundary d k))]
-    [DecidablePred (fun X => ConnOpenSet endU endV X (endV e) (vertexBoundary d k))]
     [DecidablePred (fun X => ConnectedToSet d (liftCfg edge X) (endU e) (vertexBoundary d k))]
     [DecidablePred (fun X => ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d k))] :
     reachProb μ σ f e
@@ -218,8 +215,9 @@ lemma reachProb_le_connBox_of_clusterMeasurable {μ : ConfigSpace E → ℝ}
                     then (1 : ℝ) else 0)
         + Lindeberg.mean μ
           (fun X => if ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d k)
-                    then (1 : ℝ) else 0) :=
-  reachProb_le_connBox hμ0 σ f hinj hcoh hadj k e
+                    then (1 : ℝ) else 0) := by
+  classical
+  exact reachProb_le_connBox hμ0 σ f hinj hcoh hadj k e
     (frontierConn_of_clusterMeasurable σ endU endV (vertexBoundary d k) e hfmeas hcover)
 
 end Lattice

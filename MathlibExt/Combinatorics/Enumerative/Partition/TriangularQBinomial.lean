@@ -115,6 +115,11 @@ private theorem sum_map_succ (l : List ℕ) :
   | nil => rfl
   | cons a l ih => simp only [List.map_cons, List.sum_cons, ih, List.length_cons]; omega
 
+/-- The entries of `decreasingParts p` sum to `n`, for a partition `p` of `n`. -/
+private theorem sum_decreasingParts {n : ℕ} (p : Nat.Partition n) :
+    (decreasingParts p).sum = n := by
+  rw [← Multiset.sum_coe, decreasingParts, Multiset.sort_eq, p.parts_sum]
+
 private theorem sum_decreasingParts_sub_one {n : ℕ} (p : Nat.Partition n) :
     ((decreasingParts p).map (· - 1)).sum + p.parts.card = n := by
   have hmap : ((decreasingParts p).map (· - 1)).map Nat.succ = decreasingParts p := by
@@ -128,7 +133,7 @@ private theorem sum_decreasingParts_sub_one {n : ℕ} (p : Nat.Partition n) :
         omega
       _ = _ := List.map_id _
   rw [← length_decreasingParts, ← List.length_map (f := (· - 1)), ← sum_map_succ, hmap,
-    ← Multiset.sum_coe, decreasingParts, Multiset.sort_eq, p.parts_sum]
+    sum_decreasingParts p]
 
 private theorem getD_append_zeros (l : List ℕ) (k i : ℕ) :
     (l ++ List.replicate k 0).getD i 0 = l.getD i 0 := by
@@ -136,6 +141,12 @@ private theorem getD_append_zeros (l : List ℕ) (k i : ℕ) :
   · exact List.getD_append _ _ _ _ h
   · rw [List.getD_append_right _ _ _ _ (by omega), List.getD_eq_default l 0 (by omega)]
     simp [List.getD_eq_getElem?_getD]
+
+/-- A partition of `n` is determined by the list `decreasingParts` of its parts. -/
+private theorem decreasingParts_injective {n : ℕ} :
+    Function.Injective (decreasingParts (n := n)) := fun p q h => Nat.Partition.ext <| by
+  simpa only [decreasingParts, Multiset.sort_eq] using
+    congrArg (fun l : List ℕ => (l : Multiset ℕ)) h
 
 -- At degree `n + s`, remove the bottom row. The target groups the resulting
 -- partitions of `n` without yet separating them by their number of parts.
@@ -181,10 +192,7 @@ private theorem card_strip_bottom_row (r s n : ℕ) (hs : s ≤ r + 1) :
   · intro p hp q hq h
     have hp' := (Finset.mem_filter.mp hp).2.1
     have hq' := (Finset.mem_filter.mp hq).2.1
-    suffices he : decreasingParts p = decreasingParts q by
-      apply Nat.Partition.ext
-      simpa only [decreasingParts, Multiset.sort_eq] using
-        congrArg (fun l : List ℕ => (l : Multiset ℕ)) he
+    apply decreasingParts_injective
     apply List.ext_getElem
     · simp only [length_decreasingParts, hp', hq']
     · intro i hip hiq
@@ -207,9 +215,7 @@ private theorem card_strip_bottom_row (r s n : ℕ) (hs : s ≤ r + 1) :
       omega
     have hsum : (raised : Multiset ℕ).sum = n + s := by
       rw [Multiset.sum_coe, show raised = padded.map Nat.succ from rfl, sum_map_succ, hlen]
-      have hqsum : (decreasingParts q).sum = n := by
-        rw [← Multiset.sum_coe, decreasingParts, Multiset.sort_eq, q.parts_sum]
-      simp [padded, hqsum]
+      simp [padded, sum_decreasingParts q]
     have hsort : padded.Pairwise (· ≥ ·) := by
       refine List.pairwise_append.mpr ⟨Multiset.pairwise_sort _ _,
         List.pairwise_replicate_of_refl, ?_⟩
@@ -239,24 +245,16 @@ private theorem card_strip_bottom_row (r s n : ℕ) (hs : s ≤ r + 1) :
           simpa only [length_decreasingParts] using not_lt.mp hiq
         rw [List.getD_eq_default _ _ hlenq]
         omega
-    refine ⟨p, hmem, ?_⟩
+    refine ⟨p, hmem, decreasingParts_injective ?_⟩
     have hfilter : (padded.filter (· ≠ 0)) = decreasingParts q := by
-      rw [show padded = decreasingParts q ++ List.replicate (s - q.parts.card) 0 from rfl,
-        List.filter_append]
       have hpos : (decreasingParts q).filter (· ≠ 0) = decreasingParts q := by
         refine List.filter_eq_self.mpr fun a ha => decide_eq_true ?_
         exact (q.parts_pos ((Multiset.mem_sort _).mp ha)).ne'
-      have hzeros : (List.replicate (s - q.parts.card) (0 : ℕ)).filter (· ≠ 0) = [] := by
-        simp only [List.filter_eq_nil_iff, decide_eq_true_eq, not_not]
-        exact fun _ hb => List.eq_of_mem_replicate hb
-      simp only [hpos, hzeros, List.append_nil]
-    apply Nat.Partition.ext
-    change (strip p hpCard).parts = q.parts
-    rw [← Multiset.sort_eq (s := (strip p hpCard).parts) (· ≥ ·)]
-    change (decreasingParts (strip p hpCard) : Multiset ℕ) = q.parts
-    rw [stripList p hpCard, hp, show raised = padded.map Nat.succ from rfl, List.map_map]
-    simp only [Function.comp_def, Nat.succ_sub_one, (show (fun x : ℕ => x) = id from rfl),
-      List.map_id, hfilter, decreasingParts, Multiset.sort_eq]
+      simp only [padded, List.filter_append, hpos]
+      simp
+    change decreasingParts (strip p hpCard) = decreasingParts q
+    rw [stripList p hpCard, hp, ← hfilter]
+    simp [raised, Function.comp_def]
 
 private theorem triangularQBinomial_outside (r s : ℕ) (hrs : r < s) :
     triangularQBinomial r s = 0 := by

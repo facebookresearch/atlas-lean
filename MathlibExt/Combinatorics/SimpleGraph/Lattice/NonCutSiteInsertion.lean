@@ -127,11 +127,6 @@ theorem tnbp_reachable_insert_of_ringConnected {c : Site 2} {B : Set (Site 2)}
   tnbp_reachable_of_avoid (ffc_offSupportLattice B) (ffc_offSupportLattice (insert c B)) c
     (tnbp_insert_adj_iff c B) hring hx hy hr
 
-theorem tnbp_step_reachable (B' : Set (Site 2)) {a b : Site 2}
-    (hadj : (hypercubicLattice 2).Adj a b) (ha : a ∉ B') (hb : b ∉ B') :
-    (ffc_offSupportLattice B').Reachable a b :=
-  SimpleGraph.Adj.reachable ⟨hadj, ha, hb⟩
-
 /-- The four lattice neighbours of a site `c`. -/
 theorem tnbp_neighbour_cases {c p : Site 2} (h : (hypercubicLattice 2).Adj c p) :
     p = ![c 0 + 1, c 1] ∨ p = ![c 0 - 1, c 1] ∨ p = ![c 0, c 1 + 1] ∨ p = ![c 0, c 1 - 1] := by
@@ -163,19 +158,19 @@ theorem tnbp_neighbours_to_ref {c : Site 2} {B : Set (Site 2)} (h : tnbp_RingCle
   set B' := insert c B
   set cx := c 0; set cy := c 1
   have rE_NE : (ffc_offSupportLattice B').Reachable ![cx + 1, cy] ![cx + 1, cy + 1] :=
-    tnbp_step_reachable B' (vadj_step (cx + 1) cy) hE hNE
+    SimpleGraph.Adj.reachable ⟨vadj_step (cx + 1) cy, hE, hNE⟩
   have rNE_N : (ffc_offSupportLattice B').Reachable ![cx + 1, cy + 1] ![cx, cy + 1] :=
-    tnbp_step_reachable B' (hadj_step cx (cy + 1)).symm hNE hN
+    SimpleGraph.Adj.reachable ⟨(hadj_step cx (cy + 1)).symm, hNE, hN⟩
   have rN_NW : (ffc_offSupportLattice B').Reachable ![cx, cy + 1] ![cx - 1, cy + 1] := by
     have := hadj_step (cx - 1) (cy + 1); simp only [show cx - 1 + 1 = cx by ring] at this
-    exact tnbp_step_reachable B' this.symm hN hNW
+    exact SimpleGraph.Adj.reachable ⟨this.symm, hN, hNW⟩
   have rNW_W : (ffc_offSupportLattice B').Reachable ![cx - 1, cy + 1] ![cx - 1, cy] :=
-    tnbp_step_reachable B' (vadj_step (cx - 1) cy).symm hNW hW
+    SimpleGraph.Adj.reachable ⟨(vadj_step (cx - 1) cy).symm, hNW, hW⟩
   have rS_SE : (ffc_offSupportLattice B').Reachable ![cx, cy - 1] ![cx + 1, cy - 1] :=
-    tnbp_step_reachable B' (hadj_step cx (cy - 1)) hS hSE
+    SimpleGraph.Adj.reachable ⟨hadj_step cx (cy - 1), hS, hSE⟩
   have rSE_E : (ffc_offSupportLattice B').Reachable ![cx + 1, cy - 1] ![cx + 1, cy] := by
     have := vadj_step (cx + 1) (cy - 1); simp only [show cy - 1 + 1 = cy by ring] at this
-    exact tnbp_step_reachable B' this hSE hE
+    exact SimpleGraph.Adj.reachable ⟨this, hSE, hE⟩
   refine ⟨?_, ?_, ?_⟩
   · exact (rNW_W.symm.trans rN_NW.symm).trans (rNE_N.symm.trans rE_NE.symm)
   · exact rNE_N.symm.trans rE_NE.symm

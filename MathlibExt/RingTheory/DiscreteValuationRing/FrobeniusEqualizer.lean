@@ -136,6 +136,13 @@ private theorem approx {𝒪 : Type u} [CommRing 𝒪] {S : Type*} [CommRing S] 
 
 end UQA
 
+/-- Over a field `K` with decidable equality, if `1 < m`, then `z` belongs to the finset of roots
+of `X ^ m - X` iff `z ^ m = z`. -/
+private theorem mem_roots_toFinset_X_pow_sub_X {K : Type*} [Field K] [DecidableEq K] {m : ℕ}
+    (hm : 1 < m) (z : K) : z ∈ (X ^ m - X : K[X]).roots.toFinset ↔ z ^ m = z := by
+  rw [Multiset.mem_toFinset, mem_roots (X_pow_sub_X_ne_zero hm), IsRoot, eval_sub, eval_pow,
+    eval_X, sub_eq_zero]
+
 private theorem F3a_core
 
     {r : ℕ} [Fact r.Prime]
@@ -201,18 +208,8 @@ private theorem F3a_core
       ∃ a : 𝒪, y - algebraMap 𝒪 Onr a ∈ I := by
     intro y hy
     let f : (Onr ⧸ I)[X] := X ^ r - X
-    have hf0 : f ≠ 0 := by
-      intro h
-      have := congrArg Polynomial.natDegree h
-      rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt
-          (by rw [Polynomial.natDegree_X, Polynomial.natDegree_X_pow]; exact hrP.one_lt),
-        Polynomial.natDegree_X_pow, Polynomial.natDegree_zero] at this
-      exact hrP.ne_zero this
-    have hroot : ∀ z : Onr ⧸ I, z ^ r = z → z ∈ f.roots.toFinset := by
-      intro z hz
-      rw [Multiset.mem_toFinset, Polynomial.mem_roots hf0, Polynomial.IsRoot, Polynomial.eval_sub,
-        Polynomial.eval_pow,
-        Polynomial.eval_X, hz, sub_self]
+    have hroot : ∀ z : Onr ⧸ I, z ^ r = z → z ∈ f.roots.toFinset := fun z hz =>
+      (mem_roots_toFinset_X_pow_sub_X hrP.one_lt z).2 hz
     let T : Finset (Onr ⧸ I) := Finset.univ.image φ
     have hTcard : T.card = r := by rw [Finset.card_image_of_injective _ hφinj, Finset.card_univ,
       hcard𝒪]
@@ -223,9 +220,7 @@ private theorem F3a_core
       rw [← map_pow, ← hcard𝒪, FiniteField.pow_card]
     have hrcard : f.roots.toFinset.card ≤ r := by
       refine le_trans (Multiset.toFinset_card_le _) (le_trans (Polynomial.card_roots' f) ?_)
-      rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt
-          (by rw [Polynomial.natDegree_X, Polynomial.natDegree_X_pow]; exact hrP.one_lt),
-        Polynomial.natDegree_X_pow]
+      rw [Polynomial.natDegree_X_pow_sub_X hrP.one_lt]
     have hTeq : T = f.roots.toFinset := Finset.eq_of_subset_of_card_le hTsub (by rw [hTcard]; exact
       hrcard)
     have hzT : Ideal.Quotient.mk I y ∈ T := by
@@ -235,27 +230,34 @@ private theorem F3a_core
     refine ⟨a, ?_⟩
     rw [← Ideal.Quotient.eq, ← hφ, hu]
 
-  have hdivFr : ∀ (e : Onr ≃ₐ[𝒪] Onr) (y : Onr), e (π' * y) = π' * y → e y = y := by
-    intro e y h
-    rw [map_mul, hFrπ e] at h
-    exact mul_left_cancel₀ hπ'0 h
-
   haveI : IsPrecomplete (Ideal.span {π}) 𝒪 := hcomplete.toIsPrecomplete
   haveI : IsHausdorff (Ideal.span {algebraMap 𝒪 Onr π}) Onr := hOnr_complete.toIsHausdorff
+
+  -- If every `e`-fixed element is congruent mod `π'` to an `𝒪`-combination of the `e`-fixed
+  -- elements `g i`, then every `e`-fixed element is equal to such a combination.
+  have hfixed_span : ∀ (e : Onr ≃ₐ[𝒪] Onr) {n : ℕ} (g : Fin n → Onr), (∀ i, e (g i) = g i) →
+      (∀ v, e v = v → ∃ c : Fin n → 𝒪, v - ∑ i, algebraMap 𝒪 Onr (c i) * g i ∈ I) →
+      ∀ v, e v = v → ∃ a : Fin n → 𝒪, v = ∑ i, algebraMap 𝒪 Onr (a i) * g i := by
+    intro e n g hg hresidue
+    refine UQA.approx π {y | e y = y} g fun v hv => ?_
+    have hv : e v = v := hv
+    obtain ⟨c, hc⟩ := hresidue v hv
+    obtain ⟨v', hv'⟩ := Ideal.mem_span_singleton'.1 hc
+    refine ⟨c, v', ?_, by rw [← hπ', mul_comm, hv']; ring⟩
+    have h : e (π' * v') = π' * v' := by
+      rw [mul_comm, hv', map_sub, map_sum, hv]
+      simp [hg]
+    rw [map_mul, hFrπ e] at h
+    exact mul_left_cancel₀ hπ'0 h
 
   have hfix : ∀ x : Onr, Fr x = x ↔ ∃ a : 𝒪, x = algebraMap 𝒪 Onr a := by
     intro x
     constructor
     · intro hx
-      obtain ⟨a, ha⟩ := UQA.approx π {y : Onr | Fr y = y} (![1] : Fin 1 → Onr) (by
+      obtain ⟨a, ha⟩ := hfixed_span Fr (![1] : Fin 1 → Onr) (by simp) (by
         intro v hv
-        obtain ⟨a, ha⟩ := hres_fixed v (by rw [show Fr v = v from hv])
-        obtain ⟨v', hv'⟩ := Ideal.mem_span_singleton'.1 ha
-        refine ⟨![a], v', ?_, ?_⟩
-        · show Fr v' = v'
-          apply hdivFr Fr
-          rw [mul_comm, hv', map_sub, show Fr v = v from hv, Fr.commutes]
-        · simp [Fin.sum_univ_one, ← hπ']; rw [mul_comm, hv']; ring) x hx
+        obtain ⟨a, ha⟩ := hres_fixed v (by rw [hv])
+        exact ⟨![a], by simpa using ha⟩) x hx
       exact ⟨a 0, by simpa [Fin.sum_univ_one] using ha⟩
     · rintro ⟨a, rfl⟩; exact Fr.commutes a
 
@@ -297,11 +299,7 @@ private theorem F3a_core
 
   let f₂ : (Onr ⧸ I)[X] := X ^ (r ^ 2) - X
   have hr2 : 1 < r ^ 2 := lt_of_lt_of_le hrP.one_lt (Nat.le_self_pow two_ne_zero r)
-  have hf₂deg : f₂.natDegree = r ^ 2 := by
-    rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt
-        (by rw [Polynomial.natDegree_X, Polynomial.natDegree_X_pow]; exact hr2),
-      Polynomial.natDegree_X_pow]
-  have hf₂0 : f₂ ≠ 0 := by intro h; rw [h, Polynomial.natDegree_zero] at hf₂deg; omega
+  have hf₂deg : f₂.natDegree = r ^ 2 := Polynomial.natDegree_X_pow_sub_X hr2
   have hf₂sep : f₂.Separable := by
     rw [Polynomial.separable_def]
     have : derivative f₂ = -1 := by
@@ -311,11 +309,7 @@ private theorem F3a_core
         two_ne_zero, map_zero], zero_mul, zero_sub]
     rw [this]; exact (isCoprime_one_right (x := f₂)).neg_right
   let T₂ : Finset (Onr ⧸ I) := f₂.roots.toFinset
-  have memT₂ : ∀ z, z ∈ T₂ ↔ z ^ (r ^ 2) = z := by
-    intro z
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hf₂0, Polynomial.IsRoot, Polynomial.eval_sub,
-      Polynomial.eval_pow,
-      Polynomial.eval_X, sub_eq_zero]
+  have memT₂ : ∀ z, z ∈ T₂ ↔ z ^ (r ^ 2) = z := mem_roots_toFinset_X_pow_sub_X hr2
   have hT₂card : T₂.card = r ^ 2 := by
     rw [Multiset.toFinset_card_of_nodup (Polynomial.nodup_roots hf₂sep), ← (IsAlgClosed.splits
       f₂).natDegree_eq_card_roots, hf₂deg]
@@ -430,33 +424,21 @@ private theorem F3a_core
   have hO2res : ∀ v : Onr, v ∈ O2 → Ideal.Quotient.mk I v ∈ T₂ := by
     intro v hv
     rw [memT₂, ← hFrb2, hFrb', hFrb', (memO2 v).1 hv]
-  have hstepO2 : ∀ v ∈ (O2 : Set Onr), ∃ (c : Fin 2 → 𝒪) (v' : Onr), v' ∈ (O2 : Set Onr) ∧
-      v = (∑ i, algebraMap 𝒪 Onr (c i) * (![1, ζ] : Fin 2 → Onr) i) + algebraMap 𝒪 Onr π * v' := by
+  have hresO2 : ∀ v : Onr, Fr (Fr v) = v → ∃ c : Fin 2 → 𝒪,
+      v - ∑ i, algebraMap 𝒪 Onr (c i) * (![1, ζ] : Fin 2 → Onr) i ∈ I := by
     intro v hv
-    have hv' : v ∈ O2 := hv
-    have hvT := hO2res v hv'
+    have hvT := hO2res v ((memO2 v).2 hv)
     rw [← hS₂eq] at hvT
     obtain ⟨⟨u, w⟩, -, huw⟩ := Finset.mem_image.1 hvT
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective u
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective w
     have hd : v - (algebraMap 𝒪 Onr a + algebraMap 𝒪 Onr b * ζ) ∈ I := by
       rw [← Ideal.Quotient.eq, map_add, map_mul, hζres, ← hφ, ← hφ]; exact huw.symm
-    obtain ⟨v', hv''⟩ := Ideal.mem_span_singleton'.1 hd
-    have hmem : π' * v' ∈ O2 := by
-      rw [mul_comm, hv'']
-      exact O2.sub_mem hv' (O2.add_mem (O2.algebraMap_mem a) (O2.mul_mem (O2.algebraMap_mem b)
-        hζO2))
-    refine ⟨![a, b], v', ?_, ?_⟩
-    · show v' ∈ O2
-      rw [memO2] at hmem ⊢
-      have := hdivFr (Fr.trans Fr) v' (by simpa [AlgEquiv.trans_apply] using hmem)
-      simpa [AlgEquiv.trans_apply] using this
-    · simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, ←
-      hπ', mul_one]
-      linear_combination (-1 : Onr) * hv''
+    exact ⟨![a, b], by simpa [Fin.sum_univ_two] using hd⟩
   have hspan : ∀ v : Onr, v ∈ O2 → ∃ a b : 𝒪, v = algebraMap 𝒪 Onr a + algebraMap 𝒪 Onr b * ζ := by
     intro v hv
-    obtain ⟨c, hc⟩ := UQA.approx π (O2 : Set Onr) (![1, ζ] : Fin 2 → Onr) hstepO2 v hv
+    obtain ⟨c, hc⟩ := hfixed_span (Fr.trans Fr) (![1, ζ] : Fin 2 → Onr)
+      (by rw [Fin.forall_fin_two]; exact ⟨map_one _, (memO2 ζ).1 hζO2⟩) hresO2 v ((memO2 v).1 hv)
     refine ⟨c 0, c 1, ?_⟩
     simpa [Fin.sum_univ_two] using hc
 
@@ -632,20 +614,10 @@ private theorem eq_or_eq_of_mul_eq_zero {B : Type*} [CommRing B] [IsLocalRing B]
     (h : (b - a) * (b - a') = 0) (hu : IsUnit (a - a')) : b = a ∨ b = a' := by
   by_cases h1 : IsUnit (b - a)
   · right
-    have : b - a' = 0 := by
-      obtain ⟨u, hu'⟩ := h1
-      have := congrArg (fun x => (↑u⁻¹ : B) * x) h
-      simp only [mul_zero] at this
-      rwa [← mul_assoc, ← hu', Units.inv_mul, one_mul] at this
-    exact sub_eq_zero.mp this
+    exact sub_eq_zero.mp (h1.mul_right_eq_zero.mp h)
   · left
     by_cases h2 : IsUnit (b - a')
-    · have : b - a = 0 := by
-        obtain ⟨u, hu'⟩ := h2
-        have := congrArg (fun x => x * (↑u⁻¹ : B)) h
-        simp only [zero_mul] at this
-        rwa [mul_assoc, ← hu', Units.mul_inv, mul_one] at this
-      exact sub_eq_zero.mp this
+    · exact sub_eq_zero.mp (h2.mul_left_eq_zero.mp h)
     · exfalso
       have hm1 : b - a ∈ IsLocalRing.maximalIdeal B := (IsLocalRing.mem_maximalIdeal _).mpr h1
       have hm2 : b - a' ∈ IsLocalRing.maximalIdeal B := (IsLocalRing.mem_maximalIdeal _).mpr h2
@@ -695,13 +667,7 @@ public theorem algHom_eq_or_eq_comp_frobTwo_of_isLocalRing
     have h1 : (Fr₂ α - α) * (α + Fr₂ α - algebraMap 𝒪 _ s) = 0 := by
       have := sub_eq_zero.mpr hα'
       linear_combination hα' - hα
-    obtain ⟨u, hu⟩ := hunit
-    have := congrArg (fun x => ((↑u⁻¹ : (↥(AlgHom.equalizer ((Fr.trans Fr : Onr ≃ₐ[𝒪] Onr) : Onr
-      →ₐ[𝒪] Onr) (AlgHom.id 𝒪 Onr)) ⧸ Ideal.span {(algebraMap 𝒪 ↥(AlgHom.equalizer ((Fr.trans Fr :
-        Onr ≃ₐ[𝒪] Onr) : Onr →ₐ[𝒪] Onr) (AlgHom.id 𝒪 Onr)) π) ^ (n + 1)}))) * x) h1
-    simp only [mul_zero] at this
-    rw [← mul_assoc, ← hu, Units.inv_mul, one_mul] at this
-    exact sub_eq_zero.mp this
+    exact sub_eq_zero.mp (hunit.mul_right_eq_zero.mp h1)
   have hnorm : α * Fr₂ α = - algebraMap 𝒪 _ t := by
     have : Fr₂ α = algebraMap 𝒪 _ s - α := by rw [← htr]; ring
     rw [this]; linear_combination (-1 : (↥(AlgHom.equalizer ((Fr.trans Fr : Onr ≃ₐ[𝒪] Onr) : Onr

@@ -161,9 +161,6 @@ theorem alaeiDeriv_neg (hp : 1 < p) : RDeriv p < 0 := by
 theorem alaeiDeriv_ge (hp : 1 < p) : -(2 / (p ^ 2 - 1)) ≤ RDeriv p := by
   rw [RDeriv]; linarith [log_ratio_pos hp]
 
-theorem alaeiDensity_pos (hp : 1 < p) : 0 < alaeiDensity p :=
-  div_pos (neg_pos.2 (alaeiDeriv_neg hp)) (by linarith)
-
 theorem alaeiDensity_le (hp : 1 < p) : alaeiDensity p ≤ 2 / (p * (p ^ 2 - 1)) := by
   unfold alaeiDensity
   rw [div_le_div_iff₀ (by linarith) (mul_pos (by linarith) (sq_sub_one_pos hp))]

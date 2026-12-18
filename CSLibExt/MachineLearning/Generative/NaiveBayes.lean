@@ -156,11 +156,6 @@ theorem sum_posterior {x : ∀ i, V i} (hx : 0 < p.evidence x) : ∑ c, p.poster
   simp only [posterior, ← sum_div]
   exact div_self hx.ne'
 
-omit [∀ i, Fintype (V i)] in
-theorem posterior_le_posterior_iff {x : ∀ i, V i} (hx : 0 < p.evidence x) {c c' : C} :
-    p.posterior x c ≤ p.posterior x c' ↔ p.joint c x ≤ p.joint c' x :=
-  div_le_div_iff_of_pos_right hx
-
 omit [Fintype C] [∀ i, Fintype (V i)] in
 /-- For positive weights, the log joint is the log prior plus the per-feature log
 probabilities. -/
@@ -191,7 +186,7 @@ omit [∀ i, Fintype (V i)] in
 probability. -/
 theorem posterior_le_classify [Nonempty C] {x : ∀ i, V i} (hx : 0 < p.evidence x) (c : C) :
     p.posterior x c ≤ p.posterior x (p.classify x) :=
-  (posterior_le_posterior_iff hx).2 (joint_le_classify p x c)
+  (div_le_div_iff_of_pos_right hx).2 (joint_le_classify p x c)
 
 /-- **Classifier accuracy under a naive Bayes model.** Consider a naive Bayes model with a finite
 nonempty set of classes $C$, finitely many features $i \in \iota$ with finite value sets $V_i$, a
