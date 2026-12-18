@@ -48,13 +48,13 @@ private lemma log_pair {u v w : ℝ} (hu : 0 < u) (hv : 0 < v) (hw : 0 ≤ w) :
     log_div (by positivity) hv.ne',log_div pos.ne' (by norm_num)]
   nlinarith only [mul_nonneg (sub_nonneg.mpr h) pos.le]
 
-/-- **Binary Markov redundancy is exactly the redundancy of its independent flip sequence.**
+/-- **Minimax redundancy of the symmetric binary Markov chain with a fair start equals that of its
+i.i.d. flip sequence.**
 For a fair initial bit followed by $n$ transitions of common flip probability $p$, every
 uniform upper bound on expected log loss relative to the true law is achievable on paths
 if and only if it is achievable on $n$ independent Bernoulli flips. Use natural logarithms
-and strictly positive normalized coding distributions. A path code induces a flip code by
-summing over the starting bit; the reverse construction splits each flip-code mass evenly.
-The comparison is exact at every block length and includes deterministic transitions.
+and strictly positive normalized coding distributions. The comparison is exact at every block
+length and includes deterministic transitions.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part II, Exercise II.17(b), p. 270, asks for asymptotic minimax redundancy
@@ -71,6 +71,8 @@ public theorem markov_innovation_redundancy (n : ℕ) (r : ℝ) :
     (∃ u : B → ℝ, (∀ z, 0 < u z) ∧ (∑ z,u z) = 1 ∧
       ∀ p ∈ Icc (0:ℝ) 1, ∑ z, W p z*log (W p z/u z) ≤ r) := by
   classical
+  -- A path code induces a flip code by summing over the starting bit; the reverse construction
+  -- splits each flip-code mass evenly.
   intro B X W M
   let e := splitPath n
   have sumX (f : X → ℝ) : (∑ x,f x) = ∑ z : B, (f (e.symm (true,z))+f (e.symm (false,z))) := by
