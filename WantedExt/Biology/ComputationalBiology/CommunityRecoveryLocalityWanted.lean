@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.CommunityRecoveryLocality
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Domains.Biology.ComputationalBiology.CommunityRecoveryLocalityRingGraphWorstCaseErrorTendstoOne
 
 /-!
 # Information limits for community recovery from local measurements
@@ -57,21 +58,6 @@ namespace WantedExt.Biology.ComputationalBiology.CommunityRecoveryLocalityWanted
 open Filter Topology
 open Domains.Biology.ComputationalBiology.CommunityRecoveryLocality
 open scoped NNReal
-
-/-- **Converse of the information limit on rings.** Fix an error rate `θ` with `0 < θ < 1/2`,
-`ε > 0`, locality radii `r n` and sampling rates `λ n ≥ 0`. If eventually the expected sample
-size `m = λ |E(R_r)|` of the ring `ringGraph n (r n)` is less than `(1 - ε) m*`, with
-`m* = ringThreshold n θ = n log n / (2 (1 - e^{-KL(1/2 ‖ θ)}))`, then for every sequence of
-estimators `ψ n` the worst-case error probability `P_e(ψ n)` tends to `1`.
-
-Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
-arXiv:1602.03828, Theorem 1 (converse part), equation (6). -/
-theorem_wanted ringGraph_worstCaseError_tendsto_one {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
-    (hθ₁ : (θ : ℝ) < 1 / 2) {ε : ℝ} (hε : 0 < ε) (r : ℕ → ℕ) (lam : ℕ → ℝ≥0)
-    (hm : ∀ᶠ n in atTop, sampleSize (ringGraph n (r n)) (lam n) < (1 - ε) * ringThreshold n θ)
-    (ψ : ∀ n : ℕ, ((ringGraph n (r n)).edgeSet → SampleList Bool) → Fin n → Bool) :
-    Tendsto (fun n => worstCaseError (pairwiseLaw (ringGraph n (r n)) (lam n) θ) (ψ n))
-      atTop (𝓝 1)
 
 /-- **Achievability of the information limit on rings.** Fix an error rate `θ` with
 `0 < θ < 1/2`, `ε > 0`, `c > 0`, locality radii `r n` and sampling rates `λ n ≥ 0`. If eventually
