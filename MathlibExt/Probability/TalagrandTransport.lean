@@ -64,7 +64,7 @@ open scoped ENNReal
 open MathlibExt.Probability.GaussianLogSobolevWanted (lintegral_rpow_mul_le_stdGaussian)
 open MathlibExt.MeasureTheory.OptimalTransport.KantorovichWanted (IsCoupling)
 open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein (wasserstein transportCost
-  wasserstein_le_of_isCoupling wasserstein_triangle)
+  wasserstein_le_of_isCoupling wasserstein_triangle wasserstein_comm)
 
 namespace MathlibExt.Probability.TalagrandTransportWanted
 
@@ -436,6 +436,26 @@ private lemma tendsto_lintegral_edist_radialProj (ν : Measure E)
 
 end Approximation
 
+/-- Let `E` be a second-countable pseudo-emetric space whose measurable structure makes open
+sets measurable, let `ν` be a probability measure on `E` and let `f : E → E` be measurable.
+The graph coupling `x ↦ (x, f x)` gives
+`W₂(ν, f_* ν) ≤ (∫⁻ x, edist x (f x) ^ (2 : ℝ) ∂(ν : Measure E)) ^ (1 / 2 : ℝ)`. -/
+private lemma wasserstein_two_map_le {E : Type*} [PseudoEMetricSpace E] [MeasurableSpace E]
+    [OpensMeasurableSpace E] [SecondCountableTopology E] (ν : ProbabilityMeasure E) {f : E → E}
+    (hf : Measurable f) :
+    wasserstein 2 ν (ν.map f) ≤
+      (∫⁻ x, edist x (f x) ^ (2 : ℝ) ∂(ν : Measure E)) ^ (1 / 2 : ℝ) := by
+  have hd : Measurable fun x : E => (x, f x) := measurable_id.prodMk hf
+  have hcoup : IsCoupling ν (ν.map f) (ν.map fun x => (x, f x)) := by
+    refine ⟨?_, ?_⟩
+    · rw [ProbabilityMeasure.toMeasure_map]
+      exact ((Measure.fst_map_prodMk (μ := (ν : Measure E)) measurable_id hf).trans
+        Measure.map_id).symm
+    · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map]
+      exact (Measure.snd_map_prodMk (μ := (ν : Measure E)) measurable_id hf).symm
+  refine (wasserstein_le_of_isCoupling (by norm_num) hcoup).trans_eq ?_
+  rw [ProbabilityMeasure.toMeasure_map, lintegral_map (measurable_edist.pow_const _) hd]
+
 /-- **Talagrand's transport inequality for the Gaussian measure.** Let `γ` be the standard
 Gaussian measure on a finite-dimensional real inner product space `E`. For every probability
 measure `μ` on `E` with finite second moment, `W_2(μ, γ)² ≤ 2 H_γ(μ)`, where
@@ -466,37 +486,14 @@ theorem talagrand_stdGaussian {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     intro n
     have hR : (0 : ℝ) < n + 1 := by positivity
     have hPm := (continuous_radialProj (E := E) hR).measurable
-    have h1 : wasserstein 2 μ (μ.map (radialProj ((n : ℝ) + 1))) ≤ a n := by
-      have hd : Measurable fun x : E => (x, radialProj ((n : ℝ) + 1) x) :=
-        measurable_id.prodMk hPm
-      have hcoup : IsCoupling μ (μ.map (radialProj ((n : ℝ) + 1)))
-          (μ.map fun x => (x, radialProj ((n : ℝ) + 1) x)) := by
-        refine ⟨?_, ?_⟩
-        · rw [ProbabilityMeasure.toMeasure_map, Measure.map_map measurable_fst hd]
-          exact Measure.map_id.symm
-        · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map,
-            Measure.map_map measurable_snd hd]
-          rfl
-      refine (wasserstein_le_of_isCoupling (by norm_num) hcoup).trans_eq ?_
-      rw [ProbabilityMeasure.toMeasure_map, lintegral_map (measurable_edist.pow_const _) hd]
+    have h1 : wasserstein 2 μ (μ.map (radialProj ((n : ℝ) + 1))) ≤ a n :=
+      wasserstein_two_map_le μ hPm
     have h2 : wasserstein 2 (μ.map (radialProj ((n : ℝ) + 1)))
         (γ.map (radialProj ((n : ℝ) + 1))) ≤ B :=
       ENNReal.rpow_le_rpow (transportCost_map_radialProj_le hR μ hKL) (by norm_num)
     have h3 : wasserstein 2 (γ.map (radialProj ((n : ℝ) + 1))) γ ≤ b n := by
-      have hd : Measurable fun x : E => (radialProj ((n : ℝ) + 1) x, x) :=
-        hPm.prodMk measurable_id
-      have hcoup : IsCoupling (γ.map (radialProj ((n : ℝ) + 1))) γ
-          (γ.map fun x => (radialProj ((n : ℝ) + 1) x, x)) := by
-        refine ⟨?_, ?_⟩
-        · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map,
-            Measure.map_map measurable_fst hd]
-          rfl
-        · rw [ProbabilityMeasure.toMeasure_map, Measure.map_map measurable_snd hd]
-          exact Measure.map_id.symm
-      refine (wasserstein_le_of_isCoupling (by norm_num) hcoup).trans_eq ?_
-      rw [ProbabilityMeasure.toMeasure_map, lintegral_map (measurable_edist.pow_const _) hd]
-      simp_rw [edist_comm (radialProj _ _)]
-      rfl
+      rw [wasserstein_comm]
+      exact wasserstein_two_map_le γ hPm
     calc wasserstein 2 μ γ
         ≤ wasserstein 2 μ (μ.map (radialProj ((n : ℝ) + 1))) +
             wasserstein 2 (μ.map (radialProj ((n : ℝ) + 1))) γ :=

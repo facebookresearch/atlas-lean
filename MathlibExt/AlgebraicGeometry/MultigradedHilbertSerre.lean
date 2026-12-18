@@ -66,7 +66,7 @@ private theorem normal_representative {k : Type*} [Field k] {n r : ℕ}
 
 
 private theorem finrank_standard {k : Type*} [Field k] {n r : ℕ}
-    (w : Fin n → (Fin r →₀ ℕ)) [Fact (∀ i, w i ≠ 0)] (m : MonomialOrder (Fin n))
+    (w : Fin n → (Fin r →₀ ℕ)) (m : MonomialOrder (Fin n))
     (I : HomogeneousIdeal (weightedHomogeneousSubmodule k w)) (a : Fin r →₀ ℕ) :
     Module.finrank k (quotientPiece w I a) =
       Nat.card {d : Fin n →₀ ℕ | Finsupp.weight w d = a ∧

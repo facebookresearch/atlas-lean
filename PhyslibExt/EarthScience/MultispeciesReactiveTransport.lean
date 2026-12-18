@@ -65,6 +65,23 @@ open MeasureTheory intervalIntegral
 
 namespace EarthScience
 
+/-- For interval integrable `f i` between `a` and `b`, the `l`-weighted sum `x ↦ ∑ i, l i * f i x`
+is interval integrable between `a` and `b`. -/
+private lemma intervalIntegrable_weighted_sum {n : ℕ} (l : Fin n → ℝ) (f : Fin n → ℝ → ℝ)
+    (a b : ℝ) (hf : ∀ i, IntervalIntegrable (f i) MeasureTheory.volume a b) :
+    IntervalIntegrable (fun x => ∑ i, l i * f i x) MeasureTheory.volume a b := by
+  simpa only [Finset.sum_fn] using
+    IntervalIntegrable.sum Finset.univ (fun i _ => (hf i).const_mul (l i))
+
+/-- For interval integrable `f i` between `a` and `b`, the integral of the `l`-weighted sum is the
+`l`-weighted sum of the integrals: `∫ x in a..b, ∑ i, l i * f i x = ∑ i, l i * ∫ x in a..b, f i x`.
+-/
+private lemma integral_weighted_sum {n : ℕ} (l : Fin n → ℝ) (f : Fin n → ℝ → ℝ) (a b : ℝ)
+    (hf : ∀ i, IntervalIntegrable (f i) MeasureTheory.volume a b) :
+    (∫ x in a..b, ∑ i, l i * f i x) = ∑ i, l i * ∫ x in a..b, f i x := by
+  rw [intervalIntegral.integral_finsetSum (fun i _ => (hf i).const_mul (l i))]
+  exact Finset.sum_congr rfl (fun i _ => intervalIntegral.integral_const_mul (l i) (f i))
+
 /-- Multispecies reactive-transport conservation on a one-dimensional box
 `[a, b]`, at time `t`. Species concentrations are `c t x : Fin n → ℝ`,
 fluxes `J t x : Fin n → ℝ`, the stoichiometric matrix is
@@ -94,30 +111,12 @@ theorem multispecies_integrated (n m : ℕ) (c J : ℝ → ℝ → Fin n → ℝ
       HasDerivAt (fun x => J t x i) (deriv (fun x => J t x i) x) x) :
     (∫ x in a..b, ∑ i, l i * deriv (fun t => c t x i) t) =
       -((∑ i, l i * J t b i) - ∑ i, l i * J t a i) := by
-  have ht_wint : ∀ i, IntervalIntegrable (fun x => l i * deriv (fun t => c t x i) t)
-      MeasureTheory.volume a b :=
-    fun i => (ht_int i).const_mul (l i)
-  have hx_wint : ∀ i, IntervalIntegrable (fun x => l i * deriv (fun x => J t x i) x)
-      MeasureTheory.volume a b :=
-    fun i => (hx_int i).const_mul (l i)
   have hA_int : IntervalIntegrable (fun x => ∑ i, l i * deriv (fun t => c t x i) t)
-      MeasureTheory.volume a b := by
-    have h := IntervalIntegrable.sum Finset.univ (fun i _ => ht_wint i)
-    have heq : (∑ i : Fin n, fun x => l i * deriv (fun t => c t x i) t)
-        = (fun x => ∑ i, l i * deriv (fun t => c t x i) t) := by
-      funext x
-      simp only [Finset.sum_apply]
-    rw [heq] at h
-    exact h
+      MeasureTheory.volume a b :=
+    intervalIntegrable_weighted_sum l (fun i x => deriv (fun t => c t x i) t) a b ht_int
   have hB_int : IntervalIntegrable (fun x => ∑ i, l i * deriv (fun x => J t x i) x)
-      MeasureTheory.volume a b := by
-    have h := IntervalIntegrable.sum Finset.univ (fun i _ => hx_wint i)
-    have heq : (∑ i : Fin n, fun x => l i * deriv (fun x => J t x i) x)
-        = (fun x => ∑ i, l i * deriv (fun x => J t x i) x) := by
-      funext x
-      simp only [Finset.sum_apply]
-    rw [heq] at h
-    exact h
+      MeasureTheory.volume a b :=
+    intervalIntegrable_weighted_sum l (fun i x => deriv (fun x => J t x i) x) a b hx_int
   have hpoint : ∀ x ∈ Set.uIcc a b, (∑ i, l i * deriv (fun t => c t x i) t) +
       (∑ i, l i * deriv (fun x => J t x i) x)
       = ∑ i, l i * (∑ j, S i j * r (c t x) j) := by
@@ -143,18 +142,11 @@ theorem multispecies_integrated (n m : ℕ) (c J : ℝ → ℝ → Fin n → ℝ
       funext hCreac
     rw [hfun0]
     simp
-  have hflux_each : ∀ i, (∫ x in a..b, l i * deriv (fun x => J t x i) x)
-      = l i * (J t b i - J t a i) := by
-    intro i
-    rw [intervalIntegral.integral_const_mul]
-    congr 1
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-    · intro x hx
-      exact hx_deriv i x hx
-    · exact hx_int i
+  have hflux_each : ∀ i, (∫ x in a..b, deriv (fun x => J t x i) x) = J t b i - J t a i :=
+    fun i => intervalIntegral.integral_eq_sub_of_hasDerivAt (hx_deriv i) (hx_int i)
   have hB_eq : (∫ x in a..b, ∑ i, l i * deriv (fun x => J t x i) x)
       = (∑ i, l i * J t b i) - ∑ i, l i * J t a i := by
-    rw [intervalIntegral.integral_finsetSum (fun i _ => hx_wint i)]
+    rw [integral_weighted_sum l (fun i x => deriv (fun x => J t x i) x) a b hx_int]
     simp_rw [hflux_each]
     simp_rw [mul_sub]
     rw [Finset.sum_sub_distrib]
@@ -194,39 +186,18 @@ theorem multispecies_mass_balance (n m : ℕ)
       MeasureTheory.volume a b) :
     HasDerivAt (fun t => ∫ x in a..b, ∑ i, l i * c t x i)
       (-((∑ i, l i * J t b i) - ∑ i, l i * J t a i)) t := by
-  have ht_wint : ∀ i, IntervalIntegrable (fun x => l i * deriv (fun t => c t x i) t)
-      MeasureTheory.volume a b :=
-    fun i => (ht_int i).const_mul (l i)
   have hfun_eq : ∀ t', (∫ x in a..b, ∑ i, l i * c t' x i)
-      = ∑ i, l i * (∫ x in a..b, c t' x i) := by
-    intro t'
-    have hcw : ∀ i, IntervalIntegrable (fun x => l i * c t' x i)
-        MeasureTheory.volume a b :=
-      fun i => (hc_all t' i).const_mul (l i)
-    rw [intervalIntegral.integral_finsetSum (fun i _ => hcw i)]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [intervalIntegral.integral_const_mul]
+      = ∑ i, l i * (∫ x in a..b, c t' x i) :=
+    fun t' => integral_weighted_sum l (fun i x => c t' x i) a b (hc_all t')
   have hderiv_each : ∀ i, HasDerivAt (fun t' => l i * (∫ x in a..b, c t' x i))
       (l i * (∫ x in a..b, deriv (fun t => c t x i) t)) t :=
     fun i => (hswap i).const_mul (l i)
   have hderiv_sum : HasDerivAt (fun t' => ∑ i, l i * (∫ x in a..b, c t' x i))
-      (∑ i, l i * (∫ x in a..b, deriv (fun t => c t x i) t)) t := by
-    have h : HasDerivAt (∑ i ∈ Finset.univ, fun t' => l i * (∫ x in a..b, c t' x i))
-        (∑ i ∈ Finset.univ, l i * (∫ x in a..b, deriv (fun t => c t x i) t)) t :=
-      HasDerivAt.sum (fun i _ => hderiv_each i)
-    have heq_fun : (∑ i : Fin n, fun t' => l i * (∫ x in a..b, c t' x i))
-        = (fun t' => ∑ i, l i * (∫ x in a..b, c t' x i)) := by
-      funext t'
-      simp only [Finset.sum_apply]
-    rw [heq_fun] at h
-    exact h
+      (∑ i, l i * (∫ x in a..b, deriv (fun t => c t x i) t)) t :=
+    HasDerivAt.fun_sum (fun i _ => hderiv_each i)
   have hderiv_val : (∑ i, l i * (∫ x in a..b, deriv (fun t => c t x i) t))
-      = (∫ x in a..b, ∑ i, l i * deriv (fun t => c t x i) t) := by
-    rw [intervalIntegral.integral_finsetSum (fun i _ => ht_wint i)]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [intervalIntegral.integral_const_mul]
+      = (∫ x in a..b, ∑ i, l i * deriv (fun t => c t x i) t) :=
+    (integral_weighted_sum l (fun i x => deriv (fun t => c t x i) t) a b ht_int).symm
   have hint_eq : (∫ x in a..b, ∑ i, l i * deriv (fun t => c t x i) t)
       = -((∑ i, l i * J t b i) - ∑ i, l i * J t a i) :=
     multispecies_integrated n m c J S r l a b t hpde hcons ht_int hx_int hx_deriv

@@ -382,15 +382,22 @@ public theorem itinerary (t : ℕ) : trace o s t = List.ofFn (fun i : Fin t => a
 
 private abbrev leads (r : State G) (v w : V) := ∃ j : ℕ, (G.tgt ∘ r.rotor)^[j] v = w
 omit [Fintype E] in
-private lemma reroute (v : V) (h : leads s v s.chip) : leads (step o s) v (step o s).chip := by
+private lemma to_old (v : V) (h : leads s v s.chip) : leads (step o s) v s.chip := by
   obtain ⟨j, h⟩ := h; induction j generalizing v with
-  | zero => change v = s.chip at h; subst v; exact ⟨1, by simp [step]⟩
+  | zero => exact ⟨0, h⟩
   | succ j ih =>
     by_cases eq : v = s.chip
-    · subst v; exact ⟨1, by simp [step]⟩
+    · exact ⟨0, eq⟩
     · obtain ⟨k, hk⟩ := ih (G.tgt (s.rotor v)) h; refine ⟨k + 1, ?_⟩
       rw [iterate_succ_apply]; change _^[k] (G.tgt (update s.rotor s.chip _ v)) = _
       rw [update_of_ne eq]; exact hk
+omit [Fintype E] in
+private lemma new_at : G.tgt ((step o s).rotor s.chip) = (step o s).chip := by simp [step]
+omit [Fintype E] in
+private lemma reroute (v : V) (h : leads s v s.chip) : leads (step o s) v (step o s).chip := by
+  obtain ⟨k, hk⟩ := to_old o s v h
+  refine ⟨k + 1, ?_⟩
+  rw [iterate_succ_apply', hk]; exact new_at o s
 
 omit [Fintype E] in
 /-- **Routing preserves the unicycle condition.** After advancing one rotor the chip still
@@ -481,21 +488,9 @@ public theorem round_iff [DecidableEq E] (bal : Balanced G) :
 
 /-! ## Recurrent states on a finite directed graph -/
 omit [Fintype E] in
-private lemma to_old (v : V) (h : leads s v s.chip) : leads (step o s) v s.chip := by
-  obtain ⟨j, h⟩ := h; induction j generalizing v with
-  | zero => exact ⟨0, h⟩
-  | succ j ih =>
-    by_cases eq : v = s.chip
-    · exact ⟨0, eq⟩
-    · obtain ⟨k, hk⟩ := ih (G.tgt (s.rotor v)) h; refine ⟨k + 1, ?_⟩
-      rw [iterate_succ_apply]; change _^[k] (G.tgt (update s.rotor s.chip _ v)) = _
-      rw [update_of_ne eq]; exact hk
-omit [Fintype E] in
 private lemma prev_cycle (uni : Unicycle s) : s.chip ∈ periodicPts (G.tgt ∘ (step o s).rotor) := by
   obtain ⟨j, h⟩ := to_old o s (step o s).chip (uni _); refine ⟨j + 1, Nat.succ_pos _, ?_⟩
   change _^[j] (G.tgt ((step o s).rotor s.chip)) = s.chip; simpa [step] using h
-omit [Fintype E] in
-private lemma new_at : G.tgt ((step o s).rotor s.chip) = (step o s).chip := by simp [step]
 omit [Fintype E] in
 private lemma inject_unicycles : Set.InjOn (step o) {s : State G | Unicycle s} := by
   intro s hs t ht eq

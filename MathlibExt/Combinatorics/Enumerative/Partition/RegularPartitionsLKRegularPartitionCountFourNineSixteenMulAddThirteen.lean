@@ -509,6 +509,25 @@ private lemma twice_coreQuotient : 2 * (coreQuotient : S) = 2 * (quotientB : S) 
   linear_combination 𝔉 3 * 𝔉 2 * twice_euler_square 3 (by decide) -
     𝔉 3 * 𝔉 6 * twice_euler_square 1 (by decide)
 
+/-- Clearing a common unit denominator from the mod-four reduction of
+`f1_mul_f3_two_dissection`: for units `x`, `y`, `z`, `D`, if `x * D` is its left-hand Euler
+product and `y * D`, `z * D` are the two products on its right-hand side, then
+`x = y - X * z` in `S`. -/
+private lemma eq_sub_of_two_dissection_mul {x y z D : Sˣ}
+    (hx : x * D = eulerUnit 1 * eulerUnit 3 * eulerUnit 2 * eulerUnit 4 ^ 2 *
+      eulerUnit 6 * eulerUnit 8 ^ 2 * eulerUnit 12 ^ 2 * eulerUnit 24 ^ 2)
+    (hy : y * D = eulerUnit 2 ^ 2 * eulerUnit 8 ^ 4 * eulerUnit 12 ^ 6)
+    (hz : z * D = eulerUnit 4 ^ 6 * eulerUnit 6 ^ 2 * eulerUnit 24 ^ 4) :
+    (x : S) = (y : S) - X * (z : S) := by
+  apply D.isUnit.mul_right_cancel
+  rw [sub_mul, mul_assoc X, ← Units.val_mul, ← Units.val_mul, ← Units.val_mul, hx, hy, hz]
+  have h := congrArg red f1_mul_f3_two_dissection
+  simp only [map_mul, map_pow, map_sub, map_X] at h
+  simpa only [Units.val_mul, Units.val_pow_eq_pow_val, mul_assoc,
+    coe_eulerUnit 1 (by decide), coe_eulerUnit 2 (by decide), coe_eulerUnit 3 (by decide),
+    coe_eulerUnit 4 (by decide), coe_eulerUnit 6 (by decide), coe_eulerUnit 8 (by decide),
+    coe_eulerUnit 12 (by decide), coe_eulerUnit 24 (by decide)] using h
+
 private lemma quotientB_dissection :
     (quotientB : S) = 𝔉 4 ^ 2 - X * expand 2 two_ne_zero ((coreQuotient : S) ^ 2) := by
   let D := eulerUnit 2 ^ 2 * eulerUnit 4 ^ 2 * eulerUnit 8 ^ 2 *
@@ -542,20 +561,8 @@ private lemma quotientB_dissection :
     apply Additive.ofMul.injective
     simp only [ofMul_mul, ofMul_div, ofMul_pow]
     abel
-  apply D.isUnit.mul_right_cancel
-  have hb' := congrArg Units.val hb
-  have he' := congrArg Units.val he
-  have ho' := congrArg Units.val ho
-  simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.coe_map,
-    coe_eulerUnit 1 (by decide), coe_eulerUnit 2 (by decide), coe_eulerUnit 3 (by decide),
-    coe_eulerUnit 4 (by decide), coe_eulerUnit 6 (by decide), coe_eulerUnit 8 (by decide),
-    coe_eulerUnit 12 (by decide), coe_eulerUnit 24 (by decide)] at hb' he' ho'
-  have h := congrArg red f1_mul_f3_two_dissection
-  simp only [map_mul, map_pow, map_sub, map_X] at h
-  change expand 2 two_ne_zero ((coreQuotient : S) ^ 2) * (D : S) =
-    𝔉 4 ^ 6 * 𝔉 6 ^ 2 * 𝔉 24 ^ 4 at ho'
-  rw [sub_mul, mul_assoc X, hb', he', ho']
-  simpa only [mul_assoc] using h
+  simpa only [Units.val_pow_eq_pow_val, coe_eulerUnit 4 (by decide), Units.coe_map,
+    MonoidHom.coe_ofClass] using eq_sub_of_two_dissection_mul hb he ho
 
 private noncomputable def quotientEvenA : Sˣ :=
   eulerUnit 4 ^ 2 * eulerUnit 6 ^ 3 /
@@ -606,22 +613,7 @@ private lemma quotientA_dissection :
     apply Additive.ofMul.injective
     simp only [ofMul_mul, ofMul_div, ofMul_pow]
     abel
-  apply D.isUnit.mul_right_cancel
-  have ha' := congrArg Units.val ha
-  have he' := congrArg Units.val he
-  have ho' := congrArg Units.val ho
-  simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.coe_map,
-    coe_eulerUnit 1 (by decide), coe_eulerUnit 2 (by decide), coe_eulerUnit 3 (by decide),
-    coe_eulerUnit 4 (by decide), coe_eulerUnit 6 (by decide), coe_eulerUnit 8 (by decide),
-    coe_eulerUnit 12 (by decide), coe_eulerUnit 24 (by decide)] at ha' he' ho'
-  change expand 2 two_ne_zero (quotientEvenA : S) * (D : S) =
-    𝔉 2 ^ 2 * 𝔉 8 ^ 4 * 𝔉 12 ^ 6 at he'
-  change expand 2 two_ne_zero (quotientB : S) * (D : S) =
-    𝔉 4 ^ 6 * 𝔉 6 ^ 2 * 𝔉 24 ^ 4 at ho'
-  have h := congrArg red f1_mul_f3_two_dissection
-  simp only [map_mul, map_pow, map_sub, map_X] at h
-  rw [sub_mul, mul_assoc X, ha', he', ho']
-  simpa only [mul_assoc] using h
+  simpa only [Units.coe_map, MonoidHom.coe_ofClass] using eq_sub_of_two_dissection_mul ha he ho
 
 private lemma euler_four_expand : 𝔉 4 = expand 4 (by decide) (𝔉 1) := by
   have h := congrArg Units.val (expand_eulerUnit 4 1 (by decide) (by decide))

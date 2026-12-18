@@ -78,6 +78,31 @@ lemma PeriodicGraph.wiredBufferedRootBoundary_diag_antitone
         P.wiredBufferedMeasure_step_cylinder (le_refl n) hp hp1 hq
           (P.bufferedRootBoundaryEvent_isIncreasing n)
 
+/-- Sandwich for a diagonal sequence: let `g m k ≥ 0` be such that `m ↦ g m k` is antitone on
+`m ≥ k` and tends to `b k`, and `k ↦ g m k` is antitone for every `m`. If `b k → t`, then the
+diagonal `g n n` also tends to `t`. -/
+private lemma tendsto_diag_of_antitone_sandwich (g : ℕ → ℕ → ℝ) (b : ℕ → ℝ) {t : ℝ}
+    (hg0 : ∀ m k, 0 ≤ g m k) (hstep : ∀ k m, k ≤ m → g (m + 1) k ≤ g m k)
+    (hcyl : ∀ m k k', k ≤ k' → g m k' ≤ g m k)
+    (hlim : ∀ k, Tendsto (fun m => g m k) atTop (nhds (b k)))
+    (hb : Tendsto b atTop (nhds t)) :
+    Tendsto (fun n => g n n) atTop (nhds t) := by
+  have hanti : Antitone (fun n => g n n) := antitone_nat_of_succ_le fun n =>
+    (hcyl (n + 1) n (n + 1) n.le_succ).trans (hstep n n le_rfl)
+  have hbdd : BddBelow (Set.range fun n => g n n) :=
+    ⟨0, by rintro x ⟨n, rfl⟩; exact hg0 n n⟩
+  let L := ⨅ n, g n n
+  have halim : Tendsto (fun n => g n n) atTop (nhds L) := tendsto_atTop_ciInf hanti hbdd
+  have hLb : ∀ k, L ≤ b k := fun k =>
+    ge_of_tendsto (hlim k) ((eventually_ge_atTop k).mono fun n hkn =>
+      (ciInf_le hbdd n).trans (hcyl n k n hkn))
+  have hbg : ∀ k, b k ≤ g k k := fun k =>
+    le_of_tendsto (hlim k) ((eventually_ge_atTop k).mono fun m hkm =>
+      antitoneOn_nat_Ici_of_succ_le (f := fun m => g m k) (hstep k) (le_refl k) hkm hkm)
+  rw [le_antisymm (ge_of_tendsto hb (Eventually.of_forall hLb))
+    (le_of_tendsto_of_tendsto' hb halim hbg)] at halim
+  exact halim
+
 /-- For `0 < p < 1` and `q ≥ 1`, the wired probability on the buffered box of radius `n` that the
 root reaches its boundary converges to the wired percolation probability `θ(p, q)`. -/
 lemma PeriodicGraph.wiredBufferedRootBoundary_diag_tendsto
@@ -96,57 +121,14 @@ lemma PeriodicGraph.wiredBufferedRootBoundary_diag_tendsto
     (P.wiredBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) :
       Measure (ConfigSpace (Sym2 V)))
   let C := fun n => P.bufferedCylinder n (P.bufferedRootBoundaryEvent n)
-  let a := fun n => (mu n).real (C n)
-  let b := fun n => nu.real (C n)
-  have hanti : Antitone a := by
-    simpa only [a, mu, C] using
-      P.wiredBufferedRootBoundary_diag_antitone hp hp1 hq
-  have habove : BddBelow (Set.range a) :=
-    ⟨0, by rintro x ⟨n, rfl⟩; exact measureReal_nonneg⟩
-  let L := iInf a
-  have halim : Tendsto a atTop (nhds L) := by
-    dsimp only [L]
-    exact tendsto_atTop_ciInf hanti habove
-  have hblim : Tendsto b atTop
-      (nhds (P.wiredPercolationProbability p q)) := by
-    simpa only [b, nu, C] using
-      P.bufferedRootBoundaryCylinder_real_tendsto hp hp1
-        (zero_lt_one.trans_le hq)
-  have hLle : L <= P.wiredPercolationProbability p q := by
-    have hLbk : forall k, L <= b k := by
-      intro k
-      have hfixed := P.wiredBufferedMeasure_tendsto_cylinder k hp hp1 hq
-        (P.bufferedRootBoundaryEvent_isIncreasing k)
-      have hdiagShift := halim.comp (tendsto_add_atTop_nat k)
-      have hfixedShift := hfixed.comp (tendsto_add_atTop_nat k)
-      apply le_of_tendsto_of_tendsto' hdiagShift
-        (by simpa only [b, nu, C, mu] using hfixedShift)
-      intro n
-      exact measureReal_mono
-        (P.bufferedRootBoundaryCylinder_antitone (Nat.le_add_left k n))
-        (measure_ne_top _ _)
-    exact ge_of_tendsto hblim (Filter.Eventually.of_forall hLbk)
-  have hthetaLe : P.wiredPercolationProbability p q <= L := by
-    have hbk : forall k, b k <= a k := by
-      intro k
-      have hfixed := P.wiredBufferedMeasure_tendsto_cylinder k hp hp1 hq
-        (P.bufferedRootBoundaryEvent_isIncreasing k)
-      have hfixed' : Tendsto
-          (fun m => (mu m).real (C k)) atTop (nhds (b k)) := by
-        simpa only [mu, C, b, nu] using hfixed
-      apply le_of_tendsto hfixed'
-      filter_upwards [eventually_ge_atTop k] with m hkm
-      obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkm
-      have hfixedAnti : Antitone (fun j => (mu (k + j)).real (C k)) := by
-        apply antitone_nat_of_succ_le
-        intro i
-        simpa only [mu, C, Nat.add_assoc] using
-          P.wiredBufferedMeasure_step_cylinder (Nat.le_add_right k i)
-            hp hp1 hq (P.bufferedRootBoundaryEvent_isIncreasing k)
-      simpa only [a, C, mu, Nat.add_zero] using hfixedAnti (Nat.zero_le j)
-    exact le_of_tendsto_of_tendsto' hblim halim hbk
-  rw [le_antisymm hLle hthetaLe] at halim
-  exact halim
+  exact tendsto_diag_of_antitone_sandwich (fun m k => (mu m).real (C k))
+    (fun k => nu.real (C k)) (fun _ _ => measureReal_nonneg)
+    (fun k _ hkm => P.wiredBufferedMeasure_step_cylinder hkm hp hp1 hq
+      (P.bufferedRootBoundaryEvent_isIncreasing k))
+    (fun _ _ _ hkk' => measureReal_mono (P.bufferedRootBoundaryCylinder_antitone hkk'))
+    (fun k => P.wiredBufferedMeasure_tendsto_cylinder k hp hp1 hq
+      (P.bufferedRootBoundaryEvent_isIncreasing k))
+    (P.bufferedRootBoundaryCylinder_real_tendsto hp hp1 (zero_lt_one.trans_le hq))
 
 /-! ## B. Set-to-boundary connections -/
 
@@ -174,27 +156,7 @@ lemma PeriodicGraph.wiredBufferedSetBoundary_diag_tendsto
     (P.wiredBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) :
       Measure (ConfigSpace (Sym2 V)))
   let C := fun n => P.bufferedCylinder n (P.bufferedSetBoundaryEvent S n)
-  let a := fun n => (mu (N + n)).real (C (N + n))
   let b := fun n => nu.real (C (N + n))
-  have hanti : Antitone a := by
-    apply antitone_nat_of_succ_le
-    intro n
-    calc
-      (mu (N + (n + 1))).real (C (N + (n + 1))) ≤
-          (mu (N + (n + 1))).real (C (N + n)) :=
-        measureReal_mono
-          (P.bufferedSetBoundaryCylinder_antitone_from S N hS
-            (Nat.le_succ n))
-      _ ≤ (mu (N + n)).real (C (N + n)) := by
-        simpa only [mu, C, Nat.add_assoc] using
-          P.wiredBufferedMeasure_step_cylinder (le_refl (N + n))
-            hp hp1 hq (P.bufferedSetBoundaryEvent_isIncreasing S (N + n))
-  have habove : BddBelow (Set.range a) :=
-    ⟨0, by rintro x ⟨n, rfl⟩; exact measureReal_nonneg⟩
-  let L := iInf a
-  have halim : Tendsto a atTop (nhds L) := by
-    dsimp only [L]
-    exact tendsto_atTop_ciInf hanti habove
   have hblim : Tendsto b atTop (nhds (nu.real (P.setHitsInfinite S))) := by
     have htend := tendsto_measure_iInter_atTop
       (μ := nu)
@@ -206,46 +168,17 @@ lemma PeriodicGraph.wiredBufferedSetBoundary_diag_tendsto
     have hreal :=
       (ENNReal.tendsto_toReal (measure_ne_top nu (P.setHitsInfinite S))).comp htend
     exact hreal
-  have hLle : L ≤ nu.real (P.setHitsInfinite S) := by
-    have hLbk : ∀ k, L ≤ b k := by
-      intro k
-      have hfixed := P.wiredBufferedMeasure_tendsto_cylinder (N + k)
-        hp hp1 hq (P.bufferedSetBoundaryEvent_isIncreasing S (N + k))
-      have hdiagShift := halim.comp (tendsto_add_atTop_nat k)
-      have hfixedShift := hfixed.comp (tendsto_add_atTop_nat (N + k))
-      apply le_of_tendsto_of_tendsto' hdiagShift
-        (by simpa only [b, nu, C, mu, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using hfixedShift)
-      intro n
-      have hm := measureReal_mono
-        (P.bufferedSetBoundaryCylinder_antitone_from S N hS
-          (Nat.le_add_left k n)) (measure_ne_top (mu (N + (n + k))) _)
-      rw [Nat.add_comm n k] at hm
-      simpa only [a, mu, C, Function.comp_apply, Nat.add_assoc,
-        Nat.add_comm, Nat.add_left_comm] using hm
-    exact ge_of_tendsto hblim (Filter.Eventually.of_forall hLbk)
-  have hnuLe : nu.real (P.setHitsInfinite S) ≤ L := by
-    have hbk : ∀ k, b k ≤ a k := by
-      intro k
-      have hfixed := P.wiredBufferedMeasure_tendsto_cylinder (N + k)
-        hp hp1 hq (P.bufferedSetBoundaryEvent_isIncreasing S (N + k))
-      have hfixed' : Tendsto
-          (fun m => (mu m).real (C (N + k))) atTop (nhds (b k)) := by
-        simpa only [mu, C, b, nu] using hfixed
-      apply le_of_tendsto hfixed'
-      filter_upwards [eventually_ge_atTop (N + k)] with m hkm
-      obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkm
-      have hfixedAnti : Antitone
-          (fun j => (mu ((N + k) + j)).real (C (N + k))) := by
-        apply antitone_nat_of_succ_le
-        intro i
-        simpa only [mu, C, Nat.add_assoc] using
-          P.wiredBufferedMeasure_step_cylinder
-            (Nat.le_add_right (N + k) i) hp hp1 hq
-            (P.bufferedSetBoundaryEvent_isIncreasing S (N + k))
-      simpa only [a, C, mu, Nat.add_zero] using hfixedAnti (Nat.zero_le j)
-    exact le_of_tendsto_of_tendsto' hblim halim hbk
-  rw [le_antisymm hLle hnuLe] at halim
-  exact halim
+  exact tendsto_diag_of_antitone_sandwich (fun m k => (mu (N + m)).real (C (N + k))) b
+    (fun _ _ => measureReal_nonneg)
+    (fun k m hkm => by
+      simpa only [mu, C, Nat.add_assoc] using
+        P.wiredBufferedMeasure_step_cylinder (Nat.add_le_add_left hkm N) hp hp1 hq
+          (P.bufferedSetBoundaryEvent_isIncreasing S (N + k)))
+    (fun _ _ _ hkk' =>
+      measureReal_mono (P.bufferedSetBoundaryCylinder_antitone_from S N hS hkk'))
+    (fun k => (P.wiredBufferedMeasure_tendsto_cylinder (N + k) hp hp1 hq
+      (P.bufferedSetBoundaryEvent_isIncreasing S (N + k))).comp
+        (tendsto_atTop_mono (fun m => Nat.le_add_left m N) tendsto_id))
+    hblim
 
 end StatMech.FK.PeriodicPlanar

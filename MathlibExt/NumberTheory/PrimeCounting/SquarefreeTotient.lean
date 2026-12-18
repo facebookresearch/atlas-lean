@@ -60,32 +60,33 @@ private theorem harmonicLowerApprox_mono : Monotone harmonicLowerApprox := by
   rw [show (n : ℝ) + 1 + 1 = (n : ℝ) + 2 by ring]
   linarith
 
+/-- If `c n → 0`, then `harmonic (n + 1) - log (n + 1) - c n` tends to the
+Euler–Mascheroni constant. -/
+private theorem tendsto_harmonic_succ_sub_log_sub {c : ℕ → ℝ}
+    (hc : Filter.Tendsto c Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun n : ℕ ↦ (harmonic (n + 1) : ℝ) - Real.log (n + 1) - c n)
+      Filter.atTop (nhds Real.eulerMascheroniConstant) := by
+  have hmain := Real.tendsto_harmonic_sub_log.comp (Filter.tendsto_add_atTop_nat 1)
+  convert hmain.sub hc using 1
+  · funext n
+    simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
+  · simp
+
 private theorem tendsto_harmonicLowerApprox :
     Filter.Tendsto harmonicLowerApprox Filter.atTop
       (nhds Real.eulerMascheroniConstant) := by
-  have hmain := Real.tendsto_harmonic_sub_log.comp (Filter.tendsto_add_atTop_nat 1)
   have hinv : Filter.Tendsto (fun n : ℕ ↦ (1 / (2 * (n + 1 : ℝ)) : ℝ))
       Filter.atTop (nhds 0) := by
     simpa [one_div, mul_inv, mul_comm] using
       (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (1 / 2 : ℝ))
-  change Filter.Tendsto (fun n : ℕ ↦
-    (harmonic (n + 1) : ℝ) - Real.log (n + 1) - 1 / (2 * (n + 1 : ℝ)))
-      Filter.atTop (nhds Real.eulerMascheroniConstant)
-  convert hmain.sub hinv using 1
-  · funext n
-    simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
-  · simp
+  exact tendsto_harmonic_succ_sub_log_sub hinv
 
 private theorem harmonic_le_log_add_gamma_add_half (n : ℕ) (hn : 0 < n) :
     (harmonic n : ℝ) ≤ Real.log n + Real.eulerMascheroniConstant + 1 / (2 * n) := by
   have hle : harmonicLowerApprox (n - 1) ≤ Real.eulerMascheroniConstant :=
     harmonicLowerApprox_mono.ge_of_tendsto tendsto_harmonicLowerApprox (n - 1)
   dsimp only [harmonicLowerApprox] at hle
-  have hnEq : n - 1 + 1 = n := Nat.sub_add_cancel hn
-  rw [hnEq] at hle
-  have hnEqR := congrArg (fun k : ℕ ↦ (k : ℝ)) hnEq
-  norm_num at hnEqR
-  rw [hnEqR] at hle
+  rw [Nat.sub_add_cancel hn, Nat.cast_pred hn, sub_add_cancel] at hle
   linarith
 
 private noncomputable def harmonicLowerError (n : ℕ) : ℝ :=
@@ -128,7 +129,6 @@ private theorem harmonicLowerError_antitone : Antitone harmonicLowerError := by
 private theorem tendsto_harmonicLowerError :
     Filter.Tendsto harmonicLowerError Filter.atTop
       (nhds Real.eulerMascheroniConstant) := by
-  have hmain := Real.tendsto_harmonic_sub_log.comp (Filter.tendsto_add_atTop_nat 1)
   have hinv : Filter.Tendsto
       (fun n : ℕ ↦ (1 / (2 * (n + 1 : ℝ) + 1) : ℝ)) Filter.atTop (nhds 0) := by
     apply squeeze_zero (g := fun n : ℕ ↦ (1 / (n + 1 : ℝ)))
@@ -140,13 +140,7 @@ private theorem tendsto_harmonicLowerError :
       have hn : (0 : ℝ) ≤ n := by positivity
       nlinarith
     · exact tendsto_one_div_add_atTop_nhds_zero_nat
-  change Filter.Tendsto (fun n : ℕ ↦
-    (harmonic (n + 1) : ℝ) - Real.log (n + 1) - 1 / (2 * (n + 1 : ℝ) + 1))
-      Filter.atTop (nhds Real.eulerMascheroniConstant)
-  convert hmain.sub hinv using 1
-  · funext n
-    simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
-  · simp
+  exact tendsto_harmonic_succ_sub_log_sub hinv
 
 private theorem harmonic_ge_log_add_gamma_add_lower (n : ℕ) (hn : 0 < n) :
     Real.log n + Real.eulerMascheroniConstant + 1 / (2 * (n : ℝ) + 1) ≤
@@ -154,9 +148,7 @@ private theorem harmonic_ge_log_add_gamma_add_lower (n : ℕ) (hn : 0 < n) :
   have hle : Real.eulerMascheroniConstant ≤ harmonicLowerError (n - 1) :=
     harmonicLowerError_antitone.le_of_tendsto tendsto_harmonicLowerError (n - 1)
   dsimp only [harmonicLowerError] at hle
-  have hnEq : n - 1 + 1 = n := Nat.sub_add_cancel hn
-  have hnCast : ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) := by exact_mod_cast hnEq
-  rw [hnEq, hnCast] at hle
+  rw [Nat.sub_add_cancel hn, Nat.cast_pred hn, sub_add_cancel] at hle
   linarith
 
 private theorem harmonic_sub_lower (a b k : ℕ) (ha : 0 < a) (hk : 0 < k)
@@ -661,49 +653,44 @@ private theorem btHarmonicCombination_sub_gt_half (z : ℕ) (hz : 100 ≤ z) :
   have hWT := harmonic_sub_upper_two T W (by omega) (by omega) hTW₂
   have hBAcorr : (-21 / 4000 : ℝ) ≤
       (1 / 2 : ℝ) * (1 / (2 * (B : ℝ) + 1) - 1 / (2 * (A : ℝ))) := by
-    have hinv : 1 / (4 * (A : ℝ) + 3) ≤ 1 / (2 * (B : ℝ) + 1) := by
-      apply one_div_le_one_div_of_le (by positivity)
-      exact_mod_cast (show 2 * B + 1 ≤ 4 * A + 3 by omega)
     calc
       (-21 / 4000 : ℝ) ≤
           (1 / 2 : ℝ) * (1 / (4 * A + 3) - 1 / (2 * A)) := by
         field_simp
         nlinarith [show (25 : ℝ) ≤ A by exact_mod_cast hA]
-      _ ≤ _ := by gcongr
+      _ ≤ _ := by
+        gcongr _ * (1 / ?_ - _)
+        exact_mod_cast (show 2 * B + 1 ≤ 4 * A + 3 by omega)
   have hDCcorr : (-21 / 4000 : ℝ) ≤
       (1 / 6 : ℝ) * (1 / (2 * (D : ℝ) + 1) - 1 / (2 * (C : ℝ))) := by
-    have hinv : 1 / (6 * (C : ℝ) + 5) ≤ 1 / (2 * (D : ℝ) + 1) := by
-      apply one_div_le_one_div_of_le (by positivity)
-      exact_mod_cast (show 2 * D + 1 ≤ 6 * C + 5 by omega)
     calc
       (-21 / 4000 : ℝ) ≤
           (1 / 6 : ℝ) * (1 / (6 * C + 5) - 1 / (2 * C)) := by
         field_simp
         nlinarith [show (11 : ℝ) ≤ C by exact_mod_cast hC]
-      _ ≤ _ := by gcongr
+      _ ≤ _ := by
+        gcongr _ * (1 / ?_ - _)
+        exact_mod_cast (show 2 * D + 1 ≤ 6 * C + 5 by omega)
   have hUVcorr : (-3 / 1000 : ℝ) ≤
       (1 / 12 : ℝ) * (1 / (2 * (U : ℝ) + 1) - 1 / (2 * (V : ℝ))) := by
-    have hinv : 1 / (4 * (V : ℝ) + 3) ≤ 1 / (2 * (U : ℝ) + 1) := by
-      apply one_div_le_one_div_of_le (by positivity)
-      exact_mod_cast (show 2 * U + 1 ≤ 4 * V + 3 by omega)
     calc
       (-3 / 1000 : ℝ) ≤
           (1 / 12 : ℝ) * (1 / (4 * V + 3) - 1 / (2 * V)) := by
         field_simp
         nlinarith [show (8 : ℝ) ≤ V by exact_mod_cast hV]
-      _ ≤ _ := by gcongr
+      _ ≤ _ := by
+        gcongr _ * (1 / ?_ - _)
+        exact_mod_cast (show 2 * U + 1 ≤ 4 * V + 3 by omega)
   have hTcorr : (-7 / 480 : ℝ) ≤ (1 / 12 : ℝ) *
       (-1 / (2 * (T : ℝ)) - 1 / (2 * (W : ℝ)) + 1 / (2 * T + 1)) := by
-    have hinv : 1 / (2 * (W : ℝ)) ≤ 1 / (4 * (T : ℝ)) := by
-      apply one_div_le_one_div_of_le (by positivity)
-      have h : 4 * T ≤ 2 * W := by omega
-      exact_mod_cast h
     calc
       (-7 / 480 : ℝ) ≤ (1 / 12 : ℝ) *
           (-1 / (2 * T) - 1 / (4 * T) + 1 / (2 * T + 1)) := by
         field_simp
         nlinarith [show (2 : ℝ) ≤ T by exact_mod_cast hT]
-      _ ≤ _ := by gcongr
+      _ ≤ _ := by
+        gcongr _ * (_ - 1 / ?_ + _)
+        exact_mod_cast (show 4 * T ≤ 2 * W by omega)
   have hBA' := mul_le_mul_of_nonneg_left hBA (show (0 : ℝ) ≤ 1 / 2 by norm_num)
   have hDC' := mul_le_mul_of_nonneg_left hDC (show (0 : ℝ) ≤ 1 / 6 by norm_num)
   have hUV' := mul_le_mul_of_nonneg_left hUV (show (0 : ℝ) ≤ 1 / 12 by norm_num)

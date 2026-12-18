@@ -504,15 +504,15 @@ theorem bernoulli_real_eq_wprob [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : 
   rfl
 
 set_option linter.unusedFintypeInType false in
-set_option linter.unusedDecidableInType false in
 /-- The **van den Berg–Kesten (BK) inequality** (van den Berg and Kesten 1985): under the product
 Bernoulli(`p`) measure on a finite configuration space, for increasing events `A` and `B`,
 `P_p(A □ B) ≤ P_p(A) * P_p(B)`. -/
-theorem bk_inequality [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : p ≤ 1)
+theorem bk_inequality [Fintype E] {p : ℝ≥0} (hp : p ≤ 1)
     {A B : Set (ConfigSpace E)} (hA : IsIncreasing A) (hB : IsIncreasing B) :
     (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B)
       ≤ (bernoulliProductMeasure (E := E) p hp).real A
         * (bernoulliProductMeasure (E := E) p hp).real B := by
+  classical
   set φ : E → Bool → ℝ := fun (_ : E) (b : Bool) => (bernoulliMeasure p hp).real {b} with hφ
   have hφ0 : ∀ x b, 0 ≤ φ x b := fun _ _ => measureReal_nonneg
   have hφ1 : ∀ x, φ x false + φ x true = 1 := fun _ => bernoulliMeasure_real_false_add_true hp
