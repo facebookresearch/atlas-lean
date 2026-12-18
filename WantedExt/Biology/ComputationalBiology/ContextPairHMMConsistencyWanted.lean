@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.HMM.ContextPairHMM
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Domains.Biology.ComputationalBiology.ContextPairHMMConsistencyTendstoPosterior
 
 /-!
 # Consistency of maximum likelihood in context-dependent pair HMMs
@@ -62,36 +63,6 @@ open MeasureTheory Filter Topology
 open Cslib.Algorithms.Lean Cslib.Bioinformatics.HMM Cslib.Bioinformatics.HMM.ContextPairHMM
 
 variable {α : Type*}
-
-/-- The parameter set `Θ₀` of the source: the rows of `π` and the laws of `θ` have total mass
-`1` (`Param.IsStochastic`), `θ` satisfies the identifiability conditions (i)–(iii)
-(`Param.Identifiable`), and all coordinates of `θ` are positive (`Param.Pos`). -/
-def InThetaZero [Fintype α] (θ : Param α) : Prop :=
-  θ.IsStochastic ∧ θ.Identifiable ∧ θ.Pos
-
-/-- **The law of the observed process.** For random steps `e`, random letter sequences `x`, `y`
-on `(Ω, P)` and a parameter `θ`: for every `t` and every list of columns `A` of length `t`, the
-event that the first `t` steps with the letters they read form `A` is measurable, and its
-probability is the joint weight `θ.toHMM.alignProb A`. -/
-def IsPathLaw {Ω : Type*} [MeasurableSpace Ω] (θ : Param α) (P : Measure Ω)
-    (e : Ω → ℕ → PairState) (x y : Ω → ℕ → α) : Prop :=
-  ∀ (t : ℕ) (A : Alignment α), A.length = t →
-    MeasurableSet {ω | pathAlignment (e ω) (x ω) (y ω) t = A} ∧
-      P.real {ω | pathAlignment (e ω) (x ω) (y ω) t = A} = θ.toHMM.alignProb A
-
-/-- A family `β ↦ θb β` of parameters whose coordinates `π s t`, `f a`, `g b`, `h a b` and
-`h̃ (a, b | c, d)` are continuous functions of `β`. -/
-structure ContinuousParam {B : Type*} [TopologicalSpace B] (θb : B → Param α) : Prop where
-  /-- Each transition coordinate is continuous. -/
-  trans : ∀ s t, Continuous fun β => (θb β).trans s t
-  /-- Each coordinate of `f` is continuous. -/
-  f : ∀ a, Continuous fun β => (θb β).f a
-  /-- Each coordinate of `g` is continuous. -/
-  g : ∀ b, Continuous fun β => (θb β).g b
-  /-- Each coordinate of `h` is continuous. -/
-  h : ∀ a b, Continuous fun β => (θb β).h a b
-  /-- Each coordinate of `h̃` is continuous. -/
-  hCtx : ∀ a b c d, Continuous fun β => (θb β).hCtx a b c d
 
 /-- **Convergence of the normalized criterion** (Arribas-Gil and Matias 2011, Theorem, part i). Let
 `α` be finite, `P` a probability measure, `θ₀` and `θ` parameters in `Θ₀` (`InThetaZero`), and let
@@ -161,41 +132,5 @@ public theorem_wanted tendsto_estimator [Fintype α] {Ω : Type*} [MeasurableSpa
       ∀ β, (θb β).Ge δ → (θb β).criterion xs ys ≤ (θb (est xs ys)).criterion xs ys) :
     ∀ᵐ ω ∂P, Tendsto (fun t : ℕ => est ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.fst)
       ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.snd)) atTop (𝓝 β₀)
-
-/-- **Concentration of the posterior** (Arribas-Gil and Matias 2011, Corollary, part ii). Let `α` be
-finite, `P` a probability measure, `θ₀ ∈ Θ₀` (`InThetaZero`), and let `e`, `x`, `y` have the law of
-`θ₀` (`IsPathLaw θ₀ P e x y`). Let `θb : B → Param α` be a continuous parametrization
-(`ContinuousParam`) into parameters whose rows of `π` and laws have total mass `1`
-(`Param.IsStochastic`) and that satisfy (i)–(iii), with `B` carrying a measurable structure
-containing the open sets. Let `δ > 0` with `B_δ = {β | (θb β).Ge δ}` compact, let `β₀ ∈ B_δ` with
-`θb β₀ = θ₀`, let `W β` be the limit of `t⁻¹ ∫ (θb β).pathCriterion (e ω) (x ω) (y ω) t ∂P` for
-every `β ∈ B_δ`, and assume that `W β < W β₀` for every `β ∈ B_δ` other than `β₀`. Let `ν` be a
-probability measure on `B` with `ν (B_δᶜ) = 0` that gives positive mass to every neighbourhood of
-`β₀`. Then almost surely, for every bounded continuous `m : B → ℝ`, the posterior mean
-`∫ m Q dν / ∫ Q dν` of `m` converges to `m β₀`, where `Q β = (θb β).toHMM.likelihood` of the two
-rows of `pathAlignment (e ω) (x ω) (y ω) t`; that is, the posterior laws converge weakly to the
-point mass at `β₀`.
-
-Source: A. Arribas-Gil and C. Matias, arXiv:1107.2798 (2011), Section 3, Corollary, part ii). The
-compactness of `B_δ` is a hypothesis here. -/
-public theorem_wanted tendsto_posterior [Fintype α] {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] {θ₀ : Param α} (h₀ : InThetaZero θ₀)
-    {e : Ω → ℕ → PairState} {x y : Ω → ℕ → α} (hlaw : IsPathLaw θ₀ P e x y)
-    {B : Type*} [TopologicalSpace B] [MeasurableSpace B] [OpensMeasurableSpace B]
-    (θb : B → Param α) (hθb : ContinuousParam θb)
-    (hΘ : ∀ β, (θb β).IsStochastic ∧ (θb β).Identifiable) {δ : ℝ} (hδ : 0 < δ)
-    (hcomp : IsCompact {β | (θb β).Ge δ}) {β₀ : B} (hβ₀ : θb β₀ = θ₀) (hβ₀δ : (θb β₀).Ge δ)
-    (W : B → ℝ)
-    (hW : ∀ β, (θb β).Ge δ →
-      Tendsto (fun t : ℕ => (∫ ω, (θb β).pathCriterion (e ω) (x ω) (y ω) t ∂P) / t) atTop
-        (𝓝 (W β)))
-    (huniq : ∀ β, (θb β).Ge δ → β ≠ β₀ → W β < W β₀) (ν : Measure B) [IsProbabilityMeasure ν]
-    (hν : ν {β | ¬ (θb β).Ge δ} = 0) (hνpos : ∀ U ∈ 𝓝 β₀, 0 < ν U) :
-    ∀ᵐ ω ∂P, ∀ m : BoundedContinuousFunction B ℝ, Tendsto (fun t : ℕ =>
-      (∫ β, m β * (θb β).toHMM.likelihood
-          ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.fst)
-          ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.snd) ∂ν) /
-        ∫ β, (θb β).toHMM.likelihood ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.fst)
-          ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.snd) ∂ν) atTop (𝓝 (m β₀))
 
 end WantedExt.Biology.ComputationalBiology.ContextPairHMMConsistencyWanted
