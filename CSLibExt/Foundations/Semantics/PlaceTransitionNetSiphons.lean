@@ -27,23 +27,16 @@ every place/transition net, whether or not every arc has weight one.
 * `Cslib.PlaceTransitionNet.IsTrap`: traps.
 * `Cslib.PlaceTransitionNet.IsMarkedTrap`: traps marked at a given marking.
 
-## Main statements
-
-* `Cslib.PlaceTransitionNet.isSiphon_sUnion` and `Cslib.PlaceTransitionNet.isTrap_sUnion`: the
-  union of a nonempty family of siphons is a siphon, and the union of a nonempty family of traps
-  is a trap; `IsSiphon.union` and `IsTrap.union` are the cases of two sets.
-* `Cslib.PlaceTransitionNet.isSiphon_iff_preset_postset` and
-  `Cslib.PlaceTransitionNet.isTrap_iff_preset_postset`: the two definitions restated with the
-  presets and postsets of single places, `PlaceTransitionNet.preset` and
-  `PlaceTransitionNet.postset`.
-
 ## Implementation notes
 
 ${}^\bullet S$ and $S^\bullet$ are written out in the definitions as sets of transitions, through
 the output and input weights of the net. A set of places is a `Set P`; since `P` is finite, so is
 every set of places. The marking of `IsMarkedTrap` is an arbitrary marking, so the initial marking
 of a `MarkedPlaceTransitionNet` is a special case. Each predicate is decidable when membership in
-the set of places is.
+the set of places is. The file also proves that the union of a nonempty family of siphons is a
+siphon and the union of a nonempty family of traps is a trap, and restates both definitions with
+the presets and postsets of single places, `PlaceTransitionNet.preset` and
+`PlaceTransitionNet.postset`.
 
 ## References
 
@@ -68,8 +61,8 @@ when there is no arc and any positive weight is allowed. For a set $S \subseteq 
 ${}^\bullet S$ be the set of transitions $t$ with $w(t, p) > 0$ for some $p \in S$ (the
 transitions with an output place in $S$), and let $S^\bullet$ be the set of transitions $t$ with
 $w(p, t) > 0$ for some $p \in S$ (the transitions with an input place in $S$). The set $S$ is a
-siphon of $N$ if it is nonempty and ${}^\bullet S \subseteq S^\bullet$, that is, if every
-transition with an output place in $S$ has an input place in $S$.
+siphon of $N$ if it is nonempty and ${}^\bullet S \subseteq S^\bullet$, that is, if $S$ is
+nonempty and every transition with an output place in $S$ has an input place in $S$.
 
 Source: [D. Angeli, P. De Leenheer and E. D. Sontag, *A Petri net approach to the study of
 persistence in chemical reaction networks* (§3, pp. 8–10, Definition 3.3)][angeli2006persistence],
@@ -85,8 +78,8 @@ there is no arc and any positive weight is allowed. For a set $Q \subseteq P$ of
 $Q^\bullet$ be the set of transitions $t$ with $w(p, t) > 0$ for some $p \in Q$ (the transitions
 with an input place in $Q$), and let ${}^\bullet Q$ be the set of transitions $t$ with
 $w(t, p) > 0$ for some $p \in Q$ (the transitions with an output place in $Q$). The set $Q$ is a
-trap of $N$ if it is nonempty and $Q^\bullet \subseteq {}^\bullet Q$, that is, if every
-transition with an input place in $Q$ has an output place in $Q$.
+trap of $N$ if it is nonempty and $Q^\bullet \subseteq {}^\bullet Q$, that is, if $Q$ is
+nonempty and every transition with an input place in $Q$ has an output place in $Q$.
 
 Source: [M. Blondin, A. Finkel, C. Haase and S. Haddad, *Approaching the Coverability Problem
 Continuously* (§2, pp. 4–5, and §4.3, p. 11)][blondin2016coverability]. -/
@@ -96,10 +89,11 @@ def IsTrap (Q : Set P) : Prop :=
 /-- **Marked trap of a place/transition net.** Let $N$ be a place/transition net with finite sets
 $P$ of places and $T$ of transitions, not both empty, and with natural-number arc weights
 $w(p, t)$ from a place $p$ to a transition $t$ and $w(t, p)$ from $t$ to $p$, where a weight is
-$0$ exactly when there is no arc. Let $M$ be a marking, which puts $M(p) \in \mathbb{N}$ tokens on
-each place $p$. A set $Q \subseteq P$ of places is a trap of $N$ marked at $M$ if $Q$ is a trap
-of $N$, that is, $Q$ is nonempty and every transition $t$ with $w(p, t) > 0$ for some $p \in Q$
-has $w(t, q) > 0$ for some $q \in Q$, and if moreover $M(p) > 0$ for some $p \in Q$.
+$0$ exactly when there is no arc and any positive weight is allowed. Let $M$ be a marking, which
+puts $M(p) \in \mathbb{N}$ tokens on each place $p$. A set $Q \subseteq P$ of places is a trap of
+$N$ marked at $M$ if $Q$ is a trap of $N$, that is, $Q$ is nonempty and every transition $t$ with
+$w(p, t) > 0$ for some $p \in Q$ has $w(t, q) > 0$ for some $q \in Q$, and if moreover $M(p) > 0$
+for some $p \in Q$.
 
 Source: [M. Blondin, A. Finkel, C. Haase and S. Haddad, *Approaching the Coverability Problem
 Continuously* (§4.3, p. 11)][blondin2016coverability], where a trap $Q$ is marked at a marking
