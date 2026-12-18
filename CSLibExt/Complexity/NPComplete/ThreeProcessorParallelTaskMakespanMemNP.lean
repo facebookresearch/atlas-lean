@@ -57,13 +57,13 @@ open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 /-! ### Comparing a binary natural with a sum of two
 
 The loop follows the private comparison loop (`stepC`, `compare`) of
-`CSLibExt/Computability/Complexity/PolynomialEncoding/FrameLoop.lean`, with a carry; `bitsVal_eq'`,
-`cmp_bit'` and `bitsVal_normalizeNat'` are its private `bitsVal_eq`, `cmp_bit` and
-`bitsVal_normalizeNat`. Other membership proofs carry similar private binary arithmetic (the
-increment of `CSLibExt/Complexity/NPComplete/FlowShopScheduling/Membership.lean`, for example); the
-comparison here can be folded with them into one shared lemma. -/
+`CSLibExt/Computability/Complexity/PolynomialEncoding/FrameLoop.lean`, with a carry; `bitsVal_eq`,
+`cmp_bit` and `bitsVal_normalizeNat` copy its private lemmas of the same names. Other membership
+proofs carry similar private binary arithmetic (the increment of
+`CSLibExt/Complexity/NPComplete/FlowShopScheduling/Membership.lean`, for example); the comparison
+here can be folded with them into one shared lemma. -/
 
-private theorem bitsVal_eq' (a : List Bool) :
+private theorem bitsVal_eq (a : List Bool) :
     bitsVal a = (a.headD false).toNat + 2 * bitsVal a.tail := by
   cases a with
   | nil => rfl
@@ -101,7 +101,7 @@ private theorem stepA_stA (a b c : List Bool) (cy lt : Bool) :
           else (a.headD false ^^ b.headD false) ^^ cy) := by
   simp [stepA, stA]
 
-private theorem cmp_bit' (x y : Bool) (A B : ℕ) (lt : Bool) :
+private theorem cmp_bit (x y : Bool) (A B : ℕ) (lt : Bool) :
     (if A = B then (if (x == y) = true then lt else y) else decide (A < B)) =
       (if x.toNat + 2 * A = y.toNat + 2 * B then lt
         else decide (x.toNat + 2 * A < y.toNat + 2 * B)) := by
@@ -123,7 +123,7 @@ private theorem cmpVal_step (a b c : List Bool) (cy lt : Bool) :
           else (a.headD false ^^ b.headD false) ^^ cy) =
       cmpVal a b c cy lt := by
   unfold cmpVal
-  rw [bitsVal_eq' a, bitsVal_eq' b, bitsVal_eq' c]
+  rw [bitsVal_eq a, bitsVal_eq b, bitsVal_eq c]
   generalize a.headD false = x
   generalize b.headD false = y
   generalize c.headD false = w
@@ -133,7 +133,7 @@ private theorem cmpVal_step (a b c : List Bool) (cy lt : Bool) :
   have key : x.toNat + 2 * A + (y.toNat + 2 * B) + cy.toNat =
       ((x ^^ y) ^^ cy).toNat + 2 * (A + B + (x && y || cy && (x ^^ y)).toNat) := by
     cases x <;> cases y <;> cases cy <;> simp <;> omega
-  rw [key, ← cmp_bit']
+  rw [key, ← cmp_bit]
 
 private theorem stepA_iterate : ∀ (k : ℕ) (a b c : List Bool) (cy lt : Bool),
     a.length ≤ k → b.length ≤ k → c.length ≤ k →
@@ -199,7 +199,7 @@ private theorem polyAddCmp : IsPolyTime addCmp := by
     omega)
   exact (hinit.comp hiter).comp ((hA.comp hA).comp hA)
 
-private theorem bitsVal_normalizeNat' (p : List Bool) :
+private theorem bitsVal_normalizeNat (p : List Bool) :
     bitsVal (Cslib.Complexity.FramedCNF.normalizeNat p) = decodeNat p := by
   rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, bitsVal_encodeNat]
 
@@ -208,7 +208,7 @@ private theorem addCmp_eq (s : List Bool) :
       decodeNat (firstFrame s) + decodeNat (firstFrame (afterFrame s)))] := by
   simp only [addCmp]
   rw [length_bitEncode_bits, stepA_iterate]
-  · simp only [stA, afterFrame_delimit, cmpVal, bitsVal_normalizeNat', Bool.toNat_false,
+  · simp only [stA, afterFrame_delimit, cmpVal, bitsVal_normalizeNat, Bool.toNat_false,
       Nat.add_zero]
     split <;> simp_all
   all_goals simp only [stA, List.length_append, length_delimit, List.length_cons,
