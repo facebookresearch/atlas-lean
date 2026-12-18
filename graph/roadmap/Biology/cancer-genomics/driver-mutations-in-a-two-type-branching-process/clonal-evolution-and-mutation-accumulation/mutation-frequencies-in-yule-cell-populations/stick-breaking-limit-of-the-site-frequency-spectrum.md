@@ -20,7 +20,8 @@ The limit has mean measure $2\eta(a^{-1}-1)$ on $(a,1)$, and its variance on $(a
 
 ## Depends on
 
-- [Site-wise Luria–Delbrück limit of mutant cell counts](site-wise-luria-delbruck-limit-of-mutant-cell-counts.md)
+- [Mutant cell count at a site](../../mutant-count.md)
+- [Law of the Yule population with site mutations](../../yule-law.md)
 
 ## Expansion
 
