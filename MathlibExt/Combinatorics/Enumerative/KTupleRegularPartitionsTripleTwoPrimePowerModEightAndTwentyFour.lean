@@ -293,7 +293,7 @@ private theorem triangle_square_product_zero (f g : ℤ⟦X⟧) (c : ℤ) (n : �
   apply hn k m
   have hsum' : (ij.1 : ℤ) + ij.2 = n := by exact_mod_cast hsum
   nlinarith only [htri, hm, hsum']
-private theorem prime_index_eight (p n α : ℕ) (hp : Nat.Prime p)
+private theorem prime_index_eight (p n α : ℕ)
     (hres : p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7) :
     8 * (p ^ (2 * α + 1) * n + (p ^ (2 * α + 2) - 1) / 8) + 1 =
       p ^ (2 * α + 1) * (8 * n + p) := by
@@ -305,7 +305,6 @@ private theorem prime_index_eight (p n α : ℕ) (hp : Nat.Prime p)
     simp
   have hd : 8 ∣ p ^ (2 * α + 2) - 1 := by omega
   have hquot := Nat.mul_div_cancel' hd
-  have hpos := pow_pos hp.pos (2 * α + 2)
   have hsucc : p ^ (2 * α + 2) = p ^ (2 * α + 1) * p := by
     rw [show 2 * α + 2 = (2 * α + 1) + 1 by omega, pow_succ]
   calc
@@ -361,7 +360,7 @@ public theorem tripleTwo_primePower_mod_eight_and_twentyFour (p n α : ℕ)
     := by
   let i := p ^ (2 * α + 1) * n + (p ^ (2 * α + 2) - 1) / 8
   have hi : 8 * i + 1 = p ^ (2 * α + 1) * (8 * n + p) :=
-    prime_index_eight p n α hp hres
+    prime_index_eight p n α hres
   have hiZ : 8 * (i : ℤ) + 1 = (p : ℤ) ^ (2 * α + 1) * (8 * (n : ℤ) + p) := by
     exact_mod_cast hi
   have hbase := prime_not_dvd_base p n hp hres hpn

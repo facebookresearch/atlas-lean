@@ -25,6 +25,6 @@ For $(1) \implies (2)$, follow Strassen's sublinear-functional proof. For any $g
 
 ## Sources
 
-- P. Cartier, J. M. G. Fell, and P.-A. Meyer, "Comparaison des mesures portées par un ensemble convexe compact", *Bulletin de la Société Mathématique de France* 92 (1964), 435–445, [DOI:10.24033/bsmf.1613](https://doi.org/10.24033/bsmf.1613).
+- P. Cartier, J. M. G. Fell, and P.-A. Meyer, "Comparaison des mesures portées par un ensemble convexe compact", *Bulletin de la Société Mathématique de France* 92 (1964), 435–445, [DOI:10.24033/bsmf.1615](https://doi.org/10.24033/bsmf.1615).
 - V. Strassen, "The existence of probability measures with given marginals", *Annals of Mathematical Statistics* 36(2) (1965), 423–439, Theorem 2, [DOI:10.1214/aoms/1177700153](https://doi.org/10.1214/aoms/1177700153).
 - E. Torgersen, *Comparison of Statistical Experiments*, Cambridge University Press, 1991, Theorem 2.2.2, [DOI:10.1017/CBO9780511666353](https://doi.org/10.1017/CBO9780511666353).

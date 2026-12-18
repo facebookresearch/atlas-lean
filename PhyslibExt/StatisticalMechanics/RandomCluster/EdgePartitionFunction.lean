@@ -658,67 +658,8 @@ def ecz_AdditiveDoublingBound (d : ℕ) (t : ℝ) : Prop :=
 
 /-- For `d ≥ 1`, `ecz_u` satisfies the doubling bound along the scales `K_j = 2^{j+1} - 1`. -/
 lemma ecz_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) :
-    ecz_AdditiveDoublingBound d t := by
-  set c := -Real.log (1 - fsc_logistic t) with hc
-  have hp0 : (0 : ℝ) < fsc_logistic t := fsc_logistic_pos t
-  have hp1 : fsc_logistic t < 1 := fsc_logistic_lt_one t
-  have hc0 : 0 ≤ c := by rw [hc, neg_nonneg]; exact Real.log_nonpos (by linarith) (by linarith)
-  set N : ℕ → ℝ := fun j => ((2 * d * (qp_Jset d (agl_K j)).card
-    + (2 ^ d + 1) * (2 * d * (qp_Jset d (agl_K j)).card) : ℕ) : ℝ) with hN
-  set G : ℕ → ℝ := fun j => agl_E d (agl_K (j + 1)) - (2 : ℝ) ^ d * agl_E d (agl_K j) with hG
-  have hKsucc : ∀ j, agl_K (j + 1) = 2 * agl_K j + 1 := agl_K_succ
-  have hGnn : ∀ j, 0 ≤ G j := by
-    intro j; rw [hG]; simp only
-    have h := qp_edge_le d (agl_K j) hd
-    rw [show agl_E d (agl_K (j + 1)) = agl_E d (2 * agl_K j + 1) from by rw [agl_K_succ]]
-    rw [agl_E, agl_E]; linarith [h]
-  set I : ℕ → ℝ := fun j => N j + G j with hI
-  have hInn : ∀ j, 0 ≤ I j := by
-    intro j; rw [hI]; have : 0 ≤ N j := Nat.cast_nonneg _; linarith [hGnn j]
-  refine ⟨I, hInn, ?_, ?_, ?_⟩
-  · apply qp_summable_ratio d hd I _ hInn
-    intro j
-    have hNb : N j ≤ ((2 ^ d + 2) * (2 * d * d) : ℝ) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1) := by
-      simp only [hN]
-      have hJ : (qp_Jset d (agl_K j)).card ≤ d * (2 * (2 * agl_K j + 1) + 1) ^ (d - 1) :=
-        qp_Jset_card_le d (agl_K j) hd
-      rw [show (2 * d * (qp_Jset d (agl_K j)).card + (2 ^ d + 1) *
-          (2 * d * (qp_Jset d (agl_K j)).card))
-            = (2 ^ d + 2) * (2 * d * (qp_Jset d (agl_K j)).card) from by ring]
-      push_cast
-      have hbase : (2 * (2 * (agl_K j : ℝ) + 1) + 1) = 4 * (agl_K j : ℝ) + 3 := by ring
-      have hJR : ((qp_Jset d (agl_K j)).card : ℝ)
-          ≤ (d : ℝ) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1) := by
-        calc ((qp_Jset d (agl_K j)).card : ℝ)
-            ≤ ((d * (2 * (2 * agl_K j + 1) + 1) ^ (d - 1) : ℕ) : ℝ) := by exact_mod_cast hJ
-          _ = (d : ℝ) * (2 * (2 * (agl_K j : ℝ) + 1) + 1) ^ (d - 1) := by push_cast; ring
-          _ = (d : ℝ) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1) := by rw [hbase]
-      calc ((2 : ℝ) ^ d + 2) * (2 * d * ((qp_Jset d (agl_K j)).card : ℝ))
-          ≤ ((2 : ℝ) ^ d + 2) * (2 * d * ((d : ℝ) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1))) := by
-            apply mul_le_mul_of_nonneg_left _ (by positivity)
-            apply mul_le_mul_of_nonneg_left hJR (by positivity)
-        _ = ((2 : ℝ) ^ d + 2) * (2 * d * d) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1) := by ring
-    have hGb : G j ≤ ((d : ℝ) * (d + 2)) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1) := by
-      rw [hG]; simp only
-      rw [show agl_E d (agl_K (j + 1)) = agl_E d (2 * agl_K j + 1) from by rw [agl_K_succ]]
-      have h := qp_edge_gap_le d (agl_K j) hd
-      rw [agl_E, agl_E]; linarith [h]
-    rw [hI]; linarith [hNb, hGb]
-  · intro j
-    have hdbl := ecz_box_neglog_doubling d (agl_K j) t
-    rw [show ecz_u d t (agl_K (j + 1)) = ecz_u d t (2 * agl_K j + 1) from by rw [agl_K_succ]]
-    have hge : N j * c ≤ I j * c := by
-      rw [hI]; apply mul_le_mul_of_nonneg_right _ hc0; linarith [hGnn j]
-    calc ecz_u d t (2 * agl_K j + 1)
-        ≤ (2 : ℝ) ^ d * ecz_u d t (agl_K j) + N j * c := hdbl
-      _ ≤ (2 : ℝ) ^ d * ecz_u d t (agl_K j) + I j * c := by linarith
-  · intro j
-    have hGval : G j = agl_E d (agl_K (j + 1)) - (2 : ℝ) ^ d * agl_E d (agl_K j) := rfl
-    rw [abs_of_nonpos (by have := hGnn j; rw [hGval] at this; linarith)]
-    rw [hI]; have hNn : 0 ≤ N j := Nat.cast_nonneg _
-    have hGeq : -((2 : ℝ) ^ d * agl_E d (agl_K j) - agl_E d (agl_K (j + 1))) = G j := by
-      rw [hGval]; ring
-    rw [hGeq]; linarith
+    ecz_AdditiveDoublingBound d t :=
+  qp_additiveDoublingBound_of_box_doubling d hd t (ecz_u d t) fun K => ecz_box_neglog_doubling d K t
 
 end AdditiveDoubling
 

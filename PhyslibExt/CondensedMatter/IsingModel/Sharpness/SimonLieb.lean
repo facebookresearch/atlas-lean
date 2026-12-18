@@ -61,8 +61,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-! ## A. First exits -/
 
-lemma walk_firstExit {o z : V} (w : G.Walk o z) (S : Finset V) (ho : o ∈ S) (hz : z ∉ S)
-    [DecidablePred (fun i => w.getVert i ∉ S)] :
+lemma walk_firstExit {o z : V} (w : G.Walk o z) (S : Finset V) (ho : o ∈ S) (hz : z ∉ S) :
     ∃ k, 1 ≤ k ∧ k ≤ w.length ∧
       w.getVert k ∉ S ∧ w.getVert (k - 1) ∈ S ∧
       G.Adj (w.getVert (k - 1)) (w.getVert k) ∧
@@ -100,6 +99,7 @@ lemma backbone_getVert_odd {n : Current V} {a b : V} (p : IsBackbonePath G n a b
   rw [oddSubgraph_adj] at hadj
   exact hadj
 
+omit [DecidableEq V] in
 lemma backbone_firstExit {n : Current V} {o z : V} (p : IsBackbonePath G n o z)
     (S : Finset V) (ho : o ∈ S) (hz : z ∉ S) :
     ∃ k : ℕ, 1 ≤ k ∧ k ≤ p.1.length ∧
@@ -120,6 +120,7 @@ lemma backbone_firstExit {n : Current V} {o z : V} (p : IsBackbonePath G n o z)
     rwa [heq] at h
   exact ⟨k, hk1, hkle, hxk, hyk, hmem, hodd, hodd.pos, hprev⟩
 
+omit [DecidableEq V] in
 lemma backbone_firstExit_crossing {n : Current V} {o z : V} (p : IsBackbonePath G n o z)
     (S : Finset V) (ho : o ∈ S) (hz : z ∉ S) :
     ∃ x y : V, x ∈ S ∧ y ∉ S ∧ s(x, y) ∈ G.edgeFinset ∧ 1 ≤ n s(x, y) := by

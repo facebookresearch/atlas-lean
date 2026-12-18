@@ -494,6 +494,29 @@ private lemma abs_gridSum_sub_integral_le (Λ : StieltjesFunction ℝ) {f : ℝ 
   refine abs_cell_sub_le Λ (hmono _ _ (Nat.le_succ i)) ?_ (hw i hi)
   refine hf.mono_set (Set.Ioc_subset_Ioc ?_ (hmono _ _ hi))
   exact mul_nonneg (Nat.cast_nonneg _) hh
+
+/-- For `t ∈ [0, τ]`, `0 < h` and `i < ⌊t / h⌋`, the right endpoint `(i + 1) h` of the `i`-th grid
+cell lies in `[0, τ]`. -/
+private lemma succ_mul_mem_Icc_of_lt_gridIndex {τ t h : ℝ} (ht : t ∈ Set.Icc 0 τ) (hh : 0 < h)
+    {i : ℕ} (hi : i < gridIndex t h) : ((i + 1 : ℕ) : ℝ) * h ∈ Set.Icc 0 τ :=
+  ⟨by positivity, (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hi) hh.le).trans
+    ((gridIndex_mul_le ht.1 hh).trans ht.2)⟩
+
+/-- Let `g` take values less than `e` apart at any two points of `[0, τ]` less than `d` apart. If
+`0 < h < d` and `(i + 1) h ∈ [0, τ]`, then `|g((i + 1) h) - g s| < e` for every
+`s ∈ [i h, (i + 1) h]`. -/
+private lemma abs_sub_lt_of_mem_cell {g : ℝ → ℝ} {τ d e h s : ℝ} {i : ℕ}
+    (hdf : ∀ x ∈ Set.Icc 0 τ, ∀ y ∈ Set.Icc 0 τ, dist x y < d → dist (g x) (g y) < e)
+    (hh : 0 < h) (hhd : h < d) (hbI : ((i + 1 : ℕ) : ℝ) * h ∈ Set.Icc 0 τ)
+    (hs : s ∈ Set.Icc ((i : ℝ) * h) (((i + 1 : ℕ) : ℝ) * h)) :
+    |g (((i + 1 : ℕ) : ℝ) * h) - g s| < e := by
+  have hsI : s ∈ Set.Icc 0 τ := Set.Icc_subset_Icc (by positivity) hbI.2 hs
+  have hdist : dist (((i + 1 : ℕ) : ℝ) * h) s < d :=
+    (Real.dist_le_of_mem_Icc (Set.right_mem_Icc.2 (hs.1.trans hs.2)) hs).trans_lt
+      (by simpa [Nat.cast_succ, add_mul] using hhd)
+  rw [← Real.dist_eq]
+  exact hdf _ hbI _ hsI hdist
+
 /-- **Riemann–Stieltjes convergence on the uniform grid.** Let `Λ` be a continuous cumulative hazard
 (a continuous `StieltjesFunction`), `y` continuous on `[0, τ]` with `y ≥ ε > 0` there, and
 `K n → ∞` grid sizes of mesh `h_n = τ / K n`. For `t ∈ [0, τ]` the right-endpoint sums
@@ -552,20 +575,9 @@ theorem tendsto_gridSum_integral (Λ : StieltjesFunction ℝ) (hΛ : Continuous 
   have hsubT : Set.Ioc ((k : ℝ) * h) t ⊆ Set.Icc 0 τ := fun s hs =>
     ⟨hk0.trans hs.1.le, hs.2.trans ht.2⟩
   have hcell : ∀ i < k, ∀ s ∈ Set.Ioc ((i : ℝ) * h) (((i + 1 : ℕ) : ℝ) * h),
-      |f (((i + 1 : ℕ) : ℝ) * h) - f s| ≤ e / (2 * W) := by
-    intro i hi s hs
-    have hb : ((i + 1 : ℕ) : ℝ) * h ≤ (k : ℝ) * h :=
-      mul_le_mul_of_nonneg_right (Nat.cast_le.2 hi) hh.le
-    have hs0 : 0 ≤ (i : ℝ) * h := by positivity
-    have hbI : ((i + 1 : ℕ) : ℝ) * h ∈ Set.Icc 0 τ := ⟨by positivity, hb.trans (hkt.trans ht.2)⟩
-    have hsI : s ∈ Set.Icc 0 τ := ⟨hs0.trans hs.1.le, hs.2.trans (hb.trans (hkt.trans ht.2))⟩
-    have hcast : ((i + 1 : ℕ) : ℝ) * h = (i : ℝ) * h + h := by push_cast; ring
-    have hdist : dist (((i + 1 : ℕ) : ℝ) * h) s < d := by
-      rw [Real.dist_eq, abs_of_nonneg (by linarith [hs.2])]
-      linarith [hs.1]
-    have := hdf _ hbI _ hsI hdist
-    rw [Real.dist_eq] at this
-    exact this.le
+      |f (((i + 1 : ℕ) : ℝ) * h) - f s| ≤ e / (2 * W) := fun i hi s hs =>
+    (abs_sub_lt_of_mem_cell hdf hh hsm (succ_mul_mem_Icc_of_lt_gridIndex ht hh hi)
+      (Set.Ioc_subset_Icc_self hs)).le
   have h1 := abs_gridSum_sub_integral_le Λ hh.le k (hfint.mono_set hsubI) hcell
   have hsplit : ∫ s in Set.Ioc 0 t, f s ∂Λ.measure =
       ∫ s in Set.Ioc 0 ((k : ℝ) * h), f s ∂Λ.measure +
@@ -609,19 +621,9 @@ theorem eventually_gridHazard_increment_le (Λ : StieltjesFunction ℝ) (hΛ : C
   filter_upwards [hK.eventually_gt_atTop 0, hh0.eventually (gt_mem_nhds hd)] with n hn hsm i hi
   set h : ℝ := τ / (K n : ℝ) with hhdef
   have hh : 0 < h := by positivity
-  have hkt := gridIndex_mul_le ht.1 hh
-  have hb : ((i + 1 : ℕ) : ℝ) * h ≤ (gridIndex t h : ℝ) * h :=
-    mul_le_mul_of_nonneg_right (Nat.cast_le.2 hi) hh.le
-  have hcast : ((i + 1 : ℕ) : ℝ) * h = (i : ℝ) * h + h := by push_cast; ring
-  have hs0 : 0 ≤ (i : ℝ) * h := by positivity
-  have hbI : ((i + 1 : ℕ) : ℝ) * h ∈ Set.Icc 0 τ := ⟨by positivity, hb.trans (hkt.trans ht.2)⟩
-  have haI : (i : ℝ) * h ∈ Set.Icc 0 τ := ⟨hs0, by linarith [hb, hkt, ht.2]⟩
-  have hdist : dist (((i + 1 : ℕ) : ℝ) * h) ((i : ℝ) * h) < d := by
-    rw [Real.dist_eq, hcast, add_sub_cancel_left, abs_of_pos hh]; exact hsm
-  have := hdf _ hbI _ haI hdist
-  rw [Real.dist_eq] at this
   rw [gridHazard, gridHazard]
-  exact (le_abs_self _).trans this.le
+  exact (le_abs_self _).trans (abs_sub_lt_of_mem_cell hdf hh hsm
+    (succ_mul_mem_Icc_of_lt_gridIndex ht hh hi) (Set.left_mem_Icc.2 (by push_cast; linarith))).le
 
 /-- **Conditional square sums of `√n (Â - Λ*)` converge to `∫_0^t dΛ / y`** in measure.
 
@@ -662,10 +664,7 @@ theorem tendstoInMeasure_predictableQuadraticVariation_naScaledProcess_integral
     intro n i hi
     rcases Nat.eq_zero_or_pos (K n) with h0 | hpos
     · simp [h0, hτ.le]
-    · have hh : 0 < τ / (K n : ℝ) := by positivity
-      refine ⟨by positivity, ?_⟩
-      exact (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hi) hh.le).trans
-        ((gridIndex_mul_le ht.1 hh).trans ht.2)
+    · exact succ_mul_mem_Icc_of_lt_gridIndex ht (by positivity) hi
   refine tendstoInMeasure_predictableQuadraticVariation_naScaledProcess (L := Λ τ - Λ 0)
     (ybar := fun n i => y ((i : ℝ) * (τ / K n))) hε hY hY1 hsq hcv ?_
     (eventually_gridHazard_increment_le Λ hΛ hτ ht hK) ?_ (fun n i hi => hyε _ (hgridI n i hi))
