@@ -932,8 +932,9 @@ theorem test_hb {s : Site} (hk : s.kind = .hb) {p q rest : List Bool} {S : Stk K
     (r₂ := fun o => .t s (.r2 o)) (out := s.out) (by simp [prog, hk]) (fun _ => rfl)
     (fun _ => rfl) (site_distinct s) hx hh h₁ h₂ v
 
-private theorem encodeNat_inj {a b : ℕ} : e a = e b ↔ a = b :=
-  ⟨fun h => by simpa using congrArg Computability.decodeNat h, fun h => h ▸ rfl⟩
+/-- Canonical encodings are equal exactly when the numbers are. -/
+theorem decide_e_eq (x z : ℕ) : decide (e x = e z) = decide (x = z) :=
+  decide_eq_decide.2 ⟨fun h => by simpa using congrArg Computability.decodeNat h, fun h => h ▸ rfl⟩
 
 /-! ### Test chains -/
 
@@ -972,7 +973,7 @@ theorem hb_step {s : Site} (hk : s.kind = .hb) {x z : ℕ} {rest : List Bool} {S
     Reaches (.t s (.loop false)) (B + (4 * Q + 5)) S (cond (decide (x = z)) T₁ T₀) := by
   refine Reaches.step (fun v => ?_) ht hf
   obtain ⟨v₁, r₁⟩ := test_hb hk hh hx h₁ h₂ v
-  rw [show decide (e x = e z) = decide (x = z) from by simp [encodeNat_inj]] at r₁
+  rw [decide_e_eq] at r₁
   exact ⟨v₁, r₁.mono (by omega)⟩
 
 theorem lt_step {s : Site} (hk : s.kind = .lt) {x z : ℕ} {S : Stk K}
@@ -992,7 +993,7 @@ theorem raw_step {s : Site} (hk : s.kind = .raw) {x z : ℕ} {S : Stk K}
     Reaches (.t s (.loop false)) (B + (4 * Q + 5)) S (cond (decide (x = z)) T₁ T₀) := by
   refine Reaches.step (fun v => ?_) ht hf
   obtain ⟨v₁, r₁⟩ := test_raw hk hh hx h₁ h₂ v
-  rw [show decide (e x = e z) = decide (x = z) from by simp [encodeNat_inj]] at r₁
+  rw [decide_e_eq] at r₁
   exact ⟨v₁, r₁.mono (by omega)⟩
 
 section Chains
@@ -1289,6 +1290,8 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F 
 
 local notation "e" => Computability.encodeNat
 
+-- The equation of `Cslib.Complexity.DenseSAT.Converter.bitEncode_cons`, whose module this file
+-- does not import, for lists of numbers.
 private theorem be_cons (u : ℕ) (us : List ℕ) :
     bitEncode (u :: us) = delimit (e u) ++ bitEncode us := rfl
 
@@ -1403,11 +1406,9 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F 
 
 local notation "e" => Computability.encodeNat
 
-private theorem length_e (c : ℕ) : (e c).length = c.size :=
-  MetaMathlibExt.BinaryNatEncoding.length_bitEncode c
-
 theorem e_succ_length_le (c : ℕ) : (e (c + 1)).length ≤ (e c).length + 1 := by
-  rw [length_e, length_e]
+  rw [MetaMathlibExt.BinaryNatEncoding.length_encodeNat,
+    MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
   apply Nat.size_le.2
   have := Nat.lt_size_self c
   rw [pow_succ]
@@ -1919,6 +1920,9 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top
   (TK tst decode_pair_none decode_nat checkBound_mono)
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (wt initRegs checkBound)
 
+-- The statement of
+-- `MetaMathlibExt.Complexity.NPComplete.MultipleKnapsack.CapsTarget.decode_delimit_append`, whose
+-- module this file does not import.
 private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (p r : List Bool) :
     bitDecode (α := α × β) (delimit p ++ r) =
