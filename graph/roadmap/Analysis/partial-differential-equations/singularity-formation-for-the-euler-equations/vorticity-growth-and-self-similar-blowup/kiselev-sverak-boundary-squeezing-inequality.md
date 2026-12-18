@@ -1,6 +1,6 @@
 # Boundary squeezing and double-exponential decay
 
-Fix the initial data, parameters $\delta,\epsilon$, and moving bounds $a,b$ of the [trapping result](kiselev-sverak-trapped-vorticity-region.md). Let $\Omega$ be the nonlocal integral in the [near-boundary velocity asymptotics](kiselev-sverak-near-boundary-velocity-key-lemma.md). There is a constant $C>0$, independent of time and of $\epsilon$, such that, on intervals where $0<a(t)<b(t)<1$,
+Fix the initial data, parameters $\delta,\epsilon$, and moving bounds $a,b$ of the [trapping result](kiselev-sverak-trapped-vorticity-region.md). Let $\Omega$ be the nonlocal integral in the [sector velocity asymptotics at the lowest boundary point](kiselev-sverak-near-boundary-velocity-key-lemma.md). There is a constant $C>0$, depending only on $\gamma$ (not on $\epsilon$, the initial data or time), such that, on intervals where $0<a(t)<b(t)<1$,
 
 $$
 \frac{d}{dt}\log b(t)\ge-\Omega(b(t),b(t),t)-C,
@@ -31,11 +31,11 @@ $$
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
 - [Kiselev–Šverák region below the diagonal](kiselev-sverak-region-below-the-diagonal.md)
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
-- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Sector velocity asymptotics at the lowest boundary point of odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 
 ## Proof depends on
 
-- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Sector velocity asymptotics at the lowest boundary point of odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)

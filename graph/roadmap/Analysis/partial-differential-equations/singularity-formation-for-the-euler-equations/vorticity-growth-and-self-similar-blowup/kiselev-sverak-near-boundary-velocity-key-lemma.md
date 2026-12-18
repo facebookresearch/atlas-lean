@@ -1,4 +1,4 @@
-# Near-boundary velocity asymptotics for odd-symmetric disk Euler flows
+# Sector velocity asymptotics at the lowest boundary point of odd-symmetric disk Euler flows
 
 Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). For $x=(x_1,x_2)\in D^+$ define
 
@@ -8,7 +8,7 @@ Q(x_1,x_2)=D^+\cap\{y:y_1\ge x_1,\ y_2\ge x_2\},\qquad
 \int_{Q(x_1,x_2)}\frac{y_1y_2}{|y|^4}\omega(y,t)\,dy.
 $$
 
-Let $0<\gamma<\pi/2$. For nonzero points let $\phi$ be the usual polar angle about the origin. Let $D_1^\gamma$ be the intersection of $D^+$ with the sector $0\le\phi\le\pi/2-\gamma$, and let $D_2^\gamma$ be its intersection with $\gamma\le\phi\le\pi/2$.
+Let $0<\gamma<\pi/2$. For nonzero points let $\phi$ be the usual polar angle about the origin. Let $D_1^\gamma$ be the part of $D^+$ in the sector $0\le\phi\le\pi/2-\gamma$, and let $D_2^\gamma$ be its intersection with $\gamma\le\phi\le\pi/2$.
 
 There are $\delta>0$ and $C(\gamma)>0$, depending only on $\gamma$ (not on the solution or on $t$), such that, for every $t\ge 0$,
 
@@ -45,5 +45,5 @@ on their stated domains.
 
 ## Sources
 
-- A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 3, Lemma 3.1, the two component velocity estimates, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
+- A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 3, Lemma 3.1, the two component velocity estimates, with $\delta$ and $C(\gamma)$ independent of the solution as used in Section 4, p. 1214, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
 - Read in the published version (*Annals of Mathematics* 180 (2014), 1205–1220, the journal's PDF); step locators are its printed pages.

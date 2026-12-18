@@ -1,6 +1,6 @@
 # Odd-symmetric disk Euler setup
 
-Use coordinates in which the lowest point of the disk is the origin, its center is $e_2=(0,1)$, and
+Use coordinates in which the disk's bottom point is the origin, its center is $e_2=(0,1)$, and
 
 $$
 D=\{x\in\mathbb R^2:|x-e_2|\le 1\},\qquad
@@ -30,3 +30,4 @@ None.
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 1, equation (1.1) and the velocity convention, p. 1205; Section 2, (2.9), p. 1209; Section 3, opening setup, pp. 1210–1211, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
+- Read in the published version (*Annals of Mathematics* 180 (2014), 1205–1220, the journal's PDF); locators are its printed pages.
