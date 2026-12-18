@@ -500,14 +500,16 @@ then $2^{i+2} t$ is good.
 
 In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = -1$; the
 paper's recurrences $W(a, 1)$ are read as $W(a, -1)$, as `mem_lucasAverageSet_of_q_eq_one`
-explains. The paper states (i) for $n > 1$, and (ii) for odd $q_2$ whose least prime factor
-$Q(q_2)$ is at least $5$, which by its convention $Q(1) = \infty$ includes $q_2 = 1$. Here (i) also
-covers $t = 1$, where it holds trivially, and (ii) also covers $t$ divisible by $3$, a case the
-paper does not state.
+explains. Clause (ii) here collects the paper's parts (ii), (iii) and (v), and (iii) here is its
+part (iv). The paper states (i) for $n > 1$, and its parts (ii), (iii) and (v) for odd $q_2$ whose
+least prime factor $Q(q_2)$ is at least $5$, which by its convention $Q(1) = \infty$ includes
+$q_2 = 1$. Here (i) also covers $t = 1$, where it holds trivially, and (ii) also covers $t$
+divisible by $3$, a case the paper does not state.
 
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.6
-(`integers-2024-A36-cor-2-6`), which assumes $n > 1$ and, in (ii), $Q(q_2) \ge 5$. -/
+(`integers-2024-A36-cor-2-6`), which assumes $n > 1$ and, in its parts (ii), (iii) and (v),
+$Q(q_2) \ge 5$. -/
 public theorem mem_lucasAverageSet_of_q_eq_one_of_dvd_discr (params : LucasSequenceParams)
     (hq : params.q = 1) (hnd : IsNondegenerateLucasPair params.p params.q) :
     (∀ t : ℕ, Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p - 2) →
