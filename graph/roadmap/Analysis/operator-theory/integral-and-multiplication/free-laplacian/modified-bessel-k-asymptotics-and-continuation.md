@@ -4,16 +4,17 @@ For $\nu \in \mathbb R$ and $w \in \mathbb C$ with $\operatorname{Re} w > 0$, de
 
 $$K_\nu(w) = \int_0^\infty e^{-w \cosh s} \cosh(\nu s)\, ds.$$
 
-Then, with the principal branches of powers and of the logarithm:
+Then, with the principal branches of powers and of the [logarithm](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md):
 
 1. $K_\nu(w) = K_{-\nu}(w)$;
-2. as $|w| \to 0$ with $\operatorname{Re} w > 0$, $K_\nu(w) = \frac{\Gamma(|\nu|)}{2}(w / 2)^{-|\nu|}(1 + o(1))$ for $\nu \ne 0$ and $K_0(w) = -\log w\,(1 + o(1))$;
+2. as $|w| \to 0$ with $\operatorname{Re} w > 0$, $K_\nu(w) = \frac{\Gamma(|\nu|)}{2}(w / 2)^{-|\nu|}(1 + o(1))$ for $\nu \ne 0$, where $\Gamma$ is the [Euler gamma function](../../../special-functions/gamma-function/euler-gamma-function/measurable-gamma.md), and $K_0(w) = -\log w\,(1 + o(1))$;
 3. as $|w| \to \infty$ with $\operatorname{Re} w > 0$, $K_\nu(w) = \sqrt{\pi / (2w)}\, e^{-w}(1 + O(|w|^{-1}))$;
 4. for $\nu = \pm \tfrac{1}{2}$, $K_{\pm 1/2}(w) = \sqrt{\pi / (2w)}\, e^{-w}$.
 
 ## Depends on
 
-None.
+- [Euler gamma function](../../../special-functions/gamma-function/euler-gamma-function/measurable-gamma.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
 
 ## Proof depends on
 
