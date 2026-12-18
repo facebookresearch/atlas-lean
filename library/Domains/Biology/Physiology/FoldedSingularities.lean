@@ -8,11 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
-/-! # Folded singularities of a three-variable cardiac action-potential model -/
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FinCases
+
+/-! # Folded singularities of a three-variable cardiac action-potential model
+
+This module proves `WantedExt.Biology.FoldedSingularitiesWanted.folded_singularities`.
+-/
 
 @[expose] public section
 
@@ -173,6 +183,168 @@ def IsFoldedFocus (P : Parameters) (q : Chart) : Prop :=
   IsFolded P q ∧ ∃ z : ℂ,
     IsEigenvaluePair (chartJacobian P q) z (star z) ∧ z.im ≠ 0
 
+section Helpers
+
+open scoped ContDiff
+
+private def calcium (P : Parameters) (V : ℝ) : ℝ :=
+  P.GCa * gate P.VTd P.kd V * (V - P.ECa)
+
+private def potassium (P : Parameters) (V : ℝ) : ℝ :=
+  P.GK * (V - P.EK)
+
+private lemma gate_pos (VT k V : ℝ) : 0 < gate VT k V := by
+  exact one_div_pos.mpr (by linarith [Real.exp_pos ((V - VT) / k)])
+
+private lemma gate_smooth (VT k : ℝ) (hk : k ≠ 0) : ContDiff ℝ ∞ (gate VT k) := by
+  unfold gate
+  apply ContDiff.div contDiff_const
+    (contDiff_const.add ((contDiff_id.sub contDiff_const).div contDiff_const
+      (fun _ => hk)).exp)
+  intro V
+  change 1 + Real.exp ((V - VT) / k) ≠ 0
+  exact ne_of_gt (by linarith [Real.exp_pos ((V - VT) / k)])
+
+private lemma calcium_smooth (P : Parameters) (hkd : P.kd ≠ 0) : ContDiff ℝ ∞ (calcium P) := by
+  exact (contDiff_const.mul (gate_smooth P.VTd P.kd hkd)).mul
+    (contDiff_id.sub contDiff_const)
+
+private lemma calcium_ne (P : Parameters) (hGCa : 0 < P.GCa) (V : ℝ)
+    (hV : V ≠ P.ECa) : calcium P V ≠ 0 := by
+  exact mul_ne_zero (mul_ne_zero hGCa.ne' (gate_pos _ _ _).ne') (sub_ne_zero.mpr hV)
+
+private lemma current_eq (P : Parameters) (s : State) :
+    current P s = -calcium P (s 0) * s 1 - potassium P (s 0) * s 2 := by
+  dsimp [current, calcium, potassium]
+  ring
+
+private lemma graph_eq (P : Parameters) (q : Chart) :
+    criticalGraph P q = -(potassium P (q 0) * q 1) / calcium P (q 0) := by
+  dsimp [criticalGraph, calcium, potassium]
+  congr 1
+  ring
+
+private lemma graph_smooth (P : Parameters) (hkd : P.kd ≠ 0) (q : Chart) (hGCa : 0 < P.GCa)
+    (hq : q 0 ≠ P.ECa) : ContDiffAt ℝ ∞ (criticalGraph P) q := by
+  have he : criticalGraph P = fun r => -(potassium P (r 0) * r 1) / calcium P (r 0) :=
+    funext (graph_eq P)
+  rw [he]
+  apply ContDiffAt.div
+  · unfold potassium
+    fun_prop
+  · exact (calcium_smooth P hkd).contDiffAt.comp q
+      (by fun_prop : ContDiffAt ℝ ∞ (fun r : Chart => r 0) q)
+  · exact calcium_ne P hGCa _ hq
+
+private lemma partials (P : Parameters) (hkd : P.kd ≠ 0) (s : State) :
+    hV P s = -deriv (calcium P) (s 0) * s 1 - P.GK * s 2 ∧
+    hF P s = -calcium P (s 0) ∧ hX P s = -potassium P (s 0) := by
+  have hc := ((calcium_smooth P hkd).differentiable (by simp) (s 0)).hasDerivAt
+  have hk : HasDerivAt (potassium P) P.GK (s 0) := by
+    change HasDerivAt (fun V : ℝ => P.GK * (V - P.EK)) P.GK (s 0)
+    convert! ((hasDerivAt_id (s 0)).sub_const P.EK).const_mul P.GK using 1
+    simp
+  constructor
+  · unfold hV
+    simp_rw [current_eq]
+    convert! ((hc.neg.mul_const (s 1)).sub (hk.mul_const (s 2))).deriv using 1
+  constructor
+  · unfold hF
+    simp_rw [current_eq]
+    simp
+  · unfold hX
+    simp_rw [current_eq]
+    simp
+
+private lemma graph_current (P : Parameters) (hGCa : 0 < P.GCa) (q : Chart)
+    (hq : q 0 ≠ P.ECa) : current P (graphPoint P q) = 0 := by
+  rw [current_eq]
+  simp only [graphPoint, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val, graph_eq]
+  field_simp [calcium_ne P hGCa _ hq]
+  ring
+
+private lemma graph_derivative (P : Parameters) (hkd : P.kd ≠ 0) (hGCa : 0 < P.GCa)
+    (q : ℝ → Chart) (v : Chart) (t d : ℝ) (hne : q t 0 ≠ P.ECa)
+    (hq : HasDerivAt q v t) (hd : HasDerivAt (fun u => criticalGraph P (q u)) d t) :
+    hV P (graphPoint P (q t)) * v 0 + hF P (graphPoint P (q t)) * d +
+      hX P (graphPoint P (q t)) * v 1 = 0 := by
+  have hv := (hasDerivAt_pi.mp hq) 0
+  have hx := (hasDerivAt_pi.mp hq) 1
+  have hc := (((calcium_smooth P hkd).differentiable (by simp) (q t 0)).hasDerivAt).comp t hv
+  have hk := ((hv.sub_const P.EK).const_mul P.GK)
+  have hh := (hc.neg.mul hd).sub (hk.mul hx)
+  have he : (fun u => current P (graphPoint P (q u))) =ᶠ[nhds t] (fun _ => 0) := by
+    have hn := hv.continuousAt.eventually_ne hne
+    filter_upwards [hn] with u hu
+    exact graph_current P hGCa (q u) hu
+  have hzero := (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq he
+  have hh' : HasDerivAt (fun u => current P (graphPoint P (q u)))
+      ((-deriv (calcium P) (q t 0) * v 0 * criticalGraph P (q t) +
+        -calcium P (q t 0) * d) - (P.GK * v 0 * q t 1 + potassium P (q t 0) * v 1)) t := by
+    convert! hh using 1
+    · ext u
+      simp [current_eq, graphPoint, potassium]
+    · simp [potassium]
+  have hd0 := hh'.unique hzero
+  rw [(partials P hkd _).1, (partials P hkd _).2.1, (partials P hkd _).2.2]
+  simp only [graphPoint, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val]
+  nlinarith [hd0]
+
+private lemma field_smooth (P : Parameters) (hτf : 0 < P.τf) (hτx : 0 < P.τx)
+    (hkd : P.kd ≠ 0) (hkf : P.kf ≠ 0) (hkx : P.kx ≠ 0)
+    (q : Chart) (hGCa : 0 < P.GCa) (hq : q 0 ≠ P.ECa) :
+    DifferentiableAt ℝ (desingularizedField P) q := by
+  have hg := graph_smooth P hkd q hGCa hq
+  have hcal := calcium_smooth P hkd
+  have hc : ContDiff ℝ ∞ (deriv (calcium P)) :=
+    (calcium_smooth P hkd).deriv' (n := ∞)
+  have hgf := (gate_smooth P.VTf P.kf hkf).contDiffAt.comp q
+    (by fun_prop : ContDiffAt ℝ ∞ (fun r : Chart => r 0) q)
+  have hgx := (gate_smooth P.VTx P.kx hkx).contDiffAt.comp q
+    (by fun_prop : ContDiffAt ℝ ∞ (fun r : Chart => r 0) q)
+  have hsf : ContDiffAt ℝ ∞ (fun r : Chart =>
+      (gate P.VTf P.kf (r 0) - criticalGraph P r) / P.τf) q :=
+    (hgf.sub hg).div contDiffAt_const hτf.ne'
+  have hsx : ContDiffAt ℝ ∞ (fun r : Chart =>
+      (gate P.VTx P.kx (r 0) - r 1) / P.τx) q :=
+    (hgx.sub (by fun_prop : ContDiffAt ℝ ∞ (fun r : Chart => r 1) q)).div contDiffAt_const hτx.ne'
+  have hs : ContDiffAt ℝ ∞ (desingularizedField P) q := by
+    apply contDiffAt_pi.mpr
+    intro i
+    simp only [desingularizedField, numerator]
+    simp_rw [(partials P hkd _).1, (partials P hkd _).2.1, (partials P hkd _).2.2]
+    simp only [slowF, slowX, graphPoint, potassium]
+    fin_cases i
+    · simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, neg_mul,
+        Matrix.cons_val, neg_sub, sub_neg_eq_add, Fin.zero_eta]
+      fun_prop
+    · simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, neg_mul,
+        Matrix.cons_val, neg_sub, sub_neg_eq_add, Fin.mk_one, Matrix.cons_val_fin_one]
+      fun_prop
+  exact hs.differentiableAt (by simp)
+
+private lemma pair_product (J : Matrix (Fin 2) (Fin 2) ℂ) (a b c d : ℝ)
+    (hab : IsEigenvaluePair J a b) (hcd : IsEigenvaluePair J c d) : a * b = c * d := by
+  have h := congrArg (fun p : Polynomial ℂ => p.eval 0) (hab.symm.trans hcd)
+  simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
+    Polynomial.eval_C, zero_sub, neg_mul_neg] at h
+  exact_mod_cast h
+
+private lemma pair_nonreal (J : Matrix (Fin 2) (Fin 2) ℂ) (a b : ℝ) (z : ℂ)
+    (hab : IsEigenvaluePair J a b) (hz : IsEigenvaluePair J z (star z)) : z.im = 0 := by
+  have h := congrArg (fun p : Polynomial ℂ => p.eval z) (hab.symm.trans hz)
+  simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
+    Polynomial.eval_C, sub_self, zero_mul] at h
+  rcases mul_eq_zero.mp h with h | h
+  · have he := congrArg Complex.im (sub_eq_zero.mp h)
+    simpa using he
+  · have he := congrArg Complex.im (sub_eq_zero.mp h)
+    simpa using he
+
+end Helpers
+
 /-- The `(1, 2)` fast–slow analysis of the three-variable cardiac action-potential model:
 the layer equilibria and graph chart, attracting and repelling parts, nondegenerate folds,
 the differentiated reduced equations, the desingularized field, ordinary and folded
@@ -191,7 +363,7 @@ Source: P. Kügler, A. H. Erhardt and M. A. K. Bulelzai, "Early afterdepolarizat
 cardiac action potentials as mixed mode oscillations due to a folded node singularity",
 PLOS ONE 13(12) (2018), e0209498, https://doi.org/10.1371/journal.pone.0209498;
 Eq. (1), steady-state functions, Eqs. (3)–(11), pp. 3–8. -/
-public theorem_wanted folded_singularities (P : Parameters)
+public theorem folded_singularities (P : Parameters)
     (hCm : 0 < P.Cm) (hτf : 0 < P.τf) (hτx : 0 < P.τx)
     (hkd : P.kd ≠ 0) (hkf : P.kf ≠ 0) (hkx : P.kx ≠ 0) (hGCa : 0 < P.GCa) :
     (∀ s : State, P.Cm • fullField P s = fastField P P.Cm s) ∧
@@ -234,5 +406,98 @@ public theorem_wanted folded_singularities (P : Parameters)
       ¬ (IsFoldedNode P q ∧ IsFoldedSaddle P q) ∧
       ¬ (IsFoldedNode P q ∧ IsFoldedFocus P q) ∧
       ¬ (IsFoldedSaddle P q ∧ IsFoldedFocus P q))
+    := by
+  have hcm : P.Cm ≠ 0 := hCm.ne'
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro s
+    ext i
+    fin_cases i
+    · simpa [fullField, fastField] using mul_div_cancel₀ (current P s) hcm
+    · simp [fullField, fastField]
+    · simp [fullField, fastField]
+  · intro s
+    have hc : Continuous (fun ε : ℝ => fastField P ε s) := by
+      apply continuous_pi
+      intro i
+      fin_cases i <;> dsimp [fastField] <;> fun_prop
+    exact hc.continuousAt.tendsto
+  · intro s
+    constructor
+    · simp [layerField, fastField]
+    · simp only [layerField, fastField, zero_mul, criticalManifold, Set.mem_ofPred_eq]
+      constructor
+      · intro h
+        have := congrFun h 0
+        simpa using this
+      · intro h
+        ext i
+        fin_cases i <;> simp [h]
+  · intro V f x hV
+    have hn := calcium_ne P hGCa V hV
+    rw [current_eq, graph_eq]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    rw [eq_div_iff hn]
+    constructor <;> intro h <;> nlinarith
+  · intro s
+    exact ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩
+  · intro q v t hne hq
+    have hg := ((graph_smooth P hkd (q t) hGCa hne).differentiableAt (by simp)).hasFDerivAt
+    have hd := hg.comp_hasDerivAt t hq
+    let d := fderiv ℝ (criticalGraph P) (q t) v
+    have hconstraint := graph_derivative P hkd hGCa q v t d hne hq hd
+    have hn : hF P (graphPoint P (q t)) ≠ 0 := by
+      rw [(partials P hkd _).2.1]
+      exact neg_ne_zero.mpr (calcium_ne P hGCa _ hne)
+    constructor
+    · rintro ⟨hf, hx⟩
+      have he : d = slowF P (graphPoint P (q t)) := hd.unique hf
+      refine ⟨?_, hx⟩
+      dsimp [numerator]
+      rw [he, hx] at hconstraint
+      linarith
+    · rintro ⟨hf, hx⟩
+      have he : d = slowF P (graphPoint P (q t)) := by
+        dsimp [numerator] at hf
+        rw [hx] at hconstraint
+        have hm : hF P (graphPoint P (q t)) * (d - slowF P (graphPoint P (q t))) = 0 := by
+          nlinarith
+        exact sub_eq_zero.mp ((mul_eq_zero.mp hm).resolve_left hn)
+      exact ⟨he ▸ hd, hx⟩
+  · intro q hq
+    exact ⟨field_smooth P hτf hτx hkd hkf hkx q hGCa hq, rfl⟩
+  · intro q hq
+    have ho : IsOrdinary P q ↔ current P (graphPoint P q) = 0 ∧
+        slowF P (graphPoint P q) = 0 ∧ slowX P (graphPoint P q) = 0 := by
+      simp [IsOrdinary, hq]
+    refine ⟨ho, ?_, ?_, ?_, ?_⟩
+    · rw [ho]
+      constructor
+      · rintro ⟨hh, hf, hx⟩
+        ext i
+        fin_cases i <;> simp [fullField, hh, hf, hx]
+      · intro h
+        have hh := congrFun h 0
+        have hf := congrFun h 1
+        have hx := congrFun h 2
+        exact ⟨(div_eq_zero_iff.mp (by simpa [fullField] using hh)).resolve_right hcm,
+          by simpa [fullField] using hf, by simpa [fullField] using hx⟩
+    · intro h
+      obtain ⟨_, hf, hx⟩ := ho.mp h
+      ext i
+      fin_cases i <;> simp [desingularizedField, numerator, hf, hx]
+    · simp [IsFolded, hq]
+    · rintro ⟨_, ⟨_, hv, _⟩, hn⟩
+      ext i
+      fin_cases i <;> simp [desingularizedField, hn, hv]
+  · intro q
+    refine ⟨Iff.rfl, Iff.rfl, Iff.rfl, ?_, ?_, ?_⟩
+    · rintro ⟨⟨_, a, b, hab, hp⟩, ⟨_, c, d, hcd, hn⟩⟩
+      have he := pair_product _ a b c d hab hcd
+      linarith
+    · rintro ⟨⟨_, a, b, hab, _⟩, ⟨_, z, hz, hn⟩⟩
+      exact hn (pair_nonreal _ a b z hab hz)
+    · rintro ⟨⟨_, a, b, hab, _⟩, ⟨_, z, hz, hn⟩⟩
+      exact hn (pair_nonreal _ a b z hab hz)
+
 
 end WantedExt.Biology.FoldedSingularitiesWanted
