@@ -8,7 +8,7 @@ $$
 
 where $D$ has domain $\{u\in H^2(0,1):u(0)=u(1)=0\}$ and $M$ has domain $H^2(0,1)$, both acting by $u''$. The graph closure is the operator whose graph consists of limits of pairs $(u_j,u_j'')$ in $L^2\times L^2$. The closure of $D_c$ is self-adjoint (it equals its Hilbert adjoint), so $D_c$ is essentially self-adjoint. The closure of $M_c$ is not self-adjoint.
 
-The compactly supported restriction $D_c$ is symmetric: it agrees with its adjoint on $D(D_c)$.
+The operator $D_c$ is symmetric: $\langle\varphi,D_c\psi\rangle=\langle D_c\varphi,\psi\rangle$ for all $\varphi,\psi\in D(D_c)$; equivalently $D_c\subseteq D_c^*=D$.
 
 ## Depends on
 
