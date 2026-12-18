@@ -1,15 +1,15 @@
-# Normalizers and normality
+# The full normalizer criterion for normality
 
 For any subgroup $H$ of a group $G$, the normalizer $\{g\in G:gHg^{-1}=H\}$ equals $G$ if and only if $H$ is normal in $G$.
 
 ## Idea
 
-The normalizer describes where conjugation preserves a set. For a subgroup, normality asks whether this holds throughout the ambient group.
+Conjugation may rearrange elements inside a subgroup without sending any of them outside it. Normality asks for preservation of the set, not for each of its elements to be fixed.
 
 ## Statements
 
 - [When a subgroup has the whole group as its normalizer](when-a-subgroup-has-the-whole-group-as-its-norma.md) — `Subgroup.normalizer_eq_top_iff`.
-- [A one-sided test for normalizing a finite set](a-one-sided-test-for-normalizing-a-finite-set.md)
+- [A one-sided test for normalizing a finite set](a-one-sided-test-for-normalizing-a-finite-set.md) — gives a one-sided membership test for the normalizer when the set under conjugation is finite.
 
 ## In Mathlib
 

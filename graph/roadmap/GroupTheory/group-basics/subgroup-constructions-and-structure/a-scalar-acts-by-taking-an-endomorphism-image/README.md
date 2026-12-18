@@ -1,10 +1,10 @@
-# Pointwise actions on subgroups
+# A scalar acts by taking an endomorphism image
 
 Let a monoid $M$ act on a group $G$ by endomorphisms, so each map $x\mapsto a\cdot x$ preserves multiplication and the identity. For any $a\in M$ and subgroup $H\le G$, the pointwise action $a\cdot H$ equals the image subgroup of $H$ under that endomorphism.
 
 ## Idea
 
-An action by endomorphisms carries each element of a subgroup to its image. The collection of these images is the transformed subgroup.
+Fix the scalar and follow elements forward under its action. This viewpoint needs no inverse for the scalar: even if distinct elements arrive at the same place, their image still makes sense.
 
 ## Statements
 
