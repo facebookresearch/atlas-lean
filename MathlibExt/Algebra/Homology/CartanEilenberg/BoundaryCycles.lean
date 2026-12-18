@@ -6,9 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Author: @toskua, Avocado
+-/
+
 
 module
 
+public import MathlibExt.Algebra.Homology.BoundaryImages
 public import Mathlib.Algebra.Homology.ImageToKernel
 public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
@@ -57,12 +62,10 @@ private theorem factorThruImage_abelianImageIso_hom {X Y : C} (f : X ⟶ Y) :
   rw [Category.assoc, Abelian.imageIsoImage_hom_comp_image_ι]
   exact (Abelian.image.fac f).trans (image.fac f).symm
 
-/-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
-the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. For j ∈ ℕ,
-boundaryFrom(L,j) is the outgoing image Bⱼ⁽out⁾. In positive degree j+1 it is the incoming
-boundary of degree j; in degree zero it is zero. -/
-noncomputable abbrev boundaryFrom (L : ChainComplex C ℕ) (j : ℕ) : C :=
-  image (L.dFrom j)
+/-- The canonical successor relation in the natural-number chain shape. -/
+theorem chainComplexSuccRel (j : ℕ) :
+    (ComplexShape.down ℕ).Rel (j + 1) j :=
+  rfl
 
 /-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
 the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. For every j ∈ ℕ
@@ -112,6 +115,16 @@ theorem boundaryFromSuccToAbelianImageIso_hom_ι (L : ChainComplex C ℕ) (j : �
     Category.assoc, abelianImageIso_inv_ι]
   exact L.boundaryFromSuccToCanonicalImageIso_hom_ι j
 
+/-- The boundary sourced in degree `j+1` is the image of the differential
+into degree `j`. -/
+noncomputable def boundaryFromSuccIso (L : ChainComplex C ℕ) (j : ℕ) :
+    L.boundaryFrom (j + 1) ≅ image (L.dTo j) := by
+  let eTo : image (L.dTo j) ≅ image (L.d (j + 1) j) :=
+    image.eqToIso (L.dTo_eq (chainComplexSuccRel j)) ≪≫
+      asIso (image.preComp (L.xPrevIso (chainComplexSuccRel j)).hom
+        (L.d (j + 1) j))
+  exact L.boundaryFromSuccToCanonicalImageIso j ≪≫ eTo.symm
+
 /-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
 the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. The outgoing
 boundary in degree zero is a zero object: B₀⁽out⁾ ≅ 0, since a nonnegative chain complex has no
@@ -119,42 +132,6 @@ differential out of degree zero. -/
 noncomputable def boundaryFromZeroIso (L : ChainComplex C ℕ) :
     L.boundaryFrom 0 ≅ 0 :=
   imageZero' (L.dFrom_eq_zero (i := 0) (by simp))
-
-/-- Let C be abelian, f : L → L′ a map of ℕ-indexed chain complexes, and j ∈ ℕ. The commuting
-differential square induces a morphism Bⱼ⁽out⁾(L) → Bⱼ⁽out⁾(L′) of outgoing images. -/
-noncomputable def boundaryFromMap {L L' : ChainComplex C ℕ}
-    (f : L ⟶ L') (j : ℕ) :
-    L.boundaryFrom j ⟶ L'.boundaryFrom j :=
-  image.map (f.sqFrom j)
-
-@[reassoc (attr := simp)]
-theorem boundaryFromMap_ι {L L' : ChainComplex C ℕ}
-    (f : L ⟶ L') (j : ℕ) :
-    boundaryFromMap f j ≫ image.ι (L'.dFrom j) =
-      image.ι (L.dFrom j) ≫ f.next j := by
-  exact image.map_ι (f.sqFrom j)
-
-@[reassoc (attr := simp)]
-theorem factor_boundaryFromMap {L L' : ChainComplex C ℕ}
-    (f : L ⟶ L') (j : ℕ) :
-    factorThruImage (L.dFrom j) ≫ boundaryFromMap f j =
-      f.f j ≫ factorThruImage (L'.dFrom j) := by
-  exact image.factor_map (f.sqFrom j)
-
-@[simp]
-theorem boundaryFromMap_id (L : ChainComplex C ℕ) (j : ℕ) :
-    boundaryFromMap (𝟙 L) j = 𝟙 _ := by
-  change image.map (Hom.sqFrom (𝟙 L) j) = 𝟙 _
-  rw [Hom.sqFrom_id, image.map_id]
-
-@[reassoc, simp]
-theorem boundaryFromMap_comp {L L' L'' : ChainComplex C ℕ}
-    (f : L ⟶ L') (g : L' ⟶ L'') (j : ℕ) :
-    boundaryFromMap (f ≫ g) j =
-      boundaryFromMap f j ≫ boundaryFromMap g j := by
-  change image.map ((f ≫ g).sqFrom j) =
-    image.map (f.sqFrom j) ≫ image.map (g.sqFrom j)
-  rw [Hom.sqFrom_comp, image.map_comp]
 
 /-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
 the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. The incoming
