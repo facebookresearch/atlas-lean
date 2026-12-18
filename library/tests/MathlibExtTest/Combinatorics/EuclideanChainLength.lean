@@ -26,7 +26,7 @@ namespace MathlibExtTest.Combinatorics.EuclideanChainLength
 
 -- The chain `1, 5, 4, 3, 2, 1, 0` has six positive terms.
 example : euclideanChainLength 1 5 = 6 :=
-  (euclideanChainLength_one_left_and_one_right 5 Nat.one_pos).1
+  (euclideanChainLength_one_left_and_one_right (x := 1) 5).1
 
 -- The defining recursion alone gives the same value.
 example : euclideanChainLength 1 5 = 6 := by
@@ -34,11 +34,11 @@ example : euclideanChainLength 1 5 = 6 := by
 
 -- `y = 0` is allowed: the chain `1, 0` has one positive term.
 example : euclideanChainLength 1 0 = 1 :=
-  (euclideanChainLength_one_left_and_one_right 0 Nat.one_pos).1
+  (euclideanChainLength_one_left_and_one_right (x := 1) 0).1
 
 -- The chain `7, 1, 0` has two positive terms.
 example : euclideanChainLength 7 1 = 2 :=
-  (euclideanChainLength_one_left_and_one_right 0 (by decide : 0 < 7)).2
+  (euclideanChainLength_one_left_and_one_right (x := 7) 0).2
 
 -- The recursion also gives `F(0, 1) = 2`, so the second value does not need `0 < x`.
 example : euclideanChainLength 0 1 = 2 := by
@@ -70,9 +70,9 @@ example : euclideanChainLength 133 60 = 8 ∧ euclideanChainLength 13 86 = 10 :=
 
 -- The quotient is one when the arguments are equal, and four for `(3, 12)`.
 example : euclideanChainLength 6 6 = 2 := by
-  simpa using euclideanChainLength_of_dvd (x := 6) (y := 6) (by decide) (by decide) (by decide)
+  simpa using euclideanChainLength_of_dvd (x := 6) (y := 6) (by decide) (by decide)
 
 example : euclideanChainLength 3 12 = 5 := by
-  simpa using euclideanChainLength_of_dvd (x := 3) (y := 12) (by decide) (by decide) (by decide)
+  simpa using euclideanChainLength_of_dvd (x := 3) (y := 12) (by decide) (by decide)
 
 end MathlibExtTest.Combinatorics.EuclideanChainLength
