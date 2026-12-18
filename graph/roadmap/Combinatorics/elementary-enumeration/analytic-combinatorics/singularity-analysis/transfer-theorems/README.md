@@ -24,3 +24,4 @@ Coefficient estimates from algebraic and logarithmic singular expansions, includ
 - [Coefficients of a function of logarithmic type](logarithmic-type-coefficients.md)
 - [Transfer of expansions at several dominant singularities](multiple-singularity-transfer.md)
 - [Darboux’s coefficient decay theorem](darboux-boundary-decay.md)
+- [Uniform binomial remainder for the scaled Hankel logarithm](hankel-log-binomial-remainder.md)
