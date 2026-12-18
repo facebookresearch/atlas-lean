@@ -5,6 +5,7 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](commutative-ring-with-identity.md)
 - [The Frobenius endomorphism and its iterates](frobenius-endomorphism-basics/README.md)
 - [Field](field.md)
+- [Tropical semirings](tropical-semirings/README.md)
 - [Ring with identity](ring-with-identity.md)
 - [Ring congruences and quotient homomorphisms](ring-congruences-and-quotient-homomorphisms/README.md)
 - [Commutative ring, not necessarily with an identity element](commutative-ring.md)
