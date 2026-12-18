@@ -1,6 +1,9 @@
 # Model checking LTL for concurrent programs is PSPACE-complete
 
-**Lemma (Dimitrova, Finkbeiner, Kovács, Rabe and Seidl).** The model checking problem for [linear temporal logic](../linear-temporal-logic/formula.md) on [concurrent programs](concurrent-programs-with-interleaving-semantics.md) is [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)-complete, both in the size of the formula and in the size of the transition systems.
+**Lemma (Dimitrova, Finkbeiner, Kovács, Rabe and Seidl).** For [linear temporal logic](../linear-temporal-logic/formula.md) on [concurrent programs](concurrent-programs-with-interleaving-semantics.md):
+
+1. the combined model checking problem (given the component processes $P_1, \dots, P_n$ and an LTL formula $\varphi$) is [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)-complete;
+2. the program complexity (for a fixed LTL formula $\varphi$ over a fixed finite set of atomic propositions, measured in the sizes of the component transition systems $P_1, \dots, P_n$) is [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)-complete.
 
 ## Depends on
 

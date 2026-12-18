@@ -1,6 +1,9 @@
 # Model checking SecLTL is PSPACE-complete
 
-**Theorem (Dimitrova, Finkbeiner, Kovács, Rabe and Seidl; Clarkson, Finkbeiner, Koleini, Micinski, Rabe and Sánchez).** The model checking problem for [SecLTL](secltl.md) on input-enabled transition systems is [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)-complete, both in the size of the specification and in the size of the transition system (Dimitrova et al., Section 1, p. 3, and Section 3.3, Theorem 3, p. 11). For the lower bound in the size of the transition system, PSPACE-hardness already holds for a fixed SecLTL formula in which the hide operator $\mathcal{H}$ does not occur in the scope of temporal operators (Clarkson et al., Section 5.3, p. 12, and Section 6, p. 14).
+**Theorem (Dimitrova, Finkbeiner, Kovács, Rabe and Seidl; Clarkson, Finkbeiner, Koleini, Micinski, Rabe and Sánchez).** For [SecLTL](secltl.md) on input-enabled transition systems:
+
+1. the combined model checking problem (given an input-enabled transition system $M$ and a SecLTL formula $\varphi$) is [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)-complete in $|M|$ and $|\varphi|$ (Dimitrova et al., Section 1, p. 3, and Section 3.3, Theorem 3, p. 11);
+2. there exist fixed disjoint finite sets $\mathcal{V}_{\mathcal{I}}$ and $\mathcal{V}_{\mathcal{O}}$ of binary input and output variables and a fixed SecLTL formula $\psi$ over $\mathcal{V}_{\mathcal{I}} \cup \mathcal{V}_{\mathcal{O}}$ in which the hide operator $\mathcal{H}$ does not occur in the scope of temporal operators (in particular, $\psi$ has no nested hide operators) such that deciding $M \models \psi$ for a given input-enabled transition system $M = (\mathcal{V}_{\mathcal{I}}, \mathcal{V}_{\mathcal{O}}, S, s_0, \delta)$ is [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)-complete in $|M|$ (Dimitrova et al., Section 1, p. 3, and Section 3.3, Theorem 3, p. 11; Clarkson et al., Section 5.3, p. 12, and Section 6, p. 14).
 
 ## Depends on
 
