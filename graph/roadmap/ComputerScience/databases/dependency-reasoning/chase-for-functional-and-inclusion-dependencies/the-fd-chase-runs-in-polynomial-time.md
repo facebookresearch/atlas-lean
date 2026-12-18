@@ -6,6 +6,8 @@ time polynomial in the sizes of $S$ and $\Sigma$, and when it is not $\bot$ so c
 ## Depends on
 
 - [The chase for functional dependencies on sets of atoms](the-chase-for-functional-dependencies-on-sets-of-atoms.md)
+- [Unique outcome of the functional-dependency chase](unique-outcome-of-the-fd-chase.md)
+- [Chase homomorphism of a successful functional-dependency chase sequence](chase-homomorphism-of-a-successful-fd-chase-sequence.md)
 - [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
