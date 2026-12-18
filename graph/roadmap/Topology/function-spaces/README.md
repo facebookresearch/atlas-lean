@@ -7,3 +7,4 @@ Spaces of continuous maps with the compact-open topology, bounded continuous fun
 - [Stone–Weierstrass theorem for lattices of continuous functions](stone-weierstrass-lattice.md)
 - [Uniform approximation and function algebras](uniform-approximation-and-function-algebras/README.md)
 - [Compact-open topology](compact-open-topology/README.md)
+- [Completeness of bounded continuous maps into a closed Euclidean set](completeness-of-bounded-continuous-maps.md)
