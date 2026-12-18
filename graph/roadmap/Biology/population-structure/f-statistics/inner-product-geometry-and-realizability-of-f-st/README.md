@@ -16,3 +16,4 @@
 - [Cauchy–Schwarz inequality for f-statistics](sq-f4-le-f2-mul-f2.md)
 - [Equality case of the Cauchy–Schwarz inequality for f-statistics](sq-f4-eq-f2-mul-f2-iff.md)
 - [Thales criterion for a negative f3](f3-neg-iff-mem-ball.md)
+- [Partial drifts on distinct tree edges are orthogonal](tree-partial-drifts-orthogonal.md)
