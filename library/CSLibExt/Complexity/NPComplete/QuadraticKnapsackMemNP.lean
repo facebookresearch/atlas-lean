@@ -39,8 +39,8 @@ sum to `P ≥ K`.
   check `Cslib.Complexity.Karp.SSVerify.ssCheck`, given the numbers in canonical binary, the total
   as target and the mask; the comparisons `W ≤ c` and `K ≤ P` use
   `Cslib.Complexity.PolynomialEncoding.FrameLoop.polyNatLt`, and the rest uses the loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyCheckRaw`). `checkRaw_eq`
-  relates it to `check`.
+  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyCheckFields`). `checkRaw_eq`
+  relates it to `check`, and `verify` adds the decoding tests (`polyVerify`).
 * `quadraticKnapsack_mem_NP`: QUADRATIC KNAPSACK belongs to NP.
 -/
 
@@ -75,7 +75,8 @@ private def check (i : QuadraticKnapsackInstance) (z : Certificate) : Bool :=
     decide ((pick i.2.2.1.flatten z.2.2.1.flatten).sum = z.2.2.2) &&
     !decide (z.2.2.2 < i.2.2.2)
 
--- The sum that a mask picks, as a sum over positions.
+-- The sum that a mask picks, as a sum over positions. The same private glue is in
+-- `Karp/MultipleKnapsack.lean`.
 private theorem sum_pick_eq_sum_range : ∀ (as : List ℕ) (m : List Bool),
     (pick as m).sum = ∑ k ∈ Finset.range as.length, if m.getD k false then as.getD k 0 else 0
   | [], _ => by simp [pick]
@@ -104,7 +105,8 @@ private theorem sum_pick_map_and (b : Bool) : ∀ (r : List ℕ) (m : List Bool)
     simp only [List.headD_cons, List.tail_cons, sum_pick_map_and b r m]
     cases b <;> cases c <;> simp
 
--- A mask split after the length of the first list picks from each part separately.
+-- A mask split after the length of the first list picks from each part separately. The same
+-- private glue is in `EnvyFreeAllocation/Membership.lean`.
 private theorem pick_append : ∀ (l₁ l₂ : List ℕ) (w₁ w₂ : List Bool), w₁.length = l₁.length →
     pick (l₁ ++ l₂) (w₁ ++ w₂) = pick l₁ w₁ ++ pick l₂ w₂
   | [], _, [], _, _ => rfl
@@ -159,7 +161,8 @@ private theorem check_sound {i : QuadraticKnapsackInstance} {z : Certificate}
   · rw [← hm, ← profit_eq (hQ.trans hm.symm) (fun r h => (hr r h).trans hm.symm)]
     exact hKP
 
-/-- The mask of a set `S` of items among `n`. -/
+/-- The mask of a set `S` of items among `n`. The same private glue, for a predicate, is in
+`Karp/MultipleKnapsack.lean`. -/
 private def maskOf (n : ℕ) (S : Finset ℕ) : List Bool := (List.range n).map (· ∈ S)
 
 private theorem length_maskOf (n : ℕ) (S : Finset ℕ) : (maskOf n S).length = n := by
@@ -211,7 +214,8 @@ private theorem check_complete {i : QuadraticKnapsackInstance} (hw : WellFormed 
 /-! ### The check on raw bit strings -/
 
 -- `normFrames` writes every framed binary payload in canonical form: it appends `true` to a
--- payload that ends with `false`. Sibling membership proofs carry the same glue.
+-- payload that ends with `false`. The same private glue is in
+-- `EnvyFreeAllocation/Membership.lean` and `Karp/CardinalitySubsetSum.lean`.
 private def normFrames : List Bool → List Bool :=
   blocks [] (fun b => [true, b]) (fun l => if l = some false then [true, true, false] else [false])
 
@@ -281,13 +285,15 @@ private theorem unframeBits_append (ps : List (List Bool)) (r : List Bool) :
   rw [blocks_frames]
   simp
 
+-- The same private glue is in `KAnonymityMemNP.lean`.
 private theorem unframeBits_frames (ps : List (List Bool)) :
     unframeBits (ps.map delimit).flatten = ps.flatten := by
   have h := unframeBits_append ps []
   rwa [List.append_nil, unframeBits, Cslib.Complexity.PolynomialEncoding.StreamScan.blocks_nil,
     List.append_nil] at h
 
--- A decoded list is a sequence of complete frames whose payloads decode.
+-- A decoded list is a sequence of complete frames whose payloads decode. The same private glue
+-- is in `PolynomialEncoding/FrameLoop.lean` and `KAnonymityMemNP.lean`.
 private theorem frames_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
     (h : bitDecode (α := List α) x = some as) :
     ∃ bs, x = (bs.map delimit).flatten ∧
@@ -358,24 +364,13 @@ private theorem ssCheck_bitEncode (as : List ℕ) (t : ℕ) (w : List Bool) :
   rw [he, Bool.eq_iff_iff, Cslib.Complexity.Karp.SSVerify.ssCheck_encode, decide_eq_true_iff]
 
 -- A lockstep check over two lists, each entry compared with a function of the other.
-private theorem all_zip_eq {α β : Type} [DecidableEq α] (f : β → α) :
-    ∀ (l₁ : List α) (l₂ : List β),
-      (decide (l₁.length = l₂.length) && (l₁.zip l₂).all fun q => decide (q.1 = f q.2)) =
-        decide (l₁ = l₂.map f)
-  | [], [] => rfl
-  | [], _ :: _ => by simp
-  | _ :: _, [] => by simp
-  | a :: l₁, b :: l₂ => by
-    have ih := all_zip_eq f l₁ l₂
-    rw [Bool.eq_iff_iff] at ih ⊢
-    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at ih ⊢
-    simp only [List.length_cons, add_left_inj, List.zip_cons_cons, List.mem_cons,
-      forall_eq_or_imp, List.map_cons, List.cons.injEq]
-    constructor
-    · rintro ⟨hl, ha, hz⟩
-      exact ⟨ha, ih.1 ⟨hl, hz⟩⟩
-    · rintro ⟨ha, hz⟩
-      exact ⟨(ih.2 hz).1, ha, (ih.2 hz).2⟩
+private theorem all_zip_eq {α β : Type} [DecidableEq α] (f : β → α) (l₁ : List α) (l₂ : List β) :
+    (decide (l₁.length = l₂.length) && (l₁.zip l₂).all fun q => decide (q.1 = f q.2)) =
+      decide (l₁ = l₂.map f) := by
+  rw [Bool.eq_iff_iff]
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+  rw [← List.forall₂_eq_eq_eq, List.forall₂_map_right_iff, List.forall₂_iff_zip]
+  simp only [Prod.forall]
 
 private theorem pairMaskRaw_eq {mw Mw : List Bool} {m : List Bool} {M : List (List Bool)}
     (hm : bitDecode mw = some m) (hM : bitDecode Mw = some M) :
@@ -521,7 +516,8 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
--- A sum of naturals is below two to the length of the encoding of the list.
+-- A sum of naturals is below two to the length of the encoding of the list. The same private
+-- glue, in terms of `Nat.size`, is in `EnvyFreeAllocation/Membership.lean`.
 private theorem sum_lt_two_pow (as : List ℕ) : as.sum < 2 ^ (bitEncode as).length := by
   induction as with
   | nil => simp [bitEncode]
