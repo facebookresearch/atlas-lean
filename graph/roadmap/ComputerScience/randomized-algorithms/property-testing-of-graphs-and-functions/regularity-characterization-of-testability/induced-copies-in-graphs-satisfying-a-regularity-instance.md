@@ -8,13 +8,17 @@ $$
 
 where $S$ runs over the $h$-element subsets of $\{1, \dots, \ell\}$, $R_S$ is the weighted complete graph on $S$ with the weights $\eta_{i,j}$, and $\mathrm{IC}(H, R_S)$ is the quantity of the linked induced counting lemma (with $S$ in place of $\{1, \dots, h\}$), so that $\mathrm{IC}(H, R)$ is the average of $\mathrm{IC}(H, R_S)$ over the $h$-sets $S$.
 
-For every $\delta > 0$ and every integer $q \ge 1$ there are an integer $k = k(\delta, q)$ and a real $\gamma = \gamma(\delta, q) > 0$ with the following property. Let $R$ be a regularity instance of order at least $k$ and error parameter at most $\gamma$, let $\mathcal A$ be a set of pairwise non-isomorphic graphs on $q$ vertices, and let $G$ be a graph on $n$ vertices that satisfies $R$, with $n$ divisible by the order of $R$. Then the number of $q$-element vertex sets of $G$ that induce a graph isomorphic to a member of $\mathcal A$ is within $\delta \binom{n}{q}$ of
+This node covers the following estimate. For every $\delta > 0$ and every integer $q \ge 1$ there are an integer $k = k(\delta, q)$, a real $\gamma = \gamma(\delta, q) > 0$ and a lower bound $m_0$ on the class sizes with the following property. Let $R$ be a regularity instance of order $\ell \ge k$ and error parameter at most $\gamma$, let $\mathcal A$ be a set of pairwise non-isomorphic graphs on $q$ vertices, and let $G$ be a graph on $n$ vertices that satisfies $R$, with $n$ divisible by $\ell$ and $n/\ell \ge m_0$. Then the number of $q$-element vertex sets of $G$ that induce a graph isomorphic to a member of $\mathcal A$ is within $\delta \binom{n}{q}$ of
 
 $$
 \Big( \sum_{H \in \mathcal A} \mathrm{IC}(H, R) \Big) \binom{n}{q}.
 $$
 
 For a single graph $H$ the source proves the same estimate for every $h \le q$ (with $h$ in place of $q$ in the binomial coefficient); for $\mathcal A$ empty both sides are $0$.
+
+## Expansion
+
+The source states its Lemma 4.8 and Corollary 4.9 for every graph that satisfies the instance, with no lower bound on the class sizes, while its densities follow the floor convention of Comment 2.5 and its instances allow designated exceptional pairs. The lower bound $m_0$ above is this page's addition. Expanding this node means fixing $m_0$, in terms of $\delta$, $q$ and, if needed, $\ell$, with a proof that accounts for the rounding of the densities, for the exceptional pairs and, if the divisibility condition is dropped, for classes of unequal size, and checking the proof that testable properties are regular-reducible, on its own page in this folder, against the estimate so stated.
 
 ## Proof sketch
 
