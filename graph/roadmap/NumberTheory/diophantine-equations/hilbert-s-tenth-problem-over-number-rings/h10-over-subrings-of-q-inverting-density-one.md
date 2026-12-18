@@ -19,19 +19,29 @@ Conventions: a Diophantine model of $\mathbb{Z}$ over a ring $R$ is a computable
 
 ## Depends on
 
+
 - [Hilbert's tenth problem over a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md)
 - [Diophantine subsets of a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md)
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Density of a set](../../additive-number-theory/natural-and-logarithmic-density/has-density.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Hilbert's tenth problem over a ring of algebraic numbers](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-tenth-decidable-algebraic.md)
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Indices with a fixed divisor of the elliptic denominator form a subgroup](elliptic-denominator-divisibility-subgroup.md)
+- [Logarithms of elliptic denominators have quadratic growth](elliptic-denominator-quadratic-growth.md)
+- [An elliptic denominator at a prime product has a divisor absent at both factors](elliptic-denominator-prime-pair-divisor.md)
 
 ## Expansion
 
-Poonen models the integers by approximation. Fix an elliptic curve $E : y^2 = x^3 + ax + b$ of rank one over $\mathbb{Q}$ with generator $P$. The denominators of the coordinates of the multiples $nP$ form a divisibility sequence, and for large $n$ the point $nP$ has a primitive prime divisor; Poonen shows that the set of the largest primitive divisors $p_\ell$ of $\ell P$, for $\ell$ prime, has natural density zero. Forbidding these primes in denominators removes all multiples of $\ell P$ for unwanted $\ell$, and the choice can be arranged so that, apart from finitely many points, the only multiples of $P$ with coordinates in $\mathcal{O}_{\mathbb{Q},\mathcal{S}}$ are $\pm \ell_j P = (x_{\ell_j}, \pm y_{\ell_j})$ with $|y_{\ell_j} - j| < 10^{-j}$. Then $j \mapsto y_{\ell_j}$ is a Diophantine model of the positive integers: $k = i + j$ exactly when $|y_{\ell_i} + y_{\ell_j} - y_{\ell_k}| < 1/3$, and $k = i^2$ exactly when $|y_{\ell_i}^2 - y_{\ell_k}| < 2/5$, both expressible with sums of squares, and multiplication follows from $xy = \tfrac12((x+y)^2 - x^2 - y^2)$. A Diophantine model of $\mathbb{Z}$ makes Hilbert's tenth problem over the ring undecidable by Matiyasevich's theorem. A good expansion links pages for the elliptic-curve facts used (divisibility of denominators, primitive divisors, and Poonen's density-zero theorem for the primes $p_\ell$, proved with results of Serre) and for the transfer of undecidability along a Diophantine model.
+The linked denominator lemmas give divisibility along multiples, quadratic growth of the logarithms, and a prime divisor at a sufficiently large product of two primes that is absent at both factors. The prime-pair result allows the two factors to coincide. It does not state the survey’s general primitive-divisor assertion for every sufficiently large index. The proof of the prime-pair result also uses a local valuation calculation from the elliptic formal logarithm.
+
+For each prime $\ell$, Poonen takes $a_\ell$ to be the least positive integer with $d_{\ell^{a_\ell}}>1$, and $p_\ell$ to be the largest prime dividing that denominator. The finite exceptional set $L$ consists of the primes with $a_\ell>1$. At such a prime index, forbidding $p_\ell$ excludes multiples of $\ell^{a_\ell}P$, not necessarily all multiples of $\ell P$. The remaining prime-set steps include the density-zero argument for the indicator primes in Section 9, using Serre’s Galois-image result and Chebotarev; the computable selection of $\ell_i$ using equidistribution and denominator-density bounds; and the proofs that $\mathcal T_1$ and $\mathcal T_2$ are disjoint, computable, and of density zero. The point-selection step must also account for the primes excluded at products of selected indices, including squares, and at products of a selected index with a prime in $L$. Proposition 5.2 leaves only the points $\pm\ell_iP$ and a possible subset of the points $rP$ with $0\ne r$ dividing $\prod_{\ell\in L}\ell^{a_\ell-1}$, with the empty product taken as $1$.
+
+The arithmetic-model steps are to remove the unwanted coordinate values, define the image of the positive integers and the graphs of addition and squaring by rational inequalities encoded using four squares, and recover multiplication from addition and squaring. Poonen uses $|y(\ell_iP)-i|\le 1/(10i)$ and non-strict thresholds $3/10$ and $4/10$ for addition and squaring; Shlapentokh’s sketch uses $|y(\ell_iP)-i|<10^{-i}$ and strict thresholds $1/3$ and $2/5$. The passage from positive integers to a model of all of $\mathbb Z$, and the effective transfer of undecidability under the promised rational-coefficient convention without assuming that $\mathcal S$ is computable, remain separate steps.
 
 ## Sources
 
