@@ -20,8 +20,9 @@ perfect characteristic-p field. The coefficient ring is the original
 complete finite totally ramified Witt DVR; every map is the original
 Witt tensor map or its uniformizer localization.
 
-The generic general-linear point realization is the normalized native
-integration dictionary for its determinant-localized coordinate scheme.
+The generic general-linear point realization of the determinant-localized
+coordinate scheme is constructed as `generalLinearPointRealization` in
+`MathlibExt.AlgebraicGeometry.NativeGeneralLinearSchemeCoordinates`.
 The lattice and ind-space requests retain the exact functors, native
 matrix images, every perfect-algebra test including zero, actual proper
 algebraic-space deperfections, and closed transition maps. The algebraic
@@ -44,10 +45,6 @@ open MathlibExt.AlgebraicGeometry.RelativeWittSpaceStages
 open MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
 open MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
 open MathlibExt.AlgebraicGeometry.NativeGeneralLinearSchemeCoordinates
-
-/-- Realize the fixed determinant-localized coordinate scheme on every algebra. -/
-public def_wanted generalLinearPointRealization (B : Type) [CommRing B] (n : ℕ) :
-    PointRealization B n
 
 variable (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p]
   (B : Type) [CommRing B] [IsDomain B] [Algebra (WittVector p k) B] (pi : B)
