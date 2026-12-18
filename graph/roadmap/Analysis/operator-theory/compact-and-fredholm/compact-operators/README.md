@@ -11,3 +11,4 @@
 - [Relative bounds and compact resolvent products](relative-bounds-and-compact-resolvent-products/README.md)
 - [Spatial tail tests for potential multipliers](spatial-tail-tests-for-potential-multipliers/README.md)
 - [Dynamical localization tests for spectral types](dynamical-localization-tests-for-spectral-types/README.md)
+- [Potential criteria for the free Laplacian](potential-criteria-for-the-free-laplacian/README.md)
