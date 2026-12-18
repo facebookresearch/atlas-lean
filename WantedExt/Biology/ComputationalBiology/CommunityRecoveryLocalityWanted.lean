@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.CommunityRecoveryLocality
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Domains.Biology.ComputationalBiology.CommunityRecoveryLocalityRingCliquesWorstCaseErrorTendstoOne
 
 /-!
 # Information limits for community recovery from local measurements
@@ -163,24 +164,6 @@ theorem_wanted gridGraph_exists_worstCaseError_tendsto_zero {θ : unitInterval}
       Tendsto
         (fun k => worstCaseError (pairwiseLaw (gridGraph k (((k ^ 2 : ℕ) : ℝ) ^ β)) (lam k) θ)
           (ψ k)) atTop (𝓝 0)
-
-/-- **Converse of the information limit for `L`-wise samples on rings.** Fix `L ≥ 2`, a
-per-vertex error rate `p` with `0 < p < 1/2`, `ε > 0`, locality radii `r n` and sampling rates
-`λ n ≥ 0`, and take as hyperedges the `L`-cliques `ringCliques n (r n) L` of the ring. If
-eventually the expected sample size `m = λ |H|` is less than `(1 - ε) m*`, with
-`m* = lwiseThreshold n L p = n log n / (L (1 - e^{-D(P₀, P₁)}))`, then for every sequence of
-estimators `ψ n` the worst-case error probability `P_e(ψ n)` tends to `1`.
-
-Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
-arXiv:1602.03828, Section 4.2, equations (13)–(14), and Theorem 5, converse part. -/
-theorem_wanted ringCliques_worstCaseError_tendsto_one {L : ℕ} (hL : 2 ≤ L) {p : unitInterval}
-    (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1 / 2) {ε : ℝ} (hε : 0 < ε) (r : ℕ → ℕ)
-    (lam : ℕ → ℝ≥0)
-    (hm : ∀ᶠ n in atTop, lwiseSampleSize (ringCliques n (r n) L) (lam n) <
-      (1 - ε) * lwiseThreshold n L p)
-    (ψ : ∀ n : ℕ, (ringCliques n (r n) L → SampleList (Fin L → Bool)) → Fin n → Bool) :
-    Tendsto (fun n => worstCaseError (lwiseLaw (ringCliques n (r n) L) (lam n) p) (ψ n))
-      atTop (𝓝 1)
 
 /-- **Achievability of the information limit for `L`-wise samples on rings.** Fix `L ≥ 2`, a
 per-vertex error rate `p` with `0 < p < 1/2`, `ε > 0`, `c > 0`, locality radii `r n` and sampling
