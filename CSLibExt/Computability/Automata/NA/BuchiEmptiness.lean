@@ -14,6 +14,7 @@ module
 public import Cslib.Computability.Automata.NA.Basic
 public import Cslib.Foundations.Data.OmegaSequence.Temporal
 public import MathlibExt.Logic.Relation.FiniteReachability
+import Cslib.Foundations.Semantics.LTS.Relation
 
 /-!
 # Emptiness of nondeterministic Büchi automata
@@ -145,37 +146,19 @@ theorem exists_lasso_word_of_nonempty [Finite State] [Inhabited Symbol]
 a nondeterministic Büchi automaton, the automaton can move from $s$ to $t$ by reading some finite
 word (possibly empty) if and only if $t$ is reachable from $s$ in zero or more steps of the
 transition graph, which has an edge from $p$ to $q$ when some symbol takes $p$ to $q$. -/
+@[deprecated "Use `Cslib.LTS.reflTransGen_unlabelledTr_iff`." (since := "2026-12-15")]
 theorem exists_mTr_iff_reflTransGen {s t : State} :
-    (∃ u, na.MTr s u t) ↔ ReflTransGen na.Step s t := by
-  constructor
-  · rintro ⟨u, hu⟩
-    induction hu with
-    | refl => exact ReflTransGen.refl
-    | stepL htr _ ih => exact ReflTransGen.head ⟨_, htr⟩ ih
-  · intro h
-    induction h using ReflTransGen.head_induction_on with
-    | refl => exact ⟨[], LTS.MTr.refl⟩
-    | head hst _ ih =>
-        obtain ⟨x, hx⟩ := hst
-        obtain ⟨u, hu⟩ := ih
-        exact ⟨x :: u, LTS.MTr.stepL hx hu⟩
+    (∃ u, na.MTr s u t) ↔ ReflTransGen na.Step s t :=
+  (LTS.reflTransGen_unlabelledTr_iff na.toLTS).symm
 
 /-- **Nonempty words and paths of positive length.** For states $s$ and $t$ of a
 nondeterministic Büchi automaton, the automaton can move from $s$ to $t$ by reading some nonempty
 finite word if and only if $t$ is reachable from $s$ in one or more steps of the transition
 graph, which has an edge from $p$ to $q$ when some symbol takes $p$ to $q$. -/
+@[deprecated "Use `Cslib.LTS.transGen_unlabelledTr_iff`." (since := "2026-12-15")]
 theorem exists_ne_nil_mTr_iff_transGen {s t : State} :
-    (∃ v, v ≠ [] ∧ na.MTr s v t) ↔ TransGen na.Step s t := by
-  constructor
-  · rintro ⟨v, hv, hvt⟩
-    cases hvt with
-    | refl => exact absurd rfl hv
-    | stepL htr hrest =>
-        exact TransGen.head' ⟨_, htr⟩ (exists_mTr_iff_reflTransGen.mp ⟨_, hrest⟩)
-  · intro h
-    obtain ⟨u, ⟨x, hx⟩, hu⟩ := TransGen.head'_iff.mp h
-    obtain ⟨w, hw⟩ := exists_mTr_iff_reflTransGen.mpr hu
-    exact ⟨x :: w, List.cons_ne_nil _ _, LTS.MTr.stepL hx hw⟩
+    (∃ v, v ≠ [] ∧ na.MTr s v t) ↔ TransGen na.Step s t :=
+  (LTS.transGen_unlabelledTr_iff na.toLTS).symm
 
 /-- **The lasso condition in the transition graph.** A nondeterministic Büchi automaton has a
 lasso if and only if there are a start state $s_0$ and an accepting state $s$ such that $s$ is
@@ -185,7 +168,10 @@ takes $p$ to $q$. -/
 theorem hasLasso_iff_reachable :
     na.HasLasso ↔ ∃ s₀ ∈ na.start, ∃ s ∈ na.accept,
       ReflTransGen na.Step s₀ s ∧ TransGen na.Step s s := by
-  simp only [HasLasso, exists_mTr_iff_reflTransGen, exists_ne_nil_mTr_iff_transGen]
+  simp only [HasLasso]
+  exact exists_congr fun s₀ => and_congr_right fun _ => exists_congr fun s =>
+    and_congr_right fun _ => and_congr (LTS.reflTransGen_unlabelledTr_iff na.toLTS).symm
+      (LTS.transGen_unlabelledTr_iff na.toLTS).symm
 
 /-! ## Decision procedure -/
 
