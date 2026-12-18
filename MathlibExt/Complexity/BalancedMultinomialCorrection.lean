@@ -20,11 +20,9 @@ open Stirling Finset Real Filter
 open scoped Topology BigOperators
 
 /-- **The balanced multinomial correction has an exact fixed-order asymptotic.**
-For $r\ge1$, let $M_k=(rk)!/((k!)^r r^{rk})$, the probability that $rk$ independent
-uniform labels from $r$ categories have equal counts. This mass is at most one. As $k$
-grows, $(\sqrt k)^{r-1}M_k$ tends to $\sqrt r/(\sqrt{2\pi})^{r-1}$. The corresponding
-$2r$th root therefore has power-law exponent $-(r-1)/(4r)$, with its leading constant
-obtained by taking the same root of this limit.
+For $r\ge1$, let $M_k=(rk)!/((k!)^r r^{rk})$. Then $0<M_k\le1$ for every $k$. As $k$
+grows, $(\sqrt k)^{r-1}M_k$ tends to $B=\sqrt r/(\sqrt{2\pi})^{r-1}$, and
+$(\sqrt k)^{(r-1)/(2r)}M_k^{1/(2r)}$ tends to $B^{1/(2r)}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.38(d–e), p. 278, which asks for the unit upper bound and
