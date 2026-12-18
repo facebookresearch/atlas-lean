@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMemNP
+meta import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMemNP
+meta import MathlibExt.Computability.BinaryNatEncoding
+meta import MathlibExt.Computability.Complexity
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -16,8 +19,9 @@ import Mathlib.Tactic.FinCases
 
 The tests exercise small positive and negative instances, a sparse positive instance with a large
 binary vertex count (`n = 2 ^ 100`), degenerate bounds (`K = 0`, `K > n`), malformed edge lists,
-undecodable bit strings, a noncanonical natural-number payload, and the bounded-certificate
-verifier supplied by `partitionIntoCliques_mem_NP`.
+undecodable bit strings, a noncanonical natural-number payload, explicit witnesses on the concrete
+verifier `partitionIntoCliquesVerify`, and the bounded-certificate verifier supplied by
+`partitionIntoCliques_mem_NP`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesMemNP
@@ -131,6 +135,45 @@ example : partitionIntoCliquesDec (delimit [false, false] ++
     fun v => if v.val < 3 then 0 else 1, fun j u hu v hv huv => ?_⟩
   refine ⟨huv, ?_⟩
   fin_cases j <;> fin_cases u <;> fin_cases v <;> simp_all
+
+-- Concrete verifier checks with explicit witnesses.
+private abbrev triangleWitness : List (ℕ × ℕ) := [(1, 0), (2, 0)]
+
+-- The two-entry triangle witness passes on both the 3-vertex triangle and the sparse 2^100 input.
+#guard partitionIntoCliquesVerify (bitEncode triangle, bitEncode triangleWitness)
+#guard partitionIntoCliquesVerify (bitEncode sparseTriangle, bitEncode triangleWitness)
+
+-- Reject a duplicate member (same first coordinate twice).
+#guard !partitionIntoCliquesVerify (bitEncode triangle, bitEncode ([(1, 0), (1, 0)] : List (ℕ × ℕ)))
+#guard !partitionIntoCliquesVerify (bitEncode triangle, bitEncode ([(1, 0), (1, 2)] : List (ℕ × ℕ)))
+
+-- Reject a vertex appearing both as a member and as a leader (`1` is a member in `(1, 0)` and a
+-- leader in `(2, 1)`).
+#guard !partitionIntoCliquesVerify (bitEncode triangle, bitEncode ([(1, 0), (2, 1)] : List (ℕ × ℕ)))
+#guard !partitionIntoCliquesVerify (bitEncode pathOne, bitEncode ([(1, 0), (2, 1)] : List (ℕ × ℕ)))
+
+-- Reject two nonadjacent members (`0` and `2` in `pathOne`) assigned to the same leader (`1`).
+#guard !partitionIntoCliquesVerify (bitEncode pathOne, bitEncode ([(0, 1), (2, 1)] : List (ℕ × ℕ)))
+
+-- Reject malformed framing on the instance and on the certificate.
+#guard !partitionIntoCliquesVerify ([true], [])
+#guard !partitionIntoCliquesVerify ([true, false], bitEncode triangleWitness)
+#guard !partitionIntoCliquesVerify (bitEncode triangle, [true])
+#guard !partitionIntoCliquesVerify (bitEncode triangle, [true, false])
+#guard !partitionIntoCliquesVerify (bitEncode triangle, delimit [true])
+
+-- The empty witness accepts `(1, [], 1)` and rejects edgeless graphs with `K < n`.
+#guard partitionIntoCliquesVerify
+  (bitEncode ((1, [], 1) : PartitionIntoCliquesInstance), bitEncode ([] : List (ℕ × ℕ)))
+#guard !partitionIntoCliquesVerify
+  (bitEncode ((3, [], 2) : PartitionIntoCliquesInstance), bitEncode ([] : List (ℕ × ℕ)))
+#guard !partitionIntoCliquesVerify
+  (bitEncode ((2, [], 1) : PartitionIntoCliquesInstance), bitEncode ([] : List (ℕ × ℕ)))
+
+-- Noncanonical natural-number payload (`[false, false]` decodes to `4`) passes with the witness.
+#guard partitionIntoCliquesVerify
+  (delimit [false, false] ++ bitEncode (([(0, 1), (1, 2), (0, 2)], 2) : List (ℕ × ℕ) × ℕ),
+    bitEncode triangleWitness)
 
 -- Extract the polynomial-time verifier from `partitionIntoCliques_mem_NP`.
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),

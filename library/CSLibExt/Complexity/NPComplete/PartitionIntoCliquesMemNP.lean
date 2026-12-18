@@ -12,8 +12,6 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.BinaryCspVerify
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -40,19 +38,18 @@ coordinate are adjacent; and `n - |T| ≤ K`.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance, and
   a well-formed feasible instance has a passing certificate of bit length at most `18 (|x| + 1)²`
-  on an encoding `x` (`length_certificate_le_of_decode`).
-* `verify`: the check on bit strings, implemented on raw frames with the loops and comparisons of
-  `Cslib.Complexity.PolynomialEncoding.FrameLoop`, finite-state scans of
-  `Cslib.Complexity.PolynomialEncoding.StreamScan`, normalization from
-  `Cslib.Complexity.FramedCNF.NormalizeMachine`, and binary decrement from
-  `Cslib.Complexity.Karp.CspVerify.decBits` (`polyVerify`); `checkRaw_eq` relates it to `check`.
-  The three-state scan proving polynomial time for `decBits` adapts the private `decStep` scan of
-  `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`, and the `FrameLoop`-based
-  verifier structure follows `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
+  on an encoding `x` (`length_certificate_le_of_decode`, reusing
+  `FrameLoop.length_encode_nat_pairs_le` and `FrameLoop.size_decodeNat_le`).
+* `partitionIntoCliquesVerify`: the check on bit strings, implemented on raw frames with the loops,
+  comparisons and frame-count subtraction (`frameSub`) of
+  `Cslib.Complexity.PolynomialEncoding.FrameLoop` and the finite-state scans of
+  `Cslib.Complexity.PolynomialEncoding.StreamScan` (`polyVerify`); `checkRaw_eq` relates it to
+  `check`. The `FrameLoop`-based verifier structure follows
+  `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 * `partitionIntoCliques_mem_NP`: PARTITION INTO CLIQUES belongs to NP.
 -/
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliques
 
@@ -372,7 +369,7 @@ private theorem check_complete {i : PartitionIntoCliquesInstance} (hw : WellForm
           exact hadj.2
       · exact Or.inl (Or.inl hrep)
 
-/-! ### Pairwise checks and frame-count subtraction on raw bit strings -/
+/-! ### Pairwise checks on raw bit strings -/
 
 /-- Pairwise check over the frames of a raw bit string. -/
 private def allPairsF (P : List Bool → List Bool → Bool) (xs : List Bool) : Bool :=
@@ -472,130 +469,6 @@ private theorem allPairsF_decode {α : Type} [BitstringEncoding α]
     | nil => rfl
     | cons hba' _ ih' => simp [hPQ _ _ _ _ hba hba', ih']
 
-/-- Subtract the number of frames in `xs` from the binary natural decoded from `d`. -/
-private def subFrames (d xs : List Bool) : List Bool :=
-  match undelimitBlocks xs with
-  | some bs => encodeNat (decodeNat d - bs.length)
-  | none => []
-
-private def stepSub (s : List Bool) : List Bool :=
-  let d := firstFrame s
-  let xs := afterFrame s
-  delimit (if xs.isEmpty then d else Cslib.Complexity.Karp.CspVerify.decBits d) ++ afterFrame xs
-
-private theorem stepSub_iterate : ∀ (k n : ℕ) (bs : List (List Bool)), bs.length ≤ k →
-    stepSub^[k] (delimit (encodeNat n) ++ (bs.map delimit).flatten) =
-      delimit (encodeNat (n - bs.length)) ++ [] := by
-  intro k
-  induction k with
-  | zero =>
-    intro n bs h
-    rw [List.eq_nil_of_length_eq_zero (by omega : bs.length = 0)]
-    simp
-  | succ k ih =>
-    intro n bs h
-    cases bs with
-    | nil =>
-      have hfix : stepSub (delimit (encodeNat n) ++ []) = delimit (encodeNat n) ++ [] := by
-        simp only [stepSub, firstFrame_delimit, afterFrame_delimit, List.isEmpty_nil, ite_true,
-          afterFrame_nil]
-      simpa using Function.iterate_fixed hfix (k + 1)
-    | cons b bs =>
-      rw [Function.iterate_succ_apply]
-      have hne : (delimit b ++ (bs.map delimit).flatten).isEmpty = false := by
-        cases b <;> simp [delimit]
-      have hdec : Cslib.Complexity.Karp.CspVerify.decBits (encodeNat n) = encodeNat (n - 1) := by
-        cases n with
-        | zero => rfl
-        | succ m => exact Cslib.Complexity.Karp.CspVerify.decBits_encodeNat m
-      have hs : stepSub (delimit (encodeNat n) ++ ((b :: bs).map delimit).flatten) =
-          delimit (encodeNat (n - 1)) ++ (bs.map delimit).flatten := by
-        simp [stepSub, hne, hdec]
-      rw [hs, ih (n - 1) bs (by simp at h; omega)]
-      simp [Nat.sub_sub, Nat.add_comm]
-
-private theorem polySubFrames {d xs : List Bool → List Bool} (hd : IsPolyTime d)
-    (hxs : IsPolyTime xs) : IsPolyTime fun s => subFrames (d s) (xs s) := by
-  have hdecPoly : IsPolyTime Cslib.Complexity.Karp.CspVerify.decBits := by
-    let decStep : Fin 3 → Bool → Fin 3 × List Bool
-      | 0, false => (0, [true])
-      | 0, true => (1, [])
-      | 1, b => (2, [false, b])
-      | 2, b => (2, [b])
-    have hscan : Cslib.Complexity.PolynomialEncoding.StreamScan.scan decStep (fun _ => []) 0 =
-        Cslib.Complexity.Karp.CspVerify.decBits := by
-      have h₂ (l : List Bool) :
-          Cslib.Complexity.PolynomialEncoding.StreamScan.scan decStep (fun _ => []) 2 l = l := by
-        induction l with
-        | nil => rfl
-        | cons b l ih => simp [Cslib.Complexity.PolynomialEncoding.StreamScan.scan, decStep, ih]
-      have h₁ (l : List Bool) :
-          Cslib.Complexity.PolynomialEncoding.StreamScan.scan decStep (fun _ => []) 1 l =
-            if l = [] then [] else false :: l := by
-        cases l with
-        | nil => rfl
-        | cons b l => simp [Cslib.Complexity.PolynomialEncoding.StreamScan.scan, decStep, h₂]
-      funext l
-      induction l with
-      | nil => rfl
-      | cons b l ih =>
-        cases b <;>
-          simp [Cslib.Complexity.PolynomialEncoding.StreamScan.scan, decStep,
-            Cslib.Complexity.Karp.CspVerify.decBits, ih, h₁]
-    have h := Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan decStep (fun _ => []) 0
-    rwa [hscan] at h
-  have hdecLen :
-      ∀ l : List Bool, (Cslib.Complexity.Karp.CspVerify.decBits l).length ≤ l.length := by
-    intro l
-    induction l with
-    | nil => simp [Cslib.Complexity.Karp.CspVerify.decBits]
-    | cons b l ih =>
-      cases b
-      · simp [Cslib.Complexity.Karp.CspVerify.decBits]; omega
-      · by_cases h : l = [] <;> simp [Cslib.Complexity.Karp.CspVerify.decBits, h]
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hstep : IsPolyTime stepSub :=
-    polyPack (polyIte (hA.comp polyIsEmpty) hF (hF.comp hdecPoly)) (hA.comp hA)
-  have hiter := IsPolyTime.iterate hstep 3 (fun t => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have h₁ := length_frames t
-    have h₂ := hdecLen (firstFrame t)
-    have h₃ := length_afterFrame_le (afterFrame t)
-    simp only [stepSub, List.length_append, length_delimit]
-    split <;> omega)
-  have hinit := polyPack
-    (hd.comp Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat) hxs
-  have h := polyIte
-    (hxs.comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyUndelimitBlocksIsSome)
-    ((hinit.comp hiter).comp hF) (polyConst [])
-  convert h using 2 with s
-  simp only [Function.comp_apply]
-  cases hx : undelimitBlocks (xs s) with
-  | none => simp [subFrames, hx]
-  | some bs =>
-    have ex := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hx
-    have hlen : bs.length ≤
-        (bitEncode
-          (delimit (Cslib.Complexity.FramedCNF.normalizeNat (d s)) ++ xs s)).length + 1 := by
-      have hb := Cslib.Complexity.PolynomialEncoding.blocks_length_le hx
-      rw [length_bitEncode_bits]
-      simp only [List.length_append, length_delimit]
-      omega
-    simp only [subFrames, hx, Option.isSome_some, ite_true]
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, ex,
-      stepSub_iterate _ _ bs (by
-        rw [← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, ← ex]; exact hlen)]
-    simp only [firstFrame_delimit]
-
-private theorem subFrames_decode {α : Type} [BitstringEncoding α] {d x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    decodeNat (subFrames d x) = decodeNat d - as.length := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  rw [subFrames, hb, decode_encodeNat,
-    Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some bitDecode hm]
-
 /-! ### The check on raw bit strings -/
 
 /-- Whether raw pair `e` matches raw pair `uv` in either direction. -/
@@ -647,10 +520,20 @@ private def checkRaw (x w : List Bool) : Bool :=
     allPairsF (fun p q => !decide (decodeNat (firstFrame p) = decodeNat (firstFrame q))) w &&
     allF (fun c p => allF pairConsistentRaw (delimit (firstFrame c) ++ p) (afterFrame c))
       (delimit E ++ w) w &&
-    !decide (decodeNat K < decodeNat (subFrames N w))
+    !decide (decodeNat K < decodeNat (frameSub N w))
 
-/-- **The verifier.** The instance and certificate decode, and the raw check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
+/-- **Concrete verifier for PARTITION INTO CLIQUES.** Given a pair $(x, w)$ of bit strings, the
+verifier returns $\mathrm{true}$ exactly when $x$ decodes under the canonical bitstring encoding to
+a triple $(n, E, K)$ with $0 < K \le n$ and $E$ a simple undirected edge list on
+$\{0, \dots, n - 1\}$ (distinct endpoints below $n$, no duplicate or reversed entries), $w$ decodes
+to a finite list $T$ of pairs $(v, r)$ of natural numbers such that every $(v, r) \in T$ satisfies
+$v < n$, $r < n$, $v \ne r$ and $\{v, r\} \in E$, the first coordinates of $T$ are pairwise
+distinct, no first coordinate of $T$ equals any second coordinate of $T$, distinct first
+coordinates sharing a second coordinate are adjacent in $E$, and $n - \lvert T \rvert \le K$;
+otherwise it returns $\mathrm{false}$.
+
+Source: derived here. -/
+public def partitionIntoCliquesVerify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := PartitionIntoCliquesInstance) q.1).isSome &&
     (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
 
@@ -713,7 +596,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : PartitionIntoCliquesInstance}
     allF_decode hw (fun p a hp => by
       simp only [firstFrame_delimit, afterFrame_delimit]
       exact allF_decode hw (fun q b hq => pairConsistentRaw_eq _ p q hE hp hq)),
-    subFrames_decode hw, en, eK]
+    frameSub_decode hw, en, eK]
   have hKpos : (!(afterFrame (afterFrame x)).isEmpty) = decide (0 < K) := by
     rw [← eK, Bool.eq_iff_iff]
     cases h : afterFrame (afterFrame x) with
@@ -787,9 +670,9 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
         (polyAllPairsF hFstNe hW))
       (polyAllF (P := fun c p => allF pairConsistentRaw (delimit (firstFrame c) ++ p)
         (afterFrame c)) hPairRow (polyPack hE hW) hW))
-    (polyNotB (polyNatLt hK (polySubFrames hN hW)))
+    (polyNotB (polyNatLt hK (polyFrameSub hN hW)))
 
-private theorem polyVerify : IsPolyTime verify := by
+private theorem polyVerify : IsPolyTime partitionIntoCliquesVerify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
     Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
   have hX := polyFirstFrame.comp hu
@@ -805,22 +688,9 @@ private theorem polyVerify : IsPolyTime verify := by
   obtain ⟨x, w⟩ := q
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, partitionIntoCliquesVerify]
 
 /-! ### The certificate is short -/
-
-private theorem length_encode_pairs_le (T : Certificate) (m : ℕ)
-    (h : ∀ p ∈ T, p.1.size ≤ m ∧ p.2.size ≤ m) :
-    (bitEncode T).length ≤ T.length * (6 * m + 3) := by
-  induction T with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons p T ih =>
-    have hp := h p (by simp)
-    have hT := ih fun q hq => h q (by simp [hq])
-    change (delimit (bitEncode p) ++ bitEncode T).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.add_mul]
-    omega
 
 /-- **The certificate is short.** A certificate of length at most `2 |es|` with entries below `n`
 has bit length at most `18 (|x| + 1)²` on an encoding `x` of `(n, es, K)`. -/
@@ -836,14 +706,12 @@ private theorem length_certificate_le_of_decode {x : List Bool}
   have hElen : es.length ≤ Ep.length :=
     Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
   have hTlen : T.length ≤ 2 * Ep.length := by omega
-  have hsn : n.size ≤ Np.length + 1 := by
-    rw [← en, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le Np
+  have hsn : n.size ≤ Np.length + 1 := en ▸ size_decodeNat_le Np
   have hsize : ∀ p ∈ T, p.1.size ≤ n.size ∧ p.2.size ≤ n.size := fun p hp =>
     ⟨Nat.size_le_size (hbounds p hp).1.le, Nat.size_le_size (hbounds p hp).2.le⟩
-  have hl := length_encode_pairs_le T n.size hsize
-  have h₁ : T.length * (6 * n.size + 3) ≤ 2 * Ep.length * (6 * (Np.length + 1) + 3) :=
+  have hl := length_encode_nat_pairs_le T n.size n.size hsize
+  have h₁ : T.length * (4 * n.size + 2 * n.size + 3) ≤
+      2 * Ep.length * (6 * (Np.length + 1) + 3) :=
     Nat.mul_le_mul hTlen (by omega)
   simp only [List.length_append, length_delimit]
   set X := 2 * Np.length + 1 + (2 * Ep.length + 1 + Kp.length)
@@ -856,10 +724,11 @@ certificate checkable in polynomial time. -/
 public theorem partitionIntoCliques_mem_NP :
     partitionIntoCliquesDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 18 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  refine ⟨Polynomial.C 18 * (Polynomial.X + 1) ^ 2, partitionIntoCliquesVerify, polyVerify,
+    fun x => ?_⟩
   cases hx : bitDecode (α := PartitionIntoCliquesInstance) x with
   | none =>
-    simp [partitionIntoCliquesDec, hx, verify]
+    simp [partitionIntoCliquesDec, hx, partitionIntoCliquesVerify]
   | some i =>
     simp only [partitionIntoCliquesDec, hx, decide_eq_true_eq]
     constructor
@@ -867,13 +736,14 @@ public theorem partitionIntoCliques_mem_NP :
       obtain ⟨T, hlen, hbounds, hok⟩ := check_complete hw hf
       refine ⟨bitEncode T, ?_, ?_⟩
       · simpa using length_certificate_le_of_decode hx hlen hbounds
-      · simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and,
-          checkRaw_eq hx (bitDecode_bitEncode T), hok]
+      · simp only [partitionIntoCliquesVerify, hx, bitDecode_bitEncode, Option.isSome_some,
+          Bool.true_and, checkRaw_eq hx (bitDecode_bitEncode T), hok]
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
+      | none => simp [partitionIntoCliquesVerify, hw] at hv
       | some T =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw_eq hx hw] at hv
+        simp only [partitionIntoCliquesVerify, hx, hw, Option.isSome_some, Bool.true_and,
+          checkRaw_eq hx hw] at hv
         exact check_sound hv
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliques

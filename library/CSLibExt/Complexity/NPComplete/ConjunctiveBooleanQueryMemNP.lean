@@ -23,7 +23,6 @@ public import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -498,24 +497,6 @@ private theorem length_certificateOf_le (atoms : List (ℕ × List (Bool × ℕ)
       List.map_cons, List.sum_cons] at ih ⊢
     omega
 
-private theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
-    (h : ∀ p ∈ T, p.1.size ≤ a ∧ p.2.size ≤ b) :
-    (bitEncode T).length ≤ T.length * (4 * a + 2 * b + 3) := by
-  induction T with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons p T ih =>
-    have hp := h p (by simp)
-    have hT := ih fun q hq => h q (by simp [hq])
-    change (delimit (bitEncode p) ++ bitEncode T).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.add_mul]
-    omega
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
 /-- **The certificate is short.** The certificate of an assignment that keeps the variables of a
 well-formed instance in `D` is at most `9 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
@@ -538,7 +519,7 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
     obtain ⟨hp₂, a, ha, hu⟩ := mem_certificateOf hp
     have hv := ((hw.2 a ha).2.2 _ hu).1 rfl
     exact ⟨Nat.size_le_size hv.le, hp₂ ▸ Nat.size_le_size (hσ _ hv).le⟩
-  have hl := length_encode_pairs_le _ _ _ hsize
+  have hl := length_encode_nat_pairs_le _ _ _ hsize
   have hsl := size_decodeNat_le Lp
   have hsn := size_decodeNat_le Np
   rw [el] at hsl
