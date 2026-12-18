@@ -19,15 +19,14 @@ namespace PhyslibExtTest.FluidDynamics.DAlembertSphere
 /-- The flow stops at the stagnation point `θ = 0` of the sphere, on the positive `e_z` axis. -/
 example {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (α : ℝ) :
     ‖Space.grad (potential U R) (sphericalPoint R 0 α)‖ = 0 := by
-  have h := ((dAlembert_sphere_general (ρ := 1) (P_inf := 0) hR hU).2.2.2.2.2.2.1 0 α
-    ⟨le_rfl, Real.pi_pos.le⟩).1
+  have h := ((dAlembert_sphere_general (ρ := 1) (P_inf := 0) hR hU).2.2.2.2.2.2.1 0 α).1
   exact h.trans (by simp)
 
 /-- The speed on the equator of the sphere, `θ = π / 2`, is `3 * U / 2`. -/
 example {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (α : ℝ) :
     ‖Space.grad (potential U R) (sphericalPoint R (Real.pi / 2) α)‖ = 3 * U / 2 := by
   have h := ((dAlembert_sphere_general (ρ := 1) (P_inf := 0) hR hU).2.2.2.2.2.2.1 (Real.pi / 2)
-    α ⟨by positivity, by linarith [Real.pi_pos]⟩).1
+    α).1
   exact h.trans (by simp)
 
 /-- The pressure on the equator of the sphere, `θ = π / 2`, is `P_inf - 5 * ρ * U ^ 2 / 8`. -/
@@ -48,7 +47,7 @@ example {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (α : ℝ) :
     ⟪Space.grad (potential U R) (sphericalPoint (2 * R) 0 α), radialUnit 0 α⟫_ℝ =
       7 * U / 8 := by
   have h := ((dAlembert_sphere_general (ρ := 1) (P_inf := 0) hR hU).2.2.1 (2 * R) 0 α
-    (by linarith) ⟨le_rfl, Real.pi_pos.le⟩).2.1
+    (by linarith)).2.1
   refine h.trans ?_
   field_simp
   norm_num
