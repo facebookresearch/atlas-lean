@@ -16,7 +16,7 @@ For the Lorenz system with $\sigma,r,b>0$, the open ellipsoid $E_1$ is forward i
 
 ## Expansion
 
-Attach the finite-entry and trapping argument from the decrease outside $E_1$ (Teschl, §8.2, p. 236, before (8.27)).
+- Prove that the open ellipsoid $E_1$ is forward invariant for the Lorenz flow (stated without proof in Teschl, 2012, §8.2, p. 236).
 
 ## Sources
 
