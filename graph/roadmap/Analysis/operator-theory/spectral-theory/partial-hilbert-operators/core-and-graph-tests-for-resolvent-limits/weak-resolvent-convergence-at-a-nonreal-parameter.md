@@ -10,7 +10,7 @@ Let $A_n,A$ be self-adjoint on a separable complex Hilbert space $H$, fix $z\in\
 
 ## Proof depends on
 
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md)
 - [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): the adjoint-times-operator products are weakly convergent by the first resolvent identity at $z$ and its conjugate; equivalently the squared norms converge on each vector.
 
 ## Expansion

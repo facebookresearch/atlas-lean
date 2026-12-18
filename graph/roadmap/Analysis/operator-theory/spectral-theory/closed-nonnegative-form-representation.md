@@ -19,7 +19,7 @@ The operator and the form need not be bounded. The density and closedness hypoth
 ## Proof depends on
 
 - [Hilbert-space Riesz representation](../../hilbert-spaces/riesz-representation-hilbert.md)
-- [Positive bounded operators](../bounded-operators/positive-operator-hilbert.md)
+- [Positive bounded operators](../bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 - [Spectral integration](spectral-integration-against-a-pvm.md)
 
 ## Sources

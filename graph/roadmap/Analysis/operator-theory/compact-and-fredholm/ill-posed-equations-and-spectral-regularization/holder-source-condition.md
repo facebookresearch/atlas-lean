@@ -10,17 +10,17 @@ $$
 
 An element $x^\dagger \in (\ker T)^\perp$ satisfies the **Hölder source condition of order $\nu$** if $x^\dagger \in \operatorname{range}((T^* T)^\nu)$.
 
-**Range equivalence at $\nu = 1/2$.** Because $\|(T^* T)^{1/2} x\| = \|T x\|$ for all $x \in H_1$, the partial isometry $U : \overline{\operatorname{range}((T^* T)^{1/2})} \to \overline{\operatorname{range}(T)}$ defined by $U((T^* T)^{1/2} x) = T x$ satisfies $T = U (T^* T)^{1/2}$ and $T^* = (T^* T)^{1/2} U^*$ (and by [Douglas' lemma](../../bounded-operators/douglas-factorization-lemma/range-le-iff-majorization.md) $\operatorname{range}((T^* T)^{1/2}) = \operatorname{range}(T^*)$). Thus $x = (T^* T)^{1/2} w$ with $w \in (\ker T)^\perp$ holds if and only if $x = T^* v$ with $v = U w \in \overline{\operatorname{range}(T)}$ and $\|v\| = \|w\|$. In particular, $x^\dagger \in \mathcal{X}_{1/2, E}$ is equivalent to $x^\dagger = T^* v$ with $\|v\| \le E$.
+**Range equivalence at $\nu = 1/2$.** Because $\|(T^* T)^{1/2} x\| = \|T x\|$ for all $x \in H_1$, the partial isometry $U : \overline{\operatorname{range}((T^* T)^{1/2})} \to \overline{\operatorname{range}(T)}$ defined by $U((T^* T)^{1/2} x) = T x$ satisfies $T = U (T^* T)^{1/2}$ and $T^* = (T^* T)^{1/2} U^*$ (and by [Douglas' lemma](../../bounded-operators/operators-on-hilbert-space/douglas-factorization-lemma/range-le-iff-majorization.md) $\operatorname{range}((T^* T)^{1/2}) = \operatorname{range}(T^*)$). Thus $x = (T^* T)^{1/2} w$ with $w \in (\ker T)^\perp$ holds if and only if $x = T^* v$ with $v = U w \in \overline{\operatorname{range}(T)}$ and $\|v\| = \|w\|$. In particular, $x^\dagger \in \mathcal{X}_{1/2, E}$ is equivalent to $x^\dagger = T^* v$ with $\|v\| \le E$.
 
 ## Depends on
 
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](../../spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/bounded-self-adjoint-spectral-multiplica.md)
-- [Douglas' lemma: range inclusion iff majorization](../../bounded-operators/douglas-factorization-lemma/range-le-iff-majorization.md)
+- [Douglas' lemma: range inclusion iff majorization](../../bounded-operators/operators-on-hilbert-space/douglas-factorization-lemma/range-le-iff-majorization.md)
 
 ## Proof depends on
 
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](../../spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/bounded-self-adjoint-spectral-multiplica.md)
-- [Douglas' lemma: range inclusion iff majorization](../../bounded-operators/douglas-factorization-lemma/range-le-iff-majorization.md)
+- [Douglas' lemma: range inclusion iff majorization](../../bounded-operators/operators-on-hilbert-space/douglas-factorization-lemma/range-le-iff-majorization.md)
 
 ## Sources
 

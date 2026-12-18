@@ -19,8 +19,8 @@ In this product $K$ acts first. The conclusion is convergence in operator norm, 
 
 - [Finite-rank estimate from singular directions](finite-rank-estimate-from-singular-directions.md)
 - [Compact operators are norm limits of finite-rank operators](../exists-tendsto-finite-rank-approx.md)
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md)
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-and-open-mapping/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md)
 
 ## Expansion
 

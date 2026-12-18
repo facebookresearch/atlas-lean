@@ -13,7 +13,7 @@ Then the two norms generate the same topology on $X$ if and only if they are equ
 
 ## Proof depends on
 
-- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../bounded-iff-continuous.md): applied to the identity map of $X$ in both directions.
+- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../bounded-linear-maps/bounded-iff-continuous.md): applied to the identity map of $X$ in both directions.
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md): the identity between the two norm topologies is a homeomorphism exactly when it and its inverse are continuous.
 
 ## Sources

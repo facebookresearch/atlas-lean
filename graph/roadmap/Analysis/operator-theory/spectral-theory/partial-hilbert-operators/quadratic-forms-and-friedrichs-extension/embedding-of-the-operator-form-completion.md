@@ -28,7 +28,7 @@ Attach boundedness of a Cauchy sequence in its original norm (§0.1, p. 11).
 
 ## Related topics
 
-- [Positive operator on a real or complex inner product space](../../../bounded-operators/positive-operator-hilbert.md)
+- [Positive operator on a real or complex inner product space](../../../bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 
 ## Sources
 

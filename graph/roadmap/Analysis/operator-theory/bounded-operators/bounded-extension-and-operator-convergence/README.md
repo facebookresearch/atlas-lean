@@ -13,5 +13,5 @@ Extension of bounded linear maps from dense subspaces, comparison of norms, comp
 
 ## Related topics
 
-- [Uniform boundedness principle](../uniform-boundedness-principle/README.md)
+- [Uniform boundedness principle](../uniform-boundedness-and-open-mapping/uniform-boundedness-principle/README.md)
 - [Strongly continuous semigroups and mild solutions](../../../partial-differential-equations/weak-solutions-of-parabolic-equations/strongly-continuous-semigroups-and-mild-solution/README.md)

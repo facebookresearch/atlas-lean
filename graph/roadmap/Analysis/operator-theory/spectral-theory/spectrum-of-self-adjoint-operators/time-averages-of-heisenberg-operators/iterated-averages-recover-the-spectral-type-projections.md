@@ -19,7 +19,7 @@ The time limit is taken for each fixed $n$ before sending $n$ to infinity. The $
 ## Proof depends on
 
 - [Long-time average retains whole eigenvalue blocks](long-time-average-retains-whole-eigenvalue-blocks.md): apply the block limit to $K_n$; the complementary average is the original vector minus this average and does not require $I-K_n$ to be relatively compact.
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md): the common operator-norm bound controls the tail left after restricting to finitely many eigenspace components.
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-and-open-mapping/uniform-boundedness-principle/uniform-boundedness-principle.md): the common operator-norm bound controls the tail left after restricting to finitely many eigenspace components.
 
 ## Sources
 

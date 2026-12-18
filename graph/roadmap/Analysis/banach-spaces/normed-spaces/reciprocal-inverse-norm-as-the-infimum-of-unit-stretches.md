@@ -14,7 +14,7 @@ The infimum is a lower bound valid for every unit vector; the formula does not a
 
 ## Proof depends on
 
-- [Bounded inverse theorem](../../operator-theory/bounded-operators/bounded-inverse-theorem.md): the inverse $B=A^{-1}$ is bounded, and $K=\|B\|>0$ because $X$ is nonzero and $B$ is a bijection. Since $\|x\|=\|BAx\|\le K\|Ax\|$, every unit vector satisfies $\|Ax\|\ge K^{-1}$.
+- [Bounded inverse theorem](../../operator-theory/bounded-operators/uniform-boundedness-and-open-mapping/bounded-inverse-theorem.md): the inverse $B=A^{-1}$ is bounded, and $K=\|B\|>0$ because $X$ is nonzero and $B$ is a bijection. Since $\|x\|=\|BAx\|\le K\|Ax\|$, every unit vector satisfies $\|Ax\|\ge K^{-1}$.
 - [The operator norm is approached on the open unit ball](operator-norm-is-approached-on-the-open-unit-ball.md): for $0<r<K$ choose $y$ with $\|y\|<1$ and $\|By\|>r$. Then $x=By/\|By\|$ is a unit vector and $\|Ax\|=\|y\|/\|By\|<1/r$. Taking $r\uparrow K$ gives the reverse inequality without assuming that $B$ attains its norm.
 
 ## Sources

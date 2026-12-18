@@ -22,7 +22,7 @@ The hypothesis controls every starting time on the tail, not just solutions star
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): apply the norm bound with Lebesgue measure restricted to the time interval to pass from the vector integral to the scalar inequality for the solution norm.
 - [Gronwall inequality in integral form](../../gronwall-inequality/gronwall-inequality-integral-form.md): the result is $y(t)\le C\|x(s)\|+Cb_0\int_s^t y(r)\,dr$. Translate the initial time to zero and apply the constant-coefficient integral estimate. Undoing the weight gives the rate $\alpha-Cb_0$.
 - [Fundamental matrix of a linear system](../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): on the compact initial triangle $0\le s\le t\le t_0$, $\Pi_{A+B}(t,s)=X(t)X(s)^{-1}$ for a continuous invertible fundamental matrix. The weighted norm of this product has a finite supremum there.
-- [The operator norm is submultiplicative](../../../operator-theory/bounded-operators/operator-norm-submultiplicative.md): when $s<t_0<t$, split $\Pi_{A+B}(t,s)$ at $t_0$ by the evolution composition law and multiply the early and tail estimates. Enlarge the constant once for all three time regimes.
+- [The operator norm is submultiplicative](../../../operator-theory/bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): when $s<t_0<t$, split $\Pi_{A+B}(t,s)$ at $t_0$ by the evolution composition law and multiply the early and tail estimates. Enlarge the constant once for all three time regimes.
 
 ## Related topics
 

@@ -16,8 +16,8 @@ When these hold, the third condition holds at every $z\in\rho(A)$ and the relati
 
 ## Proof depends on
 
-- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/bounded-iff-continuous.md): apply boundedness from continuity to the full-domain composition; on this domain $B$ agrees with its closure on the range of the resolvent.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): the bound for $BR_A(z)$ controls $Bu$ after writing $u=R_A(z)(A-zI)u$.
+- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/bounded-linear-maps/bounded-iff-continuous.md): apply boundedness from continuity to the full-domain composition; on this domain $B$ agrees with its closure on the range of the resolvent.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): the bound for $BR_A(z)$ controls $Bu$ after writing $u=R_A(z)(A-zI)u$.
 
 ## Expansion
 

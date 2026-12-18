@@ -20,12 +20,12 @@ and satisfying the variational Itô energy identity $\|X_t\|_H^2 = \|X_0\|_H^2 +
 ## Depends on
 
 - [Hilbert-space stochastic integral, Itô isometry, and Burkholder–Davis–Gundy inequality](hilbert-space-ito-isometry-and-bdg-inequality.md)
-- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/positive-operator-hilbert.md)
+- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 
 ## Proof depends on
 
 - [Hilbert-space stochastic integral, Itô isometry, and Burkholder–Davis–Gundy inequality](hilbert-space-ito-isometry-and-bdg-inequality.md)
-- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/positive-operator-hilbert.md)
+- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 
 ## Sources
 

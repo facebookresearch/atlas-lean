@@ -15,7 +15,7 @@ If $A$ is bounded below, the negative real ray also gives $a_*=\lim_{t\to+\infty
 ## Proof depends on
 
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../spectral-theory/separable-unbounded-spectral-multiplication.md): the norm estimates on the imaginary rays use $|s/(s\mp it)|\le1$ and $|1/(s\mp it)|\le 1/t$ for real spectral values $s$.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): estimate the resolvent-applied vector in the two terms of the relative bound.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): estimate the resolvent-applied vector in the two terms of the relative bound.
 - [Domain and resolvent tests for relative boundedness](domain-and-resolvent-tests-for-relative-boundedness.md): the estimate of the relative bound by each resolvent-product norm is the lower inequality; it follows directly by applying the bounded composite to $(A-zI)u$.
 
 ## Sources

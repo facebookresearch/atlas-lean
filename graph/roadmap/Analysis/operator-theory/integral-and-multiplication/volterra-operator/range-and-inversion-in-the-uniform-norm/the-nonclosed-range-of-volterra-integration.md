@@ -23,7 +23,7 @@ Here the derivative is one-sided at the ends. This subspace is not closed in $X$
 - [The clamped extension agrees with the original function on the unit interval](../volterra-extend-apply-of-mem.md)
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Cosine inputs preclude a lower norm bound](cosine-inputs-preclude-a-lower-norm-bound.md)
-- [Bounded inverse theorem](../../../bounded-operators/bounded-inverse-theorem.md)
+- [Bounded inverse theorem](../../../bounded-operators/uniform-boundedness-and-open-mapping/bounded-inverse-theorem.md)
 
 ## Expansion
 

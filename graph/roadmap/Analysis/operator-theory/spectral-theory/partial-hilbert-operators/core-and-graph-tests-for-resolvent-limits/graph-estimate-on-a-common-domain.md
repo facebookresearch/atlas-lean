@@ -15,7 +15,7 @@ For every $n$, $\|R_{A_n}(i)-R_A(i)\|\le a_n+b_n$, hence the resolvent differenc
 ## Proof depends on
 
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): at $i$ the absolute values of the spectral multipliers for $R_A(i)$ and $AR_A(i)$ are at most one.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): apply the graph estimate to $R_A(i)x$, then the bound for $R_{A_n}(i)$.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): apply the graph estimate to $R_A(i)x$, then the bound for $R_{A_n}(i)$.
 
 ## Expansion
 

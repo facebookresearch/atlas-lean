@@ -15,8 +15,8 @@ For $a=\|A\|>0$ take unit $x_n$ with $\|Ax_n\|\to a$; compactness applied to the
 
 ## Proof depends on
 
-- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/bounded-iff-continuous.md): once boundedness is known, (5.40) gives continuity of $A$.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): for a unit vector $x$, $\|A^2x\|\le\|A\|^2$, the bound used in the squared-residual estimate on p. 150.
+- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/bounded-linear-maps/bounded-iff-continuous.md): once boundedness is known, (5.40) gives continuity of $A$.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): for a unit vector $x$, $\|A^2x\|\le\|A\|^2$, the bound used in the squared-residual estimate on p. 150.
 
 ## Expansion
 

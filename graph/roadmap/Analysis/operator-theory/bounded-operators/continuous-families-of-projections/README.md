@@ -1,4 +1,4 @@
-# Idempotent Range
+# Continuous families of projections
 
 - [Continuous intertwiner](continuous-intertwiner.md)
 - [Is Open set Of is Unit intertwiner](is-open-set-of-is-unit-intertwiner.md)

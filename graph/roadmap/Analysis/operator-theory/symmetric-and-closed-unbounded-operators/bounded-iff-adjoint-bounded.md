@@ -11,7 +11,7 @@ Let $A$ be a densely defined operator on a separable complex Hilbert space $\mat
 
 ## Proof depends on
 
-- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): boundedness of the adjoint of an everywhere-defined bounded operator.
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md): boundedness of the adjoint of an everywhere-defined bounded operator.
 - [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
 
 ## Expansion

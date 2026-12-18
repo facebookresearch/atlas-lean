@@ -23,7 +23,7 @@ In particular, a family $(e_i)_{i \in I}$ is a **Riesz sequence** (a Riesz basis
 - [Frame operator, canonical dual, and minimal-norm reconstruction](hilbert-frame-operator-and-canonical-dual.md)
 - [Riesz basis of a Hilbert space](../../hilbert-spaces/riesz-bases/is-riesz-basis.md)
 - [Biorthogonal dual of a Riesz basis](../../hilbert-spaces/riesz-bases/exists-dual.md)
-- [Bounded inverse theorem](../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
+- [Bounded inverse theorem](../../operator-theory/bounded-operators/uniform-boundedness-and-open-mapping/bounded-inverse-theorem.md)
 
 ## Sources
 

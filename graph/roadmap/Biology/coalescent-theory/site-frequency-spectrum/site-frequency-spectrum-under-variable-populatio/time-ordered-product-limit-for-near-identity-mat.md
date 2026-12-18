@@ -9,7 +9,7 @@ the time-ordered exponential of $Y$ on $[0, t]$: the value at time $t$ of the so
 ## Proof depends on
 
 - [Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
-- [The operator norm is submultiplicative](../../../../Analysis/operator-theory/bounded-operators/operator-norm-submultiplicative.md)
+- [The operator norm is submultiplicative](../../../../Analysis/operator-theory/bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md)
 
 ## Expansion
 

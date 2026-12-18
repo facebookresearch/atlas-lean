@@ -14,7 +14,7 @@ Then there is exactly one bounded linear map $\overline{T} \colon X \to Y$ such 
 
 ## Proof depends on
 
-- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../bounded-iff-continuous.md): uniqueness compares two bounded extensions through their continuity.
+- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../bounded-linear-maps/bounded-iff-continuous.md): uniqueness compares two bounded extensions through their continuity.
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 
 ## Sources

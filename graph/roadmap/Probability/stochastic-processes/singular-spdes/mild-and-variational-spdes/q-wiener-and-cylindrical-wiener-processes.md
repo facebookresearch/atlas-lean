@@ -11,13 +11,13 @@ Let $U$ be a separable real Hilbert space with inner product $\langle \cdot, \cd
 
 - [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Hilbert–Schmidt matrix](../../../../Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/is-hilbert-schmidt.md)
-- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/positive-operator-hilbert.md)
+- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 
 ## Proof depends on
 
 - [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Hilbert–Schmidt matrix](../../../../Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/is-hilbert-schmidt.md)
-- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/positive-operator-hilbert.md)
+- [Positive operator on a real or complex inner product space](../../../../Analysis/operator-theory/bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 
 ## Sources
 

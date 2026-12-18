@@ -8,8 +8,8 @@ Here $\|T\|_p=(\sum_j s_j(T)^p)^{1/p}$ for compact $T$, where the positive singu
 
 ## Depends on
 
-- [Positive operator on a real or complex inner product space](../bounded-operators/positive-operator-hilbert.md): the order hypothesis means $\langle v,Bv\rangle\ge |\langle v,Av\rangle|$ for every $v$, so $B$ is positive.
-- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): self-adjoint means equal to the bounded Hilbert adjoint.
+- [Positive operator on a real or complex inner product space](../bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md): the order hypothesis means $\langle v,Bv\rangle\ge |\langle v,Av\rangle|$ for every $v$, so $B$ is positive.
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md): self-adjoint means equal to the bounded Hilbert adjoint.
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the Hilbert norm topology has a countable dense subset.
 
 ## Proof depends on

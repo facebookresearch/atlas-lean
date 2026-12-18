@@ -24,7 +24,7 @@ A family $\{T(t) : t \in \mathbb{R}\}$ of bounded linear operators with these th
 
 ## Proof depends on
 
-- [The operator norm is submultiplicative](../operator-norm-submultiplicative.md)
+- [The operator norm is submultiplicative](../operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md)
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the scalar series at $\|B\|$ bounds the sum of the operator norms of the terms.
 
 ## Sources

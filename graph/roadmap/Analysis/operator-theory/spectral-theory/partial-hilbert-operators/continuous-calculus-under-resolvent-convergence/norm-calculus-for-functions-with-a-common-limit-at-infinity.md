@@ -16,7 +16,7 @@ Equivalently for the condition on $f$, it is continuous on the one-point compact
 ## Proof depends on
 
 - [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): the continuous coordinate $r(\lambda)=(\lambda-i)^{-1}$ is injective on $K$ and takes the additional value zero at infinity. Constants and polynomials in $r,\bar r$ therefore uniformly approximate functions continuous on this compactification.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): operator-norm convergence is preserved by taking adjoints and by multiplying norm-convergent factors, so it passes to every polynomial in the resolvent and its adjoint.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): operator-norm convergence is preserved by taking adjoints and by multiplying norm-convergent factors, so it passes to every polynomial in the resolvent and its adjoint.
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md): in a spectral multiplication representation the norm of the operator error from a scalar approximation is bounded by the supremum error on $K$, uniformly over $n$ and for the limit operator.
 
 ## Sources

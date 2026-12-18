@@ -10,7 +10,7 @@ Each sum acts on $D(A)$, and each spectrum on the right is the **ordinary** spec
 
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of the domains of the operator and its adjoint.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the Hilbert space has a countable dense subset.
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md): for the bounded perturbations the condition is equality with their Hilbert adjoints.
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md): for the bounded perturbations the condition is equality with their Hilbert adjoints.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compactness of a bounded operator means that the image of the closed unit ball has compact closure.
 
 ## Proof depends on

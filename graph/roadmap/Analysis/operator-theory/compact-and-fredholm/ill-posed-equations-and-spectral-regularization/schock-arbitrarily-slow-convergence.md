@@ -31,7 +31,7 @@ so $\|T x\| \ge (2 \|R_{\alpha(\delta_n)}\|)^{-1} \|x\|$ (with $R_{\alpha(\delta
 
 - [Linear regularization method and parameter choice rule](linear-regularization-method.md)
 - [Boundedness of the Moore–Penrose inverse is equivalent to closed range](moore-penrose-bounded-iff-closed-range.md)
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../bounded-operators/uniform-boundedness-and-open-mapping/uniform-boundedness-principle/uniform-boundedness-principle.md)
 
 ## Sources
 
