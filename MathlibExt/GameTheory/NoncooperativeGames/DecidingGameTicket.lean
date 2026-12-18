@@ -20,8 +20,14 @@ namespace MathlibExt.GameTheory.DecidingGameTicket
 are wins still needed by the team and its rival. Games are independent with team
 win chance $p$. Once, immediately before a live game, the team may instead choose
 chance $r$ and pay $c$ whether it wins or loses. A series win pays one. The three
-entries are title chance without the ticket, probability of reaching a game both
+entries $(W, H, V)$ are title chance without the ticket, probability of reaching a game both
 sides must win under ordinary play, and best expected net payoff with the ticket.
+For all real $p$, $r$, $c$, the entries are $(1, 0, 1)$ when the team needs no win (so the
+score $(0, 0)$ counts as a team win) and $(0, 0, 0)$ when only the rival needs none. At a live
+score, writing $X'$ and $X''$ for an entry's values after a win and after a loss of the next
+game, $W = pW' + (1-p)W''$; $H = 1$ at the score $(1, 1)$ and $H = pH' + (1-p)H''$ otherwise;
+and $V = \max(rW' + (1-r)W'' - c,\ pV' + (1-p)V'')$. For $0 \le p, r \le 1$ these are the
+chances and the payoff described above.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, compares actions using
