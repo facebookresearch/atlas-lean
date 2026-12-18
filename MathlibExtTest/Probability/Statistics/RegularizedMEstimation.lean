@@ -31,6 +31,13 @@ example {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (s : EuclideanSpace �
     fenchelConj (fun x ↦ (f x : EReal)) (InnerProductSpace.toDual ℝ _ s) =
       ⨆ x, (⟪s, x⟫ : EReal) - f x := rfl
 
+-- Joint independence gives both of the separate design independence statements in the setup.
+example (M : Model) (n : ℕ+) :
+    ProbabilityTheory.IndepFun Prod.fst (fun p ↦ p.2.1) (M.law n) ∧
+    ProbabilityTheory.IndepFun Prod.fst (fun p ↦ p.2.2) (M.law n) :=
+  ⟨(M.design_indep n).comp measurable_id measurable_fst,
+    (M.design_indep n).comp measurable_id measurable_snd⟩
+
 example (M : Model) (n : ℕ+) : IsProbabilityMeasure (M.auxiliaryLaw n) := by
   have : IsProbabilityMeasure ((M.law n).map Prod.snd) :=
     (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).mpr (M.prob n)

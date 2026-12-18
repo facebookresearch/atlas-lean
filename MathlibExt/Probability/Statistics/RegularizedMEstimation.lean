@@ -53,10 +53,14 @@ def IsMoreauValue {d : ℕ} (ω : V d → ℝ) (u : V d) (τ e : ℝ) : Prop :=
 
 /-- A sequence of experiments with positive dimensions `n` and `m n`, ratio `m n / n`
 tending to `δ > 0`, and fixed weight `lam > 0`. In the joint probability law of `(A, x₀, z)`,
-the design has independent centered Gaussian entries of variance `1/n`. The signal `x₀` has a
-Lebesgue density. Signal and noise are each independent of `A`; for each coordinate, its law
-in either vector is unchanged across dimensions where it occurs. No independence between
-signal and noise or among the coordinates of either is required.
+the design has independent centered Gaussian entries of variance `1/n` and is independent
+of the pair `(x₀, z)`. The signal and noise may depend on one another. Each coordinate of
+either vector has the same law across the dimensions in which it occurs; the coordinates
+need not be independent.
+
+This reads the two design independence clauses in §2.2 jointly: the comparison in (56)
+uses both vectors in the same function held fixed in (55a). The signal law may have atoms,
+as in the sparse example on p. 6; the source's use of density includes Dirac masses.
 
 Loss and regularizer are finite (hence proper), continuous and convex. The loss acts on
 residuals in `m n` dimensions and attains minimum zero. For each `c > 0` there is a `C > 0`
@@ -66,26 +70,31 @@ normalization uniformly in `n`.
 
 Source: [C. Thrampoulidis, E. Abbasi and B. Hassibi, *Precise Error Analysis of Regularized
 M-estimators in High-dimensions*
-(§2.2, pp. 5–6, (2); §B.4, p. 44, after (79))][thrampoulidis2016precise]. -/
+(§2.2, pp. 5–6, (2); §§6.2–6.3, pp. 25–27, (55a) and (56);
+§B.4, p. 44, after (79))][thrampoulidis2016precise]. -/
 structure Model where
+  /-- Number of measurements at each signal dimension (§2.2, p. 5). -/
   m : ℕ+ → ℕ+
+  /-- Positive limiting ratio of measurement count to signal dimension (§2.2, p. 5). -/
   δ : ℝ
   δ_pos : 0 < δ
   ratio : Tendsto (fun n : ℕ+ ↦ (m n : ℝ) / n) atTop (𝓝 δ)
+  /-- Fixed positive regularization weight in (2) (§2.2, p. 6). -/
   lam : ℝ
   lam_pos : 0 < lam
+  /-- Joint law of the design, signal and noise at each size (§2.2, pp. 5–6). -/
   law : (n : ℕ+) → Measure (Matrix (Fin (m n)) (Fin n) ℝ × V n × V (m n))
   prob : ∀ n, IsProbabilityMeasure (law n)
   entries : ∀ n, iIndepFun (fun ij : Fin (m n) × Fin n ↦ fun p ↦ p.1 ij.1 ij.2) (law n)
   gaussian : ∀ n i j, (law n).map (fun p ↦ p.1 i j) = gaussianReal 0 (1 / (n : NNReal))
-  density : ∀ n, (law n).map (fun p ↦ p.2.1) ≪ volume
-  signal_indep : ∀ n, IndepFun Prod.fst (fun p ↦ p.2.1) (law n)
-  noise_indep : ∀ n, IndepFun Prod.fst (fun p ↦ p.2.2) (law n)
+  design_indep : ∀ n, IndepFun Prod.fst Prod.snd (law n)
   signal_marginals : ∃ μ : ℕ → Measure ℝ, ∀ (n : ℕ+) (i : Fin n),
     (law n).map (fun p ↦ p.2.1 i) = μ i
   noise_marginals : ∃ ν : ℕ → Measure ℝ, ∀ n (i : Fin (m n)),
     (law n).map (fun p ↦ p.2.2 i) = ν i
+  /-- Continuous convex regularizer on the signal space (§2.2, p. 6). -/
   f : (n : ℕ+) → V n → ℝ
+  /-- Continuous convex loss on the residual space, with minimum zero (§2.2, p. 6). -/
   loss : (n : ℕ+) → V (m n) → ℝ
   f_cont : ∀ n, Continuous (f n)
   f_convex : ∀ n, ConvexOn ℝ univ (f n)
@@ -146,7 +155,9 @@ Source: [C. Thrampoulidis, E. Abbasi and B. Hassibi, *Precise Error Analysis of 
 M-estimators in High-dimensions*
 (§3.1, Assumption 1 and footnote 5, p. 6)][thrampoulidis2016precise]. -/
 structure Model.Summaries (M : Model) where
+  /-- Limit in probability for the centered loss envelope per measurement (§3.1, p. 6). -/
   L : ℝ → ℝ → ℝ
+  /-- Limit in probability for the centered penalty envelope per signal coordinate (§3.1, p. 6). -/
   F : ℝ → ℝ → ℝ
   loss_cont : ContinuousOn (Function.uncurry L) (univ ×ˢ Ioi 0)
   reg_cont : ContinuousOn (Function.uncurry F) (univ ×ˢ Ioi 0)
@@ -164,8 +175,9 @@ structure Model.Summaries (M : Model) where
 
 /-- Assumption 2 for the proposed summaries. As `τ` decreases to zero, `F τ τ` and `L 0 τ`
 tend to zero, every `L α τ` has a limit below positive infinity, and the left derivatives
-of `L 0` at positive `τ` tend to a finite nonpositive number. For each positive `τ`, the gap
-`c² / (2τ) - F c τ` tends to positive infinity as `c` tends to positive infinity.
+of `L 0` exist for all sufficiently small positive `τ` and tend to a finite nonpositive
+number. For each positive `τ`, the gap `c² / (2τ) - F c τ` tends to positive infinity as
+`c` tends to positive infinity.
 
 The loss at the noise divided by `m n` converges in probability to some nonnegative `L₀`,
 possibly positive infinity (then every positive threshold is exceeded with probability
@@ -180,7 +192,7 @@ def Model.AssumptionTwo (M : Model) (L F : ℝ → ℝ → ℝ) : Prop :=
   (∀ τ : ℝ, 0 < τ → Tendsto (fun c ↦ c ^ 2 / (2 * τ) - F c τ) atTop atTop) ∧
   (∀ α, ∃ b : EReal, b < ⊤ ∧ Tendsto (fun τ ↦ (L α τ : EReal)) (𝓝[>] 0) (𝓝 b)) ∧
   Tendsto (L 0) (𝓝[>] 0) (𝓝 0) ∧
-  (∃ d : ℝ → ℝ, (∀ τ : ℝ, 0 < τ → HasDerivWithinAt (L 0) (d τ) (Iic τ) τ) ∧
+  (∃ d : ℝ → ℝ, (∀ᶠ τ in 𝓝[>] 0, HasDerivWithinAt (L 0) (d τ) (Iic τ) τ) ∧
     ∃ a : ℝ, a ≤ 0 ∧ Tendsto d (𝓝[>] 0) (𝓝 a)) ∧
   ∃ L₀ : EReal, 0 ≤ L₀ ∧
     (L₀ ≠ ⊤ → ∀ ε : ℝ, 0 < ε → Tendsto (fun n ↦
