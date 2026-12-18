@@ -385,11 +385,16 @@ private theorem max_one_pow_eq (t : ℝ) (ht : 0 ≤ t) (n : ℕ) : max 1 (t ^ n
 
 /-! ### Assembly -/
 
-/-- **The main inequality.** Let `P ∈ ℤ[X]` be monic of degree `d` with rational image the minimal
-polynomial of a nonzero `α ∈ ℂ` that is not a root of unity, and let `p` be a prime with
-`d + 2 ≤ p`. Then `p ^ (2 * d) ≤ (2 * d) ^ (2 * d) * M ^ ((p + 1) * (2 * (2 * d - 1)))`, where
-`M` is the product of `max 1 ‖x‖` over the complex roots `x` of `P`. -/
-private theorem main_ineq (α : ℂ) (P : ℤ[X]) (hP : P.Monic)
+/-- **The discriminant comparison in the proof of Stewart's bound.** Let $\alpha \in \mathbb{C}$
+be nonzero and not a root of unity, let $P \in \mathbb{Z}[X]$ be monic of degree $d$ whose image
+in $\mathbb{Q}[X]$ is the minimal polynomial of $\alpha$ over $\mathbb{Q}$ (so $d \ge 1$), and let
+$p$ be a prime with $p \ge d + 2$. Let $M = \prod_x \max(1, |x|)$, the product over the multiset
+of complex roots $x$ of $P$. Then $p^{2d} \le (2d)^{2d} \, M^{(p + 1) \cdot 2(2d - 1)}$.
+
+Source: derived here, as described in the module docstring, from Dobrowolski's lemma
+(E. Dobrowolski, Acta Arith. 34 (1979), 391–401, Lemma 2) and Mahler's discriminant inequality
+(K. Mahler, Michigan Math. J. 11 (1964), 257–262, Theorem 1). -/
+theorem prime_pow_le_mul_prod_roots_pow (α : ℂ) (P : ℤ[X]) (hP : P.Monic)
     (hPf : P.map (Int.castRingHom ℚ) = minpoly ℚ α) (hα0 : α ≠ 0) (hroot : ¬IsOfFinOrder α)
     {p : ℕ} (hp : p.Prime) (hdp : P.natDegree + 2 ≤ p) :
     (p : ℝ) ^ (2 * P.natDegree) ≤ ((2 * P.natDegree : ℕ) : ℝ) ^ (2 * P.natDegree) *
@@ -633,7 +638,7 @@ theorem stewart_degreeBound (α : ℂ)
     have hdp : (positivePrimitiveIntMinpoly α).natDegree + 2 ≤ p := by
       rw [hPdeg]
       omega
-    have hmain := main_ineq α _ hPm hPf hα0 hroot hp hdp
+    have hmain := prime_pow_le_mul_prod_roots_pow α _ hPm hPf hα0 hroot hp hdp
     rw [← hMeq, hPdeg] at hmain
     by_contra hcon
     push Not at hcon
