@@ -2,7 +2,7 @@
 
 For a product kernel, whatever greedy selection rule it uses, a distributional Bellman optimality operator moves means exactly as the expected Bellman optimality map does. Then means contract in the sup norm and converge geometrically to the optimal action values.
 
-Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with $M_1 < \infty$ and $\gamma \in [0,1)$. The mean rewards $\bar r(x,a)$ and the transition probabilities $P(x' \mid x,a)$ form a stochastic Markov decision process with real rewards on $\mathcal{X}$ and $\mathcal{A}$; let $V^*$ be its [optimal value](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md) with discount $\gamma$, and let $q^*(x,a) = \bar r(x,a) + \gamma \sum_{x'} P(x' \mid x,a) V^*(x')$ be the [Q-value](../../../../heuristic-search-and-planning/value-iteration/q-value.md) of $(x,a)$ against $V^*$. Define $\Phi : \mathbb{R}^{\mathcal{X} \times \mathcal{A}} \to \mathbb{R}^{\mathcal{X} \times \mathcal{A}}$ by
+Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, and whose [reward moment](../reward-moment.md) of order $1$ satisfies $M_1 < \infty$, and let $\gamma \in [0,1)$. The [mean rewards](../mean-reward.md) $\bar r(x,a)$ and the [next-state masses](../transition-prob.md) $P(x' \mid x,a)$ form a stochastic Markov decision process with real rewards on $\mathcal{X}$ and $\mathcal{A}$; let $V^*$ be its [optimal value](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md) with discount $\gamma$, and let $q^*(x,a) = \bar r(x,a) + \gamma \sum_{x'} P(x' \mid x,a) V^*(x')$ be the [Q-value](../../../../heuristic-search-and-planning/value-iteration/q-value.md) of $(x,a)$ against $V^*$. Define $\Phi : \mathbb{R}^{\mathcal{X} \times \mathcal{A}} \to \mathbb{R}^{\mathcal{X} \times \mathcal{A}}$ by
 
 $$\Phi(q)(x,a) = \bar r(x,a) + \gamma \sum_{x' \in \mathcal{X}} P(x' \mid x,a) \max_{a' \in \mathcal{A}} q(x',a').$$
 
@@ -16,9 +16,14 @@ and the iterates $\eta_k = \mathcal{T}^k \eta_0$ of any $\eta_0 \in \mathscr{P}_
 
 - [Distributional Bellman optimality operator](../distributional-control/distributional-bellman-optimality-operator.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Q-value of an action](../../../../heuristic-search-and-planning/value-iteration/q-value.md)
 - [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Mean reward of a reward–transition kernel](../mean-reward.md)
+- [Next-state masses of a reward–transition kernel](../transition-prob.md)
+- [The next-state masses of a reward–transition kernel form a stochastic MDP](../transition-prob-stochastic.md)
+- [Product reward–transition kernels](../law-eq-prod-iff.md)
 - [Has Finite Moment](../has-finite-moment.md)
 - [Mean](../mean.md)
 
