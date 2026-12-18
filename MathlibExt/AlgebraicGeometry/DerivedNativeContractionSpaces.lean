@@ -87,27 +87,25 @@ def vertexCoefficient (K : GlobalComplex k) (n : ℤ)
   ((K.shiftFunctorObjXIso n 0 n (by omega)).hom).hom
     ((coefficientMap (K⟦n⟧) 0).hom (show (simplicialModule (K⟦n⟧)) _⦋0⦌ from x))
 
+/-- For a global complex `K` over a commutative ring `k`, let `n`, `i`, `j`, `i'`, and `j'`
+be integers with `i' = i + n` and `j' = j + n`. For `z : (K⟦n⟧).X i`, applying `K.d i' j'`
+to `z` transported by the source shift isomorphism gives `n.negOnePow` times the value of
+`K⟦n⟧.d i j` on `z` transported by the target shift isomorphism. -/
+private theorem d_shiftFunctorObjXIso_hom (K : GlobalComplex k) (n i j i' j' : ℤ)
+    (hi : i' = i + n) (hj : j' = j + n) (z : (K⟦n⟧).X i) :
+    (K.d i' j').hom ((K.shiftFunctorObjXIso n i i' hi).hom.hom z) =
+      n.negOnePow • (K.shiftFunctorObjXIso n j j' hj).hom.hom (((K⟦n⟧).d i j).hom z) := by
+  subst hi hj
+  simp [CochainComplex.shiftFunctorObjXIso, CochainComplex.shiftFunctor_obj_d', smul_smul]
+
 /-- Its closure is inherited from the original good-truncation inclusion and native shift. -/
 theorem vertexCoefficient_closed (K : GlobalComplex k) (n : ℤ)
     (x : ((realize k).obj (K⟦n⟧)) _⦋0⦌) :
     (K.d n (n + 1)).hom (vertexCoefficient K n x) = 0 := by
-  let z := (coefficientMap (K⟦n⟧) 0).hom x
-  have h : ((K⟦n⟧).d 0 1).hom z = 0 := by
-    exact congrArg (fun f => f.hom x) (coefficientMap_zero_d (K⟦n⟧))
-  change n.negOnePow • (K.d (0 + n) (1 + n)).hom z = 0 at h
-  have h' := congrArg (fun t => n.negOnePow • t) h
-  simp only [smul_smul, Int.units_mul_self, one_smul, smul_zero] at h'
-  have h'' := congrArg (fun t =>
-    ((K.XIsoOfEq (show 1 + n = n + 1 by omega)).hom).hom t) h'
-  have h''' : (((K.d (0 + n) (1 + n)) ≫
-      (K.XIsoOfEq (show 1 + n = n + 1 by omega)).hom).hom z) = 0 := by
-    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, map_zero] using h''
-  rw [K.d_comp_XIsoOfEq_hom] at h'''
-  dsimp only [vertexCoefficient, CochainComplex.shiftFunctorObjXIso]
-  have hz := congrArg (fun f => f.hom z)
-    (K.XIsoOfEq_hom_comp_d (show 0 + n = n by omega) (n + 1))
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hz
-  exact hz.trans h'''
+  have h : ((K⟦n⟧).d 0 1).hom ((coefficientMap (K⟦n⟧) 0).hom x) = 0 :=
+    congrArg (fun f => f.hom x) (coefficientMap_zero_d (K⟦n⟧))
+  rw [vertexCoefficient, d_shiftFunctorObjXIso_hom K n 0 1 n (n + 1) (by omega) (by omega),
+    h, map_zero, smul_zero]
 
 /-- The native degree-(n-1) path coefficient includes the actual (-1)^n target-shift sign. -/
 def pathCoefficient (K : GlobalComplex k) (n : ℤ)
@@ -146,23 +144,12 @@ theorem pathCoefficient_boundary (K : GlobalComplex k) (n : ℤ)
     (show (simplicialModule (K⟦n⟧)) _⦋0⦌ from y) -
       (show (simplicialModule (K⟦n⟧)) _⦋0⦌ from x) at hb
   rw [hb, map_sub] at h
-  change n.negOnePow • (K.d (-1 + n) (0 + n)).hom
-    ((coefficientMap (K⟦n⟧) 1).hom edge) = _ at h
-  have h' := congrArg (fun z =>
-    ((K.XIsoOfEq (show 0 + n = n by omega)).hom).hom z) h
-  simp only [map_zsmul_unit, map_sub] at h'
-  have ht := congrArg (fun f => f.hom ((coefficientMap (K⟦n⟧) 1).hom edge))
-    (K.d_comp_XIsoOfEq_hom (show 0 + n = n by omega) (-1 + n))
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at ht
-  rw [ht] at h'
-  have hs := congrArg (fun f => f.hom ((coefficientMap (K⟦n⟧) 1).hom edge))
-    (K.XIsoOfEq_hom_comp_d (show -1 + n = n - 1 by omega) n)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hs
   change (K.d (n - 1) n).hom
     (n.negOnePow • ((K.shiftFunctorObjXIso n (-1) (n - 1) (by omega)).hom).hom
       ((coefficientMap (K⟦n⟧) 1).hom edge)) = _
-  rw [map_zsmul_unit]
-  exact (congrArg (fun z => n.negOnePow • z) hs).trans h'
+  rw [map_zsmul_unit, d_shiftFunctorObjXIso_hom K n (-1) 0 (n - 1) n (by omega) (by omega), h,
+    smul_smul, Int.units_mul_self, one_smul, map_sub]
+  rfl
 
 variable [Algebra ℚ k] {Q : AlgebraReplacementFunctor k} {D : AffineDRSystem Q}
     {NC : NegativeCyclicDiagram D.functor (2 : ℤ)} {N : ShuffleAlgebraFunctor k}

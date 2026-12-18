@@ -2927,7 +2927,7 @@ private lemma two_le_rootMultiplicity_of_nonneg_on_Icc {p : Polynomial ℝ} (hp 
 /-- Root-index bound for any nonzero polynomial nonnegative on `[0, 1]`. -/
 private lemma root_index_le_of_nonneg_on_Icc {p : Polynomial ℝ} (hp : p ≠ 0)
     (hnn : ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ p.eval x) {Z : Finset ℝ}
-    (_hZ_sub : (Z : Set ℝ) ⊆ Icc 0 1) (hZ_root : ∀ t ∈ Z, p.eval t = 0) :
+    (hZ_root : ∀ t ∈ Z, p.eval t = 0) :
     2 * (Z.filter (fun t => 0 < t ∧ t < 1)).card +
       (if (0 : ℝ) ∈ Z then 1 else 0) + (if (1 : ℝ) ∈ Z then 1 else 0) ≤
       (if p.eval 0 = 0 then 1 else 0) +
@@ -2986,7 +2986,7 @@ private lemma exists_nonneg_poly_with_exact_zeros {A : Finset ℕ} (hA : A.Nonem
     (hL_bound : ∀ c : A → ℝ, c ≠ 0 →
       (if (L c).eval 0 = 0 then 1 else 0) +
         ∑ r ∈ (L c).roots.toFinset.filter (0 < ·), (L c).rootMultiplicity r ≤ A.card - 1)
-    {S : Finset ℝ} (_hS_sub : (S : Set ℝ) ⊆ Icc 0 1)
+    {S : Finset ℝ}
     (hS_idx : 2 * (S.filter (fun t => 0 < t ∧ t < 1)).card +
       (if (0 : ℝ) ∈ S then 1 else 0) + (if (1 : ℝ) ∈ S then 1 else 0) = A.card - 1) :
     ∃ c : A → ℝ, c ≠ 0 ∧ (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ (L c).eval t) ∧
@@ -3917,7 +3917,7 @@ public theorem stepMoments_eq_momentCone_iff (A : Finset ℕ) (k : ℕ) :
       simp only [Finset.mem_insert_self, true_and, Polynomial.IsRoot.def] at h
       omega
     obtain ⟨c, hc_ne, hp_nn, hp_zeros⟩ :=
-      exists_nonneg_poly_with_exact_zeros hA L hL_inj hL_bound hS_sub hS_idx
+      exists_nonneg_poly_with_exact_zeros hA L hL_inj hL_bound hS_idx
     let p := shiftedPoly A hA c
     -- Define `v = ∑ t ∈ S, shiftedCurve A hA t ∈ momentCone A = stepMoments A k`:
     let v : A → ℝ := ∑ t ∈ S, shiftedCurve A hA t
@@ -4454,7 +4454,7 @@ public theorem stepMoments_eq_momentCone_iff (A : Finset ℕ) (k : ℕ) :
     obtain ⟨T, α, hT_Icc, hα_nn, hT_zero, hw_T⟩ := hw_rep
     have hT_idx : 2 * (T.filter (fun t => 0 < t ∧ t < 1)).card +
         (if (0 : ℝ) ∈ T then 1 else 0) + (if (1 : ℝ) ∈ T then 1 else 0) ≤ k := by
-      have h1 := root_index_le_of_nonneg_on_Icc hp_ne hp_nn hT_Icc hT_zero
+      have h1 := root_index_le_of_nonneg_on_Icc hp_ne hp_nn hT_zero
       have h2 := shiftedPoly_root_index_le A hA hc_ne (insert 0 p.roots.toFinset)
       have hfilt : (insert (0 : ℝ) p.roots.toFinset).filter (0 < ·) =
           p.roots.toFinset.filter (0 < ·) := by
@@ -5016,7 +5016,7 @@ public theorem monotoneStepMoments_eq_monotoneMoments_iff
         · rw [ite_eq_right (fun h => hmod (h1iff.mp h))]; omega
     -- Get a nonzero `c : A → ℝ` with `(L c).eval ≥ 0` on `[0, 1]` and exact zero set `S`:
     obtain ⟨c, hc_ne, hp_nn, hp_zeros⟩ :=
-      exists_nonneg_poly_with_exact_zeros hA L hL_inj hL_bound hS_sub hS_idx
+      exists_nonneg_poly_with_exact_zeros hA L hL_inj hL_bound hS_idx
     -- Let `v = ∑ s ∈ S, γ s ∈ monotoneMoments A dir = monotoneStepMoments A k dir`:
     let v : A → ℝ := ∑ s ∈ S, γ s
     have hv_mem : v ∈ monotoneStepMoments A k dir := by
@@ -5428,7 +5428,7 @@ public theorem monotoneStepMoments_eq_monotoneMoments_iff
     obtain ⟨T, α, hT_Icc, hα_nn, hT_zero, hw_T⟩ := hw_rep
     have hT_idx : 2 * (T.filter (fun t => 0 < t ∧ t < 1)).card +
         (if (0 : ℝ) ∈ T then 1 else 0) + (if (1 : ℝ) ∈ T then 1 else 0) ≤ A.card - 1 :=
-      (root_index_le_of_nonneg_on_Icc hp_ne hp_nn hT_Icc hT_zero).trans (hL_bound c hc_ne)
+      (root_index_le_of_nonneg_on_Icc hp_ne hp_nn hT_zero).trans (hL_bound c hc_ne)
     -- Absorb `{t₀}` into `lam' • γ t₀`, leaving `T' = T.erase t₀` with `T'.card ≤ A.card / 2 ≤ k`:
     let T' := T.erase t₀
     let lam' := lam + if t₀ ∈ T then α t₀ else 0

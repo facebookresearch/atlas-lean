@@ -21,15 +21,15 @@ the relative marginal fitnesses of the selected haplotypes:
 ## Remarks
 
 This is Result 2 of Altenberg and Feldman (p. 564), for which their Appendix computes $\Omega_a$, their (32),
-and the bound of item 3, their (33). Its part (a): a modifier allele newly introduced to remove imperfect
-transmission at the selected loci can always invade an equilibrium population of nonzero selection potential,
-whatever the modifier's linkage to those loci (p. 564). Their proof sets out to establish
+and the bound of item 3, their (33). Its part (a): a newly introduced modifier allele that makes the selected loci's
+transmission perfect can always invade when the population sits at an equilibrium of nonzero selection potential,
+however the modifier is linked to those loci (p. 564). Their proof sets out to establish
 $\rho(\Omega_a\hat D) = \rho\{[(1 - r)I + rQ]\hat D\} > 1$ for every $0 \le r \le \frac12$, $\rho$ the spectral
 radius (p. 571), which is item 1. Items 2 and 3 are their parts (b) and (c). Parts (d) and (e), items 4 and 5:
-holding haplotype frequencies and equilibrium fitnesses fixed, the looser a newly introduced modifier allele's
-linkage to the selected haplotypes, the smaller its selective advantage in removing imperfect transmission; and the
-selection potential always exceeds the population variance of the marginal fitnesses, which, they note, also holds
-out of equilibrium (Remark (i), p. 564). The page states items 4 and 5 in weak
+with haplotype frequencies and equilibrium fitnesses held fixed, a new modifier allele gains less from making
+transmission perfect the more loosely it is linked to the selected haplotypes; and the variance, across the population,
+of the marginal fitnesses always falls short of the selection potential, which, they note, holds out of
+equilibrium too (Remark (i), p. 564). The page states items 4 and 5 in weak
 forms, "nonincreasing" and $\ge$, where parts (d) and (e) say "decreases" and "greater than". Result 2 holds whatever the linkage
 arrangements of the modifier alleles segregating at the equilibrium, which may control their own linkage to the
 selected loci; the new allele must lie outside the selected haplotype, with a single recombination fraction $r$ to

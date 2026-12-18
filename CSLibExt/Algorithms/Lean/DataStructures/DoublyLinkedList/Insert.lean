@@ -146,6 +146,76 @@ private lemma first_two_store {α : Type u} {n : Nat}
   dsimp only
   simp only [get_set, ite_true, Option.get_some, Vector.set_set]
 
+/-- **Insertion as a case split on the original successor.** For a store $S$ and allocated cells
+$x$ and $y$ such that the successor of $y$ in $S$, if any, is allocated, let $S_1$ be $S$ with
+cell $x$ replaced by the node of $x$ with next pointer the next pointer of $y$ in $S$ and previous
+pointer $y$. If $y$ has no successor in $S$, inserting $x$ after $y$ returns $S_1$ with the next
+pointer of cell $y$ replaced by $x$, at cost $4$. If the successor of $y$ in $S$ is a cell $z$, let
+$S_2$ be $S_1$ with the previous pointer of cell $z$ replaced by $x$; the insertion returns $S_2$
+with the next pointer of cell $y$ replaced by $x$, at cost $5$. -/
+private lemma listInsert_eq_match {α : Type u} {n : Nat}
+    (store : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
+    (hx : (store.get x).isSome) (hy : (store.get y).isSome)
+    (hs : ∀ z, ((store.get y).get hy).next = some z → (store.get z).isSome) :
+    let updated := store.set x.val (some { (store.get x).get hx with
+      next := ((store.get y).get hy).next, prev := some y }) x.isLt
+    listInsert store x y hx hy hs = match ((store.get y).get hy).next with
+      | none => ⟨updated.set y.val ((updated.get y).map fun (node : Node α (Fin n)) =>
+          { node with next := some x }) y.isLt, 4⟩
+      | some z =>
+        let backlinked := updated.set z.val ((updated.get z).map fun (node : Node α (Fin n)) =>
+          { node with prev := some x }) z.isLt
+        ⟨backlinked.set y.val ((backlinked.get y).map fun (node : Node α (Fin n)) =>
+          { node with next := some x }) y.isLt, 5⟩ := by
+  intro updated
+  let oldY := (store.get y).get hy
+  let nextX := { (store.get x).get hx with next := oldY.next }
+  let store1 := store.set x.val (some nextX) x.isLt
+  have hx1 := (allocated_set store x hx nextX x).trans hx
+  have hy1 := (allocated_set store x hx nextX y).trans hy
+  let prevX := { (store1.get x).get hx1 with prev := some y }
+  let store2 := store1.set x.val (some prevX) x.isLt
+  have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
+  let currentY2 := (store2.get y).get hy2
+  have hp : currentY2.next = oldY.next :=
+    (y_next_after_prev store1 x y hx1 hy1).trans (y_next_after_set store x y hx hy)
+  have hS2 : store2 = updated := first_two_store store x y hx hy
+  simp only [listInsert]
+  split
+  · rename_i he
+    have hOld : ((store.get y).get hy).next = none := hp.symm.trans he
+    refine TimeM.ext ?_ (by simp [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, hOld])
+    simp only [TimeM.ret_bind, TimeM.ret_pure]
+    calc
+      _ = store2.set y.val ((store2.get y).map fun (node : Node α (Fin n)) =>
+          { node with next := some x }) y.isLt :=
+        set_map_get store2 y hy2 (fun node => { node with next := some x })
+      _ = _ := by rw [hS2, hOld]
+  · rename_i z he
+    have hOld : ((store.get y).get hy).next = some z := hp.symm.trans he
+    have hz := hs z hOld
+    have hz1 := (allocated_set store x hx nextX z).trans hz
+    have hz2 := (allocated_set store1 x hx1 prevX z).trans hz1
+    let currentZ := (store2.get z).get hz2
+    let newZ := { currentZ with prev := some x }
+    let store3 := store2.set z.val (some newZ) z.isLt
+    have hy3 := (allocated_set store2 z hz2 newZ y).trans hy2
+    let backlinked := updated.set z.val
+      ((updated.get z).map fun (node : Node α (Fin n)) => { node with prev := some x }) z.isLt
+    have hS3 : store3 = backlinked := by
+      calc
+        _ = store2.set z.val ((store2.get z).map fun (node : Node α (Fin n)) =>
+            { node with prev := some x }) z.isLt :=
+          set_map_get store2 z hz2 (fun node => { node with prev := some x })
+        _ = _ := by rw [hS2]
+    refine TimeM.ext ?_ (by simp [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, hOld])
+    simp only [TimeM.ret_bind, TimeM.ret_pure]
+    calc
+      _ = store3.set y.val ((store3.get y).map fun (node : Node α (Fin n)) =>
+          { node with next := some x }) y.isLt :=
+        set_map_get store3 y hy3 (fun node => { node with next := some x })
+      _ = _ := by rw [hS3, hOld]
+
 /-- **Cost of doubly-linked-list insertion.** For a store $S$ and allocated cells $x$ and $y$
 such that the successor of $y$ in $S$, if any, is allocated, the cost of inserting $x$ after
 $y$, counting one unit per pointer assignment and per NIL test, is $5$ if $y$ has a successor
@@ -158,24 +228,8 @@ public theorem listInsert_time {α : Type u} {n : Nat}
     (hs : ∀ z, ((store.get y).get hy).next = some z → (store.get z).isSome) :
     (listInsert store x y hx hy hs).time =
       if ((store.get y).get hy).next.isSome then 5 else 4 := by
-  let oldY := (store.get y).get hy
-  let nextX := { (store.get x).get hx with next := oldY.next }
-  let store1 := store.set x.val (some nextX) x.isLt
-  have hx1 := (allocated_set store x hx nextX x).trans hx
-  have hy1 := (allocated_set store x hx nextX y).trans hy
-  let prevX := { (store1.get x).get hx1 with prev := some y }
-  let store2 := store1.set x.val (some prevX) x.isLt
-  have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
-  let currentY2 := (store2.get y).get hy2
-  have hp : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans (y_next_after_set store x y hx hy)
-  simp only [listInsert, TimeM.time_bind, TimeM.time_tick]
-  split <;> rename_i he
-  all_goals
-    change currentY2.next = _ at he
-    have hOld := hp.symm.trans he
-    change ((store.get y).get hy).next = _ at hOld
-    simp [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, hOld]
+  rw [listInsert_eq_match]
+  cases ((store.get y).get hy).next <;> rfl
 
 /-- **Result of doubly-linked-list insertion.** For a store $S$ and allocated cells $x$ and $y$
 such that the successor of $y$ in $S$, if any, is allocated, let $s$ be the next pointer of $y$
@@ -200,75 +254,9 @@ public theorem listInsert_ret {α : Type u} {n : Nat}
     (listInsert store x y hx hy hs).ret = backlinked.set y.val
       ((backlinked.get y).map fun (node : Node α (Fin n)) =>
         { node with next := some x }) y.isLt := by
-  let oldY := (store.get y).get hy
-  let nextX := { (store.get x).get hx with next := oldY.next }
-  let store1 := store.set x.val (some nextX) x.isLt
-  have hx1 := (allocated_set store x hx nextX x).trans hx
-  have hy1 := (allocated_set store x hx nextX y).trans hy
-  let prevX := { (store1.get x).get hx1 with prev := some y }
-  let store2 := store1.set x.val (some prevX) x.isLt
-  have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
-  let currentY2 := (store2.get y).get hy2
-  have hp : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans (y_next_after_set store x y hx hy)
-  let updated := store.set x.val (some { (store.get x).get hx with
-    next := ((store.get y).get hy).next, prev := some y }) x.isLt
-  have hS2 : store2 = updated := first_two_store store x y hx hy
-  let linked := match oldY.next with
-    | none => updated
-    | some z => updated.set z.val
-        ((updated.get z).map fun (node : Node α (Fin n)) => { node with prev := some x })
-        z.isLt
-  change (listInsert store x y hx hy hs).ret = linked.set y.val
-    ((linked.get y).map fun (node : Node α (Fin n)) => { node with next := some x }) y.isLt
-  simp only [listInsert, TimeM.ret_bind]
-  split
-  · rename_i he
-    change currentY2.next = none at he
-    have hOld : oldY.next = none := hp.symm.trans he
-    have hLinked : linked = updated := by simp only [linked, hOld]
-    rw [hLinked]
-    simp only [TimeM.ret_bind, TimeM.ret_pure]
-    change store2.set y.val (some { currentY2 with next := some x }) y.isLt =
-      updated.set y.val ((updated.get y).map fun (node : Node α (Fin n)) =>
-        { node with next := some x }) y.isLt
-    calc
-      _ = store2.set y.val ((store2.get y).map fun (node : Node α (Fin n)) =>
-          { node with next := some x }) y.isLt :=
-        set_map_get store2 y hy2 (fun node => { node with next := some x })
-      _ = _ := by rw [hS2]
-  · rename_i z he
-    change currentY2.next = some z at he
-    have hOld : oldY.next = some z := hp.symm.trans he
-    have hz := hs z hOld
-    have hz1 := (allocated_set store x hx nextX z).trans hz
-    have hz2 := (allocated_set store1 x hx1 prevX z).trans hz1
-    let currentZ := (store2.get z).get hz2
-    let newZ := { currentZ with prev := some x }
-    let store3 := store2.set z.val (some newZ) z.isLt
-    have hy3 := (allocated_set store2 z hz2 newZ y).trans hy2
-    let currentY3 := (store3.get y).get hy3
-    let backlinked := updated.set z.val
-      ((updated.get z).map fun (node : Node α (Fin n)) => { node with prev := some x }) z.isLt
-    have hS3 : store3 = backlinked := by
-      calc
-        _ = store2.set z.val ((store2.get z).map fun (node : Node α (Fin n)) =>
-            { node with prev := some x }) z.isLt :=
-          set_map_get store2 z hz2 (fun node => { node with prev := some x })
-        _ = _ := by rw [hS2]
-    have hLinked : linked = backlinked := by
-      simp only [linked, hOld]
-      rfl
-    rw [hLinked]
-    simp only [TimeM.ret_bind, TimeM.ret_pure]
-    change store3.set y.val (some { currentY3 with next := some x }) y.isLt =
-      backlinked.set y.val ((backlinked.get y).map fun (node : Node α (Fin n)) =>
-        { node with next := some x }) y.isLt
-    calc
-      _ = store3.set y.val ((store3.get y).map fun (node : Node α (Fin n)) =>
-          { node with next := some x }) y.isLt :=
-        set_map_get store3 y hy3 (fun node => { node with next := some x })
-      _ = _ := by rw [hS3]
+  dsimp only
+  rw [listInsert_eq_match]
+  cases ((store.get y).get hy).next <;> rfl
 
 /-- **Cells after doubly-linked-list insertion.** For a store $S$, allocated cells $x$ and $y$
 such that the successor of $y$ in $S$, if any, is allocated, and any cell $z$, let $s$ be the

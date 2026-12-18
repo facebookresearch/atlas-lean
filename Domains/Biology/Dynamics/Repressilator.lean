@@ -17,6 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+import MathlibExt.Analysis.ODE.HopfBifurcationFinThree
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -87,7 +88,9 @@ for transcription rates `α` arbitrarily close to the critical rate.
 
 Linear stability means every eigenvalue of the linearization has negative real part; the
 nonlinear (Lyapunov) stability that it implies is not proved. The periodic orbit is obtained
-from `HopfBifurcationTheorem 3`, which is taken as a hypothesis. The
+from `HopfBifurcationTheorem 3`, which `exists_periodicOrbit` takes as a hypothesis and
+`hopfBifurcationTheorem_three` proves, from
+`MathlibExt.Analysis.ODE.HopfBifurcationFinThree.hopf_bifurcation_fin_three_of_root`. The
 direction of the bifurcation (first Lyapunov coefficient), the stability of the orbits and the
 global bifurcation diagram are out of scope. The results are about the protein-only reduction
 (R) only: they do not cover Elowitz–Leibler's standard regime (`n = 2`, `α = 216`, `β = 5`),
@@ -106,6 +109,7 @@ where the six-variable model oscillates but (R) is linearly stable.
   `hasDerivAt_hopfEigenvalue`, `re_hopfEigenvalue_deriv_pos`: the Hopf condition.
 * `gain_lt`, `gain_lt_two_of_le_two`, `gain_eq_two_iff`: location of the Hopf point.
 * `HopfBifurcationTheorem`, `exists_periodicOrbit`: periodic orbits near the Hopf point.
+* `hopfBifurcationTheorem_three`: the Hopf theorem on `ℝ³`, `HopfBifurcationTheorem 3`.
 
 ## References
 
@@ -533,6 +537,26 @@ def HopfBifurcationTheorem (N : ℕ) : Prop :=
     ∀ ε > 0, ∃ μ T : ℝ, ∃ γ : ℝ → Fin N → ℝ, |μ - μ₀| < ε ∧ 0 < T ∧ |T - 2 * π / ω₀| < ε ∧
       IsIntegralCurve γ (fun _ x => F μ x) ∧ (∀ t, γ (t + T) = γ t) ∧ (∃ t, γ t ≠ γ 0) ∧
       ∀ t, dist (γ t) (xe μ₀) < ε
+
+/-- **The local Hopf bifurcation theorem holds on `ℝ³`.** `HopfBifurcationTheorem 3`: let
+`F : ℝ × ℝ³ → ℝ³` be `C^∞` on an open set `U` containing `(μ₀, x_e(μ₀))`, let `x_e` be continuous
+at `μ₀` with `F(μ, x_e(μ)) = 0` for `μ` near `μ₀`, and let `ω₀ > 0` be such that `iω₀` is a
+simple root of the characteristic polynomial of the linearization of `F(μ₀, ·)` at `x_e(μ₀)`,
+every root of that polynomial with zero real part is `±iω₀`, and a curve `λ` of roots for the
+linearizations at `x_e(μ)` passes through `iω₀` at `μ₀` with derivative `λ'`, `Re λ' ≠ 0`. Then
+for every `ε > 0` there are `μ` with `|μ - μ₀| < ε` and a nonconstant `T`-periodic solution of
+`γ' = F(μ, γ)` on all of `ℝ` with `|T - 2π/ω₀| < ε` that stays within `ε` of `x_e(μ₀)`.
+
+The simplicity of `iω₀` is not used: for a real `3 × 3` matrix it follows from the other
+hypotheses.
+
+Proof: `MathlibExt.Analysis.ODE.HopfBifurcationFinThree.hopf_bifurcation_fin_three_of_root`.
+
+Source: derived here. -/
+theorem hopfBifurcationTheorem_three : HopfBifurcationTheorem 3 :=
+  fun F U xe lam lam' μ₀ ω₀ hU hmem hF hxe heq hω₀ _ him hlam hlam₀ hder hre =>
+    MathlibExt.Analysis.ODE.HopfBifurcationFinThree.hopf_bifurcation_fin_three_of_root F U xe
+      lam lam' μ₀ ω₀ hU hmem hF hxe heq hω₀ him hlam hlam₀ hder hre
 
 /-- The set of `(μ, x)` with every `x j > 0` (the parameter `μ` is arbitrary), on which the proof of
 the periodic-orbit theorem applies the Hopf theorem to (R). -/

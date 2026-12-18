@@ -217,17 +217,12 @@ lemma adaptiveCode_eq_of_mem (μ : ConfigSpace E → ℝ) {n : ℕ}
     Classical.choose_spec (show ∃ y, u ∈ adaptiveFibre μ σ y from ⟨x, hx⟩)
   exact codeMap_eq_unique_of_predictable μ σ hσ u hy hx
 
-lemma measurableSet_adaptiveFibre_union (μ : ConfigSpace E → ℝ) {n : ℕ}
-    (σ : ConfigSpace E → (Fin n ≃ E)) :
-    MeasurableSet (⋃ x, adaptiveFibre μ σ x) := by
-  exact MeasurableSet.iUnion (fun x => measurableSet_adaptiveFibre μ σ x)
-
 lemma ae_mem_adaptiveFibre_union (μ : ConfigSpace E → ℝ)
     (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1) {n : ℕ}
     (σ : ConfigSpace E → (Fin n ≃ E)) (hσ : PredictableOrder σ) :
     ∀ᵐ u ∂(Vcube n), u ∈ ⋃ x, adaptiveFibre μ σ x := by
   refine (ae_iff_measure_eq
-    (measurableSet_adaptiveFibre_union μ σ).nullMeasurableSet).2 ?_
+    (MeasurableSet.iUnion fun x => measurableSet_adaptiveFibre μ σ x).nullMeasurableSet).2 ?_
   have hreal := predictable_adaptive_fibres_full_measure μ hpos hμ1 σ hσ
   have hmass : (Vcube n) (⋃ x, adaptiveFibre μ σ x) = 1 :=
     (ENNReal.toReal_eq_one_iff _).mp hreal

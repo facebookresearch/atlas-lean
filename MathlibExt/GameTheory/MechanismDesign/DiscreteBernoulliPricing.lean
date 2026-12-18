@@ -57,7 +57,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-- The probability `geometricMass i` as a point of the unit interval. -/
 noncomputable def geometricWeight (i : ℕ) : unitInterval :=
-  ⟨geometricMass i, (geometricMass_pos i).le, (geometricMass_lt_one i).le⟩
+  ⟨geometricMass i, (geometricMass_pos i).le,
+    (inv_lt_one_of_one_lt₀ (one_lt_geometricHigh i)).le⟩
 
 /-- Marginal laws for `n` independent two-point buyers: bidder `i` has value
 `geometricHigh i` with probability `geometricMass i`, and `0` otherwise. -/
@@ -125,7 +126,7 @@ theorem geometricBernoulli_anonymousRevenue_le (n : ℕ) {p : ℝ} (hp : 0 ≤ p
     intro i
     dsimp [a]
     split_ifs
-    · exact ⟨(geometricMass_pos i).le, (geometricMass_lt_one i).le⟩
+    · exact ⟨(geometricMass_pos i).le, (inv_lt_one_of_one_lt₀ (one_lt_geometricHigh i)).le⟩
     · exact ⟨le_rfl, zero_le_one⟩
   have hu := Erdos138.one_sub_sum_le_prod_one_sub univ a (fun i _ => (ha i).1)
     (fun i _ => (ha i).2)
@@ -151,7 +152,8 @@ theorem geometricBernoulli_sequentialRevenue_ge (n : ℕ) (σ : Equiv.Perm (Fin 
       intro i _
       let s := univ.filter (fun j => σ.symm j < σ.symm i)
       have hu := Erdos138.one_sub_sum_le_prod_one_sub s (fun j => geometricMass j.val)
-        (fun j _ => (geometricMass_pos j).le) (fun j _ => (geometricMass_lt_one j).le)
+        (fun j _ => (geometricMass_pos j).le)
+        (fun j _ => (inv_lt_one_of_one_lt₀ (one_lt_geometricHigh j)).le)
       have hs : ∑ j ∈ s, geometricMass j.val ≤ ∑ j : Fin n, geometricMass j.val :=
         sum_le_sum_of_subset_of_nonneg (subset_univ s) (fun j _ _ => (geometricMass_pos j).le)
       exact (show (1 / 2 : ℝ) ≤ 1 - ∑ j ∈ s, geometricMass j.val by
