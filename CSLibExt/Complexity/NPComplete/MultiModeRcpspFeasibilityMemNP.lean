@@ -30,9 +30,9 @@ A certificate has one row per activity `j`: a mode `μ_j` of the activity and, f
 is well formed, that there is one row per activity, that `μ_j` is a mode of activity `j` whose
 consumptions `r_{jk}` satisfy `p_{jk} + r_{jk} = s_{jk}`, and that neighbouring rows fit
 together: `p_{0k} = 0`, `s_{jk} = p_{(j+1)k}`, and `s_{(J-1)k} ≤ R_k` for the availability `R_k`
-of resource `k`. The certificate of a mode assignment that keeps every resource within its
-availability has all its totals at most the availabilities, so it has at most `25 (|x| + 1)³`
-bits on an encoding `x` of the instance.
+of resource `k`. In the certificate of a mode assignment that keeps every resource within its
+availability, every number is a mode index or a total at most an availability, so the certificate
+has at most `25 (|x| + 1)³` bits on an encoding `x` of the instance.
 
 The check is read on the raw instance and certificate with the polynomial-time loops over frames
 of `Cslib.Complexity.PolynomialEncoding.FrameLoop`. Neighbouring rows are compared by the
