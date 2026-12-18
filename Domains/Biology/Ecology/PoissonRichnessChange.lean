@@ -138,8 +138,10 @@ $R(t) = \int \#\{i : x_i > 0\}\,d\mu_t(x)$ and $w_i(t) = \lambda_i(t)\,e^{-\lamb
 at each $t \in I$, $\mu_t(\{x : x_i = 1\}) = w_i(t)$ for every $i$, and $R$ is differentiable at
 $t$ with
 
-$$R'(t) = \Bigl(\sum_{i=1}^k w_i(t)\Bigr)\frac{A'(t)}{A(t)}
-  + \sum_{i=1}^k w_i(t)\,\frac{p_i'(t)}{p_i(t)}.$$
+$$
+R'(t) = \Bigl(\sum_{i=1}^k w_i(t)\Bigr)\frac{A'(t)}{A(t)} +
+\sum_{i=1}^k w_i(t)\,\frac{p_i'(t)}{p_i(t)}.
+$$
 
 Source: derived here, following [H. Shimadzu, *On species richness and rarefaction: size- and
 coverage-based techniques quantify different characteristics of richness change in biodiversity*
@@ -202,8 +204,10 @@ species with a positive count, and let $w_i(t) = \lambda_i(t)\,e^{-\lambda_i(t)}
 $t \in I$, $w_i(t) = \mu_t(\{x : x_i = 1\})$ is the probability that species $i$ has count
 exactly $1$, and $R$ is differentiable at $t$ with
 
-$$R'(t) = \Bigl(\sum_{i=1}^k w_i(t)\Bigr)\frac{A'(t)}{A(t)}
-  + \sum_{i=1}^k w_i(t)\,\frac{p_i'(t)}{p_i(t)}.$$
+$$
+R'(t) = \Bigl(\sum_{i=1}^k w_i(t)\Bigr)\frac{A'(t)}{A(t)} +
+\sum_{i=1}^k w_i(t)\,\frac{p_i'(t)}{p_i(t)}.
+$$
 
 The identity holds without the hypotheses $k \ge 1$ and $\sum_{i=1}^k p_i(t) = 1$, which are
 kept as part of the model.
