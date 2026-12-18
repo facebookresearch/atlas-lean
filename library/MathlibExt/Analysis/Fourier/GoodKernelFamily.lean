@@ -30,7 +30,7 @@ other two conditions its absolute value.
 
 ## References
 
-* [J. Kinnunen, *Partial Differential Equations*][kinnunen2025pde]
+* [J. Kinnunen, *Partial Differential Equations*][kinnunen2025pde] (not read; unverified)
 -/
 
 @[expose] public section
@@ -54,10 +54,8 @@ hold.
 Only the first integral uses the kernel itself rather than its absolute value, and the kernels need
 not be nonnegative.
 
-Source: [J. Kinnunen, *Partial Differential Equations* (§2.14, Definition 2.72,
-p. 61)][kinnunen2025pde], where a family of $2\pi$-periodic kernels is called good under these
-three conditions; here the kernels take complex values and are asked to be integrable over
-$[-\pi, \pi]$. -/
+Source: [J. Kinnunen, *Partial Differential Equations*
+(§2.14, Definition 2.72, p. 61) (not read; unverified)][kinnunen2025pde]. -/
 def IsGoodKernelFamily (K : ℝ → ℝ → ℂ) : Prop :=
   (∀ ε > 0, Function.Periodic (K ε) (2 * π) ∧ IntervalIntegrable (K ε) volume (-π) π) ∧
   (∀ ε > 0, (2 * π : ℂ)⁻¹ * ∫ t in (-π)..π, K ε t = 1) ∧

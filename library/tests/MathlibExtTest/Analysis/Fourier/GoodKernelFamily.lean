@@ -16,10 +16,12 @@ import MathlibExt.Analysis.Fourier.GoodKernelFamily
 * A family of nonnegative real kernels that is periodic, integrable, normalized and concentrated
   is good: the bound on the integrals of `|K ε|` follows from the normalization.
 * The constant kernel `1` is normalized but not concentrated, so it is not a good family.
-* The periodic interval kernels `ε⁻¹` on `[-πε, πε]` form a good family.
-* The bound on the integrals of `|K ε|` does not follow from the other conditions: adding to those
-  kernels `ε⁻²` on `[0, ε]` and `-ε⁻²` on `[-2ε, -ε]` keeps them periodic, integrable, normalized
-  and concentrated, but their integrals of `|K ε|` are unbounded.
+* With `e = min ε (1 / 2)`, the periodic interval kernels `e⁻¹` on `[-πe, πe]` form a good
+  family.
+* The bound on the integrals of `|K ε|` does not follow from the other conditions: with
+  `e = min ε (1 / 4)`, adding `e⁻²` on `[0, e]` and `-e⁻²` on `[-2e, -e]` to the interval kernel
+  `e⁻¹` on `[-πe, πe]` keeps the kernels periodic, integrable, normalized and concentrated, but
+  their integrals of `|K ε|` are unbounded.
 -/
 
 namespace MathlibExtTest.Analysis.Fourier.GoodKernelFamily
