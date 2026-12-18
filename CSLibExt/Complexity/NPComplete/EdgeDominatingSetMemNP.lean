@@ -32,8 +32,9 @@ number as its color is a proper coloring.
 
 * `check_sound`, `check_complete`: on a well-formed instance, a passing certificate gives a
   dominating sublist of `E` with at most `K` entries (the entries of `E` that occur in `D`), and a
-  dominating sublist of `E` with at most `K` entries passes the check. Its encoding has at most
-  `9 (|x| + 1)²` bits on an encoding `x` of a well-formed instance (`length_bitEncode_le`).
+  dominating sublist of `E` with at most `K` entries passes the check. On an encoding `x` of a
+  well-formed instance, every sublist of `E` has an encoding of at most `9 (|x| + 1)²` bits
+  (`length_bitEncode_le`).
 * `gcCheck_reduce`: on a decoded instance, the GRAPH COLORING check passes exactly when the
   instance is well formed.
 * `verify`: the checks on bit strings, read on the raw input with the polynomial-time loops over
@@ -177,8 +178,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : EdgeDominatingSetInstance}
 
 -- Glue to the GRAPH COLORING check: the instance `(n, E, n)`, read on a raw instance `(n, E, K)`,
 -- with the edge list `E` itself as the certificate. Membership proofs of other graph problems
--- with this instance format use the same glue; it stays private here so that it can be folded
--- into one shared lemma.
+-- with this instance format can check well-formedness with the same glue; it is kept private so
+-- that such copies can be folded into one shared lemma.
 
 /-- The GRAPH COLORING instance `(n, E, n)`, read on a raw instance `(n, E, K)`. -/
 private def reduce (x : List Bool) : List Bool :=
@@ -315,7 +316,6 @@ private theorem length_bitEncode_le {x : List Bool} {i : EdgeDominatingSetInstan
 checkable in polynomial time. -/
 public theorem edgeDominatingSet_mem_NP :
     edgeDominatingSetDec ∈ Cslib.Complexity.NP := by
-  classical
   refine ⟨Polynomial.C 9 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := EdgeDominatingSetInstance) x with
   | none =>
