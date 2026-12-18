@@ -24,7 +24,9 @@ The empty word is eligible. Equality with the threshold does not suffice.
 
 ## Expansion
 
-Verify the initialization of the signal neurons in Example 3 and supply the weight separation in Theorem 8 for every halting time $T$. Reconcile the length $3T-5$ printed in that proof with the termination probability of Example 3, including small $T$.
+Check the zero initial values of the two signal neurons in Example 3. For the strict threshold $c=3/25$, prove that without a pulse every word has weight strictly below $c$, and that a pulse at any time $T\ge 0$ gives $R(a^{3T+5})>c$, including $T=0$. Check the witness against Example 3 rather than using the length $3T-5$ printed in the proof of Theorem 8.
+
+For the consistency-promised variant, separate exact comparison of weights with a rational threshold from any running-time bound. For the bounded variant, check the witness length as a function of the whole input, including the polynomial, and check the times selected by the gate on p. 2268. The complexity classification below is an attribution, not a bound established here for an input-supplied polynomial.
 
 ## Remarks
 
