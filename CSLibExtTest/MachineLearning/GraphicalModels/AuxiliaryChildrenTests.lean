@@ -43,8 +43,8 @@ noncomputable def auxTable (h k : ℝ) (hh : 0 ≤ h) (hk : h ≤ k) : StdSimple
 theorem auxTable_true (h k : ℝ) (hh hk) : (auxTable h k hh hk).weights true = h / k :=
   InterveningVsConditioning.coin_true _ _ _
 
-/-- Both identities hold for every family of factors `0 ≤ h_j ≤ k_j`, with the children's tables
-`auxTable`. -/
+/-- The first identity holds for every family of factors `0 ≤ h_j ≤ k_j`, with the children's
+tables `auxTable`. -/
 example {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n m : ℕ} (b : BayesNet α n)
     (B : Fin m → Finset (Fin n)) (h : (j : Fin m) → (B j → α) → ℝ) (k : Fin m → ℝ)
     (hh : ∀ j z, 0 ≤ h j z) (hk : ∀ j z, h j z ≤ k j) (S : Finset (Fin m)) :

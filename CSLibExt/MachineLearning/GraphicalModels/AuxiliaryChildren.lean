@@ -34,13 +34,11 @@ of `Y^j`.
 
 * `BayesNet.joint_addBinaryChildren_append`: at the state that gives the nodes of `b` the values
   `x` and the children the values `y`, the joint of the extended network is
-  `P(x) ∏_j p_j (y_j | x_{B_j})`; `BayesNet.joint_addBinaryChildren_eq_zero`: every other state
-  has probability zero.
+  `P(x) ∏_j p_j (y_j | x_{B_j})`.
 * `BayesNet.expectation_prod_eq_evidence`: for every set `S` of factors,
-  `∑_x P(x) ∏_{j ∈ S} h_j (x_{B_j}) = P'(Y^j = true for all j ∈ S) ∏_{j ∈ S} k_j`
-  (`BayesNet.sum_joint_mul_prod_eq_sum_filter_mul_prod`), and this equals `N₂ / N₁` for every
-  function `g` with `P' = g / N₁`, where `N₁ = ∑_w g w` and `N₂` is the sum of `g` weighted by the
-  likelihood evidence (`BayesNet.sum_joint_mul_prod_eq_div_sum`).
+  `∑_x P(x) ∏_{j ∈ S} h_j (x_{B_j}) = P'(Y^j = true for all j ∈ S) ∏_{j ∈ S} k_j`, and this equals
+  `N₂ / N₁` for every function `g` with `P' = g / N₁`, where `N₁ = ∑_w g w` and `N₂` is the sum of
+  `g` weighted by the likelihood evidence.
 
 ## Implementation notes
 
@@ -50,6 +48,12 @@ of the extended network must be defined at every parent assignment; a parent val
 (which has probability zero) is read as a fixed arbitrary element of `α`. The children's tables
 are given as data `p`, and the results assume `p_j (true | z) = h_j (z) / k_j` with `0 ≤ h_j ≤ k_j`;
 when `k_j = 0` the quotient is `0` and `h_j = 0`, so the identities still hold.
+
+Three further theorems are also available separately, without docstrings:
+`BayesNet.joint_addBinaryChildren_eq_zero` (every state outside those of
+`BayesNet.joint_addBinaryChildren_append` has probability zero), and the two parts of
+`BayesNet.expectation_prod_eq_evidence`, `BayesNet.sum_joint_mul_prod_eq_sum_filter_mul_prod` and
+`BayesNet.sum_joint_mul_prod_eq_div_sum`; the page theorem is their conjunction.
 
 ## References
 
@@ -80,9 +84,11 @@ $\{\mathrm{false}, \mathrm{true}\}$. In these tables, a parent value in
 $\{\mathrm{false}, \mathrm{true}\}$ is read as a fixed arbitrary element of $\alpha$.
 
 Source: introduced here, for the extended network of [T. Graversen and S. Lauritzen,
-*Computational aspects of DNA mixture analysis* (Section 3.1, p. 5)][graversen2013dnamixture],
-which adds to a Bayesian network of discrete variables a binary child of the nodes of each set
-$B$ of a family. -/
+*Computational aspects of DNA mixture analysis* (Section 3.1, (3) and
+p. 5)][graversen2013dnamixture], which adds to a Bayesian network of discrete variables a binary
+child $Y^B$ of the nodes of each set $B$ of a family, taking the value $1$ with probability
+$h_B(x_B)/k_B$ given the values $x_B$ of those nodes, for nonnegative functions $h_B$ and
+constants $k_B$ with $h_B/k_B \le 1$. -/
 noncomputable def addBinaryChildren [Nonempty α] (b : BayesNet α n) (B : Fin m → Finset (Fin n))
     (p : (j : Fin m) → (B j → α) → StdSimplex ℝ Bool) : BayesNet (α ⊕ Bool) (n + m) where
   pa := Fin.addCases (motive := fun k => Finset (Fin k)) (fun i => b.pa i)
@@ -132,8 +138,9 @@ let $B_0, \dots, B_{m-1}$ be sets of nodes of $b$, and for each $j < m$ let $p_j
 be a finitely supported probability distribution on $\{\mathrm{false}, \mathrm{true}\}$ for
 every assignment $z$ of values in $\alpha$ to the nodes of $B_j$. Let $P'$ be the joint
 distribution of the network with binary children, on the nodes $0, \dots, n + m - 1$ with values
-in the disjoint union of $\alpha$ and $\{\mathrm{false}, \mathrm{true}\}$, in which node $n + j$
-has the nodes of $B_j$ as parents and the table $p_j$. For every $x \in \alpha^n$ and every
+in the disjoint union of $\alpha$ and $\{\mathrm{false}, \mathrm{true}\}$, in which each node
+$i < n$ keeps its parents and its table from $b$ and node $n + j$ has the nodes of $B_j$ as
+parents and the table $p_j$. For every $x \in \alpha^n$ and every
 $y \in \{\mathrm{false}, \mathrm{true}\}^m$, the state $w$ with $w_i = x_i$ for $i < n$ and
 $w_{n+j} = y_j$ for $j < m$ has
 
@@ -142,8 +149,9 @@ $$P'(w) = P(x) \prod_{j < m} p_j(y_j \mid x_{B_j}),$$
 where $x_{B_j}$ is the restriction of $x$ to $B_j$.
 
 Source: [T. Graversen and S. Lauritzen, *Computational aspects of DNA mixture analysis*
-(Section 3.1, p. 5)][graversen2013dnamixture], stated there for the extended network of a
-Bayesian network of discrete variables. -/
+(Section 3.1, (3) and p. 5)][graversen2013dnamixture], stated there for the extended network of
+a Bayesian network of discrete variables, whose child of the nodes of a set $B$ takes the value
+$1$ with probability $h_B(x_B)/k_B$. -/
 theorem joint_addBinaryChildren_append (x : Fin n → α) (y : Fin m → Bool) :
     (b.addBinaryChildren B p).joint (Fin.append (Sum.inl ∘ x) (Sum.inr ∘ y)) =
       b.joint x * ∏ j, (p j fun l => x l).weights (y j) := by
@@ -283,9 +291,9 @@ $p_j(\mathrm{true} \mid z) = h_j(z) / k_j$ for all $z$, where $h_j(z)/k_j$ is re
 $k_j = 0$. Let $P'$ be the joint distribution of the network with binary children, on the nodes
 $0, \dots, n + m - 1$ with values in the disjoint union of $\alpha$ and
 $\{\mathrm{false}, \mathrm{true}\}$ (false and true playing the roles of $0$ and $1$), in which
-node $n + j$ (the child $Y^j$) has the nodes of $B_j$ as parents and the table $p_j$. Let $S$ be
-a set of indices $j < m$, and write $x_{B_j}$ for the restriction of $x \in \alpha^n$ to $B_j$.
-Then:
+each node $i < n$ keeps its parents and its table from $b$ and node $n + j$ (the child $Y^j$) has
+the nodes of $B_j$ as parents and the table $p_j$. Let $S$ be a set of indices $j < m$, and write
+$x_{B_j}$ for the restriction of $x \in \alpha^n$ to $B_j$. Then:
 
 1. The expectation of the product of the factors in $S$ is the probability that the children in
    $S$ all take the value $\mathrm{true}$, times the product of their constants:
