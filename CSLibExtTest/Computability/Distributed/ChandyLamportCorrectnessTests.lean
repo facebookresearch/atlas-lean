@@ -13,122 +13,129 @@ public import CSLibExt.Computability.Distributed.ChandyLamportCorrectness
 /-!
 # Tests for the correctness of the Chandy–Lamport snapshot algorithm
 
-Example 2.2 and Section 4 of Chandy and Lamport, with two processes `p = false` and `q = true`,
-one channel in each direction, states in `ℕ` and messages in `Unit`. Process `p` records its
-state `0` and sends a marker to `q`; then `p` sends a message `M` to `q` (state `1`), `q` sends a
-message `M'` to `p` (state `1`), and `q` receives the marker, records its state `1` and sends a
-marker to `p`; then `p` receives `M'` (state `2`), which it records for the channel from `q`, and
-receives the marker from `q`.
+Example 2.2 and Section 4 of Chandy and Lamport, with two processes `p = false` and `q = true`
+and two channels: the channel `false` from `p` to `q` and the channel `true` from `q` to `p`.
+States and messages are natural numbers: `p` moves between `A = 0` and `B = 1`, `q` between
+`C = 0` and `D = 1`, and the messages are `M = 0` and `M' = 1`. The system's events are the three
+events of the computation of the example.
 
 * The events `p sends M`, `q sends M'`, `p receives M'` form a computation with global states
-  `S₀, S₁, S₂, S₃`, and the recorded global state, with `p` in state `0`, `q` in state `1`, an
-  empty channel from `p` to `q` and `M'` in transit from `q` to `p`, is none of them.
-* The run satisfies the hypotheses of `snapshot_correct` with `ι = 0` and `φ = 3`.
+  `S₀, S₁, S₂, S₃`.
+* The algorithm runs as in Section 4: `p` records `A` in `S₀` and sends its marker; after the
+  three events, `q` receives the marker, records `D` and sends its marker; `p` has received `M'`
+  in between, which it records for the channel from `q`, and then receives the marker.
+* The recorded global state, with `p` in `A`, `q` in `D`, an empty channel from `p` to `q` and
+  `M'` in transit from `q` to `p`, is none of `S₀, S₁, S₂, S₃`.
+* The run satisfies the hypotheses of `snapshot_correct` with `ι = 0` and `φ = 3`, the numbers of
+  events before the algorithm is initiated and before it terminates.
 -/
 
 @[expose] public section
 
 namespace Cslib.Distributed.ChandyLamport.CorrectnessTests
 
-/-- One channel in each direction between `false` and `true`. -/
-def net : Digraph Bool := ⟨fun i j => i ≠ j⟩
+/-- `p` sends `M` along the channel to `q`, moving from `A` to `B`. -/
+def e₀ : Event Bool Bool ℕ ℕ := ⟨false, 0, 1, .send false 0⟩
 
-instance instDecidableRelNetAdj : DecidableRel net.Adj := fun i j =>
-  inferInstanceAs (Decidable (i ≠ j))
+/-- `q` sends `M'` along the channel to `p`, moving from `C` to `D`. -/
+def e₁ : Event Bool Bool ℕ ℕ := ⟨true, 0, 1, .send true 1⟩
 
-/-- `p` sends `M` to `q`, moving from state `0` to state `1`. -/
-def e₀ : Event Bool ℕ Unit := ⟨false, 0, 1, .send true ()⟩
+/-- `p` receives `M'` along the channel from `q`, moving from `B` back to `A`. -/
+def e₂ : Event Bool Bool ℕ ℕ := ⟨false, 1, 0, .recv true 1⟩
 
-/-- `q` sends `M'` to `p`, moving from state `0` to state `1`. -/
-def e₁ : Event Bool ℕ Unit := ⟨true, 0, 1, .send false ()⟩
-
-/-- `p` receives `M'` from `q`, moving from state `1` to state `2`. -/
-def e₂ : Event Bool ℕ Unit := ⟨false, 1, 2, .recv true ()⟩
-
-/-- The system of Example 2.2, with the three events of the computation. -/
-def sys : System Bool ℕ Unit where
-  net := net
+/-- The system of Example 2.2, with the three events of its computation. The channel `c` leads
+from the process `c` to the other process. -/
+def sys : System Bool Bool ℕ ℕ where
+  src := id
+  tgt := not
   init := fun _ => 0
   events := {e₀, e₁, e₂}
-  adj_of_send e he j m h := by
-    rcases he with rfl | rfl | rfl <;> cases h <;> decide
-
-instance instDecidableRelSysNetAdj : DecidableRel sys.net.Adj := fun i j =>
-  inferInstanceAs (Decidable (i ≠ j))
+  src_eq_of_send e he c m h := by
+    rcases he with rfl | rfl | rfl <;> cases h <;> rfl
+  tgt_eq_of_recv e he c m h := by
+    rcases he with rfl | rfl | rfl <;> cases h
+    rfl
 
 /-- The global state after the first event. -/
-def S₁ : GlobalState Bool ℕ Unit := sys.initial.next e₀
+def S₁ : GlobalState Bool Bool ℕ ℕ := sys.initial.next e₀
 
 /-- The global state after the second event. -/
-def S₂ : GlobalState Bool ℕ Unit := S₁.next e₁
+def S₂ : GlobalState Bool Bool ℕ ℕ := S₁.next e₁
 
 /-- The global state after the third event. -/
-def S₃ : GlobalState Bool ℕ Unit := S₂.next e₂
-
-theorem recv_e₂ {i : Bool} {m : Unit} (h : e₂.act = .recv i m) : i = true := by
-  simp only [e₂, Action.recv.injEq] at h
-  exact h.1.symm
+def S₃ : GlobalState Bool Bool ℕ ℕ := S₂.next e₂
 
 theorem isComputation : sys.IsComputation [e₀, e₁, e₂] S₃ [sys.initial, S₁, S₂, S₃] :=
-  .stepL ⟨by simp [sys], ⟨rfl, (fun _ _ h => by simp [e₀] at h)⟩, rfl⟩ <|
-  .stepL ⟨by simp [sys], ⟨rfl, (fun _ _ h => by simp [e₁] at h)⟩, rfl⟩ <|
-  .stepL ⟨by simp [sys], ⟨rfl, (fun _ _ h => by obtain rfl := recv_e₂ h; rfl)⟩, rfl⟩ <|
+  .stepL ⟨by simp [sys], ⟨rfl, (fun _ _ h => by cases h)⟩, rfl⟩ <|
+  .stepL ⟨by simp [sys], ⟨rfl, (fun _ _ h => by cases h)⟩, rfl⟩ <|
+  .stepL ⟨by simp [sys], ⟨rfl, (fun _ _ h => by cases h; rfl)⟩, rfl⟩ <|
   .refl S₃
 
-/-- The states of the run of the algorithm, after each of its six steps. -/
-def A₁ : SnapshotState Bool ℕ Unit := sys.snapshotInitial.recordAt net false
+/-- `p` records `A`. -/
+def A₁ : SnapshotState Bool Bool ℕ ℕ := sys.snapshotInitial.recordAt false
 
-/-- After `p` sends `M`. -/
-def A₂ : SnapshotState Bool ℕ Unit := A₁.applyEvent e₀
+/-- `p` sends its marker. -/
+def A₂ : SnapshotState Bool Bool ℕ ℕ := A₁.addMarker false
 
-/-- After `q` sends `M'`. -/
-def A₃ : SnapshotState Bool ℕ Unit := A₂.applyEvent e₁
+/-- `p` sends `M`. -/
+def A₃ : SnapshotState Bool Bool ℕ ℕ := A₂.applyEvent e₀
 
-/-- After `q` receives the marker from `p`, records its state and sends a marker to `p`. -/
-def A₄ : SnapshotState Bool ℕ Unit := (A₃.recordAt net true).removeMarker false true
+/-- `q` sends `M'`. -/
+def A₄ : SnapshotState Bool Bool ℕ ℕ := A₃.applyEvent e₁
 
-/-- After `p` receives `M'`. -/
-def A₅ : SnapshotState Bool ℕ Unit := A₄.applyEvent e₂
+/-- `p` receives `M'` and records it for the channel from `q`. -/
+def A₅ : SnapshotState Bool Bool ℕ ℕ := A₄.applyEvent e₂
 
-/-- After `p` receives the marker from `q`. -/
-def A₆ : SnapshotState Bool ℕ Unit := A₅.removeMarker true false
+/-- `q` receives the marker from `p` and records `D`. -/
+def A₆ : SnapshotState Bool Bool ℕ ℕ := (A₅.recordAt true).removeMarker false
+
+/-- `q` sends its marker. -/
+def A₇ : SnapshotState Bool Bool ℕ ℕ := A₆.addMarker true
+
+/-- `p` receives the marker from `q`. -/
+def A₈ : SnapshotState Bool Bool ℕ ℕ := A₇.removeMarker true
 
 /-- The steps of the run. -/
-def steps : List (SnapshotStep Bool ℕ Unit) :=
-  [.record false, .event e₀, .event e₁, .marker false true, .event e₂, .marker true false]
+def steps : List (SnapshotStep Bool Bool ℕ ℕ) :=
+  [.record false, .sendMarker false, .event e₀, .event e₁, .event e₂, .receiveMarker false,
+    .sendMarker true, .receiveMarker true]
 
-theorem run : sys.snapshotLTS.Execution sys.snapshotInitial steps A₆
-    [sys.snapshotInitial, A₁, A₂, A₃, A₄, A₅, A₆] :=
+theorem steps_execution : sys.snapshotLTS.Execution sys.snapshotInitial steps A₈
+    [sys.snapshotInitial, A₁, A₂, A₃, A₄, A₅, A₆, A₇, A₈] :=
   .stepL ⟨rfl, rfl⟩ <|
-  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by simp [e₀] at h), rfl⟩ <|
-  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by simp [e₁] at h), rfl⟩ <|
+  .stepL ⟨rfl, rfl, rfl⟩ <|
+  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by cases h), (fun _ _ h _ => by cases h; rfl),
+    rfl⟩ <|
+  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by cases h), (fun _ _ _ hr => absurd hr (by decide)),
+    rfl⟩ <|
+  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by cases h; rfl), (fun _ _ h => by cases h), rfl⟩ <|
   .stepL ⟨rfl, rfl⟩ <|
-  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by obtain rfl := recv_e₂ h; rfl), rfl⟩ <|
+  .stepL ⟨rfl, rfl, rfl⟩ <|
   .stepL ⟨rfl, rfl⟩ <|
-  .refl A₆
+  .refl A₈
 
-theorem terminated : A₆.Terminated sys.net :=
-  ⟨fun p => by cases p <;> rfl,
-    fun i j h => by cases i <;> cases j <;> first | rfl | exact absurd rfl h⟩
+theorem terminated : A₈.Terminated :=
+  ⟨fun p => by cases p <;> rfl, fun c => by cases c <;> rfl⟩
 
 theorem events_steps : steps.filterMap SnapshotStep.event? = [e₀, e₁, e₂] := rfl
 
-/-- The recorded global state: `p` in state `0`, `q` in state `1`, the channel from `p` to `q`
-empty and `M'` in transit from `q` to `p`. -/
-theorem recordedState_eq : A₆.recordedState.state false = 0 ∧ A₆.recordedState.state true = 1 ∧
-    A₆.recordedState.chan false true = [] ∧ A₆.recordedState.chan true false = [()] :=
+/-- The recorded global state: `p` in `A`, `q` in `D`, the channel from `p` to `q` empty and
+`M'` in transit from `q` to `p`. -/
+theorem recordedState_eq : A₈.recordedState.state false = 0 ∧ A₈.recordedState.state true = 1 ∧
+    A₈.recordedState.chan false = [] ∧ A₈.recordedState.chan true = [1] :=
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-- The recorded global state is none of the global states of the computation. -/
-example : A₆.recordedState ∉ [sys.initial, S₁, S₂, S₃] := by
+example : A₈.recordedState ∉ [sys.initial, S₁, S₂, S₃] := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
-  · exact absurd (congrArg (fun S : GlobalState Bool ℕ Unit => S.state true) h) (by decide)
-  all_goals
-    exact absurd (congrArg (fun S : GlobalState Bool ℕ Unit => S.state false) h) (by decide)
+  · exact absurd (congrArg (fun S : GlobalState Bool Bool ℕ ℕ => S.state true) h) (by decide)
+  · exact absurd (congrArg (fun S : GlobalState Bool Bool ℕ ℕ => S.state false) h) (by decide)
+  · exact absurd (congrArg (fun S : GlobalState Bool Bool ℕ ℕ => S.state false) h) (by decide)
+  · exact absurd (congrArg (fun S : GlobalState Bool Bool ℕ ℕ => S.chan false) h) (by decide)
 
 /-- The run satisfies the hypotheses of `snapshot_correct`, with `ι = 0` and `φ = 3`. -/
-example := snapshot_correct sys run terminated (ι := 0) (φ := 3) (by decide)
+example := snapshot_correct sys steps_execution terminated (ι := 0) (φ := 3) (by decide)
   (by rw [events_steps]; rfl)
   (fun σ₁ s σ₂ h _ => ⟨Nat.zero_le _, by
     have := ((List.prefix_append σ₁ (s :: σ₂)).filterMap SnapshotStep.event?).length_le

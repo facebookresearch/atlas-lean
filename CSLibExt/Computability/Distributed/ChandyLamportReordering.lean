@@ -16,18 +16,19 @@ public import CSLibExt.Computability.Distributed.ChandyLamportSystem
 Tools for the computations of the FIFO systems of `ChandyLamportSystem.lean`, used to prove the
 correctness of the Chandy–Lamport snapshot algorithm in `ChandyLamportCorrectness.lean`.
 
-* `run`, `Valid`, `sent`, `received`: the global state after a sequence of events, whether the
-  events can occur one after the other, and the messages they send and receive along a channel.
+* `run`, `sent`, `received`: the global state after a sequence of events, and the messages they
+  send and receive along a channel. A sequence of events `l` can occur one after the other from a
+  global state `S` exactly when `sys.lts.MTr S l (run S l)`.
 * `run_state`, `run_chan`: the state of a process after a sequence of events is the state after
   its last event, and a channel holds the messages sent along it, minus those received.
 * `exists_reordering`: Theorem 1 of Chandy and Lamport, for recording points. Let each process
-  `p` record its state at position `rec p` of a computation, and let the marker on the channel
-  from `i` to `j` be received at position `mk i j`, so that `j` records no later than that and the
-  messages received along the channel before the marker are exactly those sent along it before
-  `i` records. If every recording point lies between `ι` and `φ`, then moving the events before
-  their process's recording point ahead of the others gives a computation that agrees with the
-  original one outside the positions `ι, …, φ - 1`, has the same global states up to `ι` and from
-  `φ` on, and passes through the recorded global state.
+  `p` record its state at position `rec p` of a computation, and let the marker along each
+  channel `c` be received at position `mk c`, so that the target of `c` records no later than
+  that and the messages received along `c` before the marker are exactly those sent along `c`
+  before its source records. If every recording point lies between `ι` and `φ`, then moving the
+  events before their process's recording point ahead of the others gives a computation that
+  agrees with the original one outside the positions `ι, …, φ - 1`, has the same global states up
+  to `ι` and from `φ` on, and passes through the recorded global state.
 
 ## References
 
@@ -39,173 +40,218 @@ correctness of the Chandy–Lamport snapshot algorithm in `ChandyLamportCorrectn
 
 namespace Cslib.Distributed.ChandyLamport
 
-variable {P Q M : Type*}
+variable {P C Q M : Type*}
 
 /-! ### Runs, and the state of a run in terms of its projections -/
 
 section Runs
 
-variable [DecidableEq P]
+variable [DecidableEq P] [DecidableEq C]
 
--- The message that an event sends along the channel from `i` to `j`, if any.
+-- The message that an event sends along the channel `c`, if any.
 @[nolint docBlame]
-def Event.sentOn (e : Event P Q M) (i j : P) : Option M :=
+def Event.sentOn (e : Event P C Q M) (c : C) : Option M :=
   match e.act with
-  | .send k m => if i = e.proc ∧ j = k then some m else none
+  | .send d m => if c = d then some m else none
   | _ => none
 
--- The message that an event receives along the channel from `i` to `j`, if any.
+-- The message that an event receives along the channel `c`, if any.
 @[nolint docBlame]
-def Event.recvOn (e : Event P Q M) (i j : P) : Option M :=
+def Event.recvOn (e : Event P C Q M) (c : C) : Option M :=
   match e.act with
-  | .recv k m => if i = k ∧ j = e.proc then some m else none
+  | .recv d m => if c = d then some m else none
   | _ => none
 
--- The messages sent along the channel from `i` to `j` by the events of `l`, in order.
+-- The messages sent along the channel `c` by the events of `l`, in order.
 @[nolint docBlame]
-def sent (i j : P) (l : List (Event P Q M)) : List M :=
-  l.filterMap (Event.sentOn · i j)
+def sent (c : C) (l : List (Event P C Q M)) : List M :=
+  l.filterMap (Event.sentOn · c)
 
--- The messages received along the channel from `i` to `j` by the events of `l`, in order.
+-- The messages received along the channel `c` by the events of `l`, in order.
 @[nolint docBlame]
-def received (i j : P) (l : List (Event P Q M)) : List M :=
-  l.filterMap (Event.recvOn · i j)
+def received (c : C) (l : List (Event P C Q M)) : List M :=
+  l.filterMap (Event.recvOn · c)
 
 -- The global state reached from `S` by applying the events of `l` in order.
 @[nolint docBlame]
-def run (S : GlobalState P Q M) (l : List (Event P Q M)) : GlobalState P Q M :=
+def run (S : GlobalState P C Q M) (l : List (Event P C Q M)) : GlobalState P C Q M :=
   l.foldl GlobalState.next S
 
--- The events of `l` can be applied in order from `S`.
-@[nolint docBlame]
-def Valid (sys : System P Q M) : GlobalState P Q M → List (Event P Q M) → Prop
-  | _, [] => True
-  | S, e :: l => e ∈ sys.events ∧ S.CanOccur e ∧ Valid sys (S.next e) l
+variable {sys : System P C Q M}
 
-variable {sys : System P Q M}
+omit [DecidableEq P] in
+theorem sentOn_eq_some_iff {e : Event P C Q M} {c : C} {m : M} :
+    e.sentOn c = some m ↔ e.act = .send c m := by
+  rcases e with ⟨p, s, s', _ | ⟨d, m'⟩ | ⟨d, m'⟩⟩ <;> simp [Event.sentOn, eq_comm]
 
-theorem run_append (S : GlobalState P Q M) (l₁ l₂ : List (Event P Q M)) :
+omit [DecidableEq P] in
+theorem recvOn_eq_some_iff {e : Event P C Q M} {c : C} {m : M} :
+    e.recvOn c = some m ↔ e.act = .recv c m := by
+  rcases e with ⟨p, s, s', _ | ⟨d, m'⟩ | ⟨d, m'⟩⟩ <;> simp [Event.recvOn, eq_comm]
+
+omit [DecidableEq P] in
+theorem sentOn_eq_none_of_recvOn {e : Event P C Q M} {c : C} {m : M}
+    (h : e.recvOn c = some m) : e.sentOn c = none := by
+  rcases e with ⟨p, s, s', _ | ⟨d, m'⟩ | ⟨d, m'⟩⟩ <;> simp_all [Event.recvOn, Event.sentOn]
+
+theorem run_append (S : GlobalState P C Q M) (l₁ l₂ : List (Event P C Q M)) :
     run S (l₁ ++ l₂) = run (run S l₁) l₂ := by
   simp [run, List.foldl_append]
 
-theorem run_concat (S : GlobalState P Q M) (l : List (Event P Q M)) (e : Event P Q M) :
+theorem run_concat (S : GlobalState P C Q M) (l : List (Event P C Q M)) (e : Event P C Q M) :
     run S (l ++ [e]) = (run S l).next e := by
   simp [run, List.foldl_append]
 
-theorem valid_append {S : GlobalState P Q M} {l₁ l₂ : List (Event P Q M)} :
-    Valid sys S (l₁ ++ l₂) ↔ Valid sys S l₁ ∧ Valid sys (run S l₁) l₂ := by
-  induction l₁ generalizing S with
-  | nil => simp [Valid, run]
-  | cons e l ih =>
-    simp only [List.cons_append, Valid, ih, run, List.foldl_cons]
-    tauto
+theorem mtr_cons_iff {S T : GlobalState P C Q M} {e : Event P C Q M}
+    {l : List (Event P C Q M)} :
+    sys.lts.MTr S (e :: l) T ↔ e ∈ sys.events ∧ S.CanOccur e ∧ sys.lts.MTr (S.next e) l T := by
+  constructor
+  · rintro (_ | ⟨⟨he, hocc, rfl⟩, h⟩)
+    exact ⟨he, hocc, h⟩
+  · rintro ⟨he, hocc, h⟩
+    exact .stepL ⟨he, hocc, rfl⟩ h
 
-theorem valid_concat {S : GlobalState P Q M} {l : List (Event P Q M)} {e : Event P Q M} :
-    Valid sys S (l ++ [e]) ↔ Valid sys S l ∧ e ∈ sys.events ∧ (run S l).CanOccur e := by
-  rw [valid_append]
-  simp [Valid]
+theorem eq_run_of_mtr {S T : GlobalState P C Q M} {l : List (Event P C Q M)}
+    (h : sys.lts.MTr S l T) : T = run S l := by
+  induction h with
+  | refl => rfl
+  | stepL htr _ ih =>
+    obtain ⟨-, -, rfl⟩ := htr
+    exact ih
 
-private theorem map_range_run_cons (S : GlobalState P Q M) (e : Event P Q M)
-    (l : List (Event P Q M)) :
+theorem mtr_append_iff {S : GlobalState P C Q M} {l₁ l₂ : List (Event P C Q M)} :
+    sys.lts.MTr S (l₁ ++ l₂) (run S (l₁ ++ l₂)) ↔
+      sys.lts.MTr S l₁ (run S l₁) ∧ sys.lts.MTr (run S l₁) l₂ (run (run S l₁) l₂) := by
+  rw [LTS.MTr.append_iff sys.lts, run_append]
+  constructor
+  · rintro ⟨U, h₁, h₂⟩
+    obtain rfl := eq_run_of_mtr h₁
+    exact ⟨h₁, h₂⟩
+  · rintro ⟨h₁, h₂⟩
+    exact ⟨_, h₁, h₂⟩
+
+theorem mtr_concat_iff {S : GlobalState P C Q M} {l : List (Event P C Q M)}
+    {e : Event P C Q M} :
+    sys.lts.MTr S (l ++ [e]) (run S (l ++ [e])) ↔
+      sys.lts.MTr S l (run S l) ∧ e ∈ sys.events ∧ (run S l).CanOccur e := by
+  rw [mtr_append_iff]
+  constructor
+  · rintro ⟨h, h'⟩
+    obtain ⟨he, hocc, -⟩ := mtr_cons_iff.mp h'
+    exact ⟨h, he, hocc⟩
+  · rintro ⟨h, he, hocc⟩
+    exact ⟨h, mtr_cons_iff.mpr ⟨he, hocc, LTS.MTr.refl⟩⟩
+
+theorem mtr_take {S : GlobalState P C Q M} {l : List (Event P C Q M)}
+    (h : sys.lts.MTr S l (run S l)) (n : ℕ) : sys.lts.MTr S (l.take n) (run S (l.take n)) :=
+  (mtr_append_iff.mp (by rwa [List.take_append_drop])).1
+
+theorem mem_events_of_mtr {S T : GlobalState P C Q M} {l : List (Event P C Q M)}
+    (h : sys.lts.MTr S l T) : ∀ e ∈ l, e ∈ sys.events := by
+  induction h with
+  | refl => simp
+  | stepL htr _ ih =>
+    rintro x (_ | ⟨_, hx⟩)
+    · exact htr.1
+    · exact ih x hx
+
+private theorem map_range_run_cons (S : GlobalState P C Q M) (e : Event P C Q M)
+    (l : List (Event P C Q M)) :
     (List.range ((e :: l).length + 1)).map (fun n => run S ((e :: l).take n)) =
       S :: (List.range (l.length + 1)).map (fun n => run (S.next e) (l.take n)) := by
   rw [List.length_cons, List.range_succ_eq_map]
   simp [run, Function.comp_def]
 
-theorem execution_iff {S T : GlobalState P Q M} {l : List (Event P Q M)}
-    {Ss : List (GlobalState P Q M)} :
+theorem execution_iff {S T : GlobalState P C Q M} {l : List (Event P C Q M)}
+    {Ss : List (GlobalState P C Q M)} :
     sys.lts.Execution S l T Ss ↔
-      Valid sys S l ∧ T = run S l ∧
+      sys.lts.MTr S l (run S l) ∧ T = run S l ∧
         Ss = (List.range (l.length + 1)).map fun n => run S (l.take n) := by
   induction l generalizing S Ss with
   | nil =>
     constructor
     · rintro ⟨⟩
-      simp [Valid, run]
+      exact ⟨LTS.MTr.refl, rfl, rfl⟩
     · rintro ⟨-, rfl, rfl⟩
       simpa [run] using LTS.Execution.refl (lts := sys.lts) _
   | cons e l ih =>
     constructor
     · rintro (_ | ⟨⟨he, hocc, rfl⟩, hex⟩)
       obtain ⟨hv, rfl, rfl⟩ := ih.mp hex
-      exact ⟨⟨he, hocc, hv⟩, rfl, (map_range_run_cons S e l).symm⟩
-    · rintro ⟨⟨he, hocc, hv⟩, rfl, rfl⟩
+      exact ⟨mtr_cons_iff.mpr ⟨he, hocc, hv⟩, rfl, (map_range_run_cons S e l).symm⟩
+    · rintro ⟨h, rfl, rfl⟩
+      obtain ⟨he, hocc, hv⟩ := mtr_cons_iff.mp h
       rw [map_range_run_cons]
       exact LTS.Execution.stepL ⟨he, hocc, rfl⟩ (ih.mpr ⟨hv, rfl, rfl⟩)
 
-theorem mem_events_of_valid {S : GlobalState P Q M} {l : List (Event P Q M)}
-    (h : Valid sys S l) : ∀ e ∈ l, e ∈ sys.events := by
-  induction l generalizing S with
-  | nil => simp
-  | cons e l ih =>
-    rintro x (_ | ⟨_, hx⟩)
-    · exact h.1
-    · exact ih h.2.2 x hx
-
-theorem next_state (S : GlobalState P Q M) (e : Event P Q M) (p : P) :
+theorem next_state (S : GlobalState P C Q M) (e : Event P C Q M) (p : P) :
     (S.next e).state p = if e.proc = p then e.post else S.state p := by
   simp only [GlobalState.next, Function.update_apply, eq_comm (a := p)]
 
-theorem next_chan (S : GlobalState P Q M) (e : Event P Q M) (i j : P) :
-    (S.next e).chan i j =
-      if (e.recvOn i j).isSome then (S.chan i j).tail
-      else S.chan i j ++ (e.sentOn i j).toList := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a with
-  | internal => simp [GlobalState.next, Event.recvOn, Event.sentOn]
-  | send k m =>
-    simp only [GlobalState.next, Event.recvOn, Event.sentOn]
+theorem next_chan (S : GlobalState P C Q M) (e : Event P C Q M) (c : C) :
+    (S.next e).chan c =
+      if (e.recvOn c).isSome then (S.chan c).tail
+      else S.chan c ++ (e.sentOn c).toList := by
+  rcases e with ⟨p, s, s', _ | ⟨d, m⟩ | ⟨d, m⟩⟩
+  · simp [GlobalState.next, Event.recvOn, Event.sentOn]
+  · simp only [GlobalState.next, Event.recvOn, Event.sentOn]
     split_ifs <;> simp_all
-  | recv k m =>
-    simp only [GlobalState.next, Event.recvOn, Event.sentOn]
+  · simp only [GlobalState.next, Event.recvOn, Event.sentOn]
     split_ifs <;> simp_all
 
-theorem sent_concat (i j : P) (l : List (Event P Q M)) (e : Event P Q M) :
-    sent i j (l ++ [e]) = sent i j l ++ (e.sentOn i j).toList := by
+omit [DecidableEq P] in
+theorem sent_concat (c : C) (l : List (Event P C Q M)) (e : Event P C Q M) :
+    sent c (l ++ [e]) = sent c l ++ (e.sentOn c).toList := by
   simp only [sent, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
-  cases e.sentOn i j <;> simp
+  cases e.sentOn c <;> simp
 
-theorem received_concat (i j : P) (l : List (Event P Q M)) (e : Event P Q M) :
-    received i j (l ++ [e]) = received i j l ++ (e.recvOn i j).toList := by
+omit [DecidableEq P] in
+theorem received_concat (c : C) (l : List (Event P C Q M)) (e : Event P C Q M) :
+    received c (l ++ [e]) = received c l ++ (e.recvOn c).toList := by
   simp only [received, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
-  cases e.recvOn i j <;> simp
+  cases e.recvOn c <;> simp
 
-theorem sentOn_eq_none_of_proc_ne {e : Event P Q M} {i j : P} (h : e.proc ≠ i) :
-    e.sentOn i j = none := by
-  rcases e with ⟨p, s, s', _ | ⟨k, m⟩ | ⟨k, m⟩⟩ <;> simp_all [Event.sentOn, Ne.symm h]
-
-theorem recvOn_eq_none_of_proc_ne {e : Event P Q M} {i j : P} (h : e.proc ≠ j) :
-    e.recvOn i j = none := by
-  rcases e with ⟨p, s, s', _ | ⟨k, m⟩ | ⟨k, m⟩⟩ <;> simp_all [Event.recvOn, Ne.symm h]
-
-theorem sent_filter (i j : P) (l : List (Event P Q M)) :
-    sent i j (l.filter (·.proc = i)) = sent i j l := by
+-- Along a channel, only events of its source send and only events of its target receive.
+theorem sent_filter {l : List (Event P C Q M)} (hl : ∀ e ∈ l, e ∈ sys.events) (c : C) :
+    sent c (l.filter (·.proc = sys.src c)) = sent c l := by
   induction l with
   | nil => rfl
   | cons e l ih =>
-    by_cases h : e.proc = i
+    have ih := ih fun x hx => hl x (List.mem_cons_of_mem e hx)
+    by_cases h : e.proc = sys.src c
     · rw [List.filter_cons_of_pos (by simpa using h)]
       simp only [sent, List.filterMap_cons] at ih ⊢
       rw [ih]
-    · rw [List.filter_cons_of_neg (by simpa using h)]
-      simp only [sent, List.filterMap_cons, sentOn_eq_none_of_proc_ne h] at ih ⊢
+    · have hs : e.sentOn c = none := by
+        rcases hs : e.sentOn c with _ | m
+        · rfl
+        · exact absurd (sys.src_eq_of_send e (hl e List.mem_cons_self) c m
+            (sentOn_eq_some_iff.mp hs)).symm h
+      rw [List.filter_cons_of_neg (by simpa using h)]
+      simp only [sent, List.filterMap_cons, hs] at ih ⊢
       exact ih
 
-theorem received_filter (i j : P) (l : List (Event P Q M)) :
-    received i j (l.filter (·.proc = j)) = received i j l := by
+theorem received_filter {l : List (Event P C Q M)} (hl : ∀ e ∈ l, e ∈ sys.events) (c : C) :
+    received c (l.filter (·.proc = sys.tgt c)) = received c l := by
   induction l with
   | nil => rfl
   | cons e l ih =>
-    by_cases h : e.proc = j
+    have ih := ih fun x hx => hl x (List.mem_cons_of_mem e hx)
+    by_cases h : e.proc = sys.tgt c
     · rw [List.filter_cons_of_pos (by simpa using h)]
       simp only [received, List.filterMap_cons] at ih ⊢
       rw [ih]
-    · rw [List.filter_cons_of_neg (by simpa using h)]
-      simp only [received, List.filterMap_cons, recvOn_eq_none_of_proc_ne h] at ih ⊢
+    · have hr : e.recvOn c = none := by
+        rcases hr : e.recvOn c with _ | m
+        · rfl
+        · exact absurd (sys.tgt_eq_of_recv e (hl e List.mem_cons_self) c m
+            (recvOn_eq_some_iff.mp hr)).symm h
+      rw [List.filter_cons_of_neg (by simpa using h)]
+      simp only [received, List.filterMap_cons, hr] at ih ⊢
       exact ih
 
 -- The state of a process after a run is the state after its last event of the run.
-theorem run_state (S : GlobalState P Q M) (l : List (Event P Q M)) (p : P) :
+theorem run_state (S : GlobalState P C Q M) (l : List (Event P C Q M)) (p : P) :
     (run S l).state p = (l.filter (·.proc = p)).foldl (fun _ e => e.post) (S.state p) := by
   induction l using List.reverseRecOn with
   | nil => rfl
@@ -215,42 +261,32 @@ theorem run_state (S : GlobalState P Q M) (l : List (Event P Q M)) (p : P) :
     · simp [h]
     · simp [h, ih]
 
--- The channel from `i` to `j` after a valid run holds the messages sent along it, minus those
--- received, and the received messages are an initial part of those sent.
-theorem run_chan {S : GlobalState P Q M} {l : List (Event P Q M)} (h : Valid sys S l)
-    (i j : P) :
-    received i j l <+: S.chan i j ++ sent i j l ∧
-      (run S l).chan i j = (S.chan i j ++ sent i j l).drop (received i j l).length := by
+-- A channel after a valid run holds the messages sent along it, minus those received, and the
+-- received messages are an initial part of those sent.
+theorem run_chan {S : GlobalState P C Q M} {l : List (Event P C Q M)}
+    (h : sys.lts.MTr S l (run S l)) (c : C) :
+    received c l <+: S.chan c ++ sent c l ∧
+      (run S l).chan c = (S.chan c ++ sent c l).drop (received c l).length := by
   induction l using List.reverseRecOn with
   | nil => simp [received, sent, run]
   | append_singleton l e ih =>
-    obtain ⟨hv, -, hocc⟩ := valid_concat.mp h
+    obtain ⟨hv, -, hocc⟩ := mtr_concat_iff.mp h
     obtain ⟨hpre, hch⟩ := ih hv
     have hle := hpre.length_le
     rw [run_concat, next_chan, sent_concat, received_concat, hch]
-    rcases hr : e.recvOn i j with _ | m
+    rcases hr : e.recvOn c with _ | m
     · simp only [Option.toList_none, List.append_nil, Option.isSome_none, Bool.false_eq_true,
         ↓reduceIte]
       refine ⟨hpre.trans ?_, ?_⟩
       · rw [← List.append_assoc]
         exact List.prefix_append _ _
-      · rw [← List.append_assoc, List.drop_append_of_le_length (l₁ := S.chan i j ++ sent i j l) hle]
-    · have hs : e.sentOn i j = none := by
-        rcases e with ⟨p, s, s', a⟩
-        cases a <;> simp_all [Event.recvOn, Event.sentOn]
-      have hhead : ((S.chan i j ++ sent i j l).drop (received i j l).length).head? = some m := by
-        rcases e with ⟨p, s, s', a⟩
-        cases a with
-        | recv k m' =>
-          simp only [Event.recvOn] at hr
-          split_ifs at hr with hk
-          obtain ⟨rfl, rfl⟩ := hk
-          cases hr
-          rw [← hch]
-          exact hocc.2 i m rfl
-        | _ => simp [Event.recvOn] at hr
-      simp only [hs, Option.toList_some, Option.toList_none, List.append_nil, Option.isSome_some,
-        ↓reduceIte, List.length_append, List.length_singleton]
+      · rw [← List.append_assoc, List.drop_append_of_le_length (l₁ := S.chan c ++ sent c l) hle]
+    · have hhead : ((S.chan c ++ sent c l).drop (received c l).length).head? = some m := by
+        rw [← hch]
+        exact hocc.2 c m (recvOn_eq_some_iff.mp hr)
+      simp only [sentOn_eq_none_of_recvOn hr, Option.toList_some, Option.toList_none,
+        List.append_nil, Option.isSome_some, ↓reduceIte, List.length_append,
+        List.length_singleton]
       refine ⟨?_, by rw [List.tail_drop]⟩
       obtain ⟨t, ht⟩ := hpre
       rw [List.head?_drop, ← ht, List.getElem?_append_right le_rfl, Nat.sub_self] at hhead
@@ -261,81 +297,79 @@ theorem run_chan {S : GlobalState P Q M} {l : List (Event P Q M)} (h : Valid sys
         subst hhead
         exact ⟨t', by rw [← ht]; simp⟩
 
-theorem recvOn_of_act {e : Event P Q M} {i : P} {m : M} (h : e.act = .recv i m) :
-    e.recvOn i e.proc = some m ∧ e.sentOn i e.proc = none := by
-  rcases e with ⟨p, s, s', a⟩
-  cases h
-  simp [Event.recvOn, Event.sentOn]
-
 -- In a valid run, an event of a process starts from the state that the earlier events of that
 -- process lead to.
-private theorem pre_eq_of_filter_eq {S : GlobalState P Q M} {l F₁ F₂ : List (Event P Q M)}
-    {e : Event P Q M} (h : Valid sys S l) (hF : l.filter (·.proc = e.proc) = F₁ ++ e :: F₂) :
+private theorem pre_eq_of_filter_eq {S : GlobalState P C Q M} {l F₁ F₂ : List (Event P C Q M)}
+    {e : Event P C Q M} (h : sys.lts.MTr S l (run S l))
+    (hF : l.filter (·.proc = e.proc) = F₁ ++ e :: F₂) :
     e.pre = F₁.foldl (fun _ e => e.post) (S.state e.proc) := by
   obtain ⟨l₁, l₂, rfl, h₁, h₂⟩ := List.filter_eq_append_iff.mp hF
   obtain ⟨l₃, l₄, rfl, h₃, -, -⟩ := List.filter_eq_cons_iff.mp h₂
   rw [show l₁ ++ (l₃ ++ e :: l₄) = (l₁ ++ l₃) ++ e :: l₄ by simp] at h
-  obtain ⟨-, hocc, -⟩ := (valid_append.mp h).2
+  obtain ⟨-, hocc, -⟩ := mtr_cons_iff.mp (mtr_append_iff.mp h).2
   rw [← hocc.1, run_state, List.filter_append, h₁,
     List.filter_eq_nil_iff.mpr (fun x hx => h₃ x hx), List.append_nil]
 
 -- A rearrangement of a valid run that keeps the order of the events of every process, and in
 -- which no channel ever has more messages received than it had and was sent, is a valid run
 -- with the same final state.
-private theorem valid_of_filter_eq {S : GlobalState P Q M} {l l' : List (Event P Q M)}
-    (hl : Valid sys S l) (hproc : ∀ p, l'.filter (·.proc = p) = l.filter (·.proc = p))
-    (hcount : ∀ n i j, (received i j (l'.take n)).length ≤
-      (S.chan i j).length + (sent i j (l'.take n)).length) :
-    Valid sys S l' ∧ run S l' = run S l := by
-  have hvalid : ∀ n, Valid sys S (l'.take n) := by
+private theorem mtr_of_filter_eq {S : GlobalState P C Q M} {l l' : List (Event P C Q M)}
+    (hl : sys.lts.MTr S l (run S l))
+    (hproc : ∀ p, l'.filter (·.proc = p) = l.filter (·.proc = p))
+    (hcount : ∀ n c, (received c (l'.take n)).length ≤
+      (S.chan c).length + (sent c (l'.take n)).length) :
+    sys.lts.MTr S l' (run S l') ∧ run S l' = run S l := by
+  have hev : ∀ e ∈ l, e ∈ sys.events := mem_events_of_mtr hl
+  have hmem : ∀ e ∈ l', e ∈ l := fun e he => by
+    have : e ∈ l'.filter (·.proc = e.proc) := List.mem_filter.mpr ⟨he, by simp⟩
+    rw [hproc] at this
+    exact (List.mem_filter.mp this).1
+  have hev' : ∀ n, ∀ e ∈ l'.take n, e ∈ sys.events := fun n e he =>
+    hev e (hmem e (List.mem_of_mem_take he))
+  have hvalid : ∀ n, sys.lts.MTr S (l'.take n) (run S (l'.take n)) := by
     intro n
     induction n with
-    | zero => simp [Valid]
+    | zero => exact LTS.MTr.refl
     | succ n ih =>
       rcases lt_or_ge n l'.length with hn | hn
       · have htake : l'.take (n + 1) = l'.take n ++ [l'[n]] := by
           rw [List.take_add_one, List.getElem?_eq_getElem hn, Option.toList_some]
         rw [htake]
         set e := l'[n] with he
-        -- the projection of the prefix on `e`'s process ends with `e`
+        have hev₁ : ∀ x ∈ l'.take n ++ [e], x ∈ sys.events := by
+          rw [← htake]
+          exact hev' (n + 1)
+        -- the projection of the prefix on any process is a prefix of that of `l`
         have hpre : ∀ p, (l'.take n ++ [e]).filter (·.proc = p) <+: l.filter (·.proc = p) := by
           intro p
           rw [← htake, ← hproc]
           exact (List.take_prefix _ _).filter _
-        have hmem : e ∈ l := by
-          have : e ∈ l'.filter (·.proc = e.proc) :=
-            List.mem_filter.mpr ⟨List.getElem_mem hn, by simp⟩
-          rw [hproc] at this
-          exact (List.mem_filter.mp this).1
-        refine valid_concat.mpr ⟨ih, mem_events_of_valid hl e hmem, ?_, ?_⟩
+        refine mtr_concat_iff.mpr ⟨ih, hev e (hmem e (List.getElem_mem hn)), ?_, ?_⟩
         · obtain ⟨F₂, hF₂⟩ := hpre e.proc
           rw [List.filter_append, List.filter_singleton] at hF₂
           simp only [decide_true, Bool.cond_true, List.append_assoc, List.singleton_append] at hF₂
           rw [run_state, pre_eq_of_filter_eq hl hF₂.symm]
-        · intro i m hact
-          obtain ⟨hr, hs⟩ := recvOn_of_act hact
-          obtain ⟨hpref, hch⟩ := run_chan ih i e.proc
+        · intro c m hact
+          have hr : e.recvOn c = some m := recvOn_eq_some_iff.mpr hact
+          obtain ⟨hpref, hch⟩ := run_chan ih c
           rw [hch, List.head?_drop]
           -- the message received is the next one received in `l` along that channel
-          have h₁ : received i e.proc (l'.take n) ++ [m] <+:
-              S.chan i e.proc ++ sent i e.proc l := by
-            refine List.IsPrefix.trans ?_ (run_chan hl i e.proc).1
-            have hc : received i e.proc (l'.take n ++ [e]) =
-                received i e.proc (l'.take n) ++ [m] := by
+          have h₁ : received c (l'.take n) ++ [m] <+: S.chan c ++ sent c l := by
+            refine List.IsPrefix.trans ?_ (run_chan hl c).1
+            have hc : received c (l'.take n ++ [e]) = received c (l'.take n) ++ [m] := by
               rw [received_concat, hr, Option.toList_some]
-            rw [← hc, ← received_filter i e.proc l, ← received_filter i e.proc (l'.take n ++ [e])]
-            exact (hpre e.proc).filterMap _
-          have h₂ : S.chan i e.proc ++ sent i e.proc (l'.take n) <+:
-              S.chan i e.proc ++ sent i e.proc l := by
+            rw [← hc, ← received_filter hev c, ← received_filter hev₁ c]
+            exact (hpre (sys.tgt c)).filterMap _
+          have h₂ : S.chan c ++ sent c (l'.take n) <+: S.chan c ++ sent c l := by
             refine (List.prefix_append_right_inj _).mpr ?_
-            rw [← sent_filter i e.proc l, ← hproc, ← sent_filter i e.proc (l'.take n)]
+            rw [← sent_filter hev c, ← hproc, ← sent_filter (hev' n) c]
             exact ((List.take_prefix _ _).filter _).filterMap _
-          have h₃ := hcount (n + 1) i e.proc
-          rw [htake, received_concat, sent_concat, hr, hs] at h₃
+          have h₃ := hcount (n + 1) c
+          rw [htake, received_concat, sent_concat, hr, sentOn_eq_none_of_recvOn hr] at h₃
           simp only [Option.toList_some, Option.toList_none, List.append_nil,
             List.length_append, List.length_singleton] at h₃
-          have hr₂ : (received i e.proc (l'.take n)).length <
-              (S.chan i e.proc ++ sent i e.proc (l'.take n)).length := by
+          have hr₂ : (received c (l'.take n)).length <
+              (S.chan c ++ sent c (l'.take n)).length := by
             rw [List.length_append]
             omega
           rw [List.getElem?_eq_getElem hr₂, ← List.prefix_iff_getElem?.mp h₂ _ hr₂,
@@ -343,41 +377,45 @@ private theorem valid_of_filter_eq {S : GlobalState P Q M} {l l' : List (Event P
           simp
       · rwa [List.take_of_length_le (by omega : l'.length ≤ n + 1),
           ← List.take_of_length_le hn]
-  have hv : Valid sys S l' := by simpa using hvalid l'.length
+  have hv : sys.lts.MTr S l' (run S l') := by simpa using hvalid l'.length
+  have hevl' : ∀ e ∈ l', e ∈ sys.events := fun e he => hev e (hmem e he)
   refine ⟨hv, GlobalState.ext ?_ ?_⟩
   · funext p
     rw [run_state, run_state, hproc]
-  · funext i j
-    rw [(run_chan hv i j).2, (run_chan hl i j).2, ← sent_filter i j l', hproc, sent_filter,
-      ← received_filter i j l', hproc, received_filter]
+  · funext c
+    rw [(run_chan hv c).2, (run_chan hl c).2, ← sent_filter hevl' c, hproc, sent_filter hev,
+      ← received_filter hevl' c, hproc, received_filter hev]
 
 /-! ### Moving the events before each recording point ahead of those after it -/
 
 -- The events of `l`, the first at position `n`, that occur before their process records its
 -- state (at position `rec p` for process `p`), and those that occur at or after that point.
-private def preEvents (rec : P → ℕ) : ℕ → List (Event P Q M) → List (Event P Q M)
+private def preEvents (rec : P → ℕ) : ℕ → List (Event P C Q M) → List (Event P C Q M)
   | _, [] => []
   | n, e :: l => if n < rec e.proc then e :: preEvents rec (n + 1) l else preEvents rec (n + 1) l
 
-private def postEvents (rec : P → ℕ) : ℕ → List (Event P Q M) → List (Event P Q M)
+private def postEvents (rec : P → ℕ) : ℕ → List (Event P C Q M) → List (Event P C Q M)
   | _, [] => []
   | n, e :: l => if n < rec e.proc then postEvents rec (n + 1) l else e :: postEvents rec (n + 1) l
 
-private theorem filter_take_cons_of_ne {e : Event P Q M} {p : P} (h : e.proc ≠ p)
-    (l : List (Event P Q M)) (k : ℕ) :
+omit [DecidableEq C] in
+private theorem filter_take_cons_of_ne {e : Event P C Q M} {p : P} (h : e.proc ≠ p)
+    (l : List (Event P C Q M)) (k : ℕ) :
     ((e :: l).take k).filter (·.proc = p) = (l.take (k - 1)).filter (·.proc = p) := by
   cases k with
   | zero => simp
   | succ k => simp [h]
 
-private theorem filter_drop_cons_of_ne {e : Event P Q M} {p : P} (h : e.proc ≠ p)
-    (l : List (Event P Q M)) (k : ℕ) :
+omit [DecidableEq C] in
+private theorem filter_drop_cons_of_ne {e : Event P C Q M} {p : P} (h : e.proc ≠ p)
+    (l : List (Event P C Q M)) (k : ℕ) :
     ((e :: l).drop k).filter (·.proc = p) = (l.drop (k - 1)).filter (·.proc = p) := by
   cases k with
   | zero => simp [h]
   | succ k => simp
 
-private theorem filter_preEvents (rec : P → ℕ) (p : P) (n : ℕ) (l : List (Event P Q M)) :
+omit [DecidableEq C] in
+private theorem filter_preEvents (rec : P → ℕ) (p : P) (n : ℕ) (l : List (Event P C Q M)) :
     (preEvents rec n l).filter (·.proc = p) = (l.take (rec p - n)).filter (·.proc = p) := by
   induction l generalizing n with
   | nil => simp [preEvents]
@@ -395,7 +433,8 @@ private theorem filter_preEvents (rec : P → ℕ) (p : P) (n : ℕ) (l : List (
       · simp [hp]
       · rfl
 
-private theorem filter_postEvents (rec : P → ℕ) (p : P) (n : ℕ) (l : List (Event P Q M)) :
+omit [DecidableEq C] in
+private theorem filter_postEvents (rec : P → ℕ) (p : P) (n : ℕ) (l : List (Event P C Q M)) :
     (postEvents rec n l).filter (·.proc = p) = (l.drop (rec p - n)).filter (·.proc = p) := by
   induction l generalizing n with
   | nil => simp [postEvents]
@@ -413,8 +452,8 @@ private theorem filter_postEvents (rec : P → ℕ) (p : P) (n : ℕ) (l : List 
       · rfl
       · simp [hp]
 
-omit [DecidableEq P] in
-private theorem take_preEvents (rec : P → ℕ) (n : ℕ) (l : List (Event P Q M)) (k : ℕ) :
+omit [DecidableEq P] [DecidableEq C] in
+private theorem take_preEvents (rec : P → ℕ) (n : ℕ) (l : List (Event P C Q M)) (k : ℕ) :
     ∃ t ≤ l.length, (preEvents rec n l).take k = preEvents rec n (l.take t) := by
   induction l generalizing n k with
   | nil => exact ⟨0, le_rfl, by simp [preEvents]⟩
@@ -428,8 +467,8 @@ private theorem take_preEvents (rec : P → ℕ) (n : ℕ) (l : List (Event P Q 
     · obtain ⟨t, ht, h⟩ := ih (n + 1) k
       exact ⟨t + 1, by simpa using ht, by simp [preEvents, hlt, h]⟩
 
-omit [DecidableEq P] in
-private theorem take_postEvents (rec : P → ℕ) (n : ℕ) (l : List (Event P Q M)) (k : ℕ) :
+omit [DecidableEq P] [DecidableEq C] in
+private theorem take_postEvents (rec : P → ℕ) (n : ℕ) (l : List (Event P C Q M)) (k : ℕ) :
     ∃ t ≤ l.length, (postEvents rec n l).take k = postEvents rec n (l.take t) := by
   induction l generalizing n k with
   | nil => exact ⟨0, le_rfl, by simp [postEvents]⟩
@@ -443,9 +482,9 @@ private theorem take_postEvents (rec : P → ℕ) (n : ℕ) (l : List (Event P Q
         obtain ⟨t, ht, h⟩ := ih (n + 1) k
         exact ⟨t + 1, by simpa using ht, by simp [postEvents, hlt, h]⟩
 
-omit [DecidableEq P] in
+omit [DecidableEq P] [DecidableEq C] in
 private theorem preEvents_append_postEvents_perm (rec : P → ℕ) (n : ℕ)
-    (l : List (Event P Q M)) : (preEvents rec n l ++ postEvents rec n l).Perm l := by
+    (l : List (Event P C Q M)) : (preEvents rec n l ++ postEvents rec n l).Perm l := by
   induction l generalizing n with
   | nil => simp [preEvents, postEvents]
   | cons e l ih =>
@@ -453,8 +492,8 @@ private theorem preEvents_append_postEvents_perm (rec : P → ℕ) (n : ℕ)
     · simpa [preEvents, postEvents, hlt] using (ih (n + 1)).cons e
     · simpa [preEvents, postEvents, hlt] using List.perm_middle.trans ((ih (n + 1)).cons e)
 
-omit [DecidableEq P] in
-private theorem preEvents_eq_of_le (rec : P → ℕ) (l : List (Event P Q M)) {n k : ℕ}
+omit [DecidableEq P] [DecidableEq C] in
+private theorem preEvents_eq_of_le (rec : P → ℕ) (l : List (Event P C Q M)) {n k : ℕ}
     (h : ∀ p, n + k ≤ rec p) :
     preEvents rec n l = l.take k ++ preEvents rec (n + k) (l.drop k) ∧
       postEvents rec n l = postEvents rec (n + k) (l.drop k) := by
@@ -470,26 +509,30 @@ private theorem preEvents_eq_of_le (rec : P → ℕ) (l : List (Event P Q M)) {n
       exact ⟨by simp [preEvents, hlt, h₁], by simp [postEvents, hlt, h₂]⟩
 
 -- **Theorem 1 of Chandy and Lamport, for recording points.** Let process `p` record its state
--- at position `rec p` of a computation `seq`, and let the marker on the channel from `i` to `j`
--- be received at position `mk i j`, so that `j` records no later, and so that exactly the
--- messages sent along that channel before `i` records are received before the marker. If every
+-- at position `rec p` of a computation `seq`, and let the marker along the channel `c` be
+-- received at position `mk c`, so that the target of `c` records no later, and so that exactly
+-- the messages sent along `c` before its source records are received before the marker. If every
 -- recording point lies between `ι` and `φ`, then moving the events before their process's
 -- recording point ahead of the others gives a computation that agrees with `seq` outside the
 -- positions `ι, …, φ - 1`, has the same global states up to `ι` and from `φ` on, and passes
 -- through the recorded global state.
-theorem exists_reordering {seq : List (Event P Q M)} (hseq : Valid sys sys.initial seq)
-    (rec : P → ℕ) (mk : P → P → ℕ) {ι φ : ℕ} (hιφ : ι ≤ φ) (hφ : φ ≤ seq.length)
-    (hι : ∀ p, ι ≤ rec p) (hrec : ∀ p, rec p ≤ φ) (hmk : ∀ i j, rec j ≤ mk i j)
-    (hfifo : ∀ i j,
-      (received i j (seq.take (mk i j))).length = (sent i j (seq.take (rec i))).length) :
-    ∃ seq', Valid sys sys.initial seq' ∧ seq'.length = seq.length ∧
+theorem exists_reordering {seq : List (Event P C Q M)}
+    (hseq : sys.lts.MTr sys.initial seq (run sys.initial seq))
+    (rec : P → ℕ) (mk : C → ℕ) {ι φ : ℕ} (hιφ : ι ≤ φ) (hφ : φ ≤ seq.length)
+    (hι : ∀ p, ι ≤ rec p) (hrec : ∀ p, rec p ≤ φ) (hmk : ∀ c, rec (sys.tgt c) ≤ mk c)
+    (hfifo : ∀ c,
+      (received c (seq.take (mk c))).length = (sent c (seq.take (rec (sys.src c)))).length) :
+    ∃ seq', sys.lts.MTr sys.initial seq' (run sys.initial seq') ∧ seq'.length = seq.length ∧
       seq'.take ι = seq.take ι ∧ seq'.drop φ = seq.drop φ ∧
       ((seq'.take φ).drop ι).Perm ((seq.take φ).drop ι) ∧
       (∀ n, n ≤ ι ∨ φ ≤ n → run sys.initial (seq'.take n) = run sys.initial (seq.take n)) ∧
       ∃ k, ι ≤ k ∧ k ≤ φ ∧ run sys.initial (seq'.take k) =
         ⟨fun p => (run sys.initial (seq.take (rec p))).state p,
-          fun i j => (received i j (seq.take (mk i j))).drop
-            (received i j (seq.take (rec j))).length⟩ := by
+          fun c => (received c (seq.take (mk c))).drop
+            (received c (seq.take (rec (sys.tgt c)))).length⟩ := by
+  have hev : ∀ e ∈ seq, e ∈ sys.events := mem_events_of_mtr hseq
+  have hevt : ∀ x, ∀ e ∈ seq.take x, e ∈ sys.events := fun x e he =>
+    hev e (List.mem_of_mem_take he)
   set A := seq.take φ with hA
   set D := seq.drop φ with hD
   set pre := preEvents rec 0 A with hpre
@@ -503,6 +546,10 @@ theorem exists_reordering {seq : List (Event P Q M)} (hseq : Valid sys sys.initi
   have hlen : (pre ++ post).length = φ := by rw [hperm.length_eq, hAlen]
   have htakeA : ∀ x, x ≤ φ → A.take x = seq.take x := fun x hx => by
     rw [hA, List.take_take, Nat.min_eq_left hx]
+  have hev' : ∀ n, ∀ e ∈ (pre ++ post ++ D).take n, e ∈ sys.events := fun n e he => by
+    refine hev e ?_
+    rw [← hseqA]
+    exact (hperm.append_right D).subset (List.mem_of_mem_take he)
   obtain ⟨hpre_split, hpost_split⟩ := preEvents_eq_of_le rec A (n := 0) (k := ι)
     (fun p => by simpa using hι p)
   simp only [Nat.zero_add, ← hpre, ← hpost] at hpre_split hpost_split
@@ -516,24 +563,22 @@ theorem exists_reordering {seq : List (Event P Q M)} (hseq : Valid sys sys.initi
     intro p
     rw [List.filter_append, hprojA, ← List.filter_append, hseqA]
   -- valid prefixes of `seq` receive no more than they send along each channel
-  have hvtake : ∀ x, Valid sys sys.initial (seq.take x) := fun x =>
-    (valid_append.mp (by rwa [List.take_append_drop])).1
-  have hrecv_pre : ∀ x i j, received i j (seq.take x) <+: sent i j (seq.take x) := fun x i j => by
-    simpa [System.initial] using (run_chan (hvtake x) i j).1
-  have hmono_r : ∀ x y i j, x ≤ y →
-      (received i j (seq.take x)).length ≤ (received i j (seq.take y)).length := fun x y i j h =>
+  have hrecv_pre : ∀ x c, received c (seq.take x) <+: sent c (seq.take x) := fun x c => by
+    simpa [System.initial] using (run_chan (mtr_take hseq x) c).1
+  have hmono_r : ∀ x y c, x ≤ y →
+      (received c (seq.take x)).length ≤ (received c (seq.take y)).length := fun x y c h =>
     (((List.take_prefix_take_left (l := seq) h)).filterMap _).length_le
-  have hmono_s : ∀ x y i j, x ≤ y →
-      (sent i j (seq.take x)).length ≤ (sent i j (seq.take y)).length := fun x y i j h =>
+  have hmono_s : ∀ x y c, x ≤ y →
+      (sent c (seq.take x)).length ≤ (sent c (seq.take y)).length := fun x y c h =>
     (((List.take_prefix_take_left (l := seq) h)).filterMap _).length_le
-  have hineq : ∀ i j a b, (a ≤ b ∨ (a ≤ rec j ∧ rec i ≤ b)) →
-      (received i j (seq.take a)).length ≤ (sent i j (seq.take b)).length := by
-    rintro i j a b (h | ⟨h₁, h₂⟩)
-    · exact (hrecv_pre a i j).length_le.trans (hmono_s a b i j h)
-    · calc (received i j (seq.take a)).length
-          ≤ (received i j (seq.take (mk i j))).length := hmono_r _ _ _ _ (h₁.trans (hmk i j))
-        _ = (sent i j (seq.take (rec i))).length := hfifo i j
-        _ ≤ (sent i j (seq.take b)).length := hmono_s _ _ _ _ h₂
+  have hineq : ∀ c a b, (a ≤ b ∨ (a ≤ rec (sys.tgt c) ∧ rec (sys.src c) ≤ b)) →
+      (received c (seq.take a)).length ≤ (sent c (seq.take b)).length := by
+    rintro c a b (h | ⟨h₁, h₂⟩)
+    · exact (hrecv_pre a c).length_le.trans (hmono_s a b c h)
+    · calc (received c (seq.take a)).length
+          ≤ (received c (seq.take (mk c))).length := hmono_r _ _ _ (h₁.trans (hmk c))
+        _ = (sent c (seq.take (rec (sys.src c)))).length := hfifo c
+        _ ≤ (sent c (seq.take b)).length := hmono_s _ _ _ h₂
   -- every prefix of the rearrangement projects on each process like a prefix of `seq`
   have hcut : ∀ n, ∃ g : P → ℕ, (∀ p, ((pre ++ post ++ D).take n).filter (·.proc = p) =
       (seq.take (g p)).filter (·.proc = p)) ∧ ∀ i j, g j ≤ g i ∨ (g j ≤ rec j ∧ rec i ≤ g i) := by
@@ -573,24 +618,25 @@ theorem exists_reordering {seq : List (Event P Q M)} (hseq : Valid sys sys.initi
       · refine ⟨fun _ => φ + (n - pre.length - post.length), fun p => ?_, fun i j => Or.inl le_rfl⟩
         rw [hpre_take, List.take_append, List.take_of_length_le hn'.le, ← List.append_assoc,
           List.filter_append, hprojA, ← List.filter_append, hD, hA, ← List.take_add]
-  have hcount : ∀ n i j, (received i j ((pre ++ post ++ D).take n)).length ≤
-      (sys.initial.chan i j).length + (sent i j ((pre ++ post ++ D).take n)).length := by
-    intro n i j
+  have hcount : ∀ n c, (received c ((pre ++ post ++ D).take n)).length ≤
+      (sys.initial.chan c).length + (sent c ((pre ++ post ++ D).take n)).length := by
+    intro n c
     obtain ⟨g, hg, hgc⟩ := hcut n
-    rw [show sys.initial.chan i j = [] from rfl, List.length_nil, Nat.zero_add,
-      ← received_filter i j, hg j, received_filter, ← sent_filter i j, hg i, sent_filter]
-    exact hineq i j (g j) (g i) (hgc i j)
-  obtain ⟨hv', -⟩ := valid_of_filter_eq hseq hproc hcount
+    rw [show sys.initial.chan c = [] from rfl, List.length_nil, Nat.zero_add,
+      ← received_filter (hev' n) c, hg (sys.tgt c), received_filter (hevt _) c,
+      ← sent_filter (hev' n) c, hg (sys.src c), sent_filter (hevt _) c]
+    exact hineq c (g (sys.tgt c)) (g (sys.src c)) (hgc (sys.src c) (sys.tgt c))
+  obtain ⟨hv', -⟩ := mtr_of_filter_eq hseq hproc hcount
   -- the rearranged events up to `φ` lead to the same global state as `A`
   have hrunA : run sys.initial (pre ++ post) = run sys.initial A := by
-    have hvA : Valid sys sys.initial A := by
+    have hvA : sys.lts.MTr sys.initial A (run sys.initial A) := by
       rw [hA]
-      exact hvtake φ
-    refine (valid_of_filter_eq hvA hprojA (fun n i j => ?_)).2
+      exact mtr_take hseq φ
+    refine (mtr_of_filter_eq hvA hprojA (fun n c => ?_)).2
     have h₁ : (pre ++ post ++ D).take (min n φ) = (pre ++ post).take n := by
       rw [List.take_append, Nat.sub_eq_zero_of_le (by rw [hlen]; exact Nat.min_le_right _ _),
         List.take_zero, List.append_nil, ← hlen, ← List.take_take, List.take_length]
-    have := hcount (min n φ) i j
+    have := hcount (min n φ) c
     rwa [h₁] at this
   have hseq'take : ∀ x, φ ≤ x → (pre ++ post ++ D).take x = (pre ++ post) ++ D.take (x - φ) :=
     fun x hx => by rw [List.take_append, List.take_of_length_le (by omega), hlen]
@@ -615,58 +661,37 @@ theorem exists_reordering {seq : List (Event P Q M)} (hseq : Valid sys sys.initi
   · rw [← hlen, List.length_append]
     exact Nat.le_add_right _ _
   · rw [List.append_assoc, List.take_left]
-    have hvpre : Valid sys sys.initial pre :=
-      (valid_append.mp (by rwa [List.append_assoc] at hv')).1
+    have hvpre : sys.lts.MTr sys.initial pre (run sys.initial pre) :=
+      (mtr_append_iff.mp (by rwa [List.append_assoc] at hv')).1
+    have hevpre : ∀ e ∈ pre, e ∈ sys.events := mem_events_of_mtr hvpre
     refine GlobalState.ext ?_ ?_
     · funext p
       rw [run_state, hpre, filter_preEvents, Nat.sub_zero, htakeA _ (hrec p), ← run_state]
-    · funext i j
-      rw [(run_chan hvpre i j).2, ← sent_filter i j, hpre, filter_preEvents, Nat.sub_zero,
-        htakeA _ (hrec i), sent_filter, ← hpre, ← received_filter i j, hpre, filter_preEvents,
-        Nat.sub_zero, htakeA _ (hrec j), received_filter]
+    · funext c
+      have hs : sent c pre = sent c (seq.take (rec (sys.src c))) := by
+        rw [← sent_filter hevpre c, hpre, filter_preEvents, Nat.sub_zero,
+          htakeA _ (hrec _), sent_filter (hevt _) c]
+      have hr : received c pre = received c (seq.take (rec (sys.tgt c))) := by
+        rw [← received_filter hevpre c, hpre, filter_preEvents, Nat.sub_zero,
+          htakeA _ (hrec _), received_filter (hevt _) c]
+      rw [(run_chan hvpre c).2, hs, hr]
       congr 1
-      have h₁ : received i j (seq.take (mk i j)) <+: sent i j seq :=
-        (hrecv_pre _ i j).trans ((List.take_prefix _ _).filterMap _)
-      have h₂ : sent i j (seq.take (rec i)) <+: sent i j seq := (List.take_prefix _ _).filterMap _
+      have h₁ : received c (seq.take (mk c)) <+: sent c seq :=
+        (hrecv_pre _ c).trans ((List.take_prefix _ _).filterMap _)
+      have h₂ : sent c (seq.take (rec (sys.src c))) <+: sent c seq :=
+        (List.take_prefix _ _).filterMap _
       simpa [System.initial] using
-        ((List.prefix_of_prefix_length_le h₂ h₁ (hfifo i j).ge).eq_of_length (hfifo i j).symm)
+        ((List.prefix_of_prefix_length_le h₂ h₁ (hfifo c).ge).eq_of_length (hfifo c).symm)
 
-theorem act_of_sentOn {e : Event P Q M} {i j : P} {m : M} (h : e.sentOn i j = some m) :
-    e.act = .send j m ∧ e.proc = i := by
-  rcases e with ⟨p, s, s', _ | ⟨k, m'⟩ | ⟨k, m'⟩⟩ <;> simp only [Event.sentOn, reduceCtorEq] at h
-  · split_ifs at h with hk
-    obtain ⟨rfl, rfl⟩ := hk
-    cases h
-    exact ⟨rfl, rfl⟩
-
--- No message is ever sent along a pair of processes that is not a channel of the network.
-theorem sent_eq_nil_of_not_adj {S : GlobalState P Q M} {l : List (Event P Q M)}
-    (h : Valid sys S l) {i j : P} (hij : ¬ sys.net.Adj i j) : sent i j l = [] := by
-  refine List.filterMap_eq_nil_iff.mpr fun e he => ?_
-  rcases hs : e.sentOn i j with _ | m
-  · rfl
-  · obtain ⟨hact, rfl⟩ := act_of_sentOn hs
-    exact absurd (sys.adj_of_send e (mem_events_of_valid h e he) j m hact) hij
-
-theorem valid_take {S : GlobalState P Q M} {l : List (Event P Q M)} (h : Valid sys S l)
-    (n : ℕ) : Valid sys S (l.take n) :=
-  (valid_append.mp (by rwa [List.take_append_drop])).1
-
-theorem mtr_of_valid {S : GlobalState P Q M} {l : List (Event P Q M)}
-    (h : Valid sys S l) : sys.lts.MTr S l (run S l) := by
-  induction l generalizing S with
-  | nil => exact LTS.MTr.refl
-  | cons e l ih => exact LTS.MTr.stepL ⟨h.1, h.2.1, rfl⟩ (ih h.2.2)
-
-theorem mtr_take {S : GlobalState P Q M} {l : List (Event P Q M)} (h : Valid sys S l)
-    {a b : ℕ} (hab : a ≤ b) :
+theorem mtr_take_drop {S : GlobalState P C Q M} {l : List (Event P C Q M)}
+    (h : sys.lts.MTr S l (run S l)) {a b : ℕ} (hab : a ≤ b) :
     sys.lts.MTr (run S (l.take a)) ((l.drop a).take (b - a)) (run S (l.take b)) := by
   have hl : l.take b = l.take a ++ (l.drop a).take (b - a) := by
     rw [← List.take_add, Nat.add_sub_cancel' hab]
-  have hv := valid_take h b
+  have hv := mtr_take h b
   rw [hl] at hv ⊢
   rw [run_append]
-  exact mtr_of_valid (valid_append.mp hv).2
+  exact (mtr_append_iff.mp hv).2
 
 end Runs
 
