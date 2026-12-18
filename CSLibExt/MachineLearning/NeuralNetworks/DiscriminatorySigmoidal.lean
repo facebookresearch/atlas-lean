@@ -29,6 +29,10 @@ term.
 
 ## Implementation notes
 
+`discriminatorySigmoidalDefs` keeps the name, statement, binder names and docstring of the
+placeholder it realizes, so that its page keeps its link. `ridgeFunction` and
+`DiscriminatorySigmoidalData` move here unchanged, so their pages keep their links too; the three
+fields of `DiscriminatorySigmoidalData` carry no docstrings, as before.
 `discriminatorySigmoidalDefs` keeps the hypothesis `1 ≤ n` of the statement of its page; its value
 does not use it.
 -/
@@ -56,6 +60,10 @@ public structure DiscriminatorySigmoidalData (n : ℕ) where
   IsDiscriminatory : (ℝ → ℝ) → Prop
   singleHiddenLayerSuperpositions :
     (ℝ → ℝ) → Set (↥(CSLibExt.MachineLearning.NeuralNetworks.unitCube n) → ℝ)
+
+attribute [nolint docBlame] DiscriminatorySigmoidalData.IsSigmoidal
+  DiscriminatorySigmoidalData.IsDiscriminatory
+  DiscriminatorySigmoidalData.singleHiddenLayerSuperpositions
 
 /-- **Sigmoidal function.** A function $\sigma : \mathbb{R} \to \mathbb{R}$ is sigmoidal when
 $\sigma(t) \to 1$ as $t \to +\infty$ and $\sigma(t) \to 0$ as $t \to -\infty$.
