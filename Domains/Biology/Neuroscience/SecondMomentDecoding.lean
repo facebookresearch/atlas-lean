@@ -130,7 +130,7 @@ private theorem dotProduct_vecMulVec_mulVec (w v : n → ℝ) :
   rw [vecMulVec_mulVec, op_smul_eq_smul, dotProduct_smul, smul_eq_mul, dotProduct_comm v w, sq]
 
 -- `P fᵀ G f` is the squared length of `Uᵀ f`, also when `P = 0`.
-theorem card_mul_dotProduct_secondMomentMatrix (U : Matrix m n ℝ) (f : m → ℝ) :
+private theorem card_mul_dotProduct_secondMomentMatrix (U : Matrix m n ℝ) (f : m → ℝ) :
     (Fintype.card n : ℝ) * (f ⬝ᵥ secondMomentMatrix U *ᵥ f) = (Uᵀ *ᵥ f) ⬝ᵥ (Uᵀ *ᵥ f) := by
   rcases isEmpty_or_nonempty n with hn | hn
   · simp [dotProduct]
@@ -232,7 +232,7 @@ ratio of the signal term $v^{\mathsf T} U^{\mathsf T} f f^{\mathsf T} U v$ to th
 term $\mathbb{E}[v^{\mathsf T} E^{\mathsf T} f f^{\mathsf T} E v]$ equals
 
 $$\frac{1}{s\, f^{\mathsf T} f} \cdot
-  \frac{v^{\mathsf T} U^{\mathsf T} f f^{\mathsf T} U v}{v^{\mathsf T} v},$$
+\frac{v^{\mathsf T} U^{\mathsf T} f f^{\mathsf T} U v}{v^{\mathsf T} v},$$
 
 and over all nonzero $v$ this ratio has a greatest value, equal to
 $P\, f^{\mathsf T} G f / (s\, f^{\mathsf T} f)$. A quotient whose denominator is $0$ is read as
