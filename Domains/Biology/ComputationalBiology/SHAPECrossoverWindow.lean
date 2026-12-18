@@ -11,7 +11,9 @@ module
 public import CSLibExt.Bioinformatics.RNA.Probing
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import MathlibExt.Probability.BinomialCountMean
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -480,5 +482,264 @@ theorem asymptotic_nonreconstructibility {q C RT : ℝ} (hq₀ : 0 < q) (hq₁ :
       simp only [f]
       split <;> norm_num
   simpa [failureProbability, f] using (tendsto_const_nhds (x := (1 : ℝ))).sub hzero
+
+section UniformWeight
+
+open MathlibExt.Probability
+
+private theorem pairedOnly_cons {n : ℕ} (a b : Bool) (A B : Profile n) :
+    pairedOnly (Fin.cons a A) (Fin.cons b B) = (if a && !b then 1 else 0) + pairedOnly A B := by
+  unfold pairedOnly
+  rw [Fin.sum_univ_succ]
+  simp
+
+/-- In `pairMean q n`, the number `d` of discordant sites is binomial with parameter
+`2q(1-q)`. Given `d`, the number of sites paired only in the first profile is binomial
+with `d` trials and parameter `1/2`. The two-stage expectation includes the mass of
+`d = 0` and, as a polynomial identity, also holds for real `q` outside `[0,1]`.
+See Greenwood–Heitsch, arXiv:1801.03055v2, §4, equations (4)–(6). -/
+theorem pairMean_discordant_counts (q : ℝ) (n : ℕ) (f : ℕ → ℕ → ℝ) :
+    pairMean q n (fun A B => f (differences A B) (pairedOnly A B)) =
+      countMean (2 * (q * (1 - q))) n (fun d => countMean (1 / 2) d (f d)) := by
+  induction n generalizing f with
+  | zero => simp [pairMean, differences, pairedOnly, countMean]
+  | succ n ih =>
+    have h₁ := ih (fun d j => f d.succ j)
+    have h₂ := ih (fun d j => f d.succ j.succ)
+    simp only [pairMean, siteMean, differences_cons, pairedOnly_cons,
+      Bool.false_and, Bool.true_and, Bool.not_false, Bool.not_true, Bool.false_eq_true,
+      Bool.true_eq_false, ite_false, ite_true, zero_add, Nat.one_add, h₁, h₂, ih]
+    simp only [countMean, countMean_add, countMean_mul, ← Nat.succ_eq_add_one]
+    ring
+
+private theorem differences_le_length {n : ℕ} (A B : Profile n) : differences A B ≤ n := by
+  classical
+  calc
+    differences A B ≤ ∑ _i : Fin n, (1 : ℕ) := by
+      unfold differences
+      exact Finset.sum_le_sum fun i _ => by split <;> omega
+    _ = n := by simp
+
+private theorem predicted_masses_add_le_one {n : ℕ} (C RT : ℝ) (A B : Profile n)
+    (p : ℝ) (L : List (Profile n)) :
+    (prediction C RT A B p L).1 + (prediction C RT A B p L).2 ≤ 1 := by
+  let w := weight C RT (mixedData A B p)
+  have hn := other_nonneg C RT (mixedData A B p) L
+  have hz : 0 ≤ w A + w B + (L.map w).sum := by
+    have hA : 0 < w A := Real.exp_pos _
+    have hB : 0 < w B := Real.exp_pos _
+    linarith
+  have h := prediction_residual C RT A B p L
+  dsimp only at h
+  change 1 - _ - _ = (L.map w).sum / (w A + w B + (L.map w).sum) at h
+  have he := div_nonneg hn hz
+  linarith
+
+/-- If the algebraic crossover lies at or beyond `3/4`, the **physical** mixture `3/4`
+has total variation error at least `1/4`; symmetrically use `1/4` when the crossover is
+at or below `1/4`. The two inequalities hold for any list of competing states. This repairs
+Greenwood–Heitsch's low-weight argument (arXiv:1801.03055v2, §4, Case 1) when the algebraic
+crossover is not in `[0, 1]`. -/
+theorem badRatio_at_middle_endpoints {n : ℕ} (A B : Profile n) (L : List (Profile n))
+    {C RT : ℝ} (hC : 0 < C) (hRT : 0 < RT) (hd : 0 < differences A B) :
+    ((3 / 4 : ℝ) ≤ crossover C A B → 1 / 4 ≤ ratioTV C RT A B (3 / 4) L) ∧
+    (crossover C A B ≤ 1 / 4 → 1 / 4 ≤ ratioTV C RT A B (1 / 4) L) := by
+  constructor
+  · intro h
+    let P := prediction C RT A B (3 / 4) L
+    have ho := crossover_order A B L hC hRT hd (p := (3 / 4 : ℝ)) (by norm_num [mem_Icc])
+    have hle : P.1 ≤ P.2 := le_of_not_gt fun hgt => (not_lt_of_ge h) (ho.2.1.mp hgt)
+    have hs := predicted_masses_add_le_one C RT A B (3 / 4) L
+    change P.1 + P.2 ≤ 1 at hs
+    change 1 / 4 ≤ (|3 / 4 - P.1| + |1 - 3 / 4 - P.2| + (1 - P.1 - P.2)) / 2
+    linarith [le_abs_self ((3 / 4 : ℝ) - P.1), neg_le_abs (1 - (3 / 4 : ℝ) - P.2)]
+  · intro h
+    let P := prediction C RT A B (1 / 4) L
+    have ho := crossover_order A B L hC hRT hd (p := (1 / 4 : ℝ)) (by norm_num [mem_Icc])
+    have hle : P.2 ≤ P.1 := le_of_not_gt fun hgt => (not_lt_of_ge h) (ho.2.2.mp hgt)
+    have hs := predicted_masses_add_le_one C RT A B (1 / 4) L
+    change P.1 + P.2 ≤ 1 at hs
+    change 1 / 4 ≤ (|1 / 4 - P.1| + |1 - 1 / 4 - P.2| + (1 - P.1 - P.2)) / 2
+    linarith [neg_le_abs ((1 / 4 : ℝ) - P.1), le_abs_self (1 - (1 / 4 : ℝ) - P.2)]
+
+private theorem success_imbalance_lt {n : ℕ} (A B : Profile n) (L : List (Profile n))
+    {C RT : ℝ} (hC : 0 < C) (hRT : 0 < RT) (hd : 0 < differences A B)
+    (hok : ¬ HasBadRatio C RT A B L) :
+    |(differences A B : ℝ) - 2 * (pairedOnly A B : ℝ)| < C * differences A B / 2 := by
+  obtain ⟨hh, hl⟩ := badRatio_at_middle_endpoints A B L hC hRT hd
+  have hp₁ : crossover C A B < 3 / 4 := lt_of_not_ge fun h =>
+    hok ⟨3 / 4, by norm_num [mem_Icc], hh h⟩
+  have hp₀ : 1 / 4 < crossover C A B := lt_of_not_ge fun h =>
+    hok ⟨1 / 4, by norm_num [mem_Icc], hl h⟩
+  let d : ℝ := differences A B
+  have hs : 0 < 2 * C * d := by positivity
+  have hcross : crossover C A B = 1 / 2 + (d - 2 * (pairedOnly A B : ℝ)) / (2 * C * d) := by
+    unfold crossover
+    change 1 / 2 + 1 / (2 * C) - (pairedOnly A B : ℝ) / (C * d) = _
+    have hd' : d ≠ 0 := by positivity
+    field_simp
+    ring
+  rw [hcross] at hp₀ hp₁
+  apply abs_lt.mpr
+  constructor
+  · have h : -(1 / 4 : ℝ) < (d - 2 * (pairedOnly A B : ℝ)) / (2 * C * d) := by linarith
+    have h' := (lt_div_iff₀ hs).mp h
+    linarith
+  · have h : (d - 2 * (pairedOnly A B : ℝ)) / (2 * C * d) < 1 / 4 := by linarith
+    have h' := (div_lt_iff₀ hs).mp h
+    linarith
+
+private theorem card_imbalance_strip_le (d b : ℕ) :
+    ((Finset.range (d + 1)).filter (fun (j : ℕ) => |(d : ℤ) - 2 * (j : ℤ)| ≤ (b : ℤ))).card ≤
+      2 * b + 1 := by
+  let s := (Finset.range (d + 1)).filter (fun (j : ℕ) => |(d : ℤ) - 2 * (j : ℤ)| ≤ (b : ℤ))
+  let t := Finset.Icc (-(b : ℤ)) (b : ℤ)
+  have hc : s.card ≤ t.card := by
+    apply Finset.card_le_card_of_injOn (fun j : ℕ => (d : ℤ) - 2 * (j : ℤ))
+    · intro j hj
+      have h := (Finset.mem_filter.mp (show j ∈ s from hj)).2
+      exact Finset.mem_Icc.mpr (abs_le.mp h)
+    · intro i _ j _ h
+      dsimp only at h
+      omega
+  have ht : t.card = 2 * b + 1 := by
+    change (Finset.Icc (-(b : ℤ)) (b : ℤ)).card = _
+    rw [Int.card_Icc]
+    omega
+  exact hc.trans_eq ht
+
+private theorem half_mean_imbalance_le (b : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ M : ℕ, ∀ d ≥ M,
+      countMean (1 / 2) d (fun j => if |(d : ℤ) - 2 * (j : ℤ)| ≤ (b : ℤ) then 1 else 0) ≤ ε := by
+  let H : ℝ := (2 * b + 1 : ℕ)
+  have hH : 0 < H := by positivity
+  have hδ : 0 < ε / H := div_pos hε hH
+  obtain ⟨M, hM⟩ := exists_countMean_half_atom_le hδ
+  refine ⟨M, fun d hd => ?_⟩
+  let s := (Finset.range (d + 1)).filter (fun (j : ℕ) => |(d : ℤ) - 2 * (j : ℤ)| ≤ (b : ℤ))
+  calc
+    _ = countMean (1 / 2) d (fun j => ∑ k ∈ s, if j = k then (1 : ℝ) else 0) := by
+      apply countMean_congr
+      intro j hj
+      split
+      · rename_i h
+        have hm : j ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), h⟩
+        rw [Finset.sum_eq_single_of_mem j hm]
+        · simp
+        · intro k _ hkj
+          simp [Ne.symm hkj]
+      · rename_i h
+        symm
+        apply Finset.sum_eq_zero
+        intro k hk
+        have he : j ≠ k := by rintro rfl; exact h (Finset.mem_filter.mp hk).2
+        simp [he]
+    _ = ∑ k ∈ s, countMean (1 / 2) d (fun j => if j = k then 1 else 0) :=
+      countMean_sum _ _ _ _
+    _ ≤ ∑ _k ∈ s, ε / H := Finset.sum_le_sum fun k _ => hM d hd k
+    _ ≤ H * (ε / H) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+      have hc : s.card ≤ 2 * b + 1 := card_imbalance_strip_le d b
+      exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) hδ.le
+    _ = ε := by field_simp
+
+open Classical in
+/-- For fixed `0 < q < 1`, `RT > 0`, and `ε > 0`, from some length onward the probability of
+having a physical mixture ratio with total variation error at least `1/4` is at least `1 - ε`
+for **every** positive data weight and every competitor-list assignment. The weight can vary
+with length, but is common to all pairs of independently sampled Bernoulli(`q`) profiles
+at that length. This strengthens Greenwood–Heitsch's fixed-weight Theorem 1, using the two
+weight regimes in its proof (arXiv:1801.03055v2, §4, pp. 9–12). -/
+theorem eventually_failureProbability_ge_uniform {q RT ε : ℝ}
+    (hq₀ : 0 < q) (hq₁ : q < 1) (hRT : 0 < RT) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ C : ℝ, 0 < C →
+      ∀ L : Profile n → Profile n → List (Profile n),
+        1 - ε ≤ failureProbability q C RT n L := by
+  let a := q * (1 - q)
+  have ha : 0 < a := mul_pos hq₀ (sub_pos.mpr hq₁)
+  have ha₁ : 2 * a ≤ 1 := by dsimp [a]; nlinarith [sq_nonneg (q - 1 / 2)]
+  let T := RT * Real.log 9
+  have hT : 0 < T := mul_pos hRT (Real.log_pos (by norm_num))
+  let K := 4 * T / a
+  have hK : 0 < K := by positivity
+  have hKa : K * a = 4 * T := div_mul_cancel₀ _ ha.ne'
+  obtain ⟨b, hb⟩ := exists_nat_gt (K / 2)
+  obtain ⟨M, hM⟩ := half_mean_imbalance_le b (show 0 < ε / 2 by positivity)
+  obtain ⟨N, hN⟩ := exists_nat_gt (max ((M : ℝ) / a) (4 * (1 - 2 * a) / (a * ε)))
+  have hN₀ : 0 < N := Nat.cast_pos.mp ((div_nonneg (Nat.cast_nonneg M) ha.le).trans_lt
+    ((le_max_left _ _).trans_lt hN))
+  refine ⟨N, fun n hn C hC L => ?_⟩
+  have hn₀ : 0 < n := hN₀.trans_le hn
+  have hnR : (N : ℝ) ≤ n := Nat.cast_le.mpr hn
+  have hMn : (M : ℝ) ≤ a * n := by
+    have h := ((le_max_left _ _).trans_lt hN).le.trans hnR
+    have h' := (div_le_iff₀ ha).mp h
+    simpa only [mul_comm] using h'
+  have htail : countMean (2 * a) n (fun d => if (d : ℝ) < a * n then 1 else 0) ≤ ε / 2 := by
+    have he := countMean_lt_half_expectation_le (show 0 < 2 * a by positivity) ha₁ hn₀
+    rw [show (n : ℝ) * (2 * a) / 2 = a * n by ring] at he
+    refine he.trans ((div_le_iff₀ (by positivity)).mpr ?_)
+    have h := ((le_max_right _ _).trans_lt hN).le.trans hnR
+    have h' := (div_le_iff₀ (by positivity : 0 < a * ε)).mp h
+    convert h' using 1; ring
+  let success : Profile n → Profile n → ℝ := fun A B =>
+    if HasBadRatio C RT A B (L A B) then 0 else 1
+  let bounded : ℕ → ℕ → ℝ := fun d j =>
+    if (d : ℝ) < a * n then 1 else if |(d : ℤ) - 2 * (j : ℤ)| ≤ (b : ℤ) then 1 else 0
+  have hcomparison : pairMean q n success ≤ countMean (2 * a) n
+      (fun d => countMean (1 / 2) d (bounded d)) := by
+    rw [← pairMean_discordant_counts q n bounded]
+    apply pairMean_mono ⟨hq₀.le, hq₁.le⟩
+    intro A B
+    let d := differences A B
+    let j := pairedOnly A B
+    change (if HasBadRatio C RT A B (L A B) then 0 else 1) ≤ bounded d j
+    by_cases hbad : HasBadRatio C RT A B (L A B)
+    · simp only [hbad, ite_true, bounded]
+      split_ifs <;> norm_num
+    · simp only [hbad, ite_false, bounded]
+      split
+      · exact le_rfl
+      · rename_i hd
+        have hd' : a * n ≤ (d : ℝ) := le_of_not_gt hd
+        have hd₀ : 0 < d := Nat.cast_pos.mp ((mul_pos ha (Nat.cast_pos.mpr hn₀)).trans_le hd')
+        have hsmall : C * n < K := by
+          by_contra! hlarge
+          have hprod : 4 * T ≤ C * (d : ℝ) := by
+            rw [← hKa]
+            calc
+              K * a ≤ (C * n) * a := mul_le_mul_of_nonneg_right hlarge ha.le
+              _ = C * (a * n) := by ring
+              _ ≤ _ := mul_le_mul_of_nonneg_left hd' hC.le
+          apply hbad (badRatio_of_width_lt A B (L A B) hC hRT hd₀ ?_)
+          change T / (C * (d : ℝ)) < 3 / 10
+          apply (div_lt_iff₀ (by positivity)).mpr
+          linarith
+        have hbound := success_imbalance_lt A B (L A B) hC hRT hd₀ hbad
+        have hdn : (d : ℝ) ≤ n := by exact_mod_cast differences_le_length A B
+        have habs : |(d : ℝ) - 2 * (j : ℝ)| ≤ (b : ℝ) := by
+          calc
+            _ ≤ C * (d : ℝ) / 2 := hbound.le
+            _ ≤ C * (n : ℝ) / 2 :=
+              div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hdn hC.le) (by norm_num)
+            _ ≤ _ := by linarith [hsmall, hb]
+        have hi : |(d : ℤ) - 2 * (j : ℤ)| ≤ (b : ℤ) := by exact_mod_cast habs
+        simp [hi]
+  have hbound : countMean (2 * a) n (fun d => countMean (1 / 2) d (bounded d)) ≤ ε := by
+    calc
+      _ ≤ countMean (2 * a) n (fun d => (if (d : ℝ) < a * n then 1 else 0) + ε / 2) := by
+        apply countMean_mono ⟨by positivity, ha₁⟩
+        intro d _
+        by_cases hd : (d : ℝ) < a * n
+        · simpa [bounded, hd, countMean_const] using (show (1 : ℝ) ≤ 1 + ε / 2 by linarith)
+        · have hMd : M ≤ d := Nat.cast_le.mp (hMn.trans (le_of_not_gt hd))
+          simpa [bounded, hd] using hM d hMd
+      _ ≤ ε := by
+        rw [countMean_add, countMean_const]
+        linarith
+  change 1 - ε ≤ 1 - pairMean q n success
+  linarith [hcomparison.trans hbound]
+
+end UniformWeight
 
 end Domains.Biology.ComputationalBiology.SHAPECrossoverWindow
