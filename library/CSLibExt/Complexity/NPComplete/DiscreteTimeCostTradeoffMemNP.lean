@@ -14,41 +14,40 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Iteration
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
 # DISCRETE TIME-COST TRADEOFF belongs to NP
 
-A certificate is a list of records `(j, S, A, B)`, one per activity and in the order of the
-activities: the chosen alternative `j`, the start time `S`, and two bounds `A` and `B` on the
-running cost. The check `check i T` asks that the instance is well formed, that there are as many
-records as activities, that the record of each activity `v` has `j < m(v)`, `S + t(v, j) ≤ d` and
-`A + c(v, j) ≤ B`, that every arc `(u, v)` has `u < v < n` and `S_u + t(u, j_u) ≤ S_v`, and that
-the `B` of each record is at most the `A` of the next one and the `B` of the last record is at most
-the budget `b`. The alternatives of an activity are checked one consecutive pair at a time, which
-suffices since their order is transitive. Times and costs are only added and compared, never
-enumerated, so the certificate stays short when `d` and `b` are large.
+A certificate is a list of records `(j, S, F, A, B)`, one per activity and in the order of the
+activities: the chosen alternative `j`, the start time `S`, the finish time `F`, and two bounds `A`
+and `B` on the running cost. The check `check i T` asks that the instance is well formed, that
+there are as many records as activities, that the record of each activity `v` has `j < m(v)`,
+`S + t(v, j) = F`, `F ≤ d` and `A + c(v, j) = B`, that every arc `(u, v)` has `u < v < n` and
+`F_u ≤ S_v`, and that the `B` of each record is at most the `A` of the next one and the `B` of the
+last record is at most the budget `b`. The alternatives of an activity are checked one consecutive
+pair at a time, which suffices since their order is transitive. Times and costs are only added and
+compared, never enumerated, so the certificate stays short when `d` and `b` are large.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance and a
   realization with start times that meet every precedence arc, the due date and the budget (the
   chosen costs of the activities up to `v` sum to at most the `B` of record `v`); a well-formed
   instance with a feasible realization `σ` and start times `S` passes the certificate whose record
-  of activity `v` is `σ v`, `S v` and the sums of the chosen costs of the activities before `v` and
-  up to `v`. On an encoding `x` of the instance, this certificate has at most `20 (|x| + 1)²` bits
-  (`length_certificateOf_le`).
+  of activity `v` is `σ v`, `S v`, `S v + t(v, σ v)` and the sums of the chosen costs of the
+  activities before `v` and up to `v`. On an encoding `x` of the instance, this certificate has at
+  most `25 (|x| + 1)²` bits (`length_certificateOf_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`. Sums of two binary naturals are compared with a binary natural by `polyAddLe`, a
-  bit-serial addition and comparison private to this module, built as the binary comparison of
-  `FrameLoop` is. The consecutive pairs of a list `x` of frames are read in lockstep with the list
-  `afterFrame x ++ delimit []`, whose last frame, the empty one, marks the end
+  it to `check`. A sum `x + y = z` of binary naturals is decided by the SUBSET-SUM verifier
+  `Cslib.Complexity.Karp.SSVerify.ssCheck` on the numbers `x` and `y` and the target `z`, with
+  the full mask (`addEq_eq`). The consecutive pairs of a list `x` of frames are read in lockstep
+  with the list `afterFrame x ++ delimit []`, whose last frame, the empty one, marks the end
   (`all2_next_decode`).
 * `discreteTimeCostTradeoff_mem_NP`: DISCRETE TIME-COST TRADEOFF belongs to NP.
 -/
@@ -59,150 +58,44 @@ namespace MetaMathlibExt.Complexity.NPComplete.DiscreteTimeCostTradeoff
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
+open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 
-/-! ### Comparing a sum of two binary naturals with a binary natural
+/-! ### Sums of two binary naturals -/
 
-`polyAddLe` tests `a + b ≤ c` for binary naturals. The bits of `a`, `b` and `c` are read from the
-low end, one per step, carrying the sum and remembering whether the low part of the sum read so far
-is at most the low part of `c`, as the private comparison of
-`Cslib.Complexity.PolynomialEncoding.FrameLoop` reads two numbers. Other membership proofs carry
-the same test as private glue (the comparison kernel of
-`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership` decides it on a Turing machine), so
-it can be folded with them into one shared lemma. -/
+-- The SUBSET-SUM instance with the numbers `x` and `y` and the target `z`, on raw payloads.
+private def sumSS (x y z : List Bool) : List Bool :=
+  delimit (normalizeNat z) ++ (delimit (normalizeNat x) ++ delimit (normalizeNat y))
 
-private theorem bitsVal_eq (a : List Bool) :
-    bitsVal a = (a.headD false).toNat + 2 * bitsVal a.tail := by
-  cases a with
-  | nil => rfl
-  | cons b l => cases b <;> simp [bitsVal]; omega
+-- `x + y = z` for the values of the payloads, decided by the SUBSET-SUM verifier with the full
+-- mask.
+private def addEq (x y z : List Bool) : Bool :=
+  Cslib.Complexity.Karp.SSVerify.ssCheck (sumSS x y z) [true, true]
 
--- The state `delimit a ++ delimit b ++ delimit c ++ [le, cy]` of the comparison of `a + b` with
--- `c`, read from the low bits: the bits of `a`, `b` and `c` still to read, whether the low part of
--- the sum read so far is at most the low part of `c`, and the carry into the next bit.
-private def stepA (s : List Bool) : List Bool :=
-  let a := firstFrame s
-  let b := firstFrame (afterFrame s)
-  let c := firstFrame (afterFrame (afterFrame s))
-  let v := afterFrame (afterFrame (afterFrame s))
-  let x := a.headD false
-  let y := b.headD false
-  let z := c.headD false
-  let le := v.headD false
-  let cy := v.tail.headD false
-  delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
-    [if ((x ^^ y) ^^ cy) == z then le else z, (x && y) || (cy && (x ^^ y))]))
+private theorem addEq_eq (x y z : List Bool) :
+    addEq x y z = decide (decodeNat x + decodeNat y = decodeNat z) := by
+  have he : sumSS x y z =
+      Cslib.Complexity.Karp.encodeSS [decodeNat x, decodeNat y] (decodeNat z) := by
+    simp [sumSS, Cslib.Complexity.Karp.encodeSS, normalizeNat_eq_encode_decode]
+  rw [Bool.eq_iff_iff, decide_eq_true_eq, addEq, he,
+    Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
+  simp [Cslib.Complexity.Karp.SSVerify.pick]
 
-private theorem add_bit (x y z cy le : Bool) (A B C : ℕ) :
-    (x.toNat + 2 * A + (y.toNat + 2 * B) + cy.toNat < z.toNat + 2 * C ∨
-        (x.toNat + 2 * A + (y.toNat + 2 * B) + cy.toNat = z.toNat + 2 * C ∧ le = true)) ↔
-      (A + B + ((x && y) || (cy && (x ^^ y))).toNat < C ∨
-        (A + B + ((x && y) || (cy && (x ^^ y))).toNat = C ∧
-          (if ((x ^^ y) ^^ cy) == z then le else z) = true)) := by
-  cases x <;> cases y <;> cases z <;> cases cy <;> cases le <;> simp <;> omega
-
-private theorem stepA_iterate : ∀ (k : ℕ) (a b c : List Bool) (le cy : Bool),
-    a.length ≤ k → b.length ≤ k → c.length ≤ k →
-      stepA^[k + 1] (delimit a ++ (delimit b ++ (delimit c ++ [le, cy]))) =
-        delimit [] ++ (delimit [] ++ (delimit [] ++
-          [decide (bitsVal a + bitsVal b + cy.toNat < bitsVal c ∨
-            (bitsVal a + bitsVal b + cy.toNat = bitsVal c ∧ le = true)), false])) := by
-  intro k
-  induction k with
-  | zero =>
-    intro a b c le cy ha hb hc
-    rw [List.eq_nil_of_length_eq_zero (by omega : a.length = 0),
-      List.eq_nil_of_length_eq_zero (by omega : b.length = 0),
-      List.eq_nil_of_length_eq_zero (by omega : c.length = 0)]
-    cases cy <;> cases le <;> simp [stepA, bitsVal]
-  | succ k ih =>
-    intro a b c le cy ha hb hc
-    rw [Function.iterate_succ_apply]
-    have hs : stepA (delimit a ++ (delimit b ++ (delimit c ++ [le, cy]))) =
-        delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
-          [if ((a.headD false ^^ b.headD false) ^^ cy) == c.headD false then le
-            else c.headD false,
-            (a.headD false && b.headD false) || (cy && (a.headD false ^^ b.headD false))])) := by
-      simp [stepA]
-    rw [hs, ih _ _ _ _ _ (by simp; omega) (by simp; omega) (by simp; omega), bitsVal_eq a,
-      bitsVal_eq b, bitsVal_eq c]
-    congr 4
-    exact decide_eq_decide.mpr (add_bit _ _ _ _ _ _ _ _).symm
-
-private theorem length_stepA (s : List Bool) : (stepA s).length ≤ s.length + 6 := by
-  have h₁ := length_frames s
-  have h₂ := length_frames (afterFrame s)
-  have h₃ := length_frames (afterFrame (afterFrame s))
-  simp only [stepA, List.length_append, length_delimit, List.length_tail, List.length_cons,
-    List.length_nil]
-  omega
-
-private theorem polyStepA : IsPolyTime stepA := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hx := polyHead hF
-  have hy := polyHead (hA.comp hF)
-  have hz := polyHead ((hA.comp hA).comp hF)
-  have hle := polyHead ((hA.comp hA).comp hA)
-  have hcy := polyHead (((hA.comp hA).comp hA).comp polyTail)
-  have hxy := combine (fun p q => p ^^ q) hx hy
-  have hsum := combine (fun p q => p ^^ q) hxy hcy
-  have heq := combine (fun p q => p == q) hsum hz
-  have hnew := polyIteB heq hle hz
-  have hcout := combine Bool.or (combine Bool.and hx hy) (combine Bool.and hcy hxy)
-  have h := polyPack (hF.comp polyTail) (polyPack ((hA.comp hF).comp polyTail)
-    (polyPack (((hA.comp hA).comp hF).comp polyTail)
-      (polyAppend (hnew.comp isPolyTime_singleton) (hcout.comp isPolyTime_singleton))))
-  convert h using 2 with s
-  simp only [stepA, Function.comp_apply, List.singleton_append]
-
--- The comparison of `normalizeNat a + normalizeNat b` with `normalizeNat c` on
--- `delimit a ++ delimit b ++ c`.
-private def addCompare (s : List Bool) : List Bool :=
-  let t := delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame s)) ++
-    (delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame (afterFrame s))) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (afterFrame (afterFrame s))) ++
-        [true, false]))
-  afterFrame (afterFrame (afterFrame (stepA^[(bitEncode t).length + 1] t)))
-
-private theorem polyAddCompare : IsPolyTime addCompare := by
+private theorem polyAddEq {x y z : List Bool → List Bool} (hx : IsPolyTime x)
+    (hy : IsPolyTime y) (hz : IsPolyTime z) : IsPolyTime fun s => addEq (x s) (y s) (z s) := by
   have hN := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hinit := polyPack (polyFirstFrame.comp hN)
-    (polyPack ((polyAfterFrame.comp polyFirstFrame).comp hN)
-      (polyPack ((polyAfterFrame.comp polyAfterFrame).comp hN) (polyConst [true, false])))
-  have hiter := IsPolyTime.iterate polyStepA 18 (fun t => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_stepA t
-    omega)
-  exact (hinit.comp hiter).comp ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)
-
-private theorem addCompare_eq (s : List Bool) :
-    addCompare s = [decide (decodeNat (firstFrame s) + decodeNat (firstFrame (afterFrame s)) ≤
-      decodeNat (afterFrame (afterFrame s))), false] := by
-  have hval (p : List Bool) :
-      bitsVal (Cslib.Complexity.FramedCNF.normalizeNat p) = decodeNat p := by
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, bitsVal_encodeNat]
-  simp only [addCompare]
-  rw [stepA_iterate]
-  · simp only [afterFrame_delimit, hval, Bool.toNat_false, add_zero, and_true, List.cons.injEq]
-    exact decide_eq_decide.mpr le_iff_lt_or_eq.symm
-  all_goals rw [length_bitEncode_bits]; simp only [List.length_append, length_delimit]; omega
-
-/-- Comparing a sum of two binary naturals with a binary natural is polynomial-time. -/
-private theorem polyAddLe {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) ≤ decodeNat (c s)) := by
-  have h := (polyPack ha (polyPack hb hc)).comp (polyHead polyAddCompare)
-  simpa [Function.comp_def, addCompare_eq] using h
+  have hs : IsPolyTime fun s => sumSS (x s) (y s) (z s) :=
+    polyAppend ((hz.comp hN).comp polyDelimit)
+      (polyAppend ((hx.comp hN).comp polyDelimit) ((hy.comp hN).comp polyDelimit))
+  exact (polyPair hs (polyConst [true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
 
 /-! ### Checks on consecutive pairs
 
 A list of frames `x` is read one consecutive pair at a time by the lockstep check of `x` against
-`afterFrame x ++ delimit []`. Like `polyAddLe`, this reading is private glue that other membership
-proofs which check consecutive pairs can share once it is folded into one shared lemma. -/
+`afterFrame x ++ delimit []`. This reading is private glue that other membership proofs which
+check consecutive pairs can share once it is folded into one shared lemma. -/
 
 /-- `nextAll P l` asks `P a (some a')` of each element `a` of `l` followed by `a'`, and
 `P a none` of the last element `a`; it is `false` on the empty list. -/
@@ -276,9 +169,9 @@ private theorem all2_next_decode {α : Type} [BitstringEncoding α]
 
 /-! ### The check on decoded instances -/
 
-/-- A record of the certificate: the chosen alternative `j`, the start time `S` and the bounds
-`A` and `B` on the running cost of an activity. -/
-private abbrev Rec := ℕ × ℕ × ℕ × ℕ
+/-- A record of the certificate: the chosen alternative `j`, the start time `S`, the finish time
+`F` and the bounds `A` and `B` on the running cost of an activity. -/
+private abbrev Rec := ℕ × ℕ × ℕ × ℕ × ℕ
 
 /-- The certificate: one record per activity. -/
 private abbrev Certificate := List Rec
@@ -292,28 +185,26 @@ private def altStep (p : ℕ × ℕ) : Option (ℕ × ℕ) → Bool
 /-- The `B` of a record `r` is at most the `A` of the next record, or, for the last record, at
 most the budget `b`. -/
 private def recStep (b : ℕ) (r : Rec) : Option Rec → Bool
-  | none => decide (r.2.2.2 ≤ b)
-  | some r' => decide (r.2.2.2 ≤ r'.2.2.1)
+  | none => decide (r.2.2.2.2 ≤ b)
+  | some r' => decide (r.2.2.2.2 ≤ r'.2.2.2.1)
 
-/-- The record `r` of an activity with alternatives `l`: `j < m`, `S + t_j ≤ d` and
-`A + c_j ≤ B`. -/
+/-- The record `r` of an activity with alternatives `l`: `j < m`, `S + t_j = F`, `F ≤ d` and
+`A + c_j = B`. -/
 private def recOk (d : ℕ) (l : List (ℕ × ℕ)) (r : Rec) : Bool :=
-  decide (r.1 < l.length) && decide (r.2.1 + (l.getD r.1 (0, 0)).1 ≤ d) &&
-    decide (r.2.2.1 + (l.getD r.1 (0, 0)).2 ≤ r.2.2.2)
+  decide (r.1 < l.length) && decide (r.2.1 + (l.getD r.1 (0, 0)).1 = r.2.2.1) &&
+    decide (r.2.2.1 ≤ d) && decide (r.2.2.2.1 + (l.getD r.1 (0, 0)).2 = r.2.2.2.2)
 
-/-- An arc `(u, v)` has `u < v < n` and `S_u + t(u, j_u) ≤ S_v`. -/
-private def arcOk (n : ℕ) (alts : List (List (ℕ × ℕ))) (T : Certificate) (a : ℕ × ℕ) : Bool :=
+/-- An arc `(u, v)` has `u < v < n` and `F_u ≤ S_v`. -/
+private def arcOk (n : ℕ) (T : Certificate) (a : ℕ × ℕ) : Bool :=
   decide (a.1 < a.2) && decide (a.2 < n) &&
-    decide ((T.getD a.1 (0, 0, 0, 0)).2.1 +
-        ((alts.getD a.1 []).getD (T.getD a.1 (0, 0, 0, 0)).1 (0, 0)).1 ≤
-      (T.getD a.2 (0, 0, 0, 0)).2.1)
+    decide ((T.getD a.1 (0, 0, 0, 0, 0)).2.2.1 ≤ (T.getD a.2 (0, 0, 0, 0, 0)).2.1)
 
 /-- The check of a certificate against a decoded instance. -/
 private def check (i : DiscreteTimeCostTradeoffInstance) (T : Certificate) : Bool :=
   decide (i.2.2.1.length = i.1) && i.2.2.1.all (nextAll altStep) &&
     (decide (i.2.2.1.length = T.length) &&
       (i.2.2.1.zip T).all fun p => recOk i.2.2.2.1 p.1 p.2) &&
-    i.2.1.all (arcOk i.1 i.2.2.1 T) && (T.isEmpty || nextAll (recStep i.2.2.2.2) T)
+    i.2.1.all (arcOk i.1 T) && (T.isEmpty || nextAll (recStep i.2.2.2.2) T)
 
 private theorem nextAll_altStep_iff (l : List (ℕ × ℕ)) :
     nextAll altStep l = true ↔ l ≠ [] ∧ l.Pairwise fun x y => x.1 < y.1 ∧ y.2 < x.2 := by
@@ -333,17 +224,18 @@ private theorem nextAll_altStep_iff (l : List (ℕ × ℕ)) :
 
 private theorem recOk_at {d : ℕ} {alts : List (List (ℕ × ℕ))} {T : Certificate}
     (hlen : alts.length = T.length) (h : ∀ p ∈ alts.zip T, recOk d p.1 p.2 = true) {v : ℕ}
-    (hv : v < alts.length) : recOk d (alts.getD v []) (T.getD v (0, 0, 0, 0)) = true := by
+    (hv : v < alts.length) : recOk d (alts.getD v []) (T.getD v (0, 0, 0, 0, 0)) = true := by
   rw [List.getD_eq_getElem _ _ hv, List.getD_eq_getElem _ _ (hlen ▸ hv)]
   have hz : v < (alts.zip T).length := by simp [hv, ← hlen]
   simpa [List.getElem_zip] using h _ (List.getElem_mem hz)
 
 -- The costs of the first `k + 1` activities sum to at most the `B` of record `k`.
 private theorem sum_le_of_chain {n : ℕ} {T : Certificate} {c : ℕ → ℕ}
-    (hrec : ∀ v < n, (T.getD v (0, 0, 0, 0)).2.2.1 + c v ≤ (T.getD v (0, 0, 0, 0)).2.2.2)
+    (hrec : ∀ v < n,
+      (T.getD v (0, 0, 0, 0, 0)).2.2.2.1 + c v ≤ (T.getD v (0, 0, 0, 0, 0)).2.2.2.2)
     (hnext : ∀ k, k + 1 < n →
-      (T.getD k (0, 0, 0, 0)).2.2.2 ≤ (T.getD (k + 1) (0, 0, 0, 0)).2.2.1) :
-    ∀ k < n, ∑ v ∈ Finset.range (k + 1), c v ≤ (T.getD k (0, 0, 0, 0)).2.2.2 := by
+      (T.getD k (0, 0, 0, 0, 0)).2.2.2.2 ≤ (T.getD (k + 1) (0, 0, 0, 0, 0)).2.2.2.1) :
+    ∀ k < n, ∑ v ∈ Finset.range (k + 1), c v ≤ (T.getD k (0, 0, 0, 0, 0)).2.2.2.2 := by
   intro k
   induction k with
   | zero =>
@@ -367,20 +259,31 @@ private theorem check_sound {i : DiscreteTimeCostTradeoffInstance} {T : Certific
   simp only [check, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨hn, halts⟩, hlen, hrec⟩, harcs⟩, hchain⟩ := h
   simp only [arcOk, Bool.and_eq_true, decide_eq_true_eq] at harcs
-  have hrec' : ∀ v < n, (T.getD v (0, 0, 0, 0)).1 < (alts.getD v []).length ∧
-      (T.getD v (0, 0, 0, 0)).2.1 +
-        ((alts.getD v []).getD (T.getD v (0, 0, 0, 0)).1 (0, 0)).1 ≤ d ∧
-      (T.getD v (0, 0, 0, 0)).2.2.1 +
-        ((alts.getD v []).getD (T.getD v (0, 0, 0, 0)).1 (0, 0)).2 ≤
-          (T.getD v (0, 0, 0, 0)).2.2.2 := by
+  have hrec' : ∀ v < n, (T.getD v (0, 0, 0, 0, 0)).1 < (alts.getD v []).length ∧
+      (T.getD v (0, 0, 0, 0, 0)).2.1 +
+        ((alts.getD v []).getD (T.getD v (0, 0, 0, 0, 0)).1 (0, 0)).1 =
+          (T.getD v (0, 0, 0, 0, 0)).2.2.1 ∧
+      (T.getD v (0, 0, 0, 0, 0)).2.2.1 ≤ d ∧
+      (T.getD v (0, 0, 0, 0, 0)).2.2.2.1 +
+        ((alts.getD v []).getD (T.getD v (0, 0, 0, 0, 0)).1 (0, 0)).2 =
+          (T.getD v (0, 0, 0, 0, 0)).2.2.2.2 := by
     intro v hv
     have := recOk_at hlen hrec (v := v) (by omega)
     simp only [recOk, Bool.and_eq_true, decide_eq_true_eq] at this
-    exact ⟨this.1.1, this.1.2, this.2⟩
+    exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
   refine ⟨⟨fun a ha => (harcs a ha).1, hn, fun l hl => (nextAll_altStep_iff l).mp (halts l hl)⟩,
-    fun v => (T.getD v (0, 0, 0, 0)).1, fun v hv => (hrec' v hv).1,
-    ⟨fun v => (T.getD v (0, 0, 0, 0)).2.1, fun a ha => (harcs a ha).2,
-      fun v hv => (hrec' v hv).2.1⟩, ?_⟩
+    fun v => (T.getD v (0, 0, 0, 0, 0)).1, fun v hv => (hrec' v hv).1,
+    ⟨fun v => (T.getD v (0, 0, 0, 0, 0)).2.1, fun a ha => ?_, fun v hv => ?_⟩, ?_⟩
+  · -- `S_u + t_u = F_u ≤ S_v`.
+    have hu := (hrec' a.1 (by have := (harcs a ha).1; omega)).2.1
+    have := (harcs a ha).2
+    dsimp only [time, alternatives]
+    omega
+  · -- `S_v + t_v = F_v ≤ d`.
+    have h₁ := (hrec' v hv).2.1
+    have h₂ := (hrec' v hv).2.2.1
+    dsimp only [time, alternatives]
+    omega
   -- The running cost bounds chain up to the budget.
   dsimp only
   rcases Nat.eq_zero_or_pos n with rfl | hn0
@@ -391,33 +294,36 @@ private theorem check_sound {i : DiscreteTimeCostTradeoffInstance} {T : Certific
   rw [hT, Bool.false_eq_true, false_or, nextAll_iff] at hchain
   obtain ⟨-, hstep⟩ := hchain
   have hnext : ∀ k, k + 1 < n →
-      (T.getD k (0, 0, 0, 0)).2.2.2 ≤ (T.getD (k + 1) (0, 0, 0, 0)).2.2.1 := by
+      (T.getD k (0, 0, 0, 0, 0)).2.2.2.2 ≤ (T.getD (k + 1) (0, 0, 0, 0, 0)).2.2.2.1 := by
     intro k hk
     have := hstep k (by omega)
     rw [List.getElem?_eq_getElem (by omega)] at this
     rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
     simpa [recStep] using this
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hlast : (T.getD m (0, 0, 0, 0)).2.2.2 ≤ b := by
+  have hlast : (T.getD m (0, 0, 0, 0, 0)).2.2.2.2 ≤ b := by
     have := hstep m (by omega)
     rw [List.getElem?_eq_none (by omega)] at this
     rw [List.getD_eq_getElem _ _ (by omega)]
     simpa [recStep] using this
-  exact (sum_le_of_chain (fun v hv => (hrec' v hv).2.2) hnext m (by omega)).trans hlast
+  exact (sum_le_of_chain (fun v hv => (hrec' v hv).2.2.2.le) hnext m (by omega)).trans hlast
 
-/-- The certificate of a realization `σ` and start times `S`: the record of activity `v` is
-`σ v`, `S v` and the sums of the chosen costs of the activities before `v` and up to `v`. -/
+/-- The certificate of a realization `σ` and start times `S`: the record of activity `v` is `σ v`,
+`S v`, the finish time `S v + t(v, σ v)` and the sums of the chosen costs of the activities before
+`v` and up to `v`. -/
 private def certificateOf (i : DiscreteTimeCostTradeoffInstance) (σ S : ℕ → ℕ) : Certificate :=
   List.ofFn fun v : Fin i.1 =>
-    (σ v, S v, ∑ u ∈ Finset.range v, cost i σ u, ∑ u ∈ Finset.range (v + 1), cost i σ u)
+    (σ v, S v, S v + time i σ v, ∑ u ∈ Finset.range v, cost i σ u,
+      ∑ u ∈ Finset.range (v + 1), cost i σ u)
 
 private theorem length_certificateOf (i : DiscreteTimeCostTradeoffInstance) (σ S : ℕ → ℕ) :
     (certificateOf i σ S).length = i.1 := by
   simp [certificateOf]
 
 private theorem getD_certificateOf (i : DiscreteTimeCostTradeoffInstance) (σ S : ℕ → ℕ) {v : ℕ}
-    (hv : v < i.1) : (certificateOf i σ S).getD v (0, 0, 0, 0) =
-      (σ v, S v, ∑ u ∈ Finset.range v, cost i σ u, ∑ u ∈ Finset.range (v + 1), cost i σ u) := by
+    (hv : v < i.1) : (certificateOf i σ S).getD v (0, 0, 0, 0, 0) =
+      (σ v, S v, S v + time i σ v, ∑ u ∈ Finset.range v, cost i σ u,
+        ∑ u ∈ Finset.range (v + 1), cost i σ u) := by
   rw [List.getD_eq_getElem _ _ (by rw [length_certificateOf]; exact hv)]
   simp [certificateOf]
 
@@ -438,9 +344,10 @@ private theorem check_complete {i : DiscreteTimeCostTradeoffInstance} (hw : Well
     have hk₁ : k < i.2.2.1.length := by simp at hk; omega
     have hk₂ : k < i.1 := by omega
     rw [List.getElem_zip, ← List.getD_eq_getElem _ [] hk₁,
-      ← List.getD_eq_getElem _ (0, 0, 0, 0) (by rw [hT]; exact hk₂), getD_certificateOf i σ S hk₂]
+      ← List.getD_eq_getElem _ (0, 0, 0, 0, 0) (by rw [hT]; exact hk₂),
+      getD_certificateOf i σ S hk₂]
     simp only [recOk, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨hσ k hk₂, hd k hk₂⟩, ?_⟩
+    refine ⟨⟨⟨hσ k hk₂, rfl⟩, hd k hk₂⟩, ?_⟩
     rw [Finset.sum_range_succ]
     rfl
   · obtain ⟨h₁, h₂⟩ := harcs a ha
@@ -455,10 +362,10 @@ private theorem check_complete {i : DiscreteTimeCostTradeoffInstance} (hw : Well
       rw [nextAll_iff]
       refine ⟨fun h => hn (by rw [← hT, h, List.length_nil]), fun k hk => ?_⟩
       rw [hT] at hk
-      rw [← List.getD_eq_getElem _ (0, 0, 0, 0), getD_certificateOf i σ S hk]
+      rw [← List.getD_eq_getElem _ (0, 0, 0, 0, 0), getD_certificateOf i σ S hk]
       by_cases hk' : k + 1 < i.1
       · rw [List.getElem?_eq_getElem (by rw [hT]; exact hk'),
-          ← List.getD_eq_getElem _ (0, 0, 0, 0), getD_certificateOf i σ S hk']
+          ← List.getD_eq_getElem _ (0, 0, 0, 0, 0), getD_certificateOf i σ S hk']
         simp [recStep]
       · rw [List.getElem?_eq_none (by rw [hT]; omega)]
         have hk'' : k + 1 = i.1 := by omega
@@ -478,30 +385,27 @@ private def altsOkRaw (_c l : List Bool) : Bool :=
 /-- `recOk`, read on the due date `D`, the alternatives `l` of an activity and its record `r`. -/
 private def recOkRaw (D l r : List Bool) : Bool :=
   frameLt (firstFrame r) l &&
-    decide (decodeNat (firstFrame (afterFrame r)) +
-      decodeNat (firstFrame (frameAt (firstFrame r) l)) ≤ decodeNat D) &&
-    decide (decodeNat (firstFrame (afterFrame (afterFrame r))) +
-      decodeNat (afterFrame (frameAt (firstFrame r) l)) ≤
-        decodeNat (afterFrame (afterFrame (afterFrame r))))
+    addEq (firstFrame (afterFrame r)) (firstFrame (frameAt (firstFrame r) l))
+      (firstFrame (afterFrame (afterFrame r))) &&
+    !decide (decodeNat D < decodeNat (firstFrame (afterFrame (afterFrame r)))) &&
+    addEq (firstFrame (afterFrame (afterFrame (afterFrame r))))
+      (afterFrame (frameAt (firstFrame r) l)) (afterFrame (afterFrame (afterFrame (afterFrame r))))
 
-/-- `arcOk`, read on `delimit (delimit N ++ delimit L ++ w) ++ a`, where `N` is the number of
-activities, `L` the list of their alternatives and `w` the certificate. -/
+/-- `arcOk`, read on `delimit (delimit N ++ w) ++ a`, where `N` is the number of activities and `w`
+the certificate. -/
 private def arcOkRaw (c a : List Bool) : Bool :=
   decide (decodeNat (firstFrame a) < decodeNat (afterFrame a)) &&
     decide (decodeNat (afterFrame a) < decodeNat (firstFrame c)) &&
-    decide (decodeNat (firstFrame (afterFrame
-          (frameAt (firstFrame a) (afterFrame (afterFrame c))))) +
-        decodeNat (firstFrame (frameAt
-          (firstFrame (frameAt (firstFrame a) (afterFrame (afterFrame c))))
-          (frameAt (firstFrame a) (firstFrame (afterFrame c))))) ≤
-      decodeNat (firstFrame (afterFrame (frameAt (afterFrame a) (afterFrame (afterFrame c))))))
+    !decide (decodeNat (firstFrame (afterFrame (frameAt (afterFrame a) (afterFrame c)))) <
+      decodeNat (firstFrame (afterFrame (afterFrame (frameAt (firstFrame a) (afterFrame c))))))
 
 /-- `recStep`, read on the budget `Bud` and records `r` and `r'`, where `r' = []` marks the end of
 the certificate. -/
 private def recStepRaw (Bud r r' : List Bool) : Bool :=
-  if r'.isEmpty then !decide (decodeNat Bud < decodeNat (afterFrame (afterFrame (afterFrame r))))
-  else !decide (decodeNat (firstFrame (afterFrame (afterFrame r'))) <
-    decodeNat (afterFrame (afterFrame (afterFrame r))))
+  if r'.isEmpty then
+    !decide (decodeNat Bud < decodeNat (afterFrame (afterFrame (afterFrame (afterFrame r)))))
+  else !decide (decodeNat (firstFrame (afterFrame (afterFrame (afterFrame r')))) <
+    decodeNat (afterFrame (afterFrame (afterFrame (afterFrame r)))))
 
 /-- The check on a raw instance `x` and a raw certificate `w`. -/
 private def checkRaw (x w : List Bool) : Bool :=
@@ -509,9 +413,7 @@ private def checkRaw (x w : List Bool) : Bool :=
     allF altsOkRaw [] (firstFrame (afterFrame (afterFrame x))) &&
     all2 recOkRaw (firstFrame (afterFrame (afterFrame (afterFrame x))))
       (firstFrame (afterFrame (afterFrame x))) w &&
-    allF arcOkRaw
-      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame (afterFrame x))) ++ w))
-      (firstFrame (afterFrame x)) &&
+    allF arcOkRaw (delimit (firstFrame x) ++ w) (firstFrame (afterFrame x)) &&
     (w.isEmpty || all2 recStepRaw (afterFrame (afterFrame (afterFrame (afterFrame x)))) w
       (afterFrame w ++ delimit []))
 
@@ -563,32 +465,24 @@ private theorem alt_fields {l : List Bool} {L : List (ℕ × ℕ)} (h : bitDecod
   · rw [frameAt_of_le h (by omega), List.getD_eq_default _ _ (by omega)]
     exact ⟨rfl, rfl⟩
 
--- The alternative and the start time of the record at an index of a decoded certificate.
+-- The start time and the finish time of the record at an index of a decoded certificate.
 private theorem rec_fields {w : List Bool} {T : Certificate} (h : bitDecode w = some T)
     (u : List Bool) :
-    decodeNat (firstFrame (frameAt u w)) = (T.getD (decodeNat u) (0, 0, 0, 0)).1 ∧
-      decodeNat (firstFrame (afterFrame (frameAt u w))) =
-        (T.getD (decodeNat u) (0, 0, 0, 0)).2.1 := by
+    decodeNat (firstFrame (afterFrame (frameAt u w))) =
+        (T.getD (decodeNat u) (0, 0, 0, 0, 0)).2.1 ∧
+      decodeNat (firstFrame (afterFrame (afterFrame (frameAt u w)))) =
+        (T.getD (decodeNat u) (0, 0, 0, 0, 0)).2.2.1 := by
   by_cases hu : decodeNat u < T.length
   · have hp := frameAt_decode h hu
     rw [List.getD_eq_getElem _ _ hu]
     generalize T[decodeNat u] = r at hp ⊢
-    obtain ⟨j, S, A, B⟩ := r
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    obtain ⟨h₃, -⟩ := decode_pair_fields h₂
-    exact ⟨Option.some.inj h₁, Option.some.inj h₃⟩
+    obtain ⟨j, S, F, A, B⟩ := r
+    obtain ⟨-, h₁⟩ := decode_pair_fields hp
+    obtain ⟨h₂, h₃⟩ := decode_pair_fields h₁
+    obtain ⟨h₄, -⟩ := decode_pair_fields h₃
+    exact ⟨Option.some.inj h₂, Option.some.inj h₄⟩
   · rw [frameAt_of_le h (by omega), List.getD_eq_default _ _ (by omega)]
     exact ⟨rfl, rfl⟩
-
--- The alternatives of the activity at an index of a decoded list of alternative lists.
-private theorem alts_frameAt {A : List Bool} {alts : List (List (ℕ × ℕ))}
-    (h : bitDecode A = some alts) (u : List Bool) :
-    bitDecode (α := List (ℕ × ℕ)) (frameAt u A) = some (alts.getD (decodeNat u) []) := by
-  by_cases hu : decodeNat u < alts.length
-  · rw [List.getD_eq_getElem _ _ hu]
-    exact frameAt_decode h hu
-  · rw [frameAt_of_le h (by omega), List.getD_eq_default _ _ (by omega)]
-    rfl
 
 private theorem altsOkRaw_eq (c : List Bool) {l : List Bool} {L : List (ℕ × ℕ)}
     (hl : bitDecode l = some L) : altsOkRaw c l = nextAll altStep L := by
@@ -604,49 +498,47 @@ private theorem altsOkRaw_eq (c : List Bool) {l : List Bool} {L : List (ℕ × �
 private theorem recOkRaw_eq (D : List Bool) {l r : List Bool} {L : List (ℕ × ℕ)} {R : Rec}
     (hl : bitDecode l = some L) (hr : bitDecode r = some R) :
     recOkRaw D l r = recOk (decodeNat D) L R := by
-  obtain ⟨j, S, A, B⟩ := R
+  obtain ⟨j, S, F, A, B⟩ := R
   obtain ⟨hj, hr₁⟩ := decode_pair_fields hr
   obtain ⟨hS, hr₂⟩ := decode_pair_fields hr₁
-  obtain ⟨hA, hB⟩ := decode_pair_fields hr₂
-  have ej := Option.some.inj hj
+  obtain ⟨hF, hr₃⟩ := decode_pair_fields hr₂
+  obtain ⟨hA, hB⟩ := decode_pair_fields hr₃
   obtain ⟨et, ec⟩ := alt_fields hl (firstFrame r)
-  simp only [recOkRaw, recOk, frameLt_decode hl, et, ec, ej, Option.some.inj hS,
-    Option.some.inj hA, Option.some.inj hB]
+  simp only [recOkRaw, recOk, frameLt_decode hl, addEq_eq, et, ec, Option.some.inj hj,
+    Option.some.inj hS, Option.some.inj hF, Option.some.inj hA, Option.some.inj hB, ← decide_not,
+    not_lt]
 
-private theorem arcOkRaw_eq (N : List Bool) {A w a : List Bool} {alts : List (List (ℕ × ℕ))}
-    {T : Certificate} {arc : ℕ × ℕ} (hA : bitDecode A = some alts) (hw : bitDecode w = some T)
-    (ha : bitDecode a = some arc) :
-    arcOkRaw (delimit N ++ (delimit A ++ w)) a = arcOk (decodeNat N) alts T arc := by
+private theorem arcOkRaw_eq (N : List Bool) {w a : List Bool} {T : Certificate} {arc : ℕ × ℕ}
+    (hw : bitDecode w = some T) (ha : bitDecode a = some arc) :
+    arcOkRaw (delimit N ++ w) a = arcOk (decodeNat N) T arc := by
   obtain ⟨u, v⟩ := arc
   obtain ⟨hu, hv⟩ := decode_pair_fields ha
   have eu := Option.some.inj hu
   have ev := Option.some.inj hv
-  obtain ⟨eju, eSu⟩ := rec_fields hw (firstFrame a)
-  obtain ⟨-, eSv⟩ := rec_fields hw (afterFrame a)
-  obtain ⟨et, -⟩ := alt_fields (alts_frameAt hA (firstFrame a))
-    (firstFrame (frameAt (firstFrame a) w))
-  simp only [arcOkRaw, arcOk, firstFrame_delimit, afterFrame_delimit, et, eju, eSu, eSv, eu, ev]
+  obtain ⟨-, eFu⟩ := rec_fields hw (firstFrame a)
+  obtain ⟨eSv, -⟩ := rec_fields hw (afterFrame a)
+  simp only [arcOkRaw, arcOk, firstFrame_delimit, afterFrame_delimit, eFu, eSv, eu, ev,
+    ← decide_not, not_lt]
 
 private theorem recStepRaw_eq {Bud r : List Bool} {R : Rec} (hr : bitDecode r = some R) :
     (∀ r' R', bitDecode (α := Rec) r' = some R' →
       recStepRaw Bud r r' = recStep (decodeNat Bud) R (some R')) ∧
       recStepRaw Bud r [] = recStep (decodeNat Bud) R none := by
-  obtain ⟨j, S, A, B⟩ := R
+  obtain ⟨j, S, F, A, B⟩ := R
   obtain ⟨-, hr₁⟩ := decode_pair_fields hr
   obtain ⟨-, hr₂⟩ := decode_pair_fields hr₁
-  obtain ⟨-, hB⟩ := decode_pair_fields hr₂
+  obtain ⟨-, hr₃⟩ := decode_pair_fields hr₂
+  obtain ⟨-, hB⟩ := decode_pair_fields hr₃
   refine ⟨fun r' R' hr' => ?_, ?_⟩
-  · obtain ⟨j', S', A', B'⟩ := R'
+  · obtain ⟨j', S', F', A', B'⟩ := R'
     obtain ⟨-, hr₁'⟩ := decode_pair_fields hr'
     obtain ⟨-, hr₂'⟩ := decode_pair_fields hr₁'
-    obtain ⟨hA', -⟩ := decode_pair_fields hr₂'
+    obtain ⟨-, hr₃'⟩ := decode_pair_fields hr₂'
+    obtain ⟨hA', -⟩ := decode_pair_fields hr₃'
     simp only [recStepRaw, recStep, isEmpty_of_decode_pair hr', Bool.false_eq_true, ite_false,
-      Option.some.inj hB, Option.some.inj hA']
-    rw [Bool.eq_iff_iff]
-    simp
-  · simp only [recStepRaw, recStep, List.isEmpty_nil, ite_true, Option.some.inj hB]
-    rw [Bool.eq_iff_iff]
-    simp
+      Option.some.inj hB, Option.some.inj hA', ← decide_not, not_lt]
+  · simp only [recStepRaw, recStep, List.isEmpty_nil, ite_true, Option.some.inj hB, ← decide_not,
+      not_lt]
 
 /-- On a decoded instance and certificate, the raw check is the check. -/
 private theorem checkRaw_eq {x w : List Bool} {i : DiscreteTimeCostTradeoffInstance}
@@ -660,7 +552,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : DiscreteTimeCostTradeoffInsta
   simp only [checkRaw, check]
   rw [frameCountEq_decode hAlts, allF_decode hAlts (fun l L hl => altsOkRaw_eq [] hl),
     all2_decode hAlts hw (fun l r L R hl hr => recOkRaw_eq _ hl hr),
-    allF_decode hArcs (fun a arc ha => arcOkRaw_eq _ hAlts hw ha),
+    allF_decode hArcs (fun a arc ha => arcOkRaw_eq _ hw ha),
     all2_next_decode hw (fun r r' R R' hr hr' => (recStepRaw_eq hr).1 r' R' hr')
       (fun r R hr => (recStepRaw_eq hr).2),
     isEmpty_of_decode_list hw, Option.some.inj hN, Option.some.inj hD, Option.some.inj hB]
@@ -695,32 +587,34 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
       (polyNatLt (hx.comp hF) (hy.comp hF)) (polyNatLt (hy.comp hA) (hx.comp hA)))
   have hAltsOk : IsPolyTime fun s => altsOkRaw (firstFrame s) (afterFrame s) :=
     polyAll2 hAltStep (polyConst []) hA (polyAppend (hA.comp hA) (polyConst (delimit [])))
-  -- The fields of a record `r = delimit j ++ delimit S ++ delimit A ++ B`.
+  -- The fields of a record `r = delimit j ++ delimit S ++ delimit F ++ delimit A ++ B`.
   have hJ := hy.comp hF
   have hS := hy.comp (hA.comp hF)
-  have hAr := hy.comp ((hA.comp hA).comp hF)
-  have hBr := hy.comp ((hA.comp hA).comp hA)
+  have hFin := hy.comp ((hA.comp hA).comp hF)
+  have hAr := hy.comp (((hA.comp hA).comp hA).comp hF)
+  have hBr := hy.comp (((hA.comp hA).comp hA).comp hA)
   have halt := polyFrameAt hJ hx
   have hRecOk : IsPolyTime fun s => recOkRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
-    combine Bool.and (combine Bool.and (polyFrameLt hJ hx) (polyAddLe hS (halt.comp hF) hc))
-      (polyAddLe hAr (halt.comp hA) hBr)
-  -- On `delimit (delimit N ++ delimit L ++ w) ++ delimit u ++ v`.
+    combine Bool.and (combine Bool.and (combine Bool.and (polyFrameLt hJ hx)
+      (polyAddEq hS (halt.comp hF) hFin)) (polyNotB (polyNatLt hc hFin)))
+      (polyAddEq hAr (halt.comp hA) hBr)
+  -- On `delimit (delimit N ++ w) ++ delimit u ++ v`.
   have hN := hF.comp hF
-  have hL := (hF.comp hA).comp hF
-  have hw := (hF.comp hA).comp hA
+  have hw := (hF.comp hA)
   have hu := hA.comp hF
   have hv := hA.comp hA
   have hru := polyFrameAt hu hw
   have hrv := polyFrameAt hv hw
   have hArcOk : IsPolyTime fun s => arcOkRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and (combine Bool.and (polyNatLt hu hv) (polyNatLt hv hN))
-      (polyAddLe (hru.comp (hA.comp hF)) ((polyFrameAt (hru.comp hF) (polyFrameAt hu hL)).comp hF)
-        (hrv.comp (hA.comp hF)))
+      (polyNotB (polyNatLt (hrv.comp (hA.comp hF)) (hru.comp ((hA.comp hA).comp hF))))
   have hRecStep : IsPolyTime fun s => recStepRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
-    polyIteB (hy.comp polyIsEmpty) (polyNotB (polyNatLt hc (hx.comp ((hA.comp hA).comp hA))))
-      (polyNotB (polyNatLt (hy.comp ((hA.comp hA).comp hF)) (hx.comp ((hA.comp hA).comp hA))))
+    polyIteB (hy.comp polyIsEmpty)
+      (polyNotB (polyNatLt hc (hx.comp (((hA.comp hA).comp hA).comp hA))))
+      (polyNotB (polyNatLt (hy.comp (((hA.comp hA).comp hA).comp hF))
+        (hx.comp (((hA.comp hA).comp hA).comp hA))))
   have hXN := hX.comp hF
   have hXArcs := hX.comp (hA.comp hF)
   have hXAlts := hX.comp ((hA.comp hA).comp hF)
@@ -729,7 +623,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have h₁ := polyFrameCountEq hXN hXAlts
   have h₂ := polyAllF hAltsOk (polyConst []) hXAlts
   have h₃ := polyAll2 hRecOk hXD hXAlts hW
-  have h₄ := polyAllF hArcOk (polyPack hXN (polyPack hXAlts hW)) hXArcs
+  have h₄ := polyAllF hArcOk (polyPack hXN hW) hXArcs
   have h₅ := combine Bool.or (hW.comp polyIsEmpty)
     (polyAll2 hRecStep hXB hW (polyAppend (hW.comp hA) (polyConst (delimit []))))
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and h₁ h₂) h₃) h₄) h₅
@@ -744,8 +638,8 @@ private theorem polyVerify : IsPolyTime verify := by
     polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list hpair)
       (polyDecodable_prod (polyDecodable_list (polyDecodable_list hpair)) hpair))
   have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat hpair))
+    polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod polyDecodable_nat hpair)))
   have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
   refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
   obtain ⟨x, w⟩ := q
@@ -767,14 +661,14 @@ private theorem length_encode_certificate_le (T : Certificate) (B : ℕ)
     omega
 
 /-- **The certificate is short.** On an encoding `x` of a well-formed instance, the certificate of
-a realization and start times that meet the due date and the budget is at most `20 (|x| + 1)²`
+a realization and start times that meet the due date and the budget is at most `25 (|x| + 1)²`
 bits long. -/
 private theorem length_certificateOf_le {x : List Bool} {i : DiscreteTimeCostTradeoffInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) {σ : ℕ → ℕ}
     (hσ : ∀ v < i.1, σ v < (alternatives i v).length) {S : ℕ → ℕ}
     (hd : ∀ v < i.1, S v + time i σ v ≤ i.2.2.2.1)
     (hb : ∑ v ∈ Finset.range i.1, cost i σ v ≤ i.2.2.2.2) :
-    (bitEncode (certificateOf i σ S)).length ≤ 20 * (x.length + 1) ^ 2 := by
+    (bitEncode (certificateOf i σ S)).length ≤ 25 * (x.length + 1) ^ 2 := by
   obtain ⟨n, arcs, alts, d, b⟩ := i
   obtain ⟨Np, r₁, rfl, -, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
   obtain ⟨Ap, r₂, rfl, -, hr₂⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
@@ -783,8 +677,7 @@ private theorem length_certificateOf_le {x : List Bool} {i : DiscreteTimeCostTra
   obtain ⟨-, hlen, -⟩ := hw
   dsimp only at hσ hd hb hlen
   have hsize (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-    rw [← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+    rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
     exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
   have hsd : d.size ≤ Dp.length + 1 := Option.some.inj hDp ▸ hsize Dp
   have hsb : b.size ≤ Bp.length + 1 := Option.some.inj hBp ▸ hsize Bp
@@ -804,21 +697,23 @@ private theorem length_certificateOf_le {x : List Bool} {i : DiscreteTimeCostTra
   set X := 2 * Np.length + 1 + (2 * Ap.length + 1 + (2 * Lp.length + 1 + (2 * Dp.length + 1 +
     Bp.length))) with hX
   have hrec : ∀ r ∈ certificateOf (n, arcs, alts, d, b) σ S,
-      (bitEncode r).length ≤ 8 * (X + 1) := by
+      (bitEncode r).length ≤ 12 * (X + 1) := by
     intro r hr
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hr
     have hk' : k < n := by rw [length_certificateOf] at hk; exact hk
-    rw [← List.getD_eq_getElem _ (0, 0, 0, 0) hk, getD_certificateOf _ σ S hk']
+    rw [← List.getD_eq_getElem _ (0, 0, 0, 0, 0) hk, getD_certificateOf _ σ S hk']
     have hj : (σ k).size ≤ Lp.length :=
       Nat.size_le.mpr (((hσ k hk').trans_le (hm k hk')).trans Nat.lt_two_pow_self)
     have hs : (S k).size ≤ d.size := Nat.size_le_size (by have := hd k hk'; omega)
+    have hf : (S k + time (n, arcs, alts, d, b) σ k).size ≤ d.size := Nat.size_le_size (hd k hk')
     have ha : (∑ u ∈ Finset.range k, cost (n, arcs, alts, d, b) σ u).size ≤ b.size :=
       Nat.size_le_size (hpart k hk'.le)
     have hb' : (∑ u ∈ Finset.range (k + 1), cost (n, arcs, alts, d, b) σ u).size ≤ b.size :=
       Nat.size_le_size (hpart (k + 1) hk')
     change (delimit (bitEncode (σ k)) ++ (delimit (bitEncode (S k)) ++
-      (delimit (bitEncode (∑ u ∈ Finset.range k, cost (n, arcs, alts, d, b) σ u)) ++
-        bitEncode (∑ u ∈ Finset.range (k + 1), cost (n, arcs, alts, d, b) σ u)))).length ≤ _
+      (delimit (bitEncode (S k + time (n, arcs, alts, d, b) σ k)) ++
+        (delimit (bitEncode (∑ u ∈ Finset.range k, cost (n, arcs, alts, d, b) σ u)) ++
+          bitEncode (∑ u ∈ Finset.range (k + 1), cost (n, arcs, alts, d, b) σ u))))).length ≤ _
     simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
     omega
   have h := length_encode_certificate_le _ _ hrec
@@ -827,15 +722,15 @@ private theorem length_certificateOf_le {x : List Bool} {i : DiscreteTimeCostTra
   rw [← hX]
   have hnX : n ≤ X := by omega
   calc (bitEncode (certificateOf (n, arcs, alts, d, b) σ S)).length ≤ _ := h
-    _ ≤ X * (2 * (8 * (X + 1)) + 1) := Nat.mul_le_mul hnX le_rfl
-    _ ≤ 20 * (X + 1) ^ 2 := by nlinarith
+    _ ≤ X * (2 * (12 * (X + 1)) + 1) := Nat.mul_le_mul hnX le_rfl
+    _ ≤ 25 * (X + 1) ^ 2 := by nlinarith
 
 /-- **DISCRETE TIME-COST TRADEOFF belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem discreteTimeCostTradeoff_mem_NP :
     discreteTimeCostTradeoffDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  refine ⟨Polynomial.C 25 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := DiscreteTimeCostTradeoffInstance) x with
   | none =>
     simp [discreteTimeCostTradeoffDec, hx, verify_of_decode_none_left hx]
