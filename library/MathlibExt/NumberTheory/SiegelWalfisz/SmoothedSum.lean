@@ -32,11 +32,6 @@ by $(1 + |t|)^{1/2}$, leaving the integrable weight $(1 + |t|)^{-3/2}$.
 ## Main results
 
 * `exists_norm_sum_mul_log_le`.
-
-## References
-
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapter 17.
 -/
 
 @[expose] public section
@@ -136,9 +131,8 @@ Then for every $x > 1$,
 $$\Bigl|\sum_{1 \le n \le x} a_n \log\frac{x}{n}\Bigr| \le
 C x^\sigma M \frac{\log(3Q)^K}{(\log x)^k}.$$
 
-Source: Perron's formula with the kernel $1/s^2$ followed by $k$ integrations by parts along the
-line $\operatorname{Re} s = \sigma$; compare H. Davenport, *Multiplicative Number Theory*, 3rd ed.,
-Chapter 17. -/
+Source: derived here, from Perron's formula with the kernel $1/s^2$ (`sum_mul_log_eq_integral`)
+followed by $k$ integrations by parts along the line $\operatorname{Re} s = \sigma$. -/
 theorem exists_norm_sum_mul_log_le (k : ℕ) {K : ℝ} (hK : 0 ≤ K) : ∃ C : ℝ, 0 < C ∧
     ∀ (a : ℕ → ℂ) (σ Q M x : ℝ), 1 < σ → σ ≤ 2 → 1 ≤ Q → 1 < x →
       (∀ s : ℂ, 1 < s.re → LSeriesSummable a s) →

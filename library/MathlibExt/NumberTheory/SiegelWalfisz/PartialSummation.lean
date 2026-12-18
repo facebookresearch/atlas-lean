@@ -38,11 +38,6 @@ through an explicit antiderivative.
 ## Main results
 
 * `exists_norm_iteratedDeriv_LFunction_le`: the derivative bounds described above.
-
-## References
-
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapter 16.
 -/
 
 @[expose] public section
@@ -635,8 +630,7 @@ modulo $q$,
 $$\Bigl|L^{(j)}(s, \chi_0) - \frac{\varphi(q)}{q} \frac{(-1)^j j!}{(s-1)^{j+1}}\Bigr|
 \le C \log\bigl(q(|\operatorname{Im} s| + 3)\bigr)^{j+1}.$$
 
-Source: partial summation, as in H. Davenport, *Multiplicative Number Theory*, 3rd ed.,
-Chapter 16. -/
+Source: derived here, by partial summation. -/
 theorem exists_norm_iteratedDeriv_LFunction_le (j : ℕ) : ∃ C : ℝ, 0 < C ∧
     ∀ (q : ℕ) [NeZero q] (s : ℂ), 1 < s.re → s.re ≤ 2 →
       (∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →

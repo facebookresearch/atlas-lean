@@ -26,22 +26,24 @@ import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 /-!
 # Siegel's theorem
 
-We prove Siegel's theorem: for every `ε > 0` there is an (ineffective) constant `c > 0` with
-`c * q ^ (-ε) ≤ ‖L(1, χ)‖` for every non-principal real Dirichlet character `χ` modulo `q`.
+We prove Siegel's theorem: for every `ε > 0` there is a constant `c > 0` with
+`c * q ^ (-ε) ≤ ‖L(1, χ)‖` for every non-principal Dirichlet character `χ` modulo `q ≥ 1` with
+`χ ^ 2 = 1`. The proof does not compute `c`.
 
-The proof follows Goldfeld. For real characters `χ₁, χ₂` with non-principal product `ψ`, let
-`F = ζ L(·, χ₁) L(·, χ₂) L(·, ψ)` and `λ = L(1, χ₁) L(1, χ₂) L(1, ψ)`.
+The proof follows the method of Goldfeld's note (cited below); the details, the constants and
+the auxiliary characters are derived here. For real characters `χ₁, χ₂` with non-principal
+product `ψ`, let `F = ζ L(·, χ₁) L(·, χ₂) L(·, ψ)` and `λ = L(1, χ₁) L(1, χ₂) L(1, ψ)`.
 
 * For `Re s > 1`, `F = exp P` where `P` is an `L`-series with nonnegative coefficients
   (built from the Euler-product identities in Mathlib), so the Taylor coefficients of `F` at `2`
   alternate in sign, and `F(2) ≥ 1`.
 * `G = F - λ / (s - 1)` extends to an entire function, bounded polynomially in the moduli on the
   circle `|s - 2| = 3/2`; the Cauchy estimates control its Taylor coefficients.
-* Summing the Taylor series of `G` at a real `σ ∈ [7/8, 1)` gives Goldfeld's lemma
-  `Re F(σ) ≥ 1/2 - C λ (q₁ q₂) ^ (8 (1 - σ)) / (1 - σ)`.
+* Summing the Taylor series of `G` at a real `σ ∈ [7/8, 1)` gives the key lower bound of the
+  method, in the form `Re F(σ) ≥ 1/2 - C λ (q₁ q₂) ^ (8 (1 - σ)) / (1 - σ)` (`goldfeld`).
 
 Siegel's theorem then follows by distinguishing whether some real character has a real zero
-close to `1` (Goldfeld's lemma at that zero), or none has (Goldfeld's lemma at `1 - δ`, where
+close to `1` (the lower bound at that zero), or none has (the lower bound at `1 - δ`, where
 `F < 0` since `ζ < 0` and the three `L`-values are positive). Two fixed characters modulo `4`
 and `8` handle characters whose product with the auxiliary character is principal.
 
@@ -51,10 +53,9 @@ and `8` handle characters whose product with the auxiliary character is principa
 
 ## References
 
-* D. M. Goldfeld, *A simple proof of Siegel's theorem*, Proc. Nat. Acad. Sci. USA 71 (1974), 1055.
-* H. Iwaniec, E. Kowalski, *Analytic Number Theory*, AMS Colloquium Publications 53 (2004),
-  Theorem 5.28.
-* H. L. Montgomery, R. C. Vaughan, *Multiplicative Number Theory I*, Cambridge (2007), §11.2.
+* [C. L. Siegel, *Über die Classenzahl quadratischer Zahlkörper*][siegel1935classenzahl]
+* [D. M. Goldfeld, *A simple proof of Siegel's theorem*][goldfeld1974siegel]
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 21)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -819,12 +820,15 @@ private lemma Fg_eq_zero_of_left {qa q N : ℕ} [NeZero qa] [NeZero q] [NeZero N
   rcases h with h | h <;> simp [Fg, h]
 
 /-- **Siegel's theorem.** For every $\varepsilon > 0$ there is $c > 0$ such that
-$|L(1, \chi)| \ge c q^{-\varepsilon}$ for every non-principal Dirichlet character $\chi$ modulo $q$
-with $\chi^2 = 1$. The constant is ineffective.
+$|L(1, \chi)| \ge c q^{-\varepsilon}$ for every non-principal Dirichlet character $\chi$ modulo
+$q \ge 1$ with $\chi^2 = 1$.
 
-Sources: C. L. Siegel, *Über die Classenzahl quadratischer Zahlkörper*, Acta Arith. 1 (1935),
-83-86; D. M. Goldfeld, *A simple proof of Siegel's theorem*, Proc. Nat. Acad. Sci. USA 71 (1974),
-1055. -/
+Sources: [C. L. Siegel, *Über die Classenzahl quadratischer Zahlkörper*][siegel1935classenzahl];
+[D. M. Goldfeld, *A simple proof of Siegel's theorem*][goldfeld1974siegel];
+[H. Davenport, *Multiplicative Number Theory* (Chapter 21)][davenport1980multiplicative]. The proof
+here follows Goldfeld's method; the formulation here, for every non-principal character with
+$\chi^2 = 1$, and the details of the proof are derived here. The proof distinguishes cases by
+whether an exceptional real zero exists, so it gives no computable $c$. -/
 theorem siegel {ε : ℝ} (hε : 0 < ε) : ∃ c : ℝ, 0 < c ∧
     ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 → χ ^ 2 = 1 →
       c * (q : ℝ) ^ (-ε) ≤ ‖LFunction χ 1‖ := by

@@ -33,8 +33,7 @@ theorem), we bound every derivative of this Dirichlet series on `1 < Re s ≤ 2`
 
 ## References
 
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapters 14, 16 and 21.
+* [H. Davenport, *Multiplicative Number Theory* (Chapters 14 and 21)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -69,11 +68,14 @@ private lemma one_le_log_mul {q : ℕ} [NeZero q] (t : ℝ) :
 
 /-- **Derivatives of $-L'/L(s, \chi)$ right of `Re s = 1`.** For every $\varepsilon > 0$ and
 $k \ge 0$ there are $C > 0$ and $K$ such that for every non-principal Dirichlet character $\chi$
-modulo $q$ and every $s$ with $1 < \operatorname{Re} s \le 2$, the Dirichlet series
+modulo $q \ge 1$ and every $s$ with $1 < \operatorname{Re} s \le 2$, the Dirichlet series
 $F(s) = \sum_n \chi(n) \Lambda(n) n^{-s}$ satisfies
 $|F^{(k)}(s)| \le C q^{\varepsilon} \log\bigl(q(|\operatorname{Im} s| + 3)\bigr)^K$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapters 14 and 21. -/
+Source: derived here, from `exists_norm_iteratedDeriv_logDeriv_le`,
+`exists_norm_iteratedDeriv_LFunction_le` and `exists_le_norm_LFunction`, the last of which rests
+on Siegel's theorem
+([H. Davenport, *Multiplicative Number Theory* (Chapter 21)][davenport1980multiplicative]). -/
 theorem exists_norm_iteratedDeriv_LSeries_twist_vonMangoldt_le {ε : ℝ} (hε : 0 < ε) (k : ℕ) :
     ∃ C K : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 →
       ∀ s : ℂ, 1 < s.re → s.re ≤ 2 →

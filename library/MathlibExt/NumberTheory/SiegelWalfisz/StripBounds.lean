@@ -46,13 +46,8 @@ formula to `Re s > 0`. Similarly `ζ(s) = s/(s-1) - s ∫_1^∞ {u} u^{-s-1} du`
 
 ## References
 
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapters 14 and 16.
-* T. M. Apostol, *Introduction to Analytic Number Theory*, Springer, 1976, Chapter 11.
-* E. C. Titchmarsh, *The Theory of the Riemann Zeta-Function*, 2nd ed., Oxford University Press,
-  1986, Chapter II.
-* H. L. Montgomery and R. C. Vaughan, *Multiplicative Number Theory I. Classical Theory*,
-  Cambridge Studies in Advanced Mathematics 97, Cambridge University Press, 2007, Section 1.3.
+* [T. M. Apostol, *Introduction to Analytic Number Theory* (Chapter 11)][apostol1976introduction]
+* [E. C. Titchmarsh, *The Theory of the Riemann Zeta-Function*][titchmarsh1986zeta]
 -/
 
 @[expose] public section
@@ -186,10 +181,10 @@ private lemma norm_cpow_neg_add_one {t : ℝ} (ht : 0 < t) (s : ℂ) :
   rw [norm_cpow_eq_rpow_re_of_pos ht]; simp
 
 /-- **Polynomial bound for non-principal `L`-functions in `Re s ≥ 1/2`.** There is $C > 0$ such that
-$|L(s, \chi)| \le C q (|s| + 1)$ for every non-principal Dirichlet character $\chi$ modulo $q$ and
-every $s$ with $\operatorname{Re} s \ge 1/2$.
+$|L(s, \chi)| \le C q (|s| + 1)$ for every non-principal Dirichlet character $\chi$ modulo
+$q \ge 1$ and every $s$ with $\operatorname{Re} s \ge 1/2$.
 
-Source: partial summation, H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 16. -/
+Source: derived here, by partial summation. -/
 theorem exists_norm_LFunction_le_of_half_le_re : ∃ C : ℝ, 0 < C ∧
     ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ s : ℂ, 1 / 2 ≤ s.re →
       ‖LFunction χ s‖ ≤ C * q * (‖s‖ + 1) := by
@@ -214,9 +209,9 @@ theorem exists_norm_LFunction_le_of_half_le_re : ∃ C : ℝ, 0 < C ∧
     mul_le_mul_of_nonneg_left h2 (norm_nonneg s)]
 
 /-- **Upper bound for `L(1, χ)`.** There is $C > 0$ such that $|L(1, \chi)| \le C \log(q + 2)$
-for every non-principal Dirichlet character $\chi$ modulo $q$.
+for every non-principal Dirichlet character $\chi$ modulo $q \ge 1$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 14. -/
+Source: derived here, by partial summation. -/
 theorem exists_norm_LFunction_one_le : ∃ C : ℝ, 0 < C ∧
     ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 →
       ‖LFunction χ 1‖ ≤ C * Real.log ((q : ℝ) + 2) := by
@@ -279,7 +274,7 @@ private lemma ofReal_re_eq_of_sq_eq_one {q : ℕ} {χ : DirichletCharacter ℂ q
 /-- **Real characters have real `L`-values on the positive axis.** If $\chi$ is a non-principal
 Dirichlet character with $\chi^2 = 1$ and $\sigma > 0$ is real, then $L(\sigma, \chi)$ is real.
 
-Source: partial summation, H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 14. -/
+Source: derived here, by partial summation and the identity theorem. -/
 theorem LFunction_ofReal_im_eq_zero {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ ^ 2 = 1) (hχ1 : χ ≠ 1) {σ : ℝ} (hσ : 0 < σ) : (LFunction χ σ).im = 0 := by
   rw [LFunction_eq_integral hχ1 (by simpa using hσ)]
@@ -357,8 +352,9 @@ private lemma riemannZeta₁_eq_integral {s : ℂ} (hs : 0 < s.re) :
 /-- **The Riemann zeta function is negative on `(0, 1)`.** For real $0 < \sigma < 1$,
 $\operatorname{Re} \zeta(\sigma) < 0$.
 
-Source: E. C. Titchmarsh, *The Theory of the Riemann Zeta-Function*, 2nd ed., Oxford University
-Press, 1986, Chapter II. -/
+Source: derived here, from
+$\zeta(s) = s/(s-1) - s\int_1^\infty \{u\} u^{-s-1}\,du$ for $\operatorname{Re} s > 0$, $s \ne 1$
+([E. C. Titchmarsh, *The Theory of the Riemann Zeta-Function*][titchmarsh1986zeta]). -/
 theorem riemannZeta_ofReal_re_neg {σ : ℝ} (h0 : 0 < σ) (h1 : σ < 1) :
     (riemannZeta σ).re < 0 := by
   have hne : (σ : ℂ) ≠ 1 := by exact_mod_cast h1.ne
@@ -383,8 +379,8 @@ theorem riemannZeta_ofReal_re_neg {σ : ℝ} (h0 : 0 < σ) (h1 : σ < 1) :
 /-- **Real characters have positive `L`-values right of `1`.** If $\chi$ is a Dirichlet character
 with $\chi^2 = 1$ and $\sigma > 1$, then $\operatorname{Re} L(\sigma, \chi) > 0$.
 
-Source: the Euler product, T. M. Apostol, *Introduction to Analytic Number Theory*, Springer,
-1976, Chapter 11. -/
+Source: derived here, from the Euler product; see
+[T. M. Apostol, *Introduction to Analytic Number Theory* (Chapter 11)][apostol1976introduction]. -/
 theorem LFunction_ofReal_re_pos {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ ^ 2 = 1) {σ : ℝ} (hσ : 1 < σ) : 0 < (LFunction χ σ).re := by
   have hs : 1 < (σ : ℂ).re := by simpa using hσ
