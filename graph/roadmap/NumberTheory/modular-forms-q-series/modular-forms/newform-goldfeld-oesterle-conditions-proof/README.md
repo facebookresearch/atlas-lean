@@ -2,7 +2,8 @@
 
 The properties of weight-two newforms that Oesterlé recalls in §2 of his Bourbaki exposé 631 and from
 which he deduces that
-[newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions](../newform-goldfeld-oesterle-conditions.md).
+[newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions](../newform-goldfeld-oesterle-conditions.md),
+and his §4.2 case of a discriminant whose square has a squarefree gcd with the level.
 
 - [Hecke eigenvalues and Fricke sign of a weight-two newform](weight-two-newform-euler-product-and-sign.md)
 - [Proof of the Hecke eigenvalues and Fricke sign of a weight-two newform](weight-two-newform-euler-product-and-sign-proof/README.md)
@@ -13,3 +14,4 @@ which he deduces that
 - [Euler factors of $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$](g-euler-factors.md)
 - [Completed product for Goldfeld's condition (C3) from a weight-two newform](completed-product-condition-c3.md)
 - [Goldfeld's condition (C4) for $L(f, s) L(f \otimes \lambda, s)$](condition-c4-for-newform.md)
+- [Newforms satisfy Goldfeld's conditions when the level and the squared discriminant have a squarefree gcd](newform-goldfeld-oesterle-conditions-squarefree-gcd.md)
