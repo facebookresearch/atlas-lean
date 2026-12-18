@@ -347,24 +347,20 @@ theorem isMinOn_integral_abs_cdfQuantile_sub (hμ : Integrable id μ) {τ τ' : 
     intro hcont θ hθmin
     by_contra hne
     have hθ := isMinOn_univ_iff.1 hθmin θs
+    -- On an open interval `(l, u)` around `m`, `F⁻¹` is closer to `θs` than `θ` is.
+    obtain ⟨l, u, ⟨hl, hu⟩, hlu⟩ := mem_nhds_iff_exists_Ioo_subset.1
+      (hcont (Metric.ball_mem_nhds θs (abs_pos.2 (sub_ne_zero.2 hne))))
+    have hclose : ∀ ω ∈ Ioo l u, |cdfQuantile μ ω - θs| < |θ - θs| := fun ω hω => hlu hω
     rcases lt_or_gt_of_ne hne with hlt' | hgt
-    · obtain ⟨δ, hδ, hδ'⟩ := Metric.continuousAt_iff.1 hcont (θs - θ) (sub_pos.2 hlt')
-      refine absurd hθ (not_le.2 (hlt_of_lt θ hlt' ⟨max τ (m - δ / 2), le_max_left _ _,
-        max_lt (by linarith) (by linarith), fun ω hω => ?_⟩))
-      have hd : dist ω m < δ := by
-        rw [Real.dist_eq, abs_of_neg (by linarith [hω.2])]
-        linarith [le_max_right τ (m - δ / 2), hω.1]
-      have := hδ' hd
-      rw [Real.dist_eq] at this
+    · refine absurd hθ (not_le.2 (hlt_of_lt θ hlt' ⟨max τ l, le_max_left _ _,
+        max_lt (by linarith) hl, fun ω hω => ?_⟩))
+      have := hclose ω ⟨(le_max_right _ _).trans_lt hω.1, hω.2.trans hu⟩
+      rw [abs_of_neg (sub_neg.2 hlt')] at this
       linarith [neg_abs_le (cdfQuantile μ ω - θs)]
-    · obtain ⟨δ, hδ, hδ'⟩ := Metric.continuousAt_iff.1 hcont (θ - θs) (sub_pos.2 hgt)
-      refine absurd hθ (not_le.2 (hlt_of_gt θ hgt ⟨min τ' (m + δ / 2),
-        lt_min (by linarith) (by linarith), min_le_left _ _, fun ω hω => ?_⟩))
-      have hd : dist ω m < δ := by
-        rw [Real.dist_eq, abs_of_pos (by linarith [hω.1])]
-        linarith [min_le_right τ' (m + δ / 2), hω.2]
-      have := hδ' hd
-      rw [Real.dist_eq] at this
+    · refine absurd hθ (not_le.2 (hlt_of_gt θ hgt ⟨min τ' u,
+        lt_min (by linarith) hu, min_le_left _ _, fun ω hω => ?_⟩))
+      have := hclose ω ⟨hl.trans hω.1, hω.2.trans_le (min_le_right _ _)⟩
+      rw [abs_of_pos (sub_pos.2 hgt)] at this
       linarith [le_abs_self (cdfQuantile μ ω - θs)]
   · -- The set of minimizers when the cumulative distribution function is continuous.
     intro hF

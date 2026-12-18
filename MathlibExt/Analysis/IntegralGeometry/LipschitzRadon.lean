@@ -995,7 +995,7 @@ private lemma piece_flat {n : ℕ} {k : Fin 3} {m x : ℝ} (hx : x ∉ projectio
   have hev : ∀ᶠ y in 𝓝 x, y ∉ projectionWindow m n k := hopen.mem_nhds hx
   exact hev.mono (fun y hy => by rw [piece_section_zero hy, piece_section_zero hx])
 
-private lemma projectedCenter_gap (m : ℝ) (k : Fin 3) {i j : ℕ} (_hij : i < j) :
+private lemma projectedCenter_gap (m : ℝ) (k : Fin 3) {i j : ℕ} :
     |projVertex m k| * (centerSize j - centerSize i) ≤
       |projectedCenter m j k - projectedCenter m i k| := by
   rw [proj_center, proj_center]
@@ -1035,7 +1035,7 @@ private lemma window_separation (m : ℝ) (k : Fin 3) (hk : projVertex m k ≠ 0
       have h := abs_sub_le (projectedCenter m j k) t (projectedCenter m i k)
       rw [abs_sub_comm (projectedCenter m j k) t] at h
       linarith
-    have hg := projectedCenter_gap m k hij
+    have hg := projectedCenter_gap m k (i := i) (j := j)
     have hp : (2 : ℝ) ^ N ≤ 2 ^ i := pow_le_pow_right₀ (by norm_num) hi
     have hc := centerSize_gap hij
     have hN' := (div_lt_iff₀ hkpos).mp hN

@@ -200,6 +200,7 @@ private theorem crit_aux_joint_mutilate_intervene {α : Type*} {n : ℕ} [Nonemp
   simp only [hmem, ite_true, hext, hFerase]
   by_cases h : y (↑x) = v x <;> simp [h]
 
+omit [DecidableEq α] in
 /-- `Q[O ∖ {x}](v)` is the probability of the values of `v` on the observed nodes other than `x`
 after the intervention `do(x = v x)` (`BayesNet.intervene`): the Q-factor of the observed nodes
 other than `x` is the causal effect of `x` on them. -/
@@ -208,6 +209,7 @@ theorem qFactor_erase_eq_marginal_intervene (x : {i : Fin n // i ∉ L})
     b.qFactor L (univ.erase x) v =
       marginal (b.intervene (x : Fin n) (v x)).joint
         ↑((univ.erase x).map (Function.Embedding.subtype _)) (extendObs L v) := by
+  classical
   unfold qFactor
   have hcompl : ((univ.erase x)ᶜ).map (Function.Embedding.subtype _) = {((x : Fin n))} := by
     rw [crit_aux_compl_erase_univ]
@@ -218,6 +220,7 @@ theorem qFactor_erase_eq_marginal_intervene (x : {i : Fin n // i ∉ L})
     funext fun y => crit_aux_joint_mutilate_intervene b L x v y
   rw [hJ]
 
+omit [DecidableEq α] in
 /-- Under the graph condition, the effect of `x` on the other observed nodes factors without
 division: `Q[O ∖ {x}](v) = (Σ_x Q[S^x])(v) * Q[O ∖ S^x](v)`, where `S^x` is the c-component of
 `x` and the sum ranges over the values of `x` (Tian and Pearl 2002, eqs. (42) and (44)). No
@@ -291,6 +294,7 @@ theorem qFactor_erase_eq {x : {i : Fin n // i ∉ L}}
   rw [hsdiff2] at hancestral
   rw [hmul, ← hancestral]
 
+omit [DecidableEq α] in
 /-- `qFactor_erase_eq` with `Q[O ∖ S^x]` written as the product of the Q-factors of the other
 c-components (Tian and Pearl 2002, eq. (42)). -/
 theorem qFactor_erase_eq_prod {x : {i : Fin n // i ∉ L}}
@@ -360,6 +364,7 @@ theorem qFactor_erase_eq_prod {x : {i : Fin n // i ∉ L}}
     hdisj hcov hsep v
   rw [hN5, hprod]
 
+omit [DecidableEq α] in
 /-- Under the graph condition, `Q[O ∖ {x}](v) * Q[S^x](v) = (Σ_x Q[S^x])(v) * P(v)`: eq. (45)
 of Tian and Pearl (2002) without division, for every network. -/
 theorem qFactor_erase_mul_qFactor_cComponent {x : {i : Fin n // i ∉ L}}
@@ -367,6 +372,7 @@ theorem qFactor_erase_mul_qFactor_cComponent {x : {i : Fin n // i ∉ L}}
     b.qFactor L (univ.erase x) v * b.qFactor L ((b.latentProjection L).cComponentFinset x) v =
       marginal (b.qFactor L ((b.latentProjection L).cComponentFinset x))
           (↑({x} : Finset {i : Fin n // i ∉ L}))ᶜ v * b.observedLaw L v := by
+  classical
   have hS : (b.latentProjection L).cComponentFinset x ∈ (b.latentProjection L).cComponents :=
     ADMG.cComponentFinset_mem_cComponents (b.latentProjection L) x
   have hsep := cComponent_no_adj_compl b L hS
@@ -376,6 +382,7 @@ theorem qFactor_erase_mul_qFactor_cComponent {x : {i : Fin n // i ∉ L}}
   rw [herase, ← huniv, hmul]
   ring
 
+omit [DecidableEq α] in
 /-- Under the graph condition, at every `v` with `P(v) > 0`,
 `Q[O ∖ {x}](v) = P(v) / Q[S^x](v) * (Σ_x Q[S^x])(v)` (Tian and Pearl 2002, eq. (43)). -/
 theorem qFactor_erase_eq_div {x : {i : Fin n // i ∉ L}}
@@ -385,6 +392,7 @@ theorem qFactor_erase_eq_div {x : {i : Fin n // i ∉ L}}
       b.observedLaw L v / b.qFactor L ((b.latentProjection L).cComponentFinset x) v *
         marginal (b.qFactor L ((b.latentProjection L).cComponentFinset x))
           (↑({x} : Finset {i : Fin n // i ∉ L}))ᶜ v := by
+  classical
   have hQpos := qFactor_pos b L hv ((b.latentProjection L).cComponentFinset x)
   have hne : b.qFactor L ((b.latentProjection L).cComponentFinset x) v ≠ 0 :=
     ne_of_gt hQpos
@@ -397,6 +405,7 @@ theorem qFactor_erase_eq_div {x : {i : Fin n // i ∉ L}}
   rw [hdiv]
   ring
 
+omit [DecidableEq α] in
 /-- **The single-intervention criterion, formula form** (Tian and Pearl 2002, Theorem 3,
 sufficient direction, and eq. (43)): under the graph condition and a strictly positive observed
 law, the effect of `x` on the other observed nodes is `tianFormula` of the observed law, for
@@ -408,6 +417,7 @@ theorem qFactor_erase_eq_tianFormula {x : {i : Fin n // i ∉ L}}
     (hσ : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → σ u < σ w)
     (hpos : ∀ v, 0 < b.observedLaw L v) :
     b.qFactor L (univ.erase x) = tianFormula (b.latentProjection L) σ x (b.observedLaw L) := by
+  classical
   funext v
   have hS : (b.latentProjection L).cComponentFinset x ∈ (b.latentProjection L).cComponents :=
     ADMG.cComponentFinset_mem_cComponents (b.latentProjection L) x
@@ -426,6 +436,7 @@ strictly positive. -/
 def tianClass (G : ADMG {i : Fin n // i ∉ L}) : Set (BayesNet α n) :=
   {b | b.NoObservedAncestorOfLatent L ∧ b.latentProjection L = G ∧ ∀ v, 0 < b.observedLaw L v}
 
+omit [DecidableEq α] in
 /-- **The single-intervention criterion** (Tian and Pearl 2002, Theorem 3, sufficient
 direction): if no bidirected path connects `x` to any of its children in `G`, the effect of `x`
 on the other observed nodes is identified from the observed law on `tianClass L G`. -/
@@ -433,12 +444,14 @@ theorem identifiedOn_qFactor_erase {G : ADMG {i : Fin n // i ∉ L}} {x : {i : F
     (hx : G.NoBidirPathToChild x) :
     IdentifiedOn (tianClass (α := α) L G) (fun b : BayesNet α n => b.observedLaw L)
       (fun b => b.qFactor L (univ.erase x)) := by
+  classical
   refine IdentifiedOn.of_eq_comp (tianFormula G (obsOrder L) x) ?_
   intro b hb
   obtain ⟨-, hproj, hpos⟩ := hb
   subst hproj
   exact qFactor_erase_eq_tianFormula b L hx (obsOrder L) (obsOrder_topological b L) hpos
 
+omit [DecidableEq α] in
 /-- For every set `Y` of observed nodes, `P_x(y)` is identified under the same condition: the
 marginal on `Y` of the effect of `do(x = v x)`, with `x` itself kept at the intervention value
 (Tian and Pearl 2002, p. 572). -/
@@ -446,6 +459,7 @@ theorem identifiedOn_marginal_qFactor_erase {G : ADMG {i : Fin n // i ∉ L}}
     {x : {i : Fin n // i ∉ L}} (hx : G.NoBidirPathToChild x) (Y : Finset {i : Fin n // i ∉ L}) :
     IdentifiedOn (tianClass (α := α) L G) (fun b : BayesNet α n => b.observedLaw L)
       (fun b => marginal (b.qFactor L (univ.erase x)) ↑(insert x Y)) := by
+  classical
   intro b hb b' hb' hobs
   have hQ : b.qFactor L (univ.erase x) = b'.qFactor L (univ.erase x) :=
     identifiedOn_qFactor_erase L hx b hb b' hb' hobs

@@ -9,8 +9,8 @@ single evaluation.
 
 ## Remarks
 
-*The source.* Bubeck, Munos, Stoltz and Szepesvári define $f^* = \sup_{x \in \mathcal X} f(x)$, "the best expected
-payoff in a single round" (p. 1659), for their probability laws supported in $[0, 1]$, the case of probability measures
+*The source.* Bubeck, Munos, Stoltz and Szepesvári define $f^* = \sup_{x \in \mathcal X} f(x)$, the highest payoff
+one round can yield in expectation (p. 1659), for their probability laws supported in $[0, 1]$, the case of probability measures
 above. Then $0 \le f(x) \le 1$ for every $x$, as $0 \le y \le 1$ on $[0, 1]$, so $f^*$ lies in $[0, 1]$.
 
 *Noisy evaluations.* For the [noisy evaluations](noisy-evaluations.md) of the interaction pages, a Markov kernel, the

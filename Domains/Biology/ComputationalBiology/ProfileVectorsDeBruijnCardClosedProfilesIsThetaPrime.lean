@@ -64,6 +64,20 @@ private theorem closedProfiles_ncard_sandwich {α : Type*} [DecidableEq α] {k :
   exact ⟨Set.ncard_le_ncard (posSolutions_subset_closedProfiles S hS hN)
     (hfinite.subset hclosed), Set.ncard_le_ncard hclosed hfinite⟩
 
+/-- **Adding one arc to a flow.** Let `S` be a finite set of `(k + 1)`-grams over an alphabet
+`α` with decidable equality. For a nonnegative integer vector `u` on the arcs of `D(S)` and an
+arc `s ∈ S`, the vector `u + Pi.single s 1` is nonnegative, and at every node `v` its incidence
+balance is that of `u` plus `[Fin.tail s = v] - [Fin.init s = v]`. -/
+private theorem add_single_arc {α : Type*} [DecidableEq α] {k : ℕ}
+    {S : Finset (Fin (k + 1) → α)} {u : S → ℤ} (hu : 0 ≤ u) (s : S) :
+    0 ≤ u + Pi.single s 1 ∧ ∀ v : nodes S,
+      (incidence S).mulVec (u + Pi.single s 1) v = (incidence S).mulVec u v +
+        ((if Fin.tail (s : Fin (k + 1) → α) = v then 1 else 0) -
+          (if Fin.init (s : Fin (k + 1) → α) = v then 1 else 0)) := by
+  refine ⟨add_nonneg hu (Pi.single_nonneg.mpr zero_le_one), fun v => ?_⟩
+  rw [Matrix.mulVec_add, Pi.add_apply, Matrix.mulVec_single_one]
+  rfl
+
 private theorem pathFlow {α : Type*} [DecidableEq α] {k : ℕ}
     (S : Finset (Fin (k + 1) → α)) {a b : Fin k → α}
     (hpath : Relation.ReflTransGen (Arc S) a b) :
@@ -75,17 +89,10 @@ private theorem pathFlow {α : Type*} [DecidableEq α] {k : ℕ}
   | @tail b c hpath harc ih =>
     obtain ⟨u, hu, hbal⟩ := ih
     obtain ⟨s, hs, hsrc, htgt⟩ := harc
-    refine ⟨u + Pi.single ⟨s, hs⟩ 1, ?_, ?_⟩
-    · intro t
-      change 0 ≤ u t + (Pi.single ⟨s, hs⟩ 1 : S → ℤ) t
-      have hn : 0 ≤ (Pi.single ⟨s, hs⟩ 1 : S → ℤ) t := by
-        simp only [Pi.single_apply]
-        split <;> norm_num
-      exact add_nonneg (hu t) hn
-    · intro v
-      rw [Matrix.mulVec_add, Pi.add_apply, Matrix.mulVec_single_one, hbal v]
-      simp only [Matrix.col_apply, incidence, Matrix.of_apply, hsrc, htgt]
-      ring
+    obtain ⟨hnn, hstep⟩ := add_single_arc hu ⟨s, hs⟩
+    refine ⟨u + Pi.single ⟨s, hs⟩ 1, hnn, fun v => ?_⟩
+    rw [hstep, hbal v, hsrc, htgt]
+    ring
 private theorem posSolutions_nonempty {α : Type*} [DecidableEq α] {k : ℕ}
     (S : Finset (Fin (k + 1) → α)) (hne : S.Nonempty) (hS : IsStronglyConnected S) :
     ∃ L : ℕ, 0 < L ∧ (posSolutions S L).Nonempty := by
@@ -97,18 +104,12 @@ private theorem posSolutions_nonempty {α : Type*} [DecidableEq α] {k : ℕ}
     have hpost : Fin.tail (s : Fin (k + 1) → α) ∈ nodes S :=
       Finset.mem_union_right _ (Finset.mem_image_of_mem _ s.2)
     obtain ⟨u, hu, hbal⟩ := pathFlow S (hS _ hpost _ hpre)
-    refine ⟨u + Pi.single s 1, ?_, ?_, ?_⟩
-    · intro t
-      change 0 ≤ u t + (Pi.single s 1 : S → ℤ) t
-      have hn : 0 ≤ (Pi.single s 1 : S → ℤ) t := by
-        simp only [Pi.single_apply]
-        split <;> norm_num
-      exact add_nonneg (hu t) hn
+    obtain ⟨hnn, hstep⟩ := add_single_arc hu s
+    refine ⟨u + Pi.single s 1, hnn, ?_, ?_⟩
     · have hn : (0 : ℤ) ≤ u s := hu s
       simpa using (by omega : 0 < u s + 1)
     · funext v
-      rw [Matrix.mulVec_add, Pi.add_apply, Matrix.mulVec_single_one, hbal v]
-      simp only [Matrix.col_apply, incidence, Matrix.of_apply, Pi.zero_apply]
+      rw [hstep, hbal v, Pi.zero_apply]
       ring
   choose u hu hpos hbal using hflow
   let w : S → ℤ := ∑ s : S, u s
@@ -129,6 +130,16 @@ private theorem posSolutions_nonempty {α : Type*} [DecidableEq α] {k : ℕ}
     simpa [constraintMatrix, Matrix.mulVec, dotProduct, rhs] using le_of_lt htot
   | inr v =>
     simpa [constraintMatrix, Matrix.fromRows_mulVec, rhs] using congrFun hbalance v
+
+/-- **Casting commutes with the constraint matrix.** Let `S` be a finite set of `(k + 1)`-grams
+over an alphabet `α` with decidable equality. For every `u : S → ℤ`, the matrix `A(S)` over `ℚ`
+applied to the cast of `u` is the cast of the integer vector `A(S) u`. -/
+private theorem constraintMatrix_map_mulVec_cast {α : Type*} [DecidableEq α] {k : ℕ}
+    (S : Finset (Fin (k + 1) → α)) (u : S → ℤ) :
+    ((constraintMatrix S).map (Int.castRingHom ℚ)).mulVec (fun t => (u t : ℚ)) =
+      fun r => (((constraintMatrix S).mulVec u r : ℤ) : ℚ) :=
+  funext fun r => ((Int.castRingHom ℚ).map_mulVec (constraintMatrix S) u r).symm
+
 private theorem constraintMatrix_rank_ge_nodes {α : Type*} [DecidableEq α] {k : ℕ}
     (S : Finset (Fin (k + 1) → α)) (hne : S.Nonempty) (hS : IsStronglyConnected S) :
     (nodes S).card ≤ ((constraintMatrix S).map (Int.castRingHom ℚ)).rank := by
@@ -145,10 +156,8 @@ private theorem constraintMatrix_rank_ge_nodes {α : Type*} [DecidableEq α] {k 
   have hLq : (L : ℚ) ≠ 0 := by exact_mod_cast hL.ne'
   have hglobal : M.mulVec uq = (L : ℚ) • Pi.single top 1 := by
     ext r
-    change ((constraintMatrix S).map (Int.castRingHom ℚ)).mulVec
-      ((Int.castRingHom ℚ) ∘ u) (row r) = _
-    rw [← (Int.castRingHom ℚ).map_mulVec (constraintMatrix S) u]
-    rw [hu.1]
+    change A.mulVec uq (row r) = _
+    rw [constraintMatrix_map_mulVec_cast, hu.1]
     cases r with
     | inl r => cases r; simp [rhs, row, top]
     | inr r => simp [rhs, row, top]
@@ -165,9 +174,8 @@ private theorem constraintMatrix_rank_ge_nodes {α : Type*} [DecidableEq α] {k 
       let T : ℚ := (∑ t : S, q t : ℤ)
       have hp : M.mulVec qq = T • Pi.single top 1 + Pi.single (Sum.inr v) 1 := by
         ext r
-        change ((constraintMatrix S).map (Int.castRingHom ℚ)).mulVec
-          ((Int.castRingHom ℚ) ∘ q) (row r) = _
-        rw [← (Int.castRingHom ℚ).map_mulVec (constraintMatrix S) q]
+        change A.mulVec qq (row r) = _
+        rw [constraintMatrix_map_mulVec_cast]
         cases r with
         | inl r =>
           cases r
@@ -284,14 +292,9 @@ private theorem integerKernelBasis {α : Type*} [DecidableEq α] {k : ℕ}
       rw [hw, Matrix.mulVec_smul]
       have hb : A.mulVec (b i).1 = 0 := (b i).2
       rw [hb, smul_zero]
+    rw [constraintMatrix_map_mulVec_cast] at hzero
     ext s
-    have hs := congrFun hzero s
-    change ((constraintMatrix S).map (Int.castRingHom ℚ)).mulVec
-      ((Int.castRingHom ℚ) ∘ w i) s = 0 at hs
-    rw [← (Int.castRingHom ℚ).map_mulVec] at hs
-    have hs' : (((constraintMatrix S).mulVec (w i) s : ℤ) : ℚ) = 0 := hs
-    change (constraintMatrix S).mulVec (w i) s = 0
-    exact_mod_cast hs'
+    simpa using congrFun hzero s
 
 private theorem determiningCoordinates {ι ρ : Type*} [Fintype ι]
     (A : Matrix ρ ι ℚ) :
@@ -377,15 +380,10 @@ private theorem nonnegSolutions_isBigO {α : Type*} [DecidableEq α] {k : ℕ}
   have hinj : ∀ N, Set.InjOn (fun u : S → ℤ => fun t : J => u t)
       (nonnegSolutions S N) := by
     intro N u hu v hv huv
-    have hA : A.mulVec ((Int.castRingHom ℚ) ∘ u) =
-        A.mulVec ((Int.castRingHom ℚ) ∘ v) := by
-      ext r
-      change ((constraintMatrix S).map (Int.castRingHom ℚ)).mulVec
-        ((Int.castRingHom ℚ) ∘ u) r = _
-      rw [← (Int.castRingHom ℚ).map_mulVec (constraintMatrix S) u,
-        ← (Int.castRingHom ℚ).map_mulVec (constraintMatrix S) v, hu.1, hv.1]
-    have heq := hJ ((Int.castRingHom ℚ) ∘ u) ((Int.castRingHom ℚ) ∘ v) hA
-      (fun j hj => congrArg (Int.castRingHom ℚ) (congrFun huv ⟨j, hj⟩))
+    have hA : A.mulVec (fun t => (u t : ℚ)) = A.mulVec (fun t => (v t : ℚ)) := by
+      rw [constraintMatrix_map_mulVec_cast, constraintMatrix_map_mulVec_cast, hu.1, hv.1]
+    have heq := hJ (fun t => (u t : ℚ)) (fun t => (v t : ℚ)) hA
+      (fun j hj => congrArg ((↑) : ℤ → ℚ) (congrFun huv ⟨j, hj⟩))
     funext j
     have hj : (u j : ℚ) = (v j : ℚ) := congrFun heq j
     exact_mod_cast hj

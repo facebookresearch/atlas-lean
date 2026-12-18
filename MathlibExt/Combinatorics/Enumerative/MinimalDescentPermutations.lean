@@ -126,7 +126,7 @@ private lemma unskip_mem (n j x : ℕ) (hj : j ∈ Set.Icc 1 n)
   simp only [unskipIndex]
   split <;> omega
 
-private lemma unskip_lt_iff (j x y : ℕ) (_hx : x ≠ j) (hy : y ≠ j)
+private lemma unskip_lt_iff (j x y : ℕ) (hy : y ≠ j)
     (hxp : 0 < x) (hyp : 0 < y) :
     unskipIndex j x < unskipIndex j y ↔ x < y := by
   simp only [unskipIndex]
@@ -156,7 +156,7 @@ private lemma skipIndex_strictMonoOn (n j : ℕ) :
   simp only [skipIndex]
   split <;> split <;> omega
 
-private lemma eraseValue_lt_iff (r x y : ℕ) (hr : 0 < r) (_hx : x ≠ r) (hy : y ≠ r) :
+private lemma eraseValue_lt_iff (r x y : ℕ) (hr : 0 < r) (hy : y ≠ r) :
     eraseValue r x < eraseValue r y ↔ x < y := by
   simp only [eraseValue]
   split <;> split <;> omega
@@ -227,7 +227,7 @@ private lemma deletePerm_pattern (n j : ℕ) (σ : ℕ → ℕ)
       skipIndex_ne j a (hσ.injOn hsa hj h)
     have hneb : σ (skipIndex j b) ≠ σ j := fun h =>
       skipIndex_ne j b (hσ.injOn hsb hj h)
-    exact eraseValue_lt_iff (σ j) (σ (skipIndex j a)) (σ (skipIndex j b)) hr.1 hnea hneb
+    exact eraseValue_lt_iff (σ j) (σ (skipIndex j a)) (σ (skipIndex j b)) hr.1 hneb
 
 private lemma delete_descent_iff_skip (n j a : ℕ) (σ : ℕ → ℕ)
     (hσ : Set.BijOn σ (Set.Icc 1 n) (Set.Icc 1 n)) (hj : j ∈ Set.Icc 1 n)
@@ -662,7 +662,7 @@ theorem descent_minimal_iff (n d : ℕ) (σ : ℕ → ℕ)
       exact unskip_mem n j (φ a) hj (hmap ha) (hφne a ha)
     have hψinc : ∀ a ∈ Set.Icc 1 k, ∀ b ∈ Set.Icc 1 k, a < b → ψ a < ψ b := by
       intro a ha b hb hab
-      exact (unskip_lt_iff j (φ a) (φ b) (hφne a ha) (hφne b hb)
+      exact (unskip_lt_iff j (φ a) (φ b) (hφne b hb)
         (hmap ha).1 (hmap hb).1).mpr (hinc a ha b hb hab)
     have hψpat : ∀ a ∈ Set.Icc 1 k, ∀ b ∈ Set.Icc 1 k,
         (τ a < τ b ↔ deletePerm σ j (ψ a) < deletePerm σ j (ψ b)) := by
