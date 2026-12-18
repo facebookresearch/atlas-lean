@@ -4,7 +4,7 @@ Let $d\ge1$ be an integer. If $f:[0,1]^d\to\mathbb R$ has finite Hardy–Krause 
 
 ## Depends on
 
-- [Hardy–Krause variation anchored at one](koksma-hlawka-inequality.md)
+- [Hardy–Krause variation anchored at one](hardy-krause-variation-at-one.md)
 
 ## Expansion
 

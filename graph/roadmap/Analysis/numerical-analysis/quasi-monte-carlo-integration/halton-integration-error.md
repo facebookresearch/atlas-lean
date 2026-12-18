@@ -12,7 +12,7 @@ Thus for fixed $d$ and $f$ the error is $O((\log n)^d/n)$ as $n\to\infty$, with 
 ## Depends on
 
 - [Halton sequence](halton-sequence.md)
-- [Hardy–Krause variation anchored at one](koksma-hlawka-inequality.md)
+- [Hardy–Krause variation anchored at one](hardy-krause-variation-at-one.md)
 
 ## Proof depends on
 

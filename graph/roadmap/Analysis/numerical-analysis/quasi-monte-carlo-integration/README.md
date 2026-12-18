@@ -1,8 +1,10 @@
 # Quasi-Monte Carlo integration
 
-Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-weight average $\frac1n \sum_{i=1}^n f(x_i)$ at deterministic points chosen to fill the cube evenly. The star discrepancy measures how evenly; the Koksma–Hlawka inequality turns small discrepancy into a deterministic error bound for integrands of bounded variation in the sense of Hardy and Krause; the Halton sequence is a classical low-discrepancy sequence. Compare plain Monte Carlo, whose root mean square error decays like $n^{-1/2}$.
+Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-weight average $\frac1n \sum_{i=1}^n f(x_i)$ at deterministic points chosen to fill the cube evenly. The star discrepancy measures how evenly; the Koksma–Hlawka inequality turns small discrepancy into a deterministic error bound for integrands of bounded variation in the sense of Hardy and Krause; the Halton sequence in pairwise coprime bases is a classical low-discrepancy sequence. Compare plain Monte Carlo, whose root mean square error decays like $n^{-1/2}$.
 
 - [Star discrepancy](star-discrepancy.md)
+- [Vitali variation on a cube](vitali-variation.md)
+- [Hardy–Krause variation anchored at one](hardy-krause-variation-at-one.md)
 - [Koksma–Hlawka inequality](koksma-hlawka-inequality.md)
 - [Radical inverse in an integer base](radical-inverse.md)
 - [Van der Corput sequence](van-der-corput-sequence.md)
