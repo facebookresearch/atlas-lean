@@ -29,8 +29,9 @@ with both multiplicative interactions equal to $1$ but the case-only odds ratio 
 A third result is the rare-disease limit. Let $G$ and $E$ be independent in the population, with
 $P(G = 1) = \pi_G$ and $P(E = 1) = \pi_E$ in $(0, 1)$, and let the disease risk in stratum
 $(G, E) = (i, j)$ be $\varepsilon \rho_{ij}$ with $\rho_{00} = 1$. Then the odds-ratio interaction
-tends to $\rho_{11}/(\rho_{10}\rho_{01})$ as $\varepsilon \to 0^+$. The limit needs only
-$\rho_{10} \ne 0$ and $\rho_{01} \ne 0$; the risks need not be positive.
+tends to $\rho_{11}/(\rho_{10}\rho_{01})$ as $\varepsilon \to 0^+$. As a limit of the eight cell
+formulas it needs only $\rho_{10} \ne 0$ and $\rho_{01} \ne 0$: $\rho_{10}$, $\rho_{01}$ and
+$\rho_{11}$ need not be positive.
 
 ## References
 
@@ -117,18 +118,22 @@ private theorem oddsRatioInteraction_rare_eq {πG πE ρ10 ρ01 ρ11 ε : ℝ}
   unfold oddsRatioInteraction
   field_simp
 
-/-- **Rare-disease limit with no sign condition on the relative risks.** Let $\pi_G$ and
-$\pi_E$ be real numbers in $(0, 1)$, let $\rho_{10}$ and $\rho_{01}$ be nonzero real numbers, and
-let $\rho_{11}$ be any real number. For a real number $\varepsilon$, take the case masses
-$a = \varepsilon (1 - \pi_G)(1 - \pi_E)$, $c = \varepsilon \rho_{10} \pi_G (1 - \pi_E)$,
-$e = \varepsilon \rho_{01} (1 - \pi_G) \pi_E$ and $g = \varepsilon \rho_{11} \pi_G \pi_E$, and the
-non-case masses $b = (1 - \varepsilon)(1 - \pi_G)(1 - \pi_E)$,
-$d = (1 - \varepsilon \rho_{10}) \pi_G (1 - \pi_E)$,
-$f = (1 - \varepsilon \rho_{01})(1 - \pi_G) \pi_E$ and
-$h = (1 - \varepsilon \rho_{11}) \pi_G \pi_E$, of a binary genotype $G$, a binary exposure $E$
-and a binary disease in the strata $(G, E) = (0, 0), (1, 0), (0, 1), (1, 1)$. Their odds-ratio
-interaction $\frac{bg/(ah)}{(bc/(ad))\,(be/(af))}$, with $x/0$ read as $0$, tends to
-$\rho_{11}/(\rho_{10} \rho_{01})$ as $\varepsilon \to 0^+$.
+/-- **Rare-disease limit of the odds-ratio interaction, with $\rho_{ij}$ of any sign.** Let $\pi_G$
+and $\pi_E$ be real numbers in $(0, 1)$, let $\rho_{10}$ and $\rho_{01}$ be nonzero real numbers,
+and let $\rho_{11}$ be any real number. For a real number $\varepsilon$, let
+$a = \varepsilon (1 - \pi_G)(1 - \pi_E)$, $b = (1 - \varepsilon)(1 - \pi_G)(1 - \pi_E)$,
+$c = \varepsilon \rho_{10} \pi_G (1 - \pi_E)$, $d = (1 - \varepsilon \rho_{10}) \pi_G (1 - \pi_E)$,
+$e = \varepsilon \rho_{01} (1 - \pi_G) \pi_E$, $f = (1 - \varepsilon \rho_{01})(1 - \pi_G) \pi_E$,
+$g = \varepsilon \rho_{11} \pi_G \pi_E$ and $h = (1 - \varepsilon \rho_{11}) \pi_G \pi_E$. Then the
+odds-ratio interaction $\frac{bg/(ah)}{(bc/(ad))\,(be/(af))}$ of these eight numbers, with $x/0$
+read as $0$, tends to $\rho_{11}/(\rho_{10} \rho_{01})$ as $\varepsilon \to 0^+$.
+
+When $\rho_{10}$, $\rho_{01}$ and $\rho_{11}$ are positive and $0 < \varepsilon \le 1$ with
+$\varepsilon \rho_{10}$, $\varepsilon \rho_{01}$ and $\varepsilon \rho_{11}$ at most $1$, the
+numbers $a, c, e, g$ are the case masses and $b, d, f, h$ the non-case masses of the strata
+$(G, E) = (0, 0), (1, 0), (0, 1), (1, 1)$, for a binary genotype $G$ and a binary exposure $E$,
+independent with $P(G = 1) = \pi_G$ and $P(E = 1) = \pi_E$, and a binary disease whose risk in
+stratum $(i, j)$ is $\varepsilon \rho_{ij}$, with $\rho_{00} = 1$.
 
 Source: derived here, generalizing the rare-disease limit of the ATLAS roadmap page
 *Rare-disease limit*, which states it for positive $\rho_{10}$, $\rho_{01}$ and $\rho_{11}$. -/
