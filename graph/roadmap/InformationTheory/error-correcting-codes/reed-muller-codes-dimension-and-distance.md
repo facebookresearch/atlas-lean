@@ -1,12 +1,7 @@
 # Dimension and distance of binary Reed–Muller codes
 
-For integers $0 \le r \le m$, the binary Reed–Muller code $\mathrm{RM}_2(r, m)$ is the set of evaluation vectors on $\mathbb{F}_2^m$ of the multilinear
-polynomials of degree at most $r$ over $\mathbb{F}_2$. It is a linear code of length $2^m$, dimension $\sum_{i=0}^{r} \binom{m}{i}$ and minimum distance $2^{m-r}$.
-
-## Depends on
-
-- [Linear code](linear-codes/linear-code.md)
-- [Minimum distance](linear-codes/min-dist.md)
+For integers $0 \le r \le m$, the binary [Reed–Muller code](reed-muller-codes-and-local-decoding/code-2.md) $\mathrm{RM}_2(r, m)$ is the set of evaluation vectors on $\mathbb{F}_2^m$ of the multilinear
+polynomials (of degree at most $1$ in each variable) of total degree at most $r$ over $\mathbb{F}_2$. It is a [linear code](linear-codes/linear-code.md) over $\mathbb{F}_2$ of length $2^m$, dimension $\sum_{i=0}^{r} \binom{m}{i}$ and [minimum Hamming distance](linear-codes/min-dist.md) $2^{m-r}$. This includes $r = 0$ and $m = 0$.
 
 ## Related topics
 
