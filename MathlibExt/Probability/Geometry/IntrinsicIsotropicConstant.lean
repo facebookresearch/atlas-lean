@@ -92,10 +92,6 @@ theorem intrinsicLawIsotropicConstant_le_dimensionSupremum {n : ℕ}
   le_iSup (fun μ : IntrinsicLogConcaveLaw n =>
     ENNReal.ofReal (intrinsicLawIsotropicConstant μ)) μ
 
-theorem dimensionIntrinsicLawSupremum_le_constant {n : ℕ} (hn : 0 < n) :
-    dimensionIntrinsicLawSupremum n ≤ entropyIsotropicConstant :=
-  le_iSup_of_le n (le_iSup (fun _ : 0 < n => dimensionIntrinsicLawSupremum n) hn)
-
 /-- **The entropy isotropic constant is at most the full-dimensional supremum.** The entropy
 isotropic constant, the supremum of the isotropic constants of intrinsic log-concave laws over
 all ambient dimensions $N > 0$, is at most the supremum in $[0, \infty]$, over all dimensions
@@ -164,6 +160,6 @@ theorem bodySupremum_le_entropyIsotropicConstant : bodySupremum ≤ entropyIsotr
   apply iSup_le
   intro hn
   exact (dimensionBodySupremum_le_intrinsicLawSupremum n).trans
-    (dimensionIntrinsicLawSupremum_le_constant hn)
+    (le_iSup_of_le n (le_iSup (fun _ : 0 < n => dimensionIntrinsicLawSupremum n) hn))
 
 end MathlibExt.Probability.IsotropicConstant

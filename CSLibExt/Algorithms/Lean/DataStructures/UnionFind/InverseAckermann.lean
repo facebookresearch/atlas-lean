@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.DataStructures.UnionFind.SequenceCost
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Nat.Order.Lemmas
 import Mathlib.Tactic.Ring
 
 /-!
@@ -242,6 +243,15 @@ private theorem score_self (K r : ℕ) (hr : 2 ≤ r) : score K r r = 0 := by
   have hg := threshold_growth i ((threshold i)^[j] r) (hr.trans h)
   omega
 
+/-- If `g 0 ≤ p < g n`, then `g` crosses `p` at some step before `n`: there is
+`j < n` with `g j ≤ p < g (j + 1)`. -/
+private theorem exists_crossing (g : ℕ → ℕ) {p n : ℕ} (h0 : g 0 ≤ p) (hn : p < g n) :
+    ∃ j, j < n ∧ g j ≤ p ∧ p < g (j + 1) := by
+  obtain ⟨j, hj, hjnext⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun k => k ≤ n ∧ p < g k) (fun h => Nat.not_lt_of_ge h0 h.2) ⟨n, le_rfl, hn⟩
+  have hjn : j < n := hjnext.1
+  exact ⟨j, hjn, Nat.le_of_not_gt fun h => hj ⟨hjn.le, h⟩, hjnext.2⟩
+
 private theorem score_lt {K i r p p' : ℕ} (hi : i < K) (hr : 2 ≤ r) (hp : r ≤ p)
     (hnext : p < threshold (i + 1) r) (hnew : threshold i p ≤ p') :
     score K r p < score K r p' := by
@@ -250,23 +260,15 @@ private theorem score_lt {K i r p p' : ℕ} (hi : i < K) (hr : 2 ≤ r) (hp : r 
     apply Finset.ssubset_iff_subset_ne.mpr
     have hpp' := (threshold_growth i p (hr.trans hp)).le.trans hnew
     refine ⟨Finset.monotone_filter_right _ fun _ _ h => h.trans hpp', ?_⟩
-    have hex : ∃ j, p < (threshold i)^[j] r := ⟨r, hnext.trans_le (threshold_next i r hr)⟩
-    generalize hj : Nat.find hex = j
-    have hjr := Nat.find_min' hex (hnext.trans_le (threshold_next i r hr))
-    have hjp := Nat.find_spec hex
-    rw [hj] at hjr hjp
-    cases j with
-    | zero => exact (Nat.not_lt_of_ge hp hjp).elim
-    | succ j =>
-      have hprev : (threshold i)^[j] r ≤ p :=
-        Nat.le_of_not_gt (Nat.find_min hex (by omega))
-      have hmem : j ∈ (Finset.range r).filter fun t => (threshold i)^[t + 1] r ≤ p' := by
-        rw [Finset.mem_filter, Finset.mem_range, Function.iterate_succ_apply']
-        exact ⟨by omega, (threshold_mono (hr.trans (le_iterate
-          (fun x hx => (threshold_growth i x hx).le) hr j)) hprev).trans hnew⟩
-      intro h
-      rw [← h, Finset.mem_filter] at hmem
-      exact Nat.not_le_of_gt hjp hmem.2
+    obtain ⟨j, hjr, hprev, hjp⟩ := exists_crossing (fun j => (threshold i)^[j] r)
+      (by simpa using hp) (hnext.trans_le (threshold_next i r hr))
+    have hmem : j ∈ (Finset.range r).filter fun t => (threshold i)^[t + 1] r ≤ p' := by
+      rw [Finset.mem_filter, Finset.mem_range, Function.iterate_succ_apply']
+      exact ⟨hjr, (threshold_mono (hr.trans (le_iterate
+        (fun x hx => (threshold_growth i x hx).le) hr j)) hprev).trans hnew⟩
+    intro h
+    rw [← h, Finset.mem_filter] at hmem
+    exact Nat.not_le_of_gt hjp hmem.2
   apply Finset.sum_lt_sum
   · intro j _
     exact Finset.card_le_card (Finset.monotone_filter_right _ fun _ _ h =>
@@ -275,15 +277,7 @@ private theorem score_lt {K i r p p' : ℕ} (hi : i < K) (hr : 2 ≤ r) (hp : r 
 
 private theorem exists_level {K r p : ℕ} (h : r < p) (hK : p < threshold K r) :
     ∃ i, i < K ∧ threshold i r ≤ p ∧ p < threshold (i + 1) r := by
-  have hex : ∃ j, p < threshold j r := ⟨K, hK⟩
-  generalize hj : Nat.find hex = j
-  have hle := Nat.find_min' hex hK
-  have hlt := Nat.find_spec hex
-  rw [hj] at hle hlt
-  cases j with
-  | zero => exact (Nat.not_lt_of_ge h hlt).elim
-  | succ j =>
-    exact ⟨j, by omega, Nat.le_of_not_gt (Nat.find_min hex (by omega)), hlt⟩
+  exact exists_crossing (fun j => threshold j r) (by simp only [threshold]; omega) hK
 
 private def nodeScore (K b : ℕ) (uf : UnionFind) (x : ℕ) : ℕ :=
   score K (uf.rank x + b) (uf.rank (uf.parent x) + b)

@@ -153,13 +153,12 @@ lemma finite_cutHub_count
       flc2_forest_internal_le_leaves H hHac hHmin
     _ ≤ boundary.card := hLeafCard
 
-set_option linter.unusedDecidableInType false in
 /-- The cut-hub count in an ambient graph: if each hub reaches three boundary vertices that become
 pairwise disconnected when its edges are deleted, there are at most as many hubs as boundary
 vertices. -/
 lemma finite_cutHub_count_of_ambient
-    {V : Type*} [DecidableEq V]
-    (A : SimpleGraph V) [DecidableRel A.Adj]
+    {V : Type*}
+    (A : SimpleGraph V)
     (hubs boundary : Finset V)
     (harms : ∀ u ∈ hubs, ∃ t1 t2 t3 : V,
       t1 ∈ boundary ∧ t2 ∈ boundary ∧ t3 ∈ boundary ∧

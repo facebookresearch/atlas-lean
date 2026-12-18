@@ -461,13 +461,6 @@ noncomputable def multiplierExtensionUnital
           map_smul, hone]
       map_star' := map_star (multiplierExtension I e) }
 
-@[simp]
-theorem multiplierExtensionUnital_one
-    {U : Type uB} [CStarAlgebra U]
-    (I : ClosedStarIdeal U) (e : A ≃⋆ₐ[ℂ] I) :
-    multiplierExtensionUnital I e 1 = 1 :=
-  map_one (multiplierExtensionUnital I e)
-
 /-! ## Identity and unital boundary cases -/
 
 theorem multiplierExtension_coefficientIdeal :

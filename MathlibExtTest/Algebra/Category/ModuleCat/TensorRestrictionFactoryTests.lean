@@ -122,8 +122,12 @@ private lemma cancel_value : (cN.hom.app L).hom extendedTensor =
 private lemma extended_coefficient_value :
     (((extended.map coefficientMap).app L).hom extendedM) = extendedTensor := by
   simpa only [coefficient_value] using!
-    (ModuleCat.tensorHomAt_tmul S coefficientMap
-      (𝟙 ((ModuleCat.extendScalars (algebraMap R S)).obj L)) m ((2 : S) ⊗ₜ[R] l1))
+    (show (ModuleCat.tensorHomAt S coefficientMap
+        (𝟙 ((ModuleCat.extendScalars (algebraMap R S)).obj L))).hom
+          (m ⊗ₜ[S] ((2 : S) ⊗ₜ[R] l1)) =
+        coefficientMap.hom m ⊗ₜ[S]
+          (ModuleCat.Hom.hom (𝟙 ((ModuleCat.extendScalars (algebraMap R S)).obj L)))
+            ((2 : S) ⊗ₜ[R] l1) from TensorProduct.map_tmul _ _ _ _)
 
 example : TM.Additive := inferInstance
 

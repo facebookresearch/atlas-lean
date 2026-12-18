@@ -262,11 +262,12 @@ theorem runState_repeatList (endU endV : E → V) (ω : ConfigSpace E)
       rw [repeatList, runState_append, Function.iterate_succ, Function.comp_apply]
       exact ih _
 
-theorem fixpoint_iterate_card {V : Type*} [DecidableEq V]
+theorem fixpoint_iterate_card {V : Type*}
     (f : Finset V → Finset V) (U : Finset V)
     (hinfl : ∀ D, D ⊆ f D) (hbound : ∀ D, D ⊆ U → f D ⊆ U)
     (D₀ : Finset V) (hD₀ : D₀ ⊆ U) :
     f (f^[U.card] D₀) = f^[U.card] D₀ := by
+  classical
   have hiter_sub : ∀ n, f^[n] D₀ ⊆ U := by
     intro n; induction n with
     | zero => simpa using hD₀

@@ -108,7 +108,9 @@ private theorem treeWeight_pos {π : PairState → PairState → ℝ} (hπ : ∀
     exact add_pos (add_pos (mul_pos (hπ _ _) (hπ _ _)) (mul_pos (hπ _ _) (hπ _ _)))
       (mul_pos (hπ _ _) (hπ _ _))
 
-private theorem treeTotal_pos {π : PairState → PairState → ℝ} (hπ : ∀ s t, 0 < π s t) :
+/-- If every transition `π s t` is positive, then the sum `treeTotal π` of the three tree weights
+is positive. -/
+theorem treeTotal_pos {π : PairState → PairState → ℝ} (hπ : ∀ s t, 0 < π s t) :
     0 < treeTotal π :=
   add_pos (add_pos (treeWeight_pos hπ _) (treeWeight_pos hπ _)) (treeWeight_pos hπ _)
 
@@ -535,7 +537,9 @@ private theorem emit_le {ηs η : ℝ} {h h' : ContextPairHMM α ℝ} (H : LeExp
   rcases p with _ | ⟨_ | c', _ | d'⟩ <;> rcases c with ⟨_ | a, _ | b⟩ <;>
     simp [emit, matchEmit, H.emitM, H.emitCtx, H.emitX, H.emitY]
 
-private theorem emit_nonneg {h : ContextPairHMM α ℝ} (hn : h.Nonneg)
+/-- If the weights of `h` are nonnegative (`h.Nonneg`), then every emission weight `h.emit p c`
+is nonnegative. -/
+theorem emit_nonneg {h : ContextPairHMM α ℝ} (hn : h.Nonneg)
     (p : Option (Option α × Option α)) (c : Option α × Option α) : 0 ≤ h.emit p c := by
   rcases p with _ | ⟨_ | c', _ | d'⟩ <;> rcases c with ⟨_ | a, _ | b⟩ <;>
     simp [emit, matchEmit, hn.emitM, hn.emitCtx, hn.emitX, hn.emitY]

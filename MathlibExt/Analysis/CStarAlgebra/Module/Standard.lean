@@ -92,10 +92,6 @@ theorem finite_norm_sq (x : FiniteStandard B ι) :
       rw [MulOpposite.norm_unop]
     _ = _ := by rw [h]
 
-theorem finite_norm_apply_le_norm (x : FiniteStandard B ι) (i : ι) :
-    ‖x i‖ ≤ ‖x‖ :=
-  WithCStarModule.norm_apply_le_norm x i
-
 omit [Fintype ι] in
 /-- Let B be a possibly nonunital complex C-star algebra and I any index type. On coefficient
 families B to the power I, right multiplication is coordinatewise. The finite standard-module
@@ -116,7 +112,7 @@ def finiteCoord (i : ι) : FiniteStandard B ι →L[ℂ] B := by
       map_smul' := fun _ _ ↦ rfl }
   exact f.mkContinuous 1 fun x ↦ by
     change ‖x i‖ ≤ 1 * ‖x‖
-    simpa only [one_mul] using finite_norm_apply_le_norm x i
+    simpa only [one_mul] using WithCStarModule.norm_apply_le_norm x i
 
 /-- Let B be a possibly nonunital complex C-star algebra and I a finite index type, possibly
 empty. The finite standard right module has the coefficient-valued sum inner product. Insert

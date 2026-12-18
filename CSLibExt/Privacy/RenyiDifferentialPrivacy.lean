@@ -138,9 +138,7 @@ private theorem rpow_div_eq_mul_rpow {p q α : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q
     p ^ α / q ^ (α - 1) = q * (p / q) ^ α := by
   have hαne : α ≠ 0 := ne_of_gt (lt_trans zero_lt_one hα)
   by_cases hq0 : q = 0
-  · have hp0 : p = 0 := by
-      by_contra hne
-      exact (hs hne) hq0
+  · have hp0 : p = 0 := not_imp_not.mp hs hq0
     rw [hp0, hq0, Real.zero_rpow hαne]
     simp
   · have hqpos : 0 < q := lt_of_le_of_ne hq (Ne.symm hq0)
@@ -205,9 +203,7 @@ private theorem one_le_renyiMomentReal {Ω : Type*} [Fintype Ω] (P Q : PMF Ω) 
         (Q w).toReal * ((P w).toReal / (Q w).toReal) = (P w).toReal := by
       intro w _
       by_cases hq : (Q w).toReal = 0
-      · have hp : (P w).toReal = 0 := by
-          by_contra hne
-          exact (support_toReal hs w hne) hq
+      · have hp : (P w).toReal = 0 := not_imp_not.mp (support_toReal hs w) hq
         rw [hq, hp, zero_mul]
       · exact mul_div_cancel₀ _ hq
     calc ∑ w, (Q w).toReal * ((P w).toReal / (Q w).toReal)
@@ -259,12 +255,7 @@ private theorem support_bind {Ω Ω₂ : Type*} [Fintype Ω] {P Q : PMF Ω}
     by_contra hcon
     push Not at hcon
     exact hy ((Finset.sum_eq_zero_iff_of_nonneg hnonneg).mpr hcon)
-  have hPx : P x ≠ 0 := by
-    intro h0
-    exact hx (by rw [h0, zero_mul])
-  have hkx : (k x) y ≠ 0 := by
-    intro h0
-    exact hx (by rw [h0, mul_zero])
+  obtain ⟨hPx, hkx⟩ := mul_ne_zero_iff.mp hx
   have hterm : Q x * (k x) y ≠ 0 := mul_ne_zero (hs x hPx) hkx
   have hle : Q x * (k x) y ≤ ∑ x', Q x' * (k x') y :=
     Finset.single_le_sum
@@ -290,9 +281,7 @@ private theorem renyiMomentReal_bind_le {Ω Ω₂ : Type*} [Fintype Ω] [Fintype
     have hqy : qy = ∑ x, (Q x).toReal * ((k x) y).toReal := bind_toReal Q k y
     have hqy_nn : 0 ≤ qy := ENNReal.toReal_nonneg
     by_cases hqy0 : qy = 0
-    · have hpy0 : py = 0 := by
-        by_contra hne
-        exact (support_toReal hs' y hne) hqy0
+    · have hpy0 : py = 0 := not_imp_not.mp (support_toReal hs' y) hqy0
       rw [hpy0, hqy0, Real.zero_rpow (ne_of_gt (lt_trans zero_lt_one hα)),
         zero_div]
       exact Finset.sum_nonneg (fun x _ => mul_nonneg
@@ -317,9 +306,7 @@ private theorem renyiMomentReal_bind_le {Ω Ω₂ : Type*} [Fintype Ω] [Fintype
               = ((P x).toReal * ((k x) y).toReal) / qy := by
           intro x _
           by_cases hqx : (Q x).toReal = 0
-          · have hpx : (P x).toReal = 0 := by
-              by_contra hne
-              exact (support_toReal hs x hne) hqx
+          · have hpx : (P x).toReal = 0 := not_imp_not.mp (support_toReal hs x) hqx
             rw [hqx, hpx]
             simp
           · rw [div_mul_eq_mul_div, mul_assoc,
@@ -425,12 +412,7 @@ theorem support_prodJoint {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
       (InformationTheory.prodJoint Q1 Q2) := by
   intro ⟨a, b⟩ h
   rw [InformationTheory.prodJoint_apply] at h ⊢
-  have h1 : P1 a ≠ 0 := by
-    intro h0
-    exact h (by rw [h0, zero_mul])
-  have h2 : P2 b ≠ 0 := by
-    intro h0
-    exact h (by rw [h0, mul_zero])
+  obtain ⟨h1, h2⟩ := mul_ne_zero_iff.mp h
   exact mul_ne_zero (hs1 a h1) (hs2 b h2)
 
 private theorem exists_off_support {Ω : Type*} {P Q : PMF Ω} (hs : ¬ Support P Q) :
@@ -492,6 +474,14 @@ private theorem not_support_prodJoint_right {Ω₁ Ω₂ : Type*} [Fintype Ω₁
     rw [InformationTheory.prodJoint_apply, hbQ, mul_zero]
   exact hsup (a, b) hP hQ
 
+/-- For nonnegative reals `a`, `b`, `c`, `d` and any real exponent `α`, the Rényi summand
+of a product of masses factors:
+`(a * b) ^ α / (c * d) ^ (α - 1) = (a ^ α / c ^ (α - 1)) * (b ^ α / d ^ (α - 1))`. -/
+private theorem rpow_mul_div_mul {a b c d α : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hc : 0 ≤ c) (hd : 0 ≤ d) :
+    (a * b) ^ α / (c * d) ^ (α - 1) = (a ^ α / c ^ (α - 1)) * (b ^ α / d ^ (α - 1)) := by
+  rw [Real.mul_rpow ha hb, Real.mul_rpow hc hd, mul_div_mul_comm]
+
 private theorem renyiMomentReal_prodJoint {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
     (P1 Q1 : PMF Ω₁) (P2 Q2 : PMF Ω₂) {α : ℝ} :
     renyiMomentReal (InformationTheory.prodJoint P1 P2)
@@ -509,17 +499,8 @@ private theorem renyiMomentReal_prodJoint {Ω₁ Ω₂ : Type*} [Fintype Ω₁] 
         = (Q1 a).toReal * (Q2 b).toReal := by
     intro a b
     rw [InformationTheory.prodJoint_apply, ENNReal.toReal_mul]
-  simp_rw [hpt, hqt]
-  have hterm : ∀ a b,
-      ((P1 a).toReal * (P2 b).toReal) ^ α
-          / ((Q1 a).toReal * (Q2 b).toReal) ^ (α - 1)
-        = ((P1 a).toReal ^ α / (Q1 a).toReal ^ (α - 1))
-          * ((P2 b).toReal ^ α / (Q2 b).toReal ^ (α - 1)) := by
-    intro a b
-    rw [Real.mul_rpow ENNReal.toReal_nonneg ENNReal.toReal_nonneg,
-      Real.mul_rpow ENNReal.toReal_nonneg ENNReal.toReal_nonneg,
-      mul_div_mul_comm]
-  simp_rw [hterm, ← Finset.sum_mul_sum]
+  simp_rw [hpt, hqt, rpow_mul_div_mul ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+    ENNReal.toReal_nonneg ENNReal.toReal_nonneg, ← Finset.sum_mul_sum]
 
 theorem renyiMoment_prodJoint {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
     (P1 Q1 : PMF Ω₁) (P2 Q2 : PMF Ω₂) {α : ℝ} :
@@ -575,6 +556,13 @@ theorem renyiDiv_prodJoint {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
     EReal.coe_eq_coe_iff]
   exact renyiDivReal_prodJoint _ _ _ _ hα hs1 hs2
 
+/-- For PMFs `P` and `Q` on a finite outcome type with `Support P Q` and `1 < α`, the
+bound `renyiDiv P Q α ≤ ε` in `EReal` is the real bound `renyiDivReal P Q α ≤ ε`. -/
+private theorem renyiDiv_le_coe_iff {Ω : Type*} [Fintype Ω] {P Q : PMF Ω} {α ε : ℝ}
+    (hs : Support P Q) (hα : 1 < α) :
+    renyiDiv P Q α ≤ (ε : EReal) ↔ renyiDivReal P Q α ≤ ε := by
+  rw [renyiDiv_of_support hs hα, EReal.coe_le_coe_iff]
+
 theorem isRDP_prodJoint {Database A B : Type*} [Fintype A] [Fintype B]
     {M1 : Database → PMF A} {M2 : Database → PMF B}
     {adj : Database → Database → Prop} {α ε1 ε2 : ℝ}
@@ -585,17 +573,11 @@ theorem isRDP_prodJoint {Database A B : Type*} [Fintype A] [Fintype B]
   refine ⟨add_nonneg h1.1 h2.1, hα, fun d d' hadj => ?_⟩
   obtain ⟨hs1, hdiv1⟩ := h1.2.2 d d' hadj
   obtain ⟨hs2, hdiv2⟩ := h2.2.2 d d' hadj
-  have h1R : renyiDivReal (M1 d) (M1 d') α ≤ ε1 := by
-    rw [renyiDiv_of_support hs1 hα] at hdiv1
-    exact EReal.coe_le_coe_iff.mp hdiv1
-  have h2R : renyiDivReal (M2 d) (M2 d') α ≤ ε2 := by
-    rw [renyiDiv_of_support hs2 hα] at hdiv2
-    exact EReal.coe_le_coe_iff.mp hdiv2
-  refine ⟨support_prodJoint _ _ _ _ hs1 hs2, ?_⟩
-  rw [renyiDiv_prodJoint _ _ _ _ hα hs1 hs2,
-    renyiDiv_of_support hs1 hα,
-    renyiDiv_of_support hs2 hα, ← EReal.coe_add,
-    EReal.coe_le_coe_iff]
+  have h1R : renyiDivReal (M1 d) (M1 d') α ≤ ε1 := (renyiDiv_le_coe_iff hs1 hα).mp hdiv1
+  have h2R : renyiDivReal (M2 d) (M2 d') α ≤ ε2 := (renyiDiv_le_coe_iff hs2 hα).mp hdiv2
+  have hsJ := support_prodJoint _ _ _ _ hs1 hs2
+  refine ⟨hsJ, ?_⟩
+  rw [renyiDiv_le_coe_iff hsJ hα, renyiDivReal_prodJoint _ _ _ _ hα hs1 hs2]
   exact add_le_add h1R h2R
 
 private theorem exp_rpow (a b : ℝ) :
@@ -657,12 +639,7 @@ private theorem support_bind_adaptive {Database A B : Type*}
       ((M1 d').bind (fun y => (M2 d' y).map (fun z => (y, z)))) := by
   rintro ⟨y, z⟩ hne
   rw [bind_map_pair_apply] at hne ⊢
-  have h1 : M1 d y ≠ 0 := by
-    intro h0
-    exact hne (by rw [h0, zero_mul])
-  have h2 : M2 d y z ≠ 0 := by
-    intro h0
-    exact hne (by rw [h0, mul_zero])
+  obtain ⟨h1, h2⟩ := mul_ne_zero_iff.mp hne
   exact mul_ne_zero (hs1 y h1) (hs2 y z h2)
 
 private theorem renyiMomentReal_bind_adaptive {Database A B : Type*}
@@ -675,17 +652,8 @@ private theorem renyiMomentReal_bind_adaptive {Database A B : Type*}
         * renyiMomentReal (M2 d y) (M2 d' y) α := by
   unfold renyiMomentReal
   rw [Fintype.sum_prod_type]
-  simp_rw [bind_map_pair_toReal]
-  have hterm : ∀ y z,
-      (((M1 d y).toReal * ((M2 d y) z).toReal) ^ α)
-        / (((M1 d' y).toReal * ((M2 d' y) z).toReal) ^ (α - 1))
-      = (((M1 d y).toReal ^ α / (M1 d' y).toReal ^ (α - 1)))
-        * (((M2 d y) z).toReal ^ α / ((M2 d' y) z).toReal ^ (α - 1)) := by
-    intro y z
-    rw [Real.mul_rpow ENNReal.toReal_nonneg ENNReal.toReal_nonneg,
-      Real.mul_rpow ENNReal.toReal_nonneg ENNReal.toReal_nonneg,
-      mul_div_mul_comm]
-  simp_rw [hterm]
+  simp_rw [bind_map_pair_toReal, rpow_mul_div_mul ENNReal.toReal_nonneg
+    ENNReal.toReal_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg]
   apply Finset.sum_congr rfl
   intro y _
   rw [← Finset.mul_sum]
@@ -710,16 +678,13 @@ theorem isRDP_bind_adaptive {Database A B : Type*} [Fintype A] [Fintype B]
       ((M1 d').bind (fun y => (M2 d' y).map (fun z => (y, z)))) :=
     support_bind_adaptive hs1 (fun y => (hpair y).1)
   refine ⟨hsJ, ?_⟩
-  have h1R : renyiDivReal (M1 d) (M1 d') α ≤ ε1 := by
-    rw [renyiDiv_of_support hs1 hα] at hdiv1
-    exact EReal.coe_le_coe_iff.mp hdiv1
+  have h1R : renyiDivReal (M1 d) (M1 d') α ≤ ε1 := (renyiDiv_le_coe_iff hs1 hα).mp hdiv1
   have h2R : ∀ y, renyiMomentReal (M2 d y) (M2 d' y) α
       ≤ Real.exp ((α - 1) * ε2) := by
     intro y
     obtain ⟨hs2y, hdiv2y⟩ := hpair y
-    have hR : renyiDivReal (M2 d y) (M2 d' y) α ≤ ε2 := by
-      rw [renyiDiv_of_support hs2y hα] at hdiv2y
-      exact EReal.coe_le_coe_iff.mp hdiv2y
+    have hR : renyiDivReal (M2 d y) (M2 d' y) α ≤ ε2 :=
+      (renyiDiv_le_coe_iff hs2y hα).mp hdiv2y
     exact moment_le_exp_of_renyiDiv _ _ hα hs2y hR
   have hM1 : renyiMomentReal (M1 d) (M1 d') α ≤ Real.exp ((α - 1) * ε1) :=
     moment_le_exp_of_renyiDiv _ _ hα hs1 h1R
@@ -759,7 +724,7 @@ theorem isRDP_bind_adaptive {Database A B : Type*} [Fintype A] [Fintype B]
         ((M1 d).bind (fun y => (M2 d y).map (fun z => (y, z))))
         ((M1 d').bind (fun y => (M2 d' y).map (fun z => (y, z)))) α :=
     lt_of_lt_of_le zero_lt_one (one_le_renyiMomentReal _ _ hα hsJ)
-  rw [renyiDiv_of_support hsJ hα, EReal.coe_le_coe_iff]
+  rw [renyiDiv_le_coe_iff hsJ hα]
   unfold renyiDivReal
   have hlog : Real.log (renyiMomentReal
         ((M1 d).bind (fun y => (M2 d y).map (fun z => (y, z))))
@@ -799,9 +764,7 @@ theorem holder_event_bound {Ω : Type*} [Fintype Ω] (P Q : PMF Ω) {α : ℝ}
       = (P w).toReal := by
     intro w _
     by_cases hq0 : (Q w).toReal = 0
-    · have hp0 : (P w).toReal = 0 := by
-        by_contra hne
-        exact (support_toReal hs w hne) hq0
+    · have hp0 : (P w).toReal = 0 := not_imp_not.mp (support_toReal hs w) hq0
       rw [hp0, hq0]
       simp
     · exact div_mul_cancel₀ _ (ne_of_gt (Real.rpow_pos_of_pos
@@ -907,10 +870,7 @@ theorem approx_event_of_renyi {Ω : Type*} [Fintype Ω] (P Q : PMF Ω)
   have hα1ne : α - 1 ≠ 0 := ne_of_gt hα1
   have hδne : δ ≠ 0 := ne_of_gt hδ0
   have hH := holder_event_bound P Q hα hs s
-  have hdivR : renyiDivReal P Q α ≤ ε := by
-    have h := hdiv
-    rw [renyiDiv_of_support hs hα] at h
-    exact EReal.coe_le_coe_iff.mp h
+  have hdivR : renyiDivReal P Q α ≤ ε := (renyiDiv_le_coe_iff hs hα).mp hdiv
   have hM := moment_le_exp_of_renyiDiv P Q hα hs hdivR
   have hQS_nn : 0 ≤ ∑ w ∈ s, (Q w).toReal :=
     Finset.sum_nonneg (fun w _ => ENNReal.toReal_nonneg)

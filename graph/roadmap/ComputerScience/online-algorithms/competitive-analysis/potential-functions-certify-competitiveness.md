@@ -15,11 +15,11 @@ Sum the inequality along the joint run and telescope; the final potential is non
 ## Depends on
 
 - [Online request-serving problem and competitive ratio](online-problem-and-competitive-ratio.md)
-- [Amortized cost of an operation](../../data-structures/amortized-analysis/amortized-cost.md)
+- [Amortized cost of an operation](../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
 
 ## Proof depends on
 
-- [Potential method: amortized costs bound actual costs](../../data-structures/amortized-analysis/sum-cost-le-sum-amortized-cost.md)
+- [Potential method: amortized costs bound actual costs](../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/sum-cost-le-sum-amortized-cost.md)
 
 ## Sources
 

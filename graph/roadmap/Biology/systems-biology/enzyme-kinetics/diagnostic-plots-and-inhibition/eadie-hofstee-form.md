@@ -25,7 +25,7 @@ Proof prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Dowd and Riggs (p. 863, discussion of Equations 1a–1c) note that a plot of $v$ against $v/C_S$ "will show some degree of inevitable correlation", and that for Equation 1a "both plotted variables are subject to error, and the ordinary method of fitting a line to the points by the method of least squares is theoretically no longer applicable".
+The source's claims beyond the statement above. Dowd and Riggs (p. 863, discussion of Equations 1a–1c) note that a plot of $v$ against $v/C_S$ is bound to show a certain amount of correlation, and that for Equation 1a, with errors in each of the two plotted variables, fitting a straight line through the data by ordinary least squares no longer applies in theory.
 
 ## Sources
 

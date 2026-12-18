@@ -11,6 +11,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd
+public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven
+public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd
 
 /-!
 # Enumeration of saturated regular simple stacks
@@ -24,6 +26,11 @@ $n + 2 \le m$, the largest number of arcs, the relation between $LO_k$ and $R_s$
 $LO_0(0) = 1$ and $LO_1(n) = 0$ for $n \le 4$. The theorem `kSaturatedCount_zero_of_odd` is
 proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd`.
+The theorem `kSaturatedCount_zero_of_even` is
+proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`.
+The theorem `kSaturatedCount_one_of_odd` is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd`.
 
 The statements recorded here:
 
@@ -32,10 +39,7 @@ The statements recorded here:
   (Theorem 2).
 * `saturatedCount_two_eq_saturatedFormulaTwo`: for natural numbers `n` and `k` with $n \ge 1$,
   $R_s(n, k; 2)$ is the binomial sum `saturatedFormulaTwo n k` (Corollary 1).
-* `kSaturatedCount_zero_of_even`: for every even `n` with $n \ge 2$, $LO_0(n) = n(n+2)/8$
-  (Clote 2006).
-* `kSaturatedCount_one_of_odd`, `kSaturatedCount_one_of_even`: for every odd `n` with $n \ge 3$,
-  $LO_1(n) = \frac{(n-1)(n-3)}{192}(n^2 + 8n + 31)$, and for every even `n` with $n \ge 2$,
+* `kSaturatedCount_one_of_even`: for every even `n` with $n \ge 2$,
   $LO_1(n) = \frac{(n-2)(n-4)}{9216}(n^4 + 12n^3 + 68n^2 - 288n - 2304)$ (Corollary 2).
 * `extendedSaturatedCount_eq_extendedFormula`: for natural numbers `n` and `k` with $n \ge 6$
   and $k \ge 3$, $ELO(n, k)$ is the double sum of Theorem 1.
@@ -80,25 +84,6 @@ with $\binom{t}{n-2k-t} = 0$ when $n - 2k - t < 0$.
 Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Corollary 1, equation (3.4). -/
 public theorem_wanted saturatedCount_two_eq_saturatedFormulaTwo (n k : ℕ) (hn : 1 ≤ n) :
     (saturatedCount 2 n k : ℚ) = saturatedFormulaTwo n k
-
-/-- **Number of optimal 2-regular simple stacks on an even number of vertices.** For every even
-natural number `n` with $n \ge 2$, the number of 2-regular simple stacks on $[n]$ with the largest
-number of arcs is $LO_0(n) = n(n+2)/8$.
-
-Source: P. Clote, *Combinatorics of saturated secondary structures of RNA*, J. Comput. Biol.
-13(9) (2006), 1640–1657, Corollary 13, as stated in Guo, Jin, Sun and Weng, arXiv:2112.13087
-(2021), equation (1.1). -/
-public theorem_wanted kSaturatedCount_zero_of_even (n : ℕ) (hn : Even n) (h2 : 2 ≤ n) :
-    (kSaturatedCount 0 n : ℚ) = n * (n + 2) / 8
-
-/-- **Number of 1-saturated 2-regular simple stacks on an odd number of vertices.** For every odd
-natural number `n` with $n \ge 3$, the number of 1-saturated 2-regular simple stacks on $[n]$ is
-
-$$LO_1(n) = \frac{(n-1)(n-3)}{192}\,(n^2 + 8n + 31).$$
-
-Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Corollary 2, equation (3.7). -/
-public theorem_wanted kSaturatedCount_one_of_odd (n : ℕ) (hn : Odd n) (h3 : 3 ≤ n) :
-    (kSaturatedCount 1 n : ℚ) = ((n : ℚ) - 1) * ((n : ℚ) - 3) / 192 * ((n : ℚ) ^ 2 + 8 * n + 31)
 
 /-- **Number of 1-saturated 2-regular simple stacks on an even number of vertices.** For every
 even natural number `n` with $n \ge 2$, the number of 1-saturated 2-regular simple stacks on $[n]$
