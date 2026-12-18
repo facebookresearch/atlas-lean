@@ -6,4 +6,4 @@ by $2t$, tends to $f(x)$ as $t$ decreases to zero.
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

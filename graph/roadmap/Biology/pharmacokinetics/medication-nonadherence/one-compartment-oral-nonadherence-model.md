@@ -61,7 +61,7 @@ None.
 
 ## Remarks
 
-The source calls $\kappa$ "the (possibly negative) concentration scale" (Section 2.1, Eq. (7)) and notes that "$\mu$, $\varepsilon$, and $\theta$ are symmetric functions of $\alpha:=e^{-k_e\tau}$ and $\beta:=e^{-k_a\tau}$" (Section 2.3).
+The source calls $\kappa$ the concentration scale, which may be negative (Section 2.1, Eq. (7)), and notes that $\mu$, $\varepsilon$ and $\theta$ are symmetric in $\alpha:=e^{-k_e\tau}$ and $\beta:=e^{-k_a\tau}$ (Section 2.3).
 
 ## Related topics
 

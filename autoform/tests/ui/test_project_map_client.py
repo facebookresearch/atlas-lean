@@ -336,6 +336,52 @@ def test_without_search_json_the_map_still_draws_and_says_search_is_unavailable(
     """, library, hash="#result=" + "Algebra/groups/lagrange".replace("/", "%2F"))
 
 
+def test_an_address_that_moved_opens_where_it_went(tmp_path: Path) -> None:
+    library = _library(tmp_path)
+    search = json.loads((library / "search.json").read_text(encoding="utf-8"))
+    search["moved"] = {"folders": {"Algebra/old-groups": "Algebra/groups"},
+                       "pages": {"Algebra/sylow": "Algebra/groups/cauchy"}}
+    (library / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
+    arrives = r"""
+      await wait(40);
+      assert.deepStrictEqual(errors.splice(0), []);
+      assert.strictEqual(decodeURIComponent(location.hash), %s);
+    """
+    # A folder that moved opens as the part it is now, and the address names that part.
+    _walk(tmp_path, arrives % json.dumps("#part=Algebra/groups"), library, hash="#part=Algebra%2Fold-groups")
+    # A page goes with the nearest folder above it that moved, and a page with an entry of its own goes there.
+    _walk(tmp_path, arrives % json.dumps("#result=Algebra/groups/lagrange") + r"""
+      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Lagrange's theorem");
+    """, library, hash="#result=Algebra%2Fold-groups%2Flagrange")
+    _walk(tmp_path, arrives % json.dumps("#result=Algebra/groups/cauchy") + r"""
+      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Cauchy's theorem");
+    """, library, hash="#result=Algebra%2Fsylow")
+    # A group the map made up, renumbered since, opens the part that held it; a page nothing names opens the nearest
+    # part above it.
+    _walk(tmp_path, arrives % json.dumps("#part=Algebra"), library, hash="#part=Algebra%2F~4")
+    _walk(tmp_path, arrives % json.dumps("#part=Algebra/groups"), library, hash="#result=Algebra%2Fgroups%2Fgone")
+    # A navigation the reader makes while search loads wins: the old address gives way to it.
+    _walk(tmp_path, r"""
+      await wait(20);
+      const rect = $$('.pm-part').find(node => node.getAttribute('data-part') === 'Analysis').querySelector('rect');
+      emit(rect, 'pointerdown', {button: 0, clientX: 30, clientY: 30, pointerId: 1});
+      emit(rect, 'pointerup', {button: 0, clientX: 30, clientY: 30, pointerId: 1});
+      await wait(40);
+      net.release('search.json'); await wait(40);
+      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Analysis');
+      assert.strictEqual(decodeURIComponent(location.hash), '#part=Algebra/old-groups');
+      assert.deepStrictEqual(errors.splice(0), []);
+    """, library, hash="#part=Algebra%2Fold-groups", hold="search.json")
+    # Without a known part above it, the map says what it does not know, as without "moved".
+    _walk(tmp_path, r"""
+      await wait(40);
+      assert($('.pm-hint').textContent.startsWith('Something went wrong'), $('.pm-hint').textContent);
+      assert.deepStrictEqual(errors.splice(0).map(error => error.split('\n')[0]), ['Error: Unknown part Nowhere']);
+    """, library, hash="#part=Nowhere")
+    (library / "search.json").write_text(json.dumps({key: value for key, value in search.items() if key != "moved"}),
+                                         encoding="utf-8")
+    _walk(tmp_path, arrives % json.dumps("#part=Algebra"), library, hash="#part=Algebra%2Fold-groups")
+
 def test_on_a_phone_a_world_taller_than_the_stage_opens_at_full_width_from_the_top(tmp_path: Path) -> None:
     regions = tmp_path / "regions"
     records: list[dict[str, object]] = [{"id": "roadmap", "kind": "scope", "title": "Library", "parent": None, "result": False}]
