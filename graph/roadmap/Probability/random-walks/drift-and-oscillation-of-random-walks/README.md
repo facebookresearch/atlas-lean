@@ -52,3 +52,4 @@
 - [Random-walk dichotomy on sequence space, finite-limit form](dichotomy-product.md)
 - [Random-walk dichotomy](random-walk-dichotomy-zero.md)
 - [Random-walk dichotomy, finite-limit form](random-walk-dichotomy.md)
+- [Drift and diffusion in a lattice walk](drift-and-diffusion-in-a-lattice-walk/README.md)
