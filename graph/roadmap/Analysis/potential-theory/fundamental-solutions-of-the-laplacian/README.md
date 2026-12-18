@@ -9,3 +9,4 @@
 - [Second derivatives of Newtonian potentials](second-derivatives-of-newtonian-potentials/README.md)
 - [Fundamental solution of the Laplacian in dimension three](exists-fundamental-solution-laplacian.md)
 - [The Newton potential is harmonic away from the origin](newton-potential-harmonic.md)
+- [Radial volume potentials in a shell](radial-volume-potentials-in-a-shell/README.md)
