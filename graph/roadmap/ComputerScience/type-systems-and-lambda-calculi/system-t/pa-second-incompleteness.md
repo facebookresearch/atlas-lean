@@ -29,4 +29,4 @@ $$
 
 ## Sources
 
-- Peter Smith, [*An Introduction to Gödel's Theorems*](https://www.logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, 2020, §31.1, pp. 233–234 and §31.3, Theorem 31.1, pp. 235–236. For the fixed point and derivability conditions: §§24.3–24.4, Theorems 24.2–24.4, pp. 179–181; §§33.1–33.2, Theorems 33.2–33.3, pp. 245–248; §§35.1–35.2, pp. 258–260.
+- Peter Smith, [*An Introduction to Gödel's Theorems*](https://logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, August 2020, §31.1, pp. 233–234 and §31.3, Theorem 31.1, pp. 235–236. For the fixed point and derivability conditions: §§24.3–24.4, Theorems 24.2–24.4, pp. 179–181; §§33.1–33.2, Theorems 33.2–33.3, pp. 245–248; §§35.1–35.2, pp. 258–260.

@@ -22,4 +22,4 @@ This predicate satisfies the Hilbert–Bernays–Löb derivability conditions: f
 
 ## Sources
 
-- Peter Smith, [*An Introduction to Gödel's Theorems*](https://www.logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, 2020, §§24.1–24.2, pp. 177–178, Theorem 24.1 (C1); §§33.1–33.2, pp. 245–246; §§35.1–35.2, pp. 258–260, Theorems 35.1 and 35.3, with Theorem 35.2 for the third condition.
+- Peter Smith, [*An Introduction to Gödel's Theorems*](https://logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, August 2020, §§24.1–24.2, pp. 177–178, Theorem 24.1 (C1); §§33.1–33.2, pp. 245–246; §§35.1–35.2, pp. 258–260, Theorems 35.1 and 35.3, with Theorem 35.2 for the third condition.

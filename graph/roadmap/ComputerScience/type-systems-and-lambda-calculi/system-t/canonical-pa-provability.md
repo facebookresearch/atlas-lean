@@ -16,7 +16,9 @@ $$
 \bigl(F(0)\land \forall x\,(F(x)\to F(Sx))\bigr)\to \forall x\,F(x).
 $$
 
-Here $S$ denotes successor, $x,y$ are variables and $F(x)$ is any arithmetic formula with $x$ free and any number of additional free parameters, including none. Write $\mathrm{PA}\vdash A$ when there is a proof of the sentence $A$ in this calculus. Which sentences are provable does not depend on the choice of calculus, so this is the relation of [Provability in Peano arithmetic](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/paprovable.md). A proof is a nonempty list of formulas, ending in $A$. Each line is a logical or arithmetic axiom, a formula $C$ inferred from earlier lines $B$ and $B\to C$, or a universal generalization of an earlier formula.
+Here $S$ denotes successor, $x,y$ are variables and $F(x)$ is any arithmetic formula with $x$ free and any number of additional free parameters, including none. Write $\mathrm{PA}\vdash A$ when there is a proof of the sentence $A$ in this calculus. A proof is a nonempty list of formulas, ending in $A$. Each line is a logical or arithmetic axiom, a formula $C$ inferred from earlier lines $B$ and $B\to C$, or a universal generalization of an earlier formula.
+
+The agreement with [Provability in Peano arithmetic](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/paprovable.md) is on provable sentences, not on proof codes. The proof checker here uses Hilbert proofs and does not count the predecessor axiom Q7 as a separate axiom (Smith, §13.2, p. 91 on the redundancy of Q7, p. 92 on the choice of calculus).
 
 Expand abbreviations before coding. For $i=0,1,\ldots$, variable $v_i$ has code $2(i+1)$. Assign the odd numbers from $1$ to $27$ in order to the symbols
 
@@ -45,8 +47,10 @@ To define $\Sigma_1$, first form the smallest class containing comparisons $s=t$
 - [Language of arithmetic](../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/arithmetic-language.md)
 - [Numerals](../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md)
 - [Peano arithmetic](../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/patheory.md): the theory, with the axiom presentation for coding specified above.
+- [Every nonzero number is a successor (axiom Q7)](../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/q-axiom-seven.md): the predecessor axiom, numbered 3 in Smith's presentation of Robinson arithmetic.
 - [Provability in Peano arithmetic](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/paprovable.md)
+- [Arithmetization of syntax and the diagonal lemma](../../../Logic/proof-theory/arithmetization-of-syntax-and-the-diagonal-lemma.md): representation of the proof relation by an arithmetic formula correct on every pair of numerals.
 
 ## Sources
 
-- Peter Smith, [*An Introduction to Gödel's Theorems*](https://www.logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, 2020. For the logic and syntax: §13.2, pp. 91–92; §11.2, pp. 72–73; §§11.4–11.5, pp. 74 and 77. For coding and representation: §19.1, pp. 136–137; §19.3, p. 139; §20.4, pp. 149–151; §2.2, p. 9; §14.2, pp. 99–101; §14.6, p. 107; §5.5, pp. 43–44; §17.4, p. 129. For the predicate and notation: §24.1, p. 177; §31.1, pp. 233–234; §33.1, p. 245.
+- Peter Smith, [*An Introduction to Gödel's Theorems*](https://logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, August 2020 ([author's download page](https://logicmatters.net/igt/)). For the logic and syntax: §13.2, pp. 91–92; §11.2, pp. 72–73; §§11.4–11.5, pp. 74 and 77. For coding and representation: §19.1, pp. 136–137 (basic symbol codes on p. 137, including $21$ for $0$); §19.3, p. 139; §20.4, pp. 149–151 (Theorem 20.7 on p. 151); §2.2, p. 9; §14.2, pp. 99–101; §14.6, p. 107; §5.5, pp. 43–44; §17.4, p. 129. For the predicate and notation: §24.1, p. 177; §31.1, pp. 233–234; §33.1, p. 245.

@@ -17,4 +17,4 @@ $$
 
 ## Sources
 
-- Peter Smith, [*An Introduction to Gödel's Theorems*](https://www.logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, 2020, §11.5, p. 77; §33.1, p. 245; §35.2, Theorem 35.2 and proof sketch, pp. 259–260.
+- Peter Smith, [*An Introduction to Gödel's Theorems*](https://logicmatters.net/igt/pdfs/GodelBookLM.pdf), second edition, Logic Matters corrected reprint, August 2020, §11.5, p. 77; §33.1, p. 245; §35.2, Theorem 35.2 and proof sketch, pp. 259–260.
