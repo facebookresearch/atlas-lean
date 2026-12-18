@@ -24821,6 +24821,7 @@
 "Convexity.StdSimplex.unique_preimage_of_injective": "3eadaee4282fb5ac",
 "Convexity.StdSimplex.weights_iConvexComb_eq_sum": "0aac290779602b4b",
 "Convexity.StdSimplex.weights_map_apply": "1593c4d92dabecad",
+"CoreDepth.census": "b347401cd924ce64",
 "CorrelationDomains.AveragingTag": "8549e3c837501c0f",
 "CorrelationDomains.CorrelationRequest": "b89998cef50f7b2c",
 "CorrelationDomains.FlowConditions": "afdf64aeca21e19b",
