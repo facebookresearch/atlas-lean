@@ -16,8 +16,8 @@ open scoped ContDiff
 namespace WantedExt.Dynamics.FiniteKuramotoModel.Test
 
 /-- Positive test for `kuramotoField_contDiff` with `N = 2`, `omega = ![1, -1]`, and `K = 2`:
-verifies smoothness, existence of the torus vector field `F`, nonzero evaluation
-`F (fun i => ↑(![0, Real.pi / 2] i)) 0 = 2`, and `2π`-periodicity of the lifted field. -/
+evaluates the torus vector field `F` at coordinate `0` on `![0, Real.pi / 2]` and at the shifted
+point `![2 * Real.pi, Real.pi / 2 + 2 * Real.pi]`, obtaining `2` in both cases. -/
 example :
     ContDiff ℝ ∞ (kuramotoField 2 ![1, -1] 2) ∧
       ∃ F : (Fin 2 → Real.Angle) → (Fin 2 → ℝ),
