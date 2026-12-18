@@ -123,27 +123,7 @@ theorem actual_majoranaXY_trace {N : ℕ} [NeZero N] (J : ℝ) (hJ : 0 < J)
     Matrix.trace (majoranaX ((ZMod.finEquiv N).symm i) *
       majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) =
         Complex.I * contraction (aCoefficients J i) (bCoefficients J j) := by
-  have h := modeField_pair_trace J J false (aCoefficients J i) (bCoefficients J j)
-  rw [a_modes J hJ.le i, b_modes J hJ.le j,
-    (site_majorana_fields i).1, (site_majorana_fields j).2] at h
-  have ht : (-Complex.I) * Matrix.trace
-      (majoranaX ((ZMod.finEquiv N).symm i) *
-        majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) =
-      contraction (aCoefficients J i) (bCoefficients J j) := by
-    simpa only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul] using h
-  have hunit : Complex.I * (-Complex.I) = 1 := by
-    rw [mul_neg, ← pow_two, Complex.I_sq]
-    norm_num
-  calc
-    _ = 1 * Matrix.trace (majoranaX ((ZMod.finEquiv N).symm i) *
-        majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) := by simp
-    _ = (Complex.I * (-Complex.I)) * Matrix.trace
-        (majoranaX ((ZMod.finEquiv N).symm i) *
-          majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) := by rw [hunit]
-    _ = Complex.I * ((-Complex.I) * Matrix.trace
-        (majoranaX ((ZMod.finEquiv N).symm i) *
-          majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false)) := mul_assoc _ _ _
-    _ = _ := by rw [ht]
+  exact majoranaXY_pair_trace J hJ.le i j
 
 /-- The constructed three-spin critical vacuum, not an independent test vector,
 has the adjacent original-site covariance 2/9 at the nonzero coupling J = 1. -/

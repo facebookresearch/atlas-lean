@@ -1022,6 +1022,38 @@ lemma b_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     Finset.sum_neg_distrib]
   module
 
+/-- The Hermitian Jordan–Wigner Majorana XY trace in the critical empty-mode
+vacuum equals the mixed coefficient contraction with its forced phase.
+
+Source: derived here from `modeField_pair_trace`, `a_modes`, `b_modes` and
+`site_majorana_fields`. -/
+lemma majoranaXY_pair_trace (J : ℝ) (hJ : 0 ≤ J)
+    (i j : ZMod N) :
+    Matrix.trace (majoranaX ((ZMod.finEquiv N).symm i) *
+      majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) =
+        Complex.I * contraction (aCoefficients J i) (bCoefficients J j) := by
+  have h := modeField_pair_trace J J false (aCoefficients J i) (bCoefficients J j)
+  rw [a_modes J hJ i, b_modes J hJ j,
+    (site_majorana_fields i).1, (site_majorana_fields j).2] at h
+  have ht : (-Complex.I) * Matrix.trace
+      (majoranaX ((ZMod.finEquiv N).symm i) *
+        majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) =
+      contraction (aCoefficients J i) (bCoefficients J j) := by
+    simpa only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul] using h
+  have hunit : Complex.I * (-Complex.I) = 1 := by
+    rw [mul_neg, ← pow_two, Complex.I_sq]
+    norm_num
+  calc
+    _ = 1 * Matrix.trace (majoranaX ((ZMod.finEquiv N).symm i) *
+        majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) := by simp
+    _ = (Complex.I * (-Complex.I)) * Matrix.trace
+        (majoranaX ((ZMod.finEquiv N).symm i) *
+          majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false) := by rw [hunit]
+    _ = Complex.I * ((-Complex.I) * Matrix.trace
+        (majoranaX ((ZMod.finEquiv N).symm i) *
+          majoranaY ((ZMod.finEquiv N).symm j) * vacuum J J false)) := mul_assoc _ _ _
+    _ = _ := by rw [ht]
+
 /-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
 Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
 and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
