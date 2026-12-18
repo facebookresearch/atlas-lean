@@ -17,18 +17,19 @@ public import Mathlib.Logic.Relation
 Two repetitiveness measures of a finite string `T`:
 
 - `smallestSLPSize T`, the number of rules of a smallest straight-line program for `T`
-  (the measure `g` of Kempa and Prezza, Section 2, where an SLP is a collage system with only
+  (the measure `g` of Kempa and Prezza, §2, where an SLP is a collage system with only
   the rules `X → a` and `X → A B`, and the size of a collage system is its number of rules);
 - `macroSchemeSize T`, the least number of phrases of a bidirectional macro scheme for `T`
-  (the measure `b` of Navarro, Section 3.3).
+  (the measure `b` of Navarro, §3.3).
 
 Strings are lists, and positions and nonterminals are zero-based.
 
-Sources: D. Kempa and N. Prezza, *At the Roots of Dictionary Compression: String Attractors*,
-STOC 2018, pp. 827–840, doi:10.1145/3188745.3188814, Section 2 (collage systems and SLPs),
-arXiv:1710.10964v4; G. Navarro, *Indexing Highly Repetitive String Collections, Part I:
-Repetitiveness Measures*, ACM Computing Surveys 54(2) (2021), Article 29,
-doi:10.1145/3434399, Section 3.3, arXiv:2004.02781.
+## References
+
+- [D. Kempa and N. Prezza, *At the Roots of Dictionary Compression: String Attractors*
+  (§2: collage systems and straight-line programs)][kempa2019attractors]
+- [G. Navarro, *Indexing Highly Repetitive String Collections*
+  (§3.3: bidirectional macro schemes; §3.4: grammar compression)][navarro2022repetitive]
 -/
 
 @[expose] public section
@@ -117,17 +118,16 @@ end SLP
 program for `T`: a valid program (one rule `X → a` or `X → Y Z` per nonterminal, each right side
 using only earlier nonterminals) whose start nonterminal expands to `T`.
 
-This is the measure `g` of Kempa and Prezza, Section 2, where an SLP is a collage system with
+This is the measure `g` of Kempa and Prezza (§2), where an SLP is a collage system with
 only the rules `X → a` and `X → A B` and the size of a collage system is its number of rules.
-Navarro, Section 3.4, measures `g` instead as the total right-side length of a smallest grammar.
+Navarro (§3.4) measures `g` instead as the total right-side length of a smallest grammar.
 
-Every expansion is nonempty, so no program generates the empty list, and the infimum of the
+Every expansion is nonempty, so no valid SLP generates the empty list, and the infimum of the
 empty set makes `smallestSLPSize [] = 0`.
 
-Sources: D. Kempa and N. Prezza, *At the Roots of Dictionary Compression: String Attractors*,
-STOC 2018, doi:10.1145/3188745.3188814, Section 2, arXiv:1710.10964v4; G. Navarro, *Indexing
-Highly Repetitive String Collections, Part I: Repetitiveness Measures*, ACM Computing Surveys
-54(2) (2021), doi:10.1145/3434399, Section 3.4, arXiv:2004.02781. -/
+Source: [D. Kempa and N. Prezza, *At the Roots of Dictionary Compression: String Attractors*
+(§2)][kempa2019attractors]; [G. Navarro, *Indexing Highly Repetitive String Collections*
+(§3.4)][navarro2022repetitive]. -/
 noncomputable def smallestSLPSize (T : List α) : ℕ :=
   sInf {n | ∃ G : SLP α, G.IsSLPFor T ∧ G.size = n}
 
@@ -168,15 +168,15 @@ phrase with source `s` equals the substring of `T` of the same length starting a
 lies inside `T`, to the left or to the right of the phrase, overlaps allowed), and following the
 copy pointers from every position of `T` reaches an explicit position.
 
-This is Navarro's definition, Section 3.3, after Storer and Szymanski: the function `f` with
-`f(i) = 0` at an explicit symbol and `f(i + t) = f(i) + t` along a copied phrase `S[i..j]`, and
-the scheme valid when every position `i` has some `k > 0` with `f^k(i) = 0`. Here an explicit
-position is the end of a chain, so a chain reaching it in zero or more pointer steps is one
-reaching `0` in one more step.
+This is Navarro's definition (§3.3): the function `f` with `f(i) = 0` at an explicit symbol
+and `f(i + t) = f(i) + t` along a copied phrase `S[i..j]`, and the scheme valid when every
+position `i` has some `k > 0` with `f^k(i) = 0`. Here an explicit position is the end of a
+chain, so a chain reaching it in zero or more pointer steps is one reaching `0` in one more
+step. Navarro credits the notion to J. A. Storer and T. G. Szymanski, *Data Compression via
+Textual Substitution*, Journal of the ACM 29(4) (1982), 928–951 (not read; unverified).
 
-Source: G. Navarro, *Indexing Highly Repetitive String Collections, Part I: Repetitiveness
-Measures*, ACM Computing Surveys 54(2) (2021), doi:10.1145/3434399, Section 3.3,
-arXiv:2004.02781. -/
+Source: [G. Navarro, *Indexing Highly Repetitive String Collections*
+(§3.3)][navarro2022repetitive]. -/
 def IsBidirectionalMacroScheme (T : List α) (phrases : List MacroPhrase) : Prop :=
   (phrases.map MacroPhrase.length).sum = T.length ∧
     (∀ k : Fin phrases.length,
@@ -191,9 +191,8 @@ def IsBidirectionalMacroScheme (T : List α) (phrases : List MacroPhrase) : Prop
 /-- **Bidirectional macro scheme size `b(T)`.** The least number of phrases of a bidirectional
 macro scheme for `T` (`IsBidirectionalMacroScheme`).
 
-Source: G. Navarro, *Indexing Highly Repetitive String Collections, Part I: Repetitiveness
-Measures*, ACM Computing Surveys 54(2) (2021), doi:10.1145/3434399, Section 3.3,
-arXiv:2004.02781. -/
+Source: [G. Navarro, *Indexing Highly Repetitive String Collections*
+(§3.3)][navarro2022repetitive]. -/
 noncomputable def macroSchemeSize (T : List α) : ℕ :=
   sInf {n | ∃ phrases : List MacroPhrase, IsBidirectionalMacroScheme T phrases ∧
     phrases.length = n}
