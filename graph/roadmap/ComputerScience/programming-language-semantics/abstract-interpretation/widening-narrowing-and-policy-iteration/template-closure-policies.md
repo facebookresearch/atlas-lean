@@ -21,6 +21,8 @@ $$
 
 - [Template polyhedra and their concretization](template-polyhedra.md)
 - [Template abstraction by nonnegative multipliers](template-abstraction.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 

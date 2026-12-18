@@ -20,7 +20,7 @@ $$
 \end{cases}
 $$
 
-For $a\in\Sigma_T$ with concretization $\gamma_T(a)$, define its *canonical representative* by $\operatorname{can}_T(a)=\alpha_T(\gamma_T(a))$, where $\gamma_T(a)$ is described by the inequalities $T_jx\le a_j$ for the $j$ with $a_j\in\mathbb R$ (no inequality when there is no such $j$). If some $a_j=-\infty$, or $a=\bot_T$ for $m=0$, the set is empty and $\operatorname{can}_T(a)=\bot_T$.
+For $a\in\Sigma_T$ with concretization $\gamma_T(a)$, define its *canonical representative* by $\operatorname{can}_T(a)=\alpha_T(\gamma_T(a))$. If some $a_j=-\infty$, or if $m=0$ and $a=\bot_T$, then $\gamma_T(a)=\varnothing$ and $\operatorname{can}_T(a)=\bot_T$. Otherwise, $\gamma_T(a)$ is described by the inequalities $T_jx\le a_j$ for the indices $j$ with $a_j\in\mathbb R$ (no constraints if there are no such indices).
 
 ## Depends on
 
