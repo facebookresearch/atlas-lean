@@ -137,7 +137,7 @@ theorem shift_spec {α : Type} {d : ℕ} (dir : Bool) (x : α) (s : Banks α d) 
 
 /-- **A centered window with a blank in every occupied slot.**
 Prepare one chunk on each side of every zone, initially filled with the given symbol, including
-ordinary machine blanks. Each decoded bank then extends $2^d-1$ cells from the center.
+ordinary machine blanks.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §1.A, proof of Theorem 1.13, Figure 1.10,
 pp. 37–38, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -201,8 +201,8 @@ private theorem run_aux {α d} (s : Banks α d) (y : α) (ops : List (Bool × α
 For $T$ directed writes choose $d=\lceil\log_2(T+1)\rceil$ paired zones. Starting centered,
 no requested shift hits the boundary, and the aggregate touched volume is at most $2dT$.
 A single carry may span many levels; the guarantee is for the sum over arbitrary reversals.
-Each level-$i$ visit costs $2^i$ units of touched zone volume. A fixed number of scans of those
-zones changes only the constant. The theorem does not count interpreter startup or table lookup.
+Each level-$i$ visit costs $2^i$ units of touched zone volume. The theorem does not count
+interpreter startup or table lookup.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §1.A, proof of Theorem 1.13, Figure 1.10,
 pp. 37–38, <https://theory.cs.princeton.edu/complexity/book.pdf>.
