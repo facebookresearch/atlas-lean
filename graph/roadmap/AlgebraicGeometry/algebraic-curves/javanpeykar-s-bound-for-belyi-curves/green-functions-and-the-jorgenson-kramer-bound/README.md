@@ -7,3 +7,6 @@
 - [Transition derivative bound for lifted cusp charts](lifted-cusp-chart-transition-bound.md)
 - [The smaller cusp discs cover a Belyi curve](smaller-cusp-discs-cover.md)
 - [Radius loss for the smaller cusp discs](smaller-cusp-disc-radius-loss.md)
+- [Arakelov density relative to hyperbolic area](arakelov-hyperbolic-density.md)
+- [Hyperbolic lattice-point count](hyperbolic-lattice-point-count.md)
+- [Hyperbolic displacement under a real Möbius transformation](hyperbolic-matrix-displacement.md)
