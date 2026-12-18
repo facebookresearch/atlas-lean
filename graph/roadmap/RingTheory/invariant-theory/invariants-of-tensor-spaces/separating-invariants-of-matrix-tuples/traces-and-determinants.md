@@ -12,19 +12,25 @@ Precisely, whenever $u,v\in H$ have different values under some $f\in R^G$, they
 
 ## Depends on
 
+
 - [Evaluation of a regular function at a point](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/aeval.md), with a single output coordinate, substitutes the $4d$ entries of the tuple into a polynomial in $R$.
 - For $g\in G$ and $f\in R$, the pullback is $(g\cdot f)(A)=f((g^{-1}A_i g)_i)$. In [The fixed subring of a group action](../../invariants-of-finite-groups/fixed-subring.md), the fixed-element definition `FixedPoints.subring` applies without finiteness of the acting group: here $f$ is fixed if $g\cdot f=f$ for all $g$.
 - For a $2\times 2$ matrix with rows $(a,b),(c,e)$, its trace is $a+e$ and its determinant is $ae-bc$. Conjugating all inputs conjugates their ordered products by the same matrix; [Trace and determinant are invariant under semiconjugacy](../../../../LinearAlgebra/linear-maps-and-duality/similarity-invariants-of-linear-maps/trace-and-determinant/trace-eq-and-det-eq-of-semiconj.md) applies to these endomorphisms of $F^2$.
+- [Separation on field-valued matrix tuples](separation-on-matrix-tuples.md)
 
 ## Proof depends on
+
 
 - Lemma 3.1 handles tuples of at most three matrices; placing its witnesses in the chosen slots and filling the others with zeros shows that deleting any one of the listed invariants can lose separation (pp. 3–4, 8).
 - In characteristic different from two the generating-set description recalled in §1.2 presents $R^G$ as the [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) $F[S_d]$, so evaluations agreeing on $S_d$ agree on every polynomial expression in those generators (pp. 2, 8).
 - In characteristic two Proposition 4.1 gives agreement of the four-factor trace from agreement on $S_4$; grouping adjacent matrices into a product and repeating this step in §5 gives agreement on the longer trace generators from §1.2 (pp. 4–9).
+- [Single-deletion witnesses for matrix-tuple invariants](single-deletion-witnesses.md)
+- [Four-factor trace agreement when the first matrix is zero](four-trace-zero-first-factor.md)
+- [Four-factor trace agreement in the scalar–diagonal case](four-trace-scalar-diagonal-case.md)
 
 ## Expansion
 
-Formalize separation on $F$-valued matrix tuples and inclusion-minimality for this particular list, treating ordered products and characteristic two explicitly.
+The single-deletion witnesses show that each proper subset fails to separate, since it omits an invariant that distinguishes its witness pair. To complete inclusion-minimality, prove that the full list separates. Establish the invariant-ring generator descriptions recalled in §1.2: outside characteristic two the displayed list generates, while in characteristic two the generators include traces of products indexed by every nonempty strictly increasing sequence, together with the individual determinants. Use agreement on these generators to obtain agreement on the whole invariant ring; this also gives separation for at most three matrices in characteristic two. For four matrices in characteristic two, complete Proposition 4.1 beyond the zero and scalar–diagonal cases: justify the reduction to an algebraic closure, the normal forms and changes of basis in Lemma 2.1 and Remark 4.2, the comparisons between different orders of distinct factors in Remark 4.4, and the remaining diagonal, mixed diagonal–Jordan, and two-Jordan cases in Lemmas 4.7–4.9. Then use the induction in §5 to extend agreement to all longer generator traces, checking the shorter trace and determinant hypotheses when adjacent factors are grouped and preserving the written order of each product.
 
 ## Related results
 
