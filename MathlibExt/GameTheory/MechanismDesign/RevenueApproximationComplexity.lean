@@ -338,7 +338,7 @@ theorem optimalRevenue_pi_eq_top [Nonempty ι] (ν : Measure ℝ≥0) [IsProbabi
 on $\mathbb{R}_{\ge 0}$ with $\sup_{t \ge 0} t \cdot \nu([t, \infty)) = \infty$.
 
 Source: derived here. -/
-theorem exists_monopolyRevenue_eq_top :
+theorem _root_.MathlibExt.GameTheory.MechanismDesign.exists_monopolyRevenue_eq_top :
     ∃ ν : Measure ℝ≥0, IsProbabilityMeasure ν ∧ monopolyRevenue ν = ∞ := by
   -- Mass `2⁻¹ ^ (k + 1)` at `4 ^ (k + 1)`: posting that price earns `2 ^ (k + 1)`.
   let ν : Measure ℝ≥0 :=
