@@ -284,15 +284,12 @@ def sylvester : (k : ℕ) → Matrix (Fin (2^k)) (Fin (2^k)) ℤ
     let B : Matrix (Fin 2) (Fin 2) ℤ := fun i j ↦ if i = 1 ∧ j = 1 then -1 else 1
     Matrix.reindex e e (sylvester k ⊗ₖ B)
 
-/-- **An unconditional infinite family of sharp binary codes.**
-At every natural depth $k$ the Sylvester matrix of order $2^k$ is Hadamard. At positive depth
-the signed-row construction therefore gives length $2^k$, cardinality $2^{k+1}$, and minimum
-distance $2^k/2$ by the signed-row parameter theorem.
+/-- **Sylvester matrices are Hadamard.**
+For every natural number $k$, the integer Sylvester matrix $H$ = `sylvester k` of order $2^k$ is a
+Hadamard matrix: every entry is $1$ or $-1$, and $H H^{\mathsf T} = H^{\mathsf T} H = 2^k I$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §4.5, Exercise 4.14, p. 91;
-the exercise asks to witness binary tightness. Here the recursively constructed Sylvester matrix
-is proved Hadamard at each depth, giving an infinite family without an assumption about other
-matrix orders. -/
+Source: derived here, by induction on $k$, from Mathlib's `Matrix.IsHadamard.kronecker`
+(a Kronecker product of Hadamard matrices is Hadamard) and `Matrix.IsHadamard.reindex`. -/
 theorem sylvester_hadamard (k : ℕ) : (sylvester k).IsHadamard := by
   induction k with
   | zero =>
