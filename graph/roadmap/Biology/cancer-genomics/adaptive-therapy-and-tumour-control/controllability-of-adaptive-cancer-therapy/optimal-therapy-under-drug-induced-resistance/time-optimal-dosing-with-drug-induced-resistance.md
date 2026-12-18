@@ -1,29 +1,40 @@
 # Time-optimal dosing with drug-induced resistance
 
-**Model.** Sensitive ($x_1$) and resistant ($x_2$) tumour fractions share a carrying capacity normalized to $1$. A dose $u(t) \in [0, M]$ (Lebesgue measurable) kills sensitive cells at per-capita rate $d\,u$ and converts them to resistance at rate $\alpha u$, in addition to spontaneous conversion at rate $\epsilon$; resistant cells grow at relative rate $0 \le p_r < 1$ and are unaffected by the drug:
+The sensitive–resistant tumour model asks how long the total tumour volume
+can stay at or below the critical volume $V_c$, starting from a fixed initial
+state. The control set is $[0,M]$, where $M>0$ is the maximum dose. The
+[model parameters](../params-6.md) give the bounds on these quantities and
+on the conversion, growth and cytotoxicity coefficients. The
+[admissible-dose definition](../is-admissible-5.md) uses Borel-measurable
+controls on $\mathbb R$ that satisfy the bounds at every time; the paper
+uses Lebesgue-measurable controls on nonnegative time. The [trajectory](../is-trajectory.md)
+is defined by the integrated equations on nonnegative time. The
+[time-optimality definition](../is-time-optimal.md) compares feasible horizons
+from the same initial state; it does not assert that an optimizer exists.
 
-$$\dot x_1 = (1 - x_1 - x_2)\,x_1 - (\epsilon + \alpha u)\,x_1 - d\,u\,x_1, \qquad \dot x_2 = p_r(1 - x_1 - x_2)\,x_2 + (\epsilon + \alpha u)\,x_1,$$
-
-i.e. $\dot x = f(x) + u\,g(x)$ with $g(x) = \big(-(\alpha + d)x_1,\ \alpha x_1\big)^\top$. The simplex $\{x_1, x_2 \ge 0,\ x_1 + x_2 \le 1\}$ is forward invariant and, if $\epsilon > 0$ and $p_r > 0$, every solution starting outside the origin (an equilibrium) tends to the fully resistant state $(0, 1)$ whatever the treatment. For a critical volume $V_c \in (0, 1 - \epsilon)$, the failure time is $t_c(u) = \max\{ T : x_1(t) + x_2(t) \le V_c \text{ on } [0, T]\}$, and the problem is to maximize $t_c$ over admissible doses.
-
-**Standing assumption (for $\alpha > 0$).** Let $a = \alpha\big(1 - p_r + d/(\alpha + d)\big)$, $b = \alpha(1 - p_r) + d\,p_r$ and $c = \alpha(1 - p_r) + \epsilon d$ (the source's Eqs. (37)–(39)). The line $L = \{a x_1 + b x_2 = c\}$, the only place where singular arcs can occur, lies in the pre-failure region $\{x_1, x_2 \ge 0,\ x_1 + x_2 \le V_c\}$: $c/a \le V_c$ and $c/b \le V_c$ (Eq. (49), assumed in the source from Section 4.3 on). Items 2 and 3 for $\alpha > 0$ are proved under this assumption; for $\alpha = 0$ there are no singular arcs.
-
-**Theorem.**
-
-1. *(Boundary control.)* On the critical line $N = \{x_1 + x_2 = V_c\}$ the dose that holds the tumour volume constant is the feedback
-
-    $$u_p(x) = \frac{(1 - V_c)(x_1 + p_r x_2)}{d\,x_1},$$
-
-    admissible while $u_p(x) \le M$.
-
-2. *(Interior arcs.)* Before the trajectory first reaches $N$, an optimal trajectory satisfies the unconstrained Pontryagin maximum principle; singular arcs exist only for $\alpha > 0$, on a line segment where the switching function and its derivative vanish, but they are never locally optimal.
-
-3. *(Synthesis.)* For every $\alpha \ge 0$ the optimal dose is a concatenation of bang–bang arcs and the boundary control, with structure $(YX)^n\, u_p\, Y$ read left to right, where $X$ denotes no treatment ($u = 0$), $Y$ maximal dose ($u = M$), and, as in the source's convention, any of these arcs may be absent (for example $Y$ alone): possibly alternating maximal-dose and treatment-free phases, then possibly holding the tumour at $V_c$, then possibly a final maximal-dose arc. Holding at $V_c$ needs $u_p \le M$ on $N$; since $u_p \ge (1 - V_c)/d$ there, it never occurs when $M < (1 - V_c)/d$.
-
-## Expansion
-
-Summing the two equations gives $\frac{d}{dt}(x_1 + x_2) = (1 - V)(x_1 + p_r x_2) - d\,u\,x_1$ with $V = x_1 + x_2$, so setting it to zero on $N$ yields $u_p$; the conversion terms cancel because they move cells between compartments. A dynamic-programming argument shows that the portion of an optimal path before it touches $N$ is itself time-optimal between its endpoints without the path constraint, so the standard maximum principle applies there. Because the control enters linearly, the Hamiltonian is minimized at $u \in \{0, M\}$ unless the switching function $\langle\lambda, g(x)\rangle$ vanishes on an interval; along such an arc its derivative $\langle\lambda, [f, g]\rangle$ must also vanish, which confines singular arcs to a line where $f$, $g$ and the Lie bracket $[f,g]$ are linearly dependent. Comparing times along competing paths by integrating the clock form over the enclosed region (Green's theorem) shows that singular arcs are not optimal and that leaving $N$ and returning is slower than staying on it, which gives the $(YX)^n u_p Y$ structure. Treatment-free phases let sensitive cells outcompete slower-growing resistant cells, delaying failure when the drug itself induces resistance.
+- **Dynamics.** The [untreated field](../drift-3.md) and [dose field](../dose-field.md)
+  give the sensitive and resistant rates. See [forward invariance](../mem-simplex.md)
+  and [asymptotic resistance](../tendsto-resistant.md) for the corresponding
+  properties of trajectories.
+- **On the critical line.** See [constant tumour volume](../tumour-volume-const-iff.md),
+  the [boundary control on the critical line](../boundary-control-of-tumour-volume-eq.md),
+  its [feasibility](../boundary-control-le-iff.md) and [lower bound](../div-le-boundary-control.md),
+  and [the dose bound that rules out holding](../not-hold-of-lt.md).
+- **Before the critical line.** The [maximum-principle statement](../exists-is-extremal-lift-of-is-time-optim.md)
+  concerns [extremal lifts](../is-extremal-lift.md) on truncated intervals
+  strictly before the first hit. The [singular-line result](../line-of-switching-function-eq-zero.md),
+  [absence of singular arcs when induction is zero and spontaneous conversion is positive](../not-singular-of-alpha-eq-zero.md),
+  and [bang–bang statement under the standing assumption](../bang-bang-before-critical-line.md)
+  distinguish the location of singular arcs from their exclusion in the
+  relevant regimes. The [standing assumption](../standing-assumption-iff.md)
+  for positive induction uses the singular-line coefficients [$a$](../line-a.md),
+  [$b$](../line-b.md) and [$c$](../line-c.md).
+- **Switching structure.** The [synthesis statement](../has-switching-structure-of-is-time-optim.md)
+  specifies the hypotheses for the pattern $(YX)^n u_p Y$, where $Y$ is
+  maximal dose, $X$ is no dose, and $u_p$ is the [boundary feedback](../boundary-control.md).
+  See the [definition of that structure](../has-switching-structure.md) for
+  the almost-everywhere convention and arcs with equal endpoints.
 
 ## Sources
 
-- J. M. Greene, C. Sanchez-Tapia and E. D. Sontag, "Mathematical details on a cancer resistance model", Frontiers in Bioengineering and Biotechnology 8 (2020), 501, Sections 2–5 (Eqs. (1)–(18), Eqs. (37)–(39) and (49), Theorems 1, 14–17), <https://doi.org/10.3389/fbioe.2020.00501>, PMCID: PMC7325889.
+- J. M. Greene, C. Sanchez-Tapia and E. D. Sontag, "Mathematical details on a cancer resistance model", Frontiers in Bioengineering and Biotechnology 8 (2020), 501, Sections 2–5, in particular Eqs. (4), (18), (37)–(39), (49) and (74), Propositions 3 and 10, and Theorems 1, 6 and 13–17, <https://doi.org/10.3389/fbioe.2020.00501>, PMCID: PMC7325889.

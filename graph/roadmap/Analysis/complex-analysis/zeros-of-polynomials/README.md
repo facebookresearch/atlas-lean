@@ -18,3 +18,4 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Roots of a polynomial depend continuously on its coefficients](roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)
 - [Erdős–Turán equidistribution of polynomial roots](erd-s-tur-n-equidistribution-of-polynomial-roots/README.md)
 - [Polynomials with zeros on the unit circle](polynomials-with-zeros-on-the-unit-circle/README.md)
+- [A quadratic with holomorphic coefficients but no continuous root labels](a-quadratic-with-holomorphic-coefficients-but-no-continuous-root-labels.md)

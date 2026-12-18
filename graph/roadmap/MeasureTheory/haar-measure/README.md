@@ -14,4 +14,7 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Existence and uniqueness of Haar measure](existence-and-uniqueness-of-haar-measure/README.md)
 - [Integration over quotients of locally compact groups](integration-over-quotients-of-locally-compact-groups.md)
 - [Haar measure](is-haar-measure.md)
+- [Total mass of the sphere measure of a Haar measure](total-mass-of-the-sphere-measure-of-a-haar-measure.md)
+- [Surface measure of the unit sphere as a cone measure](surface-measure-of-the-unit-sphere-as-a-cone-measure.md)
+- [Haar measure of a dilate](haar-measure-of-a-dilate.md)
 - [Modular function of a locally compact group](modular-character.md)

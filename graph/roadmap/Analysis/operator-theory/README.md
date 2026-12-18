@@ -11,6 +11,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Eigenvalue inequalities and perturbation](eigenvalue-inequalities/README.md)
 - [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
 - [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
+- [Linear combinations of relatively bounded perturbations](linear-combinations-of-relatively-bounded-perturbations.md)
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
 
@@ -25,3 +26,4 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Closed and closable linear operators](closed-and-closable-linear-operators/README.md)
 - [Permuted Orthogonal Summands](exists-rat-eq-div-of-permute-orthogonal.md)
 - [Power Bounded Eigenvector Range](eq-zero-of-mem-range-sub-smul-of-bounded.md)
+- [Positivity and Schrödinger ground states](positivity-and-schr-dinger-ground-states/README.md)

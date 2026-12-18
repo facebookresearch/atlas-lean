@@ -6,3 +6,4 @@
 - [Basis Approximation](basis-approximation/README.md)
 - [Compact Operator](compact-operator/README.md)
 - [Finite Rank Closure](finite-rank-closure/README.md)
+- [Strong convergence after a compact factor](strong-convergence-after-a-compact-factor/README.md)

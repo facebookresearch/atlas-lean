@@ -18,3 +18,4 @@ Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilb
 - [Ill-posed equations and spectral regularization](ill-posed-equations-and-spectral-regularization/README.md)
 - [The kernel of a compact operator on a nonseparable Hilbert space is nonseparable](not-separable-space-ker-of-is-compact-op.md)
 - [Calkin algebra and essential spectrum](calkin-algebra-and-essential-spectrum/README.md)
+- [Resolvent differences for line potentials](resolvent-differences-for-line-potentials/README.md)

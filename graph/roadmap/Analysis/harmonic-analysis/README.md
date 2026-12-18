@@ -21,3 +21,4 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Mathematical phase retrieval and stability](phase-retrieval/README.md)
 - [Phase-retrieval recovery algorithms](phase-retrieval-algorithms/README.md)
 - [Translational tilings](translational-tilings/README.md)
+- [Hilbert and second-order Riesz multipliers](hilbert-and-second-order-riesz-multipliers/README.md)

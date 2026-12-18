@@ -20,6 +20,7 @@ Hausdorff measures and dimension, dimension functions and codimension, fractal s
 - [Sharp integral fillings](sharp-integral-fillings/README.md)
 - [Decision problems for self-affine sets](decision-problems-for-self-affine-sets/README.md)
 - [Riesz transforms and uniform rectifiability](riesz-transforms-and-uniform-rectifiability/README.md)
+- [Exterior collars transfer the Sobolev constant to surface area](exterior-collars-transfer-the-sobolev-constant.md)
 
 ## Related topics
 
