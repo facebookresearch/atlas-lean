@@ -34,7 +34,6 @@ SKIPPED = [
     "graph/links/Algebra.jsonl",
     "graph/README.md",
     "scripts/taxonomy.json",
-    "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
     "scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl",
     "scripts/mathgraph-map.jsonl",
