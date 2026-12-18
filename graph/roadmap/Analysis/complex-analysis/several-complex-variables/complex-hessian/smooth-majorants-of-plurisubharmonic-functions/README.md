@@ -4,3 +4,4 @@ These pages describe regularization inside an open set, first by radial convolut
 
 - [Radial mollification gives a smooth plurisubharmonic majorant](radial-mollification-preserves-the-complex-line-submean-inequality.md)
 - [Pointwise smooth majorants for extended-valued plurisubharmonic data](pointwise-smooth-majorants-for-extended-valued-data.md)
+- [Finite maxima of extended-valued subharmonic functions](finite-maxima-of-subharmonic-functions.md)
