@@ -25,6 +25,11 @@ Z_{\eta,\rho}(s)=\exp\left(-\sum_{[\gamma]\ne[1]}
 e^{-s\ell_\gamma}\right).
 $$
 
+## Depends on
+
+- [Cartan decomposition, restricted roots and compact centralizer](hyperbolic-cartan-root-data.md)
+- [Conjugacy classes, closed geodesic lengths and multiplicities](hyperbolic-conjugacy-length.md)
+
 ## Sources
 
 - S. Shen, [*Analytic Torsion and Dynamical Flow: A Survey on the Fried Conjecture*](https://webusers.imj-prg.fr/~shu.shen/publication/SurveyFried.pdf), Progress in Mathematics 338 (2021), §§5.4–5.5, Proposition 5.8, §5.7, (5.85)–(5.87), pp. 273–276 and 281.

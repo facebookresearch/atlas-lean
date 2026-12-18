@@ -15,6 +15,16 @@ where $\gamma$ ranges over primitive closed orbits of $X$, $\ell_\gamma$ is the
 period, $[\gamma]$ is the loop class up to conjugacy, and $\varepsilon_\gamma$ is
 $1$ if the unstable bundle along $\gamma$ is orientable and $-1$ otherwise.
 
+Write $E_s,E_u$ for the stable and unstable bundles and $o(E)$ for the flat
+real line whose transition functions are the signs of the determinants of the transition
+maps of $E$. The signed product here is the unsigned Ruelle product with
+coefficients $F\otimes_{\mathbb R}o(E_u)$, whose orbit holonomy is
+$\varepsilon_\gamma\rho([\gamma])$. In the oriented splitting
+$TN=\mathbb RX\oplus E_s\oplus E_u$, the flow line is oriented by $X$ and
+$o(E_u)\simeq o(E_s)$. Thus the stable orientation twist in the continuation
+formula gives coefficients $F\otimes_{\mathbb R}o(E_u)\otimes_{\mathbb R}o(E_s)\simeq F$
+on the forms annihilated by contraction with $X$.
+
 There is a $C^\infty$ neighbourhood of $X_0$ in which every $X$ has
 $\zeta_X(0)=\zeta_{X_0}(0)\ne 0$. Moreover, suppose that either the first Betti
 number of $N$ is nonzero or there is a closed orbit $\gamma$ of $X_0$ for which
@@ -41,4 +51,5 @@ the torsion identity. The holonomy alternative belongs only to the last conclusi
 
 ## Sources
 
-- N. V. Dang, C. Guillarmou, G. Rivière and S. Shen, [*The Fried conjecture in small dimensions*](https://arxiv.org/pdf/1807.01189v3), Invent. Math. 220 (2020), arXiv:1807.01189v3, (1.1), Theorem 1 and §7.2, pp. 1–3 and 30–31.
+- N. V. Dang, C. Guillarmou, G. Rivière and S. Shen, [*The Fried conjecture in small dimensions*](https://arxiv.org/pdf/1807.01189v3), Invent. Math. 220 (2020), arXiv:1807.01189v3, (1.1), Theorem 1 and §7.2, pp. 1–3 and 30–31; (4.1) and Remark 3, p. 11, and §5, p. 16, for the orientation sign with flat coefficients.
+- Y. Borns-Weil and S. Shen, [*Dynamical zeta functions in the nonorientable case*](https://webusers.imj-prg.fr/~shu.shen/publication/nonlinearity_ruelle_zeta_nonorientable.pdf), Nonlinearity 34 (2021), Definition 1.5 and (2), p. 7325 (orientation line and transport), §2, (7)–(9) and Lemma 2.2, pp. 7326–7328 (the stable line in the unsigned product).
