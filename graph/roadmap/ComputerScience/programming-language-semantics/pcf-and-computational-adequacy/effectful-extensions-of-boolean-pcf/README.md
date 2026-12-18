@@ -29,5 +29,5 @@ Finitary call-by-value PCF over Booleans and unit with exceptions, algebraic eff
 - [Reachability for Boolean PCF with symbol generation](symbol-generation-reachability.md)
 - [Encoding two counters by generated symbols](two-counter-symbol-encoding.md)
 - [The symbol encoding reaches failure exactly on halting](symbol-encoding-halting-iff-failure.md)
-- [Reachability for Boolean PCF with symbol generation is undecidable](reachability-with-symbol-generation-undecidable.md)
+- [Reduction of two-counter halting to reachability with symbol generation](two-counter-halting-to-symbol-reachability.md)
 - [Reachability for simply typed finitary PCF with effect handlers is undecidable](reachability-for-pcf-with-effect-handlers.md)

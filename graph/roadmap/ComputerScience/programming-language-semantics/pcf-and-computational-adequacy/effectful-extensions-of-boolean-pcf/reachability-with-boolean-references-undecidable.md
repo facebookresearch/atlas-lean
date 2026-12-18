@@ -11,7 +11,7 @@ Boolean PCF extended with dynamically allocated references holding Booleans has 
 
 ## Proof depends on
 
-- [Reachability for Boolean PCF with symbol generation is undecidable](reachability-with-symbol-generation-undecidable.md)
+- [Reduction of two-counter halting to reachability with symbol generation](two-counter-halting-to-symbol-reachability.md) (undecidability of reachability with symbol generation)
 
 ## Expansion
 
