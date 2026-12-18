@@ -42,16 +42,19 @@ namespace BeamModes
 
 /-! ## A. Displacement and boundary traces -/
 
-/-- For positive length `L` and positive constant `K`, at time `t` and every `0 < x < L`,
-the time derivatives of `u(x, ·)` through order two and the space derivatives of `u(·, t)`
-through order four exist and satisfy `u_tt + K u_xxxx = 0`. No end conditions are imposed.
+open scoped Topology in
+/-- For positive length `L` and positive constant `K`, at each `0 < x < L` the time slice
+`u(x, ·)` is differentiable throughout a neighborhood of `t` and its derivative is
+differentiable at `t`. The spatial derivatives of `u(·, t)` through order four exist on
+`(0,L)`, and `u_tt + K u_xxxx = 0` holds there at `t`. No end conditions are imposed.
 The positivity and explicit derivative requirements are conventions of this model.
 
 Source: [V. Ivrii, *Partial Differential Equations* (Example 4.2.8, p. 137,
 (4.2.34))][ivrii2026pde]. -/
 def SatisfiesBeamEquation (L K : ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) : Prop :=
   0 < L ∧ 0 < K ∧ ∀ x ∈ Ioo 0 L,
-    (∀ n : ℕ, n < 2 → DifferentiableAt ℝ (iteratedDeriv n (u x)) t) ∧
+    (∀ᶠ s in 𝓝 t, DifferentiableAt ℝ (u x) s) ∧
+    DifferentiableAt ℝ (deriv (u x)) t ∧
     (∀ n : ℕ, n < 4 → DifferentiableAt ℝ (iteratedDeriv n (fun y => u y t)) x) ∧
     iteratedDeriv 2 (u x) t + K * iteratedDeriv 4 (fun y => u y t) x = 0
 

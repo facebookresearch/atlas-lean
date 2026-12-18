@@ -39,10 +39,16 @@ open scoped Topology
 /-! ## A. Constant displacement and free ends -/
 
 example (t : ℝ) : SatisfiesBeamEquation 1 1 (fun _ _ => 1) t := by
-  refine ⟨zero_lt_one, zero_lt_one, fun x _ => ⟨?_, ?_, ?_⟩⟩
-  · exact fun n _ => contDiff_const.differentiable_iteratedDeriv' n t
+  refine ⟨zero_lt_one, zero_lt_one, fun x _ => ⟨?_, ?_, ?_, ?_⟩⟩
+  · exact Filter.Eventually.of_forall fun _ => differentiableAt_const _
+  · rw [deriv_const']; exact differentiableAt_const _
   · exact fun n _ => contDiff_const.differentiable_iteratedDeriv' n x
   · simp [iteratedDeriv_const]
+
+-- The first time derivative must exist near t, not just at t.
+example {L K t x : ℝ} {u : ℝ → ℝ → ℝ} (h : SatisfiesBeamEquation L K u t)
+    (hx : x ∈ Ioo 0 L) : ∀ᶠ s in 𝓝 t, DifferentiableAt ℝ (u x) s :=
+  (h.2.2 x hx).1
 
 -- The extension need not even be continuous across the endpoints.
 example (X : ℝ → ℝ) (h : EqOn X (fun _ => 1) (Icc 0 1)) : IsSpatialMode .free 1 0 X := by
