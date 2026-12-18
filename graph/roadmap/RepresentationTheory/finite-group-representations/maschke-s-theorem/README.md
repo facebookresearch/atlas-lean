@@ -9,8 +9,8 @@ Given a subrepresentation, take any linear projection onto it and average it ove
 ## Statements
 
 - [Maschke's theorem](maschke-decomposition.md): the main statement, `MathlibExt.GroupTheory.MaschkeDecomposition.maschke_decomposition`.
-- [Every subrepresentation has a complement](complements-of-subrepresentations.md): Mathlib's form over any field where the group order is nonzero, `MonoidAlgebra.Submodule.exists_isCompl`.
-- [Injective maps of group-algebra modules split](injective-maps-of-k-g-modules-split.md): the splitting from which the complement is built.
+- [Every subrepresentation has a complement](complements-of-subrepresentations.md): serves the main statement: the existence of complements behind the decomposition, in Mathlib's general form over any field where the group order is nonzero, `MonoidAlgebra.Submodule.exists_isCompl`.
+- [Injective maps of group-algebra modules split](injective-maps-of-k-g-modules-split.md): serves the main statement: the splitting from which the complement is built.
 
 ## In Mathlib
 

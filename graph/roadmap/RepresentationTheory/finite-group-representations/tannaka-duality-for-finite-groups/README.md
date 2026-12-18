@@ -9,5 +9,5 @@ The theorem recovers a finite group from its category of representations togethe
 ## Statements
 
 - [A finite group is the automorphism group of its forgetful functor](group-isomorphism-to-automorphisms-of-the-fibre-functor.md): the main statement, `TannakaDuality.FiniteGroup.equiv`.
-- [The map to automorphisms of the forgetful functor is injective](the-map-to-automorphisms-is-injective.md)
-- [Every automorphism of the forgetful functor comes from the group](the-map-to-automorphisms-is-surjective.md)
+- [The map to automorphisms of the forgetful functor is injective](the-map-to-automorphisms-is-injective.md): serves the main statement: one half of the bijectivity from which the isomorphism is built.
+- [Every automorphism of the forgetful functor comes from the group](the-map-to-automorphisms-is-surjective.md): serves the main statement: the other half of that bijectivity.
