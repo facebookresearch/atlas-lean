@@ -22,17 +22,18 @@ $$
 - [Transverse coefficient of the planar variational equation](transverse-coefficient-of-the-variational-equation.md)
 - [Melnikov integral for an autonomous planar perturbation](melnikov-integral-for-an-autonomous-planar-perturbation.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Divergence formula for transverse transport](divergence-formula-for-transverse-transport.md)
 
 ## Proof depends on
 
-- [Divergence formula for transverse transport](divergence-formula-for-transverse-transport.md)
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)
 
 ## Expansion
 
-- Prove that for every periodic orbit in the period annulus, differentiating $\Phi(T(v), x(u, v)) = x(u, v)$ with respect to the transverse coordinate $v$ yields $\beta_{x_0}(T(x_0)) = 1$ (Teschl, 2012, §12.4, (12.47)–(12.51), p. 325).
-- Prove that splitting $g(x(s), 0) = \frac{f(x(s)) \cdot g(x(s), 0)}{\|f(x(s))\|^2} f(x(s)) + \frac{f(x(s)) \wedge g(x(s), 0)}{\|f(x(s))\|^2} f^\perp(x(s))$ and substituting into the [variation-of-constants](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md) formula $x_\varepsilon(T(x_0)) = \int_0^{T(x_0)} \Pi_{x_0}(T(x_0), s) g(x(s), 0)\,ds$, where $\Pi_{x_0}(t, s)$ is the transition matrix of $\dot y = A(t)y$ given there, with $\beta_{x_0}(s) > 0$ (by [Divergence formula for transverse transport](divergence-formula-for-transverse-transport.md)) and $\beta_{x_0}(T(x_0)) = 1$ yields the stated $f(x_0)$ and $f^\perp(x_0)$ coefficients (stated without proof in Teschl, 2012, §12.4, (12.55)–(12.56), p. 326).
+- Prove that for every periodic orbit in the period annulus, differentiating $\Phi(T(v), y(u, v)) = y(u, v)$, where $y(u, v) = \Phi(u, \Psi(v, x_0))$ with $\Psi$ the flow of $f^\perp$ and $T(v) = T(y(u, v))$, with respect to the transverse coordinate $v$ yields $\beta_{x_0}(T(x_0)) = 1$ (Teschl, 2012, §12.4, (12.47)–(12.51), p. 325).
+- Prove that for every $s$, $g(x(s), 0) = \frac{f(x(s)) \cdot g(x(s), 0)}{\|f(x(s))\|^2} f(x(s)) + \frac{f(x(s)) \wedge g(x(s), 0)}{\|f(x(s))\|^2} f^\perp(x(s))$ (stated without proof in Teschl, 2012, §12.4, (12.55), p. 326).
+- Prove that $x_\varepsilon(T(x_0)) = \int_0^{T(x_0)} \Pi_{x_0}(T(x_0), s)\, g(x(s), 0)\,ds$, where $\Pi_{x_0}(t, s)$ is the transition matrix of $\dot y = A(t)y$ ([Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)).
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=337), AMS Graduate Studies in Mathematics 140 (2012), author's preliminary version (PDF SHA-256 `362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e`), §12.4, pp. 325–326, (12.47)–(12.51) and (12.54)–(12.58).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=337), AMS Graduate Studies in Mathematics 140 (2012), author's preliminary version (PDF ModDate 2013-12-04, verified 2026-12-18; SHA-256 `362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e`), §12.4, pp. 325–326, (12.47)–(12.51) and (12.54)–(12.58).
