@@ -4,7 +4,7 @@ For a commutative ring $R$ with identity, a rational function in $X$ over $R$ is
 
 ## Idea
 
-The coefficient ring need not be a field: the construction specifies which denominators may be inverted.
+Think of a denominator as something one must be able to cancel. The regularity test asks whether multiplying by it can erase a nonzero polynomial.
 
 ## Statements
 
