@@ -14,7 +14,7 @@ Reasoning in the description logic ALC and its extensions: the tableau algorithm
 - [Global-ontology satisfiability for modal ALCO with the universal role](modal-alco-u-global-ontologies/README.md)
 - [Monodic standpoint ALCOIF with one rigid role is undecidable](standpoint-alcoif-with-a-rigid-role-is.md)
 - [Query inseparability for ALC ontologies](query-inseparability-for-alc-ontologies/README.md)
-- [SHN with arbitrary roles in number restrictions is undecidable](shn-with-arbitrary-roles-in-number-restrictions.md)
+- [SHN with arbitrary roles in number restrictions](shn-with-arbitrary-roles-in-number-restrictions/README.md)
 - [Temporal description logics](temporal-description-logics/README.md)
 - [Temporal free description logics with non-rigid designators are undecidable](temporal-free-description-logics-are.md)
 - [Concept satisfiability in ALC with inverse roles in value restrictions and number restrictions on compositions and inverses is undecidable](alc-with-number-restrictions-on-composition-and.md)
