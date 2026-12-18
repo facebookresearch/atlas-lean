@@ -18,7 +18,7 @@ Each initial coordinate $a_i$ and forcing coordinate $g_i$ enter only the scalar
 ## Proof depends on
 
 - [Forcing coordinates in an eigenbasis of a constant system](forcing-coordinates.md): the coordinate equations have forcing $g_i$ and initial values $a_i$.
-- [The weighted derivative of Proposition 2.3](../../../../../Biology/epidemiology/behavior-and-control/prep-spillover-sensitivity-analysis/has-deriv-at-exp-mul.md): with weight $-\lambda_i$, the product $e^{-\lambda_i t}\xi_i(t)$ has derivative $e^{-\lambda_i t}g_i(t)$.
+- [The weighted derivative of Proposition 2.3](../../../../../Biology/epidemiology/vaccination-and-optimal-control/prep-spillover-sensitivity-analysis/has-deriv-at-exp-mul.md): with weight $-\lambda_i$, the product $e^{-\lambda_i t}\xi_i(t)$ has derivative $e^{-\lambda_i t}g_i(t)$.
 - [The relaxation with its decay factored out](../../relaxation-eq-exp-mul.md): with scalar rate $-\lambda_i$ the integrated coordinate has the displayed factored form.
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate on $[0,t]$ for $t\ge0$; for $t<0$ use $[t,0]$ and reverse the oriented integral.
 - [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): continuous $g_i$ makes the coordinate integral differentiable with the required integrand.

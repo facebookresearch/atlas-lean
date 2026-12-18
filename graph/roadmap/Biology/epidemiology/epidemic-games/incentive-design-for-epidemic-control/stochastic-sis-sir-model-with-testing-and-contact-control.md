@@ -6,7 +6,7 @@ $$dS_t = (\lambda - \mu S_t + \nu I_t - \beta_t\sqrt{\alpha_t}\, S_t I_t)\,dt + 
 
 $$dI_t = \bigl(\beta_t\sqrt{\alpha_t}\, S_t I_t - (\mu + \nu + \gamma + \rho) I_t\bigr)\,dt - \sigma\alpha_t S_t I_t\,dW^\beta_t, \tag{4.5}$$
 
-with $(S_0, I_0) = (s_0, i_0) \in (0, \infty)^2$. The testing level enters the transmission drift through $\sqrt{\alpha_t}$ and the volatility through $\alpha_t$ itself, so for $\alpha_t < 1$ testing reduces the noise more than the effective transmission rate. The case $\nu = 0$ is an SIR model, $\rho = 0$ an SIS model, and both positive give an SIR model with partial immunity (SISRS). The measure $\mathbb P^{\alpha,\beta}$ is obtained from the uncontrolled law $\mathbb P^\alpha$ (the same equations with $\beta = 0$ and Brownian motion $W$) by the [Girsanov change of measure](../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md) with the bounded kernel $\theta_t = -\beta_t/(\sigma\sqrt{\alpha_t})$, $|\theta_t| \le \beta_{\max}/(\sigma\sqrt{\varepsilon})$, and $W^\beta_t = W_t - \int_0^t \theta_r\,dr$: the noise term $\pm\sigma\alpha_t S_t I_t\,dW_t$ of $\mathbb P^\alpha$ then produces the transmission drift $\mp\beta_t\sqrt{\alpha_t}\,S_t I_t$.
+with $(S_0, I_0) = (s_0, i_0) \in (0, \infty)^2$. The testing level enters the transmission drift through $\sqrt{\alpha_t}$ and the volatility through $\alpha_t$ itself, so for $\alpha_t < 1$ testing reduces the noise more than the effective transmission rate. The case $\nu = 0$ is an SIR model, $\rho = 0$ an SIS model, and both positive give an SIR model with partial immunity (SISRS). The measure $\mathbb P^{\alpha,\beta}$ is obtained from the uncontrolled law $\mathbb P^\alpha$ (the same equations with $\beta = 0$ and Brownian motion $W$) by the [Girsanov change of measure](../../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md) with the bounded kernel $\theta_t = -\beta_t/(\sigma\sqrt{\alpha_t})$, $|\theta_t| \le \beta_{\max}/(\sigma\sqrt{\varepsilon})$, and $W^\beta_t = W_t - \int_0^t \theta_r\,dr$: the noise term $\pm\sigma\alpha_t S_t I_t\,dW_t$ of $\mathbb P^\alpha$ then produces the transmission drift $\mp\beta_t\sqrt{\alpha_t}\,S_t I_t$.
 
 **A priori bound.** For admissible $\alpha$ (unique weak solution with $(S, I)$ nonnegative), almost surely for all $t \in [0, T]$,
 
@@ -18,12 +18,12 @@ so $S$ and $I$ are bounded, and strictly positive if $s_0, i_0 > 0$. In the SIR 
 
 ## Depends on
 
-- [Girsanov's theorem for bounded progressive drift](../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
+- [Girsanov's theorem for bounded progressive drift](../../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
 
 ## Proof depends on
 
-- [Exponential martingale for bounded integrands](../../../Probability/stochastic-calculus/it-s-formula/exponential-martingale-for-bounded-integrands.md)
-- [Variation-of-constants solution of a linear relaxation equation](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md)
+- [Exponential martingale for bounded integrands](../../../../Probability/stochastic-calculus/it-s-formula/exponential-martingale-for-bounded-integrands.md)
+- [Variation-of-constants solution of a linear relaxation equation](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md)
 
 ## Expansion
 
