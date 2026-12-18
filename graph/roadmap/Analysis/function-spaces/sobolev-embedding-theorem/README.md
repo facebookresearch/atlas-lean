@@ -16,3 +16,4 @@
 - [Zero extension and interior approximation](zero-extension-and-interior-approximation/README.md)
 - [Almost-everywhere differentiability above the Sobolev dimension threshold](almost-everywhere-differentiability-above-the-dimension.md)
 - [Subcritical Sobolev functions with dense poles](subcritical-sobolev-functions-with-dense-poles/README.md)
+- [Endpoint traces of interval Sobolev derivatives](endpoint-traces-of-interval-sobolev-derivatives/README.md)
