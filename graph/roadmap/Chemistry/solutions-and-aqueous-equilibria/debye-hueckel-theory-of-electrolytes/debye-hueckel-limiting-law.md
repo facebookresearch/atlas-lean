@@ -11,7 +11,7 @@ $\sqrt{I_m}$ and does not depend on the ion-size parameter $a$.
 
 ## Remarks
 
-**The source's version.** DeVoe obtains "the following expression for the logarithm of the mean ionic activity coefficient of an electrolyte solute: $\ln\gamma_{\pm} = -\frac{A_{\mathrm{DH}}\left|z_{+}z_{-}\right|\sqrt{I_m}}{1+B_{\mathrm{DH}}a\sqrt{I_m}}$" (Eq. 10.4.7), and continues: "As the molalities of all solutes become small, Eq. 10.4.7 becomes $\ln\gamma_{\pm} = -A_{\mathrm{DH}}\left|z_{+}z_{-}\right|\sqrt{I_m}$ (infinite dilution). This form is known as the Debye–Hückel limiting law. Note that the limiting law contains no adjustable parameters." (Eq. 10.4.8). Both passages are in Section 10.4; the second is quoted from the second edition, version 10 (2020), p. 298, since the LibreTexts copy cited below gives Eq. 10.4.7 but not that passage.
+**The source's version.** DeVoe derives, for the logarithm of an electrolyte solute's mean ionic activity coefficient, $\ln\gamma_{\pm} = -\frac{A_{\mathrm{DH}}\left|z_{+}z_{-}\right|\sqrt{I_m}}{1+B_{\mathrm{DH}}a\sqrt{I_m}}$ (Eq. 10.4.7), and goes on: as every solute's molality tends to zero, Eq. 10.4.7 reduces to $\ln\gamma_{\pm} = -A_{\mathrm{DH}}\left|z_{+}z_{-}\right|\sqrt{I_m}$ (infinite dilution), the form called the Debye–Hückel limiting law, which involves no fitted parameter (Eq. 10.4.8). Both passages are in Section 10.4; the second is taken from the second edition, version 10 (2020), p. 298, since the LibreTexts copy cited below gives Eq. 10.4.7 but not that passage.
 
 ## Context
 
