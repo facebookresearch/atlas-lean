@@ -469,4 +469,143 @@ private theorem check_sound {i : KChinesePostmanInstance} {c : Certificate}
     obtain ⟨w, hw, st, hst, he⟩ := hc
     exact ⟨w.1, List.mem_append_left _ (List.mem_map_of_mem hw), st, hst, he⟩
 
+open Classical in
+-- A short closed walk from `s` with the edges of a closed walk `w` from `s`.
+private noncomputable def shortOf (i : KChinesePostmanInstance) (w : List Step) : List Step :=
+  if h : IsCycleFrom i w then Classical.choose (exists_short w h) else []
+
+private theorem shortOf_spec {i : KChinesePostmanInstance} {w : List Step}
+    (h : IsCycleFrom i w) :
+    IsCycleFrom i (shortOf i w) ∧ (shortOf i w).Sublist w ∧
+      (∀ st ∈ w, ∃ st' ∈ shortOf i w, st'.2.1 = st.2.1) ∧
+      (shortOf i w).length < (verts i).card * (i.2.1.length + 1) := by
+  simp only [shortOf, h, ↓reduceDIte]
+  exact Classical.choose_spec (exists_short w h)
+
+-- The certificate's entry for a closed walk `w` from `s`.
+private def walkOf (i : KChinesePostmanInstance) (w : List Step) : Walk :=
+  (w, w.map fun st => (edgeAt i st.2.1).2.2,
+    i.2.2.2.2 - (w.map fun st => (edgeAt i st.2.1).2.2).sum)
+
+private theorem zip_map_all {f : Step → ℕ} :
+    ∀ w : List Step, ((w.zip (w.map f)).all fun p => decide (p.2 = f p.1)) = true
+  | [] => rfl
+  | a :: w => by simp only [List.map_cons, List.zip_cons_cons, List.all_cons, decide_true,
+      Bool.true_and, zip_map_all w]
+
+private theorem walkOk_walkOf {i : KChinesePostmanInstance} {w : List Step}
+    (hw : IsCycleFrom i w) (hsum : (w.map (stepLength (mixed i))).sum ≤ i.2.2.2.2) :
+    walkOk i (walkOf i w) = true := by
+  have hflag : ∀ st ∈ w, st.1 = false := fun st h => (hw.1 st h).1
+  have hmap : (w.map fun st => (edgeAt i st.2.1).2.2) = w.map (stepLength (mixed i)) :=
+    List.map_congr_left fun st h => (stepLength_eq (hflag st h)).symm
+  have hlinks : (((w ++ [mark]).zip (mark :: w)).all fun p => linkOk i p.1 p.2) = true := by
+    refine (links_iff i w hflag).mpr ⟨(isChain_ends_iff hflag).mpr hw.2.1, fun st h => ?_,
+      fun st h => ?_⟩
+    · rw [← stepEnds_eq (hflag st (List.mem_of_mem_head? h))]
+      exact hw.2.2.1 st h
+    · rw [← stepEnds_eq (hflag st (List.mem_of_mem_getLast? h))]
+      exact hw.2.2.2 st h
+  have hle : (w.map fun st => (edgeAt i st.2.1).2.2).sum ≤ i.2.2.2.2 := hmap ▸ hsum
+  have hsteps : w.all (stepOk i) = true := by
+    simp only [List.all_eq_true, stepOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
+    exact hw.1
+  simp only [walkOf, walkOk, hsteps, hlinks, zip_map_all w, List.length_append, List.length_cons,
+    List.length_nil, List.length_map, Nat.add_sub_cancel' hle, decide_true, Bool.and_true]
+
+-- The certificate of `k` closed walks from `s` that cover every edge within the bound: for each
+-- edge, a walk that traverses it, made short, without repetitions; and the edge indices.
+private noncomputable def certOf (i : KChinesePostmanInstance) (cycles : List (List Step)) :
+    Certificate :=
+  ((((List.range i.2.1.length).map fun j =>
+      if h : ∃ a, ∃ ha : a < cycles.length, ∃ st ∈ cycles[a], st.2.1 = j then
+        Classical.choose h else 0).dedup.map fun a => walkOf i (shortOf i (cycles.getD a []))),
+    (List.range i.2.1.length).map fun j => (false, j))
+
+-- A well-formed instance with `k` closed walks from `s` covering every edge within the bound
+-- passes its certificate.
+private theorem check_complete {i : KChinesePostmanInstance} (hwf : WellFormed i)
+    {cycles : List (List Step)} (hlen : cycles.length = i.2.2.2.1)
+    (hcyc : ∀ w ∈ cycles, IsCycleFrom i w ∧ (w.map (stepLength (mixed i))).sum ≤ i.2.2.2.2)
+    (hcov : ∀ j < i.2.1.length, ∃ w ∈ cycles, ∃ st ∈ w, st.2.1 = j) :
+    check i (certOf i cycles) = true := by
+  classical
+  obtain ⟨hE, hs, hk, hK⟩ := hwf
+  -- For each edge, the index of a walk that traverses it.
+  have hex : ∀ j < i.2.1.length, ∃ a, ∃ ha : a < cycles.length, ∃ st ∈ cycles[a], st.2.1 = j := by
+    intro j hj
+    obtain ⟨w, hw, st, hst, he⟩ := hcov j hj
+    obtain ⟨a, ha, rfl⟩ := List.mem_iff_getElem.mp hw
+    exact ⟨a, ha, st, hst, he⟩
+  set pick : ℕ → ℕ := fun j =>
+    if h : ∃ a, ∃ ha : a < cycles.length, ∃ st ∈ cycles[a], st.2.1 = j then
+      Classical.choose h else 0 with hpick
+  have hpick_spec : ∀ j < i.2.1.length, ∃ ha : pick j < cycles.length,
+      ∃ st ∈ cycles[pick j], st.2.1 = j := by
+    intro j hj
+    simp only [hpick, hex j hj, ↓reduceDIte]
+    exact Classical.choose_spec (hex j hj)
+  set A := ((List.range i.2.1.length).map pick).dedup with hA
+  have hAlt : ∀ a ∈ A, a < cycles.length := by
+    intro a ha
+    rw [hA, List.mem_dedup, List.mem_map] at ha
+    obtain ⟨j, hj, rfl⟩ := ha
+    exact (hpick_spec j (List.mem_range.mp hj)).1
+  have hAlen : A.length ≤ cycles.length := by
+    have := ((List.nodup_dedup _).subperm fun a ha => List.mem_range.mpr (hAlt a ha)).length_le
+    simpa using this
+  -- Each walk of the certificate passes.
+  have hwalk : ∀ a ∈ A, walkOk i (walkOf i (shortOf i (cycles.getD a []))) = true := by
+    intro a ha
+    have hmem : cycles.getD a [] ∈ cycles := by
+      rw [List.getD_eq_getElem _ _ (hAlt a ha)]
+      exact List.getElem_mem _
+    obtain ⟨hcy, hsum⟩ := hcyc _ hmem
+    obtain ⟨hsh, hsub, -, -⟩ := shortOf_spec hcy
+    exact walkOk_walkOf hsh ((((hsub.map _).sum_le_sum fun _ _ => Nat.zero_le _)).trans hsum)
+  have hEok : (i.2.1.all fun e => decide (e.1 < i.1) && decide (e.2.1 < i.1)) = true := by
+    simp only [List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    exact hE
+  have hWok : ((A.map fun a => walkOf i (shortOf i (cycles.getD a []))).all (walkOk i)) =
+      true := by
+    simp only [List.all_eq_true, List.mem_map]
+    rintro _ ⟨a, ha, rfl⟩
+    exact hwalk a ha
+  have hJok : (((List.range i.2.1.length).map fun j => ((false, j) : Bool × ℕ)).all
+      fun j => !j.1 && decide (j.2 < i.2.1.length)) = true := by
+    simp
+  have hflag : ∀ j ∈ (List.range i.2.1.length).map (fun j => ((false, j) : Bool × ℕ)),
+      j.1 = false := by
+    intro j hj
+    obtain ⟨j', -, rfl⟩ := List.mem_map.mp hj
+    rfl
+  have hinc := (increasing_iff _ hflag).mpr (by
+    rw [List.map_map]
+    simpa using List.pairwise_lt_range.isChain)
+  have hcovok : (((List.range i.2.1.length).map fun j => ((false, j) : Bool × ℕ)).all fun j =>
+      (A.map fun a => walkOf i (shortOf i (cycles.getD a []))).any fun w =>
+        w.1.any fun st => decide (st.2.1 = j.2)) = true := by
+    simp only [List.all_eq_true, List.mem_map, List.any_eq_true, decide_eq_true_eq]
+    rintro _ ⟨j', hj', rfl⟩
+    have hj'' := List.mem_range.mp hj'
+    obtain ⟨hlt, st, hst, he⟩ := hpick_spec j' hj''
+    have hmem : pick j' ∈ A := by
+      rw [hA, List.mem_dedup]
+      exact List.mem_map_of_mem hj'
+    have hget : cycles.getD (pick j') [] = cycles[pick j'] := List.getD_eq_getElem _ _ hlt
+    obtain ⟨hcy, -⟩ := hcyc _ (List.getElem_mem hlt)
+    obtain ⟨-, -, hcover, -⟩ := shortOf_spec hcy
+    obtain ⟨st', hst', he'⟩ := hcover st hst
+    refine ⟨_, ⟨pick j', hmem, rfl⟩, st', ?_, he'.trans he⟩
+    rw [walkOf, hget]
+    exact hst'
+  simp only [check, certOf, coverOk, ← hpick, ← hA, hEok, hWok, hJok, hinc, hcovok,
+    decide_true, List.length_map, List.length_range, List.length_append, List.length_cons,
+    List.length_nil, Bool.true_and, Bool.and_true, decide_eq_true hs, decide_eq_true hk,
+    decide_eq_true hK]
+  rw [Bool.and_eq_true]
+  refine ⟨?_, List.all_eq_true.mpr fun _ _ => rfl⟩
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not, not_lt]
+  omega
+
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman
