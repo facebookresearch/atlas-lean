@@ -12,12 +12,17 @@ For this page the input is a natural number with binary expansion consisting of 
 
 ## Proof depends on
 
-None.
+- [Livelock freedom for symmetric unidirectional rings is undecidable](livelock-freedom-undecidable.md)
 
 ## Expansion
 
-Theorem II.13 is recalled without a proof. An expansion should supply the reduction for convergence alone, including how it specifies the target predicate. Undecidability for a specification that also demands closure is not the statement here.
+Klinkhamer takes the states with no enabled process as the target. Keep the action table $A$ on the value set $D$ and append the table of pairs $(a,b)\in D^2$ for which no $c\in D$ satisfies $(a,b,c)\in A$. This defines $q$ so that $Q_N$ holds exactly at deadlocks.
+
+For each $N>1$, a directed cycle in the finite transition graph can be repeated forever without visiting a deadlock. Conversely, without a cycle no run can repeat a state, so every maximal run ends at a deadlock. Thus convergence to this target for all sizes is equivalent to livelock freedom for all sizes. No closure test is needed.
+
+An expansion should separate the computation of the target table from the finite graph criterion.
 
 ## Sources
 
+- Alex Peter Klinkhamer, [*On the Limits and Practice of Automatically Designing Self-Stabilization*](https://pages.mtu.edu/~aebnenas/files/apk-diss.pdf#page=116), PhD dissertation, Michigan Technological University, 2016, §7.4.1, p. 98 (target in the reduction before Corollary 7.4.2), Definition 7.1.1, p. 86 (enabled pairs), §2.1.3 and Definition 2.2.2, pp. 10–11 (maximal runs and convergence), Theorem 2.3.1, pp. 18–19 (cycles without fairness).
 - Ali Ebnenasir, [*Verification and Synthesis of Symmetric Uni-Rings for Leads-To Properties*](https://theory.stanford.edu/~barrett/fmcad/fmcad2019_proceedings.pdf#page=98), FMCAD 2019, pp. 78–86, Theorem II.13 and the proof of Theorem III.2, p. 81 (convergence for the stated class, credited there to Klinkhamer and Ebnenasir); §I, p. 78 and Definition II.5, p. 80 (convergence versus closure).

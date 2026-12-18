@@ -1,6 +1,6 @@
 # Parameterized ring protocols
 
-One process template runs at every position of a ring. In verification the template is given. In synthesis only the predicates and value set are given, and the question is whether a suitable template exists. For the leads-to properties below, Ebnenasir gives a decidability result for synthesis in contrast to the verification result.
+One process template runs at every position of a ring. In verification the template is given. In synthesis only the predicates and value set are given, and the question is whether a suitable template exists. Ebnenasir gives a synthesis algorithm for nonempty, disjoint conjunctive state predicates: no state of any ring of size $N>1$ satisfies both $R_N$ and $Q_N$. The undecidability result for verification below does not assume disjointness.
 
 - [Symmetric unidirectional ring protocols](symmetric-uni-ring-protocol.md)
 - [The leads-to property on symmetric rings](leads-to-property.md)
@@ -19,5 +19,5 @@ The livelock result also has a variant in which exactly one process is enabled a
 
 ## Sources
 
-- Ali Ebnenasir, [*Verification and Synthesis of Symmetric Uni-Rings for Leads-To Properties*](https://theory.stanford.edu/~barrett/fmcad/fmcad2019_proceedings.pdf#page=98), FMCAD 2019, pp. 78–86, Theorem II.11 (the deterministic livelock variant) and Problem III.3, p. 81; Theorem IV.2, p. 82 (synthesis).
-- Ali Ebnenasir, [*Verification and Synthesis of Symmetric Uni-Rings for Leads-To Properties*](https://arxiv.org/pdf/1905.09726v1), arXiv:1905.09726v1 (2019), Theorem 2.12, p. 6 (deterministic livelocks), Problem 3.3, p. 7 and Theorem 4.2, p. 8 (synthesis).
+- Ali Ebnenasir, [*Verification and Synthesis of Symmetric Uni-Rings for Leads-To Properties*](https://theory.stanford.edu/~barrett/fmcad/fmcad2019_proceedings.pdf#page=98), FMCAD 2019, pp. 78–86, Theorem II.11 (the deterministic livelock variant) and Problem III.3, p. 81; Theorem IV.2 and the paragraph following it, p. 82 (disjoint inputs to the synthesis algorithm).
+- Ali Ebnenasir, [*Verification and Synthesis of Symmetric Uni-Rings for Leads-To Properties*](https://arxiv.org/pdf/1905.09726v1), arXiv:1905.09726v1 (2019), Theorem 2.12, p. 6 (deterministic livelocks), Problem 3.3, p. 7 and Theorem 4.2, pp. 8–9 (nonempty, disjoint inputs in the paragraph after Figure 3).
