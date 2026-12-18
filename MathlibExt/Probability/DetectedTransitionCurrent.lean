@@ -16,7 +16,7 @@ import Mathlib.Tactic
 # Detecting arrivals preserves the rank of stationary current
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37.
+§2.4.2, p. 36.
 -/
 
 @[expose] public section
@@ -48,12 +48,11 @@ again from that state until a report is made. The first-report balance has exact
 solution and it is a stochastic table. For any real site weights, form the current matrix:
 weighted traffic in each direction minus traffic in reverse. In the recorded table use the
 old site weights multiplied by their recording probabilities. The entire rank of the current
-is unchanged, not just whether the current vanishes. With stationary weights this compares
-edge traffic before and after thinning, up to normalization of the sampled law. The walk
-need not be reversible, irreducible or invertible, nor must recording probabilities agree.
+is unchanged, not just whether the current vanishes. The walk need not be reversible,
+irreducible or invertible, nor must recording probabilities agree.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan describes iteration of a walk table. The
+§2.4.2, p. 36. Vadhan describes iteration of a walk table. The
 current-rank invariant for state-dependent missed arrivals is proved here. -/
 theorem currentRank {I : Type*} [Fintype I] [DecidableEq I] (K : Matrix I I ℝ) (r : I → ℝ)
     (nonneg : ∀ i j, 0 ≤ K i j) (rows : ∀ i, ∑ j, K i j = 1) (ret : ∀ i, 0 < r i ∧ r i ≤ 1) :

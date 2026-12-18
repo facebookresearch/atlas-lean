@@ -15,7 +15,7 @@ import Mathlib.Tactic
 # Detecting arrivals preserves the rank of stationary current
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37.
+§2.4.2, p. 36.
 -/
 
 namespace DetectedTransitionCurrentTest
