@@ -17,7 +17,8 @@ The identity follows by writing $S_1 = \sum_i x_i$, $S_2 = \sum_i x_i^2$ and $Q 
 
 ## Proof depends on
 
-- [Bounds of Jain's fairness index](bounds-of-jain-s-fairness-index.md): independence of scale, and $F(x) \le 1$.
+- [Bounds of Jain's fairness index](bounds-of-jain-s-fairness-index.md): $F(x) \le 1$.
+- [Fairness scale](chiu-jain-aimd-congestion-control/fairness-scale.md): independence of scale.
 
 ## Sources
 
