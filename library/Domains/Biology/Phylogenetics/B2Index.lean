@@ -21,24 +21,27 @@ import MathlibExt.Probability.Statistics.Measurement.StructuralEquation
 
 For a finite rooted phylogenetic network, the $B_2$ index is the Shannon entropy, in bits, of
 the leaf at which the directed random walk from the root stops, the walk moving at each step to a
-child of its current vertex chosen uniformly at random. This file defines the walk's visit
-probabilities and the index for every directed graph on a finite vertex set with a chosen start
-vertex, and proves the identities that the source states for the index: the grafting property,
-the formula for rooted trees, and the identity for a root whose two children carry subnetworks.
+child of its current vertex chosen uniformly at random. For every directed graph on a finite
+vertex set with a chosen start vertex, this file defines a truncated visit weight of each vertex
+and the index built from these weights; on a finite directed acyclic graph the weight of a vertex
+is the probability that the walk visits it. It proves the identities that the source states for
+the index: the grafting property, the formula for rooted trees, and the identity for a root whose
+two children carry disjoint subnetworks.
 
 ## Main definitions
 
-* `visitProb G r v`: the visit probability $p_v$ of `v` for the walk on `G` started at `r`, the
-  sum over $k < |V|$ of the $(r, v)$ entries of the $k$-th power of the walk's transition
-  matrix.
+* `visitProb G r v`: the truncated visit weight $p_v$ of `v` for the walk on `G` started at `r`,
+  the sum over $k < |V|$ of the $(r, v)$ entries of the $k$-th power of the walk's transition
+  matrix, that is, the expected number of visits to `v` at the times $0, \dots, |V| - 1$. On an
+  acyclic `G` it is the probability that the walk visits `v`.
 * `b2Index G r`: $-\sum_\ell p_\ell \log_2 p_\ell$, the sum over the leaves `G.leaves`.
 * `IsRootedNetwork G r`: `G` is acyclic, no arc ends at `r` and every vertex is reachable from
   `r`.
 * `exitDistribution G hG r`: for an acyclic `G`, the probability mass function $(p_\ell)$ on the
   leaves.
 * `graft G₁ ℓ G₂ r₂`: the digraph obtained from `G₁` and `G₂` by identifying `ℓ` with `r₂`.
-* `cherry`, `rootJoin G₁ r₁ G₂ r₂`: a root with two leaf children, and the cherry with `G₁` and
-  `G₂` grafted at its two leaves.
+* `cherry`, `rootJoin G₁ r₁ G₂ r₂`: a root with two leaf children, and the cherry with disjoint
+  copies of `G₁` and `G₂` grafted at its two leaves, at `r₁` and `r₂`.
 
 ## Main results
 
@@ -46,12 +49,17 @@ the formula for rooted trees, and the identity for a root whose two children car
   sum to one.
 * `b2Index_eq_shannonEntropy`: on an acyclic digraph, `b2Index G r` is the Shannon entropy in
   bits of `exitDistribution G hG r`.
-* `b2Index_graft`: the grafting property $B_2(G) = B_2(G_1) + p_\ell B_2(G_2)$.
+* `b2Index_graft`: the grafting property. For finite acyclic digraphs $G_1$ and $G_2$, a leaf
+  $\ell$ of $G_1$ and a vertex $r_2$ with no parent in $G_2$, the graft $G$ that identifies $\ell$
+  with $r_2$ has $B_2(G) = B_2(G_1) + p_\ell B_2(G_2)$; here $B_2(G)$, $B_2(G_1)$ and $p_\ell$
+  are taken from a start vertex of $G_1$ and $B_2(G_2)$ from $r_2$.
 * `b2Index_eq_sum_of_isRootedTree`: for a rooted tree, $B_2 = \sum_v p_v \log_2 d^+(v)$ over the
   internal vertices, where $p_v$ is the product of $1/d^+(u)$ over the strict ancestors $u$ of
   $v$.
-* `b2Index_rootJoin`: $B_2 = (B_2(G_1) + B_2(G_2))/2 + 1$ for a root whose two children carry
-  $G_1$ and $G_2$.
+* `b2Index_rootJoin`: for finite acyclic digraphs $G_1$ and $G_2$ with start vertices $r_1$ and
+  $r_2$ that have no parents, their root join, a new root whose two children are $r_1$ and $r_2$
+  on disjoint copies of $G_1$ and $G_2$, has $B_2 = (B_2(G_1) + B_2(G_2))/2 + 1$, with the index
+  of the root join taken from its new root and those of $G_1$ and $G_2$ from $r_1$ and $r_2$.
 
 ## Implementation notes
 
@@ -59,10 +67,11 @@ Graphs are Mathlib `Digraph`s on a `Fintype`, so no two arcs join the same order
 vertices, and the walk moves to each child of its current vertex with the same probability. The
 source's walk chooses an outgoing edge uniformly, which is the same walk on such graphs.
 Acyclicity, leaves and rooted trees are `Digraph.IsAcyclic`, `Digraph.leaves` and
-`Digraph.IsRootedTree`. The visit probabilities are defined for every digraph by the matrix sum
-above. On an acyclic digraph the $(r, v)$ entry of the $k$-th power is the total weight of the
-directed paths from `r` to `v` with $k$ arcs, every path has fewer than $|V|$ arcs, and the sum
-is the probability that the walk visits `v`; `visitProb_nonneg` and
+`Digraph.IsRootedTree`. The truncated visit weights are defined for every digraph by the matrix
+sum above; on a digraph with a directed cycle they count repeated visits and can exceed one. On an
+acyclic digraph the $(r, v)$ entry of the $k$-th power is the total weight of the directed paths
+from `r` to `v` with $k$ arcs, every path has fewer than $|V|$ arcs, and the sum is the
+probability that the walk visits `v`; `visitProb_nonneg` and
 `sum_visitProb_leaves_eq_one` give the nonnegativity and the total mass one of the exit
 distribution. On an acyclic digraph the powers $Q^k$ with $k \ge |V|$ vanish and
 $\sum_{k<|V|} Q^k$ inverts $1 - Q$, by `pow_card_eq_zero_of_topologicalOrder` and
@@ -183,7 +192,7 @@ private lemma sum_trans (u : V) : ∑ w, trans G u w = if u ∈ G.leaves then 0 
 private lemma visitProb_eq_trans (r v : V) :
     visitProb G r v = ∑ k ∈ range (Fintype.card V), (Matrix.of (trans G) ^ k) r v := rfl
 
--- Visit probabilities are nonnegative, on every digraph.
+-- The truncated visit weights are nonnegative, on every digraph.
 lemma visitProb_nonneg (r v : V) : 0 ≤ visitProb G r v := by
   rw [visitProb_eq_trans]
   exact sum_nonneg fun k _ => Matrix.pow_apply_nonneg (trans_nonneg G) k r v
