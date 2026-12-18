@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.AffineDilatation
+import Mathlib.Algebra.Module.LocalizedModule.IsLocalization
 
 /-!
 # Fractions in an affine dilatation ring
@@ -30,13 +31,6 @@ namespace AffineDilatation
 
 variable {A : Type*} [CommRing A]
 
-private theorem mk'_add_same (a x y : A) (s : Submonoid.powers a) :
-    IsLocalization.mk' (Localization.Away a) (x + y) s =
-      IsLocalization.mk' (Localization.Away a) x s +
-        IsLocalization.mk' (Localization.Away a) y s := by
-  rw [IsLocalization.mk'_eq_mul_mk'_one, map_add, add_mul, ← IsLocalization.mk'_eq_mul_mk'_one,
-    ← IsLocalization.mk'_eq_mul_mk'_one]
-
 theorem mk'_pow_mem_subalgebra (I : Ideal A) (a : A) {n : ℕ} {x : A} (hx : x ∈ I ^ n) :
     IsLocalization.mk' (Localization.Away a) x (⟨a ^ n, n, rfl⟩ : Submonoid.powers a) ∈
       subalgebra I a := by
@@ -54,7 +48,7 @@ theorem mk'_pow_mem_subalgebra (I : Ideal A) (a : A) {n : ℕ} {x : A} (hx : x �
         IsLocalization.mk'_mul]
       exact Subalgebra.mul_mem _ (gen_subset I a ⟨g, hg, rfl⟩) (ih hy)
     | add x _ y _ hx hy =>
-      rw [mk'_add_same]
+      simp only [IsLocalization.mk'_eq_mk', IsLocalizedModule.mk'_add] at hx hy ⊢
       exact Subalgebra.add_mem _ hx hy
 
 /-- **The fraction x / aⁿ in an affine dilatation ring.** For an ideal `I` of a commutative ring
