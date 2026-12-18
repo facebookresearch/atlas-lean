@@ -20,7 +20,10 @@ $$
 ## Proof depends on
 
 - [Testing the free-space fundamental solution against a Laplacian](../../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/fundamental-solution-tested-against-a-laplacian.md), in dimension two with the sign reversed for the positive coordinate sum of second derivatives
-- [Solving the normalized Poisson equation for a current](normalized-green-current.md), for regularity of the remainder
+- [Solving the normalized Poisson equation for a current](normalized-green-current.md), for the equation in the first variable of the integral kernel
+- [The normalized Green potential of a point](green-potential-of-a-point.md), for the equation in the second variable
+- [Schwartz kernel theorem](../../../../Analysis/distributions/oscillatory-integrals-and-kernels/schwartz-kernel-theorem.md), for identifying distributions on the product by testing against products of test functions
+- [Microlocal elliptic regularity](../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/microlocal-elliptic-regularity.md), for joint smoothness of the remainder under the sum of the two coordinate Laplacians on $U\times U$
 
 ## Sources
 
