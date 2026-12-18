@@ -94,9 +94,6 @@ theorem isCompatible_bot (c : CartierTrace R p e) : IsCompatible c ⊥ := by
   rw [Ideal.mem_bot] at ha ⊢
   rw [ha, map_zero]
 
-theorem isCompatible_top (c : CartierTrace R p e) : IsCompatible c ⊤ :=
-  fun _ _ ↦ Submodule.mem_top
-
 /-- An intersection of compatible ideals is compatible. -/
 theorem isCompatible_sInf (c : CartierTrace R p e) {S : Set (Ideal R)}
     (h : ∀ I ∈ S, IsCompatible c I) : IsCompatible c (sInf S) := by
