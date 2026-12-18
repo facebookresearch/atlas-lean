@@ -14,7 +14,8 @@ The degree bound is on the parametrization of a curve through the chosen point, 
 ## Depends on
 
 - [Regular functions](../regular-function.md) describes the coordinate polynomials of a map of affine spaces; the same convention with one source variable gives the degree of a polynomial parametrization (Definition 2.1, v2, p. 2).
-- Definition 1.1 (v2, p. 1) specifies properness near a target point, and Proposition 2.2 (pp. 2–3) describes a covering by bounded-degree polynomial curves in terms of a curve through each point.
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md) gives the compact sets used to define properness, and hence $S_f$.
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md) gives the neighborhoods $U$ of $y$, here in the complex topology.
 
 ## Proof depends on
 
@@ -24,7 +25,7 @@ The degree bound is on the parametrization of a curve through the chosen point, 
 
 ## Expansion
 
-Formalize the pointwise covering statement with the componentwise degree bound and a nonconstant parametrization at every point of $S_f$.
+Formalize the pointwise covering statement with the componentwise degree bound and a nonconstant parametrization at every point of $S_f$. The prerequisites that have no page yet are properness near a target point and the set $S_f$ (Definition 1.1, v2, p. 1), generic finiteness, and the escaping-sequence criterion (Proposition 3.1, v2, p. 4). Proposition 2.2 (v2, pp. 2–3) restates a covering by polynomial curves of bounded degree as a curve through each point.
 
 ## Sources
 
