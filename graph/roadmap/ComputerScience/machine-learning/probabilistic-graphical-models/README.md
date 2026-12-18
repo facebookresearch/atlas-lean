@@ -17,7 +17,7 @@ Bayesian networks and their Markov properties, structure scores and Markov equiv
 - [Additive noise models and causal identifiability](additive-noise-models-and-causal-identifiability/README.md)
 
 - [Complete efficient criteria for generic identifiability of linear structural equation models](generic-identifiability-of-linear-structural-equation-models.md)
-- [Linear-time d-separation (Bayes-ball reachability)](linear-time-d-separation.md)
+- [D-separation and Bayes-ball](d-separation-and-bayes-ball/README.md)
 - [Exact Bayesian-network inference is NP-hard](exact-bayesian-network-inference-is-np-hard.md)
 - [Sequential exchangeability and the g-formula](sequential-exchangeability-and-the-g-formula.md)
 - [HMM filtering is POMDP belief update](hmm-filtering-is-pomdp-belief-update.md)
