@@ -9,8 +9,8 @@ $$
 A network is an *amplifier* of selection if $\rho > \rho_{\mathrm{Moran}}$ for $r > 1$ and $\rho < \rho_{\mathrm{Moran}}$ for $r < 1$, a *suppressor* if the reverse holds, and *isothermal* if $\rho = \rho_{\mathrm{Moran}}$.
 
 **Results.**
-1. *(Neutral drift.)* If $r = 1$, then $\rho = 1/N$ for all $G_1$, $G_2$ and $\tau \in \mathbb{N}$.
-2. *(Isothermal switching.)* If $G_1$ and $G_2$ are both isothermal (for undirected, possibly weighted networks: all nodes have equal weighted degree), then the switching network $(G_1, G_2, \tau)$ is isothermal.
+1. *(Neutral drift.)* If $r=1$ and the union of $G_1$ and $G_2$ is connected, then $\rho=1/N$ for every $\tau\ge1$.
+2. *(Isothermal switching.)* If $G_1$ and $G_2$ are both isothermal (for undirected, possibly weighted networks: all nodes have equal weighted degree) and their union is connected, then for every $\tau\ge1$ the switching network $(G_1, G_2, \tau)$ is isothermal.
 3. *(Computation.)* For small $N$ the fixation probability is computed exactly by solving the linear system for the Markov chain on (mutant set, network phase) states. In most cases switching networks are less amplifying than both constituent static networks, and most switching networks on at most six nodes are suppressors, although most static networks are amplifiers under birth–death updating with uniform initialization.
 
 ## Depends on

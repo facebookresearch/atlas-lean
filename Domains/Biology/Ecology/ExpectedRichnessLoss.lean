@@ -181,7 +181,7 @@ techniques quantify different characteristics of richness change in biodiversity
 Journal of Mathematical Biology 77 (2018), 1363–1381, Section 4, Proposition 1,
 equation (10), https://doi.org/10.1007/s00285-018-1255-5. -/
 public theorem expectedRichnessLoss_eq
-    (A : Type*) [Fintype A] [DecidableEq A] [Nonempty A]
+    (A : Type*) [Fintype A] [DecidableEq A]
     (p : A → ℝ) (hp : ∀ i, 0 < p i) (hsum : ∑ i, p i = 1)
     (n m : ℕ) (hm : m ≤ n) :
     expectedRichnessLoss p n m =

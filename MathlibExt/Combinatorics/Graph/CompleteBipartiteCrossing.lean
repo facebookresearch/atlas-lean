@@ -66,12 +66,25 @@ private def dirs (n : ℕ) : Finset (ℕ × ℕ) :=
 
 -- ===== geometry =====
 
+private lemma key_valid (i j i' j' : ℕ) (h1 : i < i') (h2 : j' < j) :
+    1 ≤ (key ((i, j), (i', j'))).1 ∧ 1 ≤ (key ((i, j), (i', j'))).2.1 ∧
+      Nat.Coprime (key ((i, j), (i', j'))).1 (key ((i, j), (i', j'))).2.1 := by
+  simp only [key]
+  set d := i' - i with hd
+  set e := j - j' with he
+  have hgpos : 0 < Nat.gcd d e := Nat.gcd_pos_of_pos_left _ (by omega)
+  refine ⟨?_, ?_, ?_⟩
+  · exact (Nat.one_le_div_iff hgpos).mpr (Nat.gcd_le_left e (by omega))
+  · exact (Nat.one_le_div_iff hgpos).mpr (Nat.gcd_le_right d (by omega))
+  · exact Nat.coprime_div_gcd_div_gcd hgpos
+
 private lemma phi_eq_rho_key (i j i' j' : ℕ) (h1 : i < i') (h2 : j' < j) :
     phi ((i, j), (i', j')) = rho (key ((i, j), (i', j'))) := by
+  obtain ⟨ha1, hb1, -⟩ := key_valid i j i' j' h1 h2
+  simp only [key] at ha1 hb1
   set d := i' - i with hd_def
   set e := j - j' with he_def
   set g := Nat.gcd d e with hg_def
-  have hd1 : 1 ≤ d := by omega
   have hgpos : 0 < g := Nat.gcd_pos_of_pos_left _ (by omega)
   have hga : g * (d / g) = d := Nat.mul_div_cancel' (Nat.gcd_dvd_left d e)
   have hgb : g * (e / g) = e := Nat.mul_div_cancel' (Nat.gcd_dvd_right d e)
@@ -85,13 +98,8 @@ private lemma phi_eq_rho_key (i j i' j' : ℕ) (h1 : i < i') (h2 : j' < j) :
   set b := e / g with hb_def
   have hdR : (d:Rat) = (g:Rat) * (a:Rat) := by rw [ha_def]; exact_mod_cast hga.symm
   have heR : (e:Rat) = (g:Rat) * (b:Rat) := by rw [hb_def]; exact_mod_cast hgb.symm
-  have haR : (0:Rat) < (a:Rat) := by
-    rw [ha_def]; have : 1 ≤ d / g := Nat.one_le_div_iff hgpos |>.mpr (Nat.gcd_le_left e hd1)
-    exact_mod_cast this
-  have hbR : (0:Rat) < (b:Rat) := by
-    rw [hb_def]
-    have : 1 ≤ e / g := Nat.one_le_div_iff hgpos |>.mpr (Nat.gcd_le_right d (by omega))
-    exact_mod_cast this
+  have haR : (0:Rat) < (a:Rat) := by exact_mod_cast ha1
+  have hbR : (0:Rat) < (b:Rat) := by exact_mod_cast hb1
   have hden2 : (a:Rat) + (b:Rat) ≠ 0 := by positivity
   rw [hcd, hce]
   have hcR : (((e / g) * i + (d / g) * j : ℕ) : Rat) = (b:Rat) * i + (a:Rat) * j := by
@@ -147,18 +155,6 @@ private lemma mem_box {n : ℕ} {p : (ℕ × ℕ) × (ℕ × ℕ)} (hp : p ∈ b
   obtain ⟨hmem, hcond⟩ := hp
   simp only [Finset.mem_product, Finset.mem_range] at hmem
   exact ⟨hmem.1.1, hmem.1.2, hmem.2.1, hmem.2.2, hcond.1, hcond.2⟩
-
-private lemma key_valid (i j i' j' : ℕ) (h1 : i < i') (h2 : j' < j) :
-    1 ≤ (key ((i, j), (i', j'))).1 ∧ 1 ≤ (key ((i, j), (i', j'))).2.1 ∧
-      Nat.Coprime (key ((i, j), (i', j'))).1 (key ((i, j), (i', j'))).2.1 := by
-  simp only [key]
-  set d := i' - i with hd
-  set e := j - j' with he
-  have hgpos : 0 < Nat.gcd d e := Nat.gcd_pos_of_pos_left _ (by omega)
-  refine ⟨?_, ?_, ?_⟩
-  · exact (Nat.one_le_div_iff hgpos).mpr (Nat.gcd_le_left e (by omega))
-  · exact (Nat.one_le_div_iff hgpos).mpr (Nat.gcd_le_right d (by omega))
-  · exact Nat.coprime_div_gcd_div_gcd hgpos
 
 private lemma reduction (n : ℕ) :
     (Finset.image phi (box n)).card = (Finset.image key (box n)).card := by
@@ -309,7 +305,6 @@ private lemma mem_image_key {n a b c : ℕ} :
     have ha' : a = (key ((i, j), (i', j'))).1 := by rw [hkey]
     have hb' : b = (key ((i, j), (i', j'))).2.1 := by rw [hkey]
     have hc' : c = (key ((i, j), (i', j'))).2.2 := by rw [hkey]
-    have hgpos : 0 < Nat.gcd (i' - i) (j - j') := Nat.gcd_pos_of_pos_left _ (by omega)
     have haval : (key ((i, j), (i', j'))).1 = (i' - i) / Nat.gcd (i' - i) (j - j') := rfl
     have hbval : (key ((i, j), (i', j'))).2.1 = (j - j') / Nat.gcd (i' - i) (j - j') := rfl
     have haux : (i' - i) / Nat.gcd (i' - i) (j - j') ≤ i' - i := Nat.div_le_self _ _
@@ -385,6 +380,16 @@ private lemma image_key_card (n : ℕ) :
   intro x _ y _ hxy
   simpa using hxy
 
+/-- A sum of `f a b` over the directions `(a, b) ∈ dirs n` equals the nested sum over
+`1 ≤ a < n` and over `1 ≤ b < n` with `b` coprime to `a`. -/
+private lemma sum_dirs (n : ℕ) (f : ℕ → ℕ → ℕ) :
+    ∑ ab ∈ dirs n, f ab.1 ab.2
+      = ∑ a ∈ Finset.filter (fun a => 1 ≤ a) (Finset.range n),
+          ∑ b ∈ Finset.filter (fun b => 1 ≤ b ∧ Nat.Coprime a b) (Finset.range n), f a b := by
+  refine Finset.sum_finset_product' (f := f) (dirs n) _ _ ?_
+  intro ab
+  simp [dirs, Finset.mem_product, and_assoc, and_left_comm, and_comm]
+
 private lemma sum_match (n : ℕ) :
     (∑ ab ∈ dirs n, ((n - ab.1) * (n - ab.2) - (n - 2 * ab.1) * (n - 2 * ab.2)))
       = ((∑ a ∈ Finset.filter (fun a => 1 ≤ a) (Finset.range n),
@@ -397,48 +402,24 @@ private lemma sum_match (n : ℕ) :
   have hMain : (∑ ab ∈ dirs n, (n - ab.1) * (n - ab.2))
       = ∑ a ∈ Finset.filter (fun a => 1 ≤ a) (Finset.range n),
           ∑ b ∈ Finset.filter (fun b => 1 ≤ b ∧ Nat.Coprime a b) (Finset.range n),
-          (n - a) * (n - b) := by
-    rw [dirs, Finset.sum_filter, Finset.sum_product]
-    conv_rhs => rw [Finset.sum_filter]
-    refine Finset.sum_congr rfl (fun a _ => ?_)
-    rw [Finset.sum_filter]
-    by_cases h1 : 1 ≤ a
-    · simp only [h1, ite_true]
-      refine Finset.sum_congr rfl (fun b _ => ?_)
-      by_cases h2 : 1 ≤ b <;> by_cases hc : Nat.Coprime a b <;> simp [h2, hc]
-    · simp only [h1, ite_false]
-      refine Finset.sum_eq_zero (fun b _ => ?_)
-      simp
+          (n - a) * (n - b) := sum_dirs n (fun a b => (n - a) * (n - b))
+  -- the extra conditions `2 * a < n` and `2 * b < n` only drop terms with a zero factor
   have hCorr : (∑ ab ∈ dirs n, (n - 2 * ab.1) * (n - 2 * ab.2))
       = ∑ a ∈ Finset.filter (fun a => 1 ≤ 2 * a ∧ 2 * a < n) (Finset.range n),
           ∑ b ∈ Finset.filter (fun b => 1 ≤ 2 * b ∧ 2 * b < n ∧ Nat.Coprime a b)
             (Finset.range n),
           (n - 2 * a) * (n - 2 * b) := by
-    rw [dirs, Finset.sum_filter, Finset.sum_product]
-    conv_rhs => rw [Finset.sum_filter]
-    refine Finset.sum_congr rfl (fun a _ => ?_)
-    rw [Finset.sum_filter]
-    by_cases h1 : 1 ≤ a
-    · by_cases hA : 2 * a < n
-      · have h2a : 1 ≤ 2 * a := by omega
-        simp only [h2a, hA, and_self, ite_true]
-        refine Finset.sum_congr rfl (fun b _ => ?_)
-        by_cases hL : 1 ≤ a ∧ 1 ≤ b ∧ Nat.Coprime a b
-        · rw [ite_eq_left_of_eq_true _ _ (eq_true hL)]
-          by_cases hB : 2 * b < n
-          · rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨by omega, hB, hL.2.2⟩)]
-          · rw [ite_eq_right_of_eq_false _ _ (eq_false (fun h => hB h.2.1)),
-              show n - 2 * b = 0 from by omega, Nat.mul_zero]
-        · rw [ite_eq_right_of_eq_false _ _ (eq_false hL),
-            ite_eq_right_of_eq_false _ _ (eq_false (fun h => hL ⟨h1, by omega, h.2.2⟩))]
-      · have : n - 2 * a = 0 := by omega
-        simp only [hA, and_false, ite_false]
-        refine Finset.sum_eq_zero (fun b _ => ?_)
-        simp only [this, Nat.zero_mul, ite_self]
-    · have h2a : ¬ (1 ≤ 2 * a) := by omega
-      simp only [h2a, false_and, ite_false]
-      refine Finset.sum_eq_zero (fun b _ => ?_)
-      simp [h1]
+    rw [sum_dirs n (fun a b => (n - 2 * a) * (n - 2 * b))]
+    symm
+    refine Finset.sum_subset_zero_on_sdiff
+      (Finset.monotone_filter_right _ fun a _ ha => by omega) (fun a ha => ?_) (fun a _ => ?_)
+    · simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_range] at ha
+      simp [show n - 2 * a = 0 by omega]
+    · refine Finset.sum_subset_zero_on_sdiff
+        (Finset.monotone_filter_right _ fun b _ hb => ⟨by omega, hb.2.2⟩) (fun b hb => ?_)
+        (fun b _ => rfl)
+      simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_range] at hb
+      simp [show n - 2 * b = 0 by omega]
   have hle : ∀ ab ∈ dirs n, (n - 2 * ab.1) * (n - 2 * ab.2) ≤ (n - ab.1) * (n - ab.2) :=
     fun ab _ => Nat.mul_le_mul (Nat.sub_le_sub_left (by omega) n) (Nat.sub_le_sub_left (by omega) n)
   have hsum_le : (∑ ab ∈ dirs n, (n - 2 * ab.1) * (n - 2 * ab.2))

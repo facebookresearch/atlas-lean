@@ -93,6 +93,25 @@ private theorem ps_F_step (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X 
   rw [h1, h2]
   linear_combination (S⁻¹ * (1 - X - S) ^ j) * hD
 
+/-- **Row recurrence for trinomial coefficients.** For natural numbers `n` and `k`,
+`T(n + 1, k + 2) = T(n, k + 2) + T(n, k + 1) + T(n, k)`, where `T(n, k)` is the coefficient of
+`X ^ k` in `(1 + X + X ^ 2) ^ n`. -/
+private theorem trinomialCoefficient_succ_add_two (n k : ℕ) :
+    trinomialCoefficient (n + 1) (k + 2) =
+      trinomialCoefficient n (k + 2) + trinomialCoefficient n (k + 1) +
+        trinomialCoefficient n k := by
+  have h10 : trinomialCoefficient 1 0 = 1 := by simp [trinomialCoefficient]
+  have h12 : trinomialCoefficient 1 2 = 1 := by
+    simp [trinomialCoefficient, Polynomial.coeff_one,
+      Polynomial.coeff_X, Polynomial.coeff_X_pow]
+  have hrec := sum_trinomialCoefficient_convolution n 1 (k : ℕ)
+  norm_cast at hrec
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, h10, h12,
+    trinomialCoefficient_one_one, mul_one, zero_add, add_zero, Nat.zero_le,
+    Int.toNat_natCast, ite_true] at hrec
+  rw [add_comm 2 k] at hrec
+  omega
+
 private theorem diag_coeff_eq (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X ^ 2)
     (hS0 : constantCoeff S = 1) (N m : ℕ) :
     (2 : ℚ) ^ m * (trinomialCoefficient N (N + m) : ℚ) =
@@ -122,19 +141,8 @@ private theorem diag_coeff_eq (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 
         rw [h1, add_zero] at hcongr
         exact hcongr
       by_cases h2 : 2 ≤ N + 1
-      · have h10 : trinomialCoefficient 1 0 = 1 := by simp [trinomialCoefficient]
-        have h12 : trinomialCoefficient 1 2 = 1 := by
-          simp [trinomialCoefficient, Polynomial.coeff_one,
-            Polynomial.coeff_X, Polynomial.coeff_X_pow]
-        have hrec := sum_trinomialCoefficient_convolution N 1 (N - 1 : ℕ)
-        norm_cast at hrec
-        simp only [Finset.sum_range_succ, Finset.sum_range_zero, h10, h12,
-          trinomialCoefficient_one_one, mul_one, zero_add, add_zero, Nat.zero_le,
-          Int.toNat_natCast, ite_true] at hrec
-        have e0 : N - 1 + 1 = N := by omega
-        have e1 : N - 1 + 2 = N + 1 := by omega
-        have e2 : 2 + (N - 1) = N + 1 := by omega
-        rw [e0, e1, e2] at hrec
+      · have hrec := trinomialCoefficient_succ_add_two N (N - 1)
+        rw [show N - 1 + 2 = N + 1 by omega, show N - 1 + 1 = N by omega] at hrec
         have hsymm : trinomialCoefficient N (N - 1) = trinomialCoefficient N (N + 1) := by
           have h := sum_trinomialCoefficient_convolution 0 N (-(N - 1 : ℕ))
           rw [Finset.sum_eq_single (N - 1)] at h
@@ -150,7 +158,6 @@ private theorem diag_coeff_eq (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 
           · intro hnot
             exact (hnot (Finset.mem_range.mpr (by omega))).elim
         rw [hsymm] at hrec
-        have hrec := hrec.symm
         have hih1 := ih 1
         simp only [pow_one] at hih1
         have hih0 := ih 0
@@ -176,20 +183,8 @@ private theorem diag_coeff_eq (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 
     | succ j =>
       have eK : N + 1 + (j + 1) = N + (j + 2) := by omega
       rw [eK]
-      have h10 : trinomialCoefficient 1 0 = 1 := by simp [trinomialCoefficient]
-      have h12 : trinomialCoefficient 1 2 = 1 := by
-        simp [trinomialCoefficient, Polynomial.coeff_one,
-          Polynomial.coeff_X, Polynomial.coeff_X_pow]
-      have hrec := sum_trinomialCoefficient_convolution N 1 (N + j : ℕ)
-      norm_cast at hrec
-      simp only [Finset.sum_range_succ, Finset.sum_range_zero, h10, h12,
-        trinomialCoefficient_one_one, mul_one, zero_add, add_zero, Nat.zero_le,
-          Int.toNat_natCast, ite_true] at hrec
-      have er : 2 + (N + j) = N + (j + 2) := by omega
-      have er1 : N + j + 1 = N + (j + 1) := by omega
-      have er2 : N + j + 2 = N + (j + 2) := by omega
-      rw [er, er1, er2] at hrec
-      have hrec := hrec.symm
+      have hrec := trinomialCoefficient_succ_add_two N (N + j)
+      rw [add_assoc N j 2, add_assoc N j 1] at hrec
       have hpow : (2 : ℚ) ^ (j + 2) = 2 * (2 : ℚ) ^ (j + 1) := by
         rw [(by omega : j + 2 = (j + 1) + 1), pow_succ']
       have hpow' : (2 : ℚ) ^ (j + 1) = 2 * (2 : ℚ) ^ j := by rw [pow_succ']
@@ -197,7 +192,7 @@ private theorem diag_coeff_eq (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 
           (trinomialCoefficient N (N + (j + 2)) : ℚ) +
             (trinomialCoefficient N (N + (j + 1)) : ℚ) +
             (trinomialCoefficient N (N + j) : ℚ) := by
-        exact_mod_cast (by simpa only [add_comm, add_left_comm, add_assoc] using hrec)
+        exact_mod_cast hrec
       have hih2 := ih (j + 2)
       have hih1 := ih (j + 1)
       have hih0 := ih j

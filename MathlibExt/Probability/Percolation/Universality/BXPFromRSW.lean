@@ -135,8 +135,8 @@ theorem bxr_uniform_seed
       β * ((1 / 2) * γ) ^ (k0 - 1) ≤ rai_cross halfMeasure n k0 := by
     intro n hn
     exact rai_cross_lb halfMeasure hpa hn hβ hγ (hseed n hn)
-      (cti_h2box_discharge (hmeas2box n hn) (h2box n hn))
-      (cti_hband_discharge (hmeasband n hn) (hband n hn)) k0 hk1
+      (fun k _ => cti_h2box_discharge (hmeas2box n hn) (h2box n hn) k)
+      (fun k _ => cti_hband_discharge (hmeasband n hn) (hband n hn) k) k0 hk1
   refine ⟨?_, ?_⟩
   · intro n τ hn1
     have hn : (0 : ℤ) < (n : ℤ) := by exact_mod_cast Nat.lt_of_lt_of_le Nat.zero_lt_one hn1

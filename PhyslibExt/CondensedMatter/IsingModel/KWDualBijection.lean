@@ -91,11 +91,9 @@ section Transport
 variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 
 omit [DecidableEq V] [DecidableEq W] in
-lemma sym2map_injective (e : V ≃ W) : Function.Injective (Sym2.map e) := by
-  intro x y h
-  have h2 : Sym2.map e.symm (Sym2.map e x) = Sym2.map e.symm (Sym2.map e y) := by rw [h]
-  rw [Sym2.map_map, Sym2.map_map, Equiv.symm_comp_self] at h2
-  simpa using h2
+@[deprecated "Use `Sym2.map.injective`." (since := "2026-12-15")]
+lemma sym2map_injective (e : V ≃ W) : Function.Injective (Sym2.map e) :=
+  Sym2.map.injective e.injective
 
 /-! ## B. Transport along isomorphisms -/
 
@@ -106,12 +104,12 @@ def transportEdges (e : V ≃ W) (F : Finset (Sym2 V)) : Finset (Sym2 W) :=
 omit [DecidableEq V] in
 lemma card_transportEdges (e : V ≃ W) (F : Finset (Sym2 V)) :
     (transportEdges e F).card = F.card :=
-  Finset.card_image_of_injective F (sym2map_injective e)
+  Finset.card_image_of_injective F (Sym2.map.injective e.injective)
 
 lemma incCount_transportEdges (e : V ≃ W) (F : Finset (Sym2 V)) (v : V) :
     incCount (transportEdges e F) (e v) = incCount F v := by
   unfold incCount transportEdges
-  rw [Finset.filter_image, Finset.card_image_of_injective _ (sym2map_injective e)]
+  rw [Finset.filter_image, Finset.card_image_of_injective _ (Sym2.map.injective e.injective)]
   congr 1
   apply Finset.filter_congr
   intro s _

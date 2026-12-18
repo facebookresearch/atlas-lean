@@ -66,6 +66,7 @@ variable [MeasurableSpace PairState] [DiscreteMeasurableSpace PairState]
 noncomputable def rateMatrix (d : ℕ) (M : ℝ) : Matrix PairState PairState ℝ := fun s t =>
   if s = t then -exitRate d M s else rate d M s t
 
+omit [MeasurableSpace PairState] [DiscreteMeasurableSpace PairState] in
 /-- For `2 ≤ d` and `0 ≤ M`, `rateMatrix d M` is a rate matrix (clause 2). -/
 theorem isRateMatrix_rateMatrix {d : ℕ} (hd : 2 ≤ d) {M : ℝ} (hM : 0 ≤ M) :
     IsRateMatrix (rateMatrix d M) := by
@@ -79,6 +80,7 @@ theorem isRateMatrix_rateMatrix {d : ℕ} (hd : 2 ≤ d) {M : ℝ} (hM : 0 ≤ M
   · intro s
     cases s <;> simp [rateMatrix, exitRate, PairState.sum_eq, rate]
 
+omit [MeasurableSpace PairState] [DiscreteMeasurableSpace PairState] in
 /-- The generator acts by first differences (clause 3): `(rateMatrix d M *ᵥ h) s` is
 `∑ t, rate d M s t * (h t - h s)`. -/
 theorem rateMatrix_mulVec_sub (d : ℕ) (M : ℝ) (h : PairState → ℝ) :
@@ -88,6 +90,7 @@ theorem rateMatrix_mulVec_sub (d : ℕ) (M : ℝ) (h : PairState → ℝ) :
     simp [Matrix.mulVec, dotProduct, rateMatrix, exitRate, PairState.sum_eq, rate] <;>
     ring
 
+omit [MeasurableSpace PairState] [DiscreteMeasurableSpace PairState] in
 private lemma meanCoalescenceTime_nonneg {d : ℕ} (hd : 2 ≤ d) {M : ℝ} (hM : 0 < M)
     (s : PairState) : 0 ≤ meanCoalescenceTime d M s := by
   cases s
@@ -148,6 +151,7 @@ theorem lintegral_coalescenceTime_different {d : ℕ} (hd : 2 ≤ d) {M : ℝ} (
   have h := lintegral_coalescenceTime hd hM PairState.different
   simpa [meanCoalescenceTime, betweenTime] using h
 
+omit [DiscreteMeasurableSpace PairState] in
 /-- Boundary guard at `M = 0` (clause 6): from different demes the lineages never meet, so the
 mean coalescence time is infinite (this protects the junk value `betweenTime d 0 = d` from any
 probabilistic reading). -/

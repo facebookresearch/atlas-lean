@@ -498,7 +498,7 @@ private lemma majorant_summable (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 ≤ R) :
   exact hW.mul_right 20
 
 /-- Termwise derivative of the Catalan generating function on a ball. -/
-private lemma S_hasDerivAt (x : ℝ) (_hx : |x| < 1 / 4) (R : ℝ) (_hR1 : |x| < R)
+private lemma S_hasDerivAt (R : ℝ)
     (hR4 : R < 1 / 4) (hR8 : 1 / 8 ≤ R) (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
     HasDerivAt (fun t => ∑' n, (catalan n : ℝ) * t ^ n)
       (∑' n, (catalan (n + 1) : ℝ) * ((n : ℝ) + 1) * y ^ n) y := by
@@ -708,7 +708,7 @@ private lemma S_mul_B (y : ℝ) (hy : |y| < 1 / 4) :
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul, hcf]
 
 /-- Derivative of the log-Catalan series is the b-series. -/
-private lemma L_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (_hR0 : 0 < R) (hR8 : 1 / 8 ≤ R)
+private lemma L_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR8 : 1 / 8 ≤ R)
     (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
     HasDerivAt (fun t => Real.log (∑' n, (catalan n : ℝ) * t ^ n))
       (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * y ^ n) y := by
@@ -716,7 +716,7 @@ private lemma L_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (_hR0 : 0 < R) (hR8 : 1 /
     have h := Metric.mem_ball.mp hy
     rwa [dist_zero_right, Real.norm_eq_abs] at h
   have hy4 : |y| < 1 / 4 := lt_trans hmem hR4
-  have hS := S_hasDerivAt y hy4 R hmem hR4 hR8 y hy
+  have hS := S_hasDerivAt R hR4 hR8 y hy
   have hB := S_mul_B y hy4
   have hSne : (∑' n, (catalan n : ℝ) * y ^ n) ≠ 0 := ne_of_gt (catalan_tsum_pos y hy4)
   have hlog := hS.log hSne
@@ -767,7 +767,7 @@ private lemma L_eq_H (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R) (hR8 : 1 / 8 ≤ 
   have hL : ∀ t ∈ Metric.ball (0 : ℝ) R,
       HasDerivAt (fun t => Real.log (∑' n, (catalan n : ℝ) * t ^ n))
         (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * t ^ n) t :=
-    fun t ht => L_hasDerivAt R hR4 hR0 hR8 t ht
+    fun t ht => L_hasDerivAt R hR4 hR8 t ht
   have hH : ∀ t ∈ Metric.ball (0 : ℝ) R,
       HasDerivAt
         (fun t => ∑' n, ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * t ^ (n + 1))
@@ -979,12 +979,12 @@ private lemma H_mul_B (y : ℝ) (hy : |y| < 1 / 4) :
   rw [hS]
 
 /-- Derivative of the squared log-Catalan series. -/
-private lemma M_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R) (hR8 : 1 / 8 ≤ R)
+private lemma M_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR8 : 1 / 8 ≤ R)
     (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
     HasDerivAt (fun t => (Real.log (∑' n, (catalan n : ℝ) * t ^ n)) ^ 2)
       (2 * (Real.log (∑' n, (catalan n : ℝ) * y ^ n))
         * (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * y ^ n)) y := by
-  have hL := L_hasDerivAt R hR4 hR0 hR8 y hy
+  have hL := L_hasDerivAt R hR4 hR8 y hy
   have h2 := hL.mul hL
   have heq : (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * y ^ n)
           * (Real.log (∑' n, (catalan n : ℝ) * y ^ n))
@@ -1058,7 +1058,7 @@ private lemma M_eq_K (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R) (hR8 : 1 / 8 ≤ 
       HasDerivAt (fun s => (Real.log (∑' n, (catalan n : ℝ) * s ^ n)) ^ 2)
         (2 * (Real.log (∑' n, (catalan n : ℝ) * t ^ n))
           * (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * t ^ n)) t :=
-    fun t ht => M_hasDerivAt R hR4 hR0 hR8 t ht
+    fun t ht => M_hasDerivAt R hR4 hR8 t ht
   have hK' : ∀ t ∈ Metric.ball (0 : ℝ) R,
       HasDerivAt
         (fun s => ∑' n, (harmD n / ((n : ℝ) + 1)) * s ^ (n + 1))

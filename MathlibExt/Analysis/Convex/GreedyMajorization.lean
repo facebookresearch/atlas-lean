@@ -83,18 +83,10 @@ chord through `u` and `v`. -/
 private theorem chord_lt {f : ℝ → ℝ} {s : Set ℝ} (hf : StrictConvexOn ℝ s f) {u v y : ℝ}
     (hu : u ∈ s) (hv : v ∈ s) (hy : y ∈ Set.Ioo u v) :
     f y < f u + (f v - f u) / (v - u) * (y - u) := by
-  have huv : u < v := hy.1.trans hy.2
-  have hvu : 0 < v - u := sub_pos.2 huv
-  have hne : v - u ≠ 0 := hvu.ne'
-  have ha : 0 < (v - y) / (v - u) := div_pos (by linarith [hy.2]) hvu
-  have hb : 0 < (y - u) / (v - u) := div_pos (by linarith [hy.1]) hvu
-  have hab : (v - y) / (v - u) + (y - u) / (v - u) = 1 := by field_simp; ring
-  have key := hf.2 hu hv huv.ne ha hb hab
-  have hy' : ((v - y) / (v - u)) • u + ((y - u) / (v - u)) • v = y := by
-    simp only [smul_eq_mul]; field_simp; ring
-  rw [hy'] at key
-  simp only [smul_eq_mul] at key
-  calc f y < (v - y) / (v - u) * f u + (y - u) / (v - u) * f v := key
+  have hvu : 0 < v - u := sub_pos.2 (hy.1.trans hy.2)
+  calc f y = (v - u) * f y / (v - u) := by field_simp
+    _ < ((v - y) * f u + (y - u) * f v) / (v - u) :=
+        div_lt_div_of_pos_right (hf.secant_strict_mono_aux1 hu hv hy.1 hy.2) hvu
     _ = f u + (f v - f u) / (v - u) * (y - u) := by field_simp; ring
 
 /-- If `x i ∈ [0, M]` and `∑ i ∈ s, x i = q * M + r` with `0 ≤ r ≤ M`, the parts of the `x i`
