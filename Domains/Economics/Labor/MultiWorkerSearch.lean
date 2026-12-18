@@ -60,10 +60,11 @@ employment level $n > 0$ and productivity $z > 0$, and the firm's value is right
 $n = 0$, so that $J(0, t; z)$ in the free-entry condition is the value of an entrant. The
 conditions on the density are required for $F$-almost every productivity, the productivities
 that entrants draw, and the equation for the density for almost every $n > 0$, as the source
-studies firm size distributions that are almost everywhere twice continuously differentiable in
-$n$ (§3.1, p. 591). The source writes the entry of new firms as a term $e(t) f(z) j(n)$ in (13),
-with $j$ the indicator of $n = 0$; here $g$ is a density against $dn\, dF(z)$, as in (9), (14)
-and (15), and entry is the limit $e(t)$ of the flow of firms across size $n$ as $n \to 0^+$.
+restricts attention to firm size distributions that are twice continuously differentiable in
+$n$ off a null set (§3.1, p. 591). The source writes the entry of new firms as a term
+$e(t) f(z) j(n)$ in (13), with $j$ the indicator of $n = 0$; here $g$ is a density against
+$dn\, dF(z)$, as in (9), (14) and (15), and entry is the limit $e(t)$ of the flow of firms across
+size $n$ as $n \to 0^+$.
 
 The integrals of the equilibrium conditions are required to exist, and a dynamic equilibrium has
 $u(t) > 0$ and $\bar v(t) > 0$, where $\theta(t) = \bar v(t)/u(t)$ and
@@ -100,11 +101,10 @@ $s$ at which each employed worker separates, an income $b$ of the unemployed and
 weight $\varphi$. All of them are arbitrary.
 
 Source: introduced here, for the model of [D. Acemoglu and W. B. Hawkins, *Search with
-multi-worker firms* (§2, pp. 587–589)][acemoglu2014multiworker], in which a unit measure of
-risk-neutral workers and a large measure of risk-neutral firms discount at rate $r \ge 0$ in
-continuous time, entrants draw a productivity $z > 0$ from $F$ that they keep for life, start with
-no workers and meet unemployed workers through vacancies, and the primitives satisfy (1) and
-(3). -/
+multi-worker firms* (§2, pp. 587–589)][acemoglu2014multiworker], in which risk-neutral workers,
+of total measure one, and many risk-neutral firms discount at rate $r \ge 0$ in continuous time,
+entrants draw a productivity $z > 0$ from $F$ that they keep for life, start with no workers and
+meet unemployed workers through vacancies, and the primitives satisfy (1) and (3). -/
 structure Economy where
   /-- The discount rate $r$. -/
   r : ℝ
