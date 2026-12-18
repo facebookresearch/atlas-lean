@@ -11,77 +11,19 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.LindelofHypothesis
 
 @[expose] public section
 
-open Filter Asymptotics
-
-namespace MathlibExt.NumberTheory.LindelofHypothesisWanted
-
-noncomputable section
-
 /-!
-This module also formalizes Optimization Problem 62a from
-`teorth/optimizationproblems` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`.
+# Lindelöf hypothesis, source requests
+
+The definitions, and the lower bound `0 ≤ C₆₂ₐ` (`zeroLowerBound_holds`), are in
+`MathlibExt.NumberTheory.LindelofHypothesis`. The statements below are unproved `ProofWanted` data.
 -/
 
-/-- The point `1/2 + it` on the critical line. -/
-def criticalLinePoint (t : ℝ) : ℂ :=
-  (1 / 2 : ℂ) + Complex.I * (t : ℂ)
-
-/-- The Lindelöf hypothesis: on the critical line, `ζ(1/2 + it)` grows more
-slowly than any positive power of `t` as `t → +∞`. -/
-def conjecture : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    (fun t : ℝ ↦ ‖riemannZeta (1 / 2 + Complex.I * (t : ℂ))‖) =o[atTop]
-      (fun t : ℝ ↦ Real.rpow t ε)
-
-/-- A nonnegative exponent `θ` is admitted when every positive `ε` has one
-positive constant, chosen before `t`, giving the global pointwise bound. -/
-def IsAdmissibleExponent (θ : ℝ) : Prop :=
-  0 ≤ θ ∧
-    ∀ ε : ℝ, 0 < ε →
-      ∃ C : ℝ, 0 < C ∧
-        ∀ t : ℝ,
-          ‖riemannZeta (criticalLinePoint t)‖ ≤
-            C * Real.rpow (1 + |t|) (θ + ε)
-
-/-- The infimal nonnegative pointwise-growth exponent `μ_ζ`. -/
-noncomputable def lindelofPointwiseGrowthExponent : ENNReal :=
-  sInf {x : ENNReal |
-    ∃ θ : ℝ, IsAdmissibleExponent θ ∧ x = ENNReal.ofReal θ}
-
-/-- The constant `C₆₂ₐ = μ_ζ` of the catalogue Optimization Constants in Mathematics. -/
-noncomputable abbrev C62a : ENNReal :=
-  lindelofPointwiseGrowthExponent
-
-/-- The source's equivalence between the Lindelöf hypothesis and `C₆₂ₐ = 0`. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def conjecture_iff_C62a_eq_zero : Prop :=
-  conjecture ↔ C62a = 0
-
-/-- The unconditional convexity upper bound `C₆₂ₐ ≤ 1/4`. -/
-def convexityUpperBound : Prop :=
-  C62a ≤ ENNReal.ofReal (1 / 4 : ℝ)
-
-/-- The Hardy–Littlewood upper bound `C₆₂ₐ ≤ 1/6`. -/
-def hardyLittlewoodUpperBound : Prop :=
-  C62a ≤ ENNReal.ofReal (1 / 6 : ℝ)
-
-/-- Bourgain's upper bound `C₆₂ₐ ≤ 13/84`. -/
-def bourgainUpperBound : Prop :=
-  C62a ≤ ENNReal.ofReal (13 / 84 : ℝ)
-
-/-- The trivial lower bound `0 ≤ C₆₂ₐ`. -/
-def zeroLowerBound : Prop :=
-  0 ≤ C62a
-
-end
+namespace MathlibExt.NumberTheory.LindelofHypothesisWanted
 
 /--
 **The Lindelöf hypothesis, as a statement.** The statement that for every `ε > 0`,
@@ -194,17 +136,5 @@ Source: J. Bourgain, Decoupling, exponential sums and the Riemann zeta function,
 Soc. 30 (2017), no. 1, 205–224, https://doi.org/10.1090/jams/860.
 -/
 public theorem_wanted bourgainUpperBound_holds : bourgainUpperBound
-
-/--
-The statement that `0 ≤ C62a` (`zeroLowerBound`).
-
-The catalogue Optimization Constants in Mathematics lists the lower bound `0` for its constant C₆₂ₐ
-as "Trivial from the definition".
-
-Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
-constant C₆₂ₐ, `constants/62a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
-https://github.com/teorth/optimizationproblems, known lower bounds.
--/
-public theorem_wanted zeroLowerBound_holds : zeroLowerBound
 
 end MathlibExt.NumberTheory.LindelofHypothesisWanted
