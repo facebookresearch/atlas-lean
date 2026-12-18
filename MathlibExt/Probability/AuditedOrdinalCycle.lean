@@ -47,11 +47,14 @@ private theorem spread {n : ℕ} (d : Fin n → ℚ) (a b h : ℚ) :
       (a*h)*(sign i j*d i)+(b*h)*(sign i j*d j)+(a*b)*(sign i j*d i*d j) := by ring
   simp only [eq,sum_add_distrib,←mul_sum]
 
-/-- **Independent higher-score win margin on an ordered set of pairs.**
-A score is a level and a low or high mark. Higher levels win; within one level the high
-mark beats the low mark. Draw one score independently from each law. The margin is the
-probability of a strict first win minus that of a strict second win; exact ties count zero.
-The first argument of each mass table is false for the low mark and true for the high one.
+/-- **Win margin of two mass tables on an ordered set of scores.**
+A score is a level in `Fin n` and a low or high mark; higher levels win, and within one level
+the high mark beats the low mark. The first argument of each mass table is `false` for the low
+mark and `true` for the high one. For mass tables `p` and `q`, `margin p q` is the sum of
+`p s i * q t j` over the pairs of scores `(i, s)`, `(j, t)` in which the first beats the second,
+minus the same sum over the pairs in which the second beats the first; equal scores count zero.
+For probability laws drawn independently, this is the probability of a strict first win minus
+that of a strict second win.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan compares finite laws through events. The two-draw ordinal
