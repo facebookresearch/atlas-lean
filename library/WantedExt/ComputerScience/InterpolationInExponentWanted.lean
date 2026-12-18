@@ -42,8 +42,10 @@ nodes.
 Inputs are `(q, nodes, j*)` and outputs the list of coefficients, with natural numbers in the
 binary encoding and lists and pairs in the canonical bitstring encodings
 (`MetaMathlibExt.BitstringEncoding`). Polynomial time is measured in the total encoded input
-length. Only inputs that encode a prime, distinct reduced nodes and a reduced $j^*$ are
-constrained.
+length: `IsPolyTime coeffs` asks for a machine that, on every encoded input tuple, halts within
+the polynomial bound with the encoding of the value of `coeffs` on its output stack. Only the
+correctness of that value is restricted, to inputs that encode a prime, distinct reduced nodes
+and a reduced $j^*$.
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (§22.1.1,
 Lemma 22.1 and its proof, p. 928; Corollary 22.2 and its proof, p. 929)][boneh2023graduate],
