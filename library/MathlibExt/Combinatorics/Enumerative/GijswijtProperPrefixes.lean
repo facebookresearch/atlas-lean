@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.Enumerative.GijswijtBasic
 public import MathlibExt.Combinatorics.Enumerative.GijswijtSequence
 import Mathlib.Algebra.FreeMonoid.Basic
 import Mathlib.Algebra.Group.Monoid
@@ -26,184 +27,6 @@ follows by induction on the block index, as in van de Pol's Lemma 11.
 -/
 
 namespace MetaMathlibExt.Gijswijt
-
-@[expose] public def copies (n : ℕ) (W : List ℕ) : List ℕ :=
-  (List.replicate n W).flatten
-
-private theorem copies_zero (W : List ℕ) : copies 0 W = [] := rfl
-
--- Flattening the successor law for replication splits off the first copy.
-public theorem copies_succ (n : ℕ) (W : List ℕ) :
-    copies (n + 1) W = W ++ copies n W := by
-  simp only [copies, List.replicate_succ, List.flatten_cons]
-
--- The addition law for replication carries over because flattening preserves concatenation.
-public theorem copies_add (a b : ℕ) (W : List ℕ) :
-    copies (a + b) W = copies a W ++ copies b W := by
-  simp only [copies, List.replicate_add, List.flatten_append]
-
--- The length of a flattened list is the sum of the component lengths.
-public theorem copies_length (n : ℕ) (W : List ℕ) :
-    (copies n W).length = n * W.length := by
-  rw [copies, List.length_flatten, List.map_replicate, List.sum_replicate_nat]
-
-public theorem copies_get {n i : ℕ} {W : List ℕ} (hi : i < n * W.length) :
-    (copies n W)[i]? = W[i % W.length]? := by
-  induction n generalizing i with
-  | zero => simp at hi
-  | succ n ih =>
-    rw [copies_succ]
-    by_cases h : i < W.length
-    · rw [List.getElem?_append_left h, Nat.mod_eq_of_lt h]
-    · have hsplit : i = W.length + (i - W.length) := by omega
-      rw [List.getElem?_append_right (by omega), ih, ← Nat.add_mod_left, ← hsplit]
-      rw [Nat.succ_mul] at hi
-      omega
-
--- Splitting off the last copy reduces the claim to the suffix lemma for concatenation.
-public theorem copies_tail (W : List ℕ) (n : ℕ) : W <:+ copies (n + 1) W := by
-  rw [copies, List.replicate_succ', List.flatten_append, List.flatten_singleton]
-  exact List.suffix_append _ _
-
-public theorem prefix_length (q n : ℕ) : (gijswijtPrefix q n).length = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [gijswijtPrefix, ih]
-
-public theorem prefix_mono (q : ℕ) {n l : ℕ} (h : n ≤ l) :
-    gijswijtPrefix q n <+: gijswijtPrefix q l := by
-  induction h with
-  | refl => exact ⟨[], by simp⟩
-  | step _ ih => exact ih.trans (List.prefix_append _ _)
-
-public theorem prefix_take (q : ℕ) {n l : ℕ} (h : n ≤ l) :
-    (gijswijtPrefix q l).take n = gijswijtPrefix q n := by
-  simpa only [prefix_length] using (List.prefix_iff_eq_take.mp (prefix_mono q h)).symm
-
-public theorem eq_prefix {q n : ℕ} {W : List ℕ} (h : W <+: gijswijtPrefix q n) :
-    W = gijswijtPrefix q W.length := by
-  have hlen := h.length_le
-  rw [prefix_length] at hlen
-  rw [List.prefix_iff_eq_take.mp h, prefix_take q hlen, prefix_length]
-
--- The optional-lookup form of the library lemma that a prefix preserves in-bounds entries.
-public theorem get_of_prefix {U W : List ℕ} (h : U <+: W) {i : ℕ} (hi : i < U.length) :
-    U[i]? = W[i]? := by
-  rw [List.getElem?_eq_getElem hi, List.getElem?_eq_getElem (hi.trans_le h.length_le),
-    List.IsPrefix.getElem h hi]
-
-public theorem prefix_get (q : ℕ) {n i : ℕ} (hi : i < n) :
-    (gijswijtPrefix q n)[i]? = some (max q (curlingNumber (gijswijtPrefix q i))) := by
-  rw [← get_of_prefix (prefix_mono q (n := i + 1) (by omega)) (by simp [prefix_length])]
-  simp [gijswijtPrefix, prefix_length]
-
-public theorem next_eq_order {q n : ℕ} :
-    gijswijtTerm q (n + 1) = q ↔ curlingNumber (gijswijtPrefix q n) ≤ q := by
-  simp [gijswijtTerm, gijswijtPrefix]
-
--- Membership in a flattened list gives membership in a component, here necessarily W.
-public theorem mem_copies {n q : ℕ} {W : List ℕ} (h : q ∈ copies n W) : q ∈ W := by
-  obtain ⟨V, hV, hq⟩ := List.mem_flatten.mp h
-  exact (List.mem_replicate.mp hV).2 ▸ hq
-
-public theorem le_curling_of_suffix {n : ℕ} {W Y : List ℕ} (hn : 0 < n) (hY : Y ≠ [])
-    (h : copies n Y <:+ W) : n ≤ curlingNumber W := by
-  have hlen := h.length_le
-  rw [copies_length] at hlen
-  have hy : 0 < Y.length := List.length_pos_iff.mpr hY
-  have hle : Y.length ≤ n * Y.length := by
-    simpa using Nat.mul_le_mul_right Y.length (show 1 ≤ n by omega)
-  have hnk : n ≤ n * Y.length := by
-    simpa using Nat.mul_le_mul_left n (show 1 ≤ Y.length by omega)
-  obtain ⟨p, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  have hlast : Y <:+ W := (copies_tail Y p).trans h
-  unfold curlingNumber
-  refine le_trans (Finset.le_sup (f := id) ?_) le_sup_left
-  simp only [Finset.mem_filter, Finset.mem_range]
-  refine ⟨by omega, Y.length, by omega, hy, hlen, ?_⟩
-  rw [← List.suffix_iff_eq_drop.mp hlast, ← copies, ← copies_length]
-  exact (List.suffix_iff_eq_drop.mp h).symm
-
-public theorem exists_copies_suffix {W : List ℕ} {b : ℕ} (hb : 1 ≤ b)
-    (h : b < curlingNumber W) :
-    ∃ n Y, b < n ∧ Y ≠ [] ∧ copies n Y <:+ W := by
-  unfold curlingNumber at h
-  have hsup := lt_of_not_ge (fun hle => h.not_ge (sup_le hle hb))
-  obtain ⟨n, hn, hbn⟩ : ∃ n ∈ _, b < id n := by
-    by_contra! hbound
-    exact hsup.not_ge (Finset.sup_le hbound)
-  change b < n at hbn
-  simp only [Finset.mem_filter, Finset.mem_range] at hn
-  obtain ⟨_, d, _, hd, hnd, hdrop⟩ := hn
-  refine ⟨n, W.drop (W.length - d), hbn, ?_, ?_⟩
-  · have hdn : d ≤ n * d := by
-      simpa using Nat.mul_le_mul_right d (show 1 ≤ n by omega)
-    rw [← List.length_pos_iff, List.length_drop]
-    omega
-  · rw [copies, ← hdrop]
-    exact List.drop_suffix _ _
-
--- Read the monoid identity (uv)ⁿu = u(vu)ⁿ in the free monoid of words.
-public theorem can_rotate (n : ℕ) (U V : List ℕ) :
-    copies n (U ++ V) ++ U = U ++ copies n (V ++ U) := by
-  simpa only [copies, ← List.prod_replicate, FreeMonoid.toList_prod, List.map_replicate,
-    FreeMonoid.toList_mul, FreeMonoid.toList_ofList] using
-    congrArg FreeMonoid.toList (mul_pow_mul (FreeMonoid.ofList U) (FreeMonoid.ofList V) n)
-
--- A repetition containing the minimum symbol cannot have exponent above the order plus one.
-private theorem exponent_le {q n k : ℕ} {W Y : List ℕ}
-    (hW : W <+: gijswijtPrefix q n) (h : copies k Y <:+ W) (hy : q ∈ Y) :
-    k ≤ q + 1 := by
-  by_contra! hbig
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  obtain ⟨U, V, rfl⟩ := List.append_of_mem hy
-  obtain ⟨X, rfl⟩ := h
-  rw [copies_add (b := 1), copies_succ 0, copies_zero, List.append_nil] at hW
-  simp only [← List.append_assoc] at hW
-  let P := X ++ copies k (U ++ q :: V) ++ U
-  have hp : P ++ q :: V <+: gijswijtPrefix q n := by simpa only [P] using hW
-  have hi : P.length < n := by
-    have := hp.length_le
-    simp only [prefix_length, List.length_append, List.length_cons] at this
-    omega
-  have hP : P <+: gijswijtPrefix q n := (List.prefix_append _ _).trans hp
-  have hq : q = max q (curlingNumber P) := by
-    have hh := get_of_prefix hp (i := P.length) (by simp)
-    rw [List.getElem?_append_right (by rfl), Nat.sub_self, List.getElem?_cons_zero,
-      prefix_get q hi, ← eq_prefix hP] at hh
-    exact Option.some.inj hh
-  have hrep : copies k ((q :: V) ++ U) <:+ P := by
-    dsimp only [P]
-    rw [List.append_assoc, can_rotate k U (q :: V), ← List.append_assoc]
-    exact List.suffix_append _ _
-  have := le_curling_of_suffix (by omega : 0 < k) (by simp) hrep
-  omega
-
-private theorem copies_period {X Y : List ℕ} {k i : ℕ}
-    (hl : X.length ≤ i) (hr : i + Y.length < (X ++ copies k Y).length) :
-    (X ++ copies k Y)[i]? = (X ++ copies k Y)[i + Y.length]? := by
-  rw [List.length_append, copies_length] at hr
-  rw [List.getElem?_append_right hl, List.getElem?_append_right (by omega),
-    copies_get (by omega), copies_get (by omega)]
-  rw [show i + Y.length - X.length = (i - X.length) + Y.length by omega, Nat.add_mod_right]
-
-private theorem copies_cut {B : List ℕ} {n i : ℕ} (hi : i < n * B.length) :
-    (copies n B).take i = copies (i / B.length) B ++ B.take (i % B.length) := by
-  let a := i / B.length
-  let r := i % B.length
-  have hpos : 0 < B.length := by
-    by_contra! h
-    simp [show B.length = 0 by omega] at hi
-  have ha : a < n := (Nat.div_lt_iff_lt_mul hpos).2 hi
-  have hr : r < B.length := Nat.mod_lt _ hpos
-  have hir : a * B.length + r = i := by
-    simpa only [a, r, Nat.mul_comm a, Nat.add_comm] using Nat.mod_add_div i B.length
-  have hn : n = a + (1 + (n - (a + 1))) := by omega
-  change (copies n B).take i = copies a B ++ B.take r
-  have hli : i = (copies a B).length + r := by rw [copies_length, hir]
-  rw [hn, copies_add, Nat.add_comm 1, copies_succ, hli, List.take_append,
-    Nat.add_sub_cancel_left, List.take_of_length_le (by omega),
-    List.take_append_of_le_length hr.le]
 
 public structure Block (q : ℕ) (B : List ℕ) (H : ℕ) : Prop where
   prefix_eq : B = gijswijtPrefix q B.length
@@ -233,11 +56,6 @@ public theorem block_one {q : ℕ} (hq : 1 ≤ q) : Block q (gijswijtBlock q 1) 
     rw [List.getElem?_eq_none (by change 1 ≤ j; omega)]
     simp
 
-public theorem get_copies_append {B T : List ℕ} {n i : ℕ}
-    (h : i < n * B.length) :
-    (copies n B ++ T)[i]? = B[i % B.length]? := by
-  rw [List.getElem?_append_left (by simpa only [copies_length] using h), copies_get h]
-
 -- Any occurrence of the minimum symbol followed by a full terminal gap is at the
 -- last minimum symbol of its copy, even when the last copy is only a prefix.
 private theorem gap_position {q n H i : ℕ} {B T : List ℕ} (hB : Block q B H)
@@ -261,13 +79,6 @@ private theorem gap_position {q n H i : ℕ} {B T : List ℕ} (hB : Block q B H)
       rw [he, Nat.mul_add_mod, Nat.mod_eq_of_lt hjl]
     exact hg j' (by omega) (by omega) (by rwa [get_copies_append (by omega), hj'])
 
-
-private theorem period_index {W Y : List ℕ} {n i : ℕ}
-    (h : copies n Y <:+ W) (hl : W.length - n * Y.length ≤ i) (hr : i + Y.length < W.length) :
-    W[i]? = W[i + Y.length]? := by
-  obtain ⟨X, rfl⟩ := h
-  simpa [copies_length] using copies_period (show X.length ≤ i by
-    simpa [copies_length] using hl) hr
 
 private theorem copies_last_get {q n H : ℕ} {B T : List ℕ} (hB : Block q B H) (hn : 0 < n) :
     (copies n B ++ T)[n * B.length - H - 1]? = some q := by
@@ -374,38 +185,6 @@ private theorem glue_no_q {q H : ℕ} {B S Y : List ℕ} (hB : Block q B H)
     rw [List.getElem?_append_right (by simp [copies_length, p]), copies_length]
     simp [p]
   exact hS (List.mem_of_getElem? (hstart.symm.trans (hper.symm.trans hbad)))
-
-private theorem rep_in_tail {q k i : ℕ} {Y W : List ℕ} (h : copies k Y <:+ W)
-    (hY : q ∉ Y) (hi : W[i]? = some q) : copies k Y <:+ W.drop (i + 1) := by
-  obtain ⟨X, rfl⟩ := h
-  have hi' : i < X.length := by
-    by_contra! hle
-    rw [List.getElem?_append_right hle] at hi
-    exact hY (mem_copies (List.mem_of_getElem? hi))
-  rw [List.drop_append_of_le_length (by omega)]
-  exact List.suffix_append _ _
-
-public theorem drop_copies_tail {B S : List ℕ} {n H : ℕ} (hn : 0 < n)
-    (hH : H < B.length) :
-    (copies n B ++ S).drop (n * B.length - H) = B.drop (B.length - H) ++ S := by
-  obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  rw [copies_add (b := 1), copies_succ 0, copies_zero, List.append_nil,
-    Nat.succ_mul, Nat.add_sub_assoc hH.le, ← copies_length, List.append_assoc,
-    List.drop_length_add_append, List.drop_append_of_le_length (by omega)]
-
--- Equal remainders at two distinct positions force their separation to be at least a block.
-private theorem length_le_of_mod_eq {L i j : ℕ} (hlt : i < j) (h : i % L = j % L) :
-    L ≤ j - i := by
-  have ha := Nat.mod_add_div i L
-  have hb := Nat.mod_add_div j L
-  have hdiv : i / L < j / L := by
-    have := Nat.div_le_div_right (c := L) hlt.le
-    by_contra! h'
-    rw [show i / L = j / L by omega] at ha
-    omega
-  have hm := Nat.mul_le_mul_left L (show i / L + 1 ≤ j / L by omega)
-  rw [Nat.mul_add, Nat.mul_one] at hm
-  omega
 
 private theorem curling_copies_le {q n H : ℕ} {B : List ℕ} (hB : Block q B H)
     (hq : 1 ≤ q) (hn : 0 < n) : curlingNumber (copies n B) ≤ max q n := by
@@ -890,34 +669,6 @@ private theorem exists_large_term (d : ℕ) {q : ℕ} (hq : 2 ≤ q) :
     obtain ⟨l, hl⟩ := stage_suffix hq n
     exact ⟨l, hl.subset (by simpa only [Nat.add_right_comm q 1 d, Nat.add_assoc] using hn)⟩
 
-public theorem order_after_first {q n x : ℕ} (hq : 1 ≤ q)
-    (hprev : x ∉ gijswijtPrefix q n) (hx : x ∈ gijswijtPrefix q (n + 1)) :
-    gijswijtTerm q (n + 2) = q := by
-  rw [show n + 2 = (n + 1) + 1 by omega, next_eq_order]
-  by_contra! h
-  obtain ⟨k, Y, hk, hne, X, hX⟩ := exists_copies_suffix hq h
-  have hlast : (gijswijtPrefix q (n + 1))[n]? = some x := by
-    simp only [gijswijtPrefix, List.mem_append, List.mem_singleton] at hx
-    simpa [hx.resolve_left hprev] using prefix_get q (show n < n + 1 by omega)
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  rw [copies_add (b := 1), copies_succ 0, copies_zero, List.append_nil,
-    ← List.append_assoc] at hX
-  let P := X ++ copies k Y
-  change P ++ Y = gijswijtPrefix q (n + 1) at hX
-  have hlen := congrArg List.length hX
-  simp only [List.length_append, prefix_length] at hlen
-  have hYpos := List.length_pos_iff.mpr hne
-  have hp : P.length ≤ n := by omega
-  have hmem : x ∈ Y := by
-    rw [← hX, List.getElem?_append_right hp] at hlast
-    exact List.mem_of_getElem? hlast
-  have hP : P <+: gijswijtPrefix q (n + 1) := hX ▸ List.prefix_append _ _
-  have hmem' : x ∈ P := by
-    apply List.mem_append_right
-    obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-    exact (copies_tail Y a).subset hmem
-  exact hprev ((prefix_mono q hp).subset (eq_prefix hP ▸ hmem'))
-
 private theorem exists_return {q : ℕ} (hq : 2 ≤ q) (p : ℕ) :
     ∃ l, p < l ∧ gijswijtTerm q (l + 1) = q := by
   let x := q + (gijswijtPrefix q p).sum + 1
@@ -1061,16 +812,6 @@ private theorem followedBy_copies {q : ℕ} {B S P : List ℕ}
     have he : q + 1 = a + ((q - a) + 1) := by omega
     rw [he, copies_add, copies_succ]
     exact ⟨T ++ copies (q - a) B ++ S, by simp [← hT, List.append_assoc]⟩
-
-public theorem blockWord_succ (q u : ℕ) (hu : 1 ≤ u) (a : ℕ → ℕ) :
-    gijswijtBlockWord q (u + 1) a =
-      copies (a u) (gijswijtBlock q u) ++ gijswijtBlockWord q u a := by
-  have h : u = (u - 1).succ := by omega
-  unfold gijswijtBlockWord
-  rw [Nat.add_sub_cancel, h, List.range_succ, List.reverse_append]
-  simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
-    List.map_cons, List.flatten_cons, Nat.succ_eq_add_one, copies]
-  rw [show u - 1 + 1 = u by omega]
 
 private theorem blockWord_congr {q u : ℕ} {a b : ℕ → ℕ}
     (h : ∀ i, 1 ≤ i → i < u → a i = b i) :
