@@ -79,7 +79,6 @@ public theorem_wanted opx_equal_sign_isTheta {s c : ℝ} (hs : 0 < s) (hc : 0 < 
     (fun n : ℝ => opx n (Set.Icc 0 s ×ˢ {c, 2 * c})) =Θ[Filter.atTop]
       (fun n : ℝ => s ^ (1 / 2 : ℝ) * n ^ (3 / 2 : ℝ))
 
-
 /-- **Upper bound for stacked horizontal segments.** Let $t \ge 2$ be a natural number, let
 $s, c > 0$ be real numbers, and let $P_{s,t,c} = [0, s] \times \{c, 2c, \dots, tc\}$ be the union
 of the $t$ horizontal segments of length $s$ at heights $c, 2c, \dots, tc$. Then
@@ -109,7 +108,6 @@ public theorem_wanted opx_horizontal_segments_isBigO {k : ℕ} (a b y : Fin k �
     (hx : ∀ i j, i ≠ j → Disjoint (Set.Icc (a i) (b i)) (Set.Icc (a j) (b j)))
     (hy : Function.Injective y) :
     (fun n : ℝ => opx n (⋃ i, Set.Icc (a i) (b i) ×ˢ {y i})) =O[Filter.atTop] (fun n : ℝ => n)
-
 
 /-- **Inverse Ackermann function.** For a natural number $n$, the inverse Ackermann function
 $\alpha(n)$ is the least natural number $k$ with $n \le A(k, k)$, where $A$ is the two-argument
@@ -397,27 +395,6 @@ public theorem_wanted opxD_stack_three_isTheta {P : Set (ℝ × ℝ)}
     (hlin : (fun n : ℝ => opx n P) =O[Filter.atTop] (fun n : ℝ => n)) {c : ℝ} (hc : 0 < c) :
     (fun n : ℝ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ 3 ∧ v 2 = i * c})
       =Θ[Filter.atTop] (fun n : ℝ => n ^ (8 / 3 : ℝ))
-
-/-- **Stacked graphs of increasing functions in three dimensions.** Let $a > 0$, $b$ and $c > 0$
-be real numbers and let $f : \mathbb{R} \to \mathbb{R}$ be strictly increasing on $[0, a]$ with
-$(f(t) - f(s)) / (t - s) \le b$ whenever $0 \le s < t \le a$. Let
-$P = \{(t, f(t)) : t \in [0, a]\}$ be the graph of $f$ over $[0, a]$ and, for $k \ge 1$, let
-$Q_{P,k,c} = \{(x, y, ic) : (x, y) \in P,\ i \in \{1, \dots, k\}\} \subseteq \mathbb{R}^3$. Then,
-as the real number $n \to \infty$, $\mathrm{opx}(n, Q_{P,2,c}, 3) = \Theta(n^{5/2})$ and
-$\mathrm{opx}(n, Q_{P,3,c}, 3) = \Theta(n^{8/3})$.
-
-The hypothesis $a > 0$ excludes the degenerate cases where the graph $P$ is a single point
-($a = 0$) or empty ($a < 0$).
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.18
-(`integers-2024-A1-cor-5-18`). -/
-public theorem_wanted opxD_graph_stack_isTheta {a b c : ℝ} (ha : 0 < a) (hc : 0 < c)
-    {f : ℝ → ℝ} (hf : StrictMonoOn f (Set.Icc 0 a))
-    (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
-    (fun n : ℝ => opxD 3 n {v | (∃ t ∈ Set.Icc 0 a, v 0 = t ∧ v 1 = f t) ∧
-        ∃ i : ℕ, 1 ≤ i ∧ i ≤ 2 ∧ v 2 = i * c}) =Θ[Filter.atTop] (fun n : ℝ => n ^ (5 / 2 : ℝ)) ∧
-      (fun n : ℝ => opxD 3 n {v | (∃ t ∈ Set.Icc 0 a, v 0 = t ∧ v 1 = f t) ∧
-        ∃ i : ℕ, 1 ≤ i ∧ i ≤ 3 ∧ v 2 = i * c}) =Θ[Filter.atTop] (fun n : ℝ => n ^ (8 / 3 : ℝ))
 
 end
 
