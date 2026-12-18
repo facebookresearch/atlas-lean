@@ -17,7 +17,7 @@ The tests decide two disjoint edges with bound two, a path of three edges with b
 outer edges are joined by the middle one), two edges with a common endpoint with bound two, the
 empty graph with bound zero and three malformed instances, and they extract the verifier that NP
 membership provides. The path, an edge given with its reverse and an undecodable bit string are
-also among the tests of `CSLibExt.Complexity.NPComplete.MaximumInducedMatchingDefs`.
+also among the tests of `CSLibExtTest.Complexity.NPComplete.MaximumInducedMatchingDefs`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MaximumInducedMatchingMemNP
