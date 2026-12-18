@@ -1,5 +1,7 @@
 # Nonnegativity of the continuous functional calculus square root
 
-Let $A$ be a topological star-ring with a star-compatible partial order supporting the non-unital
-continuous functional calculus over $\mathbb{R}_{\ge 0}$, and let $a \in A$. Then the continuous
-functional calculus square root $\sqrt{a}$ satisfies $0 \le \sqrt{a}$.
+Let $A$ be a possibly non-unital topological star-ordered ring with a compatible real module
+structure supporting the non-unital real continuous functional calculus for self-adjoint elements,
+in which every nonnegative element has nonnegative real quasispectrum. For every $a \in A$, define
+the continuous functional calculus square root $\sqrt{a}$ using the nonnegative-real calculus when
+$0 \le a$ and as $0$ otherwise. Then $0 \le \sqrt{a}$ for every $a \in A$.
