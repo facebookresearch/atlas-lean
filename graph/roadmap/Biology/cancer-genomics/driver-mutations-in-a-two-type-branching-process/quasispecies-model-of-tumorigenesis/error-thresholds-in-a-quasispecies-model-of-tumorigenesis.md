@@ -4,7 +4,7 @@
 
 $$\dot x_0 = f_0Qx_0 - \Phi x_0, \qquad \dot x_1 = f_0(1-Q)x_0 + f_1Q'x_1 - \Phi x_1, \qquad \dot x_2 = f_1(1-Q')x_1 + f_2x_2 - \Phi x_2,$$
 
-with mean fitness $\Phi = f_0x_0 + f_1x_1 + f_2x_2$ (constant-population constraint). The simplex $x_0 + x_1 + x_2 = 1$ is invariant, since $\frac{d}{dt}(x_0+x_1+x_2) = \Phi\,(1 - (x_0+x_1+x_2))$.
+with mean fitness $\Phi = f_0x_0 + f_1x_1 + f_2x_2$ (constant-population constraint). The simplex $\{x : x_0, x_1, x_2 \ge 0,\ x_0 + x_1 + x_2 = 1\}$ is invariant, and from every point of it a solution exists for all $t \ge 0$.
 
 **Theorem.** On the simplex the equilibria are:
 
@@ -13,28 +13,28 @@ with mean fitness $\Phi = f_0x_0 + f_1x_1 + f_2x_2$ (constant-population constra
 $$f_0Q < f_2 \quad\text{and}\quad f_1Q' < f_2,$$
 
 i.e. if both mutation rates exceed the error thresholds $\mu_0 > 1 - f_2/f_0$ and $\mu_1 > 1 - f_2/f_1$, and it is unstable if $f_0Q > f_2$ or $f_1Q' > f_2$. The converse of the first clause fails on the boundary: with $f_1Q' = f_2 < f_1$ and $f_0Q < f_2$, on the edge $x_0 = 0$ one has $\dot x_1 = -(f_1 - f_2)x_1^2$ while $x_0$ decays exponentially, so the vertex still attracts a neighbourhood in the simplex.
-2. **Unstable–malignant coexistence** $\Big(0, \dfrac{f_1Q' - f_2}{f_1 - f_2}, \dfrac{f_1(1 - Q')}{f_1 - f_2}\Big)$, admissible iff $f_1 > f_2$ and $f_1Q' > f_2$, with eigenvalues
+2. **Unstable–malignant coexistence** $\Big(0, \dfrac{f_1Q' - f_2}{f_1 - f_2}, \dfrac{f_1(1 - Q')}{f_1 - f_2}\Big)$, admissible iff $f_1 > f_2$ and $f_1Q' > f_2$, where $\Phi = f_1Q'$, with eigenvalues
 
 $$f_0Q - f_1Q', \qquad f_2 - f_1Q', \qquad -f_1Q',$$
 
-the last transverse to the simplex. This corrects (9) of arXiv:1411.6531, which prints the last two eigenvalues as $\lambda_2 = \frac{f_1(f_2 - f_1Q')}{f_1 - f_2}$ and $\lambda_3 = \frac{2f_1f_2Q' - f_1^2Q' - f_2^2}{f_1 - f_2}$; the values above follow from the source's Jacobian (7) at this equilibrium.
+the last transverse to the simplex.
 
 3. **Full coexistence**, where $\Phi = f_0Q$, given by
 
 $$x_0^\ast = \frac{(f_0Q - f_1Q')(f_0Q - f_2)}{\varphi}, \quad x_1^\ast = \frac{f_0(1-Q)(f_0Q - f_2)}{\varphi}, \quad x_2^\ast = \frac{f_1(1-Q')f_0(1-Q)}{\varphi},$$
 
-with $\varphi = (f_0Q - f_1Q')(f_0Q - f_2) + f_0(1-Q)(f_0Q - f_2) + f_1(1-Q')f_0(1-Q)$, admissible when these are positive.
+with $\varphi = (f_0Q - f_1Q')(f_0Q - f_2) + f_0(1-Q)(f_0Q - f_2) + f_1(1-Q')f_0(1-Q)$, admissible when these are positive; it is an equilibrium on the simplex exactly when $f_1Q' < f_0Q$ and $f_2 < f_0Q$.
 
-If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Transitions between these regimes as $f_0Q$ and $f_1Q'$ vary are transcritical exchanges of stability; with $Q' = 1$ the model reduces to the two-variable quasispecies model.
+If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Four crossings are transcritical exchanges of stability, with stability taken on the affine plane $x_0 + x_1 + x_2 = 1$, where coordinates may be signed. At each such crossing the two branches named meet with distinct slopes; along the plane the linearization at the meeting point has eigenvalues $0$ and one negative value; no other equilibrium lies nearby; and the branch stable before the crossing becomes unstable after it while the other becomes asymptotically stable:
 
-## Depends on
+| Crossing | Side condition | Branches | Stable before the crossing |
+| --- | --- | --- | --- |
+| $f_1Q'$ crosses $f_2$ | $f_0Q < f_2 < f_1$ | vertex and face | the vertex |
+| $f_0Q$ crosses $f_2$ | $f_1Q' < f_2 < f_0$ | vertex and interior | the vertex |
+| $f_0Q$ crosses $f_1Q'$ | $f_2 < f_1Q' < f_0$ | face and interior | the face |
+| $f_1Q'$ crosses $f_0Q$ | $f_2 < f_0Q < f_1$ | interior and face | the interior |
 
-- [Master-sequence vector field of the single-peak quasispecies](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-field.md)
-- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
-
-## Expansion
-
-On $\{x_0 = x_1 = 0\}$ the only point of the simplex is $(0,0,1)$; at it, $\Phi = f_2$, and the Jacobian is triangular, so its eigenvalues are the invasion rates $f_0Q - f_2$ and $f_1Q' - f_2$ of the two precursor populations, plus $-f_2$ transverse to the simplex. The malignant population therefore takes over when neither precursor can sustain itself against the loss of offspring to mutation, which is the quasispecies error-threshold mechanism applied twice. With $x_0 = 0$ the remaining two equations are linear in $x_1$ after using $\Phi = f_1x_1 + f_2x_2$ and $x_1 + x_2 = 1$, giving the second equilibrium; with all populations present the $x_0$-equation forces $\Phi = f_0Q$ and the rest is a linear system. Along parameter paths crossing $f_1Q' = f_2$ or $f_0Q = f_1Q'$ the corresponding eigenvalue changes sign while two equilibria meet, so stability is exchanged.
+With $Q' = 1$ the model reduces to the two-variable quasispecies model on the invariant face $x_2 = 0$, for initial states with $x_2(0) = 0$.
 
 ## Sources
 
