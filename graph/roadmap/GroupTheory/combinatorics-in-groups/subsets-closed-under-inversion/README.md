@@ -8,5 +8,5 @@ Think of inversion as pairing each element with its inverse, allowing an element
 
 ## Statements
 
-- [A membership test for inversion symmetry](inversion-closure.md)
+- [A membership test for inversion symmetry](inversion-closure.md) — `Set.isSelfInv_iff_forall_inv_mem`.
 - [Adjoining the inverses gives an inversion-stable set](adjoining-inverses.md)
