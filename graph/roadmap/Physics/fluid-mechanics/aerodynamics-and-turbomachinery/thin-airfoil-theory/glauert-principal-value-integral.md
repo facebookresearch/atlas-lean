@@ -23,13 +23,13 @@ None.
 
 ## Proof depends on
 
-- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md):
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md):
   the case $n = 0$ of the first identity, from an explicit antiderivative of $1/((y - x)\sqrt{1 - y^2})$ on each
   side of $x$ whose values at $x \mp \varepsilon$ differ by $o(1)$. The case $n = 1$ follows by writing
   $y = (y - x) + x$, the higher cases by the recurrences $T_{n+1}(y) = 2yT_n(y) - T_{n-1}(y)$ and
   $U_n(y) = 2yU_{n-1}(y) - U_{n-2}(y)$, and the second identity from the first, since
   $(1 - y^2)\,U_{n-1}(y) = \tfrac12\bigl(T_{n-1}(y) - T_{n+1}(y)\bigr)$ and $U_n(y) - U_{n-2}(y) = 2T_n(y)$.
-- [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md):
+- [Change of variables in the Lebesgue integral on the line](../../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md):
   the substitution $y = \cos\theta$ on the truncated intervals, which gives the integrability there, and the
   weighted integrals $\int_{-1}^{1} T_n(y)(1 - y^2)^{-1/2}\,dy = \int_0^\pi \cos n\theta\,d\theta$, equal to $\pi$
   for $n = 0$ and to $0$ for $n \ge 1$, which the recurrence step uses.

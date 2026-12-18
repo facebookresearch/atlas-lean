@@ -29,14 +29,14 @@ These are **illustrative inputs**, not observations. A level rectangular box is 
 ## Depends on
 
 - [Displacement change between loadings](displacement-change-between-loadings.md)
-- [Centre of mass](../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
+- [Centre of mass](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
 
 ## Proof depends on
 
 - [Displacement change between loadings](displacement-change-between-loadings.md)
 - [Total mass and first vertical moment of a loading record](loading-record-mass-and-moment.md)
 - [How height changes move the loaded center of mass](loading-record-relocation.md)
-- [Centre of mass](../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
+- [Centre of mass](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
 
 ## Sources
 

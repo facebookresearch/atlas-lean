@@ -30,11 +30,11 @@ The theorem has three parts.
 
 ## Depends on
 
-- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 
 ## Proof depends on
 
-- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 
 ## Sources
 

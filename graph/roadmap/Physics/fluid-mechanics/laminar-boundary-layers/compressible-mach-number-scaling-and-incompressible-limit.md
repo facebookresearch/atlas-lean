@@ -32,12 +32,12 @@ Establishes the quantitative criterion $\mathrm{Ma}^2 \ll 1$ (conventionally $\m
 
 ## Depends on
 
-- [Stagnation density](../perfect-gas-ports/stagnation-density-ratio.md)
+- [Stagnation density](../compressible-flow-and-shock-waves/perfect-gas-ports/stagnation-density-ratio.md)
 - [Speed of sound in an ideal gas](../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
 
 ## Proof depends on
 
-- [Stagnation density](../perfect-gas-ports/stagnation-density-ratio.md)
+- [Stagnation density](../compressible-flow-and-shock-waves/perfect-gas-ports/stagnation-density-ratio.md)
 - [Speed of sound in an ideal gas](../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
 
 ## Expansion

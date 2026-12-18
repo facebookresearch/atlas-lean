@@ -24,7 +24,7 @@ None.
 ## Informally uses
 
 - [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md), the source of hypothesis 1.
-- [Stokes–Einstein diffusivity of a sphere](../../../Biology/biochemistry/biomaterials-and-transport/solute-transport-in-gels-and-tissue/stokes-einstein-diffusivity-of-a-sphere.md), the source of hypothesis 2.
+- [Stokes–Einstein diffusivity of a sphere](../../../../Biology/biochemistry/biomaterials-and-transport/solute-transport-in-gels-and-tissue/stokes-einstein-diffusivity-of-a-sphere.md), the source of hypothesis 2.
 
 ## Expansion
 

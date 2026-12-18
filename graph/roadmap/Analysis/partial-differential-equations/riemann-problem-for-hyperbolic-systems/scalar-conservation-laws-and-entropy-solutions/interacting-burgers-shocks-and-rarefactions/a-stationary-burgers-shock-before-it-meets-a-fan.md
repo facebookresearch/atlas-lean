@@ -8,7 +8,7 @@ This profile is a bounded integral weak solution with the stated initial datum o
 
 ## Depends on
 
-- [Burgers flux](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the conserved flux is $F(u)=u^2/2$, while the characteristic speed is $F'(u)=u$.
+- [Burgers flux](../../../../../Physics/fluid-mechanics/compressible-flow-and-shock-waves/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the conserved flux is $F(u)=u^2/2$, while the characteristic speed is $F'(u)=u$.
 - [Integral weak solution of a scalar conservation law](../weak-solution-of-scalar-conservation-law.md): the profile represents a bounded weak solution; values on the interface curves themselves do not enter the test integral.
 
 ## Proof depends on
