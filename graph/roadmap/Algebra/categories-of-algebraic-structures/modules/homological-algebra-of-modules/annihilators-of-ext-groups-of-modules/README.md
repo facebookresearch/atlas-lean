@@ -1,4 +1,4 @@
-# Annihilator
+# Annihilators of Ext groups of modules
 
 - [Smul eq zero of mem annihilator left](smul-eq-zero-of-mem-annihilator-left.md)
 - [Smul eq zero of mem annihilator right](smul-eq-zero-of-mem-annihilator-right.md)

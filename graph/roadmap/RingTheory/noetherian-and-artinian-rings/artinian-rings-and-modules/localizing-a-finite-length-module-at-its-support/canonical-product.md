@@ -19,7 +19,7 @@ is an isomorphism. The product is taken once over each distinct prime in $S$, a 
 ## Proof depends on
 
 - [Local lengths count composition factors with a given annihilator](factor-multiplicities.md), for the finite support and the factors that survive at each of its points.
-- [Id Of Bijective Smul](../../../../Algebra/not-yet-classified/localization-unit-iso/id-of-bijective-smul.md), for the localization that leaves a module unchanged when the denominators already act invertibly.
+- [Id Of Bijective Smul](../../../../Algebra/categories-of-algebraic-structures/modules/change-of-rings/localization-functors-for-modules/localization-unit-iso/id-of-bijective-smul.md), for the localization that leaves a module unchanged when the denominators already act invertibly.
 - [Membership is detected at the maximal ideals](../../../ideals-and-constructions/localization-of-ideals-and-submodules/mem-of-forall-mem-localized-at-maximal.md), for detecting a zero kernel and a full image by localizing at maximal ideals.
 
 ## Expansion

@@ -1,4 +1,4 @@
-# Balanced Tensor Right
+# Balanced tensor and Hom functors on right modules
 
 - [Tensor Obj](tensor-obj.md)
 - [Tensor Map](tensor-map.md)

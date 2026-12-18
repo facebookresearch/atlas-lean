@@ -1,4 +1,4 @@
-# Exterior Power
+# Exterior power functors on modules
 
 - [Exterior Power Functor](exterior-power-functor.md)
 - [Exterior Power One Nat Iso](exterior-power-one-nat-iso.md)

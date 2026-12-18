@@ -1,4 +1,4 @@
-# Universe
+# The symmetric monoidal category of modules in a larger universe
 
 - [Hom tensor Hom](hom-tensor-hom.md)
 - [Hom whisker Left](hom-whisker-left.md)

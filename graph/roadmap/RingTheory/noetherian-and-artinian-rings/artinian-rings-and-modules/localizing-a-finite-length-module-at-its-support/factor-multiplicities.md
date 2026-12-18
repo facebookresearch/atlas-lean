@@ -31,7 +31,7 @@ A repeated annihilator gives one point of the support but counts once for each c
 - [Simple modules are the quotients by maximal left ideals](../../../../RepresentationTheory/representations-of-groups/modular-representations-of-finite-groups/simple-modules-and-maximal-left-ideals.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md), for the residue field $R/\mathfrak m$ at a maximal ideal.
 - [Support of the quotient M/IM of a finitely generated module](../../../modules/support-quotient-by-ideal-times-module.md), applied to the cyclic factor $R/\mathfrak m$ to test where its localization is zero.
-- [Id Of Bijective Smul](../../../../Algebra/not-yet-classified/localization-unit-iso/id-of-bijective-smul.md), for the localization that leaves a module unchanged when the denominators already act invertibly.
+- [Id Of Bijective Smul](../../../../Algebra/categories-of-algebraic-structures/modules/change-of-rings/localization-functors-for-modules/localization-unit-iso/id-of-bijective-smul.md), for the localization that leaves a module unchanged when the denominators already act invertibly.
 - [Length of a module](../../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md), for computing length from the surviving simple factors.
 
 ## Expansion
