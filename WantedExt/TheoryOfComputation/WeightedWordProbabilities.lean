@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumExpectationEqTopIff
 
 /-!
 # Weighted word values under Markov sources
@@ -45,12 +46,6 @@ theorem_wanted expectedLength_lt_top (M : StoppingSource α S) : M.expectedLengt
 $\int \max(-\mathrm{sumValue}(w), 0)\,d\mu(w) < \infty$ for the word law $\mu$. -/
 theorem_wanted sum_negativePart_lt_top (A : WeightedNFA α Q) (M : StoppingSource α S) :
     (∫⁻ w, (-(A.sumValue w)).toENNReal ∂M.wordLaw) < ⊤
-
-/-- Remark 1: the expected sum is $\top$ if and only if some word of positive first-hit mass is
-rejected by the underlying NFA. -/
-theorem_wanted sum_expectation_eq_top_iff (A : WeightedNFA α Q) (M : StoppingSource α S) :
-    signedMean M.wordLaw A.sumValue = ⊤ ↔
-      ∃ w, 0 < M.wordMass w ∧ w ∉ A.toNFA.accepts
 
 /-- Remark 1: when every positive-mass word has an accepting path, the expected sum is
 between the expected length times any two bounds on the enabled transition weights.
