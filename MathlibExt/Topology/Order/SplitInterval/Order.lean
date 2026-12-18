@@ -52,6 +52,12 @@ lemma compare (p q : R(S)) : p ≤ q ∨ q ≤ p := by
       first | exact Or.inl le_rfl | exact Or.inl (mark_mono ..) | exact Or.inr (mark_mono ..)
   · exact Or.inr (base_lt h).le
 
+/-- **The order of a partially split interval.** The linear order on the records of the $S$-split
+interval given by coordinatewise comparison: $(x,\beta)\le(y,\gamma)$ when $x\le y$ and
+$\beta_s\le\gamma_s$ for every $s\in S$, with $0<1$. This is the product order of
+$[0,1]\times\{0,1\}^S$ restricted to records, where any two records are comparable.
+
+Source: introduced here, for the partially split intervals of this module. -/
 @[implicit_reducible]
 def splitOrder (S : Set O) : LinearOrder (R(S)) := by
   classical
@@ -84,9 +90,11 @@ lemma ordered_topology (S : Set O) : OrderTopology (R(S)) := by
   exact ⟨(show t.coinduced id = t from @coinduced_id _ t).symm.trans eq.symm⟩
 
 /-- **The cut-record topology is the compact order topology of the partially split interval.**
-Coordinatewise comparison on compatible cut records gives a linear order. Records at a
-smaller base coordinate come first. The lower mark is at most the upper mark over any one
-coordinate. The subspace topology on these records is compact and equals the order topology.
+For $S\subseteq(0,1)$, give the $S$-split interval, the compatible cut records with the subspace
+topology of $[0,1]\times\{0,1\}^S$ ($\{0,1\}$ discrete), the linear order of coordinatewise
+comparison of records. Then this space is compact and its topology is the order topology. A
+record with smaller base coordinate comes strictly first, and over every $x\in[0,1]$ the lower
+mark is at most the upper mark.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

@@ -27,6 +27,11 @@ local notation "R(" S ")" => {p // p ∈ records S}
 
 variable {S : Set O} {M : Type*}
 
+/-- **The jump set** of a function $f$ from the $S$-split interval to any type: the interior
+coordinates $s\in(0,1)$ at which $f$ takes different values on the lower mark $s^-$ and the
+upper mark $s^+$, that is, $f(s^-)\ne f(s^+)$.
+
+Source: introduced here, for the partially split intervals of this module. -/
 abbrev jumps (f : R(S) → M) : Set O :=
   {s | f (mark S (level s) false) ≠ f (mark S (level s) true)}
 
@@ -36,6 +41,11 @@ lemma jumps_subset (f : R(S) → M) : jumps f ⊆ S := by
 
 section
 variable [PseudoMetricSpace M]
+/-- For a function $f$ from the $S$-split interval to a pseudometric space and a real number
+$\varepsilon$, the interior coordinates $s\in(0,1)$ with $d(f(s^-),f(s^+))\ge\varepsilon$, where
+$s^-$ and $s^+$ are the lower and upper marks over $s$.
+
+Source: introduced here, for the partially split intervals of this module. -/
 abbrev large (f : R(S) → M) (ε : ℝ) : Set O :=
   {s | ε ≤ dist (f (mark S (level s) false)) (f (mark S (level s) true))}
 

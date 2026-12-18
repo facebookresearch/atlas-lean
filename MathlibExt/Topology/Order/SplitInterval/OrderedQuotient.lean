@@ -31,9 +31,19 @@ local notation "K" => Icc (toLex ((0 : ℝ), true)) (toLex ((1 : ℝ), false))
 local notation "U" => (Set.univ : Set O)
 attribute [local instance] splitOrder ordered_topology
 
+/-- The ordinary coordinate of a point $z=(x,b)$ of the closed lexicographic interval $K$ from the
+point $(0,1)$ to the point $(1,0)$ of $\mathbb R\times\{0,1\}$ (lexicographic order, with $0<1$ in
+the second factor): its first component $x$, which lies in $[0,1]$.
+
+Source: introduced here, for the partially split intervals of this module. -/
 abbrev coord (z : K) : I :=
   ⟨(ofLex z.val).1, Prod.Lex.monotone_fst _ _ z.property.1, Prod.Lex.monotone_fst _ _ z.property.2⟩
 
+/-- Sends a point $z=(x,b)$ of the closed lexicographic interval $K$ from the point $(0,1)$ to the
+point $(1,0)$ of $\mathbb R\times\{0,1\}$ to the mark over $x$ with side $b$ in the fully split
+interval, the $(0,1)$-split interval in which every interior point is split.
+
+Source: introduced here, for the partially split intervals of this module. -/
 abbrev readPair (z : K) : R(U) := mark U (coord z) (ofLex z.val).2
 
 private lemma inside_of_twins {v w : K} (eq : coord v = coord w)
@@ -85,6 +95,13 @@ lemma read_surjective : Surjective readPair := by
   intro p; obtain ⟨b, e⟩ := mark_cases p
   exact ⟨asLex (base p) b, (read_asLex ..).trans e.symm⟩
 
+/-- **The fully split interval as a doubled interval.** The homeomorphism from the closed
+lexicographic interval $K$ from the point $(0,1)$ to the point $(1,0)$ of $\mathbb R\times\{0,1\}$
+(lexicographic order, with $0<1$ in the second factor), with the subspace topology of the order
+topology, onto the fully split interval with its record topology, sending $(x,b)$ to the mark
+over $x$ with side $b$.
+
+Source: introduced here, for the partially split intervals of this module. -/
 @[expose]
 def fullChart : K ≃ₜ R(U) :=
   (StrictMono.orderIsoOfSurjective readPair read_inc read_surjective).toHomeomorph
@@ -93,8 +110,10 @@ lemma full_read (z : K) : fullChart z = mark U (coord z) (ofLex z.val).2 := rfl
 
 /-- **Every partially split interval is a marked quotient of the doubled ordered interval.**
 Take the closed lexicographic interval from the upper copy of zero to the lower copy of one
-in the doubled real line. For every interior splitting set $S$, there is a quotient map from
-this interval onto the $S$-split compactum. It sends each point to the mark with its ordinary
+in the doubled real line $\mathbb R\times\{0,1\}$, ordered lexicographically with $0<1$ in the
+second factor and given its order topology; the interval carries the subspace topology. For
+every interior splitting set $S$, there is a quotient map from this interval onto the $S$-split
+compactum, with its record topology. It sends each point to the mark with its ordinary
 coordinate and its side; for the full interior splitting set the marked map is a homeomorphism.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,

@@ -25,18 +25,36 @@ namespace Topology.SplitInterval
 
 local notation "O" => Set.Ioo (0 : ℝ) 1
 
+/-- The point of the closed unit interval $[0,1]$ given by an interior coordinate
+$s\in(0,1)$: the same real number $s$, viewed in $[0,1]$.
+
+Source: introduced here, for the partially split intervals of this module. -/
 abbrev level (s : O) : I := ⟨s.val, s.property.1.le, s.property.2.le⟩
 
 lemma level_injective : Injective level := fun _ _ h =>
   Subtype.ext (congrArg (fun z : I => (z : ℝ)) h)
 
+/-- **Compatible cut records.** For $S\subseteq(0,1)$, the set of pairs $(x,\beta)$ with
+$x\in[0,1]$ and $\beta\colon S\to\{0,1\}$ (Booleans, $0$ for false and $1$ for true) such that,
+for every $s\in S$, $\beta_s=1$ whenever $s<x$ and $\beta_s=0$ whenever $x<s$; at $x=s$ the bit
+$\beta_s$ is free. The $S$-split interval $X_S$ is this set with the subspace topology of
+$[0,1]\times\{0,1\}^S$, where $\{0,1\}$ is discrete and the product carries the product
+topology.
+
+Source: introduced here, for the partially split intervals of this module. -/
 @[expose]
 def records (S : Set O) : Set (I × (S → Bool)) :=
   {p | ∀ s : S, (p.1 ≤ level s ∨ p.2 s = true) ∧ (level s ≤ p.1 ∨ p.2 s = false)}
 
 local notation "R(" S ")" => {p // p ∈ records S}
 variable {S : Set O}
+/-- The base coordinate $x\in[0,1]$ of a record $(x,\beta)$ of the $S$-split interval.
+
+Source: introduced here, for the partially split intervals of this module. -/
 abbrev base (p : R(S)) : I := p.val.1
+/-- The bit $\beta_s\in\{0,1\}$ at $s\in S$ of a record $(x,\beta)$ of the $S$-split interval.
+
+Source: introduced here, for the partially split intervals of this module. -/
 abbrev bit (p : R(S)) (s : S) : Bool := p.val.2 s
 
 lemma base_cont : Continuous (base (S := S)) := continuous_fst.comp continuous_subtype_val
@@ -60,6 +78,11 @@ lemma bit_before {p : R(S)} {s : S} (h : base p < level s) : bit p s = false :=
 lemma bit_after {p : R(S)} {s : S} (h : level s < base p) : bit p s = true :=
   (p.property s).1.resolve_left h.not_ge
 
+/-- **Marks.** For $x\in[0,1]$ and a side $b\in\{0,1\}$, the record of the $S$-split interval
+with base $x$ whose bit at $s\in S$ is $1$ for $s<x$, $b$ for $s=x$ and $0$ for $x<s$. Side $0$
+gives the lower mark $x^-$ and side $1$ the upper mark $x^+$.
+
+Source: introduced here, for the partially split intervals of this module. -/
 @[expose]
 def mark (S : Set O) (x : I) (b : Bool) : R(S) := by
   classical

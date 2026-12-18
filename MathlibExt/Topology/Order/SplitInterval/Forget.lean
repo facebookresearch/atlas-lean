@@ -27,6 +27,11 @@ local notation "R(" S ")" => {p // p ∈ records S}
 
 variable {S T : Set O}
 
+/-- **Forgetting splits.** For $T\subseteq S\subseteq(0,1)$, the continuous map from the $S$-split
+interval to the $T$-split interval that keeps the base and restricts the bits to $T$:
+$(x,\beta)\mapsto(x,\beta|_T)$.
+
+Source: introduced here, for the partially split intervals of this module. -/
 @[expose]
 def forget (h : T ⊆ S) : C(R(S), R(T)) where
   toFun p := ⟨(base p, fun s : T => bit p ⟨s.val, h s.property⟩),
