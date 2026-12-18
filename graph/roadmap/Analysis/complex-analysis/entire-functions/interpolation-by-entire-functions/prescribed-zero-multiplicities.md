@@ -10,15 +10,21 @@ Let $(c_k)$ be a finite or infinite sequence of distinct points of $\mathbb C$ w
 
 ## Proof depends on
 
+
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): closed discs in the complex plane are compact.
 - [Every infinite subset of a compact space has a limit point](../../../../Topology/compactness/compact-implies-limit-point-compact.md): each fixed disc therefore meets only finitely many of the distinct prescribed points. Repeating each according to its finite multiplicity leaves only finitely many entries in each disc, as needed for the geometric-tail estimate.
 - [Tail of a geometric series](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): the majorant in the construction has a summable geometric tail on each fixed disc.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): applied to the deviations of the factors from one on each fixed disc.
 - [Locally uniform limits of holomorphic functions are holomorphic](../../cauchy-theory/locally-uniform-limit-of-holomorphic.md): the partial products have an entire limit.
+- [Weierstrass elementary factors](weierstrass-elementary-factor.md)
+- [The simple zero of a scaled elementary factor](elementary-factor-simple-zero.md)
+- [Deviation of an elementary factor from one](elementary-factor-deviation-bound.md)
 
 ## Expansion
 
-Attach the elementary factors and their simple-zero and deviation estimates (Definition 8.2.1 and Lemma 8.2.3, p. 200), and the compact-uniform product criterion and zero test (§8.1, pp. 198–199, culminating in Corollary 8.1.9), applied to the nonzero prescribed points, each repeated according to its order. Multiply the product by $z^m$, where $m$ is the order prescribed at zero, or $m=0$ if zero is not prescribed (Theorem 8.2.4, p. 201).
+Establish the compact-uniform product criterion for holomorphic factors: if the series of absolute deviations from one converges uniformly on every compact subset of an open set, the partial products converge uniformly on those subsets to a holomorphic limit. The passage from sums to products uses Propositions 8.1.7–8.1.8. The pointwise zero test uses Proposition 8.1.4: the limit vanishes at a point exactly when some factor does (§8.1, pp. 197–199, culminating in Corollary 8.1.9).
+
+For the construction in Theorem 8.2.4, list the nonzero prescribed points as $(a_n)$, repeating each $c_k\ne 0$ exactly $m_k$ times. In the infinite case, each closed disc contains only finitely many entries. Thus on $|z|\le r$ with $r>0$, all sufficiently late factors $E_{n-1}(z/a_n)$ deviate from one by at most $2^{-n}$. Apply the compact-uniform product criterion to this sequence. At each nonzero prescribed point, separate its finitely many vanishing factors and apply the criterion to the remaining factors, whose product is holomorphic and nonzero there. Each separated factor has a simple zero, so their number gives the exact prescribed order. Every factor equals one at the origin, so multiply the product by $z^m$, where $m$ is the prescribed order at zero or $m=0$ if zero is not prescribed. In the finite case use a finite product, with the empty product equal to one (§8.2.1, pp. 200–201).
 
 ## Sources
 
