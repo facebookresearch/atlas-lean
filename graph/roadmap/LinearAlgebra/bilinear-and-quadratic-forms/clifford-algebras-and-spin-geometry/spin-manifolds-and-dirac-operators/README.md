@@ -13,7 +13,7 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 - [Line bundle twists of Spin-c structures](line-twists-of-spin-c-structures.md)
 - [Uniqueness of a Spin-c lift with a prescribed Chern class](spin-c-uniqueness-for-a-given-chern-class.md)
 - [The canonical Spin-c lift of an almost complex manifold](canonical-spin-c-lift-of-an-almost-complex-manifold.md)
-- [Spin-c structures on compact oriented four-manifolds](spin-c-existence-for-compact-four-manifolds.md)
+- [Spin-c structures on closed oriented four-manifolds](spin-c-existence-for-compact-four-manifolds.md)
 - [Complex spinor bundle and chiral half-spinor splitting](spinor-bundle-and-chirality-splitting.md)
 - [Levi-Civita spin connection on the spinor bundle](levi-civita-spin-connection.md)
 - [Curvature endomorphism and Ricci contraction of the spin connection](spin-connection-curvature-formula.md)

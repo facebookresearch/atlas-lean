@@ -17,12 +17,15 @@ determinant character is $[s,z]\mapsto z^2$.
 - [Spin-c structures and determinant lines](spinc-structure-on-oriented-riemannian-manifold.md)
 - [The central extension and unitary lift](../pin-spin-and-spin-c-groups/spinc-group-and-exact-sequences.md)
 - [First Chern class and tensor product of Hermitian lines](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-class-of-hermitian-lines.md)
+- [Singular cohomology with coefficients](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
 
 ## Proof depends on
 
+- [Spin-c lifts with a specified line](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/spin-c-lifts-with-a-specified-line.md)
+- [Spin obstruction for an oriented vector bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/spin-obstruction-for-oriented-vector-bundles.md): apply to $TM\oplus L_{\mathbb R}$.
+- [Whitney sum formula for Stiefel–Whitney classes](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/whitney-sum-for-stiefel-whitney-classes.md): both first Stiefel–Whitney classes vanish.
 - [Reduction of Chern classes modulo two](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-reduce-to-stiefel-whitney-classes.md)
-- [Obstruction to a spin structure](stiefel-whitney-obstruction-to-spin-structures.md)
-- [Existence of a Spin-c structure by integral lifting](spin-c-existence-by-integral-lifting.md)
+- [Classification of Hermitian lines by the first Chern class](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-class-of-hermitian-lines.md)
 
 ## Expansion
 

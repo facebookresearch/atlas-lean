@@ -22,7 +22,8 @@ $H^2(X;\mathbb Z)$ killed by two.
 
 ## Proof depends on
 
-- [Short exact sequences of complexes](../../../../Algebra/modules/short-exact-sequence-chain-complexes.md): use cohomological grading.
+- [Exactness of singular cochains at two](exactness-of-singular-cochains-at-two.md)
+- [Exactness of the long sequence of a short exact sequence of complexes](../../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): use the cochain shape with $i=q$ and $j=q+1$.
 
 ## Expansion
 

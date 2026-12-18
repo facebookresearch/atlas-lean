@@ -20,6 +20,9 @@ $(c+t)\bmod 2=w_2(TX)$. The torsion correction is not required to be zero.
 ## Proof depends on
 
 - [The mod-two self-intersection formula in dimension four](wu-parity-in-dimension-four.md)
+- [Structure of finitely generated abelian groups](../../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-free-prod-direct-sum-invariant-fac.md): lift the parity functional from the free quotient.
+- [Integral evaluation on a closed four-manifold](../homology-cohomology/part-01/integral-evaluation-on-four-manifolds.md)
+- [Torsion lift of a class vanishing on integral cycles](../homology-cohomology/part-01/torsion-lift-of-a-class-vanishing-on-integral-cycles.md)
 
 ## Expansion
 

@@ -1,6 +1,6 @@
-# Spin-c structures on compact oriented four-manifolds
+# Spin-c structures on closed oriented four-manifolds
 
-Every compact oriented smooth four-manifold $X$ admits a $\mathrm{Spin}^c$
+Every closed (compact without boundary) oriented smooth four-manifold $X$ admits a $\mathrm{Spin}^c$
 structure. Equivalently, the second Stiefel–Whitney class of $TX$ lifts to
 $H^2(X;\mathbb Z)$, or $W_3(TX)=0$ in $H^3(X;\mathbb Z)$. No assumption on
 two-torsion is made.
