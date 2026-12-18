@@ -1430,9 +1430,9 @@ class CIWorkLists(unittest.TestCase):
             # Due: 4 hours old and changed since its commit; the inputs are exactly what the steps read.
             ran, _, log = decide(FAKE_LIST=listed(5), FAKE_DIFF="1")
             self.assertTrue(ran)
-            inputs = ("graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl "
-                      "scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains "
-                      "WantedExt lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph "
+            inputs = ("graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
+                      "scripts/card-moves.d library/MathlibExt library/CSLibExt library/PhyslibExt library/Domains "
+                      "library/WantedExt lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph "
                       "scripts/checks/list_v2_modules.sh .github/workflows/ci.yml")
             self.assertIn(f"git diff --quiet {commit} HEAD -- {inputs}\n", log)
             # The graph's files outside graph/, as sync_wiki.py names them, are among them, so the two cannot drift.

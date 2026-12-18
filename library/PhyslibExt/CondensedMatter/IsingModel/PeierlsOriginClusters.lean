@@ -112,7 +112,7 @@ lemma pcc_minusClusterFinset_mem_originFamily {n : ℕ} (τ : {x // x ∈ box d 
   rw [pcc_mem_originClusterFamily]
   refine ⟨minusClusterFinset_mem_family τ ho, ?_⟩
   rw [minusClusterFinset, Set.Finite.mem_toFinset]
-  exact origin_mem_minusCluster (origin d)
+  exact SimpleGraph.Reachable.refl (origin d)
 
 lemma pcc_probOriginMinus_le_sum_probContour_origin (n : ℕ) (β : ℝ) :
     probOriginMinus (plusField d) n (bondFinsetTouch d n) β 0

@@ -13,5 +13,4 @@ Spatially separated populations fluctuate in synchrony when they are driven by s
 - [Attributable Synchrony](attributable-synchrony.md)
 - [Explained Fraction](explained-fraction.md)
 - [Interaction](interaction.md)
-- [Wavelet Moran relation and synchrony attribution](wavelet-moran.md)
 - [Wavelet Moran theorem and synchrony explained by drivers](wavelet-moran-theorem-and-synchrony-explained-by-drivers.md)
