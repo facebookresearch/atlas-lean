@@ -15,13 +15,15 @@ Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algeb
 
 - [Finite locally free groupoid presentation of well-nigh affine stacks](finite-locally-free-groupoid-presentation-of-well-nigh-affine-stacks.md)
 - [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](../fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md)
+- [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../RingTheory/integral-extensions/integral-extension.md)
 
 ## Expansion
 
-- Prove that for a finite locally free [groupoid](../fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md) in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$ and $R = \operatorname{Spec}(B)$, the ring $A$ is integral over the invariant subring $A^R = \{a \in A : s^*(a) = t^*(a)\}$ (The Stacks project authors, 2026, Tag 0DUP, proof).
-- Prove that for a finite locally free groupoid in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$, formation of the invariant subring $A^R$ commutes with flat base change of $A^R$ (The Stacks project authors, 2026, Tag 0DUP, proof).
+- Prove that for a finite locally free [groupoid](../fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md) in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$ and $R = \operatorname{Spec}(B)$, the ring $A$ is [integral](../../../RingTheory/integral-extensions/integral-extension.md) over the invariant subring $A^R = \{a \in A : s^*(a) = t^*(a)\}$ (The Stacks project authors, 2026, Tag 03BJ, Lemma 39.23.4).
+- Prove that for a finite locally free groupoid in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$, formation of the invariant subring $A^R$ commutes with flat base change of $A^R$ (The Stacks project authors, 2026, Tag 03BK, Lemma 39.23.5, part (3)).
 
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Section 106.13, Lemma ([Tag 0DUP](https://stacks.math.columbia.edu/tag/0DUP)).
 - The Stacks Project (commit `a04446e57ec1`), Morphisms of Stacks, definition of a universal homeomorphism ([Tag 0CI7](https://stacks.math.columbia.edu/tag/0CI7)).
+- The Stacks Project (commit `a04446e57ec1`), Groupoid Schemes, Section 39.23, Lemma 39.23.4 ([Tag 03BJ](https://stacks.math.columbia.edu/tag/03BJ)) and Lemma 39.23.5 ([Tag 03BK](https://stacks.math.columbia.edu/tag/03BK)).
