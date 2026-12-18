@@ -41,4 +41,4 @@
 - [The symmetric point does not depend on the choices](is-symmetric-point-unique.md)
 - [The midpoint does not depend on the choices](is-midpoint-unique.md)
 - [Symmetric lines exist](exists-is-symmetric-line.md)
-- [The real plane is an ordered origami plane, as a statement to prove](real-plane-is-ordered-origami-plane.md)
+- [The real plane is an ordered origami plane](real-plane-is-ordered-origami-plane.md)
