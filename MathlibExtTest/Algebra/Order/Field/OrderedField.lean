@@ -40,7 +40,7 @@ example {F : Type*} [Field F] (O : OrderedField F) :
 
 /-- In every ordered field, the square of a nonzero element is positive (Lebl, *Basic Analysis I*,
 Proposition 1.1.8 (iv)), through Mathlib's `mul_self_pos` for the linear order. -/
-theorem lt_zero_mul_self {F : Type*} [Field F] (O : OrderedField F) {x : F} (hx : x ≠ 0) :
+theorem zero_lt_mul_self {F : Type*} [Field F] (O : OrderedField F) {x : F} (hx : x ≠ 0) :
     O.lt 0 (x * x) := by
   let := Classical.decRel O.lt
   let := linearOrderOfSTO O.lt
@@ -51,7 +51,7 @@ theorem lt_zero_mul_self {F : Type*} [Field F] (O : OrderedField F) {x : F} (hx 
 square of a nonzero real number. -/
 theorem eq_ofLinearOrder_real (O : OrderedField ℝ) : O = OrderedField.ofLinearOrder ℝ := by
   have pos (x : ℝ) (hx : 0 < x) : O.lt 0 x := by
-    simpa [Real.mul_self_sqrt hx.le] using lt_zero_mul_self O (Real.sqrt_ne_zero'.2 hx)
+    simpa [Real.mul_self_sqrt hx.le] using zero_lt_mul_self O (Real.sqrt_ne_zero'.2 hx)
   have lt_of_lt (x y : ℝ) (h : x < y) : O.lt x y := by
     simpa using O.add_lt_add_left (pos (y - x) (sub_pos.2 h)) x
   ext x y
@@ -66,8 +66,8 @@ example : Subsingleton (OrderedField ℝ) :=
 
 -- `ℂ` carries no ordered field structure: `i * i = -1` would be positive, and so would `1 * 1`.
 example : IsEmpty (OrderedField ℂ) := ⟨fun O => by
-  have hneg : O.lt 0 (-1) := by simpa using lt_zero_mul_self O Complex.I_ne_zero
-  have hone : O.lt 0 1 := by simpa using lt_zero_mul_self O (one_ne_zero (α := ℂ))
+  have hneg : O.lt 0 (-1) := by simpa using zero_lt_mul_self O Complex.I_ne_zero
+  have hone : O.lt 0 1 := by simpa using zero_lt_mul_self O (one_ne_zero (α := ℂ))
   have hrev : O.lt 1 0 := by simpa using O.add_lt_add_left hneg 1
   exact O.irrefl 0 (O.trans hone hrev)⟩
 

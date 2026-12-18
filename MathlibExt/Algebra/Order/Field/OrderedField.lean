@@ -61,8 +61,8 @@ Definition 1.1.7, p. 25)][lebl2026basic1], for a field that is an ordered set in
 Definition 1.1.1 (p. 23): a relation $<$ that is transitive and satisfies trichotomy. -/
 @[ext]
 structure OrderedField (F : Type*) [Field F] extends StrictTotalOrder F where
-  add_lt_add_left : ∀ {x y : F}, lt x y → ∀ z : F, lt (x + z) (y + z)
-  mul_pos : ∀ {x y : F}, lt 0 x → lt 0 y → lt 0 (x * y)
+  protected add_lt_add_left : ∀ {x y : F}, lt x y → ∀ z : F, lt (x + z) (y + z)
+  protected mul_pos : ∀ {x y : F}, lt 0 x → lt 0 y → lt 0 (x * y)
 
 namespace OrderedField
 
@@ -78,16 +78,22 @@ def ofLinearOrder (F : Type*) [Field F] [LinearOrder F] [AddRightStrictMono F]
   irrefl := lt_irrefl
   trans := lt_trans
   total := lt_or_gt_of_ne
-  add_lt_add_left := _root_.add_lt_add_left
-  mul_pos := _root_.mul_pos
+  add_lt_add_left := add_lt_add_left
+  mul_pos := mul_pos
 
 /-- **Ordered fields are strictly ordered rings.** Let $<$ be an ordered field structure on a field
-$F$, and let $x \le y$ mean that $x = y$ or $x < y$. Then, for all $a, b, c \in F$: $a \le b$
+$F$, that is, a relation on $F$ that is irreflexive, transitive and total on distinct elements, such
+that, for all $x, y, z \in F$, $x < y$ implies $x + z < y + z$, and $0 < x$ and $0 < y$ imply
+$0 < xy$. Let $x \le y$ mean that $x = y$ or $x < y$. Then, for all $a, b, c \in F$: $a \le b$
 implies $a + c \le b + c$ and $c + a \le c + b$; $a + b \le a + c$ implies $b \le c$, and
-$b + a \le c + a$ implies $b \le c$; and $0 < a$ and $b < c$ imply $ab < ac$ and $ba < ca$.
-Moreover $0 \le 1$, and $F$ has two distinct elements.
+$b + a \le c + a$ implies $b \le c$; and $0 < a$ and $b < c$ imply $ab < ac$ and $ba < ca$. Moreover
+$0 \le 1$, and $F$ has two distinct elements.
 
-Source: derived here. -/
+Source: [J. Lebl, *Basic Analysis I: Introduction to Real Analysis, Volume I* (§1.1,
+Proposition 1.1.8 (ii) and (vii) and the note after it, p. 26)][lebl2026basic1], for the clause
+that $0 < a$ and $b < c$ imply $ab < ac$, for $a + c \le b + c$ and $c + a \le c + b$ when
+$a \le b$, and for $0 \le 1$, which follows from the note's $1 > 0$; the other clauses are derived
+here. -/
 theorem isStrictOrderedRing {F : Type*} [Field F] (O : OrderedField F) :
     letI := partialOrderOfSO O.lt
     IsStrictOrderedRing F := by
