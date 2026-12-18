@@ -16,9 +16,10 @@ public import MathlibExt.NumberTheory.Padics.MultivariableHensel
 
 /-! # Rank of the elliptic curve `y² = x³ - 2pqx`
 
-Mina and Bacani study the rank of `E₂ₚq : y² = x³ - 2pqx` for distinct odd primes `p` and `q`.
-Their Theorem 1(i) is proved in `MathlibExt.NumberTheory.EllipticCurveTwoPQRank` and re-exported
-here. The statements below give Theorem 1(ii) and (iii) and Theorem 2.
+The rank-one cases are in `MathlibExt.NumberTheory.EllipticCurveTwoPQRank`. The rank-three
+family and the rank one, three or five case are in
+`MathlibExt.NumberTheory.EllipticCurveTwoPQRankFinrankPointTwoMulMulEqThree`.
+The statement below concerns the rank one or three cases.
 
 The Mordell–Weil theorem gives finite generation of the rational point group, whose rank is
 `Module.finrank ℤ E.toProjective.Point`. Birch and Stephens' formula gives root number `-1`
@@ -47,23 +48,6 @@ public theorem_wanted finrank_point_two_mul_mul_eq_one_or_three {p q : ℕ} (hp 
       (p % 8 = 1 ∧ q % 8 ∈ [3, 5, 7] ∧ jacobiSym p q = 1))
     (hparity : Odd (Module.finrank ℤ E.toProjective.Point)) :
     Module.finrank ℤ E.toProjective.Point = 1 ∨ Module.finrank ℤ E.toProjective.Point = 3
-
-/-- **Odd-rank curves y² = x³ − 2pqx: rank one, three or five case.** Let $p \ne q$ be primes
-with $p \equiv q \equiv 1 \pmod 8$ and Legendre symbol $\left(\frac{p}{q}\right) = 1$, and let
-$E$ be the elliptic curve $y^2 = x^3 - 2pqx$ over $\mathbb{Q}$. If the rank of the group
-$E(\mathbb{Q})$ of rational points is odd, then it equals $1$, $3$ or $5$.
-
-The odd-rank hypothesis stands for the parity conjecture for $E$.
-
-Source: Renz Jimwel Mina and Jerico Bacani, *Rank of the Elliptic Curve y^2=x^3-2pqx*,
-INTEGERS 26 (2026), Article A51, Theorem 1 (iii) (`integers-2026-A51-thm-1`). -/
-public theorem_wanted finrank_point_two_mul_mul_eq_one_or_three_or_five {p q : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (E : WeierstrassCurve ℚ)
-    (hE : E = ⟨0, 0, 0, -(2 * p * q : ℚ), 0⟩)
-    (hcase : p % 8 = 1 ∧ q % 8 = 1 ∧ jacobiSym p q = 1)
-    (hparity : Odd (Module.finrank ℤ E.toProjective.Point)) :
-    Module.finrank ℤ E.toProjective.Point = 1 ∨ Module.finrank ℤ E.toProjective.Point = 3 ∨
-      Module.finrank ℤ E.toProjective.Point = 5
 
 end
 

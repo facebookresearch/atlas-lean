@@ -30,7 +30,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# A rank three family of curves `y² = x³ - 2pqx`
+# Rank bounds for curves `y² = x³ - 2pqx`
 
 Let `r` be a positive integer such that `p = 272r² + 120r + 9` and `q = 2p + 9` are prime. We
 prove `MetaMathlibExt.finrank_point_two_mul_mul_eq_three`: if the rank of the rational point group
@@ -43,6 +43,10 @@ homomorphism with at most two values and kernel `2E(ℚ)`. So the index is at mo
 `(q, 3q)`, `(-2p, 6p)`, `(0, 0)` and a point with `x`-coordinate `((68r + 15) / 2)²` show that the
 index is at least `8`. The `2`-primary torsion of `E(ℚ)` is `{O, (0, 0)}`, so the index is
 `2 ^ (rank + 1)`.
+
+For arbitrary distinct odd primes the same two descent steps have at most sixteen and four
+values, respectively. This gives rank at most five, independently of the Legendre symbol, and
+proves `MetaMathlibExt.finrank_point_two_mul_mul_eq_one_or_three_or_five` under oddness.
 -/
 
 namespace MetaMathlibExt.finrank_point_two_mul_mul_eq_three
@@ -406,34 +410,31 @@ private lemma originalReps_length {p q : ℕ} (h : Cases p q) :
     cast_mod8 hp, cast_mod8 hq]
   exact of_decide_eq_true rfl
 
-private lemma dual_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases p q) {d e : ℤ}
+-- Only positive odd divisors congruent to one modulo eight occur on the companion curve.
+private def dualReps (p q : ℕ) : List ℤ :=
+  [1, (p : ℤ), (q : ℤ), (p : ℤ) * q].filter fun d ↦ (d : ZMod 8) = 1
+
+private lemma dualReps_length {p q : ℕ} (h : Cases p q) : (dualReps p q).length ≤ 2 := by
+  obtain ⟨hp, hq⟩ := h
+  simp only [dualReps, List.filter_cons, List.filter_nil, Int.cast_one, Int.cast_mul,
+    Int.cast_natCast, cast_mod8 hp, cast_mod8 hq]
+  exact of_decide_eq_true rfl
+
+private lemma dual_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {d e : ℤ}
     (hd : 0 < d) (hm : (d, e) ∈ signedFactors p q) (hm8 : (d : ZMod 8) = 1) :
-    d = 1 ∨ d = p := by
-  obtain ⟨hp8, hq8⟩ := h
+    d ∈ dualReps p q := by
   have hpz : 0 < (p : ℤ) := by exact_mod_cast hp.pos
   have hqz : 0 < (q : ℤ) := by exact_mod_cast hq.pos
   have hpqz : 0 < (p : ℤ) * q := mul_pos hpz hqz
   simp only [signedFactors, List.mem_cons, List.not_mem_nil, Prod.mk.injEq, or_false] at hm
-  rcases hm with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8
-  · exact .inl h1.1
-  · omega
-  · exact .inr h3.1
-  · omega
-  · obtain ⟨rfl, rfl⟩ := h5
-    rw [Int.cast_natCast, cast_mod8 hq8] at hm8
-    exact ((by decide : ¬ _ = _) hm8).elim
-  · omega
-  · obtain ⟨rfl, rfl⟩ := h7
-    push_cast at hm8
-    rw [cast_mod8 hp8, cast_mod8 hq8] at hm8
-    exact ((by decide : ¬ _ = _) hm8).elim
-  · omega
+  simp only [dualReps, List.mem_filter, decide_eq_true_eq, hm8, and_true, List.mem_cons,
+    List.not_mem_nil, or_false]
+  omega
 
-private lemma dual_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases p q) {x y : ℚ}
-    (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
-    ∃ (d : ℤ) (s : ℚ), (d = 1 ∨ d = p) ∧
+private lemma dual_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
+    ∃ (d : ℤ) (s : ℚ), d ∈ dualReps p q ∧
       (x = (d : ℚ) * s ^ 2 ∨ (8 * p * q : ℚ) / x = (d : ℚ) * s ^ 2) := by
-  have ⟨hp2, hq2⟩ := cases_ne_two h
   have hprec : OnCurve ((8 * (p : ℤ) * q : ℤ) : ℚ) x y := by push_cast; exact hxy
   obtain ⟨d, e, u, v, w, s, he, hm, hc, hw, hds⟩ :=
     normalized_point hp hq hp2 hq2 (.inr rfl) hx hprec
@@ -452,7 +453,7 @@ private lemma dual_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases 
     have := pos_of_mul_pos_left hs (sq_nonneg s)
     exact_mod_cast this
   have ⟨hdodd, heodd⟩ := odd_factors (odd_prime hp hp2) (odd_prime hq hq2) he
-  exact ⟨d, s, dual_pair hp hq h hd hm (dual_admissible hdodd heodd hc hw), hds⟩
+  exact ⟨d, s, dual_pair hp hq hd hm (dual_admissible hdodd heodd hc hw), hds⟩
 
 open WeierstrassCurve
 
@@ -641,8 +642,9 @@ private noncomputable def descentMap {B : ℚ} (hB : B ≠ 0) :
 
 
 private lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (h : Cases p q) (hB : (-(2 * p * q : ℚ)) ≠ 0) :
-    Finite (descentMap hB).range ∧ Nat.card (descentMap hB).range ≤ 8 := by
+    (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hB : (-(2 * p * q : ℚ)) ≠ 0) :
+    Finite (descentMap hB).range ∧
+      Nat.card (descentMap hB).range ≤ 2 * (originalReps p q).length := by
   classical
   let B := -(2 * p * q : ℚ)
   let values (de : ℤ × ℤ) : List (Additive SquareClasses) :=
@@ -666,8 +668,7 @@ private lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
       by_cases hx : x = 0
       · subst x
         exact ⟨_, hbase, hbase''⟩
-      · have ⟨hp2, hq2⟩ := cases_ne_two h
-        have heB : ((-2 * (p : ℤ) * q : ℤ) : ℚ) = B := by push_cast; dsimp [B]; ring
+      · have heB : ((-2 * (p : ℤ) * q : ℤ) : ℚ) = B := by push_cast; dsimp [B]; ring
         have hxy : OnCurve (((-2 : ℤ) * (p : ℤ) * q : ℤ) : ℚ) x y := by
           rw [heB]
           exact equation_iff.mp hy.1
@@ -707,7 +708,7 @@ private lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     | cons a m ih => simp [values, ih, Nat.mul_succ]
   rw [Nat.card_eq_fintype_card, Fintype.card_coe]
   refine (List.toFinset_card_le l).trans ?_
-  exact (hlen _).trans_le (by have := originalReps_length h; omega)
+  exact (hlen _).le
 
 /-! ### The second descent map on the kernel of `α` -/
 
@@ -777,12 +778,11 @@ private lemma class_pm {D s Y : ℚ} (hD : D ≠ 0) (hs : s ≠ 0) (hY : OnCurve
       _ = squareClass (xd s Y) * squareClass D * squareClass D := by rw [mul_assoc]
       _ = squareClass D := by rw [← hn, one_mul]
 
--- The companion curve has square classes `1` and `p` only, up to the factor `8pq`.
-private lemma class_xd {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases p q) {s Y : ℚ}
-    (hs : s ≠ 0) (hY : OnCurve (-(2 * p * q : ℚ)) (s ^ 2) Y) :
-    squareClass (xd s Y) = 1 ∨ squareClass (xd s Y) = squareClass (2 * p * q : ℚ) ∨
-      squareClass (xd s Y) = squareClass (p : ℚ) ∨
-      squareClass (xd s Y) = squareClass (p : ℚ) * squareClass (2 * p * q : ℚ) := by
+-- Inverting the companion coordinate only changes its class by the factor `2pq`.
+private lemma class_xd {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    {s Y : ℚ} (hs : s ≠ 0) (hY : OnCurve (-(2 * p * q : ℚ)) (s ^ 2) Y) :
+    ∃ d ∈ dualReps p q, squareClass (xd s Y) = squareClass (d : ℚ) ∨
+      squareClass (xd s Y) = squareClass (d : ℚ) * squareClass (2 * p * q : ℚ) := by
   have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
   have hD : (2 * p * q : ℚ) ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hp0) hq0
@@ -794,37 +794,20 @@ private lemma class_xd {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases p q)
   have h8D : squareClass (8 * p * q : ℚ) = squareClass (2 * p * q : ℚ) := by
     rw [show (8 * p * q : ℚ) = 4 * (2 * p * q) by ring]
     exact squareClass_four_mul hD
-  obtain ⟨d, t, hd, hdt⟩ := dual_squares hp hq h hX hc
-  have hd0 : (d : ℚ) ≠ 0 := by
-    rcases hd with rfl | rfl
-    · exact one_ne_zero
-    · rwa [Int.cast_natCast]
-  have hdc : squareClass (d : ℚ) = 1 ∨ squareClass (d : ℚ) = squareClass (p : ℚ) := by
-    rcases hd with rfl | rfl
-    · left
-      rw [Int.cast_one]
-      exact (squareClass_eq_one one_ne_zero).mpr ⟨1, (mul_one 1).symm⟩
-    · right
-      rw [Int.cast_natCast]
+  obtain ⟨d, t, hd, hdt⟩ := dual_squares hp hq hp2 hq2 hX hc
+  have hdt0 : (d : ℚ) * t ^ 2 ≠ 0 := by
+    rcases hdt with h | h
+    · exact h ▸ hX
+    · exact h ▸ div_ne_zero h8 hX
+  have hd0 := left_ne_zero_of_mul hdt0
+  have ht : t ≠ 0 := fun h ↦ hdt0 (by simp [h])
+  refine ⟨d, hd, ?_⟩
   rcases hdt with hdt | hdt
-  · have ht : t ≠ 0 := by
-      rintro rfl
-      exact hX (by rw [hdt]; ring)
-    have hcl : squareClass (xd s Y) = squareClass (d : ℚ) := by
-      rw [hdt, squareClass_mul_sq hd0 ht]
-    rcases hdc with hdc | hdc
-    · exact .inl (hcl.trans hdc)
-    · exact .inr (.inr (.inl (hcl.trans hdc)))
-  · have ht : t ≠ 0 := by
-      rintro rfl
-      exact div_ne_zero h8 hX (by rw [hdt]; ring)
-    have hcl : squareClass (xd s Y) = squareClass (2 * p * q : ℚ) * squareClass (d : ℚ) := by
-      have hh := congrArg squareClass hdt
-      rw [squareClass_div h8 hX, squareClass_mul_sq hd0 ht, h8D] at hh
-      rw [← hh, ← mul_assoc, squareClasses_mul_self, one_mul]
-    rcases hdc with hdc | hdc
-    · exact .inr (.inl (by rw [hcl, hdc, mul_one]))
-    · exact .inr (.inr (.inr (by rw [hcl, hdc, mul_comm])))
+  · exact .inl (by rw [hdt, squareClass_mul_sq hd0 ht])
+  · right
+    have hh := congrArg squareClass hdt
+    rw [squareClass_div h8 hX, squareClass_mul_sq hd0 ht, h8D] at hh
+    rw [mul_comm, ← hh, ← mul_assoc, squareClasses_mul_self, one_mul]
 
 private lemma negY_ne {B x y : ℚ} (hy : y ≠ 0) : y ≠ (Curve B).toAffine.negY x y := by
   intro hn
@@ -906,20 +889,6 @@ private lemma mem_two_of_class {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {X Y : 
   · refine key (-s) (neg_ne_zero.mpr hs) (by rw [neg_sq, hX]) ?_
     rw [xd_class_neg hD hs (hcurve s hX.symm), hc, squareClasses_mul_self]
 
-private lemma odd_class {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases p q) {X Y : ℚ}
-    (hXY : (Curve (-(2 * p * q : ℚ))).toAffine.Nonsingular X Y) {s : ℚ} (hs : s ≠ 0)
-    (hX : X = s ^ 2) (hn : Affine.Point.some X Y hXY ∉ (nsmulAddMonoidHom 2).range) :
-    squareClass (xd s Y) = squareClass (p : ℚ) ∨
-      squareClass (xd s Y) = squareClass (p : ℚ) * squareClass (2 * p * q : ℚ) := by
-  have hY : OnCurve (-(2 * p * q : ℚ)) (s ^ 2) Y := by
-    rw [← hX]
-    exact equation_iff.mp hXY.1
-  rcases class_xd hp hq h hs hY with h1 | h1 | h1 | h1
-  · exact (hn (mem_two_of_class hp hq hXY hs hX (.inl h1))).elim
-  · exact (hn (mem_two_of_class hp hq hXY hs hX (.inr h1))).elim
-  · exact .inl h1
-  · exact .inr h1
-
 private lemma class_combine {a d x y : SquareClasses} (hx : x = a ∨ x = a * d)
     (hy : y = a ∨ y = a * d) : x * y = 1 ∨ x * y = d := by
   rcases hx with hx | hx <;> rcases hy with hy | hy <;> rw [hx, hy]
@@ -970,10 +939,10 @@ private lemma secant_mem {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hns₃ : (Curve (-(2 * p * q : ℚ))).toAffine.Nonsingular x₃ y₃)
     (hl : l * (s₁ ^ 2 - s₂ ^ 2) = y₁ - y₂) (hx₃' : x₃ = l ^ 2 - s₁ ^ 2 - s₂ ^ 2)
     (hy₃ : y₃ = l * (x₃ - s₁ ^ 2) + y₁) (hid : s₁ ^ 2 * s₂ ^ 2 * x₃ = (y₁ - l * s₁ ^ 2) ^ 2)
-    (c₁ : squareClass (xd s₁ y₁) = squareClass (p : ℚ) ∨
-      squareClass (xd s₁ y₁) = squareClass (p : ℚ) * squareClass (2 * p * q : ℚ))
-    (c₂ : squareClass (xd s₂ y₂) = squareClass (p : ℚ) ∨
-      squareClass (xd s₂ y₂) = squareClass (p : ℚ) * squareClass (2 * p * q : ℚ)) :
+    {a : SquareClasses} (c₁ : squareClass (xd s₁ y₁) = a ∨
+      squareClass (xd s₁ y₁) = a * squareClass (2 * p * q : ℚ))
+    (c₂ : squareClass (xd s₂ y₂) = a ∨
+      squareClass (xd s₂ y₂) = a * squareClass (2 * p * q : ℚ)) :
     Affine.Point.some x₃ y₃ hns₃ ∈ (nsmulAddMonoidHom 2).range := by
   have hD : (2 * p * q : ℚ) ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero
     (Nat.cast_ne_zero.mpr hp.ne_zero)) (Nat.cast_ne_zero.mpr hq.ne_zero)
@@ -1004,48 +973,44 @@ private lemma secant_mem {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   rw [← hc₃] at hcomb
   exact mem_two_of_class hp hq hns₃ hs₃ hsq hcomb
 
--- Two points of the kernel of `α` outside `2E(ℚ)` sum into `2E(ℚ)`.
-private lemma sum_mem_two {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases p q)
+private lemma ker_point {B x y : ℚ} (hB : B ≠ 0) (hBn : ¬IsSquare B)
+    (hy : (Curve B).toAffine.Nonsingular x y)
+    (hk : Affine.Point.some x y hy ∈ (descentMap hB).ker) : x ≠ 0 ∧ IsSquare x := by
+  change pointClass (.some x y hy) = 1 at hk
+  by_cases hx : x = 0
+  · subst x
+    exact (hBn ((squareClass_eq_one hB).mp hk)).elim
+  · exact ⟨hx, (squareClass_eq_one hx).mp (by simpa [pointClass, hx] using hk)⟩
+
+-- Equal companion labels give the same coset modulo doubles, including for a vertical line.
+private lemma sum_mem_two {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hB : (-(2 * p * q : ℚ)) ≠ 0) (hBn : ¬IsSquare (-(2 * p * q : ℚ)))
-    {P₁ P₂ : (Curve (-(2 * p * q : ℚ))).toAffine.Point}
-    (h₁ : P₁ ∈ (descentMap hB).ker) (h₂ : P₂ ∈ (descentMap hB).ker)
-    (n₁ : P₁ ∉ (nsmulAddMonoidHom 2).range) (n₂ : P₂ ∉ (nsmulAddMonoidHom 2).range) :
-    P₁ + P₂ ∈ (nsmulAddMonoidHom 2).range := by
+    {s₁ s₂ y₁ y₂ : ℚ}
+    {hy₁ : (Curve (-(2 * p * q : ℚ))).toAffine.Nonsingular (s₁ ^ 2) y₁}
+    {hy₂ : (Curve (-(2 * p * q : ℚ))).toAffine.Nonsingular (s₂ ^ 2) y₂}
+    (h₁ : Affine.Point.some _ _ hy₁ ∈ (descentMap hB).ker)
+    (h₂ : Affine.Point.some _ _ hy₂ ∈ (descentMap hB).ker)
+    {a : SquareClasses} (c₁ : squareClass (xd s₁ y₁) = a ∨
+      squareClass (xd s₁ y₁) = a * squareClass (2 * p * q : ℚ))
+    (c₂ : squareClass (xd s₂ y₂) = a ∨
+      squareClass (xd s₂ y₂) = a * squareClass (2 * p * q : ℚ)) :
+    Affine.Point.some _ _ hy₁ + Affine.Point.some _ _ hy₂ ∈ (nsmulAddMonoidHom 2).range := by
   let W := (Curve (-(2 * p * q : ℚ))).toAffine
-  have kerpt : ∀ {x y : ℚ} (hy : W.Nonsingular x y),
-      Affine.Point.some x y hy ∈ (descentMap hB).ker → x ≠ 0 ∧ IsSquare x := by
-    intro x y hy hk
-    change pointClass (.some x y hy) = 1 at hk
-    by_cases hx : x = 0
-    · subst hx
-      change squareClass (-(2 * p * q : ℚ)) = 1 at hk
-      exact (hBn ((squareClass_eq_one hB).mp hk)).elim
-    · exact ⟨hx, (squareClass_eq_one hx).mp (by simpa [pointClass, hx] using hk)⟩
-  obtain _ | ⟨x₁, y₁, hy₁⟩ := P₁
-  · exact absurd (zero_mem _) n₁
-  obtain _ | ⟨x₂, y₂, hy₂⟩ := P₂
-  · exact absurd (zero_mem _) n₂
-  obtain ⟨hx₁, s₁, hs₁e⟩ := kerpt hy₁ h₁
-  obtain ⟨hx₂, s₂, hs₂e⟩ := kerpt hy₂ h₂
-  rw [← sq] at hs₁e hs₂e
-  subst hs₁e hs₂e
-  have hs₁ : s₁ ≠ 0 := fun h0 ↦ hx₁ (by rw [h0]; ring)
-  have hs₂ : s₂ ≠ 0 := fun h0 ↦ hx₂ (by rw [h0]; ring)
+  have hs₁ : s₁ ≠ 0 := fun h0 ↦ (ker_point hB hBn hy₁ h₁).1 (by simp [h0])
+  have hs₂ : s₂ ≠ 0 := fun h0 ↦ (ker_point hB hBn hy₂ h₂).1 (by simp [h0])
   by_cases hx : s₁ ^ 2 = s₂ ^ 2
   · rcases (Affine.Point.X_eq_iff (h₁ := hy₁) (h₂ := hy₂)).mp hx with he | he
     · rw [he]
       exact ⟨Affine.Point.some _ _ hy₂, by simp [two_nsmul]⟩
     · rw [he, neg_add_cancel]
       exact zero_mem _
-  have c₁ := odd_class hp hq h hy₁ hs₁ rfl n₁
-  have c₂ := odd_class hp hq h hy₂ hs₂ rfl n₂
   have hxy : ¬(s₁ ^ 2 = s₂ ^ 2 ∧ y₁ = W.negY (s₂ ^ 2) y₂) := fun hh ↦ hx hh.1
   have hns₃ := Affine.nonsingular_negAdd hy₁ hy₂ hxy
   have hP₃ : Affine.Point.some _ _ hns₃ ∈ (descentMap hB).ker := by
     have hsum := add_mem h₁ h₂
     rw [Affine.Point.add_of_X_ne' hx] at hsum
     exact neg_mem_iff.mp hsum
-  obtain ⟨hx₃, -⟩ := kerpt hns₃ hP₃
+  obtain ⟨hx₃, -⟩ := ker_point hB hBn hns₃ hP₃
   rw [Affine.Point.add_of_X_ne' hx]
   refine neg_mem ?_
   let l := W.slope (s₁ ^ 2) (s₂ ^ 2) y₁ y₂
@@ -1066,6 +1031,69 @@ private lemma sum_mem_two {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Cases p
     linear_combination -hh
   exact secant_mem hp hq hs₁ hs₂ hx₃ (equation_iff.mp hy₁.1) (equation_iff.mp hy₂.1) hns₃ hl
     hx₃' rfl hid c₁ c₂
+
+-- Choose one companion label for each coset in ker(α)/2E. No canonical choice of a square
+-- root is needed: the secant argument suffices to prove that the chosen labels are distinct.
+private lemma relIndex_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    (hB : (-(2 * p * q : ℚ)) ≠ 0) (hBn : ¬IsSquare (-(2 * p * q : ℚ))) :
+    let D := (nsmulAddMonoidHom (α := (Curve (-(2 * p * q : ℚ))).toAffine.Point) 2).range
+    let K := (descentMap hB).ker
+    Finite (K ⧸ D.addSubgroupOf K) ∧ D.relIndex K ≤ (dualReps p q).length := by
+  classical
+  let W := (Curve (-(2 * p * q : ℚ))).toAffine
+  let D := (nsmulAddMonoidHom (α := W.Point) 2).range
+  let K := (descentMap hB).ker
+  let Q := K ⧸ D.addSubgroupOf K
+  let L := (dualReps p q).toFinset
+  let label (P : W.Point) (d : ℤ) : Prop :=
+    (P ∈ D ∧ d = 1) ∨ (d ≠ 1 ∧ ∃ (s y : ℚ) (hy : W.Nonsingular (s ^ 2) y),
+      P = .some _ _ hy ∧ (squareClass (xd s y) = squareClass (d : ℚ) ∨
+        squareClass (xd s y) = squareClass (d : ℚ) * squareClass (2 * p * q : ℚ)))
+  have exists_label (P : W.Point) (hP : P ∈ K) : ∃ d : L, label P d := by
+    by_cases hn : P ∈ D
+    · exact ⟨⟨1, by simp [L, dualReps]⟩, .inl ⟨hn, rfl⟩⟩
+    obtain _ | ⟨x, y, hy⟩ := P
+    · exact (hn (zero_mem _)).elim
+    obtain ⟨hx, s, hs⟩ := ker_point hB hBn hy hP
+    rw [← sq] at hs
+    subst x
+    have hs0 : s ≠ 0 := fun h ↦ hx (by simp [h])
+    obtain ⟨d, hd, hc⟩ := class_xd hp hq hp2 hq2 hs0 (equation_iff.mp hy.1)
+    refine ⟨⟨d, List.mem_toFinset.mpr hd⟩, .inr ⟨?_, s, y, hy, rfl, hc⟩⟩
+    intro hd1
+    change d = 1 at hd1
+    have h1 := (squareClass_eq_one (one_ne_zero : (1 : ℚ) ≠ 0)).mpr (by simp)
+    exact hn (mem_two_of_class hp hq hy hs0 rfl (by simpa [hd1, h1] using hc))
+  have cover (z : Q) : ∃ d : L, ∃ k : K, (QuotientAddGroup.mk k : Q) = z ∧ label k d := by
+    obtain ⟨k, rfl⟩ := QuotientAddGroup.mk_surjective z
+    obtain ⟨d, hd⟩ := exists_label k k.2
+    exact ⟨d, k, rfl, hd⟩
+  choose f hf using cover
+  have inj : Function.Injective f := by
+    intro z w he
+    obtain ⟨k, hk, h₁⟩ := hf z
+    obtain ⟨l, hl, h₂⟩ := hf w
+    rw [he] at h₁
+    rw [← hk, ← hl]
+    refine QuotientAddGroup.eq.mpr (AddSubgroup.mem_addSubgroupOf.mpr ?_)
+    rw [AddSubgroup.coe_add, AddSubgroup.coe_neg]
+    have hsum : (k : W.Point) + l ∈ D := by
+      have hk' := k.2
+      have hl' := l.2
+      rcases h₁ with ⟨hkD, hk1⟩ | ⟨hk1, s, y, hy, he₁, hc₁⟩ <;>
+        rcases h₂ with ⟨hlD, hl1⟩ | ⟨hl1, t, v, hv, he₂, hc₂⟩
+      · exact add_mem hkD hlD
+      · exact (hl1 hk1).elim
+      · exact (hk1 hl1).elim
+      · rw [he₁] at hk' ⊢
+        rw [he₂] at hl' ⊢
+        exact sum_mem_two hp hq hB hBn hk' hl' hc₁ hc₂
+    have hdouble : 2 • (k : W.Point) ∈ D := ⟨k, rfl⟩
+    rw [show -(k : W.Point) + l = k.val + l.val - 2 • k.val by abel]
+    exact sub_mem hsum hdouble
+  refine ⟨Finite.of_injective f inj, (Nat.card_le_card_of_injective f inj).trans ?_⟩
+  rw [Nat.card_eq_fintype_card, Fintype.card_coe]
+  exact List.toFinset_card_le _
 
 -- The companion coordinate of a double is a square up to the factor `2pq`.
 private lemma class_of_double {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {X Y : ℚ}
@@ -1340,6 +1368,86 @@ private lemma squareClass_ne {a b : ℚ} (ha : a ≠ 0) (hb : b ≠ 0) (h : ¬Is
 private lemma not_isSquare_of_neg {a : ℚ} (ha : a < 0) : ¬IsSquare a :=
   fun hs ↦ ha.not_ge hs.nonneg
 
+-- The two indices in the descent multiply to twice the size of the free part modulo two.
+private lemma rank_formula {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hp2 : p ≠ 2) (hBneg : (-(2 * p * q : ℚ)) < 0)
+    [Finite (descentMap hBneg.ne).range]
+    [Finite ((descentMap hBneg.ne).ker ⧸ (nsmulAddMonoidHom 2).range.addSubgroupOf
+      (descentMap hBneg.ne).ker)] :
+    (nsmulAddMonoidHom 2).range.relIndex (descentMap hBneg.ne).ker *
+      Nat.card (descentMap hBneg.ne).range =
+      2 * 2 ^ Module.finrank ℤ (Curve (-(2 * p * q : ℚ))).toAffine.Point := by
+  classical
+  have hB : (-(2 * p * q : ℚ)) ≠ 0 := hBneg.ne
+  have hBn : ¬IsSquare (-(2 * p * q : ℚ)) := not_isSquare_of_neg hBneg
+  have hDn : ¬IsSquare (2 * p * q : ℚ) := by
+    have := not_isSquare_prime_mul hp (n := 2 * q) (fun hd ↦ (hp.dvd_mul.mp hd).elim
+      (fun h2 ↦ hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2))
+      (fun h3 ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp h3)))
+    rw [show (p : ℚ) * ((2 * q : ℕ) : ℚ) = 2 * p * q by push_cast; ring] at this
+    exact this
+  let W := (Curve (-(2 * p * q : ℚ))).toAffine
+  let T : W.Point := torsionPoint hB
+  have hDK : (nsmulAddMonoidHom (α := W.Point) 2).range ≤ (descentMap hB).ker := by
+    rintro P ⟨Q, rfl⟩
+    change descentMap hB (2 • Q) = 0
+    rw [two_nsmul, map_add]
+    exact squareClasses_mul_self (pointClass Q)
+  have hKidx : (descentMap hB).ker.index = Nat.card (descentMap hB).range :=
+    Nat.card_congr (QuotientAddGroup.quotientKerEquivRange (descentMap hB)).toEquiv
+  have hidx := AddSubgroup.relIndex_mul_index hDK
+  rw [hKidx] at hidx
+  have hrel : 0 < (nsmulAddMonoidHom (α := W.Point) 2).range.relIndex (descentMap hB).ker :=
+    Nat.card_pos
+  have hcard : 0 < Nat.card (descentMap hB).range := Nat.card_pos
+  have hidx0 : (nsmulAddMonoidHom (α := W.Point) 2).range.index ≠ 0 := by
+    rw [← hidx]
+    positivity
+  have : Finite (W.Point ⧸ (nsmulAddMonoidHom (α := W.Point) 2).range) :=
+    Nat.finite_of_card_ne_zero hidx0
+  let : W.IsElliptic := by
+    refine ⟨isUnit_iff_ne_zero.mpr ?_⟩
+    have hΔ : W.Δ = -64 * (-(2 * p * q : ℚ)) ^ 3 := by
+      simp [W, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+        WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+      ring
+    rw [hΔ]
+    exact mul_ne_zero (by norm_num) (pow_ne_zero 3 hB)
+  obtain ⟨C, hC⟩ := Affine.approx_parallelogram_law W
+  have hindex : (nsmulAddMonoidHom (α := W.Point) 2).range.FiniteIndex :=
+    AddSubgroup.finiteIndex_of_finite_quotient
+  let : AddGroup.FG W.Point := AddCommGroup.fg_of_descent' (h := Affine.Point.naiveHeight)
+    hindex (fun P ↦ P.naiveHeight_eq_logHeight.symm ▸ Height.logHeight_nonneg P.xRep) hC
+  let : Module.Finite ℤ W.Point := Module.Finite.iff_addGroup_fg.mpr inferInstance
+  have hT : 2 • T = 0 := by rw [two_nsmul]; exact torsion_add_self hB
+  have hT' : T ∉ (nsmulAddMonoidHom (α := W.Point) 2).range := by
+    intro hh
+    have hk := hDK hh
+    change pointClass (torsionPoint hB) = 1 at hk
+    exact hBn ((squareClass_eq_one hB).mp (pointClass_torsion hB ▸ hk))
+  have hcq := card_quot (G := W.Point) hT hT'
+    (two_torsion hB (by simpa using hDn)) (not_double_torsion hBneg)
+  change (nsmulAddMonoidHom (α := W.Point) 2).range.index = _ at hcq
+  rw [← hidx] at hcq
+  exact hcq
+
+private lemma rank_le_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hp2 : p ≠ 2) (hq2 : q ≠ 2) :
+    Module.finrank ℤ (Curve (-(2 * p * q : ℚ))).toAffine.Point ≤ 5 := by
+  have hp0 : (0 : ℚ) < p := by exact_mod_cast hp.pos
+  have hq0 : (0 : ℚ) < q := by exact_mod_cast hq.pos
+  have hBneg : (-(2 * p * q : ℚ)) < 0 := by apply neg_neg_of_pos; positivity
+  obtain ⟨hfin, hcard⟩ := descentMap_bound hp hq hp2 hq2 hBneg.ne
+  obtain ⟨hfin', hrel⟩ := relIndex_bound hp hq hp2 hq2 hBneg.ne (not_isSquare_of_neg hBneg)
+  have h₁ : (originalReps p q).length ≤ 8 := List.length_filter_le _ _
+  have h₂ : (dualReps p q).length ≤ 4 := List.length_filter_le _ _
+  have h := Nat.mul_le_mul (hrel.trans h₂) (hcard.trans (Nat.mul_le_mul_left 2 h₁))
+  rw [rank_formula hp hq hpq hp2 hBneg] at h
+  by_contra! hlt
+  have : 2 ^ 6 ≤ 2 ^ Module.finrank ℤ (Curve (-(2 * p * q : ℚ))).toAffine.Point :=
+    Nat.pow_le_pow_right (by decide) hlt
+  omega
+
 -- Rank bounds `2 ≤ r ≤ 3` from the index of `2E(ℚ)`.
 private lemma main_bounds {p q m : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
     (hqp : q = 2 * p + 9) (hm : m ^ 2 = p + 8 * q) :
@@ -1363,57 +1471,15 @@ private lemma main_bounds {p q m : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p %
     have := not_isSquare_prime_mul hq (n := 2)
       (fun h2 ↦ hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h2))
     simpa using this
-  have hDn : ¬IsSquare (2 * p * q : ℚ) := by
-    have := not_isSquare_prime_mul hp (n := 2 * q) (fun hd ↦ (hp.dvd_mul.mp hd).elim
-      (fun h2 ↦ hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2))
-      (fun h3 ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp h3)))
-    rw [show (p : ℚ) * ((2 * q : ℕ) : ℚ) = 2 * p * q by push_cast; ring] at this
-    exact this
   have hqpQ : (q : ℚ) = 2 * p + 9 := by exact_mod_cast hqp
   have hmQ : (m : ℚ) ^ 2 = p + 8 * q := by exact_mod_cast hm
   let W := (Curve (-(2 * p * q : ℚ))).toAffine
   change 2 ≤ Module.finrank ℤ W.Point ∧ Module.finrank ℤ W.Point ≤ 3
   let T : W.Point := torsionPoint hB
-  have hDK : (nsmulAddMonoidHom (α := W.Point) 2).range ≤ (descentMap hB).ker := by
-    rintro P ⟨Q, rfl⟩
-    change descentMap hB (2 • Q) = 0
-    rw [two_nsmul, map_add]
-    exact squareClasses_mul_self (pointClass Q)
-  obtain ⟨hfin, hcard⟩ := descentMap_bound hp hq h hB
-  have hKidx : (descentMap hB).ker.index = Nat.card (descentMap hB).range :=
-    Nat.card_congr (QuotientAddGroup.quotientKerEquivRange (descentMap hB)).toEquiv
-  -- The relative index of `2E(ℚ)` in the kernel of `α` is at most two.
-  have hkey : ∀ a b : (descentMap hB).ker ⧸
-      (nsmulAddMonoidHom (α := W.Point) 2).range.addSubgroupOf (descentMap hB).ker,
-      a ≠ 0 → b ≠ 0 → a = b := by
-    intro a b ha hb
-    obtain ⟨k₁, rfl⟩ := QuotientAddGroup.mk_surjective a
-    obtain ⟨k₂, rfl⟩ := QuotientAddGroup.mk_surjective b
-    have n₁ : (k₁ : W.Point) ∉ (nsmulAddMonoidHom 2).range := fun hh ↦
-      ha ((QuotientAddGroup.eq_zero_iff k₁).mpr (AddSubgroup.mem_addSubgroupOf.mpr hh))
-    have n₂ : (k₂ : W.Point) ∉ (nsmulAddMonoidHom 2).range := fun hh ↦
-      hb ((QuotientAddGroup.eq_zero_iff k₂).mpr (AddSubgroup.mem_addSubgroupOf.mpr hh))
-    refine QuotientAddGroup.eq.mpr (AddSubgroup.mem_addSubgroupOf.mpr ?_)
-    rw [AddSubgroup.coe_add, AddSubgroup.coe_neg]
-    exact sum_mem_two hp hq h hB hBn (neg_mem k₁.2) k₂.2
-      (fun hh ↦ n₁ (by simpa using neg_mem hh)) n₂
-  let g : (descentMap hB).ker ⧸
-      (nsmulAddMonoidHom (α := W.Point) 2).range.addSubgroupOf (descentMap hB).ker → Bool :=
-    fun z ↦ decide (z = 0)
-  have hg : Function.Injective g := by
-    intro a b hab
-    by_cases ha : a = 0 <;> by_cases hb : b = 0
-    · rw [ha, hb]
-    · simp [g, ha, hb] at hab
-    · simp [g, ha, hb] at hab
-    · exact hkey a b ha hb
-  have : Finite ((descentMap hB).ker ⧸
-      (nsmulAddMonoidHom (α := W.Point) 2).range.addSubgroupOf (descentMap hB).ker) :=
-    Finite.of_injective g hg
-  have hrel_le : (nsmulAddMonoidHom (α := W.Point) 2).range.relIndex (descentMap hB).ker ≤ 2 := by
-    change Nat.card ((descentMap hB).ker ⧸
-      (nsmulAddMonoidHom (α := W.Point) 2).range.addSubgroupOf (descentMap hB).ker) ≤ 2
-    simpa using Nat.card_le_card_of_injective g hg
+  obtain ⟨hfin, hcard'⟩ := descentMap_bound hp hq hp2 hq2 hB
+  have hcard := hcard'.trans (Nat.mul_le_mul_left 2 (originalReps_length h))
+  obtain ⟨hfin', hrel'⟩ := relIndex_bound hp hq hp2 hq2 hB hBn
+  have hrel_le := hrel'.trans (dualReps_length h)
   -- A point of the kernel of `α` outside `2E(ℚ)`.
   have hm0 : (m : ℚ) ≠ 0 := by
     intro h0
@@ -1514,41 +1580,12 @@ private lemma main_bounds {p q m : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p %
   have hcard4 : 4 ≤ Nat.card (descentMap hB).range := by
     simpa using Nat.card_le_card_of_injective v hv
   -- The index of `2E(ℚ)`.
-  have hidx := AddSubgroup.relIndex_mul_index hDK
-  rw [hKidx] at hidx
-  have hidx0 : (nsmulAddMonoidHom (α := W.Point) 2).range.index ≠ 0 := by
-    rw [← hidx]
-    positivity
-  have : Finite (W.Point ⧸ (nsmulAddMonoidHom (α := W.Point) 2).range) :=
-    Nat.finite_of_card_ne_zero hidx0
-  let : W.IsElliptic := by
-    refine ⟨isUnit_iff_ne_zero.mpr ?_⟩
-    have hΔ : W.Δ = -64 * (-(2 * p * q : ℚ)) ^ 3 := by
-      simp [W, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-        WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      ring
-    rw [hΔ]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 3 hB)
-  obtain ⟨C, hC⟩ := Affine.approx_parallelogram_law W
-  have hindex : (nsmulAddMonoidHom (α := W.Point) 2).range.FiniteIndex :=
-    AddSubgroup.finiteIndex_of_finite_quotient
-  let : AddGroup.FG W.Point := AddCommGroup.fg_of_descent' (h := Affine.Point.naiveHeight)
-    hindex (fun P ↦ P.naiveHeight_eq_logHeight.symm ▸ Height.logHeight_nonneg P.xRep) hC
-  let : Module.Finite ℤ W.Point := Module.Finite.iff_addGroup_fg.mpr inferInstance
-  have hT : 2 • T = 0 := by rw [two_nsmul]; exact torsion_add_self hB
-  have hT' : T ∉ (nsmulAddMonoidHom (α := W.Point) 2).range := by
-    intro hh
-    have hk := hDK hh
-    change pointClass (torsionPoint hB) = 1 at hk
-    exact hBn ((squareClass_eq_one hB).mp (pointClass_torsion hB ▸ hk))
-  have hcq := card_quot (G := W.Point) hT hT'
-    (two_torsion hB (by simpa using hDn)) (not_double_torsion hBneg)
-  change (nsmulAddMonoidHom (α := W.Point) 2).range.index = _ at hcq
-  rw [← hidx] at hcq
+  have hcq := rank_formula hp hq hpq hp2 hBneg
   have hrel : (nsmulAddMonoidHom (α := W.Point) 2).range.relIndex (descentMap hB).ker = 2 :=
     le_antisymm hrel_le hrel_ge
   rw [hrel] at hcq
-  have hpw : 2 ^ Module.finrank ℤ W.Point = Nat.card (descentMap hB).range := by omega
+  have hpw : 2 ^ Module.finrank ℤ W.Point = Nat.card (descentMap hB).range :=
+    Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) hcq.symm
   constructor
   · by_contra hlt
     have : 2 ^ Module.finrank ℤ W.Point ≤ 2 ^ 1 :=
@@ -1596,6 +1633,34 @@ public theorem finrank_point_two_mul_mul_eq_three {r : ℕ} (hr : 0 < r)
     (by ring) (by ring)
   suffices ∀ n : ℕ, 2 ≤ n → n ≤ 3 → Odd n → n = 3 from this _ hlo hhi hparity
   rintro n h2 h3 ⟨k, hk⟩
+  omega
+
+/-- **Odd-rank curves y² = x³ − 2pqx: rank one, three or five case.** Let $p \ne q$ be primes
+with $p \equiv q \equiv 1 \pmod 8$ and Legendre symbol $\left(\frac{p}{q}\right) = 1$, and let
+$E$ be the elliptic curve $y^2 = x^3 - 2pqx$ over $\mathbb{Q}$. If the rank of the group
+$E(\mathbb{Q})$ of rational points is odd, then it equals $1$, $3$ or $5$.
+
+The odd-rank hypothesis stands for the parity conjecture for $E$.
+
+Source: Renz Jimwel Mina and Jerico Bacani, *Rank of the Elliptic Curve y^2=x^3-2pqx*,
+INTEGERS 26 (2026), Article A51, Theorem 1 (iii) (`integers-2026-A51-thm-1`). -/
+public theorem finrank_point_two_mul_mul_eq_one_or_three_or_five {p q : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (E : WeierstrassCurve ℚ)
+    (hE : E = ⟨0, 0, 0, -(2 * p * q : ℚ), 0⟩)
+    (hcase : p % 8 = 1 ∧ q % 8 = 1 ∧ jacobiSym p q = 1)
+    (hparity : Odd (Module.finrank ℤ E.toProjective.Point)) :
+    Module.finrank ℤ E.toProjective.Point = 1 ∨ Module.finrank ℤ E.toProjective.Point = 3 ∨
+      Module.finrank ℤ E.toProjective.Point = 5 := by
+  subst E
+  let W := finrank_point_two_mul_mul_eq_three.Curve (-(2 * p * q : ℚ))
+  have erank := (WeierstrassCurve.Projective.Point.toAffineAddEquiv
+    W.toProjective).toIntLinearEquiv.finrank_eq
+  rw [erank] at hparity ⊢
+  -- The uniform bound only needs the two residue conditions to exclude the prime 2.
+  obtain ⟨hp8, hq8, -⟩ := hcase
+  have hle := finrank_point_two_mul_mul_eq_three.rank_le_five hp hq hpq (by omega) (by omega)
+  suffices ∀ n : ℕ, n ≤ 5 → Odd n → n = 1 ∨ n = 3 ∨ n = 5 from this _ hle hparity
+  rintro n hn ⟨k, hk⟩
   omega
 
 end
