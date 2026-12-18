@@ -8,6 +8,10 @@ The products use all rows; an empty product is $1$. The other variables stay unc
 
 - [Units of a cluster algebra with partially inverted coefficients](units-from-inverted-coefficients.md)
 - [Irreducibility of mutable cluster variables](irreducibility-of-mutable-variables.md)
+- [Units of the seed Laurent ring](seed-laurent-ring-units.md)
+- [Laurent monomial forms of factors of a mutable variable](laurent-monomial-factors.md)
+- [Mutation at another mutable position eliminates that position's exponent](mutation-eliminates-other-exponents.md)
+- [A one-variable monomial factor is a unit in the original ring](one-variable-factor-is-a-unit.md)
 
 ## Sources
 
