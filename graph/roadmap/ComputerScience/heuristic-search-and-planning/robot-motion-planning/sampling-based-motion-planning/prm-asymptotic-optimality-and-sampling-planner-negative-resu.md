@@ -6,28 +6,31 @@ optimal problems.
 
 ## Expansion
 
-A sound expansion has separate pages for:
+1. **PRM\* (Theorem 34).** The existing pages give the roadmap output and best cost. The optimality theorem at $r_n=\gamma_{\mathrm{PRM}}(\log n/n)^{1/d}$ with $\gamma_{\mathrm{PRM}}>2(1+1/d)^{1/d}(\mu(X_{\mathrm{free}})/\zeta_d)^{1/d}$ still requires positive-clearance path approximation, the chain of balls admitting collision-free roadmap connections, eventual occupancy almost surely, and bounded-variation convergence with transfer to cost. Here $\mu$ is Lebesgue measure and $\zeta_d$ is the volume of the Euclidean unit ball.
+2. **Fixed-neighbor sPRM.** The tile occupancy calculation is separate from the argument excluding convergence to optimal cost for each fixed integer $k\ge 1$ with a Poisson sample count of mean $n$ (Theorem 31). The 1-nearest incompleteness result (Theorem 17) separately requires control of the component containing the start in a robustly feasible counterexample.
+3. **Variable-radius sPRM.** The empty-ball expectation at $r(n)=\gamma n^{-1/d}$ does not give either planner result on its own. Theorem 20 requires a subcritical component argument showing failure of probabilistic completeness for some $\gamma>0$. Theorem 32 requires an obstruction to convergence in cost for every $\gamma\ge 0$, including the zero-radius case.
+4. **Standard PRM and RRT.** Nested roadmaps give a limit of the best cost, not strict suboptimality. The nonoptimality of standard PRM (Theorem 29) still requires its reduction to RRT in the obstacle-free counterexample. Theorem 33 still requires the RRT branch argument that rules out convergence to the optimum.
+5. **Original and repaired RRT\* radii.** The tree-update definition specifies the algorithm with the original $1/d$ exponent; it gives no optimality guarantee. Record the gap identified by Solovey, Janson, Schmerling, Frazzoli and Pavone in the proof of Theorem 38 without presenting the original exponent as settled. The guarantee with exponent $1/(d+1)$ is tracked on the separate [repaired-radius page](asymptotic-optimality-of-rrt-with-the-repaired-radius.md).
 
-1. **PRM\*:** with connection radius $r_n = \gamma_{\mathrm{PRM}} (\log n/n)^{1/d}$ and
-   $\gamma_{\mathrm{PRM}} > 2(1 + 1/d)^{1/d} (\mu(X_{\mathrm{free}})/\zeta_d)^{1/d}$, $\zeta_d$ the volume of the unit ball, PRM\* is
-   asymptotically optimal (Theorem 34).
-2. **$k$-nearest sPRM** is not asymptotically optimal for any fixed $k$ (Theorem 31, proved for a Poisson number of samples
-   with mean $n$); 1-nearest sPRM is not probabilistically complete (Theorem 17).
-3. **Variable-radius sPRM** with $r(n) = \gamma n^{-1/d}$ is not probabilistically complete for some $\gamma > 0$ (Theorem 20) and,
-   for every $\gamma \ge 0$, not asymptotically optimal (Theorem 32).
-4. **Standard PRM and RRT** are not asymptotically optimal (Theorems 29 and 33).
-5. **RRT\* with radius exponent $1/d$.** Karaman and Frazzoli's Theorem 38 claims asymptotic optimality of RRT\* with
-   $r_n = \gamma_{\mathrm{RRT}^*} (\log n/n)^{1/d}$; Solovey, Janson, Schmerling, Frazzoli and Pavone identified a gap in its proof,
-   and the repaired statement, with exponent $1/(d+1)$, is a separate page.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Robust feasibility, probabilistic completeness and asymptotic optimality.
-- Statement prerequisite: PRM, PRM*, RRT and RRT* as abstract algorithms over sample sequences.
+**Statement prerequisites.** Reuse the Karaman–Frazzoli asymptotic-optimality predicate and the linked goal-region and robust-optimality material. The precise robust-feasibility and probabilistic-completeness clauses still need separate coverage. For sample-sequence algorithms, reuse the PRM\* output and the radius-based RRT\* update with a supplied steering map. The standard PRM and RRT constructions, the steering rule for their concrete instantiations where applicable, and the fixed-neighbor and variable-radius sPRM variants still require precise definitions.
 
 ## Related topics
 
 - [Asymptotic optimality of RRT\* with the repaired radius (Solovey et al.)](asymptotic-optimality-of-rrt-with-the-repaired-radius.md)
+
+## Depends on
+
+- [Goal regions, robust optimality and asymptotic optimality for sampling planners](remaining-clauses-of-robust-feasibility-probabilistic-comple.md)
+- [KFAsymptotically Optimal](../../../not-yet-classified/optimality/kfasymptotically-optimal.md)
+- [Prm Star Output](../../../not-yet-classified/robust-feasibility/prm-star-output.md)
+- [Prm Star Best Cost](../../../not-yet-classified/optimality/prm-star-best-cost.md)
+- [The radius-based RRT* tree update](rrt-star-sample-sequence.md)
+
+## Proof depends on
+
+- [Best-cost convergence for nested roadmaps](nested-roadmap-cost-limit.md)
+- [Occupancy probability for a Poisson roadmap tile](poisson-tile-occupancy.md)
+- [Expected number of empty balls at the inverse-power radius](empty-balls-at-inverse-power-radius.md)
 
 ## Sources
 
