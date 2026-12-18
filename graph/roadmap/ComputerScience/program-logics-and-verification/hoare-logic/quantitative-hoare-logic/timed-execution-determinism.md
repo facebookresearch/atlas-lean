@@ -17,6 +17,5 @@ None.
 
 ## Sources
 
-- M. P. L. Haslbeck and T. Nipkow, "Hoare logics for time bounds: a study in meta theory", *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2018)*, LNCS 10805, Springer, 2018, pp. 155–171, <https://doi.org/10.1007/978-3-319-89960-2_9>, Section 2, p. 156 (deterministic IMP, final state and execution time).
-- M. P. L. Haslbeck, *Verified Quantitative Analysis of Imperative Algorithms*, doctoral dissertation, Technische Universität München, 2021, <https://mediatum.ub.tum.de/doc/1596032/1596032.pdf>, Section 2.1, p. 8, and Section 2.3, p. 17 (determinism in the proof of Lemma 9).
+- M. P. L. Haslbeck and T. Nipkow, "Hoare logics for time bounds: a study in meta theory", *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2018)*, LNCS 10805, Springer, 2018, [Nipkow's copy](https://www21.in.tum.de/~nipkow/pubs/tacas18.pdf), Section 2, p. 2 (deterministic IMP, final state and execution time).
 - M. P. L. Haslbeck and T. Nipkow, "Hoare Logics for Time Bounds", *Archive of Formal Proofs*, 2018, [release of February 6, 2026](https://isa-afp.org/release/afp-Hoare_Time-2026-02-06.tar.gz), `Big_StepT`, Sections 3.1 and 3.4 (`big_step_t`, `big_step_t_determ2`, `bigstep_det`).
