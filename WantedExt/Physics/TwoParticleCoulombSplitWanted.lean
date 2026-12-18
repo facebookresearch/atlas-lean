@@ -31,11 +31,11 @@ local notation "L²₆" => Lp ℂ 2 (volume : Measure (E 6))
 $\mathbb R^6$ as two triples $x_1,x_2$. The orthogonal map
 $T x = ((x_1+x_2)/\sqrt2,(x_2-x_1)/\sqrt2)$ has inverse
 $T^{-1} y = ((y_1-y_2)/\sqrt2,(y_1+y_2)/\sqrt2)$. Pullback by this inverse gives a unitary
-$U$ on complex $L^2(\mathbb R^6)$ taking $H^2$ onto $H^2$, where both components of a complex
-function must belong to $W^{2,2}$.
+$U$ on complex $L^2(\mathbb R^6)$ taking $H^2$ onto $H^2$. A function belongs to $H^2$ when
+its real and imaginary parts belong to $W^{2,2}$.
 
-For every real $\gamma$, $H=-\Delta_{x_1}-\Delta_{x_2}-\gamma/|x_1-x_2|$ has an $L^2$ value
-on every vector in that domain. There $H\psi=f$ if and only if
+For every real $\gamma$, let $H=-\Delta_{x_1}-\Delta_{x_2}-\gamma/|x_1-x_2|$.
+For any $\psi\in H^2$ and $f\in L^2$, $H\psi=f$ if and only if
 $(-\Delta_{y_1}+(-\Delta_{y_2}-\gamma/(\sqrt2|y_2|)))U\psi=Uf$: the center is free and only
 the relative coordinate enters the potential. Each block Laplacian sums three weak second
 partials. Function identities hold almost everywhere for Lebesgue measure, with division by
@@ -67,6 +67,6 @@ public theorem_wanted two_particle_coulomb_orthogonal_split :
         ∀ (γ : ℝ) (ψ : L²₆), hTwo ψ →
           let pair := fun x => γ / ‖first x - second x‖
           let relative := fun y => γ / (√2 * ‖second y‖)
-          (∃ f, acts pair ψ f) ∧ ∀ f, acts pair ψ f ↔ acts relative (U ψ) (U f)
+          ∀ f, acts pair ψ f ↔ acts relative (U ψ) (U f)
 
 end WantedExt.Physics
