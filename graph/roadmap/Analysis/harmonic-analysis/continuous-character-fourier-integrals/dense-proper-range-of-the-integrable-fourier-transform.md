@@ -4,12 +4,14 @@ Let $n\ge1$ and use Lebesgue measure on $\mathbb R^n$. For $f\in L^1(\mathbb R^n
 
 $$\widehat f(p)=(2\pi)^{-n/2}\int_{\mathbb R^n}e^{-ip\cdot x}f(x)\,dx.$$
 
-This is a bounded injective linear map into $C_0(\mathbb R^n;\mathbb C)$, the continuous functions vanishing at infinity with the supremum norm. Its range is dense but is not the whole space. Thus every such continuous function can be uniformly approximated by transforms of integrable functions, but not every one is itself such a transform.
+By the Riemann–Lebesgue lemma on $\mathbb R^n$ (linked below), this is a bounded injective linear map into $C_0(\mathbb R^n;\mathbb C)$, the continuous functions vanishing at infinity with the supremum norm (written $C_\infty(\mathbb R^n)$ on the linked pages). Its range is dense but is not the whole space. Thus every such continuous function can be uniformly approximated by transforms of integrable functions, but not every one is itself such a transform.
 
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the source consists of complex Lebesgue-integrable classes with the integral norm.
 - [Fourier integral at an inverse continuous character](fourier-integral.md): use the inverse Euclidean character with angular frequency and the stated scalar normalization.
+- [Riemann–Lebesgue lemma on $\mathbb R^n$](../../function-spaces/fourier-sobolev-spaces/riemann-lebesgue-on-euclidean-space.md): the same normalized transform is a bounded injective linear map from complex $L^1(\mathbb R^n)$ into the continuous functions vanishing at infinity; this page adds that its range is dense and proper.
+- [The spaces $C_\infty^k(\mathbb R^n)$](../../function-spaces/fourier-sobolev-spaces/derivatives-vanishing-at-infinity.md): at order zero, the target space $C_0(\mathbb R^n;\mathbb C)$ with the supremum norm.
 
 ## Proof depends on
 
