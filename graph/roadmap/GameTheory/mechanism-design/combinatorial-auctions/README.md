@@ -176,7 +176,7 @@
 - [Feasible allocation](allocation-2.md)
 - [Allocations are determined by their bundles](ext.md)
 - [Distinct bidders get disjoint bundles](disjoint-bundle.md)
-- [An item has at most one owner](not-mem-of-mem.md)
+- [Characterization of disjoint finite sets by non-membership](not-mem-of-mem.md)
 - [The empty allocation](empty.md)
 - [Removing a bidder's bundle](clear.md)
 - [Removing a bidder keeps the others' bundles](clear-bundle-of-ne.md)
