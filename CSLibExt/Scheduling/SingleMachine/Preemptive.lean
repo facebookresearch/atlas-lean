@@ -469,7 +469,7 @@ private noncomputable def srpt_opt_completedCount {J : Type u} [Fintype J]
     [DecidableEq J] (jobs : J → Job) (sched : Nat → Option J) (t : Nat) : Nat :=
   (Finset.univ.filter (fun j => completionTime jobs sched j ≤ t)).card
 
-private theorem srpt_cnt_gap_agree {J : Type u} [LinearOrder J]
+private theorem srpt_cnt_gap_agree {J : Type u}
     [DecidableEq J] (jobs : J → Job) (s1 s2 : Nat → Option J) (j : J)
     (t : Nat) (h : ∀ s, s < t → s1 s = s2 s) :
     servedBefore s1 j t = servedBefore s2 j t ∧
@@ -1336,12 +1336,11 @@ private theorem srpt_swap_gap_completes {J : Type u} [Fintype J]
     [LinearOrder J] [DecidableEq J] (jobs : J → Job)
     (sched : Nat → Option J) (hvalid : ValidSchedule jobs sched)
     (hcomp : ∀ j, Completes jobs sched j) (t s : Nat) (hs : s < t)
-    (_hag : ∀ r, r < s → sched r = srptSchedule jobs r)
     (hne : sched s ≠ srptSchedule jobs s)
     (hserv : ∀ j, servedBefore sched j s =
       servedBefore (srptSchedule jobs) j s)
     (a b : J) (q : Nat) (ha : srptSchedule jobs s = some a)
-    (_hqa : sched q = some a) (hsq : s < q)
+    (hsq : s < q)
     (hmin : ∀ r, r < q → s < r → sched r ≠ some a) :
     ∀ j, Completes jobs (srpt_swap_sched jobs sched t s a b q) j := by
   intro j
@@ -1483,7 +1482,6 @@ private theorem srpt_swap_gap_count {J : Type u} [Fintype J]
     [LinearOrder J] [DecidableEq J] (jobs : J → Job)
     (sched : Nat → Option J) (hvalid : ValidSchedule jobs sched)
     (hcomp : ∀ j, Completes jobs sched j) (t s : Nat) (hs : s < t)
-    (hag : ∀ r, r < s → sched r = srptSchedule jobs r)
     (hne : sched s ≠ srptSchedule jobs s)
     (hserv : ∀ j, servedBefore sched j s =
       servedBefore (srptSchedule jobs) j s)
@@ -1496,8 +1494,8 @@ private theorem srpt_swap_gap_count {J : Type u} [Fintype J]
         (srpt_swap_sched jobs sched t s a b q) t := by
   have hcompW : ∀ j, Completes jobs
       (srpt_swap_sched jobs sched t s a b q) j :=
-    srpt_swap_gap_completes jobs sched hvalid hcomp t s hs hag hne hserv
-      a b q ha hqa hsq hmin
+    srpt_swap_gap_completes jobs sched hvalid hcomp t s hs hne hserv
+      a b q ha hsq hmin
   have hiffS : ∀ j, completionTime jobs sched j ≤ t ↔
       (jobs j).processing ≤ servedBefore sched j t :=
     fun j => srpt_scount_attain jobs sched j t (hcomp j)
@@ -2346,8 +2344,8 @@ private theorem srpt_cnt_gap_swap {J : Type u} [Fintype J] [LinearOrder J]
         ?_, ?_, ?_, ?_⟩
       · exact srpt_swap_valid jobs sched hvalid t s hs a a (Nat.find hex')
           hq1 hq2 hmem.1 hmem.1
-      · exact srpt_swap_gap_completes jobs sched hvalid hcomp t s hs hag
-          hne hserv a a (Nat.find hex') ha.symm hq2 hq1 hq3
+      · exact srpt_swap_gap_completes jobs sched hvalid hcomp t s hs
+          hne hserv a a (Nat.find hex') ha.symm hq1 hq3
       · intro u hu
         simp only [srpt_swap_sched]
         have hE : ¬ (sched s = some a ∧ t ≤ Nat.find hex' ∧
@@ -2365,18 +2363,18 @@ private theorem srpt_cnt_gap_swap {J : Type u} [Fintype J] [LinearOrder J]
           rw [ite_eq_right huq]
           have hus' : u < s := by omega
           exact hag u hus'
-      · exact srpt_swap_gap_count jobs sched hvalid hcomp t s hs hag hne
+      · exact srpt_swap_gap_count jobs sched hvalid hcomp t s hs hne
           hserv a a (Nat.find hex') ha.symm hq2 hq1 hq3 (Or.inr hsched)
     · obtain ⟨b', hb'⟩ := Option.ne_none_iff_exists.mp hsched
       refine ⟨srpt_swap_sched jobs sched t s a b' (Nat.find hex'),
         ?_, ?_, ?_, ?_⟩
       · exact srpt_swap_valid jobs sched hvalid t s hs a b' (Nat.find hex')
           hq1 hq2 hmem.1 (hvalid s b' hb'.symm)
-      · exact srpt_swap_gap_completes jobs sched hvalid hcomp t s hs hag
-          hne hserv a b' (Nat.find hex') ha.symm hq2 hq1 hq3
+      · exact srpt_swap_gap_completes jobs sched hvalid hcomp t s hs
+          hne hserv a b' (Nat.find hex') ha.symm hq1 hq3
       · exact srpt_swap_agree jobs sched t s hs a b' (Nat.find hex') ha.symm hb'.symm
           hq2 hq1 hsunfin hag
-      · exact srpt_swap_gap_count jobs sched hvalid hcomp t s hs hag hne
+      · exact srpt_swap_gap_count jobs sched hvalid hcomp t s hs hne
           hserv a b' (Nat.find hex') ha.symm hq2 hq1 hq3 (Or.inl hb'.symm)
 
 private theorem srpt_iter_gap_agree_count {J : Type u} [Fintype J]
@@ -2557,7 +2555,7 @@ private theorem srpt_fsum_release_le {J : Type u} [DecidableEq J]
   omega
 
 private theorem srpt_flow_gap_flow_of_sum {J : Type u} [Fintype J]
-    [LinearOrder J] [DecidableEq J] (jobs : J → Job)
+    [DecidableEq J] (jobs : J → Job)
     (s1 s2 : Nat → Option J)
     (hv1 : ValidSchedule jobs s1) (hc1 : ∀ j, Completes jobs s1 j)
     (hv2 : ValidSchedule jobs s2) (hc2 : ∀ j, Completes jobs s2 j)
