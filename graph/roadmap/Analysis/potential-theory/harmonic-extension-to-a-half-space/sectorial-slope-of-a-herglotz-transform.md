@@ -12,7 +12,8 @@ No finite total mass is required for this slope. If in addition $\int |t|\,d\mu(
 
 ## Depends on
 
-- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): the function is holomorphic in the open upper half-plane and takes values in the closed upper half-plane; real constants are included.
+- [Real-line representing data of a Herglotz–Nevanlinna function](../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md): the representation $(a,b,\mu)$ in the display.
+- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): the represented function is holomorphic in the open upper half-plane; the display also allows real constants ($b=0$, $\mu=0$).
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the measure on the real axis need only have finite weighted mass.
 
 ## Proof depends on
@@ -22,4 +23,4 @@ No finite total mass is required for this slope. If in addition $\int |t|\,d\mu(
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4. The slope and intercept limits are posed as an exercise in Problem 3.24, printed p. 128. See Theorem 3.20, (3.94)–(3.96), p. 121, for the representation and reflection, and Problem 3.23, (3.114)–(3.115), p. 127, for the weighted kernel estimate.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4. The slope and intercept limits are posed as an exercise in Problem 3.24, printed p. 128. See Theorem 3.20, (3.94)–(3.96), p. 121, for the representation and reflection, Corollary 3.21, (3.99), p. 122, for the intercept $\widetilde a$, and Problem 3.23, (3.114)–(3.115), p. 127, for the weighted kernel estimate.
