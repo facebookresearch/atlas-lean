@@ -133,7 +133,13 @@ private lemma integral_sum_indicator_one [IsFiniteMeasure μ] {κ : Type*} [Fint
     (fun k _ => (integrable_const (1 : ℝ)).indicator (hB k))]
   exact Finset.sum_congr rfl (fun k _ => integral_indicator_one (hB k))
 
-private lemma integral_count [IsProbabilityMeasure μ] (A : ι → Set Ω)
+/-- **First moment of a finite event count.** The integral of the number of occurring events
+is the sum of their probabilities; independence is not needed.
+
+Source: linearity of expectation, as in A. Frieze and M. Karoński, *Introduction to Random
+Graphs*, authors’ PDF of 8 December 2026,
+[§2.1, proof of Theorem 2.3, p. 29](https://www.math.cmu.edu/~af1p/Book.pdf#page=39). -/
+lemma integral_count [IsProbabilityMeasure μ] (A : ι → Set Ω)
     (hA : ∀ i, MeasurableSet (A i)) :
     ∫ ω, count A ω ∂μ = expectedCount μ A := by
   simpa only [count, expectedCount] using integral_sum_indicator_one (μ := μ) A hA
@@ -146,7 +152,14 @@ private lemma count_sq (A : ι → Set Ω) :
   have h := congrFun (Set.inter_indicator_one (s := A i) (t := A j) (M₀ := ℝ)) ω
   simpa [Pi.one_def] using h.symm
 
-private lemma integral_count_sq [IsFiniteMeasure μ] (A : ι → Set Ω)
+/-- **Second raw moment of a finite event count.** Integrating its square gives the sum
+of all ordered pairwise intersection measures, including the diagonal. The measure need
+only be finite.
+
+Source: expand the square of a sum of indicators and use linearity, as in Frieze and
+Karoński, [§2.1, proof of Theorem 2.3, pp. 29–30](https://www.math.cmu.edu/~af1p/Book.pdf#page=39);
+the finite-measure identity here is algebraic. -/
+lemma integral_count_sq [IsFiniteMeasure μ] (A : ι → Set Ω)
     (hA : ∀ i, MeasurableSet (A i)) :
     μ[(count A) ^ 2] = ∑ i, ∑ j, μ.real (A i ∩ A j) := by
   rw [count_sq]
