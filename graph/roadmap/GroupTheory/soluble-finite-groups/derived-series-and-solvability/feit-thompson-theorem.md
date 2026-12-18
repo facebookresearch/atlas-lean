@@ -14,16 +14,16 @@ This node is still to be broken down. The published proof occupies a full journa
 
 ## Proof depends on
 
-None.
+
+- [Character vanishing when a centralizer meets a normal subgroup trivially](character-vanishing-via-centralizers.md)
+- [Multiplicity-free character induction from a normal Hall subgroup](hall-kernel-character-induction.md)
 
 ## Expansion
 
-A good expansion has pages for the following steps, each cited at a pinned edition of a source that proves it, after checking it:
-
-- a minimal counterexample is a nonabelian simple group of odd order all of whose proper subgroups are solvable, and the theorem is reduced to showing that no such group exists;
-- the local analysis of such a group: the structure of its maximal subgroups, the uniqueness theorem and Thompson's transitivity theorem, ending with a description of the maximal subgroups as Frobenius-type groups of a few kinds;
-- the character theory: coherence of exceptional characters for these maximal subgroups, through Dade's isometry and the theory of Frobenius groups, leading to a numerical contradiction;
-- the proof dependencies of each step, among them Sylow conjugacy, Frattini's argument, Burnside's normal $p$-complement theorem, the Schur–Zassenhaus theorem and the orthogonality of irreducible characters, linked from the pages that state them once the steps are written.
+- Reduce the theorem to excluding a nonabelian finite simple group of odd order whose proper subgroups are all solvable. In particular, justify these properties for a counterexample of least order.
+- Develop the local analysis: establish the structure of maximal subgroups, the uniqueness theorem, and Thompson's transitivity theorem, and derive the classification of maximal subgroups into their Frobenius types.
+- Use [character vanishing](character-vanishing-via-centralizers.md) and [Hall-subgroup character induction](hall-kernel-character-induction.md) as supporting lemmas. The remaining character-theoretic steps are to develop the needed Frobenius-group theory and Dade's isometry, establish coherence of the exceptional characters of the relevant maximal subgroups, and derive the numerical contradiction.
+- Record and link the prerequisites where they enter the individual proofs. These include Sylow conjugacy, Frattini's argument, Burnside's normal $p$-complement theorem, Schur–Zassenhaus (including the complement step in Lemma 4.5), and orthogonality of irreducible characters (including column orthogonality in Lemma 4.3).
 
 ## Sources
 
