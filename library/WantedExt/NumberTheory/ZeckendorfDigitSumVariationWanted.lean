@@ -111,26 +111,6 @@ public theorem_wanted zeckendorf_variation_density_one (d : ℤ) :
         (if 2 ≤ d then 0 else if d = 1 then 1 / Real.goldenRatio ^ 2
           else 1 / Real.goldenRatio ^ (2 - 2 * d))
 
-/-- **Zeckendorf variation densities exist, with finite moments and mean zero.** For
-$n \in \mathbb{N}$ let $s(n)$ be the number of terms in the Zeckendorf representation of $n$. For
-every $r \in \mathbb{N}$ there is a function $\mu : \mathbb{Z} \to \mathbb{R}$ such that for every
-$d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + r) - s(n) = d\}$ has natural density
-$\mu(d)$, the series $\sum_{d \in \mathbb{Z}} |d|^k \mu(d)$ converges absolutely for every
-$k \in \mathbb{N}$, and $\sum_{d \in \mathbb{Z}} d \, \mu(d) = 0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Corollary 24 (`jis-2024-24.3.2-cor-24`), with the remark after it for
-`r = 0`. -/
-public theorem_wanted zeckendorf_variation_density_exists_moments (r : ℕ) :
-    ∃ μ : ℤ → ℝ,
-      (∀ d : ℤ, Set.HasDensity
-        {n : ℕ | ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}
-        (μ d)) ∧
-      (∀ k : ℕ, Summable fun d : ℤ => |(d : ℝ)| ^ k * μ d) ∧
-      ∑' d : ℤ, (d : ℝ) * μ d = 0
-
-
 /-! ### The Zeckendorf-adic odometer -/
 
 /-- **Zeckendorf digit sequence of zero.** The Zeckendorf digit sequence of $0$ is the zero
@@ -328,7 +308,6 @@ public theorem_wanted zeckAdicVariation_ergodic_average (μ : Measure (ℕ → B
     Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
         f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
       Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
 
 /-! ### Rokhlin towers and new-information zones -/
 
