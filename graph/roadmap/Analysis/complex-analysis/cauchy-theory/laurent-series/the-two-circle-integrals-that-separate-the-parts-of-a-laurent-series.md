@@ -15,6 +15,7 @@ Thus $f(z)=I_{s_2}(z)-I_{s_1}(z)$. The constant coefficient belongs to the outer
 - [Cauchy-type integral of a continuous density](../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md): use the restriction of $f$ to each circle as the density and divide by $2\pi i$.
 - [Is Piecewise C1 circle Path](../winding-numbers-of-closed-piecewise-c1-paths/is-piecewise-c1-circle-path.md): both circles have their positive orientation; subtracting the inner integral reverses its contribution.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): radii and the distance from the center use the usual complex modulus.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy on the open annulus means a complex derivative at each of its points.
 
 ## Proof depends on
 
