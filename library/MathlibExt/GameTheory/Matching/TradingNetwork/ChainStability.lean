@@ -1130,16 +1130,14 @@ $F(n_{\max}) \cap X_i$ to $A \cap X_i$ and $A \cap X_i$ to $F(n_{\min}) \cap X_i
 Here agent $i$ weakly prefers $S$ to $S'$ when $S$ comes no later than $S'$ in its list of the
 subsets of $X_i$.
 
-Source's version: Ostrovsky's contracts also carry a serial number and a price, and his chain
-blocks are conditions on the first contract, the last contract and each pair of consecutive
-contracts of the chain.
-
 Source claims: The fixed point in 3 is unique (Ostrovsky 2008, Lemma 1, p. 906).
 
 Source: [M. Ostrovsky, *Stability in supply chain networks* (Section I.B, chain stability, p. 903;
-Section II, pre-networks, the maps $T$ and $F$, Lemmas 1 and 2 and Theorem 1, pp. 905–907;
+Section II, pre-networks, Lemmas 1 and 2 and Theorem 1, pp. 905–907;
 Section III, Lemma 3 and Theorem 2, p. 909; Appendix A, the proofs of Lemmas 1–3 and Theorem 2,
-pp. 916–918)][ostrovsky2008supply]. -/
+pp. 916–918)][ostrovsky2008supply], stated there for contracts that also carry a serial number and
+a price, with chain blocks given by conditions on the first contract, the last contract and each
+pair of consecutive contracts of the chain. -/
 theorem chainStable_fixedPoints (N : AcyclicTradingNetwork I X) :
     Monotone N.step ∧
     (∀ S : Set (Offers X), (∀ p ∈ S, N.step p = p) →
