@@ -19,8 +19,9 @@ in consecutive machine words: a five-word header (presence, minimum, maximum, sp
 span), then, for depth `d + 1`, the summary record and the $u_d$ cluster records of depth `d`,
 one after another, all allocated whether empty or not. This file defines the word offsets of
 this layout and proves that every child record lies inside its parent, after the header, that
-distinct children do not overlap, and that a depth-`d` record occupies between $u_d$ and
-$8 u_d$ words, so $\Theta(u)$ words over a universe of size $u$.
+distinct children do not overlap, that the header fields of a record and of all records nested
+in it fill the record's words exactly once each, and that a depth-`d` record occupies between
+$u_d$ and $8 u_d$ words, so $\Theta(u)$ words over a universe of size $u$.
 
 The layout is index arithmetic only: it does not refer to the tree type of
 `RecursiveVanEmdeBoas`, only to its universe sizes.
@@ -87,6 +88,25 @@ def childOffset (d : ℕ) : Option (Fin (universeSize d)) → ℕ
   | none => headerWords
   | some i => headerWords + (i.val + 1) * span d
 
+/-- **Word positions below a record.** A position below a record of depth `d` is either one of
+the record's own header fields (`header f`), or, for a record of depth `d + 1`, a child (the
+summary `none` or cluster `some i`) together with a position below that child, a record of
+depth `d` (`child c p`). Following children down to a header field, the positions below a
+record are the header fields of the record itself and of every record nested in it, in the
+fully allocated tree. -/
+inductive Position : ℕ → Type where
+  /-- A header field of the record itself. -/
+  | header {d : ℕ} (f : HeaderField) : Position d
+  /-- A position below the child `c` of a record of depth `d + 1`. -/
+  | child {d : ℕ} (c : Option (Fin (universeSize d))) (p : Position d) : Position (d + 1)
+
+/-- **Word address of a position.** The address is relative to the first word of the record:
+a header field sits at its offset, and a position below a child sits at the child's offset plus
+its address relative to the first word of the child. -/
+def Position.address : {d : ℕ} → Position d → ℕ
+  | _, .header f => f.offset
+  | _, .child (d := d) c p => childOffset d c + p.address
+
 /-- **Contiguous layout of a fully allocated van Emde Boas tree.** Lay out a record of depth `d`,
 over a universe of size $u_d = 2^{2^d}$, as a five-word header (presence, minimum, maximum, split
 size, child span) followed, for a record of depth `d + 1`, by the summary record and the $u_d$
@@ -103,11 +123,16 @@ depth `d`:
 * any two distinct children of a record of depth `d + 1` occupy disjoint word ranges;
 * a record of depth `d` occupies $\mathrm{span}(d)$ words with
   $u_d \le \mathrm{span}(d) \le 8\,u_d$, so the whole fully allocated tree over a universe of
-  size $u$ fills $\Theta(u)$ contiguous words.
+  size $u$ fills $\Theta(u)$ contiguous words;
+* the header fields of the record and of all records nested in it fill the record's words
+  exactly: the address of every position below a record of depth `d` (a header field of the
+  record itself, or a header field reached through a chain of children, with the address
+  adding up the child offsets on the way) is below $\mathrm{span}(d)$, and every word
+  $n < \mathrm{span}(d)$ is the address of exactly one such position.
 
 The depth-zero case is included: a depth-zero record is its header alone, $\mathrm{span}(0) = 5$,
 between $u_0 = 2$ and $8 u_0 = 16$. The five header fields and the order of the children are
-this layout's conventions, and the bounds are derived here.
+this layout's conventions, and the bounds and the exact covering are derived here.
 
 Source: [E. D. Demaine, *Lecture 4: Divide and Conquer: van Emde Boas Trees*
 (p. 3: a summary and $\sqrt u$ clusters, each a structure of size $\sqrt u$; p. 4: the cached
@@ -125,7 +150,9 @@ theorem contiguous_layout (d : ℕ) :
     (∀ c c' : Option (Fin (universeSize d)), c ≠ c' →
       childOffset d c + span d ≤ childOffset d c' ∨
         childOffset d c' + span d ≤ childOffset d c) ∧
-    universeSize d ≤ span d ∧ span d ≤ 8 * universeSize d := by
+    universeSize d ≤ span d ∧ span d ≤ 8 * universeSize d ∧
+    (∀ p : Position d, p.address < span d) ∧
+    (∀ n, n < span d → ∃! p : Position d, p.address = n) := by
   have two_le : ∀ e, 2 ≤ universeSize e := by
     intro e
     induction e with
@@ -152,50 +179,155 @@ theorem contiguous_layout (d : ℕ) :
       have := Nat.mul_le_mul_left (1 + universeSize e) ih
       simp only [headerWords]
       nlinarith
-  refine ⟨?_, ?_, ?_, ?_, lower d, by have := upper d; omega⟩
-  · intro f
+  have hdr : ∀ f : HeaderField, f.offset < headerWords := by
+    intro f
     cases f <;> decide
-  · intro f g h
+  have hdrInj : Function.Injective HeaderField.offset := by
+    intro f g h
     cases f <;> cases g <;> first | rfl | (simp [HeaderField.offset] at h)
-  · intro c
+  have hdrOnto : ∀ n, n < headerWords → ∃ f : HeaderField, f.offset = n := by
+    intro n hn
+    rcases n with _ | _ | _ | _ | _ | n
+    · exact ⟨.present, rfl⟩
+    · exact ⟨.minimum, rfl⟩
+    · exact ⟨.maximum, rfl⟩
+    · exact ⟨.splitSize, rfl⟩
+    · exact ⟨.childSpan, rfl⟩
+    · simp only [headerWords] at hn
+      omega
+  have five_le : ∀ e, headerWords ≤ span e := by
+    intro e
+    cases e with
+    | zero => exact le_rfl
+    | succ e => exact Nat.le_add_right _ _
+  have inside : ∀ e (c : Option (Fin (universeSize e))),
+      headerWords ≤ childOffset e c ∧ childOffset e c + span e ≤ span (e + 1) := by
+    intro e c
     cases c with
     | none =>
       refine ⟨le_rfl, ?_⟩
-      change headerWords + span d ≤ headerWords + (1 + universeSize d) * span d
-      have := two_le d
+      change headerWords + span e ≤ headerWords + (1 + universeSize e) * span e
+      have := two_le e
       nlinarith
     | some i =>
       refine ⟨Nat.le_add_right _ _, ?_⟩
-      change headerWords + (i.val + 1) * span d + span d ≤
-        headerWords + (1 + universeSize d) * span d
-      have hi : i.val + 2 ≤ 1 + universeSize d := by have := i.isLt; omega
-      have := Nat.mul_le_mul_right (span d) hi
+      change headerWords + (i.val + 1) * span e + span e ≤
+        headerWords + (1 + universeSize e) * span e
+      have hi : i.val + 2 ≤ 1 + universeSize e := by have := i.isLt; omega
+      have := Nat.mul_le_mul_right (span e) hi
       nlinarith
-  · intro c c' hne
+  have disjoint : ∀ e (c c' : Option (Fin (universeSize e))), c ≠ c' →
+      childOffset e c + span e ≤ childOffset e c' ∨
+        childOffset e c' + span e ≤ childOffset e c := by
+    intro e c c' hne
     cases c with
     | none =>
       cases c' with
       | none => exact absurd rfl hne
       | some j =>
         left
-        change headerWords + span d ≤ headerWords + (j.val + 1) * span d
+        change headerWords + span e ≤ headerWords + (j.val + 1) * span e
         nlinarith
     | some i =>
       cases c' with
       | none =>
         right
-        change headerWords + span d ≤ headerWords + (i.val + 1) * span d
+        change headerWords + span e ≤ headerWords + (i.val + 1) * span e
         nlinarith
       | some j =>
         have hij : i.val ≠ j.val := fun h => hne (congrArg some (Fin.ext h))
-        change headerWords + (i.val + 1) * span d + span d ≤ headerWords + (j.val + 1) * span d ∨
-          headerWords + (j.val + 1) * span d + span d ≤ headerWords + (i.val + 1) * span d
+        change headerWords + (i.val + 1) * span e + span e ≤ headerWords + (j.val + 1) * span e ∨
+          headerWords + (j.val + 1) * span e + span e ≤ headerWords + (i.val + 1) * span e
         rcases Nat.lt_or_gt_of_ne hij with h | h
         · left
-          have := Nat.mul_le_mul_right (span d) (show i.val + 2 ≤ j.val + 1 by omega)
+          have := Nat.mul_le_mul_right (span e) (show i.val + 2 ≤ j.val + 1 by omega)
           nlinarith
         · right
-          have := Nat.mul_le_mul_right (span d) (show j.val + 2 ≤ i.val + 1 by omega)
+          have := Nat.mul_le_mul_right (span e) (show j.val + 2 ≤ i.val + 1 by omega)
           nlinarith
+  have layout : ∀ e, (∀ p : Position e, p.address < span e) ∧
+      (∀ p q : Position e, p.address = q.address → p = q) ∧
+      (∀ n, n < span e → ∃ p : Position e, p.address = n) := by
+    intro e
+    induction e with
+    | zero =>
+      refine ⟨?_, ?_, ?_⟩
+      · intro p
+        cases p with
+        | header f => exact hdr f
+      · intro p q h
+        cases p with
+        | header f =>
+          cases q with
+          | header g => exact congrArg _ (hdrInj h)
+      · intro n hn
+        obtain ⟨f, hf⟩ := hdrOnto n hn
+        exact ⟨.header f, hf⟩
+    | succ e ih =>
+      obtain ⟨ihlt, ihinj, ihonto⟩ := ih
+      refine ⟨?_, ?_, ?_⟩
+      · intro p
+        cases p with
+        | header f => exact lt_of_lt_of_le (hdr f) (five_le _)
+        | child c p =>
+          simp only [Position.address]
+          have := ihlt p
+          have := (inside e c).2
+          omega
+      · intro p q h
+        cases p with
+        | header f =>
+          cases q with
+          | header g => exact congrArg _ (hdrInj h)
+          | child c q =>
+            simp only [Position.address] at h
+            have := hdr f
+            have := (inside e c).1
+            omega
+        | child c p =>
+          cases q with
+          | header g =>
+            simp only [Position.address] at h
+            have := hdr g
+            have := (inside e c).1
+            omega
+          | child c' q =>
+            simp only [Position.address] at h
+            by_cases hc : c = c'
+            · subst hc
+              have hpq := ihinj p q (by omega)
+              subst hpq
+              rfl
+            · exfalso
+              have := ihlt p
+              have := ihlt q
+              rcases disjoint e c c' hc with h' | h' <;> omega
+      · intro n hn
+        by_cases h5 : n < headerWords
+        · obtain ⟨f, hf⟩ := hdrOnto n h5
+          exact ⟨.header f, hf⟩
+        · have hs : 0 < span e := lt_of_lt_of_le (by decide) (five_le e)
+          obtain ⟨m, rfl⟩ : ∃ m, n = headerWords + m := ⟨n - headerWords, by omega⟩
+          have hmlt : m < (1 + universeSize e) * span e := by
+            have : headerWords + m < headerWords + (1 + universeSize e) * span e := hn
+            omega
+          have hj : m / span e < 1 + universeSize e := (Nat.div_lt_iff_lt_mul hs).2 hmlt
+          obtain ⟨p, hp⟩ := ihonto (m % span e) (Nat.mod_lt _ hs)
+          have hdm := Nat.div_add_mod m (span e)
+          generalize m / span e = q at hj hdm
+          by_cases hq0 : q = 0
+          · refine ⟨.child none p, ?_⟩
+            simp only [Position.address, childOffset]
+            rw [hq0, Nat.mul_zero, Nat.zero_add] at hdm
+            omega
+          · refine ⟨.child (some ⟨q - 1, by omega⟩) p, ?_⟩
+            simp only [Position.address, childOffset]
+            rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hq0), Nat.mul_comm, hp,
+              Nat.add_assoc, hdm]
+  refine ⟨hdr, hdrInj, inside d, disjoint d, lower d, by have := upper d; omega,
+    (layout d).1, ?_⟩
+  intro n hn
+  obtain ⟨p, hp⟩ := (layout d).2.2 n hn
+  exact ⟨p, hp, fun q hq => (layout d).2.1 q p (hq.trans hp.symm)⟩
 
 end Cslib.Algorithms.Lean.RecursiveVanEmdeBoas.Layout

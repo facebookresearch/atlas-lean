@@ -42,14 +42,37 @@ example : childOffset 0 (some 0) = 10 ∧ childOffset 0 (some 1) = 15 := by deci
 /-- The last cluster of a depth-two record ends exactly at the end of its parent. -/
 example : childOffset 1 (some 3) + span 1 = span 2 := by decide
 
-/-- The summary and the first cluster of a depth-two record are adjacent and disjoint. -/
-example : childOffset 1 none + span 1 ≤ childOffset 1 (some 0) :=
-  ((contiguous_layout 1).2.2.2.1 none (some 0) (by simp)).elim id
-    (fun h => absurd h (by decide))
+/-- The summary and the first cluster of a depth-two record are adjacent: the summary ends
+exactly where the first cluster starts. -/
+example : childOffset 1 none + span 1 = childOffset 1 (some 0) := by decide
+
+/-- Two consecutive clusters of a depth-two record are adjacent. -/
+example : childOffset 1 (some 1) + span 1 = childOffset 1 (some 2) := by decide
+
+/-- Nested boundary, first word: the presence flag of the summary of the summary of a depth-two
+record sits at word $10$, right after the two headers above it. -/
+example : (Position.child (d := 1) none (Position.child (d := 0) none
+    (Position.header .present))).address = 10 := by decide
+
+/-- Nested boundary, last word: the child span field of the last cluster of the last cluster of
+a depth-two record sits at the last word of the record, $\mathrm{span}(2) - 1 = 104$. -/
+example : (Position.child (d := 1) (some 3) (Position.child (d := 0) (some 1)
+    (Position.header .childSpan))).address = span 2 - 1 := by decide
+
+/-- Nested boundary, inside a nested record: the last word of the summary of a depth-two record
+is the child span field of the summary's last cluster, and the next word is the presence flag of
+the first cluster. -/
+example : (Position.child (d := 1) none (Position.child (d := 0) (some 1)
+      (Position.header .childSpan))).address + 1 =
+    (Position.child (d := 1) (some 0) (Position.header .present)).address := by decide
+
+/-- Every word of a depth-one record is the address of exactly one position. -/
+example : ∀ n, n < span 1 → ∃! p : Position 1, p.address = n :=
+  (contiguous_layout 1).2.2.2.2.2.2.2
 
 /-- The layout theorem at an arbitrary depth gives the $\Theta(u)$ bound. -/
 example (d : ℕ) : universeSize d ≤ span d ∧ span d ≤ 8 * universeSize d :=
-  (contiguous_layout d).2.2.2.2
+  ⟨(contiguous_layout d).2.2.2.2.1, (contiguous_layout d).2.2.2.2.2.1⟩
 
 /--
 info: 'Cslib.Algorithms.Lean.RecursiveVanEmdeBoas.Layout.contiguous_layout' depends on axioms: [propext,
