@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.InformationTheory.BoundaryCorrectedBoxDensityRisk
+import MathlibExt.Probability.Statistics.Nonparametric.BoundaryCorrectedBoxDensityRisk
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.MeasureTheory.Integral.Bochner.Set

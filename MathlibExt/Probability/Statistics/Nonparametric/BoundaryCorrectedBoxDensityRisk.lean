@@ -96,21 +96,26 @@ private lemma hit_moments {n : ℕ} (hn : 0 < n) (μ : Measure ℝ)
   rw [e, vy, my, add_comm]
 
 open Classical in
-/-- **A boundary-corrected box estimator has integrated squared risk of order `n⁻²ᐟ³`.**
+/-- **Finite-sample risk of a boundary-corrected box density estimator.**
 
-For independent observations with density $f$ on $[0,1]$, divide the empirical
-mass of $W_x=[x-h,x+h]\cap[0,1]$ by its actual length $w_x$. Writing
-$p_x=\int_{W_x}f$, its mean is $p_x/w_x$ and its variance is
-$p_x(1-p_x)/(nw_x^2)$. If $f$ is bounded by $B$ and $L$-Lipschitz on the
-interval, its mean integrated squared error is at most $(Lh)^2+B/(nh)$ for
-$0<h\le1$. Only the restriction of the continuous extension $f$ is sampled.
+Let $n \ge 1$ and $0 < h \le 1$. Let $f$ be a continuous function with $\int_0^1 f = 1$ such
+that, on $[0,1]$, $0 \le f \le B$ and $|f(x) - f(y)| \le L|x - y|$ for some $L \ge 0$. Take $n$
+independent observations with density $f$ on $[0,1]$ (only the restriction of $f$ to $[0,1]$
+is sampled). For $x \in [0,1]$, let $W_x = [\max(0, x-h), \min(1, x+h)]$, let $w_x$ be its
+length, $p_x = \int_{W_x} f$, and let the estimate at $x$ be the fraction of observations in
+$W_x$ divided by $w_x$. Then for every $x \in [0,1]$ the estimate has mean $p_x/w_x$, and its
+mean squared error at $x$ is exactly the squared bias plus the variance,
+$(p_x/w_x - f(x))^2 + p_x(1-p_x)/(n w_x^2)$. Moreover, the expected value of the integral over
+$[0,1]$ of the squared error is at most $(Lh)^2 + B/(nh)$. This is an upper bound for the given
+$h$; it is not by itself a rate in $n$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024, §32.4, Remark 32.7, p. 624, following
 Theorem 32.17, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>.
 The remark identifies the box kernel and bandwidth $n^{-1/3}$ for Lipschitz
-density estimation. The boundary normalization and finite risk calculation are
-derived here; no minimax lower bound is asserted. -/
+density estimation; substituting $h = n^{-1/3}$ in the bound above gives the upper
+bound $(L^2 + B)n^{-2/3}$, which is not part of this theorem. The boundary normalization
+and finite risk calculation are derived here; no matching lower bound is asserted. -/
 theorem boundary_corrected_box_density_risk (n : ℕ) (hn : 0 < n)
     (f : ℝ → ℝ) (hf : Continuous f) {B L h : ℝ} (hL : 0 ≤ L)
     (hh : 0 < h) (hh₁ : h ≤ 1)
