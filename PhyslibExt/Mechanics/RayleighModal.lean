@@ -152,45 +152,28 @@ private lemma deriv_unit_mulVec {n : Type*} [Fintype n] [DecidableEq n]
     (U : (Matrix n n ℝ)ˣ) (g : ℝ → n → ℝ) (t : ℝ) :
     deriv (fun s => (U : Matrix n n ℝ) *ᵥ g s) t
       = (U : Matrix n n ℝ) *ᵥ deriv g t := by
-  set L : (n → ℝ) →L[ℝ] (n → ℝ) :=
-    LinearMap.toContinuousLinearMap (Matrix.mulVecLin (U : Matrix n n ℝ)) with hLdef
-  have hL : ∀ v, L v = (U : Matrix n n ℝ) *ᵥ v := fun v => by
-    rw [hLdef, LinearMap.coe_toContinuousLinearMap', Matrix.coe_mulVecLin]
-  by_cases hg : DifferentiableAt ℝ g t
-  · have h1 : HasFDerivAt g (fderiv ℝ g t) t := hg.hasFDerivAt
-    have h2 : HasFDerivAt (fun v => (U : Matrix n n ℝ) *ᵥ v) L (g t) :=
-      HasFDerivAt.congr_of_eventuallyEq L.hasFDerivAt
-        (Filter.Eventually.of_forall fun v => (hL v).symm)
-    have h3 := HasFDerivAt.comp t h2 h1
-    have h1d : (fderiv ℝ g t) 1 = deriv g t := h1.hasDerivAt.deriv.symm
-    calc deriv (fun s => (U : Matrix n n ℝ) *ᵥ g s) t
-        = (L.comp (fderiv ℝ g t)) 1 := h3.hasDerivAt.deriv
-      _ = L ((fderiv ℝ g t) 1) := rfl
-      _ = L (deriv g t) := by rw [h1d]
-      _ = (U : Matrix n n ℝ) *ᵥ deriv g t := hL _
-  · have hnc : ¬ DifferentiableAt ℝ (fun s => (U : Matrix n n ℝ) *ᵥ g s) t := by
-      intro hd
-      apply hg
-      set L' : (n → ℝ) →L[ℝ] (n → ℝ) := LinearMap.toContinuousLinearMap
-        (Matrix.mulVecLin ((U⁻¹ : (Matrix n n ℝ)ˣ) : Matrix n n ℝ)) with hL'def
-      have hL' : ∀ v, L' v = ((U⁻¹ : (Matrix n n ℝ)ˣ) : Matrix n n ℝ) *ᵥ v :=
-        fun v => by
-          rw [hL'def, LinearMap.coe_toContinuousLinearMap', Matrix.coe_mulVecLin]
-      have hd' : DifferentiableAt ℝ
-          (fun v => ((U⁻¹ : (Matrix n n ℝ)ˣ) : Matrix n n ℝ) *ᵥ v)
-          ((U : Matrix n n ℝ) *ᵥ g t) :=
-        HasFDerivAt.differentiableAt (HasFDerivAt.congr_of_eventuallyEq L'.hasFDerivAt
-          (Filter.Eventually.of_forall fun v => (hL' v).symm))
-      have hcomp := DifferentiableAt.comp t hd' hd
-      have heq : (fun v => ((U⁻¹ : (Matrix n n ℝ)ˣ) : Matrix n n ℝ) *ᵥ v)
-          ∘ (fun s => (U : Matrix n n ℝ) *ᵥ g s) = g := by
-        funext s
-        show ((U⁻¹ : (Matrix n n ℝ)ˣ) : Matrix n n ℝ) *ᵥ
-          ((U : Matrix n n ℝ) *ᵥ g s) = g s
-        rw [Matrix.mulVec_mulVec, Units.inv_mul, Matrix.one_mulVec]
-      rwa [heq] at hcomp
-    rw [deriv_zero_of_not_differentiableAt hnc, deriv_zero_of_not_differentiableAt hg,
-      Matrix.mulVec_zero]
+  -- `U` as a continuous linear automorphism of `n → ℝ`; `deriv` is `fderiv` applied to `1`.
+  let e : (n → ℝ) ≃L[ℝ] (n → ℝ) :=
+    (Matrix.toLinearEquiv' (U : Matrix n n ℝ) U.invertible).toContinuousLinearEquiv
+  exact congrArg (fun L => L 1) (e.comp_fderiv (f := g) (x := t))
+
+private lemma mul_reverse {M Φ : Matrix n n ℝ} (hMΦ : Φᵀ * M * Φ = 1) :
+    Φ * (Φᵀ * M) = 1 :=
+  mul_eq_one_comm.mp hMΦ
+
+/-- For a mass-orthonormal basis, `Φᵀ * M * Φ = 1`, the modal coordinates
+`(Φᵀ * M) *ᵥ w` of any vector `w` reconstruct it: `Φ *ᵥ ((Φᵀ * M) *ᵥ w) = w`. -/
+private lemma mulVec_mulVec_transpose_mul {M Φ : Matrix n n ℝ} (hMΦ : Φᵀ * M * Φ = 1)
+    (w : n → ℝ) : Φ *ᵥ ((Φᵀ * M) *ᵥ w) = w := by
+  rw [Matrix.mulVec_mulVec, mul_reverse hMΦ, Matrix.one_mulVec]
+
+/-- If `Φᵀ * M * Φ = 1` and `Φᵀ * B * Φ = diagonal d`, then for every vector `w` and index `j`,
+`((Φᵀ * B) *ᵥ w) j = d j * ((Φᵀ * M) *ᵥ w) j`. -/
+private lemma transpose_mul_mulVec_apply_of_diagonal {M B Φ : Matrix n n ℝ} {d : n → ℝ}
+    (hMΦ : Φᵀ * M * Φ = 1) (hB : Φᵀ * B * Φ = diagonal d) (w : n → ℝ) (j : n) :
+    ((Φᵀ * B) *ᵥ w) j = d j * ((Φᵀ * M) *ᵥ w) j := by
+  conv_lhs => rw [← mulVec_mulVec_transpose_mul hMΦ w]
+  rw [Matrix.mulVec_mulVec, hB, Matrix.mulVec_diagonal]
 
 /-- Rayleigh-damped modal decoupling: for a complete mass-orthonormal basis `Φ` of the
 pencil `(K, M)` with `Φᵀ * K * Φ = diagonal μ`, a trajectory `x` satisfies
@@ -207,7 +190,7 @@ theorem rayleigh_modal_decoupling {M K Φ : Matrix n n ℝ} {μ : n → ℝ}
       ∀ j, deriv (deriv fun s => (Φᵀ * M) *ᵥ x s) t j +
           (α + β * μ j) * deriv (fun s => (Φᵀ * M) *ᵥ x s) t j +
           μ j * ((Φᵀ * M) *ᵥ x t) j = (Φᵀ *ᵥ f t) j := by
-  have hΦA : Φ * (Φᵀ * M) = 1 := mul_eq_one_comm.mp hMΦ
+  have hΦA : Φ * (Φᵀ * M) = 1 := mul_reverse hMΦ
   have hcomm1 : deriv (fun s => (Φᵀ * M) *ᵥ x s) t = (Φᵀ * M) *ᵥ deriv x t :=
     deriv_unit_mulVec ⟨Φᵀ * M, Φ, hMΦ, hΦA⟩ x t
   have hcomm2 : deriv (deriv fun s => (Φᵀ * M) *ᵥ x s) t
@@ -217,22 +200,11 @@ theorem rayleigh_modal_decoupling {M K Φ : Matrix n n ℝ} {μ : n → ℝ}
       funext fun u => deriv_unit_mulVec ⟨Φᵀ * M, Φ, hMΦ, hΦA⟩ x u
     rw [hfun]
     exact deriv_unit_mulVec ⟨Φᵀ * M, Φ, hMΦ, hΦA⟩ (deriv x) t
-  have hinsert : ∀ w : n → ℝ, Φ *ᵥ ((Φᵀ * M) *ᵥ w) = w := fun w => by
-    rw [Matrix.mulVec_mulVec, hΦA, Matrix.one_mulVec]
   have hdiag : Φᵀ * rayleighDamping α β M K * Φ
       = diagonal fun j => α + β * μ j :=
     transpose_mul_rayleighDamping_mul hMΦ hKΦ α β
-  have hCd : ∀ (w : n → ℝ) (j : n),
-      ((Φᵀ * rayleighDamping α β M K) *ᵥ w) j
-        = (α + β * μ j) * ((Φᵀ * M) *ᵥ w) j := by
-    intro w j
-    conv_lhs => rw [← hinsert w]
-    rw [Matrix.mulVec_mulVec, hdiag, Matrix.mulVec_diagonal]
-  have hK : ∀ (w : n → ℝ) (j : n),
-      ((Φᵀ * K) *ᵥ w) j = μ j * ((Φᵀ * M) *ᵥ w) j := by
-    intro w j
-    conv_lhs => rw [← hinsert w]
-    rw [Matrix.mulVec_mulVec, hKΦ, Matrix.mulVec_diagonal]
+  have hCd := transpose_mul_mulVec_apply_of_diagonal hMΦ hdiag
+  have hK := transpose_mul_mulVec_apply_of_diagonal hMΦ hKΦ
   have hleft : (M * Φ) * Φᵀ = 1 := by
     have h1 : (Φ * Φᵀ) * M = 1 := by
       rw [Matrix.mul_assoc]
@@ -304,14 +276,10 @@ the modal matrix `Φ` and mass matrix `M`: `Γ = (Φᵀ * M) *ᵥ r`, so
 def participation (M Φ : Matrix n n ℝ) (r : n → ℝ) : n → ℝ :=
   (Φᵀ * M) *ᵥ r
 
-private lemma mul_reverse {M Φ : Matrix n n ℝ} (hMΦ : Φᵀ * M * Φ = 1) :
-    Φ * (Φᵀ * M) = 1 :=
-  mul_eq_one_comm.mp hMΦ
-
 private lemma expand {M Φ : Matrix n n ℝ} (hMΦ : Φᵀ * M * Φ = 1) (r : n → ℝ) :
     Φ *ᵥ participation M Φ r = r := by
   unfold participation
-  rw [Matrix.mulVec_mulVec, mul_reverse hMΦ, Matrix.one_mulVec]
+  exact mulVec_mulVec_transpose_mul hMΦ r
 
 /-- Effective-mass completeness: for a complete modal basis with unit
 modal masses (`Φᵀ * M * Φ = 1`, `Φ` square), the effective modal masses
