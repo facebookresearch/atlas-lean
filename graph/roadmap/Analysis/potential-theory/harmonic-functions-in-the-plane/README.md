@@ -6,6 +6,7 @@
 - [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
 - [Analyticity of the complex gradient of a harmonic function](analyticity-of-the-complex-gradient.md)
 - [An entire function with a prescribed cubic real part](entire-function-with-a-cubic-real-part.md)
+- [Isolated singularities of planar harmonic functions](isolated-harmonic-singularities/README.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
 - [Boundary measures and bounded harmonic functions on the disk](poisson-boundary-measures.md)
