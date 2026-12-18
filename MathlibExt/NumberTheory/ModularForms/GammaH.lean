@@ -89,20 +89,26 @@ public theorem GammaH_le_Gamma0 (M : ℕ) (H : Subgroup (ZMod M)ˣ) :
   obtain ⟨hA0, _⟩ := (mem_GammaH_iff M).mp hA
   exact hA0
 
-public theorem gamma1_le_gammaH (M : ℕ) (H : Subgroup (ZMod M)ˣ) :
-    Gamma1 M ≤ GammaH M H := by
-  intro A hA
-  rw [Gamma1_mem] at hA
+/-- An element of `Gamma0 M` whose lower-right entry is `1` modulo `M` lies in
+`GammaH M H` for every subgroup `H` of the units of `ZMod M`. -/
+private theorem mem_GammaH_of_mem_Gamma0_of_cast_eq_one (M : ℕ) (H : Subgroup (ZMod M)ˣ)
+    {A : SL(2, ℤ)} (h0 : A ∈ Gamma0 M) (h : ((A 1 1 : ℤ) : ZMod M) = 1) :
+    A ∈ GammaH M H := by
   rw [mem_GammaH_iff]
-  have h0 : A ∈ Gamma0 M := by rw [Gamma0_mem]; exact hA.2.2
   refine ⟨h0, ?_⟩
   have h1 : gamma0Units M ⟨A, h0⟩ = 1 := by
     ext
     rw [val_gamma0Units]
     show ((A 1 1 : ℤ) : ZMod M) = ((1 : (ZMod M)ˣ) : ZMod M)
-    rw [hA.2.1, Units.val_one]
+    rw [h, Units.val_one]
   rw [h1]
   exact one_mem H
+
+public theorem gamma1_le_gammaH (M : ℕ) (H : Subgroup (ZMod M)ˣ) :
+    Gamma1 M ≤ GammaH M H := by
+  intro A hA
+  rw [Gamma1_mem] at hA
+  exact mem_GammaH_of_mem_Gamma0_of_cast_eq_one M H (Gamma0_mem.mpr hA.2.2) hA.2.1
 
 /-- **`Γ₁(M)` is normal in `Γ₀(M)`.** For `σ ∈ Γ₀(M)` and `γ ∈ Γ₁(M)`, `σ γ σ⁻¹ ∈ Γ₁(M)`: in
 Mathlib, `Γ₁(M)` is the image of the kernel `Gamma1' M` of `Gamma0Map M`, and a kernel is normal.
@@ -118,17 +124,8 @@ public theorem conj_mem_Gamma1_of_mem_Gamma0 {M : ℕ} (σ : Gamma0 M) {γ : SL(
 public theorem gamma_le_gammaH (M : ℕ) (H : Subgroup (ZMod M)ˣ) :
     Gamma M ≤ GammaH M H := by
   intro A hA
-  rw [mem_GammaH_iff]
   have hA' := Gamma_mem.mp hA
-  have h0 : A ∈ Gamma0 M := by rw [Gamma0_mem]; exact hA'.2.2.1
-  refine ⟨h0, ?_⟩
-  have h1 : gamma0Units M ⟨A, h0⟩ = 1 := by
-    ext
-    rw [val_gamma0Units]
-    show ((A 1 1 : ℤ) : ZMod M) = ((1 : (ZMod M)ˣ) : ZMod M)
-    rw [hA'.2.2.2, Units.val_one]
-  rw [h1]
-  exact one_mem H
+  exact mem_GammaH_of_mem_Gamma0_of_cast_eq_one M H (Gamma0_mem.mpr hA'.2.2.1) hA'.2.2.2
 
 /-- `GammaH M H` has finite index in `SL(2, ℤ)` for nonzero `M`, since it
 contains the principal congruence subgroup `Gamma M`. -/

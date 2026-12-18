@@ -174,6 +174,16 @@ private theorem block_apply_ne (p : ∀ i : Fin n, Matrix (Fin (m i)) (Fin k) �
     rw [ite_eq_right (Ne.symm h), mul_zero]
   · simp [hj]
 
+/-- The entry `(⟨i, a⟩, ⟨i, b⟩)` of a diagonal block of `P (1 ⊗ H) Pᵀ + s • 1` is
+`∑ u, ∑ v, p i a u * H u v * p i b v`, plus `s` when `a = b`. -/
+private theorem block_add_smul_apply_same (p : ∀ i : Fin n, Matrix (Fin (m i)) (Fin k) ℝ)
+    (H : Matrix (Fin k) (Fin k) ℝ) (s : ℝ) (i : Fin n) (a b : Fin (m i)) :
+    (blockInterpolation p * ((1 : Matrix (Fin n) (Fin n) ℝ) ⊗ₖ H) *
+        (blockInterpolation p).transpose +
+        s • (1 : Matrix (Σ i : Fin n, Fin (m i)) (Σ i : Fin n, Fin (m i)) ℝ)) ⟨i, a⟩ ⟨i, b⟩ =
+      ∑ u, ∑ v, p i a u * H u v * p i b v + (if a = b then s else 0) := by
+  simp [block_apply_same, Matrix.one_apply]
+
 /-- The block equation holds exactly when each diagonal block vanishes. -/
 private theorem blockEq_iff (p : ∀ i : Fin n, Matrix (Fin (m i)) (Fin k) ℝ)
     (H : Matrix (Fin k) (Fin k) ℝ) (s : ℝ) :
@@ -184,30 +194,14 @@ private theorem blockEq_iff (p : ∀ i : Fin n, Matrix (Fin (m i)) (Fin k) ℝ)
   constructor
   · intro h i a b
     have h' := congrFun (congrFun h ⟨i, a⟩) ⟨i, b⟩
-    rw [Matrix.add_apply, block_apply_same, Matrix.smul_apply, Matrix.one_apply,
-      Matrix.zero_apply] at h'
-    by_cases hab : a = b
-    · subst hab
-      simpa using h'
-    · have hne : (⟨i, a⟩ : Σ i : Fin n, Fin (m i)) ≠ ⟨i, b⟩ := fun h'' =>
-        hab (eq_of_heq (Sigma.mk.inj h'').2)
-      simpa [hab, hne] using h'
+    rwa [block_add_smul_apply_same, Matrix.zero_apply] at h'
   · intro h
     ext ⟨i, a⟩ ⟨i', b⟩
-    rw [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.zero_apply]
     by_cases hi : i = i'
     · subst hi
-      rw [block_apply_same]
-      by_cases hab : a = b
-      · subst hab
-        simpa using h i a a
-      · have hne : (⟨i, a⟩ : Σ i : Fin n, Fin (m i)) ≠ ⟨i, b⟩ := fun h'' =>
-          hab (eq_of_heq (Sigma.mk.inj h'').2)
-        simpa [hab, hne] using h i a b
-    · have hne : (⟨i, a⟩ : Σ i : Fin n, Fin (m i)) ≠ ⟨i', b⟩ := fun h'' =>
-        hi (congrArg Sigma.fst h'')
-      rw [block_apply_ne p H hi, ite_eq_right hne]
-      simp
+      rw [block_add_smul_apply_same, Matrix.zero_apply]
+      exact h i a b
+    · simp [block_apply_ne p H hi, hi]
 
 /-- Summing over unordered pairs, with both orders on the off-diagonal pairs, is summing over
 ordered pairs. -/

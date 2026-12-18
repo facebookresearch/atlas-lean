@@ -462,6 +462,48 @@ private theorem obsForm_eq_of_sums {v : RespType → ℝ} {p : ObsLaw}
   · rw [obsForm_ttf, httf]
   · rw [obsForm_ttt, httt]
 
+/-- `lower_witness_tail hnn W e` finishes the proof of a lower-bound witness specification once
+the comparisons with the other terms are in context: it adds the nonnegativity facts `hnn` gives
+for the eight observed cells, proves that `W` is nonnegative and reproduces the observed law by
+`linarith`, and proves the value of the average causal effect by `linear_combination e`. -/
+local macro "lower_witness_tail " hnn:ident W:ident e:term : tactic => `(tactic| (
+  have := $hnn false false false
+  have := $hnn false true false
+  have := $hnn true false false
+  have := $hnn true true false
+  have := $hnn false false true
+  have := $hnn false true true
+  have := $hnn true false true
+  have := $hnn true true true
+  refine ⟨?_, ?_, ?_⟩
+  · intro t
+    obtain ⟨a, b⟩ := t
+    fin_cases a <;> fin_cases b <;>
+      simp only [$W:ident, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
+      linarith
+  · apply obsForm_eq_of_sums <;> simp [$W:ident] <;> linarith
+  · simp only [aceForm_eq, $W:ident, lowerTerms, Fin.isValue, Matrix.cons_val]
+    linear_combination $e:term))
+
+/-- `upper_witness_tail hnn W` finishes the proof of an upper-bound witness specification once
+the comparisons with the other terms are in context, as `lower_witness_tail` does, proving the
+value of the average causal effect by `linarith`. -/
+local macro "upper_witness_tail " hnn:ident W:ident : tactic => `(tactic| (
+  have := $hnn false false false
+  have := $hnn false true false
+  have := $hnn true false false
+  have := $hnn true true false
+  have := $hnn false false true
+  have := $hnn false true true
+  have := $hnn true false true
+  have := $hnn true true true
+  refine ⟨?_, ?_, ?_⟩
+  · intro t
+    obtain ⟨a, b⟩ := t
+    fin_cases a <;> fin_cases b <;> simp [$W:ident] <;> linarith
+  · apply obsForm_eq_of_sums <;> simp [$W:ident] <;> linarith
+  · rw [aceForm_eq]; simp [$W:ident, upperTerms]; linarith))
+
 /-- Weights attaining the fifth term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q02, q10, q11, q22, q23, q33}`, affine in the observed law. -/
 noncomputable def witnessL5 (p : ObsLaw) : RespType → ℝ := fun t =>
@@ -483,23 +525,7 @@ theorem witnessL5_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h6 := h 6
   have h7 := h 7
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h5 h6 h7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL5, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessL5] <;> linarith
-  · simp only [aceForm_eq, witnessL5, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL5 (-hz0 - hz1)
 
 /-- Weights attaining the sixth term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q10, q12, q21, q23, q32, q33}`, affine in the observed law. -/
@@ -522,23 +548,7 @@ theorem witnessL6_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h6 := h 6
   have h7 := h 7
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h4 h6 h7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL6, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessL6] <;> linarith
-  · simp only [aceForm_eq, witnessL6, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL6 (-hz0 - hz1)
 
 /-- Weights attaining the seventh term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q02, q12, q13, q20, q21, q33}`, affine in the observed law. -/
@@ -561,23 +571,7 @@ theorem witnessL7_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h5 := h 5
   have h7 := h 7
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h4 h5 h7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL7, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessL7] <;> linarith
-  · simp only [aceForm_eq, witnessL7, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL7 (-hz0 - hz1)
 
 /-- Weights attaining the eighth term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q11, q13, q20, q22, q32, q33}`, affine in the observed law. -/
@@ -600,23 +594,7 @@ theorem witnessL8_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h5 := h 5
   have h6 := h 6
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h4 h5 h6
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL8, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessL8] <;> linarith
-  · simp only [aceForm_eq, witnessL8, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL8 (-hz0 - hz1)
 
 /-- Weights attaining the fifth term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q03, q11, q13, q20, q22, q30, q31}`, affine in the observed law. -/
@@ -639,20 +617,7 @@ theorem witnessU5_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g6 := h 6
   have g7 := h 7
   simp [upperTerms] at g0 g1 g2 g3 g5 g6 g7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU5] <;> linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessU5] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU5, upperTerms]; linarith
+  upper_witness_tail hnn witnessU5
 
 /-- Weights attaining the sixth term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q01, q03, q12, q13, q20, q21, q30}`, affine in the observed law. -/
@@ -675,20 +640,7 @@ theorem witnessU6_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g6 := h 6
   have g7 := h 7
   simp [upperTerms] at g0 g1 g2 g3 g4 g6 g7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU6] <;> linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessU6] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU6, upperTerms]; linarith
+  upper_witness_tail hnn witnessU6
 
 /-- Weights attaining the seventh term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q03, q10, q12, q21, q23, q30, q31}`, affine in the observed law. -/
@@ -711,20 +663,7 @@ theorem witnessU7_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g5 := h 5
   have g7 := h 7
   simp [upperTerms] at g0 g1 g2 g3 g4 g5 g7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU7] <;> linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessU7] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU7, upperTerms]; linarith
+  upper_witness_tail hnn witnessU7
 
 /-- Weights attaining the eighth term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q01, q03, q10, q11, q22, q23, q30}`, affine in the observed law. -/
@@ -747,20 +686,7 @@ theorem witnessU8_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g5 := h 5
   have g6 := h 6
   simp [upperTerms] at g0 g1 g2 g3 g4 g5 g6
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU8] <;> linarith
-  · apply obsForm_eq_of_sums <;> simp [witnessU8] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU8, upperTerms]; linarith
+  upper_witness_tail hnn witnessU8
 
 private noncomputable def bp_aux_w1 (p : ObsLaw) : RespType → ℝ := fun t =>
   ((![![p false false true, 0, 0, 0],

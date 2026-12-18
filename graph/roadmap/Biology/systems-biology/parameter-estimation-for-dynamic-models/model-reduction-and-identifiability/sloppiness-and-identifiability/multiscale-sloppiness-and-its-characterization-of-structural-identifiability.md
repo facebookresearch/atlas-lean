@@ -8,7 +8,7 @@ $$
 \mathcal S_{p_0}(\delta)=\frac{\sup\{d(p,p_0):d_P(p,p_0)=\delta\}}{\inf\{d(p,p_0):d_P(p,p_0)=\delta\}}.
 $$
 
-**Theorem.** Suppose $P$ is closed in $\mathbb R^r$, $d_P$ is strongly equivalent to the Euclidean metric (so every $d_P$-sphere in $P$ is compact), and $p\mapsto d(p,p_0)$ is lower semicontinuous on $P$. The last condition holds, for example, when $\phi$ is continuous and the noise is additive Gaussian $\mathcal N(\phi(p),\Sigma)$ with $\Sigma$ positive definite, since then $d(p,p_0)=\tfrac K2\langle\phi(p)-\phi(p_0),\Sigma^{-1}(\phi(p)-\phi(p_0))\rangle$ with $K$ the number of replicates. Then the equivalence class of $p_0$ is a single point if and only if
+**Theorem.** Suppose $P$ is closed in $\mathbb R^r$, $d_P$ is strongly equivalent to the Euclidean metric (so every $d_P$-sphere in $P$ is compact), and $p\mapsto d(p,p_0)$ is lower semicontinuous on $P$, and the noise model separates predictions ($d(p,p_0)=0$ only if $\phi(p)=\phi(p_0)$). The source does not state this separation as a hypothesis: it derives it from the noise model depending on $p$ only through $\phi(p)$, which gives only the converse implication. The last two conditions hold, for example, when $\phi$ is continuous and the noise is additive Gaussian $\mathcal N(\phi(p),\Sigma)$ with $\Sigma$ positive definite, since then $d(p,p_0)=\tfrac K2\langle\phi(p)-\phi(p_0),\Sigma^{-1}(\phi(p)-\phi(p_0))\rangle$ with $K$ the number of replicates. Then the equivalence class of $p_0$ is a single point if and only if
 
 $$
 \inf_{p\in P}\{d(p,p_0):d_P(p,p_0)=\delta\}>0\qquad\text{for all }\delta>0.
