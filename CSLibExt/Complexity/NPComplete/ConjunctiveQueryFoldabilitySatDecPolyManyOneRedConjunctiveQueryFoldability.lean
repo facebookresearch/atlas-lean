@@ -163,10 +163,8 @@ private def pre (l : List Bool) : List Bool := l.flatMap fun b => [true, b]
 private theorem pre_append (l r : List Bool) : pre (l ++ r) = pre l ++ pre r := by
   simp [pre]
 
-private theorem delimit_eq (l : List Bool) : delimit l = pre l ++ [false] := by
-  induction l with
-  | nil => rfl
-  | cons b l ih => simp [delimit, pre, ih]
+private theorem delimit_eq (l : List Bool) : delimit l = pre l ++ [false] :=
+  Emit3.delimit_eq l
 
 private theorem pre_replicate (n : ℕ) :
     pre (List.replicate n true) = List.replicate (2 * n) true := by
