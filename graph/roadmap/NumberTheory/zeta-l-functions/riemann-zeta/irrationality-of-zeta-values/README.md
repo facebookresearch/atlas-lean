@@ -3,6 +3,9 @@
 At an integer $k\ge2$, write $\zeta(k)=\sum_{n=1}^{\infty}n^{-k}$ for the real value of the Riemann zeta function. Irrationality means exclusion from $\mathbb Q$; transcendence means exclusion from the roots of every nonzero polynomial in $\mathbb Q[X]$.
 
 Euler's even-value formula and the transcendence of $\pi$ give a uniform answer at even integers. Apéry's theorem gives an individual odd value. Ball–Rivoal's theorem and the finite-set and counting theorems concern the dimension of a rational span or the number of irrational values in a finite set. These are different conclusions: an irrationality count does not assert linear independence, and a finite-set disjunction does not identify which member is irrational.
+- [Exact exponential rate after Ball–Rivoal denominator clearing](ball-rivoal-cleared-form-rate.md)
+- [Ball–Rivoal dimension bound at fixed parameters](ball-rivoal-finite-parameter-bound.md)
+- [The parameter choice for the Ball–Rivoal logarithmic constant](ball-rivoal-parameter-optimization.md)
 
 ## Reading order
 
