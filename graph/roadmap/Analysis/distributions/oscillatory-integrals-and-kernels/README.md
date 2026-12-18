@@ -5,6 +5,7 @@ Compactly supported distributions, the Paley–Wiener–Schwartz and Schwartz ke
 - [Compactly supported distributions and finite order](compactly-supported-distributions.md)
 - [Paley–Wiener–Schwartz theorem](paley-wiener-schwartz-theorem.md)
 - [Schwartz kernel theorem](schwartz-kernel-theorem.md)
+- [Translation-commuting maps on compactly supported distributions](translation-commuting-maps-on-compactly-supported-inputs.md)
 - [Non-stationary phase estimate](non-stationary-phase-estimate.md)
 - [Stationary phase asymptotic expansion](stationary-phase-asymptotics.md)
 - [Phase functions and oscillatory integrals](phase-function-and-oscillatory-integral.md)
