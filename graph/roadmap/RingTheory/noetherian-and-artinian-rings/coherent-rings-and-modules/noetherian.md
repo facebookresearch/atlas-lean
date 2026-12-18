@@ -20,7 +20,7 @@ Use the theorem that every finitely generated module over a Noetherian ring is f
 
 ## Related results
 
-- [Finite generation and finite presentation over a Noetherian ring](https://github.com/facebookresearch/atlas-lean/blob/a993577cac6436564c2aa53455e8568cb0e31871/graph/roadmap/RingTheory/noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/finite-presentations.md)
+- [Finite generation and finite presentation over a Noetherian ring](../noetherian-modules-and-rings-basics/finite-presentations.md)
 
 ## Sources
 
