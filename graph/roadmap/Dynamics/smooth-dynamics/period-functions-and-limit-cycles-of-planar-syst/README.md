@@ -19,6 +19,7 @@
 - [Two limit cycles attained in the quintic Liénard model](quintic-lienard-two-limit-cycles-attained.md)
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
 - [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
+- [An explicit solution tracing the unit circle](explicit-unit-circle-solution.md)
 
 ## Divergence and closed trajectories in planar regions
 
