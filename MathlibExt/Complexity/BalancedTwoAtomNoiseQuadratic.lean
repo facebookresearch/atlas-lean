@@ -22,13 +22,15 @@ At the respective scores $(1+y)/\alpha,(1-y)/\beta$ consider the squared mean pl
 $r$ times the variance. There is a unique real $r$ making this quadratic even. Its
 constant and quadratic coefficients are $2(u+v)/(\alpha+\beta)$ and
 $2(v-u)/(\beta-\alpha)$. For masses $\alpha^p,\beta^p$ the quadratic coefficient is
-twice the secant slope of $x^{p-1}$, and the weighted $p$-moment is even on $[-1,1]$.
+twice the secant slope of $x^{p-1}$, and for $y\in[-1,1]$ the weighted $p$-moment
+$\alpha u|(1+y)/\alpha|^p+\beta v|(1-y)/\beta|^p$ equals $(1+y)^p+(1-y)^p$, so it is even in $y$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.20(c–f), pp. 318–319, which asks for cancellation and the
 quadratic coefficient for 1<p<2 and 0<λ<1/2 at the proposed squared noise rate. For general
-positive two-atom coordinates the unique real cancellation coefficient and both diagonal
-coefficients are proved here; that real coefficient need not be an admissible noise rate. -/
+positive two-atom coordinates the unique real cancellation coefficient and the constant and
+quadratic coefficients are proved here; the theorem does not assert that this coefficient lies
+in $[0,1]$. -/
 theorem balanced_two_atom_noise_quadratic (α β u v : ℝ) (ha : 0 < α) (hb : α < β)
     (hu : 0 < u) (hv : 0 < v) (mass : α * u + β * v = 1) :
     let Q := fun r y : ℝ => (u*(1+y)+v*(1-y))^2+
