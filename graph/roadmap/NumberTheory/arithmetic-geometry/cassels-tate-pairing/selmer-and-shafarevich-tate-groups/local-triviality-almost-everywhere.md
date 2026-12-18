@@ -13,6 +13,7 @@ finitely many.
 
 ## Depends on
 
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md), for $H^1(K, A)$ and the localization maps
 
 ## Proof depends on
