@@ -15,7 +15,7 @@ The tractrix pseudosphere swept out for $t>0$, with its rim circle omitted, is a
 - [The compact saddle and its boundary hull](boundary-bounds.md)
 - [Sectional curvature of a tangent plane](../../../differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
 - [Area as Riemannian volume](../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
-- [Length from the speed of a meridian](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length from the speed of a meridian](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Proof depends on
 
