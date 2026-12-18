@@ -53,7 +53,7 @@ private theorem Orders.mem_iff {L : List (List Bool)} {R : PrefixTree} {σ : Equ
     simp [PrefixTree.addr]
 
 open Classical in
-/-- The element attached to an ordered complete prefix code: if `L` lists the leaves of `R` in
+/- The element attached to an ordered complete prefix code: if `L` lists the leaves of `R` in
 the order `σ`, it is `Phi0 g R * S σ`. -/
 noncomputable def codePhi (L : List (List Bool)) : G :=
   if h : ∃ R : PrefixTree, ∃ σ : Equiv.Perm (Fin R.size), Orders L R σ then
@@ -77,7 +77,7 @@ private theorem S_permCongr {a b : ℕ} (h : a = b) (τ : Equiv.Perm (Fin a)) :
   subst h
   congr 1
 
-/-- Splitting the `p`-th word of an ordered code multiplies `codePhi` by `E` on the right. -/
+/- Splitting the `p`-th word of an ordered code multiplies `codePhi` by `E` on the right. -/
 theorem codePhi_splitAt {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)}
     (h : Orders L R σ) (p : ℕ) (hp : p < R.size) :
     codePhi hg (splitAt L p) = codePhi hg L * g.E R.size p := by
@@ -87,7 +87,7 @@ theorem codePhi_splitAt {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm
 
 /-! ### The map `psi` -/
 
-/-- `codePhi` of the images of the leaves of `T` under `f`, times `(Phi0 g T)⁻¹`. -/
+/- `codePhi` of the images of the leaves of `T` under `f`, times `(Phi0 g T)⁻¹`. -/
 noncomputable def psiAt (f : Equiv.Perm Cantor) (T : PrefixTree) : G :=
   codePhi hg (T.leaves.map (img f)) * (Phi0 g T)⁻¹
 
@@ -117,7 +117,7 @@ private theorem psiAt_eq {f : Equiv.Perm Cantor} {T T' : PrefixTree} (hT : Fine 
     ← psiAt_of_splitReach hg hT' (SplitReach.of_refines (join_refines_right T T'))]
 
 open Classical in
-/-- The map from the model of Thompson's group `V` to `G`: `psiAt f T` for any tree `T` on
+/- The map from the model of Thompson's group `V` to `G`: `psiAt f T` for any tree `T` on
 whose leaf cones `f` acts by prefix replacement. -/
 noncomputable def psi (f : Equiv.Perm Cantor) : G :=
   if h : ∃ n, Uniform f n then psiAt hg f (PrefixTree.full h.choose) else 1
@@ -355,7 +355,7 @@ private theorem rule_codePhi {L : List (List Bool)} {R : PrefixTree} {σ : Equiv
   rw [hc1] at hr ⊢
   exact hS.comp hr
 
-/-- **`psi` is a right inverse in the model.** If `g` satisfies the relation families and `φ`
+/- **`psi` is a right inverse in the model.** If `g` satisfies the relation families and `φ`
 sends `g` to the model generators, then `φ (psi f) = f` for every `f ∈ V`. This lemma is derived
 here. -/
 theorem map_psi {f : Equiv.Perm Cantor} (hf : f ∈ V) : φ (psi hg f) = f := by
@@ -458,10 +458,17 @@ theorem range_toModel_eq : toModel.range = V := by
   refine le_antisymm range_toModel_le fun f hf => ⟨_, map_psi presGens_families
     presGens_map_toModel hf⟩
 
-/-- **The presented group is Thompson's group `V`.** The group with six generators and the
-thirty-four relators `ThompsonV.relators` is isomorphic to the model `ThompsonV.V`, by the map
-sending the generators to `x₀, x₁, t₀, t₁, u₀, u₁`. The presentation and this proof of its
-faithfulness are derived here. -/
+/-- **The presented group is Thompson's group $V$.** An isomorphism from the group with six
+generators $x_0, x_1, t_0, t_1, u_0, u_1$ and the thirty-four relators of this presentation onto
+Thompson's group $V$, the group of the permutations $f$ of the Cantor space $\{0,1\}^{\mathbb N}$
+for which some $n \ge 0$ has the property that for every binary word $w$ of length $n$ there is a
+word $v$ with $f(wq) = vq$ for every sequence $q$, where $wq$ is $w$ followed by $q$. It sends each
+generator to the permutation of the same name: $x_0$ maps $00q$ to $0q$, $01q$ to $10q$ and $1q$ to
+$11q$; $t_0$ exchanges $0q$ and $10q$ and fixes the sequences beginning with $11$; $u_0$ exchanges
+$0q$ and $1q$; and $x_1$, $t_1$ and $u_1$ fix every sequence beginning with $0$ and map $1q$ to
+$1x_0(q)$, $1t_0(q)$ and $1u_0(q)$.
+
+Source: derived here. -/
 noncomputable def presEquivV : Pres ≃* V :=
   MulEquiv.ofBijective (toModel.codRestrict V fun w => range_toModel_le ⟨w, rfl⟩)
     ⟨fun a b h => toModel_injective (congrArg Subtype.val h), fun f => by

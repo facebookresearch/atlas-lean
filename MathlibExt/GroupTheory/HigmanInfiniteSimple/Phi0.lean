@@ -42,7 +42,7 @@ open PrefixTree
 variable {G : Type*} [Group G]
 
 open scoped Classical in
-/-- The element of `G` attached to a finite binary tree by contracting carets one at a time:
+/- The element of `G` attached to a finite binary tree by contracting carets one at a time:
 `Phi0 g leaf = 1`, and if `T` arises from a tree `S` by splitting its `i`-th leaf, then
 `Phi0 g T = Phi0 g S * g.E S.size i` for a chosen such pair `(S, i)`. Under the relations of
 Thompson's group `F` the value does not depend on the choice (`ThompsonV.Phi0_split`). -/
@@ -67,13 +67,13 @@ private theorem exists_Phi0_eq {T : PrefixTree}
   refine ⟨h.choose.1, h.choose.2, h.choose_spec.1, h.choose_spec.2, ?_⟩
   rw [Phi0, dite_eq_left h]
 
-/-- The element attached to the tree with one leaf is trivial. -/
+/- The element attached to the tree with one leaf is trivial. -/
 theorem Phi0_leaf : Phi0 g .leaf = 1 := by
   rw [Phi0, dite_eq_right ?_]
   rintro ⟨⟨S, i⟩, hi, h⟩
   exact split_ne_leaf hi h
 
-/-- The element attached to a right vine is trivial. -/
+/- The element attached to a right vine is trivial. -/
 theorem Phi0_vine (c : ℕ) : Phi0 g (PrefixTree.vine c) = 1 := by
   induction c with
   | zero => exact Phi0_leaf g
@@ -120,7 +120,7 @@ private theorem Phi0_split_aux (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)�
     rw [ih R.size (by omega) R i rfl hiR, ih R.size (by omega) R j rfl hjR, size_split hiR,
       size_split hjR, mul_assoc, mul_assoc, E_comm g hF hlt hjR]
 
-/-- Splitting the `i`-th leaf of a tree `T` multiplies the attached element on the right by
+/- Splitting the `i`-th leaf of a tree `T` multiplies the attached element on the right by
 `g.E T.size i`, provided the elements `g.x n` satisfy the relations
 `x j x n x j⁻¹ = x (n + 1)` for `j < n`. -/
 theorem Phi0_split (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g.x (n + 1))

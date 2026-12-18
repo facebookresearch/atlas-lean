@@ -29,7 +29,7 @@ namespace ThompsonV
 
 open Cantor PrefixTree
 
-/-- `f` maps the leaf cones of `A`, in order, onto those of `B` by prefix replacement. -/
+/- `f` maps the leaf cones of `A`, in order, onto those of `B` by prefix replacement. -/
 def TreeRule (f : Equiv.Perm Cantor) (A B : PrefixTree) : Prop :=
   List.Forall₂ (Rule f) A.leaves B.leaves
 
@@ -126,7 +126,7 @@ private theorem map_u (hφ : g.map φ = modelGens) (n : ℕ) :
     φ (g.u n) = iota (List.replicate n true) u0 := by
   rw [← Gens.u_map, hφ, modelGens_u]
 
-/-- If `φ` sends `g` to the model generators and `j < k`, then `φ (E k j)` maps the leaf cones
+/- If `φ` sends `g` to the model generators and `j < k`, then `φ (E k j)` maps the leaf cones
 of the right vine with `k + 1` leaves onto those of the right vine with `k` leaves split at leaf
 `j`. -/
 theorem treeRule_E (hφ : g.map φ = modelGens) {k j : ℕ} (hj : j < k) :
@@ -141,7 +141,7 @@ theorem treeRule_E (hφ : g.map φ = modelGens) {k j : ℕ} (hj : j < k) :
     rw [map_one, show c + 1 - 1 = c by omega, split_vine_last]
     exact TreeRule.one _
 
-/-- **The tree elements in the model.** If `φ` sends `g` to the model generators and `g`
+/- **The tree elements in the model.** If `φ` sends `g` to the model generators and `g`
 satisfies the relations `x j * x n * (x j)⁻¹ = x (n + 1)` for `j < n` of Thompson's group `F`, then
 `φ (Phi0 g T)` maps the `i`-th leaf cone of the right vine with as many leaves as `T` onto the
 `i`-th leaf cone of `T`. This lemma is derived here. -/
@@ -161,11 +161,11 @@ theorem treeRule_Phi0 (hφ : g.map φ = modelGens)
 
 /-! ### Permutations of the leaves of a right vine -/
 
-/-- The `i`-th leaf address of the right vine with `c + 1` leaves. -/
+/- The `i`-th leaf address of the right vine with `c + 1` leaves. -/
 def vineLeaf (c i : ℕ) : List Bool :=
   if i < c then List.replicate i true ++ [false] else List.replicate c true
 
-/-- `f` permutes the leaf cones of the right vine with `c + 1` leaves according to `σ`. -/
+/- `f` permutes the leaf cones of the right vine with `c + 1` leaves according to `σ`. -/
 def PermRule (f : Equiv.Perm Cantor) (c : ℕ) (σ : Equiv.Perm (Fin (c + 1))) : Prop :=
   ∀ i : Fin (c + 1), Rule f (vineLeaf c i) (vineLeaf c (σ i))
 
@@ -208,7 +208,7 @@ theorem PermRule.mul {f f' : Equiv.Perm Cantor} {c : ℕ} {σ τ : Equiv.Perm (F
     (h : PermRule f c σ) (h' : PermRule f' c τ) : PermRule (f * f') c (σ * τ) :=
   fun i => (h' i).comp (h (τ i))
 
-/-- The swap of the cones `1ᵐ0` and `1ᵐ⁺¹0` exchanges the leaves `m` and `m + 1` of a right vine
+/- The swap of the cones `1ᵐ0` and `1ᵐ⁺¹0` exchanges the leaves `m` and `m + 1` of a right vine
 with more than `m + 2` leaves. -/
 theorem permRule_swap_t {c m : ℕ} (hm : m + 2 ≤ c) :
     PermRule (iota (List.replicate m true) t0) c
@@ -242,7 +242,7 @@ theorem permRule_swap_t {c m : ℕ} (hm : m + 2 ≤ c) :
       exact rule_self_of_incomp (rep_append_incomp (by omega) _ _).symm
         (rep_append_incomp (by omega) _ _).symm
 
-/-- The swap of the cones `1ᵐ0` and `1ᵐ⁺¹` exchanges the last two leaves of the right vine with
+/- The swap of the cones `1ᵐ0` and `1ᵐ⁺¹` exchanges the last two leaves of the right vine with
 `m + 2` leaves. -/
 theorem permRule_swap_u (m : ℕ) :
     PermRule (iota (List.replicate m true) u0) (m + 1)
@@ -269,7 +269,7 @@ theorem permRule_swap_u (m : ℕ) :
   exact rule_self_of_incomp (rep_append_incomp (by omega) _ _)
     (rep_append_incomp (by omega) _ _)
 
-/-- **The permutation elements in the model.** If `φ` sends `g` to the model generators and `g`
+/- **The permutation elements in the model.** If `φ` sends `g` to the model generators and `g`
 satisfies the relation families `ThompsonV.Gens.Families`, then `φ (S σ)` permutes the leaf cones
 of the right vine with `c + 1` leaves according to `σ`. This lemma is derived here. -/
 theorem permRule_S (hφ : g.map φ = modelGens) (hg : g.Families) (c : ℕ)
