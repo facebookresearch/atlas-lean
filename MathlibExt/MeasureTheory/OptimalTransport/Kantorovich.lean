@@ -892,6 +892,24 @@ private noncomputable def sndCC
   CompactlySupportedContinuousMap.continuousMapEquiv
     ⟨fun z => g z.2, g.toBoundedContinuousFunction.continuous.comp continuous_snd⟩
 
+/-- Let `W` and `Z` be compact metric Borel spaces, `Λ` a positive linear functional on
+`C_c(W, ℝ)`, `m` a finite measure on `Z`, and `q : W → Z` continuous. If `Q` sends each
+`f : C_c(Z, ℝ)` to a function with `Q f = f ∘ q` and `Λ (Q f) = ∫ f ∂m` for all `f`, then `m`
+is the pushforward of the Riesz measure of `Λ` under `q`. -/
+private lemma eq_map_rieszMeasure_of_integral
+    {W Z : Type*} [MetricSpace W] [MetricSpace Z] [CompactSpace W] [CompactSpace Z]
+    [MeasurableSpace W] [MeasurableSpace Z] [BorelSpace W] [BorelSpace Z]
+    (Λ : C_c(W, ℝ) →ₚ[ℝ] ℝ) (m : Measure Z) [IsFiniteMeasure m]
+    (q : W → Z) (hq : Continuous q) (Q : C_c(Z, ℝ) → C_c(W, ℝ))
+    (hQ : ∀ f w, Q f w = f (q w)) (h : ∀ f, Λ (Q f) = ∫ z, f z ∂m) :
+    m = (RealRMK.rieszMeasure Λ).map q := by
+  refine Measure.ext_of_integral_eq_on_compactlySupported fun f => ?_
+  have hfmeas : AEStronglyMeasurable (⇑f) ((RealRMK.rieszMeasure Λ).map q) :=
+    f.continuous.aestronglyMeasurable
+  rw [integral_map hq.measurable.aemeasurable hfmeas, ← h f,
+    ← RealRMK.integral_rieszMeasure Λ (Q f)]
+  simp only [hQ]
+
 /-- A positive functional on the product gives a coupling via Riesz representation. -/
 private theorem coupling_of_posFunctional
     {X Y : Type*} [MetricSpace X] [MetricSpace Y]
@@ -970,82 +988,26 @@ private theorem coupling_of_posFunctional
     exact h.symm
   refine ⟨⟨πM, ⟨hmass⟩⟩, ?_, ?_⟩
   · constructor
-    · change (μ : Measure X) = πM.map Prod.fst
-      have hinter : ∀ f : C_c(X, ℝ), (∫ x, f x ∂(μ : Measure X))
-          = ∫ x, f x ∂(πM.map Prod.fst) := by
-        intro f
-        have hfcont : Continuous (⇑f) := f.toBoundedContinuousFunction.continuous
-        have hfmeas : AEStronglyMeasurable (⇑f) (πM.map Prod.fst) :=
-          hfcont.aestronglyMeasurable
-        have hmap : (∫ x, f x ∂(πM.map Prod.fst)) = ∫ z, f z.1 ∂πM :=
-          integral_map measurable_fst.aemeasurable hfmeas
-        have hriesz : (∫ z, f z.1 ∂πM) = ΛR (fstCC (Y := Y) f) :=
-          RealRMK.integral_rieszMeasure ΛR (fstCC (Y := Y) f)
-        have eBCF : (fstCC (Y := Y) f).toBoundedContinuousFunction
-            = PhiLM (f.toBoundedContinuousFunction, 0) := by
-          apply BoundedContinuousFunction.ext
-          intro z
-          change f z.1 = (PhiLM (f.toBoundedContinuousFunction, 0)) z
-          rw [PhiLM_apply]
-          change f z.1 = f z.1 + 0
-          ring
-        have hΛ : ΛR (fstCC (Y := Y) f)
-            = Pim (PhiLM (f.toBoundedContinuousFunction, 0)) := by
-          rw [hΛR, eBCF]
-        have hPhi' := hPhi (f.toBoundedContinuousFunction, 0)
-        have hL : (dualValLM (μ : Measure X) (ν : Measure Y)
-            (f.toBoundedContinuousFunction, 0)) = ∫ x, f x ∂(μ : Measure X) := by
-          have e : (dualValLM (μ : Measure X) (ν : Measure Y)
-              (f.toBoundedContinuousFunction, 0))
-              = (∫ x, f.toBoundedContinuousFunction x ∂(μ : Measure X))
-                + ∫ y, (0 : Y →ᵇ ℝ) y ∂(ν : Measure Y) := rfl
-          have z0 : (∫ y, (0 : Y →ᵇ ℝ) y ∂(ν : Measure Y)) = 0 := by
-            have e0 : (fun y => (0 : Y →ᵇ ℝ) y) = (fun _ => (0:ℝ)) := rfl
-            rw [e0]
-            simp
-          have ef : (fun x => f.toBoundedContinuousFunction x) = (fun x => f x) := rfl
-          rw [e, z0, add_zero, ef]
-        rw [hmap, hriesz, hΛ, hPhi']
-        exact hL.symm
-      exact MeasureTheory.Measure.ext_of_integral_eq_on_compactlySupported hinter
-    · change (ν : Measure Y) = πM.map Prod.snd
-      have hinter : ∀ g : C_c(Y, ℝ), (∫ y, g y ∂(ν : Measure Y))
-          = ∫ y, g y ∂(πM.map Prod.snd) := by
-        intro g
-        have hgcont : Continuous (⇑g) := g.toBoundedContinuousFunction.continuous
-        have hgmeas : AEStronglyMeasurable (⇑g) (πM.map Prod.snd) :=
-          hgcont.aestronglyMeasurable
-        have hmap : (∫ y, g y ∂(πM.map Prod.snd)) = ∫ z, g z.2 ∂πM :=
-          integral_map measurable_snd.aemeasurable hgmeas
-        have hriesz : (∫ z, g z.2 ∂πM) = ΛR (sndCC (X := X) g) :=
-          RealRMK.integral_rieszMeasure ΛR (sndCC (X := X) g)
-        have eBCF : (sndCC (X := X) g).toBoundedContinuousFunction
-            = PhiLM (0, g.toBoundedContinuousFunction) := by
-          apply BoundedContinuousFunction.ext
-          intro z
-          change g z.2 = (PhiLM (0, g.toBoundedContinuousFunction)) z
-          rw [PhiLM_apply]
-          change g z.2 = 0 + g z.2
-          ring
-        have hΛ : ΛR (sndCC (X := X) g)
-            = Pim (PhiLM (0, g.toBoundedContinuousFunction)) := by
-          rw [hΛR, eBCF]
-        have hPhi' := hPhi (0, g.toBoundedContinuousFunction)
-        have hL : (dualValLM (μ : Measure X) (ν : Measure Y)
-            (0, g.toBoundedContinuousFunction)) = ∫ y, g y ∂(ν : Measure Y) := by
-          have e : (dualValLM (μ : Measure X) (ν : Measure Y)
-              (0, g.toBoundedContinuousFunction))
-              = (∫ x, (0 : X →ᵇ ℝ) x ∂(μ : Measure X))
-                + ∫ y, g.toBoundedContinuousFunction y ∂(ν : Measure Y) := rfl
-          have z0 : (∫ x, (0 : X →ᵇ ℝ) x ∂(μ : Measure X)) = 0 := by
-            have e0 : (fun x => (0 : X →ᵇ ℝ) x) = (fun _ => (0:ℝ)) := rfl
-            rw [e0]
-            simp
-          have ef : (fun y => g.toBoundedContinuousFunction y) = (fun y => g y) := rfl
-          rw [e, z0, zero_add, ef]
-        rw [hmap, hriesz, hΛ, hPhi']
-        exact hL.symm
-      exact MeasureTheory.Measure.ext_of_integral_eq_on_compactlySupported hinter
+    · refine eq_map_rieszMeasure_of_integral ΛR (μ : Measure X) Prod.fst continuous_fst
+        fstCC (fun f z => rfl) fun f => ?_
+      have eBCF : (fstCC (Y := Y) f).toBoundedContinuousFunction
+          = PhiLM (f.toBoundedContinuousFunction, 0) := by
+        apply BoundedContinuousFunction.ext
+        intro z
+        change f z.1 = (PhiLM (f.toBoundedContinuousFunction, 0)) z
+        simp [PhiLM_apply]
+      rw [hΛR, eBCF, hPhi]
+      simp [dualValLM]
+    · refine eq_map_rieszMeasure_of_integral ΛR (ν : Measure Y) Prod.snd continuous_snd
+        sndCC (fun g z => rfl) fun g => ?_
+      have eBCF : (sndCC (X := X) g).toBoundedContinuousFunction
+          = PhiLM (0, g.toBoundedContinuousFunction) := by
+        apply BoundedContinuousFunction.ext
+        intro z
+        change g z.2 = (PhiLM (0, g.toBoundedContinuousFunction)) z
+        simp [PhiLM_apply]
+      rw [hΛR, eBCF, hPhi]
+      simp [dualValLM]
   · change (∫ z, c z ∂πM) ≤ Dstar + ε
     set costCC : C_c(X × Y, ℝ) :=
       CompactlySupportedContinuousMap.continuousMapEquiv ⟨c, hc⟩ with hcostCC

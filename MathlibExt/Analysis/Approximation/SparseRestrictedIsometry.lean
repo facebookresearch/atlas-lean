@@ -265,6 +265,28 @@ private lemma sqrt_sum_restr_sq_le {h : ι → ℝ} {W : Finset ι} {s : ℕ} (h
       rw [le_div_iff₀ hsq, mul_comm, ← mul_assoc, Real.mul_self_sqrt hs0.le]
       exact hM
 
+omit [Fintype ι] in
+/-- If `T ⊆ R` has `min s #R` elements carrying the largest entries of `|h|` on `R`, with `s > 0`,
+then every entry of `|h|` on `R \ T` is at most the average `(∑ j ∈ T, |h j|) / s`. -/
+private lemma abs_le_sum_div_of_top {h : ι → ℝ} {R T : Finset ι} {s : ℕ} (hs : 0 < s)
+    (hTR : T ⊆ R) (hT : #T = min s #R) (htop : ∀ j ∈ T, ∀ k ∈ R \ T, |h k| ≤ |h j|)
+    {k : ι} (hk : k ∈ R \ T) : |h k| ≤ (∑ j ∈ T, |h j|) / s := by
+  have hlt : #T < #R :=
+    card_lt_card ⟨hTR, fun hRT => (mem_sdiff.mp hk).2 (hRT (mem_sdiff.mp hk).1)⟩
+  have hcard : #T = s := by omega
+  rw [le_div_iff₀ (by exact_mod_cast hs)]
+  simpa [nsmul_eq_mul, hcard, mul_comm] using
+    card_nsmul_le_sum T (fun j => |h j|) |h k| (fun j hj => htop j hj k hk)
+
+omit [Fintype ι] in
+/-- For disjoint `A` and `B`, `h_{A ∪ B} = h_A + h_B`. -/
+private lemma restr_union_of_disjoint (h : ι → ℝ) {A B : Finset ι} (hAB : Disjoint A B) :
+    restr h (A ∪ B) = restr h A + restr h B := by
+  have h' := Set.indicator_union_of_disjoint (disjoint_coe.mpr hAB) h
+  rw [← coe_union] at h'
+  funext j
+  simpa [restr, Set.indicator_apply] using congrFun h' j
+
 /-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1: for `u` supported on `U` with
 `#U ≤ s` and `W` disjoint from `U`, if `|h| ≤ t` on `W` and `s t ≤ M`, then
 `|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. Proved by peeling off the `s` largest entries of
@@ -302,21 +324,14 @@ private lemma abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ
       exact le_add_of_nonneg_right (hW1 W)
     rw [not_le] at hWs
     obtain ⟨T, hTW, hTcard, htop⟩ := exists_top h W s
-    rw [min_eq_left hWs.le] at hTcard
     have hsplit : restr h W = restr h T + restr h (W \ T) := by
-      funext j
-      by_cases hjT : j ∈ T
-      · simp [restr, hjT, hTW hjT]
-      · by_cases hjW : j ∈ W <;> simp [restr, hjT, hjW]
-    have hT := base T hTcard.le (disjoint_of_subset_right hTW hUW) t M ht
-      (fun j hj => hbound j (hTW hj)) hM
+      rw [← restr_union_of_disjoint h disjoint_sdiff, union_sdiff_of_subset hTW]
+    have hT := base T (hTcard.trans_le (min_le_left _ _)) (disjoint_of_subset_right hTW hUW)
+      t M ht (fun j hj => hbound j (hTW hj)) hM
     have hrest := ih (W \ T) (by rw [card_sdiff_of_subset hTW]; omega)
       (disjoint_of_subset_right sdiff_subset hUW) ((∑ j ∈ T, |h j|) / s) (∑ j ∈ T, |h j|)
       (div_nonneg (hW1 T) hs0.le)
-      (fun k hk => by
-        rw [le_div_iff₀ hs0]
-        calc |h k| * s = ∑ _j ∈ T, |h k| := by rw [sum_const, hTcard, nsmul_eq_mul, mul_comm]
-          _ ≤ ∑ j ∈ T, |h j| := sum_le_sum fun j hj => htop j hj k hk)
+      (fun k hk => abs_le_sum_div_of_top (by omega) hTW hTcard htop hk)
       (by rw [mul_div_cancel₀ _ hs0.ne'])
     have hsum : ∑ j ∈ T, |h j| + ∑ j ∈ W \ T, |h j| = ∑ j ∈ W, |h j| := by
       rw [add_comm, sum_sdiff hTW]
@@ -346,21 +361,8 @@ private lemma sum_abs_le_of_mulVec_eq_zero_aux {Φ : Matrix (Fin m) ι ℝ} {s :
   have hdisj0W : Disjoint T₀ W := disjoint_of_subset_right sdiff_subset disjoint_compl_right
   have hdisj1W : Disjoint T₁ W := disjoint_sdiff
   have hM0 : 0 ≤ M := sum_nonneg fun j _ => abs_nonneg _
-  have hbound : ∀ k ∈ W, |h k| ≤ M / s := by
-    intro k hk
-    have hcard : #T₁ = s := by
-      by_contra hne
-      have hlt : #T₀ᶜ < s := by
-        rcases le_total s #T₀ᶜ with hle | hle
-        · rw [min_eq_left hle] at hT₁card; exact absurd hT₁card hne
-        · rw [min_eq_right hle] at hT₁card; omega
-      have : T₁ = T₀ᶜ := eq_of_subset_of_card_le hT₁R (by
-        rw [hT₁card]; exact (min_eq_right hlt.le).ge)
-      rw [hWdef, this, sdiff_self] at hk
-      exact absurd hk (notMem_empty k)
-    rw [le_div_iff₀ hs0]
-    calc |h k| * s = ∑ _j ∈ T₁, |h k| := by rw [sum_const, hcard, nsmul_eq_mul, mul_comm]
-      _ ≤ M := sum_le_sum fun j hj => htop j hj k hk
+  have hbound : ∀ k ∈ W, |h k| ≤ M / s := fun k hk =>
+    abs_le_sum_div_of_top (by omega) hT₁R hT₁card htop hk
   -- The tail estimate (10)–(11) combined with Lemma 2.1, for `h_{T₀}` and `h_{T₁}`.
   set K := (M + ∑ j ∈ W, |h j|) / √s with hK
   have hKL : M + ∑ j ∈ W, |h j| = ∑ j ∈ T₀ᶜ, |h j| := by
@@ -375,16 +377,10 @@ private lemma sum_abs_le_of_mulVec_eq_zero_aux {Φ : Matrix (Fin m) ι ℝ} {s :
   rw [← hK] at hb0 hb1
   -- `h = h_{T₀} + h_{T₁} + h_W`, so `Φ (h_{T₀} + h_{T₁}) = - Φ h_W`.
   have hdecomp : h = restr h T₀ + restr h T₁ + restr h W := by
+    rw [add_assoc, ← restr_union_of_disjoint h hdisj1W, hWdef, union_sdiff_of_subset hT₁R,
+      ← restr_union_of_disjoint h disjoint_compl_right, union_compl]
     funext j
-    by_cases h0 : j ∈ T₀
-    · have h1 : j ∉ T₁ := disjoint_left.mp hdisj01 h0
-      have h2 : j ∉ W := disjoint_left.mp hdisj0W h0
-      simp [restr, h0, h1, h2]
-    · by_cases h1 : j ∈ T₁
-      · have h2 : j ∉ W := disjoint_left.mp hdisj1W h1
-        simp [restr, h0, h1, h2]
-      · have h2 : j ∈ W := by rw [hWdef, mem_sdiff, mem_compl]; exact ⟨h0, h1⟩
-        simp [restr, h0, h1, h2]
+    simp [restr]
   set u := restr h T₀ + restr h T₁ with hu
   have hΦu : Φ *ᵥ u = -(Φ *ᵥ restr h W) := by
     have : Φ *ᵥ u + Φ *ᵥ restr h W = 0 := by rw [← mulVec_add, ← hdecomp, hh]
@@ -400,13 +396,7 @@ private lemma sum_abs_le_of_mulVec_eq_zero_aux {Φ : Matrix (Fin m) ι ℝ} {s :
   have hA0 : 0 ≤ A := sum_nonneg fun j _ => sq_nonneg _
   have hB0 : 0 ≤ B := sum_nonneg fun j _ => sq_nonneg _
   have hunorm : ∑ j, u j ^ 2 = A + B := by
-    have : u = restr h (T₀ ∪ T₁) := by
-      funext j
-      by_cases h0 : j ∈ T₀
-      · have h1 : j ∉ T₁ := disjoint_left.mp hdisj01 h0
-        simp [hu, restr, h0, h1]
-      · by_cases h1 : j ∈ T₁ <;> simp [hu, restr, h0, h1]
-    rw [this, sum_restr_sq, sum_union hdisj01]
+    rw [hu, ← restr_union_of_disjoint h hdisj01, sum_restr_sq, sum_union hdisj01]
   obtain ⟨hlow, -⟩ := hΦ u husp
   have hΦu2 : ∑ i, (Φ *ᵥ u) i ^ 2 =
       -((Φ *ᵥ restr h T₀) ⬝ᵥ (Φ *ᵥ restr h W)) - (Φ *ᵥ restr h T₁) ⬝ᵥ (Φ *ᵥ restr h W) := by

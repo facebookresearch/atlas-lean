@@ -655,16 +655,6 @@ end EdgeDeletion
 
 section CMI
 
--- For almost every `z`, almost every section of the density in `y` at `z` is integrable.
-lemma ae_ae_integrable_sectionY :
-    ∀ᵐ z : Fin d → ℝ, ∀ᵐ x : ℝ, Integrable fun y => P.p (x, y, z) :=
-  Measure.ae_ae_of_ae_prod (ae_integrable_sectionY P)
-
--- For almost every `z`, almost every section of the density in `x` at `z` is integrable.
-lemma ae_ae_integrable_sectionX :
-    ∀ᵐ z : Fin d → ℝ, ∀ᵐ y : ℝ, Integrable fun x => P.p (x, y, z) :=
-  Measure.ae_ae_of_ae_prod (ae_integrable_sectionX P)
-
 -- `CMI(X; Y | Z) = KL(p ‖ p(x, z) p(y, z) / p(z))`.
 theorem cmi_eq_klDiv_ciLaw : cmi P = klDiv (jointLaw P) (ciLaw P) := by
   have hG : Measurable (Function.uncurry fun (z : Fin d → ℝ) (xy : ℝ × ℝ) =>
@@ -697,7 +687,8 @@ theorem cmi_eq_klDiv_ciLaw : cmi P = klDiv (jointLaw P) (ciLaw P) := by
   have hfst : ∀ᵐ z ∂C,
       κ.fst z = volume.withDensity fun x => ENNReal.ofReal (densXZ P x z / densZ P z) := by
     filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hn,
-      (withDensity_absolutelyContinuous _ _).ae_le (ae_ae_integrable_sectionY P)] with z hz hsec
+      (withDensity_absolutelyContinuous _ _).ae_le
+        (Measure.ae_ae_of_ae_prod (ae_integrable_sectionY P))] with z hz hsec
     rw [Kernel.fst_apply, hκ z hz, Measure.volume_eq_prod,
       map_fst_withDensity_ofReal_prod _ _ (hmz z)
         (fun _ => div_nonneg (P.nonneg _) (densZ_nonneg P _))
@@ -706,7 +697,8 @@ theorem cmi_eq_klDiv_ciLaw : cmi P = klDiv (jointLaw P) (ciLaw P) := by
   have hsnd : ∀ᵐ z ∂C,
       κ.snd z = volume.withDensity fun y => ENNReal.ofReal (densYZ P y z / densZ P z) := by
     filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hn,
-      (withDensity_absolutelyContinuous _ _).ae_le (ae_ae_integrable_sectionX P)] with z hz hsec
+      (withDensity_absolutelyContinuous _ _).ae_le
+        (Measure.ae_ae_of_ae_prod (ae_integrable_sectionX P))] with z hz hsec
     rw [Kernel.snd_apply, hκ z hz, Measure.volume_eq_prod,
       Measure.map_snd_withDensity_prod _ _ (hmz z).ennreal_ofReal]
     refine withDensity_congr_ae ?_
@@ -871,7 +863,7 @@ lemma ae_r_eq_of_indepFun
     (h : (fun w : ℝ × ℝ × (Fin d → ℝ) => w.2.1) ⟂ᵢ[jointLaw P] fun w => w.2.2) :
     ∀ᵐ z : Fin d → ℝ, ∀ x, r P x z = densXZ P x z / densZ P z := by
   have h1 := Measure.ae_ae_of_ae_prod (ae_densYZ_eq_of_indepFun P h)
-  filter_upwards [h1, ae_ae_integrable_sectionX P] with z hz hsec x
+  filter_upwards [h1, Measure.ae_ae_of_ae_prod (ae_integrable_sectionX P)] with z hz hsec x
   rw [r, densXZ, ← integral_div]
   refine integral_congr_ae ?_
   filter_upwards [hz, hsec] with y hy hint

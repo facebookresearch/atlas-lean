@@ -583,6 +583,14 @@ private theorem nullVector_apply_internal {T : UnrootedBinaryTree X}
     simp
   · simp [h]
 
+omit [DecidableEq X] in
+/-- The coordinate at an internal edge `I` of the combination `∑_J g_J w_J`, over the internal
+edges `J`, of the vectors `w_J` is `g_I`. -/
+private theorem sum_smul_nullVector_apply {T : UnrootedBinaryTree X} (g : internalEdges T → ℝ)
+    (I : internalEdges T) : (∑ J : internalEdges T, g J • nullVector T J) I = g I := by
+  classical
+  simp [Finset.sum_apply, nullVector_apply_internal I.2]
+
 private theorem coeff_identity (a b : ℝ) (ha : 1 ≤ a) (hn : 3 ≤ a + b) :
     b / ((a + b) * a) * 1 + (-1 / ((a + b) * (a + b - 1)) +
       (a + b - 2) / (a + b - 1) * (-(b - 1) / ((a + b - 2) * a))) = 0 := by
@@ -689,11 +697,7 @@ theorem ker_shapleyMatrix (T : UnrootedBinaryTree X) (hn : 3 ≤ Fintype.card X)
     rw [Fintype.linearIndependent_iff]
     intro g hg I
     have h := congrFun hg I
-    rw [Finset.sum_apply, Pi.zero_apply] at h
-    simp only [Pi.smul_apply, smul_eq_mul, nullVector_apply_internal I.2] at h
-    rw [sum_eq_single I (fun J _ hJ => by rw [ite_eq_right (fun h' => hJ (Subtype.ext h').symm),
-      mul_zero]) (fun h' => absurd (mem_univ I) h'), ite_eq_left rfl, mul_one] at h
-    exact h
+    rwa [sum_smul_nullVector_apply g I, Pi.zero_apply] at h
   have hspan : Submodule.span ℝ (Set.range fun I : internalEdges T => nullVector T I) =
       LinearMap.ker (shapleyMatrix T).mulVecLin := by
     apply le_antisymm
@@ -710,11 +714,7 @@ theorem ker_shapleyMatrix (T : UnrootedBinaryTree X) (hn : 3 ≤ Fintype.card X)
         rw [Matrix.mulVec_smul, mulVec_nullVector hn I.1, smul_zero]
       have hu_int : ∀ I ∈ internalEdges T, u I = 0 := by
         intro I hI
-        rw [hu, Pi.sub_apply, Finset.sum_apply]
-        simp only [Pi.smul_apply, smul_eq_mul, nullVector_apply_internal hI]
-        rw [sum_eq_single ⟨I, hI⟩ (fun J _ hJ => by
-          rw [ite_eq_right (fun h' => hJ (Subtype.ext h').symm), mul_zero])
-          (fun h' => absurd (mem_univ _) h'), ite_eq_left rfl, mul_one, sub_self]
+        rw [hu, Pi.sub_apply, sum_smul_nullVector_apply (fun J => w J) ⟨I, hI⟩, sub_self]
       have hu_eq : u = ∑ i, Pi.single (leafEdge T i) (u (leafEdge T i)) := by
         funext e
         rw [Finset.sum_apply]
@@ -992,6 +992,19 @@ private theorem HasTwoCaterpillars.image {S : Finset (Finset (Fin 16))}
     ⟨_, mem_image_of_mem _ hR₁, map_subset_map.mpr hR₁S, by rw [card_map, hR₁3]⟩,
     ⟨_, mem_image_of_mem _ hR₂, map_subset_map.mpr hR₂S, by rw [card_map, hR₂3]⟩⟩
 
+/-- If the split-count profiles `i ↦ c(i, e)` of the edges `e` of `T` form exactly the finset `P`,
+and `T` has as many edges as `P` has elements, then sending each edge to its profile is a
+bijection from the edges of `T` onto `P`. -/
+private noncomputable def edgeSetEquivProfiles (T : UnrootedBinaryTree X) {P : Finset (X → ℕ)}
+    (himg : (univ : Finset T.G.edgeSet).image (fun (e : T.G.edgeSet) i => splitCount T e i) = P)
+    (hcard : Fintype.card T.G.edgeSet = P.card) : T.G.edgeSet ≃ P :=
+  let f := fun (e : T.G.edgeSet) (i : X) => splitCount T e i
+  have hinj : Function.Injective f := by
+    rw [← Set.injOn_univ, ← Finset.coe_univ, ← Finset.card_image_iff]
+    rw [himg, Finset.card_univ, hcard]
+  (Equiv.ofInjective f hinj).trans
+    (Equiv.subtypeEquivRight fun p => by rw [← himg, mem_image_univ_iff_mem_range])
+
 /-- **Split counts and Shapley values do not determine the topology of the tree.** Call an
 unrooted binary phylogenetic tree on a finite set $X$ of taxa a finite tree whose leaves, the
 vertices of degree $1$, are labelled bijectively by $X$, and whose other vertices have degree $3$.
@@ -1038,36 +1051,19 @@ theorem exists_not_iso_shapleyMatrix :
     have himg₂ := image_splitCount T₂ 15
     rw [hT₁] at himg₁
     rw [hT₂, ← image_profile_clusters] at himg₂
-    have hE : ∀ T : UnrootedBinaryTree (Fin 16), Fintype.card T.G.edgeSet = 29 := by
+    set P := clusters₁.image (profile (Fintype.card (Fin 16))) with hP
+    have hE : ∀ T : UnrootedBinaryTree (Fin 16), Fintype.card T.G.edgeSet = P.card := by
       intro T
       have := card_edgeSet T
       rw [Fintype.card_fin] at this
+      rw [hP, card_image_profile_clusters]
       omega
-    set P := clusters₁.image (profile (Fintype.card (Fin 16))) with hP
-    let f₁ : T₁.G.edgeSet → P := fun e => ⟨fun i => splitCount T₁ e i, by
-      rw [← himg₁]
-      exact mem_image_of_mem _ (mem_univ e)⟩
-    let f₂ : T₂.G.edgeSet → P := fun e => ⟨fun i => splitCount T₂ e i, by
-      rw [← himg₂]
-      exact mem_image_of_mem _ (mem_univ e)⟩
-    have hf₁ : Function.Bijective f₁ := by
-      rw [Fintype.bijective_iff_surjective_and_card]
-      refine ⟨?_, by rw [hE, Fintype.card_coe, hP, card_image_profile_clusters]⟩
-      rintro ⟨g, hg⟩
-      rw [← himg₁] at hg
-      obtain ⟨e, -, rfl⟩ := mem_image.mp hg
-      exact ⟨e, rfl⟩
-    have hf₂ : Function.Bijective f₂ := by
-      rw [Fintype.bijective_iff_surjective_and_card]
-      refine ⟨?_, by rw [hE, Fintype.card_coe, hP, card_image_profile_clusters]⟩
-      rintro ⟨g, hg⟩
-      rw [← himg₂] at hg
-      obtain ⟨e, -, rfl⟩ := mem_image.mp hg
-      exact ⟨e, rfl⟩
-    let τ := (Equiv.ofBijective f₁ hf₁).trans (Equiv.ofBijective f₂ hf₂).symm
+    let e₁ := edgeSetEquivProfiles T₁ himg₁ (hE T₁)
+    let e₂ := edgeSetEquivProfiles T₂ himg₂ (hE T₂)
+    let τ := e₁.trans e₂.symm
     have hτ : ∀ i k, splitCount T₂ (τ k) i = splitCount T₁ k i := by
       intro i k
-      have := (Equiv.ofBijective f₂ hf₂).apply_symm_apply (f₁ k)
+      have := e₂.apply_symm_apply (e₁ k)
       exact congrFun (congrArg Subtype.val this) i
     have hM : ∀ i k, shapleyMatrix T₂ (Equiv.refl _ i) (τ k) = shapleyMatrix T₁ i k := by
       intro i k

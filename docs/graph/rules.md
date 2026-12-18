@@ -80,6 +80,17 @@ special rows: held declarations, duplicates and Mathlib-credited pages.
     linked declarations do. A refutation settles only the form it refutes;
     when that form is a special case of the page's statement, the statement's
     refutation follows.
+  - A credit to a source, or a locator or claim about it, that was not checked
+    against the source first-hand ends with the marker
+    ` (not read; unverified)`, placed right after the full locator (or, without
+    a locator, before the clause's final punctuation). The marker states
+    verification status only and makes no judgment about the author. For a
+    work the maintainers have listed, it is required, whether or not the work
+    was read, exactly when the credit was first written after the listing and
+    the same person has no earlier record crediting that work that GitHub dates
+    before the listing (a pull request, review or merge); the maintainers apply
+    this part in review. A contributor's own agents posting under the
+    contributor's account count as the same person.
   - A paper accepted but not yet published settles what it proves when its
     acceptance is public and dated. Say so, as in `The arXiv listing states
     the paper was accepted to <journal> (arXiv:<id>v<k>, listing read
@@ -217,7 +228,7 @@ Never edit these by hand:
   refuse them, and the tests fail on them.
 - Build outputs, never committed: the website, `lean-facts` output,
   `site-src/`, `site/`, the dependency dump.
-- `scripts/wiki-sync.json` and `graph/atlas.json`
+- `graph/atlas.json`
   ([The declarations sync](maintaining.md#the-declarations-sync)), and
   `scripts/mathgraph-map.jsonl` ([The map](maintaining.md#the-map)).
 

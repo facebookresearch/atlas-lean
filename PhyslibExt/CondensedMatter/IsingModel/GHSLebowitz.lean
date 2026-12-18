@@ -467,17 +467,12 @@ noncomputable def ghsLFibreExpectation (β h : ℝ)
 noncomputable def ghsLAgreementProb (β h : ℝ) (q : ConfigSpace V) : ℝ :=
   ghsLFibreMass G β h q / (isingZ G β h) ^ 2
 
-omit [DecidableEq V] in
-lemma ghsLFibreWeight_pos (β h : ℝ) (q a : ConfigSpace V) :
-    0 < ghsLFibreWeight G β h q a :=
-  mul_pos (isingWeight_pos G β h a) (isingWeight_pos G β h (ghsLMate q a))
-
 lemma ghsLFibreMass_pos (β h : ℝ) (q : ConfigSpace V) :
     0 < ghsLFibreMass G β h q := by
   unfold ghsLFibreMass
   apply Finset.sum_pos
   · intro a _
-    exact ghsLFibreWeight_pos G β h q a
+    exact mul_pos (isingWeight_pos G β h a) (isingWeight_pos G β h (ghsLMate q a))
   · exact Finset.univ_nonempty
 
 lemma ghsLAgreementProb_nonneg (β h : ℝ) :

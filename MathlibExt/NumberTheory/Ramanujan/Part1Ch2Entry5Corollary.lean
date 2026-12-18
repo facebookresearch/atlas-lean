@@ -50,6 +50,11 @@ private lemma auxExpand2 (N : ℕ) :
   simp [Finset.sum_range_succ]
   ring
 
+/-- The denominator of the series factors as `(6(N+1))³ - 6(N+1) = (6N+5)(6N+6)(6N+7)`. -/
+private lemma auxDen_eq (N : ℕ) :
+    (6 * ((N : ℝ) + 1)) ^ 3 - 6 * ((N : ℝ) + 1) = (6 * N + 5) * (6 * N + 6) * (6 * N + 7) := by
+  ring
+
 private lemma auxStep (N : ℕ) :
     (2 : ℝ) / ((6 * ((N : ℝ) + 1)) ^ 3 - 6 * ((N : ℝ) + 1))
     = (1 / (6 * (N : ℝ) + 2) + 1 / (6 * (N : ℝ) + 3) + 1 / (6 * (N : ℝ) + 4)
@@ -57,7 +62,6 @@ private lemma auxStep (N : ℕ) :
       - (1 / 2) * (1 / (3 * (N : ℝ) + 1) + 1 / (3 * (N : ℝ) + 2) + 1 / (3 * (N : ℝ) + 3))
       - (1 / 3) * (1 / (2 * (N : ℝ) + 1) + 1 / (2 * (N : ℝ) + 2))
       - (1 / 6) * (1 / ((N : ℝ) + 1)) := by
-  have xnn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg _
   have d1 : (6 : ℝ) * (N : ℝ) + 2 ≠ 0 := by positivity
   have d2 : (6 : ℝ) * (N : ℝ) + 3 ≠ 0 := by positivity
   have d3 : (6 : ℝ) * (N : ℝ) + 4 ≠ 0 := by positivity
@@ -70,17 +74,7 @@ private lemma auxStep (N : ℕ) :
   have g1 : (2 : ℝ) * (N : ℝ) + 1 ≠ 0 := by positivity
   have g2 : (2 : ℝ) * (N : ℝ) + 2 ≠ 0 := by positivity
   have hN : (N : ℝ) + 1 ≠ 0 := by positivity
-  have h6M : (0 : ℝ) < 6 * ((N : ℝ) + 1) := by positivity
-  have ha : (0 : ℝ) < 6 * ((N : ℝ) + 1) - 1 := by
-    have hle : (6 : ℝ) ≤ 6 * ((N : ℝ) + 1) := by nlinarith [xnn]
-    linarith
-  have hb : (0 : ℝ) < 6 * ((N : ℝ) + 1) + 1 := by positivity
-  have hD1 : (6 : ℝ) * ((N : ℝ) + 1) ≠ 0 := ne_of_gt h6M
-  have hD2 : (6 : ℝ) * ((N : ℝ) + 1) - 1 ≠ 0 := ne_of_gt ha
-  have hD3 : (6 : ℝ) * ((N : ℝ) + 1) + 1 ≠ 0 := ne_of_gt hb
-  have hfac : ((6 : ℝ) * ((N : ℝ) + 1)) ^ 3 - 6 * ((N : ℝ) + 1)
-      = (6 * ((N : ℝ) + 1)) * (6 * ((N : ℝ) + 1) - 1) * (6 * ((N : ℝ) + 1) + 1) := by ring
-  rw [hfac]
+  rw [auxDen_eq]
   field_simp
   ring
 
@@ -133,31 +127,28 @@ private lemma auxSm2 : StrictMono (fun N : ℕ => 2 * N) := by
   simp only
   omega
 
+/-- Along any index sequence `u` tending to infinity, `auxHR (u N) - log (u N)` tends to the
+Euler–Mascheroni constant. -/
+private lemma auxLim_comp {u : ℕ → ℕ} (hu : Filter.Tendsto u Filter.atTop Filter.atTop) :
+    Filter.Tendsto (fun N : ℕ => auxHR (u N) - Real.log ((u N : ℕ) : ℝ))
+      Filter.atTop (nhds Real.eulerMascheroniConstant) := by
+  simpa only [Function.comp_def, ← auxHReq] using Real.tendsto_harmonic_sub_log.comp hu
+
 private lemma auxLim1 : Filter.Tendsto (fun N : ℕ => auxHR N - Real.log ((N : ℕ) : ℝ))
-    Filter.atTop (nhds Real.eulerMascheroniConstant) := by
-  simp only [auxHReq]
-  exact Real.tendsto_harmonic_sub_log
+    Filter.atTop (nhds Real.eulerMascheroniConstant) :=
+  auxLim_comp Filter.tendsto_id
 
 private lemma auxLim6 : Filter.Tendsto (fun N : ℕ => auxHR (6 * N + 1) - Real.log ((6 * N + 1 : ℕ) : ℝ))
-    Filter.atTop (nhds Real.eulerMascheroniConstant) := by
-  have hcomp := Real.tendsto_harmonic_sub_log.comp auxSm6.tendsto_atTop
-  simp only [Function.comp_def] at hcomp
-  simp only [← auxHReq] at hcomp
-  exact hcomp
+    Filter.atTop (nhds Real.eulerMascheroniConstant) :=
+  auxLim_comp auxSm6.tendsto_atTop
 
 private lemma auxLim3 : Filter.Tendsto (fun N : ℕ => auxHR (3 * N) - Real.log ((3 * N : ℕ) : ℝ))
-    Filter.atTop (nhds Real.eulerMascheroniConstant) := by
-  have hcomp := Real.tendsto_harmonic_sub_log.comp auxSm3.tendsto_atTop
-  simp only [Function.comp_def] at hcomp
-  simp only [← auxHReq] at hcomp
-  exact hcomp
+    Filter.atTop (nhds Real.eulerMascheroniConstant) :=
+  auxLim_comp auxSm3.tendsto_atTop
 
 private lemma auxLim2 : Filter.Tendsto (fun N : ℕ => auxHR (2 * N) - Real.log ((2 * N : ℕ) : ℝ))
-    Filter.atTop (nhds Real.eulerMascheroniConstant) := by
-  have hcomp := Real.tendsto_harmonic_sub_log.comp auxSm2.tendsto_atTop
-  simp only [Function.comp_def] at hcomp
-  simp only [← auxHReq] at hcomp
-  exact hcomp
+    Filter.atTop (nhds Real.eulerMascheroniConstant) :=
+  auxLim_comp auxSm2.tendsto_atTop
 
 private lemma auxLimE : Filter.Tendsto
     (fun N : ℕ => (auxHR (6 * N + 1) - Real.log ((6 * N + 1 : ℕ) : ℝ))
@@ -237,17 +228,8 @@ private lemma auxLimL : Filter.Tendsto
 
 private lemma auxNonneg (j : ℕ) :
     0 ≤ (2 : ℝ) / ((6 * ((j : ℝ) + 1)) ^ 3 - 6 * ((j : ℝ) + 1)) := by
-  have hpos : (0 : ℝ) < 6 * ((j : ℝ) + 1) := by positivity
-  have ha : (0 : ℝ) < 6 * ((j : ℝ) + 1) - 1 := by
-    have hle : (6 : ℝ) ≤ 6 * ((j : ℝ) + 1) := by
-      have hj : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg _
-      linarith
-    linarith
-  have hb : (0 : ℝ) < 6 * ((j : ℝ) + 1) + 1 := by positivity
-  have hfac : ((6 : ℝ) * ((j : ℝ) + 1)) ^ 3 - 6 * ((j : ℝ) + 1)
-      = (6 * ((j : ℝ) + 1)) * (6 * ((j : ℝ) + 1) - 1) * (6 * ((j : ℝ) + 1) + 1) := by ring
-  rw [hfac]
-  exact div_nonneg (by norm_num) (le_of_lt (mul_pos (mul_pos hpos ha) hb))
+  rw [auxDen_eq]
+  positivity
 
 private lemma auxTendsto : Filter.Tendsto
     (fun N : ℕ => ∑ j ∈ Finset.range N, (2 : ℝ) / ((6 * ((j : ℝ) + 1)) ^ 3 - 6 * ((j : ℝ) + 1)))

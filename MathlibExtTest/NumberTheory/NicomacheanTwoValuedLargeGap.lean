@@ -28,3 +28,15 @@ example :
     ∃ a b : ℤ, 0 < a ∧ a < b ∧ ∃ σ : List ℤ, (∀ x ∈ σ, x = a ∨ x = b) ∧ a ∈ σ ∧ b ∈ σ ∧
       nicomacheanNu σ = 0 ∧ 1 - (1 / 100 : ℝ) < ((b - a : ℤ) : ℝ) / σ.length :=
   exists_two_valued_nicomachean_large_gap (by norm_num)
+
+-- At ε = 0, the normalized gap must exceed one.
+example :
+    ∃ a b : ℤ, 0 < a ∧ a < b ∧ ∃ σ : List ℤ, (∀ x ∈ σ, x = a ∨ x = b) ∧ a ∈ σ ∧ b ∈ σ ∧
+      nicomacheanNu σ = 0 ∧ 1 - (0 : ℝ) < ((b - a : ℤ) : ℝ) / σ.length :=
+  exists_two_valued_nicomachean_gap_gt (1 - 0)
+
+-- At ε = −1, the normalized gap must exceed two.
+example :
+    ∃ a b : ℤ, 0 < a ∧ a < b ∧ ∃ σ : List ℤ, (∀ x ∈ σ, x = a ∨ x = b) ∧ a ∈ σ ∧ b ∈ σ ∧
+      nicomacheanNu σ = 0 ∧ 1 - (-1 : ℝ) < ((b - a : ℤ) : ℝ) / σ.length :=
+  exists_two_valued_nicomachean_gap_gt (1 - (-1))

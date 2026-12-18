@@ -4,7 +4,7 @@ Let $c \in \mathbb{R}^d$ be an objective vector and $h_1, \dots, h_{d+n}$ constr
 
 ## Remarks
 
-The source's claims beyond the statement above. Mount permutes all $i$ halfspaces inserted so far, not only the randomly ordered ones, and states: "Thus, the optimum changes if and only if either one of the $d$ defining halfspaces was the last halfspace inserted. Since all of the $i$ halfspaces are equally likely to be last, this happens with probability $d/i$. Therefore, $p_i = d/i$." (Lecture 7, "Backwards Analysis for Randomized LP").
+The source's claims beyond the statement above. Mount permutes all $i$ halfspaces inserted so far, not only the randomly ordered ones. His backwards argument: the optimum changes exactly when the halfspace inserted last is one of the $d$ halfspaces that define it; each of the $i$ halfspaces is equally likely to come last, so this has probability $d/i$, and $p_i = d/i$ (Lecture 7, "Backwards Analysis for Randomized LP").
 
 ## Sources
 
