@@ -29,10 +29,12 @@ A finite-limit category is *weakly locally cartesian closed* (w.l.c.c.) if for a
 ## Proof depends on
 
 - [Assemblies, modest sets and partitioned assemblies](assemblies-over-a-partial-combinatory-algebra.md)
+- [DCOs induced by PCAs are functionally complete](induced-dcos-are-functionally-complete.md)
+- [A cartesian shallow functionally complete DCO yields a PCA](functionally-complete-dco-gives-pca.md)
 
 ## Expansion
 
-- Proof prerequisites not yet pages (all proved in the source): Lemmas 2.12 and 2.14 (PCAs = functionally complete shallow cartesian DCOs); Proposition 3.6 (shallow cartesian DCOs ↔ well-pointed local categories with a discrete generic object); Proposition 3.7 (functional completeness ↔ w.l.c.c.); Lemma 3.5.
+Prove Lemma 3.5, Proposition 3.6 (shallow cartesian DCOs correspond to well-pointed local categories with a discrete generic object) and Proposition 3.7 (functional completeness corresponds to weak local cartesian closure) (Frey, §3).
 
 ## Sources
 
