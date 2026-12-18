@@ -52,7 +52,7 @@ Average uniformly over a finite left vertex set and a nonempty finite set of inc
 indices. An empty left set gives zero for both the average score and the agreement rate. Each
 edge specifies an endpoint in a finite right vertex set and a permutation carrying the $n>0$
 left labels to right labels. Each right table takes real values in $[-1,1]$ on the uniform sign
-cube. Choose any label at each left vertex and $0\le\rho<1$. Relabel neighboring parity
+cube. Choose any label at each left vertex and $0\le\rho\le1$. Relabel neighboring parity
 coefficients to the left alphabet and average them for each frequency, obtaining $a_S$. Define
 the score of the chosen left label $i$ to be the sum over $S$ containing $i$ of
 $\rho^{\max\{|S|-1,0\}}a_S^2$. There is a deterministic choice of one label per right vertex
@@ -66,7 +66,7 @@ and empty-left convention is proved here; no hardness result is asserted. -/
 theorem decode_neighbor_influences {U V R : Type*} [Fintype U] [Fintype R]
     [Nonempty R] [Finite V] {n : ℕ} [NeZero n] (dst : U → R → V)
     (perm : U → R → Equiv.Perm (Fin n)) (f : V → BoolCube n → ℝ) (hf : ∀ v x, |f v x| ≤ 1)
-    (left : U → Fin n) (ρ : ℝ) (hρ : ρ ∈ Set.Ico 0 1) :
+    (left : U → Fin n) (ρ : ℝ) (hρ : ρ ∈ Set.Icc 0 1) :
     let a := fun u (S : Finset (Fin n)) => 𝔼 j, boolFourierCoeff n (f (dst u j))
       (S.map (perm u j).toEmbedding)
     let score := fun u => ∑ S : Finset (Fin n) with left u ∈ S, ρ^(S.card-1)*(a u S)^2
@@ -77,7 +77,7 @@ theorem decode_neighbor_influences {U V R : Type*} [Fintype U] [Fintype R]
   intro a score
   let I v i := influence ρ (boolFourierCoeff n (f v)) i
   let weight v i := (1-ρ)*I v i
-  have total v : ∑ i, weight v i ≤ 1 := mass_bound _ ⟨hρ.1,hρ.2.le⟩ _ (hf v)
+  have total v : ∑ i, weight v i ≤ 1 := mass_bound _ ⟨hρ.1,hρ.2⟩ _ (hf v)
   have trans (u j) : (∑ S : Finset (Fin n) with left u ∈ S,
       ρ^(S.card-1) * (boolFourierCoeff n (f (dst u j)) (S.map (perm u j).toEmbedding))^2) =
       I (dst u j) (perm u j (left u)) := by
@@ -92,7 +92,7 @@ theorem decode_neighbor_influences {U V R : Type*} [Fintype U] [Fintype R]
       Fintype.expect_const] at e; change (𝔼 j, z j)^2 ≤ 𝔼 j, z j^2; dsimp [a] at e; nlinarith
   have row u : (1-ρ)*score u ≤ 𝔼 j, weight (dst u j) (perm u j (left u)) := by
     dsimp only [weight]; rw [← mul_expect]
-    apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr hρ.2.le)
+    apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr hρ.2)
     dsimp only [score]; apply (sum_le_sum (s := univ.filter (fun S : Finset (Fin n) => left u ∈ S))
       (fun S _ => mul_le_mul_of_nonneg_left (jensen u S) (pow_nonneg hρ.1 _))).trans_eq
     simp_rw [mul_expect]; rw [← expect_sum_comm]; simp_rw [trans]
@@ -105,7 +105,7 @@ theorem decode_neighbor_influences {U V R : Type*} [Fintype U] [Fintype R]
     exact ⟨i,fun l => hi l (mem_univ l)⟩
   choose right best using pick; refine ⟨right,?_⟩
   have wp v i : 0 ≤ weight v i := by
-    dsimp only [weight,I,influence]; apply mul_nonneg (sub_nonneg.mpr hρ.2.le)
+    dsimp only [weight,I,influence]; apply mul_nonneg (sub_nonneg.mpr hρ.2)
     exact sum_nonneg fun S _ => mul_nonneg (pow_nonneg hρ.1 _) (sq_nonneg _)
   have charge v : (∑ i, weight v i * edges v i) ≤ edges v (right v) := by
     apply (sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left (best v i) (wp v i)).trans
