@@ -1,6 +1,6 @@
 # Ring homomorphism of commutative rings with identity
 
-Let $R$ and $R'$ be [commutative rings with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md). A ring homomorphism, or simply a ring map, $\varphi \colon R \to R'$ is a map preserving sums, products and $1$: $\varphi(x + y) = \varphi(x) + \varphi(y)$ and $\varphi(xy) = \varphi(x)\varphi(y)$ for all $x, y \in R$, and $\varphi(1) = 1$.
+Let $R$ and $R'$ be [commutative rings with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md). A *ring homomorphism* (or *ring map*) $\varphi\colon R\to R'$ is a map with $\varphi(1)=1$ that is additive and multiplicative: $\varphi(x+y)=\varphi(x)+\varphi(y)$ and $\varphi(xy)=\varphi(x)\varphi(y)$ for all $x,y\in R$.
 
 ## Depends on
 
