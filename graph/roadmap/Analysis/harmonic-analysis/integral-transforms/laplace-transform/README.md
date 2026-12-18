@@ -1,5 +1,8 @@
 # Laplace transform
 
+- [One-period formulas for the Laplace transform](one-period-inputs/README.md)
+- [Time delays in the one-sided Laplace transform](time-delays/README.md)
+
 - [Convergence of the Laplace transform](laplace-convergent.md)
 - [The one-sided Laplace transform](laplace.md)
 - [Laplace transform with a given value](has-laplace.md)
@@ -13,3 +16,4 @@
 - [Laplace transform of a derivative](laplace-transform-of-a-derivative.md)
 - [The one-sided Laplace transform as a damped Fourier transform](one-sided-laplace-transform-as-a-damped-fourier-transform.md)
 - [Sign-variation bound for Laplace transforms](sign-variation-bound-for-laplace-transforms.md)
+- [Inflow delay and incompatible outflow data for half-line transport](inflow-delay-and-incompatible-outflow-data.md)

@@ -2,12 +2,6 @@
 
 Let $F$ be the holomorphic sum of $\sum_{n\ge 0}a_nz^n$ in its disc of convergence, and suppose the radius $r$ satisfies $0<r<\infty$. Then $F$ has at least one dominant singularity on $|z|=r$.
 
-
-
-## Expansion
-
-Prerequisite still to attach: a Mathlib-credited page for the identity principle [`AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Uniqueness.lean#L224).
-
 ## Depends on
 
 - [Dominant singularities of a Taylor series](dominant-singularity.md)
@@ -15,6 +9,9 @@ Prerequisite still to attach: a Mathlib-credited page for the identity principle
 ## Proof depends on
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [Identity principle for analytic functions on a connected set](../../../../../Analysis/complex-analysis/analytic-function-spaces/analytic-continuation-and-monodromy/identity-principle-for-analytic-functions.md)
+- [Functions that agree near a point have the same power series there](../../../../../Analysis/complex-analysis/analytic-function-spaces/analytic-continuation-and-monodromy/power-series-of-agreeing-functions-are-equal.md)
+- [A thickening of a compact set stays inside an open set containing it](../../../../../Topology/metric-spaces/compact-set-thickening-in-an-open-set.md)
 
 ## Sources
 
