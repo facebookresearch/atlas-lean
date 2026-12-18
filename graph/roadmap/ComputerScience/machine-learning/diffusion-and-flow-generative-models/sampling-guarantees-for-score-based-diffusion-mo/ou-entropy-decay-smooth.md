@@ -25,10 +25,24 @@ $$
 ## Proof depends on
 
 - [Forward process at time zero](ou-marginal-zero.md)
+- [Stationarity of the standard Gaussian](ou-marginal-std-gaussian.md)
+- [Kl Div prod prod eq kl Div](../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/reference-output-kl-identity/kl-div-prod-prod-eq-kl-div.md)
+- [Data-processing inequality for the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-map-le.md)
 - [Density of the forward Ornstein–Uhlenbeck marginal relative to the standard Gaussian](ou-marginal-density.md)
-- [Entropy dissipation along the Ornstein–Uhlenbeck process](ou-entropy-dissipation.md)
 - [Gross' logarithmic Sobolev inequality](../../../../Probability/concentration-inequalities/transport-cost-inequalities/kl-div-with-density-std-gaussian-le.md)
+
+## Expansion
+
+1. Prove or cite a proof that under the hypotheses above, for every $t>0$ the Ornstein–Uhlenbeck flow satisfies the entropy dissipation identity
+
+    $$
+    \frac{d}{dt}\mathrm{KL}(q_t\,\|\,\gamma)=-I(q_t\,\|\,\gamma),
+    \qquad I(q_t\,\|\,\gamma)=\int_{\mathbb{R}^d}\|\nabla\log f_t(x)\|^2\,dq_t(x),
+    $$
+
+    where $f_t$ is the density of $q_t$ relative to $\gamma$.
 
 ## Sources
 
-- M. Ledoux, I. Nourdin and G. Peccati, *Stein's method, logarithmic Sobolev and transport inequalities*, [arXiv:1403.5855v2](https://arxiv.org/pdf/1403.5855v2), §1, (1.1) on p. 2 and the entropy bound just before (1.5) on p. 4. Section 2.3, which assumes finite Fisher information (p. 10), derives the bound from the de Bruijn identity (2.13), its integrated form (2.14) on p. 11 and the Gaussian logarithmic Sobolev inequality, see (2.23) on p. 14. Published in *Geometric and Functional Analysis* 25 (2015), 256–306 (not read; unverified).
+- M. Ledoux, I. Nourdin and G. Peccati, *Stein's method, logarithmic Sobolev and transport inequalities*, [arXiv:1403.5855v2](https://arxiv.org/pdf/1403.5855v2), §1, (1.1) on p. 2 and the entropy bound just before (1.5) on p. 4. Section 2.3, p. 14, gives (2.23) from the de Bruijn identity (2.13) and the Gaussian logarithmic Sobolev inequality (1.1). The reduction to finite Fisher information on p. 10 concerns the proof of (2.6). Published in *Geometric and Functional Analysis* 25 (2015), 256–306 (not read; unverified).
+- D. Chafaï, [*From Boltzmann to random matrices and beyond*](https://afst.centre-mersenne.org/item/10.5802/afst.1459.pdf), Ann. Fac. Sci. Toulouse Math. (6) 24 (2015), §1.7, Table 1 on p. 652 and the monotonicity inequality on p. 653 with $s=0$ and $\beta=1$, for the bound by the initial relative entropy. The formal derivation on pp. 653–654 does not specify sufficient regularity hypotheses for the entropy derivative (see p. 651).

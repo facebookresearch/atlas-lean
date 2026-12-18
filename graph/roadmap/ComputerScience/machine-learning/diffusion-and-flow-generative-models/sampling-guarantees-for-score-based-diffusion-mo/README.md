@@ -12,7 +12,6 @@ The convergence guarantee of Chen et al. for score-based diffusion sampling: the
 - [One-step DDPM run](ddpm-output-one.md)
 - [Estimates the DDPM output depends on](ddpm-output-congr.md)
 - [Density of the forward Ornstein–Uhlenbeck marginal relative to the standard Gaussian](ou-marginal-density.md)
-- [Entropy dissipation along the Ornstein–Uhlenbeck process](ou-entropy-dissipation.md)
 - [Ornstein–Uhlenbeck entropy decay for smooth densities](ou-entropy-decay-smooth.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
 - [Path-space discretization error for DDPM](ddpm-path-space-discretization-error.md)
