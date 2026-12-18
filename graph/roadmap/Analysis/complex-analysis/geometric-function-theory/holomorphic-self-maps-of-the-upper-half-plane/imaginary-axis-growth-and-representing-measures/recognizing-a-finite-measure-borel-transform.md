@@ -17,6 +17,7 @@ if and only if there is a finite $M\ge0$ such that $|F(iy)|\le M/y$ for every $y
 
 ## Proof depends on
 
+- [Real-line representing data of a Herglotz–Nevanlinna function](representing-data-on-the-real-line.md)
 - [Imaginary-part bound and finite representing mass](imaginary-part-bound-and-finite-mass.md)
 - [Removing the compensator for a finite representing measure](finite-measure-form-and-real-constant.md)
 - [Sectorial asymptotics for finite representing mass](sectorial-asymptotics-for-finite-mass.md)
