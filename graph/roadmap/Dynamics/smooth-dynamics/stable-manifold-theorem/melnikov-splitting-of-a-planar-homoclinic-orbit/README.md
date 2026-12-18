@@ -21,3 +21,6 @@ These pages concern the displacement of a saddle’s stable and unstable branche
 - [Continuation of the lifted periodic orbit of a planar saddle](continued-periodic-orbit-at-a-saddle.md)
 - [Local graphs for the stable and unstable fibers of a periodic orbit](local-graphs-for-periodic-fibers.md)
 - [Parameter-dependent charts for the two local fibers of the continued periodic orbit](parameter-dependent-periodic-tail-charts.md)
+- [Fixed-phase slices give the stable and unstable sets of the return map](stable-sets-in-a-fixed-phase-section.md)
+- [Smooth section branches are local graphs along the normal lines](normal-graphs-of-the-section-branches.md)
+- [The reduced signed displacement extends differentiably to zero perturbation](reduced-splitting-extension-at-zero.md)
