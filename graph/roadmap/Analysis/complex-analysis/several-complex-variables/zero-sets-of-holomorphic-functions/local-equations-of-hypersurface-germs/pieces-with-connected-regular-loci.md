@@ -15,13 +15,14 @@ Every pure codimension-one analytic germ $(X,p)$ has a representative in some ne
 - [A pure codimension-one analytic germ has one equation generating its vanishing ideal](one-equation-generating-the-vanishing-ideal.md)
 - [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [A polydisc with permitted whole-plane factors](../../wirtinger-derivatives-and-the-cauchy-green-trans/dolbeault-exactness-on-product-discs/possibly-unbounded-polydisc.md)
 
 ## Expansion
 
-- Define, in the setting of the proof of Theorem 6.6.1 with $p=0$: $X$ a pure codimension-one subvariety of a polydisc $U'\times D\subset\mathbb C^{n-1}\times\mathbb C$, a Weierstrass polynomial $P$ of degree $m$ vanishing on $X$ with all zeros of $z_n\mapsto P(z',z_n)$ in $D$, and $E\subset U'$ its discriminant set (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
+- Define, in the setting of the proof of Theorem 6.6.1 with $p=0$: $X$ a pure codimension-one subvariety of a [polydisc](../../wirtinger-derivatives-and-the-cauchy-green-trans/dolbeault-exactness-on-product-discs/possibly-unbounded-polydisc.md) $U'\times D\subset\mathbb C^{n-1}\times\mathbb C$, a Weierstrass polynomial $P$ of degree $m$ vanishing on $X$ with all zeros of $z_n\mapsto P(z',z_n)$ in $D$, and $E\subset U'$ its discriminant set (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
 - Prove that $X\setminus(E\times D)$ has at most $m$ topological components (Lebl, 2026, §6.6, proof of Theorem 6.6.1, pp. 188–189).
 - Prove that for each topological component $X'$ of $X\setminus(E\times D)$ there is a monic polynomial $F\in\mathcal O(U')[z_n]$ whose zero set in $U'\times D$ is the closure of $X'$ in $U'\times D$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
-- Prove that if $Y$ is a subvariety of dimension $n-1$ of an open set in $\mathbb C^n$ and $M\subset Y$ is an open subset of a complex submanifold of dimension $n-1$, then every point of a dense open subset of $M$ has a neighborhood $W$ with $M\cap W=Y_{\mathrm{reg}}\cap W$ (stated without proof in Lebl, 2026, §6.6, Exercise 6.6.4, p. 190).
+- Prove that no nonempty relatively open subset of $X_{\mathrm{reg}}$ lies in $E\times D$ (stated without proof in Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 189).
 - Prove that the closure of $X\setminus(E\times D)$ in $U'\times D$ contains $X$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 189).
 - Prove that the zero set of a holomorphic function on a domain in $\mathbb C^n$ that is neither empty nor the whole domain is a subvariety of pure codimension one (Lebl, 2026, §6.5, Theorem 6.5.9, p. 187, and §1.6, Theorem 1.6.2, p. 42).
 - Prove that each topological component $X'$ of $X\setminus(E\times D)$ is a connected dense subset of the regular locus of its closure in $U'\times D$ (stated without proof in Lebl, 2026, §6.6, proof of Corollary 6.6.3, p. 189).
