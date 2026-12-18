@@ -1,16 +1,16 @@
 # Ambrose–Singer holonomy theorem
 
-Penrose (§14.2 and §15.8 (not read; unverified)) states the Ambrose–Singer theorem (also cited by Joyce, §2.3 and §3.1): the Lie algebra of the restricted holonomy group is spanned by parallel-transported curvature endomorphisms, so a connection is flat iff its restricted holonomy is trivial.
+Penrose (§14.2 and §15.8 (not read; unverified)) states the Ambrose–Singer theorem: the Lie algebra of the restricted holonomy group is spanned by parallel-transported curvature endomorphisms. Joyce (arXiv:math/0108088v1, §2.3, p. 6) states that the curvature takes values in the holonomy algebra, and names the theorem in §3.4, p. 11.
 
 Let $M$ be a connected, Hausdorff, second-countable smooth manifold without boundary, let $\mathbb{k} \in \{\mathbb{R}, \mathbb{C}\}$, let $E \to M$ be a smooth $\mathbb{k}$-vector bundle of rank $r \ge 1$ with a smooth connection $\nabla$, and let $p \in M$. The curvature of $\nabla$ is the smooth $\operatorname{End}(E)$-valued $2$-form $F$ with
 
 $$F(X, Y) s = \nabla_X \nabla_Y s - \nabla_Y \nabla_X s - \nabla_{[X, Y]} s$$
 
-for smooth vector fields $X, Y$ and smooth sections $s$; its value $F_q(u, v) \in \operatorname{End}_{\mathbb{k}}(E_q)$ at $q \in M$ depends only on $u, v \in T_q M$. For a piecewise smooth path $\sigma$ from $p$ to $q$, let $P_\sigma : E_p \to E_q$ be parallel transport along $\sigma$, and let $\mathfrak{hol}_p(\nabla) \subseteq \operatorname{End}_{\mathbb{k}}(E_p)$ be the Lie algebra of the restricted holonomy group $\operatorname{Hol}^0_p(\nabla)$. Then
+for smooth vector fields $X, Y$ and smooth sections $s$; its value $F_q(u, v) \in \operatorname{End}_{\mathbb{k}}(E_q)$ at $q \in M$ depends only on $u, v \in T_q M$. For a piecewise smooth path $\sigma$ from $p$ to $q$, let $P_\sigma : E_p \to E_q$ be parallel transport along $\sigma$, and let $\mathfrak{hol}_p(\nabla) \subseteq \operatorname{End}_{\mathbb{k}}(E_p)$ be the Lie algebra of the restricted holonomy group $\operatorname{Hol}^0_p(\nabla)$. Penrose (§14.2 and §15.8 (not read; unverified)) states that
 
 $$\mathfrak{hol}_p(\nabla) = \operatorname{span}_{\mathbb{R}} \bigl\{ P_\sigma^{-1} \circ F_q(u, v) \circ P_\sigma : q \in M, \ \sigma \text{ a piecewise smooth path from } p \text{ to } q, \ u, v \in T_q M \bigr\}.$$
 
-In particular, $\operatorname{Hol}^0_p(\nabla)$ is the trivial group if and only if $F = 0$ on all of $M$; if moreover $M$ is simply connected, $\operatorname{Hol}_p(\nabla)$ is trivial if and only if $F = 0$.
+Penrose (§14.2 and §15.8 (not read; unverified)) further states that, in particular, $\operatorname{Hol}^0_p(\nabla)$ is the trivial group if and only if $F = 0$ on all of $M$; if moreover $M$ is simply connected, $\operatorname{Hol}_p(\nabla)$ is trivial if and only if $F = 0$.
 
 ## Depends on
 
@@ -39,5 +39,5 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- D. D. Joyce, "Lectures on Calabi–Yau and special Lagrangian geometry" ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1)), §2.3 (p. 6, curvature valued in $\mathfrak{hol}_x \otimes \Lambda^2 T_x^* M$) and §3.1 (p. 9, citing the Ambrose–Singer holonomy theorem).
+- D. D. Joyce, "Lectures on Calabi–Yau and special Lagrangian geometry" ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1)), §2.3, p. 6 (states that the curvature takes values in the holonomy algebra) and §3.4, p. 11 (names the Ambrose–Singer holonomy theorem).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §15.8 (not read; unverified).

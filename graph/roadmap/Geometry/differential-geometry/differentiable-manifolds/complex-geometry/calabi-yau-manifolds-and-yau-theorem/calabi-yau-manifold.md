@@ -13,7 +13,7 @@ Such a form $\Omega$ is unique up to multiplication by a nonzero complex constan
 
 ## Remarks
 
-The source's claims beyond the statement above. Joyce ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1), §4.5, Definition 4.3 and remarks on p. 15) notes that definitions of Calabi–Yau manifolds vary in the literature, with some authors defining them via [holonomy group](../../vector-bundles/covariant-derivatives-and-affine-connections/parallel-transport-and-lie-derivatives/holonomy-group-and-restricted-holonomy.md) $\operatorname{SU}(n)$ and/or including a chosen holomorphic volume form $\Omega$, while others require $c_1(M) = 0$ in real cohomology or simple connectedness.
+The source's claims beyond the statement above. Joyce ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1), §4.5, Definition 4.3 and remarks on p. 15) notes that definitions of Calabi–Yau manifolds vary in the literature, with some authors defining them via [holonomy group](../../vector-bundles/covariant-derivatives-and-affine-connections/parallel-transport-and-lie-derivatives/holonomy-group-and-restricted-holonomy.md) $\operatorname{SU}(n)$ and/or including a chosen holomorphic volume form $\Omega$.
 
 ## Depends on
 
