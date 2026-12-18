@@ -14,10 +14,10 @@ A continuous complete preorder on a second-countable space, or on a connected se
 ## Expansion
 
 - Existence of some representation: from a countable base (or a countable dense set in the connected case) extract a countable order-dense family and build $v\colon X \to \mathbb{R}$ with $x \succsim y \iff v(x) \ge v(y)$.
-- Open-gap lemma (Debreu 1964): for every $T \subseteq \mathbb{R}$ there is a strictly increasing $g\colon T \to \mathbb{R}$ such that every gap of $g(T)$, meaning every maximal nondegenerate interval of $\mathbb{R} \setminus g(T)$ with points of $g(T)$ on both sides, is an open interval; construct it by collapsing the countably many closed or half-open gaps.
+- Open-gap lemma (Debreu 1964, Section 1, p. 285): for every $T \subseteq \mathbb{R}$ there is a strictly increasing $g\colon T \to \mathbb{R}$ such that every gap of $g(T)$, meaning every maximal nondegenerate interval of $\mathbb{R} \setminus g(T)$ with points of $g(T)$ on both sides, is an open interval; construct it by collapsing the countably many closed or half-open gaps.
 - Continuity: show that a representation whose image has only open gaps has open preimages of open rays, using closedness of the contour sets; in the connected separable case the image is an interval and this step is direct.
 
 ## Sources
 
-- Gerard Debreu, "Representation of a preference ordering by a numerical function", in R. M. Thrall, C. H. Coombs, and R. L. Davis (eds.), *Decision Processes*, Wiley, 1954, pp. 159–165; reprinted in *Mathematical Economics: Twenty Papers of Gerard Debreu*, Cambridge University Press, pp. 105–110, [doi:10.1017/ccol052123736x.007](https://doi.org/10.1017/ccol052123736x.007) (the representation theorems for continuous complete preorders).
-- Gerard Debreu, "Continuity Properties of Paretian Utility", *International Economic Review* 5(3):285–293, 1964, [doi:10.2307/2525513](https://doi.org/10.2307/2525513) (the open-gap lemma used in the second-countable case).
+- Gerard Debreu, *Representation of a preference ordering by a numerical function*, in R. M. Thrall, C. H. Coombs, and R. L. Davis (eds.), *Decision Processes*, Wiley, 1954, pp. 159–165; reprinted in *Mathematical Economics: Twenty Papers of Gerard Debreu*, Cambridge University Press, pp. 105–110, [doi:10.1017/ccol052123736x.007](https://doi.org/10.1017/ccol052123736x.007), Theorem II (continuous utility representations of continuous complete preorders).
+- Gerard Debreu, *Continuity Properties of Paretian Utility*, *International Economic Review* 5(3):285–293, 1964, [doi:10.2307/2525513](https://doi.org/10.2307/2525513), Section 1, the open-gap theorem, p. 285, and its Corollary, pp. 289–290 (the open-gap lemma used in the second-countable case); Section 3, Propositions 3–4, p. 291.

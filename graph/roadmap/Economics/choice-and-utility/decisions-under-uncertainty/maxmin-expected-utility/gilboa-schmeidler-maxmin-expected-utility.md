@@ -31,4 +31,4 @@ In that case $C$ is unique and $U$ is unique up to a positive affine transformat
 
 ## Sources
 
-- Itzhak Gilboa and David Schmeidler, "Maxmin expected utility with non-unique prior", *Journal of Mathematical Economics* 18(2):141–153, 1989, [doi:10.1016/0304-4068(89)90018-9](https://doi.org/10.1016/0304-4068(89)90018-9), Section 2, axioms A.1–A.6, p. 144, and Theorem 1, p. 145; proof in Section 3.
+- Itzhak Gilboa and David Schmeidler, *Maxmin expected utility with non-unique prior*, *Journal of Mathematical Economics* 18(2):141–153, 1989, [doi:10.1016/0304-4068(89)90018-9](https://doi.org/10.1016/0304-4068(89)90018-9), Section 2, axioms A.1–A.6, p. 144, and Theorem 1, p. 145; proof in Section 3 (not read; unverified).

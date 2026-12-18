@@ -16,5 +16,6 @@ $$q(x, A) = \sum_{B \in \mathcal{M},\ A \subseteq B} (-1)^{\lvert B \setminus A 
 
 ## Sources
 
-- H. D. Block and J. Marschak, "Random orderings and stochastic theories of responses", in I. Olkin et al. (eds.), *Contributions to Probability and Statistics*, Stanford University Press, 1960, pp. 97–132 (random orderings and the polynomials $q(x, A)$).
-- Jean-Claude Falmagne, "A representation theorem for finite random scale systems", *Journal of Mathematical Psychology* 18(1):52–72, 1978, [doi:10.1016/0022-2496(78)90048-2](https://doi.org/10.1016/0022-2496(78)90048-2) (random scale systems on a finite set and the polynomials $q(x, A)$).
+- H. D. Block and J. Marschak, *Random orderings and stochastic theories of responses*, in I. Olkin et al. (eds.), *Contributions to Probability and Statistics*, Stanford University Press, 1960, pp. 97–132 (random orderings and the polynomials $q(x, A)$) (not read; unverified).
+- Jean-Claude Falmagne, *A representation theorem for finite random scale systems*, *Journal of Mathematical Psychology* 18(1):52–72, 1978, [doi:10.1016/0022-2496(78)90048-2](https://doi.org/10.1016/0022-2496(78)90048-2) (random scale systems on a finite set and the polynomials $q(x, A)$) (not read; unverified).
+- Daniel L. McFadden, *Revealed stochastic preference: a synthesis*, working paper, University of California, Berkeley, 2003; published in *Economic Theory*, 2005, [doi:10.1007/s00199-004-0495-3](https://doi.org/10.1007/s00199-004-0495-3), Section 3.2 (Definitions 3.2.1–3.2.2: menus forming a net and the Block–Marschak polynomials) and Theorem 3.3 (random utility rules as distributions over strict rankings).

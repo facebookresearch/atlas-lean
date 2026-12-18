@@ -22,4 +22,4 @@ Fix $w$ and write $r = u(w) - u(w - \ell) \gt 0$. Losses: concavity gives $u(w -
 
 ## Sources
 
-- Matthew Rabin, "Risk Aversion and Expected-Utility Theory: A Calibration Theorem", *Econometrica* 68(5):1281–1292, 2000, [doi:10.1111/1468-0262.00158](https://doi.org/10.1111/1468-0262.00158): Appendix, Theorem, part 1 (the lower bound on utility losses, under $g \le 2\ell$) and the proof of the Corollary (the inequality between the loss and gain bounds displayed above); Introduction, p. 1282, and Table I (the lose 100, gain 110 example: rejection of lose 1000 with any gain).
+- Matthew Rabin, *Risk Aversion and Expected-Utility Theory: A Calibration Theorem*, *Econometrica* 68(5):1281–1292, 2000, [doi:10.1111/1468-0262.00158](https://doi.org/10.1111/1468-0262.00158): Appendix, Theorem, part 1 (the lower bound on utility losses, under $g \le 2\ell$) and the proof of the Corollary (the inequality between the loss and gain bounds displayed above); Introduction, p. 1282, and Table I (the lose 100, gain 110 example: rejection of lose 1000 with any gain) (not read; unverified).

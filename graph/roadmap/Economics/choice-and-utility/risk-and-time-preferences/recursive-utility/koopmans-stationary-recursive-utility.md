@@ -20,4 +20,4 @@ Fix a program $y^0$ and set $u(a) = U(a, y^0)$, which is continuous by K1 and no
 
 ## Sources
 
-- Tjalling C. Koopmans, "Stationary Ordinal Utility and Impatience", *Econometrica* 28(2):287–309, 1960, [doi:10.2307/1907722](https://doi.org/10.2307/1907722), pp. 287–309 (the five postulates on a utility function for programs and the recursive form they imply).
+- Tjalling C. Koopmans, *Stationary Ordinal Utility and Impatience*, *Econometrica* 28(2):287–309, 1960, [doi:10.2307/1907722](https://doi.org/10.2307/1907722), Postulates P1–P5 (the five postulates on a utility function for programs) and p. 292 (the recursive form they imply).

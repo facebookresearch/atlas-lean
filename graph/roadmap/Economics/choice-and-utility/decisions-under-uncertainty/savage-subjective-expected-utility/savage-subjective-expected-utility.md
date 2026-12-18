@@ -29,12 +29,12 @@ In that case $\mu$ is unique, $u$ is unique up to a positive affine transformati
 
 ## Expansion
 
-- Subjective probability: P1–P5 make "$A$ is at least as likely as $B$" (defined by $x_A y \succsim x_B y$ for $x \succ y$) a qualitative probability, and P6 makes it fine and tight, which yields a unique convex-ranged finitely additive $\mu$ representing it.
+- Subjective probability: P1–P5 make comparative likelihood, under which $A$ is at least as likely as $B$ when $x_A y \succsim x_B y$ for consequences $x \succ y$ (by P4 the choice of $x \succ y$ does not matter), a qualitative probability, and P6 makes it fine and tight, which yields a unique convex-ranged finitely additive $\mu$ representing it.
 - Simple acts: use $\mu$ to identify each finite-range act with a simple lottery on $X$, check that the induced order on simple lotteries satisfies the hypotheses of the mixture-space theorem, and obtain $u$.
 - All acts: use P7 to extend the representation from finite-range acts to arbitrary acts, and show that P1–P7 force $u$ to be bounded.
 
 ## Sources
 
-- Leonard J. Savage, *The Foundations of Statistics*, Wiley, 1954; 2nd rev. ed., Dover, 1972, Chapters 1–5 (the postulates and the representation theorem); 2nd ed., footnote on p. 80 (boundedness of utility).
-- Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley, 1970, Chapter 14, §14.1 (boundedness of $u$ under Savage's postulates).
-- Peter Wakker, "Unbounded Utility for Savage's *Foundations of Statistics*, and Other Models", *Mathematics of Operations Research* 18(2):446–485, 1993, Section 1 (attribution of the boundedness of $u$ to Fishburn and Savage, citing Fishburn 1970, §14.1, and Savage 1972, footnote on p. 80).
+- Leonard J. Savage, *The Foundations of Statistics*, Wiley, 1954; 2nd rev. ed., Dover, 1972, Chapter 5, Sections 5.3–5.4, and the footnote on p. 80 (boundedness of utility).
+- Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley, 1970, Chapter 14, §14.1 (boundedness of $u$ under Savage's postulates) (not read; unverified).
+- Peter Wakker, *Unbounded Utility for Savage's Foundations of Statistics, and Other Models*, *Mathematics of Operations Research* 18(2):446–485, 1993, Section 1 (attribution of the boundedness of $u$ to Fishburn and Savage, citing Fishburn 1970, §14.1, and Savage 1972, footnote on p. 80) (not read; unverified).

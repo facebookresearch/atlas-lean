@@ -16,4 +16,4 @@ where both integrals on the right are Riemann integrals of monotone functions of
 
 ## Sources
 
-- David Schmeidler, "Subjective Probability and Expected Utility without Additivity", *Econometrica* 57(3):571–587, 1989, [doi:10.2307/1911053](https://doi.org/10.2307/1911053), Section 3, p. 578 (nonadditive probability and its integral for finite step functions), pp. 580–581 (the Choquet integral of bounded $\Sigma$-measurable functions), and Proposition, condition (ix) and (x), p. 583 (convexity and the core); Section 2, p. 575 (comonotonicity).
+- David Schmeidler, *Subjective Probability and Expected Utility without Additivity*, *Econometrica* 57(3):571–587, 1989, [doi:10.2307/1911053](https://doi.org/10.2307/1911053), Section 3, p. 578 (nonadditive probability and its integral for finite step functions), pp. 580–581 (the Choquet integral of bounded $\Sigma$-measurable functions), and Proposition, condition (ix) and (x), p. 583 (convexity and the core); Section 2, p. 575 (comonotonicity) (not read; unverified).

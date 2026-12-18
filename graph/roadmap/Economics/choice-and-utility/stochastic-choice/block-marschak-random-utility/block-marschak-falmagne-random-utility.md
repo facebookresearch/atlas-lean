@@ -20,5 +20,6 @@ $$q(x, A) = \sum_{B \in \mathcal{M},\ A \subseteq B} (-1)^{\lvert B \setminus A 
 
 ## Sources
 
-- H. D. Block and J. Marschak, "Random orderings and stochastic theories of responses", in I. Olkin et al. (eds.), *Contributions to Probability and Statistics*, Stanford University Press, 1960, pp. 97–132 (necessity of the conditions).
-- Jean-Claude Falmagne, "A representation theorem for finite random scale systems", *Journal of Mathematical Psychology* 18(1):52–72, 1978, [doi:10.1016/0022-2496(78)90048-2](https://doi.org/10.1016/0022-2496(78)90048-2) (sufficiency for every finite $X$).
+- H. D. Block and J. Marschak, *Random orderings and stochastic theories of responses*, in I. Olkin et al. (eds.), *Contributions to Probability and Statistics*, Stanford University Press, 1960, pp. 97–132 (necessity of the conditions) (not read; unverified).
+- Jean-Claude Falmagne, *A representation theorem for finite random scale systems*, *Journal of Mathematical Psychology* 18(1):52–72, 1978, [doi:10.1016/0022-2496(78)90048-2](https://doi.org/10.1016/0022-2496(78)90048-2), Theorem 4 (sufficiency for every finite $X$).
+- Daniel L. McFadden, *Revealed stochastic preference: a synthesis*, working paper, University of California, Berkeley, 2003; published in *Economic Theory*, 2005, [doi:10.1007/s00199-004-0495-3](https://doi.org/10.1007/s00199-004-0495-3), Section 3, Theorem 3.3 (equivalence of a rationalizing distribution over rankings, condition (a), with nonnegative Block–Marschak polynomials, condition (f), when the menus form a net) and Remark 3.4 (the exhaustive case is due to Falmagne 1978).
