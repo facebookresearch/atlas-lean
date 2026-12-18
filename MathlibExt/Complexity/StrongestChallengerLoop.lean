@@ -11,6 +11,20 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
+/-!
+# A three-challenger replacement loop
+
+Intended reading of `strongest_challenger_loop` (not formalized here). Three contestants have
+positive ordered strengths, and in each independent bout the winner is drawn in proportion to
+strength after the challenger's strength is multiplied by $(1+d)/(1-d)$ ($d=0$: no challenger
+multiplier; $d=1$: the challenger always wins). Starting with the weakest, compare three
+successive replacements in increasing cyclic order with three in the reverse order. With
+$u,v$ the strength differences of adjacent ranks divided by their sums and $w$ the same
+contrast for the two extreme strengths, the reverse path's excess probability divided by the
+sum of the two path probabilities should reduce to `D u v d`, and $u=v=a$ to the middle
+strength being the geometric mean of the extremes. This reduction is not proved in Lean.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set Real
@@ -35,23 +49,14 @@ private theorem peakFactor (b t x : ℝ) (pt : 0 < t) (ut : t < 1) (px : 0 ≤ x
   · exact ⟨(h same).le,iff_of_false (h same).ne same⟩
 
 /-- **A three-challenger loop has one strongest directional bias.**
-Three contestants have positive ordered strengths. In each independent bout the winner
-is drawn in proportion to strength, after multiplying the challenger's strength by
-$(1+d)/(1-d)$; $d=1$ denotes a certain challenger win. Starting with the weakest,
-compare three successive replacements in increasing cyclic order with replacements
-in the reverse order. Let $D$ be the excess probability of the reverse path divided by
-the sum of the two path probabilities. The common numerator cancels, leaving the two
-denominator products below. Write $u,v$ for the strength differences of adjacent ranks
-divided by their sums, and $w$ for the corresponding extreme contrast. They satisfy
-$u+v=w(1+uv)$. Fix the extreme strengths by writing $w=2a/(1+a^2)$ with $0<a<1$.
-The greatest directional bias occurs only when $u=v=a$ (the middle strength is the
-geometric mean) and $d=\sqrt{(1+a^2)/(3-a^2)}$. Neither making the challenger all-powerful
-nor matching its chances to the incumbent attains the maximum.
+Let $0<a<1$ and put $w=2a/(1+a^2)$. For real $u,v,d$ let
+$f=(1+du)(1+dv)(1-dw)$, $g=(1-du)(1-dv)(1+dw)$ and $D(u,v,d)=(f-g)/(f+g)$, and let
+$t=\sqrt{(1+a^2)/(3-a^2)}$. Then $D(a,a,t)>0$ and $0<t<1$. Moreover, for all real
+$u,v$ with $0\le u<1$ and $0\le v<1$ (so $u=0$ or $v=0$ is allowed) satisfying
+$u+v=w(1+uv)$, and every $d$ with $0\le d\le 1$, we have $D(u,v,d)\le D(a,a,t)$, with
+equality if and only if $u=v=a$ and $d=t$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent bout draws conditional on
-the contestants. The joint extremum in the challenger advantage and middle strength is proved
-here. -/
+Source: the statement and its proof are derived here. -/
 theorem strongest_challenger_loop (a : ℝ) (pa : 0 < a) (ua : a < 1) :
     let w := 2*a/(1+a^2)
     let D := fun (u v d : ℝ) =>
