@@ -12,6 +12,7 @@ public import CSLibExt.Computability.Automata.Transducers.InfinitaryRational
 public import CSLibExt.Computability.Decidability.Basic
 public import CSLibExt.TheoryOfComputation.InfinitaryRationalTm2DecidableFunctionalContinuous
 public import CSLibExt.TheoryOfComputation.InfinitaryRationalTm2DecidableFunctional
+public import CSLibExt.TheoryOfComputation.InfinitaryRationalComputableProjections
 
 /-!
 # Effective questions about infinitary rational relations
@@ -38,12 +39,5 @@ header above.
 public section
 
 namespace Cslib.Automata.BuchiTransducer
-
-/-- The domain and image of the accepted relation are regular ω-languages, effectively:
-a single computable transformation constructs two finite Büchi automata for them. -/
-public theorem_wanted computable_projections :
-    ∃ project : BuchiTransducer ℕ ℕ → BuchiTable ℕ × BuchiTable ℕ, Computable project ∧
-      ∀ t, (∀ x, ωAcceptor.Accepts (project t).1.toBuchi x ↔ x ∈ t.domain) ∧
-        (∀ y, ωAcceptor.Accepts (project t).2.toBuchi y ↔ y ∈ t.image)
 
 end Cslib.Automata.BuchiTransducer
