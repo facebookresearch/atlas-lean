@@ -45,9 +45,8 @@ open Complex Real
 namespace AddCircle
 
 /-- **Second derivative of a circle Fourier character.** Let $P$ be a real number, $n$ an
-integer, and $X_n(x) = \exp(2\pi i n x / P)$ for real $x$, the $n$-th character of period $P$
-(`fourier n (x : AddCircle P)`). Then $X_n(0) = X_n(P)$, $X_n'(0) = X_n'(P)$, $X_n'$ is
-differentiable, and for every real $x$
+integer, and $X_n(x) = \exp(2\pi i n x / P)$ for real $x$, the $n$-th character of period $P$.
+Then $X_n(0) = X_n(P)$, $X_n'(0) = X_n'(P)$, $X_n'$ is differentiable, and for every real $x$
 
 $$X_n''(x) = -\left(\frac{2\pi n}{P}\right)^2 X_n(x).$$
 
