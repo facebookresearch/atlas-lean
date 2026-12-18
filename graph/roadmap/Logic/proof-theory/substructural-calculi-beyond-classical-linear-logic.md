@@ -11,14 +11,24 @@ provability for linear logic.
 
 ## Expansion
 
-A sound expansion fixes, for each calculus separately, its formulas, the form of its contexts (lists or
-multisets) and its rules, and has separate pages for: cut elimination for the Lambek calculus; cut
-elimination for affine linear logic; phase spaces and the soundness and completeness for phase semantics of multiplicative-additive linear
-logic and, separately, of full linear logic with exponentials, as stated in a source fixed for that
-page; cut elimination for intuitionistic linear logic; and any decidability or complexity result, each
-with its own source, reusing the undecidability pages for Lambek-style and relevant calculi in
-[undecidable substructural calculi](../propositional-logic/undecidable-substructural-calculi/README.md) rather than restating them. The logic of bunched implications is outside this node and needs its own sources. Results for classical linear logic do not transfer
-to these calculi without proof.
+The [two-sided propositional MALL calculus](mall-sequent-calculus.md) and the [two-sided propositional linear affine calculus](linear-affine-sequent-calculus.md) fix their respective formulas, multiset contexts, and inference rules.
+
+- Specify the Lambek calculus, including its formulas, ordered antecedents, empty-antecedent convention, and rules. Give its cut-elimination theorem separately.
+- Give a cut-elimination theorem for the stated affine calculus, or specify precisely which affine presentation the proof uses.
+- Define phase spaces and their closure operation. Give separate soundness and completeness results for MALL and for full linear logic with exponentials. For each fragment, fix the source, formulas, contexts, sequent rules, formula interpretation, and notion of validity.
+- Specify the intuitionistic linear calculus, including its formulas, antecedent contexts, succedent restriction, and rules, and give its cut-elimination theorem separately.
+- Reuse the existing undecidability results for the [Lambek calculus with a relevant modality](../propositional-logic/undecidable-substructural-calculi/relevant-lambek-undecidability/undecidability.md) and a [fixed Buszkowski extension](../propositional-logic/undecidable-substructural-calculi/relevant-lambek-undecidability/fixed-extension-undecidability.md). State any additional decision or complexity result on its own page, with an exact calculus, decision problem, and source.
+
+Bunched implications are outside this node and require separate sources. A result for classical linear logic does not establish its counterpart for another calculus without a proof of the transfer.
+
+## Depends on
+
+- [The two-sided propositional linear affine sequent calculus](linear-affine-sequent-calculus.md)
+
+## Proof depends on
+
+- [The Lambek calculus with a relevant modality is undecidable](../propositional-logic/undecidable-substructural-calculi/relevant-lambek-undecidability/undecidability.md)
+- [A fixed Buszkowski rule extension has undecidable derivability](../propositional-logic/undecidable-substructural-calculi/relevant-lambek-undecidability/fixed-extension-undecidability.md)
 
 ## Sources
 

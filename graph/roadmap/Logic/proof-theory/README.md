@@ -33,3 +33,5 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Extended Frege and bounded arithmetic](extended-frege-and-bounded-arithmetic/README.md)
 - [Bounded-depth Frege, Res(k) and algebraic proofs](bounded-depth-frege-and-resk/README.md)
 - [Sum-of-Squares Lower Bounds and Pseudocalibration](sum-of-squares-lower-bounds-and-pseudocalibration/README.md)
+- [The two-sided propositional MALL sequent calculus](mall-sequent-calculus.md)
+- [The two-sided propositional linear affine sequent calculus](linear-affine-sequent-calculus.md)
