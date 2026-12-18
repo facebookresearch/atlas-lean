@@ -20,10 +20,11 @@ In the authors’ Definition 1, the shared-root condition uses the order-$j$ Has
 ## Proof depends on
 
 - Proposition 12 gives at least two distinct roots in the relative interior of the convex hull of the roots, so if there were just four roots they would be collinear.
+- The Gauss–Lucas theorem (every root of the derivative of a nonconstant complex polynomial lies in the convex hull of its roots) has no page yet. The source uses it in the proof of Proposition 12, to obtain $f^{(m)}(0)=\dots=f^{(d-1)}(0)=0$ in its normalization, and in the last two cases of Theorem 13, for the bounds $a<-\sqrt5\,b$ and $a<-\sqrt3\,b$ (in the source's notation), which feed the inequalities from Lemma 11.
 - Lemma 6 permits an invertible affine change of variable and a nonzero scalar multiple of the polynomial, so the four roots can be placed on the real line for the proof.
 - Proposition 10 bounds the largest root multiplicity $m$ by $d-3$, while the shared root of $f$ and $f'$ has multiplicity at least two.
 - For $m\le d-5$, the proof uses [Rolle's theorem](../../../../../Analysis/real-functions/differential-calculus/rolle-theorem.md) to obtain simple zeros of the high derivatives, in conflict with the repeated root forced by their prescribed zeros.
-- In the cases $m=d-4$ and $m=d-3$, Lemma 11 relates the root power sums to the coefficients, and the resulting inequalities contradict the known cases through degree seven as recalled from Díaz-Toca and González-Vega.
+- In the cases $m=d-4$ and $m=d-3$, Lemma 11 applies [Newton's recurrence for the power sums of a polynomial](../../../deep-power-sum-congruences/poly-power-sum-succ.md) to the derivatives of $f$, relating the root power sums to the coefficients, and the resulting inequalities contradict the known cases through degree seven as recalled from Díaz-Toca and González-Vega.
 
 ## Expansion
 
