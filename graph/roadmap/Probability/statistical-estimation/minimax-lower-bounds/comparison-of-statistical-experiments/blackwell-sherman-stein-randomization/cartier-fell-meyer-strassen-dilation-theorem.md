@@ -15,11 +15,11 @@ For $(1) \implies (2)$, follow Strassen's sublinear-functional proof. For any $g
 
 ## Depends on
 
-- [Markov dilation and concave-functional ordering on the simplex](dilation-and-concave-functional-ordering.md)
+- [Markov dilation and concave-functional ordering on a compact convex set](dilation-and-concave-functional-ordering.md)
 
 ## Proof depends on
 
-- [Markov dilation and concave-functional ordering on the simplex](dilation-and-concave-functional-ordering.md)
+- [Markov dilation and concave-functional ordering on a compact convex set](dilation-and-concave-functional-ordering.md)
 - [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
 - [Existence of regular conditional distributions (kernel form)](../../../../foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 
