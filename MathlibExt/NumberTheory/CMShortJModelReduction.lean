@@ -15,6 +15,9 @@ import Mathlib.Tactic
 /-!
 # The integral short model with prescribed nonexceptional j-invariant
 
+The main theorem concerns one fixed equation, not necessarily a minimal equation of its
+generic fiber.
+
 ## References
 
 * Andrew Sutherland, MIT 18.783, Fall 2025, Lecture 21, §§21.1, 21.5.
@@ -30,12 +33,13 @@ private lemma model_discr {R : Type*} [CommRing R] (j : R) :
     (model j).Δ = -(1728:R)^2*j^2*(1728-j)^3 := by
   simp only [Δ,b₂,b₄,b₆,b₈]; ring
 
-/-- **The reduction locus of the short integral CM model with prescribed j-invariant.**
-For an algebraic integer $j$ distinct from $0$ and $1728$, use the displayed integral
-short Weierstrass model over its number field. Its generic fiber has invariant $j$.
-Over a residue field of characteristic different from two and three its reduction is
-smooth exactly when $j$ reduces to neither $0$ nor $1728$. This concerns that equation,
-not necessarily a minimal equation of its generic fiber.
+/-- **The reduction locus of the short integral model with prescribed j-invariant.**
+Let $K$ be a number field and $j\ne0,1728$ an element of its ring of integers $\mathcal O_K$.
+Let $W$ be the curve $y^2=x^3+3j(1728-j)\,x+2j(1728-j)^2$ over $\mathcal O_K$. Its
+discriminant is $-1728^2j^2(1728-j)^3$, and its base change to $K$ is an elliptic curve with
+$j$-invariant $j$. For every ring homomorphism $\varphi$ from $\mathcal O_K$ to a field in which
+$2\ne0$ and $3\ne0$, the curve obtained from $W$ along $\varphi$ is elliptic if and only if
+$\varphi(j)\ne0$ and $\varphi(j)\ne1728$.
 
 Source: Andrew Sutherland, [MIT 18.783, Lecture 21](https://math.mit.edu/classes/18.783/2025/LectureNotes21.pdf), Fall 2025, §21.1, p. 2 and §21.5, p. 9, gives the coefficients, the prescribed invariant and the discriminant test. The factored discriminant and exact exceptional residue classes are derived here. -/
 public theorem cm_short_j_model_reduction_locus (K : Type*) [Field K] [NumberField K]
