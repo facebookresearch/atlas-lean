@@ -4,3 +4,4 @@
 - [Almost every point is a Lebesgue point, for doubling measures](lebesgue-points-almost-everywhere/README.md)
 - [Averages over regularly shrinking sets](averages-over-regularly-shrinking-sets/README.md)
 - [Densities of Euclidean sets](densities-of-euclidean-sets/README.md)
+- [Lebesgue points of Sobolev functions](lebesgue-points-of-sobolev-functions/README.md)
