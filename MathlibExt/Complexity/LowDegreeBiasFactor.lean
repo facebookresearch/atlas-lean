@@ -24,13 +24,14 @@ open scoped Topology
 /-- **The bias factor in the low-degree norm comparison has two different endpoint laws.**
 For an atom parameter $0<p<1/2$, let $c(p)=((1-p)/p)^{1/(2(1-2p))}$. Its product with
 $\sqrt{2p}$ is bounded above by $e$. The normalized factor $\sqrt p\,c(p)$ tends to one
-at the sparse end, whereas $c(p)$ tends to $e$ at the symmetric end. In particular the
-uniform upper constant multiplying $1/\sqrt{2p}$ cannot be reduced.
+as $p\to0^+$, and $c(p)$ tends to $e$ as $p\to(1/2)^-$. Every $M$ with $c(p)\sqrt{2p}\le M$
+for all $0<p<1/2$ satisfies $e\le M$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 10.22, p. 293, which states bounds and endpoint asymptotics for
-the factor in a degree-dependent norm inequality. Only the scalar bounds and limits for that
-factor are formalized here; the norm inequality itself is not claimed. -/
+the factor in a degree-dependent norm inequality. Only scalar facts about that factor are
+formalized here; the norm inequality itself is not claimed. The source states the upper bound
+and the two limits; the optimality of $e$ (the last statement) is derived here. -/
 theorem low_degree_bias_factor :
     let c := fun p : ℝ => ((1-p)/p)^(1/(2*(1-2*p)))
     (∀ p∈Ioo (0:ℝ) (1/2), c p*sqrt (2*p)≤exp 1) ∧
