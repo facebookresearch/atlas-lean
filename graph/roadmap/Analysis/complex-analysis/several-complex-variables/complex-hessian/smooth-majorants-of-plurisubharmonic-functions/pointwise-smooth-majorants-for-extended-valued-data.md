@@ -14,13 +14,11 @@ For fixed $z$ the limit uses sufficiently small radii, for which $z\in U_\vareps
 
 ## Proof depends on
 
+
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): local neighborhoods for the approximation estimate.
 - [Radial mollification gives a smooth plurisubharmonic majorant](radial-mollification-preserves-the-complex-line-submean-inequality.md): apply the locally bounded construction at scale $\varepsilon$ to $u=\max(f,-1/\varepsilon)$. This finite maximum is plurisubharmonic by the line test and is locally bounded because $f$ is locally bounded above. Thus $f_\varepsilon\ge u\ge f$.
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): fix $z$ and a real $b>f(z)$. By upper semicontinuity $f<b$ in a neighborhood of $z$. For small $\varepsilon$ that neighborhood contains the sampled ball and $-1/\varepsilon<b$, so the normalized nonnegative average is at most $b$. Together with the lower bound this gives the limit, also when $f(z)=-\infty$.
-
-## Expansion
-
-Attach the finite-maximum result for upper-semicontinuous subharmonic functions in Proposition 2.4.7, applied on each complex line to the truncation on p. 86.
+- [Finite maxima of extended-valued subharmonic functions](finite-maxima-of-subharmonic-functions.md)
 
 ## Related topics
 
