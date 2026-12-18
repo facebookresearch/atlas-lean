@@ -51,6 +51,15 @@ def merge [Fintype J] [LinearOrder J] [LinearOrder J'] (N : Factored J σ τ)
       N.f p.1 p.2 (z p.1) (t (if G < G' then p else p.swap))
   c G G' := ∑ p : J × J with χ p.1 = G ∧ χ p.2 = G', N.c p.1 p.2
 
+/-- For finite `J` and decidable equality on `J'`, the product of `g : J × J → ℤ` over
+`χ`-class pairs `(G, G')` equals the product of `g ∘ Prod.swap` over `χ`-class pairs
+`(G', G)`. -/
+private theorem prod_filter_swap [Fintype J] [DecidableEq J'] (χ : J → J') (G G' : J')
+    (g : J × J → ℤ) :
+    ∏ p : J × J with χ p.1 = G ∧ χ p.2 = G', g p =
+      ∏ q : J × J with χ q.1 = G' ∧ χ q.2 = G, g q.swap :=
+  Finset.prod_equiv (Equiv.prodComm J J) (by simp [and_comm]) (by simp)
+
 /-- The interaction of two increasingly ordered classes is the product of all source interactions
 crossing between them. -/
 theorem merge_interaction_lt [Fintype J] [LinearOrder J] [LinearOrder J']
@@ -59,16 +68,8 @@ theorem merge_interaction_lt [Fintype J] [LinearOrder J] [LinearOrder J']
     (N.merge χ defaultState defaultLabel).interaction G G' z z' =
       ∏ p : J × J with χ p.1 = G ∧ χ p.2 = G',
         N.interaction p.1 p.2 (z p.1) (z' p.2) := by
-  have h2 : ∀ t : J × J → τ,
-      ∏ q : J × J with χ q.1 = G' ∧ χ q.2 = G,
-        N.f q.1 q.2 (z' q.1) (t q.swap) =
-      ∏ p : J × J with χ p.1 = G ∧ χ p.2 = G',
-        N.f p.2 p.1 (z' p.2) (t p) := fun t =>
-    Finset.prod_nbij' Prod.swap Prod.swap (by intro p; simp [and_comm])
-      (by intro p; simp [and_comm]) (by intro p; simp) (by intro p; simp)
-      (by intro p; simp)
   simp only [interaction, labelSet, merge, h.le, min_eq_left, max_eq_right, h, ite_true,
-    h.not_gt, ite_false, h2]
+    h.not_gt, ite_false, prod_filter_swap χ G' G, Prod.fst_swap, Prod.snd_swap, Prod.swap_swap]
   rw [← Fintype.prod_sum_eq_sum_piFinsetOn_mul]
 
 /-- The interaction of two distinct classes is the product of all source interactions crossing
@@ -81,10 +82,9 @@ theorem merge_interaction [Fintype J] [LinearOrder J] [LinearOrder J']
         N.interaction p.1 p.2 (z p.1) (z' p.2) := by
   rcases lt_or_gt_of_ne h with h | h
   · exact merge_interaction_lt N χ defaultState defaultLabel h z z'
-  · rw [interaction_comm, merge_interaction_lt N χ defaultState defaultLabel h z' z]
-    exact Finset.prod_nbij' Prod.swap Prod.swap (by intro p; simp [and_comm])
-      (by intro p; simp [and_comm]) (by intro p; simp) (by intro p; simp)
-      (by intro p _; simp [interaction_comm])
+  · rw [interaction_comm, merge_interaction_lt N χ defaultState defaultLabel h z' z,
+      prod_filter_swap χ G' G]
+    exact Finset.prod_congr rfl fun q _ => N.interaction_comm q.2 q.1 (z' q.2) (z q.1)
 
 private theorem prod_orient [Fintype J] [LinearOrder J] [LinearOrder J']
     (χ : J → J') (F : J × J → ℤ) (hF : ∀ p, F p.swap = F p) :
