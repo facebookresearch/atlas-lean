@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.CoalescingBrownian
+public import MathlibExt.Probability.CoalescingBrownianSpectrumEdgeBranchMean
 
 /-!
 # A weak law for lengths of coalescing Brownian paths
@@ -45,13 +46,6 @@ theorem_wanted interior_branch_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     [IsProbabilityMeasure P] {n i m : ℕ} (D : Drivers n P) (hm : 0 < m)
     (hi : 0 < i) (hi' : i + m < n) :
     ∫⁻ ω, D.branchLength .line i m ω ∂P = 1 / (n : ℝ≥0∞) ^ 2
-
-/-- Each end run has infinite mean on the line (§1.3, after Proposition 1.1), including
-when `m=n-1` and there are no interior starts. No such assertion is made for the circle. -/
-theorem_wanted edge_branch_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {n m : ℕ} (D : Drivers n P) (hm : 0 < m) (hmn : m < n) :
-    (∫⁻ ω, D.branchLength .line 0 m ω ∂P) = ⊤ ∧
-      (∫⁻ ω, D.branchLength .line (n - m) m ω ∂P) = ⊤
 
 /-- For fixed `m > 0`, the scaled left and right linear edge lengths each converge to zero
 in probability (§4.2). For each finite positive threshold the event includes equality and,
