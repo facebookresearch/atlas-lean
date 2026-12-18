@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.Compression.LZ77
 public import CSLibExt.ComputerScience.BWTRuns
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import WantedExt.ComputerScience.LZ77FactorizationSizeWanted
 
 /-!
 # The BWT-runs conjecture

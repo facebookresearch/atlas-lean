@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.Compression.LZ77
 public import CSLibExt.Algorithms.Lean.StringMatching.Basic
 
 /-!
@@ -20,33 +21,6 @@ Earlier occurrences are matched against the entire text, allowing overlap.
 @[expose] public section
 
 namespace Cslib.Algorithms.Lean.LZ77
-
-/-- A phrase has an occurrence whose zero-based start is strictly earlier than `start`.
-The source need not end before `start` or begin at a phrase boundary. -/
-def EarlierOccurrence {α : Type*} (text phrase : List α) (start : ℕ) : Prop :=
-  ∃ source : ℕ, source < start ∧ StringMatching.MatchAt phrase text source
-
-/-- A factorization into nonempty phrases, each a singleton or a copy from an earlier start. -/
-def IsFactorization {α : Type*} (text : List α) (phrases : List (List α)) : Prop :=
-  phrases.flatten = text ∧
-    ∀ i : Fin phrases.length,
-      phrases[i] ≠ [] ∧
-        (phrases[i].length = 1 ∨
-          EarlierOccurrence text phrases[i] (phrases.take i.val).flatten.length)
-
-/-- At each phrase start, if a nonempty prefix has an earlier occurrence, take a longest such
-prefix; otherwise take the next symbol. -/
-def IsGreedyFactorization {α : Type*} (text : List α) (phrases : List (List α)) : Prop :=
-  IsFactorization text phrases ∧
-    ∀ i : Fin phrases.length,
-      let start := (phrases.take i.val).flatten.length
-      let phrase := phrases[i]
-      (EarlierOccurrence text phrase start ∧
-        ∀ candidate : List α, StringMatching.MatchAt candidate text start →
-          EarlierOccurrence text candidate start → candidate.length ≤ phrase.length) ∨
-      (phrase.length = 1 ∧
-        ∀ candidate : List α, StringMatching.MatchAt candidate text start →
-          candidate ≠ [] → ¬EarlierOccurrence text candidate start)
 
 /-- **Size of the greedy LZ77 factorization.** Every finite text has a greedy factorization.
 Its number of phrases, denoted `z(T)`, is the same for every greedy factorization and is
