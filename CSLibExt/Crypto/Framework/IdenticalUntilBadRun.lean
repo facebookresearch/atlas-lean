@@ -25,6 +25,13 @@ outputs probabilities at most that common bad probability apart
 no pointwise agreement on outcomes in `Bad` or on later steps; only good-to-good masses must
 agree, and bad states must be absorbing for both handlers.
 
+`fundamentalLemmaGamePlaying`, the fundamental lemma of game playing for stateful oracle
+handlers, states the agreement at good final states, the event bound and the equal bad
+probabilities together for an oracle program with private coins, which `runCoinsStateful`
+draws before it runs the program they select. Averaging over the coins keeps the agreement at
+every good final state, and the two probability statements follow from that agreement as for a
+single run.
+
 No query bound or finiteness hypothesis is needed: an `OracleComp` is an inductive program
 and each handler step is a normalized `PMF`. The scope is exactly that fragment. In
 particular, `OracleComp` has no operation for a program's private coins and its query and
@@ -174,3 +181,47 @@ theorem IdenticalUntilBad.advantage_map_fst_runState_le {H₁ H₂ : σ → X �
   simpa [advantage, winProb, PMF.toOuterMeasure_apply_singleton] using hE
 
 end Cslib.Crypto.Framework.LazySampling
+
+namespace Cslib.Crypto.Framework
+
+/-- **Fundamental lemma of game playing for stateful oracle handlers.** Let `H₁` and `H₂`
+be stateful handlers identical until bad (`LazySampling.IdenticalUntilBad`), and let `A`
+be any oracle program with private coins, run from a good initial state `σ0`. Then for
+every output `x` and every good final state `s`, the two runs assign the same mass to
+`(x, s)`. Consequently, for every event `E` on outputs, the difference of the two
+output-event probabilities is at most the probability that the first run ends in a bad
+state, and the two bad-event probabilities coincide.
+
+The state, query, answer and coin types need not be finite, and `Bad` is any set of
+states.
+
+Sources: M. Bellare and P. Rogaway, "The Security of Triple Encryption and a Framework
+for Code-Based Game-Playing Proofs", Advances in Cryptology (EUROCRYPT 2006), LNCS 4004,
+2006; V. Shoup, "Sequences of Games: A Tool for Taming Complexity in Security Proofs",
+IACR Cryptology ePrint Archive, Report 2004/332, 2004; D. Boneh and V. Shoup,
+"A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023. -/
+theorem fundamentalLemmaGamePlaying {σ X Y α R : Type*} (Bad : Set σ)
+    (H₁ H₂ : σ → X → PMF (Y × σ))
+    (hIdent : LazySampling.IdenticalUntilBad Bad H₁ H₂) (σ0 : σ) (hσ0 : σ0 ∉ Bad)
+    (coins : PMF R) (A : R → OracleComp X Y α) :
+    (∀ x s, s ∉ Bad →
+      (runCoinsStateful H₁ coins A σ0) (x, s) =
+        (runCoinsStateful H₂ coins A σ0) (x, s)) ∧
+    (∀ E : Set α,
+      |((runCoinsStateful H₁ coins A σ0).toOuterMeasure {p | p.1 ∈ E}).toReal -
+        ((runCoinsStateful H₂ coins A σ0).toOuterMeasure {p | p.1 ∈ E}).toReal| ≤
+        ((runCoinsStateful H₁ coins A σ0).toOuterMeasure {p | p.2 ∈ Bad}).toReal) ∧
+    (((runCoinsStateful H₁ coins A σ0).toOuterMeasure {p | p.2 ∈ Bad}).toReal =
+      ((runCoinsStateful H₂ coins A σ0).toOuterMeasure {p | p.2 ∈ Bad}).toReal) := by
+  have hgood : ∀ x s, s ∉ Bad →
+      runCoinsStateful H₁ coins A σ0 (x, s) = runCoinsStateful H₂ coins A σ0 (x, s) := by
+    intro x s hs
+    rw [runCoinsStateful, runCoinsStateful, PMF.bind_apply, PMF.bind_apply]
+    exact tsum_congr fun r =>
+      congrArg (coins r * ·) (hIdent.runState_apply_eq_of_not_mem_bad (A r) hσ0 x hs)
+  have hEqOn : Set.EqOn (runCoinsStateful H₁ coins A σ0) (runCoinsStateful H₂ coins A σ0)
+      {p : α × σ | p.2 ∈ Bad}ᶜ := fun p hp => hgood p.1 p.2 hp
+  exact ⟨hgood, fun E => PMF.abs_toReal_toOuterMeasure_sub_le_of_eqOn_compl hEqOn _,
+    congrArg ENNReal.toReal (PMF.toOuterMeasure_eq_of_eqOn_compl hEqOn)⟩
+
+end Cslib.Crypto.Framework

@@ -129,6 +129,19 @@ private theorem isP_iff_cone (p : ℕ × ℕ) :
       · have hcone := (ih _ hq ha (Nat.sub_pos_of_lt hlt)).1 hp
         exact not_cone_sub ha hj hlt ⟨hc.2, hc.1⟩ ⟨hcone.2, hcone.1⟩
 
+/-- Either the remoteness of a pair is zero, or the pair has a Euclid move to a pair whose
+remoteness is one less. -/
+private theorem exists_move_of_remoteness (p : ℕ × ℕ) :
+    euclidRemoteness p = 0 ∨
+      ∃ q ∈ euclidMoves p, euclidRemoteness p = 1 + euclidRemoteness q := by
+  rw [euclidRemoteness_eq p]
+  split_ifs with he hv
+  · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.mem_filter.mp (Finset.min'_mem _ he)).1
+    exact Or.inr ⟨q, hq, by rw [hEq]⟩
+  · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.max'_mem _ hv)
+    exact Or.inr ⟨q, hq, by rw [hEq]⟩
+  · exact Or.inl rfl
+
 private theorem remoteness_le_row {k : ℕ} {p : ℕ × ℕ} (hp : p ∈ calkinWilfRow k) :
     smithRemoteness euclidGame p ≤ k := by
   induction k using Nat.strong_induction_on generalizing p with
@@ -142,18 +155,27 @@ private theorem remoteness_le_row {k : ℕ} {p : ℕ × ℕ} (hp : p ∈ calkinW
         exact (ih (k - j) (by omega) hmem).trans_lt (by omega)
       · obtain ⟨hjk, hmem⟩ := (calkinWilfRow_sub_mul hp j).2 hlt
         exact (ih (k - j) (by omega) hmem).trans_lt (by omega)
-    refine (smithRemoteness_eq euclidGame (a, b)).le.trans ?_
-    split_ifs with he hv
-    · have hmem := (Finset.mem_filter.mp (Finset.min'_mem _ he)).1
-      obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp hmem
-      rw [← hEq]
-      have := hbound q hq
-      omega
-    · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.max'_mem _ hv)
-      rw [← hEq]
-      have := hbound q hq
-      omega
-    · exact Nat.zero_le _
+    rcases exists_move_of_remoteness (a, b) with h0 | ⟨q, hq, hrq⟩
+    · exact h0.trans_le (Nat.zero_le k)
+    · have : euclidRemoteness q < k := hbound q hq
+      exact hrq.trans_le (by omega)
+
+/-- Let $(m, n)$ lie in row $k$ of the Calkin–Wilf tree, and let $q$ be a Euclid move from
+$(m, n)$ with $k \le 1 + R(q)$, where $R$ is the remoteness. Then the move subtracts the smaller
+entry exactly once: either $n < m$ and $q = (m - n, n)$, or $m < n$ and $q = (m, n - m)$. -/
+private theorem move_to_parent_of_remoteness {k m n : ℕ} {q : ℕ × ℕ}
+    (hk : (m, n) ∈ calkinWilfRow k) (hq : q ∈ euclidMoves (m, n))
+    (hle : k ≤ 1 + euclidRemoteness q) :
+    (n < m ∧ q = (m - n, n)) ∨ (m < n ∧ q = (m, n - m)) := by
+  rcases mem_euclidMoves_iff.1 hq with ⟨-, j, hj, hmul, rfl⟩ | ⟨-, j, hj, hmul, rfl⟩
+  · obtain ⟨hjk, hrow⟩ := (calkinWilfRow_sub_mul hk j).1 hmul
+    have : euclidRemoteness (m - j * n, n) ≤ k - j := remoteness_le_row hrow
+    obtain rfl : j = 1 := by omega
+    exact Or.inl ⟨by simpa using hmul, by rw [one_mul]⟩
+  · obtain ⟨hjk, hrow⟩ := (calkinWilfRow_sub_mul hk j).2 hmul
+    have : euclidRemoteness (m, n - j * m) ≤ k - j := remoteness_le_row hrow
+    obtain rfl : j = 1 := by omega
+    exact Or.inr ⟨by simpa using hmul, by rw [one_mul]⟩
 
 -- A winning move from a maximal-remoteness N-position must go to its parent.
 private theorem max_remoteness_N_reply {k m n : ℕ} (hk : (m, n) ∈ calkinWilfRow k)
@@ -170,19 +192,10 @@ private theorem max_remoteness_N_reply {k m n : ℕ} (hk : (m, n) ∈ calkinWilf
   have hle : k ≤ 1 + smithRemoteness euclidGame q := by
     rw [← hr, smithRemoteness_eq euclidGame (m, n), dite_eq_left ⟨_, hv⟩]
     exact Nat.add_le_add_left (Finset.min'_le _ _ hv) 1
-  have hone {j : ℕ} (hj : 0 < j) (hjk : j ≤ k) (hrow : q ∈ calkinWilfRow (k - j)) : j = 1 := by
-    have := remoteness_le_row hrow
-    omega
-  have hmove := mem_euclidGame_moves.mp hq
-  rcases mem_euclidMoves_iff.1 hmove with ⟨-, j, hj, hmul, hq'⟩ | ⟨-, j, hj, hmul, hq'⟩
-  · obtain ⟨hjk, hrow⟩ := (calkinWilfRow_sub_mul hk j).1 hmul
-    have hj' := hone hj hjk (hq'.symm ▸ hrow)
-    subst j
-    exact Or.inl ⟨by simpa using hmul, by simpa only [hq', one_mul] using hP⟩
-  · obtain ⟨hjk, hrow⟩ := (calkinWilfRow_sub_mul hk j).2 hmul
-    have hj' := hone hj hjk (hq'.symm ▸ hrow)
-    subst j
-    exact Or.inr ⟨by simpa using hmul, by simpa only [hq', one_mul] using hP⟩
+  rcases move_to_parent_of_remoteness hk (mem_euclidGame_moves.mp hq) hle with
+    ⟨hlt, rfl⟩ | ⟨hlt, rfl⟩
+  · exact Or.inl ⟨hlt, hP⟩
+  · exact Or.inr ⟨hlt, hP⟩
 
 /-- **Golden-ratio bounds for N-positions of maximal remoteness above 1.** Let $\varphi$ be the
 golden ratio. If the pair $(m, n)$, read as the fraction $m/n$, lies in row $k$ of the Calkin–Wilf
@@ -352,43 +365,23 @@ private theorem remoteness_walk_parent (w : List Bool) (b : Bool)
     (hr : euclidRemoteness (walk (w ++ [b])) = (w ++ [b]).length) :
     euclidRemoteness (walk w) = w.length := by
   have hrow := foldl_mem_calkinWilfRow (w ++ [b])
-  have hrec := euclidRemoteness_eq (walk (w ++ [b]))
-  rw [hr] at hrec
-  simp only [List.length_append, List.length_singleton] at hrec hrow
+  simp only [List.length_append, List.length_singleton] at hr hrow
   obtain ⟨q, hmove, hq⟩ : ∃ q ∈ euclidMoves (walk (w ++ [b])),
       euclidRemoteness q = w.length := by
-    split_ifs at hrec with he hv
-    · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.mem_filter.mp (Finset.min'_mem _ he)).1
-      exact ⟨q, hq, by omega⟩
-    · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.max'_mem _ hv)
-      exact ⟨q, hq, by omega⟩
-  have hone {j : ℕ} (hj : 0 < j) (hjk : j ≤ w.length + 1)
-      (hm : q ∈ calkinWilfRow (w.length + 1 - j)) : j = 1 := by
-    have hle : euclidRemoteness q ≤ w.length + 1 - j := remoteness_le_row hm
-    omega
+    rcases exists_move_of_remoteness (walk (w ++ [b])) with h0 | ⟨q, hq, hrq⟩
+    · omega
+    · exact ⟨q, hq, by omega⟩
   simp only [List.foldl_append, List.foldl_cons, List.foldl_nil] at hrow
   simp only [walk, List.foldl_append, List.foldl_cons, List.foldl_nil] at hmove
   cases b
   · simp only [Bool.false_eq_true, ite_false] at hrow hmove
-    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidMoves_iff.mp hmove).resolve_left (by
-      rintro ⟨-, j, hj, hmul, -⟩
-      have hle := Nat.le_mul_of_pos_left ((walk w).1 + (walk w).2) hj
-      exact (not_lt_of_ge ((Nat.le_add_right _ _).trans hle)) hmul)
-    have hsub := (calkinWilfRow_sub_mul hrow j).2 hmul
-    have hj' := hone hj hsub.1 (heq ▸ hsub.2)
-    have hqp : q = walk w := by
-      rw [heq, hj', one_mul, Nat.add_sub_cancel_left]
-    rwa [← hqp]
+    obtain ⟨hlt, -⟩ | ⟨-, rfl⟩ := move_to_parent_of_remoteness hrow hmove (by omega)
+    · omega
+    · rwa [Nat.add_sub_cancel_left] at hq
   · simp only [ite_true] at hrow hmove
-    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidMoves_iff.mp hmove).resolve_right (by
-      rintro ⟨-, j, hj, hmul, -⟩
-      have hle := Nat.le_mul_of_pos_left ((walk w).1 + (walk w).2) hj
-      exact (not_lt_of_ge ((Nat.le_add_left _ _).trans hle)) hmul)
-    have hsub := (calkinWilfRow_sub_mul hrow j).1 hmul
-    have hj' := hone hj hsub.1 (heq ▸ hsub.2)
-    have hqp : q = walk w := by
-      rw [heq, hj', one_mul, Nat.add_sub_cancel]
-    rwa [← hqp]
+    obtain ⟨-, rfl⟩ | ⟨hlt, -⟩ := move_to_parent_of_remoteness hrow hmove (by omega)
+    · rwa [Nat.add_sub_cancel] at hq
+    · omega
 
 private theorem remoteness_walk_prefix (w v : List Bool)
     (hr : euclidRemoteness (walk (w ++ v)) = (w ++ v).length) :

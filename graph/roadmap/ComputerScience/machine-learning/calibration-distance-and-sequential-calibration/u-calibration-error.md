@@ -10,7 +10,8 @@ where the supremum ranges over proper scoring rules (losses) $S : [0,1] \times \
 
 ## Depends on
 
-- [Scoring rules and properness for finite outcomes](../../../GameTheory/mechanism-design/remaining-clauses-of-scoring-rules-and-properness.md)
+- [Scoring Rule](../../../GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/scoring-rule.md)
+- [Is Proper](../../../GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/is-proper.md)
 
 ## Sources
 

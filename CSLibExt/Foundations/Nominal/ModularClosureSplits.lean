@@ -643,12 +643,6 @@ noncomputable def maxSuppDiff (sys : ModClosureSystem G Imag) (C : Finset Imag)
     (𝒲 : Finset (DclFSSet G Imag X)) : ℕ :=
   𝒲.sup fun F => (sys.clSupp F \ C).card
 
-omit [DclNominalSet G Imag X] in
-theorem card_sdiff_le_maxSuppDiff (sys : ModClosureSystem G Imag) {C : Finset Imag}
-    {𝒲 : Finset (DclFSSet G Imag X)} {F : DclFSSet G Imag X} (hF : F ∈ 𝒲) :
-    (sys.clSupp F \ C).card ≤ sys.maxSuppDiff C 𝒲 :=
-  Finset.le_sup (f := fun H => (sys.clSupp H \ C).card) hF
-
 /-- The bound with $\mathrm{modGenSuppBound}(0, c_0, l, d) = 0$ and
 $\mathrm{modGenSuppBound}(k + 1, c_0, l, d) = l\,\big(d +
 \mathrm{modGenSuppBound}(k,\ c_0 + d,\ l\,(\mathrm{clBound}(c_0 + d) + 1)^d,\ d)\big)$,
@@ -705,7 +699,7 @@ theorem exists_genSupport_of_relSplit (sys : ModClosureSystem G Imag) :
       have hpos : 0 < (sys.clSupp F \ C).card :=
         Finset.card_pos.mpr ⟨u, Finset.mem_sdiff.mpr ⟨hu, huC⟩⟩
       have hle : (sys.clSupp F \ C).card ≤ sys.maxSuppDiff C 𝒰 + sys.maxSuppDiff C 𝒱 :=
-        (sys.card_sdiff_le_maxSuppDiff (C := C) hF).trans (Nat.le_add_right _ _)
+        (Finset.le_sup (f := fun H => (sys.clSupp H \ C).card) hF).trans (Nat.le_add_right _ _)
       have hdimC : sys.maxSuppDiff C 𝒰 + sys.maxSuppDiff C 𝒱 ≤ 0 := hdim
       omega
     have hsupU : MulAction.Supports (dclFixing G C) ((∅ : Finset Imag) : Set Imag) U := by
@@ -833,19 +827,21 @@ theorem exists_genSupport_of_relSplit (sys : ModClosureSystem G Imag) :
         obtain ⟨H_wit, hH_wit⟩ := Finset.nonempty_iff_ne_empty.mpr h𝒱_empty
         have hpos_max𝒱 : 1 ≤ sys.maxSuppDiff C 𝒱₁ := by
           have h1 := hdrop_each H_wit hH_wit
-          have h2 := sys.card_sdiff_le_maxSuppDiff (C := C) (Finset.mem_filter.mp hH_wit).1
+          have h2 : (sys.clSupp H_wit \ C).card ≤ sys.maxSuppDiff C 𝒱₁ :=
+            Finset.le_sup (f := fun H => (sys.clSupp H \ C).card) (Finset.mem_filter.mp hH_wit).1
           omega
         have hmax𝒱' : sys.maxSuppDiff C' 𝒱₁' + 1 ≤ sys.maxSuppDiff C 𝒱₁ := by
           have hsup_le : sys.maxSuppDiff C' 𝒱₁' ≤ sys.maxSuppDiff C 𝒱₁ - 1 := by
             refine Finset.sup_le fun H hH => ?_
             have h1 := hdrop_each H hH
-            have h2 := sys.card_sdiff_le_maxSuppDiff (C := C) (Finset.mem_filter.mp hH).1
+            have h2 : (sys.clSupp H \ C).card ≤ sys.maxSuppDiff C 𝒱₁ :=
+              Finset.le_sup (f := fun H => (sys.clSupp H \ C).card) (Finset.mem_filter.mp hH).1
             omega
           omega
         have hmax𝒰' : sys.maxSuppDiff C' 𝒰₁ ≤ sys.maxSuppDiff C 𝒰₁ := by
           refine Finset.sup_le fun H hH => ?_
           exact (Finset.card_le_card (Finset.sdiff_subset_sdiff Finset.Subset.rfl hCC')).trans
-            (sys.card_sdiff_le_maxSuppDiff hH)
+            (Finset.le_sup (f := fun H => (sys.clSupp H \ C).card) hH)
         have hdim' : sys.maxSuppDiff C' 𝒰₁ + sys.maxSuppDiff C' 𝒱₁' ≤ k := by omega
         have h𝒱₁'sub : (↑𝒱₁' : Set _) ⊆ ℱ :=
           fun H hH => h𝒱₁sub (Finset.mem_filter.mp (Finset.mem_coe.mp hH)).1

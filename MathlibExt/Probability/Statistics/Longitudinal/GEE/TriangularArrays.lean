@@ -108,10 +108,6 @@ def maxClusterSize (m : ℕ → ℕ → ℕ) (n : ℕ) : ℕ := (range n).sup (m
 /-- Total number of observations in row `n`: `Nₙ = ∑_{i<n} m n i`. -/
 def totalSize (m : ℕ → ℕ → ℕ) (n : ℕ) : ℕ := ∑ i ∈ range n, m n i
 
-lemma le_maxClusterSize {m : ℕ → ℕ → ℕ} {n i : ℕ} (hi : i ∈ range n) :
-    m n i ≤ maxClusterSize m n :=
-  Finset.le_sup hi
-
 /-- **Allowed growth of cluster sizes** (sufficient, not necessary): the largest cluster is
 `o(√Nₙ)`, stated as `Mₙ² / Nₙ → 0`. -/
 def ClusterGrowth (m : ℕ → ℕ → ℕ) : Prop :=
@@ -153,8 +149,7 @@ lemma maxClusterSize_dominantSizes (k : ℕ) : maxClusterSize dominantSizes (k +
   · refine Finset.sup_le fun i _ => ?_
     simp only [dominantSizes]
     split_ifs <;> omega
-  · simpa [dominantSizes] using
-      le_maxClusterSize (m := dominantSizes) (n := k + 1) (i := 0) (by simp)
+  · exact Finset.le_sup (f := dominantSizes (k + 1)) (b := 0) (by simp)
 
 /-- **A dominant cluster violates the growth condition.** For the cluster sizes with cluster $0$ of
 row $n$ of size $n$ and all others of size $1$, $M_n^2/N_n \not\to 0$. -/
@@ -282,7 +277,7 @@ theorem lindeberg_of_bounded_cluster_growth (μ : Measure Ω) (U : ℕ → ℕ �
     rw [abs_div, abs_of_pos hBn, div_le_iff₀ hBn]
     rw [div_lt_iff₀ hBn] at hn
     calc |U n i ω| ≤ K * m n i := hbound n i hi ω
-      _ ≤ K * maxClusterSize m n := by gcongr; exact_mod_cast le_maxClusterSize hi
+      _ ≤ K * maxClusterSize m n := by gcongr; exact_mod_cast Finset.le_sup (f := m n) hi
       _ ≤ ε * B n := hn.le
   simp [hzero]
 

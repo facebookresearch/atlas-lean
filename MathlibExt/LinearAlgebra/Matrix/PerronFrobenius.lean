@@ -21,6 +21,13 @@ import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Instances.Matrix
 
+/-!
+# The Perron–Frobenius theorem for irreducible nonnegative matrices
+
+A real irreducible nonnegative matrix on a nonempty finite index set has a strictly positive
+right eigenvector. Its eigenvalue is positive and bounds the modulus of every complex eigenvalue.
+-/
+
 @[expose] public section
 
 section
@@ -73,7 +80,7 @@ private lemma onePlus_nonneg (A : Matrix n n ℝ) (hA : ∀ i j, 0 ≤ A i j) (i
 omit [Nonempty n] in
 /-- For nonnegative `B` with positive diagonal, once an entry of a power is positive it
 stays positive in the next power. -/
-private lemma pow_pos_succ (B : Matrix n n ℝ) (hB : ∀ i j, 0 ≤ B i j) (hd : ∀ j, 0 < B j j)
+lemma pow_pos_succ (B : Matrix n n ℝ) (hB : ∀ i j, 0 ≤ B i j) (hd : ∀ j, 0 < B j j)
     (k : ℕ) (i j : n) (h : 0 < (B ^ k) i j) : 0 < (B ^ (k + 1)) i j := by
   rw [pow_succ, Matrix.mul_apply]
   have hBk_nonneg : ∀ i j, 0 ≤ (B ^ k) i j := pow_apply_nonneg hB k
@@ -116,8 +123,9 @@ private lemma exists_uniform_pow_pos (A : Matrix n n ℝ) (hA : A.IsIrreducible)
   exact pow_pos_add (1 + A) hBnonneg hBdiag (K i j) i j (hK i j) _
 
 omit [DecidableEq n] [Nonempty n] in
-/-- Multiplication by a nonnegative matrix is monotone on vectors. -/
-private lemma mulVec_mono (C : Matrix n n ℝ) (hC : ∀ i j, 0 ≤ C i j) (u w : n → ℝ)
+/-- If a real matrix `C` on a finite index set is entrywise nonnegative and `u ≤ w`
+coordinatewise, then `C *ᵥ u ≤ C *ᵥ w` coordinatewise. -/
+lemma mulVec_mono (C : Matrix n n ℝ) (hC : ∀ i j, 0 ≤ C i j) (u w : n → ℝ)
     (h : ∀ i, u i ≤ w i) (i : n) : C.mulVec u i ≤ C.mulVec w i := by
   classical
   simp only [Matrix.mulVec, dotProduct]

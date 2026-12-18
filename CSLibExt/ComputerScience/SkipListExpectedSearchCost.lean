@@ -100,6 +100,17 @@ private theorem withSearchHeights_abstraction {α β : Type*}
     (withSearchHeights keys heights).abstraction = keys := by
   simp [abstraction, withSearchHeights, List.map_ofFn, Function.comp_def]
 
+/-- **Monotonicity of extended expectation on the support.** Let `p` be a probability mass
+function on `α` and `f g : α → ℝ≥0∞` with `f a ≤ g a` for every `a` in the support of `p`. Then
+the extended expectation of `f` under `p` is at most that of `g`. -/
+private theorem expectENN_mono_of_support {α : Type*} (p : PMF α) {f g : α → ℝ≥0∞}
+    (h : ∀ a ∈ p.support, f a ≤ g a) : p.expectENN f ≤ p.expectENN g := by
+  unfold PMF.expectENN
+  refine tsum_le_tsum fun a => ?_
+  by_cases ha : a ∈ p.support
+  · exact mul_le_mul' le_rfl (h a ha)
+  · rw [(PMF.apply_eq_zero_iff p a).mpr ha, zero_mul, zero_mul]
+
 private theorem equality_expected_overhead {α β : Type*} [LinearOrder α]
     (keys : List (α × β)) (dist : PMF (Fin keys.length → ℕ)) (query : α) :
     TimeM.expectedTime (fun heights => searchWithEquality query
@@ -110,13 +121,9 @@ private theorem equality_expected_overhead {α β : Type*} [LinearOrder α]
   calc
     dist.expectENN _ ≤ dist.expectENN (fun heights =>
         ((searchNavigation query (withSearchHeights keys heights)).time : ℝ≥0∞) + 1) := by
-      unfold PMF.expectENN
-      refine tsum_le_tsum fun heights => ?_
-      have hcost : ((searchWithEquality query (withSearchHeights keys heights)).time : ℝ≥0∞) ≤
-          ((searchNavigation query (withSearchHeights keys heights)).time : ℝ≥0∞) + 1 := by
-        simp only [searchWithEquality, Nat.cast_add]
-        split <;> simp
-      exact mul_le_mul le_rfl hcost zero_le zero_le
+      refine expectENN_mono_of_support dist fun heights _ => ?_
+      simp only [searchWithEquality, Nat.cast_add]
+      split <;> simp
     _ = dist.expectENN (fun heights =>
         ((searchNavigation query (withSearchHeights keys heights)).time : ℝ≥0∞)) + 1 := by
       change dist.expectENN ((fun heights =>
@@ -691,29 +698,11 @@ private theorem geometric_tail_expansion (n i : ℕ) :
     1 - (1 - ((2 : ℝ≥0∞)⁻¹) ^ i) ^ n =
       ∑ r ∈ Finset.range n, ((2 : ℝ≥0∞)⁻¹) ^ i *
         (1 - ((2 : ℝ≥0∞)⁻¹) ^ i) ^ r := by
-  have hp : 0 ≤ (1 / 2 : ℝ) ^ i := by positivity
-  have hb : 0 ≤ 1 - (1 / 2 : ℝ) ^ i := by
-    have hle : (1 / 2 : ℝ) ^ i ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-    linarith
-  have hreal : 1 - (1 - (1 / 2 : ℝ) ^ i) ^ n =
-      ∑ r ∈ Finset.range n, (1 / 2 : ℝ) ^ i * (1 - (1 / 2 : ℝ) ^ i) ^ r := by
-    simpa only [sub_sub_cancel, Finset.sum_mul, Finset.mul_sum, mul_comm] using
-      (geom_sum_mul_neg (1 - (1 / 2 : ℝ) ^ i) n).symm
-  have hhalf : ENNReal.ofReal (1 / 2 : ℝ) = (2 : ℝ≥0∞)⁻¹ := by
-    rw [ENNReal.ofReal_div_of_pos (by norm_num)]
-    norm_num
-  have hpcast : ENNReal.ofReal ((1 / 2 : ℝ) ^ i) = ((2 : ℝ≥0∞)⁻¹) ^ i := by
-    rw [ENNReal.ofReal_pow (by positivity), hhalf]
-  have hbcast : ENNReal.ofReal (1 - (1 / 2 : ℝ) ^ i) = 1 - ((2 : ℝ≥0∞)⁻¹) ^ i := by
-    rw [ENNReal.ofReal_sub 1 hp, hpcast, ENNReal.ofReal_one]
-  have ht (r : ℕ) : ENNReal.ofReal ((1 / 2 : ℝ) ^ i * (1 - (1 / 2 : ℝ) ^ i) ^ r) =
-      ((2 : ℝ≥0∞)⁻¹) ^ i * (1 - ((2 : ℝ≥0∞)⁻¹) ^ i) ^ r := by
-    rw [ENNReal.ofReal_mul hp, ENNReal.ofReal_pow hb, hpcast, hbcast]
-  have h := congrArg ENNReal.ofReal hreal
-  rw [ENNReal.ofReal_sub 1 (pow_nonneg hb n), ENNReal.ofReal_one,
-    ENNReal.ofReal_pow hb, hbcast,
-    ENNReal.ofReal_sum_of_nonneg (fun r _ => mul_nonneg hp (pow_nonneg hb r))] at h
-  simpa only [ht] using h
+  have hle : ((2 : NNReal)⁻¹) ^ i ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have h := geom_sum_mul_of_le_one (tsub_le_self : 1 - ((2 : NNReal)⁻¹) ^ i ≤ 1) n
+  rw [tsub_tsub_cancel_of_le hle, mul_comm _ (((2 : NNReal)⁻¹) ^ i), Finset.mul_sum] at h
+  simpa only [ENNReal.ofNNReal_finsetSum, ENNReal.coe_mul, ENNReal.coe_sub, ENNReal.coe_pow,
+    ENNReal.coe_inv_two, ENNReal.coe_one] using congrArg ((↑) : NNReal → ℝ≥0∞) h.symm
 
 private theorem maximum_series_bound (n : ℕ) :
     (∑' i : ℕ, (1 - (1 - ((2 : ℝ≥0∞)⁻¹) ^ i) ^ n)) ≤
@@ -862,29 +851,17 @@ private theorem expected_navigation_log_bound {α β : Type*} [LinearOrder α]
         (((withSearchHeights keys heights).entries.takeWhile (fun e => decide (e.key < query))).map
           Entry.height) : ℝ≥0∞) + (((withSearchHeights keys heights).entries.foldl
             (fun result entry => max result entry.height) 0 : ℕ) : ℝ≥0∞)) := by
-      unfold PMF.expectENN
-      apply tsum_le_tsum
-      intro heights
-      change dist heights *
-        ((searchNavigation query (withSearchHeights keys heights)).time : ℝ≥0∞) ≤
-        dist heights * ((heightRecords (((withSearchHeights keys heights).entries.takeWhile
-          (fun e => decide (e.key < query))).map Entry.height) : ℝ≥0∞) +
-          (((withSearchHeights keys heights).entries.foldl
-            (fun result entry => max result entry.height) 0 : ℕ) : ℝ≥0∞))
-      by_cases member : heights ∈ dist.support
-      · have valid := withSearchHeights_valid keys heights ordered (positive heights member)
-        have hcost := navigation_records query (withSearchHeights keys heights) valid.2
-        have htime : (searchNavigation query (withSearchHeights keys heights)).time ≤
-            heightRecords (((withSearchHeights keys heights).entries.takeWhile
-              (fun e => decide (e.key < query))).map Entry.height) +
-            (withSearchHeights keys heights).entries.foldl
-              (fun result entry => max result entry.height) 0 := by
-          rw [hcost]
-          exact Nat.add_le_add_left (Nat.sub_le _ _) _
-        apply mul_le_mul le_rfl _ zero_le zero_le
-        exact_mod_cast htime
-      · have hz : dist heights = 0 := (PMF.apply_eq_zero_iff dist heights).mpr member
-        rw [hz, zero_mul, zero_mul]
+      refine expectENN_mono_of_support dist fun heights member => ?_
+      have valid := withSearchHeights_valid keys heights ordered (positive heights member)
+      have hcost := navigation_records query (withSearchHeights keys heights) valid.2
+      have htime : (searchNavigation query (withSearchHeights keys heights)).time ≤
+          heightRecords (((withSearchHeights keys heights).entries.takeWhile
+            (fun e => decide (e.key < query))).map Entry.height) +
+          (withSearchHeights keys heights).entries.foldl
+            (fun result entry => max result entry.height) 0 := by
+        rw [hcost]
+        exact Nat.add_le_add_left (Nat.sub_le _ _) _
+      exact_mod_cast htime
     _ = dist.expectENN (fun heights => (heightRecords
         (((withSearchHeights keys heights).entries.takeWhile (fun e => decide (e.key < query))).map
           Entry.height) : ℝ≥0∞)) +

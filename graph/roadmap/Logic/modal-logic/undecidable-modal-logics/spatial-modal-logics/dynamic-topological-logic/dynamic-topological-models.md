@@ -13,9 +13,9 @@ When $N = \omega$, the conditions $m < N$ and $m + n \leq N$ always hold. A form
 
 ## Remarks
 
-The first source states: "A *dynamic topological model with $N$, $N \leq \omega$, iterations* (or $\mathrm{DTM}_N$, for short) is a triple $\mathfrak{M} = \langle \mathfrak{F}, \mathfrak{V}, N \rangle$, where $\mathfrak{F}$ is a DTS and $\mathfrak{V}$, a *valuation*, associates with each variable $p$ a subset $\mathfrak{V}(p)$ of $T$." (Konev, Kontchakov, Wolter and Zakharyaschev, p. 3), and "If $(\mathfrak{M}, w) \models_0 \varphi$ for some $w \in T$, then we say that $\varphi$ is *satisfied* in $\mathfrak{M}$." (p. 4).
+The first source (Konev, Kontchakov, Wolter and Zakharyaschev, p. 3; p. 4).
 
-The second source states: "By a *dynamic topological model with $N \leq \omega$ iterations* ($\mathrm{DTM}_N$, for short) we understand a triple $\mathfrak{M} = (\mathfrak{D}, \mathfrak{V}, N)$, where $\mathfrak{D} = (\mathfrak{T}, g)$ is a DTS with $\mathfrak{T} = (\Delta, \mathbb{I})$, and $\mathfrak{V}$, a *valuation*, associates with each propositional variable $p$ a subset $\mathfrak{V}(p)$ of $\Delta$." (Gabelaia, Kurucz, Wolter and Zakharyaschev, p. 24).
+In the second source, a *dynamic topological model with $N \leq \omega$ iterations*, $\mathrm{DTM}_N$ for short, is a triple $\mathfrak{M} = (\mathfrak{D}, \mathfrak{V}, N)$ in which $\mathfrak{D} = (\mathfrak{T}, g)$ is a DTS with $\mathfrak{T} = (\Delta, \mathbb{I})$ and the valuation $\mathfrak{V}$ assigns to every propositional variable $p$ a subset $\mathfrak{V}(p)$ of $\Delta$ (Gabelaia, Kurucz, Wolter and Zakharyaschev, p. 24).
 
 ## Depends on
 

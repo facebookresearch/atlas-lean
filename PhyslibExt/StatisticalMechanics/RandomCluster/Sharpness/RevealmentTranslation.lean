@@ -98,37 +98,32 @@ lemma centeredRadius_comm {d : ℕ} (u v : Site d) :
   change (v i - u i).natAbs = (u i - v i).natAbs
   rw [← Int.natAbs_neg, neg_sub]
 
-lemma siteRadius_triangle {d : ℕ} (x y : Site d) :
-    siteRadius x ≤ siteRadius y + centeredRadius y x := by
+/-- The triangle inequality for the sup-norm distance: the distance from `u` to `y` is at most
+the distance from `u` to `x` plus the distance from `x` to `y`. -/
+private lemma centeredRadius_triangle {d : ℕ} (u x y : Site d) :
+    centeredRadius u y ≤ centeredRadius u x + centeredRadius x y := by
+  change siteRadius (fun i => y i - u i) ≤ _
   rw [siteRadius_le_iff]
   intro i
-  have hy : (y i).natAbs ≤ siteRadius y :=
-    Finset.le_sup (f := fun j => (y j).natAbs) (Finset.mem_univ i)
-  have hxy : (x i - y i).natAbs ≤ centeredRadius y x :=
-    Finset.le_sup (f := fun j => (x j - y j).natAbs) (Finset.mem_univ i)
+  have hux : (x i - u i).natAbs ≤ centeredRadius u x :=
+    Finset.le_sup (f := fun j => (x j - u j).natAbs) (Finset.mem_univ i)
+  have hxy : (y i - x i).natAbs ≤ centeredRadius x y :=
+    Finset.le_sup (f := fun j => (y j - x j).natAbs) (Finset.mem_univ i)
   calc
-    (x i).natAbs = ((x i - y i) + y i).natAbs := by ring_nf
-    _ ≤ (x i - y i).natAbs + (y i).natAbs := Int.natAbs_add_le _ _
-    _ ≤ centeredRadius y x + siteRadius y := Nat.add_le_add hxy hy
-    _ = siteRadius y + centeredRadius y x := Nat.add_comm _ _
+    (y i - u i).natAbs = ((x i - u i) + (y i - x i)).natAbs := by ring_nf
+    _ ≤ (x i - u i).natAbs + (y i - x i).natAbs := Int.natAbs_add_le _ _
+    _ ≤ centeredRadius u x + centeredRadius x y := Nat.add_le_add hux hxy
+
+lemma siteRadius_triangle {d : ℕ} (x y : Site d) :
+    siteRadius x ≤ siteRadius y + centeredRadius y x := by
+  simpa [centeredRadius] using centeredRadius_triangle 0 y x
 
 lemma centeredRadius_step_le {d : ℕ} (u x y : Site d)
     (hxy : (hypercubicLattice d).Adj x y) :
     centeredRadius u y ≤ centeredRadius u x + 1 := by
-  unfold centeredRadius
-  rw [siteRadius_le_iff]
-  intro i
-  have hstep : (y i - x i).natAbs ≤ 1 := by
-    have h := Lattice.pvr_adj_coord_diff_le_one hxy i
-    rw [← Int.natAbs_neg, neg_sub]
-    exact h
-  have hx : (x i - u i).natAbs ≤ centeredRadius u x :=
-    Finset.le_sup (f := fun j => (x j - u j).natAbs) (Finset.mem_univ i)
-  calc
-    (y i - u i).natAbs = ((y i - x i) + (x i - u i)).natAbs := by ring_nf
-    _ ≤ (y i - x i).natAbs + (x i - u i).natAbs := Int.natAbs_add_le _ _
-    _ ≤ 1 + centeredRadius u x := Nat.add_le_add hstep hx
-    _ = centeredRadius u x + 1 := Nat.add_comm _ _
+  have hstep : centeredRadius x y ≤ 1 :=
+    siteRadius_le_iff.mpr fun i => Lattice.pvr_adj_coord_diff_le_one hxy.symm i
+  exact (centeredRadius_triangle u x y).trans (Nat.add_le_add_left hstep _)
 
 lemma nat_discrete_ivt (f : ℕ → ℕ) :
     ∀ n, f 0 = 0 → (∀ i, i < n → f (i + 1) ≤ f i + 1) →

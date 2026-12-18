@@ -122,15 +122,12 @@ lemma bc50_arms_reach_distinct_boundary (ω : ConfigSpace (Sym2 (Site d))) (n : 
 
 /-! ## B. Arm forest reaching -/
 
-lemma bc50_classical_countBound_of_armForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (h : sfa_ArmForestReaching ω n) :
-    bc48_Tcount_classical d ω n ≤ boxSV_boundaryCard d n :=
-  le_trans (bc48_Tcount_classical_le_Tcount ω n) (sfa_Tcount_le_boundary_of_armForestReaching ω n h)
-
 lemma bc50_ClassicalBoundaryArmInjection_of_armForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (h : sfa_ArmForestReaching ω n) :
     bc48_ClassicalBoundaryArmInjection ω n :=
-  bc50_injection_of_countBound ω n (bc50_classical_countBound_of_armForest ω n h)
+  bc50_injection_of_countBound ω n
+    (le_trans (bc48_Tcount_classical_le_Tcount ω n)
+      (sfa_Tcount_le_boundary_of_armForestReaching ω n h))
 
 lemma bc50_ClassicalBoundaryArmInjection_of_armForest_all
     (h : ∀ (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ), sfa_ArmForestReaching ω n) :

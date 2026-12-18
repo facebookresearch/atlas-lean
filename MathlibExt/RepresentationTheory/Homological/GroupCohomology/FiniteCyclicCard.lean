@@ -42,8 +42,7 @@ namespace GroupCohomologyFiniteCyclicCardAux
 
 variable {R : Type u} [Ring R]
 
-private theorem natCard_ker_eq_natCard_homology_mul (S : ShortComplex (ModuleCat R))
-    [Finite S.X₂] :
+private theorem natCard_ker_eq_natCard_homology_mul (S : ShortComplex (ModuleCat R)) :
     Nat.card (LinearMap.ker S.g.hom) =
       Nat.card S.homology * Nat.card (LinearMap.range S.f.hom) := by
   rw [Nat.card_congr S.moduleCatHomologyIso.toLinearEquiv.toEquiv]

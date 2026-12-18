@@ -970,12 +970,12 @@ theorem mirrorFailFromCollapse (size : Nat)
 
 /-- The continuation shared by the binarysort and already-long-enough arms of
 one scan iteration.  This is definitionally the tail of `listSortScan?`; naming
-it keeps the origin-parametricity proof aligned with the evaluator's actual
-control-flow boundary. -/
-private def listSortScanAfterExtension? (fuel : Nat)
-    (state : MergeState (Occurrence alpha) nu) (lo remaining : Nat)
+it keeps the proofs about one scan iteration aligned with the evaluator's
+actual control-flow boundary. -/
+def listSortScanAfterExtension? {kappa : Type u} (fuel : Nat)
+    (state : MergeState kappa nu) (lo remaining : Nat)
     (reverse : Bool) (inputSize runLength : Nat) (extensionFuel : Bool) :
-    Option (ListSortImplResult (Occurrence alpha) nu) :=
+    Option (ListSortImplResult kappa nu) :=
   let runLength := runLength
   let extensionFuel := extensionFuel
   if extensionFuel then
@@ -1000,11 +1000,11 @@ private def listSortScanAfterExtension? (fuel : Nat)
 /-- The portion of one scan iteration following a successful natural-run
 scan.  It is a definitional factorization of the corresponding `do`-block in
 `listSortScan?`, not a second evaluator specification. -/
-private def listSortScanAfterCount? (fuel : Nat)
-    (state : MergeState (Occurrence alpha) nu) (lo remaining : Nat)
+def listSortScanAfterCount? {kappa : Type u} (fuel : Nat)
+    (state : MergeState kappa nu) (lo remaining : Nat)
     (reverse : Bool) (inputSize : Nat)
-    (counted : CountRunResult (Occurrence alpha) nu) :
-    Option (ListSortImplResult (Occurrence alpha) nu) :=
+    (counted : CountRunResult kappa nu) :
+    Option (ListSortImplResult kappa nu) :=
   let state := { state with data := counted.slice }
   if counted.fuelExhausted then
     finishListSort? state reverse inputSize (-1) true
@@ -1185,8 +1185,11 @@ private theorem mirrorListSortScanAfterCount
 
 /-! ## Complete scan -/
 
-private theorem listSortScan_succ_of_remaining_ne_zero
-    (fuel : Nat) (state : MergeState (Occurrence alpha) nu)
+/-- **One fuel step of the scan with input remaining.** When `remaining ≠ 0`,
+`listSortScan? (fuel + 1)` counts the next natural run with `countRun?` and continues
+with `listSortScanAfterCount?`. -/
+theorem listSortScan_succ_of_remaining_ne_zero {kappa : Type u}
+    (fuel : Nat) (state : MergeState kappa nu)
     (lo remaining : Nat) (reverse : Bool) (inputSize : Nat)
     (hremaining : remaining ≠ 0) :
     listSortScan? (fuel + 1) state lo remaining reverse inputSize = (do
@@ -1194,7 +1197,7 @@ private theorem listSortScan_succ_of_remaining_ne_zero
       listSortScanAfterCount? fuel state lo remaining reverse inputSize
         counted) := by
   unfold listSortScan?
-  rw [if_neg hremaining]
+  rw [ite_eq_right hremaining]
   unfold listSortScanAfterCount? listSortScanAfterExtension?
   apply Option.bind_congr
   intro counted _
@@ -1203,8 +1206,8 @@ private theorem listSortScan_succ_of_remaining_ne_zero
   · simp only [hcountFuel]
     by_cases hcountBad : counted.length = 0 ∨ remaining < counted.length
     · simp [hcountBad]
-    · simp only [hcountBad, if_false]
-      let countedState : MergeState (Occurrence alpha) nu :=
+    · simp only [hcountBad, ite_false]
+      let countedState : MergeState kappa nu :=
         { state with data := counted.slice }
       let nextMinrun := minrunNext countedState.minrunState
       let nextState := installMinrunState countedState nextMinrun.state
@@ -1216,17 +1219,17 @@ private theorem listSortScan_succ_of_remaining_ne_zero
             (BitVec.ofNat 64 counted.length : PySSize).slt
               (minrunNext
                 ({ state with data := counted.slice } :
-                  MergeState (Occurrence alpha) nu).minrunState).result := by
+                  MergeState kappa nu).minrunState).result := by
             simpa only [runLength, nextMinrun, countedState] using hextend
-        simp only [hextendBase, if_true]
+        simp only [hextendBase, ite_true]
         by_cases hforce : remaining ≤ target
         · have hforceBase :
               remaining ≤
                 (minrunNext
                   ({ state with data := counted.slice } :
-                    MergeState (Occurrence alpha) nu).minrunState).result.toNat := by
+                    MergeState kappa nu).minrunState).result.toNat := by
               simpa only [target, nextMinrun, countedState] using hforce
-          simp only [hforceBase, if_true]
+          simp only [hforceBase, ite_true]
           cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
               remaining runLength with
           | none => simp
@@ -1238,9 +1241,9 @@ private theorem listSortScan_succ_of_remaining_ne_zero
               ¬ remaining ≤
                 (minrunNext
                   ({ state with data := counted.slice } :
-                    MergeState (Occurrence alpha) nu).minrunState).result.toNat := by
+                    MergeState kappa nu).minrunState).result.toNat := by
               simpa only [target, nextMinrun, countedState] using hforce
-          simp only [hforceBase, if_false]
+          simp only [hforceBase, ite_false]
           cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
               target runLength with
           | none => simp
@@ -1253,7 +1256,7 @@ private theorem listSortScan_succ_of_remaining_ne_zero
             ¬ (BitVec.ofNat 64 counted.length : PySSize).slt
               (minrunNext
                 ({ state with data := counted.slice } :
-                  MergeState (Occurrence alpha) nu).minrunState).result := by
+                  MergeState kappa nu).minrunState).result := by
             simpa only [runLength, nextMinrun, countedState] using hextend
         simp [hextendBase, hcountBad]
         split <;> simp_all

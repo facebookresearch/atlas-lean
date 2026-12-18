@@ -4,7 +4,7 @@ For control points $c_0, \dots, c_n$ and $t \in \mathbb{R}$, set $c^0_i = c_i$ a
 
 ## Depends on
 
-- [Endpoint interpolation and convex-hull property of Bézier curves](bezier-curves-and-the-bernstein-basis.md)
+- [Curve](curve.md)
 
 ## Expansion
 

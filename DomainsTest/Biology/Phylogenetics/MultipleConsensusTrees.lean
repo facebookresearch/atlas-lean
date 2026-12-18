@@ -38,7 +38,7 @@ variable {X : Type} [Fintype X] [DecidableEq X]
 /-- The support of a split is at most the size of the sub-profile. -/
 example {ι : Type} [DecidableEq ι] (T : ι → UnrootedBinaryTree X) (a : X) (s : Finset ι)
     (A : Finset X) : splitSupport T a s A ≤ s.card :=
-  splitSupport_le_card
+  Finset.card_filter_le _ _
 
 /-- The support in the empty sub-profile is zero. -/
 example {ι : Type} (T : ι → UnrootedBinaryTree X) (a : X) (A : Finset X) :

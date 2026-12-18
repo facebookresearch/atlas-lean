@@ -93,6 +93,12 @@ private theorem measurePreserving_coordinates {α I J : Type*} [MeasurableSpace 
   simpa only [Function.comp_def, (measurePreserving_eval (fun _ : J => μ) _).map_eq]
     using hmap
 
+private theorem integral_comp_of_measurePreserving_aesm {X Y : Type*} [MeasurableSpace X]
+    [MeasurableSpace Y] {P : Measure X} {Q : Measure Y} {Φ : X → Y}
+    (hΦ : MeasurePreserving Φ P Q) {F : Y → ℝ} (hF : AEStronglyMeasurable F Q) :
+    ∫ x, F (Φ x) ∂P = ∫ y, F y ∂Q := by
+  rw [← integral_map hΦ.aemeasurable (hΦ.map_eq.symm ▸ hF), hΦ.map_eq]
+
 /-- **Unbiasedness**: for an i.i.d. sample of size `n ≥ m` and an integrable kernel, the
 U-statistic has mean `E h(X₁, …, X_m)`. -/
 theorem integral_uStatistic {m n : ℕ} (hmn : m ≤ n) (μ : Measure α) [IsProbabilityMeasure μ]
@@ -106,9 +112,8 @@ theorem integral_uStatistic {m n : ℕ} (hmn : m ≤ n) (μ : Measure α) [IsPro
     (hp f).integrable_comp_of_integrable hh
   have he (f : Fin m ↪ Fin n) :
       (∫ x : Fin n → α, h (x ∘ f) ∂(Measure.pi fun _ => μ)) =
-        ∫ y, h y ∂(Measure.pi fun _ => μ) := by
-    rw [← integral_map (hp f).aemeasurable ((hp f).map_eq.symm ▸ hh.aestronglyMeasurable)]
-    rw [(hp f).map_eq]
+        ∫ y, h y ∂(Measure.pi fun _ => μ) :=
+    integral_comp_of_measurePreserving_aesm (hp f) hh.aestronglyMeasurable
   have hn : (n.descFactorial m : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.descFactorial_pos.mpr hmn).ne'
   simp only [uStatistic, integral_div]
@@ -154,12 +159,16 @@ private theorem memLp_integral_right {A B : Type*}
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
   linarith
 
-private theorem covariance_shared_product {A B : Type*}
-    [MeasurableSpace A] [MeasurableSpace B] (μ : Measure A) (ν : Measure B)
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {H : A × B → ℝ}
-    (hH : MemLp H 2 (μ.prod ν)) :
-    cov[fun p : A × (B × B) => H (p.1, p.2.1),
-      fun p : A × (B × B) => H (p.1, p.2.2); μ.prod (ν.prod ν)] =
+/-- Let `μ`, `ν` be probability measures, `H ∈ L²(μ.prod ν)`, and let `Z : Ω → A × (B × B)` be
+measure preserving from `P` to `μ.prod (ν.prod ν)`. Then the two variables
+`H ((Z x).1, (Z x).2.1)` and `H ((Z x).1, (Z x).2.2)`, which share the first coordinate, have
+covariance under `P` equal to the variance under `μ` of `y ↦ ∫ z, H (y, z) ∂ν`. -/
+private theorem covariance_shared_product_of_measurePreserving {Ω A B : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace A] [MeasurableSpace B] (P : Measure Ω)
+    (μ : Measure A) (ν : Measure B) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    {Z : Ω → A × (B × B)} (hZ : MeasurePreserving Z P (μ.prod (ν.prod ν)))
+    {H : A × B → ℝ} (hH : MemLp H 2 (μ.prod ν)) :
+    cov[fun x => H ((Z x).1, (Z x).2.1), fun x => H ((Z x).1, (Z x).2.2); P] =
       Var[fun y => ∫ z, H (y, z) ∂ν; μ] := by
   have hf : MeasurePreserving (fun p : A × (B × B) => (p.1, p.2.1))
       (μ.prod (ν.prod ν)) (μ.prod ν) :=
@@ -171,19 +180,29 @@ private theorem covariance_shared_product {A B : Type*}
       (μ.prod (ν.prod ν)) := hH.comp_measurePreserving hf
   have hj : MemLp (fun p : A × (B × B) => H (p.1, p.2.2)) 2
       (μ.prod (ν.prod ν)) := hH.comp_measurePreserving hg
-  have he (f : A × (B × B) → A × B)
-      (hp : MeasurePreserving f (μ.prod (ν.prod ν)) (μ.prod ν)) :
-      (∫ p, H (f p) ∂(μ.prod (ν.prod ν))) = ∫ q, H q ∂(μ.prod ν) := by
-    rw [← integral_map hp.aemeasurable (hp.map_eq.symm ▸ hH.aestronglyMeasurable)]
-    rw [hp.map_eq]
+  have he := covariance_map_fun (hZ.map_eq.symm ▸ hi.aestronglyMeasurable)
+    (hZ.map_eq.symm ▸ hj.aestronglyMeasurable) hZ.aemeasurable
+  rw [hZ.map_eq] at he
+  rw [← he]
   rw [covariance_eq_sub hi hj, variance_eq_sub (memLp_integral_right μ ν hH)]
-  rw [he _ hf, he _ hg, integral_prod H (hH.integrable (by norm_num))]
+  rw [integral_comp_of_measurePreserving_aesm hf hH.aestronglyMeasurable,
+    integral_comp_of_measurePreserving_aesm hg hH.aestronglyMeasurable,
+    integral_prod H (hH.integrable (by norm_num))]
   rw [integral_prod _ (hi.integrable_mul hj)]
   simp only [Pi.mul_apply, pow_two]
   congr 1
   apply integral_congr_ae
   filter_upwards with y
   exact integral_prod_mul (fun z => H (y, z)) (fun z => H (y, z))
+
+private theorem covariance_shared_product {A B : Type*}
+    [MeasurableSpace A] [MeasurableSpace B] (μ : Measure A) (ν : Measure B)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {H : A × B → ℝ}
+    (hH : MemLp H 2 (μ.prod ν)) :
+    cov[fun p : A × (B × B) => H (p.1, p.2.1),
+      fun p : A × (B × B) => H (p.1, p.2.2); μ.prod (ν.prod ν)] =
+      Var[fun y => ∫ z, H (y, z) ∂ν; μ] :=
+  covariance_shared_product_of_measurePreserving _ μ ν (MeasurePreserving.id _) hH
 
 private theorem measurePreserving_prefix_join {α : Type*} [MeasurableSpace α]
     {m c : ℕ} (hc : c ≤ m) (μ : Measure α) [IsProbabilityMeasure μ] :
@@ -339,39 +358,14 @@ private theorem covariance_overlap {α : Type*} [MeasurableSpace α]
       ((Measure.pi fun _ => μ).prod
         ((Measure.pi fun _ => μ).prod (Measure.pi fun _ => μ))) :=
     measurePreserving_three_blocks μ S A B hSA hSB hAB eS eA eB
-  have hpf : MeasurePreserving
-      (fun p : (Fin c → α) × ((Fin (m - c) → α) × (Fin (m - c) → α)) =>
-        (p.1, p.2.1))
-      ((Measure.pi fun _ => μ).prod
-        ((Measure.pi fun _ => μ).prod (Measure.pi fun _ => μ)))
-      ((Measure.pi fun _ => μ).prod (Measure.pi fun _ => μ)) :=
-    (MeasurePreserving.id _).prod measurePreserving_fst
-  have hpg : MeasurePreserving
-      (fun p : (Fin c → α) × ((Fin (m - c) → α) × (Fin (m - c) → α)) =>
-        (p.1, p.2.2))
-      ((Measure.pi fun _ => μ).prod
-        ((Measure.pi fun _ => μ).prod (Measure.pi fun _ => μ)))
-      ((Measure.pi fun _ => μ).prod (Measure.pi fun _ => μ)) :=
-    (MeasurePreserving.id _).prod measurePreserving_snd
-  have hi : MemLp (fun p => H (p.1, p.2.1)) 2
-      ((Measure.pi fun _ => μ).prod
-        ((Measure.pi fun _ => μ).prod (Measure.pi fun _ => μ))) :=
-    hH.comp_measurePreserving hpf
-  have hj : MemLp (fun p => H (p.1, p.2.2)) 2
-      ((Measure.pi fun _ => μ).prod
-        ((Measure.pi fun _ => μ).prod (Measure.pi fun _ => μ))) :=
-    hH.comp_measurePreserving hpg
   have hf : (fun x => h (x ∘ f)) = fun x => H ((Z x).1, (Z x).2.1) := by
     funext x
     exact reorder_selection hc f S A hSA hSF eS eA h hsymm x
   have hg : (fun x => h (x ∘ g)) = fun x => H ((Z x).1, (Z x).2.2) := by
     funext x
     exact reorder_selection hc g S B hSB hSG eS eB h hsymm x
-  have he := covariance_map_fun (hp.map_eq.symm ▸ hi.aestronglyMeasurable)
-    (hp.map_eq.symm ▸ hj.aestronglyMeasurable) hp.aemeasurable
-  rw [hp.map_eq] at he
-  rw [hf, hg, ← he]
-  exact covariance_shared_product _ _ hH
+  rw [hf, hg]
+  exact covariance_shared_product_of_measurePreserving _ _ _ hp hH
 
 private theorem count_embedding_range {m n : ℕ} (T : Finset (Fin n)) (hTm : T.card = m) :
     ((Finset.univ : Finset (Fin m ↪ Fin n)).filter
@@ -553,12 +547,6 @@ theorem hajekProjection_eq_of_symm {α : Type*} [MeasurableSpace α] (μ : Measu
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul,
       ← mul_assoc, inv_mul_cancel₀ (by exact_mod_cast m.factorial_ne_zero), one_mul]
   rw [hajekProjection, hs]
-
-private theorem integral_comp_of_measurePreserving_aesm {X Y : Type*} [MeasurableSpace X]
-    [MeasurableSpace Y] {P : Measure X} {Q : Measure Y} {Φ : X → Y}
-    (hΦ : MeasurePreserving Φ P Q) {F : Y → ℝ} (hF : AEStronglyMeasurable F Q) :
-    ∫ x, F (Φ x) ∂P = ∫ y, F y ∂Q := by
-  rw [← integral_map hΦ.aemeasurable (hΦ.map_eq.symm ▸ hF), hΦ.map_eq]
 
 private theorem measurePreserving_coordinates_pair {α I J K : Type*} [MeasurableSpace α]
     [Fintype I] [Fintype J] [Fintype K] (μ : Measure α) [IsProbabilityMeasure μ]

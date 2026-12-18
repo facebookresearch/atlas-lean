@@ -258,20 +258,27 @@ private lemma size_new {r s : ℕ} {D : Chords} (hs : s ∈ frontier r D)
   · rintro ⟨⟨hvr, hv⟩, hsv⟩
     exact ⟨⟨hsv, hvr⟩, fun f hf _ h => hv f hf ⟨h.2.1, h.2.2.1⟩⟩
 
-private lemma size_old {r s t : ℕ} {D : Chords} (hst : s < t) (ht : t ∈ frontier r D)
-    {e : ℕ × ℕ} (he : e ∈ D) :
-    dissectionFaceSize (insert (s, r) D) e = dissectionFaceSize D e := by
-  obtain ⟨htr, ht⟩ := mem_frontier.mp ht
+/-- Inserting a pair `f` into `D` does not change the face size of `e`, provided that `f = e`
+or `f` does not lie under `e`, that is, not both `e.1 ≤ f.1` and `f.2 ≤ e.2`. -/
+private lemma dissectionFaceSize_insert_of_not_under {D : Chords} {e f : ℕ × ℕ}
+    (h : f ≠ e → ¬ (e.1 ≤ f.1 ∧ f.2 ≤ e.2)) :
+    dissectionFaceSize (insert f D) e = dissectionFaceSize D e := by
   unfold dissectionFaceSize
   congr 2
   ext v
   simp only [mem_filter, forall_mem_insert]
   constructor
   · exact fun h => ⟨h.1, h.2.2⟩
-  · rintro ⟨hv, h⟩
-    refine ⟨hv, ⟨?_, h⟩⟩
-    rintro _ ⟨h₁, _, _, h₂⟩
-    exact ht e he ⟨by omega, by omega⟩
+  · rintro ⟨hv, h'⟩
+    refine ⟨hv, ⟨?_, h'⟩⟩
+    rintro hne ⟨h₁, _, _, h₂⟩
+    exact h hne ⟨h₁, h₂⟩
+
+private lemma size_old {r s t : ℕ} {D : Chords} (hst : s < t) (ht : t ∈ frontier r D)
+    {e : ℕ × ℕ} (he : e ∈ D) :
+    dissectionFaceSize (insert (s, r) D) e = dissectionFaceSize D e := by
+  obtain ⟨htr, ht⟩ := mem_frontier.mp ht
+  exact dissectionFaceSize_insert_of_not_under fun _ h => ht e he ⟨by omega, by omega⟩
 
 -- To undo a closure, erase the longest chord ending at r. At least one vertex strictly
 -- between its ends becomes exposed, so the recovered fall is positive.
@@ -737,6 +744,10 @@ private lemma polygon_diagonal {n : ℕ} {e : ℕ × ℕ} :
   simp only [polygonDiagonals, mem_filter, mem_product, mem_range, ne_eq, Prod.mk.injEq]
   omega
 
+/-- For `0 < r`, the vertex `0` lies in `frontier r D`: no pair `(a, b)` has `a < 0`. -/
+private lemma zero_mem_frontier {D : Chords} {r : ℕ} (hr : 0 < r) : 0 ∈ frontier r D :=
+  mem_frontier.mpr ⟨hr, fun f _ => by simp⟩
+
 private lemma root_frontier {D : Chords} {r : ℕ} (hr : 0 < r) (hm : (0, r) ∈ D) :
     frontier r D = {0} := by
   ext t
@@ -746,7 +757,7 @@ private lemma root_frontier {D : Chords} {r : ℕ} (hr : 0 < r) (hm : (0, r) ∈
     by_contra! h
     exact ht _ hm ⟨Nat.pos_of_ne_zero h, htr⟩
   · rintro rfl
-    exact ⟨hr, fun f _ => by simp⟩
+    exact mem_frontier.mp (zero_mem_frontier hr)
 
 private lemma root_mem_of_trace {w E} (h : Traces w E) (hs : rises w = falls w + 1) :
     (0, rises w) ∈ E := by
@@ -760,8 +771,7 @@ private lemma root_mem_of_trace {w E} (h : Traces w E) (hs : rises w = falls w +
       change (frontier r (insert (s, r) D)).card + _ = _ at this
       omega
     have hs' := (mem_frontier.mp hmem).1
-    have h₀ : 0 ∈ frontier r (insert (s, r) D) := mem_frontier.mpr
-      ⟨by dsimp [r]; omega, fun f _ => by simp⟩
+    have h₀ : 0 ∈ frontier r (insert (s, r) D) := zero_mem_frontier (by dsimp [r]; omega)
     have h₁ : s ∈ frontier r (insert (s, r) D) := by
       rw [frontier_close]
       exact mem_filter.mpr ⟨hmem, le_rfl⟩
@@ -776,13 +786,8 @@ private lemma polygon_to_word {n k : ℕ} (hn : 1 ≤ n) (hkn : k ≤ n) {D : Ch
   let r := n + 1
   have hne : (0, r) ∉ D := fun h => (he _ h).2.2 rfl
   let E := insert (0, r) D
-  have hE : IsNoncrossingDiagonalSet E := by
-    intro e he' f hf
-    rcases mem_insert.mp he' with rfl | he' <;> rcases mem_insert.mp hf with rfl | hf
-    · simp
-    · exact fun h => (he _ hf).2.1.not_gt h.2.2
-    · simp
-    · exact hnc _ he' _ hf
+  have hE : IsNoncrossingDiagonalSet E :=
+    noncrossing_close hnc (fun e h => (he e h).2.1) (zero_mem_frontier (by omega))
   obtain ⟨w, hw, _⟩ := exists_word E hE (fun e he' => by
     rcases mem_insert.mp he' with rfl | h
     · change 0 + 2 ≤ n + 1
@@ -856,18 +861,8 @@ private lemma polygon_count (γ : ℕ → ℕ) {n k : ℕ} (hn : 1 ≤ n) (hkn :
       rcases mem_insert.mp he with rfl | he
       · rfl
       · exact (polygon_diagonal.mp (mem_powerset.mp (mem_filter.mp hD).1 he)).2.1
-    apply congrArg (fun i => γ (i - 2))
-    unfold dissectionFaceSize
-    congr 2
-    ext v
-    simp only [mem_filter, forall_mem_insert]
-    constructor
-    · rintro ⟨hv, h⟩
-      refine ⟨hv, ⟨?_, h⟩⟩
-      rintro hne ⟨h₁, _, _, h₂⟩
-      apply hne
-      exact Prod.ext (by dsimp at *; omega) (by dsimp at *; omega)
-    · exact fun h => ⟨h.1, h.2.2⟩
+    rw [dissectionFaceSize_insert_of_not_under fun hne h =>
+      hne (Prod.ext (by dsimp at *; omega) (by dsimp at *; omega))]
 
 open DyckStep
 open List (replicate)

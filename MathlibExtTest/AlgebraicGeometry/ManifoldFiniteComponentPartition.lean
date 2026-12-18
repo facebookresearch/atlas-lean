@@ -22,10 +22,10 @@ open KahlerClassGeometry HolomorphicSheafHiggsModels ManifoldComponentModuleMaps
 open scoped Manifold ContDiff
 
 section
-variable (n : ℕ) (M : Type) [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [T2Space M] [SecondCountableTopology M] [CompactSpace M]
+variable (n : ℕ) (M : Type) [TopologicalSpace M] [ChartedSpace (Coordinates n) M] [CompactSpace M]
 
--- The piece covering a point is its maximal connected subset, not merely a connected open.
+-- Even without a smoothness, Hausdorff, or second-countability assumption, the piece covering a
+-- point is its maximal connected subset, not merely a connected open.
 example (x : M) : ∃ i, ((native_manifold_finite_component_partition n M).component i : Set M) =
     connectedComponent x := by
   let P := native_manifold_finite_component_partition n M
@@ -53,7 +53,6 @@ end
 
 section
 local instance : ChartedSpace (Coordinates 0) (Fin 2) := ChartedSpace.ofDiscreteTopology
-local instance : IsManifold 𝓘(ℝ, Coordinates 0) ∞ (Fin 2) := IsManifold.of_discreteTopology _
 
 -- A disconnected compact zero-dimensional manifold has two pieces, not one universal piece.
 example : (native_manifold_finite_component_partition 0 (Fin 2)).count = 2 := by

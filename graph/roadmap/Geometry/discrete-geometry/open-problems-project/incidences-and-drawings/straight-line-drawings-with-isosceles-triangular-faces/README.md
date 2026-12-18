@@ -2,7 +2,8 @@
 
 [TOPP 69](https://topp.openproblem.net/p69) asks for straight-line drawings of interior-triangulated plane graphs in which the designated triangular faces are isosceles. Keeping the drawing crossing-free and allowing crossings give different questions.
 
-- [Isosceles drawings when crossings are allowed](isosceles-face-realization-with-crossings.md)
+- [Crossing-allowed isosceles-face drawing](crossing-allowed-isosceles-face-drawing.md)
+- [Isosceles drawings when crossings are allowed](existence-of-crossing-allowed-isosceles-face-drawings.md)
 - [Does an isosceles-face drawing have an integer-coordinate realization?](integer-coordinate-isosceles-face-realization.md)
 - [How large a grid is needed for integer-coordinate isosceles-face drawings?](minimum-grid-size-for-isosceles-face-drawings.md)
 - [Recognizing feasible isosceles-face drawings](recognizing-isosceles-face-drawings.md)

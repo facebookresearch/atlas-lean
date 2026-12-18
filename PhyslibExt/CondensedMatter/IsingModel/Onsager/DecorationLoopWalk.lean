@@ -556,7 +556,7 @@ noncomputable def ons_decLoopWalk
   exact walk.copy rfl (ons_decKWChainLast_append_singleton _ _ _)
 
 lemma ons_decLoopWalk_snd
-    (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
+    (L : ℕ) {n : ℕ} [NeZero n]
     (d : Fin n → ons_Dart L)
     (hvalid : ∀ k : Fin n,
       (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :

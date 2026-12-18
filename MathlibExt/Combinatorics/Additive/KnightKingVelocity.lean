@@ -81,6 +81,18 @@ private theorem sum_fin_indicator_lt (n k : ℕ) (hk : k ≤ n) (z : ℤ) :
           ring
 
 /--
+If each of the `h` integers `g i` has absolute value at most `1`, then the natural absolute value
+of their sum is at most `h`.
+-/
+private theorem natAbs_sum_le_of_abs_le_one {h : ℕ} (g : Fin h → ℤ) (hg : ∀ i, |g i| ≤ 1) :
+    (∑ i, g i).natAbs ≤ h := by
+  rw [← Int.ofNat_le, Int.natCast_natAbs]
+  calc
+    |∑ i, g i| ≤ ∑ i, |g i| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _i : Fin h, (1 : ℤ) := Finset.sum_le_sum fun i _ => hg i
+    _ = (h : ℤ) := by simp
+
+/--
 Any point in the `h`-fold king sumset has both coordinate absolute values, and
 hence their natural maximum, at most `h`.  This formalizes the lower-bound
 half of the king's max-norm metric.
@@ -92,37 +104,28 @@ private theorem king_norm_le_of_mem (p : ℤ × ℤ) (h : ℕ) (hp : p ∈ h •
   rw [Finset.mem_nsmul] at hp
   rcases hp with ⟨f, hf⟩
   rw [List.sum_ofFn] at hf
-  have hx : (∑ i, ((f i : ℤ × ℤ).1)) = p.1 := by
-    have hx' := congrArg Prod.fst hf
-    rw [Prod.fst_sum] at hx'
-    exact hx'
-  have hy : (∑ i, ((f i : ℤ × ℤ).2)) = p.2 := by
-    have hy' := congrArg Prod.snd hf
-    rw [Prod.snd_sum] at hy'
-    exact hy'
+  subst hf
   have hcoord (j : Fin h) :
       |((f j : ℤ × ℤ).1)| ≤ 1 ∧ |((f j : ℤ × ℤ).2)| ≤ 1 := by
     have hj := (f j).property
     simp only [kingMoves, Finset.mem_insert, Finset.mem_singleton] at hj
     rcases hj with (hj | hj | hj | hj | hj | hj | hj | hj) <;>
       simp_all
-  apply max_le
-  · rw [← Int.ofNat_le, Int.natCast_natAbs]
-    rw [← hx]
-    calc
-      |∑ i, (f i : ℤ × ℤ).1| ≤ ∑ i, |(f i : ℤ × ℤ).1| :=
-        Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _i : Fin h, (1 : ℤ) := by
-        exact Finset.sum_le_sum fun i _ => (hcoord i).1
-      _ = (h : ℤ) := by simp
-  · rw [← Int.ofNat_le, Int.natCast_natAbs]
-    rw [← hy]
-    calc
-      |∑ i, (f i : ℤ × ℤ).2| ≤ ∑ i, |(f i : ℤ × ℤ).2| :=
-        Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _i : Fin h, (1 : ℤ) := by
-        exact Finset.sum_le_sum fun i _ => (hcoord i).2
-      _ = (h : ℤ) := by simp
+  rw [Prod.fst_sum, Prod.snd_sum]
+  exact max_le (natAbs_sum_le_of_abs_le_one _ fun i => (hcoord i).1)
+    (natAbs_sum_le_of_abs_le_one _ fun i => (hcoord i).2)
+
+/--
+If `i < z.natAbs` for some natural number `i`, then the sign of the integer `z` is `1` or `-1`.
+-/
+private theorem sign_eq_one_or_neg_one_of_lt_natAbs {z : ℤ} {i : ℕ} (h : i < z.natAbs) :
+    z.sign = 1 ∨ z.sign = -1 := by
+  have hz : z ≠ 0 := by
+    intro hz
+    simp [hz] at h
+  have hsign : |z.sign| = |(1 : ℤ)| := by
+    simpa only [abs_one] using Int.abs_sign_of_ne_zero hz
+  exact abs_eq_abs.mp hsign
 
 /--
 Every integer point belongs to the king sumset whose fold count is its natural
@@ -139,30 +142,15 @@ private theorem king_mem_nsmul_norm (p : ℤ × ℤ) :
       if (i : ℕ) < p.2.natAbs then p.2.sign else 0)
   have hstep (i : Fin n) : step i ∈ kingMoves := by
     by_cases hxi : (i : ℕ) < p.1.natAbs
-    · have hsx : p.1.sign = 1 ∨ p.1.sign = -1 := by
-        rcases Int.sign_trichotomy p.1 with hsx | hsx | hsx
-        · exact Or.inl hsx
-        · have hp0 := Int.eq_zero_of_sign_eq_zero hsx
-          simp [hp0] at hxi
-        · exact Or.inr hsx
+    · have hsx := sign_eq_one_or_neg_one_of_lt_natAbs hxi
       by_cases hyi : (i : ℕ) < p.2.natAbs
-      · have hsy : p.2.sign = 1 ∨ p.2.sign = -1 := by
-          rcases Int.sign_trichotomy p.2 with hsy | hsy | hsy
-          · exact Or.inl hsy
-          · have hp0 := Int.eq_zero_of_sign_eq_zero hsy
-            simp [hp0] at hyi
-          · exact Or.inr hsy
+      · have hsy := sign_eq_one_or_neg_one_of_lt_natAbs hyi
         rcases hsx with hsx | hsx <;> rcases hsy with hsy | hsy <;>
           simp [step, hxi, hyi, hsx, hsy, kingMoves]
       · rcases hsx with hsx | hsx <;>
           simp [step, hxi, hyi, hsx, kingMoves]
     · by_cases hyi : (i : ℕ) < p.2.natAbs
-      · have hsy : p.2.sign = 1 ∨ p.2.sign = -1 := by
-          rcases Int.sign_trichotomy p.2 with hsy | hsy | hsy
-          · exact Or.inl hsy
-          · have hp0 := Int.eq_zero_of_sign_eq_zero hsy
-            simp [hp0] at hyi
-          · exact Or.inr hsy
+      · have hsy := sign_eq_one_or_neg_one_of_lt_natAbs hyi
         rcases hsy with hsy | hsy <;>
           simp [step, hxi, hyi, hsy, kingMoves]
       · have hi := i.isLt
@@ -171,15 +159,10 @@ private theorem king_mem_nsmul_norm (p : ℤ × ℤ) :
   rw [Finset.mem_nsmul]
   refine ⟨fun i => ⟨step i, hstep i⟩, ?_⟩
   rw [List.sum_ofFn]
-  apply Prod.ext
-  · rw [Prod.fst_sum]
-    change (∑ i : Fin n, if (i : ℕ) < p.1.natAbs then p.1.sign else 0) = p.1
-    rw [sum_fin_indicator_lt n p.1.natAbs (by simp [n])]
-    rw [mul_comm, Int.sign_mul_natAbs]
-  · rw [Prod.snd_sum]
-    change (∑ i : Fin n, if (i : ℕ) < p.2.natAbs then p.2.sign else 0) = p.2
-    rw [sum_fin_indicator_lt n p.2.natAbs (by simp [n])]
-    rw [mul_comm, Int.sign_mul_natAbs]
+  -- In each coordinate, `n` steps of which the first `z.natAbs` equal `sign z` sum to `z`.
+  apply Prod.ext <;>
+    simp [step, n, Prod.fst_sum, Prod.snd_sum, sum_fin_indicator_lt,
+      mul_comm _ (Int.sign _), Int.sign_mul_abs]
 
 /--
 **King distance is the max norm.** For every lattice point $p = (x, y) \in \mathbb{Z}^2$, the

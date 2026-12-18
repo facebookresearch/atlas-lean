@@ -439,7 +439,7 @@ private lemma step_spec [BEq α] [LawfulBEq α]
   have htableSize : table.size = pattern.length := htable.1
   have hnextLe : (table.step x state).val ≤ pattern.length := by omega
   exact ⟨hnextLe, hstep⟩
-private lemma isPrefixTable_default [BEq α] [LawfulBEq α] :
+private lemma isPrefixTable_default :
     IsPrefixTable ([] : List α) default := by
   refine ⟨rfl, rfl, ?_⟩
   intro q hq

@@ -17,9 +17,9 @@ Let the dosage $k_i \in \{0, 1, 2\}$ of the deleterious allele at site $i$ have 
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Eyre-Walker, Results, the argument following Fig. 2: "The variance contributed by a mutation of selective strength *s* at a frequency *x* in the population is … If the mutation is deleterious, it will be rare, so the variance is approximately … At equilibrium, the mean frequency of such a mutation in the population is approximately *u*/*s*, so the variance contributed by such mutations is 2*us*. The variance therefore depends upon the mutation rate and the strength of selection; hence categories of mutations that are numerous or are strongly selected tend to contribute most to the variance in fitness", where the two elided variances are $2x(1 - x)s^2$ and $2xs^2$.
+**The source's claims beyond the statement above.** Eyre-Walker, Results, the argument following Fig. 2: a mutation with selective strength *s*, at population frequency *x*, contributes variance $2x(1 - x)s^2$; a deleterious mutation stays rare, so this is about $2xs^2$; at equilibrium such a mutation has a mean frequency of about *u*/*s* in the population, so that such mutations contribute variance 2*us*; it follows that the variance depends on how high the mutation rate is and how strong selection is, and numerous or strongly selected classes of mutation tend to account for most of the fitness variance.
 
-Eyre-Walker, Discussion: "This is because, to a first approximation, the variance contributed by a category of mutations is the total mutation rate for the category multiplied by the mean strength of selection."
+Eyre-Walker, Discussion: to first order, each class of mutations contributes the product of its overall mutation rate and the mean of its selection strengths.
 
 ## Related topics
 

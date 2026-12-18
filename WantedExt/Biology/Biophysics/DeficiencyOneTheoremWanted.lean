@@ -28,10 +28,13 @@ steady state, then each positive stoichiometric compatibility class contains exa
 steady state. If the network is moreover weakly reversible, the system has a positive steady
 state for every choice of positive rate constants.
 
-The two statements below are consequences of this theorem: for every choice of positive rate
+Two consequences of this theorem are stated in Lean: for every choice of positive rate
 constants, each positive stoichiometric compatibility class contains at most one positive steady
-state, and for a weakly reversible network exactly one. The step from one positive steady state to
-one in every class is not stated here.
+state, and for a weakly reversible network exactly one. The first, `eq_of_pos_steadyState`, is
+proved in `Domains.Biology.Biophysics.DeficiencyOneTheorem`, which also defines
+`IsTerminalComplex` and `OneTerminalClassPerLinkageClass` (used here); the second is stated
+below.
+The step from one positive steady state to one in every class is not stated here.
 
 The linear-algebra part of the proof (hypothesis (ii) holds exactly when the subspaces `𝒮_θ` are
 independent, and the mass-action equations then decouple across linkage classes) is proved in
@@ -57,8 +60,7 @@ equivalence, linear conjugacy, and the Deficiency One Theorem", J. Math. Chem. 5
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Dynamics.PolynomialNetworks.LinkageClass
-public import Mathlib.Logic.Relation
+public import Domains.Biology.Biophysics.DeficiencyOneTheorem
 
 @[expose] public section
 
@@ -67,42 +69,6 @@ namespace WantedExt.Biology.Biophysics.DeficiencyOneTheoremWanted
 open MathlibExt.Biology.Dynamics.ComplexBalanced
 
 variable {S ρ : Type*} (N : ReactionNetwork S ρ)
-
-/-- A complex lies in a terminal strong linkage class: every complex reachable from it along a
-directed path of reactions reaches it back. -/
-def IsTerminalComplex (c : S → ℕ) : Prop :=
-  ∀ c', Relation.ReflTransGen N.Reacts c c' → Relation.ReflTransGen N.Reacts c' c
-
-/-- Each linkage class contains exactly one terminal strong linkage class: it contains a complex
-of a terminal strong linkage class, and any two such complexes in it are linked by a directed path
-of reactions (so they lie in the same strong linkage class). -/
-def OneTerminalClassPerLinkageClass : Prop :=
-  ∀ θ : N.linkageGraph.ConnectedComponent,
-    (∃ c ∈ θ.supp, IsTerminalComplex N c.1) ∧
-      ∀ c ∈ θ.supp, ∀ c' ∈ θ.supp,
-        IsTerminalComplex N c.1 → IsTerminalComplex N c'.1 →
-          Relation.ReflTransGen N.Reacts c.1 c'.1
-
-/-- **Deficiency-one theorem, uniqueness** (Feinberg 1987, Theorem 6.2.1). Let the network have
-finitely many species (`[Fintype S]`), reactions (`[Fintype ρ]`) and linkage classes. Suppose
-each linkage class contains just one terminal strong linkage class, every linkage-class
-deficiency is at most one, and the linkage-class deficiencies sum to the deficiency of the
-network. Then for all positive rate constants `k`, two positive steady states `x` and `y` of the
-mass-action system whose difference lies in the stoichiometric subspace (the same positive
-stoichiometric compatibility class) are equal.
-
-Source: M. Feinberg, Chem. Eng. Sci. 42 (1987) 2229–2268, Theorem 6.2.1.
-
-Source: M. D. Johnston, J. Math. Chem. 54 (2016) 1612–1631, Theorem 2.2 (arXiv:1602.08396v2), the
-case of natural-number coefficients. -/
-theorem_wanted eq_of_pos_steadyState [Fintype S] [Fintype ρ]
-    (hT : OneTerminalClassPerLinkageClass N)
-    [Fintype N.linkageGraph.ConnectedComponent] (hδ : ∀ θ, N.linkageClassDeficiency θ ≤ 1)
-    (hsum : ∑ θ, N.linkageClassDeficiency θ = N.deficiency)
-    {k : ρ → ℝ} (hk : ∀ r, 0 < k r) {x y : S → ℝ} (hx : ∀ s, 0 < x s) (hy : ∀ s, 0 < y s)
-    (hxy : x - y ∈ N.stoichiometricSubspace) (hxe : N.massActionField k x = 0)
-    (hye : N.massActionField k y = 0) :
-    x = y
 
 /-- **Deficiency-one theorem, weakly reversible case** (Feinberg 1987, Theorem 6.2.1). Let the
 network have finitely many species (`[Fintype S]`), reactions (`[Fintype ρ]`) and linkage

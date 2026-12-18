@@ -239,13 +239,9 @@ theorem sum_cells_eq_erase (ψ : ℝ → ℝ → ℝ) :
 theorem sum_cells_insert (ψ : ℝ → ℝ → ℝ) :
     ∑ x ∈ insert p P, ψ (prev (insert p P) x) x =
       (∑ x ∈ P.erase v, ψ (prev P x) x) + (ψ (prev P p) p + ψ p v) := by
-  rw [sum_insert hp, prev_insert_self hp hpv hvmin hlow,
-    ← sum_erase_add _ _ hv, prev_insert_next hp hpv hvmin hlow]
-  have hcongr : ∑ x ∈ P.erase v, ψ (prev (insert p P) x) x = ∑ x ∈ P.erase v, ψ (prev P x) x :=
-    sum_congr rfl fun x hx =>
-      by rw [prev_insert_of_ne hp hv hpv hvmin hlow (mem_of_mem_erase hx) (ne_of_mem_erase hx)]
-  rw [hcongr]
-  ring
+  apply Real.exp_injective
+  simpa only [Real.exp_sum, Real.exp_add] using
+    prod_cells_insert hp hv hpv hvmin hlow (fun u x => Real.exp (ψ u x))
 
 end Insert
 
@@ -363,19 +359,10 @@ theorem prod_cells_partitionPts (hab : a ≤ b) (φ : ℝ → ℝ → ℝ) (h1 :
 theorem sum_cells_partitionPts (hab : a ≤ b) (ψ : ℝ → ℝ → ℝ) (h0 : ψ a a = 0)
     (hadd : ∀ u p v, a ≤ u → u < p → p < v → v ≤ b → ψ u p + ψ p v = ψ u v) (s : Finset ℝ) :
     ∑ x ∈ partitionPts a b s, ψ (prev (partitionPts a b s) x) x = ψ a b := by
-  refine partitionPts_induction (fun P => (∀ x ∈ P, a ≤ x ∧ x ≤ b) →
-    ∑ x ∈ P, ψ (prev P x) x = ψ a b) ?_ ?_ s (fun x hx => mem_Icc_of_mem_partitionPts hab hx)
-  · intro _
-    rcases eq_or_lt_of_le hab with rfl | hlt
-    · simp [prev_eq_self, h0]
-    · rw [sum_pair hlt.ne, prev_eq_self (by simp [hab]), prev_eq_of (by simp) hlt (by simp), h0,
-        zero_add]
-  · intro P p v haP hbP hap hpb hp hv hpv hvmin ih hIcc
-    have hlow : ∃ y ∈ P, y < p := ⟨a, haP, hap⟩
-    have hP : ∀ x ∈ P, a ≤ x ∧ x ≤ b := fun x hx => hIcc x (mem_insert_of_mem hx)
-    rw [sum_cells_insert hp hv hpv hvmin hlow, ← ih hP, sum_cells_eq_erase hp hv hpv hvmin hlow]
-    obtain ⟨hu, hup, -⟩ := prev_spec hlow
-    rw [hadd _ p v (hP _ hu).1 hup hpv (hP v hv).2]
+  apply Real.exp_injective
+  rw [Real.exp_sum]
+  exact prod_cells_partitionPts hab (fun u x => Real.exp (ψ u x)) (by rw [h0, Real.exp_zero])
+    (fun u p v hu hup hpv hv => by rw [← Real.exp_add, hadd u p v hu hup hpv hv]) s
 
 end Partition
 

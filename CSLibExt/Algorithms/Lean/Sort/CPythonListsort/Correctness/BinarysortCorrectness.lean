@@ -787,7 +787,7 @@ private theorem insertEarlierEntries_range_toList
 
 private theorem sortSliceRangeKeys_prefix
     (slice : SortSlice kappa rho) (base count n : Nat)
-    (hcount : count ≤ n) (_hstop : base + n ≤ slice.entries.size) :
+    (hcount : count ≤ n) :
     (sortSliceRangeKeys slice base count).toList =
       (sortSliceRangeKeys slice base n).toList.take count := by
   rw [sortSliceRangeKeys_toList, sortSliceRangeKeys_toList]
@@ -840,7 +840,7 @@ private theorem insertEarlierEntries_sorted_succ
       (beforeKeys.take ok).Pairwise fun a b =>
         occurrenceComparator lt b a = false := by
     unfold Sorted at hsorted
-    rw [sortSliceRangeKeys_prefix slice base ok n (by omega) hstop] at hsorted
+    rw [sortSliceRangeKeys_prefix slice base ok n (by omega)] at hsorted
     exact hsorted
   have hbeforeKeys : ∀ i (hi : i < position),
       occurrenceComparator lt pivot.key (beforeKeys[i]'(by omega)) = false := by
@@ -871,7 +871,7 @@ private theorem insertEarlierEntries_sorted_succ
   rw [sortSliceRangeKeys_prefix
     ({ entries := (insertEarlierEntries slice.entries
       (base + position) (base + ok) pivot) } : SortSlice (Occurrence alpha) nu)
-    base (ok + 1) n (by omega) (by rw [hmovedSize]; exact hstop)]
+    base (ok + 1) n (by omega)]
   rw [insertEarlierEntries_rangeKeys_toList slice.entries base n position ok pivot
     hposition hok hstop]
   exact hmoved

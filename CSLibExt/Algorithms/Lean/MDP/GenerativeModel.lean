@@ -118,6 +118,13 @@ noncomputable def empiricalMDP (M : MDP S A ℝ) (x : S → A → Fin n → S) :
   reward := M.reward
   prob s a := empFreq (x s a)
 
+omit [Fintype S] in
+private theorem sum_empFreq (x : Fin n → S) (B : Finset S) :
+    ∑ y ∈ B, empFreq x y = (1 / (n : ℝ)) * ∑ i, if x i ∈ B then (1 : ℝ) else 0 := by
+  simp_rw [empFreq_eq_avg]
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  simp only [Finset.sum_ite_eq]
+
 omit [Fintype A] in
 /-- A positive sample count gives stochastic empirical transition rows. -/
 theorem empiricalMDP_stochastic (M : MDP S A ℝ) (x : S → A → Fin n → S) (hn : 0 < n) :
@@ -127,18 +134,7 @@ theorem empiricalMDP_stochastic (M : MDP S A ℝ) (x : S → A → Fin n → S) 
     exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   · intro s a
     change ∑ y, empFreq (x s a) y = 1
-    simp_rw [empFreq_eq_avg]
-    rw [← Finset.mul_sum, Finset.sum_comm]
-    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, mul_one, one_div]
-    exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hn.ne')
-
-omit [Fintype S] in
-private theorem sum_empFreq (x : Fin n → S) (B : Finset S) :
-    ∑ y ∈ B, empFreq x y = (1 / (n : ℝ)) * ∑ i, if x i ∈ B then (1 : ℝ) else 0 := by
-  simp_rw [empFreq_eq_avg]
-  rw [← Finset.mul_sum, Finset.sum_comm]
-  simp only [Finset.sum_ite_eq]
+    simp [sum_empFreq, hn.ne']
 
 -- For a signed mass of total zero, the positive coordinates carry half its L¹ mass.
 omit [DecidableEq S] in
