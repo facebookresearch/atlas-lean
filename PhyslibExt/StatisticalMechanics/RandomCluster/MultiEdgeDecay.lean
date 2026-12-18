@@ -95,7 +95,7 @@ lemma med_genericMultiOpenEvent_increasing {V : Type*} (t : Finset (Sym2 V)) :
   rw [ha e he] at hle
   exact le_antisymm (by simp) hle
 
-lemma med_reCfgIso_preimage {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W]
+lemma med_reCfgIso_preimage {V W : Type*}
     [DecidableEq W] (σ : V ≃ W) (t : Finset (Sym2 V)) :
     reCfgIso σ ⁻¹' (med_genericMultiOpenEvent t)
       = med_genericMultiOpenEvent (t.image (Sym2.map σ)) := by

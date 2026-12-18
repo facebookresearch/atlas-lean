@@ -459,20 +459,22 @@ theorem exists_rowSplit_of_isBranching {B : Digraph M.colSupports}
   · exact (M.branchingSplit_isConflictFree hB.rightUnique).submatrix e.symm
   · rw [numDistinctRows_submatrix_equiv, M.numDistinctRows_branchingSplit hB.le]
 
--- The source's Theorem 2.1, second part, for rows indexed by any finite type: every
--- conflict-free row split `M'` of `M` gives a branching `B` of `D_M` with `|U(B)|` at most the
--- number of rows of `M'` and `|I(B)|` at most its number of distinct rows. The branching is the
--- source's (Lemma 2.3): one column of `M` is chosen for each vertex `v` of `D_M`, with support
--- `s v` in `M'`, and `B` has the arcs `u → v` with `s u` nonempty and `s u ⊂ s v` with no
--- `s w` strictly between them.
-theorem exists_isBranching_of_isRowSplit [Fintype ι'] {M' : Matrix ι' κ Bool} {p : ι' → ι}
-    (hs : M'.IsRowSplit M p) (hcf : M'.IsConflictFree) :
-    ∃ B, M.containmentDigraph.IsBranching B ∧ #(M.uncoveredPairs B) ≤ Fintype.card ι' ∧
+-- The source's Theorem 2.1, second part, with the branching made explicit (Lemma 2.3): for a
+-- conflict-free row split `M'` of `M` and one column `c v` of `M` for each vertex `v` of `D_M`,
+-- with support `s v` in `M'`, the digraph `B` with the arcs `u → v` such that `s u` is nonempty
+-- and `s u ⊂ s v` with no `s w` strictly between them is a branching of `D_M` with `|U(B)|` at
+-- most the number of rows of `M'` and `|I(B)|` at most its number of distinct rows.
+theorem isBranching_of_isRowSplit_of_cols [Fintype ι'] {M' : Matrix ι' κ Bool} {p : ι' → ι}
+    (hs : M'.IsRowSplit M p) (hcf : M'.IsConflictFree) (c : M.colSupports → κ)
+    (hc : ∀ v, M.colSupport (c v) = v) (B : Digraph M.colSupports)
+    (hBadj : ∀ u v, B.Adj u v ↔ ((M'.colSupport (c u)).Nonempty ∧
+      M'.colSupport (c u) ⊂ M'.colSupport (c v) ∧
+      ∀ w, ¬ (M'.colSupport (c u) ⊂ M'.colSupport (c w) ∧
+        M'.colSupport (c w) ⊂ M'.colSupport (c v)))) :
+    M.containmentDigraph.IsBranching B ∧ #(M.uncoveredPairs B) ≤ Fintype.card ι' ∧
       #(M.irreducibleVertices B) ≤ M'.numDistinctRows := by
   classical
   rw [isConflictFree_iff_laminar] at hcf
-  -- a column of `M` for each vertex of `D_M`, and its support in `M'`
-  choose c hc using fun v : M.colSupports => mem_colSupports.1 v.2
   let s : M.colSupports → Finset ι' := fun v => M'.colSupport (c v)
   have hsub : ∀ u v, s u ⊆ s v → (u : Finset ι) ⊆ v := by
     intro u v huv r hr
@@ -489,10 +491,6 @@ theorem exists_isBranching_of_isRowSplit [Fintype ι'] {M' : Matrix ι' κ Bool}
     · exact Or.inl h
     · exact Or.inr h
     · exact absurd (disjoint_iff_inter_eq_empty.1 h) hne.ne_empty
-  let B : Digraph M.colSupports :=
-    { Adj := fun u v => (s u).Nonempty ∧ s u ⊂ s v ∧ ∀ w, ¬ (s u ⊂ s w ∧ s w ⊂ s v) }
-  have hBadj : ∀ u v, B.Adj u v ↔
-      ((s u).Nonempty ∧ s u ⊂ s v ∧ ∀ w, ¬ (s u ⊂ s w ∧ s w ⊂ s v)) := fun _ _ => Iff.rfl
   have hBle : B ≤ M.containmentDigraph := by
     intro u v huv
     obtain ⟨-, huv, -⟩ := (hBadj u v).1 huv
@@ -576,7 +574,7 @@ theorem exists_isBranching_of_isRowSplit [Fintype ι'] {M' : Matrix ι' κ Bool}
       exact mem_colSupport.1 (hφs x)
     exact Subtype.ext ((M.subset_of_reflTransGen hBle hxy).antisymm
       (M.subset_of_reflTransGen hBle hyx))
-  refine ⟨B, hB, ?_, ?_⟩
+  refine ⟨hB, ?_, ?_⟩
   · -- `φ` is injective
     have hφ : Function.Injective φ := by
       intro x y hxy
@@ -599,6 +597,23 @@ theorem exists_isBranching_of_isRowSplit [Fintype ι'] {M' : Matrix ι' κ Bool}
         (hσ w)))
     have hcard := Fintype.card_le_of_injective ψ hψ
     rwa [Fintype.card_coe, Fintype.card_coe] at hcard
+
+-- The source's Theorem 2.1, second part, for rows indexed by any finite type: every
+-- conflict-free row split `M'` of `M` gives a branching `B` of `D_M` with `|U(B)|` at most the
+-- number of rows of `M'` and `|I(B)|` at most its number of distinct rows. The branching is the
+-- source's (Lemma 2.3): one column of `M` is chosen for each vertex `v` of `D_M`, with support
+-- `s v` in `M'`, and `B` has the arcs `u → v` with `s u` nonempty and `s u ⊂ s v` with no
+-- `s w` strictly between them.
+theorem exists_isBranching_of_isRowSplit [Fintype ι'] {M' : Matrix ι' κ Bool} {p : ι' → ι}
+    (hs : M'.IsRowSplit M p) (hcf : M'.IsConflictFree) :
+    ∃ B, M.containmentDigraph.IsBranching B ∧ #(M.uncoveredPairs B) ≤ Fintype.card ι' ∧
+      #(M.irreducibleVertices B) ≤ M'.numDistinctRows := by
+  choose c hc using fun v : M.colSupports => mem_colSupports.1 v.2
+  exact ⟨_, M.isBranching_of_isRowSplit_of_cols hs hcf c hc
+    { Adj := fun u v => (M'.colSupport (c u)).Nonempty ∧
+        M'.colSupport (c u) ⊂ M'.colSupport (c v) ∧
+        ∀ w, ¬ (M'.colSupport (c u) ⊂ M'.colSupport (c w) ∧
+          M'.colSupport (c w) ⊂ M'.colSupport (c v)) } fun _ _ => Iff.rfl⟩
 
 -- `β(M)` is at most `|U(B)|` for every branching `B` of `D_M`.
 theorem minUncoveredPairs_le {B : Digraph M.colSupports}

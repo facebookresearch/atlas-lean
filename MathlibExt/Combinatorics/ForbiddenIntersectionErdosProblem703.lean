@@ -205,15 +205,11 @@ private theorem avoids_slice_inter {n a b : ℕ} {A B : Finset (Cube (n + 1))}
 private theorem normalizedWidening {d a₀ a₁ b₀ b₁ u v : ℝ}
     (hd : 0 < d) (hd' : d ≤ 1 / 10)
     (ha : a₀ + a₁ = 2) (hb : b₀ + b₁ = 2)
-    (ha₀ : 0 ≤ a₀) (hb₀ : 0 ≤ b₀)
+    (hb₀ : 0 ≤ b₀)
     (hu₀ : b₀ ≤ u) (hu₁ : b₁ ≤ u) (hv₁ : a₁ ≤ v)
     (ht : a₁ * b₁ ≤ 1 + d) (hf : a₀ * u ≤ 1 + d) (hs : v * b₀ ≤ 1 + d) :
     1 - d - 6 * d ^ 2 ≤ a₁ * (2 - u) := by
-  have h₀₀ := (mul_le_mul_of_nonneg_left hu₀ ha₀).trans hf
-  have h₀₁ := (mul_le_mul_of_nonneg_left hu₁ ha₀).trans hf
   have h₁₀ := (mul_le_mul_of_nonneg_right hv₁ hb₀).trans hs
-  have ha₀' : a₀ ≤ 1 + d := by
-    linarith [show a₀ * b₀ + a₀ * b₁ = 2 * a₀ by rw [← mul_add, hb]; ring]
   have ha₁' : a₁ ≤ 1 + d := by
     linarith [show a₁ * b₀ + a₁ * b₁ = 2 * a₁ by rw [← mul_add, hb]; ring]
   have hu : 1 ≤ u := by linarith
@@ -251,7 +247,7 @@ private theorem widenDensity {n : ℕ} {A B : Finset (Cube (n + 1))} {d : ℝ}
     rw [sub_eq_iff_eq_add, add_comm, ← add_div, density_union_add_inter, density_slices,
       mul_div_cancel_right₀ _ hB.ne']
   have h := normalizedWidening hd hd' (havg A hA) (havg B hB)
-    (div_nonneg (density_nonneg _) hA.le) (div_nonneg (density_nonneg _) hB.le)
+    (div_nonneg (density_nonneg _) hB.le)
     (div_le_div_of_nonneg_right (density_mono subset_union_left) hB.le)
     (div_le_div_of_nonneg_right (density_mono subset_union_right) hB.le)
     (div_le_div_of_nonneg_right (density_mono subset_union_right) hA.le)
