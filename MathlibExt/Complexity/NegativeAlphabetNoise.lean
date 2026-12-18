@@ -27,9 +27,10 @@ For a score expanded in products of symbol functions, one constant and the other
 zero, the multiplier of a term with $k$ nonconstant positions is $r^k$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.12(a–e), p. 236, which asks for the negative-correlation
-kernel, its endpoint, reversibility and spectral action. The stated identities and their proofs
-are supplied here. -/
+May 2021 arXiv edition, Exercise 8.12(a–e), p. 236. Part (a) asks for the transition
+formula, which is written out here; parts (b)–(e) state the validity range, the symmetry, the
+endpoint law and the spectral formula of Proposition 8.28 (p. 214), and leave their proofs as
+exercises, which are derived here. -/
 theorem negative_alphabet_noise {A : Type*} [Fintype A] [DecidableEq A]
     (hm : 2 ≤ Fintype.card A) (n : ℕ) (r : ℝ) :
     let m : ℝ := Fintype.card A
