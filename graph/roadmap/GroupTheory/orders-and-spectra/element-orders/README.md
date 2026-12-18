@@ -4,8 +4,10 @@ For the definition, see [Order of an element of a group](order-of-an-element.md)
 
 - [Orders of the two generators and their product in a cyclic free product](orders-in-a-free-product-of-two-finite-cyclic-groups.md)
 - [Exact orders of the standard elements in a triangle group](exact-element-orders-in-a-triangle-group.md)
+- [The order of the image of an element divides its order](order-of-the-image-of-an-element-divides-its-order.md)
 - [Order of an element of a group](order-of-an-element.md)
 - [Subgroup bounds for the minimum element order](subgroup-bounds-for-the-minimum-element-order/README.md)
+- [A cyclic subgroup index bound from the cyclic-comparison ratio](cyclic-comparison-forces-small-index.md)
 
 ## In Mathlib
 
