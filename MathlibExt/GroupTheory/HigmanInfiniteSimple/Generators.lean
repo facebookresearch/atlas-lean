@@ -29,12 +29,12 @@ open Cantor
 
 /-! ### Cone swaps -/
 
-/-- Neither word is a prefix of the other, so their cones are disjoint. -/
+/- Neither word is a prefix of the other, so their cones are disjoint. -/
 def Incomp (a b : List Bool) : Prop := ¬ a <+: b ∧ ¬ b <+: a
 
 theorem Incomp.symm {a b : List Bool} (h : Incomp a b) : Incomp b a := ⟨h.2, h.1⟩
 
-/-- Two words that are both prefixes of the same sequence are comparable. -/
+/- Two words that are both prefixes of the same sequence are comparable. -/
 theorem prefix_or_prefix_of_take {a b : List Bool} {p : Cantor} (ha : take a.length p = a)
     (hb : take b.length p = b) : a <+: b ∨ b <+: a := by
   rcases le_total a.length b.length with h | h
@@ -49,7 +49,7 @@ theorem prefix_or_prefix_of_take {a b : List Bool} {p : Cantor} (ha : take a.len
     rw [← hb]
     exact List.take_prefix _ _
 
-/-- The map exchanging the prefixes `a` and `b`. -/
+/- The map exchanging the prefixes `a` and `b`. -/
 def swapFun (a b : List Bool) (p : Cantor) : Cantor :=
   if take a.length p = a then pre b (drop a.length p)
   else if take b.length p = b then pre a (drop b.length p) else p
@@ -82,9 +82,13 @@ theorem swapFun_involutive {a b : List Bool} (h : Incomp a b) :
     · rw [swapFun_of_ne ha hb, swapFun_of_ne ha hb]
 
 open Classical in
-/-- The permutation of Cantor space exchanging the cones of two prefix-incomparable words `a`
-and `b` (replacing the prefix `a` by `b` and vice versa) and fixing every other sequence; the
-identity if `a` and `b` are comparable. -/
+/-- **Swapping two cones of Cantor space.** For finite binary words $a$ and $b$ neither of which is
+a prefix of the other, the permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that maps $aq$ to
+$bq$ and $bq$ to $aq$ for every sequence $q$, and fixes every sequence beginning with neither $a$
+nor $b$; here $wq$ is the word $w$ followed by the sequence $q$. When one of $a$ and $b$ is a prefix
+of the other, it is the identity permutation.
+
+Source: derived here. -/
 noncomputable def swapCones (a b : List Bool) : Equiv.Perm Cantor :=
   if h : Incomp a b then (swapFun_involutive h).toPerm _ else 1
 
@@ -174,7 +178,7 @@ theorem iota_swapCones {a b : List Bool} (h : Incomp a b) (w : List Bool) :
       obtain ⟨r, hr⟩ := (mem_cone_iff _ _).mpr e
       exact hw (by rw [hr, pre_append, take_pre])
 
-/-- A permutation fixing the cone of `w` pointwise commutes with every `iota w f`. -/
+/- A permutation fixing the cone of `w` pointwise commutes with every `iota w f`. -/
 theorem commute_iota_of_fix {g : Equiv.Perm Cantor} {w : List Bool}
     (hg : ∀ q, g (pre w q) = pre w q) (f : Equiv.Perm Cantor) : Commute g (iota w f) := by
   ext p : 1
@@ -192,12 +196,12 @@ theorem commute_iota_of_fix {g : Equiv.Perm Cantor} {w : List Bool}
 
 /-! ### The generator `x₀` -/
 
-/-- `x₀` maps `00q ↦ 0q`, `01q ↦ 10q` and `1q ↦ 11q`. -/
+/- `x₀` maps `00q ↦ 0q`, `01q ↦ 10q` and `1q ↦ 11q`. -/
 def x0Fun (p : Cantor) : Cantor :=
   if p 0 then cons true p
   else if p 1 then cons true (cons false (tail (tail p))) else cons false (tail (tail p))
 
-/-- The inverse of `x₀`: `0q ↦ 00q`, `10q ↦ 01q` and `11q ↦ 1q`. -/
+/- The inverse of `x₀`: `0q ↦ 00q`, `10q ↦ 01q` and `11q ↦ 1q`. -/
 def x0InvFun (p : Cantor) : Cantor :=
   if p 0 then (if p 1 then tail p else cons false (cons true (tail (tail p))))
   else cons false p
@@ -207,12 +211,13 @@ private theorem cantor_cases (p : Cantor) : ∃ a b r, p = cons a (cons b r) :=
     funext n
     rcases n with _ | _ | n <;> rfl⟩
 
-/-- **The generator $x_0$ of Thompson's group.** The permutation of Cantor space mapping
-$00q \mapsto 0q$, $01q \mapsto 10q$ and $1q \mapsto 11q$.
+/-- **The generator $x_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that maps
+$00q$ to $0q$, $01q$ to $10q$ and $1q$ to $11q$ for every sequence $q$, where $wq$ is the word $w$
+followed by $q$.
 
-It is the inverse of the generator $A$ of Thompson's group $F$ in
-J. W. Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's
-groups*, L'Enseignement Math. 42 (1996), 215–256, Section 1. -/
+Source: derived here. It is the inverse of the generator $A$ of Thompson's group $F$ in [J. W.
+Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's groups*
+(§1)](https://doi.org/10.5169/seals-87877) (not read; unverified), written on binary expansions. -/
 def x0 : Equiv.Perm Cantor where
   toFun := x0Fun
   invFun := x0InvFun
@@ -246,12 +251,18 @@ theorem x0_mem : x0 ∈ V := by
 
 /-! ### The model generators -/
 
-/-- **The generator $t_0$.** It exchanges the cones of $0$ and $10$. This choice of generator is
-made here. -/
+/-- **The generator $t_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that
+exchanges $0q$ and $10q$ for every sequence $q$ and fixes every sequence beginning with $11$, where
+$wq$ is the word $w$ followed by $q$.
+
+Source: derived here. -/
 noncomputable def t0 : Equiv.Perm Cantor := swapCones [false] [true, false]
 
-/-- **The generator $u_0$.** It exchanges the cones of $0$ and $1$. This choice of generator is
-made here. -/
+/-- **The generator $u_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that
+exchanges $0q$ and $1q$ for every sequence $q$, that is, that changes the first term of every
+sequence.
+
+Source: derived here. -/
 noncomputable def u0 : Equiv.Perm Cantor := swapCones [false] [true]
 
 theorem incomp_t0 : Incomp [false] [true, false] := by
@@ -286,7 +297,7 @@ theorem incomp_u0 : Incomp [false] [true] := by
 theorem iota_t_inv (f : Equiv.Perm Cantor) : (iota [true] f)⁻¹ = iota [true] f⁻¹ :=
   (map_inv _ f).symm
 
-/-- The six generators of the model of Thompson's group `V`. -/
+/- The six generators of the model of Thompson's group `V`. -/
 noncomputable def modelGens : Gens (Equiv.Perm Cantor) :=
   ⟨x0, iota [true] x0, t0, iota [true] t0, u0, iota [true] u0⟩
 
@@ -325,7 +336,7 @@ theorem modelGens_u_succ (n : ℕ) : modelGens.u (n + 1) = iota [true] (modelGen
 
 /-! ### The base relations in the model -/
 
-/-- Evaluate products of the generators on an explicit prefix. -/
+/- Evaluate products of the generators on an explicit prefix. -/
 local macro "gen_eval" : tactic => `(tactic| simp only [Equiv.Perm.mul_apply,
   Equiv.Perm.one_apply, pow_three, x0_ff, x0_ft, x0_t, x0_inv_f, x0_inv_tf, x0_inv_tt, t0_f, t0_tf,
   t0_tt, u0_f, u0_t, iota_t_t, iota_t_f, iota_t_inv])
@@ -396,7 +407,7 @@ private theorem x_zero : modelGens.x 0 = x0 := rfl
 private theorem t_zero : modelGens.t 0 = t0 := rfl
 private theorem u_zero : modelGens.u 0 = u0 := rfl
 
-/-- **The model generators satisfy the base relations.** The six generators
+/- **The model generators satisfy the base relations.** The six generators
 `x₀, x₁, t₀, t₁, u₀, u₁` of the model of Thompson's group `V` satisfy the thirty-four base
 relations listed in `ThompsonV.Gens.basePairs`. This verification is given here. -/
 theorem modelGens_baseRels : modelGens.BaseRels := by

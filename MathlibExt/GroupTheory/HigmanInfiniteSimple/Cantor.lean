@@ -31,17 +31,17 @@ permutation that follows the rule `w ↦ w'` gives `iota w' f` (`ThompsonV.conj_
 
 namespace ThompsonV
 
-/-- The Cantor space of infinite binary sequences. -/
+/- The Cantor space of infinite binary sequences. -/
 abbrev Cantor : Type := ℕ → Bool
 
 namespace Cantor
 
-/-- Prepend one bit to a sequence. -/
+/- Prepend one bit to a sequence. -/
 def cons (b : Bool) (p : Cantor) : Cantor
   | 0 => b
   | n + 1 => p n
 
-/-- Remove the first bit of a sequence. -/
+/- Remove the first bit of a sequence. -/
 def tail (p : Cantor) : Cantor := fun n => p (n + 1)
 
 @[simp] theorem cons_zero (b : Bool) (p : Cantor) : cons b p 0 = b := rfl
@@ -61,7 +61,7 @@ theorem cons_inj {b c : Bool} {p q : Cantor} : cons b p = cons c q ↔ b = c ∧
   · rintro ⟨rfl, rfl⟩
     rfl
 
-/-- Prepend a finite word to a sequence. -/
+/- Prepend a finite word to a sequence. -/
 def pre (w : List Bool) (p : Cantor) : Cantor := w.foldr cons p
 
 @[simp] theorem pre_nil (p : Cantor) : pre [] p = p := rfl
@@ -77,12 +77,12 @@ theorem pre_inj {w : List Bool} {p q : Cantor} : pre w p = pre w q ↔ p = q := 
   | nil => rfl
   | cons b w ih => simp [cons_inj, ih]
 
-/-- The first `n` bits of a sequence. -/
+/- The first `n` bits of a sequence. -/
 def take : ℕ → Cantor → List Bool
   | 0, _ => []
   | n + 1, p => p 0 :: take n (tail p)
 
-/-- A sequence with its first `n` bits removed. -/
+/- A sequence with its first `n` bits removed. -/
 def drop : ℕ → Cantor → Cantor
   | 0, p => p
   | n + 1, p => drop n (tail p)
@@ -120,7 +120,7 @@ theorem pre_eq_pre {v w : List Bool} {p q : Cantor} (h : v.length = w.length) :
   · rintro ⟨rfl, rfl⟩
     rfl
 
-/-- If `pre v p = pre w q` and `v` is not longer than `w`, then `w = v ++ r` and `p = pre r q`
+/- If `pre v p = pre w q` and `v` is not longer than `w`, then `w = v ++ r` and `p = pre r q`
 for some word `r`. -/
 theorem pre_eq_pre_of_le {v w : List Bool} {p q : Cantor} (h : v.length ≤ w.length)
     (e : pre v p = pre w q) : ∃ r, w = v ++ r ∧ p = pre r q := by
@@ -154,14 +154,14 @@ theorem mem_cone_iff (w : List Bool) (p : Cantor) :
     refine ⟨drop w.length p, ?_⟩
     conv_lhs => rw [← pre_take_drop w.length p, h]
 
-/-- Two maps agree if they agree on the cone of every word of a fixed length. -/
+/- Two maps agree if they agree on the cone of every word of a fixed length. -/
 theorem ext_pre (k : ℕ) {f g : Cantor → Cantor}
     (h : ∀ w : List Bool, w.length = k → ∀ q, f (pre w q) = g (pre w q)) : f = g := by
   funext p
   rw [← pre_take_drop k p]
   exact h _ (length_take k p) _
 
-/-- `f` follows the rule `w ↦ v`: it replaces the prefix `w` by `v` on the cone of `w`. -/
+/- `f` follows the rule `w ↦ v`: it replaces the prefix `w` by `v` on the cone of `w`. -/
 def Rule (f : Cantor → Cantor) (w v : List Bool) : Prop := ∀ q, f (pre w q) = pre v q
 
 theorem Rule.append {f : Cantor → Cantor} {w v : List Bool} (h : Rule f w v) (r : List Bool) :
@@ -177,7 +177,7 @@ end Cantor
 
 open Cantor
 
-/-- `f` follows a rule on the cone of every word of length `n`. -/
+/- `f` follows a rule on the cone of every word of length `n`. -/
 def Uniform (f : Cantor → Cantor) (n : ℕ) : Prop :=
   ∀ w : List Bool, w.length = n → ∃ v, Rule f w v
 
@@ -233,13 +233,17 @@ private theorem Uniform.inv {f : Equiv.Perm Cantor} {n : ℕ} (hf : Uniform f n)
   rw [← hr] at this
   exact this.inv
 
-/-- **Thompson's group $V$.** The group of permutations $f$ of the Cantor space $\{0,1\}^ℕ$ for
-which there is a depth $n$ such that, for every word $w$ of length $n$, there is a word $v$ with
-$f(wq) = vq$ for every sequence $q$.
+/-- **Thompson's group $V$.** Let $C = \{0,1\}^{\mathbb N}$ be the Cantor space of infinite binary
+sequences (sequences of Booleans, with $0$ for false and $1$ for true), and for a finite binary word
+$w$ and a sequence $q$ write $wq$ for $w$ followed by $q$. This is the subgroup of the group of all
+permutations of $C$, under composition $(fg)(p) = f(g(p))$, consisting of the permutations $f$ for
+which there is a length $n \ge 0$ such that for every word $w$ of length $n$ there is a word $v$
+with $f(wq) = vq$ for every sequence $q$.
 
-Source: Thompson's group $V$ acting on the Cantor set by prefix replacement, as in
-J. W. Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's
-groups*, L'Enseignement Math. 42 (1996), 215–256, Section 6. -/
+Source: Thompson's group $V$ is defined in [J. W. Cannon, W. J. Floyd and W. R. Parry, *Introductory
+notes on Richard Thompson's groups* (§6)](https://doi.org/10.5169/seals-87877)
+(not read; unverified). The description used here, by prefix replacement on all cones of one depth,
+is derived here. -/
 def V : Subgroup (Equiv.Perm Cantor) where
   carrier := {f | ∃ n, Uniform f n}
   one_mem' := ⟨0, fun w _ => ⟨w, fun _ => rfl⟩⟩
@@ -254,7 +258,7 @@ theorem mem_V {f : Equiv.Perm Cantor} : f ∈ V ↔ ∃ n, Uniform f n := Iff.rf
 
 /-! ### The embeddings `iota w` -/
 
-/-- Act by `f` on the cone of `w` and by the identity elsewhere. -/
+/- Act by `f` on the cone of `w` and by the identity elsewhere. -/
 def iotaFun (w : List Bool) (f : Cantor → Cantor) (p : Cantor) : Cantor :=
   if take w.length p = w then pre w (f (drop w.length p)) else p
 
@@ -281,7 +285,7 @@ private theorem iotaFun_id (w : List Bool) : iotaFun w id = id := by
     simp [iotaFun_pre]
   · simp [iotaFun_of_ne h]
 
-/-- The embedding of the permutation group of Cantor space into itself acting on the cone of
+/- The embedding of the permutation group of Cantor space into itself acting on the cone of
 `w`: `iota w f (w q) = w (f q)`, and `iota w f` fixes every sequence not beginning with `w`. -/
 def iota (w : List Bool) : Equiv.Perm Cantor →* Equiv.Perm Cantor where
   toFun f :=
@@ -367,7 +371,7 @@ theorem iota_mem {f : Equiv.Perm Cantor} (hf : f ∈ V) (w : List Bool) : iota w
   · refine ⟨z, fun q => iota_of_ne ?_ f⟩
     rwa [take_pre_of_le (by omega)]
 
-/-- Conjugating `iota w f` by a permutation that follows the rule `w ↦ w'` gives `iota w' f`. -/
+/- Conjugating `iota w f` by a permutation that follows the rule `w ↦ w'` gives `iota w' f`. -/
 theorem conj_iota {c : Equiv.Perm Cantor} {w w' : List Bool} (hc : Rule c w w')
     (f : Equiv.Perm Cantor) : c * iota w f * c⁻¹ = iota w' f := by
   ext p : 1

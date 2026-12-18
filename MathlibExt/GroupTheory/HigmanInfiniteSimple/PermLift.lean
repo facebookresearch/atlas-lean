@@ -47,7 +47,7 @@ variable {G : Type*} [Group G] (g : Gens G)
 
 /-! ### The homomorphism `S k` -/
 
-/-- The image of the adjacent transposition `(m, m + 1)` of `Fin k` under `S k`: `t m` when
+/- The image of the adjacent transposition `(m, m + 1)` of `Fin k` under `S k`: `t m` when
 `m + 3 ≤ k` and `u m` otherwise. -/
 def swapImage (k m : ℕ) : G := if m + 3 ≤ k then g.t m else g.u m
 
@@ -61,7 +61,7 @@ private lemma pow_mul_comm_eq_one {a b : G} {n : ℕ} (h : (a * b) ^ n = 1) : (b
   have h' : b * a = a⁻¹ * (a * b) * a⁻¹⁻¹ := by simp
   rw [h', conj_pow, h, mul_one, mul_inv_cancel]
 
-/-- Each `swapImage k m` is an involution (`C1`, `C2`). -/
+/- Each `swapImage k m` is an involution (`C1`, `C2`). -/
 theorem Families.swapImage_mul_self (hg : g.Families) (k m : ℕ) :
     g.swapImage k m * g.swapImage k m = 1 := by
   unfold swapImage
@@ -69,7 +69,7 @@ theorem Families.swapImage_mul_self (hg : g.Families) (k m : ℕ) :
   · rw [← pow_two, hg.C1]
   · rw [← pow_two, hg.C2]
 
-/-- The braid relation between neighbouring images (`C3`, `C4`). -/
+/- The braid relation between neighbouring images (`C3`, `C4`). -/
 theorem Families.swapImage_braid (hg : g.Families) {k m : ℕ} (h : m + 3 ≤ k) :
     (g.swapImage k m * g.swapImage k (m + 1)) ^ 3 = 1 := by
   unfold swapImage
@@ -78,7 +78,7 @@ theorem Families.swapImage_braid (hg : g.Families) {k m : ℕ} (h : m + 3 ≤ k)
   · exact hg.C3 m
   · exact hg.C4 m
 
-/-- Images of transpositions at distance at least two commute (`C5`, `C6`). -/
+/- Images of transpositions at distance at least two commute (`C5`, `C6`). -/
 theorem Families.swapImage_comm (hg : g.Families) {k a b : ℕ} (hab : a + 2 ≤ b) (hb : b + 1 < k) :
     g.swapImage k a * g.swapImage k b = g.swapImage k b * g.swapImage k a := by
   unfold swapImage
@@ -87,7 +87,7 @@ theorem Families.swapImage_comm (hg : g.Families) {k a b : ℕ} (hab : a + 2 ≤
   · exact hg.C5 a b hab
   · exact hg.C6 a b hab
 
-/-- The elements `swapImage (n + 1) i`, `i < n`, satisfy the Coxeter relations of type `Aₙ`. -/
+/- The elements `swapImage (n + 1) i`, `i < n`, satisfy the Coxeter relations of type `Aₙ`. -/
 theorem Families.isLiftable_swapImage (hg : g.Families) (n : ℕ) :
     (CoxeterMatrix.A n).IsLiftable (fun i : Fin n => g.swapImage (n + 1) i) := by
   intro i j
@@ -115,7 +115,7 @@ theorem Families.isLiftable_swapImage (hg : g.Families) (n : ℕ) :
 
 variable (g)
 
-/-- The homomorphism `S_k : Equiv.Perm (Fin k) →* G` by which permutations of the `k` leaves of a
+/- The homomorphism `S_k : Equiv.Perm (Fin k) →* G` by which permutations of the `k` leaves of a
 code act: it sends the adjacent transposition `(m, m + 1)` to `t m` when `m + 3 ≤ k` and to `u m`
 for `m = k - 2` (`S_swap`). For `k = n + 1` it is the lift along the Coxeter system of type `Aₙ`
 on `Equiv.Perm (Fin (n + 1))`. -/
@@ -123,7 +123,7 @@ noncomputable def S (hg : g.Families) : (k : ℕ) → Equiv.Perm (Fin k) →* G
   | 0 => 1
   | n + 1 => (CoxeterMatrix.coxeterSystemPerm n).lift ⟨_, hg.isLiftable_swapImage n⟩
 
-/-- `S k` sends the adjacent transposition `(m, m + 1)` to `t m` when `m + 3 ≤ k` and to `u m`
+/- `S k` sends the adjacent transposition `(m, m + 1)` to `t m` when `m + 3 ≤ k` and to `u m`
 otherwise. -/
 theorem S_swap (hg : g.Families) (k m : ℕ) (hm : m + 1 < k) :
     g.S hg k (Equiv.swap ⟨m, by omega⟩ ⟨m + 1, hm⟩) = if m + 3 ≤ k then g.t m else g.u m := by
@@ -138,7 +138,7 @@ theorem S_swap (hg : g.Families) (k m : ℕ) (hm : m + 1 < k) :
 
 /-! ### Splitting a position -/
 
-/-- The new index, after splitting index `j` of `Fin k` into two, of the old index `l`; `b` chooses
+/- The new index, after splitting index `j` of `Fin k` into two, of the old index `l`; `b` chooses
 the child (`false` for the left one, `true` for the right one) when `l = j`. -/
 def ins {k : ℕ} (j l : Fin k) (b : Bool) : Fin (k + 1) :=
   if l < j then l.castSucc else if j < l then l.succ else if b then j.succ else j.castSucc
@@ -161,7 +161,7 @@ private lemma val_predAbove {k : ℕ} (j : Fin k) (q : Fin (k + 1)) :
     rw [Fin.lt_def, Fin.val_castSucc] at h
     rw [ite_eq_left (by omega)]
 
-/-- Every new index arises from an old one: `ins j` is surjective, with the explicit preimage
+/- Every new index arises from an old one: `ins j` is surjective, with the explicit preimage
 `(j.predAbove q, j < q)`. -/
 theorem ins_predAbove {k : ℕ} (j : Fin k) (q : Fin (k + 1)) :
     ins j (j.predAbove q) (decide ((j : ℕ) < q)) = q := by
@@ -169,28 +169,28 @@ theorem ins_predAbove {k : ℕ} (j : Fin k) (q : Fin (k + 1)) :
   rw [val_ins, val_predAbove]
   split_ifs <;> simp_all <;> omega
 
-/-- Every new index is of the form `ins j l b`. -/
+/- Every new index is of the form `ins j l b`. -/
 theorem ins_surjective {k : ℕ} (j : Fin k) (q : Fin (k + 1)) : ∃ l b, ins j l b = q :=
   ⟨_, _, ins_predAbove j q⟩
 
-/-- `Fin.predAbove j` recovers the old index from the new one. -/
+/- `Fin.predAbove j` recovers the old index from the new one. -/
 theorem predAbove_ins {k : ℕ} (j l : Fin k) (b : Bool) : j.predAbove (ins j l b) = l := by
   apply Fin.ext
   rw [val_predAbove, val_ins]
   split_ifs <;> omega
 
-/-- The two children of the split index `j` are told apart by comparing them with `j`. -/
+/- The two children of the split index `j` are told apart by comparing them with `j`. -/
 theorem decide_lt_ins_self {k : ℕ} (j : Fin k) (b : Bool) : decide ((j : ℕ) < ins j j b) = b := by
   cases b <;> simp [val_ins]
 
-/-- Away from the split index the choice of child is irrelevant. -/
+/- Away from the split index the choice of child is irrelevant. -/
 theorem ins_of_ne {k : ℕ} {j l : Fin k} (h : l ≠ j) (b b' : Bool) : ins j l b = ins j l b' := by
   apply Fin.ext
   have h' : (l : ℕ) ≠ j := fun e => h (Fin.ext e)
   rw [val_ins, val_ins]
   split_ifs <;> omega
 
-/-- The key computation behind `dbl`: if `τ m = n`, the map
+/- The key computation behind `dbl`: if `τ m = n`, the map
 `q ↦ ins n (τ (m.predAbove q)) (m < q)` sends `ins m p b` to `ins n (τ p) b`. -/
 theorem ins_apply_predAbove_ins {k : ℕ} {τ : Equiv.Perm (Fin k)} {m n : Fin k} (h : τ m = n)
     (p : Fin k) (b : Bool) :
@@ -201,7 +201,7 @@ theorem ins_apply_predAbove_ins {k : ℕ} {τ : Equiv.Perm (Fin k)} {m n : Fin k
     rw [decide_lt_ins_self]
   · exact ins_of_ne (fun e => hp (τ.injective (e.trans h.symm))) _ _
 
-/-- The permutation induced by `σ` on the code obtained by splitting position `m`: it sends
+/- The permutation induced by `σ` on the code obtained by splitting position `m`: it sends
 `ins m p b` to `ins (σ m) (σ p) b` (`dbl_ins`). -/
 def dbl {k : ℕ} (σ : Equiv.Perm (Fin k)) (m : Fin k) : Equiv.Perm (Fin (k + 1)) where
   toFun q := ins (σ m) (σ (m.predAbove q)) (decide ((m : ℕ) < q))
@@ -217,12 +217,12 @@ def dbl {k : ℕ} (σ : Equiv.Perm (Fin k)) (m : Fin k) : Equiv.Perm (Fin (k + 1
     simp only [ins_apply_predAbove_ins h, ins_apply_predAbove_ins rfl]
     simp
 
-/-- `dbl σ m` sends `ins m p b` to `ins (σ m) (σ p) b`. -/
+/- `dbl σ m` sends `ins m p b` to `ins (σ m) (σ p) b`. -/
 theorem dbl_ins {k : ℕ} (σ : Equiv.Perm (Fin k)) (m p : Fin k) (b : Bool) :
     dbl σ m (ins m p b) = ins (σ m) (σ p) b :=
   ins_apply_predAbove_ins rfl p b
 
-/-- Splitting a position of the identity permutation gives the identity permutation. -/
+/- Splitting a position of the identity permutation gives the identity permutation. -/
 @[simp]
 theorem dbl_one {k : ℕ} (m : Fin k) : dbl 1 m = 1 := by
   ext q : 1
@@ -230,7 +230,7 @@ theorem dbl_one {k : ℕ} (m : Fin k) : dbl 1 m = 1 := by
   rw [dbl_ins]
   rfl
 
-/-- `dbl` is compatible with composition: splitting `m` for `σ * τ` is splitting `m` for `τ`
+/- `dbl` is compatible with composition: splitting `m` for `σ * τ` is splitting `m` for `τ`
 followed by splitting `τ m` for `σ`. -/
 theorem dbl_mul {k : ℕ} (σ τ : Equiv.Perm (Fin k)) (m : Fin k) :
     dbl (σ * τ) m = dbl σ (τ m) * dbl τ m := by
@@ -360,7 +360,7 @@ private theorem naturality_swap (hg : g.Families) {k s : ℕ} (hs : s + 1 < k) (
       · exact (Commute.inv_left (hg.N3 s m (by omega))).eq
       · rw [one_mul, mul_one]
 
-/-- **Naturality of splitting.** Splitting position `m` of a code with `k` leaves and then
+/- **Naturality of splitting.** Splitting position `m` of a code with `k` leaves and then
 permuting the new positions by `dbl σ m` equals permuting by `σ` and then splitting position
 `σ m`: `E k (σ m) * S (k + 1) (dbl σ m) = S k σ * E k m`, given the relation families
 `ThompsonV.Gens.Families`. This lemma is derived here. -/

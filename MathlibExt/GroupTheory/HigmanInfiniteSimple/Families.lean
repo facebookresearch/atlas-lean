@@ -46,7 +46,7 @@ private theorem shift_t (n : ℕ) : g.shift (g.t (n + 1)) = g.t (n + 2) := rfl
 
 private theorem shift_u (n : ℕ) : g.shift (g.u (n + 1)) = g.u (n + 2) := rfl
 
-/-- Conjugate a relation by `x₀`, which shifts all its indices by one. -/
+/- Conjugate a relation by `x₀`, which shifts all its indices by one. -/
 local macro "conj_shift " g:term:max h:term:max : tactic =>
   `(tactic| simpa only [map_mul, map_inv, map_pow, map_one, shift_x, shift_t, shift_u] using
     congrArg (shift $g) $h)
@@ -137,7 +137,7 @@ private theorem commute_t_family (f : ℕ → G) (hf : ∀ n, g.shift (f (n + 1)
     simp only [map_mul, shift_t, hf] at h'
     exact h'
 
-/-- The thirty-four base relations imply all the relation families. -/
+/- The thirty-four base relations imply all the relation families. -/
 theorem BaseRels.families {g : Gens G} (h : g.BaseRels) : g.Families := by
   simp only [BaseRels, basePairs, List.forall_mem_cons] at h
   obtain ⟨hbx2, hbx3, ht0, ht1, hu0, hu1, htt0, htt1, htu0, htu1, hbt2, hbt3, hbu2, hbu3,
