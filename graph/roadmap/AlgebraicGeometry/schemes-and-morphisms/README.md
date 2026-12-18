@@ -40,3 +40,6 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 - [Irreducible components through a point and minimal primes](exists-equiv-minimal-primes-stalk-and-ex.md)
 - [Étale morphisms are the flat morphisms with étale fibres](etale-iff-flat-and-etale-fiber-to-spec-r.md)
 - [Isomorphisms of local rings spread out](exists-mem-is-open-immersion-of-is-iso-s.md)
+- [Derived categories of coherent sheaves](derived-categories-of-coherent-sheaves/README.md)
+- [Determinants of perfect complexes and Deligne pairings](determinants-and-deligne-pairings/README.md)
+- [Frobenius and perfection in characteristic p](frobenius-and-perfection/README.md)

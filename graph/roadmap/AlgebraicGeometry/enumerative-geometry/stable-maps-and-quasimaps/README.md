@@ -1,0 +1,3 @@
+# Stable maps and quasimaps
+
+Families and moduli of stable maps from marked nodal curves and their curve classes, deformation and obstruction theory of maps and of evaluation maps, composition with maps of targets and stabilization, the branch morphism of maps to curves, and quasimaps to GIT quotients with their base points, degrees and regularization.

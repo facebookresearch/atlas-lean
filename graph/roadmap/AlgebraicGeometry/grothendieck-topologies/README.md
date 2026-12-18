@@ -21,3 +21,5 @@ and sheaves on general sites are under category theory.
 - [Restriction along a map of schemes over a field preserves fpqc torsors](fpqc-restriction-preserves-torsors.md)
 - [Čech cochains of ordered affine covers](ech-cochains-of-ordered-affine-covers/README.md)
 - [Čech double complexes](ech-double-complexes/README.md)
+- [Pro-étale and ℓ-adic cohomology](l-adic-cohomology/README.md)
+- [Nearby and vanishing cycles in étale cohomology](nearby-and-vanishing-cycles/README.md)
