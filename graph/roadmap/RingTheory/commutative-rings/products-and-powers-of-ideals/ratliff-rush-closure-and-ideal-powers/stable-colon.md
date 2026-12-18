@@ -9,12 +9,16 @@ Let $I$ be an ideal in a commutative Noetherian ring $R$ with identity. Set $C_k
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Ratliff–Rush closure of an ideal](closure.md)
+- [Ratliff–Rush closure as a union of colons](colon-union.md)
+- [Colons of consecutive ideal powers](successive-power-colons.md)
 
 ## Proof depends on
 
+- [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
+- [The unit ideal is the whole semiring](one-as-an-ideal.md)
+- [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Ratliff–Rush closure of an ideal](closure.md)
+- [Ratliff–Rush closure as a union of colons](colon-union.md)
 
 ## Expansion
 
