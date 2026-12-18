@@ -16,7 +16,7 @@ A variant observed more than $c$ times (in a major continental subpopulation, us
 
 ## Remarks
 
-Whiffin et al. read the dominant bound as a bound on the allele frequency $q$ of the variant, $q \le q_{\max}$ (Results, "Defining maximum credible population AF": "1/500 × 1/2 (dividing prevalence per individual by the number of chromosomes per individual) × 0.02 × 1/0.5 = 4.0 × 10⁻⁵, which we take as the maximum credible population AF").
+Whiffin et al. read the dominant bound as a bound on the allele frequency $q$ of the variant, $q \le q_{\max}$ (Results, "Defining maximum credible population AF": the source computes 1/500 × 1/2 × 0.02 × 1/0.5 = 4.0 × 10⁻⁵, the factor 1/2 converting a per-individual prevalence into a per-chromosome one, and adopts that value as its maximum credible population AF).
 
 Derived, not stated in the source: under Hardy–Weinberg proportions the carriers of an allele of frequency $q$ have frequency $1 - (1 - q)^2 = 2q - q^2$, not $2q$, so the dominant bound reads $1 - (1 - q)^2 \le 2 q_{\max}$. It gives $q \le q_{\max}$ only to first order in $q$, and allows $q > q_{\max}$: if every parent is the heterozygote $(v, w)$, random mating gives $q = 1/2$ and carriers of $v$ of frequency $3/4$; with exactly the carriers affected, $\pi = 3/4$, $A = \phi = 1$ and $q_{\max} = 3/8 < 1/2$.
 

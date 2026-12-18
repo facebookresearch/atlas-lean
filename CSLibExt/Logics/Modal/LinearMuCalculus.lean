@@ -89,16 +89,8 @@ def neg : LinearMuFormula Atom → LinearMuFormula Atom
 
 /-- Negation is an involution. -/
 theorem neg_neg : ∀ (φ : LinearMuFormula Atom), (neg (neg φ)) = φ
-  | .atom _ => rfl
-  | .natom _ => rfl
-  | .var _ => rfl
-  | .bot => rfl
-  | .top => rfl
-  | .and _ _ => by simp [neg, neg_neg]
-  | .or _ _ => by simp [neg, neg_neg]
-  | .next _ => by simp [neg, neg_neg]
-  | .mu _ => by simp [neg, neg_neg]
-  | .nu _ => by simp [neg, neg_neg]
+  | .atom _ | .natom _ | .var _ | .bot | .top => rfl
+  | .and _ _ | .or _ _ | .next _ | .mu _ | .nu _ => by simp [neg, neg_neg]
 
 /-- `φ` is closed at depth `d` when every free variable is below `d`
 (de Bruijn): `var n` needs `n < d`, and binders increase the depth. -/
@@ -210,10 +202,8 @@ theorem sat_mono_env : ∀ (φ : LinearMuFormula Atom) {env env' : ℕ → ℕ �
     (∀ n, env n ≤ env' n) → sat val env φ ≤ sat val env' φ := by
   intro φ
   induction φ with
-  | atom _ => intro env env' _; exact fun n hn => hn
-  | natom _ => intro env env' _; exact fun n hn => hn
+  | atom _ | natom _ | bot => intro env env' _; exact fun n hn => hn
   | var n => intro env env' hle; exact hle n
-  | bot => intro env env' _; exact fun n hn => hn
   | top => intro env env' _; exact fun n _ => trivial
   | and φ ψ ihφ ihψ =>
       intro env env' hle n hn
@@ -343,11 +333,8 @@ theorem sat_closed_env : ∀ (φ : LinearMuFormula Atom) (d : ℕ)
     sat val env φ = sat val env' φ := by
   intro φ
   induction φ with
-  | atom _ => intro d env env' _ _; rfl
-  | natom _ => intro d env env' _ _; rfl
+  | atom _ | natom _ | bot | top => intro d env env' _ _; rfl
   | var n => intro d env env' hcl hEq; exact hEq n hcl
-  | bot => intro d env env' _ _; rfl
-  | top => intro d env env' _ _; rfl
   | and φ ψ ihφ ihψ =>
       intro d env env' hcl hEq
       funext n
@@ -386,8 +373,7 @@ theorem extendEnv_compl (env : ℕ → ℕ → Prop) (S : ℕ → Prop) :
       extendEnv (fun n => fun m => ¬ env n m) (fun m => ¬ S m) := by
   funext n m
   cases n with
-  | zero => rfl
-  | succ _ => rfl
+  | zero | succ _ => rfl
 
 /-- Complementing a predicate twice returns it. -/
 theorem compl_compl (S : ℕ → Prop) :
@@ -418,11 +404,7 @@ theorem sat_neg : ∀ (φ : LinearMuFormula Atom) (env : ℕ → ℕ → Prop) (
       ¬ sat val env φ n := by
   intro φ
   induction φ with
-  | atom a => intro env n; simp [LinearMuFormula.neg]
-  | natom a => intro env n; simp [LinearMuFormula.neg]
-  | var n => intro env n; simp [LinearMuFormula.neg]
-  | bot => intro env n; simp [LinearMuFormula.neg]
-  | top => intro env n; simp [LinearMuFormula.neg]
+  | atom a | natom a | var n | bot | top => intro env n; simp [LinearMuFormula.neg]
   | and φ ψ ihφ ihψ =>
       intro env n
       simp only [LinearMuFormula.neg, sat_or, sat_and]
@@ -619,147 +601,77 @@ theorem linearMuCode_injective : Function.Injective linearMuCode := by
       intro ψ h
       cases ψ with
       | atom b => simp only [linearMuCode, Nat.pair_eq_pair] at h; rw [h.2]
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | natom b | var b | bot | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | natom a =>
       intro ψ h
       cases ψ with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | var b | bot | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | natom b => simp only [linearMuCode, Nat.pair_eq_pair] at h; rw [h.2]
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | var n =>
       intro ψ h
       cases ψ with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | bot | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | var b => simp only [linearMuCode, Nat.pair_eq_pair] at h; rw [h.2]
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | bot =>
       intro ψ h
       cases ψ with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | var b | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | bot => rfl
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | top =>
       intro ψ h
       cases ψ with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | var b | bot | and _ _ | or _ _ | next _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | top => rfl
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | and φ ψ ihφ ihψ =>
       intro ψ' h
       cases ψ' with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | var b | bot | top | or _ _ | next _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | and φ' ψ' =>
           have h1 : linearMuCode φ = linearMuCode φ' :=
             (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).1
           have h2 : linearMuCode ψ = linearMuCode ψ' :=
             (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).2
           rw [ihφ h1, ihψ h2]
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | or φ ψ ihφ ihψ =>
       intro ψ' h
       cases ψ' with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | var b | bot | top | and _ _ | next _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | or φ' ψ' =>
           have h1 : linearMuCode φ = linearMuCode φ' :=
             (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).1
           have h2 : linearMuCode ψ = linearMuCode ψ' :=
             (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).2
           rw [ihφ h1, ihψ h2]
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | next φ ih =>
       intro ψ' h
       cases ψ' with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | var b | bot | top | and _ _ | or _ _ | mu _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | next φ' =>
           have h1 : linearMuCode φ = linearMuCode φ' :=
             (Nat.pair_eq_pair.mp h).2
           rw [ih h1]
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | mu φ ih =>
       intro ψ' h
       cases ψ' with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | var b | bot | top | and _ _ | or _ _ | next _ | nu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | mu φ' =>
           have h1 : linearMuCode φ = linearMuCode φ' :=
             (Nat.pair_eq_pair.mp h).2
           rw [ih h1]
-      | nu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
   | nu φ ih =>
       intro ψ' h
       cases ψ' with
-      | atom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or _ _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu _ => exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
+      | atom b | natom b | var b | bot | top | and _ _ | or _ _ | next _ | mu _ =>
+          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
       | nu φ' =>
           have h1 : linearMuCode φ = linearMuCode φ' :=
             (Nat.pair_eq_pair.mp h).2
@@ -804,11 +716,7 @@ theorem linearDepth_le_code : ∀ φ : LinearMuFormula ℕ,
     LinearMuFormula.depth φ ≤ linearMuCode φ := by
   intro φ
   induction φ with
-  | atom a => simp [LinearMuFormula.depth, linearMuCode]
-  | natom a => simp [LinearMuFormula.depth, linearMuCode]
-  | var n => simp [LinearMuFormula.depth, linearMuCode]
-  | bot => simp [LinearMuFormula.depth, linearMuCode]
-  | top => simp [LinearMuFormula.depth, linearMuCode]
+  | atom a | natom a | var n | bot | top => simp [LinearMuFormula.depth, linearMuCode]
   | and φ ψ ihφ ihψ =>
       calc LinearMuFormula.depth (.and φ ψ)
           = 1 + max (LinearMuFormula.depth φ) (LinearMuFormula.depth ψ) := rfl
@@ -860,12 +768,9 @@ theorem linearMuDecodeFuel_linearMuCode : ∀ (φ : LinearMuFormula ℕ) (fuel :
     linearMuDecodeFuel (fuel + 1) (linearMuCode φ) = some φ := by
   intro φ
   induction φ with
-  | atom a => intro fuel _; simp [linearMuDecodeFuel, linearMuCode, Nat.unpair_pair]
-  | natom a => intro fuel _; simp [linearMuDecodeFuel, linearMuCode, Nat.unpair_pair]
-  | var n => intro fuel _; simp [linearMuDecodeFuel, linearMuCode, Nat.unpair_pair]
-  | bot => intro fuel _; simp [linearMuDecodeFuel, linearMuCode, Nat.unpair_pair]
-  | top => intro fuel _; simp [linearMuDecodeFuel, linearMuCode, Nat.unpair_pair]
-  | and φ ψ ihφ ihψ =>
+  | atom a | natom a | var n | bot | top =>
+    intro fuel _; simp [linearMuDecodeFuel, linearMuCode, Nat.unpair_pair]
+  | and φ ψ ihφ ihψ | or φ ψ ihφ ihψ =>
       intro fuel hfuel
       cases fuel with
       | zero => simp only [LinearMuFormula.depth] at hfuel; omega
@@ -877,41 +782,7 @@ theorem linearMuDecodeFuel_linearMuCode : ∀ (φ : LinearMuFormula ℕ) (fuel :
         unfold linearMuDecodeFuel
         simp only [linearMuCode, Nat.unpair_pair]
         rw [ihφ fuel' hφ, ihψ fuel' hψ]
-  | or φ ψ ihφ ihψ =>
-      intro fuel hfuel
-      cases fuel with
-      | zero => simp only [LinearMuFormula.depth] at hfuel; omega
-      | succ fuel' =>
-        have hφ : LinearMuFormula.depth φ ≤ fuel' := by
-          simp only [LinearMuFormula.depth] at hfuel; omega
-        have hψ : LinearMuFormula.depth ψ ≤ fuel' := by
-          simp only [LinearMuFormula.depth] at hfuel; omega
-        unfold linearMuDecodeFuel
-        simp only [linearMuCode, Nat.unpair_pair]
-        rw [ihφ fuel' hφ, ihψ fuel' hψ]
-  | next φ ih =>
-      intro fuel hfuel
-      cases fuel with
-      | zero => simp only [LinearMuFormula.depth] at hfuel; omega
-      | succ fuel' =>
-        have hφ : LinearMuFormula.depth φ ≤ fuel' := by
-          simp only [LinearMuFormula.depth] at hfuel; omega
-        unfold linearMuDecodeFuel
-        simp only [linearMuCode, Nat.unpair_pair]
-        rw [ih fuel' hφ]
-        rfl
-  | mu φ ih =>
-      intro fuel hfuel
-      cases fuel with
-      | zero => simp only [LinearMuFormula.depth] at hfuel; omega
-      | succ fuel' =>
-        have hφ : LinearMuFormula.depth φ ≤ fuel' := by
-          simp only [LinearMuFormula.depth] at hfuel; omega
-        unfold linearMuDecodeFuel
-        simp only [linearMuCode, Nat.unpair_pair]
-        rw [ih fuel' hφ]
-        rfl
-  | nu φ ih =>
+  | next φ ih | mu φ ih | nu φ ih =>
       intro fuel hfuel
       cases fuel with
       | zero => simp only [LinearMuFormula.depth] at hfuel; omega
@@ -1006,12 +877,9 @@ theorem linearMuParseFuel_tokens : ∀ (φ : LinearMuFormula ℕ) (rest : List �
     linearMuParseFuel (fuel + 1) (linearMuTokens φ ++ rest) = some (φ, rest) := by
   intro φ
   induction φ with
-  | atom a => intro rest fuel _; simp [linearMuParseFuel, linearMuTokens, Nat.unpair_pair]
-  | natom a => intro rest fuel _; simp [linearMuParseFuel, linearMuTokens, Nat.unpair_pair]
-  | var n => intro rest fuel _; simp [linearMuParseFuel, linearMuTokens, Nat.unpair_pair]
-  | bot => intro rest fuel _; simp [linearMuParseFuel, linearMuTokens, Nat.unpair_pair]
-  | top => intro rest fuel _; simp [linearMuParseFuel, linearMuTokens, Nat.unpair_pair]
-  | and φ ψ ihφ ihψ =>
+  | atom a | natom a | var n | bot | top =>
+    intro rest fuel _; simp [linearMuParseFuel, linearMuTokens, Nat.unpair_pair]
+  | and φ ψ ihφ ihψ | or φ ψ ihφ ihψ =>
     intro rest fuel hfuel
     cases fuel with
     | zero =>
@@ -1027,49 +895,7 @@ theorem linearMuParseFuel_tokens : ∀ (φ : LinearMuFormula ℕ) (rest : List �
       unfold linearMuParseFuel
       simp only [linearMuTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
         List.nil_append, ihφ, ihψ, hφ, hψ]
-  | or φ ψ ihφ ihψ =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero =>
-      simp only [linearMuTokens, List.length_cons, List.length_nil,
-        List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (linearMuTokens φ).length ≤ fuel' := by
-        simp only [linearMuTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      have hψ : (linearMuTokens ψ).length ≤ fuel' := by
-        simp only [linearMuTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      unfold linearMuParseFuel
-      simp only [linearMuTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
-        List.nil_append, ihφ, ihψ, hφ, hψ]
-  | next φ ih =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero =>
-      simp only [linearMuTokens, List.length_cons, List.length_nil,
-        List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (linearMuTokens φ).length ≤ fuel' := by
-        simp only [linearMuTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      unfold linearMuParseFuel
-      simp only [linearMuTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
-        List.nil_append, ih, hφ]
-  | mu φ ih =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero =>
-      simp only [linearMuTokens, List.length_cons, List.length_nil,
-        List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (linearMuTokens φ).length ≤ fuel' := by
-        simp only [linearMuTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      unfold linearMuParseFuel
-      simp only [linearMuTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
-        List.nil_append, ih, hφ]
-  | nu φ ih =>
+  | next φ ih | mu φ ih | nu φ ih =>
     intro rest fuel hfuel
     cases fuel with
     | zero =>

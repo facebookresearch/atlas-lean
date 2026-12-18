@@ -232,7 +232,7 @@ theorem isValidPValue_lehmannPValue_of_eq_one {μ : Measure Ω} {U : Fin k → �
   rw [lehmannPValue_of_eq_one hj]
   exact (isValidPValue_of_hasLaw_uniform hU).mono_ae (ae_of_all _ fun ω => le_max_left _ _)
 
-private theorem indepFun_cluster_rest {μ' : Measure Ω} [IsProbabilityMeasure μ']
+private theorem indepFun_cluster_rest {μ' : Measure Ω}
     {U : Fin k → Ω → ℝ} (hU : ∀ c, Measurable (U c)) (hind : iIndepFun U μ') (a : Fin k) :
     IndepFun (U a) (fun ω (b : Fin k) => if b = a then 0 else U b ω) μ' := by
   classical

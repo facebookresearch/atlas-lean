@@ -82,10 +82,6 @@ theorem sdiff_attractorIn_ssubset {p : Bool} {T U : Finset (Fin n)} (h : (T ∩ 
   exact Finset.sdiff_ssubset (G.attractorIn_subset p T U)
     ⟨v, G.inter_subset_attractorIn v.pos p T U hv⟩
 
--- The positions of maximal priority form a subset of `U`.
-theorem maxPositionsIn_subset (U : Finset (Fin n)) : G.maxPositionsIn U ⊆ U :=
-  Finset.filter_subset _ _
-
 -- On a nonempty `U` some position attains the maximal priority.
 theorem maxPositionsIn_nonempty {U : Finset (Fin n)} (hU : U.Nonempty) :
     (G.maxPositionsIn U).Nonempty := by
@@ -199,7 +195,7 @@ theorem zielonkaStep_congr {S S' : Finset (Fin n) → Finset (Fin n) × Finset (
     {U : Finset (Fin n)} (hU : U.Nonempty) (h : ∀ V, V ⊂ U → S V = S' V) :
     zielonkaStep G S U = zielonkaStep G S' U := by
   have hMU : (G.maxPositionsIn U ∩ U).Nonempty := by
-    rw [Finset.inter_eq_left.mpr (G.maxPositionsIn_subset U)]
+    rw [Finset.inter_eq_left.mpr (show G.maxPositionsIn U ⊆ U from Finset.filter_subset _ _)]
     exact G.maxPositionsIn_nonempty hU
   unfold zielonkaStep
   dsimp only
@@ -299,7 +295,7 @@ theorem zielonkaSolve_recurrence (U : Finset (Fin n)) (hU : U.Nonempty) :
         (W''.1 ∪ (if p then B else ∅), W''.2 ∪ (if p then ∅ else B))) := by
   intro d p M A U' W' Opp B U'' W''
   have hMU : (M ∩ U).Nonempty := by
-    rw [Finset.inter_eq_left.mpr (G.maxPositionsIn_subset U)]
+    rw [Finset.inter_eq_left.mpr (show M ⊆ U from Finset.filter_subset _ _)]
     exact G.maxPositionsIn_nonempty hU
   have hOppU : Opp ⊆ U := by
     have hW' := zielonkaSolve_subset G U'

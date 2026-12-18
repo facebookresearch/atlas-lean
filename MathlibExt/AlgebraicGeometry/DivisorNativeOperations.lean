@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.AlgebraicGeometry.RootParabolicPeriodModels
+public import MathlibExt.AlgebraicGeometry.ModuleTensorPullbackSections
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 /-!
@@ -24,15 +24,14 @@ Source: Borne–Vistoli arXiv:1001.0466v2, Definition3.1.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.instanceSearchTypes false
-set_option maxHeartbeats 400000
 @[expose] public noncomputable section
 
 namespace MathlibExt.AlgebraicGeometry.DivisorNativeOperations
 
 open _root_.CategoryTheory _root_.CategoryTheory.Functor _root_.CategoryTheory.MonoidalCategory
 open _root_.Opposite _root_.AlgebraicGeometry
-open DeligneFaltingsCategories LineBundleTaskContracts AlgebraicLineBundleFamilies CoherentCurveLinearSeries
-open RootParabolicPeriodModels
+open DeligneFaltingsCategories LineBundleTaskContracts AlgebraicLineBundleFamilies
+open CoherentCurveLinearSeries
 open ModuleTensorPullbackSections
 
 structure Landing : Prop where
@@ -51,7 +50,7 @@ def tensor (X : Scheme.{0}) (L M : DivisorObject X) : DivisorObject X :=
 
 def tensorHom {X : Scheme.{0}} {L L' M M' : DivisorObject X}
     (f : L ⟶ L') (g : M ⟶ M') : tensor H X L M ⟶ tensor H X L' M' :=
-  ⟨sheafTensorIso f.iso g.iso, by
+  ⟨NativeTensorComparisons.tensorIso f.iso g.iso, by
     change ((tensorLeftUnit X (structureModule X)).inv ≫ tensorMap L.sectionMap M.sectionMap) ≫
       tensorMap f.iso.hom g.iso.hom =
         (tensorLeftUnit X (structureModule X)).inv ≫ tensorMap L'.sectionMap M'.sectionMap
@@ -113,12 +112,15 @@ structure Coherence : Prop where
       (tensorRightUnit X L.module).hom = L.sectionMap
   symmetry : ∀ (X : Scheme.{0}) (L M : DivisorObject X),
     (tensor H X L M).sectionMap ≫ (tensorSwap X L.module M.module).hom = (tensor H X M L).sectionMap
-  tripleLeft_iso : ∀ (X : Scheme.{0}) (L M N : DivisorObject X), IsIso (tripleLeft X L.module M.module N.module)
-  tripleRight_iso : ∀ (X : Scheme.{0}) (L M N : DivisorObject X), IsIso (tripleRight X L.module M.module N.module)
+  tripleLeft_iso : ∀ (X : Scheme.{0}) (L M N : DivisorObject X), IsIso
+    (tripleLeft X L.module M.module N.module)
+  tripleRight_iso : ∀ (X : Scheme.{0}) (L M N : DivisorObject X), IsIso
+    (tripleRight X L.module M.module N.module)
   associativity : ∀ (X : Scheme.{0}) (L M N : DivisorObject X),
     letI := tripleLeft_iso X L M N
     (tensor H X (tensor H X L M) N).sectionMap ≫
-      (asIso (tripleLeft X L.module M.module N.module)).inv ≫ tripleRight X L.module M.module N.module =
+      (asIso (tripleLeft X L.module M.module N.module)).inv
+        ≫ tripleRight X L.module M.module N.module =
         (tensor H X L (tensor H X M N)).sectionMap
   pullbackTensor : ∀ {X Y : Scheme.{0}} (f : Y ⟶ X) (P : PullbackTensorData f)
       (L M : DivisorObject X),
@@ -127,11 +129,13 @@ structure Coherence : Prop where
 
 variable (C : Coherence H)
 
-def leftUnitor (X : Scheme.{0}) (L : DivisorObject X) : tensor H X (DivisorObject.unitObject X) L ≅ L :=
+def leftUnitor (X : Scheme.{0}) (L : DivisorObject X) : tensor H X
+    (DivisorObject.unitObject X) L ≅ L :=
   asIso (show tensor H X (DivisorObject.unitObject X) L ⟶ L from
     ⟨tensorLeftUnit X L.module, C.left_unit X L⟩)
 
-def rightUnitor (X : Scheme.{0}) (L : DivisorObject X) : tensor H X L (DivisorObject.unitObject X) ≅ L :=
+def rightUnitor (X : Scheme.{0}) (L : DivisorObject X) : tensor H X L
+    (DivisorObject.unitObject X) ≅ L :=
   asIso (show tensor H X L (DivisorObject.unitObject X) ⟶ L from
     ⟨tensorRightUnit X L.module, C.right_unit X L⟩)
 
@@ -180,7 +184,8 @@ structure Realization where
   monoidal : ∀ X : Scheme.{0}, MonoidalCategory (DivisorObject X)
   data_eq : ∀ X : Scheme.{0}, (monoidal X).toMonoidalCategoryStruct = monoidalStruct H C X
   symmetric : ∀ X : Scheme.{0}, letI := monoidal X; SymmetricCategory (DivisorObject X)
-  unit_eq : ∀ X : Scheme.{0}, letI := monoidal X; (𝟙_ (DivisorObject X)) = DivisorObject.unitObject X
+  unit_eq : ∀ X : Scheme.{0}, letI := monoidal X; (𝟙_ (DivisorObject X)) =
+    DivisorObject.unitObject X
   tensor_eq : ∀ (X : Scheme.{0}) (L M : DivisorObject X), letI := monoidal X; L ⊗ M = tensor H X L M
   symmetry_eq : ∀ (X : Scheme.{0}) (L M : DivisorObject X),
     letI := monoidal X
@@ -212,7 +217,8 @@ structure Realization where
   pullbackComposition : ∀ {X Y Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X),
     pullbackFunctor H g ⋙ pullbackFunctor H f ≅ pullbackFunctor H (f ≫ g)
   composition_module : ∀ {X Y Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X) (L : DivisorObject X),
-    ((pullbackComposition f g).hom.app L).iso.hom = (Scheme.Modules.pullbackComp f g).hom.app L.module
+    ((pullbackComposition f g).hom.app L).iso.hom =
+      (Scheme.Modules.pullbackComp f g).hom.app L.module
 
 structure NativeDivisors where
   landing : Landing

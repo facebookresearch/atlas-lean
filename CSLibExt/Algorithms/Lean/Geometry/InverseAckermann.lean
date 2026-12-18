@@ -12,6 +12,8 @@ public import Mathlib.Data.Nat.Find
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Order.Filter.AtTopBot.Defs
+import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Inverse Ackermann function for Davenport–Schinzel sequences
@@ -126,6 +128,35 @@ theorem inverseAckermannLevel_two_isLeast (n : ℕ) :
     IsLeast { t : ℕ | ((Nat.clog 2)^[t]) n ≤ 1 } (inverseAckermannLevel 2 n) := by
   have heq : inverseAckermannLevel 1 = Nat.clog 2 := funext inverseAckermannLevel_one
   simpa only [heq] using inverseAckermannLevel_succ_isLeast 1 n
+
+/-- Each row of the hierarchy is at most ceiling division by two. -/
+theorem inverseAckermannLevel_le_half (k n : ℕ) : inverseAckermannLevel k n ≤ (n + 1) / 2 :=
+  (rows k).property n
+
+open Filter in
+/-- Each row of the hierarchy tends to infinity. -/
+theorem tendsto_inverseAckermannLevel_atTop_atTop (k : ℕ) :
+    Tendsto (inverseAckermannLevel k) atTop atTop := by
+  rw [tendsto_atTop_atTop]
+  induction k with
+  | zero =>
+    intro b
+    refine ⟨2 * b, fun n hn ↦ ?_⟩
+    rw [inverseAckermannLevel_zero]
+    omega
+  | succ k ih =>
+    intro b
+    induction b with
+    | zero => exact ⟨0, fun _ _ ↦ Nat.zero_le _⟩
+    | succ b ihb =>
+      obtain ⟨N, hN⟩ := ihb
+      obtain ⟨M, hM⟩ := ih N
+      refine ⟨max M 2, fun n hn ↦ ?_⟩
+      have hnM : M ≤ n := (le_max_left _ _).trans hn
+      have hn2 : 2 ≤ n := (le_max_right _ _).trans hn
+      have hb := hN _ (hM n hnM)
+      rw [inverseAckermannLevel_succ_of_one_lt k (by omega)]
+      omega
 
 private theorem level_succ_lt_of_three_lt {k n : ℕ} (h : 3 < inverseAckermannLevel k n) :
     inverseAckermannLevel (k + 1) n < inverseAckermannLevel k n := by

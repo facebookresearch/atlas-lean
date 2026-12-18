@@ -76,26 +76,18 @@ private theorem hC_pos (P Q R S T : EuclideanSpace ℝ (Fin 2)) (a b c d e : ℝ
   have hRneS : R ≠ S := by intro h; rw [h, dist_self] at hRS; linarith
   have hSneP : S ≠ P := by intro h; rw [h, dist_self] at hSP; linarith
   have hPneR : P ≠ R := hPTR.left_ne_right
-  have s1a : (∡ P Q T).sign = (∡ P Q R).sign := hPTR.oangle_sign_eq_left Q
-  have s1b : ∡ P Q T = ∡ P Q S := hQTS.wbtw.oangle_eq_right hQTS.ne_left
-  have s1c : (∡ P Q S).sign = (∡ P R S).sign := hPTR.oangle_sign_eq_of_sbtw hQTS.symm
-  have hs1 : (∡ P Q R).sign = (∡ P R S).sign := by rw [← s1a, s1b]; exact s1c
-  have s2a : (∡ P S T).sign = (∡ P S R).sign := hPTR.oangle_sign_eq_left S
-  have s2b : ∡ P S T = ∡ P S Q := hQTS.symm.wbtw.oangle_eq_right hQTS.symm.ne_left
-  have s2c : (∡ P S Q).sign = (∡ P R Q).sign := hPTR.oangle_sign_eq_of_sbtw hQTS
-  have hs2 : (∡ P S R).sign = (∡ P R Q).sign := by rw [← s2a, s2b]; exact s2c
-  have star : (∡ Q R T).sign = (∡ T R S).sign := hQTS.oangle_sign_eq R
-  have qrt : ∡ Q R T = ∡ Q R P := hPTR.symm.wbtw.oangle_eq_right hPTR.symm.ne_left
-  have trs : ∡ T R S = ∡ P R S := hPTR.symm.wbtw.oangle_eq_left hPTR.symm.ne_left
-  have hstar : (∡ Q R P).sign = (∡ P R S).sign := by rw [← qrt, star, trs]
-  have hrev : (∡ Q R P).sign = -(∡ P R Q).sign := by
-    rw [EuclideanGeometry.oangle_rev, Real.Angle.sign_neg]
-  have hkey : (∡ P R S).sign = -(∡ P R Q).sign := hstar.symm.trans hrev
-  have hsgn : (∡ P Q R).sign = -(∡ P S R).sign := by rw [hs1, hkey, hs2]
   have hai : AffineIndependent ℝ ![P, Q, R] :=
     hcosph.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp) hPneQ hPneR hQneR
   have hncol : ¬Collinear ℝ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2))) :=
     affineIndependent_iff_not_collinear_set.mp hai
+  have hQoff : Q ∉ line[ℝ, P, R] := by
+    intro hQon
+    apply hncol
+    simpa only [Set.insert_comm Q P] using collinear_insert_of_mem_affineSpan_pair hQon
+  have hOpp := hQTS.sOppSide_of_notMem_of_mem hQoff hPTR.wbtw.mem_affineSpan
+  have hsgn : (∡ P Q R).sign = -(∡ P S R).sign :=
+    hOpp.symm.oangle_sign_eq_neg
+      (left_mem_affineSpan_pair ℝ P R) (right_mem_affineSpan_pair ℝ P R)
   have hnz : (∡ P Q R).sign ≠ 0 := fun h =>
     hncol (oangle_sign_eq_zero_iff_collinear.mp h)
   have hco : Cospherical ({P, Q, S, R} : Set (EuclideanSpace ℝ (Fin 2))) := by
@@ -122,6 +114,18 @@ private theorem hC_pos (P Q R S T : EuclideanSpace ℝ (Fin 2)) (a b c d e : ℝ
     have h := EuclideanGeometry.law_cos P S R
     rw [hPR, dist_comm P S, hSP, hRS] at h; linarith [h]
   linear_combination (c * d) * hlc1 + (a * b) * hlc2 - 2 * a * b * c * d * hcos
+
+/-- Degenerate case of `heron_sum`: if `a = 0, b = e`, or `b = 0, a = e`, or `c = 0, d = e`, or
+`d = 0, c = e`, then the two Heron square roots over the diagonal `e` sum to
+`√((s - a)(s - b)(s - c)(s - d))`, where `s = (a + b + c + d) / 2`. -/
+private theorem heron_sum_degenerate (a b c d e s : ℝ) (hs : s = (a + b + c + d) / 2)
+    (h : (a = 0 ∧ b = e) ∨ (b = 0 ∧ a = e) ∨ (c = 0 ∧ d = e) ∨ (d = 0 ∧ c = e)) :
+    Real.sqrt (((a+b+e)/2) * (((a+b+e)/2) - a) * (((a+b+e)/2) - b) * (((a+b+e)/2) - e))
+      + Real.sqrt (((c+d+e)/2) * (((c+d+e)/2) - c) * (((c+d+e)/2) - d) * (((c+d+e)/2) - e))
+      = Real.sqrt ((s-a) * (s-b) * (s-c) * (s-d)) := by
+  subst hs
+  -- After substituting, one radicand normalises to `0` and the other to the right-hand side.
+  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> ring_nf <;> simp
 
 /-- **Brahmagupta's formula.** Let $P, Q, R, S$ be points of the Euclidean plane with side
 lengths $|PQ| = a$, $|QR| = b$, $|RS| = c$, $|SP| = d$ and diagonal $|PR| = e$, and let
@@ -176,35 +180,19 @@ theorem brahmagupta_area (a b c d s A e : ℝ)
   by_cases ha0 : a = 0
   · have hPeqQ : P = Q := dist_eq_zero.mp (hPQ.trans ha0)
     have hbe : b = e := by rw [← hQR, ← hPeqQ, h_diag]
-    have hE1 : ((a+b+e)/2) * (((a+b+e)/2) - a) * (((a+b+e)/2) - b) * (((a+b+e)/2) - e) = 0 := by
-      rw [ha0, hbe]; ring
-    have hEK : ((c+d+e)/2) * (((c+d+e)/2) - c) * (((c+d+e)/2) - d) * (((c+d+e)/2) - e)
-        = (s-a) * (s-b) * (s-c) * (s-d) := by rw [h_semi, ha0, hbe]; ring
-    rw [hE1, Real.sqrt_zero, zero_add, hEK]
+    exact heron_sum_degenerate a b c d e s h_semi (.inl ⟨ha0, hbe⟩)
   by_cases hb0 : b = 0
   · have hQeqR : Q = R := dist_eq_zero.mp (hQR.trans hb0)
     have hae : a = e := by rw [← hPQ, hQeqR, h_diag]
-    have hE1 : ((a+b+e)/2) * (((a+b+e)/2) - a) * (((a+b+e)/2) - b) * (((a+b+e)/2) - e) = 0 := by
-      rw [hb0, hae]; ring
-    have hEK : ((c+d+e)/2) * (((c+d+e)/2) - c) * (((c+d+e)/2) - d) * (((c+d+e)/2) - e)
-        = (s-a) * (s-b) * (s-c) * (s-d) := by rw [h_semi, hb0, hae]; ring
-    rw [hE1, Real.sqrt_zero, zero_add, hEK]
+    exact heron_sum_degenerate a b c d e s h_semi (.inr (.inl ⟨hb0, hae⟩))
   by_cases hc0 : c = 0
   · have hReqS : R = S := dist_eq_zero.mp (hRS.trans hc0)
     have hde : d = e := by rw [← hSP, ← hReqS, dist_comm R P, h_diag]
-    have hE2 : ((c+d+e)/2) * (((c+d+e)/2) - c) * (((c+d+e)/2) - d) * (((c+d+e)/2) - e) = 0 := by
-      rw [hc0, hde]; ring
-    have hEK : ((a+b+e)/2) * (((a+b+e)/2) - a) * (((a+b+e)/2) - b) * (((a+b+e)/2) - e)
-        = (s-a) * (s-b) * (s-c) * (s-d) := by rw [h_semi, hc0, hde]; ring
-    rw [hE2, Real.sqrt_zero, add_zero, hEK]
+    exact heron_sum_degenerate a b c d e s h_semi (.inr (.inr (.inl ⟨hc0, hde⟩)))
   by_cases hd0 : d = 0
   · have hSeqP : S = P := dist_eq_zero.mp (hSP.trans hd0)
     have hce : c = e := by rw [← hRS, hSeqP, dist_comm R P, h_diag]
-    have hE2 : ((c+d+e)/2) * (((c+d+e)/2) - c) * (((c+d+e)/2) - d) * (((c+d+e)/2) - e) = 0 := by
-      rw [hd0, hce]; ring
-    have hEK : ((a+b+e)/2) * (((a+b+e)/2) - a) * (((a+b+e)/2) - b) * (((a+b+e)/2) - e)
-        = (s-a) * (s-b) * (s-c) * (s-d) := by rw [h_semi, hd0, hce]; ring
-    rw [hE2, Real.sqrt_zero, add_zero, hEK]
+    exact heron_sum_degenerate a b c d e s h_semi (.inr (.inr (.inr ⟨hd0, hce⟩)))
   -- All sides positive.
   have ha : 0 < a := lt_of_le_of_ne (hPQ ▸ dist_nonneg) (Ne.symm ha0)
   have hb : 0 < b := lt_of_le_of_ne (hQR ▸ dist_nonneg) (Ne.symm hb0)

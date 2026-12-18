@@ -214,46 +214,22 @@ private theorem three_components {J : Matrix (Fin 3) (Fin 3) ℝ} (hJ : J.IsHurw
       (∀ i, i ≠ i₁ → i ≠ i₂ → 0 < d i) ∧
       ∃ μ : ℝ, 0 < μ ∧ HasImaginaryPair (J - μ • diagonal d) := by
   obtain ⟨hT, hΔ, hTE⟩ := (isHurwitz_iff_cubic (charpoly_fin_three J)).1 hJ
-  fin_cases i₁ <;> fin_cases i₂ <;> (try exact absurd h12 (by decide))
-  · -- `{i₁, i₂} = {0, 1}`, `i₃ = 2`
-    simp only [Fin.zero_eta, Fin.mk_one] at hs hm ⊢
-    rw [Matrix.det_fin_two] at hm
-    simp only [submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at hm
-    refine ⟨![0, 0, 1], fun i => by fin_cases i <;> simp, rfl, rfl,
-      fun i h1 h2 => by fin_cases i <;> simp_all, ?_⟩
-    refine exists_hasImaginaryPair (fun μ => charpoly_eq_of ?_ ?_ ?_) hT hΔ hTE hs hm
-    · simp [Fin.sum_univ_three]
-      ring
-    · simp [minorSum]
-      ring
-    · simp [Matrix.det_fin_three]
-      ring
-  · -- `{i₁, i₂} = {0, 2}`, `i₃ = 1`
-    simp only [Fin.zero_eta, Fin.reduceFinMk] at hs hm ⊢
-    rw [Matrix.det_fin_two] at hm
-    simp only [submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at hm
-    refine ⟨![0, 1, 0], fun i => by fin_cases i <;> simp, rfl, rfl,
-      fun i h1 h2 => by fin_cases i <;> simp_all, ?_⟩
-    refine exists_hasImaginaryPair (fun μ => charpoly_eq_of ?_ ?_ ?_) hT hΔ hTE hs hm
-    · simp [Fin.sum_univ_three]
-      ring
-    · simp [minorSum]
-      ring
-    · simp [Matrix.det_fin_three]
-      ring
-  · -- `{i₁, i₂} = {1, 2}`, `i₃ = 0`
-    simp only [Fin.mk_one, Fin.reduceFinMk] at hs hm ⊢
-    rw [Matrix.det_fin_two] at hm
-    simp only [submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at hm
-    refine ⟨![1, 0, 0], fun i => by fin_cases i <;> simp, rfl, rfl,
-      fun i h1 h2 => by fin_cases i <;> simp_all, ?_⟩
-    refine exists_hasImaginaryPair (fun μ => charpoly_eq_of ?_ ?_ ?_) hT hΔ hTE hs hm
-    · simp [Fin.sum_univ_three]
-      ring
-    · simp [minorSum]
-      ring
-    · simp [Matrix.det_fin_three]
-      ring
+  -- `d` is `1` at the remaining index `i₃` and `0` at `i₁` and `i₂`.
+  let d : Fin 3 → ℝ := fun i => if i = i₁ ∨ i = i₂ then 0 else 1
+  -- Diffusing only the remaining index shifts the three coefficients of the characteristic cubic.
+  have hShiftedCharpoly : ∀ μ : ℝ, (J - μ • diagonal d).charpoly =
+      X ^ 3 + C (-J.trace + μ) * X ^ 2 +
+        C (minorSum J - (J i₁ i₁ + J i₂ i₂) * μ) * X +
+        C (-J.det + (J.submatrix ![i₁, i₂] ![i₁, i₂]).det * μ) := by
+    intro μ
+    rw [Matrix.det_fin_two]
+    refine charpoly_eq_of ?_ ?_ ?_
+    all_goals
+      fin_cases i₁ <;> fin_cases i₂ <;> (try exact absurd h12 (by decide)) <;>
+        simp [d, Fin.sum_univ_three, minorSum, Matrix.det_fin_three] <;> ring
+  refine ⟨d, fun i => by dsimp only [d]; split_ifs <;> norm_num, by simp [d], by simp [d],
+    fun i h1 h2 => by simp [d, h1, h2], ?_⟩
+  exact exists_hasImaginaryPair hShiftedCharpoly hT hΔ hTE hs hm
 
 -- A stable `3 × 3` matrix whose leading `2 × 2` principal submatrix has positive trace and
 -- determinant: its characteristic polynomial is `(z + 1)³`.

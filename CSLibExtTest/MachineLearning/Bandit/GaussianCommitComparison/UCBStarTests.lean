@@ -71,7 +71,8 @@ example : pullCount 1 (starRun 2 highLow 2) ≤ 1 := by
       norm_num [Cslib.MachineLearning.UCB.empMean, highLow, sum_range_succ]
   have hbest (s : ℕ) (hs : s ∈ Icc 1 2) : (2 : ℝ) <
       Cslib.MachineLearning.UCB.empMean (fun u ↦ highLow u 0) s + horizonBonus 2 s := by
-    rw [av s hs]; norm_num; linarith [horizonBonus_nonneg 2 s]
+    have hb : 0 ≤ horizonBonus 2 s := Real.sqrt_nonneg _
+    rw [av s hs]; norm_num; linarith
   have h := pullCount_starRun_le_of_good 2 highLow 0 1 (m := 1) (by decide) 2 0 hbest
     (fun s hs ↦ by simpa using bonus_two s hs)
   have empty : ((Icc 1 2 : Finset ℕ).filter fun s ↦
