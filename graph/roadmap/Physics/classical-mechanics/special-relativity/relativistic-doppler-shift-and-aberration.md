@@ -12,17 +12,17 @@ $$\omega' = \gamma\omega(1-\beta\cos\theta),\qquad \cos\theta' = \frac{\cos\thet
 
 Special cases: $\theta=0$ gives $\omega' = \omega\sqrt{(1-\beta)/(1+\beta)}$; $\theta=\pi$ gives $\omega' = \omega\sqrt{(1+\beta)/(1-\beta)}$; light received at right angles in $S'$ ($\cos\theta' = 0$) has $\omega' = \omega/\gamma$.
 
-## Depends on
-
-- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
-
-## Proof depends on
-
-- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
-
 ## Expansion
 
 Substitute the inverse boost $t = \gamma(t'+vx'/c^2)$, $x = \gamma(x'+vt')$ into $\omega t - k_xx$ and compare coefficients of $t'$ and $x'$. Then $|\mathbf k'|^2 - \omega'^2/c^2 = |\mathbf k|^2-\omega^2/c^2 = 0$, so $\omega' = c|\mathbf k'|$, and $\cos\theta' = ck'_x/\omega'$ simplifies to the aberration formula. The factor $1-\beta\cos\theta$ is positive because $|\beta|<1$.
+
+Statement prerequisites:
+
+- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
+
+Proof prerequisites:
+
+- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
 
 ## Sources
 
