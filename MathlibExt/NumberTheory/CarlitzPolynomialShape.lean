@@ -38,6 +38,50 @@ private noncomputable def iter (p : ℕ) : ℕ → ((ZMod p)[X])[X]
 public noncomputable def carlitzAction (p : ℕ) (M : (ZMod p)[X]) : ((ZMod p)[X])[X] :=
   ∑ i ∈ M.support, C (C (M.coeff i)) * iter p i
 
+private lemma carlitzAction_eq_sum (p : ℕ) (M : (ZMod p)[X]) :
+    carlitzAction p M = M.sum fun i c ↦ C (C c) * iter p i := rfl
+
+private lemma carlitzAction_X_pow (p n : ℕ) : carlitzAction p (X ^ n) = iter p n := by
+  rw [carlitzAction_eq_sum, X_pow_eq_monomial]
+  exact (sum_monomial_index _ _ (by simp)).trans (by simp)
+
+/-- **Carlitz polynomial of a constant.** For any natural number $p$ and any $c$ in
+$\mathbb Z/p$, the polynomial attached to the constant $c$ of $(\mathbb Z/p)[T]$ is $cX$. -/
+public theorem carlitzAction_C (p : ℕ) (c : ZMod p) : carlitzAction p (C c) = C (C c) * X := by
+  rw [carlitzAction_eq_sum, sum_C_index (by simp)]
+  rfl
+
+/-- **Additivity of the Carlitz polynomial in $M$.** For any natural number $p$ and any $M$, $N$
+in $(\mathbb Z/p)[T]$, the polynomial attached to $M+N$ is the sum of those attached to $M$ and
+$N$. -/
+public theorem carlitzAction_add (p : ℕ) (M N : (ZMod p)[X]) :
+    carlitzAction p (M + N) = carlitzAction p M + carlitzAction p N := by
+  simp only [carlitzAction_eq_sum]
+  exact sum_add_index _ _ _ (fun _ ↦ by simp) (fun _ _ _ ↦ by simp [add_mul])
+
+/-- **Scaling the Carlitz polynomial by a constant.** For any natural number $p$, any $c$ in
+$\mathbb Z/p$ and any $M$ in $(\mathbb Z/p)[T]$, the polynomial attached to $cM$ is $c$ times
+the polynomial attached to $M$. -/
+public theorem carlitzAction_C_mul (p : ℕ) (c : ZMod p) (M : (ZMod p)[X]) :
+    carlitzAction p (C c * M) = C (C c) * carlitzAction p M := by
+  simp only [carlitzAction_eq_sum, ← smul_eq_C_mul]
+  rw [sum_smul_index _ _ _ (fun _ ↦ by simp)]
+  simp [Polynomial.sum, Finset.smul_sum, mul_smul]
+
+/-- **Carlitz polynomial of the next power of $T$.** For any natural numbers $p$ and $n$, the
+polynomial attached to $T^{n+1}$ is $f^p+Tf$, where $f$ is the polynomial attached to $T^n$;
+the polynomial attached to $T^0=1$ is $X$. -/
+public theorem carlitzAction_X_pow_succ (p n : ℕ) :
+    carlitzAction p (X ^ (n + 1)) = carlitzAction p (X ^ n) ^ p + C X * carlitzAction p (X ^ n) ∧
+      carlitzAction p 1 = X := by
+  refine ⟨by simp only [carlitzAction_X_pow, iter], ?_⟩
+  rw [← pow_zero (X : (ZMod p)[X]), carlitzAction_X_pow, iter]
+
+/-- **Carlitz polynomial of $T$.** For any natural number $p$, the polynomial attached to $T$
+is $X^p+TX$. -/
+public theorem carlitzAction_X (p : ℕ) : carlitzAction p X = X ^ p + C X * X := by
+  rw [← pow_one (X : (ZMod p)[X]), carlitzAction_X_pow, iter, iter, pow_one]
+
 private lemma top (p : ℕ) [Fact p.Prime] (n : ℕ) : (iter p n).Monic ∧ (iter p n).natDegree=p^n := by
   have hp : p.Prime := Fact.out
   induction n with
