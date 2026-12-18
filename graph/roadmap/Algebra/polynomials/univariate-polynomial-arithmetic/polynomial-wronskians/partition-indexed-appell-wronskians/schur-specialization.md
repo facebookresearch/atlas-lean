@@ -9,7 +9,7 @@ $$
 
 The superscript in the determinant denotes the order of differentiation, with order zero leaving the polynomial unchanged. Use $A_\varnothing=1$. Let $H(\lambda)$ be the product of the hook lengths of all cells of $\lambda$, and $F_\lambda$ the number of standard Young tableaux of shape $\lambda$. The empty hook product and $F_\varnothing$ are both one.
 
-In the ring $\Lambda=\mathbb Z[h_1,h_2,\ldots]$ of symmetric functions, $h_m$ denotes the complete homogeneous symmetric function of degree $m$. Let $\varphi_A:\Lambda\to\mathbb R[x]$ be the ring homomorphism specified by $\varphi_A(h_m)=A_m(x)/m!$ for $m\ge1$. For the Schur function $s_\lambda$ the specialization is
+In the ring $\Lambda=\mathbb Z[h_1,h_2,\ldots]$ of symmetric functions, $h_m$ denotes the complete homogeneous symmetric function of degree $m$. Let $\varphi_A:\Lambda\to\mathbb R[x]$ be the ring homomorphism specified by $\varphi_A(h_m)=A_m(x)/m!$ for $m\ge1$. The Schur function of $\lambda$ is the element $s_\lambda=\det[h_{\lambda_i-i+j}]_{1\le i,j\le r}$ of $\Lambda$, with $h_0=1$ and $h_m=0$ for $m<0$, and $s_\varnothing=1$ (the first Jacobi–Trudi formula, taken as the definition in (3.5), v1, p. 5). Its specialization is
 
 $$
 \varphi_A(s_\lambda)=\frac{A_\lambda(x)}{H(\lambda)}=\frac{F_\lambda}{N!}\,A_\lambda(x).
@@ -23,8 +23,7 @@ $$
 
 ## Proof depends on
 
-- The Jacobi–Trudi formula (3.5) (v1, p. 5) uses $s_\lambda=\det[h_{\lambda_i-i+j}]$ with $h_0=1$ and $h_m=0$ for $m<0$.
-- The proof of Theorem 4.1 (v1, p. 7) uses the Appell derivative rule to factor $n_i!$ from each Wronskian row; reversing both row and column orders gives the specialized Jacobi–Trudi determinant.
+- The proof of Theorem 4.1 (v1, p. 7) uses the Appell derivative rule to factor $n_i!$ from each Wronskian row; reversing both row and column orders gives the specialized determinant that defines $s_\lambda$.
 - The degree-vector identity $H(\lambda)=\prod_i n_i!/\prod_{i<j}(n_j-n_i)$ in (3.3), and the [Hook length formula](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count-mul-prod-hook-length.md) in (3.1) (v1, p. 4), supply the two normalization factors.
 
 ## Expansion
