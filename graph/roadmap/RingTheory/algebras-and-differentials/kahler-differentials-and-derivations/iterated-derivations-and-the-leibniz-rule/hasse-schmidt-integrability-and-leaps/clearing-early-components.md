@@ -33,6 +33,10 @@ Neither $G_N$ nor $G'_N$ is assumed to preserve $I$; the statement says that the
 
 A good expansion first compares the statement with the elimination of the early error terms in the source's proof of its Theorem 4.1, and then removes one component at a time, by composing with a logarithmic sequence whose components are spaced by the index of that component.
 
+## Related results
+
+- [The no-leap condition at nonpower lengths below a bound](nonpower-logarithmic-integrability.md): for $n=p^a$ it is the assumption on $n$ above, and the page defines it for any integer $p\ge2$ and any commutative base ring.
+
 ## Sources
 
 - M. de la Paz Tirado Hernández, *Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*, *Journal of Pure and Applied Algebra* 224 (2020), article 106209; in arXiv:1901.03580v1, §4, the proof of Theorem 4.1, pp. 20–22, for the use of such a step (not read; unverified). The form given here and its proof are derived here.

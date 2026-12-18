@@ -6,6 +6,10 @@ $$\left(E_{p^s}-D_{ep^s}\right)(I)\subseteq I.$$
 
 Neither top component is assumed to preserve $I$.
 
+## Remarks
+
+The source's claims beyond the statement above. The source states its Theorem 3.14 for every integer $p\ge2$ and every commutative base ring, under the [no-leap condition](nonpower-logarithmic-integrability.md) $H^I_{p,a}$. To remove a component in degree $m$, its proof uses two facts on exponents. Let $p\ge2$, $s\ge1$, $e\ge1$ and $m$ be integers with $e\le m<ep^s$. There is a largest integer $r\ge0$ with $mp^r<ep^s$, and $r<s$ (Definition 3.1 and Lemma 3.2). If $e$ does not divide $m$, then $mp^{r+1}-1\ge ep^s$ (Lemma 3.3).
+
 ## Depends on
 
 - [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
@@ -14,6 +18,7 @@ Neither top component is assumed to preserve $I$.
 - [Logarithmic subgroups and integrable first-component submodules](integrable-submodules.md)
 - [Linear map](../../../../../Algebra/modules/linear-map.md)
 - [Ideal of a ring](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [The no-leap condition at nonpower lengths below a bound](nonpower-logarithmic-integrability.md), for the assumption on the modules
 
 ## Proof depends on
 
