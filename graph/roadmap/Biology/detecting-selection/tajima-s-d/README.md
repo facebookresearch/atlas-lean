@@ -15,3 +15,5 @@
 - [Admissible weight contrasts and folded versions of neutrality tests](fay-wu-h-and-weighted-test-framework.md)
 - [Neutrality tests do not identify the cause of a rejection](tests-do-not-identify-the-evolutionary-cause.md)
 - [Calibration of inferential claims in population genetics](calibration-of-inferential-claims.md)
+- [Inverse coalescence rate for two genomes from one deme](same-deme-island-iicr-formula.md)
+- [The same-deme inverse coalescence rate is not constant](same-deme-island-iicr-nonconstant.md)
