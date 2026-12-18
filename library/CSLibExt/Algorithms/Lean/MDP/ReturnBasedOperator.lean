@@ -44,9 +44,8 @@ $s \ge 1$.
 
 ## References
 
-* R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
-  Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016),
-  arXiv:1606.02647v2, Section 2.
+* [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
+  Reinforcement Learning* (§2)][retrace2016munos]
 -/
 
 @[expose] public section
@@ -201,8 +200,8 @@ length $t + 1$.
 
 The sets of states and actions may be empty.
 
-Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
-Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 2, equation (3) (p. 3), for the
+Source: [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
+Reinforcement Learning* (§2, equation (3), p. 3)][retrace2016munos], for the
 definition of the operator. The source takes $\gamma \in [0, 1)$ (p. 2) and defines $\mathcal{R}$
 for arbitrary non-negative coefficients, with a single expectation $\mathbb{E}_\mu$ of the whole
 series over the infinite trajectory; here $\gamma$ is any real number, each time contributes an
