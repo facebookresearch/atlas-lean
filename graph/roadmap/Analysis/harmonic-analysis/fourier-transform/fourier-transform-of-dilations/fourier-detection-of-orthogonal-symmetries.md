@@ -9,6 +9,10 @@ If $f$ is real almost everywhere, then $F$ is real at every frequency exactly wh
 
 ## Depends on
 
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), here $L^1$ for Lebesgue measure on $\mathbb R^d$.
+- [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md), for the Euclidean length of frequencies.
+- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), for Lebesgue measure on $\mathbb R^d$.
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md), for the integral defining $F$.
 - [Fourier integral at an inverse continuous character](../../continuous-character-fourier-integrals/fourier-integral.md): the character in the forward integral has phase $-x\cdot\xi$; integrability makes this a pointwise integral at every frequency.
 - [Radial functions on $\mathbb{R}^n$](../../../function-spaces/radial-sobolev-embedding/is-radial.md): for a complex-valued function the equal-on-spheres criterion applies to both its real and imaginary parts. Orthogonal matrices preserve the Euclidean inner product and act transitively on each sphere.
 
