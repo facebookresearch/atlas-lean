@@ -95,6 +95,24 @@ theorem fdc_rightExitIdx_succ_not_mem (hfin : (cluster 2 ω (origin 2)).Finite) 
       omega
     exact exterior_subset_compl _ R hR hext
 
+/-- Let consecutive terms of `f : ℕ → Site 2` differ by a unit vector, and let `a ≤ b`. If
+`f k ∉ K` for all `a ≤ k ≤ b`, then `f a` and `f b` are reachable in the complement of `K`. -/
+private theorem fdc_run_reach (K : Set (Site 2)) (f : ℕ → Site 2)
+    (hf : ∀ k, unitWt (f k - f (k + 1)) = 1) {a b : ℕ} (hab : a ≤ b)
+    (hout : ∀ k, a ≤ k → k ≤ b → f k ∉ K) :
+    ((hypercubicLattice 2).induce Kᶜ).Reachable
+      ⟨f a, hout a le_rfl hab⟩ ⟨f b, hout b hab le_rfl⟩ := by
+  let g : ℕ → ↥Kᶜ := fun k =>
+    if hk : a ≤ k ∧ k ≤ b then ⟨f k, hout k hk.1 hk.2⟩ else ⟨f a, hout a le_rfl hab⟩
+  have hg : ∀ k (h1 : a ≤ k) (h2 : k ≤ b), g k = ⟨f k, hout k h1 h2⟩ :=
+    fun k h1 h2 => by simp [g, h1, h2]
+  have hsteps : Relation.ReflTransGen (((hypercubicLattice 2).induce Kᶜ).Adj on g) a b := by
+    refine reflTransGen_of_succ_of_le _ (fun k hk => ?_) hab
+    simp only [onFun, Order.succ_eq_add_one, hg k hk.1 hk.2.le, hg (k + 1) hk.1.step hk.2]
+    exact complAdj_of_unitDiff K _ _ (hf k)
+  rw [← hg a le_rfl hab, ← hg b hab le_rfl, reachable_iff_reflTransGen]
+  exact Relation.ReflTransGen.lift g (fun _ _ h => h) a b hsteps
+
 /-- A run of axis sites `(a, 0), …, (a + j, 0)` outside `K` is connected in the complement of
 `K`. -/
 theorem fdc_axis_reach (K : Set (Site 2)) (a j : ℕ)
@@ -102,27 +120,14 @@ theorem fdc_axis_reach (K : Set (Site 2)) (a j : ℕ)
     ((hypercubicLattice 2).induce Kᶜ).Reachable
       ⟨axisSite a, hout a le_rfl (by omega)⟩
       ⟨axisSite (a + j), hout (a + j) (by omega) le_rfl⟩ := by
-  induction j with
-  | zero => exact Reachable.refl _
-  | succ n ih =>
-    have hout' : ∀ k, a ≤ k → k ≤ a + n → (axisSite k : Site 2) ∉ K := by
-      intro k h1 h2; exact hout k h1 (by omega)
-    have h1 := ih hout'
-    have hk1 : (axisSite (a + n) : Site 2) ∉ K := hout (a + n) (by omega) (by omega)
-    have hk2 : (axisSite (a + n + 1) : Site 2) ∉ K := hout (a + n + 1) (by omega) (by omega)
-    have hdiff : unitWt ((axisSite (a + n) : Site 2) - axisSite (a + n + 1)) = 1 := by
-      unfold unitWt
-      rw [Fin.sum_univ_two]
-      have e0 : ((axisSite (a + n) : Site 2) - axisSite (a + n + 1)) 0 = -1 := by
-        simp [axisSite, Pi.sub_apply]
-      have e1 : ((axisSite (a + n) : Site 2) - axisSite (a + n + 1)) 1 = 0 := by
-        simp [axisSite, Pi.sub_apply]
-      rw [e0, e1]; rfl
-    have hstep := complReachable_of_unitDiff K hk1 hk2 hdiff
-    have heq : (axisSite (a + n + 1) : Site 2) = axisSite (a + (n + 1)) := by
-      have : a + n + 1 = a + (n + 1) := by omega
-      rw [this]
-    exact complReachable_congr (G := hypercubicLattice 2) (S := Kᶜ) rfl heq (h1.trans hstep)
+  refine fdc_run_reach K axisSite (fun k => ?_) (Nat.le_add_right a j) hout
+  unfold unitWt
+  rw [Fin.sum_univ_two]
+  have e0 : ((axisSite k : Site 2) - axisSite (k + 1)) 0 = -1 := by
+    simp [axisSite, Pi.sub_apply]
+  have e1 : ((axisSite k : Site 2) - axisSite (k + 1)) 1 = 0 := by
+    simp [axisSite, Pi.sub_apply]
+  rw [e0, e1]; rfl
 
 /-- The far right exit site and its right neighbour are adjacent. -/
 theorem fdc_rightExit_adj (hfin : (cluster 2 ω (origin 2)).Finite) (R : ℕ) :
@@ -176,21 +181,12 @@ theorem fdc_farExitDart_head_reaches_axisFar (hfin : (cluster 2 ω (origin 2)).F
         (fdc_farExitDart_isBoundaryDart (ω := ω) hfin R hR).2⟩
       ⟨axisSite (R + 1), fdc_rightRun_not_mem (ω := ω) hfin R hR
         (Nat.succ_le_succ (fdc_rightExitIdx_le (ω := ω) hfin R)) (le_refl _)⟩ := by
-  set m := fdc_rightExitIdx (ω := ω) hfin R with hm
-  have hmR : m ≤ R := fdc_rightExitIdx_le (ω := ω) hfin R
-  have hout : ∀ k, m + 1 ≤ k → k ≤ (m + 1) + (R - m) → (axisSite k : Site 2)
-      ∉ cluster 2 ω (origin 2) := by
-    intro k hk1 hk2
-    have hk2' : k ≤ R + 1 := by omega
-    exact fdc_rightRun_not_mem (ω := ω) hfin R hR hk1 hk2'
-  have hreach := fdc_axis_reach (cluster 2 ω (origin 2)) (m + 1) (R - m) hout
-  have heq : (axisSite ((m + 1) + (R - m)) : Site 2) = axisSite (R + 1) := by
-    have : (m + 1) + (R - m) = R + 1 := by
-      have : m ≤ R := fdc_rightExitIdx_le (ω := ω) hfin R
-      omega
-    rw [this]
-  exact complReachable_congr (G := hypercubicLattice 2) (S := (cluster 2 ω (origin 2))ᶜ)
-    rfl heq hreach
+  have hmR := fdc_rightExitIdx_le (ω := ω) hfin R
+  convert fdc_axis_reach _ (fdc_rightExitIdx (ω := ω) hfin R + 1)
+    (R - fdc_rightExitIdx (ω := ω) hfin R)
+    (fun k hk1 hk2 => fdc_rightRun_not_mem (ω := ω) hfin R hR hk1 (by omega)) using 3
+  · rfl
+  · omega
 
 open Classical in
 /-- The largest `m ≤ R` with `(-m, 0)` in the origin cluster. -/
@@ -277,28 +273,15 @@ theorem fdc_leftAxis_reach (K : Set (Site 2)) (a j : ℕ)
     ((hypercubicLattice 2).induce Kᶜ).Reachable
       ⟨leftAxisSite a, hout a le_rfl (by omega)⟩
       ⟨leftAxisSite (a + j), hout (a + j) (by omega) le_rfl⟩ := by
-  induction j with
-  | zero => exact Reachable.refl _
-  | succ n ih =>
-    have hout' : ∀ k, a ≤ k → k ≤ a + n → (leftAxisSite k : Site 2) ∉ K := by
-      intro k h1 h2; exact hout k h1 (by omega)
-    have h1 := ih hout'
-    have hk1 : (leftAxisSite (a + n) : Site 2) ∉ K := hout (a + n) (by omega) (by omega)
-    have hk2 : (leftAxisSite (a + n + 1) : Site 2) ∉ K := hout (a + n + 1) (by omega) (by omega)
-    have hdiff : unitWt ((leftAxisSite (a + n) : Site 2) - leftAxisSite (a + n + 1)) = 1 := by
-      unfold unitWt
-      rw [Fin.sum_univ_two]
-      have e0 : ((leftAxisSite (a + n) : Site 2) - leftAxisSite (a + n + 1)) 0 = 1 := by
-        rw [leftAxisSite_succ_eq]
-        simp [leftAxisSite, Pi.sub_apply]
-      have e1 : ((leftAxisSite (a + n) : Site 2) - leftAxisSite (a + n + 1)) 1 = 0 := by
-        rw [leftAxisSite_succ_eq]; simp [leftAxisSite, Pi.sub_apply]
-      rw [e0, e1]; rfl
-    have hstep := complReachable_of_unitDiff K hk1 hk2 hdiff
-    have heq : (leftAxisSite (a + n + 1) : Site 2) = leftAxisSite (a + (n + 1)) := by
-      have : a + n + 1 = a + (n + 1) := by omega
-      rw [this]
-    exact complReachable_congr (G := hypercubicLattice 2) (S := Kᶜ) rfl heq (h1.trans hstep)
+  refine fdc_run_reach K leftAxisSite (fun k => ?_) (Nat.le_add_right a j) hout
+  unfold unitWt
+  rw [Fin.sum_univ_two]
+  have e0 : ((leftAxisSite k : Site 2) - leftAxisSite (k + 1)) 0 = 1 := by
+    rw [leftAxisSite_succ_eq]
+    simp [leftAxisSite, Pi.sub_apply]
+  have e1 : ((leftAxisSite k : Site 2) - leftAxisSite (k + 1)) 1 = 0 := by
+    rw [leftAxisSite_succ_eq]; simp [leftAxisSite, Pi.sub_apply]
+  rw [e0, e1]; rfl
 
 /-- The head of the far left exit dart is joined to `(-(R + 1), 0)` outside the cluster. -/
 theorem fdc_farLeftExitDart_head_reaches_axisFar (hfin : (cluster 2 ω (origin 2)).Finite) (R : ℕ)
@@ -308,19 +291,12 @@ theorem fdc_farLeftExitDart_head_reaches_axisFar (hfin : (cluster 2 ω (origin 2
         (fdc_farLeftExitDart_isBoundaryDart (ω := ω) hfin R hR).2⟩
       ⟨leftAxisSite (R + 1), fdc_leftRun_not_mem (ω := ω) hfin R hR
         (Nat.succ_le_succ (fdc_leftExitIdx_le (ω := ω) hfin R)) (le_refl _)⟩ := by
-  set n := fdc_leftExitIdx (ω := ω) hfin R with hn
-  have hnR : n ≤ R := fdc_leftExitIdx_le (ω := ω) hfin R
-  have hout : ∀ k, n + 1 ≤ k → k ≤ (n + 1) + (R - n) → (leftAxisSite k : Site 2)
-      ∉ cluster 2 ω (origin 2) := by
-    intro k hk1 hk2
-    have hk2' : k ≤ R + 1 := by omega
-    exact fdc_leftRun_not_mem (ω := ω) hfin R hR hk1 hk2'
-  have hreach := fdc_leftAxis_reach (cluster 2 ω (origin 2)) (n + 1) (R - n) hout
-  have heq : (leftAxisSite ((n + 1) + (R - n)) : Site 2) = leftAxisSite (R + 1) := by
-    have : (n + 1) + (R - n) = R + 1 := by omega
-    rw [this]
-  exact complReachable_congr (G := hypercubicLattice 2) (S := (cluster 2 ω (origin 2))ᶜ)
-    rfl heq hreach
+  have hnR := fdc_leftExitIdx_le (ω := ω) hfin R
+  convert fdc_leftAxis_reach _ (fdc_leftExitIdx (ω := ω) hfin R + 1)
+    (R - fdc_leftExitIdx (ω := ω) hfin R)
+    (fun k hk1 hk2 => fdc_leftRun_not_mem (ω := ω) hfin R hR hk1 (by omega)) using 3
+  · rfl
+  · omega
 
 /-- `axisSite (R + 1) = (R + 1, 0)`. -/
 theorem fdc_axisSite_eq_farRight (R : ℕ) : (axisSite (R + 1) : Site 2) = ![(R : ℤ) + 1, 0] := by

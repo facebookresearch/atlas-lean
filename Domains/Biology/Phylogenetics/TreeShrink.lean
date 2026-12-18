@@ -285,6 +285,11 @@ private theorem mem_removingSpace_succ {δ : L → L → ℝ} {i : ℕ} {A R : F
       ∃ x ∈ diamSet δ A, ∃ Q ∈ removingSpace δ i (A.erase x), insert x Q = R := by
   simp [removingSpace]
 
+/-- If `x ∈ A` and `R ⊆ A.erase x`, then `insert x R ⊆ A` and `#(insert x R) = #R + 1`. -/
+private theorem insert_subset_and_card_of_subset_erase {A R : Finset L} {x : L} (hxA : x ∈ A)
+    (hRA : R ⊆ A.erase x) : insert x R ⊆ A ∧ #(insert x R) = #R + 1 :=
+  ⟨insert_subset hxA (subset_erase.1 hRA).1, card_insert_of_notMem (subset_erase.1 hRA).2⟩
+
 private theorem subset_of_mem_removingSpace {δ : L → L → ℝ} :
     ∀ {i : ℕ} {A R : Finset L}, R ∈ removingSpace δ i A → R ⊆ A ∧ #R = i
   | 0, A, R, h => by
@@ -294,10 +299,8 @@ private theorem subset_of_mem_removingSpace {δ : L → L → ℝ} :
   | i + 1, A, R, h => by
     obtain ⟨x, hx, Q, hQ, rfl⟩ := mem_removingSpace_succ.1 h
     obtain ⟨hQA, hQc⟩ := subset_of_mem_removingSpace hQ
-    have hxA := (mem_diamSet.1 hx).1
-    have hxQ : x ∉ Q := fun h => (notMem_erase x A) (hQA h)
-    refine ⟨insert_subset hxA (hQA.trans (erase_subset x A)), ?_⟩
-    rw [card_insert_of_notMem hxQ, hQc]
+    obtain ⟨hsub, hcard⟩ := insert_subset_and_card_of_subset_erase (mem_diamSet.1 hx).1 hQA
+    exact ⟨hsub, by rw [hcard, hQc]⟩
 
 -- A nonempty removing space of positive index leaves at least one leaf.
 private theorem lt_card_of_mem_removingSpace {δ : L → L → ℝ} :
@@ -330,7 +333,7 @@ private theorem erase_mem_removingSpace {δ : L → L → ℝ} (hδ : IsTreeMetr
     obtain ⟨y, hy, Q', hQ', rfl⟩ := mem_removingSpace_succ.1 hQ
     by_cases hyx : y = x
     · rw [hyx] at hQ' ⊢
-      have hxQ' : x ∉ Q' := fun h => (notMem_erase x B) ((subset_of_mem_removingSpace hQ').1 h)
+      have hxQ' : x ∉ Q' := (subset_erase.1 (subset_of_mem_removingSpace hQ').1).2
       rw [erase_insert hxQ']
       exact hQ'
     · have hxQ' : x ∈ Q' := (mem_insert.1 hxQ).resolve_left (Ne.symm hyx)
@@ -348,22 +351,12 @@ private theorem IsOptimalRemoval.erase {δ : L → L → ℝ} {A R : Finset L} {
     IsOptimalRemoval δ (A.erase x) k (R.erase x) ∧ A \ R = A.erase x \ R.erase x := by
   have hxA := hR.1 hxR
   have e1 : A \ R = A.erase x \ R.erase x := by
-    ext y
-    simp only [mem_sdiff, mem_erase]
-    constructor
-    · rintro ⟨hy, hyR⟩
-      exact ⟨⟨fun h => hyR (h ▸ hxR), hy⟩, fun h => hyR h.2⟩
-    · rintro ⟨⟨hyx, hy⟩, hyR⟩
-      exact ⟨hy, fun h => hyR ⟨hyx, h⟩⟩
+    rw [erase_sdiff_comm, ← sdiff_insert, insert_erase hxR]
   refine ⟨⟨erase_subset_erase x hR.1, by rw [card_erase_of_mem hxR, hR.2.1]; rfl,
     fun R' hR' hc => ?_⟩, e1⟩
-  have hxR' : x ∉ R' := fun h => notMem_erase x A (hR' h)
-  have h := hR.2.2 (insert x R') (insert_subset hxA (hR'.trans (erase_subset x A)))
-    (by rw [card_insert_of_notMem hxR', hc])
-  have e2 : A \ insert x R' = A.erase x \ R' := by
-    ext y
-    simp only [mem_sdiff, mem_erase, mem_insert, not_or]
-    tauto
+  obtain ⟨hsub, hcard⟩ := insert_subset_and_card_of_subset_erase hxA hR'
+  have h := hR.2.2 (insert x R') hsub (by rw [hcard, hc])
+  have e2 : A \ insert x R' = A.erase x \ R' := by rw [sdiff_insert, erase_sdiff_comm]
   rwa [e1, e2] at h
 
 /-! ### Main results -/
@@ -480,7 +473,7 @@ private theorem card_removingSpace_eq {δ : L → L → ℝ} (hδ : IsTreeMetric
       have hsplit : removingSpace δ (k + 2) A = X ∪ Y := by
         rw [removingSpace, hD, biUnion_insert, singleton_biUnion]
       have hnot : ∀ {B : Finset L} {i : ℕ} {x : L}, ∀ Q ∈ removingSpace δ i (B.erase x), x ∉ Q :=
-        fun Q hQ h => notMem_erase _ _ ((subset_of_mem_removingSpace hQ).1 h)
+        fun Q hQ => (subset_erase.1 (subset_of_mem_removingSpace hQ).1).2
       have hcX : #X = k + 2 := by
         rw [hX, card_image_of_injOn (injOn_insert fun Q hQ => hnot Q hQ)]
         exact ih (k + 1) (by omega) (hs.mono (erase_subset a A))
@@ -507,9 +500,8 @@ private theorem card_removingSpace_eq {δ : L → L → ℝ} (hδ : IsTreeMetric
       have hcW : #W = k + 1 := by
         have hRab : ∀ R ∈ removingSpace δ k ((A.erase a).erase b), a ∉ R ∧ b ∉ R := by
           intro R hR
-          have hsub := (subset_of_mem_removingSpace hR).1
-          exact ⟨fun h => notMem_erase a A (erase_subset b _ (hsub h)), fun h => notMem_erase b _
-            (hsub h)⟩
+          obtain ⟨hRa, hbR⟩ := subset_erase.1 (subset_of_mem_removingSpace hR).1
+          exact ⟨(subset_erase.1 hRa).2, hbR⟩
         rw [hW, card_image_of_injOn, card_image_of_injOn (injOn_insert fun R hR => (hRab R hR).2)]
         · exact ih k (by omega) (hs.mono ((erase_subset b _).trans (erase_subset a A)))
             (by rw [card_erase_of_mem (mem_erase.2 ⟨Ne.symm hab, hb⟩), card_erase_of_mem ha]; omega)
@@ -585,15 +577,10 @@ private theorem exists_pair_step {δ : L → L → ℝ} (hδ : IsTreeMetric δ) 
       insert x R ∈ removingSpace δ (k + 1) A ∧ insert x R ⊆ A ∧ #(insert x R) = k + 1 ∧
         A \ insert x R = A.erase x \ R := by
     intro x hx R hR
-    have hxA := (mem_diamSet.1 hx).1
     obtain ⟨hRA, hRc⟩ := subset_of_mem_removingSpace hR
-    have hxR : x ∉ R := fun h => notMem_erase x A (hRA h)
-    refine ⟨mem_removingSpace_succ.2 ⟨x, hx, R, hR, rfl⟩,
-      insert_subset hxA (hRA.trans (erase_subset x A)), by rw [card_insert_of_notMem hxR, hRc],
-      ?_⟩
-    ext y
-    simp only [mem_sdiff, mem_erase, mem_insert, not_or]
-    tauto
+    obtain ⟨hsub, hcard⟩ := insert_subset_and_card_of_subset_erase (mem_diamSet.1 hx).1 hRA
+    exact ⟨mem_removingSpace_succ.2 ⟨x, hx, R, hR, rfl⟩, hsub, by rw [hcard, hRc],
+      by rw [sdiff_insert, erase_sdiff_comm]⟩
   by_cases hcase : a ∈ R₀ ∨ b ∈ R₀
   · obtain ⟨x, hxD, hxR₀, hxab⟩ : ∃ x ∈ diamSet δ A, x ∈ R₀ ∧ (x = a ∨ x = b) := by
       rcases hcase with h | h

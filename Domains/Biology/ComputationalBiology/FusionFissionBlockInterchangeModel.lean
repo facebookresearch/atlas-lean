@@ -743,11 +743,6 @@ theorem distance_comm [Finite E] (α β : Perm E) : distance α β = distance β
   rw [componentCount_comm, h₃] at h₂
   omega
 
-omit [Fintype E] in
-theorem distance_le_length {α β : Perm E} {steps : List (EventKind × Perm E)}
-    (h : IsScenario α steps β) : distance α β ≤ steps.length :=
-  Nat.sInf_le ⟨steps, h, rfl⟩
-
 -- The scenario of `canonicalScenario` has length `distance α β`.
 theorem length_canonicalScenario {genes : List E} (hg : ∀ x, x ∈ genes) (α β : Perm E) :
     (canonicalScenario genes α β).length = distance α β := by

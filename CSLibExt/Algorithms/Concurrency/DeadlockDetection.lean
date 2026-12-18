@@ -107,22 +107,26 @@ instance decidableReduces [Fintype R] :
 
 variable {S}
 
-/-- Crediting a member's allocation in advance preserves the reduction sequence
-with one occurrence of that process removed. -/
-theorem Reduces.erase_of_mem [DecidableEq P] {work : R → ℕ} {σ : List P} {p : P}
-    (h : S.Reduces work σ) (hp : p ∈ σ) :
-    S.Reduces (work + S.alloc p) (σ.erase p) := by
+/-- Assuming decidable equality of processes: if $\sigma$ is a reduction sequence from $w$, then
+for every process $p$, the list obtained from $\sigma$ by removing the first occurrence of $p$, if
+any, is a reduction sequence from $w$ plus the allocation of $p$. -/
+private theorem Reduces.erase_with_alloc [DecidableEq P] {work : R → ℕ} {σ : List P} {p : P}
+    (h : S.Reduces work σ) : S.Reduces (work + S.alloc p) (σ.erase p) := by
   induction σ generalizing work with
-  | nil => simp at hp
+  | nil => trivial
   | cons q rest ih =>
       by_cases hqp : q = p
       · subst hqp
         simpa using h.2
-      · rw [List.erase_cons_tail (by simpa using hqp)]
-        refine ⟨h.1.trans fun r => Nat.le_add_right _ _, ?_⟩
-        have hp' : p ∈ rest := (List.mem_cons.mp hp).resolve_left (Ne.symm hqp)
-        have := ih h.2 hp'
-        rwa [add_right_comm] at this
+      · rw [List.erase_cons_tail (by simpa using hqp), reduces_cons, add_right_comm]
+        exact ⟨h.1.trans fun r => Nat.le_add_right _ _, ih h.2⟩
+
+/-- Crediting a member's allocation in advance preserves the reduction sequence
+with one occurrence of that process removed. -/
+theorem Reduces.erase_of_mem [DecidableEq P] {work : R → ℕ} {σ : List P} {p : P}
+    (h : S.Reduces work σ) (hp : p ∈ σ) :
+    S.Reduces (work + S.alloc p) (σ.erase p) :=
+  (fun (_membership : p ∈ σ) => h.erase_with_alloc (p := p)) hp
 
 /-- **Letting a process that fits finish first preserves reduction sequences.** Let $w$ be a
 resource vector and $p$ a process whose request is at most $w$. If $\sigma$ is a reduction sequence
@@ -130,17 +134,8 @@ from $w$, then the list obtained from $\sigma$ by removing the first occurrence 
 reduction sequence from $w$ plus the allocation of $p$. -/
 theorem Reduces.erase [DecidableEq P] {work : R → ℕ} {σ : List P} {p : P}
     (h : S.Reduces work σ) (hfit : S.request p ≤ work) :
-    S.Reduces (work + S.alloc p) (σ.erase p) := by
-  induction σ generalizing work with
-  | nil => trivial
-  | cons q rest ih =>
-      by_cases hqp : q = p
-      · subst hqp
-        simpa using h.2
-      · rw [List.erase_cons_tail (by simpa using hqp)]
-        refine ⟨h.1.trans fun r => Nat.le_add_right _ _, ?_⟩
-        have := ih h.2 (hfit.trans fun r => Nat.le_add_right _ _)
-        rwa [add_right_comm] at this
+    S.Reduces (work + S.alloc p) (σ.erase p) :=
+  (fun (_fits : S.request p ≤ work) => h.erase_with_alloc (p := p)) hfit
 
 /-- **A reduction sequence in which no process fits is empty.** Let $w$ be a resource vector. If
 $\sigma$ is a reduction sequence from $w$ and no process of $\sigma$ has a request at most $w$,

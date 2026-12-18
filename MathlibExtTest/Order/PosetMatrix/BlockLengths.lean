@@ -25,7 +25,7 @@ private def twoStars (r : Fin 6) : Matrix (Fin 6) (Fin 6) Bool :=
 example : ¬ ∃ σ : Equiv.Perm (Fin 6), twoStars 3 = (twoStars 2).submatrix σ σ := by
   let l : Fin 3 → ℕ := ![0, 2, 6]
   let l' : Fin 3 → ℕ := ![0, 3, 6]
-  apply not_relabel_equiv_of_blockLengths_ne 6 2 (by decide) (by decide) _ _
+  apply not_relabel_equiv_of_blockLengths_ne 6 2 (by decide) _ _
       (by unfold IsPosetMatrix twoStars; decide) (by unfold IsPosetMatrix twoStars; decide) l l'
   · unfold StrictMono Monotone
     decide
