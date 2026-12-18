@@ -72,7 +72,7 @@ private theorem decompose (q : Fin 3) : L q = atom false * L (machine.step q fal
     cases b <;> by_cases h : q = 2 <;>
       simp [DFA.mem_acceptsFrom, machine, h, Language.mem_one]
 
-/-- **All three residual languages after elimination.**
+/-- **Solutions for states zero and one, and the equation for state two.**
 Let $X_i$ be the suffix language accepted starting at state $i$ of the binary automaton, with
 $a$ false and $b$ true. Starting at zero accepts exactly the return-block expression. Starting
 at one requires $b^*a$ before that language. Starting at two allows the empty suffix, or an
