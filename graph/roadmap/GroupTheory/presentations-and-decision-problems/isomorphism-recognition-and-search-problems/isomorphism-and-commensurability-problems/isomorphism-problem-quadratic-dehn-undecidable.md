@@ -13,11 +13,20 @@ By contrast, the isomorphism problem is solvable for hyperbolic groups (Sela; Da
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The hub-augmented presentation from start and accept words](s-machine-hub-presentation.md)
+- [Cyclic HNN presentation identifying two elements of equal finite order](cyclic-hnn-presentation.md)
+- [A Dehn upper bound for HNN extensions over finite subgroups](finite-hnn-dehn-upper-bound.md)
+- [Centralizers of nonidentity base elements in a malnormal HNN extension](malnormal-hnn-centralizers.md)
 
 ## Expansion
 
-The proof builds on the authors' construction of finitely presented groups with quadratic Dehn function from $S$-machines, as in their group with quadratic Dehn function and undecidable conjugacy problem. Starting from a Turing machine $M_0$ whose language of accepted input words is not recursive, the source builds finitely presented groups $G_k$ with quadratic Dehn function, one for each input word $\alpha_k$, such that $G_k$ is isomorphic to a fixed group $\bar G$ exactly when $M_0$ accepts $\alpha_k$ (Lemma 4.10 and the proof of Theorem 1.1). A good expansion links pages for the $S$-machine construction and its lemmas.
+The reduction starts with a Turing machine $M_0$ whose language of accepted inputs $\alpha_k$ is not recursive. It uses the S-machine construction underlying the authors’ quadratic-Dehn group with undecidable conjugacy. The hub-augmented presentation records the last step of the base presentation; the construction still requires the simulation of $M_0$ by the S-machines in Section 2, the rule relations (3.5)–(3.7), and the diagram arguments in Section 3. In particular, the quadratic Dehn estimate for the base group (Lemma 3.21), the equivalence between acceptance and conjugacy of $W(k,k)$ to $W_{\mathrm{ac}}$ (Lemma 4.2), and the order-$L$ and torsion results (Lemmas 4.3–4.5) remain prerequisites. These include the base centralizer and disjointness properties used for rejected inputs.
+
+The cyclic HNN page gives the general presentation used to form $G_k$; its application requires the construction of the two words and verification of their equal finite order in the base group. The general bound of Lemma 4.7 supplies the upper-bound step; the application must still justify that the resulting groups and the fixed comparison group $\bar G$ have Dehn functions equivalent to a quadratic function, not just bounded above by one. The rejected-input argument also uses the HNN torsion theorem, which puts every finite-order element into a conjugate of the base group.
+
+Lemma 4.10 still needs both branches: for an accepted input, a change of stable letter identifies $G_k$ with the fixed extension $\bar G$ in which the stable letter commutes with $W_{\mathrm{ac}}$, and an element of order $L$ has infinite centralizer; for a rejected input, every element of order $L$ has centralizer of order $L$, by the base-group analysis and Lemma 4.9. The final step is to give the effective map from $\alpha_k$ to the finite presentation of $G_k$ and use $G_k\cong\bar G$ exactly for accepted inputs to reduce membership in the nonrecursive language to the fixed-target isomorphism problem.
 
 ## Sources
 
