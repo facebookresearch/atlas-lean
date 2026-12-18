@@ -15,11 +15,11 @@ import Mathlib.Tactic
 
 namespace InformationTheory
 
-/-- **Mass of a prescribed sequence of next states.** Multiply the transition probabilities
-along the sequence, starting at the given state. The empty sequence has mass one.
+/-- **Mass of a prescribed sequence of next states.** For a real-valued $P$ on pairs of
+states, multiply the entries $P(i,j)$ over the consecutive pairs of the sequence, starting
+at the given state. The empty sequence has mass one.
 
-Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, Exercise I.32, p. 181, for a finite Markov chain. -/
+Source: derived here. -/
 @[expose] public def bridgeMass {I : Type*} (P : I → I → ℝ) (i : I) : List I → ℝ
   | [] => 1
   | j::l => P i j*bridgeMass P j l
@@ -45,7 +45,8 @@ private theorem appendPath {I : Type*} (P : I → I → ℝ) (x : I) (l m : List
 
 /-- **One duration of returns to a single anchor identifies a sparse finite transition kernel.**
 Two finite stochastic kernels share a positive holding loop at the anchor. For each state fix
-one path from the anchor and one back, both with positive mass under both candidates. Let $L$
+one path from the anchor, with positive mass under both candidates, and one path back, with
+positive mass under the first candidate. Let $L$
 cover the lengths of all these round trips and every trip formed by an outward path, an edge
 positive in either candidate, and the return path from its destination. Among paths of length
 exactly $L$ that return to the anchor, the two path-mass tables agree up to a common positive
@@ -53,16 +54,14 @@ factor exactly when the kernels are equal. Neither the anchor return probability
 other starting-state bridge law is measured. There is no reversibility or complete-support
 assumption. The observed return reports the entire sequence, not just its endpoint.
 
-Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, Exercise I.32, p. 181, for finite Markov transitions. Proved here: reconstruction
-from one conditioned anchor-return table under the stated route-length budget.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: derived here: reconstruction from one conditioned anchor-return table under
+the stated route-length budget. -/
 public theorem single_length_anchored_bridge_recovery {I : Type*} [Fintype I] (o : I)
     (P Q : I → I → ℝ) (pn : ∀ i j, 0 ≤ P i j) (qn : ∀ i j, 0 ≤ Q i j)
     (ps : ∀ i, ∑ j, P i j = 1) (qs : ∀ i, ∑ j, Q i j = 1) (op : 0 < P o o) (oq : 0 < Q o o)
     (f g : I → List I) (ends : ∀ i, (f i).getLastD o = i ∧ (g i).getLastD i = o)
     (routes : ∀ i, 0 < bridgeMass P o (f i) ∧ 0 < bridgeMass Q o (f i) ∧
-      0 < bridgeMass P i (g i) ∧ 0 < bridgeMass Q i (g i)) (L : ℕ)
+      0 < bridgeMass P i (g i)) (L : ℕ)
     (short : ∀ i, (f i).length + (g i).length ≤ L)
     (edge : ∀ i j, 0 < P i j ∨ 0 < Q i j → (f i).length + 1 + (g j).length ≤ L) :
     (∃ c>0,∀ l : List I,l.length=L → l.getLastD o=o →
@@ -110,7 +109,7 @@ public theorem single_length_anchored_bridge_recovery {I : Type*} [Fintype I] (o
         dsimp only [v]
         field_simp [show U i≠0 from (pow_pos rp _).ne',show U j≠0 from (pow_pos rp _).ne',
           show A i≠0 from (routes i).1.ne',show A j≠0 from (routes j).1.ne']
-        apply mul_left_cancel₀ (mul_pos (pow_pos rp (g j).length) (routes j).2.2.1).ne'
+        apply mul_left_cancel₀ (mul_pos (pow_pos rp (g j).length) (routes j).2.2).ne'
         change V j*X j*_=V j*X j*_
         linear_combination B j*h-B i*Q i j*(cycle j)
       · push Not at live; rw [le_antisymm live.1 (pn i j),le_antisymm live.2 (qn i j)]; ring
@@ -139,10 +138,6 @@ public theorem single_length_anchored_bridge_recovery {I : Type*} [Fintype I] (o
       have e := (Finset.sum_eq_zero_iff_of_nonneg (fun k _ => mul_nonneg (pn i k)
         (sub_nonneg.mpr (high k (by simp))))).mp zero j (by simp)
       exact (sub_eq_zero.mp ((mul_eq_zero.mp e).resolve_left live.ne')).symm
-    have posPath (i : I) (w : List I) : 0≤bridgeMass P i w := by
-      induction w generalizing i with
-      | nil => simp [bridgeMass]
-      | cons j l ih => exact mul_nonneg (pn i j) (ih j)
     have along (w : List I) (i) (hi : v i=v h) (pos : 0 < bridgeMass P i w) :
         v (terminal i w)=v h := by
       induction w generalizing i with
@@ -150,7 +145,7 @@ public theorem single_length_anchored_bridge_recovery {I : Type*} [Fintype I] (o
       | cons j w ih =>
         have both := (mul_pos_iff.mp pos).resolve_right (fun e => (pn i j).not_gt e.1)
         exact ih j (propagate i j hi both.1) both.2
-    have atO := along (g h) h rfl (routes h).2.2.1; rw [eg] at atO
+    have atO := along (g h) h rfl (routes h).2.2; rw [eg] at atO
     have const (i) : v i=v h := by
       have m := along (f i) o atO (routes i).1; rwa [ef] at m
     funext i j; have e := eq i j; rw [unit,one_mul,const i,const j] at e

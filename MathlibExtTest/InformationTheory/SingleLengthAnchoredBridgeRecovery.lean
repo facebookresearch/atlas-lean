@@ -19,7 +19,7 @@ example {I : Type*} [Fintype I] (o : I) (P Q : I → I → ℝ) (f g : I → Lis
     (pn : ∀ i j,0 ≤ P i j) (qn : ∀ i j,0 ≤ Q i j) (ps : ∀ i,∑ j,P i j=1) (qs : ∀ i,∑ j,Q i j=1)
     (hp : 0 < P o o) (hq : 0 < Q o o) (ends : ∀ i,(f i).getLastD o=i ∧ (g i).getLastD i=o)
     (routes : ∀ i,0 < bridgeMass P o (f i) ∧ 0 < bridgeMass Q o (f i) ∧
-      0 < bridgeMass P i (g i) ∧ 0 < bridgeMass Q i (g i))
+      0 < bridgeMass P i (g i))
     (radius : ∀ i,(f i).length ≤ d ∧ (g i).length ≤ d) (neq : P≠Q) :
     ∀ c>0,∃ w : List I,w.length=2*d+1 ∧ w.getLastD o=o ∧ bridgeMass Q o w≠c*bridgeMass P o w := by
   intro c hc; by_contra! all'
