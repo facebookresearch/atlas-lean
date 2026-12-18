@@ -9,6 +9,7 @@
 ## Depends on
 
 - [Paillier encryption](paillier-encryption.md)
+- [Correctness for the moduli of the DCR assumption](scheme-correct-of-prime-mul-prime.md)
 - [Decisional composite residuosity (DCR) assumption](decisional-composite-residuosity.md)
 - [Public-key eavesdropping experiment](../../../security-games/generic-security-games/pub-cpa-game.md)
 - [Homomorphic encryption: correctness and compactness](../../homomorphic-encryption/homomorphic-encryption-correctness-and.md)
