@@ -28,10 +28,10 @@ real inverse temperature `β`, the partition function of the total energy is the
 subsystems' partition functions, the Boltzmann probability of a joint state is the product of the
 subsystems' Boltzmann probabilities of its components, and the sum of an observable of one
 subsystem against the joint Boltzmann probabilities is its sum against that subsystem's own
-Boltzmann probabilities. The first two extend `partitionFunction_combinedEnergy` and
-`boltzmannProb_combinedEnergy` from two subsystems to finitely many. The two-level system
-`twoLevelEnergy Δ` has the Boltzmann probabilities `1 / (exp (β * Δ) + 1)` in state `1` and
-`1 - 1 / (exp (β * Δ) + 1)` in state `0`.
+Boltzmann probabilities. For two subsystems, with state types of their own, the first two
+statements are `partitionFunction_combinedEnergy` and `boltzmannProb_combinedEnergy`. The
+two-level system `twoLevelEnergy Δ` has the Boltzmann probabilities `1 / (exp (β * Δ) + 1)` in
+state `1` and `1 - 1 / (exp (β * Δ) + 1)` in state `0`.
 
 Fermions on finitely many one-particle modes `k : K` with energies `ε k`, each mode empty or singly
 occupied, have the configurations `n : K → Fin 2`, with particle number `N n = ∑ k, n k` and energy
