@@ -35,6 +35,10 @@ phenomenon](../seed-mutation-and-the-laurent-phenomenon/README.md).
 - [Cluster variables of type $G_2$](rank-two-seq-one-three-laurent.md)
 - [Eight-periodicity in type $G_2$](rank-two-seq-one-three-periodic.md)
 - [Cluster monomials are the canonical positive basis in finite rank two](cluster-monomials-as-a-positive-basis-in-finite-rank-two.md)
+- [Straightening incompatible products lowers weight in finite rank two](finite-rank-two-weighted-straightening.md)
+- [Cluster monomials form an integral basis in finite rank two](finite-rank-two-integral-cluster-basis.md)
+- [Finite rank-two cluster variables are Laurent-positive in every cluster](finite-rank-two-variable-positivity.md)
+- [Cluster monomials using outside variables avoid the nonnegative quadrant](finite-rank-two-cluster-support-exclusion.md)
 
 ## Related topics
 
