@@ -11,27 +11,37 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# A sharp bound for cyclic stay-or-advance sequences
+
+Reading (not stated by any declaration here): take a doubly stochastic $N\times N$ matrix
+describing how a reporter maps a uniform input phase on a cycle of $N=2n+3$ phases to an
+output phase, with diagonal $s_i$ and one-step entries $a_{i+1}$ (indices mod $N$), labelled
+so that the cycle starts just after a least-used one-step edge. Then $E/N$ is the chance of
+a report other than staying or advancing one step, and $L(t)/N$ is the total variation
+distance between its joint input/output law and that of the reporter that stays with
+chance $1-t$ and advances with chance $t$ at every phase. The sequences attaining the
+bound come from the mixture, with weight $z$, of the identity and the permutation that
+rotates the first $n+2$ phases cyclically and fixes the rest.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Finset Set
 
-/-- **One misrouted ticket can conceal a half-roster error in a cyclic timing audit.**
-A uniform input phase is reported with a uniform output marginal on a cycle of $2n+3$
-phases. A valid nominal reporter either stays or advances one step, with the same
-advance probability $t$ throughout. At phase $i$, the actual stay probability is
-$s_i$ and the one-step probability is $a_{i+1}$, with wraparound $a_N=a_0$. Label the
-cycle starting just after a least-used forward edge. Row and column residuals are
-nonnegative as displayed. $E/N$ is the chance of a report outside the two allowed
-positions. $L(t)/N$ is total variation from the joint input/output law of the nominal
-reporter. Some $t$ gives $L(t)\le(n+2)E$. The factor is sharp at *every* escape rate
-between zero and $1/N$, even for a mixture of identity with just one other permutation:
-rotate the first $n+2$ phases cyclically and fix the rest. The sole off-template arrow
-is the short rotation's wrap. Concentrating nearly all observations on allowed arrows
-need not put the population near any phase-independent timing calibration.
+/-- **A sharp $(n+2)$ bound for cyclic stay-or-advance sequences.**
+For $n\in\mathbb N$ put $N=2n+3$. Let $s,a:\mathbb N\to\mathbb R$ satisfy $a_N=a_0$,
+$a_0\le a_i$ for all $i\le N$, and, for every $i<N$, $s_i\ge0$, $a_{i+1}\ge0$,
+$s_i+a_{i+1}\le1$ and $s_i+a_i\le1$. Put $E=\sum_{i<N}(1-s_i-a_{i+1})$ and
+$L(t)=\sum_{i<N}\bigl(1-\min(s_i,1-t)-\min(a_{i+1},t)\bigr)$. Then $L(t)\le(n+2)E$ for some
+$t\in[0,1]$. The constant is attained: for every $z\in[0,1]$, the sequences with $s_i=1-z$
+for $i\le n+1$, $s_i=1$ otherwise, $a_i=z$ for $1\le i\le n+1$ and $a_i=0$ otherwise satisfy
+these hypotheses, have $E=z$, and $\min_{t\in[0,1]}L(t)=(n+2)z$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent phase and program draws.
-The sharp resolution loss for a stationary timing reporter is proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, gives the finite probability setting of the
+reading in the module docstring; the declaration uses no probability space, and the
+inequality and its sharpness are proved here. -/
 theorem rare_cyclic_misroute (n : ℕ) :
     let h := n+1; let N := 2*h+1
     let ok := fun (s a : ℕ → ℝ) => a N=a 0 ∧ (∀ i≤N,a 0≤a i) ∧
