@@ -114,3 +114,4 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Cochain complexes](cochain-complex.md)
 - [Hochschild chains with nonunital coefficient actions](hochschild-chains-with-nonunital-coefficient-act/README.md)
 - [Comparing nonunital and unital coefficient Hochschild chains](complex-iso-unital.md)
+- [Homomorphisms induced on homology by chain maps are functorial](chain-map-induced-homology-functorial.md)
