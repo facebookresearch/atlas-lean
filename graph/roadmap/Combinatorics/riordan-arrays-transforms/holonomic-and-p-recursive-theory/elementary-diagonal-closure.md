@@ -12,9 +12,22 @@ Let $K$ be a field of characteristic zero, $m\ge 2$ and $F\in K[[x_1,\ldots,x_m]
 
 - [One differential equation per variable](pure-derivative-equations.md)
 - [An elementary diagonal as a formal residue](diagonal-as-formal-residue.md)
+- [Coefficient rule for formal partial derivatives](../../../RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/formal-partial-derivative/coefficient-of-a-first-partial.md) of the original series
+- [Commutation with iterated partial derivatives](../../../RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/pderiv-iterated-pderiv.md)
+- Finite derivative span after the Laurent substitution and rational prefactor (see Expansion)
 - [Differential elimination by dimension counting](differential-elimination.md)
 - [A polynomial telescoper for a holonomic differential ideal](differential-telescoper.md)
 - [A telescoper annihilates the formal residue](formal-residue-of-telescoper.md)
+
+## Expansion
+
+Before applying differential elimination, isolate the following proof obligation. Rename the chosen variables $x,y$ and write $\mathbf z$ for the remaining variables, possibly none. For D-finite $F$, establish that the mixed partial derivatives of
+
+$$
+H=s^{-1}F(s,t/s,\mathbf z)\in K((s))[[t,\mathbf z]],
+$$
+
+including $H$ itself, span a finite-dimensional space over $K(s,t,\mathbf z)$ in the fraction field of this ring. Account for differentiation in $s$, in $t$ and in each remaining variable, and for the factor $s^{-1}$. The residue formula alone does not supply this step.
 
 ## Sources
 
