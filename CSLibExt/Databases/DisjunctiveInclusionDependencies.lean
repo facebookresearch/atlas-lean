@@ -95,17 +95,21 @@ structure DisjunctiveIND (S : RelationalSchema) (X : Type*) where
 namespace DisjunctiveIND
 
 /-- **Satisfaction of a disjunctive inclusion dependency.**
-Let $I$ be a database instance over a set $V$ of values: for each relation name $R$, a set (empty,
-finite or infinite) of rows, each row assigning a value of $V$ to every attribute of $R$. Then
-$I$ satisfies the disjunctive inclusion dependency
+Let $D$ be a disjunctive inclusion dependency
 $\forall \vec{x}\,(A(\vec{x}) \rightarrow \bigvee_{j < m} \exists \vec{y}_j\,
-B_j(\vec{x}_j, \vec{y}_j))$ when for every row $t$ of the relation of the body atom $A$ there are
+B_j(\vec{x}_j, \vec{y}_j))$ over a relational schema: a body atom $A$ and head atoms $B_j$ for
+$j < m$, each a relation name with a variable at each of its attributes, where $\vec{x}$ are the
+variables of $A$, and $\vec{x}_j$ and $\vec{y}_j$ are the variables of $B_j$ that do and do not
+occur in $A$. Let $I$ be a database instance over a set $V$ of values: for each relation name $R$,
+a set (empty, finite or infinite) of rows, each row assigning a value of $V$ to every attribute of
+$R$. Then $I$ satisfies $D$ when for every row $t$ of the relation of the body atom $A$ there are
 an index $j < m$ and a row $s$ of the relation of the head atom $B_j$ matching $t$: whenever the
 variable of $B_j$ at an attribute $p$ is the variable of $A$ at an attribute $q$, the value of $s$
 at $p$ equals the value of $t$ at $q$.
 
 Source: [A. Amarilli, M. Benedikt, P. Bourhis and M. Vanden Boom, *Query Answering with
-Transitive and Linear-Ordered Data* (§2, pp. 2–3)][amarilli2016transitive]. -/
+Transitive and Linear-Ordered Data* (§2, pp. 2–3)][amarilli2016transitive], where a set of facts
+satisfies a sentence in the usual first-order sense. -/
 def HoldsIn (D : DisjunctiveIND S X) (I : S.Instance V) : Prop :=
   ∀ t ∈ I D.body, ∃ j, ∃ s ∈ I (D.head j),
     ∀ (p : S.Attr (D.head j)) (q : S.Attr D.body), D.headVars j p = D.bodyVars q → s p = t q
@@ -118,7 +122,8 @@ $A$ reads as a row of $I$, there are an index $j < m$ and an assignment $\mu : X
 agrees with $\nu$ on the variables of $A$ and under which $B_j$ reads as a row of $I$. This is the
 first-order truth condition of the sentence
 $\forall \vec{x}\,(A(\vec{x}) \rightarrow \bigvee_{j < m} \exists \vec{y}_j\,
-B_j(\vec{x}_j, \vec{y}_j))$ in $I$ with domain $V$.
+B_j(\vec{x}_j, \vec{y}_j))$ in $I$ with domain $V$, where $\vec{x}$ are the variables of $A$, and
+$\vec{x}_j$ and $\vec{y}_j$ are the variables of $B_j$ that do and do not occur in $A$.
 
 Source: derived here; [A. Amarilli, M. Benedikt, P. Bourhis and M. Vanden Boom, *Query Answering
 with Transitive and Linear-Ordered Data* (§2, p. 2)][amarilli2016transitive] reads first-order
