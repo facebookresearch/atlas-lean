@@ -14,7 +14,6 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.Finset.Card
@@ -39,8 +38,9 @@ a solution passes and is short (`check_complete`, `length_encode_certificate_le`
 
 `checkRaw` reads the check on the raw input with the loops over frames of
 `Cslib.Complexity.PolynomialEncoding.FrameLoop`. The numbers of marked ballots and of approvals
-in a column are frame counts compared with binary numbers (`frameLt`, `frameCountEq`): finite-state
-scans write one frame for each mark and for each approval (`rowMarks`, `marks`).
+in a column are frame counts compared with binary numbers (`frameLt`, `frameCountEq`): the frame
+transformer of `Cslib.Complexity.PolynomialEncoding.StreamScan` writes one frame for each frame
+whose last bit is `true`, which is a marked row or an approval (`marks`).
 
 Source: derived here.
 -/
@@ -51,14 +51,14 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-  (scan polyScan polyAppend unframeBits polyBlocks)
+  (blocks blocks_frame polyAppend unframeBits polyBlocks)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The check on decoded instances -/
 
 -- A new ballot, with a mark that says whether it may differ from the voter's old ballot.
-private abbrev Row := Bool × List Bool
+private abbrev Row := List Bool × Bool
 
 -- A candidate with its column: the entries of the new ballots for the candidate.
 private abbrev Entry := ℕ × List Bool
@@ -68,12 +68,12 @@ private abbrev Certificate := List Row × ℕ × List Entry
 
 -- The new ballot of `r` has `c` entries, and `r` is marked or its ballot is the old ballot `v`.
 private def rowOk (c : ℕ) (v : List Bool) (r : Row) : Bool :=
-  decide (r.2.length = c) && (r.1 || decide (v = r.2))
+  decide (r.1.length = c) && (r.2 || decide (v = r.1))
 
 -- The entry `(u, f)`: `f` is the column of `u` in the new ballots of `R`, with at most `A`
 -- approvals, and exactly `A` when `u` is `p`.
 private def entryOk (R : List Row) (A p : ℕ) (e : Entry) : Bool :=
-  (decide (R.length = e.2.length) && (R.zip e.2).all fun q => q.1.2.getD e.1 false == q.2) &&
+  (decide (R.length = e.2.length) && (R.zip e.2).all fun q => q.1.1.getD e.1 false == q.2) &&
     decide (e.2.count true ≤ A) && (!decide (e.1 = p) || decide (e.2.count true = A))
 
 -- The check of a certificate `(R, A, E)` against a decoded instance `(c, V, p, k)`.
@@ -81,7 +81,7 @@ private def check (i : ApprovalBriberyInstance) (T : Certificate) : Bool :=
   i.2.1.all (fun v => decide (v.length = i.1)) && decide (i.2.2.1 < i.1) &&
     (decide (i.2.1 = []) ||
       ((decide (i.2.1.length = T.1.length) && (i.2.1.zip T.1).all fun q => rowOk i.1 q.1 q.2) &&
-        decide ((T.1.map Prod.fst).count true ≤ i.2.2.2) && decide (T.2.2.length = i.1) &&
+        decide ((T.1.map Prod.snd).count true ≤ i.2.2.2) && decide (T.2.2.length = i.1) &&
         (decide (T.2.2 ≠ []) && (T.2.2.zip T.2.2.tail).all fun q => decide (q.1.1 < q.2.1)) &&
         T.2.2.all (fun e => decide (e.1 < i.1)) && T.2.2.all (entryOk T.1 T.2.1 i.2.2.1)))
 
@@ -94,7 +94,7 @@ private theorem forall₂_of_all_zip {α β : Type} {P : α → β → Bool} {l 
 
 -- Every new ballot of passing rows has `c` entries.
 private theorem length_of_rows {V : List (List Bool)} {R : List Row} {c : ℕ}
-    (h : List.Forall₂ (fun v r => rowOk c v r = true) V R) : ∀ r ∈ R, r.2.length = c := by
+    (h : List.Forall₂ (fun v r => rowOk c v r = true) V R) : ∀ r ∈ R, r.1.length = c := by
   induction h with
   | nil => simp
   | cons hvr _ ih =>
@@ -107,8 +107,8 @@ private theorem length_of_rows {V : List (List Bool)} {R : List Row} {c : ℕ}
 -- The voters whose ballot changes are at most the marked ones.
 private theorem countP_ne_le {V : List (List Bool)} {R : List Row} {c : ℕ}
     (h : List.Forall₂ (fun v r => rowOk c v r = true) V R) :
-    (V.zip (R.map Prod.snd)).countP (fun q => decide (q.1 ≠ q.2)) ≤
-      (R.map Prod.fst).count true := by
+    (V.zip (R.map Prod.fst)).countP (fun q => decide (q.1 ≠ q.2)) ≤
+      (R.map Prod.snd).count true := by
   induction h with
   | nil => simp
   | @cons v r V R hvr _ ih =>
@@ -122,8 +122,8 @@ private theorem countP_ne_le {V : List (List Bool)} {R : List Row} {c : ℕ}
 
 -- A column that agrees with the new ballots counts the approvals of its candidate.
 private theorem approvals_eq {R : List Row} {f : List Bool} {u : ℕ}
-    (h : List.Forall₂ (fun r b => (r.2.getD u false == b) = true) R f) :
-    approvals (R.map Prod.snd) u = f.count true := by
+    (h : List.Forall₂ (fun r b => (r.1.getD u false == b) = true) R f) :
+    approvals (R.map Prod.fst) u = f.count true := by
   induction h with
   | nil => rfl
   | @cons r b R f hrb _ ih =>
@@ -133,7 +133,7 @@ private theorem approvals_eq {R : List Row} {f : List Bool} {u : ℕ}
     cases b <;> rfl
 
 private theorem entry_spec {R : List Row} {A p : ℕ} {e : Entry} (h : entryOk R A p e = true) :
-    approvals (R.map Prod.snd) e.1 ≤ A ∧ (e.1 = p → approvals (R.map Prod.snd) e.1 = A) := by
+    approvals (R.map Prod.fst) e.1 ≤ A ∧ (e.1 = p → approvals (R.map Prod.fst) e.1 = A) := by
   simp only [entryOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
     decide_eq_false_iff_not] at h
   obtain ⟨⟨⟨hl, hz⟩, hle⟩, hp⟩ := h
@@ -176,7 +176,7 @@ private theorem check_sound {i : ApprovalBriberyInstance} {T : Certificate}
   rcases hrest with rfl | ⟨⟨⟨⟨⟨⟨hlen, hrows⟩, hcnt⟩, hE⟩, -, hchain⟩, hbelow⟩, hent⟩
   · exact ⟨[], rfl, by simp, by simp, fun x _ => by simp [approvals]⟩
   · have hF := forall₂_of_all_zip hlen hrows
-    refine ⟨R.map Prod.snd, by simp [hlen], fun w hw => ?_, (countP_ne_le hF).trans hcnt,
+    refine ⟨R.map Prod.fst, by simp [hlen], fun w hw => ?_, (countP_ne_le hF).trans hcnt,
       fun x hx => ?_⟩
     · obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hw
       exact length_of_rows hF r hr
@@ -195,17 +195,17 @@ private theorem check_sound {i : ApprovalBriberyInstance} {T : Certificate}
 
 /-! ### Completeness of the check -/
 
-private theorem map_snd_zipWith {α : Type} (g : α → List Bool → Bool) :
+private theorem map_fst_zipWith {α : Type} (g : α → List Bool → Bool) :
     ∀ (V : List α) (W : List (List Bool)), V.length = W.length →
-      (List.zipWith (fun v w => (g v w, w)) V W).map Prod.snd = W
+      (List.zipWith (fun v w => (w, g v w)) V W).map Prod.fst = W
   | [], [], _ => rfl
   | _ :: V, _ :: W, h => by
     simp only [List.zipWith_cons_cons, List.map_cons, List.cons.injEq, true_and]
-    exact map_snd_zipWith g V W (by simpa using h)
+    exact map_fst_zipWith g V W (by simpa using h)
 
 private theorem count_marks_zipWith :
     ∀ (V W : List (List Bool)),
-      ((List.zipWith (fun v w => (decide (v ≠ w), w)) V W).map Prod.fst).count true =
+      ((List.zipWith (fun v w => (w, decide (v ≠ w))) V W).map Prod.snd).count true =
         (V.zip W).countP fun q => decide (q.1 ≠ q.2)
   | [], _ => rfl
   | _ :: _, [] => rfl
@@ -216,7 +216,7 @@ private theorem count_marks_zipWith :
 
 private theorem all_rows_zipWith {c : ℕ} :
     ∀ (V W : List (List Bool)), (∀ w ∈ W, w.length = c) →
-      ((V.zip (List.zipWith (fun v w => (decide (v ≠ w), w)) V W)).all
+      ((V.zip (List.zipWith (fun v w => (w, decide (v ≠ w))) V W)).all
         fun q => rowOk c q.1 q.2) = true
   | [], _, _ => rfl
   | _ :: _, [], _ => rfl
@@ -261,17 +261,17 @@ whose `c` entries have candidates below `c` and columns of one entry per voter. 
 private theorem check_complete {i : ApprovalBriberyInstance} (hw : WellFormed i)
     (hf : ApprovalBriberyFeasible i) :
     ∃ T : Certificate, check i T = true ∧ T.1.length = i.2.1.length ∧
-      (∀ r ∈ T.1, r.2.length = i.1) ∧ T.2.1 ≤ i.2.1.length ∧ T.2.2.length = i.1 ∧
+      (∀ r ∈ T.1, r.1.length = i.1) ∧ T.2.1 ≤ i.2.1.length ∧ T.2.2.length = i.1 ∧
       ∀ e ∈ T.2.2, e.1 < i.1 ∧ e.2.length = i.2.1.length := by
   classical
   obtain ⟨c, V, p, k⟩ := i
   obtain ⟨hV, hp⟩ := hw
   obtain ⟨W, hWlen, hW, hcnt, hwin⟩ := hf
-  let R : List Row := List.zipWith (fun v w => (decide (v ≠ w), w)) V W
+  let R : List Row := List.zipWith (fun v w => (w, decide (v ≠ w))) V W
   let col : ℕ → List Bool := fun u => W.map fun w => w.getD u false
   let E : List Entry := List.ofFn fun u : Fin c => ((u : ℕ), col u)
   have hRlen : R.length = V.length := by simp [R, hWlen]
-  have hRW : R.map Prod.snd = W := map_snd_zipWith _ V W hWlen.symm
+  have hRW : R.map Prod.fst = W := map_fst_zipWith _ V W hWlen.symm
   refine ⟨(R, approvals W p, E), ?_, hRlen, ?_, ?_, by simp [E], ?_⟩
   · simp only [check, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
     refine ⟨⟨List.all_eq_true.2 fun v hv => by simpa using hV v hv, hp⟩, Or.inr ?_⟩
@@ -289,15 +289,15 @@ private theorem check_complete {i : ApprovalBriberyInstance} (hw : WellFormed i)
     · rw [List.all_eq_true]
       intro e he
       obtain ⟨u, rfl⟩ := List.mem_ofFn.1 he
-      have hcol : col u = R.map fun r => r.2.getD u false := by
+      have hcol : col u = R.map fun r => r.1.getD u false := by
         simp only [col, ← hRW, List.map_map, Function.comp_def]
       have hc : (col u).count true = approvals W u := by
         simp only [col, count_true_map, approvals]
       simp only [entryOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
         decide_eq_false_iff_not]
       refine ⟨⟨⟨by simp [col, hRlen, hWlen], ?_⟩, ?_⟩, ?_⟩
-      · rw [hcol, all_zip_map_self R (fun r : Row => r.2.getD (u : ℕ) false)
-          (fun r b => r.2.getD (u : ℕ) false == b)]
+      · rw [hcol, all_zip_map_self R (fun r : Row => r.1.getD (u : ℕ) false)
+          (fun r b => r.1.getD (u : ℕ) false == b)]
         simp
       · rw [hc]
         exact hwin u u.isLt
@@ -306,7 +306,7 @@ private theorem check_complete {i : ApprovalBriberyInstance} (hw : WellFormed i)
         · exact Or.inr (by rw [hu])
         · exact Or.inl hu
   · intro r hr
-    have : r.2 ∈ W := by
+    have : r.1 ∈ W := by
       rw [← hRW]
       exact List.mem_map_of_mem hr
     exact hW _ this
@@ -358,20 +358,26 @@ private theorem isEmpty_decode {α : Type} [BitstringEncoding α] {r : List Bool
     simp only [List.map_cons, List.flatten_cons, hne]
     simp
 
--- One step of the scan `marks` at the position `0`, `1` or `2` inside the frame
--- `delimit [b] = [true, b, false]` of a Boolean `b`: a Boolean `true` writes the frame `[false]`.
-private def marksStep (q : Fin 3) (b : Bool) : Fin 3 × List Bool :=
-  if q = 0 then (1, []) else if q = 1 then (2, if b then [false] else []) else (0, [])
+-- One frame for each frame whose last bit is `true`: StreamScan's frame transformer writes nothing
+-- for the payload and the frame `[false]` after a payload whose last bit is `true`.
+private def marks : List Bool → List Bool :=
+  blocks [] (fun _ => []) (fun o => if o = some true then [false] else [])
 
--- One frame for each Boolean `true` of a raw list of Booleans.
-private def marks : List Bool → List Bool := scan marksStep (fun _ => []) 0
+private theorem marks_frames (ps : List (List Bool)) :
+    marks (ps.map delimit).flatten =
+      (ps.map fun p => if p.getLast? = some true then [false] else []).flatten := by
+  induction ps with
+  | nil => simp [marks]
+  | cons p ps ih =>
+    rw [List.map_cons, List.flatten_cons, marks, blocks_frame, ← marks, ih]
+    simp
 
-private theorem marks_frames (B : List Bool) :
-    marks (B.map fun b => delimit [b]).flatten = List.replicate (B.count true) false := by
+private theorem flatten_marks_count (B : List Bool) :
+    (B.map fun b => if some b = some true then [false] else []).flatten =
+      List.replicate (B.count true) false := by
   induction B with
   | nil => rfl
-  | cons b B ih =>
-    cases b <;> simp_all [marks, scan, marksStep, delimit, List.replicate_succ]
+  | cons b B ih => cases b <;> simp_all [List.replicate_succ]
 
 private theorem encode_replicate_zero (n : ℕ) :
     bitEncode (List.replicate n (0 : ℕ)) = List.replicate n false := by
@@ -382,68 +388,59 @@ private theorem encode_replicate_zero (n : ℕ) :
     rw [ih]
     rfl
 
--- The frames of the marks of a raw list of Booleans count its Booleans `true`.
-private theorem frameLt_marks {y B : List Bool} (h : bitDecode (α := List Bool) y = some B)
-    (j : List Bool) : frameLt j (marks y) = decide (decodeNat j < B.count true) := by
-  have hc : bitDecode (α := List ℕ) (List.replicate (B.count true) false) =
-      some (List.replicate (B.count true) 0) := by
-    rw [← encode_replicate_zero, bitDecode_bitEncode]
-  rw [bools_of_decode h, marks_frames, frameLt_decode hc, List.length_replicate]
+-- The marks of a raw list of Booleans: one frame for each Boolean `true`.
+private theorem marks_bools {y B : List Bool} (h : bitDecode (α := List Bool) y = some B) :
+    marks y = List.replicate (B.count true) false := by
+  rw [bools_of_decode h, ← flatten_marks_count]
+  have e : (B.map fun b => delimit [b]) = (B.map fun b => [b]).map delimit := by
+    rw [List.map_map]
+    rfl
+  rw [e, marks_frames, List.map_map]
+  rfl
 
-private theorem frameCountEq_marks {y B : List Bool} (h : bitDecode (α := List Bool) y = some B)
-    (d : List Bool) : frameCountEq d (marks y) = decide (B.count true = decodeNat d) := by
-  have hc : bitDecode (α := List ℕ) (List.replicate (B.count true) false) =
-      some (List.replicate (B.count true) 0) := by
-    rw [← encode_replicate_zero, bitDecode_bitEncode]
-  rw [bools_of_decode h, marks_frames, frameCountEq_decode hc, List.length_replicate]
-
--- One step of the scan of the payload `delimit [b] ++ ballot` of a raw row: it writes the mark `b`
--- and ignores what follows.
-private def markStep (q : Fin 3) (b : Bool) : Fin 3 × List Bool :=
-  if q = 0 then (1, []) else if q = 1 then (2, [b]) else (2, [])
-
-private theorem scan_markStep_done : ∀ rest, scan markStep (fun _ => []) 2 rest = []
-  | [] => rfl
-  | _ :: rest => by simpa [scan, markStep] using scan_markStep_done rest
-
-private theorem scan_markStep_row {p : List Bool} {r : Row} (h : bitDecode p = some r) :
-    scan markStep (fun _ => []) 0 p = [r.1] := by
-  obtain ⟨b, W⟩ := r
-  obtain ⟨q, rest, rfl, hq, -⟩ := decoded_pair_parts h
-  rw [bool_eq_of_decode hq]
-  simp [delimit, scan, markStep, scan_markStep_done]
-
--- The marks of the rows of a raw certificate, each in a one-bit frame.
-private def rowMarks (y : List Bool) : List Bool := FrameMap.frameMap markStep (fun _ => []) 0 y
-
-private theorem rowMarks_decode {y : List Bool} {R : List Row} (h : bitDecode y = some R) :
-    bitDecode (α := List Bool) (rowMarks y) = some (R.map Prod.fst) := by
+-- The marks of raw rows: one frame for each marked row.
+private theorem marks_rows {y : List Bool} {R : List Row} (h : bitDecode y = some R) :
+    marks y = List.replicate ((R.map Prod.snd).count true) false := by
   obtain ⟨ps, rfl, hps⟩ := list_parts h
-  rw [rowMarks, FrameMap.frameMap_frames]
-  have he : (ps.map fun p => delimit (scan markStep (fun _ => []) 0 p)).flatten =
-      bitEncode (R.map Prod.fst) := by
-    change _ = (((R.map Prod.fst).map bitEncode).map delimit).flatten
-    clear h
-    induction hps with
-    | nil => rfl
-    | cons ha _ ih => simp [scan_markStep_row ha, ih]; rfl
-  rw [he, bitDecode_bitEncode]
+  rw [marks_frames, ← flatten_marks_count]
+  clear h
+  induction hps with
+  | nil => rfl
+  | @cons p r ps R hp _ ih =>
+    obtain ⟨W, b⟩ := r
+    obtain ⟨q, t, rfl, -, ht⟩ := decoded_pair_parts hp
+    rw [bool_eq_of_decode ht]
+    simp only [List.map_cons, List.flatten_cons, ih, List.getLast?_append, List.getLast?_singleton,
+      Option.some_or]
+
+-- Frames counted against a binary number.
+private theorem frameLt_replicate (n : ℕ) (j : List Bool) :
+    frameLt j (List.replicate n false) = decide (decodeNat j < n) := by
+  have hc : bitDecode (α := List ℕ) (List.replicate n false) = some (List.replicate n 0) := by
+    rw [← encode_replicate_zero, bitDecode_bitEncode]
+  rw [frameLt_decode hc, List.length_replicate]
+
+private theorem frameCountEq_replicate (n : ℕ) (d : List Bool) :
+    frameCountEq d (List.replicate n false) = decide (n = decodeNat d) := by
+  have hc : bitDecode (α := List ℕ) (List.replicate n false) = some (List.replicate n 0) := by
+    rw [← encode_replicate_zero, bitDecode_bitEncode]
+  rw [frameCountEq_decode hc, List.length_replicate]
 
 /-! ### The check on raw bit strings -/
 
 -- Two one-bit frames with the same bit, read on `δ(c) δ(a) b`.
 private def bitEqRaw (_ a b : List Bool) : Bool := a.headD false == b.headD false
 
--- A raw row `r = δ([b]) ++ ballot` against the raw old ballot `v`, read on `δ(C) δ(v) r`: its
+-- A raw row `r = δ(ballot) ++ [b]` against the raw old ballot `v`, read on `δ(C) δ(v) r`: its
 -- ballot has `C` entries, and it is marked or its ballot is `v`.
 private def rowRaw (C v r : List Bool) : Bool :=
-  frameCountEq C (afterFrame r) &&
-    ((firstFrame r).headD false || all2 bitEqRaw [] v (afterFrame r))
+  frameCountEq C (firstFrame r) &&
+    ((afterFrame r).headD false || all2 bitEqRaw [] v (firstFrame r))
 
 -- The entry for the candidate `U` of the ballot of a raw row `r` against the bit `f` of a column,
 -- read on `δ(U) δ(r) f`.
 private def colRaw (U r f : List Bool) : Bool :=
-  (frameAt U (afterFrame r)).headD false == f.headD false
+  (frameAt U (firstFrame r)).headD false == f.headD false
 
 -- Two raw natural numbers with the same value.
 private def natEqB (a b : List Bool) : Bool := decide (decodeNat a = decodeNat b)
@@ -473,7 +470,7 @@ private def checkRaw (x w : List Bool) : Bool :=
     decide (decodeNat (firstFrame (afterFrame (afterFrame x))) < decodeNat (firstFrame x)) &&
     ((firstFrame (afterFrame x)).isEmpty ||
       (all2 rowRaw (firstFrame x) (firstFrame (afterFrame x)) (firstFrame w) &&
-        !frameLt (afterFrame (afterFrame (afterFrame x))) (marks (rowMarks (firstFrame w))) &&
+        !frameLt (afterFrame (afterFrame (afterFrame x))) (marks (firstFrame w)) &&
         frameCountEq (firstFrame x) (afterFrame (afterFrame w)) &&
         all2 chainRaw [] (afterFrame (afterFrame w))
           (afterFrame (afterFrame (afterFrame w)) ++ [false]) &&
@@ -518,8 +515,8 @@ private theorem frameAt_bit {y W : List Bool} (h : bitDecode (α := List Bool) y
 private theorem rowRaw_eq {C v r : List Bool} {c : ℕ} {a : List Bool} {row : Row}
     (ec : decodeNat C = c) (hv : bitDecode v = some a) (hr : bitDecode r = some row) :
     rowRaw C v r = rowOk c a row := by
-  obtain ⟨b, W⟩ := row
-  obtain ⟨hb, hW⟩ := decode_pair_fields hr
+  obtain ⟨W, b⟩ := row
+  obtain ⟨hW, hb⟩ := decode_pair_fields hr
   rw [rowRaw, rowOk, frameCountEq_decode hW, ec, bool_eq_of_decode hb, List.headD_cons,
     all2_decode hv hW (Q := fun x y => x == y) fun x y a' b' hx hy => by
       rw [bitEqRaw, bool_eq_of_decode hx, bool_eq_of_decode hy]; rfl,
@@ -527,9 +524,9 @@ private theorem rowRaw_eq {C v r : List Bool} {c : ℕ} {a : List Bool} {row : R
 
 private theorem colRaw_eq {U r f : List Bool} {row : Row} {bit : Bool}
     (hr : bitDecode r = some row) (hf : bitDecode f = some bit) :
-    colRaw U r f = (row.2.getD (decodeNat U) false == bit) := by
-  obtain ⟨b, W⟩ := row
-  rw [colRaw, frameAt_bit (decode_pair_fields hr).2, bool_eq_of_decode hf, List.headD_cons]
+    colRaw U r f = (row.1.getD (decodeNat U) false == bit) := by
+  obtain ⟨W, b⟩ := row
+  rw [colRaw, frameAt_bit (decode_pair_fields hr).1, bool_eq_of_decode hf, List.headD_cons]
 
 private theorem entryRaw_eq {Rr Ar P e : List Bool} {R : List Row} {A p : ℕ} {en : Entry}
     (hR : bitDecode Rr = some R) (eA : decodeNat Ar = A) (ep : decodeNat P = p)
@@ -539,9 +536,9 @@ private theorem entryRaw_eq {Rr Ar P e : List Bool} {R : List Row} {A p : ℕ} {
   obtain ⟨hu, hf⟩ := decode_pair_fields he
   have eu : decodeNat (firstFrame e) = u := Option.some.inj hu
   simp only [entryRaw, firstFrame_delimit, afterFrame_delimit]
-  rw [all2_decode hR hf (Q := fun r b => r.2.getD u false == b) fun r b row bit hr hb => by
+  rw [all2_decode hR hf (Q := fun r b => r.1.getD u false == b) fun r b row bit hr hb => by
       rw [colRaw_eq hr hb, eu],
-    frameLt_marks hf, frameCountEq_marks hf, eA, not_decide_lt, entryOk]
+    marks_bools hf, frameLt_replicate, frameCountEq_replicate, eA, not_decide_lt, entryOk]
   simp only [natEqB, eu, ep]
 
 private theorem zip_append_nil (g : List Bool × List Bool → Bool) (hg : ∀ p, g (p, []) = true) :
@@ -608,9 +605,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : ApprovalBriberyInstance} {T :
   have h₂ : all2 rowRaw (firstFrame x) (firstFrame (afterFrame x)) (firstFrame w) =
       (decide (V.length = R.length) && (V.zip R).all fun q => rowOk c q.1 q.2) :=
     all2_decode hV hR fun v r a b hv hr => rowRaw_eq ec hv hr
-  have h₃ : (!frameLt (afterFrame (afterFrame (afterFrame x))) (marks (rowMarks (firstFrame w)))) =
-      decide ((R.map Prod.fst).count true ≤ k) := by
-    rw [frameLt_marks (rowMarks_decode hR), ek, not_decide_lt]
+  have h₃ : (!frameLt (afterFrame (afterFrame (afterFrame x))) (marks (firstFrame w))) =
+      decide ((R.map Prod.snd).count true ≤ k) := by
+    rw [marks_rows hR, frameLt_replicate, ek, not_decide_lt]
   have h₄ : frameCountEq (firstFrame x) (afterFrame (afterFrame w)) = decide (E.length = c) := by
     rw [frameCountEq_decode hE, ec]
   have h₅ : allF belowRaw (firstFrame x) (afterFrame (afterFrame w)) =
@@ -643,8 +640,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
-  have hMarks : IsPolyTime marks := polyScan _ _ _
-  have hRowMarks : IsPolyTime rowMarks := FrameMap.polyFrameMap _ _ _
+  have hMarks : IsPolyTime marks := polyBlocks _ _ _
   -- On `δ(c) δ(a) b`: two one-bit frames with the same bit.
   have hBitEq : IsPolyTime fun s => bitEqRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
@@ -652,13 +648,13 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   -- On `δ(C) δ(v) r`: a row.
   have hRow : IsPolyTime fun s => rowRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
-    combine Bool.and (polyFrameCountEq hF ((hA.comp hA).comp hA))
-      (combine Bool.or (polyHead ((hA.comp hA).comp hF))
-        (polyAll2 hBitEq (polyConst []) (hA.comp hF) ((hA.comp hA).comp hA)))
+    combine Bool.and (polyFrameCountEq hF ((hA.comp hA).comp hF))
+      (combine Bool.or (polyHead ((hA.comp hA).comp hA))
+        (polyAll2 hBitEq (polyConst []) (hA.comp hF) ((hA.comp hA).comp hF)))
   -- On `δ(U) δ(r) f`: an entry of a column.
   have hCol : IsPolyTime fun s => colRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
-    combine (· == ·) (polyHead (polyFrameAt hF ((hA.comp hF).comp hA))) (polyHead (hA.comp hA))
+    combine (· == ·) (polyHead (polyFrameAt hF ((hA.comp hF).comp hF))) (polyHead (hA.comp hA))
   -- On `δ(ctx) e`: an entry.
   have hEntry : IsPolyTime fun s => entryRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and (combine Bool.and (polyAll2 hCol (hA.comp hF) (hF.comp hF) (hA.comp hA))
@@ -684,7 +680,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (combine Bool.or (hV.comp polyIsEmpty)
       (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
         (polyAll2 hRow hC hV hR)
-        (polyNotB (polyFrameLt hK ((hR.comp hRowMarks).comp hMarks))))
+        (polyNotB (polyFrameLt hK (hR.comp hMarks))))
         (polyFrameCountEq hC hE))
         (polyAll2 hChain (polyConst []) hE (polyAppend (hE.comp hA) (polyConst [false]))))
         (polyAllF hBelow hC hE))
@@ -704,8 +700,8 @@ private theorem polyVerify : IsPolyTime verify := by
       (polyDecodable_list (polyDecodable_list polyDecodable_bool))
       (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
   have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_bool
-      (polyDecodable_list polyDecodable_bool)))
+    polyDecodable_prod (polyDecodable_list (polyDecodable_prod
+      (polyDecodable_list polyDecodable_bool) polyDecodable_bool))
       (polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_prod
         polyDecodable_nat (polyDecodable_list polyDecodable_bool))))
   have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
@@ -731,14 +727,14 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : Li
 
 /-- **The certificate is short.** On an encoding `x` of an instance with voters, a certificate
 with one row for each voter, each with `c` entries, at most as many approvals as voters, and `c`
-entries with candidates below `c` and one column entry per voter is at most `30 (|x| + 1)²` bits
+entries with candidates below `c` and one column entry per voter is at most `40 (|x| + 1)²` bits
 long. -/
 private theorem length_encode_certificate_le {x : List Bool} {c p k : ℕ} {V : List (List Bool)}
     (hx : bitDecode x = some (c, V, p, k)) (hne : V ≠ []) (hV : ∀ v ∈ V, v.length = c)
-    {T : Certificate} (hR : T.1.length = V.length) (hRw : ∀ r ∈ T.1, r.2.length = c)
+    {T : Certificate} (hR : T.1.length = V.length) (hRw : ∀ r ∈ T.1, r.1.length = c)
     (hA : T.2.1 ≤ V.length) (hE : T.2.2.length = c)
     (hEe : ∀ e ∈ T.2.2, e.1 < c ∧ e.2.length = V.length) :
-    (bitEncode T).length ≤ 30 * (x.length + 1) ^ 2 := by
+    (bitEncode T).length ≤ 40 * (x.length + 1) ^ 2 := by
   obtain ⟨R, A, E⟩ := T
   dsimp only at hR hRw hA hE hEe
   have hn : V.length ≤ x.length :=
@@ -756,11 +752,11 @@ private theorem length_encode_certificate_le {x : List Bool} {c p k : ℕ} {V : 
     have h₂ := length_frames x
     have h₃ := length_frames (afterFrame x)
     omega
-  have hrow : ∀ r ∈ R, (bitEncode r).length ≤ 3 * c + 3 := by
+  have hrow : ∀ r ∈ R, (bitEncode r).length ≤ 6 * c + 2 := by
     intro r hr
     change (delimit (bitEncode r.1) ++ bitEncode r.2).length ≤ _
     simp only [List.length_append, length_delimit, length_bitEncode_bits, hRw r hr]
-    change 2 * 1 + 1 + 3 * c ≤ _
+    change 2 * (3 * c) + 1 + 1 ≤ _
     omega
   have hent : ∀ e ∈ E, (bitEncode e).length ≤ 2 * x.length + 1 + 3 * V.length := by
     intro e he
@@ -777,7 +773,7 @@ private theorem length_encode_certificate_le {x : List Bool} {c p k : ℕ} {V : 
   rw [hE] at hEl
   change (delimit (bitEncode R) ++ (delimit (bitEncode A) ++ bitEncode E)).length ≤ _
   simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  have h₁ : V.length * (2 * (3 * c + 3) + 1) ≤ x.length * (6 * x.length + 7) :=
+  have h₁ : V.length * (2 * (6 * c + 2) + 1) ≤ x.length * (12 * x.length + 5) :=
     Nat.mul_le_mul hn (by omega)
   have h₂ : c * (2 * (2 * x.length + 1 + 3 * V.length) + 1) ≤ x.length * (10 * x.length + 3) :=
     Nat.mul_le_mul hc (by omega)
@@ -788,7 +784,7 @@ checkable in polynomial time. -/
 public theorem approvalBribery_mem_NP :
     approvalBriberyDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 30 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  refine ⟨Polynomial.C 40 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := ApprovalBriberyInstance) x with
   | none =>
     simp [approvalBriberyDec, hx, verify]
