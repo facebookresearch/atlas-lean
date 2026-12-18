@@ -24,7 +24,9 @@ the diagonal of `N` and `⊙` (`Matrix.hadamard`) is the elementwise product. Th
 `η` has mean vector `1ᵀ N` (`longMean`) and variance vector `1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ`
 (`longVar`). The definitions `longevity`, `fundamentalMatrix` and `longMean` are defined in
 `Domains.Biology.Ecology.FundamentalMatrixMomentsLongMeanLongevityMean`, and the theorem
-`longMean_longevity_mean` is proved there; `pathWeight` is defined in
+`longMean_longevity_mean` is proved there; `longVar` is defined in
+`Domains.Biology.Ecology.FundamentalMatrixMomentsLongVarLongevityVariance`, and the theorem
+`longVar_longevity_variance` is proved there; `pathWeight` is defined in
 `Domains.Biology.Ecology.LifeCyclePathWeight`. The Neumann series `N = ∑ t, U ^ t` is
 `Matrix.hasSum_pow_of_spectralRadius_lt_one`, the invertibility of `1 - U` is
 `Matrix.isUnit_one_sub_of_spectralRadius_lt_one`, and that `(1 - U)⁻¹` is entrywise
@@ -50,6 +52,7 @@ public import MathlibExt.Analysis.SpectralRadiusSummableReal
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Domains.Biology.Ecology.LifeCyclePathWeight
 public import Domains.Biology.Ecology.FundamentalMatrixMomentsLongMeanLongevityMean
+public import Domains.Biology.Ecology.FundamentalMatrixMomentsLongVarLongevityVariance
 
 @[expose] public section
 
@@ -70,15 +73,6 @@ noncomputable def occVarMatrix {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ) : Matrix S S ℝ :=
   let N := fundamentalMatrix U
   (((2 : ℝ) • Matrix.diagonal (Matrix.diag N) - 1) * N) - Matrix.hadamard N N
-
-/-- **Longevity variance vector** `V(ηᵀ) = 1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ` (Jenouvrier et al.
-2018, Eq. (7)): the row vector `1ᵀ N (2N - I)` minus the pointwise square of the mean
-longevity vector. -/
-noncomputable def longVar {S : Type*} [Fintype S] [DecidableEq S]
-    (U : Matrix S S ℝ) : S → ℝ :=
-  let N := fundamentalMatrix U
-  fun j => Matrix.vecMul (fun _ => 1) (N * (((2 : ℝ) • N) - 1)) j -
-    longMean U j * longMean U j
 
 /-- **Occupancy times from the fundamental matrix.** Let `U` be the transient matrix of a life
 cycle with finitely many living stages `S`: entries nonnegative with column sums at most `1` (the
@@ -118,24 +112,5 @@ public theorem_wanted occVarMatrix_occupancy_variance {S : Type*} [Fintype S] [D
     (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) :
     ∀ i j, (∑' l : List S, pathWeight U j l * (occCount j l i : ℝ) ^ 2) -
         (∑' l : List S, pathWeight U j l * (occCount j l i : ℝ)) ^ 2 = occVarMatrix U i j
-
-/-- **Variance of longevity.** Let `U` be the transient matrix of a life cycle with finitely many
-living stages `S`: entries nonnegative with column sums at most `1` (the death probabilities
-`1 - ∑ i, U i j` are nonnegative) and spectral radius below `1`, and weigh each path `l` from stage
-`j` by `pathWeight U j l`. Then the variance of the longevity of an individual starting in stage `j`
-is the entry `j` of `V(ηᵀ) = 1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ`.
-
-Source: S. Jenouvrier, L. M. Aubry, C. Barbraud, H. Weimerskirch and H. Caswell,
-"Interacting effects of unobserved heterogeneity and individual stochasticity in the life
-history of the southern fulmar", Journal of Animal Ecology (2018), Section 3.4.1,
-"Longevity and stage occupancy", Eq. (7), doi:10.1111/1365-2656.12752, crediting H. Caswell
-(2009). -/
-public theorem_wanted longVar_longevity_variance {S : Type*} [Fintype S] [DecidableEq S]
-    (U : Matrix S S ℝ)
-    (hU0 : ∀ i j, 0 ≤ U i j)
-    (hUsub : ∀ j, ∑ i, U i j ≤ 1)
-    (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) :
-    ∀ j, (∑' l : List S, pathWeight U j l * (longevity l : ℝ) ^ 2) -
-        (∑' l : List S, pathWeight U j l * (longevity l : ℝ)) ^ 2 = longVar U j
 
 end WantedExt.Biology.Ecology.FundamentalMatrixMomentsWanted
