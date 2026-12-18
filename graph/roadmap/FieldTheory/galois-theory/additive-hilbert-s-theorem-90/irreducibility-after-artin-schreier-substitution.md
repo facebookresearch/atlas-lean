@@ -12,6 +12,7 @@ Here $nb$ is the sum of $n$ copies of $b$ in $\mathbb F_q$, and the trace takes 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [The Artin–Schreier map](artin-schreier-map.md)
+- [Trace of an element of a commutative algebra](../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
 
 ## Proof depends on
 
@@ -24,7 +25,6 @@ Formalize Reis, §2.1, Lemma 2.10, p. 1090. The trace inputs are transitivity to
 
 ## Related results
 
-- [Trace of an element of a commutative algebra](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
 - [Composition of traces in a tower of finite free commutative algebras](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-in-a-tower.md), for passing from the root field to the prime field.
 - [Trace from the roots of the minimal polynomial](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-from-minimal-polynomial.md), for the coefficient of $X^{n-1}$.
 - [Counting irreducible polynomials fixed by translations](https://github.com/facebookresearch/atlas-lean/blob/90be4b5d88069436b2571ab802230baa101a7816/graph/roadmap/RingTheory/invariant-theory/translation-invariant-polynomials-over-finite-fi/count-of-fixed-irreducibles.md), where the substitution with $b=0$ enters the count.
