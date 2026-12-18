@@ -123,6 +123,7 @@ theorem projection_complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
       QuotientModel.projection F p 1 := by
   simp only [complexMap, QuotientModel.projection, Nat.cast_one, cokernel.map,
     cokernel.π_desc, Category.id_comp]
+  simp only [Nat.cast_one]
 
 /-- The same cochain projection square holds at every degree. -/
 @[reassoc]
