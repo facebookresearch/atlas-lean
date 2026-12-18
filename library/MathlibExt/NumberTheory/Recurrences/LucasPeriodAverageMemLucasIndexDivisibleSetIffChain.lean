@@ -129,8 +129,8 @@ private theorem pow_sub_smul_one_dvd {ℓ s : ℕ} (hs : 1 ≤ s) (A : Matrix (F
   rw [pow_succ, Nat.cast_mul]
   exact mul_dvd_mul (hAY i t) (hGℓ t j)
 
--- If `ℓ ^ s ∣ U_r` with `s ≥ 1`, then `ℓ ^ (s + 1) ∣ U_{rℓ}`: modulo `ℓ ^ s` the matrix `M ^ r`
--- is the scalar `U_{r+1}`.
+-- If `ℓ ^ s ∣ U_r` with `s ≥ 1`, then `ℓ ^ (s + 1) ∣ U_{rℓ}`: modulo `ℓ ^ s` the `r`-th power of
+-- the companion matrix is the scalar `U_{r+1}`.
 private theorem lift (params : LucasSequenceParams) {ℓ s r : ℕ} (hs : 1 ≤ s)
     (h : ((ℓ ^ s : ℕ) : ℤ) ∣ lucasU params r) :
     ((ℓ ^ (s + 1) : ℕ) : ℤ) ∣ lucasU params (r * ℓ) := by
@@ -252,9 +252,6 @@ private theorem exists_index (params : LucasSequenceParams) {q : ℕ} (hq : q.Pr
 
 /-! ### Multiplying by a prime and dividing by one -/
 
-private theorem one_mem (params : LucasSequenceParams) : 1 ∈ lucasIndexDivisibleSet params :=
-  ⟨one_pos, by simpa using isCoprime_one_left, by simp [lucasU_one]⟩
-
 -- Smyth's Theorem 1 (a), one direction: if `m` lies in the set and a prime `p` divides `D U_m`,
 -- then `m p` lies in the set.
 private theorem mul_mem_of_dvd (params : LucasSequenceParams) (hcop : IsCoprime params.p params.q)
@@ -343,6 +340,10 @@ private theorem dvd_of_mul_mem (params : LucasSequenceParams) {m p : ℕ}
 
 /-! ### Residues modulo `12` -/
 
+-- The residues of `P`, `Q` and `U_1, …, U_12` modulo `12` decide whether `6` and `12` are basic
+-- elements, as the private `residues` of `LucasPeriodAverageMemLucasPeriodSetOfTwoThreeSmooth.lean`
+-- decide its cases.
+
 -- The Lucas sequence over a commutative ring, as the pairs `(U_k, U_{k+1})`.
 private def lucPair {R : Type*} [CommRing R] (a b : R) : ℕ → R × R
   | 0 => (0, 1)
@@ -362,6 +363,7 @@ private theorem lucPair_eq {R : Type*} [CommRing R] (params : LucasSequenceParam
     push_cast
     ring
 
+-- Congruences modulo `6` read off the residue modulo `12`.
 private theorem modEq_six_iff (z : ℤ) (c : ℕ) (hc : c < 6) :
     z ≡ c [ZMOD 6] ↔ (z : ZMod 12).val % 6 = c := by
   have hv : (((z : ZMod 12).val : ℕ) : ℤ) = z % 12 := ZMod.val_intCast z
@@ -369,6 +371,7 @@ private theorem modEq_six_iff (z : ℤ) (c : ℕ) (hc : c < 6) :
   unfold Int.ModEq
   omega
 
+-- Membership of a divisor `d` of `12` read off the residues modulo `12`.
 private theorem mem_iff_val (params : LucasSequenceParams) {d : ℕ} (hd : d ∣ 12) (hd0 : 0 < d) :
     d ∈ lucasIndexDivisibleSet params ↔
       Nat.Coprime d (params.q : ZMod 12).val ∧
@@ -390,17 +393,16 @@ private theorem mem_iff_val (params : LucasSequenceParams) {d : ℕ} (hd : d ∣
   rw [lucPair_eq, ← hcop, ← hdvd]
   exact ⟨fun h => h.2, fun h => ⟨hd0, h⟩⟩
 
-set_option maxRecDepth 4000 in
+-- The four facts about residues modulo `12` behind `six_mem`, `twelve_mem`, `basic_six` and
+-- `basic_twelve`, checked over all `144` pairs of residues.
 private theorem decide_six : ∀ a b : ZMod 12, a.val % 6 = 3 → (b.val % 6 = 1 ∨ b.val % 6 = 5) →
     Nat.Coprime 6 b.val ∧ 6 ∣ (lucPair a b 6).1.val := by
   decide
 
-set_option maxRecDepth 4000 in
 private theorem decide_twelve : ∀ a b : ZMod 12, (a.val % 6 = 1 ∨ a.val % 6 = 5) →
     b.val % 6 = 5 → Nat.Coprime 12 b.val ∧ 12 ∣ (lucPair a b 12).1.val := by
   decide
 
-set_option maxRecDepth 4000 in
 private theorem decide_basic_six : ∀ a b : ZMod 12,
     (Nat.Coprime 6 b.val ∧ 6 ∣ (lucPair a b 6).1.val) →
     ¬ (Nat.Coprime 2 b.val ∧ 2 ∣ (lucPair a b 2).1.val) →
@@ -408,7 +410,6 @@ private theorem decide_basic_six : ∀ a b : ZMod 12,
     a.val % 6 = 3 ∧ (b.val % 6 = 1 ∨ b.val % 6 = 5) := by
   decide
 
-set_option maxRecDepth 4000 in
 private theorem decide_basic_twelve : ∀ a b : ZMod 12,
     (Nat.Coprime 12 b.val ∧ 12 ∣ (lucPair a b 12).1.val) →
     ¬ (Nat.Coprime 4 b.val ∧ 4 ∣ (lucPair a b 4).1.val) →
@@ -700,7 +701,7 @@ public theorem mem_lucasIndexDivisibleSet_iff_chain_of_isCoprime (params : Lucas
   intro Q₀ Chain
   have hbase : ∀ q₀, Q₀ q₀ → q₀ ∈ lucasIndexDivisibleSet params := by
     rintro q₀ (rfl | ⟨hP, hQ, rfl⟩ | ⟨hP, hQ, rfl⟩)
-    · exact one_mem params
+    · exact ⟨one_pos, by simpa using isCoprime_one_left, by simp [lucasU_one]⟩
     · exact six_mem params hP hQ
     · exact twelve_mem params hP hQ
   have hprefix : ∀ q₀ qs, Q₀ q₀ → Chain q₀ qs → ∀ i ≤ qs.length,
@@ -749,7 +750,8 @@ public theorem mem_lucasIndexDivisibleSet_iff_chain_of_isCoprime (params : Lucas
   · rintro ⟨q₀, qs, hq₀, hch, rfl⟩
     simpa using hprefix q₀ qs hq₀ hch qs.length le_rfl
   · intro hD n
-    refine ⟨fun hn => ?_, fun h => h ▸ one_mem params⟩
+    refine ⟨fun hn => ?_, fun h => h ▸ ⟨one_pos, by simpa using isCoprime_one_left,
+      by simp [lucasU_one]⟩⟩
     obtain ⟨q₀, qs, hq₀, hch, rfl⟩ := hfwd n hn
     obtain ⟨u, hu⟩ := even_q_of_discr_eq_one params hD
     have hq₀1 : q₀ = 1 := by
