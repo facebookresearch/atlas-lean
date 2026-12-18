@@ -26,3 +26,5 @@
 - [Monomial Vector](monomial-vector.md)
 
 - [Uniform Moment Matrix](uniform-moment-matrix.md)
+- [Gram projection preserves a polynomial modulo the equality constraints](sos-gram-projection-mod-equalities.md)
+- [A trace bound for Gram matrices supported on the moment-matrix image](sos-gram-trace-bound.md)
