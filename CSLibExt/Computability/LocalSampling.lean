@@ -30,16 +30,17 @@ within `t N` primitive steps, with random access to the seed, and a distribution
 ## Implementation notes
 
 * Each primitive step reads at most one seed address, and it depends on the seed only through
-  the address it reads (`length_le_of_run_eq_some`, `run_oracle_congr`). This gives the read
-  bound and the locality of the read transcript for every machine.
+  the address it reads (`step_oracle_congr`). By induction on the fuel, this gives the read bound
+  and the locality of the read transcript for every machine (`length_le_of_run_eq_some`,
+  `run_oracle_congr`).
 * The identity sampler is a two-stack machine whose input stack is also its address stack. It
   pops the self-delimiting block that encodes `N`, which leaves the binary encoding of `i` on
   that stack, reads the seed bit at address `i` and pushes it to the output stack. On input
   `(N, i)` it halts after `4 * N.size + 7` primitive steps, within the bound `7 * (N.size + 1)`
   (`exists_eval_identity`).
-* `LocalSamplingTheory` and `locallySamplableDistributions` keep their names, statements and
-  docstrings, so that their pages keep their links; the two predicate fields of the record carry
-  no docstrings.
+* `LocalSamplingTheory` and `locallySamplableDistributions` keep the names, statements and
+  docstrings under which their pages are linked; the two predicate fields of the record carry no
+  docstrings.
 -/
 
 @[expose] public section
@@ -233,7 +234,7 @@ private theorem eval_identity (N : ℕ) (r : Fin N → Bool) (i : Fin N) :
     eval identityMachine N r N i.val (7 * (N.size + 1)) = some (r i, [i.val]) := by
   set stk : (k : Fin 2) → List Bool := (Turing.initList identityMachine.tm
     ((MetaMathlibExt.BitstringEncoding.bitEncode (N, i.val)).map
-      identityMachine.inputAlphabet.symm)).stk with hstk
+      identityMachine.inputAlphabet.symm)).stk
   have h0 : stk 0 = MetaMathlibExt.BitstringEncoding.delimit (Computability.encodeNat N) ++
       Computability.encodeNat i.val := by
     change List.map (⇑(Equiv.refl Bool).symm)
