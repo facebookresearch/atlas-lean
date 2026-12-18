@@ -20,10 +20,11 @@ Here $JJ'$ denotes the ideal product. Neither module is assumed finitely generat
 
 - In the module formulation of [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md), each functional has image an $R$-submodule of $R$, hence an [Ideal of a ring](../ideal.md); the trace is the sum of these images, not the trace of an endomorphism.
 - [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md) identifies functionals on $M\otimes_R N$ with $R$-bilinear maps from $M\times N$ to $R$.
-- A projective $M$ is a direct summand up to isomorphism of a [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md) over $R$, with no finiteness restriction on its basis (§3, v2, p. 6).
+- [Projectivity via a section of the canonical free cover](../../../Algebra/modules/finite-presentations-of-modules/projective-modules-and-the-canonical-free-cover.md), for the hypothesis that $M$ is projective.
 
 ## Proof depends on
 
+- A projective $M$ is a direct summand up to isomorphism of a [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md) over $R$, with no finiteness restriction on its basis (§3, v2, p. 6).
 - Theorem 3.1 (v2, p. 6) identifies $J$ with the ideal of the coordinates of elements of $M$ in a free module containing it as a direct summand, and gives $JM=M$.
 - Theorem 3.4 (v2, p. 7) gives $\operatorname{tr}_S(M\otimes_R S)=JS$ for a ring map $R\to S$; with $S=R_{\mathfrak p}$ this applies to [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md) with $R\setminus\mathfrak p$ inverted.
 - Corollary 3.5 (v2, pp. 7–8) deduces that $J$ is pure using [Kaplansky's theorem on projective modules over local rings](../../modules/kaplansky-projective-local-free.md) and the prime-local criterion for purity.
