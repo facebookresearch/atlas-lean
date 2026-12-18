@@ -12,6 +12,7 @@ For the fixed-end FPUT chain with $N\ge1$ and either $\beta>0$ or $\alpha=\beta=
 
 ## Proof depends on
 
+- [Composition of flow maps](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
 - [Finite invariant measure for the time-one map](time-one-measure-on-energy-regions.md)
 - [Poincaré recurrence theorem](../../../../Dynamics/ergodic-theory/ae-frequently-mem-of-mem.md)
 - [Conservativity of a map preserving finite measure](finite-measure-implies-conservativity.md)

@@ -16,6 +16,7 @@ over positive integers. The distance is in both positions and momenta. No bound 
 
 ## Proof depends on
 
+- [Composition of flow maps](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
 - [Energy sublevel of the fixed-end FPUT chain](fixed-end-energy-region.md)
 - [Invariance of FPUT energy sublevels in both time directions](invariance-of-fput-energy-regions.md)
 - [Phase volume under the FPUT time maps](phase-volume-of-the-fput-chain.md)
