@@ -19,6 +19,7 @@ then $u=0$ almost everywhere. The integrals here are with respect to Lebesgue me
 - [Cauchy–Schwarz inequality in an inner product space](../../inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../harmonic-analysis/fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md)
+- [Fourier transform of a Gaussian-weighted function with vanishing moments](gaussian-weighted-fourier-transform-with-vanishing-moments.md)
 
 ## Expansion
 
