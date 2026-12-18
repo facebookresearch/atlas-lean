@@ -1,4 +1,4 @@
-# Semidefinite Rounding for MAX-2SAT and MAX-DICUT (part 2 of 2)
+# Part 2 of 2
 
 - [Relaxation Values](relaxation-values-2.md)
 - [Relaxation Value](relaxation-value-2.md)

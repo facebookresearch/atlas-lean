@@ -1,9 +1,9 @@
-# Semidefinite Rounding for MAX-2SAT and MAX-DICUT
+# Semidefinite rounding for two-variable CSPs
 
 ## [Part 1 of 2](part-01/README.md)
 
 - [The method of conditional expectations on finite product spaces](part-01/method-of-conditional-expectations.md)
-- [The semidefinite relaxation of MAX-DICUT and the constant beta](part-01/max-dicut-semidefinite-relaxation.md)
+- [The objective of the MAX-DICUT semidefinite relaxation](part-01/max-dicut-semidefinite-relaxation.md)
 - [The semidefinite relaxation of MAX-2SAT](part-01/max-two-sat-semidefinite-relaxation.md)
 - [A deterministic 1/2-approximation for weighted MAX-CUT](part-01/derandomized-max-cut-half.md)
 - [Goemans-Williamson rounding for MAX-2SAT](part-01/goemans-williamson-max-two-sat.md)
