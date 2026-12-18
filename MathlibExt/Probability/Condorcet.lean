@@ -666,6 +666,23 @@ private lemma measSet_filter_eq {Ω : Type*} [MeasurableSpace Ω]
     rw [hempty]
     exact MeasurableSet.empty
 
+/-- For a decidable predicate `Q` on natural numbers, the event that the number of indices
+`i < n` with `X i ω = true` satisfies `Q` is the union, over the subsets `t` of `range n`
+whose cardinality satisfies `Q`, of the events that the set of such indices is exactly `t`. -/
+private lemma maj_set_eq_biUnion {Ω : Type*} (X : ℕ → Ω → Bool)
+    (Q : ℕ → Prop) [DecidablePred Q] (n : ℕ) :
+    {ω | Q ((Finset.filter (fun i => X i ω = true) (Finset.range n)).card)}
+      = ⋃ t ∈ (Finset.powerset (Finset.range n)).filter (fun t => Q t.card),
+        {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t} := by
+  let f : Ω → Finset ℕ := fun ω => Finset.filter (fun i => X i ω = true) (Finset.range n)
+  let F := (Finset.powerset (Finset.range n)).filter (fun t => Q t.card)
+  calc {ω | Q (f ω).card} = f ⁻¹' (↑F : Set (Finset ℕ)) := by
+        ext ω
+        simp [f, F, Finset.mem_powerset, Finset.filter_subset]
+    _ = ⋃ t ∈ (↑F : Set (Finset ℕ)), f ⁻¹' {t} :=
+        (Set.biUnion_preimage_singleton f (↑F : Set (Finset ℕ))).symm
+    _ = ⋃ t ∈ F, {ω | f ω = t} := by simp only [Set.preimage_singleton, Finset.mem_coe]
+
 private lemma binomial_law {Ω : Type*} [MeasurableSpace Ω]
     {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]
     (X : ℕ → Ω → Bool) (p : ENNReal)
@@ -681,20 +698,6 @@ private lemma binomial_law {Ω : Type*} [MeasurableSpace Ω]
       (n.choose k) • (if Q k then p ^ k * (1 - p) ^ (n - k) else 0) := by
   set F : Finset (Finset ℕ) :=
     (Finset.powerset (Finset.range n)).filter (fun t => Q t.card) with hFdef
-  have hunion : {ω | Q ((Finset.filter (fun i => X i ω = true) (Finset.range n)).card)}
-      = ⋃ t ∈ F, {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
-    constructor
-    · intro hQ
-      have hmem : Finset.filter (fun i => X i ω = true) (Finset.range n)
-          ∈ Finset.powerset (Finset.range n) :=
-        Finset.mem_powerset.mpr (Finset.filter_subset _ _)
-      exact ⟨_, hFdef ▸ Finset.mem_filter.mpr ⟨hmem, hQ⟩, rfl⟩
-    · rintro ⟨t, ht, heq⟩
-      have ht' : t ∈ (Finset.powerset (Finset.range n)).filter (fun t => Q t.card) := hFdef ▸ ht
-      rw [heq]
-      exact (Finset.mem_filter.mp ht').2
   have hdisj : (↑F : Set (Finset ℕ)).PairwiseDisjoint
       (fun t => {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t}) := by
     intro t1 _ t2 _ hne
@@ -706,7 +709,7 @@ private lemma binomial_law {Ω : Type*} [MeasurableSpace Ω]
   have hmeas_each : ∀ t ∈ F,
       MeasurableSet {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t} :=
     fun t _ => measSet_filter_eq X hmeas _ t
-  rw [hunion, MeasureTheory.measure_biUnion_finset hdisj hmeas_each]
+  rw [maj_set_eq_biUnion X Q n, ← hFdef, MeasureTheory.measure_biUnion_finset hdisj hmeas_each]
   have hterm : ∀ t ∈ F, μ {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t}
       = p ^ t.card * (1 - p) ^ (n - t.card) := by
     intro t ht
@@ -776,27 +779,13 @@ private lemma measSet_maj {Ω : Type*} [MeasurableSpace Ω]
     (X : ℕ → Ω → Bool) (hmeas : ∀ i, Measurable (X i))
     (Q : ℕ → Prop) [DecidablePred Q] (n : ℕ) :
     MeasurableSet {ω | Q ((Finset.filter (fun i => X i ω = true) (Finset.range n)).card)} := by
-  have hun : {ω | Q ((Finset.filter (fun i => X i ω = true) (Finset.range n)).card)}
-      = ⋃ t ∈ (Finset.powerset (Finset.range n)).filter (fun t => Q t.card),
-        {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
-    constructor
-    · intro hQ
-      have hmem : Finset.filter (fun i => X i ω = true) (Finset.range n)
-          ∈ Finset.powerset (Finset.range n) :=
-        Finset.mem_powerset.mpr (Finset.filter_subset _ _)
-      exact ⟨_, Finset.mem_filter.mpr ⟨hmem, hQ⟩, rfl⟩
-    · rintro ⟨t, ht, heq⟩
-      rw [heq]
-      exact (Finset.mem_filter.mp ht).2
   have hcongr : (⋃ t ∈ (Finset.powerset (Finset.range n)).filter (fun t => Q t.card),
         {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t})
       = ⋃ t ∈ (↑((Finset.powerset (Finset.range n)).filter (fun t => Q t.card)) : Set (Finset ℕ)),
         {ω | Finset.filter (fun i => X i ω = true) (Finset.range n) = t} := by
     ext ω
     simp only [Set.mem_iUnion, Finset.mem_coe]
-  rw [hun, hcongr]
+  rw [maj_set_eq_biUnion X Q n, hcongr]
   exact (Finset.finite_toSet ((Finset.powerset (Finset.range n)).filter
     (fun t => Q t.card))).measurableSet_biUnion (fun t _ => measSet_filter_eq X hmeas _ t)
 
