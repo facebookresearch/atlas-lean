@@ -1,4 +1,5 @@
 """Tests for scripts/checks/duplicate_check.py: reading declarations, retrieval, the branch's targets and the judge."""
+import ast
 import contextlib
 import importlib.util
 import io
@@ -1734,9 +1735,6 @@ class SelectionTest(Layout, unittest.TestCase):
         (query,) = dc.candidates(dc.branch(fork, head, fork))
         self.assertEqual([p["path"] for p in query["pages"]], [f"{G}/roadmap/A/other.md"])
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class MoveTest(unittest.TestCase):
     """The graph moved from blueprint/ to graph/: every revision is read in the folder of the branch the pull request
@@ -1903,3 +1901,14 @@ class UntrustedInputBlueprintTest(UntrustedInputTest):
 
 class SelectionBlueprintTest(SelectionTest):
     FOLDER = "blueprint"
+
+
+class ThisFileTest(unittest.TestCase):
+    def test_a_direct_run_defines_every_test_class(self):
+        # unittest.main() runs the classes defined above it, so the `__main__` block comes last.
+        last = ast.parse(Path(__file__).read_text(encoding="utf-8")).body[-1]
+        self.assertTrue(isinstance(last, ast.If) and "__main__" in ast.unparse(last.test))
+
+
+if __name__ == "__main__":
+    unittest.main()
