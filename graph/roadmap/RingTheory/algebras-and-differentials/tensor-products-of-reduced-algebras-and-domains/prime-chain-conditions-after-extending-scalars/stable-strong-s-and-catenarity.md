@@ -32,7 +32,7 @@ Only the second implication assumes pairwise comaximality of the minimal primes 
 
 - Proposition 4.14 handles the scalar extension from $k$ to $k(B)$, a [Purely transcendental extension](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/purely-transcendental-extension.md), under the stipulated transcendence-degree bound (pp. 19–21).
 - Since $L/k(B)$ is finite separable, the proof writes $S=L\otimes_k A$ as a quotient of a polynomial ring over $k(B)\otimes_k A$: stable strong S passes to this quotient, and in (2) its prime quotients after adjoining variables inherit catenarity while comaximality of minimal primes descends from $T$ to $S$ as in the proof of Proposition 4.5 (pp. 5, 16, 21).
-- Applying [The unique separable intermediate field with purely inseparable top extension](../../../../FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/separable-intermediate-field.md) to $K/k(B)$ identifies $K/L$ as purely inseparable, so Proposition 4.5 passes the property from $L\otimes_k A$ to $K\otimes_k A$ (pp. 16, 21).
+- Applying [The unique separable intermediate field with purely inseparable top extension](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/purely-inseparable-extensions-basics/separable-intermediate-field.md) to $K/k(B)$ identifies $K/L$ as purely inseparable, so Proposition 4.5 passes the property from $L\otimes_k A$ to $K\otimes_k A$ (pp. 16, 21).
 
 ## Expansion
 
