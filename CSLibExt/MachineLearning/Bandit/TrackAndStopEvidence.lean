@@ -94,18 +94,6 @@ theorem successCount_eq_sum {n : ℕ} (i : Fin k) (h : History k n) :
     successCount i h = ∑ t, if (h t).1 = i ∧ (h t).2 = 1 then 1 else 0 :=
   card_filter _ _
 
-/-- **Failures are at most pulls.** For a history $h$ and an arm $i$, the failure count of $i$ is
-at most its number of pulls $N_i$.
-
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
-49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
-(PDF p. 8 of 30) (the number of draws $N_a(t)$ of arm $a$); the source does not state this
-inequality. -/
-theorem failCount_le_pullCount {n : ℕ} (i : Fin k) (h : History k n) :
-    failCount i h ≤ pullCount i h :=
-  Nat.sub_le _ _
-
 /-- **Successes and failures add up to pulls.** For a history $h$ and an arm $i$, the success count
 of $i$ plus its failure count equals its number of pulls $N_i$.
 
@@ -283,7 +271,7 @@ theorem countMassEvidence_le (hq : IsSequentialCountMass q) {p : Fin k → unitI
     (fun i _ => countMassRatio_nonneg hq (p i).2 _ _)
     (fun i _ => countMassRatio_le hq (hp i)
       ((successCount_le_pullCount i h).trans (pullCount_le i h))
-      ((failCount_le_pullCount i h).trans (pullCount_le i h)))
+      ((Nat.sub_le _ _).trans (pullCount_le i h)))
 
 private theorem integrable_countMassEvidence_comp (hq : IsSequentialCountMass q)
     {p : Fin k → unitInterval} (hp : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (A : Finset (Fin k))

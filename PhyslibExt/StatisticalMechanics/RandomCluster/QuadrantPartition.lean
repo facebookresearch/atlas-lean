@@ -94,6 +94,7 @@ noncomputable def qp_comapIsoOfRangeEq {V W : Type*} (f : V → U) (g : W → U)
       fun z => by rw [Equiv.apply_ofInjective_symm hg]; rfl
     rw [key a, key b]
 
+omit [DecidableEq U] [DecidableRel K₀.Adj] in
 /-- Graphs induced by two injections with the same range have the same FK partition function. -/
 lemma qp_fkZ_comap_range {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     (f : V → U) (g : W → U) (hf : Function.Injective f) (hg : Function.Injective g)
@@ -184,6 +185,7 @@ noncomputable def qp_comapComapIso {V W X : Type*} (g : W → U) (f : V → W) (
           = g (f z) := fun z => by rw [Equiv.apply_ofInjective_symm hh]; rfl
     rw [key a, key b]
 
+omit [DecidableEq U] [DecidableRel K₀.Adj] in
 /-- An iterated induced graph has the FK partition function of the graph induced by any injection
 with the same range. -/
 lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] [DecidableEq X]
@@ -193,6 +195,7 @@ lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] 
     fkZ ((K₀.comap g).comap f) p q = fkZ (K₀.comap h) p q :=
   fsm_fkZ_iso _ _ (qp_comapComapIso K₀ g f h hgf hh hr) p q
 
+omit [DecidableRel K₀.Adj] in
 /-- The left part of the restriction to `insert τ S`, split by tag `τ`, has the partition function
 of the block of `τ`. -/
 lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
@@ -208,6 +211,7 @@ lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
     · rintro ⟨v, rfl⟩
       exact ⟨⟨⟨v.1, by rw [v.2]; exact Finset.mem_insert_self τ S⟩, v.2⟩, rfl⟩
 
+omit [DecidableRel K₀.Adj] in
 /-- The right part of the restriction to `insert τ S`, split by tag `τ`, has the partition
 function of the restriction to `S`. -/
 lemma qp_right_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
@@ -266,6 +270,7 @@ lemma qp_interface_le_straddle (P : U → Prop) [DecidablePred P] :
   · intro a _ b _ hab
     exact Sym2.map.injective (Equiv.injective _) hab
 
+omit [DecidableEq U] in
 /-- Restricting to `insert τ S` does not increase the number of edges straddling tag `τ`. -/
 lemma qp_restG_straddle_le (τ : T) (S : Finset T) :
     (qp_straddleEdges (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)).card

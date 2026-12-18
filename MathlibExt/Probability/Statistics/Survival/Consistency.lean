@@ -190,6 +190,23 @@ theorem one_sub_hazard (p : PMF (Fin k)) {j : Fin k} (hj : survivalMass p j ≠ 
   rw [hazard, eq_div_iff hj, sub_mul, div_mul_cancel₀ _ hj, one_mul, survivalMass_eq_add]
   ring
 
+/-- For a law `p` on `Fin k` and an index `m` with value `0`, `P(T ≥ m) = 1`. -/
+private lemma survivalMass_of_val_eq_zero (p : PMF (Fin k)) {m : Fin k} (hm : (m : ℕ) = 0) :
+    survivalMass p m = 1 := by
+  simp [survivalMass, Fin.le_iff_val_le_val, hm]
+
+/-- For a law `p` on `Fin k` and indices `m'`, `m` with `(m' : ℕ) + 1 = (m : ℕ)` and
+`P(T ≥ m) ≠ 0`: `P(T > m') = P(T ≥ m)` and `P(T ≥ m') ≠ 0`. -/
+private lemma measureReal_lt_eq_survivalMass_of_succ (p : PMF (Fin k)) {m' m : Fin k}
+    (h : (m' : ℕ) + 1 = m) (hm : survivalMass p m ≠ 0) :
+    p.toMeasure.real {t | m' < t} = survivalMass p m ∧ survivalMass p m' ≠ 0 := by
+  have htail : p.toMeasure.real {t | m' < t} = survivalMass p m := by
+    simp only [survivalMass, Fin.lt_def, Fin.le_iff_val_le_val, ← h, Nat.lt_iff_add_one_le]
+  refine ⟨htail, fun hzero => ?_⟩
+  have htailZero : p.toMeasure.real {t | m' < t} = 0 :=
+    measureReal_mono_null (Set.ofPred_subset_ofPred.2 fun _ => le_of_lt) hzero
+  exact hm (htail.symm.trans htailZero)
+
 /-- The induction behind `prod_one_sub_hazard`, on the value of the grid index. -/
 private lemma prod_one_sub_hazard_aux (p : PMF (Fin k)) :
     ∀ (v : ℕ) (m : Fin k), (m : ℕ) = v → survivalMass p m ≠ 0 →
@@ -202,32 +219,19 @@ private lemma prod_one_sub_hazard_aux (p : PMF (Fin k)) :
       ext j
       simp only [mem_filter, mem_univ, true_and, mem_singleton]
       exact ⟨fun h => Fin.ext (by have := Fin.le_iff_val_le_val.1 h; omega), fun h => h.le⟩
-    have huniv : survivalMass p m = 1 := by
-      have hs : {t : Fin k | m ≤ t} = Set.univ :=
-        Set.eq_univ_of_forall fun t => Fin.le_iff_val_le_val.2 (by omega)
-      rw [survivalMass, hs, probReal_univ]
-    rw [hfilter, prod_singleton, one_sub_hazard p hS, huniv, div_one]
+    rw [hfilter, prod_singleton, one_sub_hazard p hS, survivalMass_of_val_eq_zero p hm, div_one]
   | succ v ih =>
     intro m hm hS
     set m' : Fin k := ⟨v, by omega⟩ with hm'
     have hlt : m' < m := Fin.lt_def.2 (by simp [hm', hm])
-    have htail : {t : Fin k | m' < t} = {t | m ≤ t} := by
-      ext t
-      simp only [Set.mem_ofPred_eq, Fin.lt_def, Fin.le_iff_val_le_val, hm', hm]
-      omega
-    have hS' : survivalMass p m' ≠ 0 := by
-      rw [survivalMass_eq_add, htail, ← survivalMass]
-      have h0 : 0 ≤ survivalMass p m := measureReal_nonneg
-      have h1 : 0 ≤ (p m').toReal := ENNReal.toReal_nonneg
-      have h2 : 0 < survivalMass p m := lt_of_le_of_ne h0 (Ne.symm hS)
-      linarith
+    obtain ⟨htail, hS'⟩ := measureReal_lt_eq_survivalMass_of_succ p (m' := m') hm.symm hS
     have hfilter : ({j | j ≤ m} : Finset (Fin k)) = insert m ({j | j ≤ m'} : Finset (Fin k)) := by
       ext j
       simp only [mem_filter, mem_univ, true_and, mem_insert, Fin.le_iff_val_le_val,
         Fin.ext_iff, hm', hm]
       omega
     have hnot : m ∉ ({j | j ≤ m'} : Finset (Fin k)) := by simpa using hlt
-    rw [hfilter, prod_insert hnot, ih m' rfl hS', htail, ← survivalMass, one_sub_hazard p hS,
+    rw [hfilter, prod_insert hnot, ih m' rfl hS', htail, one_sub_hazard p hS,
       div_mul_cancel₀ _ hS]
 
 /-- **Discrete product-limit identity**: for a law `p` of `T` on the grid and an index `m` with
@@ -344,24 +348,14 @@ theorem prod_lt_one_sub_hazard (p : PMF (Fin k)) (j : Fin k) (hj : survivalMass 
   rcases Nat.eq_zero_or_eq_succ_pred (j : ℕ) with h0 | hs
   · have hfilter : ({l | l < j} : Finset (Fin k)) = ∅ := by
       ext l; simp [Fin.lt_def, h0]
-    have huniv : {t : Fin k | j ≤ t} = Set.univ :=
-      Set.eq_univ_of_forall fun t => Fin.le_iff_val_le_val.2 (by omega)
-    rw [hfilter, prod_empty, survivalMass, huniv, probReal_univ]
+    rw [hfilter, prod_empty, survivalMass_of_val_eq_zero p h0]
   · set j' : Fin k := ⟨(j : ℕ).pred, by omega⟩ with hj'
-    have htail : {t : Fin k | j' < t} = {t | j ≤ t} := by
-      ext t
-      simp only [Set.mem_ofPred_eq, Fin.lt_def, Fin.le_iff_val_le_val, hj']
-      omega
+    obtain ⟨htail, hS'⟩ := measureReal_lt_eq_survivalMass_of_succ p (m' := j') hs.symm hj
     have hfilter : ({l | l < j} : Finset (Fin k)) = ({l | l ≤ j'} : Finset (Fin k)) := by
       ext l
       simp only [mem_filter, mem_univ, true_and, Fin.lt_def, Fin.le_iff_val_le_val, hj']
       omega
-    have hS' : survivalMass p j' ≠ 0 := by
-      rw [survivalMass_eq_add, htail, ← survivalMass]
-      have h1 : 0 ≤ (p j').toReal := ENNReal.toReal_nonneg
-      have h2 : 0 < survivalMass p j := lt_of_le_of_ne measureReal_nonneg (Ne.symm hj)
-      linarith
-    rw [hfilter, prod_one_sub_hazard p j' hS', htail, ← survivalMass]
+    rw [hfilter, prod_one_sub_hazard p j' hS', htail]
 
 /-- The survival mass of the marginal law of `T` is the mass of `{T ≥ j}` under the joint law of
 `(T, J)`. -/

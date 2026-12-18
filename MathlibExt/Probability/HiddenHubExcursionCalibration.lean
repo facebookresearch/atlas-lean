@@ -15,10 +15,11 @@ import Mathlib.Tactic
 /-!
 # Inverting short excursions through a hidden hub
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk matrices and hitting times, pp. 35–36. Vadhan describes finite transition rows
-and hitting times. The inverse from length-resolved observations at a single hidden hub is proved
-here.
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§2.4.2, Definition 2.48, p. 35, defines a graph hitting time; p. 36 describes the matrix of
+one-step transitions. Given a visible row that enters the hub, recovery from the direct rows
+and the length-zero excursion table, and the formula for all longer tables, are proved here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>
 -/
 
 @[expose] public section
@@ -30,9 +31,11 @@ variable {I : Type*} [Fintype I]
 exactly $k$ more transitions, and then exit at the reported visible state. This counts
 only first returns, not paths with intermediate visible visits.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk matrices and hitting times, pp. 35–36. Vadhan represents finite walks by
-transition rows. Here returns are recorded by their exact length. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§2.4.2, pp. 35–36 (graph hitting time and one-step transitions). The weight of paths
+from a visible state $i$ to a visible state $j$ spending exactly $k$ further transitions
+at the hub is defined here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 noncomputable def excursion (u v : I → ℝ) (h : ℝ) (k : ℕ) (i j : I) := u i*h^k*v j
 
 /-- **Inverse of the one-hub first-return observations.** Let $A,B$ be the direct
@@ -42,9 +45,11 @@ $B$ determines every exit probability, and normalization determines the holding 
 Nonnegativity, the row constraints and reproduction of $B$ are sufficient for a valid
 extension. All longer excursion tables then follow. An absorbing hub is allowed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk matrices and hitting times, pp. 35–36. Vadhan defines finite walk transitions
-and hitting times. The calibration from two short first-return observations is proved here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§2.4.2, Definition 2.48, p. 35 (graph hitting time), and p. 36 (one-step transitions).
+The necessary and sufficient test, recovery using a visible row that enters the hub, and
+the resulting length-$k$ excursion tables are proved here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 theorem recover (A B : I → I → ℝ) (s : I) (access : (∑ j, A s j) < 1) :
     let U := fun i ↦ 1-∑ j,A i j
     let V := fun j ↦ B s j/U s

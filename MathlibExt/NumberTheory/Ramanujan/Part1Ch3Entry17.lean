@@ -47,36 +47,15 @@ private theorem key_ode_eventually
     (hx_an : AnalyticAt ℝ x 0)
     (hball : ∀ h : ℝ, |h| < R → 0 < x h ∧ x h * Real.log (x h) = C + h) :
     ∀ᶠ h in nhds (0:ℝ), (deriv x h) ^ 2 + (x h + C + h) * deriv (deriv x) h = 0 := by
-  have hev_an : ∀ᶠ h in nhds (0:ℝ), AnalyticAt ℝ x h := hx_an.eventually_analyticAt
-  have hball_mem : Metric.ball (0:ℝ) R ∈ nhds (0:ℝ) := Metric.ball_mem_nhds 0 hRpos
-  have hev_ball : ∀ᶠ h in nhds (0:ℝ), h ∈ Metric.ball (0:ℝ) R :=
-    Filter.eventually_of_mem hball_mem (fun h hh => hh)
-  have hev : ∀ᶠ h in nhds (0:ℝ), AnalyticAt ℝ x h ∧ h ∈ Metric.ball (0:ℝ) R :=
-    hev_an.and hev_ball
-  filter_upwards [hev] with h hh
-  obtain ⟨hxh_an, hmem⟩ := hh
-  have hdist : dist h 0 < R := Metric.mem_ball.mp hmem
-  have habs : |h| < R := by
-    have e : dist h (0:ℝ) = |h| := by simp [dist_eq_norm, Real.norm_eq_abs, sub_zero]
-    rw [e] at hdist
-    exact hdist
-  obtain ⟨hpos, hlog⟩ := hball h habs
+  have hball' : ∀ y ∈ Metric.ball (0:ℝ) R, 0 < x y ∧ x y * Real.log (x y) = C + y :=
+    fun y hy => hball y (mem_ball_zero_iff.mp hy)
+  filter_upwards [hx_an.eventually_analyticAt, Metric.ball_mem_nhds 0 hRpos] with h hxh_an hmem
+  obtain ⟨hpos, hlog⟩ := hball' h hmem
   have hEq1_ev : (fun h' => (1 + Real.log (x h')) * deriv x h')
       =ᶠ[nhds h] (fun _ => (1:ℝ)) := by
-    have hev_an_h : ∀ᶠ h' in nhds h, AnalyticAt ℝ x h' := hxh_an.eventually_analyticAt
-    have hball_nhds : Metric.ball (0:ℝ) R ∈ nhds h :=
-      Metric.isOpen_ball.mem_nhds hmem
-    have hev_ball_h : ∀ᶠ h' in nhds h, h' ∈ Metric.ball (0:ℝ) R :=
-      Filter.eventually_of_mem hball_nhds (fun h' hh' => hh')
-    have hev2 := hev_an_h.and hev_ball_h
-    filter_upwards [hev2] with h' hh'
-    obtain ⟨hxh'_an, hmem'⟩ := hh'
-    have hdist' : dist h' 0 < R := Metric.mem_ball.mp hmem'
-    have habs' : |h'| < R := by
-      have e : dist h' (0:ℝ) = |h'| := by simp [dist_eq_norm, Real.norm_eq_abs, sub_zero]
-      rw [e] at hdist'
-      exact hdist'
-    obtain ⟨hpos', hlog'⟩ := hball h' habs'
+    filter_upwards [hxh_an.eventually_analyticAt, Metric.isOpen_ball.mem_nhds hmem]
+      with h' hxh'_an hmem'
+    obtain ⟨hpos', hlog'⟩ := hball' h' hmem'
     have hx_d : HasDerivAt x (deriv x h') h' :=
       (hxh'_an.hasStrictDerivAt).hasDerivAt
     have hne : x h' ≠ 0 := ne_of_gt hpos'
@@ -91,12 +70,7 @@ private theorem key_ode_eventually
         (fun h'' => C + h'') := by
       apply Filter.eventually_of_mem hball_nhds'
       intro h'' hhm
-      have hdd : dist h'' 0 < R := Metric.mem_ball.mp hhm
-      have haa : |h''| < R := by
-        have e : dist h'' (0:ℝ) = |h''| := by simp [dist_eq_norm, Real.norm_eq_abs, sub_zero]
-        rw [e] at hdd
-        exact hdd
-      obtain ⟨_, hlg⟩ := hball h'' haa
+      obtain ⟨_, hlg⟩ := hball' h'' hhm
       simp only [Function.comp_apply]
       exact hlg
     have hbase : HasDerivAt (fun h'' : ℝ => C + h'') 1 h' :=
@@ -331,61 +305,30 @@ private theorem w_zero {x : ℝ → ℝ} {C a : ℝ}
   rw [iteratedDeriv_zero]
   simp [hx0]
 
+/-- For `x` analytic at `0` and a positive order `j`, the `j`-th derivative at `0` of
+`h ↦ x h + C + h` is `iteratedDeriv j x 0 + (if j = 1 then 1 else 0)`: the constant `C`
+contributes nothing and the identity contributes `1` exactly at order `1`. -/
+private theorem iteratedDeriv_add_const_add_id {x : ℝ → ℝ} {C : ℝ} {j : ℕ}
+    (hx_an : AnalyticAt ℝ x 0) (hj : 0 < j) :
+    iteratedDeriv j (fun h => x h + C + h) 0 =
+      iteratedDeriv j x 0 + (if j = 1 then 1 else 0) := by
+  have hEq : (fun h : ℝ => x h + C + h) = fun h => C + (x h + h) := by
+    funext h
+    ring
+  rw [hEq, iteratedDeriv_const_add hj C,
+    iteratedDeriv_fun_add (g := fun h => h) hx_an.contDiffAt analyticAt_id.contDiffAt,
+    iteratedDeriv_fun_id_zero]
+
 private theorem w_one {x : ℝ → ℝ} {C : ℝ}
     (hx_an : AnalyticAt ℝ x 0) :
     iteratedDeriv 1 (fun h => x h + C + h) 0 = iteratedDeriv 1 x 0 + 1 := by
-  have hcx : ContDiffAt ℝ (1 : WithTop ℕ∞) x 0 := hx_an.contDiffAt
-  have hcc : ContDiffAt ℝ (1 : WithTop ℕ∞) (fun _ : ℝ => C) 0 :=
-    analyticAt_const.contDiffAt
-  have hci : ContDiffAt ℝ (1 : WithTop ℕ∞) (id : ℝ → ℝ) 0 :=
-    analyticAt_id.contDiffAt
-  have hF : ContDiffAt ℝ (1 : WithTop ℕ∞) (fun h : ℝ => x h + C) 0 := by
-    have e : (fun h : ℝ => x h + C) = (x + fun _ => C) := rfl
-    rw [e]
-    exact hcx.add hcc
-  have hEq : (fun h : ℝ => x h + C + h) = ((fun h : ℝ => x h + C) + id) := rfl
-  rw [hEq]
-  have hAdd := iteratedDeriv_add (f := (fun h : ℝ => x h + C)) (g := id) hF hci
-  rw [hAdd]
-  have hF2 : iteratedDeriv 1 (fun h : ℝ => x h + C) 0 = iteratedDeriv 1 x 0 := by
-    have e : (fun h : ℝ => x h + C) = (x + fun _ => C) := rfl
-    rw [e]
-    rw [iteratedDeriv_add hcx hcc]
-    rw [iteratedDeriv_const]
-    simp
-  rw [hF2]
-  rw [iteratedDeriv_id]
-  simp
+  simp [iteratedDeriv_add_const_add_id hx_an one_pos]
 
 private theorem w_ge2 {x : ℝ → ℝ} {C : ℝ} {j : ℕ}
     (hx_an : AnalyticAt ℝ x 0) (hj : 2 ≤ j) :
     iteratedDeriv j (fun h => x h + C + h) 0 = iteratedDeriv j x 0 := by
-  have hcx : ContDiffAt ℝ (j : WithTop ℕ∞) x 0 := hx_an.contDiffAt
-  have hcc : ContDiffAt ℝ (j : WithTop ℕ∞) (fun _ : ℝ => C) 0 :=
-    analyticAt_const.contDiffAt
-  have hci : ContDiffAt ℝ (j : WithTop ℕ∞) (id : ℝ → ℝ) 0 :=
-    analyticAt_id.contDiffAt
-  have hF : ContDiffAt ℝ (j : WithTop ℕ∞) (fun h : ℝ => x h + C) 0 := by
-    have e : (fun h : ℝ => x h + C) = (x + fun _ => C) := rfl
-    rw [e]
-    exact hcx.add hcc
-  have hEq : (fun h : ℝ => x h + C + h) = ((fun h : ℝ => x h + C) + id) := rfl
-  rw [hEq]
-  have hAdd := iteratedDeriv_add (f := (fun h : ℝ => x h + C)) (g := id) hF hci
-  rw [hAdd]
-  have hF2 : iteratedDeriv j (fun h : ℝ => x h + C) 0 = iteratedDeriv j x 0 := by
-    have e : (fun h : ℝ => x h + C) = (x + fun _ => C) := rfl
-    rw [e]
-    rw [iteratedDeriv_add hcx hcc]
-    have hc0 : iteratedDeriv j (fun _ : ℝ => C) 0 = 0 := by
-      rw [iteratedDeriv_const]
-      simp [ne_of_gt (by omega : 0 < j)]
-    rw [hc0, add_zero]
-  rw [hF2]
-  have hi0 : iteratedDeriv j (id : ℝ → ℝ) 0 = 0 := by
-    rw [iteratedDeriv_id]
-    simp [ne_of_gt (by omega : 0 < j), ne_of_gt (by omega : 1 < j)]
-  rw [hi0, add_zero]
+  have hj1 : j ≠ 1 := by omega
+  simp [iteratedDeriv_add_const_add_id hx_an (by omega : 0 < j), hj1]
 
 private theorem rest_eq (G : ℕ → ℝ) {m : ℕ} :
     (∑ i ∈ Finset.range m, G (i + 2)) = ∑ j ∈ Finset.Icc 2 (m + 1), G j := by
@@ -687,16 +630,10 @@ theorem ramanujan_part1_ch3_entry17 :
   have hball_log : ∀ h : ℝ, |h| < min R1 R2 →
       0 < x h ∧ x h * Real.log (x h) = (a * Real.log a) + h := by
     intro h hh
-    have hdist1 : dist h 0 < R1 := by
-      have e : dist h (0:ℝ) = |h| := by simp [dist_eq_norm, Real.norm_eq_abs, sub_zero]
-      rw [e]
-      exact lt_of_lt_of_le hh (min_le_left _ _)
-    have hdist2 : dist h 0 < R2 := by
-      have e : dist h (0:ℝ) = |h| := by simp [dist_eq_norm, Real.norm_eq_abs, sub_zero]
-      rw [e]
-      exact lt_of_lt_of_le hh (min_le_right _ _)
-    have hm1 : h ∈ Metric.ball (0:ℝ) R1 := Metric.mem_ball.mpr hdist1
-    have hm2 : h ∈ Metric.ball (0:ℝ) R2 := Metric.mem_ball.mpr hdist2
+    have hm1 : h ∈ Metric.ball (0:ℝ) R1 :=
+      mem_ball_zero_iff.mpr (lt_of_lt_of_le hh (min_le_left _ _))
+    have hm2 : h ∈ Metric.ball (0:ℝ) R2 :=
+      mem_ball_zero_iff.mpr (lt_of_lt_of_le hh (min_le_right _ _))
     have hpos : 0 < x h := hball1 h hm1
     have hfinv : (fun y => y * Real.log y) (x h) =
         (fun y => y * Real.log y) a + h := hball2 h hm2

@@ -647,7 +647,9 @@ lemma witnessCDFFun_lt_of_lt {N : ℕ} {x y : ℝ} (hx : 1 ≤ x) (hxy : x < y) 
 lemma acceptProb_witnessLaw (N : ℕ) (x : ℝ) :
     acceptProb (witnessLaw N) x = 1 - witnessCDFFun N x := by
   rw [acceptProb, ← Set.compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ,
-    measureReal_def, witnessLaw_Iio, ENNReal.toReal_ofReal (witnessCDFFun_nonneg N x)]
+    measureReal_def, witnessLaw_Iio,
+    ENNReal.toReal_ofReal
+      (show 0 ≤ witnessCDFFun N x from Real.rpow_nonneg (witness_base_nonneg x) _)]
 
 /-- For a price `p > 1` with `witnessCDFFun 1 p = 1 - q`, the raw revenue curve of the
 two-bidder witness law is `revenueCurve (witnessLaw 1) q = q * p`. -/

@@ -44,9 +44,10 @@ dimension of $\ker(T-\lambda I)$ is the multiplicity of $\lambda$ in the charact
 Over the complex numbers, the criterion that every generalized eigenvector be an eigenvector
 is posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., §8A, Exercise 15
 (p. 307).
-In §8B, 8.23 and 8.26 (pp. 310–311), the generalized eigenspace dimensions are the exponents in
-the characteristic polynomial. The root-multiplicity criterion over an arbitrary field where
-the characteristic polynomial splits, including dimension zero, is proved here.
+Over $\mathbb C$, §8B, 8.23 and 8.26 (pp. 310–311) identify the generalized eigenspace
+dimensions as the exponents in the characteristic polynomial. The root-multiplicity criterion
+over an arbitrary field where the characteristic polynomial splits, including dimension zero,
+is proved here.
 
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 4, §2.5.
 -/

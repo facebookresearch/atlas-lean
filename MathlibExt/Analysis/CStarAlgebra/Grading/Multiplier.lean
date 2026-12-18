@@ -70,6 +70,22 @@ theorem multiplier_generatorAut (γ : CStarGrading B) :
   rw [multiplier]
   exact ofInvolution_generatorAut _ _
 
+/-- Let `γ`, `δ` be `ℤ/2ℤ`-gradings of nonunital complex C*-algebras `B`, `C`, and let `F` map star
+automorphisms of `B` to those of `C`, sending the identity to the identity. If the generator of `δ`
+is `F` of the generator of `γ`, then `δ(n) = F (γ(n))` for every degree `n : ZMod 2`. -/
+private theorem aut_eq_of_generatorAut {C : Type*} [NonUnitalCStarAlgebra C]
+    (δ : CStarGrading C) (γ : CStarGrading B) (F : (B ≃⋆ₐ[ℂ] B) → (C ≃⋆ₐ[ℂ] C))
+    (hF : F (StarAlgEquiv.refl ℂ B) = StarAlgEquiv.refl ℂ C)
+    (hgen : δ.generatorAut = F γ.generatorAut) (n : ZMod 2) :
+    PointNormCStarAddAction.aut δ n = F (PointNormCStarAddAction.aut γ n) := by
+  rcases grading_degree_cases n with rfl | rfl
+  · have hzero : PointNormCStarAddAction.aut γ 0 = StarAlgEquiv.refl ℂ B :=
+      StarAlgEquiv.ext (PointNormCStarAddAction.apply_zero γ)
+    rw [hzero, hF]
+    exact StarAlgEquiv.ext (PointNormCStarAddAction.apply_zero δ)
+  · change δ.generatorAut = F γ.generatorAut
+    exact hgen
+
 /-- **Degree automorphism of a multiplier grading.** Let `B` be a nonunital complex C*-algebra with
 grading `γ`, let `M(B)` be its multiplier algebra, and let `M(B)/B` be the outer multiplier algebra.
 For every degree `n`, the multiplier grading automorphism is the centralizer transport induced by
@@ -77,18 +93,8 @@ the coefficient star automorphism `γ(n)`. -/
 theorem multiplier_aut_eq_congr (γ : CStarGrading B) (n : ZMod 2) :
     PointNormCStarAddAction.aut (multiplier γ) n =
       DoubleCentralizer.congr (PointNormCStarAddAction.aut γ n) := by
-  apply StarAlgEquiv.ext
-  intro T
-  rcases grading_degree_cases n with h0 | h1
-  · subst n
-    have hzero : PointNormCStarAddAction.aut γ 0 = StarAlgEquiv.refl ℂ B := by
-      ext b
-      exact PointNormCStarAddAction.apply_zero γ b
-    rw [hzero, DoubleCentralizer.congr_refl]
-    exact PointNormCStarAddAction.apply_zero (multiplier γ) T
-  · subst n
-    change (multiplier γ).generatorAut T = DoubleCentralizer.congr γ.generatorAut T
-    rw [multiplier_generatorAut]
+  exact aut_eq_of_generatorAut (multiplier γ) γ DoubleCentralizer.congr
+    DoubleCentralizer.congr_refl (multiplier_generatorAut γ) n
 
 @[simp]
 theorem multiplier_coeHom (γ : CStarGrading B) (n : ZMod 2) (b : B) :
@@ -148,19 +154,8 @@ theorem outerMultiplier_generatorAut (γ : CStarGrading B) :
 theorem outerMultiplier_aut_eq_outerCongr (γ : CStarGrading B) (n : ZMod 2) :
     PointNormCStarAddAction.aut (outerMultiplier γ) n =
       DoubleCentralizer.outerCongr (PointNormCStarAddAction.aut γ n) := by
-  apply StarAlgEquiv.ext
-  intro q
-  rcases grading_degree_cases n with h0 | h1
-  · subst n
-    have hzero : PointNormCStarAddAction.aut γ 0 = StarAlgEquiv.refl ℂ B := by
-      ext b
-      exact PointNormCStarAddAction.apply_zero γ b
-    rw [hzero, DoubleCentralizer.outerCongr_refl]
-    exact PointNormCStarAddAction.apply_zero (outerMultiplier γ) q
-  · subst n
-    change (outerMultiplier γ).generatorAut q =
-      DoubleCentralizer.outerCongr γ.generatorAut q
-    rw [outerMultiplier_generatorAut]
+  exact aut_eq_of_generatorAut (outerMultiplier γ) γ DoubleCentralizer.outerCongr
+    DoubleCentralizer.outerCongr_refl (outerMultiplier_generatorAut γ) n
 
 /-- **Equivariance of the outer quotient projection.** Let `B` be a nonunital complex C*-algebra with
 grading `γ`, let `M(B)` be its multiplier algebra, and let `M(B)/B` be the outer multiplier algebra.

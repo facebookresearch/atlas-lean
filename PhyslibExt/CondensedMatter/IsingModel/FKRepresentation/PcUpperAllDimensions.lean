@@ -432,7 +432,7 @@ theorem fkPc_lt_one_of_two_le {d : ℕ} {q : ℝ} (hd : 2 ≤ d) (hq : 1 ≤ q) 
     fkTheta_pos_of_bernoulliTheta_pos_general hr0 hr1 hq hthetad
   exact lt_of_le_of_lt (fkPc_le_of_fkTheta_pos_general hp hp1 hq hfk) hp1
 
-lemma reducedDensity_two_inverse {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+lemma reducedDensity_two_inverse {r : ℝ} (hr0 : 0 < r) :
     reducedDensity (2 * r / (1 + r)) 2 = r := by
   unfold reducedDensity
   have hden : 0 < 1 + r := by linarith
@@ -456,7 +456,7 @@ lemma fkTheta_two_pos_of_bernoulliTheta_pos
   have hr0r : 0 < (r : ℝ) := by exact_mod_cast hr0
   have hr1r : (r : ℝ) < 1 := by exact_mod_cast hr1
   have hpIoo := inverseReducedDensity_two_mem_Ioo hr0r hr1r
-  have hred : reducedDensity p 2 = r := reducedDensity_two_inverse hr0r hr1r
+  have hred : reducedDensity p 2 = r := reducedDensity_two_inverse hr0r
   refine ⟨p, hpIoo.1, hpIoo.2, ?_⟩
   have hdom := bernoulliTheta_reduced_le_fkTheta (d := d) hpIoo.1 hpIoo.2
   have hrnn :
@@ -553,7 +553,7 @@ lemma ising_transition_at_fkPc_of_two_le {d : ℕ} (hd : 2 ≤ d) :
     have hp : 0 < pOfBeta beta := pOfBeta_pos hbeta
     have hp1 : pOfBeta beta < 1 := pOfBeta_lt_one beta
     have hparam : pc < pOfBeta beta :=
-      (fkPc_lt_pOfBeta_iff d hbeta hpc1).mpr hbetagt
+      (fkPc_lt_pOfBeta_iff d hpc1).mpr hbetagt
     have htheta := fkTheta_pos_of_fkPc_lt d hp hp1 hparam
     have hid := mfc_magPercoId d (le_trans (by norm_num) hd)
       (hbx_hisingBox d) beta hbeta hp hp1

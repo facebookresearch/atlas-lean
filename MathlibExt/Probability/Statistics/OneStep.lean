@@ -83,9 +83,7 @@ private theorem norm_resid_le {E 𝓧 : Type*} [NormedAddCommGroup E] [InnerProd
   set d := θ - θ₀ with hd
   have hr : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
   have hrr : (n : ℝ)⁻¹ * √(n : ℝ) = (√(n : ℝ))⁻¹ := by
-    have hs : √(n : ℝ) * √(n : ℝ) = n := Real.mul_self_sqrt (Nat.cast_nonneg n)
-    nth_rewrite 1 [← hs]
-    rw [mul_inv, mul_assoc, inv_mul_cancel₀ hr.ne', mul_one]
+    rw [inv_mul_eq_div, Real.sqrt_div_self]
   have htay : ∀ i ∈ Finset.range n,
       ‖score p θ (xs i) - score p θ₀ (xs i) - H (xs i) d‖ ≤ M' (xs i) * ‖d‖ ^ 2 := by
     intro i _
@@ -336,13 +334,8 @@ theorem tendstoInDistribution_oneStep
     · have hbridge : ‖(√(n : ℝ))⁻¹ • Sn n ω - (A n ω + B n ω (T n ω))‖ ≤
           Mb n ω * ‖θinit n ω - θ₀‖ * ‖T n ω‖ :=
         norm_resid_le hdiff hM' hD hn (fun i => X i ω) hω
-      have hr : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
-      have hrr : (n : ℝ)⁻¹ * √(n : ℝ) = (√(n : ℝ))⁻¹ := by
-        have hs : √(n : ℝ) * √(n : ℝ) = n := Real.mul_self_sqrt (Nat.cast_nonneg n)
-        nth_rewrite 1 [← hs]
-        rw [mul_inv, mul_assoc, inv_mul_cancel₀ hr.ne', mul_one]
       have hsqrt_ninv : √(n : ℝ) * (n : ℝ)⁻¹ = (√(n : ℝ))⁻¹ := by
-        rw [mul_comm]; exact hrr
+        rw [← div_eq_mul_inv, Real.sqrt_div_self]
       have hOS : oneStepUpdate J (θinit n ω) (Sn n ω) n
           = θinit n ω + K ((n : ℝ)⁻¹ • Sn n ω) := rfl
       have hTn_eq : Tn n ω = T n ω + K ((√(n : ℝ))⁻¹ • Sn n ω) := by

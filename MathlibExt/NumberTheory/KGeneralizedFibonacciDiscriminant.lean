@@ -31,24 +31,23 @@ variable (hFone : F 1 = 1)
 variable (hFrec : ∀ n : ℤ, 1 < n → F n = ∑ i ∈ Finset.range k, F (n - 1 - (i : ℤ)))
 
 include hFzero hFone hFrec in
-private lemma recurrence_nonneg (hk : 2 ≤ k) (n : ℕ) : 0 ≤ F n := by
-  induction n using Nat.strong_induction_on with
+/-- If `F` vanishes at the indices `2 - k, …, 0`, has `F 1 = 1`, and satisfies the `k`-term
+recurrence at every index `> 1`, then `0 ≤ F t` for every integer `t ≥ 2 - k`. -/
+private lemma recurrence_nonneg_int (t : ℤ) (ht : 2 - (k : ℤ) ≤ t) : 0 ≤ F t := by
+  induction h : t.toNat using Nat.strong_induction_on generalizing t with
   | ind n ih =>
-    by_cases hn : 1 < n
-    · rw [hFrec _ (by exact_mod_cast hn)]
+    rcases lt_trichotomy t 1 with h1 | rfl | h1
+    · rw [hFzero t ht h1]
+    · rw [hFone]; norm_num
+    · rw [hFrec t h1]
       apply Finset.sum_nonneg
       intro i hi
       have hik := Finset.mem_range.mp hi
-      let t : ℤ := (n : ℤ) - 1 - (i : ℤ)
-      change 0 ≤ F t
-      by_cases ht : t < 1
-      · rw [hFzero t (by dsimp [t]; omega) ht]
-      · rw [← Int.toNat_of_nonneg (show 0 ≤ t by omega)]
-        exact ih t.toNat (by dsimp [t]; omega)
-    · have h : n = 0 ∨ n = 1 := by omega
-      rcases h with rfl | rfl
-      · simp [hFzero 0 (by omega) (by decide)]
-      · simp [hFone]
+      exact ih (t - 1 - (i : ℤ)).toNat (by omega) (t - 1 - (i : ℤ)) (by omega) rfl
+
+include hFzero hFone hFrec in
+private lemma recurrence_nonneg (hk : 2 ≤ k) (n : ℕ) : 0 ≤ F n :=
+  recurrence_nonneg_int hFzero hFone hFrec n (by omega)
 
 -- Subtract successive copies of the recurrence; only the two end terms differ.
 include hFrec in
@@ -98,16 +97,11 @@ private lemma recurrence_le_pow (hk : 2 ≤ k) (m : ℕ) : F (m + 1 : ℤ) ≤ 2
       norm_num at h ⊢
       omega
     have hs := recurrence_step hFrec hk (t := (m : ℤ) + 1) (by omega)
-    let t : ℤ := (m : ℤ) + 1 - (k : ℤ)
-    have ht : 0 ≤ F t := by
-      by_cases ht : t < 1
-      · rw [hFzero _ (by dsimp [t]; omega) ht]
-      · rw [← Int.toNat_of_nonneg (show 0 ≤ t by omega)]
-        exact recurrence_nonneg hFzero hFone hFrec hk t.toNat
+    have ht : 0 ≤ F ((m : ℤ) + 1 - (k : ℤ)) :=
+      recurrence_nonneg_int hFzero hFone hFrec ((m : ℤ) + 1 - (k : ℤ)) (by omega)
     push_cast
     rw [pow_succ]
     change F ((m : ℤ) + 1 + 1) ≤ 2 ^ m * 2
-    change 0 ≤ F ((m : ℤ) + 1 - (k : ℤ)) at ht
     linarith
 
 -- Once the whole window lies above index 1, the geometric sequence is a subsolution.

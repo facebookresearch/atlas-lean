@@ -206,9 +206,9 @@ differentiable on $U$ if and only if, for every $i$, the partial derivative $\pa
 (the derivative at $t = 0$ of $t \mapsto f(x + t e_i)$) exists at every $x \in U$ and
 $x \mapsto \partial_i f(x)$ is continuous on $U$.
 
-Source: Lebl, *Basic Analysis II*, v6.3, §8.4.2, Proposition 8.4.6, p. 48, states this for $F = \mathbb{R}^m$, with the
-partial derivatives of the components; this form, for an arbitrary real normed space $F$, is
-derived here. -/
+Source: Lebl, *Basic Analysis II*, v6.3, §8.4.2, Proposition 8.4.6, p. 48, states this for $F =
+\mathbb{R}^m$, with the partial derivatives of the components; this form, for an arbitrary real
+normed space $F$, is derived here. -/
 theorem contDiffOn_one_iff_lineDeriv_single {f : (Fin n → ℝ) → F} {U : Set (Fin n → ℝ)}
     (hU : IsOpen U) :
     ContDiffOn ℝ 1 f U ↔ ∀ i : Fin n,

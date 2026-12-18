@@ -116,6 +116,20 @@ private lemma weighted_integrable (m n : ℕ) (σ γ r : ℝ)
 private noncomputable def occupationIndicator (z : (ℝ × ℝ) × ℝ) : ℝ :=
   if z.1.1 ≤ z.2 ∧ z.2 < z.1.1 + z.1.2 then 1 else 0
 
+/-- The value `infectiousProbability m n σ γ a` is the integral of
+`p ↦ occupationIndicator (p, a)` against the product of the latent and infectious gamma
+measures. -/
+private lemma probability_eq_integral_occupation (m n : ℕ) (σ γ a : ℝ) :
+    infectiousProbability m n σ γ a =
+      ∫ p, occupationIndicator (p, a) ∂((gammaMeasure (m : ℝ) (m * σ)).prod
+        (gammaMeasure (n : ℝ) (n * γ))) := by
+  have hs : MeasurableSet {p : ℝ × ℝ | p.1 ≤ a ∧ a < p.1 + p.2} :=
+    (measurableSet_le measurable_fst measurable_const).inter
+      (measurableSet_lt measurable_const (measurable_fst.add measurable_snd))
+  unfold infectiousProbability
+  simpa only [occupationIndicator, indicator, mem_ofPred_eq, Pi.one_apply]
+    using (integral_indicator_one hs).symm
+
 private lemma occupation_integral (m n : ℕ) (σ γ : ℝ)
     (hm : 1 ≤ m) (hn : 1 ≤ n) (hσ : 0 < σ) (hγ : 0 < γ) :
     Integrable occupationIndicator
@@ -166,13 +180,8 @@ private lemma occupation_integral (m n : ℕ) (σ γ : ℝ)
     rfl
   have hint : Integrable F (ρ.prod volume) :=
     (integrable_prod_iff hF.aestronglyMeasurable).mpr ⟨ae_of_all _ hi, houter⟩
-  have hprob (a : ℝ) : infectiousProbability m n σ γ a = ∫ p, F (p, a) ∂ρ := by
-    have hs : MeasurableSet {p : ℝ × ℝ | p.1 ≤ a ∧ a < p.1 + p.2} :=
-      (measurableSet_le measurable_fst measurable_const).inter
-        (measurableSet_lt measurable_const (measurable_fst.add measurable_snd))
-    change ρ.real {p : ℝ × ℝ | p.1 ≤ a ∧ a < p.1 + p.2} = ∫ p, F (p, a) ∂ρ
-    simpa only [F, occupationIndicator, indicator, mem_ofPred_eq, Pi.one_apply]
-      using (integral_indicator_one (μ := ρ) hs).symm
+  have hprob (a : ℝ) : infectiousProbability m n σ γ a = ∫ p, F (p, a) ∂ρ :=
+    probability_eq_integral_occupation m n σ γ a
   refine ⟨hint, hint.integral_prod_right.congr (ae_of_all _ fun a => (hprob a).symm), ?_⟩
   calc
     (∫ a : ℝ, infectiousProbability m n σ γ a) = ∫ a, ∫ p, F (p, a) ∂ρ :=
@@ -201,6 +210,14 @@ private lemma erlang_laplace (k : ℕ) (rate r : ℝ)
   change mgf id (gammaMeasure (k : ℝ) (k * rate)) (-r) = _
   simpa only [inv_inv] using congrArg (fun x : ℝ => x⁻¹) h
 
+/-- For `m, n ≥ 1` and `σ, γ > 0`, every product `f a * infectiousProbability m n σ γ a`
+vanishes at ages `a ∉ Ici 0`. -/
+private lemma mul_probability_eq_zero_of_notMem_Ici (m n : ℕ) (σ γ : ℝ) (f : ℝ → ℝ)
+    (hm : 1 ≤ m) (hn : 1 ≤ n) (hσ : 0 < σ) (hγ : 0 < γ) :
+    ∀ a ∉ Ici (0 : ℝ), f a * infectiousProbability m n σ γ a = 0 := by
+  intro a ha
+  rw [probability_zero_of_neg m n σ γ a hm hn hσ hγ (lt_of_not_ge ha), mul_zero]
+
 private lemma weighted_occupation_integral (m n : ℕ) (σ γ r : ℝ)
     (hm : 1 ≤ m) (hn : 1 ≤ n) (hσ : 0 < σ) (hγ : 0 < γ) (hr : 0 < r) :
     (∫ a in Ici (0 : ℝ), Real.exp (-r * a) * infectiousProbability m n σ γ a) =
@@ -224,13 +241,8 @@ private lemma weighted_occupation_integral (m n : ℕ) (σ γ r : ℝ)
     exact ⟨hx, hy⟩
   have hG : Integrable G (ρ.prod volume) := by
     apply hjoint.mono'
-    · have hF : Measurable occupationIndicator := by
-        apply measurable_const.ite _ measurable_const
-        exact (measurableSet_le (measurable_fst.comp measurable_fst) measurable_snd).inter
-          (measurableSet_lt measurable_snd
-            ((measurable_fst.comp measurable_fst).add (measurable_snd.comp measurable_fst)))
-      exact ((by fun_prop : Measurable (fun z : (ℝ × ℝ) × ℝ => Real.exp (-r * z.2))).mul
-        hF).aestronglyMeasurable
+    · exact (by fun_prop : Measurable (fun z : (ℝ × ℝ) × ℝ => Real.exp (-r * z.2)))
+        |>.aestronglyMeasurable.mul hjoint.aestronglyMeasurable
     · have hx : ∀ᵐ (z : (ℝ × ℝ) × ℝ) ∂ρ.prod volume, 0 ≤ z.1.1 ∧ 0 ≤ z.1.2 := by
         apply (Measure.ae_prod_iff_ae_ae
           ((measurableSet_le measurable_const (measurable_fst.comp measurable_fst)).inter
@@ -259,23 +271,12 @@ private lemma weighted_occupation_integral (m n : ℕ) (σ γ r : ℝ)
     ring
   have hprob (a : ℝ) : Real.exp (-r * a) * infectiousProbability m n σ γ a =
       ∫ p, G (p, a) ∂ρ := by
-    change Real.exp (-r * a) * infectiousProbability m n σ γ a =
-      ∫ p, Real.exp (-r * a) * occupationIndicator (p, a) ∂ρ
-    rw [integral_const_mul]
-    congr 1
-    have hs : MeasurableSet {p : ℝ × ℝ | p.1 ≤ a ∧ a < p.1 + p.2} :=
-      (measurableSet_le measurable_fst measurable_const).inter
-        (measurableSet_lt measurable_const (measurable_fst.add measurable_snd))
-    change ρ.real {p : ℝ × ℝ | p.1 ≤ a ∧ a < p.1 + p.2} =
-      ∫ p, occupationIndicator (p, a) ∂ρ
-    simpa only [occupationIndicator, indicator, mem_ofPred_eq, Pi.one_apply]
-      using (integral_indicator_one (μ := ρ) hs).symm
+    rw [probability_eq_integral_occupation m n σ γ a, ← integral_const_mul]
   calc
     (∫ a in Ici (0 : ℝ), Real.exp (-r * a) * infectiousProbability m n σ γ a) =
-        ∫ a : ℝ, Real.exp (-r * a) * infectiousProbability m n σ γ a := by
-      apply setIntegral_eq_integral_of_forall_compl_eq_zero
-      intro a ha
-      rw [probability_zero_of_neg m n σ γ a hm hn hσ hγ (lt_of_not_ge ha), mul_zero]
+        ∫ a : ℝ, Real.exp (-r * a) * infectiousProbability m n σ γ a :=
+      setIntegral_eq_integral_of_forall_compl_eq_zero
+        (mul_probability_eq_zero_of_notMem_Ici m n σ γ (fun a => Real.exp (-r * a)) hm hn hσ hγ)
     _ = ∫ a, ∫ p, G (p, a) ∂ρ := integral_congr_ae (ae_of_all _ hprob)
     _ = ∫ p, (∫ a : ℝ, G (p, a)) ∂ρ :=
       (integral_integral_swap (f := fun p a => G (p, a)) hG).symm
@@ -317,14 +318,10 @@ private lemma generation_law (m n : ℕ) (σ γ r : ℝ)
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal (hi.const_mul γ) (ae_of_all _ hnonneg), hmass]
     exact ENNReal.ofReal_one
-  have hsupp : Function.support
-      (fun a => Real.exp (-r * a) * infectiousProbability m n σ γ a) ⊆ Ici 0 := by
-    intro a ha
-    by_contra h
-    have hz := probability_zero_of_neg m n σ γ a hm hn hσ hγ (lt_of_not_ge h)
-    exact ha (by simp only [hz, mul_zero])
-  have hw := weighted_integrable m n σ γ r hm hn hσ hγ hr
-  rw [integrableOn_iff_integrable_of_support_subset hsupp] at hw
+  have hzero := mul_probability_eq_zero_of_notMem_Ici m n σ γ (fun a => Real.exp (-r * a))
+    hm hn hσ hγ
+  have hw := (weighted_integrable m n σ γ r hm hn hσ hγ hr).integrable_of_forall_notMem_eq_zero
+    hzero
   have hwγ : Integrable
       (fun a => γ * infectiousProbability m n σ γ a * Real.exp (-r * a)) := by
     apply (hw.const_mul γ).congr
@@ -344,10 +341,7 @@ private lemma generation_law (m n : ℕ) (σ γ r : ℝ)
       integral_const_mul _ _
     _ = γ * (∫ a in Ici (0 : ℝ),
         Real.exp (-r * a) * infectiousProbability m n σ γ a) := by
-      congr 1
-      apply (setIntegral_eq_integral_of_forall_compl_eq_zero _).symm
-      intro a ha
-      rw [probability_zero_of_neg m n σ γ a hm hn hσ hγ (lt_of_not_ge ha), mul_zero]
+      rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
 
 private lemma conversion_one_infectious (m : ℕ) (σ γ r : ℝ)
     (hγ : 0 < γ) (hr : 0 < r) :
@@ -547,10 +541,10 @@ public theorem reproductionNumber_erlang (m n : ℕ) (β σ γ r : ℝ)
     fixed_period_limit σ γ r hγ hr, no_latent_limit m γ r hγ hr,
     latent_shape_strictMono σ r hσ hr, conversion_strictMono n σ γ r hn hσ hγ hr,
     (doubling_time r hr).1, (doubling_time r hr).2⟩
-  · rw [integral_const_mul, setIntegral_eq_integral_of_forall_compl_eq_zero, he]
-    · simp only [div_eq_mul_inv, one_mul]
-    · intro a ha
-      exact probability_zero_of_neg m n σ γ a hm hn hσ hγ (lt_of_not_ge ha)
+  · rw [setIntegral_eq_integral_of_forall_compl_eq_zero
+      (mul_probability_eq_zero_of_notMem_Ici m n σ γ (fun _ => β) hm hn hσ hγ),
+      integral_const_mul, he]
+    simp only [div_eq_mul_inv, one_mul]
   · intro hm1 hn1
     subst m
     subst n
