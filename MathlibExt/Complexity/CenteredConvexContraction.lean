@@ -25,11 +25,13 @@ private lemma convexAbsPow {q : ℝ} (hq : 1 ≤ q) : ConvexOn ℝ univ (fun x :
   exact (rpow_le_rpow (abs_nonneg _) tri (by linarith)).trans
     ((convexOn_rpow hq).2 (abs_nonneg x) (abs_nonneg y) ha hb h)
 
-/-- **Shrinking deviations lowers all convex tests exactly for centered real laws.**
-For weights $w_i$ summing to one, consider the mean of $G(b+rX_i)$. For every convex real
-$G$ and every offset $b$, these means are nondecreasing for $r\ge0$ if and only if the
-weighted mean of $X$ is zero. Thus for every real $q\ge1$, an upper bound for the
-$q$th absolute moment at any multiplier remains valid at every smaller nonnegative one.
+/-- **Shrinking deviations lowers all convex tests exactly for centered finitely supported real
+laws.**
+For finitely many nonnegative weights $w_i$ summing to one, consider the mean of $G(b+rX_i)$.
+For every convex real $G$ and every offset $b$, these means are nondecreasing for $r\ge0$ if and
+only if the weighted mean of $X$ is zero. Thus, when the weighted mean is zero, for every real
+$q\ge1$ an upper bound for the $q$th absolute moment at any multiplier remains valid at every
+smaller nonnegative one.
 Atoms of zero probability are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
