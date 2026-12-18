@@ -1,23 +1,32 @@
-# Homogeneous depth-four circuits with bounded bottom fan-in
+# Depth-four circuit presentation
 
-Let $\mathbb{F}$ be a field. A **$\Sigma\Pi^{[a]}\Sigma\Pi^{[t]}$ circuit** of top fan-in $s$ computes a polynomial of the form
+A depth-four circuit presentation on a set of variables $X$, with coefficients
+in a type $R$, is a layered sum of products of sums of monomials. It consists
+of these data:
 
-$$
-C(x) = \sum_{i=1}^{s} \prod_{j=1}^{a_i} Q_{i,j}(x), \qquad a_i \le a,\ \deg Q_{i,j} \le t,
-$$
+- A number $s$ of top summands, the top fan-in.
+- For each summand $i$, a number $a_i$ of factors in its product.
+- For each factor $(i,j)$, a number $m_{ij}$ of listed monomial gates in its sum.
+- For each gate $(i,j,k)$, an exponent vector $e_{ijk}:X\to\mathbb N$ of finite
+  support and a coefficient $c_{ijk}\in R$.
 
-where each $Q_{i,j}$ is given as a sum of monomials. Its **top fan-in** is the number $s$ of summands. Its **size** is the number of its gates: the output addition gate, one multiplication gate for each summand, one addition gate for each $Q_{i,j}$, and one multiplication gate for each monomial listed in $Q_{i,j}$. The circuit is **homogeneous** if every $Q_{i,j}$ is homogeneous and every product $\prod_j Q_{i,j}$ has the same degree $d$. A **$\Sigma\Pi\Sigma$ circuit** (depth three) is the case $t = 1$, i.e. a sum of products of affine linear forms; its top fan-in is again the number $s$ of products, and its **formal degree** is $\max_i a_i$.
+These counts describe the presentation, not the collected polynomial. Equal
+exponents, including two identical monomial gates, may be listed separately.
+No algebraic operations on $R$, homogeneity, or bounds on fan-in are part of
+these data.
 
-## Remarks
-
-Top fan-in and size are different parameters. Each summand has its own multiplication gate, so the top fan-in is at most the size, and so is the number of distinct monomials computed in the layer nearest the inputs; a monomial listed twice counts twice, and a single variable, as such a circuit, has top fan-in $1$ and size $4$.
-
-## Depends on
+## Related topics
 
 - [Arithmetic circuit](../arithmetic-circuits/arithmetic-circuit.md)
+- [Product fan-in bounds for a depth-four circuit](depth-four-product-fan-in.md)
+- [Depth-four circuits with bounded factor degree](depth-four-circuits-with-bounded-factor-degree.md)
+- [Homogeneity of a depth-four circuit](homogeneity-of-depth-four-circuits.md)
+- [Size of a depth-four circuit](size-of-a-depth-four-circuit.md)
+- [Formal degree of a depth-three presentation](depth-three-formal-degree.md)
+- [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
+- [Evaluation of a depth-four circuit](evaluation-of-a-depth-four-circuit.md)
 
 ## Sources
 
-- M. Agrawal, V. Vinay, "Arithmetic circuits: a chasm at depth four", FOCS (2008).
-- A. Gupta, P. Kamath, N. Kayal, R. Saptharishi, "Approaching the chasm at depth four", Journal of the ACM 61 (2014); CCC (2013); ECCC TR12-098, revision 3, §1, "The model", equation (1), and "Background" (size as the number of operations).
-- R. Saptharishi, "A survey of lower bounds in arithmetic circuit complexity", version 9.0.3 (2021), Chapter 19, Definition 19.1, <https://github.com/dasarpmar/lowerbounds-survey/releases/tag/v9.0.3>.
+- [A. Gupta, P. Kamath, N. Kayal and R. Saptharishi, *Approaching the chasm at depth four*, ECCC TR12-098, revision 3](https://eccc.weizmann.ac.il/report/2012/098/revision/3/download/): §1, “The model”, equation (1) and the definition of top fan-in (p. 2).
+- [R. Saptharishi, *A survey of lower bounds in arithmetic circuit complexity*, v9.0.3](https://github.com/dasarpmar/lowerbounds-survey/releases/tag/v9.0.3): Chapter 19, Definition 19.1 (layered expression, top fan-in and factor-degree bounds).

@@ -9,7 +9,11 @@ Use projected shifted partials with respect to a set of derivatives along carefu
 ## Depends on
 
 - [Agrawal–Vinay–Koiran–Tavenas reduction to depth four](../depth-reduction-and-chasms/agrawal-vinay-tavenas.md)
-- [Homogeneous depth-four circuits with bounded bottom fan-in](../depth-reduction-and-chasms/homogeneous-depth-four.md)
+- [Depth-four circuit presentation](../depth-reduction-and-chasms/homogeneous-depth-four.md)
+- [Polynomial of a depth-four circuit](../depth-reduction-and-chasms/polynomial-of-a-depth-four-circuit.md)
+- [Depth-four circuits with bounded factor degree](../depth-reduction-and-chasms/depth-four-circuits-with-bounded-factor-degree.md)
+- [Homogeneity of a depth-four circuit](../depth-reduction-and-chasms/homogeneity-of-depth-four-circuits.md)
+- [Size of a depth-four circuit](../depth-reduction-and-chasms/size-of-a-depth-four-circuit.md)
 
 ## Proof depends on
 

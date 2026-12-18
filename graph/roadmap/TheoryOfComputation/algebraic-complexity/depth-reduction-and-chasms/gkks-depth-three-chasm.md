@@ -10,6 +10,9 @@ Start from the depth-four reduction. Convert each product of $O(\sqrt{d})$ botto
 
 - [Arithmetic circuit](../arithmetic-circuits/arithmetic-circuit.md)
 - [Valiant's VP versus VNP conjecture](../valiant-s-vp-versus-vnp-conjecture.md)
+- [Depth-four circuit presentation](homogeneous-depth-four.md)
+- [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
+- [Depth-four circuits with bounded factor degree](depth-four-circuits-with-bounded-factor-degree.md)
 
 ## Proof depends on
 

@@ -8,7 +8,11 @@ Apply depth reduction to obtain a circuit of depth $O(\log d)$ in which each mul
 
 ## Depends on
 
-- [Homogeneous depth-four circuits with bounded bottom fan-in](homogeneous-depth-four.md)
+- [Depth-four circuit presentation](homogeneous-depth-four.md)
+- [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
+- [Depth-four circuits with bounded factor degree](depth-four-circuits-with-bounded-factor-degree.md)
+- [Homogeneity of a depth-four circuit](homogeneity-of-depth-four-circuits.md)
+- [Size of a depth-four circuit](size-of-a-depth-four-circuit.md)
 - [Arithmetic circuit](../arithmetic-circuits/arithmetic-circuit.md)
 
 ## Proof depends on
