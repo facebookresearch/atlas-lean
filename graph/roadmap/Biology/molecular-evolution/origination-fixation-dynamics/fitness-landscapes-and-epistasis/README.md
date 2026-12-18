@@ -7,3 +7,5 @@ Combinatorially complete sets of mutants assayed for fitness, growth or drug res
 - [Environment-dependent fitness landscapes](environment-dependent-fitness-landscapes/README.md)
 - [Selection stringency in directed evolution](selection-stringency-in-directed-evolution/README.md)
 - [Time scale of evolutionary discovery](time-scale-of-evolutionary-discovery/README.md)
+- [Kauffman–Levin and Weinberger NK fitness landscape theorem](kauffman-levin-weinberger-nk-fitness-landscapes.md)
+- [Stadler–Reidys elementary landscape graph-Laplacian decomposition](stadler-reidys-elementary-landscape-decomposition.md)

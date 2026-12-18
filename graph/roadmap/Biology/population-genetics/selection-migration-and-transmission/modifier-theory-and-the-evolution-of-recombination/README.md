@@ -16,3 +16,4 @@
 
 - [Supergenes and inversions](supergenes-and-inversions.md)
 - [Growth factor of a rare recombination-suppressing inversion at a continent–island equilibrium](rare-inversion-growth-factor-at-an-equilibrium.md)
+- [Kondrashov's deterministic mutation hypothesis for sex](kondrashov-deterministic-mutation-threshold.md)

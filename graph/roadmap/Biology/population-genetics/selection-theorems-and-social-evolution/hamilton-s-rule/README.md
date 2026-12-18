@@ -30,3 +30,7 @@
 - [The daughters of an aa,m colony](daughter-fraction-mutant-queen.md)
 - [The sons of the reproductive workers under recessive sterility](worker-son-fraction-recessive.md)
 - [The founding of colonies is binomial](colony-field-eq-binomial-prob-measure.md)
+
+## Viscous populations and local competition
+
+- [Taylor's cancellation theorem for viscous populations](taylor-cancellation-theorem-viscous-populations.md)

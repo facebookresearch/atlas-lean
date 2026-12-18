@@ -10,3 +10,6 @@ Lineages that randomize offspring phenotypes across environments that fluctuate 
 - [Kelly bet-hedging as the unique competitive equilibrium](kelly-bet-hedging-as-the-unique-competitive-equilibrium.md)
 - [Growth-rate variance of a phenotype-switching population in a Markov environment](growth-rate-variance-of-a-phenotype-switching-population-in-a-markov-environment.md)
 - [Cohen Bet Hedging](cohen-bet-hedging/README.md)
+- [Gillespie's within-generation variance penalty (bet-hedging) theorem](gillespie-within-generation-variance-penalty.md)
+- [Haldane–Jayakar geometric mean fitness criterion](haldane-jayakar-geometric-mean-criterion.md)
+- [Karlin–Liberman stochastic local stability theorem](karlin-liberman-stochastic-local-stability.md)

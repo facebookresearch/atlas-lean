@@ -61,3 +61,7 @@
 - [The constant √5 − 1 is below π / 2](sqrt-five-sub-one-lt-pi-div-two.md)
 - [The stability range rτ < √5 − 1 as a range of delays](mul-lt-sqrt-five-sub-one-iff.md)
 - [The nonlinear stability bound lies below the critical delay](sqrt-five-sub-one-div-lt-critical-delay.md)
+
+## Global stability and Wright's conjecture
+
+- [Wright's conjecture on global stability of the delayed logistic equation](wright-conjecture-delayed-logistic-global-stability.md)

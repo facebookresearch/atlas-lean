@@ -26,3 +26,4 @@
 - [Quadratic-approximation estimator of the selection gradient](quadratic-approximation-estimator-of-the-selection-gradient.md)
 - [Stability under a time varying g matrix](stability-under-a-time-varying-g-matrix/README.md)
 - [Pearson–Aitken selection formulas under linear homoscedastic regression](pearson-aitken-lawley-selection-formulas.md)
+- [Lande's phenotypic peak-shift and genetic drift diffusion theorem](lande-phenotypic-peak-shift-diffusion-theorem.md)

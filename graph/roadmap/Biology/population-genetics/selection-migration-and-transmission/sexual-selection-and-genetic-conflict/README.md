@@ -11,3 +11,4 @@
 - [Selfish genetic elements: separate transmission-conflict models](selfish-genetic-elements-and-suppressors.md)
 - [A recessive lethal limits meiotic drive except at complete transmission](meiotic-drive-with-a-recessive-lethal-converges.md)
 - [Invasion and loss in a specified maternal-transmission model](invasion-of-a-maternally-inherited-element.md)
+- [Kirkpatrick's line-of-equilibria theorem for two-locus sexual selection](kirkpatrick-two-locus-sexual-selection-equilibria.md)

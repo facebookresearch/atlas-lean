@@ -14,7 +14,7 @@ So multiplicative fertility selection reduces exactly to [sex-differential viabi
 
 2. *A non-multiplicative fertility leaves Hardy–Weinberg proportions.* Take $u=v=(\tfrac14,\tfrac12,\tfrac14)$ on $(AA,Aa,aa)$, $f(AA,aa)=f(aa,AA)=1$ and $f=0$ for every other pair. Then $\bar f=\tfrac18$ and $z=(0,1,0)$. Since Hardy–Weinberg proportions $(p^2,2p(1-p),(1-p)^2)$ have heterozygote frequency at most $\tfrac12$, the zygote law after one generation is not in Hardy–Weinberg proportions for any allele frequency, although both parental laws are.
 
-Whether some fertility matrix admits a trajectory along which mean fertility $\bar f$ decreases is not asserted here.
+For symmetric fertility matrices along which mean fertility $\bar f$ decreases from one generation to the next, see [Pollak's theorem: mean fertility need not increase under fertility selection](../selection-theorems-and-social-evolution/multilocus-and-fertility-selection-dynamics/pollak-decreasing-mean-fertility-selection.md).
 
 ## Depends on
 
@@ -26,7 +26,6 @@ A full proof page must establish:
 
 - The factorization in part 1: the mixture over pairs with product weights $u(g_m)a(g_m)\,v(g_f)b(g_f)$ factors into the product of the male and female gamete laws.
 - The exact rational computation of part 2, and that this $f$ is not of product form ($a(AA)b(aa)=1$ and $a(aa)b(AA)=1$ force $a(AA)b(AA)>0$, while $f(AA,AA)=0$).
-- Whether there exist a fertility matrix $f$ and an initial state for which mean fertility $\bar f$ decreases from one generation to the next; if so, an explicit exact rational example.
 
 ## Sources
 

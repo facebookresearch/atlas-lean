@@ -26,3 +26,4 @@ Gene regulatory, signalling and cellular circuits: Boolean and multivalued logic
 - [Symmetric limit cycles of circular negative-feedback networks](symmetric-limit-cycles-of-circular-negative-feedback-networks/README.md)
 - [Threshold Boolean automata networks](threshold-boolean-automata-networks/README.md)
 - [Time-delay Boolean networks](time-delay-boolean-networks/README.md)
+- [Tyson–Novák cell-cycle bistable hysteresis and checkpoints](tyson-novak-cell-cycle-bistable-hysteresis.md)

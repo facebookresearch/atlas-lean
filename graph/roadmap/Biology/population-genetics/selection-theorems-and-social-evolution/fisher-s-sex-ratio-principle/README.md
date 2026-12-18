@@ -12,3 +12,4 @@
 - [Son fraction among offspring for a given investment in sons](son-fraction.md)
 - [Sex-ratio fitness with costs equals Shaw–Mohler fitness of investment](wcost-eq.md)
 - [Equal investment biases the son fraction toward the cheaper sex](son-fraction-half.md)
+- [Hamilton's local mate competition optimal sex-ratio theorem](hamilton-local-mate-competition-sex-ratio.md)

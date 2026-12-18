@@ -15,6 +15,8 @@ Mathematical models of antigen-driven effector and memory T-cell differentiation
 - [Is Solution](is-solution.md)
 - [Single Clone](single-clone.md)
 - [Effector Memory Rates](effector-memory-rates.md)
+- [Nowak–May HIV antigenic diversity threshold](nowak-may-hiv-antigenic-diversity-threshold.md)
+- [Perelson–Oster immune repertoire shape-space covering theorem](perelson-oster-immune-shape-space-covering.md)
 
 ## Related topics
 

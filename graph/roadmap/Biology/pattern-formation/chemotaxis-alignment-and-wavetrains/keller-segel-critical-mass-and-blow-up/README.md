@@ -23,3 +23,4 @@ Two-dimensional parabolic–elliptic Patlak–Keller–Segel chemotaxis: mass co
 - [Two-dimensional Keller–Segel virial identity](keller-segel-two-dimensional-virial-identity.md)
 - [Supercritical finite-time blow-up above the 8pi mass threshold](keller-segel-supercritical-finite-time-blow-up.md)
 - [Subcritical global existence below 8pi via logarithmic HLS](keller-segel-subcritical-global-existence-via-log-hls.md)
+- [Herrero–Velázquez chemotactic collapse blow-up profile theorem](herrero-velazquez-chemotactic-collapse-profile.md)

@@ -18,3 +18,4 @@ Evolutionary dynamics and games in populations, and the control of exploited and
 - [Optimal harvesting of age-structured populations](optimal-harvesting-of-age-structured-populations/README.md)
 - [Stochastic optimal harvesting with quadratic effort cost](stochastic-optimal-harvesting-with-quadratic-effort-cost/README.md)
 - [Sustainable singular harvesting in random environments](sustainable-singular-harvesting-in-random-environments/README.md)
+- [Clark's fundamental equation of renewable resources and bioeconomic extinction](clark-bioeconomic-extinction-theorem.md)

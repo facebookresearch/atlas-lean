@@ -4,3 +4,4 @@
 - [The theta model of type I excitability](ermentrout-kopell-canonical-theta-model-for-type-i-excitability.md)
 - [Type I membranes have nonnegative phase-resetting curves](ermentrout-type-i-membranes-have-nonnegative-phase-resetting-curves-pr.md)
 - [Neuronal excitability, dendrites and microcirculation](neuronal-excitability-dendrites-and-microcirculation/README.md)
+- [Spiking, bursting and gamma synchrony](spiking-bursting-and-gamma-synchrony/README.md)

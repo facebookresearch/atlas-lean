@@ -38,3 +38,4 @@
 - [Centered natural frequencies](centered-frequencies.md)
 - [Directed Hamiltonian path in the graph of an incidence matrix](is-incidence-hamiltonian-path.md)
 - [Optimal weight corrections](is-optimal-weight-correction.md)
+- [Central pattern generators and locomotion gaits](central-pattern-generators/README.md)

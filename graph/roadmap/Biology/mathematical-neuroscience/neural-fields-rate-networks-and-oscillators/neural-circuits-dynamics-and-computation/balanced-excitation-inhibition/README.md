@@ -7,3 +7,4 @@ van Vreeswijk–Sompolinsky sparse balanced E–I networks, linear response and 
 - [Inhibition-stabilized fast tracking of the two-population balanced state](balanced-network-inhibition-stabilized-dynamics.md)
 - [Self-consistent O(1) input variance and active decorrelation in balanced networks](balanced-state-self-consistent-input-variance.md)
 - [Brunel mean-field phase diagram of sparse excitatory–inhibitory integrate-and-fire networks](brunel-sparse-ei-spiking-phase-diagram.md)
+- [Rajan–Abbott Dale's-law eigenvalue spectrum](rajan-abbott-dales-law-eigenvalue-spectrum.md)

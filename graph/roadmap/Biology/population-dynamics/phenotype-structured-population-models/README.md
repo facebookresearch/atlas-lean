@@ -16,3 +16,6 @@ Non-local partial differential equations for a population density $n(t,x,y)$ str
 - [Formal Approximation](formal-approximation.md)
 - [Formal Front](formal-front.md)
 - [Exists monomorphic invasion fronts](exists-monomorphic-invasion-fronts.md)
+- [Gurtin–MacCamy nonlinear age-structured population PDE theorem](gurtin-maccamy-nonlinear-age-structured-pde.md)
+- [Michel–Mischler–Perthame general relative entropy theorem](michel-mischler-perthame-general-relative-entropy.md)
+- [Webb's asynchronous exponential growth theorem for structured populations](webb-asynchronous-exponential-growth-theorem.md)

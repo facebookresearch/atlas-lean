@@ -27,6 +27,7 @@
 - [Hypotheses of the fitness-valley model](is-fitness-valley.md)
 - [The reduced success probability](success-prob.md)
 - [Recursion and explicit bounds for the reduced success probability in a fitness valley](success-prob-eq-and-bounds.md)
+- [Adaptive walks on mutational landscapes](adaptive-walks/README.md)
 
 ## Sequential fixation and stochastic tunneling
 
