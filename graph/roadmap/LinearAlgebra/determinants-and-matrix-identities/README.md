@@ -18,6 +18,7 @@ Determinant expansions and identities, determinants of special products and expo
 - [Symmetry criterion for matrices indexed by a product](symmetry-of-matrices-indexed-by-a-product/README.md)
 - [Symplectic matrices have determinant one](determinant-of-symplectic-matrices/README.md)
 - [Operator and matrix exponentials agree](exp-to-clm.md)
+- [Cayley–Hamilton identity for $2 \times 2$ matrices](mul-self-eq-trace-smul-sub-det-smul-one.md)
 - [Idempotent 2 × 2 matrices of trace one have determinant zero](det-eq-zero-of-is-idempotent-elem-of-tra.md)
 - [Determinant-one elements of GL₂(ℤ/3ℤ) are the identity or commutators](eq-one-or-eq-commutator-of-det-eq-one.md)
 - [Closed-form determinants of small integer matrices](closed-form-determinants-of-small-integer-matric/README.md)

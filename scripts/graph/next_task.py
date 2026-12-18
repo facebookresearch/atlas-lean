@@ -2,7 +2,7 @@
 """Pick ATLAS work: what waits on you, then a pull request its author left, then a review or a free task.
 
     python3 scripts/graph/next_task.py [--json] [-n N] [--mine] [--login LOGIN] [--type TYPE] [--domain AREA]...
-                                       [--active-review PR] [--data DIR_OR_URL] [--allow-stale]
+                                       [--active-review PR] [--data DIR_OR_URL] [--claims DIR_OR_URL] [--allow-stale]
     python3 scripts/graph/next_task.py --merge [--ready] [--json] [--data DIR_OR_URL]
 
 docs/contributing/picking-work.md says how to pick and claim; docs/infra/work-in-progress.md describes the
@@ -35,7 +35,9 @@ or still being built, and refuses takeovers and new work past six hours unless -
    picking at the same moment spread over the areas, and lists -n alternatives after it (--seed fixes the draw).
    With a token, one GitHub search for the chosen task among the open pull requests updated since the list's
    `indexed_through`; if one of them claims it on a `Tasks:` or `Nodes:` line, the task is dropped and the next one
-   drawn is chosen.
+   drawn is chosen. Nor is a task free that claims-public.json.gz (the branch public-claims, or --claims) lists:
+   work taken without a pull request yet. The picker reads it once and goes on without it, saying so, when it
+   cannot; it warns too when that file is more than an hour old.
 
 --merge prints the merge tasks instead (docs/infra/merging.md#merge-tasks): each merge area's holder in the list, or
 free, read with no token; with --ready, the ready-to-merge pull requests, the longest waiting first, one number a line.
@@ -52,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
 import json
 import math
 import os
@@ -63,12 +66,15 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPOSITORY = "facebookresearch/atlas-lean"
 API = "https://api.github.com"
 RELEASE = f"https://github.com/{REPOSITORY}/releases/download/work-data/"
+CLAIMS = f"https://raw.githubusercontent.com/{REPOSITORY}/public-claims/"
+CLAIMS_SCHEMA = "atlas-public-claims/v1"
 TASKS_SCHEMA = "atlas-work-tasks/v1"
 PROGRESS_SCHEMA = "atlas-in-progress/v1"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
@@ -193,6 +199,26 @@ def load_data(source: str) -> tuple[dict, dict]:
         raise Failure(f"{source} does not hold a job list ({TASKS_SCHEMA}) and an in-progress list "
                       f"({PROGRESS_SCHEMA})") from None
     return tasks, progress
+
+
+def held_elsewhere(source: str, notes: list[str]) -> set[str]:
+    """The ids claims-public.json.gz (CLAIMS_SCHEMA) in the folder or at the address *source* lists, read once; none,
+    with a note, when it cannot be read or is malformed, and a note too when it is more than an hour old."""
+    url = re.match(r"https?://", source) is not None
+    where = source.rstrip("/") + "/claims-public.json.gz" if url else os.path.join(source, "claims-public.json.gz")
+    try:
+        data = request(where) if url else Path(where).read_bytes()
+        claims = json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
+        if claims["schema"] != CLAIMS_SCHEMA or not isinstance(claims["claimed_ids"], dict):
+            raise ValueError
+        age = datetime.now(timezone.utc) - moment(claims["generated_at"])
+    except (Failure, OSError, EOFError, ValueError, KeyError, TypeError, AttributeError, zlib.error,
+            http.client.HTTPException):
+        notes.append(f"no claims-public.json.gz read from {source}: tasks taken without a pull request are not skipped")
+        return set()
+    if age > STALE:
+        notes.append(f"claims-public.json.gz is {int(age.total_seconds() // 60)} min old: newer claims may be missing")
+    return {i for i in claims["claimed_ids"] if isinstance(i, str)}
 
 
 def moment(text: str) -> datetime:
@@ -570,6 +596,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="the review you hold: no review turn while you wait on it")
     parser.add_argument("--data", metavar="DIR_OR_URL", default=RELEASE,
                         help="where tasks.json.gz and in-progress.json.gz are (default the release work-data)")
+    parser.add_argument("--claims", metavar="DIR_OR_URL",
+                        help="where claims-public.json.gz is (default public-claims, or --data when given)")
     parser.add_argument("--allow-stale", action="store_true",
                         help="pick new work even from an in-progress list more than six hours old")
     parser.add_argument("--seed", type=int, help="fix the draw among the first tasks, for tests (default random)")
@@ -639,6 +667,8 @@ def main(argv: list[str] | None = None) -> int:
                          if turn["decision"] == "new_work" else
                          "reviews: no awaiting-review pull request on the in-progress list that you did not open")
         held, recent = claimed(progress)
+        held |= held_elsewhere(args.claims if args.claims is not None
+                               else (CLAIMS if args.data.rstrip("/") == RELEASE.rstrip("/") else args.data), notes)
         kinds = {"statement": ("statement",), "proof": ("proof",), "formalization": ("statement", "proof")}
 
         def formal_key(task: dict) -> tuple:
