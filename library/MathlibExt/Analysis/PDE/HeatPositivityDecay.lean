@@ -52,17 +52,10 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 
 namespace MathlibExt.Analysis.PDE.HeatKernel
 
--- The heat kernel on `E n` is its constant factor `(4πt)^(-n/2)` times a Gaussian factor in
--- `(0, 1]`.
-private theorem heatKernel_E (n : ℕ) (t : ℝ) (z : E n) :
-    heatKernel (E n) t z = (4 * Real.pi * t) ^ (-(n : ℝ) / 2) * Real.exp (-‖z‖ ^ 2 / (4 * t)) := by
-  unfold heatKernel
-  rw [finrank_euclideanSpace_fin]
-
 -- For `t > 0` the heat kernel is at most its value `(4πt)^(-n/2)` at the origin.
 private theorem heatKernel_le (n : ℕ) {t : ℝ} (ht : 0 < t) (z : E n) :
     heatKernel (E n) t z ≤ (4 * Real.pi * t) ^ (-(n : ℝ) / 2) := by
-  rw [heatKernel_E]
+  simp only [heatKernel, finrank_euclideanSpace_fin]
   have hc : 0 ≤ (4 * Real.pi * t) ^ (-(n : ℝ) / 2) := by positivity
   have he : Real.exp (-‖z‖ ^ 2 / (4 * t)) ≤ 1 := by
     rw [Real.exp_le_one_iff]
