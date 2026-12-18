@@ -1067,10 +1067,20 @@ private theorem isMaynardProfile_sixProfile : IsMaynardProfile 6 sixProfile := b
     rw [maynardJ_sixProfile]
     norm_num
 
+end WantedExt.NumberTheory.MaynardVariationalBounds
+
+namespace MathlibExt.NumberTheory.MaynardVariationalBounds
+
+open WantedExt.NumberTheory.MaynardVariationalBounds
+
 /-- **`M₆ ≥ 1300/627`.** Maynard's variational quantity for `k = 6` is at least `1300/627`, the
-ratio `(∑ₘ J₆^{(m)}(F)) / I₆(F)` of the profile `F(t) = (1 - ∑ tᵢ) + (∑ tᵢ²) / 4` on the simplex
-(computed as in J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 8, from the
-factorial moments of the simplex). -/
+ratio `(∑ₘ J₆^{(m)}(F)) / I₆(F)` of the profile `F(t) = (1 - ∑ tᵢ) + (∑ tᵢ²) / 4` on the simplex.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), Section 8: the profile has the form (8.1) with
+`P = (1 - P₁) + P₂ / 4`, and `I₆(F) = 19/268800` and `J₆^{(m)}(F) = 13/532224` follow from the
+factorial moments of the simplex as in Lemmas 8.1 and 8.2. This profile and the value `1300/627`
+are derived here. -/
 theorem div_le_maynardM_six : (1300 : ℝ) / 627 ≤ maynardM 6 := by
   have hratio : maynardRatio 6 sixProfile = 1300 / 627 := by
     change (∑ m : Fin 6, maynardJ 6 m sixProfile) / maynardI 6 sixProfile = _
@@ -1082,12 +1092,20 @@ theorem div_le_maynardM_six : (1300 : ℝ) / 627 ≤ maynardM 6 := by
   rwa [hratio] at hM
 
 /-- **`M₆ > 2 / 0.971`.** Maynard's variational quantity for `k = 6` exceeds `2000/971`, which is
-what level of distribution `0.971` needs to give two primes in every admissible `6`-tuple
-(D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*, arXiv:math/0508185v1,
-Theorem 1, second sentence; J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3,
-Proposition 4.2). -/
+what level of distribution `0.971` needs to give two primes in every admissible `6`-tuple.
+
+Sources: D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*, Ann. of Math. 170
+(2009) 819–862 (arXiv:math/0508185v1), Theorem 1, second sentence; J. Maynard, *Small gaps
+between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3), Proposition 4.2 (two
+primes when `θ M_k / 2 > 1`). The bound follows here from `div_le_maynardM_six`. -/
 theorem two_thousand_div_971_lt_maynardM_six : (2000 : ℝ) / 971 < maynardM 6 :=
   lt_of_lt_of_le (by norm_num) div_le_maynardM_six
+
+end MathlibExt.NumberTheory.MaynardVariationalBounds
+
+namespace WantedExt.NumberTheory.MaynardVariationalBounds
+
+open MathlibExt.NumberTheory.MaynardVariationalBounds
 
 private theorem pi_density (N : ℕ) {w : ℝ → ℝ} (hw0 : ∀ t, 0 ≤ w t) (hwi : Integrable w μ₁)
     [IsProbabilityMeasure (μ₁.withDensity (fun t => ENNReal.ofReal (w t)))] :

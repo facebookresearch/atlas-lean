@@ -35,13 +35,13 @@ example : 0 ∈ engelsmaTuple ∧ 600 ∈ engelsmaTuple ∧ 2 ∉ engelsmaTuple 
 
 -- Maynard's variational quantity for six shifts exceeds `2 / 0.971`.
 example : (2 : ℝ) / 0.971 < maynardM 6 := by
-  have := WantedExt.NumberTheory.MaynardVariationalBounds.two_thousand_div_971_lt_maynardM_six
+  have := MathlibExt.NumberTheory.MaynardVariationalBounds.two_thousand_div_971_lt_maynardM_six
   norm_num at this ⊢
   linarith
 
 example : (2 : ℝ) < maynardM 6 :=
   lt_of_lt_of_le (by norm_num)
-    WantedExt.NumberTheory.MaynardVariationalBounds.div_le_maynardM_six
+    MathlibExt.NumberTheory.MaynardVariationalBounds.div_le_maynardM_six
 
 -- A smooth Maynard profile in dimension `0`: the constant `1` on the one-point space.
 example : IsSmoothMaynardProfile 0 fun _ => 1 := by

@@ -662,7 +662,7 @@ private theorem two_le_primeShiftCount_infinite_of_level_ge_of_maynardAsymptotic
   have hθ0 : 0 < min ϑ 1 := lt_of_lt_of_le (by norm_num) h0971
   have hMA := hMay (min ϑ 1) hθ0 (min_le_right _ _) fun θ' h0 h1 =>
     hlevel θ' h0 (lt_of_lt_of_le h1 (min_le_left _ _))
-  have hM := WantedExt.NumberTheory.MaynardVariationalBounds.two_thousand_div_971_lt_maynardM_six
+  have hM := MathlibExt.NumberTheory.MaynardVariationalBounds.two_thousand_div_971_lt_maynardM_six
   have h := infinite_lt_primeShiftCount_of_maynardAsymptotics hθ0 hMA H' hH' 1 (by
     rw [hcard, div_lt_iff₀ hθ0]
     nlinarith [mul_pos (sub_pos.mpr hM) hθ0])
