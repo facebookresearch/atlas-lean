@@ -160,7 +160,7 @@ private theorem encF_init (j : Fin (𝒫).width) :
       simp only [Prm.enc, Bit.code, hN, hi]
       rw [Bool.eq_iff_iff]
       simp only [decide_eq_true_eq, Bool.or_eq_true]
-      have := Code.zero_lt_stateBound c
+      have : 0 < c.stateBound := Nat.succ_pos _
       omega
     | cell i u bb =>
       simp only [Prm.enc, Code.Config.init, Bit.code, hN, hm, tape_cell_nil]
@@ -176,7 +176,7 @@ private theorem encF_init (j : Fin (𝒫).width) :
       rfl
   · have h0 : (j : ℕ) ≠ 0 := by
       intro h0
-      exact h ⟨.st ⟨0, Code.zero_lt_stateBound c⟩, Fin.ext (by simp [Bit.idx, Bit.code, h0])⟩
+      exact h ⟨.st ⟨0, Nat.succ_pos _⟩, Fin.ext (by simp [Bit.idx, Bit.code, h0])⟩
     have h1 : (j : ℕ) ≠ c.stateBound + 1 := by
       intro h1
       exact h ⟨.ip ⟨1, by rw [hm]; omega⟩, Fin.ext (by simp [Bit.idx, Bit.code, h1, hN])⟩
