@@ -11,15 +11,15 @@ The index set is not required to be finite.
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [Frobenius power of an ideal](bracket-power.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
 
 ## Proof depends on
 
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
 
 ## Expansion
 
