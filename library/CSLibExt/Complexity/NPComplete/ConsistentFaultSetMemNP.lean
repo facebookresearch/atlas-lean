@@ -36,9 +36,11 @@ binary.
   an encoding `x` (`length_certificateOf_le_of_decode`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`; `checkRaw_eq` relates it to
-  `check`. To test that no arc is listed twice, a finite-state scan mapped over the frames of the
-  tests (`Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap`) writes each arc with the
-  canonical binary codes of its two units, and the multiplicity check
+  `check`. A raw test is `δ(δ(U) ++ V) ++ [a]`, where `δ(p)` is the self-delimiting frame
+  `delimit p` of a bit string `p` and `U` and `V` are the raw codes of the two units. To test that
+  no arc is listed twice, a finite-state scan mapped over the frames of the tests
+  (`Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap`) writes each arc with the canonical
+  binary codes of its two units, and the multiplicity check
   `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` asks that no code occurs twice. The
   codes are made canonical first because one unit has several raw forms: a binary payload whose
   last bit is `0` decodes as if a final `1` followed it.
@@ -267,7 +269,7 @@ private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {a
   obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
-/-- The frames of the canonical codes of the arcs of the raw tests `x`. -/
+/-- The frames of the canonical codes of the arcs of a list of raw tests. -/
 private def codesRaw : List Bool → List Bool :=
   frameMap arcStep arcFinish (false, false, false) ∘ frameMap firstStep (fun _ => []) (some false)
 
@@ -473,7 +475,6 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
   have hlen : tests.length ≤ x.length := decoded_middle_list_length_le hx
   obtain ⟨Np, r, rfl, hNp, -⟩ := decoded_pair_parts hx
   have en : decodeNat Np = n := Option.some.inj hNp
-  dsimp only at F ⊢
   have hcount : (certificateOf tests F).length ≤ 2 * tests.length := by
     rw [length_certificateOf]
     calc (F.filter fun k => k.val ∈ units tests).card ≤ (units tests).toFinset.card :=
