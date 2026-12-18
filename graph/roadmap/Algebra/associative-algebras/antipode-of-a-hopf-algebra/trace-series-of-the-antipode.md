@@ -16,9 +16,10 @@ Here the dimensions are viewed as scalars in $k$. The constant term of $h$ is $1
 
 ## Depends on
 
+- The field $k$ has [characteristic](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) zero.
 - The multiplication respects the internal grading ($H_pH_q\subseteq H_{p+q}$, as in `GradedAlgebra`); compatibility with the coalgebra grading means $\Delta(H_m)\subseteq\bigoplus_{p+q=m} H_p\otimes_k H_q$ (v2, §1.6, p. 7).
 - Each $H_m$ is a [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) over $k$; [Trace and determinant are invariant under semiconjugacy](../../../LinearAlgebra/linear-maps-and-duality/similarity-invariants-of-linear-maps/trace-and-determinant/trace-eq-and-det-eq-of-semiconj.md) explains why the matrix trace of its restricted antipode does not depend on the chosen basis.
-- In $k[[t]]$, a series is invertible exactly when its constant coefficient is a unit (`PowerSeries.isUnit_iff_constantCoeff`); here $h(0)=1$, and substituting $t^2$ puts $\dim_k H_m$ in degree $2m$.
+- [Units of the power series ring](../../../RingTheory/formal-power-series/units-order-and-completion/unit-criterion.md): in $k[[t]]$, a series is invertible exactly when its constant coefficient is a unit (`PowerSeries.isUnit_iff_constantCoeff`); here $h(0)=1$, and substituting $t^2$ puts $\dim_k H_m$ in degree $2m$.
 
 ## Proof depends on
 
