@@ -16,8 +16,8 @@ public import CSLibExt.Computability.LocalSampling
 * A machine that outputs `false` without reading the seed evaluates the constant family in three
   steps, so the constant family is a local sampler and its distribution under a uniform key is
   locally samplable.
-* No family with outputs of positive length is a local sampler for the zero time bound: every
-  evaluation needs at least one step.
+* No family is a local sampler for the zero time bound: evaluating an output bit takes at least
+  one step.
 * Two seeds that agree at address `i` give the identity sampler's evaluation of bit `i` the same
   result.
 * The uniform distribution on `N`-bit strings is locally samplable within `7 * (N.size + 1)` steps,
@@ -72,7 +72,7 @@ example :
 example (M : RandomAccessMachine) (m : ℕ) (r : Fin m → Bool) (N i : ℕ) :
     eval M m r N i 0 = none := rfl
 
--- No family with outputs of positive length is a local sampler for the zero time bound.
+-- No family is a local sampler for the zero time bound (look at its one output bit for `N = 1`).
 example (m : ℕ → ℕ) (S : (N : ℕ) → (Fin (m N) → Bool) → (Fin N → Bool)) :
     ¬ locallySamplableDistributions.localSampler m (fun _ => 0) S := by
   rw [locallySamplableDistributions.sampler_iff]
