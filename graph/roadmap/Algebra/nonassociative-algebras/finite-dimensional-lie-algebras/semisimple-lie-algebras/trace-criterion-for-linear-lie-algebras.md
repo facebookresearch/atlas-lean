@@ -18,9 +18,9 @@ Let $k$ be a field of characteristic $0$, $V$ a finite-dimensional vector space 
 
 ## Expansion
 
-- Find a source for the reduction of the criterion to a base field finitely generated over $\mathbb Q$ (the proof of Theorem 3.17 in Milne, 2013, p. 39, assumes it without stating it).
+- Find a source for the reduction of the criterion to a base field finitely generated over $\mathbb Q$.
 - Prove that a field finitely generated over $\mathbb Q$ embeds into $\mathbb C$ (stated without proof in Milne, 2013, Chapter I, §3, proof of Theorem 3.17, p. 39).
-- Prove that if $k=\mathbb C$ and $x\in[\mathfrak g,\mathfrak g]$, then $[Q(x),\mathfrak g]\subseteq\mathfrak g$ for every polynomial $Q$ as in [polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md) with $\alpha=x$ (asserted in Milne, 2013, Chapter I, §3, proof of Theorem 3.17, p. 39, with a printed reason that does not by itself give it: a polynomial in $x$ need not bracket $\mathfrak g$ into $\mathfrak g$).
+- Prove that if $k=\mathbb C$ and $x\in[\mathfrak g,\mathfrak g]$, then $[Q(x),\mathfrak g]\subseteq\mathfrak g$ for every polynomial $Q$ as in [polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md) with $\alpha=x$ (stated without proof in Milne, 2013, Chapter I, §3, proof of Theorem 3.17, p. 39).
 
 ## Sources
 
