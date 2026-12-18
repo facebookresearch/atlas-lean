@@ -19,6 +19,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.TuringMachine.BitOps
 public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
+import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -49,9 +50,10 @@ unrolled, so the certificate stays small when `n` is large and most vertices are
 The machine reuses the stacks, bit-stack primitives, register files, list recursions and decoding
 embeddings of `CSLibExt.Complexity.NPComplete.GraphColoring.Membership`. Its check phase adapts
 that module's check phase (the tests on one record, the counter and the final comparison are
-new), and its increment follows the private increment of
-`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership`; on numbers it is the carry-one case
-of the public `Cslib.Complexity.Karp.SSVerify.incB`, whose module this one does not import.
+new). The counter adds one in binary with the public carry step
+`Cslib.Complexity.ClosestBinarySucc.carry` followed by the move back
+`GraphColoring.Verification.moveAll`, a run that `Cslib.Complexity.ClosestBinarySucc.run_encodeNat`
+describes.
 -/
 
 @[expose] public section
@@ -621,133 +623,6 @@ private theorem dominatingSetDec_mem_NP_of_isPolyTime
 end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
 
 /-!
-## A bit-stack increment
-
-`incr`: one carry step of the least-significant-bit-first increment `incrBits` of a raw stack,
-moving the bits read onto a scratch stack; `incr_full` adds the move back.
--/
-
-namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
-
-open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification (Stk moveAll moveAll_run)
-
--- The carry-one case `incB true` of the public `Cslib.Complexity.Karp.SSVerify.incB`, whose module
--- this file does not import.
-/-- Least-significant-bit-first increment of a raw bit list. -/
-private def incrBits : List Bool → List Bool
-  | [] => [true]
-  | true :: r => false :: incrBits r
-  | false :: r => true :: r
-
--- The carry-one case of the public `Cslib.Complexity.Karp.SSVerify.incB_encodeNat`.
-private theorem incrBits_encodeNat (k : ℕ) :
-    incrBits (Computability.encodeNat k) = Computability.encodeNat (k + 1) := by
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    by_cases hk : k = 0
-    · subst hk
-      rfl
-    · rw [TM2Recursive.encodeNat_eq_cons hk, TM2Recursive.encodeNat_eq_cons (by omega : k + 1 ≠ 0)]
-      rcases Nat.mod_two_eq_zero_or_one k with h | h
-      · have h₁ : decide (k % 2 = 1) = false := by simp [h]
-        have h₂ : decide ((k + 1) % 2 = 1) = true := by simp; omega
-        rw [h₁, h₂]
-        simp only [incrBits]
-        congr 2
-        omega
-      · have h₁ : decide (k % 2 = 1) = true := by simp [h]
-        have h₂ : decide ((k + 1) % 2 = 1) = false := by simp; omega
-        rw [h₁, h₂]
-        simp only [incrBits]
-        rw [ih (k / 2) (by omega)]
-        congr 2
-        omega
-
-variable {K Λ : Type} [DecidableEq K] {M : Λ → TM2.Stmt (fun _ : K => Bool) Λ Bool}
-
-/-- One carry step of the increment of the raw stack `c`, moving the bit read onto `t`: a `true`
-becomes `false` and the carry goes on, a `false` or the end becomes `true` and it stops. -/
-private def incr (c t : K) (self back : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
-  .peek c (fun _ o => o.isNone) <| .branch id
-    (.push t (fun _ => true) <| .goto fun _ => back)
-    (.pop c (fun _ o => o.getD false) <| .branch id
-      (.push t (fun _ => false) <| .goto fun _ => self)
-      (.push t (fun _ => true) <| .goto fun _ => back))
-
-private theorem incr_run {self back : Λ} {c t : K} (hp : M self = incr c t self back)
-    (hct : c ≠ t) :
-    ∀ (p : List Bool) (v : Bool) (S : Stk K), S c = p →
-      ∃ v' S', RunLe M (p.length + 1) ⟨some self, v, S⟩ ⟨some back, v', S'⟩ ∧
-        (S' t).reverse ++ S' c = (S t).reverse ++ incrBits p ∧
-        (∀ k, k ≠ c → k ≠ t → S' k = S k) ∧ (S' t).length ≤ (S t).length + p.length + 1 := by
-  intro p
-  induction p with
-  | nil =>
-    intro v S hS
-    have hS' : TM2.stepAux (M self) v S = ⟨some back, true, update S t (true :: S t)⟩ := by
-      simp [hp, incr, TM2.stepAux, hS]
-    refine ⟨true, _, ⟨1, le_rfl, Run.single hS'⟩, ?_, ?_, ?_⟩
-    · simp [update_of_ne hct, hS, incrBits]
-    · intro k _ hk
-      simp [update_of_ne hk]
-    · simp
-  | cons b r ih =>
-    intro v S hS
-    cases b with
-    | false =>
-      have hS' : TM2.stepAux (M self) v S =
-          ⟨some back, false, update (update S c r) t (true :: S t)⟩ := by
-        simp [hp, incr, TM2.stepAux, hS, update_of_ne hct.symm]
-      refine ⟨false, _, ⟨1, by simp, Run.single hS'⟩, ?_, ?_, ?_⟩
-      · simp [update_of_ne hct, incrBits]
-      · intro k hk₁ hk₂
-        simp [update_of_ne hk₁, update_of_ne hk₂]
-      · simp
-    | true =>
-      let S₁ := update (update S c r) t (false :: S t)
-      obtain ⟨v', S', hr, h₁, h₂, h₃⟩ := ih true S₁ (by simp [S₁, update_of_ne hct])
-      have hS' : TM2.stepAux (M self) v S = ⟨some self, true, S₁⟩ := by
-        simp [hp, incr, TM2.stepAux, hS, S₁, update_of_ne hct.symm]
-      have hstep : TM2.step M ⟨some self, v, S⟩ = some ⟨some self, true, S₁⟩ := by
-        simp [TM2.step, hS']
-      refine ⟨v', S', (RunLe.trans ⟨1, le_rfl, Run.head hstep (Run.zero _)⟩ hr).mono
-        (by simp only [List.length_cons]; omega), ?_, ?_, ?_⟩
-      · rw [h₁]
-        simp [S₁, incrBits]
-      · intro k hk₁ hk₂
-        rw [h₂ k hk₁ hk₂]
-        simp [S₁, update_of_ne hk₁, update_of_ne hk₂]
-      · simp only [S₁, update_self, List.length_cons] at h₃
-        simp only [List.length_cons]
-        omega
-
-/-- When `M self` is the carry step `incr c t self back`, `M back` moves the stack `t` back onto `c`
-and goes to `next`, and `c ≠ t`, a run from `self` with `p` on `c` and `t` empty reaches `next`
-within `2 |p| + 4` steps, with `incrBits p` on `c` and every other stack unchanged. -/
-private theorem incr_full {self back next : Λ} {c t : K} (hp : M self = incr c t self back)
-    (hb : M back = moveAll t c back next) (hct : c ≠ t) {p : List Bool} {S : Stk K}
-    (hc : S c = p) (ht : S t = []) (v : Bool) :
-    ∃ v', RunLe M (2 * p.length + 4) ⟨some self, v, S⟩
-      ⟨some next, v', update S c (incrBits p)⟩ := by
-  obtain ⟨v₁, S₁, r₁, h₁, h₂, h₃⟩ := incr_run hp hct p v S hc
-  obtain ⟨v₂, r₂⟩ := moveAll_run hb hct.symm v₁ S₁
-  have he : update (update S₁ t []) c ((S₁ t).reverse ++ S₁ c) = update S c (incrBits p) := by
-    funext k
-    by_cases hk₁ : k = c
-    · subst hk₁
-      simp [h₁, ht]
-    · by_cases hk₂ : k = t
-      · subst hk₂
-        simp [update_of_ne hk₁, ht]
-      · simp [update_of_ne hk₁, update_of_ne hk₂, h₂ k hk₁ hk₂]
-  rw [he] at r₂
-  rw [ht] at h₃
-  exact ⟨v₂, (r₁.trans (r₂.le le_rfl)).mono (by simp at h₃; omega)⟩
-
-end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
-
-/-!
 ## The check phase of the DOMINATING SET verifier
 
 A component on the stacks `GraphColoring.Verification.Check.K` of the GRAPH COLORING check phase.
@@ -755,10 +630,10 @@ It starts with the canonical encodings `N` of `n` and `Kc` of `K`, and the canon
 encodings `U`, `V`, `A`, `B` of the first endpoints, second endpoints, first colors and second
 colors. It repeatedly takes the top record off `U, V, A, B` into the holding stacks
 `HU, HV, HA, HB`, tests it alone (`single`), adds one to `Kc` in binary when it is a link record
-(`incr`), and tests it against every later record (`pairOk`), moving the later records onto the
-temporary stacks `TU, TV, TA, TB` and back. When the records run out, it accepts exactly when
-`Kc` is not below `N`. The comparisons use the scratch stacks `S1`, `S2`, and the increment uses
-`S1`.
+(the carry step `Cslib.Complexity.ClosestBinarySucc.carry` and a move back), and tests it against
+every later record (`pairOk`), moving the later records onto the temporary stacks `TU, TV, TA, TB`
+and back. When the records run out, it accepts exactly when `Kc` is not below `N`. The comparisons
+use the scratch stacks `S1`, `S2`, and the increment uses `S1`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
@@ -880,7 +755,7 @@ private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
       | .hb => eqHB s.h s.x .S1 .S2 (.t s (.loop false)) (.t s (.r1 true)) (.t s (.r1 false))
   | .t s (.r1 o) => moveAll .S1 s.h (.t s (.r1 o)) (.t s (.r2 o))
   | .t s (.r2 o) => moveAll .S2 s.x (.t s (.r2 o)) (s.out o)
-  | .ic => incr .Kc .S1 .ic .ib
+  | .ic => Cslib.Complexity.ClosestBinarySucc.carry .Kc .S1 .ic .ib
   | .ib => moveAll .S1 .Kc .ib .ih
   | .ih => peekS .U .ih2 (.rs .u)
   | .ih2 => peekS .A (.t .e1 (.loop false)) (.rs .u)
@@ -1361,10 +1236,12 @@ loop. -/
 private theorem incr_regs (r : Regs) {k : ℕ} (hK : r.Kc = e k) (v : Bool) :
     ∃ v', RunLe prog (2 * (e k).length + 4) ⟨some .ic, v, r.stk⟩
       ⟨some .ih, v', (r.set .Kc (e (k + 1))).stk⟩ := by
-  obtain ⟨v', h⟩ := incr_full (M := prog) (self := .ic) (back := .ib) (next := .ih) (c := .Kc)
-    (t := .S1) rfl rfl (by decide) (p := e k) (S := r.stk) hK rfl v
-  rw [incrBits_encodeNat, update_stk r .Kc (by decide) (by decide)] at h
-  exact ⟨v', h⟩
+  obtain ⟨v', h⟩ := Cslib.Complexity.ClosestBinarySucc.run_encodeNat (M := prog) (self := .ic)
+    (back := .ib) (next := .ih) (a := .Kc) (t := .S1) rfl rfl (by decide) r.stk v rfl k hK
+  rw [update_stk r .Kc (by decide) (by decide)] at h
+  refine ⟨v', h.mono ?_⟩
+  rw [BinaryNatEncoding.length_encodeNat]
+  omega
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
 
