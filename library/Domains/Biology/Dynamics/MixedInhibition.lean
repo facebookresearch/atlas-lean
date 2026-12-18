@@ -8,20 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.MichaelisMenten
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
+import Mathlib.Tactic.Ring
+
 /-!
 # Mixed-inhibition mechanism
 
-The mixed (two-site) inhibition mechanism adds to competitive inhibition the dead-end step
-`ES + I ⇌ ESI`: the inhibitor binds both the free enzyme and the enzyme–substrate complex,
-and neither inhibitor complex makes product. The network `mixedNetwork` is the restricted
-mechanism with no step `EI + S ⇌ ESI` and no product-forming step from `ESI`. With
-`k₄ = kb₄ = 0` and `z ≡ 0` it is the competitive mechanism, and with `k₃ = kb₃ = 0` and
-`y ≡ 0` the uncompetitive mechanism; these special cases are not formalized here.
+* `WantedExt.Biology.MixedInhibitionWanted.massActionField_mixedNetwork` computes the
+  seven components of the mass-action field, verifies the reaction exclusions, and
+  gives the Michaelis and dissociation constants.
 -/
 
 @[expose] public section
@@ -40,7 +38,9 @@ inductive Species
 
 instance : Fintype Species where
   elems := {Species.S, Species.I, Species.E, Species.ES, Species.EI, Species.ESI, Species.P}
-  complete := by intro x; cases x <;> simp
+  complete := by
+    intro x
+    cases x <;> simp
 
 /-- The seven reactions: `E + S → ES` (`bindS`), `ES → E + S` (`unbindS`),
 `ES → E + P` (`catalyze`), `E + I → EI` (`bindI`), `EI → E + I` (`unbindI`),
@@ -52,7 +52,9 @@ inductive Reaction
 instance : Fintype Reaction where
   elems := {Reaction.bindS, Reaction.unbindS, Reaction.catalyze, Reaction.bindI,
     Reaction.unbindI, Reaction.bindESI, Reaction.unbindESI}
-  complete := by intro x; cases x <;> simp
+  complete := by
+    intro x
+    cases x <;> simp
 
 /-- Source complexes of the seven reactions: `E + S`, `ES`, `ES`, `E + I`, `EI`,
 `ES + I`, `ESI`, in reaction order. -/
@@ -159,6 +161,26 @@ def cxESI : Species → ℕ :=
 def cxEI : Species → ℕ :=
   fun q => if q = Species.EI then 1 else 0
 
+section Helpers
+
+private lemma no_react_EIplusS_ESI : ¬ mixedNetwork.Reacts cxEIplusS cxESI := by
+  rintro ⟨r, hsrc, _⟩
+  have hEI := congrFun hsrc Species.EI
+  have hS := congrFun hsrc Species.S
+  cases r <;> simp [mixedNetwork, mixedSrc, cxEIplusS] at hEI hS
+
+private lemma no_react_ESI_EIplusS : ¬ mixedNetwork.Reacts cxESI cxEIplusS := by
+  rintro ⟨r, _, hprod⟩
+  have hEI := congrFun hprod Species.EI
+  have hS := congrFun hprod Species.S
+  cases r <;> simp [mixedNetwork, mixedProd, cxEIplusS] at hEI hS
+
+private lemma prod_P_eq_zero_of_src_ES_eq_zero (r : Reaction)
+    (h : mixedNetwork.src r Species.ES = 0) : mixedNetwork.prod r Species.P = 0 := by
+  cases r <;> first | rfl | simp [mixedNetwork, mixedSrc] at h
+
+end Helpers
+
 /-- **Mixed-inhibition mass-action field.** With real rate constants `k₁, kb, k₂, k₃, kb₃,
 k₄, kb₄` (`kb = k₋₁`, `kb₃ = k₋₃`, `kb₄ = k₋₄`), in the model `k₁, k₂, k₃, kb₃, k₄,
 kb₄ > 0` and `kb ≥ 0`, the mass-action vector field of `mixedNetwork` is exactly the
@@ -178,7 +200,7 @@ Bulletin of Mathematical Biology 85 (2023) article 48,
 https://doi.org/10.1007/s11538-023-01150-7 (the uncompetitive special case; locators from
 arXiv:2211.10836v2, Section 6.2, Eqs. (64) and (65),
 https://arxiv.org/abs/2211.10836v2). -/
-theorem_wanted massActionField_mixedNetwork (k₁ kb k₂ k₃ kb₃ k₄ kb₄ : ℝ)
+public theorem massActionField_mixedNetwork (k₁ kb k₂ k₃ kb₃ k₄ kb₄ : ℝ)
     (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hk₃ : 0 < k₃) (hkb₃ : 0 < kb₃)
     (hk₄ : 0 < k₄) (hkb₄ : 0 < kb₄) (hkb : 0 ≤ kb)
     (x : Species → ℝ) :
@@ -206,5 +228,24 @@ theorem_wanted massActionField_mixedNetwork (k₁ kb k₂ k₃ kb₃ k₄ kb₄ 
     michaelisConstant k₁ kb k₂ = (kb + k₂) / k₁ ∧
     dissocEI k₃ kb₃ = kb₃ / k₃ ∧
     dissocESI k₄ kb₄ = kb₄ / k₄
+    := by
+  have _ := hk₁
+  have _ := hk₂
+  have _ := hk₃
+  have _ := hkb₃
+  have _ := hk₄
+  have _ := hkb₄
+  have _ := hkb
+  have no_prod_ESI (r : Reaction) (h : mixedNetwork.src r = cxESI) :
+      mixedNetwork.prod r Species.P = 0 :=
+    prod_P_eq_zero_of_src_ES_eq_zero r (congrFun h Species.ES)
+  have no_prod_EI (r : Reaction) (h : mixedNetwork.src r = cxEI) :
+      mixedNetwork.prod r Species.P = 0 :=
+    prod_P_eq_zero_of_src_ES_eq_zero r (congrFun h Species.ES)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, no_react_EIplusS_ESI, no_react_ESI_EIplusS,
+    no_prod_ESI, no_prod_EI, rfl, rfl, rfl⟩ <;>
+    simp [ReactionNetwork.massActionField, mixedNetwork, mixedSrc, mixedProd, mixedRates,
+      Finset.univ, Fintype.elems, substrateRate, inhibitorRate, enzymeRate, esComplexRate,
+      eiComplexRate, esiComplexRate] <;> ring
 
 end WantedExt.Biology.MixedInhibitionWanted
