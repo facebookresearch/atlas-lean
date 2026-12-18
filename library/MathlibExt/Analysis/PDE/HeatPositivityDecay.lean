@@ -41,7 +41,8 @@ dimension, `n = 0` included.
 
 ## References
 
-* [J. Kinnunen, *Partial Differential Equations* (§5.2, Remarks 5.3)][kinnunen2025pde]
+* [J. Kinnunen, *Partial Differential Equations* (§5.2, Remarks 5.3(3) and 5.3(4), p. 151)
+  (not read; unverified)][kinnunen2025pde]
 -/
 
 open MeasureTheory Filter Set
@@ -71,8 +72,8 @@ $$u(x, t) = \int_{\mathbb R^n} (4\pi t)^{-n/2} e^{-|x - y|^2/(4t)}\, g(y)\, dy$$
 is positive: a nonnegative initial temperature that is positive somewhere is positive everywhere
 at every positive time.
 
-Source: [J. Kinnunen, *Partial Differential Equations* (§5.2, Remarks 5.3(3),
-p. 151)][kinnunen2025pde], stated there for $n \ge 1$. -/
+Source: [J. Kinnunen, *Partial Differential Equations* (§5.2, Remarks 5.3(3), p. 151)
+(not read; unverified)][kinnunen2025pde]. -/
 theorem heatConvolution_pos {n : ℕ} {g : E n → ℝ} (hg : Continuous g) (hb : ∃ M, ∀ y, |g y| ≤ M)
     (hnn : ∀ y, 0 ≤ g y) {y₀ : E n} (hy₀ : 0 < g y₀) {t : ℝ} (ht : 0 < t) (x : E n) :
     0 < heatConvolution n g t x := by
@@ -107,8 +108,8 @@ $$\sup_{x \in \mathbb R^n} |u(x, t)| \le (4\pi t)^{-n/2} \int_{\mathbb R^n} |g(y
 the supremum taken in $[0, \infty]$, and $u(\cdot, t)$ tends to zero uniformly on $\mathbb R^n$ as
 $t \to \infty$.
 
-Source: [J. Kinnunen, *Partial Differential Equations* (§5.2, Remarks 5.3(4),
-p. 151)][kinnunen2025pde], stated there for $n \ge 1$ and smooth compactly supported $g$. -/
+Source: [J. Kinnunen, *Partial Differential Equations* (§5.2, Remarks 5.3(4), p. 151)
+(not read; unverified)][kinnunen2025pde]. -/
 theorem heatConvolution_supNorm_le_and_tendstoUniformly {n : ℕ} (hn : 0 < n) {g : E n → ℝ}
     (hg : Integrable g) :
     (∀ t, 0 < t → supNormOn (heatConvolution n g t) univ ≤

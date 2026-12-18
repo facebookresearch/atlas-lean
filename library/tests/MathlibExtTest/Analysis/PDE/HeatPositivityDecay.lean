@@ -17,8 +17,8 @@ import MathlibExt.Analysis.PDE.PoissonDirichlet
 * A tent-shaped initial temperature on `ℝ²`, positive only on the unit ball, gives a positive
   temperature at every point at time `1`; on the one-point space `ℝ⁰` the constant datum `1`
   stays positive.
-* Smooth compactly supported data, the class of the source, are integrable, so they satisfy the
-  decay bound, and on `ℝ³` their evolution tends to zero uniformly.
+* Smooth compactly supported data are integrable, so they satisfy the decay bound, and on `ℝ³`
+  their evolution tends to zero uniformly.
 * On `ℝ⁰` the evolution of the constant datum `1` is `1` at every positive time, so it does not
   tend to zero: the uniform decay needs `n ≥ 1`.
 -/
