@@ -95,7 +95,8 @@ private lemma lj_upow_six (σ r₀ : ℝ) (hσ : 0 < σ)
   norm_num
   field_simp
 
-/-- Lennard-Jones energy at its minimum: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
+/-- Lennard-Jones energy at the stationary spacing `r₀` (a minimum for `ε > 0`):
+for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
 potential `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ(r₀) = -ε`. -/
 
 lemma lennardJones_eq_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
@@ -104,7 +105,7 @@ lemma lennardJones_eq_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
   rw [show 12 = 6 * 2 from rfl, pow_mul, lj_upow_six σ r₀ hσ hr₀]
   ring
 
-/-- Lennard-Jones equilibrium condition: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
+/-- Lennard-Jones equilibrium condition: for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
 potential `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ'(r₀) = 0`. -/
 
 lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
@@ -124,7 +125,7 @@ lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     ring
   exact h.congr_deriv hD
 
-/-- Lennard-Jones stiffness: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the potential
+/-- Lennard-Jones stiffness: for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the potential
 `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has bond stiffness `S₀ = φ''(r₀) = 72 ε / (2^(1/3) σ²)`. -/
 
 lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
@@ -217,12 +218,15 @@ lemma madelung_one_dim :
 spacing `r₀` (with `S₀ / 0 = 0`); a model estimate, not a theorem about real solids. -/
 noncomputable def bondModulusEstimate (S₀ r₀ : ℝ) : ℝ := S₀ / r₀
 
-/-- For `ε > 0` and `σ > 0`, the bond-model estimate at the Lennard-Jones stiffness
-`S₀ = 72 ε / (2^(1/3) σ²)` and spacing `r₀ = 2^(1/6) σ` equals `72 ε / (√2 σ³)`. -/
+/-- For real `ε` and `σ > 0`, the bond-model estimate at the Lennard-Jones stiffness
+`S₀ = 72 ε / (2^(1/3) σ²)` and spacing `r₀ = 2^(1/6) σ` equals `72 ε / (√2 σ³)` (`σ > 0` is
+retained as the model's positivity hypothesis; the identity also holds at `σ = 0`, where both
+sides are `0` by Lean's division-by-zero convention). -/
 
 lemma bondModulusEstimate_lennardJones (ε σ : ℝ) (hσ : 0 < σ) :
     bondModulusEstimate (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) (Real.rpow 2 (1 / 6) * σ) =
       72 * ε / (Real.sqrt 2 * σ ^ 3) := by
+  clear hσ
   have hBA : Real.rpow 2 (1 / 3) * Real.rpow 2 (1 / 6) = Real.sqrt 2 := by
     have h : (2 : ℝ) ^ (1 / 3 : ℝ) * (2 : ℝ) ^ (1 / 6 : ℝ) = (2 : ℝ) ^ (1 / 2 : ℝ) := by
       have h13 : (1 / 3 : ℝ) + (1 / 6 : ℝ) = 1 / 2 := by norm_num

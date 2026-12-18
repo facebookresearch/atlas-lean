@@ -74,9 +74,8 @@ lemma outer_sector_sin_abs_arg_pos
   exact Real.sin_pos_of_pos_of_lt_pi
     (Real.pi_div_two_pos.trans_le hargLower) hargUpper
 
-/-- **Lower bound for $|t + z|$ in the outer sector.** Let $z \ne 0$ be a complex number with
-$\pi/2 \le |\arg z| < \pi$, where $\arg z \in (-\pi, \pi]$ is the principal argument, and let
-$t \ge 0$ be a real number. Then $|z| \sin |\arg z| \le |t + z|$. -/
+/-- **Lower bound for $|t + z|$ via the imaginary part.** For every complex number $z$ and
+real number $t$, $|z| \sin |\arg z| \le |t + z|$. -/
 lemma outer_sector_distance (z : ℂ) (t : ℝ) :
     ‖z‖ * Real.sin |z.arg| ≤ ‖(t : ℂ) + z‖ := by
   calc
