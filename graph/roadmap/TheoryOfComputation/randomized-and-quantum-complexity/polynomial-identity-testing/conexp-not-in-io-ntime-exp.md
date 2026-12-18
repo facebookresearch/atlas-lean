@@ -5,7 +5,7 @@ The complexity class $\mathsf{coNEXP}$ is not contained in $\mathrm{io}\text{-}\
 ## Depends on
 
 - [Subexponential time classes and infinitely-often classes](subexponential-and-infinitely-often-classes.md)
-- [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [Co NEXP](../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/co-nexp.md)
 - [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md)
 
 ## Proof depends on

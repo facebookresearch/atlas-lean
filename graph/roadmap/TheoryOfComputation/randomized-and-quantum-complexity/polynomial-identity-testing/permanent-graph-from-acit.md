@@ -13,7 +13,8 @@ with $v$ encoded in binary. Suppose the permanent $\mathrm{Perm}$ of integer mat
 - [Polynomial identity testing problems (ACIT, AFIT, SDIT, and hitting sets)](polynomial-identity-testing-problems.md)
 - [Subexponential time classes and infinitely-often classes](subexponential-and-infinitely-often-classes.md)
 - [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Permanent of an encoded 0-1 matrix](../../counting-complexity/complexity-of-the-permanent/perm-fun.md)
+- [Permanent of a square matrix](matrix-permanent.md): for the permanent of integer matrices in the hypothesis
+- [Permanent of an encoded 0-1 matrix](../../counting-complexity/complexity-of-the-permanent/perm-fun.md): for the restricted graph of 0-1 Permanent in the conclusion
 
 ## Proof depends on
 
