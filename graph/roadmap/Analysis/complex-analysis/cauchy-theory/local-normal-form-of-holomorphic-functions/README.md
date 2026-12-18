@@ -3,6 +3,7 @@
 - [Local normal form](exists-eq-add-pow-of-analytic-order-at-e.md)
 - [Curves on which the real part vanishes near a zero of finite order](curves-on-which-the-real-part-vanishes-near-a-zero-of-finite-order.md)
 - [Local normal form, nonconstant case](exists-eq-add-pow.md)
+- [Constant finite valence gives a holomorphic covering map](constant-finite-valence-gives-a-holomorphic-cover.md)
 - [Local normal form at a zero, meromorphic order](exists-eq-pow-of-meromorphic-order-at-eq.md)
 - [Factorization at a zero of a holomorphic function](factorization-at-a-holomorphic-zero.md)
 - [Multiplicity from the first nonzero Taylor coefficient](multiplicity-from-the-first-nonzero-coefficient.md)
