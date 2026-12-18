@@ -9,3 +9,5 @@ The satisfiability, realizability and alternation-level problems of HyperLTL and
 - [HyperLTL satisfiability over ultimately periodic traces is Σ¹₁-complete](hyperltl-satisfiability-over-ultimately-periodic.md)
 - [Satisfiability of ∀∃ HyperLTL is undecidable](satisfiability-of-forall-exists-hyperltl.md)
 - [Realizability of ∀∃ HyperLTL is undecidable](hyperltl-realizability-undecidable.md)
+- [The HyperLTL trace-dependence predicate](hyperltl-trace-dependence.md)
+- [Encoding split-input LTL synthesis in universal HyperLTL](split-input-synthesis-to-hyperltl.md)
