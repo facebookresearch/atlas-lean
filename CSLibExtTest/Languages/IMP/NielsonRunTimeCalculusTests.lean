@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Languages.IMP.NielsonRunTimeCalculus
 public import CSLibExt.Languages.IMP.ProbabilisticProgramRuntime
+public import Cslib.Probability.PMF
 
 /-!
 # Tests for Nielson's calculus for run-time bounds
@@ -75,28 +76,26 @@ example : ¬ (ProbabilisticProgram.empty : ProbabilisticProgram Unit ℕ).IsDete
 example : ¬ (ProbabilisticProgram.halt : ProbabilisticProgram Unit ℕ).IsDeterministic :=
   id
 
-/-- A fair coin on the truth values, with mass one half on each. -/
-noncomputable def fairCoin : PMF Bool :=
-  PMF.ofFintype (fun _ => 2⁻¹) (by rw [Fintype.sum_bool, ENNReal.inv_two_add_inv_two])
-
-theorem fairCoin_ne_pure (b : Bool) : fairCoin ≠ PMF.pure b := by
+/-- A fair coin, CSLib's uniform distribution on the truth values, is not a point mass. -/
+theorem uniformOfFintype_bool_ne_pure (b : Bool) :
+    Cslib.Probability.PMF.uniformOfFintype Bool ≠ PMF.pure b := by
   intro h
   have h' := congrArg (fun p : PMF Bool => p b) h
-  simp [fairCoin] at h'
+  simp [Cslib.Probability.PMF.uniformOfFintype_apply] at h'
 
 /-- A fair coin as a guard is not a point mass. -/
-example : ¬ (ProbabilisticProgram.ite (fun _ => fairCoin) .skip .skip :
-    ProbabilisticProgram Unit ℕ).IsDeterministic := by
+example : ¬ (ProbabilisticProgram.ite (fun _ => Cslib.Probability.PMF.uniformOfFintype Bool)
+    .skip .skip : ProbabilisticProgram Unit ℕ).IsDeterministic := by
   rintro ⟨hguard, -, -⟩
   obtain ⟨b, hb⟩ := hguard (st 0)
-  exact fairCoin_ne_pure b hb
+  exact uniformOfFintype_bool_ne_pure b hb
 
 /-- Sampling a fair coin is not a deterministic assignment. -/
-example : ¬ (ProbabilisticProgram.assign () fun _ => fairCoin :
+example : ¬ (ProbabilisticProgram.assign () fun _ => Cslib.Probability.PMF.uniformOfFintype Bool :
     ProbabilisticProgram Unit Bool).IsDeterministic := by
   intro hdet
   obtain ⟨v, hv⟩ := hdet (fun _ => true)
-  exact fairCoin_ne_pure v hv
+  exact uniformOfFintype_bool_ne_pure v hv
 
 /-! ### The step-counting semantics -/
 

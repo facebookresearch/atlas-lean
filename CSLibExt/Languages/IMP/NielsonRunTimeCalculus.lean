@@ -189,7 +189,9 @@ Run-Times of Probabilistic Programs* (§6, pp. 20–21)][kaminski2017weakestv2].
 [Haslbeck and Nipkow, *Hoare Logics for Time Bounds: A Study in Meta Theory* (§3.1,
 p. 157)][haslbeck2018hoare]: assertions and run-time expressions are functions rather than
 formulas, assertions also depend on a logical context, run-time expressions take values in
-$\mathbb N$, and one constant $k$ serves all program states and logical contexts. -/
+$\mathbb N$, and one constant $k$ serves all program states and logical contexts. Also derived
+here: validity is defined for every probabilistic program, while the source defines it for
+deterministic programs only (§6, p. 20). -/
 def Valid {Var Val L : Type*} [DecidableEq Var] (P : (Var → Val) → L → Prop)
     (C : ProbabilisticProgram Var Val) (E : (Var → Val) → ℕ) (Q : (Var → Val) → L → Prop) :
     Prop :=
