@@ -27,8 +27,8 @@ open Finset
 private abbrev D (n : ℕ) := DirichletCharacter ℂ n
 
 /-- **Distribution and product of the finite conductors modulo a prime square.**
-For an odd prime $p$, consider all complex Dirichlet characters modulo $p^2$. Their finite
-conductors take only the values $1,p,p^2$, with respective multiplicities $1,p-2,(p-1)^2$.
+For an odd prime $p$, consider all complex Dirichlet characters modulo $p^2$. The numbers of
+characters with finite conductor $1$, $p$ and $p^2$ are $1$, $p-2$ and $(p-1)^2$.
 The product of the finite conductors, over all characters including the trivial one, is
 $p^{p(2p-3)}$.
 
