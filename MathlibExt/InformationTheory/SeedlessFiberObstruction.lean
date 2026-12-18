@@ -195,8 +195,8 @@ theorem aligned_minimax [Nonempty Y] (f : X → Y) {q h : ℕ} (hq : 0 < q) (hh 
 /-- **The product projection meets the minimax bound.** On labels consisting of a hidden
 coordinate with $q>0$ values and an output in a nonempty finite set $Y$, discard the hidden
 coordinate. For $1\le h\le |Y|$, all sources of cap $1/(qh)$ have event error at most
-$1-h/|Y|$, attained by a source on a union of $h$ full fibers. No map on the same input and
-output sets can guarantee a smaller error for every such source.
+$1-h/|Y|$ under the projection. Every map on the same input and output sets, the projection
+included, has a source of cap $1/(qh)$ with mass one on an event of $h$ output symbols.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.3, Proposition 6.11, p. 175, exhibits the binary impossibility at one bit of entropy loss;
