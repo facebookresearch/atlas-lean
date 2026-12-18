@@ -62,7 +62,7 @@
 - [The χ²₁ tail as a real-valued function](chi-sq-one-tail-real.md)
 - [The real-valued χ²₁ tail is nonincreasing](antitone-chi-sq-one-tail-real.md)
 - [The real-valued χ²₁ tail is strictly decreasing for c ≥ 0](chi-sq-one-tail-real-lt-of-lt.md)
-- [The real and extended-real χ²₁ tails agree](of-real-chi-sq-one-tail-real.md)
+- [Finite extended nonnegative real recovers itself from its real value](of-real-chi-sq-one-tail-real.md)
 
 ## Exact calibration with λ̂ is impossible
 

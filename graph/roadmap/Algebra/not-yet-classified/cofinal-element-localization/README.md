@@ -10,4 +10,4 @@
 
 ## Localization
 
-- [Is Localization monomial Submonoid iff powers](is-localization-monomial-submonoid-iff-p.md)
+- [Submonoids with the same saturation have equivalent localization conditions](is-localization-monomial-submonoid-iff-p.md)

@@ -245,10 +245,6 @@ theorem chiSqOneTailReal_lt_of_lt {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
     chiSqOneTailReal b < chiSqOneTailReal a :=
   ENNReal.toReal_strict_mono (chiSqOneTail_ne_top _) (chiSqOneTail_lt_of_lt ha hab)
 
-/-- Converting the real tail back to `ℝ≥0∞` recovers `chiSqOneTail`. -/
-theorem ofReal_chiSqOneTailReal (c : ℝ) : ENNReal.ofReal (chiSqOneTailReal c) = chiSqOneTail c :=
-  ENNReal.ofReal_toReal (chiSqOneTail_ne_top c)
-
 /-! ### Random scores: exact calibration with `λ̂` is impossible -/
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -316,10 +312,12 @@ theorem isTailCalibratedFamily_gcStatRV_iff {Z : Fin m → Ω → ℝ} (hZ : ∀
       ∀ i ∈ H0, ∀ s, P {ω | s ≤ gcStatRV Z i ω} ≤ chiSqOneTail s := by
   constructor
   · intro h i hi s
-    simpa [ofReal_chiSqOneTailReal] using h.null_tail_le i hi s
+    simpa [chiSqOneTailReal, ENNReal.ofReal_toReal (chiSqOneTail_ne_top s)] using
+      h.null_tail_le i hi s
   · intro h
     exact ⟨measurable_gcStatRV hZ, fun _ => antitone_chiSqOneTailReal,
-      fun i hi s => by simpa [ofReal_chiSqOneTailReal] using h i hi s⟩
+      fun i hi s => by
+        simpa [chiSqOneTailReal, ENNReal.ofReal_toReal (chiSqOneTail_ne_top s)] using h i hi s⟩
 
 /-- **Bonferroni needs no dependence assumption.** Under the calibration assumption for
 `S / λ̂` at threshold `s`, the probability that some true null is rejected is at most

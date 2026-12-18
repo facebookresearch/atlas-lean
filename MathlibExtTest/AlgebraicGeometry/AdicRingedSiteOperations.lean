@@ -58,7 +58,9 @@ example (α : E →+* F) (hα : Continuous α) (X : Scheme)
 example {Y X : Scheme} (f : Y ⟶ X)
     [(AdicRingedSiteOperations.pushforward E f).IsRightAdjoint] :
     (pullbackPushforwardAdjunction E f).homEquiv _ _ (unitPullback E f) =
-      unitPushforward E f := unitPullback_mate E f
+      unitPushforward E f :=
+  SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit
+    (coefficientPushforward E f)
 
 /-- Coefficient change along the identity is the identity. -/
 example (X : Scheme) : coefficientMap E E (RingHom.id E) continuous_id X = 𝟙 _ := by

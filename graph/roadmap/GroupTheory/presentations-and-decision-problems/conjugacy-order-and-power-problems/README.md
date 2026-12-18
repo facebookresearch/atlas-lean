@@ -17,7 +17,7 @@ Undecidability of the conjugacy, twisted conjugacy, order and power problems in 
 - [Order Problem Solvable iff](order-problem-solvable-iff.md)
 - [Torsion Problem Solvable iff](torsion-problem-solvable-iff.md)
 - [Power Problem nil right](power-problem-nil-right.md)
-- [Word Problem Solvable](word-problem-solvable-2.md)
+- [Computability transfers backward along many-one reductions](word-problem-solvable-2.md)
 - [Of surjective](of-surjective-3.md)
 - [Power Problem Solvable iff](power-problem-solvable-iff.md)
 - [Is Local id](is-local-id.md)

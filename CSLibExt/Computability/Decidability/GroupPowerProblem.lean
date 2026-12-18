@@ -55,15 +55,6 @@ solvability for the given finite generators of the group. -/
     powerProblem φ (x, []) ↔ φ (FreeGroup.mk x) = 1 := by
   simp [powerProblem, ← FreeGroup.one_eq_mk, Subgroup.zpowers_one_eq_bot]
 
-/-- Solvability of the power problem implies solvability of the word problem for the same
-word evaluation map. -/
-theorem PowerProblemSolvable.wordProblemSolvable {φ : FreeGroup (Fin n) →* G}
-    (h : PowerProblemSolvable φ) : WordProblemSolvable φ :=
-  ComputablePred.computable_of_manyOneReducible
-    ⟨fun x ↦ (x, []), Computable.id.pair (Computable.const []),
-      fun x ↦ (powerProblem_nil_right φ x).symm⟩
-    (tm2Decidable_iff_computablePred.mp h)
-
 /-- Transfer a solution from a surjective evaluation `ψ` to any finite signed-word evaluation
 `φ` in the same group. A decider can translate both words before invoking the solution for `ψ`. -/
 theorem PowerProblemSolvable.of_surjective {φ : FreeGroup (Fin m) →* G}
