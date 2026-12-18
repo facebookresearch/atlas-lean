@@ -32,8 +32,8 @@ maximizer of `p(w) w` over the posted wages, rather than proving that the maximu
 which would need a continuity of `p` that the market does not impose. A worker's utility from
 an ordered pair of posted wages is the market's `utility`, which the market's
 `ordered_utility_formula` gives as `p(w₂) w₂ + (1 - p(w₂)) p(w₁) w₁`. The comparison of a
-portfolio with one-application deviations is `le_and_le_of_isGreatest`, for any real function
-`p` on any linearly ordered set of wages with positive values.
+portfolio with one-application deviations is `le_and_le_of_largest_maximizer`, for any real
+function `p` on any linearly ordered set of wages with positive values.
 
 ## References
 
@@ -55,7 +55,7 @@ theorem isCompact_postedWages (N : ℕ) (M : MarketData N) : IsCompact (postedWa
 -- that maximizes `U(v₁, v₂) = p(v₂) x(v₂) + (1 - p(v₂)) p(v₁) x(v₁)` over the pairs `v₁ ≤ v₂` in
 -- `W` has `w₁ ≤ w̄ ≤ w₂` when `p` takes values in `(0, 1)` and is strictly decreasing on `W` and
 -- `w̄` is the largest maximizer of `p(w) x(w)` over `W`.
-theorem le_and_le_of_isGreatest {α : Type*} [LinearOrder α] {W : Set α} (x : α → ℝ)
+theorem le_and_le_of_largest_maximizer {α : Type*} [LinearOrder α] {W : Set α} (x : α → ℝ)
     (hW : ∀ w ∈ W, 0 < x w) {p : α → ℝ} (hp : ∀ w ∈ W, 0 < p w ∧ p w < 1)
     (hanti : StrictAntiOn p W) {wbar : α} (hwbar : wbar ∈ W)
     (hmax : ∀ w ∈ W, p w * x w ≤ p wbar * x wbar)
@@ -98,10 +98,10 @@ theorem utility_pair {b : ℝ} {M : MarketData 2} (hM : IsDirectedSearchMarket b
   ring
 
 /-- **Workers send safe and risky applications.** In a directed search market with worker mass
-$b > 0$ in which every worker sends $N = 2$ applications, let $W$ be the set of posted wages, which
-is always a compact subset of $[0, 1]$, and suppose that $W \subset (0, 1]$ and that the offer
-probability $p$ takes values in $(0, 1)$ and is strictly decreasing on $W$. Let $\bar w \in W$ be
-the largest wage in $W$ that attains $u_1 = \max_{w \in W} p(w)\, w$. If a pair $w_1 \le w_2$ in
+$b > 0$ in which every worker sends $N = 2$ applications, let $W \subseteq [0, 1]$ be the set of
+posted wages, and suppose that $W \subset (0, 1]$ and that the offer probability $p$ takes values in
+$(0, 1)$ and is strictly decreasing on $W$. Suppose that $p(w)\,w$ attains its maximum $u_1$ on
+$W$ and that the wages attaining it have a largest element $\bar w$. If a pair $w_1 \le w_2$ in
 $W$ maximizes the worker's utility
 $U(w_1, w_2) = p(w_2) w_2 + (1 - p(w_2))\, p(w_1) w_1$ over the pairs $v_1 \le v_2$ in $W$, then
 $$w_1 \le \bar w \le w_2.$$
@@ -109,10 +109,11 @@ $$w_1 \le \bar w \le w_2.$$
 Source: [M. Galenianos and P. Kircher, *Directed search with multiple job applications*
 (Section 3.1, Proposition 3.1 and its proof, pp. 12–14)][galenianos2009directed], which states it
 for any distribution of posted wages, with the strict decrease of $p$ derived there from worker
-optimization (Lemma 2.1, p. 10) and the maximum $u_1$ attained because the queue length is
-continuous and the posted wages are closed (footnote 12, p. 13); here the strict decrease of $p$,
-its values in $(0, 1)$, the positivity of the posted wages and the maximizer $\bar w$ are
-hypotheses. -/
+optimization on the posted wages at or above the lowest wage that receives applications
+(Lemma 2.1, p. 10) and the maximum $u_1$ attained because the queue length is continuous and the
+posted wages are closed (footnote 12, p. 13); here the strict decrease of $p$ on all posted wages,
+its values in $(0, 1)$, the positivity of the posted wages, the attained maximum and its largest
+maximizer $\bar w$ are hypotheses. -/
 theorem safe_le_and_le_risky {b : ℝ} {hb : 0 < b} {h2 : 1 ≤ 2}
     (M : (DirectedSearchMarket b hb 2 h2).1)
     (hW : ∀ w ∈ postedWages 2 M.1, 0 < (w : ℝ))
@@ -127,8 +128,8 @@ theorem safe_le_and_le_risky {b : ℝ} {hb : 0 < b} {h2 : 1 ≤ 2}
     (hopt : ∀ v₁ ∈ postedWages 2 M.1, ∀ v₂ ∈ postedWages 2 M.1, v₁ ≤ v₂ →
       M.1.utility ![v₁, v₂] ≤ M.1.utility ![w₁, w₂]) :
     w₁ ≤ wbar ∧ wbar ≤ w₂ := by
-  refine le_and_le_of_isGreatest (fun w : unitInterval => (w : ℝ)) hW hp hanti hwbar hmax hlargest
-    hw₁ hw₂ h12 fun v₁ hv₁ v₂ hv₂ hv12 => ?_
+  refine le_and_le_of_largest_maximizer (fun w : unitInterval => (w : ℝ)) hW hp hanti hwbar hmax
+    hlargest hw₁ hw₂ h12 fun v₁ hv₁ v₂ hv₂ hv12 => ?_
   rw [← utility_pair M.2 hv₁ hv₂ hv12, ← utility_pair M.2 hw₁ hw₂ h12]
   exact hopt v₁ hv₁ v₂ hv₂ hv12
 
