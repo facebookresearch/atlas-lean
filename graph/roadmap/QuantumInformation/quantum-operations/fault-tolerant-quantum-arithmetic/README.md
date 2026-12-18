@@ -17,6 +17,9 @@ Compiling Shor's factoring algorithm onto fault-tolerant hardware turns on qubit
 - [Qubit-count and Toffoli-count upper bounds for $n$-bit Shor factoring](toffoli-and-qubit-count-upper-bounds-for-n-bit-factoring.md)
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
 - [End-to-end fault-tolerant Shor compilation and optimal space-time tradeoffs](end-to-end-fault-tolerant-shor-compilation-and-space-time-tradeoffs.md)
+- [Padded coset encoding of modular residues](padded-coset-encoding.md)
+- [Adding the modulus changes only the coset endpoints](coset-shift-endpoints.md)
+- [Gate cost of preparing padded coset states for zero and one](coset-basis-state-preparation-cost.md)
 
 ## Related topics
 
