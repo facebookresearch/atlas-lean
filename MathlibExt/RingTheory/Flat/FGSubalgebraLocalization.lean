@@ -631,11 +631,9 @@ private theorem Θ_naturality {N'' : Type*} [AddCommGroup N''] [Module A' N''] [
 private theorem Θ_span_le (Z : Set ((A ⊗[R₀] B₀) ⊗[A] N')) {y : (A ⊗[R₀] B₀) ⊗[A] N'}
     (hy : y ∈ Submodule.span (A ⊗[R₀] B₀) Z) :
     Θ B₀ A A' N' y ∈ Submodule.span (A' ⊗[R₀] B₀) (Θ B₀ A A' N' '' Z) := by
-  induction hy using Submodule.span_induction with
-  | mem z hz => exact Submodule.subset_span ⟨z, hz, rfl⟩
-  | zero => simp
-  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-  | smul c x _ hx => rw [Θ_smul]; exact Submodule.smul_mem _ _ hx
+  let f : (A ⊗[R₀] B₀) ⊗[A] N' →ₛₗ[(δA B₀ A A').toRingHom] (A' ⊗[R₀] B₀) ⊗[A'] N' :=
+    ⟨(Θ B₀ A A' N').toAddHom, Θ_smul B₀ A A'⟩
+  exact Submodule.image_span_subset_span f Z ⟨y, hy, rfl⟩
 
 private theorem Θ_injective_self : Function.Injective (Θ (R₀ := R₀) B₀ A A' A') := by
   let μ : (A ⊗[R₀] B₀) ⊗[A] A' ≃ₗ[A] A' ⊗[R₀] B₀ :=

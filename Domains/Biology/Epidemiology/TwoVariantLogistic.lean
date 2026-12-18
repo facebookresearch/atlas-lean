@@ -101,6 +101,22 @@ private theorem freq_eq_inv (N_D N_G r s t : ℝ) (hD : 0 < N_D) (hG : 0 < N_G) 
   have d2 : (1 : ℝ) + (N_D / N_G) * Real.exp (-(r * s) * t) ≠ 0 := by positivity
   field_simp [hG', d1, d2]
 
+/-- The initial frequency `N_G / (N_G + N_D)` lies strictly between zero and one when the
+initial abundances `N_D` and `N_G` are positive. -/
+private theorem init_freq_bounds (N_D N_G : ℝ) (hD : 0 < N_D) (hG : 0 < N_G) :
+    0 < N_G / (N_G + N_D) ∧ N_G / (N_G + N_D) < 1 := by
+  refine ⟨div_pos hG (by positivity), ?_⟩
+  rw [div_lt_one (by positivity : (0 : ℝ) < N_G + N_D)]
+  linarith
+
+/-- The logistic denominator `1 + q * (exp (ρ * t) - 1)` with initial frequency
+`q = N_G / (N_G + N_D)` is positive for every rate `ρ` and time `t`, when the initial
+abundances `N_D` and `N_G` are positive. -/
+private theorem freq_logistic_denom_pos (N_D N_G : ℝ) (hD : 0 < N_D) (hG : 0 < N_G)
+    (ρ t : ℝ) : 0 < 1 + N_G / (N_G + N_D) * (Real.exp (ρ * t) - 1) := by
+  obtain ⟨hx₀, hx₁⟩ := init_freq_bounds N_D N_G hD hG
+  exact logistic_denom_pos one_pos hx₀ (Or.inr hx₁.le)
+
 /-- The frequency is the logistic curve with rate `r * s`, capacity one and initial value
 `N_G / (N_G + N_D)`, for positive initial abundances. -/
 private theorem freq_eq_logistic (N_D N_G r s t : ℝ) (hD : 0 < N_D) (hG : 0 < N_G) :
@@ -113,14 +129,8 @@ private theorem freq_eq_logistic (N_D N_G r s t : ℝ) (hD : 0 < N_D) (hG : 0 < 
   have hS : N_G + N_D ≠ 0 := (by positivity : (0 : ℝ) < N_G + N_D).ne'
   have hG' : N_G ≠ 0 := hG.ne'
   have hE4 : Real.exp ((r * s) * t) ≠ 0 := (Real.exp_pos _).ne'
-  have hx₀ : 0 < N_G / (N_G + N_D) := div_pos hG (by positivity)
-  have hx₁ : N_G / (N_G + N_D) ≤ 1 := by
-    rw [div_le_one (by positivity : (0 : ℝ) < N_G + N_D)]
-    linarith
   have d1 : (1 : ℝ) + (N_D / N_G) * (Real.exp ((r * s) * t))⁻¹ ≠ 0 := by positivity
-  have d2 : (0 : ℝ) < 1 + N_G / (N_G + N_D) * (Real.exp ((r * s) * t) - 1) :=
-    logistic_denom_pos (r := r * s) (K := 1) (x₀ := N_G / (N_G + N_D)) (t := t)
-      one_pos hx₀ (Or.inr hx₁)
+  have d2 := freq_logistic_denom_pos N_D N_G hD hG (r * s) t
   rw [div_eq_div_iff d1 d2.ne']
   field_simp [hS, hG', hE4]
   ring
@@ -131,10 +141,7 @@ private theorem freq_logodds (N_D N_G r s t : ℝ) (hD : 0 < N_D) (hG : 0 < N_G)
     Real.log (derivedFrequency N_D N_G r s t /
       (1 - derivedFrequency N_D N_G r s t)) =
       Real.log (N_G / N_D) + (r * s) * t := by
-  have hx₀ : 0 < N_G / (N_G + N_D) := div_pos hG (by positivity)
-  have hx₁ : N_G / (N_G + N_D) < 1 := by
-    rw [div_lt_one (by positivity : (0 : ℝ) < N_G + N_D)]
-    linarith
+  obtain ⟨hx₀, hx₁⟩ := init_freq_bounds N_D N_G hD hG
   have hlogit := logit_logistic hx₀ hx₁ (r * s) t
   have hx_ratio : N_G / (N_G + N_D) / (1 - N_G / (N_G + N_D)) = N_G / N_D := by
     have hS : N_G + N_D ≠ 0 := (by positivity : (0 : ℝ) < N_G + N_D).ne'
@@ -169,10 +176,6 @@ private theorem freq_recenter (N_D N_G r s t₀ t : ℝ) (hD : 0 < N_D) (hG : 0 
     rw [← Real.exp_add]
     congr 1
     ring
-  have hx₀ : 0 < N_G / (N_G + N_D) := div_pos hG (by positivity)
-  have hx₁ : N_G / (N_G + N_D) ≤ 1 := by
-    rw [div_le_one (by positivity : (0 : ℝ) < N_G + N_D)]
-    linarith
   have hy₀ : 0 < logistic (r * s) 1 (N_G / (N_G + N_D)) t₀ := by
     rw [← hA4 t₀]
     exact freq_pos N_D N_G r s t₀ hD hG
@@ -180,29 +183,17 @@ private theorem freq_recenter (N_D N_G r s t₀ t : ℝ) (hD : 0 < N_D) (hG : 0 
     rw [← hA4 t₀]
     exact freq_lt_one N_D N_G r s t₀ hD hG
   have hD3 : (0 : ℝ) < 1 + logistic (r * s) 1 (N_G / (N_G + N_D)) t₀ *
-      (Real.exp ((r * s) * (t - t₀)) - 1) := by
-    have h1 : 0 < 1 - logistic (r * s) 1 (N_G / (N_G + N_D)) t₀ := by linarith
-    have h2 : 0 < logistic (r * s) 1 (N_G / (N_G + N_D)) t₀ *
-        Real.exp ((r * s) * (t - t₀)) := mul_pos hy₀ (Real.exp_pos _)
-    have heq : 1 + logistic (r * s) 1 (N_G / (N_G + N_D)) t₀ *
-        (Real.exp ((r * s) * (t - t₀)) - 1) =
-        (1 - logistic (r * s) 1 (N_G / (N_G + N_D)) t₀) +
-        logistic (r * s) 1 (N_G / (N_G + N_D)) t₀ * Real.exp ((r * s) * (t - t₀)) := by
-      ring
-    rw [heq]
-    exact add_pos h1 h2
+      (Real.exp ((r * s) * (t - t₀)) - 1) :=
+    logistic_denom_pos one_pos hy₀ (Or.inr hy₁.le)
   rw [hA4 t, hA4 t₀]
   simp only [logistic] at hD3 ⊢
   rw [← hflow]
   have hS : N_G + N_D ≠ 0 := (by positivity : (0 : ℝ) < N_G + N_D).ne'
   have d1 : (0 : ℝ) < 1 + N_G / (N_G + N_D) *
       (Real.exp ((r * s) * (t - t₀)) * Real.exp ((r * s) * t₀) - 1) := by
-    have h := logistic_denom_pos (r := r * s) (K := 1) (x₀ := N_G / (N_G + N_D)) (t := t)
-      one_pos hx₀ (Or.inr hx₁)
+    have h := freq_logistic_denom_pos N_D N_G hD hG (r * s) t
     rwa [← hflow] at h
-  have d2 : (0 : ℝ) < 1 + N_G / (N_G + N_D) * (Real.exp ((r * s) * t₀) - 1) :=
-    logistic_denom_pos (r := r * s) (K := 1) (x₀ := N_G / (N_G + N_D)) (t := t₀)
-      one_pos hx₀ (Or.inr hx₁)
+  have d2 := freq_logistic_denom_pos N_D N_G hD hG (r * s) t₀
   rw [div_eq_div_iff d1.ne' hD3.ne']
   field_simp [hS, d2.ne']
   have hX₀ : (N_G * Real.exp ((r * s) * t₀) + N_D) *

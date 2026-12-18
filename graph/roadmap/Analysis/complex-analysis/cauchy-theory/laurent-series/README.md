@@ -11,3 +11,7 @@
 - [Laurent expansions of elementary quotients](laurent-expansions-of-elementary-quotients/README.md)
 - [Uniqueness of Laurent coefficients](eq-zero-of-tsum-eq-zero.md)
 - [Uniqueness of Laurent coefficients](ext-of-tsum-eq.md)
+
+## Calculus of Laurent expansions
+
+- [The derivative and a primitive of a Laurent series on an annulus](derivative-and-primitive-of-a-laurent-series-on-an-annulus.md)

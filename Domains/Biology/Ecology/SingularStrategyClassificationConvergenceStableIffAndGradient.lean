@@ -401,25 +401,7 @@ private theorem P2P2_eq_deriv (s : ℝ → ℝ → ℝ)
 
 private theorem hasDerivAt_gradient (s : ℝ → ℝ → ℝ) (xs : ℝ) (h : IsSingular s xs) :
     HasDerivAt (fitnessGradient s) (sxy s xs xs + syy s xs xs) xs := by
-  have hδ : HasDerivAt (fun x : ℝ => (x, x)) (1, 1) xs :=
-    (hasDerivAt_id' xs).prodMk (hasDerivAt_id' xs)
-  have hC : HasDerivAt (fun x => PD2 s (x, x))
-      ((fderiv ℝ (PD2 s) (xs, xs)) (1, 1)) xs :=
-    ((PD2_contDiff s h.contDiff).differentiable one_ne_zero (xs, xs)).hasFDerivAt.comp_hasDerivAt
-      (f := fun x : ℝ => (x, x)) xs hδ
-  have hval : (fderiv ℝ (PD2 s) (xs, xs)) (1, 1) = sxy s xs xs + syy s xs xs := by
-    have h11 : ((1, 0) : ℝ × ℝ) + (0, 1) = (1, 1) := by ext <;> simp
-    have hx : (fderiv ℝ (PD2 s) (xs, xs)) (1, 0) = sxy s xs xs := by
-      rw [P1P2_eq_deriv s h.contDiff (xs, xs)]
-      exact (sxy_eq s xs xs).symm
-    have hy : (fderiv ℝ (PD2 s) (xs, xs)) (0, 1) = syy s xs xs := by
-      rw [P2P2_eq_deriv s h.contDiff (xs, xs)]
-      exact (syy_eq s xs xs).symm
-    rw [← h11, map_add, hx, hy]
-  have hC' := hC.congr_deriv hval
-  have hfun : (fun x => PD2 s (x, x)) = fitnessGradient s := rfl
-  rw [hfun] at hC'
-  exact hC'
+  exact (diagonal_identity_and_hasDerivAt h).2
 
 private theorem part1_iff (s : ℝ → ℝ → ℝ) (xs : ℝ) (h : IsSingular s xs) :
     sxy s xs xs + syy s xs xs < 0 ↔ syy s xs xs < sxx s xs xs := by

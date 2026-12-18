@@ -1,14 +1,8 @@
 # Edmonds' theorem and the randomized bipartite matching test
 
-$\det E_G \ne 0$ as a polynomial if and only if $G$ has a perfect matching. Consequently, if the variables are replaced by values drawn independently and uniformly from a finite subset $T$ of a field (or of $\mathbb{Z}$), then: if $G$ has no perfect matching the determinant is always $0$; if $G$ has one, the determinant is $0$ with probability at most $n/|T|$.
+Let $G$ be the bipartite graph on two copies of $\{0,\dots,n-1\}$ given by a relation: $i$ in the first copy is adjacent to $j$ in the second exactly when the relation holds for $(i,j)$. A perfect matching of $G$ is a permutation $\sigma$ of $\{0,\dots,n-1\}$ with $\sigma(j)$ adjacent to $j$ for every $j$. The Edmonds matrix $E_G$ of $G$ is the $n\times n$ matrix over $\mathbb Z[x_{ij}]$ with entry $x_{ij}$ where $i$ is adjacent to $j$ and $0$ elsewhere.
 
-## Proof sketch
-
-In the Leibniz expansion, each permutation $\sigma$ contributes the monomial $\prod_i x_{i\sigma(i)}$ exactly when $\sigma$ is a perfect matching, and distinct permutations give distinct monomials, so no cancellation occurs. The probability bound is the Schwartz-Zippel lemma for a nonzero polynomial of degree at most $n$.
-
-## Depends on
-
-- [The Edmonds matrix of a bipartite graph](edmonds-matrix.md)
+$\det E_G \ne 0$ as a polynomial if and only if $G$ has a perfect matching. Let $R$ be an integral domain and $T$ a finite subset of $R$. If $G$ has no perfect matching, the determinant is $0$ for every assignment of values in $R$ to the variables. If $G$ has one, the fraction of assignments of values in $T$ to the $n^2$ variables for which the determinant is $0$ is at most $n/|T|$, both sides taken to be $0$ when $T$ is empty; for nonempty $T$ this fraction is the probability for independent uniform values.
 
 ## Sources
 

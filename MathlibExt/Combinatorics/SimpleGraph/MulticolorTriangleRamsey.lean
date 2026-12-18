@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `ComparatorChallenges/I_MulticolorTriangleRamsey.lean` (OpenAI, `openai/ten-proofs` at
-`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`) (not read; unverified):
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
@@ -50,5 +50,22 @@ OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*, Chapter
 noncomputable def multicolorTriangleRamseyNumber (k : ℕ) : ℕ :=
   sInf {n : ℕ | ∀ C : TopEdgeLabeling (Fin n) (Fin k),
     ∃ color : Fin k, ¬ (C.labelGraph color).CliqueFree 3}
+
+namespace TopEdgeLabeling
+
+/-- **Triangle-freeness of a stage coloring.** A coloring of the edges of $K_n$ with $k$ colors
+is triangle-free when no three distinct vertices span three edges of a single color.
+Equivalently, for every color $i$, the graph on the same vertices formed by the edges of color
+$i$ contains no $3$-clique. The condition applies to all triples, including those that meet
+more than one block of a vertex partition.
+
+Source: R. E. Greenwood and A. M. Gleason, *Combinatorial Relations and Chromatic Graphs*,
+Canad. J. Math. 7 (1955), [§1, p. 1, setup preceding Theorem 1](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/BF0DEBC881488344266BCD77CBBCD86B/S0008414X00030091a.pdf#page=1),
+specialized to forbidden cliques of size three. The paper does not use a block partition. -/
+def HasNoMonochromaticTriangle {n k : ℕ} (C : TopEdgeLabeling (Fin n) (Fin k)) : Prop :=
+  ∀ (x y z : Fin n) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z),
+    C.get x y hxy = C.get x z hxz → C.get x y hxy ≠ C.get y z hyz
+
+end TopEdgeLabeling
 
 end SimpleGraph

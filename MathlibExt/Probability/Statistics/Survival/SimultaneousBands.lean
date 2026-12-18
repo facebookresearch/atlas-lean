@@ -129,11 +129,6 @@ def simultaneousBand (est w : ι → ℝ) (c : ℝ) (n : ℕ) : Set (ι → ℝ)
 def pointwiseInterval (est w : ι → ℝ) (c : ℝ) (n : ℕ) (i : ι) : Set ℝ :=
   {x | |est i - x| ≤ c * w i / √(n : ℝ)}
 
-theorem weightedSup_nonneg [Fintype ι] (w v : ι → ℝ) : 0 ≤ weightedSup w v := norm_nonneg _
-
-theorem abs_div_le_weightedSup [Fintype ι] (w v : ι → ℝ) (i : ι) : |v i / w i| ≤ weightedSup w v :=
-  norm_le_pi_norm (fun i => v i / w i) i
-
 /-- For fixed weights, the weighted sup statistic is continuous in the vector. -/
 theorem continuous_weightedSup [Fintype ι] (w : ι → ℝ) : Continuous (weightedSup w) :=
   continuous_norm.comp
@@ -157,7 +152,7 @@ theorem mem_simultaneousBand_iff [Fintype ι] [Nonempty ι] {est w θ : ι → �
       have h2 : c * w i₀ / √(n : ℝ) < 0 :=
         div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hc (hw i₀)) hs
       exact absurd (h1.trans_lt h2) (not_lt.2 (abs_nonneg _))
-    · exact absurd ((weightedSup_nonneg _ _).trans h) (not_le.2 hc)
+    · exact absurd ((norm_nonneg _).trans h) (not_le.2 hc)
   · unfold weightedSup simultaneousBand
     rw [pi_norm_le_iff_of_nonneg hc]
     refine forall_congr' fun i => ?_
@@ -402,7 +397,7 @@ omit [IsProbabilityMeasure P'] in
 `i`, `P'(max_j |Z j / w j| ≤ c) ≤ P'(|Z i / w i| ≤ c)`. -/
 theorem measure_weightedSup_le_le [Fintype ι] (Z : Ω' → ι → ℝ) (w : ι → ℝ) (c : ℝ) (i : ι) :
     P' {ω | weightedSup w (Z ω) ≤ c} ≤ P' {ω | |Z ω i / w i| ≤ c} :=
-  measure_mono fun _ h => (abs_div_le_weightedSup _ _ i).trans h
+  measure_mono fun ω h => (norm_le_pi_norm (fun j => Z ω j / w j) i).trans h
 
 omit [IsProbabilityMeasure P'] in
 /-- **Equality case: a perfectly correlated grid limit.** If the grid limit is proportional to the

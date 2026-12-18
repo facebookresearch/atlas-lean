@@ -86,6 +86,7 @@ private def Pof (N₁ : MvPolynomial (Fin 1) ℚ) : ℚ[X] :=
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
+omit [Algebra ℚ R] in
 private theorem coeff_vec_X_sub_C (c : R) :
     (fun i : Fin 1 => (X - C c).coeff (i : ℕ)) = fun _ => -c := by
   funext i
@@ -190,10 +191,12 @@ private def Psi (N₁ : MvPolynomial (Fin 1) ℚ) (Nb : MvPolynomial (Fin b) ℚ
 variable {b}
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
+omit [Algebra ℚ R] in
 private theorem map_U (j : MvPolynomial (Fin (b + 1)) ℚ →+* R) :
     (U b).map j = X + C (j (MvPolynomial.X 0)) := by
   simp [U]
 
+omit [Algebra ℚ R] in
 private theorem map_W (j : MvPolynomial (Fin (b + 1)) ℚ →+* R) :
     (W b).map j = X ^ b + ∑ i : Fin b, C (j (MvPolynomial.X i.succ)) * X ^ (i : ℕ) := by
   simp [W, Polynomial.map_sum]

@@ -956,17 +956,6 @@ private lemma chapter9OneSubW (z : ℂ) (hre : 0 < z.re) :
   field_simp
   ring
 
-private lemma chapter9ArgNePiOfRePos (z : ℂ) (hre : 0 < z.re) :
-    z.arg ≠ Real.pi := by
-  have habs : |z.arg| < Real.pi / 2 := by
-    have h := Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hre)
-    exact h
-  have hlt : z.arg < Real.pi := by
-    have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
-    have h1 : z.arg < Real.pi / 2 := (abs_lt.mp habs).2
-    linarith
-  exact ne_of_lt hlt
-
 private lemma chapter9LogMulOfRePos (x y : ℂ) (hx : 0 < x.re) (hy : 0 < y.re) :
     Complex.log (x * y) = Complex.log x + Complex.log y := by
   have hx0 : x ≠ 0 := by
@@ -992,17 +981,13 @@ private lemma chapter9LogMulOfRePos (x y : ℂ) (hx : 0 < x.re) (hy : 0 < y.re) 
     · linarith
   exact (Complex.log_mul_eq_add_log_iff hx0 hy0).mpr hmem
 
-private lemma chapter9LogInvOfRePos (x : ℂ) (hx : 0 < x.re) :
-    Complex.log x⁻¹ = -Complex.log x :=
-  Complex.log_inv x (chapter9ArgNePiOfRePos x hx)
-
 private lemma chapter9LogDivOfRePos (x y : ℂ) (hx : 0 < x.re) (hy : 0 < y.re) :
     Complex.log (x / y) = Complex.log x - Complex.log y := by
   have hy0 : y ≠ 0 := by
     intro h
     rw [h, Complex.zero_re] at hy
     exact lt_irrefl _ hy
-  have hargy : y.arg ≠ Real.pi := chapter9ArgNePiOfRePos y hy
+  have hargy : y.arg ≠ Real.pi := Complex.slitPlane_arg_ne_pi (Or.inl hy)
   have hinv_arg : (y⁻¹).arg = -y.arg := by
     rw [Complex.arg_inv, ite_eq_right hargy]
   have habsx : |x.arg| < Real.pi / 2 :=
@@ -1023,7 +1008,7 @@ private lemma chapter9LogDivOfRePos (x y : ℂ) (hx : 0 < x.re) (hy : 0 < y.re) 
     exact lt_irrefl _ hx
   have hinv0 : y⁻¹ ≠ 0 := inv_ne_zero hy0
   have hmul := (Complex.log_mul_eq_add_log_iff hx0 hinv0).mpr hmem
-  have hinv := chapter9LogInvOfRePos y hy
+  have hinv := Complex.log_inv y (Complex.slitPlane_arg_ne_pi (Or.inl hy))
   calc Complex.log (x / y)
       = Complex.log (x * y⁻¹) := by rw [div_eq_mul_inv]
     _ = Complex.log x + Complex.log y⁻¹ := hmul

@@ -170,10 +170,10 @@ private theorem sigma_div_lt_of_tau_lt {x : ℝ} {n K : ℕ} {Y : ℝ}
   rw [hsplit] at hcomb
   linarith [hcomb]
 
-/-- For `√N < n ≤ N`, `log log x - log 4 ≤ log log n`. -/
+/-- For `√N < n`, `log log x - log 4 ≤ log log n`. -/
 private theorem log_log_ge {x : ℝ} {N M n : ℕ}
     (hx2 : 2 < x) (hN : N = ⌊x⌋₊) (hM : M = Nat.sqrt N)
-    (hMn : M < n) (_hnN : n ≤ N)
+    (hMn : M < n)
     (hlog2 : 2 * Real.log 2 ≤ Real.log x) :
     Real.log (Real.log x) - Real.log 4 ≤ Real.log (Real.log (n : ℝ)) := by
   have hx0 : (0 : ℝ) < x := by linarith
@@ -225,11 +225,11 @@ private theorem log_log_ge {x : ℝ} {N M n : ℕ}
     rw [Real.log_div (ne_of_gt hLpos) (by norm_num)]
   linarith [hlogA, hlogge, hlogx4eq]
 
-/-- Robin's inequality holds for `√N < n ≤ N` when `τ(n) < Y`. -/
+/-- Robin's inequality holds for `√N < n` when `τ(n) < Y`. -/
 private theorem robin_holds_of_tau_lt {x : ℝ} {N M n K : ℕ} {Y : ℝ}
     (hx2 : 2 < x) (hN : N = ⌊x⌋₊) (hM : M = Nat.sqrt N)
     (hY : Y = Real.log x * Real.sqrt (Real.log x)) (hY1 : 1 ≤ Y) (hK : K = ⌊Y⌋₊)
-    (hMn : M < n) (hnN : n ≤ N) (hn0 : n ≠ 0)
+    (hMn : M < n) (hn0 : n ≠ 0)
     (hlog2 : 2 * Real.log 2 ≤ Real.log x)
     (hloglog : 10 * (2 + (8 / 5 : ℝ) * Real.log 4) ≤ Real.log (Real.log x))
     (htau : ((n.divisors.card : ℕ) : ℝ) < Y) :
@@ -238,7 +238,7 @@ private theorem robin_holds_of_tau_lt {x : ℝ} {N M n K : ℕ} {Y : ℝ}
         * Real.log (Real.log (n : ℝ)) := by
   have hx1 : (1 : ℝ) < x := by linarith
   have hdiv := sigma_div_lt_of_tau_lt hx1 hY hY1 hK hn0 htau
-  have hge := log_log_ge hx2 hN hM hMn hnN hlog2
+  have hge := log_log_ge hx2 hN hM hMn hlog2
   have hexp := exp_eulerMascheroniConstant_gt
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn0
   have hLppos : (0 : ℝ) < Real.log (Real.log (n : ℝ)) := by
@@ -325,13 +325,13 @@ private theorem card_large_le {x : ℝ} {N M : ℕ} {Y : ℝ}
   have hYpos : (0 : ℝ) < Y := lt_of_lt_of_le zero_lt_one hY1
   have hYle : ∀ n ∈ s, Y ≤ ((n.divisors.card : ℕ) : ℝ) := by
     intro n hn
-    obtain ⟨hMn, hnN, hP⟩ := hs n hn
+    obtain ⟨hMn, _, hP⟩ := hs n hn
     by_contra hcon
     have htau : ((n.divisors.card : ℕ) : ℝ) < Y := lt_of_not_ge hcon
     have hn0 : n ≠ 0 := by
       have hM0 : 0 ≤ M := Nat.zero_le _
       omega
-    have hrob := robin_holds_of_tau_lt hx2 hN hM hY hY1 rfl hMn hnN hn0
+    have hrob := robin_holds_of_tau_lt hx2 hN hM hY hY1 rfl hMn hn0
       hlog2 hloglog htau
     linarith [hrob, hP]
   have hsum : (s.card : ℝ) * Y ≤ ∑ n ∈ s, ((n.divisors.card : ℕ) : ℝ) := by

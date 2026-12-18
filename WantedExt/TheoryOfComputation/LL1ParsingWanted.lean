@@ -54,26 +54,54 @@ variable {T : Type*}
 -- are a semantic abstraction, not an executable parser.
 attribute [local instance] Classical.propDecidable
 
-/-- The `FIRST` set of a sentential form: the terminals that can begin
-a word it yields. This is a semantic set, defined through
-derivations, not a computed fixpoint.
+/-- **FIRST sets of sentential forms.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+a sentential form is a word $\alpha$ over $T \cup N$, and $\alpha \Rightarrow^* w$ means that
+$\alpha$ derives the terminal word $w \in T^*$.
+
+The FIRST set of a sentential form $\alpha$ is the set of terminals that can begin a terminal word
+derived from $\alpha$:
+
+$$\mathrm{FIRST}(\alpha) = \{\, a \in T : \alpha \Rightarrow^* a u \text{ for some } u \in T^*
+\,\}.$$
+
+It is defined through derivations, not as the result of a fixpoint computation.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
 public def firstSet (g : ContextFreeGrammar T) (α : List (Symbol T g.NT)) :
     Set T :=
   {a | ∃ u, Yields g α (a :: u)}
 
-/-- A sentential form is nullable when it yields the empty word.
+/-- **Nullable sentential forms.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+a sentential form is a word $\alpha$ over $T \cup N$, and $\alpha \Rightarrow^* w$ means that
+$\alpha$ derives the terminal word $w \in T^*$.
+
+A sentential form $\alpha$ is nullable when it derives the empty word: $\alpha \Rightarrow^*
+\varepsilon$.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
 public def nullableForm (g : ContextFreeGrammar T) (α : List (Symbol T g.NT)) :
     Prop :=
   Yields g α []
 
-/-- The `FOLLOW` set of a nonterminal: the terminals that can
-immediately follow it in a sentential form derived from the initial
-nonterminal. This is a semantic set, defined through derivations,
-not a computed fixpoint.
+/-- **FOLLOW sets of nonterminals.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+a sentential form is a word $\alpha$ over $T \cup N$, and $\alpha \Rightarrow^* w$ means that
+$\alpha$ derives the terminal word $w \in T^*$. Write $\Rightarrow^*$ also for derivation of
+sentential forms.
+
+The FOLLOW set of a nonterminal $A$ is the set of terminals that occur immediately after $A$ in some
+sentential form derived from the start symbol:
+
+$$\mathrm{FOLLOW}(A) = \{\, a \in T : S \Rightarrow^* u\, A\, a\, v \text{ for some sentential forms
+} u, v \,\}.$$
+
+It is defined through derivations, not as the result of a fixpoint computation. The end of input is
+not a member.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
 public def followSet (g : ContextFreeGrammar T) (A : g.NT) : Set T :=
@@ -81,11 +109,20 @@ public def followSet (g : ContextFreeGrammar T) (A : g.NT) : Set T :=
     [Symbol.nonterminal g.initial]
     (u ++ [Symbol.nonterminal A, Symbol.terminal a] ++ v)}
 
-/-- A grammar is LL(1) when, for any two distinct productions of the
-same nonterminal, their `FIRST` sets are disjoint; a nullable
-production's `FIRST` set is also disjoint from the `FOLLOW` set of
-its nonterminal; and at most one production of a nonterminal is
-nullable.
+/-- **LL(1) grammars.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+a sentential form is a word $\alpha$ over $T \cup N$, and $\alpha \Rightarrow^* w$ means that
+$\alpha$ derives the terminal word $w \in T^*$. FIRST, FOLLOW and nullability are as defined through
+derivations.
+
+The grammar $g$ is LL(1) when for every nonterminal $A$ and every two distinct productions $A \to
+\alpha$ and $A \to \beta$ of $g$:
+
+1. $\mathrm{FIRST}(\alpha) \cap \mathrm{FIRST}(\beta) = \emptyset$;
+2. if $\alpha$ is nullable, then $\mathrm{FIRST}(\beta) \cap \mathrm{FOLLOW}(A) = \emptyset$, and if
+$\beta$ is nullable, then $\mathrm{FIRST}(\alpha) \cap \mathrm{FOLLOW}(A) = \emptyset$;
+3. $\alpha$ and $\beta$ are not both nullable.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing);
 Hopcroft, Motwani, and Ullman, Introduction to Automata Theory,
@@ -101,15 +138,23 @@ public def IsLL1 (g : ContextFreeGrammar T) : Prop :=
             (firstSet g r₁.output ∩ followSet g A) = ∅) ∧
           ¬ (nullableForm g r₁.output ∧ nullableForm g r₂.output)
 
-/-- The semantic LL(1) table entry for a nonterminal and an optional
-lookahead (`none` is end of input): some production of the
-nonterminal whose `FIRST` set contains the lookahead, or, for end of
-input or a lookahead in the `FOLLOW` set, a nullable production.
-This is a *semantic abstraction*, not a computed table entry: the
-production is picked by classical choice over a condition stated
-with the semantic derivability predicates, so evaluating it
-presupposes derivability decisions. An executable parser would
-compute `FIRST`/`FOLLOW` by fixpoint instead.
+/-- **The LL(1) table entry.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+a sentential form is a word $\alpha$ over $T \cup N$, and $\alpha \Rightarrow^* w$ means that
+$\alpha$ derives the terminal word $w \in T^*$. FIRST, FOLLOW and nullability are as defined through
+derivations.
+
+For a nonterminal $A$ and a lookahead that is either a terminal $b$ or the end of input, the LL(1)
+table entry $M[A, \cdot]$ is defined as follows. Call a production $A \to \alpha$ of $g$ admissible
+
+- for the lookahead $b$, if $b \in \mathrm{FIRST}(\alpha)$, or $\alpha$ is nullable and $b \in
+\mathrm{FOLLOW}(A)$;
+- for the end of input, if $\alpha$ is nullable.
+
+If some production of $A$ is admissible, the entry is one admissible production, chosen arbitrarily;
+otherwise the entry is empty. The entry is a mathematical choice, not the output of a
+table-construction algorithm.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
 public noncomputable def ll1SemanticChoose (g : ContextFreeGrammar T)
@@ -122,15 +167,32 @@ public noncomputable def ll1SemanticChoose (g : ContextFreeGrammar T)
     some (Classical.choose h)
   else none
 
-/-- The semantic LL(1) predictive parser, fuelled by the number of
-steps it may still take: terminals on the stack must match the
-input, and nonterminals on the stack expand by their semantic table
-entry. It accepts exactly when the stack empties at the same time
-as the input. This is a *semantic abstraction*, not an executable
-parser: expansion uses `ll1SemanticChoose`, whose choice is
-classical over derivability predicates. Terminal matching is the
-only computable step, via the explicit `[DecidableEq T]`
-assumption.
+/-- **The LL(1) predictive parser.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+a sentential form is a word $\alpha$ over $T \cup N$, and $\alpha \Rightarrow^* w$ means that
+$\alpha$ derives the terminal word $w \in T^*$. The terminal alphabet $T$ has decidable equality,
+which the parser uses to match a terminal on the stack against the next input letter. The table
+entry for a nonterminal $A$ and a lookahead $b$ (a letter, or the end of input) is some production
+$A \to \alpha$ of $g$ with $b \in \mathrm{FIRST}(\alpha)$, or with $\alpha \Rightarrow^*
+\varepsilon$ and $b \in \mathrm{FOLLOW}(A)$ (for the end of input: with $\alpha \Rightarrow^*
+\varepsilon$), chosen by classical choice when one exists, and empty otherwise. Because FIRST,
+FOLLOW and nullability are stated through derivability, and the entry is picked by choice, the
+definition below is a semantic recurrence, not an executable parser.
+
+The predictive parser $\mathrm{parse}(k, \gamma, w) \in \{\mathrm{true}, \mathrm{false}\}$, for a
+step budget $k \in \mathbb{N}$, a stack $\gamma$ (a sentential form, top first) and a remaining
+input $w \in T^*$, is defined by recursion on $k$:
+
+- $\mathrm{parse}(0, \gamma, w) = \mathrm{false}$;
+- $\mathrm{parse}(k+1, \varepsilon, \varepsilon) = \mathrm{true}$ and $\mathrm{parse}(k+1,
+\varepsilon, b w) = \mathrm{false}$;
+- $\mathrm{parse}(k+1, a \gamma, \varepsilon) = \mathrm{false}$ for a terminal $a$;
+- $\mathrm{parse}(k+1, a \gamma, b w) = \mathrm{parse}(k, \gamma, w)$ if $a = b$, and
+$\mathrm{false}$ otherwise;
+- $\mathrm{parse}(k+1, A \gamma, w) = \mathrm{parse}(k, \alpha \gamma, w)$ if the table entry for
+$A$ and the first letter of $w$ (the end of input if $w = \varepsilon$) is the production $A \to
+\alpha$, and $\mathrm{false}$ if that entry is empty.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
 public noncomputable def ll1SemanticParse [DecidableEq T]
