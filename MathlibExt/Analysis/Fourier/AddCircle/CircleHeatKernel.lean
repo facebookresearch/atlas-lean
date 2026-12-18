@@ -34,11 +34,10 @@ The circle is `MathlibExt.Analysis.Fourier.ConvolutionTranslateClosureCircleWant
 
 ## Implementation notes
 
-The definition takes every real $t$, while the source works with $t > 0$ and an angle
-$-\pi \le \theta < \pi$. The sum is Mathlib's `tsum`, so for $t \le 0$, where the terms do not
-tend to $0$, the definition gives $0$. The angle lives in `AddCircle (2 * π)`, so $H_t$ is a
-function on the circle, and its $2\pi$-periodicity as a function of a real angle holds by
-construction.
+The definition takes every real $t$. The sum is Mathlib's `tsum`, so for $t \le 0$, where the
+terms do not tend to $0$, the definition gives $0$. The angle lives in `AddCircle (2 * π)`, so
+$H_t$ is a function on the circle, and its $2\pi$-periodicity as a function of a real angle holds
+by construction.
 
 The kernel is Mathlib's Jacobi theta function after a change of variables: at a real angle
 $\theta$ and for every real $t$, $H_t(\theta)$ equals `jacobiTheta₂ (θ / (2 * π)) (I * t / π)`,
@@ -48,6 +47,7 @@ summability of the same terms exactly when $t > 0$. The definition keeps the pag
 ## References
 
 * [J. Kinnunen, *Partial Differential Equations* (§2.12, pp. 47–51)][kinnunen2025pde]
+  (not read; unverified)
 -/
 
 @[expose] public section
@@ -65,8 +65,8 @@ $$H_t(\theta) = \sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta},$$
 where the sum is read as $0$ when the series does not converge, which happens exactly when
 $t \le 0$.
 
-Source: introduced here, for the heat kernel of [J. Kinnunen, *Partial Differential Equations*
-(§2.12, p. 51)][kinnunen2025pde], which is defined there for $t > 0$ and $-\pi \le \theta < \pi$. -/
+Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde]
+(not read; unverified). The definition is introduced here. -/
 noncomputable def circleHeatKernel (t : ℝ) (θ : T) : ℂ :=
   ∑' j : ℤ, (Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * fourier j θ
 
@@ -74,9 +74,8 @@ noncomputable def circleHeatKernel (t : ℝ) (θ : T) : ℂ :=
 $\theta$ of the circle $\mathbb{R}/2\pi\mathbb{Z}$, the series
 $\sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta}$ that defines $H_t(\theta)$ converges absolutely.
 
-Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde], which
-bounds the partial sums of this series by $\sum_{j \in \mathbb{Z}} e^{-j^2 t}$, finite for
-$t > 0$. -/
+Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde]
+(not read; unverified). -/
 theorem summable_circleHeatKernel {t : ℝ} (ht : 0 < t) (θ : T) :
     Summable fun j : ℤ => ‖(Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * fourier j θ‖ := by
   refine (MetaMathlibExt.summable_exp_neg_mul_sq ht).congr fun j => ?_
@@ -91,8 +90,8 @@ $$H_t(\theta) = \sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta},$$
 where, on both sides, the sum is read as $0$ when the series does not converge, that is, when
 $t \le 0$.
 
-Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde], which
-defines the heat kernel by this series for $t > 0$ and $-\pi \le \theta < \pi$. -/
+Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde]
+(not read; unverified). -/
 theorem circleHeatKernel_coe (t θ : ℝ) :
     circleHeatKernel t (θ : T) =
       ∑' j : ℤ, (Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * cexp (j * θ * I) := by
