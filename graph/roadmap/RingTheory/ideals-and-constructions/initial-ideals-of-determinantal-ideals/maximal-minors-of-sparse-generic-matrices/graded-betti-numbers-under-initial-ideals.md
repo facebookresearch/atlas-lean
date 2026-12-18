@@ -12,9 +12,12 @@ Here $j$ is ordinary internal degree. If $I\ne0$, the **ideal** $J$ has a $k$-li
 
 ## Depends on
 
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the polynomial ring $S$ over $K$ in the entries of $X$.
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md), for the ideal $I=I_k(X)$ of maximal minors.
+- [Monomial order](../../gr-bner-bases/monomial-order.md), for the term orders $\prec$ on $S$.
+- [Betti](../../../not-yet-classified/minimal-graded-resolution/betti.md) and [Minimal Resolution](../../../not-yet-classified/minimal-graded-resolution/minimal-resolution.md), for the graded Betti numbers $\beta^S_{i,j}$ counted in a minimal graded free resolution.
 - [Initial ideal for a monomial order](../initial-ideal.md), for the monomial ideal $J$ attached to the chosen order.
 - [Graded Betti numbers do not depend on the minimal resolution](../../../syzygies-and-resolutions/betti-eq.md), for the invariance of the numbers of graded shifts in a minimal resolution.
-- Boocher, p. 805, for the zero pattern and the maximal-minor ideal.
 
 ## Proof depends on
 

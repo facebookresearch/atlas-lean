@@ -12,6 +12,9 @@ where $\operatorname{LM}_{\prec}$ denotes the leading monomial. Every one of the
 
 ## Depends on
 
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the polynomial ring $S$ over $K$ in the entries of $X$.
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md), for the ideal $I=I_k(X)$ of maximal minors.
+- [Monomial order](../../gr-bner-bases/monomial-order.md), for the term orders $\prec$ on $S$.
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the determinant defining each maximal minor.
 - [Initial ideal for a monomial order](../initial-ideal.md) and [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md), for the generating condition on the leading monomials.
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for the conclusion about $I$ itself.
