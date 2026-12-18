@@ -15,14 +15,19 @@ On the locus of maximal count one can take $\Delta=\prod_{j\ne k}(\alpha_j-\alph
 
 ## Proof depends on
 
+
 - [Parameters with the maximal number of geometrically distinct zeros form an open set](maximal-distinct-count-is-open.md): isolate each root on a small disc. On a neighborhood in the maximal-count locus there is just one distinct root in each disc and its multiplicity is constant.
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md): The coefficient of next-to-leading degree gives the unique local root in Proposition 6.3.1 (p. 177). The discriminant proof on p. 179 takes the several local labels from Proposition 6.3.2; their ordered-pair product is invariant under relabeling.
 - [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): The small-circle counts persist at a limiting exceptional fiber. Subtracting their sum from the enclosing-contour count gives zero nearby; hence no roots lie between the contours. A pair in one small disc must coalesce along a subsequence, and the other factors stay bounded (p. 179).
 - [Constancy of the total zero count when zeros cannot escape the bounded fiber](total-number-of-zeros-in-the-fiber.md): all multiplicities are accounted for on the small circles, so roots cannot disappear through the boundary and no exterior cluster is missed.
+- [Planar Radó theorem](rado-theorem-in-the-plane.md)
+- [A unique fiber zero depends holomorphically on the parameter](unique-fiber-zero-is-holomorphic.md)
 
 ## Expansion
 
-Attach Theorem 2.4.12, used on p. 180 to extend across the zero set; Lebl states it in several variables on p. 88, proves the planar case, and assigns the extension in Exercise 2.4.31, p. 89. For the locally holomorphic labels at constant geometric count, use Proposition 6.3.2; its proof is posed as an exercise in Exercise 6.3.2, p. 177.
+The extension by zero on p. 180 requires Radó’s theorem in several variables (Theorem 2.4.12, pp. 88–89). The planar theorem supplies the one-variable case, while the passage to several variables is Exercise 2.4.31, p. 89.
+
+The ordered-pair product on p. 179 requires simultaneous local holomorphic labels for all distinct fiber zeros where their number is constant. Proposition 6.3.2, p. 177, gives these labels together with a local factorization with fixed positive multiplicities; its proof is Exercise 6.3.2 on the same page. Proposition 6.3.1 supplies the unique-zero case, not the simultaneous labeling statement.
 
 ## Related topics
 
