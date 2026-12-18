@@ -23,7 +23,6 @@ to $q_1$:
 ## Depends on
 
 - [The Post correspondence problem](../../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp.md)
-- [Moment invariant ideal of a probabilistic loop](../moment-invariant-ideal.md)
 
 ## Proof depends on
 
