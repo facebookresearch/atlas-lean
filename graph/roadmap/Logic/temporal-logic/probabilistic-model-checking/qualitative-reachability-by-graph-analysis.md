@@ -14,4 +14,4 @@ Let $M$ be a finite [Markov decision process](markov-decision-processes-and-adve
 
 ## Sources
 
-- V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 4.1, Algorithms 1–4.
+- V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 4.1, Algorithms 1–4. Algorithm 2 as printed removes every state with an action that can leave the current set, target states included; the rule for $S^1_{\min}$ stated here keeps the target states, which have minimum reachability probability $1$ by definition, as Example 11 of the source does.
