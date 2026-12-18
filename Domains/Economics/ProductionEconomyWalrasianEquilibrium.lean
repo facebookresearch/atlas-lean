@@ -30,6 +30,19 @@ predicate on a price vector, consumption vectors and production vectors, and thr
 (feasibility, strict feasibility and boundedness of `E`), each with a field saying that it holds
 exactly when an explicit condition does; `walrasianEquilibriumSpecification` defines each of the
 four as its condition.
+
+## Main definitions
+
+* `walrasianEquilibriumSpecification`: the Walrasian equilibria, feasibility, strict feasibility
+  and boundedness of a production economy, each defined by its law.
+
+## Implementation notes
+
+* The declarations keep the names, namespace, statements and docstring of the wanted statement
+  that the page links, so the page stays linked; the definitions it uses are unchanged.
+* Each predicate is the right-hand side of its law, so every law holds by `Iff.rfl`.
+* The declarations other than `walrasianEquilibriumSpecification` carry no docstring and get no
+  page; each has a comment.
 -/
 
 @[expose] public section
@@ -38,6 +51,10 @@ namespace WantedExt.Economics.ProductionEconomyWalrasianEquilibriumWanted
 
 open scoped BigOperators
 
+-- A production economy with at least one consumer: the consumers' consumption sets, utilities,
+-- endowments and nonnegative profit shares, which sum to one over the consumers for each
+-- producer, and the producers' production sets.
+@[nolint docBlame]
 structure ProductionEconomy (I J K : ℕ) where
   consumer_pos : 0 < I
   X : Fin I → Set (Fin K → ℝ)
@@ -48,14 +65,26 @@ structure ProductionEconomy (I J K : ℕ) where
   θ_sum : ∀ j, ∑ i, θ i j = 1
   Y : Fin J → Set (Fin K → ℝ)
 
+-- The data of an economy are introduced by the docstring of `walrasianEquilibriumSpecification`.
+attribute [nolint docBlame] ProductionEconomy.X ProductionEconomy.u ProductionEconomy.e
+  ProductionEconomy.θ ProductionEconomy.Y
+
+-- Total consumption minus total production minus total endowment.
+@[nolint docBlame]
 def excessDemand {I J K : ℕ} (E : ProductionEconomy I J K)
     (x : Fin I → Fin K → ℝ) (y : Fin J → Fin K → ℝ) : Fin K → ℝ :=
   ∑ i, x i - ∑ j, y j - ∑ i, E.e i
 
+-- The allocations in the consumption and production sets whose excess demand is nonpositive in
+-- every good.
+@[nolint docBlame]
 def feasibleSet {I J K : ℕ} (E : ProductionEconomy I J K) :
     Set ((Fin I → Fin K → ℝ) × (Fin J → Fin K → ℝ)) :=
   {q | (∀ i, q.1 i ∈ E.X i) ∧ (∀ j, q.2 j ∈ E.Y j) ∧ excessDemand E q.1 q.2 ≤ 0}
 
+-- The Walrasian equilibrium predicate and the feasibility, strict feasibility and boundedness of
+-- an economy, each with its defining law.
+@[nolint docBlame]
 structure WalrasianEquilibriumSpecification {I J K : ℕ} (E : ProductionEconomy I J K) where
   IsWalrasianEquilibrium :
     (Fin K → ℝ) → (Fin I → Fin K → ℝ) → (Fin J → Fin K → ℝ) → Prop
@@ -81,6 +110,11 @@ structure WalrasianEquilibriumSpecification {I J K : ℕ} (E : ProductionEconomy
   IsBounded : Prop
   bounded_iff : IsBounded ↔ Bornology.IsBounded (feasibleSet E)
 
+-- The four predicates are documented by `walrasianEquilibriumSpecification`, which defines them.
+attribute [nolint docBlame] WalrasianEquilibriumSpecification.IsWalrasianEquilibrium
+  WalrasianEquilibriumSpecification.IsFeasible WalrasianEquilibriumSpecification.IsStrictlyFeasible
+  WalrasianEquilibriumSpecification.IsBounded
+
 /-- **Production economy and Walrasian equilibrium.** With `I > 0` consumers, `J` producers and `K`
 goods (indexed by `Fin I`, `Fin J`, `Fin K`), consumer `i` has a consumption set `X i`, a utility
 `u i` with values in `ℝ ∪ {-∞}` (`WithBot ℝ`), an endowment `e i`, and profit shares `θ i j ≥ 0`
@@ -105,27 +139,7 @@ equilibrium", Mathematics of Operations Research 32(1):32–50, 2007,
 https://doi.org/10.1287/moor.1060.0233, Section 2, the model with (2.1)–(2.2), Definition 1
 (conditions (E1)–(E4)) and Definition 2. -/
 def walrasianEquilibriumSpecification (I J K : ℕ) (E : ProductionEconomy I J K) :
-    WalrasianEquilibriumSpecification E where
-  IsWalrasianEquilibrium p x y :=
-    0 ≤ p ∧
-    p ≠ 0 ∧
-    (∀ i, x i ∈ E.X i) ∧
-    (∀ i, p ⬝ᵥ x i ≤ p ⬝ᵥ (E.e i + ∑ j, E.θ i j • y j)) ∧
-    (∀ i, ∀ z ∈ E.X i,
-      p ⬝ᵥ z ≤ p ⬝ᵥ (E.e i + ∑ j, E.θ i j • y j) → E.u i z ≤ E.u i (x i)) ∧
-    (∀ j, y j ∈ E.Y j) ∧
-    (∀ j, ∀ w ∈ E.Y j, p ⬝ᵥ w ≤ p ⬝ᵥ y j) ∧
-    excessDemand E x y ≤ 0 ∧
-    p ⬝ᵥ excessDemand E x y = 0
-  equilibrium_iff _ _ _ := Iff.rfl
-  IsFeasible := (feasibleSet E).Nonempty
-  feasible_iff := Iff.rfl
-  IsStrictlyFeasible :=
-    ∃ (x : Fin I → Fin K → ℝ) (y : Fin J → Fin K → ℝ),
-      (∀ i, x i ∈ E.X i) ∧ (∀ j, y j ∈ E.Y j) ∧
-      ∀ k, excessDemand E x y k < 0
-  strictlyFeasible_iff := Iff.rfl
-  IsBounded := Bornology.IsBounded (feasibleSet E)
-  bounded_iff := Iff.rfl
+    WalrasianEquilibriumSpecification E :=
+  ⟨_, fun _ _ _ => Iff.rfl, _, Iff.rfl, _, Iff.rfl, _, Iff.rfl⟩
 
 end WantedExt.Economics.ProductionEconomyWalrasianEquilibriumWanted
