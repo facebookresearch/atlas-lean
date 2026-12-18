@@ -128,9 +128,8 @@ initial ordinal of the successor cardinal of `Eₙ`. Every `κ`-colouring `f` of
 `C ⊆ A` of size `Eₙ₋₁` and every `u ∈ X \ C`, there is a `v ∈ A \ C` with
 `f(s ∪ {u}) = f(s ∪ {v})` for all `n`-element subsets `s` of `C`.
 
-Source: ATLAS roadmap, *Erdős–Rado closure set*, statement and proof discussion, citing
-J. D. Monk, *Notes on Set Theory*, July 22, 2024, Chapter 24, Theorem 24.7, claim (1)
-of the proof, p. 450 (not read; unverified). -/
+Source: ATLAS roadmap, *Erdős–Rado closure set*, statement and proof discussion
+(`facebookresearch/atlas-lean`, revision `32cd31a9cdbb71019dd02573c9acc799cbf27aed`). -/
 public theorem exists_erdosRado_closure {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) {n : ℕ} (hn : 0 < n) :
     let E (m : ℕ) := (fun ρ : Cardinal.{u} ↦ 2 ^ ρ)^[m] κ
     let X := (succ (E n)).ord.ToType
