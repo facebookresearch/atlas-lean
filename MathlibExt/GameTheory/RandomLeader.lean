@@ -23,10 +23,14 @@ namespace MathlibExt.GameTheory.RandomLeader
 open Finset
 
 /-- **Expected mistakes when following a uniformly random leader.**
-At each binary round, pick
-one of the experts who have been right at every earlier round, uniformly at random, and use
-that expert's prediction. For a fixed sequence of advice and outcomes with a perfect expert,
-the expected mistake count adds the fraction of current leaders who err at each round.
+For a finite set $L$ of current leaders and a list of binary rounds, each round giving every
+expert's prediction $v$ and the outcome $b$, the value is $0$ on the empty list. On a round
+$(v,b)$ followed by a list $T$, with $K$ the members $i$ of $L$ such that $v_i=b$, it is
+$(|L|-|K|)/|L|$ plus the value for $K$ on $T$. When the leader set is nonempty before every
+round, for instance when some member of $L$ is right at every round, this is the expected
+number of mistakes made by predicting, at each round, as a uniformly random current leader
+does. Otherwise, by the convention that division by zero gives zero, the round that empties
+the leader set contributes $1$ and every later round contributes $0$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, §18.1, Example 18.1.1, p. 312, describes choosing a surviving expert uniformly
