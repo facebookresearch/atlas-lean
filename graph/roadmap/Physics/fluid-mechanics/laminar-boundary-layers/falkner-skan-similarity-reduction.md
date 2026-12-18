@@ -30,10 +30,11 @@ So $(u, v)$ solves the boundary-layer problem exactly when $\varphi$ solves the 
 ## Depends on
 
 - [Prandtl two-dimensional laminar boundary-layer equations](prandtl-laminar-boundary-layer-equations.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the class $C^3([0, \infty); \mathbb R)$ of the statement.
 
 ## Proof depends on
 
-None.
+- [Derivatives and integrals of power laws](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): $(x^r)' = rx^{r-1}$ for real $r$ and $x > 0$, used for $U'$, $\xi_x$ and $v = -\psi_x$ (equations (9.78)–(9.81) of the source).
 
 ## Remarks
 
