@@ -18,9 +18,9 @@ public import Mathlib.Data.ZMod.Defs
 
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Pairwise
-import Mathlib.Data.Nat.Choose.Lucas
 import Mathlib.Logic.Equiv.Bool
 import Mathlib.Tactic.Linarith
+import MathlibExt.NumberTheory.GlaisherOddBinomialCount
 
 /-!
 # Binary Ulam words
@@ -720,53 +720,16 @@ termination_by a + b
 
 namespace card_ulam_zeros_one_zeros
 
-private theorem odd_choose_digit (m a : ℕ) :
-    Odd (m.choose a) ↔ a % 2 ≤ m % 2 ∧ Odd ((m / 2).choose (a / 2)) := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := Choose.choose_modEq_choose_mod_mul_choose_div_nat (n := m) (k := a) (p := 2)
-  have hbit : Odd ((m % 2).choose (a % 2)) ↔ a % 2 ≤ m % 2 := by
-    rcases (show m % 2 = 0 ∨ m % 2 = 1 by omega) with hm | hm <;>
-      rcases (show a % 2 = 0 ∨ a % 2 = 1 by omega) with ha | ha <;>
-      rw [hm, ha] <;> decide
-  rw [Nat.odd_iff, h, ← Nat.odd_iff, Nat.odd_mul, hbit]
-
--- Lucas's theorem makes the admissible low bit independent of the higher bits.
-private theorem card_odd_choose_step (m : ℕ) :
-    ((Finset.range (m + 1)).filter (fun a => Odd (m.choose a))).card =
-      ((Finset.range (m / 2 + 1)).filter (fun a => Odd ((m / 2).choose a))).card *
-        (m % 2 + 1) := by
-  rw [← Finset.card_range (n := m % 2 + 1), ← Finset.card_product]
-  refine Finset.card_nbij' (fun a => (a / 2, a % 2)) (fun p => 2 * p.1 + p.2) ?_ ?_ ?_ ?_
-  · intro a ha
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at ha
-    rw [odd_choose_digit] at ha
-    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_filter, Finset.mem_range]
-    exact ⟨⟨by omega, ha.2.2⟩, by omega⟩
-  · rintro ⟨q, r⟩ hp
-    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_filter, Finset.mem_range] at hp
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
-    have hdiv : (2 * q + r) / 2 = q := by omega
-    rw [odd_choose_digit, hdiv]
-    exact ⟨by omega, by omega, hp.1.2⟩
-  · intro a _
-    change 2 * (a / 2) + a % 2 = a
-    omega
-  · rintro ⟨q, r⟩ hp
-    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_range] at hp
-    change ((2 * q + r) / 2, (2 * q + r) % 2) = (q, r)
-    exact Prod.ext (by omega) (by omega)
-
-private theorem card_odd_choose (m : ℕ) :
-    ((Finset.range (m + 1)).filter (fun a => Odd (m.choose a))).card =
-      2 ^ (Nat.digits 2 m).sum := by
-  by_cases hm : m = 0
-  · subst m
-    decide
-  · rw [card_odd_choose_step, card_odd_choose (m / 2),
-      Nat.digits_eq_cons_digits_div (by decide : 1 < 2) hm, List.sum_cons, pow_add, mul_comm]
-    rcases (show m % 2 = 0 ∨ m % 2 = 1 by omega) with h | h <;> simp [h]
-termination_by m
-decreasing_by omega
+-- In base two the digit sum counts the ones.
+private theorem digits_two_sum_eq_count_one (m : ℕ) :
+    (Nat.digits 2 m).sum = (Nat.digits 2 m).count 1 := by
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    rcases eq_or_ne m 0 with rfl | hm
+    · simp
+    · rw [Nat.digits_eq_cons_digits_div (by decide : 1 < 2) hm, List.sum_cons, List.count_cons,
+        ih _ (Nat.div_lt_self (Nat.pos_of_ne_zero hm) (by decide))]
+      rcases Nat.mod_two_eq_zero_or_one m with h | h <;> simp [h, add_comm]
 
 end card_ulam_zeros_one_zeros
 
@@ -793,7 +756,8 @@ public theorem card_ulam_zeros_one_zeros (n : ℕ) (hn : 1 ≤ n) :
       have := Finset.mem_range.mp ha
       omega]
   rw [hfilter]
-  simpa only [Nat.sub_add_cancel hn] using card_odd_choose (n - 1)
+  rw [digits_two_sum_eq_count_one]
+  simpa only [Nat.sub_add_cancel hn] using Nat.card_odd_choose (n - 1)
 
 
 namespace two_mul_add_four_le_ulamWordCount
@@ -1154,7 +1118,7 @@ public theorem two_mul_add_four_le_ulamWordCount (n : ℕ) (hn : 6 ≤ n) :
       refine ⟨by simp; omega, (single_at_iff n a (by omega)).2 ?_⟩
       rcases ha' with rfl | rfl | rfl
       · simp
-      · rw [card_ulam_zeros_one_zeros.odd_choose_digit]
+      · rw [Nat.odd_digit_step]
         change 0 ≤ (n - 1) % 2 ∧ Odd (((n - 1) / 2).choose 1)
         rw [Nat.choose_one_right, Nat.odd_iff]
         omega

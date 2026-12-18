@@ -315,4 +315,14 @@ theorem fixationProb_lGraph_eq_of_certificate {n : ℕ} (hn : 1 ≤ n) {r : ℝ}
   field_simp
   ring
 
+/-- `lgraph_cut_simp [h₁, …, hₖ]` proves an identity for `lumpedCut` at an L-graph state: it
+rewrites with `lumpedCut_lGraphState`, simplifies the neighboring states' values with `lGraphSym`,
+the numeral and `if` reductions and `h₁, …, hₖ`, and closes the goal with `ring`. -/
+scoped macro "lgraph_cut_simp " "[" lems:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
+  `(tactic| (
+    rw [lumpedCut_lGraphState]
+    simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub,
+      Nat.cast_ofNat, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, $lems,*]
+    ring))
+
 end Domains.Biology.Ecology.LGraphSuppressor

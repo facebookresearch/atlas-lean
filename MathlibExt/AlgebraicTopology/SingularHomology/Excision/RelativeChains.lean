@@ -136,30 +136,8 @@ public noncomputable def excisionSourceArrowIso (X : TopCat.{w})
   have hNat : isoLeft.hom ≫ mapInterRight A B R =
       ((singularChainComplexFunctor C).obj R).map
         (subspaceInclOfSubset (Set.inter_subset_right : A ∩ B ⊆ B)) ≫
-        isoRight.hom := by
-    have hNat0 :=
-      subspaceChainIsoSubcomplex_naturality_inclusion
-        (S := A ∩ B) (T := B) (Set.inter_subset_right) R
-    have hMapEq1 :
-        smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => B)
-          (by
-            rw [subordinateCover_singleton, subordinateCover_singleton]
-            exact subordinateSet_mono (Set.inter_subset_right)) =
-          smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => B)
-            (subCxInter_le_right A B) :=
-      smallChainMapOfLE_proof_irrel_aux _ _
-    have hMapEq2 :
-        smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => B)
-            (subCxInter_le_right A B) = mapInterRight A B R := rfl
-    have hMapEq :
-        smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => B)
-          (by
-            rw [subordinateCover_singleton, subordinateCover_singleton]
-            exact subordinateSet_mono (Set.inter_subset_right)) =
-          mapInterRight A B R :=
-      hMapEq1.trans hMapEq2
-    rw [hMapEq] at hNat0
-    exact hNat0
+        isoRight.hom :=
+    subspaceChainIsoSubcomplex_naturality_inclusion Set.inter_subset_right R
   exact Arrow.isoMk isoLeft isoRight hNat
 
 @[expose] public noncomputable def excisionMiddleArrowHom (X : TopCat.{w})
@@ -230,55 +208,13 @@ public lemma excisionArrowEq (X : TopCat.{w}) (A B : Set X)
       excisionSourcePair, excisionTargetPair, excisionSourceArrow,
       excisionTargetArrow, singularPairChainArrowFunctor,
       topPairArrowFunctor]
-    have hNat0 :=
-      subspaceChainIsoSubcomplex_naturality_inclusion
-        (S := A ∩ B) (T := A) (Set.inter_subset_left) R
-    have hMapEq1 :
-        smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => A)
-          (by
-            rw [subordinateCover_singleton, subordinateCover_singleton]
-            exact subordinateSet_mono (Set.inter_subset_left)) =
-          smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => A)
-            (subCxInter_le_left A B) :=
-      smallChainMapOfLE_proof_irrel_aux _ _
-    have hMapEq2 :
-        smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => A)
-            (subCxInter_le_left A B) = mapInterLeft A B R := rfl
-    have hMapEq :
-        smallChainMapOfLE R (fun _ : Unit => A ∩ B) (fun _ : Unit => A)
-          (by
-            rw [subordinateCover_singleton, subordinateCover_singleton]
-            exact subordinateSet_mono (Set.inter_subset_left)) =
-          mapInterLeft A B R :=
-      hMapEq1.trans hMapEq2
-    rw [hMapEq] at hNat0
     have hNat :
         (isoInterDef_aux X A B R).hom ≫ mapInterLeft A B R =
           ((singularChainComplexFunctor C).obj R).map
               (subspaceInclOfSubset
                 (Set.inter_subset_left : A ∩ B ⊆ A)) ≫
-            (isoADef_aux X A R).hom := by
-      have h1 :
-          (isoInterDef_aux X A B R).hom ≫ mapInterLeft A B R =
-            (subspaceChainIsoSubcomplex (A ∩ B) R).hom ≫
-              mapInterLeft A B R := rfl
-      have h2 :
-          (subspaceChainIsoSubcomplex (A ∩ B) R).hom ≫
-              mapInterLeft A B R =
-            ((singularChainComplexFunctor C).obj R).map
-                (subspaceInclOfSubset
-                  (Set.inter_subset_left : A ∩ B ⊆ A)) ≫
-              (subspaceChainIsoSubcomplex A R).hom := hNat0
-      have h3 :
-          ((singularChainComplexFunctor C).obj R).map
-                (subspaceInclOfSubset
-                  (Set.inter_subset_left : A ∩ B ⊆ A)) ≫
-              (subspaceChainIsoSubcomplex A R).hom =
-            ((singularChainComplexFunctor C).obj R).map
-                (subspaceInclOfSubset
-                  (Set.inter_subset_left : A ∩ B ⊆ A)) ≫
-              (isoADef_aux X A R).hom := rfl
-      exact h1.trans (h2.trans h3)
+            (isoADef_aux X A R).hom :=
+      subspaceChainIsoSubcomplex_naturality_inclusion Set.inter_subset_left R
     have h1 :
         (isoInterDef_aux X A B R).hom ≫
             (mapInterLeft A B R ≫ (isoADef_aux X A R).inv) =
