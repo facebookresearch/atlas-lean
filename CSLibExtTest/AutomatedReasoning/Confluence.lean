@@ -51,7 +51,8 @@ example : Join (ReflTransGen down) 3 5 ∧ Convergent down := by
 example : ¬ LocallyConfluent fork ∧ ¬ ChurchRosser fork := by
   obtain ⟨hjoin, hcr, _, hloc, _⟩ := confluence_characterizations (Fin 3) fork
   have hnot : ¬ Join (ReflTransGen fork) 1 2 := by
-    rintro ⟨d, h1, h2⟩
+    intro h
+    obtain ⟨d, h1, h2⟩ := (hjoin 1 2).mp h
     have e1 : (1 : Fin 3) = d := Normal.reflTransGen_eq (by simp [fork]) h1
     have e2 : (2 : Fin 3) = d := Normal.reflTransGen_eq (by simp [fork]) h2
     exact absurd (e1.trans e2.symm) (by decide)
