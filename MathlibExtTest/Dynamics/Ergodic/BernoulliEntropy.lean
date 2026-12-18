@@ -40,4 +40,22 @@ theorem log_two_le_ksEntropy_coin :
   rw [Real.negMulLog, one_div, Real.log_inv]
   ring
 
+-- A fair coin shift attains the lower bound, even in the supremum over all finite partitions.
+example : ksEntropy (Measure.infinitePi fun _ : ℕ => uniformOn (Set.univ : Set Bool)) shift =
+    ENNReal.ofReal (Real.log 2) := by
+  rw [MathlibExt.Dynamics.KolmogorovSinaiWanted.ksEntropy_bernoulliShift]
+  have hs : ∀ b : Bool, (uniformOn (Set.univ : Set Bool) {b}).toReal = 1 / 2 := by
+    intro b
+    rw [uniformOn_univ, Measure.count_singleton]
+    norm_num
+  simp only [hs, Fintype.sum_bool]
+  congr 1
+  rw [Real.negMulLog, one_div, Real.log_inv]
+  ring
+
+-- A zero-probability letter contributes zero, including when the entire shift is deterministic.
+example : ksEntropy (Measure.infinitePi fun _ : ℕ => Measure.dirac false) shift = 0 := by
+  rw [MathlibExt.Dynamics.KolmogorovSinaiWanted.ksEntropy_bernoulliShift, Fintype.sum_bool]
+  simp [Measure.dirac_apply' _ (measurableSet_singleton _), Set.indicator_apply, Real.negMulLog]
+
 end MathlibExtTest.Dynamics.Ergodic.BernoulliEntropy

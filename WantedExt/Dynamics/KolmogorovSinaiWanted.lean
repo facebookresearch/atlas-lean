@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy
 public import MathlibExt.Dynamics.Ergodic.BernoulliNonisomorphism
+public import MathlibExt.Dynamics.Ergodic.BernoulliEntropy
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import Mathlib.Analysis.Fourier.AddCircle
@@ -27,8 +28,9 @@ The central theorems of Sinai's entropy theory, stated with the definitions of
   *Kolmogorov–Sinai entropy*, Theorem 1; Sarig, Theorem 4.4).
 * `ksEntropy_eq_entropyRel_of_isStrongGenerator`: its noninvertible form for strong generators
   (Sarig, Theorem 4.4).
-* `ksEntropy_bernoulliShift`: the entropy of the Bernoulli shift with probability vector `p` is
-  `-∑ pᵢ log pᵢ` (Sarig, Proposition 4.6).
+* `ksEntropy_bernoulliShift`: the proved entropy formula for the one-sided Bernoulli shift
+  with finite letter law `p`, re-exported from `MathlibExt.Dynamics.Ergodic.BernoulliEntropy`
+  (Sarig, Proposition 4.6).
 * `ksEntropy_addCircle_rotation_eq_zero`: irrational rotations have entropy zero (Sarig,
   Proposition 4.7); this theorem is now proved in
   `MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero`.
@@ -76,16 +78,6 @@ theorem_wanted ksEntropy_eq_entropyRel_of_isStrongGenerator {α : Type*} [Measur
       MeasurableSet[MeasurableSpace.generateFrom
         (Set.range (fun q : ℕ × Fin r => T^[q.1] ⁻¹' ξ q.2))] t ∧ t =ᵐ[μ] s) :
     ksEntropy μ T = entropyRel μ T ξ
-
-/-- **Entropy of a Bernoulli shift.** The Bernoulli scheme on a finite alphabet `S` with
-probability vector `p` has Kolmogorov–Sinai entropy `-∑_{s ∈ S} p(s) log p(s)`
-(O. Sarig, *Lecture Notes on Ergodic Theory*, Proposition 4.6, where `log = log₂`; with the
-natural logarithm of `partitionEntropy` both sides are rescaled by the same factor). The
-computation goes through the generator theorem applied to the partition into 1-cylinders. -/
-theorem_wanted ksEntropy_bernoulliShift {S : Type*} [Fintype S] [MeasurableSpace S]
-    [MeasurableSingletonClass S] (p : Measure S) [IsProbabilityMeasure p] :
-    ksEntropy (Measure.infinitePi fun _ : ℕ => p) (shift : (ℕ → S) → ℕ → S) =
-      ENNReal.ofReal (∑ s, Real.negMulLog (p {s}).toReal)
 
 /-- **Ornstein's isomorphism theorem.** Two invertible Bernoulli schemes with the same
 Kolmogorov–Sinai entropy are measure-theoretically isomorphic modulo null sets: if the two-sided
