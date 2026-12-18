@@ -111,6 +111,37 @@ theorem growthFunctionVec_pi_le [Fintype ι] {β : ι → Type*}
   intro s hs
   exact tracesCard_piClass_le C s m hs
 
+/-- If every trace in a family `T` on the sample `s` factors as `x ↦ h (φ x)` with
+`h ∈ D`, then `T` has at most as many elements as the traces of `D` on the image
+`s.image φ`. Assume the label type `β` is finite and the codomain `δ` of `φ` has
+decidable equality. The map `φ` need not be injective. -/
+private theorem card_le_traceSetVec_image_of_factors [Fintype β] {δ : Type*}
+    [DecidableEq δ] (D : ConceptClass δ β) (φ : α → δ) (s : Finset α)
+    (T : Finset (s → β)) (hT : ∀ t ∈ T, ∃ h ∈ D, ∀ x : s, t x = h (φ x)) :
+    T.card ≤ (traceSetVec D (s.image φ)).card := by
+  have hpre : ∀ y : ↥(s.image φ), ∃ x : s, φ ↑x = ↑y := by
+    intro y
+    obtain ⟨a, ha, hay⟩ := Finset.mem_image.mp y.2
+    exact ⟨⟨a, ha⟩, hay⟩
+  choose g hg using hpre
+  refine Finset.card_le_card_of_injOn (fun t y => t (g y)) ?_ ?_
+  · intro t ht
+    obtain ⟨h, hh, hth⟩ := hT t ht
+    rw [Finset.mem_coe, mem_traceSetVec]
+    refine ⟨h, hh, fun y => ?_⟩
+    show t (g y) = h ↑y
+    rw [hth (g y), hg y]
+  · intro t₁ ht₁ t₂ ht₂ h12
+    obtain ⟨h₁, -, hth₁⟩ := hT t₁ ht₁
+    obtain ⟨h₂, -, hth₂⟩ := hT t₂ ht₂
+    funext x
+    let y : ↥(s.image φ) := ⟨φ ↑x, Finset.mem_image_of_mem φ x.2⟩
+    calc t₁ x = h₁ (φ ↑(g y)) := by rw [hth₁ x, hg y]
+      _ = t₁ (g y) := (hth₁ (g y)).symm
+      _ = t₂ (g y) := congrFun h12 y
+      _ = h₂ (φ ↑(g y)) := hth₂ (g y)
+      _ = t₂ x := by rw [hg y, hth₂ x]
+
 /-- Per-sample trace bound for composition, with the outer growth
 capped by the intermediate type's cardinality. -/
 private theorem tracesCard_comp_le_card [Fintype β] [Fintype γ]
@@ -146,66 +177,19 @@ private theorem tracesCard_comp_le_card [Fintype β] [Fintype γ]
     have hmono : growthFunctionVec C₂ (s.image c₁r).card
         ≤ growthFunctionVec C₂ (min m (Fintype.card γ)) :=
       growthFunctionVec_mono hScard hexγ
-    have hpre : ∀ y : ↥(s.image c₁r), ∃ x : s, c₁r ↑x = ↑y := by
-      intro y
-      obtain ⟨a, ha, hay⟩ := Finset.mem_image.mp y.2
-      exact ⟨⟨a, ha⟩, hay⟩
-    choose g hg using hpre
     have hle : ((traceSetVec (compClass C₁ C₂) s).filter (fun t =>
         ∃ c ∈ compClass C₁ C₂, (∀ x : s, t x = c ↑x) ∧
           ∃ c₁ ∈ C₁, ∃ c₂ ∈ C₂, (∀ x, c x = c₂ (c₁ x)) ∧
             (∀ x : s, c₁ ↑x = u x))).card
         ≤ (traceSetVec C₂ (s.image c₁r)).card := by
-      refine Finset.card_le_card_of_injOn (fun t y => t (g y)) ?_ ?_
-      · intro t ht
-        rw [Finset.mem_coe, Finset.mem_filter] at ht
-        obtain ⟨ht_mem, c, hc_mem, htc, c₁, hc₁, c₂, hc₂, hcomp,
-          hagree⟩ := ht
-        rw [Finset.mem_coe, mem_traceSetVec]
-        refine ⟨c₂, hc₂, fun y => ?_⟩
-        have hinner : c₁ ↑(g y) = ↑y := by
-          calc c₁ ↑(g y) = u (g y) := hagree (g y)
-            _ = c₁r ↑(g y) := htrr (g y)
-            _ = ↑y := hg y
-        calc t (g y) = c ↑(g y) := htc (g y)
-          _ = c₂ (c₁ ↑(g y)) := hcomp ↑(g y)
-          _ = c₂ ↑y := by rw [hinner]
-      · intro t₁ ht₁ t₂ ht₂ h12
-        rw [Finset.mem_coe, Finset.mem_filter] at ht₁ ht₂
-        obtain ⟨ht₁_mem, c', hc'_mem, htc₁, c₁', hc₁', c₂', hc₂',
-          hcomp₁, hagree₁⟩ := ht₁
-        obtain ⟨ht₂_mem, c'', hc''_mem, htc₂, c₁'', hc₁'', c₂'',
-          hc₂'', hcomp₂, hagree₂⟩ := ht₂
-        have hvv : ∀ y, t₁ (g y) = t₂ (g y) := fun y => congrFun h12 y
-        funext x
-        have key : ∀ (t : s → β) (c : α → β) (c₁ : α → γ)
-            (c₂ : γ → β) (y₀ : ↥(s.image c₁r)),
-            (∀ x : s, t x = c ↑x) → (∀ x, c x = c₂ (c₁ x)) →
-            (∀ x : s, c₁ ↑x = u x) → ↑y₀ = c₁r ↑x →
-            t x = t (g y₀) := by
-          intro t c c₁ c₂ y₀ htc hcomp hagree hy0
-          have hgy : c₁r ↑(g y₀) = c₁r ↑x := by rw [hg y₀, hy0]
-          have e1 : t x = c₂ (c₁r ↑x) := by
-            calc t x = c ↑x := htc x
-              _ = c₂ (c₁ ↑x) := hcomp ↑x
-              _ = c₂ (u x) := by rw [hagree x]
-              _ = c₂ (c₁r ↑x) := by rw [htrr x]
-          have e2 : c₂ (c₁r ↑x) = t (g y₀) := by
-            calc c₂ (c₁r ↑x) = c₂ (c₁r ↑(g y₀)) := by rw [← hgy]
-              _ = c₂ (u (g y₀)) := by rw [← htrr (g y₀)]
-              _ = c₂ (c₁ ↑(g y₀)) := by rw [← hagree (g y₀)]
-              _ = c ↑(g y₀) := (hcomp _).symm
-              _ = t (g y₀) := (htc _).symm
-          exact e1.trans e2
-        have hy0 : (↑(⟨c₁r ↑x, Finset.mem_image_of_mem c₁r x.2⟩ :
-            ↥(s.image c₁r)) = c₁r ↑x) := rfl
-        calc t₁ x
-            = t₁ (g ⟨c₁r ↑x, Finset.mem_image_of_mem c₁r x.2⟩) :=
-              key t₁ c' c₁' c₂' _ htc₁ hcomp₁ hagree₁ hy0
-          _ = t₂ (g ⟨c₁r ↑x, Finset.mem_image_of_mem c₁r x.2⟩) :=
-              hvv ⟨c₁r ↑x, Finset.mem_image_of_mem c₁r x.2⟩
-          _ = t₂ x :=
-              (key t₂ c'' c₁'' c₂'' _ htc₂ hcomp₂ hagree₂ hy0).symm
+      refine card_le_traceSetVec_image_of_factors C₂ c₁r s _ fun t ht => ?_
+      obtain ⟨-, c, -, htc, c₁, -, c₂, hc₂, hcomp, hagree⟩ :=
+        Finset.mem_filter.mp ht
+      refine ⟨c₂, hc₂, fun x => ?_⟩
+      calc t x = c ↑x := htc x
+        _ = c₂ (c₁ ↑x) := hcomp ↑x
+        _ = c₂ (u x) := by rw [hagree x]
+        _ = c₂ (c₁r ↑x) := by rw [htrr x]
     have hle2 : (traceSetVec C₂ (s.image c₁r)).card
         ≤ growthFunctionVec C₂ (min m (Fintype.card γ)) := by
       have h1 := traceSetVec_card_le_growthFunctionVec C₂ (s.image c₁r)
@@ -298,37 +282,10 @@ private theorem tracesCard_precomp_le [Fintype β] {f : α' → α}
     rw [Finset.card_image_of_injective s' hf, hs]
   have hle : (traceSetVec (precompClass f C) s').card
       ≤ (traceSetVec C (s'.image f)).card := by
-    have hpre : ∀ y : ↥(s'.image f), ∃ x : s', f ↑x = ↑y := by
-      intro y
-      obtain ⟨a, ha, hay⟩ := Finset.mem_image.mp y.2
-      exact ⟨⟨a, ha⟩, hay⟩
-    choose g hg using hpre
-    refine Finset.card_le_card_of_injOn (fun t' y => t' (g y)) ?_ ?_
-    · intro t' ht'
-      rw [Finset.mem_coe, mem_traceSetVec] at ht'
-      obtain ⟨c, hc, htc⟩ := ht'
-      rw [precompClass] at hc
-      obtain ⟨c', hc', rfl⟩ := hc
-      rw [Finset.mem_coe, mem_traceSetVec]
-      refine ⟨c', hc', fun y => ?_⟩
-      calc t' (g y) = c' (f ↑(g y)) := htc (g y)
-        _ = c' ↑y := by rw [hg y]
-    · apply Function.Injective.injOn
-      intro t₁' t₂' h12
-      funext x
-      have hgx : ∀ t' : s' → β,
-          t' (g ⟨f ↑x, Finset.mem_image_of_mem f x.2⟩) = t' x := by
-        intro t'
-        have hgy : g ⟨f ↑x, Finset.mem_image_of_mem f x.2⟩ = x := by
-          apply Subtype.ext
-          apply hf
-          exact hg ⟨f ↑x, Finset.mem_image_of_mem f x.2⟩
-        rw [hgy]
-      calc t₁' x = t₁' (g ⟨f ↑x, Finset.mem_image_of_mem f x.2⟩) :=
-            (hgx t₁').symm
-        _ = t₂' (g ⟨f ↑x, Finset.mem_image_of_mem f x.2⟩) :=
-            congrFun h12 _
-        _ = t₂' x := hgx t₂'
+    refine card_le_traceSetVec_image_of_factors C f s' _ fun t' ht' => ?_
+    obtain ⟨c, hc, htc⟩ := mem_traceSetVec.mp ht'
+    obtain ⟨c', hc', rfl⟩ := hc
+    exact ⟨c', hc', htc⟩
   have hle2 : (traceSetVec C (s'.image f)).card
       ≤ growthFunctionVec C m := by
     have h1 := traceSetVec_card_le_growthFunctionVec C (s'.image f)
