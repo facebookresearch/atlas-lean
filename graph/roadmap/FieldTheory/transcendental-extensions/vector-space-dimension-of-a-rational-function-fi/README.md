@@ -8,4 +8,4 @@ The dimension here counts vectors in a linear basis over the constant field, not
 
 ## Statements
 
-- [Dimension in terms of the field and the variable set](dimension-from-cardinalities.md)
+- [Dimension in terms of the field and the variable set](dimension-from-cardinalities.md) — `MvRatFunc.rank_eq_max_lift`.

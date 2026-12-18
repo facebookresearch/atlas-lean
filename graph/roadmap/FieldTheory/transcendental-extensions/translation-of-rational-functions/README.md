@@ -8,7 +8,7 @@ The output is another rational function in the translated variable, rather than 
 
 ## Statements
 
-- [The Taylor shift on polynomial fractions](translated-variable.md)
+- [The Taylor shift on polynomial fractions](translated-variable.md) — `RatFunc.laurent`.
 
 ## In Mathlib
 

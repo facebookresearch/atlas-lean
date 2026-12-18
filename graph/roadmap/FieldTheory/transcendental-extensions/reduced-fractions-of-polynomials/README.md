@@ -8,7 +8,7 @@ The two polynomials give a chosen representative of the rational function.
 
 ## Statements
 
-- [The normalized numerator and denominator recover the fraction](recovering-a-rational-function.md)
+- [The normalized numerator and denominator recover the fraction](recovering-a-rational-function.md) — `RatFunc.num_div_denom`.
 
 ## In Mathlib
 
