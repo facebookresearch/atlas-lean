@@ -14,3 +14,5 @@ Automorphic forms and automorphic representations of reductive groups over numbe
 - [Trace formula, Shimura varieties, and local–global Langlands correspondences](trace-formula-shimura-and-global-langlands/README.md)
 - [Geometric Langlands bridge and Fargues–Scholze geometrization](geometric-langlands/README.md)
 - [Abelian Langlands (GL₁) and Tate's thesis](abelian-langlands-and-tate-thesis/README.md)
+- [Normalized local orbital integral](normalized-local-orbital-integral.md)
+- [Regular elements of the relative Weyl set for twisted general linear groups](twisted-regular-weyl-elements.md)
