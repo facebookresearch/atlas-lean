@@ -525,6 +525,127 @@ private theorem isGood_replaceS {X Y : Type*}
     · have hcs : c' ∈ s := (Set.mem_sdiff _).mp hcold |>.1
       exact ⟨c', hcs, Subset.rfl, Subset.rfl⟩
 
+/-- Let `b` be a block of a good family `s`, and let `Bx ⊆ b.UX` and `By ⊆ b.UY` be clopen sets
+with `x0 ∈ Bx` and `y0 ∈ By` that lie in the balls of radius `1 / (N + 1)` about `x0` and `y0`,
+such that the rest of `b`, `b.UX \ Bx` and `b.UY \ By`, is nonempty on both sides. Replacing `b` by
+the block with sides `Bx` and `By`, point `(x0, y0)` and bound `N`, and the block with sides
+`b.UX \ Bx` and `b.UY \ By`, no point and bound `0`, keeps the family good and refines it. -/
+private theorem isGood_replaceS_split {X Y : Type*}
+    [PseudoMetricSpace X] [PseudoMetricSpace Y] {s : Set (Block X Y)}
+    (hgood : IsGoodS s) {b : Block X Y} (hb : b ∈ s) {Bx : Set X} {By : Set Y}
+    {x0 : X} {y0 : Y} {N : ℕ} (hBx_cl : IsClopen Bx) (hBy_cl : IsClopen By)
+    (hxBx : x0 ∈ Bx) (hyBy : y0 ∈ By) (hBxW : Bx ⊆ b.UX) (hByW : By ⊆ b.UY)
+    (hLX_ne : (b.UX \ Bx).Nonempty) (hLY_ne : (b.UY \ By).Nonempty)
+    (hBx_ball : Bx ⊆ Metric.ball x0 (1 / ((N + 1 : ℕ) : ℝ)))
+    (hBy_ball : By ⊆ Metric.ball y0 (1 / ((N + 1 : ℕ) : ℝ))) :
+    IsGoodS (({⟨Bx, By, some (x0, y0), N⟩, ⟨b.UX \ Bx, b.UY \ By, none, 0⟩} :
+        Set (Block X Y)) ∪ (s \ {b})) ∧
+      ∀ c' ∈ ({⟨Bx, By, some (x0, y0), N⟩, ⟨b.UX \ Bx, b.UY \ By, none, 0⟩} :
+        Set (Block X Y)) ∪ (s \ {b}), ∃ c ∈ s, c'.UX ⊆ c.UX ∧ c'.UY ⊆ c.UY := by
+  set LX : Set X := b.UX \ Bx with hLX
+  set LY : Set Y := b.UY \ By with hLY
+  have hLX_cl : IsClopen LX := (hgood.2.1 b hb).1.diff hBx_cl
+  have hLY_cl : IsClopen LY := (hgood.2.1 b hb).2.1.diff hBy_cl
+  set c1 : Block X Y := ⟨Bx, By, some (x0, y0), N⟩ with hc1
+  set c2 : Block X Y := ⟨LX, LY, none, 0⟩ with hc2
+  set t : Set (Block X Y) := {c1, c2} with ht
+  have hfin_t : t.Finite := by
+    rw [ht]
+    exact (Set.finite_singleton c2).insert c1
+  have hclopen_t : ∀ c ∈ t,
+      IsClopen c.UX ∧ IsClopen c.UY ∧ c.UX.Nonempty ∧ c.UY.Nonempty := by
+    intro c hc
+    rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
+    rcases hc with rfl | rfl
+    · rw [hc1]
+      exact ⟨hBx_cl, hBy_cl, ⟨x0, hxBx⟩, ⟨y0, hyBy⟩⟩
+    · rw [hc2]
+      exact ⟨hLX_cl, hLY_cl, hLX_ne, hLY_ne⟩
+  have hpts_t : ∀ c ∈ t, ∀ p q, c.pt = some (p, q) → p ∈ c.UX ∧ q ∈ c.UY := by
+    intro c hc p q hpt
+    rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
+    rcases hc with rfl | rfl
+    · rw [hc1] at hpt
+      have hpair : (x0, y0) = (p, q) := Option.some_inj.mp hpt
+      rw [Prod.mk.injEq] at hpair
+      obtain ⟨rfl, rfl⟩ := hpair
+      rw [hc1]
+      exact ⟨hxBx, hyBy⟩
+    · rw [hc2] at hpt
+      exact absurd hpt.symm (Option.some_ne_none _)
+  have hdisj_t : ∀ c1' ∈ t, ∀ c2' ∈ t, c1' ≠ c2' →
+      Disjoint c1'.UX c2'.UX ∧ Disjoint c1'.UY c2'.UY := by
+    intro c1' hc1' c2' hc2' hne
+    rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc1' hc2'
+    rcases hc1' with rfl | rfl <;> rcases hc2' with rfl | rfl
+    · exact absurd rfl hne
+    · rw [hc1, hc2]
+      have hX : Disjoint Bx LX := by
+        rw [hLX]
+        exact Set.disjoint_left.mpr fun a ha1 ha2 =>
+          (Set.mem_sdiff _).mp ha2 |>.2 ha1
+      have hY : Disjoint By LY := by
+        rw [hLY]
+        exact Set.disjoint_left.mpr fun a ha1 ha2 =>
+          (Set.mem_sdiff _).mp ha2 |>.2 ha1
+      exact ⟨hX, hY⟩
+    · rw [hc1, hc2]
+      have hX : Disjoint LX Bx := by
+        rw [hLX]
+        exact Set.disjoint_left.mpr fun a ha1 ha2 =>
+          (Set.mem_sdiff _).mp ha1 |>.2 ha2
+      have hY : Disjoint LY By := by
+        rw [hLY]
+        exact Set.disjoint_left.mpr fun a ha1 ha2 =>
+          (Set.mem_sdiff _).mp ha1 |>.2 ha2
+      exact ⟨hX, hY⟩
+    · exact absurd rfl hne
+  have hsub_t : ∀ c ∈ t, c.UX ⊆ b.UX ∧ c.UY ⊆ b.UY := by
+    intro c hc
+    rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
+    rcases hc with rfl | rfl
+    · rw [hc1]
+      exact ⟨hBxW, hByW⟩
+    · rw [hc2, hLX, hLY]
+      exact ⟨Set.sdiff_subset, Set.sdiff_subset⟩
+  have hcoverX_t : ∀ x ∈ b.UX, ∃ c ∈ t, x ∈ c.UX := by
+    intro x hx
+    by_cases hxBx : x ∈ Bx
+    · exact ⟨c1, Set.mem_insert c1 _, by rw [hc1]; exact hxBx⟩
+    · have hxLX : x ∈ LX := (Set.mem_sdiff _).mpr ⟨hx, hxBx⟩
+      have hc2t : c2 ∈ t := by
+        rw [ht]
+        exact Set.mem_insert_of_mem _
+          (Set.mem_singleton_iff.mpr rfl)
+      exact ⟨c2, hc2t, by rw [hc2]; exact hxLX⟩
+  have hcoverY_t : ∀ y ∈ b.UY, ∃ c ∈ t, y ∈ c.UY := by
+    intro y hy
+    by_cases hyBy : y ∈ By
+    · exact ⟨c1, Set.mem_insert c1 _, by rw [hc1]; exact hyBy⟩
+    · have hyLY : y ∈ LY := (Set.mem_sdiff _).mpr ⟨hy, hyBy⟩
+      have hc2t : c2 ∈ t := by
+        rw [ht]
+        exact Set.mem_insert_of_mem _
+          (Set.mem_singleton_iff.mpr rfl)
+      exact ⟨c2, hc2t, by rw [hc2]; exact hyLY⟩
+  have hrad_t : ∀ c ∈ t, ∀ p q n, c.pt = some (p, q) → c.bound = n →
+      c.UX ⊆ Metric.ball p (1 / ((n + 1 : ℕ) : ℝ)) ∧
+      c.UY ⊆ Metric.ball q (1 / ((n + 1 : ℕ) : ℝ)) := by
+    intro c hc p q n hpt hbound
+    rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
+    rcases hc with rfl | rfl
+    · rw [hc1] at hpt hbound ⊢
+      simp only at hbound
+      subst hbound
+      have hpair : (x0, y0) = (p, q) := Option.some_inj.mp hpt
+      rw [Prod.mk.injEq] at hpair
+      obtain ⟨rfl, rfl⟩ := hpair
+      exact ⟨hBx_ball, hBy_ball⟩
+    · rw [hc2] at hpt
+      exact absurd hpt.symm (Option.some_ne_none _)
+  exact isGood_replaceS hgood hb hfin_t hclopen_t hpts_t hdisj_t hsub_t hcoverX_t hcoverY_t
+    hrad_t
+
 /-- Swap X and Y sides of a block. -/
 private def Block.swap {X Y : Type*} (b : Block X Y) : Block Y X :=
   ⟨b.UY, b.UX, b.pt.map Prod.swap, b.bound⟩
@@ -644,115 +765,19 @@ private theorem exists_forwardS {X Y : Type*}
         _⟩ := exists_disjoint_clopen hbUX_clopen hxb hz_mem hxz hε
       obtain ⟨By, Bw, hBy_cl, hBw_cl, hyBy, hwBw, hByW, hBwW, hdisjY, hBy_ball,
         _⟩ := exists_disjoint_clopen hbUY_clopen hystar hw_mem hyw hε
-      set LX : Set X := b.UX \ Bx with hLX
-      set LY : Set Y := b.UY \ By with hLY
+      set LX : Set X := b.UX \ Bx
+      set LY : Set Y := b.UY \ By
       have hBz_sub : Bz ⊆ LX := fun y hy =>
         (Set.mem_sdiff _).mpr ⟨hBzW hy, Set.disjoint_right.mp hdisjX hy⟩
       have hBw_sub : Bw ⊆ LY := fun y hy =>
         (Set.mem_sdiff _).mpr ⟨hBwW hy, Set.disjoint_right.mp hdisjY hy⟩
-      have hLX_cl : IsClopen LX := hbUX_clopen.diff hBx_cl
-      have hLY_cl : IsClopen LY := hbUY_clopen.diff hBy_cl
       have hLX_ne : LX.Nonempty := ⟨z, hBz_sub hzBz⟩
       have hLY_ne : LY.Nonempty := ⟨w, hBw_sub hwBw⟩
       set c1 : Block X Y := ⟨Bx, By, some (xstar, ystar), N⟩ with hc1
       set c2 : Block X Y := ⟨LX, LY, none, 0⟩ with hc2
       set t : Set (Block X Y) := {c1, c2} with ht
-      have hfin_t : t.Finite := by
-        rw [ht]
-        exact (Set.finite_singleton c2).insert c1
-      have hclopen_t : ∀ c ∈ t,
-          IsClopen c.UX ∧ IsClopen c.UY ∧ c.UX.Nonempty ∧ c.UY.Nonempty := by
-        intro c hc
-        rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-        rcases hc with rfl | rfl
-        · rw [hc1]
-          exact ⟨hBx_cl, hBy_cl, ⟨xstar, hxBx⟩, ⟨ystar, hyBy⟩⟩
-        · rw [hc2]
-          exact ⟨hLX_cl, hLY_cl, hLX_ne, hLY_ne⟩
-      have hpts_t : ∀ c ∈ t, ∀ p q, c.pt = some (p, q) → p ∈ c.UX ∧ q ∈ c.UY := by
-        intro c hc p q hpt
-        rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-        rcases hc with rfl | rfl
-        · rw [hc1] at hpt
-          have hpair : (xstar, ystar) = (p, q) := Option.some_inj.mp hpt
-          rw [Prod.mk.injEq] at hpair
-          obtain ⟨rfl, rfl⟩ := hpair
-          rw [hc1]
-          exact ⟨hxBx, hyBy⟩
-        · rw [hc2] at hpt
-          exact absurd hpt.symm (Option.some_ne_none _)
-      have hdisj_t : ∀ c1' ∈ t, ∀ c2' ∈ t, c1' ≠ c2' →
-          Disjoint c1'.UX c2'.UX ∧ Disjoint c1'.UY c2'.UY := by
-        intro c1' hc1' c2' hc2' hne
-        rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc1' hc2'
-        rcases hc1' with rfl | rfl <;> rcases hc2' with rfl | rfl
-        · exact absurd rfl hne
-        · rw [hc1, hc2]
-          have hX : Disjoint Bx LX := by
-            rw [hLX]
-            exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-              (Set.mem_sdiff _).mp ha2 |>.2 ha1
-          have hY : Disjoint By LY := by
-            rw [hLY]
-            exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-              (Set.mem_sdiff _).mp ha2 |>.2 ha1
-          exact ⟨hX, hY⟩
-        · rw [hc1, hc2]
-          have hX : Disjoint LX Bx := by
-            rw [hLX]
-            exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-              (Set.mem_sdiff _).mp ha1 |>.2 ha2
-          have hY : Disjoint LY By := by
-            rw [hLY]
-            exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-              (Set.mem_sdiff _).mp ha1 |>.2 ha2
-          exact ⟨hX, hY⟩
-        · exact absurd rfl hne
-      have hsub_t : ∀ c ∈ t, c.UX ⊆ b.UX ∧ c.UY ⊆ b.UY := by
-        intro c hc
-        rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-        rcases hc with rfl | rfl
-        · rw [hc1]
-          exact ⟨hBxW, hByW⟩
-        · rw [hc2, hLX, hLY]
-          exact ⟨Set.sdiff_subset, Set.sdiff_subset⟩
-      have hcoverX_t : ∀ x ∈ b.UX, ∃ c ∈ t, x ∈ c.UX := by
-        intro x hx
-        by_cases hxBx : x ∈ Bx
-        · exact ⟨c1, Set.mem_insert c1 _, by rw [hc1]; exact hxBx⟩
-        · have hxLX : x ∈ LX := (Set.mem_sdiff _).mpr ⟨hx, hxBx⟩
-          have hc2t : c2 ∈ t := by
-            rw [ht]
-            exact Set.mem_insert_of_mem _
-              (Set.mem_singleton_iff.mpr rfl)
-          exact ⟨c2, hc2t, by rw [hc2]; exact hxLX⟩
-      have hcoverY_t : ∀ y ∈ b.UY, ∃ c ∈ t, y ∈ c.UY := by
-        intro y hy
-        by_cases hyBy : y ∈ By
-        · exact ⟨c1, Set.mem_insert c1 _, by rw [hc1]; exact hyBy⟩
-        · have hyLY : y ∈ LY := (Set.mem_sdiff _).mpr ⟨hy, hyBy⟩
-          have hc2t : c2 ∈ t := by
-            rw [ht]
-            exact Set.mem_insert_of_mem _
-              (Set.mem_singleton_iff.mpr rfl)
-          exact ⟨c2, hc2t, by rw [hc2]; exact hyLY⟩
-      have hrad_t : ∀ c ∈ t, ∀ p q n, c.pt = some (p, q) → c.bound = n →
-          c.UX ⊆ Metric.ball p (1 / ((n + 1 : ℕ) : ℝ)) ∧
-          c.UY ⊆ Metric.ball q (1 / ((n + 1 : ℕ) : ℝ)) := by
-        intro c hc p q n hpt hbound
-        rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-        rcases hc with rfl | rfl
-        · rw [hc1] at hpt hbound ⊢
-          simp only at hbound
-          subst hbound
-          have hpair : (xstar, ystar) = (p, q) := Option.some_inj.mp hpt
-          rw [Prod.mk.injEq] at hpair
-          obtain ⟨rfl, rfl⟩ := hpair
-          exact ⟨hBx_ball, hBy_ball⟩
-        · rw [hc2] at hpt
-          exact absurd hpt.symm (Option.some_ne_none _)
-      obtain ⟨hgood', hrefine⟩ := isGood_replaceS hgood hb hfin_t hclopen_t
-        hpts_t hdisj_t hsub_t hcoverX_t hcoverY_t hrad_t
+      obtain ⟨hgood', hrefine⟩ := isGood_replaceS_split hgood hb hBx_cl hBy_cl hxBx
+        hyBy hBxW hByW hLX_ne hLY_ne hBx_ball hBy_ball
       have hpersist : ∀ b0 ∈ s, ∀ p q, b0.pt = some (p, q) →
           ∃ b' ∈ t ∪ (s \ {b}), b'.pt = some (p, q) := by
         intro b0 hb0 p q hpt0
@@ -1267,115 +1292,19 @@ private theorem exists_shrinkXS {X Y : Type*}
       _⟩ := exists_disjoint_clopen hbUX_clopen hxb hz_mem hxz hε
     obtain ⟨By, Bw, hBy_cl, hBw_cl, htBy, hwBw, hByW, hBwW, hdisjY, hBy_ball,
       _⟩ := exists_disjoint_clopen hbUY_clopen ht0b hw_mem htw hε
-    set LX : Set X := b.UX \ Bx with hLX
-    set LY : Set Y := b.UY \ By with hLY
+    set LX : Set X := b.UX \ Bx
+    set LY : Set Y := b.UY \ By
     have hBz_sub : Bz ⊆ LX := fun y hy =>
       (Set.mem_sdiff _).mpr ⟨hBzW hy, Set.disjoint_right.mp hdisjX hy⟩
     have hBw_sub : Bw ⊆ LY := fun y hy =>
       (Set.mem_sdiff _).mpr ⟨hBwW hy, Set.disjoint_right.mp hdisjY hy⟩
-    have hLX_cl : IsClopen LX := hbUX_clopen.diff hBx_cl
-    have hLY_cl : IsClopen LY := hbUY_clopen.diff hBy_cl
     have hLX_ne : LX.Nonempty := ⟨z, hBz_sub hzBz⟩
     have hLY_ne : LY.Nonempty := ⟨w, hBw_sub hwBw⟩
     set c1 : Block X Y := ⟨Bx, By, some (xstar, t0), N⟩ with hc1
     set c2 : Block X Y := ⟨LX, LY, none, 0⟩ with hc2
     set t : Set (Block X Y) := {c1, c2} with ht
-    have hfin_t : t.Finite := by
-      rw [ht]
-      exact (Set.finite_singleton c2).insert c1
-    have hclopen_t : ∀ c ∈ t,
-        IsClopen c.UX ∧ IsClopen c.UY ∧ c.UX.Nonempty ∧ c.UY.Nonempty := by
-      intro c hc
-      rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-      rcases hc with rfl | rfl
-      · rw [hc1]
-        exact ⟨hBx_cl, hBy_cl, ⟨xstar, hxBx⟩, ⟨t0, htBy⟩⟩
-      · rw [hc2]
-        exact ⟨hLX_cl, hLY_cl, hLX_ne, hLY_ne⟩
-    have hpts_t : ∀ c ∈ t, ∀ p q, c.pt = some (p, q) → p ∈ c.UX ∧ q ∈ c.UY := by
-      intro c hc p q hpt
-      rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-      rcases hc with rfl | rfl
-      · rw [hc1] at hpt
-        have hpair : (xstar, t0) = (p, q) := Option.some_inj.mp hpt
-        rw [Prod.mk.injEq] at hpair
-        obtain ⟨rfl, rfl⟩ := hpair
-        rw [hc1]
-        exact ⟨hxBx, htBy⟩
-      · rw [hc2] at hpt
-        exact absurd hpt.symm (Option.some_ne_none _)
-    have hdisj_t : ∀ c1' ∈ t, ∀ c2' ∈ t, c1' ≠ c2' →
-        Disjoint c1'.UX c2'.UX ∧ Disjoint c1'.UY c2'.UY := by
-      intro c1' hc1' c2' hc2' hne
-      rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc1' hc2'
-      rcases hc1' with rfl | rfl <;> rcases hc2' with rfl | rfl
-      · exact absurd rfl hne
-      · rw [hc1, hc2]
-        have hX : Disjoint Bx LX := by
-          rw [hLX]
-          exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-            (Set.mem_sdiff _).mp ha2 |>.2 ha1
-        have hY : Disjoint By LY := by
-          rw [hLY]
-          exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-            (Set.mem_sdiff _).mp ha2 |>.2 ha1
-        exact ⟨hX, hY⟩
-      · rw [hc1, hc2]
-        have hX : Disjoint LX Bx := by
-          rw [hLX]
-          exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-            (Set.mem_sdiff _).mp ha1 |>.2 ha2
-        have hY : Disjoint LY By := by
-          rw [hLY]
-          exact Set.disjoint_left.mpr fun a ha1 ha2 =>
-            (Set.mem_sdiff _).mp ha1 |>.2 ha2
-        exact ⟨hX, hY⟩
-      · exact absurd rfl hne
-    have hsub_t : ∀ c ∈ t, c.UX ⊆ b.UX ∧ c.UY ⊆ b.UY := by
-      intro c hc
-      rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-      rcases hc with rfl | rfl
-      · rw [hc1]
-        exact ⟨hBxW, hByW⟩
-      · rw [hc2, hLX, hLY]
-        exact ⟨Set.sdiff_subset, Set.sdiff_subset⟩
-    have hcoverX_t : ∀ x ∈ b.UX, ∃ c ∈ t, x ∈ c.UX := by
-      intro x hx
-      by_cases hxBx : x ∈ Bx
-      · exact ⟨c1, Set.mem_insert c1 _, by rw [hc1]; exact hxBx⟩
-      · have hxLX : x ∈ LX := (Set.mem_sdiff _).mpr ⟨hx, hxBx⟩
-        have hc2t : c2 ∈ t := by
-          rw [ht]
-          exact Set.mem_insert_of_mem _
-            (Set.mem_singleton_iff.mpr rfl)
-        exact ⟨c2, hc2t, by rw [hc2]; exact hxLX⟩
-    have hcoverY_t : ∀ y ∈ b.UY, ∃ c ∈ t, y ∈ c.UY := by
-      intro y hy
-      by_cases hyBy : y ∈ By
-      · exact ⟨c1, Set.mem_insert c1 _, by rw [hc1]; exact hyBy⟩
-      · have hyLY : y ∈ LY := (Set.mem_sdiff _).mpr ⟨hy, hyBy⟩
-        have hc2t : c2 ∈ t := by
-          rw [ht]
-          exact Set.mem_insert_of_mem _
-            (Set.mem_singleton_iff.mpr rfl)
-        exact ⟨c2, hc2t, by rw [hc2]; exact hyLY⟩
-    have hrad_t : ∀ c ∈ t, ∀ p q n, c.pt = some (p, q) → c.bound = n →
-        c.UX ⊆ Metric.ball p (1 / ((n + 1 : ℕ) : ℝ)) ∧
-        c.UY ⊆ Metric.ball q (1 / ((n + 1 : ℕ) : ℝ)) := by
-      intro c hc p q n hpt hbound
-      rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hc
-      rcases hc with rfl | rfl
-      · rw [hc1] at hpt hbound ⊢
-        simp only at hbound
-        subst hbound
-        have hpair : (xstar, t0) = (p, q) := Option.some_inj.mp hpt
-        rw [Prod.mk.injEq] at hpair
-        obtain ⟨rfl, rfl⟩ := hpair
-        exact ⟨hBx_ball, hBy_ball⟩
-      · rw [hc2] at hpt
-        exact absurd hpt.symm (Option.some_ne_none _)
-    obtain ⟨hgood', hrefine⟩ := isGood_replaceS hgood hb hfin_t hclopen_t
-      hpts_t hdisj_t hsub_t hcoverX_t hcoverY_t hrad_t
+    obtain ⟨hgood', hrefine⟩ := isGood_replaceS_split hgood hb hBx_cl hBy_cl hxBx
+      htBy hBxW hByW hLX_ne hLY_ne hBx_ball hBy_ball
     have hpersist : ∀ b0 ∈ s, ∀ p q, b0.pt = some (p, q) →
         ∃ b' ∈ t ∪ (s \ {b}), b'.pt = some (p, q) := by
       intro b0 hb0 p q hpt0
@@ -1742,6 +1671,42 @@ private theorem match_memYS {X Y : Type*}
   rw [hceq] at hx
   exact hx
 
+/-- For every `ε > 0` and every `m`, some `N ≥ m` has `1 / (N + 1) < ε`. -/
+private theorem exists_ge_one_div_lt {ε : ℝ} (hε : 0 < ε) (m : ℕ) :
+    ∃ N : ℕ, m ≤ N ∧ 1 / ((N + 1 : ℕ) : ℝ) < ε := by
+  have harch : ∃ N0 : ℕ, 1 / ((N0 + 1 : ℕ) : ℝ) < ε := by
+    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+    refine ⟨N, ?_⟩
+    have hNpos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := by
+      have h : (0 : ℕ) < N + 1 := by omega
+      exact_mod_cast h
+    have h1ε_lt : (1 : ℝ) / ε < ((N + 1 : ℕ) : ℝ) := by
+      have hNN1 : (N : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
+        have hle : N ≤ N + 1 := by omega
+        exact_mod_cast hle
+      exact lt_of_lt_of_le hN hNN1
+    have h1εpos : (0 : ℝ) < 1 / ε := one_div_pos.mpr hε
+    have h := one_div_lt_one_div_of_lt h1εpos h1ε_lt
+    have hone : (1 : ℝ) / (1 / ε) = ε := by
+      rw [one_div, one_div, inv_inv]
+    rw [hone] at h
+    exact h
+  obtain ⟨N0, hN0⟩ := harch
+  let N : ℕ := Nat.max m N0
+  have hmN : m ≤ N := Nat.le_max_left m N0
+  have hN0N : N0 ≤ N := Nat.le_max_right m N0
+  have hNε : 1 / ((N + 1 : ℕ) : ℝ) < ε := by
+    have hpos1 : (0 : ℝ) < ((N0 + 1 : ℕ) : ℝ) := by
+      have h : (0 : ℕ) < N0 + 1 := by omega
+      exact_mod_cast h
+    have hle : ((N0 + 1 : ℕ) : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
+      have hleN : N0 + 1 ≤ N + 1 := by omega
+      exact_mod_cast hleN
+    have hle_div : 1 / ((N + 1 : ℕ) : ℝ) ≤ 1 / ((N0 + 1 : ℕ) : ℝ) :=
+      one_div_le_one_div_of_le hpos1 hle
+    exact lt_of_le_of_lt hle_div hN0
+  exact ⟨N, hmN, hNε⟩
+
 /--
 Every nonempty countable metrizable space with no isolated points is homeomorphic to Q.
 Source: W. Sierpinski, Sur une propriete topologique, Fund. Math. 1 (1920), 11-16, DOI
@@ -1799,37 +1764,7 @@ theorem sierpinski_rationals_characterization
     rw [Metric.continuous_iff]
     intro x ε hε
     obtain ⟨m, hm⟩ := heX x
-    have harch : ∃ N0 : ℕ, 1 / ((N0 + 1 : ℕ) : ℝ) < ε := by
-      obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
-      refine ⟨N, ?_⟩
-      have hNpos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := by
-        have h : (0 : ℕ) < N + 1 := by omega
-        exact_mod_cast h
-      have h1ε_lt : (1 : ℝ) / ε < ((N + 1 : ℕ) : ℝ) := by
-        have hNN1 : (N : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
-          have hle : N ≤ N + 1 := by omega
-          exact_mod_cast hle
-        exact lt_of_lt_of_le hN hNN1
-      have h1εpos : (0 : ℝ) < 1 / ε := one_div_pos.mpr hε
-      have h := one_div_lt_one_div_of_lt h1εpos h1ε_lt
-      have hone : (1 : ℝ) / (1 / ε) = ε := by
-        rw [one_div, one_div, inv_inv]
-      rw [hone] at h
-      exact h
-    obtain ⟨N0, hN0⟩ := harch
-    let N : ℕ := Nat.max m N0
-    have hmN : m ≤ N := Nat.le_max_left m N0
-    have hN0N : N0 ≤ N := Nat.le_max_right m N0
-    have hNε : 1 / ((N + 1 : ℕ) : ℝ) < ε := by
-      have hpos1 : (0 : ℝ) < ((N0 + 1 : ℕ) : ℝ) := by
-        have h : (0 : ℕ) < N0 + 1 := by omega
-        exact_mod_cast h
-      have hle : ((N0 + 1 : ℕ) : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
-        have hleN : N0 + 1 ≤ N + 1 := by omega
-        exact_mod_cast hleN
-      have hle_div : 1 / ((N + 1 : ℕ) : ℝ) ≤ 1 / ((N0 + 1 : ℕ) : ℝ) :=
-        one_div_le_one_div_of_le hpos1 hle
-      exact lt_of_le_of_lt hle_div hN0
+    obtain ⟨N, hmN, hNε⟩ := exists_ge_one_div_lt hε m
     obtain ⟨y0, b, hb, hpt, hbN⟩ := hmatchXS N m hmN
     rw [hm] at hpt
     have hy0 : y0 = f x :=
@@ -1853,37 +1788,7 @@ theorem sierpinski_rationals_characterization
     rw [Metric.continuous_iff]
     intro y ε hε
     obtain ⟨m, hm⟩ := heY y
-    have harch : ∃ N0 : ℕ, 1 / ((N0 + 1 : ℕ) : ℝ) < ε := by
-      obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
-      refine ⟨N, ?_⟩
-      have hNpos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := by
-        have h : (0 : ℕ) < N + 1 := by omega
-        exact_mod_cast h
-      have h1ε_lt : (1 : ℝ) / ε < ((N + 1 : ℕ) : ℝ) := by
-        have hNN1 : (N : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
-          have hle : N ≤ N + 1 := by omega
-          exact_mod_cast hle
-        exact lt_of_lt_of_le hN hNN1
-      have h1εpos : (0 : ℝ) < 1 / ε := one_div_pos.mpr hε
-      have h := one_div_lt_one_div_of_lt h1εpos h1ε_lt
-      have hone : (1 : ℝ) / (1 / ε) = ε := by
-        rw [one_div, one_div, inv_inv]
-      rw [hone] at h
-      exact h
-    obtain ⟨N0, hN0⟩ := harch
-    let N : ℕ := Nat.max m N0
-    have hmN : m ≤ N := Nat.le_max_left m N0
-    have hN0N : N0 ≤ N := Nat.le_max_right m N0
-    have hNε : 1 / ((N + 1 : ℕ) : ℝ) < ε := by
-      have hpos1 : (0 : ℝ) < ((N0 + 1 : ℕ) : ℝ) := by
-        have h : (0 : ℕ) < N0 + 1 := by omega
-        exact_mod_cast h
-      have hle : ((N0 + 1 : ℕ) : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
-        have hleN : N0 + 1 ≤ N + 1 := by omega
-        exact_mod_cast hleN
-      have hle_div : 1 / ((N + 1 : ℕ) : ℝ) ≤ 1 / ((N0 + 1 : ℕ) : ℝ) :=
-        one_div_le_one_div_of_le hpos1 hle
-      exact lt_of_le_of_lt hle_div hN0
+    obtain ⟨N, hmN, hNε⟩ := exists_ge_one_div_lt hε m
     obtain ⟨x0, b, hb, hpt, hbN⟩ := hmatchYS N m hmN
     rw [hm] at hpt
     have hx0 : x0 = g y :=
