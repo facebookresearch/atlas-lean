@@ -79,6 +79,6 @@ example (x : X) (hK : IsCompact {g : G | dist (g • x) x ≤ 2}) {U : Set G} (h
 -- Small-displacement subgroups grow with the radius and lie in `Γ`.
 example (Γ : Subgroup G) (x : X) {ε ε' : ℝ} (h : ε ≤ ε') :
     Γ.smallDisplacement x ε ≤ Γ.smallDisplacement x ε' ∧ Γ.smallDisplacement x ε' ≤ Γ :=
-  ⟨Γ.smallDisplacement_mono x h, Γ.smallDisplacement_le x ε'⟩
+  ⟨Subgroup.closure_mono fun _ hg ↦ ⟨hg.1, hg.2.trans h⟩, Γ.smallDisplacement_le x ε'⟩
 
 end MathlibExtTest.GroupTheory.SmallDisplacement
