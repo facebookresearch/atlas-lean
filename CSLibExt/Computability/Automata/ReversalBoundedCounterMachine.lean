@@ -142,7 +142,7 @@ the counter values $c = (c_i)_{i \in \iota}$, natural numbers.
 
 Source: introduced here, for the configurations of [J. Eremondi, O. H. Ibarra and I. McQuillan,
 *On the Density of Context-Free and Counter Languages* (§2, p. 4)][eremondi2019density], which are
-written there as $(q, w \lhd, c_1, \dots, c_k)$ with $w$ the input still to be read. -/
+written there as $(q, w, c_1, \dots, c_k)$ with $w$ the part of the input still to be read. -/
 structure Config (ι Q α : Type*) where
   /-- The current state. -/
   state : Q
@@ -572,8 +572,10 @@ def IsReversalBounded (M : OneWayCounterMachine ι Q α) (l : ℕ) : Prop :=
     ∀ i, reversalCount (cs.map fun c => c.counters i) ≤ l
 
 /-- **Deterministic counter machine.** A one-way counter machine is deterministic when its
-transition relation $\delta$ is a partial function: for every state $q$, tape symbol $a$ and
-zero-test vector $z$, the set $\delta(q, a, z)$ has at most one element.
+transition relation $\delta$ is a partial function: for every state $q$, tape symbol $a$ (an input
+letter or the right end-marker) and zero-test vector $z$ (which counters are zero), the set
+$\delta(q, a, z)$ of the transitions from $q$ reading $a$ with zero tests $z$ has at most one
+element.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
@@ -581,8 +583,10 @@ def IsDeterministic (M : OneWayCounterMachine ι Q α) : Prop :=
   ∀ q a z, (M.trans q a z).Subsingleton
 
 /-- **Real-time counter machine.** A one-way counter machine with transition relation $\delta$ is
-real-time when every transition moves the input head right: whenever
-$(p, d, e) \in \delta(q, a, z)$, the head move $d$ is $\mathrm{R}$.
+real-time when every transition moves the input head right: for every state $q$, tape symbol $a$
+(an input letter or the right end-marker) and zero-test vector $z$ (which counters are zero), every
+transition $(p, d, e) \in \delta(q, a, z)$, with next state $p$, head move $d$ and counter
+increments $e$, has $d = \mathrm{R}$.
 
 Source: introduced here. -/
 def IsRealTime (M : OneWayCounterMachine ι Q α) : Prop :=
@@ -1224,8 +1228,8 @@ $k (\lfloor l/2 \rfloor + 1)$ counters and a finite set of states.
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], which states
 $\mathrm{DCM}(1, l) \subseteq \mathrm{DCM}(\lceil (l+1)/2 \rceil, 1)$ for $l \ge 1$ and that
-results for machines with $k$ counters making $l$ reversals carry over to machines with
-$k \lceil (l+1)/2 \rceil$ counters making one reversal; the proof is derived here. -/
+undecidability results for machines with $k$ counters making $l$ reversals carry over to machines
+with $k \lceil (l+1)/2 \rceil$ counters making one reversal; the proof is derived here. -/
 theorem DCM_subset_DCM_mul (α : Type*) (k l : ℕ) : DCM α k l ⊆ DCM α (k * (l / 2 + 1)) 1 := by
   rintro L ⟨Q, hQ, M, hdet, hM, rfl⟩
   refine ⟨Q × (Fin k → Fin (l / 2 + 1) × Bool), inferInstance,
