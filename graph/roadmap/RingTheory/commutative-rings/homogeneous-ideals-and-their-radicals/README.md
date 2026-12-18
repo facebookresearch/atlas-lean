@@ -1,5 +1,26 @@
 # Homogeneous ideals and their radicals
 
+## Membership and generation
+
+- [Testing membership in a homogeneous ideal by degree](componentwise-membership.md)
+- [Homogeneous generators characterize homogeneous ideals](characterization-by-homogeneous-generators.md)
+- [The homogeneous core of an ideal](homogeneous-core.md)
+- [The homogeneous hull of an ideal](homogeneous-hull.md)
+
+## Ideal operations
+
+- [An arbitrary sum of homogeneous left ideals is homogeneous](sums-of-homogeneous-ideals.md)
+- [An arbitrary intersection of homogeneous left ideals is homogeneous](intersections-of-homogeneous-ideals.md)
+- [Products of homogeneous ideals are homogeneous](products-of-homogeneous-ideals.md)
+
+## Primality, radicals and the irrelevant ideal
+
+- [Testing primality using only homogeneous elements](testing-primality-on-homogeneous-pairs.md)
+- [The radical of a homogeneous ideal is homogeneous](radical-preserves-homogeneity.md)
+- [The irrelevant ideal of a graded semiring](irrelevant-ideal.md)
+
+## The grading on a quotient
+
 - [Quotient Grading](quotient-grading.md)
 - [Mk mem quotient Grading](mk-mem-quotient-grading.md)
 - [Quotient Grading Mk](quotient-grading-mk.md)
