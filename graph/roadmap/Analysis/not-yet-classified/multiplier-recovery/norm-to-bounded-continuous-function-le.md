@@ -1,6 +1,6 @@
-# Norm bound for a uniformly bounded continuous function
+# Norm bound on a bounded continuous function from a uniform pointwise bound
 
-Let $\alpha$ be a topological space, $\beta$ a seminormed additive commutative group,
-$f \colon \alpha \to \beta$ a continuous function, and $C \ge 0$ a real constant such that
-$\|f(x)\| \le C$ for every $x \in \alpha$. Then the resulting bounded continuous function
-has supremum norm at most $C$.
+Let $\alpha$ be a topological space, $E$ a seminormed additive commutative group,
+$f \colon \alpha \to E$ a bounded continuous function, and $C \ge 0$ a real number such that
+$\|f(x)\| \le C$ for every $x \in \alpha$. Taking the supremum norm $\|f\|$ to be $0$ when
+$\alpha = \varnothing$, we have $\|f\| \le C$.
