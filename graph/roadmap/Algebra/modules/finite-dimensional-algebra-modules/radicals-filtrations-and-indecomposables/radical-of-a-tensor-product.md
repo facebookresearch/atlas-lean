@@ -13,10 +13,11 @@ Let $A$ and $B$ be [finite-dimensional](../../../../LinearAlgebra/bases-and-dime
 
 - [Artin–Wedderburn decomposition of a semisimple algebra](../../../associative-algebras/simple-and-semisimple-rings/artin-wedderburn.md)
 - [The radical of a finite-dimensional algebra is its largest nilpotent ideal](largest-nilpotent-ideal.md)
+- [Semisimplicity of the left regular module](../../simple-and-semisimple-modules/semisimple-ring.md)
 
 ## Expansion
 
-- Prove that the tensor product of two finite-dimensional semisimple algebras over an algebraically closed field is semisimple (stated without proof in Etingof et al., 2024, §3.10, proof of Theorem 3.10.2, p. 60).
+- Prove that the tensor product of two finite-dimensional [semisimple](../../simple-and-semisimple-modules/semisimple-ring.md) algebras over an algebraically closed field is semisimple (stated without proof in Etingof et al., 2024, §3.10, proof of Theorem 3.10.2, p. 60).
 
 ## Sources
 

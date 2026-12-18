@@ -15,7 +15,6 @@ Let $A$ and $B$ be unital associative algebras over an algebraically closed fiel
 - [The radical of a finite-dimensional algebra is its largest nilpotent ideal](largest-nilpotent-ideal.md)
 - [The radical of a tensor product of finite-dimensional algebras](radical-of-a-tensor-product.md)
 
-
 ## Sources
 
 Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.10, Theorem 3.10.2, pp. 59–60; §2.11, Definition 2.11.1, p. 31 (tensor products of vector spaces), and p. 32 (the action of a tensor product of linear maps on a pure tensor). (not read; unverified)
