@@ -36,12 +36,12 @@ $$
 
 ## Expansion
 
-- Prove that, for $f_R = f 1_{\{|x| \le R\}}$, a smooth function $\varphi$ vanishing outside a [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) set with $\int \varphi\, dm = 1$, and $\varphi_k(x) = k^n \varphi(kx)$, each convolution $f_R * \varphi_k$ is smooth and vanishes outside a compact set (used without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
-- Prove that $f_R * \varphi_k \to f_R$ in $L^1$ (used without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
-- Prove that $f_R * \varphi_k \to f_R$ in $L^2$ (used without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
-- Prove that the Fourier transforms of $f_R * \varphi_k$ converge uniformly to the Fourier integral of $f_R$ (Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
+- Prove that, for $f_R = f 1_{\{|x| \le R\}}$, a smooth function $\varphi$ vanishing outside a [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) set with $\int \varphi\, dm = 1$, and $\varphi_k(x) = k^n \varphi(kx)$, each convolution $f_R * \varphi_k$ is smooth and vanishes outside a compact set (stated without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
+- Prove that $f_R * \varphi_k \to f_R$ in $L^1$ (stated without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
+- Prove that $f_R * \varphi_k \to f_R$ in $L^2$ (stated without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
+- Prove that the Fourier transforms of $f_R * \varphi_k$ converge uniformly to the Fourier integral of $f_R$, since the Fourier transform is continuous on $L^1$ (stated without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
 - Prove that the Fourier transforms of $f_R * \varphi_k$ converge in $L^2$ to $\mathcal F_2 f_R$ (Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
-- Prove that if a sequence of functions converges uniformly to $F$ and in $L^2$ to $G$, then $F = G$ [almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) (used without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
+- Prove that $\mathcal F_2 f_R$ equals the Fourier integral of $f_R$ [almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md), comparing the two limits of the transforms of $f_R * \varphi_k$ (stated without proof in Driver, 2003, proof of Corollary 32.13, item 2, p. 690).
 
 ## Sources
 
