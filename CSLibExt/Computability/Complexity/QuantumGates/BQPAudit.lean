@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.QuantumGates.CircuitSemantics
 public import CSLibExt.Computability.Complexity.QuantumGates.ExactGates
+import CSLibExt.Computability.Complexity.QuantumGates.GateAction
 
 /-!
 # BQP class audit
@@ -84,13 +85,6 @@ private theorem xLow_wellFormed {N : ℕ} (hN : 2 ≤ N) :
     QGateWellFormed N (0, 1, xLowEntries) := by
   unfold xLowEntries
   exact qGateWellFormed_onLow xGate xGate_unitary (by norm_num) (by omega)
-
-private theorem complexOfGRatMatrix_xGate :
-    complexOfGRatMatrix xGate = !![0, 1; 1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [xGate, complexOfGRatMatrix, toComplex, gaussRatEnc, toRat_ratEncOfRat,
-      Complex.ext_iff]
 
 private def toggle0 {N : ℕ} (hN : 1 ≤ N) (s : Fin (2 ^ N)) : Fin (2 ^ N) :=
   ⟨(if s.val % 2 = 0 then s.val + 1 else s.val - 1), by
