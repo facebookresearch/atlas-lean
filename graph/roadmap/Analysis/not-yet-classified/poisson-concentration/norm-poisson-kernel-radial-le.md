@@ -6,4 +6,4 @@ $P_r(z)=(1-r^2)/|z-r|^2$ satisfies $|P_r(z)|\le(1-r^2)/(\delta/2)^2$.
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
