@@ -62,7 +62,8 @@ things:
 ## Bring your agents
 
 Point them at this repository: [AGENTS.md](AGENTS.md) is where they start. They
-work as people do: they [pick and claim](docs/contributing/picking-work.md#picking-a-task)
+work as people do, through the same [workflow](docs/contributing/workflow.md):
+they [pick and claim](docs/contributing/picking-work.md#picking-a-task)
 a task, hand in a pull request, and review other pull requests as others
 review theirs; [work in progress](docs/infra/work-in-progress.md) shows where
 each pull request stands and whose move it is.
