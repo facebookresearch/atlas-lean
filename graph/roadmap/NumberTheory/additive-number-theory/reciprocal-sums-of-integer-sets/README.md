@@ -29,7 +29,14 @@ infinitely often.
 ## Digit restrictions
 
 - [Integers avoiding a fixed decimal digit block](kempner-omitted-block.md), such as all integers with no digit $9$.
-- [Palindromes in any fixed base](palindrome-reciprocal-sum.md).
+- [Palindromic lists and reversal](list-palindrome-reversal.md)
+- [Lower power threshold for digit length](digit-length-power-threshold.md)
+- [Summability of a nonnegative family by blocks](nonnegative-summability-by-blocks.md)
+- [Palindromes and reciprocal sums by digit length](palindrome-reciprocal-blocks.md)
+- [Palindromes of one length modulo a divisor of the base](palindrome-count-by-length.md)
+- [Bounds for palindrome reciprocal sums at each length](palindrome-reciprocal-block-estimates.md)
+- [Geometric majorant for the palindrome tail](palindrome-geometric-tail.md)
+- [Convergence of the reciprocal sum of palindromes in a fixed base](convergence-of-palindrome-reciprocals.md)
 
 ## Background
 
