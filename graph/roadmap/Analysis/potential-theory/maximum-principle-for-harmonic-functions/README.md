@@ -32,6 +32,7 @@ every dimension are stated as well.
 - [Strong maximum principle for planar harmonic functions](eq-on-of-is-max-on-complex.md)
 - [A plurisubharmonic function attaining its maximum is constant](a-plurisubharmonic-function-attaining-its-maximum-is-constant.md)
 - [Harnack's inequality for harmonic functions](harnack-inequality.md)
+- [An explicit Harnack comparison along a chain of discs](an-explicit-harnack-comparison-along-a-chain-of-discs.md)
 
 ## Radial profiles on spherical shells
 
