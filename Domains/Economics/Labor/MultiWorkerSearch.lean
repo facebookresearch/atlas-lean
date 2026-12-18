@@ -185,15 +185,15 @@ standing assumptions when:
    derivative $y'(n; z)$ tends to a limit smaller than $b$ as $n \to \infty$;
 3. for every $n > 0$, $z \mapsto y(n; z)$ is strictly increasing on $(0, \infty)$;
 4. $c$ is strictly increasing, strictly convex and continuously differentiable on $[0, \infty)$,
-   with $c'(v) \to 0$ as $v \to 0^+$ and $c'(v) \to \infty$ as $v \to \infty$;
+   and its derivative $c'(v)$ tends to $0$ as $v \to 0^+$ and to $\infty$ as $v \to \infty$;
 5. for all $u, \bar v > 0$, $M(a u, a \bar v) = a M(u, \bar v)$ for every $a > 0$, and
    $M(a u, \bar v) < a M(u, \bar v)$ and $M(u, a \bar v) < a M(u, \bar v)$ for every $a > 1$;
 6. $\delta > 0$, $s > 0$, $b > 0$ and $0 < \varphi < 1$.
 
 Source: introduced here, for the assumptions of [D. Acemoglu and W. B. Hawkins, *Search with
-multi-worker firms* (§2, pp. 587–589, (1) and (3))][acemoglu2014multiworker], which states them for
-productivities $z > 0$ drawn from $F$, a matching function with constant returns to scale and
-decreasing returns in each argument, and a bargaining weight $\varphi$. -/
+multi-worker firms* (§2, pp. 587–589, (1) and (3))][acemoglu2014multiworker], where entrants draw
+productivities $z > 0$ from $F$ and $M$ has constant returns to scale and decreasing returns to
+scale in each argument. -/
 structure Assumptions : Prop where
   r_nonneg : 0 ≤ E.r
   isProbabilityMeasure_F : IsProbabilityMeasure E.F
@@ -323,8 +323,9 @@ search economy with multi-worker firms with discount rate $r$, unemployment inco
 productivity distribution $F$ and vacancy-filling rate $q(\theta)$, an allocation with tightness
 $\theta(t)$, unemployed value $V^u(t)$, worker value $V(n, t; z)$, vacancies $v(n, t; z)$ and
 density $g(n, t; z)$ satisfies the unemployed worker's value equation at time $t$ when $V^u$ is
-differentiable at $t$, the functions $(n, z) \mapsto v g$ and $(n, z) \mapsto (V - V^u(t))\, v g$,
-evaluated at $(n, t; z)$, are integrable over $n > 0$ and $z$ against $dn\, dF(z)$, and
+differentiable at $t$, with derivative $V^u_t(t)$, the functions $(n, z) \mapsto v g$ and
+$(n, z) \mapsto (V - V^u(t))\, v g$, evaluated at $(n, t; z)$, are integrable over $n > 0$ and $z$
+against $dn\, dF(z)$, and
 
 $$r V^u(t) - V^u_t(t) = b + \theta(t)\, q(\theta(t))\,
 \frac{\int\!\!\int (V(n, t; z) - V^u(t))\, v(n, t; z)\, g(n, t; z)\, dn\, dF(z)}
@@ -366,7 +367,8 @@ time $t \ge 0$:
    equality holds whenever $e(t) > 0$;
 4. $e(t) \ge 0$, and for $F$-almost every $z$: for almost every $n > 0$, $g(n, t; z) \ge 0$, the
    functions $\tau \mapsto g(n, \tau; z)$ and $m \mapsto \Phi(m, t; z)$ are differentiable at $t$
-   and $n$, where $\Phi(m, t; z) = (q(\theta(t))\, v(m, t; z) - s m)\, g(m, t; z)$, and
+   and $n$, with derivatives $g_t(n, t; z)$ and $\Phi_n(n, t; z)$, where
+   $\Phi(m, t; z) = (q(\theta(t))\, v(m, t; z) - s m)\, g(m, t; z)$, and
 
    $$g_t(n, t; z) = -\Phi_n(n, t; z) - \delta\, g(n, t; z),$$
 
