@@ -79,8 +79,8 @@ $(\mu - \sigma^2/2) t$ and variance $\sigma^2 t$), `Model.ae_idiosyncraticShock_
   $x e^{\mu t}$, and $\log(x_t / x)$ is Gaussian with mean $(\mu - \sigma^2/2) t$ and variance
   $\sigma^2 t$.
 * The source defines $A_i(x)$ as a conditional expectation given $x_0 = x$ and $y_0 = y_i$. Here
-  both shocks are started there, $x$ from $x$ and the chain from regime $i$, with the same driving
-  noise `W` and `ξ` for every starting point, and $A_i(x)$ is their expectation.
+  the idiosyncratic shock is started at $x$ and the chain in regime $i$, driven by the same `W` and
+  `ξ` for every starting point, and $A_i(x)$ is the expectation for these starting points.
 * The independence of the two shocks is assumed as the independence of the Brownian path `W` and
   of the steps `ξ`; the shocks are functions of these, hence independent.
 * The source's probability space is complete; completeness changes no integral, and nothing here
@@ -161,13 +161,14 @@ of steps $(f_n, E_n)_{n \ge 0}$, each a map $f_n$ of the regimes $\{0, 1\}$ to t
 real clock $E_n$. Given rates $\lambda_0, \lambda_1$, the pair $(W, \xi)$ is a pair of shocks of
 the model when:
 
-* $W$ is a standard Brownian motion under $P$: $W_0 = 0$ almost surely, its increments over
-  disjoint intervals are independent and centred Gaussian with variance the length of the interval,
-  and almost every path $t \mapsto W_t$ is continuous;
+* $W$ is a standard Brownian motion under $P$: its finite-dimensional laws are those of Brownian
+  motion ($W_0 = 0$ almost surely, and increments over disjoint intervals independent and centred
+  Gaussian with variance the length of the interval), and almost every path $t \mapsto W_t$ is
+  continuous;
 * $\lambda_0, \lambda_1 \ge 0$, and under $P$ the steps are independent and identically distributed,
   with $E_n$ exponential with rate $1$ and independent of $f_n$, and with $f_n(0)$ and $f_n(1)$
-  independent, where $f_n(i)$ is the other regime when $\lambda_i \ne 0$ and $f_n(i) = i$ when
-  $\lambda_i = 0$;
+  independent, where $f_n(i)$ is almost surely the other regime when $\lambda_i \ne 0$ and almost
+  surely $i$ when $\lambda_i = 0$;
 * the path $(W_t)_{t \ge 0}$ is independent of the step sequence $\xi$.
 
 Source: introduced here, for the shocks of [D. Hackbarth, J. Miao and E. Morellec, *Capital
@@ -200,8 +201,8 @@ $W$ and started at $x$.
 
 Source: introduced here, for the idiosyncratic shock of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1, (2))][hackbarth2006capital],
-which is stated there as the solution of $dx_t = \mu x_t\,dt + \sigma x_t\,dW_t$ with $x_0 > 0$,
-$\mu < r$, $\sigma > 0$ and $W$ a standard Brownian motion. -/
+which is stated there as the geometric Brownian motion $dx_t = \mu x_t\,dt + \sigma x_t\,dW_t$ with
+$x_0 > 0$ given, $\mu < r$, $\sigma > 0$ and $W$ a standard Brownian motion. -/
 noncomputable def idiosyncraticShock (W : ℝ≥0 → Ω → ℝ) (x : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   x * Real.exp ((M.μ - M.σ ^ 2 / 2) * t + M.σ * W t ω)
 
@@ -224,23 +225,26 @@ noncomputable def aggregateShock (ξ : Ω → ℕ → (Fin 2 → Fin 2) × ℝ) 
   M.y (ctmcPath (regimeGenerator M.rate) i (ξ ω) t)
 
 /-- **Operating profit in the regime-switching cash-flow model.** For a model with drift $\mu$,
-volatility $\sigma$, values $y_0$, $y_1$ and rates $\lambda_0$, $\lambda_1$, a real process $W$
-and a map $\xi$ from $\Omega$ to step sequences, a regime $i$ and a real $x$, the process
-$f(x_t, y_t) = x_t\, y_t$, $t \ge 0$, where
-$x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock started at $x$ and
-$y_t = y_{X_t}$ is the aggregate shock, $X_t$ being the regime at time $t$ of the two-state chain
-started in regime $i$ and driven by $\xi$, with holding time $E_n / \lambda_k$ in regime $k$.
+volatility $\sigma$, values $y_0$, $y_1$ and rates $\lambda_0$, $\lambda_1$, a real process $W$ on
+$\Omega$, a map $\xi$ from $\Omega$ to step sequences $(f_n, E_n)_{n \ge 0}$ (each $f_n$ a map of
+the regimes $\{0, 1\}$ to themselves and $E_n$ real), a regime $i$ and a real $x$, the process
+$f(x_t, y_t) = x_t\, y_t$, $t \ge 0$, where $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is
+the idiosyncratic shock started at $x$ and $y_t = y_{X_t}$ is the aggregate shock, $X_t$ being the
+regime at time $t$ of the two-state chain started in regime $i$ and driven by $\xi$, which jumps
+from its $n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$.
 
-Source: [D. Hackbarth, J. Miao and E. Morellec, *Capital structure, credit risk, and
-macroeconomic conditions* (§2.1, (1))][hackbarth2006capital]. -/
+Source: introduced here, for the operating profit of [D. Hackbarth, J. Miao and E. Morellec,
+*Capital structure, credit risk, and macroeconomic conditions* (§2.1, (1))][hackbarth2006capital].
+-/
 noncomputable def operatingProfit (W : ℝ≥0 → Ω → ℝ) (ξ : Ω → ℕ → (Fin 2 → Fin 2) × ℝ)
     (i : Fin 2) (x : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   M.idiosyncraticShock W x t ω * M.aggregateShock ξ i t ω
 
 /-- **Abandonment value in the regime-switching cash-flow model.** For a model with riskless rate
 $r$, tax rate $\tau$, drift $\mu$, volatility $\sigma$, values $y_0$, $y_1$ and rates $\lambda_0$,
-$\lambda_1$, a measure $P$ on $\Omega$, a real process $W$, a map $\xi$ from $\Omega$ to step
-sequences, a regime $i$ and a real $x$,
+$\lambda_1$, a measure $P$ on $\Omega$, a real process $W$ on $\Omega$, a map $\xi$ from $\Omega$ to
+step sequences $(f_n, E_n)_{n \ge 0}$ (each $f_n$ a map of the regimes $\{0, 1\}$ to themselves and
+$E_n$ real), a regime $i$ and a real $x$,
 
 $$
 A_i(x) = \int_\Omega \int_0^\infty e^{-rt}\,(1 - \tau)\, x_t(\omega)\, y_t(\omega)\,dt\,dP(\omega),
@@ -248,9 +252,12 @@ $$
 
 where $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock started at $x$
 and $y_t = y_{X_t}$ is the aggregate shock, $X_t$ being the regime at time $t$ of the two-state
-chain started in regime $i$ and driven by $\xi$, with holding time $E_n / \lambda_k$ in regime $k$:
-the expected discounted after-tax operating profit when the shocks start from $x$ and from regime
-$i$. Both integrals are Bochner integrals, read as $0$ when the integrand is not integrable.
+chain started in regime $i$ and driven by $\xi$, which jumps from its $n$-th regime $Y_n$ to
+$f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$. The after-tax operating profit is
+$(1 - \tau)\, x_t y_t$ whatever its sign (full loss offsets). For a probability measure $P$,
+$A_i(x)$ is the expected discounted after-tax operating profit when the shocks start from $x$ and
+from regime $i$. Both integrals are Bochner integrals, read as $0$ when the integrand is not
+integrable.
 
 Source: introduced here, for the abandonment value of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§3.1.1, (4))][hackbarth2006capital],
@@ -263,15 +270,18 @@ noncomputable def abandonmentValue (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
   ∫ ω, (∫ t in Ioi (0 : ℝ), Real.exp (-(M.r * t)) *
     ((1 - M.τ) * M.operatingProfit W ξ i x t.toNNReal ω)) ∂P
 
-/-- **Liquidation value in the regime-switching cash-flow model.** For a model with recovery rates
-$\alpha_0$, $\alpha_1$, a measure $P$ on $\Omega$, a real process $W$, a map $\xi$ from $\Omega$ to
-step sequences, a regime $i$ and a real $x$, the value $\alpha_i A_i(x)$ for which the firm is
-liquidated in default, where
-$A_i(x) = \int_\Omega \int_0^\infty e^{-rt}(1 - \tau)\, x_t y_t\,dt\,dP$ is the abandonment value,
-with $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ the idiosyncratic shock started at $x$ and
+/-- **Liquidation value in the regime-switching cash-flow model.** For a model with riskless rate
+$r$, tax rate $\tau$, drift $\mu$, volatility $\sigma$, values $y_0$, $y_1$, rates $\lambda_0$,
+$\lambda_1$ and recovery rates $\alpha_0$, $\alpha_1$, a measure $P$ on $\Omega$, a real process $W$
+on $\Omega$, a map $\xi$ from $\Omega$ to step sequences $(f_n, E_n)_{n \ge 0}$ (each $f_n$ a map of
+the regimes $\{0, 1\}$ to themselves and $E_n$ real), a regime $i$ and a real $x$, the value
+$\alpha_i A_i(x)$ for which the firm is liquidated in default, where
+$A_i(x) = \int_\Omega \int_0^\infty e^{-rt}(1 - \tau)\, x_t y_t\,dt\,dP$ is the abandonment value
+(Bochner integrals, read as $0$ when the integrand is not integrable), with
+$x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ the idiosyncratic shock started at $x$ and
 $y_t = y_{X_t}$ the aggregate shock, $X_t$ being the regime at time $t$ of the two-state chain
-started in regime $i$ and driven by $\xi$ (Bochner integrals, read as $0$ when the integrand is not
-integrable).
+started in regime $i$ and driven by $\xi$, which jumps from its $n$-th regime $Y_n$ to $f_n(Y_n)$
+after the holding time $E_n / \lambda_{Y_n}$.
 
 Source: introduced here, for the liquidation value of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1)][hackbarth2006capital], which
@@ -310,14 +320,6 @@ private lemma map_clock_ctmcInputMeasure {rate : Fin 2 → ℝ} (h : ∀ i, 0 �
       expMeasure 1 :=
   ctmc_map_clock_infinitePi _ (isRateMatrix_regimeGenerator h).ctmcStepMeasure_map_snd 0
 
--- The tail `P(E > a) = e^{-a}` of the exponential law with rate `1`, for `a ≥ 0`.
-private lemma expMeasure_one_real_Ioi {a : ℝ} (ha : 0 ≤ a) :
-    (expMeasure 1).real (Ioi a) = Real.exp (-a) := by
-  have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
-    cdf_expMeasure_eq one_pos]
-  simp [ha]
-
 -- The exit-time law under the law of the steps.
 theorem ctmcInputMeasure_real_lt_exitTime {rate : Fin 2 → ℝ} (h : ∀ i, 0 ≤ rate i) (i : Fin 2)
     {t : ℝ} (ht : 0 ≤ t) :
@@ -329,10 +331,9 @@ theorem ctmcInputMeasure_real_lt_exitTime {rate : Fin 2 → ℝ} (h : ∀ i, 0 �
       simp [exitTime_eq, ← h0]
     simp [hset, ← h0]
   · have hset : {s | ENNReal.ofReal t < exitTime rate i s} =
-        (fun s : ℕ → (Fin 2 → Fin 2) × ℝ ↦ (s 0).2) ⁻¹' Ioi (rate i * t) := by
+        {s : ℕ → (Fin 2 → Fin 2) × ℝ | (s 0).2 ≤ rate i * t}ᶜ := by
       ext s
-      simp only [exitTime_eq, hpos.ne', ↓reduceIte, mem_preimage, mem_Ioi]
-      change ENNReal.ofReal t < ENNReal.ofReal ((s 0).2 / rate i) ↔ _
+      simp only [exitTime_eq, hpos.ne', ↓reduceIte, mem_compl_iff, Set.mem_ofPred_eq, not_le]
       rw [ENNReal.ofReal_lt_ofReal_iff', lt_div_iff₀ hpos]
       constructor
       · rintro ⟨h1, -⟩
@@ -340,17 +341,21 @@ theorem ctmcInputMeasure_real_lt_exitTime {rate : Fin 2 → ℝ} (h : ∀ i, 0 �
       · intro h1
         refine ⟨by linarith, ?_⟩
         exact div_pos (by nlinarith) hpos
-    rw [hset, ← map_measureReal_apply (by fun_prop) measurableSet_Ioi,
-      map_clock_ctmcInputMeasure h, expMeasure_one_real_Ioi (mul_nonneg hpos.le ht)]
+    have hX : HasLaw (fun s : ℕ → (Fin 2 → Fin 2) × ℝ ↦ (s 0).2) (expMeasure 1)
+        (ctmcInputMeasure (isRateMatrix_regimeGenerator h)) :=
+      ⟨(measurable_snd.comp (measurable_pi_apply 0)).aemeasurable, map_clock_ctmcInputMeasure h⟩
+    rw [hset, measureReal_compl (measurableSet_le (by fun_prop) measurable_const),
+      probReal_univ, measureReal_le_of_hasLaw_expMeasure one_pos hX (mul_nonneg hpos.le ht)]
+    ring_nf
 
 /-- **Exponential exit times of the aggregate shock.** Let $(W, \xi)$ be shocks of the
 regime-switching cash-flow model with rates $\lambda_0, \lambda_1$ under $P$: $W$ is a standard
 Brownian motion, $\lambda_0, \lambda_1 \ge 0$, the steps $\xi = (f_n, E_n)_{n \ge 0}$ are
 independent and identically distributed with $E_n$ exponential with rate $1$ and independent of
-$f_n$ (and $f_n(i)$ the other regime when $\lambda_i \ne 0$, $f_n(i) = i$ when $\lambda_i = 0$),
-and $W$ is independent of $\xi$. For each regime $i$, let $\ell_i$ be the first jump time of the
-chain started in regime $i$: $\ell_i = \max(E_0 / \lambda_i, 0)$ when $\lambda_i \ne 0$ and
-$\ell_i = \infty$ when $\lambda_i = 0$. Then for every $t \ge 0$,
+$f_n$ (and $f_n(i)$ almost surely the other regime when $\lambda_i \ne 0$ and almost surely $i$
+when $\lambda_i = 0$), and $W$ is independent of $\xi$. For each regime $i$, let $\ell_i$ be the
+first jump time of the chain started in regime $i$: $\ell_i = \max(E_0 / \lambda_i, 0)$ when
+$\lambda_i \ne 0$ and $\ell_i = \infty$ when $\lambda_i = 0$. Then for every $t \ge 0$,
 
 $$P(\ell_i > t) = e^{-\lambda_i t}.$$
 
@@ -375,9 +380,9 @@ process $W = (W_t)_{t \ge 0}$ on $\Omega$ and a measurable map $\xi$ from $\Omeg
 sequences such that $(W, \xi)$ is a pair of shocks of the model: $W$ is a standard Brownian motion
 under $P$, the steps $(f_n, E_n)_{n \ge 0}$ are independent and identically distributed under $P$
 with $E_n$ exponential with rate $1$ and independent of $f_n$, $f_n(0)$ and $f_n(1)$ independent,
-and $f_n(i)$ the other regime when $\lambda_i \ne 0$ and $f_n(i) = i$ when $\lambda_i = 0$, and the
-path of $W$ is independent of the steps. Moreover each $W_t$ is measurable and every path
-$t \mapsto W_t$ is continuous.
+and $f_n(i)$ almost surely the other regime when $\lambda_i \ne 0$ and almost surely $i$ when
+$\lambda_i = 0$, and the path of $W$ is independent of the steps. Moreover each $W_t$ is
+measurable and every path $t \mapsto W_t$ is continuous.
 
 Source: derived here. -/
 theorem exists_isShocks {rate : Fin 2 → ℝ} (h : ∀ i, 0 ≤ rate i) :
@@ -487,13 +492,15 @@ theorem ae_aggregateShock_zero {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
   simp [h1]
 
 /-- **Independence of the two shocks of the regime-switching cash-flow model.** Let $(W, \xi)$ be
-shocks of the model under $P$: $W$ is a standard Brownian motion, the rates $\lambda_0, \lambda_1$
-are nonnegative, the steps $\xi = (f_n, E_n)_{n \ge 0}$ have the law of the steps of the two-state
-chain, and $W$ is independent of $\xi$. Then for every real $x$ and regime $i$, the idiosyncratic
-shock $(x_t)_{t \ge 0}$, $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$, is independent of the
-aggregate shock $(y_t)_{t \ge 0}$, $y_t = y_{X_t}$ with $X_t$ the regime at time $t$ of the chain
-started in regime $i$ and driven by $\xi$, as random elements of the space of real functions on
-$[0, \infty)$.
+shocks of the model, with drift $\mu$, volatility $\sigma$, values $y_0$, $y_1$ and rates
+$\lambda_0$, $\lambda_1$, under $P$: $W$ is a standard Brownian motion,
+$\lambda_0, \lambda_1 \ge 0$, the steps $\xi = (f_n, E_n)_{n \ge 0}$ have the law of the steps of
+the two-state chain, and $W$ is independent of $\xi$. Then for every real $x$ and regime $i$, the
+idiosyncratic shock $(x_t)_{t \ge 0}$, $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$, is
+independent of the aggregate shock $(y_t)_{t \ge 0}$, $y_t = y_{X_t}$, $X_t$ being the regime at
+time $t$ of the two-state chain started in regime $i$ and driven by $\xi$, which jumps from its
+$n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$, as random elements
+of the space of real functions on $[0, \infty)$.
 
 Source: [D. Hackbarth, J. Miao and E. Morellec, *Capital structure, credit risk, and macroeconomic
 conditions* (§2.1)][hackbarth2006capital], where the independence of the two shocks is assumed. -/
@@ -528,15 +535,17 @@ theorem abandonmentValue_nonneg (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
       (mul_nonneg (mul_nonneg hx (Real.exp_pos _).le) (hy _)))
 
 /-- **Finite abandonment value in the regime-switching cash-flow model.** Let $(W, \xi)$ be shocks
-of the model under $P$ ($W$ a standard Brownian motion, nonnegative rates, steps $\xi$ with the law
-of the steps of the two-state chain, $W$ independent of $\xi$), with
-$(t, \omega) \mapsto W_t(\omega)$ jointly measurable, and let the drift be below the riskless
-rate, $\mu < r$. Then for every regime $i$ and real $x$, the discounted after-tax operating profit
-$(t, \omega) \mapsto e^{-rt}(1 - \tau)\, x_t(\omega)\, y_t(\omega)$ is integrable on
-$(0, \infty) \times \Omega$ for the product of Lebesgue measure and $P$, where
-$x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock started at $x$ and
-$y_t = y_{X_t}$ the aggregate shock, $X_t$ being the regime at time $t$ of the chain started in
-regime $i$ and driven by $\xi$.
+of the model under $P$ ($W$ a standard Brownian motion, nonnegative rates $\lambda_0$, $\lambda_1$,
+steps $\xi = (f_n, E_n)_{n \ge 0}$ with the law of the steps of the two-state chain, $W$ independent
+of $\xi$), with $(t, \omega) \mapsto W_t(\omega)$ jointly measurable, and let the drift $\mu$ be
+below the riskless rate $r$. Then for every regime $i$ and real $x$, the discounted after-tax
+operating profit $(t, \omega) \mapsto e^{-rt}(1 - \tau)\, x_t(\omega)\, y_t(\omega)$, with tax rate
+$\tau$, is integrable on $(0, \infty) \times \Omega$ for the product of Lebesgue measure and $P$,
+where $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock started at $x$,
+$\sigma$ being the volatility, and $y_t = y_{X_t}$ the aggregate shock with values $y_0$, $y_1$,
+$X_t$ being the regime at time $t$ of the two-state chain started in regime $i$ and driven by
+$\xi$, which jumps from its $n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time
+$E_n / \lambda_{Y_n}$.
 
 Source: derived here, for the abandonment value of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§3.1.1, (4))][hackbarth2006capital],
