@@ -13,8 +13,7 @@ It records the last nonzero homogeneous part, not the sum of the dimensions of a
 
 ## Proof depends on
 
-- [A ring is integral over the fixed subring of a finite group](../invariants-of-finite-groups/integral-over-invariants.md)
-None; this page gives a definition.
+- [A ring is integral over the fixed subring of a finite group](../invariants-of-finite-groups/integral-over-invariants.md), for the finite-dimensionality of $C_G(V)$.
 
 ## Related results
 
