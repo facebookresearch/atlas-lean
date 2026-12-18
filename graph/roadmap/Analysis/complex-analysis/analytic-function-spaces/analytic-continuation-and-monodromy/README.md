@@ -16,3 +16,6 @@ The pages here define function elements, direct continuation, continuation along
 - [Global extension of a continuable function element](global-extension-of-a-function-element.md)
 - [A common polydisc that reaches the boundary from a holomorphic hull](a-common-polydisc-that-reaches-the-boundary-from-a-holomorphic-hull.md)
 - [Fitting a Hartogs figure inside the negative Levi model](fitting-a-hartogs-figure-inside-the-negative-levi-model.md)
+- [Hartogs figure with one annular coordinate](hartogs-figure-one-annular-coordinate.md)
+- [Cauchy integral on the inner Hartogs polydisc](hartogs-cauchy-integral-fill.md)
+- [Gluing a Hartogs extension from agreement on the cap](hartogs-figure-polydisc-extension.md)
