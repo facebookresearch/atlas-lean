@@ -13,6 +13,7 @@ public import Domains.Biology.CancerGenomics.EnsembleOptimalControl
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Topology.Metrizable.Basic
+public import Domains.Biology.CancerGenomics.EnsembleOptimalControlTendstoEnsembleCostOfTendsto
 
 /-!
 # Ensemble optimal control of drug dosing: existence, Γ-convergence and optimality
@@ -68,34 +69,6 @@ theorem_wanted exists_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSp
     {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 2 ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ) :
     ∃ D ∈ admissibleDoses T Dmax,
       IsMinOn (ensembleCost (μ : Measure Θ) P Dmax T ℓ) (admissibleDoses T Dmax) D
-
-/-- **Γ-convergence of ensemble costs** (Scagliotti et al., Theorem 2.2, second part). Let `Θ`
-be a compact metrizable space with its Borel σ-algebra, and let `P : Θ → Params n` be a
-continuous family (`IsContinuousFamily`) of parameter vectors that are admissible
-(`Params.IsAdmissible`) for bounds `K_min ≤ K ≤ K_max` with `K_min > 0`. Let `D_max > 0`,
-`T > 0`, and let `ℓ` be a nonnegative `C²` penalty. Let probability measures `μₖ` converge
-weakly-∗ to `μ` (convergence in `ProbabilityMeasure Θ`), and let each `D⋆ₖ` be an admissible dose
-(`admissibleDoses`) that minimises the cost `𝒥ₖ` for `μₖ` (`ensembleCost`) over the admissible
-doses. Then `𝒥ₖ(D⋆ₖ)` converges to the infimum of the cost `𝒥` for `μ` over the admissible doses,
-and every weak `L²(0, T)` limit `D` of a subsequence of `(D⋆ₖ)` (`WeakL2Tendsto`) is an
-admissible dose that minimises `𝒥`.
-
-Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
-for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2. -/
-theorem_wanted tendsto_ensembleCost_of_tendsto {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
-    [CompactSpace Θ] [TopologicalSpace.MetrizableSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
-    {P : Θ → Params n} (hP : IsContinuousFamily P) {Kmin Kmax : ℝ} (hKmin : 0 < Kmin)
-    (hadm : ∀ θ, (P θ).IsAdmissible Kmin Kmax) {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 < T)
-    {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 2 ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ)
-    (μs : ℕ → ProbabilityMeasure Θ) (hμ : Tendsto μs atTop (𝓝 μ)) (Dstar : ℕ → ℝ → ℝ)
-    (hDstar : ∀ k, Dstar k ∈ admissibleDoses T Dmax)
-    (hmin : ∀ k, IsMinOn (ensembleCost (μs k : Measure Θ) P Dmax T ℓ)
-      (admissibleDoses T Dmax) (Dstar k)) :
-    Tendsto (fun k => ensembleCost (μs k : Measure Θ) P Dmax T ℓ (Dstar k)) atTop
-        (𝓝 (sInf (ensembleCost (μ : Measure Θ) P Dmax T ℓ '' admissibleDoses T Dmax))) ∧
-      ∀ (φ : ℕ → ℕ) (D : ℝ → ℝ), StrictMono φ → WeakL2Tendsto T (fun k => Dstar (φ k)) D →
-        D ∈ admissibleDoses T Dmax ∧
-          IsMinOn (ensembleCost (μ : Measure Θ) P Dmax T ℓ) (admissibleDoses T Dmax) D
 
 /-- **Gradient of the ensemble cost** (Scagliotti et al., Proposition 2.5 and Corollary 2.6). Let
 `Θ` be a compact metrizable space with its Borel σ-algebra and `μ` a probability measure on `Θ`.
