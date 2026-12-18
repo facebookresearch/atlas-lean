@@ -9,6 +9,10 @@ Mathematical models of in-context learning in transformers: formal prompt risk, 
 - [Multilayer transformers implement general in-context learning algorithms](multilayer-transformer-in-context-algorithm-implementation.md)
 - [In-context learning as implicit Bayesian inference over latent concepts](icl-as-implicit-bayesian-inference.md)
 - [Softmax self-attention as a Nadaraya–Watson kernel smoother](softmax-attention-as-nadaraya-watson-kernel-smoother.md)
+- [Delimiter-state transition bounds survive conditioning on the observed prefix](icl-delimiter-state-transition-bounds.md)
+- [Likelihood factorization for a delimiter-separated prompt](icl-delimited-prompt-likelihood.md)
+- [A lower bound on the pretraining start law bounds the prompt-start KL cost](icl-prompt-start-kl-bound.md)
+- [Demonstration KL divergence is the sum of expected tokenwise divergences](icl-tokenwise-kl-chain-rule.md)
 
 ## Related topics
 
