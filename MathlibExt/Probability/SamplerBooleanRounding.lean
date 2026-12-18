@@ -19,8 +19,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.3, Proposition 5.30(1)–(2), p. 153. Vadhan describes real and Boolean averaging samplers by
-their respective exceptional-row lists. The convex-loss equivalence, quantitative cross-class
-slack bounds and counterexample to unchanged raw tails are obtained here.
+their respective exceptional-row lists. Corollary 6.24(3), p. 186 (not read; unverified), gives
+the Boolean-to-real conversion with slack equal to the error threshold, and the remark after
+Definition 3.29, pp. 71–72 (not read; unverified), obtains the lower tail from the complementary
+test. The convex-loss equivalence, the slack bounds for an arbitrary slack with the factor
+$1-e$, the top-$k$ certificate and the counterexample to unchanged raw tails are derived here.
 -/
 
 @[expose] public section
@@ -139,8 +142,10 @@ $e+s$, multiplied by the slack $s$, is at most $k(1-e)$. Bounds are on counts, s
 positions and nonintegral thresholds require no rounding convention.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3, Proposition 5.30, p. 153, relates each test class to its corresponding upper-tail lists.
-The slack and positive-excess estimates across the two classes are derived here. -/
+§5.3, Proposition 5.30, p. 153, relates each test class to its corresponding upper-tail lists;
+Corollary 6.24(3), p. 186 (not read; unverified), gives the count bound $k/e$ in the case
+$s=e$. The bound for an arbitrary slack $s$, the factor $1-e$ and the positive-excess sum bound
+are derived here. -/
 theorem transfer (G : X → D → Y) {e s : ℝ} (he : e ∈ Set.Icc 0 1) (k : ℕ)
     (h : ∀ b : Y → Bool, (univ.filter fun x ↦ e < gap G x (bit b)).card ≤ k)
     (f : Y → ℝ) (hf : ∀ y, f y ∈ Set.Icc 0 1) :
@@ -190,11 +195,11 @@ private theorem collect [DecidableEq Y] (G : X → D → Y) (R : Finset X) (f : 
   simp only [sub_mul,sum_sub_distrib,div_mul_eq_mul_div,one_mul,← sum_div]
 
 /-- **Sharp top-$k$ certificate from column overloads.** With finite row, coordinate and
-output alphabets, fix a budget $k$ no larger than the row count. The worst sum of $k$ signed
-row deviations over all real scores in $[0,1]$ equals the greatest total positive column
-overload among $k$-row sets. A maximizing row set and its Boolean positive-column test
-achieve this value together. Smaller entries of a score cannot increase this joint optimum.
-This certifies sums of the worst rows, not the $k$-th largest error by itself.
+output alphabets, fix a budget $k$ no larger than the row count. There is a set $R$ of $k$
+rows such that, for every set $A$ of $k$ rows and every real score in $[0,1]$, the sum over $A$
+of the signed row deviations is at most the total positive column overload of $R$, and the
+Boolean test selecting the outputs whose column overload on $R$ is positive attains this value
+on $R$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.3, Proposition 5.30(1)–(2), p. 153, treats one fixed score and its exceptional rows. The exact
@@ -225,8 +230,10 @@ score in $[0,1]$ has absolute row error exceeding $e+s$ on at most $2k(1-e)/s$ r
 factor two comes from the two signed tails, using the complementary score for the lower tail.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3, Proposition 5.30, p. 153, distinguishes Boolean and real upper-tail lists. The explicit
-two-sided slack conversion is proved here. -/
+§5.3, Proposition 5.30, p. 153, distinguishes Boolean and real upper-tail lists;
+Corollary 6.24(3), p. 186 (not read; unverified), for the one-sided conversion with slack $e$;
+the remark after Definition 3.29, pp. 71–72 (not read; unverified), for the lower tail through
+the complementary score. Their combination with an arbitrary slack $s$ is derived here. -/
 theorem absolute [Nonempty D] [Nonempty Y] (G : X → D → Y) {e s : ℝ} (he : e ∈ Set.Icc 0 1)
     (hs : 0 < s) (k : ℕ) (hb : ∀ b : Y → Bool, (univ.filter fun x ↦ e < gap G x (bit b)).card ≤ k)
     (f : Y → ℝ) (hf : ∀ y, f y ∈ Set.Icc 0 1) :
