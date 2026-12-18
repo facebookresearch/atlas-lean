@@ -37,7 +37,8 @@ that do not start with `0`, so the counts `g_n` satisfy `g_n = 3 g_{n-1} - g_{n-
 ## References
 
 * [J. B. Gil, F. H. Xu and W. Y. Zhu, *Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-  Permutations* (Propositions 7 and 8, pp. 10–11)][gil2025oddfibonacci].
+  Permutations* (Proposition 7 and the first claim of Proposition 8,
+  pp. 10–11)][gil2025oddfibonacci].
 -/
 
 set_option autoImplicit false
@@ -175,15 +176,6 @@ private theorem first_eq_one {n : ℕ} {σ : Equiv.Perm (Fin (n + 2))} (hσ : Is
   · exact h321 ⟨0, 1, q, Fin.lt_def.mpr (by simp), h1q, Fin.lt_def.mpr (by omega),
       Fin.lt_def.mpr h01⟩
 
--- Splitting a finite count by a second condition.
-private theorem card_split {α : Type*} [Finite α] (p q : α → Prop) :
-    Nat.card {x // p x} = Nat.card {x // p x ∧ q x} + Nat.card {x // p x ∧ ¬ q x} := by
-  classical
-  rw [← Nat.card_sum]
-  exact Nat.card_congr ((Equiv.sumCompl fun x : {x // p x} => q x.1).symm.trans
-    (Equiv.sumCongr (Equiv.subtypeSubtypeEquivSubtypeInter p q)
-      (Equiv.subtypeSubtypeEquivSubtypeInter p fun x => ¬ q x)))
-
 private theorem card_first {n : ℕ} (v : Fin (n + 2)) (hv : v.val ≤ 1) :
     Nat.card {σ : Equiv.Perm (Fin (n + 2)) // IsAvoider σ ∧ σ 0 = v} =
       Nat.card (Avoiders (n + 1)) :=
@@ -220,11 +212,15 @@ private theorem card_avoiders_recurrence (n : ℕ) :
   have hzero : Nat.card (Avoiders (n + 3)) =
       Nat.card {σ : Equiv.Perm (Fin (n + 3)) // IsAvoider σ ∧ σ 0 = 0} +
         Nat.card {σ : Equiv.Perm (Fin (n + 3)) // IsAvoider σ ∧ ¬ σ 0 = 0} :=
-    card_split _ _
-  have hrest := card_split (fun σ : Equiv.Perm (Fin (n + 3)) => IsAvoider σ ∧ ¬ σ 0 = 0)
-    (fun σ => σ 1 = 0)
-  have hone := card_split (fun σ : Equiv.Perm (Fin (n + 3)) => IsAvoider σ ∧ σ 0 = 1)
-    (fun σ => σ 1 = 0)
+    (Set.ncard_inter_add_ncard_sdiff_eq_ncard {σ | IsAvoider σ} {σ | σ 0 = 0}).symm
+  have hrest : Nat.card {σ : Equiv.Perm (Fin (n + 3)) // IsAvoider σ ∧ ¬ σ 0 = 0} =
+      Nat.card {σ : Equiv.Perm (Fin (n + 3)) // (IsAvoider σ ∧ ¬ σ 0 = 0) ∧ σ 1 = 0} +
+        Nat.card {σ : Equiv.Perm (Fin (n + 3)) // (IsAvoider σ ∧ ¬ σ 0 = 0) ∧ ¬ σ 1 = 0} :=
+    (Set.ncard_inter_add_ncard_sdiff_eq_ncard {σ | IsAvoider σ ∧ ¬ σ 0 = 0} {σ | σ 1 = 0}).symm
+  have hone : Nat.card {σ : Equiv.Perm (Fin (n + 3)) // IsAvoider σ ∧ σ 0 = 1} =
+      Nat.card {σ : Equiv.Perm (Fin (n + 3)) // (IsAvoider σ ∧ σ 0 = 1) ∧ σ 1 = 0} +
+        Nat.card {σ : Equiv.Perm (Fin (n + 3)) // (IsAvoider σ ∧ σ 0 = 1) ∧ ¬ σ 1 = 0} :=
+    (Set.ncard_inter_add_ncard_sdiff_eq_ncard {σ | IsAvoider σ ∧ σ 0 = 1} {σ | σ 1 = 0}).symm
   have hsecond : Nat.card {σ : Equiv.Perm (Fin (n + 3)) // (IsAvoider σ ∧ ¬ σ 0 = 0) ∧ σ 1 = 0} =
       Nat.card {σ : Equiv.Perm (Fin (n + 3)) // IsAvoider σ ∧ σ 1 = 0} := by
     refine Nat.card_congr (Equiv.subtypeEquivRight fun σ => ⟨fun h => ⟨h.1.1, h.2⟩,
