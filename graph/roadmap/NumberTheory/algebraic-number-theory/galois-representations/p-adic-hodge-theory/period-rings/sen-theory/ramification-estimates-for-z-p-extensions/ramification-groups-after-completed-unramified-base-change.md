@@ -20,6 +20,10 @@ The proof follows the steps in [Completed unramified base change](completed-unra
 - [Ramification groups through a common generator](../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-group-eq-comap-of-algebra-m.md), for the lower ramification groups
 - [Upper ramification groups through a common generator](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-ramification-group-properties-of-a.md), for the upper ramification groups
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Serre, *Local Fields* (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
