@@ -61,18 +61,13 @@ noncomputable def expMechanism [Nonempty R] [MeasurableSpace R] (ε Δ : ℝ) (u
 
 variable [Nonempty R]
 
-omit [Fintype R] [Nonempty R] in
-theorem expMechWeight_pos (ε Δ : ℝ) (u : X → R → ℝ) (x : X) (r : R) :
-    0 < expMechWeight ε Δ u x r :=
-  Real.exp_pos _
-
 theorem sum_expMechWeight_pos (ε Δ : ℝ) (u : X → R → ℝ) (x : X) :
     0 < ∑ r, expMechWeight ε Δ u x r :=
-  Finset.sum_pos (fun r _ ↦ expMechWeight_pos ε Δ u x r) Finset.univ_nonempty
+  Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) Finset.univ_nonempty
 
 theorem expMechProb_nonneg (ε Δ : ℝ) (u : X → R → ℝ) (x : X) (r : R) :
     0 ≤ expMechProb ε Δ u x r :=
-  div_nonneg (expMechWeight_pos ε Δ u x r).le (sum_expMechWeight_pos ε Δ u x).le
+  div_nonneg (Real.exp_pos _).le (sum_expMechWeight_pos ε Δ u x).le
 
 theorem sum_expMechProb (ε Δ : ℝ) (u : X → R → ℝ) (x : X) :
     ∑ r, expMechProb ε Δ u x r = 1 := by
@@ -137,7 +132,7 @@ theorem expMechProb_le_exp_mul {ε Δ : ℝ} (hε : 0 ≤ ε) (hΔ : 0 < Δ) {u 
           ∑ r', expMechWeight ε Δ u x r' := by
         gcongr
         · exact mul_nonneg (Real.exp_pos _).le
-            (div_nonneg (expMechWeight_pos _ _ _ _ _).le hZy.le)
+            (div_nonneg (Real.exp_pos _).le hZy.le)
         rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
         exact hZ
 
@@ -195,7 +190,7 @@ theorem expMechanism_utility {ε Δ : ℝ} (hε : 0 < ε) (hΔ : 0 < Δ) (u : X 
           simp [NO, Nat.card_eq_fintype_card, Fintype.card_subtype]
       _ ≤ ∑ r, expMechWeight ε Δ u x r :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-            fun r _ _ ↦ (expMechWeight_pos ε Δ u x r).le
+            fun _ _ _ ↦ (Real.exp_pos _).le
   -- upper bound on the bad mass
   have hbad : ∑ r, {r | u x r ≤ c}.indicator (expMechWeight ε Δ u x) r ≤
       N * Real.exp (ε * c / (2 * Δ)) := by

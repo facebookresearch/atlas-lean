@@ -177,6 +177,7 @@ variable (AY HY RY : Sheaf J CommRingCat.{1}) (θY : AY ⟶ HY) (aY : AY ⟶ RY)
   (generators : ∀ (U : Cᵒᵖ) (t : AY.obj.obj U), IsLocalGenerator AY HY θY U t →
     IsLocalGenerator AX HX θX (G.op.obj U) ((fA.hom.app U).hom t))
 
+omit [HasSheafify J CommRingCat.{1}] [HasSheafify T CommRingCat.{1}] in
 include square generators in
 theorem denominatorsMap (U : Cᵒᵖ) : denominators AY HY RY θY aY U ≤
     (denominators AX HX RX θX aX (G.op.obj U)).comap (fR.hom.app U).hom := by

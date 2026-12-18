@@ -183,9 +183,10 @@ theorem etcrAdvantage_tcrToEtcr {K X Y R : Type*} [DecidableEq X] [DecidableEq Y
   funext k
   congr 1
   funext r
-  by_cases hm : A.commit r = A.find k r <;>
-    by_cases hh : H.hash k (A.commit r) = H.hash k (A.find k r) <;>
-    simp [tcrToEtcr, IsEnhancedCollision, IsCollision, hm, hh, eq_comm]
+  change decide _ = decide _
+  exact decide_eq_decide.2
+    ⟨fun h => ⟨fun he => h.1 (congrArg (Prod.mk k) he.symm), h.2.symm⟩,
+      fun h => ⟨fun he => h.1 (congrArg Prod.snd he).symm, h.2.symm⟩⟩
 
 /-- **Enhanced target collision resistance.** For every polynomial fair-bit budget, every
 uniform PPT two-stage adversary has negligible probability of winning the enhanced

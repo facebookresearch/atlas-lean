@@ -681,7 +681,7 @@ private theorem eq_of_mul_eq_one_of_mul_eq_one {A : Type*} [CommMonoid A] {x y z
     _ = y := by rw [hx, mul_one]
 
 private theorem exists_generators_aeval {A : Type*} [CommRing A] [Algebra R A] (a : A)
-    (M : Type*) [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
+    (M : Type*) [AddCommGroup M] [Module R M] [Module A M]
     (hfin : Module.Finite (Algebra.adjoin R ({a} : Set A)) M) :
     ∃ (p : ℕ) (e : Fin p → M), ∀ x : M, ∃ c : Fin p → R[X],
       x = ∑ i, Polynomial.aeval a (c i) • e i := by

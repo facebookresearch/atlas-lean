@@ -159,67 +159,6 @@ private theorem odd_of_mem_primeFactors (n p : ℕ) (hodd : Odd n)
   · exact absurd hdvd hodd.not_two_dvd_nat
   · exact Nat.odd_iff.mpr hmod
 
-private theorem sum_range_two_mul (f : ℕ → ℕ) (T : ℕ) :
-    ∑ i ∈ Finset.range (2 * T), f i =
-      ∑ i ∈ Finset.range T, (f (2 * i) + f (2 * i + 1)) := by
-  induction T with
-  | zero => simp
-  | succ T ih =>
-    have h2 : 2 * (T + 1) = (2 * T + 1) + 1 := by ring
-    rw [h2, Finset.sum_range_succ, Finset.sum_range_succ, ih,
-      Finset.sum_range_succ]
-    ring
-
-private theorem succ_dvd_sigma_prime_pow (q a : ℕ) (hq : q.Prime) (ha : Odd a) :
-    q + 1 ∣ (ArithmeticFunction.sigma 1) (q ^ a) := by
-  obtain ⟨t, ht⟩ := ha
-  rw [ArithmeticFunction.sigma_one_apply_prime_pow hq]
-  have ha2 : a + 1 = 2 * (t + 1) := by omega
-  rw [ha2, sum_range_two_mul]
-  refine Finset.dvd_sum fun i _ => ?_
-  have hfac : q ^ (2 * i) + q ^ (2 * i + 1) = (q + 1) * q ^ (2 * i) := by
-    rw [pow_succ]
-    ring
-  exact ⟨q ^ (2 * i), hfac⟩
-
-private theorem two_minFac_le_succ_of_euler (n q a r : ℕ) (hodd : Odd n)
-    (hperf : n.Perfect) (hq : q.Prime) (hqmem : q ∈ n.primeFactors)
-    (hn : n = q ^ a * r ^ 2) (ha : Odd a) (hcop : q.Coprime r) :
-    2 * n.minFac ≤ q + 1 := by
-  have hpos : 0 < n := hperf.2
-  have hqodd : Odd q := odd_of_mem_primeFactors n q hodd hqmem
-  have hσ2n : (ArithmeticFunction.sigma 1) n = 2 * n := by
-    rw [ArithmeticFunction.sigma_one_apply]
-    exact (Nat.perfect_iff_sum_divisors_eq_two_mul hpos).mp hperf
-  have hcop' : (q ^ a).Coprime (r ^ 2) := hcop.pow a 2
-  have hmult : (ArithmeticFunction.sigma 1) (q ^ a * r ^ 2) =
-      (ArithmeticFunction.sigma 1) (q ^ a) * (ArithmeticFunction.sigma 1) (r ^ 2) :=
-    ArithmeticFunction.IsMultiplicative.map_mul_of_coprime
-      ArithmeticFunction.isMultiplicative_sigma hcop'.gcd_eq_one
-  rw [← hn] at hmult
-  have hdvd1 : (ArithmeticFunction.sigma 1) (q ^ a) ∣ 2 * n := by
-    rw [← hσ2n, hmult]
-    exact ⟨_, rfl⟩
-  have hdvd2 : q + 1 ∣ 2 * n :=
-    (succ_dvd_sigma_prime_pow q a hq ha).trans hdvd1
-  obtain ⟨t, ht⟩ := hqodd
-  have h2 : 2 * (t + 1) ∣ 2 * n := by
-    have hq1 : q + 1 = 2 * (t + 1) := by omega
-    rw [← hq1]
-    exact hdvd2
-  have hdvd3 : t + 1 ∣ n := (Nat.mul_dvd_mul_iff_left (by norm_num : 0 < 2)).mp h2
-  have ht2 : 2 ≤ t + 1 := by
-    have hq3 : 3 ≤ q := by
-      have h2le := hq.two_le
-      have hne : q ≠ 2 := by
-        intro h
-        omega
-      omega
-    omega
-  have hle : n.minFac ≤ t + 1 := Nat.minFac_le_of_dvd ht2 hdvd3
-  have hq1 : q + 1 = 2 * (t + 1) := by omega
-  omega
-
 private theorem exists_single_odd_exponent (n : ℕ) (hodd : Odd n)
     (hperf : n.Perfect) :
     ∃ j, j ∈ n.primeFactors ∧ Odd (n.factorization j) ∧
@@ -921,13 +860,10 @@ private def primePowerRatio (p k : ℕ) : ℚ := (p : ℚ) ^ k / ((p : ℚ) ^ k 
 private theorem ratio_eq_prod {n : ℕ} (hn : n ≠ 0) :
     abundancySup n / abundancyIndex n =
       ∏ p ∈ n.primeFactors, primePowerRatio p (n.factorization p + 1) := by
-  have hprod : (n : ℚ) = ∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p := by
-    exact_mod_cast Nat.prod_primeFactors_pow_factorization hn
-  rw [abundancyIndex, abundancySup, ← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul hn, hprod]
-  simp only [mul_one, Nat.cast_prod, Nat.cast_sum, Nat.cast_pow, ← Finset.prod_div_distrib]
+  rw [abund_eq_prod n hn, abundancySup, ← Finset.prod_div_distrib]
   apply Finset.prod_congr rfl
   intro p _
+  push_cast
   rw [div_div_div_eq, mul_geom_sum, ← pow_succ', primePowerRatio]
 
 -- p^(a+1) ≥ 4 for prime p and a ≥ 1
@@ -1064,31 +1000,11 @@ private theorem sum_y_lt (n : ℕ) (hn : IsPrimitiveNondeficient n) :
 private theorem prod_le_one_add_two_mul (s : Finset ℕ) (f : ℕ → ℚ)
     (hf : ∀ p ∈ s, 0 ≤ f p) (hsum : ∑ p ∈ s, f p ≤ 1 / 2) :
     ∏ p ∈ s, (1 + f p) ≤ 1 + 2 * ∑ p ∈ s, f p := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a t hat IH =>
-    have hf_a : 0 ≤ f a := hf a (Finset.mem_insert_self a t)
-    have hf_t : ∀ p ∈ t, 0 ≤ f p := fun p hp => hf p (Finset.mem_insert_of_mem hp)
-    rw [Finset.sum_insert hat] at hsum
-    have hsum_t : ∑ p ∈ t, f p ≤ 1 / 2 := by linarith [hf_a]
-    have hIH := IH hf_t hsum_t
-    have h_nonneg : (0 : ℚ) ≤ 1 + f a := by linarith
-    have h_mul_le : (1 + f a) * ∏ p ∈ t, (1 + f p) ≤
-        (1 + f a) * (1 + 2 * ∑ p ∈ t, f p) :=
-      mul_le_mul_of_nonneg_left hIH h_nonneg
-    rw [Finset.prod_insert hat]
-    -- (1+f a)*(1+2∑_t) = 1 + 2∑_t + f a + 2 f a ∑_t ≤ 1 + 2(∑_t + f a)
-    have h_key : (1 + f a) * (1 + 2 * ∑ p ∈ t, f p) ≤
-        1 + 2 * (f a + ∑ p ∈ t, f p) := by
-      have h2sum : 2 * ∑ p ∈ t, f p ≤ 1 := by linarith
-      have hfa_mul : f a * (2 * ∑ p ∈ t, f p) ≤ f a * 1 :=
-        mul_le_mul_of_nonneg_left h2sum hf_a
-      nlinarith [hfa_mul, hf_a]
-    have h_eq : (1 : ℚ) + 2 * (f a + ∑ p ∈ t, f p) = 1 + 2 * ∑ p ∈ insert a t, f p := by
-      rw [Finset.sum_insert hat]
-    rw [h_eq] at h_key
-    exact h_mul_le.trans h_key
+  have hS0 : 0 ≤ ∑ p ∈ s, f p := Finset.sum_nonneg hf
+  refine (prod_one_add_le s f hf (by linarith)).trans ?_
+  -- 1/(1-S) ≤ 1 + 2S since (1 + 2S)(1 - S) = 1 + S(1 - 2S) ≥ 1
+  rw [div_le_iff₀ (by linarith : (0 : ℚ) < 1 - ∑ p ∈ s, f p)]
+  nlinarith [mul_nonneg hS0 (by linarith : (0 : ℚ) ≤ 1 - 2 * ∑ p ∈ s, f p)]
 
 -- H/h = prod (1 + y)
 private theorem ratio_eq_prod_one_add (n : ℕ) (hn0 : n ≠ 0) :

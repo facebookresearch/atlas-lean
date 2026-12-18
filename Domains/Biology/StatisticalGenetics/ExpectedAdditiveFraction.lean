@@ -375,6 +375,65 @@ private theorem neutralExpectation_scale_eq {N : ℕ} {v g : ℝ → ℝ} (hN : 
   simp only [neutralExpectation, hcongr, hform, intervalIntegral.integral_const_mul]
   rw [← mul_assoc, mul_inv_cancel₀ hK, one_mul]
 
+/-- If `v p = 2p(1-p) g p` for every `p`, where `g` is continuous, bounded in norm by `C` on
+`[0, 1]` and has integral `L` over `[0, 1]`, then `K · 𝔼_N[v]` tends to `L` as `N → ∞`. -/
+private theorem tendsto_neutralNormalizer_mul_expectation {v g : ℝ → ℝ} {C L : ℝ}
+    (hg : Continuous g) (hC : ∀ p ∈ Set.Icc (0 : ℝ) 1, ‖g p‖ ≤ C)
+    (hL : ∫ p in (0 : ℝ)..1, g p = L) (hvg : ∀ p, v p = 2 * p * (1 - p) * g p) :
+    Tendsto (fun N : ℕ => neutralNormalizer N * neutralExpectation N v) atTop (𝓝 L) := by
+  have heq : (fun N : ℕ => neutralNormalizer N * neutralExpectation N v) =ᶠ[atTop]
+      (fun N : ℕ => ∫ p in neutralCutoff N..(1 - neutralCutoff N), g p) := by
+    filter_upwards [eventually_ge_atTop 2] with N hN
+    have hN1 : 1 < N := by omega
+    have hεpos : 0 < neutralCutoff N := neutralCutoff_pos (by omega : N ≠ 0)
+    have hK : neutralNormalizer N ≠ 0 := ne_of_gt (neutralNormalizer_pos hN1)
+    refine neutralExpectation_scale_eq hN1 fun p hp => ?_
+    have hp0 : p ≠ 0 := ne_of_gt (lt_of_lt_of_le hεpos hp.1)
+    have hp1 : 1 - p ≠ 0 := ne_of_gt (by linarith [hp.2, hεpos])
+    rw [hvg, neutralDensity]
+    field_simp
+  rw [← hL]
+  exact (tendsto_neutral_integral hg hC).congr' heq.symm
+
+/-- For `d ≠ 0`, if `x₀` is `0` or `1` and `a + d(1 - 2x₀) ≠ 0`, then the additive fraction
+tends to one as `p → x₀` from within `(0, 1)`. -/
+private theorem tendsto_additiveFraction_endpoint {a d x₀ : ℝ} (hd : d ≠ 0)
+    (hx₀ : x₀ = 0 ∨ x₀ = 1) (hX : a + d * (1 - 2 * x₀) ≠ 0) :
+    Tendsto (additiveFraction a d) (𝓝[Set.Ioo (0 : ℝ) 1] x₀) (𝓝 1) := by
+  have hpeq : ∀ p ∈ Set.Ioo (0 : ℝ) 1, additiveFraction a d p =
+      (a + d * (1 - 2 * p)) ^ 2 /
+        ((a + d * (1 - 2 * p)) ^ 2 + 2 * d ^ 2 * (p * (1 - p))) := by
+    intro p hp
+    have hp0 : (0 : ℝ) < p := hp.1
+    have h1p : (0 : ℝ) < 1 - p := by linarith [hp.2]
+    have hDVpos : (0 : ℝ) < (2 * p * (1 - p) * d) ^ 2 :=
+      sq_pos_of_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero
+        (ne_of_gt hp0)) (ne_of_gt h1p)) hd)
+    have hAVnn : (0 : ℝ) ≤ 2 * p * (1 - p) * (a + d * (1 - p - p)) ^ 2 :=
+      mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)
+        (le_of_lt hp0)) (le_of_lt h1p)) (sq_nonneg _)
+    have hG : 2 * p * (1 - p) * (a + d * (1 - p - p)) ^ 2 +
+        (2 * p * (1 - p) * d) ^ 2 ≠ 0 :=
+      ne_of_gt (by linarith)
+    have hden : (a + d * (1 - 2 * p)) ^ 2 + 2 * d ^ 2 * (p * (1 - p)) ≠ 0 :=
+      ne_of_gt (add_pos_of_nonneg_of_pos (sq_nonneg _)
+        (mul_pos (mul_pos two_pos (sq_pos_of_ne_zero hd)) (mul_pos hp0 h1p)))
+    simp only [additiveFraction, genVar_biallelic, addVar_biallelic, domVar_biallelic]
+    rw [div_eq_div_iff hG hden]
+    ring
+  have hx : x₀ * (1 - x₀) = 0 := by rcases hx₀ with rfl | rfl <;> norm_num
+  have hcont : ContinuousAt (fun p : ℝ => (a + d * (1 - 2 * p)) ^ 2 /
+      ((a + d * (1 - 2 * p)) ^ 2 + 2 * d ^ 2 * (p * (1 - p)))) x₀ := by
+    refine ContinuousAt.div (by fun_prop) (by fun_prop) ?_
+    rw [hx, mul_zero, add_zero]
+    exact pow_ne_zero 2 hX
+  have hval : (a + d * (1 - 2 * x₀)) ^ 2 /
+      ((a + d * (1 - 2 * x₀)) ^ 2 + 2 * d ^ 2 * (x₀ * (1 - x₀))) = 1 := by
+    rw [hx, mul_zero, add_zero]
+    exact div_self (pow_ne_zero 2 hX)
+  refine tendsto_nhdsWithin_congr (fun p hp => (hpeq p hp).symm) ?_
+  simpa only [hval] using hcont.continuousWithinAt.tendsto (s := Set.Ioo (0 : ℝ) 1)
+
 /-- Expected additive fraction for a biallelic locus with genotypic values `a, d, -a` and
 Hardy–Weinberg proportions. The uniform expectations are `a²/3 + d²/15` and `2d²/15`, giving
 `η² = 1 - 2d²/(5a² + 3d²)`. The normalized neutral density is truncated at `ε = 1/(2N)`.
@@ -636,34 +695,9 @@ public theorem expectedAdditiveFraction_eq (a d : ℝ) (hvariation : 0 < a ^ 2 +
         abs_of_nonneg (add_nonneg (abs_nonneg a) (abs_nonneg d))]
       exact h2
     have hcont : Continuous fun p => (a + d * (1 - 2 * p)) ^ 2 := by continuity
-    have hlim := tendsto_neutral_integral hcont hbound
-    have heq : (fun N : ℕ => neutralNormalizer N *
-        neutralExpectation N (fun p => addVar (biallelicFreq p) (biallelicValue a d))) =ᶠ[atTop]
-        (fun N : ℕ => ∫ p in neutralCutoff N..(1 - neutralCutoff N),
-          (a + d * (1 - 2 * p)) ^ 2) := by
-      filter_upwards [eventually_ge_atTop 2] with N hN
-      have hN1 : 1 < N := by omega
-      have hεpos : 0 < neutralCutoff N := neutralCutoff_pos (by omega : N ≠ 0)
-      have hεhalf : neutralCutoff N < 1 / 2 := neutralCutoff_lt_half hN1
-      have hK : neutralNormalizer N ≠ 0 := ne_of_gt (neutralNormalizer_pos hN1)
-      have h : ∀ p ∈ Set.Icc (neutralCutoff N) (1 - neutralCutoff N),
-          addVar (biallelicFreq p) (biallelicValue a d) * neutralDensity N p =
-            (a + d * (1 - 2 * p)) ^ 2 / neutralNormalizer N := by
-        intro p hp
-        have hp0 : (0 : ℝ) < p := lt_of_lt_of_le hεpos hp.1
-        have hp1 : (0 : ℝ) < 1 - p := by linarith [hp.2, hεpos]
-        have hB : 2 * neutralNormalizer N * p * (1 - p) ≠ 0 :=
-          mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero hK)
-            (ne_of_gt hp0)) (ne_of_gt hp1)
-        simp only [addVar_biallelic, neutralDensity]
-        rw [mul_one_div, div_eq_div_iff hB hK]
-        ring
-      exact neutralExpectation_scale_eq hN1 h
-    have hlim2 : Tendsto
-        (fun N : ℕ => ∫ p in neutralCutoff N..(1 - neutralCutoff N),
-          (a + d * (1 - 2 * p)) ^ 2) atTop (𝓝 (a ^ 2 + d ^ 2 / 3)) := by
-      simpa only [hval] using hlim
-    exact hlim2.congr' heq.symm
+    refine tendsto_neutralNormalizer_mul_expectation hcont hbound hval fun p => ?_
+    rw [addVar_biallelic]
+    ring
   have h7 : Tendsto (fun N : ℕ => neutralNormalizer N *
       neutralExpectation N (fun p => domVar (biallelicFreq p) (biallelicValue a d)))
       atTop (𝓝 (d ^ 2 / 3)) := by
@@ -688,34 +722,9 @@ public theorem expectedAdditiveFraction_eq (a d : ℝ) (hvariation : 0 < a ^ 2 +
         _ ≤ 2 * d ^ 2 * 1 := mul_le_mul_of_nonneg_left hle h2nn
         _ = 2 * d ^ 2 := mul_one _
     have hcont : Continuous fun p => 2 * d ^ 2 * p * (1 - p) := by continuity
-    have hlim := tendsto_neutral_integral hcont hbound
-    have heq : (fun N : ℕ => neutralNormalizer N *
-        neutralExpectation N (fun p => domVar (biallelicFreq p) (biallelicValue a d))) =ᶠ[atTop]
-        (fun N : ℕ => ∫ p in neutralCutoff N..(1 - neutralCutoff N),
-          2 * d ^ 2 * p * (1 - p)) := by
-      filter_upwards [eventually_ge_atTop 2] with N hN
-      have hN1 : 1 < N := by omega
-      have hεpos : 0 < neutralCutoff N := neutralCutoff_pos (by omega : N ≠ 0)
-      have hεhalf : neutralCutoff N < 1 / 2 := neutralCutoff_lt_half hN1
-      have hK : neutralNormalizer N ≠ 0 := ne_of_gt (neutralNormalizer_pos hN1)
-      have h : ∀ p ∈ Set.Icc (neutralCutoff N) (1 - neutralCutoff N),
-          domVar (biallelicFreq p) (biallelicValue a d) * neutralDensity N p =
-            2 * d ^ 2 * p * (1 - p) / neutralNormalizer N := by
-        intro p hp
-        have hp0 : (0 : ℝ) < p := lt_of_lt_of_le hεpos hp.1
-        have hp1 : (0 : ℝ) < 1 - p := by linarith [hp.2, hεpos]
-        have hB : 2 * neutralNormalizer N * p * (1 - p) ≠ 0 :=
-          mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero hK)
-            (ne_of_gt hp0)) (ne_of_gt hp1)
-        simp only [domVar_biallelic, neutralDensity]
-        rw [mul_one_div, div_eq_div_iff hB hK]
-        ring
-      exact neutralExpectation_scale_eq hN1 h
-    have hlim2 : Tendsto
-        (fun N : ℕ => ∫ p in neutralCutoff N..(1 - neutralCutoff N),
-          2 * d ^ 2 * p * (1 - p)) atTop (𝓝 (d ^ 2 / 3)) := by
-      simpa only [hval] using hlim
-    exact hlim2.congr' heq.symm
+    refine tendsto_neutralNormalizer_mul_expectation hcont hbound hval fun p => ?_
+    rw [domVar_biallelic]
+    ring
   have h8 : Tendsto (fun N : ℕ => expectedAdditiveFraction (neutralExpectation N) a d)
       atTop (𝓝 (1 - d ^ 2 / (3 * a ^ 2 + 2 * d ^ 2))) := by
     have hpos : (0 : ℝ) < 3 * a ^ 2 + 2 * d ^ 2 := by
@@ -807,43 +816,8 @@ public theorem expectedAdditiveFraction_eq (a d : ℝ) (hvariation : 0 < a ^ 2 +
         rw [hrhs, div_eq_div_iff hD (by norm_num : (5 : ℝ) ≠ 0)]
         ring
       simpa only [hval] using h8
-    have hlim0 : Tendsto (additiveFraction a a) (𝓝[Set.Ioo (0 : ℝ) 1] 0) (𝓝 1) := by
-      have hpeq : ∀ p ∈ Set.Ioo (0 : ℝ) 1,
-          additiveFraction a a p = 2 * (1 - p) / (2 - p) := by
-        intro p hp
-        have hp0 : (0 : ℝ) < p := hp.1
-        have h1p : (0 : ℝ) < 1 - p := by linarith [hp.2]
-        have h2p : (2 : ℝ) - p ≠ 0 := ne_of_gt (by linarith)
-        have hDVpos : (0 : ℝ) < (2 * p * (1 - p) * a) ^ 2 :=
-          sq_pos_of_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero
-            (ne_of_gt hp0)) (ne_of_gt h1p)) ha)
-        have hAVnn : (0 : ℝ) ≤ 2 * p * (1 - p) * (a + a * (1 - p - p)) ^ 2 :=
-          mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)
-            (le_of_lt hp0)) (le_of_lt h1p)) (sq_nonneg _)
-        have hG : 2 * p * (1 - p) * (a + a * (1 - p - p)) ^ 2 +
-            (2 * p * (1 - p) * a) ^ 2 ≠ 0 :=
-          ne_of_gt (by linarith)
-        simp only [additiveFraction, genVar_biallelic, addVar_biallelic,
-          domVar_biallelic]
-        rw [div_eq_div_iff hG h2p]
-        ring
-      have heq : additiveFraction a a =ᶠ[𝓝[Set.Ioo (0 : ℝ) 1] 0]
-          (fun p : ℝ => 2 * (1 - p) / (2 - p)) := by
-        filter_upwards [self_mem_nhdsWithin] with p hp
-        exact hpeq p hp
-      have hnum : Tendsto (fun p : ℝ => 2 * (1 - p)) (𝓝 (0 : ℝ)) (𝓝 (2 * (1 - 0))) :=
-        tendsto_const_nhds.mul (tendsto_const_nhds.sub tendsto_id)
-      have hden : Tendsto (fun p : ℝ => 2 - p) (𝓝 (0 : ℝ)) (𝓝 ((2 : ℝ) - 0)) :=
-        tendsto_const_nhds.sub tendsto_id
-      have hdiv := hnum.div hden (by norm_num : ((2 : ℝ) - 0) ≠ 0)
-      have hval : (2 : ℝ) * (1 - 0) / (2 - 0) = 1 := by norm_num
-      have hlim : Tendsto (fun p : ℝ => 2 * (1 - p) / (2 - p))
-          (𝓝[Set.Ioo (0 : ℝ) 1] 0) (𝓝 (1 : ℝ)) := by
-        have h' : Tendsto (fun p : ℝ => 2 * (1 - p) / (2 - p)) (𝓝 (0 : ℝ))
-            (𝓝 (2 * (1 - 0) / (2 - 0))) := hdiv
-        simpa only [hval] using
-          tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioo (0 : ℝ) 1) h'
-      exact hlim.congr' heq.symm
+    have hlim0 : Tendsto (additiveFraction a a) (𝓝[Set.Ioo (0 : ℝ) 1] 0) (𝓝 1) :=
+      tendsto_additiveFraction_endpoint ha (Or.inl rfl) (by simpa using ha)
     exact ⟨hfrac12, huni34, hneu45, hlim0⟩
   have h10 : (a = 0 →
       Tendsto (additiveFraction a d) (𝓝[Set.Ioo (0 : ℝ) 1] 0) (𝓝 1) ∧
@@ -854,65 +828,8 @@ public theorem expectedAdditiveFraction_eq (a d : ℝ) (hvariation : 0 < a ^ 2 +
       intro h
       rw [h] at hvariation
       norm_num at hvariation
-    have hpeq : ∀ p ∈ Set.Ioo (0 : ℝ) 1,
-        additiveFraction 0 d p = (1 - 2 * p) ^ 2 / (1 - 2 * p + 2 * p ^ 2) := by
-      intro p hp
-      have hp0 : (0 : ℝ) < p := hp.1
-      have h1p : (0 : ℝ) < 1 - p := by linarith [hp.2]
-      have hden : (0 : ℝ) < 1 - 2 * p + 2 * p ^ 2 := by
-        nlinarith [sq_nonneg (p - 1 / 2)]
-      have hDVpos : (0 : ℝ) < (2 * p * (1 - p) * d) ^ 2 :=
-        sq_pos_of_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero
-          (ne_of_gt hp0)) (ne_of_gt h1p)) hd)
-      have hAVnn : (0 : ℝ) ≤ 2 * p * (1 - p) * (0 + d * (1 - p - p)) ^ 2 :=
-        mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)
-          (le_of_lt hp0)) (le_of_lt h1p)) (sq_nonneg _)
-      have hG : 2 * p * (1 - p) * (0 + d * (1 - p - p)) ^ 2 +
-          (2 * p * (1 - p) * d) ^ 2 ≠ 0 :=
-        ne_of_gt (by linarith)
-      simp only [additiveFraction, genVar_biallelic, addVar_biallelic,
-        domVar_biallelic]
-      rw [div_eq_div_iff hG (ne_of_gt hden)]
-      ring
-    have heq0 : additiveFraction 0 d =ᶠ[𝓝[Set.Ioo (0 : ℝ) 1] 0]
-        (fun p : ℝ => (1 - 2 * p) ^ 2 / (1 - 2 * p + 2 * p ^ 2)) := by
-      filter_upwards [self_mem_nhdsWithin] with p hp
-      exact hpeq p hp
-    have heq1 : additiveFraction 0 d =ᶠ[𝓝[Set.Ioo (0 : ℝ) 1] 1]
-        (fun p : ℝ => (1 - 2 * p) ^ 2 / (1 - 2 * p + 2 * p ^ 2)) := by
-      filter_upwards [self_mem_nhdsWithin] with p hp
-      exact hpeq p hp
-    have hnum0 : Tendsto (fun p : ℝ => (1 - 2 * p) ^ 2) (𝓝 (0 : ℝ))
-        (𝓝 ((1 - 2 * 0) ^ 2)) :=
-      (tendsto_const_nhds.sub (tendsto_const_nhds.mul tendsto_id)).pow 2
-    have hden0 : Tendsto (fun p : ℝ => 1 - 2 * p + 2 * p ^ 2) (𝓝 (0 : ℝ))
-        (𝓝 (1 - 2 * 0 + 2 * 0 ^ 2)) :=
-      (tendsto_const_nhds.sub (tendsto_const_nhds.mul tendsto_id)).add
-        (tendsto_const_nhds.mul (tendsto_id.pow 2))
-    have hdiv0 := hnum0.div hden0 (by norm_num : ((1 : ℝ) - 2 * 0 + 2 * 0 ^ 2) ≠ 0)
-    have hval0 : ((1 - 2 * 0) ^ 2) / (1 - 2 * 0 + 2 * 0 ^ 2) = (1 : ℝ) := by norm_num
-    have hlim0 : Tendsto (fun p : ℝ => (1 - 2 * p) ^ 2 / (1 - 2 * p + 2 * p ^ 2))
-        (𝓝[Set.Ioo (0 : ℝ) 1] 0) (𝓝 (1 : ℝ)) := by
-      have h' : Tendsto (fun p : ℝ => (1 - 2 * p) ^ 2 / (1 - 2 * p + 2 * p ^ 2))
-          (𝓝 (0 : ℝ)) (𝓝 (((1 - 2 * 0) ^ 2) / (1 - 2 * 0 + 2 * 0 ^ 2))) := hdiv0
-      simpa only [hval0] using
-        tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioo (0 : ℝ) 1) h'
-    have hnum1 : Tendsto (fun p : ℝ => (1 - 2 * p) ^ 2) (𝓝 (1 : ℝ))
-        (𝓝 ((1 - 2 * 1) ^ 2)) :=
-      (tendsto_const_nhds.sub (tendsto_const_nhds.mul tendsto_id)).pow 2
-    have hden1 : Tendsto (fun p : ℝ => 1 - 2 * p + 2 * p ^ 2) (𝓝 (1 : ℝ))
-        (𝓝 (1 - 2 * 1 + 2 * 1 ^ 2)) :=
-      (tendsto_const_nhds.sub (tendsto_const_nhds.mul tendsto_id)).add
-        (tendsto_const_nhds.mul (tendsto_id.pow 2))
-    have hdiv1 := hnum1.div hden1 (by norm_num : ((1 : ℝ) - 2 * 1 + 2 * 1 ^ 2) ≠ 0)
-    have hval1 : ((1 - 2 * 1) ^ 2) / (1 - 2 * 1 + 2 * 1 ^ 2) = (1 : ℝ) := by norm_num
-    have hlim1 : Tendsto (fun p : ℝ => (1 - 2 * p) ^ 2 / (1 - 2 * p + 2 * p ^ 2))
-        (𝓝[Set.Ioo (0 : ℝ) 1] 1) (𝓝 (1 : ℝ)) := by
-      have h' : Tendsto (fun p : ℝ => (1 - 2 * p) ^ 2 / (1 - 2 * p + 2 * p ^ 2))
-          (𝓝 (1 : ℝ)) (𝓝 (((1 - 2 * 1) ^ 2) / (1 - 2 * 1 + 2 * 1 ^ 2))) := hdiv1
-      simpa only [hval1] using
-        tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioo (0 : ℝ) 1) h'
-    exact ⟨hlim0.congr' heq0.symm, hlim1.congr' heq1.symm⟩
+    exact ⟨tendsto_additiveFraction_endpoint hd (Or.inl rfl) (by simpa using hd),
+      tendsto_additiveFraction_endpoint hd (Or.inr rfl) (by norm_num [hd])⟩
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
 
 end WantedExt.Biology.ExpectedAdditiveFractionWanted

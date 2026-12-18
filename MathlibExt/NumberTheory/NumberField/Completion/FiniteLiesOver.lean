@@ -101,9 +101,4 @@ theorem continuous_adicCompletionMap :
     UniformSpace.Completion.continuous_map).comp
     (adicCompletion.continuous_toCompletion K v)
 
-include hvw in
-theorem adicCompletionMap_injective :
-    Function.Injective (adicCompletionMap v w) :=
-  RingHom.injective _
-
 end IsDedekindDomain.HeightOneSpectrum

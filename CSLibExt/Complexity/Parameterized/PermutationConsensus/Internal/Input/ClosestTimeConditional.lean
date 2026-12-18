@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Input.ClosestAssembly
+import Cslib.Foundations.Data.Polynomial.Monotone
 
 @[expose] public section
 
@@ -39,13 +40,6 @@ theorem size_le {w : List Bool} {rs : List (List ℕ)} {d : ℕ}
   have h₂ := degree_le_row_bits rs
   unfold size
   omega
-
-private theorem eval_mono (q : Polynomial ℕ) {n k : ℕ} (h : n ≤ k) : q.eval n ≤ q.eval k := by
-  induction q using Polynomial.induction_on' with
-  | add p q hp hq => simpa only [eval_add] using Nat.add_le_add hp hq
-  | monomial j c =>
-    simp only [eval_monomial]
-    gcongr
 
 /- Polynomial for normalization, validity, branching, and the final TM2 halt. -/
 noncomputable def preprocessPoly : Polynomial ℕ :=
@@ -109,7 +103,7 @@ theorem closest_time_of_search (m : Move) {s : ℕ} {A : Type} [Finite A] (P : S
       P.q.eval (size rs d') * factor P.c d' ≤ budget := by
     have hd : d = d' := by simp [d, h]
     simpa only [budget, f, hd] using
-      Nat.mul_le_mul_right (factor P.c d') (eval_mono P.q (size_le h))
+      Nat.mul_le_mul_right (factor P.c d') (Polynomial.eval_mono P.q (size_le h))
   obtain ⟨v, S, hr, hout⟩ := run_to_done P w budget (fun rs d' h _ => hbudget rs d' h)
   have hin : Agree E (initial P w) (TM2ToMultiTape.loaded i w) := by
     intro a

@@ -230,7 +230,7 @@ private instance moduleSheafification_additive {C : Type 1} [Category.{0} C]
   exact CategoryTheory.Functor.additive_of_comp_faithful _ (SheafOfModules.toSheaf O)
 
 open FullPDCrystallineSheaves in
-private theorem native_source_product (p : ℕ) [Fact p.Prime] (A : PDBase)
+private theorem native_source_product (p : ℕ) (A : PDBase)
     (S : Over A.reduction) (F G : CoefficientSheaves p A S) (f : F ⟶ G) (g : G ⟶ F)
     (k n : ℕ) (h : f ≫ g = k • 𝟙 _) :
     nativeSourceMap p A S g n ≫ nativeSourceMap p A S f n = k • 𝟙 _ := by

@@ -137,6 +137,30 @@ private theorem run_queryAt {Time : Type u} {Update : Type v} {State : Type w}
           else step s u) initial).map
         (fun state ↦ (history, read state))) := rfl
 
+/-- Given `[Ord Time]`, an initial state `initial`, and an update function
+`step : State → Update → Option State`, replaying the history `entries` without a cutoff and
+mapping the result to `(entries, PUnit.unit)` yields `some (edited, PUnit.unit)` exactly when
+`edited = entries` and the full replay of `edited` from `initial` using `step` succeeds. -/
+private theorem map_replay_eq_some_iff {Time : Type u} {Update : Type v} {State : Type w}
+    [Ord Time] (initial : State) (step : State → Update → Option State)
+    (entries edited : Std.TreeMap Time Update) :
+    ((entries.foldlM
+        (fun s t u ↦ if Option.none.any (fun cut ↦ compare t cut == .gt) then some s
+          else step s u) initial).map
+        (fun _ ↦ (entries, PUnit.unit.{w + 1}))) = some (edited, PUnit.unit) ↔
+      edited = entries ∧ ∃ state : State,
+        (edited.toList.filter (fun entry ↦
+          !Option.none.any (fun cut ↦ compare entry.1 cut == .gt))).foldlM
+            (fun state entry ↦ step state entry.2) initial = some state := by
+  rw [run_replay_eq, Option.map_eq_some_iff]
+  constructor
+  · rintro ⟨state, hstate, hedit⟩
+    simp only [Prod.mk.injEq, and_true] at hedit
+    subst hedit
+    exact ⟨rfl, state, hstate⟩
+  · rintro ⟨rfl, state, hstate⟩
+    exact ⟨state, hstate, rfl⟩
+
 /-- **Specification of the reference retroactive-history machine, as a statement.**
 The reference machine `run` implements retroactive
 operations on a legal finite history of updates at distinct timestamps. The ordered list
@@ -188,46 +212,14 @@ public theorem run_spec {Time : Type u} {Update : Type v} {State : Type w}
     · rw [ite_eq_right hcon]
       have hconF : history.contains time = false := Bool.eq_false_of_ne_true hcon
       simp only [hconF, true_and]
-      rw [run_replay_eq]
-      constructor
-      · intro hmap
-        cases hff : (((history.insert time update).toList.filter
-            (fun entry ↦ !Option.none.any (fun cut ↦ compare entry.1 cut == .gt))).foldlM
-            (fun state entry ↦ step state entry.2) initial) with
-        | none =>
-          simp only [hff, Option.map_none] at hmap
-          simp at hmap
-        | some state =>
-          simp only [hff, Option.map_some] at hmap
-          have heq : history.insert time update = edited := by simpa using hmap
-          rw [heq.symm]
-          exact ⟨rfl, state, hff⟩
-      · rintro ⟨hedit, state, hstate⟩
-        subst hedit
-        simp only [hstate, Option.map_some]
+      exact map_replay_eq_some_iff initial step (history.insert time update) edited
   · dsimp only
     intro full time edited
     rw [run_erase]
     by_cases hcon : history.contains time = true
     · rw [ite_eq_left hcon]
       simp only [hcon, true_and]
-      rw [run_replay_eq]
-      constructor
-      · intro hmap
-        cases hff : (((history.erase time).toList.filter
-            (fun entry ↦ !Option.none.any (fun cut ↦ compare entry.1 cut == .gt))).foldlM
-            (fun state entry ↦ step state entry.2) initial) with
-        | none =>
-          simp only [hff, Option.map_none] at hmap
-          simp at hmap
-        | some state =>
-          simp only [hff, Option.map_some] at hmap
-          have heq : history.erase time = edited := by simpa using hmap
-          rw [heq.symm]
-          exact ⟨rfl, state, hff⟩
-      · rintro ⟨hedit, state, hstate⟩
-        subst hedit
-        simp only [hstate, Option.map_some]
+      exact map_replay_eq_some_iff initial step (history.erase time) edited
     · rw [ite_eq_right hcon]
       have hconF : history.contains time = false := Bool.eq_false_of_ne_true hcon
       simp [hconF]

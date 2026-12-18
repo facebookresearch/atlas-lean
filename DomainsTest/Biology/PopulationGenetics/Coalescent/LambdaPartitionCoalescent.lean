@@ -192,7 +192,7 @@ example : internalLength volume 2 rootSteps = 0 := internalLength_two volume roo
 /-- Adding the mutations leaves the law of the genealogy unchanged. -/
 example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (μ : ℝ≥0) :
     (mutationMeasure Λ n μ).fst = inputMeasure Λ n :=
-  fst_mutationMeasure Λ n μ
+  Measure.fst_compProd _ _
 
 /-- With mutation rate `0` there are almost surely no mutations. -/
 example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) :

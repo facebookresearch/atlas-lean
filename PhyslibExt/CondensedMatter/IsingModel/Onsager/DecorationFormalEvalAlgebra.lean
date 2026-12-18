@@ -196,7 +196,7 @@ lemma ons_MvSeriesEvalSummable.one
   simp [hm]
 
 @[simp] lemma ons_mvSeriesEval_one
-    {E : Type*} [DecidableEq E] (weight : E → ℂ) :
+    {E : Type*} (weight : E → ℂ) :
     ons_mvSeriesEval (1 : MvPowerSeries E ℂ) weight = 1 := by
   simpa using ons_mvSeriesEval_coe (1 : MvPolynomial E ℂ) weight
 
