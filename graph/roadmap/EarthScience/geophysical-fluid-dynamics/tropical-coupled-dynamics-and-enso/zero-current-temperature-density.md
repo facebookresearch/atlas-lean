@@ -1,14 +1,25 @@
 # Stationary temperature density under the zero-current ENSO closure
 
-Bianucci and coauthors consider a recharge oscillator in which the white noise forcing has a factor $1+\beta T$, with $T$ the sea surface temperature anomaly near the equator in the eastern Pacific. They use the [Stratonovich convention](../../../Probability/stochastic-calculus/stochastic-differential-equations/ito-stratonovich-capstone/stratonovich-integral-for-continuous-semimartingales.md). They measure thermocline displacement by averaging its eastern and western values. Let $h$ be this average after centring. To close the stationary Fokker–Planck equation they assume that the first moment of $h$ at each fixed $T$ vanishes: for joint density $\sigma_s$ they set $\int_{\mathbb R}h\,\sigma_s(h,T)\,dh=0$. This is a modelling assumption, not a conclusion about the joint law.
+At time $t\ge 0$, let $T$ measure anomalous sea surface temperature in the equatorial part of the eastern Pacific. Write $h_W,h_E$ for the western and eastern thermocline depth anomalies and $h_0=(h_W+h_E)/2$ for their spatial mean. All these variables are real. The subscript in $h_0$ distinguishes an unshifted variable, not an initial value.
 
-Let $D>0$ be the diffusion coefficient, $\lambda>0$ the damping rate and $\beta>0$ the relative strength of the multiplicative forcing. Assume
+Take real constants $\omega,\lambda,D,\beta>0$ for the coupling frequency, damping rate, diffusion coefficient and relative strength of the multiplicative forcing. In the white-noise approximation of Bianucci and coauthors, a single standard real Brownian motion $W$ drives the temperature. In Stratonovich notation the model is
 
 $$
-\mu=1+\frac{\lambda}{D\beta^2}>3.
+\begin{aligned}
+dh_0&=-\omega T\,dt,\\
+dT&=(\omega h_0-\lambda T)\,dt+\sqrt{2D}(1+\beta T)\circ dW.
+\end{aligned}
 $$
 
-For the temperature marginal $p:\mathbb R\to[0,\infty)$, the reduced problem prescribes $p(T)=0$ for $T\le -1/\beta$, unit integral over $\mathbb R$ and the classical zero-current equation on $T>-1/\beta$:
+With $h=h_0+D\beta/\omega$, the Itô drift of $T$ is $\omega h-(\lambda-D\beta^2)T$. For a stationary joint density $\sigma_s(h,T)$ the authors close the marginal equation by assuming
+
+$$
+\int_{\mathbb R}h\,\sigma_s(h,T)\,dh=0
+$$
+
+at each fixed $T$. This is a modelling assumption, not a conclusion about the joint law.
+
+Assume $\mu=1+\lambda/(D\beta^2)>3$. For the temperature marginal $p:\mathbb R\to[0,\infty)$, the reduced problem prescribes $p(T)=0$ for $T\le -1/\beta$, unit integral over $\mathbb R$ and the classical zero-current equation on $T>-1/\beta$:
 
 $$
 (1+\beta T)^2p'(T)+\beta(2+\mu\beta T)p(T)=0.
@@ -28,11 +39,15 @@ where $\Gamma$ is Euler's gamma function.
 
 ## Depends on
 
+- [Real Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Fisk–Stratonovich integral](../../../Probability/stochastic-calculus/stochastic-differential-equations/ito-stratonovich-capstone/stratonovich-integral-for-continuous-semimartingales.md)
 - [Marginal density in the second coordinate](../../../Probability/distributions/distribution-functions/probability-density-functions/marginal-snd.md)
+- [Gamma function](../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md): only the definition for positive real arguments.
 
 ## Proof depends on
 
-None.
+- [Change of variables on the real line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
+- [Euler's gamma integral](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md)
 
 ## Remarks
 
@@ -40,4 +55,4 @@ The source's claims beyond the statement above. The authors describe a power law
 
 ## Sources
 
-- M. Bianucci, A. Capotondi, R. Mannella and S. Merlino, [*Linear or Nonlinear Modeling for ENSO Dynamics?*](https://www.mdpi.com/2073-4433/9/11/435/pdf?version=1541680400), *Atmosphere* 9 (8 November 2018), 435, §§2–5, pp. 4–10, Eqs. (13)–(15) and (17); §6.3, pp. 15–16, Eqs. (29)–(31); Appendix C, pp. 26–27, Eqs. (A16)–(A18) and the restriction on $\mu$ following (A18).
+- M. Bianucci, A. Capotondi, R. Mannella and S. Merlino, [*Linear or Nonlinear Modeling for ENSO Dynamics?*](https://mdpi-res.com/d_attachment/atmosphere/atmosphere-09-00435/article_deploy/atmosphere-09-00435.pdf?version=1541680400), *Atmosphere* 9 (8 November 2018), 435, §§2–5, pp. 4–10, Eqs. (13)–(15), the white-noise covariance preceding (17) and Eq. (17); §6.4, p. 19, Eqs. (33)–(34) and the shift between them; §6.3, pp. 15–16, Eqs. (29)–(31); Appendix C, pp. 26–27, Eqs. (A16)–(A18) and the restriction on $\mu$ following (A18).

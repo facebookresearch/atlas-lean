@@ -4,7 +4,7 @@ In the multiplicative wind model of Gottwald, Tziperman and Fedorov, a single fl
 
 Measure time $t\ge 0$ in months. Let $T_e$ be the sea surface temperature anomaly in the eastern Pacific. Write $h_w$ and $h_e$ for thermocline displacements from normal in the west and east, respectively. These variables are real. Take positive real decay rates $r,\varepsilon$, coupling constants $a,b,\gamma>0$ and wind amplitude parameters $\nu_0,\nu_1>0$. Use the same $\gamma$ for either sign of $h_e$ and set $d=1\,\mathrm{m}^3/\mathrm{N}$.
 
-Let $W$ be a standard real Brownian motion. With real constants $c_1<0$ and $c_4>0$, use the Ornstein–Uhlenbeck process $\xi$ given by
+Let $W$ be a standard real Brownian motion and take real constants $c_1<0$ and $c_4>0$. Supply a continuous Ornstein–Uhlenbeck solution $\xi$, including its initial value $\xi(0)$, satisfying
 
 $$
 d\xi=c_1\xi\,dt+c_4\,dW.

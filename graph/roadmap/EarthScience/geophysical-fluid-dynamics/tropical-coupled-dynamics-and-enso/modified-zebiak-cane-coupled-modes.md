@@ -8,7 +8,7 @@ $$
 \dot X=LX,\qquad X=(q,T)\in\mathbb R^{899}\times\mathbb R^{540},
 $$
 
-where $q$ contains the ocean wave amplitudes and $T$ the sea surface temperature anomalies. Wind stress is diagnosed from $T$, currents and thermocline displacement from $q$.
+where $q$ contains the ocean wave amplitudes. The model recovers currents and thermocline displacement from $q$. The atmosphere diagnoses wind stress from $T$, the block of sea surface temperature anomalies.
 
 An **unstable coupled mode** of this linearization is a pair $(\lambda,v)$ with $\lambda\in\mathbb C$ and $v\in\mathbb C^{899}\times\mathbb C^{540}$ satisfying
 
