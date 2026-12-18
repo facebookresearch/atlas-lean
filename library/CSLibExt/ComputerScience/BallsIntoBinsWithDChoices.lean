@@ -64,7 +64,8 @@ load, $\rho(e, f, v)$ may be the index of any of them, chosen as a function of $
 Sources:
 - [Y. Azar, A. Z. Broder, A. R. Karlin and E. Upfal, *Balanced allocations* (Section 2,
   pp. 5–6; Section 6.1, pp. 23–24)][azar1999balanced], for the greedy algorithm, which decides
-  on-line and breaks ties in any way.
+  on-line; Section 6.1 states it in the paper's form of the same process with tasks assigned to
+  servers, where ties may be broken in any way.
 - [M. Mitzenmacher, A. W. Richa and R. Sitaraman, *The Power of Two Random Choices: A Survey of
   Techniques and Results* (Section 3.1.1, pp. 23–24)][mitzenmacher2001power], for tie-breaking
   rules of the greedy algorithm. -/
@@ -117,7 +118,9 @@ the balls $0, \dots, i - 1$ made before it. In the random $(m, n, d)$-problem th
 $c(i, k)$ are drawn independently and uniformly: $c$ is drawn from the uniform measure on the
 finite set of all choice sequences. This is the law of $g_c$: the measure on the placements of
 the balls $\{0, \dots, m - 1\}$ into the bins $\{0, \dots, n - 1\}$ that gives each set $A$ of
-placements the uniform measure of the set of choice sequences $c$ with $g_c \in A$.
+placements the uniform measure of the set of choice sequences $c$ with $g_c \in A$. When there is
+no choice sequence (no bins, with at least one ball and one choice), the uniform measure on that
+empty set is, by convention, the zero measure.
 
 Source: [Y. Azar, A. Z. Broder, A. R. Karlin and E. Upfal, *Balanced allocations* (Section 1,
 p. 2; Section 2, pp. 5–6)][azar1999balanced]. -/
