@@ -26,9 +26,9 @@ $\lambda = (2\pi n / P)^2$, with the periodic conditions $X(0) = X(P)$ and $X'(0
 
 ## Implementation notes
 
-The statement takes every real $P$ and every real $x$. The source works with a period $l > 0$ and
-states the differential equation on $0 < x < l$. For $P = 0$, where Lean's division gives
-$x / P = 0$, the character is the constant $1$ and every claim holds trivially.
+The statement takes every real $P$ and every real $x$; the source states the problem on an interval
+$0 < x < l$. For $P = 0$, where Lean's division gives $x / P = 0$, the character is the constant $1$
+and every claim holds trivially.
 
 The first derivative is Mathlib's `hasDerivAt_fourier`; the second follows by differentiating it
 once more, and the endpoint values follow from $P = 0$ in `AddCircle P`.
@@ -46,14 +46,15 @@ namespace AddCircle
 
 /-- **Second derivative of a circle Fourier character.** Let $P$ be a real number, $n$ an
 integer, and $X_n(x) = \exp(2\pi i n x / P)$ for real $x$, the $n$-th character of period $P$
-(`fourier n (x : AddCircle P)`). Then $X_n'$ is differentiable, and for every real $x$
-$$X_n''(x) = -\left(\frac{2\pi n}{P}\right)^2 X_n(x);$$
-moreover $X_n(0) = X_n(P)$ and $X_n'(0) = X_n'(P)$.
+(`fourier n (x : AddCircle P)`). Then $X_n(0) = X_n(P)$, $X_n'(0) = X_n'(P)$, $X_n'$ is
+differentiable, and for every real $x$
+
+$$X_n''(x) = -\left(\frac{2\pi n}{P}\right)^2 X_n(x).$$
 
 Source: [V. Ivrii, *Partial Differential Equations* (§4.2.1, Example 4.2.4, p. 133)][ivrii2021pde],
-for $l > 0$: the functions $\exp(2\pi i n x / l)$, $n \in \mathbb{Z}$, are eigenfunctions of
-$X'' + \lambda X = 0$ on $0 < x < l$ with $X(0) = X(l)$ and $X'(0) = X'(l)$, with eigenvalues
-$(2\pi n / l)^2$. -/
+which states, on an interval $0 < x < l$, that the functions $\exp(2\pi i n x / l)$,
+$n \in \mathbb{Z}$, are eigenfunctions of $X'' + \lambda X = 0$ with $X(0) = X(l)$ and
+$X'(0) = X'(l)$, with eigenvalues $(2\pi n / l)^2$. -/
 theorem hasDerivAt_deriv_fourier (P : ℝ) (n : ℤ) :
     let X : ℝ → ℂ := fun x => fourier n (x : AddCircle P)
     (∀ x : ℝ, HasDerivAt (deriv X) (-(2 * π * n / P) ^ 2 * X x) x) ∧ X 0 = X P ∧
