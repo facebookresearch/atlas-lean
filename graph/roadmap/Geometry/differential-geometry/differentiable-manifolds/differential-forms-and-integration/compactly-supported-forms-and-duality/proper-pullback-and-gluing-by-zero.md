@@ -14,7 +14,7 @@ Compact support gives two ways to move a form: pull it back when inverse images 
 - Define $H_c^q(M)$ as the closed compactly supported $q$-forms modulo $d\Omega_c^{q-1}(M)$ (Paulin, 2026, §6.4, p. 260).
 - Prove that $\Omega_c(M)=\Omega(M)$ when $M$ is compact (stated without proof in Paulin, 2026, §6.4, p. 260).
 - Prove that $H_c^*(M)=H^*(M)$ when $M$ is compact (stated without proof in Paulin, 2026, §6.4, p. 260).
-- Prove that $f^*$ induces $f^*:H_c^*(N)\to H_c^*(M)$ by $[\alpha]\mapsto[f^*\alpha]$ for smooth proper $f:M\to N$ (Paulin, 2026, §6.4, p. 261).
+- Prove that $f^*$ induces $f^*:H_c^*(N)\to H_c^*(M)$ by $[\alpha]\mapsto[f^*\alpha]$ for smooth proper $f:M\to N$ (stated without proof in Paulin, 2026, §6.4, p. 261, whose support argument states an equality that fails; the inclusion it needs is the source asked for below).
 - Prove that extension by zero commutes with $d$ (stated without proof in Paulin, 2026, §6.4, p. 263).
 
 A good expansion also finds a source for $\operatorname{supp}(f^*\omega)\subseteq f^{-1}(\operatorname{supp}\omega)$ for smooth proper $f$: Paulin (2026, §6.4, p. 261) states equality, which fails for a constant map.
