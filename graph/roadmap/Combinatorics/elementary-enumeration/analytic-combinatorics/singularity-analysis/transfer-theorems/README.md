@@ -17,3 +17,4 @@ Coefficient estimates from algebraic and logarithmic singular expansions, includ
 - [Inverse-power expansion for integer logarithmic powers away from Gamma poles](integer-log-power-expansion-away-from-gamma-poles.md)
 - [Inverse-power expansion for integer logarithmic powers at Gamma poles](integer-log-power-expansion-at-gamma-poles.md)
 - [Darboux’s coefficient decay theorem](darboux-boundary-decay.md)
+- [Uniform binomial remainder for the scaled Hankel logarithm](hankel-log-binomial-remainder.md)
