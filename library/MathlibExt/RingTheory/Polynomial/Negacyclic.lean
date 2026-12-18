@@ -139,6 +139,11 @@ noncomputable def coeffEquiv : NegacyclicRing R n ≃ₗ[R] (Fin n → R) where
     rw [(modByMonic_eq_self_iff (monic_X_pow_add_one R n)).mpr hdeg]
     simp [coeff_monomial, Finsupp.single_apply, Fin.val_inj]
 
+-- Over a finite commutative ring `R`, the ring `R[X]/(X^n + 1)` is finite: `coeffEquiv` identifies
+-- it with `R^n`. For example, `ℤ_q[X]/(X^n + 1)` is finite for `q ≥ 1`.
+noncomputable instance instFintype [Fintype R] : Fintype (NegacyclicRing R n) :=
+  Fintype.ofEquiv (Fin n → R) (coeffEquiv R n).toEquiv.symm
+
 -- The basis `1, X, …, X^(n-1)` of `R[X]/(X^n + 1)` over `R` (`basis_apply`), whose coordinates
 -- are the coefficient vector (`basis_equivFun`). It has no docstring, and so no page of its own.
 @[nolint docBlame]
