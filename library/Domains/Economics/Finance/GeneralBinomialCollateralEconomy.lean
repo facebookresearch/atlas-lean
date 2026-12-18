@@ -7,12 +7,42 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+
+/-!
+# General binomial collateral economy
+
+Fostel and Geanakoplos's general binomial model of collateral equilibrium has a finite tree of
+states; finitely many investors with utilities, discount factors, subjective probabilities,
+endowments, initial assets and production; and one-period debt contracts, each backed by one asset
+and delivering the smaller of its promise and the value of its collateral. This module defines the
+primitives of such an economy and the model's conditions on them, prices and plans, expected
+utility, delivery, the loan-to-value ratios, margins and leverage of contracts, the aggregate sales
+volume, the loan-to-value ratios of assets and investors, budget sets and collateral equilibria.
+
+## Main definitions
+
+* `Primitives`, `EconomyConditions`: the data of an economy and the model's conditions on them.
+* `Specification.ofPrimitives`: the specification built from any primitives.
+* `generalBinomialCollateralEconomy`: that specification, for primitives that satisfy the
+  conditions.
+
+## Implementation notes
+
+The specification never uses the conditions, so `Specification.ofPrimitives` builds it from any
+primitives, and `generalBinomialCollateralEconomy`, whose statement takes primitives with a proof
+of the conditions, is that specification. The other declarations move unchanged from the wanted
+module and have no docstrings, so they get no pages.
+
+## References
+
+* [A. Fostel and J. Geanakoplos, *Leverage and default in binomial economies: a complete
+  characterization* (§4.1, pp. 25–28; §4.2, p. 29)][fostel2013leverage]
+-/
 
 set_option autoImplicit false
 
@@ -251,6 +281,123 @@ structure Specification (S H J : Type) (L K : ℕ) where
   budgets : H → Prices S J L K → Set (Plan S J L K)
   equilibria : Set (Prices S J L K × (H → Plan S J L K))
 
+-- These declarations move unchanged from the wanted module, without docstrings; the docstrings of
+-- `Specification.ofPrimitives` and `generalBinomialCollateralEconomy` describe them.
+attribute [nolint docBlame] Goods Assets nonnegative Primitives Primitives.root
+  Primitives.terminal Primitives.date Primitives.predecessor Primitives.successors
+  Primitives.dividend Primitives.utility Primitives.discount Primitives.probability
+  Primitives.endowment Primitives.initialAssets Primitives.production
+  Primitives.feasibleProduction Primitives.issue Primitives.collateral Primitives.promise
+  EconomyConditions isBinomial Prices Prices.goods Prices.assets Prices.contracts priceSystem Plan
+  Plan.productionGoods Plan.productionAssets Plan.consumption Plan.holdings Plan.trade
+  pathProbability expectedUtility delivery Issued Secured previousConsumption previousHoldings
+  productionOutput salesVolume credit financingSums positiveRatio loanToValue margin leverage
+  sigma assetLoanToValue assetDilutedLoanToValue investorLoanToValue investorDilutedLoanToValue
+  repayment budgetSet collateralEquilibria Specification Specification.primitives
+  Specification.isBinomial Specification.prices Specification.expectedUtility
+  Specification.delivery Specification.loanToValue Specification.margin Specification.leverage
+  Specification.sigma Specification.assetLoanToValue Specification.assetDilutedLoanToValue
+  Specification.investorLoanToValue Specification.investorDilutedLoanToValue Specification.budgets
+  Specification.equilibria
+
+/-- **Specification of a collateral economy from its primitives.** Take the primitives of a
+collateral economy. There is a finite set of states with a root $0$, and for every state $s$ a
+date $t(s)$, a predecessor $s^*$ and a finite set $S(s)$ of successors, together with a set $S_T$ of
+terminal states. Every state $s$ carries a dividend matrix $d_s$ of $K$ assets in $L$ goods. Every
+investor $h$ of a finite set has a utility $u_h$ on $\mathbb{R}^L$, a discount factor $\beta_h$,
+transition probabilities $\gamma^h_s$, endowments $e^h_s$, initial asset holdings $y^h_{0^*}$,
+production functions $F^h_s$ for $s\ne0$ and sets $Z^h_s\subseteq\mathbb R^L\times\mathbb R^K$
+of production plans allowed within a period. Every contract $j$ has an issue state $s(j)$, a
+collateral asset $k(j)$ and promises $j_s\in\mathbb R^L$. None of the model's conditions on these
+primitives is assumed: the dates, predecessors, successors and terminal states need not form a
+tree, and nothing is asked of signs, utilities, production, probabilities or promises. This is
+the specification built from them.
+
+The economy is binomial when every nonterminal state has exactly two distinct successors.
+Admissible prices satisfy $q_s\ge0$, $p_s\ge0$, $\pi_j\ge0$, and $p_s=0$ for $s\in S_T$.
+The path probability is
+$\bar\gamma_s^h=\prod_{n=0}^{t(s)-1}\gamma^h_{(\mathrm{pred})^n(s)}$, with empty product $1$.
+Expected utility is
+$U_h(c)=u_h(c_0)+\sum_{s\ne0}\beta_h^{t(s)}\bar\gamma_s^h u_h(c_s)$.
+Nonrecourse delivery is
+$\delta_s(j)=\min\{q_s\cdot j_s,\ p_{s,k(j)}+q_s\cdot d_s^{k(j)}\}$
+for $s\in S(s(j))$, and zero elsewhere.
+
+Let $J_s=\{j:s(j)=s\}$ and $J_s^k=\{j:s(j)=s,\ k(j)=k\}$. For an investor's plan define
+$v_{sk}^h=\sum_{j\in J_s^k}\max\{0,\varphi_j^h\}$ and
+$a_{sk}^h=\sum_{j\in J_s^k}\max\{0,\varphi_j^h\}\pi_j$.
+Aggregate sales volume is $\sigma_s^k=\sum_h v_{sk}^h$.
+The contract ratios are $\mathrm{LTV}_j=\pi_j/p_{s(j),k(j)}$,
+$m_j=1-\mathrm{LTV}_j$, and leverage $1/m_j$.
+The asset ratios are
+$\mathrm{LTV}_s^k=(\sum_h a_{sk}^h)/(\sigma_s^k p_{sk})$ and
+$\mathrm{DLTV}_s^k=(\sum_h a_{sk}^h)/(\sum_h y_{sk}^h p_{sk})$.
+The investor ratios are
+$\mathrm{LTV}_s^h=(\sum_k a_{sk}^h)/(\sum_k v_{sk}^h p_{sk})$ and
+$\mathrm{DLTV}_s^h=(\sum_k a_{sk}^h)/(\sum_k y_{sk}^h p_{sk})$.
+Each ratio is defined, with its stated value, only when its denominator is positive, and is
+undefined otherwise. Aggregate sales volume is defined only when each investor's sales sum is
+summable. The asset loan-to-value ratio requires each investor's sales and credit sums for that
+asset to be summable, and the investor loan-to-value ratio requires both sums for every asset.
+The asset diluted ratio requires each investor's credit sum for that asset to be summable, and
+the investor diluted ratio requires the credit sum for every asset. Each of these quantities is
+undefined when a sum it requires is not summable. Margin is defined only when the contract's
+loan-to-value ratio is, and leverage only when, in addition, the margin is positive.
+
+The budget set $B_h(q,p,\pi)$ consists of plans $(z_c,z_y,c,y,\varphi)$ with
+$c_s\ge0$, $y_s\ge0$ and $(z_{sc},z_{sy})\in Z_s^h$ at every state, and unrestricted real
+contract trades. Issue-proceeds sums $\sum_{j\in J_s}\varphi_j\pi_j$ must be summable at
+every state, repayment sums $\sum_{j\in J_{s^*}}\varphi_j\delta_s(j)$ at every nonroot
+state, and both sales and credit sums for each asset at every nonterminal state.
+At every state the budget inequality is
+
+$$q_s\cdot(c_s-e_s^h-F_s^h(c_{s^*})-z_{sc})+p_s\cdot(y_s-y_{s^*}-z_{sy})
+\le q_s\cdot d_s y_{s^*}+\sum_{j\in J_s}\varphi_j\pi_j-\sum_{j\in J_{s^*}}\varphi_j\delta_s(j).$$
+
+At every nonterminal state and for every asset the collateral constraint is
+$\sum_{j\in J_s^k}\max\{0,\varphi_j\}\le y_{sk}$.
+At the root, predecessor consumption and production output are zero, predecessor holdings
+are $y_{0^*}^h$, and repayment is zero.
+
+The collateral-equilibrium set consists of admissible prices and investor plans satisfying
+goods clearing at every state,
+
+$$\sum_h(c_s^h-e_s^h-F_s^h(c_{s^*}^h)-z_{sc}^h)=\sum_h d_s y_{s^*}^h,$$
+
+asset clearing at every nonterminal state,
+
+$$\sum_h(y_s^h-y_{s^*}^h-z_{sy}^h)=0,$$
+
+and contract clearing $\sum_h\varphi_j^h=0$ for every contract. Each investor's plan belongs
+to $B_h(q,p,\pi)$ and maximizes expected utility there:
+$U_h(c')\le U_h(c^h)$ for every alternative plan in $B_h(q,p,\pi)$.
+The same root conventions apply to clearing. Equilibrium existence is not a defining condition.
+
+Source: derived here, for the general binomial model of [A. Fostel and J. Geanakoplos,
+*Leverage and default in binomial economies: a complete characterization* (§4.1,
+pp. 25–28; §4.2, p. 29)][fostel2013leverage], which assumes those conditions on the primitives;
+the loan-to-value ratios of an investor are defined here. -/
+def Specification.ofPrimitives {S H J : Type} {L K : ℕ} [Fintype S] [Fintype H]
+    (E : Primitives S H J L K) : Specification S H J L K where
+  primitives := E
+  isBinomial := GeneralBinomialCollateralEconomy.isBinomial E
+  prices := {P | priceSystem E P}
+  expectedUtility := GeneralBinomialCollateralEconomy.expectedUtility E
+  delivery := GeneralBinomialCollateralEconomy.delivery E
+  loanToValue := GeneralBinomialCollateralEconomy.loanToValue E
+  margin := GeneralBinomialCollateralEconomy.margin E
+  leverage := GeneralBinomialCollateralEconomy.leverage E
+  sigma := GeneralBinomialCollateralEconomy.sigma E
+  assetLoanToValue := GeneralBinomialCollateralEconomy.assetLoanToValue E
+  assetDilutedLoanToValue := GeneralBinomialCollateralEconomy.assetDilutedLoanToValue E
+  investorLoanToValue := GeneralBinomialCollateralEconomy.investorLoanToValue E
+  investorDilutedLoanToValue := GeneralBinomialCollateralEconomy.investorDilutedLoanToValue E
+  budgets := budgetSet E
+  equilibria := collateralEquilibria E
+
+-- `Specification.ofPrimitives` needs no economy conditions; the page's statement assumes them, and
+-- keeps the name `hE` of the unused hypothesis.
+set_option linter.unusedVariables false in
 /-- **General binomial collateral economy.** Given primitives `E` and a proof `hE` of
 `EconomyConditions E`, the object is a specification with primitives exactly `E` and the
 following price domain, utility, delivery, financing quantities, budgets and equilibrium set.
@@ -331,7 +478,8 @@ The same root conventions apply to clearing. Equilibrium existence is not a defi
 Source: A. Fostel and J. Geanakoplos, "Leverage and default in binomial economies: a complete
 characterization", Econometrica 83(6):2191–2229, 2015, Section 4.1, pp. 2215–2218,
 https://doi.org/10.3982/ECTA11618. -/
-def_wanted generalBinomialCollateralEconomy (S H J : Type) (L K : ℕ)
+@[nolint unusedArguments]
+def generalBinomialCollateralEconomy (S H J : Type) (L K : ℕ)
     [Fintype S] [Fintype H] (E : Primitives S H J L K) (hE : EconomyConditions E) :
     {M : Specification S H J L K //
       M.primitives = E ∧
@@ -348,6 +496,8 @@ def_wanted generalBinomialCollateralEconomy (S H J : Type) (L K : ℕ)
       M.investorLoanToValue = investorLoanToValue E ∧
       M.investorDilutedLoanToValue = investorDilutedLoanToValue E ∧
       M.budgets = budgetSet E ∧
-      M.equilibria = collateralEquilibria E}
+      M.equilibria = collateralEquilibria E} :=
+  ⟨Specification.ofPrimitives E, rfl, Iff.rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    rfl, rfl, rfl⟩
 
 end WantedExt.Economics.GeneralBinomialCollateralEconomy
