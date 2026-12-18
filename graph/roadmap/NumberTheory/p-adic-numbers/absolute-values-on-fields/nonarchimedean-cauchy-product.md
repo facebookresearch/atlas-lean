@@ -18,7 +18,8 @@ $$
 ## Expansion
 
 - Prove that if $\sum_{n \ge 0} a_n$ converges in $K$ and $c \in K$, then $\sum_{n \ge 0} c a_n$ converges in $K$ to $c \sum_{n \ge 0} a_n$ (Conrad, 2025, Section 2, Theorem 2.2, p. 2).
+- Prove that if $\sum_{m \ge 0} a_m$ and $\sum_{n \ge 0} b_n$ converge in $K$, then $a_m b_n \to 0$ as $\max(m, n) \to \infty$ (Conrad, 2025, Section 2, proof of Corollary 2.11, p. 8).
 
 ## Sources
 
-- Keith Conrad, 2025, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf> (PDF SHA-256 `2b6789abb4b3e5b762b493fbf59a667bd0173f6212556098b3a6c76f9ef10e5d`), Section 2, Corollary 2.11, pp. 7–8.
+- Keith Conrad, *Infinite series in $p$-adic fields*, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf> (PDF SHA-256 `2b6789abb4b3e5b762b493fbf59a667bd0173f6212556098b3a6c76f9ef10e5d`; undated text, file dated 2025-09-05), Section 2, Corollary 2.11, pp. 7–8.

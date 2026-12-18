@@ -17,8 +17,8 @@ $$
 
 ## Expansion
 
-- Prove that if $a_{mn} \to 0$ in a complete non-archimedean field $K$ as $\max(m, n) \to \infty$, then the partial diagonal sums $\sum_{\ell=0}^N \sum_{m+n=\ell} a_{mn}$ differ from the square partial sums $\sum_{m=0}^N \sum_{n=0}^N a_{mn}$ by terms of norm bounded by $\sup_{\max(m, n) > N/2} |a_{mn}|$ (Conrad, 2025, Section 2, proof of Corollary 2.10, pp. 6–7).
+- Prove that if $a_{mn} \to 0$ in a complete non-archimedean field $K$ as $\max(m, n) \to \infty$, then the partial diagonal sums $\sum_{\ell=0}^N \sum_{m+n=\ell} a_{mn}$ differ from the square partial sums $\sum_{m=0}^N \sum_{n=0}^N a_{mn}$ by a finite sum of terms $a_{mn}$ with $\max(m, n) \ge N/2$, hence by an element of norm at most $\sup_{\max(m, n) \ge N/2} |a_{mn}|$ (Conrad, 2025, Section 2, proof of Corollary 2.10, p. 7).
 
 ## Sources
 
-- Keith Conrad, 2025, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf> (PDF SHA-256 `2b6789abb4b3e5b762b493fbf59a667bd0173f6212556098b3a6c76f9ef10e5d`), Section 2, Corollary 2.10, pp. 6–7.
+- Keith Conrad, *Infinite series in $p$-adic fields*, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf> (PDF SHA-256 `2b6789abb4b3e5b762b493fbf59a667bd0173f6212556098b3a6c76f9ef10e5d`; undated text, file dated 2025-09-05), Section 2, Corollary 2.10, pp. 6–7.
