@@ -67,10 +67,6 @@ def ambient (g : ℕ) : representation g ⟶ parameters g := pullback.fst (word 
 def matrixGenerator (g : ℕ) (i : Generators g) : representation g ⟶ frameScheme 2 :=
   ambient g ≫ generator g i
 
-theorem word_relation (g : ℕ) :
-    ambient g ≫ word g = pullback.snd (word g) minusPoint ≫ minusPoint :=
-  pullback.condition
-
 def matrixWord {R : Type} [CommRing R] {g : ℕ}
     (m : Generators g → Matrix.GeneralLinearGroup (Fin 2) R) :
     Matrix.GeneralLinearGroup (Fin 2) R :=
