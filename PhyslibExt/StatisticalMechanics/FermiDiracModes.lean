@@ -11,6 +11,7 @@ module
 public import PhyslibExt.Chemistry.FiniteEnsembles
 
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
+import MathlibExt.Analysis.SpecialFunctions.Softplus
 
 /-!
 
@@ -33,13 +34,17 @@ Boltzmann probabilities. The first two extend `partitionFunction_combinedEnergy`
 `1 - 1 / (exp (β * Δ) + 1)` in state `0`.
 
 Fermions on finitely many one-particle modes `k : K` with energies `ε k`, each mode empty or singly
-occupied, have the configurations `n : K → Fin 2`. At inverse temperature `β` and chemical potential
-`μ`, the grand-canonical weight of `n` is `exp (-β * (E n - μ * N n))`, with particle number `N` and
-energy `E`. Since `E n - μ * N n = ∑ k, twoLevelEnergy (ε k - μ) (n k)`, the grand-canonical
-ensemble is the canonical ensemble of independent two-level systems with level spacings `ε k - μ`,
-and mode `k` is occupied with probability `1 / (exp (β * (ε k - μ)) + 1)`. The Fermi–Dirac function
+occupied, have the configurations `n : K → Fin 2`, with particle number `N n = ∑ k, n k` and energy
+`E n = ∑ k, n k * ε k`. At inverse temperature `β` and chemical potential `μ`, the grand-canonical
+weight of `n` is `exp (-β * (E n - μ * N n))`, and the grand partition function `Ξ μ` is the sum of
+the weights. Since `E n - μ * N n = ∑ k, twoLevelEnergy (ε k - μ) (n k)`, the grand-canonical
+ensemble is the canonical ensemble of independent two-level systems with level spacings `ε k - μ`:
+`Ξ μ` is a product over the modes, and the modes are occupied independently, mode `k` with
+probability `1 / (exp (β * (ε k - μ)) + 1)`. The Fermi–Dirac function
 `x ↦ 1 / (exp (β * (x - μ)) + 1)` is Mathlib's logistic function `Real.sigmoid` at `β * (μ - x)`,
-which gives its bounds, its derivative, its monotonicity and its limits.
+which gives its bounds, its derivative, its monotonicity and its limits. As a function of `μ`,
+`log (Ξ μ)` is the sum over the modes of `Real.softplus (β * (μ - ε k))`, whose derivative is `β`
+times the occupation probability of mode `k`.
 
 `WantedExt.Physics.fermiDirac_occupation` keeps the full name, the statement and the docstring that
 it had as a wanted statement, so that its page stays linked.
@@ -296,20 +301,20 @@ public theorem fermiDirac_occupation {K : Type*} [Fintype K] [DecidableEq K]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [← hocc k, Finset.mul_sum]
     exact Finset.sum_congr rfl fun n _ => by ring
-  have hlogΞ : (fun μ' => log (Ξ μ')) = fun μ' => ∑ k, log (1 + exp (-β * (ε k - μ'))) := by
+  -- `log Ξ` is a sum of softplus terms `log (1 + exp (β * (μ' - ε k)))`, whose derivatives are
+  -- logistic.
+  have hlogΞ : (fun μ' => log (Ξ μ')) = fun μ' => ∑ k, log (1 + exp (β * (μ' - ε k))) := by
     funext μ'
-    rw [hΞ μ', Real.log_prod]
-    intro k _
-    positivity
-  have hderivΞ : HasDerivAt (fun μ' => log (Ξ μ')) (∑ k, β * f (ε k)) μ := by
+    rw [hΞ μ', Real.log_prod fun k _ => by positivity]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    ring_nf
+  have hderivΞ : HasDerivAt (fun μ' => log (Ξ μ')) (∑ k, f (ε k) * β) μ := by
     rw [hlogΞ]
     refine HasDerivAt.fun_sum fun k _ => ?_
-    have h1 : HasDerivAt (fun μ' => -β * (ε k - μ')) β μ := by
-      simpa using ((hasDerivAt_id μ).const_sub (ε k)).const_mul (-β)
-    convert (h1.exp.const_add 1).log (by positivity) using 1
-    simp only [f]
-    rw [neg_mul, Real.exp_neg]
-    field_simp
+    rw [hf]
+    have h1 : HasDerivAt (fun μ' => β * (μ' - ε k)) β μ := by
+      simpa using ((hasDerivAt_id μ).sub_const (ε k)).const_mul β
+    exact (hasDerivAt_softplus _).comp μ h1
   have hfderiv (x : ℝ) :
       HasDerivAt f (sigmoid (β * (μ - x)) * (1 - sigmoid (β * (μ - x))) * (-β)) x := by
     rw [show f = fun x => sigmoid (β * (μ - x)) from funext hf]
@@ -317,7 +322,8 @@ public theorem fermiDirac_occupation {K : Type*} [Fintype K] [DecidableEq K]
       simpa using ((hasDerivAt_id x).const_sub μ).const_mul β
     exact (hasDerivAt_sigmoid _).comp x hin
   refine ⟨hΞ μ, ⟨hPprod, hmarg⟩, ⟨hN, ?_, hE, fun k => ⟨?_, ?_⟩⟩, ⟨fun x => ?_, ?_, ?_, ?_, ?_⟩⟩
-  · rw [hderivΞ.deriv, ← Finset.mul_sum, inv_mul_cancel_left₀ hβ.ne']
+  · rw [hderivΞ.deriv, ← Finset.sum_mul]
+    field_simp
   · rw [hocc2, hocc]
     ring
   · rw [(hfderiv _).deriv, hf]
