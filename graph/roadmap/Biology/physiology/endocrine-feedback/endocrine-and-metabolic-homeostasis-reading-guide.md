@@ -6,8 +6,8 @@ Sontag relates dynamical compensation to structural non-identifiability. If two 
 
 ## Depends on
 
-- [Steady-state (DC) gain of a linear system](../systems-biology/integral-feedback-and-perfect-adaptation/dc-gain.md)
-- [Identifiable bidirected-tree and directed-cycle compartmental models](../systems-biology/identifiability-and-inference/identifiability-of-linear-compartmental-models/identifiable-bidirected-tree-and-directed-cycle-compartmental-models.md)
+- [Steady-state (DC) gain of a linear system](../../systems-biology/integral-feedback-and-perfect-adaptation/dc-gain.md)
+- [Identifiable bidirected-tree and directed-cycle compartmental models](../../systems-biology/identifiability-and-inference/identifiability-of-linear-compartmental-models/identifiable-bidirected-tree-and-directed-cycle-compartmental-models.md)
 
 ## Sources
 
@@ -100,7 +100,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [A physiologically based mathematical model of integrated calcium homeostasis and bone remodeling](<https://doi.org/10.1016/j.bone.2009.08.053>). *Bone*.
 - [Coupling governs entrainment range of circadian clocks](<https://doi.org/10.1038/msb.2010.92>). *Molecular Systems Biology*.
 - [Mixed mode oscillations as a mechanism for pseudo-plateau bursting](<https://doi.org/10.1007/s10827-010-0226-7>). *Journal of Computational Neuroscience*.
-- [Origin of ultradian pulsatility in the hypothalamic–pituitary–adrenal axis](<https://doi.org/10.1098/rspb.2009.2148>). *Proceedings of the Royal Society B: Biological Sciences*. Cited on the roadmap: [Feedback in the hypothalamic–pituitary–adrenal axis](endocrine-feedback/hpa-axis-feedback.md).
+- [Origin of ultradian pulsatility in the hypothalamic–pituitary–adrenal axis](<https://doi.org/10.1098/rspb.2009.2148>). *Proceedings of the Royal Society B: Biological Sciences*. Cited on the roadmap: [Feedback in the hypothalamic–pituitary–adrenal axis](hpa-axis-feedback.md).
 - [Predicting metabolic adaptation, body weight change, and energy intake in humans](<https://doi.org/10.1152/ajpendo.00559.2009>). *American Journal of Physiology-Endocrinology and Metabolism*.
 - [Synchronization and entrainment of coupled circadian oscillators](<https://doi.org/10.1098/rsfs.2010.0327>). *Interface Focus*.
 - [The minimal model of the hypothalamic–pituitary–adrenal axis](<https://doi.org/10.1007/s00285-010-0384-2>). *Journal of Mathematical Biology*.

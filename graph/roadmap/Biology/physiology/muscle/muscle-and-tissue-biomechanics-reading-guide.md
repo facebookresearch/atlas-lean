@@ -6,8 +6,8 @@ Gasser, Ogden and Holzapfel take a continuum route: in their passive tissue mode
 
 ## Depends on
 
-- [Isotropic elastic energy](../../Physics/elasticity-and-structures/isotropic-elastic-energy/README.md)
-- [Power of a muscle under Hill's law](../../Physics/classical-mechanics/particles-and-oscillations/power-of-a-muscle-under-hill-s-law/README.md)
+- [Isotropic elastic energy](../../../Physics/elasticity-and-structures/isotropic-elastic-energy/README.md)
+- [Power of a muscle under Hill's law](../../../Physics/classical-mechanics/particles-and-oscillations/power-of-a-muscle-under-hill-s-law/README.md)
 
 ## Sources
 
