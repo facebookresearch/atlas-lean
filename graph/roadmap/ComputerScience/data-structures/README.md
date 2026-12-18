@@ -10,4 +10,5 @@ Representations of collections with their invariants, operations and worst-case 
 - [Tries, suffix structures and integer dictionaries](tries-and-integer-dictionaries/README.md)
 - [Range-query and spatial structures](range-query-and-spatial-structures/README.md)
 - [Disjoint sets and dynamic trees](disjoint-sets-and-dynamic-trees/README.md)
+- [Open conjectures](open-conjectures/README.md)
 - [Amortized, kinetic, retroactive and lower-bound structures](amortized-persistent-and-concurrent-structures/README.md)
