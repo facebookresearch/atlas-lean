@@ -72,8 +72,9 @@ example : testPanel.preCombination (fun _ => 1 / 2) 1 () = 3 / 2 := by
 example : testPanel.characteristics (M := 0) Fin.elim0 1 () (Sum.inl 0) = 1 := by
   simp [Panel.characteristics, testPanel]
 
--- With all weight on control unit `2`, the estimator in period `2` is `12 - 4 = 8`, and it
--- exceeds the effect `10` by the difference `2 - 4` of the outcomes without the intervention.
+-- With all weight on control unit `2`, the estimator in period `2` is `12 - 4 = 8`, and it falls
+-- short of the effect `10` by `2`: the estimator minus the effect is the difference `2 - 4` of the
+-- outcomes without the intervention.
 example : testPanel.estimator (fun _ => StdSimplex.single 1) 2 () = 8 := by
   rw [Panel.estimator, testPanel.outcome_zero_of_le (by simp [testPanel]) ()]
   simp only [Fin.sum_univ_two, StdSimplex.weights_single]
@@ -93,8 +94,8 @@ example (V : Matrix (Fin 2) (Fin 2) ℝ) :
     IsSyntheticControlWeights V ![1, 2] !![1, 5; 2, 7] (StdSimplex.single 0) := by
   intro W'
   have h0 : discrepancy V ![1, 2] !![1, 5; 2, 7] (StdSimplex.single 0) = 0 := by
-    have : (![1, 2] : Fin 2 → ℝ) - !![1, 5; 2, 7] *ᵥ ⇑(StdSimplex.single (R := ℝ) (0 : Fin 2)).weights
-        = 0 := by
+    have : (![1, 2] : Fin 2 → ℝ) -
+        !![1, 5; 2, 7] *ᵥ ⇑(StdSimplex.single (R := ℝ) (0 : Fin 2)).weights = 0 := by
       ext c
       fin_cases c <;> simp [dotProduct, Fin.sum_univ_two]
     rw [discrepancy, this]
