@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.NewtonContinuedFractionRecovery
 
-#print axioms MathlibExt.NumberTheory.newton_continued_fraction_recovery
+#print axioms MathlibExt.NumberTheory.newton_continued_fraction_recovery_example

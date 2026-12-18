@@ -29,13 +29,15 @@ namespace MathlibExt.NumberTheory
 
 /-- **Recovering the rational root 9495/3847 after two Newton steps.**
 For $f(X)=3847X^2-14808904X+36527265$, start at zero and iterate $x\mapsto x-f(x)/f'(x)$
-twice. The twelfth convergent is $9495/3847$, followed by partial quotient $103$, and
-substituting the convergent in $f$ gives exactly zero.
+twice. The first thirteen partial quotients of the regular continued fraction of the result
+are $2,2,7,2,1,5,1,1,1,1,1,1,103$. The convergent with index $11$ (counting from $0$), the value
+of the twelve-term prefix $[2;2,7,2,1,5,1,1,1,1,1,1]$, is $9495/3847$, and substituting it in
+$f$ gives exactly zero.
 
 Source: William Stein, *Elementary Number Theory: Primes, Congruences, and Secrets*, §5.6
 and Sage Example 5.6.1, pp. 116–117, <https://wstein.org/ent/ent.pdf>. Stein gives numerical
 Newton approximations and the exact recovered fraction; the iteration here is exact. -/
-public theorem newton_continued_fraction_recovery :
+public theorem newton_continued_fraction_recovery_example :
     let f (x : ℚ) := 3847 * x ^ 2 - 14808904 * x + 36527265
     let step (x : ℚ) := x - f x / (7694 * x - 14808904)
     let x := step (step 0)
