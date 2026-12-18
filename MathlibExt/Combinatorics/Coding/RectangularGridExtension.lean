@@ -219,23 +219,32 @@ public theorem cardinal_basis (H : ι → Finset F) :
 omit [DecidableEq F] in
 /-- **Common-grid low-degree extension.** Over any field $F$, let $H$ be a nonempty finite
 set of nodes and $m$ a natural number. Every table on $H^m$ has a unique formal polynomial
-extension with each variable having degree below $|H|$. Its total degree cannot exceed
-$m(|H|-1)$. This includes $m=0$ and $|H|=1$. No complexity or local decoding bound is asserted.
+extension with each variable having degree below $|H|$. Every polynomial in $m$ variables with
+each variable having degree below $|H|$ has total degree at most $m(|H|-1)$. This includes
+$m=0$ and $|H|=1$. No complexity or local decoding bound is asserted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.5.2, Lemma 7.48, p. 250, gives the individual and total bounds for the common grid in a finite
 field. Here formal uniqueness is proved over any field. -/
 public theorem uniform {m : ℕ} (H : Finset F) (hH : H.Nonempty) (f : (Fin m → H) → F) :
-    ∃! p : MvPolynomial (Fin m) F, (∀ i, p.degreeOf i < H.card) ∧
-      p.totalDegree ≤ m * (H.card - 1) ∧ ∀ x : Fin m → H, eval (fun i ↦ (x i).val) p = f x := by
+    (∃! p : MvPolynomial (Fin m) F, (∀ i, p.degreeOf i < H.card) ∧
+      ∀ x : Fin m → H, eval (fun i ↦ (x i).val) p = f x) ∧
+    ∀ p : MvPolynomial (Fin m) F, (∀ i, p.degreeOf i < H.card) →
+      p.totalDegree ≤ m * (H.card - 1) := by
   classical
   let R (_ : Fin m) := H
-  obtain ⟨_, hi, ht⟩ := degrees R f
-  refine ⟨extend R f, ⟨fun i ↦ hi i hH, by simpa [R] using ht, systematic R f⟩, ?_⟩
-  intro q hq; apply unique (H := R) ?_ (extend_mem R f) ?_
-  · exact (mem_restrictSupport_iff F).mpr fun e he i ↦
-      (monomial_le_degreeOf i he).trans_lt (hq.1 i)
-  · intro x; rw [systematic]; exact hq.2.2 x
+  obtain ⟨_, hi, _⟩ := degrees R f
+  refine ⟨⟨extend R f, ⟨fun i ↦ hi i hH, systematic R f⟩, ?_⟩, ?_⟩
+  · intro q hq; apply unique (H := R) ?_ (extend_mem R f) ?_
+    · exact (mem_restrictSupport_iff F).mpr fun e he i ↦
+        (monomial_le_degreeOf i he).trans_lt (hq.1 i)
+    · intro x; rw [systematic]; exact hq.2 x
+  · intro p hp
+    unfold totalDegree; apply Finset.sup_le; intro e he
+    rw [Finsupp.sum_fintype _ _ (fun _ ↦ rfl)]
+    calc ∑ i, e i ≤ ∑ _i : Fin m, (H.card - 1) :=
+          sum_le_sum fun i _ ↦ Nat.le_pred_of_lt ((monomial_le_degreeOf i he).trans_lt (hp i))
+      _ = m * (H.card - 1) := by simp
 
 /-- **An empty axis forces the zero polynomial.** If one finite coordinate set over $F$ is
 empty, the strict monomial exponent box is the zero submodule, and interpolation of any
