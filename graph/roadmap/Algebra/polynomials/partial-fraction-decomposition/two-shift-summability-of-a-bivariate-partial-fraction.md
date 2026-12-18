@@ -14,6 +14,8 @@ The first condition compares translates of the denominator polynomial itself. In
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../univariate-polynomial-arithmetic/polynomial-ring.md), for the numerator and its witness as polynomials in $y$ with coefficients in $\mathbb Q(x)$.
+- [Multivariate polynomials over a commutative semiring](../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for $\mathbb Q[x,y]$.
+- [Fraction classes of an integral domain form a field](../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md), for $\mathbb Q(x)=\operatorname{Frac}(\mathbb Q[x])$ and $\mathbb Q(x,y)=\operatorname{Frac}(\mathbb Q[x,y])$.
 - [Irreducible elements in a monoid](../../divisibility-and-gcd/irreducible-elements.md), for irreducibility of $d$ in $\mathbb Q[x,y]$.
 - [Monoid action on a semiring by semiring endomorphisms](../difference-equations-in-sequences/monoid-actions-on-rings.md), here for the integer translations in the two independent variables.
 - Hou–Wang, §2, Definition 2.1 (v1, p. 3), for equivalence under integer shifts; §3, (3.1)–(3.2) (pp. 6–7), for the partial fractions in $y$ over $\mathbb Q(x)$.
