@@ -28,4 +28,5 @@ polynomial-time many-one reduction to this problem.
   [Mitchell's publications list](http://theory.stanford.edu/people/jcm/publications.htm):
   §5.5.1, pp. 41–45 (clause form with the existential block empty and the case of a true
   premise), §5.5.3, p. 46 (size of the theory), and Appendix A.2, pp. 62–65 (predicate
-  arguments, the nullary goal and Lemma A.4 with its proof).
+  arguments, the nullary goal and the hardness statement of Lemma A.4). The display on
+  p. 63 lists the initial blank cells individually, not as a polynomial-size set of clauses.
