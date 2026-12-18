@@ -20,10 +20,11 @@ When every mating is between `n`th cousins, the two parents of each individual h
 ancestors in common, `g = n + 1` generations above them, so the count of different ancestors `t`
 generations back doubles each generation except for the pairs counted twice. These counts
 `A g t` satisfy an inhomogeneous recurrence of the `n`-anacci type, the second-cousin counts are
-shifted Fibonacci numbers, and their generating function factors through the generating
-function `fibStepGF (g - 1)` of the `(g - 1)`-step Fibonacci numbers. The ratio of successive
-counts tends to the reciprocal of the smallest root of `1 - z - ⋯ - z ^ n`, which decreases to
-`1 / 2` as `n` grows, so that limit increases to the outbred value `2`.
+$2f_{t+2} - 2$ for $t \ge 1$, with $f$ the Fibonacci numbers, and their generating function factors
+through the generating function `fibStepGF (g - 1)` of the `(g - 1)`-step Fibonacci numbers. The
+ratio of successive counts tends to the reciprocal of the root of smallest modulus (the positive
+root) of `1 - z - ⋯ - z ^ n`, which decreases to `1 / 2` as `n` grows, so that limit increases to
+the outbred value `2`.
 -/
 
 @[expose] public section
@@ -55,10 +56,13 @@ whose singularities are the roots of $Q_n(z) = 1 - z - z^2 - \dots - z^n$. Then:
    limits increase with $n$ and tend to $2$.
 
 Source: [E. Heinrich Mora and N. A. Rosenberg, *An $n$th-cousin mating model and the $n$-anacci
-numbers* (Propositions 1, 3 and 4, Corollary 2, eqs. 6 and 7, and §5)][heinrichmora2025anacci],
-which states the generating function only for $g = n + 1$ with $n \ge 1$, so not for $g = 1$, and
-does not define $F_0$, and takes the singularity of $F_n$ of smallest modulus to be one positive
-number without proving that no other singularity has the same modulus. -/
+numbers* (§2.2, eq. 2, Propositions 1, 3 and 4, Corollary 2, eqs. 6 and 7, and
+§5)][heinrichmora2025anacci], which states the generating function only for $g = n + 1$ with
+$n \ge 1$, so not for $g = 1$, and does not define $F_0$, and takes the singularity of $F_n$ of
+smallest modulus to be one positive number without proving that no other singularity has the same
+modulus. The model and the recurrence for $A_t$ are from [J. Lachance, *Inbreeding, pedigree size,
+and the most recent common ancestor of humanity* (eq. 1)][lachance2009inbreeding], which the
+source recalls in §2.2, eq. 2. -/
 theorem_wanted nth_cousin_ancestor_counts (A : ℕ → ℕ → ℤ)
     (hinit : ∀ g t : ℕ, 1 ≤ g → t ≤ g → A g t = 2 ^ t)
     (hrec : ∀ g t : ℕ, 1 ≤ g → g + 1 ≤ t → A g t = 2 * A g (t - 1) - A g (t - g)) :
