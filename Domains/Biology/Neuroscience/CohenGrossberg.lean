@@ -185,6 +185,13 @@ theorem hasDerivAt_lyapunov (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
       exact ((hstd.monotoneOn_d i).mono Ioi_subset_Ici_self).derivWithin_nonneg
     exact mul_nonneg (mul_nonneg (hstd.pos_a i _ (hxt i)).le hp) (sq_nonneg _)
 
+/-- For `f` continuous on `[0, ∞)`, the set of times in `[0, T]` at which `f` takes the value
+`c` is compact. -/
+private theorem isCompact_Icc_inter_preimage {f : ℝ → ℝ} (hf : ContinuousOn f (Ici 0))
+    (T c : ℝ) : IsCompact (Icc 0 T ∩ f ⁻¹' {c}) :=
+  isCompact_Icc.of_isClosed_subset ((hf.mono Icc_subset_Ici_self).preimage_isClosed_of_isClosed
+    isClosed_Icc isClosed_singleton) inter_subset_left
+
 private theorem all_pos (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
     (hstd : StandingHypotheses a b d C) (hbdry : BoundaryHypotheses a b d C) (x : ℝ → ι → ℝ)
     (hx : ∀ t, 0 ≤ t → HasDerivWithinAt x (field a b d C (x t)) (Ici 0) t)
@@ -198,36 +205,23 @@ private theorem all_pos (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
     exact ((hasDerivWithinAt_pi.mp (hx r hr.le)) i).hasDerivAt (Ici_mem_nhds hr)
   intro t ht j
   by_contra! hbad
-  let S : Set ℝ := Icc 0 t ∩ ⋃ i, (y i ∘ fun r => max 0 r) ⁻¹' {0}
-  have hS : IsCompact S := isCompact_Icc.inter_right (isClosed_iUnion_of_finite fun i =>
-    isClosed_singleton.preimage ((hc i).comp_continuous (continuous_const.max continuous_id)
-      (fun _ => le_max_left _ _)))
-  have hn (r : ℝ) (hr : r ∈ S) : ∃ i, y i r = 0 := by
-    obtain ⟨i, hi⟩ := mem_iUnion.mp hr.2
-    exact ⟨i, by simpa only [mem_preimage, mem_singleton_iff, Function.comp_apply,
-      max_eq_right hr.1.1] using hi⟩
-  have hm (r : ℝ) (hr : r ∈ Icc 0 t) (i : ι) (hi : y i r = 0) : r ∈ S := by
-    exact ⟨hr, mem_iUnion.mpr ⟨i, by simpa only [mem_preimage, mem_singleton_iff,
-      Function.comp_apply, max_eq_right hr.1] using hi⟩⟩
+  let S : Set ℝ := ⋃ i, Icc 0 t ∩ y i ⁻¹' {0}
+  have hS : IsCompact S := isCompact_iUnion fun i => isCompact_Icc_inter_preimage (hc i) t 0
+  have hm (r : ℝ) (hr : r ∈ Icc 0 t) (i : ι) (hi : y i r = 0) : r ∈ S :=
+    mem_iUnion.mpr ⟨i, hr, hi⟩
   obtain ⟨r, hr, hj⟩ := intermediate_value_Icc' ht ((hc j).mono Icc_subset_Ici_self)
     (show (0 : ℝ) ∈ Icc (y j t) (y j 0) from ⟨hbad, (hx0 j).le⟩)
   obtain ⟨T, hT⟩ := hS.exists_isLeast ⟨r, hm r hr j hj⟩
-  have hTs : T ∈ Icc 0 t := hT.1.1
-  obtain ⟨i, hi⟩ := hn T hT.1
+  obtain ⟨i, hTs, hi⟩ := mem_iUnion.mp hT.1
   have hTpos : 0 < T := lt_of_le_of_ne hTs.1 (fun e => (hx0 i).ne' (e ▸ hi))
-  have hbefore (k : ι) (r : ℝ) (hr : r ∈ Ico 0 T) : 0 < y k r := by
-    by_contra! hneg
-    obtain ⟨z, hz, hv⟩ := intermediate_value_Icc' hr.1 ((hc k).mono Icc_subset_Ici_self)
-      (show (0 : ℝ) ∈ Icc (y k r) (y k 0) from ⟨hneg, (hx0 k).le⟩)
-    exact (not_le_of_gt (hz.2.trans_lt hr.2)) (hT.2 (hm z ⟨hz.1, hz.2.trans
-      (hr.2.le.trans hTs.2)⟩ k hv))
+  have hbefore (k : ι) (r : ℝ) (hr : r ∈ Ico 0 T) : 0 < y k r :=
+    isPreconnected_Ico.lt_of_ne ((hc k).mono Ico_subset_Ici_self)
+      (fun z hz hv => hz.2.not_ge (hT.2 (hm z ⟨hz.1, hz.2.le.trans hTs.2⟩ k hv)))
+      ⟨0, left_mem_Ico.mpr hTpos, hx0 k⟩ hr
   have hnonneg (k : ι) : ∀ r ∈ Icc 0 T, 0 ≤ y k r := by
-    intro r hr
-    by_contra! hneg
-    obtain ⟨z, hz, hv⟩ := intermediate_value_Ioo' hr.1 ((hc k).mono Icc_subset_Ici_self)
-      (show (0 : ℝ) ∈ Ioo (y k r) (y k 0) from ⟨hneg, hx0 k⟩)
-    exact (not_le_of_gt (hz.2.trans_le hr.2)) (hT.2 (hm z ⟨hz.1.le, hz.2.le.trans
-      (hr.2.trans hTs.2)⟩ k hv))
+    rw [← closure_Ico hTpos.ne]
+    exact le_on_closure (f := fun _ => 0) (fun r hr => (hbefore k r hr).le) continuousOn_const
+      ((hc k).mono (closure_minimal Ico_subset_Ici_self isClosed_Ici))
   let input : ℝ → ℝ := fun r => ∑ k, C i k * d k (x r k)
   have hinput : ContinuousOn input (Icc 0 T) := continuousOn_finsetSum _ fun k _ =>
     continuousOn_const.mul (((hstd.differentiableOn_d k).continuousOn).comp
@@ -309,27 +303,18 @@ theorem pos_and_bounded (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
       (fun r hr => (hx r hr).continuousWithinAt)
     by_contra! hlarge
     have hy0 : y 0 < M := (le_max_right _ _).trans_lt (hM i)
-    let S := Icc 0 T ∩ (y ∘ fun r => max 0 r) ⁻¹' {M}
-    have hS : IsCompact S := isCompact_Icc.inter_right (isClosed_singleton.preimage
-      (hy.comp_continuous (continuous_const.max continuous_id) (fun _ => le_max_left _ _)))
-    have hm (r : ℝ) (hr : r ∈ Icc 0 T) (he : y r = M) : r ∈ S :=
-      ⟨hr, by simpa only [mem_preimage, mem_singleton_iff, Function.comp_apply,
-        max_eq_right hr.1] using he⟩
+    let S := Icc 0 T ∩ y ⁻¹' {M}
+    have hS : IsCompact S := isCompact_Icc_inter_preimage hy T M
+    have hm (r : ℝ) (hr : r ∈ Icc 0 T) (he : y r = M) : r ∈ S := ⟨hr, he⟩
     obtain ⟨r, hr, hrM⟩ := intermediate_value_Icc hT (hy.mono Icc_subset_Ici_self)
       (show M ∈ Icc (y 0) (y T) from ⟨hy0.le, hlarge.le⟩)
     -- After the last contact with M, the coordinate stays above M until T.
     obtain ⟨s, hs⟩ := hS.exists_isGreatest ⟨r, hm r hr hrM⟩
-    have hsI : s ∈ Icc 0 T := hs.1.1
-    have hsM : y s = M := by
-      simpa only [mem_preimage, mem_singleton_iff, Function.comp_apply,
-        max_eq_right hsI.1] using hs.1.2
-    have hcross (r : ℝ) (hr : r ∈ Ioo s T) : M < y r := by
-      by_contra! hnot
-      obtain ⟨z, hz, hv⟩ := intermediate_value_Icc hr.2.le (hy.mono
-        (fun _ hz => hsI.1.trans (hr.1.le.trans hz.1)))
-        (show M ∈ Icc (y r) (y T) from ⟨hnot, hlarge.le⟩)
-      exact (not_le_of_gt (hr.1.trans_le hz.1)) (hs.2 (hm z
-        ⟨hsI.1.trans (hr.1.le.trans hz.1), hz.2⟩ hv))
+    obtain ⟨hsI, hsM⟩ := hs.1
+    have hcross (r : ℝ) (hr : r ∈ Ioo s T) : M < y r :=
+      isPreconnected_Ioc.lt_of_ne (hy.mono fun z hz => hsI.1.trans hz.1.le)
+        (fun z hz hv => hz.1.not_ge (hs.2 (hm z ⟨hsI.1.trans hz.1.le, hz.2⟩ hv)))
+        ⟨T, right_mem_Ioc.mpr (hr.1.trans hr.2), hlarge⟩ (Ioo_subset_Ioc_self hr)
     have hanti : AntitoneOn y (Icc s T) := by
       refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc s T)
         (hy.mono (fun _ hz => hsI.1.trans hz.1))

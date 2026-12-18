@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.HMM.ContextPairHMM
+public import CSLibExt.Bioinformatics.HMM.ContextPairHMMConsistency
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 
@@ -38,8 +39,12 @@ inequality behind part 1 is `ContextPairHMM.Param.criterion_append_ge`.
 * `tendsto_pathCriterion_div`: part 1, almost sure and `L¹` convergence of `t⁻¹ w_t(θ)` to the
   limit `w(θ)` of `t⁻¹ E w_t(θ)`.
 * `limit_le_limit_true`: part 2, `w(θ) ≤ w(θ₀)`, strictly under condition (A) or (B).
-* `tendsto_estimator`, `tendsto_posterior`: the corollary, for a continuous reparametrization
+* `tendsto_posterior`: part ii) of the corollary, for a continuous reparametrization
   `β ↦ θ(β)` whose set `B_δ = {β | θ(β) ∈ Θ_δ}` is compact.
+
+Part i) of the corollary, the consistency of the maximum-criterion estimator, is proved as
+`tendsto_estimator` in `CSLibExt.Bioinformatics.HMM.ContextPairHMMConsistency`, which also
+holds the definitions `InThetaZero`, `IsPathLaw` and `ContinuousParam` used here.
 
 The first column of an alignment is weighted by the stationary law of `π` and the
 context-free emissions (`ContextPairHMM.toAutomaton`). Part 1 is stated with the limit of
@@ -62,36 +67,6 @@ open MeasureTheory Filter Topology
 open Cslib.Algorithms.Lean Cslib.Bioinformatics.HMM Cslib.Bioinformatics.HMM.ContextPairHMM
 
 variable {α : Type*}
-
-/-- The parameter set `Θ₀` of the source: the rows of `π` and the laws of `θ` have total mass
-`1` (`Param.IsStochastic`), `θ` satisfies the identifiability conditions (i)–(iii)
-(`Param.Identifiable`), and all coordinates of `θ` are positive (`Param.Pos`). -/
-def InThetaZero [Fintype α] (θ : Param α) : Prop :=
-  θ.IsStochastic ∧ θ.Identifiable ∧ θ.Pos
-
-/-- **The law of the observed process.** For random steps `e`, random letter sequences `x`, `y`
-on `(Ω, P)` and a parameter `θ`: for every `t` and every list of columns `A` of length `t`, the
-event that the first `t` steps with the letters they read form `A` is measurable, and its
-probability is the joint weight `θ.toHMM.alignProb A`. -/
-def IsPathLaw {Ω : Type*} [MeasurableSpace Ω] (θ : Param α) (P : Measure Ω)
-    (e : Ω → ℕ → PairState) (x y : Ω → ℕ → α) : Prop :=
-  ∀ (t : ℕ) (A : Alignment α), A.length = t →
-    MeasurableSet {ω | pathAlignment (e ω) (x ω) (y ω) t = A} ∧
-      P.real {ω | pathAlignment (e ω) (x ω) (y ω) t = A} = θ.toHMM.alignProb A
-
-/-- A family `β ↦ θb β` of parameters whose coordinates `π s t`, `f a`, `g b`, `h a b` and
-`h̃ (a, b | c, d)` are continuous functions of `β`. -/
-structure ContinuousParam {B : Type*} [TopologicalSpace B] (θb : B → Param α) : Prop where
-  /-- Each transition coordinate is continuous. -/
-  trans : ∀ s t, Continuous fun β => (θb β).trans s t
-  /-- Each coordinate of `f` is continuous. -/
-  f : ∀ a, Continuous fun β => (θb β).f a
-  /-- Each coordinate of `g` is continuous. -/
-  g : ∀ b, Continuous fun β => (θb β).g b
-  /-- Each coordinate of `h` is continuous. -/
-  h : ∀ a b, Continuous fun β => (θb β).h a b
-  /-- Each coordinate of `h̃` is continuous. -/
-  hCtx : ∀ a b c d, Continuous fun β => (θb β).hCtx a b c d
 
 /-- **Convergence of the normalized criterion** (Arribas-Gil and Matias 2011, Theorem, part i). Let
 `α` be finite, `P` a probability measure, `θ₀` and `θ` parameters in `Θ₀` (`InThetaZero`), and let
@@ -131,36 +106,6 @@ public theorem_wanted limit_le_limit_true [Fintype α] {Ω : Type*} [MeasurableS
       w ≤ w₀ ∧
       ((∀ c : ℝ, 0 < c → θ.meanStep ≠ c • θ₀.meanStep) ∨
           (θ₀.HasMarginals ∧ θ.HasMarginals ∧ (θ.f ≠ θ₀.f ∨ θ.g ≠ θ₀.g)) → w < w₀)
-
-/-- **Consistency of the maximum-criterion estimator** (Arribas-Gil and Matias 2011, Corollary, part
-i). Let `α` be finite, `P` a probability measure, `θ₀ ∈ Θ₀` (`InThetaZero`), and let `e`, `x`, `y`
-have the law of `θ₀` (`IsPathLaw θ₀ P e x y`). Let `θb : B → Param α` be a continuous
-parametrization (`ContinuousParam`) into parameters whose rows of `π` and laws have total mass `1`
-(`Param.IsStochastic`) and that satisfy (i)–(iii), let `δ > 0` with `B_δ = {β | (θb β).Ge δ}`
-compact, let `β₀ ∈ B_δ` with `θb β₀ = θ₀`, let `W β` be the limit of
-`t⁻¹ ∫ (θb β).pathCriterion (e ω) (x ω) (y ω) t ∂P` for every `β ∈ B_δ`, and assume that
-`W β < W β₀` for every `β ∈ B_δ` other than `β₀`. Let `est xs ys ∈ B_δ` maximize
-`β ↦ (θb β).criterion xs ys` over `B_δ`, for all sequences `xs`, `ys`. Then almost surely the
-estimates `est` of the two rows of `pathAlignment (e ω) (x ω) (y ω) t` converge to `β₀` as `t` tends
-to infinity.
-
-Source: A. Arribas-Gil and C. Matias, arXiv:1107.2798 (2011), Section 3, Corollary, part i). The
-compactness of `B_δ` is a hypothesis here. -/
-public theorem_wanted tendsto_estimator [Fintype α] {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] {θ₀ : Param α} (h₀ : InThetaZero θ₀)
-    {e : Ω → ℕ → PairState} {x y : Ω → ℕ → α} (hlaw : IsPathLaw θ₀ P e x y)
-    {B : Type*} [TopologicalSpace B] (θb : B → Param α) (hθb : ContinuousParam θb)
-    (hΘ : ∀ β, (θb β).IsStochastic ∧ (θb β).Identifiable) {δ : ℝ} (hδ : 0 < δ)
-    (hcomp : IsCompact {β | (θb β).Ge δ}) {β₀ : B} (hβ₀ : θb β₀ = θ₀) (hβ₀δ : (θb β₀).Ge δ)
-    (W : B → ℝ)
-    (hW : ∀ β, (θb β).Ge δ →
-      Tendsto (fun t : ℕ => (∫ ω, (θb β).pathCriterion (e ω) (x ω) (y ω) t ∂P) / t) atTop
-        (𝓝 (W β)))
-    (huniq : ∀ β, (θb β).Ge δ → β ≠ β₀ → W β < W β₀) (est : List α → List α → B)
-    (hest : ∀ xs ys, (θb (est xs ys)).Ge δ ∧
-      ∀ β, (θb β).Ge δ → (θb β).criterion xs ys ≤ (θb (est xs ys)).criterion xs ys) :
-    ∀ᵐ ω ∂P, Tendsto (fun t : ℕ => est ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.fst)
-      ((pathAlignment (e ω) (x ω) (y ω) t).filterMap Prod.snd)) atTop (𝓝 β₀)
 
 /-- **Concentration of the posterior** (Arribas-Gil and Matias 2011, Corollary, part ii). Let `α` be
 finite, `P` a probability measure, `θ₀ ∈ Θ₀` (`InThetaZero`), and let `e`, `x`, `y` have the law of

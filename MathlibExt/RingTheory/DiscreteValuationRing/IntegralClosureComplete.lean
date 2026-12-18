@@ -165,21 +165,8 @@ theorem isDiscreteValuationRing_of_isAdicComplete
     [IsScalarTower A B L] [IsIntegralClosure B A L]
     [IsAdicComplete (IsLocalRing.maximalIdeal A) A] : IsDiscreteValuationRing B := by
   let _ : Algebra.IsIntegral A B := isIntegral_algebra A L
-  have hinj : Function.Injective (algebraMap A B) := by
-    intro x y hxy
-    apply FaithfulSMul.algebraMap_injective A K
-    apply FaithfulSMul.algebraMap_injective K L
-    calc
-      algebraMap K L (algebraMap A K x) = algebraMap A L x :=
-        (IsScalarTower.algebraMap_apply A K L x).symm
-      _ = algebraMap B L (algebraMap A B x) :=
-        IsScalarTower.algebraMap_apply A B L x
-      _ = algebraMap B L (algebraMap A B y) := congrArg (algebraMap B L) hxy
-      _ = algebraMap A L y := (IsScalarTower.algebraMap_apply A B L y).symm
-      _ = algebraMap K L (algebraMap A K y) :=
-        IsScalarTower.algebraMap_apply A K L y
   let _ : FaithfulSMul A B :=
-    (faithfulSMul_iff_algebraMap_injective A B).mpr hinj
+    FaithfulSMul.of_field_isFractionRing A B K L
   let _ : IsLocalRing B :=
     IsIntegralClosure.isLocalRing_of_isAdicComplete A K L B
   have hDedekind : IsDedekindDomain B := isDedekindDomain A K L B
@@ -227,21 +214,8 @@ theorem existsUnique_primesOver_maximalIdeal_of_isAdicComplete
     [IsAdicComplete (IsLocalRing.maximalIdeal A) A] :
     ∃! Q : Ideal B, Q ∈ (IsLocalRing.maximalIdeal A).primesOver B := by
   let _ : Algebra.IsIntegral A B := isIntegral_algebra A L
-  have hinj : Function.Injective (algebraMap A B) := by
-    intro x y hxy
-    apply FaithfulSMul.algebraMap_injective A K
-    apply FaithfulSMul.algebraMap_injective K L
-    calc
-      algebraMap K L (algebraMap A K x) = algebraMap A L x :=
-        (IsScalarTower.algebraMap_apply A K L x).symm
-      _ = algebraMap B L (algebraMap A B x) :=
-        IsScalarTower.algebraMap_apply A B L x
-      _ = algebraMap B L (algebraMap A B y) := congrArg (algebraMap B L) hxy
-      _ = algebraMap A L y := (IsScalarTower.algebraMap_apply A B L y).symm
-      _ = algebraMap K L (algebraMap A K y) :=
-        IsScalarTower.algebraMap_apply A K L y
   let _ : FaithfulSMul A B :=
-    (faithfulSMul_iff_algebraMap_injective A B).mpr hinj
+    FaithfulSMul.of_field_isFractionRing A B K L
   let _ : IsLocalRing B :=
     IsIntegralClosure.isLocalRing_of_isAdicComplete A K L B
   let _ : IsLocalHom (algebraMap A B) := Algebra.IsIntegral.isLocalHom A B
@@ -332,20 +306,8 @@ theorem integer_isIntegralClosure_of_isAdicComplete
   let F : ↥(integralClosure A L) →ₐ[A] ↥v.integer := { f with commutes' := hAO }
   let _ : Algebra.IsIntegral A ↥(integralClosure A L) :=
     IsIntegralClosure.isIntegral_algebra A L
-  have hinjAC : Function.Injective (algebraMap A ↥(integralClosure A L)) := by
-    intro x y hxy
-    have hL : algebraMap A L x = algebraMap A L y := by
-      have h1 := congrArg (algebraMap ↥(integralClosure A L) L) hxy
-      exact (IsScalarTower.algebraMap_apply A ↥(integralClosure A L) L x).trans
-        (h1.trans (IsScalarTower.algebraMap_apply A ↥(integralClosure A L) L y).symm)
-    have hKL : algebraMap K L (algebraMap A K x) =
-        algebraMap K L (algebraMap A K y) := by
-      exact (IsScalarTower.algebraMap_apply A K L x).symm.trans
-        (hL.trans (IsScalarTower.algebraMap_apply A K L y))
-    have hK := FaithfulSMul.algebraMap_injective K L hKL
-    exact FaithfulSMul.algebraMap_injective A K hK
   let _ : FaithfulSMul A ↥(integralClosure A L) :=
-    (faithfulSMul_iff_algebraMap_injective ..).mpr hinjAC
+    FaithfulSMul.of_field_isFractionRing A ↥(integralClosure A L) K L
   let _ : IsLocalHom (algebraMap A ↥(integralClosure A L)) :=
     Algebra.IsIntegral.isLocalHom A _
   let Q : Ideal ↥(integralClosure A L) :=

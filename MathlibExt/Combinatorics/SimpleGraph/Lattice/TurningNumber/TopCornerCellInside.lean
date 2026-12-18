@@ -42,17 +42,21 @@ theorem lexmax_corner_cell_inside
     (fun k => toLex (pos d k)) ⟨(0 : Fin n), Finset.mem_univ _⟩
   have hsucc := pos_succ d hclosed M
   have hpred := pos_pred d hclosed M
+  -- No vertex sits one step east or one step north of the lex-largest vertex `M`.
+  have hnot_east_north : ∀ j : Fin n,
+      pos d j = pos d M + (1, 0) ∨ pos d j = pos d M + (0, 1) → False := by
+    intro j hj
+    refine absurd (hmax j (Finset.mem_univ _)) (not_le.2 ?_)
+    rcases hj with hj | hj <;> rw [hj] <;> apply Prod.Lex.lt_iff.2
+    · left; simp
+    · right; simp
   have hout : d M = 2 ∨ d M = 3 := by
     have hcases := stepOf_coords (d M)
     by_contra hcon
     rw [not_or] at hcon
     rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · have : toLex (pos d M) < toLex (pos d (M + 1)) := by
-        rw [hsucc, hs]; apply Prod.Lex.lt_iff.2; left; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
-    · have : toLex (pos d M) < toLex (pos d (M + 1)) := by
-        rw [hsucc, hs]; apply Prod.Lex.lt_iff.2; right; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
+    · exact hnot_east_north (M + 1) (Or.inl (by rw [hsucc, hs]))
+    · exact hnot_east_north (M + 1) (Or.inr (by rw [hsucc, hs]))
     · exact hcon.1 he
     · exact hcon.2 he
   have hin : d (M - 1) = 0 ∨ d (M - 1) = 1 := by
@@ -62,14 +66,8 @@ theorem lexmax_corner_cell_inside
     rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
     · exact hcon.1 he
     · exact hcon.2 he
-    · have hlt : toLex (pos d M) < toLex (pos d (M - 1)) := by
-        have : pos d (M - 1) = pos d M + (1, 0) := by rw [hpred, hs]; ext <;> simp
-        rw [this]; apply Prod.Lex.lt_iff.2; left; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 hlt)
-    · have hlt : toLex (pos d M) < toLex (pos d (M - 1)) := by
-        have : pos d (M - 1) = pos d M + (0, 1) := by rw [hpred, hs]; ext <;> simp
-        rw [this]; apply Prod.Lex.lt_iff.2; right; simp
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 hlt)
+    · exact hnot_east_north (M - 1) (Or.inl (by rw [hpred, hs]; ext <;> simp))
+    · exact hnot_east_north (M - 1) (Or.inr (by rw [hpred, hs]; ext <;> simp))
   have hrf := hreflexfree (M - 1)
   rw [sub_add_cancel] at hrf
   have hcorner : d (M - 1) = 1 ∧ d M = 2 := by
@@ -85,6 +83,13 @@ theorem lexmax_corner_cell_inside
   refine ⟨M, hInc, hW, ?_⟩
   have hMx : (pos d (M + 1)).1 = (pos d M).1 - 1 := by
     rw [fst_step d hclosed M, hW]; simp [stepOf]; omega
+  -- Since `pos d` is injective and `M` is lexicographically maximal, any vertex in the column
+  -- of `M` at least as high as `M` has index `M`.
+  have hcol_eq : ∀ j : Fin n,
+      (pos d j).1 = (pos d M).1 → (pos d M).2 ≤ (pos d j).2 → j = M := by
+    intro j hjx hjy
+    have hyle := (Prod.Lex.toLex_le_toLex'.mp (hmax j (Finset.mem_univ _))).2 hjx
+    exact hsimple (Prod.ext hjx (le_antisymm hyle hjy))
   have hset : (Finset.univ.filter
       (fun k : Fin n => isHorizEdge (d k) ∧
         min ((pos d k).1) ((pos d (k + 1)).1) = (pos d M).1 - 1 ∧
@@ -102,37 +107,13 @@ theorem lexmax_corner_cell_inside
           rw [fst_step d hclosed k, hE]; simp [stepOf]
         have hkx0 : (pos d k).1 = (pos d M).1 - 1 := by omega
         have hkx1 : (pos d (k + 1)).1 = (pos d M).1 := by omega
-        have hle := hmax (k + 1) (Finset.mem_univ _)
-        rw [Prod.Lex.le_iff] at hle
-        simp only [ofLex_toLex] at hle
-        have hyle : (pos d (k + 1)).2 ≤ (pos d M).2 := by
-          rcases hle with h | h
-          · exfalso; rw [hkx1] at h; exact absurd h (lt_irrefl _)
-          · exact h.2
-        have hyeq : (pos d k).2 = (pos d M).2 := by omega
-        have hpeq : pos d (k + 1) = pos d M := by
-          apply Prod.ext
-          · rw [hkx1]
-          · rw [hky, hyeq]
-        have hkM : k = M - 1 := eq_sub_of_add_eq (hsimple hpeq)
+        have hkM : k = M - 1 := eq_sub_of_add_eq (hcol_eq (k + 1) hkx1 (by omega))
         rw [hkM] at hE; rw [hInc] at hE
         exact absurd hE (by decide)
       · have hkx : (pos d (k + 1)).1 = (pos d k).1 - 1 := by
           rw [fst_step d hclosed k, hW']; simp [stepOf]; omega
         have hkx0 : (pos d k).1 = (pos d M).1 := by omega
-        have hle := hmax k (Finset.mem_univ _)
-        rw [Prod.Lex.le_iff] at hle
-        simp only [ofLex_toLex] at hle
-        have hyle : (pos d k).2 ≤ (pos d M).2 := by
-          rcases hle with h | h
-          · exfalso; rw [hkx0] at h; exact absurd h (lt_irrefl _)
-          · exact h.2
-        have hyeq : (pos d k).2 = (pos d M).2 := by omega
-        have hpeq : pos d k = pos d M := by
-          apply Prod.ext
-          · rw [hkx0]
-          · rw [hyeq]
-        exact hsimple hpeq
+        exact hcol_eq k hkx0 (by omega)
   unfold rayParity upCross
   rw [hset]
   simp
