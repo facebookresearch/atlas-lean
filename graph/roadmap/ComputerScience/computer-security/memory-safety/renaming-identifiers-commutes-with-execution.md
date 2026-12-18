@@ -7,6 +7,7 @@ $[\![c]\!](\pi \cdot s) = \pi' \cdot \pi \cdot s'$ if $[\![c]\!](s) = s'$. Progr
 ## Depends on
 
 - [Syntax and semantics of the memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md)
+- [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
 
 ## Sources
 
