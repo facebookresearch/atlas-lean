@@ -40,7 +40,7 @@ open CategoryTheory.Limits.PowerQuotient
 namespace MathlibExtTest.SequentialRoosPowerTwo
 
 abbrev A : ℕᵒᵖ ⥤ ModuleCat.{0} ℤ := tower 2
-local notation "P" => sequentialProduct (C := ModuleCat.{0} ℤ) A
+local notation "P" => sequentialProduct A
 local notation "π" m => Pi.π (fun k : ℕ => A.obj (op k)) m
 
 /-- This class is in the actual chosen categorical product, before taking any quotient. -/
@@ -67,7 +67,8 @@ theorem primitive_transition (m : ℕ) :
   rw [primitive_coordinate]
   change (reduction 2 m (m + 1) (Nat.le_succ m)).hom
       (-((m + 1 : ℕ) : ℤ) : ZMod (2 ^ (m + 2))) = _
-  exact reduction_intCast 2 m (m + 1) (Nat.le_succ m) (-((m + 1 : ℕ) : ℤ))
+  simpa only [Int.cast_neg] using
+    reduction_intCast 2 m (m + 1) (Nat.le_succ m) (-((m + 1 : ℕ) : ℤ))
 
 /-- Native original difference coordinates determine the positive unit reader. -/
 theorem difference_primitive : (sequentialDifference A).hom primitive = unit := by
@@ -109,16 +110,18 @@ theorem twiceUnit_coordinate (m : ℕ) :
   rw [moduleRoos_productMap_coordinate, unit_coordinate, scalar_apply]
 
 theorem twiceUnit_zero_coordinate : (π 0).hom twiceUnit = (0 : ZMod 2) := by
-  rw [twiceUnit_coordinate] <;> norm_num [zsmul_eq_mul]
+  rw [twiceUnit_coordinate] <;> decide
 
 theorem twiceUnit_one_coordinate : (π 1).hom twiceUnit = (2 : ZMod 4) := by
-  rw [twiceUnit_coordinate] <;> norm_num [zsmul_eq_mul]
+  rw [twiceUnit_coordinate] <;> decide
 
 /-- Its actual second coordinate proves that scalar two does not kill the full product unit. -/
 theorem twiceUnit_nonzero : twiceUnit ≠ 0 := by
   intro h
   have h₁ := congrArg (fun x : P => (π 1).hom x) h
-  norm_num [twiceUnit_coordinate, zsmul_eq_mul] at h₁
+  rw [twiceUnit_coordinate, map_zero] at h₁
+  change (2 : ℤ) • (1 : ZMod 4) = 0 at h₁
+  exact (by decide : (2 : ℤ) • (1 : ZMod 4) ≠ 0) h₁
 
 /-- The original scalar-two full-product map is nonzero. -/
 theorem scalar_two_product_nonzero : sequentialProductMap (scalar 2 2) ≠ 0 := by
@@ -139,7 +142,7 @@ theorem scalar_two_ne_id : scalar 2 2 ≠ 𝟙 A := by
   intro h
   have h₀ := congrArg (fun f : A ⟶ A => (f.app (op 0)).hom (1 : ZMod 2)) h
   change (2 : ℤ) • (1 : ZMod 2) = (1 : ZMod 2) at h₀
-  norm_num [zsmul_eq_mul] at h₀
+  exact (by decide : (2 : ℤ) • (1 : ZMod 2) ≠ (1 : ZMod 2)) h₀
 
 /-- Scalar two fails injectivity on the actual original first module. -/
 theorem scalar_two_first_not_isIso : ¬ IsIso ((scalar 2 2).app (op 0)) := by
@@ -149,7 +152,7 @@ theorem scalar_two_first_not_isIso : ¬ IsIso ((scalar 2 2).app (op 0)) := by
   have h₀ : ((scalar 2 2).app (op 0)).hom (1 : ZMod 2) =
       ((scalar 2 2).app (op 0)).hom (0 : ZMod 2) := by
     change (2 : ℤ) • (1 : ZMod 2) = (2 : ℤ) • (0 : ZMod 2)
-    norm_num [zsmul_eq_mul]
+    decide
   have h₁ : (1 : ZMod 2) = 0 := hi h₀
   norm_num at h₁
 
@@ -171,7 +174,7 @@ theorem first_reduction_no_linear_section :
   let x : ZMod 4 := s.hom (1 : ZMod 2)
   have hx : (2 : ℤ) • x = 0 := by
     change (2 : ℤ) • s.hom (1 : ZMod 2) = 0
-    have hz : (2 : ℤ) • (1 : ZMod 2) = 0 := by norm_num [zsmul_eq_mul]
+    have hz : (2 : ℤ) • (1 : ZMod 2) = 0 := by decide
     simpa only [s.hom.map_smul, map_zero] using congrArg s.hom hz
   have hr : (reduction 2 0 1 (Nat.zero_le 1)).hom x = (1 : ZMod 2) := by
     have h := congrArg (fun f : moduleObj 2 0 ⟶ moduleObj 2 0 => f.hom (1 : ZMod 2)) hs
@@ -180,7 +183,13 @@ theorem first_reduction_no_linear_section :
   have impossible : ∀ y : ZMod 4, (2 : ℤ) • y = 0 →
       (reduction 2 0 1 (Nat.zero_le 1)).hom y ≠ (1 : ZMod 2) := by
     intro y hy
-    fin_cases y <;> norm_num [reduction, zsmul_eq_mul] at hy ⊢
+    fin_cases y
+    · simpa only [map_zero] using (by decide : (0 : ZMod 2) ≠ 1)
+    · exact False.elim ((by decide : (2 : ℤ) • (1 : ZMod 4) ≠ 0) hy)
+    · rw [show (reduction 2 0 1 (Nat.zero_le 1)).hom (2 : ZMod 4) = (2 : ZMod 2) from
+        reduction_intCast 2 0 1 (Nat.zero_le 1) (2 : ℤ)]
+      exact (by decide : (2 : ZMod 2) ≠ 1)
+    · exact False.elim ((by decide : (2 : ℤ) • (3 : ZMod 4) ≠ 0) hy)
   exact impossible x hx hr
 
 /-- The original finite module is nonflat as an integral module. -/
@@ -198,7 +207,8 @@ theorem first_module_not_flat : ¬ Module.Flat ℤ (ZMod 2) := by
         omega }
   have hi := Module.Flat.isSMulRegular_of_isRegular (M := ZMod 2) h₂
   change Function.Injective (fun x : ZMod 2 => (2 : ℤ) • x) at hi
-  have h₁ : (1 : ZMod 2) = 0 := hi (by norm_num [zsmul_eq_mul])
+  have h₁ : (1 : ZMod 2) = 0 := hi
+    (by decide : (2 : ℤ) • (1 : ZMod 2) = (2 : ℤ) • (0 : ZMod 2))
   norm_num at h₁
 
 end MathlibExtTest.SequentialRoosPowerTwo
@@ -218,12 +228,12 @@ def step : ∀ n : ℕ, moduleObj 2 (n + 1) ⟶ moduleObj 2 n
 def badHead : ℕᵒᵖ ⥤ ModuleCat ℤ := Functor.ofOpSequence step
 
 abbrev B : ℕᵒᵖ ⥤ ModuleCat.{0} ℤ := badHead
-local notation "P" => sequentialProduct (C := ModuleCat.{0} ℤ) B
+local notation "P" => sequentialProduct B
 local notation "π" m => Pi.π (fun k : ℕ => B.obj (op k)) m
 
 theorem badHead_map_succ (n : ℕ) :
     B.map (homOfLE (Nat.le_succ n)).op = step n := by
-  simpa only [badHead] using Functor.ofOpSequence_map_homOfLE_succ step n
+  simpa only [B, badHead] using Functor.ofOpSequence_map_homOfLE_succ step n
 
 /-- The actual initial transition is zero onto a nonzero original module. -/
 theorem first_transition_not_epi : ¬ Epi (B.map (homOfLE (Nat.le_succ 0)).op) := by
@@ -333,13 +343,13 @@ local instance tensor_additive : H.Additive where
       ((ModuleCat.extendScalars scalarRingHom).map g).hom
         ((1 : ZMod 2) ⊗ₜ[ℤ, scalarRingHom] m)
     simp only [ModuleCat.ExtendScalars.map_tmul, ModuleCat.hom_add,
-      LinearMap.add_apply, TensorProduct.tmul_add]
+      LinearMap.add_apply, TensorProduct.tmul_add] <;> rfl
 
 local instance tensor_preservesColimits : PreservesColimits H :=
   (ModuleCat.extendRestrictScalarsAdj scalarRingHom).leftAdjoint_preservesColimits
 
 abbrev A : ℕᵒᵖ ⥤ ModuleCat.{0} ℤ := tower 2
-local notation "P" => sequentialProduct (C := ModuleCat.{0} ℤ) A
+local notation "P" => sequentialProduct A
 
 /-- This actual scalar-extension comparison uses right exactness and original transition epis. -/
 theorem power_comparison_isIso : IsIso (SequentialRoos.cokernelComparison H A) :=

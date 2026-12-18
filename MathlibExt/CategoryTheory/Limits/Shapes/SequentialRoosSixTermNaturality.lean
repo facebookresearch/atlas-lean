@@ -127,6 +127,7 @@ theorem sequentialRoosCokernelLeftMap (μ : S ⟶ T) (hS : S.ShortExact) (hT : T
   apply (cancel_epi (cokernel.π (sequentialProductDifferenceMap S)).τ₁).1
   erw [← Category.assoc, hc, Category.assoc, sequentialRoosCokernelLeftIso_π,
     ← Category.assoc, sequentialRoosCokernelLeftIso_π, sequentialLimOneπ_comp_map]
+  rfl
 
 /-- Arbitrary coefficients preserve the original native connecting map and actual endpoints. -/
 @[reassoc]

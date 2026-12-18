@@ -77,7 +77,11 @@ def sequentialLimitShortComplexFunctor : (ℕᵒᵖ ⥤ C) ⥤ ShortComplex C wh
   obj := sequentialLimitShortComplex
   map {A B} α := sequentialLimitShortComplexMap (C := C) α
   map_id := sequentialLimitShortComplexMap_id
-  map_comp f g := sequentialLimitShortComplexMap_comp (C := C) f g
+  map_comp := by
+    intro A B E f g
+    change sequentialLimitShortComplexMap (C := C) (f ≫ g) =
+      sequentialLimitShortComplexMap (C := C) f ≫ sequentialLimitShortComplexMap (C := C) g
+    exact sequentialLimitShortComplexMap_comp (C := C) f g
 
 namespace SequentialRoos
 
