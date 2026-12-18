@@ -185,10 +185,9 @@ private theorem grundy_ne_of_mem (G : ImpartialGame) {p q : G.Pos}
 
 private theorem nim_grundy_aux (n : ℕ) (v : ℕ) (k : Fin (n + 1)) (hk : k.val ≤ v) :
     grundy (nimHeap n) k = k.val := by
-  induction v generalizing k with
-  | zero =>
-    have hk0 : k.val = 0 := by omega
-    have him : ((nimHeap n).moves k).attach.image
+  induction v using Nat.strong_induction_on generalizing k with
+  | _ v ih =>
+    have himage_eq_range : ((nimHeap n).moves k).attach.image
         (fun x : { q // q ∈ (nimHeap n).moves k } => grundy (nimHeap n) x.val) =
         Finset.range k.val := by
       ext w
@@ -200,32 +199,10 @@ private theorem nim_grundy_aux (n : ℕ) (v : ℕ) (k : Fin (n + 1)) (hk : k.val
             Finset.univ.filter (fun j : Fin (n + 1) => j.val < k.val) :=
           x.property
         have hmem := (Finset.mem_filter.mp hmemFin).2
-        rw [hk0] at hmem
-        exact absurd hmem (Nat.not_lt_zero _)
-      · intro hw
-        rw [hk0] at hw
-        exact absurd hw (Nat.not_lt_zero _)
-    have hge := grundy_eq (nimHeap n) k
-    rw [hge, him, mex_range]
-  | succ v ih =>
-    have him : ((nimHeap n).moves k).attach.image
-        (fun x : { q // q ∈ (nimHeap n).moves k } => grundy (nimHeap n) x.val) =
-        Finset.range k.val := by
-      ext w
-      simp only [Finset.mem_image, Finset.mem_attach, true_and,
-        Finset.mem_range]
-      constructor
-      · rintro ⟨x, hx⟩
-        have hmemFin : (x.val : Fin (n + 1)) ∈
-            Finset.univ.filter (fun j : Fin (n + 1) => j.val < k.val) :=
-          x.property
-        have hmem := (Finset.mem_filter.mp hmemFin).2
-        have hlt : (x.val : Fin (n + 1)).val < v + 1 :=
+        have hlt : (x.val : Fin (n + 1)).val < v :=
           Nat.lt_of_lt_of_le hmem hk
-        have hle : (x.val : Fin (n + 1)).val ≤ v :=
-          Nat.le_of_lt_succ hlt
         have hgx : grundy (nimHeap n) (x.val : Fin (n + 1)) = (x.val : Fin (n + 1)).val :=
-          ih (x.val : Fin (n + 1)) hle
+          ih _ hlt (x.val : Fin (n + 1)) (Nat.le_refl _)
         have hxw : (x.val : Fin (n + 1)).val = w := hgx.symm.trans hx
         rw [← hxw]
         exact hmem
@@ -237,13 +214,13 @@ private theorem nim_grundy_aux (n : ℕ) (v : ℕ) (k : Fin (n + 1)) (hk : k.val
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw⟩
         have hjmem : j ∈ (nimHeap n).moves k := hmemFin
         refine ⟨⟨j, hjmem⟩, ?_⟩
-        have hle : (j : Fin (n + 1)).val ≤ v := Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hw hk)
-        have hgj : grundy (nimHeap n) j = (j : Fin (n + 1)).val := ih j hle
+        have hgj : grundy (nimHeap n) j = (j : Fin (n + 1)).val :=
+          ih _ (Nat.lt_of_lt_of_le hw hk) j (Nat.le_refl _)
         have hjw : (j : Fin (n + 1)).val = w := rfl
         rw [hjw] at hgj
         exact hgj
     have hge := grundy_eq (nimHeap n) k
-    rw [hge, him, mex_range]
+    rw [hge, himage_eq_range, mex_range]
 
 private theorem nim_grundy (n : ℕ) (k : Fin (n + 1)) :
     grundy (nimHeap n) k = k.val :=
@@ -312,67 +289,15 @@ private theorem isP_sum_iff_aux (G H : ImpartialGame) (t : ℕ) (a : G.Pos) (b :
     (hle : G.rank a + H.rank b ≤ t) :
     IsP (gameSum G H) ((a, b) : (gameSum G H).Pos) ↔
       (grundy G a ^^^ grundy H b = 0) := by
-  induction t generalizing a b with
-  | zero =>
-    have ha0 : G.rank a = 0 :=
-      Nat.le_zero.mp (Nat.le_trans (Nat.le_add_right _ _) hle)
-    have hb0 : H.rank b = 0 :=
-      Nat.le_zero.mp (Nat.le_trans (Nat.le_add_left _ _) hle)
-    have hemptyA : G.moves a = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro x hx
-      have hlt := G.rank_lt a x hx
-      rw [ha0] at hlt
-      exact absurd hlt (Nat.not_lt_zero _)
-    have hemptyB : H.moves b = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro x hx
-      have hlt := H.rank_lt b x hx
-      rw [hb0] at hlt
-      exact absurd hlt (Nat.not_lt_zero _)
-    have hsum_empty : (gameSum G H).moves ((a, b) : (gameSum G H).Pos) = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
+  induction t using Nat.strong_induction_on generalizing a b with
+  | _ t ih =>
+    have option_isP_iff_xor_eq_zero : ∀ (q : (gameSum G H).Pos)
+        (_ : q ∈ (gameSum G H).moves ((a, b) : (gameSum G H).Pos)),
+        IsP (gameSum G H) q ↔ grundy G q.1 ^^^ grundy H q.2 = 0 := by
       intro q hq
-      have hc := (mem_gameSum_moves_iff G H a b q).mp hq
-      cases hc with
-      | inl hl =>
-        obtain ⟨a', ha', -⟩ := hl
-        rw [hemptyA] at ha'
-        exact Finset.notMem_empty _ ha'
-      | inr hr =>
-        obtain ⟨b', hb', -⟩ := hr
-        rw [hemptyB] at hb'
-        exact Finset.notMem_empty _ hb'
-    have hga : grundy G a = 0 := by
-      have hge := grundy_eq G a
-      rw [hemptyA] at hge
-      have him : ((∅ : Finset G.Pos).attach.image
-          (fun x : { q // q ∈ (∅ : Finset G.Pos) } => grundy G x.val)) = ∅ := by
-        rw [Finset.eq_empty_iff_forall_notMem]
-        intro y hy
-        obtain ⟨x, _, -⟩ := Finset.mem_image.mp hy
-        exact Finset.notMem_empty _ x.property
-      rw [him, mex_empty] at hge
-      exact hge
-    have hgb : grundy H b = 0 := by
-      have hge := grundy_eq H b
-      rw [hemptyB] at hge
-      have him : ((∅ : Finset H.Pos).attach.image
-          (fun x : { q // q ∈ (∅ : Finset H.Pos) } => grundy H x.val)) = ∅ := by
-        rw [Finset.eq_empty_iff_forall_notMem]
-        intro y hy
-        obtain ⟨x, _, -⟩ := Finset.mem_image.mp hy
-        exact Finset.notMem_empty _ x.property
-      rw [him, mex_empty] at hge
-      exact hge
-    have hl : IsP (gameSum G H) ((a, b) : (gameSum G H).Pos) := by
-      rw [IsP_sum_unfold, hsum_empty]
-      intro q hq
-      exact absurd hq (Finset.notMem_empty q)
-    have hr : grundy G a ^^^ grundy H b = 0 := by
-      rw [hga, hgb, Nat.xor_self]
-    exact iff_of_true hl hr
-  | succ t ih =>
+      have hlt : G.rank q.1 + H.rank q.2 < t :=
+        Nat.lt_of_lt_of_le ((gameSum G H).rank_lt (a, b) q hq) hle
+      exact ih _ hlt q.1 q.2 (Nat.le_refl _)
     rw [IsP_sum_unfold]
     constructor
     · intro hall
@@ -386,14 +311,10 @@ private theorem isP_sum_iff_aux (G H : ImpartialGame) (t : ℕ) (a : G.Pos) (b :
       | inl hlt =>
         obtain ⟨b', hb', hgb⟩ := exists_move_with_grundy H b hlt
         have hq := sum_mem_right G H a b b' hb'
-        have hlt2 : G.rank a + H.rank b' < G.rank a + H.rank b :=
-          Nat.add_lt_add_left (H.rank_lt b b' hb') _
-        have hle' : G.rank a + H.rank b' ≤ t :=
-          Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hlt2 hle)
-        have hi := ih a b' hle'
         have hxor0 : grundy G a ^^^ grundy H b' = 0 := by
           rw [hgb, Nat.xor_self]
-        have hP : IsP (gameSum G H) ((a, b') : (gameSum G H).Pos) := hi.mpr hxor0
+        have hP : IsP (gameSum G H) ((a, b') : (gameSum G H).Pos) :=
+          (option_isP_iff_xor_eq_zero _ hq).mpr hxor0
         exact hall _ hq hP
       | inr hrest =>
         cases hrest with
@@ -401,40 +322,27 @@ private theorem isP_sum_iff_aux (G H : ImpartialGame) (t : ℕ) (a : G.Pos) (b :
         | inr hgt =>
           obtain ⟨a', ha', hga⟩ := exists_move_with_grundy G a hgt
           have hq := sum_mem_left G H a b a' ha'
-          have hlt2 : G.rank a' + H.rank b < G.rank a + H.rank b :=
-            Nat.add_lt_add_right (G.rank_lt a a' ha') _
-          have hle' : G.rank a' + H.rank b ≤ t :=
-            Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hlt2 hle)
-          have hi := ih a' b hle'
           have hxor0 : grundy G a' ^^^ grundy H b = 0 := by
             rw [hga, Nat.xor_self]
-          have hP : IsP (gameSum G H) ((a', b) : (gameSum G H).Pos) := hi.mpr hxor0
+          have hP : IsP (gameSum G H) ((a', b) : (gameSum G H).Pos) :=
+            (option_isP_iff_xor_eq_zero _ hq).mpr hxor0
           exact hall _ hq hP
     · intro hxor q hq hP
+      have hq0 := (option_isP_iff_xor_eq_zero q hq).mp hP
       have hc := (mem_gameSum_moves_iff G H a b q).mp hq
       cases hc with
       | inl hl =>
         obtain ⟨a', ha', heq⟩ := hl
-        have hlt2 : G.rank a' + H.rank b < G.rank a + H.rank b :=
-          Nat.add_lt_add_right (G.rank_lt a a' ha') _
-        have hle2 : G.rank a' + H.rank b ≤ t :=
-          Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hlt2 hle)
-        have hi := ih a' b hle2
-        rw [heq] at hP
-        have ha0 : grundy G a' ^^^ grundy H b = 0 := hi.mp hP
+        rw [heq] at hq0
+        have ha0 : grundy G a' ^^^ grundy H b = 0 := hq0
         have hea : grundy G a' = grundy H b := Nat.xor_eq_zero_iff.mp ha0
         have hxx : grundy G a = grundy H b := Nat.xor_eq_zero_iff.mp hxor
         have hne : grundy G a' ≠ grundy G a := grundy_ne_of_mem G ha'
         exact hne (hea.trans hxx.symm)
       | inr hr =>
         obtain ⟨b', hb', heq⟩ := hr
-        have hlt2 : G.rank a + H.rank b' < G.rank a + H.rank b :=
-          Nat.add_lt_add_left (H.rank_lt b b' hb') _
-        have hle2 : G.rank a + H.rank b' ≤ t :=
-          Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hlt2 hle)
-        have hi := ih a b' hle2
-        rw [heq] at hP
-        have hb0 : grundy G a ^^^ grundy H b' = 0 := hi.mp hP
+        rw [heq] at hq0
+        have hb0 : grundy G a ^^^ grundy H b' = 0 := hq0
         have heb : grundy G a = grundy H b' := Nat.xor_eq_zero_iff.mp hb0
         have hxx : grundy G a = grundy H b := Nat.xor_eq_zero_iff.mp hxor
         have hne : grundy H b' ≠ grundy H b := grundy_ne_of_mem H hb'

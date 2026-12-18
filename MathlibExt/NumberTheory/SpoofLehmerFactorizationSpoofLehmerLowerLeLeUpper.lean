@@ -43,6 +43,22 @@ private theorem completion_values_bounded (t : List ℝ) (r : ℕ) (hr : 2 ≤ r
   · rintro _ ⟨u, hu, rfl⟩
     exact (bounds u hu).2
 
+/-- If `w` is a nondecreasing list of length `r ≥ 2` whose entries are all at least `2`, then
+for every `s` the multiplier `lehmerKappa w` lies between the lower and upper Lehmer bounds at
+the prefix `w.take s`. -/
+private theorem lehmerLower_take_le_kappa_le_upper (w : List ℝ) (r : ℕ)
+    (hw : w.Pairwise (· ≤ ·)) (hr : 2 ≤ r) (hlen : w.length = r) (h2 : ∀ a ∈ w, 2 ≤ a) (s : ℕ) :
+    lehmerLower (w.take s) r ≤ lehmerKappa w ∧ lehmerKappa w ≤ lehmerUpper (w.take s) r := by
+  have hu : w.drop s ∈ lehmerCompletions (w.take s) r :=
+    ⟨by rw [← List.length_append, List.take_append_drop, hlen],
+      by simpa only [List.take_append_drop] using hw, fun a ha => h2 a (List.mem_of_mem_drop ha)⟩
+  have hbounded := completion_values_bounded (w.take s) r hr
+    (fun a ha => h2 a (List.mem_of_mem_take ha))
+  have hmem : lehmerKappa w ∈
+      (fun u => lehmerKappa (w.take s ++ u)) '' lehmerCompletions (w.take s) r :=
+    ⟨w.drop s, hu, by simp only [List.take_append_drop]⟩
+  exact subset_Icc_csInf_csSup hbounded.1 hbounded.2 hmem
+
 private theorem lower_take_lt_kappa (t : List ℝ) (ht : t.Pairwise (· ≤ ·))
     (hr : 2 ≤ t.length) (h2 : ∀ a ∈ t, 2 ≤ a) (s : ℕ) (hs : s < t.length) :
     lehmerLower (t.take s) t.length < lehmerKappa t := by
@@ -77,17 +93,8 @@ private theorem lower_take_lt_kappa (t : List ℝ) (ht : t.Pairwise (· ≤ ·))
       linarith
   have htake : v.take s = t.take s := List.take_set_of_le (by omega)
   have hlen : v.length = t.length := List.length_set
-  have hu : v.drop s ∈ lehmerCompletions (t.take s) t.length := by
-    refine ⟨?_, ?_, fun a ha => h2v a (List.mem_of_mem_drop ha)⟩
-    · rw [List.length_take_of_le hs.le, List.length_drop, hlen]
-      omega
-    · rw [← htake, List.take_append_drop]
-      exact hsorted
-  have hbounded := (completion_values_bounded (t.take s) t.length hr
-    (fun a ha => h2 a (List.mem_of_mem_take ha))).1
-  have hlo : lehmerLower (t.take s) t.length ≤ lehmerKappa v := by
-    simpa only [lehmerLower, ← htake, List.take_append_drop] using
-      (csInf_le hbounded ⟨v.drop s, hu, rfl⟩)
+  have hlo : lehmerLower (t.take s) t.length ≤ lehmerKappa v :=
+    htake ▸ (lehmerLower_take_le_kappa_le_upper v t.length hsorted hr hlen h2v s).1
   have hlt := (lehmerKappa_antitone_bounds t.length hr t rfl h2).2
     (t.length - 1) hi y (by rw [← List.getLast_eq_getElem hne]; dsimp [y]; linarith)
   exact hlo.trans_lt hlt
@@ -155,17 +162,8 @@ public theorem spoofLehmer_lower_le_le_upper (x : List ℕ) (hsorted : x.Pairwis
   have hprefix : (x.take s).map (fun a : ℕ => (a : ℝ)) = t.take s :=
     List.map_take
   rw [hprefix]
-  have hu : t.drop s ∈ lehmerCompletions (t.take s) x.length := by
-    refine ⟨?_, by simpa only [List.take_append_drop] using ht,
-      fun a ha => h2 a (List.mem_of_mem_drop ha)⟩
-    rw [List.length_take_of_le (hs.trans hlen.ge), List.length_drop, hlen]
-    omega
-  have hbounded := completion_values_bounded (t.take s) x.length hr
-    (fun a ha => h2 a (List.mem_of_mem_take ha))
-  have hmem : lehmerKappa t ∈
-      (fun u => lehmerKappa (t.take s ++ u)) '' lehmerCompletions (t.take s) x.length :=
-    ⟨t.drop s, hu, by simp only [List.take_append_drop]⟩
-  refine ⟨hk ▸ csInf_le hbounded.1 hmem, hk ▸ le_csSup hbounded.2 hmem, ?_⟩
+  obtain ⟨hlo, hup⟩ := lehmerLower_take_le_kappa_le_upper t x.length ht hr hlen h2 s
+  refine ⟨hk ▸ hlo, hk ▸ hup, ?_⟩
   constructor
   · intro heq
     by_contra hne

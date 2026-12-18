@@ -187,38 +187,34 @@ private theorem norm_log_difference_le {a : ℂ} (ha : ‖a‖ < 1) :
   have hr1 : r < 1 := ha
   have htr (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : 0 ≤ t * r ∧ t * r < 1 :=
     ⟨mul_nonneg ht.1 hr0, (mul_le_of_le_one_left hr0 ht.2).trans_lt hr1⟩
-  have ha' : ‖-a‖ < 1 := by simpa only [norm_neg] using ha
   have hp := Complex.mem_slitPlane_of_norm_lt_one ha
-  have hm : 1 - a ∈ Complex.slitPlane := by
-    simpa only [sub_eq_add_neg] using Complex.mem_slitPlane_of_norm_lt_one ha'
+  have hm : 1 - a ∈ Complex.slitPlane :=
+    Complex.ball_one_subset_slitPlane (mem_ball_iff_norm'.2 (by simpa only [sub_sub_self] using ha))
   have hPlus : ContinuousOn (fun t : ℝ => (1 + t • a)⁻¹) (Icc 0 1) :=
     Complex.continuousOn_one_add_mul_inv hp
   have hMinus : ContinuousOn (fun t : ℝ => (1 - t • a)⁻¹) (Icc 0 1) := by
     simpa only [sub_eq_add_neg, smul_neg] using
-      Complex.continuousOn_one_add_mul_inv (Complex.mem_slitPlane_of_norm_lt_one ha')
+      Complex.continuousOn_one_add_mul_inv (z := -a) (by rwa [← sub_eq_add_neg])
   have hF : ContinuousOn f (Icc 0 1) := continuousOn_const.mul (hPlus.add hMinus)
   have hpC : ContinuousOn (fun t : ℝ => 1 + t * r) (Icc 0 1) := by fun_prop
   have hmC : ContinuousOn (fun t : ℝ => 1 - t * r) (Icc 0 1) := by fun_prop
-  have hp0 (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : 1 + t * r ≠ 0 :=
-    ne_of_gt (by linarith [(htr t ht).1])
-  have hm0 (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : 1 - t * r ≠ 0 :=
-    ne_of_gt (by linarith [(htr t ht).2])
+  have hp0 (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : 0 < 1 + t * r := by linarith [(htr t ht).1]
+  have hm0 (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : 0 < 1 - t * r := by linarith [(htr t ht).2]
   have hM : ContinuousOn m (Icc 0 1) :=
-    continuousOn_const.mul ((hpC.inv₀ hp0).add (hmC.inv₀ hm0))
+    continuousOn_const.mul
+      ((hpC.inv₀ fun t ht => (hp0 t ht).ne').add (hmC.inv₀ fun t ht => (hm0 t ht).ne'))
   have hFInt : IntervalIntegrable f MeasureTheory.volume 0 1 :=
-    (by rwa [uIcc_of_le zero_le_one] : ContinuousOn f (uIcc 0 1)).intervalIntegrable
+    hF.intervalIntegrable_of_Icc zero_le_one
   have hMInt : IntervalIntegrable m MeasureTheory.volume 0 1 :=
-    (by rwa [uIcc_of_le zero_le_one] : ContinuousOn m (uIcc 0 1)).intervalIntegrable
+    hM.intervalIntegrable_of_Icc zero_le_one
   have hPlusInt : IntervalIntegrable (fun t : ℝ => (1 + t • a)⁻¹) MeasureTheory.volume 0 1 :=
-    (by rwa [uIcc_of_le zero_le_one] : ContinuousOn (fun t : ℝ => (1 + t • a)⁻¹)
-      (uIcc 0 1)).intervalIntegrable
+    hPlus.intervalIntegrable_of_Icc zero_le_one
   have hMinusInt : IntervalIntegrable (fun t : ℝ => (1 - t • a)⁻¹) MeasureTheory.volume 0 1 :=
-    (by rwa [uIcc_of_le zero_le_one] : ContinuousOn (fun t : ℝ => (1 - t • a)⁻¹)
-      (uIcc 0 1)).intervalIntegrable
+    hMinus.intervalIntegrable_of_Icc zero_le_one
   have hL : Complex.log (1 + a) - Complex.log (1 - a) = ∫ t in (0 : ℝ)..1, f t := by
     have hn : Complex.log (1 - a) = (-a) * ∫ t in (0 : ℝ)..1, (1 - t • a)⁻¹ := by
       simpa only [smul_neg, ← sub_eq_add_neg] using
-        Complex.log_eq_integral (z := -a) (Complex.mem_slitPlane_of_norm_lt_one ha')
+        Complex.log_eq_integral (z := -a) (by rwa [← sub_eq_add_neg])
     rw [Complex.log_eq_integral hp, hn]
     rw [show (∫ t in (0 : ℝ)..1, f t) =
         a * ∫ t in (0 : ℝ)..1, (1 + t • a)⁻¹ + (1 - t • a)⁻¹ from
@@ -230,39 +226,26 @@ private theorem norm_log_difference_le {a : ℂ} (ha : ‖a‖ < 1) :
     have hz : ‖z‖ = t * r := by rw [norm_smul, Real.norm_of_nonneg ht.1]
     have hz1 : ‖z‖ < 1 := hz.trans_lt (htr t ht).2
     have hzp : 1 + z ≠ 0 := Complex.slitPlane_ne_zero (Complex.mem_slitPlane_of_norm_lt_one hz1)
-    have hzm : 1 - z ≠ 0 := by
-      have hh : ‖-z‖ < 1 := by simpa only [norm_neg] using hz1
-      rw [sub_eq_add_neg]
-      exact Complex.slitPlane_ne_zero (Complex.mem_slitPlane_of_norm_lt_one hh)
-    have hzsq : (1 : ℂ) - z ^ 2 = (1 + z) * (1 - z) := by ring
-    have hsum : (1 + z)⁻¹ + (1 - z)⁻¹ = 2 / (1 - z ^ 2) := by
-      rw [hzsq]
-      field_simp [hzp, hzm]
-      ring
+    have hzm : 1 - z ≠ 0 := Complex.slitPlane_ne_zero <| Complex.ball_one_subset_slitPlane
+      (mem_ball_iff_norm'.2 (by simpa only [sub_sub_self] using hz1))
     have hd0 : 0 < 1 - (t * r) ^ 2 := by nlinarith [(htr t ht).1, (htr t ht).2]
     have hd : 1 - (t * r) ^ 2 ≤ ‖(1 : ℂ) - z ^ 2‖ := by
       have h := norm_sub_norm_le (1 : ℂ) (z ^ (2 : ℕ))
       rw [norm_one, pow_two z, norm_mul, hz, ← pow_two (t * r)] at h
       simpa only [pow_two] using h
-    have hrp : 0 < 1 + t * r := by linarith [(htr t ht).1]
-    have hrm : 0 < 1 - t * r := by linarith [(htr t ht).2]
-    have hsumR : (1 + t * r)⁻¹ + (1 - t * r)⁻¹ = 2 / (1 - (t * r) ^ 2) := by
-      rw [show 1 - (t * r) ^ 2 = (1 + t * r) * (1 - t * r) by ring]
-      field_simp [hrp.ne', hrm.ne']
-      ring
     change ‖a * ((1 + z)⁻¹ + (1 - z)⁻¹)‖ ≤ r * ((1 + t * r)⁻¹ + (1 - t * r)⁻¹)
-    rw [hsum, hsumR, norm_mul, norm_div, Complex.norm_ofNat]
+    rw [inv_add_inv hzp hzm, inv_add_inv (hp0 t ht).ne' (hm0 t ht).ne']
+    simp only [add_add_sub_cancel, one_add_one_eq_two, ← sq_sub_sq, one_pow]
+    rw [norm_mul, norm_div, Complex.norm_ofNat]
     exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by norm_num) hd0 hd) hr0
   have hEval : (∫ t in (0 : ℝ)..1, m t) = Real.log ((1 + r) / (1 - r)) := by
     let M (t : ℝ) := Real.log (1 + t * r) - Real.log (1 - t * r)
     have hd (t : ℝ) (ht : t ∈ uIcc (0 : ℝ) 1) : HasDerivAt M (m t) t := by
       rw [uIcc_of_le zero_le_one] at ht
-      have h1 : 0 < 1 + t * r := by linarith [(htr t ht).1]
-      have h2 : 0 < 1 - t * r := by linarith [(htr t ht).2]
       have htr' : HasDerivAt (fun s : ℝ => s * r) r t := by
         simpa only [id_eq, one_mul] using (hasDerivAt_id t).mul_const r
-      have hd1 := ((hasDerivAt_const t (1 : ℝ)).add htr').log h1.ne'
-      have hd2 := ((hasDerivAt_const t (1 : ℝ)).sub htr').log h2.ne'
+      have hd1 := ((hasDerivAt_const t (1 : ℝ)).add htr').log (hp0 t ht).ne'
+      have hd2 := ((hasDerivAt_const t (1 : ℝ)).sub htr').log (hm0 t ht).ne'
       have hdsub := hd1.sub hd2
       simp only [Pi.add_apply, Pi.sub_apply, zero_add, zero_sub] at hdsub
       change HasDerivAt M (r / (1 + t * r) - (-r) / (1 - t * r)) t at hdsub

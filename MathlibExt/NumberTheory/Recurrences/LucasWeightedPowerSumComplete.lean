@@ -1701,7 +1701,7 @@ private theorem bernoulli_sub {u : ℝ} (hu1 : u ≤ 1) (m : ℕ) :
 and `(x - 1)^(q * (n - 1) - p * (k - 1)) < 6 * k`. -/
 private theorem param_size_bound (P : LucasSequenceParams)
     (hy : (P.q = -1 ∧ 2 ≤ P.p) ∨ (P.q = 1 ∧ 3 ≤ P.p)) {n k p q : ℕ}
-    (hn : 0 < n) (hp : 0 < p) (_hq : 0 < q) (hk : 3 ≤ k)
+    (hn : 0 < n) (hp : 0 < p) (hk : 3 ≤ k)
     (hsol : ∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P j ^ p = lucasU P n ^ q) :
     P.p ^ 2 < 3 * (p : ℤ) * ((k - 1 : ℕ) : ℤ) ∨
       (p * (k - 1) < q * (n - 1) ∧
@@ -3617,11 +3617,11 @@ private def sizeOk (x k n p q : ℕ) : Bool :=
 
 private theorem sizeOk_eq_true_of_sol (P : LucasSequenceParams)
     (hy : (P.q = -1 ∧ 2 ≤ P.p) ∨ (P.q = 1 ∧ 3 ≤ P.p)) {x n k p q : ℕ}
-    (hx : P.p = x) (hn : 0 < n) (hp : 0 < p) (hq : 0 < q) (hk : 3 ≤ k)
+    (hx : P.p = x) (hn : 0 < n) (hp : 0 < p) (hk : 3 ≤ k)
     (hsol : ∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P j ^ p = lucasU P n ^ q) :
     sizeOk x k n p q = true := by
   have hx2 : 2 ≤ x := by rcases hy with ⟨_, h⟩ | ⟨_, h⟩ <;> omega
-  have hbound := param_size_bound P hy hn hp hq hk hsol
+  have hbound := param_size_bound P hy hn hp hk hsol
   dsimp [sizeOk]
   rw [Bool.or_eq_true]
   rcases hbound with hsmall | ⟨hlt, hpow⟩
@@ -4013,7 +4013,7 @@ private theorem checkPair_ne_true_of_sol (P : LucasSequenceParams) (yNeg : Bool)
   have hy_or : P.q = 1 ∨ P.q = -1 := by
     rcases hy with ⟨h1, _⟩ | ⟨h1, _⟩ <;> [right; left] <;> exact h1
   have hmod2 : mod2Ok x k n = true := mod2Ok_eq_true_of_sol P x k n p q hx_eq hy_or hp hq hsol
-  have hsize : sizeOk x k n p q = true := sizeOk_eq_true_of_sol P hy hx_eq hn hp hq hk hsol
+  have hsize : sizeOk x k n p q = true := sizeOk_eq_true_of_sol P hy hx_eq hn hp hk hsol
   have hcheck0 : checkOne x k n p q yNeg = false :=
     checkOne_eq_false_of_sol P x k n p q yNeg hx_eq hy_eq hsol
   set S := S_val k p yNeg

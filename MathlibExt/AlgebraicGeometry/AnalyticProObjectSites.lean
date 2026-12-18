@@ -85,6 +85,7 @@ def representable : Etale p G ⥤ ProCategory p G :=
     (ObjectProperty.lift (IsIndObject (C := (Etale p G)ᵒᵖ)) yoneda
       (fun U ↦ isIndObject_yoneda U)).op
 
+omit [Fact p.Prime] in
 /-- Identity maps are finite étale on every original affinoid chart. -/
 theorem finiteEtale_identity (X : AnalyticAdicSpace p) :
     IsAnalyticFiniteEtale p (𝟙 X) := by

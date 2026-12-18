@@ -65,4 +65,42 @@ public theorem equilibrium_vacancy_fraction
   rw [h]
   ring
 
+/-- **The dilute equilibrium vacancy fraction is positive.** The prefactor $A$ is positive and the
+Boltzmann factor is an exponential, so $x_v > 0$ for every positive choice of the parameters.
+
+Source: the positivity is derived here, for the model of MIT OpenCourseWare, 3.091SC Introduction
+to Solid State Chemistry (Fall 2010), archived Lecture Notes #6, *The Imperfect Solid State*, p. 4,
+equation (2). -/
+public theorem vacancyFraction_pos
+    (A H_v k_B : ℝ) (T : Temperature)
+    (hT : 0 < T.toReal) (hA : 0 < A) (hH_v : 0 < H_v) (hk_B : 0 < k_B) :
+    0 < vacancyFraction A H_v k_B T hT hA hH_v hk_B := by
+  rw [(equilibrium_vacancy_fraction 1 A H_v k_B T one_pos hT hA hH_v hk_B).1]
+  exact mul_pos hA (Real.exp_pos _)
+
+/-- **The dilute equilibrium mean vacancy count is positive.** The site count $N$ and the vacancy
+fraction are positive, so $n_v > 0$ for every positive choice of the parameters.
+
+Source: the positivity is derived here, for the model of MIT OpenCourseWare, 3.091SC Introduction
+to Solid State Chemistry (Fall 2010), archived Lecture Notes #6, *The Imperfect Solid State*, p. 4,
+equation (2). -/
+public theorem vacancyCount_pos
+    (N A H_v k_B : ℝ) (T : Temperature)
+    (hN : 0 < N) (hT : 0 < T.toReal) (hA : 0 < A) (hH_v : 0 < H_v) (hk_B : 0 < k_B) :
+    0 < vacancyCount N A H_v k_B T hN hT hA hH_v hk_B :=
+  mul_pos hN (vacancyFraction_pos A H_v k_B T hT hA hH_v hk_B)
+
+/-- **The mean vacancy count per site is the vacancy fraction.** Since the site count $N$ is
+positive, the defining relation $n_v = N x_v$ is equivalent to $n_v / N = x_v$.
+
+Source: the equivalent form is derived here, for the model of MIT OpenCourseWare, 3.091SC
+Introduction to Solid State Chemistry (Fall 2010), archived Lecture Notes #6, *The Imperfect Solid
+State*, p. 4, equation (2), whose ratio is taken per total site count. -/
+public theorem vacancyCount_div_eq_vacancyFraction
+    (N A H_v k_B : ℝ) (T : Temperature)
+    (hN : 0 < N) (hT : 0 < T.toReal) (hA : 0 < A) (hH_v : 0 < H_v) (hk_B : 0 < k_B) :
+    vacancyCount N A H_v k_B T hN hT hA hH_v hk_B / N =
+      vacancyFraction A H_v k_B T hT hA hH_v hk_B :=
+  mul_div_cancel_left₀ _ hN.ne'
+
 end Domains.Chemistry.Thermodynamics.VacancyFraction

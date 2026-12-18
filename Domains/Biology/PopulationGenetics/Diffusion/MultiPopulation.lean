@@ -494,12 +494,6 @@ theorem measurable_admix_snoc (i j : Fin P) (f : ℝ) :
     Measurable fun x : Fin P → ℝ => (Fin.snoc x (f * x i + (1 - f) * x j) : Fin (P + 1) → ℝ) :=
   (continuous_id.finSnoc (by fun_prop)).measurable
 
--- Integrals against the admixed measure.
-theorem lintegral_admix (i j : Fin P) (f : ℝ) (μ : Measure (Fin P → ℝ))
-    {g : (Fin (P + 1) → ℝ) → ℝ≥0∞} (hg : Measurable g) :
-    ∫⁻ z, g z ∂admix i j f μ = ∫⁻ x, g (Fin.snoc x (f * x i + (1 - f) * x j)) ∂μ :=
-  lintegral_map hg (measurable_admix_snoc i j f)
-
 /-- **The Dirac-delta form of admixture** (Gutenkunst, Hernandez, Williamson and Bustamante
 2009, Equation 2). Let `ν` be a measure on the frequency vectors of `P` populations, `ρ` a
 measurable density with respect to `ν`, `i` and `j` populations, `f` a real number and `g` a
@@ -511,7 +505,7 @@ theorem lintegral_admix_withDensity (i j : Fin P) (f : ℝ) (ν : Measure (Fin P
     (hg : Measurable g) :
     ∫⁻ z, g z ∂admix i j f (ν.withDensity ρ) =
       ∫⁻ x, ρ x * g (Fin.snoc x (f * x i + (1 - f) * x j)) ∂ν := by
-  rw [lintegral_admix i j f _ hg]
+  rw [admix, lintegral_map hg (measurable_admix_snoc i j f)]
   exact lintegral_withDensity_eq_lintegral_mul ν hρ (hg.comp (measurable_admix_snoc i j f))
 
 /-- **A split is admixture with `f = 1`.** For populations `i` and `j` and a measure `μ` on the

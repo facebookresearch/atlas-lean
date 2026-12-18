@@ -33,8 +33,7 @@ theorem source_id
     (hs : HEq s (fun (A B : C) (j : A ⟶ B) (T : Y) => (F.map j.op).app T))
     (A : C) (T : Y) : s A A (𝟙 A) T = 𝟙 (E A T) := by
   cases e
-  have hs' : s = (fun (A B : C) (j : A ⟶ B) (T : Y) => (F.map j.op).app T) := eq_of_heq hs
-  cases hs'
+  cases hs
   exact congrArg (fun a => a.app T) (F.map_id (op A))
 
 /-- Original contravariant source composition on every literal target endpoint. -/
@@ -46,8 +45,7 @@ theorem source_comp
     {A B M : C} (f : A ⟶ M) (g : M ⟶ B) (T : Y) :
     s A B (f ≫ g) T = s M B g T ≫ s A M f T := by
   cases e
-  have hs' : s = (fun (A B : C) (j : A ⟶ B) (T : Y) => (F.map j.op).app T) := eq_of_heq hs
-  cases hs'
+  cases hs
   exact congrArg (fun a => a.app T) (F.map_comp g.op f.op)
 
 /-- Original target identity on the literal whole object function. -/
@@ -58,8 +56,7 @@ theorem target_id
     (ht : HEq t (fun (A : C) (T U : Y) (p : T ⟶ U) => (F.obj (op A)).map p))
     (A : C) (T : Y) : t A T T (𝟙 T) = 𝟙 (E A T) := by
   cases e
-  have ht' : t = (fun (A : C) (T U : Y) (p : T ⟶ U) => (F.obj (op A)).map p) := eq_of_heq ht
-  cases ht'
+  cases ht
   exact (F.obj (op A)).map_id T
 
 /-- Original covariant target composition on the literal whole object function. -/
@@ -71,8 +68,7 @@ theorem target_comp
     (A : C) {T U Z : Y} (f : T ⟶ U) (g : U ⟶ Z) :
     t A T Z (f ≫ g) = t A T U f ≫ t A U Z g := by
   cases e
-  have ht' : t = (fun (A : C) (T U : Y) (p : T ⟶ U) => (F.obj (op A)).map p) := eq_of_heq ht
-  cases ht'
+  cases ht
   exact (F.obj (op A)).map_comp f g
 
 /-- The whole original source/target map families give their actual naturality square. -/
@@ -86,10 +82,8 @@ theorem source_target
     {A B : C} {T U : Y} (f : A ⟶ B) (g : T ⟶ U) :
     t B T U g ≫ s A B f U = s A B f T ≫ t A T U g := by
   cases e
-  have hs' : s = (fun (A B : C) (j : A ⟶ B) (T : Y) => (F.map j.op).app T) := eq_of_heq hs
-  have ht' : t = (fun (A : C) (T U : Y) (p : T ⟶ U) => (F.obj (op A)).map p) := eq_of_heq ht
-  cases hs'
-  cases ht'
+  cases hs
+  cases ht
   exact (F.map f.op).naturality g
 
 /-- Construct a genuine bifunctor on the same literal object and given-map families. -/
@@ -129,9 +123,7 @@ theorem ofMaps_eq
     (ht : HEq t (fun (A : C) (T U : Y) (p : T ⟶ U) => (F.obj (op A)).map p)) :
     ofMaps F E e s t hs ht = F := by
   cases e
-  have hs' : s = (fun (A B : C) (j : A ⟶ B) (T : Y) => (F.map j.op).app T) := eq_of_heq hs
-  have ht' : t = (fun (A : C) (T U : Y) (p : T ⟶ U) => (F.obj (op A)).map p) := eq_of_heq ht
-  cases hs'
-  cases ht'
+  cases hs
+  cases ht
   rfl
 end CategoryTheory.Functor.BifunctorTransport

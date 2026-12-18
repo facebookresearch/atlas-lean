@@ -20,7 +20,6 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.GenuineT
   (`bc89_status`).
 * `bc89_genuineTrif_open_degree_ge_three` on the complete graph on a three-site finset plus a
   centre (instance).
-* `bc89_genuineTcount_le_boundary_of_openForest` as a conditional statement.
 -/
 
 @[expose] public section
@@ -58,6 +57,6 @@ example [DecidableRel (⊤ : SimpleGraph (↑V4 : Type)).Adj] :
 -- A box open forest bounds the classical count.
 example (ω : ConfigSpace (Sym2 (Site 2))) (n : ℕ) (h : bst_BoxOpenForest ω n) :
     bc48_Tcount_classical 2 ω n ≤ boxSV_boundaryCard 2 n :=
-  bc89_genuineTcount_le_boundary_of_openForest ω n h
+  le_trans (bc89_genuineTcount_le_Tcount ω n) (bst_Tcount_le_boundary_of_boxOpenForest ω n h)
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.BurtonKeane.GenuineTrifAlmostSure

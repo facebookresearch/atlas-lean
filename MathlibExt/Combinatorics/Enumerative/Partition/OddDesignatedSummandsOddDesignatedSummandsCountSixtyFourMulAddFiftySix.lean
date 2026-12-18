@@ -191,52 +191,37 @@ local macro "unit_nf" : tactic => `(tactic| (
   simp -failIfUnchanged only [negSucc_zsmul, natCast_zsmul]
   abel))
 
+/-- Cancelling a unit `U` from a two-dissection with weight `weight`: if
+`U * x = P + weight * Q`, `U * σ A = P` and `U * σ B = Q`, then
+`x = σ A + weight * σ B`. -/
+private theorem eq_add_mul_of_unit_mul (U : Sˣ) (weight : S) {x A B P Q : S}
+    (h : (U : S) * x = P + weight * Q) (hA : (U : S) * σ A = P) (hB : (U : S) * σ B = Q) :
+    x = σ A + weight * σ B := by
+  apply U.isUnit.mul_left_cancel
+  rw [h, ← hA, ← hB]
+  ring
+
 private theorem reciprocal_dissection : (r : S) = σ (a : S) + X * σ (b : S) := by
   let U := e 1 * e 3 * (e 2 ^ 4 * e 4 * e 6 ^ 4 * e 8 ^ 2 * e 12 * e 24 ^ 2)
-  apply U.isUnit.mul_left_cancel
   have h := congrArg red one_div_f1_f3_two_dissection
-  simp only [map_mul, map_pow, map_add, map_X,
-    ← e_val 1 (by decide), ← e_val 2 (by decide), ← e_val 3 (by decide),
-    ← e_val 4 (by decide), ← e_val 6 (by decide), ← e_val 8 (by decide),
-    ← e_val 12 (by decide), ← e_val 24 (by decide)] at h
-  calc
-    (U : S) * (r : S) =
-        (e 2 : S) ^ 4 * e 4 * (e 6 : S) ^ 4 * (e 8 : S) ^ 2 * e 12 *
-          (e 24 : S) ^ 2 := by dsimp only [U]; unit_nf
-    _ = _ := h
-    _ = (U : S) * (σ (a : S) + X * σ (b : S)) := by
-      rw [mul_add]
-      apply congrArg₂ (fun f g : S => f + g)
-      · dsimp only [U]; unit_nf
-      · rw [show (U : S) * (X * σ (b : S)) = X * ((U : S) * σ (b : S)) by ring]
-        simp only [mul_assoc]
-        apply congrArg (fun f : S => X * f)
-        dsimp only [U]; unit_nf
+  simp (disch := decide) only [map_mul, map_pow, map_add, map_X, ← e_val, mul_assoc X] at h
+  have hU : (U : S) * (r : S) =
+      (e 2 : S) ^ 4 * e 4 * (e 6 : S) ^ 4 * (e 8 : S) ^ 2 * e 12 * (e 24 : S) ^ 2 := by
+    dsimp only [U]; unit_nf
+  refine eq_add_mul_of_unit_mul U X (hU.trans h) ?_ ?_ <;> dsimp only [U] <;> unit_nf
 
 private theorem product_dissection :
     ((e 1 * e 3 : Sˣ) : S) = σ (c : S) - X * σ (d : S) := by
   let U := e 2 * e 4 ^ 2 * e 6 * e 8 ^ 2 * e 12 ^ 2 * e 24 ^ 2
-  apply U.isUnit.mul_left_cancel
   have h := congrArg red f1_mul_f3_two_dissection
-  simp only [map_mul, map_pow, map_sub, map_X,
-    ← e_val 1 (by decide), ← e_val 2 (by decide), ← e_val 3 (by decide),
-    ← e_val 4 (by decide), ← e_val 6 (by decide), ← e_val 8 (by decide),
-    ← e_val 12 (by decide), ← e_val 24 (by decide)] at h
-  calc
-    (U : S) * ((e 1 * e 3 : Sˣ) : S) =
-        (e 1 : S) * e 3 * e 2 * (e 4 : S) ^ 2 * e 6 * (e 8 : S) ^ 2 *
-          (e 12 : S) ^ 2 * (e 24 : S) ^ 2 := by
-            simp only [U, Units.val_mul, Units.val_pow_eq_pow_val]
-            ring
-    _ = _ := h
-    _ = (U : S) * (σ (c : S) - X * σ (d : S)) := by
-      rw [mul_sub]
-      apply congrArg₂ (fun f g : S => f - g)
-      · dsimp only [U]; unit_nf
-      · rw [show (U : S) * (X * σ (d : S)) = X * ((U : S) * σ (d : S)) by ring]
-        simp only [mul_assoc]
-        apply congrArg (fun f : S => X * f)
-        dsimp only [U]; unit_nf
+  simp (disch := decide) only [map_mul, map_pow, map_sub, map_X, ← e_val, mul_assoc X] at h
+  rw [sub_eq_add_neg, ← neg_mul] at h ⊢
+  have hU : (U : S) * ((e 1 * e 3 : Sˣ) : S) =
+      (e 1 : S) * e 3 * e 2 * (e 4 : S) ^ 2 * e 6 * (e 8 : S) ^ 2 *
+        (e 12 : S) ^ 2 * (e 24 : S) ^ 2 := by
+    simp only [U, Units.val_mul, Units.val_pow_eq_pow_val]
+    ring
+  refine eq_add_mul_of_unit_mul U (-X) (hU.trans h) ?_ ?_ <;> dsimp only [U] <;> unit_nf
 
 private theorem extract_even_square (U A B : S) :
     extract 0 (σ U * (σ A + X * σ B) ^ 2) = U * A ^ 2 + X * U * B ^ 2 := by
@@ -264,8 +249,7 @@ private theorem counts_two : counts 2 0 = σ (t : S) * (r : S) ^ 2 := by
   let U := e 1 ^ 2 * e 3 ^ 2 * e 12 ^ 2
   apply U.isUnit.mul_left_cancel
   have h := congrArg red oddDesignatedSummandsCount_two_dissection.1
-  simp only [map_mul, map_pow, ← e_val 1 (by decide), ← e_val 3 (by decide),
-    ← e_val 4 (by decide), ← e_val 6 (by decide), ← e_val 12 (by decide)] at h
+  simp (disch := decide) only [map_mul, map_pow, ← e_val] at h
   calc
     (U : S) * counts 2 0 = (e 4 : S) ^ 2 * (e 6 : S) ^ 4 := by
       simpa only [U, Units.val_mul, Units.val_pow_eq_pow_val, counts, Nat.add_zero] using h

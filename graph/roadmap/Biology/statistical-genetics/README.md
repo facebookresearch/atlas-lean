@@ -19,5 +19,3 @@ Statistical methods for genotyping quality control, haplotype phasing and imputa
 - [Mendelian randomization](mendelian-randomization/README.md)
 - [Semiparametric and rank-based methods](semiparametric-and-rank-based-methods/README.md)
 - [Bernstein's triple-allele law for the ABO blood groups](bernstein-s-triple-allele-law-for-the-abo-blood/README.md)
-- [Logit-linear mixed models for selection scans](logit-linear-mixed-models-for-selection-scans/README.md)
-- [Posterior of the heterozygous selection coefficient](posterior-of-the-heterozygous-selection-coeffici/README.md)
