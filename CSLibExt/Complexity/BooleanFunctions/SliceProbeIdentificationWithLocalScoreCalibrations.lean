@@ -36,11 +36,10 @@ def score (U : Finset I) (D : ℕ) (f : Finset I → ℚ) :=
     ∀ S ⊆ U, f S=∑ A∈S.powerset,(c A).eval (S.card : ℚ)
 
 /-- **Each measured layer has its own unconstrained calibration within a known degree cap.**
-Two global scores cannot be distinguished when their difference, on every tested Hamming
-weight, coincides with some local score under that layer's strict degree cap. The local
-coefficients at different weights are independent. Cap zero means raw observations; a
-sufficiently large cap effectively discards the layer. No assumption of permutation symmetry
-is made for the global score or for the local errors.
+Two global scores cannot be distinguished when their difference, on every Hamming weight,
+coincides with some local score under that layer's strict degree cap. The local coefficients
+at different weights are independent. Cap zero means raw observations. No assumption of
+permutation symmetry is made for the global score or for the local errors.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, deterministic decision trees and input queries, pp. 211–212,
