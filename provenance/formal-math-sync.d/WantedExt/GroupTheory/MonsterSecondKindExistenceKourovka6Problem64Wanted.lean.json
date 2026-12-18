@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MonsterSecondKindExistenceKourovka6Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ea1d993fa1d969a2c1b60d8659f45c2c99e754d19f4be990d8df5f7163370d6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ab51845ea948d1e3ee86e4b85025dd2ca932faee376562d1579565eda6a1a233"}
-  ]
-}

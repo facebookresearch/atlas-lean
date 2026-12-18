@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/LaplaceTransform/ExponentialBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe936bf978a0518f5d225f333f8307cf6bbd30cf438f58ae8104fe650821755e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "c2cf8e73a29b50719c841ff4eeda1190ffa16b37c01e75c47721765fd1f942b6"}
-  ]
-}

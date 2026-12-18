@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SylowMaximalPSolubleSupplementKourovka17Problem111Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d3155fb6945af6a93c05c4d830f4219092fed3bcc47b756e83aa5f6fff9e70e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d378bbd570fc44bfe26ba75acb98975fc73f97bfae77921b961d06d5999f3592"}
-  ]
-}

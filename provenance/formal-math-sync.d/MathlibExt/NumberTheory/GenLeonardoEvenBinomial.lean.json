@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GenLeonardoEvenBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7190463776b325f6da94732272b3afa692486cd6533283cc286c9b2cb373a29f", "rationale": "Move the original statement and docstring of the even-order Leonardo binomial identities from WantedExt/NumberTheory/GenLeonardoWanted.lean and prove both identities."}
-  ]
-}

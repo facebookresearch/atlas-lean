@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/CStarAlgebra/KadisonSinger/MSS.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4bed6ebbb13ea839412428189b5184ee681a50cc1a2bb061baacc569cbcfce5", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also #1039 pilot (#1977): merge private copies of the same lemma into one shared declaration. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "13c6bcae7c2f12710f9370a0a1259fe2ddae40a0ba97dbc64dfd4387c3050fd3"}
-  ]
-}

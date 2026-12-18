@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/FeketePointsCapDiscrepancyErdosProblem991Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c65b0e2d16a628e6f610239ae001b6a0bf2a420e8264caae5fe7c77b3b76c42b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7656fcf46762611f57972d611d28ab34699cd9d265612f11d11468e132dc49ff"}
-  ]
-}

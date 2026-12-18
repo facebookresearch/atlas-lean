@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GraphTheory/GroneMerrisLaplacianMajorizationAIMLinearAlgebraProblem18.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "431e34176c85f8473c85e32b325d4a2480b97335e064ec5b936e87b89bd23bd0", "rationale": "Moved `conjugateDegree`, `groneMerrisMajorization` from WantedExt/GraphTheory/GroneMerrisLaplacianMajorizationAIMLinearAlgebraProblem18Wanted.lean when `groneMerrisMajorization_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

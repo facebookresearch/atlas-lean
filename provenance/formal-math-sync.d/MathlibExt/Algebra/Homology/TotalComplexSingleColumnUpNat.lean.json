@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/TotalComplexSingleColumnUpNat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9dfeec74696d2f092a45436254b918c1d1a27b29012d8c687c7f56e532b879e1", "rationale": "Atlas canonical column-oriented placement of the general MathlibExt implementation formerly at TotalComplexSingleRowUpNat.lean. The retained old-path row records its actual upstream file/commit/body; this new-path row claims no fabricated same-path upstream origin. All useful original statements/proof bodies and category hypotheses are preserved under singleColumn names; the two committed CE callers use the canonical general-shape vertical laws. Original @junekim623/Muse authorship is retained and the unsupported adapted-portions wording is removed."}
-  ]
-}

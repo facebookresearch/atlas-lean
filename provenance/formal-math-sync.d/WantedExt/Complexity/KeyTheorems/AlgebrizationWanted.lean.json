@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/KeyTheorems/AlgebrizationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a1ebb72b5b0c94f5640c26515ea0ed94a6ffd6d944fe3c2e621f84b5c752a48", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: ATLAS-side edit: multilinearExt moved to CSLibExt.Complexity.KeyTheorems.MultilinearExtension, which this file now imports.", "upstream_sha256": "c31dee7c61b7cdc56c7e853c45290d7d60c6ef386d5c0efd2ee2ccedc423e1e0"}
-  ]
-}

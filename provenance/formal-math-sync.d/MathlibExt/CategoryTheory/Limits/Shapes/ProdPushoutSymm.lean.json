@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Limits/Shapes/ProdPushoutSymm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "19961ec7b676cb5ea81be8968400a786a59afe71def1f7fecf9d92e9e548bd73", "rationale": "Relative to the recorded immutable body of MathlibExt/Topology/Category/TopCat/ProdPushoutSymm.lean at 9a495da20622876d4a72852b4de7e0921e976bc0: Meta header and mathematical documentation of the actual TopCat product/pushout symmetry maps, without unrelated tensor, nilpotence, bialgebra or verification clauses. The historical source fingerprint is kept; the published hash records these adapted bytes. Also: relocate the exact fixed-product pushout symmetry proof to CategoryTheory/Limits/Shapes and generalize the spaces to an arbitrary category with binary products and independent object/morphism universes. Native product braiding and IsPushout.of_iso preserve every original map and equation; TopCat clients instantiate this general successor.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "9c30c2e5bd11016e0b03b255d811d01d91b0194ae2d3a40a88c9f6e7c48f9f25"}
-  ]
-}

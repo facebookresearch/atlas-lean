@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/HouseWithTwoRooms.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b87f43aa5258dd92d2e6d81626cc235c00b73a25f3584258ef2817a97306e556", "rationale": "Moved from WantedExt/Topology/HouseWithTwoRoomsWanted.lean (retired row) when its theorem_wanted contractibleSpace_houseWithTwoRooms was proved: same declaration names, statements and docstrings for HouseWithTwoRooms and contractibleSpace_houseWithTwoRooms, the lean-eval attribution restated for the adapted portions, the dupNamespace linter turned off for these two declarations only, and the proof. Also: The moved docstring keeps ATLAS-side text from WantedExt/Topology/HouseWithTwoRoomsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
