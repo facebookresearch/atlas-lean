@@ -17,3 +17,4 @@
 - [Lift](lift.md)
 - [Lift apply](lift-apply.md)
 - [Lift ι](lift-2.md)
+- [Symmetric algebras of modules](symmetric-algebras-of-modules/README.md)

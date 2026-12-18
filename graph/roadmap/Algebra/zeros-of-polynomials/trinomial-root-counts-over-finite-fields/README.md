@@ -8,7 +8,6 @@ The roots of a trinomial with nonzero constant term can come in whole multiplica
 ## Related results
 
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
-- [Subspace polynomials over finite fields](https://github.com/facebookresearch/atlas-lean/blob/79383ce606882d0fa339590c7b66a76c84b6e166/graph/roadmap/Algebra/zeros-of-polynomials/subspace-polynomials-over-finite-fields/README.md)
 
 ## Sources
 

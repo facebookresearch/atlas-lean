@@ -81,7 +81,7 @@ lemma finite_susceptibility {V : Type*} (origin : V) (corr : V → V → ℝ)
   exact hsum.tsum_le_of_sum_le hbound
 
 lemma geometric_decay (L : ℕ) (hL : 1 ≤ L) (φ : ℝ) (hφ0 : 0 ≤ φ)
-    (f : ℕ → ℝ) (_hf0 : ∀ r, 0 ≤ f r) (hf1 : ∀ r, f r ≤ 1)
+    (f : ℕ → ℝ) (hf1 : ∀ r, f r ≤ 1)
     (hstep : ∀ r, L < r → f r ≤ φ * f (r - L)) :
     ∀ r, f r ≤ φ ^ ((r - 1) / L) := by
   intro r
@@ -128,7 +128,7 @@ lemma geometric_le_exp (L : ℕ) (hL : 1 ≤ L) (φ : ℝ) (hpos : 0 < φ)
   linarith [hfac ▸ hpos2]
 
 lemma exponential_decay (L : ℕ) (hL : 1 ≤ L) (φ : ℝ) (hpos : 0 < φ)
-    (hφ1 : φ < 1) (f : ℕ → ℝ) (hf0 : ∀ r, 0 ≤ f r) (hf1 : ∀ r, f r ≤ 1)
+    (hφ1 : φ < 1) (f : ℕ → ℝ) (hf1 : ∀ r, f r ≤ 1)
     (hstep : ∀ r, L < r → f r ≤ φ * f (r - L)) :
     ∃ c > 0, ∃ C > 0, ∀ r : ℕ, f r ≤ C * Real.exp (-c * r) := by
   refine ⟨- (Real.log φ / L), ?_, 1 / φ, by positivity, ?_⟩
@@ -137,7 +137,7 @@ lemma exponential_decay (L : ℕ) (hL : 1 ≤ L) (φ : ℝ) (hpos : 0 < φ)
     have : Real.log φ / L < 0 := div_neg_of_neg_of_pos hlogneg hLpos
     linarith
   · intro r
-    have hgeo := geometric_decay L hL φ hpos.le f hf0 hf1 hstep r
+    have hgeo := geometric_decay L hL φ hpos.le f hf1 hstep r
     have hbridge := geometric_le_exp L hL φ hpos hφ1 r
     calc f r ≤ φ ^ ((r - 1) / L) := hgeo
       _ ≤ (1 / φ) * Real.exp ((Real.log φ / L) * r) := hbridge

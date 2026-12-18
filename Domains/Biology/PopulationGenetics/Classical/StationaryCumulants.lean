@@ -232,7 +232,6 @@ private theorem stationary_cumulant (m : Measure (ℝ × ℝ)) (ν : ℝ≥0)
   rw [← mixedDerivativeAtZero, cumulant_series m hpos a b hab hreg]
 
 private theorem uniform_first_moment (f : ℕ → Measure (ℝ × ℝ))
-    (hprob : ∀ n, IsProbabilityMeasure (f n))
     (hnonneg : ∀ n, ∀ᵐ p ∂f n, 0 ≤ p.1)
     (D : Set (ℝ × ℝ)) (hDopen : IsOpen D) (hDzero : (0, 0) ∈ D)
     (hint : ∀ n p, p ∈ D → Integrable
@@ -256,7 +255,6 @@ private theorem uniform_first_moment (f : ℕ → Measure (ℝ × ℝ))
     ((hlim (δ, δ) hp).add (hlim (δ, -δ) hm)).div_const δ
   obtain ⟨C, hC⟩ := (Metric.isBounded_range_of_tendsto _ ht).bddAbove
   refine ⟨C, fun n => ?_⟩
-  let _ : IsProbabilityMeasure (f n) := hprob n
   have hbound : ∀ᵐ q ∂f n, ‖q‖ ≤
       (Real.exp (δ * q.1 + δ * q.2) + Real.exp (δ * q.1 + -δ * q.2)) / δ := by
     filter_upwards [hnonneg n] with q hq
@@ -496,7 +494,7 @@ public theorem stationary_cumulants_pure_pleiotropy
   let L := fun p : ℝ × ℝ =>
     Real.exp ((ν : ℝ) * ∑' i : ℕ, mutationMGFTerm m i p.1 p.2)
   have hlim := population_mgf_limit m ν f hisogenic D hDzero hDshift hevolution hsummable
-  obtain ⟨C, hC⟩ := uniform_first_moment f hprob hpopulation_nonneg D hDopen hDzero
+  obtain ⟨C, hC⟩ := uniform_first_moment f hpopulation_nonneg D hDopen hDzero
     hpopulation_integrable L hlim
   have htight := tight_of_uniform_first_moment f hprob C (fun n => (hC n).1)
     (fun n => (hC n).2)

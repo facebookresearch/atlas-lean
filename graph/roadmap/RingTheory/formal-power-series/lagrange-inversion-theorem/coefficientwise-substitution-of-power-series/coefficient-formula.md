@@ -12,7 +12,6 @@ Here $d$ ranges over the finitely supported maps $I\to\mathbb N$. The product is
 
 - [Only finitely many source monomials contribute to a given coefficient](finite-contributions.md)
 - [Admissible families of formal power series](admissible-families.md)
-- [The coupled series in multivariate inversion](https://github.com/facebookresearch/atlas-lean/blob/5317fef83fba5824a674fc0f57338add0eb2a007/graph/roadmap/RingTheory/formal-power-series/lagrange-inversion-theorem/multivariate-lagrange-inversion-by-rooted-trees/coupled-series.md), for an application to a finite coupled system.
 
 ## Sources
 

@@ -22,7 +22,7 @@ import Mathlib.Tactic
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228, prove an
+version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–227, prove an
 asymptotic existence theorem by sampling with replacement. Here finite sufficient criteria are
 derived for distinct neighbors sampled without replacement; the asymptotic parameter choices
 are not established.
@@ -99,7 +99,7 @@ $j$ throughout that range.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.2, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228
+version of August 26, 2025, §11.2, Theorem 11.2.3, p. 205, and §11.6, pp. 226–227
 (probabilistic existence; here the row samples are taken without replacement). -/
 theorem exists_of_sum_choose_lt_one {d k : ℕ} (hd : d ≤ m) (b : ℕ → ℕ)
     (hb : ∀ j ∈ Icc 1 k, b j ≤ m)
@@ -139,7 +139,7 @@ neighbors.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228, use a
+version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–227, use a
 probabilistic existence argument with replacement. The closed integer cutoff and the sufficient
 one-half criterion for distinct neighbors are derived here. -/
 theorem exists_of_geometric_bound {d k r : ℕ} (hd : d ≤ m) (hm : 0 < m) (hr : 0 < r)

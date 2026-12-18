@@ -53,12 +53,13 @@ theorem riordan_array_inverse_via_a_and_z_sequences_general
     PowerSeries.HasSubst.of_constantCoeff_zero' hf₀
   have hfInvSubst : PowerSeries.HasSubst fInv :=
     PowerSeries.HasSubst.of_constantCoeff_zero' hfInv₀
-  have hX_eq : (PowerSeries.X : PowerSeries K) = fInv * A := by
-    have e1 : PowerSeries.subst fInv f = PowerSeries.X := hcomp_left
-    rw [hA, PowerSeries.subst_mul hfInvSubst, PowerSeries.subst_X hfInvSubst,
+  have hsubst_X_mul (B : PowerSeries K) :
+      PowerSeries.subst fInv (PowerSeries.X * PowerSeries.subst f B) = fInv * B := by
+    rw [PowerSeries.subst_mul hfInvSubst, PowerSeries.subst_X hfInvSubst,
       PowerSeries.subst_comp_subst_apply hfSubst hfInvSubst, hcomp_left,
-      PowerSeries.X_subst] at e1
-    exact e1.symm
+      PowerSeries.X_subst]
+  have hX_eq : (PowerSeries.X : PowerSeries K) = fInv * A := by
+    rw [← hsubst_X_mul A, ← hA, hcomp_left]
   have hfInv_eq : fInv = PowerSeries.X * A⁻¹ := by
     have hAinv : A * A⁻¹ = 1 := PowerSeries.mul_inv_cancel _ hA₀
     calc fInv = fInv * 1 := (mul_one _).symm
@@ -99,10 +100,7 @@ theorem riordan_array_inverse_via_a_and_z_sequences_general
       have hC1 : (PowerSeries.C (R := K) 1) = 1 := map_one _
       rw [← hC1, PowerSeries.subst_C]
       exact map_one _
-    rw [PowerSeries.subst_sub hfInvSubst, h1, PowerSeries.subst_mul hfInvSubst,
-      PowerSeries.subst_X hfInvSubst,
-      PowerSeries.subst_comp_subst_apply hfSubst hfInvSubst, hcomp_left,
-      PowerSeries.X_subst]
+    rw [PowerSeries.subst_sub hfInvSubst, h1, hsubst_X_mul Z]
   have hSU0 : PowerSeries.subst fInv g *
       PowerSeries.subst fInv
         (1 - PowerSeries.X * PowerSeries.subst f Z : PowerSeries K)
@@ -150,7 +148,6 @@ theorem riordan_array_inverse_via_a_and_z_sequences_general
       _ = 1 := hCdA
   exact Prod.ext hfirst hfInv_eq
 
-set_option linter.unusedVariables false in
 /-- **Inverse of a Riordan array from its A- and Z-sequences.** Let $K$ be a field, let
 $g, f, A, Z, \bar f$ be formal power series over $K$, and let $d_{00} \in K$ with $d_{00} \ne 0$.
 Suppose that $g(0) = d_{00}$, $f(0) = 0$, $A(0) \ne 0$ and $\bar f(0) = 0$; that
@@ -190,6 +187,7 @@ theorem riordan_array_inverse_via_a_and_z_sequences
     ((A - PowerSeries.X * Z) *
       ((PowerSeries.C (R := K) d₀₀ * A : PowerSeries K)⁻¹),
       (PowerSeries.X : PowerSeries K) * A⁻¹) := by
+  have _hcomp_right := hcomp_right
   exact riordan_array_inverse_via_a_and_z_sequences_general g f A Z fInv d₀₀ hd₀₀ hd₀₀_ne hf₀ hA₀
     hfInv₀ hA hcomp_left hZ
 

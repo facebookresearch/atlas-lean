@@ -83,12 +83,9 @@ theorem brownianDyadicApproxPoint_le (N n : Nat) {t : Real}
   have hdiv := (div_le_iff₀ hdenom).2 hfloor
   nlinarith
 
-theorem brownianDyadicApproxPoint_lt_add_mesh (N n : Nat) {t : Real}
-    (htLower : -(N : Real) ≤ t) :
+theorem brownianDyadicApproxPoint_lt_add_mesh (N n : Nat) (t : Real) :
     t < brownianDyadicApproxPoint N n t +
       ((brownianDyadicDenominator n : Nat) : Real)⁻¹ := by
-  have hnonneg : 0 ≤ (t + N) * brownianDyadicDenominator n :=
-    mul_nonneg (by linarith) (by positivity)
   have hfloor := Nat.lt_floor_add_one ((t + N) * brownianDyadicDenominator n)
   have hdenom : (0 : Real) < brownianDyadicDenominator n := by
     exact_mod_cast brownianDyadicDenominator_pos n
@@ -105,7 +102,7 @@ theorem dist_brownianDyadicApproxPoint_lt_mesh (N n : Nat) {t : Real}
       ((brownianDyadicDenominator n : Nat) : Real)⁻¹ := by
   rw [Real.dist_eq, abs_of_nonpos
     (sub_nonpos.mpr (brownianDyadicApproxPoint_le N n htLower))]
-  linarith [brownianDyadicApproxPoint_lt_add_mesh N n htLower]
+  linarith [brownianDyadicApproxPoint_lt_add_mesh N n t]
 
 theorem brownianDyadicApproxIndex_mono (N n : Nat) {s t : Real}
     (hst : s ≤ t) :

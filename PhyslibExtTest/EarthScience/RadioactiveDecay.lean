@@ -37,7 +37,7 @@ example (t : ℝ) : HasDerivAt (fun t : ℝ => 10 * Real.exp (-(1/2) * t))
 
 /-- Numeric half-life value: at `log 2 / (1/2)`, half of `10` remains. -/
 example : (10 : ℝ) * Real.exp (-(1/2) * (Real.log 2 / (1/2))) = 10 / 2 :=
-  EarthScience.decay_halfLife_value (1/2) 10 (by norm_num) (by norm_num)
+  EarthScience.decay_halfLife_value (1/2) 10 (by norm_num)
 
 /-- Numeric half-life uniqueness: `t ≥ 0` with `N(t) = 5` is the half-life. -/
 example (t : ℝ) (ht : 0 ≤ t)

@@ -47,12 +47,6 @@ elements of the Farey set $F_n$ in increasing order. -/
 def fareySeq (n : ℕ) : List ℚ :=
   (fareyFinset n).sort (· ≤ ·)
 
-lemma fareySeq_sorted (n : ℕ) : (fareySeq n).SortedLT :=
-  Finset.sortedLT_sort _
-
-lemma fareySeq_nodup (n : ℕ) : List.Nodup (fareySeq n) :=
-  Finset.sort_nodup _ _
-
 @[simp] lemma mem_fareySeq_iff (n : ℕ) (q : ℚ) :
     q ∈ fareySeq n ↔ q ∈ fareyFinset n := by
   simp [fareySeq, Finset.mem_sort]

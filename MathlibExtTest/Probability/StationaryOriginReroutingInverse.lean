@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Stationary populations after one-row rerouting
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, random walks and stationary mass, pp. 35–37. Vadhan describes finite walks and stationary distributions. The controlled rerouting experiment and its reconstruction formula are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, random walks and stationary mass, pp. 35–37. Vadhan
+describes finite walks and stationary distributions. This test evaluates one entry of a
+two-state rerouting matrix. -/
 
 open MathlibExt.Probability.StationaryOriginReroutingInverse
 namespace StationaryOriginReroutingInverseTest

@@ -15,12 +15,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Norming elements for the integral pairing
 
-For finite $p$, a scalar function in $L^p$ attains its norm against a function in the
+For $1\le p<\infty$, a scalar function in $L^p$ attains its norm against a function in the
 conjugate unit ball. No assumption on the measure is needed, including at $p=1$.
 
 ## Further reading
 
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 public section
@@ -96,8 +96,7 @@ let $q$ be its conjugate exponent, and let $f$ belong to real or complex $L^p$. 
 $h\in L^q$ of norm at most one such that $\int fh\,d\mu=\|f\|_p$, as a nonnegative scalar.
 At $p=1$ the test function belongs to $L^\infty$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem MemLp.exists_integral_mul_eq_lpNorm {f : X → 𝕜} (hf : MemLp f p μ) (hp : p ≠ ∞) :
     ∃ h : X → 𝕜, MemLp h q μ ∧ lpNorm h q μ ≤ 1 ∧
       (∫ x, f x * h x ∂μ) = (lpNorm f p μ : 𝕜) := by
@@ -122,8 +121,7 @@ theorem MemLp.exists_integral_mul_eq_lpNorm {f : X → 𝕜} (hf : MemLp f p μ)
 on any measure space, with $1\le p<\infty$ and $1/p+1/q=1$ (using $1/\infty=0$), the
 supremum of $|\int fh\,d\mu|$ over all $h\in L^q(\mu)$ of norm at most one is $\|f\|_p$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem MemLp.lpNorm_eq_sSup_integral_mul {f : X → 𝕜} (hf : MemLp f p μ) (hp : p ≠ ∞) :
     lpNorm f p μ = sSup {r : ℝ | ∃ h : X → 𝕜, MemLp h q μ ∧ lpNorm h q μ ≤ 1 ∧
       ‖∫ x, f x * h x ∂μ‖ = r} := by
@@ -140,8 +138,7 @@ let $1<q\le\infty$ and let $p$ be its conjugate exponent. The linear map sending
 $f\in L^p(\mu)$ to the functional $h\mapsto\int fh\,d\mu$ on $L^q(\mu)$ preserves
 distances, over either the real or the complex scalars.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem Lp.isometry_mul_lpPairing [Fact (1 ≤ p)] [Fact (1 ≤ q)] (hp : p ≠ ∞) :
     Isometry ((ContinuousLinearMap.mul 𝕜 𝕜).lpPairing μ p q) := by
   let B := ContinuousLinearMap.mul 𝕜 𝕜

@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Joint outputs at two fixed seeds under an atom cap
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.2, atom caps, pp. 171–173; §6.1, seeded maps, pp. 176–179. Vadhan defines capped sources and seeded extraction. The simultaneous two-seed image and its explicit lifts are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.2, atom caps, pp. 171–173; §6.1, seeded maps, pp. 176–179.
+Vadhan defines capped sources and seeded extraction. The example computes one cell mass. The
+attainable region is proved in the imported module. -/
 
 namespace PairedSeedCappedOutputRegionTest
 open MathlibExt.Probability.PairedSeedCappedOutputRegion

@@ -98,7 +98,7 @@ private lemma circleMap_mul (x : ℝ) :
   ring
 
 private lemma average_eq_integral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [CompleteSpace E] {f : ℂ → E} (hf : AEStronglyMeasurable f circleMeasure) :
+    {f : ℂ → E} (hf : AEStronglyMeasurable f circleMeasure) :
     Real.circleAverage f 0 1 = ∫ z, f z ∂circleMeasure := by
   rw [Real.circleAverage_def, circleMeasure,
     integral_map continuous_circlePoint.measurable.aemeasurable hf,

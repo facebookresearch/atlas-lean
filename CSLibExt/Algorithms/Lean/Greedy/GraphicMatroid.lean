@@ -21,10 +21,8 @@ CLRS, third edition, Section 16.4: for an undirected graph `G`, the forests of `
 without cycles) are the independent sets of a matroid, the graphic matroid `M_G` (Theorem 16.5),
 and the greedy algorithm on `M_G` is Kruskal's algorithm.
 
-* `ncard_edgeSet_add_card_connectedComponent`: a forest on `V` with `e` edges has
-  `|V| - e` connected components. The proof deletes edges one at a time: in a forest every edge is
-  a bridge, and deleting a bridge adds exactly one component
-  (`card_connectedComponent_deleteEdges_of_not_reachable`).
+* `SimpleGraph.IsAcyclic.ncard_edgeSet_add_card_connectedComponent`: Mathlib's forest identity
+  (a forest on `V` with `e` edges has `|V| - e` connected components).
 * `exists_insert_isAcyclic`: the augmentation property. If two forests have `|I| < |J|`, some
   edge of `J` extends `I` to a forest: otherwise every edge of `J` joins vertices already
   connected by `I`, so `J` has at least as many components as `I`, hence at most as many edges.
@@ -139,39 +137,6 @@ theorem card_connectedComponent_deleteEdges_of_not_reachable [Finite V] (hab : H
 
 end Bridge
 
-/-! ## Forests: edges plus components equal vertices -/
-
-/-- **Edges plus components of a forest.** Let $V$ be a finite vertex set. For every natural
-number $n$ and every forest (acyclic simple graph) $F$ on $V$ with exactly $n$ edges, the number
-of edges of $F$ plus the number of connected components of $F$ equals $|V|$. So a forest on $V$
-with $e$ edges has $|V| - e$ connected components. -/
-theorem ncard_edgeSet_add_card_connectedComponent [Finite V] :
-    ∀ (n : ℕ) (F : SimpleGraph V), F.IsAcyclic → F.edgeSet.ncard = n →
-      F.edgeSet.ncard + Nat.card F.ConnectedComponent = Nat.card V
-  | 0, F, _, hn => by
-      have hF : F = ⊥ := SimpleGraph.edgeSet_eq_empty.1
-        ((Set.ncard_eq_zero (Set.toFinite _)).1 hn)
-      subst hF
-      rw [hn, zero_add]
-      refine (Nat.card_eq_of_bijective (⊥ : SimpleGraph V).connectedComponentMk
-        ⟨fun u v h => ?_, fun c => ?_⟩).symm
-      · rwa [SimpleGraph.ConnectedComponent.eq, SimpleGraph.reachable_bot] at h
-      · induction c using SimpleGraph.ConnectedComponent.ind with
-        | h v => exact ⟨v, rfl⟩
-  | n + 1, F, hF, hn => by
-      obtain ⟨e, he⟩ := Set.nonempty_of_ncard_ne_zero (by omega : F.edgeSet.ncard ≠ 0)
-      induction e using Sym2.ind with
-      | h a b =>
-      have hab : F.Adj a b := he
-      have hbr : ¬ (F.deleteEdges {s(a, b)}).Reachable a b :=
-        SimpleGraph.isBridge_iff.1 (SimpleGraph.isAcyclic_iff_forall_isBridge.1 hF he)
-      have hF' : (F.deleteEdges {s(a, b)}).IsAcyclic := hF.anti (SimpleGraph.deleteEdges_le _)
-      have hcard : (F.deleteEdges {s(a, b)}).edgeSet.ncard = n := by
-        rw [SimpleGraph.edgeSet_deleteEdges, Set.ncard_sdiff_singleton_of_mem he]; omega
-      have ih := ncard_edgeSet_add_card_connectedComponent n _ hF' hcard
-      rw [card_connectedComponent_deleteEdges_of_not_reachable hab hbr, hcard] at ih
-      omega
-
 /-! ## Augmentation -/
 
 /-- Edge sets of `G` are loop-free, so `fromEdgeSet` keeps all of them. -/
@@ -240,8 +205,8 @@ theorem exists_insert_isAcyclic [Finite V] {G : SimpleGraph V} {I J : Set (Sym2 
     rw [SimpleGraph.reachable_eq_reflTransGen] at h sup_adj_le_reachable ⊢
     exact Relation.reflTransGen_closed sup_adj_le_reachable x y h
   have hKB := SimpleGraph.ConnectedComponent.card_le_card_of_le (le_sup_right : B ≤ A ⊔ B)
-  have hA := ncard_edgeSet_add_card_connectedComponent _ A hI rfl
-  have hB := ncard_edgeSet_add_card_connectedComponent _ B hJ rfl
+  have hA := hI.ncard_edgeSet_add_card_connectedComponent
+  have hB := hJ.ncard_edgeSet_add_card_connectedComponent
   rw [edgeSet_fromEdgeSet_of_subset hIG] at hA
   rw [edgeSet_fromEdgeSet_of_subset hJG] at hB
   omega

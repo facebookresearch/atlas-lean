@@ -101,10 +101,6 @@ theorem rescaleToEnvelope_div_envelope (hE : E ≠ 0) (c : ι) :
     rescaleToEnvelope d E c / E = d c / ∑ c', d c' := by
   rw [rescaleToEnvelope, ← mul_div_assoc, div_right_comm, mul_div_cancel_right₀ _ hE]
 
-theorem rescaleToEnvelope_div_rescaleToEnvelope (hd : ∑ c, d c ≠ 0) (hE : E ≠ 0) (c c' : ι) :
-    rescaleToEnvelope d E c / rescaleToEnvelope d E c' = d c / d c' :=
-  mul_div_mul_right (d c) (d c') (div_ne_zero hE hd)
-
 /-- **The proportionally corrected draws sum to the envelope.** In a stratum with a finite type `ι`
 of causes of death, let `d : ι → ℝ` be a posterior draw of the deaths from each cause produced by
 cause-specific models, with `∑ c, d c > 0`, and `E` the matching draw of all-cause deaths. Then the
@@ -138,7 +134,7 @@ theorem rescaleToEnvelope_preserves_fractions (hd : 0 < ∑ c, d c) :
       (E = 0 → ∀ c, rescaleToEnvelope d E c = 0) ∧
       (0 < E → ∀ c c', rescaleToEnvelope d E c / rescaleToEnvelope d E c' = d c / d c') := by
   refine ⟨fun hE => rescaleToEnvelope_div_envelope hE.ne', fun hE c => ?_,
-    fun hE => rescaleToEnvelope_div_rescaleToEnvelope hd.ne' hE.ne'⟩
+    fun hE c c' => mul_div_mul_right (d c) (d c') (div_ne_zero hE.ne' hd.ne')⟩
   rw [hE, rescaleToEnvelope_zero_right, Pi.zero_apply]
 
 /-- **The proportionally corrected draw is the unique proportional vector with the envelope's
