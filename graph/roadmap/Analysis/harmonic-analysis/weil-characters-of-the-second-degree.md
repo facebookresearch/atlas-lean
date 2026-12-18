@@ -24,32 +24,24 @@ $f(x + y) = f(x) f(y) \langle x, y\rho \rangle$ for a continuous homomorphism $\
 
 ## Expansion
 
-A good expansion has definition pages for characters of the second degree and their symmetric morphisms, and statement
-pages for Théorème 2 with its Corollaires 1 and 2 and for Théorème 5, each citing the source below with locators.
+Separate statement pages should cover Théorème 2 and Corollaires 1 and 2 of §14 and Théorème 5 of §20, each citing the corresponding locator in Weil (1964). Their proof structure is as follows.
 
-- Every automorphism of the Heisenberg group of $G \times G^*$ that fixes its central circle, the group $B_0(G)$ of Weil's §6,
-  whose elements are the pairs $s = (\sigma, h)$ of an automorphism $\sigma$ of $G \times G^*$ and a character of the second degree
-  $h$ of $G \times G^*$ acting by $(w, t) \mapsto (w\sigma, h(w) t)$, is
-  implemented on $L^2(G)$ by a unitary operator unique up to a scalar of absolute value $1$ (Weil, §§8–10, after Segal), by
-  the uniqueness of the irreducible representation on which the centre acts tautologically. Weil obtains $\gamma(f)$ as the
-  scalar by which two chosen implementations of the two sides of a relation in $B_0(G)$ differ (his relation (9), §7).
-- Under the hypotheses of Théorème 5 all the factors of that relation lie in the subgroup $B_0(G, \Gamma)$ of the elements
-  $s = (\sigma, h)$ for which $\sigma$ induces an automorphism of $\Gamma \times \Gamma_*$, preserving it as a set, and $h$ takes the value $1$
-  on it (§19, p. 167). It is $h$, not $\sigma$, that is trivial there: for $G = \mathbb{R}$ and $\Gamma = \mathbb{Z}$, the automorphism $-1$ of $\mathbb{R} \times \mathbb{R}$ preserves $\mathbb{Z} \times \mathbb{Z}$
-  without fixing it pointwise. There the chosen implementations
-  agree with those given by the representation $r_\Gamma$ of $B_0(G, \Gamma)$ (§20), and $r_\Gamma$ respects the relation, so the
-  scalar is $1$.
-- Applied to an adelic group and its rational points, Théorème 5 gives the global value $\gamma(f) = 1$; the product formula
-  for Weil indices (§30) also needs Corollaire 2, applied to a factorizable Schwartz–Bruhat function and to its local
-  factors, which factors that value into the local indices.
+- The Stone–von Neumann–Mackey theorem gives a unitary implementation on $L^2(G)$ of each element of $B_0(G)$, unique up to a scalar of absolute value $1$ (§§8–10), by uniqueness of the irreducible representation with tautological central action. For Théorème 2, specify the factors in relation (9) of §7 and their chosen unitary lifts. Comparing the two lifted sides gives $\gamma(f)$ and yields the $L^2$ convolution multiplier formula. For Corollaire 1, justify the passage from equality in $L^2$ to pointwise equality for Schwartz–Bruhat input; Corollaire 2 is the zero-frequency specialization, with the convolution evaluated before the outer integral.
+- For Théorème 5, let $\Gamma$ be closed with $f|_\Gamma=1$, and suppose $\rho_f$ is an isomorphism taking $\Gamma$ onto its annihilator $\Gamma_*$. Show that every factor of relation (9) belongs to $B_0(G,\Gamma)$ (§19, p. 167): $\sigma$ preserves $\Gamma\times\Gamma_*$ as a set, and $h$ equals $1$ there. The condition on $\sigma$ is not pointwise fixation: for $G=\mathbb R$ and $\Gamma=\mathbb Z$, inversion on $\mathbb R\times\mathbb R$ preserves $\mathbb Z\times\mathbb Z$ but does not fix it pointwise. Compare the chosen lifts with the values of the representation $r_\Gamma$ on these factors (§20, p. 169). Since $r_\Gamma$ respects the relation, the scalar is $1$.
+- In §30, Proposition 5, the application of Théorème 5 to the adelic group and its rational points gives global index $1$. The product formula also requires applying Corollaire 2 to a factorizable adelic Schwartz–Bruhat function and to its local factors, to identify the global index with the product of the local indices.
 
 ## Depends on
 
+
 - [Pontryagin duality and the self-duality of local fields](pontryagin-duality-and-self-duality-of-local-fields.md), for the dual group $G^*$ and the duality pairing
+- [Character of the second degree](second-degree-character.md)
+- [Symmetric morphism associated to a second-degree character](associated-symmetric-morphism.md)
 
 ## Proof depends on
 
+
 - [Induction and Mackey theory for Heisenberg groups](../../RepresentationTheory/automorphic-representations/theta-correspondence/induction-and-mackey-theory-for-heisenberg-groups.md), for the Stone–von Neumann–Mackey theorem for the Heisenberg group of an arbitrary locally compact abelian group: uniqueness of the irreducible unitary representation on which the circle acts tautologically, by which every automorphism fixing the centre is implemented by a unitary operator, unique up to a scalar
+- [Coordinate criterion for center-fixing Heisenberg automorphisms](heisenberg-center-fixing-automorphisms.md)
 
 ## Sources
 
