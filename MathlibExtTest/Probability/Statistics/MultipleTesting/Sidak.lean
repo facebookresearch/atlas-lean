@@ -14,6 +14,8 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 /-! # Tests for `MathlibExt.Probability.Statistics.MultipleTesting.Sidak`
 
 * Values of Šidák's correction: `1 - (1 - 1/2)^2 = 3/4`, and one test leaves a p-value unchanged.
+* The identities behind the derivation from the order-statistic results: the binomial upper tail
+  `binomTail 2 1 (1/2)` is `3/4`, and the first order statistic of `(3, 1, 2)` is `1`.
 * A non-vacuity witness: the three coordinates of the product of three uniform laws on `[0, 1]`
   are independent uniform p-values, so the hypotheses of the two theorems hold; their minimum is
   at most `1/2` with probability `7/8`, and Šidák's correction of the minimum is uniform. -/
@@ -21,6 +23,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics.MultipleTesting
+open MathlibExt.Probability.Statistics.Measurement
 
 namespace MathlibExtTest.Probability.Statistics.MultipleTesting.Sidak
 
@@ -29,6 +32,16 @@ example : sidakCorrection 2 (1 / 2) = 3 / 4 := by
 
 example (p : ℝ) : sidakCorrection 1 p = p := by
   simp
+
+example : binomTail 2 1 (1 / 2) = 3 / 4 := by
+  rw [← sidakCorrection_eq_binomTail]
+  norm_num [sidakCorrection]
+
+example : orderStatistic (![3, 1, 2] : Fin 3 → ℝ) ⟨0, by norm_num⟩ = 1 := by
+  rw [orderStatistic_zero_eq_inf']
+  refine le_antisymm ((Finset.inf'_le _ (Finset.mem_univ 1)).trans_eq (by simp)) ?_
+  refine Finset.le_inf' _ _ fun i _ => ?_
+  fin_cases i <;> norm_num
 
 /-- The uniform law on `[0, 1]` is a probability measure. -/
 instance instIsProbabilityMeasureUniformIcc :
