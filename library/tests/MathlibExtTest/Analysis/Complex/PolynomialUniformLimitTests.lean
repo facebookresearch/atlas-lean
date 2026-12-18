@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Complex.PolynomialUniformLimit
+public import MathlibExt.Analysis.Normed.Series.UniformNormConvergence
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -25,30 +26,14 @@ open scoped ENNReal
 
 namespace MathlibExtTest.Analysis.Complex.PolynomialUniformLimit
 
-/-- Uniform convergence on `ℂ` in Mathlib's sense gives the hypothesis of the theorem. -/
-example (F : ℕ → ℂ → ℂ) (f : ℂ → ℂ) (h : TendstoUniformly F f atTop) :
-    Tendsto (fun n => supNormOn (fun z => F n z - f z) Set.univ) atTop (𝓝 0) := by
-  refine ENNReal.tendsto_nhds_zero.2 fun ε hε => ?_
-  obtain ⟨δ, hδ0, hδε⟩ : ∃ δ : ℝ, 0 < δ ∧ ENNReal.ofReal δ ≤ ε := by
-    rcases eq_or_ne ε ⊤ with rfl | hεt
-    · exact ⟨1, one_pos, le_top⟩
-    · exact ⟨ε.toReal, ENNReal.toReal_pos hε.ne' hεt, (ENNReal.ofReal_toReal hεt).le⟩
-  filter_upwards [Metric.tendstoUniformly_iff.1 h δ hδ0] with n hn
-  refine le_trans (iSup_le fun z => ENNReal.ofReal_le_ofReal ?_) hδε
-  rw [← dist_eq_norm, dist_comm]
-  exact (hn z).le
-
-/-- The hypothesis of the theorem gives uniform convergence on `ℂ` in Mathlib's sense. -/
-example (F : ℕ → ℂ → ℂ) (f : ℂ → ℂ)
-    (h : Tendsto (fun n => supNormOn (fun z => F n z - f z) Set.univ) atTop (𝓝 0)) :
-    TendstoUniformly F f atTop := by
-  refine Metric.tendstoUniformly_iff.2 fun ε hε => ?_
-  filter_upwards [(tendsto_order.1 h).2 (ENNReal.ofReal ε) (ENNReal.ofReal_pos.2 hε)] with n hn z
-  have hle : ENNReal.ofReal ‖F n z - f z‖ ≤ supNormOn (fun z => F n z - f z) Set.univ :=
-    le_iSup (fun x : (Set.univ : Set ℂ) => ENNReal.ofReal ‖F n (x : ℂ) - f x‖)
-      ⟨z, Set.mem_univ z⟩
-  rw [dist_comm, dist_eq_norm]
-  exact (ENNReal.ofReal_lt_ofReal_iff hε).1 (hle.trans_lt hn)
+/-- Mathlib's uniform convergence on `ℂ` gives the hypothesis of the theorem, through `main`'s
+`UniformApproximation.tendstoUniformlyOn_iff_tendsto_supNormOn_sub`. -/
+example (P : ℕ → ℂ[X]) (f : ℂ → ℂ) (h : TendstoUniformly (fun n z => (P n).eval z) f atTop) :
+    ∃ N, (∀ n ≥ N, ∀ m ≥ N, ∃ c : ℂ, P n - P m = C c) ∧
+      ∀ z, f z = (P N).eval z + (f 0 - (P N).eval 0) :=
+  exists_sub_eq_C_of_tendsto_supNormOn
+    (UniformApproximation.tendstoUniformlyOn_iff_tendsto_supNormOn_sub.1
+      (tendstoUniformlyOn_univ.2 h))
 
 /-- The polynomials `z + 1/(n + 1)`. -/
 noncomputable def shiftedX (n : ℕ) : ℂ[X] := X + C (1 / ((n : ℂ) + 1))
