@@ -10,6 +10,7 @@ Append a fresh block (distinct from every block in the list) to each distinct me
 
 - [Prefix-free pseudorandom function](../pseudorandom-function-constructions/prefix-free-pseudorandom-function.md)
 - [Computational universal hash function](computational-universal-hash.md)
+- [Batch-game criterion for multi-query security](multi-query-secure-iff.md)
 
 ## Proof depends on
 
