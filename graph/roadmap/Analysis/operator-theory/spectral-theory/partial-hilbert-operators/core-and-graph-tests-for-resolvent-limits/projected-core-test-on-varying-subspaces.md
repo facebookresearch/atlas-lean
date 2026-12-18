@@ -17,12 +17,12 @@ The eventual domain condition is tested separately on each core vector.
 
 ## Proof depends on
 
+
 - [Inner product on a finite ℓ² product of inner product spaces](../../../../hilbert-spaces/hilbert-direct-sum-finite.md): extend $A_n$ by zero on the orthogonal complement; there its resolvent at $i$ acts as multiplication by $i$.
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md): on the dense set the resolvents are uniformly bounded, so vectorwise convergence extends to all of $H$.
-
-## Expansion
-
-Attach the core-to-dense-range test on $(A-iI)D_0$ and the extension using uniform resolvent bounds in Lemma 6.36, p. 181, and Lemma 1.14(iii), p. 57.
+- [A self-adjoint resolvent at i is a contraction](self-adjoint-resolvent-at-i.md)
+- [The shifted image of a self-adjoint core is dense](core-image-dense-at-i.md)
+- [Uniformly bounded operators converge strongly if they converge on a dense set](strong-convergence-from-dense-set.md)
 
 ## Sources
 
