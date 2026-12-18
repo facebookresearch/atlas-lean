@@ -12,12 +12,14 @@ Reversibility of the diffusion started from $\pi$ is the one-locus case without 
 
 ## Proof depends on
 
+
 - [Dirichlet-process stationary law of the Fleming–Viot process](../fleming-viot-processes/dirichlet-process-stationary-law.md)
+- [Wright–Fisher generator identity for death-process duality](../coupled-wright-fisher-diffusion-duality/wright-fisher-death-dual-generator.md)
 
 ## Expansion
 
-1. Uniqueness: $L$ maps polynomials of degree at most $m$ to themselves, so the moments of any stationary law solve the triangular system $\int Lx^n\,d\mu = 0$, whose solution is unique given $\mu(\Delta_K) = 1$; polynomials determine laws on the compact simplex.
-2. The two-allele case, the [Beta law](beta-pdfreal-eq-wright-density.md).
+1. Uniqueness by moments: the [generator identity](../coupled-wright-fisher-diffusion-duality/wright-fisher-death-dual-generator.md) shows that $L$ preserves polynomials of degree at most $m$ and sends each monomial $x^n$ of positive degree $|n|$ to $-|n|(\theta+|n|-1)x^n/2$ plus terms of lower degree. It remains to justify that stationarity of $\mu$ implies $\int Lx^n\,d\mu=0$ for every monomial, use the nonzero diagonal coefficients to show that these equations determine all moments recursively from $\mu(\Delta_K)=1$, and show that polynomial moments determine Borel probability laws on the compact simplex.
+2. For $K=2$, the first coordinate of the Dirichlet law has Wright's [Beta stationary density](beta-pdfreal-eq-wright-density.md) with parameters $\theta_1$ and $\theta_2$. Uniqueness in this case is included in the moment argument in item 1.
 
 ## Sources
 
