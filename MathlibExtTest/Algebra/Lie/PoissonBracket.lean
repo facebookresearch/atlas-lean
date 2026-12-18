@@ -37,8 +37,7 @@ theorem trivial_poisson (A : Type) [CommRing A] [Algebra ℂ A]
 theorem trivial_core_top (A : Type) [CommRing A] [Algebra ℂ A] :
     poissonCore A (trivialBracket A) ⊤ = ⊤ := by
   apply le_antisymm (poissonCore_le A (trivialBracket A) ⊤)
-  exact le_poissonCore A (trivialBracket A)
-    ⟨le_rfl, trivial_poisson A ⊤⟩
+  exact le_sSup ⟨le_rfl, trivial_poisson A ⊤⟩
 
 /-- The universal property is usable: the core is the greatest Poisson
 ideal below `J`. -/

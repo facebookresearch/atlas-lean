@@ -1,5 +1,3 @@
-# Poisson ideals inside an ideal lie in its Poisson core
+# Every element of a subset is at most its supremum
 
-Let $A$ be a commutative
-$\mathbb{C}$-algebra with a Poisson bracket, and let $J$ and $P$ be ideals of $A$. If
-$P \subseteq J$ and $P$ is a Poisson ideal, then $P$ is contained in the Poisson core of $J$.
+Let $\alpha$ be a complete join-semilattice, let $s \subseteq \alpha$ be a subset, and let $a \in s$. Then $a \le \sup s$.

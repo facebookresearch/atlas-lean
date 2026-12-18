@@ -136,15 +136,6 @@ theorem poissonCore_le (A : Type) [CommRing A] [Algebra ℂ A]
     poissonCore A br J ≤ J :=
   sSup_le (fun P hP => hP.1)
 
-/-- **Poisson ideals inside an ideal lie in its Poisson core.** Let $A$ be a commutative
-$\mathbb{C}$-algebra with a Poisson bracket, and let $J$ and $P$ be ideals of $A$. If
-$P \subseteq J$ and $P$ is a Poisson ideal, then $P$ is contained in the Poisson core of $J$. -/
-theorem le_poissonCore (A : Type) [CommRing A] [Algebra ℂ A]
-    (br : PoissonBracket A) {J P : Ideal A}
-    (hP : P ≤ J ∧ IsPoissonIdeal A br P) :
-    P ≤ poissonCore A br J :=
-  le_sSup hP
-
 /-- **Universal property of the Poisson core.** Let $A$ be a commutative $\mathbb{C}$-algebra
 with a Poisson bracket. For every ideal $J$ of $A$, the Poisson core of $J$ is the greatest
 element of the set of Poisson ideals of $A$ contained in $J$: it is a Poisson ideal contained in
@@ -154,6 +145,6 @@ theorem poissonCore_isGreatest (A : Type) [CommRing A] [Algebra ℂ A]
     IsGreatest {P : Ideal A | P ≤ J ∧ IsPoissonIdeal A br P}
       (poissonCore A br J) :=
   ⟨⟨poissonCore_le A br J, poissonCore_poisson A br J⟩,
-    fun P hP => le_poissonCore A br hP⟩
+    fun _ hP => le_sSup hP⟩
 
 end MathlibExt.Algebra.Lie.PoissonBracket

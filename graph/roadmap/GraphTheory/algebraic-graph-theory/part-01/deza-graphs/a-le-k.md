@@ -1,4 +1,3 @@
-# Parameter bound $a \le k$ for Deza graphs
+# Transitivity of a preorder
 
-If a finite simple graph $G$ is a Deza graph
-with parameters $(n, k, b, a)$, then $a \le k$.
+Let $\alpha$ be a preordered set and let $a, b, c \in \alpha$. If $a \le b$ and $b \le c$, then $a \le c$.

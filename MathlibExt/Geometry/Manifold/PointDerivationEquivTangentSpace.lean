@@ -110,11 +110,6 @@ theorem apply_smul (D : PointDerivation I p) (c : 𝕜) (f : C^∞⟮I, M; 𝕜�
     D (c • f) = c * D f :=
   D.map_smul c f
 
-/-- A point derivation commutes with finite sums of smooth functions. -/
-theorem apply_sum (D : PointDerivation I p) {ι : Type*} (s : Finset ι) (f : ι → C^∞⟮I, M; 𝕜⟯) :
-    D (∑ i ∈ s, f i) = ∑ i ∈ s, D (f i) :=
-  map_sum D f s
-
 variable (I p) in
 /-- Differentiation in the direction of a tangent vector: the tangent vector `v` at `p` gives
 the point derivation `f ↦ mfderiv I 𝓘(𝕜) f p v` at `p`. This map is linear in `v`. -/
@@ -288,7 +283,7 @@ theorem ofTangentSpace_surjective : Surjective (ofTangentSpace I p) := by
     refine (D.apply_eq_of_eventuallyEq hgerm).trans ?_
     refine (D.apply_add _ _).trans ?_
     rw [apply_const, zero_add]
-    refine (D.apply_sum _ _).trans (Finset.sum_congr rfl fun i _ ↦ ?_)
+    refine (map_sum D _ _).trans (Finset.sum_congr rfl fun i _ ↦ ?_)
     refine (D.apply_mul (X i) (Y i)).trans ?_
     rw [hXp, zero_mul, zero_add]
   have hv : fderiv ℝ (f ∘ φ.symm) (φ p) (∑ i, D (X i) • b i : E) =

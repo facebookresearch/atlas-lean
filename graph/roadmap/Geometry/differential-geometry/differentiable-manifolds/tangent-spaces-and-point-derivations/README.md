@@ -9,7 +9,7 @@
 - [Apply add](apply-add.md)
 - [Apply sub](apply-sub.md)
 - [Apply smul](apply-smul.md)
-- [Apply sum](apply-sum.md)
+- [Additive monoid homomorphisms preserve finite sums](apply-sum.md)
 - [Of Tangent Space](of-tangent-space.md)
 - [Of Tangent Space apply apply](of-tangent-space-apply-apply.md)
 - [Hfdifferential of Tangent Space](hfdifferential-of-tangent-space.md)

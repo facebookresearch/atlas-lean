@@ -9,5 +9,5 @@
 - [The sum of two Poisson ideals inside an ideal](sup-poisson.md)
 - [The Poisson core is a Poisson ideal](poisson-core-poisson.md)
 - [The Poisson core is contained in the ideal](poisson-core-le.md)
-- [Poisson ideals inside an ideal lie in its Poisson core](le-poisson-core.md)
+- [Every element of a subset is at most its supremum](le-poisson-core.md)
 - [Universal property of the Poisson core](poisson-core-is-greatest.md)

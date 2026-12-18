@@ -45,19 +45,9 @@ structure IsDezaWith (n k b a : ℕ) : Prop where
     Fintype.card (G.commonNeighbors u v) = a ∨
       Fintype.card (G.commonNeighbors u v) = b
 
-/-- **Parameter bound $a \le k$ for Deza graphs.** If a finite simple graph $G$ is a Deza graph
-with parameters $(n, k, b, a)$, then $a \le k$. -/
-theorem IsDezaWith.a_le_k {n k b a : ℕ} (h : G.IsDezaWith n k b a) : a ≤ k :=
-  le_trans h.a_le_b h.b_le_k
-
-/-- **Parameter bound $b < n$ for Deza graphs.** If a finite simple graph $G$ is a Deza graph
-with parameters $(n, k, b, a)$, then $b < n$. -/
-theorem IsDezaWith.b_lt_n {n k b a : ℕ} (h : G.IsDezaWith n k b a) : b < n :=
-  lt_of_le_of_lt h.b_le_k h.k_lt_n
-
 /-- **Parameter bound $a < n$ for Deza graphs.** If a finite simple graph $G$ is a Deza graph
 with parameters $(n, k, b, a)$, then $a < n$. -/
 theorem IsDezaWith.a_lt_n {n k b a : ℕ} (h : G.IsDezaWith n k b a) : a < n :=
-  lt_of_le_of_lt h.a_le_k h.k_lt_n
+  lt_of_le_of_lt (le_trans h.a_le_b h.b_le_k) h.k_lt_n
 
 end SimpleGraph
