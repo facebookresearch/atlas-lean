@@ -24,6 +24,8 @@ Here $h$ is a polynomial whose $r$th power is $f$, not a zero of $f$. The logari
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), specialized to integer coefficients, for the coefficient sequence and the power $h^r$.
 - [L1 norm as a sum over the support](../../../zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/l1-norm-def.md), with the usual absolute value. The same support is counted by $\tau$, without weighting its elements.
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md), for $\|h\|_2$ and the exponents $1/r$ and $2/r$; the bases are nonnegative.
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md), with $\log_2 x=\log x/\log 2$; here $\|f\|_1\ge2$.
 
 ## Proof depends on
 
