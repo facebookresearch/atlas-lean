@@ -147329,6 +147329,7 @@
 "MathlibExt.Probability.tendsto_map_of_tendsto_of_ae_continuousAt": "83a25a11a3f5449f",
 "MathlibExt.Probability.tendsto_map_of_tendsto_of_ae_continuousAt_polish": "561cb11ca622fa3c",
 "MathlibExt.Probability.tendsto_stationary_of_unique": "fc52680996710ea3",
+"MathlibExt.Probability.three_exposure_hit_inverse": "4f2888e16508fba6",
 "MathlibExt.Probability.totalVariationDist_cappedBlockRejection_le": "499af45e9fc78019",
 "MathlibExt.Probability.transverse_geometric_median_bias": "72ba3ba716ebf783",
 "MathlibExt.Probability.truncated_lifetime_centroid_split": "29bc89d04ed41653",
