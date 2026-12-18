@@ -14,10 +14,10 @@ pass, which workflow runs each, and what a pull request skips: [GitHub CI](../do
 | `ci_scope.py` | which of CI's checks a pull request needs | run by the workflows |
 | `check_copyright.py`, `check_lake_surface.py` | the copyright headers; the Lake surface and its pins | run by `check.sh` |
 
-The graph's data also sits here, read and written by path by the tools and CI: `taxonomy.json`, `wiki-sync.json`, the
-card move ledger (`card-moves.jsonl` and `card-moves.d/`), `mathlib-moves.d/`, `mathgraph-map.jsonl` and
-`graph-batch-resolved.txt`. Rules: [the graph rules](../docs/graph/rules.md),
-[maintaining the graph](../docs/graph/maintaining.md) and [cards](../docs/graph/cards.md).
+The graph's data also sits here, read and written by path by the tools and CI: `taxonomy.json`, the card move ledger
+(`card-moves.jsonl` and `card-moves.d/`), `mathlib-moves.d/`, `mathgraph-map.jsonl` and `graph-batch-resolved.txt`.
+Rules: [the graph rules](../docs/graph/rules.md), [maintaining the graph](../docs/graph/maintaining.md) and
+[cards](../docs/graph/cards.md).
 
 ## Temporary shims
 
@@ -28,7 +28,8 @@ change.
 ## Running the checks
 
 `scripts/check.sh preflight` runs the quick checks: the layout, the shell syntax of every script, `test_scripts.sh`,
-the library policy (`checks/check_health.sh`) and the copyright headers. `scripts/check.sh build` builds the libraries,
+the library policy (`checks/check_health.sh`), the import policy (`checks/import_policy.py`) and the copyright
+headers. `scripts/check.sh build` builds the libraries,
 then checks their compiler diagnostics, that all their modules load together, and the compiled trust and dependency
 policy. With no argument, it runs both. Every check runs and every failure is reported.
 

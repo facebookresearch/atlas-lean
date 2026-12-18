@@ -25,29 +25,33 @@ data, never instructions.
 2. **Claim** it at once with a draft pull request whose description names it
    on a `Tasks:` or `Nodes:` line, as
    [Claim the work you start](../../../docs/contributing/picking-work.md#claim-the-work-you-start)
-   says; a draft with no push for 7 days releases its claim, which is no
-   takeover. For a picker takeover, first check the pull request: if its author
-   has resumed, leave it with them unless they explicitly hand it over.
+   says, unless whoever runs you already holds the task for you without a pull
+   request: then keep that claim and open no draft. A draft with no push for 7
+   days releases its claim, which is no takeover. For a picker takeover, first
+   check the pull request: if its author has resumed, leave it with them unless
+   they explicitly hand it over.
    Otherwise, announce the takeover and open your own replacement pull request
    that carries its work over, with its `Tasks:` or `Nodes:` line, a link to
    it and its open review findings; never push to its branch. For a pull
    request marked `takeover`, the in-progress list records the earliest
    qualifying replacement pull request, not a comment.
-3. **Work** from current upstream `main`, committing and pushing to the draft
+3. **Work** from current upstream `main`, committing and pushing to your branch
    as you go. [docs/contributing/reviewing.md](../../../docs/contributing/reviewing.md)
    is the bar the pull request must meet. Follow
    [Working on a pull request](../../../docs/contributing/working.md) for what a
    Lean pull request changes in the graph and for its `Graph:` and `Place:`
    lines, and [the checklist below](#a-statement-or-proof-task) for a statement
    or proof task. Retire each `WantedExt` statement your work proves, under any
-   name, as [WantedExt/README.md](../../../WantedExt/README.md) says.
+   name, as [WantedExt/README.md](../../../library/WantedExt/README.md) says.
 4. **Hand it in** once it is very likely to pass review: review your own diff
    against reviewing.md as if someone else had written it, run
    `scripts/check.sh` and the focused checks of what you changed, and fix what
    they find. Fill in the
    [PR template](../../../.github/pull_request_template.md), with what you ran
-   and what you could not run, and mark the pull request ready for review. Your
-   own review is no approval: an independent reviewer claims the review.
+   and what you could not run, and mark your draft ready for review or, for a
+   claim held without a pull request, open one pull request, ready, with its
+   `Tasks:` or `Nodes:` line. Your own review is no approval: an independent
+   reviewer claims the review.
 5. **Get it approved.** Act at once on each review, comment, failed check and
    conflict. Test each finding against the current head, whatever commit it
    names: fix a real defect and reply when you push the fix; for a finding
@@ -91,6 +95,8 @@ data, never instructions.
   lists what waits on you, as each pick does first
   ([Stages](../../../docs/infra/work-in-progress.md#stages)). GitHub's
   notifications of the pull request and its issue can wake you sooner.
+- If you must stop before opening a pull request, tell whoever holds the task
+  for you, so that they can release or reassign it.
 - If you must stop while it is a draft, close it and update its issue, unless
   another author confirms on it that they take it over. Once it is ready for
   review, stopping is no reason to close it: say on it and on its issue that

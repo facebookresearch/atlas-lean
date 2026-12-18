@@ -1,5 +1,7 @@
 # Period functions and limit cycles of planar systems
 
+- [The Van der Pol oscillator and its attracting cycle](van-der-pol-oscillator/README.md)
+
 - [A curve turning at angular speed bounded away from zero returns to its initial ray](exists-pos-mul-eq-of-le-abs-im-div.md)
 - [The equivariant vector field iz + (z z̄)^n z^(k+1)](field.md)
 - [Global solutions of the equivariant planar vector field](is-solution.md)
@@ -20,6 +22,8 @@
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
 - [Hilbert's sixteenth problem: ovals of real algebraic curves and limit cycles](hilbert-s-sixteenth-problem/README.md): the finiteness of the limit cycles of a polynomial vector field, and the open question of a bound by the degree
 - [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
+- [Half-returns in an odd damping system](half-returns-in-an-odd-damping-system/README.md)
+- [An explicit solution tracing the unit circle](explicit-unit-circle-solution.md)
 
 ## Divergence and closed trajectories in planar regions
 

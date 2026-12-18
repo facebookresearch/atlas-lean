@@ -21,7 +21,7 @@ where $J(u_1,u_2)=(-u_2,u_1)$ and $D_{Jf(a)}M(a)$ denotes the derivative at $s=0
 - [Normal displacement after one return](normal-displacement-after-one-return.md)
 - [First variation of the normal return displacement](first-variation-of-normal-return-displacement.md)
 - [Mixed return-displacement derivative at a Melnikov zero](mixed-return-displacement-derivative-at-a-zero.md)
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Expansion
 

@@ -30,7 +30,7 @@ Latitude measures robustness to random state perturbations (a large basin is har
 
 ## Proof depends on
 
-- [Green's theorem](../../../../../Analysis/real-functions/multivariable-calculus/greens-theorem.md)
+- [Green's theorem](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md)
 
 ## Sources
 

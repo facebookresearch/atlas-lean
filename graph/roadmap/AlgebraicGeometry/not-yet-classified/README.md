@@ -1196,7 +1196,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [QMCoarse Moduli](qmcoarse-moduli/README.md)
 - [Relative Group Law Etale](relative-group-law-etale/README.md)
 - [Structure Constants](structure-constants/README.md)
-- [Abelian De Rham Comparison](abelian-de-rham-comparison/README.md)
 - [An affine scheme geometrically reduced over a field has a geometrically reduced ring](is-geometrically-reduced-of-geometricall.md)
 - [Root T](root-t.md)
 - [Roots Of Unity Functor](roots-of-unity-functor.md)
@@ -1232,3 +1231,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Stable Marked Curve](stable-marked-curve/README.md)
 - [The Fermat Hessian cubic has a rational flex and a short Weierstrass model](fermat-hesse-cubic-weierstrass.md)
 - [Inverse Weierstrass charts for the two Fermat quartics](fermat-quartic-weierstrass-charts.md)
+- [Divisor Pullback Tensors](native-pullback-tensor.md)

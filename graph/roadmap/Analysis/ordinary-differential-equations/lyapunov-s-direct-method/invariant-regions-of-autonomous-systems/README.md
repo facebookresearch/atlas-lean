@@ -1,5 +1,7 @@
 # Invariant regions of autonomous systems
 
+- [Logistic growth with constant harvesting](constant-rate-harvesting/README.md)
+
 - [Epsilon–delta characterization of the positive tangent cone](mem-pos-tangent-cone-at-iff.md)
 - [Velocities of curves in a set lie in its positive tangent cone](mem-pos-tangent-cone-at-of-curve.md)
 - [Tangency preserves a closed set along solutions](maps-to-of-mem-pos-tangent-cone-at.md)
