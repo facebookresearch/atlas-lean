@@ -153,6 +153,36 @@ noncomputable def twiceScore {n : ℕ} (k : Cutoff) (A B : SimpleGraph (Fin (2 *
     Nat.card {K : (A ⊔ B).ConnectedComponent // IsOddPathComponent A B K ∧
       (Cutoff.finite r).allowsPath (vertices K - 1)}
 
+/-- **The σ_2 distance is the breakpoint distance, and the σ_k distance is nonincreasing in
+$k$.** Let $A$ and $B$ be genomes on the same $N$ genes: simple graphs on the $2N$ extremities
+`Fin (2 * N)` in which each extremity lies in at most one adjacency. Let $c_i$ and $p_j$ be the
+numbers of cycles of length $i$ and of paths of length $j$ in their breakpoint graph, let
+$\sigma_k = c_2 + c_4 + \dots + c_k + \frac12 (p_0 + p_2 + \dots + p_{k-2})$ for even $k \ge 2$,
+let $\sigma_\infty$ be the total number of cycles plus half the number of paths of even length
+(`twiceScore k A B` is $2\sigma_k$), and let $d_k(A, B) = N - \sigma_k$ be their σ_k distance.
+Then:
+
+1. $d_2(A, B) = N - |\mathcal A(A) \cap \mathcal A(B)| -
+   \frac12 |\mathcal T(A) \cap \mathcal T(B)|$, the breakpoint distance, where
+   $\mathcal A(A) \cap \mathcal A(B)$ is the set of adjacencies of both genomes and
+   $\mathcal T(A) \cap \mathcal T(B)$ is the set of extremities that are telomeres of both;
+2. $d_{k'}(A, B) \le d_k(A, B)$ for all even $k$ and $k'$ with $2 \le k \le k'$;
+3. $d_\infty(A, B) \le d_k(A, B)$ for every even $k \ge 2$.
+
+All three are stated for twice the distances, $2N - 2\sigma_k$, as integers; the finite cutoff
+`.finite r` is $k = 2(r + 1)$.
+
+Source: [L. Cunha, T. Lopes, U. Souza, L. Bohnenkämper, M. D. V. Braga and J. Stoye, *Closing the
+complexity gap of the double distance problem* (§2.1, p. 4)][cunha2025closing]. -/
+public theorem_wanted sigmaKDistance_breakpoint_and_antitone {N : ℕ}
+    (A B : SimpleGraph (Fin (2 * N))) (hA : IsGenome A) (hB : IsGenome B) :
+    2 * (N : ℤ) - twiceScore (.finite 0) A B =
+        2 * (N : ℤ) - 2 * (Nat.card (A ⊓ B).edgeSet : ℤ) -
+          (Nat.card {v // IsTelomere A v ∧ IsTelomere B v} : ℤ) ∧
+      (∀ r r' : ℕ, r ≤ r' →
+        2 * (N : ℤ) - twiceScore (.finite r') A B ≤ 2 * (N : ℤ) - twiceScore (.finite r) A B) ∧
+      ∀ r : ℕ, 2 * (N : ℤ) - twiceScore .unbounded A B ≤ 2 * (N : ℤ) - twiceScore (.finite r) A B
+
 /-- Twice the distance for a chosen resolution. There are twice as many genes after
 whole-genome duplication. Using integers here avoids truncating a subtraction. -/
 noncomputable def resolutionCost (k : Cutoff) (i : InstanceData)
