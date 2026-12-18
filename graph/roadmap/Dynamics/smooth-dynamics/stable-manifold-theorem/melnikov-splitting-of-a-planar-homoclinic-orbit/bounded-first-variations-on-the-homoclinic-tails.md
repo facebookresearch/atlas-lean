@@ -14,9 +14,9 @@ Here $s$ is the real orbit-time parameter, and the remainder is taken as $\varep
 - [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
-## Expansion
+## Proof depends on
 
-Attach the local parameter-dependent stable and unstable manifold charts of the continued hyperbolic periodic orbit from Theorem 12.10, used to control the corresponding tails in Lemma 13.3.
+- [Parameter-dependent charts for the two local fibers of the continued periodic orbit](parameter-dependent-periodic-tail-charts.md)
 
 ## Sources
 
