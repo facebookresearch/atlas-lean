@@ -277,18 +277,6 @@ private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.len
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
-private theorem length_encode_list_le (c : List ℕ) (b : ℕ) (h : ∀ v ∈ c, v.size ≤ b) :
-    (bitEncode c).length ≤ c.length * (2 * b + 1) := by
-  induction c with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons v c ih =>
-    have hv := h v (by simp)
-    have hc := ih fun u hu => h u (by simp [hu])
-    change (delimit (bitEncode v) ++ bitEncode c).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    have : (bitEncode v).length = v.size := BinaryNatEncoding.length_encodeNat v
-    omega
-
 /-- **The certificate is short.** On an encoding `x` of a well-formed instance whose graph has a
 Hamiltonian cycle, the vertex list of the cycle has at most `(|x| + 1)²` bits. -/
 private theorem length_certificateOf_le {x : List Bool} {i : HamiltonianCycleUndirectedInstance}
@@ -312,7 +300,7 @@ private theorem length_certificateOf_le {x : List Bool} {i : HamiltonianCycleUnd
     have := size_decodeNat_le Np
     rw [en] at this
     exact (Nat.size_le_size u.isLt.le).trans this
-  have hl := length_encode_list_le _ _ hsize
+  have hl := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le _ _ hsize
   simp only [List.length_append, length_delimit]
   have h₁ : (certificateOf q).length * (2 * (Np.length + 1) + 1) ≤
       Ep.length * (2 * (Np.length + 1) + 1) := Nat.mul_le_mul_right _ hcount

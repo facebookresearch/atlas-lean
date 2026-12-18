@@ -28,7 +28,8 @@ whenever `P` is (`polyPairsF`).
 * `pairsB R l` checks `R a b` for every two entries `a` before `b` of a list `l`;
   `pairsB_eq_true` reads it as `List.Pairwise`.
 * `pairsF P c xs` is `pairsB (P c)` on the payloads of `xs`, and is `false` when `xs` is not a
-  sequence of complete frames; `pairsF_decode` reads it on a decoded list.
+  sequence of complete frames; `pairsF_frames` and `pairsF_decode` read it on framed and on
+  decoded lists.
 * `polyPairsF`: the check is polynomial-time.
 -/
 
@@ -51,12 +52,6 @@ def pairsB {X : Type} (R : X → X → Bool) : List X → Bool
   | [] => true
   | x :: xs => xs.all (R x) && pairsB R xs
 
-/-- **The check on every pair of entries is `List.Pairwise`.** For a map $R$ from pairs of elements
-of a type $X$ to Booleans and a list $l = (x_1, \dots, x_k)$ of elements of $X$,
-$\mathrm{pairs}_R(l) = \mathrm{true}$ if and only if $R(x_i, x_j) = \mathrm{true}$ for all
-positions $1 \le i < j \le k$.
-
-Source: derived here. -/
 theorem pairsB_eq_true {X : Type} (R : X → X → Bool) (l : List X) :
     pairsB R l = true ↔ l.Pairwise fun a b => R a b = true := by
   induction l with
@@ -79,12 +74,6 @@ def pairsF (P : List Bool → List Bool → List Bool → Bool) (c xs : List Boo
   | some bs => pairsB (P c) bs
   | none => false
 
-/-- **The check on every pair of frames of a framed list.** Write $\delta(p)$ for the
-self-delimiting form of a bit string $p$. For a map $P$ from triples of bit strings to Booleans and
-bit strings $c, x_1, \dots, x_k$, $\mathrm{pairsF}_P(c, \delta(x_1) \cdots \delta(x_k))$ is
-$\mathrm{true}$ exactly when $P(c, x_i, x_j) = \mathrm{true}$ for all $1 \le i < j \le k$.
-
-Source: derived here. -/
 theorem pairsF_frames (P : List Bool → List Bool → List Bool → Bool) (c : List Bool)
     (bs : List (List Bool)) : pairsF P c (bs.map delimit).flatten = pairsB (P c) bs := by
   simp [pairsF, undelimitBlocks_flatten_delimit]
@@ -183,14 +172,16 @@ private theorem polyStepP {P : List Bool → List Bool → List Bool → Bool}
 bit strings $u$ and $v$, and
 $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
 self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$, let
-$\mathrm{first}(s)$ be the payload of the first self-delimiting frame of $s$ and
-$\mathrm{after}(s)$ the bit string after that frame, as in
-`Cslib.Complexity.PolynomialEncoding.FrameLoop.firstFrame` and
-`Cslib.Complexity.PolynomialEncoding.FrameLoop.afterFrame`. Let $P$ be a map from triples of bit
-strings to Booleans, and let $\mathrm{pairsF}_P(c, x)$ be $\mathrm{true}$ exactly when
-$x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit strings $x_1, \dots, x_k$ with
-$P(c, x_i, x_j) = \mathrm{true}$ for all $1 \le i < j \le k$, and $\mathrm{false}$ otherwise.
-Suppose that the map that sends a bit string $s$ to
+$\mathrm{first}(s)$ be the payload of the first self-delimiting frame of $s$ and $\mathrm{after}(s)$
+the bit string after that frame: $\mathrm{first}(\delta(p) r) = p$ and
+$\mathrm{after}(\delta(p) r) = r$ for all bit strings $p$ and $r$, and when $s$ has no complete
+first frame, that is, when $s$ is $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, $\mathrm{first}(s) = (q_1, \dots, q_k)$ and $\mathrm{after}(s)$ is empty. Let $P$
+be a map from triples of bit strings to Booleans, and let $\mathrm{pairsF}_P(c, x)$ be
+$\mathrm{true}$ exactly when $x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit
+strings $x_1, \dots, x_k$ with $P(c, x_i, x_j) = \mathrm{true}$ for all $1 \le i < j \le k$, and
+$\mathrm{false}$ otherwise. Suppose that the map that sends a bit string $s$ to
 $P(\mathrm{first}(s), \mathrm{first}(s'), \mathrm{after}(s'))$, where $s' = \mathrm{after}(s)$, is
 polynomial-time computable on all bit strings; on $s = \delta(c) \delta(x) y$ it takes the value
 $P(c, x, y)$. If $C$ and $X$ are polynomial-time computable maps from bit strings to bit strings,
@@ -234,15 +225,6 @@ theorem polyPairsF {P : List Bool → List Bool → List Bool → Bool}
 
 /-! ### The check on decoded lists -/
 
-/-- **The check on every pair of frames reads a decoded list.** Let $\alpha$ be a type with a
-canonical bitstring encoding, let $x$ be a bit string that decodes to a list
-$(a_1, \dots, a_k)$ of elements of $\alpha$, let $c$ be a bit string, let $P$ be a map from triples
-of bit strings to Booleans and $R$ a map from pairs of elements of $\alpha$ to Booleans such that
-$P(c, y, z) = R(a, b)$ whenever the bit strings $y$ and $z$ decode to $a$ and $b$. Then
-$\mathrm{pairsF}_P(c, x) = \mathrm{true}$ if and only if $R(a_i, a_j) = \mathrm{true}$ for all
-$1 \le i < j \le k$, that is, $\mathrm{pairsF}_P(c, x) = \mathrm{pairs}_R(a_1, \dots, a_k)$.
-
-Source: derived here. -/
 theorem pairsF_decode {α : Type} [BitstringEncoding α]
     {P : List Bool → List Bool → List Bool → Bool} {R : α → α → Bool} {c x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as)
