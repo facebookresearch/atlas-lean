@@ -20,7 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
-public import WantedExt.Analysis.KadisonSingerPureStateExtensionOWR4807Problem001Wanted
+public import MathlibExt.Analysis.StatesOnEll2
 
 @[expose] public section
 
