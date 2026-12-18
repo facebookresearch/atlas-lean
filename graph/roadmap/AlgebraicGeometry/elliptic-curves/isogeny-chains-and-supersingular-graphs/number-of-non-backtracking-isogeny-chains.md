@@ -15,11 +15,10 @@ $$
 
 ## Proof depends on
 
+
 - [Counting subgroups of prime-power order in the torsion of an elliptic curve](number-of-cyclic-subgroups-of-prime-power-torsion.md)
-
-## Expansion
-
-By the correspondence, these classes are in bijection with the cyclic subgroups of order $\ell^m$ of $E_0$, of which there are $\ell^m+\ell^{m-1}$. Directly: the first step has $\ell+1$ choices of kernel, and every later step has $\ell$, since exactly one of the $\ell+1$ subgroups of order $\ell$ of $E_i$ is the kernel of $\hat\varphi_i$; this is the $(\ell+1)$-regular tree of depth $m$ in which isomorphic curves are not identified.
+- [Kernels classify cyclic prime-power isogenies](cyclic-isogenies-classified-by-kernel.md)
+- [Branching of the non-backtracking isogeny chain tree](non-backtracking-chain-tree-branching.md)
 
 ## Sources
 
