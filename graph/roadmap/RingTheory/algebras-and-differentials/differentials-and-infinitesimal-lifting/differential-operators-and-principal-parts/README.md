@@ -21,7 +21,7 @@ What replaces a linear map when multiplication by a scalar need not commute with
 
 - [Base change of the tensor square and its multiplication map](tensor-square-and-multiplication.md)
 - [The diagonal ideal after extension of scalars](extended-diagonal-ideal.md)
-- [Base change of an affine infinitesimal neighbourhood](affine-infinitesimal-neighbourhood.md)
+- [Tensoring with a quotient and affine infinitesimal neighbourhoods](affine-infinitesimal-neighbourhood.md)
 - [The map on principal parts from a commutative square of rings](principal-parts-ring-square.md)
 - [Arbitrary base change of the algebra of principal parts](principal-parts-scalar-extension.md)
 - [Localizing the algebra of principal parts](localization.md)

@@ -26,7 +26,9 @@ The result concerns the algebra itself and requires no flatness of $A'$ over $A$
 - For a $B$-algebra $E$, transitivity of scalar extension identifies $E\otimes_B (B\otimes_A A')$ with $E\otimes_A A'$.
 - [Base change of the tensor square and its multiplication map](tensor-square-and-multiplication.md)
 - [The diagonal ideal after extension of scalars](extended-diagonal-ideal.md)
-- [Base change of an affine infinitesimal neighbourhood](affine-infinitesimal-neighbourhood.md)
+- [Interchanging tensor factors](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md) via `Algebra.TensorProduct.comm`, to put $A'$ on the left.
+- [Tensoring with a quotient and affine infinitesimal neighbourhoods](affine-infinitesimal-neighbourhood.md) via `Algebra.TensorProduct.tensorQuotientEquiv` with $D=B\otimes_A B$, $J=\ker(D\to B)$ and quotient ideal $J^{n+1}$ in $D$. The pure-tensor formula uses `Algebra.TensorProduct.tensorQuotientEquiv_apply_tmul`.
+- [Extension of an ideal power](../../../commutative-rings/prime-ideals-and-radicals/extension-of-ideal-powers.md) via `Ideal.map_pow`, for $J^{n+1}D'=(JD')^{n+1}$ in $D'=B'\otimes_{A'}B'$.
 
 ## Related results
 
@@ -34,5 +36,7 @@ The result concerns the algebra itself and requires no flatness of $A'$ over $A$
 
 ## Sources
 
+- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`Algebra.TensorProduct.tensorQuotientEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/TensorProduct/Quotient.lean#L96 "Algebra.TensorProduct.tensorQuotientEquiv"), [`Algebra.TensorProduct.tensorQuotientEquiv_apply_tmul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/TensorProduct/Quotient.lean#L113 "Algebra.TensorProduct.tensorQuotientEquiv_apply_tmul") and [`Ideal.map_pow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L675 "Ideal.map_pow") for the quotient comparison at order $n$.
+- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`Algebra.TensorProduct.comm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/TensorProduct/Maps.lean#L373 "Algebra.TensorProduct.comm") and [`Algebra.TensorProduct.comm_tmul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/TensorProduct/Maps.lean#L381 "Algebra.TensorProduct.comm_tmul") for the algebra isomorphism interchanging the factors and its action on pure tensors.
 - A. Grothendieck, [*Éléments de géométrie algébrique IV, quatrième partie*](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Publications Mathématiques de l’IHÉS 32 (1967), §16.3.7, p. 15, for the affine formula and scalar convention; §16.4.4 and Proposition 16.4.5, pp. 18–19, for the map and its bijectivity. The flatness hypothesis in Corollary 16.4.6, p. 19, concerns associated graded pieces.
 - A. Grothendieck, [*Éléments de géométrie algébrique I. Le langage des schémas*](https://www.numdam.org/item/PMIHES_1960__4__5_0.pdf), Publications Mathématiques de l’IHÉS 4 (1960), Proposition 3.3.9, pp. 109–110, for transitivity of base change, and Corollary 3.3.10, p. 110, for the two tensor factors.
