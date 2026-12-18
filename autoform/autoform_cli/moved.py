@@ -475,7 +475,7 @@ def routes(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str]
 
 # The system's git, found only in /usr/bin or /bin, with no configuration but the repository's own and no replacement
 # object: what HEAD names cannot depend on the environment render runs in. The program is named "git", as every
-# module but lean_probe names the programs it starts (autoform/tests/test_lean_boundary.py).
+# module names the programs it starts (autoform/tests/test_lean_boundary.py).
 _GIT_ENV = {"PATH": "/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
             "GIT_NO_REPLACE_OBJECTS": "1", "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
 

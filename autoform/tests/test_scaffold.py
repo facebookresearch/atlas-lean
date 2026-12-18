@@ -19,7 +19,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from autoform_cli import annotation_writer
 from autoform_cli import scaffold as scaffold_module
 from autoform_cli.coverage import load_coverage
 from autoform_cli.graph import load_graph
@@ -778,11 +777,11 @@ def test_the_review_gate_runs_with_the_marker_and_fails_on_reviews_without_it(
         (project / "blueprint/roadmap/result.md").write_text(
             "---\nreview_approved: sha256:" + "a" * 64 + "\n---\n\n# Result\n", encoding="utf-8"
         )
-    if setup == "annotated approval":  # as `migrate links` writes it
-        blueprint = project / "blueprint"
-        facts = {"review_approved": "sha256:" + "a" * 64}
-        changes = annotation_writer.encode(blueprint, blueprint / "roadmap/result.md", facts)
-        annotation_writer.write({path: data for path, data in changes.items() if data is not None}, {})
+    if setup == "annotated approval":  # as `migrate links` wrote it
+        links = project / "blueprint/links/roadmap"
+        links.mkdir(parents=True, exist_ok=True)
+        approval = {"extensions": {"org.autoform": {"review_approved": "sha256:" + "a" * 64}}}
+        (links / "result.jsonl").write_text(json.dumps(approval) + "\n", encoding="utf-8")
     if setup in {"marker", "marker with cards"}:
         marker.write_text("autoform-review-policy/v1\n", encoding="utf-8")
     elif setup == "wrong marker":

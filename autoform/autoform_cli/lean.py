@@ -12,8 +12,7 @@ rather than guessing.
 
 Indexing reads the whole Lean root or nothing (the user-facing rules are in
 ``autoform_cli/reference/validation-and-audit.md``). Besides ``.lean`` files,
-the walk reads only ``manifest.json``, to recognize skeleton and review packet
-output folders, and ``publication.json``, to recognize rendered sites; every
+the walk reads only ``publication.json``, to recognize rendered sites; every
 command skips the same folders, so ``render`` and the other commands index the
 same files. ``render`` marks the site it is writing before it copies any file
 into it, so a command that indexes during a render skips it too. ``mkdocs
@@ -161,27 +160,8 @@ _IGNORED_DIRECTORIES = frozenset(
 )
 # ``Build`` can be a Lean namespace directory, so only this spelling is ignored.
 _EXACT_IGNORED_DIRECTORIES = frozenset({"build"})
-#: A packet tree still being staged beside its destination, skipped by name,
-#: so a stage an older writer left without its manifest is not project source.
-_OUTPUT_STAGE = re.compile(r"\A\..+\.autoform-stage-[0-9a-f]{16}\Z")
-_MANAGED_OUTPUT_MANIFEST = "manifest.json"
-_MANAGED_OUTPUT_MANIFEST_BYTE_LIMIT = 16 * 1024 * 1024
-# Skeleton manifests grow with the declaration set, and their sorted schema key
-# follows the entries, so their classification bound is intentionally larger.
 _SNAPSHOT_ATTEMPTS = 3
 _SNAPSHOT_RETRY_DELAY_SECONDS = 0.05
-#: Known schemas of the skeleton command's packet and passage manifests.
-PACKET_SCHEMA = "autoform-skeleton-packets/v2"
-PASSAGE_SCHEMA = "autoform-skeleton-passages/v2"
-REVIEW_PACKET_SCHEMA = "autoform-review-packets/v1"
-MANAGED_OUTPUT_SCHEMAS = frozenset(
-    {
-        ("packets", "autoform-skeleton-packets/v1"),
-        ("packets", PACKET_SCHEMA),
-        ("passages", "autoform-skeleton-passages/v1"),
-        ("passages", PASSAGE_SCHEMA),
-    }
-)
 #: Render marks each finished site with this manifest. ``mkdocs`` copies it
 #: into its own output, so both folders hold rendered copies, never sources.
 PUBLICATION_MANIFEST = "publication.json"
@@ -190,7 +170,6 @@ PUBLICATION_MANIFEST = "publication.json"
 PUBLICATION_SCHEMA = "autoform-publication/v3"
 #: Sites render may replace: each records a file inventory to check first.
 _REPLACEABLE_SCHEMAS = frozenset({"autoform-publication/v2", PUBLICATION_SCHEMA})
-_IGNORED_OUTPUT_SCHEMAS = MANAGED_OUTPUT_SCHEMAS | {("packets", REVIEW_PACKET_SCHEMA)}
 
 @dataclass(frozen=True, slots=True)
 class Alias:
@@ -670,11 +649,6 @@ def _lean_tree_selection(
                 lambda _data: False,
                 presence_only=True,
             ),
-            OpaqueDirectoryMarker(
-                _MANAGED_OUTPUT_MANIFEST,
-                _MANAGED_OUTPUT_MANIFEST_BYTE_LIMIT,
-                _is_managed_output_manifest_bytes,
-            ),
             # A rendered site, and mkdocs' copy of one, holds copies of the
             # blueprint's files. Render marks its stage before copying into it;
             # mkdocs can copy files into site/ before it copies the manifest.
@@ -711,9 +685,9 @@ def _lean_snapshot_includes(
 ) -> bool:
     if _lean_path_is_excluded(relative, excluded):
         return False
-    # The suffix is compared exactly, as Lake's module globs, skeleton and the
-    # servers do, so ``A.LEAN`` is not a Lean source even on a case-insensitive
-    # volume where ``import A`` could open it.
+    # The suffix is compared exactly, as Lake's module globs and the servers do,
+    # so ``A.LEAN`` is not a Lean source even on a case-insensitive volume where
+    # ``import A`` could open it.
     if stat.S_ISLNK(mode):
         # Editor lock links (``.#Name.lean``) are never read, so they are skipped;
         # any other ``.lean`` link, live or dangling, is captured and refused.
@@ -732,7 +706,6 @@ def _lean_path_is_excluded(
     return (
         bool(_IGNORED_DIRECTORIES.intersection(folded_parts))
         or bool(_EXACT_IGNORED_DIRECTORIES.intersection(relative.parts))
-        or any(_OUTPUT_STAGE.match(part) for part in relative.parts)
         or any(
             len(folded_parts) >= len(prefix_parts)
             and folded_parts[: len(prefix_parts)] == prefix_parts
@@ -840,25 +813,6 @@ def _trie_expression(node: dict) -> bytes:
         return expression
     group = b"(?:" + b"|".join(branches) + b")"
     return expression + (group + b"?" if None in node else group)
-
-
-def _is_managed_output_manifest_bytes(data: bytes) -> bool:
-    if len(data) > _MANAGED_OUTPUT_MANIFEST_BYTE_LIMIT:
-        return False
-    try:
-        value = json.loads(data.decode("utf-8"))
-    except (UnicodeError, ValueError, RecursionError):
-        return False
-    if not isinstance(value, dict):
-        return False
-    kind = value.get("kind")
-    schema = value.get("schema")
-    return (
-        isinstance(kind, str)
-        and isinstance(schema, str)
-        and (kind, schema) in _IGNORED_OUTPUT_SCHEMAS
-        and isinstance(value.get(kind), list)
-    )
 
 
 def _is_complete_publication(data: bytes) -> bool:
@@ -2099,12 +2053,8 @@ __all__ = [
     "Alias",
     "Declaration",
     "LeanSourceError",
-    "MANAGED_OUTPUT_SCHEMAS",
-    "PACKET_SCHEMA",
-    "PASSAGE_SCHEMA",
     "PUBLICATION_MANIFEST",
     "PUBLICATION_SCHEMA",
-    "REVIEW_PACKET_SCHEMA",
     "SourceIndex",
     "SourceLinker",
     "bind_project_source_snapshot",

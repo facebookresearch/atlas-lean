@@ -37,7 +37,6 @@ from autoform_cli.lean import (
     open_project_sources,
     snapshot_project_sources,
 )
-from autoform_cli._managed_output import output_identity, replace_outputs
 
 _SOURCE = """import Mathlib
 
@@ -1219,15 +1218,6 @@ def _write_site(site: Path, generation: int) -> None:
     (site / "index.html").write_text(f"<p>{generation}</p>\n", encoding="utf-8")
 
 
-_PACKETS_MANIFEST = '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-
-
-def _packets_output(folder: Path, revision: int) -> None:
-    folder.mkdir()
-    (folder / "manifest.json").write_text(_PACKETS_MANIFEST, encoding="utf-8")
-    (folder / "Packet.lean").write_text(f"def generated{revision} : Nat := 0\n", encoding="utf-8")
-
-
 def _clone(worker: Path, revision: int) -> None:
     (worker / ".git").mkdir(parents=True)
     (worker / ".git/HEAD").write_text(f"ref: refs/heads/r{revision}\n", encoding="utf-8")
@@ -1279,16 +1269,6 @@ def _atomic_save(folder: Path) -> None:
     os.replace(folder / "notes.md.tmp", folder / "notes.md")
 
 
-def _republish_packets(root: Path) -> None:
-    # Publish as skeleton output does: stage beside the output, move the old
-    # output to a backup, rename the stage into place, drop the backup.
-    generated = root / "review-packets"
-    stage = root / ".review-packets.autoform-stage-1"
-    _packets_output(stage, 1)
-    replace_outputs([(generated, stage, output_identity(generated))])
-    assert sorted(path.name for path in root.iterdir()) == ["Proj", "review-packets"]
-
-
 def _git_folder(path: Path) -> None:
     (path / ".git").mkdir(parents=True)
     _lean(path / "Packet.lean", "generated0")
@@ -1297,16 +1277,6 @@ def _git_folder(path: Path) -> None:
 def _web_app(path: Path, revision: int) -> None:
     path.mkdir()
     (path / "manifest.json").write_text(f'{{"name": "web app {revision}"}}\n', encoding="utf-8")
-
-
-def _expose_packets(generated: Path) -> None:
-    generated.rename(generated.parent / ".held")
-    _lean(generated / "Packet.lean", "exposed")
-
-
-def _rehide_packets(generated: Path) -> None:
-    shutil.rmtree(generated)
-    (generated.parent / ".held").rename(generated)
 
 
 # Each case: (setup, [(moment, change), ...], names the capture must not
@@ -1403,18 +1373,6 @@ _UNRELATED_CHANGES = [
         [("verify", lambda r: _replace(r / "vendor/worker", lambda p: _clone(p, 1)))],
         ("nestedWorker0", "nestedWorker1"),
         id="nested-checkout-recloned",
-    ),
-    pytest.param(
-        lambda r: _packets_output(r / "review-packets", 0),
-        [("verify", _republish_packets)],
-        ("generated0", "generated1"),
-        id="skeleton-output-republished",
-    ),
-    pytest.param(
-        lambda r: _packets_output(r / "hidden", 0),
-        [("verify", lambda r: _remove(r / "hidden"))],
-        ("generated0",),
-        id="skeleton-output-removed",
     ),
     pytest.param(
         lambda r: _git_folder(r / "hidden"),
@@ -1533,18 +1491,6 @@ _LEAN_CHANGES = [
         "X.lean",
         id="lean-named-folder-turned-file-during-verification-walk",
     ),
-    pytest.param(
-        lambda r: _packets_output(r / "review-packets", 0),
-        [("verify", lambda r: _expose_packets(r / "review-packets"))],
-        "review-packets/Packet.lean",
-        id="skeleton-output-replaced-by-lean-folder",
-    ),
-    pytest.param(
-        lambda r: _packets_output(r / "review-packets", 0),
-        [("verify", lambda r: _remove(r / "review-packets/manifest.json"))],
-        "review-packets/Packet.lean",
-        id="skeleton-output-unmarked-in-place",
-    ),
 ]
 
 
@@ -1605,7 +1551,7 @@ def test_marker_candidate_removed_before_it_is_read_is_absent(
     _index(tmp_path, "def kept : Nat := 0\n", "Proj/A.lean")
     site = tmp_path / "site"
     site.mkdir()
-    manifest = site / "manifest.json"
+    manifest = site / "publication.json"
     manifest.write_text('{"name": "web app"}\n', encoding="utf-8")
     original_names = tree_snapshot_module._capture_directory_names
     removed = False
@@ -1613,7 +1559,7 @@ def test_marker_candidate_removed_before_it_is_read_is_absent(
     def list_then_remove(descriptor, **kwargs):
         nonlocal removed
         names = original_names(descriptor, **kwargs)
-        if not removed and "manifest.json" in names:
+        if not removed and "publication.json" in names:
             # The site generator removes its output between the listing and
             # the marker lookup.
             removed = True
@@ -2025,13 +1971,8 @@ def test_search_permission_revoked_at_any_lookup_or_open_blames_the_folder(
     (project / "Sub").mkdir()
     (project / "Sub" / "Nested.lean").write_text("def nested : Nat := 0\n", encoding="utf-8")
     (project / "Link.lean").symlink_to("Basic.lean")
-    (project / "Out").mkdir()
-    (project / "Out" / "manifest.json").write_text(
-        json.dumps({"kind": "packets", "packets": [], "schema": "autoform-skeleton-packets/v2"}),
-        encoding="utf-8",
-    )
     folders = {}
-    for relative in (".", "Project", "Project/Sub", "Project/Out"):
+    for relative in (".", "Project", "Project/Sub"):
         metadata = os.stat(tmp_path / relative)
         folders[metadata.st_dev, metadata.st_ino] = relative
     operations = 0
@@ -2707,37 +2648,6 @@ def test_source_digest_preserves_surrogate_escaped_filename_bytes(tmp_path: Path
     assert os.fsencode(declaration.path.name) == b"Bad_\xff.lean"
 
 
-def test_outer_managed_marker_hides_everything_below_it(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    nested = tmp_path / "generated" / "nested"
-    nested.mkdir(parents=True)
-    (tmp_path / "generated" / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    (nested / "Copied.lean").write_text("def hiddenByOuterMarker : Nat := 0\n")
-    (nested / "manifest.json").write_text("{}\n")
-    original_checkpoint = tree_snapshot_module._tree_snapshot_checkpoint
-    scanned: list[str] = []
-
-    def record_scan(event: str, relative: str) -> None:
-        original_checkpoint(event, relative)
-        if event == "after-directory-list":
-            scanned.append(relative)
-
-    monkeypatch.setattr(tree_snapshot_module, "_tree_snapshot_checkpoint", record_scan)
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("hiddenByOuterMarker") is None
-    # The scan lists every folder it walks; the root shows the hook fired.
-    assert "" in scanned
-    assert "generated/nested" not in scanned
-
-
 def test_empty_non_source_directory_does_not_change_lean_generation(tmp_path: Path) -> None:
     _index(tmp_path, "def canonical : Nat := 0\n", "A.lean")
     before = snapshot_project_sources(tmp_path)
@@ -2791,381 +2701,6 @@ def test_replaced_source_changes_only_the_generation_revision(tmp_path: Path) ->
     assert after.index.line_counts == {Path("A.lean"): 1}
 
 
-@pytest.mark.parametrize(
-    ("kind", "schema"),
-    [
-        ("packets", "autoform-skeleton-packets/v1"),
-        ("packets", "autoform-skeleton-packets/v2"),
-        ("passages", "autoform-skeleton-passages/v1"),
-        ("passages", "autoform-skeleton-passages/v2"),
-        ("packets", "autoform-review-packets/v1"),
-    ],
-)
-def test_managed_skeleton_output_is_not_indexed_as_project_source(
-    tmp_path: Path, kind: str, schema: str
-) -> None:
-    packets = tmp_path / "000-review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-    (packets / "manifest.json").write_text(
-        json.dumps({"kind": kind, kind: [], "schema": schema}) + "\n",
-        encoding="utf-8",
-    )
-
-    index = _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-
-    assert index.find("target").path == Path("Actual.lean")
-
-
-def test_managed_skeleton_output_does_not_change_source_revisions(
-    tmp_path: Path,
-) -> None:
-    _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-    before = snapshot_project_sources(tmp_path)
-    packets = tmp_path / "review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-    (packets / "manifest.json").write_text(
-        json.dumps(
-            {
-                "kind": "packets",
-                "packets": [],
-                "schema": "autoform-skeleton-packets/v2",
-            }
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-
-    after = snapshot_project_sources(tmp_path)
-
-    assert after.revision == before.revision
-    assert after.generation_revision == before.generation_revision
-
-
-def test_managed_output_marker_prunes_before_any_descendant_open(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    (generated / "nested").mkdir(parents=True)
-    (generated / "nested" / "Packet.lean").write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        json.dumps(
-            {
-                "kind": "packets",
-                "packets": [],
-                "schema": "autoform-skeleton-packets/v2",
-            }
-        )
-    )
-    original_read = tree_snapshot_module._read_file
-
-    def refuse_descendant(parent_descriptor, name, *args, **kwargs):
-        if name == "Packet.lean":
-            raise AssertionError("managed descendants must not be opened")
-        return original_read(parent_descriptor, name, *args, **kwargs)
-
-    monkeypatch.setattr(tree_snapshot_module, "_read_file", refuse_descendant)
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_output_descendant_churn_does_not_retry_source_capture(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    packet = generated / "Packet.lean"
-    packet.write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    edits = 0
-
-    def churn_output() -> None:
-        nonlocal edits
-        edits += 1
-        packet.write_text(f"def generated : Nat := {edits}\n")
-
-    _on_checkpoint(monkeypatch, "before-final-verification", churn_output, relative="")
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert edits == 1
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_marker_folder_is_listed_once_per_look_and_never_entered(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # Skeleton output contributes no Lean input, so each walk lists it once to
-    # recognize its marker, and goes no further.
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    (generated / "Packet.lean").write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    original_scandir = tree_snapshot_module.os.scandir
-    opaque_scans = 0
-
-    def count_opaque_scans(path):
-        nonlocal opaque_scans
-        if os.fspath(path) == os.fspath(generated):
-            opaque_scans += 1
-        return original_scandir(path)
-    original_read = tree_snapshot_module._read_file
-
-    def refuse_descendant(path, *args, **kwargs):
-        if os.path.basename(os.fspath(path)) == "Packet.lean":
-            raise AssertionError("managed descendants must not be opened")
-        return original_read(path, *args, **kwargs)
-
-    def add_irrelevant_churn() -> None:
-        for index in range(100):
-            (generated / f"junk-{index}").write_text("junk\n")
-
-    monkeypatch.setattr(tree_snapshot_module.os, "scandir", count_opaque_scans)
-    monkeypatch.setattr(tree_snapshot_module, "_read_file", refuse_descendant)
-    _on_checkpoint(monkeypatch, "before-final-verification", add_irrelevant_churn, relative="")
-
-    snapshot = _snapshot_in_one_attempt(monkeypatch, tmp_path)
-
-    assert opaque_scans == 2
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_output_marker_rewrite_is_captured_once(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # Skeleton output contributes no Lean input, so its manifest is not kept:
-    # a rewrite that is still recognized leaves the folder hidden and is not
-    # a change.
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    (generated / "Packet.lean").write_text("def generated : Nat := 0\n")
-    marker = generated / "manifest.json"
-    marker.write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    changed = False
-
-    def change_marker_once() -> None:
-        nonlocal changed
-        if not changed:
-            changed = True
-            marker.write_text(
-                '{"kind": "packets", "packets": [], '
-                '"schema": "autoform-skeleton-packets/v2"}\n'
-            )
-
-    _on_checkpoint(monkeypatch, "before-final-verification", change_marker_once, relative="")
-    monkeypatch.setattr(lean_module, "_SNAPSHOT_RETRY_DELAY_SECONDS", 0)
-
-    snapshot = _snapshot_in_one_attempt(monkeypatch, tmp_path)
-
-    assert changed
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_marker_at_requested_root_never_prunes_the_root(tmp_path: Path) -> None:
-    (tmp_path / "Root.lean").write_text("def rootSource : Nat := 0\n")
-    (tmp_path / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-
-    index = index_project(tmp_path)
-
-    assert index.find("rootSource") is not None
-
-
-def test_root_managed_marker_churn_does_not_invalidate_sources(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    (tmp_path / "Root.lean").write_text("def stableRootSource : Nat := 0\n")
-    marker = tmp_path / "manifest.json"
-    marker.write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    edits = 0
-
-    def churn_root_marker() -> None:
-        nonlocal edits
-        edits += 1
-        marker.write_text(f"{{\"irrelevant\": {edits}}}\n")
-
-    _on_checkpoint(monkeypatch, "before-final-verification", churn_root_marker, relative="")
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert edits == 1
-    assert snapshot.index.find("stableRootSource") is not None
-
-
-@pytest.mark.parametrize(
-    "limits",
-    [
-        TreeCaptureLimits(max_entries=2),
-        TreeCaptureLimits(max_total_bytes=1),
-    ],
-)
-def test_managed_marker_surface_obeys_capture_limits(
-    tmp_path: Path,
-    limits: TreeCaptureLimits,
-) -> None:
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    (generated / "Packet.lean").write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-
-    with pytest.raises(lean_module.LeanSourceError, match="directory tree exceeds"):
-        snapshot_project_sources(tmp_path, limits=limits)
-
-
-_PACKETS_MARKER = '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-
-
-def _case_alias(generated: Path) -> None:
-    # Lean capture matches the marker by folded name.
-    (generated / "MANIFEST.JSON").write_text(_PACKETS_MARKER, encoding="utf-8")
-
-
-def _case_colliding_markers(generated: Path) -> None:
-    lower, upper = generated / "manifest.json", generated / "MANIFEST.JSON"
-    lower.write_text(_PACKETS_MARKER, encoding="utf-8")
-    upper.write_text("{}\n", encoding="utf-8")
-    if lower.samefile(upper):
-        pytest.skip("filesystem does not permit case-colliding marker names")
-
-
-def _folded_duplicate_link(generated: Path) -> None:
-    # Two folded matches are no marker, so the capture descends and reads the
-    # Lean file; indexing must keep what the capture kept.
-    (generated / "manifest.json").write_text(_PACKETS_MARKER, encoding="utf-8")
-    try:
-        (generated / "MANIFEST.JSON").symlink_to("elsewhere")
-    except FileExistsError:
-        pytest.skip("filesystem folds letter case in names")
-    except OSError:
-        pytest.skip("symlinks are unavailable")
-
-
-def _linked_marker(generated: Path) -> None:
-    outside = generated.parent / "outside-manifest.json"
-    outside.write_text(_PACKETS_MARKER, encoding="utf-8")
-    try:
-        (generated / "manifest.json").symlink_to(outside)
-    except OSError:
-        pytest.skip("symlinks are unavailable")
-
-
-def _malformed_marker(value: str) -> Callable[[Path], None]:
-    def write(generated: Path) -> None:
-        (generated / "manifest.json").write_text('{"kind":"packets","schema":' + value + "}\n", encoding="utf-8")
-
-    return write
-
-
-@pytest.mark.parametrize(
-    ("mark", "hidden"),
-    [
-        pytest.param(_case_alias, True, id="case-alias"),
-        pytest.param(_case_colliding_markers, False, id="ambiguous"),
-        pytest.param(_folded_duplicate_link, False, id="folded-duplicate-link"),
-        pytest.param(_linked_marker, False, id="not-a-regular-file"),
-        pytest.param(_malformed_marker("1" * 5000), False, id="integer-limit"),
-        pytest.param(_malformed_marker("[" * 2000 + "0" + "]" * 2000), False, id="nested-value"),
-    ],
-)
-def test_only_one_recognized_regular_marker_hides_its_folder(tmp_path: Path, mark, hidden: bool) -> None:
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    mark(generated)
-    (generated / "Packet.lean").write_text("def packet : Nat := 0\n", encoding="utf-8")
-
-    index = index_project(tmp_path)
-
-    assert (index.find("packet") is None) is hidden
-
-
-def test_large_managed_skeleton_manifest_still_excludes_generated_sources(
-    tmp_path: Path,
-) -> None:
-    _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-    packets = tmp_path / "000-review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-    payload = json.dumps(
-        {
-            "kind": "packets",
-            "packets": ["x" * (1024 * 1024 + 1)],
-            "schema": "autoform-skeleton-packets/v2",
-        },
-        sort_keys=True,
-    )
-    (packets / "manifest.json").write_text(payload, encoding="utf-8")
-
-    index = index_project(tmp_path)
-
-    assert index.find("target").path == Path("Actual.lean")
-
-
-def test_oversized_managed_manifest_leaves_its_directory_indexed_at_its_read_bound(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    packets = tmp_path / "review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def oversizedPacket : Nat := 0\n", encoding="utf-8")
-    (packets / "manifest.json").write_text(
-        json.dumps(
-            {
-                "kind": "packets",
-                "packets": ["x" * 256],
-                "schema": "autoform-skeleton-packets/v2",
-            },
-            sort_keys=True,
-        ),
-        encoding="utf-8",
-    )
-    observed_lengths: list[int] = []
-    original = lean_module._is_managed_output_manifest_bytes
-
-    def record_length(data: bytes) -> bool:
-        observed_lengths.append(len(data))
-        return original(data)
-
-    monkeypatch.setattr(lean_module, "_MANAGED_OUTPUT_MANIFEST_BYTE_LIMIT", 64)
-    monkeypatch.setattr(lean_module, "_is_managed_output_manifest_bytes", record_length)
-
-    index = index_project(tmp_path)
-
-    # The engine refuses bytes past the bound before it asks the recognizer.
-    assert observed_lengths == []
-    assert index.find("oversizedPacket") is not None
-
-
 def test_only_a_complete_publication_manifest_hides_its_folder(tmp_path: Path) -> None:
     # Render copies a blueprint's Lean files into its site and mkdocs copies the
     # site again, manifest included; both copies go stale when the source changes.
@@ -3196,18 +2731,6 @@ def test_only_a_complete_publication_manifest_hides_its_folder(tmp_path: Path) -
         "unfinished/Copy/Proofs.lean",
         "web/Copy/Proofs.lean",
     ]
-
-
-def test_unfinished_packet_stage_is_not_indexed_as_project_source(tmp_path: Path) -> None:
-    # A stage an older writer left without its manifest sorts before the
-    # project's sources and would shadow the real declaration.
-    packet = tmp_path / ".review-packets.autoform-stage-0123456789abcdef" / "blind" / "0123.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-
-    index = _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-
-    assert index.find("target").path == Path("Actual.lean")
 
 
 def test_irreducible_definitions_are_indexed(tmp_path: Path) -> None:

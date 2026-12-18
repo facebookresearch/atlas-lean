@@ -699,13 +699,12 @@ class PlanningAndMoves(unittest.TestCase):
     way."""
 
     def referrers(self, fixture: Fixture) -> None:
-        """Links to first-1.md spelt otherwise than by its name, an implementation note and a read-back card named by
-        its node id, committed."""
+        """Links to first-1.md spelt otherwise than by its name, and an implementation note named by its node id,
+        committed."""
         fixture.write(FAR, fixture.read(FAR).replace(
             "## Depends on", "Compare [the first result](../big-topic/%66irst-1.md) and [again](./../big-topic/"
             "first\\-1.md).\n\n## Depends on") + "- [First 1](../big-topic/%66irst%2D1.md)\n")
         fixture.write(f"graph/.implementation-notes/{FIRST_1}.md", "# Working note\n\nHandoff text.\n")
-        fixture.write(f"graph/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n\nRecorded text.\n")
         fixture.base = fixture.commit("referrers")
 
     def test_links_in_any_spelling_and_files_named_by_id_move_as_autoform_moves_them(self) -> None:
@@ -718,9 +717,9 @@ class PlanningAndMoves(unittest.TestCase):
         far = narrowed.read(FAR)
         self.assertNotIn("../big-topic/%66irst", far)
         self.assertEqual(far.count("../big-topic/nested/first-1.md"), 3, far)
-        for prefix, suffix in ((".implementation-notes", ".md"), ("readbacks", "/Ext.first_1.md")):
-            self.assertFalse((narrowed.root / f"graph/{prefix}/{FIRST_1}{suffix}").exists())
-            self.assertTrue((narrowed.root / f"graph/{prefix}/Algebra/groups/big-topic/nested/first-1{suffix}").is_file())
+        self.assertFalse((narrowed.root / f"graph/.implementation-notes/{FIRST_1}.md").exists())
+        moved = narrowed.root / "graph/.implementation-notes/Algebra/groups/big-topic/nested/first-1.md"
+        self.assertTrue(moved.is_file())
 
         def tree(fixture: Fixture) -> dict[str, str]:
             new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
@@ -882,8 +881,8 @@ NESTED_1 = "Algebra/groups/big-topic/nested/first-1"
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
 class CarriedFilesAndPlacements(unittest.TestCase):
-    """The implementation notes and read-back cards a move carries, links to them, a rollback of only what the run
-    wrote, and the placements a field nest moves."""
+    """The implementation notes a move carries, links to them, a rollback of only what the run wrote, and the
+    placements a field nest moves."""
 
     def test_a_note_at_the_destination_is_refused_before_anything_is_written(self) -> None:
         for extra in ((), ("--dry-run",), ("--whole-vault",), ("--whole-vault", "--dry-run"), ("--plan-only",)):
@@ -927,21 +926,18 @@ class CarriedFilesAndPlacements(unittest.TestCase):
                 self.assertEqual(sorted(path.name for path in (fixture.root / "scripts").glob("card-moves.d/*")), [])
                 self.assertFalse((fixture.root / "graph/roadmap/Algebra/groups/big-topic/nested").exists())
 
-    def test_links_to_the_notes_and_cards_a_move_carries_are_rewritten(self) -> None:
+    def test_links_to_the_notes_a_move_carries_are_rewritten(self) -> None:
         narrowed, whole = Fixture(self), Fixture(self)
         for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
             fixture.write(f"{NOTES}/{FIRST_1}.md", "# Working note\n")
-            fixture.write(f"graph/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n")
             fixture.write(FAR, fixture.read(FAR).replace(
-                "## Depends on", "See [the note](../../../../.implementation-notes/Algebra/groups/big-topic/first-1.md) "
-                "and [the reading](../../../../readbacks/Algebra/groups/big-topic/first-1/Ext.first_1.md).\n\n"
-                "## Depends on"))
-            fixture.base = fixture.commit("links to a note and a card")
+                "## Depends on",
+                "See [the note](../../../../.implementation-notes/Algebra/groups/big-topic/first-1.md).\n\n## Depends on"))
+            fixture.base = fixture.commit("links to a note")
             result = fixture.tool(*NEST, *extra)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         far = narrowed.read(FAR)
         self.assertIn("(../../../../.implementation-notes/Algebra/groups/big-topic/nested/first-1.md)", far)
-        self.assertIn("(../../../../readbacks/Algebra/groups/big-topic/nested/first-1/Ext.first_1.md)", far)
         self.assertEqual(far, whole.read(FAR))
 
     def test_the_placements_a_nest_moves_come_from_what_its_pages_credit(self) -> None:
@@ -1100,8 +1096,7 @@ PLANNED = "graph/roadmap/Algebra/groups/big-topic/planned.md"
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
 class SavesDuringTheRun(unittest.TestCase):
-    """A save by someone else during the run, which the rollback leaves and names, and read-back cards, which keep
-    their bytes."""
+    """A save by someone else during the run, which the rollback leaves and names."""
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
@@ -1165,24 +1160,6 @@ class SavesDuringTheRun(unittest.TestCase):
         self.assertEqual((root / "theirs.md").read_bytes(), b"someone else\n")
         self.assertEqual((root / "kept.md").read_bytes(), b"someone else\n")
         self.assertFalse((root / "new").exists())
-
-    def test_a_read_back_card_linking_to_a_moved_page_is_reported_not_refused(self) -> None:
-        card = "graph/readbacks/Algebra/groups/finite-groups/far/Ext.far.md"
-        text = "# Reading\n\nIt reads [First 1](../../../../../roadmap/Algebra/groups/big-topic/first-1.md).\n"
-        trees = []
-        for extra in ((), ("--whole-vault",)):
-            with self.subTest(extra):
-                fixture = Fixture(self)
-                fixture.write(card, text)
-                fixture.base = fixture.commit("a read-back card linking to first-1")
-                result = fixture.tool(*NEST, *extra)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assertIn("links to what this moves; read-backs keep their bytes", result.stdout)
-                self.assertEqual(fixture.read(card), text)
-                new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
-                trees.append({path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
-                              for path in sorted((fixture.root / "graph").rglob("*")) if path.is_file()})
-        self.assertEqual(trees[0], trees[1])
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")

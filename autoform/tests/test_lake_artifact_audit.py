@@ -26,7 +26,7 @@ from tests.audit_fixture import (
     _run_probe,
     _write,
 )
-from tests.conftest import _SKELETON_FIXTURE, _lean_toolchain_available
+from tests.conftest import _SKELETON_FIXTURE, _check_lean_toolchain, _lean_toolchain_available
 
 
 _PROBE_SOURCE = Path("autoform_cli/probes/audit_probe.lean")
@@ -4107,3 +4107,15 @@ def test_a_record_the_probe_cannot_read_means_a_full_replay(
     audited, _ = _replay_audit(helper, replay_project, record)
     assert audited.returncode == 0, audited.stdout + audited.stderr
     assert "kernel replay: all 3 root module(s) replayed, since main's record cannot be read: " in audited.stdout
+
+
+def test_required_real_lean_tests_fail_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AUTOFORM_REQUIRE_REAL_LEAN_TESTS", "1")
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+
+    with pytest.raises(RuntimeError, match="lake is not on PATH"):
+        _check_lean_toolchain()
+    # The skipif marks call the cached gate, which must re-raise rather than cache a result.
+    _lean_toolchain_available.cache_clear()
+    with pytest.raises(RuntimeError, match="lake is not on PATH"):
+        _lean_toolchain_available()

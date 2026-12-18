@@ -81,7 +81,6 @@ def _render_chapter(
     node_sources: dict[Path, str],
     containers: frozenset[str],
     statements: dict[str, tuple[str, str]],
-    reviews: dict[str, str],
     typed: bool = False,
 ) -> tuple[str, int, list[str]]:
     """Render one narrative article with statements at its authored link slots."""
@@ -102,7 +101,6 @@ def _render_chapter(
             links=links,
             repo_root=repo_root,
             statements=statements,
-            reviews=reviews,
         )
         environments[node_id] = environment
         linked += node_linked

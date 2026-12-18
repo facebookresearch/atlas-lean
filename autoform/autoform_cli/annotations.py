@@ -39,9 +39,7 @@ SETTINGS = frozenset({"open_statements", "tracks_lean", "published", "coverage_l
 NAMESPACE = "org.autoform"
 #: The reason for a value left out because it is not one frontmatter could hold; graph.py adds its own to it.
 REJECTED = "annotation values Autoform does not accept are left out"
-_EXTENSION_KEYS = frozenset(
-    {"origin", "not_ready", "discussion", "review_approved", "area", "catalog", "navigation", "mathlib"}
-)
+_EXTENSION_KEYS = frozenset({"origin", "not_ready", "discussion", "area", "catalog", "navigation", "mathlib"})
 #: Extension keys that hold a JSON boolean.
 _FLAGS = frozenset({"not_ready", "mathlib"})
 _STATUSES = frozenset({"formalized", "stated", "retracted"})

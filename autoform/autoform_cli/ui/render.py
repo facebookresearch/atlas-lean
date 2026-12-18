@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import replace
 from pathlib import Path
@@ -68,18 +67,10 @@ from ..markdown import (
     directory_path,
     published_page,
 )
-from ..readback import load_readbacks
-from ..review import (
-    ReviewError,
-    ReviewFinding,
-)
 from ..scaffold import autoform_revision
-from ..skeleton import SkeletonReport
-from ..tex_macros import TEX_MACROS, project_macros
 from . import _page_pool, dag_viewer, graph_pages, graph_views, mathjax, site_index, source_citations
 from .book_order import _book_page_order, _containment_chain, _reading_order, _reading_walk, _written
 from .capture import (
-    _FOLDER_REASONS,
     _capture_blueprint,
     _captured_files,
     _files_left_out,
@@ -102,7 +93,6 @@ from .page_links import (
     _SourceBase,
     _sources_base,
 )
-from .review_panel import _review_disclosures
 from .site_files import (
     COVERAGE_PAGE,
     DAG_SCRIPT,
@@ -175,7 +165,6 @@ def render_site(
     lean_root: str | Path | None = None,
     repository_url: str | None = None,
     ref: str | None = None,
-    review: Callable[[], SkeletonReport] | None = None,
     ileans: str | Path | None = None,
 ) -> RenderReport:
     """Write deterministic, read-only projections of the Markdown blueprint.
@@ -186,17 +175,6 @@ def render_site(
     and never embeds timestamps or machine-specific paths. The blueprint and the
     Lean sources are each read once, and every page, link and hash comes from
     those bytes. The site is built beside the output and swapped in whole.
-
-    With ``review``, every Lean-mapped statement shows its review, judged as
-    ``review check`` judges it, from the read-back cards and the
-    ``tex-macros.json`` this render captured. ``review`` extracts the
-    skeletons, reading the vault and the Lean build once more. It is called
-    after the checks of the output, the capture, the graph, the coverage
-    contract and the Lean sources, so a render they refuse costs no Lean. The
-    review is refused unless the articles loaded here, and the sources they
-    cite, are the blueprint the extraction read. It covers the whole vault,
-    folders that are not published included, and each article and passage it
-    shows is the one the site publishes.
 
     With ``ileans``, a Lean build's ``lib/lean`` directory, the names in each
     statement's Lean link to exactly the constants that build's ``.ilean``
@@ -324,31 +302,6 @@ def render_site(
         if not sources and tracked is not None and SOURCES_DIR in snapshot.directories:
             sources = any(name.startswith(f"{SOURCES_DIR}/") for name in tracked)
         sources_base = _sources_base(copy, copy_root, linker, tracked) if sources else None
-        reviews: dict[str, str] = {}
-        review_warnings: list[str] = []
-        if review is not None:
-            # After every check above, and the one _render_pages makes of the
-            # captured files in its way, so a render they refuse runs no Lean.
-            if stops := _in_the_way(copy, graph, _captured_files(snapshot, copy)):
-                raise PublicationError(stops)
-            # The cards and macros the review judges are the ones this render
-            # captured, so the site and publication.json describe one state.
-            try:
-                cards = load_readbacks(graph.blueprint_dir)
-            except ValueError as error:
-                raise ReviewError([ReviewFinding("", "readback-unlistable", str(error))]) from error
-            macros = project_macros(_captured_files(snapshot, copy).get(copy / TEX_MACROS))
-            captured = [name for name, _ in snapshot.files]
-            reviews, review_warnings = _review_disclosures(
-                blueprint,
-                graph,
-                review(),
-                cards,
-                macros,
-                captured,
-                sources_linked=sources_base is not None,
-                unpublished=[(name, kind) for name, kind in snapshot.omitted if kind in _FOLDER_REASONS],
-            )
         source_revision = _source_revision(snapshot)
         report = _publish(
             destination,
@@ -366,14 +319,12 @@ def render_site(
                 unpublished=_unpublished_folders(snapshot, copy),
                 unpublished_nodes=unpublished_nodes,
                 files=_captured_files(snapshot, copy),
-                reviews=reviews,
                 left_out=snapshot.omitted,
                 tracked=tracked,
                 moves_root=top_level,
             ),
         )
     report.warnings[:0] = recovered
-    report.warnings.extend(review_warnings)
     report.warnings.extend(linker.ilean_warnings())
     authored = {*dict(snapshot.files), *dict(snapshot.omitted)}
     report.warnings.extend(
@@ -408,7 +359,6 @@ def _render_pages(
     unpublished: tuple[Path, ...] = (),
     unpublished_nodes: frozenset[str],
     files: dict[Path, bytes],
-    reviews: dict[str, str],
     left_out: tuple[tuple[str, str], ...] = (),
     tracked: list[str] | None = None,
     moves_root: Path | None = None,
@@ -564,7 +514,6 @@ def _render_pages(
             node_sources=node_sources,
             containers=containers,
             statements=site.statements,
-            reviews=reviews,
             typed=page in site.typed,
         )
         page.write_text(chapter, encoding="utf-8")
