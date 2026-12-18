@@ -89,7 +89,7 @@ construction gives a Sidon set of $p-1$ integers in $[2p+1,2p(p-1)+1]$.
 
 Source: K. O'Bryant, *A Complete Annotated Bibliography of Work Related to Sidon Sequences*,
 §3.5, pp. 7–8, [arXiv:math/0407117v1](https://arxiv.org/abs/math/0407117v1), reporting the
-Erdős–Turán construction. -/
+Erdős–Turán construction (Sidon property and interval); the count $p-1$ is derived here. -/
 public theorem erdosTuranSidonSet_spec (p : ℕ) (hp : p.Prime) :
     (erdosTuranSidonSet p : Set ℕ).IsSidon ∧ (erdosTuranSidonSet p).card = p - 1 ∧
       erdosTuranSidonSet p ⊆ Icc (2 * p + 1) (2 * p * (p - 1) + 1) := by

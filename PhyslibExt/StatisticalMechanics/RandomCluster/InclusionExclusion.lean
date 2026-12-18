@@ -57,8 +57,6 @@ extending inequalities from increasing events to all local events. The headline
 open StatMech ConfigSpace
 open scoped BigOperators Pointwise
 
-set_option linter.unusedDecidableInType false
-
 namespace StatMech
 
 namespace FK
@@ -236,12 +234,14 @@ lemma indicator_eq_sum_cyl (C : Set (ConfigSpace E)) (S : Finset E)
       rw [hh]
     rw [Pi.smul_apply, Set.indicator_of_notMem hnmem, smul_zero]
 
+omit [DecidableEq E] in
 /-- The indicator of an event depending on a finite edge set is a finite signed combination of
 indicators of increasing events. -/
 lemma indicator_signedIncreasingCombo_of_dependsOn
     (C : Set (ConfigSpace E)) (S : Finset E)
     (hC : DependsOn (C.indicator (1 : ConfigSpace E → ℝ)) (S : Set E)) :
     SignedIncreasingCombo (C.indicator (1 : ConfigSpace E → ℝ)) := by
+  classical
   rw [SignedIncreasingCombo, indicator_eq_sum_cyl C S hC]
   refine Submodule.sum_mem _ fun φ _ => Submodule.smul_mem _ _ ?_
   exact cyl_indicator_signedIncreasingCombo S (repOf S φ)

@@ -115,12 +115,14 @@ theorem evalBool_shannon {xs : List Atom} {f : (Atom → Bool) → Bool}
 
 end Proposition
 
+omit [DecidableEq Atom] in
 /-- **Functional completeness**: every Boolean function of the atoms in a finite list is the
 truth table, on valuations with `⊥` false, of some proposition. -/
 theorem exists_evalBool_eq (xs : List Atom) (f : (Atom → Bool) → Bool)
     (hf : ∀ v w : Atom → Bool, (∀ a ∈ xs, v a = w a) → f v = f w) :
-    ∃ A : Proposition Atom, ∀ v : Atom → Bool, v ⊥ = false → A.evalBool v = f v :=
-  ⟨shannon xs f, fun _ hv ↦ evalBool_shannon hf hv⟩
+    ∃ A : Proposition Atom, ∀ v : Atom → Bool, v ⊥ = false → A.evalBool v = f v := by
+  classical
+  exact ⟨shannon xs f, fun _ hv ↦ evalBool_shannon hf hv⟩
 
 end Shannon
 
@@ -170,11 +172,12 @@ end Proposition
 /-- **Functional completeness of `→` and `⊥`**: every Boolean function of the atoms in a
 finite list is the truth table, on valuations with `⊥` false, of a proposition built with
 `→` alone. -/
-theorem exists_isImpBot_evalBool_eq [DecidableEq Atom] (xs : List Atom) (f : (Atom → Bool) → Bool)
+theorem exists_isImpBot_evalBool_eq (xs : List Atom) (f : (Atom → Bool) → Bool)
     (hf : ∀ v w : Atom → Bool, (∀ a ∈ xs, v a = w a) → f v = f w) :
     ∃ A : Proposition Atom, A.IsImpBot ∧
-      ∀ v : Atom → Bool, v ⊥ = false → A.evalBool v = f v :=
-  ⟨toImpBot (shannon xs f), isImpBot_toImpBot _, fun _ hv ↦ by
+      ∀ v : Atom → Bool, v ⊥ = false → A.evalBool v = f v := by
+  classical
+  exact ⟨toImpBot (shannon xs f), isImpBot_toImpBot _, fun _ hv ↦ by
     rw [evalBool_toImpBot _ hv, evalBool_shannon hf hv]⟩
 
 /-- **The translation into $\to$ and $\bot$ preserves and reflects classical derivability.**

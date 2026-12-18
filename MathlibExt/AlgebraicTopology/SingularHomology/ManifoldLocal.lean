@@ -27,8 +27,8 @@ import MathlibExt.Topology.Homeomorph.Set
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.3,
-  pp. 234–235, local orientations and the paragraph on ring coefficients after Proposition 3.25.
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.3, pp. 231, 234–235,
+  local orientations and the paragraph on ring coefficients after Proposition 3.25.
   Page numbers here are those of that edition.
 -/
 
@@ -113,7 +113,7 @@ module $H_n(M,M\setminus\{x\};R)$ is isomorphic to $R$ as an $R$-module. No seco
 hypothesis or choice of local orientation is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, pp. 234–235, local orientations and ring coefficients after
+online edition, §3.3, pp. 231, 234–235, local orientations and ring coefficients after
 Proposition 3.25. -/
 theorem nonempty_manifoldLocalHomology_linearEquiv (R : Type u) [CommRing R] (M : TopCat.{u})
     (n : ℕ) [T2Space M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] (x : M) :
@@ -152,9 +152,11 @@ integer, $M$ a Hausdorff second-countable space locally homeomorphic to open sub
 $\mathbb R^n$, and $R$ a commutative ring with identity. For every $x\in M$, the relative
 homology module $H_n(M,M\setminus\{x\};R)$ is isomorphic to $R$ as an $R$-module.
 
+Second countability is part of the manifold convention here, not needed in the proof.
+
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, pp. 234–235, including the ring-coefficient discussion after Proposition
-3.25. Second countability is part of the manifold convention here, not needed in the proof. -/
+online edition, §3.3, pp. 231, 234–235, including the ring-coefficient discussion after
+Proposition 3.25. -/
 theorem nonempty_manifoldLocalHomology_linearEquiv_of_secondCountable
     (R : Type u) [CommRing R] (M : TopCat.{u}) (n : ℕ)
     [T2Space M] [_hsc : SecondCountableTopology M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]

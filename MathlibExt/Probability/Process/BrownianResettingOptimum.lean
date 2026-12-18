@@ -43,7 +43,7 @@ $g(z)=(e^z-1)/z^2$.
 
 Source: Evans and Majumdar, *Diffusion with optimal resetting*,
 [§2, (14) and (16), p. 5](https://www.lptms.universite-paris-saclay.fr/satya-majumdar/files/2010/12/evans11.pdf#page=6),
-with time measured in units of $x^2/D$. -/
+with time measured in units of $x^2/D$, for diffusion coefficient $D$ and initial distance $x$. -/
 @[expose] public noncomputable def reducedTime (z : ℝ) : ℝ := (exp z - 1) / z ^ 2
 
 private noncomputable def balance (z : ℝ) := z / 2 - 1 + exp (-z)
@@ -142,7 +142,7 @@ by $2+W_0(-2e^{-2})$, where $W_0$ is the principal real Lambert function.
 
 Source: Evans and Majumdar, *Diffusion with optimal resetting*,
 [§2, (17), pp. 5–6](https://www.lptms.universite-paris-saclay.fr/satya-majumdar/files/2010/12/evans11.pdf#page=6),
-for the equation; the principal-branch expression is derived here. -/
+for the equation $z/2=1-e^{-z}$; the principal-branch expression is derived here. -/
 @[expose] public noncomputable def optimalFactor : ℝ := 2 + lambertW (-2 * exp (-2))
 
 private lemma optimum_spec : optimalFactor ∈ Icc (1.59362426003 : ℝ) 1.593624260045 ∧
@@ -170,8 +170,8 @@ $2e^{z_*}(1/2-e^{-z_*})/z_*^3>0$, and $1.59362426003\le z_*\le 1.593624260045$.
 
 Source: Evans and Majumdar, *Diffusion with optimal resetting*,
 [§2, (16)–(17), pp. 5–6](https://www.lptms.universite-paris-saclay.fr/satya-majumdar/files/2010/12/evans11.pdf#page=6),
-for the dimensionless variable, optimality equation and positive root; the curvature and tighter
-numerical enclosure are derived here. -/
+for the dimensionless variable, optimality equation and positive root; the shape of $h$, the
+sign pattern of $g'$, the curvature and the tighter numerical enclosure are derived here. -/
 public theorem reducedTime_optimum :
     let h := fun z : ℝ ↦ z / 2 - 1 + exp (-z)
     let a := optimalFactor
@@ -244,7 +244,8 @@ the rate in units of $D/x^2$ is $2.539638$ and the minimum time in units of $x^2
 
 Source: Evans, Majumdar and Schehr, *Stochastic Resetting and Applications*,
 [§3.3, (3.22)–(3.26), p. 22](https://www.pure.ed.ac.uk/ws/files/139969031/1910.07993.pdf#page=23),
-for the mean time and its optimizer; the minimum value and numerical enclosures are derived here. -/
+for the mean time and its optimizer; the closed form of $z_*$, the minimum value and numerical
+enclosures are derived here. -/
 public theorem optimal_rate {D x : ℝ} (hD : 0 < D) (hx : 0 < x) :
     let a := optimalFactor
     let r := a ^ 2 * D / x ^ 2

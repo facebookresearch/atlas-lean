@@ -210,19 +210,22 @@ private theorem lift_level {ι κ : Type} {k : ℕ} {f : ι → Trunc κ k}
     simpa only [map_mul, FreeMonoid.lift_eval_of, FreeMonoid.toList_of_mul, List.length_cons,
       Nat.add_comm] using level_mul (hf i) ih
 
+/-- If `x` has no words of length less than `d`, and `G w` has level `D` for every word `w` of
+length at least `d`, then `∑ w ∈ x.coeff.support, x.coeff w • G w` has level `D`. -/
+private theorem level_sum_coeff_smul {ι κ : Type} {k d D : ℕ} {x : WordRing ι}
+    (hx : degreeGE d x) {G : FreeMonoid ι → Trunc κ k}
+    (hG : ∀ w, d ≤ w.toList.length → level D (G w)) :
+    level D (∑ w ∈ x.coeff.support, x.coeff w • G w) := by
+  refine Finset.sum_induction _ (level D) (fun _ _ => level_add) level_zero fun w _ => ?_
+  by_cases h : w.toList.length < d
+  · simpa [hx w h] using (level_zero (ι := κ) (k := k) (d := D))
+  · exact level_zsmul _ (hG w (Nat.le_of_not_lt h))
+
 private theorem substAux_level {ι κ : Type} {k d : ℕ} {f : ι → Trunc κ k}
     (hf : ∀ i, level 1 (f i)) {x : WordRing ι} (hx : degreeGE d x) :
     level d (MonoidAlgebra.lift ℤ (Trunc κ k) (FreeMonoid ι) (FreeMonoid.lift f) x) := by
   rw [MonoidAlgebra.lift_apply, Finsupp.sum]
-  classical
-  induction x.coeff.support using Finset.induction_on with
-  | empty => simpa using level_zero
-  | insert w s hw ih =>
-    rw [Finset.sum_insert hw]
-    apply level_add _ ih
-    by_cases h : w.toList.length < d
-    · simpa [hx w h] using (level_zero (ι := κ) (k := k) (d := d))
-    · exact level_zsmul _ (level_mono (Nat.le_of_not_lt h) (lift_level hf w))
+  exact level_sum_coeff_smul hx fun w h => level_mono h (lift_level hf w)
 
 private def subst {ι κ : Type} {k : ℕ} (f : ι → Trunc κ k) (hf : ∀ i, level 1 (f i)) :
     Trunc ι k →+* Trunc κ k :=
@@ -246,6 +249,19 @@ private theorem subst_var {ι κ : Type} {k : ℕ} (f : ι → Trunc κ k)
   change MonoidAlgebra.lift ℤ _ _ (FreeMonoid.lift f) (MonoidAlgebra.of ℤ _ (FreeMonoid.of i)) = _
   simp
 
+private theorem addHom_ext_word {ι : Type} {k : ℕ} {G : Type} [AddCommGroup G]
+    {F G' : Trunc ι k →+ G} (h : ∀ w, F (word w) = G' (word w)) : F = G' := by
+  apply AddMonoidHom.ext
+  intro x
+  obtain ⟨x, rfl⟩ := trunc_surj k x
+  induction x using MonoidAlgebra.induction_linear with
+  | zero => simp only [map_zero]
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | single w z =>
+    have hs : MonoidAlgebra.single w z = z • MonoidAlgebra.of ℤ (FreeMonoid ι) w := by
+      simp [MonoidAlgebra.of_apply]
+    rw [hs, map_zsmul, map_zsmul, map_zsmul, h]
+
 private theorem hom_ext {ι : Type} {k : ℕ} {R : Type} [Ring R]
     {F G : Trunc ι k →+* R} (h : ∀ i, F (var i) = G (var i)) : F = G := by
   have hw : ∀ w : FreeMonoid ι, F (word w) = G (word w) := by
@@ -260,17 +276,7 @@ private theorem hom_ext {ι : Type} {k : ℕ} {R : Type} [Ring R]
         unfold word
         rw [map_mul, map_mul]
       rw [hw, map_mul, map_mul, h, ih]
-  apply RingHom.ext
-  intro x
-  obtain ⟨x, rfl⟩ := trunc_surj k x
-  induction x using MonoidAlgebra.induction_linear with
-  | zero => simp
-  | add x y hx hy => simp [hx, hy]
-  | single w z =>
-    have hs : MonoidAlgebra.single w z = z • MonoidAlgebra.of ℤ (FreeMonoid ι) w := by
-      simp [MonoidAlgebra.of_apply]
-    rw [hs, map_zsmul, map_zsmul, map_zsmul]
-    rw [hw]
+  exact RingHom.toAddMonoidHom_injective (addHom_ext_word hw)
 
 private theorem level_iff {ι : Type} {k d : ℕ} {x : Trunc ι k} (h : d ≤ k) :
     level d x ↔ ∀ w (hw : w.toList.length < d), coeff w (hw.trans_le h) x = 0 := by
@@ -308,15 +314,8 @@ private theorem subst_diff_level {ι κ : Type} {k d e : ℕ}
   change level _ (MonoidAlgebra.lift ℤ _ _ (FreeMonoid.lift f) x -
     MonoidAlgebra.lift ℤ _ _ (FreeMonoid.lift g) x)
   simp only [MonoidAlgebra.lift_apply, Finsupp.sum, ← Finset.sum_sub_distrib, ← smul_sub]
-  classical
-  induction x.coeff.support using Finset.induction_on with
-  | empty => simpa using level_zero
-  | insert w s hw ih =>
-    rw [Finset.sum_insert hw]
-    refine level_add ?_ ih
-    by_cases h : w.toList.length < d
-    · simpa [hx w h] using (level_zero (ι := κ) (k := k) (d := d + e))
-    · exact level_zsmul _ (level_mono (by omega) (lift_diff_level hf hg hfg w))
+  exact level_sum_coeff_smul hx fun w h =>
+    level_mono (Nat.add_le_add_right h e) (lift_diff_level hf hg hfg w)
 
 private theorem hom_diff_level {ι κ : Type} {k d e : ℕ}
     {F G : Trunc ι k →+* Trunc κ k} (hf : ∀ i, level 1 (F (var i)))
@@ -568,19 +567,6 @@ private theorem relabel_word {ι κ : Type} {k : ℕ} (f : ι → κ) (w : FreeM
   rw [h]
   rfl
 
-private theorem addHom_ext_word {ι : Type} {k : ℕ} {G : Type} [AddCommGroup G]
-    {F G' : Trunc ι k →+ G} (h : ∀ w, F (word w) = G' (word w)) : F = G' := by
-  apply AddMonoidHom.ext
-  intro x
-  obtain ⟨x, rfl⟩ := trunc_surj k x
-  induction x using MonoidAlgebra.induction_linear with
-  | zero => simp only [map_zero]
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | single w z =>
-    have hs : MonoidAlgebra.single w z = z • MonoidAlgebra.of ℤ (FreeMonoid ι) w := by
-      simp [MonoidAlgebra.of_apply]
-    rw [hs, map_zsmul, map_zsmul, map_zsmul, h]
-
 private def rawHeadCoeff {ι : Type} (d : ℕ) (i : ι) : WordRing ι →+ ℤ := by
   classical
   exact (Finsupp.liftAddHom fun w : FreeMonoid ι =>
@@ -647,18 +633,22 @@ private theorem unit_word_eq (w : FreeMonoid Unit) : w = repeatedWord w.toList.l
 private abbrev repeatedCoeff {k d : ℕ} (hd : d < k) : Trunc Unit k →+ ℤ :=
   coeff (repeatedWord d) (by simpa [repeatedWord] using hd)
 
+/-- If `d < k`, then in `Trunc Unit k` the coefficient of `repeatedWord d` in the word
+`repeatedWord m` is `1` if `m = d` and `0` otherwise. -/
+private theorem repeatedCoeff_word {k d : ℕ} (hd : d < k) (m : ℕ) :
+    repeatedCoeff hd (word (repeatedWord m) : Trunc Unit k) = if m = d then 1 else 0 := by
+  classical
+  simp only [word, repeatedCoeff, coeff_trunc, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single]
+  have he : repeatedWord m = repeatedWord d ↔ m = d := by
+    simpa only [repeatedWord, FreeMonoid.ext_iff, FreeMonoid.toList_ofList] using
+      (List.replicate_left_inj (a := ()) (n := m) (m := d))
+  simp [Finsupp.single_apply, he]
+
 private theorem scalar_coeff_word {ι : Type} {k d : ℕ} (hd : d < k) (w : FreeMonoid ι) :
     repeatedCoeff hd (scalar (word w : Trunc ι k)) =
       if w.toList.length = d then 1 else 0 := by
-  classical
-  rw [relabel_word]
-  rw [unit_word_eq (FreeMonoid.map (fun _ => ()) w)]
-  simp only [FreeMonoid.toList_map, List.length_map, word, repeatedCoeff, coeff_trunc,
-    MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single]
-  have he : ∀ m : ℕ, repeatedWord m = repeatedWord d ↔ m = d := fun m =>
-    ⟨fun h => by simpa [repeatedWord] using congrArg (fun w : FreeMonoid Unit => w.toList.length) h,
-      fun h => congrArg repeatedWord h⟩
-  simp [Finsupp.single_apply, he]
+  rw [relabel_word, unit_word_eq (FreeMonoid.map (fun _ => ()) w), repeatedCoeff_word]
+  simp only [FreeMonoid.toList_map, List.length_map]
 
 private theorem addHom_sum_apply {ι M G : Type} [Fintype ι] [AddZeroClass M] [AddCommMonoid G]
     (f : ι → M →+ G) (x : M) : (∑ i, f i) x = ∑ i, f i x := by
@@ -718,12 +708,7 @@ private theorem scalar_coeff_pow {k d : ℕ} (hd : d < k) :
   have hc (m : ℕ) :
       repeatedCoeff hd ((var () : Trunc Unit k) ^ m) = if m = d then 1 else 0 := by
     rw [hpow m]
-    simp only [word, repeatedCoeff, coeff_trunc, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single]
-    have he : repeatedWord m = repeatedWord d ↔ m = d :=
-      ⟨fun h => by
-        simpa [repeatedWord] using congrArg (fun w : FreeMonoid Unit => w.toList.length) h,
-        fun h => congrArg repeatedWord h⟩
-    simp [Finsupp.single_apply, he]
+    exact repeatedCoeff_word hd m
   rw [add_comm, (Commute.one_right (var () : Trunc Unit k)).add_pow, map_sum]
   simp only [one_pow, mul_one, ← nsmul_eq_mul', map_nsmul, hc]
   rw [Finset.sum_eq_single d]

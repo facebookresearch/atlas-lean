@@ -188,7 +188,7 @@ Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 26 (2026), Article A93, Theorem 6 (`integers-2026-A93-thm-6`). -/
 public theorem sum_sumOfTriangularRepCount_window {n p : ℕ} (hn : 1 ≤ n)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpn : n + 1 ≤ p - 1) {s : ℤ} (hs : (p : ℤ) ≤ s) :
+    (hp : p.Prime) (hpn : n + 1 ≤ p - 1) {s : ℤ} (hs : (p : ℤ) ≤ s) :
     (p : ℤ) ∣ ∑ i ∈ Finset.range p, sumOfTriangularRepCount (s - i) n := by
   let _ : Fact p.Prime := ⟨hp⟩
   let _ : CharP (PowerSeries (ZMod p)) p :=
@@ -242,7 +242,7 @@ Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 26 (2026), Article A93, Theorem 8 (`integers-2026-A93-thm-8`). -/
 public theorem sumOfTriangularRepCount_ne_zero_of_window {n p : ℕ} (hn : 1 ≤ n)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpn : n + 1 ≤ p - 1) (s : ℤ)
+    (hp : p.Prime) (hpn : n + 1 ≤ p - 1) (s : ℤ)
     (h : ¬ (p : ℤ) ∣ ∑ i ∈ Finset.Icc 1 (p - 1), sumOfTriangularRepCount (s - i) n) :
     sumOfTriangularRepCount s n ≠ 0 := by
   intro hs
@@ -262,7 +262,7 @@ public theorem sumOfTriangularRepCount_ne_zero_of_window {n p : ℕ} (hn : 1 ≤
   have hwindow : (p : ℤ) ∣ ∑ i ∈ Finset.range p, sumOfTriangularRepCount (s - i) n := by
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
     have htwindow := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr
-      (sum_sumOfTriangularRepCount_window hn hp hp2 hpn ht)
+      (sum_sumOfTriangularRepCount_window hn hp hpn ht)
     rw [Int.cast_sum] at htwindow ⊢
     calc
       ∑ i ∈ Finset.range p, (sumOfTriangularRepCount (s - i) n : ZMod p) =

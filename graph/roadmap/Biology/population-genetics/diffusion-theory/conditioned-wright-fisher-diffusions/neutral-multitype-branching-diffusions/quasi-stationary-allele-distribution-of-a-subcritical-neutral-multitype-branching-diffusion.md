@@ -12,7 +12,7 @@ $$\zeta(\phi) = \sum_{i=1}^d \frac{\pi_i}{1+\phi_i} - \theta\sum_{i,j=1}^d \pi_j
 
 ## Remarks
 
-Burden and Griffiths presuppose this limit, the Laplace transform of the quasi-stationary distribution (the Yaglom limit of $\mathbf X(t)$ given survival), in their Lemma 1: it states that "if $\alpha<0$, the Laplace transform of the limiting quasi-stationary distribution, $\zeta(\phi)\equiv\zeta(\phi,\infty;\alpha,\mathbf{x}_{0})$, satisfies" its equation (24).
+Burden and Griffiths presuppose this limit, the Laplace transform of the quasi-stationary distribution (the Yaglom limit of $\mathbf X(t)$ given survival), in their Lemma 1, its equation (24).
 
 ## Expansion
 

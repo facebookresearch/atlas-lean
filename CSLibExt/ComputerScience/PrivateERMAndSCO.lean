@@ -70,6 +70,14 @@ noncomputable def excessPopulationRisk {d n : ℕ} {Z : Type*} [MeasurableSpace 
     ∂Measure.pi (fun _ : Fin n ↦ ν)) -
     ⨅ w : W, risk loss ν (w : EuclideanSpace ℝ (Fin d))
 
+/-- A real function continuous on a compact set `K` of Euclidean space is integrable, as a
+function on the subtype `K`, against every finite measure on `K`. -/
+private lemma integrable_subtype_of_continuousOn {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))}
+    (hK : IsCompact K) {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : ContinuousOn f K)
+    (μ : Measure K) [IsFiniteMeasure μ] : Integrable (fun w : K ↦ f w) μ := by
+  have : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  exact hf.domRestrict.integrable_of_hasCompactSupport (.of_compactSpace _)
+
 /-- **Private ERM and DP-SCO setup.** On a nonempty closed convex feasible set of diameter at
 most `D` in Euclidean space, convex `L`-Lipschitz losses have attained empirical and population
 minima, and Euclidean projection is unique. Population finiteness is expressed by integrability
@@ -196,42 +204,18 @@ public theorem private_erm_and_sco_setup {d n : ℕ} [NeZero n] {Z : Type*}
     obtain ⟨x, hxmem, hxmin⟩ := hWc.exists_isMinOn hW hContRisk
     exact ⟨⟨x, hxmem⟩, hxmin⟩
   have hIntEmp : ∀ S, Integrable
-      (fun w : W ↦ empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d))) (A S) := by
-    intro S
-    obtain ⟨C, hC⟩ := hWc.exists_bound_of_continuousOn (hContEmp S)
-    refine Integrable.of_bound ?_ C ?_
-    · exact ((hContEmp S).comp_continuous continuous_subtype_val
-        (fun w => w.2)).aestronglyMeasurable
-    · exact Filter.Eventually.of_forall (fun w => hC w w.2)
+      (fun w : W ↦ empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d))) (A S) :=
+    fun S => integrable_subtype_of_continuousOn hWc (hContEmp S) (A S)
   have hIntPop : ∀ S, Integrable
-      (fun w : W ↦ risk loss ν (w : EuclideanSpace ℝ (Fin d))) (A S) := by
-    intro S
-    obtain ⟨C, hC⟩ := hWc.exists_bound_of_continuousOn hContRisk
-    refine Integrable.of_bound ?_ C ?_
-    · exact (hContRisk.comp_continuous continuous_subtype_val
-        (fun w => w.2)).aestronglyMeasurable
-    · exact Filter.Eventually.of_forall (fun w => hC w w.2)
+      (fun w : W ↦ risk loss ν (w : EuclideanSpace ℝ (Fin d))) (A S) :=
+    fun S => integrable_subtype_of_continuousOn hWc hContRisk (A S)
   have hIntPi : Integrable
       (fun S ↦ ∫ w : W, risk loss ν (w : EuclideanSpace ℝ (Fin d)) ∂A S)
       (Measure.pi (fun _ : Fin n ↦ ν)) := by
-    obtain ⟨C, hC⟩ := hWc.exists_bound_of_continuousOn hContRisk
-    have hFrisk : Continuous (fun w : W ↦ risk loss ν (w : EuclideanSpace ℝ (Fin d))) :=
-      hContRisk.comp_continuous continuous_subtype_val (fun w => w.2)
-    have hAEMeas : AEStronglyMeasurable
-        (fun S ↦ ∫ w : W, risk loss ν (w : EuclideanSpace ℝ (Fin d)) ∂A S)
-        (Measure.pi (fun _ : Fin n ↦ ν)) :=
-      hFrisk.stronglyMeasurable.integral_kernel.aestronglyMeasurable
-    refine Integrable.of_bound hAEMeas C ?_
-    apply Filter.Eventually.of_forall
-    intro S
-    calc ‖∫ w : W, risk loss ν (w : EuclideanSpace ℝ (Fin d)) ∂A S‖
-        ≤ ∫ w : W, ‖risk loss ν (w : EuclideanSpace ℝ (Fin d))‖ ∂A S :=
-          norm_integral_le_integral_norm _
-      _ ≤ ∫ _ : W, C ∂A S := by
-          refine integral_mono (hIntPop S).norm (integrable_const C) ?_
-          intro w
-          exact hC w w.2
-      _ = C := by rw [integral_const, probReal_univ, one_smul]
+    have hcomp := integrable_subtype_of_continuousOn hWc hContRisk
+      (A ∘ₘ Measure.pi (fun _ : Fin n ↦ ν))
+    rw [Measure.comp_eq_comp_const_apply] at hcomp
+    simpa only [Kernel.const_apply] using hcomp.integral_comp
   have hExcessEmp : ∀ S, excessEmpiricalRisk loss A S =
       (∫ w : W, empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d)) ∂A S) -
         empiricalRisk loss S (empMin S : EuclideanSpace ℝ (Fin d)) := by

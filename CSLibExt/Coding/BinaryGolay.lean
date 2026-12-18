@@ -16,8 +16,8 @@ import Mathlib.Data.BitVec
 /-!
 # The perfect binary Golay code
 
-Reference: D. J. C. MacKay, [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-§13.3, p. 209, item 3 and (13.5).
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The code is defined here, and its properties are proved here.
 -/
 
 public section
@@ -152,11 +152,8 @@ private theorem encode_injective : Function.Injective encodeBits := by
 of $m(X)(1+X+X^5+X^6+X^7+X^9+X^{11})$, where $m$ ranges over binary polynomials of degree
 less than $12$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §13.3, p. 209, item
-3, which describes the binary Golay code by its parameters; this generator polynomial is not
-taken from the source. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The code is defined here. -/
 def binaryGolay : LinearCode (ZMod 2) (Fin 23) where
   carrier := Set.range fun m ↦ wordOfBits (encodeBits m)
   zero_mem' := ⟨0, wordOfBits_zero 23⟩
@@ -206,10 +203,8 @@ private theorem minDist_binaryGolay : binaryGolay.minDist = 7 := by
 For every received binary word there is exactly one codeword at Hamming distance at most
 three.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §13.3, p. 209, item 3
-and (13.5). -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The perfect-decoding property is proved here. -/
 theorem binaryGolay_perfect : Nat.card binaryGolay = 2 ^ 12 ∧
     ∀ y : Fin 23 → ZMod 2, ∃! c : binaryGolay, hammingDist y c.val ≤ 3 := by
   refine ⟨card_binaryGolay, existsUnique_codeword_of_card_dist _ card_binaryGolay ?_⟩
@@ -221,10 +216,8 @@ theorem binaryGolay_perfect : Nat.card binaryGolay = 2 ^ 12 ∧
 /-- **Parameters of the binary Golay code.** Its dimension over the binary field is $12$ and
 its minimum Hamming distance is $7$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §13.3, p. 209, item
-3, for the code; the parameters are proved here. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The parameters are proved here. -/
 theorem binaryGolay_parameters :
     Module.finrank (ZMod 2) binaryGolay = 12 ∧ binaryGolay.minDist = 7 :=
   ⟨finrank_binaryGolay, minDist_binaryGolay⟩

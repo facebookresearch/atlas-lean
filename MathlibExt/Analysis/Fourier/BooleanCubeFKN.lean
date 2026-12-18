@@ -70,6 +70,14 @@ private theorem coeff_linearPart (f : BoolCube n → ℝ) (S : Finset (Fin n)) :
   simp_rw [ite_mul, zero_mul, ← Finset.sum_filter, hs, Finset.powersetCard_one, Finset.sum_map]
   simp [linearPart]
 
+/-- By Parseval, the squared projection error is the Fourier weight of `f` off level one. -/
+private theorem expect_sq_sub_linearPart (f : BoolCube n → ℝ) :
+    (𝔼 x, (f x - linearPart f x) ^ 2) = ∑ S with ¬S.card = 1, boolFourierCoeff n f S ^ 2 := by
+  rw [expect_sq_eq_sum_boolFourierCoeff_sq (fun x => f x - linearPart f x), Finset.sum_filter]
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [boolFourierCoeff_sub, coeff_linearPart]
+  split_ifs <;> simp
+
 /-- Parseval identifies the squared projection error with the weight off level one. -/
 private theorem linearPart_error {f : BoolCube n → ℝ} (hf : ∀ x, f x = 1 ∨ f x = -1) :
     (𝔼 x, (f x - linearPart f x) ^ 2) +
@@ -77,11 +85,7 @@ private theorem linearPart_error {f : BoolCube n → ℝ} (hf : ∀ x, f x = 1 �
   have hsq (x) : f x ^ 2 = 1 := by rcases hf x with h | h <;> simp [h]
   have h := expect_sq_eq_sum_boolFourierCoeff_sq f
   simp only [hsq, Fintype.expect_const] at h
-  rw [h, expect_sq_eq_sum_boolFourierCoeff_sq (fun x => f x - linearPart f x),
-    Finset.sum_filter, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun S _ => ?_
-  rw [boolFourierCoeff_sub, coeff_linearPart]
-  split_ifs <;> simp
+  rw [h, expect_sq_sub_linearPart, add_comm, Finset.sum_filter_add_sum_filter_not]
 
 /-- Near a Boolean function, the cosine of π times the projection is near minus one.
 If every singleton coefficient had size at most one half, its average would be nonnegative. -/
@@ -129,21 +133,15 @@ private theorem abs_coeff_le_influence {f : BoolCube n → ℝ} (hf : ∀ x, f x
 projection error. -/
 private theorem influence_le_coeff_sq_add_error (f : BoolCube n → ℝ) (i : Fin n) :
     boolInfluence f i ≤ boolFourierCoeff n f {i} ^ 2 + 𝔼 x, (f x - linearPart f x) ^ 2 := by
-  rw [boolInfluence_eq_sum_sq, Finset.sum_filter,
-    expect_sq_eq_sum_boolFourierCoeff_sq (fun x => f x - linearPart f x)]
+  rw [boolInfluence_eq_sum_sq, expect_sq_sub_linearPart, Finset.sum_filter, Finset.sum_filter]
   have hsingle : (∑ S, if S = {i} then boolFourierCoeff n f S ^ 2 else 0) =
       boolFourierCoeff n f {i} ^ 2 := by simp
   rw [← hsingle, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun S _ => ?_
-  rw [boolFourierCoeff_sub, coeff_linearPart]
   by_cases hS : S.card = 1
   · obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hS
     by_cases hij : i = j <;> simp_all [eq_comm]
-  · have hne : S ≠ {i} := by rintro rfl; simp at hS
-    simp only [hS, hne, ite_false, sub_zero, zero_add]
-    split_ifs
-    · exact le_rfl
-    · exact sq_nonneg _
+  · split_ifs <;> simp_all [sq_nonneg]
 
 /-- Choosing the sign of a coordinate according to its correlation gives the smaller distance. -/
 private theorem signed_distance {f : BoolCube n → ℝ} (hf : ∀ x, f x = 1 ∨ f x = -1)

@@ -14,6 +14,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Poles of group actions](poles-of-group-actions/README.md)
 - [Regular orbits of linear groups](regular-orbits-of-linear-groups/README.md)
 - [Suborbits of primitive groups](suborbits-of-primitive-groups/README.md)
+- [Wreath products and primitive actions](wreath-products-primitive-actions/README.md)
 - [A subgroup stabilizing a subset has order dividing its size](card-stabilizer-dvd-card.md)
 - [Burnside's lemma with a uniform fixed-point count](card-add-mul-card-sub-one-eq-card-orbits.md)
 - [Frobenius's theorem on the Frobenius kernel](frobenius-kernel-is-normal.md)

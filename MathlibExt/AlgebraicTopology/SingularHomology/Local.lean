@@ -19,7 +19,7 @@ image followed by the excision map for that image and the complement of the mark
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1, proof of
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1, proof of
   Theorem 2.26 and the following discussion of local homology, p. 126.
   Page numbers here are those of that edition.
 -/
@@ -59,8 +59,10 @@ and $n\ge 0$, the map from $H_n(X,X\setminus\{x\};G)$ to $H_n(Y,Y\setminus\{f(x)
 induced by $f$ is an isomorphism.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, p. 126, following Theorem 2.26, for open neighborhood inclusions and
-homeomorphisms with integral coefficients in spaces with closed points. -/
+online edition, §2.1, p. 126, after Theorem 2.26, for integral local homology under open
+neighborhood inclusions and homeomorphisms in spaces with closed points. The result for open
+embeddings with arbitrary abelian coefficients and only the marked target point closed is
+proved here. -/
 theorem isIso_localSingularHomologyMap_of_isOpenEmbedding (G : AddCommGrpCat.{u}) (n : ℕ)
     {X Y : TopCat.{u}} (f : X ⟶ Y) (hf : IsOpenEmbedding f) (x : X)
     (hclosed : IsClosed ({f x} : Set Y)) :

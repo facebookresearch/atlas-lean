@@ -77,7 +77,7 @@ lemma nat_floor_nat_div (a b : ℕ) : ⌊((a:ℝ))/((b:ℝ))⌋₊ = a / b := by
 
 /-- **Remainder bound for common multiples.** Let $a$, $b$, $d$ be natural numbers with $b > 0$,
 $d > 0$, $d \mid b$ and $d \mid a$. Then the remainder of $a$ modulo $b$ is at most $b - d$. -/
-lemma nat_mod_le_of_dvd (a b d : ℕ) (hb : 0 < b) (_hd0 : 0 < d)
+lemma nat_mod_le_of_dvd (a b d : ℕ) (hb : 0 < b)
     (hdb : d ∣ b) (hda : d ∣ a) : a % b ≤ b - d := by
   have hdvdmod : d ∣ a % b := (Nat.dvd_mod_iff hdb).mpr hda
   by_contra hlt
@@ -110,7 +110,7 @@ lemma floor_grid_match (C L : ℕ) (hC : 0 < C) (hL : 0 < L) (m : ℕ) (hm : m �
       = (m*L)*(C*⌊((L:ℕ):ℝ)*x⌋₊/(m*L)) + C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) :=
     (Nat.div_add_mod _ _).symm
   have hmod_le : C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) ≤ m*L - C :=
-    nat_mod_le_of_dvd _ _ _ hmL0 hC hCmL (Nat.dvd_mul_right C _)
+    nat_mod_le_of_dvd _ _ _ hmL0 hCmL (Nat.dvd_mul_right C _)
   have hCmL' : C ≤ m*L := Nat.le_of_dvd hmL0 hCmL
   have hfrac_lt : ((C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) : ℕ):ℝ) + (C:ℝ)*s < ((m*L : ℕ):ℝ) := by
     have h1 : ((C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) : ℕ):ℝ) ≤ ((m*L - C : ℕ):ℝ) := by
@@ -673,12 +673,13 @@ lemma U9_bridge (n : ℕ) (hn : 1 ≤ n) :
   unfold nu9
   rw [Int.cast_sum, Finset.sum_mul]
 
-/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$. -/
-lemma U9_logp_nonneg {p : ℕ} (hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) := by
-  have h1 : (1 : ℝ) ≤ ((p : ℕ) : ℝ) := by
-    have h2 : (2 : ℝ) ≤ ((p : ℕ) : ℝ) := by exact_mod_cast hp.two_le
-    linarith
-  exact Real.log_nonneg h1
+/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$.
+
+Primality is not needed (the bound holds for every natural number); the hypothesis is kept only to
+preserve the original signature. -/
+@[deprecated "Use `Real.log_natCast_nonneg`." (since := "2026-12-15")]
+lemma U9_logp_nonneg {p : ℕ} (_hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) :=
+  Real.log_natCast_nonneg p
 
 /-- **$G$ is at most its positive part.** For real $y$ let
 $G(y) = \sum_{m \mid 210} \mu(m) (\lfloor 2100y/m \rfloor_+ - \lfloor 1890y/m \rfloor_+ -
@@ -760,7 +761,7 @@ lemma U9_layercake (B : Finset ℕ) (M : ℕ → ℕ) (c : ℕ → ℝ)
 
 /-- **A level bound turns into a bound on the prime.** Let $n \ge 1$ be a natural number, $p$ a
 prime and $j \ge 1$ a real number. If $j / 18900 \le n / p$, then $p \le 18900\,n / j$. -/
-lemma U9_ple_of_G (n p : ℕ) (_hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple_of_G (n p : ℕ) (hp : p.Prime)
     (jm : ℝ) (hjm : 1 ≤ jm)
     (hlvl : jm / 18900 ≤ (n : ℝ) / ((p : ℕ) : ℝ)) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / jm := by
@@ -780,7 +781,7 @@ lemma U9_ple_of_G (n p : ℕ) (_hn : 1 ≤ n) (hp : p.Prime)
 /-- **Primes up to $1890n$ have $n/p \ge 1/1890$.** Let $Q = 210$ be the truncation modulus, let
 $n \ge 1$ be a natural number and let $p$ be a prime with $p \le 1890 n$. Then
 $1/(9Q) \le n/p$, where $9Q = 1890$. -/
-lemma U9_xlo (n p : ℕ) (_hn : 1 ≤ n) (hp : p.Prime) (hle : p ≤ 1890 * n) :
+lemma U9_xlo (n p : ℕ) (hp : p.Prime) (hle : p ≤ 1890 * n) :
     1 / (((9 * Q9 : ℕ)) : ℝ) ≤ (n : ℝ) / ((p : ℕ) : ℝ) := by
   have h9Q : (((9 * Q9 : ℕ)) : ℝ) = 1890 := by
     have hnat : (9 * Q9 : ℕ) = 1890 := by decide
@@ -797,33 +798,33 @@ $x \ge 0$ let $G(x) = \sum_{m \mid 210} \mu(m)\bigl(\lfloor 2100x/m \rfloor -
 \lfloor 1890x/m \rfloor - \lfloor 210x/m \rfloor\bigr)$, where $\mu$ is the Möbius function.
 Let $n \ge 1$ be a natural number and $p \le 1890n$ a prime. If $G(n/p) \ge 1$, then
 $p \le 18900n/279$. -/
-lemma U9_ple1 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple1 (n p : ℕ) (hp : p.Prime)
     (hle : p ≤ 1890 * n) (hG : (1 : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ))) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / 279 := by
-  apply U9_ple_of_G n p hn hp 279 (by norm_num)
-  exact G9r_level1 _ (U9_xlo n p hn hp hle) hG
+  apply U9_ple_of_G n p hp 279 (by norm_num)
+  exact G9r_level1 _ (U9_xlo n p hp hle) hG
 
 /-- **Upper bound for primes where a Möbius-weighted floor sum is at least 2.** For real
 $x \ge 0$ let $G(x) = \sum_{m \mid 210} \mu(m)\bigl(\lfloor 2100x/m \rfloor -
 \lfloor 1890x/m \rfloor - \lfloor 210x/m \rfloor\bigr)$, where $\mu$ is the Möbius function.
 Let $n \ge 1$ be a natural number and $p \le 1890n$ a prime. If $G(n/p) \ge 2$, then
 $p \le 18900n/657$. -/
-lemma U9_ple2 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple2 (n p : ℕ) (hp : p.Prime)
     (hle : p ≤ 1890 * n) (hG : (2 : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ))) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / 657 := by
-  apply U9_ple_of_G n p hn hp 657 (by norm_num)
-  exact G9r_level2 _ (U9_xlo n p hn hp hle) hG
+  apply U9_ple_of_G n p hp 657 (by norm_num)
+  exact G9r_level2 _ (U9_xlo n p hp hle) hG
 
 /-- **Upper bound for primes where a Möbius-weighted floor sum is at least 3.** For real
 $x \ge 0$ let $G(x) = \sum_{m \mid 210} \mu(m)\bigl(\lfloor 2100x/m \rfloor -
 \lfloor 1890x/m \rfloor - \lfloor 210x/m \rfloor\bigr)$, where $\mu$ is the Möbius function.
 Let $n \ge 1$ be a natural number and $p \le 1890n$ a prime. If $G(n/p) \ge 3$, then
 $p \le 18900n/963$. -/
-lemma U9_ple3 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple3 (n p : ℕ) (hp : p.Prime)
     (hle : p ≤ 1890 * n) (hG : (3 : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ))) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / 963 := by
-  apply U9_ple_of_G n p hn hp 963 (by norm_num)
-  exact G9r_level3 _ (U9_xlo n p hn hp hle) hG
+  apply U9_ple_of_G n p hp 963 (by norm_num)
+  exact G9r_level3 _ (U9_xlo n p hp hle) hG
 
 /-- **The primorial as a product of primes.** For every natural number $k$, the primorial $k\#$
 equals the product of all primes $p$ with $p < k + 1$. -/
@@ -897,8 +898,8 @@ lemma U9_Bi_le (n : ℕ) (_hn : 1 ≤ n) (B : Finset ℕ)
       ≤ ∑ p ∈ Nat.primesBelow (⌊18900 * (n : ℝ) / jm⌋₊ + 1),
           Real.log ((p : ℕ) : ℝ) :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub (by
-          intro p hp _
-          exact U9_logp_nonneg (Nat.mem_primesBelow.mp hp).2)
+          intro p _ _
+          exact Real.log_natCast_nonneg p)
     _ ≤ 18900 * (n : ℝ) / jm * Real.log 3.4 := U9_theta_le _ hYnn
 
 /-- **Contribution of primes with $p^2 > 2100n$.** Write $v_p(m)$ for the exponent of $p$ in $m$
@@ -941,9 +942,8 @@ lemma U9_B_le (n : ℕ) (hn : 1 ≤ n) :
       ((G9r ((n : ℝ) / ((p : ℕ) : ℝ)) : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ ((((G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat : ℕ)) : ℝ)
         * Real.log ((p : ℕ) : ℝ) := by
-    intro p hp
-    obtain ⟨hpp, -⟩ := hBmem p hp
-    exact mul_le_mul_of_nonneg_right (U9_G_toNat _) (U9_logp_nonneg hpp)
+    intro p _
+    exact mul_le_mul_of_nonneg_right (U9_G_toNat _) (Real.log_natCast_nonneg p)
   have hM3 : ∀ p ∈ B, (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat ≤ 3 := by
     intro p hp
     apply U9_toNat_le3
@@ -973,15 +973,15 @@ lemma U9_B_le (n : ℕ) (hn : 1 ≤ n) :
   have g1 : (∑ p ∈ B.filter (fun p => 1 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 279 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 1 (by norm_num) 279 (by norm_num)
-      (fun p hpp hle hG => U9_ple1 n p hn hpp hle (by simpa using hG)) (by positivity)
+      (fun p hpp hle hG => U9_ple1 n p hpp hle (by simpa using hG)) (by positivity)
   have g2 : (∑ p ∈ B.filter (fun p => 2 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 657 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 2 (by norm_num) 657 (by norm_num)
-      (fun p hpp hle hG => U9_ple2 n p hn hpp hle (by simpa using hG)) (by positivity)
+      (fun p hpp hle hG => U9_ple2 n p hpp hle (by simpa using hG)) (by positivity)
   have g3 : (∑ p ∈ B.filter (fun p => 3 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 963 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 3 (by norm_num) 963 (by norm_num)
-      (fun p hpp hle hG => U9_ple3 n p hn hpp hle (by simpa using hG)) (by positivity)
+      (fun p hpp hle hG => U9_ple3 n p hpp hle (by simpa using hG)) (by positivity)
   have hcoef : (18900 * (n : ℝ) / 279 + (18900 * (n : ℝ) / 657
       + 18900 * (n : ℝ) / 963)) * Real.log 3.4
       = (18900 / 279 + 18900 / 657 + 18900 / 963 : ℝ) * (n : ℝ) * Real.log 3.4 := by
@@ -1077,7 +1077,7 @@ lemma U9_Cterm_le (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
   have hnuR : ((nu9 p n : ℤ) : ℝ)
       ≤ ((Nat.log p (2100 * n) : ℕ) : ℝ) * 3 := by
     exact_mod_cast hnu_le
-  have hlogp := U9_logp_nonneg hp
+  have hlogp := Real.log_natCast_nonneg p
   calc ((nu9 p n : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ ((((Nat.log p (2100 * n) : ℕ) : ℝ)) * 3) * Real.log ((p : ℕ) : ℝ) :=
         mul_le_mul_of_nonneg_right hnuR hlogp

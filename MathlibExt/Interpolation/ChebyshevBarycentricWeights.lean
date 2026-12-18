@@ -21,7 +21,8 @@ import MathlibExt.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Nodal
 
 The first-kind calculation uses the roots of `T_(n+1)`. The second-kind calculation
 uses the extrema of `T_n`, including its two endpoints. The same first-kind nodal
-polynomial gives the interpolation error bound for a function with continuous derivatives.
+polynomial gives the interpolation error bound for a function with $n+1$ continuous derivatives
+on $[-1,1]$.
 -/
 
 open Finset Polynomial Real

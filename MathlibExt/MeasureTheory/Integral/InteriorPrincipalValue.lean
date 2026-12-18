@@ -15,8 +15,8 @@ public import Mathlib.Analysis.Calculus.DSlope
 /-!
 # Finite-interval Cauchy principal values
 
-The two cutoffs must shrink at the same rate. Even the reciprocal detects a change of their
-ratio. All integrals away from the cut are ordinary interval integrals.
+The principal value uses equal cutoff radii on both sides. Doubling the right radius changes
+the limit for the reciprocal. All integrals away from the cut are ordinary interval integrals.
 -/
 
 public section
@@ -30,8 +30,10 @@ A real function $f$ has principal value $L$ on $[a,b]$ at $c$ if $a<c<b$, the in
 $[a,c-\varepsilon]$ and $[c+\varepsilon,b]$ exist for every sufficiently small positive
 $\varepsilon$, and their sum tends to $L$ as $\varepsilon\downarrow0$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-p. 225, definition preceding Exercise 5.5.13; the truncated integrals are Lebesgue integrals. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, p.
+225. Lebl gives the symmetric-cutoff definition preceding Exercise 5.5.13. Using interval Lebesgue
+integrals and requiring integrability only for sufficiently small positive cutoffs are adaptations
+derived here. -/
 @[expose] def HasInteriorPrincipalValue (f : ℝ → ℝ) (a c b L : ℝ) : Prop :=
   a < c ∧ c < b ∧ (∀ᶠ ε in 𝓝[>] (0 : ℝ), IntervalIntegrable f volume a (c - ε) ∧
     IntervalIntegrable f volume (c + ε) b) ∧ Tendsto (fun ε =>
@@ -52,8 +54,10 @@ The principal value of $1/x$ on $[-1,1]$ at zero is zero. If instead the left cu
 $-\varepsilon$ and the right cutoff is $2\varepsilon$, the integrals sum to a limit of
 $-\log 2$, which is nonzero.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-Exercise 5.5.13(a,b), p. 225. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.13(a,b), p. 225. Lebl gives
+the two cutoff prescriptions and asks for the limits; their values zero and minus log two are
+derived here. -/
 theorem principalValue_inv_and_doubled_cut :
     HasInteriorPrincipalValue (fun x => x⁻¹) (-1) 0 1 0 ∧
     Tendsto (fun ε : ℝ => (∫ x in (-1 : ℝ)..(-ε), x⁻¹) + ∫ x in (2 * ε)..1, x⁻¹)
@@ -74,8 +78,9 @@ theorem principalValue_inv_and_doubled_cut :
 For $a<c<b$, if a real function $f$ is integrable on $[a,b]$, its principal value at $c$ is
 $\int_a^b f$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-Exercise 5.5.13(c), p. 225; interval Lebesgue integrability suffices here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.13(c), p. 225; interval
+Lebesgue integrability suffices here. -/
 theorem principalValue_of_intervalIntegrable {f : ℝ → ℝ} {a c b : ℝ} (hac : a < c) (hcb : c < b)
     (hf : IntervalIntegrable f volume a b) :
     HasInteriorPrincipalValue f a c b (∫ x in a..b, f x) := by
@@ -105,8 +110,9 @@ theorem principalValue_of_intervalIntegrable {f : ℝ → ℝ} {a c b : ℝ} (ha
 Let $f$ be odd on $[-1,1]$. If $f$ is integrable on both truncated intervals for all sufficiently
 small positive cutoffs, then its principal value at the origin is zero.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-Exercise 5.5.13(d), p. 225; eventual integrability of the truncated pieces suffices here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.13(d), p. 225; eventual
+Lebesgue integrability of the truncated pieces suffices here. -/
 theorem principalValue_of_odd {f : ℝ → ℝ} (ho : ∀ x ∈ Icc (-1 : ℝ) 1, f (-x) = -f x)
     (hi : ∀ᶠ ε in 𝓝[>] (0 : ℝ), IntervalIntegrable f volume (-1) (-ε) ∧
       IntervalIntegrable f volume ε 1) : HasInteriorPrincipalValue f (-1) 0 1 0 := by
@@ -134,8 +140,8 @@ private theorem split_quotient {f : ℝ → ℝ} {a b : ℝ} (hn : 0 ∉ uIcc a 
 If a real function $f$ is continuous on $[-1,1]$ and differentiable at zero, then the principal
 value of $f(x)/x$ at zero on that interval exists.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-Exercise 5.5.13(e), p. 225. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.13(e), p. 225. -/
 theorem exists_principalValue_div_of_differentiableAt {f : ℝ → ℝ}
     (hc : ContinuousOn f (Icc (-1) 1)) (hd : DifferentiableAt ℝ f 0) :
     ∃ L, HasInteriorPrincipalValue (fun x => f x / x) (-1) 0 1 L := by

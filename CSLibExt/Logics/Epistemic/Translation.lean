@@ -41,25 +41,15 @@ private theorem sat_announce_congr {World Atom Agent : Type*} (M : Model World A
     {α β : Formula Atom Agent} (h : ∀ v, Sat M α v ↔ Sat M β v)
     (θ : Formula Atom Agent) (w : World) :
     Sat M (.announce α θ) w ↔ Sat M (.announce β θ) w := by
-  have hc := SatAt.congr (M := M) (fun v => h v) θ w
-  constructor
-  · intro ha hb
-    exact hc.mp (ha ((h w).mpr hb))
-  · intro hb ha
-    exact hc.mpr (hb ((h w).mp ha))
+  exact imp_congr (h w) (SatAt.congr (M := M) h θ w)
 
 private theorem sat_announce_true {World Atom Agent : Type*} (M : Model World Atom Agent)
     (θ : Formula Atom Agent) (w : World) :
     Sat M (.announce (.imp .bot .bot) θ) w ↔ Sat M θ w := by
-  have htop : ∀ v, Sat M (.imp .bot .bot) v := fun v h => h
   have hPQ : ∀ v, Sat M (.imp .bot .bot) v ↔ True :=
-    fun v => ⟨fun _ => True.intro, fun _ => htop v⟩
-  have hc := (SatAt.congr (M := M) hPQ θ w).trans ((satAt_true (M := M) (ψ := θ) (w := w)))
-  constructor
-  · intro h
-    exact hc.mp (h (htop w))
-  · intro h _
-    exact hc.mpr h
+    fun v => iff_true_intro fun h => h
+  exact (imp_congr (hPQ w) (SatAt.congr (M := M) hPQ θ w)).trans
+    (true_imp_iff.trans (satAt_true M))
 
 /-- The announcement language without common knowledge: atoms, falsity,
 implication, knowledge, and announcements. -/
@@ -108,13 +98,7 @@ theorem sat_announce_announce :
     intro v
     exact (sat_and (M := M) (φ := φ) (ψ := .announce φ χ) (w := v)).trans
       ⟨fun h => ⟨h.1, h.2 h.1⟩, fun h => ⟨h.1, fun _ => h.2⟩⟩
-  have hc := SatAt.congr (M := M) hand ψ w
-  constructor
-  · intro h hθ
-    obtain ⟨hφ, hχ⟩ := (hand w).mp hθ
-    exact hc.mpr (h hφ hχ)
-  · intro h hφ hχ
-    exact hc.mp (h ((hand w).mpr ⟨hφ, hχ⟩))
+  exact ((imp_congr (hand w) (SatAt.congr (M := M) hand ψ w)).trans and_imp).symm
 
 private theorem sat_translate_at {World Atom Agent : Type*} (M : Model World Atom Agent)
     (φ : Formula Atom Agent) (ψ : AnnFormula Atom Agent) (w : World) :
@@ -129,11 +113,7 @@ private theorem sat_translate_at {World Atom Agent : Type*} (M : Model World Ato
     rfl
   | imp ψ χ ih1 ih2 =>
     intro φ w
-    exact (⟨fun h ha => (ih2 φ w).mp (h ((ih1 φ w).mpr ha)),
-      fun h ha => (ih2 φ w).mpr (h ((ih1 φ w).mp ha))⟩ :
-      (Sat M (translate φ ψ) w → Sat M (translate φ χ) w) ↔
-        (Sat M (.announce φ ψ.toFormula) w →
-          Sat M (.announce φ χ.toFormula) w)).trans
+    exact (imp_congr (ih1 φ w) (ih2 φ w)).trans
       (sat_announce_imp (M := M) (φ := φ) (ψ := ψ.toFormula)
         (χ := χ.toFormula) (w := w)).symm
   | know i ψ ih =>
@@ -145,9 +125,7 @@ private theorem sat_translate_at {World Atom Agent : Type*} (M : Model World Ato
         exact (ih φ v).mp (h v hr)
       · intro h v hr
         exact (ih φ v).mpr (h v hr)
-    exact (⟨fun h => hknow.mp ∘ h, fun h => hknow.mpr ∘ h⟩ :
-      (Sat M φ w → Sat M (.know i (translate φ ψ)) w) ↔
-        (Sat M φ w → Sat M (.know i (.announce φ ψ.toFormula)) w)).trans
+    exact (imp_congr_right fun (_ : Sat M φ w) => hknow).trans
       (sat_announce_know (M := M) (φ := φ) (ψ := ψ.toFormula)
         (i := i) (w := w)).symm
   | announce χ ψ ihχ ihψ =>

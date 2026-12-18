@@ -227,15 +227,14 @@ public theorem spectral_solution {d r S : ℕ} (hrd : r ≤ d) (hS : 0 < S)
       ((continuous_apply j).comp hYcont) (fun s hs => hYderiv k j s hs.1 hs.2) t ht
   have hreconstruct (t : ℝ) : X t = U *ᵥ Y t := by
     simp only [Y, Matrix.mulVec_mulVec, hU, Matrix.one_mulVec]
-  have hsegment (k : Fin S) (t : ℝ) (hl : τ k.castSucc < t) (hu : t ≤ τ k.succ) :
-      X t = (U * Matrix.diagonal
-        (fun j => Complex.exp (Λ k j * ((t - τ k.castSucc) : ℂ))) * Uinv) *ᵥ
-        X (τ k.castSucc) := by
-    rw [hreconstruct t]
-    simp only [← Matrix.mulVec_mulVec]
+  -- If the modal coordinates satisfy `Y t j = e j * Y s j` for every `j`, then by
+  -- `hreconstruct` the state `X t` is `U * diagonal e * Uinv` applied to `X s`.
+  have hpropagateFromModes {e : Fin d → ℂ} {s t : ℝ} (h : ∀ j, Y t j = e j * Y s j) :
+      X t = (U * Matrix.diagonal e * Uinv) *ᵥ X s := by
+    rw [hreconstruct t, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     apply congrArg (fun v => U *ᵥ v)
     funext j
-    simpa only [Complex.ofReal_sub, Y, Matrix.mulVec_diagonal] using hseg k t ⟨hl.le, hu⟩ j
+    simpa only [Matrix.mulVec_diagonal, Y] using h j
   let accum := fun (n : ℕ) (j : Fin d) =>
     ∑ l ∈ Finset.univ.filter (fun l : Fin S => l.val < n),
       Λ l j * ((τ l.succ - τ l.castSucc : ℝ) : ℂ)
@@ -267,7 +266,9 @@ public theorem spectral_solution {d r S : ℕ} (hrd : r ≤ d) (hS : 0 < S)
         Y 0 j := by
     rw [hseg k t ⟨hl.le, hu⟩ j, hinitial' k j,
       ← mul_assoc, ← Complex.exp_add, add_comm]
-  refine ⟨hsegment, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro k t hl hu
+    exact hpropagateFromModes (by simpa only [Complex.ofReal_sub] using hseg k t ⟨hl.le, hu⟩)
   · intro k t i hl hu
     have hcoord : X t i = ∑ j : Fin d,
         U i j * Complex.exp (Λ k j * ((t - τ k.castSucc : ℝ) : ℂ)) *
@@ -317,11 +318,8 @@ public theorem spectral_solution {d r S : ℕ} (hrd : r ≤ d) (hS : 0 < S)
       rw [mul_comm ((t - τ k.castSucc : ℝ) : ℂ)]
       congr 1
       simpa only [mul_comm] using hsum j
-    rw [hm, diagonal_exp U Uinv hU hUinv, hreconstruct t]
-    simp only [← Matrix.mulVec_mulVec]
-    apply congrArg (fun v => U *ᵥ v)
-    funext j
-    simpa only [Matrix.mulVec_diagonal, Y] using hglobal k t hl hu j
+    rw [hm, diagonal_exp U Uinv hU hUinv]
+    exact hpropagateFromModes (hglobal k t hl hu)
   · intro k j t hl hu
     exact hYderiv k (Fin.castLE hrd j) t hl hu
   · exact continuous_pi fun j => (continuous_apply (Fin.castLE hrd j)).comp hYcont

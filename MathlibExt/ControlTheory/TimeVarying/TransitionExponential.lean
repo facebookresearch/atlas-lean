@@ -33,9 +33,11 @@ on the left; two square-zero generators show that this order matters.
 
 ## Reference
 
-E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
-2nd ed., Springer, 1998, Appendix C.4, equation (C.24) and pp. 487–488
-(<https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>).
+E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed.,
+Springer, 1998, Appendix C.4, pp. 487–488
+(<https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>): (C.24) for
+the definition; the composition and constant-coefficient identities are posed as an exercise in
+C.4.1(b),(e).
 -/
 
 @[expose] public section
@@ -361,5 +363,100 @@ theorem transition_shear_segments (X : ℝ → Matrix (Fin 2) (Fin 2) ℝ) [Inve
   refine ⟨rfl, fun h => ?_⟩
   have h₀₀ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
   norm_num at h₀₀
+
+/-- **The state-transition matrix of a time-varying linear system is the exponential of the
+integral when the coefficients commute, but not in general.** Let $n \in \mathbb{N}$, write $I$
+for the identity matrix and $\exp$ for the matrix exponential, and integrate matrices entrywise.
+
+1. Let $A : \mathbb{R} \to \mathbb{R}^{n \times n}$ be continuous, let $\sigma \le t$, and let
+   $\Phi : \mathbb{R} \to \mathbb{R}^{n \times n}$ satisfy $\Phi(\sigma) = I$ and
+   $\Phi'(u) = A(u)\Phi(u)$ for every $u \in \mathbb{R}$, so that $\Phi(u)$ is the
+   state-transition matrix $\Phi(u, \sigma)$. If $A(u)A(v) = A(v)A(u)$ for all
+   $u, v \in [\sigma, t]$, then $\Phi(t) = \exp\big(\int_\sigma^t A(u)\, du\big)$.
+2. Let $A(u) = \begin{bmatrix} 0 & u \\ 0 & 1 \end{bmatrix}$ for $u \in \mathbb{R}$. Then $A(u)$
+   and $A(v)$ do not commute whenever $u \ne v$. If $\Phi : \mathbb{R} \to \mathbb{R}^{2 \times 2}$
+   satisfies $\Phi(0) = I$ and $\Phi'(u) = A(u)\Phi(u)$ for every $u \in \mathbb{R}$, then
+   $\Phi(1) = \begin{bmatrix} 1 & 1 \\ 0 & e \end{bmatrix}$, while
+   $\exp\big(\int_0^1 A(u)\, du\big) = \begin{bmatrix} 1 & \tfrac{e - 1}{2} \\ 0 & e \end{bmatrix}$,
+   and these two matrices differ.
+3. Let $A_1, A_2 \in \mathbb{R}^{n \times n}$, and let
+   $\Phi : \mathbb{R} \to \mathbb{R}^{n \times n}$ be continuous on $[0, 2]$ with $\Phi(0) = I$,
+   with right derivative $A_1\Phi(u)$ at every $u \in [0, 1)$ and right derivative $A_2\Phi(u)$
+   at every $u \in [1, 2)$: the transition matrix from $0$ of the system equal to $A_1$ on
+   $[0, 1)$ and to $A_2$ on $[1, 2)$. Only right derivatives are required, so the coefficient and
+   the derivative may jump at $1$. Then $\Phi(2) = e^{A_2}e^{A_1}$. For
+   $A_1 = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$ and
+   $A_2 = \begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix}$ one has
+   $e^{A_2}e^{A_1} = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$ and
+   $e^{A_1}e^{A_2} = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$, and these two products differ.
+
+Source: E. D. Sontag, *Mathematical Control Theory*, 2nd ed., Appendix C.4, pp. 487–488: (C.24)
+defines the fundamental solution. The composition law and the constant-coefficient exponential
+formula are posed as an exercise in Lemma/Exercise C.4.1(b),(e). This citation is for those
+inputs, not the time-varying commuting criterion or the triangular and shear examples. -/
+theorem stateTransition_exp_integral_commuting_and_counterexamples :
+    (∀ (n : ℕ) (A Φ : ℝ → Matrix (Fin n) (Fin n) ℝ) (σ t : ℝ), Continuous A → σ ≤ t →
+        Φ σ = 1 → (∀ u, HasDerivAt Φ (A u * Φ u) u) →
+        (∀ u ∈ Icc σ t, ∀ v ∈ Icc σ t, Commute (A u) (A v)) →
+        Φ t = NormedSpace.exp (∫ u in σ..t, A u)) ∧
+      (∀ u v : ℝ, u ≠ v → ¬ Commute (triangularGenerator u) (triangularGenerator v)) ∧
+      (∀ Φ : ℝ → Matrix (Fin 2) (Fin 2) ℝ, Φ 0 = 1 →
+        (∀ u, HasDerivAt Φ (triangularGenerator u * Φ u) u) →
+        Φ 1 = !![1, 1; 0, Real.exp 1] ∧
+          NormedSpace.exp (∫ u in (0 : ℝ)..1, triangularGenerator u) =
+            !![1, (Real.exp 1 - 1) / 2; 0, Real.exp 1] ∧
+          Φ 1 ≠ NormedSpace.exp (∫ u in (0 : ℝ)..1, triangularGenerator u)) ∧
+      (∀ (n : ℕ) (A₁ A₂ : Matrix (Fin n) (Fin n) ℝ) (Φ : ℝ → Matrix (Fin n) (Fin n) ℝ),
+        ContinuousOn Φ (Icc 0 2) → Φ 0 = 1 →
+        (∀ u ∈ Ico 0 1, HasDerivWithinAt Φ (A₁ * Φ u) (Ici u) u) →
+        (∀ u ∈ Ico 1 2, HasDerivWithinAt Φ (A₂ * Φ u) (Ici u) u) →
+        Φ 2 = NormedSpace.exp A₂ * NormedSpace.exp A₁) ∧
+      NormedSpace.exp lowerShearGenerator * NormedSpace.exp upperShearGenerator =
+        !![1, 1; 1, 2] ∧
+      NormedSpace.exp upperShearGenerator * NormedSpace.exp lowerShearGenerator =
+        !![2, 1; 1, 1] ∧
+      NormedSpace.exp lowerShearGenerator * NormedSpace.exp upperShearGenerator ≠
+        NormedSpace.exp upperShearGenerator * NormedSpace.exp lowerShearGenerator := by
+  refine ⟨?_, ?_, ?_, ?_, exp_shear_products.1, exp_shear_products.2, ?_⟩
+  · intro n A Φ σ t hA hst h₁ hΦ hcomm
+    let : Invertible (Φ σ) := invertibleOne.copy (Φ σ) h₁
+    have h := transition_eq_exp_integral_of_commute A Φ hst hA hcomm fun u _ => hΦ u
+    simpa only [transition, h₁, inv_one, mul_one] using h
+  · intro u v huv h
+    have h₀₁ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h.eq
+    simp only [triangularGenerator, Fin.isValue, Matrix.mul_apply, Matrix.of_apply,
+      Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.sum_univ_two, zero_mul, mul_one, zero_add] at h₀₁
+    exact huv h₀₁
+  · intro Φ h₁ hΦ
+    have hgen (u : ℝ) :
+        triangularGenerator u = u • upperShearGenerator + triangularGenerator 0 := by
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        norm_num [triangularGenerator, upperShearGenerator, Matrix.add_apply, Matrix.smul_apply]
+    have hAc : Continuous triangularGenerator := by
+      rw [show triangularGenerator = fun u => u • upperShearGenerator + triangularGenerator 0
+        from funext hgen]
+      fun_prop
+    have h01 : (0 : ℝ) ≤ 1 := by norm_num
+    have heq := linear_ode_eqOn (A := triangularGenerator) h01 hAc.continuousOn
+      (fun u _ => (hΦ u).continuousAt.continuousWithinAt)
+      (fun u _ => (hΦ u).hasDerivWithinAt)
+      (fun u _ => (triangularFundamental_hasDerivAt u).continuousAt.continuousWithinAt)
+      (fun u _ => (triangularFundamental_hasDerivAt u).hasDerivWithinAt)
+      (h₁.trans triangularFundamental_zero.symm)
+    have hΦ1 : Φ 1 = transition triangularFundamental 1 0 := by
+      rw [heq ⟨h01, le_rfl⟩, transition, triangularFundamental_zero, inv_one, mul_one]
+    refine ⟨hΦ1.trans transition_triangular_one_zero, exp_integral_triangularGenerator, ?_⟩
+    rw [hΦ1]
+    exact transition_triangular_ne_exp_integral
+  · intro n A₁ A₂ Φ hc h₁ hA₁ hA₂
+    let : Invertible (Φ 0) := invertibleOne.copy (Φ 0) h₁
+    have h := transition_eq_exp_mul_exp_of_piecewiseConstant A₁ A₂ Φ hc hA₁ hA₂
+    simpa only [transition, h₁, inv_one, mul_one] using h
+  · rw [exp_shear_products.1, exp_shear_products.2]
+    intro h
+    have h₀₀ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
+    norm_num at h₀₀
 
 end ControlTheory

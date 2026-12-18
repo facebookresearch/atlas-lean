@@ -44,8 +44,7 @@ divisor is zero.
 
 Degrees are those of `Curve/LPolynomial.lean`: `AlgebraicCurve.Place.deg` is the dimension of the
 residue field over `K` as a `Module.finrank`, so it is meaningful when the residue field is
-finite-dimensional, as it is at every place under `AlgebraicCurve.IsCurveOver`. In that case
-`Place.deg_pos` shows that the degree is positive.
+finite-dimensional, as it is at every place under `AlgebraicCurve.IsCurveOver`.
 -/
 
 @[expose] public section
@@ -81,16 +80,6 @@ end CurveDivisor
 namespace AlgebraicCurve
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
-
-namespace Place
-
-variable (v : Place K F)
-
-/-- The degree of a place whose residue field is finite-dimensional over `K` is positive. -/
-theorem deg_pos [Module.Finite K v.ResidueField] : 0 < v.deg :=
-  Module.finrank_pos
-
-end Place
 
 namespace Divisor
 

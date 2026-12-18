@@ -596,25 +596,36 @@ public def cutRodSolution {α : Type u} [AddCommMonoid α] [LinearOrder α]
   TimeM.bind tables fun _ =>
     reconstructCuts tables.ret.2 (extendedBottomUpCutRod_bounded prices) n le_rfl
 
+/-- **Strong induction along reconstruction.** Let `cuts` satisfy `CutsBounded cuts` and let
+`motive remaining hremaining` be a property of lengths `remaining ≤ n`. If it holds at `0`, and it
+holds at `remaining + 1 ≤ n` whenever it holds at `remaining + 1 - cuts[remaining]`, then it holds
+at every `remaining ≤ n`. -/
+private theorem reconstructCuts_induction {n : Nat} (cuts : Vector Nat n)
+    (hbounded : CutsBounded cuts) {motive : (remaining : Nat) → remaining ≤ n → Prop}
+    (zero : motive 0 (Nat.zero_le n))
+    (succ : ∀ (remaining : Nat) (hremaining : remaining + 1 ≤ n),
+      motive (remaining + 1 - cuts[remaining]'(by omega)) (by omega) →
+      motive (remaining + 1) hremaining)
+    (remaining : Nat) (hremaining : remaining ≤ n) : motive remaining hremaining := by
+  induction remaining using Nat.strong_induction_on with
+  | ind remaining ih =>
+      cases remaining with
+      | zero => exact zero
+      | succ remaining =>
+          have hcut : 0 < cuts[remaining]'(by omega) :=
+            (hbounded (remaining + 1) (by omega) hremaining).1
+          exact succ remaining hremaining
+            (ih (remaining + 1 - cuts[remaining]'(by omega)) (by omega) (by omega))
+
 private lemma reconstructCuts_time {n : Nat} (cuts : Vector Nat n)
     (hbounded : CutsBounded cuts) (remaining : Nat) (hremaining : remaining ≤ n) :
     (reconstructCuts cuts hbounded remaining hremaining).time =
       (reconstructCuts cuts hbounded remaining hremaining).ret.length := by
-  revert hremaining
-  induction remaining using Nat.strong_induction_on with
-  | ind remaining ih =>
-      intro hremaining
-      cases remaining with
-      | zero => simp [reconstructCuts, Composition.length, Composition.ones]
-      | succ remaining =>
-          have hcut : 0 < cuts[remaining]'(by omega) ∧ cuts[remaining]'(by omega) ≤
-              remaining + 1 := by
-            simpa only [Nat.add_sub_cancel] using
-              hbounded (remaining + 1) (by omega) hremaining
-          have htail := ih (remaining + 1 - cuts[remaining]'(by omega))
-            (by omega) (by omega)
-          simp [reconstructCuts, Composition.length, Composition.cast,
-            Composition.append, Composition.single, htail, Nat.add_comm]
+  induction remaining, hremaining using reconstructCuts_induction cuts hbounded with
+  | zero => simp [reconstructCuts, Composition.length, Composition.ones]
+  | succ remaining hremaining htail =>
+      simp [reconstructCuts, Composition.length, Composition.cast,
+        Composition.append, Composition.single, htail, Nat.add_comm]
 
 /-- **Cost of rod-cutting reconstruction.** Let $p$ be a price vector of length $n$ with entries
 in an additive commutative monoid carrying a linear order. The rod-cutting reconstruction charges
@@ -631,31 +642,21 @@ private lemma reconstructCuts_blocks {n : Nat} (cuts : Vector Nat n)
     (i : Nat) (hi : i < (reconstructCuts cuts hbounded remaining hremaining).ret.length) :
     cuts[remaining - (reconstructCuts cuts hbounded remaining hremaining).ret.sizeUpTo i - 1]? =
       some ((reconstructCuts cuts hbounded remaining hremaining).ret.blocks[i]'hi) := by
-  revert hremaining i
-  induction remaining using Nat.strong_induction_on with
-  | ind remaining ih =>
-      intro hremaining i hi
-      cases remaining with
-      | zero => simp [reconstructCuts, Composition.length, Composition.ones] at hi
-      | succ remaining =>
-          have hcut : 0 < cuts[remaining]'(by omega) ∧ cuts[remaining]'(by omega) ≤
-              remaining + 1 := by
-            simpa only [Nat.add_sub_cancel] using
-              hbounded (remaining + 1) (by omega) hremaining
-          cases i with
-          | zero =>
-              simp [reconstructCuts, Composition.cast, Composition.append,
-                Composition.single, Composition.sizeUpTo]
-          | succ i =>
-              have hi' : i < (reconstructCuts cuts hbounded
-                  (remaining + 1 - cuts[remaining]'(by omega)) (by omega)).ret.length := by
-                simpa [reconstructCuts, Composition.length, Composition.cast,
-                  Composition.append, Composition.single] using hi
-              have htail := ih (remaining + 1 - cuts[remaining]'(by omega))
-                (by omega) (by omega) i hi'
-              simpa [reconstructCuts, Composition.cast, Composition.append,
-                Composition.single, Composition.sizeUpTo, List.take_succ_cons,
-                Nat.sub_add_eq] using htail
+  induction remaining, hremaining using reconstructCuts_induction cuts hbounded generalizing i with
+  | zero => simp [reconstructCuts, Composition.length, Composition.ones] at hi
+  | succ remaining hremaining htail =>
+      cases i with
+      | zero =>
+          simp [reconstructCuts, Composition.cast, Composition.append,
+            Composition.single, Composition.sizeUpTo]
+      | succ i =>
+          have hi' : i < (reconstructCuts cuts hbounded
+              (remaining + 1 - cuts[remaining]'(by omega)) (by omega)).ret.length := by
+            simpa [reconstructCuts, Composition.length, Composition.cast,
+              Composition.append, Composition.single] using hi
+          simpa [reconstructCuts, Composition.cast, Composition.append,
+            Composition.single, Composition.sizeUpTo, List.take_succ_cons,
+            Nat.sub_add_eq] using htail i hi'
 
 /-- **Reconstructed pieces are the saved first cuts.** Let $p$ be a price vector of length $n$
 with entries in an additive commutative monoid carrying a linear order. Let $s$ be the vector of
@@ -692,26 +693,16 @@ private lemma reconstructCuts_revenue {α : Type u} [AddCommMonoid α] [LinearOr
     (hzero : table[0] = 0) (remaining : Nat) (hremaining : remaining ≤ n) :
     compositionRevenue prices (reconstructCuts cuts hbounded remaining hremaining).ret
       hremaining = table[remaining] := by
-  revert hremaining
-  induction remaining using Nat.strong_induction_on with
-  | ind remaining ih =>
-      intro hremaining
-      cases remaining with
-      | zero => simp [reconstructCuts, compositionRevenue_zero, hzero]
-      | succ remaining =>
-          have hcut : 0 < cuts[remaining]'(by omega) ∧ cuts[remaining]'(by omega) ≤
-              remaining + 1 := by
-            simpa only [Nat.add_sub_cancel] using
-              hbounded (remaining + 1) (by omega) hremaining
-          obtain ⟨i, hchosen, hattain, _⟩ :=
-            hfirst (remaining + 1) hremaining (by omega) hremaining
-          simp only [Nat.add_sub_cancel] at hchosen
-          have htail := ih (remaining + 1 - cuts[remaining]'(by omega))
-            (by omega) (by omega)
-          simp only [reconstructCuts, TimeM.ret_bind, TimeM.ret_pure]
-          rw [compositionRevenue_cast, compositionRevenue_append,
-            compositionRevenue_single, htail]
-          simpa only [candidate, hchosen, Nat.add_sub_cancel] using hattain
+  induction remaining, hremaining using reconstructCuts_induction cuts hbounded with
+  | zero => simp [reconstructCuts, compositionRevenue_zero, hzero]
+  | succ remaining hremaining htail =>
+      obtain ⟨i, hchosen, hattain, _⟩ :=
+        hfirst (remaining + 1) hremaining (by omega) hremaining
+      simp only [Nat.add_sub_cancel] at hchosen
+      simp only [reconstructCuts, TimeM.ret_bind, TimeM.ret_pure]
+      rw [compositionRevenue_cast, compositionRevenue_append,
+        compositionRevenue_single, htail]
+      simpa only [candidate, hchosen, Nat.add_sub_cancel] using hattain
 
 /-- **Reconstruction earns the final saved revenue.** Let $p$ be a price vector of length $n$
 with entries in an additive commutative monoid carrying a linear order, and let

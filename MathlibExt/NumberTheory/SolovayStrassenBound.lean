@@ -47,8 +47,8 @@ private noncomputable def jacMap (n : ℕ) [NeZero n] : (ZMod n)ˣ →* ZMod n w
 $u^{(n-1)/2}=(u\mid n)\pmod n$, where $(u\mid n)$ is the Jacobi symbol of any integer
 representing $u$, form a subgroup of the units modulo $n$.
 
-Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
-§12.3, Exercise 12.6(a), p. 349, <https://shoup.net/ntb/ntb-v2.pdf>. -/
+Source: posed as an exercise in Victor Shoup, *A Computational Introduction to Number Theory
+and Algebra*, Version 2, §12.3, Exercise 12.6(a), p. 349, <https://shoup.net/ntb/ntb-v2.pdf>. -/
 public noncomputable def eulerJacobiSubgroup (n : ℕ) [NeZero n] : Subgroup (ZMod n)ˣ :=
   ((powMonoidHom ((n - 1) / 2)).comp (Units.coeHom (ZMod n))).eqLocus (jacMap n)
 
@@ -136,9 +136,9 @@ private lemma not_all {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n) (hcomp : ¬
 odd prime. At an odd composite the passing subgroup is proper and contains at most half of the
 units.
 
-Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
-§12.3, Exercise 12.6(a)–(d), p. 349, <https://shoup.net/ntb/ntb-v2.pdf>. The explicit
-cardinality inequality is derived here using the index of the proper subgroup. -/
+Source: posed as an exercise in Victor Shoup, *A Computational Introduction to Number Theory
+and Algebra*, Version 2, §12.3, Exercise 12.6(a)–(d), p. 349, <https://shoup.net/ntb/ntb-v2.pdf>.
+The explicit cardinality inequality is derived here. -/
 public theorem solovay_strassen_bound {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n) :
     (eulerJacobiSubgroup n = ⊤ ↔ n.Prime) ∧ (¬n.Prime →
       2 * Nat.card (eulerJacobiSubgroup n) ≤ n.totient) := by

@@ -30,8 +30,8 @@ $s\ge1$ it is at most $4(1+\lfloor\log_2 s\rfloor)$, independently of the term w
 When $s=0$ it vanishes.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.3, Theorem 4.20, pp. 99–100.
-The explicit constant is for this finite bound. -/
+May 2021 edition, Theorem 4.20, pp. 99–100, states an $O(\log s)$ total-influence bound for
+DNF size $s$. The explicit bound $4(1+\lfloor\log_2 s\rfloor)$ for $s\ge1$ is proved here. -/
 theorem dnf_size_influence {n s : ℕ} (J : Fin s → Finset (Fin n)) (b : Fin s → BoolCube n)
     (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1)
     (rep : ∀ x, f x = 1 ↔ ∃ t, ∀ i ∈ J t, x i = b t i) :

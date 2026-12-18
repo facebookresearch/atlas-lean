@@ -18,3 +18,4 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Local duality theorem](matlis-and-local-duality.md)
 - [Canonical module of a Noetherian local ring](canonical-module.md)
 - [Local duality for a Cohen–Macaulay local ring](local-duality-cohen-macaulay.md)
+- [Minimal multiplicity and the almost Gorenstein property](minimal-multiplicity-and-the-almost-gorenstein-property.md)

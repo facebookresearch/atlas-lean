@@ -80,7 +80,7 @@ theorem rlsInformation_succ (P₀ : Matrix n n ℝ) (φ : ℕ → n → ℝ) (t 
   simp [rlsInformation, Finset.sum_range_succ, add_assoc]
 
 omit [Fintype n] [DecidableEq n] in
-private theorem posSemidef_vecMulVec_self [Finite n] (φ : n → ℝ) : (vecMulVec φ φ).PosSemidef := by
+private theorem posSemidef_vecMulVec_self (φ : n → ℝ) : (vecMulVec φ φ).PosSemidef := by
   simpa using posSemidef_vecMulVec_self_star φ
 
 /-- **The information matrix is positive definite** when `P_0` is. -/
