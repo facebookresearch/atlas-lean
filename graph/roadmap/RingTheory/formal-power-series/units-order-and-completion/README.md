@@ -3,6 +3,7 @@
 The pages below cover ordinary formal power series in one variable, with the finite-variable form of the completion theorem.
 
 - [Units of the power series ring](unit-criterion.md)
+- [Skolem-Noether property of power series](skolem-noether-property-of-power-series/README.md)
 - [Order of a formal power series](order-of-a-power-series.md)
 - [Order of a product of formal power series](order-of-a-product.md)
 - [Power series over a domain form a domain](power-series-over-a-domain.md)
