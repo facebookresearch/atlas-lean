@@ -19,7 +19,7 @@ So $\tilde\rho$ is an odd irreducible two-dimensional Artin representation of oc
 ## Proof depends on
 
 - [Cayley–Hamilton identity for $2 \times 2$ matrices](../../../../LinearAlgebra/determinants-and-matrix-identities/commutators-and-small-matrix-identities/mul-self-eq-trace-smul-sub-det-smul-one.md)
-- [Maschke's theorem](../../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
+- [Maschke's theorem](../../../../RepresentationTheory/finite-group-representations/maschke-s-theorem/maschke-decomposition.md)
 - [Order of $\mathrm{PGL}_2$ over a finite field](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/card-proj-gen-lin-group-fin-two.md)
 - [Symmetric groups on at most four points are solvable](../../../../GroupTheory/soluble-finite-groups/derived-series-and-solvability/solvability-of-symmetric-and-alternating-groups/symmetric-groups-on-at-most-four-points-are-solvable.md)
 - [Order of the general linear group over a finite field](../../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md)

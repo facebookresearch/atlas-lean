@@ -19,7 +19,7 @@ The sum uses the actual subgroups, not just representatives up to conjugacy; $\c
 ## Proof depends on
 
 - [Virtual representations and their characters](virtual-characters.md)
-- [Maschke's theorem](../../maschke-decomposition.md)
+- [Maschke's theorem](../../maschke-s-theorem/maschke-decomposition.md)
 - [Lifting compatible virtual characters from cyclic subgroups](compatible-cyclic-characters.md)
 - [Frobenius formula for induced class functions](../induced-apply.md)
 - [Cyclic groups](../../../../GroupTheory/group-basics/cyclic-groups/README.md), for closure under taking subgroups

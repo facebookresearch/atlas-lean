@@ -37,7 +37,7 @@ $$
 - [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Pointed fusion category Vec_G^omega from a 3-cocycle](../module-categories-and-morita-equivalence/pointed-fusion-category-vec-g-omega.md)
 - [Ribbon fusion categories and topological twists](../fusion-and-modular-tensor-categories/ribbon-categories-and-topological-twists.md)
-- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
+- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-s-theorem/maschke-decomposition.md)
 
 ## Sources
 

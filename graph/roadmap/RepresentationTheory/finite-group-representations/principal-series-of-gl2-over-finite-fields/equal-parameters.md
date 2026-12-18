@@ -22,7 +22,7 @@ where $g$ acts on the line $C_\mu$ by $\mu(\det g)$ and $W_\mu$ is irreducible o
 - [Order of the general linear group over a finite field](../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md).
 - [Dimension of the representation induced from two diagonal characters](degree.md).
 - [Frobenius reciprocity: a linear isomorphism between restriction and coinduction hom spaces](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity.md).
-- [Maschke's theorem](../maschke-decomposition.md).
+- [Maschke's theorem](../maschke-s-theorem/maschke-decomposition.md).
 - [Splitting a sum over conjugacy classes](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/sum-over-classes.md).
 - [Parseval / sum-of-squares for characters](../characters-of-representations/character-self-pairing-eq-sum-sq.md).
 

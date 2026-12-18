@@ -31,7 +31,7 @@ where $\mu$ is the integer Möbius function of the subgroup poset under inclusio
 - [Projection formula for induction](../induced-mul-of-conj-invariant.md)
 - [Frobenius formula for induced class functions](../induced-apply.md)
 - [Character of an induced representation](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/character-of-an-induced-representation.md)
-- [Maschke's theorem](../../maschke-decomposition.md)
+- [Maschke's theorem](../../maschke-s-theorem/maschke-decomposition.md)
 
 ## Expansion
 

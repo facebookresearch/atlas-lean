@@ -45,7 +45,7 @@ nontrivial if some element has nonidentity image.
 
 - [Generation by elementary transvections](../../linear-groups/generation-of-the-special-linear-group-by-elemen/generation-of-special-linear-groups-by-transvections.md)
 - [Restriction to a subgroup](../../../RepresentationTheory/representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/restriction-to-a-subgroup.md)
-- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
+- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-s-theorem/maschke-decomposition.md)
 - [One-dimensionality of simple representations of commutative monoids](../../../RepresentationTheory/finite-group-representations/representations-of-finite-abelian-groups/finrank-eq-one-of-is-mul-commutative.md)
 - [Duality for finite abelian groups](../../abelian-groups/dual-groups-of-finite-abelian-groups/finite-abelian-dual-iso.md)
 - [Conjugate representation](../../../RepresentationTheory/representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/conjugate-representation.md)
