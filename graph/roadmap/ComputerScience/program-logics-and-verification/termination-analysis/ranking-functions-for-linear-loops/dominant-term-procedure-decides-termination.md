@@ -1,22 +1,35 @@
 # Dominant-term procedure decides termination
 
-Let $P_4 : \mathbf{while}\ (B_1 y_1 + \dots + B_r y_r > 0)\ \{\, y_1 := J_1 y_1; \dots; y_r := J_r y_r \,\}$ be a homogeneous linear loop whose blocks $J_i$ are Jordan blocks for positive real eigenvalues. Write $\mathrm{Cond}_k(z(i))$ for the $k$-th guard after $i$ iterations from the initial value $z$. Expanding the powers of the blocks, $\mathrm{Cond}_k(z(i))$ is a sum over indices $\mathit{ind} = (l, j)$ of terms $\binom{i}{j-1} \lambda_l^{\,i-(j-1)}\, C_{k,\mathit{ind}}\, z$, where $C_{k,\mathit{ind}}$ collects the coefficients of that term; the indices are ordered so that terms with larger indices grow faster as $i$ increases, and $\Pi_2(l, j) = j$. The nondeterministic procedure that guesses for each guard $k$ a dominant index $\mathit{index}(k)$, and returns "nonterminating" exactly when the linear system
+Consider the homogeneous loop $P_4$ with real states, $m$ strict guard rows and simultaneous updates by Jordan blocks with positive real eigenvalues. Use the ordered indices $I$ and the collected coefficients $C_{k,u}$ of [Ordered terms of a Jordan loop guard](ordered-jordan-guard-terms.md), which combine terms with the same eigenvalue and the same binomial factor before any choice is made.
 
-$$C_{k,\mathit{ind}}\, z = 0 \ \text{for } \mathit{ind} \succ \mathit{index}(k), \qquad C_{k,\mathit{index}(k)}\, z > 0, \qquad \mathrm{Cond}_k(z(i)) > 0 \ \text{for } 0 \le i \le \Pi_2(\mathit{index}(k))$$
+Guess a dominant index for each row, that is, a map $p:\{1,\ldots,m\}\to I$. For each row $k$, impose the following linear constraints on a **single** real initial state $z$ shared by all rows:
 
-is satisfiable over $\mathbb{R}$ for some guess, returns "nonterminating" if and only if $P_4$ does not terminate on some real input.
+$$
+\begin{aligned}
+C_{k,u}z &= 0 && (u\in I,\ u\succ p(k)),\\
+C_{k,p(k)}z &> 0,\\
+\mathrm{Cond}_k(z(i)) &> 0 && (0\le i\le \Pi_2(p(k))).
+\end{aligned}
+$$
 
-## Expansion
+Here $C_{k,u}z$ is the coefficient at index $u$, and $\mathrm{Cond}_k(z(i))$ is the value of row $k$ after $i$ updates from $z$. For $p(k)=(\ell,j)$ the prefix includes both iteration $0$ and iteration $j$. The procedure reports nontermination if some guess gives a feasible system over $\mathbb R$, and termination otherwise. By convention an empty row set has one empty guess and no constraints; if there are rows but $I$ is empty there is no guess.
 
-This page becomes ready once these prerequisites are stated and checked:
-
-- The closed form of the powers of a Jordan block and the growth order on the indices $(l, j)$ (statement prerequisite)
-- A proof of correctness of the procedure, which the source states without proof (source check)
+The procedure reports nontermination if and only if there exists a real initial state from which every guard row stays strictly positive at every iteration $i\ge 0$.
 
 ## Depends on
 
-- [Restriction to positive-eigenvalue blocks](restriction-to-positive-eigenvalue-blocks.md)
+- [Ordered terms of a Jordan loop guard](ordered-jordan-guard-terms.md)
+- [Runs Forever](runs-forever.md)
+- [Nonterminating](nonterminating.md)
+
+## Proof depends on
+
+- [Guard expansion for positive Jordan blocks](positive-jordan-guard-expansion.md)
+
+## Expansion
+
+Supply a proof of both directions of the equivalence above (Tiwari's Lemma 2) for the stated prefix test. The source gives no proof. The equivalence concerns existence of an infinite run, not whether the particular feasible $z$ itself runs forever.
 
 ## Sources
 
-- A. Tiwari, "Termination of linear programs", *Computer Aided Verification (CAV 2004)*, LNCS 3114, Springer, 2004, pp. 70–82, author copy <https://www.csl.sri.com/users/tiwari/papers/cav04.pdf>, Section 4, the three-step nondeterministic algorithm and Lemma 2 (stated without proof).
+- A. Tiwari, [*Termination of Linear Programs*](https://www.csl.sri.com/users/tiwari/papers/cav04.pdf), CAV 2004, LNCS 3114, pp. 70–82, author's copy, §2 (PDF p. 3) for real inputs and simultaneous updates; §4 (PDF pp. 8–9) for $P_4$, steps (1)–(3) and Lemma 2, stated without proof. The inclusive upper bound follows step (2). Theorem 4 (PDF p. 9) uses this test for the homogeneous case.
