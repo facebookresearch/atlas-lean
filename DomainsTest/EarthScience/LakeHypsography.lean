@@ -56,6 +56,10 @@ example {z : ℝ} (hz : 2 < z) : hypsographicArea volume flatFootprint flatDepth
 example : hypsographicArea volume flatFootprint flatDepth 0 = 1 := by
   rw [hypsographicArea_zero (d := flatDepth) fun _ _ => zero_le_two, volume_flatFootprint]
 
+-- A footprint of finite area has a finite area at every depth.
+example (z : ℝ) : hypsographicArea volume flatFootprint flatDepth z ≠ ∞ :=
+  hypsographicArea_ne_top (by rw [volume_flatFootprint]; exact ENNReal.one_ne_top) flatDepth z
+
 /-! ### A terraced basin -/
 
 -- A footprint of 300 m², 4 m deep over its first 100 m² and 2 m deep elsewhere.
@@ -110,6 +114,12 @@ example : hypsographicArea volume terraceFootprint terraceDepth 4 = 100 :=
 -- Below 4 m, the area is zero.
 example {z : ℝ} (hz : 4 < z) : hypsographicArea volume terraceFootprint terraceDepth z = 0 :=
   hypsographicArea_eq_zero_of_forall_lt fun x _ => (terraceDepth_le_four x).trans_lt hz
+
+-- Deeper means no more area: at 3 m the area is at most the area at 1 m.
+example :
+    hypsographicArea volume terraceFootprint terraceDepth 3 ≤
+      hypsographicArea volume terraceFootprint terraceDepth 1 :=
+  hypsographicArea_antitone volume terraceFootprint terraceDepth (by norm_num)
 
 -- The upper layer, 0–2 m, holds 300 m² × 2 m = 600 m³.
 example :
