@@ -1,7 +1,7 @@
 # Recursive axiomatization of o-minimal EXP-fields
 
 1. Let $(K, e)$ be a definably complete $\mathcal{L}_{\exp}$-structure expanding a real closed field $K$ such that $(K, e) \models \mathrm{EXP}$ (that is, $e : K \to K$ is differentiable on $K$ with $e'(x) = e(x)$ for all $x \in K$ and $e(0) = 1$). Then $(K, e)$ is an o-minimal $\mathrm{EXP}$-field: in particular, $e$ is an order-preserving isomorphism from $(K, +, 0, <)$ onto $(K^{>0}, \cdot, 1, <)$ and $(K, e)$ is o-minimal.
-2. An $\mathcal{L}_{\exp}$-structure $(K, \exp)$ is an o-minimal $\mathrm{EXP}$-field if and only if $(K, \exp) \models T_{\mathrm{dc}}$, where $T_{\mathrm{dc}}$ is the recursive first-order $\mathcal{L}_{\exp}$-theory of definably complete $\mathrm{EXP}$-fields. Hence $T_{\mathrm{dc}}$ recursively axiomatizes the class of o-minimal $\mathrm{EXP}$-fields, and the class of definably complete $\mathrm{EXP}$-fields coincides with the class of o-minimal $\mathrm{EXP}$-fields.
+2. An $\mathcal{L}_{\exp}$-structure $(K, \exp)$ is an o-minimal $\mathrm{EXP}$-field if and only if $(K, \exp) \models T_{\mathrm{dc}}$, where $T_{\mathrm{dc}}$ is the computable set of first-order $\mathcal{L}_{\exp}$-axioms for definably complete $\mathrm{EXP}$-fields. Hence $T_{\mathrm{dc}}$ recursively axiomatizes the class of o-minimal $\mathrm{EXP}$-fields (its set of logical consequences is recursively enumerable, not asserted to be complete or decidable), and the class of definably complete $\mathrm{EXP}$-fields coincides with the class of o-minimal $\mathrm{EXP}$-fields.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ In proving Theorem 4.28 and Theorem 4.30, Krapp (2019, Doctoral Thesis, §4.1.3,
 ## Sources
 
 - L. S. Krapp, *Algebraic and Model Theoretic Properties of O-minimal Exponential Fields*, Doctoral Thesis, Universität Konstanz, 2019 (<https://kops.uni-konstanz.de/handle/123456789/47905>): §4.1.3, Corollary 4.23, p. 60; Lemmas 4.25 and 4.27, pp. 61–62; Theorem 4.28, p. 62; Theorem 4.30, p. 63.
-- L. S. Krapp, "Value Groups and Residue Fields of Models of Real Exponentiation", *Journal of Logic and Analysis* 11:1 (2019), 1–23, doi:10.4115/jla.2019.11.1 (<https://kops.uni-konstanz.de/handle/123456789/54697>): §3, p. 7 (noting that every definably complete $\mathrm{EXP}$-field is o-minimal by Fornasiero and Servi 2010 and Hieronymi 2013).
+- L. S. Krapp, "Value Groups and Residue Fields of Models of Real Exponentiation", *Journal of Logic and Analysis* 11:1 (2019), 1–23, doi:10.4115/jla.2019.11.1 (<https://kops.uni-konstanz.de/handle/123456789/54697>, direct PDF <https://kops.uni-konstanz.de/server/api/core/bitstreams/89b7c4e7-8f76-4853-a9aa-3e51be06c279/content>): §3, p. 7 (noting that every definably complete $\mathrm{EXP}$-field is o-minimal by Fornasiero and Servi 2010 and Hieronymi 2013).

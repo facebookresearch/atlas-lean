@@ -19,6 +19,7 @@
 ## Proof depends on
 
 - [Recursive axiomatization of o-minimal EXP-fields](recursive-axiomatization-of-o-minimal-exp-fields.md): equates definably complete $\mathrm{EXP}$-fields with o-minimal $\mathrm{EXP}$-fields
+- [Definable closure as an elementary substructure and prime model in o-minimal structures](definable-closure-elementary-substructure-and-prime-model.md): shows that $\operatorname{dcl}(\overline{K}; \mathbb{R}_{\exp}) = \overline{K}$ implies $(\overline{K}, \overline{\exp}) \preceq \mathbb{R}_{\exp}$ (Krapp 2019, Doctoral Thesis, Lemma 4.39, pp. 66–67)
 - [Reduction of quantifier-free, existential, and universal formulas to exponential polynomials](reduction-of-existential-and-universal-exp-theories.md): expresses any $0$-definable function $g(\bar{x}) = y$ in the model-complete structure $\mathbb{R}_{\exp}$ as $\exists \bar{z}\, p(\bar{x}, y, \bar{z}) = 0$ with $p \in \mathbb{Z}[\bar{x}, y, \bar{z}]_{\exp}$
 
 ## Remarks
@@ -29,5 +30,5 @@ The source's claims beyond the statement above. Krapp (2019, Doctoral Thesis, Co
 
 ## Sources
 
-- L. S. Krapp, "Value Groups and Residue Fields of Models of Real Exponentiation", *Journal of Logic and Analysis* 11:1 (2019), 1–23, doi:10.4115/jla.2019.11.1 (<https://kops.uni-konstanz.de/handle/123456789/54697>): §3, Lemma 3.1, Proposition 3.2, Theorem 3.3, Remark 3.4(1), Lemma 3.7, and Theorem 3.9, pp. 7–10.
+- L. S. Krapp, "Value Groups and Residue Fields of Models of Real Exponentiation", *Journal of Logic and Analysis* 11:1 (2019), 1–23, doi:10.4115/jla.2019.11.1 (<https://kops.uni-konstanz.de/handle/123456789/54697>, direct PDF <https://kops.uni-konstanz.de/server/api/core/bitstreams/89b7c4e7-8f76-4853-a9aa-3e51be06c279/content>): §3, Lemma 3.1, Proposition 3.2, Theorem 3.3, Remark 3.4(1), Lemma 3.7, and Theorem 3.9, pp. 7–10.
 - L. S. Krapp, *Algebraic and Model Theoretic Properties of O-minimal Exponential Fields*, Doctoral Thesis, Universität Konstanz, 2019 (<https://kops.uni-konstanz.de/handle/123456789/47905>): §4.1.4, Corollary 4.32, pp. 63–64; §4.1.5, Proposition 4.33, Corollary 4.35, Lemma 4.39, Theorem 4.40, Corollary 4.41, Lemma 4.42, Theorem 4.43, and Corollary 4.44, pp. 64–70.

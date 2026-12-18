@@ -11,13 +11,13 @@ $$
 \to \exists u\,\Bigl(\forall x\,(\varphi(x, \bar{y}) \to x \le u) \land \forall u'\,\bigl(\forall x\,(\varphi(x, \bar{y}) \to x \le u') \to u \le u'\bigr)\Bigr).
 $$
 
-Let $T_{\mathrm{of}}$ denote the first-order $\mathcal{L}_{\mathrm{or}}$-theory of ordered fields (commutative ordered rings with $0 < 1$ in which every nonzero element has a multiplicative inverse). The *theory of definably complete $\mathrm{EXP}$-fields* is the recursive $\mathcal{L}_{\exp}$-theory
+Let $T_{\mathrm{of}}$ denote the first-order $\mathcal{L}_{\mathrm{or}}$-theory of ordered fields (commutative ordered rings with $0 < 1$ in which every nonzero element has a multiplicative inverse). The *theory of definably complete $\mathrm{EXP}$-fields* is the recursively axiomatized $\mathcal{L}_{\exp}$-theory given by the computable axiom set
 
 $$
 T_{\mathrm{dc}} = T_{\mathrm{of}} \cup \{\mathrm{EXP}\} \cup \bigl\{\forall \bar{y}\,\psi_\varphi(\bar{y}) \;\big|\; \varphi(x, \bar{y}) \text{ is an } \mathcal{L}_{\exp}\text{-formula}\bigr\},
 $$
 
-where $\mathrm{EXP}$ expresses $\exp(0) = 1$ and $\exp'(a) = \exp(a)$ for all $a$.
+where $\mathrm{EXP}$ expresses $\exp(0) = 1$ and $\exp'(a) = \exp(a)$ for all $a$. (Here $T_{\mathrm{dc}}$ is a computable set of axioms, so its set of logical consequences is recursively enumerable; it is not asserted to be a complete or decidable theory.)
 
 **Definably Baire structures.** Let $\mathbb{K}$ be a definably complete expansion of an ordered field $(K, <, +, \cdot)$, equipped with the order topology on $K$. A subset $X \subseteq K$ is *nowhere dense* in $K$ if $\operatorname{int}_K(\operatorname{cl}_K(X)) = \emptyset$. The structure $\mathbb{K}$ is *definably Baire* if there exists no parametrically $\mathbb{K}$-definable set $Y \subseteq K^{>0} \times K$ such that:
 

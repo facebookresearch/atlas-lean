@@ -14,7 +14,7 @@ Let $(K, \exp)$ be an o-minimal $\mathrm{EXP}$-field, let $T = \operatorname{Th}
     - $T_{\mathrm{dc}}$ is complete;
     - every o-minimal $\mathrm{EXP}$-field satisfies any one of the equivalent conditions in (1).
 
-    In particular, if the Transfer Conjecture for $\mathrm{EXP}$-fields holds, then $T_{\exp}$ is recursively axiomatized by $T_{\mathrm{dc}}$ and is therefore decidable.
+    In particular, conditionally on the Transfer Conjecture for $\mathrm{EXP}$-fields, the computable axiom set $T_{\mathrm{dc}}$ axiomatizes the complete theory $T_{\exp}$, making $T_{\exp}$ decidable; without the Transfer Conjecture, $T_{\mathrm{dc}}$ supplies only a computable axiom set (a recursively enumerable set of consequences), not a decision procedure for $T_{\exp}$.
 
 ## Depends on
 
@@ -23,7 +23,8 @@ Let $(K, \exp)$ be an o-minimal $\mathrm{EXP}$-field, let $T = \operatorname{Th}
 
 ## Proof depends on
 
-- [Recursive axiomatization of o-minimal EXP-fields](recursive-axiomatization-of-o-minimal-exp-fields.md): shows that $T_{\mathrm{dc}}$ recursively axiomatizes the class of o-minimal $\mathrm{EXP}$-fields
+- [Recursive axiomatization of o-minimal EXP-fields](recursive-axiomatization-of-o-minimal-exp-fields.md): shows that the computable axiom set $T_{\mathrm{dc}}$ axiomatizes the class of o-minimal $\mathrm{EXP}$-fields
+- [Definable closure as an elementary substructure and prime model in o-minimal structures](definable-closure-elementary-substructure-and-prime-model.md): identifies $(\operatorname{dcl}(\emptyset; (K, \exp)), \exp)$ as the unique prime model of $(K, \exp)$
 - [Residue exponential field of an o-minimal EXP-field](residue-exponential-field-of-o-minimal-exp-field.md): shows $(\overline{K}, \overline{\exp}) \preceq \mathbb{R}_{\exp}$ and that every o-minimal archimedean $\mathrm{EXP}$-field embeds elementarily into $\mathbb{R}_{\exp}$
 - [Decidable Consequences of re](../undecidable-theories/decidable-consequences-of-re.md): a complete recursively axiomatized first-order theory is decidable
 
@@ -35,5 +36,5 @@ The source's claims beyond the statement above. Krapp (2019, Doctoral Thesis, §
 
 ## Sources
 
-- L. S. Krapp, "Value Groups and Residue Fields of Models of Real Exponentiation", *Journal of Logic and Analysis* 11:1 (2019), 1–23, doi:10.4115/jla.2019.11.1 (<https://kops.uni-konstanz.de/handle/123456789/54697>): §3, Remark 3.4(3), Conjecture 3.5, and Proposition 3.6, p. 9.
+- L. S. Krapp, "Value Groups and Residue Fields of Models of Real Exponentiation", *Journal of Logic and Analysis* 11:1 (2019), 1–23, doi:10.4115/jla.2019.11.1 (<https://kops.uni-konstanz.de/handle/123456789/54697>, direct PDF <https://kops.uni-konstanz.de/server/api/core/bitstreams/89b7c4e7-8f76-4853-a9aa-3e51be06c279/content>): §3, Remark 3.4(3), Conjecture 3.5, and Proposition 3.6, p. 9.
 - L. S. Krapp, *Algebraic and Model Theoretic Properties of O-minimal Exponential Fields*, Doctoral Thesis, Universität Konstanz, 2019 (<https://kops.uni-konstanz.de/handle/123456789/47905>): §4.3, Observation 4.54, Proposition 4.55, and Observation 4.56, pp. 74–76; §4.4, Definition 4.66, Proposition 4.67, Theorem 4.68, and Corollaries 4.69–4.70, pp. 79–81; §4.5, Proposition 4.75 and Corollaries 4.76–4.77, pp. 85–86; Chapter 9, Propositions 9.1–9.2, pp. 211–212.

@@ -20,8 +20,11 @@
 
 ## Proof depends on
 
+- [Definable closure as an elementary substructure and prime model in o-minimal structures](definable-closure-elementary-substructure-and-prime-model.md): provides $(\operatorname{dcl}(B; (K, E)), E) \preceq (K, E)$ via definable Skolem functions and identifies $(\operatorname{dcl}(\emptyset; (K, E)), E)$ as the unique prime model of $\operatorname{Th}(K, E)$
+- [Definable closure in locally polynomially bounded structures (Jones–Wilkie)](definable-closure-in-locally-polynomially-bounded-structures.md): applied to $(K, \{E\}) \models T_{\exp}$ to establish $\operatorname{dcl}(B; (K, E)) = \operatorname{CL}_K^E(B)$ in part (2)
 - [Embedding countably infinite existentially-finitely-covered substructures](embedding-existentially-finite-substructures.md): applied to $\mathcal{A} = (K_1, E_1)$, $\mathcal{B} = (K_2, E_2)$, and $\mathcal{A}' = (\operatorname{CL}_{K_1}^{E_1}(\emptyset), E_1)$ with $\theta(x) \equiv \exists \bar{y}\, S(x, \bar{y})$ to prove part (3)
 - [Reduction of quantifier-free, existential, and universal formulas to exponential polynomials](reduction-of-existential-and-universal-exp-theories.md): used in Krapp (2019, Doctoral Thesis, Proposition 4.57, pp. 76–77) to pass from $T_{\exp}^\exists(\mathrm{pol})$ to $T_{\exp}^\exists$ over $T_{\mathrm{rcf}}$
+- Finiteness of definably connected components in $K^n$ and the o-minimal implicit function theorem (Krapp 2024, §3, Lemma 3.3, pp. 910–911, citing van den Dries 1998, §3.2 and p. 113 (not read; unverified)): show that every Khovanskii system over an $E$-ring in an o-minimal $\mathrm{EXP}$-field has finitely many isolated solutions
 
 ## Remarks
 

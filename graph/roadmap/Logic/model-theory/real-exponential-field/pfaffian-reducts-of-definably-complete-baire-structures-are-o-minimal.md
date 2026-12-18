@@ -14,7 +14,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Fornasiero and Servi (`arXiv:0803.3560v3`, §8, Theorem 8.4, p. 46) establish definable Khovanskii finiteness bounds for Pfaffian maps $F : K^n \to K^n$ (regular zeros) and $F : K^n \to K^m$ (definably connected components of $F^{-1}(0)$) depending only on the complexity of $F$, and deduce Corollary 8.3 (p. 45), which states that the axioms of ordered fields together with definable completeness, the definable Baire scheme, and $\forall x\,(\exp'(x) = \exp(x)) \land \exp(0) = 1$ form a recursive o-minimal subtheory of $T_{\exp}$.
+The source's claims beyond the statement above. Fornasiero and Servi (`arXiv:0803.3560v3`, §8, Theorem 8.4, p. 46) establish definable Khovanskii finiteness bounds for Pfaffian maps $F : K^n \to K^n$ (regular zeros) and $F : K^n \to K^m$ (definably connected components of $F^{-1}(0)$) depending only on the complexity of $F$, and deduce Corollary 8.3 (p. 45), which states that the axioms of ordered fields together with definable completeness, the definable Baire scheme, and $\forall x\,(\exp'(x) = \exp(x)) \land \exp(0) = 1$ form a computable set of axioms for an o-minimal subtheory of $T_{\exp}$.
 
 ## Sources
 

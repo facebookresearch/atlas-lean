@@ -23,6 +23,8 @@ Model theory and the decidability problem for the real exponential field $\mathb
 
 ## Prime model embeddings and the Schanuel property
 
+- [Definable closure as an elementary substructure and prime model in o-minimal structures](definable-closure-elementary-substructure-and-prime-model.md)
+- [Definable closure in locally polynomially bounded structures (Jones–Wilkie)](definable-closure-in-locally-polynomially-bounded-structures.md)
 - [Embedding countably infinite existentially-finitely-covered substructures](embedding-existentially-finite-substructures.md)
 - [Embedding exponential algebraic closures and the prime model of real exponentiation](embedding-prime-model-of-real-exponentiation.md)
 - [Exponential algebraic closure as a pregeometry and essential counterexamples to the Schanuel property](exponential-algebraicity-pregeometry-and-schanuel-counterexamples.md)

@@ -21,8 +21,9 @@
 
 ## Proof depends on
 
+- [Compactness theorem for first-order logic](../compactness-theorem-for-first-order-logic.md): applied to $\operatorname{Th}(K_2, \exp_2) \cup \operatorname{Diag}(K_1, \exp_1)$ (the complete theory of $(K_2, \exp_2)$ together with the quantifier-free atomic diagram of $(K_1, \exp_1)$; Krapp 2019, Doctoral Thesis, Lemma A.2.16, p. 223, and Definition A.2.19–Lemma A.2.20, p. 224) to embed $(K_1, \exp_1) \models \operatorname{Th}_\forall(K_2, \exp_2)$ into a model of $\operatorname{Th}(K_2, \exp_2)$
 - [Exponential algebraic closure as a pregeometry and essential counterexamples to the Schanuel property](exponential-algebraicity-pregeometry-and-schanuel-counterexamples.md): places any essential counterexample to the Schanuel property in a model $(K_0, \exp_0) \models \operatorname{Th}(K_2, \exp_2)$ inside the exponential algebraic closure of $\emptyset$
-- [Embedding exponential algebraic closures and the prime model of real exponentiation](embedding-prime-model-of-real-exponentiation.md): embeds the exponential algebraic closure of $\emptyset$ in $(K_0, \exp_0)$ into $(K_2, \exp_2)$, ruling out counterexamples in $(K_0, \exp_0)$ and hence in any sufficiently saturated elementary extension of $(K_2, \exp_2)$
+- [Embedding exponential algebraic closures and the prime model of real exponentiation](embedding-prime-model-of-real-exponentiation.md): embeds the exponential algebraic closure of $\emptyset$ in $(K_0, \exp_0)$ into $(K_2, \exp_2)$, establishing invariance of the Schanuel property across models of $\operatorname{Th}(K_2, \exp_2)$
 
 ## Remarks
 
@@ -30,4 +31,4 @@ In Krapp (2019, Doctoral Thesis, §4.6, Proposition 4.97 and Lemma 4.98, p. 95),
 
 ## Sources
 
-- L. S. Krapp, *Algebraic and Model Theoretic Properties of O-minimal Exponential Fields*, Doctoral Thesis, Universität Konstanz, 2019 (<https://kops.uni-konstanz.de/handle/123456789/47905>): §4.6, Lemmas 4.92–4.93, p. 93; Proposition 4.94 and Corollary 4.95, pp. 94–95; Proposition 4.97, Lemma 4.98, and Theorem 4.99, p. 95; Chapter 9, Proposition 9.6, p. 213.
+- L. S. Krapp, *Algebraic and Model Theoretic Properties of O-minimal Exponential Fields*, Doctoral Thesis, Universität Konstanz, 2019 (<https://kops.uni-konstanz.de/handle/123456789/47905>): §4.6, Lemmas 4.92–4.93, p. 93; Proposition 4.94 and Corollary 4.95, pp. 94–95; Proposition 4.97, Lemma 4.98, and Theorem 4.99, p. 95; Chapter 9, Proposition 9.6, p. 213; Appendix A.2, Lemma A.2.16, p. 223, and Definition A.2.19–Lemma A.2.20, p. 224.
