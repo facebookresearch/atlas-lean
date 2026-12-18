@@ -17,8 +17,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 The tests decide the path `0 - 1 - 2` with weights `2, -1, 2` and bound `3`, a yes-instance only
 through the whole path since its two endpoints are not adjacent, an instance whose weights add up
-to less than its bound, and an instance with too few weights, and they extract the verifier that
-NP membership provides.
+to less than its bound, an instance with too few weights and a bit string that does not decode as
+an instance, and they extract the verifier that NP membership provides.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
@@ -68,6 +68,9 @@ private theorem light_rejected : maximumWeightConnectedSubgraphDec (bitEncode li
 example : maximumWeightConnectedSubgraphDec
     (bitEncode ((2, [], [(5, 0)], (0, 0)) : MaximumWeightConnectedSubgraphInstance)) = false := by
   simp [maximumWeightConnectedSubgraphDec, bitDecode_bitEncode, WellFormed]
+
+-- A bit string that does not decode as an instance is rejected.
+example : maximumWeightConnectedSubgraphDec [true] = false := rfl
 
 -- The verifier that NP membership provides accepts some short certificate for the path and
 -- rejects every short certificate for the light instance.
