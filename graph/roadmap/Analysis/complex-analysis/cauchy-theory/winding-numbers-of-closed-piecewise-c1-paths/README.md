@@ -17,6 +17,7 @@
 
 - [Winding numbers vanish near infinity](eventually-winding-number-eq-zero.md)
 - [Integral of the divided difference off the path](curve-integral-dslope-of-not-mem.md)
+- [Orienting a piecewise smooth boundary by its winding numbers](orienting-a-piecewise-smooth-boundary-by-its-winding-numbers.md)
 
 ## Circles
 
@@ -24,3 +25,7 @@
 - [Range circle Path subset](range-circle-path-subset.md)
 - [Curve Integral circle Path](curve-integral-circle-path.md)
 - [Winding number of a circle around an exterior point](winding-number-circle-path-of-not-mem-cl.md)
+
+## Continuous arguments along paths
+
+- [Continuous arguments can be chosen uniformly close on nearby paths](continuous-arguments-can-be-chosen-uniformly-close-on-nearby-paths.md)
