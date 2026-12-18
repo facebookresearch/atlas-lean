@@ -38,7 +38,10 @@ $$
 
 ## Proof depends on
 
+- [Reward-stack model of a stochastic bandit](../../reinforcement-learning/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
+- [Equality in law of the reward-stack and canonical bandit models](../../reinforcement-learning/multi-armed-bandits/equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)
 - [Independent Beta draws of Bernoulli Thompson sampling](thompson-draw.md)
+- [Conditional allocation of Bernoulli Thompson sampling in the canonical bandit model](cond-distrib-thompson-sampling.md)
 - [The Bayes-UCB quantile is at most the KL-UCB index](bayes-ucb-quantile-le-kl-ucb-index.md)
 - [Quantile inversion under a continuous cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/cdf-cdf-quantile-eq-of-continuous.md)
 - [Distribution function of a beta law with integer parameters](../../../../Probability/distributions/continuous/beta-measure-nat-real-iic.md)

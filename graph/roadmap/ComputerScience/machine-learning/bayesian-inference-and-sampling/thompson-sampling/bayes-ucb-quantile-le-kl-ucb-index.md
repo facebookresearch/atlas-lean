@@ -3,7 +3,8 @@
 Let $m$ and $s$ be integers with $0 \le s < m$, and let $0 < \gamma < 1$.
 For $s$ successes in $m$ Bernoulli trials with a uniform prior, write $Q$ for the
 quantile function of $\mathrm{Beta}(s+1,m-s+1)$. Let $d$ denote binary relative entropy
-in nats. Then
+in nats, with $0\ln(0/y)=0$ for $y\ge 0$ and $x\ln(x/0)=+\infty$ for $x>0$.
+In particular, $d(s/m,1)=+\infty$ since $s<m$. Then
 
 $$
 Q(1-\gamma) \le
