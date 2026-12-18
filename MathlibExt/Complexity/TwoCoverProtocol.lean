@@ -46,10 +46,10 @@ private lemma bobSpec {X Y : Type*} (e d : ℕ) (b : Y → Fin e → Bool)
 
 /-- **Two monochromatic rectangle covers give a short deterministic protocol.**
 Let a total Boolean function on two input sets have its false and true fibers
-covered exactly by $r$ and $s$ rectangles, respectively. Each rectangle is a product of
-row and column subsets; rectangles of one color may overlap. If $r+1\le2^e$ and
-$s<2^d$, there is a binary two-party protocol computing the function on every pair with
-worst-case cost at most $2ed$ bits. Empty inputs and empty covers are allowed.
+covered exactly by $r$ and $s$ rectangles, respectively. Each rectangle is the product of a
+finite set of rows and a finite set of columns; rectangles of one color may overlap. If
+$r+1\le2^e$ and $s<2^d$, there is a binary two-party protocol computing the function on every
+pair with worst-case cost at most $2ed$ bits. Empty inputs and empty covers are allowed.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
