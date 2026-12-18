@@ -165,6 +165,13 @@ structure Semantics {d : ℕ} {A : Type u} (σ : Substitution d A) where
       (∃ t : A, (σ.base r.source).cells = {(0, t)}) ∧
       (∃ t : A, (σ.base r.target).cells = {(0, t)})
 
+-- The docstrings of the structures describe their data fields, which carry none.
+attribute [nolint docBlame] Pattern.cells Rule.source Rule.target Rule.input Rule.output
+  Substitution.base Substitution.rules Semantics.translate Semantics.baseOnCell
+  Semantics.ruleVector Semantics.startingPatterns Semantics.isPath Semantics.imageVector
+  Semantics.covered Semantics.consistentOn Semantics.nonOverlappingOn Semantics.consistent
+  Semantics.nonOverlapping Semantics.domino Semantics.dominoToDomino
+
 /-! ### Rule vectors and the steps of a path -/
 
 section Construction
