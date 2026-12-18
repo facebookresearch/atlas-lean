@@ -1,21 +1,25 @@
-# Held's two-layer estimate for the Hadley cell edge
+# Baroclinic shear threshold for a Hadley cell with equatorial ascent
 
-Held proposes two competing limits on the reach of a Hadley cell: the edge from the [Held–Hou equal-area closure](held-hou-equal-area-closure.md) and the latitude where vertical wind shear reaches [two-layer baroclinic criticality](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/phillips-baroclinic-instability-critical-shear.md).
+The small-angle calculation compares the upper wind of a Hadley cell with the threshold for baroclinic instability in a local model.
 
-Let $a,\Omega,g,H_0>0$ denote planetary radius, rotation rate, gravitational acceleration and mean upper-layer thickness. Let $\Delta_v>0$ be the fractional increase of potential temperature with height across the model layers, so that the reduced gravity is $g\Delta_v$. Neglect the zonal wind below the interface. Above it, assume that parcels [starting from rest at the equator conserve angular momentum](../../geophysical-fluid-dynamics/angular-momentum-in-the-general-circulation/angular-momentum-zonal-wind.md) as they move poleward to the edge.
+Let $a,\Omega,g>0$ be the planetary radius, rotation rate and gravitational acceleration. Take two homogeneous, incompressible layers of equal reference depth $H_0>0$, with reduced gravity $g'=g\Delta_v$ for a fixed fractional increase $\Delta_v>0$ of potential temperature between layers. Measure angular distance $\varphi$ from the equator in radians, with $0<\varphi<\pi/2$.
 
-Write $R=gH_0/(\Omega^2a^2)$ and measure angular distances from the equator in radians. For a given positive equal-area edge $\varphi_H$, **Held's combined edge estimate** uses the smaller of $\varphi_H$ and the small-angle scale $\varphi_{\rm BC}$ for the match between the upper wind and the critical shear:
+Use a local, inviscid, quasi-geostrophic $\beta$-plane at each such latitude. Treat the basic zonal winds as uniform within each local layer: the lower wind is zero and the upper wind is the [wind conserving angular momentum from equatorial rest](../../geophysical-fluid-dynamics/angular-momentum-in-the-general-circulation/angular-momentum-zonal-wind.md). For Coriolis parameter $f$ and its northward derivative $\beta$, the [Phillips shear threshold](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/phillips-baroclinic-instability-critical-shear.md) is $\beta/F$ with $F=f^2/(g'H_0)$. Equality marks the threshold, not a growing mode.
+
+For small angles use $|f|=2\Omega\varphi$, $\beta=2\Omega/a$ and upper wind $\Omega a\varphi^2$. If this upper wind equals the critical shear at $\varphi$, that is,
 
 $$
-\varphi_{\rm BC}=(R\Delta_v)^{1/4},\qquad
-\widehat{\varphi}=\min\{\varphi_H,\varphi_{\rm BC}\}.
+\Omega a\varphi^2=\frac{gH_0\Delta_v}{2\Omega a\varphi^2},
 $$
 
-The fourth root defines a scale in this heuristic, not an exact instability latitude for a continuously stratified atmosphere.
+then the matching latitude in this approximation is
+
+$$
+\varphi=\left(\frac{gH_0\Delta_v}{2\Omega^2 a^2}\right)^{1/4}.
+$$
 
 ## Depends on
 
-- [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
 - [Zonal wind of a parcel conserving angular momentum from the equator](../../geophysical-fluid-dynamics/angular-momentum-in-the-general-circulation/angular-momentum-zonal-wind.md)
 - [Phillips two-layer baroclinic instability and critical vertical shear](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/phillips-baroclinic-instability-critical-shear.md)
 
@@ -25,9 +29,10 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Lu, Vecchi and Reichler express the baroclinic width scaling as proportional to $(NH_e/(\Omega a))^{1/2}$, with $N$ the vertically averaged buoyancy frequency and $H_e$ the local tropopause height. In this scaling, greater stability or a higher tropopause near the edge favours a wider cell (§4, paragraph 13, (2a), p. 3). They treat the explanation of [simulated widening](hadley-streamfunction-edge.md) by this mechanism as tentative (§5, paragraphs 17–18, p. 4).
+The source's claims beyond the statement above. Held gives $(gH_0\Delta_v/(\Omega^2 a^2))^{1/4}$ as an order-of-magnitude estimate. The notes suggest taking the smaller of that estimate and the [Held–Hou equal-area edge](held-hou-equal-area-closure.md), but question the physical basis of this prescription (lecture 6, pp. 36–37). Lu, Vecchi and Reichler express the baroclinic width scaling as proportional to $(NH_e/(\Omega a))^{1/2}$, with $N$ the vertically averaged buoyancy frequency and $H_e$ the local tropopause height. In this scaling, greater stability or a higher tropopause near the edge favours a wider cell (§4, paragraph 13, (2a), p. 3). They treat the explanation of [simulated widening](hadley-streamfunction-edge.md) by this mechanism as tentative (§5, paragraphs 17–18, p. 4).
 
 ## Sources
 
-- I. M. Held and GFD/2000 Fellows, [*The General Circulation of the Atmosphere*](https://gfd.whoi.edu/wp-content/uploads/sites/18/2018/03/lectures2000_21464.pdf), Woods Hole Oceanographic Institution, 2000 proceedings, lecture 6, pp. 31–33, (38)–(41), and pp. 34, 36–37, especially the wind match and the proposed minimum on p. 36.
+- S. A. Hill, S. Bordoni, J. L. Mitchell and J. M. Lora, *Interpreting Seasonal and Interannual Hadley Cell Descending Edge Migrations via the Cell-Mean Rossby Number*, Journal of Climate 38 (2025), 5505–5520. [Author version, arXiv:2411.14544v2](https://arxiv.org/abs/2411.14544v2), §2, (2)–(6) and footnote 1, pp. 2–3, for equatorial ascent with conserved angular momentum, before empirical rescaling; §3c, p. 5, for the constant model parameters.
+- I. M. Held and GFD/2000 Fellows, [*The General Circulation of the Atmosphere*](https://gfd.whoi.edu/wp-content/uploads/sites/18/2018/03/lectures2000_21464.pdf), Woods Hole Oceanographic Institution, 2000 proceedings, lecture 6, pp. 31–33, (38)–(41), and pp. 36–37, for the dimensional shear, layer depth convention and proposed minimum.
 - J. Lu, G. A. Vecchi and T. Reichler, [*Expansion of the Hadley cell under global warming*](https://www.gfdl.noaa.gov/bibliography/related_files/jlu0701.pdf), Geophysical Research Letters 34 (2007), L06805, §§4–5, (2a) and paragraphs 13, 17–18, pp. 3–4.
