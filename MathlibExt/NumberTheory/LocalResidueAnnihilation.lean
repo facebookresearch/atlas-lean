@@ -141,8 +141,8 @@ private lemma residueCoeffs {k : Type*} [Field k] (p : ℕ) [hp : Fact p.Prime] 
 
 /-- **Artin–Schreier differences annihilate the local logarithmic residue pairing.**
 For a Laurent series $g$ over a finite field $k$ of characteristic $p$ and a nonzero
-Laurent series $t$, the coefficient of $x^{-1}$ in $(g^p-g)t'/t$ has trace zero in
-$\mathbb F_p$. The residue itself need not vanish in $k$.
+Laurent series $t$, the coefficient of $x^{-1}$ in $(g^p-g)t'/t$ has trace zero from $k$
+to $\mathbb F_p$.
 
 Source: Brian Conrad, Math 249B, *Local residue pairing*, unnumbered main claim, pp. 1–2,
 <https://math.stanford.edu/~conrad/249BW09Page/handouts/residue.pdf>. We use one Laurent
