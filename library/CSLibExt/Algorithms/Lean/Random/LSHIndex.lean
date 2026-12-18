@@ -102,16 +102,18 @@ noncomputable def lshL (n : ℕ) (p₁ p₂ : ℝ) : ℕ :=
 /-- **LSH index with the standard parameters.** Let $P$ be a finite set of $n$ points in a
 metric space, possibly empty, $r$ a radius and $c$ an approximation factor, $h$ a family of hash
 functions indexed by seeds, whose hash values can be compared for equality, and $p_1$, $p_2$
-collision probabilities on near and far pairs, the four parameters being any real numbers. Take
+tuning parameters, the four parameters being any real numbers. Take
 $k = \lceil \log_{1/p_2} n \rceil$ and $L = \lceil n^\rho / p_1 \rceil$ with
 $\rho = \ln(1/p_1) / \ln(1/p_2)$, each ceiling read as $0$ when its argument is negative, under
-the conventions $\ln x = \ln |x|$, $1/0 = 0$ and $x/0 = 0$, and give each of the $L$ tables $k$
-seeds. Table $j$ hashes a point to the tuple of its $k$ hashes under the seeds of table $j$. A
-query $q$ lists the points of $P$ that share this tuple with $q$, table by table and within each
-table in one fixed order of $P$, looks at no more than the first $T = 3L$ of them, and answers
-with the first one within distance $cr$ of $q$, or with nothing. When $P$ is empty, or when
-$p_1 = 0$ so that there are no tables, the answer is nothing; when $k = 0$, every point of $P$
-is a candidate in every table.
+the conventions $\ln x = \ln |x|$, $1/0 = 0$, $x/0 = 0$, $0^0 = 1$ and $0^\rho = 0$ for
+$\rho \ne 0$. The query takes these parameters and a fixed matrix of seeds as inputs, $k$ seeds
+for each of the $L$ tables. Table $j$ hashes a point to the tuple of its $k$ hashes under the
+seeds of table $j$. A query $q$ lists the points of $P$ that share this tuple with $q$, table by
+table and within each table in one fixed order of $P$, looks at no more than the first $T = 3L$
+of them, and answers with the first one within distance $cr$ of $q$, or with nothing. When $P$ is
+empty, $k = 0$, $L = \lceil 1/p_1 \rceil$ if $\rho = 0$ and $L = 0$ otherwise, and the answer is
+nothing; when $p_1 = 0$ there are no tables, so the answer is nothing; when $k = 0$, every point
+of $P$ is a candidate in every table.
 
 Source: [S. Har-Peled, P. Indyk and R. Motwani, *Approximate nearest neighbor: towards removing
 the curse of dimensionality* (§3.2, p. 337, and the proof of Theorem 3.4,
