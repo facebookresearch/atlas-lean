@@ -9,7 +9,11 @@ The position of a factor matters in a skew polynomial ring. Right division write
 - [The twisted convolution product of skew polynomials](twisted-convolution.md)
 - [Moving a power of the skew variable past a polynomial](moving-a-power.md)
 - [Left Ore condition and skew field of fractions](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/left-ore-condition-and-skew-fraction-field.md)
-- [A monic greatest common right divisor has a left Bézout expression](right-gcd.md)
+- [Monic greatest common right divisor of skew polynomials](monic-common-right-divisor.md)
+- [Remainders and left coefficient rows in extended right division](extended-right-division.md)
+- [The coefficient rows track the two current remainders](left-row-tracking.md)
+- [The last nonzero right remainder generates the sum of the left ideals](last-right-remainder.md)
+- [A monic greatest common right divisor has a left Bézout expression](right-gcd-bezout.md)
 - [Least common left multiples and the degree formula](left-lcm.md)
 
 ## Central denominators at finite order
