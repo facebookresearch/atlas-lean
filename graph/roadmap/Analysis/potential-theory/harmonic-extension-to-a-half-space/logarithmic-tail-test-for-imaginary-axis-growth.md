@@ -14,7 +14,9 @@ The measure need not have finite total mass.
 
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the representing measure is defined on the Borel sets of the line.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the real compensator and the Cauchy kernel in the representation are integrated together.
-- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): a Herglotz–Nevanlinna function is holomorphic with nonnegative imaginary part in the open upper half-plane.
+- [Herglotz–Nevanlinna functions on the upper half-plane](../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/herglotz-nevanlinna-functions.md)
+- [Real-line representing data of a Herglotz–Nevanlinna function](../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md): the hypothesis is that the linear coefficient $b$ of the representing data is zero.
+- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): a Herglotz–Nevanlinna function is holomorphic with positive imaginary part in the open upper half-plane.
 
 ## Proof depends on
 
