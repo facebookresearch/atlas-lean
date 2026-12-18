@@ -13,16 +13,14 @@ permutations of $\mathbb N$. This is the Λ-coalescent.
 
 ## Proof depends on
 
+
 - [Path laws of the Λ-coalescent on a finite sample are consistent under restriction](../../coalescents/path-laws-of-the-coalescent-on-a-finite-sample-a.md)
 - [Kolmogorov extension theorem](../../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
+- [Total exit rate of a finite Λ-coalescent](../merger-rates-and-beta-coalescents/lambda-exit-rate-binomial-tail.md)
 
 ## Expansion
 
-The construction is the one for [Kingman's coalescent on the natural numbers](../../partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md) with the
-Λ-coalescent rate matrices in place of Kingman's: Kolmogorov extension over pairs of a sample size and a
-rational time, right limits along rational times of the refinement-monotone finite-state restricted paths,
-almost sure agreement with the coordinates at all rational times, and the prescribed finite-dimensional
-distributions at real times by stochastic continuity of the finite chains, whose rates are bounded.
+Follow the rational-time construction for [Kingman's coalescent on the natural numbers](../../partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md), with the Λ-coalescent rates. Apply Kolmogorov extension to the consistent laws on pairs of a sample size and a nonnegative rational time. For each finite sample, take right limits along rational times of the finite-state paths, which only coarsen as time increases. Prove that the resulting paths agree almost surely with the original coordinates simultaneously at every rational time. The total exit-rate formula bounds the rates on each sample of size $n$ by $\max_{1\le b\le n}q_b$. Use that bound to establish stochastic continuity of the finite chains and recover their prescribed joint laws at arbitrary real times.
 
 ## Sources
 
