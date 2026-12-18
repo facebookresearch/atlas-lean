@@ -653,6 +653,108 @@ private def emuTrap (q w : Nat) (hq : 2 ≤ q)
   ⟨Function.update g.store ⟨0, by omega⟩ (encodePSW g.psw),
     decodePSW (g.store ⟨1, by omega⟩)⟩
 
+/-- Running a concatenation runs its two parts one after the other. -/
+private theorem runSeq_append (Instr : Type) {q w : Nat}
+    (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
+    (a b : List Instr) (t : MachineState q w) :
+    RunSeq Instr step (a ++ b) t = RunSeq Instr step b (RunSeq Instr step a t) := by
+  unfold RunSeq
+  rw [List.foldl_append]
+
+/-- A run whose prefixes all stay in supervisor mode keeps its proper prefixes there. -/
+private theorem properPrefixesSupervisor_of_all (Instr : Type) {q w : Nat}
+    (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
+    (prog : List Instr) (t : MachineState q w)
+    (hAll : AllPrefixesSupervisor Instr step prog t) :
+    ProperPrefixesSupervisor Instr step prog t := by
+  intro pre suf hEq _
+  exact hAll pre suf hEq
+
+/-- The proper prefixes of `a ++ b` stay in supervisor mode when those of `a` do, the run
+of `a` ends in supervisor mode, and the proper prefixes of `b` stay there from that state. -/
+private theorem properPrefixesSupervisor_append (Instr : Type) {q w : Nat}
+    (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w) :
+    ∀ (a b : List Instr) (t : MachineState q w),
+      ProperPrefixesSupervisor Instr step a t →
+      (RunSeq Instr step a t).psw.mode = .supervisor →
+      ProperPrefixesSupervisor Instr step b (RunSeq Instr step a t) →
+      ProperPrefixesSupervisor Instr step (a ++ b) t := by
+  intro a
+  induction a with
+  | nil =>
+      intro b _ _ _ hB pre suf hEq hNe
+      have hEq' : b = pre ++ suf := hEq
+      exact hB pre suf hEq' hNe
+  | cons hd tl ih =>
+      intro b t hA hFull hB pre suf hEq hNe
+      cases pre with
+      | nil =>
+          have h := hA [] (hd :: tl) rfl (by simp)
+          exact h
+      | cons ph pt =>
+          simp only [List.cons_append, List.cons.injEq] at hEq
+          obtain ⟨rfl, hEq2⟩ := hEq
+          have hA' : ProperPrefixesSupervisor Instr step tl (step hd t) := by
+            intro pre' suf' hEq' hNe'
+            have h := hA (hd :: pre') suf' (by rw [hEq', List.cons_append]) hNe'
+            exact h
+          have hFull' : (RunSeq Instr step tl (step hd t)).psw.mode =
+              .supervisor := hFull
+          have hB' : ProperPrefixesSupervisor Instr step b
+              (RunSeq Instr step tl (step hd t)) := hB
+          have h := ih b (step hd t) hA' hFull' hB' pt suf hEq2 hNe
+          exact h
+
+/-- The host image of a window-supported guest state shows the guest's visible memory. -/
+private theorem visibleMem_mkToHost (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
+    (entryPSW : PSW q) (encodePSW : PSW q → Fin w) (cFlag cWin : Fin q)
+    (hWNe : cWin ≠ cFlag) (s : MachineState q w) (h : WindowSupported q w hw 1 s) :
+    VisibleMem q w hw (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) =
+      VisibleMem q w hw s := by
+  have hB := h.1
+  have hRB := h.2.1
+  have hB0 : (s.psw.rel.bound : Nat) = 0 := by omega
+  have hR0 : (s.psw.rel.reloc : Nat) = 0 := by omega
+  have hcW := cWin.2
+  have hMkStore :
+      (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩).store =
+        Function.update (Function.update (Function.update (fun _ => ⟨0, hw⟩)
+          ⟨1, by omega⟩ (encodePSW entryPSW)) cWin (s.store ⟨0, by omega⟩))
+          cFlag (encodePSW s.psw) := rfl
+  funext a
+  by_cases ha : a = 0
+  · subst ha
+    have hG : AddressOk q s.psw.rel 0 := by
+      unfold AddressOk
+      omega
+    have hH : AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
+        ⟨s, h⟩).psw.rel 0 := by
+      change 0 ≤ (s.psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
+      omega
+    unfold VisibleMem
+    rw [dite_eq_left hH, dite_eq_left hG]
+    have eG : 0 + (s.psw.rel.reloc : Nat) = 0 := by omega
+    have hG0 : (⟨0 + (s.psw.rel.reloc : Nat), hG.2⟩ : Fin q) =
+        ⟨0, by omega⟩ := Fin.ext eG
+    have eH : 0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
+        ⟨s, h⟩).psw.rel.reloc : Nat) = (cWin : Nat) := by
+      change 0 + (cWin : Nat) = (cWin : Nat)
+      omega
+    have hH0 : (⟨0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
+        ⟨s, h⟩).psw.rel.reloc : Nat), hH.2⟩ : Fin q) = cWin := Fin.ext eH
+    simp only [hG0, hH0, hMkStore, Function.update_of_ne hWNe,
+      Function.update_self]
+  · have hGn : ¬AddressOk q s.psw.rel a := by
+      unfold AddressOk
+      omega
+    have hHn : ¬AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
+        ⟨s, h⟩).psw.rel a := by
+      unfold AddressOk
+      change ¬(a ≤ (s.psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
+      omega
+    unfold VisibleMem
+    rw [dite_eq_right hHn, dite_eq_right hGn]
+
 /-- Why true: `hClassify` makes every innocuous routine definitionally `[i]`. -/
 private theorem pgb_direct_gap_efficiency (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (Instr : Type)
@@ -686,10 +788,8 @@ private theorem pgb_direct_gap_injective (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   obtain ⟨s2, h2⟩ := t2
   have hWNe : cWin ≠ cFlag := Ne.symm hDistinct.2.2.2.2.1
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v h
-    unfold Function.update
-    rw [dite_eq_right h]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   have hMkStore : ∀ (s : MachineState q w) (h : WindowSupported q w hw 1 s),
       (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩).store =
         Function.update (Function.update (Function.update (fun _ => ⟨0, hw⟩)
@@ -751,52 +851,7 @@ private theorem pgb_comm_gap_notrap (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have hR0 : (s.psw.rel.reloc : Nat) = 0 := by omega
   have hcW := cWin.2
   have hWNe : cWin ≠ cFlag := Ne.symm hDistinct.2.2.2.2.1
-  have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
-  have hMkStore :
-      (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩).store =
-        Function.update (Function.update (Function.update (fun _ => ⟨0, hw⟩)
-          ⟨1, by omega⟩ (encodePSW entryPSW)) cWin (s.store ⟨0, by omega⟩))
-          cFlag (encodePSW s.psw) := rfl
-  have hVis : VisibleMem q w hw
-      (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) =
-      VisibleMem q w hw s := by
-    funext a
-    by_cases ha : a = 0
-    · subst ha
-      have hG : AddressOk q s.psw.rel 0 := by
-        unfold AddressOk
-        omega
-      have hH : AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel 0 := by
-        show 0 ≤ (s.psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-        omega
-      unfold VisibleMem
-      rw [dite_eq_left hH, dite_eq_left hG]
-      have eG : 0 + (s.psw.rel.reloc : Nat) = 0 := by omega
-      have hG0 : (⟨0 + (s.psw.rel.reloc : Nat), hG.2⟩ : Fin q) =
-          ⟨0, by omega⟩ := Fin.ext eG
-      have eH : 0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel.reloc : Nat) = (cWin : Nat) := by
-        show 0 + (cWin : Nat) = (cWin : Nat)
-        omega
-      have hH0 : (⟨0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel.reloc : Nat), hH.2⟩ : Fin q) = cWin := Fin.ext eH
-      simp only [hG0, hH0, hMkStore, hUpdNe _ _ _ _ hWNe,
-        Function.update_self]
-    · have hGn : ¬AddressOk q s.psw.rel a := by
-        unfold AddressOk
-        omega
-      have hHn : ¬AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel a := by
-        unfold AddressOk
-        show ¬(a ≤ (s.psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-        omega
-      unfold VisibleMem
-      rw [dite_eq_right hHn, dite_eq_right hGn]
+  have hVis := visibleMem_mkToHost q w hq hw entryPSW encodePSW cFlag cWin hWNe s h
   obtain ⟨_, hReloc, hMode⟩ := hTrap
   cases hm : s.psw.mode
   · let mid : MachineState q w := ⟨s.store, ⟨.user, s.psw.pc, s.psw.rel⟩⟩
@@ -882,52 +937,7 @@ private theorem pgb_comm_gap_psw (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have hR0 : (s.psw.rel.reloc : Nat) = 0 := by omega
   have hcW := cWin.2
   have hWNe : cWin ≠ cFlag := Ne.symm hDistinct.2.2.2.2.1
-  have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
-  have hMkStore :
-      (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩).store =
-        Function.update (Function.update (Function.update (fun _ => ⟨0, hw⟩)
-          ⟨1, by omega⟩ (encodePSW entryPSW)) cWin (s.store ⟨0, by omega⟩))
-          cFlag (encodePSW s.psw) := rfl
-  have hVis : VisibleMem q w hw
-      (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) =
-      VisibleMem q w hw s := by
-    funext a
-    by_cases ha : a = 0
-    · subst ha
-      have hG : AddressOk q s.psw.rel 0 := by
-        unfold AddressOk
-        omega
-      have hH : AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel 0 := by
-        show 0 ≤ (s.psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-        omega
-      unfold VisibleMem
-      rw [dite_eq_left hH, dite_eq_left hG]
-      have eG : 0 + (s.psw.rel.reloc : Nat) = 0 := by omega
-      have hG0 : (⟨0 + (s.psw.rel.reloc : Nat), hG.2⟩ : Fin q) =
-          ⟨0, by omega⟩ := Fin.ext eG
-      have eH : 0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel.reloc : Nat) = (cWin : Nat) := by
-        show 0 + (cWin : Nat) = (cWin : Nat)
-        omega
-      have hH0 : (⟨0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel.reloc : Nat), hH.2⟩ : Fin q) = cWin := Fin.ext eH
-      simp only [hG0, hH0, hMkStore, hUpdNe _ _ _ _ hWNe,
-        Function.update_self]
-    · have hGn : ¬AddressOk q s.psw.rel a := by
-        unfold AddressOk
-        omega
-      have hHn : ¬AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel a := by
-        unfold AddressOk
-        show ¬(a ≤ (s.psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-        omega
-      unfold VisibleMem
-      rw [dite_eq_right hHn, dite_eq_right hGn]
+  have hVis := visibleMem_mkToHost q w hq hw entryPSW encodePSW cFlag cWin hWNe s h
   obtain ⟨hModeS, hRelS⟩ := hCtrl s hnt
   obtain ⟨hModeH, hRelH⟩ := hCtrl
     (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) hHnt
@@ -1011,10 +1021,8 @@ private theorem pgb_comm_gap_vis1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have h1W : (⟨1, by omega⟩ : Fin q) ≠ cWin :=
     Fin.ne_of_val_ne (Ne.symm hDistinct.2.2.2.1)
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   have hVisGen : ∀ (g : MachineState q w) (hg : WindowSupported q w hw 1 g),
       VisibleMem q w hw
         (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨g, hg⟩) =
@@ -1283,52 +1291,7 @@ private theorem pgb_trap_gap_mem (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have hR0 : (s.psw.rel.reloc : Nat) = 0 := by omega
   have hcW := cWin.2
   have hWNe : cWin ≠ cFlag := Ne.symm hDistinct.2.2.2.2.1
-  have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
-  have hMkStore :
-      (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩).store =
-        Function.update (Function.update (Function.update (fun _ => ⟨0, hw⟩)
-          ⟨1, by omega⟩ (encodePSW entryPSW)) cWin (s.store ⟨0, by omega⟩))
-          cFlag (encodePSW s.psw) := rfl
-  have hVis : VisibleMem q w hw
-      (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) =
-      VisibleMem q w hw s := by
-    funext a
-    by_cases ha : a = 0
-    · subst ha
-      have hG : AddressOk q s.psw.rel 0 := by
-        unfold AddressOk
-        omega
-      have hH : AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel 0 := by
-        show 0 ≤ (s.psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-        omega
-      unfold VisibleMem
-      rw [dite_eq_left hH, dite_eq_left hG]
-      have eG : 0 + (s.psw.rel.reloc : Nat) = 0 := by omega
-      have hG0 : (⟨0 + (s.psw.rel.reloc : Nat), hG.2⟩ : Fin q) =
-          ⟨0, by omega⟩ := Fin.ext eG
-      have eH : 0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel.reloc : Nat) = (cWin : Nat) := by
-        show 0 + (cWin : Nat) = (cWin : Nat)
-        omega
-      have hH0 : (⟨0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel.reloc : Nat), hH.2⟩ : Fin q) = cWin := Fin.ext eH
-      simp only [hG0, hH0, hMkStore, hUpdNe _ _ _ _ hWNe,
-        Function.update_self]
-    · have hGn : ¬AddressOk q s.psw.rel a := by
-        unfold AddressOk
-        omega
-      have hHn : ¬AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨s, h⟩).psw.rel a := by
-        unfold AddressOk
-        show ¬(a ≤ (s.psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-        omega
-      unfold VisibleMem
-      rw [dite_eq_right hHn, dite_eq_right hGn]
+  have hVis := visibleMem_mkToHost q w hq hw entryPSW encodePSW cFlag cWin hWNe s h
   obtain ⟨_, hReloc, hMode⟩ := hTrap
   cases hm : s.psw.mode
   · let mid : MachineState q w := ⟨s.store, ⟨.user, s.psw.pc, s.psw.rel⟩⟩
@@ -1501,10 +1464,8 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     have hv := congrArg Fin.val he
     simp at hv
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   set t0 : MachineState q w :=
     mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩
   set s1 : MachineState q w := step i t0
@@ -1702,12 +1663,7 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     exact h
   have hRel7 : s7.psw.rel = ⟨cWin, (step i s).psw.rel.bound⟩ := by
     rw [hS7Psw]
-  have hAppend : ∀ (a b : List Instr) (t : MachineState q w),
-      RunSeq Instr step (a ++ b) t =
-        RunSeq Instr step b (RunSeq Instr step a t) := by
-    intro a b t
-    unfold RunSeq
-    rw [List.foldl_append]
+  have hAppend := runSeq_append (q := q) Instr step
   have hDisp : mkDispatcher Instr copyDispBefore copyDispAfter allocator
       retSeq = dA ++ (dWin ++ (allocator ++ (dR ++ (dFlag ++ retSeq)))) := by
     unfold mkDispatcher
@@ -1898,47 +1854,9 @@ private theorem pgb_trap_gap_entry (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have _ := classify
   have _ := copyBefore
   have _ := copyAfter
-  have hAppend : ∀ (a b : List Instr) (t : MachineState q w),
-      RunSeq Instr step (a ++ b) t =
-        RunSeq Instr step b (RunSeq Instr step a t) := by
-    intro a b t
-    unfold RunSeq
-    rw [List.foldl_append]
-  have hAllProp : ∀ (prog : List Instr) (t : MachineState q w),
-      AllPrefixesSupervisor Instr step prog t →
-      ProperPrefixesSupervisor Instr step prog t := by
-    intro prog t hAll pre suf hEq _
-    exact hAll pre suf hEq
-  have hComp : ∀ (a : List Instr) (b : List Instr) (t : MachineState q w),
-      ProperPrefixesSupervisor Instr step a t →
-      (RunSeq Instr step a t).psw.mode = .supervisor →
-      ProperPrefixesSupervisor Instr step b (RunSeq Instr step a t) →
-      ProperPrefixesSupervisor Instr step (a ++ b) t := by
-    intro a
-    induction a with
-    | nil =>
-        intro b _ _ _ hB pre suf hEq hNe
-        have hEq' : b = pre ++ suf := hEq
-        exact hB pre suf hEq' hNe
-    | cons hd tl ih =>
-        intro b t hA hFull hB pre suf hEq hNe
-        cases pre with
-        | nil =>
-            have h := hA [] (hd :: tl) rfl (by simp)
-            exact h
-        | cons ph pt =>
-            simp only [List.cons_append, List.cons.injEq] at hEq
-            obtain ⟨rfl, hEq2⟩ := hEq
-            have hA' : ProperPrefixesSupervisor Instr step tl (step hd t) := by
-              intro pre' suf' hEq' hNe'
-              have h := hA (hd :: pre') suf' (by rw [hEq', List.cons_append]) hNe'
-              exact h
-            have hFull' : (RunSeq Instr step tl (step hd t)).psw.mode =
-                .supervisor := hFull
-            have hB' : ProperPrefixesSupervisor Instr step b
-                (RunSeq Instr step tl (step hd t)) := hB
-            have h := ih b (step hd t) hA' hFull' hB' pt suf hEq2 hNe
-            exact h
+  have hAppend := runSeq_append (q := q) Instr step
+  have hAllProp := properPrefixesSupervisor_of_all (q := q) Instr step
+  have hComp := properPrefixesSupervisor_append (q := q) Instr step
   unfold DispatcherTrapEntry
   intro _
   refine ⟨entryPSW.pc, rfl, ?_⟩
@@ -2456,10 +2374,8 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have h1R : (⟨1, by omega⟩ : Fin q) ≠ cR :=
     Fin.ne_of_val_ne (Ne.symm hcR1)
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   set t0 : MachineState q w :=
     mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩
   set s1 : MachineState q w := step i t0
@@ -2573,12 +2489,7 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
       ⟨step i s, h'⟩).store ⟨1, by omega⟩ = encodePSW entryPSW := by
     rw [hImgStore, hUpdNe _ _ _ _ h1F, hUpdNe _ _ _ _ h1W,
       Function.update_self]
-  have hAppend : ∀ (a b : List Instr) (t : MachineState q w),
-      RunSeq Instr step (a ++ b) t =
-        RunSeq Instr step b (RunSeq Instr step a t) := by
-    intro a b t
-    unfold RunSeq
-    rw [List.foldl_append]
+  have hAppend := runSeq_append (q := q) Instr step
   have hBase : mkRoutine Instr i copyBefore copyAfter allocator retSeq
       (classify i) =
       [i] ++ copyBefore i ++ allocator ++ copyAfter i ++ retSeq := by
@@ -3145,47 +3056,9 @@ private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     : SupervisorExecution q w hq Instr step encodePSW decodePSW entryPSW
         (mkControl Instr classify copyBefore copyAfter copyDispBefore
           copyDispAfter allocator retSeq) := by
-  have hAppend : ∀ (a b : List Instr) (t : MachineState q w),
-      RunSeq Instr step (a ++ b) t =
-        RunSeq Instr step b (RunSeq Instr step a t) := by
-    intro a b t
-    unfold RunSeq
-    rw [List.foldl_append]
-  have hAllProp : ∀ (prog : List Instr) (t : MachineState q w),
-      AllPrefixesSupervisor Instr step prog t →
-      ProperPrefixesSupervisor Instr step prog t := by
-    intro prog t hAll pre suf hEq _
-    exact hAll pre suf hEq
-  have hComp : ∀ (a : List Instr) (b : List Instr) (t : MachineState q w),
-      ProperPrefixesSupervisor Instr step a t →
-      (RunSeq Instr step a t).psw.mode = .supervisor →
-      ProperPrefixesSupervisor Instr step b (RunSeq Instr step a t) →
-      ProperPrefixesSupervisor Instr step (a ++ b) t := by
-    intro a
-    induction a with
-    | nil =>
-        intro b _ _ _ hB pre suf hEq hNe
-        have hEq' : b = pre ++ suf := hEq
-        exact hB pre suf hEq' hNe
-    | cons hd tl ih =>
-        intro b t hA hFull hB pre suf hEq hNe
-        cases pre with
-        | nil =>
-            have h := hA [] (hd :: tl) rfl (by simp)
-            exact h
-        | cons ph pt =>
-            simp only [List.cons_append, List.cons.injEq] at hEq
-            obtain ⟨rfl, hEq2⟩ := hEq
-            have hA' : ProperPrefixesSupervisor Instr step tl (step hd t) := by
-              intro pre' suf' hEq' hNe'
-              have h := hA (hd :: pre') suf' (by rw [hEq', List.cons_append]) hNe'
-              exact h
-            have hFull' : (RunSeq Instr step tl (step hd t)).psw.mode =
-                .supervisor := hFull
-            have hB' : ProperPrefixesSupervisor Instr step b
-                (RunSeq Instr step tl (step hd t)) := hB
-            have h := ih b (step hd t) hA' hFull' hB' pt suf hEq2 hNe
-            exact h
+  have hAppend := runSeq_append (q := q) Instr step
+  have hAllProp := properPrefixesSupervisor_of_all (q := q) Instr step
+  have hComp := properPrefixesSupervisor_append (q := q) Instr step
   unfold SupervisorExecution
   intro _ i s h1 hTrapS
   have hLand : (step i s).psw = entryPSW := hEntryLand hCodec i s h1 hTrapS

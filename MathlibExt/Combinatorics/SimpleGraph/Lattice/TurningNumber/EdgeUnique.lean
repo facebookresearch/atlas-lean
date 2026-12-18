@@ -71,39 +71,34 @@ theorem straddleSet_endpoints (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d 
   · left; exact ⟨Prod.ext hx (by omega), Prod.ext (by rw [hxc, hx]) (by omega)⟩
   · right; exact ⟨Prod.ext hx (by omega), Prod.ext (by rw [hxc, hx]) (by omega)⟩
 
+/-- If `pos d` is injective, `3 ≤ n`, and every step `k ∈ S` goes from `p` to `q` or from `q`
+to `p`, then `S` has at most one element. -/
+private theorem card_le_one_of_endpoints (d : Fin n → Fin 4)
+    (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (S : Finset (Fin n)) (p q : ℤ × ℤ)
+    (h : ∀ k ∈ S, (pos d k = p ∧ pos d (k + 1) = q) ∨ (pos d k = q ∧ pos d (k + 1) = p)) :
+    S.card ≤ 1 := by
+  rw [Finset.card_le_one]
+  intro k hk k' hk'
+  rcases h k hk with ⟨hk1, hk2⟩ | ⟨hk1, hk2⟩ <;> rcases h k' hk' with ⟨hk1', hk2'⟩ | ⟨hk1', hk2'⟩
+  case inl.inl | inr.inr => exact hsimple (hk1.trans hk1'.symm)
+  case inl.inr | inr.inl =>
+    have e1 : k = k' + 1 := hsimple (hk1.trans hk2'.symm)
+    have e2 : k + 1 = k' := hsimple (hk2.trans hk1'.symm)
+    exact absurd (by rw [e1] at e2; exact e2) (not_add_two_self hn k')
+
 /-- A simple closed walk traverses each horizontal unit segment at most once. -/
 theorem midSet_card_le_one (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (a b : ℤ) :
-    (midSet d a b).card ≤ 1 := by
-  rw [Finset.card_le_one]
-  intro k hk k' hk'
-  rcases midSet_endpoints d hclosed a b k hk with ⟨hk1, hk2⟩ | ⟨hk1, hk2⟩ <;>
-    rcases midSet_endpoints d hclosed a b k' hk' with ⟨hk1', hk2'⟩ | ⟨hk1', hk2'⟩
-  · exact hsimple (hk1.trans hk1'.symm)
-  · have e1 : k = k' + 1 := hsimple (hk1.trans hk2'.symm)
-    have e2 : k + 1 = k' := hsimple (hk2.trans hk1'.symm)
-    exact absurd (by rw [e1] at e2; exact e2) (not_add_two_self hn k')
-  · have e1 : k = k' + 1 := hsimple (hk1.trans hk2'.symm)
-    have e2 : k + 1 = k' := hsimple (hk2.trans hk1'.symm)
-    exact absurd (by rw [e1] at e2; exact e2) (not_add_two_self hn k')
-  · exact hsimple (hk1.trans hk1'.symm)
+    (midSet d a b).card ≤ 1 :=
+  card_le_one_of_endpoints d hsimple hn (midSet d a b) (a, b) (a + 1, b)
+    (midSet_endpoints d hclosed a b)
 
 /-- A simple closed walk traverses each vertical unit segment at most once. -/
 theorem straddleSet_card_le_one (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (a b : ℤ) :
-    (straddleSet d a b).card ≤ 1 := by
-  rw [Finset.card_le_one]
-  intro k hk k' hk'
-  rcases straddleSet_endpoints d hclosed a b k hk with ⟨hk1, hk2⟩ | ⟨hk1, hk2⟩ <;>
-    rcases straddleSet_endpoints d hclosed a b k' hk' with ⟨hk1', hk2'⟩ | ⟨hk1', hk2'⟩
-  · exact hsimple (hk1.trans hk1'.symm)
-  · have e1 : k = k' + 1 := hsimple (hk1.trans hk2'.symm)
-    have e2 : k + 1 = k' := hsimple (hk2.trans hk1'.symm)
-    exact absurd (by rw [e1] at e2; exact e2) (not_add_two_self hn k')
-  · have e1 : k = k' + 1 := hsimple (hk1.trans hk2'.symm)
-    have e2 : k + 1 = k' := hsimple (hk2.trans hk1'.symm)
-    exact absurd (by rw [e1] at e2; exact e2) (not_add_two_self hn k')
-  · exact hsimple (hk1.trans hk1'.symm)
+    (straddleSet d a b).card ≤ 1 :=
+  card_le_one_of_endpoints d hsimple hn (straddleSet d a b) (a + 1, b) (a + 1, b + 1)
+    (straddleSet_endpoints d hclosed a b)
 
 theorem midSet_card_odd_of_mem (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (a b : ℤ)

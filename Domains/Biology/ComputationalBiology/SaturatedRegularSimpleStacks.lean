@@ -85,9 +85,11 @@ multivariate power series over `ℚ` in `x = X 0` and `y = X 1`.
 
 The coefficient formula for $R_s(n, k; m)$, its binomial form for $m = 2$, the closed forms of
 $LO_0$ and $LO_1$ (except `kSaturatedCount_zero_of_odd`, which is proved in
-`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd`, and
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd`,
 the closed form of $LO_0$ for even $n$, which is proved in
-`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`),
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`, and
+the closed form of $LO_1$ for odd $n$, which is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd`),
 and the formula for $ELO(n, k)$ are recorded in
 `WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted`.
 
