@@ -34,3 +34,7 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Equality in the measurement bound for fidelity](measurement-fidelity-equality.md)
 - [Broadcasting preserves fidelity](broadcasting-preserves-fidelity.md)
 - [Cloning criterion for two density operators](mixed-state-cloning-criterion.md)
+- [Finite-dimensional pure quantum state](finite-dimensional-pure-state.md)
+- [Finite-outcome projective measurement](finite-projective-measurement.md)
+- [Joint Born rule for local projective measurements](joint-projective-born-rule.md)
+- [Joint projective Born probabilities form a distribution](joint-projective-born-normalization.md)
