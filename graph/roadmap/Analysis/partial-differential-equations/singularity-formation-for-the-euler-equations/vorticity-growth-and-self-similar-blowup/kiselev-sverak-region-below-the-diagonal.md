@@ -7,7 +7,6 @@ $$
 \{(x_1,x_2)\in D^+:p<x_1<q,\ x_2<x_1\}.
 $$
 
-
 For functions $a(t),b(t)$ taking values with $0<a(t)<b(t)<1$, the associated moving region is
 
 $$

@@ -38,6 +38,8 @@ $$
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
 - [Kiselev–Šverák region below the diagonal](kiselev-sverak-region-below-the-diagonal.md)
+- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 
 ## Proof depends on
 
@@ -47,7 +49,7 @@ $$
 
 ## Expansion
 
-- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_2(x, t) > u_1(x, t)$ whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1, (4.7), p. 1215).
+- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_2(x, t) > u_1(x, t)$, while $\sqrt2\,b(t)<\delta$, whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1, (4.7), p. 1215).
 
 ## Sources
 
