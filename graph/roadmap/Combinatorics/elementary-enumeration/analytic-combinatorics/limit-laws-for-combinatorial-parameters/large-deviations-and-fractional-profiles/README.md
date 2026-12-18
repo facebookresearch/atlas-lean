@@ -12,3 +12,4 @@ Logarithmic tail rates from quasi-powers and coefficient profiles for powers at 
 - [Coefficients in a sublinear power window](coefficients-in-a-sublinear-power-window.md)
 - [Two-ray contour approximation for coefficients of centred semi-large powers](two-ray-approximation-for-centred-semi-large-powers.md)
 - [Coefficients in a centred fractional-power window](coefficients-in-a-centred-fractional-power-window.md)
+- [Hankel integral for the sublinear coefficient profile](hankel-integral-for-sublinear-profile.md)
