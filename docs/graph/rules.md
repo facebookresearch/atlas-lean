@@ -11,8 +11,8 @@ They extend AutoformBot's
 [blueprint format](../../autoform/autoform_cli/reference/blueprint-format.md)
 only where ATLAS needs it; for anything the format lacks, change the format in
 `autoform/`. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
-[Maintaining the graph](maintaining.md) is for maintainers, and
-[The website](../infra/website.md) says how the website is built.
+and [Maintaining the graph](maintaining.md) covers the declarations sync and the
+special rows: held declarations, duplicates and Mathlib-credited pages.
 
 ## Source ownership
 
@@ -43,13 +43,16 @@ only where ATLAS needs it; for anything the format lacks, change the format in
   same PR or a linked issue: the sync reports drift one way only. If the
   declaration is false, vacuous or mis-specified, the page states the source's
   mathematics and holds the declaration back
-  ([Maintaining the graph](maintaining.md)).
+  ([Held declarations](maintaining.md#held-declarations)).
 - **Link only a declaration that states the page's main result.** Never move
   the main result into the Remarks to fit a link: leave the page planned, or
   unlink it. The source's claims beyond the statement go under `## Remarks`,
   in a paragraph that opens "The source's claims beyond the statement above.":
-  verbatim quotes, each credited with a locator, followed by a note such as
-  "The source is an unrefereed preprint." when no settling source backs it.
+  paraphrases in your own words, each credited with a locator, followed by a
+  note such as "The source is an unrefereed preprint." when no settling source
+  backs it. Copy no text verbatim unless the source is in the public domain or
+  under a permissive license
+  ([atlas-quoting-sources](../../.agents/skills/atlas-quoting-sources/SKILL.md)).
   Where another page states a claim, link that page instead. Anything else, a
   derivation or a counterexample, goes in the issue or PR description. A
   docstring that the sync turns into a page follows the same rule, and a Lean
@@ -77,6 +80,17 @@ only where ATLAS needs it; for anything the format lacks, change the format in
     linked declarations do. A refutation settles only the form it refutes;
     when that form is a special case of the page's statement, the statement's
     refutation follows.
+  - A credit to a source, or a locator or claim about it, that was not checked
+    against the source first-hand ends with the marker
+    ` (not read; unverified)`, placed right after the full locator (or, without
+    a locator, before the clause's final punctuation). The marker states
+    verification status only and makes no judgment about the author. For a
+    work the maintainers have listed, it is required, whether or not the work
+    was read, exactly when the credit was first written after the listing and
+    the same person has no earlier record crediting that work that GitHub dates
+    before the listing (a pull request, review or merge); the maintainers apply
+    this part in review. A contributor's own agents posting under the
+    contributor's account count as the same person.
   - A paper accepted but not yet published settles what it proves when its
     acceptance is public and dated. Say so, as in `The arXiv listing states
     the paper was accepted to <journal> (arXiv:<id>v<k>, listing read
@@ -123,7 +137,7 @@ only where ATLAS needs it; for anything the format lacks, change the format in
   come from `sync_wiki.py declarations`; a hand-written second page splits the
   node. When the Lean states a result twice, the page credits one declaration
   and lists the others under `duplicates`
-  ([Maintaining the graph](maintaining.md)).
+  ([Duplicates](maintaining.md#duplicates)).
 - **Write maths the website renders.** A display formula `$$…$$` is a
   Markdown block of its own, with a blank line before and after it, indented by
   four spaces inside a list item; otherwise it renders as inline math. The
@@ -176,7 +190,8 @@ where the page uses it.
   lists are the website's navigation: an unlisted planned page or subfolder
   does not appear.
 - **Each page has one annotation,** in `graph/links/<Subject>.jsonl`
-  (`roadmap.jsonl` for the root page), naming at most one Lean declaration.
+  (`roadmap.jsonl` for the root page), naming at most one Lean declaration; a
+  folder page's row takes its sibling folders' navigation.
   `autoform links set` does not write these files.
 - **Moving a module or folder changes `scripts/taxonomy.json` in the same PR**
   ([Moving a page](#moving-a-page)). A Lean PR that moves declarations to a
@@ -197,11 +212,8 @@ other level-two section, or regeneration refuses, and never edit the counts.
 
 A card is a folder that groups a concept or a named result with its statements.
 [cards.md](cards.md) holds the rules: the card record, links between cards,
-counterparts, and the move ledger. Every move that retires an address goes in a
-new fragment of the move ledger, which
-`python scripts/graph/card_moves.py new-moves <slug>` starts; never edit
-`scripts/card-moves.jsonl` or a merged fragment
-([Move ledger](cards.md#move-ledger)). `scripts/graph/cards.py check` must pass.
+counterparts, and the [move ledger](cards.md#move-ledger), where every move
+that retires an address goes. `scripts/graph/cards.py check` must pass.
 
 ## What the tools own
 
@@ -216,9 +228,9 @@ Never edit these by hand:
   refuse them, and the tests fail on them.
 - Build outputs, never committed: the website, `lean-facts` output,
   `site-src/`, `site/`, the dependency dump.
-- `scripts/wiki-sync.json` and `graph/atlas.json`
-  ([Maintaining the graph](maintaining.md)), and `scripts/mathgraph-map.jsonl`
-  ([The map](maintaining.md#the-map)).
+- `graph/atlas.json`
+  ([The declarations sync](maintaining.md#the-declarations-sync)), and
+  `scripts/mathgraph-map.jsonl` ([The map](maintaining.md#the-map)).
 
 `lean-facts` refuses a checkout whose `graph/` differs from HEAD: run it in
 a disposable checkout or worktree, as the `build the wiki` job does. There,
@@ -231,15 +243,7 @@ one stops `autoform work`.
 The required `check the graph` job runs `autoform check graph`, which fails
 on cycles, dangling targets and missing declarations. CI does not run
 `autoform audit graph --lean-root .`; reviewers check what it reports
-([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
-task lists of a build of `main` are committed as the work snapshot under
-`work/`, JSON Lines whose header names the commit they come from; the picker
-reads them from the checkout
-([Computing the lists](../contributing/picking-work.md#computing-the-lists)).
-The `build the wiki` job also publishes copies, `tasks.json` and
-`graph-tasks.json`, which the picker reads only in a checkout without a work
-snapshot or when `--tasks` and `--graph-tasks` name them
-([Published copies](../contributing/picking-work.md#published-copies)).
+([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
 
 ## Procedures
 

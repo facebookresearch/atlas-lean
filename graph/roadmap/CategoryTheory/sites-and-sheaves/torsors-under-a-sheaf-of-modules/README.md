@@ -62,3 +62,7 @@
 - [Torsor Class comp mk₀](torsor-class-comp-mk.md)
 - [Torsor Class eq of hom](torsor-class-eq-of-hom.md)
 - [The class of a twisted torsor](torsor-class-twist.md)
+
+## Morphisms of torsors and trivial torsors
+
+- [Morphisms of torsors and trivial torsors](is-iso-and-nonempty-iso-trivial-iff.md)

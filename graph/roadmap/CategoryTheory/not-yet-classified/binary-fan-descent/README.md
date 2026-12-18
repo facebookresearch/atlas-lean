@@ -1,0 +1,16 @@
+# Binary Fan Descent
+
+- [Hom Mk](hom-mk.md)
+- [Of Colimit Presentation](of-colimit-presentation.md)
+- [Ι of Colimit Presentation fst](of-colimit-presentation-fst.md)
+- [Ι of Colimit Presentation snd](of-colimit-presentation-snd.md)
+- [Of Colimit Presentation Hom](of-colimit-presentation-hom.md)
+- [Of Colimit Presentation Hom hom](of-colimit-presentation-hom-hom.md)
+- [Of Colimit Presentation Hom id](of-colimit-presentation-hom-id.md)
+- [Of Colimit Presentation Hom comp](of-colimit-presentation-hom-comp.md)
+- [Of Colimit Presentation Diagonal](of-colimit-presentation-diagonal.md)
+- [Ι of Colimit Presentation Diagonal](of-colimit-presentation-diagonal-2.md)
+- [Of Colimit Presentation Diagonal fst](of-colimit-presentation-diagonal-fst.md)
+- [Of Colimit Presentation Diagonal snd](of-colimit-presentation-diagonal-snd.md)
+- [Of Colimit Presentation Reflexive](of-colimit-presentation-reflexive.md)
+- [Of Colimit Presentation Reflexive hom](of-colimit-presentation-reflexive-hom.md)
