@@ -21,16 +21,16 @@ open Real StatMech.Probability Filter Finset
 open scoped Topology BigOperators
 
 /-- **Differentiating the fair-cube norm comparison gives the logarithmic Sobolev bound.**
-For a real score $f$ write $M=\mathbb E f^2$ and $E=\mathbb E[f^2\ln(f^2)]-M\ln M$,
-with zero logarithmic terms taken as zero. At time zero the derivative of squared
-noise-smoothed $L^2$ norm is minus twice total influence. The derivative of squared
-$L^{1+\exp(-2t)}$ norm of the original score is $-E$. Hypercontractivity therefore
-implies $E\le2\,I(f)$, including when the score vanishes on some or all inputs.
+For a real function $f$ on $\{-1,1\}^n$, with $\mathbb E$ the uniform average over the cube,
+write $M=\mathbb E f^2$ and $E=\mathbb E[f^2\ln(f^2)]-M\ln M$, with $0\ln 0=0$. Let $T_\rho$ be
+the noise operator and $I(f)$ the total influence of $f$. Then the derivative at $t=0$ of
+$\|T_{e^{-t}}f\|_2^2=\mathbb E[(T_{e^{-t}}f)^2]$ is $-2I(f)$, the derivative at $t=0$ of
+$\|f\|_{1+e^{-2t}}^2=(\mathbb E|f|^{1+e^{-2t}})^{2/(1+e^{-2t})}$ is $-E$, and $E\le2\,I(f)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.23(a–c), p. 320, which asks to derive the fair-cube
 logarithmic Sobolev inequality by comparing the derivatives of the two hypercontractive norm
-curves. The derivatives and entropy bound including scores with zero values are proved here. -/
+curves. The source poses (a)–(c) as an exercise for every real-valued $f$, with $0\ln 0 = 0$. -/
 theorem hypercube_entropy_from_hypercontractivity {n : ℕ} (f : BoolCube n → ℝ) :
     let M := 𝔼 x, f x ^ 2
     let E := (𝔼 x, f x ^ 2 * log (f x ^ 2)) - M * log M
