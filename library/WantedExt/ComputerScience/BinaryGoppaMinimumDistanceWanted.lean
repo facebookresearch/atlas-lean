@@ -24,6 +24,10 @@ square-free case.
   (Chapter 12, Section 3, Theorem 5) (not read; unverified)][macwilliams1977theory]
 * [N. J. Patterson, *The algebraic decoding of Goppa codes* (Section I)
   (not read; unverified)][patterson1975algebraic]
+* [H. C. A. van Tilborg, *Coding Theory, a First Course* (§2.1, p. 10; §4.4, Theorems 4.4.3 and
+  4.4.5, pp. 59-60)][vantilborg1993coding]
+* [D. J. Bernstein, *Understanding binary-Goppa decoding* (§5.1, Theorem 5.1.2; §6.1,
+  Theorem 6.1.1; pp. 12-16)][bernstein2024goppadecoding]
 -/
 
 public section
@@ -45,13 +49,27 @@ its number of nonzero coordinates (`hammingNorm`). Then:
    and errors of weight at most `t` are corrected uniquely: whenever `c₁ + e₁ = c₂ + e₂` with
    `c₁, c₂ ∈ Γ` and `e₁, e₂` of weight at most `t`, then `c₁ = c₂` and `e₁ = e₂`.
 
-Source: F. J. MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*,
-North-Holland, 1977, Chapter 12, Section 3, Theorem 5 (not read; unverified).
+The hypotheses allow `Γ` to be the zero code, for example for `K = 𝔽₂` with `n = t = 1`, the
+support `(0)` and `g = X + 1`. Then the bounds on nonzero words hold vacuously, and
+`LinearCode.minDist Γ = ∞`, since `LinearCode.minDist` is an infimum over the pairs of distinct
+words.
 
-Source: N. J. Patterson, "The algebraic decoding of Goppa codes", *IEEE Transactions on
-Information Theory* 21(2), 1975, Section I,
-DOI [10.1109/TIT.1975.1055350](https://doi.org/10.1109/TIT.1975.1055350)
-(not read; unverified). -/
+Sources:
+- [H. C. A. van Tilborg, *Coding Theory, a First Course* (Theorem 4.4.3, p. 59: the bound
+  t + 1 of part 1)][vantilborg1993coding]
+- [H. C. A. van Tilborg, *Coding Theory, a First Course* (Theorem 4.4.5, p. 60: the weight bound
+  2t + 1 and the minimum distance bound of part 2, stated there for a Goppa polynomial with no
+  multiple zeros)][vantilborg1993coding]
+- [H. C. A. van Tilborg, *Coding Theory, a First Course* (§2.1, after (2.3), p. 10: a code of
+  minimum distance d corrects up to ⌊(d - 1)/2⌋ errors, which with Theorem 4.4.5 gives the unique
+  correction of part 2)][vantilborg1993coding]
+- [D. J. Bernstein, *Understanding binary-Goppa decoding* (§6, Theorems 5.1.2 and 6.1.1,
+  pp. 12-16: recovering c and e from c + e for a square-free g of degree t and e of weight at
+  most t)][bernstein2024goppadecoding]
+- [F. J. MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*
+  (Chapter 12, Section 3, Theorem 5) (not read; unverified)][macwilliams1977theory]
+- [N. J. Patterson, *The algebraic decoding of Goppa codes* (Section I)
+  (not read; unverified)][patterson1975algebraic] -/
 theorem_wanted binaryGoppaCode_minDist (m t n : ℕ) (K : Type*) [Field K] [Fintype K]
     [Algebra (ZMod 2) K] (hm : 1 ≤ m) (ht : 1 ≤ t) (hn : 1 ≤ n)
     (hnm : n ≤ 2 ^ m) (hcard : Fintype.card K = 2 ^ m)
