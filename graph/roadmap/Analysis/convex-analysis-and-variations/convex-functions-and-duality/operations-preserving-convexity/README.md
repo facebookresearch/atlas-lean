@@ -16,3 +16,4 @@
 - [Sqrt Mul Concave](convex-on-neg-sqrt-mul-sqrt.md)
 - [Convex On Of Is Least Fiber](convex-on-of-is-least.md)
 - [Monotone Convex Comp Supermodular](comp-sup-add-comp-inf-ge.md)
+- [Integrals of convex functions are convex](integrals-of-convex-functions-are-convex.md)
