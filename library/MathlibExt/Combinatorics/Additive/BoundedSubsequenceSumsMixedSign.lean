@@ -109,19 +109,11 @@ public theorem card_boundedSubsequenceSums_ge_mixedSign {n p : ℕ} (hn : 1 ≤ 
       boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp) =
         generalizedHFoldSumset (Fin.append c (Fin.cons 0 d)) r (h - β) := by
     have hmono := strictMono_append hc hd fun i j => (hcneg i).trans (hdpos j)
-    have hnonzero (i : Fin (n + p)) : Fin.append c d i ≠ 0 := by
-      refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-      · simpa only [Fin.append_left] using (hcneg j).ne
-      · simpa only [Fin.append_right] using (hdpos j).ne'
-    have ht (i : Fin (n + p)) : 0 < Fin.append tn tp i := by
-      refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-      · simpa only [Fin.append_left] using htn j
-      · simpa only [Fin.append_right] using htp j
     have hsum : h = ∑ i, Fin.append tn tp i := by
       simpa only [Fin.sum_univ_add, Fin.append_left, Fin.append_right] using hh
     rw [← repetitionSequence_append,
-      boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_not_mem _ hmono.injective hnonzero
-        _ ht h hsum α β hα hαβ,
+      boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_not_mem _ hmono.injective
+        _ h hsum α β hα hαβ,
       cons_append_eq_comp, cons_append_eq_comp, generalizedHFoldSumset_comp_perm]
   obtain ⟨hlower, a, ha, heq⟩ :=
     yangChen_card_generalizedHFoldSumset_ge r hr (h - β) (by omega) hcap
