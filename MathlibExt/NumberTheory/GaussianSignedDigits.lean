@@ -85,7 +85,7 @@ private lemma expandBelow (k : ℕ) (z : G) (hz : z.norm < 2 ^ k) :
 /-- **Signed Gaussian digits in base one plus i with prescribed leading place.**
 For every nonzero Gaussian integer $z$, let $k$ satisfy $2^k\le N(z)<2^{k+1}$.
 There is an expansion of $z$ through position $k$ with digits $0,1,-1,i,-i$ and
-nonzero digit at $k$. The expansion need not be unique.
+nonzero digit at $k$.
 
 Source: Keith Conrad, *Ostrowski's theorem for Q(i)*, Lemma 6 and proof, p. 3,
 <https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskiQ(i).pdf>. -/
