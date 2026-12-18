@@ -82,9 +82,7 @@ normal $Z$. Then the Gaussian density at $t$, divided by $\alpha\sqrt{2\ln(1/\al
 tends to one. This is the small-volume asymptotic of the Gaussian isoperimetric profile.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 5.27, p. 125, for the profile composed with the inverse tail
-function. The equivalent ratio limit for any eventually valid choice of thresholds is proved
-here. -/
+May 2021 arXiv edition, Proposition 5.27, p. 125. -/
 theorem rare_gaussian_threshold_profile (t : ℝ → ℝ)
     (quant : ∀ᶠ a in 𝓝[>] (0 : ℝ), (∫ x in Ioi (t a), gaussianPDFReal 0 1 x) = a) :
     Tendsto (fun a => gaussianPDFReal 0 1 (t a)/(a*sqrt (2*log (1/a)))) (𝓝[>] 0) (𝓝 1) := by
