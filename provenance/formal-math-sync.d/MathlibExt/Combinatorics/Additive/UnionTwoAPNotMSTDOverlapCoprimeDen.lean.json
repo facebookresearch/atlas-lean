@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Combinatorics/Additive/UnionTwoAPNotMSTDOverlapCoprimeDen.lean", "published_sha256": "177f10eea7a2955b30a6f2fb68c18efeff885d1d7ae98863111ab78ddca46e2c", "rationale": "Move the original Lemma 19 declaration and docstring from WantedExt/Combinatorics/Additive/UnionTwoAPNotMSTDWanted.lean, preserving the name and type, and prove it by a finite-set counting argument."}
-  ]
-}

@@ -1,0 +1,26 @@
+# Phylogenetic SCFG and the fold potential score
+
+Let $T$ be a rooted binary tree with real branch lengths whose leaves, labelled by a set $\Lambda$, are the sequences of a multiple alignment of homologous RNA, and let $B$ be a finite alphabet of nucleotides, $4$ states for RNA. For a finite state set $S$, a matrix $Q$ indexed by $S$ and a vector $\pi \colon S \to \mathbb{R}$, write $P(c \mid T, Q, \pi)$ for the [likelihood of the column](../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/column-lik.md) $c \colon \Lambda \to S$ of states at the leaves: Felsenstein's site likelihood on $T$ with root distribution $\pi$, a branch of length $t$ carrying the transition matrix $e^{tQ}$ of the continuous-time Markov chain with generator $Q$. For a rate matrix $Q$, nonnegative branch lengths and a probability vector $\pi$ it is the probability that every leaf $l$ is in the state $c(l)$.
+
+An alignment of length $L \in \mathbb{N}$ gives each position $i \in \mathbb{N}$ a column $x^{(i)} \colon \Lambda \to B$, its nucleotides at the leaves; only the positions $i < L$ are read. A **secondary structure** on those positions is a finite set $\sigma$ of pairs $(i, j)$ of natural numbers with $i < j < L$ in which no two pairs share a position and no two pairs cross, that is, never $i < k < j < m$ for $(i, j), (k, m) \in \sigma$: the [secondary structures](../nussinov-algorithm-for-rna-secondary-structure/is-structure.md) of a sequence of $L$ positions where any two positions may pair and the minimum hairpin size is $0$. The empty structure is one of them.
+
+The quantities below depend on a **phylogenetic stochastic context-free grammar** (phylo-SCFG) on $T$ through three parameters: a single-nucleotide model, a matrix $Q_1$ indexed by $B$ with a vector $\pi_1 \colon B \to \mathbb{R}$; a di-nucleotide model, a matrix $Q_2$ indexed by $B \times B$ with a vector $\pi_2 \colon B \times B \to \mathbb{R}$, $16$ states for RNA; and a **structure prior**, a real-valued function $\mathrm{pr}$ on the finite sets of pairs of positions, standing for the probability $P(\sigma \mid \phi)$ that the grammar's derivations generate $L$ columns with the secondary structure $\sigma$. The grammar itself enters only through this prior, which vanishes on the structures its derivations cannot generate.
+
+The joint probability of the alignment and a secondary structure $\sigma$ is
+
+$$P(x, \sigma \mid \phi) = \mathrm{pr}(\sigma) \prod_{i \text{ unpaired}} P\bigl(x^{(i)} \mid T, Q_1, \pi_1\bigr) \prod_{(i, j) \in \sigma} P\bigl(\bigl(x^{(i)}, x^{(j)}\bigr) \mid T, Q_2, \pi_2\bigr),$$
+
+the first product running over the positions $i < L$ that lie in no pair of $\sigma$ and the second over the pairs of $\sigma$, where $\bigl(x^{(i)}, x^{(j)}\bigr)$ denotes the column $l \mapsto \bigl(x^{(i)}(l), x^{(j)}(l)\bigr)$ of di-nucleotides. The likelihood of the alignment is the sum over the secondary structures on the $L$ positions,
+
+$$P(x \mid \phi) = \sum_{\sigma} P(x, \sigma \mid \phi).$$
+
+**EvoFold** compares two phylo-SCFGs that share the tree $T$ and the single-nucleotide model $(Q_1, \pi_1)$ and differ in their structure priors. The fRNA model $\phi_{\mathrm{fRNA}}$, a structural component (folds, whose first and last bases pair) together with a non-structural one, has the prior $\mathrm{pr}$ on all secondary structures. The background model $\phi_{\mathrm{bg}}$, the non-structural component alone, generates only the empty structure: its prior is a real number $w$ on $\emptyset$ and $0$ on every other structure, $w$ standing for the probability that it generates $L$ columns. So only the fRNA model uses the di-nucleotide model. The **fold potential score** of the alignment is the log-likelihood ratio
+
+$$\mathrm{fps}(x) = \log \frac{P(x \mid \phi_{\mathrm{fRNA}})}{P(x \mid \phi_{\mathrm{bg}})}.$$
+
+The score is defined for arbitrary real parameters, and the two quantities are the likelihoods $P(x \mid \phi_{\mathrm{fRNA}})$ and $P(x \mid \phi_{\mathrm{bg}})$ for a grammar's structure probabilities $\mathrm{pr}$ and $w$, rate matrices $Q_1$ and $Q_2$, nonnegative branch lengths and probability vectors $\pi_1$ and $\pi_2$; it takes $(Q_1, \pi_1)$ as given and imposes no relation between the two models. Division and the logarithm follow the conventions $a / 0 = 0$ and, for the natural logarithm, $\log 0 = 0$ and $\log a = \log \lvert a \rvert$: when both quantities are nonzero the score is the [difference of their logarithms](fold-potential-score-eq-log-sub-log.md) $\log P(x \mid \phi_{\mathrm{fRNA}}) - \log P(x \mid \phi_{\mathrm{bg}})$, and it is $0$ when either of them is $0$.
+
+## Sources
+
+- J. S. Pedersen, G. Bejerano, A. Siepel, K. Rosenbloom, K. Lindblad-Toh, E. S. Lander, J. Kent, W. Miller and D. Haussler, "Identification and classification of conserved RNA secondary structures in the human genome", PLoS Computational Biology (2006), e33, Materials and Methods "EvoFold algorithm", "The phylo-SCFGs" and "Structure and score predictions" (grammar specification in Protocol S1), <https://doi.org/10.1371/journal.pcbi.0020033>, PMCID PMC1440920.
+- B. Knudsen and J. Hein, "RNA secondary structure prediction using stochastic context-free grammars and evolutionary history", Bioinformatics 15 (1999), 446–454, <https://doi.org/10.1093/bioinformatics/15.6.446>.

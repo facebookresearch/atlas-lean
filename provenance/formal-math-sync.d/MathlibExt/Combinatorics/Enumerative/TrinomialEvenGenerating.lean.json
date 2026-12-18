@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TrinomialEvenGenerating.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cff22519c8fc6af0e484845d14057140daf073e04fafcc66bb86731ff91561b3", "rationale": "Move Otmani's even-index trinomial generating identity (Corollary 13) from WantedExt/Combinatorics/Enumerative/TwoPascalTriangleWanted.lean when proved, retaining its name, statement and source docstring. Also: Make the row evaluation lemma public for the alternating progression proof and document its source."}
-  ]
-}
