@@ -8,3 +8,7 @@ Knapsack problems and exponential equations ask whether a product of powers of g
 - [Knapsack is undecidable for direct powers of the Heisenberg group](knapsack-undecidable-direct-powers-heisenberg.md)
 - [Knapsack is undecidable in some finitely generated abelian-by-cyclic group](knapsack-undecidable-abelian-by-cyclic.md)
 - [Systems of exponent equations are undecidable in solvable Baumslag–Solitar groups](exponent-equations-undecidable-bs-1-q.md)
+- [A single Heisenberg coordinate forces the order of letters](heisenberg-single-coordinate-word.md)
+- [A Heisenberg power-product block encodes addition](heisenberg-addition-power-product.md)
+- [Six Heisenberg coordinates transmit two exponents](heisenberg-six-coordinate-power-products.md)
+- [A Heisenberg power-product block encodes multiplication](heisenberg-multiplication-power-product.md)
