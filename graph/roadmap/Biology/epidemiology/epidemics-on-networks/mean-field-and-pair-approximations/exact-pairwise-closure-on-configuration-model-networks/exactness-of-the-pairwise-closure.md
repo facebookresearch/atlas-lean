@@ -12,7 +12,7 @@ $$[ASI] \simeq \kappa\,\frac{[AS][SI]}{[S]}.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Kiss, Kenah and Rempała (2023), Sect. 2: "At the start of an epidemic, we pick *m* initially infectious individuals at random from the population." and "Each node is given a random number of half edges according to a specified degree distribution $(p_k)$, and all half edges are matched uniformly at random to form proper edges." Sect. 3.3: "Here, we use “exactness” in the sense defined in Jacobsen et al. (2018), or, equivalently, in Janson et al. (2014)."
+The source's claims beyond the statement above. Kiss, Kenah and Rempała (2023), Sect. 2: the epidemic starts from *m* infectious individuals, chosen randomly among the whole population; each node gets a number of half-edges drawn from a prescribed degree distribution $(p_k)$, and the half-edges are then joined into edges by a uniformly random matching. Sect. 3.3: they take exactness in the sense of Jacobsen et al. (2018), equivalently of Janson et al. (2014).
 
 ## Sources
 

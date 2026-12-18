@@ -10,9 +10,7 @@ Let $n \ge 1$, $\theta_{\mathrm{start}}, \theta_{\mathrm{end}} \in \mathbb{R}^n$
 
 ## Remarks
 
-**The source's claims beyond the statement above.** On the cubic time scaling, the source continues (Section 9.2.2.1, at the start of the fifth-order polynomials, p. 332 of the preprint's version 2):
-
-> Because third-order time scaling does not constrain the endpoint path accelerations $\ddot s(0)$ and $\ddot s(T)$ to be zero, the robot is asked to achieve a discontinuous jump in acceleration at both $t = 0$ and $t = T$. This implies an infinite jerk, the derivative of acceleration, which may cause vibration of the robot.
+**The source's claims beyond the statement above.** On the cubic time scaling, the source goes on (Section 9.2.2.1, at the start of the fifth-order polynomials, p. 332 of the preprint's version 2) to note that third-order time scaling leaves the path accelerations $\ddot s(0)$ and $\ddot s(T)$ at the endpoints free rather than zero. The robot is then asked to jump discontinuously in acceleration at $t = 0$ and at $t = T$, so the jerk, the derivative of acceleration, is infinite there, and the robot may vibrate.
 
 ## Sources
 
