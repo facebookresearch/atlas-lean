@@ -15,7 +15,7 @@ conjunction.
 
 ## Depends on
 
-- [Repairs and consistent query answering under primary keys](repairs-and-consistent-query-answering-under-primary-keys.md)
+- [Certainty of a Boolean query under primary keys](certainty-of-a-boolean-query-under-primary-keys.md)
 
 ## Proof depends on
 

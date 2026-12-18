@@ -12,7 +12,7 @@ per block is consistent, and adding any other fact of $db$ puts two facts in one
 
 ## Depends on
 
-- [Repairs and consistent query answering under primary keys](repairs-and-consistent-query-answering-under-primary-keys.md)
+- [Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md)
 
 ## Sources
 
