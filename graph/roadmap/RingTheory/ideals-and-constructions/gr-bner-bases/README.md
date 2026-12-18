@@ -17,6 +17,7 @@ variables.
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md)
 - [When the minors of a two-row monomial matrix form a robust basis](universal-groebner-bases-of-two-row-monomial-matrices.md)
 - [Lexicographic order and final segments of variables](lex-le-vanish.md)
+- [Restricted Gröbner fans](restricted-groebner-fans/README.md)
 - [Elimination Theorem](elimination.md)
 - [Toric fiber products](toric-fiber-products/README.md)
 - [Monomial order](monomial-order.md)
