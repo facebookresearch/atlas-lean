@@ -25,16 +25,15 @@ $$
 ## Proof depends on
 
 - [Finite-horizon fluid limit of supermarket occupancy](finite-horizon-supermarket-fluid-limit.md)
-- [Exponential decay towards the supermarket fixed point](exponential-decay-towards-the-supermarket-fixed-point.md): the stability argument needs weights compatible with the stationary tail bound.
+- [Exponential decay towards the supermarket fixed point](exponential-decay-towards-the-supermarket-fixed-point.md): use the eventually geometric weights $\omega$ from Theorem 6 for both decay and stationary tightness in Theorem 5(ii).
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 
 ## Expansion
 
 - Establish recurrence and show that the stationary profiles form a
   [Tight family of probability measures](../../../../Probability/convergence-of-measures/tightness-of-probability-measures/is-tight-family.md)
-  in the weighted space of Rutten and Mukherjee, Theorem 5.
-- Match that space to the weights in their Theorem 6, whose successive ratios
-  are eventually a constant $r$ with $1<r<2/(1+\lambda)$.
+  in the $\ell^1_\omega$ topology for the weights chosen in Rutten and
+  Mukherjee, §4.4.
 - Justify the finite-horizon limit for converging random stationary starts,
   show that each subsequential limit is invariant under the deterministic
   evolution, and use attraction to identify it, as in §4.4.
