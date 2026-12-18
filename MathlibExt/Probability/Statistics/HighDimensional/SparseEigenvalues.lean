@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.InformationTheory.Hamming
 public import MathlibExt.Probability.Statistics.LassoRestrictedEigenvalue
 import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Topology.Order.Compact
 
@@ -161,12 +162,6 @@ private theorem isClosed_setOf_hammingNorm_le (m : ℕ) :
   refine lt_of_lt_of_le hδ (card_le_card fun j hj => ?_)
   simpa using hδ' j hj
 
-/-- The quadratic form `δ ↦ δ' M δ` is continuous. -/
-private theorem continuous_quadForm (M : Matrix (Fin p) (Fin p) ℝ) :
-    Continuous fun δ : Fin p → ℝ => δ ⬝ᵥ M *ᵥ δ := by
-  simp only [dotProduct, mulVec]
-  fun_prop
-
 /-- The sparse unit vectors form a compact set. -/
 private theorem isCompact_sparseUnitSphere (p m : ℕ) : IsCompact (sparseUnitSphere p m) := by
   refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
@@ -213,8 +208,10 @@ theorem exists_isMinOn_sparseEigenvalueMin_isMaxOn_sparseEigenvalueMax {m : ℕ}
       sparseEigenvalueMin m M = δ₁ ⬝ᵥ M *ᵥ δ₁ ∧ sparseEigenvalueMax m M = δ₂ ⬝ᵥ M *ᵥ δ₂ := by
   have hK := isCompact_sparseUnitSphere p m
   have hne := sparseUnitSphere_nonempty hm hp
-  obtain ⟨δ₁, hδ₁, hmin⟩ := hK.exists_isMinOn hne (continuous_quadForm M).continuousOn
-  obtain ⟨δ₂, hδ₂, hmax⟩ := hK.exists_isMaxOn hne (continuous_quadForm M).continuousOn
+  have hq : Continuous fun δ : Fin p → ℝ => δ ⬝ᵥ M *ᵥ δ :=
+    continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+  obtain ⟨δ₁, hδ₁, hmin⟩ := hK.exists_isMinOn hne hq.continuousOn
+  obtain ⟨δ₂, hδ₂, hmax⟩ := hK.exists_isMaxOn hne hq.continuousOn
   exact ⟨δ₁, hδ₁, δ₂, hδ₂, hmin, hmax, (hmin.isGLB hδ₁).csInf_eq (hne.image _),
     (hmax.isLUB hδ₂).csSup_eq (hne.image _)⟩
 
@@ -227,7 +224,9 @@ theorem sparseEigenvalueMin_le_sparseEigenvalueMax (m : ℕ) (M : Matrix (Fin p)
     sparseEigenvalueMin m M ≤ sparseEigenvalueMax m M := by
   rcases (sparseUnitSphere p m).eq_empty_or_nonempty with h | h
   · simp [sparseEigenvalueMin, sparseEigenvalueMax, h]
-  · have hc := (isCompact_sparseUnitSphere p m).image (continuous_quadForm M)
+  · have hq : Continuous fun δ : Fin p → ℝ => δ ⬝ᵥ M *ᵥ δ :=
+      continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+    have hc := (isCompact_sparseUnitSphere p m).image hq
     exact csInf_le_csSup (h.image _) hc.bddBelow hc.bddAbove
 
 /-! ### The restricted eigenvalue is a minimum -/
@@ -311,10 +310,12 @@ theorem exists_isMinOn_restrictedEigenvalueSq {s : ℕ} (hs : 1 ≤ s) (hp : 0 <
       ∀ T' : Finset (Fin p), #T' ≤ s → ∀ η ∈ restrictedSet C T',
         s * (δ ⬝ᵥ M *ᵥ δ) / (∑ j ∈ T, |δ j|) ^ 2 ≤
           s * (η ⬝ᵥ M *ᵥ η) / (∑ j ∈ T', |η j|) ^ 2 := by
+  have hq : Continuous fun δ : Fin p → ℝ => δ ⬝ᵥ M *ᵥ δ :=
+    continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
   have hK : IsCompact (restrictedValues s C M) := by
     rw [restrictedValues_eq]
     exact (finite_toSet _).isCompact_biUnion fun T _ =>
-      (isCompact_normalizedRestrictedSet C T).image (continuous_const.mul (continuous_quadForm M))
+      (isCompact_normalizedRestrictedSet C T).image (continuous_const.mul hq)
   have hne : (restrictedValues s C M).Nonempty := by
     rw [restrictedValues_eq]
     refine ⟨_, Set.mem_biUnion (x := {⟨0, hp⟩}) (by simpa using hs)
