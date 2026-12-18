@@ -6,3 +6,7 @@ These pages cover compact-by-compact bounds for real functionals on continuous v
 - [Variation measure from unit tests on open sets](variation-from-unit-tests-on-open-sets.md)
 - [Additive envelope of weighted vector tests](additive-envelope-of-weighted-vector-tests.md)
 - [Radon representation with a unit vector density](unit-density-representation-on-vector-tests.md)
+- [Outer measure from open-set unit tests](unit-test-envelope-outer-measure.md)
+- [Unit-test additivity on separated open sets](unit-test-additivity-on-separated-opens.md)
+- [Metric additivity of the unit-test envelope](metric-additivity-of-unit-test-envelope.md)
+- [Equal-mass open-intersection hull for the unit-test envelope](equal-mass-hull-for-unit-test-envelope.md)
