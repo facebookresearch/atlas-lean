@@ -5,6 +5,8 @@ The double cover of the rotation group identifies the binary lifts. Tensoring ea
 - [Finite subgroups of SU(2) and the binary lifts of rotation groups](classification.md)
 - [McKay graph of a finite-group representation](mckay-graph.md)
 - [Symmetry of McKay multiplicities for SU(2) subgroups](symmetric-mckay-multiplicities.md)
+- [Walk lengths and tensor-power multiplicities in a McKay graph](walk-length-tensor-power-multiplicity.md)
+- [Strong connectivity of the McKay graph of a faithful representation](faithful-strongly-connected-mckay-graph.md)
 - [Connectedness of the McKay graph of an SU(2) subgroup](connected-mckay-graph.md)
 - [Simply laced affine Dynkin diagrams via the adjacency form](affine-dynkin-diagram.md)
 - [The McKay correspondence for finite subgroups of SU(2)](mckay-correspondence.md)

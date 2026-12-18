@@ -9,11 +9,13 @@ Let $G\ne\{1\}$ be a finite subgroup of $\mathrm{SU}(2)$, and let $V=\mathbb C^2
 
 ## Proof depends on
 
+- [Walk lengths and tensor-power multiplicities in a McKay graph](walk-length-tensor-power-multiplicity.md)
+- [Strong connectivity of the McKay graph of a faithful representation](faithful-strongly-connected-mckay-graph.md)
 - [Symmetry of McKay multiplicities for SU(2) subgroups](symmetric-mckay-multiplicities.md)
 
 ## Expansion
 
-Attach the occurrence of every irreducible in a tensor power of a faithful representation (Browne, Lemma 3.2 and the proof of Proposition 3.3, p. 6).
+- Prove that the defining representation given by the inclusion $G\subseteq\mathrm{SU}(2)$ is faithful (used without proof in Benkart, 2014, Section 2, Remark 2.4, p. 8).
 
 ## Sources
 
