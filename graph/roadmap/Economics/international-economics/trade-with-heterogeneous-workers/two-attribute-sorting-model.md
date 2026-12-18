@@ -1,20 +1,40 @@
 # Ohnsorge–Trefler model of trade with two-attribute heterogeneous workers
 
-Each worker brings two attributes, $H$ and $L$, to the workplace, and a worker of type $(H, L)$ employed in industry $i \in [0, 1]$ performs the task level $T(H, L, i)$; employers cannot unbundle the attributes, and an industry's output is the sum of the tasks performed by its workers.
+Workers bundle two positive attributes $(H, L)$ and sort across a continuum of industries $i \in [0, 1]$; the model sends the technology, worker endowments and demands of $n + 1$ countries to the set of their competitive equilibria with common prices.
 
-- **Technology.** $T$ is twice differentiable, increasing in $H$ and in $L$, and has constant returns to scale in $(H, L)$; there are no factor intensity reversals, and industries are ordered so that larger $i$ is more $H$-intensive.
-- **Earnings.** With producer prices $P(i)$, a type-$(H, L)$ worker in industry $i$ earns $W(H, L, i) = P(i)T(H/L, 1, i)L$. In logs, with $s = \ln(H/L)$, $l = \ln L$, $p(i) = \ln P(i)$ and $t(s, i) = \ln T(H/L, 1, i)$, log earnings are $w(s, l, i) = p(i) + t(s, i) + l$, and $t_s > 0$.
-- **Sorting.** A type-$(s, l)$ worker chooses an industry $i(s)$ that maximizes $w(s, l, i)$; the choice depends on $s$ (comparative advantage) and not on $l$ (absolute advantage).
-- **Endowments.** The distribution of worker types $(s, l)$ is a distribution function $F_{sl}$ with density $f_{sl}$. For many results the source assumes $(s, l)$ bivariate normal with means $(\mu, 0)$, standard deviations $\sigma_s, \sigma_l$ and correlation $\rho$.
-- **Output and equilibrium.** With a continuum of industries, output is measured per unit of $s$: the output of industry $i = i(s)$ is $Y(i) = \int_{-\infty}^{\infty}e^{t(s, i) + l}f_{sl}(s, l)\,dl$, the tasks performed by the workers of type $s$, who all choose $i(s)$. Product markets are perfectly competitive and clear internationally with no trade barriers, so all countries face the same prices $p(i)$, which equate industry supplies with industry demands and balance trade.
+**Definition.** Fix a natural number $n$; the countries are $c = 0, 1, \dots, n$, and the industries are the points $i$ of $[0, 1]$. *Model data* consist of a task function $T : \mathbb{R}^3 \to \mathbb{R}$, for each country $c$ a function $f_c : \mathbb{R}^2 \to \mathbb{R}$ (the density of worker types $(s, l)$) and a demand function $d_c$ that assigns to each price function $P$ a function $i \mapsto d_c(P, i)$ on $\mathbb{R}$, and optionally, for each country $c$, normal parameters $(\mu_c, \sigma_{s,c}, \sigma_{l,c}, \rho_c) \in \mathbb{R}^4$. A *state* consists of a price function $P : \mathbb{R} \to \mathbb{R}$ and an assignment $i : \mathbb{R} \to \mathbb{R}$, $s \mapsto i(s)$. The *Ohnsorge–Trefler model* sends the data to the set of states that satisfy the following conditions, so that a state lies in this set if and only if the data satisfy the technology and endowment conditions and the state satisfies the equilibrium conditions. Neither existence nor uniqueness of an equilibrium is asserted.
 
-## Depends on
+*Notation.* Earnings are $W(H, L, i) = P(i)\,T(H/L, 1, i)\,L$. With $s = \ln(H/L)$ and $l = \ln L$, write $p(i) = \ln P(i)$, $t(s, i) = \ln T(e^{s}, 1, i)$ and $w(s, l, i) = p(i) + t(s, i) + l$. Country $c$'s *worker law* is the measure on $\mathbb{R}^2$ with density $\max(f_c, 0)$ with respect to Lebesgue measure, and $F_c(s, l)$ is its mass of $(-\infty, s] \times (-\infty, l]$. The *intensity* of industry $i$ at a bundle $(H, L)$ is $(\partial T/\partial H)/(\partial T/\partial L)$ at $(H, L, i)$, the partial derivatives taken with the other two arguments fixed.
 
-No page: the statement is self-contained.
+*Technology.* On $D = (0, \infty)^2 \times [0, 1]$:
 
-## Proof depends on
+- $T(H, L, i) > 0$;
+- $(H, L, i) \mapsto T(H, L, i)$ is differentiable on $D$, with derivatives taken within $D$ (one-sided in $i$ at $i = 0$ and $i = 1$), and this derivative is again differentiable on $D$;
+- $\partial T/\partial H > 0$ and $\partial T/\partial L > 0$;
+- constant returns: $T(kH, kL, i) = k\,T(H, L, i)$ for every $k > 0$;
+- no factor intensity reversals: for every $H, L > 0$ the intensity is strictly increasing in $i$ on $[0, 1]$.
 
-No page: a definition has no proof.
+*Endowments.* For every country $c$, $f_c \ge 0$ is measurable and integrable with $\int f_c = 1$. If normal parameters are given, then for every $c$: $\sigma_{s,c} > 0$, $\sigma_{l,c} > 0$ and $|\rho_c| < 1$; country $c$'s worker law is Gaussian; its mean of $s$ is $\mu_c$ and of $l$ is $0$; and $\mathbb{E}[(s - \mu_c)^2] = \sigma_{s,c}^2$, $\mathbb{E}[l^2] = \sigma_{l,c}^2$ and $\mathbb{E}[(s - \mu_c)\,l] = \rho_c\,\sigma_{s,c}\,\sigma_{l,c}$. Otherwise no distribution is imposed.
+
+*Equilibrium.* Write $Y_c(s) = \int_{-\infty}^{\infty} e^{t(s, i(s)) + l} f_c(s, l)\,dl$, country $c$'s output per unit of $s$ of the industry $i(s)$.
+
+- Prices: $P(i) > 0$ for $i \in [0, 1]$, and $P$ is measurable.
+- Sorting: $i$ is measurable, $i(s) \in [0, 1]$ for every $s$, and $i(s)$ maximizes $p(j) + t(s, j)$ over $j \in [0, 1]$.
+- Output: for every $c$ and $s$, $l \mapsto e^{t(s, i(s)) + l} f_c(s, l)$ is integrable, and $Y_c$ is measurable and integrable.
+- Demand: for every $c$, $d_c(P, \cdot)$ is nonnegative on $[0, 1]$, measurable, and integrable on $[0, 1]$.
+- Values: $s \mapsto P(i(s))\,Y_c(s)$ is integrable, and $i \mapsto P(i)\,d_c(P, i)$ is integrable on $[0, 1]$.
+- International market clearing: $\sum_c \nu_c = \sum_c \delta_c$ as measures on $\mathbb{R}$, where country $c$'s supply $\nu_c$ is the image under $s \mapsto i(s)$ of the measure with density $\max(Y_c, 0)$ with respect to Lebesgue measure, and its demand $\delta_c$ is the measure on $[0, 1]$ with density $\max(d_c(P, \cdot), 0)$.
+- Balanced trade: for every $c$, $\int_{-\infty}^{\infty} P(i(s))\,Y_c(s)\,ds = \int_0^1 P(i)\,d_c(P, i)\,di$.
+
+All countries face the same producer prices $P$, and a worker's choice of industry depends only on $s$.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- On the task function: "We assume that $T$ is twice differentiable in its arguments and increasing in $H$ and $L$. This implies that $t$ is twice differentiable in $(s, i)$ with $t_s > 0$ ($t_s$ is the derivative of $t$ with respect to $s$)." (footnote 3).
+- On sorting: "A type $(s, l)$ worker chooses the industry that maximizes $w(s, l, i)$. Note that the optimal choice of industry, $i(s)$, depends on comparative advantage $s$, not on absolute advantage $l$." (Section II).
+- On endowments: "For many of the results of this paper we follow the time-honored tradition in the Roy literature of assuming that $s$ and $l$ are bivariate normal" (Section III).
 
 ## Sources
 
