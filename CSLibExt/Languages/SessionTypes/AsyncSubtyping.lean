@@ -14,14 +14,14 @@ public import CSLibExt.Languages.SessionTypes.Multiparty.RecursiveTypes
 
 Binary session types built from output selection, input branching and recursion, their
 unfolding, input contexts, and the asynchronous subtyping relation, following Definitions 2.1–2.4
-of Bravetti, Carbone and Zavattaro. Section 2.2 of their paper presents this relation as
-corresponding to the subtyping relation of Mostrous and Yoshida applied to these session types
-(not read; unverified), and takes input contexts from Chen, Dezani-Ciancaglini and Yoshida and
-from Mostrous and Yoshida (not read; unverified); the expanded version of the paper of Chen,
-Dezani-Ciancaglini and Yoshida defines input contexts as asynchronous contexts, with a payload
-type on each input branch (Definition 4.5 of Chen, Dezani-Ciancaglini, Scalas and Yoshida). A
-binary session type $T$ is an asynchronous subtype of $S$ when some subtyping relation contains
-the pair $(T, S)$; asynchronous subtyping is then itself the largest subtyping relation.
+of Bravetti, Carbone and Zavattaro. Section 2.2 of their paper describes this relation as
+Mostrous and Yoshida's subtyping, specialized to these session types (not read; unverified), and
+takes input contexts from Mostrous and Yoshida (not read; unverified) and from Chen,
+Dezani-Ciancaglini and Yoshida; the expanded version of the paper of Chen, Dezani-Ciancaglini
+and Yoshida defines input contexts as asynchronous contexts, with a payload type on each input
+branch (Definition 4.5 of Chen, Dezani-Ciancaglini, Scalas and Yoshida). A binary session type
+$T$ is an asynchronous subtype of $S$ when some subtyping relation contains the pair $(T, S)$;
+asynchronous subtyping is then itself the largest subtyping relation.
 
 ## Main definitions
 
@@ -402,10 +402,10 @@ No condition applies when $T'$ is a recursion variable.
 Source: introduced here, for the asynchronous subtyping of [M. Bravetti, M. Carbone and
 G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
 (Definition 2.4)][bravetti2017undecidability], which is defined there for session types whose
-selections and branchings have pairwise distinct labels, and which Section 2.2 there presents as
-corresponding to the subtyping relation of [D. Mostrous and N. Yoshida, *Session typing and
-asynchronous subtyping for the higher-order π-calculus*, Information and Computation 241 (2015),
-227–263 (not read; unverified)][mostrous2015session] applied to those session types. -/
+selections and branchings have pairwise distinct labels, and which Section 2.2 there describes as
+the subtyping of [D. Mostrous and N. Yoshida, *Session typing and asynchronous subtyping for the
+higher-order π-calculus*, Information and Computation 241 (2015), 227–263
+(not read; unverified)][mostrous2015session], specialized to those session types. -/
 def AsyncSubtype (T S : BinarySessionType L) : Prop :=
   ∃ R, IsAsyncSubtypingRelation R ∧ R T S
 
