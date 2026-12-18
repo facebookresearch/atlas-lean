@@ -22,3 +22,5 @@
 - [Variance of Fay and Wu's numerator and its estimate from segregating sites](fay-wu-h-variance.md)
 - [Neutrality tests do not identify the cause of a rejection](tests-do-not-identify-the-evolutionary-cause.md)
 - [Calibration of inferential claims in population genetics](calibration-of-inferential-claims.md)
+- [Inverse coalescence rate for two genomes from one deme](same-deme-island-iicr-formula.md)
+- [The same-deme inverse coalescence rate is not constant](same-deme-island-iicr-nonconstant.md)

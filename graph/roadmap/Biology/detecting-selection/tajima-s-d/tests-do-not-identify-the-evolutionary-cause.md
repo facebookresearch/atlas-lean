@@ -14,10 +14,13 @@ Neutrality statistics built from the site-frequency spectrum, such as Tajima's $
 
 ## Expansion
 
-1. The expectation of the numerator of Tajima's $D$ under a general size history, from the expected spectrum under variable size.
-2. A growth history and a bottleneck history with explicitly computed expectations of the numerator of opposite signs.
-3. A structured model with constant deme sizes and a computed nonzero expectation of the numerator for a sample from one deme.
-4. The inverse instantaneous coalescence rate of the island model, which varies in time although every deme has constant size.
+1. Derive the expectation of the numerator of Tajima's $D$ under a general population-size history from the expected site-frequency spectrum under variable size.
+2. Give a growth history and a bottleneck history for which explicit calculations yield numerator expectations of opposite signs.
+3. Give a structured model with constant deme sizes and compute a nonzero numerator expectation for a sample drawn from one deme.
+
+## Proof depends on
+
+- [The same-deme inverse coalescence rate is not constant](same-deme-island-iicr-nonconstant.md)
 
 ## Sources
 
