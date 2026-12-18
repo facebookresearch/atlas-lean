@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-The source derives these identities in Section 2 relying on two facts it does not prove: that the equilibrium potential with parameter $\lambda$ is the Laplace transform $E_x[e^{\lambda \tau_A} 1_{\tau_A < \tau_D}]$ on $(A \cup D)^c$, and that the Dirichlet Green function inverts the generator on regular domains. A sound expansion links pages for both.
+The source derives these identities in Section 2 from its identity (2.20), that the equilibrium potential with parameter $\lambda$ equals $E_x[e^{\lambda \tau_A} 1_{\tau_A < \tau_D}]$ on $(A \cup D)^c$ whenever the right side exists, which it states without proof as one of the standard results of potential theory for which it refers to the textbooks of Blumenthal and Getoor, Doob and Sznitman, and from its definition (2.3) of the Dirichlet Green function as the kernel of the inverse of $L_\varepsilon - \lambda$, whose existence it presupposes. A sound expansion links pages for (2.20) and for that Green function.
 
 ## Sources
 
