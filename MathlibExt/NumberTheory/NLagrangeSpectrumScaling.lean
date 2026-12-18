@@ -595,8 +595,8 @@ number $\zeta$ with $\lambda_n(\zeta) = n\,\lambda_1(\xi)$, in the extended real
 
 Source: [B. Dong, S. Dupont, E. M. O'Dorney and W. T. Waitkus, *Raney Transducers and the Lowest
 Point of the n-Lagrange Spectrum* (Proposition 13 and its proof, p. 9)][dong2025raney], stated
-there, as $n L_1 \subseteq L_n$, when $\lambda_1(\xi)$ is finite; the case
-$\lambda_1(\xi) = \infty$ is derived here. -/
+there as the inclusion of $n$ times the classical Lagrange spectrum in the $n$-Lagrange spectrum,
+when $\lambda_1(\xi)$ is finite; the case $\lambda_1(\xi) = \infty$ is derived here. -/
 public theorem exists_nLagrangeApproximability_eq_mul {ξ : ℝ} (hξ : Irrational ξ) {n : ℕ}
     (hn : 1 ≤ n) :
     ∃ ζ : ℝ, Irrational ζ ∧ nLagrangeApproximability n ζ = n * nLagrangeApproximability 1 ξ := by
@@ -638,8 +638,8 @@ reals.
 
 Source: [B. Dong, S. Dupont, E. M. O'Dorney and W. T. Waitkus, *Raney Transducers and the Lowest
 Point of the n-Lagrange Spectrum* (Proposition 13 and its proof, p. 9)][dong2025raney], stated
-there, as $n M_1 \subseteq M_n$, when $\mu_1(\xi, \xi')$ is finite; the case
-$\mu_1(\xi, \xi') = \infty$ is derived here. -/
+there as the inclusion of $n$ times the classical Markoff spectrum in the $n$-Markoff spectrum,
+when $\mu_1(\xi, \xi')$ is finite; the case $\mu_1(\xi, \xi') = \infty$ is derived here. -/
 public theorem exists_nMarkoffApproximability_eq_mul {ξ ξ' : ℝ} (hξ : Irrational ξ)
     (hξ' : Irrational ξ') (hne : ξ ≠ ξ') {n : ℕ} (hn : 1 ≤ n) :
     ∃ ζ ζ' : ℝ, Irrational ζ ∧ Irrational ζ' ∧ ζ ≠ ζ' ∧
