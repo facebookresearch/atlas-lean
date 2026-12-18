@@ -8,12 +8,39 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+/-!
+# Recursive equilibrium in stochastic overlapping-generations economies
+
+In Citanna and Siconolfi's stochastic overlapping-generations economy, finitely many individuals
+are born in each period and live for finitely many periods, an exogenous shock follows a Markov
+chain, and each period has spot markets for finitely many goods and markets for as many one-period
+securities as there are shocks. A recursive equilibrium describes the economy by a state, the
+current shock and the distribution of financial wealth across individuals and ages, a fixed
+transition that gives the next state for each next shock, and the prices, consumptions, portfolios
+and marginal utilities at each state, such that the first-order conditions of every individual,
+the budget constraints and market clearing hold at every state.
+`IsRecursiveEquilibrium` gives these conditions, with their specification, for given economy
+data and candidate equilibrium data.
+
+## Main definitions
+
+* `StochasticOLGEconomy`, `RecursiveEquilibriumData` and `RecursiveEquilibriumConditions`: the
+  economy, the state space, transition and endogenous variables of a candidate equilibrium, and the
+  conditions of a recursive equilibrium.
+* `IsRecursiveEquilibrium E D`: the recursive-equilibrium property of the data `D` for the economy
+  `E`, with its specification.
+
+## References
+
+* [A. Citanna and P. Siconolfi, *Recursive equilibrium in stochastic overlapping-generations
+  economies* (§2; §3, the definition on p. 316)][citanna2010recursive]
+-/
 
 @[expose] public section
 
@@ -22,6 +49,9 @@ open scoped BigOperators
 
 namespace WantedExt.Economics.StochasticOLGRecursiveEquilibriumWanted
 
+-- The data of a stochastic overlapping-generations economy. It has no docstring, and so no page of
+-- its own: the docstring of `IsRecursiveEquilibrium` states it.
+@[nolint docBlame]
 structure StochasticOLGEconomy where
   S : ℕ
   H : ℕ
@@ -55,6 +85,15 @@ structure StochasticOLGEconomy where
   payoff : Matrix (Fin S) (Fin S) ℝ
   payoff_fullrank : IsUnit payoff.det
 
+-- The data fields of `StochasticOLGEconomy` have no docstrings either, for the same reason.
+attribute [nolint docBlame] StochasticOLGEconomy.S StochasticOLGEconomy.H StochasticOLGEconomy.G
+  StochasticOLGEconomy.C StochasticOLGEconomy.transProb StochasticOLGEconomy.initShock
+  StochasticOLGEconomy.disc StochasticOLGEconomy.util StochasticOLGEconomy.endow
+  StochasticOLGEconomy.payoff
+
+-- The state space, transition and endogenous variables of a candidate recursive equilibrium, for
+-- the same reason without a docstring.
+@[nolint docBlame]
 structure RecursiveEquilibriumData (E : StochasticOLGEconomy) where
   Z : Type
   shock : Z → Fin E.S
@@ -68,6 +107,14 @@ structure RecursiveEquilibriumData (E : StochasticOLGEconomy) where
   init : Z
   initWealth : Fin E.H → Fin (E.G + 1) → ℝ
 
+-- The fields of `RecursiveEquilibriumData` have no docstrings either, for the same reason.
+attribute [nolint docBlame] RecursiveEquilibriumData.Z RecursiveEquilibriumData.shock
+  RecursiveEquilibriumData.wealth RecursiveEquilibriumData.cons RecursiveEquilibriumData.port
+  RecursiveEquilibriumData.marg RecursiveEquilibriumData.spot RecursiveEquilibriumData.sec
+  RecursiveEquilibriumData.trans RecursiveEquilibriumData.init RecursiveEquilibriumData.initWealth
+
+-- The conditions of a recursive equilibrium, for the same reason without a docstring.
+@[nolint docBlame]
 structure RecursiveEquilibriumConditions (E : StochasticOLGEconomy)
     (D : RecursiveEquilibriumData E) : Prop where
   spot_pos : ∀ (z : D.Z) (i : Fin E.C), 0 < D.spot z i
@@ -156,8 +203,9 @@ formalizes the transition matrix.
 Source: A. Citanna and P. Siconolfi, "Recursive equilibrium in stochastic
 overlapping-generations economies", Econometrica 78(1):309–347, 2010,
 https://doi.org/10.3982/ECTA7219, Sections 2–3, Definition p. 316. -/
-def_wanted IsRecursiveEquilibrium (E : StochasticOLGEconomy)
+def IsRecursiveEquilibrium (E : StochasticOLGEconomy)
     (D : RecursiveEquilibriumData E) :
-    {P : Prop // P ↔ RecursiveEquilibriumConditions E D}
+    {P : Prop // P ↔ RecursiveEquilibriumConditions E D} :=
+  ⟨RecursiveEquilibriumConditions E D, Iff.rfl⟩
 
 end WantedExt.Economics.StochasticOLGRecursiveEquilibriumWanted
