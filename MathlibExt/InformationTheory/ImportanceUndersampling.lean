@@ -22,11 +22,13 @@ $n\le e^{L-t}$ and $0<\delta<1$, the probability that the empirical average of $
 $1-\delta$ is at most $e^{-t/2}+q\{\log r\le L-t/2\}/(1-\delta)$. The probability on the
 left uses the proposal product law; the truncated mass on the right uses the target law.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part III, Exercise III.28(b), p. 337. The exercise asks for an undersampling
-probability bound with nonnegative slack and prints a proposal-tail probability. The
-finite-alphabet estimate with a target-law truncated mass and real slack is proved here, rather
-than attributed to that display.
+Sources: S. Chatterjee and P. Diaconis, "The sample size required in importance sampling",
+arXiv:1511.01437v3, Theorem 1.1 (second inequality), p. 3 (not read; unverified), for the
+statement; the finite alphabet with positive laws, the condition $n\le e^{L-t}$ in place of
+equality and real $t$ are derived here. Y. Polyanskiy and Y. Wu, *Information Theory: From
+Coding to Learning*, author edition of August 16, 2024, Part III, Exercise III.28(b), p. 337,
+which asks for the bound for $t\ge0$ with a proposal-law tail probability in place of the
+target-law mass.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem importance_undersampling {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp : ∀ x, 0 < p x) (hq : ∀ x, 0 < q x) (pn : ∑ x, p x = 1) (qn : ∑ x, q x = 1)
