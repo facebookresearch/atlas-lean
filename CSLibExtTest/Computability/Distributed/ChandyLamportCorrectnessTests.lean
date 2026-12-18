@@ -28,6 +28,9 @@ events of the computation of the example.
   `M'` in transit from `q` to `p`, is none of `S₀, S₁, S₂, S₃`.
 * The run satisfies the hypotheses of `snapshot_correct` with `ι = 0` and `φ = 3`, the numbers of
   events before the algorithm is initiated and before it terminates.
+* With a delayed marker, `p` records `A` at once but sends its marker only after `q` has sent
+  `M'`, and cannot send `M` before its marker; that run records the same global state and also
+  satisfies the hypotheses of `snapshot_correct`.
 -/
 
 @[expose] public section
@@ -140,5 +143,65 @@ example := snapshot_correct sys steps_execution terminated (ι := 0) (φ := 3) (
   (fun σ₁ s σ₂ h _ => ⟨Nat.zero_le _, by
     have := ((List.prefix_append σ₁ (s :: σ₂)).filterMap SnapshotStep.event?).length_le
     rwa [← h, events_steps] at this⟩)
+
+/-! A delayed marker: `p` records `A` at once but sends its marker only after `q` has sent `M'`,
+and `p` cannot send `M` before its marker. -/
+
+/-- After recording, `p` cannot send `M` before its marker. -/
+example (X : SnapshotState Bool Bool ℕ ℕ) : ¬ sys.snapshotLTS.Tr A₁ (.event e₀) X :=
+  fun ⟨_, _, _, hsend, _⟩ => absurd (hsend false 0 rfl rfl) (by decide)
+
+/-- `q` sends `M'`, after `p` records. -/
+def B₂ : SnapshotState Bool Bool ℕ ℕ := A₁.applyEvent e₁
+
+/-- `p` sends its marker. -/
+def B₃ : SnapshotState Bool Bool ℕ ℕ := B₂.addMarker false
+
+/-- `p` sends `M`, behind its marker. -/
+def B₄ : SnapshotState Bool Bool ℕ ℕ := B₃.applyEvent e₀
+
+/-- `q` receives the marker from `p` and records `D`. -/
+def B₅ : SnapshotState Bool Bool ℕ ℕ := (B₄.recordAt true).removeMarker false
+
+/-- `q` sends its marker. -/
+def B₆ : SnapshotState Bool Bool ℕ ℕ := B₅.addMarker true
+
+/-- `p` receives `M'` and records it for the channel from `q`. -/
+def B₇ : SnapshotState Bool Bool ℕ ℕ := B₆.applyEvent e₂
+
+/-- `p` receives the marker from `q`. -/
+def B₈ : SnapshotState Bool Bool ℕ ℕ := B₇.removeMarker true
+
+/-- The steps of the run with a delayed marker. -/
+def delayedSteps : List (SnapshotStep Bool Bool ℕ ℕ) :=
+  [.record false, .event e₁, .sendMarker false, .event e₀, .receiveMarker false,
+    .sendMarker true, .event e₂, .receiveMarker true]
+
+theorem delayedSteps_execution : sys.snapshotLTS.Execution sys.snapshotInitial delayedSteps B₈
+    [sys.snapshotInitial, A₁, B₂, B₃, B₄, B₅, B₆, B₇, B₈] :=
+  .stepL ⟨rfl, rfl⟩ <|
+  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by cases h), (fun _ _ _ hr => absurd hr (by decide)),
+    rfl⟩ <|
+  .stepL ⟨rfl, rfl, rfl⟩ <|
+  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by cases h), (fun _ _ h _ => by cases h; rfl),
+    rfl⟩ <|
+  .stepL ⟨rfl, rfl⟩ <|
+  .stepL ⟨rfl, rfl, rfl⟩ <|
+  .stepL ⟨by simp [sys], rfl, (fun _ _ h => by cases h; rfl), (fun _ _ h => by cases h), rfl⟩ <|
+  .stepL ⟨rfl, rfl⟩ <|
+  .refl B₈
+
+/-- The run with a delayed marker records the same global state as the run of Section 4. -/
+theorem delayed_recordedState : B₈.Terminated ∧ B₈.recordedState = A₈.recordedState :=
+  ⟨⟨fun p => by cases p <;> rfl, fun c => by cases c <;> rfl⟩,
+    GlobalState.ext (funext fun p => by cases p <;> rfl) (funext fun c => by cases c <;> rfl)⟩
+
+/-- The run with a delayed marker satisfies the hypotheses of `snapshot_correct`, with `ι = 0`
+and `φ = 3`. -/
+example := snapshot_correct sys delayedSteps_execution delayed_recordedState.1 (ι := 0) (φ := 3)
+  (by decide) (by rfl)
+  (fun σ₁ s σ₂ h _ => ⟨Nat.zero_le _, by
+    have := ((List.prefix_append σ₁ (s :: σ₂)).filterMap SnapshotStep.event?).length_le
+    rwa [← h] at this⟩)
 
 end Cslib.Distributed.ChandyLamport.CorrectnessTests
