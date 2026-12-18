@@ -22,9 +22,15 @@ at zero and positive rational areas `aᵢ`. In the fixed orientation the real cr
 area `A` equals `aᵢ` on `[hᵢ, hᵢ₊₁)` and takes the last band's value at `hₙ`. Its values
 outside `[0, hₙ]` do not matter.
 
-For every rational target volume `q`, take all real waterlines `t` in `[0, hₙ]` for which
-the integral of `A` from zero to `t` equals `q`. This set is the singleton containing the
-rational draft cast to a real if the table lookup succeeds, and is empty if it returns `none`.
+Let `Cₖ` be the sum of `aⱼ * (hⱼ₊₁ - hⱼ)` over `j < k`. For a rational target volume `q`,
+`horizontalBandDraft h a q` returns `none` outside `[0, Cₙ]`. Within this range it finds the
+first band `i` whose upper volume `Cᵢ₊₁` is at least `q` and interpolates height linearly
+in volume, returning `some (hᵢ + (q - Cᵢ) / aᵢ)`. A shared boundary uses the band below it;
+the two extremes `0` and `Cₙ` give `some 0` and `some hₙ`, respectively.
+
+For every `q : ℚ`, the set of all real waterlines `t` in `[0, hₙ]` for which the integral
+of `A` from zero to `t` equals `q` is `{d}` if the result is `some d`, with `d` viewed as
+a real number, and is empty if the result is `none`.
 
 Source: [G. Strang and E. Herman, *Calculus Volume 2* (§2.2, slicing formula)][strangCalculus2]
 for the volume integral; [G. Strang and E. Herman, *Calculus Volume 1* (§5.2, definition and
