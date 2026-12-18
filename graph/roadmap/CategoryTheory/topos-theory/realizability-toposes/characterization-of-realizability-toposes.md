@@ -20,15 +20,18 @@ Combining the characterization of partitioned assemblies with the description of
 
 ## Proof depends on
 
+
 - [Categories of partitioned assemblies are the w.l.c.c. well-pointed local categories with a discrete generic object](characterization-of-partitioned-assemblies.md)
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
+- [Exact completion of a finite-limit category](finite-limit-exact-completion.md)
+- [Strictification of partial combinatory algebras](strictification-of-pcas.md)
 
 ## Expansion
 
-- Missing subresult: RT(A) ≃ PAsm(A)_ex, the exact completion of partitioned assemblies (Frey Theorem 4.2, stated without proof; Robinson–Rosolini 1990, 2.2 and 4.2, for K1; Hofstra–van Oosten 2003, §2.3, in general). The source notes that this uses the axiom of choice.
-- Missing subresult: characterization of exact completions (Frey Theorem 4.1, attributed to Robinson–Rosolini 1990, Proposition 4.1).
-- Missing subresult: Carboni–Rosolini 2000, an exact completion is locally cartesian closed iff its category of projectives is w.l.c.c.
-- Comparison with the [standard realizability topos](standard-realizability-topos.md), to be stated as its own result. For a PCA in the classical sense, Longley defines $\mathbf{RT}(A)$ as the exact completion of the regular category $\mathbf{Ass}(A)$ and states that it is equivalent to the tripos-theoretic construction of Hyland, Johnstone and Pitts and to the description of Robinson and Rosolini; with the axiom of choice its projectives are the partitioned assemblies, matching Frey's equivalence $\mathbf{RT}(A) \simeq \mathbf{PAsm}(A)_{\mathrm{ex}}$ (an ex/lex completion, where Longley's is an ex/reg completion). For a PCA in Frey's sense, the comparison passes through the Faber–van Oosten theorem that it is isomorphic, in the category of PCAs and applicative morphisms, to a classical PCA; the resulting identification is an equivalence of categories, not an equality.
+- Establish $\mathbf{RT}(A)\simeq\mathbf{PAsm}(A)_{\mathrm{ex}}$, with the use of the axiom of choice made explicit. Frey states this as Theorem 4.2 without proof; the cited results are Robinson–Rosolini (1990), 2.2 and 4.2, for Kleene's first PCA $K_1$, and Hofstra–van Oosten (2003), §2.3, for the general case.
+- Establish existence of [ex/lex completions](finite-limit-exact-completion.md) for finite-limit categories (Carboni–Celia Magno, 1982, cited at the opening of Frey's Section 4). Establish their characterization: the unit is fully faithful with essential image the projectives, and an exact category is an ex/lex completion precisely when it has enough projectives and they are closed under finite limits. Frey recalls both parts of the characterization in Theorem 4.1 and cites Robinson–Rosolini (1990), Proposition 4.1.
+- Establish the Carboni–Rosolini (2000) criterion: an exact completion is locally cartesian closed exactly when its full subcategory of projectives is weakly locally cartesian closed.
+- State and prove the comparison with the [standard realizability topos](standard-realizability-topos.md) as a separate result. For a classical PCA $A$, compare Longley's ex/reg completion of the regular category $\mathbf{Ass}(A)$ with the Hyland–Johnstone–Pitts tripos construction and the Robinson–Rosolini description. With choice, identify the projectives with the partitioned assemblies and relate this presentation to Frey's ex/lex completion of $\mathbf{PAsm}(A)$. For a PCA in Frey's sense, [strictification](strictification-of-pcas.md) gives an isomorphism to a classical PCA in the category of PCAs and applicative morphisms; justify transport of the topos construction along that isomorphism. The conclusion is an equivalence of categories, not an equality.
 
 ## Sources
 
