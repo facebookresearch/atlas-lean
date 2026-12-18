@@ -17,7 +17,7 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Quasi-power approximation at a moving simple pole](quasi-power-approximation-at-a-moving-simple-pole.md)
 - [Normal convergence from a moving simple pole](normal-limit-at-a-moving-simple-pole.md)
 - [Component-count limits for supercritical compositions](supercritical-component-normal-limit.md)
-- [Normal convergence for a marked positive rational system](positive-rational-system-normal-limit.md)
+- [Gaussian limit law for a marked positive rational system](positive-linear-system-gaussian-limit.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 - [Uniform coefficient estimate under a variable singular exponent](variable-exponent-uniform-coefficients.md)
 - [Gaussian limit law under a variable singular exponent](variable-exponent-gaussian-limit.md)
