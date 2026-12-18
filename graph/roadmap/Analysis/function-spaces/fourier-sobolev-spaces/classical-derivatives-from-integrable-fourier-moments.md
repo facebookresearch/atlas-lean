@@ -26,10 +26,9 @@ $$
 
 - [Riemann–Lebesgue lemma on $\mathbb R^n$](riemann-lebesgue-on-euclidean-space.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [L¹ ∩ L² agreement for the Fourier transform in arbitrary dimension](l1-cap-l2-agreement-in-arbitrary-dimension.md)
+- [Almost-everywhere inversion when a function and its transform are integrable](almost-everywhere-inversion-for-integrable-pairs.md)
 
-## Expansion
-
-Attach the Euclidean $L^1\cap L^2$ agreement in arbitrary dimension and almost-everywhere inversion when $u,\widehat u\in L^1$ (Teschl, Lemma 7.6, p. 190, and the paragraph after Lemma 7.7, p. 191).
 
 ## Sources
 
