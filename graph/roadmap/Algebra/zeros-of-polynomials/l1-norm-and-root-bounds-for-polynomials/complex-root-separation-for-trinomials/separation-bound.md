@@ -23,7 +23,8 @@ The polynomial need not be squarefree. Two occurrences of the same root do not c
 ## Depends on
 
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md), for the size bound on the integer data and its inverse function $\exp$ in the distance bound.
-- Evaluation of an integer polynomial over $\mathbb C$ and the usual complex modulus, for the root equation and the Euclidean distance in Theorem 18.
+- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb Z$, evaluated at complex numbers, for the trinomial and the root equation.
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md), for the distance $|z_1-z_2|$.
 
 ## Proof depends on
 
