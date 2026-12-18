@@ -2,4 +2,6 @@
 
 - [Essential isolated singularity](is-essential-isolated-singularity-at.md)
 - [Great Picard theorem](great-picard.md)
+- [The unique omitted value of the exponential of a reciprocal](the-unique-omitted-value-of-the-exponential-of-a-reciprocal.md)
 - [Little Picard theorem](little-picard.md)
+- [Omitting a nondegenerate segment rules out an essential singularity](omitting-a-nondegenerate-segment-rules-out-an-essential-singularity.md)

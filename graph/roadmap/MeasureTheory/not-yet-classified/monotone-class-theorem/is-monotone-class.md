@@ -8,4 +8,4 @@ $\bigcap_k E_k$ is in $\mathcal{M}$.
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- defined here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
