@@ -13,7 +13,15 @@ Changing adjacency uniformly between a few vertex parts can undo dense connectio
 - [Flip-breakability at every radius](flip-breakability.md)
 - [Passing to induced subgraphs](hereditary-closure.md)
 - [Recovering adjacency from a colored flip](recovering-adjacency.md)
-- [Monadic dependence implies flip-breakability](dependence-implies-breakability.md)
+- [Flipped crossings and comparability grids](flipped-crossings-and-comparability-grids.md)
+- [Insulator grids in graphs](grids-for-graph-insulation.md)
+- [Prepatterns and prepattern-free graph classes](prepatterns-on-insulators.md)
+- [The insulation property](insulation-property.md)
+- [Extracting induced obstructions from prepatterns](induced-obstructions-from-prepatterns.md)
+- [Transducing finite graphs from induced obstructions](transductions-from-induced-obstructions.md)
+- [Insulation in prepattern-free graph classes](insulation-without-prepatterns.md)
+- [Flip-breakability by separating insulated column blocks](separating-blocks-of-insulated-columns.md)
+- [Uniform separation in monadically dependent graph classes](uniform-separation-in-dependent-classes.md)
 - [Flip-breakability implies monadic dependence](breakability-implies-dependence.md)
 
 ## Sources
