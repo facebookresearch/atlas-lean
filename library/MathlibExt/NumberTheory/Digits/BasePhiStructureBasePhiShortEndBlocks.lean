@@ -542,11 +542,7 @@ private theorem window_unique {a b c a' b' c' : ℤ} (h : a + b + c = a' + b' + 
     | (exfalso; have := h5' (by linarith); linarith)
     | (exfalso; have := h5 (by linarith); linarith)
 
-/- The floor `⌊nφ⌋` of a multiple of the golden ratio, with strict inequality for `n ≥ 1`. -/
-private theorem floor_mul_spec (n : ℕ) :
-    (⌊(n : ℝ) * φ⌋ : ℝ) ≤ n * φ ∧ (n : ℝ) * φ < ⌊(n : ℝ) * φ⌋ + 1 :=
-  ⟨Int.floor_le _, Int.lt_floor_add_one _⟩
-
+/- The floor `⌊nφ⌋` of a multiple of the golden ratio is strictly below `nφ` for `n ≥ 1`. -/
 private theorem floor_mul_lt {n : ℕ} (hn : 1 ≤ n) : (⌊(n : ℝ) * φ⌋ : ℝ) < n * φ := by
   refine (Int.floor_le _).lt_of_ne fun h => ?_
   have hirr := Real.goldenRatio_irrational.intCast_mul (m := (n : ℤ)) (by omega)
@@ -591,7 +587,8 @@ private theorem conv_one_bwd (n : ℕ) :
     a + b + c = generalizedBeatty 1 2 1 n ∧ 1 < a * φ - b ∧ a * φ - b < φ + 1 ∧
       0 ≤ c * φ - b ∧ c * φ - b < 1 := by
   intro a b c
-  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h1 := Int.floor_le ((n : ℝ) * φ)
+  have h2 := Int.lt_floor_add_one ((n : ℝ) * φ)
   have hφ := goldenRatio_bounds
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
@@ -617,7 +614,8 @@ private theorem conv_ten_bwd {n : ℕ} (hn : 1 ≤ n) :
     a + b + c = generalizedBeatty 1 2 (-1) n ∧ -φ < a * φ - b ∧ a * φ - b < 1 - φ ∧
       0 ≤ c * φ - b ∧ c * φ - b < 1 := by
   intro a b c
-  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h1 := Int.floor_le ((n : ℝ) * φ)
+  have h2 := Int.lt_floor_add_one ((n : ℝ) * φ)
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
@@ -648,7 +646,8 @@ private theorem conv_zzz_bwd (n : ℕ) :
     a + b + c = generalizedBeatty 1 2 0 n ∧ 1 - φ < a * φ - b ∧ a * φ - b < 1 ∧
       0 ≤ c * φ - b ∧ c * φ - b < 1 := by
   intro a b c
-  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h1 := Int.floor_le ((n : ℝ) * φ)
+  have h2 := Int.lt_floor_add_one ((n : ℝ) * φ)
   have hφ := goldenRatio_bounds
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
@@ -688,7 +687,8 @@ private theorem conv_zzo_bwd {n : ℕ} (hn : 1 ≤ n) :
     a + b + c = generalizedBeatty 3 1 1 n ∧ 1 - φ < a * φ - b ∧ a * φ - b < 1 ∧
       1 ≤ c * φ - b ∧ c * φ - b < φ ∧ a * φ - b < 0 := by
   intro a b c
-  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h1 := Int.floor_le ((n : ℝ) * φ)
+  have h2 := Int.lt_floor_add_one ((n : ℝ) * φ)
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
   have h3 := Real.goldenRatio_sq
@@ -718,11 +718,6 @@ private theorem window_of_triple {N : ℕ} {a' b' c' : ℤ} (hsum : (N : ℤ) = 
   obtain ⟨rfl, rfl, rfl⟩ := window_unique (hs.symm.trans hsum) k1 k2 k3 k4 hj h1 h2 h3 h4 h5
   exact ⟨S, hS, d0, d0', d1, d1', d2, d2', dm, dm'⟩
 
-/- A digit `1` at position `0` forces a digit `0` at position `-1`. -/
-private theorem not_neg_one_mem {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S)
-    (h0 : (0 : ℤ) ∈ S) : (-1 : ℤ) ∉ S :=
-  fun hm => hS.1 (-1) hm (by simpa using h0)
-
 /-- **Short end blocks, for every natural number.** Let $\varphi$ be the golden ratio. For
 integers $p, q, r$ let $V(p, q, r)$ be the set of the integers $p \lfloor n\varphi \rfloor + qn + r$
 with $n \ge 1$, and $V_0(p, q, r)$ the same set with $n \ge 0$. Then for every natural number $N$,
@@ -746,7 +741,7 @@ public theorem basePhi_short_end_blocks_iff (N : ℕ) :
     obtain ⟨a, b, c, -, hb, hsum, -, ht2, hs1, -, d0, -, -, -, -, -, -, dm'⟩ := window hS
     have h0 : (0 : ℤ) ∈ S := by simpa [HasDigitBlock] using hblk
     rw [hsum]
-    exact conv_one_fwd hb (d0 h0) ht2 hs1 (dm' (not_neg_one_mem hS h0))
+    exact conv_one_fwd hb (d0 h0) ht2 hs1 (dm' fun hm => hS.1 (-1) hm (by simpa using h0))
   · rintro ⟨n, hn⟩
     obtain ⟨e, t1, t2, s1, s2⟩ := conv_one_bwd n
     obtain ⟨S, hS, d0, d0', -⟩ := window_of_triple (N := N) (by rw [← hn, ← e])
@@ -870,7 +865,8 @@ against `2 - φ = φ⁻²`. -/
 private theorem conv_zero_bwd {n : ℕ} (hn : 1 ≤ n) :
     ∃ a b c : ℤ, a + b + c = generalizedBeatty (-1) 3 0 n ∧ -φ < a * φ - b ∧
       a * φ - b < 1 ∧ 0 ≤ c * φ - b ∧ c * φ - b < φ := by
-  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h1 := Int.floor_le ((n : ℝ) * φ)
+  have h2 := Int.lt_floor_add_one ((n : ℝ) * φ)
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
   have h3 := Real.goldenRatio_sq
@@ -916,7 +912,8 @@ private theorem conv_zzzz_bwd (n : ℕ) :
     a + b + c = generalizedBeatty 4 3 0 n ∧ 1 - φ < a * φ - b ∧ a * φ - b < 2 - φ ∧
       0 ≤ c * φ - b ∧ c * φ - b < 1 := by
   intro a b c
-  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h1 := Int.floor_le ((n : ℝ) * φ)
+  have h2 := Int.lt_floor_add_one ((n : ℝ) * φ)
   have hφ := goldenRatio_bounds
   have h3 := Real.goldenRatio_sq
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
@@ -951,17 +948,13 @@ private theorem conv_ozz_bwd {n : ℕ} (hn : 1 ≤ n) :
     a + b + c = generalizedBeatty 3 1 (-1) n ∧ 2 - φ < a * φ - b ∧ a * φ - b < 1 ∧
       0 ≤ c * φ - b ∧ c * φ - b < 1 := by
   intro a b c
-  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h1 := Int.floor_le ((n : ℝ) * φ)
+  have h2 := Int.lt_floor_add_one ((n : ℝ) * φ)
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
   have h3 := Real.goldenRatio_sq
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
-
-/- Two base phi expansions of the same number are equal. -/
-private theorem expansion_unique {N : ℕ} {S S' : Finset ℤ} (hS : IsBasePhiExpansion N S)
-    (hS' : IsBasePhiExpansion N S') : S = S' :=
-  BasePhiRepresentations.bergman_eq_of_value_eq hS.1 hS'.1 (hS.2.trans hS'.2.symm)
 
 /- A term of `V₀(1, 2, 0)` or of `V₀(4, 3, 0)` has an expansion with digit `0` at position `-1`,
 and a term of `V(3, 1, 1)` one with digit `1` there; so no number is a term of both. -/
@@ -999,7 +992,7 @@ private theorem disjoint_beattySet_three_one_one {x : ℤ}
     omega
   obtain ⟨S, hS, hm⟩ := neg_one_not_mem_of_mem (Int.toNat_of_nonneg hx).symm h0
   obtain ⟨S', hS', hm'⟩ := neg_one_mem_of_mem (Int.toNat_of_nonneg hx).symm h1
-  exact hm (expansion_unique hS hS' ▸ hm')
+  exact hm (BasePhiRepresentations.bergman_eq_of_value_eq hS.1 hS'.1 (hS.2.trans hS'.2.symm) ▸ hm')
 
 /-- **End blocks of length at most three ending in $0$.** Let $\varphi$ be the golden ratio.
 For integers $p, q, r$ let $V(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 1\}$ and
