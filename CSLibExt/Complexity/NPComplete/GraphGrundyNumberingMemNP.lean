@@ -10,6 +10,7 @@ module
 public import CSLibExt.Complexity.NPComplete.GraphGrundyNumberingDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -257,13 +258,6 @@ private theorem check_sound {i : GraphGrundyNumberingInstance} {R : Certificate}
 private def certificateOf (A : List (ℕ × ℕ)) (g : ℕ → ℕ) : Certificate :=
   A.map fun e => (e.1, e.2, g e.1, g e.2)
 
-/-- A function on `Fin n`, extended by `0`. -/
-private def extend {n : ℕ} (f : Fin n → ℕ) (x : ℕ) : ℕ :=
-  if h : x < n then f ⟨x, h⟩ else 0
-
-private theorem extend_fin {n : ℕ} (f : Fin n → ℕ) (v : Fin n) : extend f v = f v := by
-  simp [extend]
-
 /-- Every value below that of a vertex `u` is the value of an out-neighbour of `u`. -/
 private theorem lt_image {n : ℕ} {G : Digraph (Fin n)} {f : Fin n → ℕ} {u : Fin n}
     (h : IsLeast (f '' {w | G.Adj u w})ᶜ (f u)) {k : ℕ} (hk : k < f u) :
@@ -272,26 +266,25 @@ private theorem lt_image {n : ℕ} {G : Digraph (Fin n)} {f : Fin n → ℕ} {u 
   have := h.2 (show k ∈ (f '' {w | G.Adj u w})ᶜ from fun ⟨w, hw, he⟩ => hne ⟨w, hw, he⟩)
   omega
 
-/-- **Completeness.** A well-formed instance with a Grundy numbering passes the certificate of
-that numbering. -/
+/-- **Completeness.** A well-formed instance with a Grundy numbering `f` passes the certificate
+of `f`, given by any `g` that agrees with `f` on the vertices. -/
 private theorem check_complete {i : GraphGrundyNumberingInstance} (hw : WellFormed i)
-    {f : Fin i.1 → ℕ} (hf : ∀ v, IsLeast (f '' {u | (Graph i).Adj v u})ᶜ (f v)) :
-    check i (certificateOf i.2 (extend f)) = true := by
+    {f : Fin i.1 → ℕ} (hf : ∀ v, IsLeast (f '' {u | (Graph i).Adj v u})ᶜ (f v)) {g : ℕ → ℕ}
+    (hg : ∀ v : Fin i.1, g v = f v) : check i (certificateOf i.2 g) = true := by
   obtain ⟨n, A⟩ := i
   obtain ⟨hnd, harc⟩ := hw
-  dsimp only at hf hnd harc ⊢
-  have hmem : ∀ e ∈ A, (e.1, e.2, extend f e.1, extend f e.2) ∈ certificateOf A (extend f) :=
-    fun e he => List.mem_map_of_mem (f := fun e => (e.1, e.2, extend f e.1, extend f e.2)) he
+  dsimp only at hf hnd harc hg ⊢
+  have hmem : ∀ e ∈ A, (e.1, e.2, g e.1, g e.2) ∈ certificateOf A g :=
+    fun e he => List.mem_map_of_mem (f := fun e => (e.1, e.2, g e.1, g e.2)) he
   -- the out-neighbours of a vertex give every value below its own
-  have hlow : ∀ e ∈ A, ∀ k < extend f e.1,
-      ∃ s ∈ certificateOf A (extend f), s.1 = e.1 ∧ s.2.2.2 = k := by
+  have hlow : ∀ e ∈ A, ∀ k < g e.1, ∃ s ∈ certificateOf A g, s.1 = e.1 ∧ s.2.2.2 = k := by
     intro e he k hk
     have h1 := (harc e he).1
-    rw [show extend f e.1 = f ⟨e.1, h1⟩ by simp [extend, h1]] at hk
+    have hu : g e.1 = f ⟨e.1, h1⟩ := hg ⟨e.1, h1⟩
+    rw [hu] at hk
     obtain ⟨w, hw, rfl⟩ := lt_image (hf ⟨e.1, h1⟩) hk
-    exact ⟨_, hmem (e.1, w) hw, rfl, extend_fin f w⟩
-  have hpred : ∀ e ∈ A, ∀ t ≤ extend f e.1,
-      hasPred (certificateOf A (extend f)) e.1 t = true := by
+    exact ⟨_, hmem (e.1, w) hw, rfl, hg w⟩
+  have hpred : ∀ e ∈ A, ∀ t ≤ g e.1, hasPred (certificateOf A g) e.1 t = true := by
     intro e he t hle
     rw [hasPred_iff]
     rcases Nat.eq_zero_or_pos t with h0 | hpos
@@ -304,10 +297,9 @@ private theorem check_complete {i : GraphGrundyNumberingInstance} (hw : WellForm
     simp [arcOk, h1, h2, h3]
   · simp [certificateOf]
   · intro p hp
-    have hz : A.zip (certificateOf A (extend f)) =
-        A.map fun e => (e, (e.1, e.2, extend f e.1, extend f e.2)) := by
+    have hz : A.zip (certificateOf A g) = A.map fun e => (e, (e.1, e.2, g e.1, g e.2)) := by
       simpa [certificateOf] using
-        List.zip_map' (f := id) (g := fun e => (e.1, e.2, extend f e.1, extend f e.2)) (l := A)
+        List.zip_map' (f := id) (g := fun e => (e.1, e.2, g e.1, g e.2)) (l := A)
     rw [hz] at hp
     obtain ⟨e, -, rfl⟩ := List.mem_map.mp hp
     simp [sameArc]
@@ -320,15 +312,15 @@ private theorem check_complete {i : GraphGrundyNumberingInstance} (hw : WellForm
   · intro r hr
     obtain ⟨e, he, rfl⟩ := List.mem_map.mp hr
     obtain ⟨h1, h2, -⟩ := harc e he
-    have hu : extend f e.1 = f ⟨e.1, h1⟩ := by simp [extend, h1]
-    have hv : extend f e.2 = f ⟨e.2, h2⟩ := by simp [extend, h2]
+    have hu : g e.1 = f ⟨e.1, h1⟩ := hg ⟨e.1, h1⟩
+    have hv : g e.2 = f ⟨e.2, h2⟩ := hg ⟨e.2, h2⟩
     rw [recordOk_iff]
     dsimp only
     refine ⟨?_, hpred e he _ le_rfl, ?_, ?_⟩
     · intro heq
       apply (hf ⟨e.1, h1⟩).1
       exact ⟨⟨e.2, h2⟩, (show ((e.1, e.2) : ℕ × ℕ) ∈ A from he), by rw [← hu, ← hv, heq]⟩
-    · by_cases hle : extend f e.1 ≤ extend f e.2
+    · by_cases hle : g e.1 ≤ g e.2
       · exact Or.inl hle
       · exact Or.inr (hpred e he _ (by omega))
     · by_cases hout : ∃ e' ∈ A, e'.1 = e.2
@@ -348,10 +340,12 @@ private theorem le_length {n : ℕ} {A : List (ℕ × ℕ)} {f : Fin n → ℕ}
     (hf : ∀ v, IsLeast (f '' {u | (Graph (n, A)).Adj v u})ᶜ (f v)) (v : Fin n) :
     f v ≤ A.length := by
   classical
-  have hsub : Finset.range (f v) ⊆ (A.map fun e => extend f e.2).toFinset := by
+  let g : ℕ → ℕ := Function.extend Fin.val f 0
+  have hsub : Finset.range (f v) ⊆ (A.map fun e => g e.2).toFinset := by
     intro k hk
     obtain ⟨w, hw, rfl⟩ := lt_image (hf v) (Finset.mem_range.mp hk)
-    exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨((v : ℕ), (w : ℕ)), hw, extend_fin f w⟩)
+    exact List.mem_toFinset.mpr (List.mem_map.mpr
+      ⟨((v : ℕ), (w : ℕ)), hw, Fin.val_injective.extend_apply f 0 w⟩)
   have h := (Finset.card_le_card hsub).trans (List.toFinset_card_le _)
   simpa using h
 
@@ -385,8 +379,9 @@ private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.len
 is at most `14 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le {x : List Bool} {i : GraphGrundyNumberingInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) {f : Fin i.1 → ℕ}
-    (hf : ∀ v, IsLeast (f '' {u | (Graph i).Adj v u})ᶜ (f v)) :
-    (bitEncode (certificateOf i.2 (extend f))).length ≤ 14 * (x.length + 1) ^ 2 := by
+    (hf : ∀ v, IsLeast (f '' {u | (Graph i).Adj v u})ᶜ (f v)) {g : ℕ → ℕ}
+    (hg : ∀ v : Fin i.1, g v = f v) :
+    (bitEncode (certificateOf i.2 g)).length ≤ 14 * (x.length + 1) ^ 2 := by
   obtain ⟨n, A⟩ := i
   obtain ⟨Np, Ap, rfl, hNp, hAp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
   have en : decodeNat Np = n := Option.some.inj hNp
@@ -396,13 +391,13 @@ private theorem length_certificateOf_le {x : List Bool} {i : GraphGrundyNumberin
   have hX : (delimit Np ++ Ap).length = 2 * Np.length + 1 + Ap.length := by
     simp only [List.length_append, length_delimit]
   set X := (delimit Np ++ Ap).length
-  have hval : ∀ y, y < n → (extend f y).size ≤ X := by
+  have hval : ∀ y, y < n → (g y).size ≤ X := by
     intro y hy
-    have h₁ : extend f y = f ⟨y, hy⟩ := by simp [extend, hy]
+    have h₁ : g y = f ⟨y, hy⟩ := hg ⟨y, hy⟩
     have h₂ := le_length hf ⟨y, hy⟩
-    have h₃ : (extend f y).size ≤ extend f y := Nat.size_le.mpr (extend f y).lt_two_pow_self
+    have h₃ : (g y).size ≤ g y := Nat.size_le.mpr (g y).lt_two_pow_self
     omega
-  have hM : ∀ r ∈ certificateOf A (extend f), r.1.size ≤ X ∧ r.2.1.size ≤ X ∧
+  have hM : ∀ r ∈ certificateOf A g, r.1.size ≤ X ∧ r.2.1.size ≤ X ∧
       r.2.2.1.size ≤ X ∧ r.2.2.2.size ≤ X := by
     intro r hr
     obtain ⟨e, he, rfl⟩ := List.mem_map.mp hr
@@ -411,10 +406,10 @@ private theorem length_certificateOf_le {x : List Bool} {i : GraphGrundyNumberin
     have hs₂ : e.2.size ≤ n.size := Nat.size_le_size h₂.le
     refine ⟨?_, ?_, hval _ h₁, hval _ h₂⟩ <;> dsimp only <;> omega
   have hl := length_encode_records_le _ X hM
-  have hlen : (certificateOf A (extend f)).length = A.length := by simp [certificateOf]
+  have hlen : (certificateOf A g).length = A.length := by simp [certificateOf]
   rw [hlen] at hl
   have h₁ : A.length * (14 * X + 7) ≤ X * (14 * X + 7) := Nat.mul_le_mul_right _ (by omega)
-  change (bitEncode (certificateOf A (extend f))).length ≤ 14 * (X + 1) ^ 2
+  change (bitEncode (certificateOf A g)).length ≤ 14 * (X + 1) ^ 2
   nlinarith
 
 /-! ### The check on raw bit strings -/
@@ -685,30 +680,13 @@ private theorem scan_inc_false (l : List Bool) : scan incStep incFinish false l 
   | nil => rfl
   | cons b l ih => simp [scan, incStep, ih]
 
-private theorem scan_inc_encodePosNum (p : PosNum) :
-    scan incStep incFinish true (encodePosNum p) = encodePosNum p.succ := by
-  induction p with
-  | one => rfl
-  | bit1 p ih => simp [encodePosNum, scan, incStep, ih, PosNum.succ]
-  | bit0 p => simp [encodePosNum, scan, incStep, scan_inc_false, PosNum.succ]
-
-/-- Adding one to the canonical encoding of `n` gives an encoding of `n + 1`. -/
-private theorem decodeNat_scan_inc (n : ℕ) :
-    decodeNat (scan incStep incFinish true (encodeNat n)) = n + 1 := by
-  have hn : ((n : Num) : ℕ) = n := Num.to_of_nat n
-  rw [encodeNat]
-  cases h : (n : Num) with
-  | zero =>
-    rw [h] at hn
-    subst hn
-    rfl
-  | pos p =>
-    rw [h] at hn
-    subst hn
-    rw [encodeNum, scan_inc_encodePosNum]
-    change ((decodeNum (encodeNum (Num.pos p.succ)) : Num) : ℕ) = _
-    rw [decode_encodeNum]
-    simp [PosNum.cast_succ]
+/-- The scan is the successor on little-endian binary words. -/
+private theorem scan_inc (l : List Bool) :
+    scan incStep incFinish true l = Cslib.Complexity.ClosestBinarySucc.incBits l := by
+  induction l with
+  | nil => rfl
+  | cons b l ih =>
+    cases b <;> simp [scan, incStep, scan_inc_false, ih, Cslib.Complexity.ClosestBinarySucc.incBits]
 
 /-- **Recognizing a successor** on binary payloads is polynomial-time. -/
 private theorem polySucc {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
@@ -716,8 +694,8 @@ private theorem polySucc {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb
   have h := polyNatEq ((ha.comp
     Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat).comp
     (polyScan incStep incFinish true)) hb
-  simpa [Function.comp_def, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-    decodeNat_scan_inc] using h
+  simpa [Function.comp_def, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, scan_inc,
+    Cslib.Complexity.ClosestBinarySucc.incBits_encodeNat] using h
 
 private theorem polyRecord {g : List Bool → List Bool} (hg : IsPolyTime g) :
     IsPolyTime (fun s => tailRaw (g s)) ∧ IsPolyTime (fun s => headRaw (g s)) ∧
@@ -807,10 +785,12 @@ public theorem graphGrundyNumbering_mem_NP :
     simp only [graphGrundyNumberingDec, hx, decide_eq_true_eq]
     constructor
     · rintro ⟨hw, f, hf⟩
-      refine ⟨bitEncode (certificateOf i.2 (extend f)), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw hf
+      have hg (v : Fin i.1) : Function.extend Fin.val f 0 v = f v :=
+        Fin.val_injective.extend_apply f 0 v
+      refine ⟨bitEncode (certificateOf i.2 (Function.extend Fin.val f 0)), ?_, ?_⟩
+      · simpa using length_certificateOf_le hx hw hf hg
       · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hf
+        exact check_complete hw hf hg
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := Certificate) w with
       | none => simp [verify_of_decode_none_right hw] at hv
