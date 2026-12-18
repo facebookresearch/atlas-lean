@@ -171,10 +171,8 @@ example :
     hres.2.2.2.1 2 (by norm_num) 1 (by decide) 0,
     hres.2.2.2.2 2 (by norm_num) 1 (by decide)⟩
 
-/-- Genuine negative boundary test: dropping only `h𝒞short` (setting `γ = 0` while `c = 1 ∈ 𝒞`
-has operator norm `1 > 0`, with all other hypotheses `0 < q`, `IsStrongSamplingSet 𝒞`, `0 ≤ B`,
-`0 ≤ γ`, `ajtaiVectorNorm w₁ ≤ B`, `ajtaiVectorNorm w₂ ≤ B`, `c ∈ 𝒞` satisfied), the single-fold
-bound `ajtaiVectorNorm (w₁ + c • w₂) ≤ (1 + γ) * B = 1` genuinely fails since the norm is `2`. -/
+/-- Boundary check with `q = 7`, `j = 0`, `m = 1`, `B = 1`, and `γ = 0`: folding `![1]` and `![1]`
+with challenge `c = 1` gives norm `2`, which exceeds `(1 + 0) * 1 = 1`. -/
 example :
     ¬ (ajtaiVectorNorm ((![1] : Fin 1 → AjtaiRing 7 0) + (1 : AjtaiRing 7 0) • ![1]) ≤
       (1 + (0 : ℝ)) * 1) := by
