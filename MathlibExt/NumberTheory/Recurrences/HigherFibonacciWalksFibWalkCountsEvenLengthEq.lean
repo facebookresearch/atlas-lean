@@ -55,4 +55,26 @@ theorem fibWalkCounts_even_length_eq
   have hparity := evenFibWalkCount_even_length_eq_odd_add_fib k hk
   constructor <;> linarith only [hsum, hparity]
 
+/-- **Even-length Fibonacci self-convolution including length zero.**
+Let $(F_n)_{n \ge 0}$ be the Fibonacci sequence with $F_0 = 0$, $F_1 = 1$ and
+$F_{n+2} = F_{n+1} + F_n$ for every $n \in \mathbb{N}$. For each $n \in \mathbb{N}$, let
+$v_n = \sum_{j=0}^{n} F_{j+1} F_{n-j+1}$. Let $E_n$ and $O_n$ be the sums of those terms over
+$0 \le j \le n$ with $j$ even and odd, respectively. For every $k \in \mathbb{N}$,
+$E_{2k} = (v_{2k} + F_{2k+2})/2$ and $O_{2k} = (v_{2k} - F_{2k+2})/2$. The sums, products,
+and quotients are taken in $\mathbb{Q}$.
+
+Source: Jan Sedlák and Antonín Slavík, *Walks in Tiled Rectangles and Self-Convolutions of
+Higher-Order Fibonacci Numbers*, *Journal of Integer Sequences* 29 (2026), Article 26.3.7,
+[Theorem 6, equation (21), p. 12](https://cs.uwaterloo.ca/journals/JIS/VOL29/Slavik/slavik4.pdf)
+for $k \ge 1$. The extension to $k = 0$ is derived here. -/
+theorem fibWalkCounts_even_length_eq_all (k : ℕ) :
+    evenFibWalkCount (2 * k) =
+        (fibWalkCount (2 * k) + fibQ (2 * (k : ℤ) + 2)) / 2 ∧
+      oddFibWalkCount (2 * k) =
+        (fibWalkCount (2 * k) - fibQ (2 * (k : ℤ) + 2)) / 2 := by
+  rcases k with _ | k
+  · norm_num [evenFibWalkCount, oddFibWalkCount, fibWalkCount, Finset.range_one,
+      Finset.filter_singleton, fibQ, Int.fib, Nat.fib]
+  · exact fibWalkCounts_even_length_eq (k + 1) (by omega)
+
 end MathlibExt.NumberTheory.Recurrences.HigherFibonacciWalksWanted

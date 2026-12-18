@@ -5,12 +5,13 @@ Call an [algebraic stack](../../not-yet-classified/general-stack-geometry/is-art
 ## Depends on
 
 - [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
-
-## Proof depends on
-
 - [Properties of morphisms of algebraic stacks smooth-local on source and target](../artin-and-deligne-mumford-stacks/properties-of-morphisms-smooth-local-on-source-and-target.md)
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
 - [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

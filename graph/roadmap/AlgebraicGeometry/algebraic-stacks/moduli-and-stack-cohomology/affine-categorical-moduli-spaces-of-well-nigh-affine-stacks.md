@@ -1,6 +1,6 @@
 # Affine categorical moduli spaces of well-nigh affine stacks
 
-Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algebraic-stacks.md). There exist an affine scheme $M$ and a morphism $f \colon \mathcal{X} \to M$ which is a [uniform categorical moduli space](categorical-and-coarse-moduli-spaces.md) in the category of affine schemes, meaning that for every flat morphism of affine schemes $M' \to M$, the morphism $M' \times_M \mathcal{X} \to M'$ is universal for morphisms from $M' \times_M \mathcal{X}$ to affine schemes. In addition, $f$ is quasi-compact and separated, and every base change $|\mathcal{Z} \times_M \mathcal{X}| \to |\mathcal{Z}|$ along a morphism $\mathcal{Z} \to M$ of [algebraic stacks](../../not-yet-classified/general-stack-geometry/is-artin-stack.md) is a [homeomorphism](../../../Topology/topological-spaces/homeomorphism.md) of underlying [topological spaces](../../../Topology/topological-spaces/topological-space.md) (that is, $f$ is a universal homeomorphism).
+Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algebraic-stacks.md). There exist an affine scheme $M$ and a morphism $f \colon \mathcal{X} \to M$ which is a [uniform categorical moduli space](categorical-and-coarse-moduli-spaces.md) in the category of affine schemes, meaning that for every [flat](../../schemes-and-morphisms/flat-morphism-of-schemes.md) morphism of affine schemes $M' \to M$, the morphism $M' \times_M \mathcal{X} \to M'$ is universal for morphisms from $M' \times_M \mathcal{X}$ to affine schemes. In addition, $f$ is quasi-compact and separated, and every base change $|\mathcal{Z} \times_M \mathcal{X}| \to |\mathcal{Z}|$ along a morphism $\mathcal{Z} \to M$ of [algebraic stacks](../../not-yet-classified/general-stack-geometry/is-artin-stack.md) is a [homeomorphism](../../../Topology/topological-spaces/homeomorphism.md) of underlying [topological spaces](../../../Topology/topological-spaces/topological-space.md) (that is, $f$ is a universal homeomorphism).
 
 ## Depends on
 
@@ -10,6 +10,7 @@ Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algeb
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [Homeomorphism](../../../Topology/topological-spaces/homeomorphism.md)
 - [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
 
 ## Proof depends on
 

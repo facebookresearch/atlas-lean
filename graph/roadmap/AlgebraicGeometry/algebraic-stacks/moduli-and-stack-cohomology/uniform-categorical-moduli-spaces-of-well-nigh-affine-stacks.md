@@ -13,12 +13,14 @@ Let $\mathcal{X}$ be an [algebraic stack](../../not-yet-classified/general-stack
 
 ## Proof depends on
 
+- [Finite locally free groupoid presentation of well-nigh affine stacks](finite-locally-free-groupoid-presentation-of-well-nigh-affine-stacks.md)
 - [Étale descent between well-nigh affine stacks](etale-descent-between-well-nigh-affine-stacks.md)
 - [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
 
 ## Expansion
 
-- Prove that if $\mathcal{X}$ is well-nigh affine, $f \colon \mathcal{X} \to M$ is the morphism of the affine categorical moduli-space lemma, and $g \colon \mathcal{X} \to Y$ is a morphism to an algebraic space $Y$ with an étale cover $W \to Y$ by a disjoint union of affine schemes, then every point of $M$ admits an étale neighborhood $M' \to M$ such that the composite $M' \times_M \mathcal{X} \to \mathcal{X} \to Y$ factors through $M'$ (by a morphism from $M'$ to an affine scheme étale over $Y$) (The Stacks project authors, 2026, Tag 0DUR, proof).
+- Prove that if $\mathcal{X}$ is well-nigh affine, $f \colon \mathcal{X} \to M$ is the morphism of the affine categorical moduli-space lemma, and $g \colon \mathcal{X} \to Y$ is a morphism to an algebraic space $Y$, then every point of $M$ admits an [étale](../../schemes-and-morphisms/etale-morphism-of-schemes.md) neighborhood $M' \to M$ such that the composite $M' \times_M \mathcal{X} \to \mathcal{X} \to Y$ factors through $M'$ (by a morphism from $M'$ to an affine scheme étale over $Y$) (The Stacks project authors, 2026, Tag 0DUR, proof).
 
 - Prove that a well-nigh affine algebraic stack which is an algebraic space is affine, and that an algebraic stack with an affine morphism to a well-nigh affine stack is well-nigh affine (The Stacks project authors, 2026, Tag 0DUN).
 

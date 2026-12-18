@@ -10,11 +10,11 @@ An [algebraic stack](../../not-yet-classified/general-stack-geometry/is-artin-st
 
 ## Proof depends on
 
-None.
+- [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md)
 
 ## Expansion
 
-- Prove that if $U \to \mathcal{X}$ is a finite locally free surjective morphism from an affine scheme $U$ to an algebraic stack $\mathcal{X}$, then $R = U \times_{\mathcal{X}} U$ is an affine scheme with finite locally free projections $s, t \colon R \to U$ (The Stacks project authors, 2026, Tag 0DUM, proof).
+- Prove that if $U \to \mathcal{X}$ is a surjective, flat, finite and finitely presented morphism from an affine scheme $U$ to an algebraic stack $\mathcal{X}$, then the [2-fiber product](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md) $R = U \times_{\mathcal{X}} U$ is an affine scheme with finite locally free projections $s, t \colon R \to U$ (The Stacks project authors, 2026, Tag 0DUM, proof).
 
 ## Sources
 

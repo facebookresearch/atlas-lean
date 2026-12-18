@@ -74,8 +74,7 @@ def bc121_BAnchored {V : Type*} [Fintype V] (F : SimpleGraph V) [DecidableRel F.
     (B : V → Prop) : Prop :=
   F.IsAcyclic ∧ (∀ v, F.degree v = 1 → B v)
 
-set_option linter.unusedDecidableInType false in
-lemma bc121_leaf_has_neighbour {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+lemma bc121_leaf_has_neighbour {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {v : V} (hv : G.degree v = 1) : ∃ w, G.Adj v w := by
   classical
   have : (G.neighborFinset v).Nonempty := by
@@ -83,8 +82,7 @@ lemma bc121_leaf_has_neighbour {V : Type*} [Fintype V] [DecidableEq V] (G : Simp
   obtain ⟨w, hw⟩ := this
   exact ⟨w, (SimpleGraph.mem_neighborFinset _ _ _).mp hw⟩
 
-set_option linter.unusedDecidableInType false in
-lemma bc121_leaf_neighbour_unique {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+lemma bc121_leaf_neighbour_unique {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {v w w' : V} (hv : G.degree v = 1) (hw : G.Adj v w) (hw' : G.Adj v w') :
     w = w' := by
   classical
@@ -141,8 +139,7 @@ lemma bc121_leaf_delete_reachable {V : Type*} [Fintype V] [DecidableEq V] (G : S
           · exact hcv h2
         exact (hedge.reachable).trans (ih r hrlen hcv hy)
 
-set_option linter.unusedDecidableInType false in
-lemma bc121_deleteEdge_card_lt {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+lemma bc121_deleteEdge_card_lt {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {v w : V} (hvw : G.Adj v w)
     [DecidableRel (G.deleteEdges {s(v, w)}).Adj] :
     (G.deleteEdges {s(v, w)}).edgeFinset.card < G.edgeFinset.card := by

@@ -30,7 +30,6 @@ Decompose into: (1) étale-local structure theorem for algebraic stacks with fin
 ## Proof depends on
 
 - [Well-nigh affine algebraic stacks](well-nigh-affine-algebraic-stacks.md)
-- [Finite locally free groupoid presentation of well-nigh affine stacks](finite-locally-free-groupoid-presentation-of-well-nigh-affine-stacks.md)
 - [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
 - [Uniform categorical moduli spaces of well-nigh affine stacks](uniform-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
 - [Étale descent between well-nigh affine stacks](etale-descent-between-well-nigh-affine-stacks.md)
