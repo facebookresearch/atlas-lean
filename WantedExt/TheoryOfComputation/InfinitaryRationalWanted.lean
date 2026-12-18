@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Automata.Transducers.InfinitaryRational
 public import CSLibExt.Computability.Decidability.Basic
+public import CSLibExt.TheoryOfComputation.InfinitaryRationalComputableProjections
 
 /-!
 # Effective questions about infinitary rational relations
@@ -33,13 +34,6 @@ these questions; in particular continuity everywhere is not existence of a conti
 public section
 
 namespace Cslib.Automata.BuchiTransducer
-
-/-- The domain and image of the accepted relation are regular ω-languages, effectively:
-a single computable transformation constructs two finite Büchi automata for them. -/
-public theorem_wanted computable_projections :
-    ∃ project : BuchiTransducer ℕ ℕ → BuchiTable ℕ × BuchiTable ℕ, Computable project ∧
-      ∀ t, (∀ x, ωAcceptor.Accepts (project t).1.toBuchi x ↔ x ∈ t.domain) ∧
-        (∀ y, ωAcceptor.Accepts (project t).2.toBuchi y ↔ y ∈ t.image)
 
 /-- Gire's functionality theorem: a machine decides from a finite table whether the transducer
 is functional, that is, whether no input has two distinct outputs.
