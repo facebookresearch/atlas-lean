@@ -1,4 +1,5 @@
-# Real supremum over an empty index type is zero
+# Real supremum over an empty index type is zero by convention
 
 Let $\iota$ be an empty index type and $f \colon \iota \to \mathbb{R}$ any real-valued function.
-Then the real supremum $\sup_{i \in \iota} f(i)$ equals $0$.
+By Mathlib's convention for real-valued suprema, the indexed supremum $\sup_{i \in \iota} f(i)$
+of this empty family is $0$.
