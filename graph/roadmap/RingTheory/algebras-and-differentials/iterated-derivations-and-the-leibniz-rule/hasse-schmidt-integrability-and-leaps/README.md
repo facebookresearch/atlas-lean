@@ -1,6 +1,10 @@
 # Hasse–Schmidt integrability and leaps
 
 How far can an ordinary derivation be continued as the first coefficient of a multiplicative series map? Higher integrability records which first coefficients occur at each length. In prime characteristic the modules can shrink only at powers of the characteristic. This does not identify higher coefficients with iterates of the first one, or force every prescribed integral to extend another step.
+- [The bivariate additivity defect of a Hasse–Schmidt derivation](bivariate-additivity-defect.md)
+- [Mixed coefficients through the first unchecked degree](mixed-coefficients-modulo-an-ideal.md)
+- [The stabilized base-p digit sum](stabilized-base-p-digit-sum.md)
+- [Finite-field weights with zero sum of powers](finite-field-power-cancellation.md)
 
 ## Sequences and integrability
 
