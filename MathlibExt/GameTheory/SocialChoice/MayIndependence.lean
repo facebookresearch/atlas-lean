@@ -244,6 +244,15 @@ theorem isNeutral_pluralVoting [Fintype Voter] (i₀ : Voter) : IsNeutral (plura
   simp only [coe_pluralVoting]
   rw [coe_reverseVotes, hsum, ← neg_add, Int.sign_neg]
 
+/-- For a finite electorate, if the profile `q` agrees with `p` at every voter other than
+`j`, then for any `f : ℤ → ℤ`, `∑ i, f (q i) - ∑ i, f (p i) = f (q j) - f (p j)`. -/
+private theorem sum_sub_eq_of_eq_off [Fintype Voter] (f : ℤ → ℤ) {p q : Voter → Vote}
+    {j : Voter} (heq : ∀ i, i ≠ j → q i = p i) :
+    ∑ i, f (q i) - ∑ i, f (p i) = f (q j) - f (p j) := by
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_eq_single j (fun i _ hij => by rw [heq i hij, sub_self])
+    (fun h => absurd (Finset.mem_univ j) h)
+
 /-- Plural voting is positively responsive. -/
 theorem isPositivelyResponsive_pluralVoting [Fintype Voter] (i₀ : Voter) :
     IsPositivelyResponsive (pluralVoting i₀) := by
@@ -256,14 +265,7 @@ theorem isPositivelyResponsive_pluralVoting [Fintype Voter] (i₀ : Voter) :
       exact le_of_lt hlt
     · have h := congrArg Subtype.val (heq i hi)
       omega
-  have hsum : (∑ i, (q i : ℤ)) - (∑ i, (p i : ℤ)) = (q j : ℤ) - (p j : ℤ) := by
-    rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_eq_single j
-      (fun b _ hbj => by
-        have hqb : (q b : ℤ) = (p b : ℤ) := congrArg Subtype.val (heq b hbj)
-        rw [hqb]
-        exact sub_self _)
-      (fun h => absurd (Finset.mem_univ j) h)
+  have hsum := sum_sub_eq_of_eq_off (fun x => x) heq
   have hle0 := hle i₀
   rw [coe_pluralVoting] at hp ⊢
   have hexpr := Int.sign_nonneg_iff.mp hp
@@ -361,28 +363,8 @@ theorem isPositivelyResponsive_twoThirds [Fintype Voter] :
       - ((if (p j : ℤ) = 1 then (1 : ℤ) else 0)
         - 2 * (if (p j : ℤ) = -1 then 1 else 0)) :=
     hterm_gen _ _ hpb.1 hpb.2 hqb.1 hqb.2 hlt
-  have h0 : ∀ b ∈ Finset.univ, b ≠ j →
-      (((if (q b : ℤ) = 1 then (1 : ℤ) else 0) - 2 * (if (q b : ℤ) = -1 then 1 else 0))
-        - ((if (p b : ℤ) = 1 then (1 : ℤ) else 0)
-          - 2 * (if (p b : ℤ) = -1 then 1 else 0))) = 0 := by
-    intro b _ hbj
-    have hqb : (q b : ℤ) = (p b : ℤ) := congrArg Subtype.val (heq b hbj)
-    rw [hqb]
-    exact sub_self _
-  have h1 : j ∉ Finset.univ →
-      (((if (q j : ℤ) = 1 then (1 : ℤ) else 0) - 2 * (if (q j : ℤ) = -1 then 1 else 0))
-        - ((if (p j : ℤ) = 1 then (1 : ℤ) else 0)
-          - 2 * (if (p j : ℤ) = -1 then 1 else 0))) = 0 :=
-    fun h => absurd (Finset.mem_univ j) h
-  have hdiff : (∑ i, ((if (q i : ℤ) = 1 then (1 : ℤ) else 0)
-          - 2 * (if (q i : ℤ) = -1 then 1 else 0)))
-      - (∑ i, ((if (p i : ℤ) = 1 then (1 : ℤ) else 0)
-        - 2 * (if (p i : ℤ) = -1 then 1 else 0)))
-      = ((if (q j : ℤ) = 1 then (1 : ℤ) else 0) - 2 * (if (q j : ℤ) = -1 then 1 else 0))
-        - ((if (p j : ℤ) = 1 then (1 : ℤ) else 0)
-          - 2 * (if (p j : ℤ) = -1 then 1 else 0)) := by
-    rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_eq_single j h0 h1
+  have hdiff := sum_sub_eq_of_eq_off
+    (fun x => (if x = 1 then (1 : ℤ) else 0) - 2 * (if x = -1 then 1 else 0)) heq
   have hplt : (∑ i, ((if (p i : ℤ) = 1 then (1 : ℤ) else 0)
         - 2 * (if (p i : ℤ) = -1 then 1 else 0)))
       < (∑ i, ((if (q i : ℤ) = 1 then (1 : ℤ) else 0)
@@ -574,16 +556,25 @@ theorem pairVotes_eq_one_iff {Alt : Type*} (P : ArrowWanted.Profile Alt Voter) (
   rw [pairVotes_val]
   by_cases h : (P i).lt a b <;> simp [h]
 
-/-- For distinct `a` and `b`, a voter votes `-1` exactly when it strictly prefers `b` to `a`. -/
-theorem pairVotes_eq_neg_one_iff {Alt : Type*} {a b : Alt} (hab : a ≠ b)
-    (P : ArrowWanted.Profile Alt Voter) (i : Voter) :
-    (pairVotes P a b i : ℤ) = -1 ↔ (P i).lt b a := by
-  rw [pairVotes_val]
+/-- For distinct `a` and `b`, the votes on `b` against `a` are the votes on `a` against `b`
+reversed. -/
+private theorem pairVotes_swap {Alt : Type*} {a b : Alt} (hab : a ≠ b)
+    (P : ArrowWanted.Profile Alt Voter) :
+    pairVotes P b a = reverseVotes (pairVotes P a b) := by
+  funext i
+  apply Subtype.ext
+  rw [coe_reverseVotes, pairVotes_val, pairVotes_val]
   by_cases h : (P i).lt a b
   · have hnb : ¬ (P i).lt b a := fun h2 => (P i).irrefl a ((P i).trans h h2)
     simp [h, hnb]
   · have hba : (P i).lt b a := ((P i).total hab).resolve_left h
     simp [h, hba]
+
+/-- For distinct `a` and `b`, a voter votes `-1` exactly when it strictly prefers `b` to `a`. -/
+theorem pairVotes_eq_neg_one_iff {Alt : Type*} {a b : Alt} (hab : a ≠ b)
+    (P : ArrowWanted.Profile Alt Voter) (i : Voter) :
+    (pairVotes P a b i : ℤ) = -1 ↔ (P i).lt b a := by
+  rw [← pairVotes_eq_one_iff P b a i, pairVotes_swap hab, coe_reverseVotes, neg_eq_iff_eq_neg]
 
 /-- For distinct `a` and `b`, the sum of the votes is the net preference for `a` over `b`. -/
 theorem sum_pairVotes {Alt : Type*} [Fintype Alt] [DecidableEq Alt] [Fintype Voter]
@@ -593,12 +584,8 @@ theorem sum_pairVotes {Alt : Type*} [Fintype Alt] [DecidableEq Alt] [Fintype Vot
   have hvote : ∀ i : Voter, (pairVotes P a b i : ℤ)
       = (if (P i).lt a b then (1 : ℤ) else 0) - (if (P i).lt b a then 1 else 0) := by
     intro i
-    rw [pairVotes_val]
-    by_cases h : (P i).lt a b
-    · have hnb : ¬ (P i).lt b a := fun h2 => (P i).irrefl a ((P i).trans h h2)
-      simp [h, hnb]
-    · have hba : (P i).lt b a := ((P i).total hab).resolve_left h
-      simp [h, hba]
+    rw [← pairVotes_eq_neg_one_iff hab P i, pairVotes_val]
+    by_cases h : (P i).lt a b <;> simp [h]
   have hcongr : ∑ i, (pairVotes P a b i : ℤ)
       = ∑ i, ((if (P i).lt a b then (1 : ℤ) else 0)
         - (if (P i).lt b a then 1 else 0)) :=
@@ -627,26 +614,9 @@ theorem majority_pairVotes_eq_neg_one_iff [Fintype Voter] {Alt : Type*} {a b : A
     (hab : a ≠ b) (P : ArrowWanted.Profile Alt Voter) :
     (majority (pairVotes P a b) : ℤ) = -1 ↔ CondorcetCycle.MajorityPrefers P b a := by
   classical
-  have hneg : ∀ i : Voter, (pairVotes P b a i : ℤ) = -(pairVotes P a b i : ℤ) := by
-    intro i
-    by_cases h : (P i).lt a b
-    · have hnb : ¬ (P i).lt b a := fun h2 => (P i).irrefl a ((P i).trans h h2)
-      have e1 : (pairVotes P a b i : ℤ) = 1 := (pairVotes_eq_one_iff P a b i).mpr h
-      have e2 : (pairVotes P b a i : ℤ) = -1 := by
-        rw [pairVotes_val]
-        simp [hnb]
-      omega
-    · have hba : (P i).lt b a := ((P i).total hab).resolve_left h
-      have e1 : (pairVotes P a b i : ℤ) = -1 := by
-        rw [pairVotes_val]
-        simp [h]
-      have e2 : (pairVotes P b a i : ℤ) = 1 := (pairVotes_eq_one_iff P b a i).mpr hba
-      omega
   have hsum : ∑ i, (pairVotes P b a i : ℤ) = -∑ i, (pairVotes P a b i : ℤ) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    exact hneg i
+    rw [pairVotes_swap hab]
+    exact Finset.sum_neg_distrib (fun i => (pairVotes P a b i : ℤ))
   have hMP : (0 : ℤ) < ∑ i, (pairVotes P b a i : ℤ)
       ↔ CondorcetCycle.MajorityPrefers P b a := by
     have h1 := majority_pairVotes_eq_one_iff (Voter := Voter) P b a
@@ -698,12 +668,7 @@ theorem eq_neg_one_iff_majorityPrefers [Fintype Voter] {D : (Voter → Vote) →
     (hA : IsAnonymous D) (hN : IsNeutral D) (hP : IsPositivelyResponsive D) {Alt : Type*}
     {a b : Alt} (hab : a ≠ b) (P : ArrowWanted.Profile Alt Voter) :
     (D (pairVotes P a b) : ℤ) = -1 ↔ CondorcetCycle.MajorityPrefers P b a := by
-  have hD : D = majority := by
-    have hsign := (may_majority_iff D).mp ⟨hA, hN, (isPositivelyResponsive_iff D).mp hP⟩
-    funext p
-    exact Subtype.ext ((hsign p).trans (coe_majority p).symm)
-  rw [hD]
-  exact majority_pairVotes_eq_neg_one_iff hab P
+  rw [← eq_one_iff_majorityPrefers hA hN hP P b a, pairVotes_swap hab, hN, neg_eq_iff_eq_neg]
 
 /-- When `a` and `b` are the only alternatives, a strict profile is determined by its votes. -/
 theorem pairVotes_injective {Alt : Type*} {a b : Alt} (hAlt : ∀ c, c = a ∨ c = b) :

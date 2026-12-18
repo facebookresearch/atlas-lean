@@ -162,16 +162,6 @@ private theorem digitIntegral_add_series_pow {q : ℕ} (hq : 2 ≤ q) {z : ℝ} 
       delangeSeries_scale hq hz', Nat.cast_succ]
     linear_combination (q : ℝ) * ih
 
-private theorem digitIntegral_of_lt_one (q : ℕ) {z : ℝ} (hz : 0 ≤ z) (hz1 : z < 1) :
-    digitIntegral q z = 0 := by
-  unfold digitIntegral
-  calc
-    _ = ∫ _u in (0 : ℝ)..z, (0 : ℝ) := by
-      apply integral_congr_Ioo_of_le hz
-      intro u hu
-      simp [digitValue, Nat.floor_eq_zero.mpr (hu.2.trans hz1)]
-    _ = 0 := by simp
-
 private theorem integral_digitValue_unit (q i : ℕ) {b : ℝ} (hbi : (i : ℝ) ≤ b)
     (hb : b ≤ (i : ℝ) + 1) :
     (∫ u in (i : ℝ)..b, digitValue q u) = (b - i) * ((Nat.digits q i).sum : ℝ) := by
@@ -182,6 +172,11 @@ private theorem integral_digitValue_unit (q i : ℕ) {b : ℝ} (hbi : (i : ℝ) 
       have h0 : 0 ≤ u := (Nat.cast_nonneg i).trans hu.1.le
       simp [digitValue, (Nat.floor_eq_iff h0).mpr ⟨hu.1.le, hu.2.trans_le hb⟩]
     _ = _ := by rw [intervalIntegral.integral_const, smul_eq_mul]
+
+private theorem digitIntegral_of_lt_one (q : ℕ) {z : ℝ} (hz : 0 ≤ z) (hz1 : z < 1) :
+    digitIntegral q z = 0 := by
+  have h := integral_digitValue_unit q 0 (b := z) (by simpa using hz) (by simpa using hz1.le)
+  simpa [digitIntegral] using h
 
 private theorem digitIntegral_eq_sum (q : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     digitIntegral q x = (∑ i ∈ Finset.range ⌊x⌋₊, ((Nat.digits q i).sum : ℝ)) +

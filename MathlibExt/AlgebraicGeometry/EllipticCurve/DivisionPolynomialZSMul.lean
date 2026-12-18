@@ -1597,6 +1597,13 @@ lemma nonsingular_smulField : Nonsingular curveField (smulField n) := by
   simpa only [zsmul_point_eq_smulField, Jacobian.nonsingularLift_iff]
     using (n • Jacobian.point).nonsingular
 
+/-- If a Jacobian point `P` over a field is the class of `P'`, then `2 • P` is the class of
+`dblXYZ W P'`. -/
+private lemma two_zsmul_point_eq_dblXYZ {F : Type*} [_root_.Field F]
+    {W : WeierstrassCurve.Jacobian F} {P : W.Point} {P' : Fin 3 → F} (hP : P.point = ⟦P'⟧) :
+    ((2 : ℤ) • P).point = ⟦W.dblXYZ P'⟧ := by
+  rw [two_zsmul, Point.add_point, hP, addMap_eq, add_self]
+
 lemma dblXYZ_smulField : dblXYZ curveField (smulField n) = smulField (2 * n) := by
   obtain rfl | hn := eq_or_ne n 0
   · rw [mul_zero]
@@ -1605,14 +1612,11 @@ lemma dblXYZ_smulField : dblXYZ curveField (smulField n) = smulField (2 * n) := 
       fin_cases i <;> simp [smulField, smulPoly, φ_zero, ωe_zero, ψ_zero]
     rw [h0, dblXYZ_of_Z_eq_zero equation_zero rfl]
     simp
-  have h2 : ((2 : ℤ) • (n • Jacobian.point)).point =
-      ⟦dblXYZ curveField (smulField n)⟧ := by
-    rw [two_zsmul, Point.add_point, zsmul_point_eq_smulField, addMap_eq, add_self]
   refine (equiv_iff_eq_of_Z_eq ?_ (ψᵤ_ne_zero <| mul_ne_zero two_ne_zero hn)).mp
     (Quotient.exact ?_)
   · simp only [smulField, smulPoly, fin3_def_ext, Function.comp, ← dblZ_smulPoly]
     exact map_dblZ (W' := curvePoly) polyToField _
-  rw [← h2, ← mul_zsmul]
+  rw [← two_zsmul_point_eq_dblXYZ zsmul_point_eq_smulField, ← mul_zsmul]
   exact zsmul_point_eq_smulField
 
 lemma dblXYZ_smulRing : dblXYZ curveRing (smulRing n) = smulRing (2 * n) :=
@@ -1649,6 +1653,15 @@ lemma smulField_neg : smulField (-n) = (-1 : Univ.Field) • neg curveField (smu
 lemma smulPoly_zero : smulPoly 0 = ![1, 1, 0] := by simp [smulPoly]
 lemma smulField_zero : smulField 0 = ![1, 1, 0] := by simp [smulField, smulPoly_zero, comp_fin3]
 
+/-- If distinct Jacobian points `P ≠ Q` over a field are the classes of `P'` and `Q'`, then
+`P + Q` is the class of `addXYZ W P' Q'`. -/
+private lemma add_point_eq_addXYZ {F : Type*} [_root_.Field F]
+    {W : WeierstrassCurve.Jacobian F} {P Q : W.Point} {P' Q' : Fin 3 → F}
+    (hP : P.point = ⟦P'⟧) (hQ : Q.point = ⟦Q'⟧) (hne : P ≠ Q) :
+    (P + Q).point = ⟦W.addXYZ P' Q'⟧ := by
+  rw [Point.add_point, hP, hQ, addMap_eq, add_of_not_equiv fun h ↦
+    hne (Point.ext <| hP.trans <| (Quotient.sound h).trans hQ.symm)]
+
 lemma addXYZ_smulField :
     addXYZ curveField (smulField m) (smulField n) =
       polyToField (curve.ψ (n - m)) • smulField (n + m) := by
@@ -1662,17 +1675,11 @@ lemma addXYZ_smulField :
       one_smul, ← neg_add', ← two_mul, ψ_neg, map_neg, ← dblZ_smulPoly, smulField_zero]
     congr 2
     exact map_dblZ (W' := curvePoly) polyToField _
-  have hne : ¬ smulField m ≈ smulField n := fun heq ↦ zsmul_point_ne h <| by
-    rw [Point.ext_iff, zsmul_point_eq_smulField, zsmul_point_eq_smulField]
-    exact Quotient.sound heq
-  have key : (m • Jacobian.point + n • Jacobian.point).point =
-      ⟦addXYZ curveField (smulField m) (smulField n)⟧ := by
-    rw [Point.add_point, zsmul_point_eq_smulField, zsmul_point_eq_smulField, addMap_eq,
-      add_of_not_equiv hne]
   erw [← equiv_iff_eq_of_Z_eq]
   · exact Quotient.exact (by
       rw [smul_eq _ (ψᵤ_ne_zero <| sub_ne_zero_of_ne h.symm).isUnit,
-        ← zsmul_point_eq_smulField, add_comm, add_zsmul, key])
+        ← zsmul_point_eq_smulField, add_comm, add_zsmul, add_point_eq_addXYZ
+          zsmul_point_eq_smulField zsmul_point_eq_smulField (zsmul_point_ne h)])
   · conv_rhs => rw [smulField, comp_fin3, smul_fin3, (fin3_def_ext _ _ _).2.2, mul_comm]
     simp_rw [addXYZ, fin3_def_ext, ← map_mul, ← addZ_smulPoly]
     exact map_addZ polyToField (smulPoly m) (smulPoly n)
@@ -1744,19 +1751,6 @@ of a Weierstrass curve `W` over a field, the Jacobian point `n • (x, y)` is th
 triple `(φₙ(x, y), ωₙ(x, y), ψₙ(x, y))`. -/
 public theorem zsmul_eq_smulEval {x y : F} (h : Affine.Nonsingular W x y) (n : ℤ) :
     (n • Point.fromAffine (Affine.Point.some x y h)).point = ⟦smulEval W x y n⟧ := by
-  have add_point_eq : ∀ (P Q : Jacobian.Point W) (P' Q' : Fin 3 → F),
-      P.point = ⟦P'⟧ → Q.point = ⟦Q'⟧ → (P + Q).point = ⟦Jacobian.add W P' Q'⟧ := by
-    intro P Q P' Q' hP hQ
-    rw [Point.add_point, hP, hQ, addMap_eq]
-  have two_zsmul_point : ∀ (P : Jacobian.Point W) (P' : Fin 3 → F), P.point = ⟦P'⟧ →
-      (2 • P).point = ⟦dblXYZ W P'⟧ := by
-    intro P P' hP
-    rw [two_smul, add_point_eq P P P' P' hP hP, Jacobian.add_self]
-  have add_point_of_ne : ∀ (P Q : Jacobian.Point W) (P' Q' : Fin 3 → F), P.point = ⟦P'⟧ →
-      Q.point = ⟦Q'⟧ → P ≠ Q → (P + Q).point = ⟦addXYZ W P' Q'⟧ := by
-    intro P Q P' Q' hP hQ ne
-    rw [add_point_eq P Q P' Q' hP hQ, Jacobian.add_of_not_equiv fun h' ↦
-      ne (Point.ext <| hP.trans <| (Quotient.sound h').trans hQ.symm)]
   induction n using Int.negInduction with
   | nat n =>
     refine n.strong_induction_on fun n ih ↦ ?_
@@ -1764,10 +1758,10 @@ public theorem zsmul_eq_smulEval {x y : F} (h : Affine.Nonsingular W x y) (n : �
     · rw [Nat.cast_zero, zero_smul, smulEval, comp_fin3]; congrm(⟦?_⟧); simp [evalEval]
     · rw [Nat.cast_one, one_smul, smulEval, comp_fin3]; congrm(⟦?_⟧); simp [evalEval]
     obtain ⟨n, rfl|rfl⟩ := n.even_or_odd'
-    · rw [add_assoc, ← two_mul, ← left_distrib, Nat.cast_mul, mul_smul, natCast_zsmul,
-        two_zsmul_point _ _ (ih _ <| by omega), dblXYZ_smulEval h.1]; rfl
+    · rw [add_assoc, ← two_mul, ← left_distrib, Nat.cast_mul, mul_smul, Nat.cast_ofNat,
+        two_zsmul_point_eq_dblXYZ (ih _ <| by omega), dblXYZ_smulEval h.1]
     · rw [show 2 * n + 1 + 1 + 1 = (n + 1) + (n + 1 + 1) by omega, Nat.cast_add, add_smul,
-        add_point_of_ne _ _ _ _ (ih _ <| by omega) (ih _ <| by omega), Nat.cast_add (n + 1),
+        add_point_eq_addXYZ (ih _ <| by omega) (ih _ <| by omega), Nat.cast_add (n + 1),
         Nat.cast_one, addXYZ_smulEval₁ h.1, ← add_assoc, two_mul]
       simp_rw [Nat.cast_add]
       rw [ne_comm, ← sub_ne_zero, ← sub_smul, add_sub_cancel_left, Nat.cast_one, one_smul]

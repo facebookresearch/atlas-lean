@@ -1293,7 +1293,8 @@ largest of $0$ and the entries of $l$; in particular the empty list gives $0$.
 It is used to define the suffix maximum, the local score and the Smith–Waterman score. -/
 def listMax (xs : List ℤ) : ℤ := xs.foldr (max ·) 0
 
-private theorem listMax_le_of_all_le {xs : List ℤ} {y : ℤ}
+/-- If every entry of `xs` is at most `y` and `0 ≤ y`, then `listMax xs ≤ y`. -/
+theorem listMax_le_of_forall_le {xs : List ℤ} {y : ℤ}
     (h : ∀ a ∈ xs, a ≤ y) (hy : 0 ≤ y) : listMax xs ≤ y := by
   induction xs with
   | nil => exact hy
@@ -1301,7 +1302,8 @@ private theorem listMax_le_of_all_le {xs : List ℤ} {y : ℤ}
     simp only [listMax, List.foldr_cons]
     exact max_le (h a (by simp)) (ih (fun b hb => h b (by simp [hb])))
 
-private theorem le_listMax_of_mem {xs : List ℤ} {a : ℤ} (ha : a ∈ xs) : a ≤ listMax xs := by
+/-- Every entry of a list is at most its `listMax`. -/
+theorem le_listMax_of_mem {xs : List ℤ} {a : ℤ} (ha : a ∈ xs) : a ≤ listMax xs := by
   induction xs with
   | nil => simp at ha
   | cons b bs ih =>
@@ -1365,7 +1367,7 @@ theorem suffixMax_le {xs ys : List α} {y : ℤ}
     (h : ∀ p ∈ suffixPairs xs ys, nwScore σ gap p.1 p.2 ≤ y) :
     suffixMax σ gap xs ys ≤ y := by
   unfold suffixMax
-  apply listMax_le_of_all_le _ ?_
+  apply listMax_le_of_forall_le _ ?_
   · intro a ha
     rw [List.mem_map] at ha
     obtain ⟨p, hp, rfl⟩ := ha
@@ -1729,7 +1731,7 @@ theorem localScore_le {xs ys : List α} {y : ℤ}
     (h : ∀ p ∈ infixPairs xs ys, nwScore σ gap p.1 p.2 ≤ y) :
     localScore σ gap xs ys ≤ y := by
   unfold localScore
-  apply listMax_le_of_all_le _ ?_
+  apply listMax_le_of_forall_le _ ?_
   · intro a ha
     rw [List.mem_map] at ha
     obtain ⟨p, hp, rfl⟩ := ha
@@ -1767,7 +1769,7 @@ theorem swScore_le {xs ys : List α} {y : ℤ}
     (h : ∀ p ∈ prefixPairs xs ys, swCellScore σ gap p.1 p.2 ≤ y) :
     swScore σ gap xs ys ≤ y := by
   unfold swScore
-  apply listMax_le_of_all_le _ ?_
+  apply listMax_le_of_forall_le _ ?_
   · intro a ha
     rw [List.mem_map] at ha
     obtain ⟨p, hp, rfl⟩ := ha

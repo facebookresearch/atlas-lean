@@ -156,16 +156,12 @@ lemma flc_hmargin_transBox_in_box (v : Site d) {m : ℕ}
 
 /-! ## B. Edges of translated boxes -/
 
-lemma flc_sym2map_val_injective {S : Set (Site d)} :
-    Function.Injective (Sym2.map (Subtype.val : {y : Site d // y ∈ S} → Site d)) :=
-  Sym2.map.injective Subtype.val_injective
-
 lemma flc_image_eq_of_val_image_eq {S : Set (Site d)}
     {F G : Finset (Sym2 {y : Site d // y ∈ S})}
     (h : F.image (Sym2.map (Subtype.val : {y : Site d // y ∈ S} → Site d))
        = G.image (Sym2.map (Subtype.val : {y : Site d // y ∈ S} → Site d))) :
     F = G :=
-  Finset.image_injective flc_sym2map_val_injective h
+  Finset.image_injective (Sym2.map.injective Subtype.val_injective) h
 
 lemma flc_valMap_ocd_innerEdge {Sin Sout : Set (Site d)} (hsub : Sin ⊆ Sout)
     (e : Sym2 {y : Site d // y ∈ Sin}) :

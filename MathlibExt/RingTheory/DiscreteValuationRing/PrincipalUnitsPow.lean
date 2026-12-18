@@ -61,20 +61,26 @@ namespace IsLocalRing
 
 variable {R : Type*} [CommRing R] [IsLocalRing R]
 
+/-- **`U_n ^ p ⊆ U_m` for `m ≤ min (p n) (n + e)`.** Let `R` be a commutative local ring with
+maximal ideal `𝔪`, `p` a prime, and `e`, `n`, `m` natural numbers with `(p : R) ∈ 𝔪 ^ e`,
+`m ≤ p n` and `m ≤ n + e`. Then the `p`-th power of every principal unit of level `n` is a
+principal unit of level `m`. -/
+private theorem map_pow_principalUnits_le_of_le {p : ℕ} (hp : p.Prime) {e : ℕ}
+    (hpe : (p : R) ∈ maximalIdeal R ^ e) {n m : ℕ} (h₁ : m ≤ p * n) (h₂ : m ≤ n + e) :
+    (principalUnits R n).map (powMonoidHom p) ≤ principalUnits R m := by
+  rintro _ ⟨u, hu, rfl⟩
+  exact principalUnits_antitone (le_min h₁ h₂) (pow_mem_principalUnits hp hpe hu)
+
 /-- **`U_n ^ p ⊆ U_{pn}` for `(p - 1) n ≤ e`.** Let `R` be a local ring with maximal ideal `𝔪`, `p`
 a prime with `(p : R) ∈ 𝔪 ^ e`, and `(p - 1) n ≤ e`. Then the `p`-th power of every principal unit
 of level `n` is a principal unit of level `p n`. -/
 theorem map_pow_principalUnits_le_mul {p : ℕ} (hp : p.Prime) {e : ℕ}
     (hpe : (p : R) ∈ maximalIdeal R ^ e) {n : ℕ} (hn : (p - 1) * n ≤ e) :
     (principalUnits R n).map (powMonoidHom p) ≤ principalUnits R (p * n) := by
-  rintro _ ⟨u, hu, rfl⟩
-  have hmin : min (p * n) (n + e) = p * n := by
-    rw [mul_eq_sub_one_mul_add hp.one_lt.le n]
-    generalize (p - 1) * n = q at hn ⊢
-    omega
-  have h := pow_mem_principalUnits hp hpe hu
-  rw [hmin] at h
-  exact h
+  refine map_pow_principalUnits_le_of_le hp hpe le_rfl ?_
+  rw [mul_eq_sub_one_mul_add hp.one_lt.le n]
+  generalize (p - 1) * n = q at hn ⊢
+  omega
 
 /-- **`U_n ^ p ⊆ U_{n + e}` for `e ≤ (p - 1) n`.** Let `R` be a local ring with maximal ideal `𝔪`,
 `p` a prime with `(p : R) ∈ 𝔪 ^ e`, and `e ≤ (p - 1) n`. Then the `p`-th power of every principal
@@ -82,14 +88,10 @@ unit of level `n` is a principal unit of level `n + e`. -/
 theorem map_pow_principalUnits_le_add {p : ℕ} (hp : p.Prime) {e : ℕ}
     (hpe : (p : R) ∈ maximalIdeal R ^ e) {n : ℕ} (hn : e ≤ (p - 1) * n) :
     (principalUnits R n).map (powMonoidHom p) ≤ principalUnits R (n + e) := by
-  rintro _ ⟨u, hu, rfl⟩
-  have hmin : min (p * n) (n + e) = n + e := by
-    rw [mul_eq_sub_one_mul_add hp.one_lt.le n]
-    generalize (p - 1) * n = q at hn ⊢
-    omega
-  have h := pow_mem_principalUnits hp hpe hu
-  rw [hmin] at h
-  exact h
+  refine map_pow_principalUnits_le_of_le hp hpe ?_ le_rfl
+  rw [mul_eq_sub_one_mul_add hp.one_lt.le n]
+  generalize (p - 1) * n = q at hn ⊢
+  omega
 
 /-- A unit plus an element of the maximal ideal is a unit. -/
 private theorem isUnit_add_of_mem_maximalIdeal {x m : R} (hx : IsUnit x)
@@ -219,9 +221,7 @@ of the principal units of level `n` are exactly the principal units of level `n 
 theorem map_pow_principalUnits_eq [IsAdicComplete (maximalIdeal B) B] {p : ℕ} (hp : p.Prime)
     {e : ℕ} (hpe : Ideal.span {(p : B)} = maximalIdeal B ^ e) {n : ℕ} (hn : e < (p - 1) * n) :
     (principalUnits B n).map (powMonoidHom p) = principalUnits B (n + e) := by
-  have hmem : (p : B) ∈ maximalIdeal B ^ e := by
-    rw [← hpe]
-    exact Ideal.mem_span_singleton_self _
+  have hmem : (p : B) ∈ maximalIdeal B ^ e := (Ideal.span_singleton_le_iff_mem _).mp hpe.le
   refine le_antisymm (map_pow_principalUnits_le_add hp hmem hn.le) fun z hz => ?_
   obtain ⟨u, hu, rfl⟩ := exists_pow_eq_of_mem_principalUnits hp hpe hn hz
   exact ⟨u, hu, rfl⟩
@@ -243,17 +243,13 @@ theorem pow_principalUnits_properties [IsAdicComplete (maximalIdeal B) B] {p : �
   have hp1 : (0 : ℝ) < (p : ℝ) - 1 := by
     rw [sub_pos]
     exact_mod_cast hp.one_lt
-  have hmem : (p : B) ∈ maximalIdeal B ^ e := by
-    rw [← hpe]
-    exact Ideal.mem_span_singleton_self _
+  have hmem : (p : B) ∈ maximalIdeal B ^ e := (Ideal.span_singleton_le_iff_mem _).mp hpe.le
   refine ⟨fun hv => ?_, fun hv => ?_⟩
-  · rintro _ ⟨u, hu, rfl⟩
-    have hv' : ((p : ℝ) - 1) * v ≤ e := by
+  · have hv' : ((p : ℝ) - 1) * v ≤ e := by
       rw [le_div_iff₀ hp1] at hv
       linarith
     have hceil := Nat.le_ceil v
-    refine principalUnits_antitone (le_min (Nat.ceil_le.mpr ?_) (Nat.ceil_le.mpr ?_))
-      (pow_mem_principalUnits hp hmem hu)
+    refine map_pow_principalUnits_le_of_le hp hmem (Nat.ceil_le.mpr ?_) (Nat.ceil_le.mpr ?_)
     · push_cast
       exact mul_le_mul_of_nonneg_left hceil (Nat.cast_nonneg p)
     · push_cast

@@ -227,6 +227,34 @@ theorem Diffeomorph.constSMul_symm_apply {Γ : Type*} [Group Γ] [MulAction Γ M
     (Diffeomorph.constSMul I n g).symm x = g⁻¹ • x :=
   rfl
 
+/-- Let `θ` and `φ` be `C^1` diffeomorphisms of `M` and `N` with `F ∘ θ = φ ∘ F`, and let `p` be a
+point and `q = θ p`. If `F` is differentiable at `p`, then `F` is differentiable at `q`, and the
+ranges of the manifold derivatives of `F` at `q` and at `p` have the same dimension. -/
+private theorem rank_range_mfderiv_eq_of_diffeomorph (θ : M ≃ₘ^1⟮I, I⟯ M)
+    (φ : N ≃ₘ^1⟮J, J⟯ N) {F : M → N} (h : ∀ x, F (θ x) = φ (F x)) {p q : M}
+    (hq : θ p = q) (hp : MDifferentiableAt I J F p) :
+    MDifferentiableAt I J F q ∧
+      Module.rank 𝕜 (LinearMap.range (mfderiv I J F q).toLinearMap) =
+        Module.rank 𝕜 (LinearMap.range (mfderiv I J F p).toLinearMap) := by
+  subst hq
+  have hθ : MDifferentiableAt I I θ p := θ.contMDiff.mdifferentiableAt one_ne_zero
+  have hφ : MDifferentiableAt J J φ (F p) := φ.contMDiff.mdifferentiableAt one_ne_zero
+  -- Differentiability at `θ p`: `F = φ ∘ F ∘ θ⁻¹`.
+  have hq : MDifferentiableAt I J F (θ p) := by
+    have hF : F = φ ∘ F ∘ θ.symm := funext fun x ↦ by
+      rw [Function.comp_apply, Function.comp_apply, ← h, θ.apply_symm_apply]
+    have hθ' : MDifferentiableAt I I θ.symm (θ p) :=
+      θ.symm.contMDiff.mdifferentiableAt one_ne_zero
+    have hp' : MDifferentiableAt I J F (θ.symm (θ p)) := by
+      rwa [θ.symm_apply_apply]
+    have hφ' : MDifferentiableAt J J φ (F (θ.symm (θ p))) := by
+      rwa [θ.symm_apply_apply]
+    rw [hF]
+    exact hφ'.comp (θ p) (hp'.comp (θ p) hθ')
+  exact ⟨hq, rank_range_mfderiv_eq_of_comp_eq rfl hp hq hθ
+    ((θ.isLocalDiffeomorph p).isInvertible_mfderiv one_ne_zero) hφ
+    ((φ.isLocalDiffeomorph (F p)).isInvertible_mfderiv one_ne_zero) (funext h)⟩
+
 /-- **Equivariant maps have constant rank.** Let a group `Γ` act on spaces `M` and `N` with charts
 modelled on `I` and `J`, by `C^1` maps (each map `x ↦ g • x` is `C^1`), the action on `M` being
 transitive. If `F : M → N` is equivariant (`F (g • x) = g • F x` for all `g` and `x`) and
@@ -239,27 +267,8 @@ theorem rank_range_mfderiv_eq_of_isPretransitive {Γ : Type*} [Group Γ] [MulAct
     Module.rank 𝕜 (LinearMap.range (mfderiv I J F p).toLinearMap) =
       Module.rank 𝕜 (LinearMap.range (mfderiv I J F q).toLinearMap) := by
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq Γ p q
-  let θ := Diffeomorph.constSMul I 1 (M := M) g
-  let φ := Diffeomorph.constSMul J 1 (M := N) g
-  have hθ : MDifferentiableAt I I θ p := θ.contMDiff.mdifferentiableAt one_ne_zero
-  have hφ : MDifferentiableAt J J φ (F p) := φ.contMDiff.mdifferentiableAt one_ne_zero
-  -- Differentiability at `g • p`: near it, `F = φ ∘ F ∘ θ⁻¹`.
-  have hq : MDifferentiableAt I J F (g • p) := by
-    have hF : F = φ ∘ F ∘ θ.symm := funext fun x ↦ by
-      simp only [Function.comp_apply, θ, φ, Diffeomorph.constSMul_apply,
-        Diffeomorph.constSMul_symm_apply, ← hFeq, smul_inv_smul]
-    have hθ' : MDifferentiableAt I I θ.symm (g • p) :=
-      θ.symm.contMDiff.mdifferentiableAt one_ne_zero
-    have hp' : MDifferentiableAt I J F (θ.symm (g • p)) := by
-      simpa [θ] using hp
-    have hφ' : MDifferentiableAt J J φ (F (θ.symm (g • p))) := by
-      simpa [θ] using hφ
-    rw [hF]
-    exact hφ'.comp (g • p) (hp'.comp (g • p) hθ')
-  exact (rank_range_mfderiv_eq_of_comp_eq (θ := θ) (φ := φ) rfl hp hq hθ
-    ((θ.isLocalDiffeomorph p).isInvertible_mfderiv one_ne_zero) hφ
-    ((φ.isLocalDiffeomorph (F p)).isInvertible_mfderiv one_ne_zero)
-    (funext fun x ↦ hFeq g x)).symm
+  exact (rank_range_mfderiv_eq_of_diffeomorph (Diffeomorph.constSMul I 1 g)
+    (Diffeomorph.constSMul J 1 g) (hFeq g) rfl hp).2.symm
 
 /-- **Group homomorphisms have constant rank.** Let `G` and `G'` be groups with `C^1`
 multiplication on manifolds modelled on `I` and `J` (for instance `C^1` Lie groups), and let
@@ -270,24 +279,9 @@ theorem MonoidHom.rank_range_mfderiv_eq {G G' : Type*} [TopologicalSpace G] [Cha
     [ContMDiffMul J 1 G'] (f : G →* G') {g : G} (hg : MDifferentiableAt I J f g) :
     Module.rank 𝕜 (LinearMap.range (mfderiv I J f g).toLinearMap) =
       Module.rank 𝕜 (LinearMap.range (mfderiv I J f 1).toLinearMap) := by
-  let θ := Diffeomorph.smul (M := G) I I 1 g
-  let φ := Diffeomorph.smul (M := G') J J 1 (f g)
-  have hθ : MDifferentiableAt I I θ 1 := θ.contMDiff.mdifferentiableAt one_ne_zero
-  have hφ : MDifferentiableAt J J φ (f 1) := φ.contMDiff.mdifferentiableAt one_ne_zero
-  -- Differentiability at `1`: `f x = (f g)⁻¹ * f (g * x)`.
-  have h1 : MDifferentiableAt I J f 1 := by
-    have hf : (f : G → G') = fun x ↦ (f g)⁻¹ * f (g * x) := funext fun x ↦ by
-      rw [map_mul, inv_mul_cancel_left]
-    have hL : MDifferentiableAt I I (fun x : G ↦ g * x) 1 :=
-      (contMDiff_mul_left (I := I) (n := 1)).mdifferentiableAt one_ne_zero
-    have hg' : MDifferentiableAt I J f (g * 1) := by rwa [mul_one]
-    have hL' : MDifferentiableAt J J (fun y : G' ↦ (f g)⁻¹ * y) (f (g * 1)) :=
-      (contMDiff_mul_left (I := J) (n := 1)).mdifferentiableAt one_ne_zero
-    rw [hf]
-    exact hL'.comp 1 (hg'.comp 1 hL)
-  exact rank_range_mfderiv_eq_of_comp_eq (θ := θ) (φ := φ) (mul_one g) h1 hg hθ
-    ((θ.isLocalDiffeomorph 1).isInvertible_mfderiv one_ne_zero) hφ
-    ((φ.isLocalDiffeomorph (f 1)).isInvertible_mfderiv one_ne_zero)
-    (funext fun x ↦ map_mul f g x)
+  -- Left multiplication by `g⁻¹` and by `(f g)⁻¹` intertwine `f` and send `g` to `1`.
+  exact (rank_range_mfderiv_eq_of_diffeomorph (Diffeomorph.smul I I 1 g⁻¹)
+    (Diffeomorph.smul J J 1 (f g)⁻¹) (fun x ↦ by simp [map_mul, map_inv]) (inv_mul_cancel g)
+    hg).2.symm
 
 end ConstantRank

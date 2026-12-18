@@ -223,6 +223,12 @@ theorem norm_diagonalCLM_le (a : ι → 𝕜) (hbdd : ∃ C, ∀ i, ‖a i‖ �
     ‖diagonalCLM a hbdd‖ ≤ C :=
   ContinuousLinearMap.opNorm_le_bound _ hC0 (fun x => norm_diagonalLinMap_le a hbdd hC0 hC x)
 
+/-- Over an `RCLike` field, with decidable equality on `ι` and bounded coefficients `a`, the
+diagonal operator sends `lp.single 2 i 1` to a vector of norm `‖a i‖` for every `i : ι`. -/
+private theorem norm_diagonalCLM_single [DecidableEq ι] (a : ι → 𝕜) (hbdd : ∃ C, ∀ i, ‖a i‖ ≤ C)
+    (i : ι) : ‖diagonalCLM a hbdd (lp.single 2 i (1 : 𝕜))‖ = ‖a i‖ := by
+  rw [diagonalCLM_single, norm_smul, lp.norm_single (by norm_num), norm_one, mul_one]
+
 /-- **Operator norm of a diagonal operator.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let
 $a : \iota \to \mathbb{K}$ be bounded, and let $D_a$ be the diagonal operator
 $x \mapsto (a_i x_i)_{i \in \iota}$ on $\ell^2(\iota, \mathbb{K})$. Then the operator norm of $D_a$
@@ -242,17 +248,10 @@ theorem norm_diagonalCLM (a : ι → 𝕜) (hbdd : ∃ C, ∀ i, ‖a i‖ ≤ C
     · apply norm_diagonalCLM_le a hbdd hsup_nonneg
       intro i
       exact le_ciSup hbdd' i
-    · have hsup_eq : (⨆ i, ‖a i‖) = sSup (Set.range fun i => ‖a i‖) := rfl
-      rw [hsup_eq]
-      refine csSup_le ⟨‖a i₀‖, ⟨i₀, rfl⟩⟩ ?_
-      rintro - ⟨i, rfl⟩
-      show ‖a i‖ ≤ ‖diagonalCLM a hbdd‖
-      have hsingle : ‖a i‖ = ‖diagonalCLM a hbdd (lp.single 2 i (1 : 𝕜))‖ := by
-        rw [diagonalCLM_single, norm_smul, lp.norm_single (by norm_num), norm_one, mul_one]
-      rw [hsingle]
-      have hle := (diagonalCLM a hbdd).le_opNorm (lp.single 2 i (1 : 𝕜))
-      rw [lp.norm_single (by norm_num), norm_one, mul_one] at hle
-      exact hle
+    · have : Nonempty ι := ⟨i₀⟩
+      exact ciSup_le fun i => by
+        rw [← norm_diagonalCLM_single a hbdd i]
+        exact (diagonalCLM a hbdd).unit_le_opNorm _ (by rw [lp.norm_single (by norm_num), norm_one])
   · have hι' : IsEmpty ι := not_nonempty_iff.mp hι
     have hD : diagonalCLM a hbdd = 0 := by
       ext x
@@ -421,10 +420,8 @@ private theorem isCompactOperator_diagonalCLM_of_tendsto {a : ι → 𝕜}
 `ε` when the corresponding coefficient does. -/
 private theorem norm_diagonalCLM_single_ge [DecidableEq ι] {a : ι → 𝕜} (hbdd : ∃ C, ∀ i, ‖a i‖ ≤ C)
     {ε : ℝ} {u : ℕ → ι} (hu_mem : ∀ n, ε ≤ ‖a (u n)‖) (n : ℕ) :
-    ε ≤ ‖diagonalCLM a hbdd (lp.single 2 (u n) (1 : 𝕜))‖ := by
-  classical
-  rw [diagonalCLM_single, norm_smul, lp.norm_single (by norm_num), norm_one, mul_one]
-  exact hu_mem n
+    ε ≤ ‖diagonalCLM a hbdd (lp.single 2 (u n) (1 : 𝕜))‖ :=
+  (hu_mem n).trans (norm_diagonalCLM_single a hbdd (u n)).ge
 
 /-- Images of distinct standard basis vectors under a diagonal operator are orthogonal. -/
 private theorem inner_diagonalCLM_single_eq_zero [DecidableEq ι] {a : ι → 𝕜}

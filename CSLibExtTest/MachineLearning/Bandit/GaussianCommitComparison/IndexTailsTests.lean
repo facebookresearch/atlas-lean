@@ -58,7 +58,7 @@ example : ∃ C : ℝ, ∀ T : ℕ, ∑ s ∈ Icc 1 T,
   sum_exp_tails_bounded one_pos
 
 -- A strictly interior bonus: the count, horizon and both sides of the square identity are nonzero.
-example : 0 ≤ horizonBonus 4 2 := horizonBonus_nonneg 4 2
+example : 0 ≤ horizonBonus 4 2 := Real.sqrt_nonneg _
 
 example : 2 * horizonBonus 4 2 ^ 2 = 2 * Real.log 2 := by
   convert mul_horizonBonus_sq (T := 4) (s := 2) (by decide) (by decide) using 1

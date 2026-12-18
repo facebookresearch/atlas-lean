@@ -56,17 +56,13 @@ private lemma lower_pivot_product {a b c d : F} (hc : c ≠ 0) (hdet : a * d - b
 private lemma upper_pivot_product {a b c d : F} (hb : b ≠ 0) (hdet : a * d - b * c = 1) :
     Matrix.transvection (1 : Fin 2) 0 ((d - 1) / b) * Matrix.transvection 0 1 b *
       Matrix.transvection 1 0 ((a - 1) / b) = !![a, b; c, d] := by
-  have ha : 1 + b * ((a - 1) / b) = a := by
-    rw [mul_comm b, div_mul_cancel₀ _ hb]
-    ring
-  have hd : 1 + (d - 1) / b * b = d := by rw [div_mul_cancel₀ _ hb]; ring
-  have hc : (d - 1) / b + d * ((a - 1) / b) = c := by
-    rw [← mul_div_assoc, ← add_div, div_eq_iff hb]
-    linear_combination hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply,
-      Matrix.single_apply, ha, hd, hc, add_comm]
+  -- Transpose the lower-pivot identity for the transposed matrix `!![a, c; b, d]`.
+  have hT : (!![a, b; c, d])ᵀ = !![a, c; b, d] :=
+    (Matrix.transposeᵣ_eq _).symm
+  apply Matrix.transpose_injective
+  rw [hT, Matrix.transpose_mul, Matrix.transpose_mul, ← Matrix.mul_assoc]
+  simpa [Matrix.transvection] using
+    lower_pivot_product (a := a) (b := c) (c := b) (d := d) hb (by linear_combination hdet)
 
 /-- **Every element of $\mathrm{SL}_2(F)$ is a product of at most four elementary transvections.**
 For any field $F$, every element of $\mathrm{SL}_2(F)$ is a product of at most four transvections

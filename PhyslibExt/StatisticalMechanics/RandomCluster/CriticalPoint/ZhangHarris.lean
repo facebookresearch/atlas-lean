@@ -139,24 +139,25 @@ noncomputable def zih_leftSquareFinset (N : ℕ) : Finset (Site 2) :=
 noncomputable def zih_leftSquareEdges (N : ℕ) : Finset (Sym2 (Site 2)) :=
   edgesWithinFinset (zih_leftSquareFinset N)
 
+/-- If two configurations agree on every unordered pair of sites of a finite set `S`, they induce
+  the same open subgraph on `S`. -/
+private lemma zih_openSubgraphInduce_eq_of_agree {S : Set (Site 2)} (hS : S.Finite)
+    {omega omega' : ConfigSpace (Sym2 (Site 2))}
+    (hagree : ∀ e ∈ edgesWithinFinset hS.toFinset, omega e = omega' e) :
+    openSubgraphInduce 2 omega S = openSubgraphInduce 2 omega' S := by
+  apply SimpleGraph.ext
+  ext a b
+  simp only [openSubgraphInduce_adj, openSubgraph_adj]
+  rw [hagree s(a.1, b.1)
+    (mem_edgesWithinFinset.mpr ⟨a, hS.mem_toFinset.mpr a.2, b, hS.mem_toFinset.mpr b.2, rfl⟩)]
+
 lemma zih_leftArmFrom_dependsOn (x : Site 2) (N : ℕ) :
     StatMech.DependsOn {omega | zfk_LeftArmFrom omega x N}
       (zih_leftSquareEdges N) := by
   intro omega omega' hagree
-  have hcoord : ∀ a b : Site 2, a ∈ zfk_leftSquare N → b ∈ zfk_leftSquare N →
-      omega s(a, b) = omega' s(a, b) := by
-    intro a b ha hb
-    symm
-    apply hagree
-    rw [Finset.mem_coe, zih_leftSquareEdges, mem_edgesWithinFinset]
-    refine ⟨a, ?_, b, ?_, rfl⟩ <;>
-      simpa [zih_leftSquareFinset, zfk_leftSquare] using ‹_›
   have hG : openSubgraphInduce 2 omega (zfk_leftSquare N) =
-      openSubgraphInduce 2 omega' (zfk_leftSquare N) := by
-    apply SimpleGraph.ext
-    ext a b
-    simp only [openSubgraphInduce_adj, openSubgraph_adj]
-    rw [hcoord a b a.2 b.2]
+      openSubgraphInduce 2 omega' (zfk_leftSquare N) :=
+    zih_openSubgraphInduce_eq_of_agree (rect_finite _ _ _ _) fun e he => (hagree e he).symm
   unfold zfk_LeftArmFrom ConnectedWithin
   simp only [Set.mem_ofPred_eq, hG]
 
@@ -211,18 +212,19 @@ lemma zih_LeftArmApprox_antitone (k N : ℕ) :
   rintro ⟨x, hx, harm⟩
   exact ⟨x, zih_clusterApprox_antitone x hmn hx, harm⟩
 
-lemma zih_LeftArmEvent_eq_iInter (k N : ℕ) :
-    zfk_LeftArmEvent k N = ⋂ m : ℕ, zih_LeftArmApprox k N m := by
-  change zfk_LeftArmEvent k N = ⋂ m : ℕ, ⋃ x : zfk_leftCentralFinset k,
-    zih_clusterApprox (x : Site 2) m ∩ {omega | zfk_LeftArmFrom omega x N}
+/-- Given a finite set of sites `K` and a family of configuration events `A x`, a configuration
+  `omega` has some `x ∈ K` whose open cluster is infinite and for which `omega ∈ A x` if and only
+  if, for every `m : ℕ`, there is some `x ∈ K` with `omega ∈ zih_clusterApprox x m ∩ A x`. -/
+private lemma zih_exists_infinite_eq_iInter (K : Finset (Site 2))
+    (A : Site 2 → Set (ConfigSpace (Sym2 (Site 2)))) :
+    {omega | ∃ x ∈ K, (cluster 2 omega x).Infinite ∧ omega ∈ A x} =
+      ⋂ m : ℕ, ⋃ x : K, zih_clusterApprox (x : Site 2) m ∩ A x := by
   rw [iInter_iUnion_of_antitone]
   · ext omega
-    simp only [zfk_LeftArmEvent, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_iInter,
-      Set.mem_inter_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_iInter, Set.mem_inter_iff]
     constructor
     · rintro ⟨x, hxK, hxInf, harm⟩
-      let xf : zfk_leftCentralFinset k := ⟨x, zfk_mem_leftCentralFinset.mpr hxK⟩
-      refine ⟨xf, ?_⟩
+      refine ⟨⟨x, hxK⟩, ?_⟩
       have hxi : omega ∈ ⋂ m, zih_clusterApprox x m :=
         (Set.ext_iff.mp (zih_clusterInfinite_eq_iInter x) omega).mp hxInf
       have hxi' : ∀ m, omega ∈ zih_clusterApprox x m := by
@@ -233,10 +235,16 @@ lemma zih_LeftArmEvent_eq_iInter (k N : ℕ) :
       have hca : (cluster 2 omega (x : Site 2)).Infinite := by
         exact (Set.ext_iff.mp (zih_clusterInfinite_eq_iInter (x : Site 2)) omega).mpr
           (by simpa only [Set.mem_iInter] using (fun m => (hx m).1))
-      exact ⟨x, zfk_mem_leftCentralFinset.mp x.2, hca, (hx 0).2⟩
+      exact ⟨x, x.2, hca, (hx 0).2⟩
   · intro x
     exact fun m n hmn => inter_subset_inter (zih_clusterApprox_antitone x hmn)
       Subset.rfl
+
+lemma zih_LeftArmEvent_eq_iInter (k N : ℕ) :
+    zfk_LeftArmEvent k N = ⋂ m : ℕ, zih_LeftArmApprox k N m := by
+  refine Eq.trans ?_ (zih_exists_infinite_eq_iInter (zfk_leftCentralFinset k)
+    (fun x => {omega | zfk_LeftArmFrom omega x N}))
+  simp only [zfk_LeftArmEvent, zfk_mem_leftCentralFinset, Set.mem_ofPred_eq]
 
 /-- The right square `[-N + 1, N + 1] × [-N, N]`, as a `Finset`. -/
 noncomputable def zih_rightSquareFinset (N : ℕ) : Finset (Site 2) :=
@@ -251,20 +259,9 @@ lemma zih_rightArmFrom_dependsOn (y : Site 2) (N : ℕ) :
     StatMech.DependsOn {omega | zfk_RightArmFrom omega y N}
       (zih_rightSquareEdges N) := by
   intro omega omega' hagree
-  have hcoord : ∀ a b : Site 2, a ∈ zfk_rightSquare N → b ∈ zfk_rightSquare N →
-      omega s(a, b) = omega' s(a, b) := by
-    intro a b ha hb
-    symm
-    apply hagree
-    rw [Finset.mem_coe, zih_rightSquareEdges, mem_edgesWithinFinset]
-    refine ⟨a, ?_, b, ?_, rfl⟩ <;>
-      simpa [zih_rightSquareFinset, zfk_rightSquare] using ‹_›
   have hG : openSubgraphInduce 2 omega (zfk_rightSquare N) =
-      openSubgraphInduce 2 omega' (zfk_rightSquare N) := by
-    apply SimpleGraph.ext
-    ext a b
-    simp only [openSubgraphInduce_adj, openSubgraph_adj]
-    rw [hcoord a b a.2 b.2]
+      openSubgraphInduce 2 omega' (zfk_rightSquare N) :=
+    zih_openSubgraphInduce_eq_of_agree (rect_finite _ _ _ _) fun e he => (hagree e he).symm
   unfold zfk_RightArmFrom ConnectedWithin
   simp only [Set.mem_ofPred_eq, hG]
 
@@ -322,31 +319,9 @@ lemma zih_RightArmApprox_antitone (k N : ℕ) :
 
 lemma zih_RightArmEvent_eq_iInter (k N : ℕ) :
     zfk_RightArmEvent k N = ⋂ m : ℕ, zih_RightArmApprox k N m := by
-  change zfk_RightArmEvent k N = ⋂ m : ℕ, ⋃ y : zfk_rightCentralFinset k,
-    zih_clusterApprox (y : Site 2) m ∩ {omega | zfk_RightArmFrom omega y N}
-  rw [iInter_iUnion_of_antitone]
-  · ext omega
-    simp only [zfk_RightArmEvent, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_iInter,
-      Set.mem_inter_iff]
-    constructor
-    · rintro ⟨y, hyK, hyInf, harm⟩
-      let yf : zfk_rightCentralFinset k :=
-        ⟨y, zfk_mem_rightCentralFinset.mpr hyK⟩
-      refine ⟨yf, ?_⟩
-      have hyi : omega ∈ ⋂ m, zih_clusterApprox y m :=
-        (Set.ext_iff.mp (zih_clusterInfinite_eq_iInter y) omega).mp hyInf
-      have hyi' : ∀ m, omega ∈ zih_clusterApprox y m := by
-        simpa only [Set.mem_iInter] using hyi
-      intro m
-      exact ⟨hyi' m, harm⟩
-    · rintro ⟨y, hy⟩
-      have hca : (cluster 2 omega (y : Site 2)).Infinite := by
-        exact (Set.ext_iff.mp (zih_clusterInfinite_eq_iInter (y : Site 2)) omega).mpr
-          (by simpa only [Set.mem_iInter] using (fun m => (hy m).1))
-      exact ⟨y, zfk_mem_rightCentralFinset.mp y.2, hca, (hy 0).2⟩
-  · intro y
-    exact fun m n hmn => inter_subset_inter (zih_clusterApprox_antitone y hmn)
-      Subset.rfl
+  refine Eq.trans ?_ (zih_exists_infinite_eq_iInter (zfk_rightCentralFinset k)
+    (fun y => {omega | zfk_RightArmFrom omega y N}))
+  simp only [zfk_RightArmEvent, zfk_mem_rightCentralFinset, Set.mem_ofPred_eq]
 
 lemma zih_armPair_fkg (k N : ℕ) :
     halfMeasure.real (zfk_LeftArmEvent k N) *

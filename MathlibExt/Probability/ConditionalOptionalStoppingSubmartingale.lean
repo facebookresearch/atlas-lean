@@ -127,7 +127,7 @@ private theorem tendsto_stoppedProcess_to_stoppedValueAtTop {g : Ω → ℝ}
 
 omit [IsProbabilityMeasure μ] in
 /-- Each term of the predictable part of a process is integrable. -/
-private theorem integrable_predictablePart (_hsub : Submartingale f ℱ μ) (n : ℕ) :
+private theorem integrable_predictablePart (n : ℕ) :
     Integrable (predictablePart f ℱ μ n) μ := by
   have hEq : predictablePart f ℱ μ n =
       fun ω => ∑ i ∈ Finset.range n, μ[f (i + 1) - f i | ℱ i] ω := by
@@ -144,7 +144,7 @@ its increments are the conditional expectations of the increments of
 private theorem submartingale_predictablePart (hsub : Submartingale f ℱ μ) :
     Submartingale (predictablePart f ℱ μ) ℱ μ := by
   apply submartingale_of_condExp_sub_nonneg stronglyAdapted_predictablePart'
-    (integrable_predictablePart hsub)
+    (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ))
   intro i j hij
   have hdiff : (predictablePart f ℱ μ j - predictablePart f ℱ μ i) =
       ∑ k ∈ Finset.Ico i j, μ[f (k + 1) - f k | ℱ k] := by
@@ -195,7 +195,7 @@ private theorem integral_predictablePart (hsub : Submartingale f ℱ μ) (n : �
     rw [← hdecomp]
     rfl
   rw [integral_add (integrable_martingalePart (fun k => hsub.integrable k) n)
-    (integrable_predictablePart hsub n)] at h1
+    (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n)] at h1
   linarith [h1, hMt_int]
 
 omit [IsProbabilityMeasure μ] in
@@ -215,11 +215,12 @@ private theorem eLpNorm_predictablePart_le (hsub : Submartingale f ℱ μ)
     filter_upwards [hsub.predictablePart_nonneg] with ω hω
     exact hω n
   have hA_sm : AEStronglyMeasurable (predictablePart f ℱ μ n) μ :=
-    (integrable_predictablePart hsub n).aestronglyMeasurable
+    (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n).aestronglyMeasurable
   have heq : eLpNorm (predictablePart f ℱ μ n) 1 μ
       = ENNReal.ofReal (∫ ω, predictablePart f ℱ μ n ω ∂μ) := by
     rw [eLpNorm_one_eq_lintegral_eNorm hA_sm,
-      ofReal_integral_eq_lintegral_ofReal (integrable_predictablePart hsub n) hA_nonneg]
+      ofReal_integral_eq_lintegral_ofReal
+        (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n) hA_nonneg]
     refine lintegral_congr_ae ?_
     filter_upwards [hA_nonneg] with ω hω
     rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg hω]
@@ -296,7 +297,8 @@ private theorem uniformIntegrable_predictablePart (hsub : Submartingale f ℱ μ
     rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs,
       abs_of_nonneg hnn, abs_of_nonneg (le_trans hnn hleω)]
     exact ENNReal.ofReal_le_ofReal hleω
-  refine ⟨(hUI_const.1).ae_mono (fun n => (integrable_predictablePart hsub n).aestronglyMeasurable)
+  refine ⟨(hUI_const.1).ae_mono
+    (fun n => (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n).aestronglyMeasurable)
     hle, ?_⟩
   refine (iSup_le fun n => ?_).trans_lt
     (ENNReal.coe_lt_top (r := ((R : ℝ≥0∞) + ENNReal.ofReal |∫ ω, f 0 ω ∂μ|).toNNReal))

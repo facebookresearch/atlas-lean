@@ -167,18 +167,6 @@ lemma ctc2_canonTcount_le_Tcount (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) :
   rw [Finset.mem_filter] at hx ⊢
   exact ⟨hx.1, ctc2_isTrifurcation_of_canonical hx.2⟩
 
-lemma ctc2_canonTcount_le_boundary_of_forestLeafInjection (ω : ConfigSpace (Sym2 (Site d)))
-    (n : ℕ) (h : daec_ForestLeafInjection ω n) :
-    ctc2_canonTcount d ω n ≤ boxSV_boundaryCard d n :=
-  le_trans (ctc2_canonTcount_le_Tcount ω n) (daec_Tcount_le_boundary_of_forestLeafInjection ω n h)
-
-lemma ctc2_canonTcount_le_boundary_of_subsingleton (ω : ConfigSpace (Sym2 (Site d)))
-    (n : ℕ) (hn : 1 ≤ n)
-    (hsub : ∀ x y, x ∈ box d n → IsTrifurcation d ω x → y ∈ box d n →
-      IsTrifurcation d ω y → x = y) :
-    ctc2_canonTcount d ω n ≤ boxSV_boundaryCard d n :=
-  le_trans (ctc2_canonTcount_le_Tcount ω n) (ctc2_count_of_subsingleton ω n hn hsub)
-
 namespace CtcWitness
 
 /-! ## C. The three-ray configuration -/
