@@ -4,3 +4,7 @@ Convex-Lipschitz-bounded and convex-smooth-bounded learning problems and their l
 
 - [Convex-Lipschitz-bounded and convex-smooth-bounded learning problems](convex-lipschitz-bounded-and-convex-smooth-bounded-learning.md)
 - [SGD rates and learnability of convex-Lipschitz-bounded problems](sgd-rates-and-learnability-of-convex-lipschitz-bounded-probl.md)
+- [Euclidean projection does not increase distance to a feasible comparator](projection-distance-to-comparator.md)
+- [Expected comparator bound for averaged unprojected SGD](unprojected-sgd-comparator-rate.md)
+- [Sample size for expected excess risk of unprojected SGD](sgd-expected-risk-sample-bound.md)
+- [Expected rate of averaged SGD for a strongly convex objective](strongly-convex-sgd-average-rate.md)

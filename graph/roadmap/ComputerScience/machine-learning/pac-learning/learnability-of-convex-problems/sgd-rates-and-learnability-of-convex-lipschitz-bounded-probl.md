@@ -4,20 +4,11 @@ This node collects stochastic gradient descent guarantees for convex-Lipschitz-b
 
 ## Expansion
 
-A sound expansion has separate pages for:
+The unprojected comparator rate, the expected sample bound for the unprojected learner, and the strongly convex uniform-average rate are separate results. The projection inequality supplies a proof ingredient, not the projected learning guarantee itself.
 
-1. **Unprojected SGD** (Shalev-Shwartz and Ben-David, Theorem 14.8): started at $0$ with step size
-   $\eta = B/(\rho\sqrt T)$ and unbiased subgradient estimates of norm at most $\rho$, the averaged iterate has expected
-   excess risk at most $B\rho/\sqrt T$ against every $w^*$ with $\lVert w^* \rVert \le B$. The average need not lie in
-   the hypothesis class.
-2. **Projected SGD,** a derivation from the source's projection step: for a nonempty, closed, convex $H$ inside the
-   ball of radius $B$, starting at the projection of $0$ onto $H$ and projecting every update onto $H$, the averaged
-   iterate lies in $H$ and has expected excess risk at most $B\rho/\sqrt T$ against $\inf_H L_D$.
-3. **Sample complexity.** $T = m \ge B^2\rho^2/\varepsilon^2$ gives expected excess at most $\varepsilon$, and by
-   Markov's inequality on the nonnegative excess of the projected learner, $m \ge B^2\rho^2/(\varepsilon^2\delta^2)$
-   gives excess at most $\varepsilon$ with probability at least $1 - \delta$; from an arbitrary feasible start the
-   distance bound is $2B$ and the thresholds are four times larger.
-4. Strongly convex rates and confidence boosting, as separate pages.
+1. **Exact projected rate.** For a nonempty closed convex hypothesis class $H$ contained in the radius-$B$ ball, start at the Euclidean projection of $0$ onto $H$, project every update, and use $\eta=B/(\rho\sqrt T)$. Show that the averaged iterate belongs to $H$ and has expected excess risk at most $B\rho/\sqrt T$ relative to $\inf_{w\in H}L_D(w)$.
+2. **Projected sample thresholds.** State the expected excess guarantee at $T=m\ge B^2\rho^2/\varepsilon^2$ and, for $0<\delta<1$, the one-run guarantee of excess at most $\varepsilon$ with probability at least $1-\delta$ at $m\ge B^2\rho^2/(\varepsilon^2\delta^2)$. The latter uses Markov's inequality on the nonnegative excess of the feasible output. Account also for an arbitrary feasible start: the initial comparator distance can be $2B$, and tuning the step size to this bound makes both sample thresholds four times as large.
+3. **Confidence boosting.** State a separate confidence-boosting procedure with its probability and sample guarantees, distinct from the one-run Markov bound.
 
 ## Depends on
 
@@ -26,6 +17,13 @@ A sound expansion has separate pages for:
 ## Related topics
 
 - [Convergence of stochastic gradient descent](../../../../Analysis/convex-analysis-and-variations/gradient-descent/integral-sgd-average-sub-le.md)
+
+## Proof depends on
+
+- [Euclidean projection does not increase distance to a feasible comparator](projection-distance-to-comparator.md)
+- [Expected comparator bound for averaged unprojected SGD](unprojected-sgd-comparator-rate.md)
+- [Sample size for expected excess risk of unprojected SGD](sgd-expected-risk-sample-bound.md)
+- [Expected rate of averaged SGD for a strongly convex objective](strongly-convex-sgd-average-rate.md)
 
 ## Sources
 
