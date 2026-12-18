@@ -67,8 +67,16 @@ theorem linearYonedaClassOfSingleCocycle_zero :
       (0 : Cocycle P.cochainComplex ((singleFunctor C 0).obj Y) (n : ℤ)) = 0 := by
   apply (ModuleCat.mono_iff_injective (P.linearYonedaHomologyIsoExt R Y n).hom).1
     (by infer_instance)
-  simp only [linearYonedaClassOfSingleCocycle_read, map_zero, CohomologyClass.mk_zero,
-    extEquivCohomologyClass_symm_zero]
+  change (P.linearYonedaHomologyIsoExt R Y n).hom.hom
+      (linearYonedaClassOfSingleCocycle R P n
+        (0 : Cocycle P.cochainComplex ((singleFunctor C 0).obj Y) (n : ℤ))) =
+    (P.linearYonedaHomologyIsoExt R Y n).hom.hom 0
+  calc
+    _ = P.extEquivCohomologyClass.symm (CohomologyClass.mk
+        (0 : Cocycle P.cochainComplex ((singleFunctor C 0).obj Y) (n : ℤ))) :=
+      linearYonedaClassOfSingleCocycle_read R P n _
+    _ = 0 := by rw [CohomologyClass.mk_zero, extEquivCohomologyClass_symm_zero]
+    _ = _ := ((P.linearYonedaHomologyIsoExt R Y n).hom.hom.map_zero).symm
 
 /-- The actual original kernel construction is additive in the native single cocycle. -/
 theorem linearYonedaClassOfSingleCocycle_add
@@ -77,8 +85,23 @@ theorem linearYonedaClassOfSingleCocycle_add
       linearYonedaClassOfSingleCocycle R P n z + linearYonedaClassOfSingleCocycle R P n z' := by
   apply (ModuleCat.mono_iff_injective (P.linearYonedaHomologyIsoExt R Y n).hom).1
     (by infer_instance)
-  simp only [linearYonedaClassOfSingleCocycle_read, map_add, CohomologyClass.mk_add,
-    extEquivCohomologyClass_symm_add]
+  change (P.linearYonedaHomologyIsoExt R Y n).hom.hom
+      (linearYonedaClassOfSingleCocycle R P n (z + z')) =
+    (P.linearYonedaHomologyIsoExt R Y n).hom.hom
+      (linearYonedaClassOfSingleCocycle R P n z + linearYonedaClassOfSingleCocycle R P n z')
+  calc
+    _ = P.extEquivCohomologyClass.symm (CohomologyClass.mk (z + z')) :=
+      linearYonedaClassOfSingleCocycle_read R P n _
+    _ = P.extEquivCohomologyClass.symm (CohomologyClass.mk z) +
+        P.extEquivCohomologyClass.symm (CohomologyClass.mk z') := by
+      rw [CohomologyClass.mk_add, extEquivCohomologyClass_symm_add]
+    _ = (P.linearYonedaHomologyIsoExt R Y n).hom.hom
+          (linearYonedaClassOfSingleCocycle R P n z) +
+        (P.linearYonedaHomologyIsoExt R Y n).hom.hom
+          (linearYonedaClassOfSingleCocycle R P n z') :=
+      congrArg₂ (· + ·) (linearYonedaClassOfSingleCocycle_read R P n z).symm
+        (linearYonedaClassOfSingleCocycle_read R P n z').symm
+    _ = _ := ((P.linearYonedaHomologyIsoExt R Y n).hom.hom.map_add _ _).symm
 
 /-- The actual native single-cocycle-to-homology construction as an additive map. -/
 def linearYonedaClassOfSingleCocycleAddHom :
@@ -97,8 +120,15 @@ def cohomologyClassToLinearYonedaHomology :
     change linearYonedaClassOfSingleCocycle R P n z = 0
     apply (ModuleCat.mono_iff_injective (P.linearYonedaHomologyIsoExt R Y n).hom).1
       (by infer_instance)
-    rw [map_zero, linearYonedaClassOfSingleCocycle_read,
-      CohomologyClass.mk_eq_zero_iff.2 hz, extEquivCohomologyClass_symm_zero])
+    change (P.linearYonedaHomologyIsoExt R Y n).hom.hom
+        (linearYonedaClassOfSingleCocycle R P n z) =
+      (P.linearYonedaHomologyIsoExt R Y n).hom.hom 0
+    have hz' : CohomologyClass.mk z = 0 := (CohomologyClass.mk_eq_zero_iff z).2 hz
+    calc
+      _ = P.extEquivCohomologyClass.symm (CohomologyClass.mk z) :=
+        linearYonedaClassOfSingleCocycle_read R P n z
+      _ = 0 := by rw [hz', extEquivCohomologyClass_symm_zero]
+      _ = _ := ((P.linearYonedaHomologyIsoExt R Y n).hom.hom.map_zero).symm)
 
 /-- Original native representatives give the same actual linear Yoneda homology class. -/
 @[simp]

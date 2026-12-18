@@ -110,7 +110,7 @@ theorem principalRightTorPresentationMap_kernel :
       (projectivePresentationFirstDerivedKernelIso (rightTensorGroup.{uR, v} R N)
         (sequence.{uR, v} R a) (sequence_shortExact R a ha)).hom ≫
           principalTensorCyclePresentationMap.{uR, v} R N a b r s h := by
-  simpa only [principalRightTorPresentationMap, sequence,
+  simpa only [principalRightTorPresentationMap, quotient, sequence, ShortComplex.cokernelSequence,
     principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₂,
     principalPresentationMorphism_τ₃, principalTensorCyclePresentationMap] using
     projectivePresentationFirstDerivedKernelIso_naturality (rightTensorGroup.{uR, v} R N)
@@ -128,7 +128,7 @@ theorem principalRightTorPresentationMap_delta :
       projectivePresentationDelta (rightTensorGroup.{uR, v} R N)
         (sequence.{uR, v} R a) (sequence_shortExact R a ha) ≫
           (rightTensorGroup.{uR, v} R N).map (leftMultiplication.{uR, v} R r) := by
-  simpa only [principalRightTorPresentationMap, sequence,
+  simpa only [principalRightTorPresentationMap, quotient, sequence, ShortComplex.cokernelSequence,
     principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃] using
     projectivePresentationDelta_naturality (rightTensorGroup.{uR, v} R N)
       (sequence.{uR, v} R a) (sequence_shortExact R a ha)
@@ -156,29 +156,38 @@ theorem principalRightTorPresentationMap_annihilator :
   have hu : F.map (leftMultiplication.{uR, v} R r) ≫ U.hom =
       U.hom ≫ AddCommGrpCat.ofHom (coefficientAction R r N) :=
     regularRightTensorUnitIso_leftMultiplication.{uR, v} R N r
+  let φ := principalPresentationMorphism.{uR, v} R a b r s h
+  have hδ : (F.leftDerived 1).map φ.τ₃ ≫ projectivePresentationDelta F Sb hSb =
+      projectivePresentationDelta F Sa hSa ≫ F.map φ.τ₁ :=
+    projectivePresentationDelta_naturality F Sa hSa Sb hSb φ
+  have hunit : F.map φ.τ₁ ≫ U.hom =
+      U.hom ≫ AddCommGrpCat.ofHom (coefficientAction R r N) := by
+    simpa only [φ, principalPresentationMorphism_τ₁, Sa, Sb, sequence,
+      ShortComplex.cokernelSequence] using hu
+  have hmodel : (F.leftDerived 1).map φ.τ₃ ≫
+        (projectivePresentationDelta F Sb hSb ≫ U.hom) =
+      (projectivePresentationDelta F Sa hSa ≫ U.hom) ≫
+        AddCommGrpCat.ofHom (coefficientAction R r N) := by
+    calc
+      _ = ((F.leftDerived 1).map φ.τ₃ ≫ projectivePresentationDelta F Sb hSb) ≫
+          U.hom := (Category.assoc _ _ _).symm
+      _ = (projectivePresentationDelta F Sa hSa ≫ F.map φ.τ₁) ≫ U.hom :=
+        congrArg (fun m : (F.leftDerived 1).obj Sa.X₃ ⟶ F.obj Sb.X₁ => m ≫ U.hom) hδ
+      _ = projectivePresentationDelta F Sa hSa ≫ (F.map φ.τ₁ ≫ U.hom) :=
+        Category.assoc _ _ _
+      _ = projectivePresentationDelta F Sa hSa ≫
+          (U.hom ≫ AddCommGrpCat.ofHom (coefficientAction R r N)) :=
+        congrArg (fun m : F.obj Sa.X₁ ⟶ coefficientGroup R N =>
+          projectivePresentationDelta F Sa hSa ≫ m) hunit
+      _ = _ := (Category.assoc _ _ _).symm
   apply (cancel_mono (annihilatorInclusion R N b)).1
-  calc
-    (principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
-        (principalRightTorOneIso.{uR, v} R N b hb).hom) ≫ annihilatorInclusion R N b =
-        principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
-          (projectivePresentationDelta F Sb hSb ≫ U.hom) := by
-      simp only [Category.assoc, principalRightTorOneIso_hom_inclusion.{uR, v} R N b hb,
-        projectivePresentationDelta, F, Sb, hSb, U]
-    _ = projectivePresentationDelta F Sa hSa ≫ F.map (leftMultiplication.{uR, v} R r) ≫
-        U.hom := by
-      simpa only [Category.assoc] using congrArg (fun m => m ≫ U.hom) hd
-    _ = projectivePresentationDelta F Sa hSa ≫ U.hom ≫
-        AddCommGrpCat.ofHom (coefficientAction R r N) := by
-      simpa only [Category.assoc] using
-        congrArg (fun m => projectivePresentationDelta F Sa hSa ≫ m) hu
-    _ = ((principalRightTorOneIso.{uR, v} R N a ha).hom ≫ annihilatorInclusion R N a) ≫
-        AddCommGrpCat.ofHom (coefficientAction R r N) := by
-      simpa only [Category.assoc, projectivePresentationDelta, F, Sa, hSa, U] using
-        (congrArg (fun m => m ≫ AddCommGrpCat.ofHom (coefficientAction R r N))
-          (principalRightTorOneIso_hom_inclusion.{uR, v} R N a ha)).symm
-    _ = ((principalRightTorOneIso.{uR, v} R N a ha).hom ≫
-        principalAnnihilatorPresentationMap R N a b r s h) ≫ annihilatorInclusion R N b := by
-      simp only [Category.assoc, principalAnnihilatorPresentationMap_inclusion R N a b r s h]
+  simpa only [Category.assoc, principalRightTorPresentationMap, quotient, sequence,
+    ShortComplex.cokernelSequence, φ, principalPresentationMorphism_τ₃,
+    principalRightTorOneIso_hom_inclusion.{uR, v} R N a ha,
+    principalRightTorOneIso_hom_inclusion_assoc.{uR, v} R N a ha,
+    principalRightTorOneIso_hom_inclusion.{uR, v} R N b hb,
+    principalAnnihilatorPresentationMap_inclusion R N a b r s h,
+    projectivePresentationDelta, F, Sa, Sb, hSa, hSb, U] using! hmodel
 
 /-- Every original coefficient reader transforms by the degree-one scalar `r`. -/
 theorem principalRightTorPresentationMap_read
@@ -232,6 +241,13 @@ theorem principalRightTorPresentationMapAt_annihilator (a b r s : R)
         principalAnnihilatorPresentationMap R (L.obj M) a b r s h :=
   principalRightTorPresentationMap_annihilator.{uR, max w t} R
     ((ModuleCat.uliftFunctor.{max uR w t, w} R).obj M) a b r s h ha hb
+
+/-- The native right-tensor additive dictionary at an explicit raw coefficient universe. -/
+local instance principalRawRightTensorAdditive (M : ModuleCat.{v} R) :
+    ((ModuleCat.BalancedTensor.groupBifunctor.{uR, v} R).flip.obj M).Additive where
+  map_add {_P _P'} f g :=
+    NatTrans.congr_app ((ModuleCat.BalancedTensor.groupBifunctor.{uR, v} R).map_add
+      (f := f) (g := g)) M
 
 /-- Coefficient maps lifted from the original universe commute with the actual presentation map. -/
 @[reassoc]
