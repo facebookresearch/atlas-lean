@@ -8,7 +8,8 @@ Whatever $A$ does, the vertex it matches at step $k$ is the one the next arrival
 
 ## Depends on
 
-- [The RANKING algorithm](ranking-algorithm.md)
+- [Deterministic online bipartite matching algorithm](../online-bipartite-matching/online-matcher.md)
+- [Number of arrivals an online matcher matches](../online-bipartite-matching/matched.md)
 
 ## Sources
 
