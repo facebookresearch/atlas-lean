@@ -9,7 +9,8 @@ Fix integers $k \ge 2$ and $r \ge 0$ and one class of $k$-head finite automata,
 one-way or two-way and deterministic or nondeterministic. The inputs are
 automata $B$ of that class in which, on every input word and in every run,
 each head makes at most $r$ reversals. The alphabet, listed in its order, is
-part of the input. Write $L(B)$ for the language of $B$.
+part of the input. Write $L(B)$ for the language of $B$. Universality means
+$L(B)=A^*$ even under the promise, not merely $L(B)=a_1^*\cdots a_m^*$.
 
 Each of the following problems is undecidable without a restriction on the
 languages and decidable under the promise that the languages are letter-bounded:
@@ -30,6 +31,18 @@ languages and decidable under the promise that the languages are letter-bounded:
 - [Language tests for multi-head finite automata are not semi-decidable](non-semidecidable-language-tests.md)
 - [Decidable predicates are recognizable by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable-2.md)
 - [Semilinear letter counts for reversal-bounded multi-head automata](semilinear-counts-with-bounded-reversals.md)
+- [Coefficients in finite-state elimination](../../../automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/elim-coeff.md)
+- [Constant terms in finite-state elimination](../../../automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/elim-const.md)
+- [Solving a system of language equations](../../../automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/exists-regex-of-system.md)
+- [Effective translations between semilinear descriptions and Presburger formulas](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/semilinear-sets-are-the-presburger-definable-sets.md)
+- [Quantifier elimination and decision for Presburger arithmetic](../../../../Logic/first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
+
+## Expansion
+
+Record the effective construction of a description of the accepted block
+lengths from the transition table and reversal bound. Lemma 19 gives
+semilinearity but does not state this algorithm. The construction needs to
+account for stationary moves, end markers and blocks of length zero.
 
 ## Sources
 
