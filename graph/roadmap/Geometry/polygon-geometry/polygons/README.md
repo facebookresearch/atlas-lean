@@ -1,6 +1,6 @@
-# Polygons and quadrilaterals
+# Euclidean polygon geometry
 
-Theorems about quadrilaterals, cyclic polygons and squares erected on polygon sides.
+Metric and affine identities for quadrilaterals in Euclidean spaces, circle and square constructions, and reflection in planar polygonal rooms. The last topic allows any number of sides at least three.
 
 - [Constructions with squares](square-constructions/README.md)
 - [Brahmagupta's formula](brahmagupta-area.md)
