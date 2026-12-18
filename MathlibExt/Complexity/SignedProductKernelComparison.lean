@@ -105,9 +105,9 @@ for every finite $q\ge1$ the randomized score has at least the $q$-norm of the h
 score. A negative coordinate parameter specifies a signed sum, not a probability law.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 10.42, equation (10.16), pp. 302–303, for the norm comparison.
-The signed transition-kernel expression and the convex-test strengthening for positive word
-length or the empty word are proved here. -/
+May 2021 arXiv edition, Definition 10.40, equation (10.14), p. 301, for the operator $T_r$
+(not read; unverified); Theorem 10.42, equation (10.16), pp. 302–303, for the norm comparison.
+The comparison for an arbitrary convex $\phi$, for every $n$, is derived here. -/
 theorem signed_product_kernel_comparison {A : Type*} [Fintype A] [DecidableEq A] (w : A → ℝ)
     (pos : ∀ a, 0 ≤ w a) (law : (∑ a, w a) = 1) (n : ℕ) (f : (Fin n → A) → ℝ) :
     let T := fun (t : Fin n → ℝ) (x : Fin n → A) =>
