@@ -13,6 +13,10 @@ Thus Fubini's theorem applies at almost every $x$, without requiring integrabili
 
 ## Expansion
 
+- Prove that $K(x,\cdot)\in L^2(Y,\nu)$ for $\mu$-[almost every](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) $x\in X$ (stated without proof in Paulin, 2018–2019, §1.4, example (3), p. 36).
+- Prove that for $f\in L^2(Y,\nu)$ and every $x$ with $K(x,\cdot)\in L^2(Y,\nu)$, the product $K(x,\cdot)f$ is $\nu$-integrable and $\bigl|\int_Y K(x,y)f(y)\,d\nu(y)\bigr|\le\|K(x,\cdot)\|_2\|f\|_2$ (stated without proof in Paulin, 2018–2019, §1.4, example (3), p. 36).
+- Prove that, when $L^2(X,\mu)$ and $L^2(Z,\rho)$ are [separable](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md), a kernel in $L^2(X\times Z,\mu\otimes\rho)$ is determined almost everywhere by the operator $L^2(Z,\rho)\to L^2(X,\mu)$ it defines (Garrett, 2017, §6.5, pp. 8–9).
+
 - For $\mu\otimes\rho$-almost every $(x,z)$, the row $K(x,\cdot)$ and the column $L(\cdot,z)$ are square-integrable and their product is integrable. Integration in $y$ on these pairs, with value zero elsewhere, defines a measurable representative of $M$.
 - This operation on kernels descends to a complex-bilinear map into $L^2(X\times Z,\mu\otimes\rho)$ and satisfies $\|M\|_2\leq\|K\|_2\|L\|_2$: the pointwise bound is the product of the row and column norms. In particular, changing an input kernel on a product null set does not change the output class.
 - For every $g\in L^2(Z,\rho)$ one has $T_K(T_L g)=T_Mg$ as elements of $L^2(X,\mu)$; any square-integrable kernel giving this composite agrees with $M$ almost everywhere for $\mu\otimes\rho$.
@@ -28,6 +32,8 @@ Thus Fubini's theorem applies at almost every $x$, without requiring integrabili
 - [Hölder's inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): bound the product of a row and a column with exponents $2,2$.
 - [Tonelli's theorem](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): integrate the squared slice bounds and the absolute values of the integrands.
 - [Fubini's theorem](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchange $y$ and $z$ for almost every $x$ in the action of the composite.
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the row slices are square-integrable off a null set.
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the uniqueness step assumes separable $L^2$ spaces.
 
 ## Sources
 
