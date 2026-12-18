@@ -420,9 +420,9 @@ private theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bo
   exact ⟨ts, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hts,
     List.mapM_eq_some_iff_forall₂.mp hm⟩
 
--- A private special case, for frames that hold the canonical encodings of natural numbers, of the
--- fact that `countCheck false x [true, true]` accepts exactly when the frames of `x` are pairwise
--- distinct; the general statement is not part of this module.
+-- `countCheck false x [true, true]` accepts exactly when the frames of `x` are pairwise distinct.
+-- This lemma states only the case the verifier needs, the canonical encoding of a list of natural
+-- numbers, and is kept private: a general public form belongs with the frame-multiplicity check.
 private theorem countCheck_nodup (L : List ℕ) :
     countCheck false (((L.map encodeNat).map delimit).flatten) [true, true] = decide L.Nodup := by
   have hinj : Function.Injective encodeNat := fun a b hab => by
