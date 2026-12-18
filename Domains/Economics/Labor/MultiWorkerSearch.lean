@@ -49,19 +49,33 @@ firm size density and the consistency of market tightness.
 
 ## Implementation notes
 
-Employment $n$ is a nonnegative real number. The value equations are required at every
-employment level $n > 0$ and time $t \in \mathbb{R}$, for almost every productivity under $F$,
-and the firm's value is right-continuous at $n = 0$, so that $J(0, t; z)$ in the free-entry
-condition is the value of an entrant. The source writes the entry of new firms in the equation
-for the density as a source term at $n = 0$; here it is the limit of the flow of firms across
-size $n$ as $n \to 0^+$, and the equation for the density is required for almost every $n > 0$,
-as the source studies firm size distributions that are almost everywhere twice continuously
-differentiable in $n$ (§3.1, p. 591). The integrals of the equilibrium conditions are required to
-exist. The value equations, the bargaining condition, optimal vacancy posting and the
-equilibrium conditions take the primitives as they are; the standing assumptions are the separate
-predicate `Economy.Assumptions`. The source states the bargaining condition (2) with a weight
-$\varphi$ and divides by $\varphi$ and by $1 - \varphi$; `Economy.Assumptions` requires
-$\varphi \in (0, 1)$.
+Employment $n$ is a nonnegative real number. An equilibrium runs from date $0$ on: its conditions
+are required at every time $t \ge 0$, so that a path that starts from a given distribution of
+firms at date $0$ counts. The functions of an allocation are defined at every real time and
+derivatives in $t$ are two-sided; a path given on $[0, \infty)$ with right derivatives at $0$
+extends linearly to $t < 0$.
+
+The value equations, the bargaining condition and optimal vacancy posting are required at every
+employment level $n > 0$, for almost every productivity under $F$, and the firm's value is
+right-continuous at $n = 0$, so that $J(0, t; z)$ in the free-entry condition is the value of an
+entrant. The equation for the density is required for almost every $n > 0$, as the source studies
+firm size distributions that are almost everywhere twice continuously differentiable in $n$
+(§3.1, p. 591). The source writes the entry of new firms as a term $e(t) f(z) j(n)$ in (13), with
+$j$ the indicator of $n = 0$; here $g$ is a density against $dn\, dF(z)$, as in (9), (14) and
+(15), and entry is the limit $e(t)$ of the flow of firms across size $n$ as $n \to 0^+$.
+
+The integrals of the equilibrium conditions are required to exist, and a dynamic equilibrium has
+$u(t) > 0$ and $\bar v(t) > 0$, where $\theta(t) = \bar v(t)/u(t)$ and
+$q(\theta(t)) = M(u(t), \bar v(t))/\bar v(t)$ are defined.
+
+The value equations, the bargaining condition, optimal vacancy posting and the equilibrium
+conditions take the primitives as they are; the standing assumptions are the separate predicate
+`Economy.Assumptions`. There $y(\cdot; z)$ is continuous on $[0, \infty)$ and continuously
+differentiable on $(0, \infty)$, which admits the Cobb–Douglas technologies $z n^\alpha$,
+$\alpha \in (0, 1)$, of §3.2 (p. 593); $y$ is strictly increasing in $z$ at each $n > 0$, as
+$y(0; z) = 0$ for every $z$; and the returns to scale of $M$ are required at positive arguments.
+The source states the bargaining condition (2) with a weight $\varphi$ and divides by $\varphi$
+and by $1 - \varphi$; `Economy.Assumptions` requires $\varphi \in (0, 1)$.
 
 ## References
 
@@ -88,7 +102,8 @@ Source: introduced here, for the model of [D. Acemoglu and W. B. Hawkins, *Searc
 multi-worker firms* (§2, pp. 587–589)][acemoglu2014multiworker], in which a unit measure of
 risk-neutral workers and a large measure of risk-neutral firms discount at rate $r \ge 0$ in
 continuous time, entrants draw a productivity $z > 0$ from $F$ that they keep for life, start with
-no workers and meet unemployed workers through vacancies, and the primitives satisfy (1)–(3). -/
+no workers and meet unemployed workers through vacancies, and the primitives satisfy (1) and
+(3). -/
 structure Economy where
   /-- The discount rate $r$. -/
   r : ℝ
@@ -243,10 +258,10 @@ Source: introduced here, for the Hamilton–Jacobi–Bellman equation (4) of [D.
 W. B. Hawkins, *Search with multi-worker firms* (§3.1, p. 590)][acemoglu2014multiworker]. -/
 def FirmValueEquation (A : Allocation) (n t z : ℝ) : Prop :=
   DifferentiableAt ℝ (fun m => A.J m t z) n ∧ DifferentiableAt ℝ (fun τ => A.J n τ z) t ∧
-    ∃ m, IsGreatest ((fun v => -E.c v + E.q (A.θ t) * v * deriv (fun m => A.J m t z) n) ''
-      Ici 0) m ∧
+    ∃ x, IsGreatest ((fun v => -E.c v + E.q (A.θ t) * v * deriv (fun m => A.J m t z) n) ''
+      Ici 0) x ∧
       (E.r + E.δ) * A.J n t z - deriv (fun τ => A.J n τ z) t =
-        E.y n z - n * A.w n t z - E.s * n * deriv (fun m => A.J m t z) n + m
+        E.y n z - n * A.w n t z - E.s * n * deriv (fun m => A.J m t z) n + x
 
 /-- **Optimal vacancy posting in a search economy with multi-worker firms.** In a search economy
 with multi-worker firms with vacancy cost $c(v)$ and vacancy-filling rate $q(\theta)$, an
@@ -336,8 +351,8 @@ def sizeFlow (A : Allocation) (n t z : ℝ) : ℝ :=
 multi-worker firms with entry cost $k$, productivity distribution $F$, separation rate $s$,
 destruction rate $\delta$ and vacancy-filling rate $q(\theta)$, an allocation with tightness
 $\theta(t)$, values $V^u(t)$, $J(n, t; z)$ and $V(n, t; z)$, vacancies $v(n, t; z)$, wages
-$w(n, t; z)$, density $g(n, t; z)$ and entry rate $e(t)$ is a dynamic equilibrium when, for all
-times $t \in \mathbb{R}$:
+$w(n, t; z)$, density $g(n, t; z)$ and entry rate $e(t)$ is a dynamic equilibrium when, at every
+time $t \ge 0$:
 
 1. for $F$-almost every productivity $z$: $J(\cdot, t; z)$ is right-continuous at $0$, and at every
    $n > 0$ the firm's value equation, the worker's value equation and the bargaining condition
@@ -355,30 +370,32 @@ times $t \in \mathbb{R}$:
    and entry is at $n = 0$ at rate $e(t)$: $\Phi(n, t; z) \to e(t)$ as $n \to 0^+$;
 5. tightness is consistent: with $u(t) = 1 - \int\!\!\int n\, g(n, t; z)\, dn\, dF(z)$ and
    $\bar v(t) = \int\!\!\int v(n, t; z)\, g(n, t; z)\, dn\, dF(z)$, the integrals over $n > 0$
-   existing, $u(t) > 0$ and $\theta(t) = \bar v(t)/u(t)$.
+   existing, $u(t) > 0$, $\bar v(t) > 0$ and $\theta(t) = \bar v(t)/u(t)$.
 
 Source: introduced here, for the dynamic equilibrium of [D. Acemoglu and W. B. Hawkins, *Search
 with multi-worker firms* (§3.1, (12)–(15) and Definition 1, pp. 591–593)][acemoglu2014multiworker],
 which also records the cumulative firm size distribution $G$ with density $g$ and the measure
 $x(t) = \int\!\!\int g\, dn\, dF(z)$ of active firms. -/
 def IsDynamicEquilibrium (A : Allocation) : Prop :=
-  (∀ᵐ z ∂E.F, ∀ t, ContinuousWithinAt (fun n => A.J n t z) (Ici 0) 0 ∧
-    ∀ n, 0 < n → E.FirmValueEquation A n t z ∧ E.WorkerValueEquation A n t z ∧
-      E.Bargaining A n t z ∧ E.IsOptimalVacancies A n t z) ∧
-  (∀ t, E.UnemployedValueEquation A t) ∧
-  (∀ t, Integrable (fun z => A.J 0 t z) E.F ∧ ∫ z, A.J 0 t z ∂E.F ≤ E.k ∧
-    (0 < A.e t → ∫ z, A.J 0 t z ∂E.F = E.k)) ∧
-  (∀ t, 0 ≤ A.e t) ∧
-  (∀ᵐ z ∂E.F, ∀ t, (∀ᵐ n ∂volume.restrict (Ioi 0), 0 ≤ A.g n t z ∧
-      DifferentiableAt ℝ (fun τ => A.g n τ z) t ∧
-      DifferentiableAt ℝ (fun m => E.sizeFlow A m t z) n ∧
-      deriv (fun τ => A.g n τ z) t =
-        -deriv (fun m => E.sizeFlow A m t z) n - E.δ * A.g n t z) ∧
-    Tendsto (fun n => E.sizeFlow A n t z) (𝓝[>] 0) (𝓝 (A.e t))) ∧
-  (∀ t, Integrable (fun p : ℝ × ℝ => p.1 * A.g p.1 t p.2) E.firmMeasure ∧
-    0 < 1 - ∫ p, p.1 * A.g p.1 t p.2 ∂E.firmMeasure ∧
-    A.θ t = (∫ p, A.v p.1 t p.2 * A.g p.1 t p.2 ∂E.firmMeasure) /
-      (1 - ∫ p, p.1 * A.g p.1 t p.2 ∂E.firmMeasure))
+  ∀ t, 0 ≤ t →
+    (∀ᵐ z ∂E.F, ContinuousWithinAt (fun n => A.J n t z) (Ici 0) 0 ∧
+      ∀ n, 0 < n → E.FirmValueEquation A n t z ∧ E.WorkerValueEquation A n t z ∧
+        E.Bargaining A n t z ∧ E.IsOptimalVacancies A n t z) ∧
+    E.UnemployedValueEquation A t ∧
+    (Integrable (fun z => A.J 0 t z) E.F ∧ ∫ z, A.J 0 t z ∂E.F ≤ E.k ∧
+      (0 < A.e t → ∫ z, A.J 0 t z ∂E.F = E.k)) ∧
+    0 ≤ A.e t ∧
+    (∀ᵐ z ∂E.F, (∀ᵐ n ∂volume.restrict (Ioi 0), 0 ≤ A.g n t z ∧
+        DifferentiableAt ℝ (fun τ => A.g n τ z) t ∧
+        DifferentiableAt ℝ (fun m => E.sizeFlow A m t z) n ∧
+        deriv (fun τ => A.g n τ z) t =
+          -deriv (fun m => E.sizeFlow A m t z) n - E.δ * A.g n t z) ∧
+      Tendsto (fun n => E.sizeFlow A n t z) (𝓝[>] 0) (𝓝 (A.e t))) ∧
+    (Integrable (fun p : ℝ × ℝ => p.1 * A.g p.1 t p.2) E.firmMeasure ∧
+      0 < 1 - ∫ p, p.1 * A.g p.1 t p.2 ∂E.firmMeasure ∧
+      0 < ∫ p, A.v p.1 t p.2 * A.g p.1 t p.2 ∂E.firmMeasure ∧
+      A.θ t = (∫ p, A.v p.1 t p.2 * A.g p.1 t p.2 ∂E.firmMeasure) /
+        (1 - ∫ p, p.1 * A.g p.1 t p.2 ∂E.firmMeasure))
 
 /-- **Assumption 1 of a search economy with multi-worker firms.** A search economy with
 multi-worker firms with production function $y(n; z)$ and bargaining weight $\varphi$ satisfies
