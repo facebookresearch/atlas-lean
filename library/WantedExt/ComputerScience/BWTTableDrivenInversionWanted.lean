@@ -37,14 +37,13 @@ namespace Cslib.Bioinformatics.Indexing.BWT
 
 /-- **Table-driven inversion of the Burrows–Wheeler transform of a primitive word.** Let `w` be a
 primitive word (`MetaMathlibExt.IsPrimitiveWord`: nonempty and not a proper power) of length `n`
-over a linearly ordered alphabet. Then:
-
-1. its `n` cyclic rotations `w.rotate i`, `i < n`, are pairwise distinct;
-2. let `L = cyclicBwt w` be the last column of the matrix of these rotations sorted in
-   lexicographic order, and `I = cyclicIndex w` the row of that matrix that holds `w`. For a row
-   `r < n`, let `C[L[r]]` be the number of letters of `L` smaller than `L[r]`, let `P[r]` be the
-   number of occurrences of `L[r]` among `L[0], …, L[r - 1]`, and let `T(r) = C[L[r]] + P[r]`.
-   Then for every `i < n`, `T^i(I)` is a row of the matrix and `w[n - 1 - i] = L[T^i(I)]`.
+over a linearly ordered alphabet. Its `n` cyclic rotations `w.rotate i`, `i < n`, are then
+pairwise distinct (stated by `MetaMathlibExt.isPrimitiveWord_iff_nodup_cyclicPermutations`, not
+by this declaration). Let `L = cyclicBwt w` be the last column of the matrix of these rotations
+sorted in lexicographic order, and `I = cyclicIndex w` the row of that matrix that holds `w`. For
+a row `r < n`, let `C[L[r]]` be the number of letters of `L` smaller than `L[r]`, let `P[r]` be
+the number of occurrences of `L[r]` among `L[0], …, L[r - 1]`, and let `T(r) = C[L[r]] + P[r]`.
+Then for every `i < n`, `T^i(I)` is a row of the matrix and `w[n - 1 - i] = L[T^i(I)]`.
 
 In Lean, `T` is `lf` applied to `L` with its letters lifted to `WithBot α`. The lift keeps the
 order of the letters and adds no `⊥`, so at every row `r < n` this is `C[L[r]] + P[r]`.
@@ -59,9 +58,8 @@ setting of a primitive word, whose cyclic rotations are distinct, and the invers
 transform by a permutation of its rows. -/
 theorem_wanted getElem?_cyclicBwt_lf_iterate_cyclicIndex {α : Type*} [LinearOrder α]
     (w : List α) (hw : MetaMathlibExt.IsPrimitiveWord w) :
-    ((List.range w.length).map w.rotate).Nodup ∧
-      ∀ i < w.length,
-        (cyclicBwt w)[(lf ((cyclicBwt w).map ((↑) : α → WithBot α)))^[i] (cyclicIndex w)]? =
-          w[w.length - 1 - i]?
+    ∀ i < w.length,
+      (cyclicBwt w)[(lf ((cyclicBwt w).map ((↑) : α → WithBot α)))^[i] (cyclicIndex w)]? =
+        w[w.length - 1 - i]?
 
 end Cslib.Bioinformatics.Indexing.BWT
