@@ -16,7 +16,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Topology.Order.LeftRightLim
 import Mathlib.Algebra.Polynomial.Degree.Operations
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import MathlibExt.Probability.Distributions.GaussianLinearCombination
+import MathlibExt.Probability.Distributions.GaussianIndependentCombination
 
 /-!
 # Taylor smoothness classes and linear estimators in a regression-discontinuity model
