@@ -51,7 +51,7 @@ RULES = [{"type": "deletion"}, {"type": "merge_queue", "parameters": {"merge_met
 PINNED = [{"context": name, "app": ACTIONS} for name in CHECKS]
 REQUIRED = [{"context": name, "app": None} for name in CHECKS]
 PASSING = [{"__typename": "CheckRun", "name": name, "conclusion": "SUCCESS"} for name in CHECKS]
-ENTRIES = {"MathlibExt/": "lean", "graph/": "graph", "docs/": "docs"}  # main's merge areas in these tests
+ENTRIES = {"library/MathlibExt/": "lean", "graph/": "graph", "docs/": "docs"}  # main's merge areas in these tests
 NAMES = {"lean", "graph", "docs", "other"}
 
 
@@ -576,7 +576,7 @@ class MergeTasks(unittest.TestCase):
     def test_a_cached_merge_task_whose_area_main_renamed_holds_nothing(self):
         github = FakeGitHub([pr(20, author="akiezun", branch="merge/lean/adam")])
         first = run(github)
-        renamed = {"MathlibExt/": "lean4", "graph/": "graph", "docs/": "docs"}
+        renamed = {"library/MathlibExt/": "lean4", "graph/": "graph", "docs/": "docs"}
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):  # #20 is not read again
             later = work_in_progress.index(github, tasks_json(), first, None, None, OWNERS, NOW + timedelta(minutes=15),
                                            entries=renamed)
@@ -1318,11 +1318,13 @@ class CIWorkLists(unittest.TestCase):
         self.assertLess(max(names.index("Restore package builds"), names.index("Restore this commit's build")),
                         names.index(gap))
         self.assertLess(names.index(gap), names.index("Dump the declarations' dependencies"))
-        # A dump is reused when what it reads is the same: those libraries' Lean, the pins, its scripts and the
-        # declarations listed before it. Only a dump made here is saved, under the key it was looked up by.
+        # A dump is reused when what it reads is the same: those libraries' Lean (in library/<name>, or
+        # library/tests/<name> for a test library), the pins, its scripts and the declarations listed before it.
+        # Only a dump made here is saved, under the key it was looked up by.
         script = (HERE.parent / "checks" / "list_v2_modules.sh").read_text()
         libraries = re.search(r"libraries=\(([A-Za-z][A-Za-z0-9 ]*)\)", script)  # its default list
-        globs = ", ".join(f"'{library}/**/*.lean'" for library in libraries.group(1).split())
+        globs = ", ".join(f"'library/{'tests/' if library.endswith('Test') else ''}{library}/**/*.lean'"
+                          for library in libraries.group(1).split())
         self.assertIn("key: work-lists-dump-${{ github.event_name == 'workflow_dispatch' && "
                       "inputs.work_lists_runner || '16-core-ubuntu' }}-${{ hashFiles('lean-toolchain', "
                       "'lake-manifest.json', "
