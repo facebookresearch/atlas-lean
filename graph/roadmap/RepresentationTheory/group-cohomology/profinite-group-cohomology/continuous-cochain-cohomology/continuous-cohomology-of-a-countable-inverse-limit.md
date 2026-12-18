@@ -15,13 +15,13 @@ discrete modules $A_n$ and $\varprojlim^1$ the [first derived limit](first-deriv
 ## Expansion
 
 - Prove that for an inverse system of discrete $G$-modules $(A_n)$, the right derived [functors](../../../../CategoryTheory/categories-and-functors/functor.md) of the composite of the inverse limit with $H^0(G,-)$ fit into short exact sequences $0 \to \varprojlim^1_n H^{i-1}(G,A_n) \to R^i(\varprojlim_n H^0(G,-))(A_n) \to \varprojlim_n H^i(G,A_n) \to 0$ for every $i \ge 1$ (Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 141).
-- Prove that $H^0(G,-)$ sends injective $G$-modules to injective [abelian groups](../../../../GroupTheory/group-basics/abelian-group.md) (Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 141).
+- Prove that $H^0(G,-)$ sends injective $G$-modules to injective [abelian groups](../../../../GroupTheory/group-basics/abelian-group.md) (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 141).
 - Prove that an inverse system $(I_n, d_n)$ indexed by $\mathbb{N}$ in an abelian category with enough injectives is an injective object of the category of such inverse systems if and only if every $I_n$ is injective and every $d_n$ is a split surjection (used without proof in Neukirch, Schmidt and Wingberg, 2020, Chapter II, §7, p. 138, citing Jannsen, Continuous étale cohomology, Proposition 1.1).
 - Prove that for $(A_n)$ finite discrete $G$-modules with $A = \varprojlim_n A_n$, the subsystem $A^0_n = \bigcap_m \mathrm{im}(A_{n+m} \to A_n)$ has surjective transition maps (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
 - Prove that $A \cong \varprojlim_n A^0_n$ as topological $G$-modules for $A^0_n = \bigcap_m \mathrm{im}(A_{n+m} \to A_n)$ (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
 - Prove that the cokernel of the natural inclusion $(A^0_n) \hookrightarrow (A_n)$ is an ML-zero inverse system, that is, for each $n$ there is $m \ge 1$ such that its transition map from index $n+m$ to index $n$ is zero (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
 - Prove that for every $n \in \mathbb{N}$, the standard homogeneous resolution $X^\bullet(G, A_n)$ is an acyclic resolution of $A_n$ (Neukirch, Schmidt and Wingberg, 2020, Chapter I, §3, p. 33).
-- Prove that if $(A_n)$ has surjective transition maps then for every $i \ge 0$, the inverse system $(C^i(G, A_n))_n$ of abelian groups has surjective transition maps (used without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
+- Prove that if $(A_n)$ has surjective transition maps then for every $i \ge 0$, the inverse system $(C^i(G, A_n))_n$ of abelian groups has surjective transition maps (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
 
 ## Depends on
 
@@ -45,3 +45,4 @@ discrete modules $A_n$ and $\varprojlim^1$ the [first derived limit](first-deriv
   > (2.7.5) Theorem. Suppose that the compact $G$-module $A$ has a presentation $A = \varprojlim_{n \in \mathbb{N}} A_n$
   > as a countable inverse limit of finite, discrete $G$-modules. Then there exists a natural exact sequence
   > $0 \longrightarrow \varprojlim^1_n H^{i-1}(G, A_n) \longrightarrow H^i_{\mathrm{cts}}(G, A) \longrightarrow \varprojlim_n H^i(G, A_n) \longrightarrow 0.$
+- Version read for the located steps: NSW2.3.pdf, electronic edition version 2.3 (May 2020) from the authors' page, 840 pages, SHA-256 abbb7cdefc9ecb3350286c3cba36fe36a90c103257ff8f64173e09a50afdcb91.

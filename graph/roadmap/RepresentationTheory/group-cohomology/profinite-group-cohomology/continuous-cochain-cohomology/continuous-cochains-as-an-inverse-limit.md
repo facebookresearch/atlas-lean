@@ -4,7 +4,7 @@ Let $G$ be a profinite group and $A$ a [compact](../../../../Topology/topologica
 
 ## Expansion
 
-- Prove that a map $G^{i+1}\to A$ is continuous if and only if each composite $G^{i+1}\to A\to A_n$ is continuous, and that these composites commute with the coboundary maps (used without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
+- Prove that a map $G^{i+1}\to A$ is continuous if and only if each composite $G^{i+1}\to A\to A_n$ is continuous, and that these composites commute with the coboundary maps (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
 
 ## Depends on
 
@@ -20,3 +20,4 @@ None.
 ## Sources
 
 - J. Neukirch, A. Schmidt, K. Wingberg, Cohomology of Number Fields, 2nd ed., electronic edition, version 2.3 (May 2020), [https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/): Chapter II, §7, proof of Theorem (2.7.5), pp. 141–142.
+- Version read for the located steps: NSW2.3.pdf, electronic edition version 2.3 (May 2020) from the authors' page, 840 pages, SHA-256 abbb7cdefc9ecb3350286c3cba36fe36a90c103257ff8f64173e09a50afdcb91.
