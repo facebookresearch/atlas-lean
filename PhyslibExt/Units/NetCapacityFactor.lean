@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import PhyslibExt.Units.EngineeringQuantities
+public import PhyslibExt.Units.GrossNetElectricityGeneration
 
 /-!
 # Net capacity factor
@@ -28,8 +28,9 @@ power rating throughout that interval. We compare net electrical generation with
 ## iv. References
 
 - [U.S. Energy Information Administration, *Glossary* (Capacity factor)][eiaGlossaryC].
+- [U.S. Energy Information Administration, *Glossary* (Net generation)][eiaGlossaryN].
 - [U.S. Energy Information Administration, *Monthly Energy Review*
-  (November 2026, §8, Note 2, Nuclear Capacity)][eiaMerNov2026].
+  (November 2026, §8, Note 2, Nuclear Capacity, p. 200)][eiaMerNov2026].
 -/
 
 @[expose] public section
@@ -40,7 +41,9 @@ namespace Units.EngineeringQuantities
 
 /-- For an interval of positive duration `T` and a specified constant electrical power rating
 `P > 0`, the net capacity factor is `Gnet / (P * T)` as a fraction, not a percentage.
-`Gnet` is net electrical energy over that interval, with no sign or upper bound imposed.
+`Gnet = G - S` is computed by `WantedExt.Physics.grossNetElectricityGeneration` from gross
+electrical generation `G` and station-service consumption `S` for the same plant boundary,
+interval and energy unit. No sign or upper bound is imposed on net generation.
 Use compatible units such as MWh, MW and h; the dimensions do not enforce the unit scales.
 The positivity arguments restrict the physical domain even though Lean division is total.
 
@@ -48,12 +51,14 @@ Report the rating basis along with the net convention. This definition does not 
 statistical series or measure availability or thermal efficiency.
 
 Source: [U.S. Energy Information Administration, *Glossary* (Capacity factor)][eiaGlossaryC]
-for the ratio; [U.S. Energy Information Administration, *Monthly Energy Review*
-(November 2026, §8, Note 2, Nuclear Capacity, monthly method through 2007)][eiaMerNov2026]
-for a net example. The rating and duration here are arbitrary positive inputs. -/
-noncomputable def netCapacityFactor (Gnet : WithDim (powerDim * Dimension.single .time) ℝ)
+for the ratio and [U.S. Energy Information Administration, *Glossary*
+(Net generation)][eiaGlossaryN] for the numerator. [U.S. Energy Information Administration,
+*Monthly Energy Review*
+(November 2026, §8, Note 2, Nuclear Capacity, p. 200)][eiaMerNov2026] gives a net example
+for months through 2007. The rating and duration here are arbitrary positive inputs. -/
+noncomputable def netCapacityFactor (G S : WithDim (powerDim * Dimension.single .time) ℝ)
     (P : WithDim powerDim ℝ) (T : WithDim (Dimension.single ISQDimensionBase.time) ℝ)
     (_hP : 0 < P.val) (_hT : 0 < T.val) : ℝ :=
-  Gnet.val / (P * T).val
+  (WantedExt.Physics.grossNetElectricityGeneration G S).val.val / (P * T).val
 
 end Units.EngineeringQuantities
