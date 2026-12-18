@@ -5,6 +5,7 @@ Coefficient estimates from poles, including the role of dominant poles, periodic
 - [Poles and periodicity](poles-and-periodicity/README.md)
 
 - [Walks and transfer matrices](walks-and-transfer-matrices/README.md)
+- [Denominator recurrence for a rational generating function](denominator-recurrence.md)
 
 ## Related topics
 
