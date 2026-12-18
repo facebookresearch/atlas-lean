@@ -15,6 +15,7 @@ The subgroup $B$ is proper and ind-closed. Its maximality depends on which subgr
 
 ## Depends on
 
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md) defines the subgroup $B$ and the subgroups $H\le G$ in both assertions (Furter–Poloni, v2, §3, p. 5, introduces $B$ as a subgroup).
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md) and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) identify plane polynomial maps with pairs of coordinate polynomials and their composition with substitution (Furter–Poloni, v2, §2.2, p. 4).
 - [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) gives the affine coefficient-space closure used for the relative Zariski topology on each bounded-degree stratum; Definition 2.1 and §2.2 (v2, pp. 3–5) specify how these strata determine the ind-topology.
 
