@@ -6,3 +6,4 @@
 - [Diagonal value of a two-solution Green kernel](kernel-self.md)
 - [Interior Green kernel at large nonreal energy](interior-green-kernel-at-large-nonreal-energy.md)
 - [Derivative jump of the Green kernel at the diagonal](deriv-within-kernel-jump.md)
+- [The two-endpoint resolvent of the Dirichlet Laplacian on an interval](two-endpoint-resolvent-of-the-interval-dirichlet-laplacian.md)
