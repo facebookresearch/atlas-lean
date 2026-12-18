@@ -13,6 +13,7 @@ Moduli spaces and sheaf cohomology on algebraic stacks: coarse, tame, and good m
 - [Abelian structure, flat pullback, and higher direct images of quasi-coherent sheaves on stacks](abelian-structure-and-flat-pullback-of-qcoh-on-stacks.md)
 - [Cohomology on algebraic stacks and lisse-étale comparison](cohomology-on-algebraic-stacks-and-lisse-etale-comparison.md)
 - [Coherent sheaves on locally Noetherian algebraic stacks](coherent-sheaves-on-noetherian-algebraic-stacks.md)
+- [The stack of coherent sheaves](stack-of-coherent-sheaves/README.md)
 - [Algebraicity of the stack of coherent sheaves](algebraicity-of-the-stack-of-coherent-sheaves.md)
 - [Representability of the Quot functor by an algebraic space](representability-of-the-quot-functor.md)
 - [Representability of the Hilbert functor by an algebraic space](representability-of-the-hilbert-functor.md)

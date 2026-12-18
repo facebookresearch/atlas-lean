@@ -1,0 +1,36 @@
+# Representability of the diagonal of the coherent-sheaf category
+
+Let $S$ be a scheme and let $f \colon X \to B$ be a morphism of [algebraic spaces](../../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md) over $S$ of finite presentation. Write $\mathcal{X}=\mathcal{C}oh_{X/B}$ for the [category fibered in groupoids](../../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md) whose objects are triples $(T,g,\mathcal{F})$, where $T$ is an $S$-scheme, $g \colon T \to B$ is an $S$-morphism, $X_T=T\times_{g,B}X$, and $\mathcal{F}$ is a [quasi-coherent](quasi-coherent-modules-on-an-algebraic-space.md) $\mathcal{O}_{X_T}$-module of finite presentation, flat over $T$, with support proper over $T$.
+
+A morphism $(T,g,\mathcal{F})\to(T',g',\mathcal{F}')$ is a pair $(h,\varphi)$, where $h\colon T\to T'$ is a morphism of schemes over $B$ with $g'\circ h=g$, and $\varphi\colon(h')^*\mathcal{F}'\to\mathcal{F}$ is an isomorphism, with $h'\colon X_T\to X_{T'}$ the base change of $h$. Let
+
+$$
+p\colon\mathcal{X}\longrightarrow(\mathrm{Sch}/S)_{\mathrm{fppf}},\qquad(T,g,\mathcal{F})\longmapsto T
+$$
+
+be the projection [functor](../../../../CategoryTheory/categories-and-functors/functor.md), and write $\mathcal{X}_T$ for its fibre category over $T$.
+
+The diagonal
+
+$$
+\Delta\colon\mathcal{X}\longrightarrow\mathcal{X}\times\mathcal{X}
+$$
+
+is [representable by algebraic spaces](../../artin-and-deligne-mumford-stacks/representable-diagonal-characterizations-for-stacks.md).
+
+## Depends on
+
+- [Algebraic space as an fppf sheaf with étale presentation](../../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)
+- [Characterization of categories fibered in groupoids](../../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
+- [Characterizations of representable diagonals for categories fibered in groupoids](../../artin-and-deligne-mumford-stacks/representable-diagonal-characterizations-for-stacks.md)
+- [Quasi-coherent modules on an algebraic space](quasi-coherent-modules-on-an-algebraic-space.md)
+
+## Proof depends on
+
+- [Characterizations of representable diagonals for categories fibered in groupoids](../../artin-and-deligne-mumford-stacks/representable-diagonal-characterizations-for-stacks.md)
+- [The Isom functor for flat modules with proper support is affine of finite presentation](isom-affine-of-finite-presentation.md)
+
+## Sources
+
+- The Stacks Project (commit `a04446e57ec1`, 28 July 2026), *Quot*, Situation ([Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)) and Lemma ([Tag 08W6](https://stacks.math.columbia.edu/tag/08W6)).

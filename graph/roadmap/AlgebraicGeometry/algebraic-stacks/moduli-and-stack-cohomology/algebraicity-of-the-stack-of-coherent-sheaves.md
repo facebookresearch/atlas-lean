@@ -16,7 +16,11 @@ is representable by algebraic spaces (`Tag 08W6`), with $\mathrm{Isom}(\mathcal{
 
 ## Expansion
 
-Decompose into: (1) representability of $\mathrm{Hom}(\mathcal{F}, \mathcal{G})$ by an affine algebraic space over $B$ (`Tag 08K6`) and of $\mathrm{Isom}(\mathcal{F}, \mathcal{G})$ by an affine finitely presented algebraic space over $B$ (`Tag 08K9`); (2) representability of the diagonal $\Delta$ (`Tag 08W6`), verification that $\mathcal{C}oh_{X/B}$ is a stack in groupoids (`Tag 08KC`), and limit preservation when $B \to S$ is locally of finite presentation (`Tag 08KD`); (3) verification of Artin's axioms over a locally Noetherian base: Rim–Schlessinger `(RS*)` (`Tag 08LQ`), finite presentation over first-order thickenings (`Tag 08W7`), finite-dimensionality of $T$ and $\mathrm{Inf}$ (`Tag 08W8`), formal-approximation equivalence (`Tag 08W9`), and openness of versality in the flat case with $S = B$ (`Tag 08WA`); and (4) algebraicity in the flat case (`Tag 08WC`) and extension to general separated finitely presented $f$ (`Tag 09DS`).
+- Prove that for a morphism of algebraic spaces $B' \to B$ over $S$, with $X' = X \times_B B'$, the stack $\mathcal{C}oh_{X'/B'}$ is equivalent to the 2-fibre product $\mathcal{C}oh_{X/B} \times_{\mathcal{S}_B} \mathcal{S}_{B'}$ (Quot, Remark 08LP).
+- Prove that for a morphism of schemes $S \to S'$, algebraic stacks over $S$ correspond to pairs of an algebraic stack $\mathcal{X}'$ over $S'$ and a morphism $\mathcal{X}' \to (\mathrm{Sch}/S)_{\mathrm{fppf}}$ of algebraic stacks over $S'$ (Algebraic Stacks, Lemma 04X5).
+- Prove that a separated morphism of finite presentation $X \to \operatorname{Spec}(\Lambda)$, with $\Lambda = \operatorname{colim}_i \Lambda_i$ a directed colimit of rings, is the base change of a separated morphism of finite presentation $X_i \to \operatorname{Spec}(\Lambda_i)$ for some $i$ (Limits of Spaces, Lemmas 07SK and 0851).
+- Prove that every finite type $\mathbf{Z}$-algebra is a G-ring (More on Algebra, Proposition 07PX).
+- Prove that for an inverse system of rings $(A_n)$ with surjective transition maps whose kernels are locally nilpotent, $A = \lim_n A_n$, an algebraic space $X$ separated and of finite presentation over $A$ with $X_n = X \times_{\operatorname{Spec}(A)} \operatorname{Spec}(A_n)$, and finitely presented $\mathcal{O}_{X_n}$-modules $\mathcal{F}_n$, flat over $A_n$ with support proper over $A_n$, with isomorphisms $\mathcal{F}_n \otimes_{\mathcal{O}_{X_n}} \mathcal{O}_{X_{n-1}} \cong \mathcal{F}_{n-1}$, there is a finitely presented $\mathcal{O}_X$-module $\mathcal{F}$, flat over $A$ with support proper over $A$, such that $\mathcal{F}_n \cong \mathcal{F} \otimes_{\mathcal{O}_X} \mathcal{O}_{X_n}$ for all $n$ compatibly with these isomorphisms (Flatness on Spaces, Theorem 0CXB).
 
 ## Depends on
 
@@ -29,6 +33,14 @@ Decompose into: (1) representability of $\mathrm{Hom}(\mathcal{F}, \mathcal{G})$
 - [Artin's criterion for algebraicity of stacks](../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](../artin-and-deligne-mumford-stacks/rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Fpqc descent of finiteness and flatness of quasi-coherent sheaves](../flat-descent/fpqc-descent-of-quasi-coherent-module-properties.md)
+- [The coherent-sheaf category is a stack in groupoids](stack-of-coherent-sheaves/stack-in-groupoids.md)
+- [The Isom functor for flat modules with proper support is affine of finite presentation](stack-of-coherent-sheaves/isom-affine-of-finite-presentation.md)
+- [Representability of the diagonal of the coherent-sheaf category](stack-of-coherent-sheaves/representable-diagonal.md)
+- [Limit preservation for the coherent-sheaf category](stack-of-coherent-sheaves/limit-preservation.md)
+- [Rim–Schlessinger pushout equivalence for the coherent-sheaf category](stack-of-coherent-sheaves/rim-schlessinger-pushout-equivalence.md)
+- [Finite-dimensional tangent and infinitesimal automorphism spaces for coherent sheaves](stack-of-coherent-sheaves/finite-dimensional-tangent-and-automorphism-spaces.md)
+- [Effectiveness of formal objects in the coherent-sheaf category](stack-of-coherent-sheaves/effectiveness-of-formal-objects.md)
+- [Strong formal effectiveness implies openness of versality](../artin-and-deligne-mumford-stacks/strong-formal-effectiveness-implies-openness-of-versality.md)
 
 ## Sources
 
