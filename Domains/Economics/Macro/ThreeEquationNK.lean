@@ -163,14 +163,22 @@ theorem isSolution_iff_forwardSolution (P : Process Ω 2) :
     simpa only [Fin.append_left_nil _ _ (show 0 = 0 from rfl), Nat.zero_add,
       Fin.cast_refl, Function.comp_id] using hω t
 
-/-- At `t ≥ 1`, the inflation equation of `IsSolution` follows from Calvo pricing if the
-Calvo slope times marginal cost equals `κ x + u` at that date. Assume stickiness `θ ∈ (0,1)`,
-the inflation identity and both Calvo price equations from date one, and integrability at
-all dates of the jump pair, price, reset price and marginal cost. Price, inflation and cost
-through `t` are known at `t`, and one constant bounds the time-`t` conditional first absolute
-moments of cost and inflation at all future dates including `t`. All identities and bounds
-hold almost surely. This specialization is derived here from `newKeynesianPhillipsCurve`;
-it does not assume a solution.
+/-- Fix `t ≥ 1` and price stickiness `0 < θ < 1`. Write `P = (x, π)` for the output gap
+and inflation, `p` for the log price index, `reset` for the log reset price and `mc` for
+marginal cost in log deviations. Require `P`, `p`, `reset` and `mc` to be integrable at each
+date. For every `s ≤ t`, the values of `p`, `π` and `mc` at `s` are measurable at `t`.
+Write `E_s` for conditional expectation given information at `s`. One constant `M` bounds
+both `E_t[|mc_{t+j}|]` and `E_t[|π_{t+j}|]` for every `j ≥ 0`.
+
+Assume the following relations for every `s ≥ 1`:
+* `π_s = p_s - p_{s-1}`;
+* `π_s = (1 - θ)(reset_s - p_{s-1})`;
+* `reset_s - p_{s-1} = (1 - βθ) ∑_{j≥0} (βθ)^j E_s[mc_{s+j} + p_{s+j} - p_{s-1}]`.
+
+Set `λ = (1 - θ)(1 - βθ)/θ`. If `λ mc_t = κ x_t + u_t` for cost shock `u_t`, then
+`π_t = β E_t[π_{t+1}] + κ x_t + u_t`, the inflation equation of `IsSolution`. All random
+identities and bounds hold almost surely. This implication is derived here from
+`newKeynesianPhillipsCurve` without assuming a solution.
 
 Source: [Clarida, Galí and Gertler, *The Science of Monetary Policy: A New Keynesian Perspective*
 (NBER Working Paper 7147, (2.2), p. 9, and Calvo discussion, p. 11)][clarida1999science]
