@@ -4,6 +4,7 @@
 - [Data-processing inequality](measure-mutual-information-comp-le.md)
 - [Processing cannot increase information](measure-mutual-information-map-le.md)
 - [Data-processing inequality for the Kullback–Leibler divergence](kl-div-map-le.md)
+- [Relative entropy bounds the binary relative entropy of expectations](kl-div-ge-binary-kl-of-expectations.md)
 
 ## Related topics
 
