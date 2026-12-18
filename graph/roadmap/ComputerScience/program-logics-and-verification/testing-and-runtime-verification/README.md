@@ -8,10 +8,11 @@ prefixes but no good ones (K. Havelund and D. Peled, *On monitoring linear tempo
 2023, [author copy](https://www.havelund.com/Publications/fmsd-clarke-2023.pdf),
 §§2.2 and 3, PDF pp. 5 and 7-8, the entry for $\Box p$ before Figure 1).
 
-A related result is the safety-liveness decomposition. Over a nonempty set of
-states, every set of infinite executions is the intersection of a safety property
-and a liveness property. Here liveness means that every finite sequence of
-states has an infinite extension satisfying the property (B. Alpern and
+A related result is the safety-liveness decomposition. For every nonempty
+state set $S$ and every $P \subseteq S^\omega$, there exist $A$ and $B$ such that
+$A$ is a safety property, $B$ is a liveness property, and $P = A \cap B$. Here
+liveness means that every finite sequence of states has an infinite extension
+satisfying the property (B. Alpern and
 F. B. Schneider, "Defining liveness", *Information Processing Letters* 21(4),
 1985, [author copy](https://www.cs.cornell.edu/info/people/fbs/publications/DefLiveness.pdf),
 §§2-3, p. 182, and §4, Theorem 1, p. 184).
