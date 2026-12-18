@@ -123,7 +123,7 @@ private theorem isIntegrallyClosedIn_of_isReduced_quotient_span_singleton_aux
 
 private theorem isIntegrallyClosed_of_isIntegrallyClosedIn_of_isLocalization_aux
     {C : Type*} [CommRing C] [IsDomain C] (M : Submonoid C) (hM : M ≤ nonZeroDivisors C)
-    (L : Type*) [CommRing L] [IsDomain L] [Algebra C L] [IsLocalization M L]
+    (L : Type*) [CommRing L] [Algebra C L] [IsLocalization M L]
     [IsIntegrallyClosedIn C L] [IsIntegrallyClosed L] : IsIntegrallyClosed C := by
   let K := FractionRing C
   have hg : ∀ y : M, IsUnit (algebraMap C K y) := fun y =>

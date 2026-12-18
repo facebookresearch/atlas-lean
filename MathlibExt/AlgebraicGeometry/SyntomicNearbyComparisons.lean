@@ -145,11 +145,15 @@ def proResolvedReduction (i : ℤ) (r : ℕ) :
       proResolvedFinite p C B D Z T F X R Q RQ P VP RP i r :=
   RP.functor.map (proReduction p C B D Z T F X R Q RQ P VP i r)
 
-instance proCountableLimits : HasLimitsOfShape (Discrete ℕ) (FormalProObjectSites.Sheaves p C X P) := by
+/-- Sheaves of abelian groups (`ModuleCat.{1} ℤ`) for any Grothendieck topology on a category
+in `Type 1` with morphisms in `Type 1` have limits indexed by `Discrete ℕ`. -/
+private lemma hasLimitsOfShape_discrete_nat_sheaf {V : Type 1} [Category.{1} V]
+    (J : GrothendieckTopology V) : HasLimitsOfShape (Discrete ℕ) (Sheaf J (ModuleCat.{1} ℤ)) := by
   let : HasLimitsOfShape (Discrete ℕ) (ModuleCat.{1} ℤ) := ModuleCat.hasLimitsOfShape
-  exact @Sheaf.instHasLimitsOfShape.{2, 1, 1, 1, 0, 0}
-    (FormalProObjectSites.ProEtaleSite p C X) inferInstance (FormalProObjectSites.topology p C X P)
-      (ModuleCat.{1} ℤ) inferInstance (Discrete ℕ) inferInstance inferInstance
+  exact Sheaf.instHasLimitsOfShape.{2, 1, 1, 1, 0, 0}
+
+instance proCountableLimits : HasLimitsOfShape (Discrete ℕ) (FormalProObjectSites.Sheaves p C X P) :=
+  hasLimitsOfShape_discrete_nat_sheaf (FormalProObjectSites.topology p C X P)
 
 def proDifference (i : ℤ) :
     ∏ᶜ (proResolvedFinite p C B D Z T F X R Q RQ P VP RP i) ⟶
@@ -180,11 +184,8 @@ def genericProResolvedReduction (i : ℤ) (r : ℕ) :
   RG.functor.map (genericProReduction p G K S VG i r)
 
 instance genericProCountableLimits :
-    HasLimitsOfShape (Discrete ℕ) (FormalProObjectSites.GenericProModel.GenericSheaves S) := by
-  let : HasLimitsOfShape (Discrete ℕ) (ModuleCat.{1} ℤ) := ModuleCat.hasLimitsOfShape
-  exact @Sheaf.instHasLimitsOfShape.{2, 1, 1, 1, 0, 0}
-    (AnalyticProObjectSites.ProEtaleSite p G) inferInstance (AnalyticProObjectSites.bmsTopology p G S)
-      (ModuleCat.{1} ℤ) inferInstance (Discrete ℕ) inferInstance inferInstance
+    HasLimitsOfShape (Discrete ℕ) (FormalProObjectSites.GenericProModel.GenericSheaves S) :=
+  hasLimitsOfShape_discrete_nat_sheaf (AnalyticProObjectSites.bmsTopology p G S)
 
 def genericProDifference (i : ℤ) :
     ∏ᶜ (genericProResolvedFinite p G K S VG RG i) ⟶ ∏ᶜ (genericProResolvedFinite p G K S VG RG i) :=

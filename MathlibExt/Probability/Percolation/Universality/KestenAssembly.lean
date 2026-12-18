@@ -112,7 +112,7 @@ theorem ka_floor_two_mul (n : ℕ) : ⌊(2 : ℝ) * (n : ℝ)⌋ = (2 * n : ℤ)
 /-- A uniform positive lower bound on the long-way crossings of all translates of the `2n × n`
 and `n × 2n` rectangles is the box-crossing property with aspect ratio `2`. -/
 theorem ka_bxp_of_box_seed (μ : Measure (ConfigSpace (Sym2 (Site 2))))
-    [IsProbabilityMeasure μ] {c : ℝ} (hc : 0 < c)
+    {c : ℝ} (hc : 0 < c)
     (hH : ∀ (n : ℕ) (τ : Site 2),
         c ≤ μ.real (translatedHorizontalCrossingEvent τ (2 * (n : ℤ)) (n : ℤ)))
     (hV : ∀ (n : ℕ) (τ : Site 2),

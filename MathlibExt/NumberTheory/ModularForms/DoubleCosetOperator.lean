@@ -85,10 +85,8 @@ Modular Forms*, course notes, version 1.31 (2017),
 coset as a sum over the right cosets it contains. -/
 noncomputable def doubleCosetMap (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) (f : CuspForm Γ k) : CuspForm Γ k :=
-  haveI : (toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ).IsFiniteRelIndex Γ :=
-    ⟨by
-      rw [← Subgroup.inf_relIndex_right, inf_comm]
-      exact Subgroup.IsArithmetic.relIndex_inf_conj_ne_zero Γ α⟩
+  haveI : (toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ).IsFiniteRelIndex Γ := by
+    exact isFiniteRelIndex_conj Γ α
   CuspForm.trace Γ (CuspForm.translate f (GeneralLinearGroup.map (Rat.castHom ℝ) α))
 
 -- The sum over the cosets of `Γ ∩ α⁻¹ Γ α` in `Γ` that defines the trace of a translate

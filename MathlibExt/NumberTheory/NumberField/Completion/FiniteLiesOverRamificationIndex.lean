@@ -84,7 +84,7 @@ theorem adicCompletionIntegersMap_injective :
     Function.Injective (adicCompletionIntegersMap v w) := by
   intro x y h
   apply Subtype.ext
-  apply adicCompletionMap_injective v w
+  apply RingHom.injective (adicCompletionMap v w)
   simpa only [adicCompletionIntegersMap_apply] using congrArg Subtype.val h
 
 /-- **Completion preserves the ramification index.** Let $L/K$ be an extension of number fields,
