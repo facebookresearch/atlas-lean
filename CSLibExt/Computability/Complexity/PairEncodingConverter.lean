@@ -64,6 +64,41 @@ theorem bitEncode_list (x : List Bool) : BitstringEncoding.bitEncode x = encSnd 
       rw [ih]
       rfl
 
+/-- **Canonical code of a list with a head.** Let $\alpha$ be a type with a canonical bitstring
+encoding, let $a$ be an element of $\alpha$ and let $l$ be a list of elements of $\alpha$. The
+canonical code of the list with head $a$ and tail $l$ is the self-delimiting form of the code of
+$a$, followed by the canonical code of $l$. The self-delimiting form of a list of bits writes each
+of its bits $c$, in order, as the two bits true, $c$, and then appends a single false.
+
+Source: derived here. -/
+theorem bitEncode_cons {α : Type*} [BitstringEncoding α] (a : α) (l : List α) :
+    BitstringEncoding.bitEncode (a :: l) =
+      BitstringEncoding.delimit (BitstringEncoding.bitEncode a) ++
+        BitstringEncoding.bitEncode l :=
+  rfl
+
+/-- **Canonical code of a list, element by element.** Let $\alpha$ be a type with a canonical
+bitstring encoding and let $l = (a_1, \dots, a_n)$ be a list of elements of $\alpha$. The
+canonical code of $l$ is the concatenation, for $i = 1, \dots, n$ in order, of the
+self-delimiting forms of the codes of the $a_i$. The self-delimiting form of a list of bits writes
+each of its bits $c$, in order, as the two bits true, $c$, and then appends a single false.
+
+Source: derived here. -/
+theorem bitEncode_eq_flatMap {α : Type*} [BitstringEncoding α] (l : List α) :
+    BitstringEncoding.bitEncode l =
+      l.flatMap fun a => BitstringEncoding.delimit (BitstringEncoding.bitEncode a) := by
+  change ((l.map BitstringEncoding.bitEncode).map BitstringEncoding.delimit).flatten = _
+  simp [List.flatMap_def, Function.comp_def]
+
+/-- **Length of the canonical code of a list of bits.** Let $x$ be a list of bits, and write $|x|$
+for its length. The canonical code of $x$ has length $3|x|$.
+
+Source: derived here. -/
+theorem length_bitEncode_list (x : List Bool) :
+    (BitstringEncoding.bitEncode x).length = 3 * x.length := by
+  rw [bitEncode_list, encSnd, List.length_flatMap]
+  simp [Nat.mul_comm]
+
 theorem flatMap_delimit_encSnd (x : List Bool) :
     (encSnd x).flatMap (fun c => [true, c]) = encFst x := by
   induction x with
