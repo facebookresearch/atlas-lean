@@ -171,8 +171,8 @@ is Cohen–Macaulay exactly when $H^i_{\mathfrak m}(R)$ is nonzero only for $i =
    and [localizations of smooth and étale algebras](../../algebras-and-differentials/localizations-of-smooth-and-tale-algebras/README.md).
 4. The [Jacobian criterion over a field](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md)
    and the [local structure of smooth and étale algebras](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/local-structure-of-smooth-and-etale-algebras.md).
-5. Geometric versions: [smooth morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/smooth-morphisms/README.md)
-   and [étale morphisms](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md).
+5. Geometric versions: [smooth morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/README.md)
+   and [étale morphisms](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md).
 
 Exercises: compute $\Omega_{B/A}$ for $B = A[x]/(f)$ and show that $B$ is étale over $A$ when $f$
 is monic with $f'$ a unit in $B$; show that a finite field extension is étale exactly when it is
