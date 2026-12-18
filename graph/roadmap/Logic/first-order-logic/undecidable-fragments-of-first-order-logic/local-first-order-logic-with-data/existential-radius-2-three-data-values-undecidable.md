@@ -2,7 +2,7 @@
 
 Satisfiability of existential local first-order sentences of radius $2$ over finite structures whose nodes carry three data values is undecidable, although the same radius with two data values is decidable.
 
-**Theorem (Bollig, Sangnier and Stietel).** The problem $\mathrm{DataSat}(\exists\text{-}2\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}, 3, \{{}_1{\sim}_1, {}_2{\sim}_2, {}_3{\sim}_3\})$ is undecidable: no algorithm decides, given a finite set $\Sigma$ of unary predicates and a sentence of the [existential local fragment of radius 2](local-first-order-logic-with-data.md) over $3$-data structures with the comparison symbols $\{{}_1{\sim}_1, {}_2{\sim}_2, {}_3{\sim}_3\}$, whether some finite $3$-data structure over $\Sigma$ satisfies it (Theorem 4.15 of the source).
+**Theorem (Bollig, Sangnier and Stietel).** The problem $\mathrm{DataSat}(\exists\text{-}2\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}, 3, \{{}_1{\sim}_1, {}_2{\sim}_2, {}_3{\sim}_3\})$ is undecidable: no algorithm decides, given a finite set $\Sigma$ of unary predicates and a sentence of the [existential local fragment of radius 2](local-first-order-logic-with-data.md) over $3$-data structures with the comparison symbols $\{{}_1{\sim}_1, {}_2{\sim}_2, {}_3{\sim}_3\}$, whether some nonempty finite $3$-data structure over $\Sigma$ satisfies it (Theorem 4.15 of the source).
 
 The radius is fixed at $2$ and the number of data values at $3$. With two data values and all comparison symbols the same fragment is N2EXP-complete (Theorem 4.7 of the source).
 
@@ -11,13 +11,16 @@ The radius is fixed at $2$ and the number of data values at $3$. With two data v
 - [Local first-order logic with data](local-first-order-logic-with-data.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
+- [First-order logic with two data values is undecidable](first-order-logic-with-two-data-values-is-undecidable.md)
+- [A shared third data value makes every 2-view the whole structure](shared-third-data-value-makes-2-views-whole.md)
+
 ## Proof depends on
 
-None.
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Proof sketch
 
-The proof reduces from $\mathrm{DataSat}(\mathrm{dFO}, 2, \{{}_1{\sim}_1, {}_2{\sim}_2\})$, undecidable by Janiczak's theorem on finite structures with two equivalence relations (Theorem 2.2 of the source). A $2$-data structure satisfying $\varphi$ is extended to a $3$-data structure by giving every node the same third value $0$; the shared third value puts every node into the radius-$2$ ball of every other node, so the $2$-view of any node is the whole structure and $\exists x.\langle\!\langle\varphi\rangle\!\rangle^2_x$ holds. Conversely, if $\exists x.\langle\!\langle\varphi\rangle\!\rangle^2_x$ holds, the $2$-view of a witness, with the third value forgotten, is a $2$-data structure satisfying $\varphi$ (Lemma 4.14). A good expansion links a page for Janiczak's theorem in this form.
+The companion lemma gives a computable map from a closed two-data sentence to its existential radius-2 localization with three data values and preserves satisfiability in both directions. This transfers undecidability from the two-data problem.
 
 ## Sources
 
