@@ -12,6 +12,8 @@ $$
 
 ## Depends on
 
+- $k$ is an [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md), and the two cases of the answer are distinguished by its [Characteristic](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md).
+- $G$ is a finite [Group](../../../../GroupTheory/group-basics/group.md), and $k[V]=\operatorname{Sym}_k(V^*)$ is [The symmetric algebra of a semimodule](../../../../LinearAlgebra/multilinear-algebra/tensor-algebras/symmetric-algebras-of-modules/symmetric-algebra.md) of the dual space.
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) and [Fixed points of an action](../../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md) specify the modules in the supremum and the subspace of vectors on which nonvanishing is required.
 - [The fixed subring of a group action](../fixed-subring.md) for the action on $k[V]$, with the positive-degree and finite-group fixed-vector conventions of Elmer–Kohls (v1, pp. 1–2).
 - [Sylow p-subgroup: a maximal p-subgroup](../../../../GroupTheory/sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) specifies the subgroup whose order appears in positive characteristic, with the trivial-subgroup convention of Theorem 1.1 and Proposition 2.5 (v1, pp. 2, 5).
