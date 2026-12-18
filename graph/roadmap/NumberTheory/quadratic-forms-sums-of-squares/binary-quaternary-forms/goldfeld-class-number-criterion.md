@@ -27,13 +27,13 @@ the method used for the effective class number bounds.
 ## Depends on
 
 - [Oesterlé's form of Goldfeld's class number criterion](goldfeld-oesterle-class-number-criterion.md), as its effective form
+- [Cusp form](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
 
 ## Proof depends on
 
 - [Oesterlé's form of Goldfeld's class number criterion](goldfeld-oesterle-class-number-criterion.md)
 - [Goldfeld's dichotomy for L(1, χ) when few small primes have χ(p) ≠ −1](../../zeta-l-functions/dirichlet-l-functions/zeros-of-dirichlet-l-functions/goldfeld-lemma-9-alternative.md)
 - [Newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md)
-- [Cusp form](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
 - [Is Gamma0 Newform](../../modular-forms-q-series/modular-forms/oldforms-and-level-raising/is-gamma0-newform.md)
 
 ## Sources
