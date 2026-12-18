@@ -2,13 +2,21 @@
 
 In the Lindzen–Hou model the two cells share an ascent latitude, but each cell must balance its own heating and cooling. The latitude of ascent is an unknown, not the prescribed location of peak heating.
 
-Consider a steady, dry, axisymmetric Boussinesq atmosphere with Newtonian relaxation. Let $a,\Omega,g,H,\theta_0>0$ be the planetary radius, rotation rate, gravitational acceleration, tropospheric depth and reference potential temperature. Measure latitude $\varphi$ in radians, positive towards the summer pole. For a fractional temperature contrast parameter $\Delta_h>0$ and a forcing maximum at $0<\varphi_m<\pi/2$, prescribe the vertical mean of the equilibrium potential temperature by
+Consider a steady, dry, axisymmetric Boussinesq atmosphere with exactly two overturning cells. Let $a,\Omega,g,H,\theta_0>0$ denote planetary radius, rotation rate, gravitational acceleration, constant tropospheric depth and reference potential temperature. Assume hydrostatic and gradient-wind balance with zero surface zonal wind. Potential temperature relaxes towards radiative–convective equilibrium on a single constant Newtonian timescale $\tau>0$ throughout both cells.
+
+Measure latitude $\varphi$ in radians, positive towards the summer pole. For a vertically integrable potential temperature field $\theta(\varphi,z)$ at height $z$ above the surface, use the depth average
+
+$$
+\widehat\theta(\varphi)=\frac{1}{H}\int_0^H\theta(\varphi,z)\,dz.
+$$
+
+For a fractional temperature contrast parameter $\Delta_h>0$ and a forcing maximum at $0<\varphi_m<\pi/2$, prescribe the depth-averaged equilibrium profile by
 
 $$
 \theta_E(\varphi)=\theta_0\left[1+\frac{\Delta_h}{3}\left(1-3(\sin\varphi-\sin\varphi_m)^2\right)\right].
 $$
 
-Let $-\pi/2<\varphi_w<0<\varphi_a<\varphi_s<\pi/2$ denote the winter edge, ascent latitude and summer edge. Air rises with negligible zonal wind at $\varphi_a$ and conserves axial angular momentum aloft. For potential temperature averaged over the column, use the gradient-wind profile inside both cells, with value $\theta_a\in\mathbb R$ at ascent:
+Let $-\pi/2<\varphi_w<0<\varphi_a<\varphi_s<\pi/2$ denote the winter edge, ascent latitude and summer edge. The zonal wind vanishes at $\varphi_a$ throughout the ascending column. Aloft, the air conserves its axial angular momentum from ascent. Use the same depth-averaged potential temperature profile in both cells, with value $\theta_a\in\mathbb R$ at ascent:
 
 $$
 \theta_M(\varphi)=\theta_a-\theta_0\frac{\Omega^2a^2}{2gH}
@@ -43,6 +51,6 @@ The source's claims beyond the statement above. Lindzen and Hou report that disp
 
 ## Sources
 
-- S. A. Hill, S. Bordoni and J. L. Mitchell, *Axisymmetric Constraints on Cross-Equatorial Hadley Cell Extent*, Journal of the Atmospheric Sciences 76 (2019), 1547–1564. [Author version, arXiv:1810.11105v2](https://arxiv.org/abs/1810.11105v2), §§1–2, pp. 2–3; §3, (6), p. 5; §3b(1), (8)–(9), p. 6; §3c, pp. 7–8, for the closure.
-- I. Guendelman and Y. Kaspi, *An Axisymmetric Limit for the Width of the Hadley Cell on Planets With Large Obliquity and Long Seasonality*, Geophysical Research Letters 45 (2018), 13213–13221. [Author version, arXiv:1903.11656v1](https://arxiv.org/abs/1903.11656v1), §2, (5)–(6), p. 5, for the two latitude integrals.
+- S. A. Hill, S. Bordoni and J. L. Mitchell, *Axisymmetric Constraints on Cross-Equatorial Hadley Cell Extent*, Journal of the Atmospheric Sciences 76 (2019), 1547–1564. [Author version, arXiv:1810.11105v2](https://arxiv.org/abs/1810.11105v2), §§1–2, (1b)–(1e) and (2a)–(2b), pp. 2–3; §3, (6), p. 5; §3b(1), (8)–(9), p. 6; §3c, pp. 7–8, for the closure.
+- I. Guendelman and Y. Kaspi, *An Axisymmetric Limit for the Width of the Hadley Cell on Planets With Large Obliquity and Long Seasonality*, Geophysical Research Letters 45 (2018), 13213–13221. [Author version, arXiv:1903.11656v1](https://arxiv.org/abs/1903.11656v1), §2, (5)–(6), p. 5, for the two latitude integrals only. The extra match to equilibrium at ascent in (7) is not part of the closure stated here.
 - R. S. Lindzen and A. Y. Hou, *Hadley Circulations for Zonally Averaged Heating Centered off the Equator*, Journal of the Atmospheric Sciences 45 (1988), 2416–2427, [NASA NTRS record 19890029360](https://ntrs.nasa.gov/citations/19890029360), abstract only.

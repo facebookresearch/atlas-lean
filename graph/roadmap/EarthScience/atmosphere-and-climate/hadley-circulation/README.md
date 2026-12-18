@@ -5,7 +5,7 @@ The axisymmetric models use angular momentum and a heating balance to locate the
 - [Angular-momentum-conserving potential-temperature profile of a Hadley cell](axisymmetric-angular-momentum-thermal-wind.md)
 - [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
 - [Equal-area closure for Hadley cells with off-equatorial heating](off-equatorial-equal-area-closure.md)
-- [Held's two-layer estimate for the Hadley cell edge](baroclinic-hadley-edge.md)
+- [Baroclinic shear threshold for a Hadley cell with equatorial ascent](baroclinic-hadley-edge.md)
 - [Hadley overturning in the absence of eddy stress](hadley-zero-eddy-stress.md)
 - [Hadley cell edges from the 500 hPa streamfunction](hadley-streamfunction-edge.md)
 

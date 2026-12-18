@@ -1,8 +1,17 @@
 # Hadley cell edges from the 500 hPa streamfunction
 
-Lu, Vecchi and Reichler locate the Hadley cell edge in each hemisphere by searching poleward from the strongest overturning at $500$ hPa.
+Lu, Vecchi and Reichler locate each Hadley cell's poleward edge by a zero of the mass streamfunction at $p_0=500$ hPa.
 
-Let $\Psi_{500}:[-\pi/2,\pi/2]\to\mathbb R$ be the annual mean mass streamfunction at that pressure, with latitude $\varphi$ measured in radians. It is obtained by integrating the zonally averaged, density-weighted meridional wind downward from the model top. Take northern latitudes as positive. Given a maximizer $\varphi_{*,N}$ of $|\Psi_{500}|$ in the northern hemisphere and a maximizer $\varphi_{*,S}$ in the southern hemisphere, the **streamfunction edge** in each case is the first zero strictly poleward of the chosen maximizer:
+Let $a>0$ denote planetary radius and $g>0$ gravitational acceleration. Use latitude $\varphi\in[-\pi/2,\pi/2]$ in radians, positive northward, and pressure $p$ increasing downward. Write $\bar v(\varphi,p)$ for the northward wind averaged over longitude and one year. Assume this mean is integrable in pressure from the model top at $0\le p_{\mathrm{top}}<p_0$ down to $p_0$. Use the pressure-coordinate mass transport across a latitude circle:
+
+$$
+\Psi_{500}(\varphi)=\frac{2\pi a\cos\varphi}{g}
+\int_{p_{\mathrm{top}}}^{p_0}\bar v(\varphi,p)\,dp.
+$$
+
+Here the integral starts at the top model level as in Lu, Vecchi and Reichler (§2, paragraph 7); the normalization follows Hill et al. (§3b, (7)), who take $p_{\mathrm{top}}=0$.
+
+Take as inputs the latitudes $\varphi_{*,N}\ge 0$ and $\varphi_{*,S}\le 0$ of the northern and southern Hadley cell maxima of $|\Psi_{500}|$, respectively. Starting from each chosen maximum, the **streamfunction edge** is the first zero strictly poleward of it:
 
 $$
 \begin{aligned}
@@ -28,3 +37,4 @@ The source's claims beyond the statement above. Comparing 2081–2100 with 2001�
 ## Sources
 
 - J. Lu, G. A. Vecchi and T. Reichler, [*Expansion of the Hadley cell under global warming*](https://www.gfdl.noaa.gov/bibliography/related_files/jlu0701.pdf), Geophysical Research Letters 34 (2007), L06805, §2, paragraphs 6–7, pp. 1–2, and §4, paragraph 14, p. 3, for the diagnostic; §§4–5, paragraphs 14–15 and 17, Fig. 3, pp. 3–4.
+- S. A. Hill, S. Bordoni, J. L. Mitchell and J. M. Lora, *Interpreting Seasonal and Interannual Hadley Cell Descending Edge Migrations via the Cell-Mean Rossby Number*, Journal of Climate 38 (2025), 5505–5520. [Author version, arXiv:2411.14544v2](https://arxiv.org/abs/2411.14544v2), §3b, (7), p. 3, for the streamfunction normalization only, not their edge criterion.
