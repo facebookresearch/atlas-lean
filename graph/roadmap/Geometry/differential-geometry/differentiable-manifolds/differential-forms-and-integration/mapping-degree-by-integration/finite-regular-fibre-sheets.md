@@ -10,7 +10,12 @@ Let $f:M\to N$ be smooth between closed oriented Hausdorff second-countable real
 
 - [Inverse function theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 
+## Expansion
+
+- Prove that $(\bigcap_{x\in F}f(U_x))\setminus f(M\setminus\bigcup_{x\in F}U_x)$ is an open neighbourhood of $y$, for pairwise disjoint open $U_x\ni x$ on which $f$ is a diffeomorphism onto its image (stated without proof in Paulin, Introduction topologique à la géométrie, 2026, proof of Lem. 5.13, p. 198).
+- Prove that for such a neighbourhood $V$, $f^{-1}(V)$ is the disjoint union of the sets $U_x\cap f^{-1}(V)$, each mapped diffeomorphically onto $V$ (Paulin, Introduction topologique à la géométrie, 2026, proof of Lem. 5.13, p. 198).
+
 ## Sources
 
-- F. Paulin, [Géométrie différentielle élémentaire](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07: §6.6.1, Thm. 6.58, proof.
-- F. Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=198), Orsay, 2025–26, §5.5, proof of Lem. 5.13, p. 198.
+- F. Paulin, [Géométrie différentielle élémentaire](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=272), version préliminaire, PDF dated 13 April 2026 (SHA-256 1a5a0a97cf5a2f0d808440192b7c9ab64d96dd0ab5cafc50281ea8fc73e0a224), §6.6.1, proof of Thm. 6.58, p. 272.
+- F. Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=198), Orsay, 2025–26, PDF dated 23 April 2026 (SHA-256 9566b033857e3313da9ae3ffbe78eb2a5da1f63ce122efb32d6e71632942adf6), §5.5, proof of Lem. 5.13, p. 198.
