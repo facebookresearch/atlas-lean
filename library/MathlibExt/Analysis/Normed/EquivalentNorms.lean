@@ -32,7 +32,7 @@ nothing.
 ## References
 
 * [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-  (Definition 5.21, §5.2, p. 101)][hunter2001applied]
+  (Definition 5.21, §5.2, p. 101) (not read; unverified)][hunter2001applied]
 -/
 
 @[expose] public section
@@ -46,7 +46,7 @@ $c\, n_1(x) \le n_2(x) \le C\, n_1(x)$.
 
 Source: introduced here, for any functions $n_1, n_2 : X \to \mathbb{R}$, as the equivalence of
 norms of [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Definition 5.21, §5.2,
-p. 101)][hunter2001applied], which is defined there for two norms on one linear space. -/
+p. 101) (not read; unverified)][hunter2001applied]. -/
 def EquivalentNorms {X : Type*} (n₁ n₂ : X → ℝ) : Prop :=
   ∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ x : X, c * n₁ x ≤ n₂ x ∧ n₂ x ≤ C * n₁ x
 
