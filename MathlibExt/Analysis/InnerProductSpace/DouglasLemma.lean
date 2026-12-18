@@ -48,6 +48,10 @@ variable {𝕜 : Type*} [RCLike 𝕜] {E F : Type*} [NormedAddCommGroup E] [Norm
   [InnerProductSpace 𝕜 E] [InnerProductSpace 𝕜 F] [CompleteSpace E] [CompleteSpace F]
   (A B : E →L[𝕜] F)
 
+/-- Adjoints preserve operator norm, as a corollary of `LinearIsometryEquiv.norm_map`. -/
+theorem norm_adjoint (T : E →L[𝕜] F) : ‖T†‖ = ‖T‖ :=
+  LinearIsometryEquiv.norm_map _ _
+
 /-- Two points of `(ker B)ᗮ` with the same image under `B` are equal, since
 their difference lies in `ker B ∩ (ker B)ᗮ`. -/
 theorem eq_of_mem_orthogonal_and_apply {z₁ z₂ : E} (h₁ : z₁ ∈ B.kerᗮ)
