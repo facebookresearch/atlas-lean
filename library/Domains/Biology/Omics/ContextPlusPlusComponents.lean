@@ -99,11 +99,6 @@ abbrev LogScore := Set.Iic (0 : ℝ)
 def Regression.siteScore {p : ℕ} (m : Regression p) (t : SiteType) (x : Fin p → ℝ) : LogScore :=
   ⟨min (m.rawScore t x) t.cap, (min_le_right ..).trans t.cap_nonpos⟩
 
-/-- For every `p`-coordinate regression `m`, type `t` and encoded vector `x`,
-`m.siteScore t x ≤ t.cap`. -/
-theorem Regression.siteScore_le_cap {p : ℕ} (m : Regression p) (t : SiteType) (x : Fin p → ℝ) :
-    (m.siteScore t x : ℝ) ≤ t.cap := min_le_right ..
-
 /-- For every `p`-coordinate regression `m`, type `t` and encoded vector `x`, if
 `0 ≤ m.rawScore t x`, then `m.siteScore t x = t.cap`. -/
 theorem Regression.siteScore_of_nonneg {p : ℕ} (m : Regression p) (t : SiteType) (x : Fin p → ℝ)
