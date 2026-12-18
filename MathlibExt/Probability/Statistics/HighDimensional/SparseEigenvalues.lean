@@ -76,13 +76,13 @@ open MathlibExt.Probability.Statistics.LassoRestrictedEigenvalue (cone)
 
 variable {n p : ℕ}
 
-/-- **Empirical Gram matrix.** For vectors $f_1, \dots, f_n \in \mathbb{R}^p$, the real
-$p \times p$ matrix $E_n[f_i f_i'] = \frac1n \sum_{i=1}^n f_i f_i'$, with entries
+/-- **Empirical Gram matrix.** For vectors $f_1, \dots, f_n \in \mathbb{R}^p$, the real $p \times p$
+matrix $E_n[f_i f_i'] = \frac1n \sum_{i=1}^n f_i f_i'$, with entries
 $\frac1n \sum_{i=1}^n f_{ij} f_{ik}$; it is the zero matrix when $n = 0$.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, p. 15)][belloni2015optimalinstruments]. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
+p. 15)][belloni2015optimalinstruments]. -/
 noncomputable def empiricalGram (f : Fin n → Fin p → ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   (n : ℝ)⁻¹ • ∑ i, vecMulVec (f i) (f i)
 
@@ -91,33 +91,33 @@ $\Delta(m) = \{\delta \in \mathbb{R}^p : \|\delta\|_0 \le m,\ \|\delta\|_2 = 1\}
 with at most $m$ nonzero coordinates, where $\|\delta\|_0$ is the number of indices $j$ with
 $\delta_j \ne 0$ and $\|\delta\|_2 = (\sum_{j=1}^p \delta_j^2)^{1/2}$.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, p. 15)][belloni2015optimalinstruments]. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
+p. 15)][belloni2015optimalinstruments]. -/
 def sparseUnitSphere (p m : ℕ) : Set (Fin p → ℝ) :=
   {δ | hammingNorm δ ≤ m ∧ ∑ j, δ j ^ 2 = 1}
 
 /-- **Minimal sparse eigenvalue.** For an integer $m \ge 0$ and a real $p \times p$ matrix $M$,
-$\phi_{\min}(m)(M)$ is the infimum of $\delta'M\delta$ over the unit vectors
-$\delta \in \mathbb{R}^p$ with at most $m$ nonzero coordinates, the set $\Delta(m)$; it is $0$
-when $\Delta(m)$ is empty.
+$\phi_{\min}(m)(M)$ is the infimum of $\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$ over
+the unit vectors $\delta \in \mathbb{R}^p$ with at most $m$ nonzero coordinates, the set
+$\Delta(m)$; it is $0$ when $\Delta(m)$ is empty.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, p. 16)][belloni2015optimalinstruments], which defines it as a minimum, for the empirical
-Gram matrix $E_n[f_i f_i']$. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
+p. 16)][belloni2015optimalinstruments], which defines it as a minimum, for the empirical Gram matrix
+$E_n[f_i f_i']$. -/
 noncomputable def sparseEigenvalueMin (m : ℕ) (M : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
   sInf ((fun δ => δ ⬝ᵥ M *ᵥ δ) '' sparseUnitSphere p m)
 
 /-- **Maximal sparse eigenvalue.** For an integer $m \ge 0$ and a real $p \times p$ matrix $M$,
-$\phi_{\max}(m)(M)$ is the supremum of $\delta'M\delta$ over the unit vectors
-$\delta \in \mathbb{R}^p$ with at most $m$ nonzero coordinates, the set $\Delta(m)$; it is $0$
-when $\Delta(m)$ is empty.
+$\phi_{\max}(m)(M)$ is the supremum of $\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$ over
+the unit vectors $\delta \in \mathbb{R}^p$ with at most $m$ nonzero coordinates, the set
+$\Delta(m)$; it is $0$ when $\Delta(m)$ is empty.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, p. 16)][belloni2015optimalinstruments], which defines it as a maximum, for the empirical
-Gram matrix $E_n[f_i f_i']$. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
+p. 16)][belloni2015optimalinstruments], which defines it as a maximum, for the empirical Gram matrix
+$E_n[f_i f_i']$. -/
 noncomputable def sparseEigenvalueMax (m : ℕ) (M : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
   sSup ((fun δ => δ ⬝ᵥ M *ᵥ δ) '' sparseUnitSphere p m)
 
@@ -126,22 +126,23 @@ $\Delta_{C,T}$ of the vectors $\delta \in \mathbb{R}^p$ with $\delta \ne 0$ and
 $\|\delta_{T^c}\|_1 \le C\|\delta_T\|_1$, where $\|\delta_T\|_1 = \sum_{j \in T} |\delta_j|$ and
 $T^c$ is the complement of $T$.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, p. 15)][belloni2015optimalinstruments], which takes $C > 0$. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
+p. 15)][belloni2015optimalinstruments], which takes $C > 0$. -/
 def restrictedSet (C : ℝ) (T : Finset (Fin p)) : Set (Fin p → ℝ) :=
   cone T C \ {0}
 
-/-- **Restricted eigenvalue.** For an integer $s \ge 0$, a real number $C$ and a real $p \times p$
-matrix $M$, $\kappa_C^2(M)$ is the infimum of $s\,\delta'M\delta/\|\delta_T\|_1^2$ over the sets
-$T \subseteq \{1, \dots, p\}$ with $|T| \le s$ and the vectors $\delta$ of the restricted set
-$\Delta_{C,T} = \{\delta \ne 0 : \|\delta_{T^c}\|_1 \le C\|\delta_T\|_1\}$, where
+/-- **Restricted eigenvalue on sparse supports.** For an integer $s \ge 0$, a real number $C$ and a
+real $p \times p$ matrix $M$, $\kappa_C^2(M)$ is the infimum of $s\,\delta'M\delta/\|\delta_T\|_1^2$
+over the sets $T \subseteq \{1, \dots, p\}$ with $|T| \le s$ and the vectors $\delta$ of the
+restricted set $\Delta_{C,T} = \{\delta \ne 0 : \|\delta_{T^c}\|_1 \le C\|\delta_T\|_1\}$, where
+$\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$ and
 $\|\delta_T\|_1 = \sum_{j \in T} |\delta_j|$; it is $0$ when there is no such pair $(T, \delta)$.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, (3.12), p. 15)][belloni2015optimalinstruments], which defines it as a minimum, for the
-empirical Gram matrix $E_n[f_i f_i']$, the sparsity $s$ of the approximation and $C > 0$. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1, (3.12),
+p. 15)][belloni2015optimalinstruments], which defines it as a minimum, for the empirical Gram matrix
+$E_n[f_i f_i']$, the sparsity $s$ of the approximation and $C > 0$. -/
 noncomputable def restrictedEigenvalueSq (s : ℕ) (C : ℝ) (M : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
   sInf {r | ∃ T : Finset (Fin p), #T ≤ s ∧ ∃ δ ∈ restrictedSet C T,
     r = s * (δ ⬝ᵥ M *ᵥ δ) / (∑ j ∈ T, |δ j|) ^ 2}
@@ -196,10 +197,10 @@ every such unit vector $\delta$, and $\phi_{\min}(m)(M) = \delta_-'M\delta_-$ an
 $\phi_{\max}(m)(M) = \delta_+'M\delta_+$: the infimum and the supremum defining the minimal and the
 maximal $m$-sparse eigenvalues are attained.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, p. 16)][belloni2015optimalinstruments], which writes both as a minimum and a maximum;
-derived here. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
+p. 16)][belloni2015optimalinstruments], which writes both as a minimum and a maximum; derived
+here. -/
 theorem exists_isMinOn_sparseEigenvalueMin_isMaxOn_sparseEigenvalueMax {m : ℕ} (hm : 1 ≤ m)
     (hp : 0 < p) (M : Matrix (Fin p) (Fin p) ℝ) :
     ∃ δ₁ ∈ sparseUnitSphere p m, ∃ δ₂ ∈ sparseUnitSphere p m,
@@ -216,8 +217,8 @@ theorem exists_isMinOn_sparseEigenvalueMin_isMaxOn_sparseEigenvalueMax {m : ℕ}
     (hmax.isLUB hδ₂).csSup_eq (hne.image _)⟩
 
 /-- **The minimal sparse eigenvalue is at most the maximal one.** For every integer $m \ge 0$ and
-every real $p \times p$ matrix $M$, $\phi_{\min}(m)(M) \le \phi_{\max}(m)(M)$, where both are
-taken to be $0$ when no unit vector of $\mathbb{R}^p$ has at most $m$ nonzero coordinates.
+every real $p \times p$ matrix $M$, $\phi_{\min}(m)(M) \le \phi_{\max}(m)(M)$, where both are taken
+to be $0$ when no unit vector of $\mathbb{R}^p$ has at most $m$ nonzero coordinates.
 
 Source: derived here. -/
 theorem sparseEigenvalueMin_le_sparseEigenvalueMax (m : ℕ) (M : Matrix (Fin p) (Fin p) ℝ) :
@@ -299,10 +300,9 @@ $s\,\delta'M\delta/\|\delta_T\|_1^2 \le s\,\eta'M\eta/\|\eta_{T'}\|_1^2$ for eve
 $|T'| \le s$ and every $\eta \in \Delta_{C,T'}$, where $\|\delta_T\|_1 = \sum_{j \in T} |\delta_j|$:
 the infimum defining the restricted eigenvalue is attained.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§3.1, (3.12), p. 15)][belloni2015optimalinstruments], which writes it as a minimum; derived
-here. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1, (3.12),
+p. 15)][belloni2015optimalinstruments], which writes it as a minimum; derived here. -/
 theorem exists_isMinOn_restrictedEigenvalueSq {s : ℕ} (hs : 1 ≤ s) (hp : 0 < p) {C : ℝ}
     (hC : 0 ≤ C) (M : Matrix (Fin p) (Fin p) ℝ) :
     ∃ T : Finset (Fin p), #T ≤ s ∧ ∃ δ ∈ restrictedSet C T,
