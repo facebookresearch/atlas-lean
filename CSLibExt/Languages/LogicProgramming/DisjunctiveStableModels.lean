@@ -41,7 +41,7 @@ Gelfond–Lifschitz reduct of the grounding at that interpretation.
 - Sabrina Baselice, Piero A. Bonatti and Giovanni Criscuolo, *On finitely recursive programs*,
   Theory and Practice of Logic Programming 9(2), pp. 213–238, 2009,
   <https://doi.org/10.1017/S147106840900372X>; §2 ("Preliminaries") of arXiv:0901.2850v1,
-  the version read, <https://arxiv.org/abs/0901.2850v1>.
+  <https://arxiv.org/abs/0901.2850v1>.
 -/
 
 @[expose] public section
