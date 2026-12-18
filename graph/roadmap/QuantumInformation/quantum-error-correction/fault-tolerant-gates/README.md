@@ -26,6 +26,9 @@ be distilled, while mixtures of stabilizer states give no advantage.
 - [Gate teleportation](gate-teleportation.md)
 - [Universality from transversal gates and gauge fixing](universality-from-transversal-gates-and-gauge-fixing.md)
 - [Robustness of magic](robustness-of-magic.md)
+- [Strict two-block verification of Steane stabilizer ancillas](steane-two-block-ancilla-screen.md)
+- [Ideal cat-state readout of the Steane magic-state observable](steane-cat-clifford-readout.md)
+- [Fault-free two-round Steane magic-state preparation](ideal-steane-magic-state-preparation.md)
 
 ## Related topics
 
