@@ -17,11 +17,15 @@ public import Mathlib.Topology.Order.Compact
 /-!
 # Gibbs' conditioning principle for finite alphabets
 
-Let `Q > 0` be a distribution on a finite alphabet and `Γ` a set of distributions satisfying the
-condition of Sanov's theorem in `MathlibExt.InformationTheory.FiniteSanov`, and suppose a unique
-`P*` in the closure of `Γ` has `D(P* ‖ Q) = D(Γ ‖ Q)`. Conditioned on the event that the empirical
-distribution of `n` independent draws from `Q` lies in `Γ`, the first `k` draws are asymptotically
-independent with law `P*`: this is `tendsto_iidProb_prefix_div_iidProb` (Csiszár, "The method of
+Let `Q > 0` be positive real weights on a finite alphabet (not required to sum to `1`) and `Γ` a
+set of distributions satisfying the condition of Sanov's theorem in
+`MathlibExt.InformationTheory.FiniteSanov` with rate `r` defined against the original weights `Q`,
+and suppose every `P` in the closure of `Γ` with `D(P ‖ Q) = r` equals `P*`. Under the product
+weights `∏ⱼ Q(xⱼ)`, the ratio of the weight of sequences whose empirical distribution lies in `Γ`
+and whose first `k` entries equal `y` to the total weight on `Γ` tends to `∏ᵢ P*(yᵢ)` (equivalently,
+normalizing `Q` to a probability distribution cancels the total-weight factor, so the first `k` of
+`n` independent draws from the normalized distribution conditioned on `Γ` are asymptotically
+independent with law `P*`): this is `tendsto_iidProb_prefix_div_iidProb` (Csiszár, "The method of
 types", IEEE Trans. Inform. Theory 44 (1998), Corollary to Theorem III.3).
 
 ## Proof outline
@@ -43,11 +47,9 @@ types", IEEE Trans. Inform. Theory 44 (1998), Corollary to Theorem III.3).
 ## Implementation notes
 
 The theorem keeps the full name it had in the former wanted module, so its namespace still reads
-`GibbsConditioningWanted`. Its hypotheses `∑ₐ Q(a) = 1`, `P* ∈ closure Γ` and `D(P* ‖ Q) = r` are
-part of that statement but are not used by the proof: the conditional probability does not change
-when `Q` is rescaled, and a point of the closure of `Γ` with divergence `r` exists anyway, as a
-limit point of the empirical distributions of the types `s n`. The `unusedVariables` linter is
-turned off for this theorem only.
+`GibbsConditioningWanted`. The hypotheses `∑ₐ Q(a) = 1`, `P* ∈ closure Γ`, and `D(P* ‖ Q) = r` are
+omitted because rescaling `Q` cancels in the prefix ratio and a limit point of the empirical
+distributions of `s n` automatically witnesses attainment in `closure Γ`.
 
 ## References
 
@@ -379,26 +381,28 @@ end Auxiliary
 
 /-! ### Gibbs' conditioning principle -/
 
-set_option linter.unusedVariables false in
 /-- **Gibbs' conditioning principle, finite alphabet** (Csiszár, "The method of types", IEEE
-Trans. Inform. Theory 44 (1998), Corollary to Theorem III.3). Let `Q > 0` be a distribution on a
-finite alphabet and `Γ` a set of distributions satisfying (III.21), in the form: `r ≤ D(P ‖ Q)` on
-`Γ`, and some `n`-types `s n`, in `Γ` for all large `n`, have `D(P̂_{s n} ‖ Q) → r`, so
-`r = D(Γ ‖ Q)`; for nonempty `Γ` this form is equivalent to (III.21), since `D(Γ ‖ Q) < ∞` when
-`Q > 0`. If a unique `P*` in the closure
-of `Γ` has `D(P* ‖ Q) = r`, then for every `k` and every word `y` of length `k`, the conditional
-probability that the first `k` of `n` independent draws from `Q` spell `y`, given that their
-empirical distribution lies in `Γ`, tends to `∏ᵢ P*(yᵢ)`. The source allows any `Q`; this
-statement assumes `Q > 0`. -/
+Trans. Inform. Theory 44 (1998), Corollary to Theorem III.3). Let `Q > 0` be positive real weights
+on a finite alphabet (not required to sum to `1`) and `Γ` a set of distributions satisfying
+(III.21) with rate `r` defined against the original weights `Q`: `r ≤ D(P ‖ Q)` on `Γ`, and some
+`n`-types `s n`, in `Γ` for all large `n`, have `D(P̂_{s n} ‖ Q) → r` (so `r = D(Γ ‖ Q)`). Suppose
+every point `P` in `closure Γ` at level `D(P ‖ Q) = r` equals `P*` (membership `P* ∈ closure Γ` and
+attainment `D(P* ‖ Q) = r` are implied by `hs`, `hlim`, and `huniq`, not assumed separately). Then
+for every `k` and every word `y` of length `k`, the ratio of product weights `∏ⱼ Q(xⱼ)` on
+sequences with empirical distribution in `Γ` and prefix `y` to the total product weight on `Γ`
+tends to `∏ᵢ P*(yᵢ)`. Normalizing `Q` to a probability distribution cancels the total-weight
+factor, giving the conditional law of the first `k` independent draws from the normalized
+distribution. The source states the result for probability distributions `Q` (allowing zero
+entries); this statement assumes `Q > 0` and omits unit normalization. -/
 theorem tendsto_iidProb_prefix_div_iidProb {α : Type*} [Fintype α] [DecidableEq α]
-    {Q : α → ℝ} (hQ : ∀ a, 0 < Q a) (hQ1 : ∑ a, Q a = 1)
+    {Q : α → ℝ} (hQ : ∀ a, 0 < Q a)
     {Γ : Set (α → ℝ)} [DecidablePred (· ∈ Γ)]
     (hΓ : ∀ P ∈ Γ, (∀ a, 0 ≤ P a) ∧ ∑ a, P a = 1)
     {r : ℝ} (hr : ∀ P ∈ Γ, r ≤ ∑ a, P a * log (P a / Q a))
     (s : ∀ n : ℕ, Sym α n) (hs : ∀ᶠ n in atTop, empirical (s n) ∈ Γ)
     (hlim : Tendsto (fun n => ∑ a, empirical (s n) a * log (empirical (s n) a / Q a))
       atTop (𝓝 r))
-    {Ps : α → ℝ} (hPs : Ps ∈ closure Γ) (hPsD : ∑ a, Ps a * log (Ps a / Q a) = r)
+    {Ps : α → ℝ}
     (huniq : ∀ P ∈ closure Γ, ∑ a, P a * log (P a / Q a) = r → P = Ps)
     (k : ℕ) (y : Fin k → α) :
     Tendsto (fun n : ℕ =>

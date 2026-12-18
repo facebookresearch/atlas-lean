@@ -1,6 +1,6 @@
 # Marginal contributions of a committee under proportional approval voting sum to the number of represented voters
 
-An approval election consists of a finite set $N$ of $n$ voters, a finite set $C$ of candidates, approval ballots $A_i \subseteq C$ for $i \in N$, and a committee size $k$ with $1 \le k \le \lvert C \rvert$; a committee is a set $W \subseteq C$ with $\lvert W \rvert = k$. The PAV score is $\mathrm{PAV}(W) = \sum_{i \in N} H(\lvert A_i \cap W \rvert)$ with $H(t) = \sum_{s = 1}^{t} 1/s$. For every committee $W$,
+Let $N$ be a finite set of $n$ voters, $C$ an arbitrary set of candidates (not required to be finite), $A_i \subseteq C$ finite approval ballots for $i \in N$, and $W \subseteq C$ any finite committee (no size bounds are required; $W = \emptyset$ is allowed). The PAV score is $\mathrm{PAV}(W) = \sum_{i \in N} H(\lvert A_i \cap W \rvert)$ with $H(t) = \sum_{s = 1}^{t} 1/s$. For every committee $W$,
 
 $$
 \sum_{w \in W} \bigl(\mathrm{PAV}(W) - \mathrm{PAV}(W \setminus \{w\})\bigr) = \bigl\lvert \{ i \in N : A_i \cap W \ne \emptyset \} \bigr\rvert \le n,

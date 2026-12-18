@@ -1,11 +1,15 @@
 # Gibbs' conditioning principle (finite alphabet)
 
-Let $Q > 0$ be a distribution on a finite alphabet and $\Gamma$ a set of distributions satisfying
-(III.21) in the explicit form of [Sanov's theorem for finite alphabets](sanov-theorem-for-finite-alphabets.md):
+Let $Q > 0$ be positive real weights on a finite alphabet (not required to sum to $1$), with
+product weights $Q^n(x) = \prod_{j < n} Q(x_j)$, and let $\Gamma$ be a set of distributions
+satisfying (III.21) with rate $r$ defined using the original weights $Q$ as in
+[Sanov's theorem for finite alphabets](sanov-theorem-for-finite-alphabets.md):
 $r \le D(P\|Q)$ on $\Gamma$, and $n$-types $s_n$, in $\Gamma$ for all large $n$, with
-$D(P_{s_n}\|Q) \to r$. Since $Q > 0$, $D(\Gamma\|Q) < \infty$ for nonempty $\Gamma$, so this form is
-equivalent to (III.21), and $r = D(\Gamma \| Q)$. If a unique $P^*$ in the closure of $\Gamma$ has $D(P^* \| Q) = r$, then for
-every $k$ and every word $y$ of length $k$,
+$D(P_{s_n}\|Q) \to r$ (so $r = D(\Gamma \| Q)$). Suppose every point $P$ in the closure of
+$\Gamma$ at level $D(P \| Q) = r$ equals $P^*$ (membership and attainment follow automatically
+and are not separate premises). Then for every $k$ and every word $y$ of length $k$ (interpreting
+the ratio via normalized weights $Q / \sum_a Q(a)$ gives the conditional probability for $n$
+independent draws from the normalized distribution),
 
 $$\frac{Q^n\{x : P_x \in \Gamma,\ x_0 \dots x_{k-1} = y\}}{Q^n\{x : P_x \in \Gamma\}} \longrightarrow \prod_{i<k} P^*(y_i),$$
 

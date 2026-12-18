@@ -87,8 +87,8 @@ private theorem tendsto_prefix (k : ℕ) (y : Fin k → Bool) :
     · rw [divergence_true] at hP
       exact absurd hP hlt.ne'
     · rfl
-  exact tendsto_iidProb_prefix_div_iidProb hQ hQ1 hΓ hr (fun n => Sym.replicate n false) hs hlim
-    (by rw [hclosure]; exact Or.inr rfl) divergence_false huniq k y
+  exact tendsto_iidProb_prefix_div_iidProb hQ hΓ hr (fun n => Sym.replicate n false) hs hlim
+    huniq k y
 
 -- Test section: conditioning selects the closest distribution of `Γ`. Unconditionally the first
 -- draw is `true` with probability `1 / 3`; given that all draws are equal, this tends to `0`
