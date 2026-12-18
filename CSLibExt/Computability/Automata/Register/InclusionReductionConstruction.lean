@@ -171,14 +171,7 @@ theorem bPart_update_embB (R : Fin (rA + rB + 1) → Option Atom) (st : Option (
     bPart rA (Config.update R (st.map (embB rA)) x) = Config.update (bPart rA R) st x := by
   cases st with
   | none => rfl
-  | some j =>
-    funext i
-    simp only [bPart, Config.update, Option.map_some]
-    by_cases hij : i = j
-    · subst hij
-      simp
-    · rw [Function.update_of_ne (fun h => hij (embB_injective h)), Function.update_of_ne hij]
-      rfl
+  | some j => exact Function.update_comp_eq_of_injective' R embB_injective j (some x)
 
 theorem zReg_update_embB (R : Fin (rA + rB + 1) → Option Atom) (st : Option (Fin rB))
     (x : Atom) : Config.update R (st.map (embB rA)) x (zReg rA rB) = R (zReg rA rB) := by
@@ -209,14 +202,7 @@ theorem aPart_update_copyReg (R : Fin (rA + rB + 1) → Option Atom)
   | none =>
     funext i
     simp [aPart, Config.update, Function.update_of_ne (embA_ne_zReg i)]
-  | some j =>
-    funext i
-    simp only [aPart, Config.update]
-    by_cases hij : i = j
-    · subst hij
-      simp
-    · rw [Function.update_of_ne (fun h => hij (embA_injective h)), Function.update_of_ne hij]
-      rfl
+  | some j => exact Function.update_comp_eq_of_injective' R embA_injective j (some x)
 
 theorem bPart_update_copyReg (R : Fin (rA + rB + 1) → Option Atom)
     (t : TransitionRule QA S Sig rA) (x : Atom) :

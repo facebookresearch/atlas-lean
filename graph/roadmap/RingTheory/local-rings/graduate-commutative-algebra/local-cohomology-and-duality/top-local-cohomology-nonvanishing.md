@@ -19,7 +19,7 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 
 ## Expansion
 
-- Prove that a dualizing complex of a Noetherian local ring $R$ is a shift of a normalized dualizing complex (The Stacks project authors, 2026, Tag 0A7M, Section 47.16, introduction).
+- Prove that every dualizing complex of a Noetherian local ring $R$ is isomorphic to a shift of a normalized dualizing complex (The Stacks project authors, 2026, Tag 0A7M, Section 47.16, introduction, with Lemma 47.15.12, Tag 0A7L).
 
 ## Depends on
 
@@ -27,6 +27,7 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings-and-residue-fields/local-ring.md)
+- [Grothendieck's vanishing theorem](grothendieck-vanishing.md)
 
 ## Proof depends on
 
@@ -43,3 +44,4 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 51.4 (Cohomological dimension), Lemma 51.4.9, <https://stacks.math.columbia.edu/tag/0DX6>.
+- The Stacks Project, version a04446e (28 July 2026), Dualizing Complexes, Lemma 47.15.12 ([Tag 0A7L](https://stacks.math.columbia.edu/tag/0A7L)) and Section 47.16 ([Tag 0A7M](https://stacks.math.columbia.edu/tag/0A7M)).

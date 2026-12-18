@@ -729,7 +729,7 @@ theorem moveLastToRoot_siftDownReady {α : Type u} [LinearOrder α]
   · intro _ _ _ _ hzero'
     omega
 
-private theorem moveLastToRoot_cons_perm {α : Type u} [LinearOrder α]
+private theorem moveLastToRoot_cons_perm {α : Type u}
     (a : Array α) (hne : 0 < a.size) :
     (a[0]'hne :: (moveLastToRoot a hne).toList).Perm a.toList := by
   let last := a.size - 1

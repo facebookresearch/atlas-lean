@@ -216,6 +216,13 @@ private theorem avoid_shape (side : Bool) (H : ℕ) (u v : List ℕ)
     simp only [pairwise_cons, mem_cons] at hz
     have := hz.1 c (by simp) he
     omega
+  have le_tail : ∀ a ∈ u, ∀ c ∈ H :: v, a ≤ c := by
+    intro a ha c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact (humax a ha).le
+    · rcases hcross a ha c hc with rfl | h
+      · omega
+      · exact h.le
   rcases (triple_append a b c u (H :: v)).mp hs with hs | ⟨hp, hc⟩ | ⟨ha, hp⟩ | hs
   · have hsorted := hu.sublist hs
     simp only [pairwise_cons, mem_cons] at hsorted
@@ -225,27 +232,10 @@ private theorem avoid_shape (side : Bool) (H : ℕ) (u v : List ℕ)
     cases side <;> simp [Bad] at * <;> omega
   · have hsorted := hu.sublist hp
     have hab : a ≤ b := by simpa using hsorted
-    have hac : a ≤ c := by
-      rcases List.mem_cons.mp hc with rfl | hc
-      · exact (humax a (hp.subset (by simp))).le
-      · rcases hcross a (hp.subset (by simp)) c hc with rfl | h
-        · omega
-        · exact h.le
+    have hac : a ≤ c := le_tail a (hp.subset (by simp)) c hc
     cases side <;> simp [Bad] at * <;> omega
-  · have hab : a ≤ b := by
-      have hb := hp.subset (by simp : b ∈ [b, c])
-      rcases List.mem_cons.mp hb with rfl | hb
-      · exact (humax a ha).le
-      · rcases hcross a ha b hb with rfl | h
-        · omega
-        · exact h.le
-    have hac : a ≤ c := by
-      have hc := hp.subset (by simp : c ∈ [b, c])
-      rcases List.mem_cons.mp hc with rfl | hc
-      · exact (humax a ha).le
-      · rcases hcross a ha c hc with rfl | h
-        · omega
-        · exact h.le
+  · have hab : a ≤ b := le_tail a ha b (hp.subset (by simp))
+    have hac : a ≤ c := le_tail a ha c (hp.subset (by simp))
     cases side <;> simp [Bad] at * <;> omega
   · rcases sublist_cons_iff.mp hs with hs | ⟨l, he, hp⟩
     · have ht := hv.sublist hs
@@ -307,6 +297,26 @@ private theorem turn_involution (w : List ℕ) : turn (turn w) = w := by
       exact hmaxu a (by simpa only [mem_append, mem_cons, mem_reverse] using ha)
     rw [he, turn_form H u v hu hmaxu, turn_form H u v.reverse hu hmax', reverse_reverse]
 
+/-- In `u ++ H :: v`, if `H ≤ wordWeakAscents u + 1` and every entry of `v` is at most `H`, then
+every index `i` with `u.length ≤ i < (u ++ H :: v).length` satisfies the weak ascent sequence
+bound. -/
+private theorem peak_tail_bound (u : List ℕ) (H : ℕ) (v : List ℕ)
+    (hb : H ≤ wordWeakAscents u + 1) (hv : ∀ a ∈ v, a ≤ H) (i : ℕ)
+    (hi : i < (u ++ H :: v).length) (hle : u.length ≤ i) :
+    (u ++ H :: v)[i] ≤ wordWeakAscents ((u ++ H :: v).take i) + 1 := by
+  have hm : (u ++ H :: v)[i] ≤ H := by
+    rw [getElem_append_right hle]
+    have hmem := getElem_mem (l := H :: v) (n := i - u.length) (by
+      simp only [length_cons]
+      simp only [length_append, length_cons] at hi
+      omega)
+    rcases mem_cons.mp hmem with he | he
+    · omega
+    · exact hv _ he
+  have hmon := wasc_mono (u ++ H :: v) u.length i hle
+  simp only [take_append_of_le_length (le_refl u.length), take_length] at hmon
+  exact hm.trans (hb.trans (Nat.add_le_add_right hmon 1))
+
 private theorem weak_turn_form (H : ℕ) (u v : List ℕ)
     (hw : IsWeakAscentSeq (u ++ H :: v)) (hmax : ∀ a ∈ v, a ≤ H) :
     IsWeakAscentSeq (u ++ H :: v.reverse) := by
@@ -323,19 +333,8 @@ private theorem weak_turn_form (H : ℕ) (u v : List ℕ)
     by_cases hil : i < u.length
     · have hold := hw.2 i (by simpa using hi)
       simpa [getElem_append_left hil, take_append_of_le_length hil.le] using hold
-    · have hle : u.length ≤ i := by omega
-      have hm : (u ++ H :: v.reverse)[i] ≤ H := by
-        rw [getElem_append_right (by omega)]
-        have hmem := getElem_mem (l := H :: v.reverse) (n := i - u.length) (by
-          simp only [length_cons, length_reverse]
-          simp only [length_append, length_cons, length_reverse] at hi
-          omega)
-        rcases mem_cons.mp hmem with he | he
-        · omega
-        · exact hmax _ (by simpa using he)
-      have hmon := wasc_mono (u ++ H :: v.reverse) u.length i hle
-      simp only [take_append_of_le_length (le_refl u.length), take_length] at hmon
-      exact hm.trans (hb.trans (Nat.add_le_add_right hmon 1))
+    · exact peak_tail_bound u H v.reverse hb (fun a ha => hmax a (mem_reverse.mp ha)) i hi
+        (by omega)
 
 private theorem tailRel_reverse (side : Bool) (v : List ℕ)
     (hv : v.Pairwise (TailRel side)) : v.reverse.Pairwise (TailRel (!side)) := by
@@ -352,6 +351,32 @@ private theorem avoid_zero (side : Bool) (w : List ℕ) (hw : ∀ a ∈ w, a = 0
   have hc := hw c (hs.subset (by simp))
   simp [Bad, ha, hb, hc]
 
+/-- If `0 :: w` avoids the patterns of `side`, then either every entry of `0 :: w` is zero, or
+`w = u ++ H :: v` where `H` is positive, does not occur in `u`, and bounds every entry of
+`0 :: w`; moreover `0 :: u` is weakly increasing, the entries of `u` and `v` are below `H`, `v` is
+pairwise `TailRel side`, and each entry of `u` is zero or below each entry of `v`. -/
+private theorem peak_decomp (side : Bool) (w : List ℕ) (hav : Avoid side (0 :: w)) :
+    (∀ a ∈ 0 :: w, a = 0) ∨ ∃ H u v, w = u ++ H :: v ∧ 0 < H ∧ H ∉ u ∧
+      (∀ a ∈ 0 :: w, a ≤ H) ∧ (0 :: u).Pairwise (· ≤ ·) ∧
+      (∀ a ∈ u, a < H) ∧ (∀ a ∈ v, a < H) ∧ v.Pairwise (TailRel side) ∧
+      (∀ a ∈ u, ∀ b ∈ v, a = 0 ∨ a < b) := by
+  let H := (0 :: w).toFinset.max' (by simp)
+  have hmem : H ∈ 0 :: w := by simpa [H] using Finset.max'_mem (0 :: w).toFinset (by simp)
+  have hmax : ∀ a ∈ 0 :: w, a ≤ H := fun a ha => Finset.le_max' _ _ (by simpa using ha)
+  by_cases hH : H = 0
+  · left
+    intro a ha
+    have hle := hmax a ha
+    omega
+  · right
+    have hpos : 0 < H := by omega
+    obtain ⟨u, v, he, hu⟩ := first_split H w (by simpa [hH] using hmem)
+    have hmaxu : ∀ a ∈ u ++ H :: v, a ≤ H := by
+      intro a ha
+      exact hmax a (by simp [he, ha])
+    have havu : Avoid side (0 :: (u ++ H :: v)) := by simpa only [he] using hav
+    exact ⟨H, u, v, he, hpos, hu, hmax, peak_shape side H u v hpos hmaxu havu⟩
+
 private theorem turn_maps (side : Bool) (w : List ℕ) (hw : IsWeakAscentSeq w)
     (hav : Avoid side w) : IsWeakAscentSeq (turn w) ∧ Avoid (!side) (turn w) := by
   cases w with
@@ -359,14 +384,10 @@ private theorem turn_maps (side : Bool) (w : List ℕ) (hw : IsWeakAscentSeq w)
   | cons a w =>
     have ha : a = 0 := hw.1 (by simp)
     subst a
-    let H := (0 :: w).toFinset.max' (by simp)
-    have hmem : H ∈ 0 :: w := by simpa [H] using Finset.max'_mem (0 :: w).toFinset (by simp)
-    have hmax : ∀ a ∈ 0 :: w, a ≤ H := fun a ha => Finset.le_max' _ _ (by simpa using ha)
-    by_cases hH : H = 0
-    · have hz : ∀ a ∈ turn (0 :: w), a = 0 := by
-        intro a ha
-        have hle := hmax a ((turn_perm (0 :: w)).mem_iff.mp ha)
-        omega
+    rcases peak_decomp side w hav with
+      hz | ⟨H, u, v, he, hpos, hu, hmax, hpre, humax, hvmax, hv, hcross⟩
+    · have hz : ∀ a ∈ turn (0 :: w), a = 0 := fun a ha =>
+        hz a ((turn_perm (0 :: w)).mem_iff.mp ha)
       constructor
       · constructor
         · intro h
@@ -375,17 +396,10 @@ private theorem turn_maps (side : Bool) (w : List ℕ) (hw : IsWeakAscentSeq w)
           rw [hz _ (getElem_mem hi)]
           omega
       · exact avoid_zero (!side) _ hz
-    · have hpos : 0 < H := by omega
-      have ht : H ∈ w := by simpa [hH] using hmem
-      obtain ⟨u, v, he, hu⟩ := first_split H w ht
-      have hmaxu : ∀ a ∈ u ++ H :: v, a ≤ H := by
-        intro a ha
-        exact hmax a (by simp [he, ha])
-      have havu : Avoid side (0 :: (u ++ H :: v)) := by simpa only [he] using hav
-      obtain ⟨hpre, humax, hvmax, hv, hcross⟩ := peak_shape side H u v hpos hmaxu havu
-      have hturn : turn (0 :: w) = (0 :: u) ++ H :: v.reverse := by
+    · have hturn : turn (0 :: w) = (0 :: u) ++ H :: v.reverse := by
         rw [he]
-        exact turn_form H (0 :: u) v (by simp [hH, hu]) (by simpa only [he, cons_append] using hmax)
+        exact turn_form H (0 :: u) v (by simp [hpos.ne', hu])
+          (by simpa only [he, cons_append] using hmax)
       rw [hturn]
       constructor
       · apply weak_turn_form H (0 :: u) v
@@ -465,21 +479,11 @@ private theorem normal_encoding (n : ℕ) (w : List ℕ)
   | cons a w =>
     have ha : a = 0 := hweak.1 (by simp)
     subst a
-    let H := (0 :: w).toFinset.max' (by simp)
-    have hmem : H ∈ 0 :: w := by simpa [H] using Finset.max'_mem (0 :: w).toFinset (by simp)
-    have hmax : ∀ a ∈ 0 :: w, a ≤ H := fun a ha => Finset.le_max' _ _ (by simpa using ha)
-    by_cases hH : H = 0
+    rcases peak_decomp false w hav with
+      hz | ⟨H, u, v, rfl, hpos, -, -, hpre, humax, hvmax, hv, hcross⟩
     · left
-      apply eq_replicate_iff.mpr
-      exact ⟨hlen, fun a ha => by have := hmax a ha; omega⟩
-    · have hpos : 0 < H := by omega
-      obtain ⟨u, v, he, hu⟩ := first_split H w (by simpa [hH] using hmem)
-      have hmaxu : ∀ a ∈ u ++ H :: v, a ≤ H := by
-        intro a ha
-        exact hmax a (by simp [he, ha])
-      have havu : Avoid false (0 :: (u ++ H :: v)) := by simpa only [he] using hav
-      obtain ⟨hpre, humax, hvmax, hv, hcross⟩ := peak_shape false H u v hpos hmaxu havu
-      let p := (0 :: u).filter (· != 0)
+      exact eq_replicate_iff.mpr ⟨hlen, hz⟩
+    · let p := (0 :: u).filter (· != 0)
       let q := v.reverse.filter (· != 0)
       let z := (0 :: u).count 0
       let t := v.reverse.count 0
@@ -492,10 +496,10 @@ private theorem normal_encoding (n : ℕ) (w : List ℕ)
         have h := congrArg List.reverse (zero_partition v.reverse hvorder)
         simpa only [reverse_reverse, reverse_append, reverse_replicate] using h
       have hnp : NoRep (0 :: u) :=
-        (noRep_of_avoid false (u ++ H :: v) havu).sublist
+        (noRep_of_avoid false (u ++ H :: v) hav).sublist
           (sublist_append_left (0 :: u) (H :: v))
       have hnv : NoRep v :=
-        (noRep_of_avoid false (u ++ H :: v) havu).sublist
+        (noRep_of_avoid false (u ++ H :: v) hav).sublist
           (((Sublist.refl v).cons H).trans (sublist_append_right (0 :: u) (H :: v)))
       have hporder : p.Pairwise (· < ·) := strict_sorted p (hpre.filter _)
         (positive_nodup _ hnp)
@@ -525,8 +529,7 @@ private theorem normal_encoding (n : ℕ) (w : List ℕ)
           · exact humax a (hpmem a ha).2
           · exact hvmax a (hqmem a ha).2
       have hpeak : H ≤ N := by
-        have hw' : IsWeakAscentSeq ((0 :: u) ++ H :: v) := by
-          simpa only [he, cons_append] using hweak
+        have hw' : IsWeakAscentSeq ((0 :: u) ++ H :: v) := hweak
         have h := hw'.2 (0 :: u).length (by simp)
         dsimp [N] at ⊢
         rw [getElem_append_right (le_refl (0 :: u).length),
@@ -541,7 +544,7 @@ private theorem normal_encoding (n : ℕ) (w : List ℕ)
         simpa only [length_append, length_replicate, N] using this
       have hlength : n = N + 1 + q.length + t := by
         have h := hlen
-        rw [he, hpartv] at h
+        rw [hpartv] at h
         simp only [length_cons, length_append, length_reverse, length_replicate] at h
         dsimp [N]
         omega
@@ -572,7 +575,6 @@ private theorem normal_encoding (n : ℕ) (w : List ℕ)
         · exact ⟨hpos, hpeak⟩
       · have hzz : N - p.length = z := by omega
         have htt : n - N - s.length = t := by omega
-        rw [he]
         change (0 :: u) ++ H :: v = render n N s
         rw [hpartpre, hpartv]
         unfold render
@@ -648,21 +650,8 @@ private theorem weak_shape (z H : ℕ) (p v : List ℕ) (hz : 0 < z)
         have hlen : (u.take i).length = i := length_take_of_le hiu.le
         rw [hwas, hlen]
         omega
-    · have hle : u.length ≤ i := by omega
-      have hvalue : (u ++ H :: v)[i] ≤ H := by
-        rw [getElem_append_right hle]
-        have hmem := getElem_mem (l := H :: v) (n := i - u.length) (by
-          simp only [length_cons]
-          simp only [length_append, length_cons] at hi
-          omega)
-        rcases mem_cons.mp hmem with he | he
-        · omega
-        · exact hv _ he
-      have hmon := wasc_mono (u ++ H :: v) u.length i hle
-      simp only [take_append_of_le_length (le_refl u.length), take_length] at hmon
-      rw [wasc_sorted u huorder] at hmon
-      have hn : H ≤ u.length := by simpa only [u, length_append, length_replicate] using hH
-      omega
+    · have hn : H ≤ u.length := by simpa only [u, length_append, length_replicate] using hH
+      exact peak_tail_bound u H v (by rw [wasc_sorted u huorder]; omega) hv i hi (by omega)
 
 private theorem good_length (n N : ℕ) (s : List ℕ) (hs : Good n N s) : s.length ≤ N := by
   have hsub : s.toFinset ⊆ Finset.Icc 1 N := by
