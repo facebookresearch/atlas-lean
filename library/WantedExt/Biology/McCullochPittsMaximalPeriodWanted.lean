@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Neuroscience.DominantAndWeightResolution
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Basic.Real.Basic
@@ -28,13 +29,18 @@ is a linear threshold function with integer weights given by a recursion in `n`.
 and four neurons the networks with this maximal period, and their classes under renaming neurons
 and complementing bits, have been counted.
 
-The statement takes `Φ`, the weights, linear threshold functions, full-period networks and their
-isomorphism as given by their defining equations, and uses Mathlib's `Function.minimalPeriod`.
+The statement takes `Φ`, the weights, full-period networks and their isomorphism as given by their
+defining equations, and uses Mathlib's `Function.minimalPeriod`. A linear threshold function is
+one of the form `ltu v t` for real weights `v` and a real threshold `t`, with `main`'s `ltu` of
+`Domains/Biology/Neuroscience/DominantAndWeightResolution.lean`: the inputs count as `1` when
+true and `0` when false, and the threshold is reached with equality, as in the source.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
+
+open Domains.Biology.Neuroscience.DominantAndWeightResolution (ltu)
 
 namespace WantedExt.Biology.McCullochPittsMaximalPeriodWanted
 
@@ -61,8 +67,9 @@ for $i \le n - 2$, $w_{n,i,j} = w_{n-1,i,j} + w_{n-2,i,j}$ for $j \le n - 2$,
 $w_{n,i,n-1} = w_{n-1,i,n-1}$, $w_{n,i,n} = -1$ and
 $\theta_{n,i} = \theta_{n-1,i} + \theta_{n-2,i} - 1$. Then:
 
-1. $\Phi_n(\overline{x}) = \overline{\Phi_n(x)}$ for every $n$ (trivially for $n = 0$) and every
-   $x$, where $\overline{x}$ complements every bit; $\Phi_1(0) = 1$; and, for $n \ge 2$,
+1. $\Phi_n(\overline{x}) = \overline{\Phi_n(x)}$ for every $n$ (trivially for $n = 0$, where
+   $\Phi_0$ is the unique map of the one-point space $\{0, 1\}^0$) and every $x$, where
+   $\overline{x}$ complements every bit; $\Phi_1(0) = 1$; and, for $n \ge 2$,
    $\Phi_n(x_1, \dots, x_{n-1}, 0) = (1, \dots, 1)$ if $(x_1, \dots, x_{n-1}, 0)$ equals
    $(\dots, 1, 0, 1, 0)$, the alternating vector ending in $0$, and
    $(\Phi_{n-1}(x_1, \dots, x_{n-1}), 0)$ otherwise;
@@ -74,11 +81,15 @@ $\theta_{n,i} = \theta_{n-1,i} + \theta_{n-2,i} - 1$. Then:
    full-period McCulloch–Pitts network on $n$ neurons;
 4. there are exactly $2$ full-period McCulloch–Pitts networks on two neurons; exactly $48$ on
    three neurons, in $2$ isomorphism classes of $24$ networks each; and exactly $9984$ on four
-   neurons, in $56$ isomorphism classes.
+   neurons, in $56$ isomorphism classes (the counts for three and four neurons were found by
+   computer search in the source).
 
 Source: [V. Chvátal and M. Goldsmith, *Can brains generate random numbers?* (§1 and §2, the
 networks and their period; §3, the definition of $\Phi_n$, its properties (2)–(4), Theorems 1
-and 2 and the construction of the weights; and §4)][chvatal2012brains]. -/
+and 2 and the construction of the weights; and §4)][chvatal2012brains]. The networks go back to
+[W. S. McCulloch and W. Pitts, *A logical calculus of the ideas immanent in nervous
+activity*][mcculloch1943logical] (not read; unverified); the statement takes them in the form the
+source gives them in §1, with linear threshold functions and no peripheral afferents. -/
 theorem_wanted mcculloch_pitts_maximal_period
     (Φ : (n : ℕ) → (Fin n → Bool) → (Fin n → Bool))
     (hΦ : ∀ (n : ℕ) (x : Fin n → Bool) (k : Fin n),
@@ -100,7 +111,7 @@ theorem_wanted mcculloch_pitts_maximal_period
     (hθi : ∀ n i : ℕ, 2 ≤ n → 1 ≤ i → i ≤ n - 2 → θ n i = θ (n - 1) i + θ (n - 2) i - 1)
     (IsLTF : (n : ℕ) → ((Fin n → Bool) → Bool) → Prop)
     (hLTF : ∀ (n : ℕ) (f : (Fin n → Bool) → Bool), IsLTF n f ↔
-      ∃ (v : Fin n → ℝ) (t : ℝ), ∀ x, f x = decide (t ≤ ∑ j, v j * if x j then 1 else 0))
+      ∃ (v : Fin n → ℝ) (t : ℝ), f = ltu v t)
     (IsNet : (n : ℕ) → ((Fin n → Bool) → (Fin n → Bool)) → Prop)
     (hNet : ∀ (n : ℕ) (F : (Fin n → Bool) → (Fin n → Bool)), IsNet n F ↔
       (∀ i, IsLTF n (fun x => F x i)) ∧ ∀ x, Function.minimalPeriod F x = 2 ^ n)
