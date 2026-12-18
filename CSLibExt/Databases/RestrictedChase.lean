@@ -35,8 +35,8 @@ their existential and universal termination, for knowledge bases and for rule se
 
 ## Main results
 
-* `IsChaseDerivation.get?_succ_eq_none`: a derivation ends at a fact set for which every loaded
-  trigger is obsolete.
+* `IsChaseDerivation.get?_succ_eq_none`: If a derivation reaches a fact set at which every loaded
+  trigger of a rule in `R` is obsolete, it ends there.
 * `IsChaseDerivation.isFair_iff_of_terminatedAt`: a finite derivation is fair exactly when every
   trigger loaded for its last fact set is obsolete for it.
 * `IsChaseSequence.isUniversalModel_result`: the result of a restricted chase sequence is a
