@@ -40,8 +40,8 @@ The general Markov model uses the same `UnrootedPhyloTree` defined in
 The joint maximum `isGreatest_ncmLikelihoods` is proved in
 `Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyJointLikelihood`.
 
-Recorded here: the tree comparison (`ncm_ml_iff_mp`: over any finite family of candidate trees,
-the maximum-likelihood trees under no common mechanism are exactly the maximum-parsimony trees).
+The tree comparison `ncm_ml_iff_mp` is proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyNcmMlIffMp`.
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
 binary trees.
 
@@ -58,22 +58,4 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbUnrooted
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyJointLikelihood
-
-@[expose] public section
-
-namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
-
-variable {X S : Type} [Fintype S]
-
-/-- **Maximum-likelihood trees are the maximum-parsimony trees** (Tuffley and Steel 1997): for any
-finite family `F` of candidate unrooted phylogenetic trees and characters `χ₁, …, χ_k`, a tree of
-the family maximizes the likelihood under no common mechanism exactly when it minimizes the
-parsimony score: maximum likelihood and maximum parsimony choose the same tree or trees.
-
-Source: Tuffley and Steel (1997). -/
-public theorem_wanted ncm_ml_iff_mp (hS : 2 ≤ Fintype.card S) {m k : ℕ}
-    (F : Fin m → UnrootedPhyloTree X) (χ : Fin k → X → S) (j : Fin m) :
-    (∀ j', sSup (ncmLikelihoods (F j') χ) ≤ sSup (ncmLikelihoods (F j) χ)) ↔
-      ∀ j', totalLength (F j) χ ≤ totalLength (F j') χ
-
-end WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyNcmMlIffMp
