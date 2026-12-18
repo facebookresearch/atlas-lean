@@ -1,6 +1,6 @@
 # Round-robin coordinators reach every process and avoid faulty ones
 
-Let $L$ be a duplicate-free enumeration of $n$ processes and let the coordinator of round $r$ be $L[r \bmod n]$. Every process becomes coordinator within any $n$ consecutive rounds. If at most $t < n$ processes are faulty, then every window of $t + 1$ consecutive rounds contains a round whose coordinator is correct.
+Let $L$ be a duplicate-free enumeration of $n \ge 1$ processes and let the coordinator of round $r$ be $L[r \bmod n]$. Every process becomes coordinator within any $n$ consecutive rounds. If at most $t < n$ processes are faulty, then every window of $t + 1$ consecutive rounds contains a round whose coordinator is correct.
 
 ## Proof sketch
 
@@ -8,7 +8,7 @@ Consecutive rounds visit distinct positions of $L$ until all $n$ have been visit
 
 ## Depends on
 
-- [Safety of rotating-coordinator consensus](../safety-of-rotating-coordinator-consensus.md)
+None.
 
 ## Sources
 
