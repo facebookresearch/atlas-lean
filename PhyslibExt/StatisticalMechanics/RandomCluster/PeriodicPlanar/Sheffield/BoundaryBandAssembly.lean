@@ -1172,7 +1172,7 @@ structure PeriodicPlaneEmbedding.NormalBoundaryBandSeed
 it in the correspondingly shifted box and keeps its left-side score `> p`. -/
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.left_tangential
     (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (hTI : P.IsTranslationInvariant mu)
     {S : Finset V} {margin : Nat} {p : Real}
     (seed : E.NormalBoundaryBandSeed mu S margin p)
@@ -1223,7 +1223,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.left_tangential
 it in the correspondingly shifted box and keeps its right-side score `> p`. -/
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.right_tangential
     (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (hTI : P.IsTranslationInvariant mu)
     {S : Finset V} {margin : Nat} {p : Real}
     (seed : E.NormalBoundaryBandSeed mu S margin p)
@@ -1275,7 +1275,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.right_tangential
 keeps it in the correspondingly shifted box and keeps its bottom-side score `> p`. -/
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.bottom_tangential
     (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (hTI : P.IsTranslationInvariant mu)
     {S : Finset V} {margin : Nat} {p : Real}
     (seed : E.NormalBoundaryBandSeed mu S margin p)
@@ -1320,7 +1320,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.bottom_tangential
 in the correspondingly shifted box and keeps its top-side score `> p`. -/
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.top_tangential
     (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (hTI : P.IsTranslationInvariant mu)
     {S : Finset V} {margin : Nat} {p : Real}
     (seed : E.NormalBoundaryBandSeed mu S margin p)

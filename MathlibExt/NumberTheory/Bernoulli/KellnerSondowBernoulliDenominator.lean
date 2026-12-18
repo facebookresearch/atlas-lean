@@ -116,27 +116,24 @@ private theorem digit_sum_pos {b m : ℕ} (hb : 1 < b) (hm : 0 < m) : 0 < (b.dig
   have hle := List.le_sum_of_mem hlast
   omega
 
--- If (q-1) | k with k ≥ 1 then s_q(k) ≥ q-1 (multiple + positive).
-private theorem digit_sum_ge_of_dvd {q k : ℕ} (hq : Nat.Prime q) (hk1 : 1 ≤ k)
-    (hdvd : q - 1 ∣ k) : q - 1 ≤ (q.digits k).sum := by
+/-- For a base `q > 1`, `q - 1` divides `k` if and only if it divides the sum of the
+base-`q` digits of `k`. -/
+private theorem pred_dvd_iff_pred_dvd_digit_sum {q k : ℕ} (hq : 1 < q) :
+    q - 1 ∣ k ↔ q - 1 ∣ (q.digits k).sum := by
   rcases eq_or_ne q 2 with rfl | hne2
-  · have hle := digit_sum_pos (show (1:ℕ) < 2 by norm_num) (show 0 < k by omega)
-    omega
-  · have hq3 : 3 ≤ q := by
-      have h2 := hq.two_le
-      omega
-    have hmod1 : q % (q - 1) = 1 := by
+  · simp
+  · have hmod1 : q % (q - 1) = 1 := by
       have hqq : q = (q - 1) + 1 := by omega
       nth_rewrite 1 [hqq]
       rw [Nat.add_mod_left]
       exact Nat.mod_eq_of_lt (by omega)
-    have hme := Nat.modEq_digits_sum (q - 1) q hmod1 k
-    have hk0 : k ≡ 0 [MOD q - 1] := Nat.modEq_zero_iff_dvd.mpr hdvd
-    have hs0 : (q.digits k).sum ≡ 0 [MOD q - 1] := hme.symm.trans hk0
-    have hdvd2 : q - 1 ∣ (q.digits k).sum := Nat.modEq_zero_iff_dvd.mp hs0
-    have hpos : 0 < (q.digits k).sum :=
-      digit_sum_pos hq.one_lt (show 0 < k by omega)
-    exact Nat.le_of_dvd hpos hdvd2
+    exact (Nat.modEq_digits_sum (q - 1) q hmod1 k).dvd_iff dvd_rfl
+
+-- If (q-1) | k with k ≥ 1 then s_q(k) ≥ q-1 (multiple + positive).
+private theorem digit_sum_ge_of_dvd {q k : ℕ} (hq : Nat.Prime q) (hk1 : 1 ≤ k)
+    (hdvd : q - 1 ∣ k) : q - 1 ≤ (q.digits k).sum :=
+  Nat.le_of_dvd (digit_sum_pos hq.one_lt (show 0 < k by omega))
+    ((pred_dvd_iff_pred_dvd_digit_sum hq.one_lt).mp hdvd)
 
 -- Kummer + divisibility: q ∈ T₀ (i.e. (q-1)|k, ¬ q|C(n,k)) gives s_q(n) ≥ q-1.
 private theorem digit_sum_n_ge_of_mem {q k n : ℕ} (hq : Nat.Prime q) (hkn : k ≤ n)
@@ -231,14 +228,7 @@ private theorem two_le_digit_sum_of_odd {m : ℕ} (hodd : Odd m) (hm : 3 ≤ m) 
   have hdiv : m / 2 ≠ 0 := by omega
   have e : Nat.digits 2 m = (m % 2) :: Nat.digits 2 (m / 2) := Nat.digits_def' h1 hpos
   rw [e, hmod, List.sum_cons]
-  have hne : Nat.digits 2 (m / 2) ≠ [] := by
-    intro hz
-    have hlen := Nat.length_digits 2 (m / 2) h1 hdiv
-    rw [hz] at hlen
-    simp at hlen
-  have hlast := List.getLast_mem hne
-  have hne0 : (Nat.digits 2 (m / 2)).getLast hne ≠ 0 := Nat.getLast_digit_ne_zero 2 hdiv
-  have hle := List.le_sum_of_mem hlast
+  have hle := digit_sum_pos h1 (Nat.pos_of_ne_zero hdiv)
   omega
 
 -- 2 is always in S for n ≥ 1.
@@ -540,6 +530,12 @@ private theorem even_den_dvd {k p : ℕ} (hprime : Nat.Prime p) (heven : Even k)
   rw [h2m]
   exact Bernoulli.dvd_den_bernoulli hm0 hdvd2
 
+/-- For `i ≤ n`, the `i`-th coefficient of the Bernoulli polynomial `B_n(x)` is
+`B_{n-i} * C(n, n-i)`. -/
+private theorem coeff_bernoulli_of_le {n i : ℕ} (h : i ≤ n) :
+    (Polynomial.bernoulli n).coeff i = bernoulli (n - i) * ((n.choose (n - i) : ℕ) : ℚ) := by
+  rw [Polynomial.coeff_bernoulli, ite_eq_left h, Nat.choose_symm h]
+
 -- Choose `k` with digit sum `p - 1` and no borrow from `n`. The surviving denominator
 -- factor occurs in degree `n - k`, whose digit sum is positive when `s_p(n) ≥ p`.
 private theorem exists_dvd_coeff_bernoulli_den {n p : ℕ} (hprime : p.Prime)
@@ -571,20 +567,7 @@ private theorem exists_dvd_coeff_bernoulli_den {n p : ℕ} (hprime : p.Prime)
     · omega
     · exact h
   have hdvd_k : p - 1 ∣ k := by
-    rcases eq_or_ne p 2 with rfl | hne
-    · exact one_dvd k
-    · have hp3 : 3 ≤ p := by
-        have h2 := hprime.two_le
-        omega
-      have hmod1 : p % (p - 1) = 1 := by
-        have hqq : p = (p - 1) + 1 := by omega
-        nth_rewrite 1 [hqq]
-        rw [Nat.add_mod_left]
-        exact Nat.mod_eq_of_lt (by omega)
-      have hme := Nat.modEq_digits_sum (p - 1) p hmod1 k
-      rw [hsk] at hme
-      have hz : p - 1 ≡ 0 [MOD p - 1] := Nat.modEq_zero_iff_dvd.mpr dvd_rfl
-      exact Nat.modEq_zero_iff_dvd.mp (hme.trans hz)
+    rw [pred_dvd_iff_pred_dvd_digit_sum hprime.one_lt, hsk]
   have hden : p ∣ (bernoulli k).den := by
     rcases eq_or_ne p 2 with rfl | hne_p2
     · by_cases hk1_eq : k = 1
@@ -644,12 +627,9 @@ private theorem exists_dvd_coeff_bernoulli_den {n p : ℕ} (hprime : p.Prime)
     rcases hprime.dvd_mul.mp (dvd_trans hden hden_dvd) with h | h
     · exact h
     · exact absurd h hnc
-  have hkj : n - (n - k) = k := Nat.sub_sub_self hkn
-  have hcoeff_j : (Polynomial.bernoulli n).coeff (n - k) =
-      bernoulli k * ((n.choose k : ℕ) : ℚ) := by
-    have hle : n - k ≤ n := Nat.sub_le n k
-    rw [Polynomial.coeff_bernoulli, ite_eq_left hle, hkj, Nat.choose_symm hkn]
-  exact ⟨n - k, hsd, hcoeff_j.symm ▸ hp_den⟩
+  refine ⟨n - k, hsd, ?_⟩
+  rw [coeff_bernoulli_of_le (Nat.sub_le n k), Nat.sub_sub_self hkn]
+  exact hp_den
 
 /-- **Kellner–Sondow factorization of the denominators of Bernoulli polynomials.** Let $B_k$
 denote the $k$-th Bernoulli number, with $B_1 = -1/2$, let
@@ -690,18 +670,7 @@ theorem kellner_sondow_bernoulli_denom : ∀ (n : ℕ), 1 ≤ n →
   · apply Finset.lcm_dvd
     intro i hi
     have hle : i ≤ n := support_le hi
-    have hcoeff : (Polynomial.bernoulli n).coeff i =
-        bernoulli (n - i) * ((n.choose (n - i) : ℕ) : ℚ) := by
-      rw [Polynomial.coeff_bernoulli, ite_eq_left hle]
-      have hkk : n - i ≤ n := Nat.sub_le n i
-      have hCi : ((n.choose i : ℕ) : ℚ) = ((n.choose (n - i) : ℕ) : ℚ) := by
-        have hsym : n.choose i = n.choose (n - i) := by
-          have hsub : n - (n - i) = i := Nat.sub_sub_self hle
-          conv_lhs => rw [← hsub]
-          exact Nat.choose_symm hkk
-        rw [hsym]
-      rw [hCi]
-    rw [hcoeff]
+    rw [coeff_bernoulli_of_le hle]
     by_cases hk0 : n - i = 0
     · exact upper_k_zero (n - i) hk0 _
     · by_cases hk1 : n - i = 1
@@ -764,7 +733,7 @@ public theorem bernoulliDiffDenominator_eq_polynomialDenominator (n : ℕ) (hn :
     have hi0 : i ≠ 0 := fun h => (Polynomial.mem_support_iff.mp hi) (h.symm ▸ hzero)
     have hin : i ≤ n := support_le (Polynomial.mem_support_iff.mpr
       (hcoeff i hi0 ▸ Polynomial.mem_support_iff.mp hi))
-    rw [hcoeff i hi0, Polynomial.coeff_bernoulli, ite_eq_left hin, ← Nat.choose_symm hin]
+    rw [hcoeff i hi0, coeff_bernoulli_of_le hin]
     set k := n - i
     have hkn : k < n := Nat.sub_lt hn (Nat.pos_of_ne_zero hi0)
     have hmem (p : ℕ) (hp : p.Prime) (hsk : p - 1 ≤ (p.digits k).sum)

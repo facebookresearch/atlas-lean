@@ -206,6 +206,17 @@ private theorem lookup_getD_cases {V : Type u} [DecidableEq V] (σ : List (V × 
       · exact Or.inl ⟨h₁, by simp [hxk, h₂]⟩
       · exact Or.inr (by simp [h])
 
+/-- For `x ∈ s`, the name a substitution list gives `x` is in `s` and is not a key of the list,
+or it is a value of the list. -/
+private theorem lookup_getD_cases_of_mem {V : Type u} [DecidableEq V] (σ : List (V × V))
+    {x : V} {s : Finset V} (hx : x ∈ s) :
+    ((σ.lookup x).getD x ∈ s ∧ (σ.lookup x).getD x ∉ σ.map Prod.fst) ∨
+      (σ.lookup x).getD x ∈ σ.map Prod.snd := by
+  rcases lookup_getD_cases σ x with ⟨h₁, h₂⟩ | h
+  · rw [h₁]
+    exact Or.inl ⟨hx, h₂⟩
+  · exact Or.inr h
+
 /-- A key of a filtered substitution list is a key of the list. -/
 private theorem mem_keys_of_mem_keys_filter {V : Type u} {σ : List (V × V)} {P : V × V → Bool}
     {y : V} (h : y ∈ (σ.filter P).map Prod.fst) : y ∈ σ.map Prod.fst := by
@@ -247,10 +258,7 @@ private theorem fv_subst_e {V : Type u} [DecidableEq V] :
     intro y hy
     simp only [Expr.subst, Expr.fv, Finset.mem_singleton] at hy
     subst hy
-    rcases lookup_getD_cases σ x with ⟨h₁, h₂⟩ | h
-    · rw [h₁]
-      exact Or.inl ⟨by simp [Expr.fv], h₂⟩
-    · exact Or.inr h
+    exact lookup_getD_cases_of_mem σ (by simp [Expr.fv])
   | σ, .lam x e => by
     intro y hy
     simp only [Expr.subst, Expr.fv, Finset.mem_erase] at hy
@@ -263,42 +271,29 @@ private theorem fv_subst_e {V : Type u} [DecidableEq V] :
     intro y hy
     simp only [Expr.subst, Expr.fv, Finset.mem_insert] at hy
     rcases hy with rfl | hy
-    · rcases lookup_getD_cases σ x with ⟨h₁, h₂⟩ | h
-      · rw [h₁]
-        exact Or.inl ⟨by simp [Expr.fv], h₂⟩
-      · exact Or.inr h
-    · rcases fv_subst_e σ e y hy with ⟨hfv, hk⟩ | hv
-      · exact Or.inl ⟨by simp [Expr.fv, hfv], hk⟩
-      · exact Or.inr hv
+    · exact lookup_getD_cases_of_mem σ (by simp [Expr.fv])
+    · exact (fv_subst_e σ e y hy).imp_left (And.imp_left Finset.mem_insert_of_mem)
   | σ, .letrec bs e => by
     intro y hy
     simp only [Expr.subst, Expr.fv, Finset.mem_sdiff, Finset.mem_union, List.mem_toFinset,
       vars_subst] at hy
     obtain ⟨hy, hyv⟩ := hy
-    have key : ∀ z, (z ∈ bs.fv ∨ z ∈ e.fv) → z ∉ bs.vars →
-        z ∉ (σ.filter fun q => q.1 ∉ bs.vars).map Prod.fst →
-        (z ∈ (Expr.letrec bs e).fv ∧ z ∉ σ.map Prod.fst) := by
-      intro z hz hzv hk
-      refine ⟨by simp [Expr.fv, hz, hzv], fun hk' => hk ?_⟩
-      exact mem_keys_filter (P := fun w => decide (w ∉ bs.vars)) hk' (by simpa using hzv)
-    rcases hy with hy | hy
-    · rcases fv_subst_b (σ.filter fun q => q.1 ∉ bs.vars) bs y hy with ⟨hfv, hk⟩ | hv
-      · exact Or.inl (key y (Or.inl hfv) hyv hk)
-      · exact Or.inr (mem_vals_of_mem_vals_filter hv)
-    · rcases fv_subst_e (σ.filter fun q => q.1 ∉ bs.vars) e y hy with ⟨hfv, hk⟩ | hv
-      · exact Or.inl (key y (Or.inr hfv) hyv hk)
-      · exact Or.inr (mem_vals_of_mem_vals_filter hv)
+    have h : ((y ∈ bs.fv ∨ y ∈ e.fv) ∧ y ∉ (σ.filter fun q => q.1 ∉ bs.vars).map Prod.fst) ∨
+        y ∈ (σ.filter fun q => q.1 ∉ bs.vars).map Prod.snd := by
+      rcases hy with hy | hy
+      · exact (fv_subst_b (σ.filter fun q => q.1 ∉ bs.vars) bs y hy).imp_left (And.imp_left Or.inl)
+      · exact (fv_subst_e (σ.filter fun q => q.1 ∉ bs.vars) e y hy).imp_left (And.imp_left Or.inr)
+    rcases h with ⟨hfv, hk⟩ | hv
+    · refine Or.inl ⟨by simp [Expr.fv, hfv, hyv], fun hk' => hk ?_⟩
+      exact mem_keys_filter (P := fun w => decide (w ∉ bs.vars)) hk' (by simpa using hyv)
+    · exact Or.inr (mem_vals_of_mem_vals_filter hv)
   | σ, .num k => by simp [Expr.subst, Expr.fv]
   | σ, .add e₁ e₂ => by
     intro y hy
     simp only [Expr.subst, Expr.fv, Finset.mem_union] at hy
     rcases hy with hy | hy
-    · rcases fv_subst_e σ e₁ y hy with ⟨hfv, hk⟩ | hv
-      · exact Or.inl ⟨by simp [Expr.fv, hfv], hk⟩
-      · exact Or.inr hv
-    · rcases fv_subst_e σ e₂ y hy with ⟨hfv, hk⟩ | hv
-      · exact Or.inl ⟨by simp [Expr.fv, hfv], hk⟩
-      · exact Or.inr hv
+    · exact (fv_subst_e σ e₁ y hy).imp_left (And.imp_left (Finset.mem_union_left e₂.fv))
+    · exact (fv_subst_e σ e₂ y hy).imp_left (And.imp_left (Finset.mem_union_right e₁.fv))
 
 /-- Free names of a substitution instance of bindings. -/
 private theorem fv_subst_b {V : Type u} [DecidableEq V] :
@@ -309,12 +304,8 @@ private theorem fv_subst_b {V : Type u} [DecidableEq V] :
     intro y hy
     simp only [Binds.subst, Binds.fv, Finset.mem_union] at hy
     rcases hy with hy | hy
-    · rcases fv_subst_e σ e y hy with ⟨hfv, hk⟩ | hv
-      · exact Or.inl ⟨by simp [Binds.fv, hfv], hk⟩
-      · exact Or.inr hv
-    · rcases fv_subst_b σ bs y hy with ⟨hfv, hk⟩ | hv
-      · exact Or.inl ⟨by simp [Binds.fv, hfv], hk⟩
-      · exact Or.inr hv
+    · exact (fv_subst_e σ e y hy).imp_left (And.imp_left (Finset.mem_union_left bs.fv))
+    · exact (fv_subst_b σ bs y hy).imp_left (And.imp_left (Finset.mem_union_right e.fv))
 
 end
 
@@ -323,18 +314,14 @@ key of `σ`, or a value of `σ`. -/
 theorem Expr.fv_subst {V : Type u} [DecidableEq V] (σ : List (V × V)) (e : Expr V) :
     (e.subst σ).fv ⊆ (e.fv \ (σ.map Prod.fst).toFinset) ∪ (σ.map Prod.snd).toFinset := by
   intro y hy
-  rcases fv_subst_e σ e y hy with ⟨h₁, h₂⟩ | h
-  · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨h₁, by simpa using h₂⟩)
-  · exact Finset.mem_union_right _ (by simpa using h)
+  simpa using fv_subst_e σ e y hy
 
 /-- Every free name of a substitution instance of bindings is a free name of their right-hand
 sides that is not a key of `σ`, or a value of `σ`. -/
 theorem Binds.fv_subst {V : Type u} [DecidableEq V] (σ : List (V × V)) (bs : Binds V) :
     (bs.subst σ).fv ⊆ (bs.fv \ (σ.map Prod.fst).toFinset) ∪ (σ.map Prod.snd).toFinset := by
   intro y hy
-  rcases fv_subst_b σ bs y hy with ⟨h₁, h₂⟩ | h
-  · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨h₁, by simpa using h₂⟩)
-  · exact Finset.mem_union_right _ (by simpa using h)
+  simpa using fv_subst_b σ bs y hy
 
 /-- Looking up a renamed name in a renamed substitution list renames the result. -/
 private theorem lookup_map_map {V : Type u} [DecidableEq V] {f : V → V}

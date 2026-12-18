@@ -143,6 +143,21 @@ private theorem lattice_walk_count_aux (n k : ℕ) (c o : Fin 3) (u w : Fin 3 �
   rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at hbij
   exact hbij.symm
 
+/-- If `u 2 = 1`, `u c = 1`, `w 2 = 1` and `w c = 0`, then for every `S : Finset (Fin n)` and
+`i : Fin n`, the indicator value `if i ∈ S then 2 else c` satisfies
+`u (if i ∈ S then 2 else c) = 1` and
+`w (if i ∈ S then 2 else c) = if i ∈ S then 1 else 0`. -/
+private theorem lattice_walk_indicator_coordinates (n : ℕ) (c : Fin 3) (u w : Fin 3 → ℕ)
+    (hu2 : u 2 = 1) (huc : u c = 1) (hw2 : w 2 = 1) (hwc : w c = 0) :
+    (∀ (S : Finset (Fin n)) (i : Fin n), u (if i ∈ S then 2 else c) = 1) ∧
+    (∀ (S : Finset (Fin n)) (i : Fin n),
+      w (if i ∈ S then 2 else c) = (if i ∈ S then 1 else 0)) := by
+  constructor
+  · intro S i
+    rw [apply_ite u, hu2, huc, ite_self]
+  · intro S i
+    rw [apply_ite w, hw2, hwc]
+
 /--
 **Minimal lattice walks with unit and diagonal steps.** For all natural numbers $a$ and $b$,
 the number of sequences of $\max(a, b)$ steps, each taken from $\{(1,0), (0,1), (1,1)\}$,
@@ -179,36 +194,16 @@ theorem minimal_lattice_walk_count (a b : ℕ) :
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       exact and_comm
     rw [hswap]
-    refine lattice_walk_count_aux b a 1 0 (![0, 1, 1]) (![1, 0, 1])
-      (by decide) (by decide) (by decide) ?_ ?_ (by decide)
-    · intro S i
-      by_cases hi : i ∈ S
-      · rw [ite_eq_left hi]
-        decide
-      · rw [ite_eq_right hi]
-        decide
-    · intro S i
-      by_cases hi : i ∈ S
-      · rw [ite_eq_left hi, ite_eq_left hi]
-        decide
-      · rw [ite_eq_right hi, ite_eq_right hi]
-        decide
+    have hI := lattice_walk_indicator_coordinates b 1 (![0, 1, 1]) (![1, 0, 1])
+      (by decide) (by decide) (by decide) (by decide)
+    exact lattice_walk_count_aux b a 1 0 (![0, 1, 1]) (![1, 0, 1])
+      (by decide) (by decide) (by decide) hI.1 hI.2 (by decide)
   · have hmax : max a b = a := by omega
     have hmin : min a b = b := by omega
     rw [hmax, hmin]
-    refine lattice_walk_count_aux a b 0 1 (![1, 0, 1]) (![0, 1, 1])
-      (by decide) (by decide) (by decide) ?_ ?_ (by decide)
-    · intro S i
-      by_cases hi : i ∈ S
-      · rw [ite_eq_left hi]
-        decide
-      · rw [ite_eq_right hi]
-        decide
-    · intro S i
-      by_cases hi : i ∈ S
-      · rw [ite_eq_left hi, ite_eq_left hi]
-        decide
-      · rw [ite_eq_right hi, ite_eq_right hi]
-        decide
+    have hI := lattice_walk_indicator_coordinates a 0 (![1, 0, 1]) (![0, 1, 1])
+      (by decide) (by decide) (by decide) (by decide)
+    exact lattice_walk_count_aux a b 0 1 (![1, 0, 1]) (![0, 1, 1])
+      (by decide) (by decide) (by decide) hI.1 hI.2 (by decide)
 
 end MetaMathlibExt

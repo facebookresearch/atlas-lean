@@ -403,17 +403,20 @@ private theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace �
     rw [div_le_iff₀ (Real.rpow_pos_of_pos (hT₀ k ω) _), one_mul]
     refine (haT k ω).trans ?_
     simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le (hT₁ k ω) hp.le
-  have hDb M k ω : ‖D M k ω‖ ≤ 1 := by
-    rw [Real.norm_eq_abs]
-    by_contra! h
-    have hh := Real.rpow_lt_rpow (by norm_num : (0 : ℝ) ≤ 1) h (show 0 < p by linarith)
-    rw [Real.one_rpow] at hh
-    exact hh.not_ge ((hDp M k ω).trans (ha_ratio k ω))
+  have hDp₁ M k ω : |D M k ω| ^ p ≤ 1 := (hDp M k ω).trans (ha_ratio k ω)
+  have hDb M k ω : ‖D M k ω‖ ≤ 1 :=
+    (Real.rpow_le_rpow_iff (abs_nonneg _) zero_le_one (show 0 < p by linarith)).mp
+      (by rw [Real.one_rpow]; exact hDp₁ M k ω)
   have hDp_meas M k : Measurable[ℱ k] (fun ω => |D M k ω| ^ p) := by
     let : MeasurableSpace Ω := ℱ k
     have hd : Measurable (D M k) := hD M k
     exact (Real.continuous_rpow_const (show 0 ≤ p by linarith)).measurable.comp
       (by simpa only [Real.norm_eq_abs] using hd.norm)
+  have hDp_bdd_mul M k {f : Ω → ℝ} (hf : Integrable f μ) :
+      Integrable (fun ω => |D M k ω| ^ p * f ω) μ :=
+    hf.bdd_mul (c := 1) ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable
+      (ae_of_all _ fun ω =>
+        (Real.norm_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)).trans_le (hDp₁ M k ω))
   let X (M : ℕ) k ω := D M k ω * U k ω
   have hX M k : Measurable[ℱ (k + 1)] (X M k) :=
     ((hD M k).mono (ℱ.mono (Nat.le_succ k)) le_rfl).mul (hU k)
@@ -424,19 +427,10 @@ private theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace �
     simp only [X, H, abs_mul, Real.mul_rpow (abs_nonneg _) (abs_nonneg _)]
   have hXpi M k : Integrable (fun ω => |X M k ω| ^ p) μ := by
     rw [hpow_eq]
-    refine (hi k).bdd_mul (c := 1) ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable ?_
-    exact ae_of_all _ fun ω => by
-      change ‖|D M k ω| ^ p‖ ≤ 1
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-      exact (hDp M k ω).trans (ha_ratio k ω)
+    exact hDp_bdd_mul M k (hi k)
   have hbudget M n : (∑ k ∈ Finset.range n, ∫ ω, |X M k ω| ^ p ∂μ) ≤ (M : ℝ) * (p-1)⁻¹ := by
-    have hint k : Integrable (fun ω => |D M k ω| ^ p * μ[H k | ℱ k] ω) μ := by
-      refine (integrable_condExp (f := H k) (m := ℱ k)).bdd_mul (c := 1)
-        ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable ?_
-      exact ae_of_all _ fun ω => by
-        change ‖|D M k ω| ^ p‖ ≤ 1
-        rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-        exact (hDp M k ω).trans (ha_ratio k ω)
+    have hint k : Integrable (fun ω => |D M k ω| ^ p * μ[H k | ℱ k] ω) μ :=
+      hDp_bdd_mul M k integrable_condExp
     have hpull k : (∫ ω, |X M k ω| ^ p ∂μ) = ∫ ω, |D M k ω| ^ p * μ[H k | ℱ k] ω ∂μ := by
       have hi' := hXpi M k
       rw [hpow_eq] at hi'
@@ -518,6 +512,19 @@ private theorem abs_rpow_le_one_add {s β : ℝ} (hs : 0 ≤ s) (hsβ : s ≤ β
   · exact (Real.rpow_le_one (abs_nonneg _) h hs).trans (le_add_of_nonneg_right (by positivity))
   · exact (Real.rpow_le_rpow_of_exponent_le (not_le.mp h).le hsβ).trans
       (le_add_of_nonneg_left zero_le_one)
+
+/-- Abel summation against the clock `1 + ∑_{j < n} b j` of a nonnegative sequence `b`: if the
+sums of `x k / clock b (k + 1)` converge, then for every `ε > 0` there is `K` with
+`|∑_{k ≤ t} x k| ≤ K + ε * clock b (t + 1)` for all large `t`. -/
+private theorem eventually_abs_sum_le_clock {b x : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k) {L : ℝ}
+    (h : Tendsto (fun n => ∑ k ∈ Finset.range n, x k / clock b (k + 1)) atTop (𝓝 L))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, ∀ᶠ t in atTop, |∑ k ∈ Finset.range (t + 1), x k| ≤ K + ε * clock b (t + 1) := by
+  obtain ⟨K, hK⟩ := eventually_abs_sum_le_of_tendsto (f := fun t => clock b (t + 1))
+    (fun i j hij => clock_mono hb (Nat.succ_le_succ hij))
+    (fun k => zero_le_one.trans (clock_one_le hb _)) h hε
+  refine ⟨K, hK.mono fun t ht => ?_⟩
+  simpa only [mul_div_cancel₀ _ (zero_lt_one.trans_le (clock_one_le hb _)).ne'] using ht
 
 set_option maxHeartbeats 1200000 in
 -- The proof combines elaboration of the stochastic estimates with the matrix energy identity.
@@ -660,12 +667,8 @@ theorem rls_regret_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   have hLc' : Tendsto (fun n => ∑ k ∈ Finset.range n,
       c k ω * W k ω / clock (a · ω) (k+1)) atTop (𝓝 Lc) := by
     simpa only [W, hzero, Pi.zero_apply, sub_zero] using hLc
-  obtain ⟨Kc, hKc⟩ := eventually_abs_sum_le_of_tendsto
-    (fun i j hij => clock_mono (ha₀ · ω) (Nat.succ_le_succ hij))
-    (fun k => zero_le_one.trans (clock_one_le (ha₀ · ω) _)) hLc' (by norm_num : 0 < (1/4 : ℝ))
-  obtain ⟨Kg, hKg⟩ := eventually_abs_sum_le_of_tendsto
-    (fun i j hij => clock_mono (hg₀ · ω) (Nat.succ_le_succ hij))
-    (fun k => zero_le_one.trans (clock_one_le (hg₀ · ω) _)) hLg (by norm_num : 0 < (1 : ℝ))
+  obtain ⟨Kc, hKc⟩ := eventually_abs_sum_le_clock (ha₀ · ω) hLc' (by norm_num : 0 < (1/4 : ℝ))
+  obtain ⟨Kg, hKg⟩ := eventually_abs_sum_le_clock (hg₀ · ω) hLg (by norm_num : 0 < (1 : ℝ))
   let L t := Real.log (1 + ∑ k ∈ Finset.range (t+1), φ k ω ⬝ᵥ φ k ω)
   have hL : Tendsto L atTop atTop := by
     apply Real.tendsto_log_atTop.comp
@@ -682,15 +685,6 @@ theorem rls_regret_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   let D' := D - Real.log P₀⁻¹.det
   refine ⟨2 * (1+B) * (max 0 (K + M * D') + M * d), ?_⟩
   filter_upwards [hKc, hKg, hL.eventually_ge_atTop 1] with t hct hgt ht
-  have to_cancel (x T : ℝ) (h : 0 < T) : T * (x / T) = x := by field_simp
-  have cancel_c k : clock (a · ω) (k+1) * (c k ω * W k ω / clock (a · ω) (k+1)) =
-      c k ω * W k ω := to_cancel _ _ (zero_lt_one.trans_le (clock_one_le (ha₀ · ω) _))
-  have cancel_g k : clock (g · ω) (k+1) *
-      (g k ω * (Z k ω - μ[Z k | ℱ k] ω) / clock (g · ω) (k+1)) =
-        g k ω * (Z k ω - μ[Z k | ℱ k] ω) :=
-    to_cancel _ _ (zero_lt_one.trans_le (clock_one_le (hg₀ · ω) _))
-  simp only [cancel_c] at hct
-  simp only [cancel_g] at hgt
   simp only [clock] at hct
   simp only [clock, one_mul] at hgt
   have hnoise' : (∑ k ∈ Finset.range (t+1), g k ω * Z k ω) ≤ Kg + 1 + M * G t := by
@@ -749,7 +743,7 @@ theorem rls_regret_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
       have hqa := mul_le_mul_of_nonneg_right (add_le_add (le_refl (1 : ℝ)) (hB k)) (ha₀ k ω)
       change (1 + q k ω) * a k ω ≤ (1 + B) * a k ω at hqa
       have hqa' : (1 + q k ω) * a k ω = u k ω ^ 2 := by
-        exact to_cancel _ _ (hden k ω)
+        exact mul_div_cancel₀ _ (hden k ω).ne'
       rwa [hqa'] at hqa
     _ ≤ (1+B) * (2 * (K + M * G t)) := mul_le_mul_of_nonneg_left hA (by positivity)
     _ ≤ (1+B) * (2 * (K + M * (D' + d * L t))) := by gcongr

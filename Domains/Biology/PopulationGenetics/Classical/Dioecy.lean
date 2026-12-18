@@ -91,32 +91,9 @@ theorem gamete_average_apply {A : Type*} (coin : PMF Bool)
         fun g => coin.map fun c => cond c g.1 g.2) a =
       2⁻¹ * pf a + 2⁻¹ * pm a := by
   classical
-  have hmap : ∀ (g : A × A) (x : A),
-      (pm.map (Prod.mk x)) g = if g.1 = x then pm g.2 else 0 := by
-    intro g x
-    rw [PMF.map_apply]
-    by_cases hx : g.1 = x
-    · rw [ite_eq_left hx, tsum_eq_single g.2]
-      · exact ite_eq_left (Prod.ext (x := g) (y := (x, g.2)) hx rfl)
-      · intro y hy
-        apply ite_eq_right
-        intro h
-        apply hy
-        have h2 := congrArg Prod.snd h
-        simpa using h2.symm
-    · rw [ite_eq_right hx, ENNReal.tsum_eq_zero]
-      intro y
-      apply ite_eq_right
-      intro h
-      apply hx
-      have h1 := congrArg Prod.fst h
-      simpa using h1
   have hinner : ∀ g : A × A,
-      (pf.bind fun x => pm.map (Prod.mk x)) g = pf g.1 * pm g.2 := by
-    intro g
-    rw [PMF.bind_apply]
-    simp_rw [hmap, mul_ite, mul_zero]
-    rw [tsum_eq_single g.1 (fun x hx => ite_eq_right (Ne.symm hx)), ite_eq_left rfl]
+      (pf.bind fun x => pm.map (Prod.mk x)) g = pf g.1 * pm g.2 :=
+    fun g => bind_map_prodMk_apply pf pm g.1 g.2
   have houter : ∀ g : A × A,
       (coin.map fun c => cond c g.1 g.2) a =
         (if a = g.1 then (2⁻¹ : ENNReal) else 0) + (if a = g.2 then 2⁻¹ else 0) := by
@@ -297,16 +274,6 @@ theorem offspring_heterozygote_excess_pos_iff (Gf Gm : PMF (Bool × Bool)) :
           (offspring Gf Gm) true).toReal) ↔
       (MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete Gm true).toReal ≠
         (MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete Gf true).toReal := by
-  rw [offspring_heterozygote_excess]
-  constructor
-  · intro h hcontra
-    rw [hcontra] at h
-    simp at h
-  · intro h
-    have hne :
-        (MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete Gm true).toReal -
-            (MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete Gf true).toReal ≠ 0 :=
-      sub_ne_zero.mpr h
-    exact div_pos (sq_pos_of_ne_zero hne) (by positivity)
+  rw [offspring_heterozygote_excess, ← heterozygote_excess_eq, heterozygote_excess_pos_iff]
 
 end MathlibExt.Biology.PopulationGenetics.Classical.Dioecy

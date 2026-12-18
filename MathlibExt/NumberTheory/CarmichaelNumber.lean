@@ -57,19 +57,6 @@ theorem Nat.isCarmichaelNumber_iff_zmod (n : ℕ) :
     apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
     simpa using hUniv (a : ZMod n)
 
-private lemma carmichael_prime_eq (p : ℕ) (hp : p.Prime) :
-    ArithmeticFunction.carmichael p = p - 1 := by
-  by_cases hp2 : p = 2
-  · subst hp2
-    have h1 : ArithmeticFunction.carmichael (2 ^ 1) = 2 ^ (1 - 1) := by
-      apply ArithmeticFunction.carmichael_two_pow_of_le_two
-      decide
-    simpa using h1
-  · have h : ArithmeticFunction.carmichael (p ^ 1) = (p ^ 1).totient :=
-      ArithmeticFunction.carmichael_pow_of_prime_ne_two 1 hp hp2
-    simp only [pow_one] at h
-    rw [h, Nat.totient_prime hp]
-
 /-- **Korselt's criterion.** A natural number $n > 1$ is a Carmichael number if and only if
 $n$ is squarefree, $p - 1$ divides $n - 1$ for every prime divisor $p$ of $n$, and $n$ is not
 prime. -/
@@ -115,7 +102,8 @@ theorem Nat.isCarmichaelNumber_iff_korselt (n : ℕ) (hn : 1 < n) :
     intro p hp hpn
     have h1 : ArithmeticFunction.carmichael p ∣ ArithmeticFunction.carmichael n :=
       ArithmeticFunction.carmichael_dvd hpn
-    have h2 : ArithmeticFunction.carmichael p = p - 1 := carmichael_prime_eq p hp
+    have h2 : ArithmeticFunction.carmichael p = p - 1 :=
+      ArithmeticFunction.carmichael_of_prime hp
     rw [h2] at h1
     exact dvd_trans h1 hCarmDvd
   · rintro ⟨hSF, hDiv, hNotPrime⟩

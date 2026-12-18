@@ -143,7 +143,7 @@ theorem kernelMatrix_markerKernel {τ ν : Type*} (s : ℝ) (Z' : Matrix τ ι �
 omit [DecidableEq ι] in
 /-- For `s ≥ 0` the marker kernel is a covariance kernel: its kernel matrix on any inputs is
 positive semidefinite. -/
-theorem kernelMatrix_markerKernel_posSemidef {ν : Type*} [Finite ν] {s : ℝ} (hs : 0 ≤ s)
+theorem kernelMatrix_markerKernel_posSemidef {ν : Type*} {s : ℝ} (hs : 0 ≤ s)
     (Z : Matrix ν ι ℝ) : (kernelMatrix (markerKernel s) Z Z).PosSemidef := by
   rw [kernelMatrix_markerKernel]
   have h1 : (Z * Zᵀ).PosSemidef := by

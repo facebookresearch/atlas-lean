@@ -102,26 +102,14 @@ theorem IsIdempotentElem.exists_isStarProjection_isConj
       b * bi = (u : A) * bi := congrArg (fun z ↦ z * bi) huval.symm
       _ = (u : A) * (↑(u⁻¹) : A) := rfl
       _ = 1 := Units.mul_inv u
-  have hbih : bi * b = 1 := by
-    calc
-      bi * b = bi * (u : A) := congrArg (fun z ↦ bi * z) huval.symm
-      _ = (↑(u⁻¹) : A) * (u : A) := rfl
-      _ = 1 := Units.inv_mul u
-  have hbi_e : bi * e = e * bi := by
-    calc
-      bi * e = (bi * e) * (b * bi) := by rw [hbbi, mul_one]
-      _ = bi * (e * b) * bi := by ac_rfl
-      _ = bi * (b * e) * bi := by rw [← hb_e]
-      _ = (bi * b) * e * bi := by ac_rfl
-      _ = e * bi := by rw [hbih, one_mul]
-  have hbi_star : bi * Star.star e = Star.star e * bi := by
-    calc
-      bi * Star.star e =
-          (bi * Star.star e) * (b * bi) := by rw [hbbi, mul_one]
-      _ = bi * (Star.star e * b) * bi := by ac_rfl
-      _ = bi * (b * Star.star e) * bi := by rw [← hb_star]
-      _ = (bi * b) * Star.star e * bi := by ac_rfl
-      _ = Star.star e * bi := by rw [hbih, one_mul]
+  have hbi_comm (x : A) (hx : Commute b x) : Commute bi x := by
+    have hu_comm : Commute (u : A) x := by
+      rw [huval]
+      exact hx
+    exact hu_comm.units_inv_left
+  have hbi_e : bi * e = e * bi := (hbi_comm e hb_e).eq
+  have hbi_star : bi * Star.star e = Star.star e * bi :=
+    (hbi_comm (Star.star e) hb_star).eq
   have hstarbi_b : Star.star bi * b = 1 := by
     calc
       Star.star bi * b = Star.star bi * Star.star b := by rw [hbSelf.star_eq]

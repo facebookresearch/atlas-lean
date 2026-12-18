@@ -14,7 +14,7 @@ The first condition matches horizontally adjacent tiles as the source's construc
 
 ## Remarks
 
-The source states: "Our undecidability proofs are by reduction of the undecidable *rectangle tiling problem*: given a finite set $\mathfrak{T}$ of *tile types* $T$ with four colours $\mathit{up}(T)$, $\mathit{down}(T)$, $\mathit{left}(T)$ and $\mathit{right}(T)$, a tile type $I \in \mathfrak{T}$, and two colours $W$ (for wall) and $C$ (for ceiling), decide whether there exist $N, M \in \mathbb{N}$ such that the $N \times M$ grid can be tiled using $\mathfrak{T}$ …" (p. 10), and "If an instance $\mathfrak{T}$ of the rectangle tiling problem has a positive solution, we say that $\mathfrak{T}$ *admits tiling*." (p. 10).
+The source's undecidability proofs reduce from the *rectangle tiling problem*, itself undecidable (p. 10). An instance consists of a finite set $\mathfrak{T}$ of *tile types* $T$, each carrying four colours $\mathit{up}(T)$, $\mathit{down}(T)$, $\mathit{left}(T)$ and $\mathit{right}(T)$, a distinguished tile type $I \in \mathfrak{T}$, and two colours $W$ (the wall) and $C$ (the ceiling); the question is whether, for some $N, M \in \mathbb{N}$, the $N \times M$ grid can be tiled with $\mathfrak{T}$ under further conditions that the source goes on to list (p. 10). An instance with a positive answer is said to *admit tiling* (p. 10).
 
 ## Depends on
 

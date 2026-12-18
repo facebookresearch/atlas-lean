@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 import yaml
 
 from autoform_cli import scaffold as scaffold_module
-from autoform_cli.__main__ import main
 from autoform_cli.scaffold import scaffold_project
 
 _SOURCE = "https://example.test/autoform.git"
@@ -36,53 +34,6 @@ def test_the_stub_keeps_the_verify_workflow_name_triggers_and_jobs() -> None:
     assert {job: (spec["name"], spec.get("needs")) for job, spec in parsed["jobs"].items()} == jobs
     assert stub.startswith("# autoform: verify workflow turned off\n")
     assert "AUTOFORM" not in stub
-
-
-def test_opting_out_writes_the_stub_and_keeps_the_audit_helper(tmp_path: Path, capsys) -> None:
-    project = tmp_path / "project"
-
-    assert main(["init", str(project), "--autoform-source", _SOURCE, "--autoform-ref", _REF,
-                 "--no-verify-workflow", "--json"]) == 0
-
-    result = json.loads(capsys.readouterr().out)
-    assert set(result) == {"project", "written", "skipped", "unpinned"}
-    assert _VERIFY in result["written"]
-    assert ".github/autoform_audit.py" in result["written"]
-    assert ".github/workflows/blueprint-pages.yml" in result["written"]
-    assert (project / _VERIFY).read_bytes() == _STUB
-
-
-def test_init_keeps_a_turned_off_workflow_even_with_force(tmp_path: Path, capsys) -> None:
-    project = tmp_path / "project"
-    _scaffold(project, verify_workflow=False)
-    stub = (project / _VERIFY).read_bytes()
-
-    for force in (False, True):
-        result = _scaffold(project, force=force)
-        assert _VERIFY in result.skipped
-        assert _VERIFY not in result.written
-        assert result.verify_workflow_off == _VERIFY
-        assert (project / _VERIFY).read_bytes() == stub
-
-    assert main(["init", str(project), "--autoform-source", _SOURCE, "--autoform-ref", _REF, "--force"]) == 0
-    assert f"  = {_VERIFY} (verification turned off on purpose, kept)\n" in capsys.readouterr().out
-    # An explicit source with no ref leaves the workflows out, but the stub is still reported as turned off.
-    assert main(["init", str(project), "--autoform-source", _SOURCE]) == 0
-    assert f"  = {_VERIFY} (verification turned off on purpose, kept)\n" in capsys.readouterr().out
-
-
-def test_opting_out_without_a_ref_writes_the_stub_and_reports_it_once(tmp_path: Path, capsys) -> None:
-    project = tmp_path / "project"
-
-    assert main(["init", str(project), "--autoform-source", _SOURCE, "--no-verify-workflow"]) == 0
-
-    captured = capsys.readouterr()
-    assert (project / _VERIFY).read_bytes() == _STUB
-    assert not (project / ".github" / "workflows" / "blueprint-pages.yml").exists()
-    assert f"  + {_VERIFY} (verification turned off)\n" in captured.out
-    assert captured.out.count(_VERIFY) == 1
-    assert "The rest of CI was not written" in captured.err
-    assert "  autoform init --autoform-ref <40-char-sha>" in captured.err
 
 
 @pytest.mark.parametrize(

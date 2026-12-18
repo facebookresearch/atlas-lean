@@ -13,4 +13,4 @@ Erdős Problem #146 asks whether $\operatorname{ex}(n;H)\ll n^{2-1/r}$ for every
 
 ## Sources
 
-- Claimed by OpenAI (unrefereed preprint): OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), 2026.
+- Claimed by OpenAI (unrefereed preprint): OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), 2026 (not read; unverified).
