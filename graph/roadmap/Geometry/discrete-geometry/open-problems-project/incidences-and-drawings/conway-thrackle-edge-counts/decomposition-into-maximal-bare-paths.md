@@ -13,6 +13,7 @@ At a branch vertex $v$, the total number of ends of the pieces there is $\deg_G(
 ## Proof depends on
 
 - [Edges of a cycle](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/edges.md)
+- [An edge leaves every nonempty proper vertex set of a preconnected graph](../../../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/exists-adj-of-mem-of-not-mem.md): applied to the vertex set of a cycle whose vertices all have degree two in $G$.
 
 ## Sources
 

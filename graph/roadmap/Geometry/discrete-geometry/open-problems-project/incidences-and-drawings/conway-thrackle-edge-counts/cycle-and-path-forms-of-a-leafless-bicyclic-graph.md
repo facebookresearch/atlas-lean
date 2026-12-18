@@ -19,6 +19,8 @@ Paths have no repeated vertices and length counts edges. Cycles are taken as sub
 
 - [Branch degrees in a leafless bicyclic graph](branch-degrees-in-a-leafless-bicyclic-graph.md)
 - [Decomposition into maximal bare paths](decomposition-into-maximal-bare-paths.md)
+- [A connected graph admits a spanning tree](../../../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/exists-is-tree-le.md)
+- [Unique paths in a tree](../../../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/exists-unique-path.md)
 - [Connected graph with $|V| - 1$ edges is acyclic, and conversely](../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-and-cycle-rank/connected-card-edges-eq-iff-is-acyclic.md)
 
 ## Sources
