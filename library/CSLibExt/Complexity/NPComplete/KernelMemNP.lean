@@ -35,9 +35,9 @@ enumerated, so the certificate stays short when `n` is large.
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
   kernel, the vertices below `n` that `T` lists together with the vertices on no arc; and a kernel
   `S` of a well-formed instance passes the certificate that lists the arc endpoints in `S` and
-  gives, for both endpoints of each arc, the index of the first arc from that endpoint into `S`
-  (`certificateOf`), which has at most `11 (|x| + 1)²` bits on an encoding `x`
-  (`length_certificateOf_le_of_decode`).
+  gives, for both endpoints of each arc, the index of the first arc from that endpoint into `S`, or
+  the number of arcs when there is none (`certificateOf`); this certificate has at most
+  `11 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le_of_decode`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`. Repeated arcs are found by the frame-multiplicity check
@@ -158,7 +158,8 @@ private theorem check_sound {i : KernelInstance} {C : Certificate} (h : check i 
         exact hau ⟨h1, h3⟩
       exact key _ (h1' ▸ h2.2)
 
-/-- The index of the first arc of `A` from `u` to a vertex where `p` holds. -/
+/-- The index of the first arc of `A` from `u` to a vertex where `p` holds, or the length of `A`
+when there is none. -/
 private def witnessIdx (A : List (ℕ × ℕ)) (p : ℕ → Bool) (u : ℕ) : ℕ :=
   A.findIdx fun b => decide (b.1 = u) && p b.2
 
