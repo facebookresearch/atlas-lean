@@ -17,6 +17,7 @@ public import Mathlib.Probability.HasLaw
 public import Domains.Biology.Phylogenetics.FordAlphaModel
 public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaPitchforkVarianceStrictAnti
 public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaCovSign
+public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaJointLimitLaw
 
 /-!
 # Joint limit law of cherries and pitchforks under Ford's alpha model
@@ -37,29 +38,6 @@ namespace WantedExt.Biology.FordAlphaCherryPitchforkWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open Domains.Biology.Phylogenetics.FordAlphaModel
-
-/-- **Joint limit law of cherries and pitchforks under Ford's alpha model.**
-For every `α ∈ [0, 1]`, with `(Aₙ, Cₙ)` the pitchfork and cherry counts of the
-Ford tree `Tₙ` built from i.i.d. uniform noise: `(Aₙ, Cₙ) / n → (ν, μ)` almost
-surely, and `((Aₙ, Cₙ) - n * (ν, μ)) / √n` converges in distribution to the
-centred bivariate normal with covariance `S`. The cases `α = 0`, `α = 1 / 2` and
-`α = 1` are the Yule, uniform (PDA) and comb models.
-
-Source: Gursharn Kaur, Kwok Pui Choi and Taoyang Wu, "Distributions of cherries
-and pitchforks for the Ford model", Theoretical Population Biology 149 (2023),
-27–38, https://doi.org/10.1016/j.tpb.2022.12.002; numbering as in
-arXiv:2110.02850: Theorem 3.2. -/
-theorem_wanted ford_alpha_joint_limit_law {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P]
-    (U : ℕ → Ω → unitInterval)
-    (hU : iIndepFun U P) (hunif : ∀ n, HasLaw (U n) volume P)
-    (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) :
-    (∀ᵐ ω ∂P, Tendsto (fun n : ℕ => ((n : ℝ))⁻¹ • jointCounts α U n ω) atTop
-      (𝓝 (fordMean α))) ∧
-    TendstoInDistribution
-      (fun (n : ℕ) ω => (Real.sqrt (n : ℝ))⁻¹ •
-        (jointCounts α U n ω - ((n : ℝ) • fordMean α)))
-      atTop id (fun _ => P) (multivariateGaussian 0 (fordCov α))
 
 /-- **Ratio of pitchforks to cherries under Ford's alpha model.** For `0 ≤ α < 1`,
 with `Aₙ` and `Cₙ` the pitchfork and cherry counts of the Ford tree `Tₙ` built from
