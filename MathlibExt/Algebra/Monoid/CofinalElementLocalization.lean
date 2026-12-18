@@ -21,8 +21,8 @@ element divides an additive multiple of `e`.  Under a multiplicative map
 from the tagged monoid `Multiplicative P`, the saturation of the full image
 then agrees with the saturation of the powers of the image of `e`.
 
-The final section specializes this denominator comparison to additive
-monoid algebras and transfers `IsLocalization` instances across it.
+The final section specializes this saturation equality to additive
+monoid algebras.
 -/
 
 @[expose] public section
@@ -95,13 +95,6 @@ theorem monomialSubmonoid_saturation_eq_powers
 
 end Semiring
 
-section Localization
-
-variable (k : Type u) (P : Type v) [CommRing k] [AddCommMonoid P]
-  {A : Type w} [CommRing A]
-  [Algebra (AddMonoidAlgebra k P) A]
-
-end Localization
 
 end AddMonoidAlgebra
 
