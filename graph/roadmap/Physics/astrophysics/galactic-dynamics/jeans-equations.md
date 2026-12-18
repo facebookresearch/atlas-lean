@@ -20,14 +20,13 @@ $$
 
 ## Proof depends on
 
-- The divergence theorem (not yet a graph page)
+- The divergence theorem
 
 ## Expansion
 
-- Prove that integrating the collisionless Boltzmann equation over $\vec v$ gives the continuity equation: the term with $\partial f/\partial\vec v$ vanishes by the divergence theorem in velocity space because $f$ goes to zero as $|\vec v| \to \infty$, and the derivatives in the other two terms can be taken outside the integral (Bovy, 2026, §5.4.1, Equations (5.38) and (5.39)).
-- Prove that multiplying the collisionless Boltzmann equation by $v_j$, integrating over $\vec v$, and subtracting $\bar v_j$ times the continuity equation gives the second equation of the statement (stated without proof in Bovy, 2026, §5.4.1, Equation (5.40)).
+- Prove that integrating the collisionless Boltzmann equation over $\vec v$ gives the continuity equation: the divergence theorem in velocity space removes the term with $\partial f/\partial\vec v$, since $f$ goes to zero as $|\vec v| \to \infty$, and the other two terms become derivatives of velocity integrals of $f$ (Bovy, 2026, §5.4.1, Equations (5.38) and (5.39)).
 
 ## Sources
 
-- J. Bovy, *Dynamics and Astrophysics of Galaxies*, Princeton University Press, 2026, in its open online edition at <https://galaxiesbook.org>, Section 5.4.1 (the Jeans equations for the density and the mean velocity).
+- J. Bovy, *Dynamics and Astrophysics of Galaxies*, Princeton University Press, 2026, in its open online edition at <https://galaxiesbook.org>, Section 5.4.1 (the Jeans equations for the density and the mean velocity); its Equation (5.37) writes the integral defining the velocity dispersion tensor as $\sigma_{ij}$, while Equation (5.40) and Equation (5.46) of Section 5.4.2 use that integral as $\sigma^2_{ij}$, the reading followed above.
 - Online edition of Bovy (2026), page for Section 5.4 read 17 December 2026 (page SHA-256 9d70eb541d699582137348025ce8424057ec0528dc11d276d75452c182e7c5b4); the step locators follow its section and equation numbers.
