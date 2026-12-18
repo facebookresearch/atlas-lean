@@ -13,6 +13,7 @@ $$
 
 ## Proof depends on
 
+- [Number of fixed-cardinality subsets](../../../SetTheory/finite-sets/card-powerset-card.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md)
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 

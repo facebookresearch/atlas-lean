@@ -40,6 +40,7 @@ For real $T>0$ let $p=\Pr(|X-\mu|\ge T)$. With $e=\exp(1)$ and $\cosh(x)=(e^x+e^
 - [Markov's inequality](../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 - [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Multinomial theorem](../../../Probability/distributions/discrete/multinomial-distribution/sum-multinomial-real-eq-pow.md)
+- [Stars and bars](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/card-sum-eq-choose.md)
 - [Functions of disjoint blocks of independent random variables](../../../Probability/foundations/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md)
 - [Equal coordinates maximize an elementary symmetric polynomial at fixed sum](elementary-symmetric-maximum.md)
 - [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)

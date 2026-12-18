@@ -19,4 +19,4 @@ where $\ell$ denotes Lebesgue measure on the real line.
 
 ## Sources
 
-- David Karger, Eric Lehman, Tom Leighton, Matthew Levine, Daniel Lewin and Rina Panigrahy, [*Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*](https://people.csail.mit.edu/karger/Papers/web.pdf), STOC 1997, §4.2, pp. 6–7 of the authors' copy (nearest replicas and the region used for load and balance in the proof sketch of Theorem 4.1).
+- David Karger, Eric Lehman, Tom Leighton, Matthew Levine, Daniel Lewin and Rina Panigrahy, [*Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*](https://people.csail.mit.edu/karger/Papers/web.pdf), STOC 1997, authors' copy, §4.2, PDF p. 6, right column (nearest replica), and p. 7, left column (the bucket region for load and the interval fraction for balance in the proof sketch of Theorem 4.1).

@@ -29,5 +29,5 @@ Let the number of buckets in any view be less than $C$, and let the nearest-poin
 
 ## Sources
 
-- David Karger, Eric Lehman, Tom Leighton, Matthew Levine, Daniel Lewin and Rina Panigrahy, [*Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*](https://people.csail.mit.edu/karger/Papers/web.pdf), STOC 1997, §§4.1–4.2, pp. 6–7 of the authors' copy, Theorem 4.1 and its proof sketch, and Corollary 4.2.
+- David Karger, Eric Lehman, Tom Leighton, Matthew Levine, Daniel Lewin and Rina Panigrahy, [*Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*](https://people.csail.mit.edu/karger/Papers/web.pdf), STOC 1997, authors' copy, §§4.1–4.2, PDF pp. 6–7, Theorem 4.1 and its proof sketch, and Corollary 4.2.
 - D. Karger, E. Lehman, T. Leighton, R. Panigrahy, M. Levine and D. Lewin, "Consistent hashing and random trees: distributed caching protocols for relieving hot spots on the World Wide Web", *Proceedings of the 29th Annual ACM Symposium on Theory of Computing*, 654–663, 1997, Section 4.2, Theorem 4.1 (properties 1–4) with its proof sketch, and Corollary 4.2 (not read; unverified).

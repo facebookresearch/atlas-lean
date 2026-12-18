@@ -18,5 +18,5 @@ For the bucket map $r_{\mathcal B}$ in nearest-point hashing, the inputs are the
 
 ## Sources
 
-- David Karger, Eric Lehman, Tom Leighton, Matthew Levine, Daniel Lewin and Rina Panigrahy, [*Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*](https://people.csail.mit.edu/karger/Papers/web.pdf), STOC 1997, §4.2, p. 6 of the authors' copy (replica and item maps before Theorem 4.1).
+- David Karger, Eric Lehman, Tom Leighton, Matthew Levine, Daniel Lewin and Rina Panigrahy, [*Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*](https://people.csail.mit.edu/karger/Papers/web.pdf), STOC 1997, authors' copy, §4.2, PDF p. 6, right column (replica and item maps before Theorem 4.1).
 - Jeanette P. Schmidt, Alan Siegel and Aravind Srinivasan, [*Chernoff-Hoeffding Bounds for Applications with Limited Independence*](https://www.cs.umd.edu/~srin/PDF/ch-bounds.pdf), *SIAM Journal on Discrete Mathematics* 8 (1995), §1, p. 2 of the authors' copy (independence for groups of at most $k$ variables).
