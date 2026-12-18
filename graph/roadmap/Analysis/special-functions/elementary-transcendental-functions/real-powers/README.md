@@ -7,6 +7,8 @@
 - [Real power with a negated exponent](rpow-neg.md)
 - [Real power of a product](mul-rpow.md)
 - [Real power with a product exponent](rpow-mul.md)
+- [Real power with a sum exponent](rpow-add.md)
+- [Real power of a quotient](div-rpow.md)
 - [Real powers of a positive number are positive](rpow-pos-of-pos.md)
 - [Real powers below one](rpow-lt-one.md)
 - [Monotonicity of real powers in the base](rpow-le-rpow.md)

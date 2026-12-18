@@ -6,8 +6,9 @@ expand the cells that may contain a maximizer, given the values seen so far and 
 around a maximizer, and they return a point whose loss is bounded through the near-optimality dimension, a measure of
 the quantity of near-optimal points. The pages below set up the partitions, the assumptions and the dimension; the
 algorithms are in the subfolders [Deterministic case](deterministic/README.md) and
-[Stochastic case](stochastic/README.md). Bandits with infinitely many arms drawn from a reservoir, which the monograph
-cited below treats among its extensions to many arms (Section 1.2.1), are in
+[Stochastic case](stochastic/README.md), and their use for planning from a state of a deterministic system is in
+[Optimistic planning](optimistic-planning/README.md). Bandits with infinitely many arms drawn from a reservoir,
+which the monograph cited below treats among its extensions to many arms (Section 1.2.1), are in
 [Infinitely many-armed bandits](infinitely-many-armed-bandits/README.md).
 
 - [Hierarchical partition](hierarchical-partition.md)
@@ -31,6 +32,7 @@ cited below treats among its extensions to many arms (Section 1.2.1), are in
 - [Number of near-optimal cells at a given depth](number-of-near-optimal-cells.md)
 - [Deterministic case](deterministic/README.md)
 - [Stochastic case](stochastic/README.md)
+- [Optimistic planning](optimistic-planning/README.md)
 - [Infinitely many-armed bandits](infinitely-many-armed-bandits/README.md)
 
 ## Sources
@@ -39,4 +41,4 @@ cited below treats among its extensions to many arms (Section 1.2.1), are in
   in Neural Information Processing Systems 24 (NeurIPS 2011).
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
-  [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Chapters 3 and 4.
+  [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Chapters 3, 4 and 5.
