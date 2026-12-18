@@ -19,9 +19,9 @@ $$
 
 ## Proof depends on
 
-- [Möbius reduction of cyclotomic logarithmic derivatives to geometric sums](cyclotomic-geometric-reduction.md)
-- [Logarithmic derivatives of a geometric sum in terms of its roots](geometric-root-sum.md)
-- [Lehmer's evaluation of the sum over nontrivial roots of unity](lehmer-geometric-evaluation.md)
+- [Möbius reduction of cyclotomic logarithmic derivatives to geometric sums](cyclotomic-geometric-reduction.md), with $P_d(X)=\sum_{a=0}^{d-1}X^a$. The divisor $d=1$ has $P_1=1$, $L_k(P_1)(1)=0$ for every $k\ge 1$ and $1^j-1=0$ for every $1\le j\le k$.
+- [Logarithmic derivatives of a geometric sum in terms of its roots](geometric-root-sum.md) for $d\ge 2$.
+- [Lehmer's evaluation of the sum over nontrivial roots of unity](lehmer-geometric-evaluation.md) for $d\ge 2$.
 - [Möbius inversion for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 - [Möbius sum for Jordan's totient](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/jordan-totient-eq-sum-moebius.md)
 

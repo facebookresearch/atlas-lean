@@ -18,6 +18,9 @@ $$
 
 - [Logarithmic derivatives of a geometric sum in terms of its roots](geometric-root-sum.md)
 - [The formal logarithm of a normalized geometric sum after exponential substitution](normalized-geometric-log-series.md)
+- [Formal logarithm of a series](../../../../../RingTheory/formal-power-series/formal-logarithm-of-a-series.md) (`PowerSeries.logOf`), here $H(T)=\log(P_d(1+T)/d)$ with $P_d(X)=\sum_{a=0}^{d-1}X^a$.
+- [Chain rule for formal substitution](../../../../../RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/pderiv-subst.md) at the zero-constant series $P_d(1+T)/d-1$: the derivative needed is $H'(T)=P_d'(1+T)/P_d(1+T)$ (`PowerSeries.derivative_subst` and `PowerSeries.derivative_log_mul_one_add_X`).
+- [Taylor coefficients and iterated derivatives](../../../../../RingTheory/formal-power-series/taylor-formula.md): the identification with the [ordinary logarithmic derivative](higher-logarithmic-derivative.md) is $k!\,[T^k]H=L_k(P_d)(1)$, where $[T^k]$ extracts degree $k$ (`PowerSeries.constantCoeff_iterate_derivative`, `PowerSeries.derivative_coe` and `PowerSeries.derivative_inv'`).
 - [Coefficients of powers of the formal logarithm](../../../../../NumberTheory/special-numbers/euler-genocchi-poly-bernoulli/bernoulli-numbers-of-the-second-kind/coeff-log-pow.md)
 - The formal identity $\exp(\log(1+T))=1+T$ (`PowerSeries.subst_exp_log` in Mathlib).
 

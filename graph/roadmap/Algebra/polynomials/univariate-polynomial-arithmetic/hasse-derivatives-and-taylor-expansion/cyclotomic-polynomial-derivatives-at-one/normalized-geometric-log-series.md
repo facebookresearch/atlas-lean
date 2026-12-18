@@ -15,10 +15,12 @@ The argument of the logarithm has constant term one.
 
 - [Polynomials in one variable](../../polynomial-ring.md)
 - [Formal power series](../../../../../RingTheory/formal-power-series/README.md)
+- [Formal logarithm of a series](../../../../../RingTheory/formal-power-series/formal-logarithm-of-a-series.md) (`PowerSeries.logOf` at $P_d(\exp Y)/d$)
 - [Bernoulli numbers and polynomials](../../../../../NumberTheory/special-numbers/bernoulli-numbers/README.md), with the value at one (`Polynomial.bernoulli_eval_one` and `bernoulli'_one` in Mathlib)
 
 ## Proof depends on
 
+- [The chain rule for formal substitution](../../../../../RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/pderiv-subst.md) with inner series $P_d(\exp Y)/d-1$ and the derivative of $\log(1+Y)$ (`PowerSeries.derivative_log_mul_one_add_X` in Mathlib).
 - [Units of the power series ring](../../../../../RingTheory/formal-power-series/units-order-and-completion/unit-criterion.md)
 - The generating series for the Bernoulli numbers evaluated at one (`bernoulli'PowerSeries_mul_exp_sub_one` in Mathlib).
 
