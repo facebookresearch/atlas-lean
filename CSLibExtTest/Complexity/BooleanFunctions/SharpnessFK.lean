@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Complexity.BooleanFunctions.SharpnessFK
 public import CSLibExtTest.Complexity.BooleanFunctions.CovLowerBound
+public import MathlibExt.Probability.OSSS.IntegrationSubcritical
 
 /-!
 # Tests for the Grönwall bootstrap and the scaled-decay algebra lemma
@@ -17,7 +18,8 @@ Tests for `CSLibExt.Complexity.BooleanFunctions.SharpnessFK`:
 
 * `var_indicator` / `var_eventIndicator` for `andEvent` at `p = 1/2` (`3/16 = 1/4 · 3/4`);
 * `covSum_ge_of_indicator` with every hypothesis discharged for the one-tree family `andTree`;
-* `gronwall_lower`, `subcritical_decay` and `subcritical_decay_box` for the exponential
+* the Grönwall lower bound `isc_gronwall_lower` that the bootstrap uses, `subcritical_decay` and
+  `subcritical_decay_box` for the exponential
   `θ x = exp (rate · (x - b))`, which satisfies the differential inequality with equality, so the
   decay bound is attained;
 * `differential_inequality` at explicit numbers;
@@ -63,10 +65,10 @@ lemma hasDerivAt_expAffine (rate b x : ℝ) :
     simpa using ((hasDerivAt_id x).sub_const b).const_mul rate
   simpa [mul_comm] using h.exp
 
-/-- `gronwall_lower` for `f x = exp (2 x)` with the non-optimal rate `λ = 1` on `[0, 1]`
+/-- `isc_gronwall_lower` for `f x = exp (2 x)` with the non-optimal rate `λ = 1` on `[0, 1]`
 (the inequality `f ≤ f' = 2 f` is strict): `exp 1 · f 0 ≤ f 1`. -/
 example : Real.exp (1 * (1 - 0)) * Real.exp (2 * (0 - 0)) ≤ Real.exp (2 * (1 - 0)) :=
-  gronwall_lower 0 1 1 zero_le_one (fun y => Real.exp (2 * (y - 0)))
+  IntegrationSubcritical.isc_gronwall_lower 0 1 1 zero_le_one (fun y => Real.exp (2 * (y - 0)))
     (fun x => 2 * Real.exp (2 * (x - 0))) (fun x _ => hasDerivAt_expAffine 2 0 x)
     (fun x _ => by have := Real.exp_pos (2 * (x - 0)); linarith)
 

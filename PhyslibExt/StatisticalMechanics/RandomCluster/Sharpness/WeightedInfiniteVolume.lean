@@ -156,14 +156,6 @@ noncomputable def weightedPhaseInfiniteTheta
       ProbabilityMeasure (ConfigSpace (Sym2 (Site d)))) :
       Measure (ConfigSpace (Sym2 (Site d)))).real (percolationEvent d)
 
-lemma weightedPhaseInfiniteTheta_nonneg
-    (d : Nat) {P : Type*}
-    (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)
-    (hJ : forall e, 0 < phaseJ a e) (q beta : Real)
-    (hq : 0 < q) (hbeta : 0 < beta) :
-    0 <= weightedPhaseInfiniteTheta d phaseJ a hJ q beta hq hbeta :=
-  ENNReal.toReal_nonneg
-
 lemma weightedPhaseFiniteShell_tendsto_infinite
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)
@@ -267,8 +259,7 @@ lemma weightedPhaseThetaProfile_nonneg
     0 <= weightedPhaseThetaProfile d phaseJ hJ q hq a beta := by
   unfold weightedPhaseThetaProfile
   split_ifs with hbeta
-  · exact weightedPhaseInfiniteTheta_nonneg d phaseJ a (hJ a)
-      q beta hq hbeta
+  · exact ENNReal.toReal_nonneg
   · exact le_rfl
 
 /-- The proposition that positivity transport (`WeightedPhasePositivityTransport`) holds for the
