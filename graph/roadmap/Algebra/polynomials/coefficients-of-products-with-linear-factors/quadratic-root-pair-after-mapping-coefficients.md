@@ -6,7 +6,7 @@ The multiset of roots in $S$ of $\bar aX^2+\bar bX+\bar c$ consists of $u$ and $
 
 $$\bar b=-\bar a(u+v)\qquad\text{and}\qquad\bar c=\bar a\,uv.$$
 
-These identities say precisely that the polynomial in $S[X]$ equals $\bar a(X-u)(X-v)$. When $u=v$, the criterion requires a double root, not just a single vanishing evaluation. Roots are taken after the coefficients are mapped: the coefficient map need not be injective, and its image of $a$ need not be a unit.
+When $u=v$, the criterion requires a double root, not just a single vanishing evaluation. Roots are taken after the coefficients are mapped: the coefficient map need not be injective, and its image of $a$ need not be a unit.
 
 ## Related results
 
