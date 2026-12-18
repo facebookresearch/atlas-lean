@@ -49,8 +49,8 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {V : Ω → ℝ} (ν�
   have h := hasLaw_doppler_shift (s := 0) (by rwa [gaussianReal_zero_var]) ν₀ c
   rwa [mul_zero, gaussianReal_zero_var] at h
 
--- For `c = 0` (read through `x / 0 = 0`) the frequency is the constant `ν₀`, whatever the law of
--- the velocity component.
+-- For `c = 0`, with `x / 0 = 0`, the frequency has the Dirac law at `ν₀`, whatever the variance
+-- of the centred normal law of the velocity component.
 example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {V : Ω → ℝ} {s : NNReal} (ν₀ : ℝ)
     (hV : HasLaw V (gaussianReal 0 s) P) :
     HasLaw (fun ω => ν₀ * (1 + V ω / 0)) (Measure.dirac ν₀) P := by
