@@ -13,6 +13,7 @@ public import Domains.Biology.CancerGenomics.SpatialMutationModel
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.HasLaw
+public import Domains.Biology.CancerGenomics.SpatialMutationModelTendstoInDistributionWaitingTimeFast
 
 /-!
 # Limit theorems for the spatial mutation model with increasing rates
@@ -71,26 +72,6 @@ theorem_wanted tendstoInDistribution_waitingTime_slow {Ω : Type*} [MeasurableSp
     (hWzero : ∀ i ∈ Finset.Icc 1 k, c i = ⊤ → W i = 0) :
     TendstoInDistribution (fun (N : ℕ) ω => (N : ℝ) * μ N 1 * waitingTime α η N k ω) atTop
       (fun ω' => ∑ i ∈ Finset.Icc 1 k, W i ω') (fun _ => P) P'
-
-/-- **Waiting time for `k` mutations when later mutations are fast** (Theorem 2 of the source).
-Let `d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a spatial
-mutation model under the probability measure `P` (`IsSpatialMutationModel`) whose rates increase
-asymptotically (`AsympIncreasing`, equation (2)), and let `μ_1 ≫ α / N^{(d+1)/d}` and
-`μ_2 ≫ (N μ_1)^{d+1} / α^d`. Let `k ≥ 2` and let `W` have the exponential law of rate `1` under
-a probability measure `P'`. Then `N μ_1 σ_k` converges in distribution to `W`.
-
-Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
-J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 2. -/
-theorem_wanted tendstoInDistribution_waitingTime_fast {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ} (hd : 1 ≤ d) {α : ℕ → ℝ}
-    (hα : ∀ N, 0 < α N) {μ : ℕ → ℕ → ℝ} (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
-    {η : ℕ → ℕ → Ω → Measure (SpaceTime d)} (hM : IsSpatialMutationModel P d μ η)
-    (hinc : AsympIncreasing μ) (hfill : MuchGreater (fun N => μ N 1) (fillingThreshold d α))
-    (hsweep : MuchGreater (fun N => μ N 2) (sweepThreshold d α μ)) {k : ℕ} (hk : 2 ≤ k)
-    {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
-    {W : Ω' → ℝ} (hW : HasLaw W (expMeasure 1) P') :
-    TendstoInDistribution (fun (N : ℕ) ω => (N : ℝ) * μ N 1 * waitingTime α η N k ω) atTop W
-      (fun _ => P) P'
 
 /-- **Waiting time for `k` mutations in the nucleation regime** (Theorem 3 of the source). Let
 `d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a spatial mutation
