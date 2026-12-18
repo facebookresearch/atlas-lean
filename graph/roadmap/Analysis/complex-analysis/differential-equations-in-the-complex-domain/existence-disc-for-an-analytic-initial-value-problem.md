@@ -1,12 +1,14 @@
 # Existence disc for a scalar analytic initial-value problem
 
-Let $a,b\in\mathbb C$ and $r,s>0$. Suppose $f$ is scalar-valued, holomorphic and bounded on the bidisc $B=\{(z,w): |z-a|<r,\ |w-b|<s\}$, and put $M=\sup_{B}|f|$. On the disc
+Let $a,b\in\mathbb C$ and $r,s>0$. Suppose $f$ is scalar-valued, holomorphic (complex differentiable as a function of $(z,w)$) and bounded on the bidisc $B=\{(z,w): |z-a|<r,\ |w-b|<s\}$, and put $M=\sup_{B}|f|$. On the disc
 
 $$
 |z-a|<r,\qquad M|z-a|<s
 $$
 
 there is exactly one analytic solution of $w'(z)=f(z,w(z))$ with $w(a)=b$.
+
+The steps of the proof are in [Picard iteration in the complex domain](complex-picard-iteration/README.md). In the pinned Mathlib, `Complex.dist_le_div_mul_dist_of_mapsTo_ball` is a Schwarz-type bound for bounded holomorphic maps of a disc, and `AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq` is the identity theorem on a connected open set.
 
 ## Depends on
 
@@ -15,12 +17,7 @@ there is exactly one analytic solution of $w'(z)=f(z,w(z))$ with $w(a)=b$.
 
 ## Proof depends on
 
-- [Cauchy's theorem for a curve minus small circles](../cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
-- [Locally uniform limits of holomorphic functions are holomorphic](../cauchy-theory/locally-uniform-limit-of-holomorphic.md)
-
-## Expansion
-
-Attach the complex Picard iteration estimates for the bidisc used in §4.1, pp. 112–113.
+- [Complex Picard iterates converge where the field is Lipschitz](complex-picard-iteration/picard-iterates-converge-where-the-field-is-lipschitz.md)
 
 ## Sources
 
