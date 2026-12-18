@@ -517,8 +517,7 @@ private theorem entry_fields {q : List Bool} {e : Entry} (h : bitDecode q = some
 
 private theorem entry_ne_nil {q : List Bool} {e : Entry} (h : bitDecode q = some e) : q ≠ [] := by
   rintro rfl
-  have h0 : bitDecode (α := Entry) [] = none := rfl
-  rw [h0] at h
+  rw [GraphColoring.Verification.Top.decode_pair_none rfl] at h
   cases h
 
 private theorem pair_fields {q : List Bool} {a b : ℕ} (h : bitDecode q = some (a, b)) :
