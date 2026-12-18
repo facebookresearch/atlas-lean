@@ -7,3 +7,6 @@ These pages cover harmonic functions with prescribed radial derivative on a circ
 - [Fourier weights for the radial Neumann response](fourier-weights-for-the-radial-neumann-response.md)
 - [Interior logarithmic Neumann kernel](interior-logarithmic-neumann-kernel.md)
 - [Exterior logarithmic Neumann kernel](exterior-logarithmic-neumann-kernel.md)
+- [Whole-turn orthogonality of real Fourier modes](whole-turn-fourier-orthogonality.md)
+- [Radial derivative of an interior Fourier mode](interior-mode-radial-derivative.md)
+- [Radial derivative of an exterior Fourier mode](exterior-mode-radial-derivative.md)

@@ -14,12 +14,16 @@ In the harmonic solution with zero disk integral, the coefficient pair multiplyi
 
 ## Proof depends on
 
+
 - [Compatibility and constant for radial Neumann data](compatibility-and-constant-for-radial-neumann-data.md)
 - [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): the sine and cosine projection formulas use orthogonality over a whole turn.
+- [Radial derivative of an interior Fourier mode](interior-mode-radial-derivative.md)
+- [Radial derivative of an exterior Fourier mode](exterior-mode-radial-derivative.md)
+- [Whole-turn orthogonality of real Fourier modes](whole-turn-fourier-orthogonality.md)
 
 ## Expansion
 
-Attach the radial-mode differentiation and Fourier projection of (6.5.3) and of the exterior expansion (6.4.11), pp. 230–232; a justification of passage to the continuous trace is not supplied there.
+The single-mode derivatives and whole-turn orthogonality give the sine and cosine projections for finite sums. For the interior calculation (6.5.3) and the exterior expansion (6.4.11), justify termwise radial differentiation away from the circle, projection of the resulting infinite series, and passage in those projections to the prescribed continuous radial-derivative trace as $r$ approaches $a$ from the relevant side. Ivrii’s §6.5.1, pp. 230–232, does not justify the trace passage.
 
 ## Sources
 
