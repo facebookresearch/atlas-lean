@@ -16,3 +16,7 @@
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](perfect-commuting-operator-play-is-undecidable.md)
 - [Membership in fixed-size quantum-approximate and commuting-operator correlation sets is undecidable for all large enough sizes](membership-in-fixed-size-correlation-sets.md)
 - [Perfect play of linear system games in the quantum-approximate and finite-dimensional models is undecidable](perfect-play-in-c-qa-and-c-q-is-undecidable.md)
+- [Solution group of a labelled hypergraph](labelled-hypergraph-solution-group.md)
+- [Presentation by involutions with a distinguished central element](presentation-by-involutions.md)
+- [Embedding a finitely presented group via pairs of involutions](embedding-via-pairs-of-involutions.md)
+- [A commutator presentation detecting triviality by a central involution](central-involution-commutator.md)
