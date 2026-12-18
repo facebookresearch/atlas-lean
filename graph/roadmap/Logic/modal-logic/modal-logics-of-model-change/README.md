@@ -7,7 +7,7 @@ Modal logics with operators that delete points or change links of a model, such 
 - [Satisfiability of stepwise removal logic is undecidable](satisfiability-of-stepwise-removal-logic-is.md)
 - [Arrow update logic and arbitrary arrow update logic](arrow-update-logic-and-arbitrary-arrow-update.md)
 - [Relation-changing modal logics](relation-changing-modal-logics.md)
-- [Satisfiability of arbitrary arrow update logic is co-r.e.-hard](satisfiability-of-arbitrary-arrow-update-logic.md)
+- [Undecidability of arbitrary arrow update logic](arbitrary-arrow-update-logic-undecidability/README.md)
 - [Monomodal memory logic](monomodal-memory-logic.md)
 - [Proper normal form of a memory-logic formula](memory-logic-proper-normal-form.md)
 - [Every memory-logic formula has an equivalent formula in proper normal form](memory-logic-proper-normal-form-equivalent.md)
