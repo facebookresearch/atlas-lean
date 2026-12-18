@@ -9,7 +9,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Known-state MDP](known-state-mdp.md)
 - [Explore or Exploit Lemma](explore-or-exploit-lemma.md)
 - [Explicit Explore or Exploit algorithm](explicit-explore-or-exploit-algorithm.md)
-- [E3 attains near-optimal return in polynomial time](e3-polynomial-time-near-optimality.md)
+- [Performance guarantees of the E3 algorithm](e3-polynomial-time-near-optimality/README.md)
 - [Fixed-sum stochastic game](fixed-sum-stochastic-game.md)
 - [General-sum stochastic game](general-sum-stochastic-game.md)
 - [Finite-horizon maximin policies in stochastic games](finite-horizon-maximin-policies.md)
