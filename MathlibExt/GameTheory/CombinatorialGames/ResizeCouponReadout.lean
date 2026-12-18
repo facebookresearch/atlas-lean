@@ -17,12 +17,19 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.ResizeCouponReadout
 open Finset
 
-/-- **No move to a losing reply with the coupon still available.** Write the heap
-as $qK+r$ with $r<K$. Ordinary moves remove one through $K-1$: these reach smaller
-columns in this row or larger columns in the preceding row. Instead, on a nonempty
-heap one may spend the shared coupon and divide the heap by a listed divisor,
-rounding down. With no coupon, exactly multiples of $K$ lose. The relation $P$
-is the proposed losing classification for positions with the coupon intact.
+/-- **No move to a losing reply with the coupon still available.** For $K, q, r \in \mathbb N$,
+a finite set $D$ of naturals and a relation $P$ on pairs of naturals, `noReply K D P q r` holds
+exactly when all three conditions hold:
+- $P(q, s)$ fails for every $s < r$;
+- either $q = 0$, or $P(q-1, s)$ fails for every $s$ with $r < s < K$;
+- either $q + r = 0$, or no $d \in D$ makes $\lfloor (qK+r)/d \rfloor$ a multiple of $K$.
+
+When $r < K$, read the heap $qK+r$ as row $q$, column $r$, and $P$ as a proposed classification
+of the losing positions with the shared coupon still available. Ordinary moves remove one through
+$K-1$ counters and reach the smaller columns of row $q$ and the larger columns of row $q-1$; on a
+nonempty heap one may instead spend the coupon and divide the heap by some $d \in D$, rounding
+down, and such a move counts as reaching a losing reply when the quotient is a multiple of $K$.
+The three conditions then say that no move leaves a losing reply.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 1.1.1, p. 13, gives bounded normal-play
