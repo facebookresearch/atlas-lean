@@ -24,7 +24,7 @@ The row on $y$ comes first in the superscript of the minor. With this sign conve
 
 ## Depends on
 
-- [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md), for the paths and row maps indexing the set.
+- [Admissible paths for generalized binomial edge ideals](admissible-path.md) and [Strictly antitone row labels in the path formula](strictly-antitone-row-labels.md), for the indexing conditions.
 - [Field](../../../../Algebra/rings-and-fields/field.md) and [Ideal of a ring](../../../commutative-rings/ideal.md), for the coefficient field and the generated ideal.
 - [Ideal of 2-minors of a matrix](../two-minors-ideal.md), for the minor formula. Here the graph restricts the column pairs used as ideal generators.
 - [Monomial order](../../gr-bner-bases/monomial-order.md) and [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md). Reduced means the elements are monic and no term of one is divisible by the leading monomial of a different one.
@@ -33,7 +33,8 @@ The row on $y$ comes first in the superscript of the minor. With this sign conve
 
 - Rauh, proof of Theorem 2, Step 1 (v1, p. 3), uses induction on path length to express each candidate in the edge-generated ideal.
 - [Buchberger's criterion](../../gr-bner-bases/is-groebner-basis-of-s-polynomial.md) and Rauh’s Lemma 3 (v1, pp. 2–3) give the reduction step for the S-pairs. Step 2 tracks the row and vertex multidegrees during reduction (v1, pp. 3–4).
-- [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md), used again in Step 3 (v1, p. 4) to rule out divisibility between terms from different basis elements.
+- [Admissible paths for generalized binomial edge ideals](admissible-path.md), [Antitone row labels along a walk](antitone-row-labels.md) and [Strictly antitone row labels in the path formula](strictly-antitone-row-labels.md), for the vertex and row comparisons in Step 3 (v1, p. 4).
+- [Reading a row label at a vertex of an admissible path](row-at-a-visited-vertex.md), for comparing the row labels on the two paths at a shared vertex.
 
 ## Expansion
 
