@@ -47,6 +47,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucas
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodOrbitLcmTwoThree
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetOfQEqPmOne
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -90,6 +91,8 @@ The theorem `lucasUPeriod_of_q_eq_neg_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne`.
 The theorem `isLeast_lucasAverageSet_of_odd` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd`.
+The theorems `lucasPeriodSet_of_q_eq_neg_one` and `lucasPeriodSet_of_q_eq_one` are proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetOfQEqPmOne`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
@@ -668,123 +671,6 @@ public theorem_wanted mem_lucasAverageSet_of_q_eq_one (params : LucasSequencePar
       params.p ≡ 0 [ZMOD 4] →
       2 ^ (i + 2) * t ∈ lucasAverageSet params ∧
       lucasAllAveragesIntegral params (2 ^ (i + 2) * t)
-
-/-- **Least period and average multiples for $Q = -1$.** Let $U$ be the Lucas sequence
-$U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $Q = -1$ and $(P, Q)$ nondegenerate.
-Write $\pi(m)$ for the period of $U$ modulo $m$ and $\pi^i$ for the $i$-th iterate of $\pi$
-($\pi^0(m) = m$). Let $S$ be the set of positive integers $m$ coprime to $Q$ with
-$\pi(m) \mid m$, and $S'$ the set of $m \in S$ with $m \mid U_1 + \cdots + U_m$. Say the orbit
-of $n$ closes at $k$ if $\pi^i(n)$ is coprime to $Q$ for all $i \le k$ and
-$\pi^{k+1}(n) = \pi^j(n)$ for some $j \le k$; let $\omega(n)$ be the least such $k$ ($0$ if
-there is none) and $L(n) = \operatorname{lcm}(\pi^0(n), \pi^1(n), \dots, \pi^{\omega(n)}(n))$.
-Call $m$ *integral for all recurrences* if every integer sequence $w$ with
-$w_{j+2} = P w_{j+1} - Q w_j$ for all $j \ge 0$ satisfies $m \mid w_1 + \cdots + w_m$. Then:
-
-(i) for every $n \ge 1$ the orbit of $n$ closes at some $k$, and $L(n)$ is the least element of
-$S$ divisible by $n$; for every $n > 1$, $L(n)$ is even and $L(2) \mid L(n)$; $\pi(n)$ is even
-for every $n \ge 3$; and $\pi(2)$ is even if $P$ is even;
-
-(ii) if $P$ is odd, then for every $n \ge 1$ the least element of $S'$ divisible by $n$ is
-$L(n)$, and $L(n)$ is integral for all recurrences; moreover $L(2) = 24$ if
-$P \equiv \pm 1 \pmod 6$, and $L(2) = 6$ if $P \equiv 3 \pmod 6$;
-
-(iii) if $P \equiv 2 \pmod 4$, then $L(2) = 2$, and for every $n \ge 1$: if
-$L(n) \not\equiv 2 \pmod 4$, the least element of $S'$ divisible by $n$ is $L(n)$ and $L(n)$ is
-integral for all recurrences; if $L(n) \equiv 2 \pmod 4$, the least element of $S'$ divisible
-by $n$ is $2L(n)$ and $2L(n)$ is integral for all recurrences;
-
-(iv) if $P \equiv 0 \pmod 4$, then for every $n \ge 2$, $n \notin S'$ and no element of $S'$ is
-divisible by $n$; $n \nmid U_1 + \cdots + U_n$ for every even $n \ge 1$; and every $n \ge 1$
-with $n \mid U_1 + \cdots + U_n$ is odd.
-
-The case split in (iii) is on $L(n)$ modulo $4$, not on $n$ modulo $4$: for $P = 6$ and $n = 3$
-the least element of $S$ divisible by $3$ is $6$, while the least element of $S'$ divisible by
-$3$ is $12$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.24
-(`integers-2024-A36-thm-2-24`). -/
-public theorem_wanted lucasPeriodSet_of_q_eq_neg_one (params : LucasSequenceParams)
-    (hq : params.q = -1) (hnd : IsNondegenerateLucasPair params.p params.q) :
-    (∀ n : ℕ, 0 < n → (∃ k, LucasPeriodOrbitCloses params n k) ∧
-      IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} (lucasPeriodOrbitLcm params n)) ∧
-    (∀ n : ℕ, 1 < n → Even (lucasPeriodOrbitLcm params n) ∧
-      lucasPeriodOrbitLcm params 2 ∣ lucasPeriodOrbitLcm params n) ∧
-    (∀ n : ℕ, 3 ≤ n → Even (lucasUPeriod params n)) ∧
-    (Even params.p → Even (lucasUPeriod params 2)) ∧
-    (Odd params.p →
-      (∀ n : ℕ, 0 < n →
-        IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} (lucasPeriodOrbitLcm params n) ∧
-        lucasAllAveragesIntegral params (lucasPeriodOrbitLcm params n)) ∧
-      ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) → lucasPeriodOrbitLcm params 2 = 24) ∧
-      (params.p ≡ 3 [ZMOD 6] → lucasPeriodOrbitLcm params 2 = 6)) ∧
-    (params.p ≡ 2 [ZMOD 4] →
-      (∀ n : ℕ, 0 < n →
-        (lucasPeriodOrbitLcm params n % 4 ≠ 2 →
-          IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} (lucasPeriodOrbitLcm params n) ∧
-          lucasAllAveragesIntegral params (lucasPeriodOrbitLcm params n)) ∧
-        (lucasPeriodOrbitLcm params n % 4 = 2 →
-          IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} (2 * lucasPeriodOrbitLcm params n) ∧
-          lucasAllAveragesIntegral params (2 * lucasPeriodOrbitLcm params n))) ∧
-      lucasPeriodOrbitLcm params 2 = 2) ∧
-    (params.p ≡ 0 [ZMOD 4] →
-      (∀ n : ℕ, 2 ≤ n → n ∉ lucasAverageSet params ∧ ¬ ∃ x, n ∣ x ∧ x ∈ lucasAverageSet params) ∧
-      (∀ n : ℕ, 0 < n → Even n → ¬ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i) ∧
-      ∀ n : ℕ, 0 < n → (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i → Odd n)
-
-/-- **Least period and average multiples for $Q = 1$.** Let $U$ be the Lucas sequence
-$U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $Q = 1$ and $(P, Q)$ nondegenerate. Let
-$S$ be the set of positive integers $m$ coprime to $Q$ such that the period of $U$ modulo $m$
-divides $m$, and $S'$ the set of $m \in S$ with $m \mid U_1 + \cdots + U_m$. For $n \ge 1$ let
-$C(n)$ and $C'(n)$ be the least elements of $S$ and of $S'$ divisible by $n$, when they exist.
-Call $m$ *integral for all recurrences* if every integer sequence $w$ with
-$w_{j+2} = P w_{j+1} - Q w_j$ for all $j \ge 0$ satisfies $m \mid w_1 + \cdots + w_m$. Then:
-
-(i) $C(n)$ exists for every $n \ge 1$, and for $n > 1$ one has $C(n) > 1$ and some prime divides
-both $C(n)$ and $6(P^2 - 4)$;
-
-(ii) if $n_1$ is odd and every prime dividing $n_1$ divides $P - 2$, then
-$C(n_1) = C'(n_1) = n_1$ and $n_1$ is integral for all recurrences; and if $n \ge 1$ and $C(n)$
-is odd, then $n$ is odd, $C'(n) = C(n)$, and $C(n)$ is integral for all recurrences;
-
-(iii) if $P$ is odd, then for every $n \ge 1$, $C'(n) = C(n)$ and $C(n)$ is integral for all
-recurrences;
-
-(iv) if $P \equiv 0 \pmod 4$ and $n \ge 1$, then $C'(n) = 2C(n)$ and $2C(n)$ is integral for
-all recurrences when $C(n) \equiv 2 \pmod 4$, and $C'(n) = C(n)$ and $C(n)$ is integral for all
-recurrences when $4 \mid C(n)$;
-
-(v) if $P \equiv 2 \pmod 4$ and $n \ge 1$, then $C'(n)$ does not exist when $C(n)$ is even, and
-it does not exist when $n$ is even or $\gcd(n, P + 2) > 1$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.25
-(`integers-2024-A36-thm-2-25`). -/
-public theorem_wanted lucasPeriodSet_of_q_eq_one (params : LucasSequenceParams)
-    (hq : params.q = 1) (hnd : IsNondegenerateLucasPair params.p params.q) :
-    (∀ n : ℕ, 0 < n → ∃ x, n ∣ x ∧ x ∈ lucasPeriodSet params) ∧
-    (∀ n c : ℕ, 1 < n → IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
-      1 < c ∧ ∃ ℓ : ℕ, ℓ.Prime ∧ (ℓ : ℤ) ∣ 6 * (params.p ^ 2 - 4) ∧ ℓ ∣ c) ∧
-    (∀ n₁ : ℕ, Odd n₁ → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n₁ → (ℓ : ℤ) ∣ params.p - 2) →
-      IsLeast {x | n₁ ∣ x ∧ x ∈ lucasPeriodSet params} n₁ ∧
-      IsLeast {x | n₁ ∣ x ∧ x ∈ lucasAverageSet params} n₁ ∧
-      lucasAllAveragesIntegral params n₁) ∧
-    (∀ n c : ℕ, 0 < n → IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c → Odd c →
-      Odd n ∧ IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} c ∧
-      lucasAllAveragesIntegral params c) ∧
-    (Odd params.p → ∀ n c : ℕ, 0 < n → IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
-      IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} c ∧ lucasAllAveragesIntegral params c) ∧
-    (params.p ≡ 0 [ZMOD 4] → ∀ n c : ℕ, 0 < n →
-      IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
-      (c % 4 = 2 → IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} (2 * c) ∧
-        lucasAllAveragesIntegral params (2 * c)) ∧
-      (4 ∣ c → IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} c ∧
-        lucasAllAveragesIntegral params c)) ∧
-    (params.p ≡ 2 [ZMOD 4] → ∀ n c : ℕ, 0 < n →
-      IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c → Even c →
-      ¬ ∃ x, n ∣ x ∧ x ∈ lucasAverageSet params) ∧
-    (params.p ≡ 2 [ZMOD 4] → ∀ n : ℕ, 0 < n → (Even n ∨ 1 < Int.gcd n (params.p + 2)) →
-      ¬ ∃ x, n ∣ x ∧ x ∈ lucasAverageSet params)
 
 /-- **Period and average sets when $P = Q + 1$.** Let $P$ and $Q \ne 0$ be integers forming a
 nondegenerate Lucas pair with $P = Q + 1$, so that the roots of $x^2 - Px + Q$ are $Q$ and $1$,
