@@ -12,7 +12,7 @@ $A_u>0$. All quantities are real.
 Take the following volume transports:
 
 - signed transport $T_n=\gamma_n g\Delta\rho\,D^2$, positive for northward
-  flow feeding northern sinking;
+  flow feeding northern sinking, with $T_n\geq 0$ required here;
 - Southern Ocean Ekman upwelling $T_s^{(e)}=L_x\tau/(\rho f_*)=2\gamma_e$,
   where $L_x>0$ is the length of the latitude circle through Drake Passage,
   $\tau\geq 0$ the eastward wind stress, $\rho>0$ the water density and
@@ -36,6 +36,6 @@ None.
 
 ## Sources
 
-- A. Levermann and A. Griesel, [*Solution of a model for the oceanic pycnocline depth: Scaling of overturning strength and meridional pressure difference*](https://www.pik-potsdam.de/~anders/publications/levermann_griesel04.pdf), Geophysical Research Letters 31 (2004), L17302, §1, paragraph 3, pp. 1–2, equations (1)–(5).
+- A. Levermann and A. Griesel, [*Solution of a model for the oceanic pycnocline depth: Scaling of overturning strength and meridional pressure difference*](https://www.pik-potsdam.de/~anders/publications/levermann_griesel04.pdf), Geophysical Research Letters 31 (2004), L17302, §1, paragraph 3, pp. 1–2, equations (1)–(5), and §2, paragraph 4, p. 2, equation (8) and its discussion of the physical solution.
 - A. Levermann and J. J. Fürst, [*Atlantic pycnocline theory scrutinized using a coupled climate model*](https://www.pik-potsdam.de/~anders/publications/levermann_fuerst10.pdf), Geophysical Research Letters 37 (2010), L14602, §1, paragraphs 2–3, pp. 1–2, equations (1)–(3), and §2, paragraph 6, p. 2, for the sampling depth and the prescribed density contrast.
 - J. J. Fürst and A. Levermann, [*A minimal model for wind- and mixing-driven overturning: threshold behavior for both driving mechanisms*](https://www.pik-potsdam.de/~anders/publications/fuerst_levermann12.pdf), Climate Dynamics 38 (2012), 239–260, §2.1, p. 241, equation (2) and the paragraph following (5), for the Coriolis magnitude and the order of subtraction only, not the box model's sampling convention.
