@@ -4,11 +4,22 @@ In the Cavender–Farris–Neyman (CFN, binary symmetric) model on unrooted bina
 
 ## Expansion
 
-1. The model: the CFN model, edge lengths and transition probabilities, the $\Delta$-branch discretization, and the parameters $f$ and $g$.
-2. Root-state reconstruction below $p^*$: estimators whose error stays bounded away from $1/2$ uniformly in the depth (Section 2 of the source, after Mossel 2004).
-3. The tree-building procedure that uses reconstructed ancestral sequences to estimate distances between deep vertices from $O(\log n)$ characters, while keeping the reconstructed subtrees disjoint.
-4. The sample-size bound with its dependence on $f$, $g$ and $\Delta$, and the tightness of $g^*$.
-5. The Jukes–Cantor analogue (Corollary 2 of the source, threshold $g^*/2$), as a separate statement.
+1. The CFN law, its edge transition probabilities, and the discretization with parameters $f$, $g$, and $\Delta$ are specified in the model dependencies.
+2. The recursive-majority dependency gives a depth-uniform root-state guarantee below $p^*$. Its proof uses the block-majority noise-reduction estimate of Proposition 2.2, attributed to Mossel (2004).
+3. The short-distance guarantee applies to observed leaves. Establish the corresponding guarantees for reconstructed ancestral sequences from logarithmically many characters, including how the estimator handles reconstruction bias and uses disjoint subtrees. Justify how local cherry identification and collision removal maintain the required disjointness and allow the algorithm to finish.
+4. Derive the sample-size coefficient $c(g)/\min\{\Delta^2,f^2\}$, including the accuracy required for discretization, the progress bound under exact local information, and the union bound over the resulting distance-estimation calls. Account separately for the polynomial sample lower bound above $g^*$ that the source cites from Mossel (2004) to establish tightness.
+5. State the discretized Jukes–Cantor analogue separately, with the sufficient upper edge-length bound $g<g^*/2$ and the sample-size coefficient in Corollary 2.
+
+## Depends on
+
+- [Cfn Flip Prob](../../likelihood-and-parsimony/models-estimators-and-characters-on-trees/long-branch-attraction-in-species-tree-estimation/cfn-flip-prob.md)
+- [The CFN probability law on a tree](cfn-tree-law.md)
+- [The discretized CFN branch model](cfn-delta-branch-model.md)
+
+## Proof depends on
+
+- [Recursive majority recovers the CFN root with a depth-uniform advantage](cfn-recursive-majority-root-recovery.md)
+- [Accuracy of the CFN estimator for short leaf distances](cfn-short-leaf-distance-accuracy.md)
 
 ## Sources
 
