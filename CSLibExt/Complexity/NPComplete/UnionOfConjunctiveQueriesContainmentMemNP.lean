@@ -78,7 +78,7 @@ private abbrev Disjunct := List ℕ × List (ℕ × List ℕ)
 private abbrev Certificate := List (ℕ × List (ℕ × ℕ))
 
 /-- The pair `(v, u)` is listed in `H`. -/
-private def lookup (H : List (ℕ × ℕ)) (v u : ℕ) : Bool :=
+private def listed (H : List (ℕ × ℕ)) (v u : ℕ) : Bool :=
   H.any fun p => decide (p.1 = v) && decide (p.2 = u)
 
 /-- `H` gives each variable at most one image. -/
@@ -87,7 +87,7 @@ private def consistent (H : List (ℕ × ℕ)) : Bool :=
 
 /-- `H` maps the tuple `vs` onto the tuple `us`, position by position. -/
 private def mapsOnto (H : List (ℕ × ℕ)) (vs us : List ℕ) : Bool :=
-  decide (vs.length = us.length) && (vs.zip us).all fun p => lookup H p.1 p.2
+  decide (vs.length = us.length) && (vs.zip us).all fun p => listed H p.1 p.2
 
 /-- `H` maps the atom `b` to the atom `a`. -/
 private def atomMaps (H : List (ℕ × ℕ)) (b a : ℕ × List ℕ) : Bool :=
@@ -188,21 +188,23 @@ private theorem wfCheck_iff (i : UnionOfConjunctiveQueriesContainmentInstance) :
 
 /-- The image that `H` gives the variable `v`: the second entry of the first pair of `H` whose
 first entry is `v`, and `0` when there is none. -/
-private def valueOf (H : List (ℕ × ℕ)) (v : ℕ) : ℕ :=
-  ((H.find? fun p => p.1 == v).map Prod.snd).getD 0
+private def valueOf (H : List (ℕ × ℕ)) (v : ℕ) : ℕ := (H.lookup v).getD 0
 
 private theorem valueOf_eq {H : List (ℕ × ℕ)} (hc : consistent H = true) {v u : ℕ}
-    (hl : lookup H v u = true) : valueOf H v = u := by
-  simp only [lookup, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hl
+    (hl : listed H v u = true) : valueOf H v = u := by
+  simp only [listed, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hl
   obtain ⟨p, hp, rfl, rfl⟩ := hl
   simp only [consistent, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq] at hc
-  obtain ⟨r, hr⟩ := Option.isSome_iff_exists.1
-    (List.find?_isSome.2 ⟨p, hp, by simp⟩ : (H.find? fun x => x.1 == p.1).isSome = true)
-  have hr₁ : r.1 = p.1 := by simpa using List.find?_some hr
-  simp only [valueOf, hr, Option.map_some, Option.getD_some]
-  rcases hc r (List.mem_of_find?_eq_some hr) p hp with h | h
-  · exact absurd hr₁ h
+  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
+    (List.lookup_isSome_iff.2 ⟨p, hp, by simp⟩ : (H.lookup p.1).isSome = true)
+  obtain ⟨l₁, l₂, e, -⟩ := List.lookup_eq_some_iff.1 hb
+  have hm : (p.1, b) ∈ H := by
+    rw [e]
+    simp
+  simp only [valueOf, hb, Option.getD_some]
+  rcases hc (p.1, b) hm p hp with h | h
+  · exact absurd rfl h
   · exact h
 
 /-- A consistent `H` that maps `vs` onto `us` sends each entry of `vs` to the entry of `us` at the
@@ -269,14 +271,14 @@ private theorem consistent_pairsOf (q' : Disjunct) (g : ℕ → ℕ) :
   · exact Or.inr (by simp [h])
   · exact Or.inl (by simpa using h)
 
-private theorem lookup_pairsOf {q' : Disjunct} {g : ℕ → ℕ} {v : ℕ} (hv : v ∈ occ q') :
-    lookup (pairsOf q' g) v (g v) = true := by
-  simp only [lookup, pairsOf, List.any_eq_true, List.mem_map, Bool.and_eq_true,
+private theorem listed_pairsOf {q' : Disjunct} {g : ℕ → ℕ} {v : ℕ} (hv : v ∈ occ q') :
+    listed (pairsOf q' g) v (g v) = true := by
+  simp only [listed, pairsOf, List.any_eq_true, List.mem_map, Bool.and_eq_true,
     decide_eq_true_eq]
   exact ⟨(v, g v), ⟨v, hv, rfl⟩, rfl, rfl⟩
 
 private theorem mapsOnto_map {H : List (ℕ × ℕ)} {g : ℕ → ℕ} {vs : List ℕ}
-    (h : ∀ v ∈ vs, lookup H v (g v) = true) : mapsOnto H vs (vs.map g) = true := by
+    (h : ∀ v ∈ vs, listed H v (g v) = true) : mapsOnto H vs (vs.map g) = true := by
   simp only [mapsOnto, List.length_map, decide_true, Bool.true_and, List.all_eq_true]
   intro p hp
   obtain ⟨hp₁, hp₂⟩ := mem_zip_map_self hp
@@ -294,10 +296,10 @@ private theorem itemOk_of_hom {u₂ : List Disjunct} {q : Disjunct} {j : ℕ} (h
     List.any_eq_true, Bool.and_eq_true]
   refine ⟨?_, fun b hb => ⟨(b.1, b.2.map g), hbody b hb, ?_⟩⟩
   · rw [← hhead]
-    exact mapsOnto_map fun v hv => lookup_pairsOf (List.mem_append_left _ hv)
+    exact mapsOnto_map fun v hv => listed_pairsOf (List.mem_append_left _ hv)
   · simp only [atomMaps, decide_true, Bool.true_and]
     exact mapsOnto_map fun v hv =>
-      lookup_pairsOf (List.mem_append_right _ (List.mem_flatMap.2 ⟨b, hb, hv⟩))
+      listed_pairsOf (List.mem_append_right _ (List.mem_flatMap.2 ⟨b, hb, hv⟩))
 
 open Classical in
 /-- The certificate item of a query `q` of `U₁`: the index of a query of `U₂` with a homomorphism
@@ -412,7 +414,7 @@ private def pairEqRaw (k p : List Bool) : Bool :=
     decide (decodeNat (afterFrame p) = decodeNat (afterFrame k))
 
 /-- The pair `(v, u)` is listed in `H`, read on `delimit H ++ delimit v ++ u`. -/
-private def lookupRaw (H v u : List Bool) : Bool :=
+private def listedRaw (H v u : List Bool) : Bool :=
   anyF pairEqRaw (delimit v ++ u) H
 
 /-- Two certificate pairs `p` and `q` that agree when their variables agree, read on
@@ -428,7 +430,7 @@ private def consistentRowRaw (H p : List Bool) : Bool :=
 /-- The atom `b`, sent along `H`, is the atom `a`, read on `delimit (delimit H ++ b) ++ a`. -/
 private def atomMapsRaw (c a : List Bool) : Bool :=
   decide (decodeNat (firstFrame a) = decodeNat (firstFrame (afterFrame c))) &&
-    all2 lookupRaw (firstFrame c) (afterFrame (afterFrame c)) (afterFrame a)
+    all2 listedRaw (firstFrame c) (afterFrame (afterFrame c)) (afterFrame a)
 
 /-- The atom `b`, sent along `H`, is an atom of the body `A`, read on
 `delimit (delimit H ++ A) ++ b`. -/
@@ -438,7 +440,7 @@ private def bodyAtomRaw (c b : List Bool) : Bool :=
 /-- A certificate item `t` for the query `q` of `U₁`, read on `delimit U₂ ++ delimit q ++ t`. -/
 private def itemRaw (U q t : List Bool) : Bool :=
   frameLt (firstFrame t) U && allF consistentRowRaw (afterFrame t) (afterFrame t) &&
-    all2 lookupRaw (afterFrame t) (firstFrame (frameAt (firstFrame t) U)) (firstFrame q) &&
+    all2 listedRaw (afterFrame t) (firstFrame (frameAt (firstFrame t) U)) (firstFrame q) &&
     allF bodyAtomRaw (delimit (afterFrame t) ++ afterFrame q)
       (afterFrame (frameAt (firstFrame t) U))
 
@@ -532,9 +534,9 @@ private theorem rangeRaw_eq (c : List Bool) {q : List Bool} {d : Disjunct}
   obtain ⟨hH, hB⟩ := decode_pair_fields hq
   exact allF_decode hH fun _ _ hv => rangeVarRaw_eq hB hv
 
-private theorem lookupRaw_eq {Hw v u : List Bool} {H : List (ℕ × ℕ)} {n m : ℕ}
+private theorem listedRaw_eq {Hw v u : List Bool} {H : List (ℕ × ℕ)} {n m : ℕ}
     (hH : bitDecode Hw = some H) (hv : bitDecode v = some n) (hu : bitDecode u = some m) :
-    lookupRaw Hw v u = lookup H n m := by
+    listedRaw Hw v u = listed H n m := by
   refine anyF_decode hH fun _ r hp => ?_
   obtain ⟨r₁, r₂⟩ := r
   obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
@@ -561,7 +563,7 @@ private theorem atomMapsRaw_eq {Hw b a : List Bool} {H : List (ℕ × ℕ)} {f e
   obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
   simp only [atomMapsRaw, atomMaps, mapsOnto, firstFrame_delimit, afterFrame_delimit,
     decodeNat_eq_of_decode hb₁, decodeNat_eq_of_decode ha₁]
-  rw [all2_decode hb₂ ha₂ fun _ _ _ _ hv hu => lookupRaw_eq hH hv hu]
+  rw [all2_decode hb₂ ha₂ fun _ _ _ _ hv hu => listedRaw_eq hH hv hu]
 
 private theorem bodyAtomRaw_eq {Hw A b : List Bool} {H : List (ℕ × ℕ)}
     {bs : List (ℕ × List ℕ)} {f : ℕ × List ℕ} (hH : bitDecode Hw = some H)
@@ -587,7 +589,7 @@ private theorem itemRaw_eq {U q t : List Bool} {u₂ : List Disjunct} {d : Disju
     obtain ⟨dh', db'⟩ := d'
     obtain ⟨hh', hB'⟩ := decode_pair_fields hr
     rw [allF_decode hH fun _ _ hp => consistentRowRaw_eq hH hp,
-      all2_decode hh' hh fun _ _ _ _ hv hu => lookupRaw_eq hH hv hu,
+      all2_decode hh' hh fun _ _ _ _ hv hu => listedRaw_eq hH hv hu,
       allF_decode hB' fun _ _ hb => bodyAtomRaw_eq hH hB hb]
     simp only [consistent, mapsOnto]
   · simp [hlt]
@@ -657,7 +659,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     polyAllF hRangeVar (hA.comp hA) (hA.comp hF)
   have hPair : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
-  have hLookup : IsPolyTime fun s => lookupRaw (firstFrame s) (firstFrame (afterFrame s))
+  have hListed : IsPolyTime fun s => listedRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
     polyAnyF hPair (polyPack (hA.comp hF) (hA.comp hA)) hF
   have hCons : IsPolyTime fun s => consistentRaw (firstFrame s) (afterFrame s) :=
@@ -667,7 +669,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     polyAllF hCons hA hF
   have hAtomMaps : IsPolyTime fun s => atomMapsRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and (polyNatEq (hA.comp hF) ((hF.comp hA).comp hF))
-      (polyAll2 hLookup (hF.comp hF) ((hF.comp hA).comp hA) (hA.comp hA))
+      (polyAll2 hListed (hF.comp hF) ((hF.comp hA).comp hA) (hA.comp hA))
   have hBodyAtom : IsPolyTime fun s => bodyAtomRaw (firstFrame s) (afterFrame s) :=
     polyAnyF hAtomMaps (polyPack (hF.comp hF) hA) (hF.comp hA)
   have hU := hF
@@ -679,7 +681,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hItem : IsPolyTime fun s => itemRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
     combine Bool.and (combine Bool.and (combine Bool.and (polyFrameLt hJ hU)
-      (polyAllF hRow hHs hHs)) (polyAll2 hLookup hHs (hQ'.comp hF) (hQ.comp hF)))
+      (polyAllF hRow hHs hHs)) (polyAll2 hListed hHs (hQ'.comp hF) (hQ.comp hF)))
       (polyAllF hBodyAtom (polyPack hHs (hQ.comp hA)) (hQ'.comp hA))
   have hU₁ := hX.comp hF
   have hU₂ := hX.comp hA
