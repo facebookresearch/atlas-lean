@@ -8,7 +8,7 @@ Write $\{0, 1\}^*$ for the set of finite bit lists, with $\varepsilon$ for the e
     G_b(x) = U(q + 1) \cdot M_b(r).
     $$
 
-    In particular, for $b = 1$, $M_1(0) = \varepsilon$ and $G_1(x) = U(x)$; for $b = 2^m$ ($m \ge 0$, the Rice code of parameter $m$), $M_b(r)$ is the $m$-bit big-endian binary expansion of $r$.
+    In particular, $b = 1$ is the unary boundary case, where $M_1(0) = \varepsilon$ and $G_1(x) = U(x)$; for $b = 2^m$ with $m \ge 1$ (the Rice code of parameter $m$), $M_b(r)$ is the $m$-bit big-endian binary expansion of $r$.
 
 - **Single-codeword decoder.** Given a bit list $s \in \{0, 1\}^*$, define $\mathrm{golombDecodeOne}_b(s)$ using the [unary decoder](unary-code.md) and the [minimal binary decoder](minimal-binary-code.md):
     - if $\mathrm{unaryDecodeOne}(s) = \mathrm{none}$, return $\mathrm{none}$;
@@ -29,5 +29,5 @@ Write $\{0, 1\}^*$ for the set of finite bit lists, with $\varepsilon$ for the e
 
 ## Sources
 
-- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, p. 21, and Table III, p. 21 (with the author erratum correcting the $b = 3$ entry for $x = 2$ to `0:10`, <https://people.eng.unimelb.edu.au/ammoffat/abstracts/zm06compsurv.html>).
-- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021; arXiv:1908.10598v2, 3 August 2020), Section 2.4, p. 8, and Table 3, p. 7 (with the $b = 1$ case using the $0$-bit minimal binary codeword from Section 2.2, p. 6).
+- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021) (not read; unverified); read in arXiv:1908.10598v2 (3 August 2020), Section 2.4, p. 8 (Golomb codes for $b > 1$), Section 2.5, p. 8 (Rice codes for $b = 2^m$ with $m > 0$), and Table 3, p. 7 (<https://arxiv.org/pdf/1908.10598v2>; the unary boundary case $b = 1$ uses the $0$-bit minimal binary codeword from Section 2.2, p. 6).
+- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, p. 21, and Table III, p. 21 (not read; unverified); author erratum for $x = 2, b = 3$ (<https://people.eng.unimelb.edu.au/ammoffat/abstracts/zm06compsurv.html>) (not read; unverified).

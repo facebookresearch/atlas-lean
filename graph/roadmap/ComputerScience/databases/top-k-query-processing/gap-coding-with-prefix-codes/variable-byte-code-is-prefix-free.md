@@ -18,4 +18,6 @@ Let $\mathrm{vbEncode}$ and $\mathrm{vbDecodeOne}$ be the single-integer encoder
 
 ## Sources
 
-- C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press (2008; online edition of 1 April 2009), Section 5.3.1, Figure 5.8 and Table 5.4, pp. 96–98.
+- D. Lemire and L. Boytsov, *Decoding billions of integers per second through vectorization*, Software: Practice and Experience 45(1) (2015) (not read; unverified); read in arXiv:1209.2137v7 (30 January 2021), Section 2.4, p. 4 (<https://arxiv.org/pdf/1209.2137v7>).
+- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021) (not read; unverified); read in arXiv:1908.10598v2 (3 August 2020), Section 2, p. 3, and Section 2.9, p. 10 (<https://arxiv.org/pdf/1908.10598v2>).
+- C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press (2008; online edition of 1 April 2009), Section 5.3.1, Figure 5.8 and Table 5.4, pp. 96–98 (not read; unverified).

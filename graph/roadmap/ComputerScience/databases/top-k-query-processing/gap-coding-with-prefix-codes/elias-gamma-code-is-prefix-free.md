@@ -18,6 +18,6 @@ Let $\gamma$ and $\mathrm{gammaDecodeOne}$ be the single-integer encoder and dec
 
 ## Sources
 
-- C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press (2008; online edition of 1 April 2009), Section 5.3.2, pp. 99–100 (codeword length $2\lfloor \log_2 G \rfloor + 1$, decoding, and prefix-freeness).
-- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, pp. 19–20, and Table II, p. 20.
-- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021; arXiv:1908.10598v2, 3 August 2020), Section 2.3, p. 7.
+- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021) (not read; unverified); read in arXiv:1908.10598v2 (3 August 2020), Section 2, p. 3, and Section 2.3, p. 7 (<https://arxiv.org/pdf/1908.10598v2>; codeword length $2\lfloor \log_2 x \rfloor + 1$, decoding, and prefix-free unique decodability).
+- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, pp. 19–20, and Table II, p. 20 (not read; unverified).
+- C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press (2008; online edition of 1 April 2009), Section 5.3.2, pp. 99–100 (not read; unverified).

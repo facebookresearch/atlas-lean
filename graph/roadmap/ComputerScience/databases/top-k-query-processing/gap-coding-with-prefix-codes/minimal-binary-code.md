@@ -21,5 +21,5 @@ Fix a positive integer $b \ge 1$. Let $k = \lfloor \log_2 b \rfloor \ge 0$ be th
 
 ## Sources
 
-- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021; arXiv:1908.10598v2, 3 August 2020), Section 2.2, p. 6 (minimal binary code for $b > 0$), and Section 2.4, p. 8 (decoding procedure).
-- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, p. 21, and Table III, p. 21 (with the author erratum correcting the $b = 3$ entry for $x = 2$ to `0:10`, <https://people.eng.unimelb.edu.au/ammoffat/abstracts/zm06compsurv.html>).
+- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021) (not read; unverified); read in arXiv:1908.10598v2 (3 August 2020), Section 2.2, p. 6 (minimal binary code for $b > 0$), and Section 2.4, p. 8 (decoding procedure) (<https://arxiv.org/pdf/1908.10598v2>).
+- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, p. 21, and Table III, p. 21 (not read; unverified); author erratum for $x = 2, b = 3$ (<https://people.eng.unimelb.edu.au/ammoffat/abstracts/zm06compsurv.html>) (not read; unverified).

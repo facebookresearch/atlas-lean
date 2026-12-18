@@ -28,6 +28,6 @@ Write $\{0, 1\}^*$ for the set of finite bit lists, with $\varepsilon$ for the e
 
 ## Sources
 
-- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, pp. 19–20, and Table II, p. 20.
-- C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press (2008; online edition of 1 April 2009), Section 5.3.2, Table 5.5, pp. 98–99.
-- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021; arXiv:1908.10598v2, 3 August 2020), Section 2.3, p. 7, and Table 3, p. 7.
+- G. E. Pibiri and R. Venturini, *Techniques for Inverted Index Compression*, ACM Computing Surveys 53(6), Article 125 (2021) (not read; unverified); read in arXiv:1908.10598v2 (3 August 2020), Section 2.3, p. 7, and Table 3, p. 7 (<https://arxiv.org/pdf/1908.10598v2>).
+- J. Zobel and A. Moffat, *Inverted Files for Text Search Engines*, ACM Computing Surveys 38(2), Article 6 (2006), Section 8, pp. 19–20, and Table II, p. 20 (not read; unverified).
+- C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press (2008; online edition of 1 April 2009), Section 5.3.2, Table 5.5, pp. 98–99 (not read; unverified).
