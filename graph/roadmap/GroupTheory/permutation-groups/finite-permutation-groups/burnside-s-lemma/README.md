@@ -11,7 +11,3 @@ Source: Mathlib, [`MulAction.sigmaFixedByEquivOrbitsProdGroup`](https://github.c
 ## Statements
 
 - [The fixed-point incidence bijection](fixed-point-incidence-bijection.md)
-
-## Background
-
-- [The finite counting formula](../../group-actions/burnside-lemma.md)

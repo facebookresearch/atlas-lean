@@ -11,7 +11,3 @@ Source: Mathlib, [`MulAction.IsMultiplyPretransitive`](https://github.com/leanpr
 ## Statements
 
 - [Pretransitivity on ordered tuples of distinct points](transitivity-on-tuples.md)
-
-## Background
-
-- [Double pretransitivity implies preprimitivity](../wreath-products-primitive-actions/double-transitivity-implies-primitivity.md)
