@@ -14,6 +14,9 @@ $$
 
 ## Depends on
 
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
+- [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
+- [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Reading a named tuple in column order](named-tuple-column-order.md)
 
 ## Sources

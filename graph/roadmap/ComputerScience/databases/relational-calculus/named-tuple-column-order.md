@@ -15,9 +15,12 @@ for $i \in [n]$ and $a \in U$. This includes the empty schema.
 
 ## Depends on
 
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
+- [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
+- [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Tuple over a schema](../relational-algebra/is-over.md)
 
 ## Sources
 
 - Mathlib, [Equiv.arrowCongr](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/Defs.lean#L453-L457), with $p$ on attributes and the identity on $D$.
-- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf) (Addison-Wesley, 1995; authors' web draft, §3.2, pp. 31–32), for the two tuple conventions.
+- D. L. Poole and A. K. Mackworth, [*Artificial Intelligence: Foundations of Computational Agents*](https://artint.info/2e/html2e/ArtInt2e.A1.S3.html), 2nd ed. (Cambridge University Press, 2017; authors' online edition), §A.3, definition of a tuple before Example A.2, for indexing by variables rather than by integers.
