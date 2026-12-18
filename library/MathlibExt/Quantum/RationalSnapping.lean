@@ -390,6 +390,172 @@ theorem lipschitzWith_invStereo (n : ℕ) :
 def toEuclid {n : ℕ} (w : Fin n → ℚ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun j => (w j : ℝ))
 
+/-- The squared chord between the inverse stereographic image `X` of `T`, with `R` the
+squared norm of `T`, and a point `z` of the unit sphere, whose stereographic image from the
+same pole is `P` with squared norm `Rz`, is `4 ∑ (T i - P i)² / ((1 + R) (1 + Rz))`. -/
+private theorem norm_sub_sq_eq_of_stereo {n : ℕ} {k : Fin n} {z : EuclideanSpace ℝ (Fin n)}
+    (hsum1 : ∑ i, (z i) ^ 2 = 1) (s : ℝ) (hs : s ^ 2 = 1)
+    (T : Fin n → ℝ) (hTk : T k = 0) (R : ℝ) (hR : R = ∑ i, T i ^ 2) (h1Rne : (1 : ℝ) + R ≠ 0)
+    (X : EuclideanSpace ℝ (Fin n))
+    (hX : ∀ j, X j = (if j = k then s * (1 - R) / (1 + R) else 2 * T j / (1 + R)))
+    (hDzpos : (0 : ℝ) < 1 + s * z k)
+    (P : Fin n → ℝ) (hPk : P k = 0) (hPj : ∀ j, j ≠ k → P j = z j / (1 + s * z k))
+    (Rz : ℝ) (hRz : Rz = ∑ i, P i ^ 2) :
+    ‖X - z‖ ^ 2 = 4 * (∑ i, (T i - P i) ^ 2) / ((1 + R) * (1 + Rz)) := by
+  have hnorm2 : ∀ (m : ℕ) (x : EuclideanSpace ℝ (Fin m)),
+      ‖x‖ ^ 2 = ∑ i, (x i) ^ 2 := by
+    intro m x
+    have hnn : (0 : ℝ) ≤ ∑ i, ‖x i‖ ^ 2 :=
+      Finset.sum_nonneg (fun i _ => sq_nonneg _)
+    rw [EuclideanSpace.norm_eq, Real.sq_sqrt hnn]
+    simp only [Real.norm_eq_abs, sq_abs]
+  have hDzne : (1 : ℝ) + s * z k ≠ 0 := ne_of_gt hDzpos
+  have hDz2ne : ((1 : ℝ) + s * z k) ^ 2 ≠ 0 := by
+    rw [pow_two]
+    exact mul_ne_zero hDzne hDzne
+  have hRznn : (0 : ℝ) ≤ Rz := by
+    rw [hRz]
+    exact Finset.sum_nonneg (fun i _ => sq_nonneg _)
+  have h1Rzpos : (0 : ℝ) < 1 + Rz := by linarith [hRznn]
+  have h1Rzne : (1 : ℝ) + Rz ≠ 0 := ne_of_gt h1Rzpos
+  have hABne : (1 + R) * (1 + Rz) ≠ 0 := mul_ne_zero h1Rne h1Rzne
+  have hAB2ne : ((1 + R) * (1 + Rz)) ^ 2 ≠ 0 := by
+    rw [pow_two]
+    exact mul_ne_zero hABne hABne
+  have htsqz : ∀ i : Fin n, P i ^ 2
+      = (z i / (1 + s * z k)) ^ 2
+        - (if i = k then (z i / (1 + s * z k)) ^ 2 else 0) := by
+    intro i
+    by_cases hi : i = k
+    · subst hi
+      simp only [hPk, eq_self_iff_true, ite_true, sub_self]
+      norm_num
+    · simp only [hi, ite_false, hPj i hi, sub_zero]
+  have hsumz : ∑ i, (z i / (1 + s * z k)) ^ 2 = 1 / (1 + s * z k) ^ 2 := by
+    have h1 : ∀ i : Fin n,
+        (z i / (1 + s * z k)) ^ 2 = (z i ^ 2) * (1 / (1 + s * z k) ^ 2) := by
+      intro i
+      field_simp
+    simp_rw [h1, ← Finset.sum_mul, hsum1, one_mul]
+  have hRz_eq : Rz = (1 - z k ^ 2) / (1 + s * z k) ^ 2 := by
+    rw [hRz]
+    simp_rw [htsqz]
+    rw [Finset.sum_sub_distrib, Finset.sum_ite_eq']
+    simp only [Finset.mem_univ, ite_true]
+    rw [hsumz]
+    field_simp
+  have hmulz : (1 + Rz) * (1 + s * z k) ^ 2 = 2 * (1 + s * z k) := by
+    rw [hRz_eq, add_mul, one_mul, div_mul_cancel₀ _ hDz2ne]
+    linear_combination z k ^ 2 * hs
+  rw [pow_two, ← mul_assoc] at hmulz
+  have hDrz : (1 + Rz) * (1 + s * z k) = 2 := mul_right_cancel₀ hDzne hmulz
+  have hzk : z k = s * (1 - Rz) / (1 + Rz) := by
+    have e : (s * (1 - Rz)) * (1 + s * z k) ^ 2
+        = (z k * (1 + Rz)) * (1 + s * z k) ^ 2 := by
+      rw [hRz_eq, mul_assoc, mul_assoc, sub_mul, one_mul, div_mul_cancel₀ _ hDz2ne,
+        add_mul, one_mul, div_mul_cancel₀ _ hDz2ne]
+      linear_combination (2 * z k + s * z k ^ 2 - z k ^ 3) * hs
+    have e2 := mul_right_cancel₀ hDz2ne e
+    field_simp
+    linarith [e2]
+  have hzj : ∀ j, j ≠ k → z j = 2 * P j / (1 + Rz) := by
+    intro j hj
+    have e1 : (2 * (z j / (1 + s * z k))) * (1 + s * z k) = 2 * z j := by
+      rw [mul_assoc, div_mul_cancel₀ _ hDzne]
+    have e2 : (z j * (1 + Rz)) * (1 + s * z k) = 2 * z j := by
+      rw [mul_assoc, hDrz]
+      ring
+    have e : (2 * (z j / (1 + s * z k))) * (1 + s * z k)
+        = (z j * (1 + Rz)) * (1 + s * z k) := by
+      rw [e1, e2]
+    have hcan := mul_right_cancel₀ hDzne e
+    rw [hPj j hj]
+    field_simp
+    linarith [hcan]
+  have hdiffXk : X k - z k
+      = s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz) := by
+    rw [hX k, ite_eq_left rfl, hzk]
+  have hdiffXj : ∀ j, j ≠ k → X j - z j = 2 * T j / (1 + R) - 2 * P j / (1 + Rz) := by
+    intro j hj
+    rw [hX j, ite_eq_right hj, hzj j hj]
+  have hC : ∀ j : Fin n, (X j - z j) ^ 2
+      = (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
+        + (if j = k then (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
+          - (2 * T k / (1 + R) - 2 * P k / (1 + Rz)) ^ 2 else 0) := by
+    intro j
+    by_cases hj : j = k
+    · subst hj
+      simp only [eq_self_iff_true, ite_true]
+      rw [hdiffXk]
+      abel
+    · simp only [hj, ite_false]
+      rw [hdiffXj j hj, add_zero]
+  have hTk0 : (2 * T k / (1 + R) - 2 * P k / (1 + Rz)) ^ 2 = 0 := by
+    rw [hTk, hPk]
+    norm_num
+  have hchord : ‖X - z‖ ^ 2
+      = 4 * (∑ i, (T i - P i) ^ 2) / ((1 + R) * (1 + Rz)) := by
+    have hsplit2 : ‖X - z‖ ^ 2
+        = (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
+          + ∑ j : Fin n, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2 := by
+      rw [hnorm2]
+      have hsub : ∀ i : Fin n, ((X - z) i) = (X i - z i) := fun i => by simp
+      simp_rw [hsub, hC]
+      rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
+      simp only [Finset.mem_univ, ite_true]
+      rw [hTk0, sub_zero, add_comm]
+    have hA : (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
+        = 4 * (Rz - R) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2 := by
+      have hs2 : (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz))
+          = s * ((1 - R) / (1 + R) - (1 - Rz) / (1 + Rz)) := by ring
+      rw [hs2, mul_pow, hs, one_mul]
+      field_simp
+      ring
+    have hB : ∀ j : Fin n, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
+        = 4 * ((1 + Rz) * T j - (1 + R) * P j) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2 := by
+      intro j
+      field_simp
+      ring
+    have hCsum : ∑ j : Fin n, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
+        = (∑ j : Fin n, ((1 + Rz) * T j - (1 + R) * P j) ^ 2)
+          * (4 / ((1 + R) * (1 + Rz)) ^ 2) := by
+      have hfac : ∀ j : Fin n,
+          4 * ((1 + Rz) * T j - (1 + R) * P j) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2
+          = (((1 + Rz) * T j - (1 + R) * P j) ^ 2) * (4 / ((1 + R) * (1 + Rz)) ^ 2) := by
+        intro j
+        rw [← mul_div_assoc, mul_comm _ 4]
+      simp_rw [hB, hfac, ← Finset.sum_mul]
+    have hexp : ∀ j : Fin n, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
+        = (T j ^ 2) * ((1 + Rz) ^ 2) - (T j * P j) * (2 * ((1 + R) * (1 + Rz)))
+          + (P j ^ 2) * ((1 + R) ^ 2) := by
+      intro j
+      ring
+    have hexpS : ∀ j : Fin n, (T j - P j) ^ 2
+        = (T j ^ 2) - (T j * P j) * 2 + (P j ^ 2) := by
+      intro j
+      ring
+    have hsumY : ∑ j : Fin n, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
+        = R * ((1 + Rz) ^ 2) - (∑ i, T i * P i) * (2 * ((1 + R) * (1 + Rz)))
+          + Rz * ((1 + R) ^ 2) := by
+      simp_rw [hexp]
+      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.sum_mul,
+        ← Finset.sum_mul, ← hR, ← hRz]
+    have hsumS : ∑ j : Fin n, (T j - P j) ^ 2
+        = R - (∑ i, T i * P i) * 2 + Rz := by
+      simp_rw [hexpS]
+      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← hR, ← hRz]
+    have hcore : (Rz - R) ^ 2 + ∑ j : Fin n, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
+        = (∑ j : Fin n, (T j - P j) ^ 2) * ((1 + R) * (1 + Rz)) := by
+      rw [hsumY, hsumS]
+      ring
+    have hnum : 4 * (Rz - R) ^ 2
+          + (∑ j : Fin n, ((1 + Rz) * T j - (1 + R) * P j) ^ 2) * 4
+        = 4 * ((∑ j : Fin n, (T j - P j) ^ 2) * ((1 + R) * (1 + Rz))) := by
+      linear_combination 4 * hcore
+    rw [hsplit2, hA, hCsum, ← mul_div_assoc, ← add_div, hnum]
+    field_simp
+  exact hchord
+
 /-- Real-analytic core of `S^1` snapping: the chordal estimate for a general pole.
 All inputs are real; the caller supplies the rational approximations and casts. -/
 private theorem dist_circle_aux {k : Fin 2} {z : EuclideanSpace ℝ (Fin 2)} (hz : ‖z‖ = 1)
@@ -488,9 +654,6 @@ private theorem dist_circle_aux {k : Fin 2} {z : EuclideanSpace ℝ (Fin 2)} (hz
     linarith [h1, hsgn, hWk45, hSx_neg, hδ]
   have hDzpos : (0 : ℝ) < 1 + s * z k := by linarith [hDz12]
   have hDzne : (1 : ℝ) + s * z k ≠ 0 := ne_of_gt hDzpos
-  have hDz2ne : ((1 : ℝ) + s * z k) ^ 2 ≠ 0 := by
-    rw [pow_two]
-    exact mul_ne_zero hDzne hDzne
   set P : Fin 2 → ℝ := fun j => if j = k then 0 else z j / (1 + s * z k) with hP
   set Rz : ℝ := ∑ i, P i ^ 2 with hRz
   have hPk : P k = 0 := by simp only [hP, eq_self_iff_true, ite_true]
@@ -500,144 +663,7 @@ private theorem dist_circle_aux {k : Fin 2} {z : EuclideanSpace ℝ (Fin 2)} (hz
   have hRznn : (0 : ℝ) ≤ Rz := by
     rw [hRz]
     exact Finset.sum_nonneg (fun i _ => sq_nonneg _)
-  have h1Rzpos : (0 : ℝ) < 1 + Rz := by linarith [hRznn]
-  have h1Rzne : (1 : ℝ) + Rz ≠ 0 := ne_of_gt h1Rzpos
-  have hABne : (1 + R) * (1 + Rz) ≠ 0 := mul_ne_zero h1Rne h1Rzne
-  have hAB2ne : ((1 + R) * (1 + Rz)) ^ 2 ≠ 0 := by
-    rw [pow_two]
-    exact mul_ne_zero hABne hABne
-  have htsqz : ∀ i : Fin 2, P i ^ 2
-      = (z i / (1 + s * z k)) ^ 2
-        - (if i = k then (z i / (1 + s * z k)) ^ 2 else 0) := by
-    intro i
-    by_cases hi : i = k
-    · subst hi
-      simp only [hPk, eq_self_iff_true, ite_true, sub_self]
-      norm_num
-    · simp only [hi, ite_false, hPj i hi, sub_zero]
-  have hsumz : ∑ i, (z i / (1 + s * z k)) ^ 2 = 1 / (1 + s * z k) ^ 2 := by
-    have h1 : ∀ i : Fin 2,
-        (z i / (1 + s * z k)) ^ 2 = (z i ^ 2) * (1 / (1 + s * z k) ^ 2) := by
-      intro i
-      field_simp
-    simp_rw [h1, ← Finset.sum_mul, hsum1, one_mul]
-  have hRz_eq : Rz = (1 - z k ^ 2) / (1 + s * z k) ^ 2 := by
-    rw [hRz]
-    simp_rw [htsqz]
-    rw [Finset.sum_sub_distrib, Finset.sum_ite_eq']
-    simp only [Finset.mem_univ, ite_true]
-    rw [hsumz]
-    field_simp
-  have hmulz : (1 + Rz) * (1 + s * z k) ^ 2 = 2 * (1 + s * z k) := by
-    rw [hRz_eq, add_mul, one_mul, div_mul_cancel₀ _ hDz2ne]
-    linear_combination z k ^ 2 * hs
-  rw [pow_two, ← mul_assoc] at hmulz
-  have hDrz : (1 + Rz) * (1 + s * z k) = 2 := mul_right_cancel₀ hDzne hmulz
-  have hzk : z k = s * (1 - Rz) / (1 + Rz) := by
-    have e : (s * (1 - Rz)) * (1 + s * z k) ^ 2
-        = (z k * (1 + Rz)) * (1 + s * z k) ^ 2 := by
-      rw [hRz_eq, mul_assoc, mul_assoc, sub_mul, one_mul, div_mul_cancel₀ _ hDz2ne,
-        add_mul, one_mul, div_mul_cancel₀ _ hDz2ne]
-      linear_combination (2 * z k + s * z k ^ 2 - z k ^ 3) * hs
-    have e2 := mul_right_cancel₀ hDz2ne e
-    field_simp
-    linarith [e2]
-  have hzj : ∀ j, j ≠ k → z j = 2 * P j / (1 + Rz) := by
-    intro j hj
-    have e1 : (2 * (z j / (1 + s * z k))) * (1 + s * z k) = 2 * z j := by
-      rw [mul_assoc, div_mul_cancel₀ _ hDzne]
-    have e2 : (z j * (1 + Rz)) * (1 + s * z k) = 2 * z j := by
-      rw [mul_assoc, hDrz]
-      ring
-    have e : (2 * (z j / (1 + s * z k))) * (1 + s * z k)
-        = (z j * (1 + Rz)) * (1 + s * z k) := by
-      rw [e1, e2]
-    have hcan := mul_right_cancel₀ hDzne e
-    rw [hPj j hj]
-    field_simp
-    linarith [hcan]
-  have hdiffXk : X k - z k
-      = s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz) := by
-    rw [hX k, ite_eq_left rfl, hzk]
-  have hdiffXj : ∀ j, j ≠ k → X j - z j = 2 * T j / (1 + R) - 2 * P j / (1 + Rz) := by
-    intro j hj
-    rw [hX j, ite_eq_right hj, hzj j hj]
-  have hC : ∀ j : Fin 2, (X j - z j) ^ 2
-      = (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
-        + (if j = k then (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
-          - (2 * T k / (1 + R) - 2 * P k / (1 + Rz)) ^ 2 else 0) := by
-    intro j
-    by_cases hj : j = k
-    · subst hj
-      simp only [eq_self_iff_true, ite_true]
-      rw [hdiffXk]
-      abel
-    · simp only [hj, ite_false]
-      rw [hdiffXj j hj, add_zero]
-  have hTk0 : (2 * T k / (1 + R) - 2 * P k / (1 + Rz)) ^ 2 = 0 := by
-    rw [hTk, hPk]
-    norm_num
-  have hchord : ‖X - z‖ ^ 2
-      = 4 * (∑ i, (T i - P i) ^ 2) / ((1 + R) * (1 + Rz)) := by
-    have hsplit2 : ‖X - z‖ ^ 2
-        = (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
-          + ∑ j : Fin 2, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2 := by
-      rw [hnorm2]
-      have hsub : ∀ i : Fin 2, ((X - z) i) = (X i - z i) := fun i => by simp
-      simp_rw [hsub, hC]
-      rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
-      simp only [Finset.mem_univ, ite_true]
-      rw [hTk0, sub_zero, add_comm]
-    have hA : (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
-        = 4 * (Rz - R) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2 := by
-      have hs2 : (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz))
-          = s * ((1 - R) / (1 + R) - (1 - Rz) / (1 + Rz)) := by ring
-      rw [hs2, mul_pow, hs, one_mul]
-      field_simp
-      ring
-    have hB : ∀ j : Fin 2, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
-        = 4 * ((1 + Rz) * T j - (1 + R) * P j) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2 := by
-      intro j
-      field_simp
-      ring
-    have hCsum : ∑ j : Fin 2, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
-        = (∑ j : Fin 2, ((1 + Rz) * T j - (1 + R) * P j) ^ 2)
-          * (4 / ((1 + R) * (1 + Rz)) ^ 2) := by
-      have hfac : ∀ j : Fin 2,
-          4 * ((1 + Rz) * T j - (1 + R) * P j) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2
-          = (((1 + Rz) * T j - (1 + R) * P j) ^ 2) * (4 / ((1 + R) * (1 + Rz)) ^ 2) := by
-        intro j
-        rw [← mul_div_assoc, mul_comm _ 4]
-      simp_rw [hB, hfac, ← Finset.sum_mul]
-    have hexp : ∀ j : Fin 2, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
-        = (T j ^ 2) * ((1 + Rz) ^ 2) - (T j * P j) * (2 * ((1 + R) * (1 + Rz)))
-          + (P j ^ 2) * ((1 + R) ^ 2) := by
-      intro j
-      ring
-    have hexpS : ∀ j : Fin 2, (T j - P j) ^ 2
-        = (T j ^ 2) - (T j * P j) * 2 + (P j ^ 2) := by
-      intro j
-      ring
-    have hsumY : ∑ j : Fin 2, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
-        = R * ((1 + Rz) ^ 2) - (∑ i, T i * P i) * (2 * ((1 + R) * (1 + Rz)))
-          + Rz * ((1 + R) ^ 2) := by
-      simp_rw [hexp]
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.sum_mul,
-        ← Finset.sum_mul, ← hR, ← hRz]
-    have hsumS : ∑ j : Fin 2, (T j - P j) ^ 2
-        = R - (∑ i, T i * P i) * 2 + Rz := by
-      simp_rw [hexpS]
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← hR, ← hRz]
-    have hcore : (Rz - R) ^ 2 + ∑ j : Fin 2, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
-        = (∑ j : Fin 2, (T j - P j) ^ 2) * ((1 + R) * (1 + Rz)) := by
-      rw [hsumY, hsumS]
-      ring
-    have hnum : 4 * (Rz - R) ^ 2
-          + (∑ j : Fin 2, ((1 + Rz) * T j - (1 + R) * P j) ^ 2) * 4
-        = 4 * ((∑ j : Fin 2, (T j - P j) ^ 2) * ((1 + R) * (1 + Rz))) := by
-      linear_combination 4 * hcore
-    rw [hsplit2, hA, hCsum, ← mul_div_assoc, ← add_div, hnum]
-    field_simp
+  have hchord := norm_sub_sq_eq_of_stereo hsum1 s hs T hTk R hR h1Rne X hX hDzpos P hPk hPj Rz hRz
   have hDDne : D * (1 + s * z k) ≠ 0 := mul_ne_zero hDne hDzne
   have heq : ∀ j, j ≠ k → T j - P j
       = ((W j - z j) * (1 + s * z k) + z j * ((1 + s * z k) - D)) / (D * (1 + s * z k)) := by
@@ -936,9 +962,6 @@ private theorem dist_three_sphere_aux {k : Fin 4} {z : EuclideanSpace ℝ (Fin 4
     linarith [h1, hsgn, hWk38, hSx_neg, hδ]
   have hDzpos : (0 : ℝ) < 1 + s * z k := by linarith [hDz125]
   have hDzne : (1 : ℝ) + s * z k ≠ 0 := ne_of_gt hDzpos
-  have hDz2ne : ((1 : ℝ) + s * z k) ^ 2 ≠ 0 := by
-    rw [pow_two]
-    exact mul_ne_zero hDzne hDzne
   set P : Fin 4 → ℝ := fun j => if j = k then 0 else z j / (1 + s * z k) with hP
   set Rz : ℝ := ∑ i, P i ^ 2 with hRz
   have hPk : P k = 0 := by simp only [hP, eq_self_iff_true, ite_true]
@@ -948,144 +971,7 @@ private theorem dist_three_sphere_aux {k : Fin 4} {z : EuclideanSpace ℝ (Fin 4
   have hRznn : (0 : ℝ) ≤ Rz := by
     rw [hRz]
     exact Finset.sum_nonneg (fun i _ => sq_nonneg _)
-  have h1Rzpos : (0 : ℝ) < 1 + Rz := by linarith [hRznn]
-  have h1Rzne : (1 : ℝ) + Rz ≠ 0 := ne_of_gt h1Rzpos
-  have hABne : (1 + R) * (1 + Rz) ≠ 0 := mul_ne_zero h1Rne h1Rzne
-  have hAB2ne : ((1 + R) * (1 + Rz)) ^ 2 ≠ 0 := by
-    rw [pow_two]
-    exact mul_ne_zero hABne hABne
-  have htsqz : ∀ i : Fin 4, P i ^ 2
-      = (z i / (1 + s * z k)) ^ 2
-        - (if i = k then (z i / (1 + s * z k)) ^ 2 else 0) := by
-    intro i
-    by_cases hi : i = k
-    · subst hi
-      simp only [hPk, eq_self_iff_true, ite_true, sub_self]
-      norm_num
-    · simp only [hi, ite_false, hPj i hi, sub_zero]
-  have hsumz : ∑ i, (z i / (1 + s * z k)) ^ 2 = 1 / (1 + s * z k) ^ 2 := by
-    have h1 : ∀ i : Fin 4,
-        (z i / (1 + s * z k)) ^ 2 = (z i ^ 2) * (1 / (1 + s * z k) ^ 2) := by
-      intro i
-      field_simp
-    simp_rw [h1, ← Finset.sum_mul, hsum1, one_mul]
-  have hRz_eq : Rz = (1 - z k ^ 2) / (1 + s * z k) ^ 2 := by
-    rw [hRz]
-    simp_rw [htsqz]
-    rw [Finset.sum_sub_distrib, Finset.sum_ite_eq']
-    simp only [Finset.mem_univ, ite_true]
-    rw [hsumz]
-    field_simp
-  have hmulz : (1 + Rz) * (1 + s * z k) ^ 2 = 2 * (1 + s * z k) := by
-    rw [hRz_eq, add_mul, one_mul, div_mul_cancel₀ _ hDz2ne]
-    linear_combination z k ^ 2 * hs
-  rw [pow_two, ← mul_assoc] at hmulz
-  have hDrz : (1 + Rz) * (1 + s * z k) = 2 := mul_right_cancel₀ hDzne hmulz
-  have hzk : z k = s * (1 - Rz) / (1 + Rz) := by
-    have e : (s * (1 - Rz)) * (1 + s * z k) ^ 2
-        = (z k * (1 + Rz)) * (1 + s * z k) ^ 2 := by
-      rw [hRz_eq, mul_assoc, mul_assoc, sub_mul, one_mul, div_mul_cancel₀ _ hDz2ne,
-        add_mul, one_mul, div_mul_cancel₀ _ hDz2ne]
-      linear_combination (2 * z k + s * z k ^ 2 - z k ^ 3) * hs
-    have e2 := mul_right_cancel₀ hDz2ne e
-    field_simp
-    linarith [e2]
-  have hzj : ∀ j, j ≠ k → z j = 2 * P j / (1 + Rz) := by
-    intro j hj
-    have e1 : (2 * (z j / (1 + s * z k))) * (1 + s * z k) = 2 * z j := by
-      rw [mul_assoc, div_mul_cancel₀ _ hDzne]
-    have e2 : (z j * (1 + Rz)) * (1 + s * z k) = 2 * z j := by
-      rw [mul_assoc, hDrz]
-      ring
-    have e : (2 * (z j / (1 + s * z k))) * (1 + s * z k)
-        = (z j * (1 + Rz)) * (1 + s * z k) := by
-      rw [e1, e2]
-    have hcan := mul_right_cancel₀ hDzne e
-    rw [hPj j hj]
-    field_simp
-    linarith [hcan]
-  have hdiffXk : X k - z k
-      = s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz) := by
-    rw [hX k, ite_eq_left rfl, hzk]
-  have hdiffXj : ∀ j, j ≠ k → X j - z j = 2 * T j / (1 + R) - 2 * P j / (1 + Rz) := by
-    intro j hj
-    rw [hX j, ite_eq_right hj, hzj j hj]
-  have hC : ∀ j : Fin 4, (X j - z j) ^ 2
-      = (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
-        + (if j = k then (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
-          - (2 * T k / (1 + R) - 2 * P k / (1 + Rz)) ^ 2 else 0) := by
-    intro j
-    by_cases hj : j = k
-    · subst hj
-      simp only [eq_self_iff_true, ite_true]
-      rw [hdiffXk]
-      abel
-    · simp only [hj, ite_false]
-      rw [hdiffXj j hj, add_zero]
-  have hTk0 : (2 * T k / (1 + R) - 2 * P k / (1 + Rz)) ^ 2 = 0 := by
-    rw [hTk, hPk]
-    norm_num
-  have hchord : ‖X - z‖ ^ 2
-      = 4 * (∑ i, (T i - P i) ^ 2) / ((1 + R) * (1 + Rz)) := by
-    have hsplit2 : ‖X - z‖ ^ 2
-        = (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
-          + ∑ j : Fin 4, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2 := by
-      rw [hnorm2]
-      have hsub : ∀ i : Fin 4, ((X - z) i) = (X i - z i) := fun i => by simp
-      simp_rw [hsub, hC]
-      rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
-      simp only [Finset.mem_univ, ite_true]
-      rw [hTk0, sub_zero, add_comm]
-    have hA : (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz)) ^ 2
-        = 4 * (Rz - R) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2 := by
-      have hs2 : (s * (1 - R) / (1 + R) - s * (1 - Rz) / (1 + Rz))
-          = s * ((1 - R) / (1 + R) - (1 - Rz) / (1 + Rz)) := by ring
-      rw [hs2, mul_pow, hs, one_mul]
-      field_simp
-      ring
-    have hB : ∀ j : Fin 4, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
-        = 4 * ((1 + Rz) * T j - (1 + R) * P j) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2 := by
-      intro j
-      field_simp
-      ring
-    have hCsum : ∑ j : Fin 4, (2 * T j / (1 + R) - 2 * P j / (1 + Rz)) ^ 2
-        = (∑ j : Fin 4, ((1 + Rz) * T j - (1 + R) * P j) ^ 2)
-          * (4 / ((1 + R) * (1 + Rz)) ^ 2) := by
-      have hfac : ∀ j : Fin 4,
-          4 * ((1 + Rz) * T j - (1 + R) * P j) ^ 2 / ((1 + R) * (1 + Rz)) ^ 2
-          = (((1 + Rz) * T j - (1 + R) * P j) ^ 2) * (4 / ((1 + R) * (1 + Rz)) ^ 2) := by
-        intro j
-        rw [← mul_div_assoc, mul_comm _ 4]
-      simp_rw [hB, hfac, ← Finset.sum_mul]
-    have hexp : ∀ j : Fin 4, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
-        = (T j ^ 2) * ((1 + Rz) ^ 2) - (T j * P j) * (2 * ((1 + R) * (1 + Rz)))
-          + (P j ^ 2) * ((1 + R) ^ 2) := by
-      intro j
-      ring
-    have hexpS : ∀ j : Fin 4, (T j - P j) ^ 2
-        = (T j ^ 2) - (T j * P j) * 2 + (P j ^ 2) := by
-      intro j
-      ring
-    have hsumY : ∑ j : Fin 4, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
-        = R * ((1 + Rz) ^ 2) - (∑ i, T i * P i) * (2 * ((1 + R) * (1 + Rz)))
-          + Rz * ((1 + R) ^ 2) := by
-      simp_rw [hexp]
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.sum_mul,
-        ← Finset.sum_mul, ← hR, ← hRz]
-    have hsumS : ∑ j : Fin 4, (T j - P j) ^ 2
-        = R - (∑ i, T i * P i) * 2 + Rz := by
-      simp_rw [hexpS]
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← hR, ← hRz]
-    have hcore : (Rz - R) ^ 2 + ∑ j : Fin 4, ((1 + Rz) * T j - (1 + R) * P j) ^ 2
-        = (∑ j : Fin 4, (T j - P j) ^ 2) * ((1 + R) * (1 + Rz)) := by
-      rw [hsumY, hsumS]
-      ring
-    have hnum : 4 * (Rz - R) ^ 2
-          + (∑ j : Fin 4, ((1 + Rz) * T j - (1 + R) * P j) ^ 2) * 4
-        = 4 * ((∑ j : Fin 4, (T j - P j) ^ 2) * ((1 + R) * (1 + Rz))) := by
-      linear_combination 4 * hcore
-    rw [hsplit2, hA, hCsum, ← mul_div_assoc, ← add_div, hnum]
-    field_simp
+  have hchord := norm_sub_sq_eq_of_stereo hsum1 s hs T hTk R hR h1Rne X hX hDzpos P hPk hPj Rz hRz
   have hDDne : D * (1 + s * z k) ≠ 0 := mul_ne_zero hDne hDzne
   have heq : ∀ j, j ≠ k → T j - P j
       = ((W j - z j) * (1 + s * z k) + z j * ((1 + s * z k) - D)) / (D * (1 + s * z k)) := by

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.OptionalStoppingUniformIntegrable
-import Mathlib.Probability.Martingale.Centering
+public import Mathlib.Probability.Martingale.Centering
 
 /-!
 # Optional stopping for uniformly integrable submartingales
@@ -245,7 +245,7 @@ private theorem predictablePartSup_spec (hsub : Submartingale f ℱ μ) {C : ℝ
 
 /-- The predictable part of a uniformly integrable submartingale is
 uniformly integrable. -/
-private theorem uniformIntegrable_predictablePart (hsub : Submartingale f ℱ μ)
+theorem Submartingale.uniformIntegrable_predictablePart (hsub : Submartingale f ℱ μ)
     (hui : UniformIntegrable f 1 μ) : UniformIntegrable (predictablePart f ℱ μ) 1 μ := by
   obtain ⟨C, hC⟩ := exists_eLpNorm_le_of_uniformIntegrable hui
   obtain ⟨hMemLp, hle, -⟩ := predictablePartSup_spec hsub hC
@@ -283,7 +283,7 @@ uniformly integrable, as the difference of two uniformly integrable
 families. -/
 private theorem uniformIntegrable_martingalePart (hsub : Submartingale f ℱ μ)
     (hui : UniformIntegrable f 1 μ) : UniformIntegrable (martingalePart f ℱ μ) 1 μ := by
-  have hA_UI := uniformIntegrable_predictablePart hsub hui
+  have hA_UI := hsub.uniformIntegrable_predictablePart hui
   obtain ⟨Cf, hCf⟩ := exists_eLpNorm_le_of_uniformIntegrable hui
   obtain ⟨CA, hCA⟩ := exists_eLpNorm_le_of_uniformIntegrable hA_UI
   have hsub_UI : UniformIntegrable (f - predictablePart f ℱ μ) 1 μ := by

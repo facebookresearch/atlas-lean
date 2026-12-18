@@ -29,7 +29,7 @@ as tempered distributions. Explicitly, for every smooth complex test whose deriv
 ## Proof depends on
 
 - [Angular Fourier transform of a positive-definite matrix Gaussian](angular-fourier-transform-of-a-matrix-gaussian.md): take $A=\varepsilon^{-1}I$ and multiply by the normalizing constant.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): Spatial change of variables for a direct verification of the asserted limit, rather than a calculation given on p. 304.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): Spatial change of variables for a direct verification of the asserted limit, rather than a calculation given on p. 304.
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): For a direct proof, the rescaled spatial integrand is dominated by the standard Gaussian density times the supremum norm of the test; the frequency integrand is dominated by $(2\pi)^{-n/2}$ times the absolute value of the test.
