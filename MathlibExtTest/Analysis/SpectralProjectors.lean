@@ -172,4 +172,54 @@ example :
     have hk : 2 ≤ 1 := hd.2 ⟨by decide, by simpa only [pow_one] using hzero⟩
     exact (by decide : ¬ 2 ≤ 1) hk
 
+-- On the size-two Jordan block, both same-eigenvalue products recover the nonzero shift.
+-- The distinct-eigenvalue products still vanish.
+open scoped Classical in
+example :
+    ∃ P : A.charpoly.roots.toFinset → Matrix (Fin 3) (Fin 3) ℂ,
+      let D := fun i ↦ (A - (i : ℂ) • 1) * P i
+      A = (∑ i, ((i : ℂ) • P i + D i)) ∧
+      P i₃ = Matrix.diagonal ![0, 1, 1] ∧
+      D i₃ = !![0, 0, 0; 0, 0, 2; 0, 0, 0] ∧
+      P i₃ * D i₃ = D i₃ ∧ D i₃ * P i₃ = D i₃ ∧
+      P i₂ * D i₃ = 0 ∧ D i₃ * P i₂ = 0 ∧
+      A ^ 0 * P i₃ = ((3 : ℂ) • 1 + D i₃) ^ 0 * P i₃ ∧
+      A ^ 2 * P i₃ = ((3 : ℂ) • 1 + D i₃) ^ 2 * P i₃ := by
+  classical
+  obtain ⟨h, _, hsum, hcross, _, hpow⟩ :=
+    MathlibExt.Analysis.SpectralProjectors.spectral_decomposition A
+  let P : A.charpoly.roots.toFinset → Matrix (Fin 3) (Fin 3) ℂ := fun i ↦
+    Matrix.toLinAlgEquiv'.symm
+      (MathlibExt.LinearAlgebra.SpectralProjectors.projector
+        (Matrix.toLinAlgEquiv' A) (fun j : A.charpoly.roots.toFinset ↦ (j : ℂ)) h i)
+  let D : A.charpoly.roots.toFinset → Matrix (Fin 3) (Fin 3) ℂ := fun i ↦
+    (A - (i : ℂ) • 1) * P i
+  obtain ⟨_, _, _, _, _, _, hJ, _, _⟩ :=
+    MathlibExt.Analysis.SpectralProjectors.spectral_projectors A
+  have hs : ∀ j, 0 < s j := by intro j; fin_cases j <;> decide
+  have hj₃ := hJ 2 s ρ X e hs X_unit jordan_form i₃
+  change _ ∧ P i₃ = _ at hj₃
+  have hp₃ : P i₃ = Matrix.diagonal ![0, 1, 1] := by
+    rw [hj₃.2, X_inv, X]
+    ext a b
+    rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
+    fin_cases a <;> fin_cases b <;> norm_num [Matrix.diagonal, e, ρ, i₃]
+  have hd₃ : D i₃ = !![0, 0, 0; 0, 0, 2; 0, 0, 0] := by
+    change (A - (3 : ℂ) • 1) * P i₃ = _
+    rw [hp₃]
+    ext a b
+    rw [Matrix.mul_diagonal]
+    fin_cases a <;> fin_cases b <;>
+      norm_num [A, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  have hne : i₂ ≠ i₃ := by
+    intro he
+    have hv := congrArg Subtype.val he
+    change (2 : ℂ) = 3 at hv
+    norm_num at hv
+  have hsame := hcross i₃ i₃
+  have hmix := hcross i₂ i₃
+  simp only [if_pos rfl] at hsame
+  rw [if_neg hne] at hmix
+  exact ⟨P, hsum, hp₃, hd₃, hsame.1, hsame.2, hmix.1, hmix.2, (hpow i₃ 0).2, (hpow i₃ 2).2⟩
+
 end MathlibExtTest.Analysis.SpectralProjectors
