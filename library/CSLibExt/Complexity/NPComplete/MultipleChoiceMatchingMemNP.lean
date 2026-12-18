@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
@@ -29,32 +30,35 @@ A certificate for an instance `(n, E, K)` has two parts.
 
 * A certificate of the GRAPH COLORING check `GraphColoring.Verification.gcCheck` on the instance
   `(n, E', n)`, where `E'` lists the endpoint pairs `(u, v)` of the triples `(u, v, c)` of `E`, in
-  order. That instance is well formed exactly when the edge list of `(n, E, K)` satisfies the
-  conditions of `WellFormed` other than `0 < K`, and every graph on `n` vertices is `n`-colorable,
-  so a certificate exists exactly when those conditions hold. A finite-state transducer
-  (`reduce`) writes the encoding of `(n, E', n)` from that of `(n, E, K)`.
+  order. `(n, E', n)` is a well-formed GRAPH COLORING instance exactly when `(n, E, K)` meets the
+  conditions of `WellFormed` other than `0 < K`, and every graph on `n` vertices is
+  `n`-colorable, so some certificate passes exactly when those conditions hold. The map `reduce`,
+  assembled from finite-state scans, sends every bit string that decodes to `(n, E, K)` to one
+  that decodes to `(n, E', n)`.
 * The matching, as a list of triples `(c, u, v)`, and a list of owner pairs `(w, c)`. The check
   `check` asks that `0 < K`, that there are exactly `K` triples, that `(u, v, c)` belongs to `E`
-  for each triple `(c, u, v)`, that the classes `c` of the triples are pairwise distinct (the
-  normalized class payloads are compared by the frame-multiplicity machine
-  `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck`), that `(u, c)` and `(v, c)` are
-  owner pairs for each triple `(c, u, v)`, and that any two owner pairs with the same vertex have
-  the same class.
+  for each triple `(c, u, v)`, that the classes `c` of the triples are pairwise distinct, that
+  `(u, c)` and `(v, c)` are owner pairs for each triple `(c, u, v)`, and that any two owner pairs
+  with the same vertex have the same class. On bit strings (`checkRaw`), the frame-multiplicity
+  machine `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` tests the distinctness of
+  the class payloads, normalized as binary numbers.
 
-On a well-formed instance, two triples that share a vertex `w` have their classes paired with `w`,
-so their classes are equal and they are the same entry of the list: the triples are the edges of
-a matching with exactly `K` edges and at most one edge of each class.
+For a certificate that passes the check on a well-formed instance, two triples that share a vertex
+`w` have both classes paired with `w`, so the classes are equal and the triples are the same entry
+of the list. Hence the triples are the edges of a matching with exactly `K` edges and at most one
+edge of each class.
 
 * `check_sound`, `check_complete`: on a well-formed instance, a passing certificate gives a
   feasible instance, and a feasible instance passes the certificate built from a matching, whose
-  encoding has at most `32 (|x| + 1)²` bits on an encoding `x` (`length_certificate_le`).
-* `verify`: the verifier on bit strings, with `checkRaw` read on the raw input with the
+  encoding has at most `32 (|x| + 1)²` bits on an encoding `x` of the instance
+  (`length_certificate_le`).
+* `verify`: the verifier on bit strings; `checkRaw` reads the check on the raw input with the
   polynomial-time loops over frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`
-  (`polyVerify`); `checkRaw_eq` relates it to `check`.
+  (`polyVerify`), and `checkRaw_eq` relates it to `check`.
 * `multipleChoiceMatching_mem_NP`: MULTIPLE CHOICE MATCHING belongs to NP.
 
-The GRAPH COLORING glue (`reduce` and the lemmas that read its output) is private here; sibling
-membership proofs carry the same glue.
+The GRAPH COLORING glue (`reduce`, `decode_reduce`, `gc_sound`, `gc_complete`) is private; other
+membership proofs that check well-formedness through `gcCheck` carry glue of the same kind.
 -/
 
 @[expose] public section
@@ -65,25 +69,10 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open GraphColoring.Verification.Top (decode_nat)
 
 /-! ### Decoding helpers -/
-
-private theorem decodeNat_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-/-- A pair decodes from a framed first component and the bits after it. -/
-private theorem decode_delimit_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {p r : List Bool} {a : α} {b : β} (hp : bitDecode p = some a) (hr : bitDecode r = some b) :
-    bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
-  change (match undelimit (delimit p ++ r) with
-    | none => none
-    | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-  dsimp only
-  rw [hp, hr]
 
 /-- A list decodes frame by frame. -/
 private theorem frames_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
@@ -157,7 +146,7 @@ private theorem decode_projEdges {Er : List Bool} {E : List (ℕ × ℕ × ℕ)}
     obtain ⟨u, v, c⟩ := e
     obtain ⟨U, r, rfl, hU, hr⟩ := decoded_pair_parts hb
     obtain ⟨V, C, rfl, hV, -⟩ := decoded_pair_parts hr
-    simp [List.mapM_cons, scan_projStep, ih, decode_delimit_pair hU hV]
+    simp [List.mapM_cons, scan_projStep, ih, bitDecode_prod_eq, hU, hV]
 
 private theorem decode_reduce {x : List Bool} {i : MultipleChoiceMatchingInstance}
     (hx : bitDecode x = some i) :
@@ -166,8 +155,7 @@ private theorem decode_reduce {x : List Bool} {i : MultipleChoiceMatchingInstanc
   obtain ⟨n, E, K⟩ := i
   obtain ⟨Np, r, rfl, hN, hr⟩ := decoded_pair_parts hx
   obtain ⟨Ep, Kp, rfl, hE, -⟩ := decoded_pair_parts hr
-  simp only [reduce, firstFrame_delimit, afterFrame_delimit]
-  exact decode_delimit_pair hN (decode_delimit_pair (decode_projEdges hE) hN)
+  simp [reduce, bitDecode_prod_eq, hN, decode_projEdges hE, edgeList]
 
 private theorem wellFormed_iff (i : MultipleChoiceMatchingInstance) :
     WellFormed i ↔ GraphColoring.WellFormed (i.1, edgeList i, i.1) ∧ 0 < i.2.2 :=
@@ -511,21 +499,14 @@ private def consistentRaw (p q : List Bool) : Bool :=
     decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))
 
 -- One transition of the scan that keeps the payload of the first frame of its input.
-private def firstStep : Option Bool → Bool → Option Bool × List Bool
-  | none, _ => (none, [])
-  | some false, b => (if b then some true else none, [])
-  | some true, b => (some false, [b])
+private def firstStep : Option Bool → Bool → Option Bool × List Bool := fun q b => match q with
+  | none => (none, [])
+  | some false => (if b then some true else none, [])
+  | some true => (some false, [b])
 
 private theorem scan_firstStep (p r : List Bool) :
-    scan firstStep (fun _ => []) (some false) (delimit p ++ r) = p := by
-  have tail : ∀ r, scan firstStep (fun _ => []) none r = [] := by
-    intro r
-    induction r with
-    | nil => rfl
-    | cons b r ih => simpa [scan, firstStep] using ih
-  induction p with
-  | nil => simp [delimit, scan, firstStep, tail]
-  | cons b p ih => simp [delimit, scan, firstStep, ih]
+    scan firstStep (fun _ => []) (some false) (delimit p ++ r) = p :=
+  firstFrame_delimit p r
 
 -- The bits that close a frame whose payload is read as a binary natural number and normalized:
 -- one more payload bit `true` after a last payload bit `false`.
@@ -564,8 +545,9 @@ private def checkRaw (x w : List Bool) : Bool :=
     allF ownedEndsRaw (afterFrame w) (firstFrame w) &&
     allF (fun V p => allF consistentRaw p V) (afterFrame w) (afterFrame w)
 
-/-- **The verifier.** The instance decodes, the GRAPH COLORING check passes on `reduce`, the
-matching certificate decodes, and the raw check passes. -/
+/-- **The verifier.** The instance decodes, the GRAPH COLORING check passes on `reduce` with the
+first frame of the certificate, the rest of the certificate decodes as a matching certificate, and
+the raw check passes on it. -/
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := MultipleChoiceMatchingInstance) q.1).isSome &&
     GraphColoring.Verification.gcCheck (reduce q.1) (firstFrame q.2) &&
@@ -584,8 +566,8 @@ private theorem listedRaw_eq (Er mr : List Bool) {E : List (ℕ × ℕ × ℕ)} 
   obtain ⟨a, b, d⟩ := e
   obtain ⟨ha, he₁⟩ := decode_pair_fields he
   obtain ⟨hb, hd⟩ := decode_pair_fields he₁
-  simp only [listedRaw1, decodeNat_of_decode ha, decodeNat_of_decode hb, decodeNat_of_decode hd,
-    decodeNat_of_decode hc, decodeNat_of_decode hu, decodeNat_of_decode hv]
+  rw [decode_nat, Option.some.injEq] at ha hb hd hc hu hv
+  simp only [listedRaw1, ha, hb, hd, hc, hu, hv]
 
 private theorem ownedEndsRaw_eq (Vr mr : List Bool) {V : List (ℕ × ℕ)} {m : ℕ × ℕ × ℕ}
     (hV : bitDecode Vr = some V) (hm : bitDecode mr = some m) :
@@ -599,18 +581,19 @@ private theorem ownedEndsRaw_eq (Vr mr : List Bool) {V : List (ℕ × ℕ)} {m :
     rw [owner, anyF_decode hV]
     intro pr y hp
     obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
-    simp only [pairEqRaw, decodeNat_of_decode hp₁, decodeNat_of_decode hp₂, hk₁, hk₂]
+    rw [decode_nat, Option.some.injEq] at hp₁ hp₂
+    simp only [pairEqRaw, hp₁, hp₂, hk₁, hk₂]
   simp only [ownedEndsRaw, ownedEnds]
-  rw [key _ u (by simp [decodeNat_of_decode hu]) (by simp [decodeNat_of_decode hc]),
-    key _ v (by simp [decodeNat_of_decode hv]) (by simp [decodeNat_of_decode hc])]
+  rw [decode_nat, Option.some.injEq] at hc hu hv
+  rw [key _ u (by simp [hu]) (by simp [hc]), key _ v (by simp [hv]) (by simp [hc])]
 
 private theorem consistent_eq {p q : List Bool} {x y : ℕ × ℕ} (hp : bitDecode p = some x)
     (hq : bitDecode q = some y) :
     consistentRaw p q = (!decide (x.1 = y.1) || decide (x.2 = y.2)) := by
   obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
   obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
-  simp only [consistentRaw, decodeNat_of_decode hp₁, decodeNat_of_decode hp₂,
-    decodeNat_of_decode hq₁, decodeNat_of_decode hq₂]
+  rw [decode_nat, Option.some.injEq] at hp₁ hp₂ hq₁ hq₂
+  simp only [consistentRaw, hp₁, hp₂, hq₁, hq₂]
 
 private theorem classCheck_eq {Mr : List Bool} {M : List (ℕ × ℕ × ℕ)}
     (h : bitDecode Mr = some M) :
@@ -625,8 +608,8 @@ private theorem classCheck_eq {Mr : List Bool} {M : List (ℕ × ℕ × ℕ)}
       obtain ⟨c, uv⟩ := m
       obtain ⟨C, r, rfl, hC, -⟩ := decoded_pair_parts hb
       simp only [List.map_cons]
-      rw [ih, scan_firstStep, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-        decodeNat_of_decode hC]
+      rw [decode_nat, Option.some.injEq] at hC
+      rw [ih, scan_firstStep, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hC]
   rw [classFrames, FrameMap.frameMap_frames,
     show (bs.map fun p => delimit (scan firstStep (fun _ => []) (some false) p)) =
       (bs.map fun p => scan firstStep (fun _ => []) (some false) p).map delimit by simp,
@@ -664,7 +647,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : MultipleChoiceMatchingInstanc
   obtain ⟨hE, hK⟩ := decode_pair_fields hx₁
   obtain ⟨hM, hV⟩ := decode_pair_fields hw
   simp only [checkRaw, check]
-  rw [frameCountEq_decode hM, decodeNat_of_decode hK,
+  rw [decode_nat, Option.some.injEq] at hK
+  rw [frameCountEq_decode hM, hK,
     allF_decode hM (fun m t hm => listedRaw_eq _ m hE hm), classCheck_eq hM,
     allF_decode hM (fun m t hm => ownedEndsRaw_eq _ m hV hm),
     allF_decode hV (fun p y hp => by
@@ -747,9 +731,9 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (L : Li
     simp only [List.length_append, length_delimit, List.length_cons]
     nlinarith
 
-/-- **The certificate is short.** On an encoding `x` of a well-formed instance, a certificate made
-of at most `|E|` triples of listed edges, with both endpoints of each paired with its class, is
-at most `32 (|x| + 1)²` bits long. -/
+/-- **The certificate is short.** On an encoding `x` of a well-formed instance `(n, E, K)`, a
+certificate with at most `|E|` triples `(c, u, v)`, each with `(u, v, c)` in `E`, whose owner pairs
+are `(u, c)` and `(v, c)` for each triple in turn, is at most `32 (|x| + 1)²` bits long. -/
 private theorem length_certificate_le {x : List Bool} {i : MultipleChoiceMatchingInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) {c : Certificate}
     (hlen : c.1.length ≤ i.2.1.length) (hmem : ∀ m ∈ c.1, (m.2.1, m.2.2, m.1) ∈ i.2.1)
@@ -762,14 +746,16 @@ private theorem length_certificate_le {x : List Bool} {i : MultipleChoiceMatchin
   obtain ⟨Np, r, rfl, hN, hr⟩ := decoded_pair_parts hx
   obtain ⟨Ep, Kp, rfl, hE, -⟩ := decoded_pair_parts hr
   have hEl : E.length ≤ Ep.length := decoded_list_length_le hE
-  have hn : n.size ≤ Np.length + 1 := decodeNat_of_decode hN ▸ size_decodeNat_le Np
+  rw [decode_nat, Option.some.injEq] at hN
+  have hn : n.size ≤ Np.length + 1 := hN ▸ size_decodeNat_le Np
   -- The class of every listed edge has fewer bits than the raw edge list.
   have hsum : (E.map fun e => e.2.2.size + 1).sum ≤ Ep.length := by
     refine sum_le_of_decode _ (fun b e he => ?_) hE
     obtain ⟨u, v, c⟩ := e
     obtain ⟨U, r, rfl, -, hr⟩ := decoded_pair_parts he
     obtain ⟨V, C, rfl, -, hC⟩ := decoded_pair_parts hr
-    have := decodeNat_of_decode hC ▸ size_decodeNat_le C
+    rw [decode_nat, Option.some.injEq] at hC
+    have := hC ▸ size_decodeNat_le C
     simp only [List.length_append, length_delimit]
     omega
   have hcls : ∀ e ∈ E, e.2.2.size + 1 ≤ Ep.length := fun e he =>
