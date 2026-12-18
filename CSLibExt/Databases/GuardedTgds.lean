@@ -11,7 +11,6 @@ module
 public import CSLibExt.Databases.TgdEgdChase
 import CSLibExt.Databases.ConjunctiveQueryCores
 import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Order.SuccPred.Nat
 
 /-!
