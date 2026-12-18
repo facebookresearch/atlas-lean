@@ -42,7 +42,7 @@ partials. Function identities hold almost everywhere for Lebesgue measure, with 
 zero assigned zero.
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (§11.1, (11.2)–(11.4),
-pp. 275–276; §7.3, (7.28)–(7.32), pp. 197–198)][teschl2014quantum]. The source displays the
+pp. 275–276; §7.3, (7.28)–(7.32), pp. 197–198)][teschl2014mathematical]. The source displays the
 coordinate and Hamiltonian formulas but does not prove the pullback's unitarity or its
 preservation of the full weak Sobolev domain in these passages. -/
 public theorem_wanted two_particle_coulomb_orthogonal_split :
