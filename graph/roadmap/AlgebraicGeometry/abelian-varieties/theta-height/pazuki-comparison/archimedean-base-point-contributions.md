@@ -34,21 +34,16 @@ by $\mathbb{Z}^g + \tau \mathbb{Z}^g$.
 
 ## Expansion
 
-This node is still to be broken down. Pazuki states the formula without proof, as an expression of
-the archimedean counterparts of the $\beta_{\mathfrak{p}}$ in terms of classical theta functions,
-and, just before his Lemma 5.4, compares it with J.-B. Bost, *Périodes et isogénies des variétés
-abéliennes sur les corps de nombres (d'après D. Masser et G. Wüstholz)*, Séminaire Bourbaki, exposé
-795, Astérisque 237 (1996), Appendix C. A good expansion states and links:
+The [normalized-Haar metric](haar-l2-metric-on-direct-images.md) fixes the integral on sections, and the [translate isometries](orthogonal-components-of-the-theta-embedding.md) give the abstract orthogonality input. To derive the formula in Lemma 5.4, the following analytic steps remain:
 
-- the $L^2$ metric of $\pi_* \overline{\mathcal{L}}$ at $\sigma$ in terms of the theta function, for
-  the normalized Haar measure on $\mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$;
-- an orthonormal basis of $\overline{\mathcal{F}}_\sigma$ through the translates
-  $\varphi_x$, written with the theta function, and the resulting value of $\sum_i \lVert u_i
-  \rVert^2(P_\sigma)$;
-- the invariance of $\lVert \theta \rVert(\tau, \cdot)$ under the lattice, from the functional
-  equation of $\theta$.
+- Express the pointwise hermitian norm in a theta trivialization and hence write the $L^2$ metric of $\pi_*\overline{\mathcal L}$ at $\sigma$ explicitly in terms of the theta function, accounting for the possible translate of the theta divisor.
+- Write the images under $\varphi_x$, for $x\in\Gamma$, of an $L^2$-unit generator as explicit theta functions, including their normalizing constants. Use the resulting orthonormal basis $(u_x)_{x\in\Gamma}$ of $\overline{\mathcal F}_\sigma$ to derive the squared evaluation sum $\sum_{x\in\Gamma}\lVert u_x(P_\sigma)\rVert^2$ and its factor $2^{g/2}$ in the torsion-class expression.
+- Derive invariance of $\lVert\theta\rVert(\tau,\cdot)$ under $\mathbb Z^g+\tau\mathbb Z^g$ from the theta functional equation, so that the sum is independent of the representatives of the torsion classes.
+
+Pazuki states equation (19) without proof and points for comparison to J.-B. Bost, Séminaire Bourbaki, exposé 795, Astérisque 237 (1996), Appendix C.
 
 ## Depends on
+
 
 - [Heights of integral points through the theta embedding](heights-through-the-theta-embedding.md),
   for the setting and $\overline{\mathcal{F}}$
@@ -56,9 +51,17 @@ abéliennes sur les corps de nombres (d'après D. Masser et G. Wüstholz)*, Sém
   $\beta_\sigma$
 - [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the Riemann theta function in $\lVert \theta \rVert$
+- [The normalized-Haar $L^2$ metric on a direct image](haar-l2-metric-on-direct-images.md)
+
+## Proof depends on
+
+- [The maps φₓ and φ extend isometrically](orthogonal-components-of-the-theta-embedding.md)
 
 ## Sources
+
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Lemma 5.4, p. 41, with the sentence before it on p. 40; the
   numbering agrees with arXiv:0907.1458v2. (not read; unverified)
+- F. Pazuki, "Theta height and Faltings height", Bull. Soc. Math. France 140 (2012), 19–49, doi:10.24033/bsmf.2623; arXiv:0907.1458v2, §5.2, p. 18, Lemma 5.4, equations (18)–(19) and the preceding paragraph.
+
