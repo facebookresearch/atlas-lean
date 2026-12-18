@@ -5,24 +5,17 @@ positive Datalog programs read as propositional Horn clauses.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Encoding.** A finite ground definite program is a finite set of rules $a \leftarrow b_1, \dots, b_m$
-   over a finite atom set; each ground atom is read as a nullary Datalog predicate (or each program as
-   the ground instantiation of a Datalog program over its active domain), giving the same rules.
-2. **Semantics agree.** The least Herbrand model of the definite program, the least fixed point of its
-   immediate-consequence operator $T_P$, and the least model of the corresponding Datalog program
-   coincide; grounding over the active domain introduces no atoms outside it.
-3. **Scope.** Rules with negative bodies are outside this correspondence; they are handled by the
-   stable-model pages, not by the Datalog least-model theorem.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Finite ground normal logic programs.
+1. **Datalog encoding.** Construct the corresponding positive Datalog program by assigning a distinct nullary predicate to each ground atom, or by exhibiting a Datalog program whose active-domain grounding gives the original rules. Show that the encoding preserves the heads and bodies, including facts.
+2. **Semantics agreement.** Under the atom identification, prove that the least Herbrand model of the definite program, the least fixed point of its immediate-consequence operator $T_P$, and the least model of the corresponding Datalog program coincide. For the active-domain grounding formulation, show that no ground atom uses an argument outside the active domain.
+3. **Scope.** The correspondence concerns only rules without negation as failure. Rules with negative body literals are treated by the reduct-based semantics in [Answer set of a ground normal program](../../ComputerScience/databases/datalog/ground-is-answer-set.md), not by the positive Datalog least-model theorem.
 
 ## Depends on
 
+
 - [Datalog programs and the immediate consequence operator](../../ComputerScience/databases/datalog/datalog-programs-and-the-immediate-consequence-operator.md)
+- [Normal logic program](logic-programs/normal-logic-program.md)
+- [Ground normal rule](../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/ground-rule.md)
+- [Propositional Horn form of a ground definite program](ground-definite-program-horn-form.md)
 
 ## Proof depends on
 
