@@ -48,10 +48,12 @@ private lemma discs (t : Cube) :
   constructor <;> simp [D,face,side,lid,Matrix.det_fin_two] <;> ring
 
 /-- **A unimodular change of two opposite cube faces preserves their common discriminant.**
-A primitive integral cube gives three binary forms by taking the negative determinant of
+An integral cube gives three binary forms by taking the negative determinant of
 each pair of opposite faces with weights $x,y$. Their discriminants coincide. Mixing the
 front and back faces by a determinant-one substitution changes the first form by that
-substitution, fixes the other two forms, and preserves the cube discriminant.
+substitution, fixes the other two forms, and preserves the cube discriminant. The cube is
+assumed primitive (its eight entries generate the unit ideal of $\mathbb Z$), the source's
+standing assumption on cubes; the proof does not use this hypothesis.
 
 Source: F. Lemmermeyer, [*Elementary Number Theory*](http://www.fen.bilkent.edu.tr/~franz/nth06/nth.pdf),
 Chapter 4, §4.3, pp. 67–69, the common discriminant formula and Lemma 4.12. -/
