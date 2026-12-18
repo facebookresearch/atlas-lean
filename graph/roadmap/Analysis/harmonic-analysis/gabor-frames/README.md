@@ -22,3 +22,7 @@ Countable Hilbert-space frames and canonical duals bridging [frames in Hilbert s
 - [Seip–Wallstén characterization of Bargmann–Fock interpolation sets](seip-bargmann-fock-interpolation-characterization.md)
 - [Lyubarskii–Seip–Wallstén theorem for Gaussian Gabor frames](lyubarskii-seip-wallsten-gaussian-gabor-frame-theorem.md)
 - [Gabor frames and atomic decompositions for modulation spaces](gabor-frames-for-modulation-spaces.md)
+- [Gaussian supremum Bargmann–Fock space](fock-gaussian-supremum-space.md)
+- [Local uniform sequential compactness of Fock norm balls](fock-balls-locally-uniform-compactness.md)
+- [Gaussian supremum uniqueness from Hilbert Fock sampling off two points](fock-hilbert-sampling-implies-uniqueness.md)
+- [Seip’s product for a perturbed square lattice](seip-perturbed-lattice-product.md)
