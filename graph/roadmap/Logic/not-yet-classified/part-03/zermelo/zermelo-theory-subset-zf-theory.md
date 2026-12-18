@@ -1,3 +1,3 @@
-# Zermelo Theory subset zf Theory
+# Left subset of a union
 
-Every axiom of Zermelo set theory is an axiom of ZF.
+For every type $\alpha$ and all subsets $s, t \subseteq \alpha$, the left summand satisfies $s \subseteq s \cup t$.
