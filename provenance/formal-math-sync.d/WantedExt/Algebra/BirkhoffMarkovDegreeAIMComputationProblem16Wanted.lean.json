@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/BirkhoffMarkovDegreeAIMComputationProblem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc1d7db1af83a79a8ec7ffabdb1d8bca2d47f6a7bbe15b5d3e899b35ef62bd7f", "rationale": "Corrected module comment boundary case (p = 1, 2). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2cbcf710b62942c8e2b4f236f2a72aae17894f16441f31194d9dadddfb2b5183"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FreeSolubleNormalClosureConjugacyKourovka1Problem89Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb1c28815dce5e578e336624e0967729e89a780b8a4bf2b62accb36bf6d1b1cb", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0a816a66fc23160cb7f26e54c53695cd7501ff789a5b65b05b838c32dcf2b5ad"}
-  ]
-}

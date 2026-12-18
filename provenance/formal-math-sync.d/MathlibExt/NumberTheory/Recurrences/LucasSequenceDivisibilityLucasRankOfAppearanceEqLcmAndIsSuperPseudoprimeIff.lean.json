@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSequenceDivisibilityLucasRankOfAppearanceEqLcmAndIsSuperPseudoprimeIff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c10fba9fb987e9fac116e40fcc2a1c8aacf4b8605b38227346fc9035871f98b", "rationale": "Moved `IsSuperPseudoprime` from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean when `lucasRankOfAppearance_eq_lcm_and_isSuperPseudoprime_iff` was proved, preserving their names, definitions and statements. Also: the IsSuperPseudoprime docstring credits Somer and Křížek's Definition 3.13 as generalised: it defines the Lucas case and says the strong Lucas and Frobenius cases are defined similarly."}
-  ]
-}

@@ -1,0 +1,11 @@
+# Odd functions have odd-degree Fourier weight
+
+For every natural dimension $n$, let $f : \{-1, 1\}^n \to \mathbb{R}$ be odd, that is, $f(-x) = -f(x)$ for every $x \in \{-1, 1\}^n$. Then $\hat f(S) = 0$ for every $S \subseteq \{0, \dots, n-1\}$ with $|S|$ even, and consequently
+
+$$\mathrm{Stab}_{-\rho}[f] = -\mathrm{Stab}_\rho[f] \quad \text{for every real } \rho.$$
+
+The cube is represented by functions `Fin n → Bool`, with `true` representing $+1$ and `false` representing $-1$; thus $-x$ complements every coordinate.
+
+## Sources
+
+- R. O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014; author's corrected electronic edition with unchanged numbering, <https://arxiv.org/abs/2105.10386>. Exercise 1.8(b)–(c) (an odd function equals its odd part, whose Fourier expansion has only odd-degree terms) and Exercise 2.36 ($\mathrm{Stab}_{-\rho}[f] = -\mathrm{Stab}_\rho[f]$ for odd $f$; the source states it for $\rho \in [-1, 1]$, and the declaration for every real $\rho$), both established facts the book states for the reader to verify.

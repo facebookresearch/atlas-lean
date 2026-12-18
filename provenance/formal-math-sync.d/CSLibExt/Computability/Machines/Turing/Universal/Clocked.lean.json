@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Machines/Turing/Universal/Clocked.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c635b1f2f14923c725867431e6dceae894e3f96c35deb420ef3d9b9a01d3a597", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f4d57828606f066d3b6e569f42dc956dd31954199c56159a41aac9ed89bbf041"}
-  ]
-}

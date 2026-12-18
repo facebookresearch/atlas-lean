@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PureSubgroupShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fef0a7f6fdc129f17f0d7161738173bdb2acd9de457d7a82536e9d3a67fcdff3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move the definitions `IsPureSubgroup` to MathlibExt/GroupTheory/PureSubgroupSharedDefs.lean and import them here.", "upstream_sha256": "d98dcfd813ab5427494c6aad556f10d51ff5ae12c11665126b5641705fbb9656"}
-  ]
-}

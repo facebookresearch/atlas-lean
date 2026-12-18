@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/UniversalTheoryFiniteGroupsKourovka1Problem25Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf9df03ef1c69f869394d3df1b979164ea7dd28b3a223527891005429bfe8d8c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "553677521eb20fe93fb4d05b4f959edef8efefc70479d48bface823eb227f7a6"}
-  ]
-}

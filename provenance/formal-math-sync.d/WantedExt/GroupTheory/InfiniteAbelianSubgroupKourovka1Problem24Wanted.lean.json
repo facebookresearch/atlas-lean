@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/InfiniteAbelianSubgroupKourovka1Problem24Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b2df9f7cc73b2f8d4ee36373e4c8b3a8cc82d4758445f079122863954d28a837", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "82494cbddee6db5fa00387ba6b42d6d48830be6b30ace64cc48ad5bf8098e3d0"}
-  ]
-}
