@@ -18,8 +18,9 @@ import Mathlib.FieldTheory.Finite.Basic
 Tools shared by the bounds on continuous Turán numbers of stacked plus signs and of grids:
 the coordinate map `((x, y), z) ↦ (x, y, z)` preserves Lebesgue measure; a relation on a
 finite type without `t × t` grids gives a set of grid cells of the same size without
-`t × t` grids; and Brown's `K_{3,3}`-free graph on `F³` joins `a` and `b` when `b - a`
-lies on a sphere `brownQ = r` of nonsquare radius `r`.
+`t × t` grids; and over a field `F` of characteristic different from 2, Brown's graph on `F³`,
+which joins `a` and `b` when `b - a` lies on the sphere `brownQ = r` of a nonsquare radius `r`,
+is `K_{3,3}`-free.
 -/
 
 namespace MetaMathlibExt.ContinuousTuran
@@ -114,7 +115,8 @@ section Brown
 variable {F : Type*} [Field F]
 
 /-- The quadratic form `w₀ w₁ + w₂²` on `F³`, whose level sets are the spheres of Brown's
-`K_{3,3}`-free graph. -/
+graph. By `brown_free`, that graph is `K_{3,3}`-free when `2 ≠ 0` in `F` and the level `r` is a
+nonsquare. -/
 def brownQ (w : Fin 3 → F) : F := w 0 * w 1 + w 2 ^ 2
 
 /-- The polar form of `brownQ`. -/
