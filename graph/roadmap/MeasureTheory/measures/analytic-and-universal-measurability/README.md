@@ -22,7 +22,7 @@ The universal σ-algebra of a Polish space is the intersection of the completion
 - [Projection theorem for semianalytic functions](projection-theorem-for-semianalytic-functions.md)
 - [Analyticity of measure superlevel sets of analytic sets](analyticity-of-measure-superlevel-sets.md)
 - [Closure properties of lower semianalytic functions](closure-properties-of-lower-semianalytic-functions.md)
-- [Lower semianalyticity of the integral functional on probability measures](lower-semianalyticity-of-integral-functional.md)
+- [Lower semianalyticity of the integral functional of a sign-definite lower semianalytic function](lower-semianalyticity-of-integral-functional.md)
 - [Integrating a lower semianalytic function against a stochastic kernel](integration-of-lower-semianalytic-functions.md)
 - [Jankov–von Neumann selection theorem](jankov-von-neumann-selection.md)
 - [ε-optimal measurable selectors for lower semianalytic functions](epsilon-optimal-analytically-measurable-selectors.md)
