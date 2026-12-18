@@ -30,7 +30,7 @@ and on a neighbourhood of the initial point it is dominated by $\frac{\vartheta}
 
 ## Proof depends on
 
-- [Comparison theorem for one-dimensional stochastic differential equations](../../../../Probability/stochastic-calculus/stochastic-differential-equations/comparison-theorem-for-one-dimensional-sdes.md)
+- [Comparison theorem for one-dimensional stochastic differential equations](../../../../Probability/stochastic-calculus/stochastic-differential-equations/pathwise-order-for-scalar-sdes.md)
 - [Accessible endpoints give almost sure exit with finite mean exit time](../../diffusion-theory/selection-duality-and-general-one-dimensional-di/finite-accessibility-integrals-at-both-endpoints.md)
 
 ## Sources
