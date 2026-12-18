@@ -17,4 +17,4 @@ A *tile type* is a map $t : \{0, 1, 2, 3\} \to \mathbb N$, giving the top, right
 
 ## Sources
 
-- A. Kuusisto, J. Meyers and J. Virtema, "Undecidable First-Order Theories of Affine Geometries", *Logical Methods in Computer Science* 9(4), 2013, paper 26, doi:10.2168/LMCS-9(4:26)2013; read as arXiv:1310.8200v3, <https://arxiv.org/abs/1310.8200v3>: Sections 2.1, 2.2 and 2.4, Definitions 4.8 and 4.11, the proof of Lemma 4.13 and Lemma 4.14.
+- A. Kuusisto, J. Meyers and J. Virtema, "Undecidable First-Order Theories of Affine Geometries", *Logical Methods in Computer Science* 9(4), 2013, paper 26, doi:10.2168/LMCS-9(4:26)2013; read as arXiv:1310.8200v3, <https://arxiv.org/abs/1310.8200v3>: Sections 2.1, 2.2 and 2.4, Definitions 4.1 to 4.4, 4.6 and 4.8 to 4.11, the proof of Lemma 4.13 and Lemma 4.14.
