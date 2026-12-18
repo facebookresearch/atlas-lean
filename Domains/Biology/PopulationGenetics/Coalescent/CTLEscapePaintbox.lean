@@ -94,9 +94,8 @@ weights are independent copies of `Γ^{(i)}`, and merges the blocks of each colo
 painting probabilities `Γ_j / ∑_{j'} Γ_{j'}` are undefined; there nothing merges, by convention.
 The product `(∏_{i=0}^{e-2} Ξ_{A,i})(Π(T_sample))` applies `Ξ_{A,e-2}` first, to the partition
 into singletons, and `Ξ_{A,0}` last (`escapePaintbox`, `escapePaintboxLaw`). It is a probability
-distribution on the partitions of the sample (`escapePaintbox_mem_rowStochastic`,
-`escapePaintboxLaw_nonneg`, `sum_escapePaintboxLaw`), and for `e ≤ 1` it is the point mass at the
-partition into singletons (`escapePaintboxLaw_of_le_one`).
+distribution on the partitions of the sample (`escapePaintbox_mem_rowStochastic`), and for `e ≤ 1`
+it is the point mass at the partition into singletons (`escapePaintboxLaw_of_le_one`).
 
 ## References
 
@@ -326,20 +325,6 @@ theorem escapePaintbox_mem_rowStochastic (A : ℝ≥0) (e : ℕ) {Δk : ℝ} (h�
   simp only [List.mem_map, List.mem_reverse, List.mem_range] at hM
   obtain ⟨i, hi, rfl⟩ := hM
   exact sweepPaintbox_mem_rowStochastic A hΔk (by omega) n
-
-/-- For every `A ≥ 0`, `e`, `n` and partition `Δ`, and for `Δk ≥ 0` (`hΔk`), the paintbox
-probability `escapePaintboxLaw A e Δk n Δ` is nonnegative.
-Source: Leviyang (2012), arXiv:1108.0686v1, Theorem 3.1. -/
-theorem escapePaintboxLaw_nonneg (A : ℝ≥0) (e : ℕ) {Δk : ℝ} (hΔk : 0 ≤ Δk) (n : ℕ)
-    (Δ : Finpartition (univ : Finset (Fin n))) : 0 ≤ escapePaintboxLaw A e Δk n Δ :=
-  Matrix.nonneg_of_mem_rowStochastic (escapePaintbox_mem_rowStochastic A e hΔk n)
-
-/-- For every `A ≥ 0`, `e` and `n`, and for `Δk ≥ 0` (`hΔk`), the paintbox probabilities of the
-partitions of the sample sum to `1`.
-Source: Leviyang (2012), arXiv:1108.0686v1, Theorem 3.1. -/
-theorem sum_escapePaintboxLaw (A : ℝ≥0) (e : ℕ) {Δk : ℝ} (hΔk : 0 ≤ Δk) (n : ℕ) :
-    ∑ Δ, escapePaintboxLaw A e Δk n Δ = 1 :=
-  Matrix.sum_row_of_mem_rowStochastic (escapePaintbox_mem_rowStochastic A e hΔk n) ⊥
 
 /-- With at most one attacked epitope (`he : e ≤ 1`) the product of the sweep paintboxes is empty:
 for every `A`, `Δk`, `n` and partition `Δ`, `escapePaintboxLaw A e Δk n Δ` is `1` if `Δ` is the

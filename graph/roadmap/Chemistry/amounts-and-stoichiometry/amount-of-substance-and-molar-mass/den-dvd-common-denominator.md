@@ -1,3 +1,3 @@
-# Each denominator divides the common denominator
+# Each value divides the least common multiple of a finite set
 
-Every denominator divides the common denominator.
+Let $\alpha$ be a commutative monoid with zero equipped with a normalized GCD monoid structure, let $s$ be a finite subset of a type $\beta$, and let $f : \beta \to \alpha$. For every $b \in s$, $f(b)$ divides $\operatorname{lcm}_{x \in s} f(x)$.
