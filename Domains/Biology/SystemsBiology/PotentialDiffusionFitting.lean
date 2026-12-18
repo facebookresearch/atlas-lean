@@ -32,13 +32,14 @@ empirical laws of the snapshots and the laws the simulations predict.
 
 ## Implementation notes
 
-* The declarations keep the names, namespace, statements and docstrings they had as wanted
-  statements, so that their pages stay linked.
+* The declarations taken from the wanted module keep their names, namespace, statements and
+  docstrings, so that their pages stay linked.
 * `fittedPotentials` is `fittingLossMinimizers` applied to the empirical laws of the snapshots and
-  to the simulated laws, so its defining law holds by `Iff.rfl`. It uses none of the conditions on
-  the observations and the simulations, which it keeps from the wanted statement.
-* `CellState` and the fields of `DiffusionSimulation` carry no docstring and get no page; each has
-  a comment.
+  to the simulated laws, so its defining law holds by `Iff.rfl`. Of its hypotheses it uses only
+  that every snapshot is nonempty, which the empirical laws need, and it keeps the others from the
+  wanted statement.
+* `CellState` and the fields of `DiffusionSimulation` carry no docstring and get no page;
+  comments say what they are.
 -/
 
 @[expose] public section
