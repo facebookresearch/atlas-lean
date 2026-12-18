@@ -3,6 +3,7 @@
 Compactly supported distributions, the Paley–Wiener–Schwartz and Schwartz kernel theorems, non-stationary and stationary phase asymptotics, and Hörmander's oscillatory integral calculus.
 
 - [Compactly supported distributions and finite order](compactly-supported-distributions.md)
+- [A distribution supported at one point is a finite sum of Dirac derivatives](a-distribution-supported-at-one-point-is-a-finite-delta-sum.md)
 - [Paley–Wiener–Schwartz theorem](paley-wiener-schwartz-theorem.md)
 - [Schwartz kernel theorem](schwartz-kernel-theorem.md)
 - [Non-stationary phase estimate](non-stationary-phase-estimate.md)
