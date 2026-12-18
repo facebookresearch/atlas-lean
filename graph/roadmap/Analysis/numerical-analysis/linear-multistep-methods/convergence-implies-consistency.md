@@ -8,6 +8,7 @@ Applying the method to $y' = 0$, $y(0) = 1$ with starting values $y_s = 1$ gives
 
 - [Convergence of a linear multistep method](convergence-of-a-linear-multistep-method.md)
 - [Truncation error and consistency of a linear multistep method](truncation-error-and-consistency.md)
+- [Linear multistep method](linear-multistep-method.md)
 
 ## Proof depends on
 

@@ -7,6 +7,15 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Dyadic maximal function](dyadic-maximal-function/README.md)
 - [Multilinear singular integral forms](multilinear-singular-integral-forms/README.md)
 - [Bounded mean oscillation](bounded-mean-oscillation/README.md)
+- [Regularity from sharp maximal functions](regularity-from-sharp-maximal-functions/README.md)
+- [Lipschitz approximation with small disagreement in $W^{1,1}$](lipschitz-approximation-with-small-disagreement-in-w11.md)
+- [Sobolev regularity of maximal functions](sobolev-regularity-of-maximal-functions/README.md)
+- [Fractional integration and Riesz potentials](fractional-integration-and-riesz-potentials/README.md)
+- [Level-set bounds for centered maximal averages](level-set-bounds-for-centered-maximal-averages/README.md)
+- [Pointwise recovery from the gradient](pointwise-recovery-from-the-gradient.md)
+- [Maximal averages and integrability failures](maximal-averages-and-integrability-failures/README.md)
+- [Agreement-preserving Lipschitz truncation](agreement-preserving-lipschitz-truncation/README.md)
+- [Fractional maximal averages of Sobolev gradients](fractional-maximal-averages-of-sobolev-gradients/README.md)
 
 ## Related topics
 
