@@ -493,11 +493,6 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
--- Other membership proofs carry the same glue.
-private theorem decodeNat_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
 private theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     (hE : bitDecode (α := List (ℕ × ℕ)) E = some es) :
     bitDecode (α := GraphColoring.GraphColoringInstance) (gcInst N E) =
@@ -511,22 +506,14 @@ private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × �
     (hC : bitDecode C = some cs) :
     GraphColoring.Verification.gcCheck (gcInst N E) C =
       GraphColoring.Verification.ok n n es cs := by
-  rw [GraphColoring.Verification.gcCheck, decode_gcInst N E hE, hC, decodeNat_of_decode hN]
-
--- The frames of a decoded list; `FrameLoop` carries the same glue.
-private theorem blocks_of_decode' {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧ bs.mapM bitDecode = some as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, hm⟩
+  rw [GraphColoring.Verification.gcCheck, decode_gcInst N E hE, hC, Option.some.inj hN]
 
 /-- After its first frame, a list decodes to its tail; with a decoding frame appended, to the tail
 followed by the frame's value. -/
 private theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : List α}
     {b : α} (hx : bitDecode (α := List α) x = some as) (hs : bitDecode (α := α) s = some b) :
     bitDecode (α := List α) (afterFrame x ++ delimit s) = some (as.tail ++ [b]) := by
-  obtain ⟨bs, hb, hm⟩ := blocks_of_decode' hx
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
   have hxe : x = (bs.map delimit).flatten :=
     Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
   have he : afterFrame x ++ delimit s = ((bs.tail ++ [s]).map delimit).flatten := by
@@ -549,14 +536,14 @@ private theorem decode_sentinel (N : List Bool) :
 private theorem frameCountEq_cons_nil {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) (d : List Bool) :
     frameCountEq d (delimit [] ++ x) = decide (as.length + 1 = decodeNat d) := by
-  obtain ⟨bs, hb, hm⟩ := blocks_of_decode' h
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
   have hl := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
   simp [frameCountEq, Cslib.Complexity.PolynomialEncoding.blocks_delimit, hb, hl]
 
 private theorem frameLt_cons_nil {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) (j : List Bool) :
     frameLt j (delimit [] ++ x) = decide (decodeNat j < as.length + 1) := by
-  obtain ⟨bs, hb, hm⟩ := blocks_of_decode' h
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
   have hl := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
   simp [frameLt, Cslib.Complexity.PolynomialEncoding.blocks_delimit, hb, hl]
 
@@ -564,15 +551,14 @@ private theorem pairEqRaw_eq {e f : List Bool} {p q : ℕ × ℕ} (he : bitDecod
     (hf : bitDecode f = some q) : pairEqRaw e f = decide (p = q) := by
   obtain ⟨he₁, he₂⟩ := decode_pair_fields he
   obtain ⟨hf₁, hf₂⟩ := decode_pair_fields hf
-  simp only [pairEqRaw, decodeNat_of_decode he₁, decodeNat_of_decode he₂,
-    decodeNat_of_decode hf₁, decodeNat_of_decode hf₂, Prod.ext_iff, Bool.decide_and]
+  simp only [pairEqRaw, Option.some.inj he₁, Option.some.inj he₂, Option.some.inj hf₁,
+    Option.some.inj hf₂, Prod.ext_iff, Bool.decide_and]
 
 private theorem touchesRaw_eq {v e : List Bool} {a : ℕ} {p : ℕ × ℕ}
     (hv : bitDecode (α := ℕ) v = some a) (he : bitDecode e = some p) :
     touchesRaw v e = touches a p := by
   obtain ⟨he₁, he₂⟩ := decode_pair_fields he
-  simp only [touchesRaw, touches, decodeNat_of_decode hv, decodeNat_of_decode he₁,
-    decodeNat_of_decode he₂]
+  simp only [touchesRaw, touches, Option.some.inj hv, Option.some.inj he₁, Option.some.inj he₂]
 
 private theorem belowRaw_eq {ρ σ : List Bool} {a b : VRec} (hρ : bitDecode ρ = some a)
     (hσ : bitDecode σ = some b) : belowRaw ρ σ = below a b := by
@@ -583,20 +569,19 @@ private theorem belowRaw_eq {ρ σ : List Bool} {a b : VRec} (hρ : bitDecode ρ
   obtain ⟨hp, hq⟩ := decode_pair_fields hρ₂
   obtain ⟨hw, hσ₁⟩ := decode_pair_fields hσ
   obtain ⟨hd', -⟩ := decode_pair_fields hσ₁
-  simp only [belowRaw, below, decodeNat_of_decode hv, decodeNat_of_decode hd,
-    decodeNat_of_decode hp, decodeNat_of_decode hq, decodeNat_of_decode hw,
-    decodeNat_of_decode hd']
+  simp only [belowRaw, below, Option.some.inj hv, Option.some.inj hd, Option.some.inj hp,
+    Option.some.inj hq, Option.some.inj hw, Option.some.inj hd']
 
 private theorem keyLtRaw_eq (c : List Bool) {ρ σ : List Bool} {a b : VRec}
     (hρ : bitDecode ρ = some a) (hσ : bitDecode σ = some b) :
     keyLtRaw c ρ σ = decide (a.1 < b.1) := by
-  simp only [keyLtRaw, decodeNat_of_decode (decode_pair_fields hρ).1,
-    decodeNat_of_decode (decode_pair_fields hσ).1]
+  simp only [keyLtRaw, Option.some.inj (decode_pair_fields hρ).1,
+    Option.some.inj (decode_pair_fields hσ).1]
 
 private theorem natLtRaw_eq (c : List Bool) {u v : List Bool} {a b : ℕ}
     (hu : bitDecode (α := ℕ) u = some a) (hv : bitDecode (α := ℕ) v = some b) :
     natLtRaw c u v = decide (a < b) := by
-  simp only [natLtRaw, decodeNat_of_decode hu, decodeNat_of_decode hv]
+  simp only [natLtRaw, Option.some.inj hu, Option.some.inj hv]
 
 private theorem recOkRaw_eq {Tw Rw ρ : List Bool} {T : List (ℕ × ℕ)} {R : List VRec} {a : VRec}
     (hT : bitDecode Tw = some T) (hR : bitDecode Rw = some R) (hρ : bitDecode ρ = some a) :
@@ -605,7 +590,7 @@ private theorem recOkRaw_eq {Tw Rw ρ : List Bool} {T : List (ℕ × ℕ)} {R : 
   obtain ⟨hv, hρ₁⟩ := decode_pair_fields hρ
   obtain ⟨-, hρ₂⟩ := decode_pair_fields hρ₁
   have hempty : (firstFrame ρ).isEmpty = decide (v = 0) := by
-    rw [← decodeNat_of_decode hv, Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq,
+    rw [← Option.some.inj hv, Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq,
       decodeNat_eq_zero_iff]
   simp only [recOkRaw, recOk, firstFrame_delimit, afterFrame_delimit, hempty]
   rw [anyF_decode hT fun f e hf => pairEqRaw_eq hρ₂ hf,
@@ -630,10 +615,10 @@ private theorem checkFields_eq {N E Kw C₁ C₂ Tw Rw Lw : List Bool} {n K : �
     (hC₂ : bitDecode C₂ = some c₂) (hT : bitDecode Tw = some T) (hR : bitDecode Rw = some R)
     (hL : bitDecode Lw = some L) :
     checkFields N E Kw C₁ C₂ Tw Rw Lw = check (n, es, K) (c₁, c₂, T, R, L) := by
-  have hn := decodeNat_of_decode hN
+  have hn := Option.some.inj hN
   simp only [checkFields, check, gcCheck_eq hN hE hC₁, gcCheck_eq hN hT hC₂,
     frameCountEq_cons_nil hT, frameCountEq_decode hR, frameLt_cons_nil hL,
-    decodeNat_of_decode hK, hn]
+    Option.some.inj hK, hn]
   rw [allF_decode hT fun e p he => (by
       simp only [inListRaw]
       exact anyF_decode hE fun f q hf => pairEqRaw_eq he hf),
@@ -643,7 +628,7 @@ private theorem checkFields_eq {N E Kw C₁ C₂ Tw Rw Lw : List Bool} {n K : �
     all2_decode hL (decode_shift hL hN) fun u v a b hu hv => natLtRaw_eq [] hu hv,
     allF_decode hL fun u a hu => leafOkRaw_eq hT hu, hn]
   have hLe : Lw.isEmpty = L.isEmpty := by
-    obtain ⟨bs, hb, hm⟩ := blocks_of_decode' hL
+    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hL
     have hl := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
     have hxe := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
     rw [Bool.eq_iff_iff, List.isEmpty_iff, List.isEmpty_iff, hxe, ← List.length_eq_zero_iff,
