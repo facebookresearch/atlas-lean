@@ -24,13 +24,20 @@ When $r=0$, the ring in the last step is $K[[t_1,t_2]]$. For every $r$, the last
 
 ## Proof depends on
 
+
 - A one-variable function field over $K$ has [Transcendence degree](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/transcendence-degree.md) one and finitely many field generators over $K$, so it is finite over a rational function subfield; Example 4.4 therefore gives the authors’ auxiliary $\mathcal P_{n-1}$ condition on $K$ from the uniform hypothesis.
 - Theorem 4.7 passes the same $\mathcal P_{n-1}$ condition from a field to its Laurent series field in one variable, so it holds for $L$ after $r$ steps.
 - Theorem 5.10 gives the bound for finite extensions of the two-variable power series fraction field over $L$, as applied in Corollary 5.11 with its index set to $n-1$.
+- [The P_m condition on a field](pn-field.md)
+- [A uniform square bound implies the P_m condition](uniform-bound-implies-pn.md)
 
 ## Expansion
 
-Distinguish the one-variable Laurent series construction from taking fractions after forming bivariate power series, and transport the square-length bound through the two steps.
+First, pass from the uniform bound on finite extensions of $K(X)$ to the bound on all one-variable function fields over $K$: choose a transcendence basis consisting of one element and use finite field generation to make the resulting algebraic extension finite. Example 4.4 then gives the $\mathcal P_{n-1}$ condition.
+
+Next, use Theorem 4.7 to preserve $\mathcal P_{n-1}$ under one passage from a field $A$ to $A((t))$, then iterate $r$ times, with no passage if $r=0$. Each passage uses one variable and allows integer exponents bounded below. The final construction instead forms a single power series ring in two variables with nonnegative exponent pairs, then takes its fraction field before passing to a finite extension.
+
+For this last step, Theorem 5.10 with index $n-1$ requires Proposition 5.9 to show that the discrete valuations whose completions have Pythagoras number greater than $2^n$ form a finite set and have nonruled one-variable residue fields. This uses Propositions 5.5, 5.7, and 5.8, including resolution of singularities for surfaces. In characteristic zero, the local–global principle of Harbater–Hartmann–Krashen (Corollary 4.7 of their paper cited as reference [11]) gives the bound $2^n$ when the exceptional set is empty. For a nonempty exceptional set, Corollary 3.10 turns the local–global principle into a residue test for unit sums of squares. The comparison with completions in Proposition 3.9 uses the Approximation Theorem for independent discrete valuations, the unique extension of each valuation to its completion, henselianity of the completion, and Proposition 2.2(c) and (e). The nonempty case also uses the $\mathcal P_{n-1}$ condition and Example 3.3 to obtain effective residue fields, Theorem 3.8 to pass effectiveness to the field, and Proposition 3.4 to deduce the bound $2^n+1$. In positive characteristic, Theorem 5.10 instead uses the direct bound $p(F)\le3$.
 
 ## Related results
 
