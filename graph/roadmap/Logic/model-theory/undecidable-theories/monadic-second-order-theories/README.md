@@ -15,3 +15,7 @@ Monadic second-order theories of orders, trees and the natural numbers, alone or
 - [The MSO+U theory of the natural numbers with order is undecidable](the-mso-u-theory-of-the-natural-numbers-with.md)
 - [WMSO of the naturals with a non-regular cardinality relation is undecidable](wmso-of-naturals-with-a-cardinality-relation.md)
 - [MSO finite satisfiability on graph classes of unbounded tree-width is undecidable](mso-on-graph-classes-of-unbounded-tree-width.md)
+- [The ordinal function ψ in Pakhomov's weak monadic reduction](cantor-ordinal-function-psi.md)
+- [The covering relation from standard fundamental sequences](ordinal-covering-relation.md)
+- [Finite multisets are interpretable using finite sets over a ψ-closed ordinal](finite-multisets-in-weak-monadic-logic.md)
+- [The covering relation yields a weak monadic interpretation of ψ](ordinal-covering-interprets-psi.md)
