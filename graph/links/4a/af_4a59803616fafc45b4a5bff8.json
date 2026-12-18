@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/solitary-prime-powers/prime-pow-abundancy-eq-iff.md"}], "id": "af_4a59803616fafc45b4a5bff8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.prime_pow_abundancy_eq_iff"}}]}

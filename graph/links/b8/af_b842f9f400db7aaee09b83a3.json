@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/power-preservation-across-a-top-stack-merge/prefix.md"}], "id": "af_b842f9f400db7aaee09b83a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.IncreasingPendingPowers.prefix"}}]}

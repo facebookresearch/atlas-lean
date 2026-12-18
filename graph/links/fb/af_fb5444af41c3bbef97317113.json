@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/exploration-trees.md"}], "id": "af_fb5444af41c3bbef97317113", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.IsExplorationTree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/is-ex-post-individually-rational-clarke.md"}], "id": "af_816f6eada010fba1a4f2b6e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.isExPostIndividuallyRational_clarke"}}]}

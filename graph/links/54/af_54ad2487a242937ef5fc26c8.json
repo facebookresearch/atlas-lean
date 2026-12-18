@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/mem-essential-spectrum-of-singular-seque.md"}], "id": "af_54ad2487a242937ef5fc26c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.mem_essentialSpectrum_of_singularSequence"}}]}

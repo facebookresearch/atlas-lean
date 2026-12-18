@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/frey-curves-and-modularity/frey-curves/is-semistable-model.md"}], "id": "af_952594900c3ac19f4ace4ddc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.IsSemistableModel"}}]}

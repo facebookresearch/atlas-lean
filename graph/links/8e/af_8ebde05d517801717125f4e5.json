@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/threshold-for-triangles/share-edge.md"}], "id": "af_8ebde05d517801717125f4e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RandomGraphTriangleThreshold.shareEdge"}}]}

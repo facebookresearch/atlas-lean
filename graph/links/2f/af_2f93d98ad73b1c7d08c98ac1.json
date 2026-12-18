@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/majorizing-measure.md"}], "id": "af_2f93d98ad73b1c7d08c98ac1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MajorizingMeasureWanted.majorizing_measure"}}]}

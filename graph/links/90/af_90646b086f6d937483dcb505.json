@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/gaussian-sample-covariance-risk.md"}], "id": "af_90646b086f6d937483dcb505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.gaussian_sample_covariance_risk"}}]}

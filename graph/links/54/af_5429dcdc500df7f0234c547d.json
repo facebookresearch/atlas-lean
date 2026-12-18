@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/not-yet-classified/phase-equilibrium/clapeyron-dp-d-t.md"}], "id": "af_5429dcdc500df7f0234c547d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.clapeyron_dp_dT"}}]}

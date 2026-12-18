@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/composition-revenue-zero.md"}], "id": "af_d6b089ffa7052a715cc1e398", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.compositionRevenue_zero"}}]}

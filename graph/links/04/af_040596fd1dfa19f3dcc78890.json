@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/depth-separation-and-multivariate-expressivity/bottleneck-dim.md"}], "id": "af_040596fd1dfa19f3dcc78890", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.DepthSeparationPieces.bottleneckDim"}}]}

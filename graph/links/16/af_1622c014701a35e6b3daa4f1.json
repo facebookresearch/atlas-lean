@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/letter-step.md"}], "id": "af_1622c014701a35e6b3daa4f1", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.letterStep"}}]}

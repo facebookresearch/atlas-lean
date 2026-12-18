@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/trace-metric-on-cyclotomic-fields/trace-sum-mul-zeta-pow-succ.md"}], "id": "af_9fa665b73165ef4868a8c6d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.trace_sum_mul_zeta_pow_succ"}}]}

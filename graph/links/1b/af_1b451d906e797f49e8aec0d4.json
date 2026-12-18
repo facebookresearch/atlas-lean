@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/equivalence/functor-obj-iso.md"}], "id": "af_1b451d906e797f49e8aec0d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.commHopfAlgCatOpEquivAffineGroupSchemeCat.functorObjIso"}}]}

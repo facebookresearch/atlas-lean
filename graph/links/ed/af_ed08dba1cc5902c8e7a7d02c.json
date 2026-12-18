@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prf-advantage.md"}], "id": "af_ed08dba1cc5902c8e7a7d02c", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.prfAdvantage"}}]}

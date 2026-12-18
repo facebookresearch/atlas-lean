@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential-swap.md"}], "id": "af_f12651476e869c1a14b0abb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.MembraneCable.nernstPotential_swap"}}]}
