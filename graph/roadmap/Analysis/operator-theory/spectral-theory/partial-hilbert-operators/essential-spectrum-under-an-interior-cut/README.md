@@ -9,3 +9,7 @@ For a scalar second-order differential expression, endpoint defect spaces contro
 - [Compact resolvent differences preserve the essential spectrum](compact-resolvent-differences-preserve-the-essential-spectrum.md)
 - [Finite-rank resolvent difference of self-adjoint extensions](finite-rank-extension-resolvent-difference.md)
 - [Transfer of a singular Weyl sequence by a resolvent](compact-resolvent-weyl-sequence-transfer.md)
+- [Initial data determine a Sturm–Liouville solution](sturm-liouville-initial-value-problem.md)
+- [Self-adjoint separated Sturm–Liouville realization](separated-sturm-liouville-realization.md)
+- [A nonzero square-integrable solution near a chosen endpoint](endpoint-square-integrable-solution.md)
+- [Conjugation exchanges the two defect spaces](conjugation-exchanges-defect-spaces.md)
