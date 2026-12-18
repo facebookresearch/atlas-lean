@@ -16,7 +16,7 @@ The empty set of views is allowed; it determines $Q_0$ exactly when $Q_0$ has th
 
 ## Remarks
 
-The source's claims beyond the statement above. The source works with relational structures whose domain is any set containing the constants of the signature (Section II.A). It calls the version of determinacy in which the two structures may be infinite the unrestricted one, and contrasts it with [finite determinacy](finitely-determines.md), where both structures are finite (Section I.A); [the two notions differ for conjunctive queries](exists-finitely-determines-not-determine.md) (abstract, and Theorem 14 of Section VII with the remark after it). Section I notes that what it calls determinacy is losslessness under the exact view assumption in the terminology of Calvanese, De Giacomo, Lenzerini and Vardi.
+The source's claims beyond the statement above. The source works with relational structures whose domain is any set containing the constants of the signature (Section II.A). It calls the version of determinacy in which the two structures may be infinite the unrestricted one, and contrasts it with [finite determinacy](finitely-determines.md), where both structures are finite (Section I.A); [the two notions differ for conjunctive queries](exists-finitely-determines-not-determine.md) (abstract, and Theorem 14 of Section VII with the remark after it). Section I defines the conjunctive query finite determinacy problem, which [Finite determinacy of conjunctive queries is undecidable](finite-determinacy-of-cqs-is-undecidable.md) states. Section I notes that what it calls determinacy is losslessness under the exact view assumption in the terminology of Calvanese, De Giacomo, Lenzerini and Vardi.
 
 ## Sources
 
