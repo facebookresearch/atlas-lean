@@ -19,6 +19,8 @@
 - [One polynomial suffices over a formally real ring](iff-single.md)
 - [Nonzeroness of a coordinate is Diophantine over a field](is-diophantine-set-of-ne-zero.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](dprm-theorem.md)
+- [Hilbert's tenth problem over the natural numbers is undecidable](h10-over-the-natural-numbers.md)
+- [Pointwise dominance of polynomials over the natural numbers is undecidable](polynomial-dominance-over-the-natural-numbers.md)
 - [Coding of a ring by natural numbers](coding.md)
 - [Computable presentation of a ring](computable-presentation.md)
 - [Computable conversion of codings](converts-to.md)
