@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.CancerGenomics.GompertzSurfaceDynamicsComplete
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 open Set MeasureTheory
 open Domains.Biology.CancerGenomics.GompertzSurfaceLoss
@@ -93,17 +92,28 @@ example :
   rw [hy_eq]
   exact hcm.2 w hw
 
-/-- Negative boundary test for `earlyGrowth_positiveRate_threshold`: dropping `0 < κ` (taking
-`κ = 0`, `r = 1`, `v₀ = 1`) makes `v* = 0` and `x(t) = e^t` strictly increasing with no finite
-extinction even though `x(0) = 1 > 0` — and for `r = 1, κ = 0`, `earlyGrowth 1 0 1 = 1 > 0`,
-refuting `earlyGrowth_negativeRate_extinction` when `r < 0` is dropped. -/
+/-- Negative boundary test for `earlyGrowth_negativeRate_extinction`: dropping `r < 0` while
+keeping `0 < κ` and `0 < x 0` (`r = 1`, `κ = 1`, `x 0 = 8 > (κ / r) ^ 3 = 1`) yields a forward
+solution of `earlyGrowth 1 1` that never reaches zero, so finite-time extinction fails. -/
 example :
-    ¬ (∃ b > (0 : ℝ), ∀ t ≥ b, Real.exp t = 0) ∧
-      IsForwardVolume (earlyGrowth 1 0) 0 Real.exp ∧ (0 : ℝ) < Real.exp 0 := by
-  refine ⟨fun ⟨b, _, hb⟩ ↦ by linarith [hb b le_rfl, Real.exp_pos b], ?_, Real.exp_pos 0⟩
-  intro t _
-  refine ⟨(Real.exp_pos t).le, ?_⟩
-  have h := ((hasDerivAt_id t).exp).hasDerivWithinAt (s := Ici 0)
-  simpa [earlyGrowth] using h
+    let φ := fun t : ℝ ↦ (max 0 (rootProfile 1 1 8 (t - 0))) ^ 3
+    ¬ (∃ b > (0 : ℝ), ∀ t ≥ b, φ t = 0) ∧
+      IsForwardVolume (earlyGrowth 1 1) 0 φ ∧ (0 : ℝ) < φ 0 := by
+  have hprof := earlyGrowth_absorbedProfile (r := 1) (κ := 1) (v₀ := 8)
+    (by norm_num) (by norm_num) (by norm_num) 0
+  refine ⟨?_, hprof.2.1, by rw [hprof.1]; norm_num⟩
+  rintro ⟨b, hb, hzero⟩
+  have h8 : (8 : ℝ) ^ (1 / 3 : ℝ) = 2 := by
+    have h2 : ((2 : ℝ) ^ (3 : ℝ)) ^ (1 / 3 : ℝ) = 2 := by
+      rw [← Real.rpow_mul (by norm_num)]; norm_num
+    simpa [show (2 : ℝ) ^ (3 : ℝ) = 8 by norm_num] using h2
+  have hroot : 0 < rootProfile 1 1 8 (b - 0) := by
+    simp only [rootProfile, h8, div_one, one_mul, sub_zero]
+    have : 0 < Real.exp (b / 3) := Real.exp_pos _
+    linarith
+  have hpos : 0 < (max 0 (rootProfile 1 1 8 (b - 0))) ^ 3 := by
+    rw [max_eq_right hroot.le]
+    positivity
+  linarith [hzero b le_rfl]
 
 end DomainsTest.Biology.CancerGenomics.GompertzSurfaceDynamicsCompleteTest

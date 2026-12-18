@@ -357,7 +357,7 @@ $0 < x(a) < d$ satisfies $x(t) > 0$ on $[a, b)$ and $x(t) = 0$ on $[b, \infty)$ 
 $b \in (a, a + 6\, x(a)^{1/3} / \mathrm{loss}]$.
 
 Source: derived here. -/
-public theorem smallVolume_firstZero_of_pos {r K loss : ℝ} (hK : 0 < K)
+public theorem smallVolume_firstZero_of_real {r K loss : ℝ} (hK : 0 < K)
     (hloss : 0 < loss) : ∃ d > 0, ∀ (a : ℝ) (x : ℝ → ℝ),
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 d →
     ∃ b ∈ Ioc a (a + 6 * (x a) ^ (1 / 3 : ℝ) / loss),
@@ -440,6 +440,9 @@ public theorem smallVolume_firstZero_of_pos {r K loss : ℝ} (hK : 0 < K)
     not_lt.mpr (csInf_le hSbdd ⟨⟨ht.1, ht.2.le.trans hb_mem.1.2⟩, h0⟩) ht.2
   exact lt_of_le_of_ne (hx t ht.1).1 (Ne.symm hne)
 
+-- Fixed wanted statement; `hr` is unused because `smallVolume_firstZero_of_real`
+-- holds for all `r : ℝ`.
+set_option linter.unusedVariables false in
 /-- Theorem 2.1(i). Let `r > 0`, `K > 0` and `loss > 0`. Then there is `d > 0`, depending
 only on `r`, `K` and `loss`, with the following property. Let `a` be a real time and let `x`
 be a nonnegative forward solution of `x′ = r x log(K/x) − loss x^(2/3)` from `a`: for every
@@ -453,7 +456,7 @@ public theorem smallVolume_firstZero {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 d →
     ∃ b ∈ Ioc a (a + 6 * (x a) ^ (1 / 3 : ℝ) / loss),
       (∀ t ∈ Ico a b, 0 < x t) ∧ ∀ t ∈ Ici b, x t = 0 :=
-  smallVolume_firstZero_of_pos hK hloss
+  smallVolume_firstZero_of_real hK hloss
 
 /-- **Upper barrier invariance for adjusted Gompertz surface-loss growth.** Let $r, \mathrm{loss},
 \delta, a \in \mathbb{R}$ and $K, b > 0$ satisfy $r \log(K / b) - \mathrm{loss}\, b^{-1/3} \le
@@ -470,6 +473,9 @@ public theorem adjustedGrowth_forwardInvariant_of_barrier {r K loss δ b a : ℝ
     (fun _ hv ↦ adjustedGrowth_hasDerivAt hK hv)
     (adjustedGrowth_deriv_continuousOn r K loss δ hK) hx hstart
 
+-- Fixed wanted statement; `hr`, `hloss`, `hδ` are unused because
+-- `adjustedGrowth_forwardInvariant_of_barrier` does not require them.
+set_option linter.unusedVariables false in
 /-- Proposition 2, upper barrier: let `r,K,loss,b > 0` and `δ ≥ 0` with
 `δ ≥ r log(K/b) − loss b^(−1/3)`. A nonnegative forward solution of
 `x′ = growth(r,K,loss,x) − δ x` starting in `[0,b]` stays in `[0,b]` at every later time.
@@ -482,12 +488,12 @@ public theorem adjustedGrowth_forwardInvariant {r K loss δ b a : ℝ}
   adjustedGrowth_forwardInvariant_of_barrier hK hb hbar x hx hstart
 
 /-- **Uniform gap below carrying capacity for any real growth rate.** Let $r \in \mathbb{R}$,
-$K > 0$, and $\mathrm{loss} > 0$. Then there exists $d \in (0, K)$ such that every nonnegative
-forward solution $x$ of $x' = r x \log(K / x) - \mathrm{loss}\, x^{2/3}$ from time $a$ with
-$0 < x(a) < K$ satisfies $x(t) \le K - d$ for all sufficiently large $t \ge b \ge a$.
+$K > 0$, and $\mathrm{loss} > 0$. Then there exists $d \in (0, K)$ such that for every
+nonnegative forward solution $x$ of $x' = r x \log(K / x) - \mathrm{loss}\, x^{2/3}$ from time
+$a$ with $0 < x(a) < K$, there is $b \ge a$ with $x(t) \le K - d$ for all $t \ge b$.
 
 Source: derived here. -/
-public theorem eventually_below_capacity_of_pos {r K loss : ℝ} (hK : 0 < K)
+public theorem eventually_below_capacity_of_real {r K loss : ℝ} (hK : 0 < K)
     (hloss : 0 < loss) : ∃ d ∈ Ioo 0 K, ∀ (a : ℝ) (x : ℝ → ℝ),
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 K →
     ∃ b ≥ a, ∀ t ≥ b, x t ≤ K - d := by
@@ -560,6 +566,9 @@ public theorem eventually_below_capacity_of_pos {r K loss : ℝ} (hK : 0 < K)
   exact (adjustedGrowth_forwardInvariant_of_barrier hK hKd_pos hbar_Kd x hxb_fwd
     ⟨(hx b hba).1, hxb⟩ htb).2
 
+-- Fixed wanted statement; `hr` is unused because `eventually_below_capacity_of_real`
+-- holds for all `r : ℝ`.
+set_option linter.unusedVariables false in
 /-- Theorem 2.1(ii). Let `r > 0`, `K > 0` and `loss > 0`. Then there is a gap `d` with
 `0 < d < K`, depending only on `r`, `K` and `loss`, with the following property. Let `a` be a
 real time and let `x` be a nonnegative forward solution of `x′ = r x log(K/x) − loss x^(2/3)`
@@ -571,7 +580,7 @@ public theorem eventually_below_capacity {r K loss : ℝ} (hr : 0 < r) (hK : 0 <
     (hloss : 0 < loss) : ∃ d ∈ Ioo 0 K, ∀ (a : ℝ) (x : ℝ → ℝ),
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 K →
     ∃ b ≥ a, ∀ t ≥ b, x t ≤ K - d :=
-  eventually_below_capacity_of_pos hK hloss
+  eventually_below_capacity_of_real hK hloss
 
 /-- Theorem 4.1, equation (4.2). Let `r ≠ 0`, `κ ≥ 0`, `v₀ > 0` and let `a` be a real time.
 Write `rootProfile(r, κ, v₀, s) = (v₀^(1/3) − κ/r) exp(rs/3) + κ/r` and define the shifted
@@ -1068,11 +1077,13 @@ public theorem controlledVolume_terminal {T cap budget : ℝ} (hT : 0 < T)
 
 /-- **Threshold form of a minimizing control without positivity of cap, budget, or period.**
 Let $T > 0$, $v_0 > 0$, $\alpha, \beta \ge 0$, and $\mathrm{cap}, \mathrm{budget}, \tau \in
-\mathbb{R}$ with $\psi(t) = \alpha + \beta \sin(2\pi t / \tau) \ge 0$ on $[0, T]$. If an
-admissible control $u$ with state $x$ satisfies $x(T) \le y(T)$ for every admissible control $w$
-and state $y$, then there exists $c \ge 0$ such that $u = \mathrm{cap}$ a.e. on
-$\{t \in [0, T] : \psi(t) > c\}$, $u = 0$ a.e. on $\{t \in [0, T] : \psi(t) < c\}$, and
-$\int_{[0, T]} u = \mathrm{budget}$ whenever $c > 0$.
+\mathbb{R}$ with $\psi(t) = \alpha + \beta \sin(2\pi t / \tau) \ge 0$ on $[0, T]$. If $u$
+satisfies `AdmissibleControl T cap budget u` with state $x$ satisfying
+`IsControlledState T v₀ ψ u x`, and $x(T) \le y(T)$ for every $w$ satisfying
+`AdmissibleControl T cap budget w` and state $y$ satisfying `IsControlledState T v₀ ψ w y`,
+then there exists $c \ge 0$ such that $u = \mathrm{cap}$ a.e. on $\{t \in [0, T] : \psi(t) > c\}$,
+$u = 0$ a.e. on $\{t \in [0, T] : \psi(t) < c\}$, and $\int_{[0, T]} u = \mathrm{budget}$
+whenever $c > 0$.
 
 Source: derived here. -/
 public theorem minimizingControl_threshold_general {T cap budget v₀ α β τ : ℝ}
@@ -1448,6 +1459,9 @@ public theorem minimizingControl_threshold_general {T cap budget v₀ α β τ :
   filter_upwards [hpart1, hpart3] with t h1 h3
   exact ⟨h1, h3⟩
 
+-- Fixed wanted statement; `hcap`, `hbudget`, `hτ` are unused because
+-- `minimizingControl_threshold_general` does not require them.
+set_option linter.unusedVariables false in
 /-- Theorem 4.4, threshold form of a minimizing control. Let `T > 0`, `cap > 0`,
 `budget > 0` and `v₀ > 0`. Let the sensitivity be `ψ(t) = α + β sin(2πt/τ)` with `α ≥ 0`,
 `β ≥ 0` and `τ > 0`, and assume `ψ(t) ≥ 0` for every `t ∈ [0,T]`. Call a control `w`
