@@ -22,6 +22,7 @@ A square is nonnegative in every order compatible with field arithmetic. The thr
 ## Bounds on the number of squares
 
 - [Square bounds in mixed series fields](square-bounds-in-mixed-series-fields/README.md)
+- [Bounds on sums of squares over real power series fraction fields](square-bounds-for-real-power-series-fraction-fields.md)
 
 ## Field orders
 
