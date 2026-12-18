@@ -14,7 +14,7 @@ $1 - \cos(\pi/(T+1)) \ge 2/(T+1)^2$, because $1 - \cos x \ge 2x^2/\pi^2$ for $0 
 
 ## Related topics
 
-- [Applying a 2-local gate to a state](../complexity-classes/time-and-space-complexity-classes/apply-gate.md)
+- [Applying a 2-local gate to a state](../complexity-classes/time-and-space-complexity-classes/encoded-circuit-laws/apply-gate.md)
 
 ## Sources
 

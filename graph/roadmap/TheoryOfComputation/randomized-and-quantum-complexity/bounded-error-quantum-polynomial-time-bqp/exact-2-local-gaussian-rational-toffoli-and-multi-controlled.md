@@ -25,7 +25,7 @@ A sound expansion has separate pages for:
 
 ## Related topics
 
-- [Applying a 2-local gate to a state](../../complexity-classes/time-and-space-complexity-classes/apply-gate.md)
+- [Applying a 2-local gate to a state](../../complexity-classes/time-and-space-complexity-classes/encoded-circuit-laws/apply-gate.md)
 
 ## Sources
 
