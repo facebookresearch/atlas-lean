@@ -6,8 +6,10 @@ Linearized f-plane and equatorial beta-plane rotating shallow-water waves, Poinc
 - [Shallow-layer reductions and geostrophic adjustment](layer-reductions-and-adjustment/README.md)
 - [Poincare (inertia-gravity) wave dispersion on an f-plane](poincare-inertia-gravity-wave-dispersion.md)
 - [Coastal Kelvin wave dispersion and unidirectional trapping](coastal-kelvin-wave-dispersion.md)
+- [Taylor's Kelvin-wave reflection and amphidromic-point theorem](taylor-kelvin-wave-reflection-amphidromic.md)
 - [Rossby geostrophic adjustment and the one-third energy partition](rossby-geostrophic-adjustment-energy-partition.md)
 - [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md)
+- [Gill's steady tropical response to equatorially symmetric heating](matsuno-gill-tropical-response.md)
 
 ## Nonlinear wave interactions and balance
 

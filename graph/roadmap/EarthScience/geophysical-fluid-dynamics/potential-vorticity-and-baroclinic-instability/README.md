@@ -2,10 +2,13 @@
 
 Ertel potential vorticity conservation, continuous and two-layer quasi-geostrophic potential vorticity, the Charney–Stern–Pedlosky necessary condition, Eady and Phillips baroclinic instability models, and the Eliassen–Palm non-acceleration theorem.
 
+- [Bjerknes baroclinic circulation theorem](bjerknes-baroclinic-circulation-theorem.md)
 - [Ertel's potential vorticity theorem](ertel-potential-vorticity-conservation.md)
 - [Rossby–Ertel conservation with Boussinesq buoyancy](boussinesq-rossby-ertel-conservation.md)
 - [Continuous three-dimensional quasi-geostrophic potential vorticity equation](quasi-geostrophic-potential-vorticity-equation.md)
+- [Fjørtoft's shear instability theorem](fjortoft-shear-instability-theorem.md)
 - [Charney–Stern–Pedlosky necessary condition for baroclinic instability](charney-stern-pedlosky-instability-criterion.md)
+- [Kuo's barotropic instability criterion](kuo-barotropic-instability-criterion.md)
 - [Eady model of baroclinic instability and short-wave cutoff](eady-baroclinic-instability-dispersion.md)
 - [Phillips two-layer quasi-geostrophic model](phillips-two-layer-qg-model.md)
 - [Phillips two-layer baroclinic instability and critical vertical shear](phillips-baroclinic-instability-critical-shear.md)
