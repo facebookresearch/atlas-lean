@@ -29,3 +29,7 @@ Lower bounds for MCSP and MKTP against AC0[p] circuits, De Morgan formulas, one-
 - [An adjacent mean gap in the MCSP hybrid](mcsp-hybrid-adjacent-mean-gap.md)
 - [An MCSP threshold separates adjacent hybrid distributions](mcsp-hybrid-threshold-separation.md)
 - [Translating coin biases by fixing inputs to zero](coin-bias-translation-by-restriction.md)
+- [Local truth-table generator](local-truth-table-generator.md)
+- [Fooling randomized one-work-tape machines](one-tape-randomized-prg-fooling.md)
+- [Local generators yield a one-tape MCSP lower bound](local-prg-implies-mcsp-lower-bound.md)
+- [Finite-control simulation with fixed coins and short oracle queries](fixing-coins-and-short-oracle-queries.md)
