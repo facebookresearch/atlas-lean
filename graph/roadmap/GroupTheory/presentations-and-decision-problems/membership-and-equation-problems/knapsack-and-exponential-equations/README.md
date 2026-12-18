@@ -21,3 +21,7 @@ Decidability of either version does not depend on the finite generating set. The
 - [Encoding integer multiplication by Heisenberg powers](heisenberg-integer-multiplication.md)
 - [Solutions of exponential expressions in a direct product](exponential-solutions-in-direct-products.md)
 - [Reduction from integer exponential equations to cyclic-product membership](exponential-to-cyclic-product-membership.md)
+- [A single Heisenberg coordinate forces the order of letters](heisenberg-single-coordinate-word.md)
+- [A Heisenberg power-product block encodes addition](heisenberg-addition-power-product.md)
+- [Six Heisenberg coordinates transmit two exponents](heisenberg-six-coordinate-power-products.md)
+- [A Heisenberg power-product block encodes multiplication](heisenberg-multiplication-power-product.md)
