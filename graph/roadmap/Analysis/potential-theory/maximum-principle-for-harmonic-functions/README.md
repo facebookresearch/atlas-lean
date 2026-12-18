@@ -29,6 +29,7 @@ every dimension are stated as well.
 - [Strong maximum principle for harmonic functions](eq-on-closure-of-is-max-on-harmonic-on-n.md)
 - [A planar harmonic function is constant near an interior maximum](exists-ball-eq-on-of-is-max-on-complex.md)
 - [Strong maximum principle for planar harmonic functions](eq-on-of-is-max-on-complex.md)
+- [A plurisubharmonic function attaining its maximum is constant](a-plurisubharmonic-function-attaining-its-maximum-is-constant.md)
 - [Harnack's inequality for harmonic functions](harnack-inequality.md)
 
 ## Related topics
