@@ -5,6 +5,10 @@ The radius determines what flip-width measures. At radius one, excluding a fixed
 - [A high cut-rank forces a crossing edge after a flip](high-cut-rank-survives-flips.md)
 - [Large well-linked sets give infinite-radius hideouts](well-linked-set-gives-hideout.md)
 - [A hideout gives a lower bound on flip-width](hideout-lower-bounds-flip-width.md)
+- [Induced exact-subdivision density](induced-exact-subdivision-density.md)
+- [Hideout in the flipper game](flip-width-hideout.md)
+- [A hideout gives a flip-width lower bound](hideout-implies-large-flip-width.md)
+- [Neighborhood transfer under a flip of a bipartite graph](bipartite-flip-neighbor-transfer.md)
 
 ## Sparse classes
 
