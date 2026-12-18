@@ -747,7 +747,9 @@
      {"slug": "normal-forms-and-cnf-transformations", "title": "Normal forms and CNF transformations", "description": "Conjunctive normal forms and their semantics and restrictions, CNF formulas read off truth tables, the Tseitin transformation and other model-count-preserving CNF transformations; SAT procedures on CNF are under SAT solving."},
      {"slug": "intuitionistic-many-valued-and-substructural-logics", "title": "Intuitionistic, many-valued and substructural propositional logics", "description": "Intuitionistic propositional logic with Heyting and Kripke semantics, many-valued and paraconsistent logics, nondeterministic matrices, substructural calculi with undecidable derivability, and decision problems for finitely axiomatized calculi with modus ponens and substitution."}
     ]},
-    {"slug": "first-order-logic", "title": "First-order logic", "description": "Syntax, proof calculi and semantics of first-order predicate logic, including soundness and Gödel's completeness theorem.", "msc": ["03B10", "03C07", "03F07"], "subfields": []},
+    {"slug": "first-order-logic", "title": "First-order logic", "description": "Syntax, proof calculi and semantics of first-order predicate logic, including soundness and Gödel's completeness theorem.", "msc": ["03B10", "03C07", "03F07"], "subfields": [
+     {"slug": "first-order-syntax", "title": "First-order syntax", "description": "First-order terms and formulas, their variables and encodings, quantifier patterns, and the interpretation of formulas under assignments and substitution."}
+    ]},
     {"slug": "proof-theory", "title": "Proof theory", "description": "Structural study of formal proofs and provability: sequent calculi, linear logic and translations into it, and Gödel's incompleteness theorems.", "msc": ["03F03", "03F40", "03F52"], "subfields": [
      {"slug": "proof-complexity", "title": "Proof complexity", "description": "Lower bounds and simulations for propositional proof systems: resolution with pebbling and tradeoffs, k-DNF resolution, bounded-depth and extended Frege, algebraic and semialgebraic systems, stabbing planes, automatability; Cook–Reckhow systems and resolution width are under propositional logic."}
     ]},
@@ -11589,13 +11591,13 @@
   "Mathlib/ModelTheory/Arithmetic/Presburger/Semilinear": {"to": "GroupTheory/semigroups-and-monoids", "title": "Semilinear sets in commutative monoids"},
   "Mathlib/ModelTheory/Basic": {"to": "Logic/model-theory", "title": "First-order structures and their morphisms"},
   "Mathlib/ModelTheory/Bundled": {"to": "Logic/model-theory", "title": "First-order structures and their morphisms"},
-  "Mathlib/ModelTheory/Complexity": {"to": "Logic/first-order-logic", "title": "Quantifier complexity and prenex normal form"},
+  "Mathlib/ModelTheory/Complexity": {"to": "Logic/first-order-logic/first-order-syntax", "title": "Prenex first-order formulas"},
   "Mathlib/ModelTheory/Definability": {"to": "Logic/model-theory", "title": "Definable sets and functions"},
   "Mathlib/ModelTheory/DirectLimit": {"to": "Logic/model-theory", "title": "Direct limits of first-order structures"},
   "Mathlib/ModelTheory/ElementaryMaps": {"to": "Logic/model-theory", "title": "Elementary embeddings and substructures"},
   "Mathlib/ModelTheory/ElementarySubstructures": {"to": "Logic/model-theory", "title": "Elementary embeddings and substructures"},
-  "Mathlib/ModelTheory/Encoding": {"to": "Logic/first-order-logic", "title": "Encodings and cardinality of first-order syntax"},
-  "Mathlib/ModelTheory/Equivalence": {"to": "Logic/first-order-logic", "title": "First-order semantics and equivalence of formulas"},
+  "Mathlib/ModelTheory/Encoding": {"to": "Logic/first-order-logic/first-order-syntax", "title": "Prefix encodings of first-order terms"},
+  "Mathlib/ModelTheory/Equivalence": {"to": "Logic/first-order-logic/first-order-syntax", "title": "Semantic equivalence over a theory"},
   "Mathlib/ModelTheory/FinitelyGenerated": {"to": "Logic/model-theory", "title": "Substructures and their generators"},
   "Mathlib/ModelTheory/Fraisse": {"to": "Logic/model-theory", "title": "Fraïssé classes and limits"},
   "Mathlib/ModelTheory/Graph": {"to": "Logic/model-theory", "title": "First-order theory of graphs"},
