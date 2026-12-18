@@ -36,8 +36,8 @@ private abbrev V (n : ℕ) := Fin (n + 1)
 
 /-- **Two labeled outgoing arcs.**
 On vertices $0,\ldots,n$, false sends every vertex to zero, while true advances one place,
-stopping at $n$. Thus the two destinations are distinct for $n>0$. Self-loops at the bottom
-and top are intentional; at $n=0$ only the two labels distinguish the arcs.
+stopping at $n$. Self-loops at the bottom and top are intentional; at $n=0$ only the two
+labels distinguish the arcs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.5, Problem 2.10(1), p. 44; it asks for outdegree two. This particular labeled transition is defined here. -/
 @[expose] def step {n : ℕ} (i : Fin (n + 1)) (b : Bool) : Fin (n + 1) :=
@@ -307,8 +307,7 @@ theorem terminal_bound (n t : ℕ) :
 
 /-- **Exponential lower bound for the median, not just the mean.**
 For the $n+1$-vertex binary reset walk the worst-pair median is at least $2^n-1$. In fact
-the pair from zero to the top already needs this many steps. Together with connectivity
-and distinct destinations for $n>0$, this supplies the requested outdegree-two family.
+the pair from zero to the top already needs this many steps.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.5, Problem 2.10(1), p. 44;
 the exercise asks for exponential growth in vertex count. The explicit lower bound and the
