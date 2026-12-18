@@ -20,7 +20,6 @@ update 2006).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesDefs
 
@@ -59,23 +58,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The hardness half `satDec_polyManyOneRed_unitFlowShopTransportationDelaysReleaseTimes` is proved in
+`CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesHardness`. This module
+keeps the remaining membership half `unitFlowShopTransportationDelaysReleaseTimes_mem_NP`.
 -/
 
 /-- **FLOW SHOP WITH TRANSPORTATION DELAYS `F2|p_ij=1;t_i;r_i|∑ C_i` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted unitFlowShopTransportationDelaysReleaseTimes_mem_NP :
     unitFlowShopTransportationDelaysReleaseTimesDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FLOW SHOP WITH TRANSPORTATION DELAYS `F2|p_ij=1;t_i;r_i|∑ C_i`.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Brucker, Cheng, Knust and Shakhlevich (2004); Brucker and
-Knust, scheduling classification, class `f_tra`. -/
-public theorem_wanted satDec_polyManyOneRed_unitFlowShopTransportationDelaysReleaseTimes :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unitFlowShopTransportationDelaysReleaseTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimes
