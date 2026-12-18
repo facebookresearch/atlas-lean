@@ -6,7 +6,7 @@ Let $M$ be a commutative monoid with zero. It is a *unique factorization monoid*
 - The relation $a\prec b$ defined by $a\ne 0$ and $b=ac$ for some nonunit $c$ is well-founded.
 - An element is irreducible if and only if it is prime.
 
-Here an irreducible element is a nonunit for which every factorization into two factors has a unit factor. A prime element is a nonzero nonunit that divides at least one factor of any product of two elements it divides.
+Here an irreducible element is a nonunit for which every factorization into two factors has a unit factor. An element $p\in M$ is prime if it is a nonzero nonunit and, for all $a,b\in M$, $p\mid ab$ implies $p\mid a$ or $p\mid b$.
 
 ## Sources
 
