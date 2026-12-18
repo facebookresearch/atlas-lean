@@ -336,8 +336,6 @@ instance : DecidableRel dsG.Adj := by unfold dsG fromRel; intro a b; simp only; 
 lemma dsG_le_jdsG : dsG ≤ jdsG := by
   intro a b hab; revert hab; fin_cases a <;> fin_cases b <;> decide
 
-lemma dsG_acyclic : dsG.IsAcyclic := IsAcyclic.anti dsG_le_jdsG jdsG_isTree.isAcyclic
-
 lemma dsG_hub0_deg : dsG.degree 0 = 3 := by decide
 lemma dsG_hub4_deg : dsG.degree 4 = 3 := by decide
 
@@ -367,7 +365,8 @@ lemma osf_peeledBoxForest_twoStar (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := hlab
   obtain ⟨Vset, e, F₀, heval, hF₀adj, hF₀ac, hdeg⟩ :=
     osf_exists_labelled_copy OsfDoubleStar.dsG hlabinj
-  replace hF₀ac : F₀.IsAcyclic := hF₀ac OsfDoubleStar.dsG_acyclic
+  replace hF₀ac : F₀.IsAcyclic :=
+    hF₀ac (SimpleGraph.IsAcyclic.anti OsfDoubleStar.dsG_le_jdsG OsfDoubleStar.jdsG_isTree.isAcyclic)
   set lf0 : Fin 3 → Fin 8 := fun i => match i with | 0 => 1 | 1 => 2 | 2 => 3 with hlf0
   set lf4 : Fin 3 → Fin 8 := fun i => match i with | 0 => 5 | 1 => 6 | 2 => 7 with hlf4
   set vx : Site d → (↑Vset : Type) := fun y => if y = x then e 0 else e 4 with hvxdef

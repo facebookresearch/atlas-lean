@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Topology.Instances.Matrix
 import Mathlib.Analysis.SpecificLimits.Basic
 import MathlibExt.Probability.MarkovChain.GraphWalk
@@ -26,7 +27,9 @@ insulated heat diffusion matrix is `F = β (I - (1 - β) W)⁻¹`. When `G` has 
 sums `1`; `F i j` is the probability that a random walk from `j`, which at each step stops with
 probability `β` and otherwise moves to a uniformly chosen neighbour, stops at `i`;
 `F i j deg j = F j i deg i`; and column `j` of `F` is the heat at equilibrium of a unit heat
-source at `j`, the unique solution `x` of `x = β e_j + (1 - β) W x`.
+source at `j`, the unique solution `x` of `x = β e_j + (1 - β) W x`. For a score vector `h`, the
+exchanged heat matrix `E = F D_h`, with `D_h` the diagonal matrix of `h`, has as its column `j` the
+heat at equilibrium of the heat `h j` placed on `j`, and need not be symmetric.
 
 The walk is the absorbing Markov chain on `V ⊕ V`, a walking copy `inl v` and a stopped copy
 `inr v` of each vertex, with the column-stochastic transition matrix
@@ -41,13 +44,22 @@ the probability of stopping at `i`, is `F i j`.
   `0 < β ≤ 1`, the invertibility and the Neumann series; nonnegativity and unit column sums; the
   random walk with restart; the identity `F i j deg j = F j i deg i`, with `F i j = F j i`
   exactly when `F i j = 0` or `deg i = deg j`; and the equilibrium equation of a unit heat source.
+* `SimpleGraph.insulatedHeatDiffusionMatrix_mul_diagonal_equilibrium`: for a vector `h`, column
+  `j` of the exchanged heat matrix `E = F D_h` is the equilibrium of the heat `h j` placed on `j`,
+  the unique solution `x` of `x = β h_j e_j + (1 - β) W x`. It follows from the unit-source case by
+  linearity and the invertibility of `I - (1 - β) W`.
+* `SimpleGraph.exists_not_isSymm_insulatedHeatDiffusionMatrix_mul_diagonal`: `E` need not be
+  symmetric. The example is derived here: on the complete graph on two vertices with
+  `β = 1 / 2`, `F` has columns `(2 / 3, 1 / 3)` and `(1 / 3, 2 / 3)`, by the unit-source
+  equilibrium equation, so for the scores `h = (2, 1)` the entries `E 0 1 = 1 / 3` and
+  `E 1 0 = 2 / 3` differ, although `F` itself is symmetric there.
 
 ## References
 
 * M. D. M. Leiserson, F. Vandin, H.-T. Wu, J. R. Dobson, J. V. Eldridge, et al., "Pan-cancer
   network analysis identifies combinations of rare somatic mutations across pathways and protein
-  complexes", *Nature Genetics* 47(2) (2015), 106–114, Online Methods, "HotNet2", paragraph
-  "Heat Diffusion". https://doi.org/10.1038/ng.3168
+  complexes", *Nature Genetics* 47(2) (2015), 106–114, Online Methods, "HotNet2", paragraphs
+  "Heat Diffusion" and "Exchanged heat matrix". https://doi.org/10.1038/ng.3168
 * F. Chung, "The heat kernel as the pagerank of a graph", *Proceedings of the National Academy of
   Sciences* 104(50) (2007), 19735–19740, https://doi.org/10.1073/pnas.0708838104, and P. Berkhin,
   "Bookmark-coloring algorithm for personalized PageRank computing", *Internet Mathematics* 3(1)
@@ -258,5 +270,92 @@ theorem insulatedHeatDiffusionMatrix_spec (hG : ∀ v, 0 < G.degree v) {β : ℝ
       rw [← mulVec_smul, ← h, mulVec_mulVec, nonsing_inv_mul M hMdet, one_mulVec]
     · intro h
       rw [h, mulVec_smul, mulVec_mulVec, mul_nonsing_inv M hMdet, one_mulVec]
+
+/-- **Exchanged heat is the heat at equilibrium of a scaled heat source.** Let `G` be a finite
+simple graph with no isolated vertices (`0 < deg v` for every `v`), let `W i j = 1 / deg j` for
+adjacent `i` and `j` and `W i j = 0` otherwise, let `0 < β ≤ 1`, let
+`F = β (I - (1 - β) W)⁻¹`, and let `h` be a real vector. The exchanged heat matrix `E = F D_h`,
+where `D_h` is the diagonal matrix of `h`, has entries `E i j = F i j * h j`. For every `j`, its
+column `(E i j)ᵢ` is the heat at equilibrium when heat `h j` is placed on `j`: the unique vector
+`x` with `x = β h_j e_j + (1 - β) W x`, in which each vertex `k` passes the fraction `1 - β` of
+its heat `x k` to its neighbours in equal shares.
+
+Source: M. D. M. Leiserson, F. Vandin, H.-T. Wu, J. R. Dobson, J. V. Eldridge, et al., "Pan-cancer
+network analysis identifies combinations of rare somatic mutations across pathways and protein
+complexes", *Nature Genetics* 47(2) (2015), 106–114, Online Methods, "HotNet2", paragraph
+"Exchanged heat matrix" (`E = F D_h`, and `E(i, j) = F(i, j) h(j)` is the amount of heat that
+diffuses from `j` to `i` when heat `h(j)` is placed on `j`), with the equilibrium of the insulated
+heat diffusion process from the paragraph "Heat Diffusion". https://doi.org/10.1038/ng.3168 -/
+theorem insulatedHeatDiffusionMatrix_mul_diagonal_equilibrium (hG : ∀ v, 0 < G.degree v)
+    {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) (h : V → ℝ) :
+    let W : Matrix V V ℝ := Matrix.of fun i j ↦ if G.Adj i j then (G.degree j : ℝ)⁻¹ else 0
+    ∀ j (x : V → ℝ), x = (β * h j) • Pi.single j 1 + (1 - β) • (W *ᵥ x) ↔
+      x = fun i ↦ (G.insulatedHeatDiffusionMatrix β * diagonal h) i j := by
+  intro W j x
+  obtain ⟨⟨hunit, -⟩, -, -, -, hunitSource⟩ := G.insulatedHeatDiffusionMatrix_spec hG hβ₀ hβ₁
+  set F := G.insulatedHeatDiffusionMatrix β
+  set M : Matrix V V ℝ := 1 - (1 - β) • W with hM
+  -- A vector solves `x = a e_j + (1 - β) W x` exactly when `M x = a e_j`.
+  have hkey (a : ℝ) (y : V → ℝ) :
+      y = a • Pi.single j 1 + (1 - β) • (W *ᵥ y) ↔ M *ᵥ y = a • Pi.single j 1 := by
+    rw [hM, sub_mulVec, one_mulVec, smul_mulVec]
+    constructor <;> intro hy
+    · nth_rewrite 1 [hy]; abel
+    · rw [← hy]; abel
+  have hcol : (fun i ↦ (F * diagonal h) i j) = h j • fun i ↦ F i j := by
+    funext i
+    simp [mul_diagonal, mul_comm]
+  have hF : M *ᵥ (fun i ↦ F i j) = β • Pi.single j 1 :=
+    (hkey β _).1 ((hunitSource j _).2 rfl)
+  have hinj : Function.Injective M.mulVec := Matrix.mulVec_injective_iff_isUnit.2 hunit
+  rw [hkey, hcol]
+  constructor
+  · intro hx
+    refine hinj ?_
+    rw [hx, mulVec_smul, hF, smul_smul, mul_comm]
+  · intro hx
+    rw [hx, mulVec_smul, hF, smul_smul, mul_comm]
+
+/-- **The exchanged heat matrix is in general not symmetric.** There are a simple graph `G` on two
+vertices with no isolated vertices, an insulating parameter `0 < β ≤ 1` and nonnegative scores
+`h` such that the exchanged heat matrix `E = F D_h` is not symmetric, where
+`F = β (I - (1 - β) W)⁻¹` is the insulated heat diffusion matrix of `G` and `D_h` is the diagonal
+matrix of `h`.
+
+Source: M. D. M. Leiserson, F. Vandin, H.-T. Wu, J. R. Dobson, J. V. Eldridge, et al., "Pan-cancer
+network analysis identifies combinations of rare somatic mutations across pathways and protein
+complexes", *Nature Genetics* 47(2) (2015), 106–114, Online Methods, "HotNet2", paragraph
+"Exchanged heat matrix" ("the similarity `E(i, j)` is also not symmetric").
+https://doi.org/10.1038/ng.3168 -/
+theorem exists_not_isSymm_insulatedHeatDiffusionMatrix_mul_diagonal :
+    ∃ (G : SimpleGraph (Fin 2)) (_ : DecidableRel G.Adj) (β : ℝ) (h : Fin 2 → ℝ),
+      (∀ v, 0 < G.degree v) ∧ 0 < β ∧ β ≤ 1 ∧ (∀ i, 0 ≤ h i) ∧
+        ¬ (G.insulatedHeatDiffusionMatrix β * diagonal h).IsSymm := by
+  -- The complete graph on two vertices, with `β = 1 / 2` and scores `h = (2, 1)`.
+  have hdeg : ∀ v, (⊤ : SimpleGraph (Fin 2)).degree v = 1 := by decide
+  have hpos : ∀ v, 0 < (⊤ : SimpleGraph (Fin 2)).degree v := fun v ↦ by rw [hdeg]; norm_num
+  have hspec := (⊤ : SimpleGraph (Fin 2)).insulatedHeatDiffusionMatrix_spec hpos
+    (β := 1 / 2) (by norm_num) (by norm_num)
+  set F := (⊤ : SimpleGraph (Fin 2)).insulatedHeatDiffusionMatrix (1 / 2)
+  -- Column `0` of `F` is `(2 / 3, 1 / 3)` and column `1` is `(1 / 3, 2 / 3)`.
+  have hcol0 : (![2 / 3, 1 / 3] : Fin 2 → ℝ) = fun i ↦ F i 0 := by
+    refine (hspec.2.2.2.2 0 _).1 ?_
+    funext i
+    fin_cases i <;> simp [hdeg, Matrix.vecHead, Matrix.vecTail] <;> norm_num
+  have hcol1 : (![1 / 3, 2 / 3] : Fin 2 → ℝ) = fun i ↦ F i 1 := by
+    refine (hspec.2.2.2.2 1 _).1 ?_
+    funext i
+    fin_cases i <;> simp [hdeg, Matrix.vecHead, Matrix.vecTail] <;> norm_num
+  have h10 : F 1 0 = 1 / 3 := by simpa using (congrFun hcol0 1).symm
+  have h01 : F 0 1 = 1 / 3 := by simpa using (congrFun hcol1 0).symm
+  refine ⟨⊤, inferInstance, 1 / 2, ![2, 1], hpos, by norm_num, by norm_num, ?_, ?_⟩
+  · intro i
+    fin_cases i <;> norm_num
+  · intro hsymm
+    have := congrFun (congrFun hsymm 0) 1
+    rw [transpose_apply, mul_diagonal, mul_diagonal] at this
+    change F 1 0 * ![2, 1] 0 = F 0 1 * ![2, 1] 1 at this
+    rw [h10, h01] at this
+    norm_num at this
 
 end SimpleGraph
