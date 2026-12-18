@@ -1,7 +1,7 @@
 # Reasoning about dependencies
 
 - [A join dependency is acyclic if and only if it is equivalent to a set of multivalued dependencies](acyclic-join-dependencies-are-equivalent-to-sets-of-mvds.md)
-- [Complexity of implication of join dependencies](complexity-of-implication-of-join-dependencies.md)
+- [Complexity of implication of join dependencies](join-dependency-implication/README.md)
 - [Containment of tableau queries under functional and join dependencies via the chase](containment-under-fds-and-jds-via-the-chase.md)
 - [Inference rules for functional and multivalued dependencies are sound and complete](fd-and-mvd-inference-rules-are-sound-and-complete.md)
 - [Finite and unrestricted implication coincide for functional dependencies and for inclusion dependencies](finite-and-unrestricted-implication-coincide-for-pure-dependencies.md)
