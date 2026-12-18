@@ -13,7 +13,7 @@ The same holds with the identity constant added (Theorem 12 of the source, signa
 
 ## Proof depends on
 
-- [The prefix class ∀∃∀ with one binary relation is undecidable](../../undecidable-prefix-classes/the-prefix-class-forall-exists-forall-is.md)
+- [The Kahr–Moore–Wang class is a conservative reduction class](../../undecidable-prefix-classes/kahr-class/kahr-moore-wang-class-is-a-conservative-reduction-class.md)
 
 ## Expansion
 
