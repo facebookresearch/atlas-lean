@@ -2,11 +2,11 @@
 
 The return distribution of a policy $\pi$ at $(x,a)$ is the law of the discounted sum of rewards $\sum_t \gamma^t R_t$ along the trajectory that starts in state $x$ with action $a$ and then follows $\pi$.
 
-Fix a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) $\mathsf{p}$ with $M_1 < \infty$, a discount $\gamma \in [0,1)$ and a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) $\pi$. On $S = \mathcal{X} \times \mathcal{A} \times \mathbb{R}$, with the discrete $\sigma$-algebras on the finite sets $\mathcal{X}$ and $\mathcal{A}$ and the Borel sets on $\mathbb{R}$ (a nonempty standard Borel space), let $\kappa$ be the Markov kernel
+Fix a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) $\mathsf{p}$ with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, and whose [reward moment](../reward-moment.md) of order $1$ satisfies $M_1 < \infty$, a discount $\gamma \in [0,1)$ and a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) $\pi$. On $S = \mathcal{X} \times \mathcal{A} \times \mathbb{R}$, with the discrete $\sigma$-algebras on the finite sets $\mathcal{X}$ and $\mathcal{A}$ and the Borel sets on $\mathbb{R}$ (a nonempty standard Borel space), let $\kappa$ be the Markov kernel
 
 $$\kappa\bigl((x,a,s), \{x'\} \times \{a'\} \times B\bigr) = \mathsf{p}(B, x' \mid x,a) \, \pi(a' \mid x'),$$
 
-which ignores the last coordinate $s$ of the current state; it is measurable because it factors through the projection to the finite set $\mathcal{X} \times \mathcal{A}$, and each $\kappa(y, \cdot)$ is a probability measure. For $(x,a) \in \mathcal{X} \times \mathcal{A}$ let $\mathbb{P}_{x,a}$ be the [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md) on $S^{\mathbb{N}}$ of $\kappa$ with initial law the Dirac mass at $(x,a,0)$, and write the coordinates of a path as $\omega_t = (X_t, A_t, R_{t-1})$, so that $(X_0, A_0) = (x,a)$, the pair $(R_t, X_{t+1})$ has law $\mathsf{p}(\cdot \mid X_t, A_t)$ given the past, and $A_{t+1}$ has law $\pi(\cdot \mid X_{t+1})$ given the past and $(R_t, X_{t+1})$. The return is
+with $\mathsf{p}(\cdot, x' \mid x,a)$ the [reward measures](../reward-measure.md). The kernel $\kappa$ ignores the last coordinate $s$ of the current state; it is measurable because it factors through the projection to the finite set $\mathcal{X} \times \mathcal{A}$, and each $\kappa(y, \cdot)$ is a probability measure. For $(x,a) \in \mathcal{X} \times \mathcal{A}$ let $\mathbb{P}_{x,a}$ be the [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md) on $S^{\mathbb{N}}$ of $\kappa$ with initial law the Dirac mass at $(x,a,0)$, and write the coordinates of a path as $\omega_t = (X_t, A_t, R_{t-1})$, so that $(X_0, A_0) = (x,a)$, the pair $(R_t, X_{t+1})$ has law $\mathsf{p}(\cdot \mid X_t, A_t)$ given the past, and $A_{t+1}$ has law $\pi(\cdot \mid X_{t+1})$ given the past and $(R_t, X_{t+1})$. The return is
 
 $$G(\omega) = \sum_{t \ge 0} \gamma^t R_t(\omega)$$
 
@@ -18,15 +18,17 @@ Each $\eta_\pi^{(x,a)}$ is defined by starting the chain at $(x,a)$, so no condi
 
 ## Depends on
 
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
 - [Law of a random element](../../../../../Probability/foundations/probability-measures/probability-measure-map.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Reward measure of a reward–transition kernel at a next state](../reward-measure.md)
 
 ## Proof depends on
 
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
 - [Initial distribution of the canonical Markov chain measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-initial-distributio.md)
 - [Markov property of the canonical Markov chain measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-cond-distrib.md)

@@ -1,6 +1,6 @@
 # Uniqueness of the planted clique
 
-Fix $\varepsilon > 0$, and for each $n$ let $S \subseteq \{1, \dots, n\}$ have size $k = |S| \ge \varepsilon\sqrt n$. Then almost surely, that is with probability tending to $1$ as $n \to \infty$, the planted set $S$ is the unique largest clique of $G(n, 1/2, S)$: every other clique has fewer than $k$ vertices.
+Fix $\varepsilon > 0$, and for each $n$ let $S \subseteq \{1, \dots, n\}$ have size $k = |S|$, where $k \ge \varepsilon\sqrt n$ for all sufficiently large $n$. Then almost surely, that is with probability tending to $1$ as $n \to \infty$, the planted set $S$ is the unique largest clique of $G(n, 1/2, S)$: every other clique has fewer than $k$ vertices.
 
 ## Proof sketch
 
