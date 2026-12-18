@@ -1,7 +1,8 @@
-# h_max and h_add
+# Max and additive costs, reachability and consistency
 
-This node collects the definitions of the $h_{\max}$ and $h_{\mathrm{add}}$ heuristics for STRIPS tasks in
-positive normal form with nonnegative operator costs, and their properties.
+For STRIPS tasks in positive normal form with nonnegative real operator costs, this node covers
+cost propagation for $h_{\max}$ and $h_{\mathrm{add}}$, its relation to relaxed reachability and
+the consistency of the resulting heuristics.
 
 ## Expansion
 
