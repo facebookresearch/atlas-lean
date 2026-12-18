@@ -14,6 +14,7 @@ Formal division writes a series as a multiple of the divisor plus a polynomial o
 - [Formal Weierstrass preparation over a complete local ring](preparation.md)
 - [Reading the prepared factors from division of a monomial](from-the-monomial.md)
 - [The degree of the prepared polynomial is the residue order](degree.md)
+- [Open-disk resultants](open-disk-resultants/README.md)
 - [Uniqueness of prepared factors over a separated local ring](preparation-uniqueness.md)
 - [Polynomial and formal power series quotients by a distinguished polynomial](quotient.md)
 
