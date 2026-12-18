@@ -25964,6 +25964,7 @@
   "PhyslibExt/FluidDynamics/MolecularDimensions": {"to": "Physics/fluid-mechanics/low-reynolds-number-flow", "title": "Filtration and sedimentation"},
   "PhyslibExt/FluidDynamics/PerfectGasPorts": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Compressible flow of a perfect gas: stagnation, nozzles and normal shocks"},
   "PhyslibExt/FluidDynamics/PipeFrictionPorts": {"to": "Physics/fluid-mechanics/pipe-and-channel-flow", "title": "Guarded Darcy friction loss and its dissipated power"},
+  "PhyslibExt/FluidDynamics/PorousMedia/DarcyLaw": {"to": "Physics/fluid-mechanics/porous-media", "title": "Flow in porous media"},
   "PhyslibExt/FluidDynamics/PrandtlRankineHugoniot": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Oblique shock waves"},
   "PhyslibExt/FluidDynamics/RotorPorts": {"to": "Physics/fluid-mechanics/aerodynamics-and-turbomachinery", "title": "Turbomachine rotors and actuator disks"},
   "PhyslibExt/FluidDynamics/ScalarShockPorts": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Scalar shocks: jump relations for one-dimensional conservation laws"},
