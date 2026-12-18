@@ -10,7 +10,7 @@ The *spectrum form of Brennan's conjecture* asserts that $B_{\mathcal S}(-2)=1$.
 
 ## Remarks
 
-**The sources' formulation.** Hedenmalm and Shimorin: "The well-known Brennan conjecture is equivalent to the statement that $R_{CM}=2$, which may also be expressed as $B_{\mathcal S}(-2)=1$." (Section 1). Their $\beta_\varphi(t)$ is "the infimum of all values of $\beta$" for which $M_t[\varphi'](r)=O\big((1-r)^{-\beta}\big)$ as $r\to1$, with $M_t[\varphi'](r)=\frac1{2\pi}\int_{-\pi}^{\pi}|\varphi'(re^{i\theta})|^t\,d\theta$, and $B_{\mathcal S}(t)=\sup_{\varphi\in\mathcal S}\beta_\varphi(t)$ (Section 1). Bertilsson writes that Brennan's conjecture in the form (1.14) is equivalent to $\int_{|z|=r}|f'(z)|^{-2}\,d\theta=O\big((1-r)^{-1-\varepsilon}\big)$ for all $\varepsilon>0$, $f\in\mathcal S$, "in other words $B(-2)=1$" (Section 1.1).
+**The sources' formulation.** Hedenmalm and Shimorin (Section 1) recall that Brennan's familiar conjecture amounts to $R_{CM}=2$, or equivalently to $B_{\mathcal S}(-2)=1$. Their $\beta_\varphi(t)$ is the infimum of the $\beta$ with $M_t[\varphi'](r)=O\big((1-r)^{-\beta}\big)$ as $r\to1$, where $M_t[\varphi'](r)=\frac1{2\pi}\int_{-\pi}^{\pi}|\varphi'(re^{i\theta})|^t\,d\theta$, and $B_{\mathcal S}(t)=\sup_{\varphi\in\mathcal S}\beta_\varphi(t)$ (Section 1). Bertilsson writes that Brennan's conjecture in the form (1.14) is equivalent to $\int_{|z|=r}|f'(z)|^{-2}\,d\theta=O\big((1-r)^{-1-\varepsilon}\big)$ for all $\varepsilon>0$, $f\in\mathcal S$, that is, to $B(-2)=1$ (Section 1.1).
 
 **Known results.** Hedenmalm and Shimorin obtain, as a sample of their estimates, $B_{\mathcal S}(-2)\le1.218$ (Section 1).
 
