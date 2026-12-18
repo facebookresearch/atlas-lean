@@ -24,7 +24,7 @@ None.
 
 ## Informally uses
 
-- [Eigenvectors of the one-dimensional discrete Dirichlet Laplacian](../numerical-boundary-value-problems/eigenvectors-of-the-one-dimensional-discrete-dirichlet-laplacian.md): use part 1 with $N + 1$ mesh intervals, so $h = 1/(N + 1)$. Multiplying the operator $-D_h^2$ and its eigenvalues by $h^2$ gives $K$ and the eigenvalues $2 - 2\cos(j\pi/(N + 1))$ for the same sine vectors, yielding item 1 above.
+- [Eigenvectors of the one-dimensional discrete Dirichlet Laplacian](../discretization-of-differential-equations/numerical-boundary-value-problems/eigenvectors-of-the-one-dimensional-discrete-dirichlet-laplacian.md): use part 1 with $N + 1$ mesh intervals, so $h = 1/(N + 1)$. Multiplying the operator $-D_h^2$ and its eigenvalues by $h^2$ gives $K$ and the eigenvalues $2 - 2\cos(j\pi/(N + 1))$ for the same sine vectors, yielding item 1 above.
 
 ## Related topics
 

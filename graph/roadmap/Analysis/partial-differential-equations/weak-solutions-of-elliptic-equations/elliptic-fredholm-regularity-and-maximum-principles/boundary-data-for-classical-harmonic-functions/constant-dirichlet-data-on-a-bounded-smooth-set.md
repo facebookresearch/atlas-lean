@@ -13,7 +13,7 @@ has precisely the constant solution $u(x)=c$.
 - [Has Smooth Boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 

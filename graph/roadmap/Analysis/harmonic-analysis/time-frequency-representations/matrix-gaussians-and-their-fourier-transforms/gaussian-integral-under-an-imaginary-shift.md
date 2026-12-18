@@ -13,7 +13,7 @@ $$
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative in $k$ of the integrand is $i$ times its derivative in $x$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative in $k$ of the integrand is $i$ times its derivative in $x$.
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiate with respect to the imaginary shift.
 - [Integrability of Gaussian moments of bounded data](../../../real-functions/integration/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md): The linked moments justify integrability of a local majorant for differentiation; (11.25) uses differentiation under the integral without specifying a majorant.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): Apply the formula on finite intervals and pass to infinity using integrability and the two vanishing Gaussian boundary values.

@@ -11,7 +11,7 @@ $$\varphi^{-1}(p, q, 0) = \left(\frac{2p}{p^2 + q^2 + 1}, \frac{2q}{p^2 + q^2 + 
 ## Depends on
 
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
-- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md)
+- [Unit Sphere](../../harmonic-analysis/sphere-restriction-exponent/unit-sphere.md)
 - [Extended complex plane](extended-complex-plane.md)
 
 ## Expansion

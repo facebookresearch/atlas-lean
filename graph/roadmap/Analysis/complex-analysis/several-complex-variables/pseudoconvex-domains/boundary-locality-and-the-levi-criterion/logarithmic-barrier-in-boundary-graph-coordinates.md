@@ -12,7 +12,7 @@ Then for a sufficiently large constant $A>0$, the function $-\log(-r(z))+A\|z\|^
 - [Complex Hessian](../../complex-hessian/complex-hessian.md): the linked matrix places the holomorphic derivative in the row; its transpose has the barred-row convention used here.
 - [Is Semipositive Hessian](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-semipositive-hessian.md)
 - [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): the smooth barrier is tested by the submean inequality on affine complex lines.
-- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

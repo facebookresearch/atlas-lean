@@ -33,7 +33,7 @@ whenever $\|A u_{k+1} - y^\delta\|_Y \ge \delta$. Under $\xi^\dagger = A^* w \in
 
 ## Proof depends on
 
-- [Three-point identity for Bregman divergences](../../convex-analysis-and-variations/mirror-descent/bregman-three-point.md)
+- [Three-point identity for Bregman divergences](../../convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman-three-point.md)
 - [Elementary properties of generalized Bregman distances](bregman-distance-basic-properties.md)
 - [Fermat's rule for convex functions](../../convex-analysis-and-variations/subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
 - [Existence, stability, and convergence of Banach-space variational regularization](variational-tikhonov-existence-stability-convergence.md)

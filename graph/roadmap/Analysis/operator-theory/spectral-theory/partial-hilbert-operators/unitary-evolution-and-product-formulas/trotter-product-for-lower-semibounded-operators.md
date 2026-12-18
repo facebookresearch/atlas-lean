@@ -28,7 +28,7 @@ Attach the telescoping estimate on the complete graph-norm domain, the right der
 ## Related topics
 
 - [Trotter product formula for unitary groups](trotter-product-for-unitary-groups.md) — the real-time unitary formula.
-- [Trotter product formula](../../../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/tendsto-trotter-product.md) — the normed-algebra formula.
+- [Trotter product formula](../../../../operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-trotter-product.md) — the normed-algebra formula.
 
 ## Sources
 

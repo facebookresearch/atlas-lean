@@ -22,7 +22,7 @@ Thus each summand uses two saturations taken in the original factor rings; only 
 ## Depends on
 
 - The base is a [Field](../../../../Algebra/rings-and-fields/field.md); the [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) hypothesis applies separately to $A$, $B$ and $R$.
-- The underlying $k$-module of $R$ uses [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md); multiplication sends $(a\otimes b)(a'\otimes b')$ to $aa'\otimes bb'$.
+- The underlying $k$-module of $R$ uses [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md); multiplication sends $(a\otimes b)(a'\otimes b')$ to $aa'\otimes bb'$.
 - For an [Ideal of a ring](../../ideal.md), use [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) for the maps $a\mapsto a\otimes1$ and $b\mapsto1\otimes b$; only extension is used in the formula.
 - [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md) gives the sums, products and their ordinary powers; the finite stages in each saturation are instances of [Colon of two ideals](../../operations-on-ideals/colon-ideal.md).
 

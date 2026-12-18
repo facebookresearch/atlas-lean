@@ -5,14 +5,14 @@ Let $H_0=-\Delta$ in complex $L^2(\mathbb R^n)$, with domain $H^2(\mathbb R^n)$,
 ## Depends on
 
 - [Short-range condition from exterior resolvent tails](short-range-condition-from-exterior-resolvent-tails.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on
 
 - [Equivalence of input and output tail integrability](equivalence-of-input-and-output-tail-integrability.md): use integrability on the output side at the common point. These tail norms are nonincreasing in radius since the exterior projections are nested.
 - [Bounded inverse theorem](../../../bounded-operators/bounded-inverse-theorem.md): the two self-adjoint graph domains coincide with equivalent graph norms, and their resolvents map boundedly into this domain. The free resolvent maps boundedly into the Sobolev space of order two.
 - [Compactness of products of multiplication and Fourier multipliers](../../../integral-and-multiplication/free-laplacian/products-of-position-and-fourier-multipliers.md): gives compactness of the localized free resolvent.
-- [Compact operators as a closed star ideal](../../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the bounded left factor preserves compactness, and a norm limit of compact operators is compact.
+- [Compact operators as a closed star ideal](../../calkin/compact-endomorphism-closed-star-ideal.md): the bounded left factor preserves compactness, and a norm limit of compact operators is compact.
 - [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md): for real $V$, the adjoint of the bounded product $V R_H(\bar z)$ extends $R_H(z)V$ from the multiplier domain. Use that bounded extension on the localized compact products.
 
 ## Expansion

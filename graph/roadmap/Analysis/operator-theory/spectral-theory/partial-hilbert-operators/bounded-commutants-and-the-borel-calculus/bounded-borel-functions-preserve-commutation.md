@@ -13,7 +13,7 @@ Let $A$ be self-adjoint and $B$ bounded on a separable complex Hilbert space. If
 
 - [Domain intertwining test for resolvent commutation](domain-intertwining-test-for-resolvent-commutation.md): transfers commutation to every resolvent point, including both members of a nonreal conjugate pair.
 - [Uniform approximation by a resolvent coordinate](uniform-approximation-by-a-resolvent-coordinate.md): use a nonreal conjugate pair on the real line.
-- [Contractive linear map of bounded spectral integration](../../../../not-yet-classified/integral/spectral-integral-clm.md): uniform approximation transfers commutation from resolvent polynomials to continuous functions vanishing at infinity.
+- [Contractive linear map of bounded spectral integration](../../integral/spectral-integral-clm.md): uniform approximation transfers commutation from resolvent polynomials to continuous functions vanishing at infinity.
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): for each $u$, approximate $f$ in $L^2(\mu_u+\mu_{Bu})$ so the same approximants converge on both vectors.
 
 ## Sources

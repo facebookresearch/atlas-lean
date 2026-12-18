@@ -22,12 +22,12 @@ The determinant is the complex Jacobian determinant, not its modulus. Interchang
 
 - [Mixed coordinates for transverse divisors](mixed-coordinates-for-transverse-divisors.md)
 - [Holomorphic Forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
-- [Wedge Prod](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-prod.md)
-- [Wedge Fin](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-fin.md)
+- [Wedge Prod](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod.md)
+- [Wedge Fin](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin.md)
 
 ## Proof depends on
 
-- [Wedge products of linear forms are determinants](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-prod-apply.md)
+- [Wedge products of linear forms are determinants](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod-apply.md)
 
 ## Expansion
 

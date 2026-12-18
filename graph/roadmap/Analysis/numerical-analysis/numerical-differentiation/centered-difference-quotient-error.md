@@ -10,8 +10,8 @@ so the centered difference quotient is a second-order approximation of $f'(x)$.
 
 Proof prerequisites:
 
-- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
-- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

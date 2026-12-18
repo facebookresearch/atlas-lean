@@ -17,7 +17,7 @@ For a comparison allowing deletions only, the length is the number of matching l
 
 - [The Erdős–Rényi law with shifts](longest-match-shifts/ae-tendsto-longest-match-div-log.md)
 - [Erdős–Rényi law with shifts for finite Markov chains](erdos-renyi-law-with-shifts-for-finite-markov-chains.md)
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 - [First moment method](../../../Combinatorics/probabilistic-combinatorics/first-and-second-moment-methods/measure-real-one-le-le-integral.md)
 
 ## Proof

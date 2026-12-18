@@ -26,7 +26,7 @@ during the first $t$ plays; the source fixes no rule among arms with equal bound
 - [History of a bandit interaction](../canonical-bandit-model/history.md)
 - [Policy for a stochastic bandit](../canonical-bandit-model/policy.md)
 - [Pull count of an arm](../canonical-bandit-model/pull-count.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

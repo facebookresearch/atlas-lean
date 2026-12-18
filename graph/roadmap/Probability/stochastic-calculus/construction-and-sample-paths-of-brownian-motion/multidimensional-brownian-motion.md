@@ -15,8 +15,8 @@ For a positive semidefinite $d\times d$ matrix $C$, with positive semidefinite s
 ## Depends on
 
 - [Existence of Brownian motion](exists-is-brownian-real.md)
-- [Positive elements are the squares of positive elements](../../../Analysis/operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
-- [Positive square roots are unique](../../../Analysis/operator-algebras/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
+- [Positive elements are the squares of positive elements](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
+- [Positive square roots are unique](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
 - [$d$-dimensional Brownian motion](d-dimensional-brownian-motion.md)
 
 ## Proof depends on

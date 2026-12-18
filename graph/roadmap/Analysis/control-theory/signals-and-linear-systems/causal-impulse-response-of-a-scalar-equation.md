@@ -10,7 +10,7 @@ for every smooth compactly supported test function $\varphi$ on $\mathbb R$. The
 
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): here the time domain for testing is the whole real line, including zero.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): $\varphi^{(k)}$ is the $k$-th derivative.
+- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): $\varphi^{(k)}$ is the $k$-th derivative.
 
 ## Related topics
 

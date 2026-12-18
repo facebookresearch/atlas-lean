@@ -21,7 +21,7 @@ Thus $u(\cdot,t)$ tends uniformly to zero as $t\to\infty$. The estimate uses the
 - [Fundamental solution of the heat equation](../heat-kernel.md)
 - [Heat convolution](../heat-convolution.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 
 ## Proof depends on
 

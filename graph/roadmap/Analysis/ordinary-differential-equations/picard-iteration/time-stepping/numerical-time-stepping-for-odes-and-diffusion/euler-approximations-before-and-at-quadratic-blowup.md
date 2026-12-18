@@ -5,12 +5,12 @@ For the real initial value problem $y'=y^2/3$, $y(0)=1$, take explicit Euler ste
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the scalar differential equation fixes the derivative from the current state.
-- [Is Theta Step](../../../../numerical-analysis/euler-method/is-theta-step.md): at parameter zero the step uses only the field at the current grid point.
+- [Is Theta Step](../../../../numerical-analysis/discretization-of-differential-equations/euler-method/is-theta-step.md): at parameter zero the step uses only the field at the current grid point.
 
 ## Proof depends on
 
-- [The Euler tableau gives the explicit Euler step](../../../../numerical-analysis/runge-kutta-methods/euler-step.md): substitute the quadratic field in the explicit update.
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md): on the forward solution interval $y'\ge0$, so $y\ge1$. Then $(1/y)'=-1/3$, hence $1/y=1-x/3$. The resulting profile solves the IVP on $0\le x<3$ and diverges at the right endpoint.
+- [The Euler tableau gives the explicit Euler step](../../../../numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/euler-step.md): substitute the quadratic field in the explicit update.
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): on the forward solution interval $y'\ge0$, so $y\ge1$. Then $(1/y)'=-1/3$, hence $1/y=1-x/3$. The resulting profile solves the IVP on $0\le x<3$ and diverges at the right endpoint.
 
 ## Sources
 

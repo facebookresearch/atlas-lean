@@ -10,7 +10,7 @@ Let $f:\mathbb R\to\mathbb R$ be continuous, $f(c)=0$, and suppose $f$ has no ze
 
 - [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): differentiate the primitive only at interior states where $f$ is nonzero. Locally split off the finite improper part at an interior state $u_0$ and differentiate the ordinary integral from $u_0$ to $u$.
 - [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md)
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): one way to justify the endpoint derivative is to apply the mean value theorem to the inverse on the interval between $0$ and an interior time; its interior derivative tends to $f(c)=0$.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): one way to justify the endpoint derivative is to apply the mean value theorem to the inverse on the interval between $0$ and an interior time; its interior derivative tends to $f(c)=0$.
 
 ## Expansion
 
