@@ -137,3 +137,41 @@ theorem derives_of_finitelyImplies {V : Type*} (hV : Nonempty (ℕ ≃ V)) {F : 
   exact hs.2 (Function.Embedding.refl _) d.rhs fun p => (hmatch p).symm.trans (fill_at _ _ _ p)
 
 end Cslib.Databases.IND
+
+namespace Cslib.Databases
+
+universe u v
+
+/-- **Finite and unrestricted implication coincide for functional and inclusion dependencies.**
+Let `V` be a countably infinite value type, given by an equivalence with `ℕ`, and `S` a finite
+schema. Both finite implication (`Dependency.FinitelyImplies`) and unrestricted implication
+(`Dependency.Implies`) use the same satisfaction relation (`Dependency.HoldsIn`) for schema
+dependencies. For every set `F` of functional dependencies on `S` and every functional
+dependency `σ` on `S`, `F` finitely implies `σ` if and only if `F` implies `σ` without
+restriction; the same equivalence holds when all the hypotheses and the conclusion are
+inclusion dependencies. Compare Abiteboul, Hull and Vianu, *Foundations of Databases*,
+Theorem 9.2.3, p. 199, which also covers join dependencies; the formulation over a countably
+infinite value type is derived here. -/
+theorem finitelyImplies_iff_implies_fd_ind
+    (S : RelationalSchema.{u, v}) (V : Type) (hV : Nonempty (ℕ ≃ V)) :
+    (∀ (F : Set (Dependency S)) (R : S.Name) (f : FD (S.Attr R)),
+      (∀ d ∈ F, ∃ (R' : S.Name) (f' : FD (S.Attr R')), d = Dependency.functional R' f') →
+      (Dependency.FinitelyImplies V F (Dependency.functional R f) ↔
+        Dependency.Implies V F (Dependency.functional R f))) ∧
+    ∀ (F : Set (Dependency S)) (d : IND S),
+      (∀ g ∈ F, ∃ (d' : IND S), g = Dependency.inclusion d') →
+      (Dependency.FinitelyImplies V F (Dependency.inclusion d) ↔
+        Dependency.Implies V F (Dependency.inclusion d)) := by
+  refine ⟨fun F R f hF => Dependency.finitelyImplies_iff_implies_functional F R f hF,
+    fun F d hF => ⟨fun h => ?_, Dependency.finitelyImplies_of_implies⟩⟩
+  have hd : IND.Derives {d' | Dependency.inclusion d' ∈ F} d := by
+    apply IND.derives_of_finitelyImplies hV
+    intro I hfin hI
+    apply h I hfin
+    intro g hg
+    obtain ⟨d', rfl⟩ := hF g hg
+    exact hI _ ⟨d', hg, rfl⟩
+  intro I hI
+  exact hd.sound I fun f hf => hI _ hf
+
+end Cslib.Databases

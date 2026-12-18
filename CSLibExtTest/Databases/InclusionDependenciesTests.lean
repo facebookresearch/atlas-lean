@@ -104,6 +104,22 @@ example : ¬ Dependency.FinitelyImplies ℕ {Dependency.functional false (⟨∅
   rintro _ (rfl : _ = _) _ (rfl : _ = _) _ (rfl : _ = _) _ _ _
   rfl
 
+-- Pulling back `a → b` along `forward` (x ↦ a, y ↦ b): two source rows that agree at x but
+-- not at y show that no target containing their images can satisfy `a → b`.
+example (I : schema.Instance ℕ) (hI : forward.HoldsIn I)
+    (h01 : (fun i : Fin 2 => if i = 0 then 0 else 1) ∈ I false)
+    (h02 : (fun i : Fin 2 => if i = 0 then 0 else 2) ∈ I false) :
+    ¬ (⟨({0} : Finset (Fin 2)).map forward.rhs, ({1} : Finset (Fin 2)).map forward.rhs⟩ :
+      FD (schema.Attr true)).HoldsIn (I true) := by
+  intro hfd
+  have hsrc := forward.fdHoldsIn_pullback ({0} : Finset (Fin 2)) ({1} : Finset (Fin 2)) hI hfd
+  have h := hsrc _ h01 _ h02 (by
+    intro a ha
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp ha
+    rw [Finset.mem_singleton.mp hi]; decide)
+    (forward.lhs (1 : Fin 2)) (Finset.mem_map_of_mem _ (Finset.mem_singleton_self (1 : Fin 2)))
+  exact absurd h (by decide)
+
 -- The two hypotheses are checked in one instance; unrestricted transitivity restricts to finite ones.
 example {S : RelationalSchema} (V : Type*) {R P T : S.Name} {k : ℕ}
     (X : Fin k ↪ S.Attr R) (Y : Fin k ↪ S.Attr P) (Z : Fin k ↪ S.Attr T) :
@@ -179,5 +195,19 @@ example : ¬ Dependency.FinitelyImplies ℕ {.inclusion indAB} (.inclusion indBA
   · obtain rfl : s = ![0, 1] := Set.mem_singleton_iff.mp hmem_s
     have h10 : (1 : ℕ) = 0 := he (0 : Fin 1)
     exact one_ne_zero h10
+
+-- Exercise 9.3(c) on one relation: R[a b] ⊆ R[a b], R[a c] ⊆ R[a b] and a → a b on R force
+-- b = c in every row, so a row (0, 1, 2) rules out all three holding together.
+private def ac : Fin 2 ↪ Fin 3 := ⟨![0, 2], by decide⟩
+
+example (I : schema.Instance ℕ) (hu : (![0, 1, 2] : Fin 3 → ℕ) ∈ I true)
+    (h₁ : (IND.mk true true 2 ab ab).HoldsIn I) (h₂ : (IND.mk true true 2 ac ab).HoldsIn I) :
+    ¬ (⟨({0} : Finset (Fin 2)).map ab, Finset.univ.map ab⟩ : FD (schema.Attr true)).HoldsIn
+      (I true) := by
+  intro hfd
+  have h := IND.eq_of_holdsIn_of_fd ab ac ab {0} (by
+    intro i hi
+    rw [Finset.mem_singleton.mp hi]; rfl) h₁ h₂ hfd _ hu (1 : Fin 2)
+  exact absurd h (by decide)
 
 end Cslib.Databases.InclusionDependenciesTests
