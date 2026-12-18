@@ -16,7 +16,7 @@ namespace MetaMathlibExt
 open FractionalIdeal
 open scoped nonZeroDivisors
 
-private lemma inPrincipal {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K]
+private lemma inPrincipal {R K : Type*} [CommRing R] [Field K] [Algebra R K]
     [IsFractionRing R K] {a x : K} (ha : a ≠ 0) :
     x ∈ spanSingleton R⁰ a ↔ x * a⁻¹ ∈ (1 : FractionalIdeal R⁰ K) := by
   rw [mem_spanSingleton,mem_one_iff]
