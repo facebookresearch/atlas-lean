@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Computability.DFA
+public import CSLibExt.Computability.Languages.Congruences.Minimality
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.BigOperators
@@ -78,19 +79,12 @@ theorem state_lower_bound {α σ : Type*} [Fintype σ] (K : ℕ) (weight : α �
   have obs (i k : ℕ) : u i ++ u k ∈ D.accepts ↔ K ≤ i+k := by
     rw [hD, (credit_spec K weight).2]
     simp [u,ha]
+  -- The suffix of `K - j` unit letters distinguishes the prefixes of `i < j` unit letters.
   have sep (i j : Fin (K+1)) (hij : i < j) : D.eval (u i.val) ≠ D.eval (u j.val) := by
-    intro he
-    let k := K-j.val
-    have he' : D.eval (u i.val ++ u k) = D.eval (u j.val ++ u k) := by
-      change D.evalFrom D.start _ = D.evalFrom D.start _
-      simp only [D.evalFrom_of_append]
-      exact congrArg (fun q => D.evalFrom q (u k)) he
-    have same : (u i.val ++ u k ∈ D.accepts) ↔ (u j.val ++ u k ∈ D.accepts) := by
-      simp only [DFA.mem_accepts,he']
-    rw [obs,obs] at same
+    refine Cslib.Language.eval_ne_of_distinguishable D rfl ⟨u (K - j.val), ?_⟩
+    rw [obs, obs]
     have hj := j.isLt
     change i.val < j.val at hij
-    dsimp [k] at same
     omega
   have inj : Function.Injective (fun i : Fin (K+1) => D.eval (u i.val)) := by
     intro i j he
