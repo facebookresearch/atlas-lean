@@ -25,9 +25,10 @@ or everywhere nonpositive. The same sign condition characterizes preservation of
 uniform mean of $|f|$. Zeros of $f$ are permitted in either case.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.34, p. 63, which asks about pointwise absolute values under
-cube noise and the equality cases at interior correlation. The single-input equality criterion
-and its equivalent global first-norm criterion are proved here. -/
+May 2021 arXiv edition, Exercise 2.34, p. 63, which states the pointwise inequality and, for
+$-1<r<1$, that equality at every input holds exactly when $f$ is everywhere nonnegative or
+everywhere nonpositive. That equality at a single input already forces this sign condition,
+and the equivalent criterion through the mean of $|f|$, are derived here. -/
 theorem noise_absolute_equality {n : ℕ} (f : BoolCube n → ℝ) (r : Set.Icc (-1 : ℝ) 1) :
     (∀ x, |boolNoiseOp r f x| ≤ boolNoiseOp r (fun y => |f y|) x) ∧
       (|((r : ℝ))| < 1 →
