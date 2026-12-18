@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) belongs to NP
-
-Source:
-R. Kolisch and A. Drexl, "Local search for nonpreemptive multi-mode resource-constrained
-project scheduling", IIE Transactions 29 (1997), 987-999, doi:10.1080/07408179708966417;
-S. Hartmann, "Project scheduling with multiple modes: a genetic algorithm", Annals of
-Operations Research 102 (2001), 111-135, doi:10.1023/A:1010902015091, Sections 2 and 3.3.
--/
 module
 
 public import CSLibExt.Complexity.NPComplete.MultiModeRcpspFeasibilityDefs
@@ -25,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Iteration
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
@@ -32,21 +24,21 @@ import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 /-!
 # MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) belongs to NP
 
-An instance has `K` resources with availabilities `R_0, …, R_{K-1}` and activities
-`0, …, J-1`, each a list of modes, each mode a list of `K` consumptions. A certificate has one
-row per activity `j`: a mode `μ_j` of the activity and, for each resource `k`, the pair
-`(p_{jk}, s_{jk})` of the totals consumed by the activities before `j` and up to `j` under the
-chosen modes. The check `check i T` asks that the instance is well formed, that there is one row
-per activity, that `μ_j` is a mode of activity `j` and `p_{jk} + r_{j μ_j k} = s_{jk}`, and that
-consecutive rows fit together: `p_{0k} = 0`, `s_{jk} = p_{(j+1)k}`, and `s_{(J-1)k} ≤ R_k`.
-Every total of a passing certificate for a feasible instance is at most an availability, so the
-certificate has at most `25 (|x| + 1)³` bits on an encoding `x`.
+A certificate has one row per activity `j`: a mode `μ_j` of the activity and, for each resource
+`k`, the pair `(p_{jk}, s_{jk})` of the totals that the activities before `j`, and those up to
+`j`, consume of resource `k` in their chosen modes. The check `check i T` asks that the instance
+is well formed, that there is one row per activity, that `μ_j` is a mode of activity `j` whose
+consumptions `r_{jk}` satisfy `p_{jk} + r_{jk} = s_{jk}`, and that neighbouring rows fit
+together: `p_{0k} = 0`, `s_{jk} = p_{(j+1)k}`, and `s_{(J-1)k} ≤ R_k` for the availability `R_k`
+of resource `k`. The certificate of a mode assignment that keeps every resource within its
+availability has all its totals at most the availabilities, so it has at most `25 (|x| + 1)³`
+bits on an encoding `x` of the instance.
 
 The check is read on the raw instance and certificate with the polynomial-time loops over frames
-of `Cslib.Complexity.PolynomialEncoding.FrameLoop`. Consecutive rows are compared by running the
-lockstep loop over the certificate with an empty frame put before it and over the certificate
-with an empty frame put after it. The sums `p + r = s` are checked by a bounded iteration that
-reads the three binary numbers one bit at a time with a carry.
+of `Cslib.Complexity.PolynomialEncoding.FrameLoop`. Neighbouring rows are compared by the
+lockstep loop over the certificate with an empty frame put before it and the certificate with an
+empty frame put after it. The sums `p + r = s` are checked by a bounded iteration that reads the
+three binary numbers one bit at a time, keeping the carry.
 
 ## Main statements
 
@@ -73,26 +65,24 @@ private theorem bitsVal_eq (a : List Bool) :
   | nil => rfl
   | cons b l => cases b <;> simp [bitsVal]; omega
 
--- The carry out of adding the bits `x`, `y` and the carry `c`.
-private def carry (x y c : Bool) : Bool := (x && y) || (c && (x || y))
-
 -- One step on the addition state `delimit a ++ delimit b ++ delimit c ++ [cr, ok]`: the bits of
 -- `a`, `b` and `c` still to read, least significant first, the carry, and whether the bits of
--- `c` read so far are those of `a + b`.
+-- `c` read so far are those of `a + b`. The carry out of two bits and a carry is
+-- `Bool.atLeastTwo`.
 private def stepAdd (s : List Bool) : List Bool :=
   let a := firstFrame s
   let b := firstFrame (afterFrame s)
   let c := firstFrame (afterFrame (afterFrame s))
   let v := afterFrame (afterFrame (afterFrame s))
   delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
-    [carry (a.headD false) (b.headD false) (v.headD false),
+    [Bool.atLeastTwo (a.headD false) (b.headD false) (v.headD false),
       v.tail.headD false &&
         (c.headD false == (a.headD false ^^ b.headD false ^^ v.headD false))]))
 
 private theorem add_bit (x y z c : Bool) (A B C : ℕ) :
-    ((z == (x ^^ y ^^ c)) && decide (A + B + (carry x y c).toNat = C)) =
+    ((z == (x ^^ y ^^ c)) && decide (A + B + (Bool.atLeastTwo x y c).toNat = C)) =
       decide (x.toNat + 2 * A + (y.toNat + 2 * B) + c.toNat = z.toNat + 2 * C) := by
-  cases x <;> cases y <;> cases z <;> cases c <;> simp [carry] <;> omega
+  cases x <;> cases y <;> cases z <;> cases c <;> simp <;> omega
 
 private theorem stepAdd_iterate : ∀ (k : ℕ) (a b c : List Bool) (cr ok : Bool),
     a.length ≤ k → b.length ≤ k → c.length ≤ k →
@@ -113,7 +103,7 @@ private theorem stepAdd_iterate : ∀ (k : ℕ) (a b c : List Bool) (cr ok : Boo
     rw [Function.iterate_succ_apply]
     have hs : stepAdd (delimit a ++ (delimit b ++ (delimit c ++ [cr, ok]))) =
         delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
-          [carry (a.headD false) (b.headD false) cr,
+          [Bool.atLeastTwo (a.headD false) (b.headD false) cr,
             ok && (c.headD false == (a.headD false ^^ b.headD false ^^ cr))])) := by
       simp [stepAdd]
     rw [hs]
@@ -142,10 +132,11 @@ private theorem polyStepAdd : IsPolyTime stepAdd := by
   have hc := polyHead ((hA.comp hA).comp hF)
   have hv := polyHead ((hA.comp hA).comp hA)
   have hw := polyHead (((hA.comp hA).comp hA).comp polyTail)
-  have hcarry : IsPolyTime fun s => carry ((firstFrame s).headD false)
+  have hcarry : IsPolyTime fun s => Bool.atLeastTwo ((firstFrame s).headD false)
       ((firstFrame (afterFrame s)).headD false)
       ((afterFrame (afterFrame (afterFrame s))).headD false) :=
-    combine Bool.or (combine Bool.and ha hb) (combine Bool.and hv (combine Bool.or ha hb))
+    combine Bool.or (combine Bool.or (combine Bool.and ha hb) (combine Bool.and ha hv))
+      (combine Bool.and hb hv)
   have hsum := combine (fun x y => x == y) hc (combine xor (combine xor ha hb) hv)
   exact polyPack (hF.comp polyTail) (polyPack ((hA.comp hF).comp polyTail)
     (polyPack (((hA.comp hA).comp hF).comp polyTail)
@@ -230,8 +221,8 @@ private theorem getElem_of_all_zip {α β : Type} {l₁ : List α} {l₂ : List 
   have := h _ (List.getElem_mem hk)
   rwa [List.getElem_zip] at this
 
--- The pairs `(d, l₀), (l₀, l₁), …, (l_{n-1}, d)` of a list `l` with a boundary `d` on both
--- sides.
+-- The pairs `(o, l₀), (l₀, l₁), …, (l_{n-1}, d)` of a list `l = [l₀, …, l_{n-1}]` between the
+-- boundaries `o` and `d`.
 private theorem all_zip_shift {β : Type} (g : β → β → Bool) (d : β) :
     ∀ (o : β) (l : List β), ((o :: l).zip (l ++ [d])).all (fun q => g q.1 q.2) = true ↔
       g o (l.getD 0 d) = true ∧ ∀ n (hn : n < l.length), g l[n] (l.getD (n + 1) d) = true
@@ -549,13 +540,11 @@ private theorem undelimitBlocks_shift {w : List Bool} {bs : List (List Bool)}
     (h : undelimitBlocks w = some bs) :
     undelimitBlocks (delimit [] ++ w) = some ([] :: bs) ∧
       undelimitBlocks (w ++ delimit []) = some (bs ++ [[]]) := by
+  refine ⟨by rw [Cslib.Complexity.PolynomialEncoding.blocks_delimit, h]; rfl, ?_⟩
   have hw := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound h
   subst hw
-  constructor
-  · simpa using undelimitBlocks_flatten_delimit ([] :: bs)
-  · have := undelimitBlocks_flatten_delimit (bs ++ [[]])
-    rwa [List.map_append, List.flatten_append, List.map_singleton, List.flatten_singleton]
-      at this
+  have := undelimitBlocks_flatten_delimit (bs ++ [[]])
+  rwa [List.map_append, List.flatten_append, List.map_singleton, List.flatten_singleton] at this
 
 private theorem sumOkRaw_eq (r q : List Bool) {v : ℕ} {t : ℕ × ℕ}
     (hr : bitDecode (α := ℕ) r = some v) (hq : bitDecode q = some t) :
