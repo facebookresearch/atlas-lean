@@ -29,11 +29,13 @@ namespace MathlibExt.GroupTheory.GolodShafarevich
 
 open MonoidAlgebra
 
-/-- **Characters killing a proper subgroup of a finite $p$-group.** Let $p$ be a prime, $Q$ a finite
-$p$-group (a finite group in which the order of every element is a power of $p$) and $H$ a subgroup
-of $Q$ with $H \ne Q$. Then there is a group homomorphism $\chi\colon Q \to \mathbb{Z}/p\mathbb{Z}$,
-into the additive group of $\mathbb{Z}/p\mathbb{Z}$, that is not identically $0$ and whose kernel
-contains $H$. -/
+/-- **Homomorphisms to $\mathbb{Z}/p\mathbb{Z}$ vanishing on a proper subgroup of a finite
+$p$-group.** Let $p$ be a prime, $Q$ a finite $p$-group (a finite group in which the order of every
+element is a power of $p$) and $H$ a subgroup of $Q$ with $H \ne Q$. Then there is a group
+homomorphism $\chi\colon Q \to \mathbb{Z}/p\mathbb{Z}$, into the additive group of
+$\mathbb{Z}/p\mathbb{Z}$, that is not identically $0$ and whose kernel contains $H$.
+
+Source: proved here. -/
 theorem exists_ne_one_le_ker_of_ne_top {p : ℕ} [hp : Fact p.Prime] {Q : Type*} [Group Q]
     [Finite Q] (hQ : IsPGroup p Q) {H : Subgroup Q} (hH : H ≠ ⊤) :
     ∃ χ : Q →* Multiplicative (ZMod p), χ ≠ 1 ∧ H ≤ χ.ker := by
@@ -94,7 +96,9 @@ $\chi(g_j) \ne 0$. Let $I$ be the augmentation ideal of the group algebra $k[G]$
 $k$-algebra homomorphism $k[G] \to k$ that sends every element of $G$ to $1$. Then for every family
 $x = (x_i)_{i \in \iota}$ of elements of $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$,
 every entry $x_i$ lies in $I \cdot k[G]$, the $k$-span of the products $ab$ with $a \in I$ and
-$b \in k[G]$. -/
+$b \in k[G]$.
+
+Source: proved here. -/
 theorem relKer_le_augPowPi_one [NoZeroDivisors k] (g : ι → G)
     (hχ : ∀ j, ∃ χ : G →* Multiplicative k, (∀ i, i ≠ j → χ (g i) = 1) ∧ χ (g j) ≠ 1) :
     relKer (k := k) g ≤ augPowPi k ι 1 := by

@@ -48,7 +48,9 @@ private theorem finrank_map_add_finrank_inf_ker {V W : Type*} [AddCommGroup V] [
 /-- **Spanning a subspace modulo a smaller one.** Let $k$ be a field, $V$ a finite-dimensional
 vector space over $k$, and $W \subseteq K$ subspaces of $V$. Then there are a natural number $m$
 and vectors $l_1, \dots, l_m \in K$ (none when $m = 0$) such that $K$ is contained in the sum of
-$W$ and the span of $l_1, \dots, l_m$, and $\dim_k W + m = \dim_k K$. -/
+$W$ and the span of $l_1, \dots, l_m$, and $\dim_k W + m = \dim_k K$.
+
+Source: proved here. -/
 theorem exists_fin_span_sup_eq {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
     {K W : Submodule k V} (hWK : W ≤ K) :
     ∃ (m : ℕ) (l : Fin m → V), (∀ j, l j ∈ K) ∧ K ≤ span k (Set.range l) ⊔ W ∧
@@ -180,7 +182,9 @@ contained in the sum of the $k$-span of $l_1, \dots, l_m$ and the $k$-span of th
 $hx - x$ with $h \in G$ and $x \in K$, where $hx = (h x_i)_{i \in \iota}$. Write
 $N = \dim_k k[G]$ and $b_n = N - \dim_k (I^n \cdot k[G])$, with subtraction of natural numbers
 truncated at $0$. Then $|\iota| \, b_{n+1} + b_1 \le b_{n+2} + m \, b_n$ for every natural number
-$n$. -/
+$n$.
+
+Source: proved here. -/
 theorem card_mul_add_le [Finite G] (hg : Subgroup.closure (Set.range g) = ⊤)
     (hK : relKer (k := k) g ≤ augPowPi k ι 1) (hlK : ∀ j, l j ∈ relKer (k := k) g)
     (hKl : relKer (k := k) g ≤ span k (Set.range l) ⊔ relKerGen g) (n : ℕ) :

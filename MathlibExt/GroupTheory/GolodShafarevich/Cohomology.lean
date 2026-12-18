@@ -202,7 +202,9 @@ $h \in G$ and $x \in K$, where $hx = (h x_i)_{i \in \iota}$. Suppose that every 
 element of $K$ lies in $I \cdot k[G]$, the $k$-span of the products $ab$ with $a \in I$ and
 $b \in k[G]$. Then $\dim_k K \le \dim_k W + \dim_k H^2(G, k)$, where $H^2(G, k)$ is the second
 group cohomology of $G$ with coefficients in $k$ on which $G$ acts trivially, and the dimension of
-an infinite-dimensional space is taken to be $0$. -/
+an infinite-dimensional space is taken to be $0$.
+
+Source: proved here. -/
 theorem finrank_relKer_le_finrank_relKerGen_add_finrank_H2 {k G : Type u} [Field k] [Group G]
     [Finite G] {ι : Type*} [Fintype ι] (g : ι → G) (hg : Subgroup.closure (Set.range g) = ⊤)
     (hK : relKer (k := k) g ≤ augPowPi k ι 1) :

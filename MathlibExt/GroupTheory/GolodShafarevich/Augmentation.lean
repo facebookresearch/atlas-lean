@@ -307,7 +307,9 @@ homomorphism $k[G] \to k$ that sends every element of $G$ to $1$, and $K \subset
 $k$-submodule of the families $x = (x_i)_{i \in \iota}$ with
 $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. Then the $k$-span of the families $hx - x$ with
 $h \in G$ and $x \in K$ equals the $k$-span of the families $ax$ with $a \in I$ and $x \in K$, where
-$hx$ and $ax$ multiply every entry of $x$ on the left. -/
+$hx$ and $ax$ multiply every entry of $x$ on the left.
+
+Source: proved here. -/
 theorem relKerGen_eq_span_smul (g : ι → G) :
     relKerGen (k := k) g =
       span k {y | ∃ a ∈ augIdeal k G, ∃ x ∈ relKer (k := k) g, y = a • x} := by

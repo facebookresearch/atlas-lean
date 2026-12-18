@@ -28,7 +28,9 @@ namespace MathlibExt.GroupTheory.GolodShafarevich
 /-- **A bounded solution of the Golod–Shafarevich recurrence.** Let $(b_n)_{n \ge 0}$ be a
 sequence of natural numbers with $b_n \le N$ for every $n$, for some natural number $N$, and with
 $b_0 = 0$ and $b_1 \ge 1$. Let $d \ge 1$ and $m$ be natural numbers such that
-$d \, b_{n+1} + b_1 \le b_{n+2} + m \, b_n$ for every natural number $n$. Then $d^2 < 4m$. -/
+$d \, b_{n+1} + b_1 \le b_{n+2} + m \, b_n$ for every natural number $n$. Then $d^2 < 4m$.
+
+Source: proved here. -/
 theorem sq_lt_four_mul_of_recurrence {b : ℕ → ℕ} {N d m : ℕ} (hb0 : b 0 = 0) (hb1 : 1 ≤ b 1)
     (hbN : ∀ n, b n ≤ N) (hd : 1 ≤ d)
     (hrec : ∀ n, d * b (n + 1) + b 1 ≤ b (n + 2) + m * b n) :
