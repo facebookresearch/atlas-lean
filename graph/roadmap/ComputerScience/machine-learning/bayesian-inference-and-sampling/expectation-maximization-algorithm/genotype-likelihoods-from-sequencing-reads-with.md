@@ -13,8 +13,23 @@ prior; with $\varepsilon_i = 0$, one read of each allele forces $g = 1$.
 
 ## Depends on
 
+
 - [EM iterates have monotone likelihood](log-lik-iterate-monotone.md)
 - [The evidence lower bound](elbo-le-log-lik.md)
+- [Hardy–Weinberg genotype prior](../conjugate-posteriors-and-finite-model-bayes-rule/hardy-weinberg-genotype-prior.md)
+- [Posterior of a latent-variable model](posterior.md)
+- [Genotype Read Law](../../../../Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/genotype-read-law.md)
+- [Site Likelihood](../../../../Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/site-likelihood.md)
+- [Em Step](../../../../Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/em-step.md)
+
+## Proof depends on
+
+- [Genotype likelihood of biallelic sequencing reads](../../../../Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/genotype-likelihood-of-biallelic-reads.md)
+- [Site allele frequency likelihood and its EM iteration](../../../../Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/site-allele-frequency-likelihood-and-em.md)
+
+## Expansion
+
+Specialize the Hardy–Weinberg prior to ploidy two, keeping $m$ for the number of reads in the target. Translate the target’s alternative-allele count $g$ and frequency $p$ to Li’s reference-allele count $2-g$ and frequency $1-p$. Verify that interior allele frequencies and read-error probabilities give positive joint weights and posterior normalizers, and check that the EM update preserves the interior for a nonempty sample before applying monotonicity to successive iterates. Establish that no reads give an empty-product likelihood of $1$ and hence leave the prior unchanged. Establish that error-free observations of both alleles rule out both homozygotes and give posterior mass $1$ to the heterozygote when the evidence has positive probability; when it has probability zero the normalized posterior is undefined. Distinguish likelihood monotonicity from attaining a global maximum, which requires a separate argument.
 
 ## Sources
 
