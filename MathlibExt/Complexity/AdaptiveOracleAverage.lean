@@ -121,14 +121,14 @@ fixed-set estimator assigning 1/2 to unseen entries is constructed here. -/
 noncomputable def midpoint (S : Finset I) : Algorithm I :=
   sweep (Fintype.card I) (((Fintype.card I : ℝ) - S.card)/2) S.toList
 
-/-- **Sharp error for a fixed query budget.** On a finite nonempty domain, the midpoint
-estimator queries precisely the specified $s$ positions and always estimates the mean of a
-$[0,1]$-valued oracle to within $(N-s)/(2N)$. This attains the lower bound for deterministic
-adaptive algorithms with the same budget.
+/-- **Error of the midpoint estimator.** On a finite nonempty domain of $N$ positions, the
+midpoint estimator for a set $S$ queries exactly the positions of $S$, each once, in the order
+of `S.toList`, and estimates the mean of a $[0,1]$-valued oracle to within $(N-s)/(2N)$, where
+$s$ is the size of $S$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Proposition 2.25, pp. 24–25; the book proves a lower bound at error 1/4. The matching
-upper bound (N−s)/(2N) and exact fixed query set of the midpoint tree are proved here. -/
+§2.3.1, Proposition 2.25, pp. 24–25; the book proves a lower bound at error 1/4. The upper
+bound (N−s)/(2N) and the exact query list of the midpoint tree are proved here. -/
 theorem midpoint_spec [Nonempty I] (S : Finset I) (f : I → ℝ) (hf : ∀ i, f i ∈ Set.Icc 0 1) :
     (run f (midpoint S)).2 = S.toList ∧
       |(run f (midpoint S)).1 - (∑ i, f i) / Fintype.card I| ≤
