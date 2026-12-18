@@ -22,7 +22,7 @@ The construction uses group-algebra linearity, not freeness of the action on the
 ## References
 
 * [N. P. Breuckmann and J. N. Eberhardt, *Balanced Product Quantum Codes*
-  (§IV.C and §IV.D.1, pp. 14–15)][breuckmann2021balancedv3].
+  (§IV.C and §IV.D.1, pp. 14–15)][finiteGroupBalancedProduct2021v3].
 -/
 
 @[expose] public noncomputable section
@@ -38,7 +38,7 @@ local notation "𝔽₂" => ZMod 2
 balancing a right and a left module over the group algebra. No finiteness is needed.
 
 Source: [N. P. Breuckmann and J. N. Eberhardt, *Balanced Product Quantum Codes*
-(§IV.C, p. 14)][breuckmann2021balancedv3]. The equality of spans for arbitrary groups
+(§IV.C, p. 14)][finiteGroupBalancedProduct2021v3]. The equality of spans for arbitrary groups
 is derived here. -/
 theorem balanceRelations_eq_group_span (G : Type*) [Group G]
     (A B : Type*) [AddCommGroup A] [AddCommGroup B] [Module 𝔽₂ A] [Module 𝔽₂ B]
@@ -75,7 +75,7 @@ maps each piece into the preceding one. The construction works for any group and
 require a free action on basis indices.
 
 Source: [N. P. Breuckmann and J. N. Eberhardt, *Balanced Product Quantum Codes*
-(§IV.C and §IV.D.1, pp. 14–15)][breuckmann2021balancedv3]. The extension to arbitrary
+(§IV.C and §IV.D.1, pp. 14–15)][finiteGroupBalancedProduct2021v3]. The extension to arbitrary
 groups and the degree and square-zero verifications are derived here. -/
 def balancedProductOfChainComplexes (G : Type*) [Group G]
     {A B : Type*} [AddCommGroup A] [AddCommGroup B] [Module 𝔽₂ A] [Module 𝔽₂ B]

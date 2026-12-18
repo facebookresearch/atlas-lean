@@ -23,7 +23,7 @@ Thus the inputs need not be bounded or have finite rank. The group acts on the b
 ## References
 
 * [N. P. Breuckmann and J. N. Eberhardt, *Balanced Product Quantum Codes*
-  (§IV.A.1, §IV.B–D, pp. 13–15)][breuckmann2021balancedv3].
+  (§IV.A.1, §IV.B–D, pp. 13–15)][finiteGroupBalancedProduct2021v3].
 -/
 
 namespace Cslib.CodingTheory
@@ -50,7 +50,7 @@ product cells is $|A||B|/|G|$. There is a numbering of the cells by degree givin
 short complex with the indicated boundary coefficients.
 
 Source: [N. P. Breuckmann and J. N. Eberhardt, *Balanced Product Quantum Codes*
-(§IV.A.1, §IV.B.1–2, Fig. 8, §IV.C and §IV.D.1, pp. 13–15)][breuckmann2021balancedv3].
+(§IV.A.1, §IV.B.1–2, Fig. 8, §IV.C and §IV.D.1, pp. 13–15)][finiteGroupBalancedProduct2021v3].
 The source does not prove the cell count or the full graph assertion without its additional
 restriction on edges joining vertices in the same orbit. -/
 public theorem_wanted balancedProductOfChainComplexes_spec
