@@ -1,6 +1,6 @@
 # Jordan's short-cycle criteria
 
-Let $X$ be a finite set and $G$ a subgroup of its symmetric group. Suppose $G$ acts transitively on $X$ and that every subset whose distinct $G$-translates are disjoint is either all of $X$ or has at most one point. If $G$ contains a transposition, meaning a permutation that exchanges two distinct points and fixes the rest, then $G$ is the full symmetric group of $X$.
+Let $X$ be a finite set with decidable equality and $G$ a subgroup of its symmetric group. Suppose $G$ acts transitively on $X$ and that every subset whose distinct $G$-translates are disjoint is either all of $X$ or has at most one point. If $G$ contains a transposition, meaning a permutation that exchanges two distinct points and fixes the rest, then $G$ is the full symmetric group of $X$.
 
 ## Idea
 
