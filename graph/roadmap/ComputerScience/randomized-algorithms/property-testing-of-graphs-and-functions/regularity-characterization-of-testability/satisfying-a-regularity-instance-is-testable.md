@@ -1,6 +1,6 @@
 # Satisfying a regularity instance is testable
 
-For every regularity instance $R$, the property of satisfying $R$ is testable in the sense of the linked testability page: there are a function $q_R$ and a randomized algorithm that, for every $\varepsilon > 0$ and every input graph, makes at most $q_R(\varepsilon)$ adjacency queries, a bound that depends on $\varepsilon$ and on the order $k$ and error parameter $\gamma$ of $R$ but not on the number of vertices, accepts with probability at least $2/3$ every graph that satisfies $R$, and rejects with probability at least $2/3$ every graph that is $\varepsilon$-far from satisfying $R$.
+For every regularity instance $R$, the property of satisfying $R$ is testable in the sense of the linked testability page, and in fact by one algorithm for all numbers of vertices: there are a function $q_R$ and a randomized algorithm that, for every $\varepsilon > 0$ and every input graph, makes at most $q_R(\varepsilon)$ adjacency queries, a bound that depends on $\varepsilon$ and on the order $k$ and error parameter $\gamma$ of $R$ but not on the number of vertices, accepts with probability at least $2/3$ every graph that satisfies $R$, and rejects with probability at least $2/3$ every graph that is $\varepsilon$-far from satisfying $R$.
 
 ## Proof sketch
 
