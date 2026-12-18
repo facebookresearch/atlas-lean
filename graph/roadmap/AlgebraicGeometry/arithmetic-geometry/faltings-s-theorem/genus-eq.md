@@ -11,8 +11,8 @@ The dimension is the finite rank, taken to be $0$ if the quotient is infinite-di
 
 ## Remarks
 
-The source's claims beyond the statement above.
-[The genus when the divisor maximum is attained](../../algebraic-curves/divisors-on-curves/genus-ff-eq-of-genus-reached.md)
+For related results that cite Sutherland’s Lecture 22, see
+[the genus when the divisor maximum is attained](../../algebraic-curves/divisors-on-curves/genus-ff-eq-of-genus-reached.md)
 and [the index-of-specialty formula for adelic quotients](../../algebraic-curves/divisors-on-curves/index-of-specialty-eq-of-genus-reached.md).
 
 ## Sources
