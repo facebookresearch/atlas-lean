@@ -64,7 +64,7 @@ abbrev ContinuousGModule (G : Type v) [Group G] [TopologicalSpace G] :=
   ContinuousModule.{0, v, w} ℤ G
 
 scoped instance actionDiscreteTopology (R : Type u) [Ring R]
-    (G : Type v) [Group G] [TopologicalSpace G]
+    (G : Type v) [Group G]
     (X : Action (ModuleCat.{w} R) G) :
     DiscreteTopology ((forget₂ (Action (ModuleCat.{w} R) G) TopCat).obj X) := ⟨rfl⟩
 

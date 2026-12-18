@@ -76,7 +76,6 @@ open scoped BigOperators
 open MeasureTheory Filter Topology SimpleGraph Set
 
 set_option linter.unusedSectionVars false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech.FK
 
@@ -418,9 +417,10 @@ lemma fkgq_centered_hasDerivAt {V : Type*} [Fintype V] [DecidableEq V]
   exact hderiv.sub_const (ivp2_ambientTiltLogZ G q 0)
 
 lemma fkgq_wiredCentered_hasDerivAt {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (bdry : V → Prop) [DecidablePred bdry]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (bdry : V → Prop)
     (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFinset.card) (s : ℝ) :
     HasDerivAt (cfe_wiredCentered G bdry q) (wpd_avgWiredDensity G bdry q s) s := by
+  classical
   exact (wpd_wiredAmbientTiltLogZ_hasDerivAt G bdry q hq hE s).sub_const
     (wpd_wiredAmbientTiltLogZ G bdry q 0)
 

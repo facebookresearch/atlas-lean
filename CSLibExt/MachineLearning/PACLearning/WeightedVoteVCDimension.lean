@@ -537,6 +537,10 @@ theorem vcDim_weightedVote_le {α : Type*} (B : ConceptClass α Bool) (T d : ℕ
         ((T * (d + 1) : ℕ) : ℝ) *
           (3 * Real.log ((T * (d + 1) : ℕ) : ℝ) + 2) := by
   classical
+  have hL1 : 1 ≤ T * (d + 1) := Nat.mul_pos (by omega) (by omega)
+  have hLnn : (0 : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) := Nat.cast_nonneg _
+  have hlog : (0 : ℝ) ≤ Real.log ((T * (d + 1) : ℕ) : ℝ) :=
+    Real.log_natCast_nonneg (T * (d + 1))
   have hper : ∀ W : Finset α, SetShatters (weightedVoteClass B T) ↑W →
       (W.card : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) *
         (3 * Real.log ((T * (d + 1) : ℕ) : ℝ) + 2) := by
@@ -562,14 +566,6 @@ theorem vcDim_weightedVote_le {α : Type*} (B : ConceptClass α Bool) (T d : ℕ
             _ ≤ T * (d + 1) := Nat.mul_le_mul le_rfl (by omega)
       have h3 : ((T * (d + 1) : ℕ) : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) *
           (3 * Real.log ((T * (d + 1) : ℕ) : ℝ) + 2) := by
-        have hlog : (0 : ℝ) ≤ Real.log ((T * (d + 1) : ℕ) : ℝ) := by
-          apply Real.log_nonneg
-          have h1T : (1 : ℕ) ≤ T := by omega
-          have h1d : (1 : ℕ) ≤ d + 1 := by omega
-          have hmul := Nat.mul_le_mul h1T h1d
-          have hnat : (1 : ℕ) ≤ T * (d + 1) := by simpa using hmul
-          exact_mod_cast hnat
-        have hLnn : (0 : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) := Nat.cast_nonneg _
         have h12 : (1 : ℝ) ≤ 3 * Real.log ((T * (d + 1) : ℕ) : ℝ) + 2 := by
           linarith [hlog]
         calc ((T * (d + 1) : ℕ) : ℝ) = ((T * (d + 1) : ℕ) : ℝ) * 1 := (mul_one _).symm
@@ -603,23 +599,9 @@ theorem vcDim_weightedVote_le {α : Type*} (B : ConceptClass α Bool) (T d : ℕ
         have hmul := mul_le_mul hle1 hGH (Nat.cast_nonneg _) hnn
         have hcancel := exp_cancel W.card d T hd3 hT hm1
         exact hcast.trans (hmul.trans hcancel)
-      have hL1 : 1 ≤ T * (d + 1) := by
-        have h1T : (1 : ℕ) ≤ T := by omega
-        have h1d : (1 : ℕ) ≤ d + 1 := by omega
-        have hmul := Nat.mul_le_mul h1T h1d
-        simpa using hmul
       exact invert_two_pow_le W.card (T * (d + 1)) hm1 hL1 h2mR
-  have hLnn : (0 : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hLpos : (0 : ℝ) < ((T * (d + 1) : ℕ) : ℝ) := by
-    have h1T : (1 : ℕ) ≤ T := by omega
-    have h1d : (1 : ℕ) ≤ d + 1 := by omega
-    have hmul := Nat.mul_le_mul h1T h1d
-    have hnat : (1 : ℕ) ≤ T * (d + 1) := by simpa using hmul
-    have hle : (1 : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) := by exact_mod_cast hnat
-    linarith
-  have hlogL : Real.log ((T * (d + 1) : ℕ) : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) := by
-    have h := Real.log_le_sub_one_of_pos hLpos
-    linarith
+  have hlogL : Real.log ((T * (d + 1) : ℕ) : ℝ) ≤ ((T * (d + 1) : ℕ) : ℝ) :=
+    Real.log_le_self hLnn
   set N : ℕ := (T * (d + 1)) * (3 * (T * (d + 1)) + 2) with hN
   have hNbound : ∀ W : Finset α, SetShatters (weightedVoteClass B T) ↑W → W.card ≤ N := by
     intro W hW
@@ -647,13 +629,6 @@ theorem vcDim_weightedVote_le {α : Type*} (B : ConceptClass α Bool) (T d : ℕ
       exact csSup_empty
     rw [h0, Nat.cast_zero]
     apply mul_nonneg hLnn
-    have hlognn : (0 : ℝ) ≤ Real.log ((T * (d + 1) : ℕ) : ℝ) := by
-      apply Real.log_nonneg
-      have h1T : (1 : ℕ) ≤ T := by omega
-      have h1d : (1 : ℕ) ≤ d + 1 := by omega
-      have hmul := Nat.mul_le_mul h1T h1d
-      have hnat : (1 : ℕ) ≤ T * (d + 1) := by simpa using hmul
-      exact_mod_cast hnat
     linarith
   · have hfin' : BddAbove
         {n : ℕ | ∃ W : Finset α, W.card = n ∧ SetShatters (weightedVoteClass B T) (↑W)} := hfin

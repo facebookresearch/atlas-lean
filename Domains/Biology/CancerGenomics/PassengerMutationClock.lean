@@ -85,9 +85,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 def passengerRate (u : ℝ≥0) (L : ℕ) : ℝ≥0 :=
   u * L
 
-lemma passengerRate_pos {u : ℝ≥0} {L : ℕ} (hu : 0 < u) (hL : 0 < L) : 0 < passengerRate u L :=
-  mul_pos hu (Nat.cast_pos.2 hL)
-
 -- The potential doubling time `T_pot = λ T_s / LI` of a population with S-phase duration `T_s`
 -- and S-phase labelling index `LI`, where `λ` corrects for the non-uniform age distribution of
 -- cells through the cycle.
@@ -312,7 +309,7 @@ theorem gamma_waiting_time {u : ℝ≥0} {L : ℕ} {K : ℝ≥0 → Ω → ℕ} 
               √{m | origin m ≤ c ∧ ¬origin m ≤ f}.ncard))) ∧
     (passengerRate 5e-10 31700000 : ℝ) = 0.01585 ∧
       |(passengerRate 5e-10 31700000 : ℝ) - 0.016| < 0.0005 := by
-  have hr := passengerRate_pos hu hL
+  have hr : 0 < passengerRate u L := mul_pos hu (Nat.cast_pos.2 hL)
   have hr' : (0 : ℝ) < passengerRate u L := NNReal.coe_pos.mpr hr
   -- The Gamma law of `S_N`.
   have hlaw : ∀ N : ℕ, 1 ≤ N →

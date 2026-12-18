@@ -32,7 +32,7 @@ open InnerProductSpace
 /-- Two vectors in a 1-dimensional orthogonal complement with equal norm
     are equal or negations. -/
 private theorem bq_eq_or_eq_neg_of_mem_orthogonal_of_finrank_one
-    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (K : Submodule ℝ V)
     (hK : Module.finrank ℝ Kᗮ = 1)
     (w w' : V) (hw : w ∈ Kᗮ) (hw' : w' ∈ Kᗮ) (hnorm : ‖w‖ = ‖w'‖) :
@@ -263,7 +263,7 @@ private theorem bq_linearIndependent_sub_of_pairwise_dist_eq
   simpa using hkk
 
 /-- Centroid inner products: differences from a fixed vertex. -/
-private theorem bq_centroid_inner {m : ℕ} {s : ℝ} (_hs : 0 < s)
+private theorem bq_centroid_inner {m : ℕ} {s : ℝ}
     (v : Fin (m + 2) → EuclideanSpace ℝ (Fin (m + 2)))
     (hdist : ∀ i j, i ≠ j → dist (v i) (v j) = s)
     (i j l : Fin (m + 2)) (hj : j ≠ i) (hl : l ≠ i) :
@@ -371,7 +371,7 @@ private theorem bq_centroid_dist {m : ℕ} {s : ℝ} (hs : 0 < s)
     intro l hl
     have hjm : j ≠ i := (Finset.mem_erase.mp hj).1
     have hlm : l ≠ i := (Finset.mem_erase.mp hl).1
-    rw [bq_centroid_inner hs v hdist i j l hjm hlm]
+    rw [bq_centroid_inner v hdist i j l hjm hlm]
   have hnorm2 : ‖∑ j, (v i - v j)‖ ^ 2
       = s ^ 2 * (m + 1) * (m + 2) / 2 := by
     rw [hdrop, ← real_inner_self_eq_norm_sq, hexp]

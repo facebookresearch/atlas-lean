@@ -40,7 +40,7 @@ private theorem tri_ceil_zero (k : ℕ) (hk : 1 ≤ k) : (0 + k - 1) / k = 0 := 
   rw [h0]
   exact Nat.div_eq_of_lt (by omega)
 
-private theorem S_obtain (a d h k n : ℕ) (c : ℕ → ℕ) (_hsup : ∀ i, k < i → c i = 0)
+private theorem S_obtain (a d h k n : ℕ) (c : ℕ → ℕ)
     (heq : n = ∑ i ∈ Finset.range (k + 1),
       c i * (if i = 0 then a else h * a + i * d)) :
     ∃ u v C : ℕ, n = u * a + v * d ∧ h * C ≤ u ∧ C ≤ v ∧ v ≤ C * k := by
@@ -225,7 +225,7 @@ private theorem S_ceil_intro (a d h k U V : ℕ) (hk : 1 ≤ k)
 
 private theorem S_mod_bound (a d h k U V u v C : ℕ) (ha : 0 < a) (hk : 0 < k)
     (hgcd : Nat.gcd a d = 1)
-    (hCu : h * C ≤ u) (_hCv : C ≤ v) (hvk : v ≤ C * k)
+    (hCu : h * C ≤ u) (hvk : v ≤ C * k)
     (hVlt : V < a)
     (heq : U * a + V * d = u * a + v * d) :
     h * ((V + k - 1) / k) ≤ U := by
@@ -277,14 +277,14 @@ private theorem S_mod_bound (a d h k U V u v C : ℕ) (ha : 0 < a) (hk : 0 < k)
   _ ≤ u + t * d := Nat.add_le_add_right hCu _
   _ = U := hU.symm
 
-private theorem tri_div_sub (x k q r : ℕ) (_hk : 0 < k) (_hr1 : 1 ≤ r) (hrk : r ≤ k)
+private theorem tri_div_sub (x k q r : ℕ) (hrk : r ≤ k)
     (hlo : q * k + 1 ≤ x) (hhi : x ≤ q * k + r) : (x - 1) / k = q := by
   apply Nat.div_eq_of_lt_le
   · omega
   · have h1 : (q + 1) * k = q * k + k := by ring
     omega
 
-private theorem tri_div_add (x k q r : ℕ) (_hk : 0 < k) (_hr1 : 1 ≤ r) (hrk : r ≤ k)
+private theorem tri_div_add (x k q r : ℕ) (_hk : 0 < k) (hrk : r ≤ k)
     (hlo : q * k + 1 ≤ x) (hhi : x ≤ q * k + r) : (x + k - 1) / k = q + 1 := by
   apply Nat.div_eq_of_lt_le
   · have h1 : (q + 1) * k = q * k + k := by ring
@@ -355,7 +355,7 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
     have hyaS : y + a ∈ S := hyadd a haS hane
     rw [hS] at hyaS
     obtain ⟨c, hcsup, hceq⟩ := hyaS
-    obtain ⟨u, v, C, huv, hCu0, hCv0, hvk0⟩ := S_obtain a d h k (y + a) c hcsup hceq
+    obtain ⟨u, v, C, huv, hCu0, hCv0, hvk0⟩ := S_obtain a d h k (y + a) c hceq
     have hu1 : 1 ≤ u := by
       by_contra hcon
       push Not at hcon
@@ -399,7 +399,7 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
       rw [h1, huv]
     have hbound2 : h * ((v % a + k - 1) / k) ≤ u' + (v / a) * d + 1 :=
       S_mod_bound a d h k (u' + (v / a) * d + 1) (v % a) (u' + 1) v C
-        ha hk hgcd (by omega) hCv0 hvk0 hV0lt hyaeq
+        ha hk hgcd (by omega) hvk0 hV0lt hyaeq
     have hHeq : h * ((v % a + k - 1) / k) = u' + (v / a) * d + 1 := by omega
     have hVpos : 1 ≤ v % a := by
       by_contra hcon
@@ -429,11 +429,11 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
       rw [hS] at hyjS
       obtain ⟨cc, hccsup, hcceq⟩ := hyjS
       obtain ⟨uu, vv, CC, huveq, hCCu, hCCv, hvvk⟩ :=
-        S_obtain a d h k _ cc hccsup hcceq
+        S_obtain a d h k _ cc hcceq
       have heq2 : (u' + (v / a) * d + (if j = 0 then 1 else h)) * a
           + (v % a + j) * d = uu * a + vv * d := hval.symm.trans huveq
       have hle2 := S_mod_bound a d h k _ _ _ _ _ ha hk hgcd
-        hCCu hCCv hvvk hlt heq2
+        hCCu hvvk hlt heq2
       have hhle : (if j = 0 then 1 else h) ≤ h := by
         by_cases hj0 : j = 0
         · simp only [hj0, ite_true]
@@ -485,10 +485,10 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
       omega
     have hVhi : v % a ≤ q * k + r := by omega
     have hWe : (v % a + k - 1) / k = q + 1 :=
-      tri_div_add _ _ _ _ hk hr1 hrk hVlo hVhi
+      tri_div_add _ _ _ _ hk hrk hVlo hVhi
     rw [hWe] at hHeq
     refine ⟨v % a, by omega, by omega, ?_⟩
-    have hdivq : (v % a - 1) / k = q := tri_div_sub _ _ _ _ hk hr1 hrk hVlo hVhi
+    have hdivq : (v % a - 1) / k = q := tri_div_sub _ _ _ _ hrk hVlo hVhi
     have e2 : u' + (v / a) * d + 1 = h * (q + 1) := hHeq.symm
     have hplus : y + a
         = (h * a * q + (h - 1) * a + d * (v % a)) + a := by
@@ -517,9 +517,9 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
     have hxa : x < a := by omega
     have hxlo : q * k + 1 ≤ x := by omega
     have hxhi : x ≤ q * k + r := by omega
-    have hdivq : (x - 1) / k = q := tri_div_sub x k q r hk hr1 hrk hxlo hxhi
+    have hdivq : (x - 1) / k = q := tri_div_sub x k q r hrk hxlo hxhi
     have hdivq1 : (x + k - 1) / k = q + 1 :=
-      tri_div_add x k q r hk hr1 hrk hxlo hxhi
+      tri_div_add x k q r hk hrk hxlo hxhi
     have ehq : h * q * a = h * a * q := by ring
     have hyUV : h * a * ((x - 1) / k) + (h - 1) * a + d * x
         = (h * q + (h - 1)) * a + x * d := by
@@ -661,12 +661,12 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
     · intro hyS
       rw [hS] at hyS
       obtain ⟨c, hcsup, hceq⟩ := hyS
-      obtain ⟨u, v, C, hueq, hCu, hCv, hvk⟩ := S_obtain _ _ _ _ _ c hcsup hceq
+      obtain ⟨u, v, C, hueq, hCu, hCv, hvk⟩ := S_obtain _ _ _ _ _ c hceq
       have heq2 : (h * q + (h - 1)) * a + x * d = u * a + v * d := by
         rw [← hyUV]
         exact hueq
       have hle2 := S_mod_bound a d h k _ _ _ _ _ ha hk hgcd
-        hCu hCv hvk hxa heq2
+        hCu hvk hxa heq2
       rw [hdivq1] at hle2
       have hexpand : h * (q + 1) = h * q + h := by ring
       omega

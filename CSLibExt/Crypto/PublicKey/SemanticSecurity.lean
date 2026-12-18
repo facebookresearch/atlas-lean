@@ -198,6 +198,19 @@ end Semantic
 
 /-! ### Semantic security implies indistinguishability -/
 
+/-- **Negating a Boolean game complements its winning probability**:
+`Pr[!G = 1] = 1 - Pr[G = 1]`. -/
+private theorem winProb_map_not (G : PMF Bool) : winProb (G.map (!·)) = 1 - winProb G := by
+  rw [← toReal_apply_false G, winProb, PMF.map_apply, tsum_fintype, Fintype.sum_bool]
+  simp
+
+/-- **Negating the distinguisher negates the indistinguishability experiment**: for a fixed
+scheme `S`, coin distribution `coins` and message `m`, running `!D` on an encryption of `m` is
+running `D` and negating its output. -/
+private theorem indExp_not (coins : PMF R) (D : PK → C → R → Bool) (m : M) :
+    indExp S coins (fun pk c r => !D pk c r) m = (indExp S coins D m).map (!·) := by
+  simp only [indExp, PMF.map_bind, PMF.map_comp, Function.comp_def]
+
 section Converse
 
 variable [DecidableEq M]
@@ -219,26 +232,16 @@ theorem winProb_ssReal_two_point (len : M → ℕ) (coins : PMF R) (D : PK → C
     intro x
     by_cases hx : x = m'
     · simp only [hx, ite_true, decide_true, indExp, Bool.decide_eq_true]
-    · simp only [hx, ite_false, decide_false, indExp, PMF.map_bind, PMF.map_comp,
-        Function.comp_def, Bool.decide_eq_false]
-  have hnot : ∀ G : PMF Bool, winProb (G.map (!·)) = 1 - winProb G := by
-    intro G
-    rw [← toReal_apply_false G, winProb, PMF.map_apply, tsum_fintype, Fintype.sum_bool]
-    simp
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hx), ← indExp_not]
+      simp only [hx, decide_false, indExp, Bool.decide_eq_false]
   simp only [ssReal, ssIdeal]
   rw [winProb_twoPoint_bind, winProb_twoPoint_bind, hreal, hreal,
     ite_eq_right_of_eq_false _ _ (eq_false hne), ite_eq_left_of_eq_true _ _ (eq_true rfl),
-    hnot, hlen]
-  have hideal : ∀ μ : PMF Bool, winProb (μ.map fun t => decide (t = decide (m = m'))) +
-      winProb (μ.map fun t => decide (t = decide (m' = m'))) = 1 := by
-    intro μ
-    simp only [hne, decide_false, decide_true]
-    have h₁ : (fun t : Bool => decide (t = false)) = (!·) := by funext t; cases t <;> rfl
-    have h₂ : (fun t : Bool => decide (t = true)) = id := by funext t; cases t <;> rfl
-    rw [h₁, h₂, hnot, PMF.map_id]
-    ring
-  have := hideal (A' (len m') ())
-  linear_combination (-1 / 2 : ℝ) * this
+    winProb_map_not, hlen]
+  simp only [hne, decide_false, decide_true, Bool.decide_eq_false, Bool.decide_eq_true]
+  rw [winProb_map_not, show (A' (len m') ()).map (fun t : Bool => t) = A' (len m') () from
+    PMF.map_id (A' (len m') ())]
+  ring
 
 end Converse
 
@@ -261,14 +264,7 @@ theorem indSecure_of_semanticallySecure {len : M → ℕ} {coins : PMF R} {ε : 
   have h₀ := hA₀ (twoPoint m m') (fun _ => ()) (fun x => decide (x = m'))
   have e₁ := winProb_ssReal_two_point S len coins D hne hlen A₁
   have e₀ := winProb_ssReal_two_point S len coins (fun pk c r => !D pk c r) hne hlen A₀
-  have hneg : ∀ x, winProb (indExp S coins (fun pk c r => !D pk c r) x) =
-      1 - winProb (indExp S coins D x) := by
-    intro x
-    have : indExp S coins (fun pk c r => !D pk c r) x = (indExp S coins D x).map (!·) := by
-      simp only [indExp, PMF.map_bind, PMF.map_comp, Function.comp_def]
-    rw [this, ← toReal_apply_false, winProb, PMF.map_apply, tsum_fintype, Fintype.sum_bool]
-    simp
-  rw [hneg, hneg] at e₀
+  rw [indExp_not, indExp_not, winProb_map_not, winProb_map_not] at e₀
   rw [indAdvantage, advantage, abs_le]
   constructor <;> linarith
 

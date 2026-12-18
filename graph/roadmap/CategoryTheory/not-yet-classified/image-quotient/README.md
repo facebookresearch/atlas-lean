@@ -4,7 +4,7 @@
 - [Image Comp Map](image-comp-map.md)
 - [Image Comp Map ι](image-comp-map-2.md)
 - [Factor Thru Image image Comp Map](factor-thru-image-image-comp-map.md)
-- [Comp factor Thru Image eq zero](comp-factor-thru-image-eq-zero.md)
+- [Composition with the morphism into an image vanishes when composition with the map vanishes](comp-factor-thru-image-eq-zero.md)
 - [Image Quotient Forward](image-quotient-forward.md)
 - [Cokernel π image Quotient Forward](cokernel-image-quotient-forward.md)
 - [Exact To Image Short Complex](exact-to-image-short-complex.md)

@@ -714,6 +714,29 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
       · exact Or.inl rfl
       · exact Or.inr ((hmemL Δ _).mp hz)
     exact hinjL g Δ hg x (hcases x hx) y (hcases y hy) hxy
+  have hstep : ∀ (g : PiCalculus.Name → PiCalculus.Name) (Γ : Context Atom)
+      (x : PiCalculus.Name) (c : Logic.CLL.Proposition Atom) (Δ' : Context Atom),
+      x ∉ Γ → (∀ k ∈ Γ.insert x c, ∀ l ∈ Γ.insert x c, g k = g l → k = l) →
+      Δ'.entries = (Γ.insert x c).entries.map (fun e => ⟨g e.1, e.2⟩) →
+      ∃ Γ' : Context Atom, Γ'.entries = Γ.entries.map (fun e => ⟨g e.1, e.2⟩) ∧
+        g x ∉ Γ' ∧ Δ' = Γ'.insert (g x) c := by
+    intro g Γ x c Δ' hxΓ hg hΔ'
+    have hxO : x ∈ Γ.insert x c :=
+      Finmap.mem_insert.2 (Or.inl rfl)
+    have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x c := fun k hk =>
+      Finmap.mem_insert.2 (Or.inr hk)
+    have hgΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, g x = g y → x = y := fun x hx y hy hxy =>
+      hg x (hsub x hx) y (hsub y hy) hxy
+    obtain ⟨Γ', hΓ'⟩ := hmk g Γ hgΓ
+    have hxG' : g x ∉ Γ' := by
+      intro h
+      obtain ⟨y, hy, heq⟩ := (hmemI g Γ Γ' hΓ' _).mp h
+      have heqy : y = x := hg y (hsub y hy) x hxO heq
+      subst heqy
+      exact hxΓ hy
+    refine ⟨Γ', hΓ', hxG', ?_⟩
+    apply Finmap.ext
+    rw [hΔ', himgIns g Γ Γ' x c hΓ' hxΓ hxG']
   have key : ∀ {Δ : Context Atom} {q : Proc Atom}, HasType Δ q →
       ∀ (g : PiCalculus.Name → PiCalculus.Name),
       (∀ x ∈ Δ, ∀ y ∈ Δ, g x = g y → x = y) →
@@ -926,22 +949,7 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
           Finmap.mem_insert.2 (Or.inl rfl)
         have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x (.parr a b) := fun k hk =>
           Finmap.mem_insert.2 (Or.inr hk)
-        have hgΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, g x = g y → x = y := fun x hx y hy hxy =>
-          hg x (hsub x hx) y (hsub y hy) hxy
-        obtain ⟨Γ', hΓ'⟩ := hmk g Γ hgΓ
-        have hxG' : g x ∉ Γ' := by
-          intro h
-          obtain ⟨y, hy, heq⟩ := (hmemI g Γ Γ' hΓ' _).mp h
-          have heqy : y = x := hg y (hsub y hy) x hxO heq
-          subst heqy
-          exact hxΓ hy
-        have hOuter : (Γ'.insert (g x) (.parr a b)).entries =
-            ((Γ.insert x (.parr a b))).entries.map
-              (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g Γ Γ' x (.parr a b) hΓ' hxΓ hxG'
-        have heq : Δ' = Γ'.insert (g x) (.parr a b) := by
-          apply Finmap.ext
-          rw [hΔ', hOuter]
+        obtain ⟨Γ', hΓ', hxG', heq⟩ := hstep g Γ x (.parr a b) Δ' hxΓ hg hΔ'
         have hLift : (Context.lift Γ').entries =
             (Context.lift Γ).entries.map
               (fun e => ⟨liftRename g e.1, e.2⟩) :=
@@ -1022,26 +1030,7 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         exact HasType.parr hp' hxG'
     | @oplusLeft Γ x a b p hp hxΓ ihp =>
         intro g hg Δ' hΔ'
-        have hxO : x ∈ Γ.insert x (.oplus a b) :=
-          Finmap.mem_insert.2 (Or.inl rfl)
-        have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x (.oplus a b) := fun k hk =>
-          Finmap.mem_insert.2 (Or.inr hk)
-        have hgΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, g x = g y → x = y := fun x hx y hy hxy =>
-          hg x (hsub x hx) y (hsub y hy) hxy
-        obtain ⟨Γ', hΓ'⟩ := hmk g Γ hgΓ
-        have hxG' : g x ∉ Γ' := by
-          intro h
-          obtain ⟨y, hy, heq⟩ := (hmemI g Γ Γ' hΓ' _).mp h
-          have heqy : y = x := hg y (hsub y hy) x hxO heq
-          subst heqy
-          exact hxΓ hy
-        have hOuter : (Γ'.insert (g x) (.oplus a b)).entries =
-            ((Γ.insert x (.oplus a b))).entries.map
-              (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g Γ Γ' x (.oplus a b) hΓ' hxΓ hxG'
-        have heq : Δ' = Γ'.insert (g x) (.oplus a b) := by
-          apply Finmap.ext
-          rw [hΔ', hOuter]
+        obtain ⟨Γ', hΓ', hxG', heq⟩ := hstep g Γ x (.oplus a b) Δ' hxΓ hg hΔ'
         have hsubP : ∀ k ∈ Γ.insert x a, k ∈ Γ.insert x (.oplus a b) := by
           intro k hk
           rw [Finmap.mem_insert] at hk ⊢
@@ -1058,26 +1047,7 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         exact HasType.oplusLeft hp' hxG'
     | @oplusRight Γ x a b p hp hxΓ ihp =>
         intro g hg Δ' hΔ'
-        have hxO : x ∈ Γ.insert x (.oplus a b) :=
-          Finmap.mem_insert.2 (Or.inl rfl)
-        have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x (.oplus a b) := fun k hk =>
-          Finmap.mem_insert.2 (Or.inr hk)
-        have hgΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, g x = g y → x = y := fun x hx y hy hxy =>
-          hg x (hsub x hx) y (hsub y hy) hxy
-        obtain ⟨Γ', hΓ'⟩ := hmk g Γ hgΓ
-        have hxG' : g x ∉ Γ' := by
-          intro h
-          obtain ⟨y, hy, heq⟩ := (hmemI g Γ Γ' hΓ' _).mp h
-          have heqy : y = x := hg y (hsub y hy) x hxO heq
-          subst heqy
-          exact hxΓ hy
-        have hOuter : (Γ'.insert (g x) (.oplus a b)).entries =
-            ((Γ.insert x (.oplus a b))).entries.map
-              (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g Γ Γ' x (.oplus a b) hΓ' hxΓ hxG'
-        have heq : Δ' = Γ'.insert (g x) (.oplus a b) := by
-          apply Finmap.ext
-          rw [hΔ', hOuter]
+        obtain ⟨Γ', hΓ', hxG', heq⟩ := hstep g Γ x (.oplus a b) Δ' hxΓ hg hΔ'
         have hsubP : ∀ k ∈ Γ.insert x b, k ∈ Γ.insert x (.oplus a b) := by
           intro k hk
           rw [Finmap.mem_insert] at hk ⊢
@@ -1094,26 +1064,7 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         exact HasType.oplusRight hp' hxG'
     | @«with» Γ x a b p q hp hq hxΓ ihp ihq =>
         intro g hg Δ' hΔ'
-        have hxO : x ∈ Γ.insert x (.with a b) :=
-          Finmap.mem_insert.2 (Or.inl rfl)
-        have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x (.with a b) := fun k hk =>
-          Finmap.mem_insert.2 (Or.inr hk)
-        have hgΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, g x = g y → x = y := fun x hx y hy hxy =>
-          hg x (hsub x hx) y (hsub y hy) hxy
-        obtain ⟨Γ', hΓ'⟩ := hmk g Γ hgΓ
-        have hxG' : g x ∉ Γ' := by
-          intro h
-          obtain ⟨y, hy, heq⟩ := (hmemI g Γ Γ' hΓ' _).mp h
-          have heqy : y = x := hg y (hsub y hy) x hxO heq
-          subst heqy
-          exact hxΓ hy
-        have hOuter : (Γ'.insert (g x) (.with a b)).entries =
-            ((Γ.insert x (.with a b))).entries.map
-              (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g Γ Γ' x (.with a b) hΓ' hxΓ hxG'
-        have heq : Δ' = Γ'.insert (g x) (.with a b) := by
-          apply Finmap.ext
-          rw [hΔ', hOuter]
+        obtain ⟨Γ', hΓ', hxG', heq⟩ := hstep g Γ x (.with a b) Δ' hxΓ hg hΔ'
         have hsubC : ∀ (c : Logic.CLL.Proposition Atom) (k : PiCalculus.Name),
             k ∈ Γ.insert x c → k ∈ Γ.insert x (.with a b) := by
           intro c k hk
@@ -1167,50 +1118,18 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         exact HasType.one
     | @bot Γ x p hp hxΓ ihp =>
         intro g hg Δ' hΔ'
-        have hxO : x ∈ Γ.insert x .bot :=
-          Finmap.mem_insert.2 (Or.inl rfl)
         have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x .bot := fun k hk =>
           Finmap.mem_insert.2 (Or.inr hk)
         have hgΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, g x = g y → x = y := fun x hx y hy hxy =>
           hg x (hsub x hx) y (hsub y hy) hxy
-        obtain ⟨Γ', hΓ'⟩ := hmk g Γ hgΓ
-        have hxG' : g x ∉ Γ' := by
-          intro h
-          obtain ⟨y, hy, heq⟩ := (hmemI g Γ Γ' hΓ' _).mp h
-          have heqy : y = x := hg y (hsub y hy) x hxO heq
-          subst heqy
-          exact hxΓ hy
-        have hOuter : (Γ'.insert (g x) .bot).entries =
-            ((Γ.insert x .bot)).entries.map (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g Γ Γ' x .bot hΓ' hxΓ hxG'
-        have heq : Δ' = Γ'.insert (g x) .bot := by
-          apply Finmap.ext
-          rw [hΔ', hOuter]
+        obtain ⟨Γ', hΓ', hxG', heq⟩ := hstep g Γ x .bot Δ' hxΓ hg hΔ'
         have hp' : HasType Γ' (p.rename g) :=
           ihp g hgΓ _ hΓ'
         rw [heq]
         exact HasType.bot hp' hxG'
     | @top Γ x hxΓ =>
         intro g hg Δ' hΔ'
-        have hxO : x ∈ Γ.insert x .top :=
-          Finmap.mem_insert.2 (Or.inl rfl)
-        have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x .top := fun k hk =>
-          Finmap.mem_insert.2 (Or.inr hk)
-        have hgΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, g x = g y → x = y := fun x hx y hy hxy =>
-          hg x (hsub x hx) y (hsub y hy) hxy
-        obtain ⟨Γ', hΓ'⟩ := hmk g Γ hgΓ
-        have hxG' : g x ∉ Γ' := by
-          intro h
-          obtain ⟨y, hy, heq⟩ := (hmemI g Γ Γ' hΓ' _).mp h
-          have heqy : y = x := hg y (hsub y hy) x hxO heq
-          subst heqy
-          exact hxΓ hy
-        have hOuter : (Γ'.insert (g x) .top).entries =
-            ((Γ.insert x .top)).entries.map (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g Γ Γ' x .top hΓ' hxΓ hxG'
-        have heq : Δ' = Γ'.insert (g x) .top := by
-          apply Finmap.ext
-          rw [hΔ', hOuter]
+        obtain ⟨Γ', _, hxG', heq⟩ := hstep g Γ x .top Δ' hxΓ hg hΔ'
         rw [heq]
         exact HasType.top hxG'
   have hls : ∀ (n : PiCalculus.Name) (c : ℕ),
@@ -1241,18 +1160,14 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
     | link x y =>
         intro n c
         rfl
-    | cut a p q ihp ihq =>
-        intro n c
-        simp only [Proc.substAt, Proc.rename, ihp, ihq, hls]
+    | cut a p q ihp ihq
     | output x p q ihp ihq =>
         intro n c
         simp only [Proc.substAt, Proc.rename, ihp, ihq, hls]
     | input x p ihp =>
         intro n c
         simp only [Proc.substAt, Proc.rename, ihp, hls]
-    | selectLeft x p ihp =>
-        intro n c
-        simp only [Proc.substAt, Proc.rename, ihp]
+    | selectLeft x p ihp
     | selectRight x p ihp =>
         intro n c
         simp only [Proc.substAt, Proc.rename, ihp]
@@ -1388,18 +1303,8 @@ theorem HasType.freeNames_subset_keys {Γ : Context Atom} {p : Proc Atom}
         · exact Or.inl (Or.inl (hname _ _ _ h))
         · exact Or.inl (Or.inr (ihp _ _ h))
         · exact Or.inr (ihq _ _ h)
-    | input x p ihp =>
-        intro d z hz
-        simp only [Proc.freeNamesAt, Finset.mem_union] at hz ⊢
-        rcases hz with h | h
-        · exact Or.inl (hname _ _ _ h)
-        · exact Or.inr (ihp _ _ h)
-    | selectLeft x p ihp =>
-        intro d z hz
-        simp only [Proc.freeNamesAt, Finset.mem_union] at hz ⊢
-        rcases hz with h | h
-        · exact Or.inl (hname _ _ _ h)
-        · exact Or.inr (ihp _ _ h)
+    | input x p ihp
+    | selectLeft x p ihp
     | selectRight x p ihp =>
         intro d z hz
         simp only [Proc.freeNamesAt, Finset.mem_union] at hz ⊢
@@ -1466,15 +1371,7 @@ theorem HasType.freeNames_subset_keys {Γ : Context Atom} {p : Proc Atom}
       · rcases Finmap.mem_insert.1 (Finmap.mem_keys.1 (ihp (hshift _ _ _ h))) with h' | h'
         · exact Or.inl (hinj h')
         · exact Or.inr (hback _ _ _ h')
-  | @oplusLeft Γ x a b p hp hxΓ ihp =>
-      intro y hy
-      rw [Finmap.mem_keys]
-      simp only [Proc.freeNames, Proc.freeNamesAt, hzero, Finset.mem_union,
-        Finset.mem_singleton] at hy
-      rw [Finmap.mem_insert]
-      rcases hy with rfl | h
-      · exact Or.inl rfl
-      · exact Finmap.mem_insert.1 (Finmap.mem_keys.1 (ihp h))
+  | @oplusLeft Γ x a b p hp hxΓ ihp
   | @oplusRight Γ x a b p hp hxΓ ihp =>
       intro y hy
       rw [Finmap.mem_keys]

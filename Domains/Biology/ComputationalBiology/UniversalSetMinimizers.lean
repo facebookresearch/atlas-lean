@@ -503,7 +503,7 @@ private theorem tendsto_dOf [Fintype α] [DecidableEq α] (hσ : 2 ≤ Fintype.c
     ((tendsto_sub_tOf hw).comp (tendsto_add_atTop_nat N)) (fun n => hasRandomDensity_dOf hw _)
   exact (tendsto_add_atTop_iff_nat N).mp h
 
-private theorem exists_good_set [Fintype α] [DecidableEq α] [Nonempty α] {w : ℕ} (hw : 0 < w)
+private theorem exists_good_set [Fintype α] [DecidableEq α] {w : ℕ} (hw : 0 < w)
     (K : ℕ) : ∃ U : Finset (Fin K → α), IsUniversalSet w U ∧
       (w ≤ K → (U.card : ℝ) / (Fintype.card α : ℝ) ^ K ≤ dOf (α := α) w (K - w)) := by
   by_cases hK : w ≤ K
