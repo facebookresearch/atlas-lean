@@ -52,3 +52,6 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 - [Open stabilizers of points under the Galois action](is-open-stabilizer.md)
 - [Subgroups of prime-power order](nat-card-add-subgroup-eq-sigma-one.md)
 - [Cyclic subgroups of prime-power order](nat-card-is-add-cyclic-add-subgroup-eq-d.md)
+- [The old subspace of weight-two cusp forms](weight-two-old-subspace.md)
+- [The new subspace of weight-two cusp forms](weight-two-new-subspace.md)
+- [Normalized newforms of weight two](weight-two-normalized-newform.md)
