@@ -24,8 +24,9 @@ problem for $\rho(A,B)<1$.
 - [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md): pass from bounded products to the non-strict threshold.
 - [The unit threshold under a cyclic shift of blocks](cyclic-block-shift-at-the-unit-threshold.md)
 - [Joint spectral radius of a block upper triangular family](joint-radius-of-block-triangular-families.md)
-- [Computable mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Closure of decidability under complement](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md): complement the matrix predicate $\rho(A,B)\le1$, giving $\rho(A,B)>1$.
+- [Computable mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md): some word exceeds $1/7$ if and only if the constructed pair satisfies $\rho(A,B)>1$.
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): use the complemented predicate as the target.
 
 ## Sources
 
