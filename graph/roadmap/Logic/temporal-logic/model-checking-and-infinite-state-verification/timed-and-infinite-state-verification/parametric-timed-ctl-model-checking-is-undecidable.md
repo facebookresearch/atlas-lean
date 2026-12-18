@@ -4,6 +4,7 @@ When parameters may occur both in a discrete-time timed automaton with one param
 
 Parametric timed automata with one clock, their configurations, the PTCTL formulas and the model checking problem are those of
 [Discrete-time parametric timed automata with one clock, and parametric timed CTL](parametric-timed-automata-with-one-clock-and-ptctl.md).
+Time advances only along edges by their specified increments; no independent delay is allowed. This differs from the dense-time model of [parametric timed automata](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/parametric-timed-automata.md).
 
 Presburger arithmetic with divisibility is the [complete theory](../../../first-order-logic/theory-of-structure.md) of the structure
 $(\mathbb{N}; +, <, \mid)$, the set of the first-order sentences that are true in it.
@@ -20,12 +21,19 @@ $(\mathbb{N}; +, <, \mid)$, the set of the first-order sentences that are true i
 
 - [Multiplication is definable from addition and divisibility](../../../model-theory/undecidable-theories/expansions-of-presburger-arithmetic/natural-numbers-with-addition-and-divisibility.md)
 - [One-clock parametric timed automata express divisibility of parameters](divisibility-of-parameters-by-one-clock-reachability.md)
+- [Finite-run durations of the one-clock divisibility gadget](../model-checking-for-computation-tree-logic/one-clock-divisibility-gadget-durations.md)
+- [An exact-time CTL formula tests divisibility in the merged automaton](../model-checking-for-computation-tree-logic/merged-ptctl-divisibility-test.md)
+- [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](../../../model-theory/undecidable-theories/expansions-of-presburger-arithmetic/undecidability-of-the-one-alternation-pad-fragments.md)
 
 ## Remarks
 
 The source's claims beyond the statement above.
 
 - The formulas produced use only the subscript $=$ in the timed until operators, and equality is what causes undecidability: for the fragment F-PTCTL, which forbids $=$ in the subscripts of both $\mathsf{EU}$ and $\mathsf{AU}$ and also forbids $>$ and $\ge$ in the subscripts of $\mathsf{AU}$ (Definition 3.1), the source shows that model checking and parameter synthesis are decidable (Corollaries 3.11 and 3.12). A footnote to Definition 3.1 records that the decidability proof given in the preliminary version for the larger fragment that also allows $\mathsf{AU}_{>\alpha}$ and $\mathsf{AU}_{\ge\alpha}$ contains a mistake.
+
+## Expansion
+
+Undecidability already holds in the one-alternation fragment of Presburger arithmetic with divisibility. The linked theorem is over $\mathbb Z$, while the parameters range over $\mathbb N$. Write each integer variable as a difference of two natural-number variables, and express divisibility of two integer terms as divisibility of their absolute values, by cases on the signs. The gadget duration result and the merged-automaton test account for each atom $z\mid z'$ with positive right-hand operand, including the role of the sink in supplying a non-Zeno continuation. The remaining steps are to justify the effective conversion to the prenex form (3.1), with atoms $z=\alpha$, $z>\alpha$, and $z\mid z'$ with positive right-hand operand, and to verify the sentence translation. Use the quantified variables as parameters. Show that the common initial configuration admits a non-Zeno run for every valuation, specifying a live initial configuration also when the input has no divisibility atoms. This run condition is needed for the direct PTCTL comparisons $z=\alpha$ and $z>\alpha$ to agree with arithmetic truth. Finally, verify that the atomwise correspondence is preserved by negation and the Boolean connectives and by copying the arithmetic quantifier prefix onto the parameters.
 
 ## Sources
 
