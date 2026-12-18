@@ -1,0 +1,39 @@
+# Panchenko's ultrametricity theorem for spin-glass overlaps
+
+Any weakly exchangeable infinite positive-semidefinite overlap array $(R_{\ell,\ell'})$ satisfying the Ghirlanda–Guerra identities is almost surely ultrametric, $R_{1,2} \ge \min(R_{1,3}, R_{2,3})$, providing the structural foundation for the Parisi formula.
+
+Let $R = (R_{\ell, \ell'})_{\ell, \ell' \ge 1}$ be a random infinite symmetric positive-semidefinite array taking values in $[-1, 1]$ with $R_{\ell, \ell} = 1$, invariant in distribution under all finite permutations of the replica indices (weakly exchangeable). Assume $R$ satisfies the Ghirlanda–Guerra identities for every $n \ge 2$, every bounded measurable $f(R^n)$, and every integer $p \ge 1$:
+
+$$
+\mathbb{E}\big[f(R^n)\, R_{1, n+1}^p\big] = \frac{1}{n}\, \mathbb{E}[f(R^n)]\, \mathbb{E}[R_{1,2}^p] + \frac{1}{n} \sum_{\ell=2}^{n} \mathbb{E}\big[f(R^n)\, R_{1, \ell}^p\big].
+$$
+
+**Theorem (Panchenko, 2013).** Almost surely, the overlap array $R$ satisfies the *ultrametric triangle inequality*:
+
+$$
+\mathbb{P}\Big(R_{1,2} \ge \min\big(R_{1,3},\, R_{2,3}\big)\Big) = 1.
+$$
+
+Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces the Gibbs overlap distribution to coincide with a Ruelle probability cascade (hierarchical tree of pure states), which in turn yields the matching Aizenman–Sims–Starr cavity lower bound completing the proof of the Parisi formula for general mixed $p$-spin models.
+
+## Depends on
+
+- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): Ghirlanda–Guerra overlap identities
+
+## Proof depends on
+
+- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): conditional replica-overlap law and invariance under random exponential reweighting
+
+## Background
+
+- [The Parisi formula for the SK model](../sherrington-kirkpatrick-model/tendsto-free-energy-parisi.md): Parisi formula for the Sherrington–Kirkpatrick model
+
+## Expansion
+
+Decompose Panchenko's proof into: (1) invariance of the Ghirlanda–Guerra identities under Bolthausen–Sznitman / cavity exponential tilts by independent Gaussian processes; (2) positivity of the overlap support (Talagrand's positivity principle $R_{1,2} \ge 0$ a.s.); (3) reduction to a finite discrete support of $R_{1,2}$ and the invariance equation for hierarchical cluster weights; (4) deduction of ultrametricity $R_{1,2} \ge \min(R_{1,3}, R_{2,3})$ a.s. from synchronization of the Bolthausen–Sznitman invariance equations.
+
+## Sources
+
+- D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Theorem 1, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
+- D. Panchenko, "The Parisi formula for mixed $p$-spin models", *Annals of Probability* 42 (2014), 946–966, [doi:10.1214/12-AOP800](https://doi.org/10.1214/12-AOP800).
+- D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.14, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).

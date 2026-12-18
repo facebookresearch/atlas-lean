@@ -13,9 +13,9 @@ Let $W_0$ be the free operator, the case $b_n=0$ for every $n$. If the **entire 
 ## Proof depends on
 
 - [Positivity iff spectrum nonnegative](positive-iff-spectrum-nonneg.md)
-- [Cauchy–Schwarz for a positive semidefinite Hermitian form](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources
 
-- R. Killip and B. Simon, *Sum rules for Jacobi matrices and their applications to spectral theory*, Ann. of Math. 158 (2003), 253–321, [§10, Theorem 10.1, p. 313; proof p. 317](https://annals.math.princeton.edu/wp-content/uploads/annals-v158-n1-p05.pdf#page=61) ([arXiv:math-ph/0112008v2](https://arxiv.org/abs/math-ph/0112008v2)).
+- R. Killip and B. Simon, *Sum rules for Jacobi matrices and their applications to spectral theory*, Ann. of Math. 158 (2003), 253–321, [§10, Theorem 10.1, p. 313; proof p. 317](https://annals.math.princeton.edu/wp-content/uploads/annals-v158-n1-p05.pdf#page=61) ([arXiv:math-ph/0112008v2](https://arxiv.org/abs/math-ph/0112008v2)) (not read; unverified).
 - Frédéric Paulin, *Compléments de théorie spectrale et d’analyse harmonique*, 2018–2019, [Exercise E.53(4), pp. 149–150](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=149), [solution, pp. 194–195](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=194). The exercise assumes equality with the band for the shifted operator; the containment statement above is Killip and Simon’s.
