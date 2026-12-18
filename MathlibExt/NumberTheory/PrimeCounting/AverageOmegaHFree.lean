@@ -10,6 +10,7 @@ module
 
 import Mathlib.Algebra.Order.Floor.Semifield
 
+public import MathlibExt.NumberTheory.HardyRamanujanOmega
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
@@ -996,7 +997,7 @@ private theorem sum_moebius_pow_dvd_eq_ite_hfree (h n : ℕ) (hh : 1 ≤ h)
     rwa [Nat.support_factorization] at h1
   have hprime : ∀ p ∈ g.support, Nat.Prime p :=
     fun p hp => Nat.prime_of_mem_primeFactors (hsupp hp)
-  have hrfac : r.factorization = g := Nat.prod_pow_factorization_eq_self hprime
+  have hrfac : r.factorization = g := Nat.factorization_prod_pow_eq_self hprime
   have hrpos : 0 < r := by
     have h0 : 0 ∉ g.support := by
       intro hcon
@@ -2703,6 +2704,19 @@ theorem average_cardFactors_over_h_free
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hx0]
     exact htot
   exact hnorm
+
+/-- **Hardy–Ramanujan relative normal order.** For every $\varepsilon>0$, the proportion of
+positive integers $n\le N$ with $|\omega(n)-\log\log N|\ge\varepsilon\log\log N$ tends to
+zero. Here $\omega$ counts distinct prime divisors, without multiplicity.
+
+Source: E. Kowalski, [*An introduction to probabilistic number theory*](https://people.math.ethz.ch/~kowalski/probabilistic-number-theory.pdf), 10 May 2021, §2.3, Theorem 2.3.1 and discussion pp. 27–31, with Proposition C.3.1(2). The relative normal-order conclusion is derived here from the second moment and Mertens estimate. -/
+theorem hardyRamanujan_relative_normal_order (ε : ℝ) (hε : 0 < ε) :
+    Filter.Tendsto (fun N : ℕ => (((Finset.range N).filter fun i =>
+      ε * Real.log (Real.log N) ≤ |((i+1).primeFactors.card : ℝ) - Real.log (Real.log N)|).card : ℝ)
+      / N) Filter.atTop (nhds 0) := by
+  apply Nat.omega_relative_concentration_of_mertens _ ε hε
+  obtain ⟨C,hC⟩ := abs_sum_prime_inv_sub_loglog_le
+  exact ⟨C, fun N hN => by simpa using hC N (by exact_mod_cast hN)⟩
 
 end MetaMathlibExt
 end

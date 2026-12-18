@@ -512,6 +512,17 @@ lemma ihomEval_smul_right {X : Cᵒᵖ} (c : (R₀ ⋙ forget₂ CommRingCat Rin
     ConcreteCategory.congr_hom ((R₀ ⋙ forget₂ CommRingCat RingCat).map_id X) c
   exact (congrArg _ (congrArg (fun r ↦ r • m) hc)).trans (ihomEval_smul_left θ c m)
 
+/-- For `β : L ⟶ ihom M N`, `f : X ⟶ Y` in `Cᵒᵖ`, `l : L.obj X` and `m : M.obj Y`, evaluating
+`β.app Y` on the restriction of `l` along `f` at `m` gives the `op (Over.mk f.unop)` component
+of `ihomVal (β.app X l)` applied to `m`. -/
+private lemma ihomEval_app_restrict (β : L ⟶ ihom M N) {X Y : Cᵒᵖ} (f : X ⟶ Y) (l : L.obj X)
+    (m : M.obj Y) :
+    ihomEval (β.app Y (L.restrictₛₗ f l)) m
+      = (ihomVal (β.app X l)).app (op (Over.mk f.unop)) m := by
+  rw [ihomEval_def, restrictₛₗ_apply, naturality_apply β f l, ihomVal_map]
+  exact ConcreteCategory.congr_hom
+    (presheafHom_map_app_op_mk_id f.unop (ihomVal (β.app X l))) m
+
 /-- The bijection `(M ⊗ L ⟶ N) ≃ (L ⟶ ihom M N)`, backward direction. -/
 noncomputable def uncurry (β : L ⟶ ihom M N) : M ⊗ L ⟶ N where
   app X := ModuleCat.MonoidalCategory.tensorLift
@@ -521,18 +532,13 @@ noncomputable def uncurry (β : L ⟶ ihom M N) : M ⊗ L ⟶ N where
     (fun m l₁ l₂ ↦ by rw [map_add]; exact ihomEval_add_right _ _ _)
     (fun c m l ↦ by rw [map_smul]; exact ihomEval_smul_right _ _ _)
   naturality {X Y} f := ModuleCat.MonoidalCategory.tensor_ext (fun m l ↦ by
-    have hβ : ihomVal (β.app Y (L.restrictₛₗ f l))
-        = coindRestrict M N.presheaf f (ihomVal (β.app X l)) :=
-      (congrArg _ (naturality_apply β f l)).trans (ihomVal_map f (β.app X l))
     have hnat : M.presheaf.map f ≫ (ihomVal (β.app X l)).app (op (Over.mk f.unop))
         = (ihomVal (β.app X l)).app (op (Over.mk (𝟙 X.unop))) ≫ N.presheaf.map f :=
       (ihomVal (β.app X l)).naturality
         (Over.homMk f.unop (by simp) : Over.mk f.unop ⟶ Over.mk (𝟙 X.unop)).op
     change ihomEval (β.app Y (L.restrictₛₗ f l)) (M.restrictₛₗ f m)
       = N.restrictₛₗ f (ihomEval (β.app X l) m)
-    rw [ihomEval_def, hβ]
-    exact (ConcreteCategory.congr_hom (coindRestrict_app_mk M N.presheaf f (𝟙 Y.unop) f.unop
-      (Category.id_comp _) (ihomVal (β.app X l))) (M.restrictₛₗ f m)).trans
+    exact (ihomEval_app_restrict β f l (M.restrictₛₗ f m)).trans
       (ConcreteCategory.congr_hom hnat m))
 
 /-- `uncurry β` sends `m ⊗ₜ l` to the evaluation of `β.app X l` at `m`. -/
@@ -553,15 +559,7 @@ lemma curry_uncurry (β : L ⟶ ihom M N) : curry (uncurry β) = β := by
   refine Subtype.ext ?_
   change (_ : coindSections M N.presheaf X) = _
   ext Y (m : M.obj (op Y.unop.left))
-  have hβ : ihomVal (β.app (op Y.unop.left) (L.restrictₛₗ Y.unop.hom.op l))
-      = coindRestrict M N.presheaf Y.unop.hom.op (ihomVal (β.app X l)) :=
-    (congrArg _ (naturality_apply β Y.unop.hom.op l)).trans
-      (ihomVal_map Y.unop.hom.op (β.app X l))
-  change ihomEval (β.app (op Y.unop.left) (L.restrictₛₗ Y.unop.hom.op l)) m
-    = (ihomVal (β.app X l)).app Y m
-  rw [ihomEval_def, hβ]
-  exact ConcreteCategory.congr_hom (coindRestrict_app_mk M N.presheaf Y.unop.hom.op
-    (𝟙 Y.unop.left) Y.unop.hom (Category.id_comp _) (ihomVal (β.app X l))) m
+  exact ihomEval_app_restrict β Y.unop.hom.op l m
 
 /-- `M ◁ g` sends `m ⊗ₜ y` to `m ⊗ₜ g.app X y`. -/
 lemma whiskerLeft_app_tmul {L' : PresheafOfModules.{max u v w} (R₀ ⋙ forget₂ CommRingCat RingCat)}

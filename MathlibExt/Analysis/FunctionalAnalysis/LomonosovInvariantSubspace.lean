@@ -24,7 +24,7 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.LomonosovInvariantSubspaceWante
 /-- Eigenspace of a nonzero compact operator on an infinite-dimensional space is never `⊤`
 (N1: a nonzero compact operator is not a scalar). -/
 private theorem lomo_eigenspace_ne_top
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (hInf : ¬ FiniteDimensional ℂ E)
     (K : E →L[ℂ] E) (hK_compact : IsCompactOperator K) (hK_ne : K ≠ 0)
     (μ : ℂ) : Module.End.eigenspace (↑K : Module.End ℂ E) μ ≠ ⊤ := by
@@ -61,7 +61,7 @@ private theorem lomo_eigenspace_mapsTo_of_commute
 
 /-- Case A: if `K` has an eigenvalue, its eigenspace is the wanted subspace. -/
 private theorem lomo_exists_of_hasEigenvalue
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (hInf : ¬ FiniteDimensional ℂ E)
     (K : E →L[ℂ] E) (hK_compact : IsCompactOperator K) (hK_ne : K ≠ 0)
     (T : E →L[ℂ] E) (hComm : T.comp K = K.comp T)
@@ -171,7 +171,7 @@ private theorem lomo_T_mem
 
 /-- Case B1: a proper nonzero closed orbit is the wanted subspace. -/
 private theorem lomo_exists_of_orbit_ne_top
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (K : E →L[ℂ] E) (T : E →L[ℂ] E) (hComm : T.comp K = K.comp T)
     (y : E) (hy : y ≠ 0) (hne : lomoOrbit K y ≠ ⊤) :
     ∃ (M : Submodule ℂ E), M ≠ ⊥ ∧ M ≠ ⊤ ∧ IsClosed (M : Set E) ∧ ∀ x ∈ M, T x ∈ M := by
@@ -203,7 +203,7 @@ private theorem lomo_exists_of_orbit_ne_top
 
 /-- Setup for Hilden's iteration: a ball mapped by `K` into a compact set away from 0. -/
 private theorem lomo_exists_ball_setup
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (K : E →L[ℂ] E) (hK_compact : IsCompactOperator K) (hK_ne : K ≠ 0) :
     ∃ (x0 : E) (r : ℝ), 0 < r ∧ ∃ (S : Set E), IsCompact S ∧ 0 ∉ S ∧
       (∀ x ∈ Metric.closedBall x0 r, K x ∈ S) ∧
@@ -277,7 +277,7 @@ private theorem lomo_exists_ball_setup
 
 /-- Finite subcover of a compact set by centralizer preimages of a ball. -/
 private theorem lomo_exists_finite_cover
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (K : E →L[ℂ] E)
     (htrans : ∀ y : E, y ≠ 0 → lomoOrbit K y = ⊤)
     (S : Set E) (hS : IsCompact S) (h0S : (0 : E) ∉ S)
@@ -313,7 +313,7 @@ private theorem lomo_exists_finite_cover
 
 /-- Hilden's iteration: centralizer operators tracking `K^m x0` in the ball. -/
 private theorem lomo_iterate_mem_closedBall
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (K : E →L[ℂ] E)
     (x0 : E) (r : ℝ) (hr : 0 ≤ r) (c : ℝ) (hc : 0 ≤ c)
     (F : Finset (lomoCentralizer K))

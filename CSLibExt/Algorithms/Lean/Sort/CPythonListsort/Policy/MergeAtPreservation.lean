@@ -30,6 +30,18 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
+/-- If the `toNat` values of two `Py_ssize_t` values sum to less than `2 ^ 63`,
+their sum does not wrap and is nonnegative. -/
+private theorem PySSize.toNat_add_and_nonnegative_of_lt
+    {a b : PySSize} (hfit : a.toNat + b.toNat < 2 ^ 63) :
+    (a + b).toNat = a.toNat + b.toNat ∧ (a + b).Nonnegative := by
+  norm_num at hfit
+  have hsum : (a + b).toNat = a.toNat + b.toNat :=
+    BitVec.toNat_add_of_lt (by omega)
+  refine ⟨hsum, ?_⟩
+  rw [PySSize.Nonnegative, BitVec.msb_eq_false_iff_two_mul_lt, hsum]
+  omega
+
 /-- Combining adjacent runs whose total length is signed-representable
 preserves exact interval coverage. -/
 theorem PendingRunsCover.mergeAdjacent
@@ -42,17 +54,8 @@ theorem PendingRunsCover.mergeAdjacent
     PendingRunsCover cursor limit
       (before ++
         ({ left with len := left.len + right.len } : PendingRun) :: after) := by
-  have hfit64 : left.len.toNat + right.len.toNat < 2 ^ 64 := by
-    norm_num at hfit ⊢
-    omega
-  have hsum :
-      (left.len + right.len).toNat =
-        left.len.toNat + right.len.toNat :=
-    BitVec.toNat_add_of_lt hfit64
-  have hnonnegative : (left.len + right.len).Nonnegative := by
-    rw [PySSize.Nonnegative, BitVec.msb_eq_false_iff_two_mul_lt, hsum]
-    norm_num at hfit ⊢
-    omega
+  obtain ⟨hsum, hnonnegative⟩ :=
+    PySSize.toNat_add_and_nonnegative_of_lt hfit
   induction before generalizing cursor with
   | nil =>
       simp only [List.nil_append, PendingRunsCover] at hcover ⊢
@@ -214,13 +217,7 @@ theorem mergeAt_preserves_pendingLayout
       hadjacent⟩
   have hfit : left.len.toNat + right.len.toNat < 2 ^ 63 :=
     hlayout.pairFits hsplit
-  have hfit64 : left.len.toNat + right.len.toNat < 2 ^ 64 := by
-    norm_num at hfit ⊢
-    omega
-  have hsum :
-      (left.len + right.len).toNat =
-        left.len.toNat + right.len.toNat :=
-    BitVec.toNat_add_of_lt hfit64
+  have hsum := (PySSize.toNat_add_and_nonnegative_of_lt hfit).1
   refine
     ⟨before, left, right, after, hbefore, hsplit, hresultPending,
       hleftNonnegative, hleftPositive, hrightNonnegative, hrightPositive,

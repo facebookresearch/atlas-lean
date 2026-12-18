@@ -250,7 +250,6 @@ lemma str_spanningTreeLeafCount_of_forestLeafSelection
 open Classical in
 lemma str_forestLeafSelection_star (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {r a₀ a₁ r₀ : Site d} (hsingle : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = r)
-    (_hrbox : r ∈ box d n) (_htri_r : IsTrifurcation d ω r)
     (ha₀ : a₀ ∈ vertexBoundary d n) (ha₁ : a₁ ∈ vertexBoundary d n) (hr₀ : r₀ ∈ vertexBoundary d n)
     (hc₀ : Connected d ω r a₀) (hc₁ : Connected d ω r a₁)
     (hdistinct : a₀ ≠ a₁ ∧ a₀ ≠ r₀ ∧ a₁ ≠ r₀) :

@@ -41,9 +41,9 @@ parametrization `z ↦ (℘(z), ℘'(z)/2)`, which pulls `dx/(2y)` back to `dz`,
 
 ## Main results
 
-* `PeriodPair.covolume_eq` (`covol(Λ) = |Im(conj ω₁ · ω₂)|`), `PeriodPair.covolume_pos`,
-  `PeriodPair.covolume_ofTau`, `PeriodPair.covolume_eq_of_lattice_eq_smul` (`covol(cΛ) =
-  |c|² covol(Λ)` for `c ≠ 0`, for any period pairs with these lattices).
+* `PeriodPair.covolume_eq` (`covol(Λ) = |Im(conj ω₁ · ω₂)|`), `PeriodPair.covolume_ofTau`,
+  `PeriodPair.covolume_eq_of_lattice_eq_smul` (`covol(cΛ) = |c|² covol(Λ)` for `c ≠ 0`, for any
+  period pairs with these lattices).
 * `PeriodPair.weierstrassCurve_Δ`, `PeriodPair.isElliptic_weierstrassCurve` (the curve of a
   lattice is elliptic, by `PeriodPair.discriminant_ne_zero`),
   `PeriodPair.equation_weierstrassP_derivWeierstrassP` (for `z ∉ Λ`, the point
@@ -121,10 +121,6 @@ theorem covolume_eq (L : PeriodPair) : L.covolume = |(starRingEnd ℂ L.ω₁ * 
   rw [covolume, ZLattice.covolume_eq_det_mul_measureReal L.lattice volume L.latticeBasis
     Complex.basisOneI, hb, basisOneI_det_basis, measureReal_def,
     Complex.volume_fundamentalDomain_basisOneI, ENNReal.toReal_one, mul_one]
-
-/-- The covolume of a period pair is positive (Mathlib's `ZLattice.covolume_pos`). -/
-theorem covolume_pos (L : PeriodPair) : 0 < L.covolume :=
-  ZLattice.covolume_pos L.lattice volume
 
 /-- The covolume of the period pair `(1, τ)` is `|Im τ|`. -/
 theorem covolume_ofTau (τ : ℂ) (hτ : τ.im ≠ 0) : (ofTau τ hτ).covolume = |τ.im| := by
@@ -244,7 +240,7 @@ noncomputable def normSq (D : W.UniformizationDatum) : ℝ :=
 
 /-- The squared norm computed through a uniformization datum is positive. -/
 theorem normSq_pos (D : W.UniformizationDatum) : 0 < D.normSq :=
-  mul_pos (zpow_pos (norm_pos_iff.mpr D.C.u.ne_zero) _) D.L.covolume_pos
+  mul_pos (zpow_pos (norm_pos_iff.mpr D.C.u.ne_zero) _) (ZLattice.covolume_pos D.L.lattice volume)
 
 /-- **The discriminant of the lattice of a uniformization datum.** For a uniformization datum
 `D = (L, C)` of `W`, `g₂(L)³ - 27 g₃(L)² = u⁻¹² Δ(W)`, from the transformation law of the
@@ -291,7 +287,8 @@ theorem log_normSq (D : W.UniformizationDatum) :
         Real.log ‖W.Δ‖) := by
   have hΔL : D.L.g₂ ^ 3 - 27 * D.L.g₃ ^ 2 ≠ 0 := D.L.discriminant_ne_zero
   have hA : ‖D.L.g₂ ^ 3 - 27 * D.L.g₃ ^ 2‖ * D.L.covolume ^ 6 ≠ 0 :=
-    mul_ne_zero (norm_ne_zero_iff.mpr hΔL) (pow_ne_zero _ D.L.covolume_pos.ne')
+    mul_ne_zero (norm_ne_zero_iff.mpr hΔL)
+      (pow_ne_zero _ (ZLattice.covolume_pos D.L.lattice volume).ne')
   have hB : ‖W.Δ‖ ≠ 0 := norm_ne_zero_iff.mpr D.Δ_ne_zero
   have h6 : Real.log (D.normSq ^ 6) = 6 * Real.log D.normSq := by
     rw [Real.log_pow]; norm_num

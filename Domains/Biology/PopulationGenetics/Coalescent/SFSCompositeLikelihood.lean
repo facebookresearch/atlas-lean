@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.PopulationGenetics.Coalescent.Mutation
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSFolded
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -36,6 +37,10 @@ exponential. When the pooled total length is positive, setting the monomorphic w
 the mean no-mutation probability gives each segregating weight a derivative at `μ = 0` equal
 to its mean class length. This does not identify the working allocation with a finite-rate
 mixture of class probabilities.
+
+Under a genealogy law, `expectedFraction` is equation (1)'s class weight, the mean class length
+divided by the mean total length, and `siteCountLaw` gives a site independent Poisson mutation
+counts on the branches of each class, mixed over genealogies.
 
 The cell weights and their product over observed counts are defined over the reals. For
 nonnegative class lengths, positive pooled total length and `0 ≤ q ≤ 1`, the weights are cell
@@ -93,6 +98,19 @@ theorem sum_expected_length_ratios {Ω ι : Type*} [MeasurableSpace Ω] [Fintype
   rw [← sum_div, ← integral_finsetSum univ (fun i _ => ht i)]
   exact div_self hT.ne'
 
+/-- **Expected class weight.** For a genealogy law `P` and class lengths `t ω i`, the mean
+class-`i` length divided by the mean total tree length,
+`(∫ ω, t ω i ∂P) / ∫ ω, treeLength (t ω) ∂P`: for integrable class lengths with positive mean
+total length, this is equation (1)'s $p_i = E(t_i) / E(T)$. If the total length has mean zero,
+or is not integrable (so that its Bochner integral is zero), the ratio is zero by the convention
+for division by zero.
+
+Source: [L. Excoffier, I. Dupanloup, E. Huerta-Sánchez, V. C. Sousa and M. Foll, *Robust
+Demographic Inference from Genomic and SNP Data* (Methods, Eq. (1), p. 10)][excoffier2013robust]. -/
+def expectedFraction {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] (P : Measure Ω)
+    (t : Ω → ι → ℝ) (i : ι) : ℝ :=
+  (∫ ω, t ω i ∂P) / ∫ ω, treeLength (t ω) ∂P
+
 /-- The raw simulated fraction is nonnegative for nonnegative branch lengths. -/
 theorem pooledFraction_nonneg {ι : Type*} [Fintype ι] {z : ℕ} {t : Fin (z + 1) → ι → ℝ}
     (ht : ∀ k i, 0 ≤ t k i) (i : ι) : 0 ≤ pooledFraction t i :=
@@ -129,6 +147,22 @@ theorem poissonMixture_zero {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   change (K ω).real {0} = _
   simp [K, ProbabilityTheory.Kernel.comap_apply, ProbabilityTheory.poissonMeasureKernel_apply,
     ProbabilityTheory.poissonMeasure_real_singleton]
+
+/-- **Class-resolved mutation counts of a site.** For a genealogy law `P`, measurable class
+lengths `t ω i ≥ 0` and a mutation rate `μ ≥ 0` per unit branch length, the law of the count
+vector `N : ι → ℕ` of one site, where `N i` is the number of its mutations on the branches of
+class `i`: given the genealogy `ω` the counts are independent Poisson with means `μ * t ω i`
+(`branchMutationKernel`, with each class taken as one branch class), and the law mixes them
+over `P`. The vector `0` records a site with no mutation, and `Pi.single i 1` a site with
+exactly one mutation, on a branch of class `i`.
+
+Source: [L. Excoffier, I. Dupanloup, E. Huerta-Sánchez, V. C. Sousa and M. Foll, *Robust
+Demographic Inference from Genomic and SNP Data* (Methods, "Composite likelihoods",
+p. 10)][excoffier2013robust], which takes the mutations on the tree to be Poisson at rate `μ`;
+the source does not resolve the counts by class. -/
+def siteCountLaw {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] (P : Measure Ω)
+    (t : Ω → ι → ℝ≥0) (ht : Measurable t) (μ : ℝ≥0) : Measure (ι → ℕ) :=
+  MathlibExt.Biology.PopulationGenetics.Coalescent.branchMutationKernel μ t ht ∘ₘ P
 
 /-- Uniform mean of `exp (-(μ * T k))` over a nonempty finite batch. For nonnegative `μ` and
 nonnegative tree lengths `T k`, it is the empirical Poisson no-mutation probability. The real
