@@ -1,4 +1,7 @@
 # Polynomial automorphisms of the plane
+A polynomial automorphism is an invertible change of polynomial coordinates.
+
+- [Stable tameness of polynomial automorphisms of the plane](stable-tameness-over-artinian-and-regular-rings/README.md)
 
 - [Jung–van der Kulk theorem](jung-van-der-kulk-theorem.md)
 - [Orders of polynomial reversors](orders-of-polynomial-reversors/README.md)
