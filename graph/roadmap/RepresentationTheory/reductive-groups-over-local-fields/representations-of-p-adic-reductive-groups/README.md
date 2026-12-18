@@ -17,3 +17,4 @@ Smooth and admissible representations of the groups of points of connected reduc
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](cartan-decomposition-and-satake-isomorphism.md)
 - [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md)
 - [The Bernstein–Zelevinsky filtration of a restriction of an induced representation](bernstein-zelevinsky-filtration-theorem.md)
+- [Elementary Weyl maps between standard Levi subgroups](elementary-weyl-maps.md)
