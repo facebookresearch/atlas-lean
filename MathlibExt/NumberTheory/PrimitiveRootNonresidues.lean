@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
+import Mathlib.Data.Nat.Totient
 
 /-!
 # Primitive roots and quadratic nonresidues at safe primes
@@ -35,6 +36,21 @@ public theorem not_isSquare_of_primitive_order {p : ℕ} [Fact p.Prime] (hp : 2 
   have hd := orderOf_dvd_of_pow_eq_one ((ZMod.euler_criterion p hx).mp hs)
   rw [hg] at hd
   have := Nat.le_of_dvd (by omega : 0 < p / 2) hd; omega
+
+-- A residue of order `p - 1` modulo `p > 2` is not a square. The order forces both
+-- primality and nonzeroness, so the cited Euler-criterion argument applies.
+public theorem not_isSquare_of_orderOf_eq_sub_one {p : ℕ} (hp : 2 < p)
+    {x : ZMod p} (hg : orderOf x = p - 1) : ¬ IsSquare x := by
+  have : NeZero p := ⟨by omega⟩
+  have hxpow : x ^ ((p - 2) + 1) = 1 := by
+    simpa only [hg, show p - 1 = (p - 2) + 1 by omega] using pow_orderOf_eq_one x
+  let u : (ZMod p)ˣ :=
+    ⟨x, x ^ (p - 2), by simpa only [pow_succ'] using hxpow, by simpa only [pow_succ] using hxpow⟩
+  have hu : orderOf u = p - 1 := (orderOf_units (y := u)).symm.trans hg
+  have hlow : p - 1 ≤ Fintype.card (ZMod p)ˣ := hu ▸ orderOf_le_card_univ (x := u)
+  have hhigh := Nat.card_units_zmod_lt_sub_one (p := p) (by omega)
+  have : Fact p.Prime := ⟨(Nat.prime_iff_card_units p).mpr (Nat.le_antisymm hhigh hlow)⟩
+  exact not_isSquare_of_primitive_order hp u.ne_zero hg
 
 /-- **Generators at a safe prime.** If $p=2q+1$ with $p,q$ prime and $q$ odd, a nonzero
 residue modulo $p$ has order $p-1$ exactly when it is neither a square nor minus one.
