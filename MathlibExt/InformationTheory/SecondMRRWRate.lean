@@ -14,13 +14,12 @@ Portions of this file are adapted from:
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
-Adapted portions: the formulas in `mrrwG` and `mrrwObjective`, and the feasible-set
-and infimum specification in `secondMRRWRate`.
+Adapted portions: the formulas in `mrrwG`, `mrrwObjective` and `mrrwRate`, and the
+feasible-set and infimum specification in `secondMRRWRate`.
 -/
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -31,12 +30,31 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 namespace InformationTheory
 
+-- `g(v) = h((1 - √(1 - v)) / 2)`, with `h` the binary entropy function in bits.
+@[nolint docBlame]
 noncomputable def mrrwG (v : ℝ) : ℝ :=
   Real.binEntropy ((1 - Real.sqrt (1 - v)) / 2) / Real.log 2
 
+-- The objective `1 + g(r ^ 2) - g(r ^ 2 + 2 * δ * r + 2 * δ)` of the second rate.
+@[nolint docBlame]
 noncomputable def mrrwObjective (δ r : ℝ) : ℝ :=
   1 + mrrwG (r ^ 2) - mrrwG (r ^ 2 + 2 * δ * r + 2 * δ)
 
+/-- **Second McEliece–Rodemich–Rumsey–Welch infimum for real δ.** For every real
+`δ`, with `g(v) = h((1 - √(1 - v)) / 2)` where `h` is the binary entropy function in bits,
+`mrrwRate δ` is the infimum of `1 + g(r ^ 2) - g(r ^ 2 + 2 * δ * r + 2 * δ)` over
+`0 ≤ r ≤ 1 - 2 * δ`, endpoints included, taken with Mathlib's `sInf` on `ℝ`. For
+`0 < δ < 1 / 2` it is the second McEliece–Rodemich–Rumsey–Welch rate `R₂(δ)`; for
+`δ > 1 / 2` no `r` is allowed and the value is `0`, Mathlib's infimum of the empty set.
+
+Source: OpenAI, `openai/ten-proofs`, `ComparatorChallenges/B_BinaryCodes.lean`, `mrrwRateSet`
+and `mrrwRate`, which define this infimum for every real `δ`
+(https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_BinaryCodes.lean#L161-L166). -/
+noncomputable def mrrwRate (δ : ℝ) : ℝ :=
+  sInf {t : ℝ | ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 - 2 * δ ∧ t = mrrwObjective δ r}
+
+-- `mrrwRate` is the same infimum for every real `δ`; it needs neither `hδ` nor `hδ'`.
+set_option linter.unusedVariables false in
 /-- **Second McEliece–Rodemich–Rumsey–Welch rate.** For `0 < δ < 1 / 2`,
 with `g(v) = h((1 - √(1 - v)) / 2)` where `h` is the binary entropy function
 in bits, `R₂(δ)` is the infimum of `1 + g(r ^ 2) - g(r ^ 2 + 2 * δ * r + 2 * δ)`
@@ -48,8 +66,10 @@ Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
 `ComparatorChallenges/B_BinaryCodes.lean`, `mrrwG`, `mrrwObjective`,
 `mrrwRateSet` and `mrrwRate`
 (https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_BinaryCodes.lean#L154-L166). -/
-def_wanted secondMRRWRate (δ : ℝ) (hδ : 0 < δ) (hδ' : δ < 1 / 2) :
+@[nolint unusedArguments]
+noncomputable def secondMRRWRate (δ : ℝ) (hδ : 0 < δ) (hδ' : δ < 1 / 2) :
     { R : ℝ // R = sInf {t : ℝ | ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 - 2 * δ ∧
-      t = mrrwObjective δ r} }
+      t = mrrwObjective δ r} } :=
+  ⟨mrrwRate δ, rfl⟩
 
 end InformationTheory
