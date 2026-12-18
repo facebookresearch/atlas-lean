@@ -5,3 +5,4 @@
 - [Extension of scalars of homomorphisms of modules](hom-equiv.md)
 - [Base Change Alg Hom](base-change-alg-hom.md)
 - [Tmul smul tmul](tmul-smul-tmul.md)
+- [Tensor products of modules](tensor-products-of-modules/README.md)
