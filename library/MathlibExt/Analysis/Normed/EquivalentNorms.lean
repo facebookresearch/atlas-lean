@@ -23,10 +23,11 @@ each is bounded above by a positive multiple of the other.
 
 ## Implementation notes
 
-Mathlib does not compare two norms on one type, since a type carries one `Norm` instance. The
-definition takes the two norms as functions to $\mathbb{R}$, so that it applies to the norms of
-two normed structures on one carrier, to seminorms and to norms given as plain functions. It
-asks nothing of the functions, as the bound itself needs nothing.
+The notation `‖x‖` refers to the one `Norm` instance that Lean infers for the type of `x`, so it
+cannot name two norms on one type at once. The definition takes the two norms as functions to
+$\mathbb{R}$, so that it applies to the norms of two normed structures on one carrier, to seminorms
+and to norms given as plain functions. It asks nothing of the functions, as the bound itself needs
+nothing.
 
 ## References
 

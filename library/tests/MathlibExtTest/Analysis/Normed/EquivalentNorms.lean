@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Tests for equivalent norms
 
-A norm is equivalent to itself and to its positive multiples; on `Fin 2 → ℝ` the supremum norm
+A norm is equivalent to itself and to twice itself; on `Fin 2 → ℝ` the supremum norm
 and the sum of the absolute values of the coordinates are equivalent; the relation is symmetric;
 and on `ℝ` the absolute value is not equivalent to the square.
 -/
