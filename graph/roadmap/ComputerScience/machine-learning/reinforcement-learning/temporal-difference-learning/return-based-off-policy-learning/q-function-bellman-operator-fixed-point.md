@@ -21,4 +21,4 @@ The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan an
 
 ## Sources
 
-- R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 1 (p. 2), the setting, equation (1) and the sentence after it ($T^\pi Q^\pi = Q^\pi = (I - \gamma P^\pi)^{-1} r$).
+- R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 1 (p. 2), the setting, equation (1) and the sentence after it ($T^\pi Q^\pi = Q^\pi = (I - \gamma P^\pi)^{-1} r$) (not read; unverified).

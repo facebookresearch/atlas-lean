@@ -99,8 +99,9 @@ The Bellman operator on functions $Q:S\times A\to\mathbb R$ is $T^\pi Q=r+\gamma
 
 Source: Munos, Stepleton, Harutyunyan and Bellemare, *Safe and Efficient Off-Policy Reinforcement
 Learning* (NIPS 2016; arXiv:1606.02647v2), §1, equation (1) and the following sentence, for the
-reward-vector series and the Bellman fixed-point identity, on a finite state space and, for
-notational simplicity, a finite action space, which the source does not say may be empty.
+reward-vector series and the Bellman fixed-point identity (not read; unverified), on a finite
+state space and, for notational simplicity, a finite action space, which the source does not say
+may be empty.
 The uniqueness of the fixed point, the invertibility, the matrix-series identity and the entrywise
 absolute convergence are derived here. -/
 theorem stochQValue_unique_fixedPoint (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
