@@ -63,9 +63,9 @@ probability $0$, and every behavior policy, with or without full support.
 
 ## References
 
-* C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric REINFORCE for
-  off-Policy Reinforcement Learning: Balancing positive and negative rewards*, Advances in Neural
-  Information Processing Systems 38 (NeurIPS 2025), Theorem 4.2 and Appendix A.1.
+* [C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric REINFORCE for
+  off-Policy Reinforcement Learning: Balancing positive and negative rewards* (Theorem 4.2,
+  pp. 4–5; Appendix A.1, p. 17)][arnal2025asymmetric]
 -/
 
 @[expose] public section
@@ -350,14 +350,14 @@ The logits are given as a vector $\theta \in \mathbb{R}^d$ read through a biject
 $\{0, \dots, d - 1\}$, with $l(y) = \theta_{e(y)}$; as $e$ is a bijection, every family of logits on
 $Y$ arises this way.
 
-Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
-REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*,
-NeurIPS 2025, Theorem 4.2, the case $V < V^\mu$ (p. 5). The printed theorem assumes that $\mu$ has
-support $Y$ and fixes no learning rate. The hypothesis $0 < \eta \le 1/(V^\mu - V)$ is added here,
-as the source's proof uses the strict bound $\eta < 1/(V^\mu - V)$, under which it shows that
-gradient ascent has the same limit as the gradient flow (Appendix A.1, p. 20;
-arXiv:2506.20520v2, p. 17). The support of $\mu$ is not assumed
-here. -/
+Source: [C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
+REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*
+(Theorem 4.2, pp. 4–5; Appendix A.1, p. 17)][arnal2025asymmetric], for the case $V < V^\mu$ of
+Theorem 4.2. The printed theorem assumes that $\mu$ has support $Y$ and imposes no upper bound on
+the learning rate. The hypothesis $0 < \eta \le 1/(V^\mu - V)$ is added here, as the source's
+proof uses the strict bound $\eta < 1/(V^\mu - V)$, under which it shows that gradient ascent has
+the same limit as the gradient flow (Appendix A.1, p. 17); the endpoint
+$\eta = 1/(V^\mu - V)$ is included here. The support of $\mu$ is not assumed here. -/
 theorem tendsto_weights_softmaxLogits [Nonempty Y] (μ : StdSimplex ℝ Y) (r : Y → ℝ) {V : ℝ}
     (hV : V < expectedReward r μ) (e : Y ≃ Fin d) {η : ℝ} (hη : 0 < η)
     (hηb : η ≤ 1 / (expectedReward r μ - V)) (θ₀ : EuclideanSpace ℝ (Fin d)) (y : Y) :
