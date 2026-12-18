@@ -4,7 +4,7 @@ The [quantified modal logics](../quantified-modal-logic-ql.md) $\mathbf{QKB}$ an
 
 ## Remarks
 
-The source states: "Corollary 2.12. $\mathbf{QKB}$ and $\mathbf{QKTB}$ are undecidable in the language with two individual variables and a single monadic predicate letter." (p. 11).
+Corollary 2.12 of the source (p. 11): in the language with two individual variables and one monadic predicate letter, neither $\mathbf{QKB}$ nor $\mathbf{QKTB}$ is decidable.
 
 ## Depends on
 
