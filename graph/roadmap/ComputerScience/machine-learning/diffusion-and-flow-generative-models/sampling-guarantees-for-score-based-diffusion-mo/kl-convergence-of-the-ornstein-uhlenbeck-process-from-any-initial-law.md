@@ -24,14 +24,13 @@ See also [Stationarity of the standard Gaussian](ou-marginal-std-gaussian.md).
 
 - [Forward process at time zero](ou-marginal-zero.md)
 - [Density of the forward Ornstein–Uhlenbeck marginal relative to the standard Gaussian](ou-marginal-density.md)
-- [Entropy dissipation along the Ornstein–Uhlenbeck process](ou-entropy-dissipation.md)
 - [Ornstein–Uhlenbeck entropy decay for smooth densities](ou-entropy-decay-smooth.md)
 - [Gross' logarithmic Sobolev inequality](../../../../Probability/concentration-inequalities/transport-cost-inequalities/kl-div-with-density-std-gaussian-le.md)
 - [Lower semicontinuity of the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-under-weak-convergence/lower-semicontinuity-of-the-kl-divergence.md)
 
 ## Expansion
 
-1. For smooth densities bounded above and away from zero with all derivatives bounded, show that the Ornstein–Uhlenbeck operators preserve these bounds, that entropy and Fisher information are finite and that entropy is continuous at time zero.
+1. For smooth densities bounded above and away from zero with all derivatives bounded, show that the Ornstein–Uhlenbeck operators preserve these bounds and that entropy and Fisher information are finite.
 2. For finite initial relative entropy, construct densities of this class by truncating above and below, applying the Ornstein–Uhlenbeck operator for a short time and normalizing, with convergence in $L^1(\gamma^d)$ and convergence of the relative entropies.
 3. Establish weak convergence of the corresponding forward marginals at each fixed time and pass the decay bound to the limit by lower semicontinuity.
 
