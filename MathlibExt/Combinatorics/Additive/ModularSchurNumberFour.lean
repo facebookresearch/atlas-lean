@@ -54,7 +54,7 @@ private theorem hasSumFreePartitionMod_four_three {k l : ℕ} (hk : 2 ≤ k) (hl
   · have hsingle : IsSumFreeMod 4 l ({2} : Set ℤ) := by
       by_contra h
       have hodd : l ≡ 1 [MOD 2] :=
-        ((not_isSumFreeMod_singleton_iff 2 l 4 hl (by decide) (by decide)).2 (by decide)).mp h
+        ((not_isSumFreeMod_singleton_iff 2 l 4 hl (by decide)).2 (by decide)).mp h
       change l % 2 = 1 at hodd
       omega
     simp only [ite_eq_left hj] at hclass
