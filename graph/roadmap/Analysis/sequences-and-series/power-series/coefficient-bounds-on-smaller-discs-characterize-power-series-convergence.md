@@ -15,7 +15,9 @@ The bound may depend on $r$. If $R$ is the radius of convergence, the test does 
 ## Proof depends on
 
 - [Terms of a convergent series tend to zero](../convergence/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): for the forward direction, evaluate at $p+r$. Apply the term test to the real and imaginary parts: $c_n r^n\to0$, hence the moduli are bounded.
-- [Tail of a geometric series](../convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): for the converse, choose $|z-p|<r<R$. Each term has modulus at most $M_r(|z-p|/r)^n$; the tails of this geometric majorant tend to zero. Thus the partial sums are Cauchy in $\mathbb C$.
+- [Boundedness of a convergent sequence](../limits-of-real-sequences/convergent-bounded.md): in the forward direction, the sequence $c_n r^n$ tends to zero, so it is bounded; this gives $M_r$.
+- [Tail of a geometric series](../convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): for the converse, choose $|z-p|<r<R$. Each term has modulus at most $M_r(|z-p|/r)^n$; the tails of this geometric majorant tend to zero. Thus the partial sums are Cauchy in $\mathbb C$, so (by the Cauchy criterion applied to the real and imaginary parts) the series converges at $z$.
+- [Cauchy criterion for convergence on the real line](../limits-of-real-sequences/cauchy-convergence.md): in the converse, the real and imaginary parts of the partial sums are Cauchy sequences of reals, so they converge.
 
 ## Sources
 
