@@ -27,7 +27,8 @@ $$\lim_{t \to \infty} \|K e^{-itA} P^{\mathrm{ac}} \psi\| = 0.$$
 - Prove that for every $\psi \in \mathcal H_{\mathrm{ac}}$ and every $\phi \in H$, $\lim_{t \to \infty} \langle \phi, e^{-itA}\psi \rangle = 0$ (Teschl, 2014, Section 5.2, p. 151).
 - Prove that $\lim_{t \to \infty} \|K e^{-itA}\psi\| = 0$ for every $\psi \in \mathcal H_{\mathrm{ac}}$ and every finite-rank operator $K$ on $H$ (Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
 - Prove that $\lim_{t \to \infty} \|K e^{-itA}\psi\| = 0$ for every $\psi \in \mathcal H_{\mathrm{ac}}$ and every compact operator $K$ on $H$ (Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
-- Prove that for every $\psi \in D(A) \cap \mathcal H_{\mathrm{ac}}$, there exists $\phi \in \mathcal H_{\mathrm{ac}}$ with $\psi = (A - i)^{-1}\phi$ (Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
+- Prove that $\mathcal H_{\mathrm{ac}}$ reduces $A$ (Teschl, 2014, Section 3.3, Lemma 3.18, p. 118).
+- Prove that for every $\psi \in D(A) \cap \mathcal H_{\mathrm{ac}}$, there exists $\phi \in \mathcal H_{\mathrm{ac}}$ with $\psi = (A - i)^{-1}\phi$ (stated for $\mathcal H_{\mathrm c}$ in Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152, "since $\mathcal H_c$ reduces $A$"; the $\mathcal H_{\mathrm{ac}}$ case is the same, with $\mathcal H_{\mathrm{ac}}$ reducing $A$).
 - Prove that $K(A - i)^{-1}$ is compact (stated without proof in Teschl, 2014, Section 5.2, after (5.17), p. 152; Teschl's errata correct the proof of Theorem 5.7 on p. 152 to use $K(A - i)^{-1}$).
 - Prove that $D(A) \cap \mathcal H_{\mathrm{ac}}$ is dense in $\mathcal H_{\mathrm{ac}}$ (stated without proof in Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
 
