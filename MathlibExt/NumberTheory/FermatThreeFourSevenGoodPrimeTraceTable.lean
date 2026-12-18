@@ -12,7 +12,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointCount
 public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.Ring
 
-/-! # Good-prime trace rows for the three Fermat elliptic curves -/
+/-! # Frobenius trace rows for the three Fermat elliptic curves -/
 
 namespace MetaMathlibExt
 open WeierstrassCurve.Affine
@@ -34,14 +34,16 @@ private theorem calcTrace (p : ℕ) [Fact p.Prime] (a b c : ZMod p) (hd : (curve
   rw [Nat.card_congr e,Nat.card_eq_fintype_card,Fintype.card_subtype]
   dsimp [count]; ring
 
-/-- **Frobenius traces for the three Fermat models at their common good primes through 47.**
-The rows $(p,t_3,t_4,t_7)$ give the Frobenius traces of $y^2=x^3-432$, $y^2=x^3-4x$ and
-$y^2=x^3-147x^2+5488x$ respectively. Only the twelve simultaneous good primes in the
-lecture table are included; the point at infinity counts in each trace.
+/-- **Frobenius traces for the three Fermat models at twelve primes up to 47.**
+For each prime $p$ with $5\le p\le47$ and $p\ne7$, the integers $t_3$, $t_4$, $t_7$ of the row
+$(p,t_3,t_4,t_7)$ are the Frobenius traces over $\mathbb F_p$ of $y^2=x^3-432$, $y^2=x^3-4x$ and
+$y^2=x^3-147x^2+5488x$ respectively, as in the lecture table; its rows $p=3$ and $p=7$ are
+omitted. Each trace is $p+1$ minus the number of nonsingular points over $\mathbb F_p$, the point
+at infinity included.
 
 Source: F. Lemmermeyer, [*Elliptic Curves*, Lecture 3](http://www.fen.bilkent.edu.tr/~franz/ta/ta03.pdf),
 §2, p. 3, the table for $E_3,E_4,E_7$. -/
-public theorem fermat_three_four_seven_good_prime_trace_table (p : ℕ) [Fact p.Prime]
+public theorem fermat_three_four_seven_trace_table (p : ℕ) [Fact p.Prime]
     (t₃ t₄ t₇ : ℤ) (h : (p, t₃, t₄, t₇) ∈
       [(5, 0, 2, 0), (11, 0, 0, 4), (13, 5, -6, 0),
        (17, 0, 2, 0), (19, -7, 0, 0), (23, 0, 0, 8),

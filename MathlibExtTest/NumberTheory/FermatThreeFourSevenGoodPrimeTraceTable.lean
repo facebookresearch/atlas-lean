@@ -15,4 +15,4 @@ open MetaMathlibExt WeierstrassCurve.Affine
 example [Fact (Nat.Prime 43)] :
     frobeniusTrace (⟨0, -147, 0, 5488, 0⟩ : WeierstrassCurve.Affine (ZMod 43)) = -12 := by
   exact congrArg (fun z : ℤ × ℤ × ℤ ↦ z.2.2)
-    (fermat_three_four_seven_good_prime_trace_table 43 8 0 (-12) (by decide))
+    (fermat_three_four_seven_trace_table 43 8 0 (-12) (by decide))
