@@ -32,3 +32,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 ## Differential equations for power series
 
 - [The normalized differential equation determines the exponential series](the-normalized-differential-equation-determines-the-exponential-series.md)
+
+## Convergence in a complex disc
+
+- [Coefficient bounds on smaller discs characterize power series convergence](coefficient-bounds-on-smaller-discs-characterize-power-series-convergence.md)
