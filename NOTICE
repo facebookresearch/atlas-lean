@@ -80,7 +80,7 @@ Additional source notices
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeHierarchy.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
-  - `library/WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
+  - `library/MathlibExt/InformationTheory/SecondMRRWRate.lean`
 - `openai/math` (https://github.com/openai/math, commit
   3344da59991ed94f9ba711217b29c1d760badfa6), OpenAI's collection of
   mathematical manuscripts and supporting proof artifacts, released under

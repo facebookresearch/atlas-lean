@@ -49,9 +49,13 @@ with the infimum of the empty set read as $0$. For $0 < \delta < 1/2$ it is the 
 McEliece–Rodemich–Rumsey–Welch rate $R_2(\delta)$; for $\delta > 1/2$ no $r$ is allowed and the
 value is $0$.
 
-Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*
-(`ComparatorChallenges/B_BinaryCodes.lean`, lines 161–166)][openai2026tenproofs], which
-defines this infimum for every real $\delta$. -/
+Source: [R. J. McEliece, E. R. Rodemich, H. Rumsey and L. R. Welch, *New upper bounds on the
+rate of a code via the Delsarte–MacWilliams inequalities*][mceliece1977upperbounds], for the
+second bound $R_2(\delta)$ for $0 < \delta < 1/2$ (not read; unverified); the bound in this form
+is stated in [J. Pang, H. Mahdavifar and S. S. Pradhan, *New bounds on the size of binary codes
+with large minimum distance* (Remark 1, (13), p. 2)][pang2022newbounds]; and [OpenAI, *Ten
+Advances in Mathematics and Theoretical Computer Science* (ComparatorChallenges/B_BinaryCodes.lean,
+lines 161–166)][openai2026tenproofs], which defines this infimum for every real $\delta$. -/
 noncomputable def mrrwRate (δ : ℝ) : ℝ :=
   sInf {t : ℝ | ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 - 2 * δ ∧ t = mrrwObjective δ r}
 
