@@ -2,12 +2,12 @@
 
 For a general mathematical class of systems of inference rules defining dependent type theories (including univalent universes), is the syntactic term model constructed from well-typed raw syntax an initial object in the category of models of those rules?
 
-In Voevodsky's framework for the semantics of [intuitionistic type theory](intuitionistic-type-theory.md) and related systems of [judgments and universes](intensional-judgments-and-universes.md), a type theory specified by raw syntax and a system $S$ of inference rules induces a *term C-system* (or equivalently a syntactic category with families, CwF) equipped with operations matching $S$. An *abstract model* is a C-system (or CwF) carrying the same system of operations, such as the simplicial-set model of univalent foundations. The *Initiality Conjecture* asserts that for every admissible system of inference rules $S$, the term model is initial in the category of $S$-models, so that every semantic model determines a unique structure-preserving interpretation of the syntax.
+In Voevodsky's framework for the semantics of [intuitionistic type theory](intuitionistic-type-theory.md) and related systems of [judgments and universes](intensional-type-theory-judgments-and-rules.md), a type theory specified by raw syntax and a system $S$ of inference rules induces a *term C-system* (or equivalently a syntactic category with families, CwF) equipped with operations matching $S$. An *abstract model* is a C-system (or CwF) carrying the same system of operations, such as the simplicial-set model of univalent foundations. The *Initiality Conjecture* asserts that for every admissible system of inference rules $S$, the term model is initial in the category of $S$-models, so that every semantic model determines a unique structure-preserving interpretation of the syntax.
 
 ## Depends on
 
 - [Intuitionistic type theory](intuitionistic-type-theory.md)
-- [Judgments and universes for intensional type theory](intensional-judgments-and-universes.md)
+- [Context, typing, and equality judgments for intensional type theory](intensional-type-theory-judgments-and-rules.md)
 
 ## Proof depends on
 

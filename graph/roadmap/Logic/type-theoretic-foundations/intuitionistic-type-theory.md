@@ -12,7 +12,7 @@ an equivalence.
 
 ## Expansion
 
-For the syntax and rules, the [intensional presentation](intensional-judgments-and-universes.md)
+For the syntax and rules, the [intensional presentation](intensional-type-theory-judgments-and-rules.md)
 fixes cumulative universes and the choice of judgmental equality. Its elementary rules cover
 [dependent functions](dependent-functions-and-application.md), [dependent pairs](dependent-pairs-and-projections.md)
 and [identity types](identity-types-and-reflexivity.md); [based path induction](based-path-induction.md)

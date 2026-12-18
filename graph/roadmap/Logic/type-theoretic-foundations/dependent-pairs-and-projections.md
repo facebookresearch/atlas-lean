@@ -1,13 +1,13 @@
 # Dependent pairs and projections
 
-Work in the [intensional presentation](intensional-judgments-and-universes.md). The rules below are those of the HoTT book's Appendix A.2.5; $\Gamma$ is an arbitrary context, and $\sum_{(x:A)}B$ binds free occurrences of $x$ in $B$.
+Work in the [intensional presentation](intensional-type-theory-judgments-and-rules.md). The rules below are those of the HoTT book's Appendix A.2.5; $\Gamma$ is an arbitrary context, and $\sum_{(x:A)}B$ binds free occurrences of $x$ in $B$.
 
 - **Formation (Σ-FORM).** If $\Gamma\vdash A:\mathcal U_i$ and $\Gamma,x:A\vdash B:\mathcal U_i$, then $\Gamma\vdash\sum_{(x:A)}B:\mathcal U_i$.
 - **Introduction (Σ-INTRO).** If $\Gamma,x:A\vdash B:\mathcal U_i$, $\Gamma\vdash a:A$ and $\Gamma\vdash b:B[a/x]$, then $\Gamma\vdash(a,b):\sum_{(x:A)}B$.
 - **Elimination (Σ-ELIM).** If $\Gamma,z:\sum_{(x:A)}B\vdash C:\mathcal U_i$, $\Gamma,x:A,y:B\vdash g:C[(x,y)/z]$ and $\Gamma\vdash p:\sum_{(x:A)}B$, then $\Gamma\vdash\mathsf{ind}_{\sum_{(x:A)}B}(z.C,\,x.y.g,\,p):C[p/z]$.
 - **Computation (Σ-COMP).** If $\Gamma,z:\sum_{(x:A)}B\vdash C:\mathcal U_i$, $\Gamma,x:A,y:B\vdash g:C[(x,y)/z]$, $\Gamma\vdash a:A$ and $\Gamma\vdash b:B[a/x]$, then $\Gamma\vdash\mathsf{ind}_{\sum_{(x:A)}B}(z.C,\,x.y.g,\,(a,b))\equiv g[a,b/x,y]:C[(a,b)/z]$.
 
-The eliminator $\mathsf{ind}_{\sum_{(x:A)}B}$ is a primitive two of whose arguments contain binders: $z$ is bound in the motive $C$, and $x$ and $y$ are bound in the branch $g$. Substitution is capture-avoiding, as in the [intensional presentation](intensional-judgments-and-universes.md). Here $C[p/z]$ is the result of substituting $p$ for $z$ in $C$, and $g[a,b/x,y]$ substitutes $a$ for $x$ and $b$ for $y$ simultaneously. There is no uniqueness rule: the presentation postulates no judgmental η-rule for pairs. When $x$ does not occur free in $B$, the cartesian product is *defined* as $A\times B:\equiv\sum_{(x:A)}B$.
+The eliminator $\mathsf{ind}_{\sum_{(x:A)}B}$ is a primitive two of whose arguments contain binders: $z$ is bound in the motive $C$, and $x$ and $y$ are bound in the branch $g$. Substitution is capture-avoiding, as in the [raw syntax and substitution](intensional-type-theory-syntax-and-substitution.md). Here $C[p/z]$ is the result of substituting $p$ for $z$ in $C$, and $g[a,b/x,y]$ substitutes $a$ for $x$ and $b$ for $y$ simultaneously. There is no uniqueness rule: the presentation postulates no judgmental η-rule for pairs. When $x$ does not occur free in $B$, the cartesian product is *defined* as $A\times B:\equiv\sum_{(x:A)}B$.
 
 **Projections.** For $\Gamma\vdash p:\sum_{(x:A)}B$, define
 
@@ -18,7 +18,8 @@ The second definition is well typed because Σ-COMP gives $\Gamma,x:A,y:B\vdash\
 
 ## Depends on
 
-- [Judgments and universes for intensional type theory](intensional-judgments-and-universes.md)
+- [Raw syntax and capture-avoiding substitution for intensional type theory](intensional-type-theory-syntax-and-substitution.md)
+- [Context, typing, and equality judgments for intensional type theory](intensional-type-theory-judgments-and-rules.md)
 
 ## Proof depends on
 
