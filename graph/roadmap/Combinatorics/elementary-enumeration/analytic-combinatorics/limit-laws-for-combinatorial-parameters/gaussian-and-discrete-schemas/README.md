@@ -1,17 +1,21 @@
 # Gaussian and discrete schemas
 
-Criteria for convergence of discrete laws, Gaussian approximation from marked series, and local estimates for individual lattice probabilities.
+Criteria for convergence of discrete laws, Gaussian approximation from marked series, and local estimates for individual lattice probabilities. The continuity theorem for moment generating functions, which extends the criterion for probability generating functions to continuous limit laws, is [Weak convergence from moment generating functions](../../../../../Probability/characteristic-functions/moment-generating-function-continuity/weak-convergence-from-mgf-convergence.md).
 
 - [Convergence of laws on the nonnegative integers](discrete-law-convergence.md)
 - [Convergence from probability generating functions](pgf-continuity.md)
 - [Generating-function bounds for discrete distribution functions](pgf-distribution-function-bounds.md)
-- [Weak convergence from moment generating functions](laplace-transform-continuity.md)
-- [A characteristic-function bound for distribution functions](characteristic-function-smoothing.md)
+- [A probability measure with integrable characteristic function has a bounded continuous density](integrable-characteristic-function-density.md)
+- [Pólya's distribution](polya-distribution.md)
+- [Smoothing by Pólya's distribution and the distance between distribution functions](smoothing-by-polya-distribution.md)
+- [Fourier inversion for a difference of distribution functions](inversion-for-a-difference-of-distribution-functions.md)
+- [A characteristic-function bound for distribution functions](characteristic-function-bound-for-distribution-functions.md)
 - [Logarithmic mean and variance coefficients](analytic-mean-and-variance.md)
 - [Mean and variance under a quasi-power approximation](quasi-power-moments.md)
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 - [Uniform extraction at a moving simple pole](moving-pole-coefficients.md)
-- [Normal convergence from a moving simple pole](meromorphic-parameter-normal-limit.md)
+- [Quasi-power approximation at a moving simple pole](quasi-power-approximation-at-a-moving-simple-pole.md)
+- [Normal convergence from a moving simple pole](normal-limit-at-a-moving-simple-pole.md)
 - [Component-count limits for supercritical compositions](supercritical-component-normal-limit.md)
 - [Normal convergence for a marked positive rational system](positive-rational-system-normal-limit.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
@@ -20,5 +24,6 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Normal convergence from a moving algebraic singularity](moving-algebraic-normal-limit.md)
 - [Normal convergence with a varying analytic exponent](generalised-quasi-power-normal-limit.md)
 - [Gaussian local convergence on the integer lattice](gaussian-unit-lattice-local-limit.md)
-- [Uniform local normal approximation for quasi-powers](quasi-power-local-limit.md)
+- [Uniform Fourier inversion on matched arcs for quasi-powers](uniform-fourier-inversion-on-matched-arcs.md)
+- [Uniform local normal approximation for quasi-powers](local-limit-law-for-quasi-powers.md)
 - [Higher cumulants under a quasi-power approximation](quasi-power-higher-cumulants.md)

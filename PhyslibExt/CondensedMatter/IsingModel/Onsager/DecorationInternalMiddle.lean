@@ -180,7 +180,7 @@ lemma ons_decTransitionWeight_scale_chain_one
     simp [hsite]
 
 private lemma ons_decMiddle_mul_apply_dir0
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (decWeight : ons_DecEdge L → ℂ)
     (omega u v : ℂ) (homega : omega ≠ 0)
     (site : ZMod L × ZMod L)
@@ -204,7 +204,7 @@ private lemma ons_decMiddle_mul_apply_dir0
       ons_turnW] <;> field_simp
 
 private lemma ons_decMiddle_mul_apply_dir1
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (decWeight : ons_DecEdge L → ℂ)
     (omega u v : ℂ) (homega : omega ≠ 0)
     (site : ZMod L × ZMod L)
@@ -228,7 +228,7 @@ private lemma ons_decMiddle_mul_apply_dir1
       ons_turnW] <;> field_simp
 
 private lemma ons_decMiddle_mul_apply_dir2
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (decWeight : ons_DecEdge L → ℂ)
     (omega u v : ℂ) (homega : omega ≠ 0)
     (site : ZMod L × ZMod L)
@@ -252,7 +252,7 @@ private lemma ons_decMiddle_mul_apply_dir2
       ons_turnW] <;> field_simp
 
 private lemma ons_decMiddle_mul_apply_dir3
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (decWeight : ons_DecEdge L → ℂ)
     (omega u v : ℂ) (homega : omega ≠ 0)
     (site : ZMod L × ZMod L)
@@ -276,7 +276,7 @@ private lemma ons_decMiddle_mul_apply_dir3
       ons_turnW] <;> field_simp
 
 lemma ons_decMiddle_mul_apply
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (decWeight : ons_DecEdge L → ℂ)
     (omega u v : ℂ) (homega : omega ≠ 0)
     (site : ZMod L × ZMod L)

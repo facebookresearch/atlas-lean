@@ -148,6 +148,22 @@ private lemma rate_probability (g : Measure ℝ≥0) [IsProbabilityMeasure g]
       · positivity
   exact (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2 hf
 
+/-- If `f` is measurable and, for every `a`, `f ∈ L²(K a)` with `∫ f ^ 2 ∂(K a) = m a`,
+and `m` is `μ`-integrable, then `f ^ 2` is integrable under the mixture `K ∘ₘ μ`. -/
+private lemma integrable_sq_comp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (K : Kernel α β) (μ : Measure α) {f : β → ℝ} (m : α → ℝ) (hf : Measurable f)
+    (hK : ∀ a, MemLp f 2 (K a)) (hm : ∀ a, ∫ b, f b ^ 2 ∂K a = m a) (hmi : Integrable m μ) :
+    Integrable (fun b => f b ^ 2) (K ∘ₘ μ) := by
+  apply (Measure.integrable_comp_iff (by fun_prop)).2
+  constructor
+  · exact ae_of_all _ fun a => (memLp_two_iff_integrable_sq (by fun_prop)).1 (hK a)
+  · have hn : (fun a => ∫ b, ‖f b ^ 2‖ ∂K a) = m := by
+      funext a
+      simp only [Real.norm_eq_abs, abs_sq]
+      exact hm a
+    rw [hn]
+    exact hmi
+
 private lemma rate_square_integrable (g : Measure ℝ≥0) [IsProbabilityMeasure g]
     (hg : MemLp (fun u : ℝ≥0 => (u : ℝ)) 2 g)
     (n : ℕ) (Ne s κ : ℝ) (hNe : 0 < Ne) (hs : 0 < s) (hκ : 0 < κ) :
@@ -162,19 +178,20 @@ private lemma rate_square_integrable (g : Measure ℝ≥0) [IsProbabilityMeasure
   have hgi : Integrable (fun u : ℝ≥0 => (u : ℝ)) g := hg.integrable (by norm_num)
   have hg2 : Integrable (fun u : ℝ≥0 => (u : ℝ) ^ 2) g :=
     (memLp_two_iff_integrable_sq (by fun_prop)).1 hg
-  have hs2 : Integrable (fun v : ℝ≥0 => (v : ℝ) ^ 2) (K ∘ₘ g) := by
-    apply (Measure.integrable_comp_iff (by fun_prop)).2
-    constructor
-    · exact ae_of_all _ fun u => (memLp_two_iff_integrable_sq (by fun_prop)).1 (hc u).1
-    · have hn : (fun u => ∫ v, ‖(v : ℝ) ^ 2‖ ∂K u) =
-          (fun u : ℝ≥0 => ((n : ℝ) * κ / s) ^ 2 * (u : ℝ) ^ 2 +
-            (n : ℝ) ^ 2 * κ / (4 * Ne * s ^ 2) * u) := by
-        funext u
-        simp only [Real.norm_eq_abs, abs_sq]
-        exact (hc u).2.2
-      rw [hn]
-      exact (hg2.const_mul _).add (hgi.const_mul _)
-  exact hs2
+  change Integrable (fun v : ℝ≥0 => (v : ℝ) ^ 2) (K ∘ₘ g)
+  exact integrable_sq_comp K g (fun u : ℝ≥0 => ((n : ℝ) * κ / s) ^ 2 * (u : ℝ) ^ 2 +
+      (n : ℝ) ^ 2 * κ / (4 * Ne * s ^ 2) * u) (by fun_prop) (fun u => (hc u).1)
+    (fun u => (hc u).2.2) ((hg2.const_mul _).add (hgi.const_mul _))
+
+/-- Law of total expectation for a kernel mixture: if `f` is integrable under `K ∘ₘ μ` and
+`∫ f ∂(K a) = m a` for every `a`, then `∫ f ∂(K ∘ₘ μ) = ∫ m ∂μ`. -/
+private lemma integral_comp_eq {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (K : Kernel α β) (μ : Measure α) {f : β → ℝ} (m : α → ℝ)
+    (hf : Integrable f (K ∘ₘ μ)) (hm : ∀ a, ∫ b, f b ∂K a = m a) :
+    ∫ b, f b ∂(K ∘ₘ μ) = ∫ a, m a ∂μ := by
+  rw [Measure.comp_eq_comp_const_apply] at hf ⊢
+  rw [Kernel.integral_comp hf, Kernel.const_apply]
+  exact integral_congr_ae (ae_of_all _ hm)
 
 private lemma rate_moments (g : Measure ℝ≥0) [IsProbabilityMeasure g]
     (hg : MemLp (fun u : ℝ≥0 => (u : ℝ)) 2 g)
@@ -200,28 +217,12 @@ private lemma rate_moments (g : Measure ℝ≥0) [IsProbabilityMeasure g]
   have hi : Integrable (fun v : ℝ≥0 => (v : ℝ)) (K ∘ₘ g) := hlp.integrable (by norm_num)
   refine ⟨hlp, ?_, ?_⟩
   · change (∫ v, (v : ℝ) ∂(K ∘ₘ g)) = _
-    rw [Measure.comp_eq_comp_const_apply] at hi ⊢
-    rw [Kernel.integral_comp (κ := Kernel.const Unit g) (η := K) (a := ()) hi]
-    change (∫ u, ∫ v, (v : ℝ) ∂K u ∂g) = _
-    have he : (fun u => ∫ v, (v : ℝ) ∂K u) =
-        (fun u : ℝ≥0 => (n : ℝ) * κ / s * u) := by
-      funext u
-      exact (hc u).2.1.trans (by ring)
-    change (∫ u, (fun u => ∫ v, (v : ℝ) ∂K u) u ∂g) = _
-    rw [he, integral_const_mul]
+    rw [integral_comp_eq K g (fun u : ℝ≥0 => (n : ℝ) * κ / s * u) hi
+      fun u => (hc u).2.1.trans (by ring), integral_const_mul]
   · change (∫ v, (v : ℝ) ^ 2 ∂(K ∘ₘ g)) = _
-    change Integrable (fun v : ℝ≥0 => (v : ℝ) ^ 2) (K ∘ₘ g) at hs2
-    rw [Measure.comp_eq_comp_const_apply] at hs2 ⊢
-    rw [Kernel.integral_comp (κ := Kernel.const Unit g) (η := K) (a := ()) hs2]
-    change (∫ u, ∫ v, (v : ℝ) ^ 2 ∂K u ∂g) = _
-    have he : (fun u => ∫ v, (v : ℝ) ^ 2 ∂K u) =
-        (fun u : ℝ≥0 => ((n : ℝ) * κ / s) ^ 2 * (u : ℝ) ^ 2 +
-          (n : ℝ) ^ 2 * κ / (4 * Ne * s ^ 2) * u) := by
-      funext u
-      exact (hc u).2.2
-    change (∫ u, (fun u => ∫ v, (v : ℝ) ^ 2 ∂K u) u ∂g) = _
-    rw [he]
-    rw [integral_add (hg2.const_mul _) (hgi.const_mul _), integral_const_mul,
+    rw [integral_comp_eq K g (fun u : ℝ≥0 => ((n : ℝ) * κ / s) ^ 2 * (u : ℝ) ^ 2 +
+        (n : ℝ) ^ 2 * κ / (4 * Ne * s ^ 2) * u) hs2 fun u => (hc u).2.2,
+      integral_add (hg2.const_mul _) (hgi.const_mul _), integral_const_mul,
       integral_const_mul]
 
 private lemma poisson_integral (r : ℝ≥0) :
@@ -321,31 +322,19 @@ private lemma poisson_mixture_moments (G : Measure ℝ≥0) [IsProbabilityMeasur
   have he : P = K ∘ₘ G := poisson_mixture_eq G P hP
   have h2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) P := by
     rw [he]
-    apply (Measure.integrable_comp_iff (by fun_prop)).2
-    constructor
-    · exact ae_of_all _ fun r => (memLp_two_iff_integrable_sq (by fun_prop)).1 (poisson_square r).1
-    · have hn : (fun r => ∫ k, ‖(k : ℝ) ^ 2‖ ∂K r) =
-          (fun r : ℝ≥0 => (r : ℝ) ^ 2 + r) := by
-        funext r
-        simp only [Real.norm_eq_abs, abs_sq]
-        exact (poisson_square r).2
-      rw [hn]
-      exact hg2.add hgi
+    exact integrable_sq_comp K G (fun r : ℝ≥0 => (r : ℝ) ^ 2 + r) (by fun_prop)
+      (fun r => (poisson_square r).1) (fun r => (poisson_square r).2) (hg2.add hgi)
   have hlp : MemLp (fun k : ℕ => (k : ℝ)) 2 P :=
     (memLp_two_iff_integrable_sq (by fun_prop)).2 h2
   have hi := hlp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
   have hmean : (∫ k, (k : ℝ) ∂P) = (∫ r, (r : ℝ) ∂G) := by
-    rw [he, Measure.comp_eq_comp_const_apply] at hi ⊢
-    rw [Kernel.integral_comp (κ := Kernel.const Unit G) (η := K) (a := ()) hi]
-    change (∫ r, ∫ k, (k : ℝ) ∂poissonMeasure r ∂G) = _
-    simp_rw [poisson_integral]
+    rw [he] at hi ⊢
+    exact integral_comp_eq K G (fun r : ℝ≥0 => (r : ℝ)) hi poisson_integral
   have hsecond : (∫ k, (k : ℝ) ^ 2 ∂P) =
       (∫ r, (r : ℝ) ^ 2 ∂G) + (∫ r, (r : ℝ) ∂G) := by
-    rw [he, Measure.comp_eq_comp_const_apply] at h2 ⊢
-    rw [Kernel.integral_comp (κ := Kernel.const Unit G) (η := K) (a := ()) h2]
-    change (∫ r, ∫ k, (k : ℝ) ^ 2 ∂poissonMeasure r ∂G) = _
-    simp_rw [(poisson_square _).2]
-    rw [integral_add hg2 hgi]
+    rw [he] at h2 ⊢
+    rw [integral_comp_eq K G (fun r : ℝ≥0 => (r : ℝ) ^ 2 + r) h2 fun r => (poisson_square r).2,
+      integral_add hg2 hgi]
   refine ⟨hlp, hmean, ?_⟩
   rw [variance_eq_sub hlp, variance_eq_sub hG]
   change (∫ k, (k : ℝ) ^ 2 ∂P) - (∫ k, (k : ℝ) ∂P) ^ 2 = _

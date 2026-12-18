@@ -241,6 +241,7 @@ private def ev (t : (Fin 2 → ZMod N) → (Fin 2 →
 
 private def ds (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
 
+omit [NeZero N] in
 private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 →
     ZMod N} (hv : v ≠ 0) : ds s v ≠ 0 := by
   intro h
@@ -251,25 +252,30 @@ private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 →
   have h1' : v 1 = 0 := by simpa using hu.mul_left_cancel (h1.trans (mul_zero _).symm)
   funext i; fin_cases i <;> simp [h0, h1']
 
+omit [NeZero N] in
 private theorem ev_mul (t : (Fin 2 → ZMod N) → (Fin 2 →
     ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ (R * S) = ev fricke jf K t ψ R * ev fricke jf K t ψ S := by
   simp [ev]
 
+omit [NeZero N] in
 private theorem ev_pow (t : (Fin 2 → ZMod N) → (Fin 2 →
     ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) (n : ℕ) :
     ev fricke jf K t ψ (R ^ n) = ev fricke jf K t ψ R ^ n := by
   simp [ev]
 
+omit [NeZero N] in
 private theorem ev_sub (t : (Fin 2 → ZMod N) → (Fin 2 →
     ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ (R - S) = ev fricke jf K t ψ R - ev fricke jf K t ψ S := by
   simp [ev]
 
+omit [NeZero N] in
 private theorem ev_X (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (o : Idx N) :
     ev fricke jf K t ψ (MvPolynomial.X o) = gen fricke jf t o := by
   simp [ev, MvPolynomial.map_X]
 
+omit [NeZero N] in
 private theorem ev_C (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (c : K) :
     ev fricke jf K t ψ (MvPolynomial.C c) = fun _ => ψ c := by
   funext τ
@@ -342,20 +348,26 @@ private def redN (γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) (ZMod N) :=
 
 private def vm (γ : SL(2, ℤ)) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := Matrix.vecMul v (redN γ)
 
+omit [NeZero N] in
 private theorem redN_eq (γ : SL(2, ℤ)) :
     redN (N := N) γ = (Int.castRingHom (ZMod N)).mapMatrix (γ : Matrix (Fin 2) (Fin 2) ℤ) := rfl
 
+omit [NeZero N] in
 private theorem redN_mul (γ γ' : SL(2, ℤ)) : redN (N := N) (γ * γ') = redN γ * redN γ' := by
   rw [redN_eq, redN_eq, redN_eq, Matrix.SpecialLinearGroup.coe_mul, map_mul]
 
+omit [NeZero N] in
 private theorem redN_one : redN (N := N) 1 = 1 := by
   rw [redN, Matrix.SpecialLinearGroup.coe_one]; simp
 
+omit [NeZero N] in
 private theorem vm_mul (γ γ' : SL(2, ℤ)) (v : Fin 2 → ZMod N) : vm (γ * γ') v = vm γ' (vm γ v) := by
   simp only [vm, redN_mul, Matrix.vecMul_vecMul]
 
+omit [NeZero N] in
 private theorem vm_one (v : Fin 2 → ZMod N) : vm (N := N) 1 v = v := by simp [vm, redN_one]
 
+omit [NeZero N] in
 private theorem vm_ne_zero (γ : SL(2, ℤ)) {v : Fin 2 → ZMod N} (hv : v ≠ 0) : vm γ v ≠ 0 := by
   intro h
   apply hv
@@ -426,6 +438,7 @@ private theorem cw_ev {t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)} {α α' : 
     funext fun o => cw_gen L hL W hW fricke hfricke jf hjf h o
   rw [this]
 
+omit [NeZero N] in
 private theorem T_zpow_mem_Gamma1 (n : ℤ) : ModularGroup.T ^ n ∈ Gamma1 N := by
   rw [Gamma1_mem, ModularGroup.coe_T_zpow]
   simp
@@ -595,7 +608,7 @@ variable (k : ℤ) (a b m : ℕ) (hk : k + 4 * (a : ℤ) + 6 * (b : ℤ) = 12 * 
 include hL hW hfricke hjf hK hs hφ in
 private theorem transport_pow_div (p q : ℕ) (E : ℍ → ℂ) (J₀ : MvPolynomial (Idx N) K)
     (hEJ : ∀ τ : ℍ, E τ ^ p = 𝔢 J₀ τ * Δ τ) (hJ' : 𝔢' J₀ = 𝔢 J₀) (hJ0 : ∃ τ : ℍ, 𝔢 J₀ τ ≠ 0)
-    {u : ℍ → ℂ} (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u) {P Q : MvPolynomial (Idx N) K} (hQ0 : 𝔢 Q ≠ 0)
+    {u : ℍ → ℂ} {P Q : MvPolynomial (Idx N) K} (hQ0 : 𝔢 Q ≠ 0)
     (huQ : u * 𝔢 Q = 𝔢 P) {F : ℍ → ℂ} (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F) (hQ'0 : 𝔢' Q ≠ 0)
     (hFQ : F * 𝔢' Q = 𝔢' P)
     (h : ∃ G : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G ∧ ∀ τ : ℍ,
@@ -665,13 +678,16 @@ variable {k a b m}
 
 private def Φ (f : CuspForm (Γ₁ℝ N) k) : ℍ → ℂ := fun τ => f τ * (E₄ τ ^ a * E₆ τ ^ b) / Δ τ ^ m
 
+omit [NeZero N] in
 private theorem Φ_apply (f : CuspForm (Γ₁ℝ N) k) (τ : ℍ) : Φ (a := a) (b := b) (m :=
     m) f τ = f τ * (E₄ τ ^ a * E₆ τ ^ b) / Δ τ ^ m := rfl
 
+omit [NeZero N] in
 private theorem Φ_mul_disc (f : CuspForm (Γ₁ℝ N) k) (τ : ℍ) :
     f τ * (E₄ τ ^ a * E₆ τ ^ b) = Φ (a := a) (b := b) (m := m) f τ * Δ τ ^ m := by
   rw [Φ_apply, div_mul_cancel₀ _ (pow_ne_zero _ (disc_ne_zero τ))]
 
+omit [NeZero N] in
 private theorem mdifferentiable_Φ (f : CuspForm (Γ₁ℝ N) k) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (Φ (a :=
     a) (b := b) (m := m) f) :=
   mdifferentiable_div_disc_pow (f.holo'.mul ((E₄.holo'.pow a).mul (E₆.holo'.pow b))) m
@@ -737,7 +753,7 @@ private theorem main (f : CuspForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N) K
       ℂ) (MvPolynomial.X none)
     (fun τ =>
         by rw [hJ₄]; exact E₄_cube_eq jf hjf τ) hJ₄' (by rw [hJ₄]; exact exists_jf_ne_zero jf hjf)
-    hG hQ0 hGQ hF hQ'0 hFQ h₁
+    hQ0 hGQ hF hQ'0 hFQ h₁
   set c1728 : K := algebraMap ℚ K 1728 with hc
   have hc' : ((c1728 : K) : ℂ) = 1728 := by
     rw [hc, eq_ratCast, SubfieldClass.coe_ratCast]; norm_num
@@ -752,7 +768,7 @@ private theorem main (f : CuspForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N) K
     (MvPolynomial.X none - MvPolynomial.C c1728)
     (fun τ =>
         by rw [hJ₆]; exact E₆_sq_eq jf hjf τ) hJ₆' (by rw [hJ₆]; exact exists_jf_sub_ne_zero jf hjf)
-    hG hQ0 hGQ hF hQ'0 hFQ h₂
+    hQ0 hGQ hF hQ'0 hFQ h₂
   have h₃' : ∀ A : SL(2, ℤ), IsZeroAtImInfty ((F ∘ (A • ·)) * Δ ^ m) := by
     intro A
     obtain ⟨A', hconj⟩ := exists_SL2_conj s hs A

@@ -6699,12 +6699,9 @@ class BuildPath(Vault):
         # The links folder's defaults name Local.p, so the row `object: [{}]` credits it as Autoform reads it, by no
         # link of its own, and so does a row whose end with role `states` takes Local.p from the defaults while another
         # end, with role `uses` or with no role, names it as a reference, in either order. Its duplicates list is
-        # refused before anything is written by each reader of the lists: the v2 extraction, the Mathlib layer's
-        # bridge, which reads them as the extraction does, and a registry's check (sync_wiki.registry_problems), which
-        # lean-facts and the cards run. With a link of its own, beside an inherited reference too, the list is read.
-        from scripts.website import extract_mathlib_graph as graph
-        from scripts.website.test_extract_mathlib_graph import row as dump_row, write_dump
-
+        # refused before anything is written by each reader of the lists: the v2 extraction and a registry's check
+        # (sync_wiki.registry_problems), which lean-facts and the cards run. With a link of its own, beside an
+        # inherited reference too, the list is read.
         self.page("Algebra/README.md", "# Algebra\n\n- [P](p.md)\n")
         self.page("Algebra/p.md", "# P\n\nA statement.\n")
         self.links_folder()
@@ -6718,19 +6715,15 @@ class BuildPath(Vault):
                                "mathlib_rev": None, "requested": 0,
                                "aliases_sha256": extract.aliases_digest({"Local.p_again": "Local.p"}),
                                "format": sync.REGISTRY_FORMAT}}
-        dump, output, out = self.tmp / "dump.jsonl", self.tmp / "lean-dependencies.json", self.tmp / "bridge"
+        dump, output = self.tmp / "dump.jsonl", self.tmp / "lean-dependencies.json"
         dump.write_text(json.dumps({"name": "Local.p", "module": "Local", "kind": "theorem", "private": False,
                                     "doc": True, "type": [], "value": []}) + "\n")
-        bridge = ["bridge", str(write_dump(self.tmp, [dump_row("Local.p", module="Local")], "v2.jsonl.gz")), str(out),
-                  "--mathlib-dump", str(write_dump(self.tmp, [dump_row("X")], "mathlib.jsonl.gz"))]
         named = {"location": {"declaration": "Local.p"}}
         for ends, refused in (([{}], True), ([{"role": "states"}, {"role": "uses", **named}], True),
                               ([{"role": "uses", **named}, {"role": "states"}], True),
                               ([{"role": "states"}, named], True), ([named], False),
                               ([{"role": "uses"}, {"role": "states", **named}], False)):
-            with self.subTest(ends=ends), patch.object(extract, "BLUEPRINT", wiki.VAULT), \
-                    patch.object(graph.v2, "article_manifest", extract.article_manifest), \
-                    patch.object(graph.v2, "article_aliases", extract.article_aliases):
+            with self.subTest(ends=ends), patch.object(extract, "BLUEPRINT", wiki.VAULT):
                 self.annotate([self.about("Algebra/README.md", object=[]),
                                self.about("Algebra/p.md", object=ends, extensions=listed)])
                 self.assertEqual(sync.page_owner(sync.read_annotations()[sync.LINKS / "Algebra.jsonl"][1])[:2],
@@ -6747,11 +6740,7 @@ class BuildPath(Vault):
                         redirect_stderr(io.StringIO()) as errors, redirect_stdout(io.StringIO()):
                     self.assertEqual(extract.main(), 1)
                 self.assertIn(problem, errors.getvalue())
-                with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()), \
-                        self.assertRaises(SystemExit) as raised:
-                    graph.main(bridge)
-                self.assertIn(problem, str(raised.exception.code))
-                self.assertEqual((output.exists(), out.exists()), (False, False))
+                self.assertFalse(output.exists())
 
     def test_lean_facts_names_a_duplicates_entry_the_lean_left_stale(self) -> None:
         # The Lean deleted Ext.gone, which Lagrange's row lists: lean-facts writes the page's facts and warns.
@@ -7034,9 +7023,8 @@ class CommittedAnnotations(unittest.TestCase):
 
 
 class SiteMarkdownCopy(unittest.TestCase):
-    """The sync renders a page with the graph's own copy of the site's Markdown extensions,
-    scripts/graph/site_markdown.yml, which holds website/mkdocs.yml's list while that file exists; a run reads no file
-    of the site's theme or hooks."""
+    """The sync renders a page with the graph's own list of the site's Markdown extensions,
+    scripts/graph/site_markdown.yml; a run reads no file of a site's theme or hooks."""
 
     @staticmethod
     def extensions(text: str) -> list:
@@ -7054,9 +7042,6 @@ class SiteMarkdownCopy(unittest.TestCase):
         self.assertEqual(sync.SITE_PATH, "scripts/graph/site_markdown.yml")
         copy = self.extensions(sync.SITE.read_text(encoding="utf-8"))
         self.assertIn("pymdownx.arithmatex", [next(iter(entry)) if isinstance(entry, dict) else entry for entry in copy])
-        site = wiki.ROOT / "website" / "mkdocs.yml"
-        if site.is_file():  # until the old site is retired, which takes its configuration with it
-            self.assertEqual(copy, self.extensions(site.read_text(encoding="utf-8")))
 
     def test_a_run_reads_the_copy_and_no_file_of_the_site(self) -> None:
         self.assertTrue(sync.read_by_sync("scripts/graph/site_markdown.yml"))

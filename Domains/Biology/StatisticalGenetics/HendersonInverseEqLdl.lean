@@ -104,12 +104,10 @@ private theorem left_residual {n : ℕ} (ped : Pedigree n)
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) (i j : Fin n) :
     ((1 - ped.parentMatrix) * A) i j =
       A i j - (parentEntry A j (ped.sire i) + parentEntry A j (ped.dam i)) / 2 := by
-  rw [Matrix.sub_mul, Matrix.one_mul]
-  simp only [Matrix.sub_apply, Matrix.mul_apply, parentMatrix,
-    add_mul, ite_mul, zero_mul, Finset.sum_add_distrib, symm_entry hA.1]
-  cases hs : ped.sire i <;> cases hd : ped.dam i
-  all_goals simp [parentEntry, eq_comm]
-  all_goals ring
+  have h : ((1 - ped.parentMatrix) * A) i j =
+      (A * (1 - ped.parentMatrix : Matrix (Fin n) (Fin n) ℝ)ᵀ) j i := by
+    rw [← transpose_apply (A * _), transpose_mul, transpose_transpose, hA.1]
+  rw [h, right_residual ped A j i, symm_entry hA.1 j i]
 
 private theorem left_residual_zero {n : ℕ} (ped : Pedigree n)
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A)

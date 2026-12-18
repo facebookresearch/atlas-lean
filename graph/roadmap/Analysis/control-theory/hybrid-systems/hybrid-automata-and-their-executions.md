@@ -1,17 +1,52 @@
 # Hybrid automata and their executions
 
-A hybrid automaton is $H = (L, n, \mathrm{Init}, \mathrm{Inv}, \mathrm{Flow}, E, \mathrm{Guard}, \mathrm{Reset})$ with a finite set $L$ of
-locations, real state $x \in \mathbb{R}^n$, initial set $\mathrm{Init} \subseteq L \times \mathbb{R}^n$, location invariants, flow conditions
-(differential equations or inclusions), a finite set $E$ of edges, each with a source location, a target location, a guard and a reset relation
-(several edges may join the same pair of locations). A time step of duration
-$r \ge 0$ in location $\ell$ follows a solution of the flow condition defined on $[0, r]$ whose values satisfy $\mathrm{Inv}(\ell)$ at every
-time, including both endpoints; a jump along an edge from $\ell$ to $\ell'$ requires its guard and applies the reset, and the result must
-satisfy $\mathrm{Inv}(\ell')$. An execution alternates time steps and jumps. The timed transition system of $H$ has states
-$L \times \mathbb{R}^n$, a transition labelled $r$ for each time step of duration $r$, and a transition labelled $e$ for each
-jump along the edge $e$; a pair $(\ell, x)$ is reachable in $H$ exactly when it is reachable in this labelled transition system. Reachability asks whether some finite execution
-visits a target state; properties of infinite executions, including Zeno behaviour, are separate notions.
+Fix a closed-invariant hybrid automaton $H$ with finite sets $L$ of locations and $E$ of named
+edges, and a nonnegative integer dimension $n$. Its states are all of $L \times \mathbb{R}^n$.
+The data of $H$ are:
+
+- an initial set $\mathrm{Init} \subseteq L \times \mathbb{R}^n$;
+- for each location $\ell$, an invariant $\mathrm{Inv}(\ell) \subseteq \mathbb{R}^n$ and,
+  for each continuous state $x$, a set $\mathrm{Flow}(\ell,x) \subseteq \mathbb{R}^n$ of permitted
+  velocities (a singleton for an ordinary differential equation);
+- for each edge $e$, a source $s(e)$, a target $t(e)$, a guard $\mathrm{Guard}(e) \subseteq \mathbb{R}^n$,
+  and, for each pre-jump coordinate $x$, a set $\mathrm{Reset}(e,x) \subseteq \mathbb{R}^n$
+  of possible post-jump coordinates.
+
+The sets need not be rectangular, and the invariant sets need not be topologically closed.
+Distinct edges may have the same source and target.
+
+There is a **finite execution from $p$ to $q$** exactly when a finite chain of blocks goes
+from $p$ to some state $z$, followed by an optional dwell from $z$ to $q$. A block is one
+optional dwell followed by one jump. The chain of blocks may be empty, in which case $z=p$.
+A dwell is either a time step of some nonnegative duration or is omitted, leaving the state
+unchanged. An omitted dwell does not require a legal zero-duration step. In particular, the
+empty execution from $p$ to itself is allowed for every state $p$. The predicate does not
+require $p$ to be in $\mathrm{Init}$.
+
+A time step keeps the location fixed. A step of duration zero stays at a state satisfying its
+location invariant. For $r>0$, a single arc $\gamma$ is continuous on $[0,r]$, satisfies the
+invariant at every time of $[0,r]$, including both endpoints, and has
+$\dot\gamma(\tau) \in \mathrm{Flow}(\ell,\gamma(\tau))$ for every $0<\tau<r$.
+It takes $(\ell,\gamma(0))$ to $(\ell,\gamma(r))$ in time $r$. Time steps may be concatenated
+at a shared state, adding their durations; no derivative is required at a join.
+
+A jump along $e$ takes $(s(e),x)$ to $(t(e),y)$ when $x \in \mathrm{Guard}(e)$,
+$y \in \mathrm{Reset}(e,x)$, and $y \in \mathrm{Inv}(t(e))$. There is no separate source-invariant
+condition on a jump.
+
+For finite paths in the timed transition system and reachability from the initial set, see the
+[execution–path equivalence](executes-iff-timed-path.md) and the
+[reachability equivalence](reachable-iff-timed-path.md), respectively. This definition does not
+specify infinite or Zeno executions.
 
 ## Sources
 
-- What's Decidable About Hybrid Automata? — T. A. Henzinger, P. W. Kopke, A. Puri, P. Varaiya, UC Berkeley Memorandum UCB/ERL M98/22 (preliminary version STOC 1995). <https://www2.eecs.berkeley.edu/Pubs/TechRpts//1998/ERL-98-22.pdf> Section 2 (rectangular automata: a directed multigraph with vertex labels for initial, invariant and flow conditions and edge labels for pre- and post-conditions and reset variables); this page's invariant, flow, guard and reset sets are arbitrary rather than rectangular.
-- Safety Verification of Hybrid Systems Using Barrier Certificates — S. Prajna, A. Jadbabaie, HSCC 2004, Section 3 (hybrid system description). <https://web.mit.edu/~jadbabai/www/papers/hscc04_2.pdf>
+- T. A. Henzinger, P. W. Kopke, A. Puri and P. Varaiya, *What's Decidable About Hybrid Automata?*,
+  [UC Berkeley Memorandum UCB/ERL M98/22](https://www2.eecs.berkeley.edu/Pubs/TechRpts//1998/ERL-98-22.pdf),
+  §2, for the multigraph and time/edge transition model in the rectangular case. Its rectangular
+  sets, invariant-state restriction, and smooth positive time arcs are not assumed here.
+- S. Prajna and A. Jadbabaie, *Safety Verification of Hybrid Systems Using Barrier Certificates*,
+  [HSCC 2004](https://web.mit.edu/~jadbabai/www/papers/hscc04_2.pdf), §2, for the differential inclusion
+  and relational jump model. Their well-posedness convention requires initial states and both jump
+  endpoints to satisfy the invariant; the definition here does not require this of initial states
+  or jump sources.
