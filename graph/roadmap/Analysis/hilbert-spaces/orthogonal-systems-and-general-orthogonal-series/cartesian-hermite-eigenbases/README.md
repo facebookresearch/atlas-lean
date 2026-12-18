@@ -2,6 +2,7 @@
 
 This folder covers the density of polynomial multiples of a Gaussian, the oscillator convention for Hermite polynomials, and the Cartesian eigenbasis of the three-dimensional isotropic oscillator.
 
+- [Fourier transform of a Gaussian-weighted function with vanishing moments](gaussian-weighted-fourier-transform-with-vanishing-moments.md)
 - [Vanishing of all Gaussian-weighted moments](vanishing-of-all-gaussian-weighted-moments.md)
 - [Density of polynomial multiples of a Gaussian in Euclidean space](density-of-polynomial-gaussians-in-euclidean-space.md)
 - [Hermite polynomials in the oscillator convention](physicists-hermite-polynomials.md)
