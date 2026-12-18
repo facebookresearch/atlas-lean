@@ -9,3 +9,5 @@
 - [Abel's criterion, as a hypothesis](abel-theorem.md)
 - [Pic0 To Point](pic0-to-point.md)
 - [Genus-one `Pic0` as the group of points, under the two hypotheses](genus-one-pic0-equiv.md)
+- [The divisor of a line function on an elliptic curve](divisor-of-a-line-function.md)
+- [The Abel–Jacobi map of an elliptic curve is a group isomorphism](abel-jacobi-map-of-an-elliptic-curve.md)
