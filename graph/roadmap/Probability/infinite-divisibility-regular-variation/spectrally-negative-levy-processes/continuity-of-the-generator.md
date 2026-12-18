@@ -9,6 +9,7 @@ Let $X$ be a [spectrally negative Lévy process](spectrally-negative-levy-proces
 
 - [Spectrally negative Lévy process and its Laplace exponent](spectrally-negative-levy-process.md): the triple, with $\int \min(1, z^2)\, \nu(dz) < \infty$.
 - [Generator of a spectrally negative Lévy process](generator-of-a-spectrally-negative-levy-process.md): $\Gamma$, with the compensator indicator $\mathbf 1_{\{|z| \le 1\}}$.
+- [Scale functions of a spectrally negative Lévy process](scale-function.md): $W^{(q)}$.
 - [Value of a barrier dividend strategy](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/value-of-a-barrier-dividend-strategy.md): $v_a$.
 - [Sufficiently smooth functions for a spectrally negative Lévy process](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md): the hypothesis at $x$, that $f$ is continuously differentiable (bounded variation) or twice continuously differentiable (unbounded variation) on a neighbourhood of $x$.
 

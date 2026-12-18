@@ -12,3 +12,7 @@ Finitely axiomatized propositional calculi with modus ponens and substitution, a
 - [Monadicity of finite non-deterministic logical matrices is undecidable](monadicity-of-non-deterministic-logical-matrices.md)
 - [Weak soundness for a finite-valued logic is undecidable](weak-soundness-for-a-finite-valued-logic-is.md)
 - [Some superintuitionistic propositional calculus with three-variable axioms is undecidable](three-variable-superintuitionistic-calculus.md)
+- [Moraschini’s commutative-ring Hilbert calculus](commutative-ring-hilbert-rules.md)
+- [The Hilbert calculus attached to a Diophantine equation](diophantine-hilbert-calculus.md)
+- [The Diophantine Hilbert calculus is consistent](diophantine-calculus-consistency.md)
+- [The Hilbert calculus attached to a one-variable identity](one-variable-identity-hilbert-calculus.md)
