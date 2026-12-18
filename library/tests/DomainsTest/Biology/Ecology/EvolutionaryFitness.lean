@@ -279,8 +279,8 @@ private lemma testRatio : ∀ ε : ℝ≥0, 0 < ε → ∀ᶠ (t : ℝ) in atTop
     simpa using hENC
 
 private theorem test_betterStrategy : BetterStrategy testPresence 0 2 :=
-  betterStrategy_of_uniform_densityRatio testPresence Measure.count testDensity testFinite
-    testSmooth testBounded (fun t _ => testMeas t) (fun _ _ => rfl) 0 2 testSupportZero
+  betterStrategy_of_uniform_densityRatio testPresence Measure.count testDensity
+    (fun t _ => testMeas t) (fun _ _ => rfl) 0 2 testSupportZero
     testSupportTwo testLocal {0, 1} {2} testMemA testMemB testMeasA testMeasB testRatio
 
 example : ∀ t : ℝ, 0 ≤ t → (0 : Fin 3) ∈ (testPresence t).support ∧

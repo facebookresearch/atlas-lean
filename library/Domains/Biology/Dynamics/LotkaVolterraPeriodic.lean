@@ -28,7 +28,9 @@ parameters and positive initial populations. The coexistence equilibrium is `(γ
 
 ## Main results
 
-* `pos_of_pos`: populations remain positive at every nonnegative time.
+* `pos_of_pos`: populations remain positive at every nonnegative time (for arbitrary real
+  parameters `α, β, γ, δ`; the global existence and periodicity results below assume positive
+  parameters).
 * `exists_global_solution`: a positive solution with prescribed positive initial populations
   exists on all of `ℝ`.
 * `eq_of_initial`: two solutions with the same positive initial populations agree at every
@@ -99,11 +101,10 @@ private theorem scalar_pos {f c : ℝ → ℝ}
   obtain ⟨r, hr, hfr⟩ := intermediate_value_Icc' ht hfc ⟨le_of_not_gt hpos, hf0.le⟩
   exact hn r hr hfr
 
-/-- **Positivity.** Let `α, β, γ, δ > 0`, and let `x, y : ℝ → ℝ` have two-sided derivatives at every
+/-- **Positivity.** Let `α, β, γ, δ : ℝ`, and let `x, y : ℝ → ℝ` have two-sided derivatives at every
 `t ≥ 0` with `x' = α x - β x y` and `y' = δ x y - γ y` there. If `x 0 > 0` and `y 0 > 0`, then
 `x t > 0` and `y t > 0` for every `t ≥ 0`. -/
-public theorem pos_of_pos {α β γ δ : ℝ} (_hα : 0 < α) (_hβ : 0 < β)
-    (_hγ : 0 < γ) (_hδ : 0 < δ) {x y : ℝ → ℝ}
+public theorem pos_of_pos {α β γ δ : ℝ} {x y : ℝ → ℝ}
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (α * x t - β * x t * y t) t)
     (hy : ∀ t, 0 ≤ t → HasDerivAt y (δ * x t * y t - γ * y t) t)
     (hx0 : 0 < x 0) (hy0 : 0 < y 0) :
@@ -386,7 +387,7 @@ private theorem non_equilibrium_along {α β γ δ : ℝ}
     (hx0 : 0 < x 0) (hy0 : 0 < y 0)
     (hne : (x 0, y 0) ≠ (γ / δ, α / β)) :
     ∀ t, 0 ≤ t → (x t, y t) ≠ (γ / δ, α / β) := by
-  have hp := pos_of_pos hα hβ hγ hδ hx hy hx0 hy0
+  have hp := pos_of_pos hx hy hx0 hy0
   have hmin := firstIntegral_strict_min hα hβ hγ hδ hx0 hy0 hne
   intro t ht heq
   have hE := firstIntegral_eq hx hy (fun s hs => (hp s hs).1)
@@ -403,7 +404,7 @@ private theorem periodic_of_return {α β γ δ : ℝ}
     (hx0 : 0 < x 0) (hy0 : 0 < y 0) {T : ℝ} (hT : 0 ≤ T)
     (hr : (x T, y T) = (x 0, y 0)) :
     ∀ t, 0 ≤ t → x (t + T) = x t ∧ y (t + T) = y t := by
-  have hp := pos_of_pos hα hβ hγ hδ hx hy hx0 hy0
+  have hp := pos_of_pos hx hy hx0 hy0
   apply eq_of_initial hα hβ hγ hδ
     (x := fun t => x (t + T)) (y := fun t => y (t + T)) (u := x) (v := y)
   · intro t ht
@@ -685,7 +686,7 @@ public theorem exists_minimal_period {α β γ δ : ℝ}
     ∃ T : ℝ, 0 < T ∧
       (∀ t, 0 ≤ t → x (t + T) = x t ∧ y (t + T) = y t) ∧
       (∀ s, 0 < s → s < T → (x s, y s) ≠ (x 0, y 0)) := by
-  have hp := pos_of_pos hα hβ hγ hδ hx hy hx0 hy0
+  have hp := pos_of_pos hx hy hx0 hy0
   have hE (t : ℝ) (ht : 0 ≤ t) := firstIntegral_eq hx hy
     (fun s hs => (hp s hs).1) (fun s hs => (hp s hs).2) ht
   have hne_all := non_equilibrium_along hα hβ hγ hδ hx hy hx0 hy0 hne
