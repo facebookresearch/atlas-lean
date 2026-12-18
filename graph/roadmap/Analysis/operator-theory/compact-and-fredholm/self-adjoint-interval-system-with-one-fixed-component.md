@@ -10,6 +10,8 @@ There is no endpoint condition on $v$. Then $T$ is self-adjoint, its spectrum is
 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of the operator and adjoint domains, not just symmetry on test vectors.
 - [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): rescale the one-dimensional Sobolev representatives to this interval and apply the characterization to real and imaginary parts: the second component has zero endpoint traces and the first need not.
+- [Sobolev space $H^1(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md): with $U=(0,\pi)$, a vector in $H^1((0,\pi);\mathbb C^2)$ has the real and imaginary parts of both components in $H^1(0,\pi)$.
+- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the spectrum and the eigenvalues of the unbounded operator $T$.
 
 ## Proof depends on
 
