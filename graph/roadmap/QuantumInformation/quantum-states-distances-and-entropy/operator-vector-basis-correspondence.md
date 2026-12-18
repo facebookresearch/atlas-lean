@@ -1,6 +1,6 @@
 # Operator-vector basis correspondence
 
-Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by $\Sigma$ and $\Gamma$. Let $E_{a,b}$ denote the standard matrix units in the space $\mathrm{L}(Y,X)$ of [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$, and let $e_a$ and $e_b$ denote the standard basis vectors of $X$ and $Y$. The [operator-vector correspondence](operator-vector-correspondence.md) $\operatorname{vec}:\mathrm{L}(Y,X)\to X\otimes Y$ is a linear isomorphism taking the standard basis $(E_{a,b})_{(a,b)\in\Sigma\times\Gamma}$ to the standard basis $(e_a\otimes e_b)_{(a,b)\in\Sigma\times\Gamma}$.
+Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by $\Sigma$ and $\Gamma$. Let $E_{a,b}$ denote the standard matrix units in the space $\mathrm{L}(Y,X)$ of [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$, and let $e_a$ and $e_b$ denote the standard basis vectors of $X$ and $Y$. The [operator-vector correspondence](operator-vector-correspondence.md) $\operatorname{vec}:\mathrm{L}(Y,X)\to X\otimes Y$ is a linear isomorphism: it sends each matrix unit $E_{a,b}$, for $(a,b)\in\Sigma\times\Gamma$, to the product vector $e_a\otimes e_b$, and these product vectors form the standard basis of $X\otimes Y$.
 
 ## Depends on
 
@@ -9,7 +9,7 @@ Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spa
 
 ## Proof depends on
 
-- [Operator-vector correspondence](operator-vector-correspondence.md)
+None.
 
 ## Sources
 
