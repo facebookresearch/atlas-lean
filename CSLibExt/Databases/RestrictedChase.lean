@@ -26,7 +26,12 @@ their existential and universal termination, for knowledge bases and for rule se
   restricted chase sequences.
 * `ExistentiallyTerminates`, `UniversallyTerminates`, `RuleSetExistentiallyTerminates`,
   `RuleSetUniversallyTerminates`: termination of knowledge bases and of rule sets.
-* `ctKB`, `ctRuleSet`: the classes of universally terminating knowledge bases and rule sets.
+* `ctKBForall`, `ctRuleSetForall`: the classes of universally terminating knowledge bases and
+  rule sets.
+* `result`, `IsModel`, `IsUniversalModel`: the result of a sequence, models and universal models
+  of a knowledge base.
+* `brakeGrowRule`, `brakeRule`, `brakeDB`, `brakeRules`: a knowledge base with an emergency
+  brake.
 
 ## Main results
 
@@ -34,6 +39,11 @@ their existential and universal termination, for knowledge bases and for rule se
   trigger is obsolete.
 * `IsChaseDerivation.isFair_iff_of_terminatedAt`: a finite derivation is fair exactly when every
   trigger loaded for its last fact set is obsolete for it.
+* `IsChaseSequence.isUniversalModel_result`: the result of a restricted chase sequence is a
+  universal model of its knowledge base.
+* `brake_mem_ctKBForall_and_exists_unfair_derivation`: the brake knowledge base universally
+  terminates, yet it has an infinite derivation that starves a trigger, is not fair, and whose
+  result is not a model.
 
 ## Implementation notes
 
@@ -52,7 +62,7 @@ terminates when it is finite (`Stream'.Seq.Terminates`).
 ## References
 
 * [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want
-  More than Fairness* (Section 2, Definition 3)][carral2025restrictedv1]
+  More than Fairness* (Section 1, Example 2; Section 2, Definition 3)][carral2025restrictedv1]
 -/
 
 @[expose] public section
@@ -224,7 +234,7 @@ finite.
 
 Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
 Want More than Fairness* (Section 2)][carral2025restrictedv1]. -/
-def ctKB : Set (Finset TGD × ChaseDB) :=
+def ctKBForall : Set (Finset TGD × ChaseDB) :=
   {K | IsKB K.1 K.2 ∧ UniversallyTerminates K.1 K.2}
 
 /-- **The class of universally terminating rule sets.** The class
@@ -235,7 +245,7 @@ constant), every restricted chase sequence for $\langle R, D \rangle$ is finite.
 
 Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
 Want More than Fairness* (Section 2)][carral2025restrictedv1]. -/
-def ctRuleSet : Set (Finset TGD) :=
+def ctRuleSetForall : Set (Finset TGD) :=
   {R | (∀ T ∈ R, IsRule T) ∧ RuleSetUniversallyTerminates R}
 
 /-!
@@ -294,8 +304,8 @@ theorem IsChaseDerivation.get?_succ_eq_none {R : Set TGD} {D : ChaseDB}
 set $D$ and a restricted chase derivation for $\langle R, D \rangle$ that ends at $F_n$ (it is
 defined at the index $n$ and not at $n + 1$), the derivation is fair exactly when every trigger
 $\langle \rho, \sigma \rangle$ with $\rho \in R$ that is loaded for $F_n$ is obsolete for $F_n$.
-So a finite restricted chase sequence ends at a fact set for which no trigger is loaded and not
-obsolete.
+In particular, no trigger with a rule of $R$ is loaded and not obsolete for the last fact set of
+a finite restricted chase sequence.
 
 Source: derived here. -/
 theorem IsChaseDerivation.isFair_iff_of_terminatedAt {R : Set TGD} {D : ChaseDB}
@@ -559,5 +569,443 @@ theorem IsChaseSequence.isUniversalModel_result {R : Set TGD} {D : ChaseDB}
       · exact hstable k F hk t hocc _ hle ⟨Fi, hi⟩
     rw [hagree]
     exact (G k).2.2 F hk r row hrowF
+
+/-!
+## Fairness matters for termination
+
+A knowledge base built with an emergency brake: every restricted chase sequence is finite, but
+an infinite derivation that never applies the brake is not fair.
+-/
+
+/-- **Growth rule of the brake example.** The existential rule
+$\mathrm{Real}(y) \wedge \mathrm{Brake}(z) \to \exists v.\ E(y, v) \wedge E(v, z) \wedge
+\mathrm{Real}(v)$, where $\mathrm{Real}$, $E$ and $\mathrm{Brake}$ are the relation names $0$, $1$
+and $2$, and $y$, $z$ and $v$ are the variables $0$, $1$ and $2$.
+
+Source: derived here. -/
+def brakeGrowRule : TGD :=
+  ⟨[(0, [.var 0]), (2, [.var 1])], [(1, [.var 0, .var 2]), (1, [.var 2, .var 1]), (0, [.var 2])]⟩
+
+/-- **Brake rule of the brake example.** The existential rule
+$\mathrm{Brake}(x) \to \mathrm{Real}(x)$, where $\mathrm{Real}$ and $\mathrm{Brake}$ are the
+relation names $0$ and $2$, and $x$ is the variable $0$.
+
+Source: derived here. -/
+def brakeRule : TGD :=
+  ⟨[(2, [.var 0])], [(0, [.var 0])]⟩
+
+/-- **Database of the brake example.** The database
+$\{\mathrm{Real}(c), E(b, b), \mathrm{Brake}(b)\}$, where $c$ and $b$ are the constants $0$ and
+$1$, and $\mathrm{Real}$, $E$ and $\mathrm{Brake}$ are the relation names $0$, $1$ and $2$; every
+other relation name carries no row.
+
+Source: derived here. -/
+def brakeDB : ChaseDB := fun r =>
+  if r = 0 then {[.const 0]} else if r = 1 then {[.const 1, .const 1]}
+  else if r = 2 then {[.const 1]} else ∅
+
+/-- **Rule set of the brake example.** The two existential rules
+$\mathrm{Real}(y) \wedge \mathrm{Brake}(z) \to \exists v.\ E(y, v) \wedge E(v, z) \wedge
+\mathrm{Real}(v)$ and $\mathrm{Brake}(x) \to \mathrm{Real}(x)$, where $\mathrm{Real}$, $E$ and
+$\mathrm{Brake}$ are the relation names $0$, $1$ and $2$.
+
+Source: derived here. -/
+noncomputable def brakeRules : Finset TGD := by
+  classical exact {brakeGrowRule, brakeRule}
+
+-- Membership in a fact set extended by a list of facts.
+theorem mem_addFacts {F : ChaseDB} {facts : List (ℕ × List Term)} {r : ℕ} {row : List Term} :
+    row ∈ addFacts F facts r ↔ row ∈ F r ∨ (r, row) ∈ facts := by
+  simp only [addFacts, Finset.mem_union, List.mem_toFinset, List.mem_map, List.mem_filter,
+    decide_eq_true_eq]
+  constructor
+  · rintro (h | ⟨f, ⟨hf, rfl⟩, rfl⟩)
+    · exact Or.inl h
+    · exact Or.inr hf
+  · rintro (h | h)
+    · exact Or.inl h
+    · exact Or.inr ⟨(r, row), ⟨h, rfl⟩, rfl⟩
+
+private theorem mem_brakeRules {T : TGD} : T ∈ (brakeRules : Set TGD) ↔
+    T = brakeGrowRule ∨ T = brakeRule := by
+  classical
+  simp [brakeRules]
+
+private theorem brakeDB_finite : FiniteDB brakeDB := by
+  refine (Set.finite_le_nat 2).subset fun r hr => ?_
+  by_contra h
+  have h2 : 2 < r := by simpa using h
+  exact hr (by simp [brakeDB, show r ≠ 0 by omega, show r ≠ 1 by omega, show r ≠ 2 by omega])
+
+-- The invariant of the brake example along every derivation: the only brake fact is `Brake(b)`,
+-- `E(b, b)` holds, and every real term other than `c` has an edge to `b`.
+private def BrakeInv (F : ChaseDB) : Prop :=
+  F 2 = {[.const 1]} ∧ [.const 1, .const 1] ∈ F 1 ∧
+    ∀ y, [y] ∈ F 0 → y = .const 0 ∨ [y, .const 1] ∈ F 1
+
+private theorem brakeInv_brakeDB : BrakeInv brakeDB := by
+  refine ⟨by simp [brakeDB], by simp [brakeDB], fun y hy => Or.inl ?_⟩
+  simpa [brakeDB] using hy
+
+-- The growth trigger is obsolete once its frontier term has an edge to a real term with an edge
+-- to `b`, and `E(b, b)` holds.
+private theorem brakeGrow_obsolete {F : ChaseDB} {σ : Match} (h1 : σ 1 = .const 1) (w : Term)
+    (hw₁ : [σ 0, w] ∈ F 1) (hw₂ : [w, .const 1] ∈ F 1) (hw₃ : [w] ∈ F 0) :
+    Obsolete brakeGrowRule σ F := by
+  refine ⟨fun v => if v = 2 then w else σ v, fun v hv => ?_, fun b hb => ?_⟩
+  · have hv2 : v ≠ 2 := by
+      simp only [TGD.univVars, atomVars, brakeGrowRule] at hv
+      simp [Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] at hv
+      omega
+    simp [hv2]
+  · simp only [brakeGrowRule, List.mem_cons, List.not_mem_nil, or_false] at hb
+    rcases hb with rfl | rfl | rfl <;> simpa [Term.subst, h1] using ‹_›
+
+private theorem brakeGrow_loaded {F : ChaseDB} {σ : Match} (hF : BrakeInv F)
+    (hload : Loaded brakeGrowRule σ F) : [σ 0] ∈ F 0 ∧ σ 1 = .const 1 := by
+  have h0 := hload (0, [.var 0]) (by simp [brakeGrowRule])
+  have h2 := hload (2, [.var 1]) (by simp [brakeGrowRule])
+  rw [hF.1] at h2
+  simp only [List.map_cons, List.map_nil, Term.subst, Finset.mem_singleton,
+    List.cons.injEq, and_true] at h0 h2
+  exact ⟨h0, h2⟩
+
+private theorem brake_loaded {F : ChaseDB} {σ : Match} (hF : BrakeInv F)
+    (hload : Loaded brakeRule σ F) : σ 0 = .const 1 := by
+  have h2 := hload (2, [.var 0]) (by simp [brakeRule])
+  rw [hF.1] at h2
+  simpa [Term.subst] using h2
+
+private theorem brake_obsolete_of_real {F : ChaseDB} {σ : Match} (h0 : σ 0 = .const 1)
+    (hb : [.const 1] ∈ F 0) : Obsolete brakeRule σ F :=
+  ⟨σ, fun _ _ => rfl, fun b hb' => by
+    simp only [brakeRule, List.mem_cons, List.not_mem_nil, or_false] at hb'
+    subst hb'
+    simpa [Term.subst, h0] using hb⟩
+
+private theorem brakeInv_step {T : TGD} {σ : Match} {F F' : ChaseDB}
+    (hstep : (chase (brakeRules : Set TGD) ∅).1.tgdStep T σ F F') (hF : BrakeInv F) :
+    BrakeInv F' := by
+  rw [(chase _ ∅).2.2.2.1] at hstep
+  obtain ⟨hT, -, -, htrig, -, τ, hagree, -, -, rfl⟩ := hstep
+  rw [(chase _ ∅).2.1] at htrig
+  obtain ⟨-, hload⟩ := htrig
+  rcases mem_brakeRules.1 hT with rfl | rfl
+  · obtain ⟨-, h1⟩ := brakeGrow_loaded hF hload
+    have hτ1 : τ 1 = .const 1 := by
+      rw [← hagree 1 (by simp [TGD.univVars, atomVars, brakeGrowRule,
+        Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars]), h1]
+    refine ⟨?_, ?_, fun y hy => ?_⟩
+    · ext row
+      simp [mem_addFacts, brakeGrowRule, hF.1]
+    · exact mem_addFacts.2 (Or.inl hF.2.1)
+    · rcases mem_addFacts.1 hy with hy | hy
+      · rcases hF.2.2 y hy with h | h
+        · exact Or.inl h
+        · exact Or.inr (mem_addFacts.2 (Or.inl h))
+      · have hy' : y = τ 2 := by simpa [brakeGrowRule, Term.subst] using hy
+        subst hy'
+        exact Or.inr (mem_addFacts.2 (Or.inr (by simp [brakeGrowRule, Term.subst, hτ1])))
+  · have h0 := brake_loaded hF hload
+    have hτ0 : τ 0 = .const 1 := by
+      rw [← hagree 0 (by simp [TGD.univVars, atomVars, brakeRule,
+        Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars]), h0]
+    refine ⟨?_, ?_, fun y hy => ?_⟩
+    · ext row
+      simp [mem_addFacts, brakeRule, hF.1]
+    · exact mem_addFacts.2 (Or.inl hF.2.1)
+    · rcases mem_addFacts.1 hy with hy | hy
+      · rcases hF.2.2 y hy with h | h
+        · exact Or.inl h
+        · exact Or.inr (mem_addFacts.2 (Or.inl h))
+      · have hy' : y = τ 0 := by simpa [brakeRule, Term.subst] using hy
+        subst hy'
+        exact Or.inr (mem_addFacts.2 (Or.inl (by rw [hτ0]; exact hF.2.1)))
+
+private theorem brakeInv_of_derivation {s : Stream'.Seq ChaseDB}
+    (h : IsChaseDerivation (brakeRules : Set TGD) brakeDB s) :
+    ∀ k F, s.get? k = some F → BrakeInv F := by
+  intro k
+  induction k with
+  | zero =>
+    intro F hF
+    rw [h.1] at hF
+    cases hF
+    exact brakeInv_brakeDB
+  | succ k ih =>
+    intro F' hF'
+    obtain ⟨F, hF⟩ := s.ge_stable (Nat.le_succ k) hF'
+    obtain ⟨T, σ, hstep⟩ := h.2 k F F' hF hF'
+    exact brakeInv_step hstep (ih F hF)
+
+-- Once `Real(b)` holds and `c` has a witness, every loaded trigger is obsolete.
+private theorem brake_all_obsolete {F : ChaseDB} (hF : BrakeInv F) (hb : [.const 1] ∈ F 0)
+    (hw : ∃ w, [.const 0, w] ∈ F 1 ∧ [w, .const 1] ∈ F 1 ∧ [w] ∈ F 0) :
+    ∀ T ∈ (brakeRules : Set TGD), ∀ σ, Loaded T σ F → Obsolete T σ F := by
+  intro T hT σ hload
+  rcases mem_brakeRules.1 hT with rfl | rfl
+  · obtain ⟨h0, h1⟩ := brakeGrow_loaded hF hload
+    rcases hF.2.2 (σ 0) h0 with hc | he
+    · obtain ⟨w, hw₁, hw₂, hw₃⟩ := hw
+      exact brakeGrow_obsolete h1 w (by rwa [hc]) hw₂ hw₃
+    · exact brakeGrow_obsolete h1 (.const 1) he hF.2.1 hb
+  · exact brake_obsolete_of_real (brake_loaded hF hload) hb
+
+-- After `Real(b)`, a step of the brake example gives `c` a witness.
+private theorem brake_step_witness {T : TGD} {σ : Match} {F F' : ChaseDB}
+    (hstep : (chase (brakeRules : Set TGD) ∅).1.tgdStep T σ F F') (hF : BrakeInv F)
+    (hb : [.const 1] ∈ F 0) :
+    ∃ w, [.const 0, w] ∈ F' 1 ∧ [w, .const 1] ∈ F' 1 ∧ [w] ∈ F' 0 := by
+  rw [(chase _ ∅).2.2.2.1] at hstep
+  obtain ⟨hT, -, -, -, hact, τ, hagree, -, -, rfl⟩ := hstep
+  obtain ⟨-, hload, hobs⟩ := tgdActive_iff.1 hact
+  rcases mem_brakeRules.1 hT with rfl | rfl
+  · obtain ⟨h0, h1⟩ := brakeGrow_loaded hF hload
+    rcases hF.2.2 (σ 0) h0 with hc | he
+    · have hu : ∀ v ∈ [0, 1], σ v = τ v := fun v hv => hagree v (by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+        rcases hv with rfl | rfl <;>
+          simp [TGD.univVars, atomVars, brakeGrowRule,
+            Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars])
+      have hτ0 : τ 0 = .const 0 := by rw [← hu 0 (by simp), hc]
+      have hτ1 : τ 1 = .const 1 := by rw [← hu 1 (by simp), h1]
+      refine ⟨τ 2, ?_, ?_, ?_⟩ <;>
+        simp [mem_addFacts, brakeGrowRule, Term.subst, hτ0, hτ1]
+    · exact absurd (brakeGrow_obsolete h1 (.const 1) he hF.2.1 hb) hobs
+  · exact absurd (brake_obsolete_of_real (brake_loaded hF hload) hb) hobs
+
+-- Every restricted chase sequence of the brake example is finite.
+private theorem brake_universallyTerminates :
+    UniversallyTerminates (brakeRules : Set TGD) brakeDB := by
+  intro s ⟨h, hfair⟩
+  have hinv := brakeInv_of_derivation h
+  have hload : Loaded brakeRule (fun _ => .const 1) brakeDB := fun a ha => by
+    simp only [brakeRule, List.mem_cons, List.not_mem_nil, or_false] at ha
+    subst ha
+    simp [brakeDB, Term.subst]
+  obtain ⟨j, -, Fj, hj, τ, hagree, hhead⟩ :=
+    hfair brakeRule (mem_brakeRules.2 (Or.inr rfl)) _ 0 brakeDB h.1 hload
+  have hb : [.const 1] ∈ Fj 0 := by
+    have h0 := hhead (0, [.var 0]) (by simp [brakeRule])
+    have hτ0 : τ 0 = .const 1 := (hagree 0 (by
+      simp [TGD.univVars, atomVars, brakeRule,
+        Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars])).symm
+    simpa [Term.subst, hτ0] using h0
+  cases hj1 : s.get? (j + 1) with
+  | none => exact ⟨j + 1, hj1⟩
+  | some F' =>
+    obtain ⟨T, σ, hstep⟩ := h.2 j Fj F' hj hj1
+    exact ⟨j + 2, h.get?_succ_eq_none hj1 (brake_all_obsolete (hinv _ _ hj1)
+      (h.subset (Nat.le_succ j) hj hj1 0 hb) (brake_step_witness hstep (hinv j Fj hj) hb))⟩
+
+-- The last term of the chain built by the unfair derivation: `c`, then the nulls `0, 1, …`.
+private def brakeEnd : ℕ → Term
+  | 0 => .const 0
+  | k + 1 => .var k
+
+-- The fact sets of the unfair derivation, which applies only the growth rule.
+private def brakeChain : ℕ → ChaseDB
+  | 0 => brakeDB
+  | k + 1 => addFacts (brakeChain k)
+      [(1, [brakeEnd k, .var k]), (1, [.var k, .const 1]), (0, [.var k])]
+
+private theorem brakeChain_succ_eq (k : ℕ) (r : ℕ) (row : List Term) :
+    row ∈ brakeChain (k + 1) r ↔ row ∈ brakeChain k r ∨
+      (r, row) ∈ [(1, [brakeEnd k, .var k]), (1, [.var k, .const 1]), (0, [.var k])] :=
+  mem_addFacts
+
+private theorem brakeChain_empty (k : ℕ) {r : ℕ} (hr : 3 ≤ r) : brakeChain k r = ∅ := by
+  induction k with
+  | zero =>
+    simp [brakeChain, brakeDB, show r ≠ 0 by omega, show r ≠ 1 by omega, show r ≠ 2 by omega]
+  | succ k ih =>
+    ext row
+    rw [brakeChain_succ_eq, ih]
+    simp only [Finset.notMem_empty, false_or, List.mem_cons, List.not_mem_nil, Prod.mk.injEq,
+      or_false, iff_false]
+    omega
+
+private theorem brakeChain_finite (k : ℕ) : FiniteDB (brakeChain k) := by
+  refine (Set.finite_le_nat 2).subset fun r hr => ?_
+  by_contra h
+  have h2 : 2 < r := by simpa using h
+  exact hr (brakeChain_empty k (by omega))
+
+private theorem brakeChain_brake (k : ℕ) : [.const 1] ∈ brakeChain k 2 := by
+  induction k with
+  | zero => simp [brakeChain, brakeDB]
+  | succ k ih => exact (brakeChain_succ_eq k 2 _).2 (Or.inl ih)
+
+private theorem brakeChain_not_real_b (k : ℕ) : [.const 1] ∉ brakeChain k 0 := by
+  induction k with
+  | zero => simp [brakeChain, brakeDB]
+  | succ k ih =>
+    rw [brakeChain_succ_eq]
+    simp [ih]
+
+private theorem brakeChain_real_end (k : ℕ) : [brakeEnd k] ∈ brakeChain k 0 := by
+  cases k with
+  | zero => simp [brakeChain, brakeDB, brakeEnd]
+  | succ k => exact (brakeChain_succ_eq k 0 _).2 (Or.inr (by simp [brakeEnd]))
+
+private theorem brakeChain_fresh (k : ℕ) {m : ℕ} (hm : occurs (.var m) (brakeChain k)) :
+    m < k := by
+  induction k with
+  | zero =>
+    obtain ⟨r, row, hrow, hm⟩ := hm
+    simp only [brakeChain, brakeDB] at hrow
+    split_ifs at hrow <;> simp_all
+  | succ k ih =>
+    obtain ⟨r, row, hrow, hm⟩ := hm
+    rcases (brakeChain_succ_eq k r row).1 hrow with hrow | hrow
+    · exact Nat.lt_succ_of_lt (ih ⟨r, row, hrow, hm⟩)
+    · simp only [List.mem_cons, List.not_mem_nil, Prod.mk.injEq, or_false] at hrow
+      rcases hrow with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩
+      · simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+        rcases hm with hm | hm
+        · cases k with
+          | zero => simp [brakeEnd] at hm
+          | succ k =>
+            simp only [brakeEnd, Term.var.injEq] at hm
+            omega
+        · simp only [Term.var.injEq] at hm
+          omega
+      · simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+        rcases hm with hm | hm
+        · simp only [Term.var.injEq] at hm
+          omega
+        · simp at hm
+      · simp only [List.mem_cons, List.not_mem_nil, or_false, Term.var.injEq] at hm
+        omega
+
+private theorem brakeChain_edge (k : ℕ) {w : Term} (hw : [brakeEnd k, w] ∈ brakeChain k 1) :
+    w = .const 1 := by
+  cases k with
+  | zero => simp [brakeChain, brakeDB, brakeEnd] at hw
+  | succ k =>
+    rcases (brakeChain_succ_eq k 1 _).1 hw with hw | hw
+    · exact absurd (brakeChain_fresh k ⟨1, _, hw, by simp [brakeEnd]⟩) (lt_irrefl k)
+    · simp only [List.mem_cons, List.not_mem_nil, Prod.mk.injEq, or_false,
+        List.cons.injEq, and_true] at hw
+      rcases hw with ⟨-, h, -⟩ | ⟨-, -, rfl⟩ | ⟨h, -⟩
+      · cases k <;> simp [brakeEnd] at h
+      · rfl
+      · omega
+
+private theorem brakeChain_step (k : ℕ) :
+    (chase (brakeRules : Set TGD) ∅).1.tgdStep brakeGrowRule
+      (fun v => if v = 0 then brakeEnd k else .const 1) (brakeChain k) (brakeChain (k + 1)) := by
+  have hR : brakeGrowRule ∈ (brakeRules : Set TGD) := mem_brakeRules.2 (Or.inl rfl)
+  have hu : TGD.univVars brakeGrowRule = [0, 1] := rfl
+  have hex : ∀ y ∈ TGD.exVars brakeGrowRule, y = 2 := by
+    intro y hy
+    rw [show TGD.exVars brakeGrowRule = [2, 2, 2] from rfl] at hy
+    simpa using hy
+  have hload : Loaded brakeGrowRule (fun v => if v = 0 then brakeEnd k else .const 1)
+      (brakeChain k) := by
+    intro a ha
+    simp only [brakeGrowRule, List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl
+    · simpa [Term.subst] using brakeChain_real_end k
+    · simpa [Term.subst] using brakeChain_brake k
+  have htrig : (chase (brakeRules : Set TGD) ∅).1.tgdTrigger brakeGrowRule
+      (fun v => if v = 0 then brakeEnd k else .const 1) (brakeChain k) := by
+    rw [(chase _ ∅).2.1]
+    exact ⟨hR, hload⟩
+  rw [(chase _ ∅).2.2.2.1]
+  refine ⟨hR, brakeChain_finite k, brakeChain_finite (k + 1), htrig, ?_,
+    fun v => if v = 2 then .var k else if v = 0 then brakeEnd k else .const 1,
+    fun v hv => ?_, fun y hy => ?_, fun y₁ hy₁ y₂ hy₂ hne => ?_, ?_⟩
+  · rw [tgdActive_iff]
+    refine ⟨hR, hload, ?_⟩
+    rintro ⟨τ, hagree, hhead⟩
+    rw [hu] at hagree
+    have hτ0 : τ 0 = brakeEnd k := by rw [← hagree 0 (by simp)]; simp
+    have h₁ := hhead (1, [.var 0, .var 2]) (by simp [brakeGrowRule])
+    have h₃ := hhead (0, [.var 2]) (by simp [brakeGrowRule])
+    simp only [List.map_cons, List.map_nil, Term.subst, hτ0] at h₁ h₃
+    rw [brakeChain_edge k h₁] at h₃
+    exact brakeChain_not_real_b k h₃
+  · rw [hu] at hv
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl <;> simp
+  · obtain rfl := hex y hy
+    exact ⟨k, by simp, fun h => lt_irrefl k (brakeChain_fresh k h)⟩
+  · exact absurd ((hex y₁ hy₁).trans (hex y₂ hy₂).symm) hne
+  · rfl
+
+/-- **Fairness matters for universal termination.** Let $c$ and $b$ be the constants $0$ and
+$1$, and $\mathrm{Real}$, $E$ and $\mathrm{Brake}$ the relation names $0$, $1$ and $2$. Let $R$
+consist of the two existential rules
+$\mathrm{Real}(y) \wedge \mathrm{Brake}(z) \to \exists v.\ E(y, v) \wedge E(v, z) \wedge
+\mathrm{Real}(v)$ and $\mathrm{Brake}(x) \to \mathrm{Real}(x)$, and let $D$ be the database
+$\{\mathrm{Real}(c), E(b, b), \mathrm{Brake}(b)\}$. Then $\langle R, D \rangle$ is a knowledge
+base all of whose restricted chase sequences are finite: it belongs to
+$\mathsf{CT}^{\mathrm{rest}}_{\mathrm{KB}\,\forall}$. Yet some infinite restricted chase
+derivation for $\langle R, D \rangle$ starves a trigger: the trigger of the rule
+$\mathrm{Brake}(x) \to \mathrm{Real}(x)$ with the match sending every variable to $b$ is loaded
+and not obsolete for every fact set of the derivation. That derivation is not fair, and its
+result is not a model of $\langle R, D \rangle$.
+
+Source: derived here; the knowledge base is a smaller instance of the emergency brake of
+[D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You Want More
+than Fairness* (Section 1, Example 2)][carral2025restrictedv1]. -/
+theorem brake_mem_ctKBForall_and_exists_unfair_derivation :
+    (brakeRules, brakeDB) ∈ ctKBForall ∧
+      ∃ s, IsChaseDerivation (brakeRules : Set TGD) brakeDB s ∧ ¬ s.Terminates ∧
+        (∀ i F, s.get? i = some F →
+          Loaded brakeRule (fun _ => .const 1) F ∧ ¬ Obsolete brakeRule (fun _ => .const 1) F) ∧
+        ¬ IsFair (brakeRules : Set TGD) s ∧
+          ¬ IsModel (brakeRules : Set TGD) brakeDB (result s) := by
+  have hkb : IsKB brakeRules brakeDB := by
+    refine ⟨fun T hT => ?_, brakeDB_finite, fun r row hrow t ht => ?_⟩
+    · rcases mem_brakeRules.1 hT with rfl | rfl <;> simp [IsRule, brakeGrowRule, brakeRule]
+    · simp only [brakeDB] at hrow
+      split_ifs at hrow <;> simp_all
+  let s : Stream'.Seq ChaseDB := Stream'.Seq.ofStream brakeChain
+  have hget : ∀ i, s.get? i = some (brakeChain i) := fun _ => rfl
+  have hstarve : ∀ i F, s.get? i = some F →
+      Loaded brakeRule (fun _ => .const 1) F ∧ ¬ Obsolete brakeRule (fun _ => .const 1) F := by
+    intro i F hi
+    rw [hget] at hi
+    cases hi
+    refine ⟨fun a ha => ?_, ?_⟩
+    · simp only [brakeRule, List.mem_cons, List.not_mem_nil, or_false] at ha
+      subst ha
+      simpa [Term.subst] using brakeChain_brake i
+    · rintro ⟨τ, hagree, hhead⟩
+      have h0 := hhead (0, [.var 0]) (by simp [brakeRule])
+      have hτ0 : τ 0 = .const 1 := (hagree 0 (by
+        simp [TGD.univVars, atomVars, brakeRule,
+          Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars])).symm
+      simp only [List.map_cons, List.map_nil, Term.subst, hτ0] at h0
+      exact brakeChain_not_real_b i h0
+  refine ⟨⟨hkb, brake_universallyTerminates⟩, s, ⟨rfl, fun i F F' hi hi' => ?_⟩, ?_, hstarve,
+    ?_, ?_⟩
+  · rw [hget] at hi hi'
+    cases hi
+    cases hi'
+    exact ⟨_, _, brakeChain_step i⟩
+  · rintro ⟨n, hn⟩
+    rw [Stream'.Seq.TerminatedAt, hget] at hn
+    cases hn
+  · intro hfair
+    obtain ⟨j, -, F, hj, hobs⟩ := hfair brakeRule (mem_brakeRules.2 (Or.inr rfl)) _ 0 _ rfl
+      (hstarve 0 _ rfl).1
+    exact (hstarve j F hj).2 hobs
+  · intro hM
+    obtain ⟨τ, hagree, hhead⟩ := hM.2 brakeRule (mem_brakeRules.2 (Or.inr rfl))
+      (fun _ => .const 1) fun a ha => by
+        simp only [brakeRule, List.mem_cons, List.not_mem_nil, or_false] at ha
+        subst ha
+        exact ⟨0, brakeDB, rfl, by simp [brakeDB, Term.subst]⟩
+    obtain ⟨i, F, hi, hF⟩ := hhead (0, [.var 0]) (by simp [brakeRule])
+    have hτ0 : τ 0 = .const 1 := (hagree 0 (by
+      simp [TGD.univVars, atomVars, brakeRule,
+        Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars])).symm
+    rw [hget] at hi
+    cases hi
+    simp only [List.map_cons, List.map_nil, Term.subst, hτ0] at hF
+    exact brakeChain_not_real_b i hF
 
 end Cslib.Databases.RestrictedChase
