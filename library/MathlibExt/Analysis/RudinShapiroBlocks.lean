@@ -20,10 +20,14 @@ import Mathlib.Tactic.Linarith
 
 The Rudin–Shapiro sign blocks `P_m, Q_m` of length `2 ^ m` (`signs`), built by concatenating
 `(P_m, Q_m)` and `(P_m, -Q_m)`, and the correlation sums `blockSum` of a sequence with them.
-The parallelogram identity `|a + b| ^ 2 + |a - b| ^ 2 = 2 |a| ^ 2 + 2 |b| ^ 2` doubles the sum
-of the squares of the two block sums at each step, which gives the bound
-`sum_sq_blockSum_le`. The constructions in Mazur's Problems 8 and 88 of the Scottish Book use
-these blocks.
+Writing `P_m(i)` and `Q_m(i)` for the correlations of a real sequence with the two blocks,
+started at `i`, the next pair is `P_{m+1}(i) = P_m(i) + Q_m(i + 2 ^ m)` and
+`Q_{m+1}(i) = P_m(i) - Q_m(i + 2 ^ m)` (`blockSum_succ`). The parallelogram identity
+`|a + b| ^ 2 + |a - b| ^ 2 = 2 |a| ^ 2 + 2 |b| ^ 2` therefore gives
+`P_{m+1}(i) ^ 2 + Q_{m+1}(i) ^ 2 = 2 (P_m(i) ^ 2 + Q_m(i + 2 ^ m) ^ 2)`: the energy doubles for
+these shifted inputs, not for the previous pair at the same start. Summing over the starts gives
+the bound `sum_sq_blockSum_le`. The constructions in Mazur's Problems 8 and 88 of the Scottish
+Book use these blocks.
 -/
 
 @[expose] public section
@@ -52,7 +56,10 @@ block `signs m b`, started at `i`. -/
 noncomputable def blockSum (m : ℕ) (b : Bool) (f : ℕ → ℝ) (i : ℕ) : ℝ :=
   ∑ j ∈ range (2 ^ m), signs m b j * f (i + j)
 
-/-- The block sums of length `2 ^ (m + 1)` split into two block sums of length `2 ^ m`. -/
+/-- The block sums of length `2 ^ (m + 1)` split into two block sums of length `2 ^ m`, the
+second one shifted by `2 ^ m`: writing `P_m(i) = blockSum m false f i` and
+`Q_m(i) = blockSum m true f i`, we have `P_{m+1}(i) = P_m(i) + Q_m(i + 2 ^ m)` and
+`Q_{m+1}(i) = P_m(i) - Q_m(i + 2 ^ m)`. -/
 theorem blockSum_succ (m : ℕ) (b : Bool) (f : ℕ → ℝ) (i : ℕ) :
     blockSum (m + 1) b f i = blockSum m false f i +
       (if b then -blockSum m true f (i + 2 ^ m) else blockSum m true f (i + 2 ^ m)) := by
