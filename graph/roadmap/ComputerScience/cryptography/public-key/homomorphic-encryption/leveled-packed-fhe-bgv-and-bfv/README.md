@@ -22,5 +22,4 @@
 - [Evaluation and its inverse on packed powerful basis coefficients](packed-powerful-basis-evaluation.md)
 - [Frobenius expansion of a linear map on a plaintext slot](slot-frobenius-expansion.md)
 - [Unpacking and repacking extension slots for digit extraction](extension-slot-unpacking.md)
-- [The packed BFV digit removal step](bfv-packed-digit-removal.md)
 - [Packed BGV and BFV bootstrapping via linear transforms and digit extraction](bgv-bfv-packed-bootstrapping.md)

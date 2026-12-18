@@ -25,6 +25,7 @@ exactly once.
 
 ## Proof depends on
 
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../../../GroupTheory/group-basics/lagrange-theorem.md)
 - [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Sources

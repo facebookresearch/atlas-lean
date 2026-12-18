@@ -4,25 +4,20 @@ The goal is to refresh a ciphertext without changing any of its packed
 plaintext slots. For a prime $p$ and integers $e>r\ge1$, the message
 modulus is $p^r$. The inner product of a two-component ciphertext
 $(c_0,c_1)$ with the key $(1,s)$ is $c_0+c_1s$, using lifts to the
-integer polynomial ring modulo the cyclotomic polynomial. The two
-schemes use different intermediate moduli and different ways to recover
-a coefficient.
+integer polynomial ring modulo the cyclotomic polynomial.
 
-- In BGV, Halevi and Shoup switch to $p^e+1$. Their unoptimized decryption
-  calculation uses the inner product modulo $p^{e+r}$. Their implementation
-  first makes the ciphertext coefficients divisible by $p^{e'}$ for an
-  integer $r\le e'<e$ and uses the divided inner product modulo
-  $p^{e-e'+r}$. The inverse evaluation map and slot unpacking expose the
-  powerful basis coefficients. Repacking and evaluation after digit
-  extraction use modulus $p^r$.
-- In BFV, called FV by Chen and Han, the switched modulus is $p^e$.
-  The digit step removes $e-r$ low digits from each coefficient in the
-  slots before division and reconstruction of the polynomial.
+In BGV, Halevi and Shoup switch to $p^e+1$. Their unoptimized decryption
+calculation uses the inner product modulo $p^{e+r}$. Their implementation
+first makes the ciphertext coefficients divisible by $p^{e'}$ for an
+integer $r\le e'<e$ and uses the divided inner product modulo
+$p^{e-e'+r}$. The inverse evaluation map and slot unpacking expose the
+powerful basis coefficients. Repacking and evaluation after digit
+extraction use modulus $p^r$.
 
 ## Expansion
 
 - Give a valid bound for the binary BGV congruence with the correction bit at position $e-1$, including the treatment of equality.
-- Establish when the BFV digit step recovers the message from the switched ciphertext, specifying the allowed errors and the binary rounding convention.
+- Define the packed BFV digit removal step and establish when it recovers the message from the switched ciphertext, specifying the allowed errors and the binary rounding convention.
 - Give the ciphertext correctness conditions for both packed refresh procedures, including the change of plaintext modulus between the two linear transforms.
 - Bound the depth and remaining noise budget of each complete procedure, distinguishing proven bounds from heuristic parameter estimates.
 - State the security reduction and the circular security assumption needed when the same key is reused.
@@ -34,7 +29,6 @@ a coefficient.
 - [The powerful basis isomorphism for a cyclotomic plaintext ring](powerful-basis-isomorphism.md)
 - [Evaluation and its inverse on packed powerful basis coefficients](packed-powerful-basis-evaluation.md)
 - [Unpacking and repacking extension slots for digit extraction](extension-slot-unpacking.md)
-- [The packed BFV digit removal step](bfv-packed-digit-removal.md)
 
 ## Proof depends on
 
@@ -55,4 +49,4 @@ a coefficient.
 ## Sources
 
 - Shai Halevi and Victor Shoup, "Bootstrapping for HElib", *Journal of Cryptology* 34, article 7 (2021), [DOI 10.1007/s00145-020-09368-7](https://doi.org/10.1007/s00145-020-09368-7), [authors' version of 18 October 2020](https://shoup.net/papers/boot.pdf), §2.1, pp. 3–4; §3.2, pp. 7–8; §§4.1–4.3, pp. 8–13; §§5.1–5.2, pp. 13–15; §5.4, pp. 17–18; §6.1, p. 18.
-- Hao Chen and Kyoohyung Han, "Homomorphic Lower Digits Removal and Improved FHE Bootstrapping", *EUROCRYPT 2018*, LNCS 10820, [DOI 10.1007/978-3-319-78381-9_12](https://doi.org/10.1007/978-3-319-78381-9_12), §§4.1–4.3, pp. 326–329.
+- H. Chen and K. Han, "Homomorphic Lower Digits Removal and Improved FHE Bootstrapping", *EUROCRYPT 2018*, LNCS 10820, Section 4 ([DOI 10.1007/978-3-319-78381-9_12](https://doi.org/10.1007/978-3-319-78381-9_12)).

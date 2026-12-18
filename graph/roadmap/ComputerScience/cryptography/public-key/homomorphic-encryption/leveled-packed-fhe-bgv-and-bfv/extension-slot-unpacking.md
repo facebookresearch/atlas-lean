@@ -40,6 +40,7 @@ $$
 
 ## Proof depends on
 
+- [Slot Factor nat Degree](../../../privacy-preserving-machine-learning/encrypted-inference/slot-factor-nat-degree.md)
 - [Frobenius expansion of a linear map on a plaintext slot](slot-frobenius-expansion.md)
 - [Plaintext CRT](../../../privacy-preserving-machine-learning/encrypted-inference/plaintext-crt.md)
 
