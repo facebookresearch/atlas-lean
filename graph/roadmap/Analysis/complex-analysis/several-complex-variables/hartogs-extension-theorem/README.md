@@ -13,6 +13,7 @@
 - [Hartogs extension across a subspace of codimension two](exists-differentiable-on-eq-on-diff-codi.md)
 - [Hartogs extension across a subspace of codimension two, with uniqueness](exists-unique-zero-outside-differentiabl.md)
 - [Hartogs extension across a codimension-two linear subspace of `ℂⁿ⁺²`](exists-unique-zero-outside-differentiabl-2.md)
+- [The reciprocal on a punctured coordinate axis has no holomorphic extension to punctured complex two-space](reciprocal-obstruction-on-punctured-axis.md)
 
 ## Obstructions to global primitives
 
