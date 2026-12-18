@@ -14,8 +14,8 @@ public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 /-!
 # GRAPH K-COLORABILITY: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.FixedKColorabilityWanted`
-use, moved here so that their proofs can import them.
+The definitions that the theorems of `CSLibExt.Complexity.NPComplete.FixedKColorability` and
+`CSLibExt.Complexity.NPComplete.FixedKColorabilityHardness` use.
 
 Fix an integer `K ≥ 4`.
 INSTANCE: a finite simple undirected graph `G = (V, E)`.
@@ -34,7 +34,7 @@ larger fixed `K`.) The ISGCI database lists recognition of the classes "4-colora
 "5-colorable" (gc_1182) and "6-colorable" (gc_1342) as NP-complete, citing Garey and Johnson.
 
 `K` is fixed, not part of the input: the decision problem is `fixedKColorabilityDec k`, and the
-statements of `FixedKColorabilityWanted` hold for every `k ≥ 4`. The instance, the graph and the
+two theorems hold for every `k ≥ 4`. The instance, the graph and the
 question are those of `GraphColoringDefs` ([GT4]), reused unchanged: vertex count, edge list on
 `Fin n` and number of colors, with `GraphColoring.WellFormed` (a simple edge list),
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`,
