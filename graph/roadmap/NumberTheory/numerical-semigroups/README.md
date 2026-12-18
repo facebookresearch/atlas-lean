@@ -12,4 +12,5 @@ Sylvester's coin theorem, Frobenius numbers, pseudo-Frobenius sets and numerical
 - [Primes in numerical semigroups with two generators](primes-in-numerical-semigroups-with-two-generato/README.md)
 - [Sylvester's coin theorem](sylvester-s-coin-theorem/README.md)
 - [Telescopic numerical semigroups](telescopic-numerical-semigroups/README.md)
+- [Large multiples of a set gcd lie in its generated additive submonoid](large-multiples-of-a-set-gcd-are-generated.md)
 - [Two-generated numerical semigroups are symmetric](numerical-semigroup-two-generated-symmet.md)
