@@ -82,8 +82,10 @@ public theorem completionEquiv_coe (p : Space A) :
   Completion.extension_coe (intoCompletion_isometry A).uniformContinuous p
 
 /-- **The completion isometry on original collapse classes.**
-Under the completion comparison, the class of an original point maps to the class of
-its image in the completed ambient space.
+Let $A$ be a nonempty closed subset of a metric space $X$, let $\iota : X \to \widehat X$ be the
+embedding into the completion, and let $B$ be the closure of $\iota(A)$. For every $x \in X$,
+the isometric equivalence `completionEquiv` from the completion of $X/A$ onto $\widehat X/B$
+sends $[x]$, viewed in the completion of $X/A$, to $[\iota(x)]$.
 
 Source: Derived here for the one-set collapse in O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov, *Elementary Topology: Problem Textbook*, English author edition, §22′2,
@@ -94,8 +96,10 @@ public theorem completionEquiv_project (x : X) :
   (completionEquiv_coe A (project A x)).trans (intoCompletion_project A x)
 
 /-- **Which missing points of the ambient completion are absorbed by collapse?**
-A metric collapse is complete exactly when every point of the ambient completion outside
-the image of the original space belongs to the closure of the collapsed set’s image.
+Let $A$ be a nonempty closed subset of a metric space $X$, and let $X/A$ be $X$ with $A$ collapsed
+to one point, with distance $d_A([x],[y]) = \min\{d(x,y),\ d(x,A)+d(y,A)\}$.
+Let $\iota : X \to \widehat X$ be the embedding into the completion. Then $X/A$ is complete if
+and only if every point of $\widehat X$ outside $\iota(X)$ lies in the closure of $\iota(A)$.
 
 Source: Derived here for the one-set collapse in O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov, *Elementary Topology: Problem Textbook*, English author edition, §22′2,

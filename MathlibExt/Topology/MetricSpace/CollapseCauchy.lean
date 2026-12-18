@@ -22,8 +22,10 @@ public theorem tendsto_vertex_iff (x : ℕ → X) :
   rw [tendsto_iff_dist_tendsto_zero]; simp only [comp_apply, dist_vertex]
 
 /-- **Cauchy sequences of classes in a metric collapse.**
-The projection of a sequence is Cauchy exactly when the original sequence is Cauchy
-or its distances to the collapsed set tend to zero.
+Let $A$ be a nonempty closed subset of a metric space $X$, and let $X/A$ be $X$ with $A$ collapsed
+to one point, with distance $d_A([x],[y]) = \min\{d(x,y),\ d(x,A)+d(y,A)\}$.
+For a sequence $(x_n)$ in $X$, the sequence of classes $([x_n])$ is Cauchy in $X/A$ if and only
+if $(x_n)$ is Cauchy in $X$ or $d(x_n,A) \to 0$.
 
 Source: Derived here for the one-set collapse in O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov, *Elementary Topology: Problem Textbook*, English author edition, §22′2,

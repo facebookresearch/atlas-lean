@@ -110,8 +110,10 @@ public theorem dist_project (x y : X) : dist (project A x) (project A y) =
   rw [repl, cut_comm, repl, cut_comm]
 
 /-- **Distance to the collapsed point.**
-The distance from a projected point to the identified closed set, regarded as a single
-point of the metric collapse, equals its infimum distance to that set in the original space.
+Let $A$ be a nonempty closed subset of a metric space $X$, and let $X/A$ be $X$ with $A$ collapsed
+to one point, with distance $d_A([x],[y]) = \min\{d(x,y),\ d(x,A)+d(y,A)\}$.
+For every $x \in X$, the distance in $X/A$ from $[x]$ to the point $[A]$ obtained by collapsing
+$A$ equals $d(x,A)$, the infimum distance from $x$ to $A$.
 
 Source: Derived here for the one-set collapse in O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov, *Elementary Topology: Problem Textbook*, English author edition, §22′2,
