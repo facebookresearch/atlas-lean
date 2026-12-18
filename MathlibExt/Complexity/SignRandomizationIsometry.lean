@@ -20,17 +20,19 @@ open scoped BigOperators
 
 open BooleanCube
 
-/-- **Independent coordinate signs preserve the quadratic norm of a product test.**
-On $n$ independent symbols of a finite alphabet with a full-support probability law,
-write a real response as the sum of its pairwise orthogonal components indexed by
-coordinate subsets. Multiply each component by the product of the corresponding fair
-independent signs. At each input the signed second moment is the sum of the squared
-components; averaging over the input recovers the second moment of the original response.
+/-- **Independent coordinate signs preserve the quadratic norm of a function on a product space.**
+On $n$ independent symbols of a finite alphabet with a full-support probability law, let a real
+function $f$ be the sum of functions $u_S$, indexed by coordinate subsets $S$, that are pairwise
+orthogonal under the product law. Multiply each $u_S$ by the product of the corresponding
+fair independent signs and sum. At each input, the average over the signs of the square of
+this sum is the sum of the squares $u_S(x)^2$; averaging over the input under the product law
+gives the second moment of $f$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Definition 10.32 and equation (10.10), p. 298; Proposition 10.34, p. 299.
-The proposition gives the global quadratic norm identity for the orthogonal components; the
-conditional second-moment formula at every fixed input is proved here. -/
+2021 arXiv edition, Definition 10.32 and equation (10.10), and the identity at every fixed input
+stated after Remark 10.33, p. 298; Proposition 10.34, p. 299, for the averaged identity. The
+source states these for the orthogonal decomposition of $f$; allowing any pairwise orthogonal
+family summing to $f$ is derived here. -/
 theorem sign_randomization_isometry {A : Type*} [Fintype A] (n : ℕ)
     (law : {p : A → ℝ // (∀ a, 0 < p a) ∧ ∑ a, p a = 1})
     (u : Finset (Fin n) → (Fin n → A) → ℝ) (f : (Fin n → A) → ℝ)
