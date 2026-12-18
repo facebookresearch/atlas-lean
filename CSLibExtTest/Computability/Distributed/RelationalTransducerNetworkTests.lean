@@ -95,9 +95,6 @@ section NoMessages
 variable (T : Transducer copySchema ℕ) (N : Network ℕ)
   (H : N.nodes → Finset (FactOver copySchema.inArity ℕ))
 
-private theorem multiset_eq_zero {α : Type*} [IsEmpty α] (s : Multiset α) : s = 0 :=
-  Multiset.eq_zero_of_forall_notMem fun x _ => isEmptyElim x
-
 /-- The initial configuration on `H`: node `v` holds the input facts `H v` and no memory fact,
 and no channel holds a fact. -/
 def initConfig : Config N.nodes (LocalState copySchema ℕ) (FactOver copySchema.msgArity ℕ) :=
@@ -116,12 +113,12 @@ theorem applyEvent_initConfig (e : Event N.nodes (FactOver copySchema.msgArity �
       · exact (Finset.eq_empty_of_isEmpty _).trans (Finset.eq_empty_of_isEmpty _).symm
     · rfl
   · funext i j
-    exact multiset_eq_zero _
+    exact Subsingleton.eq_zero _
 
 theorem tr_initConfig (e : Event N.nodes (FactOver copySchema.msgArity ℕ)) :
     (T.protocol N H).lts.Tr (initConfig N H) e (initConfig N H) :=
   ⟨fun _ => by
-    rw [multiset_eq_zero (Multiset.map Prod.snd _)]
+    rw [Subsingleton.eq_zero (Multiset.map Prod.snd _)]
     exact Multiset.zero_le _, (applyEvent_initConfig T N H e).symm⟩
 
 /-- In every infinite execution, every configuration is the initial one. -/
