@@ -12,3 +12,5 @@ stationary and death phases. Single-species chemostat dynamics is treated in [Ch
 ## Further mathematical reading
 
 - [Compositional measurement of microbial communities: closure, scale and multiplicative bias](microbiology-reading-guide.md)
+- [Chemostat Competition Theory](chemostat-competition-theory/README.md)
+- [Microbial Population Dynamics](microbial-population-dynamics/README.md)
