@@ -16,6 +16,7 @@ public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoal
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalSetStrictGrowth
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraFiniteEpochSaturation
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraSpectrumNonconvexBeforeSaturation
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraGeneralSpectrumRealization
 
 /-!
 # Geometry of spectra of piecewise-constant histories
@@ -75,14 +76,5 @@ theorem_wanted normalized_dimension {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) (r :
       (interior ((fun v : Fin (n - 1) → ℝ => v ∘ e) '' (normalize '' coalSet n k))).Nonempty) ↔
       r ≤ min (2 * k - 2) (n - 2)
 
-
-/-- For `n ≥ 2` and measurable `η` positive on nonnegative times, assume locally integrable
-reciprocal size and integrable pair survival `exp(−Rη(t))` on `(0,∞)`. The occupation spectrum
-of `η` is attained by a piecewise-constant history with `2n−1` epochs; adjacent sizes may
-agree. This is the finite-mean formulation of the remark following Theorem 8, not a density
-assertion or an already proved extension of the piecewise formula. -/
-theorem_wanted general_spectrum_realization {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ)
-    (hmeas : Measurable η) (hη : Admissible η) :
-    occupationSpectrum n η ∈ spectrumSet n (2 * n - 1)
 
 end Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
