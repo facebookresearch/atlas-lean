@@ -11,6 +11,8 @@ Over a field $K$ with a valuation $\mathrm{val} : K \to \mathbb{R} \cup \{\infty
 - [Tropicalization of an ideal of Laurent polynomials](tropical-variety.md)
 - [Coordinatewise valuations of a variety](valuations-of-variety.md)
 - [Fundamental Theorem of Tropical Algebraic Geometry](tropical-variety-eq-closure-valuations-o.md)
+- [Geometric Tropicalization](geometric-tropicalization/README.md)
+- [Valuative Tropicalization](valuative-tropicalization/README.md)
 
 ## Related topics
 

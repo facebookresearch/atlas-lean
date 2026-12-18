@@ -17,13 +17,13 @@ By the identification $c_p = |\Phi_p(\mathbb{F}_p)|$ and the Kodaira–Néron cl
 
 - [Local Tamagawa number of an elliptic curve](local-tamagawa-number.md), for the local Tamagawa number $c_p$
 - [Kodaira–Néron classification of special fibers and Tate's algorithm](kodaira-neron-reduction-classification.md), for the Kodaira–Néron classification of reduction types and component groups
-- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/minimal-discriminant.md), for $\Delta_{\min}(E)$
+- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/over-local-fields-and-reduction/reduction-of-elliptic-curves/minimal-discriminant.md), for $\Delta_{\min}(E)$
 
 ## Proof depends on
 
 - [Local Tamagawa number of an elliptic curve](local-tamagawa-number.md), for $c_p = |\Phi_p(\mathbb{F}_p)|$
 - [Kodaira–Néron classification of special fibers and Tate's algorithm](kodaira-neron-reduction-classification.md), for the structure of $\Phi_{\bar{\mathbb{F}}_p}$ in each Kodaira type
-- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/minimal-discriminant.md), for finiteness of the set of primes dividing $\Delta_{\min}(E)$
+- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/over-local-fields-and-reduction/reduction-of-elliptic-curves/minimal-discriminant.md), for finiteness of the set of primes dividing $\Delta_{\min}(E)$
 
 ## Sources
 

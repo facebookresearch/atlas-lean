@@ -6,7 +6,7 @@ a natural number $d$ such that the rank of $f$ (`Scheme.Hom.finrank`) is $d$ at 
 
 ## Depends on
 
-- [Flat morphisms of schemes](../../../schemes-and-morphisms/flat-morphism-of-schemes.md), for the flatness of $f$
+- [Flat morphisms of schemes](../../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/flat-morphism-of-schemes.md), for the flatness of $f$
 
 ## Proof depends on
 

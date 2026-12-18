@@ -20,7 +20,7 @@ Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}
 
 ## Depends on
 
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+- [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)
 - [Essential minimum and absolute minimum of a subvariety](../neron-tate-heights-and-faltings-theory/essential-minimum-of-a-subvariety.md)
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)

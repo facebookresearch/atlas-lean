@@ -19,14 +19,14 @@ $$H^1(X, \mathbb{Z}) \longrightarrow H^1(X, \mathcal{O}_X) \longrightarrow \math
 - [Dolbeault complex and cohomology](../kahler-hodge-theory/dolbeault-complex-and-cohomology.md)
 - [Hodge decomposition on compact Kähler manifolds](../kahler-hodge-theory/hodge-decomposition-on-compact-kahler-manifolds.md)
 - [Integral cycle class map and Hodge classes](integral-cycle-class-map-and-hodge-classes.md)
-- [Poincaré–Lelong formula](../../birational-geometry/poincare-lelong-formula.md)
+- [Poincaré–Lelong formula](../../birational-geometry/positive-currents-and-l2-methods/poincare-lelong-formula.md)
 
 ## Proof depends on
 
 - [Dolbeault complex and cohomology](../kahler-hodge-theory/dolbeault-complex-and-cohomology.md)
 - [Hodge decomposition on compact Kähler manifolds](../kahler-hodge-theory/hodge-decomposition-on-compact-kahler-manifolds.md)
 - [Integral cycle class map and Hodge classes](integral-cycle-class-map-and-hodge-classes.md)
-- [Poincaré–Lelong formula](../../birational-geometry/poincare-lelong-formula.md)
+- [Poincaré–Lelong formula](../../birational-geometry/positive-currents-and-l2-methods/poincare-lelong-formula.md)
 
 ## Sources
 

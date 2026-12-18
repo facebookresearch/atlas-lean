@@ -14,7 +14,7 @@ P_K = \sum_{\sigma \in \operatorname{Gal}(H/K)} \pi(x^\sigma),
 $$
 
 the sum taken in $E(H)$, lies in $E(K)$; up to sign it does not depend on the choice of $x$; and, with the canonical heights
-of $E$ and of $J_0(N)$ taken over $K$ (the [Néron–Tate heights](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)),
+of $E$ and of $J_0(N)$ taken over $K$ (the [Néron–Tate heights](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)),
 
 $$
 \hat h(P_K) = \hat h(c_{1, f})\, \deg(\pi), \qquad
@@ -25,7 +25,7 @@ $$
 
 - [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\pi$ and $c$
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
-- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $f$-isotypical component
 - [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for normalized newforms
 

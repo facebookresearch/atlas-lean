@@ -24,7 +24,7 @@ Decompose the proof following Cassels (1965) and Milne, *Arithmetic Duality Theo
 ## Depends on
 
 - [Strong Birch and Swinnerton-Dyer conjecture](strong-bsd-conjecture.md), for the strong BSD leading-coefficient quotient
-- [Isogeny of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/gaudron-r-mond-isogeny-estimate/is-isogeny.md), for isogenies of elliptic curves
+- [Isogeny of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/gaudron-r-mond-isogeny-estimate/is-isogeny.md), for isogenies of elliptic curves
 - [Elliptic regulator of an elliptic curve over a number field](../mordell-weil-and-descent/elliptic-regulator.md), for the elliptic regulator
 - [Néron differential and real period of an elliptic curve over Q](neron-differential-and-real-period.md), for the real period
 - [Local Tamagawa number of an elliptic curve](local-tamagawa-number.md), for the local Tamagawa numbers

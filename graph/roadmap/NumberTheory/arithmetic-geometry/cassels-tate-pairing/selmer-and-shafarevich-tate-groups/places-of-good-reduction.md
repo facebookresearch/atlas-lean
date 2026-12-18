@@ -59,7 +59,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md), for the fixed embeddings and the local groups, and for $S$, $m$ and $A_m$ in clause 2
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for good reduction
-- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for the torsion points in the local form of the reduction lemma
+- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-and-quotients/isogenies-of-abelian-schemes.md), for the torsion points in the local form of the reduction lemma
 
 ## Proof depends on
 

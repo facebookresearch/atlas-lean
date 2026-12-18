@@ -7,7 +7,7 @@ the maximal extension of $K$ unramified outside $S$, $G_S = \operatorname{Gal}(K
 $R_{K,S} = \bigcap_{v \notin S} \mathcal{O}_v$ the ring of $S$-integers. Let $m \ge 1$ be an integer that is a unit in $R_{K,S}$;
 when $S$ is the set of all places, $K_S = \bar K$, $G_S = G_K$, $R_{K,S} = K$ and $m$ is any integer $\ge 1$. Write
 $A_m = A[m](\bar K)$, the points of order dividing $m$ (the kernel of multiplication by $m$, an
-[isogeny](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md)), which lie in $A(K_S)$ by the
+[isogeny](../../../../AlgebraicGeometry/abelian-varieties/isogenies-and-quotients/isogenies-of-abelian-schemes.md)), which lie in $A(K_S)$ by the
 [reduction lemma](reduction-lemma-for-isogenies.md), so that $G_S$ acts on $A_m$ and on each $A_{m^n}$; and for an abelian group $M$
 let $M(m)$ be its $m$-primary part, the elements killed by a power of $m$, and $A(m) = \bigcup_n A_{m^n}$.
 
@@ -44,7 +44,7 @@ places ([local triviality almost everywhere](local-triviality-almost-everywhere.
 
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $K$ and $K_v$
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for good and bad reduction at a place
-- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $m$ and its kernel $A[m]$
+- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-and-quotients/isogenies-of-abelian-schemes.md), for multiplication by $m$ and its kernel $A[m]$
 - [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $K_S$, $G_S$ and the decomposition groups
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for $A_m \subseteq A(K_S)$ and $A_{m^n} \subseteq A(K_S)$, through which $G_S$ acts on $A_m$ and on $A_{m^n}$
 - [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for the cohomology groups and restriction

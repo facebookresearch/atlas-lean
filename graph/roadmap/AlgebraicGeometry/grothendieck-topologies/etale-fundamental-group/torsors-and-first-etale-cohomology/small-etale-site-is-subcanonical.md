@@ -16,7 +16,7 @@ whose image is closed under the constructions the étale topology uses, which gi
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md), for the
+- [Étale morphisms of schemes](../../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/etale-morphism-of-schemes.md), for the
   small étale site
 
 ## Sources

@@ -15,7 +15,7 @@ is perfect; in particular $\dim_{\mathbb{Q}} \mathbb{T} = \dim_{\mathbb{Q}} S$. 
 $\alpha \colon \mathbb{T} \to \mathbb{C}$, the series $\sum_{m \ge 1} \alpha(T_m)\, e^{2\pi i m z}$ is a cusp form of weight $2$ on
 $\Gamma_0(N)$. For example, for a number field $H$ and points $y, w \in J(H)$, the series
 $\sum_{m \ge 1} \langle y, T_m w \rangle\, e^{2\pi i m z}$ is such a cusp form, where $\langle \cdot, \cdot \rangle$ is the
-[Néron–Tate height pairing](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md) on $J$ over $H$.
+[Néron–Tate height pairing](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md) on $J$ over $H$.
 
 ## Remarks
 
@@ -28,7 +28,7 @@ is a related statement over $\mathbb{C}$, for a group of level $N$.
 - [Hecke algebra of the Jacobian of a modular curve](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-algebra-of-the-modular-jacobian.md), which defines the algebra $\mathbb{T}$ used in the statement, with $\Gamma = \Gamma_0(N)$
 - [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md), which identifies the action of $\mathbb{T}$ on $S$: $T_m$ acts as the Hecke operator $T_m$
 - [Cusp form](../modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
-- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for the example
+- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md), for the example
 
 ## Proof depends on
 

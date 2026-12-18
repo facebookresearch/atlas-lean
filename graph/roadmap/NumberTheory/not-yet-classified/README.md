@@ -91,7 +91,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Rising Factorial LCM](rising-factorial-lcm/README.md)
 - [Root Height Bound](root-height-bound/README.md)
 - [Sigma Adelic Action](sigma-adelic-action/README.md)
-- [Supersingular JSet](supersingular-jset/README.md)
 - [Symmetry](symmetry/README.md)
 - [Tate Local](tate-local/README.md)
 - [Two Cusp Reduction Span](two-cusp-reduction-span/README.md)

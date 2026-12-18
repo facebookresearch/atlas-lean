@@ -55,7 +55,7 @@ existence of quotients of AF-schemes).
 
 ## Proof depends on
 
-- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for multiplication by an integer
+- [Isogenies of abelian schemes](../isogenies-and-quotients/isogenies-of-abelian-schemes.md), for multiplication by an integer
   as a finite flat epimorphism and the finite flat kernels $A[p^n]$
 - [Homomorphisms of abelian schemes and commutativity](../homomorphisms-of-abelian-schemes.md), for the
   morphisms of abelian schemes that preserve the zero section

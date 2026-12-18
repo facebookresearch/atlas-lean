@@ -37,7 +37,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
+- [Étale morphisms of schemes](../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/etale-morphism-of-schemes.md), for
   finite étale coverings
 - [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $\pi_1(V, a)$

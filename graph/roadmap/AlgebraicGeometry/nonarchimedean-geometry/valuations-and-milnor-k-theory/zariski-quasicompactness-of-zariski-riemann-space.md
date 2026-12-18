@@ -18,7 +18,7 @@ over the directed inverse system of all proper integral $k$-schemes $X$ with fun
 ## Proof depends on
 
 - [Zariski–Riemann space of valuation subrings](zariski-riemann-space.md)
-- [Proper integral morphisms and global sections](../../schemes-and-morphisms/proper-and-universally-closed-morphisms/is-iso-app-top-of-is-integral-of-univers.md)
+- [Proper integral morphisms and global sections](../../schemes-and-morphisms/proper-and-projective-morphisms/proper-and-universally-closed-morphisms/is-iso-app-top-of-is-integral-of-univers.md)
 
 ## Sources
 

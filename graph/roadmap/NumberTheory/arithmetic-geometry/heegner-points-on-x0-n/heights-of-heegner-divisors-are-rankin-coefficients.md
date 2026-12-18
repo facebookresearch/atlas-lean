@@ -5,7 +5,7 @@ $4N$, with $u$ as for the [theta series](../../modular-forms-q-series/rankin-met
 let $H$ be its Hilbert class field, $J$ the Jacobian of $X_0(N)$, and $x$ a
 [Heegner point of discriminant $D$](galois-and-atkin-lehner-action-on-heegner-points.md). Let $c \in J(H)$ be the class of
 $(x) - (\infty)$, let $\sigma \in \operatorname{Gal}(H/K)$ correspond to the ideal class $\mathcal{A}$, and let
-$\langle \cdot, \cdot \rangle$ be the [Néron–Tate height pairing](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+$\langle \cdot, \cdot \rangle$ be the [Néron–Tate height pairing](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)
 on $J$ over $H$. Then for every $m \ge 1$ prime to $N$,
 
 $$
@@ -19,7 +19,7 @@ and $a_{m, \mathcal{A}}$ is the $m$-th Fourier coefficient of the cusp form $\Ph
 ## Depends on
 
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
-- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Holomorphic projection and the derivative of the Rankin $L$-series](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/holomorphic-projection-and-the-derivative-of-rankin-l-series.md), for $a_{m, \mathcal{A}}$
 

@@ -2,14 +2,14 @@
 
 The Charles–Goren–Lauter construction reads a fixed-length string of digits as directions for a walk without backtracking in the supersingular $\ell$-isogeny graph from a fixed start vertex, and outputs the $j$-invariant of the end vertex. This page fixes the labelling of edges explicitly and does not include the compression of the output to $\mathbb{F}_p$ that the paper also proposes.
 
-**Parameters.** Primes $p$ and $\ell$ with $\ell\ne p$ and $p\equiv1\pmod{12}$; a length $n\ge1$; for every supersingular $j$-invariant $j$ a fixed [supersingular curve](supersingular-curves.md) $E_j$ with $j(E_j)=j$ (Charles, Goren and Lauter use models over $\mathbb{F}_{p^2}$); a start vertex $j_0$; and an *injective labelling*: for every $j$ and every subgroup $B\subseteq E_j(\bar{\mathbb{F}}_p)$ of order $\ell$, a bijection $\lambda_{j,B}$ from $\{0,\dots,\ell-1\}$ onto the $\ell$ subgroups of order $\ell$ of $E_j(\bar{\mathbb{F}}_p)$ other than $B$, and for the start vertex an injective map $\lambda_{\mathrm{start}}$ from $\{0,\dots,\ell-1\}$ to its $\ell+1$ subgroups of order $\ell$. All isogenies and isomorphisms below are over $\bar{\mathbb{F}}_p$; for $p\equiv1\pmod{12}$ every supersingular curve has [only the automorphisms $\pm1$](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md), which fix every subgroup.
+**Parameters.** Primes $p$ and $\ell$ with $\ell\ne p$ and $p\equiv1\pmod{12}$; a length $n\ge1$; for every supersingular $j$-invariant $j$ a fixed [supersingular curve](supersingular-curves.md) $E_j$ with $j(E_j)=j$ (Charles, Goren and Lauter use models over $\mathbb{F}_{p^2}$); a start vertex $j_0$; and an *injective labelling*: for every $j$ and every subgroup $B\subseteq E_j(\bar{\mathbb{F}}_p)$ of order $\ell$, a bijection $\lambda_{j,B}$ from $\{0,\dots,\ell-1\}$ onto the $\ell$ subgroups of order $\ell$ of $E_j(\bar{\mathbb{F}}_p)$ other than $B$, and for the start vertex an injective map $\lambda_{\mathrm{start}}$ from $\{0,\dots,\ell-1\}$ to its $\ell+1$ subgroups of order $\ell$. All isogenies and isomorphisms below are over $\bar{\mathbb{F}}_p$; for $p\equiv1\pmod{12}$ every supersingular curve has [only the automorphisms $\pm1$](../../../../../AlgebraicGeometry/elliptic-curves/over-finite-fields/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md), which fix every subgroup.
 
 **Walk.** The input is a digit string $d=(d_1,\dots,d_n)\in\{0,\dots,\ell-1\}^n$ of the fixed length $n$. Put $v_0=j_0$ and $H_1=\lambda_{\mathrm{start}}(d_1)$. For $i=1,\dots,n$:
 
-1. let $\varphi_i\colon E_{v_{i-1}}\to E_{v_{i-1}}/H_i$ be the [separable isogeny with kernel](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md) $H_i$, put $v_i=j(E_{v_{i-1}}/H_i)$, choose an isomorphism $\iota_i\colon E_{v_{i-1}}/H_i\to E_{v_i}$, and set $\varphi'_i=\iota_i\circ\varphi_i\colon E_{v_{i-1}}\to E_{v_i}$;
-2. if $i<n$, let $B_i=\ker\hat\varphi'_i\subseteq E_{v_i}(\bar{\mathbb{F}}_p)$ be the kernel of the [dual](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/dual-isogeny.md) of $\varphi'_i$, a subgroup of order $\ell$, and put $H_{i+1}=\lambda_{v_i,B_i}(d_{i+1})$.
+1. let $\varphi_i\colon E_{v_{i-1}}\to E_{v_{i-1}}/H_i$ be the [separable isogeny with kernel](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md) $H_i$, put $v_i=j(E_{v_{i-1}}/H_i)$, choose an isomorphism $\iota_i\colon E_{v_{i-1}}/H_i\to E_{v_i}$, and set $\varphi'_i=\iota_i\circ\varphi_i\colon E_{v_{i-1}}\to E_{v_i}$;
+2. if $i<n$, let $B_i=\ker\hat\varphi'_i\subseteq E_{v_i}(\bar{\mathbb{F}}_p)$ be the kernel of the [dual](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/dual-isogeny.md) of $\varphi'_i$, a subgroup of order $\ell$, and put $H_{i+1}=\lambda_{v_i,B_i}(d_{i+1})$.
 
-The subgroup $B_i$ does not depend on the choice of $\iota_i$, because two choices differ by $\pm1$, and $H_{i+1}\ne B_i$, so $(\varphi'_i)$ is a [chain without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md). The output is
+The subgroup $B_i$ does not depend on the choice of $\iota_i$, because two choices differ by $\pm1$, and $H_{i+1}\ne B_i$, so $(\varphi'_i)$ is a [chain without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md). The output is
 
 $$
 h(d)=v_n=j\bigl(E_{v_{n-1}}/H_n\bigr)\in\mathbb{F}_{p^2},
@@ -23,17 +23,17 @@ For $\ell=2$ the input is a bit string of length $n$, as in Charles, Goren and L
 
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
 - [Supersingular l-isogeny graphs](supersingular-isogeny-graph.md)
-- [Every finite subgroup is the kernel of a separable isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
-- [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/dual-isogeny.md)
-- [Chain of isogenies without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md)
-- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
-- [Counting subgroups of prime-power order in the torsion of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/number-of-cyclic-subgroups-of-prime-power-torsion.md)
-- [Supersingularity is an isogeny invariant](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/supersingularity-is-an-isogeny-invariant.md)
+- [Every finite subgroup is the kernel of a separable isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
+- [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/dual-isogeny.md)
+- [Chain of isogenies without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md)
+- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/over-finite-fields/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
+- [Counting subgroups of prime-power order in the torsion of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogeny-chains-and-supersingular-graphs/number-of-cyclic-subgroups-of-prime-power-torsion.md)
+- [Supersingularity is an isogeny invariant](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/supersingularity-is-an-isogeny-invariant.md)
 
 ## Proof depends on
 
-- [The kernel of a nonzero isogeny has order its separable degree](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
-- [Composition, sum and double-dual rules for dual isogenies](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
+- [The kernel of a nonzero isogeny has order its separable degree](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
+- [Composition, sum and double-dual rules for dual isogenies](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
 
 ## Expansion
 

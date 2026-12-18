@@ -14,7 +14,7 @@ If $(V/X, \varphi)$ were effective with descended scheme $U \to S$, then $U$ wou
 
 - [Effective fpqc descent for quasi-affine morphisms](effective-fpqc-descent-for-quasi-affine-morphisms.md)
 - [Effective](../../not-yet-classified/descent-action/effective.md)
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/etale-morphism-of-schemes.md)
 
 ## Proof depends on
 

@@ -12,7 +12,7 @@ A graduate-to-frontier roadmap bridging arithmetic geometry with higher-dimensio
 
 - [Arakelov geometry](../../arakelov-geometry/README.md)
 - [Arakelov invariants of curves](../../algebraic-curves/arakelov-invariants-of-curves/README.md)
-- [Stable Faltings height](../../abelian-varieties/stable-faltings-height/README.md)
-- [Faltings height of elliptic curves](../../elliptic-curves/faltings-height-of-elliptic-curves/README.md)
+- [Stable Faltings height](../../abelian-varieties/heights-and-isogeny-estimates/stable-faltings-height/README.md)
+- [Faltings height of elliptic curves](../../elliptic-curves/over-number-fields/faltings-height-of-elliptic-curves/README.md)
 - [Faltings's theorem](../faltings-s-theorem/README.md)
 - [Birch and Swinnerton-Dyer conjecture](../../../NumberTheory/arithmetic-geometry/birch-and-swinnerton-dyer-conjecture/README.md)

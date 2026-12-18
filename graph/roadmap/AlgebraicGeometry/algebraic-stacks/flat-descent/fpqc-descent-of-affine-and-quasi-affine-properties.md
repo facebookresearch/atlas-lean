@@ -20,7 +20,7 @@ The proof reduces to a single faithfully flat morphism $g \colon \operatorname{S
 
 - [Fpqc descent for quasi-coherent sheaves](fpqc-descent-for-quasi-coherent-sheaves.md)
 - [Universal effective epimorphisms for fpqc coverings](fpqc-universal-effective-epimorphisms.md)
-- [Is Proper of is Proper pullback snd spec map](../../schemes-and-morphisms/descent-of-properties-of-morphisms/is-proper-of-is-proper-pullback-snd-spec.md)
+- [Is Proper of is Proper pullback snd spec map](../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/descent-of-properties-of-morphisms/is-proper-of-is-proper-pullback-snd-spec.md)
 
 ## Sources
 

@@ -32,7 +32,7 @@ This is an umbrella theorem proved by Faltings via Zarhin's trick, the finitenes
 ## Proof depends on
 
 - [Faltings's finiteness theorem for abelian varieties of bounded height](faltings-finiteness-of-bounded-height-abelian-varieties.md)
-- [Raynaud's estimate for the Faltings height under isogeny](../../../abelian-varieties/stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md)
+- [Raynaud's estimate for the Faltings height under isogeny](../../../abelian-varieties/heights-and-isogeny-estimates/stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md)
 
 ## Sources
 

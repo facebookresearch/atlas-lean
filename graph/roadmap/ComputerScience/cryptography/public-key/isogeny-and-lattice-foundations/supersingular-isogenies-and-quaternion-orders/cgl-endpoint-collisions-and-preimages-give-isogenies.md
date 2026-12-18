@@ -21,17 +21,17 @@ These are implications from a collision or preimage of $h$, a fixed-length map w
 
 - [The Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md)
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
-- [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/dual-isogeny.md)
+- [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/dual-isogeny.md)
 
 ## Proof depends on
 
-- [Two different equal-length paths without backtracking between supersingular curves give a non-scalar endomorphism](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/distinct-equal-length-paths-give-a-non-scalar-endomorphism.md)
-- [Cyclic prime-power isogenies correspond to chains without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/cyclic-isogenies-correspond-to-non-backtracking-chains.md)
-- [A chain without backtracking composes to a cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/non-backtracking-chain-composes-to-cyclic-isogeny.md)
-- [Degrees of isogenies multiply under composition](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-is-multiplicative.md)
-- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
-- [Tate's isogeny theorem for elliptic curves over finite fields](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/tate-isogeny-theorem.md)
-- [Waterhouse's theorem on Frobenius traces](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/exists-is-elliptic-frobenius-trace-eq-if.md)
+- [Two different equal-length paths without backtracking between supersingular curves give a non-scalar endomorphism](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogeny-chains-and-supersingular-graphs/distinct-equal-length-paths-give-a-non-scalar-endomorphism.md)
+- [Cyclic prime-power isogenies correspond to chains without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogeny-chains-and-supersingular-graphs/cyclic-isogenies-correspond-to-non-backtracking-chains.md)
+- [A chain without backtracking composes to a cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogeny-chains-and-supersingular-graphs/non-backtracking-chain-composes-to-cyclic-isogeny.md)
+- [Degrees of isogenies multiply under composition](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/degree-is-multiplicative.md)
+- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/over-finite-fields/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
+- [Tate's isogeny theorem for elliptic curves over finite fields](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogenies-of-elliptic-curves/tate-isogeny-theorem.md)
+- [Waterhouse's theorem on Frobenius traces](../../../../../AlgebraicGeometry/elliptic-curves/over-finite-fields/point-counts-and-frobenius-traces/exists-is-elliptic-frobenius-trace-eq-if.md)
 
 ## Expansion
 

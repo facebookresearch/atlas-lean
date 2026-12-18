@@ -18,7 +18,7 @@ where $\mu(N, D)$ is the number of prime factors of $\gcd(N, D)$, $u = [\mathcal
 $$(\varphi, \varphi)_{\Gamma_0(N)} = \iint_{\Gamma_0(N) \backslash \mathfrak{H}} \lvert \varphi(z) \rvert^2 \, dx \, dy, \qquad z = x + iy,$$
 
 and $\hat h_K\bigl(P_\chi(f)\bigr) = \langle P_\chi(f), P_{\chi^{-1}}(f) \rangle_K$, where
-$P_{\chi^{-1}}(f) = \sum_{[\mathfrak{a}] \in \mathrm{Pic}(\mathcal{O}_c)} f(P_{\mathfrak{a}}) \otimes \chi^{-1}([\mathfrak{a}])$ and $\langle \cdot, \cdot \rangle_K$ is the height pairing of the [Néron–Tate height](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md) of $E$ over $K$, extended $\mathbb{C}$-bilinearly to $E(H_c) \otimes_{\mathbb{Z}} \mathbb{C}$. Heights are taken over $K$, as on the [Gross–Zagier formula](../gross-zagier-formula.md) page.
+$P_{\chi^{-1}}(f) = \sum_{[\mathfrak{a}] \in \mathrm{Pic}(\mathcal{O}_c)} f(P_{\mathfrak{a}}) \otimes \chi^{-1}([\mathfrak{a}])$ and $\langle \cdot, \cdot \rangle_K$ is the height pairing of the [Néron–Tate height](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md) of $E$ over $K$, extended $\mathbb{C}$-bilinearly to $E(H_c) \otimes_{\mathbb{Z}} \mathbb{C}$. Heights are taken over $K$, as on the [Gross–Zagier formula](../gross-zagier-formula.md) page.
 
 ## Expansion
 
@@ -30,7 +30,7 @@ This node is still to be broken down. A good expansion derives it from the sourc
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](complex-points-of-x0-n-as-cyclic-isogenies.md), for the points $P_{\mathfrak{a}}$
 - [Ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md), for $H_c$
 - [Galois group of a ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field-galois-group.md), for $\mathrm{Pic}(\mathcal{O}_c) \cong \mathrm{Gal}(H_c/K)$
-- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for $\hat h_K$
+- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md), for $\hat h_K$
 
 ## Proof depends on
 

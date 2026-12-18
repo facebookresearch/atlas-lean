@@ -10,7 +10,7 @@ is nonnegative for every $x\in\mathbb Z^s$ and is zero for some $x\ne0$ in $\mat
 
 ## Depends on
 
-- [Multigraph](../../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md)
+- [Multigraph](../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/isogeny-volcanoes/multigraph.md)
 
 ## Sources
 

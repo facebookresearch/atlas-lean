@@ -2,7 +2,6 @@
 
 ## Hermitian Models
 
-- [Complex Point Dictionary](complex-point-dictionary.md)
 - [Hermitian Pullback](hermitian-pullback.md)
 - [Complex Point Extension](complex-point-extension.md)
 - [Archimedean Points](archimedean-points.md)

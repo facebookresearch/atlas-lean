@@ -93,7 +93,7 @@ places.
 
 ## Depends on
 
-- [Currents of integration and the support theorems](../birational-geometry/currents-of-integration.md),
+- [Currents of integration and the support theorems](../birational-geometry/positive-currents-and-l2-methods/currents-of-integration.md),
   for the currents of type $(p, q)$ on $X_\infty$
 
 ## Proof depends on

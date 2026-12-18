@@ -23,7 +23,7 @@ In particular, since unramified morphisms are stable under base change, any alge
 
 - [Inertia stack and relative inertia of an algebraic stack](inertia-stack-of-an-algebraic-stack.md)
 - [Smooth groupoid presentation of an algebraic stack](smooth-groupoid-presentation-of-an-algebraic-stack.md)
-- [Étale morphisms are the flat morphisms with étale fibres](../../schemes-and-morphisms/etale-iff-flat-and-etale-fiber-to-spec-r.md)
+- [Étale morphisms are the flat morphisms with étale fibres](../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/etale-iff-flat-and-etale-fiber-to-spec-r.md)
 
 ## Sources
 

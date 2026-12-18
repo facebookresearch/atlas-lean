@@ -4,7 +4,7 @@ Let $p$ be a prime and consider supersingular elliptic curves over $\overline{\m
 
 ## Depends on
 
-- [Supersingular elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/is-supersingular.md)
+- [Supersingular elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/over-finite-fields/supersingular-elliptic-curves/is-supersingular.md)
 
 ## Sources
 

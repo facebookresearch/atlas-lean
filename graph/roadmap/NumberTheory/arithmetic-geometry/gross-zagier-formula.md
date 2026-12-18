@@ -24,7 +24,7 @@ over the places $v$ of $K$, where $x(O) = \infty$ and $H_K(\infty) = 1$, the hei
 $\hat h(O) = 0$ (the height over $K$, as Coates defines it with the coordinates $(1 : x)$; twice the absolute height
 $\lim_{n \to \infty} 4^{-n} h(x(2^n P))$ of the [Gross–Zagier–Zhang page](gross-zagier-zhang-formula.md)): a
 positive definite quadratic form on $E(K) \otimes \mathbb{R}$, so that, like the
-[Néron–Tate height](../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), it
+[Néron–Tate height](../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md), it
 vanishes on $E(K)$ exactly at the torsion points. In particular, $y_K$ has infinite order in $E(K)$ if and only if
 $L'(E/K, 1) \ne 0$.
 
@@ -41,7 +41,7 @@ Gross and Zagier assume throughout that the discriminant is odd (Chapter I, §3,
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for $y_K$
 - [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$, $f$ and the constant $c$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the continuation of $L(E, s)$
-- [The Néron–Tate height of an abelian variety over a number field](../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for the canonical height of $E$ over $K$
+- [The Néron–Tate height of an abelian variety over a number field](../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md), for the canonical height of $E$ over $K$
 - [Continuation, functional equation and central vanishing of the Rankin $L$-series](../modular-forms-q-series/rankin-method-and-holomorphic-projection/continuation-and-central-vanishing-of-rankin-l-series.md), for the continuation of $L(E/K, s)$, which is the Rankin $L$-series $L(f, \chi, s)$ of the trivial character $\chi$ (Gross and Zagier, Chapter V, §2, p. 310)
 
 ## Proof depends on

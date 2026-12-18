@@ -13,7 +13,7 @@ $$\mathbb{P}^1_k \setminus \bigl( \{\infty\} \cup \{p(r) : r \in k, \ p'(r) = 0\
 
 Statement prerequisites:
 
-- [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md), for the étale
+- [Étale morphisms of schemes](../../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/etale-morphism-of-schemes.md), for the étale
   restriction
 
 ## Proof sketch

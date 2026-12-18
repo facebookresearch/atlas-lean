@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Elliptic-curve discrete logarithm problem](../elliptic-curve-discrete-logarithm-problem.md)
-- [Torsion Cardinality](../../../../../AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md)
+- [Torsion Cardinality](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/multiplication-formula-predicates-for-division-p/multiplication-by-an-integer-through-division-po/smul-some-eq-zero-iff.md)
 
 ## Proof depends on
 
