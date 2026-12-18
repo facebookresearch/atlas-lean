@@ -18,6 +18,7 @@ separate condition, that the relations too have a finite generating set.
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
 - [Trace ideals and central endomorphisms](trace-ideals-and-central-endomorphisms/README.md)
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md)
+- [Perturbing a module isomorphism by a map into a radical multiple](perturbing-an-isomorphism-modulo-the-radical.md)
 
 ## Nakayama and local generators
 
