@@ -12,12 +12,11 @@ Let $H_0=-d^2/dx^2$ on complex $L^2(\mathbb R,dx)$ with domain $H^2(\mathbb R)$ 
 
 ## Proof depends on
 
+
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Representation of a densely defined closed nonnegative form](../../spectral-theory/closed-nonnegative-form-representation.md): after KLMN gives closedness and semiboundedness on the free form domain, a lower shift permits nonnegative form representation.
-
-## Expansion
-
-Attach the translated unit-cell estimate (9.119) and its summation with $|q|^{1/2}$ (Lemmas 9.32–9.33, pp. 250–251), and the KLMN closure step for the form sum (Theorem 6.24, p. 175).
+- [Whole-line multiplier estimate from unit-interval masses](whole-line-cell-mass-multiplier-bound.md)
+- [KLMN closure of a relatively bounded form sum](klmn-closed-form-sum.md)
 
 ## Sources
 
