@@ -5,34 +5,39 @@ interpolant in linear regression.
 
 ## Expansion
 
-A sound expansion has separate pages for:
+1. **Model and risk.** The regression model and the existing ridgeless-estimator definition give the setup. The Hilbert-space specialization still needs the almost-sure full-row-rank argument and the formula $\hat\theta=X^{\mathsf T}(XX^{\mathsf T})^{-1}\mathbf y$, where $(X\theta)_i=\langle x_i,\theta\rangle$, $\mathbf y=(y_i)_{i=1}^n$, and $X^{\mathsf T}$ denotes the adjoint. The excess-risk definition is a separate item: $R(\hat\theta)$ is the expected difference between the squared losses of $\hat\theta$ and $\theta^*$ on an independent test pair, conditional on the training sample.
+2. **Effective ranks.** The linked definitions give $r_k$, $R_k$, and the first qualifying index $k^*$, including the empty-set convention. The linked minimization identity evaluates the objective that occurs in the noise-trace bounds; it does not establish those bounds.
+3. **Finite-sample bounds.** Separate proof steps are the reduction from risk to signal and noise (Lemma 7), the upper and lower noise-trace estimates (Lemmas 11 and 16), the signal upper bound (Appendix J), and the Gaussian worst-case lower bound (Appendix K). Theorem 4 requires constants $b,c,c_1>1$ depending only on $\sigma_x$. For $0<\delta<1$ with $\log(1/\delta)<n/c$, the large-cutoff branch $k^*\ge n/c_1$, including $k^*=+\infty$, gives $\mathbb E R(\hat\theta)\ge\sigma^2/c$. In the other branch the expected lower bound is $(\sigma^2/c)(k^*/n+n/R_{k^*}(\Sigma))$, and the upper bound with probability at least $1-\delta$ is
 
-1. **Model.** A separable Hilbert space $H$, a mean-zero covariate $x \in H$ with covariance $\Sigma$ and
-   $x = V\Lambda^{1/2} z$ for the spectral decomposition $\Sigma = V \Lambda V^{\mathsf T}$, where $z$ has independent
-   $\sigma_x^2$-sub-Gaussian components; a mean-zero response $y$ with $\theta^*$ minimizing $\mathbb{E}(y - x^{\mathsf T}\theta)^2$,
-   $\mathbb{E}[(y - x^{\mathsf T}\theta^*)^2 \mid x] \ge \sigma^2$ and $y - x^{\mathsf T}\theta^*$ conditionally $\sigma_y^2$-sub-Gaussian; almost
-   surely, the projection of the $n$ data points on the orthogonal complement of any eigenvector of $\Sigma$ spans an
-   $n$-dimensional space. The minimum-norm interpolant is $\hat\theta = X^{\mathsf T}(XX^{\mathsf T})^{-1}y$ and $R(\hat\theta)$ is its
-   excess risk.
-2. **Effective ranks.** $r_k(\Sigma) = \sum_{i > k} \lambda_i / \lambda_{k+1}$ and
-   $R_k(\Sigma) = (\sum_{i > k} \lambda_i)^2 / \sum_{i > k} \lambda_i^2$, and
-   $k^* = \min\{k \ge 0 : r_k(\Sigma) \ge b n\}$ (with $\min \emptyset = \infty$), defined when $\sum_i \lambda_i < \infty$.
-3. **Bounds** (Theorem 4 of the source). For every $\sigma_x$ there are $b, c, c_1 > 1$ such that, for $\delta < 1$ with
-   $\log(1/\delta) < n/c$: if $k^* \ge n/c_1$ then $\mathbb{E}R(\hat\theta) \ge \sigma^2/c$; otherwise, with probability at least
-   $1 - \delta$,
-   $R(\hat\theta) \le c\lVert\theta^*\rVert^2\lVert\Sigma\rVert \max\{\sqrt{r_0(\Sigma)/n},\ r_0(\Sigma)/n,\ \sqrt{\log(1/\delta)/n}\} + c\log(1/\delta)\sigma_y^2 (k^*/n + n/R_{k^*}(\Sigma))$,
-   and $\mathbb{E}R(\hat\theta) \ge \frac{\sigma^2}{c}(k^*/n + n/R_{k^*}(\Sigma))$. Moreover, there are universal $a_1, a_2, n_0$ such that
-   for all $n \ge n_0$, all $\Sigma$ and all $t \ge 0$ some $\theta^*$ with $\lVert\theta^*\rVert = t$, Gaussian $x \sim N(0, \Sigma)$ and
-   $y \mid x \sim N(x^{\mathsf T}\theta^*, \lVert\theta^*\rVert^2\lVert\Sigma\rVert)$ give, with probability at least $1/4$,
-   $R(\hat\theta) \ge \frac{1}{a_1}\lVert\theta^*\rVert^2\lVert\Sigma\rVert\, \mathbf{1}[r_0(\Sigma)/(n\log(1 + r_0(\Sigma))) \ge a_2]$.
-4. **Benign sequences.** For covariances $\Sigma_n$ indexed by the sample size, the excess risk of the minimum-norm
-   interpolant tends to zero if $r_0(\Sigma_n)/n$, $k_n^*/n$ and $n/R_{k_n^*}(\Sigma_n)$ tend to $0$, and only if
-   $r_0(\Sigma_n)/(n\log(1 + r_0(\Sigma_n)))$, $k_n^*/n$ and $n/R_{k_n^*}(\Sigma_n)$ tend to $0$; the necessity of the first
-   condition is in this weaker logarithmic form and comes from the worst-case $\theta^*$ of item 3.
+$$
+c\|\theta^*\|^2\|\Sigma\|\max\left\{\sqrt{r_0(\Sigma)/n},\ r_0(\Sigma)/n,\ \sqrt{\log(1/\delta)/n}\right\}+c\log(1/\delta)\sigma_y^2\left(k^*/n+n/R_{k^*}(\Sigma)\right).
+$$
+
+The separate Gaussian claim has universal positive constants $a_1,a_2$ and a positive integer $n_0$: for every $n\ge n_0$, covariance $\Sigma$ for which $r_0$ is defined, and $t\ge0$, some $\theta^*$ of norm $t$ gives, under $x\sim N(0,\Sigma)$ and $y\mid x\sim N(\langle x,\theta^*\rangle,t^2\|\Sigma\|)$, the following bound with probability at least $1/4$:
+
+$$
+R(\hat\theta)\ge \frac{t^2\|\Sigma\|}{a_1}\mathbf 1\left\{\frac{r_0(\Sigma)}{n\log(1+r_0(\Sigma))}\ge a_2\right\}.
+$$
+
+Here $\|\Sigma\|$ is the operator norm, $\log$ is the natural logarithm, and the outer risk expectation is over the training sample.
+4. **Risk along covariance sequences.** The linked definition records the three limits $r_0(\Sigma_n)/n\to0$, $k_n^*/n\to0$, and $n/R_{k_n^*}(\Sigma_n)\to0$. The risk implications are separate: specify the mode of convergence and uniform parameter bounds for sufficiency, and the nonvanishing noise hypothesis for necessity of the last two limits. The claimed weaker first necessary limit, $r_0(\Sigma_n)/(n\log(1+r_0(\Sigma_n)))\to0$, needs a precise worst-case quantifier over $\theta^*$ and a justification of the zero limit: the fixed-threshold indicator in Theorem 4 alone does not imply it.
 
 ## Related topics
 
 - [$r_k$ is at least one](one-le-eff-rank.md)
+
+## Depends on
+
+- [Hilbert-space linear regression with independent sub-Gaussian coordinates](hilbert-linear-regression-model.md)
+- [Minimum-norm ridgeless linear regression estimator](double-descent-and-overparameterized-regression/minimum-norm-interpolating-linear-estimator.md)
+- [Effective rank $r_k$](eff-rank.md)
+- [Effective rank $R_k$](eff-rank-large.md)
+- [First tail meeting the effective-rank threshold](effective-rank-cutoff.md)
+- [Benign covariance sequence](benign-covariance-sequence.md)
+
+## Proof depends on
+
+- [The effective-rank cutoff minimizes the trace-bound objective](trace-bound-cutoff-minimization.md)
 
 ## Sources
 
