@@ -20,14 +20,11 @@ equals $f(x)$ for $0<x<1$. The angular frequencies $a^2n^2\pi^2$ are the square 
 ## Proof depends on
 
 - [Spatial eigenvalues and eigenfunctions of a hinged unit beam](hinged-spatial-eigenpairs.md): separation supplies the spatial shapes and the constants in the temporal equations.
+- [Temporal factors of a hinged unit beam released from rest](hinged-temporal-factors.md)
 - [Simply supported modes solve the beam equation](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-beam-equation.md): each finite partial sum is built from separated solutions with temporal cosine factors.
 - [A beam mode vanishes at the left support](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-zero-left.md)
 - [A beam mode vanishes at the right support](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-zero-right.md)
 - [Simply supported mode has zero curvature at both ends](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-curvature-zero.md)
-
-## Expansion
-
-Attach the termwise check of the hinged end conditions and zero initial velocity, and the evaluation at $t=0$ using $T_n(0)=1$, in Lebl, §5.2, pp. 283–284.
 
 ## Sources
 
