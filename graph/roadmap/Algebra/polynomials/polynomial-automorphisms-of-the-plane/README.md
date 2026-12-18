@@ -10,3 +10,6 @@
 ## Strictly triangular automorphisms
 
 - [Conjugacy of strictly triangular automorphisms of the polynomial plane](strict-triangular-conjugacy-on-the-polynomial-plane.md)
+- [Conjugation by a first-coordinate shear in the polynomial plane](first-coordinate-shear-conjugation.md)
+- [Image of the polynomial finite difference under translation](polynomial-translation-finite-difference-image.md)
+- [The next-to-leading coefficient under polynomial translation](next-to-leading-coefficient-under-translation.md)
