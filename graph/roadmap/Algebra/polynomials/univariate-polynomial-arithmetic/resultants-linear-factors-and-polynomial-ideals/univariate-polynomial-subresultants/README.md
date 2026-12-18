@@ -6,7 +6,7 @@ The resultant gives one scalar. Higher orders keep polynomial information from p
 
 - [The subresultant determinant of two univariate polynomials](shifted-determinant.md)
 - [Coefficient minors and the degree bound for a subresultant](coefficient-minors.md)
-- [A subresultant has a polynomial combination with bounded cofactor degrees](bounded-cofactors.md)
+- [A bounded polynomial combination for each proper subresultant](subresultant-as-a-bounded-combination.md)
 - [Bihomogeneity of the subresultant in the two inputs](rescaling-the-inputs.md)
 
 ## Remainders and the common divisor
