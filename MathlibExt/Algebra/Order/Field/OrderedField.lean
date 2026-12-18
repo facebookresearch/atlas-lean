@@ -66,21 +66,19 @@ structure OrderedField (F : Type*) [Field F] extends StrictTotalOrder F where
 
 namespace OrderedField
 
-variable {F : Type*} [Field F]
-
 /-- **Ordered field of a compatible linear order.** Let $F$ be a field with a linear order $\le$,
-with strict order $<$, such that $a \le b$ implies $a + c \le b + c$, and such that $0 < a$ and
+with strict order $<$, such that $a < b$ implies $a + c < b + c$, and such that $0 < a$ and
 $b < c$ imply $ab < ac$, for all $a, b, c \in F$. This is the ordered field structure on $F$ given
 by the relation $<$.
 
 Source: derived here. -/
-def ofLinearOrder (F : Type*) [Field F] [LinearOrder F] [IsOrderedAddMonoid F]
+def ofLinearOrder (F : Type*) [Field F] [LinearOrder F] [AddRightStrictMono F]
     [PosMulStrictMono F] : OrderedField F where
   lt := (· < ·)
   irrefl := lt_irrefl
   trans := lt_trans
   total := lt_or_gt_of_ne
-  add_lt_add_left h z := _root_.add_lt_add_left h z
+  add_lt_add_left := _root_.add_lt_add_left
   mul_pos := _root_.mul_pos
 
 /-- **Ordered fields are strictly ordered rings.** Let $<$ be an ordered field structure on a field
@@ -90,7 +88,7 @@ $b + a \le c + a$ implies $b \le c$; and $0 < a$ and $b < c$ imply $ab < ac$ and
 Moreover $0 \le 1$, and $F$ has two distinct elements.
 
 Source: derived here. -/
-theorem isStrictOrderedRing (O : OrderedField F) :
+theorem isStrictOrderedRing {F : Type*} [Field F] (O : OrderedField F) :
     letI := partialOrderOfSO O.lt
     IsStrictOrderedRing F := by
   let := partialOrderOfSO O.lt
