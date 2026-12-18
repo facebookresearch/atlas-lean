@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.NLagrangeSpectrumDivisibility
-public import MathlibExt.NumberTheory.LagrangeUnimodularInvariance
+import MathlibExt.NumberTheory.LagrangeUnimodularInvariance
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Instances.EReal.Lemmas
@@ -45,6 +45,11 @@ divisors of $n$ with three facts about the classical approximabilities $\lambda_
   and $n\mu_1(\xi, \xi')$ are values of $\lambda_n$ and $\mu_n$ at irrational inputs.
 * `smul_spectrum_subset_nSpectrum`: $n L_1 \subseteq L_n$ and $n M_1 \subseteq M_n$ for
   $n \ge 1$.
+
+## References
+
+* [B. Dong, S. Dupont, E. M. O'Dorney and W. T. Waitkus, *Raney Transducers and the Lowest Point of
+  the n-Lagrange Spectrum* (§1, p. 2, and Proposition 13 with its proof, p. 9)][dong2025raney].
 -/
 
 namespace MetaMathlibExt
@@ -225,7 +230,10 @@ $|ad - bc| = 1$, let $x$ and $x'$ be real numbers with $cx + d \ne 0$ and $cx' +
 let $\mu_1$ be the classical Markoff approximability. Then
 $\mu_1((ax + b)/(cx + d), (ax' + b)/(cx' + d)) = \mu_1(x, x')$, in the extended reals.
 
-Source: derived here. -/
+Source: [B. Dong, S. Dupont, E. M. O'Dorney and W. T. Waitkus, *Raney Transducers and the Lowest
+Point of the n-Lagrange Spectrum* (§1, p. 2)][dong2025raney], recalled there as a classical fact
+for distinct irrational $x$ and $x'$; the statement for all real $x$ and $x'$ with
+$cx + d \ne 0$ and $cx' + d \ne 0$ is derived here. -/
 public theorem nMarkoffApproximability_one_unimodular {x x' : ℝ} (a b c d : ℤ)
     (det : |a * d - b * c| = 1) (hx : (c : ℝ) * x + d ≠ 0) (hx' : (c : ℝ) * x' + d ≠ 0) :
     nMarkoffApproximability 1 ((a * x + b) / (c * x + d)) ((a * x' + b) / (c * x' + d)) =
@@ -585,7 +593,10 @@ number, let $\xi$ be an irrational real number, and let $\lambda_k$ be the $k$-L
 approximability, so that $\lambda_1$ is the classical one. Then there is an irrational real
 number $\zeta$ with $\lambda_n(\zeta) = n\,\lambda_1(\xi)$, in the extended reals.
 
-Source: derived here. -/
+Source: [B. Dong, S. Dupont, E. M. O'Dorney and W. T. Waitkus, *Raney Transducers and the Lowest
+Point of the n-Lagrange Spectrum* (Proposition 13 and its proof, p. 9)][dong2025raney], stated
+there, as $n L_1 \subseteq L_n$, when $\lambda_1(\xi)$ is finite; the case
+$\lambda_1(\xi) = \infty$ is derived here. -/
 public theorem exists_nLagrangeApproximability_eq_mul {ξ : ℝ} (hξ : Irrational ξ) {n : ℕ}
     (hn : 1 ≤ n) :
     ∃ ζ : ℝ, Irrational ζ ∧ nLagrangeApproximability n ζ = n * nLagrangeApproximability 1 ξ := by
@@ -625,7 +636,10 @@ approximability, so that $\mu_1$ is the classical one. Then there are distinct i
 numbers $\zeta$ and $\zeta'$ with $\mu_n(\zeta, \zeta') = n\,\mu_1(\xi, \xi')$, in the extended
 reals.
 
-Source: derived here. -/
+Source: [B. Dong, S. Dupont, E. M. O'Dorney and W. T. Waitkus, *Raney Transducers and the Lowest
+Point of the n-Lagrange Spectrum* (Proposition 13 and its proof, p. 9)][dong2025raney], stated
+there, as $n M_1 \subseteq M_n$, when $\mu_1(\xi, \xi')$ is finite; the case
+$\mu_1(\xi, \xi') = \infty$ is derived here. -/
 public theorem exists_nMarkoffApproximability_eq_mul {ξ ξ' : ℝ} (hξ : Irrational ξ)
     (hξ' : Irrational ξ') (hne : ξ ≠ ξ') {n : ℕ} (hn : 1 ≤ n) :
     ∃ ζ ζ' : ℝ, Irrational ζ ∧ Irrational ζ' ∧ ζ ≠ ζ' ∧
