@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.Omics.MassDecompositionRounding
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fintype.Order
 import Mathlib.Data.Rat.Floor
 import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 import Mathlib.Order.ConditionallyCompletePartialOrder.Indexed
@@ -62,7 +63,8 @@ private lemma maxRelRoundingError_two : maxRelRoundingError 1 ![(1.4 : ℝ), 3] 
   refine le_antisymm (ciSup_le fun j => ?_) ?_
   · rw [h]
     fin_cases j <;> norm_num
-  · have := relRoundingError_le_maxRelRoundingError (b := 1) (a := ![(1.4 : ℝ), 3]) 0
+  · have : relRoundingError 1 ![(1.4 : ℝ), 3] 0 ≤ maxRelRoundingError 1 ![(1.4 : ℝ), 3] :=
+      le_ciSup (Finite.bddAbove_range _) 0
     rwa [h] at this
 
 -- For `[l, u] = [2.9, 3]` the corrected integer interval is `[⌈2.9⌉, ⌊3 + 9 / 7⌋] = [3, 4]`.
