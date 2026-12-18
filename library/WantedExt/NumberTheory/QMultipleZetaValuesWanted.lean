@@ -174,19 +174,6 @@ public theorem bzBlockIndex_cons (a b : ℕ) (ab : List (ℕ × ℕ)) :
     bzBlockIndex ((a, b) :: ab) = (a + 1) :: (List.replicate (b - 1) 1 ++ bzBlockIndex ab) :=
   rfl
 
-/-- **Spanning set of Bradley–Zhao qMZVs.** Let $\mathcal{Z}_{q,1}$ be the space
-$\mathcal{Z}_{q,d}$ of general qMZVs for $d = 1$. Then $\mathcal{Z}_{q,1}$ is the
-$\mathbb{Q}$-span of the Bradley–Zhao qMZVs $\zeta_q^{\mathrm{BZ}}(k_1, \dots, k_r)$ over all
-admissible indices, that is, all indices of natural numbers with $k_i \ge 1$ for every $i$ and
-$k_1 \ge 2$ when $r \ge 1$ (including the empty index, with
-$\zeta_q^{\mathrm{BZ}}(\varnothing) = 1$).
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 4 (`integers-2024-A6-prop-4`). -/
-public theorem_wanted qMZVSpace_one_eq_span_bzQMZV :
-    qMZVSpace 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ kᵢ ∈ k, 1 ≤ kᵢ) ∧ (∀ k₁ ∈ k.head?, 2 ≤ k₁) ∧ f = bzQMZV k}
-
 /-- **Bradley–Zhao duality for q-multiple zeta values.** For every $r \ge 0$ and all natural
 numbers $a_1, b_1, \dots, a_r, b_r \ge 1$, the Bradley–Zhao q-multiple zeta values satisfy
 
@@ -227,7 +214,6 @@ public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × �
       ∑ cs ∈ Finset.Nat.antidiagonalTuple
           (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
         bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
-
 
 /-- **Coefficients of qMZVs as polynomial functions on partitions.** Let $r \ge 1$ and let
 $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of a natural number $k_j$ and a polynomial
