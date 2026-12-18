@@ -141,7 +141,7 @@ example (w : EuclideanSpace ℝ (Fin 2)) (γ : ℝ) :
   funext y
   simp
 
-/-- On `ℝ^d`, the uniform distribution on the sphere is `main`'s `sphereLaw d`, pushed from the
+/-- On `ℝ^d`, the uniform distribution on the sphere is `sphereLaw d`, pushed from the
 unit sphere to the space. -/
 example (d : ℕ) : uniformSphere (EuclideanSpace ℝ (Fin d)) =
     (MathlibExt.Probability.FiniteKernelLearner.sphereLaw d).map Subtype.val := by
@@ -149,7 +149,7 @@ example (d : ℕ) : uniformSphere (EuclideanSpace ℝ (Fin d)) =
   · rfl
   · exact measurable_subtype_coe.aemeasurable
 
-/-- The mass that the uniform distribution on the sphere gives a measurable set is `main`'s
+/-- The mass that the uniform distribution on the sphere gives a measurable set is the
 normalized solid angle of the set. -/
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {D : Set E} (hD : MeasurableSet D) :
