@@ -460,16 +460,45 @@ private lemma cyclo : (cyclotomic 27 F).comp (1-X) = X^18 := by
 end StanfordJets
 open StanfordJets Polynomial Function
 
+-- Consequence of the last clause (not stated by any declaration): an orbit of length 18 appears
+-- before one of length 9.
 /-- **Ramified cyclotomic orbits at conductor 27.**
-For $1\le s\le18$, substitute $t\mapsto2t-t^2$ in $\mathbb F_3[t]/(t^s)$. At
-$s=18$ the cycle counts of lengths $1,2,3,6,9,18$ are respectively
-$27,351,234,88335,2106,21492783$. Those lengths first occur at
-$s=1,2,5,4,11,10$, so an orbit of length $18$ appears before one of length $9$.
+In $\mathbb F_3[t]$, $\Phi_{27}(1-t)=t^{18}$. For $1\le s\le18$, let $T_s$ be the map on
+$\mathbb F_3[t]/(t^s)$ that substitutes $2t-t^2=1-(1-t)^2$ for $t$. Then every point of $T_s$ is
+periodic, with least period dividing $18$. For each $\ell\in\{1,2,3,6,9,18\}$, let $c_s(\ell)$ be
+the number of points of least period exactly $\ell$, divided by $\ell$ (the number of
+$\ell$-cycles of $T_s$). That number of points equals $\ell\,c_s(\ell)$, and $c_s(\ell)$ is
+given by the following table:
+
+| $s$ | $\ell=1$ | $\ell=2$ | $\ell=3$ | $\ell=6$ | $\ell=9$ | $\ell=18$ |
+|---|---|---|---|---|---|---|
+| 1 | 3 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 3 | 3 | 0 | 0 | 0 | 0 |
+| 3 | 9 | 9 | 0 | 0 | 0 | 0 |
+| 4 | 9 | 9 | 0 | 9 | 0 | 0 |
+| 5 | 9 | 9 | 6 | 33 | 0 | 0 |
+| 6 | 9 | 36 | 6 | 105 | 0 | 0 |
+| 7 | 9 | 36 | 24 | 339 | 0 | 0 |
+| 8 | 9 | 36 | 24 | 1068 | 0 | 0 |
+| 9 | 27 | 108 | 72 | 3204 | 0 | 0 |
+| 10 | 27 | 108 | 72 | 3204 | 0 | 2187 |
+| 11 | 27 | 108 | 72 | 3204 | 54 | 8721 |
+| 12 | 27 | 108 | 72 | 9765 | 54 | 26217 |
+| 13 | 27 | 108 | 72 | 9765 | 216 | 85185 |
+| 14 | 27 | 108 | 72 | 9765 | 216 | 262332 |
+| 15 | 27 | 108 | 234 | 29367 | 648 | 786996 |
+| 16 | 27 | 108 | 234 | 29367 | 648 | 2381319 |
+| 17 | 27 | 108 | 234 | 29367 | 2106 | 7163559 |
+| 18 | 27 | 351 | 234 | 88335 | 2106 | 21492783 |
+
+Moreover, $T_s$ has an $\ell$-cycle (that is, $c_s(\ell)>0$) if and only if $s$ is at least
+$1,2,5,4,11,10$ for $\ell=1,2,3,6,9,18$ respectively.
 
 Source: Brian Conrad, Stanford Math 154, *Integer ring of prime-power cyclotomic field*,
-[Theorem 0.1 and Lemmas 0.2–0.4, pp. 1–2](https://math.stanford.edu/~conrad/154Page/handouts/cycint.pdf#page=2).
-Conrad identifies the prime-power cyclotomic basis and exponent action; the finite orbit
-counts and their first occurrences are derived here. -/
+[opening paragraph (p. 1) and the paragraph after Lemma 0.2 (p. 2)](https://math.stanford.edu/~conrad/154Page/handouts/cycint.pdf#page=2).
+Conrad identifies the prime-power cyclotomic basis and exponent action; the identity
+$\Phi_{27}(1-t)=t^{18}$ over $\mathbb F_3$, the periodicity, the point and cycle counts and
+their first occurrences are derived here. -/
 public theorem ramified_cyclotomic_orbits_at_conductor_27 :
     (cyclotomic 27 F).comp (1-X) = X^18 ∧
     (∀ s : I, ∀ v : Jet s, minimalPeriod (T s) v ∣ 18) ∧
