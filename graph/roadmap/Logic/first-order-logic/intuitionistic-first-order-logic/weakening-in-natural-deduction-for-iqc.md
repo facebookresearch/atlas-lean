@@ -4,6 +4,7 @@ Let $\Gamma$ and $\Delta$ be finite sets of formulas with $\Gamma \subseteq \Del
 
 ## Depends on
 
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Natural deduction for intuitionistic first-order logic](natural-deduction-for-intuitionistic-first-order-logic.md)
 
 ## Proof depends on

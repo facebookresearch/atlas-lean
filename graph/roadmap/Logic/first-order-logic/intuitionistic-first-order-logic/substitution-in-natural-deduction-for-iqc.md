@@ -4,6 +4,7 @@ Let $\Gamma$ be a finite set of formulas and $\varphi$ a formula in [natural ded
 
 ## Depends on
 
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Natural deduction for intuitionistic first-order logic](natural-deduction-for-intuitionistic-first-order-logic.md)
 
 ## Proof depends on
