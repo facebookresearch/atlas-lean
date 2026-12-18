@@ -511,14 +511,6 @@ private theorem pow_half_modEq_jacobiSym {p : ℕ} (hp : p.Prime) (a : ℤ) :
   push_cast
   rfl
 
-/- The Jacobi symbol of `Q` at a prime not dividing `Q` is `1` or `-1`. -/
-private theorem jacobiSym_ne_zero {p : ℕ} (hp : p.Prime) {a : ℤ} (ha : ¬ (p : ℤ) ∣ a) :
-    jacobiSym a p ≠ 0 := by
-  have := Fact.mk hp
-  rw [← jacobiSym.legendreSym.to_jacobiSym]
-  intro h
-  exact ha ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 ((legendreSym.eq_zero_iff p a).1 h))
-
 /- The level `p - (D/p)` as a natural number. -/
 private theorem toNat_sub_jacobiSym {p : ℕ} (hp : p.Prime) (a : ℤ) :
     (((p : ℤ) - jacobiSym a p).toNat : ℤ) = (p : ℤ) - jacobiSym a p := by
@@ -577,7 +569,8 @@ private theorem lucasU_prime_modEq_one (params : LucasSequenceParams) {p : ℕ} 
     exact dvd_add (Int.ModEq.dvd hE.symm) (dvd_mul_of_dvd_left hUn _)
   · have hQm : jacobiSym params.q p = -1 := by
       rcases jacobiSym.trichotomy params.q p with h | h | h
-      · exact absurd h (jacobiSym_ne_zero hp hpq)
+      · exact absurd h (jacobiSym.ne_zero (Int.isCoprime_iff_gcd_eq_one.mp
+          ((Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd.mpr hpq).symm))
       · exact absurd h hQ
       · exact h
     rw [hQm] at hE
