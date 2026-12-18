@@ -1,5 +1,7 @@
 # One-parameter groups of matrices
 
+- [Real trajectories from nonreal eigenmodes](nonreal-eigenmodes/README.md)
+
 - [One-parameter group of complex matrices](is-one-parameter-group.md)
 - [One-parameter group in a subgroup of the general linear group](is-one-parameter-group-in.md)
 - [The lift of a one-parameter group to the general linear group](to-gl.md)
