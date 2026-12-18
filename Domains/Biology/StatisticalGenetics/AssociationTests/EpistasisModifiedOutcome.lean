@@ -32,16 +32,20 @@ against the conditional measure `P[|S]` (`ProbabilityTheory.cond`), which is zer
 
 ## Main results
 
-* `modifiedOutcome_and_outcomeWeightedLearning`: for `A ∈ {-1, +1}` and integrable `Y`,
-  `E(Y | A = a, X = x) = μ(x) + a δ(x)`; the constant `δ₀` of a decomposition
+* `modifiedOutcome_and_outcomeWeightedLearning`: for a probability measure `P`, a measurable `A`
+  with values `±1`, a measurable `X` with values in a finite set with measurable singletons and an
+  integrable `Y`, `E(Y | A = a, X = x) = μ(x) + a δ(x)`; the constant `δ₀` of a decomposition
   `δ(X) = δ₀ + δ₁(X)` with `E δ₁(X) = 0` is `E δ(X)`; the modified outcome identity
   `δ(x) = E(Ỹ | X = x) / 2` at every genotype; and every minimizer `d*` of `R` satisfies
   `d*(x) = log (E(Y | A = +1, X = x) / E(Y | A = -1, X = x))`, with the sign of `δ(x)`, at every
   genotype where both conditional means are positive.
-* `outcomeWeightedRisk_eq_sum`: `R(d)` splits over the genotypes as
+* `outcomeWeightedRisk_eq_sum`: for a finite measure `P`, a measurable `A` with values `±1`, a
+  measurable `X` with values in a finite set with measurable singletons and an integrable `Y`,
+  `R(d)` splits over the genotypes as
   `∑ x, P(X = x) (E(Y | A = +1, X = x) φ(d x) + E(Y | A = -1, X = x) φ(-d x))`.
-* `outcomeWeightedRisk_log_div_le`: if both conditional means are positive at every genotype of
-  positive probability, the log ratio `d*` minimizes `R`.
+* `outcomeWeightedRisk_log_div_le`: under the hypotheses of `outcomeWeightedRisk_eq_sum`, if both
+  conditional means are positive at every genotype of positive probability, the log ratio `d*`
+  minimizes `R`.
 
 ## Implementation notes
 
@@ -56,7 +60,8 @@ not need. The minimization of `a φ(u) + b φ(-u)` is
 ## References
 
 * [L. Slim, C. Chatelain, C.-A. Azencott and J.-P. Vert, *Novel methods for epistasis detection
-  in genome-wide association studies* (Eqs. (2)–(6) and Lemma 1)][slim2020epistasis]
+  in genome-wide association studies* (Eqs. (1)–(6), Lemma 1 and the paragraph after
+  it)][slim2020epistasis]
 -/
 
 @[expose] public section
@@ -424,9 +429,9 @@ $t / 0 = 0$. Then:
    $\delta(x)$ have the same sign ($-1$, $0$ or $+1$).
 
 Source: [L. Slim, C. Chatelain, C.-A. Azencott and J.-P. Vert, *Novel methods for epistasis
-detection in genome-wide association studies* (Eqs. (2)–(6) and Lemma 1)][slim2020epistasis],
-which are stated there for genotypes in $\{0, 1, 2\}^p$; Lemma 1 there assumes $Y \ge 0$ and gives
-the formula for $d^*$ at every genotype. -/
+detection in genome-wide association studies* (Eqs. (1)–(6), Lemma 1 and the paragraph after
+it)][slim2020epistasis], which are stated there for genotypes in $\{0, 1, 2\}^p$; Lemma 1 there
+assumes $Y \ge 0$ and gives the formula for $d^*$ at every genotype. -/
 theorem modifiedOutcome_and_outcomeWeightedLearning [IsProbabilityMeasure P] [Finite 𝒳]
     [MeasurableSpace 𝒳] [MeasurableSingletonClass 𝒳] (hA : Measurable A)
     (hA₁ : ∀ ω, A ω = 1 ∨ A ω = -1) (hX : Measurable X) {Y : Ω → ℝ} (hY : Integrable Y P) :
