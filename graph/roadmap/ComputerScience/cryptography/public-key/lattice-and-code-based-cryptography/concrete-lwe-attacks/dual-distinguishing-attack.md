@@ -22,7 +22,7 @@ Exactness: $\langle v,As+e\rangle=(vA)s+\langle v,e\rangle$ and $vA\equiv0$. Uni
 ## Depends on
 
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
-- [The block Korkine–Zolotarev (BKZ) reduction algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/bkz-algorithm.md)
+- [The block Korkine–Zolotarev (BKZ) reduction algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/bkz-block-reduction-algorithm.md)
 - [Root-Hermite factor and the geometric series assumption](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/root-hermite-factor-and-geometric-series-assumption.md)
 - [Distinguishing advantage](../../../security-games/games-and-advantages/advantage.md)
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
