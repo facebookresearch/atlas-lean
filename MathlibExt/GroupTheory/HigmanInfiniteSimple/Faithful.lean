@@ -458,15 +458,27 @@ theorem range_toModel_eq : toModel.range = V := by
   refine le_antisymm range_toModel_le fun f hf => ⟨_, map_psi presGens_families
     presGens_map_toModel hf⟩
 
-/-- **The presented group is Thompson's group $V$.** An isomorphism from the group with six
-generators $x_0, x_1, t_0, t_1, u_0, u_1$ and the thirty-four relators of this presentation onto
-Thompson's group $V$, the group of the permutations $f$ of the Cantor space $\{0,1\}^{\mathbb N}$
-for which some $n \ge 0$ has the property that for every binary word $w$ of length $n$ there is a
-word $v$ with $f(wq) = vq$ for every sequence $q$, where $wq$ is $w$ followed by $q$. It sends each
-generator to the permutation of the same name: $x_0$ maps $00q$ to $0q$, $01q$ to $10q$ and $1q$ to
-$11q$; $t_0$ exchanges $0q$ and $10q$ and fixes the sequences beginning with $11$; $u_0$ exchanges
-$0q$ and $1q$; and $x_1$, $t_1$ and $u_1$ fix every sequence beginning with $0$ and map $1q$ to
-$1x_0(q)$, $1t_0(q)$ and $1u_0(q)$.
+/-- **The presented group is Thompson's group $V$.** An isomorphism from the group with generators
+$x_0, x_1, t_0, t_1, u_0, u_1$ and the thirty-four relators below onto Thompson's group $V$, the
+group of the permutations $f$ of the Cantor space $\{0,1\}^{\mathbb N}$ of infinite binary sequences
+(with $0$ for false and $1$ for true) for which some $n \ge 0$ has the property that for every
+binary word $w$ of length $n$ there is a word $v$ with $f(wq) = vq$ for every sequence $q$, where
+$wq$ is $w$ followed by $q$. It sends each generator to the permutation of the same name: $x_0$ maps
+$00q$ to $0q$, $01q$ to $10q$ and $1q$ to $11q$; $t_0$ exchanges $0q$ and $10q$ and fixes the
+sequences beginning with $11$; $u_0$ exchanges $0q$ and $1q$; and $x_1$, $t_1$ and $u_1$ fix every
+sequence beginning with $0$ and map $1q$ to $1x_0(q)$, $1t_0(q)$ and $1u_0(q)$. In the free group on
+six generators $x_0, x_1, t_0, t_1, u_0, u_1$, numbered $0, \dots, 5$ in this order, put
+$y_{m+1} = x_0 y_m x_0^{-1}$ for $m \ge 1$ and each letter $y \in \{x, t, u\}$, and put
+$b = x_0^{-1} x_1$. The relators are the thirty-four elements $a c^{-1}$, one for each of the
+following relations $a = c$, where "$a$ commutes with $c$" stands for the relation $ac = ca$:
+* $b$ commutes with $x_2$, $x_3$, $t_2$, $t_3$, $u_2$ and $u_3$;
+* each of $t_0^2$, $t_1^2$, $u_0^2$, $u_1^2$, $(t_0 t_1)^3$, $(t_1 t_2)^3$, $(t_0 u_1)^3$ and
+  $(t_1 u_2)^3$ equals $1$;
+* $x_2$ and $x_3$ commute with $t_0$, and $x_3$ and $x_4$ commute with $t_1$;
+* $t_0$ commutes with $t_2$, $t_3$, $u_2$ and $u_3$, and $t_1$ commutes with $t_3$, $t_4$, $u_3$ and
+  $u_4$;
+* for $m = 0$ and $m = 1$: $x_{m+1}^{-1} t_m t_{m+1} = t_m x_m^{-1}$, $t_m u_{m+1} = u_m x_m^{-1}$,
+  $x_m^{-1} t_{m+1} t_m = t_m x_{m+1}^{-1}$ and $x_m^{-1} u_{m+1} t_m = u_m$.
 
 Source: derived here. -/
 noncomputable def presEquivV : Pres ≃* V :=
