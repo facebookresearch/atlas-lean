@@ -14,7 +14,7 @@ public import MathlibExt.FieldTheory.Galois.CyclicKummer
 @[expose] public section
 
 /-!
-# Tests for cyclic extensions of degree dividing `n`
+# Tests for cyclic extensions whose degree divides `n`
 
 Compile-time checks for `exists_root_adjoin_eq_top_of_isCyclic_of_finrank_dvd`: a quadratic
 Galois extension outside characteristic two is `K(α)` with `α ^ 2 ∈ Kˣ`, the same extension over a
