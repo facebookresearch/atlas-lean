@@ -30,16 +30,17 @@ private def hits {I : Type*} [DecidableEq I] (F : Finset (Finset I)) (i j : I) :
   F.filter (fun S ↦ i∈S ∧ j∈S)
 
 /-- **Anchored pair-score gaps certify hidden clusters without calibrating individual labels.**
-Take a finite family of sets whose intersecting members are nested, with a strictly
-positive weight on each member. A pair of different labels scores the total weight of
-sets containing both, plus an arbitrary offset for each label. Each label also has an
-anchor score equal to its own offset plus a common unknown constant. All pair and
-anchor readings have additive error at most $e$. A proposed cluster has at least two
-labels and leaves at least one outside. Compare the reading for each distinct inside
-pair $i,j$ with the reading for $i,k$ for every outside $k$, subtracting the anchor
-of the second label in each reading. If all these gaps exceed $4e$, the proposed set
-is truly a member. Every member heavier than $8e$ passes. The ambient labels need not
-be ordered, and neither a binary branching rule nor measured diagonal scores are required.
+Take a finite family of finite sets of labels whose intersecting members are nested,
+with a strictly positive weight on each member. A pair of different labels scores the
+total weight of sets containing both, plus an arbitrary offset for each label. Each
+label also has an anchor score equal to its own offset plus a common unknown constant.
+All pair and anchor readings have additive error at most $e$. A proposed cluster is a
+finite set of at least two labels that leaves at least one label outside. Compare the
+reading for each distinct inside pair $i,j$ with the reading for $i,k$ for every outside
+$k$, subtracting the anchor of the second label in each reading. If all these gaps
+exceed $4e$, the proposed set is truly a member. Every such proposed cluster that is a
+member of weight greater than $8e$ passes. The ambient labels need not be ordered, and
+neither a binary branching rule nor measured diagonal scores are required.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5, Definition 3.21, p. 64. Vadhan tests paired hash outputs on distinct inputs. The noisy
