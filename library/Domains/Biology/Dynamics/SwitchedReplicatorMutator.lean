@@ -227,7 +227,7 @@ private theorem regime_eq (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ} {t
 
 -- The path at a time `t ≥ 0` before the explosion lies between some pair of consecutive jump
 -- times.
-private theorem exists_jumpTime_le_lt (_h₁ : 0 < q₁₂) (_h₂ : 0 < q₂₁)
+private theorem exists_jumpTime_le_lt
     (htend : Tendsto (fun n => (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) atTop atTop)
     {t : ℝ} (ht0 : 0 ≤ t) :
     ∃ n, (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal ≤ t ∧
@@ -328,7 +328,7 @@ private theorem continuousOn_switchedPath (h₁ : 0 < q₁₂) (h₂ : 0 < q₂�
     simp only [hT]; rw [jumpTime_succ h₁ h₂ n]; linarith [hpos n]
   have hpiece := continuousOn_switchedPath_Icc (b₁ := b₁) (b₂ := b₂) h₁ h₂ hμ₁ hμ₂ hx₀ hpos
   intro t ht
-  obtain ⟨n, hn₁, hn₂⟩ := exists_jumpTime_le_lt h₁ h₂ htend ht
+  obtain ⟨n, hn₁, hn₂⟩ := exists_jumpTime_le_lt htend ht
   rcases Nat.eq_zero_or_pos n with h0 | hpos'
   · -- `0 ≤ t < T 1`
     subst h0
@@ -763,7 +763,7 @@ private theorem switchedPath_mem_of_invariant (h₁ : 0 < q₁₂) (h₂ : 0 < q
     (ht : (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal ≤ t) :
     switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ I := by
   have ht0 : 0 ≤ t := ENNReal.toReal_nonneg.trans ht
-  obtain ⟨m, hm₁, hm₂⟩ := exists_jumpTime_le_lt h₁ h₂ htend ht0
+  obtain ⟨m, hm₁, hm₂⟩ := exists_jumpTime_le_lt htend ht0
   have hnm : n ≤ m := by
     by_contra hlt
     push Not at hlt
