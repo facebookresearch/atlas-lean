@@ -44,10 +44,10 @@ namespace MathlibExt.Analysis.PDE.FriedrichsSymmetricHyperbolicWanted
 $T$ a real number, and for $j = 1, \dots, n$, $x \in \mathbb{R}^n$ and $t \in \mathbb{R}$ let
 $A^j(x, t)$ be a real $m \times m$ matrix. The system
 $\partial_t u + \sum_{j=1}^n A^j(x, t) \, \partial_{x_j} u + B(x, t) \, u = f(x, t)$ for an
-unknown $u : \mathbb{R}^n \times [0, T] \to \mathbb{R}^m$ is symmetric hyperbolic when
-$A^j(x, t)^{\mathsf{T}} = A^j(x, t)$ for every $j$, every $x \in \mathbb{R}^n$ and every
-$t \in [0, T]$, the set of $t$ with $0 \le t \le T$, which is empty when $T < 0$. The
-lower-order coefficient $B$ and the source $f$ do not enter the condition.
+unknown $u : \mathbb{R}^n \times [0, T] \to \mathbb{R}^m$, with any lower-order coefficients
+$B(x, t) \in \mathbb{R}^{m \times m}$ and source terms $f(x, t) \in \mathbb{R}^m$, is symmetric
+hyperbolic when $A^j(x, t)^{\mathsf{T}} = A^j(x, t)$ for every $j$, every $x \in \mathbb{R}^n$
+and every $t \in [0, T]$, the set of $t$ with $0 \le t \le T$, which is empty when $T < 0$.
 
 Source: introduced here. -/
 def IsSymmetricHyperbolic {n m : ℕ} (T : ℝ)
@@ -58,13 +58,14 @@ def IsSymmetricHyperbolic {n m : ℕ} (T : ℝ)
 be natural numbers and $T$ a real number, and for $j = 0, 1, \dots, n$, $x \in \mathbb{R}^n$ and
 $t \in \mathbb{R}$ let $A^j(x, t)$ be a real $m \times m$ matrix. The system
 $A^0(x, t) \, \partial_t u + \sum_{j=1}^n A^j(x, t) \, \partial_{x_j} u + B(x, t) \, u = f(x, t)$
-for an unknown $u : \mathbb{R}^n \times [0, T] \to \mathbb{R}^m$ is symmetric hyperbolic when
-the matrices $A^0(x, t), A^1(x, t), \dots, A^n(x, t)$ are symmetric for every
-$x \in \mathbb{R}^n$ and every $t \in [0, T]$, the set of $t$ with $0 \le t \le T$, which is
-empty when $T < 0$, and one $\theta > 0$ makes every such $A^0(x, t) - \theta I_m$ positive
-semidefinite: symmetric, with $v^{\mathsf{T}} (A^0(x, t) - \theta I_m) v \ge 0$ for all
-$v \in \mathbb{R}^m$. The lower-order coefficient $B$ and the source $f$ do not enter the
-condition.
+for an unknown $u : \mathbb{R}^n \times [0, T] \to \mathbb{R}^m$, with any lower-order
+coefficients $B(x, t) \in \mathbb{R}^{m \times m}$ and source terms $f(x, t) \in \mathbb{R}^m$, is
+symmetric hyperbolic when the matrices $A^0(x, t), A^1(x, t), \dots, A^n(x, t)$ are symmetric
+for every $x \in \mathbb{R}^n$ and every $t \in [0, T]$, the set of $t$ with $0 \le t \le T$,
+which is empty when $T < 0$, and a single $\theta > 0$ makes $A^0(x, t) - \theta I_m$ positive
+semidefinite for all these $x$ and $t$, where $I_m$ is the $m \times m$ identity matrix and a
+matrix $M$ is positive semidefinite when it is symmetric and $v^{\mathsf{T}} M v \ge 0$ for all
+$v \in \mathbb{R}^m$.
 
 Source: introduced here. -/
 def IsSymmetricHyperbolicWithTimeCoeff {n m : ℕ} (T : ℝ)
