@@ -23,15 +23,21 @@ In particular, for every fixed real $u > 0$, $\lim_{x \to \infty} \frac{\Psi(x, 
 
 ## Proof depends on
 
+
 - [Smooth-number counting function $\Psi(x, y)$](smooth-number-counting-function.md)
 - [Dickman–de Bruijn functions](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/is-dickman-de-bruijn.md)
 - [Delay differential equation of the Dickman–de Bruijn function](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/delay-eq.md)
 - [Existence and uniqueness of the Dickman–de Bruijn function](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/exists-unique-is-dickman-de-bruijn.md)
 - [Vinogradov–Korobov zero-free region](../../arithmetic-functions/special-integer-classes/mean-value-of-2-n-over-squareful-numbers/zeta-ne-zero-vinogradov-korobov.md)
+- [Hildebrand’s functional identity for smooth-number counts](hildebrand-smooth-number-identity.md)
 
 ## Expansion
 
-Break the proof into: (1) establishing Hildebrand's exact functional identity $\Psi(x, y)\log x = \int_1^x \frac{\Psi(t, y)}{t}\,dt + \sum_{\substack{p^m \le x \\ p \le y}} \Psi(x/p^m, y)\log p$ by double-counting $\sum_{n \le x,\, P^+(n) \le y} \log n$; (2) proving the fixed-$u$ Dickman limit $\Psi(x, x^{1/u}) \sim x\rho(u)$ by induction on $\lceil u \rceil$ using the Buchstab identity and the Prime Number Theorem; (3) verifying the Prime Number Theorem in short intervals $[y, y + y\exp(-(\log y)^{3/5 - \varepsilon/2})]$ via the Vinogradov–Korobov zero-free region to bootstrap the ratio $\Psi(x, y) / (x\rho(u))$ inductively in steps of size $\Delta u = 1$ (Hildebrand 1986, Lemmas 1–4); and (4) tracking the error propagation across $u \le \exp((\log y)^{3/5 - \varepsilon})$ to obtain the relative error $O_\varepsilon(\log(u + 1)/\log y)$.
+The [exact functional identity](hildebrand-smooth-number-identity.md) supplies the logarithmic double-counting step. The remaining steps are:
+
+1. Establish the Buchstab identity and use it with the Prime Number Theorem to prove $\Psi(x,x^{1/u})\sim x\rho(u)$ for every fixed $u>0$ by induction on $\lceil u\rceil$. For $0<u\le 1$, the count is $\lfloor x\rfloor$ and $\rho(u)=1$.
+2. Derive the Prime Number Theorem for intervals $[y,y+y\exp(- (\log y)^{3/5-\varepsilon/2})]$ from the Vinogradov–Korobov zero-free region, and justify the induction for $\Psi(x,y)/(x\rho(u))$ in steps of size $\Delta u=1$.
+3. Bound the accumulation of errors in that induction to obtain the relative error $O_\varepsilon(\log(u+1)/\log y)$ uniformly for $y\ge 2$ and $1\le u\le\exp((\log y)^{3/5-\varepsilon})$.
 
 ## Sources
 
