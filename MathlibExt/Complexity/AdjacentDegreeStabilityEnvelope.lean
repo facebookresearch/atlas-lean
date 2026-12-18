@@ -58,9 +58,9 @@ Walsh coefficient outside degrees $j,j+1$ vanishes. Constant scores are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.29, p. 276, whose hint asks for a variance-normalized
-exponential stability lower bound at correlation one third. The stronger adjacent-integer bound
-at every interior positive correlation, its exact remainder criterion and equality cases are
-proved here. The full general-variance KKL theorem is not claimed. -/
+exponential stability lower bound at correlation one third. The lower bound for every natural
+$j$ at every $0<r<1$, and its equality case, are derived here. The full general-variance KKL
+theorem is not claimed. -/
 theorem adjacent_degree_stability_envelope {n : ℕ} (f : BoolCube n → ℝ) (r : ℝ)
     (hr : r ∈ Set.Ioo (0 : ℝ) 1) (j : ℕ) :
     let V := boolVariance f
