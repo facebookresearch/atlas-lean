@@ -22,3 +22,7 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Unary Expansion Theory](unary-expansion-theory.md)
 - [Finite Unary Expansion Theory](finite-unary-expansion-theory.md)
 - [Unary Expansion Theory subset finite](unary-expansion-theory-subset-finite.md)
+- [Finite Cartesian frame](finite-cartesian-frame.md)
+- [Intersection point of a finite Cartesian frame](finite-frame-intersection-point.md)
+- [Diagonal successor in a finite Cartesian frame](finite-frame-diagonal-successor.md)
+- [A first-order sentence for tile matching](tile-matching-first-order-sentence.md)

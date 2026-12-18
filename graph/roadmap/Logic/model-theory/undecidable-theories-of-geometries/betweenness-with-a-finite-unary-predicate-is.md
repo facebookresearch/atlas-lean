@@ -14,11 +14,20 @@ The source notes that the argument adapts to other restricted expansion classes,
 
 ## Proof depends on
 
-None.
+
+- [Finite Cartesian frame](finite-cartesian-frame.md)
+- [Intersection point of a finite Cartesian frame](finite-frame-intersection-point.md)
+- [Diagonal successor in a finite Cartesian frame](finite-frame-diagonal-successor.md)
+- [A first-order sentence for tile matching](tile-matching-first-order-sentence.md)
 
 ## Expansion
 
-The proof reduces the complement of the periodic tiling problem, which is $\Sigma^0_1$-complete (Gurevich and Koryakov): does a tile set tile some torus, a finite grid whose east border wraps to the west and north border to the south? Finite labeled Cartesian frames are defined in $(T, \beta, P)$ with $P$ finite (Lemma 5.5), labeled tori are interpreted uniformly in them (Lemma 5.6), and a sentence has a model in $\mathcal F(T, \beta)$ iff some torus is tilable; its negation lies in the theory iff no torus is tilable. A good expansion links pages for the $\Sigma^0_1$-completeness of the periodic tiling problem (Gurevich and Koryakov) and for Lemmas 5.5 and 5.6 of the source.
+The frame, intersection-point, and diagonal-successor definitions give the geometric setup for Lemmas 5.5 and 5.6. The tile-matching sentence handles the local color constraints in Theorem 5.7. The remaining steps are:
+
+- Establish Gurevich and Koryakov's $\Sigma^0_1$-completeness result for periodic tiling, and hence $\Pi^0_1$-completeness of its complement. An instance asks whether a finite nonempty tile set tiles a grid of positive width and height with horizontal and vertical successors taken modulo the respective dimensions. Theorem 2.4 cites the completeness result without proof.
+- Give a precise finite-frame labelling and establish its effective first-order definability relative to finite-predicate expansions with three named points (Lemma 5.5). Definition 5.4 uses the claimed positive-integer tile rank from Section 2.4, but ordinary lexicographic order on $\mathbb N^4$ gives some tiles infinitely many predecessors.
+- Establish the uniform first-order interpretation of labelled tori in labelled finite frames, including both wraparound relations and realization of every labelling in every positive size (Lemma 5.6). As printed, the wraparound tests use the untrimmed intersection domain, so an intersection point excluded from the torus domain can still block a wraparound edge.
+- Combine the frame sentence with the translated tile-matching sentence and existentially quantify the three named points. Establish that the resulting sentence has a model with $P$ finite exactly when some torus is tilable, so its negation belongs to the common theory exactly when no torus is tilable (Theorem 5.7).
 
 ## Sources
 
