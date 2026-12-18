@@ -19,7 +19,7 @@ For $u\in W^{1,1}_{\mathrm{loc}}(\mathbb R^n)$ the same estimate holds for Lebes
 
 ## Proof depends on
 
-- [Hadamard's lemma](../../../real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/eq-add-segment-average-fderiv-apply-sub.md): express the value difference as the integral of the derivative along the segment, which stays inside the ball.
+- [Hadamard's lemma](../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-s-theorem-in-several-variables/eq-add-segment-average-fderiv-apply-sub.md): express the value difference as the integral of the derivative along the segment, which stays inside the ball.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bound the directional derivative by the gradient length times the length of the segment.
 - [Meyers–Serrin theorem (H = W)](../../sobolev-spaces-and-variational-foundations/meyers-serrin-density-theorem.md): for the almost-everywhere clause approximate in first-order Sobolev norm on the fixed ball; convergence of the ball means and an almost-everywhere extraction for the function and its gradient potential pass the inequality to the limit.
 
