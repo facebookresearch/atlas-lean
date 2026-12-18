@@ -9,3 +9,5 @@ Faltings height (*Theta height and Faltings height*, §3), following Bost.
 - [Néron–Tate heights on Moret-Bailly models](neron-tate-heights-on-moret-bailly-models.md)
 - [Arakelov slope of a Moret-Bailly model](arakelov-slope-of-moret-bailly-models.md)
 - [Base points of Moret-Bailly models](base-points-of-moret-bailly-models.md)
+- [Isometric triviality at the zero section](cubist-zero-section.md)
+- [Translation invariance of the cubist first Chern form](cubist-chern-translation-invariance.md)
