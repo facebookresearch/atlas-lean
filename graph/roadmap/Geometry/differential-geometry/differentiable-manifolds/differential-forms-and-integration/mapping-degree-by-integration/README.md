@@ -9,5 +9,6 @@
 - [Homotopic pullbacks have equal integrals](homotopic-pullback-integrals.md): closed forms on a target of arbitrary dimension.
 - [Smooth homotopy invariance of degree](degree-under-smooth-homotopy.md): endpoint maps and the comparison with proper homotopies.
 - [Degree of a composite of smooth maps](degree-of-a-composite.md): the product formula and the identity map.
+- [Finite regular fibre with disjoint diffeomorphic sheets](finite-regular-fibre-sheets.md): the sheets over a small neighbourhood of a regular value.
 - [Measuring degree on a regular fibre](signed-fibres-over-regular-values.md): local orientation signs.
 - [What the signed count detects](degree-tests-and-signed-examples.md): fibre sizes, surjectivity and examples on circles and spheres.

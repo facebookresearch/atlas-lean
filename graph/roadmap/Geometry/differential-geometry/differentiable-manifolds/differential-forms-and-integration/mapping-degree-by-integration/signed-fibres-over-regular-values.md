@@ -26,6 +26,7 @@ $$
 
 - [Inverse function theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md), applied in source and target coordinates.
 - [Sard's theorem on open subsets of finite-dimensional spaces](../../differential-topology/sard-s-theorem/sard-euclidean-open.md) gives existence of a regular value in the smooth case by applying it in charts. The signed count at a specified regular value needs no Sard theorem; Paulin’s equal-dimensional existence argument needs only one continuous derivative.
+- [Finite regular fibre with disjoint diffeomorphic sheets](finite-regular-fibre-sheets.md)
 - [A unit-integral top form in a chart](unit-integral-form-in-a-chart.md)
 - [The signed chart rule for integration](../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 - [Top-degree integration on the connected target](../compactly-supported-forms-and-duality/finite-cover-wedge-duality.md)
