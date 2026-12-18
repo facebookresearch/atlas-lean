@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Polynomial.Taylor
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.InformationTheory.Hamming
+public import Mathlib.RingTheory.Polynomial.DegreeLT
 import Mathlib.Tactic
 
 /-!
@@ -29,16 +30,6 @@ namespace MathlibExt.Combinatorics.Coding.ResidueBlock
 open Polynomial Finset
 
 variable {F : Type*} [Field F] {m : ℕ}
-
-private noncomputable def shift (α : F) (m : ℕ) : degreeLT F m ≃ₗ[F] degreeLT F m where
-  toFun p := ⟨taylor α p.val, mem_degreeLT.mpr (by
-    simpa only [degree_taylor] using mem_degreeLT.mp p.property)⟩
-  invFun p := ⟨taylor (-α) p.val, mem_degreeLT.mpr (by
-    simpa only [degree_taylor] using mem_degreeLT.mp p.property)⟩
-  left_inv _ := Subtype.ext (by simp [taylor_taylor])
-  right_inv _ := Subtype.ext (by simp [taylor_taylor])
-  map_add' _ _ := Subtype.ext (map_add (taylor α) _ _)
-  map_smul' r p := Subtype.ext ((taylor α).map_smul r p.val)
 
 private noncomputable def scale (h : ∀ i : Fin m, (i.val.factorial : F) ≠ 0) :
     (Fin m → F) ≃ₗ[F] (Fin m → F) where
@@ -63,7 +54,7 @@ invertible.
 -/
 public noncomputable def jetEquiv (α : F) (h : ∀ i : Fin m, (i.val.factorial : F) ≠ 0) :
     degreeLT F m ≃ₗ[F] (Fin m → F) :=
-  ((shift α m).trans (degreeLTEquiv F m)).trans (scale h)
+  ((taylorLinearEquiv α m).trans (degreeLTEquiv F m)).trans (scale h)
 
 private lemma deriv_value (f : F[X]) (α : F) (j : ℕ) :
     ((derivative^[j]) f).eval α = (taylor α f).coeff j * (j.factorial : F) := by
