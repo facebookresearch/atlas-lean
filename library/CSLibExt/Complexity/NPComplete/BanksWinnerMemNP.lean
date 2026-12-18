@@ -70,62 +70,34 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 -- transitive set.
 private abbrev Certificate := List ℕ × List ℕ
 
--- `(a, b)` is an arc of the arc list `E`.
-private def arc (E : List (ℕ × ℕ)) (a b : ℕ) : Bool :=
-  E.any fun e => decide (e.1 = a) && decide (e.2 = b)
-
 -- The arcs of `E` are transitive on the entries of `L`.
 private def transOk (E : List (ℕ × ℕ)) (L : List ℕ) : Bool :=
-  L.all fun a => L.all fun b => L.all fun d => !arc E a b || !arc E b d || arc E a d
+  L.all fun a => L.all fun b => L.all fun d =>
+    !E.contains (a, b) || !E.contains (b, d) || E.contains (a, d)
 
 -- An arc `e` joins two distinct vertices below `n`, and its reverse is not an arc of `E`.
 private def arcOk (n : ℕ) (E : List (ℕ × ℕ)) (e : ℕ × ℕ) : Bool :=
-  decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2) && !arc E e.2 e.1
+  decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2) && !E.contains (e.2, e.1)
 
 -- The check of a certificate `(U, X)` against a decoded instance `(n, E, c)`.
 private def check (i : BanksWinnerInstance) (T : Certificate) : Bool :=
   decide i.2.1.Nodup && i.2.1.all (arcOk i.1 i.2.1) && decide (i.2.2 < i.1) &&
     decide T.1.Nodup && decide (T.1.length = i.1) && T.1.all (fun a => decide (a < i.1)) &&
-    T.1.all (fun a => T.1.all fun b => decide (a = b) || arc i.2.1 a b || arc i.2.1 b a) &&
+    T.1.all (fun a => T.1.all fun b =>
+      decide (a = b) || i.2.1.contains (a, b) || i.2.1.contains (b, a)) &&
     T.2.all (fun a => decide (a < i.1)) && transOk i.2.1 T.2 &&
     T.1.all (fun v => T.2.any (fun a => decide (a = v)) || !transOk i.2.1 (v :: T.2)) &&
     T.2.any (fun a => decide (a = i.2.2)) &&
-    T.2.all (fun v => decide (v = i.2.2) || arc i.2.1 i.2.2 v)
-
-private theorem arc_iff {E : List (ℕ × ℕ)} {a b : ℕ} : arc E a b = true ↔ (a, b) ∈ E := by
-  simp only [arc, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨e, he, rfl, rfl⟩
-    exact he
-  · intro h
-    exact ⟨_, h, rfl, rfl⟩
-
--- A Boolean implication.
-private theorem imp_iff_bool (p q r : Bool) :
-    (!p || !q || r) = true ↔ (p = true → q = true → r = true) := by
-  cases p <;> cases q <;> cases r <;> simp
+    T.2.all (fun v => decide (v = i.2.2) || i.2.1.contains (i.2.2, v))
 
 private theorem transOk_iff {E : List (ℕ × ℕ)} {L : List ℕ} :
     transOk E L = true ↔
       ∀ a ∈ L, ∀ b ∈ L, ∀ d ∈ L, (a, b) ∈ E → (b, d) ∈ E → (a, d) ∈ E := by
-  simp only [transOk, List.all_eq_true, imp_iff_bool, arc_iff]
+  simp [transOk, imp_iff_not_or, or_assoc]
 
--- A list of `n` distinct naturals below `n` lists every natural below `n`. Sibling membership
--- proofs carry the same glue.
-private theorem mem_of_nodup_of_length {U : List ℕ} {n : ℕ} (hd : U.Nodup) (hl : U.length = n)
-    (hb : ∀ a ∈ U, a < n) {a : ℕ} (ha : a < n) : a ∈ U := by
-  have hsub : U.toFinset ⊆ Finset.range n := fun x hx =>
-    Finset.mem_range.mpr (hb x (List.mem_toFinset.mp hx))
-  have hcard : (Finset.range n).card ≤ U.toFinset.card := by
-    rw [Finset.card_range, List.toFinset_card_of_nodup hd, hl]
-  rw [← List.mem_toFinset, Finset.eq_of_subset_of_card_le hsub hcard]
-  exact Finset.mem_range.mpr ha
-
-/-- **Soundness.** A passing certificate gives a well-formed instance in which `c` is a Banks
-winner. -/
+-- Soundness: a passing certificate gives a well-formed instance in which `c` is a Banks winner.
 private theorem check_sound {i : BanksWinnerInstance} {T : Certificate}
     (h : check i T = true) : WellFormed i ∧ BanksWinnerFeasible i := by
-  classical
   obtain ⟨n, E, c⟩ := i
   obtain ⟨U, X⟩ := T
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
@@ -134,16 +106,19 @@ private theorem check_sound {i : BanksWinnerInstance} {T : Certificate}
     simpa using List.all_eq_true.mp hUb a ha
   have hXb' : ∀ a ∈ X, a < n := fun a ha => by
     simpa using List.all_eq_true.mp hXb a ha
-  have hUall : ∀ a < n, a ∈ U := fun a ha => mem_of_nodup_of_length hU hUl hUb' ha
+  -- `U` has `n` distinct entries below `n`, so it lists every vertex.
+  have hUall : ∀ a < n, a ∈ U := fun a ha =>
+    ((List.subperm_of_subset hU fun x hx => List.mem_range.mpr (hUb' x hx)).perm_of_length_le
+      (by simp [hUl])).mem_iff.mpr (List.mem_range.mpr ha)
   have hwf : WellFormed (n, E, c) := by
     refine ⟨hE, fun e he => ?_, fun a ha b hb hab => ?_, hc⟩
     · have he' := List.all_eq_true.mp harcs e he
       simp only [arcOk, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
         decide_eq_false_iff_not] at he'
       obtain ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩ := he'
-      exact ⟨h₁, h₂, h₃, fun h => absurd (arc_iff.mpr h) (by rw [h₄]; decide)⟩
+      exact ⟨h₁, h₂, h₃, fun h => absurd (List.contains_iff_mem.mpr h) (by rw [h₄]; decide)⟩
     · have hab' := List.all_eq_true.mp (List.all_eq_true.mp hcomp a (hUall a ha)) b (hUall b hb)
-      simp only [Bool.or_eq_true, decide_eq_true_eq, arc_iff] at hab'
+      simp only [Bool.or_eq_true, decide_eq_true_eq, List.contains_iff_mem] at hab'
       rcases hab' with (hab' | hab') | hab'
       · exact absurd hab' hab
       · exact Or.inl hab'
@@ -181,7 +156,7 @@ private theorem check_sound {i : BanksWinnerInstance} {T : Certificate}
     simpa [of_decide_eq_true hac] using ha
   refine ⟨Xs, hmaxl, ⟨c, hc⟩, (hmem _).mpr hcX', rfl, fun v hv hne => ?_⟩
   have hv' := List.all_eq_true.mp htop (v : ℕ) ((hmem v).mp hv)
-  simp only [Bool.or_eq_true, decide_eq_true_eq, arc_iff] at hv'
+  simp only [Bool.or_eq_true, decide_eq_true_eq, List.contains_iff_mem] at hv'
   rcases hv' with hv' | hv'
   · exact absurd (Fin.ext hv') hne
   · exact hv'
@@ -202,8 +177,8 @@ private theorem lt_of_mem_members {n : ℕ} {X₀ : Finset (Fin n)} {a : ℕ}
 private theorem length_members_le {n : ℕ} (X₀ : Finset (Fin n)) : (members X₀).length ≤ n := by
   simpa [members] using List.length_filter_le (· ∈ X₀) (List.finRange n)
 
-/-- **Completeness.** A well-formed instance in which `c` tops a maximal transitive set `X₀`
-passes the certificate that lists every vertex and the members of `X₀`. -/
+-- Completeness: a well-formed instance in which `c` tops a maximal transitive set `X₀` passes the
+-- certificate that lists every vertex and the members of `X₀`.
 private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
     {X₀ : Finset (Fin i.1)} (hX : Maximal (IsTransitiveSet i) X₀) {c₀ : Fin i.1}
     (hc₀ : c₀ ∈ X₀) (hcv : (c₀ : ℕ) = i.2.2) (htop : ∀ v ∈ X₀, v ≠ c₀ → Dominates i c₀ v) :
@@ -215,15 +190,14 @@ private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
   refine ⟨hE, ?_, hc, List.nodup_range, List.length_range, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine List.all_eq_true.mpr fun e he => ?_
     obtain ⟨h₁, h₂, h₃, h₄⟩ := harcs e he
-    have h₅ : arc E e.2 e.1 = false := Bool.eq_false_iff.mpr fun h => h₄ (arc_iff.mp h)
-    simp [arcOk, h₁, h₂, h₃, h₅]
+    simp [arcOk, h₁, h₂, h₃, h₄]
   · exact List.all_eq_true.mpr fun a ha => decide_eq_true (List.mem_range.mp ha)
   · refine List.all_eq_true.mpr fun a ha => List.all_eq_true.mpr fun b hb => ?_
     by_cases hab : a = b
     · simp [hab]
     · rcases hcomp a (List.mem_range.mp ha) b (List.mem_range.mp hb) hab with h | h
-      · simp [arc_iff.mpr h]
-      · simp [arc_iff.mpr h]
+      · simp [h]
+      · simp [h]
   · exact List.all_eq_true.mpr fun a ha => decide_eq_true (lt_of_mem_members ha)
   · refine transOk_iff.mpr fun a ha b hb d hd hab hbd => ?_
     obtain ⟨va, hva, rfl⟩ := mem_members.mp ha
@@ -256,7 +230,7 @@ private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
       simp [hcv]
     · have hd : ((c₀ : ℕ), (u : ℕ)) ∈ E := htop u hu huc
       rw [hcv] at hd
-      simp [arc_iff.mpr hd]
+      simp [hd]
 
 /-! ### The certificate is short -/
 
@@ -264,7 +238,6 @@ private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
 -- by an arc to every other vertex, by a different arc for each.
 private theorem vertices_le_arcs {i : BanksWinnerInstance} (hw : WellFormed i) :
     i.1 ≤ i.2.1.length + 1 := by
-  classical
   obtain ⟨n, E, c⟩ := i
   obtain ⟨-, -, hcomp, -⟩ := hw
   dsimp only at hcomp ⊢
@@ -315,9 +288,10 @@ private def closeBit (l : Option Bool) : List Bool := if l = some false then [tr
 
 -- The scan that writes binary naturals in canonical form. A state `(true, _, l)` copies bits, `l`
 -- being the last bit read, and at the end writes `closeBit l`. A state `(false, p, l)` reads the
--- first frame of a pair of naturals, `p` saying that a payload bit is due; at the bit `false` that
--- closes the frame it writes `closeBit l` framed, which closes the frame it writes. Sibling
--- membership proofs carry the same scan.
+-- first frame of a pair of naturals, `p` saying that a payload bit is due, and copies its payload
+-- bits framed; at the bit `false` that closes that frame, it writes `delimit (closeBit l)`, which
+-- ends the payload written so far and closes its frame. The membership proof of k-ANONYMITY
+-- carries a similar private scan for naturals; one shared scan could serve both.
 private def canonStep :
     Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
   | (true, _, _), b => ((true, false, some b), [b])
@@ -329,10 +303,6 @@ private def canonFinish : Bool × Bool × Option Bool → List Bool
   | (true, _, l) => closeBit l
   | (false, _, _) => []
 
-private theorem getLast?_cons_or (b : Bool) (q : List Bool) (l : Option Bool) :
-    (b :: q).getLast?.or l = q.getLast?.or (some b) := by
-  cases q <;> simp [List.getLast?_cons]
-
 -- In a copying state, the scan writes the bits it reads and then the bit that ends a canonical
 -- code.
 private theorem scan_canon_rest (r : List Bool) (p : Bool) (l : Option Bool) :
@@ -340,7 +310,8 @@ private theorem scan_canon_rest (r : List Bool) (p : Bool) (l : Option Bool) :
   induction r generalizing p l with
   | nil => simp [scan, canonFinish]
   | cons b r ih =>
-    simp only [scan, canonStep, ih, List.cons_append, List.nil_append, getLast?_cons_or]
+    simp only [scan, canonStep, ih, List.cons_append, List.nil_append, List.getLast?_cons,
+      Option.some_or, Option.or_some]
 
 -- On a complete first frame `q`, the scan writes that frame with the bit that ends a canonical
 -- code appended to `q`, and then copies.
@@ -352,7 +323,7 @@ private theorem scan_canon_frame (q r : List Bool) (l : Option Bool) :
   | nil => simp [delimit, scan, canonStep]
   | cons b q ih =>
     simp only [delimit, List.cons_append, scan, canonStep, List.nil_append, ih,
-      getLast?_cons_or]
+      List.getLast?_cons, Option.some_or, Option.or_some]
 
 -- Appending the bit that ends a canonical code writes a binary natural in canonical form.
 private theorem append_closeBit (p : List Bool) :
@@ -378,8 +349,9 @@ private theorem scan_canon_pair {p : List Bool} {e : ℕ × ℕ} (h : bitDecode 
   rfl
 
 -- A decoded list has no repeated entry exactly when the multiplicity check passes on the
--- canonical codes of its entries, which a scan writes frame by frame. Sibling membership proofs
--- carry the same glue.
+-- canonical codes of its entries, which a scan writes frame by frame. The membership proof of
+-- k-ANONYMITY makes the same argument privately for its table rows; one shared lemma could serve
+-- both.
 private theorem countCheck_canon {α : Type} [BitstringEncoding α] [DecidableEq α]
     {q₀ : Bool × Bool × Option Bool}
     (hs : ∀ p a, bitDecode (α := α) p = some a → scan canonStep canonFinish q₀ p = bitEncode a)
@@ -509,13 +481,14 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
   Option.some.inj h
 
 private theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
-    (a b : List Bool) : arcRaw Er a b = arc E (decodeNat a) (decodeNat b) := by
-  rw [arcRaw, arc, anyF_decode hE]
+    (a b : List Bool) : arcRaw Er a b = E.contains (decodeNat a, decodeNat b) := by
+  rw [arcRaw, ← List.any_beq', anyF_decode hE]
   intro q e hq
   obtain ⟨e₁, e₂⟩ := e
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hq
-  simp only [arcEqRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode h₁,
-    decodeNat_eq_of_decode h₂]
+  rw [arcEqRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode h₁,
+    decodeNat_eq_of_decode h₂, Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq,
+    decide_eq_true_eq, beq_iff_eq, Prod.mk.injEq]
 
 private theorem arcOkRaw_eq (N : List Bool) {Er : List Bool} {E : List (ℕ × ℕ)}
     (hE : bitDecode Er = some E) {q : List Bool} {e : ℕ × ℕ} (hq : bitDecode q = some e) :
@@ -528,8 +501,8 @@ private theorem arcOkRaw_eq (N : List Bool) {Er : List Bool} {E : List (ℕ × �
 private theorem trans2Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
     (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) (a b : List Bool) :
     trans2Raw (delimit Er ++ (delimit Lr ++ a)) b =
-      L.all fun d => !arc E (decodeNat a) (decodeNat b) || !arc E (decodeNat b) d ||
-        arc E (decodeNat a) d := by
+      L.all fun d => !E.contains (decodeNat a, decodeNat b) ||
+        !E.contains (decodeNat b, d) || E.contains (decodeNat a, d) := by
   simp only [trans2Raw, firstFrame_delimit, afterFrame_delimit]
   rw [allF_decode hL]
   intro d v hd
@@ -539,8 +512,8 @@ private theorem trans2Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : Li
 private theorem trans1Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
     (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) (a : List Bool) :
     trans1Raw (delimit Er ++ Lr) a =
-      L.all fun b => L.all fun d => !arc E (decodeNat a) b || !arc E b d ||
-        arc E (decodeNat a) d := by
+      L.all fun b => L.all fun d => !E.contains (decodeNat a, b) || !E.contains (b, d) ||
+        E.contains (decodeNat a, d) := by
   simp only [trans1Raw, firstFrame_delimit, afterFrame_delimit]
   rw [allF_decode hL]
   intro b v hb
@@ -569,8 +542,8 @@ private theorem maxRaw_eq {Er Xr : List Bool} {E : List (ℕ × ℕ)} {X : List 
 private theorem comp1Raw_eq {Er Ur : List Bool} {E : List (ℕ × ℕ)} {U : List ℕ}
     (hE : bitDecode Er = some E) (hU : bitDecode Ur = some U) (a : List Bool) :
     comp1Raw (delimit Er ++ Ur) a =
-      U.all fun b => decide (decodeNat a = b) || arc E (decodeNat a) b ||
-        arc E b (decodeNat a) := by
+      U.all fun b => decide (decodeNat a = b) || E.contains (decodeNat a, b) ||
+        E.contains (b, decodeNat a) := by
   simp only [comp1Raw, firstFrame_delimit, afterFrame_delimit]
   rw [allF_decode hU]
   intro b v hb
@@ -580,7 +553,7 @@ private theorem comp1Raw_eq {Er Ur : List Bool} {E : List (ℕ × ℕ)} {U : Lis
 private theorem topRaw_eq (C : List Bool) {Er : List Bool} {E : List (ℕ × ℕ)}
     (hE : bitDecode Er = some E) (v : List Bool) :
     topRaw (delimit C ++ Er) v =
-      (decide (decodeNat v = decodeNat C) || arc E (decodeNat C) (decodeNat v)) := by
+      (decide (decodeNat v = decodeNat C) || E.contains (decodeNat C, decodeNat v)) := by
   simp only [topRaw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE]
 
 -- On a decoded instance and certificate, the raw check is the check.
@@ -614,7 +587,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : BanksWinnerInstance} {T : Cer
     intro a v ha
     rw [natLtRaw, decodeNat_eq_of_decode ha, en]
   have h₇ : allF comp1Raw (delimit (firstFrame (afterFrame x)) ++ firstFrame w) (firstFrame w) =
-      U.all fun a => U.all fun b => decide (a = b) || arc E a b || arc E b a := by
+      U.all fun a => U.all fun b => decide (a = b) || E.contains (a, b) || E.contains (b, a) := by
     rw [allF_decode hU]
     intro a v ha
     rw [comp1Raw_eq hE hU, decodeNat_eq_of_decode ha]
@@ -629,7 +602,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : BanksWinnerInstance} {T : Cer
     intro y a hy
     rw [natEqRaw, decodeNat_eq_of_decode hy, ec]
   have h₁₂ : allF topRaw (delimit (afterFrame (afterFrame x)) ++ firstFrame (afterFrame x))
-      (afterFrame w) = X.all fun v => decide (v = c) || arc E c v := by
+      (afterFrame w) = X.all fun v => decide (v = c) || E.contains (c, v) := by
     rw [allF_decode hX]
     intro v a hv
     rw [topRaw_eq _ hE, decodeNat_eq_of_decode hv, ec]

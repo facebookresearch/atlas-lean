@@ -66,6 +66,7 @@ private theorem cyclic_accepted : banksWinnerDec (bitEncode cyclic) = true := by
 -- the only maximal transitive set is the whole vertex set, whose top vertex is `0`.
 private abbrev transitive : BanksWinnerInstance := (3, [(0, 1), (0, 2), (1, 2)], 2)
 
+-- Deciding the unfolded feasibility needs a larger instance search than the default allows.
 set_option synthInstance.maxSize 8192 in
 private theorem transitive_rejected : banksWinnerDec (bitEncode transitive) = false := by
   have hf : ¬ BanksWinnerFeasible transitive := by
