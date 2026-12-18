@@ -103,9 +103,10 @@ encoding by $A$ is also injective, the concatenated code has dimension $t$ times
 of rows of $A$; the block generator has full row rank.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§10.5, Exercise 10.2, pp. 195–196; The exercise asks for a generator, not a rank formula for
-redundant matrices. Here injective inner encoding yields base rank equal to the basis size times
-the actual extension-field rank of the outer generator, also for dependent outer rows. -/
+§10.1, Theorem 10.1.1, p. 189 (not read; unverified), for the dimension $t$ times the number of
+rows of $A$ when both encodings are injective, and §10.5, Exercise 10.2, pp. 195–196, for the
+generator. The rank formula for an outer generator with dependent rows, and the setting of an
+arbitrary field extension with a finite basis, are derived here. -/
 theorem rank_generator [Fintype I] [Fintype J] [Fintype L] (b : Basis T F E) (A : Matrix I J E)
     (G : Matrix T L F) (hG : Function.Injective (encode G)) :
     (generator b A G).rank = Fintype.card T * A.rank ∧
