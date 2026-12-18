@@ -36,6 +36,11 @@ and placed the declarations in the `MathlibExt.Combinatorics.PeriodicTilingConje
 namespace. Mathematical
 statements are unchanged. Source: R. Greenfeld and T. Tao, `A counterexample to the periodic tiling conjecture`, Annals of Math, 200 (1) 2024. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2024-200-1-PeriodicTilingConjecture.lean
 -/
+
+/-
+In this file, the definition `IsPeriodicTilingSet` is the code taken under the notice above,
+unchanged; the theorem `isPeriodicTilingSet_iff_exists_forall_vadd_eq` is original.
+-/
 module
 
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
@@ -52,6 +57,11 @@ subgroup of finite index.
 
 * `IsPeriodicTilingSet A`: the set `A` is `s + H` for a finite set `s` and a subgroup `H` of
   finite index.
+
+## Main statements
+
+* `isPeriodicTilingSet_iff_exists_forall_vadd_eq`: a set is periodic exactly when a subgroup of
+  finite index leaves it invariant under translation.
 -/
 
 @[expose] public section
