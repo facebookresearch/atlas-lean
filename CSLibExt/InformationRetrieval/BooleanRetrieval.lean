@@ -24,9 +24,10 @@ for a term are the increasing list of documents containing it. Evaluating a
 Boolean query from the built index agrees with direct set semantics, where
 negation is complement relative to the full document universe.
 
-The cardinality bounds below are linear output-size bounds for union,
-intersection, and difference of duplicate-free postings lists. They are not a
-TimeM runtime theorem and make no relevance-quality claim.
+The cardinality bounds below are linear output-size bounds. The union bound
+assumes both postings lists are duplicate-free; the intersection and difference
+bounds only require this of the left list. They are not a TimeM runtime theorem
+and make no relevance-quality claim.
 
 ## Main declarations
 
@@ -140,18 +141,20 @@ theorem card_postings_union_le {N : ℕ} {xs ys : List (Fin N)}
   have h := Finset.card_union_le xs.toFinset ys.toFinset
   rwa [List.toFinset_card_of_nodup hx, List.toFinset_card_of_nodup hy] at h
 
-/-- Linear size bound for an intersection of two postings lists. -/
+/-- The intersection of the sets of entries of `xs` and `ys` has cardinality at most
+`xs.length + ys.length` if `xs` is duplicate-free. -/
 theorem card_postings_inter_le {N : ℕ} {xs ys : List (Fin N)}
-    (hx : xs.Nodup) (_hy : ys.Nodup) :
+    (hx : xs.Nodup) :
     (xs.toFinset ∩ ys.toFinset).card ≤ xs.length + ys.length := by
   have hsub : xs.toFinset ∩ ys.toFinset ⊆ xs.toFinset := Finset.inter_subset_left
   have hcard := Finset.card_le_card hsub
   rw [List.toFinset_card_of_nodup hx] at hcard
   omega
 
-/-- Linear size bound for a difference of two postings lists. -/
+/-- The difference of the sets of entries of `xs` and `ys` has cardinality at most
+`xs.length + ys.length` if `xs` is duplicate-free. -/
 theorem card_postings_diff_le {N : ℕ} {xs ys : List (Fin N)}
-    (hx : xs.Nodup) (_hy : ys.Nodup) :
+    (hx : xs.Nodup) :
     (xs.toFinset \ ys.toFinset).card ≤ xs.length + ys.length := by
   have hsub : xs.toFinset \ ys.toFinset ⊆ xs.toFinset := Finset.sdiff_subset
   have hcard := Finset.card_le_card hsub
