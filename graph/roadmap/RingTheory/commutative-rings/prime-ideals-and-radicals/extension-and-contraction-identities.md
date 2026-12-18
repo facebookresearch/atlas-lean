@@ -9,6 +9,7 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 
 ## Depends on
 
+- [Ring homomorphism of commutative rings with identity](ring-homomorphism.md)
 - [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../ideal.md)
@@ -17,10 +18,6 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 
 - [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
 - [Ideal of a ring](../ideal.md)
-
-## Expansion
-
-The construction uses unital ring homomorphisms (Altman and Kleiman, (1.1)).
 
 ## Remarks
 
