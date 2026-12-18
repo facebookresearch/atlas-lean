@@ -18,7 +18,6 @@ $$
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
 - [Boundary squeezing and double-exponential decay](kiselev-sverak-boundary-squeezing-inequality.md)
 - [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Expansion

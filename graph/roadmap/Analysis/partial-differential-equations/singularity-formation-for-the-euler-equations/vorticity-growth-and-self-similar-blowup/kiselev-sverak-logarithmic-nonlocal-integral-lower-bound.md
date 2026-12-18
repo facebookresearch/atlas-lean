@@ -32,12 +32,11 @@ Here $r$ and $\phi$ are polar coordinates about the origin.
 
 ## Proof depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Expansion
 
 - Prove that for the fixed odd-symmetric solution, the Lebesgue area of $\{y \in D^+ : \omega(y, t) = 1\}$ is constant in $t \ge 0$ (stated without proof in Kiselev and Šverák, 2014, Section 3, p. 1213).
-- Prove that among functions $w$ with $0\le w\le 1$ on the sector $\{2\delta\le r\le 1,\ \pi/6\le\phi\le\pi/3\}$ whose set $\{w<1\}$ has area at most $2\delta$, the integral $\int_{2\delta}^{1}\int_{\pi/6}^{\pi/3} w(r,\phi)\,r^{-1}\,d\phi\,dr$ is smallest when $\{w<1\}$ lies at the smallest values of $r$ (stated without proof in Kiselev and Šverák, 2014, Section 3, before (3.15), p. 1214).
+- Prove that among functions $w$ with $0\le w\le 1$ on the sector $\{2\delta\le r\le 1,\ \pi/6\le\phi\le\pi/3\}$ whose set $\{w<1\}$ has area at most $2\delta$, the integral $\int_{2\delta}^{1}\int_{\pi/6}^{\pi/3} w(r,\phi)\,r^{-1}\,d\phi\,dr$ is at least its value for the function equal to $0$ on the part of the sector of area $2\delta$ with the smallest $r$ and to $1$ elsewhere (stated without proof in Kiselev and Šverák, 2014, Section 3, before (3.15), p. 1214).
 
 ## Sources
 
