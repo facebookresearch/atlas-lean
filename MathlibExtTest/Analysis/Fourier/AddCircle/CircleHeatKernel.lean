@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
 import MathlibExt.Analysis.Fourier.AddCircle.CircleHeatKernel
 
 open Complex Real Filter Topology MathlibExt.Analysis.Fourier
@@ -45,5 +46,21 @@ example {t : ℝ} (ht : t ≤ 0) (θ : T) : circleHeatKernel t θ = 0 := by
   rw [norm_zero] at h
   obtain ⟨j, hj⟩ := (h.eventually (gt_mem_nhds one_pos)).exists
   exact absurd (hge j) (not_le.2 hj)
+
+-- The kernel is Mathlib's Jacobi theta function after a change of variables, at every real angle
+-- and every real `t`: the two series agree term by term, so both sides are `0` for `t ≤ 0`.
+example (t θ : ℝ) :
+    circleHeatKernel t (θ : T) = jacobiTheta₂ (θ / (2 * π)) (I * t / π) := by
+  unfold circleHeatKernel jacobiTheta₂
+  congr 1
+  funext j
+  rw [fourier_coe_apply, jacobiTheta₂_term, Complex.ofReal_exp, ← Complex.exp_add]
+  congr 1
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 pi_ne_zero
+  push_cast
+  field_simp
+  ring_nf
+  rw [Complex.I_sq]
+  ring
 
 end MathlibExtTest.Analysis.Fourier.AddCircle.CircleHeatKernel
