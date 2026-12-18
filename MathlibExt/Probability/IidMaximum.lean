@@ -37,9 +37,9 @@ share the distribution function `F t = P(X₁ ≤ t)`. For the maximum `M_n = �
 real `t`, `P(M_n ≤ t) = F t ^ n`. Consequently, for a centering `b` and a scale `a > 0`,
 `P((M_n - b) / a ≤ x) = F (b + a x) ^ n` for every real `x`.
 
-Source: R. A. Davis, *Extreme Value Theory in Time Series Analysis*, Strasbourg slides, June
-2008, slides 4–5 (“Classical Extreme Value Theory” and “Extremal Types Theorem”),
-https://irma.math.unistra.fr/~guillou/meeting/Davis1.pdf. -/
+Source: [R. A. Davis, *Extreme Value Theory in Time Series Analysis* (Strasbourg slides,
+June 2008, slides 4–5, “Classical Extreme Value Theory” and
+“Extremal Types Theorem”)][davis2008extreme]. -/
 theorem iid_maximum_cdf {Ω : Type u} {mΩ : MeasurableSpace Ω} (P : Measure Ω)
     [IsProbabilityMeasure P] (n : ℕ) (hn : 1 ≤ n) (X : Fin n → Ω → ℝ)
     (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
@@ -136,11 +136,10 @@ random variables, each with the distribution of `X 0`, whose distribution functi
 real cutoffs `t n` and every finite `τ ≥ 0`, `P(M_n ≤ t n) → e^{-τ}` if and only if
 `n (1 - F (t n)) → τ`. (The term `n = 0`, an empty maximum, does not affect either limit.)
 
-Source: M. R. Leadbetter and H. Rootzén, *Extremal Theory for Stochastic Processes*,
-preprint 1987 no. 5, Institute of Mathematical Statistics, University of Copenhagen, §1.2,
-Lemma 1.2.2, equations (1.2.2)–(1.2.3); R. A. Davis, *Extreme Value Theory in Time Series
-Analysis*, Strasbourg slides, June 2008, slide 4,
-https://irma.math.unistra.fr/~guillou/meeting/Davis1.pdf. -/
+Source: [M. R. Leadbetter and H. Rootzén, *Extremal Theory for Stochastic Processes*
+(preprint 1987 no. 5, §1.2, Lemma 1.2.2, equations (1.2.2)–(1.2.3))][leadbetter1987extremal];
+[R. A. Davis, *Extreme Value Theory in Time Series Analysis* (Strasbourg slides, June 2008,
+slide 4)][davis2008extreme]. -/
 theorem iid_maximum_tendsto_exp_neg_iff {Ω : Type u} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
     (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
