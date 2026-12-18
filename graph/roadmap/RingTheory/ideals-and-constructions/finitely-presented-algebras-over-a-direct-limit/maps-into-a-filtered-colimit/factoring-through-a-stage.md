@@ -8,10 +8,6 @@ $$g_i\circ f=\alpha_i,\qquad \lambda_i\circ g_i=g.$$
 
 This gives a factorization as an $R$-algebra map. It does not specify a unique stage or a unique representative at that stage.
 
-## Related results
-
-- [The universal property of the filtered-colimit ring](https://github.com/facebookresearch/atlas-lean/blob/df367f3bcfa625d8eb72448e1959f9d3403c83e8/graph/roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/mapping-out-of-the-filtered-limit.md), which instead describes maps out of a filtered colimit.
-
 ## Sources
 
 - A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Proposition (7.12)(2)(a)⇒(b), pp. 44–45, in the algebra case: the surjectivity direction gives a representative at one stage.
