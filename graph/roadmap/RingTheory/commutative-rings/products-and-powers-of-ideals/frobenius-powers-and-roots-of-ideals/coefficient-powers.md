@@ -1,6 +1,6 @@
 # Coefficient powers in a containing Frobenius power
 
-Let $R$ be a [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) of prime characteristic $p$ (that is, $p$ is a [prime number](../../../../NumberTheory/primes-primality/prime-number.md) and $p\cdot1=0$ in $R$), let $e\geq1$ be an integer, and set $q=p^e$ and $R^q=\{a^q:a\in R\}$. Assume that $R$ is [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) over $R^q$ with finite basis $v_1,\ldots,v_N$. Let $J=(g_1,\ldots,g_m)$ be an [ideal](../../ideal.md) of $R$, and let $h\in R$ have expressions
+Let $R$ be a [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) of prime characteristic $p$ (that is, $p$ is a [prime number](../../../../NumberTheory/primes-primality/prime-number.md) and $p\cdot1=0$ in $R$), which is *regular*, meaning that $R$ is [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) and its [localization](../../../../Algebra/modules/module-localization.md) at every prime ideal is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md), and *$F$-finite*, meaning that $R$ is a [finitely generated module](../../../modules/finitely-generated-module.md) over its subring $R^p=\{x^p:x\in R\}$, let $e\geq1$ be an integer, and set $q=p^e$ and $R^q=\{a^q:a\in R\}$. Assume that $R$ is [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) over $R^q$ with finite basis $v_1,\ldots,v_N$. Let $J=(g_1,\ldots,g_m)$ be an [ideal](../../ideal.md) of $R$, and let $h\in R$ have expressions
 
 $$
 h=\sum_{j=1}^N a_j^qv_j=\sum_{\ell=1}^m b_\ell g_\ell^q,
@@ -21,6 +21,10 @@ The generating family of $J$ may be empty; in that case $J=(0)$ and the second e
 
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Ideal of a ring](../../ideal.md)
 - [Frobenius power of an ideal](bracket-power.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
