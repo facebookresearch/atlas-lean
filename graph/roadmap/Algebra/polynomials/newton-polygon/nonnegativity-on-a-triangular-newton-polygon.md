@@ -25,13 +25,18 @@ Then $f(X)\ge0$ for every $X\in\mathbb R^2$ if and only if the condition for $y$
 
 ## Proof depends on
 
+
 - The positive rescaling in §3.2 (v3, p. 9) sets the constant coefficient to $\lambda_0$; [Real power of a product](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/mul-rpow.md) and $\sum_j\lambda_j=1$ give the same scaling factor for $c$ and $\Theta_f$.
 - In the proof of Theorem 3.8 (v3, p. 13), changing coordinate signs preserves every vertex monomial and can reverse the interior monomial precisely when an exponent of $y$ is odd.
 - Proposition 3.4 and the proof of Theorem 3.8 (v3, pp. 11–14) use the attained minimum at $c=-\Theta_f$ on the positive orthant and compare the polynomial there as $c$ varies.
+- [Positive scaling normalizes a triangular circuit polynomial](triangular-circuit-positive-scaling.md)
+- [Sign reduction for a triangular circuit polynomial](triangular-circuit-orthant-reduction.md)
+- [A positive zero at the negative circuit number](triangular-circuit-threshold-zero.md)
+- [Pointwise comparison with the threshold polynomial](triangular-circuit-coefficient-order.md)
 
 ## Expansion
 
-Formalize the two-dimensional interior-point case of the circuit-number criterion in Theorem 3.8.
+Establish that the threshold zero is a global minimum of the normalized polynomial on the positive quadrant. The source uses the logarithmic standard form of Proposition 3.1, the unique minimum for a negative interior coefficient in Proposition 3.3, and the stationarity calculation in Proposition 3.4. Complete the two-dimensional interior-point criterion by applying the coefficient comparison at the threshold zero for necessity and throughout the positive quadrant for sufficiency. Transfer the bounds using sign reduction and positive scaling; when the interior exponent is even and its coefficient is nonnegative, nonnegativity follows term by term.
 
 ## Sources
 
