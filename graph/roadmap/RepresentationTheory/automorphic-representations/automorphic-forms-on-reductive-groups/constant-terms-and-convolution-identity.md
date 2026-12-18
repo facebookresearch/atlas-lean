@@ -35,25 +35,29 @@ Let $k$, $G$, $K = K_\infty K_f$, $G_\infty$ and the centre $\mathcal{Z}$ of the
 
 ## Expansion
 
-A good expansion has pages for Harish-Chandra's convolution identity and uniform moderate growth, for the
-behaviour along the split centre, for the automorphy of constant terms on the Levi factors with
-Harish-Chandra's homomorphism, and for the choice of a central character for an irreducible subquotient, each
-with a precise statement and the locators below.
+The existing convolution-identity page supplies the statements of Harish-Chandra’s identity and uniform moderate growth; no separate automorphic-form specialization is needed.
 
-A good expansion also writes out these steps of its own proof:
+For the centre of $G$, isolate the proof that automorphic forms are finite under $Z_G(\mathbb A)$ (Langlands’s Lemma 3, which refers to Borel–Jacquet for the proof). Separately, prove Borel’s §6.6 expansion $\varphi(xa)=\sum_i Q_i(a)(P_i\varphi)(x)$ for smooth $\mathcal Z$-finite functions, with $x\in G(\mathbb A)^1$, $a\in A_G(\mathbb R)^0$, exponential polynomials $Q_i$, and $P_i\in\mathcal Z$. This is the step that reduces the split-centre dependence to functions on $G(\mathbb A)^1$.
 
-- the expansion $\varphi(xa) = \sum_i Q_i(a) (P_i \varphi)(x)$ of a smooth $\mathcal{Z}$-finite function along $A_G(\mathbb{R})^0$, with exponential polynomials $Q_i$ (Borel, 6.6), for the split centre.
+For Levi constant terms, moderate growth is isolated. The remaining automorphy argument must establish smoothness, finiteness for the indicated maximal compact subgroup and control of its types, and finiteness under $\mathcal Z(\mathfrak m)$ via Harish-Chandra’s homomorphism and the module-finiteness argument in Borel’s §7.4(c). The homomorphism already has a referenced page.
+
+The cuspidal-slice space is defined separately, and the central-character choice is isolated conditional on three inputs. To obtain the unconditional choice, establish central finiteness on the slices by applying Langlands’s Lemma 3 to $M$; prove finiteness of $P(\mathbb A)\backslash G(\mathbb A)/K$, used in the opening sentence of the proof of Lemma 6; and construct the lattice $B\subseteq Z_M(\mathbb A)$ for which $BZ_M(k)$ is closed and $BZ_M(k)\backslash Z_M(\mathbb A)$ is compact, as used in the lattice paragraph of that proof (author’s version, p. 3). The finite-orbit page uses the first two inputs, not their proofs. The central-character choice does not assert semisimplicity of the ambient space: the $\mathrm{GL}_1$ example remains nonsplit after twisting by any character. The weighted cuspidal decomposition for a fixed central character remains on its separate page, downstream of cuspidal discreteness.
 
 ## Depends on
 
+
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-and-automorphic-representations.md), for automorphic forms, constant terms and cusp forms
 - [Harish-Chandra modules](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/harish-chandra-modules.md), for $(\mathfrak{g}, K)$-modules and the centre of the enveloping algebra
+- [Functions with cuspidal Levi slices](functions-with-cuspidal-levi-slices.md)
 
 ## Proof depends on
+
 
 - [Harish-Chandra's convolution identity and uniform moderate growth](harish-chandra-convolution-identity.md), for the convolution identity and uniform moderate growth of automorphic forms
 - [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the stability of moderate growth under right translation by the compact support of $\alpha$, used through $D(\varphi \star \alpha) = \varphi \star D\alpha$ (Borel, §4.3), which does not prove the convolution identity itself; and for the finiteness of class numbers, applied to the centre, behind the finiteness under $Z_G(\mathbb{A})$ (Langlands's Lemma 3)
 - [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/g-k-modules-and-harish-chandra-homomorphism.md), for Harish-Chandra's homomorphism $\mathcal{Z}(\mathfrak{g}) \to \mathcal{Z}(\mathfrak{m})$ with $(z\varphi)_P = \nu(z)\varphi_P$ and the finiteness of $\mathcal{Z}(\mathfrak{m})$ as a module over its image, which give the finite codimension of the annihilator of a constant term (Borel, 7.4 (c))
+- [Moderate growth of Levi constant terms](moderate-growth-of-levi-constant-terms.md)
+- [A Levi central character for an irreducible subquotient](levi-central-character-for-subquotients.md)
 
 ## Sources
 

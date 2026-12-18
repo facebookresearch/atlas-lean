@@ -14,3 +14,7 @@ Automorphic forms and automorphic representations of a reductive group over a nu
 - [Eisenstein series and their meromorphic continuation](eisenstein-series.md)
 - [Automorphic representations as constituents of induced representations](automorphic-representations-as-constituents-of-induced-representations.md)
 - [Square-integrable K-finite and Z-finite functions are automorphic forms](square-integrable-automorphic-forms.md)
+- [Moderate growth of Levi constant terms](moderate-growth-of-levi-constant-terms.md)
+- [Functions with cuspidal Levi slices](functions-with-cuspidal-levi-slices.md)
+- [Finite Levi-central orbits from finite slice orbits](finite-central-orbits-from-levi-slices.md)
+- [A Levi central character for an irreducible subquotient](levi-central-character-for-subquotients.md)
