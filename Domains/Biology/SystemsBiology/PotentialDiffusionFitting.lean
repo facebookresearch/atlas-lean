@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.MeasureTheory.OptimalTransport.Wasserstein
 public import MathlibExt.Probability.Statistics.Resampling.BootstrapMeanCLT
 public import Mathlib.Analysis.Calculus.Gradient.Basic
@@ -16,7 +15,31 @@ public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Order.Filter.Extr
 
-/-! # Potential-driven diffusion fitted to unpaired cell snapshots -/
+/-!
+# Potential-driven diffusion fitted to unpaired cell snapshots
+
+`snapshotLaw` is the empirical law of a snapshot of cells, `DiffusionSimulation` holds the data of
+a simulation, `ModelsPotential` states the conditions under which those data simulate the
+diffusion driven by a potential, and `fittingLoss` is the Wasserstein loss of a potential.
+`fittingLossMinimizers` is the set of potentials of a class that minimize that loss over the
+class, for arbitrary observed and predicted laws, and `fittedPotentials` is that set for the
+empirical laws of the snapshots and the laws the simulations predict.
+
+## Main definitions
+
+* `fittingLossMinimizers`: the potentials of a class that minimize the fitting loss over it.
+* `fittedPotentials`: the potentials fitted to unpaired single-cell time series.
+
+## Implementation notes
+
+* The declarations keep the names, namespace, statements and docstrings they had as wanted
+  statements, so that their pages stay linked.
+* `fittedPotentials` is `fittingLossMinimizers` applied to the empirical laws of the snapshots and
+  to the simulated laws, so its defining law holds by `Iff.rfl`. It uses none of the conditions on
+  the observations and the simulations, which it keeps from the wanted statement.
+* `CellState` and the fields of `DiffusionSimulation` carry no docstring and get no page; each has
+  a comment.
+-/
 
 @[expose] public section
 
@@ -26,6 +49,8 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein
 open scoped ENNReal NNReal
 
+-- The state space `ℝᵏ` of a cell, with the Euclidean distance.
+@[nolint docBlame]
 abbrev CellState (k : ℕ) := EuclideanSpace ℝ (Fin k)
 
 /-- The empirical probability distribution `(1/m) ∑_{j<m} δ_{x_j}` of a nonempty cell snapshot
@@ -44,6 +69,10 @@ structure DiffusionSimulation (k n : ℕ) (Ω : Type*) where
   noise : Fin n → ℕ → Ω → CellState k
   trajectory : Fin n → ℕ → Ω → CellState k
   predicted : Fin n → ProbabilityMeasure (CellState k)
+
+-- The fields are introduced by the docstring of `DiffusionSimulation`.
+attribute [nolint docBlame] DiffusionSimulation.path DiffusionSimulation.brownian
+  DiffusionSimulation.noise DiffusionSimulation.trajectory DiffusionSimulation.predicted
 
 /-- The potential `Ψ` drives the diffusion `dX = -∇Ψ(X) dt + √(2σ²) dW` and its Euler–Maruyama
 simulation. `Ψ` is differentiable. The path `X` is measurable at each time and almost surely
@@ -98,6 +127,37 @@ noncomputable def fittingLoss (k n : ℕ) (σ τ : ℝ)
     ((τ * ∑ j ∈ Finset.range (count (Fin.last n)),
       Ψ (cells (Fin.last n) j) / σ ^ 2 : ℝ) : EReal)
 
+/-- **Potentials minimizing the Wasserstein fitting loss.** Let $k$ and $n$ be natural numbers,
+$\sigma, \tau \in \mathbb{R}$, $m_0, \dots, m_n$ natural numbers, $x_{i,j} \in \mathbb{R}^k$
+points for $i = 0, \dots, n$ and $j \in \mathbb{N}$, $\hat\rho_0, \dots, \hat\rho_n$ probability
+measures on $\mathbb{R}^k$, and, for each potential $\Psi : \mathbb{R}^k \to \mathbb{R}$,
+probability measures $\rho_\Psi(1), \dots, \rho_\Psi(n)$ on $\mathbb{R}^k$, where $\mathbb{R}^k$
+carries the Euclidean distance. For a set $K$ of potentials, this is the set of $\Psi \in K$ with
+$L(\Psi) \le L(\Phi)$ for every $\Phi \in K$, where
+
+$$
+L(\Psi) = \sum_{i=1}^{n} W_2\big(\hat\rho_i, \rho_\Psi(i)\big)^2 +
+\tau \sum_{j < m_n} \frac{\Psi(x_{n,j})}{\sigma^2}.
+$$
+
+The loss $L$ takes values in the extended reals: $W_2$ is the quadratic Wasserstein distance,
+with values in $[0, \infty]$, so that $L(\Psi) = +\infty$ when a transport cost is infinite, and
+$\Psi(x_{n,j})/\sigma^2$ is read as $0$ when $\sigma = 0$.
+
+Source: derived here, by restating the fitted potentials of the page "Potential-driven diffusion
+fitted to single-cell time series by a Wasserstein loss" for arbitrary laws, without its
+assumptions on the observations and the simulations. -/
+def fittingLossMinimizers (k n : ℕ) (σ τ : ℝ)
+    (count : Fin (n + 1) → ℕ) (cells : Fin (n + 1) → ℕ → CellState k)
+    (observed : Fin (n + 1) → ProbabilityMeasure (CellState k))
+    (predicted : (CellState k → ℝ) → Fin n → ProbabilityMeasure (CellState k))
+    (K : Set (CellState k → ℝ)) : Set (CellState k → ℝ) :=
+  {Ψ | Ψ ∈ K ∧ IsMinOn (fittingLoss k n σ τ count cells observed predicted) K Ψ}
+
+-- The value is `fittingLossMinimizers`, applied to the empirical laws of the snapshots and to the
+-- simulated laws; it uses none of the hypotheses below except `hcount`, nor `P`, `PObs`, `time`,
+-- `steps` and `ρ`, all kept verbatim from the wanted statement.
+set_option linter.unusedVariables false in
 /-- Define the set of potentials fitted to unpaired single-cell time series by
 potential-driven diffusion and a squared quadratic Wasserstein loss, with entropic
 weight `τ ≥ 0` and final-time regularizer `τ ∑ⱼ Ψ(xⱼ) / σ²`.
@@ -119,7 +179,8 @@ Source: G. H. T. Yeo, S. D. Saksena and D. K. Gifford, "Generative modeling of s
 time series with PRESCIENT enables prediction of cell trajectories with interventions",
 Nature Communications 12 (2021), Methods, Equations (1)–(3),
 https://doi.org/10.1038/s41467-021-23518-w. -/
-public def_wanted fittedPotentials (k n : ℕ) (hn : 0 < n)
+@[nolint unusedArguments]
+public noncomputable def fittedPotentials (k n : ℕ) (hn : 0 < n)
     (Ω ΩObs : Type*) [MeasurableSpace Ω] [MeasurableSpace ΩObs]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (PObs : Measure ΩObs) [IsProbabilityMeasure PObs]
@@ -138,6 +199,9 @@ public def_wanted fittedPotentials (k n : ℕ) (hn : 0 < n)
       Ψ ∈ K ∧ IsMinOn
         (fittingLoss k n σ τ count (fun i j => samples i j ωObs)
           (fun i => snapshotLaw k (count i) (fun j => samples i j ωObs) (hcount i))
-          (fun Ψ i => (model Ψ).predicted i)) K Ψ }
+          (fun Ψ i => (model Ψ).predicted i)) K Ψ } :=
+  ⟨fittingLossMinimizers k n σ τ count (fun i j => samples i j ωObs)
+    (fun i => snapshotLaw k (count i) (fun j => samples i j ωObs) (hcount i))
+    (fun Ψ i => (model Ψ).predicted i) K, fun _ => Iff.rfl⟩
 
 end WantedExt.Biology.PotentialDiffusionFittingWanted
