@@ -12,7 +12,11 @@ Part 1 sums the geometric series $\sum_{k \ge 1} (1 - a) a^{k-1} e^{-ik\theta}$,
 
 ## Depends on
 
-- [Discrete-time Fourier transform of absolutely summable sequences](../../../Analysis/harmonic-analysis/fourier-transform/discrete-time-fourier-transform-of-summable-sequences.md): the frequency response is the transform of the absolutely summable impulse response
+- [Discrete-time Fourier transform](../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/dtft.md): the frequency response is the transform of the impulse response
+
+## Proof depends on
+
+- [Discrete-time Fourier transform of absolutely summable sequences](../../../Analysis/harmonic-analysis/fourier-transform/discrete-time-fourier-transform-of-summable-sequences.md): the transform of the absolutely summable impulse response is the absolutely convergent series
 
 ## Sources
 

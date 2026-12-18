@@ -188,6 +188,54 @@ theorem maximalBias_mem_Icc {V : Type*} [Fintype V] (d : V → V → ℝ) {S T :
     rw [hzero]
     exact Set.mem_Icc.mpr ⟨le_rfl, zero_le_one⟩
 
+/-- A `[0,1]` Lipschitz score yields a fair classifier with the same gap. -/
+private theorem gap_le_maximalBias_of_lipschitz01 {V : Type*} [Fintype V]
+    (d : V → V → ℝ) {S T : V → ℝ} (hS : IsDist S) (hT : IsDist T)
+    (f : V → ℝ) (hf0 : ∀ x, 0 ≤ f x) (hf1 : ∀ x, f x ≤ 1)
+    (hlip : ∀ x y, |f x - f y| ≤ d x y) :
+    (∑ x, S x * f x) - (∑ x, T x * f x) ≤ maximalBias d S T := by
+  classical
+  set M : V → Fin 2 → ℝ := fun x => ![f x, 1 - f x] with hM
+  have hrows : ∀ x, IsDist (M x) := by
+    intro x
+    refine ⟨?_, ?_⟩
+    · rw [Fin.forall_fin_two]
+      constructor
+      · change 0 ≤ ![f x, 1 - f x] 0
+        rw [Matrix.cons_val_zero]
+        exact hf0 x
+      · change 0 ≤ ![f x, 1 - f x] 1
+        rw [Matrix.cons_val_one, Matrix.cons_val_zero]
+        have h := hf1 x
+        linarith
+    · change ∑ o, ![f x, 1 - f x] o = 1
+      rw [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_zero]
+      ring
+  have hfair : IsLipschitzFair d M := by
+    refine ⟨hrows, fun x y => ?_⟩
+    rw [tvDist_binary_eq (hrows x) (hrows y)]
+    have hred : M x 0 - M y 0 = f x - f y := by
+      simp only [hM, Matrix.cons_val_zero]
+    rw [hred]
+    exact hlip x y
+  have hval : (S ᵥ* Matrix.of M) 0 - (T ᵥ* Matrix.of M) 0
+      = (∑ x, S x * f x) - (∑ x, T x * f x) := by
+    simp only [Matrix.vecMul_apply_eq_sum]
+    change (∑ x, S x * M x 0) - (∑ x, T x * M x 0)
+      = (∑ x, S x * f x) - (∑ x, T x * f x)
+    have eS : (∑ x, S x * M x 0) = ∑ x, S x * f x := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      simp only [hM, Matrix.cons_val_zero]
+    have eT : (∑ x, T x * M x 0) = ∑ x, T x * f x := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      simp only [hM, Matrix.cons_val_zero]
+    rw [eS, eT]
+  have hle : (S ᵥ* Matrix.of M) 0 - (T ᵥ* Matrix.of M) 0 ≤ maximalBias d S T :=
+    le_ciSup (bddAbove_range_biasVal d hS hT) ⟨M, hfair⟩
+  rw [hval] at hle
+  exact hle
+
 /-- **Statistical parity up to the maximal bias.** Let `M` be a classifier on a finite outcome
 set that is individually fair with respect to a task metric `d` (every row a probability
 distribution and `tvDist (M x) (M y) ≤ d x y`), and let `S` and `T` be probability
@@ -235,75 +283,24 @@ theorem tvDist_vecMul_le_maximalBias {V O : Type*} [Fintype V] [Fintype O]
     rw [e1, e2] at hsplit
     unfold tvDist
     linarith [hsplit, hsplit0]
-  have hbinary : ∀ E : Finset O, ∃ M' : V → Fin 2 → ℝ, IsLipschitzFair d M' ∧
-      (S ᵥ* Matrix.of M') 0 - (T ᵥ* Matrix.of M') 0
-        = (∑ o ∈ E, (S ᵥ* Matrix.of M) o)
-          - (∑ o ∈ E, (T ᵥ* Matrix.of M) o) := by
-    intro E
-    refine ⟨fun x => ![∑ o ∈ E, M x o, ∑ o ∈ Eᶜ, M x o], ?_, ?_⟩
-    · have hrows : ∀ x, IsDist
-          ((fun x : V => ![∑ o ∈ E, M x o, ∑ o ∈ Eᶜ, M x o]) x) := by
-        intro x
-        refine ⟨?_, ?_⟩
-        · rw [Fin.forall_fin_two]
-          constructor
-          · simp only [Matrix.cons_val_zero]
-            exact Finset.sum_nonneg (fun o _ => (hM.1 x).1 o)
-          · simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
-            exact Finset.sum_nonneg (fun o _ => (hM.1 x).1 o)
-        · rw [Fin.sum_univ_two]
-          simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
-          have hrow := (hM.1 x).2
-          have hcompl := Finset.sum_compl_add_sum E (fun o => M x o)
-          rw [add_comm, hcompl]
-          exact hrow
-      refine ⟨hrows, fun x y => ?_⟩
-      rw [tvDist_binary_eq (hrows x) (hrows y)]
-      have hsumxy : ∑ i, M x i = ∑ i, M y i := by
-        rw [(hM.1 x).2, (hM.1 y).2]
-      have h := abs_event_sub_le_tvDist (M x) (M y) hsumxy E
-      have hred : ((fun x : V => ![∑ o ∈ E, M x o, ∑ o ∈ Eᶜ, M x o]) x 0
-          - (fun x : V => ![∑ o ∈ E, M x o, ∑ o ∈ Eᶜ, M x o]) y 0)
-          = (∑ o ∈ E, M x o) - (∑ o ∈ E, M y o) := by
-        simp only [Matrix.cons_val_zero]
-      rw [hred]
-      exact h.trans (hM.2 x y)
-    · simp only [Matrix.vecMul_apply_eq_sum]
-      change (∑ x, S x * (∑ o ∈ E, M x o)) - (∑ x, T x * (∑ o ∈ E, M x o))
-        = (∑ o ∈ E, (S ᵥ* Matrix.of M) o)
-          - (∑ o ∈ E, (T ᵥ* Matrix.of M) o)
-      have eS : (∑ x, S x * (∑ o ∈ E, M x o))
-          = ∑ o ∈ E, (S ᵥ* Matrix.of M) o := by
-        simp only [Finset.mul_sum]
-        have hswap : (∑ x, ∑ o ∈ E, S x * M x o)
-            = ∑ o ∈ E, ∑ x, S x * M x o := Finset.sum_comm
-        rw [hswap]
-        refine Finset.sum_congr rfl fun o _ => ?_
-        exact (Matrix.vecMul_apply_eq_sum S (Matrix.of M) o).symm
-      have eT : (∑ x, T x * (∑ o ∈ E, M x o))
-          = ∑ o ∈ E, (T ᵥ* Matrix.of M) o := by
-        simp only [Finset.mul_sum]
-        have hswap : (∑ x, ∑ o ∈ E, T x * M x o)
-            = ∑ o ∈ E, ∑ x, T x * M x o := Finset.sum_comm
-        rw [hswap]
-        refine Finset.sum_congr rfl fun o _ => ?_
-        exact (Matrix.vecMul_apply_eq_sum T (Matrix.of M) o).symm
-      rw [eS, eT]
-  obtain ⟨M', hM'fair, hval⟩ := hbinary
-    (Finset.univ.filter (fun o => (T ᵥ* Matrix.of M) o < (S ᵥ* Matrix.of M) o))
-  have hEval : (∑ o ∈ Finset.univ.filter
-        (fun o => (T ᵥ* Matrix.of M) o < (S ᵥ* Matrix.of M) o),
-          (S ᵥ* Matrix.of M) o)
-      - (∑ o ∈ Finset.univ.filter
-        (fun o => (T ᵥ* Matrix.of M) o < (S ᵥ* Matrix.of M) o),
-          (T ᵥ* Matrix.of M) o)
+  have hsumxy : ∀ x y, ∑ o, M x o = ∑ o, M y o := fun x y => by
+    rw [(hM.1 x).2, (hM.1 y).2]
+  have hswap : ∀ (W : V → ℝ) (E : Finset O),
+      (∑ x, W x * ∑ o ∈ E, M x o) = ∑ o ∈ E, (W ᵥ* Matrix.of M) o := by
+    intro W E
+    simpa [dotProduct, Finset.sum_apply, Matrix.vecMul_apply_eq_sum] using
+      dotProduct_sum W E (fun o x => M x o)
+  set E := Finset.univ.filter (fun o => (T ᵥ* Matrix.of M) o < (S ᵥ* Matrix.of M) o)
+  have hEval : (∑ o ∈ E, (S ᵥ* Matrix.of M) o) - (∑ o ∈ E, (T ᵥ* Matrix.of M) o)
       = tvDist (S ᵥ* Matrix.of M) (T ᵥ* Matrix.of M) := by
     have h := hkey _ _ hsum
     rwa [Finset.sum_sub_distrib] at h
-  have hle : (S ᵥ* Matrix.of M') 0 - (T ᵥ* Matrix.of M') 0
-      ≤ maximalBias d S T :=
-    le_ciSup (bddAbove_range_biasVal d hS hT) ⟨M', hM'fair⟩
-  rw [hval, hEval] at hle
+  -- The `M`-mass of the event `E` is a fair `[0,1]`-valued score.
+  have hle := gap_le_maximalBias_of_lipschitz01 d hS hT (fun x => ∑ o ∈ E, M x o)
+    (fun x => Finset.sum_nonneg fun o _ => (hM.1 x).1 o)
+    (fun x => (Finset.sum_le_univ_sum_of_nonneg (hM.1 x).1).trans_eq (hM.1 x).2)
+    (fun x y => (abs_event_sub_le_tvDist (M x) (M y) (hsumxy x y) E).trans (hM.2 x y))
+  rw [hswap S E, hswap T E, hEval] at hle
   exact hle
 
 /-- **The maximal bias is at most the earthmover distance.** For a task metric `d` with
@@ -364,75 +361,32 @@ private theorem strong_duality_fintype {ι κ : Type*} [Fintype ι] [Fintype κ]
     refine ⟨fun i => x (eι.symm i), fun i => hx _, fun j => ?_⟩
     rw [hmulF, hbF']
     exact hAx _
+  have hpullA : ∀ xF : Fin (Fintype.card ι) → ℝ, (∀ j, (AF *ᵥ xF) j ≤ bF j) →
+      ∀ j : κ, (∑ i, A j i * xF (eι i)) ≤ b j := by
+    intro xF hAxF j
+    have hj := hAxF (eκ j)
+    change ((Matrix.of A).submatrix eκ.symm eι.symm *ᵥ xF) (eκ j) ≤ bF (eκ j) at hj
+    rw [Matrix.submatrix_mulVec_equiv] at hj
+    simpa [Matrix.mulVec_apply_eq_sum, Function.comp_def, hbF'] using hj
+  have hpullc : ∀ xF : Fin (Fintype.card ι) → ℝ, cF ⬝ᵥ xF = ∑ i, c i * xF (eι i) :=
+    fun xF => comp_equiv_symm_dotProduct c xF eι
   have hbddF : ∃ M : ℝ, ∀ x : Fin (Fintype.card ι) → ℝ,
       (∀ i, 0 ≤ x i) → (∀ j, (AF *ᵥ x) j ≤ bF j) → cF ⬝ᵥ x ≤ M := by
     obtain ⟨M, hM⟩ := hbdd
     refine ⟨M, fun xF hxF hAxF => ?_⟩
-    have h1 : ∀ j : κ, (∑ i, A j i * (fun i => xF (eι i)) i) ≤ b j := by
-      intro j
-      have hj := hAxF (eκ j)
-      simp only [Matrix.mulVec, dotProduct, hAF', hbF'] at hj
-      have e1 : (∑ i : Fin (Fintype.card ι), A (eκ.symm (eκ j)) (eι.symm i) * xF i)
-          = ∑ i, A j i * xF (eι i) := by
-        have h := Equiv.sum_comp eι (fun i : Fin (Fintype.card ι) =>
-          A (eκ.symm (eκ j)) (eι.symm i) * xF i)
-        rw [← h]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [eκ.symm_apply_apply, eι.symm_apply_apply]
-      rw [e1] at hj
-      simpa using hj
-    have h2 := hM (fun i => xF (eι i)) (fun i => hxF _) h1
-    have e2 : cF ⬝ᵥ xF = ∑ i, c i * xF (eι i) := by
-      simp only [dotProduct, hcF']
-      have h := Equiv.sum_comp eι (fun i : Fin (Fintype.card ι) =>
-        c (eι.symm i) * xF i)
-      rw [← h]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [eι.symm_apply_apply]
-    rw [e2]
-    exact h2
+    rw [hpullc]
+    exact hM (fun i => xF (eι i)) (fun i => hxF _) (hpullA xF hAxF)
   obtain ⟨xF, yF, hxF, hAxF, hyF, hAyF, heq⟩ :=
     MathlibExt.Analysis.Convex.LPDuality.strong_linear_programming_duality
       AF bF cF hfeasF hbddF
   refine ⟨fun i => xF (eι i), fun j => yF (eκ j), fun i => hxF _,
-    fun j => ?_, fun j => hyF _, fun i => ?_, ?_⟩
-  · have hj := hAxF (eκ j)
-    simp only [Matrix.mulVec, dotProduct, hAF', hbF'] at hj
-    have e1 : (∑ i : Fin (Fintype.card ι), A (eκ.symm (eκ j)) (eι.symm i) * xF i)
-        = ∑ i, A j i * xF (eι i) := by
-      have h := Equiv.sum_comp eι (fun i : Fin (Fintype.card ι) =>
-        A (eκ.symm (eκ j)) (eι.symm i) * xF i)
-      rw [← h]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [eκ.symm_apply_apply, eι.symm_apply_apply]
-    rw [e1] at hj
-    simpa using hj
+    hpullA xF hAxF, fun j => hyF _, fun i => ?_, ?_⟩
   · have hi := hAyF (eι i)
     simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, hAF', hcF'] at hi
-    have e1 : (∑ j : Fin (Fintype.card κ), A (eκ.symm j) (eι.symm (eι i)) * yF j)
-        = ∑ j, A j i * yF (eκ j) := by
-      have h := Equiv.sum_comp eκ (fun j : Fin (Fintype.card κ) =>
-        A (eκ.symm j) (eι.symm (eι i)) * yF j)
-      rw [← h]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [eκ.symm_apply_apply, eι.symm_apply_apply]
-    rw [e1] at hi
+    rw [← Equiv.sum_comp eκ] at hi
     simpa using hi
-  · have eL : cF ⬝ᵥ xF = ∑ i, c i * xF (eι i) := by
-      simp only [dotProduct, hcF']
-      have h := Equiv.sum_comp eι (fun i : Fin (Fintype.card ι) =>
-        c (eι.symm i) * xF i)
-      rw [← h]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [eι.symm_apply_apply]
-    have eR : bF ⬝ᵥ yF = ∑ j, b j * yF (eκ j) := by
-      simp only [dotProduct, hbF']
-      have h := Equiv.sum_comp eκ (fun j : Fin (Fintype.card κ) =>
-        b (eκ.symm j) * yF j)
-      rw [← h]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [eκ.symm_apply_apply]
-    rw [eL, eR] at heq
+  · have eR : bF ⬝ᵥ yF = ∑ j, b j * yF (eκ j) := comp_equiv_symm_dotProduct b yF eκ
+    rw [hpullc, eR] at heq
     exact heq
 
 /-- Dual row selections. -/
@@ -476,54 +430,6 @@ private theorem nonempty_of_isDist {V : Type*} [Fintype V] {S : V → ℝ}
   have hempty : Finset.univ (α := V) = ∅ := Finset.univ_eq_empty_iff.mpr h
   rw [hempty] at hsum
   simp at hsum
-
-/-- A `[0,1]` Lipschitz score yields a fair classifier with the same gap. -/
-private theorem gap_le_maximalBias_of_lipschitz01 {V : Type*} [Fintype V]
-    (d : V → V → ℝ) {S T : V → ℝ} (hS : IsDist S) (hT : IsDist T)
-    (f : V → ℝ) (hf0 : ∀ x, 0 ≤ f x) (hf1 : ∀ x, f x ≤ 1)
-    (hlip : ∀ x y, |f x - f y| ≤ d x y) :
-    (∑ x, S x * f x) - (∑ x, T x * f x) ≤ maximalBias d S T := by
-  classical
-  set M : V → Fin 2 → ℝ := fun x => ![f x, 1 - f x] with hM
-  have hrows : ∀ x, IsDist (M x) := by
-    intro x
-    refine ⟨?_, ?_⟩
-    · rw [Fin.forall_fin_two]
-      constructor
-      · change 0 ≤ ![f x, 1 - f x] 0
-        rw [Matrix.cons_val_zero]
-        exact hf0 x
-      · change 0 ≤ ![f x, 1 - f x] 1
-        rw [Matrix.cons_val_one, Matrix.cons_val_zero]
-        have h := hf1 x
-        linarith
-    · change ∑ o, ![f x, 1 - f x] o = 1
-      rw [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_zero]
-      ring
-  have hfair : IsLipschitzFair d M := by
-    refine ⟨hrows, fun x y => ?_⟩
-    rw [tvDist_binary_eq (hrows x) (hrows y)]
-    have hred : M x 0 - M y 0 = f x - f y := by
-      simp only [hM, Matrix.cons_val_zero]
-    rw [hred]
-    exact hlip x y
-  have hval : (S ᵥ* Matrix.of M) 0 - (T ᵥ* Matrix.of M) 0
-      = (∑ x, S x * f x) - (∑ x, T x * f x) := by
-    simp only [Matrix.vecMul_apply_eq_sum]
-    change (∑ x, S x * M x 0) - (∑ x, T x * M x 0)
-      = (∑ x, S x * f x) - (∑ x, T x * f x)
-    have eS : (∑ x, S x * M x 0) = ∑ x, S x * f x := by
-      refine Finset.sum_congr rfl fun x _ => ?_
-      simp only [hM, Matrix.cons_val_zero]
-    have eT : (∑ x, T x * M x 0) = ∑ x, T x * f x := by
-      refine Finset.sum_congr rfl fun x _ => ?_
-      simp only [hM, Matrix.cons_val_zero]
-    rw [eS, eT]
-  have hle : (S ᵥ* Matrix.of M) 0 - (T ᵥ* Matrix.of M) 0 ≤ maximalBias d S T :=
-    le_ciSup (bddAbove_range_biasVal d hS hT) ⟨M, hfair⟩
-  rw [hval] at hle
-  exact hle
 
 /-- The `c`-transform of a dual potential is `1`-Lipschitz. -/
 private theorem exists_lipschitz_ctrans {V : Type*} [Finite V]

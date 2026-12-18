@@ -258,17 +258,7 @@ theorem outputBitsWeight_blockProd {k m : ℕ} (ψ : Fin k → Fin (2 ^ m) → �
   · rw [← eventWeight_blockProd ψ (Finset.univ.filter
       (fun j : Fin k → Fin (2 ^ m) =>
         (fun i => decide (qBit 0 (j i).val = 1)) ∈ B))]
-    apply Finset.sum_congr rfl
-    intro s _
-    have hmem : ((fun i => blockDigit k m i s) ∈ Finset.univ.filter
-          (fun j : Fin k → Fin (2 ^ m) =>
-            (fun i => decide (qBit 0 (j i).val = 1)) ∈ B))
-        ↔ ((fun i => decide (qBit 0 (blockDigit k m i s).val = 1)) ∈ B) := by
-      rw [Finset.mem_filter]
-      exact ⟨fun h => h.2, fun h => ⟨Finset.mem_univ _, h⟩⟩
-    by_cases h : (fun i => decide (qBit 0 (blockDigit k m i s).val = 1)) ∈ B
-    · rw [ite_eq_left h, ite_eq_left (hmem.mpr h)]
-    · rw [ite_eq_right h, ite_eq_right (fun hh => h (hmem.mp hh))]
+    simp only [Finset.mem_filter_univ]
   · have hper : ∀ (b : Fin k → Bool) (i : Fin k),
         (if b i then acceptProb (ψ i) else sqNorm (ψ i) - acceptProb (ψ i))
         = ∑ t : Fin (2 ^ m),
@@ -356,18 +346,7 @@ theorem thresholdWeight_blockProd {k m : ℕ} (ψ : Fin k → Fin (2 ^ m) → �
     (if (fun i => decide (qBit 0 (blockDigit k m i s).val = 1)) ∈
         Finset.univ.filter (fun b : Fin k → Bool => T ≤ acceptCount b) then
       (starRingEnd ℂ (blockProd ψ s) * blockProd ψ s).re else 0)
-  · apply Finset.sum_congr rfl
-    intro s _
-    have hmem : ((fun i => decide (qBit 0 (blockDigit k m i s).val = 1)) ∈
-          Finset.univ.filter (fun b : Fin k → Bool => T ≤ acceptCount b))
-        ↔ (T ≤ acceptCount
-          (fun i => decide (qBit 0 (blockDigit k m i s).val = 1))) := by
-      rw [Finset.mem_filter]
-      exact ⟨fun h => h.2, fun h => ⟨Finset.mem_univ _, h⟩⟩
-    by_cases h : T ≤ acceptCount
-        (fun i => decide (qBit 0 (blockDigit k m i s).val = 1))
-    · rw [ite_eq_left h, ite_eq_left (hmem.mpr h)]
-    · rw [ite_eq_right h, ite_eq_right (fun hh => h (hmem.mp hh))]
+  · simp only [Finset.mem_filter_univ]
   · have h3 := outputBitsWeight_blockProd ψ
       (Finset.univ.filter (fun b : Fin k → Bool => T ≤ acceptCount b))
     rw [h3]

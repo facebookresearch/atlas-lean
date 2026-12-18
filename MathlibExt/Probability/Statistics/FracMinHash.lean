@@ -141,14 +141,16 @@ private theorem mark_mean {α : Type*} [Fintype α]
     (B : Finset α) : popMean (mark B) = (B.card : ℝ) / N α := by
   classical simp [popMean, mark, N]
 
+/-- For every sample size `n : ℕ` and retention probability `p` in `[0, 1]`, the binomial
+masses `mass n p k` for `k = 0, …, n` sum to one. -/
+private lemma sum_mass (n : ℕ) (p : unitInterval) : ∑ k ∈ range (n+1), mass n p k = 1 := by
+  simpa [Nat.range_succ_eq_Iic, mass, smul_eq_mul] using
+    (ProbabilityTheory.integral_binomial (n := n) (p := p) (fun _ => (1 : ℝ))).symm
+
 private theorem positive_sum (n : ℕ) (p : unitInterval) :
     ∑ j ∈ range n, mass n p (j + 1) = 1 - (1 - (p : ℝ)) ^ n := by
-  have h := add_pow (p : ℝ) (1 - (p : ℝ)) n
-  rw [show (p : ℝ) + (1 - p) = 1 by ring, one_pow, sum_range_succ'] at h
-  simp only [pow_zero, one_mul, Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one, mul_one] at h
   rw [eq_sub_iff_add_eq]
-  convert h.symm using 2
-  exact sum_congr rfl fun j _ => by unfold mass; ring
+  simpa [sum_range_succ', mass] using sum_mass n p
 
 /-- For a nonempty finite query with independent retention probability `0 ≤ p ≤ 1`, the
 zero-on-empty ratio has mean `c * (1 - (1-p)^N)`, where `c` is true containment and `N`
@@ -391,12 +393,8 @@ private lemma mixed_mass (n : ℕ) (p : unitInterval) :
         push_cast
         linear_combination (p:ℝ)^j * (p:ℝ) * (1-(p:ℝ))^(n-j) * (1-(p:ℝ)) *
           (((n:ℝ)+1-j) * c1 + ((n:ℝ)+2) * c2)
-      rw [sum_congr rfl point, ← mul_sum]
-      have ht := add_pow (p:ℝ) (1-(p:ℝ)) n
-      rw [show (p:ℝ)+(1-p)=1 by ring, one_pow] at ht
-      have hv : ∑ j ∈ range (n+1), mass n p j = 1 := by
-        rw [ht]; exact sum_congr rfl fun j _ => by unfold mass; ring
-      rw [hv]; push_cast; ring
+      rw [sum_congr rfl point, ← mul_sum, sum_mass]
+      push_cast; ring
 
 private lemma residual_second {α : Type*} [Fintype α]
     (B : Finset α) (p : unitInterval) (hN : 0 < N α) :
