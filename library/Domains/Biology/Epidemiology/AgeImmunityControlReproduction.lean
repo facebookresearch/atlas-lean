@@ -103,10 +103,12 @@ noncomputable def residenceTime {N : ℕ} (τ μ : Fin (N + 1) → ℝ)
     (γ : Fin 4 → Fin (N + 1) → ℝ) (j : Fin 4) (m : Fin (N + 1)) : ℝ :=
   (τ m + μ m + γ j m)⁻¹
 
-/-- Probability of progressing, still infected in class `j`, from age group `k` to age group `m`:
+/-- Aging-progression factor in infected class `j` from age group `k` to age group `m`:
 the product over $s = k, \dots, m - 1$ of $\tau_s / (\tau_s + \mu_s + \gamma_{js})$, with aging
 rates `τ`, death rates `μ` and recovery rates `γ`. The product is empty, and equals one, when
-$m \le k$; it is a probability only for $k \le m$. -/
+$m \le k$; in the biological regime where $k \le m$ and all rates are nonnegative it is the
+probability of progressing while remaining infected, whereas in the general algebraic theorem the
+factors need not lie in $[0, 1]$. -/
 noncomputable def agingSurvival {N : ℕ} (τ μ : Fin (N + 1) → ℝ)
     (γ : Fin 4 → Fin (N + 1) → ℝ) (j : Fin 4) (k m : Fin (N + 1)) : ℝ :=
   ∏ s ∈ Finset.Ico k m, τ s * residenceTime τ μ γ j s
@@ -455,18 +457,20 @@ private theorem nonnaive_eq_zero {N : ℕ} (τ μ f : Fin (N + 1) → ℝ)
 /-- The control reproduction number for an age- and immunity-structured epidemic under
 proportionate mixing is the sum over four infected immunity classes, initiating ages, and
 the same or later transmitting ages of susceptibility, contacts, infectivity, residence time,
-aging survival, and the initiating disease-free class size, divided by total contact-weighted
+aging-progression factor (`agingSurvival`, interpreted as a survival probability in the nonnegative
+biological regime), and the initiating disease-free class size, divided by total contact-weighted
 population. Empty initiating classes contribute zero. When all vaccination rates vanish
 and non-naive susceptible exit rates are positive, only the naive susceptible class is
 populated at equilibrium. The control reproduction number then equals the basic reproduction
 number of the naive-only subsystem and the same sum restricted to that class.
 
 There are `N + 1` age groups and five susceptible immunity classes, and the class sizes form
-a disease-free equilibrium. All rates, contact rates, susceptibilities, infectivities and
-equilibrium sizes are nonnegative; the mixing denominator and infected exit rates are positive.
-In the no-vaccination refinement, positive non-naive susceptible exit rates make the
-disease-free equilibrium recursions well-defined. The final age has no aging outflow,
-and naive immunity does not wane.
+a disease-free equilibrium. Aging rates `τ`, contact rates `A`, susceptibilities `α`,
+infectivities `β`, and equilibrium sizes `T` are nonnegative (death, fertility, recovery, waning,
+and vaccination rates need not be nonnegative, nor need final aging or naive waning vanish); the
+mixing denominator and infected exit rates are positive. In the
+no-vaccination refinement, positive non-naive susceptible exit rates make the
+disease-free equilibrium recursions well-defined.
 No individual immunity class is required to have positive population.
 
 Source: R. M. Carlsson, L. M. Childs, Z. Feng, J. W. Glasser, J. M. Heffernan, J. Li and
@@ -477,11 +481,9 @@ public theorem controlReproductionNumber_eq (N : ℕ)
     (τ μ f A : Fin (N + 1) → ℝ) (α β γ : Fin 4 → Fin (N + 1) → ℝ)
     (ω : Fin 5 → Fin (N + 1) → ℝ) (ρ : Fin 4 → Fin (N + 1) → ℝ)
     (T : Fin 5 → Fin (N + 1) → ℝ)
-    (hτ : ∀ k, 0 ≤ τ k) (hμ : ∀ k, 0 ≤ μ k) (hf : ∀ k, 0 ≤ f k)
+    (hτ : ∀ k, 0 ≤ τ k)
     (hA : ∀ k, 0 ≤ A k) (hα : ∀ j k, 0 ≤ α j k) (hβ : ∀ j k, 0 ≤ β j k)
-    (hγ : ∀ j k, 0 ≤ γ j k) (hω : ∀ i k, 0 ≤ ω i k) (hρ : ∀ j k, 0 ≤ ρ j k)
-    (hT : ∀ i k, 0 ≤ T i k) (hτLast : τ (Fin.last N) = 0)
-    (hωNaive : ∀ k, ω 0 k = 0)
+    (hT : ∀ i k, 0 ≤ T i k)
     (hExit : ∀ j k, 0 < τ k + μ k + γ j k)
     (hMixing : 0 < contactPopulation A T)
     (hEquilibrium : IsDiseaseFreeEquilibrium τ μ f ω ρ T) :
@@ -499,13 +501,6 @@ public theorem controlReproductionNumber_eq (N : ℕ)
           ageContribution τ μ A α β γ T 0 k m)
     := by
   classical
-  have _ := hμ
-  have _ := hf
-  have _ := hγ
-  have _ := hω
-  have _ := hρ
-  have _ := hτLast
-  have _ := hωNaive
   have hFormula := reproduction_full τ μ A α β γ T hτ hA hα hβ hT hExit hMixing
   refine ⟨hFormula, ?_, fun hNoVaccination hSusceptibleExit => ?_⟩
   · intro j k m hEmpty
