@@ -14,3 +14,6 @@
 - [Full-shift endomorphism monoids embed into those of uncountable sofic shifts](full-shift-endomorphisms-embed-in-sofic.md)
 - [Full-shift endomorphism monoids have the same submonoid types across alphabets](full-shift-submonoids-alphabet-independent.md)
 - [Full-shift automorphism groups admit free products of their subgroups](full-shift-free-product-closure.md)
+- [Chip balance for lattice sandpile topplings](lattice-sandpile-toppling-balance.md)
+- [Least-action comparison for lattice sandpiles](lattice-sandpile-least-action.md)
+- [Discrete obstacle formula for the point-source sandpile odometer](point-source-sandpile-discrete-obstacle.md)
