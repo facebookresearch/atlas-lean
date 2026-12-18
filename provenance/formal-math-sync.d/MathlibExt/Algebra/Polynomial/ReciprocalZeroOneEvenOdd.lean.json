@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Polynomial/ReciprocalZeroOneEvenOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "559459a98b6890d9c916abd0d1053fc362505f9dd0be785fc9248c4e2f2c906d", "rationale": "Move `existsUnique_evenOdd_zeroOne` from `WantedExt/Algebra/PalindromicZeroOneWanted.lean` when Lemma 2 of Banerjee and Kundu was proved, preserving its qualified name and statement."}
-  ]
-}
