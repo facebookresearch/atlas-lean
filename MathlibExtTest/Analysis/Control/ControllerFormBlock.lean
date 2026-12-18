@@ -17,26 +17,18 @@ open scoped Kronecker
 
 namespace ControlTheory.ControllerForm
 
-/-! The denominator $s^2 + 3s + 2 = (s + 1)(s + 2)$, over `ℚ` and over `ℝ`. -/
+/-! The denominator $s^2 + 3s + 2 = (s + 1)(s + 2)$, defined once over any semiring; the tests use
+it over `ℚ` and over `ℝ`. -/
 
-private noncomputable def dQ : ℚ[X] := X ^ 2 + C 3 * X + C 2
+private noncomputable def den (R : Type*) [Semiring R] : R[X] := X ^ 2 + C 3 * X + C 2
 
-private theorem dQ_monic : dQ.Monic := by
-  unfold dQ
+private theorem den_monic (R : Type*) [Semiring R] : (den R).Monic := by
+  unfold den
   monicity!
 
-private theorem dQ_natDegree : dQ.natDegree = 2 := by
-  unfold dQ
-  compute_degree!
-
-private noncomputable def dR : ℝ[X] := X ^ 2 + C 3 * X + C 2
-
-private theorem dR_monic : dR.Monic := by
-  unfold dR
-  monicity!
-
-private theorem dR_natDegree : dR.natDegree = 2 := by
-  unfold dR
+private theorem den_natDegree (R : Type*) [Semiring R] [Nontrivial R] :
+    (den R).natDegree = 2 := by
+  unfold den
   compute_degree!
 
 private theorem sum_map_real (f : ℝ[X]) (s : ℂ) :
@@ -47,36 +39,38 @@ private theorem sum_map_real (f : ℝ[X]) (s : ℂ) :
 $\det(-I - A) = 0$ at the root $-1$. -/
 example : (scalar (Fin 2 × Fin 2) (-1 : ℚ) -
     MetaMathlibExt.LinearRecurrence.companionMatrix
-      (⟨2, fun i => -dQ.coeff i⟩ : LinearRecurrence ℚ) ⊗ₖ
+      (⟨2, fun i => -(den ℚ).coeff i⟩ : LinearRecurrence ℚ) ⊗ₖ
         (1 : Matrix (Fin 2) (Fin 2) ℚ)).det = 0 := by
-  rw [← Matrix.eval_charpoly, charpoly_eq_pow dQ dQ_monic dQ_natDegree]
-  norm_num [dQ]
+  rw [← Matrix.eval_charpoly, charpoly_eq_pow (den ℚ) (den_monic ℚ) (den_natDegree ℚ)]
+  norm_num [den]
 
 /-- The companion matrix of $s^2 + 3s + 2$ alone has that characteristic polynomial. -/
 example : (MetaMathlibExt.LinearRecurrence.companionMatrix
-    (⟨2, fun i => -dQ.coeff i⟩ : LinearRecurrence ℚ)).charpoly = X ^ 2 + C 3 * X + C 2 :=
-  charpoly_companionMatrix dQ dQ_monic dQ_natDegree
+    (⟨2, fun i => -(den ℚ).coeff i⟩ : LinearRecurrence ℚ)).charpoly = X ^ 2 + C 3 * X + C 2 :=
+  charpoly_companionMatrix (den ℚ) (den_monic ℚ) (den_natDegree ℚ)
 
 /-- Over `ℝ` with two inputs, $sI - A$ is singular at $s = -1$, a root of $s^2 + 3s + 2$. -/
 example : ¬IsUnit (scalar (Fin 2 × Fin 2) (-1 : ℂ) -
     (MetaMathlibExt.LinearRecurrence.companionMatrix
-      (⟨2, fun i => -dR.coeff i⟩ : LinearRecurrence ℝ) ⊗ₖ
+      (⟨2, fun i => -(den ℝ).coeff i⟩ : LinearRecurrence ℝ) ⊗ₖ
         (1 : Matrix (Fin 2) (Fin 2) ℝ)).map (RCLike.map ℝ ℂ)) := by
-  rw [(isUnit_scalar_sub_iff (m := 2) dR dR_monic dR_natDegree).1 (by norm_num) (-1)]
+  rw [(isUnit_scalar_sub_iff (m := 2) (den ℝ) (den_monic ℝ) (den_natDegree ℝ)).1
+    (by norm_num) (-1)]
   simp only [sum_map_real]
-  norm_num [dR]
+  norm_num [den]
 
 /-- ... and invertible at the complex point $s = \mathrm{i}$, where
 $s^2 + 3s + 2 = 1 + 3\mathrm{i}$. -/
 example : IsUnit (scalar (Fin 2 × Fin 2) Complex.I -
     (MetaMathlibExt.LinearRecurrence.companionMatrix
-      (⟨2, fun i => -dR.coeff i⟩ : LinearRecurrence ℝ) ⊗ₖ
+      (⟨2, fun i => -(den ℝ).coeff i⟩ : LinearRecurrence ℝ) ⊗ₖ
         (1 : Matrix (Fin 2) (Fin 2) ℝ)).map (RCLike.map ℝ ℂ)) := by
-  rw [(isUnit_scalar_sub_iff (m := 2) dR dR_monic dR_natDegree).1 (by norm_num) Complex.I]
+  rw [(isUnit_scalar_sub_iff (m := 2) (den ℝ) (den_monic ℝ) (den_natDegree ℝ)).1
+    (by norm_num) Complex.I]
   simp only [sum_map_real]
   intro h
   have h' := congrArg Complex.im h
-  norm_num [dR] at h'
+  norm_num [den] at h'
 
 /-- Two inputs and the coefficients of $s^2 + 3s + 2$: every state reaches every state. -/
 example (v w : Fin 2 × Fin 2 → ℚ) : ∃ (T : ℕ) (u : ℕ → Fin 2 → ℚ),

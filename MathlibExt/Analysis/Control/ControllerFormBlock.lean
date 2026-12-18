@@ -74,7 +74,11 @@ with rows and columns numbered from $0$ to $r - 1$, whose $(j, j + 1)$ entry is 
 $j < r - 1$, whose last row is $(-d_0, \dots, -d_{r-1})$, and whose other entries are $0$. Then
 $\det(sI - A) = d(s)$ as polynomials in $s$, where $I$ is the $r \times r$ identity matrix.
 
-Source: derived here. -/
+Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*
+(author's PDF of the 2nd edition: §5.1, p. 183; Definition 5.1.5, p. 184; Lemma/Exercise 5.1.6,
+p. 185)][sontag1998mathematical], for $r \ge 1$: over an arbitrary field, $A$ is the controller
+form of Definition 5.1.5 built from the coefficients of $d$, and Lemma/Exercise 5.1.6 gives its
+characteristic polynomial. The case $r = 0$ is derived here. -/
 theorem charpoly_companionMatrix {K : Type*} [Field K] {r : ℕ} (d : K[X]) (hd : d.Monic)
     (hdr : d.natDegree = r) :
     (MetaMathlibExt.LinearRecurrence.companionMatrix
@@ -122,7 +126,11 @@ whose $(j, j')$ block is $I_m$ if $j < r - 1$ and $j' = j + 1$, is $-d_{j'} I_m$
 and is zero otherwise. Then $\det(sI - A) = d(s)^m$ as polynomials in $s$, where $I$ is the
 $rm \times rm$ identity matrix.
 
-Source: derived here. -/
+Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*
+(author's PDF of the 2nd edition: §5.1, p. 183; Definition 5.1.5, p. 184; Lemma/Exercise 5.1.6,
+p. 185)][sontag1998mathematical]. Sontag states the case $m = 1$ with $r \ge 1$, over an arbitrary
+field (Lemma/Exercise 5.1.6, p. 185, for the controller form of Definition 5.1.5); the case of
+general $m$, and the case $r = 0$, are derived here. -/
 theorem charpoly_eq_pow {K : Type*} [Field K] {m r : ℕ} (d : K[X]) (hd : d.Monic)
     (hdr : d.natDegree = r) :
     (MetaMathlibExt.LinearRecurrence.companionMatrix
@@ -191,7 +199,13 @@ other blocks are zero. Then for all $v, w \in K^{rm}$ there are a number of step
 inputs $u_0, u_1, \ldots \in K^m$ such that the solution of $x_{t+1} = A x_t + B u_t$ with
 $x_0 = v$ satisfies $x_T = w$.
 
-Source: derived here. -/
+Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*
+(author's PDF of the 2nd edition: Theorem 2, p. 88; Definition 3.3.1, p. 92; §5.1, p. 183;
+Definition 5.1.5, p. 184; Lemma/Exercise 5.1.6, p. 185)][sontag1998mathematical]. Sontag states
+the case $m = 1$ with $r \ge 1$ over a field (Lemma/Exercise 5.1.6, p. 185, for the controller
+form of Definition 5.1.5). There controllability is the rank condition of Definition 3.3.1, which
+Theorem 2 shows to be the property above. The case of general $m$ over any commutative ring, and
+the case $r = 0$, are derived here. -/
 theorem exists_tvTraj_eq {K : Type*} [CommRing K] {m r : ℕ} (c : Fin r → K) :
     let A : Matrix (Fin r × Fin m) (Fin r × Fin m) K :=
       MetaMathlibExt.LinearRecurrence.companionMatrix ⟨r, c⟩ ⊗ₖ 1
