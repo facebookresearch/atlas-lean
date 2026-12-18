@@ -11,4 +11,5 @@
 - [Defining characterization of primitive polynomials](iff.md)
 - [Primitive polynomials via primitive roots of unity](iff-is-primitive-root.md)
 - [Four consecutive primitive elements](four-consecutive-primitive-elements/README.md)
+- [Three consecutive primitive elements in a finite field](three-consecutive-primitive-elements.md)
 - [Primitive polynomials over $\mathbb{Z}/p\mathbb{Z}$](zmod-iff.md)
