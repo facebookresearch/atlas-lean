@@ -1,6 +1,6 @@
 # Direct sum of an indexed family of modules
 
-Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), $\Lambda$ a set, and $(M_\lambda)_{\lambda\in\Lambda}$ a family of $R$-[modules](../../../Algebra/modules/module.md). The direct product $\prod_\lambda M_\lambda$ is the set of arbitrary vectors $(m_\lambda)$ with $m_\lambda \in M_\lambda$, under componentwise addition and scalar multiplication. The direct sum $\bigoplus_\lambda M_\lambda$ is the subset of restricted vectors $(m_\lambda)$ with $m_\lambda = 0$ for almost all $\lambda$.
+Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), $\Lambda$ a set, and $(M_\lambda)_{\lambda\in\Lambda}$ a family of $R$-[modules](../../../Algebra/modules/module.md). The direct product $\prod_\lambda M_\lambda$ consists of all families $(m_\lambda)_{\lambda\in\Lambda}$ with each $m_\lambda\in M_\lambda$, added and scaled coordinatewise; the direct sum $\bigoplus_\lambda M_\lambda$ is its submodule of families with only finitely many nonzero coordinates.
 
 ## Depends on
 
