@@ -25,10 +25,12 @@ that size. In particular the arithmetic-code interval length
 is independent of the order in which the selected positions occur. For the empty word it is
 one, without taking any conditional step.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003). The constant product of sequential branch probabilities for a
-fixed-weight word and its value as the inverse binomial coefficient are proved here. The
-statement and proof here are this formalization’s own. -/
+Source: D. J. C. MacKay, [*Information Theory, Inference, and Learning
+Algorithms*](https://www.inference.org.uk/itprnn/book.pdf), online version 7.2 (March 28,
+2005), §6.9, solution to Exercise 6.8, p. 128, which gives the branch rule above in other
+notation: for a word of length $N$ with $K$ ones, after a prefix of length $n$ containing $k$
+ones the next symbol is a one with probability $(K-k)/(N-n)$. That the product of the branch
+probabilities is $1/\binom{N}{K}$ for every such word is proved here. -/
 public theorem fixed_weight_sequential_code (w : List Bool) :
     let prob := List.rec (motive := fun _ : List Bool => ℕ → ℕ → ℝ) (fun _ _ => 1)
       (fun b _ f k j => if b then k / (k + j : ℝ) * f (k - 1) j
