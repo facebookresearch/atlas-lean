@@ -4,3 +4,4 @@
 - [Double root criterion](eval-and-derivative-eval-eq-zero-iff.md)
 - [Double root criterion in divisibility form](sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
 - [A nonvanishing derivative excludes a double root](not-sq-dvd-of-derivative-eval-ne-zero.md)
+- [Repeated roots of the new factors in polynomial Pell solutions](repeated-roots-of-new-polynomial-pell-factors/README.md)

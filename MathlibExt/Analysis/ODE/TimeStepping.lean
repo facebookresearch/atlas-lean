@@ -211,7 +211,7 @@ lemma eulerStep_iterate_conserves_dotProduct {n : ℕ} (w : Fin n → ℝ)
       exact ih _
 
 /-- Scalar decay stays nonnegative under the step-size restriction `h ≤ 1 / λ`. -/
-lemma scalarEuler_nonneg {lam h x : ℝ} (hlam : 0 < lam) (hh0 : 0 ≤ h) (hh : h ≤ 1 / lam)
+lemma scalarEuler_nonneg {lam h x : ℝ} (hlam : 0 < lam) (hh : h ≤ 1 / lam)
     (hx : 0 ≤ x) : 0 ≤ (1 - lam * h) * x := by
   have h1 : lam * h ≤ 1 := by
     calc lam * h ≤ lam * (1 / lam) := mul_le_mul_of_nonneg_left hh hlam.le

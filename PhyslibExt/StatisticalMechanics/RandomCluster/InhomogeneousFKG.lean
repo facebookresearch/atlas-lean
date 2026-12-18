@@ -143,7 +143,7 @@ lemma fkProbW_isMonotonic {pf : Sym2 V → ℝ}
     OSSS.Monotonic.IsMonotonicMeasure (fkProbW G pf q) := by
   have hq0 : 0 < q := lt_of_lt_of_le zero_lt_one hq
   exact OSSS.Monotonic.fkg_implies_monotonic
-    (fun ω => div_pos (fkWeightW_pos G hpf hpf1 hq0 ω)
+    (fun ω => div_pos (mul_pos (edgeProductW_pos G hpf hpf1 ω) (pow_pos hq0 _))
       (fkZW_pos G hpf hpf1 hq0))
     (fkProbW_FKGLatticeCondition G hpf hpf1 hq)
 

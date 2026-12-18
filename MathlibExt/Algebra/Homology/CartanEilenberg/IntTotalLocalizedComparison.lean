@@ -118,6 +118,7 @@ theorem localizedTotalComparisonIso_trans (P Q R : CartanEilenbergResolutionInt 
   change (eP.hom ≫ eQ.inv) ≫ (eQ.hom ≫ eR.inv) = eP.hom ≫ eR.inv
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
+omit [HasDerivedCategory.{w} C] in
 private theorem originalCochainMinusMap_id (b b' : ℤ)
     (hA : ∀ p : ℤ, p < b → IsZero (A.X p))
     (hA' : ∀ p : ℤ, p < b' → IsZero (A.X p)) :

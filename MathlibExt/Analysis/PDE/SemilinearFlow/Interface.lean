@@ -178,8 +178,6 @@ noncomputable def duhamel [CompleteSpace X]
     (S : ℝ≥0 → X →L[ℝ] X) (g : ℝ → X) (t : ℝ) : X :=
   ∫ s in (0 : ℝ)..t, S (t - s).toNNReal (g s)
 
-variable [CompleteSpace X]
-
 /-- The generator of `t ↦ exp (t A)` at `x` is `A x`. -/
 theorem hasGeneratorAt_exp (A : X →L[ℝ] X) (x : X) :
     HasGeneratorAt (fun t : ℝ≥0 => NormedSpace.exp ((t : ℝ) • A)) x (A x) := by

@@ -300,7 +300,8 @@ lemma bc70_globalForest_of_doubleStar (ω : ConfigSpace (Sym2 (Site d))) (L R : 
     intro u v
     have := hisoG.map_adj_iff (v := u) (w := v)
     simpa [hisoApp] using this
-  have hGac : G.IsAcyclic := (hisoG.symm.isAcyclic_iff).mpr OsfDoubleStar.dsG_acyclic
+  have hGac : G.IsAcyclic := (hisoG.symm.isAcyclic_iff).mpr
+    (SimpleGraph.IsAcyclic.anti OsfDoubleStar.dsG_le_jdsG OsfDoubleStar.jdsG_isTree.isAcyclic)
   have hGdec : DecidableRel G.Adj := Classical.decRel _
   have hdeg : ∀ i : Fin 8, G.degree (e i) = OsfDoubleStar.dsG.degree i := by
     intro i
