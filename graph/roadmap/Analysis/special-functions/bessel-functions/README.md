@@ -8,3 +8,6 @@
 - [Bessel function of the second kind at integer order](integer-order-second-kind.md)
 - [General solution of Bessel’s equation at integer order](integer-order-general-solution.md)
 - [Order-zero Bessel equation with a scaled argument](scaled-order-zero-equation.md)
+- [Unnormalized Bessel Frobenius series](unnormalized-bessel-frobenius-series.md)
+- [The Frobenius series solve Bessel’s equation at noninteger order](bessel-frobenius-series-solves-equation.md)
+- [Linear independence of the Bessel Frobenius pair](bessel-frobenius-pair-independence.md)
