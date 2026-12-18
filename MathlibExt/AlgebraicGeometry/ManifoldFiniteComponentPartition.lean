@@ -13,19 +13,23 @@ public import MathlibExt.AlgebraicGeometry.ManifoldComponentModuleMaps
 # The connected components used for sheaf assembly
 
 The quotient map to `ConnectedComponents M` has the connected components as its fibers.
-For a compact manifold its target is finite and discrete, so these fibers are the clopen
-pieces on which to restrict holomorphic sheaves and their Higgs operators.
+For a compact space charted on `Coordinates n`, the quotient is finite and discrete, so these
+fibers are the clopen pieces on which to restrict holomorphic sheaves and their Higgs operators.
 -/
 
 open MathlibExt.AlgebraicGeometry.KahlerClassGeometry
 open MathlibExt.AlgebraicGeometry.ManifoldComponentModuleMaps
-open scoped Manifold ContDiff
 
-/-- The finite partition of a compact manifold by its connected components. Only their
-numbering is chosen; the piece indexed by each quotient point is its entire fiber. -/
+/-- Let $n$ be a nonnegative integer and let $M$ be a compact topological space
+charted on the Euclidean space $\mathbb{C}^n$ (topologically $\mathbb{R}^{2n}$).
+No smoothness, Hausdorff, or second-countability assumption is needed.
+
+Number the connected components of $M$ and take one piece for each number:
+the entire fibre of the quotient map over the component with that number.
+These pieces form a finite partition of $M$ into pairwise disjoint, connected,
+open and closed sets. If $M$ is empty there are no pieces. -/
 @[expose] public noncomputable def native_manifold_finite_component_partition (n : ℕ) (M : Type)
-    [TopologicalSpace M] [ChartedSpace (Coordinates n) M] [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
-    [T2Space M] [SecondCountableTopology M] [CompactSpace M] :
+    [TopologicalSpace M] [ChartedSpace (Coordinates n) M] [CompactSpace M] :
     FiniteComponentPartition (M := M) := by
   letI := ChartedSpace.locallyConnectedSpace (Coordinates n) M
   let e := Finite.equivFin (ConnectedComponents M)

@@ -94,6 +94,7 @@ noncomputable def qp_comapIsoOfRangeEq {V W : Type*} (f : V → U) (g : W → U)
       fun z => by rw [Equiv.apply_ofInjective_symm hg]; rfl
     rw [key a, key b]
 
+omit [DecidableEq U] [DecidableRel K₀.Adj] in
 /-- Graphs induced by two injections with the same range have the same FK partition function. -/
 lemma qp_fkZ_comap_range {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     (f : V → U) (g : W → U) (hf : Function.Injective f) (hg : Function.Injective g)
@@ -184,6 +185,7 @@ noncomputable def qp_comapComapIso {V W X : Type*} (g : W → U) (f : V → W) (
           = g (f z) := fun z => by rw [Equiv.apply_ofInjective_symm hh]; rfl
     rw [key a, key b]
 
+omit [DecidableEq U] [DecidableRel K₀.Adj] in
 /-- An iterated induced graph has the FK partition function of the graph induced by any injection
 with the same range. -/
 lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] [DecidableEq X]
@@ -193,6 +195,7 @@ lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] 
     fkZ ((K₀.comap g).comap f) p q = fkZ (K₀.comap h) p q :=
   fsm_fkZ_iso _ _ (qp_comapComapIso K₀ g f h hgf hh hr) p q
 
+omit [DecidableRel K₀.Adj] in
 /-- The left part of the restriction to `insert τ S`, split by tag `τ`, has the partition function
 of the block of `τ`. -/
 lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
@@ -208,6 +211,7 @@ lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
     · rintro ⟨v, rfl⟩
       exact ⟨⟨⟨v.1, by rw [v.2]; exact Finset.mem_insert_self τ S⟩, v.2⟩, rfl⟩
 
+omit [DecidableRel K₀.Adj] in
 /-- The right part of the restriction to `insert τ S`, split by tag `τ`, has the partition
 function of the restriction to `S`. -/
 lemma qp_right_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
@@ -266,6 +270,7 @@ lemma qp_interface_le_straddle (P : U → Prop) [DecidablePred P] :
   · intro a _ b _ hab
     exact Sym2.map.injective (Equiv.injective _) hab
 
+omit [DecidableEq U] in
 /-- Restricting to `insert τ S` does not increase the number of edges straddling tag `τ`. -/
 lemma qp_restG_straddle_le (τ : T) (S : Finset T) :
     (qp_straddleEdges (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)).card
@@ -1113,9 +1118,22 @@ lemma qp_summable_ratio (d : ℕ) (hd : 1 ≤ d) (I : ℕ → ℝ)
         apply mul_le_mul_of_nonneg_left _ hCtot0
         rw [inv_le_inv₀ hKj1pos h2jpos]; exact hKge
 
-/-- The additive doubling bound for `u = -log Z` of the free `q = 2` FK model along the doubling
-boxes `K_j = 2^{j+1} - 1`, in every dimension `d ≥ 1`. -/
-lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_AdditiveDoublingBound d t := by
+/-- **The additive doubling bound from box doubling.** Let `d ≥ 1` and let `u : ℕ → ℝ` satisfy
+the box doubling inequality `u (2K + 1) ≤ 2^d u K + I_K · (-log (1 - p))` of
+`qp_box_neglog_doubling` for every `K`, where `p = fsc_logistic t` and
+`I_K = (2^d + 2) · 2d |J_K|`. Then `u` satisfies the additive doubling bound along the doubling
+boxes `K_j = 2^{j+1} - 1`: the conclusion of `agl_AdditiveDoublingBound` with `u` in place of
+`-log Z`. -/
+lemma qp_additiveDoublingBound_of_box_doubling (d : ℕ) (hd : 1 ≤ d) (t : ℝ) (u : ℕ → ℝ)
+    (hu : ∀ K, u (2 * K + 1) ≤ (2 : ℝ) ^ d * u K
+      + ((2 * d * (qp_Jset d K).card + (2 ^ d + 1) * (2 * d * (qp_Jset d K).card) : ℕ) : ℝ)
+          * (-Real.log (1 - fsc_logistic t))) :
+    ∃ (I : ℕ → ℝ),
+      (∀ j, 0 ≤ I j)
+      ∧ Summable (fun j => I j / agl_E d (agl_K (j + 1)))
+      ∧ (∀ j, u (agl_K (j + 1))
+          ≤ (2 : ℝ) ^ d * u (agl_K j) + I j * (-Real.log (1 - fsc_logistic t)))
+      ∧ (∀ j, |(2 : ℝ) ^ d * agl_E d (agl_K j) - agl_E d (agl_K (j + 1))| ≤ I j) := by
   set c := -Real.log (1 - fsc_logistic t) with hc
   have hp0 : (0 : ℝ) < fsc_logistic t := fsc_logistic_pos t
   have hp1 : fsc_logistic t < 1 := fsc_logistic_lt_one t
@@ -1162,14 +1180,13 @@ lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_Additive
       rw [agl_E, agl_E]; linarith [h]
     rw [hI]; linarith [hNb, hGb]
   · intro j
-    have hdbl := qp_box_neglog_doubling d (agl_K j) t
-    rw [show agl_ambientNegLogZ d t (agl_K (j + 1)) = agl_ambientNegLogZ d t (2 * agl_K j + 1) from
-      by rw [agl_K_succ]]
+    have hdbl := hu (agl_K j)
+    rw [show u (agl_K (j + 1)) = u (2 * agl_K j + 1) from by rw [agl_K_succ]]
     have hge : N j * c ≤ I j * c := by
       rw [hI]; apply mul_le_mul_of_nonneg_right _ hc0; linarith [hGnn j]
-    calc agl_ambientNegLogZ d t (2 * agl_K j + 1)
-        ≤ (2 : ℝ) ^ d * agl_ambientNegLogZ d t (agl_K j) + N j * c := hdbl
-      _ ≤ (2 : ℝ) ^ d * agl_ambientNegLogZ d t (agl_K j) + I j * c := by linarith
+    calc u (2 * agl_K j + 1)
+        ≤ (2 : ℝ) ^ d * u (agl_K j) + N j * c := hdbl
+      _ ≤ (2 : ℝ) ^ d * u (agl_K j) + I j * c := by linarith
   · intro j
     have hGval : G j = agl_E d (agl_K (j + 1)) - (2 : ℝ) ^ d * agl_E d (agl_K j) := rfl
     rw [abs_of_nonpos (by have := hGnn j; rw [hGval] at this; linarith)]
@@ -1177,6 +1194,12 @@ lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_Additive
     have hGeq : -((2 : ℝ) ^ d * agl_E d (agl_K j) - agl_E d (agl_K (j + 1))) = G j := by
       rw [hGval]; ring
     rw [hGeq]; linarith
+
+/-- The additive doubling bound for `u = -log Z` of the free `q = 2` FK model along the doubling
+boxes `K_j = 2^{j+1} - 1`, in every dimension `d ≥ 1`. -/
+lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_AdditiveDoublingBound d t :=
+  qp_additiveDoublingBound_of_box_doubling d hd t (agl_ambientNegLogZ d t) fun K =>
+    qp_box_neglog_doubling d K t
 
 /-- The box Fekete data for the free `q = 2` FK model from a uniform bound on `u / |E|` along
 doubling boxes and an oscillation bound between general and doubling boxes. -/

@@ -40,18 +40,11 @@ private theorem card_split {A : Type*} (L N : ℕ)
     Nat.card { i : Fin N // f i ≠ g_max } =
       Nat.card { i : Fin N // ¬participates i ∧ f i ≠ g_max } +
         Nat.card { i : Fin N // participates i ∧ f i ≠ g_max } := by
-  have e1 : { x : { i : Fin N // f i ≠ g_max } // participates x.val } ≃
-      { i : Fin N // participates i ∧ f i ≠ g_max } :=
-    { toFun := fun x => ⟨x.val.val, x.property, x.val.property⟩
-      invFun := fun y => ⟨⟨y.val, y.property.2⟩, y.property.1⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  have e2 : { x : { i : Fin N // f i ≠ g_max } // ¬participates x.val } ≃
-      { i : Fin N // ¬participates i ∧ f i ≠ g_max } :=
-    { toFun := fun x => ⟨x.val.val, x.property, x.val.property⟩
-      invFun := fun y => ⟨⟨y.val, y.property.2⟩, y.property.1⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
+  have nestedSubtypeEquiv : ∀ Q : Fin N → Prop,
+      { x : { i : Fin N // f i ≠ g_max } // Q x.val } ≃
+        { i : Fin N // Q i ∧ f i ≠ g_max } := fun Q =>
+    (Equiv.subtypeSubtypeEquivSubtypeInter (fun i => f i ≠ g_max) Q).trans
+      (Equiv.subtypeEquivRight fun _ => and_comm)
   calc Nat.card { i : Fin N // f i ≠ g_max }
       = Nat.card ({ x : { i : Fin N // f i ≠ g_max } // participates x.val } ⊕
           { x : { i : Fin N // f i ≠ g_max } // ¬participates x.val }) :=
@@ -64,8 +57,8 @@ private theorem card_split {A : Type*} (L N : ℕ)
     _ = Nat.card { i : Fin N // participates i ∧ f i ≠ g_max } +
           Nat.card { i : Fin N // ¬participates i ∧ f i ≠ g_max } := by
         congr 1
-        · exact Nat.card_congr e1
-        · exact Nat.card_congr e2
+        · exact Nat.card_congr (nestedSubtypeEquiv participates)
+        · exact Nat.card_congr (nestedSubtypeEquiv fun i => ¬participates i)
     _ = Nat.card { i : Fin N // ¬participates i ∧ f i ≠ g_max } +
           Nat.card { i : Fin N // participates i ∧ f i ≠ g_max } :=
         add_comm _ _
@@ -171,17 +164,6 @@ private theorem card_participation {A : Type*} [Fintype A] (L N : ℕ)
         have h' : before i = g := h
         subst h'
         rfl }
-  have eB : { i : Fin N // before i ≠ g_max } ≃
-      Σ g : { g : Fin L → A // g ≠ g_max }, { i : Fin N // before i = g.val } :=
-    { toFun := fun x => ⟨⟨before x.val, x.property⟩, ⟨x.val, rfl⟩⟩
-      invFun := fun y =>
-        ⟨y.2.val, fun hcon => y.1.property (y.2.property.symm.trans hcon)⟩
-      left_inv := fun _ => rfl
-      right_inv := fun y => by
-        obtain ⟨⟨g, _⟩, ⟨i, h⟩⟩ := y
-        have h' : before i = g := h
-        subst h'
-        rfl }
   have hQ : Nat.card { i : Fin N // participates i ∧ before i ≠ g_max } =
       ∑ g : { g : Fin L → A // g ≠ g_max },
         Nat.card { i : Fin N // participates i ∧ before i = g.val } :=
@@ -189,7 +171,8 @@ private theorem card_participation {A : Type*} [Fintype A] (L N : ℕ)
   have hB : Nat.card { i : Fin N // before i ≠ g_max } =
       ∑ g : { g : Fin L → A // g ≠ g_max },
         Nat.card { i : Fin N // before i = g.val } :=
-    (Nat.card_congr eB).trans Nat.card_sigma
+    (Nat.card_congr (Equiv.sigmaSubtypeFiberEquivSubtype before
+      (q := fun g => g ≠ g_max) fun _ => Iff.rfl).symm).trans Nat.card_sigma
   have hpart : ∀ g : { g : Fin L → A // g ≠ g_max },
       (Nat.card { i : Fin N // participates i ∧ before i = g.val } : ℝ) =
         r * (Nat.card { i : Fin N // before i = g.val } : ℝ) :=

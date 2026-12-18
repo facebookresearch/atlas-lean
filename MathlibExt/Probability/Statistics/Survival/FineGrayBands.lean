@@ -115,9 +115,6 @@ theorem fgCifDeriv_apply (x b : ℝ) (Λ : ι → ℝ) (p : ℝ × (ι → ℝ))
     fgCifDeriv x b Λ p j = fgCifSlope x b Λ j * (x * Λ j * p.1 + p.2 j) := by
   simp [fgCifDeriv, smul_eq_mul, mul_add]
 
-theorem fgCifSlope_pos (x b : ℝ) (Λ : ι → ℝ) (j : ι) : 0 < fgCifSlope x b Λ j :=
-  mul_pos (Real.exp_pos _) (Real.exp_pos _)
-
 /-- `fgCifSlope` is `(1 - F_j) exp (b x)`. -/
 theorem fgCifSlope_eq (x b : ℝ) (Λ : ι → ℝ) (j : ι) :
     fgCifSlope x b Λ j = (1 - fgCif x b Λ j) * Real.exp (b * x) := by
@@ -350,7 +347,7 @@ theorem tendsto_coverage_fgCifBand_knownBaseline_abs [Fintype ι] [Nonempty ι]
         simultaneousBand (fgCif x (βhat n ω) Λ₀) (ŵ n ω) (qhat n ω) n}) atTop
       (𝓝 (P' {ω | |Z ω / v| ≤ q})) := by
   have hg : ∀ j, fgCifSlope x β₀ Λ₀ j * (x * Λ₀ j) ≠ 0 := fun j =>
-    mul_ne_zero (fgCifSlope_pos x β₀ Λ₀ j).ne' (mul_ne_zero hx (hΛ₀ j))
+    mul_ne_zero (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne' (mul_ne_zero hx (hΛ₀ j))
   have hsup : ∀ t : ℝ, weightedSup (fun j => |fgCifSlope x β₀ Λ₀ j * (x * Λ₀ j)|)
       (fun j => fgCifSlope x β₀ Λ₀ j * (x * Λ₀ j) * t) = |t| :=
     weightedSup_abs_mul hg

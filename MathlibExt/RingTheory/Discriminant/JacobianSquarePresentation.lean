@@ -2450,11 +2450,11 @@ section Cycle
 variable {P : Type u} [CommRing P]
 
 omit [CommRing P] in
-private theorem concat_inl {J I : Type} [LinearOrder J] [LinearOrder I]
+private theorem concat_inl {J I : Type}
     (f : J → P) (x : I → P) (j : J) : concat f x (toLex (Sum.inl j)) = f j := rfl
 
 omit [CommRing P] in
-private theorem concat_inr {J I : Type} [LinearOrder J] [LinearOrder I]
+private theorem concat_inr {J I : Type}
     (f : J → P) (x : I → P) (i : I) : concat f x (toLex (Sum.inr i)) = x i := rfl
 
 variable {n : ℕ}

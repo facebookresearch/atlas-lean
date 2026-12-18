@@ -139,7 +139,12 @@ theorem mem_voronoiEdge_iff : q ∈ voronoiEdge sites hn i j ↔
       · rw [← heq]
         exact hi
 
-private theorem sq_dist_sub_sq_dist (x a b : Plane) :
+-- Membership in an open edge by its nearest sites, as in the definition of `voronoiEdge`.
+theorem mem_voronoiEdge_iff_voronoiNearestSites : q ∈ voronoiEdge sites hn i j ↔
+    i ≠ j ∧ voronoiNearestSites sites hn q = {i, j} := Iff.rfl
+
+-- The difference of the squared distances from `x` to `a` and to `b` is affine in `x`.
+theorem sq_dist_sub_sq_dist (x a b : Plane) :
     dist x a ^ 2 - dist x b ^ 2 =
       2 * ⟪b - a, x⟫ - (‖b‖ ^ 2 - ‖a‖ ^ 2) := by
   rw [dist_eq_norm, dist_eq_norm, ← real_inner_self_eq_norm_sq (x - a),

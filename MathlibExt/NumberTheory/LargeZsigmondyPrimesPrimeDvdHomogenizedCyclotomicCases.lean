@@ -331,7 +331,7 @@ public theorem prime_dvd_homogenizedCyclotomic_cases {a b n p k : ℕ} (hb : 0 <
       exact hpb (Int.natCast_dvd_natCast.mpr hdvd)
     have ha : Odd a := Nat.not_even_iff_odd.mp (fun he => hna (even_iff_two_dvd.mp he))
     have hb' : Odd b := Nat.not_even_iff_odd.mp (fun he => hnb (even_iff_two_dvd.mp he))
-    have h4 := (padicValInt_two_homogenizedCyclotomic hb hba ha hb' hn0).2.2.2
+    have h4 := (padicValInt_two_homogenizedCyclotomic hba ha hb' hn0).2.2.2
     have hex : ∃ β, n = 2 ^ β := by
       by_contra hnpow
       have hval : padicValInt 2 (homogenizedCyclotomic n (a : ℤ) (b : ℤ)) = 0 :=

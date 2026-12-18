@@ -55,6 +55,8 @@ def totalCochainMinusMap (w : P.bicomplex ⟶ Q.bicomplex) (bA bB : ℤ)
 variable [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)]
   [(resolutionZeroTarget B).HasTotal (ComplexShape.down ℤ)]
 
+omit [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)]
+  [(resolutionZeroTarget B).HasTotal (ComplexShape.down ℤ)] in
 /-- The original augmentation square survives degree negation and bounded restriction. -/
 @[reassoc]
 theorem totalCochainAugmentation_naturality (f : A ⟶ B)

@@ -156,25 +156,26 @@ private lemma stepFactor_avg_le_one (lam u : ℝ) :
         have hexp0 : (lam * u) ^ 2 / 2 + -((lam ^ 2 / 2) * u ^ 2) = 0 := by ring
         rw [hexp0, Real.exp_zero]
 
+/-- Under a finite measure, `stepFactor lam ∘ f` is integrable for a.e. strongly measurable `f`. -/
+private lemma integrable_stepFactor_comp {α : Type*} {mα : MeasurableSpace α} (μ : Measure α)
+    [IsFiniteMeasure μ] (lam : ℝ) (f : α → ℝ) (hf : AEStronglyMeasurable f μ) :
+    Integrable (fun a => stepFactor lam (f a)) μ :=
+  Integrable.of_bound ((continuous_stepFactor lam).comp_aestronglyMeasurable hf) (Real.exp (1 / 2))
+    (ae_of_all _ fun a => stepFactor_norm_le lam (f a))
+
 /-- De la Peña's one-step bound: the one-step factor has mean at most `1` under the standard
 Cauchy law. -/
 private lemma integral_stepFactor_cauchy (lam : ℝ) :
     ∫ u, stepFactor lam u ∂(cauchyMeasure 0 1) ≤ 1 := by
-  have hgcont : Continuous (stepFactor lam) := continuous_stepFactor lam
-  have hgsm : StronglyMeasurable (stepFactor lam) := hgcont.stronglyMeasurable
-  have hgbdd : ∀ u, ‖stepFactor lam u‖ ≤ Real.exp (1 / 2) := stepFactor_norm_le lam
   have hgint : Integrable (stepFactor lam) (cauchyMeasure 0 1) :=
-    Integrable.of_bound hgsm.aestronglyMeasurable _ (ae_of_all _ hgbdd)
-  have hgncont : Continuous (fun u => stepFactor lam (-u)) := hgcont.comp continuous_neg
-  have hgnsm : StronglyMeasurable (fun u => stepFactor lam (-u)) := hgncont.stronglyMeasurable
-  have hgnbdd : ∀ u, ‖stepFactor lam (-u)‖ ≤ Real.exp (1 / 2) :=
-    fun u => stepFactor_norm_le lam (-u)
+    integrable_stepFactor_comp (cauchyMeasure 0 1) lam id aestronglyMeasurable_id
   have hgnint : Integrable (fun u => stepFactor lam (-u)) (cauchyMeasure 0 1) :=
-    Integrable.of_bound hgnsm.aestronglyMeasurable _ (ae_of_all _ hgnbdd)
+    integrable_stepFactor_comp (cauchyMeasure 0 1) lam Neg.neg measurable_neg.aestronglyMeasurable
   have hsymm : ∫ u, stepFactor lam (-u) ∂(cauchyMeasure 0 1)
       = ∫ u, stepFactor lam u ∂(cauchyMeasure 0 1) := by
     have h := MeasureTheory.integral_map (μ := cauchyMeasure 0 1) (φ := Neg.neg)
-      (f := stepFactor lam) measurable_neg.aemeasurable hgsm.aestronglyMeasurable
+      (f := stepFactor lam) measurable_neg.aemeasurable
+      (continuous_stepFactor lam).aestronglyMeasurable
     rw [map_neg_cauchyMeasure] at h
     exact h.symm
   have havg : ∫ u, stepFactor lam u ∂(cauchyMeasure 0 1)
@@ -187,6 +188,14 @@ private lemma integral_stepFactor_cauchy (lam : ℝ) :
         integral_mono ((hgint.add hgnint).div_const 2) (integrable_const 1)
           (fun u => stepFactor_avg_le_one lam u)
     _ = 1 := by simp
+
+/-- If `Y` is measurable and has the standard Cauchy law under `μ`, then
+`∫ ω, stepFactor lam (Y ω) ∂μ ≤ 1`. -/
+private lemma integral_stepFactor_comp_le_one {Ω : Type*} {m0 : MeasurableSpace Ω}
+    (μ : Measure Ω) (Y : Ω → ℝ) (hY : Measurable Y) (hlaw : μ.map Y = cauchyMeasure 0 1)
+    (lam : ℝ) : ∫ ω, stepFactor lam (Y ω) ∂μ ≤ 1 := by
+  rw [← integral_map hY.aemeasurable (continuous_stepFactor lam).aestronglyMeasurable, hlaw]
+  exact integral_stepFactor_cauchy lam
 
 /-- The exponential process `exp (λ S_t - (λ² / 2) (V_t + m))`. -/
 private noncomputable def expProcess {Ω : Type*} (X : ℕ → Ω → ℝ) (lam m : ℝ) (t : ℕ)
@@ -286,20 +295,12 @@ private lemma condExp_expProcess_succ_le {Ω : Type*} {m0 : MeasurableSpace Ω}
   have hMmeas : StronglyMeasurable[Filtration.natural X hXstrong t]
       (expProcess X lam m (t + 1)) :=
     stronglyAdapted_expProcess_shift X hXstrong lam m t
-  have hZsm : StronglyMeasurable (fun ω => stepFactor lam (X (t + 1) ω)) :=
-    (continuous_stepFactor lam).comp_stronglyMeasurable (hXstrong (t + 1))
   have hZint : Integrable (fun ω => stepFactor lam (X (t + 1) ω)) μ :=
-    Integrable.of_bound hZsm.aestronglyMeasurable _
-      (ae_of_all _ fun ω => stepFactor_norm_le lam _)
+    integrable_stepFactor_comp μ lam (X (t + 1)) (hXstrong (t + 1)).aestronglyMeasurable
   have hMint : Integrable (expProcess X lam m (t + 1 + 1)) μ :=
     integrable_expProcess μ X (fun i => (hXstrong i).measurable) lam m hm (t + 1 + 1)
-  have hZmean : ∫ ω, stepFactor lam (X (t + 1) ω) ∂μ ≤ 1 := by
-    have h := MeasureTheory.integral_map (μ := μ) (φ := X (t + 1))
-      (f := stepFactor lam) (hXstrong (t + 1)).measurable.aemeasurable
-      (continuous_stepFactor lam).stronglyMeasurable.aestronglyMeasurable
-    rw [hlaw (t + 1)] at h
-    rw [← h]
-    exact integral_stepFactor_cauchy lam
+  have hZmean : ∫ ω, stepFactor lam (X (t + 1) ω) ∂μ ≤ 1 :=
+    integral_stepFactor_comp_le_one μ (X (t + 1)) (hXstrong (t + 1)).measurable (hlaw (t + 1)) lam
   have hfg : Integrable ((expProcess X lam m (t + 1))
       * (fun ω => stepFactor lam (X (t + 1) ω))) μ := by
     have heq : (expProcess X lam m (t + 1)) * (fun ω => stepFactor lam (X (t + 1) ω))
@@ -404,13 +405,8 @@ public theorem cauchySelfNormalizedBound_holds : cauchySelfNormalizedBound := by
     have hVille := Supermartingale.ville_maximal_ineq (μ := volume) hsup hnonneg
       (show (0 : ℝ) < 1 by norm_num)
     rw [one_mul] at hVille
-    have hZ0mean : ∫ ω, stepFactor (2 * x) (X 0 ω) ∂volume ≤ 1 := by
-      have h := MeasureTheory.integral_map (μ := volume) (φ := X 0)
-        (f := stepFactor (2 * x)) (hXstrong 0).measurable.aemeasurable
-        (continuous_stepFactor (2 * x)).stronglyMeasurable.aestronglyMeasurable
-      rw [hlaw 0] at h
-      rw [← h]
-      exact integral_stepFactor_cauchy (2 * x)
+    have hZ0mean : ∫ ω, stepFactor (2 * x) (X 0 ω) ∂volume ≤ 1 :=
+      integral_stepFactor_comp_le_one volume (X 0) (hmeas 0) (hlaw 0) (2 * x)
     have hM0 : ∫ ω, M' 0 ω ∂volume ≤ Real.exp (-2 * m * x ^ 2) := by
       have hsplit0 : ∀ ω, M' 0 ω
           = stepFactor (2 * x) (X 0 ω) * Real.exp (-(((2 * x) ^ 2 / 2) * m)) := by
