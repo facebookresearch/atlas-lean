@@ -21,5 +21,5 @@ $$\lim_{\varepsilon \downarrow 0} \frac{1}{\pi} \operatorname{Im} G_n(\lambda + 
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, Section 7.5, proof of Theorem 7.22, p. 204.
+- Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, author's online edition <https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf> (PDF of 13 March 2018, SHA-256 ee2cfd1c9fdc41ef5a585ef8e9657dc632f92b557aeb9c052afe5164a02a2917): §7.5, proof of Theorem 7.22, p. 204.
 - F. W. J. Olver, D. W. Lozier, R. F. Boisvert, and C. W. Clark, *NIST Handbook of Mathematical Functions*, Cambridge University Press, 2010, <https://dlmf.nist.gov/>: Equations 10.4.3 and 10.27.8.
