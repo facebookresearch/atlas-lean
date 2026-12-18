@@ -20,27 +20,29 @@ In droplet single-cell RNA sequencing every read carries a cell barcode, a word 
 over the DNA letters, and a whitelist `W` lists the barcodes that can occur. A sequencing error
 can turn a whitelisted barcode into a word outside the whitelist. G. X. Y. Zheng et al. correct an
 observed barcode `b` to a whitelisted barcode at Hamming distance one when its posterior
-probability, computed from the base qualities of `b` and a prior on the whitelist, is at least
-`0.975`, and, within one cell barcode and gene, they merge a UMI into a UMI with more reads at
-Hamming distance one.
+probability, which depends on the quality scores of the bases of `b` and on a prior over the
+whitelist, is at least `0.975`, and, within one cell barcode and gene, they merge a UMI into a UMI
+with more reads at Hamming distance one.
 
 The file works over any finite alphabet `α` (the DNA letters are the case `|α| = 4`), with words
 `Fin L → α`.
 
 ## Model
 
-* `substitutionLikelihood e c b`: the likelihood `P(b | c) = ∏ᵢ fᵢ` of an observed word `b` given
-  the true word `c` in the independent-substitution error model, with `fᵢ = 1 - eᵢ` when
-  `bᵢ = cᵢ` and `fᵢ = eᵢ / (|α| - 1)` otherwise: base `i` is read wrongly with probability `eᵢ`,
+* `substitutionLikelihood e c b`: `P(b | c) = ∏ᵢ fᵢ` for words `b` and `c` and real numbers `eᵢ`,
+  with `fᵢ = 1 - eᵢ` when `bᵢ = cᵢ` and `fᵢ = eᵢ / (|α| - 1)` otherwise. For `|α| ≥ 2` and
+  `0 ≤ eᵢ ≤ 1` it is the likelihood of the observed word `b` given the true word `c` in the
+  independent-substitution error model: base `i` is read wrongly with probability `eᵢ`,
   independently across positions, and a wrong base is uniform over the `|α| - 1` other letters.
 * `barcodeCandidates W b`: the whitelisted words `C(b)` at Hamming distance one from `b`.
-* `barcodePosterior W π e b c`: Bayes' rule over the candidates, `π(c) P(b | c)` divided by the
-  sum of `π(c') P(b | c')` over `c' ∈ C(b)`, for `c ∈ C(b)`, and `0` for `c ∉ C(b)`; it is the
-  finite Bayes update `finitePosterior` of the prior restricted to `C(b)` by `P(b | ·)`, and
-  `barcodePosterior_apply` gives the explicit form.
+* `barcodePosterior W π e b c`: for real `π` and `eᵢ`, `π(c) P(b | c)` divided by the sum of
+  `π(c') P(b | c')` over `c' ∈ C(b)`, for `c ∈ C(b)`, and `0` for `c ∉ C(b)`; it is the finite
+  Bayes update `finitePosterior` of the weights `π` restricted to `C(b)` by the weights
+  `P(b | ·)`, and `barcodePosterior_apply` gives the explicit form. For a prior `π ≥ 0` on `W`,
+  `|α| ≥ 2`, `0 ≤ eᵢ ≤ 1` and a positive denominator it is Bayes' rule over the candidates.
 * `correctBarcode W π Q b`: with the error probabilities `eᵢ = 10 ^ (-Qᵢ / 10)` of the base
   qualities `Qᵢ` (`ReadMixtureContamination.phredErrorProb`), the candidate of largest posterior,
-  the lexicographically first among ties, when some candidate has positive prior and that
+  the lexicographically first among ties, when some candidate has positive prior weight and that
   posterior is at least `0.975`; `none` (no correction) otherwise.
 * `umiCount r`: for one cell barcode and gene with `r u` reads of UMI `u`, the number of UMIs with
   reads that no UMI at Hamming distance one with more reads absorbs.
@@ -70,11 +72,11 @@ The file works over any finite alphabet `α` (the DNA letters are the case `|α|
 
 ## Implementation notes
 
-* The source's Methods section on alignment, barcode assignment and UMI counting computes the
-  posterior from the base qualities of the observed barcode and the prior of each candidate,
-  taken from the overall barcode count distribution, without writing out the error model. The
-  independent-substitution model, with a wrong base uniform over the other letters, is an
-  assumption made here, and `barcodePosterior_spec` derives the odds formula from it by Bayes'
+* The source's Methods section on alignment, barcode assignment and UMI counting bases the
+  posterior on the quality scores of the bases of the observed barcode and on a prior for each
+  candidate estimated from the counts of all observed barcodes, without writing out an error
+  model. The independent-substitution model, with a wrong base uniform over the other letters, is
+  an assumption made here, and `barcodePosterior_spec` derives the odds formula from it by Bayes'
   rule.
 * The source picks the lexicographically first candidate when all candidates are equally probable;
   `correctBarcode` breaks every tie at the maximum lexicographically. For `π ≥ 0` on `W` the
@@ -89,6 +91,10 @@ The file works over any finite alphabet `α` (the DNA letters are the case `|α|
   it is then also the read-end likelihood of `Domains.Biology.Immunology.HLAReadLikelihood`.
 * `umiCount` takes the read counts `r` as given; the source applies the UMI rule to UMIs of base
   quality above `10` that are not homopolymers, a filter applied before `r` is formed.
+* `umiCount` follows merges transitively. For UMIs `AA`, `AC` and `CC` with `10`, `5` and `2`
+  reads, `AC` is merged into `AA` and `CC` into `AC`, so `umiCount` counts `1`; one round of
+  correction followed by a count of the distinct corrected UMIs would count `2` (`AA` and `AC`).
+  The test file checks the first count.
 -/
 
 @[expose] public section
@@ -106,20 +112,21 @@ section Model
 variable {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ}
 
 /-- **Independent-substitution likelihood of an observed barcode.** Let $\alpha$ be a finite
-alphabet with $|\alpha|$ letters, $L \ge 0$ an integer and $e_1, \dots, e_L$ real numbers, the error
-probabilities of the $L$ base calls. For words $c = c_1 \cdots c_L$ (the true barcode) and
-$b = b_1 \cdots b_L$ (the observed barcode) over $\alpha$, the likelihood of $b$ given $c$ is
+alphabet with $|\alpha|$ letters, $L \ge 0$ an integer and $e_1, \dots, e_L$ real numbers. For words
+$c = c_1 \cdots c_L$ and $b = b_1 \cdots b_L$ over $\alpha$, the likelihood of $b$ given $c$ is
 $P(b \mid c) = \prod_{i=1}^{L} f_i$, where $f_i = 1 - e_i$ if $b_i = c_i$ and
 $f_i = e_i / (|\alpha| - 1)$ if $b_i \ne c_i$.
 
-This is the independent-substitution error model: base $i$ of $c$ is read wrongly with
-probability $e_i$, independently across positions, and a wrong base is each of the $|\alpha| - 1$
-other letters with equal probability. For the DNA letters $\{A, C, G, T\}$, $|\alpha| - 1 = 3$.
+For $|\alpha| \ge 2$ and $0 \le e_i \le 1$ this is the independent-substitution error model, with
+$c$ the true barcode, $b$ the observed barcode and $e_i$ the error probability of base call $i$:
+base $i$ of $c$ is read wrongly with probability $e_i$, independently across positions, and a
+wrong base is each of the $|\alpha| - 1$ other letters with equal probability. The formula is read
+for all real $e_i$. For the DNA letters $\{A, C, G, T\}$, $|\alpha| - 1 = 3$.
 
 Source: introduced here, for the barcode posterior of [G. X. Y. Zheng et al., *Massively parallel
 digital transcriptional profiling of single cells* (Methods, section Alignment, barcode assignment
-and UMI counting)][zheng2017massively], which is computed there from the base qualities of the
-observed barcode. -/
+and UMI counting)][zheng2017massively], which is based there on the quality scores of the bases of
+the observed 14-base GemCode barcode, without an error model written out. -/
 noncomputable def substitutionLikelihood (e : Fin L → ℝ) (c b : Fin L → α) : ℝ :=
   ∏ i, if b i = c i then 1 - e i else e i / ((Fintype.card α : ℝ) - 1)
 
@@ -130,15 +137,16 @@ candidates for $b$ are the words of $W$ that differ from $b$ at exactly one posi
 $C(b) = \{c \in W : d_H(b, c) = 1\}$, where the Hamming distance $d_H(b, c)$ is the number of
 positions $i$ with $b_i \ne c_i$.
 
-Source: [G. X. Y. Zheng et al., *Massively parallel digital transcriptional profiling of single
-cells* (Methods, section Alignment, barcode assignment and UMI counting)][zheng2017massively]. -/
+Source: introduced here, for the candidate barcodes of [G. X. Y. Zheng et al., *Massively parallel
+digital transcriptional profiling of single cells* (Methods, section Alignment, barcode assignment
+and UMI counting)][zheng2017massively], which are stated there for the 14-base GemCode barcodes:
+the barcodes of the known list that differ from the observed barcode at exactly one position. -/
 def barcodeCandidates (W : Finset (Fin L → α)) (b : Fin L → α) : Finset (Fin L → α) :=
   {c ∈ W | hammingDist b c = 1}
 
 /-- **Posterior of a candidate barcode.** Let $W$ be a finite set of words of length $L$ over a
-finite alphabet $\alpha$ with $|\alpha|$ letters (the whitelist), $\pi$ a real function on words
-(the prior; only its values on $W$ matter), $e_1, \dots, e_L$ real numbers (the error
-probabilities) and $b$ a word of length $L$ (the observed barcode). Let
+finite alphabet $\alpha$ with $|\alpha|$ letters, $\pi$ a real function on words (only its values on
+$W$ matter), $e_1, \dots, e_L$ real numbers and $b$ a word of length $L$. Let
 $C(b) = \{c \in W : d_H(b, c) = 1\}$, where $d_H(b, c)$ is the number of positions $i$ with
 $b_i \ne c_i$, and for a word $c$ let
 $P(b \mid c) = \prod_{i=1}^{L} f_i$, where $f_i = 1 - e_i$ if $b_i = c_i$ and
@@ -146,16 +154,19 @@ $f_i = e_i / (|\alpha| - 1)$ otherwise. The posterior of a word $c$ is
 
 $$\Pr(c \mid b) = \frac{\pi(c)\, P(b \mid c)}{\sum_{c' \in C(b)} \pi(c')\, P(b \mid c')}$$
 
-for $c \in C(b)$, and $\Pr(c \mid b) = 0$ for $c \notin C(b)$, with $x / 0$ read as $0$: the Bayes
-update by the likelihood $P(b \mid \cdot)$ of the prior restricted to $C(b)$, which is $\pi$ on
-$C(b)$ and $0$ elsewhere. It is Bayes' rule for the true barcode given $b$, conditional on the true
-barcode lying in $C(b)$, that is, on $b$ having arisen from a whitelisted barcode by a single
-substitution.
+for $c \in C(b)$, and $\Pr(c \mid b) = 0$ for $c \notin C(b)$, with $x / 0$ read as $0$.
+
+For a prior $\pi \ge 0$ on $W$, $|\alpha| \ge 2$, error probabilities $0 \le e_i \le 1$ and a
+positive denominator, with $W$ the whitelist and $b$ the observed barcode, this is Bayes' rule for
+the true barcode given $b$, conditional on the true barcode lying in $C(b)$, that is, on $b$ having
+arisen from a whitelisted barcode by a single substitution; the formula is read for all real $\pi$
+and $e_i$.
 
 Source: introduced here, for the posterior of [G. X. Y. Zheng et al., *Massively parallel digital
 transcriptional profiling of single cells* (Methods, section Alignment, barcode assignment and UMI
-counting)][zheng2017massively], which is computed there from the base qualities of the observed
-barcode and from a prior of each candidate taken from the overall barcode count distribution. -/
+counting)][zheng2017massively], which is based there on the quality scores of the bases of the
+observed 14-base GemCode barcode and on a prior for each candidate estimated from the counts of all
+observed barcodes. -/
 noncomputable def barcodePosterior (W : Finset (Fin L → α)) (π : (Fin L → α) → ℝ)
     (e : Fin L → ℝ) (b : Fin L → α) : (Fin L → α) → ℝ :=
   finitePosterior (fun c => if c ∈ barcodeCandidates W b then π c else 0)
@@ -168,10 +179,16 @@ distance one, $d_H(u, u') = 1$ (they differ at exactly one position), that has m
 $r(u') > r(u)$; reads that share the cell barcode, the UMI and the gene count once. The UMI count
 is the number of UMIs with reads that are merged into no UMI:
 $\#\{u : r(u) > 0 \text{ and } r(u') \le r(u) \text{ for every } u' \text{ with } d_H(u, u') = 1\}$.
+Merges are followed transitively: a UMI merged into a UMI that is itself merged counts with the
+latter, so along a chain of merges only its last UMI, which is merged into no UMI, is counted.
 
-Source: [G. X. Y. Zheng et al., *Massively parallel digital transcriptional profiling of single
-cells* (Methods, section Alignment, barcode assignment and UMI counting)][zheng2017massively],
-which applies this rule to the UMIs of base quality above $10$ that are not homopolymers. -/
+Source: introduced here, for the UMI correction of [G. X. Y. Zheng et al., *Massively parallel
+digital transcriptional profiling of single cells* (Methods, section Alignment, barcode assignment
+and UMI counting)][zheng2017massively], which is stated there for UMIs of $10$ bases ($5$ in some
+libraries) whose base qualities exceed $10$ and that are not homopolymers: a UMI that differs at
+one position from a UMI of the same cell barcode and gene with more reads is replaced by that UMI,
+and read pairs that share the barcode, the UMI and the gene are marked as duplicates of one
+another. -/
 def umiCount {M : ℕ} (r : (Fin M → α) → ℕ) : ℕ :=
   #{u | 0 < r u ∧ ∀ u', hammingDist u u' = 1 → r u' ≤ r u}
 
@@ -455,10 +472,11 @@ variable {α : Type*} [Fintype α] [LinearOrder α] {L : ℕ}
 
 /-- **Posterior correction of a cell barcode.** Let $\alpha$ be a finite alphabet with $|\alpha|$
 letters and a linear order (for the DNA letters, $A < C < G < T$), $W$ a finite set of words of
-length $L$ over $\alpha$ (the whitelist), $\pi$ a real function on words (the prior on $W$), $b$ a
-word of length $L$ (the observed barcode) and $Q_1, \dots, Q_L \ge 0$ its base qualities, with the
-error probabilities $e_i = 10^{-Q_i/10}$. Let $C(b) = \{c \in W : d_H(b, c) = 1\}$, where
-$d_H(b, c)$ is the number of positions $i$ with $b_i \ne c_i$, and for $c \in C(b)$ let
+length $L$ over $\alpha$ (the whitelist), $\pi$ a real function on words (the prior weights; only
+their values on $W$ matter), $b$ a word of length $L$ (the observed barcode) and
+$Q_1, \dots, Q_L \ge 0$ its base qualities, with the error probabilities $e_i = 10^{-Q_i/10}$.
+Let $C(b) = \{c \in W : d_H(b, c) = 1\}$, where $d_H(b, c)$ is the number of positions $i$ with
+$b_i \ne c_i$, and for $c \in C(b)$ let
 $\Pr(c \mid b) = \pi(c) P(b \mid c) / \sum_{c' \in C(b)} \pi(c') P(b \mid c')$, with $x / 0$ read as
 $0$, where $P(b \mid c) = \prod_{i=1}^{L} f_i$, $f_i = 1 - e_i$ if $b_i = c_i$ and
 $f_i = e_i / (|\alpha| - 1)$ otherwise.
@@ -466,15 +484,16 @@ $f_i = e_i / (|\alpha| - 1)$ otherwise.
 If some candidate $c \in C(b)$ has $\pi(c) > 0$ and the largest posterior $\Pr(c \mid b)$ over
 $c \in C(b)$ is at least $0.975$, then $b$ is corrected to the candidate of largest posterior, the
 first one in the lexicographic order of words when several share it (of two words, the one with
-the smaller letter at the first position where they differ comes first): the value is
-$\operatorname{some} c$ for that candidate $c$. Otherwise, in particular when $C(b)$ is empty or
-every candidate has prior $0$, $b$ is left uncorrected: the value is $\operatorname{none}$.
+the smaller letter at the first position where they differ comes first). Otherwise, in particular
+when $C(b)$ is empty or $\pi(c) = 0$ for every $c \in C(b)$, $b$ is left uncorrected.
 
-Source: [G. X. Y. Zheng et al., *Massively parallel digital transcriptional profiling of single
-cells* (Methods, section Alignment, barcode assignment and UMI counting)][zheng2017massively],
-which corrects $b$ to the candidate of highest posterior when some candidate has posterior at
-least $0.975$, and picks the lexicographically first candidate when all candidates are equally
-probable. -/
+Source: introduced here, for the barcode correction of [G. X. Y. Zheng et al., *Massively parallel
+digital transcriptional profiling of single cells* (Methods, section Alignment, barcode assignment
+and UMI counting)][zheng2017massively], which is stated there for the 14-base GemCode barcodes,
+with a posterior based on the quality scores of the bases of the observed barcode and on a prior
+for each candidate estimated from the counts of all observed barcodes: the barcode is changed to the
+candidate of highest posterior when some candidate has posterior at least $0.975$, and the
+candidate that comes first in lexical order is chosen when all candidates are equally probable. -/
 noncomputable def correctBarcode (W : Finset (Fin L → α)) (π : (Fin L → α) → ℝ)
     (Q : Fin L → ℝ≥0) (b : Fin L → α) : Option (Fin L → α) :=
   let C := barcodeCandidates W b

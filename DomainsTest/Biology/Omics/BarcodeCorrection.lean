@@ -128,6 +128,70 @@ example : barcodePosterior ({![1, 1, 0], ![0, 1, 2]} : Finset (Fin 3 → Fin 4))
     one_pos rfl).2 ?_
   exact strictAnti_phredErrorProb (show (10 : ℝ≥0) < 30 by norm_num)
 
+-- With signed prior weights the tie-break acts. The candidates `ACC`, `ACG` and `ACT` of `ACA`
+-- differ from it at the same position, so with prior weights `-1`, `1` and `1` their posteriors are
+-- `-1`, `1` and `1`: two candidates reach `0.975`, and the rule picks the lexicographically first,
+-- `ACG`.
+example : correctBarcode ({![0, 1, 1], ![0, 1, 2], ![0, 1, 3]} : Finset (Fin 3 → Fin 4))
+    (fun c => if c = ![0, 1, 1] then -1 else 1) (fun _ => 20) ![0, 1, 0] = some ![0, 1, 2] := by
+  have hC : barcodeCandidates ({![0, 1, 1], ![0, 1, 2], ![0, 1, 3]} : Finset (Fin 3 → Fin 4))
+      ![0, 1, 0] = {![0, 1, 1], ![0, 1, 2], ![0, 1, 3]} := by
+    decide
+  have he := barcodeTest_phredErrorProb_mem 20 (by norm_num)
+  have ho : 0 < phredErrorProb 20 / (1 - phredErrorProb 20) := div_pos he.1 (sub_pos.2 he.2)
+  have h₂ : (![0, 1, 2] : Fin 3 → Fin 4) ≠ ![0, 1, 1] := by decide
+  have h₃ : (![0, 1, 3] : Fin 3 → Fin 4) ≠ ![0, 1, 1] := by decide
+  have hspec := (barcodePosterior_spec ({![0, 1, 1], ![0, 1, 2], ![0, 1, 3]} :
+    Finset (Fin 3 → Fin 4)) (fun c => if c = ![0, 1, 1] then -1 else 1)
+    (fun _ => phredErrorProb 20) ![0, 1, 0] (fun _ => 2) (by rw [hC]; decide)).1 (fun _ => he.2)
+  rw [hC] at hspec
+  -- Each posterior is the prior weight: the odds are equal and the weights sum to `1`.
+  have hp : ∀ c ∈ ({![0, 1, 1], ![0, 1, 2], ![0, 1, 3]} : Finset (Fin 3 → Fin 4)),
+      barcodePosterior ({![0, 1, 1], ![0, 1, 2], ![0, 1, 3]} : Finset (Fin 3 → Fin 4))
+        (fun c => if c = ![0, 1, 1] then -1 else 1) (fun _ => phredErrorProb 20) ![0, 1, 0] c =
+      if c = ![0, 1, 1] then -1 else 1 := by
+    intro c hc
+    rw [hspec c hc, sum_insert (by decide), sum_insert (by decide), sum_singleton,
+      ite_eq_left rfl, ite_eq_right h₂, ite_eq_right h₃,
+      show ∀ o : ℝ, -1 * o + (1 * o + 1 * o) = o from fun o => by ring, mul_div_assoc,
+      div_self ho.ne', mul_one]
+  have hmem : (![0, 1, 2] : Fin 3 → Fin 4) ∈
+      barcodeCandidates ({![0, 1, 1], ![0, 1, 2], ![0, 1, 3]} : Finset (Fin 3 → Fin 4))
+        ![0, 1, 0] := by
+    rw [hC]; decide
+  have hp₁ := hp ![0, 1, 1] (by decide)
+  have hp₂ := hp ![0, 1, 2] (by decide)
+  have hp₃ := hp ![0, 1, 3] (by decide)
+  rw [ite_eq_left rfl] at hp₁
+  rw [ite_eq_right h₂] at hp₂
+  rw [ite_eq_right h₃] at hp₃
+  unfold correctBarcode
+  dsimp only
+  split
+  · rename_i h
+    rw [Option.some_inj]
+    apply toLex.injective
+    rw [toLex_ofLex]
+    refine le_antisymm (min'_le _ _ (mem_map_of_mem _ (mem_filter.2 ⟨hmem, fun c' hc' => ?_⟩)))
+      (le_min' _ _ _ fun y hy => ?_)
+    · rw [hC, mem_insert, mem_insert, mem_singleton] at hc'
+      rcases hc' with rfl | rfl | rfl
+      · rw [hp₁, hp₂]; norm_num
+      · exact le_rfl
+      · rw [hp₃, hp₂]
+    · obtain ⟨z, hz, rfl⟩ := mem_map.1 hy
+      obtain ⟨hzC, hzmax⟩ := mem_filter.1 hz
+      rw [hC, mem_insert, mem_insert, mem_singleton] at hzC
+      rcases hzC with rfl | rfl | rfl
+      · have := hzmax _ hmem
+        rw [hp₁, hp₂] at this
+        norm_num at this
+      · exact le_rfl
+      · exact (Pi.toLex_strictMono (Pi.lt_def.2 ⟨fun i => by fin_cases i <;> decide, 2,
+          by decide⟩ : (![0, 1, 2] : Fin 3 → Fin 4) < ![0, 1, 3])).le
+  · rename_i h
+    exact absurd ⟨⟨_, hmem, by rw [ite_eq_right h₂]; norm_num⟩, _, hmem, by rw [hp₂]; norm_num⟩ h
+
 /-! ### UMI counts -/
 
 -- Within one cell barcode and gene: `AA` has 10 reads, `AC` has 2 and is merged into `AA`, `GT` has
@@ -136,4 +200,12 @@ private def barcodeTestUmiReads (u : Fin 2 → Fin 4) : ℕ :=
   if u = ![0, 0] then 10 else if u = ![0, 1] then 2 else if u = ![2, 3] then 3 else 0
 
 example : umiCount barcodeTestUmiReads = 2 := by
+  decide
+
+-- Merges compose: `AA`, `AC` and `CC` have `10`, `5` and `2` reads; `AC` is merged into `AA` and
+-- `CC` into `AC`, so one molecule remains.
+private def barcodeTestUmiChain (u : Fin 2 → Fin 4) : ℕ :=
+  if u = ![0, 0] then 10 else if u = ![0, 1] then 5 else if u = ![1, 1] then 2 else 0
+
+example : umiCount barcodeTestUmiChain = 1 := by
   decide
