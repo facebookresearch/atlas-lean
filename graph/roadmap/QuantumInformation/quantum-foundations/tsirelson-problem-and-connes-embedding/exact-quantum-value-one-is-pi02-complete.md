@@ -25,11 +25,18 @@ The value $\omega_q(G) = 1$ need not be attained by any finite-dimensional strat
 
 ## Proof depends on
 
+
 - [Approximating the entangled value of a nonlocal game is undecidable](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/entangled-value-is-uncomputable.md)
+- [Minimum synchronous strategy dimension at a winning threshold](game-strategy-dimension-threshold.md)
+- [Tracial synchronous strategy for a nonlocal game](tracial-synchronous-game-strategy.md)
 
 ## Expansion
 
-Membership: $\omega_q(G) = 1$ holds exactly when for every $\varepsilon > 0$ there is a finite-dimensional strategy winning with probability at least $1 - \varepsilon$, which the source writes as a $\Pi^0_2$ sentence (Lemma 6.8). Hardness: the centerpiece of the source is a *gapless* compression theorem for nonlocal games, which maps a sequence of games to a sequence of exponentially more succinct games, preserves the property of having value less than $1$, keeps the value close to $1$ when it is close to $1$, and raises the dimension needed for value $1$. Combining it with the gap-preserving compression theorem behind $\mathrm{MIP}^* = \mathrm{RE}$, the source maps every $\Pi^0_2$ sentence $\forall n\, \exists m\, \varphi(n, m)$ to a game whose quantum value is $1$ exactly when the sentence is true. The source works with synchronous games, for which value $1$ can be witnessed by synchronous strategies (a theorem of Helton, Meyer, Paulsen and Satriano and of Kim, Paulsen and Schafhauser that it quotes). A good expansion links the gapless compression theorem.
+Membership uses the equivalence between $\omega_q(G)=1$ and the existence, for every $\varepsilon>0$, of a finite-dimensional strategy winning with probability at least $1-\varepsilon$. The effective step is to express these arbitrarily accurate lower bounds using a universal precision index, an existential coded witness, and a decidable predicate, as in Lemma 6.8.
+
+Hardness requires the uniform gapless compression theorem for sequences of games: it reduces verifier complexity from polynomial in the sequence index to polylogarithmic, preserves the property of having value strictly below one, controls the deficit from one when the input value is near one, and raises the dimension lower bound for perfect synchronous play. The synchronous dimension threshold specifies the resource measured by the theorem; its definition does not establish the compression bound. The reduction uses the existential-sentence-to-game map obtained from the gap-preserving compression behind $\mathrm{MIP}^*=\mathrm{RE}$, together with the self-compressing verifier construction of Section 1.1. For $\forall n\,\exists m\,\varphi(n,m)$ with decidable $\varphi$, the construction must establish value one when every existential slice is true and propagate a value strictly below one back to the first game when any slice is false.
+
+The tracial synchronous-strategy definition specifies the strategy model. The comparison with ordinary quantum play for synchronous games requires the results of Helton–Meyer–Paulsen–Satriano and Kim–Paulsen–Schafhauser cited by the source, with the passage to a supremum of one justified separately from the existence of a perfect finite-dimensional strategy.
 
 ## Sources
 
