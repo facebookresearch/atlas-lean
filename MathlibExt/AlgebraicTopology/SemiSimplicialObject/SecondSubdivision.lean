@@ -93,9 +93,12 @@ def secondSubdivisionIso (X : SemiSimplicialObject (Type u)) :
 
 /-- **The second barycentric subdivision is an abstract simplicial complex.**
 
-For an arbitrary delta complex, the $k$-simplices of its second subdivision correspond
-bijectively to the $(k+1)$-element faces of the face-order complex of its first subdivision.
-The vertices of that abstract complex are the simplices of the first subdivision.
+For an arbitrary delta complex, sending each $k$-simplex of its second subdivision, a flag
+of $k+1$ simplices of the first subdivision, to the set of these simplices is a bijection
+onto the $(k+1)$-element faces of the face-order complex of the first subdivision. These
+simplices are the barycenters at its vertices. The faces of the face-order complex are the
+finite nonempty sets of simplices of the first subdivision in which any two are comparable
+under the face relation.
 
 Source: Posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
