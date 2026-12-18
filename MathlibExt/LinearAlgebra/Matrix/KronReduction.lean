@@ -19,23 +19,24 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 /-!
 # Weakly chained diagonal dominance and Kron reduction of column Laplacians
 
-A square matrix is weakly diagonally dominant by columns when, in every column, the norm of the
-diagonal entry is at least the sum of the norms of the other entries. It is *weakly chained*
-when, moreover, from every column a chain of nonzero entries leads to a strictly dominant
-column. Such a matrix is nonsingular: at an entry of largest norm of a left null vector, the
-column is not strictly dominant and the largest norm spreads along the nonzero entries of that
-column, hence along every chain.
+A square matrix `A` is weakly diagonally dominant by columns when, in every column, the norm of
+the diagonal entry is at least the sum of the norms of the other entries. It is *weakly chained*
+when, moreover, from every column `k` a chain of columns `k = k₀, k₁, …, kₘ` with
+`A kₗ₊₁ kₗ ≠ 0` leads to a strictly dominant column. Such a matrix is nonsingular: at an entry
+of largest norm of a left null vector, the column is not strictly dominant and the largest norm
+passes to every row index of a nonzero entry of that column, hence along every chain.
 
 For a real Z-matrix (nonpositive off-diagonal entries) with nonnegative column sums, Gershgorin's
 circle theorem, applied to the transpose, places every complex eigenvalue in a closed disc that
 lies in the closed right half-plane and meets the imaginary axis only at `0`. If the matrix is
 nonsingular, every eigenvalue therefore has positive real part: it is a nonsingular M-matrix.
 
-A real Z-matrix `L` with zero column sums is a column Laplacian; reading `L b a < 0` as an edge
-`a → b`, it is the generator of a linear compartmental or reaction network. Index it by a
-disjoint union `R ⊕ E`. When from every `e ∈ E` a path of edges leads into `R`, the block
-`L_EE` is a nonsingular M-matrix, so `L_EE⁻¹ ≥ 0` entrywise, and the Schur complement
-`L_RR - L_RE L_EE⁻¹ L_ER` (the Kron reduction of `L` onto `R`) is again a column Laplacian.
+A real Z-matrix `L` with zero column sums is a *column Laplacian*: reading `L b a < 0` as an
+edge `a → b`, it is the Laplacian of a weighted directed graph, as in linear compartmental
+models and reaction networks. Index it by a disjoint union `R ⊕ E`. When from every `e ∈ E` a
+path of edges leads into `R`, the block `L_EE` is a nonsingular M-matrix, so `L_EE⁻¹ ≥ 0`
+entrywise, and the Schur complement `L_RR - L_RE L_EE⁻¹ L_ER` (the Kron reduction of `L` onto
+`R`) is again a column Laplacian.
 
 ## Main results
 
@@ -228,8 +229,9 @@ real square matrix indexed by their disjoint union $R \sqcup E$, with nonpositiv
 entries ($L_{ij} \le 0$ for $i \ne j$) and zero column sums ($\sum_i L_{ij} = 0$ for every $j$).
 Read $L_{ba} < 0$ as an edge $a \to b$, and suppose that from every $e \in E$ a directed path of
 such edges leads to some element of $R$. Write $L_{RR}$, $L_{RE}$, $L_{ER}$ and $L_{EE}$ for the
-blocks of $L$. Then $L_{EE}$ is a nonsingular M-matrix (every complex eigenvalue of $L_{EE}$ has
-positive real part), and the Schur complement
+blocks of $L$, the first index naming the rows and the second the columns. Then $L_{EE}$ is a
+nonsingular M-matrix (a Z-matrix all of whose complex eigenvalues have positive real part), and
+the Schur complement
 $\hat L = L_{RR} - L_{RE} L_{EE}^{-1} L_{ER}$ has nonnegative diagonal entries, nonpositive
 off-diagonal entries and zero column sums.
 
@@ -241,7 +243,6 @@ theorem kronReduction_of_reach {L : Matrix (R ⊕ E) (R ⊕ E) ℝ} (hoff : L.Is
     L.toBlocks₂₂.IsNonsingularMMatrix ∧ (∀ i, 0 ≤ Lhat i i) ∧ Lhat.IsZMatrix ∧
       ∀ j, ∑ i, Lhat i j = 0 := by
   intro Lhat
-  classical
   have hcolE : ∀ e, ∑ e', L.toBlocks₂₂ e' e = -∑ r, L (Sum.inl r) (Sum.inr e) := by
     intro e
     have h := hcol (Sum.inr e)
