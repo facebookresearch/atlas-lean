@@ -36,7 +36,7 @@ In a tripod with three unit arms, the two sides leaving a leaf coincide at first
 
 - [CAT(0) metric spaces](is-catzero.md)
 - [Distance-realising segments](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
-- [The finite comparison angle](../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/comparison-angle.md), at curvature zero.
+- [The finite comparison angle](../../alexandrov-curvature-bounds/four-point-comparison/comparison-angle.md), at curvature zero.
 
 ## Proof depends on
 
