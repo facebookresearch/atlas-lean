@@ -20,12 +20,10 @@ maximized over a piecewise-constant $\lambda$ by expectation-maximization, with 
 
 - [SMCSD hidden Markov model with variable population size](smcsd-hidden-markov-model-with-variable-population-size.md)
 - [Tavaré's formula](../../ancestral-lineage-counting-and-tavar-s-formula/exp-block-counting-generator-apply.md)
-- [Ordered haplotype likelihood from approximate conditionals](../../../population-structure/li-stephens-haplotype-copying-model/ordered-pac-likelihood.md)
-- [Order dependence of PAC-A](../../../population-structure/li-stephens-haplotype-copying-model/pac-a-order-dependence.md)
 
 ## Expansion
 
-Under a variable-size coalescent the block-counting process $A_n$ is a time-changed Kingman death process, so $\mathbb E[A_n(t)]$ follows from Tavaré's formula evaluated at the scaled time $\int_0^t d\tau/\lambda(\tau)$. The name describes the trunk drawn with thickness proportional to $\bar n$: piecewise constant and decreasing back in time. The leave-one-out product is a composite likelihood rather than a joint likelihood: unlike a product of approximate conditionals in a fixed order, it treats all haplotypes alike, but its factors are not conditionally independent, so its curvature does not give calibrated standard errors.
+Under a variable-size coalescent the block-counting process $A_n$ is a time-changed Kingman death process, so $\mathbb E[A_n(t)]$ follows from Tavaré's formula evaluated at the scaled time $\int_0^t d\tau/\lambda(\tau)$. The name describes the trunk drawn with thickness proportional to $\bar n$: piecewise constant and decreasing back in time. The leave-one-out product is a composite likelihood rather than a joint likelihood: unlike an [ordered product of approximate conditionals](../../../population-structure/li-stephens-haplotype-copying-model/ordered-pac-likelihood.md), which [can depend on the order in PAC-A](../../../population-structure/li-stephens-haplotype-copying-model/pac-a-order-dependence.md), it treats all haplotypes alike, but its factors are not conditionally independent, so its curvature does not give calibrated standard errors.
 
 ## Sources
 

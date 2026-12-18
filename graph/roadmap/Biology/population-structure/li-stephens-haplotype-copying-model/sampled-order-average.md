@@ -23,7 +23,7 @@ Only the permutations are random. This is an equality of expectations, not a req
 ## Proof depends on
 
 - [Expectation of a sample mean under a product weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/expectation-sample-mean.md)
-- [Expectation under the uniform distribution](../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-uniform-of-fintype.md)
+- [The sample mean as an expectation under the empirical weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/sample-mean-eq-expectation.md), with data $\sigma\mapsto L(h_\sigma)$ indexed by all $n!$ permutations and weight $1/n!$ on each.
 
 ## Sources
 

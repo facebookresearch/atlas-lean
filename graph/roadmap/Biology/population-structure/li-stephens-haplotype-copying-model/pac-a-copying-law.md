@@ -27,6 +27,12 @@ The PAC-A factor $q_k(a\mid h_1,\ldots,h_k)$ is the marginal probability of $a$,
 - [Copying transition](trans.md)
 - [Copying emission](emit.md)
 
+## Proof depends on
+
+- [The initial weights sum to one](init-sum.md) for the nonempty panel of size $k$.
+- [Each transition row sums to one](trans-row-sum.md), applied separately at each gap with switch probability $r_{k,j}$.
+- [The emissions sum to one over the target allele](emit-sum-bool.md) for each fixed panel column and copying index.
+
 ## Sources
 
 - N. Li and M. Stephens, [*Modeling Linkage Disequilibrium and Identifying Recombination Hotspots Using Single-Nucleotide Polymorphism Data*](https://stephenslab.uchicago.edu/assets/papers/Li2003.pdf), *Genetics* **165** (2003), 2213–2233, Appendix A, pp. 2231–2232, equations (A1)–(A6) and the paragraph preceding (A1).
