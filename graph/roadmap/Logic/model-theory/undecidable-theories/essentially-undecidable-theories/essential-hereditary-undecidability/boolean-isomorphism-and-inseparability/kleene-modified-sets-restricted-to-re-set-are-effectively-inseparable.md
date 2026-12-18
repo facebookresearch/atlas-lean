@@ -12,8 +12,11 @@ In particular, the statement includes the case $\mathcal{Z} = \mathbb{N}$.
 
 ## Proof depends on
 
-- [Modified Kleene sets diagonalize every recursive set](kleene-modified-sets-diagonalize-recursive-sets.md)
 - [Parametrized s-m-n theorem](../../../../../../TheoryOfComputation/computability/exists-computable-code.md)
+
+## Informally uses
+
+- [Modified Kleene sets diagonalize every recursive set](kleene-modified-sets-diagonalize-recursive-sets.md)
 
 ## Sources
 
