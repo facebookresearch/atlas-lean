@@ -13,7 +13,7 @@ First assign to each agent at most one good via a maximum-weight matching in whi
 
 ## Proof depends on
 
-- [The Hungarian method for maximum-weight bipartite matching](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/weighted-bipartite-matching-and-assignment/hungarian-method-for-maximum-weight-bipartite-matching.md)
+- [The Hungarian method for maximum-weight bipartite matching](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/weighted-bipartite-matching-and-assignment/hungarian-method-for-maximum-weight-bipartite-matching.md): its item 2 (every $M_k$ is extreme), on the bipartite graph of agents and goods keeping only the edges of positive singleton value, weighted by the logarithms of those values. When some matching covers every agent, the iterate $M_{|A|}$, for the set $A$ of agents, is a heaviest such matching; when none does, the method stops before $M_{|A|}$ (item 3), and that case is treated separately.
 
 ## Sources
 

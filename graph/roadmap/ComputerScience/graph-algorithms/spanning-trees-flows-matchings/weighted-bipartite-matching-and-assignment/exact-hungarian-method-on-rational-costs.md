@@ -5,7 +5,7 @@ Consider the following implementation for an $n \times n$ cost matrix $w$ with r
 ## Proof depends on
 
 - [Dual certificate for the assignment problem](dual-certificate-for-the-assignment-problem.md): clause (3): the certificate for real costs.
-- [The Hungarian method for maximum-weight bipartite matching](hungarian-method-for-maximum-weight-bipartite-matching.md): correctness of the shortest-augmenting-path method.
+- Clauses (1) and (2): the preservation of dual feasibility ($u_i + v_j \le w_{ij}$ for all $i, j$) and of tightness on $M$ by each phase, which the first item of the Expansion below asks for; with clause (3), it certifies the final permutation.
 
 ## Expansion
 

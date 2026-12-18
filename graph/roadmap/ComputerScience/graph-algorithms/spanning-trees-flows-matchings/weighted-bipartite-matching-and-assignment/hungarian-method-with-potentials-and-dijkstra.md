@@ -1,13 +1,15 @@
 # The Hungarian method with vertex potentials and Dijkstra's method
 
-This node covers the refinement of the [Hungarian method](hungarian-method-for-maximum-weight-bipartite-matching.md) in which a vertex potential $p : V \to \mathbb{Q}$ is carried through the augmentations so that every arc of the auxiliary directed graph has nonnegative reduced length; each shortest augmenting path can then be found by Dijkstra's method instead of the Bellman–Ford method. Schrijver states, without proof, that this gives an $O(|V|(|E| + |V| \log |V|))$ algorithm for a maximum-weight matching in a bipartite graph $G = (V, E)$. For the $n \times n$ assignment problem, with $|V| = 2n$ and $|E| = n^2$, that bound is $O(n^3)$.
+This node covers the refinement of the [Hungarian method](hungarian-method-for-maximum-weight-bipartite-matching.md) for rational weights $w : E \to \mathbb{Q}$, in which a vertex potential $p : V \to \mathbb{Q}$ is carried through the augmentations so that every arc of the auxiliary directed graph has nonnegative reduced length; each shortest augmenting path can then be found by Dijkstra's method instead of the Bellman–Ford method. Schrijver states, without proof, that this gives an $O(|V|(|E| + |V| \log |V|))$ algorithm for a maximum-weight matching in a bipartite graph $G = (V, E)$. For the $n \times n$ assignment problem, with $|V| = 2n$ and $|E| = n^2$, that bound is $O(n^3)$.
 
 ## Expansion
 
-A sound expansion specifies the following and links their statements.
+A sound expansion specifies the following and links their statements, each for rational weights (a rational potential needs rational lengths).
 
-- The precise algorithm: the initial potential, the reduced length $l(a) + p(\text{tail}) - p(\text{head})$ of each arc $a$, the update of $p$ by the shortest distances after each augmentation, and the invariant that all reduced lengths of the new auxiliary graph are nonnegative, from a source that proves it.
-- Dijkstra's method with Fibonacci heaps: a shortest $s$–$t$ path for nonnegative rational lengths in $O(|A| + |V| \log |V|)$ time (Schrijver, §1.2, Corollary 1.8a), with the change of distances under reduced lengths.
+- Fixed endpoints: reduced lengths $l(a) + p(\text{tail}) - p(\text{head})$ change the length of every path between two fixed vertices by the same amount, but not of paths between different free endpoints. The algorithm therefore adds a source joined by arcs of length $0$ to the uncovered vertices of $U$ and a sink joined from the uncovered vertices of $W$, or states an equivalent correction, and searches for a shortest source–sink path.
+- The initial potential, and the update of $p$ after each augmentation by the shortest distances from the source, with a finite value for every vertex the source does not reach.
+- The invariant: after the update, every arc of the auxiliary graph has nonnegative reduced length, the arcs of the shortest path become tight, and the arcs reversed by the augmentation keep nonnegative reduced length; from a source that proves it.
+- Dijkstra's method with Fibonacci heaps: a shortest $s$–$t$ path for nonnegative rational lengths in $O(|A| + |V| \log |V|)$ time (Schrijver, §1.2, Corollary 1.8a), stated on a page for rational lengths.
 - The resulting bound and its $O(n^3)$ case for the assignment problem.
 
 ## Depends on
@@ -17,7 +19,7 @@ A sound expansion specifies the following and links their statements.
 ## Proof depends on
 
 - [The Hungarian method for maximum-weight bipartite matching](hungarian-method-for-maximum-weight-bipartite-matching.md): correctness of the shortest-augmenting-path iteration.
-- [Dijkstra's algorithm with a Fibonacci heap in O(m + n log n) word-RAM time](../../shortest-paths/dijkstra-priority-queue-costs/dijkstra-fibonacci-heap-word-ram.md): the per-augmentation bound, for natural-number weights.
+- Dijkstra's method with Fibonacci heaps for nonnegative rational lengths, the per-augmentation bound (Expansion, fourth item); the word-RAM page for natural-number weights does not give it.
 - [Reweighting by a price function shifts every distance by the endpoint prices and preserves cycle weights](../../shortest-paths/near-linear-negative-weight-sssp/price-function-distance-shift.md): distances under reduced lengths.
 
 ## Related topics
