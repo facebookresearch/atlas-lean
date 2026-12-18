@@ -2,6 +2,8 @@
 
 The real and complex exponential, the real and principal logarithm, real and complex powers and square roots, with their series, bounds, derivatives and preimage counts. Named functions such as Lambert W stay in the parent field.
 
+- [Derivative of the complex tangent](derivative-of-the-complex-tangent/README.md)
+- [When complex sines agree](when-complex-sines-agree/README.md)
 - [Real logarithm](real-logarithm/README.md)
 - [Real powers](real-powers/README.md)
 - [Real square root](real-square-root/README.md)
