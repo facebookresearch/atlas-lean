@@ -8,6 +8,7 @@ Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation,
 - [Cluster algebras of rank two](cluster-algebras-of-rank-two/README.md)
 - [Divisor class groups of Krull cluster algebras](divisor-class-groups-of-krull-cluster-algebras/README.md)
 - [Finite type criterion for cluster algebras](finite-cluster-variables-iff.md)
+- [Upper and lower bounds for acyclic cluster algebras](upper-and-lower-bounds-for-acyclic-cluster-algeb/README.md)
 
 ## Related topics
 
