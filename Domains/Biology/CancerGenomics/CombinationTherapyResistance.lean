@@ -47,6 +47,12 @@ with a phase flag (`State`), the events are deaths and divisions with a mutation
   `Params.IsValid`, the lineage of `m` fully resistant cells in the treatment phase dies out
   with probability `(d / b) ^ m`, and one such cell founds a lineage that never dies out with
   probability `s`.
+* `WantedExt.Biology.CancerGenomics.CombinationTherapyResistanceWanted.ae_eradicated_iff`: for
+  parameters satisfying `Params.IsValid`, almost surely the lesion is eradicated exactly when,
+  from some step on, it has no fully resistant cell. The proof compares the probability of
+  staying nonempty without fully resistant cells with a potential that the chain keeps on
+  average from such states: `(d' / b') ^ (number of cells)` in the treatment phase, and a
+  constant before it.
 
 ## References
 
@@ -1010,8 +1016,426 @@ theorem survivalProb_resistant {p : Params k} (hp : p.IsValid) :
   rw [hcompl, prob_compl_eq_one_sub hmeas, extinctionProb_resistant hp 1, pow_one,
     survivalProb, ENNReal.ofReal_sub _ (div_nonneg hp.d_pos.le hb.le), ENNReal.ofReal_one]
 
+/-! ### Eradication and the fully resistant population -/
+
+section Eradication
+
+/-- States from which the lesion has neither died out nor produced a fully resistant cell, and
+that hold fewer than `M` cells while the phase flag is unset. -/
+private def Good (p : Params k) (z : State k) : Prop :=
+  z.1 univ = 0 ∧ total z ≠ 0 ∧ (z.2 = false → total z < p.M)
+
+private lemma isProbabilityMeasure_inputLaw (p : Params k) : IsProbabilityMeasure (inputLaw p) := by
+  unfold inputLaw
+  infer_instance
+
+private lemma measurableSet_good_from (p : Params k) (z : State k) (n : ℕ) :
+    MeasurableSet {ω : ℕ → (State k → State k) × ℝ | ∀ m, Good p (ctmcJumpChain z ω (n + m))} := by
+  have : {ω : ℕ → (State k → State k) × ℝ | ∀ m, Good p (ctmcJumpChain z ω (n + m))} =
+      ⋂ m, (fun ω => ctmcJumpChain z ω (n + m)) ⁻¹' {y | Good p y} := by
+    ext ω
+    simp
+  rw [this]
+  exact MeasurableSet.iInter fun m =>
+    measurable_jumpChain z (n + m) (Set.to_countable _).measurableSet
+
+/-- The probability that the chain started at `z` stays in `Good` forever. -/
+private def stayProb (p : Params k) (z : State k) : ℝ≥0∞ :=
+  inputLaw p {ω | ∀ m, Good p (ctmcJumpChain z ω m)}
+
+private lemma stayProb_le_one (p : Params k) (z : State k) : stayProb p z ≤ 1 := by
+  have := isProbabilityMeasure_inputLaw p
+  exact prob_le_one
+
+private lemma stayProb_of_not_good (p : Params k) {z : State k} (hz : ¬ Good p z) :
+    stayProb p z = 0 := by
+  have : {ω : ℕ → (State k → State k) × ℝ | ∀ m, Good p (ctmcJumpChain z ω m)} = ∅ := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall]
+    exact ⟨0, hz⟩
+  rw [stayProb, this, measure_empty]
+
+private lemma stayProb_eq_sum {p : Params k} (hp : p.IsValid) {z : State k} (hz : Good p z) :
+    stayProb p z = ∑ e, ENNReal.ofReal (rate p e z / EventJumpHold.totalRate (rate p) z) *
+      stayProb p (afterEvent p e z) := by
+  have hT : EventJumpHold.totalRate (rate p) z ≠ 0 := totalRate_ne_zero p hp z hz.2.1
+  have hset : {ω : ℕ → (State k → State k) × ℝ | ∀ m, Good p (ctmcJumpChain z ω m)} =
+      {ω | ctmcShift 1 ω ∈ (fun y => {ω' : ℕ → (State k → State k) × ℝ |
+        ∀ m, Good p (ctmcJumpChain y ω' m)}) ((ω 0).1 z)} := by
+    ext ω
+    simp only [Set.mem_ofPred_eq]
+    constructor
+    · intro h m
+      rw [← JumpHold.ctmcJumpChain_succ_eq]
+      exact h (m + 1)
+    · intro h m
+      rcases m with _ | m
+      · exact hz
+      · rw [JumpHold.ctmcJumpChain_succ_eq]
+        exact h m
+  have hmeas : ∀ y : State k, MeasurableSet {ω' : ℕ → (State k → State k) × ℝ |
+      ∀ m, Good p (ctmcJumpChain y ω' m)} := fun y => by
+    simpa using measurableSet_good_from p y 0
+  unfold stayProb inputLaw
+  rw [hset, measure_firstStep _ z _ hmeas]
+  unfold EventJumpHold.jumpPMF
+  rw [dite_eq_right hT, tsum_map_mul, tsum_fintype]
+  simp only [EventJumpHold.eventPMF, PMF.ofFintype_apply]
+
+private lemma toReal_stayProb_eq_sum {p : Params k} (hp : p.IsValid) {z : State k}
+    (hz : Good p z) :
+    (stayProb p z).toReal = ∑ e, rate p e z / EventJumpHold.totalRate (rate p) z *
+      (stayProb p (afterEvent p e z)).toReal := by
+  have hT0 : 0 ≤ EventJumpHold.totalRate (rate p) z :=
+    Finset.sum_nonneg fun e _ => rate_nonneg p e z
+  rw [stayProb_eq_sum hp hz, ENNReal.toReal_sum fun e _ => ENNReal.mul_ne_top
+    ENNReal.ofReal_ne_top ((stayProb_le_one p _).trans_lt ENNReal.one_lt_top).ne]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (div_nonneg (rate_nonneg p e z) hT0)]
+
+/-- The ratio `d' / b'` of the treatment death and division rates. -/
+private def ratio (p : Params k) : ℝ := p.d' / p.b'
+
+private lemma one_lt_ratio {p : Params k} (hp : p.IsValid) : 1 < ratio p :=
+  (one_lt_div hp.treat_pos).2 hp.treat_lt
+
+/-- A potential for the chain: `ρ ^ (number of cells) / ρ ^ N` with `ρ = d' / b'` in the treatment
+phase, and the constant `ρ ^ M / ρ ^ N` in the pretreatment phase. -/
+private def lyap (p : Params k) (N : ℕ) (z : State k) : ℝ :=
+  (if z.2 then ratio p ^ total z else ratio p ^ p.M) / ratio p ^ N
+
+private lemma lyap_of_snd {p : Params k} {N : ℕ} {z : State k} (h : z.2 = true) :
+    lyap p N z = ratio p ^ total z / ratio p ^ N := by
+  simp [lyap, h]
+
+private lemma lyap_of_not_snd {p : Params k} {N : ℕ} {z : State k} (h : z.2 = false) :
+    lyap p N z = ratio p ^ p.M / ratio p ^ N := by
+  simp [lyap, h]
+
+private lemma lyap_nonneg {p : Params k} (hp : p.IsValid) (N : ℕ) (z : State k) :
+    0 ≤ lyap p N z := by
+  have h0 : 0 < ratio p := zero_lt_one.trans (one_lt_ratio hp)
+  unfold lyap
+  split_ifs <;> positivity
+
+private lemma total_afterEvent_none (p : Params k) (z : State k) (σ : CellType k)
+    (hσ : z.1 σ ≠ 0) : total (afterEvent p (σ, none) z) + 1 = total z := by
+  have := total_update z.1 σ (z.1 σ - 1) z.2
+  have hw' : total ((z.1, z.2) : State k) = total z := rfl
+  change total ((Function.update z.1 σ (z.1 σ - 1), z.2) : State k) + 1 = total z
+  omega
+
+private lemma total_afterEvent_some (p : Params k) (z : State k) (σ : CellType k)
+    (A : Finset (Fin k)) : total (afterEvent p (σ, some A) z) = total z + 1 := by
+  have := total_update z.1 (σ ∪ A) (z.1 (σ ∪ A) + 1) z.2
+  have hw' : total ((z.1, z.2) : State k) = total z := rfl
+  change total ((Function.update z.1 (σ ∪ A) (z.1 (σ ∪ A) + 1), z.2) : State k) = total z + 1
+  omega
+
+/-- The potential is harmonic: its rate-weighted sum over the events equals the total rate times
+its value, at every state with no fully resistant cell in the treatment phase. -/
+private lemma sum_rate_mul_lyap {p : Params k} (hp : p.IsValid) (N : ℕ) (z : State k)
+    (hz : z.2 = true → z.1 univ = 0) :
+    ∑ e, rate p e z * lyap p N (afterEvent p e z) =
+      EventJumpHold.totalRate (rate p) z * lyap p N z := by
+  cases hz2 : z.2 with
+  | false =>
+    have hF : ∀ e, lyap p N (afterEvent p e z) = ratio p ^ p.M / ratio p ^ N := by
+      intro e
+      unfold lyap
+      rw [afterEvent_snd, hz2]
+      by_cases h : total (afterEvent p e z) = p.M
+      · simp [h]
+      · simp [h]
+    rw [lyap_of_not_snd hz2]
+    simp only [hF]
+    rw [← Finset.sum_mul]
+    rfl
+  | true =>
+    have hu : z.1 univ = 0 := hz hz2
+    have hflag : ∀ e, (afterEvent p e z).2 = true := fun e => by
+      rw [afterEvent_snd, hz2]
+      rfl
+    have hd : ∀ σ, rate p (σ, none) z = p.d' * z.1 σ := by
+      intro σ
+      rw [rate_death hp]
+      by_cases hσ : σ = univ
+      · rw [hσ, hu]
+        simp
+      · simp [deathRate, hz2, hσ]
+    have hb : ∀ σ A, rate p (σ, some A) z = p.b' * mutProb p A * z.1 σ := by
+      intro σ A
+      rw [rate_division hp]
+      by_cases hσ : σ = univ
+      · rw [hσ, hu]
+        simp
+      · simp [birthRate, hz2, hσ]
+    set h := total z with hh
+    set K : ℝ := (p.d' * ratio p ^ (h - 1) + p.b' * ratio p ^ (h + 1)) / ratio p ^ N with hK
+    have hdeath : ∀ σ, (z.1 σ : ℝ) * lyap p N (afterEvent p (σ, none) z) =
+        z.1 σ * (ratio p ^ (h - 1) / ratio p ^ N) := by
+      intro σ
+      by_cases hσ : z.1 σ = 0
+      · simp [hσ]
+      · have ht := total_afterEvent_none p z σ hσ
+        rw [lyap_of_snd (hflag _), show total (afterEvent p (σ, none) z) = h - 1 by omega]
+    have hσsum : ∀ σ, rate p (σ, none) z * lyap p N (afterEvent p (σ, none) z) +
+        ∑ A, rate p (σ, some A) z * lyap p N (afterEvent p (σ, some A) z) = z.1 σ * K := by
+      intro σ
+      have hbirth : ∀ A, rate p (σ, some A) z * lyap p N (afterEvent p (σ, some A) z) =
+          mutProb p A * (p.b' * z.1 σ * (ratio p ^ (h + 1) / ratio p ^ N)) := by
+        intro A
+        rw [hb, lyap_of_snd (hflag _), total_afterEvent_some]
+        ring
+      rw [Finset.sum_congr rfl fun A _ => hbirth A, ← Finset.sum_mul, sum_mutProb, hd,
+        mul_assoc, hdeath, hK]
+      ring
+    have hTot : EventJumpHold.totalRate (rate p) z = (p.d' + p.b') * (h : ℝ) := by
+      have hσT : ∀ σ, rate p (σ, none) z + ∑ A, rate p (σ, some A) z =
+          (p.d' + p.b') * z.1 σ := by
+        intro σ
+        simp only [hd, hb]
+        rw [← Finset.sum_mul, ← Finset.mul_sum, sum_mutProb]
+        ring
+      unfold EventJumpHold.totalRate
+      rw [Fintype.sum_prod_type]
+      simp only [Fintype.sum_option]
+      rw [Finset.sum_congr rfl fun σ _ => hσT σ, ← Finset.mul_sum, hh, total, Nat.cast_sum]
+    rw [Fintype.sum_prod_type]
+    simp only [Fintype.sum_option]
+    rw [Finset.sum_congr rfl fun σ _ => hσsum σ, ← Finset.sum_mul, ← Nat.cast_sum,
+      show (∑ σ, z.1 σ) = h from rfl, hTot, lyap_of_snd hz2, hK]
+    rcases Nat.eq_zero_or_pos h with h0 | hpos
+    · rw [h0]
+      simp
+    · obtain ⟨h', hh'⟩ : ∃ h', h = h' + 1 := ⟨h - 1, by omega⟩
+      rw [← hh, hh']
+      have hb0 : p.b' ≠ 0 := hp.treat_pos.ne'
+      have hbρ : p.b' * ratio p = p.d' := by
+        unfold ratio
+        field_simp
+      have key : p.d' * ratio p ^ h' + p.b' * ratio p ^ (h' + 1 + 1) =
+          (p.d' + p.b') * ratio p ^ (h' + 1) := by
+        linear_combination (ratio p ^ h' * (ratio p - 1)) * hbρ
+      rw [show h' + 1 - 1 = h' from rfl, key]
+      ring
+
+/-- Comparison with the potential: on the `Good` states with fewer than `N ≥ M` cells, the
+probability of staying `Good` forever is at most the potential. -/
+private lemma stayProb_le_lyap {p : Params k} (hp : p.IsValid) {N : ℕ} (hN : p.M ≤ N)
+    {z : State k} (hz : Good p z) (hzN : total z < N) :
+    (stayProb p z).toReal ≤ lyap p N z := by
+  set D : Set (State k) := {y | Good p y ∧ total y < N} with hD
+  set v : State k → ℝ := fun y => (stayProb p y).toReal - lyap p N y with hv
+  by_contra hcon
+  push Not at hcon
+  have hfin : D.Finite := by
+    refine ((Set.Finite.pi (t := fun _ : CellType k => Set.Iio N)
+      fun _ => Set.finite_Iio N).prod (Set.finite_univ (α := Bool))).subset ?_
+    rintro y ⟨-, hy⟩
+    refine ⟨fun σ _ => ?_, Set.mem_univ _⟩
+    have : y.1 σ ≤ total y := Finset.single_le_sum (fun τ _ => Nat.zero_le (y.1 τ)) (mem_univ σ)
+    exact lt_of_le_of_lt this hy
+  obtain ⟨z0, hz0, hmax⟩ := Set.exists_max_image D v hfin ⟨z, hz, hzN⟩
+  have hmpos : 0 < v z0 := lt_of_lt_of_le (by simp only [hv]; linarith) (hmax z ⟨hz, hzN⟩)
+  have hρ : 1 ≤ ratio p := (one_lt_ratio hp).le
+  have hout : ∀ y, y ∉ D → v y ≤ 0 := by
+    intro y hy
+    by_cases hg : Good p y
+    · have hyN : N ≤ total y := by
+        by_contra h
+        exact hy ⟨hg, by omega⟩
+      have hy2 : y.2 = true := by
+        by_contra h2
+        have := hg.2.2 (by simpa using h2)
+        omega
+      have hl : 1 ≤ lyap p N y := by
+        rw [lyap_of_snd hy2, one_le_div (by positivity)]
+        exact pow_le_pow_right₀ hρ hyN
+      have hs : (stayProb p y).toReal ≤ 1 :=
+        ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using stayProb_le_one p y)
+      simp only [hv]
+      linarith
+    · simp only [hv, stayProb_of_not_good p hg, ENNReal.toReal_zero, zero_sub,
+        neg_nonpos]
+      exact lyap_nonneg hp N y
+  have hle : ∀ y, v y ≤ v z0 := by
+    intro y
+    by_cases hy : y ∈ D
+    · exact hmax y hy
+    · exact (hout y hy).trans hmpos.le
+  have hharm : ∀ y ∈ D, v y = ∑ e, rate p e y / EventJumpHold.totalRate (rate p) y *
+      v (afterEvent p e y) := by
+    intro y hy
+    have hT : EventJumpHold.totalRate (rate p) y ≠ 0 := totalRate_ne_zero p hp y hy.1.2.1
+    have hL : lyap p N y = ∑ e, rate p e y / EventJumpHold.totalRate (rate p) y *
+        lyap p N (afterEvent p e y) := by
+      simp only [div_mul_eq_mul_div]
+      rw [← Finset.sum_div, sum_rate_mul_lyap hp N y fun _ => hy.1.1, mul_div_cancel_left₀ _ hT]
+    simp only [hv, mul_sub, Finset.sum_sub_distrib]
+    rw [← toReal_stayProb_eq_sum hp hy.1, ← hL]
+  have hw1 : ∀ y ∈ D, ∑ e, rate p e y / EventJumpHold.totalRate (rate p) y = 1 := by
+    intro y hy
+    rw [← Finset.sum_div]
+    exact div_self (totalRate_ne_zero p hp y hy.1.2.1)
+  have key : ∀ t, ∀ y ∈ D, v z0 ≤ v y → total y = t → False := by
+    intro t
+    induction t with
+    | zero => exact fun y hy _ ht => hy.1.2.1 ht
+    | succ t ih =>
+      intro y hy hmy ht
+      obtain ⟨σ, hσ⟩ : ∃ σ, y.1 σ ≠ 0 := by
+        by_contra h
+        push Not at h
+        exact hy.1.2.1 (Finset.sum_eq_zero fun σ _ => h σ)
+      have hT0 : 0 < EventJumpHold.totalRate (rate p) y :=
+        lt_of_le_of_ne (Finset.sum_nonneg fun e _ => rate_nonneg p e y)
+          (totalRate_ne_zero p hp y hy.1.2.1).symm
+      have hdr : 0 < deathRate p y.2 σ := by
+        unfold deathRate
+        split_ifs
+        · linarith [hp.treat_pos, hp.treat_lt]
+        · exact hp.d_pos
+      have hw0 : 0 < rate p (σ, none) y / EventJumpHold.totalRate (rate p) y := by
+        rw [rate_death hp]
+        exact div_pos (mul_pos hdr (by exact_mod_cast Nat.pos_of_ne_zero hσ)) hT0
+      have hsucc : v z0 ≤ v (afterEvent p (σ, none) y) := by
+        by_contra hlt
+        push Not at hlt
+        have hlt' : ∑ e, rate p e y / EventJumpHold.totalRate (rate p) y *
+            v (afterEvent p e y) < ∑ e, rate p e y / EventJumpHold.totalRate (rate p) y * v z0 := by
+          refine Finset.sum_lt_sum (fun e _ => mul_le_mul_of_nonneg_left (hle _)
+            (div_nonneg (rate_nonneg p e y) hT0.le)) ⟨(σ, none), mem_univ _, ?_⟩
+          exact mul_lt_mul_of_pos_left hlt hw0
+        rw [← Finset.sum_mul, hw1 y hy, one_mul, ← hharm y hy] at hlt'
+        linarith
+      have hsD : afterEvent p (σ, none) y ∈ D := by
+        by_contra h
+        linarith [hout _ h]
+      exact ih _ hsD hsucc (by have := total_afterEvent_none p y σ hσ; omega)
+  exact key _ z0 hz0 le_rfl rfl
+
+private lemma stayProb_eq_zero {p : Params k} (hp : p.IsValid) (z : State k) :
+    stayProb p z = 0 := by
+  by_cases hz : Good p z
+  · have hle : ∀ N ≥ max p.M (total z + 1), (stayProb p z).toReal ≤ lyap p N z :=
+      fun N hN => stayProb_le_lyap hp (le_of_max_le_left hN) hz
+        (Nat.lt_of_succ_le (le_of_max_le_right hN))
+    have hlim : Filter.Tendsto (fun N => lyap p N z) Filter.atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt (one_lt_ratio hp))
+    have h0 : (stayProb p z).toReal ≤ 0 :=
+      ge_of_tendsto hlim (Filter.eventually_atTop.2 ⟨_, hle⟩)
+    have hne : stayProb p z ≠ ⊤ := ((stayProb_le_one p z).trans_lt ENNReal.one_lt_top).ne
+    exact (ENNReal.toReal_eq_zero_iff _).1 (le_antisymm h0 ENNReal.toReal_nonneg) |>.resolve_right
+      hne
+  · exact stayProb_of_not_good p hz
+
+private lemma measure_good_from {p : Params k} (hp : p.IsValid) (n : ℕ) (z : State k) :
+    inputLaw p {ω | ∀ m, Good p (ctmcJumpChain z ω (n + m))} = 0 := by
+  induction n generalizing z with
+  | zero => simpa [stayProb] using stayProb_eq_zero hp z
+  | succ n ih =>
+    have hset : {ω : ℕ → (State k → State k) × ℝ | ∀ m, Good p (ctmcJumpChain z ω (n + 1 + m))} =
+        {ω | ctmcShift 1 ω ∈ (fun y => {ω' : ℕ → (State k → State k) × ℝ |
+          ∀ m, Good p (ctmcJumpChain y ω' (n + m))}) ((ω 0).1 z)} := by
+      ext ω
+      simp only [Set.mem_ofPred_eq]
+      refine forall_congr' fun m => ?_
+      rw [show n + 1 + m = (n + m) + 1 by omega, JumpHold.ctmcJumpChain_succ_eq]
+    have ih' : ∀ y, JumpHold.inputMeasure
+        (EventJumpHold.jumpPMF (rate p) (afterEvent p) (rate_nonneg p))
+        {ω' | ∀ m, Good p (ctmcJumpChain y ω' (n + m))} = 0 := ih
+    unfold inputLaw
+    rw [hset, measure_firstStep _ z _ fun y => measurableSet_good_from p y n]
+    simp [ih']
+
+private lemma ae_total_lt_of_not_treated {p : Params k} (hp : p.IsValid) :
+    ∀ᵐ ω ∂inputLaw p, ∀ n, (ctmcJumpChain (initial p.M) ω n).2 = false →
+      total (ctmcJumpChain (initial p.M) ω n) < p.M := by
+  filter_upwards [ae_treated_iff p, ae_total_afterEvent hp] with ω hfl hstep
+  have h0 : total (ctmcJumpChain (initial p.M) ω 0) = 1 := by
+    change total ((Pi.single ∅ 1, false) : State k) = 1
+    simp [total, Finset.sum_pi_single']
+  have key : ∀ n, (∀ j ≤ n, total (ctmcJumpChain (initial p.M) ω j) ≠ p.M) →
+      total (ctmcJumpChain (initial p.M) ω n) < p.M := by
+    intro n
+    induction n with
+    | zero =>
+      intro h
+      have h1 := h 0 le_rfl
+      have := hp.M_pos
+      omega
+    | succ n ih =>
+      intro h
+      have hn := ih fun j hj => h j (by omega)
+      have hne := h (n + 1) le_rfl
+      obtain ⟨h1, h2⟩ := hstep (initial p.M) n
+      by_cases hz : total (ctmcJumpChain (initial p.M) ω n) = 0
+      · rw [h1 hz]
+        exact hn
+      · rcases h2 hz with h3 | h3 <;> omega
+  intro n hn
+  refine key n fun j hj hjM => ?_
+  have := (hfl n).2 ⟨j, hj, hjM⟩
+  rw [hn] at this
+  exact Bool.false_ne_true this
+
+private lemma ae_eradicated_iff_aux {p : Params k} (hp : p.IsValid) :
+    ∀ᵐ ω ∂inputLaw p,
+      (∃ n, total (ctmcJumpChain (initial p.M) ω n) = 0) ↔
+        ∃ n, ∀ m ≥ n, (ctmcJumpChain (initial p.M) ω m).1 univ = 0 := by
+  have hnull : ∀ᵐ ω ∂inputLaw p, ∀ n,
+      ¬ ∀ m, Good p (ctmcJumpChain (initial p.M) ω (n + m)) := by
+    rw [ae_all_iff]
+    intro n
+    rw [ae_iff]
+    simpa only [not_not] using measure_good_from hp n (initial p.M)
+  filter_upwards [ae_total_afterEvent hp, ae_total_lt_of_not_treated hp, hnull]
+    with ω hstep hflag hgood
+  constructor
+  · rintro ⟨n, hn⟩
+    have hconst : ∀ j, ctmcJumpChain (initial p.M) ω (n + j) =
+        ctmcJumpChain (initial p.M) ω n := by
+      intro j
+      induction j with
+      | zero => rfl
+      | succ j ih =>
+        rw [← add_assoc, (hstep _ (n + j)).1 (by rw [ih]; exact hn), ih]
+    refine ⟨n, fun m hm => ?_⟩
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
+    rw [hconst j]
+    exact (Finset.sum_eq_zero_iff.1 hn) univ (mem_univ _)
+  · rintro ⟨n, hn⟩
+    by_contra hne
+    push Not at hne
+    exact hgood n fun m => ⟨hn (n + m) (by omega), hne (n + m), hflag (n + m)⟩
+
+end Eradication
+
 end
 
 end
 
 end Domains.Biology.CancerGenomics.CombinationTherapyResistance
+
+namespace WantedExt.Biology.CancerGenomics.CombinationTherapyResistanceWanted
+
+open Domains.Biology.CancerGenomics.CombinationTherapyResistance
+
+/-- **Eradication happens exactly when no fully resistant cell remains.** Let `p` be parameters
+satisfying `Params.IsValid`: `0 < u`, `0 < d < b`, `0 < b' < d'`, `0 < M`, and
+`u * ∑_{A ≠ ∅} n A ≤ 1`. Then, almost surely under `inputLaw p`, the jump chain started from
+`initial p.M` reaches the empty lesion at some step if and only if, from some step on, it has no
+cell of type `univ`.
+
+Source: I. Bozic, J. G. Reiter, B. Allen, T. Antal, K. Chatterjee, P. Shah et al., "Evolutionary
+dynamics of cancer in response to targeted combination therapy", *eLife* 2 (2013), e00747,
+Results, text after Equation (1) ("The therapy is successful if there is no resistant lineage
+arising"), with the model of Materials and methods, "Model". -/
+public theorem ae_eradicated_iff {k : ℕ} (p : Params k) (hp : p.IsValid) :
+    ∀ᵐ ω ∂inputLaw p,
+      (∃ n, total (ctmcJumpChain (initial p.M) ω n) = 0) ↔
+        ∃ n, ∀ m ≥ n, (ctmcJumpChain (initial p.M) ω m).1 univ = 0 :=
+  Domains.Biology.CancerGenomics.CombinationTherapyResistance.ae_eradicated_iff_aux hp
+
+end WantedExt.Biology.CancerGenomics.CombinationTherapyResistanceWanted

@@ -213,6 +213,26 @@ example : inputLaw p0 {ω | ∃ n, total (ctmcJumpChain (resistantStart 0) ω n)
   rw [extinctionProb_resistant p0_isValid 0]
   simp
 
+/-! ### Eradication and fully resistant cells -/
+
+example : ∀ᵐ ω ∂inputLaw p0,
+    (∃ n, total (ctmcJumpChain (initial p0.M) ω n) = 0) ↔
+      ∃ n, ∀ m ≥ n, (ctmcJumpChain (initial p0.M) ω m).1 univ = 0 :=
+  WantedExt.Biology.CancerGenomics.CombinationTherapyResistanceWanted.ae_eradicated_iff p0
+    p0_isValid
+
+-- A lesion that is never eradicated almost surely holds fully resistant cells at arbitrarily
+-- late steps.
+example : ∀ᵐ ω ∂inputLaw p0, (∀ n, total (ctmcJumpChain (initial p0.M) ω n) ≠ 0) →
+    ∀ n, ∃ m ≥ n, (ctmcJumpChain (initial p0.M) ω m).1 univ ≠ 0 := by
+  have h0 := WantedExt.Biology.CancerGenomics.CombinationTherapyResistanceWanted.ae_eradicated_iff
+    p0 p0_isValid
+  filter_upwards [h0] with ω h hne n
+  by_contra hc
+  push Not at hc
+  obtain ⟨j, hj⟩ := h.2 ⟨n, hc⟩
+  exact hne j hj
+
 /-! ### The lesion path for an explicit step sequence -/
 
 /-- Every step kills a type-`∅` cell, with clock `1`. -/
