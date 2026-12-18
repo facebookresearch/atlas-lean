@@ -4,7 +4,7 @@ A type $A$ in universe $v$ is small relative to universe $w$ if there exists a t
 
 ## Idea
 
-Smallness asks for a copy in the specified universe, not for the original type itself to belong to it.
+A type presented in a large universe can still have just two elements. A bijection to the Booleans certifies its smallness without changing its original presentation.
 
 ## Statements
 

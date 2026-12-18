@@ -4,7 +4,7 @@ For a predicate $P$ on a sort $A$, unique existence means there is an $x$ in $A$
 
 ## Idea
 
-Finding a witness settles existence but not uniqueness: the comparison must work for every other witness.
+Among the natural numbers, zero is the unique solution of $x+1=1$. By contrast, $x<2$ has witnesses but no unique witness: both zero and one qualify.
 
 ## Statements
 
