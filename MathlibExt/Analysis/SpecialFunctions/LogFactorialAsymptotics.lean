@@ -53,6 +53,19 @@ private lemma tendsto_log_div_self_nat :
   refine h.congr fun n => ?_
   simp
 
+/-- For `n ≥ 1`, `|log n! / n - log n + 1| ≤ (1 + log n) / n`: the bounds of
+`log_factorial_bounds` divided by `n`. -/
+private lemma abs_log_factorial_div_sub_log_add_one_le {n : ℕ} (hn : 1 ≤ n) :
+    |Real.log (n ! : ℝ) / n - Real.log n + 1| ≤ (1 + Real.log n) / n := by
+  have hpos : (0 : ℝ) < n := by exact_mod_cast hn
+  obtain ⟨h1, h2⟩ := log_factorial_bounds hn
+  have heq : Real.log (n ! : ℝ) / n - Real.log n + 1 =
+      (Real.log (n ! : ℝ) - (n * Real.log n - n)) / n := by
+    field_simp
+    ring
+  rw [heq, abs_div, abs_of_pos hpos]
+  exact div_le_div_of_nonneg_right (abs_le.2 ⟨by linarith, by linarith⟩) hpos.le
+
 /-- **$\log n!$ is $n \log n - n + o(n)$.** For natural numbers $n$,
 $\log n! / n - \log n \to -1$ as $n \to \infty$; equivalently
 $\frac{1}{n} \sum_{k=1}^{n} \log (k/n) \to -1$, the integral of $\log$ over $(0, 1]$.
@@ -64,34 +77,13 @@ theorem tendsto_log_factorial_div_sub_log :
     Tendsto (fun n : ℕ => Real.log (n ! : ℝ) / n - Real.log n) atTop (𝓝 (-1)) := by
   have hinv : Tendsto (fun n : ℕ => (1 : ℝ) / n) atTop (𝓝 0) :=
     tendsto_const_div_atTop_nhds_zero_nat 1
-  have hlog := tendsto_log_div_self_nat
-  have hlow : Tendsto (fun n : ℕ => -1 + ((1 : ℝ) / n - Real.log n / n)) atTop (𝓝 (-1)) := by
-    simpa using (hinv.sub hlog).const_add (-1 : ℝ)
-  have hup : Tendsto (fun n : ℕ => -1 + ((1 : ℝ) / n + Real.log n / n)) atTop (𝓝 (-1)) := by
-    simpa using (hinv.add hlog).const_add (-1 : ℝ)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow hup ?_ ?_
-  · filter_upwards [eventually_ge_atTop 1] with n hn
-    have hpos : (0 : ℝ) < n := by exact_mod_cast hn
-    obtain ⟨h1, -⟩ := log_factorial_bounds hn
-    have : -1 + ((1 : ℝ) / n - Real.log n / n) = (n * Real.log n - n - Real.log n + 1) / n -
-        Real.log n := by
-      field_simp
-      ring
-    rw [this]
-    have h3 : (n * Real.log n - n - Real.log n + 1) / n ≤ Real.log (n ! : ℝ) / n :=
-      div_le_div_of_nonneg_right h1 hpos.le
-    linarith
-  · filter_upwards [eventually_ge_atTop 1] with n hn
-    have hpos : (0 : ℝ) < n := by exact_mod_cast hn
-    obtain ⟨-, h2⟩ := log_factorial_bounds hn
-    have : -1 + ((1 : ℝ) / n + Real.log n / n) = (n * Real.log n - n + Real.log n + 1) / n -
-        Real.log n := by
-      field_simp
-      ring
-    rw [this]
-    have h3 : Real.log (n ! : ℝ) / n ≤ (n * Real.log n - n + Real.log n + 1) / n :=
-      div_le_div_of_nonneg_right h2 hpos.le
-    linarith
+  have hbound : Tendsto (fun n : ℕ => (1 + Real.log n) / n) atTop (𝓝 0) := by
+    simpa [add_div] using hinv.add tendsto_log_div_self_nat
+  have h : Tendsto (fun n : ℕ => Real.log (n ! : ℝ) / n - Real.log n + 1) atTop (𝓝 0) := by
+    refine squeeze_zero_norm' ?_ hbound
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    exact abs_log_factorial_div_sub_log_add_one_le hn
+  simpa using h.sub_const 1
 
 /-- **The average of $\log (1 + k/n)$ tends to $2 \log 2 - 1$.** For natural numbers $n$,
 $(\log (2n)! - \log n!) / n - \log n \to 2 \log 2 - 1$ as $n \to \infty$; equivalently
