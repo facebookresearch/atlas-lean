@@ -225,28 +225,6 @@ lemma gibbsMix_coeff_unique_pair {μm μp : Measure (ConfigSpace E)}
     rw [hab', ← hab, ha_eq]
   exact (ENNReal.add_right_inj ha').mp hsum
 
-lemma gibbsMix_ne_minus {μm μp : Measure (ConfigSpace E)}
-    [IsProbabilityMeasure μm] [IsProbabilityMeasure μp] (hne : μm ≠ μp)
-    {a b : ℝ≥0∞} (ha : a ≠ ⊤) (hb : b ≠ ⊤) (hab : a + b = 1) (hb0 : b ≠ 0) :
-    gibbsMix a b μm μp ≠ μm := by
-  intro hcontra
-  have hcontra' : gibbsMix a b μm μp = gibbsMix 1 0 μm μp :=
-    hcontra.trans (gibbsMix_one_zero μm μp).symm
-  have hpair := gibbsMix_coeff_unique_pair hne ha hb ENNReal.one_ne_top (by simp) hab (by simp)
-      hcontra'
-  exact hb0 hpair.2
-
-lemma gibbsMix_ne_plus {μm μp : Measure (ConfigSpace E)}
-    [IsProbabilityMeasure μm] [IsProbabilityMeasure μp] (hne : μm ≠ μp)
-    {a b : ℝ≥0∞} (ha : a ≠ ⊤) (hb : b ≠ ⊤) (hab : a + b = 1) (ha0 : a ≠ 0) :
-    gibbsMix a b μm μp ≠ μp := by
-  intro hcontra
-  have hcontra' : gibbsMix a b μm μp = gibbsMix 0 1 μm μp :=
-    hcontra.trans (gibbsMix_zero_one μm μp).symm
-  have hpair := gibbsMix_coeff_unique_pair hne ha hb (by simp) ENNReal.one_ne_top hab (by simp)
-      hcontra'
-  exact ha0 hpair.1
-
 lemma minusState_extreme_in_segment {μm μp : Measure (ConfigSpace E)}
     [IsProbabilityMeasure μm] [IsProbabilityMeasure μp] (hne : μm ≠ μp)
     {a b : ℝ≥0∞} (ha : a ≠ ⊤) (hb : b ≠ ⊤) (hab : a + b = 1)
@@ -262,6 +240,20 @@ lemma plusState_extreme_in_segment {μm μp : Measure (ConfigSpace E)}
   have heq' : gibbsMix a b μm μp = gibbsMix 0 1 μm μp :=
     heq.trans (gibbsMix_zero_one μm μp).symm
   exact gibbsMix_coeff_unique_pair hne ha hb (by simp) ENNReal.one_ne_top hab (by simp) heq'
+
+lemma gibbsMix_ne_minus {μm μp : Measure (ConfigSpace E)}
+    [IsProbabilityMeasure μm] [IsProbabilityMeasure μp] (hne : μm ≠ μp)
+    {a b : ℝ≥0∞} (ha : a ≠ ⊤) (hb : b ≠ ⊤) (hab : a + b = 1) (hb0 : b ≠ 0) :
+    gibbsMix a b μm μp ≠ μm := by
+  intro hcontra
+  exact hb0 (minusState_extreme_in_segment hne ha hb hab hcontra).2
+
+lemma gibbsMix_ne_plus {μm μp : Measure (ConfigSpace E)}
+    [IsProbabilityMeasure μm] [IsProbabilityMeasure μp] (hne : μm ≠ μp)
+    {a b : ℝ≥0∞} (ha : a ≠ ⊤) (hb : b ≠ ⊤) (hab : a + b = 1) (ha0 : a ≠ 0) :
+    gibbsMix a b μm μp ≠ μp := by
+  intro hcontra
+  exact ha0 (plusState_extreme_in_segment hne ha hb hab hcontra).1
 
 lemma gibbsMix_param_injective {μm μp : Measure (ConfigSpace E)}
     [IsProbabilityMeasure μm] [IsProbabilityMeasure μp] (hne : μm ≠ μp)

@@ -354,28 +354,8 @@ private theorem sum_mul_sub_card (S : Finset (Fin N)) (g : ℕ → ℝ) :
     · simp [fitness, replace, hi, hj]
   simp_rw [hsplit, sum_add_distrib]
   congr 1
-  · rw [outWeight, mul_sum]
-    rw [← sum_add_sum_compl S]
-    have h1 : ∑ i ∈ Sᶜ, ∑ j, (if i ∈ S ∧ j ∉ S then r * (g (#S + 1) - g #S) * W i j else 0) = 0 :=
-      sum_eq_zero fun i hi => sum_eq_zero fun j _ => by simp [(mem_compl.mp hi)]
-    rw [h1, add_zero]
-    refine sum_congr rfl fun i hi => ?_
-    rw [← sum_add_sum_compl S, mul_sum]
-    have h2 : ∑ j ∈ S, (if i ∈ S ∧ j ∉ S then r * (g (#S + 1) - g #S) * W i j else 0) = 0 :=
-      sum_eq_zero fun j hj => by simp [hj]
-    rw [h2, zero_add]
-    exact sum_congr rfl fun j hj => by simp [hi, mem_compl.mp hj]
-  · rw [inWeight, mul_sum]
-    rw [← sum_add_sum_compl S]
-    have h1 : ∑ i ∈ S, ∑ j, (if i ∉ S ∧ j ∈ S then (g (#S - 1) - g #S) * W i j else 0) = 0 :=
-      sum_eq_zero fun i hi => sum_eq_zero fun j _ => by simp [hi]
-    rw [h1, zero_add]
-    refine sum_congr rfl fun i hi => ?_
-    rw [← sum_add_sum_compl S, mul_sum]
-    have h2 : ∑ j ∈ Sᶜ, (if i ∉ S ∧ j ∈ S then (g (#S - 1) - g #S) * W i j else 0) = 0 :=
-      sum_eq_zero fun j hj => by simp [mem_compl.mp hj]
-    rw [h2, add_zero]
-    exact sum_congr rfl fun j hj => by simp [mem_compl.mp hi, hj]
+  · simp [outWeight, ite_and, mul_sum, ← mem_compl]
+  · simp [inWeight, ite_and, mul_sum, ← mem_compl]
 
 end Drift
 
@@ -469,6 +449,23 @@ private theorem drift_moranFixation (hr : 0 < r) (hW : ∀ i j, 0 ≤ W i j) {β
   field_simp
   ring
 
+/-- For nonnegative weights with an edge leaving every set other than `∅` and `V`, `r > 0` and
+`β > 0`, and a set `S` other than `∅` and `V`, the expected value of `g` at the successor
+set's cardinality after one edge-sampling step from `S`, minus `g(|S|)`, for `g` the fixation
+probability of the birth-death chain with forward bias `β`, is a nonnegative multiple of
+`r w_O(S) - β w_I(S)`. -/
+private theorem exists_nonneg_drift_moranFixation_eq (hr : 0 < r) (hW : ∀ i j, 0 ≤ W i j)
+    (hout : HasOutEdges W) {β : ℝ} (hβ : 0 < β) {S : Finset (Fin N)} (hS0 : S ≠ ∅)
+    (hSU : S ≠ univ) : ∃ c, 0 ≤ c ∧
+      ∑ i, ∑ j, fitness r S i * W i j / edgeTotal r W S * moranFixation β N #(replace S i j) -
+          moranFixation β N #S = c * (r * outWeight W S - β * inWeight W S) := by
+  obtain ⟨i, -, j, -, hij⟩ := hout S hS0 hSU
+  have hpos : 0 < moranFixation β N (#S + 1) - moranFixation β N #S :=
+    moranFixation_succ_sub_pos hβ ((card_lt_iff_ne_univ S).mpr hSU |>.trans_eq (by simp))
+  exact ⟨(moranFixation β N (#S + 1) - moranFixation β N #S) / edgeTotal r W S,
+    div_nonneg hpos.le (edgeTotal_pos hr hW hij).le,
+    drift_moranFixation hr hW hβ hS0 hij⟩
+
 -- If `β w_I(S) ≤ r w_O(S)` for every set other than `∅` and `V`, the fixation probability of the
 -- birth-death chain with forward bias `β` lies below the fixation probability.
 theorem moranFixation_card_le (hr : 0 < r) (hW : ∀ i j, 0 ≤ W i j) (hout : HasOutEdges W)
@@ -485,23 +482,10 @@ theorem moranFixation_card_le (hr : 0 < r) (hW : ∀ i j, 0 ≤ W i j) (hout : H
     (by simp [moranFixation_zero, hφ.1]) (by simp [moranFixation_self hβ hN.ne', hφ.2.1])
     (fun T hT0 hTU => ?_) S
   · linarith
-  · obtain ⟨i, hi, j, hj, hij⟩ := hout T hT0 hTU
-    have hd := drift_moranFixation hr hW hβ hT0 hij
-    have hE := edgeTotal_pos (S := T) hr hW hij
-    have hpos : 0 < moranFixation β N (#T + 1) - moranFixation β N #T :=
-      moranFixation_succ_sub_pos hβ ((card_lt_iff_ne_univ T).mpr hTU |>.trans_eq
-        (by simp))
-    have hnn : 0 ≤ (moranFixation β N (#T + 1) - moranFixation β N #T) / edgeTotal r W T *
-        (r * outWeight W T - β * inWeight W T) :=
-      mul_nonneg (div_nonneg hpos.le hE.le) (by linarith [hcmp T hT0 hTU])
-    have hsplit : ∑ a, ∑ b, fitness r T a * W a b / edgeTotal r W T *
-        (moranFixation β N #(replace T a b) - φ (replace T a b)) =
-        ∑ a, ∑ b, fitness r T a * W a b / edgeTotal r W T * moranFixation β N #(replace T a b) -
-          ∑ a, ∑ b, fitness r T a * W a b / edgeTotal r W T * φ (replace T a b) := by
-      simp_rw [mul_sub, sum_sub_distrib]
-    change moranFixation β N #T - φ T ≤ _
-    rw [hsplit, ← hφ.2.2 T hT0 hTU]
-    linarith
+  · obtain ⟨c, hc, hd⟩ := exists_nonneg_drift_moranFixation_eq hr hW hout hβ hT0 hTU
+    simp_rw [mul_sub, sum_sub_distrib]
+    rw [← hφ.2.2 T hT0 hTU]
+    linarith [mul_nonneg hc (sub_nonneg.mpr (hcmp T hT0 hTU))]
 
 -- If `r w_O(S) ≤ β w_I(S)` for every set other than `∅` and `V`, the fixation probability lies
 -- below that of the birth-death chain with forward bias `β`.
@@ -519,25 +503,10 @@ theorem le_moranFixation_card (hr : 0 < r) (hW : ∀ i j, 0 ≤ W i j) (hout : H
     (by simp [moranFixation_zero, hφ.1]) (by simp [moranFixation_self hβ hN.ne', hφ.2.1])
     (fun T hT0 hTU => ?_) S
   · linarith
-  · obtain ⟨i, hi, j, hj, hij⟩ := hout T hT0 hTU
-    have hd := drift_moranFixation hr hW hβ hT0 hij
-    have hE := edgeTotal_pos (S := T) hr hW hij
-    have hpos : 0 < moranFixation β N (#T + 1) - moranFixation β N #T :=
-      moranFixation_succ_sub_pos hβ ((card_lt_iff_ne_univ T).mpr hTU |>.trans_eq
-        (by simp))
-    have hnp : (moranFixation β N (#T + 1) - moranFixation β N #T) / edgeTotal r W T *
-        (r * outWeight W T - β * inWeight W T) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (div_nonneg hpos.le hE.le)
-        (by linarith [hcmp T hT0 hTU])
-    have hsplit : ∑ a, ∑ b, fitness r T a * W a b / edgeTotal r W T *
-        (φ (replace T a b) - moranFixation β N #(replace T a b)) =
-        ∑ a, ∑ b, fitness r T a * W a b / edgeTotal r W T * φ (replace T a b) -
-          ∑ a, ∑ b, fitness r T a * W a b / edgeTotal r W T *
-            moranFixation β N #(replace T a b) := by
-      simp_rw [mul_sub, sum_sub_distrib]
-    change φ T - moranFixation β N #T ≤ _
-    rw [hsplit, ← hφ.2.2 T hT0 hTU]
-    linarith
+  · obtain ⟨c, hc, hd⟩ := exists_nonneg_drift_moranFixation_eq hr hW hout hβ hT0 hTU
+    simp_rw [mul_sub, sum_sub_distrib]
+    rw [← hφ.2.2 T hT0 hTU]
+    linarith [mul_nonpos_of_nonneg_of_nonpos hc (sub_nonpos.mpr (hcmp T hT0 hTU))]
 
 end Comparison
 

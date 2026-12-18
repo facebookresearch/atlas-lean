@@ -279,18 +279,10 @@ lemma wiredFiniteMeasure_succ_real_innerRestrictEvent (n : ℕ) {p : ℝ}
       = ∑ ρ : ConfigSpace (Sym2 (boxVerts d (n + 1))),
           (innerRestrict d n ⁻¹' S).indicator (fun _ => (1 : ℝ)) ρ
             * bcProb (boxGraph d (n + 1)) (boundaryCliqueGraph (boxBoundary d (n + 1))) p 2 ρ := by
-  have hw : (wiredFiniteMeasure d (n + 1) hp hp1 (by norm_num : (0 : ℝ) < 2) : Measure _).real
-        (boxRestrict d n ⁻¹' S)
-      = ((wiredFkPMF (boxGraph d (n + 1)) (boxBoundary d (n + 1)) hp hp1
-            (by norm_num : (0 : ℝ) < 2)).toMeasure
-          (extendEdge d (n + 1) ⁻¹' (boxRestrict d n ⁻¹' S))).toReal := by
-    unfold wiredFiniteMeasure Measure.real
-    simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (measurable_extendEdge d (n + 1)) hmeas]
   have hpre : extendEdge d (n + 1) ⁻¹' (boxRestrict d n ⁻¹' S) = innerRestrict d n ⁻¹' S := by
     ext ρ
     simp only [Set.mem_preimage, boxRestrict_extendEdge_succ]
-  rw [hw, hpre, wiredFkPMF_toMeasure_toReal d (n + 1) hp hp1 (by norm_num : (0 : ℝ) < 2)]
+  rw [wiredFiniteMeasure_real_eq (n + 1) hp hp1 (by norm_num : (0 : ℝ) < 2) _ hmeas, hpre]
   exact Finset.sum_congr rfl (fun ρ _ => by rw [bcProb_clique_eq_wiredFkProb])
 
 /-- For `q = 2`, the wired `Λ_(n+1)` measure of an increasing `Λ_n` cylinder event is at most its
@@ -362,39 +354,47 @@ lemma boxVertIncl_boxOrigin (n : ℕ) :
     boxVertIncl d n (IsingFK.boxOrigin d n) = IsingFK.boxOrigin d (n + 1) :=
   Subtype.ext rfl
 
+/-- First exit along a path: let every `R`-step between points `f x`, `f y` of the range of `f`
+come from an `r`-step from `x` to `y`. If `f b` reaches a point `v` outside the range of `f` by
+`R`-steps, then some `x` reachable from `b` by `r`-steps has `f x` make an `R`-step to a point
+outside the range of `f`. -/
+private lemma exists_exit_of_reflTransGen {α β : Type*} {R : α → α → Prop} {r : β → β → Prop}
+    {f : β → α} (hf : ∀ x y, R (f x) (f y) → r x y) {b : β} {v : α} (hv : v ∉ Set.range f)
+    (h : Relation.ReflTransGen R (f b) v) :
+    ∃ x z, z ∉ Set.range f ∧ R (f x) z ∧ Relation.ReflTransGen r b x := by
+  suffices H : ∀ w, Relation.ReflTransGen R (f b) w →
+      (∃ x z, z ∉ Set.range f ∧ R (f x) z ∧ Relation.ReflTransGen r b x)
+        ∨ ∃ x, f x = w ∧ Relation.ReflTransGen r b x by
+    rcases H v h with hexit | ⟨x, rfl, _⟩
+    · exact hexit
+    · exact absurd ⟨x, rfl⟩ hv
+  intro w hw
+  induction hw with
+  | refl => exact Or.inr ⟨b, rfl, Relation.ReflTransGen.refl⟩
+  | @tail u w _ hadj ih =>
+      rcases ih with hexit | ⟨x, rfl, hreach⟩
+      · exact Or.inl hexit
+      · by_cases hw : w ∈ Set.range f
+        · obtain ⟨x', rfl⟩ := hw
+          exact Or.inr ⟨x', rfl, hreach.tail (hf x x' hadj)⟩
+        · exact Or.inl ⟨x, w, hw, hadj, hreach⟩
+
 /-- A connection from the origin to `∂Λ_(n+1)` inside `Λ_(n+1)` passes through `∂Λ_n`. -/
 lemma connToBdry_succ_of_connToBdry (n : ℕ) (hn : 1 ≤ n) (ω : ConfigSpace (Sym2 (Site d)))
     {v : boxVerts d (n + 1)} (hv : boxBoundary d (n + 1) v)
     (h : (openSub (boxGraph d (n + 1)) (boxRestrict d (n + 1) ω)).Reachable
         (IsingFK.boxOrigin d (n + 1)) v) :
     ConnToBdry (boxGraph d n) (boxBoundary d n) (boxRestrict d n ω) (IsingFK.boxOrigin d n) := by
-  rw [SimpleGraph.reachable_iff_reflTransGen] at h
-  set OS := openSub (boxGraph d (n + 1)) (boxRestrict d (n + 1) ω)
-  set os := openSub (boxGraph d n) (boxRestrict d n ω)
-  suffices H : ∀ w : boxVerts d (n + 1),
-      Relation.ReflTransGen OS.Adj (IsingFK.boxOrigin d (n + 1)) w →
-      (ConnToBdry (boxGraph d n) (boxBoundary d n) (boxRestrict d n ω) (IsingFK.boxOrigin d n)
-        ∨ ∃ x : boxVerts d n, boxVertIncl d n x = w
-            ∧ os.Reachable (IsingFK.boxOrigin d n) x) by
-    rcases H v h with hdone | ⟨x, hx, hreach⟩
-    · exact hdone
-    · exfalso
-      have hvinner : IsInnerVert d n v := by rw [← hx]; exact isInnerVert_boxVertIncl d n x
-      rw [boxBoundary, mem_vertexBoundary] at hv
-      exact hv.2 (by simpa [IsInnerVert, box] using hvinner)
-  intro w hw
-  induction hw with
-  | refl => exact Or.inr ⟨IsingFK.boxOrigin d n, boxVertIncl_boxOrigin n,
-      SimpleGraph.Reachable.refl _⟩
-  | @tail u w hru hadj ih =>
-      rcases ih with hdone | ⟨x, hx, hreach⟩
-      · exact Or.inl hdone
-      · subst hx
-        by_cases hw_inner : IsInnerVert d n w
-        · obtain ⟨x', rfl⟩ := (isInnerVert_iff_range d n w).mp hw_inner
-          exact Or.inr ⟨x', rfl,
-            hreach.trans ((openSub_succ_adj_inner n ω x x').mp hadj).reachable⟩
-        · exact Or.inl ⟨x, boxBoundary_of_openSub_succ_adj_outer n hn ω hw_inner hadj, hreach⟩
+  rw [SimpleGraph.reachable_iff_reflTransGen, ← boxVertIncl_boxOrigin n] at h
+  have hv' : v ∉ Set.range (boxVertIncl d n) := by
+    rintro ⟨x, rfl⟩
+    rw [boxBoundary, mem_vertexBoundary] at hv
+    exact hv.2 (by simpa [IsInnerVert, box] using isInnerVert_boxVertIncl d n x)
+  obtain ⟨x, z, hz, hadj, hreach⟩ :=
+    exists_exit_of_reflTransGen (fun x y => (openSub_succ_adj_inner n ω x y).mp) hv' h
+  exact ⟨x, boxBoundary_of_openSub_succ_adj_outer n hn ω
+      (fun hz' => hz ((isInnerVert_iff_range d n z).mp hz')) hadj,
+    (SimpleGraph.reachable_iff_reflTransGen _ _).mpr hreach⟩
 
 /-- The events `0 ↔ ∂Λ_n` decrease in `n`. -/
 lemma boxBdryConnEvent_succ_subset (n : ℕ) (hn : 1 ≤ n) :
@@ -485,18 +485,10 @@ lemma wiredFiniteMeasure_real_boxRestrictEvent (m : ℕ) {p : ℝ}
       = ∑ ω : ConfigSpace (Sym2 (boxVerts d m)),
           S.indicator (fun _ =>
               (1 : ℝ)) ω * wiredFkProb (boxGraph d m) (boxBoundary d m) p 2 ω := by
-  have hw : (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2) : Measure _).real
-        (boxRestrict d m ⁻¹' S)
-      = ((wiredFkPMF (boxGraph d m) (boxBoundary d m) hp hp1
-            (by norm_num : (0 : ℝ) < 2)).toMeasure
-          (extendEdge d m ⁻¹' (boxRestrict d m ⁻¹' S))).toReal := by
-    unfold wiredFiniteMeasure Measure.real
-    simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (measurable_extendEdge d m) hmeas]
   have hpre : extendEdge d m ⁻¹' (boxRestrict d m ⁻¹' S) = S := by
     ext ω
     simp only [Set.mem_preimage, boxRestrict_extendEdge]
-  rw [hw, hpre, wiredFkPMF_toMeasure_toReal d m hp hp1 (by norm_num : (0 : ℝ) < 2)]
+  rw [wiredFiniteMeasure_real_eq m hp hp1 (by norm_num : (0 : ℝ) < 2) _ hmeas, hpre]
 
 /-- For `q = 2` and `n ≤ m`, `φ¹_{Λ_(m+1)}(0 ↔ ∂Λ_n) ≤ φ¹_{Λ_m}(0 ↔ ∂Λ_n)`. -/
 lemma wiredFiniteMeasure_succ_le_boxBdryConnEvent_le (n m : ℕ) (h : n ≤ m) {p : ℝ}
@@ -581,30 +573,16 @@ lemma boxBdryConn_of_crossing (n : ℕ) (hn : 1 ≤ n) (ω : ConfigSpace (Sym2 (
     (h : (openSubgraph d ω).Reachable (origin d) v) :
     ConnToBdry (boxGraph d n) (boxBoundary d n) (boxRestrict d n ω) (IsingFK.boxOrigin d n) := by
   rw [SimpleGraph.reachable_iff_reflTransGen] at h
-  set OS := openSubgraph d ω
-  set os := openSub (boxGraph d n) (boxRestrict d n ω)
-  suffices H : ∀ w : Site d, Relation.ReflTransGen OS.Adj (origin d) w →
-      (ConnToBdry (boxGraph d n) (boxBoundary d n) (boxRestrict d n ω) (IsingFK.boxOrigin d n)
-        ∨ ∃ x : boxVerts d n, (x : Site d) = w ∧ os.Reachable (IsingFK.boxOrigin d n) x) by
-    rcases H v h with hdone | ⟨x, hx, _⟩
-    · exact hdone
-    · exact absurd (hx ▸ x.2) hv
-  intro w hw
-  induction hw with
-  | refl => exact Or.inr ⟨IsingFK.boxOrigin d n, rfl, SimpleGraph.Reachable.refl _⟩
-  | @tail u w hru hadj ih =>
-      rcases ih with hdone | ⟨x, hx, hreach⟩
-      · exact Or.inl hdone
-      · subst hx
-        by_cases hw_box : w ∈ box d n
-        · refine Or.inr ⟨⟨w, hw_box⟩, rfl,
-            hreach.trans (boxGraph_open_of_openSubgraph n ω hadj).reachable⟩
-        · left
-          rw [openSubgraph_adj] at hadj
-          obtain ⟨hnn, _⟩ := hadj
-          rw [hypercubicLattice_adj] at hnn
-          have hnn' : StatMech.Lattice.NearestNeighbour d (x : Site d) w := hnn
-          exact ⟨x, ⟨x.2, notMem_box_pred_of_adj_outer hn x.2 hnn' hw_box⟩, hreach⟩
+  obtain ⟨x, z, hz, hadj, hreach⟩ := exists_exit_of_reflTransGen (f := Subtype.val)
+    (b := IsingFK.boxOrigin d n) (fun x y => boxGraph_open_of_openSubgraph n ω)
+    (by rwa [Subtype.range_coe]) h
+  rw [Subtype.range_coe] at hz
+  rw [openSubgraph_adj] at hadj
+  obtain ⟨hnn, _⟩ := hadj
+  rw [hypercubicLattice_adj] at hnn
+  have hnn' : StatMech.Lattice.NearestNeighbour d (x : Site d) z := hnn
+  exact ⟨x, ⟨x.2, notMem_box_pred_of_adj_outer hn x.2 hnn' hz⟩,
+    (SimpleGraph.reachable_iff_reflTransGen _ _).mpr hreach⟩
 
 /-- Reaching the complement of `Λ_n` implies `0 ↔ ∂Λ_n`. -/
 lemma crossingEvent_succ_subset_boxBdryConnEvent (n : ℕ) (hn : 1 ≤ n) :

@@ -7,3 +7,5 @@ Linear independence, spanning families and bases of modules and vector spaces, r
 - [Division-ring scalar change](division-ring-scalar-change/README.md)
 - [Filtered vector spaces](filtered-vector-spaces/README.md)
 - [Tower law for degrees of field extensions](tower-law.md)
+- [Span of a set of vectors](span.md)
+- [A linearly independent family of as many vectors as the dimension spans the space](span-eq-top-of-card-eq-finrank.md)
