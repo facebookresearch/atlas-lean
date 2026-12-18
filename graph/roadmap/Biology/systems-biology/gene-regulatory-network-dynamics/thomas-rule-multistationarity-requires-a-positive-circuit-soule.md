@@ -4,10 +4,22 @@ Let $\Omega = \prod_{i=1}^n \Omega_i \subseteq \mathbb{R}^n$ be a product of int
 
 ## Expansion
 
-1. The model: differentiable maps on products of intervals, interaction graphs, circuit signs and nondegenerate zeros.
-2. The expansion of principal minors of $-J(a)$ over hoopings of $G(-J(a))$ (Lemma 2 of the source), and the sign consequence when no circuit is positive.
-3. The univalence theorem of Gale and Nikaidô for maps whose Jacobian has positive principal minors on a product of intervals.
-4. Proposition 1 (the degree argument) and the conclusion; the application to genetic networks, where multistationarity is the mathematical form of differentiation.
+1. Model. Let $F$ be differentiable on a product of nonempty real intervals. Apply the signed matrix interaction graph construction to the Jacobian at each point, and use the circuit sign and nondegenerate-zero definitions to specify the conclusion and the zero hypothesis. Thomas' rule here requires the product to be open.
+2. Determinant and sign. Apply the hooping expansion to $A=-J(a)$ to expand the principal minors of $-J(a)$ using $G(-J(a))$. Apply the no-positive-circuit lemma instead to $A=J(a)$: it is the absence of positive circuits in $G(J(a))$ that makes the principal minors of $-J(a)$ nonnegative.
+3. Diagonal regularization and univalence. Use Soulé's equation (4) to justify why adding $\lambda$ times the identity matrix, for $\lambda>0$, turns nonnegative principal minors into positive ones. Give the Gale–Nikaidô theorem that a differentiable map on a product of open intervals with all principal minors of its Jacobian positive everywhere is injective.
+4. Degree and genetic-network interpretation. For Proposition 1, justify the nonzero local degree at an isolated nondegenerate zero and its preservation under a sufficiently small linear shift. Two such zeros would force zeros of the same shifted map in two disjoint neighborhoods, contradicting injectivity. The linked nonnegative-minor uniqueness theorem gives the resulting bound on nondegenerate zeros; together with item 2, it yields Thomas' rule by contraposition. Explain that the zeros of $F$ are the constant solutions of $\dot x=F(x)$, and that multiple stationary states model differentiation in this setting. The positive circuit is a necessary condition under the theorem's hypotheses, not a sufficient condition for differentiation.
+
+## Depends on
+
+- [Signed hooping of a matrix](signed-matrix-hooping.md)
+- [Jacobian](../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/thomas-rule/jacobian.md)
+- [Has Positive Circuit](../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/thomas-rule/has-positive-circuit.md)
+- [Is Nondegenerate Zero](../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/thomas-rule/is-nondegenerate-zero.md)
+
+## Proof depends on
+
+- [No positive circuit implies nonnegative minors of the negated matrix](no-positive-circuit-nonnegative-minors.md)
+- [Nonnegative principal minors force at most one nondegenerate zero](../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/thomas-rule/eq-of-principal-minors-nonneg.md)
 
 ## Sources
 
