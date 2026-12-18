@@ -9,7 +9,7 @@ compact operator on $L^2(M,S)$.
 
 ## Depends on
 
-- [Dirac operator and twists](../atiyah-singer-dirac-operator.md)
+- [The operator of a Dirac bundle](../operator-of-a-dirac-bundle.md)
 - [Integer Sobolev spaces of bundle sections](weak-sobolev-sections.md)
 - [Minimal and maximal domains of a Dirac operator](minimal-and-maximal-dirac-domains.md)
 - [Densely defined operators and adjoints](../../../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)

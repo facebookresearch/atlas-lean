@@ -14,7 +14,7 @@ base or a bundle of rank zero everywhere.
 
 ## Depends on
 
-- [Dirac operator and twists](../atiyah-singer-dirac-operator.md)
+- [The operator of a Dirac bundle](../operator-of-a-dirac-bundle.md)
 - [Integer Sobolev spaces of bundle sections](weak-sobolev-sections.md)
 - [First Sobolev domain and compact Dirac resolvent](closed-dirac-domain-and-resolvent.md)
 - [Densely defined operators and adjoints](../../../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)

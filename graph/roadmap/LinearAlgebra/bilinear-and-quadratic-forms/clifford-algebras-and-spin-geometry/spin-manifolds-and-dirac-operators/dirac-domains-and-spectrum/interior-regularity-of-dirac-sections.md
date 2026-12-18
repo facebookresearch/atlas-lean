@@ -19,12 +19,14 @@ If $D_{\max}u$ is smooth then $u$ has a smooth representative.
 ## Proof depends on
 
 - [Dirac symbol, ellipticity and formal adjoints](../dirac-operator-ellipticity-and-self-adjointness.md)
-- [Local elliptic Sobolev regularity](../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/global-elliptic-sobolev-regularity.md): the scalar estimate in charts, not the full bundle statement.
+- [Local elliptic Sobolev regularity](../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/global-elliptic-sobolev-regularity.md), for the scalar second-order principal part of $D^2$, starting at Sobolev order $-1$.
+- [Sobolev mapping property of pseudodifferential operators](../../../../../Analysis/operator-theory/pseudodifferential-calculus/sobolev-boundedness-of-pseudodifferential-operators.md), for first-order terms localized in a chart.
+- [Smooth representative from all local Sobolev orders](../../../../../Analysis/function-spaces/sobolev-embedding-theorem/smooth-representative-from-all-local-sobolev-orders.md), for real and imaginary parts of the components.
 - [Smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 
 ## Expansion
 
-Separate the local parametrix for the elliptic system in a bundle chart from the comparison of local Sobolev norms and the passage from all integer orders to smoothness.
+Separate the comparison of bundle and coordinate Sobolev norms, the scalar principal part of $D^2$ in each chart, and the first-order matrix remainder. The local induction needs the mapping into $H^{-1}$ at the first step and the passage from all integer orders to smoothness at the end.
 
 ## Sources
 

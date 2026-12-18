@@ -16,7 +16,7 @@ graph norm $(\|u\|_2^2+\|Du\|_2^2)^{1/2}$ on this domain.
 
 - [Dirac bundles](../clifford-bundle-and-clifford-module-bundle.md)
 - [Formal adjoint of a Dirac operator](../dirac-operator-ellipticity-and-self-adjointness.md)
-- [Dirac operator and twists](../atiyah-singer-dirac-operator.md)
+- [The operator of a Dirac bundle](../operator-of-a-dirac-bundle.md)
 - [Integer Sobolev spaces of bundle sections](weak-sobolev-sections.md)
 - [Graph norm and closure](../../../../../Analysis/operator-theory/symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md)
 - [Densely defined operators and adjoints](../../../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)

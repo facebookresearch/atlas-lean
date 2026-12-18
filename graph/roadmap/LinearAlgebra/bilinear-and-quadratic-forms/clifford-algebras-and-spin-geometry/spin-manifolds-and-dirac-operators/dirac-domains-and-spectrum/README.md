@@ -13,9 +13,10 @@ operator's kernel.
 The formal adjoint tests smooth sections, but the Hilbert adjoint also sees
 the domain. On complete manifolds, cutoffs control that domain at infinity.
 On a closed manifold the first Sobolev estimate and compact embedding give
-compact resolvent. In the twisted spin case the two chiral kernels are the
-two parts of the zero eigenspace. The opposite chirality accounts for the
-cokernel.
+compact resolvent. The chiral index uses a separate argument:
+each block is elliptic and its formal adjoint is the opposite block. The
+elliptic Fredholm theorem identifies the cokernel with the kernel of that
+adjoint, without a spectral decomposition.
 
 ## Statements
 
@@ -31,7 +32,7 @@ cokernel.
 - [Rellich compactness for sections on a closed manifold](rellich-compactness-for-bundle-sections.md)
 - [First Sobolev estimate for the Dirac operator](dirac-graph-estimate.md)
 - [First Sobolev domain and compact Dirac resolvent](closed-dirac-domain-and-resolvent.md)
-- [Discrete spectrum of a closed-manifold Dirac operator](closed-dirac-spectrum.md)
+- [Discrete spectrum of a closed-manifold Dirac operator](closed-dirac-spectrum.md): the spectral conclusion for the full operator, separate from the chiral index argument.
 
 ## Sources
 

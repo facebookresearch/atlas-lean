@@ -11,7 +11,7 @@ $D_{\max}$.
 
 - [Riemannian completeness](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/hopf-rinow-theorem/hopf-rinow.md)
 - [Dirac bundles](../clifford-bundle-and-clifford-module-bundle.md)
-- [Dirac operator and twists](../atiyah-singer-dirac-operator.md)
+- [The operator of a Dirac bundle](../operator-of-a-dirac-bundle.md)
 - [Minimal and maximal domains of a Dirac operator](minimal-and-maximal-dirac-domains.md)
 - [Essential self-adjointness and cores](../../../../../Analysis/operator-theory/symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
 

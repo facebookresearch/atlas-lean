@@ -10,6 +10,7 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 - [Complex spinor bundle and chiral half-spinor splitting](spinor-bundle-and-chirality-splitting.md)
 - [Levi-Civita spin connection on the spinor bundle](levi-civita-spin-connection.md)
 - [Curvature endomorphism and Ricci contraction of the spin connection](spin-connection-curvature-formula.md)
+- [The operator of a Dirac bundle](operator-of-a-dirac-bundle.md)
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
 - [Principal symbol, ellipticity, and formal self-adjointness of the Dirac operator](dirac-operator-ellipticity-and-self-adjointness.md)
 - [Dirac domains, spectrum and chiral index](dirac-domains-and-spectrum/README.md)

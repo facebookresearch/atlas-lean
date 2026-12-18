@@ -12,7 +12,7 @@ $$
 ## Depends on
 
 - [Integer Sobolev spaces of bundle sections](weak-sobolev-sections.md)
-- [Dirac operator and twists](../atiyah-singer-dirac-operator.md)
+- [The operator of a Dirac bundle](../operator-of-a-dirac-bundle.md)
 
 ## Proof depends on
 
