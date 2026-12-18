@@ -32,9 +32,9 @@ private lemma chiProd {n} (S T : Finset (Fin n)) (x : BoolCube n) :
 Let a finite $n$-bit sampling law assign nonnegative weights summing to one, with every
 nonempty parity mean of magnitude at most $0\le e\le1$. For any expansion in distinct
 parities with real coefficients $a_S$, let $Q$ be the sampled mean square and
-$E=\sum_S a_S^2$ the uniform mean square. Then $|Q-E|\le e((\sum_S |a_S|)^2-E)$.
-For every nonnegative coefficient vector the bound is attained by mixing the uniform law
-with weight $1-e$ and the all-positive input with weight $e$.
+$E=\sum_S a_S^2$. Then $|Q-E|\le e((\sum_S |a_S|)^2-E)$.
+For every nonnegative coefficient vector, some sampling law of this kind attains the bound,
+with $Q-E=e((\sum_S |a_S|)^2-E)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Corollary 6.39, p. 157, gives the second-moment estimate before subtracting
