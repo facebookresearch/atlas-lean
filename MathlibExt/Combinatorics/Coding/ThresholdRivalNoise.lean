@@ -232,11 +232,13 @@ public theorem integer_mean {Ω : Type*} [Finite Ω] [MeasurableSpace Ω] [Measu
   change 1 / _ ≤ P.real S
   rw [div_le_iff₀ (by positivity)]; linarith
 
-/-- **Boundary family with polynomial failure.** For $k≥1$ two binary words of length $8k$
-differ in exactly $2k$ positions. At $ε=1/8$, crossover $1/4$ and closed radius $3k$,
-the rival itself enters the ball with probability at least $1/(3k+1)$. Either its entry
-or omission of the sent word counts as failure; no assertion about nearest-neighbor decoding
-is needed. The rate of this two-word code is precisely one bit per $8k$ positions.
+/-- **Boundary family with polynomial failure.** For $k≥1$ there are two distinct binary
+words $c,w$ of length $8k$ at Hamming distance $2k$, so that the code $\{c,w\}$ has exactly
+two words, such that, at crossover $1/4$ (that is, $ε=1/8$) and closed radius $3k$, the
+closed-ball failure probability when $c$ is sent is at least $1/(3k+1)$. Failure means that
+the received word is at distance more than $3k$ from $c$ or at most $3k$ from $w$; no
+assertion about nearest-neighbor decoding is needed. The rate of this two-word code is
+precisely one bit per $8k$ positions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.3(1), p. 160, asks for exponentially small failure at relative distance at least
