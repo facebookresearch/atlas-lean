@@ -7,3 +7,7 @@ These pages cover relative operator bounds, tests using resolvents, and compactn
 - [Relative bound from resolvents at large parameters](relative-bound-from-high-energy-resolvents.md)
 - [Relative compactness forces relative operator bound zero](relative-compactness-forces-zero-relative-bound.md)
 - [Relative compactness after changing the reference operator](compactness-after-changing-the-reference-operator.md)
+- [Kato–Rellich self-adjointness on the reference domain](kato-rellich-self-adjoint-sum.md)
+- [Second resolvent identity on a common domain](second-resolvent-identity.md)
+- [Ordered factorization of the perturbation–resolvent product](perturbation-times-perturbed-resolvent.md)
+- [Transfer of a left resolvent product under a relatively bounded perturbation](ordered-resolvent-product-transfer.md)
