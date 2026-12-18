@@ -27,4 +27,4 @@ $$
 ## Sources
 
 - C. M. Bishop, [*Pattern Recognition and Machine Learning*](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=648), Springer, 2006, §13.2.4, (13.56)–(13.59) and (13.63).
-- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=12), San Jose State University, 12 April 2021, §6, p. 12, between (14) and (15), with reciprocal scaling factors.
+- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=12), San Jose State University, 12 April 2021, §6, p. 12, the likelihood formula between (14) and (15), with the reciprocal multipliers of §7, step 2, pp. 13–14.

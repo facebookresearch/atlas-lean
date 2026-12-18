@@ -35,4 +35,5 @@ $$
 
 ## Sources
 
+- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=14), San Jose State University, 12 April 2021, §§4.1–4.2, pp. 7–8, for the joint mass (8) and the conditional state probability; §6, (14), p. 12, for normalization; §7, step 4, p. 14, for the final posterior with the observation word ending at $t$.
 - C. M. Bishop, [*Pattern Recognition and Machine Learning*](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=647), Springer, 2006, §13.2.1, (13.22), §13.2.2, (13.34), and §13.2.4, (13.55)–(13.59), for discrete observations.

@@ -29,10 +29,12 @@ step $u$ are positive.
 
 ## Depends on
 
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Hidden Markov model](hmm.md)
 - [Normalized hidden Markov model](../../hidden-markov-and-kalman-laws/observation-likelihood-normalization-for-hidden/normalized.md)
 
 ## Sources
 
-- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=11), San Jose State University, 12 April 2021, §6, p. 11, and §7, p. 13. Stamp multiplies by the reciprocal of the normalizer used here.
+- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=11), San Jose State University, 12 April 2021, §4.1, (8) and steps 1–2, p. 7, §6, p. 11, and §7, steps 1–2, pp. 13–14. Stamp multiplies by the reciprocal of the normalizer used here.
 - C. M. Bishop, [*Pattern Recognition and Machine Learning*](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=647), Springer, 2006, §13.2.1, (13.22), §13.2.2, (13.37), and §13.2.4, (13.55)–(13.59) and the paragraph after (13.59). Bishop numbers the first observation one rather than zero.

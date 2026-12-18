@@ -12,6 +12,8 @@ $$
 
 ## Depends on
 
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Hidden Markov model](hmm.md)
 - [Normalized hidden Markov model](../../hidden-markov-and-kalman-laws/observation-likelihood-normalization-for-hidden/normalized.md)
 - [Likelihood of the observations](likelihood.md)
@@ -26,4 +28,4 @@ $$
 
 - C. M. Bishop, [*Pattern Recognition and Machine Learning*](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=648), Springer, 2006, §13.2.4, (13.56)–(13.59) and (13.63), for the product $L_t=\prod_{u=0}^t c_u$, with the first observation numbered one rather than zero.
 - Mathlib, [Real.log_prod](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean#L407): the logarithm of a finite product of nonzero real factors is the sum of their logarithms.
-- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=12), San Jose State University, 12 April 2021, §6, pp. 11–12, (15). Stamp writes the negative sum of the logarithms of the multipliers $1/c_u$.
+- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=12), San Jose State University, 12 April 2021, §6, pp. 11–12, (15), and §7, step 6, p. 15. Stamp writes the negative sum of the logarithms of the multipliers $1/c_u$.

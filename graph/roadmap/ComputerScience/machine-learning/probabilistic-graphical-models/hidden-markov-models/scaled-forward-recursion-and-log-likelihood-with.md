@@ -41,5 +41,6 @@ Treat the first zero normalizer, including $u=0$, and its effect on the likeliho
 
 ## Sources
 
-- L. R. Rabiner, [*A tutorial on hidden Markov models and selected applications in speech recognition*](https://doi.org/10.1109/5.18626), Proceedings of the IEEE 77(2) (1989), pp. 272–273, (91)–(93b) and (100)–(103), for scaling with reciprocal factors.
+- L. R. Rabiner, "A tutorial on hidden Markov models and selected applications in speech recognition", Proceedings of the IEEE 77 (1989), 257–286, <https://doi.org/10.1109/5.18626> (scaling).
+- M. Stamp, [*A Revealing Introduction to Hidden Markov Models*](https://www.cs.sjsu.edu/~stamp/RUA/HMM.pdf#page=11), San Jose State University, 12 April 2021, §6, pp. 11–12, for the reciprocal multipliers $1/c_u$ and (13)–(15); §7, step 2, pp. 13–14, for the scaled recursion and step 4, p. 14, for the posterior at the end of the word.
 - C. M. Bishop, [*Pattern Recognition and Machine Learning*](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=647), Springer, 2006, §13.2.4, (13.55)–(13.59), for the filter and normalizers when the divisions are defined.
