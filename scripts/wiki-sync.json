@@ -188586,6 +188586,7 @@
 "ProperSMul.exists_subseq_tendsto": "4828edfaa27f7c35",
 "ProperSMul.isCompact_stabilizer": "2eb572444eb2ea84",
 "ProperSMul.isProperMap_orbitMap": "8b953a7ffe56c6d1",
+"ProtoChoice.identify": "2de2c065cf964238",
 "QuadraticAlgebra.coe_goldenEquiv": "dd8fb0005ce24c73",
 "QuadraticAlgebra.coe_goldenEquiv_star": "7b01dca3398c8da3",
 "QuadraticAlgebra.exists_omega_pow_of_isUnit": "f23e6e9ef694d860",
