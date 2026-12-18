@@ -22,21 +22,18 @@ $$
 
 ## Proof depends on
 
-None.
+
+- [Beta posterior lower-tail moment at low success counts](../conjugate-posteriors-and-finite-model-bayes-rule/beta-posterior-tail-low-success-count.md)
 
 ## Expansion
 
-A good expansion links pages for the results that the proof (Section 3.3, pp. 8–11) uses:
+The linked beta posterior moment estimate isolates the low-success-count contribution in the proof of Lemma 3. The remaining proof steps are:
 
-- the source's Lemma 3, on the samples of the optimal arm (p. 9), proved in Section 3.4 (pp. 11–12);
-- Lemma 4 (p. 9), which the source adapts from Lemma 2 of S. Agrawal and N. Goyal, "Analysis of Thompson sampling
-  for the multi-armed bandit problem", COLT 2012 (not read; unverified);
-- the expression of the distribution function of a beta law with integer parameters through a binomial tail, which the
-  source recalls (Section 2, p. 3) from that paper (not read; unverified) and from E. Kaufmann, O. Cappé and A. Garivier,
-  "On Bayesian upper confidence bounds for bandit problems", AISTATS 2012 (not read; unverified), and uses in the proof of
-  Lemma 3;
-- the median of a binomial law with $j$ trials and parameter $y$, which is $\lfloor jy \rfloor$ or $\lceil jy \rceil$,
-  used in the proof of Lemma 3 (p. 12).
+- Complete Lemma 3 (p. 9; Section 3.4, pp. 11–13): bound the complementary success counts, handle the endpoint $\mu_1=1$ separately, and justify applying the fixed-posterior calculation to the random intervals used in Section 3.3. Conditioning on a selected interval does not by itself preserve independence of the draws.
+- Supply a proof of Lemma 4 (p. 9), the concentration bound for samples of saturated suboptimal arms. The paper states the estimate and refers to an adaptation of Lemma 2 of Agrawal and Goyal (COLT 2012).
+- Supply a proof of the integer-parameter beta distribution-function identity in terms of a binomial upper tail. Section 2 (p. 3) recalls the identity, and Section 3.4 (p. 11) applies it in the calculation underlying the linked low-success-count estimate.
+- Link the one-step binomial distribution-function inequality used in that estimate (Section 3.4, p. 12): $F_{j+1,y}(s)\ge(1-y)F_{j,y}(s)$, where $F_{n,y}(s)$ is the probability of at most $s$ successes in $n$ independent Bernoulli trials with success probability $y$.
+- Supply the binomial median result used on p. 12: a binomial law with $j$ trials and parameter $y$ has an integer median in $\{\lfloor jy\rfloor,\lceil jy\rceil\}$, so its distribution function is at least $1/2$ at and above $\lceil jy\rceil$.
 
 ## Sources
 
