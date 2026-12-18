@@ -132,10 +132,14 @@ export default function Bar({ map, canUp, searchRef, about, onAbout }) {
         <button type="button" className={clsx(styles.iconButton, styles.tip)} onClick={() => canUp && map?.up()} aria-disabled={!canUp} aria-label={canUp ? 'Go up one level' : 'Already at the top'} aria-keyshortcuts="Backspace" data-tip={canUp ? 'Go up one level' : 'Already at the top'} data-key={canUp ? 'Backspace' : undefined}>
           <Icon d="M12 19V5M6 11l6-6 6 6" />
         </button>
-        <span className={styles.sep} aria-hidden="true" />
-        <button type="button" className={clsx(styles.iconButton, styles.tip, styles.tipEnd)} onClick={onAbout} aria-label="About this site: links, contact and legal" aria-expanded={about} data-tip="About this site: links, contact and legal">
-          <Icon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.1" />
-        </button>
+        {onAbout && (
+          <>
+            <span className={styles.sep} aria-hidden="true" />
+            <button type="button" className={clsx(styles.iconButton, styles.tip, styles.tipEnd)} onClick={onAbout} aria-label="About this site: links, contact and legal" aria-expanded={about} data-tip="About this site: links, contact and legal">
+              <Icon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.1" />
+            </button>
+          </>
+        )}
         {showList && (
           <div className={styles.hits} id={listId} role="listbox" aria-label="Search results">
             {!found ? (

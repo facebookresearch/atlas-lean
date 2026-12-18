@@ -16,7 +16,7 @@ For the Lorenz system with $\sigma,r,b>0$, the open ellipsoid $E_1$ is forward i
 
 ## Expansion
 
-Attach the strict boundary crossing and finite-time descent argument using the uniform derivative bound on $L\ge M+1$ and the lower bound for $L$, §8.2, p. 236, immediately before (8.27).
+Attach the finite-entry and trapping argument from the decrease outside $E_1$ (Teschl, §8.2, p. 236, before (8.27)).
 
 ## Sources
 

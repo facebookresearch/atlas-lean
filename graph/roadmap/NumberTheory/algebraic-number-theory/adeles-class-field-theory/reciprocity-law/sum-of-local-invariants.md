@@ -27,7 +27,7 @@ finite Galois extension (Lemma VII.8.6).
 
 ## Depends on
 
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2); the proof also uses their behaviour under inflation and the cup-product formula at every place, the real ones included (its item 3)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2); the proof also uses their behaviour under inflation and the cup-product formula at every place, the real ones included (its item 3)
 
 ## Proof depends on
 

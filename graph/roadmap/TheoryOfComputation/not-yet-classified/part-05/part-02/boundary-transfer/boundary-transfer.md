@@ -7,4 +7,4 @@ The definition allows $u$ to be empty; only nonempty transfers change the cut po
 
 ## Sources
 
-- Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Exercise 1(d), p. 9, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the question about the size of a product of languages. The boundary test is formulated here.
+- Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Exercise 1(d), p. 9, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the question about the size of a product of languages. The boundary test is formulated here.
