@@ -21,7 +21,17 @@ Estimating a policy's value and learning a good policy from a fixed batch of dat
 - [Bellman-consistent pessimism under single-policy coverage](bellman-consistent-pessimism-single-policy-coverage.md)
 - [Pessimistic value iteration](pessimistic-value-iteration.md)
 - [Suboptimality bound for pessimistic value iteration](pessimistic-value-iteration-suboptimality.md)
-- [Pessimistic value iteration in linear MDPs](pessimistic-value-iteration-in-linear-mdps.md)
+- [Linear MDP with an integral bound on the transition measures](linear-mdp-for-offline-learning.md)
+- [Ridge updates for pessimistic value iteration in linear MDPs](linear-pevi-algorithm.md)
+- [Linear representation and weight bound for a Bellman backup](linear-bellman-backup-weight.md)
+- [Norm of the fitted weight in pessimistic value iteration](linear-pevi-fitted-weight-bound.md)
+- [Regularization and noise in a pessimistic Bellman backup](linear-pevi-backup-error.md)
+- [Concentration of the Bellman residual for a fixed value function](linear-pevi-fixed-value-concentration.md)
+- [Covering number of clipped pessimistic value functions](linear-pevi-covering-number.md)
+- [Simultaneous noise bound for pessimistic value iteration](linear-pevi-noise-bound.md)
+- [The elliptical penalty is an uncertainty quantifier](linear-pevi-uncertainty-quantifier.md)
+- [Suboptimality of pessimistic value iteration in linear MDPs](linear-pevi-suboptimality.md)
+- [Pessimistic value iteration under coverage of an optimal policy](linear-pevi-coverage.md)
 - [Trajectory law of a stationary stochastic policy](trajectory-law.md)
 - [H-step discounted value of a stationary stochastic policy](h-step-value.md)
 - [Trajectory of a Markov decision process over a finite horizon](trajectory.md)
@@ -49,3 +59,9 @@ Estimating a policy's value and learning a good policy from a fixed batch of dat
 - [Runs of Bellman-consistent pessimism](is-bellman-consistent-pessimism.md)
 - [Bellman-consistent pessimism has a run iff its policy class and version spaces are nonempty](exists-is-bellman-consistent-pessimism-i.md)
 - [Bellman-consistent pessimism bounds values from below and regret by the width](expect-fmin-le-and-sub-le-width.md)
+
+## Pessimistic value iteration with linear features
+
+The bound uses the features along the optimal policy's trajectory. For a finite table with a distinct standard basis vector for each state and action pair, deterministic transitions and a deterministic optimal policy, the stage $h$ expectation in (4.8) is $(N_h(s_h^*,a_h^*)+\lambda)^{-1/2}$. Here $N_h$ counts visits at that stage in the data, $(s_h^*,a_h^*)$ is the optimal trajectory's pair from the given initial state, and $\lambda$ is the ridge parameter. Jin, Yang and Wang compare (4.8) with a worst-case lower bound up to the penalty scale $\beta$ and absolute constants.
+
+Source: Y. Jin, Z. Yang and Z. Wang, [*Is Pessimism Provably Efficient for Offline RL?*](https://proceedings.mlr.press/v139/jin21e/jin21e.pdf), ICML 2021, PMLR 139, §4.2 (tabular example after Corollary 4.5) and §4.3 (Theorem 4.6 and the following comparison); [arXiv:2012.15085v3](https://arxiv.org/abs/2012.15085v3), §4.3, Theorem 4.7.
