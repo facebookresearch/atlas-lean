@@ -18,3 +18,7 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [Phase configurations compatible with a diploid genotype](diploid-phase-configurations.md)
+- [Switch-error rate between diploid phase configurations](switch-error-rate.md)
+- [Phase invariance of the SMC++ likelihood](smcpp-phase-invariant-likelihood.md)
+- [The simulated switch-error channel for a haplotype pair](simulated-switch-error-channel.md)
