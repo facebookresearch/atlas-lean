@@ -17,13 +17,14 @@ The three counts on the right are taken separately, with the same shift for all 
 
 ## Proof depends on
 
+
 - For $\Delta_\kappa f(z)=f(z+\kappa)-f(z)$, Lemma 2.1 gives $d_\kappa(f)=\deg f-\deg\gcd(f,\Delta_\kappa f)$.
 - After arranging the relation so that $c$ has maximal degree, $a+b=c$ makes each of $\gcd(f,\Delta_\kappa f)$ for $f=a,b,c$ divide $W=a\Delta_\kappa b-b\Delta_\kappa a$, and pairwise coprimality makes their product divide $W$.
 - If $W$ vanished, coprimality would force $a\mid\Delta_\kappa a$ and $b\mid\Delta_\kappa b$, impossible unless both were constant since the forward difference with nonzero step lowers the degree of every nonconstant complex polynomial by one; hence $W\ne0$ and $\deg W\le\deg a+\deg b-1$.
-
-## Expansion
-
-A formal proof still needs the root-multiplicity comparison for a shifted polynomial and the divisibility and degree estimates for the nonzero polynomial $W$.
+- [Root multiplicity under polynomial translation](shifted-root-multiplicity.md)
+- [A product of forward-difference gcds divides the difference determinant](difference-gcd-product-divides.md)
+- [The difference determinant of a nonconstant coprime pair is nonzero](difference-determinant-nonzero.md)
+- [Degree bound for a nonzero difference determinant](difference-determinant-degree-bound.md)
 
 ## Sources
 
