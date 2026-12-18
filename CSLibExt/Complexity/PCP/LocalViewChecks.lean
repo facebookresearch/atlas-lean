@@ -149,8 +149,8 @@ private theorem list_sum {a b : ℕ} {T : Type*} (f : Fin a → Fin b → T) (P 
 /-- **Size and perfect completeness of the incidence checks.**
 For positive arity $q$, the compilation of $m$ Boolean predicates on $n$ variables is a
 well-formed binary instance with $mq$ constraints and at most $2^q$ allowed pairs per
-constraint. Every satisfying Boolean assignment extends to a labelling satisfying every check;
-this also holds for an empty constraint list.
+constraint. If some Boolean assignment satisfies every test, then some labelling satisfies
+every check; this also holds for an empty constraint list.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 18.36, printed p. 383,
