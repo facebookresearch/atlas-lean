@@ -783,7 +783,7 @@ private theorem hasBoundedPartition_cables {s d b m : ℕ} (G : Digraph (Fin s))
     · exact D.card_le_of_lab_eq_inl_of_m_eq_d hm T hT
   · exact D.card_le_of_lab_eq_inr T hT
 
-/-- **Low-degree partitions of DAGs of in-degree at most $d$.** Let $G$ be a directed acyclic
+/-- **Low-degree partitions of DAGs with bounded in-degree.** Let $G$ be a directed acyclic
 graph on $s \ge 1$ vertices in which every vertex has in-degree at most $d$, where $d \ge 1$,
 and let $b \ge d$ be an integer. Then $G$ has a subdivision $G'$, obtained by replacing each
 edge by a directed path through new vertices (possibly none), and a partition $P$ of the
@@ -797,8 +797,8 @@ The quotient $G'/P$ has one vertex per part and an edge from a part $A$ to a dif
 $B$ whenever some edge of $G'$ goes from a vertex of $A$ to a vertex of $B$. Acyclicity is
 expressed by well-founded adjacency.
 
-Source: derived here. [Y. Shalunov, *Improved Bounds on the Space Complexity of Circuit
-Evaluation* (Lemma 1.5 and footnote 3)][shalunov2025circuit] states both partitions for
+Source: derived here; [Y. Shalunov, *Improved Bounds on the Space Complexity of Circuit
+Evaluation* (Lemma 1.5 and footnote 3, p. 3)][shalunov2025circuit] states both partitions for
 maximum in-degree $d > 1$ and an integer $b$ with $d \le b \le s$. -/
 public theorem shalunov_dag_partition (s d b : ℕ) (G : Digraph (Fin s))
     (hdag : WellFounded G.Adj) (hdeg : ∀ v, ({u | G.Adj u v} : Set (Fin s)).ncard ≤ d)
