@@ -23,27 +23,24 @@ $\bar D \setminus D$. For $x \in \bar D$ and $y \in D$, its Bregman divergence $
 number $F(x) - F(y) - \sum_i (x_i - y_i) \, \partial_i F(y)$, and the set $D^* = \nabla F(D)$ of
 the gradients of $F$ at points of $D$ is called the dual space.
 
-Here $\mathbb{R}^d$ is `Fin d → ℝ` with its maximum norm, the gradient is
-`MathlibExt.Probability.FokkerPlanck.grad`, and the Bregman divergence is the one of mirror
-descent, `MathlibExt.Analysis.Convex.MirrorDescent.bregman F (fderiv ℝ F) y x`. The function `F`
-is defined on all of `Fin d → ℝ`, and only its values on the closure matter (`IsLegendre.congr`).
+Here $F$ is a real function on all of $\mathbb{R}^d$, and the conditions involve only its values on
+$\bar D$. The norm on $\mathbb{R}^d$ is the maximum norm $\|v\| = \max_i |v_i|$, which is $0$ when
+$d = 0$. The component $\partial_i F(y)$ of the gradient is the value of the Fréchet derivative of
+$F$ at $y$ on the $i$-th coordinate vector. When $F$ is not differentiable at $y$, this derivative
+is taken to be $0$, and so are all the components, whether or not the ordinary partial derivatives
+of $F$ exist at $y$; the expression for $D_F(x, y)$ then reduces to $F(x) - F(y)$.
 
-## Main definitions
+The results are the following.
 
-* `IsLegendre F D`: the predicate that `F` is Legendre on `closure D`.
-* `dualSpace F D`: the image of `D` under the gradient of `F`.
-
-## Main results
-
-* `fderiv_apply_eq_sum_mul_grad` and `bregman_fderiv_eq`: the derivative of `F` pairs with a
-  vector through the gradient, so the Bregman divergence of `F` with its derivative is
-  $F(x) - F(y) - \sum_i (x_i - y_i) \, \partial_i F(y)$.
-* `IsLegendre.congr`: the definition depends only on the values of `F` on the closure of `D`.
-* `IsLegendre.tendsto_grad_cocompact`: at each boundary point the gradient leaves every compact
-  set. This form of the boundary condition involves no norm; the source remarks, in a footnote to
-  Definition 5.3, that any norm on `ℝ^d` may be used.
-* `IsLegendre.bregman_pos`: $D_F(x, y) > 0$ for $x \in \bar D$, $y \in D$ and $x \ne y$.
-* `IsLegendre.bijOn_grad`: the gradient is a bijection from `D` onto the dual space.
+* The Fréchet derivative of $F$ at $y$, applied to a vector $v$, is $\sum_i v_i \, \partial_i F(y)$,
+  so the Bregman divergence of $F$ with its derivative is the expression above.
+* A Legendre function on $\bar D$ stays Legendre when it is changed outside $\bar D$.
+* At each point of $\bar D \setminus D$, the gradient of a Legendre function leaves every compact
+  subset of $\mathbb{R}^d$ as $x \in D$ approaches the point. Leaving every compact set does not
+  depend on the choice of a norm on the finite-dimensional space $\mathbb{R}^d$; no statement about
+  the boundary condition for other norms is proved here.
+* $D_F(x, y) > 0$ for $x \in \bar D$, $y \in D$ and $x \ne y$.
+* The gradient is injective on $D$, so it is a bijection from $D$ onto $D^*$.
 
 ## References
 
@@ -64,8 +61,9 @@ variable {d : ℕ}
 closure $\bar D$, and let $F$ be a real function on $\mathbb{R}^d$. We say that $F$ is Legendre on
 $\bar D$ if it is continuous on $\bar D$, strictly convex on $\bar D$ and continuously
 differentiable on $D$, and if $\|\nabla F(x)\| \to +\infty$ as $x \in D$ tends to any point of
-$\bar D \setminus D$. Here $\nabla F$ is the gradient, the vector of the partial derivatives of
-$F$, and $\|v\| = \max_i |v_i|$ is the maximum norm.
+$\bar D \setminus D$. Here $\nabla F(x)$, for $x \in D$, is the gradient, the vector of the partial
+derivatives of $F$ at $x$, and $\|v\| = \max_i |v_i|$ is the maximum norm, which is $0$ when
+$d = 0$.
 
 Source: [S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic
 Multi-armed Bandit Problems* (§5.2, Definition 5.3, p. 70)][bubeck2012regret]. The source takes
@@ -87,7 +85,10 @@ structure IsLegendre (F : (Fin d → ℝ) → ℝ) (D : Set (Fin d → ℝ)) : P
 
 /-- **Dual space of a Legendre function.** For a set $D \subseteq \mathbb{R}^d$ and a real function
 $F$ on $\mathbb{R}^d$, the dual space $D^*$ is the set $\nabla F(D)$ of the gradients
-$\nabla F(x)$, $x \in D$, where the gradient is the vector of the partial derivatives of $F$.
+$\nabla F(x)$, $x \in D$. The components of $\nabla F(x)$ are the values of the Fréchet derivative
+of $F$ at $x$ on the coordinate vectors. When $F$ is not differentiable at $x$, this derivative is
+taken to be $0$, and so is $\nabla F(x)$, whether or not the ordinary partial derivatives of $F$
+exist at $x$.
 
 Source: [S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic
 Multi-armed Bandit Problems* (§5.2, p. 70)][bubeck2012regret], which defines it when $F$ is
@@ -100,8 +101,11 @@ theorem mem_dualSpace {F : (Fin d → ℝ) → ℝ} {D : Set (Fin d → ℝ)} {v
   Iff.rfl
 
 /-- **Derivative and gradient.** For a real function $F$ on $\mathbb{R}^d$, a point $y$ and a
-vector $v$, the derivative of $F$ at $y$ applied to $v$ is
-$v^{\top} \nabla F(y) = \sum_i v_i \, \partial_i F(y)$. -/
+vector $v$, the Fréchet derivative of $F$ at $y$ applied to $v$ is
+$\sum_i v_i \, \partial_i F(y)$, where $\partial_i F(y)$ is the value of that derivative on the
+$i$-th coordinate vector. When $F$ is not differentiable at $y$, the derivative is taken to be $0$,
+and so are all the components $\partial_i F(y)$, whether or not the ordinary partial derivatives
+of $F$ exist at $y$; both sides are then $0$. -/
 theorem fderiv_apply_eq_sum_mul_grad (F : (Fin d → ℝ) → ℝ) (y v : Fin d → ℝ) :
     fderiv ℝ F y v = ∑ i, v i * grad F y i := by
   have hv : v = ∑ i, v i • Pi.single i (1 : ℝ) := by
@@ -114,9 +118,12 @@ theorem fderiv_apply_eq_sum_mul_grad (F : (Fin d → ℝ) → ℝ) (y v : Fin d 
   rfl
 
 /-- **Bregman divergence in gradient form.** For a real function $F$ on $\mathbb{R}^d$ and points
-$x, y$, the Bregman divergence of $F$ with its derivative, at $x$ from the base point $y$, is
-$F(x) - F(y) - \sum_i (x_i - y_i) \, \partial_i F(y)$, with the partial derivatives
-$\partial_i F(y)$ of $F$ at $y$.
+$x, y$, the Bregman divergence of $F$ with its Fréchet derivative, at $x$ from the base point $y$,
+is $F(x) - F(y) - \sum_i (x_i - y_i) \, \partial_i F(y)$, where $\partial_i F(y)$ is the value of
+the derivative of $F$ at $y$ on the $i$-th coordinate vector. When $F$ is not differentiable at
+$y$, the derivative is taken to be $0$, and so are all the components $\partial_i F(y)$, whether or
+not the ordinary partial derivatives of $F$ exist at $y$; the expression then reduces to
+$F(x) - F(y)$.
 
 Source: [S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic
 Multi-armed Bandit Problems* (§5.2, p. 70)][bubeck2012regret], where this is $D_F(x, y)$ for $F$
