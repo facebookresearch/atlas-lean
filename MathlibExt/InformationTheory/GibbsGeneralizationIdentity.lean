@@ -14,15 +14,15 @@ namespace InformationTheory
 
 open Finset Real
 
-/-- **The Gibbs learner's expected generalization gap equals symmetrized KL information.**
+/-- **The Gibbs learner's expected generalization gap equals symmetrized KL information divided
+by the inverse temperature.**
 Give the training data any law on a nonempty finite set, and let the hypothesis set be finite
 and nonempty with strictly positive prior weights. At inverse temperature $\beta>0$, draw a
 hypothesis with probability proportional to its prior weight times $e^{-\beta L(s,w)}$, where
 $L$ is empirical loss. Evaluate that loss on an independent training set with the same law.
 Its expected excess over training loss, multiplied by $\beta$, is the sum of the two KL
 divergences between the joint training-set/hypothesis law and the product of its marginals.
-This equals the usual population generalization gap for average loss when the examples have
-a common marginal, without requiring independent examples. Units are nats.
+Units are nats.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.54, displayed generalization-gap identity, pp. 187–188.
