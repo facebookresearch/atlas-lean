@@ -10,7 +10,7 @@
 
 ## Explicit plane maps
 
-- [Two rational images of the open quarter-disc](two-rational-images-of-the-open-quarter-disc.md)
+- [Two rational maps biholomorphic on the open quarter-disc](two-rational-images-of-the-open-quarter-disc.md)
 
 ## MDifferentiable
 
