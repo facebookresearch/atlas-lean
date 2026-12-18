@@ -22,11 +22,14 @@ and continuously differentiable on positive bundles. Final production is strictl
 in each input and sector production is nondecreasing, with each sector technology also
 differentiable along any positive input coordinate at a boundary bundle.
 
-Suppose every sector has positive output and `I - Ω` is invertible. Write `Ω` for the matrix
-of intermediate expenditure shares, `β` for final expenditure shares and `ωL` for labor shares.
-Then the row of sales relative to labor income, `γᵢ = Pᵢ Qᵢ / (W L)`, equals the row
-`r = βᵀ (I - Ω)⁻¹` divided by the scalar `r · ωL`. Here `Y` in the final shares is gross
-final output. Division is real division with zero inverse at zero.
+Use the equilibrium predicate and shares of `distortedEquilibrium`. Sector `i` uses `M_ij`
+units of good `j`. Its intermediate share `Ω_ij = P_j M_ij / (P_i Q_i)` values that input at
+its market price `P_j`, excluding the wedge. Its labor share is `ω^L_i = W L_i / (P_i Q_i)`.
+The final expenditure share is `β_j = P_j Y_j / Y`, where `Y` is gross final output.
+
+Suppose every sector has positive output and `I - Ω` is invertible. Then the row of sales
+relative to labor income, `γ_i = P_i Q_i / (W L)`, equals the row `r = βᵀ (I - Ω)⁻¹` divided
+by the scalar `r · ω^L`. Division is real division with zero inverse at zero.
 
 Source: [E. Liu, *Industrial Policies in Production Networks* (§II.C, expenditure shares on
 p. 1893 and the Domar weight formula before Definition 2 on p. 1894, note 4)][liu2019industrial].
