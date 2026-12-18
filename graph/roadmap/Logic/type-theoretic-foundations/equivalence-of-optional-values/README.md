@@ -9,7 +9,3 @@ The extra value has no partner in either original type. Matching absence with ab
 ## Statements
 
 - [Lifting an equivalence to optional values](lifting-an-equivalence-to-optional-values.md) (`Equiv.optionCongr`).
-
-## In Mathlib
-
-- [Defining a function separately on absence and presence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Option/Defs.lean#L33 "Option.elim'").
