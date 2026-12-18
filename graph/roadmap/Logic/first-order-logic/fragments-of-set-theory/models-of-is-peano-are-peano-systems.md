@@ -14,11 +14,11 @@ The source's claims beyond the statement above. The source proves the statement 
 
 ## Proof depends on
 
-The proof of (P5) uses two facts about the rank of sets (see the Expansion).
-
-## Expansion
-
-The source proves (P5) by taking a set $u \in I N \setminus X$ of least rank and a $v$ with $\pi^I(v, u) \in I S$, and by the step that $v$ has smaller rank than $u$, since $v \in u$ (p. 234), where the rank of a set $u$ is the least ordinal $\gamma$ with $u \in V_\gamma$ (p. 226). A complete expansion adds pages, each resting on a source that proves it, stating that a member of a set of $V$ has smaller rank than the set and that every nonempty subset of $V$ has a member of least rank, for this rank, and lists them above. A lead is pinned Mathlib's [`ZFSet.rank_lt_of_mem`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/ZFC/Rank.lean#L145 "ZFSet.rank_lt_of_mem"), which states the first fact for Mathlib's rank of ZF sets, defined by recursion on membership as the least ordinal above the ranks of the members rather than as the source's least $\gamma$ with $u \in V_\gamma$.
+- [Ordinal rank of a ZF set](../../../SetTheory/axiomatic-set-theory/rank-and-the-von-neumann-hierarchy/rank-of-a-zf-set.md), for the rank function on sets of the von Neumann universe.
+- [Every member of a ZF set has strictly smaller ordinal rank](../../../SetTheory/axiomatic-set-theory/rank-and-the-von-neumann-hierarchy/rank-lt-of-mem.md), for $\operatorname{rank}(v) < \operatorname{rank}(u)$ when $v \in u$.
+- [Membership in a von Neumann stage is characterized by ordinal rank](../../../SetTheory/axiomatic-set-theory/rank-and-the-von-neumann-hierarchy/mem-von-neumann-iff-rank-lt.md), relating the recursive rank to membership in the cumulative-hierarchy stages $V_\gamma$.
+- [The strict order on ordinals is well-founded](../../../SetTheory/ordinals/ordinals-as-order-types/ordinals-well-founded.md), for the well-foundedness of $<$ on ordinal ranks.
+- [A function into a well-founded preorder attains a minimal value on every nonempty predicate](../../../Order/ordered-sets/exists-minimal-for-well-founded.md), applied to $\operatorname{rank}$ on $I N \setminus X$ to obtain a member $u \in I N \setminus X$ of least rank.
 
 ## Sources
 
