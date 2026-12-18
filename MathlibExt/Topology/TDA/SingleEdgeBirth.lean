@@ -169,31 +169,10 @@ public theorem oneBirthMultiplicity_single_edge {J K : Finset (Finset ℕ)}
     rw [hr]
     exact ⟨by decide, ⟨fun hz ↦ (Nat.zero_ne_one hz).elim, fun hh ↦ (h hh.2).elim⟩⟩
 
-private lemma mem_flag_map {n : ℕ} (G : SimpleGraph (Fin n)) (s : Finset (Fin n)) :
-    s.map Fin.valEmbedding ∈ flagFaces G ↔ G.IsClique (s : Set (Fin n)) := by
-  classical
-  constructor
-  · intro hs
-    obtain ⟨t, ht, eqn⟩ := Finset.mem_image.mp hs
-    obtain rfl : t = s := Finset.map_injective _ eqn
-    exact (Finset.mem_filter.mp ht).2
-  · intro h
-    exact Finset.mem_image.mpr ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩, rfl⟩
-
 private lemma mem_pair {n : ℕ} (G : SimpleGraph (Fin n)) {a b : Fin n} (hab : a ≠ b) :
     ({a, b} : Finset (Fin n)).map Fin.valEmbedding ∈ flagFaces G ↔ G.Adj a b := by
-  rw [mem_flag_map, Finset.coe_insert, Finset.coe_singleton, SimpleGraph.isClique_pair]
+  rw [mem_flagFaces_map_val_iff, Finset.coe_insert, Finset.coe_singleton, SimpleGraph.isClique_pair]
   simp [hab]
-
-private lemma edge_vertices {n : ℕ} {G : SimpleGraph (Fin n)} (e : Edge (flagFaces G)) :
-    ∃ i j : Fin n, i < j ∧ e.val = ({i, j} : Finset (Fin n)).map Fin.valEmbedding := by
-  obtain ⟨hm, hc⟩ := Finset.mem_filter.mp e.2
-  obtain ⟨s, _, hs⟩ := Finset.mem_image.mp hm
-  rw [← hs, Finset.card_map] at hc
-  obtain ⟨i, j, hij, rfl⟩ := Finset.card_eq_two.mp hc
-  rcases hij.lt_or_gt with h | h
-  · exact ⟨i, j, h, hs.symm⟩
-  · exact ⟨j, i, h, by rw [Finset.pair_comm]; exact hs.symm⟩
 
 variable {X : Type*} [MetricSpace X] {n : ℕ} (p : Fin n ↪ X)
 
@@ -228,7 +207,7 @@ public theorem oneBirthMultiplicity_rips_single_distance
     intro d
     constructor
     · intro h
-      obtain ⟨i, j, hij, hpair⟩ := edge_vertices d
+      obtain ⟨i, j, hij, hpair⟩ := exists_lt_of_flagEdge d
       have hH := (Finset.mem_filter.mp d.2).1
       rw [hpair, mem_pair H hij.ne] at hH
       rw [hpair, mem_pair G hij.ne] at h
@@ -247,7 +226,7 @@ public theorem oneBirthMultiplicity_rips_single_distance
   have cb : H.Adj c b := ⟨p.injective.ne hcb, (dist_comm _ _).trans_le hbc.le⟩
   let t : Tri (flagFaces H) := ⟨(insert c {a, b} : Finset (Fin n)).map Fin.valEmbedding,
     Finset.mem_filter.mpr ⟨by
-      rw [mem_flag_map, Finset.coe_insert, Finset.coe_insert, Finset.coe_singleton,
+      rw [mem_flagFaces_map_val_iff, Finset.coe_insert, Finset.coe_insert, Finset.coe_singleton,
         SimpleGraph.isClique_insert]
       refine ⟨SimpleGraph.isClique_pair.mpr (fun _ ↦ ⟨p.injective.ne hab.ne, le_rfl⟩), ?_⟩
       rintro j (hj | hj) _ <;> subst j
