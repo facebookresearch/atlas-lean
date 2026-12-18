@@ -24,10 +24,19 @@ deepest vertex above both) satisfy recurrences that split `n` into `⌈n / 2⌉`
 solved along the binary expansion of `n`, they give both minima in closed form.
 
 The trees are `main`'s rooted tree representatives `RootedTreeRep` of
-`Domains/Biology/Phylogenetics/SackinIndex.lean`, restricted to those whose vertices all have zero
-or two children, and the Sackin index is `main`'s `sackinIndex` there. That file defines no
-cophenetic index, so the statement spells out this second index on the same
-representatives, finding the vertices above a leaf through graph distances from the root.
+`library/Domains/Biology/Phylogenetics/SackinIndex.lean`, restricted to those whose vertices all
+have zero or two children, and the Sackin index is `main`'s `sackinIndex` there.
+
+`main` defines no total cophenetic index. The index of a tree is also the sum of
+`(κ v).choose 2` over its internal vertices `v` except the root, where `κ v` counts the leaves
+below `v`. `main`'s clade size metaconcept, in
+`library/Domains/Biology/Phylogenetics/CladeSizeMetaconcept.lean`, sums a function of these
+counts over all the internal vertices, the root included, of rooted trees of another type, so it
+gives the index only after subtracting `n.choose 2`; and the lowest common ancestors on `main`
+(`IsLowestCommonAncestor` for CSLib's Euler-tour trees, `lcaCluster` for systems of clusters)
+belong to other kinds of trees. The statement therefore spells out the index on the same
+representatives as `sackinIndex`, finding the vertices above a leaf through graph distances from
+the root.
 -/
 
 @[expose] public section
