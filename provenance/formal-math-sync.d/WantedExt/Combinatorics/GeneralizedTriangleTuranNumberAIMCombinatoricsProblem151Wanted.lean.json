@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/GeneralizedTriangleTuranNumberAIMCombinatoricsProblem151Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1d6dbf5f5c5ce5f576503d86f181d58587b20f8158e9b1f0f26b74aece7dfe4f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a1fb504ee7f1205aaf440e410050af23f95de4d30e1a0a21af08146d61562931"}
-  ]
-}

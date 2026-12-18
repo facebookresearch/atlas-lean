@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/DyckWordYoungTableau.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e09df2d73fc54239b0d895aa9517d49b5b52cc19fdcf56424c0507ffdab673a", "rationale": "Move the bijection statement and docstring from ParkingFunctionStatisticsWanted and prove it using the two rows of step positions. Also: Use the Mathlib finite interval API to count the row positions up to a given rank."}
-  ]
-}

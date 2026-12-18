@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LIdealLatticeTheoryKourovka5Problem20Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6f82c62a59d993f35d649fc544aab57a06f49b1c3e66bfb795c349014cfb0141", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b95927c053585ac8c17d6da106ec7c8d111f091615a9763848c31815a978994e"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/AnalyticCapacitySemiadditivityAMR22Problem7039Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a4ad2aa9dbc9832d006beafec7bcc5771d4008272e225e58398734f18dd5eef8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b5d0559ece7c2b7d2801bd13ad543954eab109d3af681f1459927b66099f2831"}
-  ]
-}

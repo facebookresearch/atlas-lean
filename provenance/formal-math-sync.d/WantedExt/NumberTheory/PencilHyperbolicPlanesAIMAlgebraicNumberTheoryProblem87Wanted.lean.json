@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PencilHyperbolicPlanesAIMAlgebraicNumberTheoryProblem87Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e92ef74e816273a1ad9d81a9ca8696793ba3eca67b2d9b0a1a3ff6c7a088f7d7", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 84b28be08 (Address Codex review on three WantedExt number-theory entries) Also: corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f72f7ea95d786e668892cf8d3cc4e32f0c917cafce3331f38f76b160a57d1a92"}
-  ]
-}

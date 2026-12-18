@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/PrecedenceWeightedCompletionDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b15982c738336126f24273905e378d4308b4985b12da9d3d925e79ba1bd4162e", "rationale": "Moved `PrecedenceWeightedCompletionInstance`, `WeightedCompletionStep`, `WeightedCompletion`, `WellFormed`, `PrecedenceWeightedCompletionFeasible`, `precedenceWeightedCompletionDec` from WantedExt/Complexity/NPComplete/PrecedenceWeightedCompletionWanted.lean, preserving their names and definitions."}
-  ]
-}

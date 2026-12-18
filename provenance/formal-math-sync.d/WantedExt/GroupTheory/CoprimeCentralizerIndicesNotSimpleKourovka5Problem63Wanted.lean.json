@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CoprimeCentralizerIndicesNotSimpleKourovka5Problem63Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c8c61ae79d81e72079222c133d381256e8710a131b2a242369ece5ff442a876a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9513c3ecfcfca144677bf8b887d3ad222a5f5e848c98c52fc4c69bf3b65de97c"}
-  ]
-}

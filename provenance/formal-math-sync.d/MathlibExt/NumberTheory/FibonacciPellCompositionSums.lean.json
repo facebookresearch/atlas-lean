@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/FibonacciPellCompositionSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a38a9624e3ceaa8d2ec6c5900179f3d72a8041ec237745519fff22e56e28e61a", "rationale": "Move the Formal-Math-derived fib_pell_composition_sums statement and source docstring from WantedExt/NumberTheory/DeterminantalRecurrentSequencesWanted.lean unchanged and supply the proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

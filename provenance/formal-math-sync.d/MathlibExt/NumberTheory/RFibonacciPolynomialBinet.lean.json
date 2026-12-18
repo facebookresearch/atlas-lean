@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RFibonacciPolynomialBinet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b3aa6417fdf85eb8543227d6bb8b1944f9164bc18bcdf78105bfa8a342179bea", "rationale": "Move the wanted statement and docstring from WantedExt/NumberTheory/RFibonacciPolynomialWanted.lean unchanged and prove the distinct-root r-Fibonacci formula of Abbad and Belbachir, INTEGERS 25 (2025), Article A38, Theorem 1(i). Also: Prove the one-double-root r-Fibonacci Binet formula by Hermite interpolation and the moment recurrence."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DivisorSumBinarySeriesIrrationalErdosProblem250Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "929359caa97ce2c0f709fd66e0f018c2d5da4db67a703c61242b5690c56be00a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "afb6ad5a63845c743f47e84a5f0c911899d00d8defa38dbd7a7dbbb838f65846"}
-  ]
-}

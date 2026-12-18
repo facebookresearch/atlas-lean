@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FinitelyPresentedNonamenableNoFreeSubgroupKourovka8Problem7Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3aa4de3c934369317115eafbf3c14c3fc788f4111471d81fbd65b827de705c3a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fca3d5251b12207b275cc17934a98fd8584a0d51476eb819193e7c0275944450"}
-  ]
-}

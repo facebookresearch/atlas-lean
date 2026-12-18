@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/CommonGraphsChromaticNumberOpenGardenProblem59952Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f357211b64bc9871a783fa29b7a427487533c754846fc757f76bcdf2b5c12cd4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f566e624a0dd26784d7dde527477b526d6ac70a7b785789335eb407e9c189b1d"}
-  ]
-}
