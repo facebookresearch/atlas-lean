@@ -13,6 +13,8 @@
 - [A universal frame condition with undecidable global satisfiability and finite satisfiability](../a-universal-frame-condition-undecidable-globally.md)
 - [The square-torus domino problem is undecidable](square-torus-domino-problem-is-undecidable.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [The modal grid-label formula τ₂](tau-two-grid-label-formula.md)
+- [Modal formulas](../../kripke-semantics/formula.md)
 
 ## Proof sketch
 
