@@ -56,12 +56,13 @@ Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
 - **Restated,** or a link pointed at a successor that states something else:
   fix the page as [Writing pages](../graph/rules.md#writing-pages) says for a
   linked page, so that its statement states exactly what the declaration
-  states and its sources' further claims move to `## Remarks`. Leave the
-  docstring digest to the batch.
+  states and its sources' further claims move to `## Remarks`.
 - **Unlinked:** the graph pull request that unlinks a page also writes the
   prerequisites the page then needs as a planned page.
-- **Changed docstring, unchanged statement:** the batch records the new
-  digest.
+- **Changed docstring, unchanged statement:** A pull request that changes the
+  docstring of a docstring-fed declaration re-renders that page in the same pull
+  request (check_pages warns 'linked page not updated' otherwise); there is no
+  digest to update.
 
 ## Graph PRs in detail
 

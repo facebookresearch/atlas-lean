@@ -54,10 +54,11 @@ This covers $k=0$ as well as the positive values in the source.
   of Contemporary Mathematical Sciences 11 (2016), no. 4, pp. 173–183, cited by Nilsrakoo and
   Nilsrakoo for Lemma 2(i), the addition formula used for $J_{k,m+1}$.
 
-The Lean proof adapts two existing ones. `integral_kernel` follows
-`jacobsthal_mul_add_eq_integral.integral_kernel` in
+The Lean proof adapts two existing ones. `integral_affine_mul_affine_zpow_sub_one` follows the
+kernel integral first proved for `jacobsthal_mul_add_eq_integral` in
 `MathlibExt/NumberTheory/Recurrences/JacobsthalOffsetIntegral.lean`, with `3` replaced by a nonzero
-`δ` (its single exceptional point and the local derivative proof of the successor case). The
+`δ` (its single exceptional point and the local derivative proof of the successor case); that
+module now applies it with `δ = 3`. The
 characteristic roots `α` and `β` and the Binet formulas in the main proof follow the setup of
 `tendsto_lucasU_kJacobsthal_ratio` in `MathlibExt/NumberTheory/Recurrences/KJacobsthal.lean`.
 The odd-indexed specialization uses `two_mul_lucasV_add` with second index $1$ from
@@ -100,8 +101,13 @@ public theorem two_mul_companionKJacobsthal (k : ℕ) (a b : ℤ) (n : ℕ) :
     rw [hC, hU, hV, hp, hq]
     linear_combination (k : ℤ) * ih2 + 2 * ih1
 
--- The primitive is (d / δ + c * x) * (b + δ * a * x) ^ n.
-private theorem companionKJacobsthal_mul_eq_integral.integral_kernel (a b c d δ : ℝ)
+/-- **Integral of an affine function times a power of an affine function.** For real numbers
+$a, b, c, d, \delta$ with $\delta \ne 0$ and $b + \delta a \ne 0$ and every $n \in \mathbb{N}$,
+$$\int_{-1}^{1} (n a d + c b + \delta (n + 1) a c x)(b + \delta a x)^{n - 1}\,dx
+= (d / \delta + c)(b + \delta a)^n - (d / \delta - c)(b - \delta a)^n,$$
+where $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal. The primitive
+is $(d / \delta + c x)(b + \delta a x)^n$. -/
+public theorem integral_affine_mul_affine_zpow_sub_one (a b c d δ : ℝ)
     (hδ : δ ≠ 0) (h : b + δ * a ≠ 0) (n : ℕ) :
     (∫ x in (-1 : ℝ)..1, (n * a * d + c * b + δ * (n + 1) * a * c * x) *
       (b + δ * a * x) ^ ((n : ℤ) - 1)) =
@@ -188,7 +194,7 @@ public theorem companionKJacobsthal_mul_eq_integral (k ℓ n : ℕ) (a b : ℤ) 
       ((a : ℝ) * jL[k, ℓ * n] + (((2 * b - a * k : ℤ)) : ℝ) * J[k, ℓ * n]) / 2 := by
     linarith
   have h_kernel :=
-    companionKJacobsthal_mul_eq_integral.integral_kernel J[k, ℓ] jL[k, ℓ]
+    integral_affine_mul_affine_zpow_sub_one J[k, ℓ] jL[k, ℓ]
       (a : ℝ) (((2 * b - a * k : ℤ)) : ℝ) Δ[k] hΔ_ne h_nonzero n
   have h_congr : (∫ x in (-1 : ℝ)..1, (a * jL[k, ℓ] + (2 * b - a * k) * n * J[k, ℓ] +
       a * (n + 1) * Δ[k] * J[k, ℓ] * x) * (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)) =
