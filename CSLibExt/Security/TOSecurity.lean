@@ -75,8 +75,7 @@ theorem isFiniteState_iff : M.IsFiniteState ↔ Finite S ∧ Finite A ∧ Finite
   · rintro ⟨hS, hA, hD, hO⟩
     infer_instance
 
-open Classical
-
+open Classical in
 /-- **Absorptive concatenation.** Append `x` unless it already ends `xs`. In particular the
 empty list absorbs nothing, and earlier repetitions in `xs` are left untouched.
 
@@ -85,6 +84,7 @@ Source: [R. van der Meyden, *What, Indeed, is Intransitive Noninterference? (Pre
 noncomputable def absorptiveConcat {X : Type*} (xs : List X) (x : X) : List X :=
   if xs.getLast? = some x then xs else xs ++ [x]
 
+open Classical in
 /-- **View of a domain.** Start with `u`'s initial observation. Record each of its own actions
 (`Sum.inl`) and, after every action by any domain, its new observation (`Sum.inr`), absorbing
 an adjacent repetition. An intervening action of `u` separates even equal observations.
@@ -108,6 +108,7 @@ where
 @[simp]
 theorem view_nil (u : D) : M.view u [] = [.inr (M.obs M.start u)] := rfl
 
+open Classical in
 /-- **View after one more action**, derived here. The last observation is taken at the state
 reached by the entire extended run, even when the last action belongs to another domain. -/
 theorem view_append_singleton (u : D) (α : List A) (a : A) :
@@ -130,6 +131,7 @@ inductive Transmission (A O : Type*) where
 
 variable (policy : NoninterferencePolicy D)
 
+open Classical in
 /-- **The function $\mathrm{to}_u$.** Initialize the record with `u`'s observation at `start`.
 Ignore actions whose domains may not influence `u`. Each other action transmits its domain's
 view of the prefix *excluding* the action, together with the action itself.
@@ -146,6 +148,7 @@ theorem transmitted_nil (u : D) :
     M.transmitted policy u [] = .initial (M.obs M.start u) := by
   simp only [transmitted, List.reverseRec_nil]
 
+open Classical in
 theorem transmitted_append_singleton (u : D) (α : List A) (a : A) :
     M.transmitted policy u (α ++ [a]) =
       if policy.allows (M.dom a) u then
