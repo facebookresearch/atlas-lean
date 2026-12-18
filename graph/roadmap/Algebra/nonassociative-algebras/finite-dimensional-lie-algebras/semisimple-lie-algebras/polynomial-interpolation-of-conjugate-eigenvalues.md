@@ -29,3 +29,4 @@ where $\overline a$ is the complex conjugate of $a$. The endomorphism $Q(\alpha)
 ## Sources
 
 - J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (May 5, 2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §1, proof of Proposition 1.22, p. 20, and Remark 1.23(b), p. 21.
+- Version read: J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (5 May 2013), PDF SHA-256 05c64b4c07d419fb67094d446167be4ec98f1e1bdccd9f066c7903d991d2815a.
