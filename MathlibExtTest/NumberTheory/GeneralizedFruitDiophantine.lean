@@ -91,4 +91,15 @@ example : (fruitWeierstrassCurve (1 : ℚ)).toAffine.Nonsingular (101 / 16) (122
     norm_num [fruitWeierstrassCurve, WeierstrassCurve.toAffine]
   · decide +kernel
 
+-- Over `ℚ` with `α = 0`, the torsion statement applies to every point with even integral
+-- `x`-coordinate; no such point exists, so the conclusion holds for each of them.
+open NumberField in
+example (x : 𝓞 ℚ) (y : ℚ)
+    (h : (fruitWeierstrassCurve (algebraMap (𝓞 ℚ) ℚ 0)).toAffine.Nonsingular
+      (algebraMap (𝓞 ℚ) ℚ x) y)
+    (hx : 2 ∣ x) (hfin : IsOfFinAddOrder (WeierstrassCurve.Affine.Point.some _ _ h)) :
+    IsPrimePow (addOrderOf (WeierstrassCurve.Affine.Point.some _ _ h)) :=
+  fruitWeierstrassCurve_not_isOfFinOrder_of_two_dvd ℚ
+    generalizedFruit_no_solution_two_dvd.rational_two_prime 0 (by norm_num) x y h hx hfin
+
 end MetaMathlibExt
