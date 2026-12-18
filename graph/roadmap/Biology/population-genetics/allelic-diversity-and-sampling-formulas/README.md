@@ -6,3 +6,5 @@ Counts and partitions of alleles in a sample: the infinite-alleles model with it
 - [Allele counts and the coalescent with killing](allele-counts-and-the-coalescent-with-killing/README.md)
 - [Infinite-alleles model and homozygosity](infinite-alleles-model-and-homozygosity/README.md)
 - [Founder sampling and allelic richness](founder-sampling-and-allelic-richness/README.md)
+- [Linked Selection and the Evolution of Sex](linked-selection-and-the-evolution-of-sex/README.md)
+- [Balanced Polymorphism, Load and Fixation](balanced-polymorphism-load-and-fixation/README.md)
