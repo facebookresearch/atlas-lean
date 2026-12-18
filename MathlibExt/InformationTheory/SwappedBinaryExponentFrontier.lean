@@ -50,12 +50,12 @@ private lemma firstIncreasing : StrictMonoOn (fun x => bernoulliKL x (1/3)) (Icc
     (coins (x := y) ⟨by linarith [hy.1],by linarith [hy.2]⟩).1]
   exact hf hx hy lt
 
-/-- **The Bernoulli one-third versus two-thirds divergence frontier has an explicit equation.**
-In the likelihood-threshold range, the two error-exponent coordinates are the divergences
-from the threshold type to the two hypotheses. Their difference determines that type
-uniquely. Writing $k=\ln 2$ and $s=E_0-E_1$, the frontier is cut out by $|s|\le k/3$ and
-$E_0+E_1=2\ln3-k-2h((1+s/k)/2)$, with binary entropy in nats. Along the curve the first
-coordinate strictly increases and the second strictly decreases.
+/-- **The Bernoulli one-third versus two-thirds divergence curve has an explicit equation.**
+For $x\in[1/3,2/3]$ let $A(x)=D(\mathrm{Ber}(x)\Vert\mathrm{Ber}(1/3))$ and
+$B(x)=D(\mathrm{Ber}(x)\Vert\mathrm{Ber}(2/3))$ (natural logarithms). Writing $k=\ln 2$ and
+$h$ for the binary entropy in nats, a pair $(e_0,e_1)$ lies on the curve $\{(A(x),B(x))\}$ if
+and only if $|e_0-e_1|\le k/3$ and $e_0+e_1=2\ln 3-k-2h((1+(e_0-e_1)/k)/2)$; $A$ strictly
+increases and $B$ strictly decreases on $[1/3,2/3]$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part III, Exercise III.17(b,c), p. 333, asks to eliminate the parameter
