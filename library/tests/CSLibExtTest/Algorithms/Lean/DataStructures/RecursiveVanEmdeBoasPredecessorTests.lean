@@ -42,12 +42,18 @@ example : sameCluster.predecessor 3 = some 2 ∧ sameCluster.predecessor 2 = som
 -- clusters; keys 5 and 10 occupy clusters 1 and 2.
 private def threeKeys : RecursiveVanEmdeBoas 2 := insert 5 (insert 1 (insert 10 empty))
 
--- Above the cached maximum, inside cluster 2, through the summary to cluster 1, and through the
--- summary's `none` to the cached minimum.
+-- The cached-maximum shortcut (queries 15 and 11, both above the maximum 10), the summary branch
+-- to cluster 1, and the summary's `none` falling back to the cached minimum.
 example : threeKeys.predecessor 15 = some 10 ∧ threeKeys.predecessor 11 = some 10 ∧
     threeKeys.predecessor 10 = some 5 ∧ threeKeys.predecessor 8 = some 5 ∧
     threeKeys.predecessor 5 = some 1 ∧ threeKeys.predecessor 2 = some 1 ∧
     threeKeys.predecessor 1 = none ∧ threeKeys.predecessor 0 = none := by decide
+
+-- Key 15 raises the cached maximum, so query 11 no longer takes the shortcut: its low half is 3,
+-- and cluster 2 has cached minimum 2 below it, so the query recurses into cluster 2.
+private def fourKeys : RecursiveVanEmdeBoas 2 := insert 15 threeKeys
+
+example : fourKeys.max? = some 15 ∧ fourKeys.predecessor 11 = some 10 := by decide
 
 -- Against the represented set: every query returns the greatest smaller key, or `none` when
 -- there is none.

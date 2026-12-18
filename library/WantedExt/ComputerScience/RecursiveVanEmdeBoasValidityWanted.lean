@@ -67,8 +67,9 @@ Clauses 4 to 6 include the empty tree, whose represented set is empty, so there 
 every successor and every predecessor are `none`; they also include depth `0`, where every
 nonempty tree is a leaf.
 
-Source: the structure, whose minimum is kept out of the clusters while its maximum is also
-kept in its cluster, and its insertion, deletion and successor algorithms are modelled on
+Source: the structure, whose minimum is kept out of the clusters while its maximum, when it
+differs from the minimum, is also kept in its cluster, and its insertion, deletion and successor
+algorithms are modelled on
 [E. D. Demaine, *Lecture 4: Divide and Conquer: van Emde Boas Trees*, 6.046J Design and Analysis
 of Algorithms, lecture notes (the sections on maintaining the minimum and maximum and on not
 storing the minimum recursively, with SUCCESSOR, p. 4; INSERT lines 1–10 and DELETE lines 1–15,
