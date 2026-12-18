@@ -15,4 +15,4 @@ order. The physical ring remains, but the dependency cycle disappears.
 
 ## Sources
 
-- W. J. Dally and C. L. Seitz, [Deadlock-free message routing in multiprocessor interconnection networks](https://doi.org/10.1109/TC.1987.1676939), *IEEE Transactions on Computers* C-36(5) (1987), §II, Theorem 1, and §III, Fig. 2 (p. 549).
+- W. J. Dally and C. L. Seitz, [Deadlock-free message routing in multiprocessor interconnection networks](https://authors.library.caltech.edu/records/fd0yr-br438/files/5231-TR-86.pdf), Caltech Computer Science technical report 5231:TR:86 (June 30, 1986), §I, Fig. 1 (p. 1), §II, Theorem 1 (p. 4), and §III, separate queues and the four-node ring before and after splitting, Fig. 2A–B (pp. 4–5).
