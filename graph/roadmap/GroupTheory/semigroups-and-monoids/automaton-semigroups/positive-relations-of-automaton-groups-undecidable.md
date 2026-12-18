@@ -24,11 +24,11 @@ Positive relations depend on the generating automaton, not only on the group. If
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The proof reduces the Identity Correspondence Problem of Bell and Potapov: given finitely many pairs $(s_i, t_i)$ of elements of the free group on two generators, is there a nonempty sequence of indices with $s_{l_1} \cdots s_{l_k} = t_{l_1} \cdots t_{l_k} = 1$? Using automata of Brunner–Sidki and Šunić–Ventura that realize groups of affine maps given by integer matrices, an instance is turned into a G-automaton whose positive relations correspond to solutions of the instance. A good expansion links the undecidability of the Identity Correspondence Problem.
+- [Affine transformation automata](affine-transformation-automata.md)
+- [Matrix relations and affine automaton relations](matrix-relations-and-affine-automaton-relations.md)
+- [Free group](../../free-groups/free-group.md)
+- [The identity correspondence problem is undecidable](../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-mortality-and-freeness/the-identity-correspondence-problem-is-undecidab.md)
+- [A free subgroup of rank two in SL(2, Z)](../../../Geometry/geometric-group-theory/ping-pong-and-free-subgroups/free-subgroup-of-sl2z.md)
 
 ## Sources
 
