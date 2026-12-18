@@ -2,9 +2,9 @@
 
 ``work list`` uses the readiness rule behind the derived ``can_state`` and
 ``can_prove`` states, the runtime projection and the site's Next up card, so
-they agree on what is ready. Its source targets are only those inside the
-repository: it never carries a web link a page's ``## Sources`` names, since
-the job list built from it is published. ``work context`` reports the runtime's
+they agree on what is ready. Its source targets are only paths in the
+repository (:func:`is_repository_target`): it never carries a web address a
+page's ``## Sources`` names, since the job list built from it is published. ``work context`` reports the runtime's
 source targets, so it leaves out those the runtime contract omits. ``work nodes``
 lists the pages still to break down: those whose derived state is
 ``not_ready``, as the site's search index marks them.
@@ -22,8 +22,6 @@ from .status import is_definition
 
 
 WORK_SCHEMA = "autoform-work/v2"
-#: The schemes of the web links ``work list`` leaves out of an item's source targets.
-WEB_SCHEMES = frozenset({"http", "https"})
 WORK_NODES_SCHEMA = "autoform-work-nodes/v1"
 ASSUMPTIONS_SCHEMA = "autoform-assumptions/v1"
 
@@ -157,10 +155,21 @@ def _item(node: RuntimeNode, *, open_statements: bool) -> WorkItem:
     )
 
 
-def _without_web_links(item: WorkItem) -> WorkItem:
-    """*item* as the work list gives it: its source targets only those inside the repository, never a web link."""
-    kept = tuple(target for target in item.source_targets if urlsplit(target).scheme.casefold() not in WEB_SCHEMES)
-    return replace(item, source_targets=kept)
+def is_repository_target(target: str) -> bool:
+    """Whether the work list keeps *target*, a source target: only a path in the repository, which ``urlsplit`` reads
+    with no scheme and no host, and which reads as no web address either: it starts with neither ``//`` nor ``www.``
+    and holds no ``://``. Anything else is dropped, ``mailto:`` and ``ftp://`` included."""
+    try:
+        split = urlsplit(target)
+    except ValueError:
+        return False
+    return not (split.scheme or split.netloc or target.startswith("//") or target.casefold().startswith("www.")
+                or "://" in target)
+
+
+def _repository_targets_only(item: WorkItem) -> WorkItem:
+    """*item* as the work list gives it: its source targets only the paths in the repository, in their order."""
+    return replace(item, source_targets=tuple(filter(is_repository_target, item.source_targets)))
 
 
 def list_ready_work(project_or_blueprint: str | Path) -> WorkFrontier:
@@ -184,7 +193,7 @@ def list_ready_work(project_or_blueprint: str | Path) -> WorkFrontier:
             + ", ".join(unversioned)
         )
     items = tuple(
-        _without_web_links(item)
+        _repository_targets_only(item)
         for node in runtime.nodes
         if (item := _item(node, open_statements=runtime.open_statements)).ready
     )

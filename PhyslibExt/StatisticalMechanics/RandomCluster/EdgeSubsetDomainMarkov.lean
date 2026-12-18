@@ -119,6 +119,7 @@ noncomputable def edgeSubsetFibreConfig (K : SimpleGraph V)
     ConfigSpace (Sym2 V) := fun e =>
   if h : e ∈ K.edgeSet then eta ⟨e, h⟩ else psi e
 
+omit [DecidableEq V] in
 lemma edgeSubsetFibreConfig_agreesOff (K : SimpleGraph V)
     [DecidableRel K.Adj]
     (psi : ConfigSpace (Sym2 V)) (eta : ConfigSpace K.edgeSet) :
@@ -129,6 +130,7 @@ lemma edgeSubsetFibreConfig_agreesOff (K : SimpleGraph V)
     exact he (SimpleGraph.mem_edgeFinset.mpr hmem)
   simp [edgeSubsetFibreConfig, hnot]
 
+omit [DecidableEq V] [Fintype V] in
 @[simp] lemma edgeSubsetFibreConfig_restrictActive (K : SimpleGraph V)
     [DecidableRel K.Adj]
     (psi : ConfigSpace (Sym2 V)) (eta : ConfigSpace K.edgeSet) :
@@ -136,6 +138,7 @@ lemma edgeSubsetFibreConfig_agreesOff (K : SimpleGraph V)
   funext e
   simp [restrictActive, edgeSubsetFibreConfig, e.2]
 
+omit [DecidableEq V] in
 lemma edgeSubsetFibreConfig_restrictActive_eq (K : SimpleGraph V)
     [DecidableRel K.Adj]
     (psi rho : ConfigSpace (Sym2 V))
@@ -218,6 +221,7 @@ private lemma reachable_of_adj_reachable
   | nil => exact .refl _
   | cons huv w ih => exact (hstep huv).trans ih
 
+omit [DecidableEq V] [Fintype V] in
 lemma sup_edgeSubsetFrozen_reachable_iff_induced
     (K H B : SimpleGraph V) [DecidableRel K.Adj]
     (psi : ConfigSpace (Sym2 V))

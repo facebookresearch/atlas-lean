@@ -401,7 +401,7 @@ BMC Bioinformatics 11, 337 (2010), Methods, conditional Granger causality in the
 domain, Eqs. (1)-(6), https://doi.org/10.1186/1471-2105-11-337. -/
 public theorem conditional_granger_properties
     {Ω ιX ιY ιZ : Type*} [MeasurableSpace Ω]
-    [Fintype ιX] [DecidableEq ιX] [Nonempty ιX] [Fintype ιY] [Fintype ιZ]
+    [Fintype ιX] [DecidableEq ιX] [Fintype ιY] [Fintype ιZ]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : ℤ → ιX → Ω → ℝ) (Y : ℤ → ιY → Ω → ℝ) (Z : ℤ → ιZ → Ω → ℝ)
     (k p : ℕ) (t : ℤ)

@@ -365,7 +365,7 @@ public theorem atLeastDistinctSumset_card_ge_int (A : Finset ℤ) (hA : A.Nonemp
         (5 ≤ A.card ∧ 2 ≤ r ∧ r ≤ A.card - 2 ∧ (h = r ∨ h = r + 1))) →
       (A : Set ℤ).IsAPOfLength A.card) := by
   have hApos : 1 ≤ A.card := hA.card_pos
-  have hdecomp := atLeastDistinctSumset_eq_nsmul_add_restrictedSumset A hA r h hr hrk hrh
+  have hdecomp := atLeastDistinctSumset_eq_nsmul_add_restrictedSumset A r h hr hrk hrh
   have hXne : ((h - r) • A).Nonempty := hA.nsmul
   have hYne : (restrictedSumset r A).Nonempty := nonempty_restrictedSumset A r hrk
   have hcd := cauchy_davenport_of_isAddTorsionFree hXne hYne

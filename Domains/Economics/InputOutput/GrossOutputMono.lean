@@ -53,10 +53,11 @@ open Matrix
 /-- **Final-demand monotonicity of gross output (spectral regime).** Let the input matrix `A`
 be entrywise nonnegative with spectral radius `< 1`. If `x` and `x'` are gross outputs for
 final demands `d ≤ d'` (`x = A x + d`, `x' = A x' + d'`), then `x ≤ x'` entrywise. -/
-theorem grossOutput_mono {ι : Type*} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ}
+theorem grossOutput_mono {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
     (hA0 : ∀ i j, 0 ≤ A i j) (hA : spectralRadius ℂ (A.map (algebraMap ℝ ℂ)) < 1)
     {d d' x x' : ι → ℝ} (hx : x = A *ᵥ x + d) (hx' : x' = A *ᵥ x' + d') (hd : d ≤ d') :
     x ≤ x' := by
+  classical
   have hdet : IsUnit (1 - A).det :=
     (Matrix.isUnit_iff_isUnit_det _).1
       (Matrix.isUnit_one_sub_of_spectralRadius_lt_one hA)
@@ -79,10 +80,11 @@ theorem grossOutput_mono {ι : Type*} [Fintype ι] [DecidableEq ι] {A : Matrix 
 /-- **Final-demand monotonicity of gross output (row-sum contraction regime).** If the
 nonnegative input matrix `A` has every row sum below `1` (its `ℓ∞` operator norm is `< 1`),
 then increasing final demand weakly increases required gross output. -/
-theorem grossOutput_mono_of_rowSum_lt_one {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem grossOutput_mono_of_rowSum_lt_one {ι : Type*} [Fintype ι]
     {A : Matrix ι ι ℝ} (hA0 : ∀ i j, 0 ≤ A i j) (hrow : ∀ i, ∑ j, A i j < 1)
     {d d' x x' : ι → ℝ} (hx : x = A *ᵥ x + d) (hx' : x' = A *ᵥ x' + d') (hd : d ≤ d') :
     x ≤ x' := by
+  classical
   let _ : NormedRing (Matrix ι ι ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℂ (Matrix ι ι ℂ) := Matrix.linftyOpNormedAlgebra
   have _ : CompleteSpace (Matrix ι ι ℂ) := FiniteDimensional.completeSpace ℂ _
