@@ -16,8 +16,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Nondegenerate real intervals
 
 A singleton contains every point between any two of its elements, but it is not one of the
-nine nondegenerate interval forms. In the countable representations below, the endpoints of
-each interval are strictly ordered.
+nine nondegenerate interval forms. The open intervals in the countable intersection and the
+closed intervals in the countable union have strictly ordered endpoints.
 -/
 
 public section
@@ -71,12 +71,13 @@ theorem nontrivial_ordConnected_iff_interval_forms (s : Set ℝ) :
     · exact ⟨⟨a - 1, by simp, a - 2, by simp, by linarith⟩, inferInstance⟩
     · exact ⟨⟨0, mem_univ _, 1, mem_univ _, zero_ne_one⟩, inferInstance⟩
 
-/-- **Closed intervals as countable intersections of open intervals.** If $a<b$ in $\mathbb R$,
-there are real endpoints $l_n<r_n$ for $n\ge0$ such that $[a,b]=\bigcap_{n\ge0}(l_n,r_n)$.
+/-- **Nonempty closed intervals as countable intersections of open intervals.** If $a\le b$
+in $\mathbb R$, there are real endpoints $l_n<r_n$ for $n\ge0$ such that
+$[a,b]=\bigcap_{n\ge0}(l_n,r_n)$.
 
-Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§1.4, Exercise 1.4.6(a), p. 43, https://www.jirka.org/ra/. -/
-theorem Icc_eq_countable_inter_nonempty_Ioo {a b : ℝ} (hab : a < b) :
+Source: The strict-endpoint case is posed in Jiří Lebl, *Basic Analysis I*, v6.3, §1.4,
+Exercise 1.4.6(a), p. 43, https://www.jirka.org/ra/. The equal-endpoint case is derived here. -/
+theorem Icc_eq_countable_inter_nonempty_Ioo_of_le {a b : ℝ} (hab : a ≤ b) :
     ∃ l r : ℕ → ℝ, (∀ n, l n < r n) ∧ Icc a b = ⋂ n, Ioo (l n) (r n) := by
   let δ (n : ℕ) : ℝ := 1 / (n + 1 : ℝ)
   have hp (n : ℕ) : 0 < δ n := by dsimp [δ]; positivity
@@ -95,6 +96,15 @@ theorem Icc_eq_countable_inter_nonempty_Ioo {a b : ℝ} (hab : a < b) :
     · by_contra! hx
       obtain ⟨n, hn⟩ := (hδ.eventually_lt_const (sub_pos.mpr hx)).exists
       linarith [(h n).2]
+
+/-- **Closed intervals as countable intersections of open intervals.** If $a<b$ in $\mathbb R$,
+there are real endpoints $l_n<r_n$ for $n\ge0$ such that $[a,b]=\bigcap_{n\ge0}(l_n,r_n)$.
+
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercise 1.4.6(a), p. 43, https://www.jirka.org/ra/. -/
+theorem Icc_eq_countable_inter_nonempty_Ioo {a b : ℝ} (hab : a < b) :
+    ∃ l r : ℕ → ℝ, (∀ n, l n < r n) ∧ Icc a b = ⋂ n, Ioo (l n) (r n) :=
+  Icc_eq_countable_inter_nonempty_Ioo_of_le hab.le
 
 /-- **Open intervals as countable unions of nondegenerate closed intervals.** If $a<b$ in
 $\mathbb R$, there are real endpoints $l_n<r_n$ for $n\ge0$ such that
