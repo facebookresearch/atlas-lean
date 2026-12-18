@@ -16,7 +16,7 @@ In an *Attacker–Defender game* two players move alternately from an initial po
 
 ## Proof depends on
 
-- [Universality of integer weighted automata on infinite words is undecidable](../../weighted-and-counter-omega-automata/integer-weighted-automata-on-infinite-words/universality-of-integer-weighted-automata-on.md)
+- [Universality of five-state integer weighted automata on infinite words is undecidable](../../weighted-and-counter-omega-automata/integer-weighted-automata-on-infinite-words/universality-of-five-state-integer-weighted-automata.md)
 
 ## Expansion
 
