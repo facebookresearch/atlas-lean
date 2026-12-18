@@ -12,12 +12,12 @@ public import Mathlib.Analysis.Convex.Between
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.ModelTheory.Basic
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.FieldTheory.IsRealClosed.Real
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
-import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Metric Wu planes and ordered origami planes
@@ -2338,60 +2338,15 @@ private theorem realPlane_axiomH5 : realPlane.AxiomH5 := by
   obtain ⟨m, hP₂m, hSymQ⟩ := exists_fold_through_of_distSq_eq hQdist
   exact ⟨m, ⟨Q, hSymQ, hQℓ⟩, hP₂m⟩
 
-/-- Every real monic cubic polynomial has a real root. -/
-private theorem exists_real_root_monic_cubic (p₂ p₁ p₀ : ℝ) :
-    ∃ t : ℝ, t ^ 3 + p₂ * t ^ 2 + p₁ * t + p₀ = 0 := by
-  set p : ℝ → ℝ := fun t ↦ t ^ 3 + p₂ * t ^ 2 + p₁ * t + p₀
-  set M : ℝ := 1 + |p₂| + |p₁| + |p₀|
-  have hM1 : 1 ≤ M := by
-    simp only [M]
-    linarith [abs_nonneg p₂, abs_nonneg p₁, abs_nonneg p₀]
-  have hM_le_sq : M ≤ M ^ 2 := by nlinarith
-  have h1_le_sq : 1 ≤ M ^ 2 := by nlinarith
-  have hpM : 0 ≤ p M := by
-    have h₂ : -|p₂| * M ^ 2 ≤ p₂ * M ^ 2 := by
-      nlinarith [neg_abs_le p₂, sq_nonneg M]
-    have h₁ : -|p₁| * M ^ 2 ≤ p₁ * M := by
-      calc -|p₁| * M ^ 2 ≤ -|p₁| * M := by nlinarith [abs_nonneg p₁]
-        _ ≤ p₁ * M := by nlinarith [neg_abs_le p₁]
-    have h₀ : -|p₀| * M ^ 2 ≤ p₀ := by
-      calc -|p₀| * M ^ 2 ≤ -|p₀| := by nlinarith [abs_nonneg p₀]
-        _ ≤ p₀ := neg_abs_le p₀
-    have hsum : M ^ 3 - |p₂| * M ^ 2 - |p₁| * M ^ 2 - |p₀| * M ^ 2 = M ^ 2 := by
-      simp only [M]; ring
-    simp only [p]
-    linarith [sq_nonneg M]
-  have hp_negM : p (-M) ≤ 0 := by
-    have h₂ : p₂ * (-M) ^ 2 ≤ |p₂| * M ^ 2 := by
-      nlinarith [le_abs_self p₂, sq_nonneg M]
-    have h₁ : p₁ * (-M) ≤ |p₁| * M ^ 2 := by
-      calc p₁ * (-M) = (-p₁) * M := by ring
-        _ ≤ |p₁| * M := by nlinarith [neg_le_abs p₁]
-        _ ≤ |p₁| * M ^ 2 := by nlinarith [abs_nonneg p₁]
-    have h₀ : p₀ ≤ |p₀| * M ^ 2 := by
-      calc p₀ ≤ |p₀| := le_abs_self p₀
-        _ ≤ |p₀| * M ^ 2 := by nlinarith [abs_nonneg p₀]
-    have hsum : (-M) ^ 3 + |p₂| * M ^ 2 + |p₁| * M ^ 2 + |p₀| * M ^ 2 = -M ^ 2 := by
-      simp only [M]; ring
-    simp only [p]
-    linarith [sq_nonneg M]
-  have hcont : Continuous p := by
-    exact (((continuous_pow 3).add (continuous_const.mul (continuous_pow 2))).add
-      (continuous_const.mul continuous_id)).add continuous_const
-  obtain ⟨t, -, ht⟩ :=
-    intermediate_value_Icc (show -M ≤ M by linarith) hcont.continuousOn ⟨hp_negM, hpM⟩
-  exact ⟨t, ht⟩
-
 /-- The real plane satisfies the origami axiom (H*6). -/
 private theorem realPlane_axiomH6 : realPlane.AxiomH6 := by
   rw [WuStructure.axiomH6_iff]
-  intro P₁ P₂ ℓ₁ ℓ₂ hP₁ hP₂ hpar
+  intro P₁ P₂ ℓ₁ ℓ₂ hP₁ _hP₂ hpar
   obtain ⟨_, a₁, b₁, c₁, hab₁, rfl⟩ := ℓ₁
   obtain ⟨_, a₂, b₂, c₂, hab₂, rfl⟩ := ℓ₂
   set D₁ := a₁ * P₁.1 + b₁ * P₁.2 + c₁
   set D₂ := a₂ * P₂.1 + b₂ * P₂.2 + c₂
   have hD₁ : D₁ ≠ 0 := hP₁
-  have hD₂ : D₂ ≠ 0 := hP₂
   have hdet : a₁ * b₂ - a₂ * b₁ ≠ 0 :=
     mt (parallel_ofEquation_iff (h₀ := hab₁) (h₁ := hab₂)).mpr hpar
   set F : ℝ → ℝ → ℝ := fun u v ↦
@@ -2406,16 +2361,36 @@ private theorem realPlane_axiomH6 : realPlane.AxiomH6 := by
       set c₁ := (D₁ * a₂ - D₂ * a₁) -
         2 * b₁ * b₂ * (P₁.1 - P₂.1) - 2 * (a₁ * b₂ + a₂ * b₁) * (P₁.2 - P₂.2)
       set c₀ := (D₁ * b₂ - D₂ * b₁) - 2 * b₁ * b₂ * (P₁.2 - P₂.2)
-      obtain ⟨t, ht⟩ := exists_real_root_monic_cubic (c₂ / c₃) (c₁ / c₃) (c₀ / c₃)
+      let q : Polynomial ℝ :=
+        Polynomial.C c₂ * Polynomial.X ^ 2 + Polynomial.C c₁ * Polynomial.X + Polynomial.C c₀
+      let p : Polynomial ℝ := Polynomial.C c₃ * Polynomial.X ^ 3 + q
+      have hdeg_lead : (Polynomial.C c₃ * Polynomial.X ^ 3).natDegree = 3 :=
+        Polynomial.natDegree_C_mul_X_pow 3 c₃ h10
+      have hdeg_q : q.natDegree ≤ 2 := by
+        have h₂ : (Polynomial.C c₂ * Polynomial.X ^ 2).natDegree ≤ 2 :=
+          Polynomial.natDegree_C_mul_X_pow_le c₂ 2
+        have h₁ : (Polynomial.C c₁ * Polynomial.X).natDegree ≤ 1 := by
+          simpa only [pow_one] using Polynomial.natDegree_C_mul_X_pow_le c₁ 1
+        have h₀ : (Polynomial.C c₀).natDegree = 0 := Polynomial.natDegree_C c₀
+        have h₂₁ : (Polynomial.C c₂ * Polynomial.X ^ 2 + Polynomial.C c₁ * Polynomial.X).natDegree
+            ≤ 2 := (Polynomial.natDegree_add_le _ _).trans (max_le h₂ (by omega))
+        exact (Polynomial.natDegree_add_le _ _).trans (max_le h₂₁ (by omega))
+      have hdeg_p : p.natDegree = 3 := by
+        rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt (by omega), hdeg_lead]
+      obtain ⟨t, ht⟩ := IsRealClosed.exists_isRoot_of_odd_natDegree (f := p)
+        (by rw [hdeg_p]; decide)
       refine ⟨t, 1, Or.inr one_ne_zero, ?_⟩
-      have hpoly : F t 1 = c₃ * (t ^ 3 + (c₂ / c₃) * t ^ 2 + (c₁ / c₃) * t + c₀ / c₃) := by
-        have hc₃ : c₃ ≠ 0 := h10
-        field_simp
+      simp only [Polynomial.IsRoot, p, q, Polynomial.eval_add, Polynomial.eval_mul,
+        Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X] at ht
+      have hpoly : F t 1 = c₃ * t ^ 3 + c₂ * t ^ 2 + c₁ * t + c₀ := by
         simp only [F, c₃, c₂, c₁, c₀]
         ring
-      rw [hpoly, ht, mul_zero]
+      rw [hpoly]
+      linear_combination ht
   obtain ⟨u, v, huv, hF⟩ := hroot
   have hd : u ^ 2 + v ^ 2 ≠ 0 := (sq_add_sq_pos_of_ne_zero huv).ne'
+  -- Reconstructing `w` divides only by `2 * (a₁ * u + b₁ * v)` using the first target (`P₁ ∉ ℓ₁`),
+  -- so nonincidence of `P₂` with `ℓ₂` (`_hP₂`) is not needed in this proof.
   have hL₁ : a₁ * u + b₁ * v ≠ 0 := by
     intro h0
     have hF' : D₁ * (a₂ * u + b₂ * v) * (u ^ 2 + v ^ 2) = 0 := by
@@ -2460,19 +2435,21 @@ private theorem realPlane_axiomH6 : realPlane.AxiomH6 := by
 
 end RealPlane
 
-/-- **The real plane is an ordered origami plane, as a statement to prove.** The real plane
-$\Pi_\mathbb{R}$ (the plane over $\mathbb{R}$ with strict betweenness) is an ordered origami
-plane.
+/-- **The real plane is an ordered origami plane.** The real plane $\Pi_\mathbb{R}$ (the plane over
+$\mathbb{R}$ with strict betweenness) is an ordered origami plane. Here (InfLines) includes the
+hypothesis $BC \parallel \ell$, and (H*6) counts equal lines as parallel.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
 Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
-Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
-read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 9 ((H*5), (H*6), the
-relation Closer, Definitions 10–12 and Theorem 8 (i)). The source does not prove it with the
-corrected schema: its Theorem 8 (i) (p. 27) gives the conclusion for the coordinate plane over every
-Vieta field (by its Definition 11, p. 26, a Euclidean field all of whose elements have cube roots;
-$\mathbb{R}$ is one), but that theorem is stated for (InfLines) as the source prints it, and for its
-own reading of (H*6), both of which the definition of ordered origami planes corrects. -/
+Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12
+(not read; unverified); arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 9 ((H*5),
+(H*6), the relation Closer, Definitions 10–12 and Theorem 8 (i)). Its Theorem 8 (i) (p. 27) gives
+the conclusion for the coordinate plane over every Vieta field (by its Definition 11, p. 26, a
+Euclidean field all of whose elements have cube roots; $\mathbb{R}$ is one), stated for (InfLines)
+as printed without $BC \parallel \ell$, whereas the definition of ordered origami planes uses the
+corrected (InfLines) schema and counts equal lines as parallel in (H*6) (the paper uses differing
+conventions for $\parallel$ in (O-3), Section 2, p. 7, and Lemma 3 (i), Section 4, p. 12, so it does
+not settle whether equal lines are parallel in (H*6)). -/
 theorem realPlane_isOrderedOrigamiPlane : realPlane.IsOrderedOrigamiPlane where
   toIsOrderedMetricWuPlane := realPlane_isOrderedMetricWuPlane
   axiomH5 := realPlane_axiomH5
