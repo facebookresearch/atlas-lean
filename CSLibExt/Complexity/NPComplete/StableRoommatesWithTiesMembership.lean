@@ -14,10 +14,12 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Data.Fin.Basic
 
+import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Verifier.BinaryOrder
 import CSLibExt.Computability.Complexity.FramedCNF.Block
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Host
+import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
@@ -25,15 +27,13 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.CookLevin
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
 # STABLE ROOMMATES WITH TIES (weak stability, complete lists) belongs to NP
 
-This module holds the definitions of STABLE ROOMMATES WITH TIES (weak stability, complete lists)
-moved unchanged from `WantedExt.Complexity.NPComplete.StableRoommatesWithTiesWanted` and proves
+This module defines STABLE ROOMMATES WITH TIES (weak stability, complete lists) and proves
 membership in `Cslib.Complexity.NP` (`stableRoommatesWithTies_mem_NP`).
 
 A certificate for a well-formed `n`-agent instance encodes an `n × n` matrix of Boolean pairs
@@ -126,22 +126,13 @@ private def encodeMat (A : List (List (Bool × Bool))) : List Bool :=
 private def decodeMat (w : List Bool) : Option (List (List (Bool × Bool))) :=
   (MetaMathlibExt.BitstringEncoding.undelimitBlocks w).bind (List.mapM decodeRow)
 
-private theorem undelimitBlocks_flatten (bs : List (List Bool)) :
-    MetaMathlibExt.BitstringEncoding.undelimitBlocks
-      (bs.map MetaMathlibExt.BitstringEncoding.delimit).flatten = some bs := by
-  induction bs with
-  | nil => rfl
-  | cons b bs ih =>
-    simp only [List.map_cons, List.flatten_cons,
-      Cslib.Complexity.PolynomialEncoding.blocks_delimit, ih, Option.map_some]
-
 private theorem decodeMat_encodeMat (A : List (List (Bool × Bool))) :
     decodeMat (encodeMat A) = some A := by
   unfold decodeMat encodeMat
   have hmap : (A.map fun r => MetaMathlibExt.BitstringEncoding.delimit (encodeRow r)) =
       (A.map encodeRow).map MetaMathlibExt.BitstringEncoding.delimit := by
     simp [List.map_map, Function.comp_def]
-  rw [hmap, undelimitBlocks_flatten, Option.bind_some]
+  rw [hmap, MetaMathlibExt.BitstringEncoding.undelimitBlocks_flatten_delimit, Option.bind_some]
   induction A with
   | nil => rfl
   | cons r rs ih =>
@@ -894,34 +885,7 @@ end TMHelpers
 namespace CountCheck
 
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt.TM2Recursive Cslib.Complexity.FramedCNF Computability
-
-private def incBits : List Bool → List Bool
-  | [] => [true]
-  | false :: bs => true :: bs
-  | true :: bs => false :: incBits bs
-
-private theorem incBits_encodeNat (k : ℕ) : incBits (encodeNat k) = encodeNat (k + 1) := by
-  induction k using Nat.strong_induction_on with
-  | ind k ih =>
-    by_cases hk : k = 0
-    · subst hk; rfl
-    · conv_lhs => rw [encodeNat_eq_cons hk]
-      conv_rhs => rw [encodeNat_eq_cons (by omega)]
-      rcases Nat.mod_two_eq_zero_or_one k with h | h
-      · have h1 : (k + 1) % 2 = 1 := by omega
-        have h2 : (k + 1) / 2 = k / 2 := by omega
-        simp [h, h1, h2, incBits]
-      · have h1 : (k + 1) % 2 = 0 := by omega
-        have h2 : (k + 1) / 2 = k / 2 + 1 := by omega
-        simp [h, h1, h2, incBits, ih (k / 2) (by omega)]
-
-private theorem size_le_self (k : ℕ) : k.size ≤ k := by
-  have hk : k < 2 ^ k := by
-    induction k with
-    | zero => decide
-    | succ n ih => rw [pow_succ]; omega
-  exact Nat.size_le.mpr hk
+open Cslib.Complexity.ClosestBinarySucc Cslib.Complexity.FramedCNF Computability
 
 private def checkCount (x : List Bool) : Bool :=
   match undelimit x with
@@ -1134,9 +1098,8 @@ private theorem loop_run (B : ℕ) (w : List Bool) (r : List Bool) (n k : ℕ)
       refine ⟨v', S, ?_⟩
       simp only [hcond]
       apply htot.mono
-      have hklen : (encodeNat k).length ≤ B := by
-        rw [MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
-        exact (size_le_self k).trans (by omega)
+      have hklen : (encodeNat k).length ≤ B :=
+        (Cslib.Complexity.Karp.EmitSS.encodeNat_length_le k).trans (by omega)
       have hblen : (b :: xs).length = 2 * blk.length + 1 + rest.length := by
         rw [he, List.length_append, length_delimit]
       simp only [List.length_nil]

@@ -55,7 +55,9 @@ Of the two halves of NP-completeness described in `WantedExt/README.md`, members
 `CSLibExt.Complexity.NPComplete.StableRoommatesWithTiesMembership` (where the problem
 definitions live), and this module states the polynomial-time many-one reduction
 `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
-`satDec_polyManyOneRed_stableRoommatesWithTies`.
+`satDec_polyManyOneRed_stableRoommatesWithTies`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
+applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- **SAT reduces to STABLE ROOMMATES WITH TIES (weak stability, complete lists).** The reduction
