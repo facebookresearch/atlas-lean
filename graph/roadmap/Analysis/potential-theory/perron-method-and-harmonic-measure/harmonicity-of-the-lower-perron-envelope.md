@@ -23,12 +23,13 @@ The lower Perron envelope $P_f$ is harmonic on $\Omega$. At each boundary point 
 - [A continuous function attains its minimum on a nonempty compact set](../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Expansion
 
 - Prove that if $\Omega\subseteq\mathbb R^n$ is bounded and open and $u$ is continuous on $\overline\Omega$ and [subharmonic](continuous-subharmonic-function.md) on $\Omega$, then $\max_{\overline\Omega}u=\max_{\partial\Omega}u$ (Driver, 2003, Corollary 43.24, p. 913).
 - Prove that the pointwise maximum of finitely many continuous [subharmonic](continuous-subharmonic-function.md) functions on an open set $\Omega\subseteq\mathbb R^n$ is continuous and subharmonic on $\Omega$ (Driver, 2003, proof of Theorem 43.37, item 3, p. 927).
-- Prove that if $u_k$ are [harmonic](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md) functions on an open set $\Omega\subseteq\mathbb R^n$ with $\sup_k\int_K|u_k|\,dm<\infty$ for every [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) $K\subseteq\Omega$, then a subsequence converges uniformly on [compact subsets](../../../Topology/compactness/compact-subsets/compact-subset.md) of $\Omega$ to a harmonic function (Driver, 2003, Corollary 43.18, p. 910).
+- Prove that if $u_k$ are [harmonic](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md) functions on an open set $\Omega\subseteq\mathbb R^n$ with $\sup_k\int_K|u_k|\,dm<\infty$ (a [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md) against Lebesgue measure $m$) for every [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) $K\subseteq\Omega$, then a subsequence converges uniformly on [compact subsets](../../../Topology/compactness/compact-subsets/compact-subset.md) of $\Omega$ to a harmonic function (Driver, 2003, Corollary 43.18, p. 910).
 
 ## Sources
 
