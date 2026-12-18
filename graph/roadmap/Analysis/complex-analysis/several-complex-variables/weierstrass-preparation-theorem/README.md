@@ -10,4 +10,4 @@
 - [Is Weierstrass Polynomial](is-weierstrass-polynomial.md)
 - [Weierstrass preparation theorem, existence](exists-weierstrass-preparation.md)
 - [Weierstrass preparation theorem, uniqueness](weierstrass-preparation-unique.md)
-- [Finite sheets over a punctured disc for an irreducible Weierstrass plane curve](finite-sheets-over-a-punctured-disc-for-an-irreducible-weierstrass-plane-curve.md)
+- [Finite sheets off a discrete set for an irreducible Weierstrass plane curve](finite-sheets-over-a-punctured-disc-for-an-irreducible-weierstrass-plane-curve.md)
