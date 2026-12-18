@@ -48,8 +48,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.WeakPartition
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MetaMathlibExt.Complexity.NPComplete.Partition (PartitionInstance)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan blocks polyBlocks blocks_frame
-  polyPair unframeBits unframeBits_encode)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (blocks polyBlocks blocks_frame polyPair
+  unframeBits unframeBits_encode)
 open Cslib.Complexity.Karp.SSVerify (ssCheck pick decodeSS decodeSS_eq_some ssCheck_encode)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -176,10 +176,6 @@ private theorem getD_of_disjB : ∀ {m₁ m₂ : List Bool}, disjB m₁ m₂ = t
     cases i with
     | zero => cases b <;> cases c <;> simp_all
     | succ i => simpa using getD_of_disjB h.2 i
-
-private theorem getD_ofFn {n : ℕ} (f : Fin n → Bool) (i : Fin n) :
-    (List.ofFn f).getD i false = f i := by
-  simp [List.getD_eq_getElem?_getD]
 
 private theorem disjB_ofFn : ∀ {n : ℕ} (f g : Fin n → Bool), (∀ i, ¬(f i = true ∧ g i = true)) →
     disjB (List.ofFn f) (List.ofFn g) = true
