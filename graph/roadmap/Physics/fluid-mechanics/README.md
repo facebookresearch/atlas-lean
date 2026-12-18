@@ -8,11 +8,9 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Laminar boundary layers](laminar-boundary-layers/README.md)
 - [Compressible flow and shock waves](compressible-flow-and-shock-waves/README.md)
 - [Pipe and channel flow](pipe-and-channel-flow/README.md)
-- [Stokes settling velocity](stokes-settling-velocity/README.md)
-- [Filtration and sedimentation](filtration-and-sedimentation/README.md)
+- [Low-Reynolds-number flow](low-reynolds-number-flow/README.md)
 - [Flow in porous media](flow-in-porous-media/README.md)
 - [Reynolds transport theorem](reynolds-transport-theorem/README.md)
-- [Thin-film lubrication](thin-film-lubrication/README.md)
 - [Two-phase flow in porous media](two-phase-flow-in-porous-media/README.md)
 
 - [Effective incompressible transport](effective-incompressible-transport/README.md)
