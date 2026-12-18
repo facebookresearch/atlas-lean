@@ -647,8 +647,8 @@ theorem conv_one_left {n : ℤ} (f : HomComplex.Cochain C A n) :
   have hUnit_v := HomComplex.Cochain.congr_v
     (HomComplex.Cochain.leftUnitor_inv_comp_tensor_ofHom_id_comp_leftUnitor f) r s hrs
   simp only [HomComplex.Cochain.comp_zero_cochain_v,
-    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v] at
-      hMid_v hPost_v hC_v hA_v hUnit_v
+    HomComplex.Cochain.zero_cochain_comp_v,
+    HomComplex.Cochain.ofHom_v] at hMid_v hPost_v hC_v hA_v hUnit_v
   have hC : (ComonObj.comul (X := C)).f r ≫
       (HomologicalComplex.tensorHom (ComonObj.counit (X := C)) (𝟙 C)).f r =
       (HomologicalComplex.leftUnitor C).inv.f r := hC_v
@@ -719,17 +719,25 @@ theorem conv_one_right {n : ℤ} (f : HomComplex.Cochain C A n) :
   have hC : (ComonObj.comul (X := C)).f r ≫
       (HomologicalComplex.tensorHom (𝟙 C) (ComonObj.counit (X := C))).f r =
       (HomologicalComplex.rightUnitor C).inv.f r := by
-    simpa only [HomologicalComplex.comp_f] using
-      HomologicalComplex.congr_hom (ComonObj.comul_counit C) r
+    have h := HomologicalComplex.congr_hom (ComonObj.comul_counit C) r
+    rw [HomologicalComplex.comp_f,
+      HomologicalComplex.whiskerLeft_eq_mapBifunctorMap] at h
+    dsimp only [MonoidalCategoryStruct.tensorObj, MonoidalCategoryStruct.rightUnitor,
+      HomologicalComplex.monoidalCategory, HomologicalComplex.monoidalCategoryStruct] at h
+    exact h
   have hA : (HomologicalComplex.tensorHom (𝟙 A) (MonObj.one (X := A))).f s ≫
       (MonObj.mul (X := A)).f s = (HomologicalComplex.rightUnitor A).hom.f s := by
-    simpa only [HomologicalComplex.comp_f] using
-      HomologicalComplex.congr_hom (MonObj.mul_one A) s
+    have h := HomologicalComplex.congr_hom (MonObj.mul_one A) s
+    rw [HomologicalComplex.comp_f,
+      HomologicalComplex.whiskerLeft_eq_mapBifunctorMap] at h
+    dsimp only [MonoidalCategoryStruct.tensorObj, MonoidalCategoryStruct.rightUnitor,
+      HomologicalComplex.monoidalCategory, HomologicalComplex.monoidalCategoryStruct] at h
+    exact h
   have hUnit_v := HomComplex.Cochain.congr_v
     (HomComplex.Cochain.rightUnitor_inv_comp_tensor_ofHom_id_comp_rightUnitor f) r s hrs
   simp only [HomComplex.Cochain.comp_zero_cochain_v,
-    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v] at
-      hMid_v hPost_v hUnit_v
+    HomComplex.Cochain.zero_cochain_comp_v,
+    HomComplex.Cochain.ofHom_v] at hMid_v hPost_v hUnit_v
   rw [cochain_cast_v (add_zero n), conv_tensor_v, hMid_v, ← hPost_v]
   calc
     _ = ((ComonObj.comul (X := C)).f r ≫
