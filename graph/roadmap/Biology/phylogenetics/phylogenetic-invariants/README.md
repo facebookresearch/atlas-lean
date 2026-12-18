@@ -11,3 +11,7 @@
 - [The group-based ideal of a star tree](star-tree-group-based-ideal.md)
 - [Phylogenetic complexity from star-tree ideals](phylogenetic-complexity-from-stars.md)
 - [Matching column multisets characterize star-ideal binomials](star-ideal-binomial-criterion.md)
+- [The Klein group of K3ST substitutions](k3st-substitution-group.md)
+- [The sparse K3ST edge-length spectrum](k3st-edge-length-spectrum.md)
+- [The pathset of a subset of leaves](leaf-parity-pathset.md)
+- [Pathset distances in the transformed edge-length spectrum](pathset-distances-of-edge-spectrum.md)
