@@ -16,6 +16,8 @@ $$
 
 ## Proof depends on
 
+- [Derivative of the norm along a curve](../../hilbert-spaces/derivatives-of-the-norm/norm-3.md): the affine slice $t\mapsto x+te_j$ has derivative $e_j$ and is nonzero at $t=0$.
+- [Partial derivative as the derivative of a coordinate slice](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md)
 - [Derivative of the norm in a real space applied to a vector](../../hilbert-spaces/derivatives-of-the-norm/fderiv-norm-apply-real.md)
 - [Partial derivative as a Fréchet derivative](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
