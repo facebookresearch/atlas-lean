@@ -22,7 +22,7 @@ Learning to act in an unknown finite MDP from the learner's own trajectories: re
 - [UCRL2 and extended value iteration](ucrl2-and-extended-value-iteration.md)
 - [UCRL2 confidence sets contain the true MDP with high probability](ucrl2-confidence-sets-contain-true-mdp.md)
 - [Regret bound for UCRL2](ucrl2-regret-bound.md)
-- [Regret lower bound for MDPs with a given diameter](regret-lower-bound-for-given-diameter.md)
+- [Regret lower bound for a given diameter](diameter-regret-lower-bound/README.md)
 - [Reward-free exploration](reward-free-exploration.md)
 - [Sample complexity of reward-free exploration](reward-free-exploration-upper-bound.md)
 - [Lower bound for reward-free exploration](reward-free-exploration-lower-bound.md)
