@@ -67,10 +67,6 @@ public def_wanted latticeMatrixAction (C : CoefficientData p k B pi) :
 public def_wanted latticeIndSpaceStages (C : CoefficientData p k B pi) :
     IndLatticeStages p k B pi n D
 
-/-- The actual space-stage colimit equals the original fpqc lattice sheaf. -/
-public def_wanted latticeIndRealization (S : IndLatticeStages p k B pi n D) :
-    IndRealization S
-
 variable (P : PointRealization B n) (A : MatrixAction p k B pi n D)
 
 /-- The natural map on loops is their original matrix-translated standard lattice. -/
