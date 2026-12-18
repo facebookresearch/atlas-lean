@@ -44,16 +44,17 @@ The sum of these rates tends to $s^3/6$; a separate exposure of the final Raylei
 window gives the product survival law. Only the recursive growth model is taken from the source.
 
 Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§20.2, printed pp. 452–453](https://www.math.cmu.edu/~af1p/Book.pdf#page=463).
+[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf).
 -/
 
 open Finset Filter Topology
 namespace MathlibExt.Probability.RecursiveTreeYoungestBranch
 
-/-- **Independent parent choices.** With `N` vertices already present, record the parents
-of the next `m` vertices. A full recursive tree on `n+1` vertices is `History 1 n`.
+/-- **Independent parent choices.** With `N` vertices labelled $0,\dots,N-1$ already present,
+record the parents of the next `m` vertices: the vertex with label $N+k$ takes its parent among
+$0,\dots,N+k-1$. A full recursive tree on `n+1` vertices is `History 1 n`.
 
-Source: Frieze–Karoński, [§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463), model only. -/
+Source: Frieze–Karoński, [§20.2](https://www.math.cmu.edu/~af1p/Book.pdf), model only. -/
 @[expose, reducible] public def History (N : ℕ) : ℕ → Type
   | 0 =>
     Unit
@@ -90,18 +91,21 @@ private def seen {N m} (cut : ℕ) (h : History N m) := ((parents h).filter (cut
 private def fork {N m} (cut : ℕ) (h : History N m) :=
     (seen cut h).filter (fun i ↦ 2 ≤ (parents h).count i)
 
-/-- **Number of distinct branching parents in a suffix.** Each label with two or more children
-contributes one, irrespective of any third or later child.
+/-- **Number of distinct branching parents in a suffix.** The number of labels at least `cut`
+that are the parent of two or more of the arrivals recorded in `h`; a label with three or more
+such children still counts once.
 
 Source: defined here for the outdegrees of the recursive parent table. -/
 @[expose] public def branches {N m} (cut : ℕ) (h : History N m) :=
   (((parents h).filter (cut ≤ ·)).toFinset.filter (fun i ↦ 2 ≤ (parents h).count i)).card
 
-/-- **Uniform average.** For `N > 0` the sample consists of the rising factorial
-$N(N+1)\cdots(N+m-1)$ equally likely growth histories.
+/-- **Uniform average.** The mean of `f` over all growth histories in `History N m`: the sum
+of its values divided by the number of histories, which is the rising factorial
+$N(N+1)\cdots(N+m-1)$. When $N = 0$ and $m \ge 1$ there are no histories, and the average is
+$0$ (the convention $x / 0 = 0$).
 
 Source: independent earlier-parent choices, Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463). -/
+[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 @[expose] public noncomputable def average {N m} (f : History N m → ℝ) :=
   (∑ h, f h) / (Fintype.card (History N m) : ℝ)
 
@@ -380,11 +384,14 @@ private lemma cnt_law (N m c : ℕ) : cnt N m c = Nat.stirlingSecond m c * N ^ c
       rw [ih, ih, Nat.stirlingSecond_succ_succ, pow_succ]
       ring
 
-/-- **Marked no-branch law.** Given $N>0$ older vertices and $0 \le j \le m$, having $j$
-edges with a parent in the next $m$ arrivals and no branching parent there has the
-second-kind Stirling weight
-$S(m,m-j)N^{m-j}/N^{\overline m}$. The older tree is arbitrary. Surviving suffixes are
-forests of increasing chains, with a choice of external parent for each chain root.
+/-- **Marked no-branch law.** For every number $N$ of older vertices and $0 \le j \le m$, under
+the uniform average over the parent choices of the next $m$ arrivals (`average` over
+`History N m`), the probability that exactly $j$ of their edges have a parent among these
+arrivals and that none of these arrivals has two or more children equals the second-kind
+Stirling weight
+$S(m,m-j)N^{m-j}/N^{\overline m}$, where $N^{\overline m} = N(N+1)\cdots(N+m-1)$.
+The statement involves only the parent choices of the $m$ new vertices. For $N = 0$ and
+$m \ge 1$ there are no histories, and both sides are $0$ by the convention $x / 0 = 0$.
 
 Source: derived here by extending a chain or starting a new chain. -/
 public theorem marked_no_branch {N m j : ℕ} (hj : j ≤ m) :
