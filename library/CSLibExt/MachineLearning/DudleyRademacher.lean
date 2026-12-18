@@ -1712,7 +1712,10 @@ with the natural logarithm.
 
 The supremum is `iSup` in `ℝ`. For nonempty `ι` the correlations are bounded above by
 `r √n`, so `iSup` is their least upper bound, and `r ≥ 0` follows from the norm bound. For
-empty `ι` the `iSup` is `0`, and the hypothesis `r ≥ 0` keeps the bound true.
+empty `ι` the `iSup` is `0`, the covering hypothesis holds for any `T`, empty sets
+included, and Lean's convention `Real.log 0 = 0` makes the logarithm of an empty set's
+size `0`; the hypothesis `r ≥ 0`, which the norm bound does not give for empty `ι`, keeps
+the bound true. For nonempty `ι` every `T k` is nonempty.
 The points of `T k` need not be among the `a j`. The sign vector `σ` is encoded by
 `ε : Fin n → Bool` as in `signCorr`, and with `K = 0` the sum is empty.
 
