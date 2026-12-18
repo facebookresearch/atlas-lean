@@ -5,6 +5,10 @@
 - [The reverse of a piecewise smooth path is piecewise smooth](symm.md)
 - [Is Piecewise C1 segment](is-piecewise-c1-segment.md)
 - [Winding Number symm](winding-number-symm.md)
+- [Local two-sided separation by a regular arc](local-two-sided-separation-of-arcs.md)
+- [Winding number is constant on complementary components](winding-number-constant-on-components.md)
+- [The interior winding number of a simple closed path is a sign](interior-winding-of-a-simple-closed-path.md)
+- [Each boundary curve borders exactly one component](boundary-curve-borders-one-component.md)
 
 ## Curve integrals along a piecewise `C¹` path
 
