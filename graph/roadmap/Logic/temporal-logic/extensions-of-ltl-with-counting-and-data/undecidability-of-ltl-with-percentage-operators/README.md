@@ -1,0 +1,26 @@
+# Undecidability of LTL with percentage operators
+
+Undecidability of satisfiability and model checking over finite total Kripke structures for the finally-only fragment of linear temporal logic extended with past-half ($\mathbf{H}$, written $\mathbf{Half}$ in the source), past-majority ($\mathbf{M}$, written $\mathbf{PM}$) or most-frequent-letter ($\mathbf{MF}$, written $\mathbf{MFL}$) operators over nonempty finite words, following Bartosz Bednarczyk and Jakub Michaliszyn, *Foundations of Software Science and Computation Structures (FoSSaCS 2021)*, LNCS 12650, Springer, 2021, pp. 82–101, [doi:10.1007/978-3-030-71995-1_5](https://doi.org/10.1007/978-3-030-71995-1_5) (full version [arXiv:2007.01233v4](https://arxiv.org/abs/2007.01233v4)). The reduction encodes runs of deterministic two-counter Minsky machines on shadowy words whose even positions carry transition labels and whose odd positions mirror those labels so that past counting expresses state propagation and zero tests.
+
+- [Shadowy words](shadowy-word.md)
+- [Shadowy words are definable in LTL with past half](shadowy-words-definable-in-ltl-half.md)
+- [Prefix-count characterization of letter transfer on shadowy words](letter-transfer-characterization-on-shadowy-words.md)
+- [Letter transfer from white positions to shadows in LTL with past half](letter-transfer-definable-in-ltl-half.md)
+- [Truly Σ-shadowy words](truly-sigma-shadowy-word.md)
+- [Truly Σ-shadowy words are definable in LTL with past half](truly-sigma-shadowy-words-definable-in-ltl-half.md)
+- [Equicardinality of past occurrences on truly Σ-shadowy words](equicardinality-on-truly-shadowy-words.md)
+- [Deterministic Minsky machines and transition runs](deterministic-minsky-machine-run.md)
+- [State reachability for deterministic Minsky machines is undecidable](deterministic-minsky-machine-reachability-undecidable.md)
+- [Minsky machine reachability reduces to satisfiability of LTL with past half](minsky-reachability-reduction-to-ltl-half.md)
+- [Satisfiability of LTL with past half is undecidable](ltl-half-satisfiability-undecidable.md)
+- [Universal Kripke structure reduction from satisfiability to model checking](universal-kripke-structure-reduces-satisfiability-to-model-checking.md)
+- [Model checking of LTL with past half over Kripke structures is undecidable](ltl-half-model-checking-undecidable.md)
+- [Satisfiability and model checking of LTL with past majority are undecidable](ltl-past-majority-undecidable.md)
+- [Strongly shadowy words](strongly-shadowy-word.md)
+- [Strongly shadowy words are definable in LTL with most-frequent-letter](strongly-shadowy-words-definable-in-ltl-mfl.md)
+- [Past half and most-frequent-letter coincide at even positions of strongly shadowy words](half-equiv-mfl-on-strongly-shadowy-words.md)
+- [Dehalfication of past-half LTL formulas](dehalfication.md)
+- [Dehalfication preserves satisfaction at even positions of strongly shadowy words](dehalfication-soundness.md)
+- [Decorating letter-transfer models preserves strong shadowiness](transfer-decoration-preserves-strong-shadowiness.md)
+- [Minsky machine reachability reduces to satisfiability of LTL with most-frequent-letter](minsky-reachability-reduction-to-ltl-mfl.md)
+- [Satisfiability and model checking of LTL with most-frequent-letter are undecidable](ltl-most-frequent-letter-undecidable.md)

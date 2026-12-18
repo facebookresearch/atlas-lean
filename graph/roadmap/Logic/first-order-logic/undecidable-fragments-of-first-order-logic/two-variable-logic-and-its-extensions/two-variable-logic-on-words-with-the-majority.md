@@ -21,7 +21,8 @@ This sharpens Lange's undecidability result for full first-order logic with majo
 
 ## Proof depends on
 
-- [LTL with past-majority or most-frequent-letter operators is undecidable](../../../temporal-logic/extensions-of-ltl-with-counting-and-data/ltl-with-past-majority-or-most-frequent-letter.md)
+- [Minsky machine reachability reduces to satisfiability of LTL with past half](../../../temporal-logic/extensions-of-ltl-with-counting-and-data/undecidability-of-ltl-with-percentage-operators/minsky-reachability-reduction-to-ltl-half.md)
+- [Satisfiability and model checking of LTL with past majority are undecidable](../../../temporal-logic/extensions-of-ltl-with-counting-and-data/undecidability-of-ltl-with-percentage-operators/ltl-past-majority-undecidable.md)
 
 ## Expansion
 
