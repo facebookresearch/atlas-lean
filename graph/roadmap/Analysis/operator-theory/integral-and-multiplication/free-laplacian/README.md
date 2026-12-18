@@ -9,6 +9,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Smooth compactly supported functions are a core for the free Laplacian](test-functions-are-a-core-for-the-free-laplacian.md)
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
 - [Compactness of products of multiplication and Fourier multipliers](products-of-position-and-fourier-multipliers.md)
+- [Necessary unit-cell mass bounds for a line potential](necessary-cell-mass-bounds-for-line-potentials.md)
 - [Quadratic-phase formula for free evolution](quadratic-phase-formula-for-free-evolution.md)
 - [Large-time $L^2$ profile of free evolution](large-time-fourier-profile-of-free-evolution.md)
 - [Decay of free evolution on bounded sets](decay-of-free-evolution-on-bounded-sets.md)
