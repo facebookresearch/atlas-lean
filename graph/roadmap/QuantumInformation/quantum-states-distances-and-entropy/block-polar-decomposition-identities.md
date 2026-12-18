@@ -22,7 +22,6 @@ All blocks are with respect to the direct sum $X\oplus Y$.
 
 ## Depends on
 
-- [Polar decomposition of a complex square matrix](../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md)
 - [Unitary evolution and elementary gates](../quantum-foundations/unitary-evolution-and-elementary-gates.md)
 - [Linear map](../../Algebra/modules/linear-map.md)
