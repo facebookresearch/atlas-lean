@@ -20,8 +20,8 @@ both inequalities are strict unless $y^\delta = 0$ or $A A^* y^\delta = y^\delta
 
 ## Expansion
 
-- Prove that for a bounded linear operator $A \colon X \to Y$ between real Hilbert spaces with $\|A\| \le 1$, the self-adjoint operator $I - A A^*$ satisfies $\|I - A A^*\| \le 1$ (stated without proof in Jin 2024, *Computational Inverse Problems*, Lecture 6, slide 26).
-- Prove that for a bounded linear operator $A \colon X \to Y$ between real Hilbert spaces with $\|A\| \le 1$ and dense range, $(I - A A^*)^k y \to 0$ as $k \to \infty$ for every $y \in Y$ (stated without proof in Jin 2024, *Computational Inverse Problems*, Lecture 6, slide 26).
+- Prove that for a bounded linear operator $A \colon X \to Y$ between real Hilbert spaces with $\|A\| \le 1$, the self-adjoint operator $I - A A^*$ satisfies $\|I - A A^*\| \le 1$ (stated without proof in Jin, 2024, Lecture 6, slide 26).
+- Prove that for a bounded linear operator $A \colon X \to Y$ between real Hilbert spaces with $\|A\| \le 1$ and dense range, $(I - A A^*)^k y \to 0$ as $k \to \infty$ for every $y \in Y$ (stated without proof in Jin, 2024, Lecture 6, slide 26).
 
 ## Sources
 
