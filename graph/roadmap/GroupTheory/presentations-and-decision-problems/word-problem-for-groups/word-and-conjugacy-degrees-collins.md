@@ -19,11 +19,17 @@ Conventions: the word problem of any finitely presented group is Turing reducibl
 
 ## Proof depends on
 
-None.
+
+- [A single marker preserves the individual Thue word problem](conjugacy-problem-for-groups/collins-marked-individual-word-problem.md)
+- [Equality of special words has the degree of the Thue word problem](conjugacy-problem-for-groups/collins-marked-global-word-problem.md)
 
 ## Expansion
 
-Collins's proof starts from computably enumerable sets of the given degrees and builds a finitely presented group from them with the embedding techniques of combinatorial group theory (free products with amalgamation, HNN extensions and embeddings of recursively presented groups into finitely presented ones), controlling the degrees of the word and conjugacy problems along the way. The case $W = 0$, $C = 0'$ gives a finitely presented group with solvable word problem and unsolvable conjugacy problem.
+Start with computably enumerable sets of degrees $W$ and $C$. Shepherdson’s theorem, invoked by Collins on p. 74, supplies a finite Thue system whose word problem has degree $C$ and a distinguished word whose equality problem has degree $W$. The two marked-word equivalences of Lemma 0.1 convert these into equality tests on words containing one marker.
+
+The remaining proof steps are Shepherdson’s degree realization and Collins’s transfer from the marked system to a finite group presentation. The transfer requires the presentation and its HNN-extension structure, the word-problem equivalence obtained by adapting the Boone or Bokut′ argument, and both directions of the conjugacy equivalence. For the conjugacy upper bound, the remaining steps include the case analysis and normalizations for weakly basic words, the reduction to the presentation with the final commutation relation removed, and the earlier decision results invoked for that presentation and the auxiliary groups. Collins uses stable-letter arguments; the text does not identify a separate amalgamated-free-product step or an application of a general theorem embedding recursively presented groups into finitely presented groups.
+
+Once the two degrees have been realized, taking $W=0$ and $C=0'$ (the computable and halting degrees) gives a finitely presented group with decidable word problem and undecidable conjugacy problem.
 
 ## Sources
 
