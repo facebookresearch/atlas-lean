@@ -15,7 +15,10 @@ The norm controls the $L^{1+\varepsilon}$ norms of $u$ and its weak derivatives 
 - [Normalized convex domain](normalized-convex-domain.md)
 - [Aleksandrov solution of the Monge–Ampère equation](aleksandrov-solution.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Completeness of Sobolev spaces on open domains](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
+- [Sobolev class `W^{k,p}(U)`](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
+- [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
+- [Weak derivative of order `m` on a set](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
+- [`L^p` norm of a weak derivative](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/weak-deriv-norm.md)
 
 ## Proof depends on
 

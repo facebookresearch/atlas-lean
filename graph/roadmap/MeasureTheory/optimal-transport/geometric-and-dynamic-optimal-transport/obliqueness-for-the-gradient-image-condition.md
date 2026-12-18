@@ -8,10 +8,10 @@ $$
 
 Here $h$ is positive and continuous on $\overline U$, with $\int_U h\,dx=|V|$ for Lebesgue volume $|V|$. The transport problem has source density $h$ and target density one.
 
-Suppose $0\in\partial U$ and $\nabla u(0)=0\in\partial V$, using the boundary value of the gradient. If $\nu_U,\nu_V$ denote the inward unit normals, there is a constant $c>0$ such that
+Write $\nu_U,\nu_V$ for the inward unit normals and use the continuous boundary extension of the gradient. For the fixed problem there is one constant $c>0$ such that for every $x\in\partial U$ the matching point $\nabla u(x)$ belongs to $\partial V$ and
 
 $$
-\nu_U(0)\cdot\nu_V(\nabla u(0))\ge c.
+\nu_U(x)\cdot\nu_V(\nabla u(x))\ge c.
 $$
 
 ## Depends on
@@ -23,13 +23,17 @@ $$
 
 ## Proof depends on
 
+- [Hölder continuity of Brenier maps up to the boundary](boundary-holder-continuity-of-brenier-maps.md)
+- [The reverse quadratic transport map is the almost everywhere inverse](reverse-quadratic-transport.md)
+- [Continuous equality on a set contained in the closure of its interior](continuous-equality-from-almost-everywhere-equality.md)
+- [Invariance of domain for charted spaces](../../../Topology/general-topology/invariance-of-domain/invariance-of-domain-charted-space.md)
 - [Centered section at a boundary point](centered-boundary-section.md)
 - [John's theorem and Banach–Mazur distance to the Euclidean ball](../../../Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/john-dvoretzky-and-santalo/john-theorem-and-banach-mazur-distance.md)
 
 ## Expansion
 
-Develop the density of boundary sections and the tangential gradient estimates of §§2–3. Separate the planar argument of §4 from the higher-dimensional rescaling argument of §5.
+Normalize a chosen matching pair at the origin for the local argument. Track the lower bound uniformly over the boundary. Develop the density of boundary sections and the tangential gradient estimates of §§2–3. Separate the planar argument of §4 from the higher-dimensional rescaling argument of §5.
 
 ## Sources
 
-- S. Chen, J. Liu and X.-J. Wang, [*Global regularity for the Monge-Ampère equation with natural boundary condition*](https://arxiv.org/pdf/1802.07518v3), Ann. of Math. 194 (2021), arXiv:1802.07518v3, §1, (1.1)–(1.2), Lemma 1.1, (1.5), pp. 1–3, and §2, p. 4, for the densities.
+- S. Chen, J. Liu and X.-J. Wang, [*Global regularity for the Monge-Ampère equation with natural boundary condition*](https://arxiv.org/pdf/1802.07518v3), Ann. of Math. 194 (2021), arXiv:1802.07518v3, §1, (1.1)–(1.2), Lemma 1.1, (1.5), pp. 1–3, §2, p. 4, for the densities and the normalization at a boundary point, §§4–5 for uniform obliqueness, and §6, p. 36, for its use.

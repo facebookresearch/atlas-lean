@@ -19,13 +19,16 @@ Then $T$ has a representative in $C^{1,\alpha}(\overline X;\mathbb R^n)$. The ma
 ## Proof depends on
 
 - [Hölder continuity of Brenier maps up to the boundary](boundary-holder-continuity-of-brenier-maps.md)
+- [The reverse quadratic transport map is the almost everywhere inverse](reverse-quadratic-transport.md)
+- [Continuous equality on a set contained in the closure of its interior](continuous-equality-from-almost-everywhere-equality.md)
+- [Invariance of domain for charted spaces](../../../Topology/general-topology/invariance-of-domain/invariance-of-domain-charted-space.md)
 - [The Aleksandrov equation for transport to a convex target](brenier-aleksandrov-equation.md)
 - [Interior regularity of Brenier maps for Hölder densities](interior-holder-data-for-brenier-maps.md)
 - [Global second derivative regularity with prescribed gradient image](global-regularity-for-the-gradient-image-condition.md)
 
 ## Expansion
 
-Separate the gradient image condition from the regularity of $f/(g\circ\nabla u)$. First bound this quotient with a possibly smaller Hölder exponent. Distinguish the fixed right hand side estimate from the step recovering the full exponent for two densities.
+First establish $\nabla u(X)=Y$ using both continuous transport maps, the inverse identities on the closures and invariance of domain on the interiors. Then identify the prescribed density $h=f/(g\circ\nabla u)$, including its mass. Apply the fixed right hand side estimate first at a possibly smaller Hölder exponent and then at the full exponent.
 
 ## Sources
 

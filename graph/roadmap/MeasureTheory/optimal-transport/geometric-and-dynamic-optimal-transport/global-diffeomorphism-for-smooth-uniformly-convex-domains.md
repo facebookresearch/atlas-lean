@@ -18,13 +18,14 @@ Let $k\ge0$ be an integer and $0<\alpha<1$. If $f\in C^{k,\alpha}(\overline X)$ 
 
 ## Proof depends on
 
-- [Boundary differentiability of Brenier maps for Hölder densities](boundary-gradient-regularity-for-holder-densities.md)
+- [Boundary differentiability of Brenier maps for Hölder densities](boundary-gradient-regularity-for-holder-densities.md): the case $k=0$, in both directions.
+- [Obliqueness at corresponding boundary points](obliqueness-for-the-gradient-image-condition.md): for the linearized boundary condition.
 - [The reverse quadratic transport map is the almost everywhere inverse](reverse-quadratic-transport.md)
 - [Continuous equality on a set contained in the closure of its interior](continuous-equality-from-almost-everywhere-equality.md)
 
 ## Expansion
 
-Separate the inverse identities on the closures from the two regularity estimates, one in each direction. Treat boundary estimates for differentiated equations separately from the case $k=0$.
+For $k\ge1$ develop a separate boundary regularity argument starting at $C^{2,\alpha}$ for the potential. Linearize the determinant equation and the target defining function composed with the gradient. Establish the boundary Schauder estimates for the resulting uniformly elliptic equation with oblique derivative data. Iterate through order $k+2$ for each potential. Treat extension of the inverse identities to the closures as a separate step.
 
 ## Sources
 
