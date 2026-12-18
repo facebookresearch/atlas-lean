@@ -8,18 +8,51 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-public import MathlibExt.Probability.Statistics.MLEAsymptoticNormality
+
+/-!
+# Parametric submodels, tangent sets and pathwise differentiability
+
+For a family `model` of probability laws on a measurable space `𝓧` and a law `P₀ ∈ model`, this
+file constructs the defining data of regular one-dimensional submodels through `P₀` (curves in
+`model` through `P₀` that are differentiable in quadratic mean, with scores in the mean-zero
+subspace `L²₀(P₀)` of `L²(P₀)`), of their tangent set and tangent space (the closure of the
+linear span of the tangent set), and of pathwise differentiability of real- and vector-valued
+functionals on `model`.
+
+## Main definitions
+
+* `meanZeroL2`: the mean-zero subspace of `L²(P₀)`, defined as the orthogonal complement of the
+  constants.
+* `HasQuadraticMeanDerivative`: differentiability in quadratic mean of a curve of laws, relative
+  to a base law.
+* `SemiparametricDifferentialStructure`: the defining data of regular submodels, the tangent set,
+  the tangent space and pathwise differentiability.
+* `semiparametricDifferentialStructure`: the construction of these data.
+
+## Main results
+
+* `mem_meanZeroL2_iff_integral_eq_zero`: an element of `L²(P₀)` lies in `L²₀(P₀)` if and only if
+  its integral with respect to `P₀` is zero.
+
+## Implementation notes
+
+Every data field of `SemiparametricDifferentialStructure` is fixed by an `iff` or an equation, so
+the construction spells these definitions out. Its one mathematical input is
+`mem_meanZeroL2_iff_integral_eq_zero`: the `L²(P₀)` inner product of the constant `1` with `h` is
+`∫ h dP₀`, so `h` is orthogonal to the constants exactly when it has mean zero.
+-/
 
 @[expose] public section
 
 open MeasureTheory Filter Topology
 
+-- The declarations keep the full names under which their pages are linked.
 namespace WantedExt.Economics.ParametricSubmodelsWanted
 
 /-- The mean-zero subspace of `L²(P₀)`, expressed as orthogonality to constants. -/
@@ -27,6 +60,19 @@ noncomputable def meanZeroL2 (𝓧 : Type*) [MeasurableSpace 𝓧]
     (P₀ : ProbabilityMeasure 𝓧) : Submodule ℝ (Lp ℝ 2 (P₀ : Measure 𝓧)) :=
   (Submodule.span ℝ
     ({Lp.const 2 (P₀ : Measure 𝓧) (1 : ℝ)} : Set (Lp ℝ 2 (P₀ : Measure 𝓧)))).orthogonal
+
+/-- **Mean-zero square-integrable functions as the functions orthogonal to constants.** Let $P_0$
+be a probability measure on a measurable space $\mathcal{X}$, and let $L^2_0(P_0)$ be the
+orthogonal complement, in the real Hilbert space $L^2(P_0)$, of the line spanned by the constant
+function $1$. An element $h$ of $L^2(P_0)$ lies in $L^2_0(P_0)$ if and only if
+$\int h \, dP_0 = 0$.
+
+Source: derived here. -/
+theorem mem_meanZeroL2_iff_integral_eq_zero {𝓧 : Type*} [MeasurableSpace 𝓧]
+    {P₀ : ProbabilityMeasure 𝓧} (h : Lp ℝ 2 (P₀ : Measure 𝓧)) :
+    h ∈ meanZeroL2 𝓧 P₀ ↔ ∫ x, h x ∂(P₀ : Measure 𝓧) = 0 := by
+  rw [meanZeroL2, Submodule.mem_orthogonal_singleton_iff_inner_right, ← indicatorConstLp_univ,
+    L2.inner_indicatorConstLp_one, Measure.restrict_univ]
 
 /-- **Differentiability in quadratic mean of a curve of laws, relative to a base law.**
 For a curve `η ↦ P η` of probability laws on `𝓧`, a law `P₀` and a function `s : 𝓧 → ℝ`:
@@ -80,6 +126,12 @@ structure SemiparametricDifferentialStructure (𝓧 : Type*) [MeasurableSpace �
     vectorPathwiseDifferentiable k ψ ↔
       ∀ j : Fin k, pathwiseDifferentiable (fun P => ψ P j)
 
+-- The structure's docstring describes each of these data fields.
+attribute [nolint docBlame] SemiparametricDifferentialStructure.regular
+  SemiparametricDifferentialStructure.tangentSet SemiparametricDifferentialStructure.tangentSpace
+  SemiparametricDifferentialStructure.pathwiseDifferentiable
+  SemiparametricDifferentialStructure.vectorPathwiseDifferentiable
+
 /-- **Parametric submodels, tangent space, and pathwise differentiability.** For a family
 `model` of probability laws and a true law `P₀ ∈ model`, construct the defining data: mean-zero
 square-integrable scores; one-dimensional submodels differentiable in quadratic mean at
@@ -99,8 +151,25 @@ pp. 362–365, DOI: [10.1017/CBO9780511802256](https://doi.org/10.1017/CBO978051
 W. K. Newey, "Semiparametric efficiency bounds", *Journal of Applied Econometrics*
 5(2) (1990), §2, pp. 100–105, DOI: [10.1002/jae.3950050202](https://doi.org/10.1002/jae.3950050202).
 -/
-def_wanted semiparametricDifferentialStructure (𝓧 : Type*) [MeasurableSpace 𝓧]
+noncomputable def semiparametricDifferentialStructure (𝓧 : Type*) [MeasurableSpace 𝓧]
     (model : Set (ProbabilityMeasure 𝓧)) (P₀ : model) :
-    SemiparametricDifferentialStructure 𝓧 model P₀
+    SemiparametricDifferentialStructure 𝓧 model P₀ :=
+  let regular : (ℝ → model) → meanZeroL2 𝓧 P₀.1 → Prop := fun γ s =>
+    γ 0 = P₀ ∧ HasQuadraticMeanDerivative 𝓧 (fun η => (γ η).1) P₀.1 s.1
+  let tangentSet : Set (meanZeroL2 𝓧 P₀.1) := {s | ∃ γ : ℝ → model, regular γ s}
+  let pathwiseDifferentiable : (model → ℝ) → Prop := fun ψ =>
+    ∃ φ : meanZeroL2 𝓧 P₀.1, ∀ (γ : ℝ → model) (s : meanZeroL2 𝓧 P₀.1), regular γ s →
+      HasDerivAt (fun η => ψ (γ η)) (inner ℝ φ s) 0
+  { meanZero_iff := mem_meanZeroL2_iff_integral_eq_zero
+    regular := regular
+    regular_iff := fun _ _ => Iff.rfl
+    tangentSet := tangentSet
+    mem_tangentSet_iff := fun _ => Iff.rfl
+    tangentSpace := (Submodule.span ℝ tangentSet).topologicalClosure
+    tangentSpace_eq := rfl
+    pathwiseDifferentiable := pathwiseDifferentiable
+    pathwiseDifferentiable_iff := fun _ => Iff.rfl
+    vectorPathwiseDifferentiable := fun k ψ => ∀ j : Fin k, pathwiseDifferentiable fun P => ψ P j
+    vectorPathwiseDifferentiable_iff := fun _ _ => Iff.rfl }
 
 end WantedExt.Economics.ParametricSubmodelsWanted
