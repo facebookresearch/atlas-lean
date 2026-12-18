@@ -6,3 +6,4 @@
 - [Densities of Euclidean sets](densities-of-euclidean-sets/README.md)
 - [Lebesgue points of Sobolev functions](lebesgue-points-of-sobolev-functions/README.md)
 - [Small-ball derivatives of Radon measures](small-ball-derivatives-of-radon-measures/README.md)
+- [Distance to a Lipschitz level set at a point of density one](distance-to-a-lipschitz-level-set-at-density-one.md)
