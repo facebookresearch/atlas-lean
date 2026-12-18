@@ -106,9 +106,7 @@ private theorem min_separator {V : Type*} [Finite V] (G : SimpleGraph V) (s t : 
 
 /-- Easy direction: any internally-disjoint family is no larger than any separator. -/
 private theorem family_le_sep {V : Type*} (G : SimpleGraph V) (s t : V)
-    (_hne : s ≠ t) (_hnadj : ¬ G.Adj s t)
     (m : ℕ) (Q : Fin m → G.Walk s t)
-    (_hQnodup : ∀ i, (Q i).support.Nodup)
     (hQdisj : ∀ i j, i ≠ j → ∀ v, v ∈ (Q i).support → v ∈ (Q j).support → v = s ∨ v = t)
     (C' : Finset V) (hs' : s ∉ C') (ht' : t ∉ C')
     (hhit' : ∀ p : G.Walk s t, ∃ v ∈ p.support, v ∈ C') : m ≤ C'.card := by
@@ -134,7 +132,6 @@ private theorem family_le_sep {V : Type*} (G : SimpleGraph V) (s t : V)
 private theorem family_bound {V : Type*} [Fintype V] (G : SimpleGraph V) (s t : V)
     (hne : s ≠ t) (hnadj : ¬ G.Adj s t)
     (m : ℕ) (Q : Fin m → G.Walk s t)
-    (_hQnodup : ∀ i, (Q i).support.Nodup)
     (hQdisj : ∀ i j, i ≠ j → ∀ v, v ∈ (Q i).support → v ∈ (Q j).support → v = s ∨ v = t) :
     m ≤ Fintype.card V := by
   classical
@@ -171,7 +168,7 @@ private theorem max_family {V : Type*} [Finite V] (G : SimpleGraph V) (s t : V)
     intro m hm
     obtain ⟨Q, hQn, hQd⟩ := hm
     rw [Finset.mem_coe, Finset.mem_range]
-    exact Nat.lt_succ_of_le (family_bound G s t hne hnadj m Q hQn hQd)
+    exact Nat.lt_succ_of_le (family_bound G s t hne hnadj m Q hQd)
   have hfin : S.Finite := Set.Finite.subset (Finset.finite_toSet _) hbdd
   have hneS : hfin.toFinset.Nonempty := ⟨0, hfin.mem_toFinset.mpr h0⟩
   refine ⟨hfin.toFinset.max' hneS, ?_⟩
@@ -1908,7 +1905,7 @@ theorem menger_vertex :
   -- Easy direction of the min-max equality: the max family is no larger than the min cut.
   have h12 : n₂ ≤ n₁ := by
     rw [← hCcard]
-    exact family_le_sep G s t hne hnadj n₂ P hPn hPd C hsC htC hhitC
+    exact family_le_sep G s t n₂ P hPd C hsC htC hhitC
   -- Hard direction via max-flow/min-cut on the vertex-split network.
   have h21 : n₁ ≤ n₂ := by
     classical

@@ -190,18 +190,6 @@ private theorem ReplaceOneChain.to_chain {n : ℕ} {X : Type*} {k : ℕ}
         rw [ite_eq_right h2, hzj]
         exact hstep
 
-/-- PMF pure DP gives measure DP with `δ = 0` on the induced measures. -/
-private theorem isDP_toDifferentiallyPrivate {D Output : Type*} [MeasurableSpace Output]
-    {M : D → PMF Output} {adj : D → D → Prop} {ε : ℝ}
-    (hM : IsDP M adj ε) :
-    Cslib.Crypto.Privacy.DifferentiallyPrivate adj (fun d => (M d).toMeasure) ε 0 := by
-  have hEv := (isDP_iff_isDPEvent.mp hM).2
-  intro x y hxy S hS
-  show (M x).toMeasure S ≤ ENNReal.ofReal (Real.exp ε) * (M y).toMeasure S + 0
-  rw [add_zero, PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS,
-    PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS]
-  exact hEv x y hxy S
-
 /-- PMF approximate DP gives measure DP on the induced measures. -/
 private theorem isApproxDP_toDifferentiallyPrivate {D Output : Type*}
     [MeasurableSpace Output] {M : D → PMF Output} {adj : D → D → Prop}
@@ -214,39 +202,6 @@ private theorem isApproxDP_toDifferentiallyPrivate {D Output : Type*}
   rw [PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS,
     PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS]
   exact hM.2.2 x y hxy S
-
-/-- Pure group privacy over exactly-`k` chains: factor `exp (k * ε)`. -/
-theorem isDP_groupPrivacy {n : ℕ} {X Output : Type*}
-    {M : (Fin n → X) → PMF Output} {ε : ℝ}
-    (hM : IsDP M ReplaceOne ε) {k : ℕ} {d d' : Fin n → X}
-    (hchain : ReplaceOneChain k d d') (o : Output) :
-    M d o ≤ ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * M d' o := by
-  let : MeasurableSpace Output := ⊤
-  obtain ⟨z, hz0, hzk, hz⟩ := ReplaceOneChain.to_chain hchain
-  have hDP := isDP_toDifferentiallyPrivate hM
-  have hS : MeasurableSet ({o} : Set Output) := MeasurableSpace.measurableSet_top
-  have h := hDP.group hz hS
-  rw [hz0, hzk] at h
-  rw [PMF.toMeasure_apply_singleton _ _ hS,
-    PMF.toMeasure_apply_singleton _ _ hS] at h
-  exact h
-
-/-- Pure group privacy for at-most-`k` chains, by monotonicity with `0 ≤ ε`. -/
-theorem isDP_groupPrivacy_le {n : ℕ} {X Output : Type*}
-    {M : (Fin n → X) → PMF Output} {ε : ℝ}
-    (hM : IsDP M ReplaceOne ε) (hε : 0 ≤ ε)
-    {j k : ℕ} {d d' : Fin n → X}
-    (hchain : ReplaceOneChain j d d') (hjk : j ≤ k) (o : Output) :
-    M d o ≤ ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * M d' o := by
-  have h := isDP_groupPrivacy hM hchain o
-  have hjk' : (j : ℝ) * ε ≤ (k : ℝ) * ε :=
-    mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hjk) hε
-  have hexp : Real.exp ((j : ℝ) * ε) ≤ Real.exp ((k : ℝ) * ε) :=
-    Real.exp_le_exp.mpr hjk'
-  have hof : ENNReal.ofReal (Real.exp ((j : ℝ) * ε)) ≤
-      ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) := by
-    apply ENNReal.ofReal_le_ofReal hexp
-  exact h.trans (mul_le_mul' hof le_rfl)
 
 /-- Approximate group privacy in sum form over exactly-`k` chains.
 Error is `δ * ∑ j<k, exp (j * ε)`; no quotient form is used, so `ε = 0` is fine. -/
@@ -277,5 +232,39 @@ theorem isApproxDP_groupPrivacy {n : ℕ} {X Output : Type*}
     ring
   rw [herr] at h
   exact h
+
+/-- PMF pure DP gives measure DP with `δ = 0` on the induced measures. -/
+private theorem isDP_toDifferentiallyPrivate {D Output : Type*} [MeasurableSpace Output]
+    {M : D → PMF Output} {adj : D → D → Prop} {ε : ℝ}
+    (hM : IsDP M adj ε) :
+    Cslib.Crypto.Privacy.DifferentiallyPrivate adj (fun d => (M d).toMeasure) ε 0 := by
+  have h := isApproxDP_toDifferentiallyPrivate (isApproxDP_zero_iff.mpr hM)
+  rwa [ENNReal.ofReal_zero] at h
+
+/-- Pure group privacy over exactly-`k` chains: factor `exp (k * ε)`. -/
+theorem isDP_groupPrivacy {n : ℕ} {X Output : Type*}
+    {M : (Fin n → X) → PMF Output} {ε : ℝ}
+    (hM : IsDP M ReplaceOne ε) {k : ℕ} {d d' : Fin n → X}
+    (hchain : ReplaceOneChain k d d') (o : Output) :
+    M d o ≤ ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * M d' o := by
+  simpa [PMF.toOuterMeasure_apply_singleton] using
+    isApproxDP_groupPrivacy (isApproxDP_zero_iff.mpr hM) hchain {o}
+
+/-- Pure group privacy for at-most-`k` chains, by monotonicity with `0 ≤ ε`. -/
+theorem isDP_groupPrivacy_le {n : ℕ} {X Output : Type*}
+    {M : (Fin n → X) → PMF Output} {ε : ℝ}
+    (hM : IsDP M ReplaceOne ε) (hε : 0 ≤ ε)
+    {j k : ℕ} {d d' : Fin n → X}
+    (hchain : ReplaceOneChain j d d') (hjk : j ≤ k) (o : Output) :
+    M d o ≤ ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * M d' o := by
+  have h := isDP_groupPrivacy hM hchain o
+  have hjk' : (j : ℝ) * ε ≤ (k : ℝ) * ε :=
+    mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hjk) hε
+  have hexp : Real.exp ((j : ℝ) * ε) ≤ Real.exp ((k : ℝ) * ε) :=
+    Real.exp_le_exp.mpr hjk'
+  have hof : ENNReal.ofReal (Real.exp ((j : ℝ) * ε)) ≤
+      ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) := by
+    apply ENNReal.ofReal_le_ofReal hexp
+  exact h.trans (mul_le_mul' hof le_rfl)
 
 end CSLibExt.Privacy.DifferentialPrivacy

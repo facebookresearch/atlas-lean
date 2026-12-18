@@ -180,6 +180,17 @@ theorem signedWilfClassCount_zero : signedWilfClassCount 0 = 1 := by
     simp
   rw [signedWilfClassCount, this, Set.image_singleton, Set.ncard_singleton]
 
+/-- A sequence `e` avoids every pattern of `B` exactly when, for all positions `i < j`, the
+pattern formed by `e i` and `e j` (their magnitude comparison and their two bars) is not in `B`. -/
+private theorem avoids_iff_pairs {n : ℕ} (e : Fin n → ℕ × Bool) (B : Finset SignedPattern2) :
+    (∀ p ∈ B, ¬ SignedInvSeqContains e p) ↔
+      ∀ i j, i < j → (⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ : SignedPattern2) ∉ B := by
+  constructor
+  · intro h i j hij hm
+    exact h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
+  · rintro h ⟨ord, s, t⟩ hm ⟨i, j, hij, ho, hs, ht⟩
+    exact h i j hij (by simpa only [ho, hs, ht] using hm)
+
 namespace signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0
 
 variable {n : ℕ}
@@ -197,22 +208,15 @@ private theorem avoids_iff (e : Fin n → ℕ × Bool) (b : Bool) :
     (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔
       (∀ i, (e i).2 = true → ∀ j, (e j).1 ≤ (e i).1) ∧
       (∀ i, Seen e i → (e i).2 ≠ b) := by
-  let pair (i j : Fin n) : SignedPattern2 := ⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩
-  have noPair : (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔
-      ∀ i j, i < j → pair i j ∉ patterns b := by
-    constructor
-    · intro h i j hij hm
-      exact h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-    · rintro h ⟨ord, s, t⟩ hm ⟨i, j, hij, ho, hs, ht⟩
-      exact h i j hij (by simpa only [pair, ho, hs, ht] using hm)
-  have pair_iff (i j : Fin n) : pair i j ∉ patterns b ↔
+  have pair_iff (i j : Fin n) :
+      (⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ : SignedPattern2) ∉ patterns b ↔
       ((e i).2 = true → (e j).1 ≤ (e i).1) ∧
       ((e j).2 = true → (e i).1 ≤ (e j).1) ∧
       ((e i).2 = true → (e i).1 = (e j).1 → (e j).2 ≠ b) := by
     cases hi : (e i).2 <;> cases hj : (e j).2 <;>
-      simp [pair, patterns, hi, hj, SignedPattern2.mk.injEq, compare_lt_iff_lt,
+      simp [patterns, SignedPattern2.mk.injEq, compare_lt_iff_lt,
         compare_gt_iff_gt] <;> grind
-  simp_rw [noPair, pair_iff]
+  simp_rw [avoids_iff_pairs, pair_iff]
   constructor
   · intro h
     constructor
@@ -273,6 +277,18 @@ private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
     have hseen := (seen_toggle e i).mp hi
     simpa [toggle, hseen] using hbar i hseen
 
+/-- If, for each `b : Bool`, `toggle` sends every sequence avoiding `P b` to one avoiding `P !b`,
+then `P false` and `P true` are Wilf-equivalent, since the involution `toggle` is a bijection. -/
+private theorem card_eq_of_toggle (P : Bool → Finset SignedPattern2)
+    (h : ∀ {n} (e : Fin n → ℕ × Bool) (b : Bool), (∀ p ∈ P b, ¬ SignedInvSeqContains e p) →
+      ∀ p ∈ P (!b), ¬ SignedInvSeqContains (toggle e) p) :
+    signedInvAvoidCount (P false) = signedInvAvoidCount (P true) :=
+  funext fun _ => Nat.card_congr
+    { toFun := fun e => ⟨toggle e.val, e.property.1, h _ false e.property.2⟩
+      invFun := fun e => ⟨toggle e.val, e.property.1, h _ true e.property.2⟩
+      left_inv := fun e => Subtype.ext (toggle_involutive e.val)
+      right_inv := fun e => Subtype.ext (toggle_involutive e.val) }
+
 end signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0
 
 open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 in
@@ -290,13 +306,7 @@ theorem signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 :
         ⟨.lt, true, false⟩, ⟨.gt, false, true⟩} =
       signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩,
           ⟨.lt, true, false⟩, ⟨.gt, false, true⟩} := by
-  funext n
-  apply Nat.card_congr
-  exact {
-    toFun := fun e => ⟨toggle e.val, e.property.1, toggle_avoids _ false e.property.2⟩
-    invFun := fun e => ⟨toggle e.val, e.property.1, toggle_avoids _ true e.property.2⟩
-    left_inv := fun e => Subtype.ext (toggle_involutive e.val)
-    right_inv := fun e => Subtype.ext (toggle_involutive e.val) }
+  exact card_eq_of_toggle patterns toggle_avoids
 
 namespace signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0
 
@@ -314,18 +324,10 @@ private theorem avoids_iff (e : Fin n → ℕ × Bool) (b : Bool) :
     (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔ ∀ i j, i < j →
       ((e i).2 = true → (e i).1 = (e j).1) ∧
       ((e i).1 = (e j).1 → (e j).2 = ((e i).2 && !b)) := by
-  have pair_iff (i j : Fin n) :
-      ⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ ∉ patterns b ↔
-        ((e i).2 = true → (e i).1 = (e j).1) ∧
-        ((e i).1 = (e j).1 → (e j).2 = ((e i).2 && !b)) := by
-    cases hi : (e i).2 <;> cases hj : (e j).2 <;> cases b <;>
-      simp [patterns, SignedPattern2.mk.injEq, compare_gt_iff_gt, compare_lt_iff_lt] <;> omega
-  constructor
-  · intro h i j hij
-    exact (pair_iff i j).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
-    apply (pair_iff i j).mpr (h i j hij)
-    simpa only [ho, hs, ht] using hm
+  rw [avoids_iff_pairs]
+  refine forall₂_congr fun i j => imp_congr_right fun _ => ?_
+  cases hi : (e i).2 <;> cases hj : (e j).2 <;> cases b <;>
+    simp [patterns, SignedPattern2.mk.injEq, compare_gt_iff_gt, compare_lt_iff_lt] <;> omega
 
 private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
     (h : ∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) :
@@ -362,7 +364,7 @@ private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
 
 end signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (toggle toggle_involutive) in
+open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (card_eq_of_toggle) in
 open signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0 in
 /-- **Mansour–Safadi Theorem 16: a Wilf-equivalence of six-pattern sets.** Length-2 signed
 patterns are written as in the paper, a bar marking a barred letter, and $B \sim C$ means that
@@ -378,13 +380,7 @@ theorem signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0 :
         ⟨.eq, true, false⟩, ⟨.lt, true, false⟩, ⟨.eq, false, true⟩} =
       signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
           ⟨.eq, true, true⟩, ⟨.lt, true, false⟩, ⟨.eq, false, true⟩} := by
-  funext n
-  apply Nat.card_congr
-  exact {
-    toFun := fun e => ⟨toggle e.val, e.property.1, toggle_avoids _ false e.property.2⟩
-    invFun := fun e => ⟨toggle e.val, e.property.1, toggle_avoids _ true e.property.2⟩
-    left_inv := fun e => Subtype.ext (toggle_involutive e.val)
-    right_inv := fun e => Subtype.ext (toggle_involutive e.val) }
+  exact card_eq_of_toggle patterns toggle_avoids
 
 end
 

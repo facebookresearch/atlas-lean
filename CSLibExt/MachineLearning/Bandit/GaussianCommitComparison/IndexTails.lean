@@ -56,17 +56,6 @@ Algorithm 5, line 3 (p. 7).
 -/
 noncomputable def horizonBonus (T s : ℕ) : ℝ := Real.sqrt (2 * Real.log ((T : ℝ) / s) / s)
 
-/-- **Nonnegative horizon bonus.** For natural horizon $T$ and sample count $s$, the exploration
-bonus $\sqrt{2\log(T/s)/s}$ is nonnegative, including zero-count inputs.
-
-Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
-Algorithm 5, line 3 (p. 7).
-This statement uses the total real square-root convention.
-<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
--/
-theorem horizonBonus_nonneg (T s : ℕ) : 0 ≤ horizonBonus T s := Real.sqrt_nonneg _
-
 /-- **Confidence parameter of the horizon bonus.** At horizon $T$ and sample count $s$, the
 horizon bonus equals the UCB($\delta$) bonus $\sqrt{2\log(1/\delta)/s}$ at $\delta=s/T$.
 Both expressions use total real division at zero.
@@ -146,7 +135,7 @@ theorem measureReal_empMean_add_bonus_le
   have hs1 : 1 ≤ s := hs
   have hsR : (0 : ℝ) < s := by exact_mod_cast hs
   have hTR : (0 : ℝ) < T := by exact_mod_cast hs.trans_le hsT
-  have hb0 := horizonBonus_nonneg T s
+  have hb0 : 0 ≤ horizonBonus T s := Real.sqrt_nonneg _
   have hsb := mul_horizonBonus_sq hs hsT
   have hset : {X : ℕ → Fin k → ℝ | UCB.empMean (fun r ↦ X r j) s + horizonBonus T s ≤
       ν.mean j - ε} =

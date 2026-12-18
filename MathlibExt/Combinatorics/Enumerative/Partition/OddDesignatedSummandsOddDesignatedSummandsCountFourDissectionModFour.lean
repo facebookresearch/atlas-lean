@@ -33,12 +33,14 @@ namespace MetaMathlibExt
 
 local notation "𝔣" => qEulerProduct
 
+/-- For `0 < k`, the Euler product `𝔣 k` is a unit in `ℤ⟦X⟧`. -/
+private theorem isUnit_qEulerProduct (k : ℕ) (hk : 0 < k) : IsUnit (𝔣 k) := by
+  simp [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
+
 private theorem even_subseries_eq_square :
     PowerSeries.mk (fun k => oddDesignatedSummandsCount (2 * k)) =
       PowerSeries.mk oddDesignatedSummandsCount ^ 2 := by
-  have hunit : IsUnit (𝔣 1 ^ 2 * 𝔣 3 ^ 2 * 𝔣 12 ^ 2) := by
-    rw [PowerSeries.isUnit_iff_constantCoeff]
-    simp (disch := decide) [constantCoeff_qEulerProduct]
+  have hunit : IsUnit (𝔣 1 ^ 2 * 𝔣 3 ^ 2 * 𝔣 12 ^ 2) := by simp [isUnit_qEulerProduct]
   apply hunit.mul_left_cancel
   have h := congrArg (fun F : ℤ⟦X⟧ => F ^ 2)
     oddDesignatedSummandsCount_generatingFunction
@@ -52,16 +54,20 @@ local notation "G" => red (PowerSeries.mk oddDesignatedSummandsCount)
 local notation "E" => red (PowerSeries.mk (fun k => oddDesignatedSummandsCount (2 * k)))
 local notation "σ" => expand 2 two_ne_zero (R := ZMod 4)
 
+/-- Two integer power series have the same reduction modulo `4` exactly when their
+coefficients are congruent modulo `4`. -/
+private theorem red_eq_red_iff (F H : ℤ⟦X⟧) :
+    red F = red H ↔ ∀ n, coeff n F ≡ coeff n H [ZMOD 4] := by
+  simp [PowerSeries.ext_iff, ZMod.intCast_eq_intCast_iff', Int.ModEq]
+
 private theorem twice_euler_power (k m : ℕ) (hk : 0 < k) (hm : 0 < m) :
     (2 : S₄) * 𝔉 k ^ (2 * m) = 2 * 𝔉 (2 * k) ^ m := by
-  ext n
-  have h : (2 : ℤ) * coeff n (𝔣 k ^ (2 * m)) ≡
-      2 * coeff n (𝔣 (2 * k) ^ m) [ZMOD 4] := by
-    simpa [mul_comm k] using
-      (qEulerProduct_iterated_primePower_congruence 2 1 k 1 m
-        Nat.prime_two hk (by decide) hm (by decide) n).mul_left' (c := 2)
-  simpa only [coeff_ofNat_mul, ← map_pow, coeff_map, Int.coe_castRingHom,
-    Int.cast_mul, Int.cast_ofNat] using (ZMod.intCast_eq_intCast_iff _ _ 4).mpr h
+  have h : red (2 * 𝔣 k ^ (2 * m)) = red (2 * 𝔣 (2 * k) ^ m) :=
+    (red_eq_red_iff _ _).mpr fun n => by
+      simpa [coeff_ofNat_mul, mul_comm k] using
+        (qEulerProduct_iterated_primePower_congruence 2 1 k 1 m
+          Nat.prime_two hk (by decide) hm (by decide) n).mul_left' (c := 2)
+  simpa only [map_mul, map_pow, map_ofNat] using h
 
 /-- **$PD_2(4n)$ and $PD_2(4n+2)$ modulo 4.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring
 of integer power series in $q$, and let $PD_2(n)$ be the number of partitions of $n$ with
@@ -83,29 +89,18 @@ public theorem oddDesignatedSummandsCount_four_dissection_mod_four (n : ℕ) :
     oddDesignatedSummandsCount (4 * n + 2) ≡ coeff n (2 * 𝔣 2 ^ 3 * 𝔣 6) [ZMOD 4]
     := by
   constructor
-  · have hG : red (PowerSeries.mk (fun k => oddDesignatedSummandsCount (4 * k))) = G := by
-      ext k
-      simp only [coeff_map, coeff_mk, Int.coe_castRingHom]
-      exact (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
-        (oddDesignatedSummandsCount_four_mul_mod_four k)
+  · have hG : red (PowerSeries.mk (fun k => oddDesignatedSummandsCount (4 * k))) = G :=
+      (red_eq_red_iff _ _).mpr fun k => by
+        simpa only [coeff_mk] using oddDesignatedSummandsCount_four_mul_mod_four k
     have h : red (𝔣 6 ^ 2 * PowerSeries.mk (fun k => oddDesignatedSummandsCount (4 * k))) =
         red (𝔣 2 ^ 6 + X * 𝔣 6 ^ 2 * 𝔣 12 ^ 2) := by
       simpa only [map_mul, map_pow, map_add, map_X, hG] using
         oddDesignatedSummandsCount_generatingFunction_mod_four
-    apply (ZMod.intCast_eq_intCast_iff _ _ 4).mp
-    simpa only [coeff_map, Int.coe_castRingHom] using congrArg (coeff n) h
+    exact (red_eq_red_iff _ _).mp h n
   · have hexpand (k : ℕ) (hk : k ≠ 0) : σ (𝔉 k) = 𝔉 (2 * k) := by
       rw [← map_expand, expand_qEulerProduct 2 k two_ne_zero hk]
-    have hunit : IsUnit (𝔉 1 ^ 2 * 𝔉 12 ^ 2) := by
-      rw [← map_pow, ← map_pow, ← map_mul]
-      apply IsUnit.map red
-      rw [PowerSeries.isUnit_iff_constantCoeff]
-      simp (disch := decide) [constantCoeff_qEulerProduct]
-    have hunitSix : IsUnit (𝔉 6 ^ 2) := by
-      rw [← map_pow]
-      apply IsUnit.map red
-      rw [PowerSeries.isUnit_iff_constantCoeff]
-      simp (disch := decide) [constantCoeff_qEulerProduct]
+    have hunit : IsUnit (𝔉 1 ^ 2 * 𝔉 12 ^ 2) := by simp [isUnit_qEulerProduct, IsUnit.map]
+    have hunitSix : IsUnit (𝔉 6 ^ 2) := by simp [isUnit_qEulerProduct, IsUnit.map]
     have h₁₈ : 𝔉 1 ^ 8 = 𝔉 4 ^ 2 :=
       (map_qEulerProduct_pow_mul_four_zmod_four 1 2 (by decide)).trans
         (map_qEulerProduct_pow_mul_four_zmod_four 2 1 (by decide))

@@ -202,62 +202,6 @@ $C[u]$ evaluates to the numeral $n$. Evaluation is big-step call-by-name evaluat
 def CtxEquiv {Γ : List Ty} {A : Ty} (t u : Tm Γ A) : Prop :=
   ∀ (C : Ctx Γ A [] .nat) (n : ℕ), Eval (C.plug t) (numeral n) ↔ Eval (C.plug u) (numeral n)
 
-/-- **Equal denotations are preserved by plugging into PCF contexts.** Let $t$ and $u$ be PCF
-terms of type $A$ in typing context $\Gamma$ with the same denotation, and let $C$ be a one-hole
-context whose hole takes terms of type $A$ in typing context $\Gamma$. Then the terms $C[t]$ and
-$C[u]$ obtained by plugging $t$ and $u$ into the hole of $C$ have the same denotation. -/
-theorem denote_plug_congr {Γ Δ : List Ty} {A B : Ty} (C : Ctx Γ A Δ B) {t u : Tm Γ A}
-    (h : denote t = denote u) : denote (C.plug t) = denote (C.plug u) := by
-  induction C with
-  | hole => exact h
-  | lam c ih =>
-      refine ContinuousHom.ext _ _ fun η => ContinuousHom.ext _ _ fun d => ?_
-      rw [Ctx.plug, Ctx.plug, denote_lam, denote_lam, ih]
-  | appL c a ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_app, denote_app, ih]
-  | appR f c ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_app, denote_app, ih]
-  | succ c ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_succ, denote_succ, ih]
-  | pred c ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_pred, denote_pred, ih]
-  | ifzTest c s₁ s₂ ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_ifz, denote_ifz, ih]
-  | ifzThen r c s₂ ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_ifz, denote_ifz, ih]
-  | ifzElse r s₁ c ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_ifz, denote_ifz, ih]
-  | fix c ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_fix, denote_fix, ih]
-  | rename ρ c ih =>
-      refine ContinuousHom.ext _ _ fun η => ?_
-      rw [Ctx.plug, Ctx.plug, denote_rename, denote_rename, ih]
-
-/-- **Equal denotations imply contextual equivalence in PCF.** If two PCF terms $t$ and $u$ of
-the same type in the same typing context have the same denotation, as continuous maps from
-environments to the domain of their type, then $t$ and $u$ are contextually equivalent. -/
-theorem ctxEquiv_of_denote_eq {Γ : List Ty} {A : Ty} {t u : Tm Γ A}
-    (h : denote t = denote u) : CtxEquiv t u := by
-  intro C n
-  rw [eval_numeral_iff, eval_numeral_iff, denote_plug_congr C h]
-
-/-- **Contextual approximation in PCF.** Write $C[s]$ for the term obtained by plugging $s$ into
-the hole of a one-hole context $C$. For PCF terms $t$ and $u$ of type $A$ in typing context
-$\Gamma$, $t$ contextually approximates $u$ when, for every one-hole context $C$ whose hole takes
-terms of type $A$ in typing context $\Gamma$ and which produces closed terms of the ground type
-of natural numbers, and for every natural number $n$: if $C[t]$ evaluates to the numeral $n$,
-then $C[u]$ evaluates to the numeral $n$. Evaluation is big-step call-by-name evaluation. -/
-def CtxApprox {Γ : List Ty} {A : Ty} (t u : Tm Γ A) : Prop :=
-  ∀ (C : Ctx Γ A [] .nat) (n : ℕ), Eval (C.plug t) (numeral n) → Eval (C.plug u) (numeral n)
-
 /-- **Plugging into a PCF context is monotone in the denotation.** Let $C$ be a one-hole context
 that turns terms of type $A$ in context $\Gamma$ into terms of type $B$ in context $\Delta$, and
 let $t$ and $u$ be terms of type $A$ in context $\Gamma$. Write $C[s]$ for the term obtained by
@@ -321,6 +265,33 @@ theorem denote_plug_mono {Γ Δ : List Ty} {A B : Ty} (C : Ctx Γ A Δ B) {t u :
       intro η
       rw [Ctx.plug, Ctx.plug, denote_rename, denote_rename]
       exact ih _
+
+/-- **Equal denotations are preserved by plugging into PCF contexts.** Let $t$ and $u$ be PCF
+terms of type $A$ in typing context $\Gamma$ with the same denotation, and let $C$ be a one-hole
+context whose hole takes terms of type $A$ in typing context $\Gamma$. Then the terms $C[t]$ and
+$C[u]$ obtained by plugging $t$ and $u$ into the hole of $C$ have the same denotation. -/
+theorem denote_plug_congr {Γ Δ : List Ty} {A B : Ty} (C : Ctx Γ A Δ B) {t u : Tm Γ A}
+    (h : denote t = denote u) : denote (C.plug t) = denote (C.plug u) := by
+  refine ContinuousHom.ext _ _ fun η => le_antisymm ?_ ?_
+  · exact denote_plug_mono C (fun η => by rw [h]) η
+  · exact denote_plug_mono C (fun η => by rw [h]) η
+
+/-- **Equal denotations imply contextual equivalence in PCF.** If two PCF terms $t$ and $u$ of
+the same type in the same typing context have the same denotation, as continuous maps from
+environments to the domain of their type, then $t$ and $u$ are contextually equivalent. -/
+theorem ctxEquiv_of_denote_eq {Γ : List Ty} {A : Ty} {t u : Tm Γ A}
+    (h : denote t = denote u) : CtxEquiv t u := by
+  intro C n
+  rw [eval_numeral_iff, eval_numeral_iff, denote_plug_congr C h]
+
+/-- **Contextual approximation in PCF.** Write $C[s]$ for the term obtained by plugging $s$ into
+the hole of a one-hole context $C$. For PCF terms $t$ and $u$ of type $A$ in typing context
+$\Gamma$, $t$ contextually approximates $u$ when, for every one-hole context $C$ whose hole takes
+terms of type $A$ in typing context $\Gamma$ and which produces closed terms of the ground type
+of natural numbers, and for every natural number $n$: if $C[t]$ evaluates to the numeral $n$,
+then $C[u]$ evaluates to the numeral $n$. Evaluation is big-step call-by-name evaluation. -/
+def CtxApprox {Γ : List Ty} {A : Ty} (t u : Tm Γ A) : Prop :=
+  ∀ (C : Ctx Γ A [] .nat) (n : ℕ), Eval (C.plug t) (numeral n) → Eval (C.plug u) (numeral n)
 
 /-- **Denotational approximation implies contextual approximation in PCF.** Let $t$ and $u$ be
 PCF terms of type $A$ in typing context $\Gamma$, and write $[\![s]\!]$ for the denotation of a

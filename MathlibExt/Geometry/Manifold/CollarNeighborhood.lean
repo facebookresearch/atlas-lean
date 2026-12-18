@@ -366,7 +366,7 @@ private theorem collarBoundary_isClosed
 private theorem collarParacompactSpace
     {n : ℕ} [NeZero n]
     {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace n) M]
-    [IsManifold (𝓡∂ n) (⊤ : ℕ∞) M] [T2Space M] [SecondCountableTopology M] :
+    [T2Space M] [SecondCountableTopology M] :
     ParacompactSpace M := by
   let _ : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ n)
   let _ : SigmaCompactSpace M := sigmaCompactSpace_of_locallyCompact_secondCountable
