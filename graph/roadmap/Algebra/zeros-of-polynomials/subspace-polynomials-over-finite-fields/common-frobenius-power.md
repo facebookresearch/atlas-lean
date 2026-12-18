@@ -9,14 +9,14 @@ Here $V$ is an $\mathbb F_q$-vector space, and $q^t$ is the ordinary power of th
 ## Depends on
 
 - [A subspace polynomial relative to a finite field](subspace-polynomial.md), for the $q$-linearized form, not for a monicity assumption on $L$.
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
 - [Submodule](../../modules/submodule.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 
 - [All roots of a nonzero linearized polynomial have the same multiplicity](root-space-and-multiplicity.md)
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
 
 ## Expansion
 
