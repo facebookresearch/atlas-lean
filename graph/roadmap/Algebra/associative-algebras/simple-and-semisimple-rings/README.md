@@ -41,6 +41,7 @@ work over an algebraically closed field.
 - [Maximal subalgebras surjecting onto each simple factor](maximal-subalgebras-surjecting-onto-each-factor/README.md)
 - [Two-sided ideals of full matrix rings](two-sided-ideals-of-full-matrix-rings/README.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
+- [Subring covers of finite matrix rings](subring-covers-of-finite-matrix-rings/README.md)
 - [Square-zero rings from minimal subring covers](square-zero-rings-from-minimal-subring-covers/README.md)
 
 ## Division rings and their centers
