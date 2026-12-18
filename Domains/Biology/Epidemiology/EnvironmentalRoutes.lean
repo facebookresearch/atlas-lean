@@ -18,9 +18,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Direct and environmental transmission routes
 
-The transfer matrix has a triangular system for the residence times of an individual
-starting in the exposed class. The new-infection matrix has only one nonzero row, so
-those residence times suffice to compute the whole spectral radius.
+The transfer matrix has a triangular system for host residence times and integrated
+environmental load after a single exposure. The new-infection matrix has only one
+nonzero row, so this column suffices to compute the whole spectral radius.
+
+## References
+
+* [J. K. K. Asamoah et al., *Global stability and cost-effectiveness analysis of COVID-19
+  considering the impact of the environment: using data from Ghana* (§2, model (1),
+  Eqs. (9)–(11))][asamoah2020environment].
 -/
 
 @[expose] public section
@@ -222,7 +228,11 @@ private theorem routes_pos (hP : Admissible P) : 0 < P.R_A + P.R_I + P.R_Ae + P.
 /-- **Four transmission routes.** In the direct and environmental model with positive rates
 and branching fractions strictly between zero and one, the next-generation spectral radius
 is the sum of direct and surface-mediated contributions from both asymptomatic and symptomatic
-hosts. The formula is derived here from the exposed column of the inverse transfer matrix. -/
+hosts. The formula is derived here from the exposed column of the inverse transfer matrix.
+
+Source: [J. K. K. Asamoah et al., *Global stability and cost-effectiveness analysis of COVID-19
+considering the impact of the environment: using data from Ghana* (§2, model (1),
+Eqs. (9)–(11))][asamoah2020environment]. -/
 theorem R0_eq_routes (hP : Admissible P) :
     R0 P.newInfectionMatrix P.transitionMatrix = P.R_A + P.R_I + P.R_Ae + P.R_Ie := by
   have hz (i : Fin 4) (hi : i ≠ 0) (j : Fin 4) :
@@ -235,7 +245,11 @@ theorem R0_eq_routes (hP : Admissible P) :
 
 /-- **Expanded reproduction number.** For admissible parameters the direct and environmental
 model has the following reproduction number, with progression through both infected host
-stages accounted for by `Q₁`. Derived here by regrouping the four routes. -/
+stages accounted for by `Q₁`. Derived here by regrouping the four routes.
+
+Source: [J. K. K. Asamoah et al., *Global stability and cost-effectiveness analysis of COVID-19
+considering the impact of the environment: using data from Ghana* (§2, model (1),
+Eqs. (9)–(11))][asamoah2020environment]. -/
 theorem R0_expanded (hP : Admissible P) :
     R0 P.newInfectionMatrix P.transitionMatrix =
       P.Λ / (P.ω * P.T₁) *
@@ -248,7 +262,11 @@ theorem R0_expanded (hP : Admissible P) :
 
 /-- **Disease-free equilibrium.** If natural mortality is nonzero, setting the susceptible
 population to recruitment divided by natural mortality, with all other compartments empty,
-makes all six derivatives vanish. Derived here by substitution in the model field. -/
+makes all six derivatives vanish. Derived here by substitution in the model field.
+
+Source: [J. K. K. Asamoah et al., *Global stability and cost-effectiveness analysis of COVID-19
+considering the impact of the environment: using data from Ghana*
+(§2, model (1))][asamoah2020environment]. -/
 theorem field_diseaseFree (hw : P.ω ≠ 0) : P.field P.diseaseFree = 0 := by
   funext i
   fin_cases i <;> simp [Params.field, Params.diseaseFree, mul_div_cancel₀ _ hw]
