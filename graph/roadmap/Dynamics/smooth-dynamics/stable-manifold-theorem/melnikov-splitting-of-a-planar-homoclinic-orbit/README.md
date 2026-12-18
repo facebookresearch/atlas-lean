@@ -8,3 +8,7 @@ These pages concern the displacement of a saddle’s stable and unstable branche
 - [The homoclinic Melnikov integral is the first variation of signed splitting](first-variation-of-the-homoclinic-displacement.md)
 - [Changing the base point translates the forcing phase and rescales the integral](change-of-base-point-along-the-loop.md)
 - [A simple Melnikov zero gives a transverse homoclinic orbit of the return map](transverse-homoclinic-orbit-from-a-simple-zero.md)
+- [Phase-matched exponential fibers of a periodic orbit](phase-matched-exponential-fibers.md)
+- [Continuation of the lifted periodic orbit of a planar saddle](continued-periodic-orbit-at-a-saddle.md)
+- [Local graphs for the stable and unstable fibers of a periodic orbit](local-graphs-for-periodic-fibers.md)
+- [Parameter-dependent charts for the two local fibers of the continued periodic orbit](parameter-dependent-periodic-tail-charts.md)
