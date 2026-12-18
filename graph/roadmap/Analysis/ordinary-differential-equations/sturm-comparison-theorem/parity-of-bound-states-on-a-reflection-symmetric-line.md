@@ -5,6 +5,7 @@ Let $V$ be a bounded continuous real function on $\mathbb R$ with $V(-x)=V(x)$. 
 ## Depends on
 
 - [Even and odd projections in $L^2(\mathbb{R})$](../../hilbert-spaces/hilbert-projection-theorem/even-and-odd-projections-on-the-real-line.md): reflection sends a function to its value at the opposite point. The two parity subspaces are its eigenspaces with signs $+1$ and $-1$.
+- [Sobolev class `W^{k,p}(U)`](../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): with $H^k=W^{k,2}$, it gives the operator domain $H^2(\mathbb R)$ and the form domain $H^1(\mathbb R)$.
 
 ## Proof depends on
 
