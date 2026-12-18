@@ -19,6 +19,7 @@ The factors belong to $A$ itself: this is neither a statement about factorising 
 - The coefficients lie in a [Field](../../../../Algebra/rings-and-fields/field.md); [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) specifies what characteristic zero means.
 - [Ideal of a ring](../../../commutative-rings/ideal.md) describes generation by a subset; the generating set for $J$ uses the negative exponents and excludes the constant monomial.
 - [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factor condition, applied to multiplication in $A$. Two factors are associates when one is a unit times the other.
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $A$, used for "up to a unit" and for associates.
 
 ## Proof depends on
 
