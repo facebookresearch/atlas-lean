@@ -10,8 +10,9 @@ The first bound is on the *Pythagoras number* of $K$: it bounds the length of a 
 ## Depends on
 
 - [Finite sums of squares](sum-of-squares.md) defines the representations counted in both bounds; [When a field admits an order](field-orderability.md) identifies failure of formal reality with representability of $-1$ as a sum of squares.
-- Benoist takes the fraction field of the multivariate formal power series ring itself, not an iterated Laurent series field (v2, p. 2).
-- Finiteness of $F/K$ means finite dimension as a $K$-vector space; the Pythagoras number and the level are defined by Benoist in the introduction (v2, p. 1).
+- [Fraction classes of an integral domain form a field](../integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md): $K$ is the fraction field of the multivariate formal power series ring itself, not an iterated Laurent series field (Benoist, v2, p. 2).
+- [Degree of a field extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md): $F$ is a field extension of $K$, and it is finite when its degree is finite.
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md): finiteness of $F/K$ means finite dimension as a $K$-vector space; the Pythagoras number and the level are defined by Benoist in the introduction (v2, p. 1).
 
 ## Proof depends on
 
