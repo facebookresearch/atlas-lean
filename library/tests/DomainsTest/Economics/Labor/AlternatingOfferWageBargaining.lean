@@ -19,13 +19,14 @@ breakdown gives both `0`. For `δ ∈ [0, 1]` and cutoffs `a ≤ b` in `[0, 1]` 
 `1 - b = (1 - δ) (1 - a)`, the stationary strategies in which the firm offers `a` and accepts
 demands up to `b`, and the worker demands `b` and accepts offers from `a`, form a subgame perfect
 equilibrium that agrees on `a` at once. For `δ ∈ (0, 1)`, the cutoffs `a = (1 - δ) / (2 - δ)` and
-`b = 1 / (2 - δ)` qualify, and `a` tends to `1/2` as `δ` tends to `0`, so every firm paying `1/2`
-meets the market-equilibrium condition.
+`b = 1 / (2 - δ)` qualify. For `δ = 2/3` the cutoff equilibrium agrees on `1/4`, so every firm
+paying `1/4` meets the page's market-equilibrium condition, which asks for one breakdown
+probability. `a` tends to `1/2` as `δ` tends to `0`, so every firm paying `1/2` meets the source's
+stronger condition, which asks for every small enough breakdown probability, and hence the page's.
 
 Conversely, for `δ ∈ (0, 1)` every subgame perfect equilibrium of that game gives the worker at
 least `1 / (2 - δ)` after every history at which she proposes, so every agreed wage is at least
-`(1 - δ) / (2 - δ)`. Hence every firm paying `1/4` does not meet the condition, although the cutoff
-equilibrium for the single breakdown probability `2/3` agrees on `1/4`.
+`(1 - δ) / (2 - δ)`. Hence every firm paying `1/4` does not meet the source's condition.
 
 Inside the page's setting, with `v = r = s = λ = x = 1`, `z = 0` and wages in `[1, 3]`, every firm
 paying `2`, above output, is not a market equilibrium: the firm can secure `0` by offering `1`, so
@@ -313,8 +314,30 @@ theorem cutoffs_of_mem {δ : ℝ} (h0 : 0 < δ) (h1 : δ < 1) :
   rw [div_le_one h2]
   linarith
 
--- Every firm paying `1/2` meets the market-equilibrium condition for the unit surplus.
-example : IsMarketEquilibriumGiven 1 (fun _ => 1 / 2) id 0 surplusJ := by
+-- The source's condition implies the page's.
+theorem isMarketEquilibriumGiven_of_isSmallBreakdown {v : ℝ} {W E : ℝ → ℝ} {U : ℝ} {J : ℝ → ℝ}
+    (h : IsSmallBreakdownMarketEquilibriumGiven v W E U J) :
+    IsMarketEquilibriumGiven v W E U J := by
+  intro ε hε j hj
+  obtain ⟨δ₀, hδ₀, hall⟩ := h ε hε j hj
+  exact ⟨min (δ₀ / 2) (1 / 2), ⟨lt_min (by linarith) (by norm_num),
+    (min_le_right _ _).trans_lt (by norm_num)⟩,
+    hall _ (lt_min (by linarith) (by norm_num)) ((min_le_left _ _).trans_lt (by linarith))⟩
+
+-- Every firm paying `1/4` meets the page's market-equilibrium condition for the unit surplus: the
+-- cutoff equilibrium for the breakdown probability `2/3` agrees on `1/4`.
+example : IsMarketEquilibriumGiven 1 (fun _ => 1 / 4) id 0 surplusJ := by
+  intro ε hε j _
+  have hc := cutoffs_of_mem (δ := 2 / 3) (by norm_num) (by norm_num)
+  have hval : (1 - (2 / 3 : ℝ)) / (2 - 2 / 3) = 1 / 4 := by norm_num
+  refine ⟨2 / 3, ⟨by norm_num, by norm_num⟩, _, _, isSubgamePerfect_cutoff hc, _,
+    agreesOn_cutoff, ?_⟩
+  rw [hval, sub_self, abs_zero]
+  exact hε
+
+-- Every firm paying `1/2` meets the source's condition for the unit surplus.
+theorem isSmallBreakdown_half :
+    IsSmallBreakdownMarketEquilibriumGiven 1 (fun _ => 1 / 2) id 0 surplusJ := by
   intro ε hε j _
   refine ⟨min (1 / 2) ε, lt_min (by norm_num) hε, fun δ h0 hδ => ?_⟩
   have h1 : δ < 1 := hδ.trans_le ((min_le_left _ _).trans (by norm_num))
@@ -329,6 +352,10 @@ example : IsMarketEquilibriumGiven 1 (fun _ => 1 / 2) id 0 surplusJ := by
   rw [hval, abs_neg, abs_of_pos (by positivity)]
   rw [div_lt_iff₀ (by positivity)]
   nlinarith
+
+-- So every firm paying `1/2` meets the page's condition too.
+example : IsMarketEquilibriumGiven 1 (fun _ => 1 / 2) id 0 surplusJ :=
+  isMarketEquilibriumGiven_of_isSmallBreakdown isSmallBreakdown_half
 
 /-! ### Every equilibrium of the unit game agrees on a wage of at least `(1 - δ) / (2 - δ)` -/
 
@@ -630,8 +657,8 @@ theorem div_le_of_agreesOn (hsp : IsSubgamePerfect id 0 surplusJ δ f g) (hδ0 :
 
 end Bounds
 
--- Every firm paying `1/4` does not meet the market-equilibrium condition for the unit surplus.
-example : ¬ IsMarketEquilibriumGiven 1 (fun _ => 1 / 4) id 0 surplusJ := by
+-- Every firm paying `1/4` does not meet the source's condition for the unit surplus.
+example : ¬ IsSmallBreakdownMarketEquilibriumGiven 1 (fun _ => 1 / 4) id 0 surplusJ := by
   intro hEq
   obtain ⟨δ₀, hδ₀, hall⟩ := hEq (1 / 8) (by norm_num) 0 ⟨le_rfl, zero_le_one⟩
   have h0 : 0 < min (δ₀ / 2) (1 / 4) := lt_min (by linarith) (by norm_num)
@@ -643,15 +670,6 @@ example : ¬ IsMarketEquilibriumGiven 1 (fun _ => 1 / 4) id 0 surplusJ := by
     rw [le_div_iff₀ (by linarith)]
     linarith
   linarith [(abs_lt.1 hclose).2]
-
--- The cutoff equilibrium for the single breakdown probability `2/3` agrees on `1/4`.
-example : ∃ (f : FirmStrategy) (g : WorkerStrategy),
-    IsSubgamePerfect id 0 surplusJ (2 / 3) f g ∧ AgreesOn f g (1 / 4) := by
-  have hc := cutoffs_of_mem (δ := 2 / 3) (by norm_num) (by norm_num)
-  refine ⟨_, _, isSubgamePerfect_cutoff hc, ?_⟩
-  have hval : (1 - (2 / 3 : ℝ)) / (2 - 2 / 3) = 1 / 4 := by norm_num
-  rw [← hval]
-  exact agreesOn_cutoff
 
 /-! ### Wages above output inside the page's setting -/
 
@@ -691,11 +709,7 @@ theorem support_two : wageLaw 1 (fun _ => 2) (Icc 1 3)ᶜ = 0 := by
 example : ¬ IsMarketEquilibrium 1 1 1 1 1 0 1 3 one_pos one_pos one_pos one_pos one_pos
     (by norm_num) (fun _ => 2) measurable_const support_two := by
   intro hEq
-  obtain ⟨δ₀, hδ₀, hall⟩ := hEq (1 / 2) (by norm_num) 0 ⟨le_rfl, zero_le_one⟩
-  have h0 : 0 < min (δ₀ / 2) (1 / 2) := lt_min (by linarith) (by norm_num)
-  have hlt : min (δ₀ / 2) (1 / 2) < δ₀ := (min_le_left _ _).trans_lt (by linarith)
-  have hq : min (δ₀ / 2) (1 / 2) < 1 := (min_le_right _ _).trans_lt (by norm_num)
-  obtain ⟨f, g, hsp, w, hw, hclose⟩ := hall _ h0 hlt
+  obtain ⟨δ, ⟨-, hq⟩, f, g, hsp, w, hw, hclose⟩ := hEq (1 / 2) (by norm_num) 0 ⟨le_rfl, zero_le_one⟩
   have := isProbabilityMeasure_wageLaw one_pos (fun _ : ℝ => (2 : ℝ))
   obtain ⟨-, -, -, -, -, hF, -, -, hJ⟩ :=
     (WantedExt.Economics.OnTheJobSearchWanted.onTheJobSearchValues 1 1 1 1 1 0 1 3 one_pos one_pos
@@ -721,8 +735,7 @@ example (v r s lam x z wMin wMax : ℝ) (hv : 0 < v) (hr : 0 < r) (hs : 0 < s) (
     (hSupport : wageLaw v W (Icc wMin wMax)ᶜ = 0) :
     haveI := isProbabilityMeasure_wageLaw hv W
     IsMarketEquilibrium v r s lam x z wMin wMax hv hr hs hlam hz hBounds W hW hSupport ↔
-      ∀ ε > 0, ∀ j ∈ Icc 0 v, ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
-        ∃ (f : FirmStrategy) (g : WorkerStrategy),
+      ∀ ε > 0, ∀ j ∈ Icc 0 v, ∃ δ ∈ Ioo 0 1, ∃ (f : FirmStrategy) (g : WorkerStrategy),
           IsSubgamePerfect
             (WantedExt.Economics.OnTheJobSearchWanted.onTheJobSearchValues v r s lam x z wMin wMax
               hv hr hs hlam hz hBounds W hW (wageLaw v W) rfl hSupport
