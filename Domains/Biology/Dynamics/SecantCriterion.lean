@@ -128,9 +128,7 @@ private theorem sine_path_bound (n : ℕ) (f : ℕ → ℝ) (hf : f (n + 1) = 0)
   let t := Real.pi / (n + 1)
   have hn : (n : ℝ) + 1 ≠ 0 := by positivity
   have ht : 0 < t := div_pos Real.pi_pos (by positivity)
-  have hmul : ((n : ℝ) + 1) * t = Real.pi := by
-    dsimp [t]
-    exact mul_div_cancel₀ _ hn
+  have hmul : ((n : ℝ) + 1) * t = Real.pi := mul_div_cancel₀ Real.pi hn
   apply weighted_path_bound n (Real.cos t) f (fun i => Real.sin (i * t)) hf
   · simp
   · simpa only [Nat.cast_add, Nat.cast_one, hmul] using Real.sin_pi
@@ -216,6 +214,13 @@ private theorem cycle_energy_sub (n : ℕ) (c : ℝ) (f k : ℕ → ℝ)
   rw [hsq, hed, hc, ← hke]
   ring
 
+/-- For `n : ℕ` and `t = π / (n + 1)`, `cos (n * t) = -cos t`, because `n * t = π - t`. -/
+private theorem cos_nat_mul_pi_div_succ (n : ℕ) :
+    Real.cos (n * (Real.pi / (n + 1))) = -Real.cos (Real.pi / (n + 1)) := by
+  have hnt : (n : ℝ) * (Real.pi / (n + 1)) = Real.pi - Real.pi / (n + 1) := by
+    linarith [mul_div_cancel₀ Real.pi (by positivity : (n : ℝ) + 1 ≠ 0)]
+  rw [hnt, Real.cos_pi_sub]
+
 private theorem signed_cycle_bound (n : ℕ) (f : ℕ → ℝ)
     (hf : f (n + 1) = -f 0) :
     ∑ i ∈ Finset.range (n + 1), f i * f (i + 1) ≤
@@ -223,14 +228,10 @@ private theorem signed_cycle_bound (n : ℕ) (f : ℕ → ℝ)
   let t := Real.pi / (n + 1)
   let k : ℕ → ℝ := fun i => Real.cos (i * t)
   have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-  have hmul : ((n : ℝ) + 1) * t = Real.pi := by
-    dsimp [t]
-    exact mul_div_cancel₀ _ hn
+  have hmul : ((n : ℝ) + 1) * t = Real.pi := mul_div_cancel₀ Real.pi hn
   have hk0 : k 0 = 1 := by simp [k]
   have hk1 : k 1 = Real.cos t := by simp [k]
-  have hkn : k n = -Real.cos t := by
-    have hnt : (n : ℝ) * t = Real.pi - t := by linarith [hmul]
-    simp [k, hnt, Real.cos_sub]
+  have hkn : k n = -Real.cos t := cos_nat_mul_pi_div_succ n
   have hke : k (n + 1) = -1 := by
     simp [k, Nat.cast_add, Nat.cast_one, hmul]
   have hrec (i : ℕ) (hi : i < n) : k i + k (i + 2) = 2 * Real.cos t * k (i + 1) := by
@@ -391,12 +392,8 @@ private theorem uniform_cycle_necessary {n : ℕ} (hn : 0 < n) (a b : ℝ)
   let t := Real.pi / (n + 1)
   let v : Fin (n + 1) → ℝ := fun i => Real.cos (i * t)
   let w : Fin (n + 1) → ℝ := fun i => Real.sin (i * t)
-  have hmul : ((n : ℝ) + 1) * t = Real.pi := by
-    dsimp [t]
-    exact mul_div_cancel₀ _ (by positivity)
   have hlast : v (Fin.last n) = -Real.cos t := by
-    have hnt : (n : ℝ) * t = Real.pi - t := by linarith [hmul]
-    simp [v, hnt, Real.cos_sub]
+    simpa [v] using cos_nat_mul_pi_div_succ n
   have hedge (i : Fin n) : v i.succ * v i.castSucc + w i.succ * w i.castSucc =
       Real.cos t := by
     have hi : (((i : ℕ) : ℝ) + 1) * t - (i : ℝ) * t = t := by ring
@@ -472,12 +469,7 @@ private theorem stable_mul_diagonal_iff {m : Type*} [Fintype m] [DecidableEq m]
   constructor
   · intro h
     have hinv : ∀ i, 0 < (r i)⁻¹ := fun i => inv_pos.mpr (hr i)
-    have hp : diagonal r * diagonal (fun i => (r i)⁻¹) = 1 := by
-      rw [diagonal_mul_diagonal, ← diagonal_one]
-      congr 1
-      ext i
-      simp [(hr i).ne']
-    simpa only [mul_assoc, hp, mul_one] using
+    simpa [mul_assoc, fun i => (hr i).ne'] using
       stable_mul_diagonal (A * diagonal r) (fun i => (r i)⁻¹) hinv h
   · exact stable_mul_diagonal A r hr
 
@@ -487,12 +479,7 @@ private theorem stable_diagonal_mul_iff {m : Type*} [Fintype m] [DecidableEq m]
   constructor
   · intro h
     have hinv : ∀ i, 0 < (r i)⁻¹ := fun i => inv_pos.mpr (hr i)
-    have hp : diagonal (fun i => (r i)⁻¹) * diagonal r = 1 := by
-      rw [diagonal_mul_diagonal, ← diagonal_one]
-      congr 1
-      ext i
-      simp [(hr i).ne']
-    simpa only [← mul_assoc, hp, one_mul] using
+    simpa [← mul_assoc, fun i => (hr i).ne'] using
       stable_diagonal_mul (diagonal r * A) (fun i => (r i)⁻¹) hinv h
   · exact stable_diagonal_mul A r hr
 
