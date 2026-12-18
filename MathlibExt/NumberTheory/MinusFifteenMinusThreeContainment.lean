@@ -46,10 +46,11 @@ private lemma distinct (K : Type*) [Field K] [NumberField K] (hK : Module.finran
     (Int.squarefree_natAbs.mp (by decide +kernel)) (by decide)
   norm_num at h1 h2; omega
 
-/-- **Containment of the two radical fields need not come from containment of the orders.**
-With $u^2=-15$ and $v^2=5$ in $\mathbb C$, the ratio $w=u/v$ generates $\mathbb Q(\sqrt{-3})$.
-That field is properly contained in $\mathbb Q(u,v)$, whereas $\mathbb Q(u)$ does not
-contain a primitive cube root of unity and therefore cannot contain the Eisenstein order.
+/-- **$\mathbb Q(\sqrt{-3})$ lies properly inside $\mathbb Q(\sqrt{-15},\sqrt5)$, while
+$\mathbb Q(\sqrt{-15})$ contains no primitive cube root of unity.**
+With $u^2=-15$ and $v^2=5$ in $\mathbb C$, put $w=u/v$. Then $w^2=-3$, $\mathbb Q(w)$ has
+degree $2$ over $\mathbb Q$ and is properly contained in $\mathbb Q(u,v)$, $(-1+w)/2$ is a
+primitive cube root of unity, and $\mathbb Q(u)$ contains no primitive cube root of unity.
 
 Source: Andrew Sutherland, [MIT 18.783, Lecture 21](https://math.mit.edu/classes/18.783/2025/LectureNotes21.pdf), Fall 2025, Remark 21.7, p. 5, gives the ring class fields for discriminants minus three and minus fifteen as a counterexample to the converse order inclusion. The explicit coordinates and degree certificates are derived here; no ring-class-field identification is proved here. -/
 public theorem minus_fifteen_minus_three_ring_class_containment_witness {u v : ℂ}
