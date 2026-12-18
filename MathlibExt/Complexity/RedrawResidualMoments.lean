@@ -17,7 +17,7 @@ namespace MathlibExt.Complexity
 open Real Finset
 open scoped BigOperators
 
-/-- **Influence bounds every finite moment of the coordinate residual of a sign test.**
+/-- **Influence bounds the L^p norms, p ≥ 1, of the coordinate residual of a ±1-valued function.**
 Draw a context and an independent symbol from finite probability laws. A response $f$ takes
 only the values $-1,1$. Subtract its symbol average in each context to form $D$ and write
 $I=\mathbb E D^2$, the influence of this symbol. For real $p\ge1$, the probability norm
