@@ -1,5 +1,3 @@
 # Without supersaturation the radius stays at its initial value
 
-In the diffusion-limited growth model with initial radius `r0 > 0` and growth coefficient
-`K ≥ 0`, take no supersaturation, `S = 0`. Then the radius `r(t) = √(r0² + 2 K S t)` equals
-`r0` at every time `t`.
+For `r0 > 0` and any real `K` and `t`, setting `S = 0` gives `r(t) = √(r0² + 2 K · 0 · t) = r0` (in the physical diffusion-limited growth model, `K ≥ 0` is the growth coefficient).
