@@ -8,3 +8,6 @@ These pages concern the displacement of a saddle’s stable and unstable branche
 - [The homoclinic Melnikov integral is the first variation of signed splitting](first-variation-of-the-homoclinic-displacement.md)
 - [Changing the base point translates the forcing phase and rescales the integral](change-of-base-point-along-the-loop.md)
 - [A simple Melnikov zero gives a transverse homoclinic orbit of the return map](transverse-homoclinic-orbit-from-a-simple-zero.md)
+- [Fixed-phase slices give the stable and unstable sets of the return map](stable-sets-in-a-fixed-phase-section.md)
+- [Smooth section branches are local graphs along the normal lines](normal-graphs-of-the-section-branches.md)
+- [The reduced signed displacement extends differentiably to zero perturbation](reduced-splitting-extension-at-zero.md)
