@@ -21,4 +21,4 @@ Here $K^\times$ denotes the nonzero scalars. The tame group $T=\langle A,B\rangl
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568. In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Definition 1, p. 2, and §§2.1–2.2, pp. 3–4.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Definition 1, p. 2, and §§2.1–2.2, pp. 3–4.

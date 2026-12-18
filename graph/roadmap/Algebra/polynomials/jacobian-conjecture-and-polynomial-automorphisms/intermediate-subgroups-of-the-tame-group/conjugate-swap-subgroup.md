@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568. In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: §3, p. 5, §3.2, p. 7, and the Main Theorem, p. 2.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: §3, p. 5, §3.2, p. 7, and the Main Theorem, p. 2.

@@ -20,4 +20,4 @@ Separate the auxiliary class $\mathcal Q^*$ of §3.1 from the return to $\mathca
 
 ## Sources
 
-- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568. In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Theorem 3 and its proof, pp. 7–8; Propositions 10, 12, 14, 15 and 16, pp. 10, 11, 13 and 15.
+- Eric Edo and Drew Lewis, [*The affine automorphism group of $\mathbb A^3$ is not a maximal subgroup of the tame automorphism group*](https://doi.org/10.1307/mmj/1441116658), *Michigan Math. J.* **64** (2015), no. 3, 555–568 (not read; unverified). In [arXiv:1410.0901v1](https://arxiv.org/pdf/1410.0901v1), the version read: Theorem 3 and its proof, pp. 7–8; Propositions 10, 12, 14, 15 and 16, pp. 10, 11, 13 and 15.
