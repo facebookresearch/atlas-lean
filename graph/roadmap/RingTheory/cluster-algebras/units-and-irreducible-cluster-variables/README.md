@@ -8,6 +8,9 @@ The products use all rows; an empty product is $1$. The other variables stay unc
 
 - [Units of a cluster algebra with partially inverted coefficients](units-from-inverted-coefficients.md)
 - [Irreducibility of mutable cluster variables](irreducibility-of-mutable-variables.md)
+- [The two monomials in a connected exchange relation are distinct](distinct-exchange-monomials.md)
+- [A positive power of an exchange binomial has multiple Laurent terms](exchange-power-laurent-terms.md)
+- [A common unit monomial has zero exponent at the mutated position](unit-monomials-across-mutation.md)
 
 ## Sources
 
