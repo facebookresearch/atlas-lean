@@ -29,15 +29,25 @@ and $\mu^\varepsilon \to \mu^0$ uniformly on $\overline{\Omega} \times [0, T]$ (
 
 ## Proof depends on
 
+
 - [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](allen-cahn-and-cahn-hilliard-energy-dissipation.md)
 - [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
+- [Subsequential compactness of the Cahn–Hilliard phase](cahn-hilliard-phase-compactness.md)
+- [Diffuse stress identity for the Cahn–Hilliard chemical potential](cahn-hilliard-diffuse-stress-identity.md)
+- [Uniform elliptic bound for the Cahn–Hilliard chemical potential](cahn-hilliard-chemical-potential-bound.md)
 
 ## Expansion
 
-Add pages, each with its source (Pego 1989; Chen 1994; Alikakos–Bates–Chen 1994; Chen 1996), for: the matched asymptotic expansion giving the Mullins–Sekerka problem; the spectral lower bound for the linearized Cahn–Hilliard operator; the error estimate for the approximate solution on $[0, T]$; and the global-in-time varifold convergence.
+- Matched asymptotics (Pego 1989): derive the Mullins–Sekerka problem, including the curvature law and the normal-flux jump law.
+- Linearized stability (Chen 1994): state and prove the spectral lower bound for the linearized Cahn–Hilliard operator along a diffuse interface.
+- Smooth-interface approximation (Alikakos–Bates–Chen 1994): specify the approximate solution and well-prepared data and prove the error bound on $[0,T]$.
+- Global varifold convergence (Chen 1996, Theorem 2.1): phase compactness, the diffuse stress identity, and the elliptic chemical-potential bound are linked. The remaining steps are to extract the weak chemical-potential and diffuse measure limits, control the positive part of the discrepancy (gradient energy density minus potential energy density), and define and construct the limiting varifold solution. Verify the weak transport equation, the first-variation identity, and the limiting dissipation inequality without imposing multiplicity one.
 
 ## Sources
+
 
 - [N. D. Alikakos, P. W. Bates and X. Chen, *Convergence of the Cahn–Hilliard equation to the Hele–Shaw model*, Arch. Ration. Mech. Anal. 128(2) (1994), 165–205](https://doi.org/10.1007/bf00375025), Theorem 2.1.
 - [X. Chen, *Global asymptotic limit of solutions of the Cahn–Hilliard equation*, J. Differential Geom. 44(2) (1996), 262–311](https://doi.org/10.4310/jdg/1214458973), Theorem 1.1.
 - [R. L. Pego, *Front migration in the nonlinear Cahn–Hilliard equation*, Proc. R. Soc. Lond. A 422(1863) (1989), 261–278](https://doi.org/10.1098/rspa.1989.0027), Section 3.
+- X. Chen, "Global asymptotic limit of solutions of the Cahn–Hilliard equation", Journal of Differential Geometry 44(2) (1996), 262–311, doi:10.4310/jdg/1214458973, Section 2.3, Theorem 2.1, p. 271, with proof in Section 3.5, pp. 282–284.
+
