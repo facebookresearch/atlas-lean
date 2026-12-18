@@ -13,6 +13,7 @@ public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
 public import CSLibExt.Complexity.Algebraic.StrassenCircuit
 public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsPan1980Upper
 
 /-!
 # Square matrix-multiplication exponent: source-bound requests
@@ -89,16 +90,6 @@ theorem_wanted pan1979Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal (3 * (Real.log 196 / Real.log 436))
-
-/-- **Pan's 1980 bound on the matrix multiplication exponent.** For every field $F$, the square
-matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le \log_{48} 47216$.
-
-Source: C15a [P1980], Pan's `log₄₈ 47216` bound. -/
-theorem_wanted pan1980Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal (Real.log 47216 / Real.log 48)
 
 /-- **Schönhage's 1981 bound on the matrix multiplication exponent.** For every field $F$, the
 square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
