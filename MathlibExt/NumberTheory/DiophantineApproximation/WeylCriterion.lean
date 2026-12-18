@@ -266,9 +266,6 @@ private lemma wc_cells_approx (x : ℕ → ℝ) (h : ℤ) (M N : ℕ) (hM : 1 �
   have hmaps : ∀ n ∈ Finset.range N,
       ⌊(M : ℝ) * Int.fract (x n)⌋₊ ∈ Finset.range M :=
     wc_maps x M N hM
-  have hmapsSet : ((Finset.range N : Set ℕ)).MapsTo
-      (fun n => ⌊(M : ℝ) * Int.fract (x n)⌋₊) (Finset.range M) :=
-    fun n hn => Finset.mem_coe.mpr (hmaps n (Finset.mem_coe.mp hn))
   have hfib_sum : ∑ n ∈ Finset.range N, wcE h (x n) =
       ∑ k ∈ Finset.range M, ∑ n ∈ Finset.range N with
         ⌊(M : ℝ) * Int.fract (x n)⌋₊ = k, wcE h (x n) :=
@@ -320,10 +317,9 @@ private lemma wc_cells_approx (x : ℕ → ℝ) (h : ℤ) (M N : ℕ) (hM : 1 �
       _ = 2 * Real.pi * |(h : ℝ)| / (M : ℝ) := by ring
   have hcount : ∑ k ∈ Finset.range M, (Finset.filter
       (fun n => ⌊(M : ℝ) * Int.fract (x n)⌋₊ = k)
-      (Finset.range N)).card = N := by
-    have hkey := Finset.card_eq_sum_card_fiberwise hmapsSet
-    rw [Finset.card_range] at hkey
-    exact hkey.symm
+      (Finset.range N)).card = N :=
+    (Finset.sum_congr rfl fun k _ => wc_fibre_eq x M N k hM).trans
+      (wc_cells_sum x M N hM)
   calc ‖∑ n ∈ Finset.range N, wcE h (x n) -
         ∑ k ∈ Finset.range M, wcE h ((k : ℝ) / (M : ℝ)) *
           (wcCnt x ((k : ℝ) / (M : ℝ)) (((k : ℝ) + 1) / (M : ℝ)) N : ℂ)‖
@@ -845,24 +841,12 @@ private lemma wcPhi_integral_ge (a b δ : ℝ) (ha0 : 0 ≤ a) (_hab : a < b)
   have e2 := intervalIntegral.integral_add_adjacent_intervals
     ((hcont.intervalIntegrable (μ := MeasureTheory.volume)) 0 (b - δ))
     ((hcont.intervalIntegrable (μ := MeasureTheory.volume)) (b - δ) 1)
-  have houter1 : (0 : ℝ) ≤ ∫ t in (0 : ℝ)..(a + δ), wcPhi a b δ t := by
-    have h := intervalIntegral.integral_mono_on h0u
-      ((continuous_const.intervalIntegrable (μ := MeasureTheory.volume) 0 (a + δ)) :
-        IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) MeasureTheory.volume 0 (a + δ))
-      (hcont.intervalIntegrable (μ := MeasureTheory.volume) 0 (a + δ))
+  have houter1 : (0 : ℝ) ≤ ∫ t in (0 : ℝ)..(a + δ), wcPhi a b δ t :=
+    intervalIntegral.integral_nonneg h0u
       (fun t _ => Real.intervalCutoff_nonneg a b δ t)
-    have h0 : (∫ t in (0 : ℝ)..(a + δ), (fun _ : ℝ => (0 : ℝ)) t) = 0 := by
-      simp only [intervalIntegral.integral_zero]
-    rwa [h0] at h
-  have houter2 : (0 : ℝ) ≤ ∫ t in (b - δ)..(1 : ℝ), wcPhi a b δ t := by
-    have h := intervalIntegral.integral_mono_on hv1
-      ((continuous_const.intervalIntegrable (μ := MeasureTheory.volume) (b - δ) 1) :
-        IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) MeasureTheory.volume (b - δ) 1)
-      (hcont.intervalIntegrable (μ := MeasureTheory.volume) (b - δ) 1)
+  have houter2 : (0 : ℝ) ≤ ∫ t in (b - δ)..(1 : ℝ), wcPhi a b δ t :=
+    intervalIntegral.integral_nonneg hv1
       (fun t _ => Real.intervalCutoff_nonneg a b δ t)
-    have h0 : (∫ t in (b - δ)..(1 : ℝ), (fun _ : ℝ => (0 : ℝ)) t) = 0 := by
-      simp only [intervalIntegral.integral_zero]
-    rwa [h0] at h
   have hmid : (b - δ) - (a + δ) ≤
       ∫ t in (a + δ)..(b - δ), wcPhi a b δ t := by
     have h := intervalIntegral.integral_mono_on huv
@@ -1036,6 +1020,13 @@ private lemma wc_lower (x : ℕ → ℝ)
     linarith [havg_gt, hL, hle, h2δε]
   exact main
 
+/-- The count over the empty interval `[c, c)` is zero. -/
+private lemma wcCnt_self (x : ℕ → ℝ) (c : ℝ) (N : ℕ) : wcCnt x c c N = 0 := by
+  unfold wcCnt
+  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro n _ hn
+  exact (not_lt.mpr hn.1) hn.2
+
 /-- Backward direction (Fourier means vanish implies equidistribution). -/
 private lemma wc_backward (x : ℕ → ℝ)
     (hfour : ∀ h : ℤ, h ≠ 0 →
@@ -1127,18 +1118,7 @@ private lemma wc_backward (x : ℕ → ℝ)
       exact wc_lower x hfour 0 a le_rfl ha ha1 ε hε
     · have ha0' : a = 0 := le_antisymm (not_lt.mp ha) ha0
       filter_upwards with N
-      have hzero : wcCnt x 0 0 N = 0 := by
-        have hemp : Finset.filter
-            (fun n => (0 : ℝ) ≤ Int.fract (x n) ∧ Int.fract (x n) < 0)
-            (Finset.range N) = ∅ := by
-          apply Finset.filter_false_of_mem
-          intro n _ hn
-          linarith [hn.1, hn.2]
-        have e : wcCnt x 0 0 N = (Finset.filter
-            (fun n => (0 : ℝ) ≤ Int.fract (x n) ∧ Int.fract (x n) < 0)
-            (Finset.range N)).card := by rfl
-        rw [e, hemp, Finset.card_empty]
-      rw [ha0', hzero]
+      rw [ha0', wcCnt_self]
       simp only [Nat.cast_zero, zero_div, sub_zero, zero_sub]
       exact neg_nonpos.mpr (le_of_lt hε)
   have hlow_right : ∀ ε : ℝ, 0 < ε → ∀ᶠ N in atTop,
@@ -1149,18 +1129,7 @@ private lemma wc_backward (x : ℕ → ℝ)
       exact wc_lower x hfour b 1 hb0 hb le_rfl ε hε
     · have hb1' : b = 1 := le_antisymm hb1 (not_lt.mp hb)
       filter_upwards with N
-      have hzero : wcCnt x 1 1 N = 0 := by
-        have hemp : Finset.filter
-            (fun n => (1 : ℝ) ≤ Int.fract (x n) ∧ Int.fract (x n) < 1)
-            (Finset.range N) = ∅ := by
-          apply Finset.filter_false_of_mem
-          intro n _ hn
-          linarith [hn.1, hn.2]
-        have e : wcCnt x 1 1 N = (Finset.filter
-            (fun n => (1 : ℝ) ≤ Int.fract (x n) ∧ Int.fract (x n) < 1)
-            (Finset.range N)).card := by rfl
-        rw [e, hemp, Finset.card_empty]
-      rw [hb1', hzero]
+      rw [hb1', wcCnt_self]
       simp only [Nat.cast_zero, zero_div, sub_self, zero_sub]
       exact neg_nonpos.mpr (le_of_lt hε)
   have hdiv : ∀ N : ℕ, 1 ≤ N →

@@ -49,6 +49,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.Positivity.Core
 public import Mathlib.Tactic.Ring.RingNF
 public import Mathlib.Topology.GDelta.Basic
+import Mathlib.Data.Nat.Choose.Cast
 
 @[expose] public section
 
@@ -195,26 +196,12 @@ private lemma a_mul_choose (n : ℕ) :
     apply (eq_div_iff (by positivity)).2
     norm_cast
     nlinarith [factorial_ratio_mul_a n]
-  have e6 : (Nat.choose (6 * n) n : ℚ) = (Nat.factorial (6 * n) : ℚ) /
-      ((Nat.factorial n : ℚ) * (Nat.factorial (5 * n) : ℚ)) := by
-    apply (eq_div_iff (by positivity)).2
-    norm_cast
-    simpa [show 6 * n - n = 5 * n by omega, mul_assoc] using
-      Nat.choose_mul_factorial_mul_factorial (show n ≤ 6 * n by omega)
-  have e30 : (Nat.choose (30 * n) (15 * n) : ℚ) =
-      (Nat.factorial (30 * n) : ℚ) /
-        ((Nat.factorial (15 * n) : ℚ) * (Nat.factorial (15 * n) : ℚ)) := by
-    apply (eq_div_iff (by positivity)).2
-    norm_cast
-    simpa [show 30 * n - 15 * n = 15 * n by omega, mul_assoc] using
-      Nat.choose_mul_factorial_mul_factorial (show 15 * n ≤ 30 * n by omega)
-  have e15 : (Nat.choose (15 * n) (10 * n) : ℚ) =
-      (Nat.factorial (15 * n) : ℚ) /
-        ((Nat.factorial (10 * n) : ℚ) * (Nat.factorial (5 * n) : ℚ)) := by
-    apply (eq_div_iff (by positivity)).2
-    norm_cast
-    simpa [show 15 * n - 10 * n = 5 * n by omega, mul_assoc] using
-      Nat.choose_mul_factorial_mul_factorial (show 10 * n ≤ 15 * n by omega)
+  have e6 := Nat.cast_add_choose ℚ (a := n) (b := 5 * n)
+  have e30 := Nat.cast_add_choose ℚ (a := 15 * n) (b := 15 * n)
+  have e15 := Nat.cast_add_choose ℚ (a := 10 * n) (b := 5 * n)
+  rw [show n + 5 * n = 6 * n by omega] at e6
+  rw [show 15 * n + 15 * n = 30 * n by omega] at e30
+  rw [show 10 * n + 5 * n = 15 * n by omega] at e15
   push_cast
   rw [eA, e6, e30, e15]
   field_simp
@@ -838,6 +825,14 @@ private lemma six_mul_sum_range_sq (n : ℕ) :
       push_cast
       ring
 
+/-- For a prime `p` not dividing `X`, the congruence `x * X ≡ y * X [ZMOD p ^ m]` gives
+`p ^ m ∣ x - y`. -/
+private lemma prime_pow_dvd_sub_of_mul_modEq (p m X : ℕ) (hp : p.Prime) (hX : ¬p ∣ X)
+    {x y : ℤ} (h : x * X ≡ y * X [ZMOD (p : ℤ) ^ m]) : (p : ℤ) ^ m ∣ x - y := by
+  have hcop : IsCoprime ((p : ℤ) ^ m) (X : ℤ) := by
+    simpa using (((hp.coprime_iff_not_dvd).2 hX).pow_left m).isCoprime
+  exact hcop.dvd_of_dvd_mul_right (by simpa only [sub_mul] using h.symm.dvd)
+
 private lemma choose_prime_power_supercongruence
     (p k c d : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hk : 0 < k)
     (hd : 0 < d) (hdc : d < c) :
@@ -877,26 +872,12 @@ private lemma choose_prime_power_supercongruence
       _ = (Nat.choose (c * r) (d * r) : ℤ) * (Y : ℤ) := hrelZ
       _ ≡ (Nat.choose (c * r) (d * r) : ℤ) * (X : ℤ) [ZMOD M] :=
         hXY.symm.mul_left _
-  have hmul : M ∣ (X : ℤ) *
-      ((Nat.choose (c * p ^ k) (d * p ^ k) : ℤ) -
-        (Nat.choose (c * r) (d * r) : ℤ)) := by
-    rw [show (X : ℤ) *
-        ((Nat.choose (c * p ^ k) (d * p ^ k) : ℤ) -
-          (Nat.choose (c * r) (d * r) : ℤ)) =
-        -((Nat.choose (c * r) (d * r) : ℤ) * (X : ℤ) -
-          (Nat.choose (c * p ^ k) (d * p ^ k) : ℤ) * (X : ℤ)) by ring]
-    exact dvd_neg.mpr hprod.dvd
   have hpX : ¬p ∣ X := by
     dsimp [X]
     exact hp.not_dvd_mul (prime_not_dvd_unitProd p _ hp)
       (prime_not_dvd_unitProd p _ hp)
-  have hcop : (p ^ (3 * k)).Coprime X :=
-    ((hp.coprime_iff_not_dvd).2 hpX).pow_left _
-  have hcopZ : IsCoprime M (X : ℤ) := by
-    simpa [M] using (hcop.isCoprime :
-      IsCoprime ((p ^ (3 * k) : ℕ) : ℤ) (X : ℤ))
-  have hout := hcopZ.dvd_of_dvd_mul_left hmul
-  simpa [r, M] using hout
+  have hout := prime_pow_dvd_sub_of_mul_modEq p (3 * k) X hp hpX hprod
+  simpa [r] using hout
 
 
 private lemma prime_not_dvd_choose_six (p k : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) :
@@ -941,19 +922,16 @@ theorem supercongruence (p k : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hk : 0 < k) 
   have h6 := choose_prime_power_supercongruence p k 6 1 hp hp5 hk (by omega) (by omega)
   have h30m :
       (Nat.choose (30 * p ^ k) (15 * p ^ k) : ℤ) ≡
-        (Nat.choose (30 * p ^ (k - 1)) (15 * p ^ (k - 1)) : ℤ) [ZMOD M] := by
-    rw [Int.modEq_iff_dvd]
-    simpa [M] using dvd_neg.mpr h30
+        (Nat.choose (30 * p ^ (k - 1)) (15 * p ^ (k - 1)) : ℤ) [ZMOD M] :=
+    (Int.modEq_of_dvd h30).symm
   have h15m :
       (Nat.choose (15 * p ^ k) (10 * p ^ k) : ℤ) ≡
-        (Nat.choose (15 * p ^ (k - 1)) (10 * p ^ (k - 1)) : ℤ) [ZMOD M] := by
-    rw [Int.modEq_iff_dvd]
-    simpa [M] using dvd_neg.mpr h15
+        (Nat.choose (15 * p ^ (k - 1)) (10 * p ^ (k - 1)) : ℤ) [ZMOD M] :=
+    (Int.modEq_of_dvd h15).symm
   have h6m :
       (Nat.choose (6 * p ^ k) (p ^ k) : ℤ) ≡
         (Nat.choose (6 * p ^ (k - 1)) (p ^ (k - 1)) : ℤ) [ZMOD M] := by
-    rw [Int.modEq_iff_dvd]
-    simpa using dvd_neg.mpr h6
+    simpa using (Int.modEq_of_dvd h6).symm
   have hrel (n : ℕ) :
       (a n : ℤ) * (Nat.choose (6 * n) n : ℤ) =
         (Nat.choose (30 * n) (15 * n) : ℤ) *
@@ -974,21 +952,6 @@ theorem supercongruence (p k : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hk : 0 < k) 
       _ ≡ (a (p ^ (k - 1)) : ℤ) *
             (Nat.choose (6 * p ^ k) (p ^ k) : ℤ) [ZMOD M] :=
           h6m.symm.mul_left _
-  have hmul : M ∣
-      (Nat.choose (6 * p ^ k) (p ^ k) : ℤ) *
-        ((a (p ^ k) : ℤ) - (a (p ^ (k - 1)) : ℤ)) := by
-    rw [show
-      (Nat.choose (6 * p ^ k) (p ^ k) : ℤ) *
-          ((a (p ^ k) : ℤ) - (a (p ^ (k - 1)) : ℤ)) =
-        -((a (p ^ (k - 1)) : ℤ) * (Nat.choose (6 * p ^ k) (p ^ k) : ℤ) -
-          (a (p ^ k) : ℤ) * (Nat.choose (6 * p ^ k) (p ^ k) : ℤ)) by ring]
-    exact dvd_neg.mpr hprod.dvd
-  have hpc : p.Coprime (Nat.choose (6 * p ^ k) (p ^ k)) :=
-    (hp.coprime_iff_not_dvd).2 (prime_not_dvd_choose_six p k hp hp5)
-  have hpcpow : (p ^ (3 * k)).Coprime (Nat.choose (6 * p ^ k) (p ^ k)) :=
-    hpc.pow_left _
-  have hpcZ : IsCoprime M (Nat.choose (6 * p ^ k) (p ^ k) : ℤ) := by
-    simpa [M] using (hpcpow.isCoprime :
-      IsCoprime ((p ^ (3 * k) : ℕ) : ℤ) (Nat.choose (6 * p ^ k) (p ^ k) : ℤ))
-  exact hpcZ.dvd_of_dvd_mul_left hmul
+  exact prime_pow_dvd_sub_of_mul_modEq p (3 * k) (Nat.choose (6 * p ^ k) (p ^ k)) hp
+    (prime_not_dvd_choose_six p k hp hp5) hprod
 end OeisA211417

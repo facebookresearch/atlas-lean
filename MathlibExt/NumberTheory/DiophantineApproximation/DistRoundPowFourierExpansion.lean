@@ -264,6 +264,27 @@ private lemma cFun_zero (k : ℕ) (hk : 1 ≤ k) :
   field_simp
   ring
 
+/-- For `0 ≤ y ≤ 1`, the first and second derivatives of `y ↦ y ^ k` are bounded:
+`|k * y ^ (k - 1)| ≤ k` and `|k * ((k - 1) * y ^ (k - 2))| ≤ k ^ 2`. -/
+private lemma abs_pow_derivs_le (k : ℕ) {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
+    |(k : ℝ) * y ^ (k - 1)| ≤ (k : ℝ) ∧
+      |(k : ℝ) * (((k - 1 : ℕ) : ℝ) * y ^ (k - 1 - 1))| ≤ (k : ℝ) ^ 2 := by
+  constructor
+  · rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (pow_nonneg hy0 _)]
+    calc (k : ℝ) * y ^ (k - 1) ≤ (k : ℝ) * 1 := by
+          gcongr
+          exact pow_le_one₀ hy0 hy1
+      _ = (k : ℝ) := mul_one _
+  · have hp : y ^ (k - 1 - 1) ≤ 1 := pow_le_one₀ hy0 hy1
+    have hcast : ((k - 1 : ℕ) : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.sub_le k 1
+    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
+    calc (k : ℝ) * |((k - 1 : ℕ) : ℝ) * y ^ (k - 1 - 1)|
+        ≤ (k : ℝ) * ((k : ℝ) * 1) := by
+          apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+          rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (pow_nonneg hy0 _)]
+          exact mul_le_mul hcast hp (pow_nonneg hy0 _) (Nat.cast_nonneg _)
+      _ = (k : ℝ) ^ 2 := by ring
+
 private lemma coeff_bound {k : ℕ} (hk : 1 ≤ k) {m : ℤ} (hm : m ≠ 0) :
     ‖cFun k m‖ ≤ (k : ℝ) * ((k : ℝ) + 4) / (m : ℝ) ^ 2 := by
   set c : ℂ := -(2 * Real.pi * Complex.I * (m : ℂ)) with hcdef
@@ -308,58 +329,16 @@ private lemma coeff_bound {k : ℕ} (hk : 1 ≤ k) {m : ℤ} (hm : m ≠ 0) :
   have hcont2'' : Continuous fun x : ℝ =>
       (k : ℝ) * (((k - 1 : ℕ) : ℝ) * (1 - x) ^ (k - 1 - 1)) := by
     fun_prop
-  have hbound1' : ∀ x ∈ Set.Icc (0 : ℝ) (1 / 2), |(k : ℝ) * x ^ (k - 1)| ≤ (k : ℝ) := by
-    intro x hx
-    have hx0 : 0 ≤ x := hx.1
-    have hx1 : x ≤ 1 := hx.2.trans (by norm_num)
-    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (pow_nonneg hx0 _)]
-    calc (k : ℝ) * x ^ (k - 1) ≤ (k : ℝ) * 1 := by
-          gcongr
-          exact pow_le_one₀ hx0 hx1
-      _ = (k : ℝ) := mul_one _
-  have hbound1'' : ∀ x ∈ Set.Icc (0 : ℝ) (1 / 2),
-      |(k : ℝ) * (((k - 1 : ℕ) : ℝ) * x ^ (k - 1 - 1))| ≤ (k : ℝ) ^ 2 := by
-    intro x hx
-    have hx0 : 0 ≤ x := hx.1
-    have hx1 : x ≤ 1 := hx.2.trans (by norm_num)
-    have hp : x ^ (k - 1 - 1) ≤ 1 := pow_le_one₀ hx0 hx1
-    have hcast : ((k - 1 : ℕ) : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.sub_le k 1
-    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-    calc (k : ℝ) * |((k - 1 : ℕ) : ℝ) * x ^ (k - 1 - 1)|
-        ≤ (k : ℝ) * ((k : ℝ) * 1) := by
-          apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-          rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (pow_nonneg hx0 _)]
-          exact mul_le_mul hcast hp (pow_nonneg hx0 _) (Nat.cast_nonneg _)
-      _ = (k : ℝ) ^ 2 := by ring
-  have hbound2' : ∀ x ∈ Set.Icc (1 / 2 : ℝ) 1, |-((k : ℝ) * (1 - x) ^ (k - 1))| ≤ (k : ℝ) := by
-    intro x hx
-    have hx0 : 0 ≤ 1 - x := by linarith [hx.2]
-    have hx1 : 1 - x ≤ 1 := by linarith [hx.1]
-    rw [abs_neg, abs_mul, abs_of_nonneg (Nat.cast_nonneg _),
-      abs_of_nonneg (pow_nonneg hx0 _)]
-    calc (k : ℝ) * (1 - x) ^ (k - 1) ≤ (k : ℝ) * 1 := by
-          gcongr
-          exact pow_le_one₀ hx0 hx1
-      _ = (k : ℝ) := mul_one _
-  have hbound2'' : ∀ x ∈ Set.Icc (1 / 2 : ℝ) 1,
-      |(k : ℝ) * (((k - 1 : ℕ) : ℝ) * (1 - x) ^ (k - 1 - 1))| ≤ (k : ℝ) ^ 2 := by
-    intro x hx
-    have hx0 : 0 ≤ 1 - x := by linarith [hx.2]
-    have hx1 : 1 - x ≤ 1 := by linarith [hx.1]
-    have hp : (1 - x) ^ (k - 1 - 1) ≤ 1 := pow_le_one₀ hx0 hx1
-    have hcast : ((k - 1 : ℕ) : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.sub_le k 1
-    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-    calc (k : ℝ) * |((k - 1 : ℕ) : ℝ) * (1 - x) ^ (k - 1 - 1)|
-        ≤ (k : ℝ) * ((k : ℝ) * 1) := by
-          apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-          rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (pow_nonneg hx0 _)]
-          exact mul_le_mul hcast hp (pow_nonneg hx0 _) (Nat.cast_nonneg _)
-      _ = (k : ℝ) ^ 2 := by ring
+  have hbound1 (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) (1 / 2)) :=
+    abs_pow_derivs_le k hx.1 (hx.2.trans (by norm_num))
+  have hbound2 (x : ℝ) (hx : x ∈ Set.Icc (1 / 2 : ℝ) 1) :=
+    abs_pow_derivs_le k (y := 1 - x) (by linarith [hx.2]) (by linarith [hx.1])
   have hb1 := norm_sub_boundary_le (a := (0 : ℝ)) (b := 1 / 2) (by norm_num) hc hexp
     (hasDerivAt_pow k) (fun x => (hasDerivAt_pow (k - 1) x).const_mul (k : ℝ)) hcont1' hcont1''
-    hbound1' hbound1''
+    (fun x hx => (hbound1 x hx).1) (fun x hx => (hbound1 x hx).2)
   have hb2 := norm_sub_boundary_le (a := (1 / 2 : ℝ)) (b := 1) (by norm_num) hc hexp
-    (hasDerivAt_u2 k) (hasDerivAt_u2' k) hcont2' hcont2'' hbound2' hbound2''
+    (hasDerivAt_u2 k) (hasDerivAt_u2' k) hcont2' hcont2''
+    (fun x hx => by rw [abs_neg]; exact (hbound2 x hx).1) (fun x hx => (hbound2 x hx).2)
   have hB : (↑((1 / 2 : ℝ) ^ k) * (Complex.exp (c * ((1 / 2 : ℝ) : ℂ)) / c)
       - ↑((0 : ℝ) ^ k) * (Complex.exp (c * ((0 : ℝ) : ℂ)) / c))
       + (↑((1 - 1 : ℝ) ^ k) * (Complex.exp (c * ((1 : ℝ) : ℂ)) / c)

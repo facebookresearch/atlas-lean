@@ -53,6 +53,17 @@ private theorem odd_sq_mod_four (p : ℕ) (hpo : Odd p) : p ^ 2 % 4 = 1 := by
   have h4 : p % 4 = 1 ∨ p % 4 = 3 := by omega
   rcases h4 with h | h <;> rw [pow_two, Nat.mul_mod, h]
 
+/-- The deficient-perfect equation `σ₂(n) + d ^ 2 = n ^ 2 + 3 * n` has no solution when
+`4 ∣ n` and `σ₂(n)` is congruent to `1` or `2` modulo `4`. -/
+private theorem false_of_four_dvd_of_sigma_mod {n d : ℕ} (h4 : 4 ∣ n)
+    (hS : (∑ e ∈ n.divisors, e ^ 2) % 4 = 1 ∨ (∑ e ∈ n.divisors, e ^ 2) % 4 = 2)
+    (hsum : ∑ e ∈ n.divisors, e ^ 2 + d ^ 2 = n ^ 2 + 3 * n) : False := by
+  have h4sq : 4 ∣ n ^ 2 := by
+    rw [pow_two]
+    exact dvd_mul_of_dvd_left h4 n
+  have hd01 := sq_mod_four d
+  omega
+
 private theorem not_isDeficientFPerfect_two_pow (b : ℕ) :
     ¬ IsDeficientFPerfect (2 ^ b) := by
   intro h
@@ -65,9 +76,7 @@ private theorem not_isDeficientFPerfect_two_pow (b : ℕ) :
       omega
     · simp only [pow_one] at hd hlt hsum
       have hσ : (∑ e ∈ (2 : ℕ).divisors, e ^ 2) = 5 := by
-        have h1 : (1 : ℕ) ∉ ({2} : Finset ℕ) := by decide
-        rw [Nat.prime_two.divisors, Finset.sum_insert h1, Finset.sum_singleton]
-        decide
+        norm_num [Nat.prime_two.sum_divisors]
       rw [hσ] at hsum
       have hd1 : d = 1 :=
         (Nat.dvd_prime Nat.prime_two).mp hd |>.resolve_right (ne_of_lt hlt)
@@ -80,16 +89,8 @@ private theorem not_isDeficientFPerfect_two_pow (b : ℕ) :
     have hS : (∑ e ∈ (2 ^ b).divisors, e ^ 2) % 4 = 1 := by
       rw [hσ]
       exact geom_sum_four b
-    have h2b : (2 : ℕ) ^ 2 ∣ 2 ^ b := Nat.pow_dvd_pow 2 hb
-    have h4dvd : 4 ∣ 2 ^ b := h2b
-    have hn0 : (2 ^ b) % 4 = 0 := by omega
-    have hN : ((2 ^ b) ^ 2) % 4 = 0 := by
-      have h4dvd2 : 4 ∣ (2 ^ b) ^ 2 := by
-        rw [pow_two]
-        exact dvd_mul_of_dvd_left h4dvd _
-      omega
-    have hd01 := sq_mod_four d
-    omega
+    have h4dvd : 4 ∣ 2 ^ b := Nat.pow_dvd_pow 2 hb
+    exact false_of_four_dvd_of_sigma_mod h4dvd (Or.inl hS) hsum
 
 /-- **Deficient $F$-perfect numbers of the form $2^a p$.** Let $p$ be a prime and $a$ a natural
 number. If $2^a p$ is deficient $F$-perfect, then $p = 3$ and $a = 1$, so the number is $6$.
@@ -117,20 +118,11 @@ theorem isDeficientFPerfect_two_pow_mul_prime_imp
       · rw [pow_one] at h
         obtain ⟨d, hd, hlt, hsum⟩ := h
         have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hpo
-        have htwo : ArithmeticFunction.sigma 2 2 = 5 := by
-          have h1 : (1 : ℕ) ∉ ({2} : Finset ℕ) := by decide
-          rw [ArithmeticFunction.sigma_apply, Nat.prime_two.divisors,
-            Finset.sum_insert h1, Finset.sum_singleton]
-          decide
-        have hps : ArithmeticFunction.sigma 2 p = 1 + p ^ 2 := by
-          have h1 : (1 : ℕ) ∉ ({p} : Finset ℕ) := by
-            simpa only [Finset.mem_singleton] using hp.ne_one.symm
-          rw [ArithmeticFunction.sigma_apply, hp.divisors, Finset.sum_insert h1,
-            Finset.sum_singleton, one_pow]
         have hσ : (∑ e ∈ (2 * p).divisors, e ^ 2) = 5 * (1 + p ^ 2) := by
           rw [← ArithmeticFunction.sigma_apply,
-            ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
-            htwo, hps]
+            ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop]
+          norm_num [ArithmeticFunction.sigma_apply, Nat.prime_two.sum_divisors, hp.sum_divisors,
+            add_comm]
         rw [hσ] at hsum
         have hsq : (2 * p) ^ 2 = 4 * p ^ 2 := by
           rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from rfl]
@@ -155,16 +147,12 @@ theorem isDeficientFPerfect_two_pow_mul_prime_imp
     · obtain ⟨d, hd, hlt, hsum⟩ := h
       have hcop : Nat.Coprime (2 ^ a) p :=
         (Nat.coprime_two_left.mpr hpo).pow_left a
-      have hps : ArithmeticFunction.sigma 2 p = 1 + p ^ 2 := by
-        have h1 : (1 : ℕ) ∉ ({p} : Finset ℕ) := by
-          simpa only [Finset.mem_singleton] using hp.ne_one.symm
-        rw [ArithmeticFunction.sigma_apply, hp.divisors, Finset.sum_insert h1,
-          Finset.sum_singleton, one_pow]
       have hσ : (∑ e ∈ (2 ^ a * p).divisors, e ^ 2) =
           (∑ i ∈ Finset.range (a + 1), 2 ^ (i * 2)) * (1 + p ^ 2) := by
         rw [← ArithmeticFunction.sigma_apply,
           ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
-          ArithmeticFunction.sigma_apply_prime_pow Nat.prime_two, hps]
+          ArithmeticFunction.sigma_apply_prime_pow Nat.prime_two,
+          ArithmeticFunction.sigma_apply (n := p), hp.sum_divisors, one_pow, add_comm (p ^ 2) 1]
       have hS : (∑ e ∈ (2 ^ a * p).divisors, e ^ 2) % 4 = 2 := by
         have hT : (1 + p ^ 2) % 4 = 2 := by
           have hp2 := odd_sq_mod_four p hpo
@@ -172,13 +160,6 @@ theorem isDeficientFPerfect_two_pow_mul_prime_imp
         rw [hσ, Nat.mul_mod, geom_sum_four a, hT]
       have h2a : (2 : ℕ) ^ 2 ∣ 2 ^ a := Nat.pow_dvd_pow 2 ha2
       have h4dvd : 4 ∣ 2 ^ a * p := dvd_mul_of_dvd_left h2a p
-      have hn0 : (2 ^ a * p) % 4 = 0 := by omega
-      have hN : ((2 ^ a * p) ^ 2) % 4 = 0 := by
-        have h4dvd2 : 4 ∣ (2 ^ a * p) ^ 2 := by
-          rw [pow_two]
-          exact dvd_mul_of_dvd_left h4dvd _
-        omega
-      have hd01 := sq_mod_four d
-      omega
+      exact (false_of_four_dvd_of_sigma_mod h4dvd (Or.inr hS) hsum).elim
 
 end MathlibExt.NumberTheory.FkPerfectWanted
