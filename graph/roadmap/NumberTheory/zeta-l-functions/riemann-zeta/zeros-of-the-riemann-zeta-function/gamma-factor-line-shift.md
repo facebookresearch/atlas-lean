@@ -11,6 +11,12 @@ $$\int_{\mathbb R}\bigl(H_k(s_t)+H_k(1-s_t)\bigr)D(s_t)\,dt
 
 - [Test transform for the zeta explicit formula](weil-test-transform.md)
 
+## Proof depends on
+
+- [Cauchy–Goursat theorem for rectangles](../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
+- [Entireness of the Fourier–Laplace transform for compact support](../../../../Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform/differentiable-fourier-laplace.md)
+- [Uniform bound for the Weil transform in a strip](uniform-weil-transform-bound-in-a-strip.md)
+
 ## Sources
 
 - Anthropic, *Zeta23*, revision `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`: [`gamma_line_shift`](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/zeta23/Zeta23/WeilEF/VerticalLine.lean#L643-L647).

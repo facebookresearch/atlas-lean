@@ -14,6 +14,7 @@ $$\sum_\rho m_\rho\,|h_k(\gamma_\rho)|<\infty.$$
 
 ## Proof depends on
 
+- [Quadratic decay of the Weil transform away from zero](quadratic-decay-of-the-weil-transform.md)
 - [Zeros in a window](window-zeros.md)
 - [Local zeta zero count](dyadic-riemann-von-mangoldt-and-local-count.md)
 

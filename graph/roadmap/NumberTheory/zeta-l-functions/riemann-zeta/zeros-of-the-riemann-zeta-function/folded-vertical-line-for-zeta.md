@@ -15,6 +15,7 @@ $$\frac{1}{2\pi}\int_{\mathbb R}\bigl(H_k(s_t)+H_k(1-s_t)\bigr)\frac{Z'(s_t)}{Z(
 
 ## Proof depends on
 
+- [Uniform bound for the Weil transform in a strip](uniform-weil-transform-bound-in-a-strip.md)
 - [Weighted rectangle for the completed zeta function](weighted-zeta-rectangle.md)
 - [Absolute convergence of the Weil zero sum](absolute-convergence-of-the-weil-zero-sum.md)
 

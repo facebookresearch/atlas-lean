@@ -15,6 +15,7 @@ $$\frac{1}{2\pi i}\oint_{\partial D}H_k(s)\frac{Z'(s)}{Z(s)}\,ds
 
 ## Proof depends on
 
+- [Entireness of the Fourier–Laplace transform for compact support](../../../../Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform/differentiable-fourier-laplace.md)
 - [Argument principle with a holomorphic weight](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/weights-and-signed-winding/argument-principle-with-weight.md)
 - [Argument principle on a piecewise-smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 - [Zeros in a window](window-zeros.md)

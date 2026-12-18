@@ -26,6 +26,8 @@
 - [Platt–Trudgian verification of the Riemann hypothesis to height $3 \cdot 10^{12}$](platt-trudgian-rh-to-height.md)
 - [Dyadic Riemann–von Mangoldt formula and local zeta zero count](dyadic-riemann-von-mangoldt-and-local-count.md)
 - [Test transform for the zeta explicit formula](weil-test-transform.md)
+- [Quadratic decay of the Weil transform away from zero](quadratic-decay-of-the-weil-transform.md)
+- [Uniform bound for the Weil transform in a strip](uniform-weil-transform-bound-in-a-strip.md)
 - [Absolute convergence of the Weil zero sum](absolute-convergence-of-the-weil-zero-sum.md)
 - [Weighted rectangle for the completed zeta function](weighted-zeta-rectangle.md)
 - [Vertical-line identity for the completed zeta function](folded-vertical-line-for-zeta.md)
