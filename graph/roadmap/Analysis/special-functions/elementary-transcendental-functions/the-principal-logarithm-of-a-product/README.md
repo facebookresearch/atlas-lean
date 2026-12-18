@@ -6,6 +6,8 @@ The product formula compares the sum of the principal arguments of the two facto
 - [Argument of a complex number](argument-of-a-complex-number.md)
 - [Multiplication in polar form](multiplication-in-polar-form.md)
 - [Principal argument](principal-argument.md)
+- [Real part from modulus and principal argument](real-part-from-modulus-and-principal-argument.md)
+- [Imaginary part from modulus and principal argument](imaginary-part-from-modulus-and-principal-argument.md)
 - [Principal logarithm](principal-logarithm.md)
 - [Discontinuity of the principal logarithm on the cut](principal-logarithm-on-the-cut.md)
 - [Logarithm of a product](exists-log-mul-eq-add-log-add-int-mul-tw-2.md)
