@@ -29,7 +29,7 @@ for each candidate `d`: the strictly increasing list of the voters that rank `c`
 the positions of `c` and `d` in each of their votes. The check `check i T` asks that
 
 * the list `0, …, m - 1` is strictly increasing, below `m` and of length `m`, and each vote has
-  length `m` and contains each of its entries, so that it ranks all the candidates;
+  length `m` and contains each entry of that list, so that it ranks every candidate once;
 * `c < m` and `0 < k ≤ |W|`;
 * the added votes are the votes of `W` at the given indices, and there are at most `k` of them;
 * for each candidate `d ≠ c`, its record lists distinct voters of the enlarged election that rank
@@ -437,18 +437,18 @@ open Cslib.Complexity.PolynomialEncoding.FrameLoop
 /-- The frames of a raw list with the first frame moved to the end. -/
 private def rot (L : List Bool) : List Bool := afterFrame L ++ delimit (firstFrame L)
 
-/-- A number `v` in a list `L`, read on `delimit v ++ L`. -/
+/-- A number `v` in a raw list `L` of numbers. -/
 private def memRaw (v L : List Bool) : Bool :=
   anyF (fun v a => decide (decodeNat a = decodeNat v)) v L
 
-/-- A strictly increasing list `L` of numbers below `N`, read on `delimit N ++ L`. -/
+/-- A strictly increasing raw list `L` of numbers below `N`. -/
 private def sortedRaw (N L : List Bool) : Bool :=
   allF (fun N a => decide (decodeNat a < decodeNat N)) N L &&
     all2 (fun N a b => decide (decodeNat a < decodeNat b) || decide (decodeNat a = decodeNat N)) N
       (L ++ delimit N) (rot (L ++ delimit N))
 
-/-- A vote `v` of length `m` that contains every entry of `R`, read on
-`delimit (delimit m ++ R) ++ v`. -/
+/-- A vote `v` of length `m` that contains every entry of `R`, with the context
+`c = delimit m ++ R`. -/
 private def voteRaw (c v : List Bool) : Bool :=
   frameCountEq (firstFrame c) v && allF (fun v k => memRaw k v) v (afterFrame c)
 
@@ -460,8 +460,8 @@ private def listEqRaw (a b : List Bool) : Bool :=
 private def chosenRaw (W j w : List Bool) : Bool :=
   frameLt j W && listEqRaw (frameAt j W) w
 
-/-- A voter `j` and the positions `p` of `c` and `d` in its vote, with the context
-`delimit E ++ delimit c ++ d`. -/
+/-- A voter `j` of the election `E` and the positions `p` of `c` and `d` in its vote, with the
+context `delimit E ++ delimit c ++ d`. -/
 private def pairRaw (c j p : List Bool) : Bool :=
   decide (decodeNat (firstFrame p) < decodeNat (afterFrame p)) &&
     frameLt (afterFrame p) (frameAt j (firstFrame c)) &&
@@ -470,7 +470,7 @@ private def pairRaw (c j p : List Bool) : Bool :=
     decide (decodeNat (frameAt (afterFrame p) (frameAt j (firstFrame c))) =
       decodeNat (afterFrame (afterFrame c)))
 
-/-- The record `r` of the candidate `d`, read on `delimit (delimit C ++ d) ++ r` with
+/-- The record `r` of the candidate `d`, with the context `x = delimit C ++ d` where
 `C = delimit c ++ delimit N ++ delimit E ++ D`. -/
 private def candRaw (x r : List Bool) : Bool :=
   decide (decodeNat (firstFrame r) = decodeNat (afterFrame x)) &&
@@ -481,7 +481,8 @@ private def candRaw (x r : List Bool) : Bool :=
       frameLt (firstFrame (afterFrame (firstFrame x)))
         (firstFrame (afterFrame r) ++ firstFrame (afterFrame r)))
 
-/-- A candidate `d` that is `c` or has a passing record, read on `delimit C ++ d`. -/
+/-- A candidate `d` that is `c` or has a passing record in `D`, with the context
+`C = delimit c ++ delimit N ++ delimit E ++ D`. -/
 private def outerRaw (C d : List Bool) : Bool :=
   decide (decodeNat d = decodeNat (firstFrame C)) ||
     anyF candRaw (delimit C ++ d) (afterFrame (afterFrame (afterFrame C)))
@@ -886,21 +887,15 @@ private theorem length_bitEncode_nat_le {a n : ℕ} (h : a ≤ n) : (bitEncode a
   have hv : (bitEncode a).length = a.size := BinaryNatEncoding.length_encodeNat a
   omega
 
--- A list of at most `n` numbers at most `n` has an encoding of at most `n (2 n + 1)` bits.
-private theorem length_bitEncode_nats_le {n : ℕ} {l : List ℕ} (hl : l.length ≤ n)
-    (hb : ∀ a ∈ l, a ≤ n) : (bitEncode l).length ≤ n * (2 * n + 1) :=
-  (length_bitEncode_list_le n l fun a ha => length_bitEncode_nat_le (hb a ha)).trans
-    (Nat.mul_le_mul_right _ hl)
-
 private theorem length_rec_le {n : ℕ} {r : Rec} (hd : r.1 ≤ n) (hJ : r.2.1.length ≤ n)
-    (hJb : ∀ a ∈ r.2.1, a ≤ n) (hP : r.2.2.length ≤ n)
+    (hJb : ∀ a ∈ r.2.1, a < n) (hP : r.2.2.length ≤ n)
     (hPb : ∀ p ∈ r.2.2, p.1 ≤ n ∧ p.2 ≤ n) :
     (bitEncode r).length ≤ 10 * n * n + 7 * n + 2 := by
   obtain ⟨d, J, P⟩ := r
   dsimp only at hd hJ hJb hP hPb
   rw [length_bitEncode_pair, length_bitEncode_pair]
   have h₁ := length_bitEncode_nat_le hd
-  have h₂ := length_bitEncode_nats_le hJ hJb
+  have h₂ := Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le J n hJ hJb
   have h₃ : (bitEncode P).length ≤ P.length * (2 * (3 * n + 1) + 1) :=
     length_bitEncode_list_le _ P fun p hp => by
       rw [length_bitEncode_pair]
@@ -958,7 +953,8 @@ private theorem length_cert_le {x : List Bool}
     obtain ⟨hidx, -⟩ := Classical.choose_spec (List.sublist_eq_map_getElem hsub)
     have he : idxs W W' = (Classical.choose (List.sublist_eq_map_getElem hsub)).map Fin.val := by
       simp [idxs, hsub]
-    refine length_bitEncode_nats_le ?_ fun a ha => ?_
+    refine Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le _ n ?_
+      fun a ha => ?_
     · rw [he, List.length_map]
       rw [hidx, List.length_map] at hW'l
       omega
@@ -967,12 +963,13 @@ private theorem length_cert_le {x : List Bool}
       have := j.isLt
       omega
   have hR : (bitEncode (List.range m)).length ≤ n * (2 * n + 1) :=
-    length_bitEncode_nats_le (by rw [List.length_range]; exact hm)
-      fun a ha => by have := List.mem_range.1 ha; omega
+    Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le _ n
+      (by rw [List.length_range]; exact hm) fun a ha => by have := List.mem_range.1 ha; omega
   have hWv : (bitEncode W').length ≤ W'.length * (2 * (n * (2 * n + 1)) + 1) :=
     length_bitEncode_list_le _ W' fun v hv => by
       obtain ⟨h₁, h₂⟩ := hvote v (List.mem_append_right V hv)
-      exact length_bitEncode_nats_le (by omega) fun a ha => by have := h₂ a ha; omega
+      exact Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le _ n (by omega)
+        fun a ha => by have := h₂ a ha; omega
   have hWv' : W'.length * (2 * (n * (2 * n + 1)) + 1) ≤ n * (2 * (n * (2 * n + 1)) + 1) :=
     Nat.mul_le_mul_right _ (by omega)
   have hD : (bitEncode ((List.range m).map fun d => (d, supL c d (V ++ W'),
