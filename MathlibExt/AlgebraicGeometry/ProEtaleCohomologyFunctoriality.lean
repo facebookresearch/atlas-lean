@@ -68,12 +68,6 @@ instance weaklyEtaleComposition : MorphismProperty.IsStableUnderComposition
     (@WeaklyEtale : MorphismProperty Scheme.{u}) :=
   MorphismProperty.IsMultiplicative.toIsStableUnderComposition
 
-/-- The small topology is the restriction of the big topology over X. -/
-theorem topology_eq_restricted (X : Scheme.{u}) :
-    ProEt.topology X = (ProEt.forget X).restrictedTopology (proetaleTopology.over X) :=
-  MorphismProperty.toGrothendieck_comap_forget_eq_restrictedTopology
-    proetalePrecoverage proetalePrecoverage_le_precoverage_weaklyEtale
-
 /-- Base change along `f` on the small pro-étale sites (weakly étale maps are stable under base
 change). -/
 def baseChange {Y X : Scheme.{u}} (f : Y ⟶ X) : X.ProEt ⥤ Y.ProEt := by
@@ -96,8 +90,11 @@ instance baseChangeFlat {Y X : Scheme.{u}} (f : Y ⟶ X) :
 
 instance baseChangeContinuous {Y X : Scheme.{u}} (f : Y ⟶ X) :
     (baseChange f).IsContinuous (ProEt.topology X) (ProEt.topology Y) := by
-  rw [topology_eq_restricted X, topology_eq_restricted Y,
-    Functor.isContinuous_iff_coverPreserving]
+  have htop (Z : Scheme.{u}) :
+      ProEt.topology Z = (ProEt.forget Z).restrictedTopology (proetaleTopology.over Z) :=
+    MorphismProperty.toGrothendieck_comap_forget_eq_restrictedTopology
+      proetalePrecoverage proetalePrecoverage_le_precoverage_weaklyEtale
+  rw [htop X, htop Y, Functor.isContinuous_iff_coverPreserving]
   have h : CoverPreserving
       ((ProEt.forget X).restrictedTopology (proetaleTopology.over X))
       (proetaleTopology.over Y) (baseChange f ⋙ ProEt.forget Y) := by
