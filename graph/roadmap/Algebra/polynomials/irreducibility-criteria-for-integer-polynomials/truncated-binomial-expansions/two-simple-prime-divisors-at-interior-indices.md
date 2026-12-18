@@ -16,11 +16,15 @@ Suppose $1\le i<j<k$ with $i+j\ne k$. If there are primes $p,q>k$ with $p\mid n-
 
 ## Proof depends on
 
+- [Valuation polygon of a univariate polynomial](valuation-polygon-of-a-univariate-polynomial.md)
+- [Newton slopes of a product over a valued field](slopes-of-a-product-over-a-valued-field.md)
+- [Factorization by slopes over the p-adic field](padic-factorization-by-valuation-slopes.md)
+- [Interior prime slopes and local factor degrees](interior-prime-slopes-and-factor-degrees.md)
 - [Coefficients of the translated binomial truncation](coefficients-after-subtracting-one.md)
 
 ## Expansion
 
-Separate the two slopes in Proposition 2.2 from the resulting irreducible factor degrees over $\mathbb Q_p$ and $\mathbb Q_q$. Compare the two possible degree pairs for a rational factorization.
+Record preservation of factor degrees on extension from $\mathbb Q$ to $\mathbb Q_p$ and $\mathbb Q_q$. Compare the two possible degree pairs for a rational factorization.
 
 ## Sources
 

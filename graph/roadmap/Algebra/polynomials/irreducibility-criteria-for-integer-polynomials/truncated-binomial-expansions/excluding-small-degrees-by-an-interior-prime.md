@@ -22,11 +22,15 @@ there is no factor of $F_{n,k}$ of degree $h$ in $\mathbb Q[X]$.
 
 ## Proof depends on
 
+- [Valuation polygon of a univariate polynomial](valuation-polygon-of-a-univariate-polynomial.md)
+- [Newton slopes of a product over a valued field](slopes-of-a-product-over-a-valued-field.md)
+- [Factorization by slopes over the p-adic field](padic-factorization-by-valuation-slopes.md)
+- [Interior prime slopes and local factor degrees](interior-prime-slopes-and-factor-degrees.md)
 - [Coefficients of the translated binomial truncation](coefficients-after-subtracting-one.md)
 
 ## Expansion
 
-Use the two edges of Proposition 2.2, pp. 5–6. Separate the lattice-point restrictions on the two edges from the enumeration of possible sums of horizontal lengths below $k/2$.
+Record how the local irreducible factors can be grouped into a rational factor. Enumerate the possible sums of horizontal lengths below $k/2$ when each edge has at most two primitive segments.
 
 ## Sources
 

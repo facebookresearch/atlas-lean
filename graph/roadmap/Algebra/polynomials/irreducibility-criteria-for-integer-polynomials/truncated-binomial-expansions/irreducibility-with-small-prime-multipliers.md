@@ -16,13 +16,20 @@ Then $F_{n,k}$ is irreducible in $\mathbb Q[X]$. The four excluded pairs are not
 
 ## Proof depends on
 
+- [Factor degrees at a prime dividing the upper endpoint](endpoint-prime-factor-degrees.md)
+- [Interior prime slopes and local factor degrees](interior-prime-slopes-and-factor-degrees.md)
+- [Terms with only small prime factors in a consecutive block](smooth-terms-in-a-consecutive-block.md)
+- [Five terms with large prime divisors](five-terms-with-large-prime-divisors.md)
+- [Two terms with odd valuation at large primes](two-terms-with-odd-large-prime-valuation.md)
 - [Coefficients of the translated binomial truncation](coefficients-after-subtracting-one.md)
 - [Two simple prime divisors at noncomplementary indices](two-simple-prime-divisors-at-interior-indices.md)
 - [An interior prime divisor excludes small factor degrees](excluding-small-degrees-by-an-interior-prime.md)
 
 ## Expansion
 
-Separate the cases $n<(k+1)^2$ and $n\ge(k+1)^2$ of §4. Include the prime-divisor estimates for consecutive integers, the endpoint case of Proposition 2.4, the equal-degree case and the finite lists in Lemmas 4.1–4.2 and Tables 1–3.
+Split §4 at $n=(k+1)^2$. For the lower range, record the count of large prime divisors and the exceptional cases of Lemmas 4.1–4.2. For the upper range, distinguish a factor of degree below $k/2$ from two factors of degree $k/2$. Record the finite checks in Tables 1–3 and the endpoint Eisenstein tests at $n$ and $n-k$.
+
+For $k=4$ and $n\in\{50,98,100\}$, the degree-two test is a separate step from Claim 1. Check Proposition 2.2(iii) at $(n,\ell,p)=(50,3,47),(98,1,97),(100,1,11)$, keeping the interior index distinct from $2$.
 
 ## Sources
 
