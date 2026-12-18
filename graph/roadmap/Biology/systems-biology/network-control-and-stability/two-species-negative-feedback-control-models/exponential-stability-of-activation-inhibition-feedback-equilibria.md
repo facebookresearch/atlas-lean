@@ -10,7 +10,7 @@ with clearance rates $\alpha, \beta > 0$, constant production rates $u_x, u_y \g
 2. for each fixed $y$, $f(\cdot,y)$ is non-decreasing and $g(\cdot,y)$ is non-increasing;
 3. for each fixed $x$, $f(x,\cdot)$ is non-decreasing and $g(x,\cdot)$ is non-increasing.
 
-An equilibrium $z_E$ of $\dot z = h(z,u)$ under a constant input $u_E$ is **exponentially stable with rate at least $\rho$** if trajectories starting near $z_E$, under constant inputs near $u_E$, approach it at least as fast as a constant multiple of $e^{-\rho t}$ (Definition 1 of the source gives the explicit bounds).
+An equilibrium $z_E$ of $\dot z = h(z,u)$ under a constant input $u_E$ is **exponentially stable with rate at least $\rho$** if there are $r, k > 0$ such that every trajectory under the input $u_E$ with $\lVert z(0)-z_E\rVert < r$ satisfies $\lVert z(t)-z_E\rVert \le k\,e^{-\rho t}\lVert z(0)-z_E\rVert$ for $t \ge 0$. The source's Definition 1 also lets the constant input vary near $u_E$ while requiring convergence to $z_E$; since such inputs move the equilibrium, no system whose equilibrium depends on the input meets that definition.
 
 **Theorem 1.** (i) Equilibria are the solutions of $\alpha y = u_y + f(x,y)$, $\beta x = u_x + g(x,y)$. (ii) Let $(x_0,y_0)$ be an equilibrium at which $f,g$ are differentiable, with partial derivatives $f_x, f_y, g_x, g_y$ evaluated there. If
 
