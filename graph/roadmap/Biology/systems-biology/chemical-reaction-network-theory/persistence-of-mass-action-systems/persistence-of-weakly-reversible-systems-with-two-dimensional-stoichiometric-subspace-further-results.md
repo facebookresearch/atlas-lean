@@ -4,13 +4,22 @@ Pantea (2012) proves, beyond the [persistence of weakly reversible systems with 
 
 ## Depends on
 
+
 - [Persistence of weakly reversible systems with two-dimensional stoichiometric subspace](../persistence-of-weakly-reversible-systems-with-two-dimensional-stoichiometric-subspace.md)
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
+- [Kappa-variable mass-action system](kappa-variable-mass-action-system.md)
+- [Stoichiometric subnetwork](stoichiometric-subnetwork.md)
+- [Lower-endotactic planar reaction network](lower-endotactic-planar-network.md)
 
 ## Expansion
 
-1. $\kappa$-variable mass-action systems, stoichiometric subnetworks and the lower-endotactic property (his Definitions 2.6, 2.8 and 3.4).
-2. Theorem 5.1 and the construction of invariant regions near the boundary of the compatibility class.
+1. Develop the projection of lower-endotactic subnetworks (Proposition 3.1), the two-dimensional reduced kinetics (Definition 4.1), and the planar invariant regions (Theorem 4.1 and Corollary 4.1). Account separately for the case in which the compatibility class contains the origin (Proposition 5.1).
+2. Complete the boundary construction and invariance argument for Theorem 5.1: use the face-distance estimate (Lemma 5.1), choose the parameters of the planar regions, and intersect their inverse-image cylinders. Identify which cylinder boundaries can meet the compatibility class (Lemma 5.3), then verify the inward-normal inequalities on both the finite and unbounded parts of the planar boundaries and apply the invariance criterion (Theorem 2.1).
+3. Justify the weakly reversible specialization by applying the lower-endotactic implication of Remark 3.4 to the stoichiometric subnetworks, as used in Corollary 5.1.
+
+## Proof depends on
+
+- [Simultaneously small coordinates can vanish on a common face](small-coordinates-determine-a-face.md)
 
 ## Sources
 
