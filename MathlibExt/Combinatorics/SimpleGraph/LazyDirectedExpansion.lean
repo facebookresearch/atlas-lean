@@ -194,10 +194,10 @@ private lemma cut_poincare [Nonempty V] {P : Matrix V V ℝ} (hp : P ∈ doublyS
 Let $P$ be a doubly stochastic real transition matrix on a finite nonempty set, with $P_{ij}$
 the transition probability from $i$ to $j$. Assume a holding probability at least $α∈[0,1]$
 at every vertex and outgoing flow $∑_{i∈S,j∉S} P_{ij}≥φ|S|$ for all sets of size at most
-half the vertices, where $φ∈[0,1]$. Then both $P$ on test columns and its transpose on
-column distributions contract the mean-zero Euclidean norm by at most $1-αφ^2/2∈[0,1]$.
-For a regular labeled digraph the flow is the number of departing cut labels divided by the
-degree; repeated transitions carry their full probability. No symmetry of $P$ is required.
+half the vertices, where $φ∈[0,1]$. Then $1-αφ^2/2∈[0,1]$, and both $P$ and its transpose
+multiply the Euclidean norm of every mean-zero vector by a factor of at most $1-αφ^2/2$.
+No symmetry of $P$ is required. `labeled_singular_of_cut` specializes this to regular
+labeled digraphs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Definition 4.13, p. 88, and Theorem 4.14(2), p. 89. The book states a gap of $αφ^2/2$ for
