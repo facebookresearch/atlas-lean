@@ -72,6 +72,25 @@ noncomputable def upperTailPValue (ν : Measure ℕ) (X : Ω → ℕ) (ω : Ω) 
 theorem upperTail_antitone (ν : Measure ℕ) [IsFiniteMeasure ν] : Antitone (upperTail ν) :=
   fun _ _ h => measureReal_mono fun _ hj => le_trans h hj
 
+/-- Let `μ` be a measure on a measurable space `Ω`, let `ν` be a finite measure on `ℕ`, let
+`X : Ω → ℕ` have law `ν` under `μ`, and let `f : ℕ → ℝ`. If for each `s ∈ [0, 1]` every
+nonempty sublevel set `{j | f j ≤ s}` is contained in a set `B` with `ν.real B ≤ s`, then
+`ω ↦ f (X ω)` is a valid p-value. -/
+private theorem isValidPValue_comp_of_subset {μ : Measure Ω} {ν : Measure ℕ}
+    [IsFiniteMeasure ν] {X : Ω → ℕ} (hX : HasLaw X ν μ) (f : ℕ → ℝ)
+    (h : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ k, f k ≤ s → ∃ B, {j | f j ≤ s} ⊆ B ∧ ν.real B ≤ s) :
+    IsValidPValue μ (fun ω => f (X ω)) := by
+  intro s hs
+  rw [hX.measure_eq (p := fun k => f k ≤ s) MeasurableSet.of_discrete]
+  by_cases hS : ∃ k, f k ≤ s
+  · obtain ⟨k, hk⟩ := hS
+    obtain ⟨B, hB, hBs⟩ := h s hs k hk
+    calc ν {j | f j ≤ s} ≤ ν B := measure_mono hB
+      _ = ENNReal.ofReal (ν.real B) := (ofReal_measureReal (measure_ne_top ν B)).symm
+      _ ≤ ENNReal.ofReal s := ENNReal.ofReal_le_ofReal hBs
+  · have hset : {j | f j ≤ s} = ∅ := Set.eq_empty_of_forall_notMem fun j hj => hS ⟨j, hj⟩
+    simp [hset]
+
 /-- **Validity of the upper-tail p-value.** If the count `X` has law `ν` under `μ`, then
 `μ {upperTail ν X ≤ s} ≤ s` for every `s ∈ [0, 1]`.
 
@@ -81,20 +100,10 @@ The event `{upperTail ν X ≤ s}` is `{k₀ ≤ X}` for the least cutoff `k₀`
 Source: Lehmann–Romano (2005), Lemma 3.3.1. -/
 theorem isValidPValue_upperTailPValue {μ : Measure Ω} {ν : Measure ℕ} [IsProbabilityMeasure ν]
     {X : Ω → ℕ} (hX : HasLaw X ν μ) : IsValidPValue μ (upperTailPValue ν X) := by
-  intro s _
-  by_cases hS : ∃ k, upperTail ν k ≤ s
-  · classical
-    have hset : {ω | upperTailPValue ν X ω ≤ s} = {ω | Nat.find hS ≤ X ω} := by
-      ext ω
-      simp only [upperTailPValue, Set.mem_ofPred_eq]
-      exact ⟨fun h => Nat.find_min' hS h,
-        fun h => (upperTail_antitone ν h).trans (Nat.find_spec hS)⟩
-    rw [hset, hX.measure_eq (p := (Nat.find hS ≤ ·)) (measurableSet_Ici (a := Nat.find hS)),
-      ← ofReal_measureReal]
-    exact ENNReal.ofReal_le_ofReal (Nat.find_spec hS)
-  · have hset : {ω | upperTailPValue ν X ω ≤ s} = ∅ :=
-      Set.eq_empty_of_forall_notMem fun ω h => hS ⟨X ω, h⟩
-    simp [hset]
+  refine isValidPValue_comp_of_subset hX (upperTail ν) fun s _ k hk => ?_
+  classical
+  have hS : ∃ k, upperTail ν k ≤ s := ⟨k, hk⟩
+  exact ⟨{j | Nat.find hS ≤ j}, fun j hj => Nat.find_min' hS hj, Nat.find_spec hS⟩
 
 /-- **Exact calibration at attainable levels.** If the count `X` has law `ν` under `μ`, the
 upper-tail p-value is exactly calibrated at every attainable level `s = upperTail ν k`:
@@ -135,75 +144,46 @@ theorem isValidPValue_lowerTailPValue {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {ν : Measure ℕ} [IsProbabilityMeasure ν]
     {X : Ω → ℕ} (hX : HasLaw X ν μ) :
     IsValidPValue μ (lowerTailPValue ν X) := by
-  intro s hs
+  refine isValidPValue_comp_of_subset hX (lowerTail ν) fun s hs k hk => ?_
   obtain ⟨hs0, hs1⟩ := Set.mem_Icc.mp hs
-  by_cases hs_lt : s < 1
-  · by_cases hS : ∃ k, lowerTail ν k ≤ s
-    · classical
-      have hmon_seq : Monotone (fun N : ℕ => ({j : ℕ | j ≤ N} : Set ℕ)) :=
-        fun _ _ h _ hj => le_trans hj h
-      have hunion : (⋃ N : ℕ, ({j : ℕ | j ≤ N} : Set ℕ)) = Set.univ := by
-        ext j
-        simp only [Set.mem_iUnion, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-        exact ⟨j, le_rfl⟩
-      have htend :=
-        tendsto_measure_iUnion_atTop (μ := ν)
-          (s := fun N : ℕ => ({j : ℕ | j ≤ N} : Set ℕ)) hmon_seq
-      rw [hunion, measure_univ] at htend
-      have hlt1 : ENNReal.ofReal s < 1 := by
-        rw [← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff zero_lt_one]
-        exact hs_lt
-      have hev := Filter.Tendsto.eventually_const_lt hlt1 htend
-      obtain ⟨N, hN⟩ := hev.exists
-      have hfin : ν {j : ℕ | j ≤ N} ≠ ⊤ := (measure_lt_top _ _).ne
-      have hNs : s < ν.real {j : ℕ | j ≤ N} := by
-        have h := (ENNReal.toReal_lt_toReal ENNReal.ofReal_ne_top hfin).mpr hN
-        rw [ENNReal.toReal_ofReal hs0] at h
-        exact h
-      have htailN : s < lowerTail ν N := by
-        unfold lowerTail
-        exact hNs
-      have hbound : ∀ k : ℕ, lowerTail ν k ≤ s → k ≤ N := by
-        intro k hk
-        by_contra hcon
-        have hlt' : N < k := lt_of_not_ge hcon
-        have hle : N ≤ k := le_of_lt hlt'
-        have hmono : lowerTail ν N ≤ lowerTail ν k := lowerTail_mono ν hle
-        have hlt : s < lowerTail ν k := lt_of_lt_of_le htailN hmono
-        have hss : s < s := lt_of_lt_of_le hlt hk
-        exact lt_irrefl _ hss
-      obtain ⟨k, hk⟩ := hS
-      have hk_le : k ≤ N := hbound k hk
-      have hk₀_spec : lowerTail ν (Nat.findGreatest (fun k => lowerTail ν k ≤ s) N) ≤ s :=
-        Nat.findGreatest_spec (P := fun k => lowerTail ν k ≤ s) hk_le hk
-      have hset : {ω | lowerTailPValue ν X ω ≤ s} =
-          {ω | X ω ≤ Nat.findGreatest (fun k => lowerTail ν k ≤ s) N} := by
-        ext ω
-        simp only [lowerTailPValue, Set.mem_ofPred_eq]
-        constructor
-        · intro h
-          have hleN : X ω ≤ N := hbound _ h
-          exact Nat.le_findGreatest (P := fun k => lowerTail ν k ≤ s) hleN h
-        · intro h
-          exact le_trans (lowerTail_mono ν h) hk₀_spec
-      rw [hset,
-        hX.measure_eq (p := (· ≤ Nat.findGreatest (fun k => lowerTail ν k ≤ s) N))
-          (measurableSet_Iic (a := Nat.findGreatest (fun k => lowerTail ν k ≤ s) N)),
-        ← ofReal_measureReal]
-      exact ENNReal.ofReal_le_ofReal hk₀_spec
-    · have hset : {ω | lowerTailPValue ν X ω ≤ s} = ∅ :=
-        Set.eq_empty_of_forall_notMem fun ω h => hS ⟨X ω, h⟩
-      simp [hset]
-  · have hs_eq : s = 1 := le_antisymm hs1 (le_of_not_gt hs_lt)
-    subst hs_eq
-    have hmeas : MeasurableSet {x : ℕ | lowerTail ν x ≤ 1} :=
-      MeasurableSet.of_discrete
-    have heq : μ {ω | lowerTailPValue ν X ω ≤ 1} = ν {x | lowerTail ν x ≤ 1} :=
-      hX.measure_eq hmeas
-    rw [heq]
-    calc ν {x | lowerTail ν x ≤ 1} ≤ ν Set.univ := measure_mono (Set.subset_univ _)
-      _ = 1 := measure_univ
-      _ = ENNReal.ofReal (1 : ℝ) := ENNReal.ofReal_one.symm
+  rcases hs1.lt_or_eq with hs_lt | rfl
+  · classical
+    have hmon_seq : Monotone (fun N : ℕ => ({j : ℕ | j ≤ N} : Set ℕ)) :=
+      fun _ _ h _ hj => le_trans hj h
+    have hunion : (⋃ N : ℕ, ({j : ℕ | j ≤ N} : Set ℕ)) = Set.univ := by
+      ext j
+      simp only [Set.mem_iUnion, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+      exact ⟨j, le_rfl⟩
+    have htend :=
+      tendsto_measure_iUnion_atTop (μ := ν)
+        (s := fun N : ℕ => ({j : ℕ | j ≤ N} : Set ℕ)) hmon_seq
+    rw [hunion, measure_univ] at htend
+    have hlt1 : ENNReal.ofReal s < 1 := by
+      rw [← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff zero_lt_one]
+      exact hs_lt
+    have hev := Filter.Tendsto.eventually_const_lt hlt1 htend
+    obtain ⟨N, hN⟩ := hev.exists
+    have hfin : ν {j : ℕ | j ≤ N} ≠ ⊤ := (measure_lt_top _ _).ne
+    have hNs : s < ν.real {j : ℕ | j ≤ N} := by
+      have h := (ENNReal.toReal_lt_toReal ENNReal.ofReal_ne_top hfin).mpr hN
+      rw [ENNReal.toReal_ofReal hs0] at h
+      exact h
+    have htailN : s < lowerTail ν N := by
+      unfold lowerTail
+      exact hNs
+    have hbound : ∀ k : ℕ, lowerTail ν k ≤ s → k ≤ N := by
+      intro k hk
+      by_contra hcon
+      have hlt' : N < k := lt_of_not_ge hcon
+      have hle : N ≤ k := le_of_lt hlt'
+      have hmono : lowerTail ν N ≤ lowerTail ν k := lowerTail_mono ν hle
+      have hlt : s < lowerTail ν k := lt_of_lt_of_le htailN hmono
+      have hss : s < s := lt_of_lt_of_le hlt hk
+      exact lt_irrefl _ hss
+    exact ⟨{j | j ≤ Nat.findGreatest (fun k => lowerTail ν k ≤ s) N},
+      fun j hj => Nat.le_findGreatest (P := fun k => lowerTail ν k ≤ s) (hbound j hj) hj,
+      Nat.findGreatest_spec (P := fun k => lowerTail ν k ≤ s) (hbound k hk) hk⟩
+  · exact ⟨Set.univ, Set.subset_univ _, by simp⟩
 
 /-- **Survival-function p-values are valid.** If `Y` has law `ν` on `ℝ`, then
 `ω ↦ ν [Y ω, ∞)` is a valid p-value, whatever `ν` (atoms allowed).

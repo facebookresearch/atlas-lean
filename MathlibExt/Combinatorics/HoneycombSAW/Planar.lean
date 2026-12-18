@@ -122,6 +122,18 @@ private theorem head_of_paraWalk {T L : ℕ} {l : List HoneycombVertex} (hl : Pa
 private theorem cb_nonneg_of_para {T L : ℕ} {u : HoneycombVertex} (h : InPara T L u) : 0 ≤ cb u :=
   cb_nonneg h.1
 
+/-- For a self-avoiding walk `l` from the origin inside the parallelogram `InPara T L` and a
+vertex `e` with `cb below ≤ cb e`, every vertex of `l ++ [e]` lies in the closed upper
+half-plane seen from `below`. -/
+private theorem halfplane_below {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l)
+    {e : HoneycombVertex} (he : cb below ≤ cb e) :
+    ∀ y ∈ l ++ [e], |Complex.arg (dir below y / Complex.I)| ≤ Real.pi / 2 :=
+  fun y hy ↦ im_nonneg_halfplane (by
+    rcases List.mem_append.mp hy with hy | hy
+    · have := cb_nonneg_of_para (hl.2.2 y hy)
+      rw [cb_below]; omega
+    · rw [List.mem_singleton.mp hy]; exact he)
+
 theorem winding_exit_top {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l) {i : ℤ}
     (hz : l.getLast? = some ⟨i, (T : ℤ) - 1, true⟩) :
     winding (below :: (l ++ [⟨i, T, false⟩])) = 0 := by
@@ -140,14 +152,7 @@ theorem winding_exit_top {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T
     simp only [cb, hedef]
     split_ifs <;> omega
   have key := hopf_exit hne hsaw Complex.I_ne_zero Complex.I_ne_zero
-    (fun y hy ↦ im_nonneg_halfplane (by
-      rw [cb_below]
-      rcases List.mem_append.mp hy with hy | hy
-      · have := (hcb y hy).1; omega
-      · simp only [List.mem_singleton] at hy
-        subst hy
-        simp only [cb, hedef]
-        omega))
+    (halfplane_below hl (by rw [cb_below]; simp only [cb, hedef]; omega))
     (fun y hy ↦ im_nonneg_halfplane (by
       rcases List.mem_cons.mp hy with rfl | hy
       · rw [cb_below]
@@ -176,12 +181,7 @@ theorem winding_exit_bottom {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWal
   have hsaw := exit_saw hl hz hze he hbe
   have hcbe : cb e = -2 := by simp [cb, hedef]
   have key := hopf_exit hne hsaw Complex.I_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero)
-    (fun y hy ↦ im_nonneg_halfplane (by
-      rw [cb_below]
-      rcases List.mem_append.mp hy with hy | hy
-      · have := cb_nonneg_of_para (hl.2.2 y hy); omega
-      · simp only [List.mem_singleton] at hy
-        subst hy; omega))
+    (halfplane_below hl (cb_below.trans hcbe.symm).le)
     (fun y hy ↦ im_nonpos_halfplane (by
       rw [hcbe]
       rcases List.mem_cons.mp hy with rfl | hy
@@ -223,15 +223,41 @@ theorem winding_exit_bottom {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWal
       rw [key]; push_cast; ring
     exact_mod_cast mul_right_cancel₀ hpi this
 
+/-- Let `l` be a self-avoiding walk from the origin inside the parallelogram `InPara T L`, with
+last vertex `z`, and let `e` be adjacent to `z` with `e.y = z.y`, `e ∉ l` and `below ≠ e`.
+Suppose `dir z e = n` with `n ≠ 0`, every `y ∈ below :: l` satisfies
+`|arg (dir y e / n)| ≤ π/2`, `|arg (n / I)| < π` and `arg (n / I) = k * (π / 3)`.
+Then `winding (below :: (l ++ [e])) = k`. -/
+private theorem winding_exit_side {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l)
+    {z e : HoneycombVertex} (hz : l.getLast? = some z) (hze : Adjacent z e) (he : e ∉ l)
+    (hbe : below ≠ e) (hy : e.y = z.y) {n : ℂ} (hn : n ≠ 0) (hzn : dir z e = n)
+    (h₂ : ∀ y ∈ below :: l, |Complex.arg (dir y e / n)| ≤ Real.pi / 2)
+    (hnI : |Complex.arg (n / Complex.I)| < Real.pi) {k : ℤ}
+    (hk : Complex.arg (n / Complex.I) = k * (Real.pi / 3)) :
+    winding (below :: (l ++ [e])) = k := by
+  have hne : l ≠ [] := by rintro rfl; simp at hz
+  have hzl : z ∈ l := by
+    rw [← getLast_of_getLast? hz hne]; exact List.getLast_mem hne
+  have hj : 0 ≤ z.y := (hl.2.2 z hzl).1
+  have h₁ := halfplane_below hl (e := e) (by rw [cb_below]; simp only [cb]; split_ifs <;> omega)
+  have hsaw := exit_saw hl hz hze he hbe
+  have key := hopf_exit hne hsaw Complex.I_ne_zero hn h₁ h₂
+  rw [head_of_paraWalk hl hne, getLast_of_getLast? hz hne, dir_below_origin,
+    arg_div_I_of_up (by positivity)] at key
+  rw [hzn, div_self hn, Complex.arg_one] at key
+  have hadd := arg_div_eq_add_of_halfplanes (dir_ne_zero hbe) hn Complex.I_ne_zero
+    (h₁ e (by simp)) (h₂ below (by simp)) hnI
+  rw [hadd, hk] at key
+  have hpi : Real.pi / 3 ≠ 0 := by positivity
+  have : (winding (below :: (l ++ [e])) : ℝ) * (Real.pi / 3) = k * (Real.pi / 3) := by
+    rw [key]; ring
+  exact_mod_cast mul_right_cancel₀ hpi this
+
 theorem winding_exit_left {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l) {j : ℤ}
     (hz : l.getLast? = some ⟨-(L : ℤ), j, false⟩) :
     winding (below :: (l ++ [⟨-(L : ℤ) - 1, j, true⟩])) = 1 := by
-  have hne : l ≠ [] := by rintro rfl; simp at hz
   set z : HoneycombVertex := ⟨-(L : ℤ), j, false⟩ with hzdef
   set e : HoneycombVertex := ⟨-(L : ℤ) - 1, j, true⟩ with hedef
-  have hzl : z ∈ l := by
-    rw [← getLast_of_getLast? hz hne]; exact List.getLast_mem hne
-  have hj : 0 ≤ j := (hl.2.2 z hzl).1
   have hze : Adjacent z e := ⟨1, by simp [step, hzdef, hedef]⟩
   have he : e ∉ l := fun h ↦ by
     have := (hl.2.2 e h).2.2.1
@@ -239,16 +265,6 @@ theorem winding_exit_left {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk 
   have hbe : below ≠ e := by
     simp only [below, hedef, ne_eq, HoneycombVertex.mk.injEq, not_and]
     intro h; omega
-  have hsaw := exit_saw hl hz hze he hbe
-  have h₁ : ∀ y ∈ l ++ [e], |Complex.arg (dir below y / Complex.I)| ≤ Real.pi / 2 :=
-    fun y hy ↦ im_nonneg_halfplane (by
-      rw [cb_below]
-      rcases List.mem_append.mp hy with hy | hy
-      · have := cb_nonneg_of_para (hl.2.2 y hy); omega
-      · simp only [List.mem_singleton] at hy
-        subst hy
-        simp only [cb, hedef]
-        omega)
   have h₂ : ∀ y ∈ below :: l, |Complex.arg (dir y e / nL)| ≤ Real.pi / 2 :=
     fun y hy ↦ halfplane_nL (by
       rcases List.mem_cons.mp hy with rfl | hy
@@ -257,48 +273,25 @@ theorem winding_exit_left {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk 
       · have hx := (hl.2.2 y hy).2.2.1
         simp only [ca, hedef]
         split_ifs <;> omega)
-  have key := hopf_exit hne hsaw Complex.I_ne_zero nL_ne_zero h₁ h₂
-  rw [head_of_paraWalk hl hne, getLast_of_getLast? hz hne, dir_below_origin,
-    arg_div_I_of_up (by positivity)] at key
   have hze' : dir z e = nL := by
     apply Complex.ext
     · simp [dir_re, ca, cb, hzdef, hedef, nL]
       ring
     · simp [dir_im, cb, hzdef, hedef, nL]
-  rw [hze', div_self nL_ne_zero, Complex.arg_one] at key
-  have hadd := arg_div_eq_add_of_halfplanes (dir_ne_zero hbe) nL_ne_zero Complex.I_ne_zero
-    (h₁ e (by simp)) (h₂ below (by simp))
+  exact winding_exit_side hl hz hze he hbe rfl nL_ne_zero hze' h₂
     (by rw [arg_nL_div_I, abs_of_pos (by positivity)]; linarith [Real.pi_pos])
-  rw [hadd, arg_nL_div_I] at key
-  have hpi : Real.pi / 3 ≠ 0 := by positivity
-  have : (winding (below :: (l ++ [e])) : ℝ) * (Real.pi / 3) = ((1 : ℤ) : ℝ) * (Real.pi / 3) := by
-    rw [key]; push_cast; ring
-  exact_mod_cast mul_right_cancel₀ hpi this
+    (by rw [arg_nL_div_I]; push_cast; ring)
 
 theorem winding_exit_right {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l) {j : ℤ}
     (hz : l.getLast? = some ⟨(L : ℤ), j, true⟩) :
     winding (below :: (l ++ [⟨(L : ℤ) + 1, j, false⟩])) = -2 := by
-  have hne : l ≠ [] := by rintro rfl; simp at hz
   set z : HoneycombVertex := ⟨(L : ℤ), j, true⟩ with hzdef
   set e : HoneycombVertex := ⟨(L : ℤ) + 1, j, false⟩ with hedef
-  have hzl : z ∈ l := by
-    rw [← getLast_of_getLast? hz hne]; exact List.getLast_mem hne
-  have hj : 0 ≤ j := (hl.2.2 z hzl).1
   have hze : Adjacent z e := ⟨1, by simp [step, hzdef, hedef]⟩
   have he : e ∉ l := fun h ↦ by
     have := (hl.2.2 e h).2.2.2
     simp [hedef] at this
   have hbe : below ≠ e := by simp [below, hedef]
-  have hsaw := exit_saw hl hz hze he hbe
-  have h₁ : ∀ y ∈ l ++ [e], |Complex.arg (dir below y / Complex.I)| ≤ Real.pi / 2 :=
-    fun y hy ↦ im_nonneg_halfplane (by
-      rw [cb_below]
-      rcases List.mem_append.mp hy with hy | hy
-      · have := cb_nonneg_of_para (hl.2.2 y hy); omega
-      · simp only [List.mem_singleton] at hy
-        subst hy
-        simp only [cb, hedef]
-        omega)
   have h₂ : ∀ y ∈ below :: l, |Complex.arg (dir y e / nR)| ≤ Real.pi / 2 :=
     fun y hy ↦ halfplane_nR (by
       rcases List.mem_cons.mp hy with rfl | hy
@@ -307,23 +300,13 @@ theorem winding_exit_right {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk
       · have hx := (hl.2.2 y hy).2.2.2
         simp only [ca, hedef]
         split_ifs <;> omega)
-  have key := hopf_exit hne hsaw Complex.I_ne_zero nR_ne_zero h₁ h₂
-  rw [head_of_paraWalk hl hne, getLast_of_getLast? hz hne, dir_below_origin,
-    arg_div_I_of_up (by positivity)] at key
   have hze' : dir z e = nR := by
     apply Complex.ext
     · simp [dir_re, ca, cb, hzdef, hedef, nR]
       ring
     · simp [dir_im, cb, hzdef, hedef, nR]
-  rw [hze', div_self nR_ne_zero, Complex.arg_one] at key
-  have hadd := arg_div_eq_add_of_halfplanes (dir_ne_zero hbe) nR_ne_zero Complex.I_ne_zero
-    (h₁ e (by simp)) (h₂ below (by simp))
+  exact winding_exit_side hl hz hze he hbe rfl nR_ne_zero hze' h₂
     (by rw [arg_nR_div_I, abs_neg, abs_of_pos (by positivity)]; linarith [Real.pi_pos])
-  rw [hadd, arg_nR_div_I] at key
-  have hpi : Real.pi / 3 ≠ 0 := by positivity
-  have : (winding (below :: (l ++ [e])) : ℝ) * (Real.pi / 3) =
-      ((-2 : ℤ) : ℝ) * (Real.pi / 3) := by
-    rw [key]; push_cast; ring
-  exact_mod_cast mul_right_cancel₀ hpi this
+    (by rw [arg_nR_div_I]; push_cast; ring)
 
 end Combinatorics.HoneycombSAW

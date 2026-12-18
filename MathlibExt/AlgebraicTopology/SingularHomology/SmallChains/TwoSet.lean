@@ -192,222 +192,66 @@ lemma chainBothMap_comp {C' D E : OrderedTwoSetCover.{w}} (f : C' ⟶ D) (g : D 
   rw [smallChainMapOfImageLE_comp]
   rfl
 
+/-- A square `a ≫ b = c ≫ d` commutes if it maps along a morphism `φ : S ⟶ S'` between
+two ambient objects: `jP, jQ` map `P, Q` into `S` and `jP', jQ'` map `P', Q'` into `S'`, with
+`a ≫ jQ = jP`, `b ≫ jQ' = jQ ≫ φ`, `c ≫ jP' = jP ≫ φ` and `d ≫ jQ' = jP'`, and `jQ'` is a
+monomorphism. -/
+private lemma comp_eq_comp_of_mono_of_inclusions {𝒟 : Type*} [Category 𝒟]
+    {P Q P' Q' S S' : 𝒟} {a : P ⟶ Q} {b : Q ⟶ Q'} {c : P ⟶ P'} {d : P' ⟶ Q'}
+    {jP : P ⟶ S} {jQ : Q ⟶ S} {jP' : P' ⟶ S'} {jQ' : Q' ⟶ S'} {φ : S ⟶ S'} [Mono jQ']
+    (ha : a ≫ jQ = jP) (hb : b ≫ jQ' = jQ ≫ φ) (hc : c ≫ jP' = jP ≫ φ) (hd : d ≫ jQ' = jP') :
+    a ≫ b = c ≫ d :=
+  cube_lemma_of_mono jP jQ jP' jQ' a (𝟙 S) d (𝟙 S') c φ b φ
+    (by simpa using ha) (by simpa using hd) hc hb (by simp)
+
 /-- The square relating `mapInterLeft` to the chain maps of a map `f` of
 two-set covers commutes: `mapInterLeft C' ≫ chainLeftMap f = chainInterMap f ≫ mapInterLeft D`. -/
 lemma chainInterMap_naturality_left {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapInterLeft C'.left C'.right R ≫ chainLeftMap R f =
-      chainInterMap R f ≫ mapInterLeft D.left D.right R := by
-  apply (cancel_mono (smallChainInclusion R (smallCoverLeft D.left))).mp
-  have h_left : chainLeftMap R f ≫ smallChainInclusion R (smallCoverLeft D.left) =
-      smallChainInclusion R (smallCoverLeft C'.left) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_inter : chainInterMap R f ≫ smallChainInclusion R (smallCoverInter D.left D.right) =
-      smallChainInclusion R (smallCoverInter C'.left C'.right) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_map_left_C : mapInterLeft C'.left C'.right R ≫
-      smallChainInclusion R (smallCoverLeft C'.left) =
-      smallChainInclusion R (smallCoverInter C'.left C'.right) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h_map_left_D : mapInterLeft D.left D.right R ≫
-      smallChainInclusion R (smallCoverLeft D.left) =
-      smallChainInclusion R (smallCoverInter D.left D.right) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  calc (mapInterLeft C'.left C'.right R ≫ chainLeftMap R f) ≫
-        smallChainInclusion R (smallCoverLeft D.left)
-      = mapInterLeft C'.left C'.right R ≫
-          (chainLeftMap R f ≫ smallChainInclusion R (smallCoverLeft D.left)) := by
-        rw [Category.assoc]
-    _ = mapInterLeft C'.left C'.right R ≫
-          (smallChainInclusion R (smallCoverLeft C'.left) ≫ singularChainMap R f.f) := by
-        rw [h_left]
-    _ = (mapInterLeft C'.left C'.right R ≫
-          smallChainInclusion R (smallCoverLeft C'.left)) ≫ singularChainMap R f.f := by
-        rw [Category.assoc]
-    _ = smallChainInclusion R (smallCoverInter C'.left C'.right) ≫
-          singularChainMap R f.f := by
-        rw [h_map_left_C]
-    _ = chainInterMap R f ≫ smallChainInclusion R (smallCoverInter D.left D.right) := by
-        rw [← h_inter]
-    _ = chainInterMap R f ≫
-          (mapInterLeft D.left D.right R ≫ smallChainInclusion R (smallCoverLeft D.left)) := by
-        rw [h_map_left_D]
-    _ = (chainInterMap R f ≫ mapInterLeft D.left D.right R) ≫
-          smallChainInclusion R (smallCoverLeft D.left) := by
-        rw [Category.assoc]
+      chainInterMap R f ≫ mapInterLeft D.left D.right R :=
+  comp_eq_comp_of_mono_of_inclusions (smallChainMapOfLE_comp_inclusion R _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfLE_comp_inclusion R _ _ _)
 
 /-- The square relating `mapInterRight` to the chain maps of a map `f` of
 two-set covers commutes: `mapInterRight C' ≫ chainRightMap f = chainInterMap f ≫ mapInterRight D`. -/
 lemma chainInterMap_naturality_right {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapInterRight C'.left C'.right R ≫ chainRightMap R f =
-      chainInterMap R f ≫ mapInterRight D.left D.right R := by
-  apply (cancel_mono (smallChainInclusion R (smallCoverRight D.right))).mp
-  have h_right : chainRightMap R f ≫ smallChainInclusion R (smallCoverRight D.right) =
-      smallChainInclusion R (smallCoverRight C'.right) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_inter : chainInterMap R f ≫ smallChainInclusion R (smallCoverInter D.left D.right) =
-      smallChainInclusion R (smallCoverInter C'.left C'.right) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_map_right_C : mapInterRight C'.left C'.right R ≫
-      smallChainInclusion R (smallCoverRight C'.right) =
-      smallChainInclusion R (smallCoverInter C'.left C'.right) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h_map_right_D : mapInterRight D.left D.right R ≫
-      smallChainInclusion R (smallCoverRight D.right) =
-      smallChainInclusion R (smallCoverInter D.left D.right) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  calc (mapInterRight C'.left C'.right R ≫ chainRightMap R f) ≫
-        smallChainInclusion R (smallCoverRight D.right)
-      = mapInterRight C'.left C'.right R ≫
-          (chainRightMap R f ≫ smallChainInclusion R (smallCoverRight D.right)) := by
-        rw [Category.assoc]
-    _ = mapInterRight C'.left C'.right R ≫
-          (smallChainInclusion R (smallCoverRight C'.right) ≫ singularChainMap R f.f) := by
-        rw [h_right]
-    _ = (mapInterRight C'.left C'.right R ≫
-          smallChainInclusion R (smallCoverRight C'.right)) ≫ singularChainMap R f.f := by
-        rw [Category.assoc]
-    _ = smallChainInclusion R (smallCoverInter C'.left C'.right) ≫
-          singularChainMap R f.f := by
-        rw [h_map_right_C]
-    _ = chainInterMap R f ≫ smallChainInclusion R (smallCoverInter D.left D.right) := by
-        rw [← h_inter]
-    _ = chainInterMap R f ≫
-          (mapInterRight D.left D.right R ≫ smallChainInclusion R (smallCoverRight D.right)) := by
-        rw [h_map_right_D]
-    _ = (chainInterMap R f ≫ mapInterRight D.left D.right R) ≫
-          smallChainInclusion R (smallCoverRight D.right) := by
-        rw [Category.assoc]
+      chainInterMap R f ≫ mapInterRight D.left D.right R :=
+  comp_eq_comp_of_mono_of_inclusions (smallChainMapOfLE_comp_inclusion R _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfLE_comp_inclusion R _ _ _)
 
 /-- The square relating `mapLeftBoth` to the chain maps of a map `f` of
 two-set covers commutes: `mapLeftBoth C' ≫ chainBothMap f = chainLeftMap f ≫ mapLeftBoth D`. -/
 lemma chainLeftMap_naturality_both {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapLeftBoth C'.left C'.right R ≫ chainBothMap R f =
-      chainLeftMap R f ≫ mapLeftBoth D.left D.right R := by
-  apply (cancel_mono (smallChainInclusion R (smallCoverBoth D.left D.right))).mp
-  have h_left : chainLeftMap R f ≫ smallChainInclusion R (smallCoverLeft D.left) =
-      smallChainInclusion R (smallCoverLeft C'.left) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_both : chainBothMap R f ≫ smallChainInclusion R (smallCoverBoth D.left D.right) =
-      smallChainInclusion R (smallCoverBoth C'.left C'.right) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_map_left_C : mapLeftBoth C'.left C'.right R ≫
-      smallChainInclusion R (smallCoverBoth C'.left C'.right) =
-      smallChainInclusion R (smallCoverLeft C'.left) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h_map_left_D : mapLeftBoth D.left D.right R ≫
-      smallChainInclusion R (smallCoverBoth D.left D.right) =
-      smallChainInclusion R (smallCoverLeft D.left) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  calc (mapLeftBoth C'.left C'.right R ≫ chainBothMap R f) ≫
-        smallChainInclusion R (smallCoverBoth D.left D.right)
-      = mapLeftBoth C'.left C'.right R ≫
-          (chainBothMap R f ≫ smallChainInclusion R (smallCoverBoth D.left D.right)) := by
-        rw [Category.assoc]
-    _ = mapLeftBoth C'.left C'.right R ≫
-          (smallChainInclusion R (smallCoverBoth C'.left C'.right) ≫ singularChainMap R f.f) := by
-        rw [h_both]
-    _ = (mapLeftBoth C'.left C'.right R ≫
-          smallChainInclusion R (smallCoverBoth C'.left C'.right)) ≫ singularChainMap R f.f := by
-        rw [Category.assoc]
-    _ = smallChainInclusion R (smallCoverLeft C'.left) ≫ singularChainMap R f.f := by
-        rw [h_map_left_C]
-    _ = chainLeftMap R f ≫ smallChainInclusion R (smallCoverLeft D.left) := by
-        rw [← h_left]
-    _ = chainLeftMap R f ≫
-          (mapLeftBoth D.left D.right R ≫
-            smallChainInclusion R (smallCoverBoth D.left D.right)) := by
-        rw [h_map_left_D]
-    _ = (chainLeftMap R f ≫ mapLeftBoth D.left D.right R) ≫
-          smallChainInclusion R (smallCoverBoth D.left D.right) := by
-        rw [Category.assoc]
+      chainLeftMap R f ≫ mapLeftBoth D.left D.right R :=
+  comp_eq_comp_of_mono_of_inclusions (smallChainMapOfLE_comp_inclusion R _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfLE_comp_inclusion R _ _ _)
 
 /-- The square relating `mapRightBoth` to the chain maps of a map `f` of
 two-set covers commutes: `mapRightBoth C' ≫ chainBothMap f = chainRightMap f ≫ mapRightBoth D`. -/
 lemma chainRightMap_naturality_both {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapRightBoth C'.left C'.right R ≫ chainBothMap R f =
-      chainRightMap R f ≫ mapRightBoth D.left D.right R := by
-  apply (cancel_mono (smallChainInclusion R (smallCoverBoth D.left D.right))).mp
-  have h_right : chainRightMap R f ≫ smallChainInclusion R (smallCoverRight D.right) =
-      smallChainInclusion R (smallCoverRight C'.right) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_both : chainBothMap R f ≫ smallChainInclusion R (smallCoverBoth D.left D.right) =
-      smallChainInclusion R (smallCoverBoth C'.left C'.right) ≫ singularChainMap R f.f :=
-    smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _
-  have h_map_right_C : mapRightBoth C'.left C'.right R ≫
-      smallChainInclusion R (smallCoverBoth C'.left C'.right) =
-      smallChainInclusion R (smallCoverRight C'.right) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h_map_right_D : mapRightBoth D.left D.right R ≫
-      smallChainInclusion R (smallCoverBoth D.left D.right) =
-      smallChainInclusion R (smallCoverRight D.right) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  calc (mapRightBoth C'.left C'.right R ≫ chainBothMap R f) ≫
-        smallChainInclusion R (smallCoverBoth D.left D.right)
-      = mapRightBoth C'.left C'.right R ≫
-          (chainBothMap R f ≫ smallChainInclusion R (smallCoverBoth D.left D.right)) := by
-        rw [Category.assoc]
-    _ = mapRightBoth C'.left C'.right R ≫
-          (smallChainInclusion R (smallCoverBoth C'.left C'.right) ≫ singularChainMap R f.f) := by
-        rw [h_both]
-    _ = (mapRightBoth C'.left C'.right R ≫
-          smallChainInclusion R (smallCoverBoth C'.left C'.right)) ≫ singularChainMap R f.f := by
-        rw [Category.assoc]
-    _ = smallChainInclusion R (smallCoverRight C'.right) ≫ singularChainMap R f.f := by
-        rw [h_map_right_C]
-    _ = chainRightMap R f ≫ smallChainInclusion R (smallCoverRight D.right) := by
-        rw [← h_right]
-    _ = chainRightMap R f ≫
-          (mapRightBoth D.left D.right R ≫
-            smallChainInclusion R (smallCoverBoth D.left D.right)) := by
-        rw [h_map_right_D]
-    _ = (chainRightMap R f ≫ mapRightBoth D.left D.right R) ≫
-          smallChainInclusion R (smallCoverBoth D.left D.right) := by
-        rw [Category.assoc]
+      chainRightMap R f ≫ mapRightBoth D.left D.right R :=
+  comp_eq_comp_of_mono_of_inclusions (smallChainMapOfLE_comp_inclusion R _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfMapsTo_comp_inclusion R f.f _ _ _)
+    (smallChainMapOfLE_comp_inclusion R _ _ _)
 
 end CoverFunctorial
 
 lemma squareTwoSet (A B : Set X) (R : C) :
-    mapInterLeft A B R ≫ mapLeftBoth A B R = mapInterRight A B R ≫ mapRightBoth A B R := by
-  have h_left_both : mapLeftBoth A B R ≫ smallChainInclusion R (smallCoverBoth A B) =
-      smallChainInclusion R (smallCoverLeft A) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h_inter_left : mapInterLeft A B R ≫ smallChainInclusion R (smallCoverLeft A) =
-      smallChainInclusion R (smallCoverInter A B) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h1 : mapInterLeft A B R ≫ mapLeftBoth A B R ≫ smallChainInclusion R (smallCoverBoth A B) =
-      smallChainInclusion R (smallCoverInter A B) := by
-    calc mapInterLeft A B R ≫ mapLeftBoth A B R ≫ smallChainInclusion R (smallCoverBoth A B)
-        = mapInterLeft A B R ≫ smallChainInclusion R (smallCoverLeft A) := by
-          rw [h_left_both]
-      _ = smallChainInclusion R (smallCoverInter A B) := by
-          rw [h_inter_left]
-  have h_right_both : mapRightBoth A B R ≫ smallChainInclusion R (smallCoverBoth A B) =
-      smallChainInclusion R (smallCoverRight B) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h_inter_right : mapInterRight A B R ≫ smallChainInclusion R (smallCoverRight B) =
-      smallChainInclusion R (smallCoverInter A B) :=
-    smallChainMapOfLE_comp_inclusion R _ _ _
-  have h2 : mapInterRight A B R ≫ mapRightBoth A B R ≫ smallChainInclusion R (smallCoverBoth A B) =
-      smallChainInclusion R (smallCoverInter A B) := by
-    calc mapInterRight A B R ≫ mapRightBoth A B R ≫ smallChainInclusion R (smallCoverBoth A B)
-        = mapInterRight A B R ≫ smallChainInclusion R (smallCoverRight B) := by
-          rw [h_right_both]
-      _ = smallChainInclusion R (smallCoverInter A B) := by
-          rw [h_inter_right]
-  have heq : (mapInterLeft A B R ≫ mapLeftBoth A B R) ≫ smallChainInclusion R (smallCoverBoth A B) =
-      (mapInterRight A B R ≫ mapRightBoth A B R) ≫ smallChainInclusion R (smallCoverBoth A B) := by
-    calc (mapInterLeft A B R ≫ mapLeftBoth A B R) ≫ smallChainInclusion R (smallCoverBoth A B)
-        = mapInterLeft A B R ≫ mapLeftBoth A B R ≫ smallChainInclusion R (smallCoverBoth A B) := by
-          rw [Category.assoc]
-      _ = smallChainInclusion R (smallCoverInter A B) := by
-          rw [h1]
-      _ = mapInterRight A B R ≫ mapRightBoth A B R ≫
-          smallChainInclusion R (smallCoverBoth A B) := by
-          rw [← h2]
-      _ = (mapInterRight A B R ≫ mapRightBoth A B R) ≫
-          smallChainInclusion R (smallCoverBoth A B) := by
-          rw [Category.assoc]
-  exact (cancel_mono (smallChainInclusion R (smallCoverBoth A B))).mp heq
+    mapInterLeft A B R ≫ mapLeftBoth A B R = mapInterRight A B R ≫ mapRightBoth A B R :=
+  comp_eq_comp_of_mono_of_inclusions (φ := 𝟙 _) (smallChainMapOfLE_comp_inclusion R _ _ _)
+    ((smallChainMapOfLE_comp_inclusion R _ _ _).trans (Category.comp_id _).symm)
+    ((smallChainMapOfLE_comp_inclusion R _ _ _).trans (Category.comp_id _).symm)
+    (smallChainMapOfLE_comp_inclusion R _ _ _)
 
 theorem chainIsPushout (A B : Set X) (R : C) :
     IsPushout (mapInterLeft A B R) (mapInterRight A B R)

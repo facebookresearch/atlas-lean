@@ -253,29 +253,33 @@ private def pqRFibonacciWeight (x y p q : R) (m d k : ℕ) : R :=
 private def pqRFibonacciTerm (r : ℕ) (x y p q : R) (m n k : ℕ) : R :=
   if (r + 1) * k < n then pqRFibonacciWeight x y p q m (n - 1 - (r + 1) * k) k else 0
 
+/-- Zero-padding a sum over $k \le N / d$: for `f : ℕ → M` with values in an additive
+commutative monoid, if $0 < d$ and $N / d + 1 \le b$, then the sum of `f k` over
+`k ∈ range (N / d + 1)` equals the sum over `k ∈ range b` of `f k` when $d k \le N$ and of $0$
+otherwise. -/
+private theorem sum_range_div_eq_sum_ite {M : Type*} [AddCommMonoid M] (f : ℕ → M) {d : ℕ}
+    (hd : 0 < d) (N b : ℕ) (h : N / d + 1 ≤ b) :
+    ∑ k ∈ Finset.range (N / d + 1), f k = ∑ k ∈ Finset.range b, if d * k ≤ N then f k else 0 := by
+  rw [← Finset.sum_filter]
+  refine Finset.sum_congr (Finset.ext fun k => ?_) fun _ _ => rfl
+  have hk : k ≤ N / d ↔ k * d ≤ N := Nat.le_div_iff_mul_le hd
+  rw [Finset.mem_filter, Finset.mem_range, Finset.mem_range, Nat.mul_comm d k]
+  omega
+
 private theorem pqRFibonacci_eq_sum_term (r : ℕ) (x y p q : R) (m n b : ℕ) (h : n ≤ b) :
     pqRFibonacci r x y p q m n = ∑ k ∈ Finset.range b, pqRFibonacciTerm r x y p q m n k := by
   cases n with
   | zero => simp [pqRFibonacci_zero, pqRFibonacciTerm]
   | succ n =>
-    rw [pqRFibonacci]
-    have hmem (k : ℕ) : k ∈ Finset.range (n / (r + 1) + 1) ↔ (r + 1) * k < n + 1 := by
-      simp only [Finset.mem_range, Nat.lt_succ_iff, Nat.le_div_iff_mul_le (Nat.succ_pos r),
-        Nat.mul_comm k (r + 1)]
-    calc
-      _ = ∑ k ∈ Finset.range (n / (r + 1) + 1), pqRFibonacciTerm r x y p q m (n + 1) k := by
-        apply Finset.sum_congr rfl
-        intro k hk
-        have hk' := (hmem k).mp hk
-        have hmul : (r + 1) * k = r * k + k := Nat.succ_mul r k
-        simp only [pqRFibonacciTerm, ite_eq_left hk', Nat.add_sub_cancel, pqRFibonacciWeight]
-        rw [show n + 1 - (r + 1) * k = n - (r + 1) * k + 1 by omega,
-          show n - r * k = n - (r + 1) * k + k by omega]
-      _ = _ := by
-        have hdiv := Nat.div_le_self n (r + 1)
-        refine Finset.sum_subset (Finset.range_mono (by omega)) ?_
-        intro k _ hk
-        exact ite_eq_right (fun hk' => hk ((hmem k).mpr hk'))
+    have hdiv := Nat.div_le_self n (r + 1)
+    rw [pqRFibonacci, sum_range_div_eq_sum_ite _ (d := r + 1) (Nat.succ_pos r) n b (by omega)]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [pqRFibonacciTerm, Nat.lt_succ_iff, Nat.add_sub_cancel]
+    split_ifs with hk
+    · have hmul : (r + 1) * k = r * k + k := Nat.succ_mul r k
+      rw [pqRFibonacciWeight, show n + 1 - (r + 1) * k = n - (r + 1) * k + 1 by omega,
+        show n - r * k = n - (r + 1) * k + k by omega]
+    · rfl
 
 private theorem pqRFibonacciTerm_zero_right (r : ℕ) (x y p q b : R) (m n : ℕ) (hn : 0 < n) :
     pqRFibonacciTerm r x y p q m (n + 1) 0 =
@@ -458,19 +462,9 @@ public theorem pqRLucas_eq_succ_mul_sub {K : Type*} [Field K] {r : ℕ} (hr : 1 
           if k = 0 then 0 else s * p ^ d * pqBinomial p q (n - r * k) (k - 1)) * x ^ d * y ^ k
     -- Use the same zero-padded range for all three sums.
     have hV : pqRLucas r s x y p q m (n + 1) = ∑ k ∈ Finset.range (n + 2),
-        if (r + 1) * k ≤ n + 1 then v k else 0 := by
-      change (∑ k ∈ Finset.range ((n + 1) / (r + 1) + 1), v k) = _
-      have hmem (k : ℕ) : k ∈ Finset.range ((n + 1) / (r + 1) + 1) ↔
-          (r + 1) * k ≤ n + 1 := by
-        rw [Finset.mem_range, Nat.lt_succ_iff, Nat.le_div_iff_mul_le (by omega), Nat.mul_comm]
-      calc
-        _ = ∑ k ∈ Finset.range ((n + 1) / (r + 1) + 1),
-            if (r + 1) * k ≤ n + 1 then v k else 0 := by
-          exact Finset.sum_congr rfl fun k hk => (ite_eq_left ((hmem k).mp hk)).symm
-        _ = _ := by
-          refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ (Nat.div_le_self ..))) ?_
-          intro k _ hk
-          exact ite_eq_right (mt (hmem k).mpr hk)
+        if (r + 1) * k ≤ n + 1 then v k else 0 :=
+      sum_range_div_eq_sum_ite v (d := r + 1) (by omega) (n + 1) (n + 2)
+        (Nat.succ_le_succ (Nat.div_le_self ..))
     rw [hV, pqRFibonacci_eq_sum_term r x y p q m (n + 1) (n + 2) (Nat.le_succ _),
       pqRFibonacci_eq_sum_term r (x / p) (y / q) p q m (n + 2) (n + 2) le_rfl, mul_assoc]
     simp only [Finset.mul_sum, ← Finset.sum_add_distrib]

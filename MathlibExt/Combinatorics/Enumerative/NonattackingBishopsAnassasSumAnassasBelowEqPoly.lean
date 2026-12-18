@@ -59,6 +59,22 @@ private theorem prod_range_sub_eq_factorial_mul_choose (X j : ℕ) :
   push_cast
   ring
 
+/-- If `f x = 0` for every `x < r`, then `∑_{x < r + n} f x = ∑_{x < n} f (r + x)`. -/
+private theorem sum_range_add_of_eq_zero (r n : ℕ) {f : ℕ → ℚ} (hf : ∀ x < r, f x = 0) :
+    ∑ x ∈ range (r + n), f x = ∑ x ∈ range n, f (r + x) := by
+  rw [sum_range_add, sum_eq_zero fun x hx => hf x (mem_range.mp hx), zero_add]
+
+/-- Vandermonde's identity behind the prefactor `a.choose r`, in `ℚ`: if `a - r + b = N` whenever
+`r ≤ a`, then `a.choose r * ∑_{e=0}^{n} (a - r).choose e * b.choose (n - e)` equals
+`a.choose r * N.choose n`. When `a < r` both sides vanish. -/
+private theorem choose_mul_vandermonde_Q (a r b n N : ℕ) (hN : r ≤ a → a - r + b = N) :
+    (a.choose r : ℚ) * ∑ e ∈ range (n + 1), ((a - r).choose e : ℚ) * (b.choose (n - e) : ℚ)
+      = (a.choose r : ℚ) * (N.choose n : ℚ) := by
+  rw [← vandermonde_Q]
+  by_cases h : r ≤ a
+  · rw [hN h]
+  · simp [Nat.choose_eq_zero_of_lt (not_le.mp h)]
+
 private theorem inner_sum_eq (m k j p c : ℕ) (hc : p + k - j ≤ c) (hcp : c ≤ k + p)
     (hjpk : j ≤ p + k) :
     (∑ b ∈ range (j + 1),
@@ -66,21 +82,9 @@ private theorem inner_sum_eq (m k j p c : ℕ) (hc : p + k - j ≤ c) (hcp : c �
         ((m.choose c : ℚ) * (b.choose (k + p - c) : ℚ)))
     = (m.choose c : ℚ) *
       ((p.choose (k + p - c) : ℚ) * (c.choose (c - (p + k - j)) : ℚ)) := by
-  have hrj : k + p - c ≤ j := by omega
-  have hsplit : j + 1 = (k + p - c) + (j + 1 - (k + p - c)) := by omega
-  rw [hsplit, Finset.sum_range_add]
-  have hzero : (∑ b ∈ range (k + p - c),
-      (p.choose b : ℚ) * (k.choose (j - b) : ℚ) *
-        ((m.choose c : ℚ) * (b.choose (k + p - c) : ℚ))) = 0 := by
-    apply sum_eq_zero
-    intro b hb
-    have hlt : b < k + p - c := mem_range.mp hb
-    have hz : (b.choose (k + p - c) : ℚ) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero]
-    simp [hz]
-  rw [hzero, zero_add]
-  have hlen : j + 1 - (k + p - c) = j - (k + p - c) + 1 := by omega
-  rw [hlen]
+  have hsplit : j + 1 = (k + p - c) + (j - (k + p - c) + 1) := by omega
+  rw [hsplit, sum_range_add_of_eq_zero (k + p - c) _
+    fun b hb => by simp [Nat.choose_eq_zero_of_lt hb]]
   have hterm : ∀ u ∈ range (j - (k + p - c) + 1),
       (p.choose (k + p - c + u) : ℚ) * (k.choose (j - (k + p - c + u)) : ℚ) *
         ((m.choose c : ℚ) * ((k + p - c + u).choose (k + p - c) : ℚ))
@@ -101,18 +105,8 @@ private theorem inner_sum_eq (m k j p c : ℕ) (hc : p + k - j ≤ c) (hcp : c �
         (((p - (k + p - c)).choose u : ℚ) * (k.choose (j - (k + p - c) - u) : ℚ)))
   · exact sum_congr rfl hterm
   · rw [← mul_sum, ← mul_sum]
-    have hv := vandermonde_Q (p - (k + p - c)) k (j - (k + p - c))
-    by_cases hrp : k + p - c ≤ p
-    · congr 1
-      congr 1
-      rw [← hv]
-      have e1 : p - (k + p - c) + k = c := by omega
-      have e2 : j - (k + p - c) = c - (p + k - j) := by omega
-      rw [e1, e2]
-    · have hgt : p < k + p - c := by omega
-      have hz : (p.choose (k + p - c) : ℚ) = 0 := by
-        rw [Nat.choose_eq_zero_of_lt hgt, Nat.cast_zero]
-      simp [hz]
+    have e2 : j - (k + p - c) = c - (p + k - j) := by omega
+    rw [e2, choose_mul_vandermonde_Q p (k + p - c) k (c - (p + k - j)) c (by omega)]
 
 private theorem choose_mul_choose_eq_sum (m k j p : ℕ) (hjk : j ≤ k) (hkm : k ≤ m) :
     (m.choose (p + k - j) : ℚ) * ((m - k + j).choose j : ℚ)
@@ -129,32 +123,18 @@ private theorem choose_mul_choose_eq_sum (m k j p : ℕ) (hjk : j ≤ k) (hkm : 
     have hv := vandermonde_Q m b (k + p)
     rw [hv, mul_sum]
   rw [hstep1, sum_comm]
-  have htkp : p + k - j ≤ k + p := by omega
-  have hsplit : k + p + 1 = (p + k - j) + (k + p + 1 - (p + k - j)) := by omega
-  rw [hsplit, Finset.sum_range_add]
-  have hzero : (∑ c ∈ range (p + k - j), ∑ b ∈ range (j + 1),
-      (p.choose b : ℚ) * (k.choose (j - b) : ℚ) *
-        ((m.choose c : ℚ) * (b.choose (k + p - c) : ℚ))) = 0 := by
-    apply sum_eq_zero
-    intro c hc
-    apply sum_eq_zero
-    intro b hb
+  have hsplit : k + p + 1 = (p + k - j) + (j + 1) := by omega
+  rw [hsplit, sum_range_add_of_eq_zero (p + k - j) _ fun c hc => sum_eq_zero fun b hb => by
     have hlt : b < k + p - c := by
-      have hc' := mem_range.mp hc
       have hb' := mem_range.mp hb
       omega
-    have hz : (b.choose (k + p - c) : ℚ) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero]
-    simp [hz]
-  rw [hzero, zero_add]
-  have hlen : k + p + 1 - (p + k - j) = j + 1 := by omega
-  rw [hlen]
+    simp [Nat.choose_eq_zero_of_lt hlt]]
   have hstepE : (∑ e ∈ range (j + 1), ∑ b ∈ range (j + 1),
         (p.choose b : ℚ) * (k.choose (j - b) : ℚ) *
           ((m.choose (p + k - j + e) : ℚ) * (b.choose (k + p - (p + k - j + e)) : ℚ)))
       = (∑ e ∈ range (j + 1),
         (m.choose (p + k - j) : ℚ) *
-          ((p.choose (j - e) : ℚ) * ((m - (p + k - j)).choose e : ℚ))) := by
+          (((m - (p + k - j)).choose e : ℚ) * (p.choose (j - e) : ℚ))) := by
     apply sum_congr rfl
     intro e he
     have hecp : p + k - j + e ≤ k + p := by
@@ -174,21 +154,7 @@ private theorem choose_mul_choose_eq_sum (m k j p : ℕ) (hjk : j ≤ k) (hkm : 
     have htri := trinomial_cast m (p + k - j + e) (p + k - j) (by omega)
     rw [hct] at htri
     linear_combination (p.choose (j - e) : ℚ) * htri
-  rw [hstepE, ← mul_sum]
-  have hv := vandermonde_Q (m - (p + k - j)) p j
-  rw [show (∑ e ∈ range (j + 1),
-      (p.choose (j - e) : ℚ) * ((m - (p + k - j)).choose e : ℚ))
-      = ∑ e ∈ range (j + 1),
-        ((m - (p + k - j)).choose e : ℚ) * (p.choose (j - e) : ℚ) from
-      sum_congr rfl (fun e _ => mul_comm _ _)]
-  rw [← hv]
-  by_cases htm : p + k - j ≤ m
-  · have e : m - (p + k - j) + p = m - k + j := by omega
-    rw [e]
-  · have hgt : m < p + k - j := by omega
-    have hz : (m.choose (p + k - j) : ℚ) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt hgt, Nat.cast_zero]
-    simp [hz]
+  rw [hstepE, ← mul_sum, choose_mul_vandermonde_Q m (p + k - j) p j (m - k + j) (by omega)]
 
 private theorem choose_eq_stirlingFirst_sum_Q (x : ℚ) (n : ℕ) :
     Ring.choose x n = ∑ d ∈ range (n + 1),
