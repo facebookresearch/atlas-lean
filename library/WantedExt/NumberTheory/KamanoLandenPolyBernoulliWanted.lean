@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.KamanoLandenConnection
 public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulli
 public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulliGeneralizedMultiplePolylogSumFormula
 public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulliCSumFormula
@@ -57,42 +58,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Coefficient recursion for multiple polylogarithms.** For a finite list $\ell$ of natural
-numbers and $m \in \mathbb{N}$, the real number $c_\ell(m)$ is defined by recursion on $\ell$:
-for the empty list, $c_{()}(m)$ is $1$ if $m = 0$ and $0$ otherwise; for the list $(a, \ell')$
-with first entry $a$ followed by the list $\ell'$,
-$c_{(a, \ell')}(m) = \big(\sum_{m' < m} c_{\ell'}(m')\big) / m^a$.
-
-The multiple polylogarithm $\mathrm{Li}_{(k_1, \dots, k_r)}(z)$ is defined as the power series
-whose coefficient of $z^m$ is $c_{(k_r, \dots, k_1)}(m)$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1,
-definition of `Li_k(z)`. -/
-public noncomputable def multiplePolylogCoeffRev : List ℕ → ℕ → ℝ
-  | [], m => if m = 0 then 1 else 0
-  | a :: rs, m => (∑ m' ∈ Finset.range m, multiplePolylogCoeffRev rs m') / (m : ℝ) ^ a
-
-/-- **Multiple polylogarithm.** For a finite sequence $k = (k_1, \dots, k_r)$ of natural numbers
-with $r \ge 1$, the multiple polylogarithm is the formal power series
-$$\mathrm{Li}_k(z) = \sum_{0 < m_1 < \cdots < m_r} \frac{z^{m_r}}{m_1^{k_1} \cdots m_r^{k_r}}$$
-in $\mathbb{R}[[z]]$; for the empty sequence it is the constant series $1$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1. -/
-public noncomputable def multiplePolylog (k : List ℕ) : ℝ⟦X⟧ :=
-  mk (multiplePolylogCoeffRev k.reverse)
-
-/-- **Depth-one multiple polylogarithm.** For every natural number $a$ and every integer
-$m \ge 1$, the coefficient of $z^m$ in the multiple polylogarithm $\mathrm{Li}_{(a)}(z)$ is
-$1/m^a$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1. -/
-public theorem coeff_multiplePolylog_singleton (a : ℕ) {m : ℕ} (hm : 0 < m) :
-    coeff m (multiplePolylog [a]) = 1 / (m : ℝ) ^ a := by
-  simp [multiplePolylog, multiplePolylogCoeffRev, Finset.sum_ite_eq', hm]
-
 /-- **Depth-one non-strict multiple polylogarithm.** For all natural numbers $a$ and $m$, the
 coefficient of $z^m$ in the non-strict multiple polylogarithm $\mathrm{Li}^{\star}_{(a)}(z)$ is
 $1/m^a$, with the conventions $0^0 = 1$ and $1/0 = 0$. In particular
@@ -112,27 +77,6 @@ Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 2.
 public theorem hoffmanDual_small_values :
     hoffmanDual [1] = [1] ∧ hoffmanDual [3] = [1, 1, 1] ∧ hoffmanDual [1, 2] = [2, 1] := by
   decide
-
-
-/-- **Landen connection formula** (Okuda–Ueno). Let $n \ge 0$ and let $k = (k_1, \dots, k_r)$ be
-an index of weight $n$, that is, a finite sequence of positive integers with sum $n$. Then the
-multiple polylogarithms satisfy the identity
-$$\mathrm{Li}_k\left(\frac{z}{z - 1}\right) = (-1)^r \sum_{k'} \mathrm{Li}_{k'}(z)$$
-in $\mathbb{R}[[z]]$, where $\mathrm{Li}_k(z) \in \mathbb{R}[[z]]$ is the multiple polylogarithm,
-$\frac{z}{z - 1}$ stands for the series $-\sum_{m \ge 1} z^m$ substituted into $\mathrm{Li}_k$, and
-the sum runs over all indices $k'$ of weight $n$ from which $k$ is obtained by adding up blocks of
-consecutive entries; equivalently, every partial sum $k_1 + \cdots + k_j$ of $k$ is also a partial
-sum of $k'$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Theorem 1
-(quoting Okuda and Ueno, Prop. 9). -/
-public theorem_wanted multiplePolylog_landen_connection {n : ℕ} (k : Composition n) :
-    subst (-(X * mk fun _ => (1 : ℝ))) (multiplePolylog k.blocks) =
-      (-1 : ℝ) ^ k.length •
-        ∑ k' : Composition n with k.boundaries ⊆ k'.boundaries, multiplePolylog k'.blocks
-
-
 
 end
 
