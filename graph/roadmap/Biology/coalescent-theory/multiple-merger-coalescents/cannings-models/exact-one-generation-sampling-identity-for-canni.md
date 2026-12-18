@@ -10,14 +10,25 @@ In particular, the probability that two sampled children share a parent is $P_N(
 
 ## Depends on
 
+
 - [Cannings model](cannings-model.md)
+- [Offspring numbers of a parent map](offspring.md)
+- [Probability of an event for the parents of a sample](sample-prob.md)
+- [Expectation under a Cannings model](expect.md)
+- [Coalescence probability of a Cannings model](coal-prob.md)
 
 ## Expansion
 
-1. The identity, from the exchangeability of parents and of children.
-2. The case $b = 2$, which gives the pair-coalescence probability $c_N$.
-3. A sweepstake example: with probability $c_N$ all children choose one uniform parent, and otherwise parents are a uniform bijection. Then $P_N(\{1,2\}\{3\}) = 0$ and $P_N(\{1,2,3\}) = c_N$ exactly.
-4. A check that the five partitions of $[3]$ have probabilities summing to $1$.
+1. For $N\ge 3$, analyze the sweepstake law in which all children share one uniformly chosen parent with probability $c_N$, and otherwise the child-to-parent map is a uniformly chosen bijection. Show that the partition with blocks $\{1,2\}$ and $\{3\}$ has probability $0$, and that the partition with the sole block $\{1,2,3\}$ has probability $c_N$.
+2. For a sample of three distinct children in a Cannings model with $N\ge 3$, check explicitly that the five partition probabilities sum to $1$: the all-singleton partition, the three partitions with one pair and one singleton, and the one-block partition.
+
+## Proof depends on
+
+- [Sampling probability for a specified tuple of parents](specified-parent-tuple-prob.md)
+- [Exchangeability of samples](sum-law-comp-emb.md)
+- [Exchangeable offspring numbers](expect-offspring-comp-perm.md)
+- [Pair-coalescence probability as an offspring factorial moment](pair-coalescence-factorial-moment.md)
+- [The probabilities of the parent maps sum to one](sum-to-real-law.md)
 
 ## Sources
 
