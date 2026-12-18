@@ -26,6 +26,9 @@ be distilled, while mixtures of stabilizer states give no advantage.
 - [Gate teleportation](gate-teleportation.md)
 - [Universality from transversal gates and gauge fixing](universality-from-transversal-gates-and-gauge-fixing.md)
 - [Robustness of magic](robustness-of-magic.md)
+- [Two T-type magic states yield a phase ancilla](t-type-parity-phase-ancilla.md)
+- [Heralded implementation of the minus-pi-over-six phase gate](t-type-phase-gate-implementation.md)
+- [Abort and error bounds for budgeted magic-state simulation](magic-state-simulation-error-budget.md)
 
 ## Related topics
 
