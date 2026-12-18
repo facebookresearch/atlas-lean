@@ -13,21 +13,29 @@ Clause 1 gives a very restricted fragment of constant-free, equality-free two-va
 
 ## Depends on
 
+
 - [Concept](../alc-description-logic/concept.md)
 - [Interpretation](../alc-description-logic/interpretation.md)
 - [Models TBox](../alc-description-logic/models-tbox.md)
 - [The description logic ALCSCC++ with global and local cardinality constraints](description-logics-with-cardinality-constraints/alcscc-with-global-and-local-cardinality.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Conjunctive Query](description-logics-with-cardinality-constraints/conjunctive-query.md)
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The four-variable square-closure query](square-closure-query.md)
+- [Falsifying the square-closure query under a role cover forces squares to close](role-cover-query-enforces-square-closure.md)
+- [Cardinality encoding of a role cover in ALCSCC++](role-cover-cardinality-encoding.md)
 
 ## Expansion
 
-The reduction is from the looping problem for deterministic Turing machines started on the empty tape (whether its run from the empty tape repeats a configuration, and so, by determinism, runs forever periodically; the source notes that this problem is undecidable). For a machine $\mathcal{M}$ one builds an $\mathcal{ALC}^{\mathrm{cov}}$ TBox $\mathcal{T}$ and a CQ $Q$ such that $\mathcal{M}$ loops iff some finite model of $\mathcal{T}$ does not satisfy $Q$ (Proposition 24); the TBox uses only two variables, no constants and no equality, while the query $Q = \exists x, y, x', y'.\, v(x,y) \wedge h(x,x') \wedge h(y,y') \wedge \bar v(x',y')$ (query (5) of the source) has four variables. Here $\bar v$ is a separate role, and the role cover axiom $\mathrm{cov}(v, \bar v)$ (axiom (6)) makes $\bar v$ hold between any two elements that are not $v$-connected, so $Q$ detects a square that fails to close: $x \to y$ is a $v$-edge and $x \to x'$, $y \to y'$ are $h$-edges, but $x'$ and $y'$ are not $v$-connected. Clause 2 follows because $\mathcal{ALCSCC}^{++}$ subsumes $\mathcal{ALC}^{\mathrm{cov}}$ and has only finite interpretations, so its entailment is finite entailment.
+The starting decision problem is whether the blank-tape run of a deterministic Turing machine repeats a full configuration: tape contents, head position, and state. Determinism makes the run periodic from the first occurrence of the repeated configuration. The undecidability of this looping problem is a separate prerequisite from the undecidability of halting.
 
-A good expansion links a page for the undecidability of the looping problem for deterministic Turing machines started on the empty tape, which has no page yet, and for Proposition 24.
+Proposition 24 requires an effective construction of an $\mathcal{ALC}^{\mathrm{cov}}$ TBox $\mathcal T$ from the machine, using the cover axiom (6) and the machine axioms (7)–(18) of Table 1. The TBox has a constant-free, equality-free two-variable first-order presentation; the fixed query $Q$ in (5) uses four variables. Under the cover, a missing closing $v$-edge supplies a $\bar v$-edge and hence a match for $Q$. A match does not by itself establish that the closing $v$-edge is absent, since the covering roles can overlap. The two directions of Proposition 24 are to build a finite model of $\mathcal T$ falsifying $Q$ from a looping run, and to recover a repeated machine configuration from any such finite countermodel.
+
+For Corollary 26, the cardinality encoding of each role cover, together with the inclusion of ordinary $\mathcal{ALC}$ in $\mathcal{ALCSCC}^{++}$, preserves the finite models on the original signature and leaves the query unchanged. Since $\mathcal{ALCSCC}^{++}$ uses only finite interpretations, the translated entailment problem is exactly the finite entailment problem of Theorem 25.
 
 ## Sources
 
