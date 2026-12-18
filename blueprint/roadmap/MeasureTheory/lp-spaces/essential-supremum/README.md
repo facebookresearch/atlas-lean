@@ -1,4 +1,0 @@
-# Essential supremum
-
-- [The L^p norm tends to the essential supremum](lp-norms-and-the-essential-supremum/README.md)
-- [The essential supremum of a continuous map is its supremum](essential-supremum-of-continuous-maps/README.md)
