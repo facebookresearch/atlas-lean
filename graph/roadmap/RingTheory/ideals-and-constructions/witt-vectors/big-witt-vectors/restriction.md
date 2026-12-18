@@ -8,18 +8,17 @@ This homomorphism is natural in the coefficient ring $A$.
 
 ## Depends on
 
+
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Truncation sets for big Witt vectors](witt-truncation-set.md)
+- [The big Witt ring on an arbitrary truncation set](big-witt-ring-on-truncation-set.md)
 
 ## Proof depends on
 
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
-
-## Expansion
-
-The construction of the big Witt ring on a divisor-closed set is not yet a local prerequisite.
 
 ## Sources
 
