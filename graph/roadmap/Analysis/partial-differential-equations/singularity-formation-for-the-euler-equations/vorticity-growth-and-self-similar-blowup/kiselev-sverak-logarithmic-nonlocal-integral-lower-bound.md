@@ -32,6 +32,7 @@ Here $r$ and $\phi$ are polar coordinates about the origin.
 
 ## Proof depends on
 
+None.
 
 ## Expansion
 

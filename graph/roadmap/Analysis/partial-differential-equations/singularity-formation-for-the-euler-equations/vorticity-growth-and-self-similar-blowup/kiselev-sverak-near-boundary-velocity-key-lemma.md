@@ -8,7 +8,7 @@ Q(x_1,x_2)=D^+\cap\{y:y_1\ge x_1,\ y_2\ge x_2\},\qquad
 \int_{Q(x_1,x_2)}\frac{y_1y_2}{|y|^4}\omega(y,t)\,dy.
 $$
 
-Let $0<\gamma<\pi/2$. For nonzero points let $\phi$ be the usual polar angle about the origin. Let $D_1^\gamma$ be the part of $D^+$ in the sector $0\le\phi\le\pi/2-\gamma$, and let $D_2^\gamma$ be its intersection with $\gamma\le\phi\le\pi/2$.
+Let $0<\gamma<\pi/2$. For nonzero points let $\phi$ be the usual polar angle about the origin. Let $D_1^\gamma$ be the part of $D^+$ in the sector $0\le\phi\le\pi/2-\gamma$, and let $D_2^\gamma$ be the part of $D^+$ in the sector $\gamma\le\phi\le\pi/2$.
 
 There are $\delta>0$ and $C(\gamma)>0$, depending only on $\gamma$ (not on the solution or on $t$), such that, for every $t\ge 0$,
 
