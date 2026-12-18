@@ -12,8 +12,9 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Tactic.ComputeDegree
-public import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
-public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.Norm.Defs
+import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -57,12 +58,15 @@ private lemma coord_norm {K : Type*} [Field K] [NumberField K] (hK : Module.finr
   change Algebra.norm ℚ z=_; rw [Algebra.norm_eq_matrix_det e,hM,det_fin_two]; dsimp [M]; ring
 
 /-- **A discriminant-minus-23 cubic and the quadratic norm distinguish 13 from 59.**
-The polynomial $X^3-X+1$ is irreducible modulo 13 but factors into the three indicated
-linear factors modulo 59. In the ring of integers of $\mathbb Q(\sqrt{-23})$, there is no
-element of norm 13, whereas $6+\sqrt{-23}$ is integral and has norm 59.
+The polynomial $X^3-X+1$ is irreducible over $\mathbb Z/13$, and over $\mathbb Z/59$ it equals
+$(X+4)(X+13)(X-17)$. Let $K$ be a number field of degree two over $\mathbb Q$ and let
+$\theta\in K$ satisfy $\theta^2=-23$. Then no element of the ring of integers of $K$ has norm
+13 over $\mathbb Z$, and $6+\theta$ lies in the ring of integers and has norm 59.
 
-Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant/ant1-6.pdf),
-§5.2, worked comparison immediately before Proposition 5.4, p. 56. -/
+Source: F. Lemmermeyer, *Algebraic Number Theory*, lecture notes, edition of 14 December 2006,
+§4.2, worked example immediately before Proposition 4.4, p. 52 (not read; unverified), for the
+two cubic computations and the element of norm 59. The absence of an element of norm 13 is
+deduced here. -/
 public theorem minus_twenty_three_cubic_split_fifty_nine_not_thirteen
     {K : Type*} [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
     (θ : K) (hθ : θ ^ 2 = -23) :
