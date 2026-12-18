@@ -35,9 +35,9 @@ vertices containing it collects at least as much. Since the bounds may stay belo
 yes-instance has bounds that sum to exactly `K`, so no comparison of two sums is needed.
 
 * `check_sound`, `check_complete`: a passing certificate whose bounds sum to `K` gives a
-  well-formed instance with a set of `k` facilities of total profit at least `K`, and such a set
-  gives a passing certificate whose bounds sum to `K`, of at most `9 (|x| + 1)²` bits on an
-  encoding `x` (`length_certificate_le`).
+  well-formed instance with a set of `k` facilities of total profit at least `K`, and in a
+  well-formed instance such a set gives a passing certificate whose bounds sum to `K`, with at
+  most `9 (|x| + 1)²` bits on an encoding `x` of the instance (`length_certificate_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`checkRaw_eq` relates it to
   `check`), and the sum of the bounds, decided by the SUBSET SUM verifier
@@ -193,8 +193,8 @@ private def rowOkRaw (R r : List Bool) : Bool :=
 private def facilityOkRaw (R f : List Bool) : Bool :=
   frameLt f R
 
-/-- A facility `f` of a row `r` whose entry is at least the bound `b`, read on
-`delimit (delimit r ++ b) ++ f`. -/
+/-- A facility `f` below the length of the row `r` whose entry in `r` is at least the bound `b`,
+read on `delimit (delimit r ++ b) ++ f`. -/
 private def boundAtRaw (c f : List Bool) : Bool :=
   frameLt f (firstFrame c) &&
     !decide (decodeNat (frameAt f (firstFrame c)) < decodeNat (afterFrame c))
@@ -392,16 +392,16 @@ private theorem size_entry_le {Rw : List Bool} {rows : List (List ℕ)}
     (hR : bitDecode Rw = some rows) {row : List ℕ} (hrow : row ∈ rows) {e : ℕ} (he : e ∈ row) :
     e.size ≤ Rw.length + 1 := by
   have hinner : ∀ (q : List Bool) (r : List ℕ), bitDecode q = some r →
-      (r.map fun e => e.size - 1).sum ≤ q.length := fun q r hq =>
-    sum_le_of_decode (fun e => e.size - 1) (fun p e hp => by
+      (r.map fun a => a.size - 1).sum ≤ q.length := fun q r hq =>
+    sum_le_of_decode (fun a => a.size - 1) (fun p a hp => by
       have hs := size_decodeNat_le p
-      rw [show decodeNat p = e from Option.some.inj hp] at hs
+      rw [show decodeNat p = a from Option.some.inj hp] at hs
       omega) hq
-  have houter := sum_le_of_decode (fun r : List ℕ => (r.map fun e => e.size - 1).sum) hinner hR
-  have h₁ : e.size - 1 ≤ (row.map fun e => e.size - 1).sum :=
+  have houter := sum_le_of_decode (fun r : List ℕ => (r.map fun a => a.size - 1).sum) hinner hR
+  have h₁ : e.size - 1 ≤ (row.map fun a => a.size - 1).sum :=
     List.le_sum_of_mem (List.mem_map_of_mem he)
-  have h₂ : (row.map fun e => e.size - 1).sum ≤
-      (rows.map fun r : List ℕ => (r.map fun e => e.size - 1).sum).sum :=
+  have h₂ : (row.map fun a => a.size - 1).sum ≤
+      (rows.map fun r : List ℕ => (r.map fun a => a.size - 1).sum).sum :=
     List.le_sum_of_mem (List.mem_map_of_mem hrow)
   omega
 
