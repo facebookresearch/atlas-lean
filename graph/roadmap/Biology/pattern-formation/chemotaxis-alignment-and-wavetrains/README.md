@@ -14,3 +14,6 @@ Chemotactic search and reaction enhancement, kinetic alignment models, bistable 
 - [Kinetic and transport models of cell motion](part-02/README.md)
 - [Eikonal activation maps and earliest activation sites](eikonal-activation-maps-and-earliest-activation-sites/README.md)
 - [Keller–Segel critical mass and blow-up thresholds](keller-segel-critical-mass-and-blow-up/README.md)
+- [Pattern Selection Spikes and Morphogenesis](pattern-selection-spikes-and-morphogenesis/README.md)
+- [Chemotactic Aggregation and Blowup Theorems](chemotactic-aggregation-and-blowup-theorems/README.md)
+- [Invasion Fronts and Spreading Speeds](invasion-fronts-and-spreading-speeds/README.md)

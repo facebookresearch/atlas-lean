@@ -6,3 +6,4 @@ Continuum and nonlocal partial differential equation models of solid tumour grow
 - [Nonlocal Cahn–Hilliard tumour growth model](nonlocal-cahn-hilliard-tumour-growth-model/README.md)
 - [Nonlocal transport model of tumour growth](nonlocal-transport-model-of-tumour-growth/README.md)
 - [Cahn–Hilliard–Darcy tumour model](cahn-hilliard-darcy-tumour-model/README.md)
+- [Free Boundary Tumour Growth Theorems](free-boundary-tumour-growth-theorems/README.md)
