@@ -1,12 +1,14 @@
 # Unsaturated flow
 
-CLM5 advances soil water through a vertical column
-using a finite-difference scheme for Richards' equation. The retention law
-sets bounds at the dry end. The water balance, not a bound on the retention
-curve, determines how the liquid content changes.
+In CLM5's vertical Richards step, each linearized interface flux uses the two
+adjoining layers. The balance in an interior layer therefore couples its
+liquid-content increment to those immediately above and below it. The flux
+formulas here apply only to inputs that already satisfy the hydraulic bounds.
+Extending the step to drier states is a separate problem.
 
-- [Linearized soil water flux between layers in CLM5](clm5-linearized-soil-water-flux.md)
-- [Tridiagonal interior equations for a Richards step in CLM5](clm5-richards-interior-equations.md)
+- [Linearized CLM5 soil water flux on admissible inputs](clm5-linearized-soil-water-flux.md)
+- [Tridiagonal form of the interior Richards balance](clm5-richards-interior-equations.md)
+- [Dry-limit regularization of a Richards step](dry-limit-richards-step.md)
 
 ## Related topics
 
