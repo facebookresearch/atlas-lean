@@ -97,7 +97,7 @@ lemma bc87_pruning_preserves_branch_le_leaf (R : ℕ) {S : Set (Site d)} [Fintyp
   classical
   refine le_trans (flc2_forest_internal_le_leaves G hacyc hmin) ?_
   exact flc2_leaf_card_le_boundary G R (Subtype.val : (↑S : Type) → Site d) hbdry
-    (bc69_subtypeVal_injOn _)
+    Subtype.val_injective.injOn
 
 lemma bc87_prune_step_acyclic {V : Type*} (G : SimpleGraph V) (hacyc : G.IsAcyclic)
     (s : Set (Sym2 V)) :
