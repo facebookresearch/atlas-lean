@@ -148,36 +148,34 @@ private theorem intervalIntegrable_betaPDFReal {θ₁ θ₂ : ℝ} (hθ₁ : 0 <
   rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one] at h ⊢
   exact h.congr_fun (fun x hx => (betaPDFReal_eq_wrightDensity θ₁ θ₂ hx).symm) measurableSet_Ioo
 
+/-- For all real `θ₁, θ₂` and every `g : ℝ → ℝ`, the product `g x * betaPDFReal θ₁ θ₂ x` vanishes
+off `Ioc 0 1`, so it equals its own indicator function on `Ioc 0 1`. -/
+private theorem mul_betaPDFReal_eq_indicator (θ₁ θ₂ : ℝ) (g : ℝ → ℝ) :
+    (fun x => g x * betaPDFReal θ₁ θ₂ x) =
+      (Ioc 0 1).indicator (fun x => g x * betaPDFReal θ₁ θ₂ x) := by
+  ext x
+  by_cases hx : x ∈ Ioc 0 1
+  · rw [indicator_of_mem hx]
+  · have : ¬ (0 < x ∧ x < 1) := fun h => hx ⟨h.1, h.2.le⟩
+    simp [hx, betaPDFReal, this]
+
 /-- Integrals against `betaMeasure θ₁ θ₂` are interval integrals against the density. -/
 private theorem integral_betaMeasure {θ₁ θ₂ : ℝ} (hθ₁ : 0 < θ₁) (hθ₂ : 0 < θ₂) (g : ℝ → ℝ) :
     ∫ x, g x ∂(betaMeasure θ₁ θ₂) = ∫ x in (0 : ℝ)..1, g x * betaPDFReal θ₁ θ₂ x := by
-  rw [betaMeasure, show betaPDF θ₁ θ₂ = fun x => ENNReal.ofReal (betaPDFReal θ₁ θ₂ x) from rfl,
-    integral_withDensity_eq_integral_toReal_smul
-    (measurable_betaPDFReal θ₁ θ₂).ennreal_ofReal (ae_of_all _ fun _ => ENNReal.ofReal_lt_top),
-    intervalIntegral.integral_of_le zero_le_one]
-  simp_rw [ENNReal.toReal_ofReal (betaPDFReal_nonneg hθ₁ hθ₂ _), smul_eq_mul]
-  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ioc 0 1)]
-  · exact setIntegral_congr_fun measurableSet_Ioc fun x _ => mul_comm _ _
-  · intro x hx
-    have : ¬ (0 < x ∧ x < 1) := fun h => hx ⟨h.1, h.2.le⟩
-    simp [betaPDFReal, this]
+  rw [ProbabilityTheory.integral_betaMeasure hθ₁ hθ₂ g]
+  simp_rw [mul_comm (betaPDFReal θ₁ θ₂ _) (g _)]
+  rw [intervalIntegral.integral_of_le zero_le_one, ← integral_indicator measurableSet_Ioc,
+    ← mul_betaPDFReal_eq_indicator θ₁ θ₂ g]
 
 /-- Integrability against `betaMeasure θ₁ θ₂` is interval integrability against the density. -/
 private theorem integrable_betaMeasure_iff {θ₁ θ₂ : ℝ} (hθ₁ : 0 < θ₁) (hθ₂ : 0 < θ₂)
     (g : ℝ → ℝ) : Integrable g (betaMeasure θ₁ θ₂) ↔
       IntervalIntegrable (fun x => g x * betaPDFReal θ₁ θ₂ x) volume 0 1 := by
-  rw [betaMeasure, show betaPDF θ₁ θ₂ = fun x => ENNReal.ofReal (betaPDFReal θ₁ θ₂ x) from rfl,
-    integrable_withDensity_iff_integrable_smul'
-    (measurable_betaPDFReal θ₁ θ₂).ennreal_ofReal (ae_of_all _ fun _ => ENNReal.ofReal_lt_top),
-    intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
-  simp_rw [ENNReal.toReal_ofReal (betaPDFReal_nonneg hθ₁ hθ₂ _), smul_eq_mul]
-  rw [← integrableOn_iff_integrable_of_support_subset (s := Ioc 0 1)]
-  · exact ⟨fun h => h.congr_fun (fun x _ => mul_comm _ _) measurableSet_Ioc,
-      fun h => h.congr_fun (fun x _ => mul_comm _ _) measurableSet_Ioc⟩
-  · intro x hx
-    by_contra h
-    have : ¬ (0 < x ∧ x < 1) := fun h' => h ⟨h'.1, h'.2.le⟩
-    exact hx (by simp [betaPDFReal, this])
+  rw [betaMeasure, integrable_withDensity_iff (f := betaPDF θ₁ θ₂)
+    (measurable_betaPDFReal θ₁ θ₂).ennreal_ofReal (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  simp_rw [betaPDF, ENNReal.toReal_ofReal (betaPDFReal_nonneg hθ₁ hθ₂ _)]
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one,
+    ← integrable_indicator_iff measurableSet_Ioc, ← mul_betaPDFReal_eq_indicator θ₁ θ₂ g]
 
 /-- First and second derivatives of a function `C²` on `[0, 1]`, read off at interior points. -/
 private theorem contDiffOn_Icc_facts {f : ℝ → ℝ} (hf : ContDiffOn ℝ 2 f (Icc 0 1)) :
