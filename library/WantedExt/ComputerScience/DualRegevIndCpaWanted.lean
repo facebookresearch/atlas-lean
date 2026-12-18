@@ -64,8 +64,11 @@ If decision LWE with $m+1$ samples and law $χ$ has negligible advantage for eve
 then every such CPA adversary has negligible bias. Algorithms receive unary $κ$ and
 polynomially many fair bits (one extra bit for the LWE test). Uniform polynomial-time
 functions process polynomial prefixes of the encoded matrix and response tapes, or the
-corresponding key and ciphertext tapes. Use self-delimiting lists of fixed-width words,
-most significant bit first, with the syndrome row and scalar first on their respective tapes.
+corresponding key and ciphertext tapes. The syndrome row and scalar come first on their
+respective tapes, with fixed-width words written most significant bit first. A bit encodes
+as itself. Recursively, a list concatenates the framed encodings of its elements: for each
+element, replace every bit `b` of its encoding by `1b`, then append `0`. There is no
+additional terminator for the list.
 
 Source: [C. Gentry, C. Peikert and V. Vaikuntanathan, *How to Use a Short Basis: Trapdoors
 for Hard Lattices and New Cryptographic Constructions* (§7.1, Theorem 7.1 and proof,
