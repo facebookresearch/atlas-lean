@@ -1,0 +1,13 @@
+# Causal broadcast with vector timestamps
+
+*Causal broadcast* is [reliable broadcast](reliable-broadcast.md) with *causal delivery*: no process delivers a message $m'$ unless it has already delivered every message $m$ that causally precedes it, $m \to m'$. Here $m \to m'$ is the transitive closure of the relation "the sender of $m'$ broadcast or delivered $m$ before broadcasting $m'$" ([observed before](observed-before.md), [precedes](precedes.md)), where broadcasts and deliveries are those of the application, not receipts of the underlying transport.
+
+**Algorithm.** Processes run on top of a reliable-broadcast transport, in an asynchronous system in which processes may crash. Each process $p$ keeps a vector $\mathit{VC}_p$, where $\mathit{VC}_p[q]$ counts the messages from $q$ that $p$ has delivered, all initially $0$. To broadcast a fresh message $m$, process $p$ delivers $m$ to itself, broadcasts the packet $(\mathit{VC}_p, m)$ on the transport, and then increments $\mathit{VC}_p[p]$. When $p$ receives a packet $(V, m)$ from another process, it adds it to a pending set; a packet from $p$ itself is ignored. When $p$ inspects a pending packet $(V', m')$ from a process $r$ and $\mathit{VC}_p \ge V'$ componentwise, it removes the packet, delivers $m'$ and increments $\mathit{VC}_p[r]$. A crashed process takes no further steps.
+
+**Theorem.** Consider any execution in which every step follows these rules, the packets are carried by the transport with the properties of reliable broadcast (validity, agreement among correct processes and uniform integrity), and every packet that stays pending at a correct process is eventually inspected there. Then the application's broadcasts and deliveries satisfy reliable broadcast, and every delivery of a message $m'$ at a process $p$, also at a process that crashes later, comes after deliveries at $p$ of all messages $m$ with $m \to m'$.
+
+## Sources
+
+- A. Bieniusa, *Fault-tolerance in message-passing distributed systems: broadcast*, lecture slides, Programming Distributed Systems, TU Kaiserslautern, 2020, <https://pl.cs.uni-kl.de/homepage/teaching/ss20/progdist/slides/5_broadcast.pdf>: the specification of reliable causal broadcast (slide 41) and Algorithm 2 with vector clocks (slide 47, after Raynal, Schiper and Toueg).
+- M. Raynal, A. Schiper and S. Toueg, "The causal ordering abstraction and a simple way to implement it", *Information Processing Letters* 39(6):343–350, 1991.
+- K. Birman, A. Schiper and P. Stephenson, "Lightweight causal and atomic group multicast", *ACM Transactions on Computer Systems* 9(3):272–314, 1991.

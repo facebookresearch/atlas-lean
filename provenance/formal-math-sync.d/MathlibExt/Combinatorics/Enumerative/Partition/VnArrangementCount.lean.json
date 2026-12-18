@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/VnArrangementCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8aa9a6a6dd62dea0a8b4f3b58e988c94b9a324addbba7a293584d369c473725a", "rationale": "Prove the bounded-rise multiset count, with its original name, statement and docstring."}
-  ]
-}

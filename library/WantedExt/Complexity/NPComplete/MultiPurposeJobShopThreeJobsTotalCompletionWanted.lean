@@ -1,0 +1,87 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# MULTIPURPOSE-MACHINE JOB SHOP JMPM3|n=3|ΣC_i is NP-complete
+
+Source:
+Yu. N. Sotskov and N. V. Shakhlevich, "NP-hardness of shop-scheduling problems with three
+jobs", Discrete Applied Mathematics 59 (1995), 237-266, doi:10.1016/0166-218X(95)80004-N;
+recorded in P. Brucker and S. Knust, *Complexity results for scheduling problems*,
+http://www2.informatik.uni-osnabrueck.de/knust/class/ (shop problems with multipurpose
+machines: `JMPM3|n=3|ΣC_i`, minimal NP-hard in the ordinary sense, Sotskov and Shakhlevich
+(1995));
+P. Brucker, *Scheduling Algorithms*, 4th ed., Springer (2004), Chapter 10 (the MPM job shop
+model).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsTotalCompletionDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsTotalCompletion
+
+/-!
+# MULTIPURPOSE-MACHINE JOB SHOP JMPM3|n=3|ΣC_i is NP-complete
+
+INSTANCE: `m = 3` machines `M₁, M₂, M₃`; exactly `n = 3` jobs, each a chain of `n_j ≥ 1`
+operations `O_{j1}, …, O_{jn_j}`, where each operation `O_{jk}` has a processing time
+`p_{jk} ∈ ℤ₀⁺` and a nonempty set `μ_{jk} ⊆ {M₁, M₂, M₃}` of eligible machines and is processed
+on exactly one machine of `μ_{jk}`; and a bound `K ∈ ℤ₀⁺`. Each machine processes at most one
+operation at a time, and `O_{j,k+1}` cannot start before `O_{jk}` is completed. QUESTION: is there
+a schedule whose total completion time `Σ_j C_j` is at most `K`, where `C_j` is the completion
+time of job `j` (of its last operation)?
+
+This is the job shop with multi-purpose machines (MPM) of Brucker (2004), Chapter 10, as stated in
+`MultiPurposeJobShopThreeJobsDefs` (instance, operations, eligible machine sets, schedules and
+`MPMWellFormed` are reused from there; the last component `K` of the instance is the bound on
+the total completion time), with `m = 3` machines, exactly three jobs, and the total completion
+time criterion. Brucker and Knust's classification lists `JMPM3|n=3|ΣC_i` as minimal NP-hard in
+the ordinary sense, citing Sotskov and Shakhlevich (1995), who prove `J3|n=3|ΣC_i` NP-hard; a
+dedicated-machine job shop is the MPM job shop in which every `μ_{jk}` is a single machine, and
+for positive processing times the two have the same schedules. For zero processing times the
+merged dedicated-machine statement `ThreeProcessorJobShopThreeJobsMeanFlowTimeWanted` also keeps
+zero-length tasks on one processor at distinct start times, which this model (like
+`MultiPurposeJobShopThreeJobsDefs`) does not: here an operation of length `0` occupies no
+machine time, as in the classical scheduling model. The two formal languages therefore agree on
+instances with positive processing times only, and neither is claimed to contain the other. The
+model puts no condition on the machine sets of consecutive operations of a job.
+
+Start times are natural numbers, which does not change the answer (see
+`MultiPurposeJobShopThreeJobsDefs`). The number of machines is part of the instance, and
+`WellFormed` fixes it to `3` and the number of jobs to `3`. Numbers use the binary encoding (the
+problem is NP-hard in the ordinary sense only).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiPurposeJobShopThreeJobsTotalCompletion_mem_NP :
+    multiPurposeJobShopThreeJobsTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995); Brucker and Knust,
+scheduling classification, class `mpm_shop`. -/
+public theorem_wanted satDec_polyManyOneRed_multiPurposeJobShopThreeJobsTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiPurposeJobShopThreeJobsTotalCompletionDec
+
+end MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsTotalCompletion
