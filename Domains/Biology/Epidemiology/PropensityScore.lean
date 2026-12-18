@@ -135,6 +135,14 @@ private lemma balancing_iff_probability {Ω A B : Type*}
   have hp := probability_same_sigma μ Z (fun ω => (S ω, X ω)) X hZ hpair hX hσ
   rw [conditional_independence_iff_probability μ X Z S hX hZ hS]
   exact ⟨fun h => hp.symm.trans h, fun h => hp.trans h⟩
+/-- Tower property: for `m₁ ≤ m₂ ≤ m0` and a finite measure `μ`, if `μ[f | m₂]` is a.e. equal
+to an `m₁`-strongly measurable `g`, then `μ[f | m₁]` is a.e. equal to `g`. -/
+private lemma condExp_ae_eq_of_tower {Ω : Type*} {m₁ m₂ m0 : MeasurableSpace Ω}
+    {μ : Measure[m0] Ω} [IsFiniteMeasure μ] (hm₁₂ : m₁ ≤ m₂) (hm₂ : m₂ ≤ m0)
+    {f g : Ω → ℝ} (hg : StronglyMeasurable[m₁] g) (h : μ[f | m₂] =ᵐ[μ] g) :
+    μ[f | m₁] =ᵐ[μ] g := by
+  rw [← condExp_of_stronglyMeasurable (hm₁₂.trans hm₂) hg (integrable_condExp.congr h)]
+  exact (condExp_condExp_of_le hm₁₂ hm₂).symm.trans (condExp_congr_ae h)
 private lemma probability_of_factorization {Ω A B : Type*} [MeasurableSpace Ω]
     [MeasurableSpace A] [MeasurableSpace B]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → A) (Z : Ω → Bool) (S : Ω → B)
@@ -147,16 +155,10 @@ private lemma probability_of_factorization {Ω A B : Type*} [MeasurableSpace Ω]
   have hpX := condDistrib_ae_eq_condExp (μ := μ) hX hZ (measurableSet_singleton true)
   have hpS := condDistrib_ae_eq_condExp (μ := μ) hS hZ (measurableSet_singleton true)
   have hx := hpX.symm.trans heq
-  have hfi : Integrable (f ∘ S) μ := integrable_condExp.congr hx
   have hfm : Measurable[MeasurableSpace.comap S inferInstance] (f ∘ S) :=
     hf.comp (Measurable.of_comap_le le_rfl)
-  have hc : μ[f ∘ S | MeasurableSpace.comap S inferInstance] = f ∘ S :=
-    condExp_of_stronglyMeasurable hS.comap_le hfm.stronglyMeasurable hfi
-  have ht := condExp_condExp_of_le (μ := μ)
-    (f := (Z ⁻¹' {true}).indicator (fun _ => (1 : ℝ))) hle hX.comap_le
-  have hs := hpS.trans (ht.symm.trans (condExp_congr_ae hx))
-  rw [hc] at hs
-  exact heq.trans hs.symm
+  have hs := condExp_ae_eq_of_tower hle hX.comap_le hfm.stronglyMeasurable hx
+  exact heq.trans (hpS.trans hs).symm
 private lemma balancing_iff_factorization {Ω A B : Type*}
     [MeasurableSpace Ω] [StandardBorelSpace Ω]
     [MeasurableSpace A] [StandardBorelSpace A] [Nonempty A] [MeasurableSpace B]
@@ -208,12 +210,7 @@ private lemma independence_of_balancing {Ω A B C : Type*}
       (fun ω => (condDistrib Z S μ (S ω)).real {true}) :=
     ((Kernel.measurable_coe _ (measurableSet_singleton true)).ennreal_toReal.comp
       hSm).stronglyMeasurable
-  have hc := condExp_of_stronglyMeasurable (μ := μ) hSR.comap_le hpm
-    (integrable_toReal_condDistrib hS.aemeasurable (measurableSet_singleton true))
-  have ht := condExp_condExp_of_le (μ := μ)
-    (f := (Z ⁻¹' {true}).indicator (fun _ => (1 : ℝ))) hle hXR.comap_le
-  have hp := hpSR.trans (ht.symm.trans (condExp_congr_ae hbase))
-  rw [hc] at hp
+  have hp := hpSR.trans (condExp_ae_eq_of_tower hle hXR.comap_le hpm hbase)
   exact (conditional_independence_iff_probability μ R Z S hR hZ hS).2 hp
 private lemma treatment_mean_eq {Ω B : Type*} [MeasurableSpace Ω]
     [StandardBorelSpace Ω] [MeasurableSpace B]
