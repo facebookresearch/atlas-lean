@@ -21,8 +21,8 @@ Use the Euler–Maclaurin route indicated in §B.3 and Note A.7. Apply the real 
 
 ## Proof depends on
 
-- [Euler–Maclaurin formula](../../../../../Analysis/asymptotic-analysis/euler-maclaurin-formula.md)
-- [Periodic Bernoulli functions of odd degree are bounded](../../../../../Analysis/asymptotic-analysis/bernoulli-kernel-norm-le.md)
+- [Euler–Maclaurin formula](../../../../../Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md)
+- [Periodic Bernoulli functions of odd degree are bounded](../../../../../Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/bernoulli-kernel-norm-le.md)
 
 ## Sources
 
