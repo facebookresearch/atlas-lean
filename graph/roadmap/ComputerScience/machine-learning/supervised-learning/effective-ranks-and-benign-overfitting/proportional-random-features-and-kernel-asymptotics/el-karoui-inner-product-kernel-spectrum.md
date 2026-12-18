@@ -21,12 +21,12 @@ where $v_p = f(\operatorname{Tr}(\Sigma_p)/p) - f(0) - f'(0) \operatorname{Tr}(\
 
 - [Marchenko–Pastur theorem for sample covariance matrices](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-law-for-sample-covariance.md)
 - [Stieltjes transforms and weak convergence](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-weak-convergence-criterion.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md): the third-order term $B$.
 
 ## Expansion
 
-- Define $\tau_p=\operatorname{trace}(\Sigma_p)/p$, the matrix $W$ with $W_{i,j}=(X_i^\top X_j)^2/p^2$ for $i\ne j$ and $W_{i,i}=0$, the second-order term $A_{i,j}=\frac{f''(0)}2(X_i^\top X_j/p)^2\mathbb 1_{i\ne j}$ and the third-order term $B_{i,j}=\frac{f^{(3)}(\xi_{i,j})}6(X_i^\top X_j/p)^3\mathbb 1_{i\ne j}$, where $f(X_i^\top X_j/p)=f(0)+f'(0)X_i^\top X_j/p+A_{i,j}+B_{i,j}$ for $i\ne j$ (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Define $\tau_p=\operatorname{trace}(\Sigma_p)/p$, the matrix $W$ with $W_{i,j}=(X_i^\top X_j)^2/p^2$ for $i\ne j$ and $W_{i,i}=0$, the second-order term $A_{i,j}=\frac{f''(0)}2(X_i^\top X_j/p)^2\mathbb 1_{i\ne j}$ and the third-order term $B_{i,j}=\frac{f^{(3)}(\xi_{i,j})}6(X_i^\top X_j/p)^3\mathbb 1_{i\ne j}$, where $f(X_i^\top X_j/p)=f(0)+f'(0)X_i^\top X_j/p+A_{i,j}+B_{i,j}$ for $i\ne j$ by [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md) (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
 - Prove that if the entries of the $Y_i$ have $4+\varepsilon$ absolute moments and $n\asymp p$, then almost surely the array $(Y_{i,j})$ equals the truncated array $(Y_{i,j}\mathbb 1_{|Y_{i,j}|\le p^{1/2-\delta}})$ for all large $p$, for some $\delta>0$ (stated without proof in El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
-- Prove that $\|A\circ B\|_2\le\|A\|_2\|B\|_2$ for matrices $A$ and $B$ of the same size (used without proof in El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1, citing Bhatia, 1997, Problem I.6.13, and Horn and Johnson, 1994, Theorems 5.5.1 and 5.5.15).
 - Prove that if $\{Y_i\}$ are i.i.d. with i.i.d. entries of mean $0$, variance $1$ and $m\ge4$ absolute moments bounded in $p$, the operator norms of $\Sigma_p$ are uniformly bounded and $n/p$ is bounded, then for every $\varepsilon>0$, almost surely, $\max_{i,j}|Y_i^\top\Sigma_pY_j/p-\delta_{i,j}\operatorname{trace}(\Sigma_p)/p|\le p^{-1/2+2/m}(\log p)^{(1+\varepsilon)/2}$ for all large $p$ (El Karoui, 2010, arXiv:1001.0492v1, Lemma A.3).
 - Prove that, with $S$ the matrix $XX^\top/p$ with its diagonal set to $0$ and $S_U$ the same matrix built from the centred truncated vectors, $\|S-S_U\|_2\to0$ almost surely (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
 - Prove that $\|S\circ S-S_U\circ S_U\|_2\to0$ almost surely (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
@@ -41,4 +41,4 @@ where $v_p = f(\operatorname{Tr}(\Sigma_p)/p) - f(0) - f'(0) \operatorname{Tr}(\
 ## Sources
 
 - N. El Karoui, *The spectrum of kernel random matrices*, The Annals of Statistics 38(1) (2010), 1–50, Theorem 2.1. <https://doi.org/10.1214/08-AOS648>
-- arXiv:1001.0492v1 (2010), read; published as N. El Karoui, *The Annals of Statistics* 38(1) (2010), 1–50.
+- arXiv:1001.0492v1 (2010), the Institute of Mathematical Statistics' electronic reprint of the published article (its pagination differs), read; published as N. El Karoui, *The Annals of Statistics* 38(1) (2010), 1–50.
