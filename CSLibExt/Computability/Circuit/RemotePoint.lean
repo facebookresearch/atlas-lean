@@ -26,8 +26,9 @@ circuit `C : {0,1}^n → {0,1}^m` with `n < m` whose output coordinates are comp
 * `IsRemotePoint ι δ C y`: the word `y` is at Hamming distance at least `δ m` from every output
   of `C`.
 * `remotePoint ι 𝒞 δ hδpos hδlt`: the relation between the instances of the `δ`-remote point
-  problem for `𝒞` and their answers, with the fact that every instance with
-  `m ≥ n / (1 - H(δ)) + 1` has an answer, where `H` is the binary entropy in bits.
+  problem for `𝒞` and their answers, with the fact that every circuit whose output coordinates are
+  computed by circuits of `𝒞` and with `m ≥ n / (1 - H(δ)) + 1` has an answer, where `H` is the
+  binary entropy in bits.
 
 ## Implementation notes
 
@@ -57,16 +58,18 @@ def IsRemotePoint {σ : Signature.{0}} (ι : Interpretation σ Bool) (δ : ℝ)
     {n m : ℕ} (C : Circuit σ n m) (y : Fin m → Bool) : Prop :=
   ∀ x : Fin n → Bool, δ * (m : ℝ) ≤ (hammingDist y (C.eval ι x) : ℝ)
 
-/- A map from words of length `n` to binary words of length `m` misses the Hamming balls of
-radius `⌊δ m⌋` about its values, for `0 ≤ δ ≤ 1/2` and `n log 2 + m H₂(δ) < m log 2` with `H₂`
-the binary entropy in nats: the balls have at most `2 ^ n · exp (m H₂(δ)) < 2 ^ m` words. -/
+/- For a map `f` from binary words of length `n` to binary words of length `m`, some word of
+length `m` lies outside the closed Hamming balls of radius `⌊δ m⌋` about the values of `f`, so at
+distance more than `δ m` from each of them, when `0 ≤ δ ≤ 1/2` and `n log 2 + m H₂(δ) < m log 2`
+with `H₂` the binary entropy in nats: the balls have at most `2 ^ n · exp (m H₂(δ)) < 2 ^ m`
+words in all. -/
 private theorem exists_forall_le_hammingDist {n m : ℕ} (f : (Fin n → Bool) → Fin m → Bool)
     {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2)
     (hcount : (n : ℝ) * Real.log 2 + m * Real.binEntropy δ < m * Real.log 2) :
     ∃ y : Fin m → Bool, ∀ x, δ * m ≤ (hammingDist y (f x) : ℝ) := by
   classical
-  set e : ℕ := ⌊δ * m⌋₊ with he
-  set S : Finset (Fin m → Bool) := Finset.univ.image f with hS
+  set e : ℕ := ⌊δ * m⌋₊
+  set S : Finset (Fin m → Bool) := Finset.univ.image f
   set B : Finset (Fin m → Bool) := S.biUnion fun c => Hamming.ball c e with hB
   have hball : ∀ c : Fin m → Bool,
       ((Hamming.ball c e).card : ℝ) ≤ Real.exp (m * Real.binEntropy δ) := by
