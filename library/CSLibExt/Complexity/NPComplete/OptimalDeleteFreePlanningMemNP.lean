@@ -32,9 +32,10 @@ a state containing `G` (`OptimalDeleteFreePlanningFeasible`).
   are in `I` or added by a step of smaller time, and for each goal atom to be in `I` or added by a
   step of time below `K`. Times are only compared, and the steps need not be distinct.
 * `check_sound`: a passing certificate, with its steps sorted by time, is a plan of at most `K`
-  actions that reaches every goal atom. `check_complete`: a plan of at most `K` actions passes its
-  own certificate, step `t` getting time `t`; for a plan of at most `|O|` actions it has at most
-  `9 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le_of_decode`).
+  actions that reaches every goal atom. `check_complete`: a plan of at most `K` actions that
+  executes from `I` and reaches all goals passes its own certificate, step `t` getting time `t`;
+  for a plan of at most `|O|` actions it has at most `9 (|x| + 1)²` bits on an encoding `x`
+  (`length_certificateOf_le_of_decode`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates it
   to `check`.
@@ -76,7 +77,8 @@ private def shorten {n : ℕ} (used : List (Fin n)) : List (Fin n) → List (Fin
   | [] => []
   | a :: p => if a ∈ used then shorten used p else a :: shorten (a :: used) p
 
-/-- Leaving out actions whose add lists are already present changes no state. -/
+/-- In an executable plan, leaving out actions whose add lists are already present changes no
+state. -/
 private theorem result_shorten {O : List (List ℕ × List ℕ)} :
     ∀ (used p : List (Fin O.length)) {S S' : Finset ℕ},
       (∀ a ∈ used, O[a].2.toFinset ⊆ S) → result O S p = some S' →
@@ -258,8 +260,8 @@ private theorem mem_certificateOf {n : ℕ} :
       simp only [List.length_cons]
       omega
 
-/-- Along a plan, each precondition is in the initial state or added by an earlier step, and so is
-each atom of the final state. -/
+/-- In an executable plan, each precondition is in the initial state or added by an earlier step,
+and so is each atom of the final state. -/
 private theorem certificateOf_spec {O : List (List ℕ × List ℕ)} :
     ∀ {p : List (Fin O.length)} {S S' : Finset ℕ} (t : ℕ), result O S p = some S' →
       (∀ e ∈ certificateOf p t, ∀ f ∈ (O.getD e.2 ([], [])).1, f ∈ S ∨
