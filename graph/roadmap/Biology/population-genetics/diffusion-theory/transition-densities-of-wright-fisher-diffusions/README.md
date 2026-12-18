@@ -22,3 +22,5 @@
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
+- [Classical Jacobi polynomial](classical-jacobi-polynomial.md)
+- [Beta probability weight on the unit interval](beta-probability-weight.md)
