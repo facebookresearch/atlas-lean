@@ -383,6 +383,7 @@ lemma switching_card (ends : ι → Sym2 V) (m : Finset ι)
       exact Relation.ReflTransGen.mono (fun a b => hstep) _ _ hconnL
     exact hconn hmono
 
+omit [DecidableEq ι] in
 open Classical in
 /-- The switching lemma: for `m` with sources `A` and `u ≠ v`, `∑_{K ⊆ m, ∂K = A ∆ {u, v}} F(m) =
 ∑_{K ⊆ m, ∂K = A} F(m) 1_{u ↔ v in m}`. Reference: M. Aizenman, "Geometric analysis of φ⁴ fields and

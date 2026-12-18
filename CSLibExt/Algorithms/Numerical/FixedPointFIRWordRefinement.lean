@@ -181,9 +181,8 @@ private theorem toInt_wideMin (w s : ℕ) (hw : 1 ≤ w) :
   rw [toInt_widen]
   exact BitVec.toInt_intMin_of_pos (by omega : 0 < w)
 
-private theorem toInt_wideMax (w s : ℕ) (hw : 1 ≤ w) :
+private theorem toInt_wideMax (w s : ℕ) :
     (wideMax w s).toInt = SaturatingRoundHalfUp.signedMaxCode w := by
-  have _ := hw
   unfold wideMax SaturatingRoundHalfUp.signedMaxCode
   rw [toInt_widen]
   exact BitVec.toInt_intMax
@@ -430,7 +429,7 @@ theorem outOfRange_eq (w s : ℕ) (hw : 1 ≤ w) (v : BitVec (wideWidth w s)) :
       = (decide (v.toInt < SaturatingRoundHalfUp.signedMinCode w) ||
           decide (SaturatingRoundHalfUp.signedMaxCode w < v.toInt)) := by
   have hmin := toInt_wideMin w s hw
-  have hmax := toInt_wideMax w s hw
+  have hmax := toInt_wideMax w s
   have e1 : v.slt (wideMin w s) = decide (v.toInt < (wideMin w s).toInt) := rfl
   have e2 : (wideMax w s).slt v = decide ((wideMax w s).toInt < v.toInt) := rfl
   unfold outOfRange
@@ -443,7 +442,7 @@ theorem toInt_saturateWord (w s : ℕ) (hw : 1 ≤ w) (v : BitVec (wideWidth w s
       = saturate (SaturatingRoundHalfUp.signedMinCode w)
           (SaturatingRoundHalfUp.signedMaxCode w) v.toInt := by
   have hmin := toInt_wideMin w s hw
-  have hmax := toInt_wideMax w s hw
+  have hmax := toInt_wideMax w s
   have e1 : v.slt (wideMin w s) = decide (v.toInt < (wideMin w s).toInt) := rfl
   have e2 : (wideMax w s).slt v = decide ((wideMax w s).toInt < v.toInt) := rfl
   have hkmm : SaturatingRoundHalfUp.signedMinCode w
