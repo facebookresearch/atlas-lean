@@ -57,24 +57,7 @@ public theorem HasUniqueMaxGenMarkovTriple.isGenMarkovNumber {k b : ℕ}
   obtain ⟨a, c, h, -⟩ := h
   exact ⟨a, c, h⟩
 
-/-- **Uniqueness for prime powers $p^m$ and $2p^m$ under conditions on $k$.** Let $k$ and $m$ be
-natural numbers with $m \ge 2$ and let $p$ be a prime. Suppose that $k = 2$; or that $k \ge 4$ is
-even and $p^2$ divides neither $k/2 + 1$ nor $k/2 - 1$; or that $k$ is odd and $p^2$ divides
-neither $k + 2$ nor $k - 2$ in $\mathbb{Z}$. If $b$ is a $k$-generalized Markov number with
-$b = p^m$ or $b = 2p^m$, then $b$ is the maximum of a unique $k$-generalized Markov triple up to
-order.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.7. -/
-public theorem_wanted hasUniqueMaxGenMarkovTriple_prime_pow {k b p m : ℕ}
-    (hb : IsGenMarkovNumber k b) (hp : p.Prime) (hm : 2 ≤ m) (hbp : b = p ^ m ∨ b = 2 * p ^ m)
-    (hk : k = 2 ∨ (4 ≤ k ∧ Even k ∧ ¬ p ^ 2 ∣ k / 2 + 1 ∧ ¬ p ^ 2 ∣ k / 2 - 1) ∨
-      (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
-    HasUniqueMaxGenMarkovTriple k b
-
-
 /-! ### Part 2: Markov trees, generalized Cohn trees, Farey tree and fraction labeling -/
-
 
 /-- **The root induced solution of the generalized second Markov equation.** For every natural
 number $k$, the triple $(3 + 2k, 3 + 2k, 3 + 2k)$, the image of $(1, 1, 1)$ under
@@ -87,7 +70,6 @@ public theorem isInducedGenSecondMarkovSolution_root (k : ℕ) :
     IsInducedGenSecondMarkovSolution k (3 + 2 * k) (3 + 2 * k) (3 + 2 * k) := by
   refine ⟨by positivity, by positivity, by positivity, by ring, ⟨1, by ring⟩, ⟨1, by ring⟩,
     ⟨1, by ring⟩⟩
-
 
 /-- **The matrix $S$ vanishes for $k = 0$.** For $k = 0$, the matrix $S$ of the generalized
 Cohn triple relation is the zero $2 \times 2$ matrix, so the relation $Q = PR - S$ reduces to
