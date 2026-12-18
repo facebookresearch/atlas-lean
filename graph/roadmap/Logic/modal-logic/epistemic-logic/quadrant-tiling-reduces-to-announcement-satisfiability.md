@@ -11,14 +11,19 @@ Fix a finite agent set $A$ with at least two agents and a countably infinite, ef
 
 ## Proof depends on
 
+- [Checkerboard-forcing formulas and the reduction formula](quadrant-tiling-reduction-proof/checkerboard-forcing-formulas.md)
+- [A model of the reduction formula yields a quadrant tiling](quadrant-tiling-reduction-proof/satisfying-model-yields-quadrant-tiling.md)
 - [A Wang tiling satisfies the epistemic tile-matching formula](wang-tiling-model-satisfies-local-formula.md)
-- [Compactness criterion for Wang tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
+- [The checkerboard model satisfies the forcing formulas](quadrant-tiling-reduction-proof/checkerboard-model-satisfies-forcing-formulas.md)
+- [The two-agent reduction extends to more agents](quadrant-tiling-reduction-proof/more-agents-reduction.md)
 
-## Expansion
+## Proof sketch
 
-The construction has a heart at the root, a tile-matching conjunct, and a logic-specific checkerboard conjunct. A square agent links each square's centre and sides, and an edge agent links facing sides and links the centres. Let $\Pi$ consist of the colour atoms, the four directions and the four centre suits (§5, p. 21, just before §5.1). For each finite depth $n$, the intended cycle condition compares the starting centre with a centre in the square reached after right–up–left–down, up to $n$-bisimilarity over $\Pi$. The reachability condition likewise compares a reachable centre with a world in the edge agent's class, up to $n$-bisimilarity over $\Pi$. The latter condition supplies the role of common knowledge for propagating the tiling conditions; it does not use a common-knowledge operator. The two-agent CAL construction uses the full coalition, so the complement has no nontrivial announcement to make.
+For two agents, take the [reduction formula](quadrant-tiling-reduction-proof/checkerboard-forcing-formulas.md) $T_\Gamma \wedge CB_L \wedge \heartsuit$.
+- **Satisfiable implies tileable:** a model satisfying it yields a valid quadrant tiling.
+- **Tileable implies satisfiable:** for a valid tiling, the distinguished centre of its checkerboard model satisfies $T_\Gamma$, $\heartsuit$ and $CB_L$.
 
-The remaining proof obligations are to verify the checkerboard conjunct in the checkerboard model of a tiling (Lemma 6.3, checks 5–11, pp. 39–40) and to extract valid finite patches from an arbitrary satisfying model using bounded bisimilarity (Definition 4.1, Lemmas 4.2 and 4.4, Corollary 6.1 and the proof of Lemma 6.2), then pass to an infinite tiling by compactness (pp. 36–37). The extraction uses a square to the right and a square above, and reads one tile for the whole square at each centre (proof of Lemma 6.2, pp. 34–36). An expansion states the checkerboard conjunct exactly, checks that it forces the steps used in the extraction, and checks the tile-matching conjunct against that reading.
+[The step to more agents](quadrant-tiling-reduction-proof/more-agents-reduction.md) gives the result for any finite $A$ with at least two agents. See [the steps of the proof](quadrant-tiling-reduction-proof/README.md).
 
 ## Sources
 
