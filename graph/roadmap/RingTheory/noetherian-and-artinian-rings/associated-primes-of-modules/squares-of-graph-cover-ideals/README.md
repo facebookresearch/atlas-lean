@@ -1,6 +1,6 @@
 # Associated primes of the square of a graph cover ideal
 
-Which vertex sets show up as associated primes when a graph’s cover ideal is squared? The edges still occur, but they are no longer the whole list: each induced odd cycle contributes its vertex set. The irreducible decomposition explains how two different components from an edge give just one associated prime.
+Which vertex sets show up as associated primes when a graph’s cover ideal is squared? The edges still occur, but they are no longer the whole list: each induced odd cycle contributes its vertex set. The decomposition into irreducible monomial ideals explains how two different components from an edge give just one associated prime.
 
 - [Edges and induced odd cycles give the associated primes](associated-primes.md)
 - [Irreducible components of the ordinary square of a cover ideal](irreducible-components.md)
