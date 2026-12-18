@@ -12,12 +12,15 @@ Fix positive roots of a finite-dimensional simple complex Lie algebra $\mathfrak
 - [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
 - [Restrict Obj](../../restriction-of-lie-module-representations/restrict-obj.md)
 - [Symmetry of the invariant form on an irreducible sl₂-module](rank-one-parity.md)
+- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
+- [Irreducible representations into $\mathrm{GL}_n(\mathbb{C})$](../../groups-with-one-irreducible-representation-in-ea/is-irreducible-rep.md)
+- [Representation of a Lie algebra](../../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/solvable-and-nilpotent-lie-algebras/lie-algebra-representation.md)
 
 ## Expansion
 
 Still to attach: dual highest weights and the multiplicity-one top summand on restriction to the principal subalgebra.
 
-- Prove that a finite-dimensional irreducible self-dual complex representation $(\pi, V)$ of a Lie group $G$ admits a nondegenerate $G$-invariant bilinear form, which is either symmetric or alternating (McLean, 2016, Section 1.1, Definition 1.1.1 and preceding paragraph, p. 2).
+- Prove that a [finite-dimensional](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) [irreducible](../../groups-with-one-irreducible-representation-in-ea/is-irreducible-rep.md) self-dual complex representation $(\pi, V)$ of a [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md) $G$ admits a nondegenerate $G$-invariant bilinear form, which is either symmetric or alternating (McLean, 2016, Section 1.1, Definition 1.1.1 and preceding paragraph, p. 2).
 - Prove that for simple root vectors $e_i, f_i$ normalized by $[e_i, f_i] = \alpha_i^\vee$, there are scalars $c_i$ such that $E = \sum_i e_i$, $H = 2\rho^\vee$, and $F = \sum_i c_i f_i$ generate a principal $\mathfrak{sl}_2(\mathbb{C})$-subalgebra $P$ of $\mathfrak{g}$ ([The principal sl₂-subalgebra from simple root vectors](principal-triple.md)).
 - Prove that for an integer $n \ge 0$, the finite-dimensional irreducible complex $\mathfrak{sl}_2$-module $L_n$ of highest weight $n$ admits a nondegenerate invariant symmetric bilinear form and has real type when $n$ is even, and admits a nondegenerate invariant alternating bilinear form and has quaternionic type when $n$ is odd ([Symmetry of the invariant form on an irreducible sl₂-module](rank-one-parity.md)).
 
