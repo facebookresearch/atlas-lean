@@ -15,9 +15,12 @@ declaration a page holds back has no page, and the hold is shown with it. What
 is available comes from the tip of `--main` (default origin/main), the branch the pull request targets, without what
 the branch deletes. Both revisions are printed. The graph is read in the folder of the tip of `--main`, graph/ since
 the move or blueprint/ before it, and the base and the head as if theirs had that name (scripts/graph/graph_folder.py),
-so that a page keeps its path across the move; a revision with both folders, or neither roadmap, stops the check. A
-branch with more than `--max-targets` targets (default 200) is refused before the library is read, and again once pages'
-owners are resolved, and a changed file over 1 MiB at either revision is skipped unread.
+so that a page keeps its path across the move; a revision with both folders, or neither roadmap, stops the check. The
+Lean is read likewise in the libraries' layout at the tip of `--main`, each library in library/<library>/ or, before
+that layout, at the top (generate_wiki.library_folder), and module names leave the folder out; a revision with no
+library folder stops the check. A branch with more than `--max-targets` targets (default 200) is refused before the
+library is read, and again once pages' owners are resolved, and a changed file over 1 MiB at either revision is skipped
+unread.
 
 For each declaration it retrieves the 10 nearest proved theorems and lemmas of the four libraries and `theorem_wanted`
 statements, at most 5 of them private, up to 5 public theorems of the modules the new file imports directly, taken in
@@ -49,7 +52,8 @@ answer is incomplete after one retry, or that times out, is reported as not judg
 the judges and writes the report of what was judged. report.md then lists the level-3 overlaps with the judge's reason,
 quoted and cut to 300 characters, and the rubric's suggested action. Nothing here is a gate: the exit status is 0
 whatever is found, 2 for a usage or Git error, a revision whose graph folder cannot be told (both folders, or neither
-roadmap), existing output files or too many targets, and 1 when a target could not be judged.
+roadmap) or that has no library folder, existing output files or too many targets, and 1 when a target could not be
+judged.
 """
 from __future__ import annotations
 
@@ -86,9 +90,15 @@ else:
 ROOT = Path(__file__).resolve().parents[2]
 RUBRIC = Path(__file__).resolve().parent / "duplicate_check" / "RUBRIC.md"
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
+SOURCES = LIBRARIES + ("WantedExt",)  # the libraries whose Lean the check reads
+SOURCE_FOLDER = "library"  # generate_wiki.SOURCE_FOLDER: the libraries' folder since that layout, library/<library>/
 # The graph's folder, graph or blueprint (graph_folder): the checkout's when the module is imported, then the target
 # branch's, in which branch() reads every revision.
 FOLDER = graph_folder.at_import(ROOT)
+# Each library's folder, as generate_wiki.library_folder finds it in a checkout: this one's when the module is
+# imported, then the target branch's, in which branch() reads every revision (library_folders).
+LIBRARY = {n: n if not (ROOT / SOURCE_FOLDER / n).is_dir() and (ROOT / n).is_dir() else f"{SOURCE_FOLDER}/{n}"
+           for n in SOURCES}
 K, SCOPE, PAGE_K, DEFINITION_K = 10, 5, 5, 3
 MAX_PRIVATE = 5  # private theorems among the K nearest, so that private copies do not crowd out a public result
 # The project libraries each library may import (docs/contributing/reviewing.md, Library roles); WantedExt may import
@@ -582,7 +592,7 @@ def declarations(text: str, path: str) -> list[dict]:
             continue  # the previous declaration's header goes on at column 0
         starts.append(k)
     in_attribute = attribute_lines(code, offsets) if "@[" in code else set()
-    module = path[:-len(".lean")].replace("/", ".")
+    module = module_of(path)
     is_module = code.split()[:1] == ["module"]
     out, scopes, file_groups = [], [], []  # scopes: one per name component, each [component, public, groups]
     groups, maps = None, None  # the binder groups in scope and their maps, rebuilt when a scope or a `variable` changes
@@ -636,8 +646,8 @@ def declarations(text: str, path: str) -> list[dict]:
 def is_library(d: dict) -> bool:
     """A proved theorem or lemma of the four libraries, or a `theorem_wanted` statement of WantedExt: what a new
     statement is compared against."""
-    return (d["kind"] in ("theorem", "lemma") and d["complete"] and d["file"].split("/")[0] in LIBRARIES) or (
-        d["kind"] == "theorem_wanted" and d["file"].startswith("WantedExt/"))
+    return (d["kind"] in ("theorem", "lemma") and d["complete"] and library_of(d["file"]) in LIBRARIES) or (
+        d["kind"] == "theorem_wanted" and library_of(d["file"]) == "WantedExt")
 
 
 def library_rows(items: list[tuple[str, str]]) -> tuple[list[tuple[dict, dict]], dict[str, str]]:
@@ -654,7 +664,7 @@ def library_rows(items: list[tuple[str, str]]) -> tuple[list[tuple[dict, dict]],
 
 
 def is_target(d: dict) -> bool:
-    return (d["kind"] in ("theorem", "lemma") and d["file"].split("/")[0] in LIBRARIES) or d["kind"] == "theorem_wanted"
+    return (d["kind"] in ("theorem", "lemma") and library_of(d["file"]) in LIBRARIES) or d["kind"] == "theorem_wanted"
 
 
 def imports(text: str) -> list[str]:
@@ -795,7 +805,72 @@ def subject_page(row: dict) -> str | None:
 
 
 def module_file(module: str) -> str:
-    return "/".join(module.split(".")) + ".lean"
+    """The file of a module in the libraries' layout of the revisions being read (LIBRARY)."""
+    first, *rest = module.split(".")
+    return "/".join([LIBRARY.get(first, first), *rest]) + ".lean"
+
+
+def module_of(path: str) -> str:
+    """The module a Lean file holds, as generate_wiki.module_parts reads it in either layout: its path without
+    `.lean`, and without library/ (or library/tests/) above its library."""
+    parts = path[:-len(".lean")].split("/")
+    if parts[:2] == [SOURCE_FOLDER, "tests"] and len(parts) > 2:
+        parts = parts[2:]
+    elif parts[0] == SOURCE_FOLDER and len(parts) > 1:
+        parts = parts[1:]
+    return ".".join(parts)
+
+
+def library_of(path: str) -> str | None:
+    """The library of SOURCES a file is in, in either layout; None for any other file, a test library's included."""
+    parts = path.split("/")
+    parts = parts[1:] if parts[0] == SOURCE_FOLDER else parts
+    return parts[0] if len(parts) > 1 and parts[0] in SOURCES else None
+
+
+class LayoutError(Exception):
+    """A revision with no library folder."""
+
+
+def library_folders(rev: str) -> dict[str, str]:
+    """Each library of SOURCES at *rev*, with its folder there: library/<library>, or <library> at the top in a
+    revision from before that layout, as generate_wiki.library_folder finds them in a checkout. A revision with none is
+    a LayoutError: the check would read no Lean, and lists nothing silently never."""
+    trees = set(git("ls-tree", "-d", "--name-only", rev, "--", *SOURCES,
+                    *(f"{SOURCE_FOLDER}/{n}" for n in SOURCES)).split("\n"))
+    found = {n: f"{SOURCE_FOLDER}/{n}" if f"{SOURCE_FOLDER}/{n}" in trees else n
+             for n in SOURCES if n in trees or f"{SOURCE_FOLDER}/{n}" in trees}
+    if not found:
+        raise LayoutError(f"no library folder at {LAID_OUT.get(rev, rev)[:12]}: none of {', '.join(SOURCES)} at the "
+                          f"top or in {SOURCE_FOLDER}/")
+    return found
+
+
+def libraries_laid_out(rev: str, folders: dict[str, str]) -> str:
+    """A tree-ish of *rev* whose libraries sit in *folders*, as graph_folder.laid_out does for the graph's folder:
+    *rev* itself when they do, else a tree Git writes (`git mktree`), each library's tree moved there, every file the
+    same object, so that a module keeps its path across the move to library/."""
+    moves = {n: (own, folders[n]) for n, own in library_folders(rev).items() if folders.get(n, own) != own}
+    if not moves:
+        return rev
+
+    def entries(tree: str) -> dict[str, str]:
+        return {line.split("\t", 1)[1]: line.split("\t", 1)[0]
+                for line in git("ls-tree", "-z", "--full-tree", tree).split("\0") if line}
+
+    def mktree(found: dict[str, str]) -> str:
+        data = "".join(f"{meta}\t{name}\0" for name, meta in found.items())
+        return subprocess.run(["git", "-C", str(ROOT), "mktree", "-z"], input=data, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    top = entries(rev)
+    inner = entries(f"{rev}:{SOURCE_FOLDER}") if top.get(SOURCE_FOLDER, "").split()[1:2] == ["tree"] else {}
+    for n, (own, new) in moves.items():
+        meta = (top if own == n else inner).pop(n)
+        (top if new == n else inner)[n] = meta
+    top.pop(SOURCE_FOLDER, None)
+    if inner:
+        top[SOURCE_FOLDER] = f"040000 tree {mktree(inner)}"
+    return mktree(top)
 
 
 def legacy_name(module: str, name: str, names_in) -> str | None:
@@ -1044,16 +1119,25 @@ def changed_texts(base: str, head: str, paths: list[str]) -> tuple[dict[str, str
 def branch(base: str, head: str, library: str, max_targets: int | None = None) -> dict:
     """What the branch adds, changes and deletes from base to head, and the library at the tip it targets. Raise
     TooManyTargets before reading the library when the branch has more than max_targets candidate targets, and
-    graph_folder.FolderError for a revision with both folders or neither roadmap."""
-    global FOLDER
+    graph_folder.FolderError for a revision with both folders or neither roadmap, and LayoutError for one with no
+    library folder."""
+    global FOLDER, LIBRARY
     # The graph is read in the target branch's folder: a base or head from before the move to graph/ (or after it,
     # against a branch from before) is read as if its folder had that name, so that every page keeps its path.
     FOLDER = graph_folder.at(library, ROOT)
-    laid = {rev: graph_folder.laid_out(rev, FOLDER, ROOT) for rev in (base, head)}
-    LAID_OUT.update({tree: rev for rev, tree in laid.items()})
+    # The Lean likewise, in the target's libraries' layout; a library the target lacks takes the layout of the others.
+    found = library_folders(library)
+    under = any(folder.startswith(f"{SOURCE_FOLDER}/") for folder in found.values())
+    LIBRARY = {n: found.get(n, f"{SOURCE_FOLDER}/{n}" if under else n) for n in SOURCES}
+    laid = {}
+    for rev in (base, head):
+        tree = graph_folder.laid_out(rev, FOLDER, ROOT)
+        LAID_OUT[tree] = rev
+        laid[rev] = libraries_laid_out(tree, LIBRARY)
+        LAID_OUT[laid[rev]] = rev
     base, head = laid[base], laid[head]
     changed = changed_files(base, head)
-    lean = [p for _, p in changed if p.endswith(".lean") and p.split("/")[0] in LIBRARIES + ("WantedExt",)]
+    lean = [p for _, p in changed if p.endswith(".lean") and library_of(p)]
     old, new = changed_texts(base, head, lean)
     before = {key(d): d for p, t in old.items() for d in declarations(t, p)}
     after = {key(d): d for p, t in new.items() for d in declarations(t, p)}
@@ -1094,7 +1178,7 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
         return {"targets": [], "page_targets": [], "deleted_pages": set(), "deleted_ids": set(), "page_of": {},
                 "held_on": {}, "library": Library([], [], [])}
 
-    files = [p for p in tree_files(library, *LIBRARIES, "WantedExt") if p.endswith(".lean")]
+    files = [p for p in tree_files(library, *LIBRARY.values()) if p.endswith(".lean")]
     items = list(read_blobs(library, files).items())
     rows, kinds = [], {}
     with concurrent.futures.ProcessPoolExecutor() as pool:
@@ -1454,8 +1538,8 @@ def action(target: dict, candidate: dict, relation: str) -> str:
         return PROVE_WANTED if same or relation == "candidate_from_target" else UNPROVED
     if elsewhere and relation != "shared_core":
         return PRIVATE_ACTION
-    library = candidate["file"].split("/")[0]
-    if relation != "candidate_from_target" and library not in IMPORTS.get(target["file"].split("/")[0], {library}):
+    library = library_of(candidate["file"])
+    if relation != "candidate_from_target" and library not in IMPORTS.get(library_of(target["file"]), {library}):
         return OTHER_LIBRARY
     if target.get("base_file") and relation in ("exact", "equivalent", "target_from_candidate"):
         return {"exact": CHANGED_EXACT, "equivalent": CHANGED_EQUIVALENT}.get(relation, CHANGED)
@@ -1538,7 +1622,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"duplicate_check: {error} targets, more than --max-targets {args.max_targets}; nothing is listed. "
               "Check the base, or raise --max-targets.", file=sys.stderr)
         return 2
-    except graph_folder.FolderError as error:
+    except (graph_folder.FolderError, LayoutError) as error:
         print(f"duplicate_check: {error}", file=sys.stderr)
         return 2
     except (OSError, subprocess.CalledProcessError) as error:

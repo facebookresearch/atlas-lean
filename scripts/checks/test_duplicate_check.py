@@ -23,6 +23,8 @@ import duplicate_check as dc  # noqa: E402
 # The graph's folder in the tests' repositories and paths: graph/, its name since the move. The *BlueprintTest classes
 # run the same tests on blueprint/, its name before the move, which the check still reads in older revisions.
 G = dc.FOLDER = "graph"
+# The tests' repositories keep the libraries at the top, their layout before library/; LibraryLayoutTest covers both.
+dc.LIBRARY = {n: n for n in dc.SOURCES}
 
 
 class Layout:
@@ -388,9 +390,11 @@ class Repo:
         root, dc.ROOT = dc.ROOT, self.path
         case.addCleanup(setattr, dc, "ROOT", root)
         case.addCleanup(setattr, dc, "FOLDER", dc.FOLDER)
+        case.addCleanup(setattr, dc, "LIBRARY", dc.LIBRARY)
         case.addCleanup(self.tmp.cleanup)
         dc.WARNED.clear()  # a message is printed once per run, and each repository is a run of its own
         self.write(f"{folder or G}/roadmap/README.md", "# Roadmap\n")  # the check refuses a revision with no roadmap
+        self.write("MathlibExt/README.md", "# MathlibExt\n")  # and one with no library folder
 
     def write(self, path, text):
         (self.path / path).parent.mkdir(parents=True, exist_ok=True)
@@ -1776,6 +1780,96 @@ class MoveTest(unittest.TestCase):
             status = dc.main(["--head", "topic", "--main", "main", "--out", str(Path(out) / "x")])
         self.assertEqual(status, 2)
         self.assertIn("both graph/ and blueprint/", err.getvalue())
+
+
+class LibraryLayoutTest(unittest.TestCase):
+    """The libraries moved from the top to library/<library>/: every revision's Lean is read in the libraries' layout
+    of the branch the pull request targets, module names leave the folder out, and a revision with no library folder
+    stops the check."""
+
+    def setUp(self):
+        self.repo = repo = Repo(self)
+        repo.write("MathlibExt/Old.lean", "theorem card_finRotate (n : ℕ) : card (finRotate n) = n := rfl\n")
+        repo.write("Domains/Use.lean", "import MathlibExt.Old\n\ntheorem helper_rot (n : ℕ) : n = n := rfl\n")
+        repo.write("MathlibExtTest/Old.lean", "theorem card_finRotate_test (n : ℕ) : card (finRotate n) = n := rfl\n")
+        self.base = repo.commit("base")
+
+    def move(self):
+        (self.repo.path / "library" / "tests").mkdir(parents=True)
+        for old, new in [("MathlibExt", "library/MathlibExt"), ("Domains", "library/Domains"),
+                         ("MathlibExtTest", "library/tests/MathlibExtTest")]:
+            git(self.repo.path, "mv", old, new)
+
+    def add_theorem(self, folder):
+        self.repo.write(f"{folder}Domains/New.lean", "import MathlibExt.Old\n\n"
+                        "theorem rotations_card (n : ℕ) : card (finRotate n) = n := by simp\n")
+
+    def assert_found(self, b, target_file):
+        self.assertEqual([(t["name"], t["file"], t["module"]) for t in b["targets"]],
+                         [("rotations_card", target_file, "Domains.New")])
+        query = next(q for q in dc.candidates(b) if q["target"]["name"] == "rotations_card")
+        shown = [(c["name"], c["file"]) for c in query["candidates"] + query["scope"]]
+        self.assertIn(("card_finRotate", "library/MathlibExt/Old.lean"), shown)
+        self.assertNotIn("card_finRotate_test", [name for name, _ in shown])  # a test library is no candidate
+
+    def test_the_library_layout(self):
+        self.move()
+        main = self.repo.commit("move")
+        self.repo.checkout("-b", "topic")
+        self.add_theorem("library/")
+        head = self.repo.commit("a theorem")
+        b = dc.branch(main, head, main)
+        self.assertEqual(dc.LIBRARY["MathlibExt"], "library/MathlibExt")
+        self.assertEqual(dc.LIBRARY["PhyslibExt"], "library/PhyslibExt")  # a library main lacks takes the layout
+        self.assert_found(b, "library/Domains/New.lean")
+        self.assertEqual(dc.module_file("MathlibExt.Old"), "library/MathlibExt/Old.lean")
+
+    def test_a_branch_from_before_the_move_against_a_target_after_it(self):
+        repo = self.repo
+        repo.checkout("-b", "topic")
+        self.add_theorem("")
+        head = repo.commit("a theorem")
+        repo.checkout("main")
+        self.move()
+        main = repo.commit("move")
+        b = dc.branch(self.base, head, main)
+        self.assert_found(b, "library/Domains/New.lean")
+
+    def test_a_head_after_the_move_is_its_own_change_only(self):
+        repo = self.repo
+        repo.checkout("-b", "topic")
+        self.add_theorem("")
+        repo.commit("a theorem")
+        repo.checkout("main")
+        self.move()
+        repo.commit("move")
+        repo.checkout("topic")
+        git(repo.path, "-c", "merge.directoryRenames=true", "merge", "-q", "--no-edit", "main")
+        head = dc.git("rev-parse", "HEAD").strip()
+        b = dc.branch(self.base, head, "main")
+        self.assert_found(b, "library/Domains/New.lean")
+
+    def test_a_revision_with_no_library_folder_stops_the_check(self):
+        repo = self.repo
+        repo.checkout("-b", "topic")
+        git(repo.path, "rm", "-q", "-r", "MathlibExt", "Domains")
+        repo.commit("no library")
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stderr(err), \
+                contextlib.redirect_stdout(io.StringIO()):
+            status = dc.main(["--head", "main", "--main", "topic", "--out", str(Path(out) / "x")])
+        self.assertEqual(status, 2)
+        self.assertIn("no library folder at", err.getvalue())
+
+    def test_module_names_leave_the_folder_out(self):
+        for path, module, library in [("library/Domains/A/B.lean", "Domains.A.B", "Domains"),
+                                      ("Domains/A/B.lean", "Domains.A.B", "Domains"),
+                                      ("library/tests/DomainsTest/A.lean", "DomainsTest.A", None),
+                                      ("DomainsTest/A.lean", "DomainsTest.A", None),
+                                      ("library/WantedExt/W.lean", "WantedExt.W", "WantedExt")]:
+            with self.subTest(path=path):
+                self.assertEqual(dc.module_of(path), module)
+                self.assertEqual(dc.library_of(path), library)
 
 
 class BranchBlueprintTest(BranchTest):
