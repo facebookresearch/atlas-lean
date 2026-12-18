@@ -217,7 +217,8 @@ theorem card_crossings_map_finCongr {m n : ℕ} (h : m = n)
   change ij.2.val < ij.1.val ↔ ij.2.val < ij.1.val
   rfl
 
-/-- For a shuffle, the left and right positions below `k` number `k` in total. -/
+/-- For a `(p, q)`-shuffle and `0 ≤ k ≤ p + q`, exactly `k` positions in total, left and right
+combined, have index strictly less than `k`. -/
 theorem card_left_filter_add_card_right_filter (t : Shuffle p q)
     (k : Fin (p + q + 1)) :
     (t.leftPositions.val.filter fun i => i.val < k.val).card +
