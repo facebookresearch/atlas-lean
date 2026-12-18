@@ -51,23 +51,4 @@ Statement notes:
   the source's `ℤₚ`-membership count.
 -/
 
-/-- **Least rescaling, exact form** (Delaygue–Rivoal–Roques,
-Theorem 4, second part).  If the admissible parameters `α` and `β`
-give an `N`-integral series, have the same cardinality and every
-parameter lies in `(0, 1]`, then `baseConstant α β`
-itself is the least positive good scaling.  For example, with
-`α = {1/2, 1/2}` and `β = {1, 1}` the base constant is `16`, and
-the rescaled coefficients are the squared central binomial
-coefficients.
-
-Source: E. Delaygue, T. Rivoal, J. Roques, *On Dwork's `p`-adic
-formal congruences theorem and hypergeometric mirror maps*, Mem.
-Amer. Math. Soc. **246** (2017), no. 1163, Theorem 4. -/
-public theorem_wanted least_scaling_eq_baseConstant (α β : Multiset ℚ)
-    (hα : AdmissibleParams α) (hβ : AdmissibleParams β) (hN : NIntegral α β)
-    (hcard : α.card = β.card)
-    (hα01 : ∀ t ∈ α, 0 < t ∧ t ≤ 1) (hβ01 : ∀ t ∈ β, 0 < t ∧ t ≤ 1) :
-    GoodScaling α β (baseConstant α β) ∧
-      ∀ C : ℚ, 0 < C → GoodScaling α β C → baseConstant α β ≤ C
-
 end MathlibExt.Analysis.SpecialFunctions.ChristolHypergeometricIntegralityWanted
