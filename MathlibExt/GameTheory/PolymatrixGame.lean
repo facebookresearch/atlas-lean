@@ -130,6 +130,15 @@ theorem toStrategicGame_payoff [Fintype ι] [DecidableEq ι] (G : PolymatrixGame
     (G.toStrategicGame h).payoff i s = -G.cost i s :=
   rfl
 
+/-- **Cost preservation in the strategic game of a polymatrix game.** Consider a polymatrix game
+with finitely many players $\iota$, nonempty strategy sets $S_i$ and cost matrices $C_{ij}$ for
+distinct players $i \ne j$, and its strategic game, in which the payoff of player $i$ at a
+strategy profile $s$ is $-\sum_{j \ne i} C_{ij}(s_i, s_j)$. For every player $i$ and every
+strategy profile $s$, the cost of $i$ at $s$ in the strategic game, defined as minus its payoff
+there, is $\sum_{j \ne i} C_{ij}(s_i, s_j)$, its cost in the polymatrix game.
+
+Source: derived here, as the cost-preservation corollary of `StrategicGame.cost_ofCost` for
+`PolymatrixGame.toStrategicGame`. -/
 @[simp]
 theorem cost_toStrategicGame [Fintype ι] [DecidableEq ι] (G : PolymatrixGame ι S)
     (h : ∀ i, Nonempty (S i)) : (G.toStrategicGame h).cost = G.cost :=
