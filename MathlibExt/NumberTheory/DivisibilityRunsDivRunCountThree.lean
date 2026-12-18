@@ -33,49 +33,6 @@ namespace MetaMathlibExt
 
 namespace divRunCount_three
 
-private theorem mem_Icc_iff_natAbs_le (a : ℤ) (B : ℕ) :
-    a ∈ Finset.Icc (-(B : ℤ)) B ↔ a.natAbs ≤ B := by
-  simp only [Finset.mem_Icc]
-  omega
-
-private theorem card_Icc_neg_self (M : ℕ) :
-    (Finset.Icc (-(M : ℤ)) M).card = 2 * M + 1 := by
-  rw [Int.card_Icc]
-  have h : (M : ℤ) + 1 - -(M : ℤ) = ((2 * M + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [h, Int.toNat_natCast]
-
-private theorem card_filter_dvd_Icc (B : ℕ) (x : ℤ) (hx : x ≠ 0) :
-    ((Finset.Icc (-(B : ℤ)) B).filter (fun a => x ∣ a)).card =
-      2 * (B / x.natAbs) + 1 := by
-  have hbij : ((Finset.Icc (-(B : ℤ)) B).filter (fun a => x ∣ a)).card =
-      (Finset.Icc (-(((B / x.natAbs : ℕ)) : ℤ)) ((B / x.natAbs : ℕ))).card := by
-    apply Finset.card_bij' (fun a _ => a / x) (fun k _ => x * k)
-    · intro a ha
-      rw [Finset.mem_filter] at ha
-      obtain ⟨haC, hdvd⟩ := ha
-      have hb : a.natAbs ≤ B := (mem_Icc_iff_natAbs_le a B).mp haC
-      exact (mem_Icc_iff_natAbs_le (a / x) (B / x.natAbs)).mpr
-        (by rw [Int.natAbs_ediv_of_dvd hdvd]; exact Nat.div_le_div_right hb)
-    · intro k hk
-      rw [Finset.mem_filter]
-      have hkC : k ∈ Finset.Icc (-(((B / x.natAbs : ℕ)) : ℤ)) ((B / x.natAbs : ℕ)) := hk
-      have hc : k.natAbs ≤ B / x.natAbs :=
-        (mem_Icc_iff_natAbs_le k (B / x.natAbs)).mp hkC
-      refine ⟨(mem_Icc_iff_natAbs_le (x * k) B).mpr (by
-        rw [Int.natAbs_mul]
-        calc x.natAbs * k.natAbs ≤ x.natAbs * (B / x.natAbs) :=
-              Nat.mul_le_mul le_rfl hc
-          _ = B / x.natAbs * x.natAbs := by rw [mul_comm]
-          _ ≤ B := Nat.div_mul_le_self B x.natAbs), dvd_mul_right x k⟩
-    · intro a ha
-      rw [Finset.mem_filter] at ha
-      exact Int.mul_ediv_cancel' ha.2
-    · intro k _
-      exact Int.mul_ediv_cancel_left k hx
-  rw [hbij, card_Icc_neg_self]
-
 private theorem card_filter_triple (B : ℕ) (x y : ℤ) :
     ((Finset.Icc (-(B : ℤ)) B ×ˢ Finset.Icc (-(B : ℤ)) B ×ˢ
         Finset.Icc (-(B : ℤ)) B).filter
@@ -138,8 +95,8 @@ private theorem sum_triple (B : ℕ) (x y : ℤ) :
       Finset.card_pos.mpr ⟨(0, 0, 0), hmem⟩
     rw [Nat.cast_sub hpos]
     simp only [Nat.cast_one]
-    rw [card_filter_triple, card_filter_dvd_Icc B x hx, card_filter_dvd_Icc B y hy,
-      card_filter_dvd_Icc B (x + y) hxy, ← mul_assoc]
+    rw [card_filter_triple, card_filter_dvd_Icc_neg B x hx, card_filter_dvd_Icc_neg B y hy,
+      card_filter_dvd_Icc_neg B (x + y) hxy, ← mul_assoc]
     have hP : 1 ≤ (2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
         (2 * (B / (x + y).natAbs) + 1) := by
       have hP0 : 0 < (2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
@@ -165,7 +122,7 @@ private theorem card_filter_ne (B : ℕ) :
     ext a
     simp only [Finset.mem_filter, Finset.mem_erase]
     tauto
-  rw [heq, Finset.card_erase_of_mem h0, card_Icc_neg_self]
+  rw [heq, Finset.card_erase_of_mem h0, Int.card_Icc]
   omega
 
 private theorem neg_mem_Icc (B : ℕ) (x : ℤ)
