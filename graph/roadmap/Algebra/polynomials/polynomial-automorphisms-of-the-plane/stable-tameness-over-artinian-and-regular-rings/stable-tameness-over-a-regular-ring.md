@@ -16,6 +16,9 @@ The coefficient ring is still $R$. The extra variables are fixed by the displaye
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md), for the polynomial tuples in the plane and the enlarged space.
 - [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for composition and inversion under substitution.
 - [General linear groups](../../../../GroupTheory/linear-groups/general-linear-groups/README.md), acting by invertible linear changes of variables.
+- [Multivariate polynomials over a commutative semiring](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the polynomials over the coefficient ring in $X_1,\ldots,X_{2+m}$, including those added by the shears.
+- [Prime ideal of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md), for the primes at which the regular-ring hypothesis localizes.
+- [Localization of a module at a multiplicatively closed subset](../../../modules/module-localization.md), for the localizations $R_{\mathfrak p}$.
 
 ## Proof depends on
 

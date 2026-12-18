@@ -15,6 +15,8 @@ There exists $m\ge0$ such that $\varphi^{[m]}\in\mathrm{EA}_{2+m}(A)$. If $A$ is
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md), for tuples with formal polynomial coordinates.
 - [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for the substitution law and polynomial inverse.
 - [Jacobian determinant of a polynomial endomorphism](../../jacobian-conjecture-and-polynomial-automorphisms/jacobian-det.md), for the hypothesis $\det J\varphi=1$.
+- [Multivariate polynomials over a commutative semiring](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the polynomials over the coefficient ring in $X_1,\ldots,X_{2+m}$, including those added by the shears.
+- [Jacobian matrix of a regular function](../../polynomial-maps-between-affine-spaces/jacobian.md), for the formal Jacobian matrix of $\varphi$.
 
 ## Proof depends on
 
