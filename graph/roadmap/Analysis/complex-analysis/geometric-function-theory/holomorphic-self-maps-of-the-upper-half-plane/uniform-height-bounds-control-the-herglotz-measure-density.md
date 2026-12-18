@@ -1,6 +1,6 @@
 # Uniform $L^p$ bounds at positive heights control the Herglotz measure
 
-Let $F$ be holomorphic with positive imaginary part on the open upper half-plane. Let $\mu$ be its positive Borel representing measure on $\mathbb R$: for real $a$, $b\ge0$ and $\int (1+t^2)^{-1}\,d\mu(t)<\infty$,
+Let $F$ be a Herglotz–Nevanlinna function: holomorphic with positive imaginary part on the open upper half-plane. Let $(a,b,\mu)$ be real-line representing data of $F$: $a$ real, $b\ge0$, and $\mu$ a positive Borel measure on $\mathbb R$ with $\int (1+t^2)^{-1}\,d\mu(t)<\infty$, such that
 
 $$F(z)=a+bz+\int_{\mathbb R}\left(\frac1{t-z}-\frac{t}{1+t^2}\right)d\mu(t).$$
 
@@ -16,6 +16,8 @@ $$\pi^{-1}\operatorname{Im}F(x+iy)=by/\pi+\int_{\mathbb R}P_y(x-t)\,d\mu(t).$$
 
 ## Depends on
 
+- [Herglotz–Nevanlinna functions on the upper half-plane](imaginary-axis-growth-and-representing-measures/herglotz-nevanlinna-functions.md)
+- [Real-line representing data of a Herglotz–Nevanlinna function](imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the norm is for ordinary Lebesgue measure on the real line, and is the essential supremum at the endpoint.
 
 ## Proof depends on
