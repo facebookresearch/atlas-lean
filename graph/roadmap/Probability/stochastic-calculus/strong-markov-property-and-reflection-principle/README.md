@@ -9,6 +9,7 @@ Stochastic Calculus*, Chapter 2).
 - [Strong Markov property of Brownian motion](strong-markov.md)
 - [Reflection principle](reflection-principle.md)
 - [The running maximum has the law of $|B_t|$](map-i-sup-eq-map-abs.md)
+- [Measurability of hitting a level by a deadline](measurable-set-exists-le-eq-of-continuou.md)
 - [Law of the hitting time of a level](measure-hitting-le.md)
 - [Brownian Bridge and Barrier Crossing](brownian-bridge-barriers/README.md)
 

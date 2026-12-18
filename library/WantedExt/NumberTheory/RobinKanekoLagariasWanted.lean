@@ -1,0 +1,200 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Nat.Nth
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.Harmonic.Defs
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.Primorial
+public import MathlibExt.NumberTheory.RobinKanekoLagarias
+public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExpFiveDivLogBoundLt
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicMulLogDivMonotoneOn
+public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
+public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
+public import MathlibExt.NumberTheory.RobinKanekoLagariasLeastCounterexampleSuperabundant
+public import MathlibExt.NumberTheory.RobinExceptionalCount
+public import MathlibExt.NumberTheory.RobinAvoidedPrimeBounds
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicExtensionMulLogDivMonotoneOn
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
+public import MathlibExt.NumberTheory.RobinKanekoLagariasHarmonicExtensionMulLogDivSqLtDeriv
+public import MathlibExt.NumberTheory.RobinKanekoLagariasLogLogPrimorialDivPrimeGt
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Filter Topology Real
+
+/-- **The real extension of the harmonic numbers vanishes at zero.** The real extension
+$H(x) = \int_0^1 \frac{t^x - 1}{t - 1}\,dt$ of the harmonic numbers satisfies $H(0) = 0$.
+
+Source: Assani, Chester, and Paschal, INTEGERS 26 (2026), Article A86, Section 3.1 (definition of
+`H(x)`). -/
+theorem harmonicExtension_zero : harmonicExtension 0 = 0 := by
+  simp [harmonicExtension]
+
+/-- **Rosser–Schoenfeld and Dusart bounds for the $k$-th prime.** Let $p_k$ be the $k$-th prime
+($p_1 = 2$) and $\log$ the natural logarithm. For every natural number $k \ge 6$,
+
+$$k(\log k + \log \log k - 1) < p_k < k(\log k + \log \log k).$$
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 1, equation (3)
+(`integers-2026-A86-thm-1`). -/
+public theorem_wanted nth_prime_bounds (k : ℕ) (hk : 6 ≤ k) :
+    (k : ℝ) * (log k + log (log k) - 1) < Nat.nth Nat.Prime (k - 1) ∧
+      (Nat.nth Nat.Prime (k - 1) : ℝ) < k * (log k + log (log k))
+
+/-- **Robin's inequality for $n > 5040$ when one of $2, 3, 5$ does not divide $n$.** Let
+$\sigma(n)$ denote the sum of the divisors of $n$ and $\gamma$ the Euler–Mascheroni constant.
+Let $p \in \{2, 3, 5\}$ and let $n > 5040$ be a natural number not divisible by $p$. Then Robin's
+inequality $\sigma(n) < e^{\gamma} n \log \log n$ holds.
+
+The paper prints Robin's inequality as $\sigma(n) < e^{\gamma} \log \log n$, dropping the factor
+$n$; the standard form, which the paper uses in Section 2, is formalized.
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 4 (`integers-2026-A86-thm-4`).
+-/
+public theorem_wanted robin_inequality_of_not_dvd (p : ℕ) (hp : p ∈ ({2, 3, 5} : Finset ℕ))
+    (n : ℕ) (hn : 5040 < n) (hdvd : ¬ p ∣ n) :
+    (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
+
+/-- **Robin's inequality for $2^k n$ with $n$ odd and large.** Let $\sigma(N)$ denote the sum of
+the divisors of $N$ and $\gamma$ the Euler–Mascheroni constant. Let $k \ge 1$ and let $n$ be an
+odd natural number with $n > b(k) = e^{e^{\sqrt{2.51(2^{k+1} - 1)/e^{\gamma}}}} / 2^k$. Then
+Robin's inequality $\sigma(2^k n) < e^{\gamma} 2^k n \log \log (2^k n)$ holds.
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 5, equation (12)
+(`integers-2026-A86-thm-5`). -/
+public theorem_wanted robin_inequality_two_pow_mul_odd (k : ℕ) (hk : 1 ≤ k) (n : ℕ)
+    (hn : Odd n)
+    (hb : exp (exp (√((251 / 100 : ℝ) * (2 ^ (k + 1) - 1) / exp eulerMascheroniConstant))) /
+      2 ^ k < n) :
+    (ArithmeticFunction.sigma 1 (2 ^ k * n) : ℝ) <
+      exp eulerMascheroniConstant * (2 ^ k * n : ℕ) * log (log (2 ^ k * n : ℕ))
+
+/-- **Robin's inequality for $2n$ with $n \ge 620$ odd and for primorials above $30$.** Let
+$\sigma(N)$ denote the sum of the divisors of $N$ and $\gamma$ the Euler–Mascheroni constant. For
+every odd natural number $n \ge 620$, Robin's inequality
+$\sigma(2n) < e^{\gamma} \cdot 2n \log \log (2n)$ holds. For every natural number $m$ whose
+primorial $m\# = \prod_{p \le m,\ p \text{ prime}} p$ exceeds $30$, Robin's inequality
+$\sigma(m\#) < e^{\gamma} \, m\# \log \log (m\#)$ holds.
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Corollary 2
+(`integers-2026-A86-cor-2`). -/
+public theorem_wanted robin_inequality_two_mul_odd_and_primorial :
+    (∀ n : ℕ, Odd n → 620 ≤ n →
+      (ArithmeticFunction.sigma 1 (2 * n) : ℝ) <
+        exp eulerMascheroniConstant * (2 * n : ℕ) * log (log (2 * n : ℕ))) ∧
+    ∀ m : ℕ, 30 < primorial m →
+      (ArithmeticFunction.sigma 1 (primorial m) : ℝ) <
+        exp eulerMascheroniConstant * primorial m * log (log (primorial m))
+
+/-- **Robin's inequality for $2^k n > 5040$ with $n$ odd under a bound on $k$, and for $21$-free
+$n > 5040$.** Let $\sigma(N)$ denote the sum of the divisors of $N$ and $\gamma$ the
+Euler–Mascheroni constant, and let $C = 10^{10^{13.11485}}$. First, let $k \ge 1$ be such that
+$2^k \tilde b(k) = e^{e^{(0.0168(2^{k+1} - 1)/e^{\gamma})^{1/3}}} < C$. Then for every odd natural
+number $n$ with $2^k n > 5040$, Robin's inequality
+$\sigma(2^k n) < e^{\gamma} 2^k n \log \log (2^k n)$ holds. Second, for every natural number
+$n > 5040$ that is $21$-free (no prime $p$ satisfies $p^{21} \mid n$), Robin's inequality
+$\sigma(n) < e^{\gamma} n \log \log n$ holds.
+
+The paper omits $> 5040$; as printed the claims fail at $2 \cdot 3 = 6$ and at the $21$-free
+$n = 12$, and its proof treats exactly the range $2^k n > 5041$.
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 7 (`integers-2026-A86-thm-7`).
+-/
+public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
+    (∀ k : ℕ, 1 ≤ k →
+      exp (exp (((168 / 10000 : ℝ) * (2 ^ (k + 1) - 1) / exp eulerMascheroniConstant) ^
+        (1 / 3 : ℝ))) < (10 : ℝ) ^ ((10 : ℝ) ^ (1311485 / 100000 : ℝ)) →
+      ∀ n : ℕ, Odd n → 5040 < 2 ^ k * n →
+        (ArithmeticFunction.sigma 1 (2 ^ k * n) : ℝ) <
+          exp eulerMascheroniConstant * (2 ^ k * n : ℕ) * log (log (2 ^ k * n : ℕ))) ∧
+    ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
+      (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
+
+/-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
+$p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$
+the Meissel–Mertens constant. For all natural numbers $k$ and $j$ with $1 \le j \le k + 1$,
+
+$$\prod_{1 \le \ell \le k+1,\ \ell \ne j} \frac{p_\ell + 1}{p_\ell} \le
+\log(p_{k+1}) \exp\Bigl(B - \frac{1}{p_j} + \frac{5}{\log p_{k+1}}\Bigr).$$
+
+In the source this constant is called $c_1$, cited there from Tenenbaum's Theorem 1.10.
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 2
+(`integers-2026-A86-lem-2`). -/
+public theorem_wanted prod_succ_div_prime_le (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k + 1) :
+    ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
+        ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) + 1) / Nat.nth Nat.Prime (ℓ - 1) ≤
+      log (Nat.nth Nat.Prime k) *
+        exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
+          5 / log (Nat.nth Nat.Prime k))
+
+/-- **Explicit bound for a product over the first primes with one prime omitted.** Let $p_\ell$ be
+the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B$ the Meissel–Mertens constant.
+For natural numbers $k \ge 6$ and $j$ with $1 \le j \le k + 1$, put
+$U = (k+1)(\log(k+1) + \log \log(k+1))$ and $L = (k+1)(\log(k+1) + \log \log(k+1) - 1)$. Then
+
+$$\prod_{1 \le \ell \le k+1,\ \ell \ne j} \frac{p_\ell + 1}{p_\ell} <
+\log U \cdot \exp\Bigl(B - \frac{1}{p_j} + \frac{5}{\log L}\Bigr).$$
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 3
+(`integers-2026-A86-lem-3`). -/
+public theorem_wanted prod_succ_div_prime_lt_bound (k j : ℕ) (hk : 6 ≤ k) (hj : 1 ≤ j)
+    (hjk : j ≤ k + 1) :
+    ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
+        ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) + 1) / Nat.nth Nat.Prime (ℓ - 1) <
+      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
+        exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
+          5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1)))
+
+/-- **Eventual bound for $C(k)B(k)$ by an explicit logarithm.** Let $p_\ell$ denote the $\ell$-th
+prime ($p_1 = 2$), $\log$ the natural logarithm, $\gamma$ the Euler–Mascheroni constant and $c_1$
+the Meissel–Mertens constant. For $j \in \{1, 2, 3\}$ and $k \in \mathbb{N}$ put
+$L(k) = (k+1)(\log(k+1) + \log\log(k+1))$, $L^-(k) = (k+1)(\log(k+1) + \log\log(k+1) - 1)$ and
+$$C(k) = \log L(k) \cdot \exp\Bigl(c_1 - \frac{1}{p_j} + \frac{5}{\log L^-(k)}\Bigr),
+\qquad B(k) = \prod_{\substack{1 \le \ell \le k+1 \\ \ell \ne j}} \frac{p_\ell^2}{p_\ell^2 - 1}.$$
+Then there is $K \in \mathbb{N}$ such that for every $k \ge K$,
+$$C(k)\,B(k) < e^{\gamma} \log\bigl(L^-(k) \log 2.51 - \log p_j\bigr).$$
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Proposition 1
+(`integers-2026-A86-prop-1`). -/
+public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul (j : ℕ) (hj : 1 ≤ j)
+    (hj3 : j ≤ 3) :
+    ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
+      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
+          exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
+            5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1))) *
+          ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
+            (Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 / ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 - 1) <
+        exp eulerMascheroniConstant *
+          log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
+            log (Nat.nth Nat.Prime (j - 1)))
+
+
+end
+
+end MetaMathlibExt

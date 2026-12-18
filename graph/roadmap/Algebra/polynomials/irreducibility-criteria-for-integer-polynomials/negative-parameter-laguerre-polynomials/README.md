@@ -1,0 +1,10 @@
+# Negative-parameter Laguerre polynomials
+
+Here the Laguerre parameter varies with the degree as $-1-n-r$. The two articles use the same monic normalization. One rules out factorization over the rationals, and the other identifies the permutation group on the roots.
+
+- [Irreducibility of the negative-parameter Laguerre family over the rationals](irreducibility-over-the-rationals.md)
+- [Galois groups of the negative-parameter Laguerre family](galois-groups-and-the-exceptional-pairs.md)
+
+## Related results
+
+- [Reducible degrees for diagonal Laguerre polynomials](https://github.com/facebookresearch/atlas-lean/blob/8d8b2c17782d63f33867d5887e1bff1b8445fa0d/graph/roadmap/Algebra/orthogonal-polynomials/diagonal-laguerre-polynomials/reducible-degrees.md): the diagonal family uses parameter $+n$ instead.

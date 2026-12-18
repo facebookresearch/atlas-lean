@@ -7,22 +7,7 @@ $R$-modules and $P$ an $M$-torsor. Then
 $$f_*[P] = [P \times^M M'] \in \operatorname{Ext}^1(R, M'),$$
 
 where $f_* \colon \operatorname{Ext}^1(R, M) \to \operatorname{Ext}^1(R, M')$ is composition with
-$f$. On the small étale site of a scheme $X$, for constant sheaves of finite abelian groups and the
-torsor of a Galois covering $V$, this says that $f_*$ sends the class of $V$ to the class of
-$(V \times M')/M$.
-
-The map $p \mapsto [p, 0]$ from $P$ to $P \times^M M'$ is equivariant along $f$, and the class of a
-torsor is natural for maps of torsors equivariant along a morphism of coefficient sheaves: for an
-$M'$-torsor $P'$ and a morphism of sheaves of sets $\varphi \colon P \to P'$ with
-$\varphi(p \cdot m) = \varphi(p) \cdot f(m)$, one has $f_*[P] = [P']$, which is the special case
-proved in [The class of a torsor](class-of-a-torsor.md), item 3, and gives the formula with
-$P' = P \times^M M'$.
-
-## Depends on
-
-- [The contracted product of a torsor along a homomorphism](contracted-product-of-a-torsor.md), for
-  $P \times^M M'$
-- [The class of a torsor](class-of-a-torsor.md), for torsor classes and their naturality
+$f$.
 
 ## Sources
 

@@ -17,7 +17,8 @@ For item 1, it is NP-hard to distinguish a normalized unweighted coverage functi
 - [Combinatorial-actions contract with a binary outcome](combinatorial-actions-binary-outcome-contract.md)
 - [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 - [Gross-substitutes valuation](../../combinatorial-auctions/gross-substitutes-valuation.md)
-- [XOS set functions, demand queries and value queries](xos-functions-demand-and-value-queries.md)
+- [Value Query](../../combinatorial-auctions/value-query.md)
+- [Demand Query](../../combinatorial-auctions/demand-query.md)
 
 ## Proof depends on
 

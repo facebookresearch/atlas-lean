@@ -1,3 +1,3 @@
-# Replacement Theory subset zf Theory
+# Right subset of a union
 
-Every instance of replacement is an axiom of ZF.
+For every type $\alpha$ and all subsets $s, t \subseteq \alpha$, the right summand satisfies $t \subseteq s \cup t$.

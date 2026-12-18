@@ -15,7 +15,7 @@
 
     $M$ is embeddable if and only if $0 < |\lambda| < 1$ and some $R_k$ is a generator. Only finitely many $R_k$ are generators, at most $\big\lfloor 1 - \frac{\log\det M}{2\pi\sqrt3}\big\rfloor$ of them.
 
-4. *(Equal-input model, $d = 4$.)* For $M_c = (1 - c)\mathbb{1} + C$, where $C$ has four equal rows $(c_1, \dots, c_4)$ with $c_i \ge 0$ and $c = \sum_i c_i$, $M_c$ is embeddable if and only if $0 \le c < 1$. Then $M_c = e^Q$ with the equal-input generator $Q = \frac{-\log(1 - c)}{c}\, A$ ($Q = 0$ for $c = 0$); for $c > 0$ there are at most finitely many other embeddings, none of equal-input type.
+4. *(Equal-input model, $d = 4$.)* For $M_c = (1 - c)\mathbb{1} + C$, where $C$ has four equal rows $(c_1, \dots, c_4)$ with $c_i \ge 0$ and $c = \sum_i c_i$, $M_c$ is embeddable if and only if $0 \le c < 1$. Then $M_c = e^Q$ with the equal-input generator $Q = \frac{-\log(1 - c)}{c}\, A$ ($Q = 0$ for $c = 0$); for $c > 0$ this is the only embedding of equal-input type, but other embeddings may exist, even uncountably many (e.g. for uniform $c_i$ with $c = 1 - e^{-12\pi}$).
 
 ## Depends on
 

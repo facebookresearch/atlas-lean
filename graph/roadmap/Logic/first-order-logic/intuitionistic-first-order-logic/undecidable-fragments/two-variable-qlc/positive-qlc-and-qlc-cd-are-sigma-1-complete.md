@@ -6,7 +6,7 @@ The page assumes that the language with two individual variables, a single binar
 
 ## Remarks
 
-The source states: "**Corollary 8.4.** *The positive fragments of both $\mathbf{QLC}$ and $\mathbf{QLC.cd}$ are $\Sigma^0_1$-complete, even in the language with two individual variables, a single binary predicate letter, and infinitely many unary predicate letters.*" (p. 15), introduced by "As a corollary of Theorem 8.3 we immediately obtain the following statement." (p. 15), with "A formula $\varphi$ is *positive* if $\varphi$ does not contain occurrences of $\bot$. For a superintuitionistic logic $L$, let $L^+$ denote the *positive fragment* of $L$, i.e., the subset of $L$ consisting of the positive formulas." (p. 14). The source does not define $\Sigma^0_1$-completeness and fixes neither the letters of the language nor a coding of its formulas; the page adds the language $\mathcal{L}_2$, the coding and the reading of completeness above.
+The source's Corollary 8.4 (p. 15), which it draws directly from Theorem 8.3 (p. 15): the positive fragments of $\mathbf{QLC}$ and of $\mathbf{QLC.cd}$ are both $\Sigma^0_1$-complete, already in the source's two-variable language, with one binary letter and an infinite supply of unary letters (the page's $\mathcal{L}_2$). A formula $\varphi$ counts as positive there when $\bot$ does not occur in $\varphi$, and the positive fragment $L^+$ of a superintuitionistic logic $L$ is the set of the positive formulas that belong to $L$ (p. 14). The source does not define $\Sigma^0_1$-completeness and fixes neither the letters of the language nor a coding of its formulas; the page adds the language $\mathcal{L}_2$, the coding and the reading of completeness above.
 
 ## Depends on
 
