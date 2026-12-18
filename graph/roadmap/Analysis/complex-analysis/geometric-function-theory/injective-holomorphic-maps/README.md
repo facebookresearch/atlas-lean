@@ -20,6 +20,10 @@
 - [The range of an injective holomorphic map is open](is-open-range-of-injective.md)
 - [A bijective holomorphic map of one-dimensional complex manifolds is biholomorphic](exists-homeomorph-of-bijective.md)
 
+## Normalized Quartic Composition
+
+- [Normalized Quartic Composition](normalized-quartic-composition/README.md)
+
 ## Properness versus injectivity
 
 - [Squaring on the disc can lose properness when the target is enlarged](squaring-on-the-disc-can-lose-properness-when-the-target-is-enlarged.md)

@@ -45,3 +45,4 @@
 - [Finite compression of polynomial evaluation on a tensor vector](complete-crouzeix-finite-compression.md)
 - [Vanishing of the Crouzeix evaluation terms on a zero Hilbert space](zero-hilbert-space-crouzeix-calculi.md)
 - [Optimal Crouzeix similarity and a common positive boundary density](optimal-crouzeix-similarity-and-boundary-density.md)
+- [Crouzeix Constant](crouzeix-constant/README.md)

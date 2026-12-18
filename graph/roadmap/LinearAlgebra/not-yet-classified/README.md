@@ -66,7 +66,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Eigenvectors of a family of operators with distinct eigenvalue systems](exists-eq-of-sum.md)
 - [Algebra Tensor Hom](algebra-tensor-hom-equiv.md)
 - [Interpolation Error](abs-sub-interpolate-le.md)
-- [Power Sum](sum-sub-pow-mul-inv-prod-sub-eq-neg-one.md)
 - [Bounded Word Length](exists-forall-word-length-le-of-not-fini.md)
 - [Linear System Solution Count](card-fiber-of-surjective.md)
 - [Jacobi Rank Bound](eq-zero-or-exists-range-one-sub-le-span.md)

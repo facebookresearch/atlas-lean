@@ -4,7 +4,7 @@ Let $U\subsetneq\mathbb C$ be a simply connected domain. If a holomorphic map $f
 
 ## Depends on
 
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md): $U$ is open and connected.
+- [Is Plane Domain](../integral-means-and-integrability/hayman-problem694-source-formulation/is-plane-domain.md): $U$ is open and connected.
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): simple connectivity is for $U$ with its subspace topology.
 - [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): $f$ is complex differentiable throughout $U$.
 

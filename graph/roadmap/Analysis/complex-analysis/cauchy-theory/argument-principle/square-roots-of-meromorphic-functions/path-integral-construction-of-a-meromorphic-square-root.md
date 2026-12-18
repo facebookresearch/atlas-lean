@@ -12,7 +12,7 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 
 ## Depends on
 
-- [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md): the underlying open connected subset of the complex plane.
+- [Is Plane Domain](../../../geometric-function-theory/integral-means-and-integrability/hayman-problem694-source-formulation/is-plane-domain.md): the underlying open connected subset of the complex plane.
 - [Simply connected space](../../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): every closed path in the domain is null-homotopic.
 - [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md)
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md): the order at a zero counts its multiplicity.

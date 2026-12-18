@@ -9,4 +9,6 @@
 - [The Lagrange interpolant matches the function at the nodes](eval-interpolant-at-node.md)
 - [The Lebesgue function equals one at the nodes](lebesgue-function-at-node.md)
 - [Erdős Problem 1153 on the Lebesgue function on subintervals](lebesgue-function-lower-bound-on-subinte.md)
+- [Erdos Problem1130](erdos-problem1130/README.md)
+- [Power Sum](sum-sub-pow-mul-inv-prod-sub-eq-neg-one.md)
 - [Rational interpolation at distinct nodes by subresultants](rational-interpolation-at-distinct-nodes-by-subr/README.md)

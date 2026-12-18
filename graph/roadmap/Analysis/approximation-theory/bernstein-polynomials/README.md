@@ -17,3 +17,7 @@
 - [Bernstein coefficients of a real polynomial](bernstein-coeff.md)
 - [Values of a polynomial from its Bernstein coefficients](eval-eq-sum-bernstein.md)
 - [Expansion of a polynomial in the Bernstein basis](eq-sum-bernstein.md)
+
+## Integer Coefficients
+
+- [Integer Coefficients](integer-coefficients/README.md)

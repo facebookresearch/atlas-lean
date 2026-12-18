@@ -15,4 +15,4 @@ Let $U\subseteq\mathbb C$ be open and connected. A map $L:U\to\mathbb C$ is a lo
 
 ## Related topics
 
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../../complex-analysis/geometric-function-theory/integral-means-and-integrability/hayman-problem694-source-formulation/is-plane-domain.md)

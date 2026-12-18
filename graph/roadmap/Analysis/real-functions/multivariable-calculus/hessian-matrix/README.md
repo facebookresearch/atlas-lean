@@ -9,3 +9,5 @@
 - [Second-derivative test, necessary condition](is-local-min-hessian-quadratic-nonneg.md)
 - [Second-order sufficient condition for a strict local minimum](strict-local-min-of-positive-definite-hessian.md)
 - [Hessian bound on the error of the first-order model on a ball](hessian-error-certificate.md)
+- [Line Hessian](line-hessian/README.md)
+- [Nonminimum Witness](nonminimum-witness/README.md)
