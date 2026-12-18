@@ -18,12 +18,14 @@ where $P_H$ is the spectral projection measure. Consequently neither end's Weyl 
 
 ## Proof depends on
 
+
 - [Representation of a densely defined closed nonnegative form](../../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): shift $H$ by $b$ so that $H+bI\ge0$. For a form vector $v$, $h[v]+b\|v\|^2=\|(H+bI)^{1/2}v\|^2$; spectral integration of the square root therefore gives $h[v]=\int t\,d\mu_v(t)$ without requiring $v\in D(H)$.
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): on the complement of the open lower-energy projection the energy is at least the cutoff; equality forces spectral support at the cutoff alone.
+- [Initial-data uniqueness for the Schrödinger equation](schrodinger-initial-data-uniqueness.md)
 
 ## Expansion
 
-Attach the one-ended trial-space construction of Corollary 9.41 (p. 254): justify the form-domain identity for the $m$ pieces on the square-integrable side of the cut, and invoke initial-data uniqueness (Theorem 9.1, p. 218) to rule out a nonzero cutoff-energy eigenfunction vanishing on the omitted open tail.
+Attach the one-ended trial-space construction of Corollary 9.41 (p. 254) and its restriction argument (9.127). On the square-integrable side of the cut, justify that the $m$ pieces extended by zero belong to $H^1(\mathbb R)$, span an $m$-dimensional space, and satisfy $h[v]=\lambda\|v\|_{L^2(\mathbb R)}^2$ for every vector $v$ in that space. Account for the boundary term at the square-integrable end. In the projection argument, apply initial-data uniqueness at an interior point of the omitted open tail to rule out a nonzero cutoff-energy eigenfunction vanishing there.
 
 ## Sources
 
