@@ -32,12 +32,11 @@ supercuspidal representations.
 
 ## Expansion
 
-A good expansion has pages for the reductions, each stated for a family of maps on supercuspidal
-representations with the five properties and citing Wedhorn's (4.2.2)–(4.2.5) and Henniart's
-papers with locators, a page for Henniart's numerical local Langlands correspondence, and further
-nodes for the geometric and global inputs of the proofs (Lubin–Tate spaces and their vanishing
-cycles, the Jacquet–Langlands correspondence, the Shimura varieties used), placed in their own
-fields.
+- **Reductions for a family on supercuspidals.** Separate the reductions of Wedhorn (4.2.2)–(4.2.5), with exact locators in the corresponding papers of Henniart. Starting from a family with the five compatibilities, specify the extension by the Langlands segment formula and Weil–Deligne indecomposable decomposition, and account for all five compatibilities of the extension, including the inductive formulas for pair factors. The local converse theorem is already linked for uniqueness. The virtual pole-order identities support the separate forward injectivity reduction at $s=0$; the restriction lemma treats Henniart’s map in the opposite direction and does not replace that reduction.
+- **Conductors and numerical surjectivity.** Separate the deduction of conductor preservation from preservation of pair $\varepsilon$-factors, Henniart’s numerical theorem giving finite equal cardinalities at fixed rank, conductor, and matching central character, and the use of those counts to deduce surjectivity from injectivity.
+- **Harris–Taylor.** Treat Lubin–Tate deformation spaces, their vanishing cycles, the local Jacquet–Langlands correspondence, and the simple PEL Shimura varieties in their respective fields. Distinguish these inputs from the cohomological realization that combines them.
+- **Henniart.** Separate the global construction of the map on virtual classes from its restriction to irreducible classes. The global steps include matching Weil and automorphic representations, comparing their local classes, and generating the local Weil representation group, including the use of quadratic towers when $p=2$ in the 2001 variant.
+- **Scholze.** Separate the construction and transfer of the nearby-cycle test functions from their trace characterization of the Weil parameters. Account for the use of unitary Shimura varieties of signature $(1,n-1)$ and Kottwitz’s counting results, and for the bijectivity argument using inertia-invariant nearby cycles rather than numerical counting.
 
 ## Depends on
 
@@ -51,12 +50,17 @@ fields.
 
 ## Proof depends on
 
+
 - [Langlands classification for GLₙ](langlands-classification-for-gl-n.md), for the extension from supercuspidal to all irreducible representations through the representations $L(\Delta_1, \dots, \Delta_r)$
 - [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](l-and-epsilon-factors-of-pairs.md), for the Weil–Deligne representations $\mathrm{Sp}(m)$, the decomposition into indecomposables $\rho_0 \otimes \mathrm{Sp}(m)$, the inductive description of the factors of pairs on both sides, the poles of the $L$-factors of pairs of supercuspidal representations and the conductors
 - [Cuspidal representations and Jacquet's embedding theorem](../representations-of-p-adic-reductive-groups/cuspidal-representations-and-jacquet-embedding.md), for supercuspidal representations
 - [Local converse theorem for GLₙ](local-converse-theorem-for-gl-n.md), for the uniqueness of such a family of maps, Wedhorn's reduction (4.2.3), through Henniart's theorem that supercuspidal representations are determined by their $\varepsilon$-factors of pairs
+- [Pole order for virtual pairs of Weil representations](weil-virtual-pair-pole-order.md)
+- [Pole order for virtual pairs of supercuspidal representations](supercuspidal-virtual-pair-pole-order.md)
+- [Restricting Henniart’s map on virtual classes to supercuspidals](henniart-grothendieck-restriction.md)
 
 ## Sources
+
 
 - T. Wedhorn, "The local Langlands correspondence for GL(n) over p-adic fields", lecture notes,
   arXiv:math/0011210 (version 2): the introduction (the history and an outline of the construction
@@ -73,3 +77,5 @@ fields.
 - G. Laumon, M. Rapoport and U. Stuhler, "D-elliptic sheaves and the Langlands correspondence",
   Invent. Math. 113 (1993), 217–338, the case of local fields of positive characteristic, as cited
   by Wedhorn ([LRS]).
+- G. Henniart, “Sur la conjecture de Langlands locale pour GLn”, Journal de Théorie des Nombres de Bordeaux 13 (2001), 167–187, doi:10.5802/jtnb.313, §§3.2–3.5, pp. 171–172.
+

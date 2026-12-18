@@ -14,3 +14,6 @@ Irreducible representations of GLₙ over non-archimedean local fields: derivati
 - [Construction of the local Langlands correspondence for GLₙ](construction-of-the-local-langlands-correspondence.md)
 - [Shintani's formula for spherical Whittaker functions of GLₙ](shintani-formula-for-spherical-whittaker-functions.md)
 - [Asymptotics of Whittaker functions of GLₙ over a non-archimedean field](asymptotics-of-whittaker-functions.md)
+- [Pole order for virtual pairs of Weil representations](weil-virtual-pair-pole-order.md)
+- [Pole order for virtual pairs of supercuspidal representations](supercuspidal-virtual-pair-pole-order.md)
+- [Restricting Henniart’s map on virtual classes to supercuspidals](henniart-grothendieck-restriction.md)
