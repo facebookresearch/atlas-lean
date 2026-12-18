@@ -62,6 +62,7 @@ def amalgamatedDuplication (I : Ideal R) : Subalgebra R (R × R) :=
   (Quotient.mkₐ R I).pullback (Quotient.mkₐ R I)
 
 -- A pair `(x, y)` lies in the amalgamated duplication exactly when `y - x ∈ I`.
+@[simp]
 theorem mem_amalgamatedDuplication {I : Ideal R} {p : R × R} :
     p ∈ amalgamatedDuplication I ↔ p.2 - p.1 ∈ I := by
   rw [amalgamatedDuplication, AlgHom.mem_equalizer]
@@ -75,6 +76,7 @@ theorem toSubring_amalgamatedDuplication (I : Ideal R) :
   rfl
 
 -- The `R`-algebra structure is the diagonal map `r ↦ (r, r)`.
+@[simp]
 theorem coe_algebraMap_amalgamatedDuplication (I : Ideal R) (r : R) :
     (algebraMap R (amalgamatedDuplication I) r : R × R) = (r, r) :=
   rfl
