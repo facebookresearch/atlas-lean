@@ -16,6 +16,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [A singular continuous unitary evolution that returns in operator norm](norm-returns-of-a-singular-continuous-unitary-group.md)
 - [A Cantor quantile multiplier with purely singular continuous spectrum](cantor-quantile-with-singular-continuous-spectrum.md)
 - [Two failures of pointwise spectral mapping for the position operator](pointwise-images-versus-spectra-of-bounded-multipliers.md)
+- [Testing commutation of spectral measures on the same Borel set](same-set-commutation-for-spectral-measures.md)
 - [Pure point spectral type of the Cantor staircase multiplier](spectral-types-of-the-cantor-staircase-multiplier.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 - [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
