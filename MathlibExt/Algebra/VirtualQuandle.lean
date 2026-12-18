@@ -32,9 +32,10 @@ are virtual structures.
   $x \mapsto f(0) + (f(1) - f(0)) x$.
 * `MetaMathlibExt.isUnit_of_surjective_affine`: a surjective affine map $x \mapsto c + w x$ of a
   commutative ring has a unit slope $w$.
-* `MetaMathlibExt.dihedral_virtualRackIso_iff`: for $n > 0$, the virtual racks $(R_n, T_{a,u})$
-  and $(R_n, T_{b,v})$ are isomorphic if and only if $u = v$ and $b = y a + (1 - u) x$ for some
-  $x$ and some unit $y$.
+* `MetaMathlibExt.virtualRackIso_dihedralAffinePerm_iff`: for every $n$, the virtual racks
+  $(R_n, T_{a,u})$ and $(R_n, T_{b,v})$ are isomorphic if and only if $u = v$ and
+  $b = y a + (1 - u) x$ for some $x$ and some unit $y$.
+* `MetaMathlibExt.dihedral_virtualRackIso_iff`: the same for $n > 0$, as the source states it.
 
 ## Implementation notes
 
@@ -141,21 +142,21 @@ theorem isUnit_of_surjective_affine {R : Type*} [CommRing R] (f : R → R) (c w 
   rw [hf] at hx
   exact IsUnit.of_mul_eq_one x (by linear_combination hx)
 
-/-- **Isomorphism of affine virtual dihedral quandles.** Let $n > 0$, let $R_n$ be the dihedral
-quandle on $\mathbb{Z}/n\mathbb{Z}$ (with $x \triangleleft y = 2x - y$), and for
-$a \in \mathbb{Z}/n\mathbb{Z}$ and $u \in (\mathbb{Z}/n\mathbb{Z})^\times$ let $T_{a,u}$ be the
-permutation $x \mapsto a + u x$ of $R_n$. For all $a, b \in \mathbb{Z}/n\mathbb{Z}$ and
-$u, v \in (\mathbb{Z}/n\mathbb{Z})^\times$, the virtual racks $(R_n, T_{a,u})$ and
-$(R_n, T_{b,v})$ are isomorphic if and only if $u = v$ and $b = y a + (1 - u) x$ for some
-$x \in \mathbb{Z}/n\mathbb{Z}$ and $y \in (\mathbb{Z}/n\mathbb{Z})^\times$.
+/-- **Isomorphism of affine virtual dihedral quandles for every $n$.** For every natural number
+$n$, let $R_n$ be the dihedral quandle on $\mathbb{Z}/n\mathbb{Z}$ (the integers when $n = 0$),
+with $x \triangleleft y = 2x - y$, and for $a \in \mathbb{Z}/n\mathbb{Z}$ and
+$u \in (\mathbb{Z}/n\mathbb{Z})^\times$ let $T_{a,u}$ be the permutation $x \mapsto a + u x$ of
+$R_n$. For all $a, b \in \mathbb{Z}/n\mathbb{Z}$ and $u, v \in (\mathbb{Z}/n\mathbb{Z})^\times$,
+the virtual racks $(R_n, T_{a,u})$ and $(R_n, T_{b,v})$ are isomorphic if and only if $u = v$ and
+$b = y a + (1 - u) x$ for some $x \in \mathbb{Z}/n\mathbb{Z}$ and
+$y \in (\mathbb{Z}/n\mathbb{Z})^\times$.
 
-Source: Lực Ta, *Enumeration of Virtual Quandles Up to Isomorphism*, Journal of Integer
-Sequences 28 (2025), Article 25.8.4, Proposition 21 (`jis-2025-25.8.4-prop-21`). -/
-public theorem dihedral_virtualRackIso_iff (n : ℕ) (hn : 0 < n) (a b : ZMod n)
-    (u v : (ZMod n)ˣ) :
+Source: [L. Ta, *Enumeration of Virtual Quandles up to Isomorphism* (Proposition 21,
+p. 7)][ta2025virtualquandles], which states it for positive $n$; the case $n = 0$ is derived
+here. -/
+public theorem virtualRackIso_dihedralAffinePerm_iff (n : ℕ) (a b : ZMod n) (u v : (ZMod n)ˣ) :
     VirtualRackIso (dihedralAffinePerm n a u) (dihedralAffinePerm n b v) ↔
       u = v ∧ ∃ x : ZMod n, ∃ y : (ZMod n)ˣ, b = (y : ZMod n) * a + (1 - (u : ZMod n)) * x := by
-  have : NeZero n := ⟨hn.ne'⟩
   constructor
   · rintro ⟨ψ, hψ, hcomm⟩
     let f : ZMod n → ZMod n := fun x => ψ x
@@ -181,6 +182,25 @@ public theorem dihedral_virtualRackIso_iff (n : ℕ) (hn : 0 < n) (a b : ZMod n)
     change x + (y : ZMod n) * (a + (u : ZMod n) * z) =
       ((y : ZMod n) * a + (1 - (u : ZMod n)) * x) + (u : ZMod n) * (x + (y : ZMod n) * z)
     ring
+
+/-- **Isomorphism of affine virtual dihedral quandles.** Let $n > 0$, let $R_n$ be the dihedral
+quandle on $\mathbb{Z}/n\mathbb{Z}$ (with $x \triangleleft y = 2x - y$), and for
+$a \in \mathbb{Z}/n\mathbb{Z}$ and $u \in (\mathbb{Z}/n\mathbb{Z})^\times$ let $T_{a,u}$ be the
+permutation $x \mapsto a + u x$ of $R_n$. For all $a, b \in \mathbb{Z}/n\mathbb{Z}$ and
+$u, v \in (\mathbb{Z}/n\mathbb{Z})^\times$, the virtual racks $(R_n, T_{a,u})$ and
+$(R_n, T_{b,v})$ are isomorphic if and only if $u = v$ and $b = y a + (1 - u) x$ for some
+$x \in \mathbb{Z}/n\mathbb{Z}$ and $y \in (\mathbb{Z}/n\mathbb{Z})^\times$.
+
+The source states the result for positive $n$; the general version of the result, for every
+$n$, drops the hypothesis $n > 0$.
+
+Source: Lực Ta, *Enumeration of Virtual Quandles Up to Isomorphism*, Journal of Integer
+Sequences 28 (2025), Article 25.8.4, Proposition 21 (`jis-2025-25.8.4-prop-21`). -/
+public theorem dihedral_virtualRackIso_iff (n : ℕ) (_hn : 0 < n) (a b : ZMod n)
+    (u v : (ZMod n)ˣ) :
+    VirtualRackIso (dihedralAffinePerm n a u) (dihedralAffinePerm n b v) ↔
+      u = v ∧ ∃ x : ZMod n, ∃ y : (ZMod n)ˣ, b = (y : ZMod n) * a + (1 - (u : ZMod n)) * x :=
+  virtualRackIso_dihedralAffinePerm_iff n a b u v
 
 end
 
