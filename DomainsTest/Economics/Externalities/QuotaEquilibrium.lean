@@ -152,6 +152,19 @@ private theorem prefMap_eq {ω : Fin 2}
       Equiv.funSplitAt_symm_apply]
     simpa using hlt
 
+-- The own-consumption preferences of the example are convex.
+example (ω : Fin 2) : IsConvexPreference C (rel ω) := by
+  intro x hx
+  rintro a ⟨haC, -, -, ha⟩ b ⟨hbC, -, -, hb⟩ s t hs ht hst
+  refine ⟨convex_C haC hbC hs ht hst, convex_C haC hbC hs ht hst, hx, ?_⟩
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  have hx' : s * x (good ω) + t * x (good ω) = x (good ω) := by rw [← add_mul, hst, one_mul]
+  rcases hs.lt_or_eq with hs' | rfl
+  · nlinarith [mul_pos hs' (sub_pos.2 ha), mul_nonneg ht (sub_pos.2 hb).le]
+  · rw [zero_add] at hst
+    subst hst
+    linarith
+
 /-- Example 1 with the government firm holding the whole quota `1/2` of carbon dioxide. -/
 private noncomputable def E : QuotaProductionEconomy 3 1 (Fin 2) (Fin 2) where
   regulated_le := by norm_num
@@ -277,6 +290,17 @@ example :
   ext i
   fin_cases i
   norm_num [E, Fin.sum_univ_two]
+
+-- The extension $E(m)$ of the total quota offset $m = -1/2$ by zeros.
+example : Function.extend (Fin.castLE E.regulated_le) (![-1 / 2] : Fin 1 → ℝ) 0 =
+    ![-1 / 2, 0, 0] := by
+  ext i
+  fin_cases i
+  · simpa using (Fin.castLE_injective E.regulated_le).extend_apply (![-1 / 2] : Fin 1 → ℝ) 0 0
+  · rw [Function.extend_apply' _ _ _ (by rintro ⟨a, ha⟩; fin_cases a; simp at ha)]
+    simp
+  · rw [Function.extend_apply' _ _ _ (by rintro ⟨a, ha⟩; fin_cases a; simp [Fin.ext_iff] at ha)]
+    simp
 
 -- The private firm holds no quota: a global quota economy, not a cap-and-trade one.
 example : E.IsGlobalQuota ∧ ¬ E.IsCapAndTrade := by
