@@ -22,4 +22,5 @@ Squarefree, k-free, k-full and powerful, smooth and rough numbers, highly compos
 - [Average number of prime factors of h-free integers](average-card-factors-over-h-free.md)
 - [Hardy–Ramanujan relative normal order](hardy-ramanujan-relative-normal-order.md)
 - [Consecutive polynomial family](is-consecutive-polynomial-family.md)
+- [Rankin's bound for reciprocal sums of smooth numbers](rankin-smooth-reciprocal-tail.md)
 - [Natural numbers with the same prime divisors](same-prime-support.md)
