@@ -14,7 +14,7 @@ $$
 V \phi_1(0, f) V^{-1} = \phi_2(0, f), \qquad V \pi_1(0, f) V^{-1} = \pi_2(0, f), \qquad V U_1(a, R) V^{-1} = U_2(a, R).
 $$
 
-**Theorem (Haag 1955; Hall–Wightman 1957).** Under these assumptions:
+**Theorem (as stated in Streater and Wightman, Chapter 4 (not read; unverified)).** Under these assumptions:
 
 1. $V \Omega_1 = c\, \Omega_2$ for some $c \in \mathbb{C}$ with $|c| = 1$;
 2. the Wightman functions $\mathcal{W}^{(j)}_n(x_1, \dots, x_n) = \langle \Omega_j, \phi_j(x_1) \cdots \phi_j(x_n) \Omega_j \rangle$ agree for $n \le 4$: $\mathcal{W}^{(2)}_n = \mathcal{W}^{(1)}_n$ as tempered distributions on $(\mathbb{R}^{1,3})^n$, for $n = 1, 2, 3, 4$.

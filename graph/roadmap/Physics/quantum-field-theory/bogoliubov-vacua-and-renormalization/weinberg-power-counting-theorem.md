@@ -16,7 +16,7 @@ $$
 
 Each propagator that depends on $S$ decays like $|s|^{-2}$ as $s \to \infty$ in $S$, and the others are constant along $S$, so $\omega(S)$ is the power-counting degree of $f$ along $S$.
 
-**Theorem (Weinberg 1960).** If $\omega(S) < 0$ for every nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, then $\int_{\mathbb{R}^{DL}} f(k)\, dk$ converges absolutely.
+**Theorem (as stated in Itzykson and Zuber, Chapter 8 (not read; unverified)).** If $\omega(S) < 0$ for every nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, then $\int_{\mathbb{R}^{DL}} f(k)\, dk$ converges absolutely.
 
 **Graph form.** Let $\Gamma$ be a connected Feynman graph with internal edges $1, \dots, n$, loop number $L$, positive masses $m_e$, and $\ell_e$ the edge momenta of a momentum routing, so $f = I_\Gamma$ is its Euclidean integrand. Then the hypothesis of the theorem holds if and only if
 

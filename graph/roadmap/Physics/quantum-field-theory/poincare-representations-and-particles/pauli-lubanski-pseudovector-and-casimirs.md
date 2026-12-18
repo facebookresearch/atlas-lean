@@ -18,7 +18,7 @@ $$
 
 and the order of $M_{\nu\rho}$ and $P_\sigma$ does not matter, because $\varepsilon^{\mu\nu\rho\sigma} [M_{\nu\rho}, P_\sigma] = 0$.
 
-**Theorem.** On $\mathcal{D}_G$:
+**Theorem (as stated in Maggiore, Chapter 2, and Weinberg, Vol. I, §2.5 (not read; unverified)).** On $\mathcal{D}_G$:
 
 1. **Orthogonality:** $W_\mu P^\mu = P^\mu W_\mu = 0$.
 2. **Translation invariance:** $[P^\mu, W^\nu] = 0$.

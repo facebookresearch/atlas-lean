@@ -16,7 +16,7 @@ $$
 P^\nu(t) = \int_{\mathbb{R}^3} T^{0\nu}(t, \mathbf{x})\, d^3x, \qquad M^{\mu\nu}(t) = \int_{\mathbb{R}^3} \left( x^\mu T^{0\nu}(t, \mathbf{x}) - x^\nu T^{0\mu}(t, \mathbf{x}) \right) d^3x,
 $$
 
-where $x = (t, \mathbf{x})$ inside the integral. Then:
+where $x = (t, \mathbf{x})$ inside the integral. Landau and Lifshitz (§§14 and 32 (not read; unverified)) state:
 
 1. **Antisymmetry:** $M^{\mu\nu}(t) = -M^{\nu\mu}(t)$, so $M$ has the six independent components $M^{jk}$ (angular momentum) and $M^{0k}$ (mass-centre moment).
 2. **Conservation:** $P^\nu(t)$ and $M^{\mu\nu}(t)$ do not depend on $t$.
@@ -32,7 +32,7 @@ $$
 U(a, 1) = e^{i P \cdot a}, \qquad U(0, A_\omega(s)) = \exp\!\big(-\tfrac{i}{2}\, s\, \omega_{\mu\nu} M^{\mu\nu}\big) \quad (s \in \mathbb{R}),
 $$
 
-for every real antisymmetric $\omega_{\mu\nu}$, where $s \mapsto A_\omega(s)$ is the one-parameter subgroup of $\mathrm{SL}(2, \mathbb{C})$ covering the Lorentz transformations $\Lambda(s) = \exp(s\, \omega)$, with $(\omega)^\mu{}_\nu = \eta^{\mu\rho} \omega_{\rho\nu}$. These are the conventions in which the representation $(U(a, \Lambda) f)(x) = f(\Lambda^{-1}(x - a))$ on scalar functions has generators $P^\mu = i \partial^\mu$ and $M^{\mu\nu} = i(x^\mu \partial^\nu - x^\nu \partial^\mu)$. On the Gårding domain of $U$, a common invariant dense core for all generators, they satisfy
+for every real antisymmetric $\omega_{\mu\nu}$, where $s \mapsto A_\omega(s)$ is the one-parameter subgroup of $\mathrm{SL}(2, \mathbb{C})$ covering the Lorentz transformations $\Lambda(s) = \exp(s\, \omega)$, with $(\omega)^\mu{}_\nu = \eta^{\mu\rho} \omega_{\rho\nu}$. These are the conventions in which the representation $(U(a, \Lambda) f)(x) = f(\Lambda^{-1}(x - a))$ on scalar functions has generators $P^\mu = i \partial^\mu$ and $M^{\mu\nu} = i(x^\mu \partial^\nu - x^\nu \partial^\mu)$. Weinberg (Vol. I, §2.4 (not read; unverified)) and Peskin and Schroeder (§3.1 (not read; unverified)) state that on the Gårding domain of $U$, a common invariant dense core for all generators, they satisfy
 
 $$
 [P^\mu, P^\nu] = 0, \qquad [P^\mu, M^{\rho\sigma}] = i\left(\eta^{\mu\rho} P^\sigma - \eta^{\mu\sigma} P^\rho\right),

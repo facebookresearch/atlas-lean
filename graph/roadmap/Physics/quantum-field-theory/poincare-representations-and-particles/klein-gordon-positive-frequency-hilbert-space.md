@@ -14,7 +14,7 @@ $$
 \langle \phi, \psi \rangle_{\mathrm{KG}}(t) = i \int_{\mathbb{R}^3} \left( \overline{\phi(t, \mathbf{x})}\, \partial_t \psi(t, \mathbf{x}) - \partial_t \overline{\phi(t, \mathbf{x})}\, \psi(t, \mathbf{x}) \right) d^3x .
 $$
 
-**Theorem.**
+**Theorem (as stated in Wald, Chapter 3, and Itzykson and Zuber, §3-1 (not read; unverified)).**
 
 1. **Mode expansion:** every $\phi \in \mathcal{K}_m$ has a unique representation
 

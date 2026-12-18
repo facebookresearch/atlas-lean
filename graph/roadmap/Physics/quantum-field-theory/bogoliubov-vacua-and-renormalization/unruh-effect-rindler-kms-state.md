@@ -16,7 +16,7 @@ $$
 F_{A,B}(s) = \omega\big(A\, \tau_s(B)\big), \qquad F_{A,B}(s + i\beta) = \omega\big(\tau_s(B)\, A\big) \qquad (s \in \mathbb{R}).
 $$
 
-**Theorem (Bisognano–Wichmann 1975; Unruh 1976).**
+**Theorem (as stated in Haag, Chapter V, and Bratteli and Robinson, §5.3 (not read; unverified)).**
 
 1. $\omega_0$ is an $(\alpha, 2\pi)$-KMS state on $\mathcal{R}(W_R)$: the vacuum restricted to the wedge is thermal at inverse temperature $2\pi$ with respect to the boost parameter $s$.
 2. Let $a > 0$ and let $\gamma(\tau) = \big(a^{-1} \sinh(a\tau),\ a^{-1} \cosh(a\tau),\ 0,\ 0\big)$ be the worldline in $W_R$ of constant proper acceleration $a$, parametrized by proper time $\tau$, so that $\gamma(\tau) = \Lambda(a\tau)\, \gamma(0)$. With respect to the proper-time flow $\tau \mapsto \alpha_{a\tau}$, $\omega_0$ is a KMS state at inverse temperature $\beta_U = 2\pi / a$, that is at the **Unruh temperature**

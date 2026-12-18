@@ -1,6 +1,6 @@
 # Shale–Stinespring criterion for unitary implementability of Bogoliubov transformations
 
-A Bogoliubov transformation $b(f) = a(Uf) + a^*(Vf)$ is implemented by a unitary operator on Fock space, $\mathcal{U}\, a(f)\, \mathcal{U}^* = b(f)$, if and only if its antilinear part $V$ is Hilbert–Schmidt. This equivalence holds for both bosons and fermions (Lill, §1 and §3.2); Penrose (Chapter 26 (not read; unverified)) discusses the resulting Fock-space implementability and uniqueness up to a phase.
+A Bogoliubov transformation $b(f) = a(Uf) + a^*(Vf)$ is implemented by a unitary operator on Fock space, $\mathcal{U}\, a(f)\, \mathcal{U}^* = b(f)$, if and only if its antilinear part $V$ is Hilbert–Schmidt. This equivalence holds for both bosons and fermions (Lill, §1 and §3.2); Penrose (Chapter 26 (not read; unverified)) states the resulting uniqueness up to a phase of the implementer and transformed vacuum.
 
 **Setting.** Let $\mathcal{H}$ be a complex separable Hilbert space and $T = U + V$ a bosonic or fermionic [Bogoliubov transformation](bogoliubov-transformations-on-fock-space.md) on $\mathcal{H}$, with $U$ bounded linear, $V$ bounded antilinear, and transformed operators $b(f) = a(Uf) + a^*(Vf)$ on the Fock space $\mathcal{F}_+(\mathcal{H})$ (bosons) or $\mathcal{F}_-(\mathcal{H})$ (fermions). The antilinear operator $V$ is **Hilbert–Schmidt** if
 
@@ -21,8 +21,8 @@ where the bar denotes closure (in the fermionic case all operators are bounded a
 **Theorem.** In both the bosonic and the fermionic case:
 
 1. (Lill, §1, p. 3, and §3.2.) $T$ is implemented by some unitary $\mathcal{U}$ on the Fock space if and only if $V$ is Hilbert–Schmidt, that is $\operatorname{Tr}(V^*V) < \infty$.
-2. (Standard uniqueness from irreducibility of the Fock representation; see Penrose, Chapter 26 (not read; unverified).) If $\mathcal{U}_1$ and $\mathcal{U}_2$ both implement $T$, then $\mathcal{U}_2 = c\, \mathcal{U}_1$ for some $c \in \mathbb{C}$ with $|c| = 1$.
-3. (From the same uniqueness; Penrose, Chapter 26 (not read; unverified).) When $V$ is Hilbert–Schmidt, the vector $\mathcal{U}\Omega$ is the unique (up to a phase) unit vector annihilated by every $\overline{b(f)}$.
+2. (As stated in Penrose, Chapter 26 (not read; unverified).) If $\mathcal{U}_1$ and $\mathcal{U}_2$ both implement $T$, then $\mathcal{U}_2 = c\, \mathcal{U}_1$ for some $c \in \mathbb{C}$ with $|c| = 1$.
+3. (As stated in Penrose, Chapter 26 (not read; unverified).) When $V$ is Hilbert–Schmidt, the vector $\mathcal{U}\Omega$ is the unique (up to a phase) unit vector annihilated by every $\overline{b(f)}$.
 
 When $V$ is not Hilbert–Schmidt, the representation $f \mapsto b(f)$ is not unitarily equivalent to the Fock representation $f \mapsto a(f)$, so the two vacua define inequivalent representations of the canonical commutation or anticommutation relations.
 

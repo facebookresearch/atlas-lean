@@ -10,7 +10,7 @@ $$
 
 Then $\gamma_5^2 = I$, $\gamma_5^\dagger = \gamma_5$ and $\gamma_5 \gamma^\mu = -\gamma^\mu \gamma_5$, so $P_L, P_R$ are complementary orthogonal projections of rank $2$ with $\gamma^\mu P_L = P_R \gamma^\mu$. For a finite-dimensional complex inner-product space $V$ and a smooth field $\psi : \mathbb{R}^{1,3} \to \mathbb{C}^4 \otimes V$, write $\bar\psi = \psi^\dagger (\gamma^0 \otimes I_V)$, $\psi_L = P_L \psi$, $\psi_R = P_R \psi$, and $\bar\psi_L = \overline{(\psi_L)} = \bar\psi P_R$, $\bar\psi_R = \bar\psi P_L$ (projections acting on the $\mathbb{C}^4$ factor). The components $\psi_L$, $\psi_R$ correspond to the two two-spinor fields of [the two-spinor Dirac equation](../../relativity-and-mathematical-physics/lorentz-spinors-and-celestial-sphere/two-spinor-dirac-equation.md).
 
-**Theorem.**
+**Theorem (as stated in Peskin and Schroeder, §§3.2 and 20.2 (not read; unverified)).**
 
 1. **Kinetic term:** pointwise on $\mathbb{R}^{1,3}$,
 

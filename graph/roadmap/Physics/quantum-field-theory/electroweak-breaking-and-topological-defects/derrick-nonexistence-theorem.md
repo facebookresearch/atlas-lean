@@ -16,7 +16,7 @@ $$
 
 so $\lambda \mapsto E[\phi_\lambda]$ is differentiable on $(0, \infty)$ for finite-energy $\phi$. Call such $\phi$ **stationary under dilations** if $\frac{d}{d\lambda} E[\phi_\lambda] \big|_{\lambda = 1} = 0$.
 
-**Theorem (Derrick 1964).** Let $\phi \in C^1(\mathbb{R}^d; \mathbb{R}^N)$ be of finite energy and stationary under dilations. Then
+**Theorem (as stated in Manton and Sutcliffe, Chapter 4 (not read; unverified)).** Let $\phi \in C^1(\mathbb{R}^d; \mathbb{R}^N)$ be of finite energy and stationary under dilations. Then
 
 $$
 (d - 2)\, T[\phi] + d\, U[\phi] = 0 .
