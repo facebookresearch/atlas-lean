@@ -33,11 +33,11 @@ random measure `A(t, ·)` on `E`, with `t ↦ A(t, B)` the compensator of `N(·,
 
 ## Hypotheses
 
-The filtration hypotheses are those of `ae_forall_eq_of_isCompensator_cadlag`: `hX`
-(`{X > s} ∈ ℱ s`), `hpast` (nothing is learned before exit) and `hfut` (nothing is learned after
-exit). Learning the mark at exit is allowed: `hpast` only constrains `{X > s}`. For each mark set
-the compensator is predictable, every path is right-continuous, almost every path is of finite
-variation and tends to `0` at `-∞`.
+The filtration hypotheses are those of `ae_forall_eq_of_isCompensator_cadlag`: `hpast` (nothing
+is learned before exit) and `hfut` (nothing is learned after exit, which also gives
+`{X > s} ∈ ℱ s`). Learning the mark at exit is allowed: `hpast` only constrains `{X > s}`. For
+each mark set the compensator is predictable, every path is right-continuous, almost every path
+is of finite variation and tends to `0` at `-∞`.
 
 `singleJumpHistory` is the history `ℱ_t = σ(Z u : u ≤ t)` of any measurable process `Z` with
 values in a measurable space that sits at a base point `z₀` exactly before `X` and is frozen
@@ -134,7 +134,6 @@ countable type (for instance `N i t = 1{X ≤ t, J ∈ Bᵢ}` for countably many
 almost surely `A i t = A' i t` for all `i` and all `t`. -/
 theorem ae_forall_eq_of_isMarkedCompensator_cadlag {ι : Type*} [Countable ι]
     {N A A' : ι → ℝ → Ω → ℝ}
-    (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →
       B ∩ {ω | s < X ω} = ∅ ∨ {ω | s < X ω} ⊆ B)
     (hfut : ∀ s t (B : Set Ω), s ≤ t → MeasurableSet[ℱ t] B →
@@ -152,7 +151,7 @@ theorem ae_forall_eq_of_isMarkedCompensator_cadlag {ι : Type*} [Countable ι]
     ∀ᵐ ω ∂P, ∀ i t, A i t ω = A' i t ω := by
   rw [ae_all_iff]
   intro i
-  exact ae_forall_eq_of_isCompensator_cadlag hX hpast hfut (hA i) (hA' i) (hApred i)
+  exact ae_forall_eq_of_isCompensator_cadlag hpast hfut (hA i) (hA' i) (hApred i)
     (hA'pred i) (hAcont i) (hA'cont i) (hAfv i) (hA'fv i) (hAlim i) (hA'lim i)
 
 /-- **Uniqueness of the compensating random measure of a marked single jump.** Let the mark space
@@ -163,7 +162,6 @@ almost surely `A t ω = A' t ω` as measures, for every `t`. -/
 theorem ae_forall_eq_of_isMarkedCompensator_measure_cadlag {E : Type*} [mE : MeasurableSpace E]
     [MeasurableSpace.CountablyGenerated E] {N : Set E → ℝ → Ω → ℝ} {A A' : ℝ → Ω → Measure E}
     (hAfin : ∀ t ω, IsFiniteMeasure (A t ω)) (hA'fin : ∀ t ω, IsFiniteMeasure (A' t ω))
-    (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →
       B ∩ {ω | s < X ω} = ∅ ∨ {ω | s < X ω} ⊆ B)
     (hfut : ∀ s t (B : Set Ω), s ≤ t → MeasurableSet[ℱ t] B →
@@ -192,7 +190,7 @@ theorem ae_forall_eq_of_isMarkedCompensator_measure_cadlag {E : Type*} [mE : Mea
   have := hCc.to_subtype
   have h : ∀ᵐ ω ∂P, ∀ (B : C) t, (A t ω B).toReal = (A' t ω B).toReal :=
     ae_forall_eq_of_isMarkedCompensator_cadlag (N := fun B : C => N B)
-      (A := fun B t ω => (A t ω B).toReal) (A' := fun B t ω => (A' t ω B).toReal) hX hpast hfut
+      (A := fun B t ω => (A t ω B).toReal) (A' := fun B t ω => (A' t ω B).toReal) hpast hfut
       (fun B => hA B (hCm B B.2)) (fun B => hA' B (hCm B B.2))
       (fun B => hApred B (hCm B B.2)) (fun B => hA'pred B (hCm B B.2))
       (fun B => hAcont B (hCm B B.2)) (fun B => hA'cont B (hCm B B.2))
@@ -328,7 +326,7 @@ theorem ae_forall_eq_of_isMarkedCompensator_singleJump [MeasurableSingletonClass
   have hXle : ∀ s, MeasurableSet[singleJumpHistory hZ s] {ω | X ω ≤ s} := fun s => by
     have h := (hX s).compl
     simpa only [compl_ofPred, not_lt] using h
-  exact ae_forall_eq_of_isMarkedCompensator_measure_cadlag hAfin hA'fin hX
+  exact ae_forall_eq_of_isMarkedCompensator_measure_cadlag hAfin hA'fin
     (fun _ _ hB => singleJumpHistory_inter_or_subset hZ (fun u ω => (hZ0 u ω).2) hB)
     (fun _ _ _ _ hB => measurableSet_inter_le_singleJumpHistory hZ hfreeze hXle hB)
     hA hA' hApred hA'pred hAcont hA'cont hAfv hA'fv hAlim hA'lim
