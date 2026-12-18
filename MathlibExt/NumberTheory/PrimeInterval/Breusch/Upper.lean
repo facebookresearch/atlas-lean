@@ -77,7 +77,7 @@ lemma nat_floor_nat_div (a b : ℕ) : ⌊((a:ℝ))/((b:ℝ))⌋₊ = a / b := by
 
 /-- **Remainder bound for common multiples.** Let $a$, $b$, $d$ be natural numbers with $b > 0$,
 $d > 0$, $d \mid b$ and $d \mid a$. Then the remainder of $a$ modulo $b$ is at most $b - d$. -/
-lemma nat_mod_le_of_dvd (a b d : ℕ) (hb : 0 < b) (_hd0 : 0 < d)
+lemma nat_mod_le_of_dvd (a b d : ℕ) (hb : 0 < b)
     (hdb : d ∣ b) (hda : d ∣ a) : a % b ≤ b - d := by
   have hdvdmod : d ∣ a % b := (Nat.dvd_mod_iff hdb).mpr hda
   by_contra hlt
@@ -110,7 +110,7 @@ lemma floor_grid_match (C L : ℕ) (hC : 0 < C) (hL : 0 < L) (m : ℕ) (hm : m �
       = (m*L)*(C*⌊((L:ℕ):ℝ)*x⌋₊/(m*L)) + C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) :=
     (Nat.div_add_mod _ _).symm
   have hmod_le : C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) ≤ m*L - C :=
-    nat_mod_le_of_dvd _ _ _ hmL0 hC hCmL (Nat.dvd_mul_right C _)
+    nat_mod_le_of_dvd _ _ _ hmL0 hCmL (Nat.dvd_mul_right C _)
   have hCmL' : C ≤ m*L := Nat.le_of_dvd hmL0 hCmL
   have hfrac_lt : ((C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) : ℕ):ℝ) + (C:ℝ)*s < ((m*L : ℕ):ℝ) := by
     have h1 : ((C*⌊((L:ℕ):ℝ)*x⌋₊%(m*L) : ℕ):ℝ) ≤ ((m*L - C : ℕ):ℝ) := by
@@ -270,11 +270,14 @@ theorem G9r_vanish (x : ℝ) (hx0 : 0 ≤ x) (hx : x < 1 / ((10 * Q9 : ℕ) : �
     linarith
   exact G9_zero9 _ hj
 
-/-- **Level-$1$ threshold for the continuous Breusch function.** Let $Q_9 = 210$. For every real
-$x \ge 1/(9 Q_9) = 1/1890$, if the continuous Breusch function $G$ satisfies $G(x) \ge 1$, then
-$x \ge 279/18900$. -/
-theorem G9r_level1 (x : ℝ) (hx : 1 / ((9 * Q9 : ℕ) : ℝ) ≤ x) (h : 1 ≤ G9r x) :
-    (279 : ℝ) / 18900 ≤ x := by
+/-- **Threshold for the continuous Breusch function from grid data.** Let $Q_9 = 210$, let $k$
+be an integer and let $T \le 18909$ be a natural number. Assume that $G_9(j) < k$ for every
+$10 \le j < T$, and that $G_9(r) \ge k$ with $r < 10$ forces $r = 9$. Then every real
+$x \ge 1/(9 Q_9) = 1/1890$ with $G(x) \ge k$ satisfies $x \ge T/18900$. -/
+private lemma G9r_threshold (x : ℝ) (hx : 1 / ((9 * Q9 : ℕ) : ℝ) ≤ x) (k : ℤ) (T : ℕ)
+    (hT : T ≤ 18909) (hmid : ∀ j, 10 ≤ j → j < T → G9 j < k)
+    (hlow : ∀ r < 10, k ≤ G9 r → r = 9) (h : k ≤ G9r x) :
+    (T : ℝ) / 18900 ≤ x := by
   have h9 : ((9 * Q9 : ℕ) : ℝ) = 1890 := by rw [Q9_eq]; norm_num
   rw [h9] at hx
   have hx0 : 0 ≤ x := by linarith
@@ -285,81 +288,57 @@ theorem G9r_level1 (x : ℝ) (hx : 1 / ((9 * Q9 : ℕ) : ℝ) ≤ x) (h : 1 ≤ 
     push_cast
     linarith
   have hdecomp := Nat.div_add_mod ⌊(18900 : ℝ) * x⌋₊ 18900
-  -- Either r ≥ 10 (jmin route) or r = 9 with quotient ≥ 1 (j ≥ 18909).
-  have key : 279 ≤ ⌊(18900 : ℝ) * x⌋₊ := by
+  -- Either r ≥ 10 (grid route) or r = 9 with quotient ≥ 1 (j ≥ 18909).
+  have key : T ≤ ⌊(18900 : ℝ) * x⌋₊ := by
     by_cases hr10 : 10 ≤ r
-    · have h279 : 279 ≤ r := by
+    · have hTr : T ≤ r := by
         by_contra hc
         push Not at hc
-        have hlt := jmin1.2 r hr10 hc
+        have hlt := hmid r hr10 hc
         omega
       have hmod : r ≤ ⌊(18900 : ℝ) * x⌋₊ := Nat.mod_le _ _
       omega
     · push Not at hr10
-      have hr9 : r = 9 := by
-        by_contra hc
-        have hr9' : r < 9 := by omega
-        have hz := G9_zero9 r hr9'
-        omega
+      have hr9 := hlow r hr10 h
       omega
   have hfloor : ((⌊(18900 : ℝ) * x⌋₊ : ℕ):ℝ) ≤ (18900 : ℝ) * x :=
     Nat.floor_le (mul_nonneg (by norm_num) hx0)
-  have hkeyR : (279 : ℝ) ≤ ((⌊(18900 : ℝ) * x⌋₊ : ℕ):ℝ) := by exact_mod_cast key
+  have hkeyR : (T : ℝ) ≤ ((⌊(18900 : ℝ) * x⌋₊ : ℕ):ℝ) := by exact_mod_cast key
   linarith
+
+/-- **Level-$1$ threshold for the continuous Breusch function.** Let $Q_9 = 210$. For every real
+$x \ge 1/(9 Q_9) = 1/1890$, if the continuous Breusch function $G$ satisfies $G(x) \ge 1$, then
+$x \ge 279/18900$. -/
+theorem G9r_level1 (x : ℝ) (hx : 1 / ((9 * Q9 : ℕ) : ℝ) ≤ x) (h : 1 ≤ G9r x) :
+    (279 : ℝ) / 18900 ≤ x := by
+  have hlow : ∀ r < 10, 1 ≤ G9 r → r = 9 := by
+    intro r hr hle
+    by_contra hc
+    have hz := G9_zero9 r (by omega)
+    omega
+  exact_mod_cast G9r_threshold x hx 1 279 (by norm_num) jmin1.2 hlow h
 
 /-- **Level-$2$ threshold for the continuous Breusch function.** Let $Q_9 = 210$. For every real
 $x \ge 1/(9 Q_9) = 1/1890$, if the continuous Breusch function $G$ satisfies $G(x) \ge 2$, then
 $x \ge 657/18900$. -/
 theorem G9r_level2 (x : ℝ) (hx : 1 / ((9 * Q9 : ℕ) : ℝ) ≤ x) (h : 2 ≤ G9r x) :
     (657 : ℝ) / 18900 ≤ x := by
-  have h9 : ((9 * Q9 : ℕ) : ℝ) = 1890 := by rw [Q9_eq]; norm_num
-  rw [h9] at hx
-  have hx0 : 0 ≤ x := by linarith
-  rw [G9r_eq_grid x hx0, G9_eq_mod] at h
-  set r := ⌊(18900 : ℝ) * x⌋₊ % 18900 with hr
-  have key : 657 ≤ ⌊(18900 : ℝ) * x⌋₊ := by
-    by_cases hr10 : 10 ≤ r
-    · have h657 : 657 ≤ r := by
-        by_contra hc
-        push Not at hc
-        have hlt := jmin2.2 r hr10 hc
-        omega
-      have hmod : r ≤ ⌊(18900 : ℝ) * x⌋₊ := Nat.mod_le _ _
-      omega
-    · push Not at hr10
-      have hle := G9_small_le1 r hr10
-      omega
-  have hfloor : ((⌊(18900 : ℝ) * x⌋₊ : ℕ):ℝ) ≤ (18900 : ℝ) * x :=
-    Nat.floor_le (mul_nonneg (by norm_num) hx0)
-  have hkeyR : (657 : ℝ) ≤ ((⌊(18900 : ℝ) * x⌋₊ : ℕ):ℝ) := by exact_mod_cast key
-  linarith
+  have hlow : ∀ r < 10, 2 ≤ G9 r → r = 9 := by
+    intro r hr hle
+    have h1 := G9_small_le1 r hr
+    omega
+  exact_mod_cast G9r_threshold x hx 2 657 (by norm_num) jmin2.2 hlow h
 
 /-- **Level-$3$ threshold for the continuous Breusch function.** Let $Q_9 = 210$. For every real
 $x \ge 1/(9 Q_9) = 1/1890$, if the continuous Breusch function $G$ satisfies $G(x) \ge 3$, then
 $x \ge 963/18900$. -/
 theorem G9r_level3 (x : ℝ) (hx : 1 / ((9 * Q9 : ℕ) : ℝ) ≤ x) (h : 3 ≤ G9r x) :
     (963 : ℝ) / 18900 ≤ x := by
-  have h9 : ((9 * Q9 : ℕ) : ℝ) = 1890 := by rw [Q9_eq]; norm_num
-  rw [h9] at hx
-  have hx0 : 0 ≤ x := by linarith
-  rw [G9r_eq_grid x hx0, G9_eq_mod] at h
-  set r := ⌊(18900 : ℝ) * x⌋₊ % 18900 with hr
-  have key : 963 ≤ ⌊(18900 : ℝ) * x⌋₊ := by
-    by_cases hr10 : 10 ≤ r
-    · have h963 : 963 ≤ r := by
-        by_contra hc
-        push Not at hc
-        have hlt := jmin3.2 r hr10 hc
-        omega
-      have hmod : r ≤ ⌊(18900 : ℝ) * x⌋₊ := Nat.mod_le _ _
-      omega
-    · push Not at hr10
-      have hle := G9_small_le1 r hr10
-      omega
-  have hfloor : ((⌊(18900 : ℝ) * x⌋₊ : ℕ):ℝ) ≤ (18900 : ℝ) * x :=
-    Nat.floor_le (mul_nonneg (by norm_num) hx0)
-  have hkeyR : (963 : ℝ) ≤ ((⌊(18900 : ℝ) * x⌋₊ : ℕ):ℝ) := by exact_mod_cast key
-  linarith
+  have hlow : ∀ r < 10, 3 ≤ G9 r → r = 9 := by
+    intro r hr hle
+    have h1 := G9_small_le1 r hr
+    omega
+  exact_mod_cast G9r_threshold x hx 3 963 (by norm_num) jmin3.2 hlow h
 
 /-- **Integer cast of the floor of a quotient of natural numbers.** For natural numbers $t$ and
 $d$, the floor of the real number $t/d$, as an integer, equals the natural-number quotient of $t$
@@ -377,20 +356,10 @@ Then $\lfloor N_{10}(m, n)/p^j \rfloor$ equals the floor of the real number $10 
 lemma floor_N10 {m n p j : ℕ} (hm : 1 ≤ m) (hd : m ∣ Q9) (hp2 : 2 ≤ p) :
     ((N10m m n / p ^ j : ℕ) : ℤ)
       = Int.ofNat ⌊((10*Q9:ℕ):ℝ)*((n : ℝ) / (((p ^ j : ℕ)) : ℝ))/((m : ℕ) : ℝ)⌋₊ := by
-  have hp0 : p ≠ 0 := by omega
-  have hmp : m * p ^ j ≠ 0 := mul_ne_zero (by omega) (pow_ne_zero j hp0)
-  have hmR : ((m : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
-  have hpjR : ((((p ^ j : ℕ))) : ℝ) ≠ 0 := by
-    exact_mod_cast (pow_ne_zero j hp0)
-  have hdiv : N10m m n / p ^ j = 10 * Q9 * n / (m * p ^ j) := by
-    rw [N10_eq hm hd, Nat.div_div_eq_div_mul]
-  rw [hdiv]
-  have he : ((10*Q9:ℕ):ℝ)*((n : ℝ) / (((p ^ j : ℕ)) : ℝ))/((m : ℕ) : ℝ)
-      = (((10 * Q9 * n : ℕ)) : ℝ) / (((m * p ^ j : ℕ)) : ℝ) := by
-    push_cast
-    field_simp
-  rw [he]
-  exact (intFloor_cast _ _).symm
+  have _ := hp2  -- `p ≥ 2` is not needed for this identity
+  rw [N10_eq hm hd, Nat.div_div_eq_div_mul]
+  rw [mul_div_assoc', ← div_mul_eq_div_div_swap]
+  simp only [← Nat.cast_mul, intFloor_cast]
 
 /-- **Legendre terms of $N_9$ as real floors.** Let $m \ge 1$ divide $Q_9 = 210$, and let
 $p \ge 2$, $n$ and $j$ be natural numbers. Write $N_9(m, n) = 9n \cdot (Q_9/m)$.
@@ -398,20 +367,10 @@ Then $\lfloor N_9(m, n)/p^j \rfloor$ equals the floor of the real number $9 Q_9 
 lemma floor_N9 {m n p j : ℕ} (hm : 1 ≤ m) (hd : m ∣ Q9) (hp2 : 2 ≤ p) :
     ((N9m m n / p ^ j : ℕ) : ℤ)
       = Int.ofNat ⌊((9*Q9:ℕ):ℝ)*((n : ℝ) / (((p ^ j : ℕ)) : ℝ))/((m : ℕ) : ℝ)⌋₊ := by
-  have hp0 : p ≠ 0 := by omega
-  have hmp : m * p ^ j ≠ 0 := mul_ne_zero (by omega) (pow_ne_zero j hp0)
-  have hmR : ((m : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
-  have hpjR : ((((p ^ j : ℕ))) : ℝ) ≠ 0 := by
-    exact_mod_cast (pow_ne_zero j hp0)
-  have hdiv : N9m m n / p ^ j = 9 * Q9 * n / (m * p ^ j) := by
-    rw [N9_eq hm hd, Nat.div_div_eq_div_mul]
-  rw [hdiv]
-  have he : ((9*Q9:ℕ):ℝ)*((n : ℝ) / (((p ^ j : ℕ)) : ℝ))/((m : ℕ) : ℝ)
-      = (((9 * Q9 * n : ℕ)) : ℝ) / (((m * p ^ j : ℕ)) : ℝ) := by
-    push_cast
-    field_simp
-  rw [he]
-  exact (intFloor_cast _ _).symm
+  have _ := hp2  -- `p ≥ 2` is not needed for this identity
+  rw [N9_eq hm hd, Nat.div_div_eq_div_mul]
+  rw [mul_div_assoc', ← div_mul_eq_div_div_swap]
+  simp only [← Nat.cast_mul, intFloor_cast]
 
 /-- **Legendre terms of $N_1$ as real floors.** Let $m \ge 1$ divide $Q_9 = 210$, and let
 $p \ge 2$, $n$ and $j$ be natural numbers. Write $N_1(m, n) = n \cdot (Q_9/m)$.
@@ -419,20 +378,10 @@ Then $\lfloor N_1(m, n)/p^j \rfloor$ equals the floor of the real number $Q_9 (n
 lemma floor_N1 {m n p j : ℕ} (hm : 1 ≤ m) (hd : m ∣ Q9) (hp2 : 2 ≤ p) :
     ((N1m m n / p ^ j : ℕ) : ℤ)
       = Int.ofNat ⌊((Q9:ℕ):ℝ)*((n : ℝ) / (((p ^ j : ℕ)) : ℝ))/((m : ℕ) : ℝ)⌋₊ := by
-  have hp0 : p ≠ 0 := by omega
-  have hmp : m * p ^ j ≠ 0 := mul_ne_zero (by omega) (pow_ne_zero j hp0)
-  have hmR : ((m : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
-  have hpjR : ((((p ^ j : ℕ))) : ℝ) ≠ 0 := by
-    exact_mod_cast (pow_ne_zero j hp0)
-  have hdiv : N1m m n / p ^ j = Q9 * n / (m * p ^ j) := by
-    rw [N1_eq hm hd, Nat.div_div_eq_div_mul]
-  rw [hdiv]
-  have he : ((Q9:ℕ):ℝ)*((n : ℝ) / (((p ^ j : ℕ)) : ℝ))/((m : ℕ) : ℝ)
-      = (((Q9 * n : ℕ)) : ℝ) / (((m * p ^ j : ℕ)) : ℝ) := by
-    push_cast
-    field_simp
-  rw [he]
-  exact (intFloor_cast _ _).symm
+  have _ := hp2  -- `p ≥ 2` is not needed for this identity
+  rw [N1_eq hm hd, Nat.div_div_eq_div_mul]
+  rw [mul_div_assoc', ← div_mul_eq_div_div_swap]
+  simp only [← Nat.cast_mul, intFloor_cast]
 
 -- Legendre in integers.
 /-- **Legendre's formula with integer summands.** Let $p$ be a prime and let $N$ and $b$ be
@@ -724,12 +673,13 @@ lemma U9_bridge (n : ℕ) (hn : 1 ≤ n) :
   unfold nu9
   rw [Int.cast_sum, Finset.sum_mul]
 
-/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$. -/
-lemma U9_logp_nonneg {p : ℕ} (hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) := by
-  have h1 : (1 : ℝ) ≤ ((p : ℕ) : ℝ) := by
-    have h2 : (2 : ℝ) ≤ ((p : ℕ) : ℝ) := by exact_mod_cast hp.two_le
-    linarith
-  exact Real.log_nonneg h1
+/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$.
+
+Primality is not needed (the bound holds for every natural number); the hypothesis is kept only to
+preserve the original signature. -/
+@[deprecated "Use `Real.log_natCast_nonneg`." (since := "2026-12-15")]
+lemma U9_logp_nonneg {p : ℕ} (_hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) :=
+  Real.log_natCast_nonneg p
 
 /-- **$G$ is at most its positive part.** For real $y$ let
 $G(y) = \sum_{m \mid 210} \mu(m) (\lfloor 2100y/m \rfloor_+ - \lfloor 1890y/m \rfloor_+ -
@@ -811,7 +761,7 @@ lemma U9_layercake (B : Finset ℕ) (M : ℕ → ℕ) (c : ℕ → ℝ)
 
 /-- **A level bound turns into a bound on the prime.** Let $n \ge 1$ be a natural number, $p$ a
 prime and $j \ge 1$ a real number. If $j / 18900 \le n / p$, then $p \le 18900\,n / j$. -/
-lemma U9_ple_of_G (n p : ℕ) (_hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple_of_G (n p : ℕ) (hp : p.Prime)
     (jm : ℝ) (hjm : 1 ≤ jm)
     (hlvl : jm / 18900 ≤ (n : ℝ) / ((p : ℕ) : ℝ)) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / jm := by
@@ -831,7 +781,7 @@ lemma U9_ple_of_G (n p : ℕ) (_hn : 1 ≤ n) (hp : p.Prime)
 /-- **Primes up to $1890n$ have $n/p \ge 1/1890$.** Let $Q = 210$ be the truncation modulus, let
 $n \ge 1$ be a natural number and let $p$ be a prime with $p \le 1890 n$. Then
 $1/(9Q) \le n/p$, where $9Q = 1890$. -/
-lemma U9_xlo (n p : ℕ) (_hn : 1 ≤ n) (hp : p.Prime) (hle : p ≤ 1890 * n) :
+lemma U9_xlo (n p : ℕ) (hp : p.Prime) (hle : p ≤ 1890 * n) :
     1 / (((9 * Q9 : ℕ)) : ℝ) ≤ (n : ℝ) / ((p : ℕ) : ℝ) := by
   have h9Q : (((9 * Q9 : ℕ)) : ℝ) = 1890 := by
     have hnat : (9 * Q9 : ℕ) = 1890 := by decide
@@ -848,33 +798,33 @@ $x \ge 0$ let $G(x) = \sum_{m \mid 210} \mu(m)\bigl(\lfloor 2100x/m \rfloor -
 \lfloor 1890x/m \rfloor - \lfloor 210x/m \rfloor\bigr)$, where $\mu$ is the Möbius function.
 Let $n \ge 1$ be a natural number and $p \le 1890n$ a prime. If $G(n/p) \ge 1$, then
 $p \le 18900n/279$. -/
-lemma U9_ple1 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple1 (n p : ℕ) (hp : p.Prime)
     (hle : p ≤ 1890 * n) (hG : (1 : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ))) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / 279 := by
-  apply U9_ple_of_G n p hn hp 279 (by norm_num)
-  exact G9r_level1 _ (U9_xlo n p hn hp hle) hG
+  apply U9_ple_of_G n p hp 279 (by norm_num)
+  exact G9r_level1 _ (U9_xlo n p hp hle) hG
 
 /-- **Upper bound for primes where a Möbius-weighted floor sum is at least 2.** For real
 $x \ge 0$ let $G(x) = \sum_{m \mid 210} \mu(m)\bigl(\lfloor 2100x/m \rfloor -
 \lfloor 1890x/m \rfloor - \lfloor 210x/m \rfloor\bigr)$, where $\mu$ is the Möbius function.
 Let $n \ge 1$ be a natural number and $p \le 1890n$ a prime. If $G(n/p) \ge 2$, then
 $p \le 18900n/657$. -/
-lemma U9_ple2 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple2 (n p : ℕ) (hp : p.Prime)
     (hle : p ≤ 1890 * n) (hG : (2 : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ))) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / 657 := by
-  apply U9_ple_of_G n p hn hp 657 (by norm_num)
-  exact G9r_level2 _ (U9_xlo n p hn hp hle) hG
+  apply U9_ple_of_G n p hp 657 (by norm_num)
+  exact G9r_level2 _ (U9_xlo n p hp hle) hG
 
 /-- **Upper bound for primes where a Möbius-weighted floor sum is at least 3.** For real
 $x \ge 0$ let $G(x) = \sum_{m \mid 210} \mu(m)\bigl(\lfloor 2100x/m \rfloor -
 \lfloor 1890x/m \rfloor - \lfloor 210x/m \rfloor\bigr)$, where $\mu$ is the Möbius function.
 Let $n \ge 1$ be a natural number and $p \le 1890n$ a prime. If $G(n/p) \ge 3$, then
 $p \le 18900n/963$. -/
-lemma U9_ple3 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
+lemma U9_ple3 (n p : ℕ) (hp : p.Prime)
     (hle : p ≤ 1890 * n) (hG : (3 : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ))) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / 963 := by
-  apply U9_ple_of_G n p hn hp 963 (by norm_num)
-  exact G9r_level3 _ (U9_xlo n p hn hp hle) hG
+  apply U9_ple_of_G n p hp 963 (by norm_num)
+  exact G9r_level3 _ (U9_xlo n p hp hle) hG
 
 /-- **The primorial as a product of primes.** For every natural number $k$, the primorial $k\#$
 equals the product of all primes $p$ with $p < k + 1$. -/
@@ -948,8 +898,8 @@ lemma U9_Bi_le (n : ℕ) (_hn : 1 ≤ n) (B : Finset ℕ)
       ≤ ∑ p ∈ Nat.primesBelow (⌊18900 * (n : ℝ) / jm⌋₊ + 1),
           Real.log ((p : ℕ) : ℝ) :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub (by
-          intro p hp _
-          exact U9_logp_nonneg (Nat.mem_primesBelow.mp hp).2)
+          intro p _ _
+          exact Real.log_natCast_nonneg p)
     _ ≤ 18900 * (n : ℝ) / jm * Real.log 3.4 := U9_theta_le _ hYnn
 
 /-- **Contribution of primes with $p^2 > 2100n$.** Write $v_p(m)$ for the exponent of $p$ in $m$
@@ -992,9 +942,8 @@ lemma U9_B_le (n : ℕ) (hn : 1 ≤ n) :
       ((G9r ((n : ℝ) / ((p : ℕ) : ℝ)) : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ ((((G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat : ℕ)) : ℝ)
         * Real.log ((p : ℕ) : ℝ) := by
-    intro p hp
-    obtain ⟨hpp, -⟩ := hBmem p hp
-    exact mul_le_mul_of_nonneg_right (U9_G_toNat _) (U9_logp_nonneg hpp)
+    intro p _
+    exact mul_le_mul_of_nonneg_right (U9_G_toNat _) (Real.log_natCast_nonneg p)
   have hM3 : ∀ p ∈ B, (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat ≤ 3 := by
     intro p hp
     apply U9_toNat_le3
@@ -1024,15 +973,15 @@ lemma U9_B_le (n : ℕ) (hn : 1 ≤ n) :
   have g1 : (∑ p ∈ B.filter (fun p => 1 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 279 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 1 (by norm_num) 279 (by norm_num)
-      (fun p hpp hle hG => U9_ple1 n p hn hpp hle (by simpa using hG)) (by positivity)
+      (fun p hpp hle hG => U9_ple1 n p hpp hle (by simpa using hG)) (by positivity)
   have g2 : (∑ p ∈ B.filter (fun p => 2 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 657 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 2 (by norm_num) 657 (by norm_num)
-      (fun p hpp hle hG => U9_ple2 n p hn hpp hle (by simpa using hG)) (by positivity)
+      (fun p hpp hle hG => U9_ple2 n p hpp hle (by simpa using hG)) (by positivity)
   have g3 : (∑ p ∈ B.filter (fun p => 3 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 963 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 3 (by norm_num) 963 (by norm_num)
-      (fun p hpp hle hG => U9_ple3 n p hn hpp hle (by simpa using hG)) (by positivity)
+      (fun p hpp hle hG => U9_ple3 n p hpp hle (by simpa using hG)) (by positivity)
   have hcoef : (18900 * (n : ℝ) / 279 + (18900 * (n : ℝ) / 657
       + 18900 * (n : ℝ) / 963)) * Real.log 3.4
       = (18900 / 279 + 18900 / 657 + 18900 / 963 : ℝ) * (n : ℝ) * Real.log 3.4 := by
@@ -1128,7 +1077,7 @@ lemma U9_Cterm_le (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
   have hnuR : ((nu9 p n : ℤ) : ℝ)
       ≤ ((Nat.log p (2100 * n) : ℕ) : ℝ) * 3 := by
     exact_mod_cast hnu_le
-  have hlogp := U9_logp_nonneg hp
+  have hlogp := Real.log_natCast_nonneg p
   calc ((nu9 p n : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ ((((Nat.log p (2100 * n) : ℕ) : ℝ)) * 3) * Real.log ((p : ℕ) : ℝ) :=
         mul_le_mul_of_nonneg_right hnuR hlogp

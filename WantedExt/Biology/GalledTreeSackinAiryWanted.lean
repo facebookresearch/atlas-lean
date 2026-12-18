@@ -196,20 +196,22 @@ theorem pathTransGen {V : ℕ} {G : Adj V} {k : ℕ} {r : Fin (k + 1) → Vert V
     (hstep : ∀ i : Fin k, G (r i.castSucc) (r i.succ)) :
     ∀ (a b : Fin (k + 1)), a < b → Relation.TransGen G (r a) (r b) := by
   have natVer : ∀ (bv av : ℕ) (hab : av < bv) (hlt : bv < k + 1),
-      Relation.TransGen G (r ⟨av, by omega⟩) (r ⟨bv, by omega⟩) := by
+      Relation.TransGen G (r ⟨av, Nat.lt_trans hab hlt⟩) (r ⟨bv, hlt⟩) := by
     intro bv
     induction bv with
-    | zero => intro av hab _; exact False.elim (by omega : False)
+    | zero => intro av hab _; exact absurd hab (Nat.not_lt_zero av)
     | succ bv ih =>
       intro av hab hlt
       by_cases heq : av = bv
       · subst heq
-        have e1 : G (r ⟨av, by omega⟩) (r ⟨av + 1, by omega⟩) := hstep ⟨av, by omega⟩
+        have e1 : G (r ⟨av, Nat.lt_of_succ_lt hlt⟩) (r ⟨av + 1, hlt⟩) :=
+          hstep ⟨av, Nat.lt_of_succ_lt_succ hlt⟩
         exact Relation.TransGen.single e1
-      · have h1 : Relation.TransGen G (r ⟨av, by omega⟩) (r ⟨bv, by omega⟩) :=
-          ih av (by omega) (by omega)
-        have e2 : G (r ⟨bv, by omega⟩) (r ⟨bv + 1, by omega⟩) := hstep ⟨bv, by omega⟩
-        exact h1.trans (Relation.TransGen.single e2)
+      · have h1 := ih av (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ hab) heq)
+          (Nat.lt_of_succ_lt hlt)
+        have e2 : G (r ⟨bv, Nat.lt_of_succ_lt hlt⟩) (r ⟨bv + 1, hlt⟩) :=
+          hstep ⟨bv, Nat.lt_of_succ_lt_succ hlt⟩
+        exact h1.tail e2
   intro a b hlt
   have h := natVer b.val a.val hlt b.isLt
   exact h
@@ -229,7 +231,7 @@ theorem pathLengthLeCard {V : ℕ} {G : Adj V} (hac : IsAcyclicNet G)
       exact hac (r a) hT
   have hcard := Fintype.card_le_of_injective r hinj
   simp only [Fintype.card_fin, Fintype.card_option] at hcard
-  omega
+  exact Nat.le_of_succ_le_succ hcard
 
 theorem isPath_congr {V W : ℕ} {G : Adj V} {H : Adj W} (e : Vert V ≃ Vert W)
     (he0 : e none = none) (hadj : ∀ u v, G u v ↔ H (e u) (e v)) :
@@ -265,16 +267,18 @@ theorem lengthSet_congr {V W : ℕ} {G : Adj V} {H : Adj W}
     lengthSet G y = lengthSet H (e y) := by
   apply Finset.ext
   intro k
-  simp only [lengthSet, Finset.mem_filter, Finset.mem_range]
+  classical
+  unfold lengthSet
+  rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_range, Finset.mem_range]
   constructor
   · rintro ⟨-, hPk⟩
     have hPW := (isPath_congr e he0 hadj y k).mp hPk
     have hle := pathLengthLeCard hacH hPW
-    exact ⟨by omega, hPW⟩
+    exact ⟨Nat.lt_succ_of_le hle, hPW⟩
   · rintro ⟨-, hPk'⟩
     have hPG := (isPath_congr e he0 hadj y k).mpr hPk'
     have hle := pathLengthLeCard hacG hPG
-    exact ⟨by omega, hPG⟩
+    exact ⟨Nat.lt_succ_of_le hle, hPG⟩
 
 theorem height_congr {V W : ℕ} {G : Adj V} {H : Adj W}
     (hacG : IsAcyclicNet G) (hacH : IsAcyclicNet H) (e : Vert V ≃ Vert W)
@@ -315,17 +319,19 @@ theorem presSackin_invariant {V W : ℕ} {G : Adj V} {H : Adj W}
   have himg : leafFinset H = (leafFinset G).image e := by
     apply Finset.ext
     intro x
-    simp only [leafFinset, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_image]
     constructor
     · intro hx
-      refine ⟨e.symm x, ?_, Equiv.apply_symm_apply e x⟩
+      have hx' : outdeg H x = 0 := (Finset.mem_filter.mp hx).2
       have hoc := outdeg_congr e hadj (e.symm x)
       rw [Equiv.apply_symm_apply] at hoc
-      omega
-    · rintro ⟨y, hy, rfl⟩
+      exact Finset.mem_image.mpr ⟨e.symm x,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hoc.symm.trans hx'⟩,
+        Equiv.apply_symm_apply e x⟩
+    · intro hx
+      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+      have hy' : outdeg G y = 0 := (Finset.mem_filter.mp hy).2
       have hoc := outdeg_congr e hadj y
-      omega
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hoc.trans hy'⟩
   have hInj : Set.InjOn e ↑(leafFinset G) := fun y _ z _ h => e.injective h
   rw [himg, Finset.sum_image hInj]
   apply Finset.sum_congr rfl

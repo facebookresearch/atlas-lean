@@ -24,7 +24,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted
 
-/-! Source: UnsolvedMath record `AMR-027-0602`, numeric id 2800602
+/-! Source: UnsolvedMath record `AMR-027-0602`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0,
+numeric id 2800602
 (Bandeira, 42 Open Problems in Data Science (2016), Open Problem 6.2).
 Related: `NoCompleteMUBsDimensionSix` conjectures the maximum is
 below 7; this entry asks for the exact maximum. -/

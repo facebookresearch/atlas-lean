@@ -101,6 +101,17 @@ theorem add_div_two_sub_sqrt_mul_bounds {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (h
 theorem sqrt_add_sq_sub_mul (a d : ℕ) : Nat.sqrt ((a + d) ^ 2 - a * (a + 2 * d)) = d := by
   rw [show (a + d) ^ 2 = a * (a + 2 * d) + d ^ 2 by ring, Nat.add_sub_cancel_left, Nat.sqrt_eq']
 
+/-- For natural numbers `a`, `c` and `A` with `2 * A = a + c`, the first step of Fermat's method
+from `A` on `a * c` outputs `(min a c, max a c)`: with `b = ⌊√(A ^ 2 - a * c)⌋`,
+`(A - b, A + b) = (min a c, max a c)`. -/
+private theorem sub_add_sqrt_sq_sub_mul_eq {A a c : ℕ} (h : 2 * A = a + c) :
+    (A - Nat.sqrt (A ^ 2 - a * c), A + Nat.sqrt (A ^ 2 - a * c)) = (min a c, max a c) := by
+  -- `A = min a c + d` and `max a c = min a c + 2 * d`
+  obtain ⟨d, rfl, hmax⟩ : ∃ d, A = min a c + d ∧ max a c = min a c + 2 * d :=
+    ⟨A - min a c, by omega, by omega⟩
+  rw [← min_mul_max a c, hmax, sqrt_add_sq_sub_mul]
+  ext <;> simp only <;> omega
+
 namespace Key
 
 variable (key : Key)
@@ -173,21 +184,8 @@ theorem fermatFactor_n_eq (h : 2 * ⌈√(key.n : ℝ)⌉₊ = key.p + key.q) :
   have hA : (if Nat.sqrt key.n * Nat.sqrt key.n = key.n then Nat.sqrt key.n
       else Nat.sqrt key.n + 1) = ⌈√(key.n : ℝ)⌉₊ := (ceil_sqrt_natCast_eq_ite _).symm
   simp only [fermatFactor, hA]
-  rcases lt_or_gt_of_ne key.hpq with hlt | hlt
-  · -- `q = p + 2 * d` and `A = p + d`
-    obtain ⟨d, hd⟩ : ∃ d, ⌈√(key.n : ℝ)⌉₊ = key.p + d := ⟨⌈√(key.n : ℝ)⌉₊ - key.p, by omega⟩
-    have hb : Nat.sqrt (⌈√(key.n : ℝ)⌉₊ ^ 2 - key.n) = d := by
-      rw [hd, n, show key.q = key.p + 2 * d by omega]
-      exact sqrt_add_sq_sub_mul _ _
-    rw [hb, min_eq_left hlt.le, max_eq_right hlt.le]
-    ext <;> simp only <;> omega
-  · -- `p = q + 2 * d` and `A = q + d`
-    obtain ⟨d, hd⟩ : ∃ d, ⌈√(key.n : ℝ)⌉₊ = key.q + d := ⟨⌈√(key.n : ℝ)⌉₊ - key.q, by omega⟩
-    have hb : Nat.sqrt (⌈√(key.n : ℝ)⌉₊ ^ 2 - key.n) = d := by
-      rw [hd, n, Nat.mul_comm key.p key.q, show key.p = key.q + 2 * d by omega]
-      exact sqrt_add_sq_sub_mul _ _
-    rw [hb, min_eq_right hlt.le, max_eq_left hlt.le]
-    ext <;> simp only <;> omega
+  -- `N` is `p * q` by definition
+  exact sub_add_sqrt_sq_sub_mul_eq h
 
 end Key
 

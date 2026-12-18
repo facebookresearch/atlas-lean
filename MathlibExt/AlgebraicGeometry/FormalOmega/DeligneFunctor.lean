@@ -185,13 +185,7 @@ theorem DeligneDatum.tmul_mulVec_mem (d : DeligneDatum (K := K) π B) (g : GL (F
   refine Submodule.mem_sup.mpr ⟨Φ y, ?_, Φ z, ?_, rfl⟩
   · rw [DeligneDatum.line_transport π d (act_act_inv g N), hΦ, LinearEquiv.trans_apply]
     exact Submodule.mem_map_of_mem (Submodule.mem_comap.mp hy)
-  · refine Submodule.smul_induction_on
-      (p := fun z => Φ z ∈ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B N))) hz
-      (fun r hr n _ => ?_) (fun x y hx hy => ?_)
-    · rw [LinearEquiv.map_smul]
-      exact Submodule.smul_mem_smul hr Submodule.mem_top
-    · rw [LinearEquiv.map_add]
-      exact Submodule.add_mem _ hx hy
+  · exact Submodule.smul_top_le_comap_smul_top 𝔭 Φ.toLinearMap hz
 
 /-- The pullback of a Deligne datum along `g ∈ GL₂(K)`: its line at `M` is the preimage of the
 line at `g • M` under `actBaseChange`. -/
@@ -391,19 +385,11 @@ theorem rTensor_not_mem_lineBaseChange_sup (M : FullLattice 𝒪 K)
     intro y hy
     rw [lineBaseChange_eq_ker f (fun _ => rfl) M N, LinearMap.mem_ker] at hy
     simp only [ψ, LinearMap.comp_apply, hy, map_zero]
-  have hψ𝔭 : ∀ y ∈ (𝔭' • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' M)), ψ y ∈ 𝔭' := by
-    intro y hy
-    refine Submodule.smul_induction_on (p := fun y => ψ y ∈ 𝔭') hy
-      (fun r hr n _ => ?_) (fun x y hx hy => ?_)
-    · rw [LinearMap.map_smul, smul_eq_mul]
-      exact Ideal.mul_mem_right _ _ hr
-    · rw [LinearMap.map_add]
-      exact Ideal.add_mem _ hx hy
   intro hmem
   obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hmem
   apply hφ
   rw [Ideal.mem_comap, ← hψx, ← hyz, map_add, hψN y hy, zero_add]
-  exact hψ𝔭 z hz
+  simpa [smul_eq_mul, Ideal.mul_top] using Submodule.smul_top_le_comap_smul_top 𝔭' ψ hz
 
 /-- The base change of a Deligne datum along an `𝒪`-algebra map `f : B →ₐ[𝒪] B'`: its line at
 `M` is the `B'`-span of the image of the line of `d` at `M`. -/

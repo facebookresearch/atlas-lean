@@ -437,6 +437,73 @@ def UpperAttained (i : Fin 8) : Prop :=
     ∃ v : RespType → ℝ, (∀ t, 0 ≤ v t) ∧ obsForm v = obsForm w ∧
       aceForm v = upperTerms (obsForm w) i
 
+/-- Type weights `v` generate the observed law `p` once they satisfy the eight observation
+constraints of Balke and Pearl (1994), Section 4, one for each `y d z` (the right-hand sides of
+`obsForm_fff`, ..., `obsForm_ttt`), listed in the order `fff`, `fft`, `ftf`, `ftt`, `tff`, `tft`,
+`ttf`, `ttt`. -/
+private theorem obsForm_eq_of_sums {v : RespType → ℝ} {p : ObsLaw}
+    (hfff : v (0,0) + v (0,1) + v (1,0) + v (1,1) = p false false false)
+    (hfft : v (0,0) + v (0,1) + v (2,0) + v (2,1) = p false false true)
+    (hftf : v (2,0) + v (2,2) + v (3,0) + v (3,2) = p false true false)
+    (hftt : v (1,0) + v (1,2) + v (3,0) + v (3,2) = p false true true)
+    (htff : v (0,2) + v (0,3) + v (1,2) + v (1,3) = p true false false)
+    (htft : v (0,2) + v (0,3) + v (2,2) + v (2,3) = p true false true)
+    (httf : v (2,1) + v (2,3) + v (3,1) + v (3,3) = p true true false)
+    (httt : v (1,1) + v (1,3) + v (3,1) + v (3,3) = p true true true) :
+    obsForm v = p := by
+  funext y d z
+  cases y <;> cases d <;> cases z
+  · rw [obsForm_fff, hfff]
+  · rw [obsForm_fft, hfft]
+  · rw [obsForm_ftf, hftf]
+  · rw [obsForm_ftt, hftt]
+  · rw [obsForm_tff, htff]
+  · rw [obsForm_tft, htft]
+  · rw [obsForm_ttf, httf]
+  · rw [obsForm_ttt, httt]
+
+/-- `lower_witness_tail hnn W e` finishes the proof of a lower-bound witness specification once
+the comparisons with the other terms are in context: it adds the nonnegativity facts `hnn` gives
+for the eight observed cells, proves that `W` is nonnegative and reproduces the observed law by
+`linarith`, and proves the value of the average causal effect by `linear_combination e`. -/
+local macro "lower_witness_tail " hnn:ident W:ident e:term : tactic => `(tactic| (
+  have := $hnn false false false
+  have := $hnn false true false
+  have := $hnn true false false
+  have := $hnn true true false
+  have := $hnn false false true
+  have := $hnn false true true
+  have := $hnn true false true
+  have := $hnn true true true
+  refine ⟨?_, ?_, ?_⟩
+  · intro t
+    obtain ⟨a, b⟩ := t
+    fin_cases a <;> fin_cases b <;>
+      simp only [$W:ident, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
+      linarith
+  · apply obsForm_eq_of_sums <;> simp [$W:ident] <;> linarith
+  · simp only [aceForm_eq, $W:ident, lowerTerms, Fin.isValue, Matrix.cons_val]
+    linear_combination $e:term))
+
+/-- `upper_witness_tail hnn W` finishes the proof of an upper-bound witness specification once
+the comparisons with the other terms are in context, as `lower_witness_tail` does, proving the
+value of the average causal effect by `linarith`. -/
+local macro "upper_witness_tail " hnn:ident W:ident : tactic => `(tactic| (
+  have := $hnn false false false
+  have := $hnn false true false
+  have := $hnn true false false
+  have := $hnn true true false
+  have := $hnn false false true
+  have := $hnn false true true
+  have := $hnn true false true
+  have := $hnn true true true
+  refine ⟨?_, ?_, ?_⟩
+  · intro t
+    obtain ⟨a, b⟩ := t
+    fin_cases a <;> fin_cases b <;> simp [$W:ident] <;> linarith
+  · apply obsForm_eq_of_sums <;> simp [$W:ident] <;> linarith
+  · rw [aceForm_eq]; simp [$W:ident, upperTerms]; linarith))
+
 /-- Weights attaining the fifth term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q02, q10, q11, q22, q23, q33}`, affine in the observed law. -/
 noncomputable def witnessL5 (p : ObsLaw) : RespType → ℝ := fun t =>
@@ -458,29 +525,7 @@ theorem witnessL5_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h6 := h 6
   have h7 := h 7
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h5 h6 h7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  have h1sum := hs.symm.trans (sum_weights_eq w)
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL5, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      simp only [h1sum, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-        obsForm_ftt, obsForm_tft, obsForm_ttt, witnessL5, Fin.isValue,
-        Matrix.cons_val] <;>
-      ring
-  · simp only [aceForm_eq, witnessL5, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL5 (-hz0 - hz1)
 
 /-- Weights attaining the sixth term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q10, q12, q21, q23, q32, q33}`, affine in the observed law. -/
@@ -503,29 +548,7 @@ theorem witnessL6_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h6 := h 6
   have h7 := h 7
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h4 h6 h7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  have h1sum := hs.symm.trans (sum_weights_eq w)
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL6, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      simp only [h1sum, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-        obsForm_ftt, obsForm_tft, obsForm_ttt, witnessL6, Fin.isValue,
-        Matrix.cons_val] <;>
-      ring
-  · simp only [aceForm_eq, witnessL6, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL6 (-hz0 - hz1)
 
 /-- Weights attaining the seventh term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q02, q12, q13, q20, q21, q33}`, affine in the observed law. -/
@@ -548,29 +571,7 @@ theorem witnessL7_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h5 := h 5
   have h7 := h 7
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h4 h5 h7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  have h1sum := hs.symm.trans (sum_weights_eq w)
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL7, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      simp only [h1sum, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-        obsForm_ftt, obsForm_tft, obsForm_ttt, witnessL7, Fin.isValue,
-        Matrix.cons_val] <;>
-      ring
-  · simp only [aceForm_eq, witnessL7, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL7 (-hz0 - hz1)
 
 /-- Weights attaining the eighth term of eq. (4) where it is the largest: the basic
 solution on the classes `{q00, q11, q13, q20, q22, q32, q33}`, affine in the observed law. -/
@@ -593,29 +594,7 @@ theorem witnessL8_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have h5 := h 5
   have h6 := h 6
   simp only [lowerTerms, Fin.isValue, Matrix.cons_val] at h0 h1 h2 h3 h4 h5 h6
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  have h1sum := hs.symm.trans (sum_weights_eq w)
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;>
-      simp only [witnessL8, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue] <;>
-      linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      simp only [h1sum, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-        obsForm_ftt, obsForm_tft, obsForm_ttt, witnessL8, Fin.isValue,
-        Matrix.cons_val] <;>
-      ring
-  · simp only [aceForm_eq, witnessL8, lowerTerms, Fin.isValue, Matrix.cons_val]
-    linear_combination -hz0 - hz1
+  lower_witness_tail hnn witnessL8 (-hz0 - hz1)
 
 /-- Weights attaining the fifth term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q03, q11, q13, q20, q22, q30, q31}`, affine in the observed law. -/
@@ -638,23 +617,7 @@ theorem witnessU5_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g6 := h 6
   have g7 := h 7
   simp [upperTerms] at g0 g1 g2 g3 g5 g6 g7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU5] <;> linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;>
-      simp [witnessU5] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU5, upperTerms]; linarith
+  upper_witness_tail hnn witnessU5
 
 /-- Weights attaining the sixth term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q01, q03, q12, q13, q20, q21, q30}`, affine in the observed law. -/
@@ -677,23 +640,7 @@ theorem witnessU6_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g6 := h 6
   have g7 := h 7
   simp [upperTerms] at g0 g1 g2 g3 g4 g6 g7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU6] <;> linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;>
-      simp [witnessU6] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU6, upperTerms]; linarith
+  upper_witness_tail hnn witnessU6
 
 /-- Weights attaining the seventh term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q03, q10, q12, q21, q23, q30, q31}`, affine in the observed law. -/
@@ -716,23 +663,7 @@ theorem witnessU7_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g5 := h 5
   have g7 := h 7
   simp [upperTerms] at g0 g1 g2 g3 g4 g5 g7
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU7] <;> linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;>
-      simp [witnessU7] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU7, upperTerms]; linarith
+  upper_witness_tail hnn witnessU7
 
 /-- Weights attaining the eighth term of eq. (5) where it is the smallest: the basic
 solution on the classes `{q01, q03, q10, q11, q22, q23, q30}`, affine in the observed law. -/
@@ -755,23 +686,7 @@ theorem witnessU8_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) (hs : ∑ 
   have g5 := h 5
   have g6 := h 6
   simp [upperTerms] at g0 g1 g2 g3 g4 g5 g6
-  have n0 := hnn false false false
-  have n1 := hnn false true false
-  have n2 := hnn true false false
-  have n3 := hnn true true false
-  have n4 := hnn false false true
-  have n5 := hnn false true true
-  have n6 := hnn true false true
-  have n7 := hnn true true true
-  refine ⟨?_, ?_, ?_⟩
-  · intro t
-    obtain ⟨a, b⟩ := t
-    fin_cases a <;> fin_cases b <;> simp [witnessU8] <;> linarith
-  · funext y d z
-    cases y <;> cases d <;> cases z <;>
-      (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;>
-      simp [witnessU8] <;> linarith
-  · rw [aceForm_eq]; simp [witnessU8, upperTerms]; linarith
+  upper_witness_tail hnn witnessU8
 
 private noncomputable def bp_aux_w1 (p : ObsLaw) : RespType → ℝ := fun t =>
   ((![![p false false true, 0, 0, 0],
@@ -844,8 +759,7 @@ theorem lowerAttained_0 : LowerAttained 0 := by
     · refine ⟨bp_aux_w1 (obsForm w), ?_, ?_, ?_⟩
       · intro ⟨i, j⟩
         fin_cases i <;> fin_cases j <;> simp [bp_aux_w1] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;> (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;> simp [bp_aux_w1]; linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_w1]; linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
       · rw [aceForm_eq]
         simp only [lowerTerms]
         simp [bp_aux_w1]
@@ -853,8 +767,7 @@ theorem lowerAttained_0 : LowerAttained 0 := by
     · refine ⟨bp_aux_w2 (obsForm w), ?_, ?_, ?_⟩
       · intro ⟨i, j⟩
         fin_cases i <;> fin_cases j <;> simp [bp_aux_w2] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;> (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;> simp [bp_aux_w2] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_w2] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
       · rw [aceForm_eq]
         simp only [lowerTerms]
         simp [bp_aux_w2]
@@ -864,8 +777,7 @@ theorem lowerAttained_0 : LowerAttained 0 := by
     · refine ⟨bp_aux_w3 (obsForm w), ?_, ?_, ?_⟩
       · intro ⟨i, j⟩
         fin_cases i <;> fin_cases j <;> simp [bp_aux_w3] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;> (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;> simp [bp_aux_w3] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_w3] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
       · rw [aceForm_eq]
         simp only [lowerTerms]
         simp [bp_aux_w3]
@@ -873,8 +785,7 @@ theorem lowerAttained_0 : LowerAttained 0 := by
     · refine ⟨bp_aux_w4 (obsForm w), ?_, ?_, ?_⟩
       · intro ⟨i, j⟩
         fin_cases i <;> fin_cases j <;> simp [bp_aux_w4] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;> (first | rw [obsForm_fff] | rw [obsForm_fft] | rw [obsForm_ftf] | rw [obsForm_ftt] | rw [obsForm_tff] | rw [obsForm_tft] | rw [obsForm_ttf] | rw [obsForm_ttt]) <;> simp [bp_aux_w4] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_w4] <;> linarith [q000, q010, q100, q110, q001, q011, q101, q111, n0, n1, iv1, iv2, iv3, iv4, t1, t2, t3, t4, t5, t6, t7, s1, s2]
       · rw [aceForm_eq]
         simp only [lowerTerms]
         simp [bp_aux_w4]
@@ -914,11 +825,7 @@ theorem lowerAttained_1 : LowerAttained 1 := by
         linarith [hnn false false false, hnn false true false, hnn true false false,
           hnn true true false, hnn false false true, hnn false true true, hnn true false true,
           hnn true true true, hnf, hnt, hiv1, hiv2, hiv3, hiv4, h0, h2, h6, h7, hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z <;>
-        simp [bp_aux_wit1A, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-          obsForm_ftt, obsForm_tft, obsForm_ttt] <;>
-        ring
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_wit1A] <;> linarith
     · simp [aceForm_eq, bp_aux_wit1A, lowerTerms]
       linarith [hnt]
   · refine ⟨bp_aux_wit1B (obsForm w), ?_, ?_, ?_⟩
@@ -928,11 +835,7 @@ theorem lowerAttained_1 : LowerAttained 1 := by
         linarith [hnn false false false, hnn false true false, hnn true false false,
           hnn true true false, hnn false false true, hnn false true true, hnn true false true,
           hnn true true true, hnf, hnt, hiv1, hiv2, hiv3, hiv4, h0, h2, h6, h7, hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z <;>
-        simp [bp_aux_wit1B, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-          obsForm_ftt, obsForm_tft, obsForm_ttt] <;>
-        ring
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_wit1B]; linarith
     · simp [aceForm_eq, bp_aux_wit1B, lowerTerms]
       linarith [hnt]
 
@@ -1007,41 +910,32 @@ theorem lowerAttained_2 : LowerAttained 2 := by
           linarith
         · show 0 ≤ p true true true
           linarith
-      · funext y d z
-        cases y <;> cases d <;> cases z
-        · conv_lhs => rw [obsForm_fff]
-          show p false false false + 0 + 0 + 0 = p false false false
+      · apply obsForm_eq_of_sums
+        · show p false false false + 0 + 0 + 0 = p false false false
           linarith
-        · conv_lhs => rw [obsForm_fft]
-          show p false false false + 0 +
+        · show p false false false + 0 +
               (p false false true + p true true true - p true true false -
                 p false false false) + (p true true false - p true true true) =
               p false false true
           linarith
-        · conv_lhs => rw [obsForm_ftf]
-          show (p false false true + p true true true - p true true false -
+        · show (p false false true + p true true true - p true true false -
               p false false false) + (p false true false - p false false true -
               p true true true + p true true false + p false false false) + 0 +
               0 = p false true false
           linarith
-        · conv_lhs => rw [obsForm_ftt]
-          show 0 + p false true true + 0 + 0 = p false true true
+        · show 0 + p false true true + 0 + 0 = p false true true
           linarith
-        · conv_lhs => rw [obsForm_tff]
-          show (p true false false - p false true true) + 0 + p false true true +
+        · show (p true false false - p false true true) + 0 + p false true true +
               0 = p true false false
           linarith
-        · conv_lhs => rw [obsForm_tft]
-          show (p true false false - p false true true) + 0 +
+        · show (p true false false - p false true true) + 0 +
               (p false true false - p false false true - p true true true +
                 p true true false + p false false false) + 0 = p true false true
           linarith
-        · conv_lhs => rw [obsForm_ttf]
-          show (p true true false - p true true true) + 0 + 0 + p true true true =
+        · show (p true true false - p true true true) + 0 + 0 + p true true true =
               p true true false
           linarith
-        · conv_lhs => rw [obsForm_ttt]
-          show 0 + 0 + 0 + p true true true = p true true true
+        · show 0 + 0 + 0 + p true true true = p true true true
           linarith
       · rw [aceForm_eq]
         show 0 + 0 + (p true true false - p true true true) + 0 -
@@ -1093,37 +987,28 @@ theorem lowerAttained_2 : LowerAttained 2 := by
           linarith
         · show 0 ≤ p true true true
           linarith
-      · funext y d z
-        cases y <;> cases d <;> cases z
-        · conv_lhs => rw [obsForm_fff]
-          show p false false false + 0 + 0 + 0 = p false false false
+      · apply obsForm_eq_of_sums
+        · show p false false false + 0 + 0 + 0 = p false false false
           linarith
-        · conv_lhs => rw [obsForm_fft]
-          show p false false false + 0 + 0 +
+        · show p false false false + 0 + 0 +
               (p false false true - p false false false) = p false false true
           linarith
-        · conv_lhs => rw [obsForm_ftf]
-          show 0 + p false true false + 0 + 0 = p false true false
+        · show 0 + p false true false + 0 + 0 = p false true false
           linarith
-        · conv_lhs => rw [obsForm_ftt]
-          show 0 + p false true true + 0 + 0 = p false true true
+        · show 0 + p false true true + 0 + 0 = p false true true
           linarith
-        · conv_lhs => rw [obsForm_tff]
-          show (p true false false - p false true true) + 0 + p false true true +
+        · show (p true false false - p false true true) + 0 + p false true true +
               0 = p true false false
           linarith
-        · conv_lhs => rw [obsForm_tft]
-          show (p true false false - p false true true) + 0 + p false true false +
+        · show (p true false false - p false true true) + 0 + p false true false +
               (p true true false - p true true true - p false false true +
                 p false false false) = p true false true
           linarith
-        · conv_lhs => rw [obsForm_ttf]
-          show (p false false true - p false false false) +
+        · show (p false false true - p false false false) +
               (p true true false - p true true true - p false false true +
                 p false false false) + 0 + p true true true = p true true false
           linarith
-        · conv_lhs => rw [obsForm_ttt]
-          show 0 + 0 + 0 + p true true true = p true true true
+        · show 0 + 0 + 0 + p true true true = p true true true
           linarith
       · rw [aceForm_eq]
         show 0 + 0 + (p false false true - p false false false) + 0 -
@@ -1181,42 +1066,33 @@ theorem lowerAttained_2 : LowerAttained 2 := by
           linarith
         · show 0 ≤ p true true true
           linarith
-      · funext y d z
-        cases y <;> cases d <;> cases z
-        · conv_lhs => rw [obsForm_fff]
-          show p false false false + 0 + 0 + 0 = p false false false
+      · apply obsForm_eq_of_sums
+        · show p false false false + 0 + 0 + 0 = p false false false
           linarith
-        · conv_lhs => rw [obsForm_fft]
-          show p false false false + 0 +
+        · show p false false false + 0 +
               (p false false true + p true true true - p true true false -
                 p false false false) + (p true true false - p true true true) =
               p false false true
           linarith
-        · conv_lhs => rw [obsForm_ftf]
-          show (p false false true + p true true true - p true true false -
+        · show (p false false true + p true true true - p true true false -
               p false false false) + (p false true false - p false true true +
               p true false false - p false false true - p true true true +
               p true true false + p false false false) + 0 +
               (p false true true - p true false false) = p false true false
           linarith
-        · conv_lhs => rw [obsForm_ftt]
-          show 0 + p true false false + 0 +
+        · show 0 + p true false false + 0 +
               (p false true true - p true false false) = p false true true
           linarith
-        · conv_lhs => rw [obsForm_tff]
-          show 0 + 0 + p true false false + 0 = p true false false
+        · show 0 + 0 + p true false false + 0 = p true false false
           linarith
-        · conv_lhs => rw [obsForm_tft]
-          show 0 + 0 + (p false true false - p false true true + p true false false -
+        · show 0 + 0 + (p false true false - p false true true + p true false false -
               p false false true - p true true true + p true true false +
               p false false false) + 0 = p true false true
           linarith
-        · conv_lhs => rw [obsForm_ttf]
-          show (p true true false - p true true true) + 0 + 0 + p true true true =
+        · show (p true true false - p true true true) + 0 + 0 + p true true true =
               p true true false
           linarith
-        · conv_lhs => rw [obsForm_ttt]
-          show 0 + 0 + 0 + p true true true = p true true true
+        · show 0 + 0 + 0 + p true true true = p true true true
           linarith
       · rw [aceForm_eq]
         show 0 + 0 + (p true true false - p true true true) + 0 -
@@ -1270,38 +1146,29 @@ theorem lowerAttained_2 : LowerAttained 2 := by
           linarith
         · show 0 ≤ p true true true
           linarith
-      · funext y d z
-        cases y <;> cases d <;> cases z
-        · conv_lhs => rw [obsForm_fff]
-          show p false false false + 0 + 0 + 0 = p false false false
+      · apply obsForm_eq_of_sums
+        · show p false false false + 0 + 0 + 0 = p false false false
           linarith
-        · conv_lhs => rw [obsForm_fft]
-          show p false false false + 0 + 0 +
+        · show p false false false + 0 + 0 +
               (p false false true - p false false false) = p false false true
           linarith
-        · conv_lhs => rw [obsForm_ftf]
-          show 0 + (p false true false - p false true true + p true false false) +
+        · show 0 + (p false true false - p false true true + p true false false) +
               0 + (p false true true - p true false false) = p false true false
           linarith
-        · conv_lhs => rw [obsForm_ftt]
-          show 0 + p true false false + 0 +
+        · show 0 + p true false false + 0 +
               (p false true true - p true false false) = p false true true
           linarith
-        · conv_lhs => rw [obsForm_tff]
-          show 0 + 0 + p true false false + 0 = p true false false
+        · show 0 + 0 + p true false false + 0 = p true false false
           linarith
-        · conv_lhs => rw [obsForm_tft]
-          show 0 + 0 + (p false true false - p false true true + p true false false) +
+        · show 0 + 0 + (p false true false - p false true true + p true false false) +
               (p true true false - p true true true - p false false true +
                 p false false false) = p true false true
           linarith
-        · conv_lhs => rw [obsForm_ttf]
-          show (p false false true - p false false false) +
+        · show (p false false true - p false false false) +
               (p true true false - p true true true - p false false true +
                 p false false false) + 0 + p true true true = p true true false
           linarith
-        · conv_lhs => rw [obsForm_ttt]
-          show 0 + 0 + 0 + p true true true = p true true true
+        · show 0 + 0 + 0 + p true true true = p true true true
           linarith
       · rw [aceForm_eq]
         show 0 + 0 + (p false false true - p false false false) + 0 -
@@ -1349,11 +1216,7 @@ theorem lowerAttained_3 : LowerAttained 3 := by
           hnn true true false, hnn false false true, hnn false true true, hnn true false true,
           hnn true true true, hnf, hnt, hiv1, hiv2, hiv3, hiv4, h0, h1, h2, h4, h5, h6, h7,
           hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z <;>
-        simp [bp_aux_wit3A, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-          obsForm_ftt, obsForm_tft, obsForm_ttt] <;>
-        ring
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_wit3A] <;> linarith
     · simp [aceForm_eq, bp_aux_wit3A, lowerTerms]
       linarith [hnf, hnt]
   · refine ⟨bp_aux_wit3B (obsForm w), ?_, ?_, ?_⟩
@@ -1364,11 +1227,7 @@ theorem lowerAttained_3 : LowerAttained 3 := by
           hnn true true false, hnn false false true, hnn false true true, hnn true false true,
           hnn true true true, hnf, hnt, hiv1, hiv2, hiv3, hiv4, h0, h1, h2, h4, h5, h6, h7,
           hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z <;>
-        simp [bp_aux_wit3B, obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-          obsForm_ftt, obsForm_tft, obsForm_ttt] <;>
-        ring
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_wit3B]; linarith
     · simp [aceForm_eq, bp_aux_wit3B, lowerTerms]
       linarith [hnf, hnt]
 
@@ -1395,16 +1254,7 @@ private theorem bp_aux_u0w1_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) 
       linarith [hnn false false false, hnn false false true, hnn false true false, hnn false true true,
         hnn true false false, hnn true false true, hnn true true false, hnn true true true,
         hn0, hn1, hiv1, hiv2, hiv3, hiv4, h2, hle1, hle2]
-  · funext y d z
-    cases y <;> cases d <;> cases z
-    · rw [obsForm_fff]; simp [bp_aux_u0w1]
-    · rw [obsForm_fft]; simp [bp_aux_u0w1]
-    · rw [obsForm_ftf]; simp [bp_aux_u0w1]
-    · rw [obsForm_ftt]; simp [bp_aux_u0w1]
-    · rw [obsForm_tff]; simp [bp_aux_u0w1]; ring
-    · rw [obsForm_tft]; simp [bp_aux_u0w1]
-    · rw [obsForm_ttf]; simp [bp_aux_u0w1]
-    · rw [obsForm_ttt]; simp [bp_aux_u0w1]; linarith [hn0, hn1]
+  · apply obsForm_eq_of_sums <;> simp [bp_aux_u0w1] <;> linarith [hn0, hn1]
   · rw [aceForm_eq]; simp [bp_aux_u0w1, upperTerms]; linarith [hn0]
 
 private noncomputable def bp_aux_u0w2 (p : ObsLaw) : RespType → ℝ := fun t =>
@@ -1432,16 +1282,7 @@ private theorem bp_aux_u0w2_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) 
       linarith [hnn false false false, hnn false false true, hnn false true false, hnn false true true,
         hnn true false false, hnn true false true, hnn true true false, hnn true true true,
         hn0, hn1, hiv1, hiv2, hiv3, hiv4, h2, h5, hle1, hle2]
-  · funext y d z
-    cases y <;> cases d <;> cases z
-    · rw [obsForm_fff]; simp [bp_aux_u0w2]
-    · rw [obsForm_fft]; simp [bp_aux_u0w2]
-    · rw [obsForm_ftf]; simp [bp_aux_u0w2]
-    · rw [obsForm_ftt]; simp [bp_aux_u0w2]
-    · rw [obsForm_tff]; simp [bp_aux_u0w2]; ring
-    · rw [obsForm_tft]; simp [bp_aux_u0w2]
-    · rw [obsForm_ttf]; simp [bp_aux_u0w2]
-    · rw [obsForm_ttt]; simp [bp_aux_u0w2]; linarith [hn0, hn1]
+  · apply obsForm_eq_of_sums <;> simp [bp_aux_u0w2] <;> linarith [hn0, hn1]
   · rw [aceForm_eq]; simp [bp_aux_u0w2, upperTerms]; linarith [hn0]
 
 private noncomputable def bp_aux_u0w3 (p : ObsLaw) : RespType → ℝ := fun t =>
@@ -1469,16 +1310,7 @@ private theorem bp_aux_u0w3_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) 
       linarith [hnn false false false, hnn false false true, hnn false true false, hnn false true true,
         hnn true false false, hnn true false true, hnn true true false, hnn true true true,
         hn0, hn1, hiv1, hiv2, hiv3, hiv4, h3, h6, hle1, hle2]
-  · funext y d z
-    cases y <;> cases d <;> cases z
-    · rw [obsForm_fff]; simp [bp_aux_u0w3]; ring
-    · rw [obsForm_fft]; simp [bp_aux_u0w3]
-    · rw [obsForm_ftf]; simp [bp_aux_u0w3]
-    · rw [obsForm_ftt]; simp [bp_aux_u0w3]
-    · rw [obsForm_tff]; simp [bp_aux_u0w3]
-    · rw [obsForm_tft]; simp [bp_aux_u0w3]
-    · rw [obsForm_ttf]; simp [bp_aux_u0w3]
-    · rw [obsForm_ttt]; simp [bp_aux_u0w3]; linarith [hn0, hn1]
+  · apply obsForm_eq_of_sums <;> simp [bp_aux_u0w3] <;> linarith [hn0, hn1]
   · rw [aceForm_eq]; simp [bp_aux_u0w3, upperTerms]; linarith [hn0]
 
 private noncomputable def bp_aux_u0w4 (p : ObsLaw) : RespType → ℝ := fun t =>
@@ -1504,16 +1336,7 @@ private theorem bp_aux_u0w4_spec {w : RespType → ℝ} (hw : ∀ t, 0 ≤ w t) 
       linarith [hnn false false false, hnn false false true, hnn false true false, hnn false true true,
         hnn true false false, hnn true false true, hnn true true false, hnn true true true,
         hn0, hn1, hiv1, hiv2, hiv3, hiv4, h3, hle1, hle2]
-  · funext y d z
-    cases y <;> cases d <;> cases z
-    · rw [obsForm_fff]; simp [bp_aux_u0w4]; ring
-    · rw [obsForm_fft]; simp [bp_aux_u0w4]
-    · rw [obsForm_ftf]; simp [bp_aux_u0w4]
-    · rw [obsForm_ftt]; simp [bp_aux_u0w4]
-    · rw [obsForm_tff]; simp [bp_aux_u0w4]
-    · rw [obsForm_tft]; simp [bp_aux_u0w4]
-    · rw [obsForm_ttf]; simp [bp_aux_u0w4]
-    · rw [obsForm_ttt]; simp [bp_aux_u0w4]; linarith [hn0, hn1]
+  · apply obsForm_eq_of_sums <;> simp [bp_aux_u0w4] <;> linarith [hn0, hn1]
   · rw [aceForm_eq]; simp [bp_aux_u0w4, upperTerms]; linarith [hn0]
 
 /-- The first term of eq. (5), attained with four linear pieces. -/
@@ -1592,11 +1415,7 @@ theorem upperAttained_1 : UpperAttained 1 := by
         fin_cases i <;> fin_cases j <;> simp [bp_aux_u1D] <;>
           linarith [q1, q2, q3, q4, q5, q6, q7, q8, hnormF, hnormT, h2, h3, h4, h7,
             hST, hR]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;>
-          simp [obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-            obsForm_ftt, obsForm_tft, obsForm_ttt, bp_aux_u1D] <;>
-          linarith [hnormF, hnormT]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_u1D]; linarith [hnormF, hnormT]
       · rw [aceForm_eq]
         simp [bp_aux_u1D, upperTerms]
         linarith [hnormF, hnormT]
@@ -1606,11 +1425,7 @@ theorem upperAttained_1 : UpperAttained 1 := by
         fin_cases i <;> fin_cases j <;> simp [bp_aux_u1C] <;>
           linarith [q1, q2, q3, q4, q5, q6, q7, q8, hnormF, hnormT, h2, h3, h4, h7,
             hST, hR]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;>
-          simp [obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-            obsForm_ftt, obsForm_tft, obsForm_ttt, bp_aux_u1C] <;>
-          linarith [hnormF, hnormT]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_u1C]; linarith [hnormF, hnormT]
       · rw [aceForm_eq]
         simp [bp_aux_u1C, upperTerms]
         linarith [hnormF, hnormT]
@@ -1622,11 +1437,7 @@ theorem upperAttained_1 : UpperAttained 1 := by
         fin_cases i <;> fin_cases j <;> simp [bp_aux_u1B] <;>
           linarith [q1, q2, q3, q4, q5, q6, q7, q8, hnormF, hnormT, h2, h3, h4, h7,
             hST, hR]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;>
-          simp [obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-            obsForm_ftt, obsForm_tft, obsForm_ttt, bp_aux_u1B] <;>
-          linarith [hnormF, hnormT]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_u1B]; linarith [hnormF, hnormT]
       · rw [aceForm_eq]
         simp [bp_aux_u1B, upperTerms]
         linarith [hnormF, hnormT]
@@ -1636,11 +1447,7 @@ theorem upperAttained_1 : UpperAttained 1 := by
         fin_cases i <;> fin_cases j <;> simp [bp_aux_u1A] <;>
           linarith [q1, q2, q3, q4, q5, q6, q7, q8, hnormF, hnormT, h2, h3, h4, h7,
             hST, hR]
-      · funext y d z
-        cases y <;> cases d <;> cases z <;>
-          simp [obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft,
-            obsForm_ftt, obsForm_tft, obsForm_ttt, bp_aux_u1A] <;>
-          linarith [hnormF, hnormT]
+      · apply obsForm_eq_of_sums <;> simp [bp_aux_u1A]; linarith [hnormF, hnormT]
       · rw [aceForm_eq]
         simp [bp_aux_u1A, upperTerms]
         linarith [hnormF, hnormT]
@@ -1680,16 +1487,7 @@ theorem upperAttained_2 : UpperAttained 2 := by
     · intro t
       obtain ⟨i, j⟩ := t
       fin_cases i <;> fin_cases j <;> simp [bp_aux_u2a] <;> linarith [n_fff, n_ftf, n_tff, n_ttf, n_fft, n_ftt, n_tft, n_ttt, hn0, hn1, h0, h1, h4, h5, hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z
-      · have hx := obsForm_fff (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]
-      · have hx := obsForm_fft (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]
-      · have hx := obsForm_ftf (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]
-      · have hx := obsForm_ftt (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]
-      · have hx := obsForm_tff (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]
-      · have hx := obsForm_tft (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]
-      · have hx := obsForm_ttf (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]
-      · have hx := obsForm_ttt (bp_aux_u2a (obsForm w)); rw [hx]; simp [bp_aux_u2a]; linarith [hn0, hn1]
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_u2a]; linarith [hn0, hn1]
     · have ha := aceForm_eq (bp_aux_u2a (obsForm w))
       rw [ha]
       simp [bp_aux_u2a, upperTerms]
@@ -1698,16 +1496,7 @@ theorem upperAttained_2 : UpperAttained 2 := by
     · intro t
       obtain ⟨i, j⟩ := t
       fin_cases i <;> fin_cases j <;> simp [bp_aux_u2b] <;> linarith [n_fff, n_ftf, n_tff, n_ttf, n_fft, n_ftt, n_tft, n_ttt, hn0, hn1, h0, h1, h4, h5, hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z
-      · have hx := obsForm_fff (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]
-      · have hx := obsForm_fft (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]
-      · have hx := obsForm_ftf (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]
-      · have hx := obsForm_ftt (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]
-      · have hx := obsForm_tff (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]
-      · have hx := obsForm_tft (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]
-      · have hx := obsForm_ttf (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]
-      · have hx := obsForm_ttt (bp_aux_u2b (obsForm w)); rw [hx]; simp [bp_aux_u2b]; linarith [hn0, hn1]
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_u2b]; linarith [hn0, hn1]
     · have ha := aceForm_eq (bp_aux_u2b (obsForm w))
       rw [ha]
       simp [bp_aux_u2b, upperTerms]
@@ -1748,16 +1537,7 @@ theorem upperAttained_3 : UpperAttained 3 := by
     · intro t
       obtain ⟨i, j⟩ := t
       fin_cases i <;> fin_cases j <;> simp [bp_aux_u3a] <;> linarith [n_fff, n_ftf, n_tff, n_ttf, n_fft, n_ftt, n_tft, n_ttt, hn0, hn1, h0, h1, h6, h7, hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z
-      · have hx := obsForm_fff (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]
-      · have hx := obsForm_fft (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]
-      · have hx := obsForm_ftf (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]
-      · have hx := obsForm_ftt (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]
-      · have hx := obsForm_tff (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]
-      · have hx := obsForm_tft (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]
-      · have hx := obsForm_ttf (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]; linarith [hn0, hn1]
-      · have hx := obsForm_ttt (bp_aux_u3a (obsForm w)); rw [hx]; simp [bp_aux_u3a]
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_u3a]; linarith [hn0, hn1]
     · have ha := aceForm_eq (bp_aux_u3a (obsForm w))
       rw [ha]
       simp [bp_aux_u3a, upperTerms]
@@ -1766,16 +1546,7 @@ theorem upperAttained_3 : UpperAttained 3 := by
     · intro t
       obtain ⟨i, j⟩ := t
       fin_cases i <;> fin_cases j <;> simp [bp_aux_u3b] <;> linarith [n_fff, n_ftf, n_tff, n_ttf, n_fft, n_ftt, n_tft, n_ttt, hn0, hn1, h0, h1, h6, h7, hcell]
-    · funext y d z
-      cases y <;> cases d <;> cases z
-      · have hx := obsForm_fff (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]
-      · have hx := obsForm_fft (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]
-      · have hx := obsForm_ftf (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]
-      · have hx := obsForm_ftt (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]
-      · have hx := obsForm_tff (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]
-      · have hx := obsForm_tft (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]
-      · have hx := obsForm_ttf (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]; linarith [hn0, hn1]
-      · have hx := obsForm_ttt (bp_aux_u3b (obsForm w)); rw [hx]; simp [bp_aux_u3b]
+    · apply obsForm_eq_of_sums <;> simp [bp_aux_u3b]; linarith [hn0, hn1]
     · have ha := aceForm_eq (bp_aux_u3b (obsForm w))
       rw [ha]
       simp [bp_aux_u3b, upperTerms]
@@ -1819,6 +1590,19 @@ theorem upperAttained (i : Fin 8) : UpperAttained i := by
     obtain ⟨h0, hobs, hace⟩ := witnessU8_spec hw hs h
     exact ⟨witnessU8 (obsForm w), h0, hobs, hace⟩
 
+/-- Nonnegative type weights `v` of total `1` with observed law `p` and ACE `a` define a type law
+in the fiber over `p` whose ACE is `a`. -/
+private theorem mem_ace_image_fiber {p : ObsLaw} {a : ℝ} {v : RespType → ℝ}
+    (hv0 : ∀ t, 0 ≤ v t) (hsum : ∑ t, v t = 1) (hobs : obsForm v = p) (hace : aceForm v = a) :
+    a ∈ TypeLaw.ace '' fiber p := by
+  have e : ⇑(StdSimplex.ofWeights v hv0 hsum).weights = v :=
+    funext (StdSimplex.ofWeights_weights v hv0 hsum)
+  refine ⟨StdSimplex.ofWeights v hv0 hsum, ?_, ?_⟩
+  · show obsForm ⇑(StdSimplex.ofWeights v hv0 hsum).weights = p
+    rw [e, hobs]
+  · show aceForm ⇑(StdSimplex.ofWeights v hv0 hsum).weights = a
+    rw [e, hace]
+
 /-- **Sharpness**: eq. (4) is the optimal value of `min {ACE(q) | q ∈ Δ₁₅, obs q = p}`. -/
 theorem isLeast_ace_fiber {p : ObsLaw} (hp : Compatible p) :
     IsLeast (TypeLaw.ace '' fiber p) (lowerBound p) := by
@@ -1835,18 +1619,7 @@ theorem isLeast_ace_fiber {p : ObsLaw} (hp : Compatible p) :
   obtain ⟨v, hv0, hobs, hace⟩ := lowerAttained i hw0 hs hmax
   have hsum : ∑ t, v t = 1 := (sum_eq_of_obsForm_eq hobs).trans hs
   refine ⟨?_, ?_⟩
-  · refine ⟨StdSimplex.ofWeights v hv0 hsum, ?_, ?_⟩
-    · show TypeLaw.obs (StdSimplex.ofWeights v hv0 hsum) = p
-      have e : ⇑(StdSimplex.ofWeights v hv0 hsum).weights = v :=
-        funext (StdSimplex.ofWeights_weights v hv0 hsum)
-      show obsForm ⇑(StdSimplex.ofWeights v hv0 hsum).weights = p
-      rw [e, hobs, hqp]
-    · show TypeLaw.ace (StdSimplex.ofWeights v hv0 hsum) = lowerBound p
-      have e : ⇑(StdSimplex.ofWeights v hv0 hsum).weights = v :=
-        funext (StdSimplex.ofWeights_weights v hv0 hsum)
-      show aceForm ⇑(StdSimplex.ofWeights v hv0 hsum).weights = lowerBound p
-      rw [e, hace, hqp]
-      exact hi'
+  · exact mem_ace_image_fiber hv0 hsum (hobs.trans hqp) (by rw [hace, hqp, hi'])
   · intro x hx
     obtain ⟨r, hr, heq⟩ := hx
     rw [← heq]
@@ -1871,18 +1644,7 @@ theorem isGreatest_ace_fiber {p : ObsLaw} (hp : Compatible p) :
   obtain ⟨v, hv0, hobs, hace⟩ := upperAttained i hw0 hs hmin
   have hsum : ∑ t, v t = 1 := (sum_eq_of_obsForm_eq hobs).trans hs
   refine ⟨?_, ?_⟩
-  · refine ⟨StdSimplex.ofWeights v hv0 hsum, ?_, ?_⟩
-    · show TypeLaw.obs (StdSimplex.ofWeights v hv0 hsum) = p
-      have e : ⇑(StdSimplex.ofWeights v hv0 hsum).weights = v :=
-        funext (StdSimplex.ofWeights_weights v hv0 hsum)
-      show obsForm ⇑(StdSimplex.ofWeights v hv0 hsum).weights = p
-      rw [e, hobs, hqp]
-    · show TypeLaw.ace (StdSimplex.ofWeights v hv0 hsum) = upperBound p
-      have e : ⇑(StdSimplex.ofWeights v hv0 hsum).weights = v :=
-        funext (StdSimplex.ofWeights_weights v hv0 hsum)
-      show aceForm ⇑(StdSimplex.ofWeights v hv0 hsum).weights = upperBound p
-      rw [e, hace, hqp]
-      exact hi'
+  · exact mem_ace_image_fiber hv0 hsum (hobs.trans hqp) (by rw [hace, hqp, hi'])
   · intro x hx
     obtain ⟨r, hr, heq⟩ := hx
     rw [← heq]
@@ -1916,17 +1678,10 @@ theorem vitaminA_compatible : Compatible vitaminA := by
   have h1 : ∑ t, bp_aux_vitA t = 1 := by
     rw [sum_weights_eq]
     norm_num [bp_aux_vitA]
-  have hw : ∀ t : RespType,
-      (StdSimplex.ofWeights bp_aux_vitA h0 h1).weights t = bp_aux_vitA t :=
-    fun t => StdSimplex.ofWeights_weights _ _ _ t
-  have hmem : TypeLaw.obs (StdSimplex.ofWeights bp_aux_vitA h0 h1) = vitaminA := by
-    simp only [TypeLaw.obs]
-    funext y d z
-    cases y <;> cases d <;> cases z <;>
-      simp [obsForm_fff, obsForm_ftf, obsForm_tff, obsForm_ttf, obsForm_fft, obsForm_ftt,
-        obsForm_tft, obsForm_ttt, hw, bp_aux_vitA, vitaminA] <;>
-      norm_num
-  exact ⟨_, hmem⟩
+  have hobs : obsForm bp_aux_vitA = vitaminA := by
+    apply obsForm_eq_of_sums <;> simp [bp_aux_vitA, vitaminA] <;> norm_num
+  obtain ⟨q, hq, -⟩ := mem_ace_image_fiber h0 h1 hobs rfl
+  exact ⟨q, hq⟩
 
 /-- Balke and Pearl (1997), Section 4.1: `-0.1946 ≤ ACE ≤ 0.0054`, both attained. -/
 theorem vitaminA_bounds :

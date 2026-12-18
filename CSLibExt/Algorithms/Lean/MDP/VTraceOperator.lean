@@ -111,11 +111,12 @@ theorem law_toReal_eq_zero_of_prob_eq_zero (M : MDP S A ℝ) (hM : M.Stochastic)
   rw [HistoryPolicy.law_toReal_apply_succ, StochasticPolicy.toHistoryPolicy_actionLaw_toReal, ha,
     mul_zero, zero_mul]
 
-/-- **V-trace operator.** Let `M` be a Markov decision process with a finite set of states `X`, a
-finite set of actions `A`, real rewards $r(x, a)$ and transition probabilities $p(y \mid x, a)$ that
-are nonnegative and sum to $1$ over `y`, let $0 \le \gamma < 1$, let `π` (the target policy) and `μ`
-(the behaviour policy) be stationary stochastic policies and let $\bar\rho \ge \bar c \ge 0$ be real
-truncation levels. The V-trace operator $\mathcal{R}$ maps $V : X \to \mathbb{R}$ to
+/-- **V-trace operator as a series of finite-history expectations.** Let `M` be a Markov decision
+process with a finite set of states `X`, a finite set of actions `A`, real rewards $r(x, a)$ and
+transition probabilities $p(y \mid x, a)$ that are nonnegative and sum to $1$ over `y`, let
+$0 \le \gamma < 1$, let `π` (the target policy) and `μ` (the behaviour policy) be stationary
+stochastic policies and let $\bar\rho \ge \bar c \ge 0$ be real truncation levels. The V-trace
+operator $\mathcal{R}$ maps $V : X \to \mathbb{R}$ to
 
 $$
 \mathcal{R}V(x) = V(x) + \sum_{t \ge 0} \gamma^t \mathbb{E}_\mu[(c_0 \cdots c_{t-1}) \rho_t

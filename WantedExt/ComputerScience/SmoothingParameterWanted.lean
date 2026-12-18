@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.ComputerScience.DiscreteGaussianWanted
+public import CSLibExt.Crypto.Lattice.SmoothingParameter
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.Algebra.Module.ZLattice.Covolume
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -26,32 +27,6 @@ set_option autoImplicit false
 
 open InnerProductSpace MeasureTheory Module
 open scoped ENNReal
-
-/-- **Dual lattice.** For a `ℤ`-submodule `L` of a real inner-product space `E`, the dual
-lattice `L^*` is Mathlib's `LinearMap.BilinForm.dualSubmodule` applied to `innerₗ E`:
-vectors `y` with `innerₗ E y x ∈ (1 : Submodule ℤ ℝ)` for all `x ∈ L`. By
-real-inner-product symmetry this is `⟪x, y⟫ ∈ ℤ` (as a real number). -/
-noncomputable def dualLattice {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (L : Submodule ℤ E) : Submodule ℤ E :=
-  LinearMap.BilinForm.dualSubmodule (innerₗ E) L
-
-/-- **Smoothing parameter of a lattice.** For a full-rank lattice `L` in a
-finite-dimensional real inner-product space and `ε : ℝ`, the smoothing parameter `η_ε(L)`
-is the infimum of the widths `s > 0` with
-`gaussianMass (1 / s) 0 (↑(dualLattice L) \ {0}) ≤ ENNReal.ofReal ε`, where
-`dualLattice L` is the dual lattice. Here the mass is `gaussianMass (1 / s) 0` evaluated
-on the nonzero points of the dual. The right side is `ENNReal.ofReal ε`, which is `0` for
-`ε ≤ 0`; for `ε > 0` this is the usual `ρ_{1/s}(L^* ∖ {0}) ≤ ε`. Discreteness and full
-rank are expressed by `DiscreteTopology L` and `IsZLattice ℝ L`.
-
-Source: D. Micciancio and O. Regev, "Worst-Case to Average-Case Reductions Based on
-Gaussian Measures", SIAM Journal on Computing 37(1), 2007. -/
-noncomputable def smoothingParameter {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (L : Submodule ℤ E)
-    [DiscreteTopology L] [IsZLattice ℝ L] (ε : ℝ) : ℝ :=
-  sInf { s : ℝ | 0 < s ∧
-    Cslib.Crypto.DiscreteGaussian.gaussianMass (E := E) (1 / s) 0
-      (↑(dualLattice L) \ {0}) ≤ ENNReal.ofReal ε }
 
 /-- **Folded Gaussian density.** For a lattice `L` and width `s`, the periodised sum at `y`:
 `∑_{v ∈ L} (s ^ finrank ℝ E)⁻¹ * gaussianFunction s 0 (y + v)`, where the Gaussian is the

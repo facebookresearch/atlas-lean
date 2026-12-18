@@ -82,10 +82,6 @@ $s < t$ in which $S$ runs fewer than $p$ tasks. -/
 def Schedule.incomplete (S : Schedule G p) (t : ℕ) : ℕ :=
   ((Finset.range t).filter fun s => S.load s < p).card
 
-theorem Schedule.incomplete_mono (S : Schedule G p) {s t : ℕ} (h : s ≤ t) :
-    S.incomplete s ≤ S.incomplete t :=
-  Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_subset_range.2 h))
-
 /-- **Each incomplete step advances the critical path**: in a greedy schedule, fewer than
 `depth v` incomplete steps precede the step of task `v`. -/
 theorem Schedule.incomplete_lt_depth (S : Schedule G p) (hS : S.Greedy) :
@@ -129,7 +125,8 @@ theorem Schedule.incomplete_lt_depth (S : Schedule G p) (hS : S.Greedy) :
             · exact ⟨by omega, h2⟩
             · exact ⟨hst, hsload⟩
         rw [this, Finset.card_union_of_disjoint (by simp), Finset.card_singleton]
-      have := S.incomplete_mono hus
+      have : S.incomplete s ≤ S.incomplete (S.time u) :=
+        Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_subset_range.2 hus))
       omega
     · have : S.incomplete t = 0 := by
         unfold Schedule.incomplete

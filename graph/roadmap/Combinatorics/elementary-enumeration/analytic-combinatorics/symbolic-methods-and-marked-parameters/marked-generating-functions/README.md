@@ -19,3 +19,4 @@ Counting by size and by additional statistics, with probability laws and factori
 - [Ordinary marked series of finite subsets](marked-finite-subsets.md)
 - [Ordinary marked series of multisets](marked-multisets.md)
 - [Ordinary marked series of cycles](marked-cycles.md)
+- [Counting multisets by the number of distinct components](multiset-distinct-components-ogf.md)

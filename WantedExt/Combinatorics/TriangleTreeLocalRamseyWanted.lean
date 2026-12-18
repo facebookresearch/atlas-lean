@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 `AIM-COMBINATORICS-0056` (AIM Graph Ramsey theory, Local trees of
 triangles, Rodl): for every `ℓ`, does there exist `G →₂ K₃` which on
 every `ℓ` vertices induces a subgraph of a tree of triangles?
+UnsolvedMath record `AIM-COMBINATORICS-0056`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 module
 

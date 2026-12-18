@@ -45,8 +45,9 @@ example (P : Params) : Var[id; P.step (Measure.dirac 0)] = P.mu * P.gamma ^ 2 :=
 
 /-- Without symmetry the mean need not vanish: `δ_a` stays at mean `a` after one step. -/
 example (P : Params) (a : ℝ) : ∫ x, x ∂(P.step (Measure.dirac a)) = a := by
+  have hpos : 0 < P.fitness a := Real.exp_pos _
   rw [P.integral_id_step, P.integral_id_select, integral_dirac, integral_dirac,
-    mul_div_assoc, div_self (P.fitness_pos a).ne', mul_one]
+    mul_div_assoc, div_self hpos.ne', mul_one]
 
 /-- A symmetric Gaussian allelic distribution also gives mean 0. -/
 example (P : Params) (v : ℝ≥0) : ∫ x, x ∂(P.step (gaussianReal 0 v)) = 0 :=

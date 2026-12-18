@@ -15,6 +15,7 @@ import MathlibExt.NumberTheory.CoveringSystem
 Open Garden problem OPG-493 asks whether, for every lower bound `N`, the
 integers admit a finite covering by residue classes with pairwise distinct
 moduli, all at least `N`.
+UnsolvedMath record `OPG-493`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.LargeModulusCoveringSystemsWanted

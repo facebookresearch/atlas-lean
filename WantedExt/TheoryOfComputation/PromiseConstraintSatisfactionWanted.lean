@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.TheoryOfComputation.ConstraintSatisfactionWanted
+public import MathlibExt.TheoryOfComputation.ConstraintSatisfaction
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section

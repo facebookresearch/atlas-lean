@@ -141,6 +141,27 @@ def IsSupplyFeasible {V E C : Type*} [DecidableEq V] [Fintype E] [Fintype C]
 
 /-! ## B. Conservation, the supply bound and spillback -/
 
+/-- For a finite link type and decidable vertex equality, if every turning flow `q c e₀ e'`
+vanishes when the head of `e₀` differs from the tail of `e'`, then the upstream boundary flow
+of commodity `c` on link `e'` is the sum of its turning flows from the links ending at
+`tail e'`. -/
+private lemma linkInflow_eq_sum_filter {V E C : Type*} [DecidableEq V] [Fintype E]
+    {tail head : E → V} {q : C → E → E → ℝ}
+    (hq : ∀ c e e', head e ≠ tail e' → q c e e' = 0) (c : C) (e' : E) :
+    linkInflow q c e' = ∑ e₀ with head e₀ = tail e', q c e₀ e' :=
+  (Finset.sum_filter_of_ne fun e₀ _ hne => not_imp_comm.mp (hq c e₀ e') hne).symm
+
+/-- For a finite link type and decidable vertex equality, if every turning flow `q c e e'`
+vanishes when the head of `e` differs from the tail of `e'`, then the downstream boundary flow
+of commodity `c` on link `e` is the sum of its turning flows into the links starting at
+`head e`. -/
+private lemma linkOutflow_eq_sum_filter {V E C : Type*} [DecidableEq V] [Fintype E]
+    {tail head : E → V} {q : C → E → E → ℝ}
+    (hq : ∀ c e e', head e ≠ tail e' → q c e e' = 0) (c : C) (e : E) :
+    linkOutflow q c e = ∑ e' with tail e' = head e, q c e e' :=
+  linkInflow_eq_sum_filter (tail := head) (head := tail) (q := fun d a b => q d b a)
+    (fun d a b h => hq d b a h.symm) c e
+
 /-- **Aggregate junction conservation.** If every turning flow joins a link to a link that
 starts where it ends, then at every junction `v` the total boundary outflow of the links ending
 at `v` equals the total boundary inflow of the links starting at `v`, summed over commodities.
@@ -151,40 +172,23 @@ theorem sum_linkOutflow_eq_sum_linkInflow {V E C : Type*} [DecidableEq V] [Finty
     (hq : ∀ c e e', head e ≠ tail e' → q c e e' = 0) (v : V) :
     ∑ e with head e = v, ∑ c, linkOutflow q c e =
       ∑ e with tail e = v, ∑ c, linkInflow q c e := by
-  unfold linkOutflow linkInflow
-  have key : ∀ (c : C) (e : E), head e = v →
-      (∑ e', q c e e') = ∑ e' with tail e' = v, q c e e' := by
-    intro c e he
-    symm
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro e' _ hmem
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-    exact hq c e e' (fun h => hmem (h.symm.trans he))
-  have key' : ∀ (c : C) (e' : E), tail e' = v →
-      (∑ e₀, q c e₀ e') = ∑ e₀ with head e₀ = v, q c e₀ e' := by
-    intro c e' he
-    symm
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro e₀ _ hmem
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-    exact hq c e₀ e' (fun h => hmem (h.trans he))
-  calc ∑ e with head e = v, ∑ c, ∑ e', q c e e'
+  calc ∑ e with head e = v, ∑ c, linkOutflow q c e
       = ∑ e with head e = v, ∑ c, ∑ e' with tail e' = v, q c e e' := by
         apply Finset.sum_congr rfl
         intro e he
         have he' : head e = v := (Finset.mem_filter.mp he).2
-        exact Finset.sum_congr rfl fun c _ => key c e he'
+        exact Finset.sum_congr rfl fun c _ => by rw [linkOutflow_eq_sum_filter hq, he']
     _ = ∑ c, ∑ e with head e = v, ∑ e' with tail e' = v, q c e e' :=
         Finset.sum_comm
     _ = ∑ c, ∑ e' with tail e' = v, ∑ e with head e = v, q c e e' :=
         Finset.sum_congr rfl fun c _ => Finset.sum_comm
     _ = ∑ e' with tail e' = v, ∑ c, ∑ e with head e = v, q c e e' :=
         Finset.sum_comm
-    _ = ∑ e with tail e = v, ∑ c, ∑ e₀, q c e₀ e := by
+    _ = ∑ e with tail e = v, ∑ c, linkInflow q c e := by
         apply Finset.sum_congr rfl
         intro e' he
         have he' : tail e' = v := (Finset.mem_filter.mp he).2
-        exact Finset.sum_congr rfl fun c _ => (key' c e' he').symm
+        exact Finset.sum_congr rfl fun c _ => by rw [linkInflow_eq_sum_filter hq, he']
 
 /-- **Receiving supply bound.** For a certificate supported on movements and satisfying the
 junction-local receiving constraint, the aggregate upstream boundary flow of every link `e'`
@@ -195,17 +199,9 @@ theorem sum_linkInflow_le_supply {V E C : Type*} [DecidableEq V] [Fintype E] [Fi
     (hq : ∀ c e e', head e ≠ tail e' → q c e e' = 0)
     (hR : IsSupplyFeasible tail head vf w kj kFirst q) (e' : E) :
     ∑ c, linkInflow q c e' ≤ supply (vf e') (w e') (kj e') (kFirst e') := by
-  unfold linkInflow
-  have h : ∀ c : C, (∑ e₀, q c e₀ e') = ∑ e₀ with head e₀ = tail e', q c e₀ e' := by
-    intro c
-    symm
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro e₀ _ hmem
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-    exact hq c e₀ e' hmem
-  calc ∑ c, ∑ e₀, q c e₀ e'
+  calc ∑ c, linkInflow q c e'
       = ∑ c, ∑ e₀ with head e₀ = tail e', q c e₀ e' :=
-        Finset.sum_congr rfl fun c _ => h c
+        Finset.sum_congr rfl fun c _ => linkInflow_eq_sum_filter hq c e'
     _ ≤ supply (vf e') (w e') (kj e') (kFirst e') := hR e'
 
 /-- **Spillback.** For a nonnegative certificate supported on movements and satisfying the
@@ -222,29 +218,16 @@ lemma eq_zero_of_kFirst_eq_kj {V E C : Type*} [DecidableEq V] [Fintype E] [Finty
     unfold supply
     rw [hjam, sub_self, mul_zero]
     exact min_le_left _ _
-  have hle : ∑ c, ∑ e₀ with head e₀ = tail e', q c e₀ e' ≤ 0 :=
-    le_trans (hR e') hsup
-  have hnnC : ∀ c ∈ (Finset.univ : Finset C),
-      0 ≤ ∑ e₀ with head e₀ = tail e', q c e₀ e' := by
+  have hnnC : ∀ c ∈ (Finset.univ : Finset C), 0 ≤ linkInflow q c e' := by
     intro c _
     apply Finset.sum_nonneg
     intro e₀ _
     exact hnn c e₀ e'
-  have hsum0 : ∑ c, ∑ e₀ with head e₀ = tail e', q c e₀ e' = 0 :=
-    le_antisymm hle (Finset.sum_nonneg hnnC)
-  have hall : ∀ c ∈ (Finset.univ : Finset C),
-      (∑ e₀ with head e₀ = tail e', q c e₀ e') = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg hnnC).mp hsum0
-  by_cases he : head e = tail e'
-  · have hmem : e ∈ Finset.univ.filter (fun e₀ => head e₀ = tail e') := by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact he
-    have h0 := hall c (Finset.mem_univ c)
-    have hnnE : ∀ e₀ ∈ Finset.univ.filter (fun e₀ => head e₀ = tail e'),
-        0 ≤ q c e₀ e' := fun e₀ _ => hnn c e₀ e'
-    have hallE := (Finset.sum_eq_zero_iff_of_nonneg hnnE).mp h0
-    exact hallE e hmem
-  · exact hq c e e' he
+  have hsum0 : ∑ c, linkInflow q c e' = 0 :=
+    le_antisymm ((sum_linkInflow_le_supply hq hR e').trans hsup) (Finset.sum_nonneg hnnC)
+  have h0 : linkInflow q c e' = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg hnnC).mp hsum0 c (Finset.mem_univ c)
+  exact (Finset.sum_eq_zero_iff_of_nonneg fun e₀ _ => hnn c e₀ e').mp h0 e (Finset.mem_univ e)
 
 /-! ## C. Turning fractions, the incidence bridge and routes -/
 

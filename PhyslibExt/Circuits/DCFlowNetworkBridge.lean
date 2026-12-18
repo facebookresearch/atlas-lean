@@ -201,21 +201,13 @@ theorem dcBranchFlow_eq_groundedAngles (nN nE : ℕ) (tail head : Fin nE → Fin
     (hθ : weightedLaplacian nN nE tail head b *ᵥ θ = p) :
     dcBranchFlow nN nE tail head b θ =
       dcBranchFlow nN nE tail head b (groundedAngles nN nE tail head b ref p) := by
-  have hp := sum_eq_zero_of_weightedLaplacian_mulVec_eq nN nE tail head b θ p hθ
-  have hsol := weightedLaplacian_mulVec_groundedAngles nN nE tail head b hb ref hconn p hp
-  have hker : weightedLaplacian nN nE tail head b *ᵥ
-      (θ - groundedAngles nN nE tail head b ref p) = 0 := by
-    rw [mulVec_sub, hθ, hsol, sub_self]
-  have hc := (weightedLaplacian_mulVec_eq_zero_iff_of_reachable nN nE tail head b
-    (fun e => (hb e).le) ref
-    (by rw [positiveArcGraph_eq_of_pos tail head hb]; exact hconn.preconnected ref) _).mp hker
+  -- Shifting `θ` by the constant `θ ref` grounds it without changing `L_b θ` or any flow.
+  have hshift : θ - (fun _ => θ ref) = groundedAngles nN nE tail head b ref p :=
+    eq_groundedAngles nN nE tail head b hb ref hconn p (θ - fun _ => θ ref) (sub_self (θ ref))
+      (by rw [mulVec_sub, hθ, weightedLaplacian_mulVec_const, sub_zero])
   funext e
-  have h1 := hc (tail e)
-  have h2 := hc (head e)
-  simp only [Pi.sub_apply] at h1 h2
-  rw [dcBranchFlow_apply, dcBranchFlow_apply]
-  congr 1
-  linarith
+  rw [← hshift, dcBranchFlow_apply, dcBranchFlow_apply, Pi.sub_apply, Pi.sub_apply,
+    sub_sub_sub_cancel_right]
 
 /-! ## C. Headline -/
 

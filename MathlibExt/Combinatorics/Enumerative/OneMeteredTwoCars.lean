@@ -27,6 +27,14 @@ exists. This gives a criterion for both cars to park with a specified last spot.
 
 namespace MetaMathlibExt
 
+/-- For `b < n`, a search through the spots `b, …, n - 1` returns `b` if `p b` holds, and
+otherwise continues through the spots `b + 1, …, n - 1`. -/
+private theorem find?_range'_sub_of_lt {p : ℕ → Bool} {b n : ℕ} (hb : b < n) :
+    (List.range' b (n - b)).find? p =
+      if p b then some b else (List.range' (b + 1) (n - (b + 1))).find? p := by
+  rw [show n - b = n - (b + 1) + 1 by omega, List.range'_succ, List.find?_cons]
+  cases p b <;> simp
+
 /-- **Last spot of a two-car 1-metered parking function.** With preferences in `Fin n`, both
 cars park and the second car takes the zero-based spot `q` precisely when the preferences
 are distinct and `q` is the second preference, or the preferences agree and `q` is the next
@@ -43,7 +51,7 @@ public theorem isMeteredParkingFunction_one_two_last_iff {n q : ℕ} (f : Fin 2 
   have hprefs : (List.ofFn fun i => (f i : ℕ)) = [a, b] := by
     simp [List.ofFn_succ, a, b]
   have hfirst : (List.range' a (n - a)).find? (fun s => decide (s ∉ ([] : List ℕ))) = some a := by
-    rw [show n - a = n - a - 1 + 1 by omega, List.range'_succ, List.find?_cons_of_pos (by simp)]
+    simp [find?_range'_sub_of_lt ha]
   let next := (List.range' b (n - b)).find? (fun s => decide (s ∉ [a]))
   have hout : meteredOutcome 1 n [a, b] = [some a, next] := by
     simp only [meteredOutcome, List.foldl_cons, List.foldl_nil, List.drop_nil, List.filterMap_nil,
@@ -51,26 +59,13 @@ public theorem isMeteredParkingFunction_one_two_last_iff {n q : ℕ} (f : Fin 2 
     rfl
   rw [IsMeteredParkingFunction, hprefs, hout]
   change _ ↔ (a ≠ b ∧ b = q) ∨ (a = b ∧ b + 1 = q ∧ q < n)
-  obtain ⟨r, hr⟩ : ∃ r, n - b = r + 1 := ⟨n - b - 1, by omega⟩
   by_cases hab : a = b
-  · have hnext : next = if b + 1 < n then some (b + 1) else none := by
-      dsimp only [next]
-      rw [hr, List.range'_succ, List.find?_cons_of_neg (by simp [hab])]
-      cases r with
-      | zero => simp [show ¬b + 1 < n by omega]
-      | succ r =>
-        rw [List.range'_succ, List.find?_cons_of_pos (by simp [hab])]
-        simp [show b + 1 < n by omega]
-    rw [hnext]
-    by_cases h : b + 1 < n
+  · by_cases h : b + 1 < n
     · have hq : b + 1 = q ∧ q < n ↔ b + 1 = q :=
         ⟨And.left, fun heq => ⟨heq, heq ▸ h⟩⟩
-      simp [hab, h, hq]
+      simp [next, find?_range'_sub_of_lt hb, find?_range'_sub_of_lt h, hab, hq]
     · have hq : ¬ (b + 1 = q ∧ q < n) := by omega
-      simp [hab, h, hq]
-  · have hnext : next = some b := by
-      dsimp only [next]
-      rw [hr, List.range'_succ, List.find?_cons_of_pos (by simpa using Ne.symm hab)]
-    simp [hnext, hab]
+      simp [next, find?_range'_sub_of_lt hb, hab, hq, show n - (b + 1) = 0 by omega]
+  · simp [next, find?_range'_sub_of_lt hb, Ne.symm hab, hab]
 
 end MetaMathlibExt

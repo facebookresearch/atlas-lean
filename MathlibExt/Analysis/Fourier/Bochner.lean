@@ -605,6 +605,18 @@ private lemma bochnerKernel_lattice_sum {f : ℝ → ℂ} (h : ℝ) (hh : 0 < h)
     _ = ((2 * N : ℕ) : ℂ) * ((N : ℂ) - (((|m| : ℤ)) : ℂ))
         * f ((m : ℝ) * h) := bochnerKernel_collapse h N m hm
 
+/-- If `f` is positive-definite, every Fejér weight `bochnerWeight f h N r` is nonnegative. -/
+private lemma bochnerWeight_nonneg {f : ℝ → ℂ}
+    (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
+      let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
+      S.im = 0 ∧ 0 ≤ S.re)
+    (h : ℝ) (N r : ℕ) :
+    0 ≤ bochnerWeight f h N r := by
+  have hKre := (bochnerKernel_im_eq_zero_and_re_nonneg hpd h N
+    (bochnerNode h N r)).2
+  simp only [bochnerWeight]
+  exact div_nonneg hKre (by positivity)
+
 /-- Characteristic function of the approximation at lattice points (N8). -/
 private lemma charFun_bochnerApprox_lattice {f : ℝ → ℂ}
     (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
@@ -615,12 +627,6 @@ private lemma charFun_bochnerApprox_lattice {f : ℝ → ℂ}
       = (((N : ℂ) - (((|m| : ℤ)) : ℂ)) / (N : ℂ)) * f ((m : ℝ) * h) := by
   have hNeC : ((N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   have hC : ((2 * N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : 2 * N ≠ 0)
-  have hw : ∀ r ∈ Finset.range (2 * N), 0 ≤ bochnerWeight f h N r := by
-    intro r _
-    have hKre := (bochnerKernel_im_eq_zero_and_re_nonneg hpd h N
-      (bochnerNode h N r)).2
-    simp only [bochnerWeight]
-    exact div_nonneg hKre (by positivity)
   have hKc : ∀ r ∈ Finset.range (2 * N),
       ((((bochnerKernel f h N (bochnerNode h N r)).re : ℝ)) : ℂ)
         = bochnerKernel f h N (bochnerNode h N r) := by
@@ -659,7 +665,7 @@ private lemma charFun_bochnerApprox_lattice {f : ℝ → ℂ}
     rw [hwC r hr, hexpm r hr]
     ring
   simp only [bochnerApprox]
-  rw [charFun_finsetSum_smul_dirac _ _ _ hw _]
+  rw [charFun_finsetSum_smul_dirac _ _ _ (fun r _ => bochnerWeight_nonneg hpd h N r) _]
   rw [show (∑ r ∈ Finset.range (2 * N),
       (((bochnerWeight f h N r : ℝ)) : ℂ)
         * cexp (↑((m : ℝ) * h) * ↑(bochnerNode h N r) * Complex.I))
@@ -672,6 +678,30 @@ private lemma charFun_bochnerApprox_lattice {f : ℝ → ℂ}
   have hCN : ((2 * N : ℕ) : ℂ) * (N : ℂ) ≠ 0 := mul_ne_zero hC hNeC
   field_simp
 
+/-- For `h > 0` and `N ≥ 1`, every lattice node `ξ_r` with `r < 2N` satisfies
+`|ξ_r| ≤ π / h`. -/
+private lemma bochnerNode_abs_le {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 1 ≤ N) {r : ℕ}
+    (hr : r ∈ Finset.range (2 * N)) :
+    |bochnerNode h N r| ≤ Real.pi / h := by
+  have hrN : r < 2 * N := Finset.mem_range.mp hr
+  have hNpos : (0 : ℝ) < (N : ℝ) := by
+    exact_mod_cast (by omega : 0 < N)
+  have hNh : (0 : ℝ) < (N : ℝ) * h := mul_pos hNpos hh
+  have hr0 : (0 : ℝ) ≤ (r : ℝ) := Nat.cast_nonneg _
+  have hr2 : (r : ℝ) < 2 * (N : ℝ) := by exact_mod_cast hrN
+  have h1 : |(r : ℝ) - (N : ℝ)| ≤ (N : ℝ) := by
+    rw [abs_le]
+    constructor <;> linarith
+  have hle : Real.pi * |(r : ℝ) - (N : ℝ)| ≤ Real.pi * (N : ℝ) :=
+    mul_le_mul_of_nonneg_left h1 (le_of_lt Real.pi_pos)
+  simp only [bochnerNode]
+  rw [abs_div, abs_mul, abs_of_pos hNh, abs_of_pos Real.pi_pos]
+  rw [div_le_div_iff₀ hNh hh]
+  calc Real.pi * |(r : ℝ) - (N : ℝ)| * h
+      ≤ Real.pi * (N : ℝ) * h :=
+        mul_le_mul_of_nonneg_right hle (le_of_lt hh)
+    _ = Real.pi * ((N : ℝ) * h) := by ring
+
 /-- The approximation is a probability measure supported in `[-π/h, π/h]` (N9). -/
 private lemma bochnerApprox_isProbabilityMeasure_and_support {f : ℝ → ℂ}
     (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
@@ -681,82 +711,19 @@ private lemma bochnerApprox_isProbabilityMeasure_and_support {f : ℝ → ℂ}
     IsProbabilityMeasure (bochnerApprox f h N)
       ∧ ∀ᵐ x ∂(bochnerApprox f h N), |x| ≤ Real.pi / h := by
   have hNeC : ((N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-  have hw : ∀ r ∈ Finset.range (2 * N), 0 ≤ bochnerWeight f h N r := by
-    intro r _
-    have hKre := (bochnerKernel_im_eq_zero_and_re_nonneg hpd h N
-      (bochnerNode h N r)).2
-    simp only [bochnerWeight]
-    exact div_nonneg hKre (by positivity)
-  have hsum1 : ∑ r ∈ Finset.range (2 * N), bochnerWeight f h N r = 1 := by
-    have h0h : (((0 : ℤ)) : ℝ) * h = 0 := by simp
-    have hN80 := charFun_bochnerApprox_lattice hpd h hh N hN 0 (by simp)
-    simp only [bochnerApprox] at hN80
-    rw [h0h] at hN80
-    have h70 := charFun_finsetSum_smul_dirac (Finset.range (2 * N))
-      (bochnerNode h N) (bochnerWeight f h N) hw 0
-    rw [h70] at hN80
-    have hcexp0 : ∀ r ∈ Finset.range (2 * N),
-        cexp (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I) = 1 := by
-      intro r _
-      have harg0 : (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I : ℂ) = 0 := by
-        simp
-      rw [harg0, Complex.exp_zero]
-    have hLHS : (∑ r ∈ Finset.range (2 * N),
-        (((bochnerWeight f h N r : ℝ)) : ℂ)
-          * cexp (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I))
-        = (((∑ r ∈ Finset.range (2 * N), bochnerWeight f h N r : ℝ)) : ℂ) := by
-      rw [show (∑ r ∈ Finset.range (2 * N),
-          (((bochnerWeight f h N r : ℝ)) : ℂ)
-            * cexp (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I))
-          = ∑ r ∈ Finset.range (2 * N),
-            (((bochnerWeight f h N r : ℝ)) : ℂ) from
-        Finset.sum_congr rfl (fun r hr => by rw [hcexp0 r hr, mul_one])]
-      exact (Complex.ofReal_sum _ _).symm
-    have hRHS : (((N : ℂ) - (((|(0 : ℤ)| : ℤ)) : ℂ)) / (N : ℂ))
-        * f 0 = 1 := by
-      rw [f0, mul_one, abs_zero, Int.cast_zero, sub_zero, div_self hNeC]
-    rw [hLHS, hRHS] at hN80
-    have hre := congrArg Complex.re hN80
-    simpa using hre
-  have hmass : (bochnerApprox f h N) Set.univ = 1 := by
-    have h1 : (bochnerApprox f h N) Set.univ
-        = ∑ r ∈ Finset.range (2 * N),
-          ENNReal.ofReal (bochnerWeight f h N r) := by
-      simp only [bochnerApprox, sum_apply,
-        smul_apply]
-      apply Finset.sum_congr rfl
-      intro r _
-      rw [MeasureTheory.Measure.dirac_apply_of_mem (Set.mem_univ _)]
-      rw [smul_eq_mul, mul_one]
-    rw [h1, ← ENNReal.ofReal_sum_of_nonneg hw, hsum1, ENNReal.ofReal_one]
-  refine ⟨isProbabilityMeasure_iff.mpr hmass, ?_⟩
+  -- `charFun` at `0` is the total mass; N8 at `m = 0` evaluates it to `f 0 = 1`.
+  have hchar0 := charFun_bochnerApprox_lattice hpd h hh N hN 0 (by simp)
+  simp only [Int.cast_zero, zero_mul, charFun_zero, abs_zero, sub_zero, div_self hNeC, f0,
+    mul_one] at hchar0
+  have hreal : (bochnerApprox f h N).real Set.univ = 1 := by
+    simpa using congrArg Complex.re hchar0
+  refine ⟨isProbabilityMeasure_iff_real.mpr hreal, ?_⟩
   have hmeas : MeasurableSet {x : ℝ | ¬|x| ≤ Real.pi / h} := by
     rw [show {x : ℝ | ¬|x| ≤ Real.pi / h}
         = (Set.Icc (-(Real.pi / h)) (Real.pi / h))ᶜ from by
       ext x
       simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_Icc, abs_le]]
     exact measurableSet_Icc.compl
-  have hξ : ∀ r ∈ Finset.range (2 * N),
-      |bochnerNode h N r| ≤ Real.pi / h := by
-    intro r hr
-    have hrN : r < 2 * N := Finset.mem_range.mp hr
-    have hNpos : (0 : ℝ) < (N : ℝ) := by
-      exact_mod_cast (by omega : 0 < N)
-    have hNh : (0 : ℝ) < (N : ℝ) * h := mul_pos hNpos hh
-    have hr0 : (0 : ℝ) ≤ (r : ℝ) := Nat.cast_nonneg _
-    have hr2 : (r : ℝ) < 2 * (N : ℝ) := by exact_mod_cast hrN
-    have h1 : |(r : ℝ) - (N : ℝ)| ≤ (N : ℝ) := by
-      rw [abs_le]
-      constructor <;> linarith
-    have hle : Real.pi * |(r : ℝ) - (N : ℝ)| ≤ Real.pi * (N : ℝ) :=
-      mul_le_mul_of_nonneg_left h1 (le_of_lt Real.pi_pos)
-    simp only [bochnerNode]
-    rw [abs_div, abs_mul, abs_of_pos hNh, abs_of_pos Real.pi_pos]
-    rw [div_le_div_iff₀ hNh hh]
-    calc Real.pi * |(r : ℝ) - (N : ℝ)| * h
-        ≤ Real.pi * (N : ℝ) * h :=
-          mul_le_mul_of_nonneg_right hle (le_of_lt hh)
-      _ = Real.pi * ((N : ℝ) * h) := by ring
   rw [ae_iff]
   simp only [bochnerApprox, sum_apply]
   trans ∑ _r ∈ Finset.range (2 * N), (0 : ENNReal)
@@ -765,7 +732,7 @@ private lemma bochnerApprox_isProbabilityMeasure_and_support {f : ℝ → ℂ}
     rw [smul_apply, smul_eq_mul]
     have hmem : bochnerNode h N r ∉ {x : ℝ | ¬|x| ≤ Real.pi / h} := by
       simp only [Set.mem_ofPred_eq]
-      exact not_not_intro (hξ r hr)
+      exact not_not_intro (bochnerNode_abs_le hh hN hr)
     have hdirac : Measure.dirac (bochnerNode h N r)
         {x : ℝ | ¬|x| ≤ Real.pi / h} = 0 := by
       rw [MeasureTheory.Measure.dirac_apply' _ hmeas]
@@ -1020,43 +987,18 @@ private lemma bochnerWeight_sum_eq_one
       S.im = 0 ∧ 0 ≤ S.re)
     (f0 : f 0 = 1) (h : ℝ) (hh : 0 < h) (N : ℕ) (hN : 1 ≤ N) :
     ∑ r ∈ Finset.range (2 * N), bochnerWeight f h N r = 1 := by
-  have hNeC : ((N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-  have hw : ∀ r ∈ Finset.range (2 * N), 0 ≤ bochnerWeight f h N r := by
+  have hprob := (bochnerApprox_isProbabilityMeasure_and_support hpd f0 h hh N hN).1
+  -- The total mass of `∑ r, w_r • δ_{ξ_r}` is `∑ r, w_r`.
+  have hmass : (bochnerApprox f h N) Set.univ
+      = ENNReal.ofReal (∑ r ∈ Finset.range (2 * N), bochnerWeight f h N r) := by
+    rw [ENNReal.ofReal_sum_of_nonneg (fun r _ => bochnerWeight_nonneg hpd h N r)]
+    simp only [bochnerApprox, sum_apply, smul_apply]
+    apply Finset.sum_congr rfl
     intro r _
-    have hKre := (bochnerKernel_im_eq_zero_and_re_nonneg hpd h N
-      (bochnerNode h N r)).2
-    simp only [bochnerWeight]
-    exact div_nonneg hKre (by positivity)
-  have h0h : (((0 : ℤ)) : ℝ) * h = 0 := by simp
-  have hN80 := charFun_bochnerApprox_lattice hpd h hh N hN 0 (by simp)
-  simp only [bochnerApprox] at hN80
-  rw [h0h] at hN80
-  have h70 := charFun_finsetSum_smul_dirac (Finset.range (2 * N))
-    (bochnerNode h N) (bochnerWeight f h N) hw 0
-  rw [h70] at hN80
-  have hcexp0 : ∀ r ∈ Finset.range (2 * N),
-      cexp (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I) = 1 := by
-    intro r _
-    have harg0 : (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I : ℂ) = 0 := by
-      simp
-    rw [harg0, Complex.exp_zero]
-  have hLHS : (∑ r ∈ Finset.range (2 * N),
-      (((bochnerWeight f h N r : ℝ)) : ℂ)
-        * cexp (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I))
-      = (((∑ r ∈ Finset.range (2 * N), bochnerWeight f h N r : ℝ)) : ℂ) := by
-    rw [show (∑ r ∈ Finset.range (2 * N),
-        (((bochnerWeight f h N r : ℝ)) : ℂ)
-          * cexp (↑(0 : ℝ) * ↑(bochnerNode h N r) * Complex.I))
-        = ∑ r ∈ Finset.range (2 * N),
-          (((bochnerWeight f h N r : ℝ)) : ℂ) from
-      Finset.sum_congr rfl (fun r hr => by rw [hcexp0 r hr, mul_one])]
-    exact (Complex.ofReal_sum _ _).symm
-  have hRHS : (((N : ℂ) - (((|(0 : ℤ)| : ℤ)) : ℂ)) / (N : ℂ))
-      * f 0 = 1 := by
-    rw [f0, mul_one, abs_zero, Int.cast_zero, sub_zero, div_self hNeC]
-  rw [hLHS, hRHS] at hN80
-  have hre := congrArg Complex.re hN80
-  simpa using hre
+    rw [MeasureTheory.Measure.dirac_apply_of_mem (Set.mem_univ _)]
+    rw [smul_eq_mul, mul_one]
+  rw [← ENNReal.ofReal_eq_one, ← hmass]
+  exact isProbabilityMeasure_iff.mp hprob
 
 /-- Modulus bound for the first term via the pointwise Fejér estimate. -/
 private lemma bochnerCharFun_sub_bound
@@ -1071,34 +1013,9 @@ private lemma bochnerCharFun_sub_bound
         - charFun (bochnerApprox f h N) ((m : ℝ) * h)‖
       ≤ ε + (∑ r ∈ Finset.range (2 * N),
         bochnerWeight f h N r * (1 - Real.cos (h * bochnerNode h N r))) / ε := by
-  have hw : ∀ r ∈ Finset.range (2 * N), 0 ≤ bochnerWeight f h N r := by
-    intro r _
-    have hKre := (bochnerKernel_im_eq_zero_and_re_nonneg hpd h N
-      (bochnerNode h N r)).2
-    simp only [bochnerWeight]
-    exact div_nonneg hKre (by positivity)
+  have hw : ∀ r ∈ Finset.range (2 * N), 0 ≤ bochnerWeight f h N r :=
+    fun r _ => bochnerWeight_nonneg hpd h N r
   have hsum1 := bochnerWeight_sum_eq_one hpd f0 h hh N hN
-  have hNpos : (0 : ℝ) < (N : ℝ) := by
-    exact_mod_cast (by omega : 0 < N)
-  have hNh : (0 : ℝ) < (N : ℝ) * h := mul_pos hNpos hh
-  have hξ : ∀ r ∈ Finset.range (2 * N),
-      |bochnerNode h N r| ≤ Real.pi / h := by
-    intro r hr
-    have hrN : r < 2 * N := Finset.mem_range.mp hr
-    have hr0 : (0 : ℝ) ≤ (r : ℝ) := Nat.cast_nonneg _
-    have hr2 : (r : ℝ) < 2 * (N : ℝ) := by exact_mod_cast hrN
-    have h1 : |(r : ℝ) - (N : ℝ)| ≤ (N : ℝ) := by
-      rw [abs_le]
-      constructor <;> linarith
-    have hle : Real.pi * |(r : ℝ) - (N : ℝ)| ≤ Real.pi * (N : ℝ) :=
-      mul_le_mul_of_nonneg_left h1 (le_of_lt Real.pi_pos)
-    simp only [bochnerNode]
-    rw [abs_div, abs_mul, abs_of_pos hNh, abs_of_pos Real.pi_pos]
-    rw [div_le_div_iff₀ hNh hh]
-    calc Real.pi * |(r : ℝ) - (N : ℝ)| * h
-        ≤ Real.pi * (N : ℝ) * h :=
-          mul_le_mul_of_nonneg_right hle (le_of_lt hh)
-      _ = Real.pi * ((N : ℝ) * h) := by ring
   have hCt : charFun (bochnerApprox f h N) t
       = ∑ r ∈ Finset.range (2 * N),
         (((bochnerWeight f h N r : ℝ)) : ℂ)
@@ -1118,7 +1035,7 @@ private lemma bochnerCharFun_sub_bound
           - cexp (↑((m : ℝ) * h) * ↑(bochnerNode h N r) * Complex.I)‖
         ≤ ε + (1 - Real.cos (h * bochnerNode h N r)) / ε := by
     intro r hr
-    have hx := hξ r hr
+    have hx := bochnerNode_abs_le hh hN hr
     have hs0 : |t - (m : ℝ) * h| ≤ h / 2 := hs
     have hN10 := norm_exp_sub_one_le_of_abs_le h (t - (m : ℝ) * h)
       (bochnerNode h N r) ε hh hs0 hx hε
@@ -1368,14 +1285,6 @@ private lemma bochnerSeq_charFun_tendsto
     intro n
     have hN := bochnerN_ge_one n
     have hh := bochnerH_pos n
-    have hw : ∀ r ∈ Finset.range (2 * bochnerN n),
-        0 ≤ bochnerWeight f (bochnerH n) (bochnerN n) r := by
-      intro r _
-      have hKre := (bochnerKernel_im_eq_zero_and_re_nonneg hpd
-        (bochnerH n) (bochnerN n) (bochnerNode (bochnerH n)
-          (bochnerN n) r)).2
-      simp only [bochnerWeight]
-      exact div_nonneg hKre (by positivity)
     have hsum1 := bochnerWeight_sum_eq_one hpd f0 (bochnerH n) hh
       (bochnerN n) hN
     have hCh : charFun (bochnerSeq f n) (bochnerH n)
@@ -1387,7 +1296,8 @@ private lemma bochnerSeq_charFun_tendsto
       have hbase := charFun_finsetSum_smul_dirac
         (Finset.range (2 * bochnerN n))
         (bochnerNode (bochnerH n) (bochnerN n))
-        (bochnerWeight f (bochnerH n) (bochnerN n)) hw (bochnerH n)
+        (bochnerWeight f (bochnerH n) (bochnerN n))
+        (fun r _ => bochnerWeight_nonneg hpd (bochnerH n) (bochnerN n) r) (bochnerH n)
       simpa only [bochnerSeq, bochnerApprox] using hbase
     have hRe : (charFun (bochnerSeq f n) (bochnerH n)).re
         = ∑ r ∈ Finset.range (2 * bochnerN n),

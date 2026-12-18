@@ -53,6 +53,10 @@ identity in the square. The bound on `p` absorbs the prime `2`.
 * Saveliy V. Skresanov, *Expanders and growth of normal subsets in finite simple groups of Lie
   type*, Bulletin of the London Mathematical Society 57 (2025), no. 11, 3429–3440, Corollary 3.
 * The group order formula uses `MetaMathlibExt.Dickson.card_projectiveSpecialLinearGroup_fin_two`.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.74 (L. Pyber). UnsolvedMath record
+UM-00701732 (`KOU-20.74`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.GroupTheory.LargeNormalSubsetSquareKourovka20Problem74Wanted

@@ -94,6 +94,7 @@ noncomputable def qp_comapIsoOfRangeEq {V W : Type*} (f : V → U) (g : W → U)
       fun z => by rw [Equiv.apply_ofInjective_symm hg]; rfl
     rw [key a, key b]
 
+omit [DecidableEq U] [DecidableRel K₀.Adj] in
 /-- Graphs induced by two injections with the same range have the same FK partition function. -/
 lemma qp_fkZ_comap_range {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     (f : V → U) (g : W → U) (hf : Function.Injective f) (hg : Function.Injective g)
@@ -184,6 +185,7 @@ noncomputable def qp_comapComapIso {V W X : Type*} (g : W → U) (f : V → W) (
           = g (f z) := fun z => by rw [Equiv.apply_ofInjective_symm hh]; rfl
     rw [key a, key b]
 
+omit [DecidableEq U] [DecidableRel K₀.Adj] in
 /-- An iterated induced graph has the FK partition function of the graph induced by any injection
 with the same range. -/
 lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] [DecidableEq X]
@@ -193,6 +195,7 @@ lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] 
     fkZ ((K₀.comap g).comap f) p q = fkZ (K₀.comap h) p q :=
   fsm_fkZ_iso _ _ (qp_comapComapIso K₀ g f h hgf hh hr) p q
 
+omit [DecidableRel K₀.Adj] in
 /-- The left part of the restriction to `insert τ S`, split by tag `τ`, has the partition function
 of the block of `τ`. -/
 lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
@@ -208,6 +211,7 @@ lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
     · rintro ⟨v, rfl⟩
       exact ⟨⟨⟨v.1, by rw [v.2]; exact Finset.mem_insert_self τ S⟩, v.2⟩, rfl⟩
 
+omit [DecidableRel K₀.Adj] in
 /-- The right part of the restriction to `insert τ S`, split by tag `τ`, has the partition
 function of the restriction to `S`. -/
 lemma qp_right_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
@@ -266,6 +270,7 @@ lemma qp_interface_le_straddle (P : U → Prop) [DecidablePred P] :
   · intro a _ b _ hab
     exact Sym2.map.injective (Equiv.injective _) hab
 
+omit [DecidableEq U] in
 /-- Restricting to `insert τ S` does not increase the number of edges straddling tag `τ`. -/
 lemma qp_restG_straddle_le (τ : T) (S : Finset T) :
     (qp_straddleEdges (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)).card
@@ -447,6 +452,17 @@ lemma shiftMap_mem (d n : ℕ) (i : Fin d) (b : ℤ) (hb : b = 1 ∨ b = -1) (x 
 lemma shiftMap_inj (d n : ℕ) (i : Fin d) (b : ℤ) : Function.Injective (shiftMap d n i b) :=
   fun x y h => (Prod.ext_iff.mp h).1
 
+/-- If the `ℓ¹` distance `∑ k, |x k - y k|` between two sites is `1` and they differ in coordinate
+`i`, then they agree in every coordinate `j ≠ i`. -/
+private lemma coord_eq_of_sum_natAbs_eq_one {d : ℕ} (x y : Site d)
+    (h : ∑ k, (x k - y k).natAbs = 1) {i j : Fin d} (hij : i ≠ j) (hi : x i ≠ y i) :
+    x j = y j := by
+  by_contra hj
+  have hi' : (x i - y i).natAbs ≠ 0 := by omega
+  have hj' : (x j - y j).natAbs ≠ 0 := by omega
+  exact hij ((Finset.sum_le_one_iff (s := Finset.univ) (f := fun k => (x k - y k).natAbs)).mp
+    h.le i j (Finset.mem_univ i) (Finset.mem_univ j) hi' hj').1
+
 /-- The pairs in direction `i` are the forward and the backward shifts. -/
 lemma edgeAxisI_eq (d n : ℕ) (i : Fin d) :
     edgeAxisI d n i = (shiftDom d n i 1).image (shiftMap d n i 1)
@@ -468,18 +484,8 @@ lemma edgeAxisI_eq (d n : ℕ) (i : Fin d) :
         Finset.single_le_sum (f := fun k => (p.1 k - p.2 k).natAbs) (fun _ _ => Nat.zero_le _)
           (Finset.mem_univ i)
       omega
-    have hother : ∀ j ≠ i, p.1 j = p.2 j := by
-      intro j hj; by_contra hc
-      have hjge : 1 ≤ (p.1 j - p.2 j).natAbs := by
-        rcases Nat.eq_zero_or_pos (p.1 j - p.2 j).natAbs with h | h
-        · exact absurd (by omega : p.1 j = p.2 j) hc
-        · omega
-      have : (p.1 i - p.2 i).natAbs + (p.1 j - p.2 j).natAbs ≤ ∑ k, (p.1 k - p.2 k).natAbs := by
-        rw [show (p.1 i - p.2 i).natAbs + (p.1 j - p.2 j).natAbs
-              = ∑ k ∈ ({i, j} : Finset (Fin d)), (p.1 k - p.2 k).natAbs from
-            (Finset.sum_pair (f := fun k => (p.1 k - p.2 k).natAbs) (Ne.symm hj)).symm]
-        exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-      omega
+    have hother : ∀ j ≠ i, p.1 j = p.2 j :=
+      fun j hj => coord_eq_of_sum_natAbs_eq_one p.1 p.2 hadj (Ne.symm hj) hne
     have hp2 : p.2 = Function.update p.1 i (p.1 i + (p.2 i - p.1 i)) := by
       funext j; by_cases hj : j = i
       · subst hj; simp only [Function.update_self]; ring
@@ -551,20 +557,7 @@ lemma edgeAxis_disjoint (d n : ℕ) (i j : Fin d) (hij : i ≠ j) :
   rw [edgeAxisI, Finset.mem_filter] at hpi hpj
   have hadj := (boxSV_mem_edgeF.mp hpi.1).2.2
   rw [hypercubicLattice_adj] at hadj
-  have hi : 1 ≤ (p.1 i - p.2 i).natAbs := by
-    rcases Nat.eq_zero_or_pos (p.1 i - p.2 i).natAbs with h | h
-    · exact absurd (by omega : p.1 i = p.2 i) hpi.2
-    · omega
-  have hj : 1 ≤ (p.1 j - p.2 j).natAbs := by
-    rcases Nat.eq_zero_or_pos (p.1 j - p.2 j).natAbs with h | h
-    · exact absurd (by omega : p.1 j = p.2 j) hpj.2
-    · omega
-  have hsum : (p.1 i - p.2 i).natAbs + (p.1 j - p.2 j).natAbs ≤ ∑ k, (p.1 k - p.2 k).natAbs := by
-    rw [show (p.1 i - p.2 i).natAbs + (p.1 j - p.2 j).natAbs
-          = ∑ k ∈ ({i, j} : Finset (Fin d)), (p.1 k - p.2 k).natAbs from
-        (Finset.sum_pair (f := fun k => (p.1 k - p.2 k).natAbs) hij).symm]
-    exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-  omega
+  exact hpj.2 (coord_eq_of_sum_natAbs_eq_one p.1 p.2 hadj hij hpi.2)
 
 /-- The box `Λ_n` has `d · 2 · 2n (2n + 1)^{d-1}` ordered nearest-neighbor pairs. -/
 lemma edgeCard_eq (d n : ℕ) (hd : 1 ≤ d) :
@@ -802,21 +795,9 @@ lemma qp_straddle_endpoint_in_J (d K : ℕ) (s : Fin d → Bool) (x y : boxVerts
   rw [boxGraph, comap_adj, hypercubicLattice_adj] at hadj
   obtain ⟨i, hi⟩ : ∃ i, ((x : Site d) i - (y : Site d) i).natAbs ≠ 0 := by
     by_contra hc; push Not at hc; simp only [hc] at hadj; simp at hadj
-  have hother : ∀ j ≠ i, (x : Site d) j = (y : Site d) j := by
-    intro j hj; by_contra hc
-    have : ((x : Site d) i - (y : Site d) i).natAbs + ((x : Site d) j - (y : Site d) j).natAbs
-        ≤ ∑ k, ((x : Site d) k - (y : Site d) k).natAbs := by
-      rw [show ((x : Site d) i - (y : Site d) i).natAbs + ((x : Site d) j - (y : Site d) j).natAbs
-            = ∑ k ∈ ({i, j} : Finset (Fin d)), ((x : Site d) k - (y : Site d) k).natAbs from
-          (Finset.sum_pair (f := fun k => ((x : Site d) k - (y : Site d) k).natAbs)
-            (Ne.symm hj)).symm]
-      exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-    have hjne : 1 ≤ ((x : Site d) j - (y : Site d) j).natAbs := by
-      rcases Nat.eq_zero_or_pos ((x : Site d) j - (y : Site d) j).natAbs with h | h
-      · exact absurd (by omega : (x : Site d) j = (y : Site d) j) hc
-      · omega
-    have hine : 1 ≤ ((x : Site d) i - (y : Site d) i).natAbs := Nat.one_le_iff_ne_zero.mpr hi
-    omega
+  have hother : ∀ j ≠ i, (x : Site d) j = (y : Site d) j :=
+    fun j hj => EdgeCount.coord_eq_of_sum_natAbs_eq_one x y hadj (Ne.symm hj)
+      (fun h => hi (by simp [h]))
   have hsigns :
       (fun i => decide (0 < (x : Site d) i)) = (fun i => decide (0 < (y : Site d) i)) := by
     funext j; by_cases hj : j = i
@@ -881,20 +862,21 @@ lemma qp_straddle_subset_all (d K : ℕ) (τ : Option (Fin d → Bool)) :
         rw [SimpleGraph.mem_incidenceFinset]
         exact ⟨by rw [mem_edgeSet]; exact hedge, Sym2.mem_mk_left _ _⟩
 
+/-- At most `2d |J|` edges of `Λ_{2K+1}` are incident to the hyperplane set `J`. -/
+private lemma qp_incidence_Jset_card_le (d K : ℕ) :
+    ((qp_Jset d K).biUnion (fun v => (boxGraph d (2 * K + 1)).incidenceFinset v)).card
+      ≤ 2 * d * (qp_Jset d K).card := by
+  have h := Finset.card_biUnion_le_card_mul (qp_Jset d K)
+    (fun v => (boxGraph d (2 * K + 1)).incidenceFinset v) (2 * d) (fun v _ => by
+      rw [SimpleGraph.card_incidenceFinset_eq_degree]
+      exact qp_boxGraph_degree_le _ _ v)
+  rwa [Nat.mul_comm (qp_Jset d K).card (2 * d)] at h
+
 /-- At most `2d |J|` edges straddle a tag. -/
 lemma qp_straddle_card_le_all (d K : ℕ) (τ : Option (Fin d → Bool)) :
     (qp_straddleEdges (boxGraph d (2 * K + 1)) (fun x => qp_boxTag d K x = τ)).card
-      ≤ 2 * d * (qp_Jset d K).card := by
-  calc (qp_straddleEdges (boxGraph d (2 * K + 1)) (fun x => qp_boxTag d K x = τ)).card
-      ≤ ((qp_Jset d K).biUnion (fun v => (boxGraph d (2 * K + 1)).incidenceFinset v)).card :=
-        Finset.card_le_card (qp_straddle_subset_all d K τ)
-    _ ≤ ∑ v ∈ qp_Jset d K, ((boxGraph d (2 * K + 1)).incidenceFinset v).card :=
-        Finset.card_biUnion_le
-    _ = ∑ v ∈ qp_Jset d K, (boxGraph d (2 * K + 1)).degree v :=
-        Finset.sum_congr rfl (fun v _ => SimpleGraph.card_incidenceFinset_eq_degree _ v)
-    _ ≤ ∑ _v ∈ qp_Jset d K, 2 * d := Finset.sum_le_sum (fun v _ => qp_boxGraph_degree_le _ _ v)
-    _ = (qp_Jset d K).card * (2 * d) := by rw [Finset.sum_const, smul_eq_mul]
-    _ = 2 * d * (qp_Jset d K).card := by ring
+      ≤ 2 * d * (qp_Jset d K).card :=
+  (Finset.card_le_card (qp_straddle_subset_all d K τ)).trans (qp_incidence_Jset_card_le d K)
 
 /-- The hyperplane block has at most `2d |J|` edges. -/
 lemma qp_blkNone_edge_le (d K : ℕ) :
@@ -922,13 +904,7 @@ lemma qp_blkNone_edge_le (d K : ℕ) :
             simp only [Sym2.map_mk]
             exact ⟨by rw [mem_edgeSet]; exact he, Sym2.mem_mk_left _ _⟩
         · intro a _ b _ hab; exact Sym2.map.injective Subtype.val_injective hab
-    _ ≤ ∑ v ∈ qp_Jset d K, ((boxGraph d (2 * K + 1)).incidenceFinset v).card :=
-        Finset.card_biUnion_le
-    _ = ∑ v ∈ qp_Jset d K, (boxGraph d (2 * K + 1)).degree v :=
-        Finset.sum_congr rfl (fun v _ => SimpleGraph.card_incidenceFinset_eq_degree _ v)
-    _ ≤ ∑ _v ∈ qp_Jset d K, 2 * d := Finset.sum_le_sum (fun v _ => qp_boxGraph_degree_le _ _ v)
-    _ = (qp_Jset d K).card * (2 * d) := by rw [Finset.sum_const, smul_eq_mul]
-    _ = 2 * d * (qp_Jset d K).card := by ring
+    _ ≤ 2 * d * (qp_Jset d K).card := qp_incidence_Jset_card_le d K
 
 /-!
 ### D.4. The doubling inequality
@@ -1142,9 +1118,22 @@ lemma qp_summable_ratio (d : ℕ) (hd : 1 ≤ d) (I : ℕ → ℝ)
         apply mul_le_mul_of_nonneg_left _ hCtot0
         rw [inv_le_inv₀ hKj1pos h2jpos]; exact hKge
 
-/-- The additive doubling bound for `u = -log Z` of the free `q = 2` FK model along the doubling
-boxes `K_j = 2^{j+1} - 1`, in every dimension `d ≥ 1`. -/
-lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_AdditiveDoublingBound d t := by
+/-- **The additive doubling bound from box doubling.** Let `d ≥ 1` and let `u : ℕ → ℝ` satisfy
+the box doubling inequality `u (2K + 1) ≤ 2^d u K + I_K · (-log (1 - p))` of
+`qp_box_neglog_doubling` for every `K`, where `p = fsc_logistic t` and
+`I_K = (2^d + 2) · 2d |J_K|`. Then `u` satisfies the additive doubling bound along the doubling
+boxes `K_j = 2^{j+1} - 1`: the conclusion of `agl_AdditiveDoublingBound` with `u` in place of
+`-log Z`. -/
+lemma qp_additiveDoublingBound_of_box_doubling (d : ℕ) (hd : 1 ≤ d) (t : ℝ) (u : ℕ → ℝ)
+    (hu : ∀ K, u (2 * K + 1) ≤ (2 : ℝ) ^ d * u K
+      + ((2 * d * (qp_Jset d K).card + (2 ^ d + 1) * (2 * d * (qp_Jset d K).card) : ℕ) : ℝ)
+          * (-Real.log (1 - fsc_logistic t))) :
+    ∃ (I : ℕ → ℝ),
+      (∀ j, 0 ≤ I j)
+      ∧ Summable (fun j => I j / agl_E d (agl_K (j + 1)))
+      ∧ (∀ j, u (agl_K (j + 1))
+          ≤ (2 : ℝ) ^ d * u (agl_K j) + I j * (-Real.log (1 - fsc_logistic t)))
+      ∧ (∀ j, |(2 : ℝ) ^ d * agl_E d (agl_K j) - agl_E d (agl_K (j + 1))| ≤ I j) := by
   set c := -Real.log (1 - fsc_logistic t) with hc
   have hp0 : (0 : ℝ) < fsc_logistic t := fsc_logistic_pos t
   have hp1 : fsc_logistic t < 1 := fsc_logistic_lt_one t
@@ -1191,14 +1180,13 @@ lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_Additive
       rw [agl_E, agl_E]; linarith [h]
     rw [hI]; linarith [hNb, hGb]
   · intro j
-    have hdbl := qp_box_neglog_doubling d (agl_K j) t
-    rw [show agl_ambientNegLogZ d t (agl_K (j + 1)) = agl_ambientNegLogZ d t (2 * agl_K j + 1) from
-      by rw [agl_K_succ]]
+    have hdbl := hu (agl_K j)
+    rw [show u (agl_K (j + 1)) = u (2 * agl_K j + 1) from by rw [agl_K_succ]]
     have hge : N j * c ≤ I j * c := by
       rw [hI]; apply mul_le_mul_of_nonneg_right _ hc0; linarith [hGnn j]
-    calc agl_ambientNegLogZ d t (2 * agl_K j + 1)
-        ≤ (2 : ℝ) ^ d * agl_ambientNegLogZ d t (agl_K j) + N j * c := hdbl
-      _ ≤ (2 : ℝ) ^ d * agl_ambientNegLogZ d t (agl_K j) + I j * c := by linarith
+    calc u (2 * agl_K j + 1)
+        ≤ (2 : ℝ) ^ d * u (agl_K j) + N j * c := hdbl
+      _ ≤ (2 : ℝ) ^ d * u (agl_K j) + I j * c := by linarith
   · intro j
     have hGval : G j = agl_E d (agl_K (j + 1)) - (2 : ℝ) ^ d * agl_E d (agl_K j) := rfl
     rw [abs_of_nonpos (by have := hGnn j; rw [hGval] at this; linarith)]
@@ -1206,6 +1194,12 @@ lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_Additive
     have hGeq : -((2 : ℝ) ^ d * agl_E d (agl_K j) - agl_E d (agl_K (j + 1))) = G j := by
       rw [hGval]; ring
     rw [hGeq]; linarith
+
+/-- The additive doubling bound for `u = -log Z` of the free `q = 2` FK model along the doubling
+boxes `K_j = 2^{j+1} - 1`, in every dimension `d ≥ 1`. -/
+lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_AdditiveDoublingBound d t :=
+  qp_additiveDoublingBound_of_box_doubling d hd t (agl_ambientNegLogZ d t) fun K =>
+    qp_box_neglog_doubling d K t
 
 /-- The box Fekete data for the free `q = 2` FK model from a uniform bound on `u / |E|` along
 doubling boxes and an oscillation bound between general and doubling boxes. -/

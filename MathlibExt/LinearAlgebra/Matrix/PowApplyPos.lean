@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Logic.Relation
 
@@ -26,6 +27,10 @@ from `i` along positive entries of `M`: there are indices `i = k₀, k₁, …, 
 
 Mathlib's `Matrix.pow_apply_pos_iff_nonempty_path` states the corresponding fact for each fixed
 `n`, with the paths of length `n` in the quiver `Matrix.toQuiver M`.
+
+Public helper: `Matrix.exists_pos_entry_compl_of_forall_exists_pow_pos`, which says that if every
+`(i, j)` entry is positive in some power, then every set of indices other than `∅` and the whole
+index type has a positive entry from one of its indices to an index outside it.
 -/
 
 @[expose] public section
@@ -76,5 +81,26 @@ theorem exists_pow_apply_pos_iff_reflTransGen {M : Matrix ι ι R} (hM : ∀ i j
       rw [pow_succ, Matrix.mul_apply]
       exact (mul_pos hn hbc).trans_le (Finset.single_le_sum (f := fun k => (M ^ n) i k * M k c)
         (fun k _ => mul_nonneg (pow_apply_nonneg hM n i k) (hM k c)) (Finset.mem_univ b))
+
+-- If every entry of a nonnegative matrix is positive in some power, every nonempty set of indices
+-- other than the whole index type has a positive entry from one of its indices to an index
+-- outside it. The proof follows a chain of positive entries from
+-- `exists_pow_apply_pos_iff_reflTransGen`.
+theorem exists_pos_entry_compl_of_forall_exists_pow_pos {M : Matrix ι ι R}
+    (hM : ∀ i j, 0 ≤ M i j) (hirr : ∀ i j, ∃ n, 0 < (M ^ n) i j) {S : Finset ι}
+    (hS : S.Nonempty) (hSU : S ≠ Finset.univ) : ∃ i ∈ S, ∃ j ∉ S, 0 < M i j := by
+  obtain ⟨i, hi⟩ := hS
+  obtain ⟨j, hj⟩ : ∃ j, j ∉ S := by
+    by_contra! h
+    exact hSU (Finset.eq_univ_of_forall h)
+  have hpath := (exists_pow_apply_pos_iff_reflTransGen hM i j).mp (hirr i j)
+  revert hj
+  induction hpath with
+  | refl => exact fun hj => absurd hi hj
+  | @tail b c _ hbc ih =>
+    intro hc
+    by_cases hb : b ∈ S
+    · exact ⟨b, hb, c, hc, hbc⟩
+    · exact ih hb
 
 end Matrix

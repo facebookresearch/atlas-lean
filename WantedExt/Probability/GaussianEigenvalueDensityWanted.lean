@@ -9,8 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Probability.WignerMatrixMomentsWanted
-public import WantedExt.Probability.BenArousGuionnetWanted
+public import MathlibExt.Probability.WignerMatrixReal
+public import Mathlib.Probability.Independence.Basic
+public import MathlibExt.Probability.GaussianBetaEnsemble
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic

@@ -261,6 +261,21 @@ private lemma sz_stuffle (u v : List ℕ)
     (degree u) (head u hu) (degree v) (head v hv)
   simpa [value_szData, shuffle_szData, List.map_map, Function.comp_def] using h
 
+/-- **Stuffle product formula for Schlesinger–Zudilin qMZVs.** Write $\zeta_q^{SZ}$ for the
+Schlesinger–Zudilin qMZV. Let $v$ and $w$ be finite lists of natural numbers that are
+SZ-admissible, that is, each is empty or has first entry at least $1$. Then
+$$\zeta_q^{SZ}(v)\,\zeta_q^{SZ}(w) = \sum_{u} \zeta_q^{SZ}(u),$$
+where $u$ runs, counted with multiplicity, over the terms of the stuffle product $v \ast w$: the
+quasi-shuffle product of $v$ and $w$ as words in the alphabet $\mathbb{N}$ with the product of
+letters $a \diamond b = a + b$.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
+Article A6, Theorem 2 (`integers-2024-A6-thm-2`). -/
+public theorem szQMZV_mul_eq_sum_stuffle (v w : List ℕ)
+    (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) (hw : ∀ k₁ ∈ w.head?, 1 ≤ k₁) :
+    szQMZV v * szQMZV w = ((quasiShuffle (fun a b => [a + b]) v w).map szQMZV).sum :=
+  sz_stuffle v w hv hw
+
 private lemma index_blocks (u : List ℕ) :
     ∃ n kd, u = List.replicate n 0 ++ szBlockIndex kd ∧
       ∀ p ∈ kd, 1 ≤ p.1 ∧ 1 ≤ p.2 := by

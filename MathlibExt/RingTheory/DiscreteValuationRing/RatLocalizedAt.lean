@@ -85,12 +85,7 @@ public theorem algebraMap_rat_range_eq_ratLocalizedAt_of_irreducible
     map_natCast (algebraMap R ℚ) n
   have unit_of_coprime : ∀ n : ℕ, n.Coprime p → IsUnit (n : R) := by
     intro n hcop
-    have h1 : IsCoprime (n : ℤ) (p : ℤ) :=
-      Int.isCoprime_iff_gcd_eq_one.mpr (by exact_mod_cast hcop)
-    obtain ⟨u, v, huv⟩ := h1
-    have hR : (u : R) * (n : R) + (v : R) * (p : R) = 1 := by
-      have h := congrArg (fun z : ℤ => (z : R)) huv
-      push_cast at h; exact_mod_cast h
+    obtain ⟨u, v, hR⟩ := Nat.Coprime.cast (R := R) hcop
     rcases IsLocalRing.isUnit_or_isUnit_of_add_one hR with h | h
     · exact isUnit_of_mul_isUnit_right h
     · exact absurd (isUnit_of_mul_isUnit_right h) hp_not_unit
@@ -108,12 +103,8 @@ public theorem algebraMap_rat_range_eq_ratLocalizedAt_of_irreducible
       apply hinj
       rw [map_mul, hnatR, hintR, ← hq_def]
       exact den_mul q
-    have hcop : IsCoprime (q.num : ℤ) (q.den : ℤ) :=
-      Int.isCoprime_iff_gcd_eq_one.mpr (by exact_mod_cast q.reduced)
-    obtain ⟨x, y, hxy⟩ := hcop
-    have hxyR : (x : R) * (q.num : R) + (y : R) * (q.den : R) = 1 := by
-      have h := congrArg (fun z : ℤ => (z : R)) hxy
-      push_cast at h; exact_mod_cast h
+    obtain ⟨x, y, hxyR⟩ := (Rat.isCoprime_num_den q).intCast (R := R)
+    rw [Int.cast_natCast] at hxyR
     have hone : (q.den : R) * ((x : R) * r + (y : R)) = 1 := by
       rw [mul_add, ← mul_assoc, mul_comm (q.den : R) (x : R), mul_assoc, hbr]
       linear_combination hxyR

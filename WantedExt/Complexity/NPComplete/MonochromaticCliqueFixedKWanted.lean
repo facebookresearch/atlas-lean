@@ -26,9 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MonochromaticTriangleWanted
+public import CSLibExt.Complexity.NPComplete.MonochromaticCliqueFixedKDefs
 
 @[expose] public section
 
@@ -66,20 +64,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The edges split into two parts neither of which contains `K_k`: a subgraph `G₁ ≤ G` such that
-neither `G₁` nor its complement `G \ G₁` in `G` contains a `k`-clique. -/
-def MonochromaticCliqueFeasible (k : ℕ) (i : MonochromaticTriangleInstance) : Prop :=
-  ∃ G₁ : SimpleGraph (Fin i.1), G₁ ≤ Graph i ∧ G₁.CliqueFree k ∧ (Graph i \ G₁).CliqueFree k
-
-open Classical in
-/-- MONOCHROMATIC K_k, for the fixed `k`, as a decision problem over bitstrings. -/
-noncomputable def monochromaticCliqueFixedKDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MonochromaticTriangleInstance) x with
-  | some i => decide (MonochromaticTriangle.WellFormed i ∧ MonochromaticCliqueFeasible k i)
-  | none => false
 
 /-- **MONOCHROMATIC K_k belongs to NP for every fixed `k ≥ 4`.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

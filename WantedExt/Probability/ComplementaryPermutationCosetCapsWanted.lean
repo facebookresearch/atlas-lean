@@ -10,9 +10,9 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `lean/OAI/RepresentationTheory/PartialPermutation/Model.lean`, lines 9–108, and the same
-definitions and statement in `lean/ComparatorChallenges/PartialPermutation.lean`, lines 9–108
+definitions and statement in `lean/ComparatorChallenges/PartialPermutation.lean`, lines 9–111
 (`openai/math` at `fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb`).
-The source files and the repository's license file name no copyright holder.
+The repository's license names no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI (project attribution in `lean/formalization.yaml`).
 Adapted portions: `blockSubgroup` and `IrreducibleIndex`, kept under those names (the index

@@ -44,6 +44,11 @@ abelian of order `pᵢ²` and `φᵢ` a regular automorphism of `Rᵢ` of order 
 generators give a complement of order `9`, so the group has order `4·25·121·289·9`.
 The archive also states that every cyclic subgroup of order `2·5·11·17` meets each of its
 conjugates nontrivially.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.73 (J. G.
+Thompson). UnsolvedMath record UM-00700521 (`KOU-8.73`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section

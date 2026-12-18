@@ -67,6 +67,10 @@ structure BoundedAlternation (L : Language.{u, v}) (k : ℕ) where
   /-- The matrix, a formula in `x` and the `2 * k` prefix variables. -/
   matrix : L.BoundedFormula (Fin 1) (2 * k)
 
+theorem prefixFrom_le (n r : ℕ) : n + 2 * (r + 1) ≤ n + 2 + 2 * r :=
+  Nat.le_of_eq ((congrArg (n + ·) ((Nat.mul_succ 2 r).trans (Nat.add_comm _ _))).trans
+    (Nat.add_assoc n 2 (2 * r)).symm)
+
 /-- The prefix `∃ yᵢ ≤ tᵢ ∀ xᵢ ≤ sᵢ ⋯` of `r` rounds starting at depth `n`, applied to `θ`:
 `∃ y ≤ t, ψ` is `∃ y, (y ≤ t ∧ ψ)` and `∀ x ≤ s, ψ` is `∀ x, (x ≤ s → ψ)`. -/
 def prefixFrom (le : L.Formula (Fin 2)) (bound : (n : ℕ) → L.Term (Fin 1 ⊕ Fin n)) :
@@ -77,7 +81,7 @@ def prefixFrom (le : L.Formula (Fin 2)) (bound : (n : ℕ) → L.Term (Fin 1 ⊕
           ((bound n).relabel (Sum.map id Fin.castSucc)) ⊓
         ∀' (leAt le (Term.var (Sum.inr (Fin.last (n + 1))))
               ((bound (n + 1)).relabel (Sum.map id Fin.castSucc)) ⟹
-            prefixFrom le bound r (n + 2) (θ.castLE (by omega))))
+            prefixFrom le bound r (n + 2) (θ.castLE (prefixFrom_le n r))))
 
 /-- The formula
 `φ(x) = ∃ y₁ ≤ t₁(x) ∀ x₁ ≤ s₁(x, y₁) ⋯ ∃ yₖ ≤ tₖ ∀ xₖ ≤ sₖ ϕ(x, x⃗, y⃗)`: an alternating prefix
@@ -86,7 +90,7 @@ bounded formula in the sense of bounded arithmetic when `le` is the order and `�
 quantifier-free, as the game-theoretic witnessing theorem requires. -/
 def BoundedAlternation.toFormula {k : ℕ} (le : L.Formula (Fin 2))
     (φ : BoundedAlternation L k) : L.Formula (Fin 1) :=
-  prefixFrom le φ.bound k 0 (φ.matrix.castLE (by omega))
+  prefixFrom le φ.bound k 0 (φ.matrix.castLE (Nat.le_of_eq (Nat.zero_add (2 * k)).symm))
 
 /-- The sentence `∀ x, φ(x)`. -/
 def BoundedAlternation.toSentence {k : ℕ} (le : L.Formula (Fin 2))
@@ -125,14 +129,13 @@ move `j < i`, index `2 * j` holds the truthifier's element, the value of its ter
 and the earlier history (or `n₀` when `j ≥ τ.length`), and index `2 * j + 1` holds `answer j`;
 so when `i > τ.length` the later pairs are `(n₀, answer j)`, not played moves. Entries with index
 `≥ 2 * i` are `n₀`. -/
-def historyUpTo (n₀ : M) (answer : ℕ → M) : ℕ → ℕ → M
-  | 0 => fun _ ↦ n₀
-  | i + 1 =>
-    let h := historyUpTo n₀ answer i
-    let m : M := if hi : i < τ.length then
-        (τ.move ⟨i, hi⟩).realize (Sum.elim (fun _ ↦ n₀) fun j : Fin _ ↦ h j)
-      else n₀
-    Function.update (Function.update h (2 * i) m) (2 * i + 1) (answer i)
+def historyUpTo (n₀ : M) (answer : ℕ → M) (i : ℕ) : ℕ → M :=
+  Nat.rec (motive := fun _ => ℕ → M) (fun _ ↦ n₀)
+    (fun i h =>
+      let m : M := if hi : i < τ.length then
+          (τ.move ⟨i, hi⟩).realize (Sum.elim (fun _ ↦ n₀) fun j : Fin _ ↦ h j)
+        else n₀
+      Function.update (Function.update h (2 * i) m) (2 * i + 1) (answer i)) i
 
 /-- The history of the whole play of `τ` against the answers `answer`: for each move
 `i < τ.length`, index `2 * i` holds the value of the truthifier's term at `x = n₀` and the
@@ -144,24 +147,27 @@ def history (n₀ : M) (answer : ℕ → M) : ℕ → M :=
 /-- The depth of node `j` in the game tree: `0` at the root `0` and at every index
 `j > τ.length`, which is not a node, and otherwise one more than the depth of the node that the
 move creating `j` extends. -/
-def depth : ℕ → ℕ
-  | 0 => 0
-  | j + 1 => if hj : j < τ.length then depth (τ.parent ⟨j, hj⟩) + 1 else 0
-decreasing_by exact (τ.parent ⟨j, hj⟩).isLt
+def depth (j : ℕ) : ℕ :=
+  if h0 : j = 0 then 0
+  else if hj : j - 1 < τ.length then depth (τ.parent ⟨j - 1, hj⟩) + 1 else 0
+decreasing_by
+  exact Nat.lt_of_lt_of_le (τ.parent ⟨j - 1, hj⟩).isLt
+    (Nat.le_of_eq (Nat.sub_add_cancel (Nat.pos_of_ne_zero h0)))
 
 /-- The transcript of node `j` for the history `h`: entries `2 * e` and `2 * e + 1` are the
 elements of the `e`-th edge on the path from the root, for `e < depth j`. Entries past the path,
 and every entry for the root and for an index `j > τ.length`, which is not a node, are `n₀`. -/
-def path (n₀ : M) (h : ℕ → M) : ℕ → ℕ → M
-  | 0 => fun _ ↦ n₀
-  | j + 1 =>
-    if hj : j < τ.length then
+def path (n₀ : M) (h : ℕ → M) (j : ℕ) : ℕ → M :=
+  if h0 : j = 0 then fun _ ↦ n₀
+  else if hj : j - 1 < τ.length then
       Function.update
-        (Function.update (path n₀ h (τ.parent ⟨j, hj⟩)) (2 * τ.depth (τ.parent ⟨j, hj⟩))
-          (h (2 * j)))
-        (2 * τ.depth (τ.parent ⟨j, hj⟩) + 1) (h (2 * j + 1))
+        (Function.update (path n₀ h (τ.parent ⟨j - 1, hj⟩))
+          (2 * τ.depth (τ.parent ⟨j - 1, hj⟩)) (h (2 * (j - 1))))
+        (2 * τ.depth (τ.parent ⟨j - 1, hj⟩) + 1) (h (2 * (j - 1) + 1))
     else fun _ ↦ n₀
-decreasing_by exact (τ.parent ⟨j, hj⟩).isLt
+decreasing_by
+  exact Nat.lt_of_lt_of_le (τ.parent ⟨j - 1, hj⟩).isLt
+    (Nat.le_of_eq (Nat.sub_add_cancel (Nat.pos_of_ne_zero h0)))
 
 /-- The truthifier's element at move `i` respects its bound `t` at the extended node. -/
 def TruthifierValid {k : ℕ} (le : L.Formula (Fin 2)) (φ : BoundedAlternation L k) (n₀ : M)

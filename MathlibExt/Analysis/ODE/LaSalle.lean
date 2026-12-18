@@ -204,6 +204,16 @@ theorem dist_shift_le (hf : LipschitzOnWith L f K)
     (fun u hu => hφK _ (by linarith [hu.1])) le_rfl (t + s) ⟨by linarith, le_rfl⟩
   simpa using key
 
+/-- Let `γ` and `φ` be forward solutions of `x' = f x` that stay in `K`, where `f` is
+`L`-Lipschitz on `K`, and let `t, s ≥ 0`. If `dist (γ t) (φ 0) < δ / exp (L s)`, then
+`dist (γ (t + s)) (φ s) < δ`. -/
+private theorem dist_shift_lt (hf : LipschitzOnWith L f K)
+    (hγ : IsIntegralCurveOn γ (fun _ => f) (Ici 0)) (hγK : ∀ t, 0 ≤ t → γ t ∈ K)
+    (hφ : IsIntegralCurveOn φ (fun _ => f) (Ici 0)) (hφK : ∀ t, 0 ≤ t → φ t ∈ K)
+    {t s δ : ℝ} (ht : 0 ≤ t) (hs : 0 ≤ s) (h : dist (γ t) (φ 0) < δ / Real.exp (L * s)) :
+    dist (γ (t + s)) (φ s) < δ :=
+  (dist_shift_le hf hγ hγK hφ hφK ht hs).trans_lt ((lt_div_iff₀ (Real.exp_pos _)).1 h)
+
 /-- **The ω-limit set is forward invariant.** Let `γ` be a forward solution of `x' = f x` that
 stays in `K`, with `f` Lipschitz on `K`. If `y` is a cluster point of `γ t` as `t → ∞`, then
 every forward solution `φ` from `y` that stays in `K` consists of cluster points of `γ`. -/
@@ -215,18 +225,11 @@ theorem mapClusterPt_of_mapClusterPt (hf : LipschitzOnWith L f K)
   rw [mapClusterPt_iff_frequently]
   intro n hn
   obtain ⟨ε, hε, hεn⟩ := Metric.mem_nhds_iff.1 hn
-  have hexp : 0 < Real.exp (L * s) := Real.exp_pos _
   have hfr := (mapClusterPt_iff_frequently.1 hy _
-    (ball_mem_nhds y (div_pos hε hexp))).and_eventually (eventually_ge_atTop 0)
+    (ball_mem_nhds y (div_pos hε (Real.exp_pos (L * s))))).and_eventually (eventually_ge_atTop 0)
   refine (tendsto_atTop_add_const_right atTop s tendsto_id).frequently (hfr.mono ?_)
   rintro t ⟨hty, ht⟩
-  apply hεn
-  rw [mem_ball]
-  calc dist (γ (id t + s)) (φ s) ≤ dist (γ t) (φ 0) * Real.exp (L * s) :=
-        dist_shift_le hf hγ hγK hφ hφK ht hs
-    _ < ε / Real.exp (L * s) * Real.exp (L * s) := by
-        rw [hφ0]; exact mul_lt_mul_of_pos_right (mem_ball.1 hty) hexp
-    _ = ε := div_mul_cancel₀ _ hexp.ne'
+  exact hεn (mem_ball.2 (dist_shift_lt hf hγ hγK hφ hφK ht hs (by rwa [hφ0])))
 
 /-- **Backward step in the ω-limit set.** Let `K` be compact, `f` Lipschitz on `K`, and `γ` a
 forward solution of `x' = f x` that stays in `K`. For every cluster point `y` of `γ t` as
@@ -249,21 +252,16 @@ theorem exists_mapClusterPt_forall_eq (hK : IsCompact K) (hf : LipschitzOnWith L
     (hge.mono fun t ht => hγK (t - s) ht).frequently
   refine ⟨z, MapClusterPt.of_comp (u := γ) hshift hz, fun φ hφ hφ0 hφK => ?_⟩
   refine eq_of_forall_dist_le fun ε hε => ?_
-  have hexp : 0 < Real.exp (L * s) := Real.exp_pos _
-  have hfr := (mapClusterPt_iff_frequently.1 hz _ (ball_mem_nhds z (div_pos (half_pos hε) hexp))
-    ).and_eventually (hge.and (hγy.eventually (ball_mem_nhds y (half_pos hε))))
+  have hfr := (mapClusterPt_iff_frequently.1 hz _
+    (ball_mem_nhds z (div_pos (half_pos hε) (Real.exp_pos (L * s))))).and_eventually
+      (hge.and (hγy.eventually (ball_mem_nhds y (half_pos hε))))
   obtain ⟨t, htz, hts, hty⟩ := hfr.exists
-  have hd : dist (γ t) (φ s) ≤ dist (γ (t - s)) (φ 0) * Real.exp (L * s) := by
-    have := dist_shift_le hf hγ hγK hφ hφK hts hs
+  have hd : dist (γ t) (φ s) < ε / 2 := by
+    have := dist_shift_lt hf hγ hγK hφ hφK hts hs (by rwa [hφ0])
     rwa [sub_add_cancel] at this
-  have hd' : dist (γ (t - s)) (φ 0) * Real.exp (L * s) < ε / 2 := by
-    rw [hφ0]
-    calc dist (γ (t - s)) z * Real.exp (L * s) < ε / 2 / Real.exp (L * s) * Real.exp (L * s) :=
-          mul_lt_mul_of_pos_right (mem_ball.1 htz) hexp
-      _ = ε / 2 := div_mul_cancel₀ _ hexp.ne'
   calc dist (φ s) y ≤ dist (φ s) (γ t) + dist (γ t) y := dist_triangle _ _ _
     _ ≤ ε / 2 + ε / 2 := by
-        rw [dist_comm]; exact add_le_add (hd.trans hd'.le) (mem_ball.1 hty).le
+        rw [dist_comm]; exact add_le_add hd.le (mem_ball.1 hty).le
     _ = ε := add_halves ε
 
 /-- **The ω-limit set is invariant** (two-sided). Let `K` be compact and forward invariant for

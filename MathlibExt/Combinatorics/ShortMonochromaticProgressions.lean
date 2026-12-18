@@ -284,16 +284,18 @@ private def stride (T d : ℕ) := if 8 * width (2 * T) ≤ d then 1 else 8 * wid
 private lemma width_mono : Monotone width :=
   fun _ _ h ↦ Nat.pow_le_pow_right (by decide) (Nat.sqrt_le_sqrt h)
 
+/-- If `2 * T < (k + 1) * (k + 1)`, then `stride T d ≤ 8 * 2 ^ k`. -/
+private lemma stride_le_pow {T d k : ℕ} (h : 2 * T < (k + 1) * (k + 1)) :
+    stride T d ≤ 8 * 2 ^ k := by
+  have hw : width (2 * T) ≤ 2 ^ k :=
+    Nat.pow_le_pow_right (by decide) (Nat.le_of_lt_succ (Nat.sqrt_lt.mpr h))
+  have := Nat.two_pow_pos k
+  unfold stride; split <;> omega
+
 private lemma horizon {T d : ℕ} (hT : 16 ≤ T) :
     runs T * stride T d + 1 ≤ base T := by
-  have hw : width (2 * T) ≤ 2 ^ T := by
-    unfold width
-    apply Nat.pow_le_pow_right (by decide)
-    have := Nat.sqrt_le (2 * T)
-    by_contra! h
-    nlinarith
   have ht := T.lt_two_pow_self
-  have hq : stride T d ≤ 8 * 2 ^ T := by unfold stride; split <;> omega
+  have hq : stride T d ≤ 8 * 2 ^ T := stride_le_pow (by nlinarith)
   have hbig : 2048 ≤ 2 ^ T := Nat.le_trans (by decide : 2048 ≤ 2 ^ 16)
     (Nat.pow_le_pow_right (by decide) hT)
   have hmult : runs T * stride T d ≤ (4 * 2 ^ T) * (24 * 2 ^ T) * (8 * 2 ^ T) := by
@@ -370,12 +372,7 @@ private lemma runs_le {T m : ℕ} (hm : 10 ≤ m) (ht : T ≤ 2 ^ (5 * m)) :
 
 private lemma stride_le {T d m : ℕ} (hm : 10 ≤ m) (ht : T ≤ m * m + 16) :
     stride T d ≤ 2 ^ (3 * m) := by
-  have hs := Nat.sqrt_le (2 * T)
-  have h : (2 * T).sqrt ≤ 2 * m := by by_contra! hh; nlinarith
-  have hw : width (2 * T) ≤ 2 ^ (2 * m) := Nat.pow_le_pow_right (by decide) h
-  have hq : stride T d ≤ 8 * 2 ^ (2 * m) := by
-    have := Nat.two_pow_pos (2 * m)
-    unfold stride; split <;> omega
+  have hq : stride T d ≤ 8 * 2 ^ (2 * m) := stride_le_pow (by nlinarith)
   apply hq.trans
   rw [show 8 = 2 ^ 3 by decide, ← pow_add]
   exact Nat.pow_le_pow_right (by decide) (by omega)
@@ -441,8 +438,7 @@ private lemma length_bound {a d k m : ℕ} (ha : 0 < a) (hd : 0 < d) (hm : 10 �
   by_cases hsmall : T ≤ m * m + 16
   · exact stride_le hm hsmall
   have h32 : 32 ≤ T := by nlinarith
-  have hsT := Nat.sqrt_le (2 * T)
-  have hr : (2 * T).sqrt ≤ T := by by_contra! hh; nlinarith
+  have hr : (2 * T).sqrt ≤ T := Nat.le_of_lt_succ (Nat.sqrt_lt.mpr (by nlinarith))
   have hTlog : T = Nat.log 16 d + 16 := by dsimp [T]; rw [max_eq_right (by omega : a ≤ d)]
   have hstep : 8 * width (2 * T) ≤ d := by
     calc

@@ -9,7 +9,7 @@ module
 
 public import CSLibExt.Coding.GMMDSZeroPatterns
 public import CSLibExt.Coding.LinearCode
-public import Mathlib.Algebra.MvPolynomial.Basic
+public import CSLibExt.Coding.GMMDSGenericMinor
 import Batteries.Util.ProofWanted
 
 /-!
@@ -43,19 +43,5 @@ theorem_wanted admissible_of_mds_generator {F : Type*} [Field F] [DecidableEq F]
     (hdim : Module.finrank F (LinearCode.ofGenerator G) = k)
     (hdist : (LinearCode.ofGenerator G).minDist = ((n - k + 1 : ℕ) : ℕ∞)) :
     IsAdmissible Z
-
-/-- **Maximal minors of the generic matrix of a GM-MDS pattern.** Let `0 < k ≤ n`, let `F` be any
-field, and let the zero pattern `Z` satisfy the GM-MDS condition. In the generic matrix over
-`MvPolynomial (Fin k × Fin n) F`, whose prescribed entries are zero and whose other entries are
-distinct variables, every `k`-column minor is a nonzero polynomial.
-
-Source: S. Lovett, *MDS matrices over small fields: a proof of the GM-MDS conjecture*, §1,
-<https://arxiv.org/abs/1803.02523>. -/
-theorem_wanted det_generic_submatrix_ne_zero (F : Type*) [Field F] {k n : ℕ}
-    (hk : 0 < k) (hkn : k ≤ n) (Z : Fin k → Finset (Fin n)) (hZ : IsAdmissible Z)
-    (cols : Fin k ↪ Fin n) :
-    let G : Matrix (Fin k) (Fin n) (MvPolynomial (Fin k × Fin n) F) :=
-      Matrix.of fun i j ↦ if j ∈ Z i then 0 else MvPolynomial.X (i, j)
-    (G.submatrix id cols).det ≠ 0
 
 end Cslib.CodingTheory.GMMDS

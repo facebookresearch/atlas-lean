@@ -35,7 +35,7 @@ evenly weighted genomes on `N` genes:
 
 1. if every cycle is balanced, the DCJ distance of the unweighted genomes, that is the `d` that
    the DCJ distance formula (`DCJDistanceWanted.dcj_distance`) provides, is the wDCJ distance,
-   and it equals `N - n_b = N - c`; the statement takes the DCJ distance formula as a hypothesis;
+   and it equals `N - n_b = N - c`;
 2. `wDCJ(g₁, g₂) = N - c + 2m`;
 3. deciding `wDCJ(g₁, g₂) ≤ K` is NP-complete, also with the intergene sizes and the bound in
    unary (strongly; the extremities stay in binary);
@@ -66,14 +66,14 @@ doi:10.1186/s13015-017-0107-y, Statement of the problem, Proposition 2, Theorems
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.ComputationalBiology.WeightedGenomes
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Order.Partition.Finpartition
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
-import all WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+public import CSLibExt.Bioinformatics.Rearrangement.DCJDistance
 public import WantedExt.Complexity.KeyTheorems.ParameterizedWanted
 public import WantedExt.Complexity.NPComplete.DCJMedianWanted
 
@@ -92,32 +92,6 @@ variable {N : ℕ}
 
 /-! ### Weighted genomes and wDCJs -/
 
-/-- A graph on the extremities `Fin (2N)` of `N` genes (gene `i` has tail `2i` and head `2i + 1`)
-together with a natural number for each pair of extremities. A weighted genome
-(`IsWeightedGenome`) is such a pair `(G, w)` in which `G` is a perfect matching and `w` gives the
-intergene sizes of its adjacencies. -/
-abbrev WeightedGraph (N : ℕ) := SimpleGraph (Fin (2 * N)) × (Sym2 (Fin (2 * N)) → ℕ)
-
-/-- `(G, w)` is a weighted genome: `G` is a genome (`IsGenome`: each extremity lies in at most one
-adjacency) in which every extremity lies in an adjacency, so a perfect matching of the `2N`
-extremities, and `w` vanishes on every pair of extremities that is not an adjacency of `G`. The
-value `w e` on an adjacency `e` is its intergene size. -/
-def IsWeightedGenome (g : WeightedGraph N) : Prop :=
-  IsGenome g.1 ∧ (∀ v, ∃ u, g.1.Adj v u) ∧ ∀ e ∉ g.1.edgeSet, g.2 e = 0
-
-/-- One wDCJ transforms the weighted genome `g = (G, w)` into the weighted genome `h = (H, w')`:
-`g` and `h` are weighted genomes, `G` becomes `H` by one double cut and join (`IsDCJ`), every
-adjacency of both `G` and `H` has the same size under `w'` as under `w`, and the total size is
-unchanged, `∑ e, w' e = ∑ e, w e`.
-
-Between perfect matchings a double cut and join cuts two adjacencies `ab` and `cd` and joins
-`ac` and `bd` (or `ad` and `bc`), and the adjacencies of both `G` and `H` are those it does not
-cut. So this is the wDCJ of Fertin, Jean and Tannier: the intergenes it does not cut keep their
-sizes, and the two new intergenes get any sizes in `ℕ` adding up to `w(ab) + w(cd)`. -/
-def IsWDCJ (g h : WeightedGraph N) : Prop :=
-  IsWeightedGenome g ∧ IsWeightedGenome h ∧ IsDCJ g.1 h.1 ∧
-    (∀ e ∈ g.1.edgeSet, e ∈ h.1.edgeSet → h.2 e = g.2 e) ∧ ∑ e, h.2 e = ∑ e, g.2 e
-
 /-- At most `k` wDCJs transform `g` into `h`: there is a list of at most `k + 1` weighted graphs
 that starts at `g`, ends at `h`, and in which each is obtained from the previous one by a wDCJ
 (`IsWDCJ`). -/
@@ -131,15 +105,6 @@ def IsWDCJDistance (g h : WeightedGraph N) (d : ℕ) : Prop :=
   WDCJWithin g h d ∧ ∀ k, WDCJWithin g h k → d ≤ k
 
 /-! ### Balanced and unbalanced cycles of the breakpoint graph -/
-
-open Classical in
-/-- The imbalance `I(K) = w₁(K) - w₂(K)` of a component `K` of the breakpoint graph `G ⊔ H` of
-`g = (G, w₁)` and `h = (H, w₂)`, an integer: `w₁(K)` and `w₂(K)` are the sums of `w₁ e` and of
-`w₂ e` over the pairs `e` of extremities that both lie in `K`. For weighted genomes these are the
-total intergene sizes of the adjacencies of `G` and of `H` in `K`. -/
-noncomputable def imbalance (g h : WeightedGraph N) (K : (g.1 ⊔ h.1).ConnectedComponent) : ℤ :=
-  ∑ e : Sym2 (Fin (2 * N)) with ∀ v ∈ e, (g.1 ⊔ h.1).connectedComponentMk v = K,
-    ((g.2 e : ℤ) - h.2 e)
 
 open Classical in
 /-- The balanced cycles of the breakpoint graph of `g` and `h`: the components of `G ⊔ H` that
@@ -182,38 +147,6 @@ noncomputable def minMerges (g h : WeightedGraph N) : ℕ :=
   (unbalancedCycles g h).card - maxZeroSumParts g h
 
 /-! ### wDCJ-dist as a computational problem -/
-
-/-- An input of wDCJ-dist, two weighted genomes on the same genes: the genes in unary (`n`
-entries `true`), then the weighted adjacency lists of `g₁` and of `g₂` over the extremities
-`0, …, 2n - 1` (gene `i` has tail `2i` and head `2i + 1`), each entry `((u, v), w)` an adjacency
-`uv` of intergene size `w`. Under the canonical bitstring encoding its natural numbers are
-written in binary. -/
-abbrev WDCJInput := List Bool × List ((ℕ × ℕ) × ℕ) × List ((ℕ × ℕ) × ℕ)
-
-/-- The weighted graph that a weighted adjacency list `l` describes on the extremities
-`Fin (2n)` of the input `x`: the graph of the listed adjacencies
-(`Cslib.Complexity.Karp.edgeGraph`), and on each pair of extremities the sum of the sizes listed
-for it, in either orientation. A pair listed once gets its listed size, and a pair not listed
-gets `0`. -/
-def weightedGenome (x : WDCJInput) (l : List ((ℕ × ℕ) × ℕ)) : WeightedGraph x.1.length :=
-  (Cslib.Complexity.Karp.edgeGraph (2 * x.1.length) (l.map Prod.fst),
-    fun e => ((l.filter fun a => s(a.1.1, a.1.2) = e.map Fin.val).map Prod.snd).sum)
-
-/-- The first weighted graph `g₁` of an input: the one its first list describes. -/
-def firstGenome (x : WDCJInput) : WeightedGraph x.1.length := weightedGenome x x.2.1
-
-/-- The second weighted graph `g₂` of an input: the one its second list describes. -/
-def secondGenome (x : WDCJInput) : WeightedGraph x.1.length := weightedGenome x x.2.2
-
-/-- A weighted adjacency list describes a weighted genome on the extremities of `x`: no adjacency
-is listed twice, in either orientation; both extremities of each listed adjacency are below `2n`
-and distinct; and the weighted graph it describes is a weighted genome (`IsWeightedGenome`), so
-every extremity lies in exactly one listed adjacency. -/
-def WeightedGenomeList (x : WDCJInput) (l : List ((ℕ × ℕ) × ℕ)) : Prop :=
-  (l.map Prod.fst).Nodup ∧
-    (∀ a ∈ l, a.1.1 < 2 * x.1.length ∧ a.1.2 < 2 * x.1.length ∧ a.1.1 ≠ a.1.2 ∧
-      (a.1.2, a.1.1) ∉ l.map Prod.fst) ∧
-    IsWeightedGenome (weightedGenome x l)
 
 /-- A well-formed input: the gene list is a unary number (all entries `true`), both lists
 describe weighted genomes (`WeightedGenomeList`), and the two weighted genomes are evenly
@@ -283,7 +216,7 @@ largest number of parts of a partition of the unbalanced cycles into parts of to
 (`maxZeroSumParts`). A natural number `d` is the wDCJ distance when at most `d` wDCJs transform
 `g` into `h` and no fewer do (`IsWDCJDistance`).
 
-The statement takes the DCJ distance formula (`DCJDistanceWanted.dcj_distance`) as a hypothesis.
+The statement uses the DCJ distance formula (`DCJDistanceWanted.dcj_distance`).
 For genomes `A` and `B` on the same genes it provides a `d` with `2d = 2N - 2C - I` (`C` cycles
 and `I` odd paths in the adjacency graph) such that at most `d` DCJs transform `A` into `B` and
 no fewer do: the DCJ distance. Write `d_DCJ(G, H)` for the `d` it provides for `G` and `H`. Then:
@@ -323,9 +256,9 @@ theorem_wanted wdcj_distance :
     (∀ {N : ℕ} (g h : WeightedGraph N) (hg : IsWeightedGenome g) (hh : IsWeightedGenome h),
         ∑ e, g.2 e = ∑ e, h.2 e →
       ((∀ K, IsCycleComponent g.1 h.1 K → imbalance g h K = 0) →
-          IsWDCJDistance g h (❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose ∧
-            ((❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose : ℤ) = N - numCycles g.1 h.1 ∧
-            ((❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose : ℤ) = N - (balancedCycles g h).card) ∧
+          IsWDCJDistance g h (dcj_distance g.1 h.1 hg.1 hh.1).choose ∧
+            ((dcj_distance g.1 h.1 hg.1 hh.1).choose : ℤ) = N - numCycles g.1 h.1 ∧
+            ((dcj_distance g.1 h.1 hg.1 hh.1).choose : ℤ) = N - (balancedCycles g h).card) ∧
         ∃ d : ℕ, (d : ℤ) = N - numCycles g.1 h.1 + 2 * minMerges g h ∧ IsWDCJDistance g h d) ∧
     (Cslib.Complexity.NPComplete wdcjDec ∧ Cslib.Complexity.NPComplete wdcjUnaryDec) ∧
     (∃ A : WDCJInput → ℕ, IsPolyTime A ∧ ∀ x, WellFormed x →

@@ -68,6 +68,17 @@ variable {Ω P E : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [Fintype E]
 
 /-! ### General statements -/
 
+/-- If `(w X' e - w Y' e - a * (w X e - w Y e)) * (w (R j) e - w (R 0) e) = 0` on every edge `e`,
+then `f4 (X', Y'; R j, R 0) = a * f4 (X, Y; R j, R 0)`. -/
+private theorem f4_right_eq_mul_of_contrast {r : ℕ} (M : DriftModel μ E P) (R : Fin (r + 1) → P)
+    (j : Fin (r + 1)) (a : ℝ) {X Y X' Y' : P}
+    (h : ∀ e, (M.weight X' e - M.weight Y' e - a * (M.weight X e - M.weight Y e)) *
+      (M.weight (R j) e - M.weight (R 0) e) = 0) :
+    f4 μ M.freq X' Y' (R j) (R 0) = a * f4 μ M.freq X Y (R j) (R 0) := by
+  rw [M.f4_freq, M.f4_freq, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  linear_combination (M.len e) * h e
+
 /-- Two left pairs with the same right contrasts give the same `f4` against every right pair
 `(R j, R 0)`. -/
 private theorem f4_right_eq_of_contrast {r : ℕ} (M : DriftModel μ E P) (R : Fin (r + 1) → P)
@@ -75,9 +86,8 @@ private theorem f4_right_eq_of_contrast {r : ℕ} (M : DriftModel μ E P) (R : F
     (hX : ∀ e, (M.weight X' e - M.weight X e) * (M.weight (R j) e - M.weight (R 0) e) = 0)
     (hY : ∀ e, (M.weight Y' e - M.weight Y e) * (M.weight (R j) e - M.weight (R 0) e) = 0) :
     f4 μ M.freq X' Y' (R j) (R 0) = f4 μ M.freq X Y (R j) (R 0) := by
-  rw [M.f4_freq, M.f4_freq]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  linear_combination (M.len e) * (hX e - hY e)
+  rw [f4_right_eq_mul_of_contrast M R j 1 (X := X) (Y := Y) fun e => by
+    linear_combination hX e - hY e, one_mul]
 
 /-- **Proxy substitution.** If each population `S' l` has the same lineage weights as the source
 `S l` on every edge seen by the right set (for every edge `e` and right population `R j`,
@@ -128,10 +138,8 @@ theorem qpAdm_mulVec_eq_of_ghost (M : DriftModel μ E P) {k r : ℕ} {T G : P}
       ADMIXTOOLS.qpAdmTargetVector μ M.freq T S R := by
   funext j
   have h1 : f4 μ M.freq T (S 0) (R j.succ) (R 0) =
-      α * f4 μ M.freq G (S 0) (R j.succ) (R 0) := by
-    rw [M.f4_freq, M.f4_freq, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    linear_combination (M.len e) * hT e j.succ
+      α * f4 μ M.freq G (S 0) (R j.succ) (R 0) :=
+    f4_right_eq_mul_of_contrast M R j.succ α fun e => by linear_combination hT e j.succ
   simp only [ADMIXTOOLS.qpAdmTargetVector, ADMIXTOOLS.qpAdmSourceMatrix, Matrix.mulVec,
     dotProduct, Matrix.of_apply, Pi.smul_apply, smul_eq_mul]
   rw [h1, hG j, Finset.mul_sum]
@@ -150,11 +158,8 @@ theorem qpAdm_fit_of_reversed (M : DriftModel μ E P) {r : ℕ} {T S₀ S₁ : P
     ADMIXTOOLS.qpAdmSourceMatrix μ M.freq ![S₀, S₁] R *ᵥ ![1 / β] =
         ADMIXTOOLS.qpAdmTargetVector μ M.freq T ![S₀, S₁] R ∧
       (ADMIXTOOLS.f4Matrix μ M.freq ![S₀, T, S₁] R).rank ≤ 1 := by
-  have h1 : ∀ j, f4 μ M.freq S₁ S₀ (R j) (R 0) = β * f4 μ M.freq T S₀ (R j) (R 0) := by
-    intro j
-    rw [M.f4_freq, M.f4_freq, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    linear_combination (M.len e) * hS e j
+  have h1 : ∀ j, f4 μ M.freq S₁ S₀ (R j) (R 0) = β * f4 μ M.freq T S₀ (R j) (R 0) := fun j =>
+    f4_right_eq_mul_of_contrast M R j β fun e => by linear_combination hS e j
   refine ⟨?_, ?_⟩
   · funext j
     simp only [ADMIXTOOLS.qpAdmTargetVector, ADMIXTOOLS.qpAdmSourceMatrix, Matrix.mulVec,
@@ -208,6 +213,17 @@ noncomputable def reversedWeight (β : ℝ) : Fin 6 → Fin 8 → ℝ :=
   ![![1, 0, 0, 0, 0, 0, 0, 1], ![0, 1, 1, 0, 0, 0, 0, 0], ![1 - β, β, β, 1, 0, 0, 0, 1 - β],
     ![0, 0, 0, 0, 1, 0, 0, 0], ![0, 1, 0, 0, 0, 1, 0, 0], ![1, 0, 0, 0, 0, 0, 1, 0]]
 
+/-- A one-unknown linear system `A *ᵥ v = b` (with `n + 1` equations) whose matrix has nonzero
+first entry `A 0 0` has at most one solution: if `w` solves it, then `v` solves it iff `v = w`. -/
+private theorem mulVec_eq_iff_of_ne_zero {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin 1) ℝ}
+    (hA : A 0 0 ≠ 0) {w : Fin 1 → ℝ} {b : Fin (n + 1) → ℝ} (hw : A *ᵥ w = b) (v : Fin 1 → ℝ) :
+    A *ᵥ v = b ↔ v = w := by
+  have hcol : A.col (0 : Fin 1) ≠ 0 := fun h => hA (congrFun h 0)
+  have hinj : Function.Injective A.mulVec :=
+    Matrix.mulVec_injective_iff.mpr (LinearIndependent.of_subsingleton 0 hcol)
+  rw [← hw]
+  exact hinj.eq_iff
+
 /-- **Counterexample (i), proxy substitution.** In the proxy weight table at unit edge lengths and
 `α ≠ 0`, the qpAdm systems with sources `(S₀, S₁')` and `(S₀, S₁)` are identical, as are the
 qpWave matrices of `(S₀, T, S₁')` and `(S₀, T, S₁)`; the weights are exactly `α` in both; the
@@ -246,16 +262,9 @@ theorem proxy_counterexample {α : ℝ} (hα : α ≠ 0) (M : DriftModel μ (Fin
       simp [ADMIXTOOLS.qpAdmTargetVector, M.f4_freq, hw, hl, proxyWeight, Fin.sum_univ_succ]
   refine ⟨hA, hb, hL, fun v => ?_, ?_, fun γ h => ?_⟩
   · rw [hA', hb']
-    constructor
-    · intro h
-      have h0 := congrFun h 0
-      simp [Matrix.mulVec, dotProduct] at h0
-      funext i
-      fin_cases i
-      simpa using h0
-    · rintro rfl
-      funext j
-      fin_cases j <;> simp [Matrix.mulVec, dotProduct]
+    refine mulVec_eq_iff_of_ne_zero (by simp) ?_ v
+    funext j
+    fin_cases j <;> simp [Matrix.mulVec, dotProduct]
   · rw [hw]
     funext e
     fin_cases e <;> simp [proxyWeight]
@@ -289,16 +298,9 @@ theorem ghost_counterexample {α : ℝ} (hα : α ≠ 0) (M : DriftModel μ (Fin
   refine ⟨fun j => ?_, fun v => ?_, ?_, fun γ h => ?_⟩
   · fin_cases j <;> simp [M.f4_freq, hw, hl, ghostWeight, Fin.sum_univ_succ] <;> norm_num
   · rw [hA', hb']
-    constructor
-    · intro h
-      have h0 := congrFun h 0
-      simp [Matrix.mulVec, dotProduct] at h0
-      funext i
-      fin_cases i
-      simpa using h0
-    · rintro rfl
-      funext j
-      fin_cases j <;> simp [Matrix.mulVec, dotProduct]
+    refine mulVec_eq_iff_of_ne_zero (by simp) ?_ v
+    funext j
+    fin_cases j <;> simp [Matrix.mulVec, dotProduct]
   · rw [hw]
     funext e
     fin_cases e <;> simp [ghostWeight]
@@ -334,13 +336,8 @@ theorem reversed_counterexample {β : ℝ} (hβ : β ≠ 0) (M : DriftModel μ (
       simp [ADMIXTOOLS.qpAdmSourceMatrix, M.f4_freq, hw, hl, reversedWeight, Fin.sum_univ_succ]
   have h00 : ADMIXTOOLS.f4Matrix μ M.freq ![0, 1, 2] ![3, 4, 5] 0 0 = 1 := by
     simp [ADMIXTOOLS.f4Matrix, M.f4_freq, hw, hl, reversedWeight, Fin.sum_univ_succ]
-  refine ⟨fun v => ⟨fun h => ?_, fun h => h ▸ hfit⟩, le_antisymm hrank ?_, ?_, ?_, fun γ h => ?_⟩
-  · have h1 := congrFun (h.trans hfit.symm) 0
-    rw [hA'] at h1
-    simp [Matrix.mulVec, dotProduct] at h1
-    funext i
-    fin_cases i
-    simpa [hβ] using h1
+  refine ⟨mulVec_eq_iff_of_ne_zero (by simp [hA', hβ]) hfit, le_antisymm hrank ?_, ?_, ?_,
+    fun γ h => ?_⟩
   · have hsub := Matrix.rank_submatrix_le (ADMIXTOOLS.f4Matrix μ M.freq ![0, 1, 2] ![3, 4, 5])
       (fun _ : Fin 1 => (0 : Fin 2)) (fun _ : Fin 1 => (0 : Fin 2))
     have h1 : ((ADMIXTOOLS.f4Matrix μ M.freq ![0, 1, 2] ![3, 4, 5]).submatrix

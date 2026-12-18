@@ -81,12 +81,12 @@ theorem exists_halfChar_eq {m : Fin g → ℝ} (hm : ∀ i, m i = 0 ∨ m i = 1 
   refine ⟨fun i ↦ if m i = 0 then 0 else 1, funext fun i ↦ ?_⟩
   rcases hm i with h | h <;> simp [halfChar, h]
 
-/-- **Pazuki's `F(τ)`**: the maximum of `|θ_{(m₁, m₂)}(τ, 0)|` over the `2^{2g}` half-integral
-characteristics `(m₁, m₂) ∈ {0, 1/2}^g × {0, 1/2}^g`.
+/-- **Pazuki's $F(\tau)$**: the maximum of $|\theta_{(m_1, m_2)}(\tau, 0)|$ over the $2^{2g}$
+half-integral characteristics $(m_1, m_2) \in \{0, 1/2\}^g \times \{0, 1/2\}^g$.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, proof of Proposition 5.5, §5.2, p. 19, where the maximum is
-printed over `(m₁, m₁)`. -/
+printed over $(m_1, m_1)$. -/
 noncomputable def halfCharMax (τ : Matrix (Fin g) (Fin g) ℂ) : ℝ :=
   (Finset.univ : Finset ((Fin g → Fin 2) × (Fin g → Fin 2))).sup' Finset.univ_nonempty
     fun c ↦ ‖riemannThetaChar (halfChar c.1) (halfChar c.2) τ 0‖
@@ -397,15 +397,15 @@ theorem two_pow_mul_riemannThetaChar_two_smul_sq {τ : Matrix (Fin g) (Fin g) �
 
 /-! ### The duplication inequality -/
 
-/-- **The theta constants of `2τ` are bounded by the theta constants of `τ` with first
-characteristic `0`**: for `τ ∈ 𝔖_g`, if `|θ_{(0, b)}(τ, 0)| ≤ M` for all `b ∈ {0, 1/2}^g`, then
-`|θ_{(c, d)}(2τ, 0)| ≤ M` for all `c, d ∈ {0, 1/2}^g`. By
-`Siegel.two_pow_mul_riemannThetaChar_two_smul_sq`, `2^g |θ_{(c, d)}(2τ, 0)|²` is at most a sum of
-`2^g` products `|θ_{(0, d + β/2)}(τ, 0)| |θ_{(0, β/2)}(τ, 0)|`, and `d + β/2` is a half-integral
-vector modulo `ℤ^g`.
+/-- **The theta constants of $2\tau$ are bounded by the theta constants of $\tau$ with first
+characteristic $0$**: for $\tau \in \mathfrak S_g$, if $|\theta_{(0, b)}(\tau, 0)| \le M$ for all
+$b \in \{0, 1/2\}^g$, then $|\theta_{(c, d)}(2\tau, 0)| \le M$ for all $c, d \in \{0, 1/2\}^g$. By
+`Siegel.two_pow_mul_riemannThetaChar_two_smul_sq`, $2^g |\theta_{(c, d)}(2\tau, 0)|^2$ is at most a
+sum of $2^g$ products $|\theta_{(0, d + \beta/2)}(\tau, 0)| |\theta_{(0, \beta/2)}(\tau, 0)|$, and
+$d + \beta/2$ is a half-integral vector modulo $\mathbb Z^g$.
 
-Pazuki states the resulting inequality `F(τ) ≥ F(2τ)` in F. Pazuki, *Theta height and Faltings
-height*, Bull. Soc. Math. France 140 (2012), 19–49, read in arXiv:0907.1458v2, proof of
+Pazuki states the resulting inequality $F(\tau) \ge F(2\tau)$ in F. Pazuki, *Theta height and
+Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49, read in arXiv:0907.1458v2, proof of
 Proposition 5.5, §5.2, p. 19. -/
 theorem norm_riemannThetaChar_two_smul_le {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ upperHalfSpace g) {M : ℝ}
@@ -481,12 +481,13 @@ theorem one_le_halfCharMax {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upper
 
 /-! ### A lower bound for the norm of the theta function at torsion points -/
 
-/-- **A lower bound for the norm of the theta function at an `r`-torsion point**: let
-`τ ∈ 𝔖_g` and let `r > 0` be even. There are `a, b ∈ ℤ^g`, with all entries in `[0, r)`, such
-that `‖θ‖²(τ, e) ≥ det(Im τ)^{1/2}` at `e = (1/r)(τa + b)`. This is
-`max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Im τ)^{1/2}`, with
-`Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, whose classes the points `(1/r)(τa + b)` with the
-entries of `a, b` in `[0, r)` represent: it follows from
+/-- **A lower bound for the norm of the theta function at an $r$-torsion point**: let
+$\tau \in \mathfrak S_g$ and let $r > 0$ be even. There are $a, b \in \mathbb Z^g$, with all entries
+in $[0, r)$, such that $\|\theta\|^2(\tau, e) \ge \det(\operatorname{Im} \tau)^{1/2}$ at
+$e = (1/r)(\tau a + b)$. This is
+$\max_{e \in Z_r(\tau)} \|\theta\|^2(\tau, e) \ge (\det \operatorname{Im} \tau)^{1/2}$, with
+$Z_r(\tau) = (1/r)(\mathbb Z^g + \tau\mathbb Z^g) / (\mathbb Z^g + \tau\mathbb Z^g)$, whose classes
+the points $(1/r)(\tau a + b)$ with the entries of $a, b$ in $[0, r)$ represent: it follows from
 `Siegel.exists_forall_halfChar_le_thetaNorm_sq` and `Siegel.one_le_halfCharMax`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),

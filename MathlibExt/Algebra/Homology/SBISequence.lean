@@ -290,20 +290,9 @@ theorem Hom.isIso_hcMap_one_of_exact {D D' : NatSBIDiagram (A := A)}
     (F.B_naturality 0) (F.I_naturality 1)
   have hR : R.Exact := hD.exact_toComposableArrows
   have hR' : R'.Exact := hD'.exact_toComposableArrows
-  have happ₀ : app' φ 0 = F.hcMap 0 := by
-    dsimp only [φ]
-    exact homMk₂_app_zero _ _ _ _ _
-  have happ₁ : app' φ 1 = F.hMap 1 := by
-    dsimp only [φ]
-    exact homMk₂_app_one _ _ _ _ _
-  have hφ₀ : Epi (app' φ 0) := by
-    rw [happ₀]
-    infer_instance
-  have hφ₁ : IsIso (app' φ 1) := by
-    rw [happ₁]
-    infer_instance
+  -- The components `app' φ i` of `homMk₂` are definitionally the given maps.
   exact CategoryTheory.Abelian.isIso_of_epi_of_isIso φ hR hR'
-    (inferInstance : Epi (D.I 1)) (inferInstance : Epi (D'.I 1)) hφ₀ hφ₁
+    ‹Epi (D.I 1)› ‹Epi (D'.I 1)› ‹Epi (F.hcMap 0)› ‹IsIso (F.hMap 1)›
 
 /-- Degree-one comparison using exact SBI diagrams and bundled connective
 boundary conditions. -/
@@ -324,32 +313,10 @@ theorem Hom.isIso_hcMap_add_two {D D' : NatSBIDiagram (A := A)}
   let φ := F.windowMap n
   have hR : (D.window n).Exact := D.window_exact hD n
   have hR' : (D'.window n).Exact := D'.window_exact hD' n
-  have happ₀ : app' φ 0 = F.hcMap (n + 1) := by
-    dsimp only [φ, Hom.windowMap]
-    exact homMk₄_app_zero _ _ _ _ _ _ _ _ _
-  have happ₁ : app' φ 1 = F.hMap (n + 2) := by
-    dsimp only [φ, Hom.windowMap]
-    exact homMk₄_app_one _ _ _ _ _ _ _ _ _
-  have happ₃ : app' φ 3 = F.hcMap n := by
-    dsimp only [φ, Hom.windowMap]
-    exact homMk₄_app_three _ _ _ _ _ _ _ _ _
-  have happ₄ : app' φ 4 = F.hMap (n + 1) := by
-    dsimp only [φ, Hom.windowMap]
-    exact homMk₄_app_four _ _ _ _ _ _ _ _ _
-  have hφ₀ : Epi (app' φ 0) := by
-    rw [happ₀]
-    infer_instance
-  have hφ₁ : IsIso (app' φ 1) := by
-    rw [happ₁]
-    infer_instance
-  have hφ₃ : IsIso (app' φ 3) := by
-    rw [happ₃]
-    infer_instance
-  have hφ₄ : Mono (app' φ 4) := by
-    rw [happ₄]
-    infer_instance
-  exact CategoryTheory.Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono
-    hR hR' φ hφ₀ hφ₁ hφ₃ hφ₄
+  -- The components `app' φ i` of `homMk₄` are definitionally the given maps.
+  exact CategoryTheory.Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono hR hR' φ
+    ‹Epi (F.hcMap (n + 1))› ‹IsIso (F.hMap (n + 2))› ‹IsIso (F.hcMap n)›
+    ‹Mono (F.hMap (n + 1))›
 
 /-- A bounded SBI comparison theorem.  To prove the cyclic-type map in degree
 `n` is an isomorphism, ordinary-homology isomorphisms are only required in
@@ -458,28 +425,10 @@ theorem Hom.isIso_hMap_one_of_exact {D D' : NatSBIDiagram (A := A)}
     (exact_of_δ₀ hBI.exact_toComposableArrows hLast.exact_toComposableArrows)
   have hR' : R'.Exact := exact_of_δ₀ hSB'.exact_toComposableArrows
     (exact_of_δ₀ hBI'.exact_toComposableArrows hLast'.exact_toComposableArrows)
-  have happ₀ : app' φ 0 = F.hcMap 2 := by
-    dsimp only [φ]
-    exact homMk₄_app_zero _ _ _ _ _ _ _ _ _
-  have happ₁ : app' φ 1 = F.hcMap 0 := by
-    dsimp only [φ]
-    exact homMk₄_app_one _ _ _ _ _ _ _ _ _
-  have happ₂ : app' φ 2 = F.hMap 1 := by
-    dsimp only [φ]
-    exact homMk₄_app_two _ _ _ _ _ _ _ _ _
-  have happ₃ : app' φ 3 = F.hcMap 1 := by
-    dsimp only [φ]
-    exact homMk₄_app_three _ _ _ _ _ _ _ _ _
-  have happ₄ : app' φ 4 = 𝟙 (0 : A) := by
-    dsimp only [φ]
-    exact homMk₄_app_four _ _ _ _ _ _ _ _ _
-  have hφ₀ : Epi (app' φ 0) := by rw [happ₀]; infer_instance
-  have hφ₁ : IsIso (app' φ 1) := by rw [happ₁]; infer_instance
-  have hφ₃ : IsIso (app' φ 3) := by rw [happ₃]; infer_instance
-  have hφ₄ : Mono (app' φ 4) := by rw [happ₄]; infer_instance
-  have h := CategoryTheory.Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono
-    hR hR' φ hφ₀ hφ₁ hφ₃ hφ₄
-  rwa [happ₂] at h
+  -- The components `app' φ i` of `homMk₄` are definitionally the given maps.
+  exact CategoryTheory.Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono hR hR' φ
+    ‹Epi (F.hcMap 2)› ‹IsIso (F.hcMap 0)› ‹IsIso (F.hcMap 1)›
+    (inferInstance : Mono (𝟙 (0 : A)))
 
 /-- Exactness and the connective boundary supply the degree-one reverse comparison. -/
 theorem Hom.isIso_hMap_one {D D' : NatSBIDiagram (A := A)}
@@ -519,28 +468,10 @@ theorem Hom.isIso_hMap_add_two {D D' : NatSBIDiagram (A := A)}
   let φ := F.reverseWindowMap n
   have hR : (D.reverseWindow n).Exact := D.reverseWindow_exact hD n
   have hR' : (D'.reverseWindow n).Exact := D'.reverseWindow_exact hD' n
-  have happ₀ : app' φ 0 = F.hcMap (n + 3) := by
-    dsimp only [φ, Hom.reverseWindowMap]
-    exact homMk₄_app_zero _ _ _ _ _ _ _ _ _
-  have happ₁ : app' φ 1 = F.hcMap (n + 1) := by
-    dsimp only [φ, Hom.reverseWindowMap]
-    exact homMk₄_app_one _ _ _ _ _ _ _ _ _
-  have happ₂ : app' φ 2 = F.hMap (n + 2) := by
-    dsimp only [φ, Hom.reverseWindowMap]
-    exact homMk₄_app_two _ _ _ _ _ _ _ _ _
-  have happ₃ : app' φ 3 = F.hcMap (n + 2) := by
-    dsimp only [φ, Hom.reverseWindowMap]
-    exact homMk₄_app_three _ _ _ _ _ _ _ _ _
-  have happ₄ : app' φ 4 = F.hcMap n := by
-    dsimp only [φ, Hom.reverseWindowMap]
-    exact homMk₄_app_four _ _ _ _ _ _ _ _ _
-  have hφ₀ : Epi (app' φ 0) := by rw [happ₀]; infer_instance
-  have hφ₁ : IsIso (app' φ 1) := by rw [happ₁]; infer_instance
-  have hφ₃ : IsIso (app' φ 3) := by rw [happ₃]; infer_instance
-  have hφ₄ : Mono (app' φ 4) := by rw [happ₄]; infer_instance
-  have h := CategoryTheory.Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono
-    hR hR' φ hφ₀ hφ₁ hφ₃ hφ₄
-  rwa [happ₂] at h
+  -- The components `app' φ i` of `homMk₄` are definitionally the given maps.
+  exact CategoryTheory.Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono hR hR' φ
+    ‹Epi (F.hcMap (n + 3))› ‹IsIso (F.hcMap (n + 1))› ‹IsIso (F.hcMap (n + 2))›
+    ‹Mono (F.hcMap n)›
 
 /-- A bounded reverse SBI comparison requires HC isomorphisms only through degree n+1. -/
 theorem Hom.isIso_hMap_of_isIso_hcMap_le

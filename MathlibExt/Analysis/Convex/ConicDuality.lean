@@ -147,3 +147,11 @@ public theorem conic_weak_and_strong_duality {E F : Type*}
     by rintro _ ⟨z, hz, rfl⟩; exact hupper z hz⟩
 
 end MathlibExt.Analysis.Convex.ConicDuality
+
+namespace WantedExt.Analysis.ConicDualityWanted
+
+@[deprecated (since := "2026-12-03")]
+public alias conic_weak_and_strong_duality :=
+  MathlibExt.Analysis.Convex.ConicDuality.conic_weak_and_strong_duality
+
+end WantedExt.Analysis.ConicDualityWanted

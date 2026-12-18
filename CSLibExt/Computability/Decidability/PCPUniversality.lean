@@ -672,6 +672,19 @@ theorem mem_baseRules_letter (k : ℕ) (a : α) {e : ℕ × List (ℕ ⊕ (α �
   simp only [baseRules, List.mem_append, List.mem_flatMap]
   exact Or.inl (Or.inr ⟨a, by simp [allLetters], he⟩)
 
+/-- **A derivation step through a production with one nonterminal.** Let `α` be a finite alphabet
+with decidable equality, and let `P` be a list of dominoes over `α`. Let `t` and `s` be words over
+`α ⊕ Bool` and `A`, `B` nonterminals such that `A → t B s` is a production of the universality
+grammar of `P`. If `z` is derivable from `B`, then every word `w = t z s` is derivable from `A`. -/
+private theorem mem_languageFrom_of_rule_one {A B : ℕ} (t s : List (α ⊕ Bool))
+    (he : (A, t.map Sum.inr ++ uNt B :: s.map Sum.inr) ∈ (univGrammar P).rules)
+    {z w : List (α ⊕ Bool)} (hz : z ∈ languageFrom (univGrammar P).toCFG B)
+    (hw : w = t ++ z ++ s) : w ∈ languageFrom (univGrammar P).toCFG A := by
+  refine mem_languageFrom_of_rule he ?_
+  simp only [EncodedCFG.decodeRule, List.map_append, List.map_cons, List.map_map,
+    decodeSymbol_uNt]
+  exact mem_evalForm_one.mpr ⟨z, hz, hw⟩
+
 theorem letters_mem (x : List α) :
     x.map Sum.inl ∈ languageFrom (univGrammar P).toCFG 3 := by
   induction x with
@@ -679,20 +692,15 @@ theorem letters_mem (x : List α) :
     exact mem_languageFrom_of_rule (e := (3, [])) (mem_rules_of_mem_baseRules (by simp [baseRules]))
       (by simp [EncodedCFG.decodeRule])
   | cons a x ih =>
-    refine mem_languageFrom_of_rule (e := (3, [uLetter a, uNt 3]))
-      (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by simp))) ?_
-    change _ ∈ evalForm _ ([Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 3 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal)
-    exact mem_evalForm_one.mpr ⟨_, ih, by simp⟩
+    exact mem_languageFrom_of_rule_one [Sum.inl a] []
+      (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by simp [uLetter]))) ih (by simp)
 
 theorem letters1_mem {x : List α} (hx : x ≠ []) :
     x.map Sum.inl ∈ languageFrom (univGrammar P).toCFG 4 := by
   obtain ⟨a, x, rfl⟩ := List.exists_cons_of_ne_nil hx
-  refine mem_languageFrom_of_rule (e := (4, [uLetter a, uNt 3]))
-    (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by simp))) ?_
-  change _ ∈ evalForm _ ([Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 3 ::
-    ([] : List (α ⊕ Bool)).map Symbol.terminal)
-  exact mem_evalForm_one.mpr ⟨_, letters_mem x, by simp⟩
+  exact mem_languageFrom_of_rule_one [Sum.inl a] []
+    (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by simp [uLetter]))) (letters_mem x)
+    (by simp)
 
 theorem bits_mem (y : List Bool) :
     y.map Sum.inr ∈ languageFrom (univGrammar P).toCFG (5 : ℕ) := by
@@ -701,11 +709,8 @@ theorem bits_mem (y : List Bool) :
     exact mem_languageFrom_of_rule (e := (5, [])) (mem_rules_of_mem_baseRules (by simp [baseRules]))
       (by simp [EncodedCFG.decodeRule])
   | cons b y ih =>
-    refine mem_languageFrom_of_rule (e := (5, [uBit b, uNt 5]))
-      (mem_rules_of_mem_baseRules (by cases b <;> simp [baseRules])) ?_
-    change _ ∈ evalForm _ ([Sum.inr b].map Symbol.terminal ++ Symbol.nonterminal 5 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal)
-    exact mem_evalForm_one.mpr ⟨_, ih, by simp⟩
+    exact mem_languageFrom_of_rule_one [Sum.inr b] []
+      (mem_rules_of_mem_baseRules (by cases b <;> simp [baseRules, uBit])) ih (by simp)
 
 theorem any_mem (w : List (α ⊕ Bool)) : w ∈ languageFrom (univGrammar P).toCFG (6 : ℕ) := by
   induction w with
@@ -714,16 +719,10 @@ theorem any_mem (w : List (α ⊕ Bool)) : w ∈ languageFrom (univGrammar P).to
       (by simp [EncodedCFG.decodeRule])
   | cons s w ih =>
     rcases s with a | b
-    · refine mem_languageFrom_of_rule (e := (6, [uLetter a, uNt 6]))
-        (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by simp))) ?_
-      change _ ∈ evalForm _ ([Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 6 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal)
-      exact mem_evalForm_one.mpr ⟨_, ih, by simp⟩
-    · refine mem_languageFrom_of_rule (e := (6, [uBit b, uNt 6]))
-        (mem_rules_of_mem_baseRules (by cases b <;> simp [baseRules])) ?_
-      change _ ∈ evalForm _ ([Sum.inr b].map Symbol.terminal ++ Symbol.nonterminal 6 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal)
-      exact mem_evalForm_one.mpr ⟨_, ih, by simp⟩
+    · exact mem_languageFrom_of_rule_one [Sum.inl a] []
+        (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by simp [uLetter]))) ih (by simp)
+    · exact mem_languageFrom_of_rule_one [Sum.inr b] []
+        (mem_rules_of_mem_baseRules (by cases b <;> simp [baseRules, uBit])) ih (by simp)
 
 theorem codes_mem {J : List ℕ} (hJ : ∀ j ∈ J, j < P.length) :
     (bitCodes J).map Sum.inr ∈ languageFrom (univGrammar P).toCFG (7 : ℕ) := by
@@ -733,16 +732,10 @@ theorem codes_mem {J : List ℕ} (hJ : ∀ j ∈ J, j < P.length) :
       (by simp [EncodedCFG.decodeRule])
   | cons j J ih =>
     have hj : j < P.length := hJ j List.mem_cons_self
-    refine mem_languageFrom_of_rule (e := (7, (bitCode j).map uBit ++ [uNt 7]))
-      (mem_rules_of_mem_baseRules ?_) ?_
-    · simp only [baseRules, List.mem_append, List.mem_map, List.mem_range]
-      exact Or.inr ⟨j, hj, rfl⟩
-    · simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uBit, List.map_cons,
-        decodeSymbol_uNt, List.map_nil]
-      change _ ∈ evalForm _ (((bitCode j).map Sum.inr).map Symbol.terminal ++
-        Symbol.nonterminal 7 :: ([] : List (α ⊕ Bool)).map Symbol.terminal)
-      exact mem_evalForm_one.mpr ⟨_, ih fun k hk ↦ hJ k (List.mem_cons_of_mem _ hk),
-        by simp [bitCodes]⟩
+    refine mem_languageFrom_of_rule_one ((bitCode j).map Sum.inr) [] (mem_rules_of_mem_baseRules ?_)
+      (ih fun k hk ↦ hJ k (List.mem_cons_of_mem _ hk)) (by simp [bitCodes])
+    simp only [baseRules, List.mem_append, List.mem_map, List.mem_range]
+    exact Or.inr ⟨j, hj, by simp [Function.comp_def, uBit]⟩
 
 /-- **Membership in the mismatch productions.** Let $P$ be a list of dominoes over a finite
 alphabet with decidable equality, $A$ a nonterminal, $s$ a map from dominoes to words (in use, the
@@ -771,6 +764,22 @@ theorem mem_mismatchRules {side : Domino α → List α} {A i : ℕ} (hi : i < P
   · exact Or.inr (Or.inr ⟨m, hm, Or.inl h⟩)
   · exact Or.inr (Or.inr ⟨m, hm, Or.inr ⟨c, hc, a, ha, h.symm⟩⟩)
 
+/-- **A derivation step through a production with two nonterminals.** Let `α` be a finite
+alphabet with decidable equality, and let `P` be a list of dominoes over `α`. Let `t`, `v` and `s`
+be words over `α ⊕ Bool` and `A`, `B`, `C` nonterminals such that `A → t B v C s` is a production
+of the universality grammar of `P`. If `z₁` is derivable from `B` and `z₂` is derivable from `C`,
+then every word `w = t z₁ v z₂ s` is derivable from `A`. -/
+private theorem mem_languageFrom_of_rule_two {A B C : ℕ} (t v s : List (α ⊕ Bool))
+    (he : (A, t.map Sum.inr ++ uNt B :: (v.map Sum.inr ++ uNt C :: s.map Sum.inr)) ∈
+      (univGrammar P).rules)
+    {z₁ z₂ w : List (α ⊕ Bool)} (hz₁ : z₁ ∈ languageFrom (univGrammar P).toCFG B)
+    (hz₂ : z₂ ∈ languageFrom (univGrammar P).toCFG C) (hw : w = t ++ z₁ ++ v ++ z₂ ++ s) :
+    w ∈ languageFrom (univGrammar P).toCFG A := by
+  refine mem_languageFrom_of_rule he ?_
+  simp only [EncodedCFG.decodeRule, List.map_append, List.map_cons, List.map_map,
+    decodeSymbol_uNt]
+  exact mem_evalForm_two.mpr ⟨z₁, hz₁, z₂, hz₂, hw⟩
+
 /-- **Every mismatched word is derivable from the mismatch nonterminal.** Let $P$ be a list of
 dominoes over a finite alphabet, $s$ a map from dominoes to words (in use, the top or the bottom),
 $w_i = s(d_i)$ for the $i$-th domino $d_i$ of $P$, and $\mathrm{code}(i)$ the unary code of $i$ as
@@ -795,80 +804,49 @@ theorem mismatch_mem {side : Domino α → List α} {A : ℕ}
         have hx' : x' ≠ [] := by
           rintro rfl
           exact hx (by simp [flat])
-        refine mem_languageFrom_of_rule (hrules _ (mem_mismatchRules hi (Or.inr (Or.inl rfl)))) ?_
-        simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uLetter,
-          List.map_cons, decodeSymbol_uNt, map_decodeSymbol_uBit]
-        exact mem_evalForm_one.mpr ⟨_, letters1_mem hx', by simp⟩
+        exact mem_languageFrom_of_rule_one ((side (domino P i)).map Sum.inl)
+          ((bitCode i).map Sum.inr) (hrules _ (mem_mismatchRules hi (Or.inr (Or.inl
+            (by simp [Function.comp_def]; rfl))))) (letters1_mem hx') (by simp)
       · -- `A → wᵢ A code(i)`
         have hx' : x' ≠ flat side P I := fun h ↦ hx (by simp [flat, h])
-        refine mem_languageFrom_of_rule (hrules _ (mem_mismatchRules hi (Or.inl rfl))) ?_
-        simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uLetter,
-          List.map_cons, decodeSymbol_uNt, map_decodeSymbol_uBit]
-        exact mem_evalForm_one.mpr ⟨_, mismatch_mem hrules I hI hlt' x' hx', by simp⟩
+        exact mem_languageFrom_of_rule_one ((side (domino P i)).map Sum.inl)
+          ((bitCode i).map Sum.inr) (hrules _ (mem_mismatchRules hi (Or.inl
+            (by simp [Function.comp_def]; rfl)))) (mismatch_mem hrules I hI hlt' x' hx')
+          (by simp)
     · obtain ⟨m, hm, c, rest, hdrop, rfl | ⟨a, y, ha, rfl⟩⟩ := exists_mismatch_of_not_prefix hpre
       · -- `A → u codes code(i)`
-        refine mem_languageFrom_of_rule
-          (hrules _ (mem_mismatchRules hi (Or.inr (Or.inr ⟨m, hm, Or.inl rfl⟩)))) ?_
-        simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uLetter,
-          List.map_cons, decodeSymbol_uNt, map_decodeSymbol_uBit]
-        exact mem_evalForm_one.mpr ⟨_, codes_mem fun j hj ↦ hlt' j (List.mem_reverse.mp hj),
-          by simp⟩
+        exact mem_languageFrom_of_rule_one (((side (domino P i)).take m).map Sum.inl)
+          ((bitCode i).map Sum.inr) (hrules _ (mem_mismatchRules hi (Or.inr (Or.inr ⟨m, hm,
+            Or.inl (by simp [Function.comp_def]; rfl)⟩))))
+          (codes_mem fun j hj ↦ hlt' j (List.mem_reverse.mp hj)) (by simp)
       · -- `A → u a L* codes code(i)`
         have hc : c ∈ ((side (domino P i)).drop m).take 1 := by simp [hdrop]
-        refine mem_languageFrom_of_rule (hrules _ (mem_mismatchRules hi
-          (Or.inr (Or.inr ⟨m, hm, Or.inr ⟨c, hc, a, mem_others.mpr ha, rfl⟩⟩)))) ?_
-        have e : ((List.take m (side (domino P i))).map uLetter ++ uLetter a :: uNt 3 :: uNt 7 ::
-            (bitCode i).map uBit).map EncodedCFG.decodeSymbol =
-            ((List.take m (side (domino P i)) ++ [a]).map Sum.inl).map Symbol.terminal ++
-              Symbol.nonterminal 3 :: (([] : List (α ⊕ Bool)).map Symbol.terminal ++
-                Symbol.nonterminal 7 :: ((bitCode i).map Sum.inr).map Symbol.terminal) := by
-          simp [Function.comp_def]
-        change _ ∈ evalForm _ (List.map _ _)
-        rw [e]
-        exact mem_evalForm_two.mpr ⟨_, letters_mem y, _,
-          codes_mem fun j hj ↦ hlt' j (List.mem_reverse.mp hj), by simp⟩
+        exact mem_languageFrom_of_rule_two (((side (domino P i)).take m ++ [a]).map Sum.inl) []
+          ((bitCode i).map Sum.inr) (hrules _ (mem_mismatchRules hi (Or.inr (Or.inr ⟨m, hm,
+            Or.inr ⟨c, hc, a, mem_others.mpr ha, by simp [Function.comp_def]; rfl⟩⟩))))
+          (letters_mem y) (codes_mem fun j hj ↦ hlt' j (List.mem_reverse.mp hj)) (by simp)
 
 theorem univVal_zero_le {w : List (α ⊕ Bool)} (hw : w ∈ univVal P 0) :
     w ∈ languageFrom (univGrammar P).toCFG (0 : ℕ) := by
   rcases hw with (⟨x, rfl⟩ | ⟨x, y, rfl⟩ | ⟨u, v, b, a, rfl⟩ | ⟨u, v, rfl⟩) |
     ⟨x, I, hne, hlt, hx, rfl⟩ | ⟨x, I, hne, hlt, hx, rfl⟩
-  · refine mem_languageFrom_of_rule (e := (0, [uNt 3]))
-      (mem_rules_of_mem_baseRules (by simp [baseRules])) ?_
-    change _ ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 3 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal)
-    exact mem_evalForm_one.mpr ⟨_, letters_mem x, by simp⟩
-  · refine mem_languageFrom_of_rule (e := (0, [uNt 3, uBit false, uNt 5]))
-      (mem_rules_of_mem_baseRules (by simp [baseRules])) ?_
-    change _ ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 3 ::
-      ([Sum.inr false].map Symbol.terminal ++ Symbol.nonterminal 5 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal))
-    exact mem_evalForm_two.mpr ⟨_, letters_mem x, _, bits_mem y, by simp⟩
-  · refine mem_languageFrom_of_rule (e := (0, [uNt 6, uBit b, uLetter a, uNt 6]))
-      (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by cases b <;> simp))) ?_
-    change _ ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 6 ::
-      ([Sum.inr b, Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 6 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal))
-    exact mem_evalForm_two.mpr ⟨_, any_mem u, _, any_mem v, by simp⟩
-  · refine mem_languageFrom_of_rule (e := (0, uNt 6 :: (bitCode P.length).map uBit ++ [uNt 6]))
-      (mem_rules_of_mem_baseRules (by simp [baseRules])) ?_
-    simp only [EncodedCFG.decodeRule, List.map_cons, List.map_append, decodeSymbol_uNt,
-      map_decodeSymbol_uBit, List.map_nil]
-    change _ ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 6 ::
-      (((bitCode P.length).map Sum.inr).map Symbol.terminal ++ Symbol.nonterminal 6 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal))
-    exact mem_evalForm_two.mpr ⟨_, any_mem u, _, any_mem v, by simp⟩
-  · refine mem_languageFrom_of_rule (e := (0, [uNt 1]))
-      (mem_rules_of_mem_baseRules (by simp [baseRules])) ?_
-    change _ ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 1 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal)
-    refine mem_evalForm_one.mpr ⟨_, mismatch_mem (fun e he ↦ ?_) I hne hlt x hx, by simp⟩
-    simp [univGrammar, he]
-  · refine mem_languageFrom_of_rule (e := (0, [uNt 2]))
-      (mem_rules_of_mem_baseRules (by simp [baseRules])) ?_
-    change _ ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 2 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal)
-    refine mem_evalForm_one.mpr ⟨_, mismatch_mem (fun e he ↦ ?_) I hne hlt x hx, by simp⟩
-    simp [univGrammar, he]
+  · exact mem_languageFrom_of_rule_one [] [] (mem_rules_of_mem_baseRules (by simp [baseRules]))
+      (letters_mem x) (by simp)
+  · exact mem_languageFrom_of_rule_two [] [Sum.inr false] []
+      (mem_rules_of_mem_baseRules (by simp [baseRules, uBit])) (letters_mem x) (bits_mem y)
+      (by simp)
+  · exact mem_languageFrom_of_rule_two [] [Sum.inr b, Sum.inl a] []
+      (mem_rules_of_mem_baseRules (mem_baseRules_letter _ a (by cases b <;> simp [uLetter, uBit])))
+      (any_mem u) (any_mem v) (by simp)
+  · exact mem_languageFrom_of_rule_two [] ((bitCode P.length).map Sum.inr) []
+      (mem_rules_of_mem_baseRules (by simp [baseRules, Function.comp_def, uBit])) (any_mem u)
+      (any_mem v) (by simp)
+  · exact mem_languageFrom_of_rule_one (B := 1) [] []
+      (mem_rules_of_mem_baseRules (by simp [baseRules]))
+      (mismatch_mem (fun e he ↦ by simp [univGrammar, he]) I hne hlt x hx) (by simp)
+  · exact mem_languageFrom_of_rule_one (B := 2) [] []
+      (mem_rules_of_mem_baseRules (by simp [baseRules]))
+      (mismatch_mem (fun e he ↦ by simp [univGrammar, he]) I hne hlt x hx) (by simp)
 
 /-- **The language of the universality grammar.** Let $\alpha$ be a finite alphabet with decidable
 equality, let $P$ be a list of dominoes over $\alpha$ of length $m$, and for $i < m$ let $t_i$ and

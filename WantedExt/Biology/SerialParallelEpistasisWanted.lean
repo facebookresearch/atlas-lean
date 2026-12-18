@@ -9,7 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.EpistasisPropagationWanted
+public import Domains.Biology.Dynamics.EpistasisPropagation
+public import Domains.Biology.Dynamics.SystemsBiology
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 
 @[expose] public section

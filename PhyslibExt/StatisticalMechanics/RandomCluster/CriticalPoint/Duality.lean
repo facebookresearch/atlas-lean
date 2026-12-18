@@ -140,13 +140,12 @@ variable {Ω : Type*} [Fintype Ω] [Nonempty Ω]
 /-! ## B. Radon–Nikodym sandwich and crossing estimates -/
 
 lemma dlt_rn_sandwich (w w' : Ω → ℝ) (q : ℝ) (hq : 1 ≤ q) (c : ℕ)
-    (hw'pos : ∀ ω, 0 < w' ω) (hwpos : ∀ ω, 0 < w ω)
+    (hw'pos : ∀ ω, 0 < w' ω)
     (hlb : ∀ ω, q ^ (-(c : ℤ)) * w' ω ≤ w ω)
     (hub : ∀ ω, w ω ≤ q ^ (c : ℤ) * w' ω) (A : Finset Ω) :
     (∑ ω ∈ A, w ω) / (∑ ω, w ω) ≤ q ^ (2 * c) * ((∑ ω ∈ A, w' ω) / (∑ ω, w' ω)) := by
   have hq0 : (0 : ℝ) < q := lt_of_lt_of_le one_pos hq
   have hqc : (0 : ℝ) < q ^ c := by positivity
-  have hSwpos : 0 < ∑ ω, w ω := Finset.sum_pos (fun ω _ => hwpos ω) Finset.univ_nonempty
   have hSw'pos : 0 < ∑ ω, w' ω := Finset.sum_pos (fun ω _ => hw'pos ω) Finset.univ_nonempty
   have hnum : ∑ ω ∈ A, w ω ≤ q ^ c * ∑ ω ∈ A, w' ω := by
     rw [Finset.mul_sum]; refine Finset.sum_le_sum (fun ω _ => ?_)

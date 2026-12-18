@@ -9,23 +9,24 @@ LICENSE file in the root directory of this source tree.
 /-
 # Local connectivity of real quadratic Julia sets (Milnor)
 
-Milnor, Problems in holomorphic dynamics (Stony Brook, 1992), problems on local connectivity,
-Problem 13: for every real `c ∈ [-2, 1/4]`, is the Julia set of `f_c(z) = z² + c` locally connected?
+Milnor, Problems on local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems in
+holomorphic dynamics (Stony Brook, 1992), Problem 13: for every real `c ∈ [-2, 1/4]`, is the Julia
+set of `f_c(z) = z² + c` locally connected?
 -/
 
 module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import WantedExt.Dynamics.NowhereDenseJuliaSetPositiveAreaAMR52Problem0041Wanted
+public import MathlibExt.Dynamics.QuadraticJuliaSet
 
 @[expose] public section
 
 namespace MathlibExt.Dynamics.RealQuadraticJuliaLocallyConnectedAMR52Problem0038Wanted
 
 /-!
-Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
-Problems on local connectivity, Problem 13,
+Source: J. Milnor, Problems on local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems
+in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209, Problem 13,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300038
 (`AMR-052-0038`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -43,14 +44,14 @@ def realQuadraticJuliaSetsLocallyConnected : Prop :=
 
 /--
 Resolved true: Levin and van Strien prove that the Julia set of `z² + c` is locally connected for
-every real `c ∈ [-2, 1/4]` (and totally disconnected for the other real `c`). Source: J. Milnor
-(ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209, Problems on local
-connectivity, Problem 13, https://www.math.stonybrook.edu/open-problems-dynamical-systems;
-resolution: G. Levin and S. van Strien, Local connectivity of the Julia set of real polynomials,
-Ann. of Math. (2) 147 (1998); arXiv:math/9504227, Main Theorem (abstract): for z^d + c with d even
-and c real the Julia set is either totally disconnected or locally connected; 'In particular, the
-Julia set of z² + c is locally connected if c ∈ [-2, 1/4] and totally disconnected otherwise',
-https://doi.org/10.2307/120958.
+every real `c ∈ [-2, 1/4]` (and totally disconnected for the other real `c`). Source: J. Milnor,
+Problems on local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems in holomorphic
+dynamics (Stony Brook, 1992), arXiv:math/9205209, Problem 13,
+https://www.math.stonybrook.edu/open-problems-dynamical-systems; resolution: G. Levin and S. van
+Strien, Local connectivity of the Julia set of real polynomials, Ann. of Math. (2) 147 (1998);
+arXiv:math/9504227, Main Theorem (abstract): for z^d + c with d even and c real the Julia set is
+either totally disconnected or locally connected; 'In particular, the Julia set of z² + c is locally
+connected if c ∈ [-2, 1/4] and totally disconnected otherwise', https://doi.org/10.2307/120958.
 -/
 public theorem_wanted realQuadraticJuliaSetsLocallyConnected_holds :
     realQuadraticJuliaSetsLocallyConnected

@@ -64,14 +64,12 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(
             rendered,
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
-            "# ATLAS roadmap\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
+            "# The Graph of Mathematics\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
             "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
-            "## Domains\n\nApplication-specific models and their roadmaps.\n\n"
-            "- [Browse Domains](../coverage/README.md#domains)\n\n"
-            "## CSLibExt\n\nComputer-science developments and their roadmaps.\n\n"
-            "- [Browse CSLibExt](../coverage/README.md#cslibext)\n\n"
-            "## PhyslibExt\n\nPhysics developments and their roadmaps.\n\n"
-            "- [Browse PhyslibExt](../coverage/README.md#physlibext)\n",
+            "## Lean libraries\n\nThe same pages, by the Lean library that holds their declarations.\n\n"
+            "- [Domains](../coverage/README.md#domains): application-specific models.\n"
+            "- [CSLibExt](../coverage/README.md#cslibext): computer-science developments.\n"
+            "- [PhyslibExt](../coverage/README.md#physlibext): physics developments.\n",
         )
 
     def test_a_subject_without_a_region_still_appears(self):
@@ -278,7 +276,7 @@ class NavigationTests(unittest.TestCase):
     def test_an_unplaced_module_is_listed_as_not_yet_classified(self):
         targets = [_target(0, module="MathlibExt/Geometry/NewTopic"), _target(1, module="MathlibExt/Geometry/NewTopic")]
         (field,) = wiki.subject_tree("Geometry", targets, TAXONOMY).children
-        self.assertEqual(field.title, "Not yet classified")
+        self.assertEqual(field.title, "Unsorted yet")
         self.assertEqual([topic.title for topic in field.children], ["New Topic"])
 
     def test_a_module_with_one_article_is_that_article(self):
@@ -412,6 +410,49 @@ This section studies the distances determined by finite point configurations.
         wiki.assign_paths(page, directory, kept)
         self.assertEqual([target.path.name for target in (first, second, moved, renamed, twin)],
                          ["hasse-bound-3.md", "hasse-bound.md", "hasse-bound-2.md", "kraft.md", "hasse-bound-4.md"])
+
+    def test_a_folder_keeps_its_name_when_its_heading_changes(self):
+        # A module's pages are in old-heading/, one of them in a part of it; its heading now gives the slug new-heading.
+        first, second, fresh = _target(0), _target(1), _target(2)
+        directory = wiki.ROADMAP / "Geometry"
+        kept = {first.lean: directory / "old-heading/result-0.md", second.lean: directory / "old-heading/part-01/result-1.md"}
+        module = wiki.Container("New heading", "new-heading", [first, second, fresh], navigation="module")
+        other = wiki.Container("Other", "other", [_target(3)])
+        root = wiki.Container("Geometry", "geometry", [module, other])
+        wiki.assign_paths(root, directory, kept)
+        # The folder, and so every page in it, stays where it is; a page new to it goes there too.
+        self.assertEqual((module.path, first.path, fresh.path), (directory / "old-heading/README.md",
+                         directory / "old-heading/result-0.md", directory / "old-heading/result-2.md"))
+        self.assertEqual(other.path, directory / "other/README.md")
+        # Without pages yet, or with pages in two folders, a folder takes its title's slug.
+        split = {first.lean: directory / "a/result-0.md", second.lean: directory / "b/result-1.md"}
+        for pages in ({}, split):
+            module.slug = "new-heading"
+            wiki.assign_paths(wiki.Container("Geometry", "geometry", [module]), directory, pages)
+            self.assertEqual(module.path, directory / "new-heading/README.md")
+
+    def test_a_folder_keeps_its_old_name_only_when_no_sibling_takes_it(self):
+        # The old folder's name is now another folder's own slug: that folder has it, and the renamed one its new slug.
+        first = _target(0)
+        directory = wiki.ROADMAP / "Geometry"
+        kept = {first.lean: directory / "old-heading/result-0.md"}
+        module = wiki.Container("New heading", "new-heading", [first], navigation="module")
+        sibling = wiki.Container("Old heading", "old-heading", [_target(1)], navigation="module")
+        part = wiki.Container("Part 1 of 2", "part-01", [_target(2)], navigation="transparent")
+        wiki.assign_paths(wiki.Container("Geometry", "geometry", [module, sibling, part]), directory, kept)
+        self.assertEqual((module.path, sibling.path), (directory / "new-heading/README.md", directory / "old-heading/README.md"))
+        # A pagination part never takes another name: its number follows the layout.
+        self.assertEqual(part.path, directory / "part-01/README.md")
+
+    def test_two_folders_whose_pages_share_one_old_folder_both_take_their_slugs(self):
+        # Both folders' pages are in old-heading/ (one was split out of the other): neither can tell it was that folder.
+        first, second = _target(0), _target(1)
+        directory = wiki.ROADMAP / "Geometry"
+        kept = {first.lean: directory / "old-heading/result-0.md", second.lean: directory / "old-heading/result-1.md"}
+        one = wiki.Container("One", "one", [first], navigation="module")
+        two = wiki.Container("Two", "two", [second], navigation="module")
+        wiki.assign_paths(wiki.Container("Geometry", "geometry", [one, two]), directory, kept)
+        self.assertEqual((one.path, two.path), (directory / "one/README.md", directory / "two/README.md"))
 
     def test_a_placement_may_name_its_topic_s_folder(self):
         title = "Inaccessible entropy and universal one-way hashing"
@@ -550,9 +591,10 @@ These are entry points, not separate graph regions.
 class LibraryNavigationTests(unittest.TestCase):
     def test_root_keeps_mathematical_regions_and_adds_library_entry_points(self):
         rendered = wiki.render_roadmap_root(TAXONOMY, ["Geometry", "Algebra"], None)
+        self.assertEqual(rendered.count("## Lean libraries\n"), 1)
         for library in ("Domains", "CSLibExt", "PhyslibExt"):
-            self.assertEqual(rendered.count(f"## {library}\n"), 1)
-            self.assertIn(f"(../coverage/README.md#{library.lower()})", rendered)
+            self.assertEqual(rendered.count(f"## {library}\n"), 0)
+            self.assertEqual(rendered.count(f"- [{library}](../coverage/README.md#{library.lower()}): "), 1)
         self.assertIn("[Geometry](Geometry/README.md)", rendered)
         self.assertIn("[Algebra](Algebra/README.md)", rendered)
         self.assertEqual(wiki.regions(TAXONOMY, ["Geometry", "Algebra"]), {

@@ -191,34 +191,39 @@ private lemma HasGoodPayloads.add {Good : V → Multiset ι → Prop} {t : V} {n
   · rw [Multiset.sum_add, pay_add]
     exact add_le_add h3 h3'
 
-/-- A sub-configuration of any size up to the size of `C`. -/
-private lemma exists_le_size_eq (C : Cfg V ι) {n : ℕ} (hn : n ≤ size C) :
-    ∃ D ≤ C, size D = n := by
+private lemma exists_le_sum_eq (f : V → ℕ) {n : ℕ} (hn : n ≤ ∑ v, f v) :
+    ∃ e : V → ℕ, e ≤ f ∧ ∑ v, e v = n := by
   classical
-  suffices H : ∀ s : Finset V, ∀ n ≤ ∑ v ∈ s, Multiset.card (C v),
-      ∃ D ≤ C, (∀ v ∉ s, D v = 0) ∧ ∑ v ∈ s, Multiset.card (D v) = n by
-    obtain ⟨D, h1, -, h3⟩ := H Finset.univ n hn
-    exact ⟨D, h1, h3⟩
+  suffices H : ∀ s : Finset V, ∀ n ≤ ∑ v ∈ s, f v,
+      ∃ e : V → ℕ, e ≤ f ∧ (∀ v ∉ s, e v = 0) ∧ ∑ v ∈ s, e v = n by
+    obtain ⟨e, h1, -, h3⟩ := H Finset.univ n hn
+    exact ⟨e, h1, h3⟩
   intro s
   induction s using Finset.induction_on with
   | empty =>
     intro n hn
-    exact ⟨0, fun v => Multiset.zero_le _, fun _ _ => rfl, by rw [Finset.sum_empty] at hn ⊢; omega⟩
+    exact ⟨0, fun v => Nat.zero_le _, fun _ _ => rfl, by rw [Finset.sum_empty] at hn ⊢; omega⟩
   | insert a s ha ih =>
     intro n hn
     rw [Finset.sum_insert ha] at hn
-    obtain ⟨D, hD, hout, hsum⟩ := ih (n - min n (Multiset.card (C a))) (by omega)
-    obtain ⟨t, ht, htc⟩ := exists_le_card_eq' (C a) (min n (Multiset.card (C a))) (min_le_right _ _)
-    refine ⟨Function.update D a t, fun v => ?_, fun v hv => ?_, ?_⟩
+    obtain ⟨e, he, hout, hsum⟩ := ih (n - min n (f a)) (by omega)
+    refine ⟨Function.update e a (min n (f a)), fun v => ?_, fun v hv => ?_, ?_⟩
     · by_cases hv : v = a
-      · subst hv; simpa using ht
-      · simpa [hv] using hD v
+      · subst hv; simp
+      · simpa [hv] using he v
     · have hva : v ≠ a := fun h => hv (h ▸ Finset.mem_insert_self _ _)
       simp [hva, hout v (fun h => hv (Finset.mem_insert_of_mem h))]
-    · rw [Finset.sum_insert ha, Function.update_self, htc,
+    · rw [Finset.sum_insert ha, Function.update_self,
         Finset.sum_congr rfl fun v hv => by rw [Function.update_of_ne (ne_of_mem_of_not_mem hv ha)],
         hsum]
       omega
+
+/-- A sub-configuration of any size up to the size of `C`. -/
+private lemma exists_le_size_eq (C : Cfg V ι) {n : ℕ} (hn : n ≤ size C) :
+    ∃ D ≤ C, size D = n := by
+  obtain ⟨e, he, hesum⟩ := exists_le_sum_eq (fun v => Multiset.card (C v)) hn
+  choose D hD hDc using fun v => exists_le_card_eq' (C v) (e v) (he v)
+  exact ⟨D, hD, by simp only [size, hDc, hesum]⟩
 
 /-- Lifting `e` groups of `k` pebbles, each group combined into one pebble. -/
 private lemma lift_groups {P Q : Multiset ι → Prop} {k : ℕ}
@@ -285,33 +290,6 @@ omit [Fintype V] in
 private lemma AllGood.mono {Good : V → Multiset ι → Prop} {C D : Cfg V ι} (h : AllGood Good C)
     (hD : D ≤ C) : AllGood Good D :=
   fun v b hb => h v b (Multiset.mem_of_le (hD v) hb)
-
-private lemma exists_le_sum_eq (f : V → ℕ) {n : ℕ} (hn : n ≤ ∑ v, f v) :
-    ∃ e : V → ℕ, e ≤ f ∧ ∑ v, e v = n := by
-  classical
-  suffices H : ∀ s : Finset V, ∀ n ≤ ∑ v ∈ s, f v,
-      ∃ e : V → ℕ, e ≤ f ∧ (∀ v ∉ s, e v = 0) ∧ ∑ v ∈ s, e v = n by
-    obtain ⟨e, h1, -, h3⟩ := H Finset.univ n hn
-    exact ⟨e, h1, h3⟩
-  intro s
-  induction s using Finset.induction_on with
-  | empty =>
-    intro n hn
-    exact ⟨0, fun v => Nat.zero_le _, fun _ _ => rfl, by rw [Finset.sum_empty] at hn ⊢; omega⟩
-  | insert a s ha ih =>
-    intro n hn
-    rw [Finset.sum_insert ha] at hn
-    obtain ⟨e, he, hout, hsum⟩ := ih (n - min n (f a)) (by omega)
-    refine ⟨Function.update e a (min n (f a)), fun v => ?_, fun v hv => ?_, ?_⟩
-    · by_cases hv : v = a
-      · subst hv; simp
-      · simpa [hv] using he v
-    · have hva : v ≠ a := fun h => hv (h ▸ Finset.mem_insert_self _ _)
-      simp [hva, hout v (fun h => hv (Finset.mem_insert_of_mem h))]
-    · rw [Finset.sum_insert ha, Function.update_self,
-        Finset.sum_congr rfl fun v hv => by rw [Function.update_of_ne (ne_of_mem_of_not_mem hv ha)],
-        hsum]
-      omega
 
 /-- Lifting groups of `k` pebbles along a matching, given how to combine each group. -/
 private lemma extract_lift [DecidableEq ι] {P Q : V → Multiset ι → Prop} {k : ℕ} (hk : 1 ≤ k)

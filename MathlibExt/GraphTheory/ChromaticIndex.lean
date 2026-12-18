@@ -22,6 +22,8 @@ which `Nat.card E` colours always achieve and which is zero exactly when there a
 
 * J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring", arXiv:1508.01820v1
   (2015), Section 1.
+* Reinhard Diestel, *Graph Theory*, 6th ed., [Chapter 5, p. 124](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=2),
+  for colourings of a simple graph’s edges and its line graph.
 * G. Chen, G. Jing and W. Zang, "Proof of the Goldberg–Seymour conjecture on edge–colorings of
   multigraphs", Journal of Combinatorial Optimization 50(3), article 23 (2025), Sections 1 and 2.1.
 -/
@@ -39,14 +41,22 @@ public noncomputable def chromaticIndex {V E : Type*} [Finite E]
 /-- **Chromatic index of a loopless multigraph.** Let `M` be a loopless multigraph with finitely
 many edges. A proper edge colouring with `k` colours is a map from edge identities to `Fin k`
 giving distinct colours to distinct edges sharing an endpoint, including parallel edges. The
-chromatic index is the least natural number admitting such a colouring (McDonald, Section 1,
-p. 1). Since the edges are finite, a colouring exists with `Nat.card E` colours, and the chromatic
+chromatic index is the least natural number admitting such a colouring.
+Since the edges are finite, a colouring exists with `Nat.card E` colours, and the chromatic
 index is zero exactly when the edge type is empty.
 
-Sources: G. Chen, G. Jing and W. Zang, "Proof of the Goldberg–Seymour conjecture on edge–colorings
-of multigraphs", Journal of Combinatorial Optimization 50(3), article 23 (2025),
-doi:10.1007/s10878-025-01348-6, Sections 1 and 2.1; J. McDonald, "On Galvin orientations of line
-graphs and list-edge-colouring", arXiv:1508.01820v1 (2015), Section 1, p. 1. -/
+Sources:
+- G. Chen, G. Jing and W. Zang, *Proof of the Goldberg–Seymour conjecture on edge–colorings
+  of multigraphs*, Journal of Combinatorial Optimization 50(3), article 23 (2025),
+  doi:10.1007/s10878-025-01348-6, Sections 1 and 2.1. The [introduction, p. 2](https://arxiv.org/pdf/1901.10316v2#page=2)
+  defines the chromatic index of a multigraph as the minimum number of colours in a proper
+  edge colouring.
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [Chapter 5, p. 124](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=2),
+  identifies edge colouring with vertex colouring of the line graph for simple graphs.
+  The finite-edge bound and the empty-edge characterization are proved here.
+- J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring",
+  arXiv:1508.01820v1 (2015), Section 1, p. 1. -/
 public theorem chromaticIndex_spec {V E : Type*} [Finite E]
     (M : SimpleGraph.EdgeIndexedMultigraph V E) :
     (∀ k : ℕ, chromaticIndex M ≤ k ↔

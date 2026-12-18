@@ -19,7 +19,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
 public import Mathlib.GroupTheory.OrderOfElement
 public import MathlibExt.GroupTheory.HyperbolicGroup
-public import WantedExt.GroupTheory.PrenexSentenceShared
+public import MathlibExt.GroupTheory.PrenexSentenceShared
 
 @[expose] public section
 
@@ -63,9 +63,9 @@ Source:
 E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook,
 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.71 (A. G. Myasnikov,
 O. G. Kharlampovich); resolution: O. Kharlampovich and A. Myasnikov, Decidability of the elementary
-theory of a torsion-free hyperbolic group, arXiv:1303.0760, Theorem 3 (the elementary theory of a
-torsion-free hyperbolic group is decidable); Kourovka Archive, Problem 16.71 (Yes, it is),
-https://arxiv.org/abs/1303.0760.
+theory of a torsion-free hyperbolic group, preprint, arXiv:1303.0760, Theorem 3 (the elementary
+theory of a torsion-free hyperbolic group is decidable); Kourovka Archive, Problem 16.71 (Yes, it
+is), https://arxiv.org/abs/1303.0760.
 -/
 public theorem_wanted torsionFreeHyperbolicTheoryDecidable_holds :
     torsionFreeHyperbolicTheoryDecidable

@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.HasLaw
 public import MathlibExt.Probability.MonteCarloRate
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Proportional stratification
@@ -23,7 +24,9 @@ both within and across cells; it is not the law of an i.i.d. sample from `μ`.
 Art B. Owen, *Monte Carlo Theory, Methods and Examples*, chapter 8, §8.4, equations (8.8),
 (8.9), (8.12)–(8.14): variance of the stratified mean, within/between decomposition, and
 proportional allocation. The equal-budget criterion below is an algebraic consequence for
-constant positive costs per draw and exact integer allocations, not a rounding rule.
+constant positive costs per draw and exact integer allocations, not a rounding rule. The means of
+the two estimators, the stratified estimator with positive counts and the plain mean of `n > 0`
+independent draws, are `∫ f dμ` (Owen, equations (8.6)–(8.7) and (2.1), (2.4)).
 -/
 
 @[expose] public section
@@ -72,8 +75,12 @@ theorem integral_eq_sum_cond {g : α → ℝ} (hg : Integrable g μ) :
       change _ = S.weight j * ((S.weight j)⁻¹ * _)
       rw [← mul_assoc, mul_inv_cancel₀ (S.weight_pos j).ne', one_mul]
 
+/-- For a finite measurable stratification `S` of a probability measure `μ`, conditioning `μ` on
+any cell `S.cell j` gives a probability measure. Each cell has nonzero mass by definition of `S`. -/
+private instance isProbabilityMeasure_cond_cell (j : J) : IsProbabilityMeasure μ[|S.cell j] :=
+  cond_isProbabilityMeasure (S.mass_ne_zero j)
+
 lemma sum_weights : ∑ j, S.weight j = 1 := by
-  have (j : J) := cond_isProbabilityMeasure (S.mass_ne_zero j)
   simpa using (S.integral_eq_sum_cond (integrable_const (1 : ℝ))).symm
 
 omit [IsProbabilityMeasure μ] in
@@ -98,7 +105,6 @@ theorem variance_eq_within_add_between {f : α → ℝ} (hf : MemLp f 2 μ) :
     withinVariance, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   let ν := μ[|S.cell j]
-  have : IsProbabilityMeasure ν := cond_isProbabilityMeasure (S.mass_ne_zero j)
   have hf' : MemLp f 2 ν := S.memLp_cond hf j
   have hmean : ν[g] = ν[f] - μ[f] := by
     simp [g, integral_sub (hf'.integrable one_le_two) (integrable_const _)]
@@ -117,10 +123,14 @@ def sampleLaw (k : J → ℕ) : Measure ((Σ j, Fin (k j)) → α) :=
 population law conditioned on cell $j$: evaluation at $(j,i)$ is a measure-preserving map
 from the product space to the population space with that conditional measure. -/
 theorem measurePreserving_draw (k : J → ℕ) (t : Σ j, Fin (k j)) :
-    MeasurePreserving (Function.eval t) (S.sampleLaw k) μ[|S.cell t.1] := by
-  let (i : Σ j, Fin (k j)) : IsProbabilityMeasure μ[|S.cell i.1] :=
-    cond_isProbabilityMeasure (S.mass_ne_zero _)
-  exact measurePreserving_eval (fun i : Σ j, Fin (k j) ↦ μ[|S.cell i.1]) t
+    MeasurePreserving (Function.eval t) (S.sampleLaw k) μ[|S.cell t.1] :=
+  measurePreserving_eval (fun i : Σ j, Fin (k j) ↦ μ[|S.cell i.1]) t
+
+-- A local convenience: a draw of a square-integrable `f` is square-integrable under
+-- `S.sampleLaw k`, by `memLp_cond` and `measurePreserving_draw`.
+theorem memLp_draw {f : α → ℝ} (hf : MemLp f 2 μ) (k : J → ℕ) (t : Σ j, Fin (k j)) :
+    MemLp (fun x ↦ f (x t)) 2 (S.sampleLaw k) :=
+  (S.memLp_cond hf t.1).comp_measurePreserving (S.measurePreserving_draw k t)
 
 /-- Weight the empirical mean of $f$ in each cell $j$ by the cell's real mass and sum
 over the cells. With positive counts $k_j$, the cell mean is the sum of its $k_j$ observations
@@ -156,8 +166,6 @@ theorem variance_estimator {f : α → ℝ} (hf : MemLp f 2 μ) {k : J → ℕ} 
     Var[S.estimator f k; S.sampleLaw k] = ∑ j, S.weight j ^ 2 * Var[f; μ[|S.cell j]] / k j := by
   let a := fun j ↦ S.weight j / k j
   let ν := fun t : Σ j, Fin (k j) ↦ μ[|S.cell t.1]
-  let (t : Σ j, Fin (k j)) : IsProbabilityMeasure (ν t) :=
-    cond_isProbabilityMeasure (S.mass_ne_zero _)
   have he : S.estimator f k = ∑ t : Σ j, Fin (k j), fun x ↦ a t.1 * f (x t) := by
     funext x
     simp only [estimator, Finset.sum_apply, Fintype.sum_sigma, ← Finset.mul_sum]
@@ -198,7 +206,7 @@ theorem variance_proportional_of_indep {Ω : Type*} [MeasurableSpace Ω] {P : Me
     Var[fun ω ↦ S.estimator f k (fun t ↦ X t ω); P] = S.withinVariance f / n := by
   have hjoint : HasLaw (fun ω t ↦ X t ω) (S.sampleLaw k) P := hi.hasLaw_pi hX
   have hcoord (t : Σ j, Fin (k j)) : AEMeasurable (fun x ↦ f (x t)) (S.sampleLaw k) :=
-    ((S.memLp_cond hf t.1).comp_measurePreserving (S.measurePreserving_draw k t)).aemeasurable
+    (S.memLp_draw hf k t).aemeasurable
   have he : AEMeasurable (S.estimator f k) (S.sampleLaw k) := by
     apply Finset.aemeasurable_fun_sum
     intro j _
@@ -266,6 +274,69 @@ theorem equal_budget {f : α → ℝ} (hf : MemLp f 2 μ) {k : J → ℕ} {ns np
   rw [S.variance_proportional hf hs' hk, variance_plainMean hf hp', budget hs' hs hns,
     budget hp' hp hnp, div_le_div_iff_of_pos_right hC]
   exact ⟨rfl, rfl, Iff.rfl⟩
+
+/-! ### Means of the estimators -/
+
+/-- **The sampling law is a probability measure.** For every array of counts `k`, the law
+`S.sampleLaw k` of independent draws from the conditional laws of the cells is a probability
+measure.
+
+Source: derived here: it is a product of the conditional laws `μ[|S.cell j]`, which are
+probability measures as the cells have positive mass. -/
+instance isProbabilityMeasure_sampleLaw (k : J → ℕ) : IsProbabilityMeasure (S.sampleLaw k) := by
+  unfold sampleLaw
+  infer_instance
+
+omit [IsProbabilityMeasure μ] in
+/-- **Integrability on a stratum.** Let $C$ be a cell of a finite measurable stratification of a
+measure $\mu$, with $\mu(C) \ne 0$. A real function integrable under $\mu$ is integrable under the
+scaled restriction $\mu(C)^{-1}\,\mu|_C$. When the cell has infinite mass, this scaled restriction
+is the zero measure.
+
+Source: derived here, by restricting the integrable function to the cell and scaling the measure
+by the finite scalar $\mu(C)^{-1}$. -/
+theorem integrable_cond {f : α → ℝ} (hf : Integrable f μ) (j : J) : Integrable f μ[|S.cell j] :=
+  hf.restrict.smul_measure (ENNReal.inv_ne_top.mpr (S.mass_ne_zero j))
+
+-- A local convenience: the draw `t = (j, i)` has mean `∫ f dμ[|S.cell j]` under `S.sampleLaw k`,
+-- which is Mathlib's `integral_comp_eval` for the product of the conditional laws.
+theorem integral_draw {f : α → ℝ} (hf : Integrable f μ) (k : J → ℕ) (t : Σ j, Fin (k j)) :
+    ∫ x, f (x t) ∂(S.sampleLaw k) = (μ[|S.cell t.1])[f] :=
+  integral_comp_eval (S.integrable_cond hf t.1).aestronglyMeasurable
+
+/-- **The stratified estimator is unbiased.** If a real function `f` is integrable under `μ` and
+every count `k j` is positive, the stratified estimator has mean `∫ f dμ` under the sampling law:
+
+`∫ S.estimator f k d(S.sampleLaw k) = ∫ f dμ`.
+
+Source: A. B. Owen, *Monte Carlo theory, methods and examples* (2013), Section 8.4, equations
+(8.6) and (8.7), stated there for a density on a domain, strata of positive probability and
+`n_j > 0` independent draws from the conditional density of each stratum; derived here for a
+probability measure `μ` and an integrable `f`, from `integral_eq_sum_cond`. -/
+theorem integral_estimator {f : α → ℝ} (hf : Integrable f μ) {k : J → ℕ} (hk : ∀ j, 0 < k j) :
+    ∫ x, S.estimator f k x ∂(S.sampleLaw k) = μ[f] := by
+  have hint (t : Σ j, Fin (k j)) : Integrable (fun x ↦ f (x t)) (S.sampleLaw k) :=
+    (S.measurePreserving_draw k t).integrable_comp_of_integrable (S.integrable_cond hf t.1)
+  simp only [estimator]
+  rw [integral_finsetSum _ fun j _ ↦
+    ((integrable_finsetSum _ fun i _ ↦ hint ⟨j, i⟩).div_const _).const_mul _,
+    S.integral_eq_sum_cond hf]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [integral_const_mul, integral_div, integral_finsetSum _ fun i _ ↦ hint ⟨j, i⟩]
+  simp_rw [S.integral_draw hf k]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp [(Nat.cast_pos.2 (hk j)).ne']
+
+-- A specialisation for callers: the plain mean of `n > 0` independent draws from `μ` has mean
+-- `∫ f dμ`. This is main's `integral_sample_mean` for the coordinates `x ↦ f (x i)` of the product
+-- of `n` copies of `μ`, with Mathlib's `integrable_comp_eval` and `integral_comp_eval`.
+theorem integral_plainMean {f : α → ℝ} (hf : Integrable f μ) {n : ℕ} (hn : 0 < n) :
+    ∫ x, plainMean f n x ∂(Measure.pi fun _ : Fin n ↦ μ) = μ[f] := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have h := integral_sample_mean (μ := Measure.pi fun _ : Fin n ↦ μ)
+    (X := fun i (x : Fin n → α) ↦ f (x i)) (mu := μ[f])
+    (fun _ ↦ integrable_comp_eval hf) (fun _ ↦ integral_comp_eval hf.aestronglyMeasurable)
+  simpa only [plainMean, Fintype.card_fin] using h
 
 end Stratification
 end MathlibExt.Probability

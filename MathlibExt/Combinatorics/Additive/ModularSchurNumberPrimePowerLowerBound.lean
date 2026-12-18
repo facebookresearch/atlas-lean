@@ -31,7 +31,7 @@ For prime `p`, positive `i` and `l` with `l` not congruent to `1` modulo `p`, an
   https://www.combinatorics.org/ojs/index.php/eljc/article/view/v20i2p61
 * The color indexing follows `modularSchurNumber_two_mul.partition_of_not_modEq` in
   `MathlibExt.Combinatorics.Additive.ModularSchurNumbers`; the bound on admissible
-  intervals uses that module's public `not_isSumFreeMod_of_dvd_mem`.
+  intervals uses that module's public `le_modularSchurNumber_iff`.
 -/
 
 namespace MetaMathlibExt
@@ -48,31 +48,22 @@ public theorem le_modularSchurNumber_prime_pow (p i k l : ℕ) (hp : p.Prime) (h
     (hl : 0 < l) (hlp : ¬ l ≡ 1 [MOD p]) (hk : 1 ≤ k) (hkp : k ≤ p - 1) :
     k ≤ modularSchurNumber (p ^ i) k l := by
   have hpow : p ≤ p ^ i := Nat.le_pow hi
-  apply le_csSup (s := {n | HasSumFreePartitionMod (p ^ i) k l n})
-  · -- An admissible interval cannot contain the modulus.
-    refine ⟨p ^ i - 1, fun n hn => ?_⟩
-    by_contra! hn'
-    obtain ⟨c, hc⟩ := hn
-    have hm : 1 ≤ p ^ i := Nat.pow_pos hp.pos
-    have hmem : ((p ^ i : ℕ) : ℤ) ∈
-        {x : ℤ | ∃ a : ℕ, 1 ≤ a ∧ a ≤ n ∧ c a = c (p ^ i) ∧ x = a} :=
-      ⟨p ^ i, hm, by omega, rfl, rfl⟩
-    exact not_isSumFreeMod_of_dvd_mem (p ^ i) l hmem (dvd_refl _) (hc (c (p ^ i)))
-  · -- On `[1, k]`, the class of `j` is contained in `{j + 1}`.
-    let c (a : ℕ) : Fin k := ⟨(a - 1) % k, Nat.mod_lt _ hk⟩
-    refine ⟨c, fun j => ?_⟩
-    have hsub : {x : ℤ | ∃ a : ℕ, 1 ≤ a ∧ a ≤ k ∧ c a = j ∧ x = a} ⊆
-        ({((j.val + 1 : ℕ) : ℤ)} : Set ℤ) := by
-      rintro x ⟨a, ha, hak, hc, rfl⟩
-      have hval := congrArg Fin.val hc
-      change (a - 1) % k = j.val at hval
-      rw [Nat.mod_eq_of_lt (by omega : a - 1 < k)] at hval
-      have heq : a = j.val + 1 := by omega
-      simp [heq]
-    have hjk : j.val + 1 ≤ k := Nat.succ_le_of_lt j.isLt
-    have hjp : j.val + 1 < p ^ i := by omega
-    have hndvd := Nat.not_dvd_of_pos_of_lt (Nat.succ_pos j.val) hjp
-    have hsingle := isSumFreeMod_singleton_prime_pow p (j.val + 1) i l hp hi hl hndvd hlp
-    exact fun x hx y hy => hsingle x (fun t => hsub (hx t)) y (hsub hy)
+  rw [le_modularSchurNumber_iff (Nat.pow_pos hp.pos) hk]
+  -- On `[1, k]`, the class of `j` is contained in `{j + 1}`.
+  let c (a : ℕ) : Fin k := ⟨(a - 1) % k, Nat.mod_lt _ hk⟩
+  refine ⟨c, fun j => ?_⟩
+  have hsub : {x : ℤ | ∃ a : ℕ, 1 ≤ a ∧ a ≤ k ∧ c a = j ∧ x = a} ⊆
+      ({((j.val + 1 : ℕ) : ℤ)} : Set ℤ) := by
+    rintro x ⟨a, ha, hak, hc, rfl⟩
+    have hval := congrArg Fin.val hc
+    change (a - 1) % k = j.val at hval
+    rw [Nat.mod_eq_of_lt (by omega : a - 1 < k)] at hval
+    have heq : a = j.val + 1 := by omega
+    simp [heq]
+  have hjk : j.val + 1 ≤ k := Nat.succ_le_of_lt j.isLt
+  have hjp : j.val + 1 < p ^ i := by omega
+  have hndvd := Nat.not_dvd_of_pos_of_lt (Nat.succ_pos j.val) hjp
+  have hsingle := isSumFreeMod_singleton_prime_pow p (j.val + 1) i l hp hi hl hndvd hlp
+  exact fun x hx y hy => hsingle x (fun t => hsub (hx t)) y (hsub hy)
 
 end MetaMathlibExt

@@ -18,6 +18,7 @@ public import Mathlib.NumberTheory.NumberField.Basic
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import Mathlib.RingTheory.RamificationInertia.Ramification
 public import MathlibExt.NumberTheory.GeneralizedFruitDiophantine
+public import MathlibExt.NumberTheory.ShortWeierstrassTorsionIntegral
 public import MathlibExt.NumberTheory.SquarefreeArithmeticProgression
 public import MathlibExt.NumberTheory.SquarefreeOneModEight
 public import MathlibExt.NumberTheory.GeneralizedFruitDiophantineTwoUnramifiedDegreeOnePrimesNonemptyIffQuadratic
@@ -43,19 +44,6 @@ public theorem_wanted weierstrass_torsion_not_primePow_integral (K : Type*) [Fie
     (hm : 2 ≤ addOrderOf (WeierstrassCurve.Affine.Point.some x y h))
     (hpp : ¬ IsPrimePow (addOrderOf (WeierstrassCurve.Affine.Point.some x y h))) :
     x ∈ Set.range (algebraMap (𝓞 K) K) ∧ y ∈ Set.range (algebraMap (𝓞 K) K)
-
-/-- **Nagell–Lutz integrality.** Let $E : y^2 = x^3 + A x + B$ be an elliptic curve over
-$\mathbb{Q}$ with $A, B \in \mathbb{Z}$. Every point $P = (x, y) \in E(\mathbb{Q})$ of finite order
-$m \ge 2$ has $x, y \in \mathbb{Z}$.
-
-Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
-Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 6 (`integers-2026-A21-thm-6`),
-quoted from Silverman, *The Arithmetic of Elliptic Curves*. -/
-public theorem_wanted short_weierstrass_torsion_integral (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (A B : ℤ) (h₁ : W.a₁ = 0) (h₂ : W.a₂ = 0) (h₃ : W.a₃ = 0) (h₄ : W.a₄ = A) (h₆ : W.a₆ = B)
-    (x y : ℚ) (h : W.toAffine.Nonsingular x y)
-    (hm : 2 ≤ addOrderOf (WeierstrassCurve.Affine.Point.some x y h)) :
-    ∃ a b : ℤ, x = a ∧ y = b
 
 /-- **Discriminant of the curve $E_\alpha$.** For every commutative ring $R$ and every
 $\alpha \in R$, the Weierstrass curve $E_\alpha : y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over $R$

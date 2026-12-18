@@ -35,30 +35,35 @@ namespace MetaMathlibExt
 open scoped Classical in
 private theorem exists_consecutive_pair {F : Finset ℝ} (h2 : ∃ a ∈ F, ∃ b ∈ F, a ≠ b) :
     ∃ a ∈ F, ∃ b ∈ F, a < b ∧ ∀ c ∈ F, ¬ (a < c ∧ c < b) := by
-  classical
   obtain ⟨a0, ha0, b0, hb0, hne⟩ := h2
-  let S := (F ×ˢ F).filter (fun p : ℝ × ℝ => p.1 < p.2)
-  have hSne : S.Nonempty := by
+  obtain ⟨x, hxF, z, hzF, hxz⟩ : ∃ x ∈ F, ∃ z ∈ F, x < z := by
     rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact ⟨(a0, b0), by simp [S, ha0, hb0, hlt]⟩
-    · exact ⟨(b0, a0), by simp [S, ha0, hb0, hgt]⟩
-  let G := S.image (fun p : ℝ × ℝ => p.2 - p.1)
-  have hGne : G.Nonempty := hSne.image _
-  let m := G.min' hGne
-  have hm_mem : m ∈ G := Finset.min'_mem _ _
-  obtain ⟨ab, habS, habm⟩ := Finset.mem_image.mp hm_mem
-  obtain ⟨habFS, hablt⟩ := Finset.mem_filter.mp habS
-  obtain ⟨haF, hbF⟩ := Finset.mem_product.mp habFS
-  refine ⟨ab.1, haF, ab.2, hbF, hablt, ?_⟩
-  intro c hcF hcon
-  obtain ⟨hac, hcb⟩ := hcon
-  have hacS : (ab.1, c) ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨haF, hcF⟩, hac⟩
-  have hcG : c - ab.1 ∈ G := Finset.mem_image.mpr ⟨(ab.1, c), hacS, rfl⟩
-  have hle : m ≤ c - ab.1 := Finset.min'_le _ _ hcG
-  have hlt : c - ab.1 < m := by
-    have : c - ab.1 < ab.2 - ab.1 := by linarith
-    simpa [m, habm] using this
-  exact (lt_irrefl _ (hlt.trans_le hle)).elim
+    · exact ⟨a0, ha0, b0, hb0, hlt⟩
+    · exact ⟨b0, hb0, a0, ha0, hgt⟩
+  obtain ⟨y, hyF, hxy, hmin⟩ := Finset.exists_next_right ⟨z, hzF, hxz⟩
+  refine ⟨x, hxF, y, hyF, hxy, ?_⟩
+  intro c hcF ⟨hxc, hcy⟩
+  exact (hmin c hcF hxc).not_gt hcy
+
+open scoped Classical in
+/-- If two points `a, b` of a finite set `P ⊆ ℝ²` have different values under a coordinate
+function `g`, then `P` has points `p, p'` with `g p < g p'` such that no point `r ∈ P` has
+`g r` strictly between `g p` and `g p'`. -/
+private theorem exists_consecutive_coord {P : Set (ℝ × ℝ)} (hP : P.Finite) (g : ℝ × ℝ → ℝ)
+    {a b : ℝ × ℝ} (ha : a ∈ P) (hb : b ∈ P) (hne : g a ≠ g b) :
+    ∃ p ∈ P, ∃ p' ∈ P, g p < g p' ∧ ∀ r ∈ P, ¬ (g p < g r ∧ g r < g p') := by
+  classical
+  let F := hP.toFinset.image g
+  have haF : g a ∈ F := Finset.mem_image.mpr ⟨a, hP.mem_toFinset.mpr ha, rfl⟩
+  have hbF : g b ∈ F := Finset.mem_image.mpr ⟨b, hP.mem_toFinset.mpr hb, rfl⟩
+  obtain ⟨x, hxF, y, hyF, hxy, hconsec⟩ := exists_consecutive_pair ⟨g a, haF, g b, hbF, hne⟩
+  obtain ⟨p, hpF, hpx⟩ := Finset.mem_image.mp hxF
+  obtain ⟨p', hp'F, hpx'⟩ := Finset.mem_image.mp hyF
+  refine ⟨p, hP.mem_toFinset.mp hpF, p', hP.mem_toFinset.mp hp'F,
+    by simpa [hpx, hpx'] using hxy, ?_⟩
+  intro r hrP hbet
+  have hrF : g r ∈ F := Finset.mem_image.mpr ⟨r, hP.mem_toFinset.mpr hrP, rfl⟩
+  exact hconsec _ hrF (by simpa [hpx, hpx'] using hbet)
 
 open scoped Classical in
 private theorem le_of_not_subsingleton {P : Set (ℝ × ℝ)} (hP : P.Finite) {c d : ℝ}
@@ -67,41 +72,16 @@ private theorem le_of_not_subsingleton {P : Set (ℝ × ℝ)} (hP : P.Finite) {c
     (hy : ∀ p ∈ P, ∀ p' ∈ P, p.2 < p'.2 → (∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < p'.2)) →
       c ≤ p'.2 - p.2 ∧ p'.2 - p.2 ≤ d)
     (hns : ¬ P.Subsingleton) : c ≤ d := by
-  classical
   obtain ⟨a, haP, b, hbP, hab⟩ := Set.not_subsingleton_iff.mp hns
   have hcoord : a.1 ≠ b.1 ∨ a.2 ≠ b.2 := by
     by_contra hcon
     push Not at hcon
     exact hab (Prod.ext hcon.1 hcon.2)
   rcases hcoord with h1ne | h2ne
-  · let F := hP.toFinset.image Prod.fst
-    have haF : a.1 ∈ F := Finset.mem_image.mpr ⟨a, hP.mem_toFinset.mpr haP, rfl⟩
-    have hbF : b.1 ∈ F := Finset.mem_image.mpr ⟨b, hP.mem_toFinset.mpr hbP, rfl⟩
-    obtain ⟨x, hxF, y, hyF, hxy, hconsec⟩ := exists_consecutive_pair ⟨a.1, haF, b.1, hbF, h1ne⟩
-    obtain ⟨p, hpF, hpx⟩ := Finset.mem_image.mp hxF
-    obtain ⟨p', hp'F, hpx'⟩ := Finset.mem_image.mp hyF
-    have hpP : p ∈ P := hP.mem_toFinset.mp hpF
-    have hp'P : p' ∈ P := hP.mem_toFinset.mp hp'F
-    have hlt : p.1 < p'.1 := by simpa [hpx, hpx'] using hxy
-    have hnone : ∀ r ∈ P, ¬ (p.1 < r.1 ∧ r.1 < p'.1) := by
-      intro r hrP hbet
-      have hrF : r.1 ∈ F := Finset.mem_image.mpr ⟨r, hP.mem_toFinset.mpr hrP, rfl⟩
-      exact hconsec _ hrF (by simpa [hpx, hpx'] using hbet)
+  · obtain ⟨p, hpP, p', hp'P, hlt, hnone⟩ := exists_consecutive_coord hP Prod.fst haP hbP h1ne
     obtain ⟨hle, hle'⟩ := hx p hpP p' hp'P hlt hnone
     exact hle.trans hle'
-  · let F := hP.toFinset.image Prod.snd
-    have haF : a.2 ∈ F := Finset.mem_image.mpr ⟨a, hP.mem_toFinset.mpr haP, rfl⟩
-    have hbF : b.2 ∈ F := Finset.mem_image.mpr ⟨b, hP.mem_toFinset.mpr hbP, rfl⟩
-    obtain ⟨x, hxF, y, hyF, hxy, hconsec⟩ := exists_consecutive_pair ⟨a.2, haF, b.2, hbF, h2ne⟩
-    obtain ⟨p, hpF, hpx⟩ := Finset.mem_image.mp hxF
-    obtain ⟨p', hp'F, hpx'⟩ := Finset.mem_image.mp hyF
-    have hpP : p ∈ P := hP.mem_toFinset.mp hpF
-    have hp'P : p' ∈ P := hP.mem_toFinset.mp hp'F
-    have hlt : p.2 < p'.2 := by simpa [hpx, hpx'] using hxy
-    have hnone : ∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < p'.2) := by
-      intro r hrP hbet
-      have hrF : r.2 ∈ F := Finset.mem_image.mpr ⟨r, hP.mem_toFinset.mpr hrP, rfl⟩
-      exact hconsec _ hrF (by simpa [hpx, hpx'] using hbet)
+  · obtain ⟨p, hpP, p', hp'P, hlt, hnone⟩ := exists_consecutive_coord hP Prod.snd haP hbP h2ne
     obtain ⟨hle, hle'⟩ := hy p hpP p' hp'P hlt hnone
     exact hle.trans hle'
 
@@ -165,6 +145,17 @@ private theorem image_subset_div {S : Set (ℝ × ℝ)} {n k : ℝ} (hk : 0 < k)
   exact ⟨⟨div_nonneg hx0 hk.le, div_le_div_of_nonneg_right hxn hk.le⟩,
     ⟨div_nonneg hy0 hk.le, div_le_div_of_nonneg_right hyn hk.le⟩⟩
 
+/-- Stretching by `q > 0` then rescaling `f` by `k ≥ q`: if `b < a` and
+`a - b ≤ f a - f b`, then `q * a - q * b ≤ k * f (q * a / q) - k * f (q * b / q)`. -/
+private theorem stretch_expands {q k : ℝ} (hq0 : 0 < q) (hqk : q ≤ k) {f : ℝ → ℝ} {a b : ℝ}
+    (hab : b < a) (hexp : a - b ≤ f a - f b) :
+    q * a - q * b ≤ k * f (q * a / q) - k * f (q * b / q) := by
+  rw [mul_div_cancel_left₀ a hq0.ne', mul_div_cancel_left₀ b hq0.ne']
+  have heps : 0 ≤ f a - f b := (sub_pos.mpr hab).le.trans hexp
+  have h1 : q * (a - b) ≤ q * (f a - f b) := mul_le_mul_of_nonneg_left hexp hq0.le
+  have h2 : q * (f a - f b) ≤ k * (f a - f b) := mul_le_mul_of_nonneg_right hqk heps
+  linarith
+
 open scoped Pointwise in
 private theorem not_contains_of_not_contains_smul {S P : Set (ℝ × ℝ)} {q k : ℝ}
     (hq0 : 0 < q) (hk0 : 0 < k) (hqk : q ≤ k)
@@ -180,37 +171,13 @@ private theorem not_contains_of_not_contains_smul {S P : Set (ℝ × ℝ)} {q k 
     obtain ⟨q0, hq0P, rfl⟩ := hq'
     simp only [Prod.smul_fst, smul_eq_mul] at hlt ⊢
     have hlt0 : q0.1 < p.1 := lt_of_mul_lt_mul_left hlt hq0.le
-    have hexp : p.1 - q0.1 ≤ fX p.1 - fX q0.1 := hfX p hpP q0 hq0P hlt0
-    have hpos : 0 < p.1 - q0.1 := sub_pos.mpr hlt0
-    have heps : 0 ≤ fX p.1 - fX q0.1 := le_trans hpos.le hexp
-    have hdiv1 : q * p.1 / q = p.1 := by field_simp
-    have hdiv2 : q * q0.1 / q = q0.1 := by field_simp
-    change q * p.1 - q * q0.1 ≤ k * fX (q * p.1 / q) - k * fX (q * q0.1 / q)
-    rw [hdiv1, hdiv2]
-    have h1 : q * (p.1 - q0.1) ≤ q * (fX p.1 - fX q0.1) :=
-      mul_le_mul_of_nonneg_left hexp hq0.le
-    have h2 : q * (fX p.1 - fX q0.1) ≤ k * (fX p.1 - fX q0.1) :=
-      mul_le_mul_of_nonneg_right hqk heps
-    have h3 : q * p.1 - q * q0.1 ≤ k * fX p.1 - k * fX q0.1 := by linarith
-    simpa [sub_eq_add_neg, mul_sub] using h3
+    exact stretch_expands hq0 hqk hlt0 (hfX p hpP q0 hq0P hlt0)
   · intro p' hp' q' hq' hlt
     obtain ⟨p, hpP, rfl⟩ := hp'
     obtain ⟨q0, hq0P, rfl⟩ := hq'
     simp only [Prod.smul_snd, smul_eq_mul] at hlt ⊢
     have hlt0 : q0.2 < p.2 := lt_of_mul_lt_mul_left hlt hq0.le
-    have hexp : p.2 - q0.2 ≤ fY p.2 - fY q0.2 := hfY p hpP q0 hq0P hlt0
-    have hpos : 0 < p.2 - q0.2 := sub_pos.mpr hlt0
-    have heps : 0 ≤ fY p.2 - fY q0.2 := le_trans hpos.le hexp
-    have hdiv1 : q * p.2 / q = p.2 := by field_simp
-    have hdiv2 : q * q0.2 / q = q0.2 := by field_simp
-    change q * p.2 - q * q0.2 ≤ k * fY (q * p.2 / q) - k * fY (q * q0.2 / q)
-    rw [hdiv1, hdiv2]
-    have h1 : q * (p.2 - q0.2) ≤ q * (fY p.2 - fY q0.2) :=
-      mul_le_mul_of_nonneg_left hexp hq0.le
-    have h2 : q * (fY p.2 - fY q0.2) ≤ k * (fY p.2 - fY q0.2) :=
-      mul_le_mul_of_nonneg_right hqk heps
-    have h3 : q * p.2 - q * q0.2 ≤ k * fY p.2 - k * fY q0.2 := by linarith
-    simpa [sub_eq_add_neg, mul_sub] using h3
+    exact stretch_expands hq0 hqk hlt0 (hfY p hpP q0 hq0P hlt0)
   · intro p' hp'
     obtain ⟨p, hpP, rfl⟩ := hp'
     simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]

@@ -18,11 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import WantedExt.Complexity.NPComplete.GraphHomomorphismWanted
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import CSLibExt.Complexity.NPComplete.HColoringDefs
 
 @[expose] public section
 
@@ -40,7 +36,7 @@ For a fixed simple graph `H`: INSTANCE: a graph `G = (V, E)`. QUESTION: is there
 `hs`), a parameter of the decision problem `hColoringDec m hs`, and the theorem is stated for
 every pattern satisfying `ValidPattern`: `hs` is a simple edge list and `H` is not bipartite
 (Mathlib's `SimpleGraph.IsBipartite`, that is, not 2-colorable). The question and the
-well-formedness condition are those of `WantedExt.Complexity.NPComplete.GraphHomomorphismWanted`
+well-formedness condition are those of `CSLibExt.Complexity.NPComplete.GraphHomomorphismDefs`
 applied to the instance with that fixed target (`withPattern`).
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -51,30 +47,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` of `G` (vertices `Fin n`) and the edge list of `G`. -/
-abbrev HColoringInstance := ℕ × List (ℕ × ℕ)
-
-/-- The GRAPH HOMOMORPHISM instance with source `G = i` and target `H = (m, hs)`. -/
-def withPattern (m : ℕ) (hs : List (ℕ × ℕ)) (i : HColoringInstance) :
-    GraphHomomorphism.GraphHomomorphismInstance :=
-  (i.1, i.2, m, hs)
-
-/-- A pattern `H = (m, hs)` for which the theorem is stated: `hs` is a simple edge list on
-`Fin m` (no duplicate edges in either orientation, no self-loops, endpoints in range), and `H`
-is not bipartite. -/
-def ValidPattern (m : ℕ) (hs : List (ℕ × ℕ)) : Prop :=
-  (hs.Nodup ∧ ∀ e ∈ hs, e.1 < m ∧ e.2 < m ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ hs) ∧
-    ¬ (Cslib.Complexity.Karp.edgeGraph m hs).IsBipartite
-
-open Classical in
-/-- H-COLORING for the fixed pattern `H = (m, hs)` as a decision problem over bitstrings. -/
-noncomputable def hColoringDec (m : ℕ) (hs : List (ℕ × ℕ)) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := HColoringInstance) x with
-  | some i => decide (GraphHomomorphism.WellFormed (withPattern m hs i) ∧
-      GraphHomomorphism.GraphHomomorphismFeasible (withPattern m hs i))
-  | none => false
 
 /-- **H-COLORING belongs to NP for every fixed non-bipartite `H`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

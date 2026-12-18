@@ -85,25 +85,6 @@ def IsSectionSimplex {E B : SSet.{u}} (p : E ⟶ B) (n : SimplexCategoryᵒᵖ)
   ∀ (i : Fin (n.unop.len + 1)) (e : B _⦋1⦌),
     IsCocartesianEdge p ((a.app (op ⦋1⦌) (vertexParameter n i)) e)
 
-/-- The literal subcomplex of native Hom consisting of cocartesian sections. -/
-def sectionSubcomplex {E B : SSet.{u}} (p : E ⟶ B) : (mapping B E).Subcomplex where
-  obj n := {a | IsSectionSimplex p n a}
-  map {n m} f a h := by
-    refine ⟨?_, ?_⟩
-    · intro l g x
-      exact h.1 l (f ≫ g) x
-    · intro i e
-      change IsCocartesianEdge p ((a.app (op ⦋1⦌) (f ≫ vertexParameter m i)) e)
-      rw [vertexParameter_comp]
-      exact h.2 (f.unop.toOrderHom i) e
-
-/-- The full categorical section object, with all parameter arrows retained. -/
-abbrev sections {E B : SSet.{u}} (p : E ⟶ B) : SSet.{u} :=
-  (sectionSubcomplex p).toSSet
-
-/-- A vertex is an actual compatible cocartesian section. -/
-abbrev Section {E B : SSet.{u}} (p : E ⟶ B) := (sections p) _⦋0⦌
-
 /-- A section over an actual base map fixes that map in every simplicial degree. -/
 def IsSectionSimplexOver {E B A : SSet.{u}} (p : E ⟶ B) (q : A ⟶ B)
     (n : SimplexCategoryᵒᵖ) (a : (mapping A E).obj n) : Prop :=
@@ -125,6 +106,18 @@ def sectionSubcomplexOver {E B A : SSet.{u}} (p : E ⟶ B) (q : A ⟶ B) :
       change IsCocartesianEdge p ((a.app (op ⦋1⦌) (f ≫ vertexParameter m i)) e)
       rw [vertexParameter_comp]
       exact h.2 (f.unop.toOrderHom i) e
+
+/-- The literal subcomplex of native Hom consisting of cocartesian sections. -/
+def sectionSubcomplex {E B : SSet.{u}} (p : E ⟶ B) : (mapping B E).Subcomplex where
+  obj n := {a | IsSectionSimplex p n a}
+  map f _ h := (sectionSubcomplexOver p (𝟙 B)).map f h
+
+/-- The full categorical section object, with all parameter arrows retained. -/
+abbrev sections {E B : SSet.{u}} (p : E ⟶ B) : SSet.{u} :=
+  (sectionSubcomplex p).toSSet
+
+/-- A vertex is an actual compatible cocartesian section. -/
+abbrev Section {E B : SSet.{u}} (p : E ⟶ B) := (sections p) _⦋0⦌
 
 /-- The actual categorical section object over q. -/
 abbrev sectionsOver {E B A : SSet.{u}} (p : E ⟶ B) (q : A ⟶ B) : SSet.{u} :=

@@ -17,7 +17,7 @@ public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.PrimeCounting
-public import WantedExt.NumberTheory.PrimeCounting.DusartMertensLogSumWanted
+public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensLogSumDefs
 public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
 
 namespace MetaMathlibExt

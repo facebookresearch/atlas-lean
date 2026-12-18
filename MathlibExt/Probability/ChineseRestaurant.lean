@@ -299,9 +299,10 @@ theorem exists_seat_eq {n : ℕ} (π' : Finpartition (univ : Finset (Fin (n + 1)
   set π0 := π'.comap Fin.castSucc
   let pre : Finset (Fin (n + 1)) → Finset (Fin n) := fun D ↦
     univ.filter fun i : Fin n ↦ Fin.castSucc i ∈ D
-  have hC : π'.part (Fin.last n) ∈ π'.parts := π'.part_mem.2 (mem_univ _)
-  have hlC : Fin.last n ∈ π'.part (Fin.last n) := π'.mem_part_self.2 (mem_univ _)
-  have hblock : ∀ D ∈ π'.parts, Fin.last n ∈ D → D = π'.part (Fin.last n) :=
+  set C := π'.part (Fin.last n)
+  have hC : C ∈ π'.parts := π'.part_mem.2 (mem_univ _)
+  have hlC : Fin.last n ∈ C := π'.mem_part_self.2 (mem_univ _)
+  have hblock : ∀ D ∈ π'.parts, Fin.last n ∈ D → D = C :=
     fun D hD hlD ↦ π'.eq_of_mem_parts hD hC hlD hlC
   have hmapD : ∀ D, Fin.last n ∉ D → (pre D).map Fin.castSuccEmb = D := fun D hD ↦ by
     rw [map_filter_castSucc, erase_eq_of_notMem hD]
@@ -312,59 +313,12 @@ theorem exists_seat_eq {n : ℕ} (π' : Finpartition (univ : Finset (Fin (n + 1)
     exact π'.nonempty_of_mem_parts hD
   have hπ0 : ∀ E ∈ π0.parts, ∃ D ∈ π'.parts, pre D = E := fun E hE ↦
     (Finpartition.mem_comap_parts.1 hE).2
-  by_cases hsing : π'.part (Fin.last n) = {Fin.last n}
-  · refine ⟨none, Finpartition.ext ?_⟩
+  have hBmap : (pre C).map Fin.castSuccEmb = C.erase (Fin.last n) := map_filter_castSucc C
+  -- The blocks of `π'` are `C` and the blocks of `π0` other than `pre C`, relabeled.
+  have hparts : π'.parts =
+      insert C ((π0.parts.erase (pre C)).map (mapEmbedding Fin.castSuccEmb).toEmbedding) := by
     ext D
-    simp only [seat, parts_newTable]
     constructor
-    · intro hD
-      rcases mem_insert.1 hD with rfl | hD
-      · rw [← hsing]
-        exact hC
-      · obtain ⟨E, hE, rfl⟩ := mem_map.1 hD
-        obtain ⟨D', hD', rfl⟩ := hπ0 E hE
-        have hlD' : Fin.last n ∉ D' := by
-          intro hl
-          have hE' := (Finpartition.mem_comap_parts.1 hE).1
-          rw [hblock D' hD' hl, hsing] at hE'
-          obtain ⟨i, hi⟩ := hE'
-          simp [pre, Fin.castSucc_ne_last] at hi
-        rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, hmapD D' hlD']
-        exact hD'
-    · intro hD
-      by_cases hlD : Fin.last n ∈ D
-      · rw [hblock D hD hlD, hsing]
-        exact mem_insert_self _ _
-      · refine mem_insert_of_mem (mem_map.2 ⟨pre D, hmem0 D hD (hfne D hD hlD), ?_⟩)
-        rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, hmapD D hlD]
-  · set C := π'.part (Fin.last n)
-    have hBmap : (pre C).map Fin.castSuccEmb = C.erase (Fin.last n) := map_filter_castSucc C
-    have hBne : (pre C).Nonempty := by
-      rw [← map_nonempty (f := Fin.castSuccEmb), hBmap]
-      by_contra h
-      rw [not_nonempty_iff_eq_empty, erase_eq_empty_iff] at h
-      rcases h with h | h
-      · exact π'.ne_empty hC h
-      · exact hsing h
-    have hB : pre C ∈ π0.parts := hmem0 C hC hBne
-    have hins : insert (Fin.last n) ((pre C).map Fin.castSuccEmb) = C := by
-      rw [hBmap, insert_erase hlC]
-    refine ⟨some ⟨pre C, hB⟩, Finpartition.ext ?_⟩
-    ext D
-    simp only [seat, parts_joinTable]
-    rw [hins]
-    constructor
-    · intro hD
-      rcases mem_insert.1 hD with rfl | hD
-      · exact hC
-      · obtain ⟨E, hE, rfl⟩ := mem_map.1 hD
-        obtain ⟨hEB, hE⟩ := mem_erase.1 hE
-        obtain ⟨D', hD', rfl⟩ := hπ0 E hE
-        have hlD' : Fin.last n ∉ D' := by
-          intro hl
-          exact hEB (by rw [hblock D' hD' hl])
-        rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, hmapD D' hlD']
-        exact hD'
     · intro hD
       by_cases hlD : Fin.last n ∈ D
       · rw [hblock D hD hlD]
@@ -378,6 +332,34 @@ theorem exists_seat_eq {n : ℕ} (π' : Finpartition (univ : Finset (Fin (n + 1)
             exact mem_of_mem_erase hx
           exact hlD (by rw [π'.eq_of_mem_parts hD hC hx hxC]; exact hlC)
         · rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, hmapD D hlD]
+    · intro hD
+      rcases mem_insert.1 hD with rfl | hD
+      · exact hC
+      · obtain ⟨E, hE, rfl⟩ := mem_map.1 hD
+        obtain ⟨hEB, hE⟩ := mem_erase.1 hE
+        obtain ⟨D', hD', rfl⟩ := hπ0 E hE
+        have hlD' : Fin.last n ∉ D' := by
+          intro hl
+          exact hEB (by rw [hblock D' hD' hl])
+        rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, hmapD D' hlD']
+        exact hD'
+  by_cases hsing : C = {Fin.last n}
+  · refine ⟨none, Finpartition.ext ?_⟩
+    have hpre : pre C ∉ π0.parts := fun h ↦
+      π0.ne_empty h (by simp [pre, hsing, Fin.castSucc_ne_last])
+    rw [seat, parts_newTable, hparts, erase_eq_of_notMem hpre, hsing]
+  · have hBne : (pre C).Nonempty := by
+      rw [← map_nonempty (f := Fin.castSuccEmb), hBmap]
+      by_contra h
+      rw [not_nonempty_iff_eq_empty, erase_eq_empty_iff] at h
+      rcases h with h | h
+      · exact π'.ne_empty hC h
+      · exact hsing h
+    have hB : pre C ∈ π0.parts := hmem0 C hC hBne
+    have hins : insert (Fin.last n) ((pre C).map Fin.castSuccEmb) = C := by
+      rw [hBmap, insert_erase hlC]
+    refine ⟨some ⟨pre C, hB⟩, Finpartition.ext ?_⟩
+    rw [seat, parts_joinTable, hins, ← hparts]
 
 private lemma crpProb_nonneg {θ : ℝ} (hθ : 0 < θ) {n : ℕ}
     (π : Finpartition (univ : Finset (Fin n))) : 0 ≤ crpProb θ π := by
