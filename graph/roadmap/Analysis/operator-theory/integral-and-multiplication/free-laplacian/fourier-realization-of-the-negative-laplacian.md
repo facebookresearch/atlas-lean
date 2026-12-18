@@ -29,10 +29,7 @@ $$
 - [Continuity of partial derivatives on Schwartz space](../../../distributions/tempered-distributions/definitions-and-examples/differentiation-is-continuous-on-schwartz-space.md)
 - [Fourier transform of mixed partial derivatives of a Schwartz function](../../../harmonic-analysis/continuous-character-fourier-integrals/fourier-transform-of-schwartz-mixed-partials.md): the multiplier $-\xi_j^2$ for a pure second derivative of a Schwartz test function.
 - [Almost-everywhere uniqueness of the function defining a regular tempered distribution](../../../distributions/tempered-distributions/definitions-and-examples/regular-distribution-determines-function.md)
-
-## Expansion
-
-Attach the Fourier differentiation identity for weak derivatives, Teschl §7.2, (7.21)–(7.23), p. 195.
+- [Fourier differentiation identity for $L^2$ weak derivatives](fourier-differentiation-for-weak-derivatives.md)
 
 The missing direction is the identity $\widehat{\partial_j^2 u}(\xi)=-\xi_j^2\widehat u(\xi)$ almost everywhere for each $1\le j\le n$ and $u\in D(H_0)$, assuming only the weak-derivative definition of the domain.
 

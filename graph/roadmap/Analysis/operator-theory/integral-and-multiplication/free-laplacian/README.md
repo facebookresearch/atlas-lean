@@ -24,6 +24,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
 - [Hankel kernel for functions of the free Laplacian](hankel-kernel-for-functions-of-the-free-laplacian.md)
 - [Boundary-value limit of the radial free Green kernel](bessel-green-kernel-boundary-limit.md)
+- [Fourier differentiation identity for $L^2$ weak derivatives](fourier-differentiation-for-weak-derivatives.md)
 - [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
 - [Decay of the absolutely continuous part of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
 - [Asymptotics of the modified Bessel kernel](modified-bessel-k-asymptotics-and-continuation.md)
