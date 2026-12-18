@@ -8,11 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.WeightedEnvyFreeness
+import MathlibExt.GameTheory.WeightedEnvyFreenessDefs
 import Mathlib.Tactic.NormNum.Ineq
 
 /-!
-# Tests for weighted envy-freeness up to one good
+# Tests for weighted envy-freeness
+
+A singleton good with zero value is WEF even with infinitely many agents.
 
 A two-agent, three-good instance with distinct positive values and common entitlement `2`:
 the allocation is EF1, hence WEF1, and the equivalence is exercised in both directions.
@@ -21,6 +23,10 @@ the allocation is EF1, hence WEF1, and the equivalence is exercised in both dire
 namespace MathlibExtTest.GameTheory.WeightedEnvyFreeness
 
 open MathlibExt.GameTheory.FairDivision.Indivisible
+
+/-- Finitely many goods suffice even with infinitely many agents. -/
+example : IsWEF (ι := ℕ) (γ := Unit) (fun _ _ => 0) (fun _ => 1) (fun _ => 0) := by
+  simp [IsWEF, bundleValue, value]
 
 /-- Values `(i + 1) * (g + 1)`: agent `0` sees `1, 2, 3`, agent `1` sees `2, 4, 6`. -/
 private def v : Fin 2 → Fin 3 → ℝ := fun i g => ((i.val + 1) * (g.val + 1) : ℕ)

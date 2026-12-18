@@ -6,7 +6,7 @@ No algorithm decides whether the language of a context-free grammar over $\{0,1\
 
 **Theorem (Ésik).** There is no algorithm that decides, for a context-free grammar $G$ over $\{0,1\}$, whether $(L(G), <_\ell)$ is dense, and none that decides whether its order type is $\eta$ (Theorem 3.3 of the source). Undecidability holds already on the prefix grammars the reduction builds, so also for the promise problem restricted to prefix grammars; whether a context-free grammar is a prefix grammar is itself undecidable (Remark 2.1 of the source, credited to Boasson).
 
-The source derives that there is no algorithm that decides, for a context-free grammar $G$ and a right-linear grammar $G'$ over $\{0,1\}$, whether $(L(G), <_\ell)$ and $(L(G'), <_\ell)$ are isomorphic (Theorem 3.4), again already for prefix grammars. In particular it is undecidable whether the lexicographic orders of the languages of two context-free grammars have the same order type. For lexicographic orders of regular languages, isomorphism is decidable, a result of Thomas that the source recalls.
+The source derives that there is no algorithm that decides, for a context-free grammar $G$ and a right-linear grammar $G'$ over $\{0,1\}$, whether $(L(G), <_\ell)$ and $(L(G'), <_\ell)$ are isomorphic (Theorem 3.4), again already for prefix grammars. In particular it is undecidable whether the lexicographic orders of the languages of two context-free grammars have the same order type. For lexicographic orders of regular languages, isomorphism is decidable, a result of Thomas that the source recalls (Section 1 of the source).
 
 ## Depends on
 
@@ -24,4 +24,5 @@ From an instance $(\alpha, \beta)$ of the Post correspondence problem the proof 
 
 ## Sources
 
-- Z. Ésik, "An undecidable property of context-free linear orders", *Information Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1 ("An undecidable property of context-free languages"), <https://arxiv.org/abs/1004.1736v1>: Theorems 3.3 and 3.4, Proposition 3.1 and Remark 3.2, and the definitions of Section 2, in the numbering of that version.
+- Z. Ésik, "An undecidable property of context-free linear orders", *Information Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1 ("An undecidable property of context-free languages"), <https://arxiv.org/abs/1004.1736v1>: Section 1 (third paragraph), Remark 2.1, Theorems 3.3 and 3.4, Proposition 3.1 and Remark 3.2, and the definitions of Section 2, in the numbering of that version.
+- W. Thomas, "On frontiers of regular trees", *RAIRO Theoretical Informatics and Applications* 20(4), 1986, pp. 371–381, <https://www.numdam.org/item/ITA_1986__20_4_371_0/>: the corollary on p. 379, that one can decide for two regular trees whether their frontier words are isomorphic, which the Ésik source recalls in Section 1 for lexicographic orders of regular languages.
