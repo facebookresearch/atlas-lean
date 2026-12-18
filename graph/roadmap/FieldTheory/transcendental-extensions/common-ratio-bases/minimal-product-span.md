@@ -20,7 +20,8 @@ The same $a$ occurs in both bases. Neither subspace is assumed to contain $1$, a
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../finite-fields/finite-field-existence.md) supplies the finite field $F$, with $q$ a prime power. The hypothesis on algebraic elements says that the relative algebraic closure (`algebraicClosure F L`) is the copy of $F$ in $L$.
+- [The Galois field with pⁿ elements](../../finite-fields/finite-field-existence.md) supplies the finite field $F$, with $q$ a prime power.
+- [Algebraic element](../../extensions-and-closure/algebraic-extensions-and-degree/algebraic-element-and-algebraic-extension.md) gives the meaning of "algebraic over $F$" in the hypothesis. [The elements algebraic over a subfield form a subfield](../../extensions-and-closure/algebraic-extensions-and-degree/algebraic-elements-form-a-subfield.md) gives the relative algebraic closure of $F$ in $L$; the hypothesis says that it is $F$.
 - [Submodule](../../../Algebra/modules/submodule.md) specializes to an $F$-linear subspace of $L$. In the $F$-algebra $L$, `Submodule.mul_def` identifies the product of two such subspaces with the span of their pairwise products (§1, v2, p. 1).
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) applies to $S,T$ and $ST$, not to the ambient $L$; the basis convention of [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md) means each element has a unique $F$-linear expansion in the indicated powers times the initial scalar.
 
