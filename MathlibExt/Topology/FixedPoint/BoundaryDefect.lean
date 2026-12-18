@@ -45,7 +45,7 @@ Let $E$ be a finite-dimensional real normed space, $c\in E$, and $r\ge0$. Every 
 map $f$ from the closed ball of center $c$ and radius $r$ to its metric sphere sends some
 sphere point $x$ to its antipode $2c-x$. On the sphere the greatest value of
 $\operatorname{dist}(f(x),x)$ is exactly $2r$, and it is attained. At radius zero this is
-zero; in dimension zero at positive radius no sphere-valued map exists.
+zero.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -79,8 +79,7 @@ theorem antipode_and_max_boundary_error {c : E} {r : ℝ} (hr : 0 ≤ r)
 /-- **A boundary-fixing sphere-valued map exists exactly at radius zero.**
 In a finite-dimensional real normed space fix any center $c$ and radius $r\ge0$. There is a
 continuous map from its closed ball to its metric sphere restricting to the identity on the
-sphere if and only if $r=0$. The sphere here means the distance level set, so for $r=0$ it is
-the singleton $\{c\}$ even when the ambient space is zero-dimensional.
+sphere if and only if $r=0$. The sphere here means the distance level set.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -103,7 +102,8 @@ Let $E$ be a finite-dimensional real normed space, $c\in E$ and $r>0$. A continu
 $f$ from the closed radius-$r$ ball about $c$ to $E$ moves each sphere point by at most
 $\delta\in\mathbb R$. Then the image of $f$ contains the closed ball of radius $r-\delta$
 about $c$, including its boundary. Thus even $\delta=r$ guarantees a preimage of $c$; for
-$\delta>r$ the asserted inclusion is empty. No bound on interior values of $f$ is assumed.
+$\delta>r$ the ball of radius $r-\delta$ is empty and the inclusion holds trivially. No bound on
+interior values of $f$ is assumed.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
