@@ -58,17 +58,21 @@ private lemma compton_balance {V : Type*} [NormedAddCommGroup V] [InnerProductSp
     linarith
   linear_combination (-1 / 2 : ℝ) * hsq + (1 / 2 : ℝ) * hp
 
-/-- **The Compton scattering energy relation, general form.** Let `m > 0`, `c > 0` and `E > 0`,
-let `h`, `E'` and `θ` be real numbers, and let `e`, `e'` and `pₑ` be vectors of `ℝ³`, where `e`
-and `e'` are unit vectors whose angle is `θ`. Suppose that
-`E + m c² = E' + √((m c²)² + c² ‖pₑ‖²)` and `(E / c) • e = (E' / c) • e' + pₑ`. Then
+/-- **The Compton scattering energy relation, general form.** Let $m$, $c$ and $E$ be positive
+real numbers, let $h$, $E'$ and $\theta$ be real numbers, and let $e$, $e'$ and $p_e$ be vectors
+of $\mathbb{R}^3$, where $e$ and $e'$ are unit vectors and $\theta$ is the angle between them.
+Suppose that $E + mc^2 = E' + \sqrt{(mc^2)^2 + c^2 \lVert p_e \rVert^2}$ and
+$(E/c)\,e = (E'/c)\,e' + p_e$. Then
 
-* `E' = E / (1 + (E / (m c²)) (1 - cos θ))` and `1 / E' - 1 / E = (1 - cos θ) / (m c²)`;
-* `h c / E' - h c / E = (h / (m c)) (1 - cos θ)`;
-* `√((m c²)² + c² ‖pₑ‖²) - m c² = E - E'`, and `φ ↦ E - E / (1 + (E / (m c²)) (1 - cos φ))`
-  is `0` at `φ = 0` and strictly increasing on `[0, π]`.
+* $E' = E/\bigl(1 + (E/(mc^2))(1 - \cos\theta)\bigr)$ and
+  $1/E' - 1/E = (1 - \cos\theta)/(mc^2)$;
+* $hc/E' - hc/E = (h/(mc))(1 - \cos\theta)$;
+* $\sqrt{(mc^2)^2 + c^2 \lVert p_e \rVert^2} - mc^2 = E - E'$, and the function
+  $\varphi \mapsto E - E/\bigl(1 + (E/(mc^2))(1 - \cos\varphi)\bigr)$ takes the value $0$ at
+  $\varphi = 0$ and is strictly increasing on $[0, \pi]$.
 
-This is `compton_scattering_energy` without its hypotheses `0 < h`, `0 < E'` and `θ ∈ [0, π]`.
+No sign is assumed for $h$ or $E'$, and no range for $\theta$ beyond its being the angle between
+$e$ and $e'$.
 
 Source: derived here. -/
 public theorem compton_scattering_energy_of_conservation {m c h E E' θ : ℝ} (hm : 0 < m)

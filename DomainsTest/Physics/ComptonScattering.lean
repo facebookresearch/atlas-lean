@@ -10,6 +10,8 @@ module
 
 import Domains.Physics.ComptonScattering
 
+/-! # Tests for the Compton scattering energy relation -/
+
 open Real InnerProductGeometry WantedExt.Physics
 
 -- At a right angle the conservation laws alone give `E' = E / (1 + E / (m c²))`: the general
