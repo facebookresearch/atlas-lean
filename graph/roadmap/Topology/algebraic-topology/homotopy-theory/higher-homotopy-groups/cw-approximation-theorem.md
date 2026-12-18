@@ -6,6 +6,10 @@ For every topological space $X$ there exist a CW complex $Z$ and a continuous ma
 
 Build $Z = \bigcup_n Z_n$ and $f_n = f|_{Z_n}$ without choices. $Z_0$ has a $0$-cell at each point of $X$. $Z_1$ adds a $1$-cell for each path in $X$, attached at its endpoints and mapped along the path. For $n \ge 1$, $Z_{n+1}$ adds two kinds of $(n+1)$-cells. One is attached along $\varphi\colon S^n \to Z_n$ and mapped by $H$, for each pair with $H\colon D^{n+1} \to X$ extending $f_n\varphi$. The other has constant attaching map at $x$, for each based map $(S^{n+1}, *) \to (X, x)$. A CW pair with relative cells of dimension $> n$ is $n$-connected. With the long exact sequence of homotopy groups of $(Z_{n+1}, Z_n)$, induction shows $f_{n+1}$ bijective on $\pi_k$ for $k \le n$ and surjective on $\pi_{n+1}$. This holds at $0$-cells, hence everywhere by change of basepoint. Compact subsets of CW complexes lie in finite subcomplexes, so this passes to $f$.
 
+## Expansion
+
+A good expansion of this node links each result it uses: Change of basepoint: a path γ from x_0 to x_1 induces an isomorphism π_n(X, x_1) → π_n(X, x_0) that depends only on the homotopy class of γ rel endpoints.
+
 ## Depends on
 
 - [CW complexes](../cw-complex.md)
