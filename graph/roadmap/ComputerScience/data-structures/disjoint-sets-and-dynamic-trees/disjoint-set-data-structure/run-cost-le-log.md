@@ -12,7 +12,7 @@ and a union at most two such finds plus a link.
 
 ## Informally uses
 
-- [Find paths are short under union by rank](find-path-length-le-log.md): each find costs at most
+- [Find paths are short under union by rank](iterate-parent-log.md): each find costs at most
   $\lfloor \log_2 N \rfloor + 1$.
 
 ## Sources
