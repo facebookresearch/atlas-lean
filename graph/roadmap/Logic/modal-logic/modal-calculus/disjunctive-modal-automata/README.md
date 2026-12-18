@@ -7,3 +7,7 @@
 - [Janin–Walukiewicz theorem: the μ-calculus is the bisimulation-invariant fragment of MSO](janin-walukiewicz-theorem-bisimulation-invariant-mso.md)
 - [Walukiewicz: completeness of Kozen's axiomatization of the μ-calculus](completeness-of-kozens-axiomatization-of-the-mu-calculus.md)
 - [Uniform interpolation for the modal μ-calculus](uniform-interpolation-for-the-mu-calculus.md)
+- [Well-named formulas and their binding function](well-named-mu-calculus-binding.md)
+- [Guardedness in the modal μ-calculus](guarded-mu-calculus-formula.md)
+- [Tableaux for guarded modal μ-calculus formulas](mu-calculus-tableau.md)
+- [Markings of modal μ-calculus tableaux](mu-calculus-tableau-marking.md)
