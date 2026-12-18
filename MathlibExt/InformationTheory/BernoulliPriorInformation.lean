@@ -48,27 +48,26 @@ private lemma empirical_error (n : ℕ) (hn : 0 < n) (p : I) :
   simp_rw [eq];rw [sum_add_distrib,sum_sub_distrib,← sum_div,← sum_mul,← sum_mul]
   dsimp only [B];rw [m,v,← g];field_simp [show (n:ℝ) ≠ 0 by positivity];ring
 
-/-- **A uniform Bernoulli prior makes the count uniform without losing likelihood information.**
-Take $n>0$ independent tosses conditional on a bias drawn from the uniform beta prior. A
-particular word of weight $k$ has prior mass $1/((n+1)\binom nk)$, so the count is uniform
-on $0,\ldots,n$. The ratio of the word likelihood to its prior mass equals the corresponding
-count ratio, giving the same information density at any bias in $[0,1]$. The squared error
-of the empirical bias, averaged over both the observations and the prior, is $1/(6n)$.
+/-- **Under a uniform Bernoulli prior the count is uniform and the empirical bias has Bayes
+risk $1/(6n)$.**
+Take $n>0$ independent tosses conditional on a bias drawn from the uniform beta prior. For each
+$k\le n$, a particular word of weight $k$ has prior mass $1/((n+1)\binom nk)$, and the count
+takes the value $k$ with prior mass $1/(n+1)$, so the count is uniform on $0,\ldots,n$. The
+squared error of the empirical bias $k/n$, averaged over both the observations and the prior,
+is $1/(6n)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part II, Exercise II.16(a,b), p. 269, asks to show that counting ones
-preserves the information about the parameter and to compute the empirical estimator's
-Bayes risk. The predictive masses, pointwise likelihood-ratio identity and risk are proved
-here; no asymptotic minimax redundancy conclusion is asserted.
+of August 16, 2024, Part II, Exercise II.16(b), p. 269, asks to compute the empirical
+estimator's Bayes risk. The predictive masses are proved here. Part (a) of the exercise, that
+counting ones preserves the information about the parameter, is not formalized here, and no
+asymptotic minimax redundancy conclusion is asserted.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem bernoulli_prior_information (n : ℕ) (hn : 0 < n) :
+public theorem bernoulli_uniform_prior_masses_and_risk (n : ℕ) (hn : 0 < n) :
     let L := fun (k : ℕ) (t : ℝ) => t^k*(1-t)^(n-k)
     let B := fun k t => (n.choose k:ℝ)*L k t
     let prior := betaMeasure 1 1
     (∀ k ≤ n, (∫ t, B k t ∂prior) = 1 / ((n:ℝ)+1) ∧
-      (∫ t, L k t ∂prior) = 1 / (((n:ℝ)+1)*n.choose k) ∧
-      ∀ t ∈ Set.Icc (0:ℝ) 1, L k t / (∫ u, L k u ∂prior) =
-        B k t / (∫ u, B k u ∂prior)) ∧
+      (∫ t, L k t ∂prior) = 1 / (((n:ℝ)+1)*n.choose k)) ∧
       (∫ t, ∑ k ∈ range (n+1), B k t*((k:ℝ)/n-t)^2 ∂prior) = 1 / (6*(n:ℝ)) := by
   intro L B prior
   constructor
@@ -78,7 +77,7 @@ public theorem bernoulli_prior_information (n : ℕ) (hn : 0 < n) :
     have m : (∫ t,L k t ∂prior) = 1/(((n:ℝ)+1)*n.choose k) := by
       dsimp only [B] at e;rw [integral_const_mul] at e
       apply (eq_div_iff (by positivity)).mpr;field_simp at e;nlinarith only [e]
-    refine ⟨e,m,fun t _ => ?_⟩;rw [m,e];dsimp only [B];simp only [one_div,div_inv_eq_mul];ring
+    exact ⟨e,m⟩
   · have ae : ∀ᵐ t ∂prior, t ∈ Set.Icc (0:ℝ) 1 := by
       have h : betaMeasure 1 1 (Set.Ioo 0 1)ᶜ = 0 := by
         rw [betaMeasure,withDensity_apply _ measurableSet_Ioo.compl]

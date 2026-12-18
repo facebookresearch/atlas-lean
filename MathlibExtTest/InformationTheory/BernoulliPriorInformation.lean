@@ -16,7 +16,7 @@ open InformationTheory MeasureTheory ProbabilityTheory
 -- summing over its six possible orders gives count mass 1/5.
 example : (∫ t : ℝ, t^2*(1-t)^2 ∂betaMeasure 1 1) = 1/30 ∧
     (∫ t : ℝ, 6*(t^2*(1-t)^2) ∂betaMeasure 1 1) = 1/5 := by
-  have h := (bernoulli_prior_information 4 (by decide)).1 2 (by decide)
+  have h := (bernoulli_uniform_prior_masses_and_risk 4 (by decide)).1 2 (by decide)
   constructor
-  · norm_num [Nat.choose] at h; exact h.2.1
+  · norm_num [Nat.choose] at h; exact h.2
   · norm_num [Nat.choose] at h; exact h.1
