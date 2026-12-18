@@ -62,8 +62,8 @@ theorem failCount_one_h3 : failCount (1 : Fin 2) h3 = 1 := by
   rw [successCount_one_h3, pullCount_one_h3] at h
   omega
 
--- `failCount_le_pullCount`, an equality here: one failure in one pull.
-example : failCount (1 : Fin 2) h3 ≤ pullCount 1 h3 := failCount_le_pullCount 1 h3
+-- Failure count is at most pull count, an equality here: one failure in one pull.
+example : failCount (1 : Fin 2) h3 ≤ pullCount 1 h3 := Nat.sub_le _ _
 
 -- `successCount_snoc`: a fourth round pulling arm `1` with reward `1` gives it one success.
 example :

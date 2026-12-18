@@ -75,9 +75,6 @@ theorem terminationByDepth_subset_succ (h : ℕ) :
           (Set.inter_subset_inter (Set.Subset.refl _) (Set.preimage_mono ih))
           (Set.preimage_mono ih))
 
-theorem monotone_terminationByDepth : Monotone terminationByDepth :=
-  monotone_nat_of_le_succ terminationByDepth_subset_succ
-
 /-- The termination event is exactly the union of the cylinders of the trees of depth at
 most `h`. Induction on `h`, rewriting the successor step with `treeCylinder_leaf`,
 `treeCylinder_node` and `cgTrees_succ`. -/
@@ -184,7 +181,8 @@ theorem terminationByDepth_tree_partition {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤
       (↑(cgTrees h) : Set CGTree).PairwiseDisjoint treeCylinder ∧
       BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h) =
         ENNReal.ofReal (cgTotal p (1 - p) h) := by
-  exact ⟨measurableSet_terminationByDepth h, monotone_terminationByDepth,
+  exact ⟨measurableSet_terminationByDepth h,
+    monotone_nat_of_le_succ terminationByDepth_subset_succ,
     terminationByDepth_eq_biUnion h, pairwiseDisjoint_treeCylinder_cgTrees h,
     law_terminationByDepth hp0 hp1 h⟩
 

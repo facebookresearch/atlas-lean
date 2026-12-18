@@ -7,6 +7,9 @@ Monk builds the tree on the underlying set $\omega_1$, with level $\alpha$ the s
 ## Informally uses
 
 - [Club set](../clubs-and-stationary-sets-in-well-orders/is-club.md): for the club of good levels of an antichain.
+- [Levels at which a maximal antichain of an ω₁-tree stays maximal form a club](club-of-levels-where-a-maximal-antichain-is-maximal.md), Monk's Lemma 23.14 (pp. 420–421).
+- [Diamond guessing at limit levels makes an ω₁-tree Suslin](diamond-guessing-at-limit-levels-gives-a-suslin-tree.md), Monk's Lemma 23.15 (p. 421), applied to the tree that Theorem 23.16 builds (pp. 422–423).
+- [Branching Antichain](../aronszajn-suslin-and-special-trees/is-suslin-tree-at-of-splits.md), Monk's Proposition 22.8 (p. 383), through Lemma 23.15.
 
 ## Sources
 

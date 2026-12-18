@@ -846,7 +846,7 @@ private theorem attach_inverse {B : Type*} {pair : B → B → Prop} {m : ℕ}
 open Classical in
 private theorem detach_mem {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {i j : ℕ} (hij : i + m < j) {P : Finset (ℕ × ℕ)}
-    (hs : IsStructure pair m s P) (_hp : (i, j) ∈ P) :
+    (hs : IsStructure pair m s P) :
     P.filter (ext i j) ∈ exteriors pair m s i j ∧
       P.filter (enclosed i j) ∈ structuresIn pair m s (i + 1) (j - (i + 1)) := by
   classical
@@ -928,7 +928,7 @@ private theorem containing_sum {B R : Type*} [CommSemiring R] {pair : B → B �
     exact attach_mem hij hc hQ hI
   · intro P hP
     obtain ⟨hs, hp⟩ := Finset.mem_filter.mp hP
-    exact Finset.mem_product.mpr (detach_mem hij (mem_structures _ _ _ _ |>.mp hs) hp)
+    exact Finset.mem_product.mpr (detach_mem hij (mem_structures _ _ _ _ |>.mp hs))
   · intro t ht
     obtain ⟨hQ, hI⟩ := Finset.mem_product.mp ht
     exact attach_inverse hij hQ hI
@@ -1183,7 +1183,7 @@ private noncomputable def nested_split (a b i j : ℕ) (P : Finset (ℕ × ℕ))
       (P.filter (enclosed a b)).filter (fun p => j < p.1)))
 
 private theorem nested_split_mem {B : Type*} {pair : B → B → Prop} {m : ℕ}
-    {s : List B} {a b i j : ℕ} (hai : a < i) (_hij : i < j) (hjb : j < b)
+    {s : List B} {a b i j : ℕ} (hai : a < i) (hjb : j < b)
     {P : Finset (ℕ × ℕ)} (hP : P ∈ layers pair m s i j (a, b)) :
     (nested_split a b i j P).1 ∈ exteriors pair m s a b ∧
       (nested_split a b i j P).2.1 ∈ structuresIn pair m s (a + 1) (i - (a + 1)) ∧
@@ -1192,7 +1192,7 @@ private theorem nested_split_mem {B : Type*} {pair : B → B → Prop} {m : ℕ}
   obtain ⟨hE, hmem, _⟩ := mem_layers.mp hP
   obtain ⟨hs, _⟩ := mem_exteriors.mp hE
   have hab := hs.loop (a, b) hmem
-  have hd := detach_mem hab hs hmem
+  have hd := detach_mem hab hs
   refine ⟨hd.1, ?_, ?_⟩
   · apply (mem_segment (by omega)).mpr
     refine ⟨out_structure_subset hs ?_, ?_⟩
@@ -1211,7 +1211,7 @@ private theorem nested_split_mem {B : Type*} {pair : B → B → Prop} {m : ℕ}
 
 open Classical in
 private theorem nested_split_inverse {B : Type*} {pair : B → B → Prop} {m : ℕ}
-    {s : List B} {a b i j : ℕ} (_hai : a < i) (_hij : i < j) (_hjb : j < b)
+    {s : List B} {a b i j : ℕ}
     {P : Finset (ℕ × ℕ)} (hP : P ∈ layers pair m s i j (a, b)) :
     insert (a, b) ((nested_split a b i j P).1 ∪
       ((nested_split a b i j P).2.1 ∪ (nested_split a b i j P).2.2)) = P := by
@@ -1312,13 +1312,13 @@ private theorem layer_sum {B R : Type*} [CommSemiring R] {pair : B → B → Pro
       obtain ⟨hQ, hX, hY⟩ := (Finset.mem_product.mp ht).imp_right Finset.mem_product.mp
       exact nested_join hai hij hjb hab hc hQ hX hY
     · intro P hP
-      obtain ⟨hQ, hX, hY⟩ := nested_split_mem hai hij hjb hP
+      obtain ⟨hQ, hX, hY⟩ := nested_split_mem hai hjb hP
       exact Finset.mem_product.mpr ⟨hQ, Finset.mem_product.mpr ⟨hX, hY⟩⟩
     · intro t ht
       obtain ⟨hQ, hX, hY⟩ := (Finset.mem_product.mp ht).imp_right Finset.mem_product.mp
       exact nested_join_inverse hai hij hjb hab hQ hX hY
     · intro P hP
-      exact nested_split_inverse hai hij hjb hP
+      exact nested_split_inverse hP
     · intro t ht
       rfl
   rw [← hbij]

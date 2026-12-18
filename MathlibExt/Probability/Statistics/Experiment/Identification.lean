@@ -45,12 +45,11 @@ private lemma condIndepDiscrete_comp_self {Ω β γ : Type*} [MeasurableSpace Ω
   rw [Set.inter_assoc, hfib]
   split_ifs <;> simp
 
-set_option linter.unusedDecidableInType false in
 /-- Design-based ATE identification: for a finite unit type `ι` with the discrete σ-algebra,
 under complete randomization with both arms nonempty (`1 ≤ n₁` and `n₁ + 1 ≤ card ι`), the
 observation law over fixed potential-outcome schedules identifies
 the ATE in the `IsIdentifiedBy` sense. -/
-theorem ate_isIdentifiedBy_completeRandomization {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem ate_isIdentifiedBy_completeRandomization {ι : Type*} [Fintype ι]
     [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {n₁ : ℕ} (h₁ : 1 ≤ n₁) (h₀ : n₁ + 1 ≤ Fintype.card ι) :
     IsIdentifiedBy
@@ -59,6 +58,7 @@ theorem ate_isIdentifiedBy_completeRandomization {ι : Type*} [Fintype ι] [Deci
           {p : ι × Finset ι | p.1 ∈ p.2} Prod.fst
           (fun p => θ.1 p.1) (fun p => θ.2 p.1))
       (fun θ : (ι → ℝ) × (ι → ℝ) => ate θ.1 θ.2) := by
+  classical
   have hn₁_le : n₁ ≤ Fintype.card ι := by omega
   have hCR : IsProbabilityMeasure (completeRandomization ι n₁) :=
     isProbabilityMeasure_completeRandomization hn₁_le

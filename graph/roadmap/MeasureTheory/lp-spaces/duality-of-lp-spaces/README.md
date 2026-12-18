@@ -2,6 +2,7 @@
 
 - [The dual of L^1 for a σ-finite measure](dual-of-l1/README.md)
 - [The integral representation of the dual of Lp at interior exponents](dual-lp-interior.md)
+- [The sign test for integrable densities on $L^\infty$](sign-test-for-integrable-densities-on-l-infinity.md)
 
 ## Sources
 

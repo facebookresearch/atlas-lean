@@ -25,7 +25,7 @@ the expected infections produced by one exposed individual through its exposed o
 
 ## Remarks
 
-The source's Theorem 3 states only $\rho = \varepsilon_1 = 0$ (Section 3) and leaves $\varepsilon > 0$ and $0 < \gamma < 1$ implicit: its proofs take "all of the parameters are positive" (Appendix B, proof of Theorem 2), and the proof of Theorem 3 uses $V/V^*$, $I/I^*$, $L/L^*$ and divides by $\alpha\gamma$ and $\alpha(1-\gamma)$ (Appendix B, the change of variables before (A10) and the Lyapunov function after it).
+The source's Theorem 3 states only $\rho = \varepsilon_1 = 0$ (Section 3) and leaves $\varepsilon > 0$ and $0 < \gamma < 1$ implicit: its proofs assume every parameter to be positive (Appendix B, proof of Theorem 2), and the proof of Theorem 3 uses $V/V^*$, $I/I^*$, $L/L^*$ and divides by $\alpha\gamma$ and $\alpha(1-\gamma)$ (Appendix B, the change of variables before (A10) and the Lyapunov function after it).
 
 ## Expansion
 
