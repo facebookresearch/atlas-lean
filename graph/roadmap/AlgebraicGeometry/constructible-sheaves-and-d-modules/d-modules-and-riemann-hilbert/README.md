@@ -12,3 +12,7 @@ The sheaf of linear differential operators and its order filtration, existence o
 - [Logarithmic-extension characterization and stability of regular holonomic $\mathcal{D}_X$-modules](regular-holonomic-equivalence-and-stability.md)
 - [Kashiwara–Mebkhout regular Riemann–Hilbert correspondence](riemann-hilbert-correspondence-regular-holonomic.md)
 - [Irregular Riemann–Hilbert full faithfulness and functoriality via enhanced ind-sheaves](irregular-riemann-hilbert-and-enhanced-ind-sheaves.md)
+- [Proper direct image of bordered ind-sheaves](bordered-ind-sheaf-proper-image.md)
+- [Additive convolution on bordered derived ind-sheaves](bordered-additive-convolution.md)
+- [Real-constructibility of enhanced ind-sheaves](real-constructible-enhanced-ind-sheaves.md)
+- [Localized exponential differential module](localized-exponential-d-module.md)
