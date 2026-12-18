@@ -284,7 +284,7 @@ private theorem scan_weight (E w : List Bool) :
 private def weightFrames : List Bool → List Bool := frameMap weightStep weightFinish (.inl false)
 
 -- A decoded list is the concatenation of the frames of raw payloads, one per element, each
--- decoding to its element.
+-- decoding to its element. Other membership proofs carry the same private glue.
 private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
     (h : bitDecode r = some as) :
     ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
@@ -445,15 +445,6 @@ private theorem verify_of_decode {x w : List Bool} {i : ComparativeContainmentIn
     {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
     verify (x, w) = check i c := by
   simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := ComparativeContainmentInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
 
 /-! ### The verifier is polynomial-time -/
 
@@ -629,7 +620,7 @@ public theorem comparativeContainment_mem_NP :
   refine ⟨Polynomial.C 12 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := ComparativeContainmentInstance) x with
   | none =>
-    simp [comparativeContainmentDec, hx, verify_of_decode_none_left hx]
+    simp [comparativeContainmentDec, hx, verify]
   | some i =>
     simp only [comparativeContainmentDec, hx, decide_eq_true_eq]
     constructor
@@ -641,7 +632,7 @@ public theorem comparativeContainment_mem_NP :
         exact check_complete hw hY
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
+      | none => simp [verify, hw] at hv
       | some c =>
         rw [verify_of_decode hx hw] at hv
         exact check_sound hv
