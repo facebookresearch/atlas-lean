@@ -9,3 +9,6 @@ Nonlocal games built from graphs and hypergraphs: undecidable decision problems 
 - [The gapped promise problem for the quantum synchronous 3-coloring value q/qa is undecidable](gapped-3-coloring-game-value-is-undecidable.md)
 - [Approximating the non-commutative Max-3-Cut of a graph is uncomputable](approximating-nc-max-3-cut-is-uncomputable.md)
 - [Perfect matching game of a hypergraph and quantum perfect matchings](perfect-matching-game-of-a-hypergraph.md)
+- [Graph pair of a binary linear constraint system](binary-constraint-graph-pair.md)
+- [Independence number of a homogeneous constraint graph](homogeneous-constraint-independence.md)
+- [Tracial packing of a finite graph](tracial-packing-of-a-graph.md)

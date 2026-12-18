@@ -13,12 +13,20 @@ The same paper shows that there are graphs that are quantum commuting isomorphic
 
 ## Proof depends on
 
+
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](../../tsirelson-problem-and-connes-embedding/perfect-commuting-operator-play-is-undecidable.md)
 - [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
+- [Graph pair of a binary linear constraint system](binary-constraint-graph-pair.md)
+- [Independence number of a homogeneous constraint graph](homogeneous-constraint-independence.md)
+- [Tracial packing of a finite graph](tracial-packing-of-a-graph.md)
 
 ## Expansion
 
-To a linear binary constraint system $\mathcal{F}$ over $\mathbb{Z}_2$ with $m$ constraints the source associates two graphs $G_{\mathcal{F}}$ and $G_{\mathcal{F}_0}$, where $\mathcal{F}_0$ is the homogeneous system with the same left-hand sides. Theorem 6.5 of the source shows that the BCS game of $\mathcal{F}$ has a perfect commuting-operator strategy if and only if $G_{\mathcal{F}} \cong_{qc} G_{\mathcal{F}_0}$; the proof works with the tracial-state description of perfect commuting strategies of synchronous games. Since the construction is computable and Slofstra proved that perfect commuting-operator play of linear system games is undecidable, so is quantum commuting isomorphism. A good expansion adds Theorem 6.5, with the construction of $G_{\mathcal{F}}$ and $G_{\mathcal{F}_0}$, as a page and links it.
+The [graph pair](binary-constraint-graph-pair.md) is computable from the finite binary system: enumerate all assignments on each constraint support, retain those of the required parity, and test retained pairs for disagreement on their common support. The [homogeneous graph has an independent set of size $m$](homogeneous-constraint-independence.md), where $m$ is the number of constraints, and [tracial packing](tracial-packing-of-a-graph.md) specifies the operator-algebraic witness used in the reverse implication.
+
+The reduction in Theorem 6.5 still requires both implications. In the forward direction, pass from a perfect commuting-operator strategy for the game in which each player receives a constraint to a perfect strategy for the graph isomorphism game. In the reverse direction, use quantum commuting isomorphism and the homogeneous independent set to obtain a tracial packing of $G_{\mathcal F}$ of value $m$. Then use faithfulness to show that the projections at each constraint sum to the identity, and apply the synchronous-game trace criterion to obtain a perfect commuting-operator strategy. The additional equivalence in Theorem 6.5 with quantum commuting independence number $m$ is not needed for undecidability.
+
+To apply the existing undecidability theorem for linear system games, the perfect commuting-operator equivalence between the two-constraint game and the constraint–variable game must also be accounted for; §6.1 cites this comparison. Once the game formulations are related and both implications are established, composing the computable graph construction with a hypothetical graph-isomorphism decider in the commuting-operator model would decide perfect commuting-operator play for linear system games.
 
 ## Sources
 
