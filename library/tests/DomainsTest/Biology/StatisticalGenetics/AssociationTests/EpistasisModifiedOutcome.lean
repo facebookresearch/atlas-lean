@@ -18,9 +18,10 @@ A unit with `A = 1` has modified outcome `Y / e(X)`, and a unit with `A = -1` ha
 `-Y / (1 - e(X))`. A phenotype that vanishes gives the objective `0` for every score function.
 
 The minimizer hypothesis of `modifiedOutcome_and_outcomeWeightedLearning` can hold: on the
-two-point space `Fin 2` with the uniform law, a constant genotype, `A = 1` at `0` and `A = -1` at
-`1`, and the phenotype `1`, both conditional means are `1`. The zero score function then minimizes
-the objective, and every minimizer vanishes, as the log ratio `log (1 / 1) = 0` says.
+two-point space `Fin 2` with the uniform law, a singleton genotype space (`Unit`), `A = 1` at `0`
+and `A = -1` at `1`, and the phenotype `1`, both conditional means are `1`. The zero score function
+then minimizes the objective, and every minimizer vanishes at the observed genotype, the only point
+of `Unit`, as the log ratio `log (1 / 1) = 0` says.
 -/
 
 open MeasureTheory ProbabilityTheory MathlibExt.Probability.Causality
@@ -56,7 +57,7 @@ private noncomputable abbrev P₂ : Measure (Fin 2) := uniformOn Set.univ
 /-- The target SNP: `1` at `0` and `-1` at `1`. -/
 private noncomputable def A₂ (i : Fin 2) : ℝ := if i = 0 then 1 else -1
 
-/-- A constant genotype. -/
+/-- The genotype, with values in the singleton genotype space `Unit`. -/
 private def X₂ (_ : Fin 2) : Unit := ()
 
 /-- A constant phenotype. -/
