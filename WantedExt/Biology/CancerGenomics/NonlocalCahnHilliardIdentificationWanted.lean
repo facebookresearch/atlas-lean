@@ -20,7 +20,8 @@ Rocca, Scarpa and Signori's main theorem for the identification problem `(CP)_{�
 system is well posed in the strong sense, the identification problem has a minimizer, the
 control-to-state map is Fréchet differentiable on the admissible box with the linearized system as
 derivative, the adjoint system is well posed, and every optimal control satisfies the first-order
-variational inequality.
+variational inequality. The standalone minimizer statement also covers the full admissible box,
+without restricting the active-transport bound.
 
 ## References
 
@@ -99,5 +100,22 @@ public theorem_wanted nonlocalCahnHilliard_parameterIdentification {d : ℕ} (M 
             AEEqOnCyl M.Ω M.T a.q a'.q ∧ AEEqOnCyl M.Ω M.T a.r a'.r) ∧
       ∀ (ubar : ℝ × ℝ × ℝ × ℝ) (Sbar : StateSolution M ε τ φ₀ μ₀ σ₀ ubar), IsOptimal M c Sbar →
         ∀ a : AdjointSolution c Sbar, ∀ v ∈ Uad M, 0 ≤ viLhs c Sbar a v)
+
+/-- **Existence of a minimizer over the full parameter box.** Let `M` satisfy the standing
+assumptions (`d ∈ {2, 3}`, a smooth bounded domain, `T > 0` and A1–A5, A7), and let `c` satisfy
+C1–C3. Assume `C₀ > 0` and `a_* + F'' ≥ C₀` on `(-ℓ, ℓ)`, fix `0 < ε < ε₀` and `0 < τ < 1`,
+and take initial data satisfying (2.13), as in `InitialData M φ₀ μ₀ σ₀ r₀`. Then there is an
+admissible quadruple `(P, χ, η, C)` and a corresponding strong state whose tracking cost is at
+most that of every admissible quadruple and strong state for the same initial data. The bound
+`ηmax` need not be zero, and the minimizing `η` is not required to be positive.
+
+Source: Rocca–Scarpa–Signori, [arXiv:2009.11159v1](https://arxiv.org/abs/2009.11159v1),
+Theorem 3.1 and its proof, with Theorem 2.2 and (2.13)–(2.16) for the strong states. -/
+public theorem_wanted nonlocalCahnHilliard_exists_optimal_fullBox {d : ℕ} (M : ModelData d)
+    (c : CostData d) (hM : Assumptions M) (hc : c.Admissible M) {C₀ : ℝ} (hC₀ : 0 < C₀)
+    (hconv : ∀ r ∈ potentialDomain M.ℓ, C₀ ≤ aLower M + deriv (deriv M.F) r)
+    {ε τ : ℝ} (hε : 0 < ε) (hεε₀ : ε < epsZero M C₀) (hτ : 0 < τ) (hτ₁ : τ < 1)
+    {φ₀ μ₀ σ₀ : E d → ℝ} {r₀ : ℝ} (h₀ : InitialData M φ₀ μ₀ σ₀ r₀) :
+    ∃ (u : ℝ × ℝ × ℝ × ℝ) (S : StateSolution M ε τ φ₀ μ₀ σ₀ u), IsOptimal M c S
 
 end WantedExt.Biology.CancerGenomics.NonlocalCahnHilliardIdentificationWanted
