@@ -1,0 +1,77 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [MS16] MINIMUM WEIGHT
+AND/OR GRAPH SOLUTION (p. 283), comment "Remains NP-complete even if w(a) = 1 for all a ∈ A"
+(credited there to Garey and Johnson, unpublished).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionUnitWeightsDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionUnitWeights
+
+open MetaMathlibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolution
+  (MinimumWeightAndOrGraphSolutionInstance)
+
+/-!
+# MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights is NP-complete
+
+INSTANCE: a directed acyclic graph `G = (V, A)` with a single vertex `s ∈ V` of in-degree `0`,
+an assignment `f(v) ∈ {and, or}` for each `v ∈ V` of nonzero out-degree, the weight `w(a) = 1`
+for each `a ∈ A`, and a positive integer `K`. QUESTION: is there a subgraph `G' = (V', A')` of
+`G` such that `s ∈ V'`, such that if `v ∈ V'` and `f(v) = and` then every arc leaving `v`
+belongs to `A'`, such that if `v ∈ V'` and `f(v) = or` then at least one arc leaving `v`
+belongs to `A'`, and such that `A'` has at most `K` arcs?
+
+This is the restriction of MINIMUM WEIGHT AND/OR GRAPH SOLUTION ([MS16],
+`MinimumWeightAndOrGraphSolutionWanted`) to instances in which every arc weight is `1`, so the
+weight of `A'` is its number of arcs. The instance type,
+`MinimumWeightAndOrGraphSolution.WellFormed` and
+`MinimumWeightAndOrGraphSolution.MinimumWeightAndOrGraphSolutionFeasible` are the parent's,
+unchanged; `WellFormed` adds the unit-weight condition on the arc records. Garey and Johnson
+record that the general problem is solvable in polynomial time for rooted directed trees.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **MINIMUM WEIGHT AND/OR GRAPH SOLUTION belongs to NP with unit weights.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumWeightAndOrGraphSolutionUnitWeights_mem_NP :
+    minimumWeightAndOrGraphSolutionUnitWeightsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. Dantas da Silva, F. Protti and U. dos Santos Souza,
+Revisiting the complexity of And/Or graph solution, J. Comput. System Sci. 79 (2013), 1156-1163,
+doi:10.1016/j.jcss.2013.04.001, Section 2, Theorem 1 and its proof (pp. 6-7 of the author version,
+arXiv:1203.3249): with every edge of weight one, a reduction from VERTEX COVER under which a graph
+with $m$ edges has a vertex cover of size at most $k$ if and only if the constructed and/or graph
+has a solution subgraph of weight at most $2m + k$. -/
+public theorem_wanted satDec_polyManyOneRed_minimumWeightAndOrGraphSolutionUnitWeights :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumWeightAndOrGraphSolutionUnitWeightsDec
+
+end MetaMathlibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionUnitWeights
