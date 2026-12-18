@@ -1,3 +1,5 @@
-# Degree L2 Norm nonneg
+# The real square root is nonnegative
 
-The length of a graph on a finite vertex type is nonnegative.
+For every real number $x$,
+
+$$0 \le \sqrt{x}.$$

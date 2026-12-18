@@ -40,7 +40,7 @@ example {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
 example (G : SimpleGraph (Fin 3)) : 0 ≤ G.indepNum := Nat.zero_le _
 
 example (G : SimpleGraph (Fin 2)) [DecidableRel G.Adj] : 0 ≤ degreeL2Norm G :=
-  degreeL2Norm_nonneg G
+  Real.sqrt_nonneg _
 
 -- `indepNeighborsCard` is the independence number of the neighbourhood.
 example {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph α) (v : α) :

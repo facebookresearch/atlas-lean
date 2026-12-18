@@ -358,15 +358,6 @@ noncomputable def answerTM : SingleTapeTM (NonBlank (TM2to1.Γ' tm.K tm.Γ)) whe
   q₀ := ()
   tr _ s := (⟨some (inCell tm e (s.elim false (cellAnswer tm e₁))), none⟩, none)
 
-/-- **The answer machine outputs the answer of a one-cell input.** Let $M$ be a finite multi-stack
-machine whose stack alphabets are all finite, with its input and output stack alphabets
-identified with the bits. For every non-blank cell $x$ of the single-tape emulation of $M$, the
-answer machine of $M$, started on the one-cell input $x$, halts with the one-cell output holding
-the input-bit cell for the answer read from $x$. -/
-theorem answerTM_outputs (x : NonBlank (TM2to1.Γ' tm.K tm.Γ)) :
-    (answerTM tm e e₁).Outputs [x] [inCell tm e (cellAnswer tm e₁ x)] :=
-  ReflTransGen.single rfl
-
 /-- **The decider of a multi-stack machine.** Let $M$ be a finite multi-stack machine whose stack
 alphabets are all finite, with its input and output stack alphabets identified with the bits. The
 decider of $M$ is the single-tape machine over the non-blank cells of the single-tape emulation of
@@ -406,7 +397,7 @@ theorem deciderTM_outputs {w : List Bool} {out : List (tm.Γ tm.k₁)} (hout : o
       rfl
   have hcol : col tm.k₁ = out.head? := by simp [col, haltList]
   refine ⟨cellAnswer tm e₁ cell, ((consComputer_outputs _ _).compComputer hsim).compComputer
-    (answerTM_outputs tm e e₁ cell), ?_⟩
+    (ReflTransGen.single rfl), ?_⟩
   simp only [cellAnswer, decide_eq_true_eq, ← hcol]
   rfl
 
