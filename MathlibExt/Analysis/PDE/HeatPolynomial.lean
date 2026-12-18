@@ -149,17 +149,13 @@ private theorem eq_heatSolution_of_evalEval {v : ℝ → ℝ → ℝ} {q : ℝ[X
 private noncomputable def heatPoly (q : ℝ[X]) : ℝ[X][Y] :=
   ∑ k ∈ Finset.range (q.natDegree + 1), C (C ((k ! : ℝ)⁻¹) * derivative^[2 * k] q) * Y ^ k
 
-/-- Even derivatives of order beyond the degree vanish. -/
-private theorem iterate_derivative_two_mul_eq_zero (q : ℝ[X]) {k : ℕ} (hk : q.natDegree < k) :
-    derivative^[2 * k] q = 0 :=
-  iterate_derivative_eq_zero (by omega)
-
 /-- The series of the heat polynomial is a finite sum. -/
 private theorem tsum_heat_eq_sum (q : ℝ[X]) (x t : ℝ) :
     ∑' k : ℕ, t ^ k / (k ! : ℝ) * (derivative^[2 * k] q).eval x =
       ∑ k ∈ Finset.range (q.natDegree + 1), t ^ k / (k ! : ℝ) * (derivative^[2 * k] q).eval x :=
   tsum_eq_sum fun k hk => by
-    rw [iterate_derivative_two_mul_eq_zero q (by simpa using hk), eval_zero, mul_zero]
+    simp only [Finset.mem_range, not_lt] at hk
+    rw [iterate_derivative_eq_zero (by omega), eval_zero, mul_zero]
 
 /-- The series of the heat polynomial is the evaluation of `heatPoly q`. -/
 private theorem tsum_heat_eq_evalEval (q : ℝ[X]) (x t : ℝ) :
@@ -182,7 +178,7 @@ private theorem hasDerivAt_tsum_heat_time (q : ℝ[X]) (x t : ℝ) :
   convert h using 1
   conv_lhs => rw [Finset.sum_range_succ]
   conv_rhs => rw [Finset.sum_range_succ']
-  rw [iterate_derivative_two_mul_eq_zero q (Nat.lt_succ_self _)]
+  rw [iterate_derivative_eq_zero (by omega : q.natDegree < 2 * (q.natDegree + 1))]
   simp only [eval_zero, mul_zero, add_zero, Nat.cast_zero, zero_mul, zero_div]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Nat.factorial_succ, Nat.add_sub_cancel]
@@ -236,7 +232,7 @@ $$u(x, t) = \frac{1}{\sqrt{4 \pi t}} \int_{\mathbb{R}} e^{-(x - y)^2/(4t)}\, q(y
 
 Source: [D.-H. Tsai, *PDE Teaching for Spring, 2023* (§3.1, (16)–(17), pp. 4–5, and Remark 3.8,
 (22), p. 5)][tsai2023pde], which states this for a polynomial initial datum of degree
-$n \in \mathbb{N} \cup \{0\}$. -/
+$n \in \mathbb{N} \cup \{0\}$; derived here for every real polynomial. -/
 theorem heatPolynomial_unique_eq_heatSolution (q : ℝ[X]) :
     {k : ℕ | derivative^[2 * k] q ≠ 0}.Finite ∧
     (∀ v : ℝ → ℝ → ℝ,
@@ -256,7 +252,8 @@ theorem heatPolynomial_unique_eq_heatSolution (q : ℝ[X]) :
   refine ⟨?_, fun v => ⟨fun ⟨⟨P, hP⟩, hv, hv0⟩ => ?_, fun h => ?_⟩, fun x t ht => ⟨?_, ?_⟩⟩
   · refine (Finset.range (q.natDegree + 1)).finite_toSet.subset fun k hk => ?_
     by_contra hk'
-    exact hk (iterate_derivative_two_mul_eq_zero q (by simpa using hk'))
+    simp only [Finset.coe_range, Set.mem_Iio, not_lt] at hk'
+    exact hk (iterate_derivative_eq_zero (by omega))
   · funext x t
     have hD : ∀ s, 0 ≤ s → (P - heatPoly q).evalEval x s = 0 := fun s hs => by
       rw [evalEval_sub, ← hP, ← hpoly, eq_heatSolution_of_evalEval hP hv hv0 hs,
