@@ -106,38 +106,10 @@ theorem run_result_eq_of_eqOn_probedAddresses (program : Program cells width α)
 
 end Program
 
-/-- For a set `K` of at most `Δ` of the `S` addresses, exactly
-`(S - K.card).choose (Δ - K.card)` of the `Δ`-element address sets contain `K`. -/
-theorem card_powersetCard_filter_superset {S : Nat} (K : Finset (Fin S)) (Δ : Nat)
-    (hK : K.card ≤ Δ) :
-    (((Finset.univ : Finset (Fin S)).powersetCard Δ).filter fun C => K ⊆ C).card =
-      (S - K.card).choose (Δ - K.card) := by
-  classical
-  have hcompl : (Finset.univ \ K).card = S - K.card := by
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ K), Finset.card_univ, Fintype.card_fin]
-  rw [← hcompl, ← Finset.card_powersetCard]
-  refine Finset.card_nbij' (fun C => C \ K) (fun D => D ∪ K) ?_ ?_ ?_ ?_
-  · intro C hC
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hC ⊢
-    refine ⟨Finset.sdiff_subset_sdiff (Finset.subset_univ _) le_rfl, ?_⟩
-    rw [Finset.card_sdiff_of_subset hC.2, hC.1.2]
-  · intro D hD
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hD ⊢
-    have hdisj : Disjoint D K := (Finset.subset_sdiff.mp hD.1).2
-    refine ⟨⟨Finset.subset_univ _, ?_⟩, Finset.subset_union_right⟩
-    rw [Finset.card_union_of_disjoint hdisj, hD.2]
-    omega
-  · intro C hC
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hC
-    exact Finset.sdiff_union_of_subset hC.2
-  · intro D hD
-    simp only [Finset.mem_coe, Finset.mem_powersetCard] at hD
-    exact Finset.union_sdiff_cancel_right (Finset.subset_sdiff.mp hD.1).2
-
 /-- For a set `K` of at most `t` of the `S` addresses with `t ≤ Δ ≤ S`, the fraction of the
 `Δ`-element address sets that contain `K` is at least `((Δ - t) / S) ^ t` in real arithmetic,
 where division by zero is zero. -/
-theorem pow_le_card_superset_div {S : Nat} (K : Finset (Fin S)) (t Δ : Nat)
+private theorem pow_le_card_superset_div {S : Nat} (K : Finset (Fin S)) (t Δ : Nat)
     (hKt : K.card ≤ t) (htΔ : t ≤ Δ) (hΔS : Δ ≤ S) :
     (((Δ : ℝ) - (t : ℝ)) / (S : ℝ)) ^ t ≤
       ((((Finset.univ : Finset (Fin S)).powersetCard Δ).filter fun C => K ⊆ C).card : ℝ) /
@@ -145,8 +117,9 @@ theorem pow_le_card_superset_div {S : Nat} (K : Finset (Fin S)) (t Δ : Nat)
   set k := K.card with hk
   have hkΔ : k ≤ Δ := hKt.trans htΔ
   have hkS : k ≤ S := hkΔ.trans hΔS
-  rw [card_powersetCard_filter_superset K Δ hkΔ, Finset.card_powersetCard, Finset.card_univ,
-    Fintype.card_fin]
+  classical
+  rw [Finset.card_filter_powersetCard_subset K Finset.univ Δ (Finset.subset_univ K) hkΔ,
+    Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
   -- The ratio of binomial coefficients is a ratio of descending factorials.
   have hmul : (S.choose Δ : ℝ) * (Δ.choose k : ℝ) = (S.choose k : ℝ) *
       ((S - k).choose (Δ - k) : ℝ) := by

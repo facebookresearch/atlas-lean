@@ -39,7 +39,7 @@ example :
 
 -- Of the six 2-element subsets of 4 addresses, three contain address 0.
 example : (((Finset.univ : Finset (Fin 4)).powersetCard 2).filter fun C => {0} ⊆ C).card = 3 := by
-  rw [card_powersetCard_filter_superset _ _ (by decide)]
+  rw [Finset.card_filter_powersetCard_subset _ _ _ (Finset.subset_univ _) (by decide)]
   rfl
 
 -- With query time zero and an empty sample, every query is captured.
