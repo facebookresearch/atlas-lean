@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Automata.Pomset.Grammar
 public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsExpressionOfWellNested
 public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsGrammarOfFinitePa
 public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsFinitePaOfGrammar
+public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsWellNestedOfExpression
 
 /-!
 # Correspondences for pomset languages
@@ -28,13 +29,5 @@ finite state sets and imposes no well-nestedness restriction.
 public section
 
 namespace Cslib.Pomset
-
-universe u
-
-/-- Theorem 5.23: every spr-expression is recognized at a state of a well-nested, finitely
-supported PA. -/
-public theorem_wanted exists_wellNested_of_expression {α : Type u} [Finite α] (e : Expr α) :
-    ∃ (Q : Type u) (A : PA Q α) (t : A.Terminals) (q : Q),
-      A.WellNested t ∧ A.FinitelySupported t.sink ∧ A.language q = e.denote
 
 end Cslib.Pomset
