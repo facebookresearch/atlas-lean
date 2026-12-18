@@ -23,7 +23,8 @@ child of the root is preferred, so leaf `0` is no longer allowed; for the depth 
 allowed; a bandit tree search exists for constant bounds, and in the reward-stack model it plays
 allowed leaves almost surely. On the bandit with point-mass rewards `0.2`, `0.5`, `0.9` and `0.4`
 at the four leaves: the values and gaps of nodes and the pseudo-regret of the history above,
-computed by round and by leaf. On the ternary tree of depth `2`: `13` nodes and three children.
+computed by round and by leaf. On the ternary tree of depth `2`: `13` nodes and three children
+of the root.
 -/
 
 namespace CSLibExtTest.MachineLearning.Bandit.TreeSearch
@@ -112,7 +113,7 @@ example : nodeMean (Fin.take 2 (by decide) hist) 2 right = nodeMean hist 2 right
 /-! ## Allowed leaves -/
 
 /-- Before any round every node is unvisited, so every bound is `+∞` and, the two children of
-each node being tied, every leaf is allowed. -/
+each internal node being tied, every leaf is allowed. -/
 example (B : ∀ t, History (2 ^ 2) t → Node 2 2 → ℝ) (j : Fin (2 ^ 2)) :
     IsAllowedLeaf (treeBound B (default : History (2 ^ 2) 0)) j := by
   intro d c _
@@ -133,7 +134,7 @@ example (B : ∀ t, History (2 ^ 2) t → Node 2 2 → ℝ) : ¬ IsAllowedLeaf (
   omega
 
 /-- For the depth `0` the tree has one node, the root, which is the only leaf, and it is
-allowed for every bounds. -/
+allowed for all bounds. -/
 example : Fintype.card (Node 3 0) = 1 := by rw [card_node]; rfl
 example (b : Node 3 0 → WithTop ℝ) (j : Fin (3 ^ 0)) : IsAllowedLeaf b j := fun d ↦ d.elim0
 

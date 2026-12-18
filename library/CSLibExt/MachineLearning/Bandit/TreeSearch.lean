@@ -14,10 +14,11 @@ public import CSLibExt.MachineLearning.Bandit.RegretDecomposition
 # Bandit tree search
 
 Bandit tree search explores a complete tree whose leaves are the arms of a stochastic bandit. In
-each round it runs a trajectory that starts at the root and ends at a leaf, moving at every
-node to a child whose
-bound is largest, and receives a reward from the leaf it reaches. Coquelin and Munos take a binary
-tree of depth $D$; here each node has $K \ge 1$ children, the binary tree being the case $K = 2$.
+each round it runs a trajectory that starts at the root and ends at a leaf, moving from each
+internal node, a node of depth below $D$, where $D$ is the depth of the leaves, to a child whose
+bound is largest, and receives a reward from the leaf it reaches. Coquelin and Munos take a
+binary tree of depth $D$; here each internal node has $K \ge 1$ children, the binary tree being
+the case $K = 2$.
 
 ## Main definitions
 
@@ -29,7 +30,8 @@ tree of depth $D$; here each node has $K \ge 1$ children, the binary tree being 
 * The visit count $n_i$ of a node in a history, the number of rounds whose trajectory passes
   through it, and the mean $X_{i,s}$ of the rewards of the first $s$ of these rounds.
 * The bound of a node after a history, $+\infty$ while no trajectory has passed through it; the
-  leaves allowed for given bounds, reached by moving at every node to a child of largest bound;
+  leaves allowed for given bounds, reached by moving from every internal node to a child of
+  largest bound;
   bandit tree search, a policy that plays an allowed leaf in every round, ties being broken in
   any way.
 * The pseudo-regret $\bar R_n = n \mu^* - \sum_{t=1}^n \mu_{I_t}$ of a history of $n$ rounds.
@@ -38,7 +40,8 @@ tree of depth $D$; here each node has $K \ge 1$ children, the binary tree being 
 
 * The tree has $\sum_{d=0}^{D} K^d$ nodes, $2^{D+1} - 1$ when $K = 2$; every node of depth below
   $D$ has $K$ children, whose sets of leaves partition its own; a trajectory from the root that
-  moves from each node to one of its children is determined by the leaf where it ends.
+  moves from each internal node to one of its children is determined by the leaf where it
+  ends.
 * $n_i = \sum_{j \in L(i)} n_j$, and $n_i X_{i,n_i} = \sum_{j \in L(i)} n_j X_{j,n_j}$; the mean
   $X_{i,s}$ does not depend on the number of rounds after which it is read, as long as $i$ has
   been visited at least $s$ times.
@@ -75,7 +78,7 @@ numbered by $j \in \{0, \dots, K^D - 1\}$. The binary tree of depth $D$ is the c
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
 PDF p. 3)][coquelin2007tree], which considers a binary tree of depth $D$, with two actions at
-each node, and remarks that more actions are handled in the same way. -/
+each internal node; here each internal node has $K$ children. -/
 abbrev Node (K D : ℕ) : Type := Σ d : Fin (D + 1), Fin (K ^ (d : ℕ))
 
 variable {K D : ℕ}
@@ -95,7 +98,7 @@ with $\lfloor j / K^{D-d} \rfloor = p$: the leaves of the subtree rooted at $i$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
 PDF p. 3)][coquelin2007tree], where $L(i)$ collects the leaves of the subtree starting at $i$, in
-a binary tree. -/
+a binary tree; here the tree is $K$-ary. -/
 def leaves (i : Node K D) : Finset (Fin (K ^ D)) := {j | (j : ℕ) / K ^ (D - i.1) = i.2}
 
 /- `c` is a child of `i`: its depth is one more than that of `i`, and its index divided by `K`,
@@ -140,7 +143,7 @@ at the node $(d, \lfloor j / K^{D-d} \rfloor)$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, Algorithm 1,
 PDF p. 2)][coquelin2007tree], whose trajectories visit nodes $i_0, \dots, i_D$, starting at the
-root and ending at a leaf, in a binary tree. -/
+root and ending at a leaf, in a binary tree; here the tree is $K$-ary. -/
 def pathNode (j : Fin (K ^ D)) (d : Fin (D + 1)) : Node K D :=
   ⟨d, ⟨(j : ℕ) / K ^ (D - d), by
     rw [Nat.div_lt_iff_lt_mul (pow_pos (Nat.pos_of_ne_zero (NeZero.ne K)) _), ← pow_add,
@@ -193,8 +196,8 @@ the node $(d, \lfloor j / K^{D-d} \rfloor)$ of depth $d$ on the path from the ro
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, Algorithm 1,
 PDF p. 2)][coquelin2007tree], whose trajectories start at the root and end at a leaf, each node
-being a child of the one before; the source does not state that the leaf determines the
-trajectory. -/
+after the root being a child of the one before, in a binary tree. That the leaf determines the
+trajectory, in the $K$-ary tree, is derived here. -/
 theorem eq_pathNode_of_isChild {c : Fin (D + 1) → Node K D} {j : Fin (K ^ D)}
     (hc : ∀ d : Fin D, IsChild (c d.succ) (c d.castSucc)) (hD : c (Fin.last D) = leaf j)
     (d : Fin (D + 1)) : c d = pathNode j d := by
@@ -235,9 +238,9 @@ omit [NeZero K] in
 tree of depth $D$, with $K^d$ nodes at each depth $d \in \{0, \dots, D\}$, has
 $\sum_{d=0}^{D} K^d$ nodes.
 
-Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
-PDF p. 3)][coquelin2007tree], which considers the binary tree of depth $D$ and does not count its
-nodes. -/
+Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, PDF p. 3;
+Section 3, PDF p. 5)][coquelin2007tree], which counts the $N = 2^{D+1} - 1$ nodes of its binary
+tree of depth $D$; the count for the $K$-ary tree is derived here. -/
 theorem card_node : Fintype.card (Node K D) = ∑ d ∈ range (D + 1), K ^ d := by
   rw [Fintype.card_sigma]
   simp only [Fintype.card_fin]
@@ -291,9 +294,10 @@ be $0$ when $\nu_j$ has no finite first moment. A node $i$ has the value
 $\mu_i = \max_{j \in L(i)} \mu_j$, the largest mean of a leaf below $i$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
-PDF p. 3)][coquelin2007tree], which takes for a node the largest value among the leaves of its
-subtree, a leaf's value being the mean of its reward law, supported in $[0, 1]$; here the
-reward laws are any probability measures on $\mathbb{R}$. -/
+PDF p. 3)][coquelin2007tree], which takes for a node of its binary tree the largest value among
+the leaves of its subtree, a leaf's value being the mean of its reward law, supported in
+$[0, 1]$; here the tree is $K$-ary and the reward laws are any probability measures on
+$\mathbb{R}$. -/
 noncomputable def nodeValue (ν : StochasticBandit (K ^ D)) (i : Node K D) : ℝ :=
   (leaves i).sup' (leaves_nonempty i) ν.mean
 
@@ -305,7 +309,9 @@ $\mu^*$ is the root's value.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, PDF p. 3, and
 Section 6, PDF p. 8)][coquelin2007tree], which writes $\Delta_j = \mu^* - \mu_j$ for a leaf $j$
-and calls a node $i$ sub-optimal when $\Delta_i > 0$. -/
+and calls a node $i$ sub-optimal when $\Delta_i > 0$, in a binary tree with leaf rewards in
+$[0, 1]$; here the tree is $K$-ary and the reward laws are any probability measures on
+$\mathbb{R}$. -/
 noncomputable def nodeGap (ν : StochasticBandit (K ^ D)) (i : Node K D) : ℝ :=
   nodeValue ν root - nodeValue ν i
 
@@ -353,7 +359,8 @@ among $1, \dots, t$ whose trajectory passes through $i$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, PDF pp. 2
 and 3)][coquelin2007tree], where the visit count of each node of a trajectory goes up by one once
-the trajectory is run, and $n_i(t)$ counts the visits of node $i$ up to time $t$. -/
+the trajectory is run, and $n_i(t)$ counts the visits of node $i$ up to time $t$, in a binary
+tree; here the tree is $K$-ary. -/
 def visitCount {n : ℕ} (i : Node K D) (h : History (K ^ D) n) : ℕ := #{t | (h t).1 ∈ leaves i}
 
 omit [NeZero K] in
@@ -364,8 +371,9 @@ through $i$ is $\sum_{j \in L(i)} n_j(h)$, where $n_j(h)$ is the number of round
 the leaf $j$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
-PDF p. 4)][coquelin2007tree], whose formula for the empirical mean of a node weighs the mean of
-each leaf below it by its number of visits; the source does not state this count separately. -/
+PDF p. 4)][coquelin2007tree], whose formula for the empirical mean of a node of its binary tree
+weighs the mean of each leaf below it by its number of visits; this identity for the counts, in
+the $K$-ary tree, is derived here. -/
 theorem visitCount_eq_sum_pullCount {n : ℕ} (i : Node K D) (h : History (K ^ D) n) :
     visitCount i h = ∑ j ∈ leaves i, pullCount j h := by
   rw [visitCount, card_eq_sum_card_fiberwise (f := fun t ↦ (h t).1)
@@ -458,8 +466,10 @@ for $s \ge 1$, and $0$ for $s = 0$. For $1 \le s \le n_i(h)$ it is the mean of t
 first $s$ rounds of $h$ whose trajectory passes through $i$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, PDF pp. 2
-and 4)][coquelin2007tree], where $X_{i,n_i}$ averages the rewards collected along the
-trajectories that went through node $i$; the source does not define the value for $s = 0$. -/
+and 4)][coquelin2007tree], where $X_{i,n_i}$ averages the rewards, in $[0, 1]$, collected along the
+trajectories that went through node $i$ of its binary tree; here the tree is $K$-ary and the
+rewards are any real numbers, and the value $0$ for $s = 0$, which the source does not define, is
+a convention. -/
 noncomputable def nodeMean {n : ℕ} (h : History (K ^ D) n) (s : ℕ) (i : Node K D) : ℝ :=
   (∑ m ∈ range s, visitReward i h m) / s
 
@@ -503,8 +513,9 @@ $0$ rewards being $0$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
 PDF p. 4)][coquelin2007tree], which writes
-$X_{i,n_i} = \frac{1}{n_i} \sum_{j \in L(i)} n_j X_{j,n_j}$; here the identity is multiplied out
-by $n_i$, so that it also holds for an unvisited node. -/
+$X_{i,n_i} = \frac{1}{n_i} \sum_{j \in L(i)} n_j X_{j,n_j}$ in a binary tree with rewards in
+$[0, 1]$; the form multiplied out by $n_i$, which also holds for an unvisited node, in the $K$-ary
+tree with any real rewards, is derived here. -/
 theorem visitCount_mul_nodeMean {n : ℕ} (i : Node K D) (h : History (K ^ D) n) :
     (visitCount i h : ℝ) * nodeMean h (visitCount i h) i =
       ∑ j ∈ leaves i, (pullCount j h : ℝ) * histMean h (pullCount j h) j := by
@@ -554,7 +565,8 @@ through $i$ is the same whether it is read off $h_t$ or off $h$: $X_{i,s}(h_t) =
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, PDF pp. 2
 and 4)][coquelin2007tree], which writes $X_{i,n_i}$ for the empirical mean of node $i$ after its
-$n_i$ visits, without naming the time; the source does not state this. -/
+$n_i$ visits, without naming the time, in a binary tree with rewards in $[0, 1]$; this
+independence of the horizon, in the $K$-ary tree with any real rewards, is derived here. -/
 theorem nodeMean_take {n t : ℕ} (ht : t ≤ n) (i : Node K D) (h : History (K ^ D) n) {s : ℕ}
     (hs : s ≤ visitCount i (Fin.take t ht h)) :
     nodeMean (Fin.take t ht h) s i = nodeMean h s i := by
@@ -571,9 +583,10 @@ bound of $i$ after $h$ is $+\infty$ when no round of $h$ has a trajectory throug
 when $n_i(h) = 0$, and $B_t(h, i)$ otherwise: an element of $\mathbb{R} \cup \{+\infty\}$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, Algorithm 1,
-PDF p. 2)][coquelin2007tree], where each child $j$ of the current node gets a bound indexed by the
-visit counts of $j$ and of its parent; the source leaves the bound of an unvisited node
-undefined. -/
+PDF p. 2)][coquelin2007tree], where each child $j$ of the current node of its binary tree gets a
+bound indexed by the visit counts of $j$ and of its parent; here the tree is $K$-ary, the bounds
+are any real functions of the history, and an unvisited node, whose bound the source leaves
+undefined, has the bound $+\infty$. -/
 def treeBound (B : ∀ t, History (K ^ D) t → Node K D → ℝ) {t : ℕ} (h : History (K ^ D) t)
     (i : Node K D) : WithTop ℝ :=
   if visitCount i h = 0 then ⊤ else (B t h i : WithTop ℝ)
@@ -588,8 +601,9 @@ $\lfloor q / K \rfloor = p$. Among children of equal largest value any one may b
 that several leaves can be allowed; when $D = 0$, the only leaf, the root, is allowed.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, Algorithm 1,
-PDF p. 2)][coquelin2007tree], where the trajectory moves at each depth to a child of the current
-node with the largest bound, any one of them when several have it. -/
+PDF p. 2)][coquelin2007tree], where, for $d = 1, \dots, D$, the trajectory moves from its node of
+depth $d - 1$ to a child with the largest bound, any one of them when several have it, in a
+binary tree; here the tree is $K$-ary. -/
 def IsAllowedLeaf (b : Node K D → WithTop ℝ) (j : Fin (K ^ D)) : Prop :=
   ∀ d : Fin D, ∀ c, IsChild c (pathNode j d.castSucc) → b c ≤ b (pathNode j d.succ)
 
@@ -623,8 +637,8 @@ private theorem exists_mem_leaves_allowed (b : Node K D → WithTop ℝ) :
       rw [h2]
       exact hcmax c' (mem_filter.2 ⟨mem_univ _, hc'⟩)
 
-/- For all values of the nodes, some leaf is allowed: from the root, move to a child of largest
-value at every depth. -/
+/- For all values of the nodes, some leaf is allowed: from the root, move from every internal node
+to a child of largest value. -/
 theorem exists_isAllowedLeaf (b : Node K D → WithTop ℝ) : ∃ j, IsAllowedLeaf b j := by
   obtain ⟨j, -, hj⟩ := exists_mem_leaves_allowed b D root (by simp [root])
   exact ⟨j, fun d c hc ↦ hj d (by simp [root]) c hc⟩
@@ -694,10 +708,12 @@ node $i_{d+1}$ has the largest bound among the children of $i_d$. Ties between c
 largest bound may be broken in any way, also depending on the history or at random.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, Algorithm 1,
-PDF p. 2)][coquelin2007tree], where the $n$-th trajectory moves at each depth to a child of
-largest bound, any one of them in case of ties, and the leaf it reaches yields the reward;
-the source leaves the bound of an unvisited node undefined, and its bounds come from the visit
-counts and the empirical means, whereas here they may be any functions of the history. -/
+PDF p. 2)][coquelin2007tree], where, for $d = 1, \dots, D$, the $n$-th trajectory moves from its
+node of depth $d - 1$ to a child of largest bound, any one of them in case of ties, and the leaf
+it reaches yields a reward in $[0, 1]$, in a binary tree whose bounds come from the visit counts
+and the empirical means; here the tree is $K$-ary, the rewards in a history are any real numbers,
+the bounds are any real functions of the history, and an unvisited node, whose bound the source
+leaves undefined, has the bound $+\infty$. -/
 def IsBanditTreeSearch (B : ∀ t, History (K ^ D) t → Node K D → ℝ) (π : Policy (K ^ D)) : Prop :=
   ∀ t (h : History (K ^ D) t), ∀ᵐ j ∂π.kernel t h, IsAllowedLeaf (treeBound B h) j
 
@@ -716,13 +732,15 @@ number $B_t(h, i)$ to each $t \ge 0$, each history $h$ of $t$ rounds of the band
 the leaves of the complete $K$-ary tree of depth $D$, and each node $i$, measurably in $h$ for
 fixed $t$ and $i$. Then there are measurable maps $f_t$ from the histories of $t$ rounds to the
 leaves such that, for every history $h$ of $t$ rounds, the leaf $f_t(h)$ is reached by a
-trajectory from the root that moves at every node to a child of largest bound after $h$, the bound
-of a node being $+\infty$ while no round of $h$ passes through it; the deterministic policy that
-plays $f_t(h)$ after $h$ is then a bandit tree search for $B$.
+trajectory from the root that moves from every node of depth below $D$ to a child of largest
+bound after $h$, the bound of a node being $+\infty$ while no round of $h$ passes through it; the
+deterministic policy that plays $f_t(h)$ after $h$ is then a bandit tree search for $B$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, Algorithm 1,
-PDF p. 2)][coquelin2007tree], which runs such trajectories; the source does not discuss
-measurability or the choice among ties. -/
+PDF p. 2, and Section 2, PDF p. 4)][coquelin2007tree], which runs such trajectories in a binary
+tree, allows any child among ties (Algorithm 1, PDF p. 2) and, in its example of Section 2, fixes
+one rule among ties for the first visits of a node (PDF p. 4); the existence of a rule that is
+measurable in the history, in the $K$-ary tree, is derived here. -/
 theorem exists_isBanditTreeSearch {B : ∀ t, History (K ^ D) t → Node K D → ℝ}
     (hB : ∀ t i, Measurable fun h : History (K ^ D) t ↦ B t h i) :
     ∃ f : ∀ t, History (K ^ D) t → Fin (K ^ D), ∃ hf : ∀ t, Measurable (f t),
@@ -738,14 +756,15 @@ history $h$ of $t$ rounds and each node $i$, measurably in $h$. Let $\pi$ be a b
 for $B$, and run it in the reward-stack model of $\nu$ for $n$ rounds: each leaf $j$ has a stack
 of rewards $x_{j,1}, x_{j,2}, \dots$, all independent with law $\nu_j$, and the $s$-th visit of
 leaf $j$ yields $x_{j,s}$. Then, for every round $t \in \{1, \dots, n\}$, almost surely the leaf
-$I_t$ of round $t$ is reached by a trajectory from the root that moves at every node to a child of
-largest bound after the first $t - 1$ rounds, the bound of a node being $+\infty$ while none of
-these rounds passes through it.
+$I_t$ of round $t$ is reached by a trajectory from the root that moves from every node of depth
+below $D$ to a child of largest bound after the first $t - 1$ rounds, the bound of a node being
+$+\infty$ while none of these rounds passes through it.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1, PDF pp. 2
-and 3)][coquelin2007tree], where each round runs a trajectory of Algorithm 1 and the successive
-visits of a leaf yield independent rewards with the law of that leaf, the leaf of each round being
-determined by the earlier rewards; the source states no such almost sure statement. -/
+and 3)][coquelin2007tree], where each round runs a trajectory of Algorithm 1 in a binary tree and
+the successive visits of a leaf yield independent rewards in $[0, 1]$ with the law of that leaf,
+the leaf of each round being determined by the earlier rewards; the almost sure statement, in the
+$K$-ary tree with reward laws on $\mathbb{R}$, is derived here. -/
 theorem ae_isAllowedLeaf_rewardStackLaw {B : ∀ t, History (K ^ D) t → Node K D → ℝ}
     (hB : ∀ t i, Measurable fun h : History (K ^ D) t ↦ B t h i) {π : Policy (K ^ D)}
     (hπ : IsBanditTreeSearch B π) {n : ℕ} (t : Fin n) :
@@ -782,10 +801,11 @@ rounds that plays the leaves $I_1, \dots, I_n$, the pseudo-regret is
 
 $$\bar R_n = n \mu^* - \sum_{t=1}^n \mu_{I_t},$$
 
-where $\mu^*$, the root's value, is the largest mean of a leaf.
+where $\mu^*$ is the root's value.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
-PDF p. 3)][coquelin2007tree]. -/
+PDF p. 3)][coquelin2007tree], for a binary tree with leaf rewards in $[0, 1]$; here the tree is
+$K$-ary and the reward laws are any probability measures on $\mathbb{R}$. -/
 noncomputable def pseudoRegret {n : ℕ} (h : History (K ^ D) n) : ℝ :=
   n * nodeValue ν root - ∑ t, ν.mean (h t).1
 
@@ -799,7 +819,9 @@ where $\mu_j$ is the mean of leaf $j$ (taken to be $0$ when its reward law has n
 moment), $\mu^*$ the root's value and $\Delta_j = \mu^* - \mu_j$ the gap of leaf $j$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
-PDF p. 3)][coquelin2007tree], which defines the pseudo-regret and the gaps $\Delta_j$. -/
+PDF p. 3)][coquelin2007tree], which defines the pseudo-regret and the gaps $\Delta_j$ for a
+binary tree with leaf rewards in $[0, 1]$; the sum over the rounds, in the $K$-ary tree with
+reward laws on $\mathbb{R}$, is derived here. -/
 theorem pseudoRegret_eq_sum_nodeGap {n : ℕ} (h : History (K ^ D) n) :
     pseudoRegret ν h = ∑ t, nodeGap ν (leaf (h t).1) := by
   simp only [pseudoRegret, nodeGap, nodeValue_leaf, sum_sub_distrib, sum_const, card_univ,
@@ -816,7 +838,8 @@ $j$, $\mu_j$ is the mean of leaf $j$ (taken to be $0$ when its reward law has no
 moment), $\mu^*$ the root's value and $\Delta_j = \mu^* - \mu_j$ the gap of leaf $j$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
-PDF p. 3)][coquelin2007tree], which states this identity. -/
+PDF p. 3)][coquelin2007tree], which states this identity for a binary tree with leaf rewards in
+$[0, 1]$; the form for the $K$-ary tree with reward laws on $\mathbb{R}$ is derived here. -/
 theorem pseudoRegret_eq_sum_visitCount_mul_nodeGap {n : ℕ} (h : History (K ^ D) n) :
     pseudoRegret ν h = ∑ j, (visitCount (leaf j) h : ℝ) * nodeGap ν (leaf j) := by
   rw [pseudoRegret_eq_sum_nodeGap]
@@ -836,9 +859,10 @@ $n \mu^* - \mathbb{E}\big[\sum_{t=1}^n X_t\big]$, where $X_t$ is the reward of r
 $\mathbb{E}[\bar R_n] = n \mu^* - \mathbb{E}\big[\sum_{t=1}^n X_t\big]$.
 
 Source: [P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search* (Section 1,
-PDF p. 3)][coquelin2007tree], which compares the pseudo-regret with the regret measured against
-the rewards of an optimal leaf, a different quantity; the identity here is with the expected
-reward of the policy. -/
+PDF p. 3)][coquelin2007tree], which, for a binary tree with leaf rewards in $[0, 1]$, compares
+the pseudo-regret with the regret measured against the rewards of an optimal leaf, a different
+quantity; this identity with the expected reward of the policy, in the $K$-ary tree with reward
+laws on $\mathbb{R}$ with finite means, is derived here. -/
 theorem integral_pseudoRegret_eq_regret (π : Policy (K ^ D)) (hν : ν.HasFiniteMeans) (n : ℕ) :
     ∫ p, pseudoRegret ν p.2 ∂rewardStackLaw ν π n = regret ν π n := by
   have hmeas : Measurable fun h : History (K ^ D) n ↦ pseudoRegret ν h := by
