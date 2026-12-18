@@ -16,7 +16,9 @@ import Mathlib.Tactic.Linarith
 # Tests for Lasso with penalty loadings and post-Lasso
 
 * Use: soft thresholding. With one observation `d = 3` of the regressor `1`, penalty level `2`
-  and unit loading, the Lasso estimate is `2`, not the least-squares fit `3`.
+  and unit loading, the Lasso estimate is `2`, not the least-squares fit `3`; by
+  `isLassoEstimator_iff_mem_lassoEstimators` it is also a Lasso estimator `IsLassoEstimator` with
+  tuning parameter `τ = 1`.
 * Use: the loadings scale the penalty. With loading `0` the same data give the least-squares
   fit `3` as a Lasso estimate.
 * Boundary: on the empty set of coordinates the only post-Lasso estimate is `0`.
@@ -39,18 +41,27 @@ private theorem lassoCriterion_three (lam γ b : ℝ) :
   simp [lassoCriterion, leastSquaresCriterion, mulVec_diagonal, dotProduct]
 
 /-- Use: soft thresholding. With one observation `d = 3` of the regressor `1`, penalty level
-`λ = 2` and unit loading, `β = 2` minimizes `(3 - β)² + 2|β|`. -/
+`λ = 2` and unit loading, `β = 2` minimizes `(3 - β)² + 2|β|`; it is then also a Lasso estimator
+`IsLassoEstimator` with tuning parameter `τ = λ / (2n) = 1`. -/
 example : (fun _ => (2 : ℝ)) ∈
-    lassoEstimators 2 (fun _ : Fin 1 => 1) (fun (_ : Fin 1) (_ : Fin 1) => 1)
-      (fun (_ : Fin 1) => (3 : ℝ)) := by
-  intro β'
-  have hβ' : β' = fun _ => β' 0 := funext fun j => by fin_cases j; rfl
-  rw [hβ', lassoCriterion_three, lassoCriterion_three]
-  rcases le_or_gt 0 (β' 0) with h | h
-  · rw [one_mul, one_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_of_nonneg h]
-    nlinarith [sq_nonneg (β' 0 - 2)]
-  · rw [one_mul, one_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_of_neg h]
-    nlinarith
+      lassoEstimators 2 (fun _ : Fin 1 => 1) (fun (_ : Fin 1) (_ : Fin 1) => 1)
+        (fun (_ : Fin 1) => (3 : ℝ)) ∧
+    IsLassoEstimator (Matrix.of fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (fun _ => 3) 1
+      (fun _ => 2) := by
+  have h : (fun _ => (2 : ℝ)) ∈
+      lassoEstimators 2 (fun _ : Fin 1 => 1) (fun (_ : Fin 1) (_ : Fin 1) => 1)
+        (fun (_ : Fin 1) => (3 : ℝ)) := by
+    intro β'
+    have hβ' : β' = fun _ => β' 0 := funext fun j => by fin_cases j; rfl
+    rw [hβ', lassoCriterion_three, lassoCriterion_three]
+    rcases le_or_gt 0 (β' 0) with h | h
+    · rw [one_mul, one_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_of_nonneg h]
+      nlinarith [sq_nonneg (β' 0 - 2)]
+    · rw [one_mul, one_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_of_neg h]
+      nlinarith
+  refine ⟨h, (isLassoEstimator_iff_mem_lassoEstimators one_pos _ _ _ _).2 ⟨one_pos, ?_⟩⟩
+  convert h using 2
+  norm_num
 
 /-- Use: with loading `0` the penalty vanishes, and the least-squares fit `β = 3` is a Lasso
 estimate for the same data. -/

@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Matrix.Diagonal
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Probability.Statistics.HighDimensional.LassoBasicInequality
 public import MathlibExt.Probability.Statistics.LassoRestrictedEigenvalue
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -42,6 +43,10 @@ sparse coefficient vector by Lasso with penalty loadings and by post-Lasso:
 * `lassoEstimators_nonempty`: for a penalty level $\lambda \ge 0$ and any loadings a Lasso
   estimator exists.
 * `postLassoEstimators_nonempty`: on any set of coordinates a post-Lasso estimator exists.
+* `lassoCriterion_one` and `isLassoEstimator_iff_mem_lassoEstimators`: with unit loadings the
+  Lasso criterion is twice `LassoRestrictedEigenvalue.lassoObjective` with the penalty
+  $\lambda/(2n)$, and for $n \ge 1$ its minimizers with $\lambda = 2n\tau$ and $\tau > 0$ are the
+  Lasso estimators `IsLassoEstimator` with tuning parameter $\tau$.
 
 ## Implementation notes
 
@@ -50,7 +55,9 @@ element of them. Both existence results come from one argument: each criterion i
 linear map $L$ and a continuous function $h$ that grows at infinity, and $h$ attains its minimum on
 the closed subspace $L(W)$, for $W$ the whole space or the vectors supported in $I$. With unit
 loadings the Lasso criterion is twice the objective `LassoRestrictedEigenvalue.lassoObjective` with
-the penalty $\lambda/(2n)$ (`lassoCriterion_one`).
+the penalty $\lambda/(2n)$ (`lassoCriterion_one`), and for $n \ge 1$ a Lasso estimator with penalty
+level $\lambda = 2n\tau$ and unit loadings is exactly a Lasso estimator `IsLassoEstimator` with the
+tuning parameter $\tau > 0$ (`isLassoEstimator_iff_mem_lassoEstimators`).
 
 ## References
 
@@ -126,8 +133,16 @@ def postLassoEstimators (I : Set (Fin p)) (f : Fin n → Fin p → ℝ) (d : Fin
   {β | Function.support β ⊆ I ∧
     ∀ β', Function.support β' ⊆ I → leastSquaresCriterion f d β ≤ leastSquaresCriterion f d β'}
 
--- With unit loadings the Lasso criterion is twice the objective
--- `LassoRestrictedEigenvalue.lassoObjective` with the penalty `lam / (2 * n)`.
+/-- **With unit loadings the Lasso criterion is twice the Lagrangian Lasso objective.** For a
+penalty level $\lambda \in \mathbb{R}$, regressors $f_1, \dots, f_n \in \mathbb{R}^p$, responses
+$d_1, \dots, d_n \in \mathbb{R}$ and $\beta \in \mathbb{R}^p$, the Lasso criterion with unit penalty
+loadings, $\frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2 + \frac{\lambda}{n}\sum_{j=1}^p |\beta_j|$ with
+$f_i'\beta = \sum_{j=1}^p f_{ij}\beta_j$, is twice the objective
+$\frac{1}{2n} \sum_{i=1}^n (d_i - f_i'\beta)^2 + \lambda' \sum_{j=1}^p |\beta_j|$ of
+`LassoRestrictedEigenvalue.lassoObjective` for the matrix with rows $f_i$ and the penalty
+$\lambda' = \lambda/(2n)$, where a division by $n$ or by $2n$ is read as $0$ when $n = 0$.
+
+Source: derived here. -/
 theorem lassoCriterion_one (lam : ℝ) (f : Fin n → Fin p → ℝ) (d : Fin n → ℝ) (β : Fin p → ℝ) :
     lassoCriterion lam 1 f d β =
       2 * LassoRestrictedEigenvalue.lassoObjective (Matrix.of f) d (lam / (2 * n)) β := by
@@ -140,6 +155,29 @@ theorem lassoCriterion_one (lam : ℝ) (f : Fin n → Fin p → ℝ) (d : Fin n 
     have hrow : ∀ i, f i ⬝ᵥ β = (Matrix.of f *ᵥ β) i := fun i => rfl
     simp only [hrow]
     field_simp
+
+/-- **Lasso with unit loadings is the Lasso with tuning parameter $\tau = \lambda/(2n)$.** For
+$n \ge 1$ regressors $f_1, \dots, f_n \in \mathbb{R}^p$, responses $d_1, \dots, d_n \in \mathbb{R}$,
+a real number $\tau$ and $\beta \in \mathbb{R}^p$, $\beta$ is a Lasso estimator with tuning
+parameter $\tau$ in the sense of `IsLassoEstimator` ($\tau > 0$ and $\beta$ minimizes
+$\frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2 + 2\tau \sum_{j=1}^p |\beta_j|$ over $\mathbb{R}^p$, where
+$f_i'\beta = \sum_{j=1}^p f_{ij}\beta_j$) exactly when $\tau > 0$ and $\beta$ is a Lasso estimator
+with penalty level $\lambda = 2n\tau$ and unit penalty loadings $\gamma_1 = \dots = \gamma_p = 1$.
+
+Source: derived here. -/
+theorem isLassoEstimator_iff_mem_lassoEstimators (hn : 0 < n) (f : Fin n → Fin p → ℝ)
+    (d : Fin n → ℝ) (τ : ℝ) (β : Fin p → ℝ) :
+    IsLassoEstimator (Matrix.of f) d τ β ↔ 0 < τ ∧ β ∈ lassoEstimators (2 * n * τ) 1 f d := by
+  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have key : ∀ θ : Fin p → ℝ, lassoCriterion (2 * n * τ) 1 f d θ =
+      1 / (n : ℝ) * sqL2norm (d - Matrix.of f *ᵥ θ) + 2 * τ * l1norm θ := by
+    intro θ
+    have hdiag : ∀ j, (diagonal (1 : Fin p → ℝ) *ᵥ θ) j = θ j := fun j => by simp
+    have hrow : ∀ i, f i ⬝ᵥ θ = (Matrix.of f *ᵥ θ) i := fun i => rfl
+    simp only [lassoCriterion, leastSquaresCriterion, sqL2norm, l1norm, hdiag, hrow,
+      Pi.sub_apply]
+    field_simp
+  simp only [IsLassoEstimator, lassoEstimators, Set.mem_ofPred_eq, key]
 
 /-! ### Existence of the estimators -/
 
