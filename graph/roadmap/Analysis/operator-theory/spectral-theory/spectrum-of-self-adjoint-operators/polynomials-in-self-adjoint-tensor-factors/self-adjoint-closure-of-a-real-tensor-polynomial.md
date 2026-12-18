@@ -11,13 +11,14 @@ For self-adjoint factors $A_j$ and a real polynomial $P$, the operator $T_P$ on 
 
 ## Proof depends on
 
+
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md): represent each factor by a real multiplication operator; take the product of the representations, retaining any spectral multiplicities.
 - [Dense factor spans generate a dense completed tensor span](../../../../hilbert-spaces/hilbert-tensor-products/dense-span-completed-tmul.md): apply ordinary tensor span density on bounded spectral cutoffs, where the polynomial multiplier is bounded; mere ambient density without cutoffs does not prove graph-norm density.
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
-
-## Expansion
-
-Attach the product multiplication representation used in Theorem 4.17, p. 143. To justify its compact-support core step, truncate in the spectral variables, approximate by finite sums of pure tensors on a bounded spectral box (where the multiplier is bounded), then remove the truncation in graph norm. This spells out the approximation rather than quoting a separate graph-norm lemma from that proof.
+- [Product multiplication model for a real tensor polynomial](tensor-polynomial-multiplication-model.md)
+- [Compactly supported functions lie in the tensor polynomial graph closure](compact-support-in-tensor-graph-closure.md)
+- [Compactly supported functions form a core for real multiplication](compact-support-core-for-multiplication.md)
+- [Maximal real multiplication is self-adjoint](real-multiplication-is-self-adjoint.md)
 
 ## Sources
 

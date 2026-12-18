@@ -7,3 +7,7 @@ These pages cover polynomial operators on distinct Hilbert tensor factors, their
 - [Spectral image formula for a tensor polynomial](spectral-image-formula-for-a-tensor-polynomial.md)
 - [Spectrum of the closed tensor product of two factors](spectrum-of-the-closed-tensor-product-of-two-factors.md)
 - [Spectrum of the closed tensor sum of two factors](spectrum-of-the-closed-tensor-sum-of-two-factors.md)
+- [Maximal real multiplication is self-adjoint](real-multiplication-is-self-adjoint.md)
+- [Compactly supported functions form a core for real multiplication](compact-support-core-for-multiplication.md)
+- [Product multiplication model for a real tensor polynomial](tensor-polynomial-multiplication-model.md)
+- [Compactly supported functions lie in the tensor polynomial graph closure](compact-support-in-tensor-graph-closure.md)
