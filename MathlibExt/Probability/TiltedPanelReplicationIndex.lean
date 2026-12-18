@@ -18,6 +18,11 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies sums of independent observations. The blind gain and
 replication criterion for the tilt instrument is derived here.
+
+Reading of `survey` (not proved here): for $z>0$ and positive $s$, a bit of inverse odds $s$
+succeeds at tilt $z$ with probability $z/(z+s)$; for $m_s$ independent bits of each type, the
+two sums in `survey` are the mean and the variance of the success count, weighted by the gains
+$a$ and $b$. Multiplicity zero lets a catalog type be absent from the actual panel.
 -/
 
 @[expose] public section
@@ -25,11 +30,11 @@ replication criterion for the tilt instrument is derived here.
 namespace MathlibExt.Probability.TiltedPanelReplicationIndex
 open Finset Polynomial
 
-/-- **An affine detector mixing the mean and variance of a tilted independent-bit count.**
-At tilt $z$ a bit of inverse odds $s$ succeeds with probability $z/(z+s)$. Take $m_s$
-independent bits of each type in the finite positive catalog. The detector adds a floor
-and combines the count mean and variance with fixed gains. Multiplicity zero allows a
-catalog type not to occur in the actual panel.
+/-- **The reading of the tilted-panel detector.**
+For a finite set $S$ of reals, multiplicities $m_s\in\mathbb N$, a mean gain $a$, a variance
+gain $b$, a floor $f$ and a real $z$, this is
+$f+\sum_{s\in S}m_s\,\bigl(az/(z+s)+bzs/(z+s)^2\bigr)$, where a quotient with denominator
+$0$ is read as $0$, so the term of an $s$ with $z+s=0$ is $0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies sums of independent bounded observations. The mixed
