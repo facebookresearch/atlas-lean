@@ -12,3 +12,7 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
 
 - [Cotangent complexes and deformation obstructions](cotangent-and-deformation-methods.md)
+- [Standard smooth algebra](standard-smooth-algebra.md)
+- [Conormal basis of a standard smooth presentation](standard-smooth-conormal-basis.md)
+- [Differential basis of a standard smooth presentation](standard-smooth-differential-basis.md)
+- [Standard étale algebra](standard-etale-algebra.md)

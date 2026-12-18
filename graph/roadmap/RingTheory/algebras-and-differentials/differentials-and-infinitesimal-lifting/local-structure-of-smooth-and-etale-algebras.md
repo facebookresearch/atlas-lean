@@ -11,22 +11,24 @@ This node covers the local normal forms of smooth and étale algebras over a com
 
 ## Expansion
 
-A good expansion adds, as separate planned pages with their own dependencies: the definition of a
-standard smooth algebra (Stacks Definition 10.137.5) and that its module of differentials is free
-of rank $n - c$ (Lemma 10.137.6); that smooth algebras are locally standard smooth
-(Lemma 10.137.9); the definition of a standard étale algebra and that it is étale
-(Definition 10.144.1 and Lemma 10.144.2); and that étale algebras are locally standard étale
-(Proposition 10.144.4). Étale is the notion of Stacks Definition 10.143.1, which for a finitely
-presented algebra agrees with Mathlib's by Lemma 10.150.3. Each states its finite presentation
-hypothesis, links
-[Smooth algebra](smooth-algebra.md) and the étale algebras of Mathlib
-([`Algebra.Etale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L202 "Algebra.Etale")), and uses the
-[Jacobian criterion](jacobian-criterion-over-a-field.md) only over a field.
+The [differential basis of a standard smooth presentation](standard-smooth-differential-basis.md) gives the rank $n-c$ in Lemma 10.137.6(2), using the [conormal basis](standard-smooth-conormal-basis.md) from part (3).
+
+- Treat the principal-open cover by standard smooth algebras (Lemma 10.137.9) as a separate result. Start with a finitely presented [smooth algebra](smooth-algebra.md). Account for the choice of conormal bases on principal opens, the passage to defining equations, and the choice of an invertible minor of the conormal map into the [Kähler differentials](module-of-kahler-differentials.md) of the polynomial ring tensored with the quotient. Use the [Jacobian criterion over a field](jacobian-criterion-over-a-field.md) only with a field as the base.
+- Treat the implication from standard étale to étale (Lemma 10.144.2(1)) separately. The standard presentation supplies finite presentation, but the cited lemma omits the proof of the implication.
+- Treat the local standard étale form (Proposition 10.144.4) as a separate result. Account for descent to a Noetherian base, the finite-algebra reduction, the choice of a monic equation with invertible derivative near the prime, and the localization of the resulting étale quotient. The hypothesis is that some principal localization at the prime is étale and hence finitely presented over the base; the original algebra need not be finitely presented.
+- Use the étale notion of Stacks Definition 10.143.1. Record its comparison with [Mathlib’s étale-algebra notion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L202) via Lemma 10.150.3, which identifies étaleness with formal étaleness under the finite-presentation hypothesis.
 
 ## Depends on
 
+
 - [Étale algebra over a commutative ring](../etale-unramified-and-quasi-finite-algebras/etale-algebra.md)
 - [Smooth algebra](smooth-algebra.md)
+- [Standard smooth algebra](standard-smooth-algebra.md)
+- [Standard étale algebra](standard-etale-algebra.md)
+
+## Proof depends on
+
+- [Module of Kähler differentials](module-of-kahler-differentials.md)
 
 ## Sources
 
