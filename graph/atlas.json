@@ -1,0 +1,50 @@
+{
+  "schema": "autoform-atlas/v1",
+  "areas": {
+    "Foundations & Logic": [
+      "Logic",
+      "SetTheory",
+      "Order",
+      "CategoryTheory"
+    ],
+    "Algebra & Number Theory": [
+      "Algebra",
+      "GroupTheory",
+      "RingTheory",
+      "FieldTheory",
+      "LinearAlgebra",
+      "RepresentationTheory",
+      "NumberTheory",
+      "AlgebraicGeometry"
+    ],
+    "Geometry & Topology": [
+      "Geometry",
+      "Topology"
+    ],
+    "Analysis & Probability": [
+      "Analysis",
+      "MeasureTheory",
+      "Probability",
+      "Dynamics",
+      "StatisticalMechanics"
+    ],
+    "Discrete Mathematics & Computer Science": [
+      "Combinatorics",
+      "GraphTheory",
+      "TheoryOfComputation",
+      "ComputerScience"
+    ],
+    "Applied Mathematics": [
+      "InformationTheory",
+      "QuantumInformation",
+      "GameTheory"
+    ],
+    "Science & Engineering": [
+      "Physics",
+      "Chemistry",
+      "EarthScience",
+      "Biology",
+      "Economics"
+    ]
+  }
+}
