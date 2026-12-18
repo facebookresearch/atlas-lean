@@ -43,7 +43,7 @@ example : idealOverK (∅ : Set (Fin n → AlgebraicClosure k)) = ⊤ :=
 
 example (Z₁ Z₂ : Set (Fin n → AlgebraicClosure k)) (h : Z₁ ⊆ Z₂) :
     idealOverK Z₂ ≤ idealOverK Z₁ :=
-  idealOverK_anti_mono h
+  Ideal.comap_mono (MvPolynomial.vanishingIdeal_anti_mono h)
 
 example : IsDefinedOver (∅ : Set (Fin n → AlgebraicClosure k)) := by
   unfold IsDefinedOver

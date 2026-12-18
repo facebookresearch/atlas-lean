@@ -90,12 +90,6 @@ theorem idealOverK_empty (n : ℕ) :
     idealOverK (∅ : Set (Fin n → AlgebraicClosure k)) = ⊤ := by
   rw [idealOverK, MvPolynomial.vanishingIdeal_empty, Ideal.comap_top]
 
-/-- **The ideal over $k$ reverses inclusions.** Let $k$ be a field with algebraic closure
-$\bar k$. If $Z_1 \subseteq Z_2 \subseteq \bar k^n$, then $I_k(Z_2) \subseteq I_k(Z_1)$. -/
-theorem idealOverK_anti_mono {n : ℕ} {Z₁ Z₂ : Set (Fin n → AlgebraicClosure k)}
-    (h : Z₁ ⊆ Z₂) : idealOverK Z₂ ≤ idealOverK Z₁ :=
-  Ideal.comap_mono (MvPolynomial.vanishingIdeal_anti_mono h)
-
 end MvPolynomial
 
 end
