@@ -96,7 +96,7 @@ private theorem twoAbsorbing_stochastic : twoAbsorbing.Stochastic := by
   · simp [twoAbsorbing]
 
 -- Both point masses are stationary, so the only policy is not ergodic.
-example : ¬ twoAbsorbing.IsErgodic fun _ => () := by
+private theorem twoAbsorbing_not_isErgodic : ¬ twoAbsorbing.IsErgodic fun _ => () := by
   rintro ⟨d, -, huniq⟩
   have h0 := huniq (fun s => if s = 0 then 1 else 0) ⟨fun s => by positivity,
     by simp, fun s' => by fin_cases s' <;> simp [twoAbsorbing]⟩
@@ -104,6 +104,12 @@ example : ¬ twoAbsorbing.IsErgodic fun _ => () := by
     by simp, fun s' => by fin_cases s' <;> simp [twoAbsorbing]⟩
   have := congrFun (h0.trans h1.symm) 0
   simp at this
+
+-- So the class `Π^{T,ε}_M` is empty for every `T` and `ε`: its only policy is not ergodic.
+example (T : ℕ) (ε : ℝ) : twoAbsorbing.mixingPolicies T ε = ∅ := by
+  refine Set.eq_empty_of_forall_notMem fun π hπ => twoAbsorbing_not_isErgodic ?_
+  have hπ' : π = fun _ => () := funext fun _ => rfl
+  exact hπ' ▸ hπ.1
 
 -- From an absorbing state `i`, the `T`-step return is the payoff of `i` for every `T ≥ 1`.
 private theorem twoAbsorbing_tStepReturn (i : Fin 2) {T : ℕ} (hT : 1 ≤ T) :
