@@ -91,7 +91,7 @@ theorem straightLine_edge_bound {V : Type*} [Fintype V] [DecidableEq V]
   have hrange (e : ↥E) : segment ℝ (edge e).start (edge e).finish =
       shear k '' range (D.edgeArc (hadj e)).toFun := by
     rw [hstraight]
-    exact (shear_image_segment k _ _).symm
+    exact (image_segment ℝ (shear k).toAffineMap _ _).symm
   let S : SweepDrawing :=
     { vertices := t.image point
       edges := Finset.univ.image edge

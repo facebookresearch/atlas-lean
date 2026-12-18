@@ -92,11 +92,6 @@ noncomputable def tangentSubspace (x : EuclideanSpace ℝ (Fin (n + 1))) :
     Submodule ℝ (EuclideanSpace ℝ (Fin (n + 1))) :=
   (ℝ ∙ x)ᗮ
 
-/-- A vector lies in `tangentSubspace x` exactly when it is orthogonal to `x`. -/
-theorem mem_tangentSubspace (x v : EuclideanSpace ℝ (Fin (n + 1))) :
-    v ∈ tangentSubspace x ↔ ⟪x, v⟫ = 0 :=
-  Submodule.mem_orthogonal_singleton_iff_inner_right
-
 /-- A curve in `EuclideanSpace ℝ (Fin (n + 1))` *has radial acceleration* if at every time its
 second derivative is a multiple of its position vector, equivalently orthogonal to
 `tangentSubspace (γ t)`. Background, not proved here: for a twice-differentiable curve on a sphere
@@ -309,7 +304,7 @@ theorem greatCircleCurve_spec (hR : 0 < R)
   have hp_norm : ‖p‖ = R := (mem_sphere_norm p).mp hp
   have hv_norm_pos : 0 < ‖v‖ := norm_pos_iff.mpr hvn
   have hv_inner : inner ℝ p v = 0 :=
-    (mem_tangentSubspace p v).mp hv
+    Submodule.mem_orthogonal_singleton_iff_inner_right.mp hv
   have hvhat_norm : ‖vhat‖ = R := by
     change ‖(R / ‖v‖) • v‖ = R
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hR hv_norm_pos)]
@@ -357,7 +352,7 @@ theorem eq_greatCircleCurve (hR : 0 < R)
     fun t => (mem_sphere_norm (γ t)).mp (hγmem t)
   have htan : ∀ t, deriv γ t ∈ tangentSubspace (γ t) := by
     intro t
-    rw [mem_tangentSubspace]
+    rw [tangentSubspace, Submodule.mem_orthogonal_singleton_iff_inner_right]
     have hconst : (fun s => inner ℝ (γ s) (γ s)) = fun _ => R ^ 2 :=
       funext fun s => by rw [real_inner_self_eq_norm_sq, hnorm s]
     have hd : deriv (fun s => inner ℝ (γ s) (γ s)) t = 0 := by
@@ -392,7 +387,7 @@ theorem eq_greatCircleCurve (hR : 0 < R)
         -inner ℝ (deriv γ 0) (deriv γ 0) := by
       have hfun0 : (fun s => inner ℝ (γ s) (deriv γ s)) = fun _ => (0 : ℝ) :=
         funext fun s =>
-          (mem_tangentSubspace (γ s) (deriv γ s)).mp (htan s)
+          Submodule.mem_orthogonal_singleton_iff_inner_right.mp (htan s)
       have hd : deriv (fun s => inner ℝ (γ s) (deriv γ s)) t = 0 := by
         rw [hfun0]
         exact deriv_const t _
@@ -403,7 +398,8 @@ theorem eq_greatCircleCurve (hR : 0 < R)
     have hmemS : deriv (fun s => deriv γ s) t -
           (-(inner ℝ (deriv γ 0) (deriv γ 0) / R ^ 2)) • γ t ∈
         tangentSubspace (γ t) := by
-      rw [mem_tangentSubspace, inner_sub_right, inner_smul_right,
+      rw [tangentSubspace, Submodule.mem_orthogonal_singleton_iff_inner_right,
+        inner_sub_right, inner_smul_right,
         hinnerγz, hγnorm]
       rw [show (-(inner ℝ (deriv γ 0) (deriv γ 0) / R ^ 2)) * R ^ 2 =
           -inner ℝ (deriv γ 0) (deriv γ 0) by
@@ -413,7 +409,7 @@ theorem eq_greatCircleCurve (hR : 0 < R)
       rw [Submodule.mem_orthogonal]
       intro u hu
       rw [real_inner_comm]
-      exact (mem_tangentSubspace (γ t) u).mp hu
+      exact Submodule.mem_orthogonal_singleton_iff_inner_right.mp hu
     have hmemO : deriv (fun s => deriv γ s) t -
           (-(inner ℝ (deriv γ 0) (deriv γ 0) / R ^ 2)) • γ t ∈
         (tangentSubspace (γ t))ᗮ :=
@@ -434,7 +430,7 @@ theorem eq_greatCircleCurve (hR : 0 < R)
   have hw_inner : inner ℝ (γ 0) ((R / ‖deriv γ 0‖) • deriv γ 0) = 0 := by
     rw [inner_smul_right]
     have h : inner ℝ (γ 0) (deriv γ 0) = 0 :=
-      (mem_tangentSubspace (γ 0) (deriv γ 0)).mp (htan 0)
+      Submodule.mem_orthogonal_singleton_iff_inner_right.mp (htan 0)
     rw [h, mul_zero]
   refine ⟨‖deriv γ 0‖ / R, (R / ‖deriv γ 0‖) • deriv γ 0, rfl, rfl,
     div_pos hv0_norm hR, hw_norm, hw_inner, ?_⟩

@@ -6,3 +6,4 @@
 - [Diagonal value of a two-solution Green kernel](kernel-self.md)
 - [Interior Green kernel at large nonreal energy](interior-green-kernel-at-large-nonreal-energy.md)
 - [Derivative jump of the Green kernel at the diagonal](deriv-within-kernel-jump.md)
+- [Green rows in interior matrix spectral coordinates](green-rows-in-interior-matrix-spectral-coordinates.md)

@@ -88,10 +88,6 @@ theorem projection_comp_subtype_ne (n k : ℕ) (h : k ≠ n) :
     (a : ExteriorAlgebra R M) n : ExteriorAlgebra R M) = 0
   exact DirectSum.decompose_of_mem_ne (fun k : ℕ => ⋀[R]^k M) a.property h
 
-theorem projection_eq_zero_of_mem (n k : ℕ) (h : k ≠ n)
-    (a : ExteriorAlgebra R M) (ha : a ∈ ⋀[R]^k M) : projection R M n a = 0 :=
-  LinearMap.congr_fun (projection_comp_subtype_ne R M n k h) ⟨a, ha⟩
-
 /-- For a word of `n` vectors in a module over a commutative ring `R`, the
 grade involution acts on their exterior product by scalar multiplication with
 `(-1 : R)^n`. The order of the vectors is unchanged. -/
