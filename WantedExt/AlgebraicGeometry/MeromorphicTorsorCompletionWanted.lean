@@ -111,21 +111,6 @@ public def_wanted refineIntegralFrame (p : ℕ) [Fact p.Prime]
     (N : Bundles p E G H X) (f : IntegralFrame p E G H d U Q N) :
     RefinedFrame p E d U Q Q' r G H N f
 
-/-- Restriction square for formal torsors: for a prime $p$, a field $E$, a map $d : D \to X$ of
-$E$-spaces with a puncture `U` and a refinement $r$ of a pole chart `Q` by `Q'` with coefficient
-refinement `R`, and a group scheme $G$ over $E$ whose torsors are preserved by fpqc pullback along
-the completed coefficient map of $r$: a natural isomorphism between restricting a formal $G$-torsor
-of `Q` to its generic part and then pulling back to the generic part of `Q'`, and reindexing it to
-`Q'` and then restricting, whose underlying sheaf maps are the canonical pullback-composition
-isomorphisms (`restrictionSheafSquare`). -/
-public def_wanted nativeRestrictionSquare (p : ℕ) [Fact p.Prime]
-    (E : Type) [Field E] {X D : ESpace p E}
-    (d : D ⟶ X) (U : Puncture p E d) (Q Q' : PoleChart p E d U)
-    (r : PoleRefinement p E d U Q Q') (R : CoefficientRefinement p E d U Q Q' r)
-    (G : Over (Spec (.of E))) [GrpObj G]
-    (V : FpqcPreservesTorsors E G (positiveSchemeMap p E d U Q Q' r R)) :
-    RestrictionSquare p E d U Q Q' r R G V
-
 /-- Refinement of completed torsors: for a prime $p$, a reductive group scheme $G$ over a field $E$
 with torsor descent `H` and pullback preservation `P` on $E$-spaces, a map $d : D \to X$ of
 $E$-spaces with a puncture `U`, a refinement $r$ of a pole chart `Q` by `Q'` (both with strongly
