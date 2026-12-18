@@ -17,11 +17,20 @@ With $P$ only finitely generated, $\Gamma$ can moreover be taken conjugacy separ
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Fibre product of a group surjection](fibre-product-of-surjection.md)
+- [A diagonal kernel element has its centralizer in the fibre product](diagonal-kernel-centralizer.md)
+- [A fibre-product conjugacy test for quotient triviality](fibre-product-conjugacy-test.md)
+- [An undecidable quotient word problem forces undecidable fibre-product conjugacy](quotient-word-to-fibre-conjugacy.md)
 
 ## Expansion
 
-The construction combines the fibre products of Baumslag, Bridson, Miller and Short, the Collins–Miller sequence of aspherical presentations with undecidable triviality, and the Bridson–Grunewald method: starting from a finitely presented group $Q$ with no non-trivial finite quotients and suitable homological properties, and a hyperbolic group mapping onto $Q$, the fibre product $P$ of a product of two copies of the hyperbolic group over $Q$ is profinitely isomorphic to the product, while unsolvability of the word problem in $Q$ gives unsolvable conjugacy problem in $P$.
+The word-to-conjugacy reduction uses the fibre product of the surjection onto $Q$. Once a nonidentity kernel element has a cyclic centralizer contained in the kernel, the diagonal centralizer calculation and conjugacy criterion turn triviality of a word in $Q$ into a conjugacy test in the fibre product.
+
+The remaining inputs are the Collins–Miller sequence with undecidable triviality and aspherical presentations in the nontrivial cases, and the single aspherical example with undecidable word problem used in Theorem 2.1; the embedding that removes nontrivial finite quotients and yields trivial centre; and the universal central extension step that supplies a torsion-free super-perfect quotient $Q$ with a compact classifying space, no nontrivial finite quotients, and undecidable word problem. The construction also needs the Rips–Wise surjection from a torsion-free residually finite hyperbolic group with finitely generated kernel, the existence of a suitable nonidentity kernel element and cyclicity of its centralizer, the Baumslag–Bridson–Miller–Short 1–2–3 theorem for finite presentability of the fibre product, and the Bridson–Grunewald argument that the inclusion into the ambient square induces an isomorphism of profinite completions.
+
+The ambient running-time claim uses the hyperbolic-group conjugacy algorithms and their extension to a direct square. The finitely generated variant uses the fibre product of a free-group surjection onto $Q$; its finite generation, the induced profinite isomorphism, and conjugacy separability of the ambient free-group square are separate inputs.
 
 ## Sources
 
