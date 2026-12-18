@@ -25,6 +25,12 @@ face counting its own.
 ## References
 
 * [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 14, pp. 87 and 89–90)][mount2020cmsc754]
+* [P. K. Agarwal and M. Sharir, *Arrangements and Their Applications*
+  (§5, pp. 18–19)][agarwal1998arrangements]
+* [B. Chazelle, L. J. Guibas and D. T. Lee, *The power of geometric duality*
+  (not read; unverified)][chazelle1985power]
+* [H. Edelsbrunner, J. O'Rourke and R. Seidel, *Constructing arrangements of lines and
+  hyperplanes with applications* (not read; unverified)][edelsbrunner1986constructing]
 * [D. Halperin and M. Sharir, *Arrangements* (§28.4.1)
   (not read; unverified)][halperin2017arrangements]
 * [Utrecht University, *Lecture 11: Arrangements and Duality*
@@ -35,6 +41,8 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.Geometry.LineArrangement
 
+-- The hypothesis `hℓ` follows from `hpar`, since `AffineSubspace.Parallel` is reflexive; it is kept
+-- because the page states it.
 /-- **Zone theorem for line arrangements.** Let $L$ be a finite, possibly empty, set of $n$ lines
 in the real plane $\mathbb R^2$; here a line is a nonempty affine subspace of dimension one, and
 two lines are parallel when one is a translate of the other. Assume that no two distinct lines of
@@ -62,11 +70,22 @@ Sources:
   takes the edges of a face to be the edges of $\mathcal A(L)$ contained in its boundary, and counts
   them in $\mathbb N \cup \{\infty\}$; Mount uses the edges of a face without defining them, and
   treats every count as a natural number.
+- [P. K. Agarwal and M. Sharir, *Arrangements and Their Applications*, survey of 14 April 1998
+  (§5, pp. 18–19, and entries 102 and 147 of its references, pp. 65 and
+  68)][agarwal1998arrangements], for defining a surface's zone by the full-dimensional cells that
+  the surface meets, and its complexity by adding up, over these cells, the faces lying in each
+  cell's closure, so that a face that bounds two cells of the zone is counted twice; and for the
+  history: the survey names the 1986 paper of Edelsbrunner, O'Rourke and Seidel as the first study
+  of the complexity of zones, and cites the 1985 paper of Chazelle, Guibas and Lee as well.
+- [B. Chazelle, L. J. Guibas and D. T. Lee, *The power of geometric duality*, BIT 25 (1985),
+  76–90 (not read; unverified)][chazelle1985power] and [H. Edelsbrunner, J. O'Rourke and
+  R. Seidel, *Constructing arrangements of lines and hyperplanes with applications*, SIAM J.
+  Comput. 15 (1986), 341–363 (not read; unverified)][edelsbrunner1986constructing], the early
+  works on zones that Agarwal and Sharir cite.
 - [D. Halperin and M. Sharir, *Arrangements*, Chapter 28 of *Handbook of Discrete and
   Computational Geometry*, 3rd ed. (§28.4.1) (not read; unverified)][halperin2017arrangements],
   for an upper bound on the complexity of a line's zone that grows linearly with the number of
-  lines, after H. Edelsbrunner, R. Seidel and M. Sharir, *SIAM J. Comput.* 22 (1993)
-  (not read; unverified).
+  lines.
 - [Utrecht University, *Lecture 11: Arrangements and Duality*, slides of the course Geometric
   Algorithms 2023–2024 (slides 18–19)][uu2024arrangementsduality], for a bound on the zone's
   complexity that is $O(m)$ when there are $m$ lines. -/
