@@ -12,6 +12,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.BoundedDiameterAugmentationDefs
 
+import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
@@ -30,10 +31,10 @@ from VERTEX-COVER to BOUNDED DIAMETER AUGMENTATION with diameter bound `D = 3`.
 Given a VERTEX-COVER instance `(k, G)` on `n` vertices (`k ≤ n`), the reduction forms a graph `G'`
 consisting of:
 * a clique `V'` on `n + 2` vertices (the `n` vertices of `G` together with two auxiliary vertices
-  `n` and `n + 1` carrying a dummy edge `{n, n + 1}` so that the edge budget `K = k + 1` is always
-  positive);
+  `n` and `n + 1` whose clique edge `{n, n + 1}` gets a gadget vertex `w_d`, so that the edge
+  budget `K = k + 1` is always positive);
 * one independent vertex `w_e` for each edge `e = {u, v}` of `G`, adjacent only to `u` and `v`,
-  and one vertex `w_d` adjacent only to `n` and `n + 1`;
+  together with `w_d` adjacent only to `n` and `n + 1`;
 * a root vertex `r` joined to a star of `2 * k + 3` degree-one leaves `L`.
 
 With `D = 3` and `K = k + 1`, a vertex cover `S` of `G` of size `k` gives an augmenting set
@@ -43,6 +44,8 @@ least one leaf in `L` has no incident edge in `H`, forcing every gadget vertex `
 distance `2` of `r` in `G' ⊔ H`; each edge of `H` can account for at most one vertex of `V'`,
 yielding a vertex cover of `G` of size at most `k`, which pads to exact size `k`.
 
+The polynomial-time TM2 transducer follows the layout and proof structure of
+`MetaMathlibExt.Complexity.NPComplete.GraphColoring.Transducer` and reuses its encoding helpers.
 The problem definition and literature attribution are in
 `CSLibExt.Complexity.NPComplete.BoundedDiameterAugmentationDefs`.
 -/
@@ -631,14 +634,6 @@ private theorem adj_of_gadget {k n : ℕ} {bits : List Bool}
 
 /-! ### Equivalence: VERTEX-COVER ↔ BOUNDED DIAMETER AUGMENTATION -/
 
-private theorem edist_le_one_of_adj {V : Type*} {G : SimpleGraph V} {u v : V}
-    (h : G.Adj u v) : G.edist u v ≤ 1 :=
-  (G.edist_eq_one_iff_adj.2 h).le
-
-private theorem edist_le_one_of_adj_or_eq {V : Type*} {G : SimpleGraph V} {u v : V}
-    (h : G.Adj u v ∨ u = v) : G.edist u v ≤ 1 :=
-  edist_le_one_iff_adj_or_eq.2 h
-
 private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
     (hlen : bits.length = (pairs n).length)
     (hvc : ∃ s : Finset (Fin n), s.card = k ∧ (toGraph n bits).IsVertexCover (s : Set (Fin n))) :
@@ -687,7 +682,7 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
     have hM_rn : M.Adj rV nV := hH_adj nV (by simp [S'])
     have hM_clique : ∀ x y : Fin N, x.val < n + 2 → y.val < n + 2 → M.edist x y ≤ 1 := by
       intro x y hx hy
-      apply edist_le_one_of_adj_or_eq
+      apply edist_le_one_iff_adj_or_eq.2
       by_cases hxy : x = y
       · exact Or.inr hxy
       · exact Or.inl (Or.inl (adj_clique hlen hx hy hxy))
@@ -695,7 +690,8 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
       intro y hy
       by_cases hyV : y.val < n + 2
       · calc M.edist rV y ≤ M.edist rV nV + M.edist nV y := M.edist_triangle
-          _ ≤ 1 + 1 := add_le_add (edist_le_one_of_adj hM_rn) (hM_clique nV y (by simp [nV]) hyV)
+          _ ≤ 1 + 1 := add_le_add (M.edist_eq_one_iff_adj.2 hM_rn).le
+              (hM_clique nV y (by simp [nV]) hyV)
           _ = 2 := by norm_num
       · by_cases hyD : y.val = cEnd
         · have hny : G'.Adj nV y := by
@@ -703,8 +699,8 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
             refine ⟨fun h => by have := congrArg Fin.val h; dsimp [nV] at this; omega, Or.inl ?_⟩
             simp [target, nV, hyD, cEnd, pe]
           calc M.edist rV y ≤ M.edist rV nV + M.edist nV y := M.edist_triangle
-            _ ≤ 1 + 1 := add_le_add (edist_le_one_of_adj hM_rn)
-                (edist_le_one_of_adj (Or.inl hny))
+            _ ≤ 1 + 1 := add_le_add (M.edist_eq_one_iff_adj.2 hM_rn).le
+                (M.edist_eq_one_iff_adj.2 (Or.inl hny)).le
             _ = 2 := by norm_num
         · obtain ⟨i, j, hmem, hiw, hjw, -⟩ := pairEdgesAux_of_gadget n (n + 2) le_rfl _
             (zip_pairs_bounds n bits) (by omega) (by omega : y.val < pe.1)
@@ -725,8 +721,8 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
               exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ hjw))
           obtain ⟨u, huS, huy⟩ := hex
           calc M.edist rV y ≤ M.edist rV u + M.edist u y := M.edist_triangle
-            _ ≤ 1 + 1 := add_le_add (edist_le_one_of_adj (hH_adj u huS))
-                (edist_le_one_of_adj (Or.inl huy))
+            _ ≤ 1 + 1 := add_le_add (M.edist_eq_one_iff_adj.2 (hH_adj u huS)).le
+                (M.edist_eq_one_iff_adj.2 (Or.inl huy)).le
             _ = 2 := by norm_num
     have hM_root_all : ∀ y : Fin N, M.edist rV y ≤ 2 := by
       intro y
@@ -736,7 +732,7 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
         · have : y = rV := Fin.ext hyr
           subst this; simp
         · have hstar : G'.Adj rV y := adj_star rfl (by dsimp [r, cEnd, pe] at *; omega)
-          exact (edist_le_one_of_adj (Or.inl hstar)).trans (by norm_num)
+          exact (M.edist_eq_one_iff_adj.2 (Or.inl hstar)).le.trans (by norm_num)
     have hM_nearV : ∀ x : Fin N, x.val ≤ cEnd → ∃ v : Fin N, v.val < n + 2 ∧ M.edist x v ≤ 1 := by
       intro x hx
       by_cases hxV : x.val < n + 2
@@ -746,7 +742,7 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
             rw [adj_iff_mem_edges]
             refine ⟨fun h => by have := congrArg Fin.val h; dsimp [nV] at this; omega, Or.inl ?_⟩
             simp [target, nV, hxD, cEnd, pe]
-          exact ⟨nV, by simp [nV], edist_le_one_of_adj (Or.inl hnx.symm)⟩
+          exact ⟨nV, by simp [nV], (M.edist_eq_one_iff_adj.2 (Or.inl hnx.symm)).le⟩
         · obtain ⟨i, j, hmem, hiw, -, -⟩ := pairEdgesAux_of_gadget n (n + 2) le_rfl _
             (zip_pairs_bounds n bits) (by omega) (by omega : x.val < pe.1)
           have hpij : i < j ∧ j < n := mem_pairs.1 (List.of_mem_zip hmem).1
@@ -755,7 +751,7 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
             rw [adj_iff_mem_edges]
             refine ⟨fun h => by have := congrArg Fin.val h; dsimp [iV] at this; omega, Or.inl ?_⟩
             exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ hiw))
-          exact ⟨iV, by simp [iV]; omega, edist_le_one_of_adj (Or.inl hix.symm)⟩
+          exact ⟨iV, by simp [iV]; omega, (M.edist_eq_one_iff_adj.2 (Or.inl hix.symm)).le⟩
     change M.ediam ≤ (3 : ℕ∞)
     rw [ediam_le_iff]
     intro x y
@@ -776,7 +772,7 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
             dsimp [r, cEnd, pe] at *; omega)
           calc M.edist x y ≤ M.edist x rV + M.edist rV y := M.edist_triangle
             _ = M.edist rV x + M.edist rV y := by rw [edist_comm]
-            _ ≤ 2 + 1 := add_le_add (hM_root_all x) (edist_le_one_of_adj (Or.inl hstar))
+            _ ≤ 2 + 1 := add_le_add (hM_root_all x) (M.edist_eq_one_iff_adj.2 (Or.inl hstar)).le
             _ = 3 := by norm_num
     · by_cases hxr : x = rV
       · subst hxr; exact (hM_root_all y).trans (by norm_num)
@@ -784,7 +780,7 @@ private theorem feasible_of_vertexCover {k n : ℕ} {bits : List Bool}
           have : x.val ≠ r := fun h => hxr (Fin.ext h)
           dsimp [r, cEnd, pe] at *; omega)).symm
         calc M.edist x y ≤ M.edist x rV + M.edist rV y := M.edist_triangle
-          _ ≤ 1 + 2 := add_le_add (edist_le_one_of_adj (Or.inl hstar)) (hM_root_all y)
+          _ ≤ 1 + 2 := add_le_add (M.edist_eq_one_iff_adj.2 (Or.inl hstar)).le (hM_root_all y)
           _ = 3 := by norm_num
 
 private theorem vertexCover_of_feasible {k n : ℕ} {bits : List Bool}
@@ -1098,6 +1094,8 @@ namespace Transducer
 open Turing Function MetaMathlibExt MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
 open MetaMathlibExt.BitstringEncoding Cslib.CookLevin Cslib.Complexity Cslib.Complexity.Karp
 open Cslib.Complexity.PolynomialEncoding
+open GraphColoring.Transducer
+  (dOne pairBits pairBits_length_le ones ones_split ends_dropWhile length_split)
 
 /-- The transducer's own `Bool`-alphabet stacks. -/
 private inductive Own
@@ -1221,8 +1219,6 @@ private def emb : SEmb EmitSS.Γ Γ where
   e := K.ss
   inj _ _ h := K.ss.inj h
   ι _ := Equiv.refl _
-
-private def dOne (b : Bool) : Option Bool := if b then some true else none
 
 private def prog : Lab → TM2.Stmt Γ Lab Bool
   | .rdK => moveB (.own .inp) (.own .kk) dOne (fun _ => true) .rdK .popK
@@ -1372,9 +1368,6 @@ private def siteOut (s : Site) (st : St) : List Bool :=
   if siteFramed s then delimit (Computability.encodeNat (siteVal s st))
   else Computability.encodeNat (siteVal s st)
 
-private def pairBits (a b : ℕ) : List Bool :=
-  delimit (delimit (Computability.encodeNat a) ++ Computability.encodeNat b)
-
 private theorem bitEncode_pair_cons (a b : ℕ) (es : List (ℕ × ℕ)) :
     bitEncode ((a, b) :: es) = pairBits a b ++ bitEncode es := rfl
 
@@ -1383,12 +1376,6 @@ private theorem bitEncode_edges_append (es₁ es₂ : List (ℕ × ℕ)) :
   change ((es₁ ++ es₂).map bitEncode |>.map delimit).flatten =
     (es₁.map bitEncode |>.map delimit).flatten ++ (es₂.map bitEncode |>.map delimit).flatten
   simp
-
-private theorem pairBits_length_le (a b : ℕ) : (pairBits a b).length ≤ 4 * a + 2 * b + 3 := by
-  have ha := EmitSS.encodeNat_length_le a
-  have hb := EmitSS.encodeNat_length_le b
-  simp only [pairBits, length_delimit, List.length_append]
-  omega
 
 /-- One `UnaryNat` call site: copy the source counter, add its offset, convert to binary onto `O`,
 and jump to `siteNext s`. -/
@@ -2448,38 +2435,16 @@ private theorem final_run (st : St) (es : List (ℕ × ℕ)) (w : Bool)
 
 /-! ### Phase 0: Parsing unary `k`, `n` and checking `k ≤ n` -/
 
-private def leadOnes (x : List Bool) : ℕ := (x.takeWhile id).length
-
-private theorem leadOnes_split : ∀ x : List Bool,
-    x = List.replicate (leadOnes x) true ++ x.dropWhile id
-  | [] => rfl
-  | true :: t => by
-    have := leadOnes_split t
-    simp only [leadOnes, List.takeWhile_cons, id, ↓reduceIte, List.length_cons,
-      List.dropWhile_cons, List.replicate_succ, List.cons_append] at this ⊢
-    exact congrArg _ this
-  | false :: t => by simp [leadOnes]
-
-private theorem ends_dropWhile : ∀ x : List Bool, EndsBitBlock dOne (x.dropWhile id)
-  | [] => rfl
-  | true :: t => by simpa using ends_dropWhile t
-  | false :: t => by simp [EndsBitBlock, dOne]
-
-private theorem leadOnes_length_le (x : List Bool) :
-    leadOnes x + (x.dropWhile id).length = x.length := by
-  conv_rhs => rw [leadOnes_split x]
-  simp
-
 private theorem readUnaryLength_eq_dropWhile (x : List Bool) :
     readUnaryLength x = match x.dropWhile id with
       | [] => none
-      | _ :: r => some (leadOnes x, r) := by
+      | _ :: r => some (ones x, r) := by
   induction x with
   | nil => rfl
   | cons b t ih =>
     cases b
-    · simp [readUnaryLength, leadOnes]
-    · simp only [readUnaryLength, List.dropWhile_cons, id_eq, leadOnes, List.takeWhile_cons,
+    · simp [readUnaryLength, ones]
+    · simp only [readUnaryLength, List.dropWhile_cons, id_eq, ones, List.takeWhile_cons,
         ↓reduceIte, List.length_cons, ih]
       cases t.dropWhile id <;> simp
 
@@ -2565,10 +2530,10 @@ private theorem start_run (x : List Bool) :
       T (.ss .O) = convF x := by
   set L := x.length with hL
   -- Read unary k
-  let k := leadOnes x
+  let k := ones x
   let rK := x.dropWhile id
-  have hxSplit := leadOnes_split x
-  have hxLen := leadOnes_length_le x
+  have hxSplit := ones_split x
+  have hxLen := length_split x
   obtain ⟨w1, S1, r1, h1a, h1b, h1f⟩ := moveB_run (M := prog) (self := Lab.rdK) (next := .popK)
     (a := K.own .inp) (b := .own .kk) (d := dOne) (g := fun _ => true) rfl (by decide)
     (List.replicate k true) (List.replicate k true) rK false ({ inp := x } : St).cfg
@@ -2604,10 +2569,10 @@ private theorem start_run (x : List Bool) :
         · cases q <;> simp [St.cfg]
       simp [prog, TM2.stepAux, St.cfg, hu]
     -- Read unary n
-    let n := leadOnes restK
+    let n := ones restK
     let rN := restK.dropWhile id
-    have hrSplit := leadOnes_split restK
-    have hrLen := leadOnes_length_le restK
+    have hrSplit := ones_split restK
+    have hrLen := length_split restK
     obtain ⟨w3, S3, r3, h3a, h3b, h3f⟩ := moveB_run (M := prog) (self := Lab.rdN) (next := .popN)
       (a := K.own .inp) (b := .own .nn) (d := dOne) (g := fun _ => true) rfl (by decide)
       (List.replicate n true) (List.replicate n true) rN true ({ inp := restK, k := k } : St).cfg
@@ -2631,9 +2596,9 @@ private theorem start_run (x : List Bool) :
         simp [decodeKG, readUnaryLength_eq_dropWhile, show x.dropWhile id = bK :: restK from hrK,
           show restK.dropWhile id = [] from hrN]
       refine ⟨false, _, (((r1.trans r2).trans r3).trans r4).le ?_, by simp [St.cfg, convF, hdec]⟩
-      change k + rK.length = L at hxLen
+      change L = k + rK.length at hxLen
       rw [hrK, List.length_cons] at hxLen
-      change n + rN.length = restK.length at hrLen
+      change restK.length = n + rN.length at hrLen
       simp only [List.length_replicate]; nlinarith
     | cons bN bits =>
       rw [hrN] at r3
@@ -2650,8 +2615,8 @@ private theorem start_run (x : List Bool) :
         simp [decodeKG, readUnaryLength_eq_dropWhile, show x.dropWhile id = bK :: restK from hrK,
           show restK.dropWhile id = bN :: bits from hrN, k, n]
       have hlenSum : k + n + bits.length + 2 = L := by
-        change k + rK.length = L at hxLen
-        change n + rN.length = restK.length at hrLen
+        change L = k + rK.length at hxLen
+        change restK.length = n + rN.length at hrLen
         rw [hrK, List.length_cons] at hxLen
         rw [hrN, List.length_cons] at hrLen
         omega
