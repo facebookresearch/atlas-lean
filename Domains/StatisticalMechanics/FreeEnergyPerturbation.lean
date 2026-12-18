@@ -31,7 +31,7 @@ law with density `exp (-β * H₀) / Z₀` relative to `μ`, the log of the mean
 Source: [C. Jarzynski, *A nonequilibrium equality for free energy differences*
 (arXiv:cond-mat/9610209v1, pp. 3–4, Eq. (5))][jarzynski1996fep] for the classical setting.
 The log identity for arbitrary reference measure and real `β` is derived here. -/
-public theorem log_integral_exp_energy_change {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
+private theorem log_integral_exp_energy_change {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
     (H₀ H₁ : Γ → ℝ) (β : ℝ) (hZ₀ : 0 < ∫ z, exp (-β * H₀ z) ∂μ)
     (hZ₁ : 0 < ∫ z, exp (-β * H₁ z) ∂μ) :
     log (∫ z, exp (-β * (H₁ z - H₀ z)) ∂(μ.tilted (fun z => -β * H₀ z))) =
