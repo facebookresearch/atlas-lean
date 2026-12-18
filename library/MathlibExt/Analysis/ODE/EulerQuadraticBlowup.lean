@@ -16,6 +16,7 @@ public import MathlibExt.Analysis.ODE.ThetaMethod
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Topology.Algebra.Order.Field
+import MathlibExt.Analysis.ODE.RiccatiLifespan
 
 /-!
 # A finite Euler iterate at the blowup time of a quadratic ODE
@@ -43,7 +44,8 @@ Euler iterate at the grid time $3$ thus stands for no value of the solution.
 The derivatives are Mathlib's `HasDerivAt`. Uniqueness follows the route of the page's proof
 note, with Mathlib's mean value theorem `exists_deriv_eq_slope`: a solution is nondecreasing, so it
 stays at least $1$, and then $\frac{1}{y} + \frac{x}{3}$ has derivative zero, so it keeps its
-value $1$ at $0$.
+value $1$ at $0$. That no solution reaches $3$ is the Riccati lifespan bound
+`riccati_sub_lt_of_neg` of `MathlibExt/Analysis/ODE/RiccatiLifespan.lean`, applied to $-y$.
 
 ## References
 
@@ -175,14 +177,11 @@ solution has no value at $3$; this form of the statement is derived here. -/
 theorem not_exists_quadratic_blowup_solution_Icc :
     ¬∃ y : ℝ → ℝ, y 0 = 1 ∧ ∀ x ∈ Icc (0 : ℝ) 3, HasDerivAt y (y x ^ 2 / 3) x := by
   rintro ⟨y, h0, hy⟩
-  have heq : ∀ x ∈ Ico (0 : ℝ) 3, y x = 3 / (3 - x) :=
-    eq_quadratic_blowup_solution le_rfl h0 fun x hx => hy x (Ico_subset_Icc_self hx)
-  -- `y` is continuous at `3`, but it agrees near `3` with a function that tends to `+∞`.
-  have hcont : Tendsto y (𝓝[<] 3) (𝓝 (y 3)) :=
-    (hy 3 ⟨by norm_num, le_rfl⟩).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have hev : (fun x : ℝ => 3 / (3 - x)) =ᶠ[𝓝[<] 3] y := by
-    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 3 by norm_num)] with x hx
-    exact (heq x ⟨hx.1.le, hx.2⟩).symm
-  exact not_tendsto_nhds_of_tendsto_atTop (tendsto_quadratic_blowup_solution.congr' hev) _ hcont
+  -- `u = -y` satisfies `u' = -u ^ 2 / 3` with `u 0 = -1`, so it cannot live on `[0, 3]`.
+  have h := riccati_sub_lt_of_neg (u := fun x => -y x) (v := fun x => -(y x ^ 2 / 3)) (a := 0)
+    (t := 3) (d := 3) (by norm_num) (by simp [h0])
+    (fun x hx => (hy x hx).continuousAt.neg.continuousWithinAt)
+    (fun x hx => (hy x (Ioo_subset_Icc_self hx)).neg) (fun x _ => le_of_eq (by ring))
+  simp [h0] at h
 
 end MathlibExt.Analysis.ODE
