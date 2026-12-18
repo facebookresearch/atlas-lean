@@ -48,8 +48,9 @@ private lemma tailInterval {h : ℝ} (hh : 1 ≤ h) :
 Fix $0<r<1$. For every $t\ge e^{1/2}$ there is a nonnegative density of standard Gaussian
 mean one whose smoothing at correlation $r$ exceeds $t$ on mass at least
 $c/(t\sqrt{\ln t})$, where $c>0$ is independent of both parameters. The density may vary
-with $t$. An exponential tilt makes the exceedance set exactly the upper ray beginning at
-$\sqrt{2\ln t}$. This proves sharpness of the order, not of a leading constant.
+with $t$. The witness can be chosen so that its exceedance set is exactly the open ray
+$(\sqrt{2\ln t},\infty)$. Hence no bound of the form $o(1/(t\sqrt{\ln t}))$ can hold
+uniformly over such densities.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.31(g), p. 378, which asks for a tightness example for the
@@ -61,6 +62,7 @@ theorem smoothed_density_tail_witness : ∃ c : ℝ, 0 < c ∧ ∀ r ∈ Ioo (0:
       let U := fun x => ∫ y, f y ∂gaussianReal (r*x) (1-r^2).toNNReal
       {x | t < U x} = Ioi (sqrt (2*log t)) ∧
         c/(t*sqrt (log t)) ≤ (gaussianReal 0 1).real {x | t < U x} := by
+  -- The witness is an exponential tilt of the standard Gaussian density.
   refine ⟨exp (-3/2:ℝ)/(sqrt (2*π)*sqrt 2),by positivity,?_⟩
   intro r hr t ht; let h := sqrt (2*log t); let a := h/r
   have tp := (exp_pos _).trans_le ht; have half := (le_log_iff_exp_le tp).mpr ht
