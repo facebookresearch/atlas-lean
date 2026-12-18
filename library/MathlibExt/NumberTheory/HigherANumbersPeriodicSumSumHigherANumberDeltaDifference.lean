@@ -373,8 +373,8 @@ C(n).$$
 
 Source: [Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
 *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*
-(Corollary 5)][booher2026higheranumbers], which states it for integers $r \ge 1$, with explicit
-periodic functions in place of $C$. -/
+(Corollary 5)][booher2026higheranumbers], which states it for odd primes $p$ and integers
+$r \ge 1$, with explicit periodic functions in place of $C$. -/
 public theorem sum_higherANumberDelta_Ioc_towerGamma_towerTau (p d : ℕ) [Fact p.Prime]
     (hd : d ∣ p - 1) (r : ℕ) :
     ∃ C : ℕ → ℚ,
