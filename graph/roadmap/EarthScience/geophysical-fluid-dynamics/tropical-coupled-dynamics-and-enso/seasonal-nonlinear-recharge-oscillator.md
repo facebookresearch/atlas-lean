@@ -2,7 +2,7 @@
 
 Vialard and coauthors extend the [linear recharge oscillator](jin-recharge-oscillator-enso-model.md) by letting the Bjerknes feedback vary over the year and by changing the temperature tendency for warm and cold anomalies.
 
-Use the regions in Table 2 of the review. Both averages cover latitudes $5^\circ\mathrm S$ to $5^\circ\mathrm N$. The real variable $T$ is the sea surface temperature anomaly averaged over Niño-3, from $150^\circ\mathrm W$ to $90^\circ\mathrm W$. For $h\in\mathbb R$ use the anomaly in the depth of the $20^\circ\mathrm C$ isotherm averaged across the Pacific from $120^\circ\mathrm E$ to $80^\circ\mathrm W$.
+Use the regions in Table 2 of the review. Both averages cover latitudes $5^\circ\mathrm S$ to $5^\circ\mathrm N$. The real variable $T$ is the sea surface temperature anomaly averaged over Niño-3, from $150^\circ\mathrm W$ to $90^\circ\mathrm W$. For the basin index $h\in\mathbb R$, average the $20^\circ\mathrm C$ isotherm depth anomaly from $120^\circ\mathrm E$ to $80^\circ\mathrm W$.
 
 Let $t$ be time in years. Write $R_0\in\mathbb R$ for the mean feedback, $R_a>0$ for its seasonal amplitude, $\omega_a=2\pi$ for the annual angular frequency and $\phi\in\mathbb R$ for the phase. The delayed feedback, discharge and adjustment coefficients are $F_1,F_2,\varepsilon>0$, respectively.
 

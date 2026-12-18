@@ -17,6 +17,11 @@ What distinguishes a warm event from a cold one? The seasonal oscillator separat
 - [Unstable coupled modes in Xie and Jin's Zebiak–Cane model](modified-zebiak-cane-coupled-modes.md)
 - [Three-month optimal growth on the unstable and neutral ENSO modes](three-month-optimal-growth.md)
 
+## Questions to expand
+
+- [Seasonal ENSO growth and the spring forecast barrier](seasonal-enso-floquet-analysis.md)
+- [Well-posedness of coupled Zebiak–Cane equations](zebiak-cane-well-posedness.md)
+
 ## Related topics
 
 - [Rotating shallow-water waves and geostrophic adjustment](../rotating-shallow-water-waves/README.md): equatorial Kelvin and Rossby waves mediating Pacific thermocline adjustments.
