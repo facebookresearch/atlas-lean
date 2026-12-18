@@ -23,6 +23,10 @@ $[e]$ alone is not an expression.
 
 - [Values and states of the memory-safe language](values-and-states.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Azevedo de Amorim, C. Hriţcu and B. C. Pierce, [*The Meaning of Memory Safety*](https://doi.org/10.1007/978-3-319-89722-6_4), POST 2018, §2, Fig. 1, p. 82 (commands), and Appendix, pp. 99–100, Fig. 3 (grammar and restriction on dereferencing). See also [arXiv:1705.07354v3](https://arxiv.org/abs/1705.07354v3), §2, Fig. 1, p. 4, and Appendix, Fig. 3 and accompanying text, p. 20.

@@ -1,4 +1,4 @@
-# Syntax and semantics of the memory-safe language
+# Command evaluation in the memory-safe language
 
 For each command $c$, its denotation
 $[\![c]\!]$ maps an initial state $s=(l,m)$ to a final state or a fatal
@@ -70,6 +70,10 @@ $$
 - [Expression evaluation in the memory-safe language](expression-evaluation.md)
 - [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
 - [Least fixed point of a Scott-continuous map](../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

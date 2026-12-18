@@ -41,6 +41,10 @@ Variable names and all other values stay the same.
 - [Values and states of the memory-safe language](values-and-states.md)
 - [Expressions and commands of the memory-safe language](expressions-and-commands.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Azevedo de Amorim, C. Hriţcu and B. C. Pierce, [*The Meaning of Memory Safety*](https://doi.org/10.1007/978-3-319-89722-6_4), POST 2018, §3.1, Fig. 2 and footnote 3, p. 84 (sets, union and renaming), pp. 85–86 (variable coverage, permutations and dangling pointers). See also [arXiv:1705.07354v3](https://arxiv.org/abs/1705.07354v3), §3.1, Fig. 2 and footnote 6, p. 6, and discussion before Theorem 4, p. 7.
