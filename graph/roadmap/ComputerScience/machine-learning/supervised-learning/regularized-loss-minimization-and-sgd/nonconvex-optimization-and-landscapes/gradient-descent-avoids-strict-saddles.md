@@ -16,12 +16,12 @@ The step-size restriction $0 < \alpha < 1/L$ ensures that $g$ is a global $C^1$ 
 
 ## Depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
 - [Strict saddle points and the strict saddle property](strict-saddle-property.md)
 
 ## Proof depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
 - [Strict saddle points and the strict saddle property](strict-saddle-property.md)
 
 ## Sources

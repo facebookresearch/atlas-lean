@@ -28,12 +28,12 @@ Because $Q \succ 0$, $(r - \bar r)^\top Q (r - \bar r) \ge 0$ with equality if a
 
 ## Depends on
 
-- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 - [Keep-out zone, docking corridor, and attitude keep-out cone constraints](nonconvex-keep-out-zone-and-docking-corridor-constraints.md)
 
 ## Proof depends on
 
-- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 - [Keep-out zone, docking corridor, and attitude keep-out cone constraints](nonconvex-keep-out-zone-and-docking-corridor-constraints.md)
 
 ## Sources

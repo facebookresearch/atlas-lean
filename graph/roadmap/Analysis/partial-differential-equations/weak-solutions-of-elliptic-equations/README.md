@@ -45,7 +45,7 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 - [Céa's lemma](../../numerical-analysis/c-a-s-lemma/README.md): the Lax–Milgram solution of a
   coercive variational problem and its Galerkin approximation in subspaces, the basis of the finite
   element method for these weak formulations.
-- [Stampacchia's theorem](../../convex-analysis-and-variations/stampacchia-s-theorem/README.md):
+- [Stampacchia's theorem](../../convex-analysis-and-variations/calculus-of-variations/stampacchia-s-theorem/README.md):
   the extension of Lax–Milgram to variational inequalities on closed convex sets (obstacle
   problems).
 - [Sobolev embedding theorem](../../function-spaces/sobolev-embedding-theorem/README.md): Sobolev

@@ -20,7 +20,7 @@ In a sufficiently small neighbourhood of an interior point of negative Gaussian 
 ## Proof depends on
 
 - [Morse normal form at a nondegenerate critical point](../../../differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md)
-- [The tangent affine minorant of a differentiable convex function](../../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [The tangent affine minorant of a differentiable convex function](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 

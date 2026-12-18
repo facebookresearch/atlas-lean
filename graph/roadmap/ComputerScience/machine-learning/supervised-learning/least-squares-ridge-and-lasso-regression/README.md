@@ -69,9 +69,9 @@
 
 - [Linear least squares](../../../../LinearAlgebra/matrix-decompositions/linear-least-squares/README.md)
 - [QR factorization](../../../../LinearAlgebra/matrix-decompositions/qr-factorization/README.md)
-- [Tikhonov regularization](../../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/README.md)
-- [First-order conditions for convexity and optimality](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/README.md)
-- [Gradient descent](../../../../Analysis/convex-analysis-and-variations/gradient-descent/README.md): the convergence rates of first-order methods applied to these convex objectives.
+- [Tikhonov regularization](../../../../Analysis/convex-analysis-and-variations/approximation-and-fitting/tikhonov-regularization/README.md)
+- [First-order conditions for convexity and optimality](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/README.md)
+- [Gradient descent](../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/README.md): the convergence rates of first-order methods applied to these convex objectives.
 - [Matrix decompositions and linear systems](../../../../LinearAlgebra/matrix-decompositions/README.md)
 - [Hilbert projection theorem](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/README.md): the least-squares fit is the orthogonal projection of the response onto the column space of the design.
 - [Singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/README.md): the closed forms of least squares and ridge regression diagonalize in the singular basis of the design, where ridge shrinks each singular direction.

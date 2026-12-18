@@ -11,7 +11,7 @@ Moreover, equality holds if and only if $K$ is an ellipsoid in $\mathbb{R}^n$ (S
 ## Depends on
 
 - [Existence and uniqueness of the Santaló point](santalo-point-of-a-convex-body.md)
-- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
+- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/convex-sets/polar-sets/polar-set.md)
 
 ## Proof depends on
 

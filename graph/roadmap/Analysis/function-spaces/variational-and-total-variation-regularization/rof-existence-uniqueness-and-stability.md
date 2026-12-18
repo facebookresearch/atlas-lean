@@ -21,7 +21,7 @@ For every $f \in L^2(\Omega)$ and $\alpha > 0$, the Rudin–Osher–Fatemi funct
 - [Rudin–Osher–Fatemi total-variation denoising model](rudin-osher-fatemi-denoising-model.md)
 - [Lower semicontinuity and compact embedding of $\mathrm{BV}(\Omega)$](bv-lower-semicontinuity-and-compactness.md)
 - [Fleming–Rishel coarea formula for $\mathrm{BV}(\Omega)$ functions](coarea-formula-for-bv-functions.md)
-- [The proximal map of a lower semicontinuous convex function](../../convex-analysis-and-variations/moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [The proximal map of a lower semicontinuous convex function](../../convex-analysis-and-variations/convex-sets/moreau-decomposition/proximal-map-of-a-convex-function.md)
 
 ## Sources
 

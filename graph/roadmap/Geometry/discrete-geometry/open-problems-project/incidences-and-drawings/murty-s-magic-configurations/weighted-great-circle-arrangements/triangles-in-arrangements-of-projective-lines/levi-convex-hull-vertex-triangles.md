@@ -18,7 +18,7 @@ and have $v$ as their only vertex outside $L$.
 
 ## Proof depends on
 
-- [The convex hull of a finite set is compact](../../../../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md)
+- [The convex hull of a finite set is compact](../../../../../../../Analysis/convex-analysis-and-variations/convex-sets/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md)
 - [Strict separation of a point from a closed convex set](../../../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
 
 ## Expansion

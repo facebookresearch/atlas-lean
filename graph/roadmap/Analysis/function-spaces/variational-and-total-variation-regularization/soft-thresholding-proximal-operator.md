@@ -20,13 +20,13 @@ $$
 
 ## Depends on
 
-- [The proximal map of a lower semicontinuous convex function](../../convex-analysis-and-variations/moreau-decomposition/proximal-map-of-a-convex-function.md)
-- [Subdifferential of a convex function](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [The proximal map of a lower semicontinuous convex function](../../convex-analysis-and-variations/convex-sets/moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [Subdifferential of a convex function](../../convex-analysis-and-variations/convex-functions-and-duality/subdifferential-calculus/convex-subdifferential.md)
 
 ## Proof depends on
 
-- [The proximal map of a lower semicontinuous convex function](../../convex-analysis-and-variations/moreau-decomposition/proximal-map-of-a-convex-function.md)
-- [Fermat's rule for convex functions](../../convex-analysis-and-variations/subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
+- [The proximal map of a lower semicontinuous convex function](../../convex-analysis-and-variations/convex-sets/moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [Fermat's rule for convex functions](../../convex-analysis-and-variations/convex-functions-and-duality/subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
 
 ## Sources
 

@@ -32,7 +32,7 @@ Without the partner degree constraints, the relaxed program is a different and w
 
 ## Proof depends on
 
-- [Weak duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md)
+- [Weak duality](../../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/lagrange-duality/dual-value-le-primal-value.md)
 
 ## Expansion
 

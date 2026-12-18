@@ -18,7 +18,7 @@ The method follows Vaidya's volumetric center scheme and Lee-Sidford-Wong's hybr
 
 ## Proof depends on
 
-- [Volume reduction of the ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-ratio-lt-exp.md)
+- [Volume reduction of the ellipsoid method](../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/ellipsoid-method/volume-ratio-lt-exp.md)
 
 ## Sources
 

@@ -36,14 +36,14 @@ holds at $u \in \mathbb{R}$ if and only if $s(u) = s^{**}(u)$ (and on the relati
 
 - [Microcanonical energy-shell measure and Boltzmann entropy density](microcanonical-phase-space-and-boltzmann-entropy.md): microcanonical Boltzmann entropy density $s(u) = -I(u)$
 - [Infinite-volume canonical free-energy function and Gibbs law](canonical-free-energy-and-gibbs-measure.md): canonical free-energy function $\varphi(\beta)$
-- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): Fenchel–Moreau biconjugate identity $I^{**} = I$ for closed convex $I$
+- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-moreau.md): Fenchel–Moreau biconjugate identity $I^{**} = I$ for closed convex $I$
 - [Varadhan's integral lemma](../../../Probability/large-deviations/varadhan-s-integral-lemma/tendsto-log-lintegral-exp.md): Varadhan's integral lemma evaluating $V_n^{-1}\log \int e^{-\beta V_n h_n} d\nu_n$
 
 ## Proof depends on
 
 - [Microcanonical energy-shell measure and Boltzmann entropy density](microcanonical-phase-space-and-boltzmann-entropy.md): identification of $-s$ with the large-deviation rate function
 - [Infinite-volume canonical free-energy function and Gibbs law](canonical-free-energy-and-gibbs-measure.md): definition of $\varphi(\beta)$
-- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): characterization of $s^{**}$ as the closed concave hull of $s$
+- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-moreau.md): characterization of $s^{**}$ as the closed concave hull of $s$
 - [Varadhan's integral lemma](../../../Probability/large-deviations/varadhan-s-integral-lemma/tendsto-log-lintegral-exp.md): exponential-integral Laplace asymptotic
 - [Gibbs variational principle](../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/is-greatest-integral-sub-kl-div.md): finite-volume variational duality between free energy and relative entropy
 

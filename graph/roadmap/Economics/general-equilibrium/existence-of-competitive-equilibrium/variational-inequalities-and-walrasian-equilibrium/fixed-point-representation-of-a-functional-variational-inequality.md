@@ -1,6 +1,6 @@
 # Fixed-point representation of a functional variational inequality
 
-Let $f$ be a proper lower semicontinuous convex function on $\mathbb{R}^n$ and $F$ a map from $\operatorname{dom} f$ into $\mathbb{R}^n$. A point $\bar v$ solves the variational inequality of functional type $\mathrm{VI}(f, F)$ if $\bar v \in \operatorname{dom} f$ and $-F(\bar v) \in \partial f(\bar v)$. For $c > 0$, $\operatorname{prox}_{cf}$ is the [proximal map](../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/proximal-map-of-a-convex-function.md) of $cf$, the resolvent $(I + c\,\partial f)^{-1}$.
+Let $f$ be a proper lower semicontinuous convex function on $\mathbb{R}^n$ and $F$ a map from $\operatorname{dom} f$ into $\mathbb{R}^n$. A point $\bar v$ solves the variational inequality of functional type $\mathrm{VI}(f, F)$ if $\bar v \in \operatorname{dom} f$ and $-F(\bar v) \in \partial f(\bar v)$. For $c > 0$, $\operatorname{prox}_{cf}$ is the [proximal map](../../../../Analysis/convex-analysis-and-variations/convex-sets/moreau-decomposition/proximal-map-of-a-convex-function.md) of $cf$, the resolvent $(I + c\,\partial f)^{-1}$.
 
 **Theorem.** For every $c > 0$, a point $\bar v \in \operatorname{dom} f$ solves $\mathrm{VI}(f, F)$ if and only if
 
@@ -10,7 +10,7 @@ $$\bar v = \operatorname{prox}_{cf}\big(\bar v - c F(\bar v)\big).$$
 
 ## Depends on
 
-- [The proximal map of a lower semicontinuous convex function](../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [The proximal map of a lower semicontinuous convex function](../../../../Analysis/convex-analysis-and-variations/convex-sets/moreau-decomposition/proximal-map-of-a-convex-function.md)
 
 ## Proof depends on
 

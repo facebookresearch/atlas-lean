@@ -23,13 +23,13 @@ where $\Pi_{\alpha K}(f) := \arg\min_{v \in \alpha K} \|f - v\|_{L^2(\Omega)}^2$
 
 - [Rudin–Osher–Fatemi total-variation denoising model](rudin-osher-fatemi-denoising-model.md)
 - [Existence, uniqueness, nonexpansiveness, and maximum principle for the ROF minimizer](rof-existence-uniqueness-and-stability.md)
-- [Fenchel conjugate](../../convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-conj.md)
 
 ## Proof depends on
 
 - [Existence, uniqueness, nonexpansiveness, and maximum principle for the ROF minimizer](rof-existence-uniqueness-and-stability.md)
-- [Fenchel–Moreau theorem](../../convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md)
-- [Fermat's rule for convex functions](../../convex-analysis-and-variations/subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
+- [Fenchel–Moreau theorem](../../convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-moreau.md)
+- [Fermat's rule for convex functions](../../convex-analysis-and-variations/convex-functions-and-duality/subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
 
 ## Sources
 

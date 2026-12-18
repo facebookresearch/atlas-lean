@@ -24,5 +24,4 @@
 - [Uniform Finiteness](uniform-finiteness/README.md)
 - [Zermelo](zermelo/README.md)
 - [A theory in a countable language with only infinite models that is categorical in an uncountable cardinal is $\omega$-stable](omega-stable-of-categorical.md)
-- [Soundness of Farkas certificates](farkas-infeasible.md)
 - [Uncountable categoricity excludes Vaughtian pairs](not-has-vaughtian-pair-of-categorical.md)

@@ -22,8 +22,8 @@ Slater's condition holds in the relative interior, so strong duality applies to 
 
 - [Kirchhoff's matrix-tree theorem](../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree.md)
 - [Kirchhoff's effective resistance formula, weighted](../../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/kirchhoff-effective-resistance-formula-weighted.md)
-- [Strong duality under Slater's condition](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
-- [The ellipsoid method finds a point](../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [Strong duality under Slater's condition](../../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
+- [The ellipsoid method finds a point](../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
 
 ## Sources
 

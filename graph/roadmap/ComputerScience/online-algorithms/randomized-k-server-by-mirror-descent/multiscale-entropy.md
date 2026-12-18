@@ -17,7 +17,7 @@ Each non-root vertex contributes an entropy of its coordinates weighted by the l
 ## Depends on
 
 - [Fractional k-server on a tree](fractional-k-server-polytope.md)
-- [Bregman divergence (prox-function) of a distance-generating function](../../../Analysis/convex-analysis-and-variations/mirror-descent/bregman.md)
+- [Bregman divergence (prox-function) of a distance-generating function](../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/mirror-descent/bregman.md)
 
 ## Sources
 

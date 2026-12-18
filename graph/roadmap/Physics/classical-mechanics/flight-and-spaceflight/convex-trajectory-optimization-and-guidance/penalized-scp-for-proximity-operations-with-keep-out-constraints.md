@@ -33,7 +33,7 @@ Breaking this frontier result into modular ready pages requires:
 
 ## Depends on
 
-- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 - [Sequential convex programming for nonconvex trajectory optimization](../../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/direct-collocation-and-convex-trajectory-optimization/sequential-convex-programming-for-nonconvex-trajectory-optimization.md)
 - [Second-order cone program transcription of convexified spacecraft guidance](socp-transcription-of-convexified-spacecraft-guidance.md)
 - [Conservative separating-hyperplane inner approximation of keep-out zones](convex-inner-approximation-and-separating-hyperplane-linearization.md)
@@ -41,7 +41,7 @@ Breaking this frontier result into modular ready pages requires:
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 - [Sequential convex programming for nonconvex trajectory optimization](../../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/direct-collocation-and-convex-trajectory-optimization/sequential-convex-programming-for-nonconvex-trajectory-optimization.md)
 
 ## Sources

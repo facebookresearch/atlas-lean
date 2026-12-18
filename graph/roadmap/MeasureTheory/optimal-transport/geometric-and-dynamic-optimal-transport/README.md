@@ -34,5 +34,5 @@ Foundations of optimal transport geometry and fluid dynamics: Monge problem, $c$
 ## Related topics
 
 - [Optimal transport](../README.md): Monge–Kantorovich existence, Kantorovich duality, Brenier's theorem, Wasserstein distances, and JKO gradient flows.
-- [Subdifferential calculus](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/README.md): convex subdifferentials underlying Brenier potentials and $c$-concavity.
-- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/README.md): convex conjugation and biconjugation duality.
+- [Subdifferential calculus](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/subdifferential-calculus/README.md): convex subdifferentials underlying Brenier potentials and $c$-concavity.
+- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/README.md): convex conjugation and biconjugation duality.

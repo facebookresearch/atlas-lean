@@ -25,5 +25,5 @@ Optimal control and convexification methods for powered descent and orbital prox
 ## Related topics
 
 - [Mission resource ledgers and burn costs](../mission-resource-ledgers-and-burn-costs/README.md): burn costs and propellant accounting
-- [Lagrange duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/README.md): conic duality and Slater's condition
+- [Lagrange duality](../../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/lagrange-duality/README.md): conic duality and Slater's condition
 - [Direct collocation and convex trajectory optimization](../../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/direct-collocation-and-convex-trajectory-optimization/README.md): direct collocation and dynamics-only sequential convex programming

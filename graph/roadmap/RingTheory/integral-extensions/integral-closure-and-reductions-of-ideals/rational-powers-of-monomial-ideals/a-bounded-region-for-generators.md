@@ -17,12 +17,12 @@ This is a generating set, not a claim that all its elements are minimal. The den
 - [Rational powers from the lattice points of a Newton polyhedron](lattice-points-and-integral-closure.md), for the rational power and its lattice-point membership test.
 - [Ideal of a ring](../../../commutative-rings/ideal.md), for generation of an ideal by a set of monomials.
 - [Exponent vectors as integer vectors](../../../syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-polynomial-modules/nat-degree-to-int.md), for the nonnegative integer lattice.
-- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md), for the setwise sum of convex sets.
+- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md), for the setwise sum of convex sets.
 
 ## Proof depends on
 
 - [Rational powers from the lattice points of a Newton polyhedron](lattice-points-and-integral-closure.md), to test membership by the $q$th power.
-- [The convex hull of a finite set is compact](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md), for boundedness of the convex hull of finitely many generator exponents in Euclidean space.
+- [The convex hull of a finite set is compact](../../../../Analysis/convex-analysis-and-variations/convex-sets/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md), for boundedness of the convex hull of finitely many generator exponents in Euclidean space.
 - Dongre et al., Lemma 2.5(3) and Remark 3.3 (v2, pp. 3–5): the exponents of the minimal generators of an integral closure lie above the Newton polytope of the original ideal within a translate of $(d-1)S_d$.
 - Dongre et al., Lemma 3.4 (v2, p. 5): for $x^a\in G(J_r)$ there is a minimal generator $x^b$ of $\overline{I^p}$ with $qa-b\in d(q-1)S_d$. The proof of Theorem 3.5 combines the two bounds. For the reverse containment in the power, it uses (2.1): adding the nonnegative orthant to $\operatorname{np}(I)$ gives $\operatorname{NP}(I)$.
 

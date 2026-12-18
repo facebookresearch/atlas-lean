@@ -12,8 +12,8 @@ Following Yudin and Nemirovski, the inner ball $B(a_0, r)$ allows a weak separat
 
 ## Proof depends on
 
-- [Volume reduction of the ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-ratio-lt-exp.md)
-- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [Volume reduction of the ellipsoid method](../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/ellipsoid-method/volume-ratio-lt-exp.md)
+- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
 
 ## Sources
 

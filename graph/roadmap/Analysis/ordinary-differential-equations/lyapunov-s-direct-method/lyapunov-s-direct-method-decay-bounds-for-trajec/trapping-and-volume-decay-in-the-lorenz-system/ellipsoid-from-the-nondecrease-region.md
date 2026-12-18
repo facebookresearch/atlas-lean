@@ -16,7 +16,7 @@ $$
 
 - [Lorenz system with positive parameters](lorenz-system-with-positive-parameters.md)
 - [Shifted quadratic function for the Lorenz system](shifted-quadratic-function.md)
-- [Ellipsoid with centre $a$ and matrix $A$](../../../../convex-analysis-and-variations/ellipsoid-method/ellipsoid.md): the closed set $E$ in the maximum; $E_1$ is given by a strict inequality.
+- [Ellipsoid with centre $a$ and matrix $A$](../../../../convex-analysis-and-variations/convex-optimization-algorithms/ellipsoid-method/ellipsoid.md): the closed set $E$ in the maximum; $E_1$ is given by a strict inequality.
 
 ## Proof depends on
 

@@ -41,7 +41,7 @@ Multiplying by $\beta^t$, summing over $t = 0, \dots, T$, and cancelling interio
 - [Bellman fixed point and the principle of optimality](bellman-fixed-point-and-principle-of-optimality.md)
 - [Concavity and monotonicity of the Bellman value function](concavity-and-monotonicity-of-the-value-function.md)
 - [Benveniste–Scheinkman envelope theorem](benveniste-scheinkman-envelope-theorem.md)
-- [Convexity via the tangent-plane inequality](../../../../Analysis/convex-analysis-and-variations/convex-on-iff-forall-le-add-fderiv-withi.md)
+- [Convexity via the tangent-plane inequality](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/convex-on-iff-forall-le-add-fderiv-withi.md)
 
 ## Sources
 

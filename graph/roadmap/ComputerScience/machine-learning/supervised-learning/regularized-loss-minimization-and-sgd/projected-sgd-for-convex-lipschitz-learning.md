@@ -13,7 +13,7 @@ SGD is online gradient descent on the losses $\ell(\cdot, z_t)$, whose regret ag
 ## Depends on
 
 - [Online-to-batch conversion](../../online-learning-and-boosting/online-to-batch-conversion.md)
-- [Convergence of stochastic gradient descent](../../../../Analysis/convex-analysis-and-variations/gradient-descent/integral-sgd-average-sub-le.md)
+- [Convergence of stochastic gradient descent](../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/integral-sgd-average-sub-le.md)
 - [SGD rates and learnability of convex-Lipschitz-bounded problems](../../pac-learning/learnability-of-convex-problems/sgd-rates-and-learnability-of-convex-lipschitz-bounded-probl.md)
 
 ## Proof depends on
