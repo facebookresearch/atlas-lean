@@ -7,3 +7,4 @@
 - [Weak and almost-everywhere convergence imply strong convergence at lower exponents](strong-convergence-at-lower-exponents.md)
 - [Weak limits of concentrating interval densities](weak-limits-of-concentrating-interval-densities.md)
 - [Weak limits of Sobolev gradients and majorants](weak-limits-of-sobolev-gradients-and-majorants/README.md)
+- [Identification of weak and almost-everywhere limits in $L^p$](identifying-weak-and-almost-everywhere-limits.md)
