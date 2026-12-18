@@ -17,7 +17,10 @@ Use the [Owicki–Gries proof system with auxiliary variables](owicki-gries-syst
 ## Proof depends on
 
 - [Owicki–Gries proof system with auxiliary variables](owicki-gries-system-with-auxiliary-variables.md)
-- [Reachability annotations give interference-free proof outlines](reachability-annotations-are-interference-free.md)
+- [Initial states of reachability outlines](initial-states-of-reachability-outlines.md)
+- [Local correctness of reachability outlines](local-correctness-of-reachability-outlines.md)
+- [Interference freedom of reachability outlines](interference-freedom-of-reachability-outlines.md)
+- [Final states of reachability outlines](final-states-of-reachability-outlines.md)
 
 ## Expansion
 
