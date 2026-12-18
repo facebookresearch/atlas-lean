@@ -18,7 +18,7 @@ Then $\pi^m$, $P^{ma}$ and $P^{mb}$ are uniquely determined by the joint distrib
 
 ## Remarks
 
-The source's claims beyond the statement above. Kaehler, arXiv:1610.05057v2, Example 3.1: “It is interesting that a non-reversible, stationary, strand-symmetric model is not identifiable for two taxa, as can be shown by counterexample.” The version cited here is an arXiv preprint.
+The source's claims beyond the statement above. Kaehler, arXiv:1610.05057v2, Example 3.1: notably, a counterexample shows that with two taxa, a strand-symmetric model that is stationary and non-reversible cannot be identified. The version cited here is an arXiv preprint.
 
 ## Expansion
 
