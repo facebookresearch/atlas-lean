@@ -39,10 +39,13 @@ with the binary connectives $\to$, $\wedge$, $\vee$ and the unary connective $\n
 
 ## References
 
+* [W. A. Carnielli and J. Marcos, *Limits for paraconsistent calculi*
+  (§1, pp. 1-3; §2, p. 3)][carnielli1999limits]
 * [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-  (§2, p. 31; §3.1, pp. 47-48)][carnielli2002taxonomy]
+  (§2, p. 31; §3.1, pp. 47-48)][carnielli2005taxonomy]
 * [W. Carnielli, M. E. Coniglio and J. Marcos, *Logics of formal inconsistency*
-  (§3.1, Remark 15, p. 16; Definitions 28, 36 and 40, pp. 24-25, 30-31)][carnielli2007lfi]
+  (§3.1, Remark 15, p. 16, Definition 28, pp. 24-25; §3.2, Definitions 36 and 40,
+  pp. 30-31)][carnielli2007lfi]
 -/
 
 @[expose] public section
@@ -69,14 +72,20 @@ schemas:
 - `(Min10)` $A \vee \neg A$;
 - `(Min11)` $\neg\neg A \to A$.
 
-Carnielli and Marcos (2002, §2, p. 31) take a denumerable language; fixing the atoms to
-$p_n$ ($n \in \mathbb{N}$) matches Remark 15 of Carnielli, Coniglio and Marcos (2007, p. 16).
+Introduced by Carnielli and Marcos (1999, §1, pp. 1-3; §2, p. 3) as da Costa's $C_\omega$
+(schemas `(1)`-`(10)`) with Dummett's law `(DL)` $A \vee (A \to B)$ added; their schemas
+`(1)`-`(8)`, `(DL)`, `(9)` and `(10)` are `(Min1)`-`(Min11)`. In *A taxonomy of C-systems*
+(§2, p. 31), Carnielli and Marcos take a denumerable language; fixing the atoms to $p_n$
+($n \in \mathbb{N}$) matches Remark 15 of Carnielli, Coniglio and Marcos (2007, §3.1, p. 16).
 
 Sources:
+- [W. A. Carnielli and J. Marcos, *Limits for paraconsistent calculi*
+  (§1, pp. 1-3; §2, p. 3)][carnielli1999limits].
 - [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-  (§2, p. 31; §3.1, p. 47)][carnielli2002taxonomy].
+  (§2, p. 31; §3.1, p. 47)][carnielli2005taxonomy].
 - [W. Carnielli, M. E. Coniglio and J. Marcos, *Logics of formal inconsistency*
-  (§3.1, Remark 15, p. 16; Definitions 28, 36 and 40, pp. 24, 30-31)][carnielli2007lfi]. -/
+  (§3.1, Remark 15, p. 16, Definition 28, pp. 24-25; §3.2, Definitions 36 and 40,
+  pp. 30-31)][carnielli2007lfi]. -/
 inductive IsAxiom : PForm → Prop where
   | min1 (a b : PForm) : IsAxiom (.impl a (.impl b a))
   | min2 (a b c : PForm) :
@@ -100,15 +109,17 @@ $\Gamma$, is an instance of one of the eleven axiom schemas `(Min1)`-`(Min11)` (
 follows by modus ponens from two earlier entries of $s$: there exist indices $j < i$ and $k < i$
 (in either order) with $s_k = (s_j \to s_i)$. The empty sequence is not a derivation of any formula.
 
-Both sources refer to the usual notion of proof from premises by the axioms and modus ponens
+These sources refer to the usual notion of proof from premises by the axioms and modus ponens
 without writing out the finite-sequence formulation; this definition formalizes that standard
 notion explicitly.
 
 Sources:
+- [W. A. Carnielli and J. Marcos, *Limits for paraconsistent calculi*
+  (§1, p. 1; §2, p. 3)][carnielli1999limits].
 - [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-  (§3.1, pp. 47-48)][carnielli2002taxonomy].
+  (§3.1, pp. 47-48)][carnielli2005taxonomy].
 - [W. Carnielli, M. E. Coniglio and J. Marcos, *Logics of formal inconsistency*
-  (§3.1, Definition 28, pp. 24-25; Definitions 36 and 40, pp. 30-31)][carnielli2007lfi]. -/
+  (§3.1, Definition 28, pp. 24-25; §3.2, Definitions 36 and 40, pp. 30-31)][carnielli2007lfi]. -/
 def IsDerivation (Γ : Set PForm) (s : List PForm) (a : PForm) : Prop :=
   s.getLast? = some a ∧
   ∀ i : Fin s.length,
@@ -138,14 +149,23 @@ schemas (`IsAxiom`):
 and closed under modus ponens as its only inference rule: if $\Gamma \vdash_{\mathrm{C_{min}}} A$
 and $\Gamma \vdash_{\mathrm{C_{min}}} A \to B$, then $\Gamma \vdash_{\mathrm{C_{min}}} B$.
 
-Carnielli and Marcos (2002, §2, p. 31) take a denumerable language; fixing the atoms to
-$p_n$ ($n \in \mathbb{N}$) matches Remark 15 of Carnielli, Coniglio and Marcos (2007, p. 16).
+Introduced by Carnielli and Marcos (1999, §1, pp. 1-3; §2, p. 3) as da Costa's $C_\omega$
+(schemas `(1)`-`(10)`) extended by Dummett's law `(DL)` $A \vee (A \to B)$ with modus ponens as
+its only rule; their schemas `(1)`-`(8)`, `(DL)`, `(9)` and `(10)` are `(Min1)`-`(Min11)`. The
+cited sources present derivability via proofs from premises rather than as a least set;
+`derives_iff_exists_isDerivation` shows that this inductive definition agrees with finite-sequence
+derivations (`IsDerivation`). In *A taxonomy of C-systems* (§2, p. 31), Carnielli and Marcos take
+a denumerable language; fixing the atoms to $p_n$ ($n \in \mathbb{N}$) matches Remark 15 of
+Carnielli, Coniglio and Marcos (2007, §3.1, p. 16).
 
 Sources:
+- [W. A. Carnielli and J. Marcos, *Limits for paraconsistent calculi*
+  (§1, pp. 1-3; §2, p. 3)][carnielli1999limits].
 - [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-  (§2, p. 31; §3.1, pp. 47-48)][carnielli2002taxonomy].
+  (§2, p. 31; §3.1, pp. 47-48)][carnielli2005taxonomy].
 - [W. Carnielli, M. E. Coniglio and J. Marcos, *Logics of formal inconsistency*
-  (§3.1, Remark 15, p. 16; Definitions 28, 36 and 40, pp. 24-25, 30-31)][carnielli2007lfi]. -/
+  (§3.1, Remark 15, p. 16, Definition 28, pp. 24-25; §3.2, Definitions 36 and 40,
+  pp. 30-31)][carnielli2007lfi]. -/
 inductive Derives (Γ : Set PForm) : PForm → Prop where
   | hyp {a : PForm} : a ∈ Γ → Derives Γ a
   | ax {a : PForm} : IsAxiom a → Derives Γ a
@@ -155,11 +175,18 @@ inductive Derives (Γ : Set PForm) : PForm → Prop where
 theorem of $\mathrm{C_{min}}$ (`IsTheorem A`) when $\emptyset \vdash_{\mathrm{C_{min}}} A$, that
 is, `Derives ∅ A`.
 
+Carnielli and Marcos (1999, §1, p. 3) and Carnielli, Coniglio and Marcos (2007, §3.1, Definition
+28, p. 25) define a theorem as a formula derivable from the empty set. In *A taxonomy of C-systems*
+(§2, p. 31), Carnielli and Marcos instead define a thesis as a formula inferred from every theory;
+`isTheorem_iff_forall_derives` shows that the two notions coincide for $\mathrm{C_{min}}$.
+
 Sources:
+- [W. A. Carnielli and J. Marcos, *Limits for paraconsistent calculi*
+  (§1, p. 3; §2, p. 3)][carnielli1999limits].
 - [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-  (§2, p. 31; §3.1, p. 48)][carnielli2002taxonomy].
+  (§2, p. 31; §3.1, pp. 47-48)][carnielli2005taxonomy].
 - [W. Carnielli, M. E. Coniglio and J. Marcos, *Logics of formal inconsistency*
-  (§3.1, Definition 28, p. 25; Definitions 36 and 40, pp. 30-31)][carnielli2007lfi]. -/
+  (§3.1, Definition 28, p. 25; §3.2, Definitions 36 and 40, pp. 30-31)][carnielli2007lfi]. -/
 def IsTheorem (a : PForm) : Prop := Derives ∅ a
 
 /-- **Equivalence of inductive derivability and finite-sequence derivations in Cmin.** For every
@@ -280,8 +307,11 @@ theorem derives_iff_exists_isDerivation (Γ : Set PForm) (a : PForm) :
 formulas in `MathlibExt.Logic.LKSoundness.PForm` and any formula $A$, if
 $\Gamma \vdash_{\mathrm{C_{min}}} A$ then $\Delta \vdash_{\mathrm{C_{min}}} A$.
 
+Derived here from the definition of `Derives`; this is property `(Con2)` required of a consequence
+relation by Carnielli and Marcos in *A taxonomy of C-systems*.
+
 Source: [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-(§2, (Con2), p. 31)][carnielli2002taxonomy]. -/
+(§2, (Con2), p. 31)][carnielli2005taxonomy]. -/
 theorem Derives.mono {Γ Δ : Set PForm} {a : PForm} (hsub : Γ ⊆ Δ) (h : Derives Γ a) :
     Derives Δ a := by
   induction h with
@@ -294,8 +324,11 @@ theorem Derives.mono {Γ Δ : Set PForm} {a : PForm} (hsub : Γ ⊆ Δ) (h : Der
 and $\Gamma \cup \{A\} \vdash_{\mathrm{C_{min}}} B$, then
 $\Delta \cup \Gamma \vdash_{\mathrm{C_{min}}} B$.
 
+Derived here from the definition of `Derives`; this is property `(Con3)` required of a consequence
+relation by Carnielli and Marcos in *A taxonomy of C-systems*.
+
 Source: [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-(§2, (Con3), p. 31)][carnielli2002taxonomy]. -/
+(§2, (Con3), p. 31)][carnielli2005taxonomy]. -/
 theorem Derives.cut {Γ Δ : Set PForm} {a b : PForm}
     (ha : Derives Δ a) (hb : Derives (insert a Γ) b) : Derives (Δ ∪ Γ) b := by
   induction hb with
@@ -311,11 +344,14 @@ theorem Derives.cut {Γ Δ : Set PForm} {a b : PForm}
 ($\emptyset \vdash_{\mathrm{C_{min}}} A$) if and only if $\Gamma \vdash_{\mathrm{C_{min}}} A$
 for every set $\Gamma$ of formulas.
 
-Derived here from monotonicity, connecting the definition of a thesis in Carnielli and Marcos (2002)
-with the definition of a theorem in Carnielli, Coniglio and Marcos (2007).
+Derived here from monotonicity, connecting the definition of a thesis in *A taxonomy of C-systems*
+with the definition of a theorem in Carnielli and Marcos (1999) and Carnielli, Coniglio and Marcos
+(2007).
 
 Sources:
-- [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems* (§2, p. 31)][carnielli2002taxonomy].
+- [W. A. Carnielli and J. Marcos, *Limits for paraconsistent calculi*
+  (§1, p. 3)][carnielli1999limits].
+- [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems* (§2, p. 31)][carnielli2005taxonomy].
 - [W. Carnielli, M. E. Coniglio and J. Marcos, *Logics of formal inconsistency*
   (§3.1, Definition 28, p. 25)][carnielli2007lfi]. -/
 theorem isTheorem_iff_forall_derives {a : PForm} : IsTheorem a ↔ ∀ Γ, Derives Γ a :=
@@ -336,7 +372,7 @@ $\Gamma \cup \{A\} \vdash_{\mathrm{C_{min}}} B$ if and only if
 $\Gamma \vdash_{\mathrm{C_{min}}} A \to B$.
 
 Source: [W. A. Carnielli and J. Marcos, *A taxonomy of C-systems*
-(§3.1, Theorem 3.1 and its converse, p. 48)][carnielli2002taxonomy]. -/
+(§3.1, Theorem 3.1 and its converse, p. 48)][carnielli2005taxonomy]. -/
 theorem Derives.deduction {Γ : Set PForm} {a b : PForm} :
     Derives (insert a Γ) b ↔ Derives Γ (.impl a b) := by
   constructor
