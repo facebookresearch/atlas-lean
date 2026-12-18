@@ -36,20 +36,6 @@ open MathlibExt.AlgebraicGeometry.PDivisibleLieModels
 open MathlibExt.AlgebraicGeometry.PDivisibleFormalCartierCotangentModels
 open MathlibExt.AlgebraicGeometry.PDivisibleHodgeTateRealizationModels
 
-/-- The formal cotangent module of a $p$-divisible group and its finite Cartier cotangents: let $p$
-be a prime, $R$ a $p$-adically complete ring, $G$ a $p$-divisible group over $R$ with a Cartier dual
-tower $D$, and $L$ a Lie model of $D$: a finite projective module $\omega$ representing the tangent
-functor of $D$ on square-zero $p$-nilpotent tests (`LieModel`). Then for every $n$ there are an
-identification, normalized on coordinates, of the tangent functor of the $n$-th level of $D$ with
-the functor represented by $\omega_n$, the augmentation ideal modulo its square of the Cartier dual
-of the $n$-th level of $G$, and maps $\omega \to \omega_n$ compatible with the tangent inclusions
-and with the transition maps (`CotangentBridge`). -/
-public def_wanted formalCartierCotangentBridge
-    (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
-    [IsAdicComplete (Ideal.span {(p : R)}) R]
-    (G : PDivisibleGroup (Spec (.of R)) p) (D : CartierDualTower p R G)
-    (L : LieModel p R D.group) : CotangentBridge p R G D L
-
 /-- Finite projections of Tate points extend over $\mathcal{O}_C$: let $p$ be a prime and $C$ an
 algebraically closed complete non-archimedean normed field extension of $\mathbb{Q}_p$ whose norm
 extends that of $\mathbb{Q}_p$, and $G$ a $p$-divisible group over $\mathcal{O}_C$. Then each point
