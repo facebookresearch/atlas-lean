@@ -2,6 +2,11 @@
 
 Matroids and their invariants: algebraic matroids, Edmonds' intersection and partition theorems, Rado's theorem, characteristic polynomials and log-concavity, the Mason conjectures, Hodge theory for matroids, Lorentzian polynomials and M-convex sets, lines in weighted matroids, and finite and infinite oriented matroids.
 
+- [Matroid closure](matroid-closure/README.md)
+- [Matroid circuits](matroid-circuits/README.md)
+- [The dual matroid](the-dual-matroid/README.md)
+- [Matroids from independence axioms](matroids-from-independence-axioms/README.md)
+- [Matroid minors](matroid-minors/README.md)
 - [Algebraic matroids](algebraic-matroids/README.md)
 - [Heron–Rota–Welsh conjecture](heron-rota-welsh-conjecture/README.md)
 - [Hodge theory for matroids](hodge-theory-for-matroids/README.md)
