@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 Taking the graph pullback along the discrete integers puts the Weil topology on the
 preimage. Commutators have integer coordinate zero, where the two topologies agree.
-Density in the profinite group then identifies the closed commutator subgroups.
+Density in the original group then identifies the closed commutator subgroups.
 
 ## References
 
@@ -33,17 +33,25 @@ open Set Topology
 open scoped commutatorElement
 
 /-- **Hausdorff abelianization commutes with the Weil-group construction.**
-Given a profinite group mapping onto the profinite integers, form its Weil group by
-pullback along the discrete integers. Its Hausdorff abelianization is the analogous
-pullback of the Hausdorff abelianization of the original group, as a topological group.
-The first projection is therefore injective with image the preimage of the integers.
+Let $G$ be a topological group, $A$ a commutative group with a Hausdorff topology,
+$\pi : G \to A$ a homomorphism that is an open quotient map, and $j : \mathbb Z \to A$ an
+injective homomorphism with dense image, where $\mathbb Z$ is discrete. The Weil group of $\pi$
+is $W = \{(g, n) \in G \times \mathbb Z : \pi(g) = j(n)\}$, with the subspace topology of
+$G \times \mathbb Z$. Write $G^{ab}$ for the quotient of $G$ by the closure of its commutator
+subgroup, $q : G \to G^{ab}$ for the quotient map, and $W^{ab}$ likewise. Then there is a
+continuous homomorphism $\pi' : G^{ab} \to A$ with $\pi' \circ q = \pi$. Moreover, for
+$V = \{(x, n) \in G^{ab} \times \mathbb Z : \pi'(x) = j(n)\}$, there is a group isomorphism
+$e : W^{ab} \to V$ that is a homeomorphism and sends the class of $(g, n)$ to $(q(g), n)$.
+The map sending $x \in W^{ab}$ to the first coordinate of $e(x)$ is injective, with image
+$\pi'^{-1}(j(\mathbb Z))$.
 
 Source: Brian Conrad, Math 249B, *Galois groups and abelianizations*, Theorem 4.2, p. 7,
-<https://math.stanford.edu/~conrad/249BW09Page/handouts/profinite.pdf>. The proof below
-works more generally for any Hausdorff abelian target with a dense embedded copy of the
+<https://math.stanford.edu/~conrad/249BW09Page/handouts/profinite.pdf>. The source treats a
+profinite group mapping onto the profinite integers. The statement here allows any
+topological group and any Hausdorff commutative target with a dense injective copy of the
 integers and an open quotient homomorphism; that generality is derived here. -/
 public theorem weil_group_abelianization {G A : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [CommGroup A] [TopologicalSpace A] [IsTopologicalGroup A] [T2Space A]
+    [IsTopologicalGroup G] [CommGroup A] [TopologicalSpace A] [T2Space A]
     (π : G →* A) (hπ : IsOpenQuotientMap π) (j : Multiplicative ℤ →* A)
     (hj : DenseRange j) (ji : Function.Injective j) :
     let D := Multiplicative ℤ
