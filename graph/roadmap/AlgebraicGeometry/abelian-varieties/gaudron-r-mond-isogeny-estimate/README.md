@@ -25,3 +25,4 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 - [Gaudron–Rémond isogeny estimate](exists-isogenies-degree-le-kappa.md)
 
 - [Lower bound for Autissier's invariant of a period matrix](le-two-mul-autissier-invariant.md)
+- [Siegel avoidance in a normed lattice](siegel-avoidance-for-lattices.md)
