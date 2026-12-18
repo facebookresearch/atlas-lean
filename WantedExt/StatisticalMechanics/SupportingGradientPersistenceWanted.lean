@@ -43,8 +43,9 @@ Then some `z` at distance strictly less than both `S*a` and `r` from `x₀` has 
 supporting slope of `P`. The full slope set there equals the convex hull of the union of its
 intersections with the three closed balls about `v i` of radius `b + ε`.
 
-Source: [OpenAI, *openai/math* (`3344da59`, ContinuumTransition, Persistence.lean,
-`three_group_persistence`, lines 11–68)][openai2026threegroups] for this formulation.
+Source: [OpenAI, *openai/math*, revision 3344da59
+(lean/OAI/Probability/ContinuumTransition/Persistence.lean, `three_group_persistence`,
+lines 11–68)][openai2026math3344da59] for this formulation.
 [OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026,
 §5, Lemma 5.1, p. 21)][openai2026continuum] treats physical pressures and imposes additional
 conditions on the initial groups; the paper does not prove this general statement there. -/
