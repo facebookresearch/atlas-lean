@@ -21,7 +21,7 @@ $R = \{0\}$ and $S = \emptyset$.
 
 ## Proof depends on
 
-- [Finite controllability of conjunctive-query containment under inclusion dependencies](finite-controllability-of-cq-containment-under-inds.md)
+- [Finite controllability of conjunctive-query containment under inclusion dependencies](cq-containment-under-inds-is-finitely-controllable.md)
 - [Implication of inclusion dependencies is PSPACE-complete](../dependency-reasoning/implication-of-inclusion-dependencies-is-pspace-complete.md)
 
 ## Sources
