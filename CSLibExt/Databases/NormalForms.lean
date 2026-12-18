@@ -40,6 +40,8 @@ its projections onto the schemes (`joinProjections`).
   attributes. `synthesize_lossless` and `synthesize_dependencyPreserving`: it is lossless and
   dependency-preserving (`DependencyPreserving`: `F` is derivable from the projections of the
   derivable dependencies onto the schemes).
+* `projectFDs_saturated_iff`: the closed attribute sets on a projected scheme are intersections
+  of full-schema closed sets with that scheme.
 * **Minimal covers and third normal form**: `IsMinimalCover F G` (single-attribute right sides,
   equivalent to `F`, no redundant dependency, no extraneous left attribute); when `attrs` lists
   every attribute, `minimalCover l attrs` computes one (`isMinimalCover_minimalCover`).
@@ -48,6 +50,8 @@ its projections onto the schemes (`joinProjections`).
   `IsPrime`). `is3NF_of_mem_synthesize`: synthesis from a minimal cover and a candidate key gives
   schemes in third normal form; `synthesize_correct` packages Abiteboul–Hull–Vianu Theorem
   11.2.14.
+  `isBCNF_of_is3NF_of_forall_card_eq_one`: a scheme in third normal form all of whose keys are
+  single attributes is in BCNF.
 
 ## References
 
@@ -638,6 +642,58 @@ private theorem attrClosure_subset_of_closed {F : Finset (FD A)} {X C : Finset A
     (fun b hb => by simpa [t₀, t₁] using hX hb) a ha
   simpa [t₀, t₁] using this
 
+private theorem attrClosure_projectFDs_eq_inter {F : Finset (FD A)} {S X : Finset A}
+    (hX : X ⊆ S) : attrClosure (projectFDs F S) X = attrClosure F X ∩ S := by
+  have hmem (g : FD A) (hg : g ∈ projectFDs F S) : g.rhs ⊆ S ∧ Derives F g := by
+    unfold projectFDs at hg
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hg
+    obtain ⟨hp, hd⟩ := Finset.mem_filter.mp hp
+    exact ⟨Finset.mem_powerset.mp (Finset.mem_product.mp hp).2, hd⟩
+  have hsubS : attrClosure (projectFDs F S) X ⊆ S :=
+    attrClosure_subset_of_closed hX fun g hg _ => (hmem g hg).1
+  have hsubF : attrClosure (projectFDs F S) X ⊆ attrClosure F X :=
+    derives_iff_subset_attrClosure.mp
+      (Derives.of_forall (fun g hg => (hmem g hg).2) (derives_attrClosure (projectFDs F S) X))
+  refine Finset.Subset.antisymm (fun a ha => Finset.mem_inter.mpr ⟨hsubF ha, hsubS ha⟩) ?_
+  have hg : (⟨X, attrClosure F X ∩ S⟩ : FD A) ∈ projectFDs F S := by
+    unfold projectFDs
+    refine Finset.mem_image.mpr ⟨(X, attrClosure F X ∩ S), Finset.mem_filter.mpr ⟨?_, ?_⟩, rfl⟩
+    · exact Finset.mem_product.mpr
+        ⟨Finset.mem_powerset.mpr hX, Finset.mem_powerset.mpr Finset.inter_subset_right⟩
+    · exact (derives_attrClosure F X).decompose Finset.inter_subset_left
+  exact derives_iff_subset_attrClosure.mp (Derives.mem hg)
+
+/-- **Closed attribute sets on a projected schema.** For a finite attribute type, let `F` be a
+finite set of functional dependencies, let `S` be a set of retained attributes, and let `X ⊆ S`.
+Then `X` is closed under the projection onto `S` of all derivable consequences of `F` if and
+only if it is the intersection with `S` of a set closed under `F`. Compare Abiteboul, Hull and
+Vianu, *Foundations of Databases*, Exercise 8.12(c), p. 188, which asks for this characterization;
+the equivalence above is derived here. -/
+theorem projectFDs_saturated_iff {F : Finset (FD A)} {S X : Finset A} (hX : X ⊆ S) :
+    attrClosure (projectFDs F S) X = X ↔
+      ∃ Y : Finset A, attrClosure F Y = Y ∧ Y ∩ S = X := by
+  rw [attrClosure_projectFDs_eq_inter hX]
+  constructor
+  · intro h
+    refine ⟨attrClosure F X, ?_, h⟩
+    refine Finset.Subset.antisymm (attrClosure_subset_of_closed subset_rfl ?_)
+      (subset_attrClosure F (attrClosure F X))
+    exact fun g hg hsub => rhs_subset_attrClosure hg hsub
+  · rintro ⟨Y, hY, htrace⟩
+    have hXY : X ⊆ Y := by
+      rw [← htrace]
+      exact Finset.inter_subset_left
+    have hclose : attrClosure F X ⊆ Y := by
+      refine attrClosure_subset_of_closed hXY ?_
+      intro g hg hsub
+      have hl : g.lhs ⊆ attrClosure F Y := by simpa only [hY] using hsub
+      simpa only [hY] using rhs_subset_attrClosure hg hl
+    refine Finset.Subset.antisymm ?_
+      (fun a ha => Finset.mem_inter.mpr ⟨subset_attrClosure F X ha, hX ha⟩)
+    intro a ha
+    rw [← htrace]
+    exact Finset.mem_inter.mpr ⟨hclose (Finset.mem_inter.mp ha).1, (Finset.mem_inter.mp ha).2⟩
+
 /-- **Synthesis is dependency-preserving.** Let $F$ be a finite set of functional dependencies and
 $G$ a list of functional dependencies equivalent to $F$ (each derives every dependency of the
 other). Then for every set of attributes $K$, the decomposition synthesized from $G$ and $K$,
@@ -831,6 +887,27 @@ theorem IsBCNF.is3NF {F : Finset (FD A)} {S : Finset A} (h : IsBCNF F S) : Is3NF
   rcases h X hXS {a} (Finset.singleton_subset_iff.mpr haS) hder with hsub | hsup
   · exact absurd (hsub (Finset.mem_singleton_self a)) haX
   · exact Or.inl hsup
+
+omit [Fintype A] in
+/-- **Third normal form with only simple keys is BCNF.** Let $F$ be a finite set of functional
+dependencies and $S$ a scheme in third normal form for $F$. If every key of $S$ for $F$ consists
+of a single attribute, then $S$ is in Boyce–Codd normal form for $F$. Compare Abiteboul, Hull and
+Vianu, *Foundations of Databases*, Exercise 11.6(b), p. 267. -/
+theorem isBCNF_of_is3NF_of_forall_card_eq_one {F : Finset (FD A)} {S : Finset A}
+    (h3 : Is3NF F S) (hkeys : ∀ K, IsSchemeKey F S K → K.card = 1) : IsBCNF F S := by
+  intro X hXS Y hYS hXY
+  by_cases hsub : Y ⊆ X
+  · exact Or.inl hsub
+  · right
+    obtain ⟨a, haY, haX⟩ := Finset.not_subset.mp hsub
+    have hXa : Derives F ⟨X, {a}⟩ := hXY.decompose (Finset.singleton_subset_iff.mpr haY)
+    rcases h3 X hXS a (hYS haY) haX hXa with hsup | hprime
+    · exact hsup
+    · unfold IsPrime at hprime
+      obtain ⟨K, hK, haK⟩ := hprime
+      obtain ⟨b, rfl⟩ := Finset.card_eq_one.mp (hkeys K hK)
+      obtain rfl : a = b := Finset.mem_singleton.mp haK
+      exact Derives.trans hXa hK.2.1
 
 omit [Fintype A] in
 /-- **No proper subset of a minimal cover implies `F`** (condition (c) in the set-wise form of
