@@ -8,6 +8,8 @@ The vectors satisfying these conditions form a norm-closed complex linear subspa
 
 ## Depends on
 
+- [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md): $U(t)=e^{-itA}$ by spectral calculus is a unitary group.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md): the projection-valued measure $P_A$ of $A$, with $\mu_x(B)=\langle x,P_A(B)x\rangle$.
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): the finite positive coefficient measure $\mu_x$ satisfies $\langle x,U(t)x\rangle=\int e^{-it\lambda}\,d\mu_x(\lambda)$.
 - [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md): weak convergence to zero is equivalent to $\langle w,U(t)x\rangle\to0$ for every fixed $w\in H$.
 
