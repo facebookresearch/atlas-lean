@@ -20,8 +20,9 @@ import Mathlib.Tactic.Ring
 /-!
 # The lattice-point count for `r = p + 1`
 
-We prove `higherANumberLatticeCount_r_eq_succ`: for `r = p + 1` and every `n ≥ 1`, the
-lattice-point count is `(1/2)(τ⁻¹ - γ⁻¹) p ^ (2n) + (1/2)(p - 1)(τ⁻¹ - 1)`.
+Let `p` be prime and `d` a natural divisor of `p - 1`. We prove
+`higherANumberLatticeCount_r_eq_succ`: for `r = p + 1` and every `n ≥ 1`, the lattice-point count
+is `(1/2)(τ⁻¹ - γ⁻¹) p ^ (2n) + (1/2)(p - 1)(τ⁻¹ - 1)`.
 
 ## Implementation notes
 

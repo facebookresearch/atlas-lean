@@ -14,8 +14,8 @@ import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCoun
 # Tests for the lattice-point count for `r = p + 1`
 
 At `p = 5`, `d = 4` (so `τ = 3/2` and `γ = 15/2`) the count at `n = 1` is `6`, and at `p = 3`,
-`d = 2` (so `τ = 2` and `γ = 6`) the count at `n = 2` is `13`. At `n = 0` the count is `0` while the
-formula gives `-2/5`, so the hypothesis `n ≥ 1` is needed.
+`d = 2` (so `τ = 2` and `γ = 6`) the count at `n = 2` is `13`. At `p = 5`, `d = 4`, `n = 0` the
+count is `0` while the formula gives `-2/5`, so the hypothesis `n ≥ 1` is needed.
 -/
 
 open MetaMathlibExt
