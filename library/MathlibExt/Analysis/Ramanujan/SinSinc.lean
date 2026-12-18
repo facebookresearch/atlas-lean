@@ -77,27 +77,21 @@ lemma mem_pi_div_two_of_pi_div_four {x : ℝ}
   · constructor <;> linarith [hx.1, hx.2]
   · constructor <;> linarith [hx.1, hx.2]
 
-/-- For `x ∈ (0, π / 4)`, `arcsin (cos x) = π / 2 - x`. -/
+/-- For `x ∈ (0, π / 4)`, `arcsin (cos x) = π / 2 - x`. This is `Real.arccos_cos`, which gives
+`arccos (cos x) = x` for `0 ≤ x ≤ π`, rewritten with `Real.arcsin_eq_pi_div_two_sub_arccos`. -/
 lemma arcsin_cos_of_mem {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     Real.arcsin (Real.cos x) = Real.pi / 2 - x := by
-  have hpi := Real.pi_pos
-  rw [Set.mem_Ioo] at hx
-  have hmem : Real.pi / 2 - x ∈ Set.Ioo 0 (Real.pi / 2) := by
-    rw [Set.mem_Ioo]
-    constructor <;> linarith [hx.1, hx.2]
-  have hsin : Real.sin (Real.pi / 2 - x) = Real.cos x := Real.sin_pi_div_two_sub x
-  have harcsin := Real.arcsin_sin (by linarith [hmem.1, Real.pi_pos]) hmem.2.le
-  rw [hsin] at harcsin
-  exact harcsin
+  rw [Real.arcsin_eq_pi_div_two_sub_arccos,
+    Real.arccos_cos hx.1.le (by linarith [hx.2, Real.pi_pos])]
 
-/-- `sin θ = θ * sinc θ` for every real `θ`. -/
+/-- `sin θ = θ * sinc θ` for every real `θ`, `θ = 0` included. This is
+`sub_smul_dslope_of_zero` for `sin` at `0`, since `sin 0 = 0` and `sinc = dslope sin 0`
+(`Real.sinc_eq_dslope`). -/
 lemma sin_eq_mul_sinc (θ : ℝ) :
     Real.sin θ = θ * Real.sinc θ := by
-  by_cases h0 : θ = 0
-  · subst h0
-    simp only [Real.sin_zero, Real.sinc_zero, zero_mul]
-  · rw [Real.sinc_of_ne_zero h0]
-    field_simp
+  have h := sub_smul_dslope_of_zero Real.sin_zero θ
+  rw [← Real.sinc_eq_dslope, sub_zero, smul_eq_mul] at h
+  exact h.symm
 
 /-- The function `θ ↦ cos θ / sinc θ`, which equals `θ cos θ / sin θ` for
 `θ ∈ (0, π / 2)` (`cosDivSinc_eq_mul_div`) and is continuous on `[0, π / 2]`. -/

@@ -19,7 +19,6 @@ import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Integrals.Log
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import MathlibExt.Analysis.Ramanujan.SinSinc
@@ -55,7 +54,7 @@ open scoped Nat Real BigOperators Interval
 open Filter Finset Complex Topology MeasureTheory
 
 open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_lt_one_and_ne_zero_of_mem_Ioo
-  mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem sin_eq_mul_sinc)
+  mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem continuousOn_mulLogSin)
 
 noncomputable section
 
@@ -533,41 +532,8 @@ private lemma e22H_continuousOn : ContinuousOn e22H (Set.Icc 0 (Real.pi / 4)) :=
 
 private lemma e22_ulogsin_continuousOn :
     ContinuousOn (fun θ : ℝ => θ * Real.log (Real.sin θ))
-      (Set.Icc 0 (Real.pi / 2)) := by
-  have hB : ContinuousOn (fun θ : ℝ => θ * Real.log θ)
       (Set.Icc 0 (Real.pi / 2)) :=
-    Real.continuous_mul_log.continuousOn
-  have hsinc_on : ContinuousOn Real.sinc (Set.Icc 0 (Real.pi / 2)) :=
-    Real.continuous_sinc.continuousOn
-  have hlog_sinc_on : ContinuousOn (fun θ : ℝ => Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) :=
-    Real.continuousOn_log.comp hsinc_on (fun θ hθ => by
-      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-      exact ne_of_gt (Real.sinc_pos (by rw [abs_of_nonneg hθ.1]; linarith [hθ.2, Real.pi_pos])))
-  have hC : ContinuousOn (fun θ : ℝ => θ * Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) :=
-    continuousOn_id.mul hlog_sinc_on
-  have hBC : ContinuousOn
-      (fun θ : ℝ => θ * Real.log θ + θ * Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) :=
-    hB.add hC
-  have hEq : Set.EqOn (fun θ : ℝ => θ * Real.log (Real.sin θ))
-      (fun θ : ℝ => θ * Real.log θ + θ * Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) := by
-    intro θ hθ
-    by_cases h0 : θ = 0
-    · subst h0
-      simp only [Real.sin_zero, Real.log_zero, Real.sinc_zero, Real.log_one,
-        zero_mul, add_zero]
-    · have hsinc_ne : Real.sinc θ ≠ 0 :=
-        ne_of_gt (Real.sinc_pos (by rw [abs_of_nonneg hθ.1]; linarith [hθ.2, Real.pi_pos]))
-      have hsin_eq := sin_eq_mul_sinc θ
-      have hlog : Real.log (Real.sin θ)
-          = Real.log θ + Real.log (Real.sinc θ) := by
-        rw [hsin_eq, Real.log_mul h0 hsinc_ne]
-      change θ * Real.log (Real.sin θ) = θ * Real.log θ + θ * Real.log (Real.sinc θ)
-      rw [hlog, mul_add]
-  exact hBC.congr hEq
+  continuousOn_mulLogSin
 
 private def e22Q (u : ℝ) : ℝ := u * Real.cos u / (2 * Real.sinc u)
 
