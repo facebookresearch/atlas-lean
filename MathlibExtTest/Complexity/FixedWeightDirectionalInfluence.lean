@@ -18,5 +18,5 @@ open scoped symmDiff
 
 example {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I] (h : Fintype.card I=8) :
     ∃ A B : Finset I, A.card+B.card=5 ∧ (A ∆ B).card=3 := by
-  apply (fixed_weight_directional_influence (I := I) 5 3 (by omega)).1.mpr
+  apply (exists_card_add_card_card_symmDiff_iff (I := I) 5 3 (by omega)).1.mpr
   norm_num [h]

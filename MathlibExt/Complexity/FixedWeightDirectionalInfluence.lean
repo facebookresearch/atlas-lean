@@ -19,20 +19,23 @@ namespace MathlibExt.Complexity
 open Finset
 open scoped symmDiff
 
-/-- **Fixed Boolean weight determines the exact range of one coordinate's influence.**
-Split the cube across the coordinate into two slices with $m>0$ points each. If $k$
-inputs are accepted, the possible numbers $d$ of disagreeing pairs are precisely those
-with $d\le k$, $d\le2m-k$, and $k-d$ even. Dividing by $m$ gives the flip probability;
-it is at most twice the smaller output probability, hence at most the sign variance.
-The same counting law holds for any matching between two finite slices.
+-- Hypothetical reading, not proved here: if `A` and `B` are the accepted points of a `±1`-valued
+-- function on the two slices of the Boolean cube across one coordinate (so `m = 2^(n-1)`), then
+-- `d / m` would be that coordinate's influence and `4p(1-p)` the variance of the function.
+
+/-- **Possible symmetric-difference sizes at a fixed total size.** Let $I$ be a nonempty finite
+set with decidable equality and $m$ elements, and let $k$ and $d$ be natural numbers with
+$k\le 2m$. There are subsets $A,B\subseteq I$ with $|A|+|B|=k$ and $|A\mathbin{\triangle}B|=d$
+if and only if $d\le k$, $d\le 2m-k$ and $k-d$ is even. Moreover, if $d\le k$ and
+$d\le 2m-k$, then, writing $p=k/(2m)$, we have $d/m\le 2\min(p,1-p)$ and
+$2\min(p,1-p)\le 4p(1-p)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.8, p. 61, which asks to bound a coordinate influence by the
-variance and suggests the two-sided minority-mass bound. The full finite range at a fixed number
-of accepted inputs, its parity condition, and attainability are proved here via the two slices
-of the cube. -/
-theorem fixed_weight_directional_influence {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
-    (k d : ℕ) (hk : k ≤ 2 * Fintype.card I) :
+May 2021 arXiv edition, Exercise 2.8, p. 61, bounds a coordinate influence by the variance. This
+declaration does not state that exercise; it is an auxiliary counting step toward such a bound.
+The exact range, its parity condition and attainability are derived here. -/
+theorem exists_card_add_card_card_symmDiff_iff {I : Type*} [Fintype I] [DecidableEq I]
+    [Nonempty I] (k d : ℕ) (hk : k ≤ 2 * Fintype.card I) :
     let m := Fintype.card I
     ((∃ A B : Finset I, A.card+B.card=k ∧ (A ∆ B).card=d) ↔
       d≤k ∧ d≤2*m-k ∧ Even (k-d)) ∧
