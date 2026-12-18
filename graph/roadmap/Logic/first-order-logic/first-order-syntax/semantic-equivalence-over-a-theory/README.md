@@ -4,7 +4,7 @@ Two first-order formulas with the same free-variable names and the same number o
 
 ## Idea
 
-Equivalence depends on the theory: it compares truth under the interpretations satisfying its axioms, not the spelling of the formulas.
+In the theory of groups, multiplying a variable by the identity leaves it unchanged. Replacing $x$ by $x e$ inside an equality therefore need not preserve its spelling to preserve its truth.
 
 ## Statements
 

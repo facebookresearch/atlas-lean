@@ -4,7 +4,7 @@ Fix a first-order language and a set of free-variable names. The prenex formulas
 
 ## Idea
 
-After stripping off the initial quantifiers, what remains must contain no quantifier anywhere. The initial string may be empty.
+A formula can be logically equivalent to one in prenex form without being prenex as written. For instance, a conjunction with a quantified right operand has a quantifier inside the conjunction, not in its prefix.
 
 ## Statements
 
