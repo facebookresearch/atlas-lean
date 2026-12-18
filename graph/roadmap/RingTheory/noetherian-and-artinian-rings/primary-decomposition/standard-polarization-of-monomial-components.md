@@ -19,6 +19,8 @@ Every ideal on the right uses the same ordered blocks as the left. This is an eq
 - [Artinian ring](../artinian-rings-and-modules/artinian-ring.md), for the Artinian condition on the quotient by $I$.
 - [Irreducible ideals under intersection](irreducible-ideal.md)
 - [Decomposition into irreducible ideals in a Noetherian ring](irreducible-decomposition.md)
+- [Monomial ideals in a polynomial ring](../../ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md)
+- [The unique irredundant monomial generating set](../../ideals-and-constructions/gr-bner-bases/monomial-ideals/minimal-generators.md)
 
 ## Proof depends on
 
