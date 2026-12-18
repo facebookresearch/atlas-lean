@@ -7,6 +7,7 @@ Here *ternary* refers to the index: it is the product of three distinct odd prim
 
 ## Computing the difference
 
+- [Two rectangles of exponents for a binary cyclotomic polynomial](binary-exponent-rectangles.md)
 - [Binary cyclotomic coefficients for two distinct odd primes](binary-coefficient-formula.md)
 - [Residues and cutoff weights in Kaplan's formula](kaplan-cutoff.md)
 - [Kaplan's formula for a ternary cyclotomic coefficient](kaplan-coefficient-formula.md)
