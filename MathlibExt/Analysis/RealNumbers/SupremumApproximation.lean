@@ -14,19 +14,19 @@ import Mathlib.Algebra.Order.Group.Bounds
 /-!
 # Approximating a real supremum from below
 
-A nonempty set of real numbers that is bounded above has elements arbitrarily close to its
-supremum: for every $\varepsilon > 0$, some element of the set lies in the interval
-$(\sup S - \varepsilon, \sup S]$.
+A nonempty set $S$ of real numbers that is bounded above has elements arbitrarily close to its
+supremum $\sup S$: for every real $\varepsilon > 0$, some element of $S$ lies in the half-open
+interval $(\sup S - \varepsilon, \sup S]$.
 
 ## Main results
 
 * `Real.exists_between_sSup_sub_self`: for a nonempty set `S` of real numbers that is bounded
-  above and every real `ε > 0`, some `x ∈ S` satisfies `sSup S - ε < x ≤ sSup S`.
+  above and every real `ε > 0`, some `x ∈ S` satisfies `sSup S - ε < x` and `x ≤ sSup S`.
 
 ## References
 
-* [J. Lebl, *Basic Analysis I: Introduction to Real Analysis, Volume I* (§1.2, Proposition
-  1.2.8, p. 33)][lebl2026basic1]
+* [J. Lebl, *Basic Analysis I: Introduction to Real Analysis, Volume I* (§1.2,
+  Proposition 1.2.8, p. 33)][lebl2026basic1]
 -/
 
 public section
