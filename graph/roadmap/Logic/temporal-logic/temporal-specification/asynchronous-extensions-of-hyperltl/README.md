@@ -13,3 +13,4 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Complement Pred](complement-pred.md)
 - [Finite Model](finite-model.md)
 - [The fixpoint calculus H_μ for asynchronous hyperproperties](the-fixpoint-calculus-h-mu.md)
+- [Pointwise truth of finite HyperMTL matrices](finite-hypermtl-pointwise-matrix-truth.md)
