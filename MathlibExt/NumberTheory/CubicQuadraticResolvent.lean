@@ -38,7 +38,7 @@ and Definition 2.2, pp. 3–4,
 @[expose] public noncomputable def cubicQuadraticResolvent {K : Type*} [Field K] (a b c : K) :
     K[X] := X^2 + C (a*b - 3*c)*X + C (a^3*c + b^3 + 9*c^2 - 6*a*b*c)
 
-/-- **Cyclic roots and discriminant of the cubic resolvent.**
+/-- **Cyclic roots and discriminant of the quadratic resolvent of a cubic.**
 Let $a,b,c$ be elements of a field $K$, put $f=X^3+aX^2+bX+c$, and let $r,s,t$ be its three
 roots counted with multiplicity in an extension field $L$. The two roots of its quadratic
 resolvent, counted with multiplicity, are $r^2s+s^2t+t^2r$ and $s^2r+t^2s+r^2t$.
