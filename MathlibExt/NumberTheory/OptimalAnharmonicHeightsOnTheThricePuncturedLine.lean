@@ -191,18 +191,21 @@ private lemma lim :
   have h : ContinuousAt curve φ := by unfold curve; fun_prop (disch := positivity)
   exact h.tendsto.comp (tendsto_fib_succ_div_fib_atTop.comp (tendsto_add_atTop_nat 1))
 
+-- Not stated by any declaration here: $abc>b^3$ exactly when $b/a<\varphi$, so the two
+-- expressions of the least height switch at $b/a=\varphi$, and $\varphi^{-3}$ is the infimum of
+-- the quotient over all admissible pairs.
 /--
 **The least affine height in an anharmonic orbit.** Embed the thrice-punctured rational line
 by $x\mapsto(1:x:1/(x(x-1)))$. Let $H(x)$ be the maximum absolute value of the three
 relatively prime integer coordinates of this point. For coprime integers $0<a\le b$ put
 $c=a+b$, $x=c/a$, and take the least $H$ among $x,1-x,1/x,1-1/x,1/(1-x),x/(x-1)$.
 
-This least height is $\max(abc,b^3)$. The change between the two expressions occurs at
-$b/a=\varphi$, where $\varphi=(1+\sqrt5)/2$. Dividing the least height by $c^3$ gives a
-number strictly greater than $\varphi^{-3}$, with infimum $\varphi^{-3}$ over all such
-coprime pairs. Successive positive Fibonacci numbers approach that infimum.
+This least height is $\max(abc,b^3)$, and $\max(abc,b^3)/c^3>\varphi^{-3}$, where
+$\varphi=(1+\sqrt5)/2$. Moreover, consecutive Fibonacci numbers $F_{n+1},F_{n+2}$ (with
+$F_1=F_2=1$) are coprime, and for $a=F_{n+1}$, $b=F_{n+2}$ the quotient $\max(abc,b^3)/c^3$
+tends to $\varphi^{-3}$ as $n\to\infty$.
 
-Source: Alexandru Buium, [Differential algebraic geometry and abc](https://swc-math.github.io/aws/1998/98BuiumLN.pdf#page=5), Lecture 1, p. 5, the embedding of the thrice-punctured line. The exact minimum over its six coordinate changes and the sharp constant are derived here.
+Source: Alexandru Buium, [Differential algebraic geometry and abc](https://swc-math.github.io/aws/1998/98BuiumLN.pdf#page=5), Lecture 1, p. 5, the embedding of the thrice-punctured line. The exact minimum over its six coordinate changes, the lower bound and the Fibonacci limit are derived here.
 -/
 public theorem optimal_anharmonic_heights_on_the_thrice_punctured_line :
     let H (z : Fin 3 → ℕ) := max (z 0) (max (z 1) (z 2))
