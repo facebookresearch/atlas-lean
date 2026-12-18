@@ -1,6 +1,6 @@
 # Finite free resolutions over a regular local ring
 
-Suppose $R$ is a [regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) whose [Krull dimension](../../local-rings/krull-dimension/krull-dimension.md) is $d$, and let $M$ be a [finitely generated](../../modules/finitely-generated-module.md) $R$-module whose [depth](../../local-rings/depth-and-regular-sequences/local-depth.md) is $e$. Then there is an exact sequence
+Suppose $R$ is a [regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) whose [Krull dimension](../../local-rings/krull-dimension/krull-dimension.md) is $d$, and let $M$ be a nonzero [finitely generated](../../modules/finitely-generated-module.md) $R$-module whose [depth](../../local-rings/depth-and-regular-sequences/local-depth.md) is $e$. Then there is an exact sequence
 
 $$0 \to F_{d-e} \to \ldots \to F_0 \to M \to 0$$
 
