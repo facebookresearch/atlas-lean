@@ -10,7 +10,7 @@ The arrow on the right asks for one assignment $f\mapsto\xi(f)$ on all arities: 
 
 ## Expansion
 
-A good expansion adds pages for the steps of the proofs in the cited works of Barto, Bulín, Krokhin and Opršal (AIP and BLP) and of Brakensiek, Guruswami, Wrochna and Živný (BLP+AIP), each citing its locator.
+For standalone AIP and standalone BLP, expand both implications between relaxation solvability and the corresponding minion homomorphism from the proofs of Barto, Bulín, Krokhin and Opršal, citing exact proof locators. For BLP, the two assertions are items (1) and (3) of Theorem 7.9 in arXiv:1811.00970v3. For BLP+AIP, Lemma 5.5 (p. 1242) and Theorem 4.1 (pp. 1239–1240) of Brakensiek, Guruswami, Wrochna and Živný establish the implication from a compatible-pair minion homomorphism to solvability. Expand the reverse implication using the Appendix A proof cited immediately after Lemma 5.4 (p. 1242), accounting for how correctness on finite instances yields one arity-preserving assignment that commutes with every minor map.
 
 ## Depends on
 
@@ -20,6 +20,11 @@ A good expansion adds pages for the steps of the proofs in the cited works of Ba
 - [The minion of compatible BLP and AIP pairs](compatible-pair-minion.md)
 - [The polymorphism minion of a promise template](../polymorphism-minion-of-a-promise-template.md)
 - [Minion homomorphisms](../../finite-domain-csp-dichotomy/minions-minion-homomorphisms-pp-constructions.md)
+
+## Proof depends on
+
+- [Compatible-pair minion maps yield odd–even block symmetry](compatible-pair-odd-even-blocks.md)
+- [Wide block-symmetric polymorphisms suffice for BLP+AIP](wide-block-symmetry-rounding.md)
 
 ## Sources
 

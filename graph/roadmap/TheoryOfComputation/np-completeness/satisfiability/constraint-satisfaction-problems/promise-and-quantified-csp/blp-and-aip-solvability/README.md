@@ -10,6 +10,10 @@ Given a finite promise template, can one tell whether a particular relaxation wi
 - [The affine integer minion](affine-integer-minion.md)
 - [The basic linear programming minion](basic-linear-minion.md)
 - [The minion of compatible BLP and AIP pairs](compatible-pair-minion.md)
+- [Block-symmetry width of an operation](block-symmetry-width.md)
+- [Compatible weights give nonnegative integer multiplicities](compatible-pair-integer-counts.md)
+- [Wide block-symmetric polymorphisms suffice for BLP+AIP](wide-block-symmetry-rounding.md)
+- [Compatible-pair minion maps yield odd–even block symmetry](compatible-pair-odd-even-blocks.md)
 - [Minion homomorphisms characterize relaxation solvability](minion-characterization.md)
 
 ## From tilings to finite templates
