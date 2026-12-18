@@ -33,10 +33,12 @@ Uniform convergence on `ℂ` is stated with `main`'s extended supremum norm `sup
 `TendstoUniformly (fun n z => (P n).eval z) f atTop`, as the tests prove in both directions.
 A constant polynomial is `Polynomial.C c`, and it may be `0`.
 
-Related results on `main`: `MathlibExt.Analysis.Approximation.BoundedDegreeLimits` shows that a
-uniform limit on the real unit interval of complex polynomials of bounded degree is a polynomial of
-the same degree bound, and that a uniform approximation of a non-polynomial needs unbounded
-degrees. Here the convergence is on all of `ℂ`, and no degree bound is assumed.
+Related results on `main`, in `MathlibExt.Analysis.Approximation.BoundedDegreeLimits`:
+`Polynomial.exists_polynomial_of_uniformLimit_degree_le`, uniform limits on the real unit
+interval of complex polynomials keep a common degree bound `d`, and
+`Polynomial.tendsto_natDegree_atTop_of_nonpolynomial_uniformLimit`, a uniform approximation of a
+non-polynomial there needs unbounded degrees. Here the convergence is on all of `ℂ`, and no degree
+bound is assumed.
 
 ## References
 
