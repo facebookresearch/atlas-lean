@@ -40,3 +40,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Modulus Of Continuity Null Image](null-image-iff-lintegral-inverse-power-e.md)
 - [Null Set Translate Overlap](ae-measure-inter-preimage-sub-eq-zero.md)
 - [Schur test](lintegral-lintegral-mul-sq-le-of-kernel.md)
+- [Continuous functions on $[0,1]$ are not complete for the $L^2$ norm](injective-and-not-is-complete.md)
