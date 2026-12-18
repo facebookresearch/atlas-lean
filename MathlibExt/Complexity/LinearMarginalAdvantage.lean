@@ -26,15 +26,15 @@ open Classical in
 A uniform $m$-bit seed is mapped linearly over the binary field to $k$ observed bits;
 these can in particular be a chosen subset of a longer linear output. Write $r$ for the
 image dimension. For any Boolean acceptance set the absolute difference between the
-acceptance probabilities on generated and uniform words is at most $1-2^r/2^k$. Testing
-membership in the image attains this difference. No independence of the observed bits or
-injectivity of the seed map is assumed.
+acceptance probabilities on generated and uniform words is at most $1-2^r/2^k$, and for
+some acceptance set the generated probability exceeds the uniform one by exactly
+$1-2^r/2^k$. No independence of the observed bits or injectivity of the seed map is assumed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
 2021 arXiv edition, Proposition 6.31, p. 154, and the variation-distance formula of Exercise
 1.23(a), pp. 37–38. The proposition characterizes independence of the observed linear bits; the
 exercise asks for a characterization of variation distance. The exact rank-deficient advantage
-and an attaining image-membership test are proved here. -/
+and its attainment by some acceptance set are proved here. -/
 theorem linear_marginal_advantage {m k : ℕ} (L : (Fin m → ZMod 2) →ₗ[ZMod 2] (Fin k → ZMod 2)) :
     let prob := fun (A : Finset (Fin k → ZMod 2)) =>
       ((univ.filter fun x => L x ∈ A).card : ℚ) / 2^m
