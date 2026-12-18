@@ -63,6 +63,8 @@ Over a field of characteristic different from three assume $B^3=(B+C)^3$, set
 $a_1=3C-1$ and $a_3=-3C^2-B-3BC$, and suppose $C a_3^3(a_1^3-27a_3)\ne0$.
 On $y^2+a_1xy+a_3y=x^3$, the points $(0,0)$ and $(C,B+C)$ are the standard generators
 of an embedded copy of $(\mathbb Z/3\mathbb Z)^2$ in the rational point group.
+The hypothesis $3\ne0$ mirrors the source's base ring $\mathbb Z[1/3]$. The proof does not use
+it: in characteristic three the relation forces $C=0$.
 
 Source: Brian Conrad, Math 248B, *Isogenies and level structures*, Lemma 4.8, p. 12,
 <https://math.stanford.edu/~conrad/248BPage/handouts/level.pdf>. This is the field-valued
