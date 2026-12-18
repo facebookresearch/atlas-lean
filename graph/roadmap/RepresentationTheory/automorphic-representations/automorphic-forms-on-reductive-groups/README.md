@@ -14,3 +14,6 @@ Automorphic forms and automorphic representations of a reductive group over a nu
 - [Eisenstein series and their meromorphic continuation](eisenstein-series.md)
 - [Automorphic representations as constituents of induced representations](automorphic-representations-as-constituents-of-induced-representations.md)
 - [Square-integrable K-finite and Z-finite functions are automorphic forms](square-integrable-automorphic-forms.md)
+- [Differentiation of a right convolution kernel](derivatives-of-right-convolution.md)
+- [Density of the infinitesimal cyclic space given an elliptic annihilator](infinitesimal-cyclic-space-density.md)
+- [Reproduction by convolution in a finite-dimensional compact-type sum](harish-chandra-real-convolution.md)
