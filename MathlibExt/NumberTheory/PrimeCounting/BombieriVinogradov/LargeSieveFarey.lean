@@ -23,13 +23,14 @@ Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, C
 
 @[expose] public section
 
-namespace MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
+namespace MathlibExt.NumberTheory.PrimeCounting
 
--- Adapted from the Farey spacing lemma in
--- `MathlibExt/NumberTheory/PrimeCounting/ArithmeticLargeSieve.lean`.
-/-- Distinct fractions `a / r` and `b / s` in `[0, 1)` with `s ≤ z` are at distance at least
-`1 / (r z)` on the circle `ℝ / ℤ`. -/
-private theorem fareySpacing (a b r s z : ℕ) (hr : 0 < r) (hs : 0 < s)
+/-- **Spacing of fractions on the circle.** Let $r, s \ge 1$ and $z \ge s$ be natural numbers and
+let $a < r$ and $b < s$ be natural numbers with $a/r \ne b/s$, that is $as \ne br$. Then the
+distance from $a/r - b/s$ to the nearest integer is at least $1/(rz)$.
+
+Source: derived here. -/
+theorem one_div_mul_le_norm_div_sub_div (a b r s z : ℕ) (hr : 0 < r) (hs : 0 < s)
     (har : a < r) (hbs : b < s) (hsz : s ≤ z)
     (hne : a * s ≠ b * r) :
     1 / ((r : ℝ) * z) ≤
@@ -95,6 +96,8 @@ private theorem fareySpacing (a b r s z : ℕ) (hr : 0 < r) (hs : 0 < s)
     _ ≤ |(m : ℝ)| / ((r : ℝ) * s) := by
       exact div_le_div_of_nonneg_right hmOne (mul_pos hrR hsR).le
 
+namespace BombieriVinogradov
+
 /-- The Farey fractions `b / q` with `1 ≤ q ≤ Q`, `0 ≤ b < q` and `gcd(b, q) = 1`, as pairs
 `⟨q, b⟩`. -/
 private def fareySet (Q : ℕ) : Finset (Σ _ : ℕ, ℕ) :=
@@ -135,7 +138,8 @@ theorem fareyLargeSieve (Q N : ℕ) (a : ℕ → ℂ) :
     intro p p' hne
     obtain ⟨h1, h2, h3, h4⟩ := hmem p
     obtain ⟨h1', h2', h3', h4'⟩ := hmem p'
-    apply fareySpacing p.1.2 p'.1.2 p.1.1 p'.1.1 Q (by omega) (by omega) h3 h3' h2'
+    apply one_div_mul_le_norm_div_sub_div p.1.2 p'.1.2 p.1.1 p'.1.1 Q (by omega) (by omega) h3 h3'
+      h2'
     intro hcross
     apply hne
     have hrDivS : p.1.1 ∣ p'.1.1 := by
@@ -228,4 +232,6 @@ theorem fareyLargeSieve_Ioc (Q M N : ℕ) (a : ℕ → ℂ) :
   rw [sum_Ioc_eq_sum_range M N (fun n => ‖a n‖ ^ 2)]
   exact h
 
-end MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
+end BombieriVinogradov
+
+end MathlibExt.NumberTheory.PrimeCounting

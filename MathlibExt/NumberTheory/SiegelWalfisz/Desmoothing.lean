@@ -42,7 +42,8 @@ open Complex
 let $S(y) = \sum_{1 \le n \le y} a_n \log(y/n)$. Then
 $$\Bigl|\sum_{1 \le n \le x} a_n\Bigr| \le \frac{|S(xe^h)| + |S(x)|}{h} +
   L\bigl((e^h - 1)x + 1\bigr).$$
--/
+
+Source: derived here. -/
 theorem norm_sum_le_of_sum_mul_log (a : ℕ → ℂ) {x h L : ℝ} (hx : 0 < x) (hh : 0 < h)
     (hL0 : 0 ≤ L) (hL : ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ x * Real.exp h → ‖a n‖ ≤ L) :
     ‖∑ n ∈ Finset.Icc 1 ⌊x⌋₊, a n‖ ≤

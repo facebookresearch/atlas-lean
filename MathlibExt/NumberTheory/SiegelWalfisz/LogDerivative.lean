@@ -140,7 +140,9 @@ private lemma upto (k : ℕ) : ∃ D : ℝ, 0 < D ∧ ∀ m ≤ k,
 /-- **Derivatives of a logarithmic derivative.** For every $k \ge 0$ there is $C > 0$ such that
 if $f$ is holomorphic on an open set containing $s$, $f(s) \ne 0$ and
 $|f^{(j)}(s)| \le M$ for $0 \le j \le k + 1$, then
-$|(f'/f)^{(k)}(s)| \le C (M / |f(s)|)^{k+1}$. -/
+$|(f'/f)^{(k)}(s)| \le C (M / |f(s)|)^{k+1}$.
+
+Source: derived here. -/
 theorem exists_norm_iteratedDeriv_logDeriv_le (k : ℕ) : ∃ C : ℝ, 0 < C ∧
     ∀ (f : ℂ → ℂ) (U : Set ℂ) (s : ℂ) (M : ℝ), IsOpen U → DifferentiableOn ℂ f U → s ∈ U →
       f s ≠ 0 → (∀ j ≤ k + 1, ‖iteratedDeriv j f s‖ ≤ M) →
@@ -150,7 +152,9 @@ theorem exists_norm_iteratedDeriv_logDeriv_le (k : ℕ) : ∃ C : ℝ, 0 < C ∧
 
 /-- **Derivatives along a vertical line.** If $f$ is holomorphic on an open set containing the line
 $\operatorname{Re} s = \sigma$, then the $k$-th derivative of $u \mapsto f(\sigma + iu)$ at $t$ is
-$i^k f^{(k)}(\sigma + it)$. -/
+$i^k f^{(k)}(\sigma + it)$.
+
+Source: derived here. -/
 theorem iteratedDeriv_comp_vertical_line (k : ℕ) {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hf : DifferentiableOn ℂ f U) (σ t : ℝ) (ht : ∀ u : ℝ, (σ : ℂ) + u * I ∈ U) :
     iteratedDeriv k (fun u : ℝ => f (σ + u * I)) t = I ^ k * iteratedDeriv k f (σ + t * I) := by
@@ -181,7 +185,9 @@ private lemma norm_exp_mul_I (L t : ℝ) : ‖cexp (L * t * I)‖ = 1 := by
 
 /-- **Integration by parts in an oscillatory integral.** If $H : \mathbb{R} \to \mathbb{C}$ is
 $k$ times continuously differentiable with $H, H', \dots, H^{(k)}$ integrable, then for $L > 0$
-$$\Bigl|\int_{\mathbb{R}} e^{iLt} H(t)\,dt\Bigr| \le L^{-k} \int_{\mathbb{R}} |H^{(k)}(t)|\,dt.$$ -/
+$$\Bigl|\int_{\mathbb{R}} e^{iLt} H(t)\,dt\Bigr| \le L^{-k} \int_{\mathbb{R}} |H^{(k)}(t)|\,dt.$$
+
+Source: derived here. -/
 theorem norm_integral_exp_mul_I_le (k : ℕ) {H : ℝ → ℂ} (hH : ContDiff ℝ k H)
     (hint : ∀ j ≤ k, Integrable (iteratedDeriv j H)) {L : ℝ} (hL : 0 < L) :
     ‖∫ t : ℝ, cexp (L * t * I) * H t‖ ≤ (L⁻¹) ^ k * ∫ t : ℝ, ‖iteratedDeriv k H t‖ := by

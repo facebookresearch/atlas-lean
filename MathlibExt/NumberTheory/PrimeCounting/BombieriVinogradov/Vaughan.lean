@@ -42,12 +42,18 @@ open ArithmeticFunction
 open scoped ArithmeticFunction.Moebius
 
 /-- **Type I coefficient of Vaughan's identity.** For natural numbers $W$ and $t$,
-$a_W(t) = \sum_{bc = t,\ b \le W,\ c \le W} \mu(b) \Lambda(c)$. -/
+$a_W(t) = \sum_{bc = t,\ b \le W,\ c \le W} \mu(b) \Lambda(c)$.
+
+Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 24,
+Vaughan's identity with $U = V = W$. -/
 noncomputable def vaughanTypeICoeff (W t : ℕ) : ℝ :=
   ∑ b ∈ t.divisors, if b ≤ W ∧ t / b ≤ W then (μ b : ℝ) * Λ (t / b) else 0
 
 /-- **Type II coefficient of Vaughan's identity.** For natural numbers $W$ and $m$,
-$c_W(m) = \sum_{b \mid m,\ b > W} \mu(b)$. -/
+$c_W(m) = \sum_{b \mid m,\ b > W} \mu(b)$.
+
+Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 24,
+Vaughan's identity with $U = V = W$. -/
 noncomputable def vaughanTypeIICoeff (W m : ℕ) : ℝ :=
   ∑ b ∈ m.divisors, if W < b then (μ b : ℝ) else 0
 
@@ -293,7 +299,9 @@ theorem sum_mul_vonMangoldt_eq_vaughan (f : ℕ → ℂ) (hf : ∀ m n, f (m * n
         rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib, T1, T2, T3, T4]
 
 /-- **Size of the Type I coefficient.** For natural numbers $W$ and $t$,
-$|a_W(t)| \le \log t$. -/
+$|a_W(t)| \le \log t$.
+
+Source: derived here, from $\sum_{c \mid t} \Lambda(c) = \log t$ and $|\mu| \le 1$. -/
 theorem abs_vaughanTypeICoeff_le (W t : ℕ) : |vaughanTypeICoeff W t| ≤ Real.log t := by
   rw [← vonMangoldt_sum, ← Nat.sum_div_divisors]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
@@ -304,7 +312,9 @@ theorem abs_vaughanTypeICoeff_le (W t : ℕ) : |vaughanTypeICoeff W t| ≤ Real.
   · simp
 
 /-- **Size of the Type II coefficient.** For natural numbers $W$ and $m$,
-$|c_W(m)| \le d(m)$, the number of divisors of $m$. -/
+$|c_W(m)| \le d(m)$, the number of divisors of $m$.
+
+Source: derived here, from $|\mu| \le 1$. -/
 theorem abs_vaughanTypeIICoeff_le (W m : ℕ) :
     |vaughanTypeIICoeff W m| ≤ (m.divisors.card : ℝ) := by
   rw [Finset.card_eq_sum_ones, Nat.cast_sum]
