@@ -44,21 +44,16 @@ private theorem edge_square_three : edge square 3 = {0} ×ˢ Icc 0 1 := by
     rw [edge, show finRotate 4 3 = 0 by decide]; rfl
   rw [h, ← Prod.image_mk_segment_right, segment_symm, segment_eq_Icc zero_le_one, singleton_prod]
 
-private theorem interior_squareRegion : interior squareRegion = Ioo 0 1 ×ˢ Ioo 0 1 := by
-  rw [squareRegion, interior_prod_eq, interior_Icc]
-
-private theorem fin4_cases (k : Fin 4) : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by
-  fin_cases k <;> simp
-
 private theorem isSimplePolygon_square : IsSimplePolygon square := by
+  have h4 : ∀ k : Fin 4, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by decide
   have r0 : finRotate 4 0 = 1 := by decide
   have r1 : finRotate 4 1 = 2 := by decide
   have r2 : finRotate 4 2 = 3 := by decide
   have r3 : finRotate 4 3 = 0 := by decide
   refine ⟨by norm_num, fun i => ?_, fun i j hij => ?_⟩
-  · rcases fin4_cases i with rfl | rfl | rfl | rfl <;> simp [r0, r1, r2, r3, square]
-  · rcases fin4_cases i with rfl | rfl | rfl | rfl <;>
-      rcases fin4_cases j with rfl | rfl | rfl | rfl <;>
+  · rcases h4 i with rfl | rfl | rfl | rfl <;> simp [r0, r1, r2, r3, square]
+  · rcases h4 i with rfl | rfl | rfl | rfl <;>
+      rcases h4 j with rfl | rfl | rfl | rfl <;>
       simp only [ne_eq, not_true_eq_false] at hij <;>
       refine ⟨fun h => ?_, fun h => ?_, fun h h' => ?_⟩ <;>
       first
@@ -78,6 +73,7 @@ private theorem isSimplePolygon_square : IsSimplePolygon square := by
                   norm_num))
 
 private theorem frontier_squareRegion : frontier squareRegion = ⋃ i, edge square i := by
+  have h4 : ∀ k : Fin 4, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by decide
   rw [squareRegion, frontier_prod_eq, closure_Icc, frontier_Icc zero_le_one]
   apply Subset.antisymm
   · rintro ⟨x, y⟩ (⟨hx, hy⟩ | ⟨hx, hy⟩)
@@ -89,7 +85,7 @@ private theorem frontier_squareRegion : frontier squareRegion = ⋃ i, edge squa
       · exact mem_iUnion.mpr ⟨1, by rw [edge_square_one]; exact ⟨rfl, hy⟩⟩
   · intro p hp
     obtain ⟨i, hi⟩ := mem_iUnion.mp hp
-    rcases fin4_cases i with rfl | rfl | rfl | rfl
+    rcases h4 i with rfl | rfl | rfl | rfl
     · rw [edge_square_zero] at hi
       exact Or.inl ⟨hi.1, Or.inl hi.2⟩
     · rw [edge_square_one] at hi
@@ -102,7 +98,9 @@ private theorem frontier_squareRegion : frontier squareRegion = ⋃ i, edge squa
 /-- The unit square is a polygon region. -/
 private theorem isPolygonRegion_square : IsPolygonRegion square squareRegion :=
   ⟨isSimplePolygon_square, isCompact_Icc.prod isCompact_Icc,
-    ⟨(1 / 2, 1 / 2), by rw [interior_squareRegion]; constructor <;> constructor <;> norm_num⟩,
+    ⟨(1 / 2, 1 / 2), by
+      rw [squareRegion, interior_prod_eq, interior_Icc]
+      constructor <;> constructor <;> norm_num⟩,
     frontier_squareRegion⟩
 
 /-! ### Diagonals -/
@@ -113,7 +111,7 @@ private theorem isDiagonal_zero_two :
       (0, 2) := by
   rw [DiagonalAndTriangulationDefinitions.diagonal_iff]
   refine ⟨by decide, by simp [square], ?_⟩
-  rw [interior_squareRegion]
+  rw [squareRegion, interior_prod_eq, interior_Icc]
   rintro p ⟨a, b, ha, hb, hab, rfl⟩
   simp only [square, mem_prod, mem_Ioo]
   norm_num
@@ -125,7 +123,7 @@ private theorem not_openSegment_subset_interior (i j : Fin 4)
     ¬ openSegment ℝ (square i) (square j) ⊆ interior squareRegion := by
   intro h
   have hm := h ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, rfl⟩
-  rw [interior_squareRegion] at hm
+  rw [squareRegion, interior_prod_eq, interior_Icc] at hm
   rcases hij with hij | hij | hij | hij <;> obtain ⟨rfl, rfl⟩ := Prod.mk.inj hij <;>
     norm_num [square] at hm
 
@@ -203,26 +201,14 @@ private theorem maximal_zero_two : Maximal (fun E : Set (Fin 4 × Fin 4) =>
   rintro E ⟨hdiag, hpair⟩ hsub ⟨i, j⟩ hd
   have h02 : ((0 : Fin 4), (2 : Fin 4)) ∈ E := hsub (mem_singleton _)
   have hd' := (DiagonalAndTriangulationDefinitions.diagonal_iff _ _).mp (hdiag _ hd)
-  rcases fin4_cases i with rfl | rfl | rfl | rfl <;>
-    rcases fin4_cases j with rfl | rfl | rfl | rfl <;>
+  have h4 : ∀ k : Fin 4, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by decide
+  rcases h4 i with rfl | rfl | rfl | rfl <;>
+    rcases h4 j with rfl | rfl | rfl | rfl <;>
     first
       | exact absurd hd'.1 (by decide)
       | exact mem_singleton _
       | exact absurd (hpair h02 hd (by decide)) diagonals_cross
       | exact absurd hd'.2.2 (not_openSegment_subset_interior _ _ (by decide))
-
-/-- The points of a triangle in `ℝ × ℝ` whose barycentric weights lie in `I`. -/
-private theorem mem_setInterior_triangle (I : Set ℝ) (t : Affine.Triangle ℝ (ℝ × ℝ))
-    (p : ℝ × ℝ) : p ∈ t.setInterior I ↔ ∃ w : Fin 3 → ℝ, w 0 + w 1 + w 2 = 1 ∧ (∀ i, w i ∈ I) ∧
-      w 0 • t.points 0 + w 1 • t.points 1 + w 2 • t.points 2 = p := by
-  constructor
-  · rintro ⟨w, hw, hI, rfl⟩
-    refine ⟨w, by simpa [Fin.sum_univ_three] using hw, hI, ?_⟩
-    rw [Finset.affineCombination_eq_linear_combination _ _ _ hw, Fin.sum_univ_three]
-  · rintro ⟨w, hw, hI, rfl⟩
-    have hw' : ∑ i, w i = 1 := by simpa [Fin.sum_univ_three] using hw
-    exact ⟨w, hw', hI, by
-      rw [Finset.affineCombination_eq_linear_combination _ _ _ hw', Fin.sum_univ_three]⟩
 
 /-- The triangle `(0, 0), (1, 0), (1, 1)`, on or below the diagonal of the square. -/
 private noncomputable def lowerTriangle : Affine.Triangle ℝ (ℝ × ℝ) :=
@@ -255,13 +241,14 @@ private noncomputable def upperTriangle : Affine.Triangle ℝ (ℝ × ℝ) :=
 private theorem closedInterior_lowerTriangle :
     lowerTriangle.closedInterior = squareRegion ∩ {p | p.2 ≤ p.1} := by
   ext ⟨x, y⟩
-  rw [Affine.Simplex.closedInterior, mem_setInterior_triangle]
   constructor
   · rintro ⟨w, hw, hI, hp⟩
+    rw [Finset.affineCombination_eq_linear_combination _ _ _ hw, Fin.sum_univ_three] at hp
     simp only [lowerTriangle, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
       Prod.smul_mk, smul_eq_mul, mul_zero, mul_one, Prod.mk_add_mk, add_zero, zero_add,
       Prod.mk.injEq] at hp
     obtain ⟨rfl, rfl⟩ := hp
+    rw [Fin.sum_univ_three] at hw
     have h0 := hI 0
     have h1 := hI 1
     have h2 := hI 2
@@ -271,20 +258,23 @@ private theorem closedInterior_lowerTriangle :
     linarith
   · rintro ⟨⟨⟨hx0, hx1⟩, ⟨hy0, hy1⟩⟩, hyx⟩
     change y ≤ x at hyx
-    refine ⟨![1 - x, x - y, y], by simp, fun i => ?_, ?_⟩
+    have hw : ∑ i, ![1 - x, x - y, y] i = 1 := by simp [Fin.sum_univ_three]
+    refine ⟨![1 - x, x - y, y], hw, fun i => ?_, ?_⟩
     · fin_cases i <;> simp <;> constructor <;> linarith
-    · simp [lowerTriangle]
+    · rw [Finset.affineCombination_eq_linear_combination _ _ _ hw, Fin.sum_univ_three]
+      simp [lowerTriangle]
 
 private theorem closedInterior_upperTriangle :
     upperTriangle.closedInterior = squareRegion ∩ {p | p.1 ≤ p.2} := by
   ext ⟨x, y⟩
-  rw [Affine.Simplex.closedInterior, mem_setInterior_triangle]
   constructor
   · rintro ⟨w, hw, hI, hp⟩
+    rw [Finset.affineCombination_eq_linear_combination _ _ _ hw, Fin.sum_univ_three] at hp
     simp only [upperTriangle, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
       Prod.smul_mk, smul_eq_mul, mul_zero, mul_one, Prod.mk_add_mk, add_zero, zero_add,
       Prod.mk.injEq] at hp
     obtain ⟨rfl, rfl⟩ := hp
+    rw [Fin.sum_univ_three] at hw
     have h0 := hI 0
     have h1 := hI 1
     have h2 := hI 2
@@ -294,13 +284,15 @@ private theorem closedInterior_upperTriangle :
     linarith
   · rintro ⟨⟨⟨hx0, hx1⟩, ⟨hy0, hy1⟩⟩, hxy⟩
     change x ≤ y at hxy
-    refine ⟨![1 - y, x, y - x], by simp, fun i => ?_, ?_⟩
+    have hw : ∑ i, ![1 - y, x, y - x] i = 1 := by simp [Fin.sum_univ_three]
+    refine ⟨![1 - y, x, y - x], hw, fun i => ?_, ?_⟩
     · fin_cases i <;> simp <;> constructor <;> linarith
-    · simp [upperTriangle]
+    · rw [Finset.affineCombination_eq_linear_combination _ _ _ hw, Fin.sum_univ_three]
+      simp [upperTriangle]
 
 private theorem interior_lowerTriangle_subset : lowerTriangle.interior ⊆ {p | p.2 < p.1} := by
-  intro p hp
-  obtain ⟨w, -, hI, rfl⟩ := (mem_setInterior_triangle _ _ _).mp hp
+  rintro p ⟨w, hw, hI, rfl⟩
+  rw [Finset.affineCombination_eq_linear_combination _ _ _ hw, Fin.sum_univ_three]
   have h1 := (hI 1).1
   show (w 0 • ((0 : ℝ), (0 : ℝ)) + w 1 • ((1 : ℝ), (0 : ℝ)) + w 2 • ((1 : ℝ), (1 : ℝ))).2 <
     (w 0 • ((0 : ℝ), (0 : ℝ)) + w 1 • ((1 : ℝ), (0 : ℝ)) + w 2 • ((1 : ℝ), (1 : ℝ))).1
@@ -308,8 +300,8 @@ private theorem interior_lowerTriangle_subset : lowerTriangle.interior ⊆ {p | 
   linarith
 
 private theorem interior_upperTriangle_subset : upperTriangle.interior ⊆ {p | p.1 < p.2} := by
-  intro p hp
-  obtain ⟨w, -, hI, rfl⟩ := (mem_setInterior_triangle _ _ _).mp hp
+  rintro p ⟨w, hw, hI, rfl⟩
+  rw [Finset.affineCombination_eq_linear_combination _ _ _ hw, Fin.sum_univ_three]
   have h2 := (hI 2).1
   show (w 0 • ((0 : ℝ), (0 : ℝ)) + w 1 • ((1 : ℝ), (1 : ℝ)) + w 2 • ((0 : ℝ), (1 : ℝ))).1 <
     (w 0 • ((0 : ℝ), (0 : ℝ)) + w 1 • ((1 : ℝ), (1 : ℝ)) + w 2 • ((0 : ℝ), (1 : ℝ))).2
@@ -330,9 +322,6 @@ private theorem notMem_interior_of_eq {q : ℝ × ℝ} (hq : q.2 = q.1) :
   have h2 : (0 : ℝ) < ε := hε
   linarith
 
-private theorem closure_squareRegion : closure squareRegion = squareRegion :=
-  (isClosed_Icc.prod isClosed_Icc).closure_eq
-
 /-- Every point of the square with `y = x` lies on the diagonal from `(0, 0)` to `(1, 1)`. -/
 private theorem mem_chord_zero_two {p : ℝ × ℝ} (hp : p ∈ squareRegion) (hq : p.2 = p.1) :
     p ∈ chord square (0, 2) := by
@@ -343,6 +332,7 @@ private theorem mem_chord_zero_two {p : ℝ × ℝ} (hp : p ∈ squareRegion) (h
 private theorem frontier_triangles :
     frontier lowerTriangle.closedInterior ∪ frontier upperTriangle.closedInterior =
       (⋃ i, edge square i) ∪ chord square (0, 2) := by
+  have h4 : ∀ k : Fin 4, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by decide
   have hnot : ∀ q ∈ ⋃ i, edge square i, q ∉ interior squareRegion := by
     intro q hq hi
     rw [← frontier_squareRegion] at hq
@@ -353,18 +343,18 @@ private theorem frontier_triangles :
       ((frontier_inter_subset _ _).trans ?_)
     · rintro p (⟨hp, -⟩ | ⟨hp, hq⟩)
       · exact Or.inl (frontier_squareRegion ▸ hp)
-      · rw [closure_squareRegion] at hp
+      · rw [IsClosed.closure_eq (s := squareRegion) (isClosed_Icc.prod isClosed_Icc)] at hp
         exact Or.inr (mem_chord_zero_two hp
           (frontier_le_subset_eq continuous_snd continuous_fst hq))
     · rintro p (⟨hp, -⟩ | ⟨hp, hq⟩)
       · exact Or.inl (frontier_squareRegion ▸ hp)
-      · rw [closure_squareRegion] at hp
+      · rw [IsClosed.closure_eq (s := squareRegion) (isClosed_Icc.prod isClosed_Icc)] at hp
         exact Or.inr (mem_chord_zero_two hp
           (frontier_le_subset_eq continuous_fst continuous_snd hq).symm)
   · refine union_subset (iUnion_subset fun i => ?_) ?_
     · intro q hq
       have hq' : q ∈ ⋃ i, edge square i := mem_iUnion.mpr ⟨i, hq⟩
-      rcases fin4_cases i with rfl | rfl | rfl | rfl
+      rcases h4 i with rfl | rfl | rfl | rfl
       · refine Or.inl ⟨subset_closure ?_, fun hi => hnot q hq' ?_⟩
         · rw [edge_square_zero] at hq
           rw [closedInterior_lowerTriangle]
