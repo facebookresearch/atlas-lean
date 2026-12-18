@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.CherryDistribution
+public import Domains.Biology.Phylogenetics.UnrootedCherryDistributionUniformProbCherryCountMode
 
 @[expose] public section
 
@@ -108,18 +109,5 @@ theorem_wanted uniformProb_cherryCount_strictLogConcave (n k : ℕ) (hn : 4 ≤ 
     (hk : 2 ≤ k) (hkn : 2 * k ≤ n) :
     uniformProb n (· = k - 1) * uniformProb n (· = k + 1) <
       uniformProb n (· = k) ^ 2
-
-/-- **The mode of the PDA cherry law** (Choi, Thompson and Wu, Theorem 7).
-For `n > 8` the uniform cherry probabilities increase up to `⌈n/4⌉` and
-decrease after it, so `⌈n/4⌉` is the unique mode.
-
-Source: K. P. Choi, A. Thompson and T. Wu, "On cherry and pitchfork
-distributions of random rooted and unrooted phylogenetic trees", Theor. Popul.
-Biol. 132 (2020), 1-15; arXiv:2002.12643v1, Theorem 7. -/
-theorem_wanted uniformProb_cherryCount_mode (n : ℕ) (hn : 8 < n) :
-    (∀ k, 2 ≤ k → k ≤ (n + 3) / 4 →
-        uniformProb n (· = k - 1) < uniformProb n (· = k)) ∧
-      ∀ k, (n + 3) / 4 ≤ k → 2 * k ≤ n →
-        uniformProb n (· = k + 1) < uniformProb n (· = k)
 
 end WantedExt.Biology.Phylogenetics.UnrootedCherryDistributionWanted
