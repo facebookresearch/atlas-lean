@@ -17,3 +17,7 @@ crossing $xy = t^e$, are here too.
 - [Local embeddings of smooth morphisms](local-embeddings-of-smooth-morphisms.md)
 - [Functorial resolution of schemes of finite type in characteristic zero](functorial-resolution-of-schemes-of-finite-type.md)
 - [Resolution of the crossing xy = t^e](crossing-resolution-proper/README.md)
+- [Marked ideal sheaf](marked-ideal-sheaf.md)
+- [Birational transform of a marked ideal under a blow-up](birational-transform-of-marked-ideals.md)
+- [Smooth blow-up sequence of order at least the mark](marked-smooth-blow-up-sequence.md)
+- [Derivative ideals under marked blow-up sequences](derivatives-under-marked-blow-ups.md)
