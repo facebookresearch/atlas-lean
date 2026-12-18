@@ -97,7 +97,9 @@ private lemma over_lattice {G : Type*} [AddCommGroup G] (A : AddSubgroup G) (p r
 /-- **The intermediate-lattice multiplicity in a two-step Hecke correspondence.**
 Fix a complex lattice $L$ and a sublattice $A$ of index $p^{r+1}$ for $p$ prime and
 $r\ge1$. The number of index-$p$ sublattices of $L$ containing $A$ is $p+1$ when
-$A\subseteq pL$, and one otherwise. This counts the chains with the specified final lattice.
+$A\subseteq pL$, and one otherwise. This counts the chains $L\supseteq B\supseteq A$ with
+$[L:B]=p$. The proof does not use $r\ge1$; the hypothesis is kept because the source states
+the result only for $r\ge1$.
 
 Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, §5, Example 5.32, pp. 82–83 (the prime-power multiplication rule), with the two cases in the lattice count on p. 71. -/
 public theorem hecke_two_step_lattice_multiplicity (L : PeriodPair) (p r : ℕ) [Fact p.Prime]
