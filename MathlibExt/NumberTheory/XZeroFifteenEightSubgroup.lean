@@ -11,7 +11,8 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Tactic
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Abel
 
 /-!
 # An explicit rational subgroup of order eight on the level-fifteen curve
@@ -59,11 +60,8 @@ public theorem xzero_fifteen_explicit_order_eight_subgroup :
   have P4 : 4 • P=0 := by calc 4 • P = 2 • (2 • P) := by abel
                                _ = 0 := by rw [dbl,Q2]
   have op : addOrderOf P=4 := by
-    have dv := addOrderOf_dvd_iff_nsmul_eq_zero.mpr P4
-    have no : ¬ addOrderOf P ∣ 2 := by
-      rw [addOrderOf_dvd_iff_nsmul_eq_zero,dbl]; exact Point.some_ne_zero _
-    obtain ⟨i,hi,e⟩ := (Nat.dvd_prime_pow Nat.prime_two (m := 2)).mp dv
-    interval_cases i <;> simp_all
+    simpa using addOrderOf_eq_prime_pow (p := 2) (n := 1)
+      (by rw [pow_one,dbl]; exact Point.some_ne_zero _) (by simpa using P4)
   let f := (cyc 4 P P4).coprod (cyc 2 T T2)
   have val (a : ZMod 4) (b : ZMod 2) : f (a,b)=a.val • P+b.val • T := by simp [f,cyc_val]
   have inj : Function.Injective f := (AddMonoidHom.ker_eq_bot_iff _).mp (by
