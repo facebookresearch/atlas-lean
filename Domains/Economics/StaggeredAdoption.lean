@@ -243,7 +243,7 @@ $\operatorname{ATT}(g, t) = \mathbb{E}[Y_t(g) - Y_t(\infty) \mid G = g]$, the ex
 the conditional probability given $G = g$, which is $0$ when $\mathbb{P}(G = g) = 0$. The design
 assumes no anticipation: $\mathbb{E}[Y_t(g) \mid G = g] = \mathbb{E}[Y_t(\infty) \mid G = g]$
 whenever $\mathbb{P}(G = g) > 0$ and $t < g$. Then $\operatorname{ATT}(g, t) = 0$ for all
-periods $t < g$.
+periods $g$ and $t$ with $t < g$.
 
 Source: [B. Callaway and P. H. C. Sant'Anna, *Difference-in-Differences with Multiple Time
 Periods* (§2.3, p. 8)][callaway2020did], with $\delta = 0$ and without covariates, where it is
