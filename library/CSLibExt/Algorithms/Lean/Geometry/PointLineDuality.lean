@@ -25,6 +25,11 @@ Dan Halperin and Micha Sharir, *Arrangements*, §28.7, “Example: Minimum Area 
 p. 746 of the July 28, 2017 preliminary version for the third edition of the *Handbook of
 Discrete and Computational Geometry*. The incidence, order, and intersection statements below
 are consequences of the transform given there.
+
+[D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 6, “Properties of Point-Line
+Duality”, p. 42)][mount2020cmsc754] uses the same transform and lists the order-reversing,
+intersection-preserving and collinearity properties that
+`reversesOrder_and_preservesIncidence` states.
 -/
 
 public section
@@ -210,6 +215,95 @@ theorem intersection_iff_dual_eq_span (L M : NonverticalLine) (h : ¬ L.val.val.
   · intro e
     rw [e]
     exact ⟨left_mem_affineSpan_pair .., right_mem_affineSpan_pair ..⟩
+
+/-- **Point–line duality reverses order and preserves incidence.** Write `p*` for the dual line
+`pointLineDuality p` of a point `p`, and `ℓ*` for the dual point `pointLineDuality.symm ℓ` of a
+nonvertical line `ℓ`. Say that a point `r` lies above (below) a nonvertical line `m` when some
+point of `m` with abscissa `r.1` has ordinate less (greater) than `r.2`.
+
+1. For every point `p` and nonvertical line `ℓ`: `p` lies above `ℓ` if and only if `ℓ*` lies
+   above `p*` (the line `p*` passes below the point `ℓ*`); `p` lies on `ℓ` if and only if `p*`
+   passes through `ℓ*`; and `p` lies below `ℓ` if and only if `ℓ*` lies below `p*`.
+2. For the lines `graph s₁ t₁` and `graph s₂ t₂`, that is `y = s₁x + t₁` and `y = s₂x + t₂`,
+   with distinct slopes `s₁ ≠ s₂`, and every point `p`: `p` is the unique common point of the
+   two lines if and only if `p*` passes through both of their dual points.
+3. For every three points `p₁`, `p₂`, `p₃`, not necessarily distinct: some nonvertical line
+   contains all three if and only if some point lies on all three dual lines.
+
+Source: [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 6, “Properties of
+Point-Line Duality”, p. 42)][mount2020cmsc754], for the three properties: order reversing
+(clause 1), intersection preserving (clause 2) and collinearity and coincidence (clause 3), with
+the same transform. The hypothesis `s₁ ≠ s₂` follows the table of primal and dual relations on
+p. 41 of the same notes, which pairs nonparallel lines meeting in a point with two points joining
+to form a line. The restriction of clause 3 to a nonvertical common line is this statement's
+convention: the notes leave vertical lines aside (p. 41). The proof is derived here. -/
+theorem reversesOrder_and_preservesIncidence :
+    (∀ (p : ℝ × ℝ) (ℓ : NonverticalLine),
+      ((∃ q ∈ ℓ.val.val, q.1 = p.1 ∧ q.2 < p.2) ↔
+        ∃ q ∈ (pointLineDuality p).val.val,
+          q.1 = (pointLineDuality.symm ℓ).1 ∧ q.2 < (pointLineDuality.symm ℓ).2) ∧
+      (p ∈ ℓ.val.val ↔ pointLineDuality.symm ℓ ∈ (pointLineDuality p).val.val) ∧
+      ((∃ q ∈ ℓ.val.val, q.1 = p.1 ∧ p.2 < q.2) ↔
+        ∃ q ∈ (pointLineDuality p).val.val,
+          q.1 = (pointLineDuality.symm ℓ).1 ∧ (pointLineDuality.symm ℓ).2 < q.2)) ∧
+    (∀ s₁ t₁ s₂ t₂ : ℝ, s₁ ≠ s₂ → ∀ p : ℝ × ℝ,
+      ((∀ q : ℝ × ℝ, q ∈ (graph s₁ t₁).val.val ∧ q ∈ (graph s₂ t₂).val.val ↔ q = p) ↔
+        pointLineDuality.symm (graph s₁ t₁) ∈ (pointLineDuality p).val.val ∧
+          pointLineDuality.symm (graph s₂ t₂) ∈ (pointLineDuality p).val.val)) ∧
+    (∀ p₁ p₂ p₃ : ℝ × ℝ,
+      (∃ ℓ : NonverticalLine, p₁ ∈ ℓ.val.val ∧ p₂ ∈ ℓ.val.val ∧ p₃ ∈ ℓ.val.val) ↔
+        ∃ q : ℝ × ℝ, q ∈ (pointLineDuality p₁).val.val ∧ q ∈ (pointLineDuality p₂).val.val ∧
+          q ∈ (pointLineDuality p₃).val.val) := by
+  have under (r : ℝ × ℝ) (x y : ℝ) :
+      (∃ q ∈ (pointLineDuality r).val.val, q.1 = x ∧ q.2 < y) ↔ r.1 * x - r.2 < y := by
+    constructor
+    · rintro ⟨q, hq, rfl, hlt⟩
+      rw [mem_dual] at hq
+      linarith only [hq, hlt]
+    · intro h
+      exact ⟨(x, r.1 * x - r.2), (mem_dual ..).2 rfl, rfl, h⟩
+  have over (r : ℝ × ℝ) (x y : ℝ) :
+      (∃ q ∈ (pointLineDuality r).val.val, q.1 = x ∧ y < q.2) ↔ y < r.1 * x - r.2 := by
+    constructor
+    · rintro ⟨q, hq, rfl, hlt⟩
+      rw [mem_dual] at hq
+      linarith only [hq, hlt]
+    · intro h
+      exact ⟨(x, r.1 * x - r.2), (mem_dual ..).2 rfl, rfl, h⟩
+  refine ⟨fun p ℓ ↦ ?_, fun s₁ t₁ s₂ t₂ hs p ↦ ?_, fun p₁ p₂ p₃ ↦ ?_⟩
+  · obtain ⟨r, rfl⟩ := pointLineDuality.surjective ℓ
+    rw [Equiv.symm_apply_apply, under, under, over, over]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [mul_comm p.1 r.1]
+      constructor <;> intro h <;> linarith only [h]
+    · simpa only [Equiv.symm_apply_apply] using incidence p (pointLineDuality r)
+    · rw [mul_comm p.1 r.1]
+      constructor <;> intro h <;> linarith only [h]
+  · simp only [dualPoint_graph, mem_dual, mem_graph]
+    constructor
+    · intro h
+      obtain ⟨h₁, h₂⟩ := (h p).2 rfl
+      constructor <;> linarith only [h₁, h₂]
+    · rintro ⟨h₁, h₂⟩ q
+      constructor
+      · rintro ⟨e₁, e₂⟩
+        have hx : q.1 = p.1 := by
+          have hm : (s₁ - s₂) * (q.1 - p.1) = 0 := by linarith only [h₁, h₂, e₁, e₂]
+          rcases mul_eq_zero.mp hm with h | h
+          · exact absurd (sub_eq_zero.mp h) hs
+          · exact sub_eq_zero.mp h
+        exact Prod.ext hx (by rw [e₁, hx]; linarith only [h₁])
+      · rintro rfl
+        constructor <;> linarith only [h₁, h₂]
+  · constructor
+    · rintro ⟨ℓ, h₁, h₂, h₃⟩
+      exact ⟨pointLineDuality.symm ℓ, (incidence ..).1 h₁, (incidence ..).1 h₂,
+        (incidence ..).1 h₃⟩
+    · rintro ⟨q, h₁, h₂, h₃⟩
+      refine ⟨pointLineDuality q, (incidence ..).2 ?_, (incidence ..).2 ?_, (incidence ..).2 ?_⟩
+      · rwa [Equiv.symm_apply_apply]
+      · rwa [Equiv.symm_apply_apply]
+      · rwa [Equiv.symm_apply_apply]
 
 end PointLineDuality
 
