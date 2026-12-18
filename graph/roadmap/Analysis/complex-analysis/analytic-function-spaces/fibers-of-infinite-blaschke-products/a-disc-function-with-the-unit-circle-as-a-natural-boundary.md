@@ -1,6 +1,6 @@
 # A disc function with the unit circle as a natural boundary
 
-There exists a holomorphic function $f$ on the open unit disc $D$ that does not extend holomorphically to any domain $V\supsetneq D$. One witness is an infinite Blaschke product whose zeros approach every point of the unit circle.
+There exists a holomorphic function $f$ on the open unit disc $D$ that does not extend holomorphically to any domain $V\supsetneq D$.
 
 ## Depends on
 
