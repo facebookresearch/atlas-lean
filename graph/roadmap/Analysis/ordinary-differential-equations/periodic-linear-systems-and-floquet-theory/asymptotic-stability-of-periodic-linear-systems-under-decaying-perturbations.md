@@ -29,13 +29,11 @@ $$
 
 ## Expansion
 
-- Prove that in Floquet's factorization $\Pi(t, s) = P(t, t_0) \exp((t - s) Q(t_0)) P(s, t_0)^{-1}$, both $P(\cdot, t_0)$ and $P(\cdot, t_0)^{-1}$ are bounded on $\mathbb R$ (used without proof in Teschl, 2012, Section 3.7, before Corollary 3.22, p. 99).
-- Prove that for every $\alpha < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, there exists $C_1 > 0$ such that $\|\Pi(t, s)\| \le C_1 e^{-\alpha (t - s)}$ for all $t \ge s$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
-- Prove that for any $\gamma < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, choosing $\gamma' \in (\max(\gamma, 0), \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j))$ satisfies $e^{-\gamma' t} \le e^{-\gamma t}$ for every $t \ge 0$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
-- Prove that for any $0 < \gamma' < \alpha < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, there exists $t_1 \ge 0$ such that $\|B(t)\| \le (\alpha - \gamma') / C_1$ for every $t \ge t_1$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
+- Prove that in Floquet's factorization $\Pi(t, s) = P(t, t_0) \exp((t - s) Q(t_0)) P(s, t_0)^{-1}$, both $P(\cdot, t_0)$ and $P(\cdot, t_0)^{-1}$ are bounded on $\mathbb R$ (used without proof in Teschl, 2013, Section 3.7, before Corollary 3.22, p. 99).
 
 ## Sources
 
 - G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
   Mathematics 140, American Mathematical Society (2012), Corollary 3.22, §3.7, p. 99, with the system (3.149) on p. 97, in the
   [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
+- Copy read: Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, author's preliminary online version of the American Mathematical Society edition (Graduate Studies in Mathematics 140, 2012), <https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf> (PDF of 4 December 2013, SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e): §3.7, Corollary 3.22, p. 99 (stated after Theorem 3.20 and Corollary 3.21, as a consequence of Floquet's theorem), with the system (3.149), p. 97.
