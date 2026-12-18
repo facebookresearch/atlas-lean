@@ -47,7 +47,7 @@ example : planarDistanceThreshold ≤ 2 := planarDistanceThreshold_le_two
 example : planarDistanceThreshold ≠ ⊤ := planarDistanceThreshold_ne_top
 
 example : ENNReal.ofReal planarDistanceThreshold.toReal = planarDistanceThreshold :=
-  planarDistanceThreshold_ofReal_toReal
+  ENNReal.ofReal_toReal planarDistanceThreshold_ne_top
 
 example : ¬ admissiblePlanarThreshold (3 : ℝ≥0∞) := by
   intro h

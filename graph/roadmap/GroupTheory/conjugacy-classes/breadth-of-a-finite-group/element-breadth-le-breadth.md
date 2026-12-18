@@ -1,5 +1,3 @@
-# Element breadth is at most the group breadth
+# Each value on a finite set is at most the supremum over that set
 
-Let $G$ be a finite group and $p$ a
-natural number. For every $g \in G$, the breadth $\operatorname{br}_p(g)$ of $g$ is at most
-the breadth $\operatorname{br}_p(G)$ of $G$.
+Let $s$ be a finite set, let $\alpha$ be a join-semilattice with bottom element, and let $f : \beta \to \alpha$. For every $b \in s$, $f(b) \le \sup_{x \in s} f(x)$.

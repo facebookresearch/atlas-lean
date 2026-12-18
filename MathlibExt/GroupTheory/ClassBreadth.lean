@@ -94,13 +94,6 @@ identity element $1$ is $0$ for every natural number $p$. -/
 theorem elementBreadth_one [Finite G] (p : ℕ) : elementBreadth p (1 : G) = 0 := by
   rw [elementBreadth, carrier_mk_one, Nat.card_unique, Nat.log_one_right]
 
-/-- **Element breadth is at most the group breadth.** Let $G$ be a finite group and $p$ a
-natural number. For every $g \in G$, the breadth $\operatorname{br}_p(g)$ of $g$ is at most
-the breadth $\operatorname{br}_p(G)$ of $G$. -/
-theorem elementBreadth_le_breadth (p : ℕ) [Fintype G] (g : G) :
-    elementBreadth p g ≤ breadth p G :=
-  Finset.le_sup (Finset.mem_univ g)
-
 /-- **The group breadth is attained.** Let $G$ be a finite group and $p$ a natural number.
 There is an element $g \in G$ whose breadth $\operatorname{br}_p(g)$ equals the breadth
 $\operatorname{br}_p(G)$ of $G$. -/

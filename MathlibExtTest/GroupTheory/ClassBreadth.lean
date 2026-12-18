@@ -67,7 +67,7 @@ example (g : Multiplicative (ZMod 3)) :
 /-- The breadth bound and attainment on `C₃`. -/
 example (g : Multiplicative (ZMod 3)) :
     elementBreadth 3 g ≤ breadth 3 (Multiplicative (ZMod 3)) :=
-  elementBreadth_le_breadth 3 g
+  Finset.le_sup (Finset.mem_univ g)
 
 example : ∃ g : Multiplicative (ZMod 3),
     breadth 3 (Multiplicative (ZMod 3)) = elementBreadth 3 g :=
