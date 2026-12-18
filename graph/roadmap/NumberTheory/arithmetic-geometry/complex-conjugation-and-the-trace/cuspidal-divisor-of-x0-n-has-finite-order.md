@@ -1,12 +1,12 @@
 # The cuspidal divisor $(0) - (\infty)$ has finite order
 
 Let $N \ge 1$ and let $J_0(N)$ be the Jacobian of the
-[modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md) $X_0(N)$ over
+[modular curve](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md) $X_0(N)$ over
 $\mathbb{Q}$, with its cusps $0$ and $\infty$, both rational over $\mathbb{Q}$. Then the divisor class of $(0) - (\infty)$
 is a point of finite order of $J_0(N)(\mathbb{Q})$. Moreover the Fricke involution $w_N$ sends the cusp $\infty$ to
 the cusp $0$.
 
-The finite order follows from [the Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md):
+The finite order follows from [the Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md):
 Cremona describes $J_0(N)(\mathbb{C})$ as $\mathbb{C}^g$ modulo the lattice of periods of a basis of $S_2(\Gamma_0(N))$
 over the integral homology, and the Manin–Drinfeld theorem puts the symbol $\{0, \infty\}$ in the rational homology,
 so that a multiple of it is a period. Under the
@@ -16,12 +16,12 @@ $\{\infty, 0\}$. The Fricke involution comes from $z \mapsto -1/(Nz)$, which sen
 
 ## Depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N)$ and its Jacobian
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N)$ and its Jacobian
 
 ## Proof depends on
 
-- [The Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md), for $\{0, \infty\}$ in the rational homology
-- [Modular symbols on $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-symbols-on-x0-n.md), for the symbol $\{\infty, 0\}$ and its periods
+- [The Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md), for $\{0, \infty\}$ in the rational homology
+- [Modular symbols on $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-symbols-on-x0-n.md), for the symbol $\{\infty, 0\}$ and its periods
 - [Abel-Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md), for the image of $(0) - (\infty)$ as a vector of integrals modulo periods
 - [Abel-Jacobi map modulo periods](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div-sub-mem-period-subgroup.md), for its independence of the paths
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md), for $S_2(\Gamma_0(N))$ as the space of holomorphic $1$-forms on $J_0(N)$
