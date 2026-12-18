@@ -14,6 +14,10 @@ second-order arithmetic and System F.
 
 - [Extrinsic typing of pure System F terms](../the-five-typing-rules-of-pure-system-f/typing.md)
 - [One-step full reduction of System F terms](../scoped-pure-system-f/full-step.md)
+- [Definable connectives and data types in System F](definable-connectives-and-data-types-in-system-f.md)
+- [Language of second-order arithmetic](language-of-second-order-arithmetic.md)
+- [Second-order arithmetic with full comprehension](second-order-arithmetic-with-full-comprehension.md)
+- [Provably recursive functions of second-order arithmetic](provably-recursive-functions-of-second-order-arithmetic.md)
 
 ## Proof depends on
 
@@ -22,11 +26,9 @@ second-order arithmetic and System F.
 
 ## Expansion
 
-This page becomes ready once:
-
-- Second-order Peano arithmetic and its provably total recursive functions (statement prerequisite; not yet stated)
-- Formalization in second-order arithmetic of strong normalization for the terms of a fixed finite set of System F types (proof prerequisite; not yet stated)
-- A source with a complete proof, such as Girard's thesis, checked for the exact statement (source check)
+- Check a complete proof of the equivalence for arbitrary finite arity with the iterator before the initial value, using term and type β-conversion.
+- Check which normalization claim for a fixed defining term the proof formalizes in second-order arithmetic.
+- Check that the proof uses the linked $\Sigma^0_1$ graph criterion or proves it equivalent to its own totality condition.
 
 ## Sources
 
