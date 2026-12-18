@@ -872,12 +872,14 @@ private theorem finalC (i : Fin 5) :
 Let $E:y^2+y=x^3-x^2$ have its origin at infinity, and put $P=(0,0)$. At the primes
 $23,101,151,941,991$ the orders of $E(\mathbb F_p)$ are $25,100,150,900,1000$, respectively.
 The numbers of solutions of $5Q=0$ are $5,25,25,25,25$. For $5Q=P$ the counts are
-$5,0,0,0,25$. Thus at 101, 151 and 941 the full subgroup killed by five is rational but $P$
-is not divisible by five; at 991 the same subgroup is rational and $P$ is divisible by five.
+$5,0,0,0,25$. Thus at 101, 151 and 941 there are 25 points of $E(\mathbb F_p)$ killed by five,
+but $P$ is not divisible by five in $E(\mathbb F_p)$; at 991 there are again 25 such points and
+$P$ is divisible by five.
 
 Source: Barry Mazur, [*Finding Meaning in Error Terms*](https://bpb-us-e1.wpmucdn.com/sites.harvard.edu/dist/a/189/files/2023/01/Finding-Meaning-in-Error-Terms.pdf#page=17)
 §2.1, pp. 17–18, for the equation, the rational subgroup of order five and the point-count
-question. The comparison of the two multiplication-by-five fibers is derived here. -/
+question. The point counts at these primes and the comparison of the two multiplication-by-five
+fibers are derived here. -/
 public theorem fivefold_division_of_a_rational_point_at_five_primes :
     ∀ i : Fin 5, let p : ℕ := ![23, 101, 151, 941, 991] i
     ∀ [Fact p.Prime], let E : WeierstrassCurve.Affine (ZMod p) := ⟨0, -1, 1, 0, 0⟩
