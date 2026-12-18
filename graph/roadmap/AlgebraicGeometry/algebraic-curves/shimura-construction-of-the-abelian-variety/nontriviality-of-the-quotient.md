@@ -21,25 +21,17 @@ side contains $\mathfrak{K}_1 \mathfrak{R}^q$, a contradiction.
 
 ## Proof depends on
 
+
 - [Shimura's abelian subvariety $C$ and the quotient $(A, \nu, \theta)$](abelian-subvariety-c-and-the-quotient.md)
 - [Weight-two cusp forms are free of rank one over the Hecke algebra](cusp-forms-free-of-rank-one-over-the-hecke-algebra.md)
 - [Decomposition of the Hecke algebra of the modular Jacobian](decomposition-of-the-hecke-algebra.md), for $\mathfrak{T} = \mathfrak{R} \oplus \mathfrak{K}_1 \oplus \dots \oplus \mathfrak{K}_r$
 - [The ideal $\mathfrak{U}$ of the Hecke algebra attached to an eigenform](ideal-of-the-hecke-algebra-attached-to-an-eigenform.md), for $\mathfrak{U}$
 - [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for the injectivity of $\delta$ of a surjective homomorphism
 - [Quotient of an abelian variety by an abelian subvariety](../../abelian-varieties/quotient-by-an-abelian-subvariety.md), for $\dim A = \dim J - \dim C$
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the passage from $J = C$ to the vanishing of the $1$-forms killed by every $\delta\alpha$, $\alpha \in \mathfrak{U}$: $\delta$ of the
-  surjection $J^k \to J$, $(x_i) \mapsto \sum_i \alpha_i(x_i)$, is injective, and every element of $\mathfrak{U}$ has a nonzero
-  integer multiple in $\mathfrak{U} \cap \mathrm{End}(J)$;
-- its transport to $\mathfrak{T}_{\mathbb{C}}$ through the $\mathfrak{T}_{\mathbb{C}}$-isomorphism $D_J \cong \mathfrak{T}_{\mathbb{C}}$;
-- the existence of $q$, as $\mathfrak{R}$ is nilpotent and $\mathfrak{K}_1 \neq \{0\}$, and the vanishing of
-  $\mathfrak{U} \mathfrak{K}_1 \mathfrak{R}^q$, from $\mathfrak{K}_j \mathfrak{K}_1 = \{0\}$ for $j \ge 2$ and the maximality of $q$ in the
-  commutative algebra $\mathfrak{T}$;
-- the injectivity of $\theta$: $K$ is a field and $\theta(1) = \mathrm{id}_A \neq 0$ once $A \neq 0$.
+- [When Shimura’s subvariety is the whole Jacobian, the common kernel on forms vanishes](common-kernel-of-hecke-pullbacks.md)
+- [The Hecke module identification transports vanishing to the algebra](transport-to-hecke-annihilator.md)
+- [The Hecke ideal kills the last nonzero radical layer of the first component](last-radical-layer-in-annihilator.md)
+- [The coefficient field acts faithfully on a positive-dimensional quotient](field-action-on-nonzero-quotient.md)
 
 ## Sources
 
