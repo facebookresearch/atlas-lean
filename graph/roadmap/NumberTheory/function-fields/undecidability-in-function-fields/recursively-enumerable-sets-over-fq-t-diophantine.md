@@ -12,7 +12,7 @@ It is *recursively enumerable* if some algorithm lists exactly its elements.
 
 **Theorem (Demeyer).** For every finite field $\mathbb{F}_q$ and every $k \ge 1$, every recursively enumerable subset of $\mathbb{F}_q[Z]^k$ is Diophantine over $\mathbb{F}_q[Z]$.
 
-The converse holds trivially, so the Diophantine sets over $\mathbb{F}_q[Z]$ are exactly the recursively enumerable ones. The source also treats a recursive infinite algebraic extension $F$ of $\mathbb{F}_p$: the Diophantine subsets of $F[Z]^k$ are exactly the recursively enumerable sets that are fixed under a Frobenius automorphism (Theorem 11 of the copy read). Undecidability of the existential theory of $\mathbb{F}_q[Z]$ in the language of rings with a constant for $Z$ was known earlier, from Denef's work on [polynomial rings over integral domains](polynomial-rings-are-existentially-undecidable.md).
+The converse holds trivially, so the Diophantine sets over $\mathbb{F}_q[Z]$ are exactly the recursively enumerable ones. The source also treats a recursive infinite algebraic extension $F$ of $\mathbb{F}_p$: the Diophantine subsets of $F[Z]^k$ are exactly the recursively enumerable sets that are fixed under a Frobenius automorphism (Theorem 11 of the copy read). Undecidability of the existential theory of $\mathbb{F}_q[Z]$ in the language of rings with a constant for $Z$ was known earlier, from Denef's work on [Hilbert's tenth problem over polynomial rings over integral domains](polynomial-rings-are-existentially-undecidable.md).
 
 ## Depends on
 
