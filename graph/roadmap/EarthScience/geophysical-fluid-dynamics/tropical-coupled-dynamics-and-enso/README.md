@@ -6,9 +6,24 @@ Bjerknes positive ocean–atmosphere feedback in the equatorial Pacific, Jin's r
 - [Jin recharge-oscillator model for ENSO](jin-recharge-oscillator-enso-model.md)
 - [Linear stability and Hopf bifurcation period of the ENSO recharge oscillator](recharge-oscillator-stability-and-hopf-period.md)
 - [Equilibria and Hopf threshold of the Suarez–Schopf delayed-action ENSO oscillator](suarez-schopf-delayed-action-oscillator.md)
-- [Nonlinear ENSO asymmetry, stochastic forcing, and coupled predictability](nonlinear-enso-diversity-and-predictability-frontier.md)
+
+## Asymmetry, diversity and predictability
+
+What distinguishes a warm event from a cold one? The seasonal oscillator separates a quadratic temperature tendency from a wind forcing that grows with warming. The next two pages treat different noise models: one uses a fluctuating wind stress with memory, the other a closure for the temperature distribution under white noise. The coupled models distinguish growth about a fixed climate from amplification over part of an ENSO cycle. In particular, the spring barrier and a loss of predictability during El Niño development are separate questions.
+
+- [Seasonal nonlinear recharge oscillator for ENSO](seasonal-nonlinear-recharge-oscillator.md)
+- [Westerly wind bursts driven by multiplicative Ornstein–Uhlenbeck forcing](multiplicative-wind-burst-forcing.md)
+- [Stationary temperature density under the zero-current ENSO closure](zero-current-temperature-density.md)
+- [Unstable coupled modes in Xie and Jin's Zebiak–Cane model](modified-zebiak-cane-coupled-modes.md)
+- [Three-month optimal growth on the unstable and neutral ENSO modes](three-month-optimal-growth.md)
 
 ## Related topics
 
 - [Rotating shallow-water waves and geostrophic adjustment](../rotating-shallow-water-waves/README.md): equatorial Kelvin and Rossby waves mediating Pacific thermocline adjustments.
 - [Sverdrup balance](../sverdrup-balance/README.md): meridional mass transport discharging equatorial heat content.
+
+## Further reading
+
+- F.-F. Jin, L. Lin, A. Timmermann and J. Zhao, *Ensemble-mean dynamics of the ENSO recharge oscillator under state-dependent stochastic forcing*, Geophysical Research Letters 34 (2007), L03807 (not read; unverified).
+- A. Timmermann et al., *El Niño–Southern Oscillation complexity*, Nature 559 (2018), pp. 535–545 (not read; unverified).
+- S. E. Zebiak and M. A. Cane, *A model El Niño–Southern Oscillation*, Monthly Weather Review 115 (1987), pp. 2262–2278 (not read; unverified).
