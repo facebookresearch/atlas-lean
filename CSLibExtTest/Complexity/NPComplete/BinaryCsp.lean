@@ -16,6 +16,8 @@ import CSLibExt.Computability.Complexity.DenseToBinary
 
 The reduction theorem supplies one polynomial-time map accepting a satisfiable two-variable
 CNF formula and rejecting both a contradictory two-variable formula and a truncated encoding.
+The NP-completeness theorem has its stated type and unfolds to membership in NP and a reduction
+from every problem in NP.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BinaryCsp
@@ -44,5 +46,14 @@ example : ∃ f : List Bool → List Bool,
     rcases hmem with hmem | hmem <;> cases hmem <;> simp_all
   · rw [← hdec]
     exact Cslib.Complexity.DenseSAT.ToBinary.satDec_of_decodeCNF_eq_none (by decide)
+
+-- The NP-completeness theorem, with its exact type.
+example : Cslib.Complexity.NPComplete binaryCspDec :=
+  binaryCsp_npComplete
+
+example : binaryCspDec ∈ Cslib.Complexity.NP ∧
+    ∀ L : Cslib.Complexity.DecisionProblem, L ∈ Cslib.Complexity.NP →
+      Cslib.Complexity.PolyManyOneRed L binaryCspDec :=
+  Cslib.Complexity.npComplete_iff.mp binaryCsp_npComplete
 
 end CSLibExtTest.Complexity.NPComplete.BinaryCsp

@@ -1776,7 +1776,6 @@ theorem gallopRightFromSource_eq_slice_of_ssize (state : MergeState κ ν)
 theorem gallopLeftFromSource_eq_slice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
-    (_hvalid : source.ValidRange n)
     (hagrees : source.AgreesWithSlice slice sliceBase n)
     (hn : 0 < n) (hhint : hint < n) (hnmax : n ≤ PY_LIST_MAX) :
     gallopLeftFromSource? state source key n hint =
@@ -1791,7 +1790,6 @@ theorem gallopLeftFromSource_eq_slice (state : MergeState κ ν)
 theorem gallopRightFromSource_eq_slice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
-    (_hvalid : source.ValidRange n)
     (hagrees : source.AgreesWithSlice slice sliceBase n)
     (hn : 0 < n) (hhint : hint < n) (hnmax : n ≤ PY_LIST_MAX) :
     gallopRightFromSource? state source key n hint =
@@ -1807,28 +1805,26 @@ the corresponding reviewed materialized-slice call. -/
 theorem erase_gallopLeftTraced_eq_slice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
-    (hvalid : source.ValidRange n)
     (hagrees : source.AgreesWithSlice slice sliceBase n)
     (hn : 0 < n) (hhint : hint < n) (hnmax : n ≤ PY_LIST_MAX) :
     (gallopLeftTraced? state source key n hint).erase =
       gallopLeft? state slice sliceBase key n hint := by
   rw [erase_gallopLeftTraced]
   exact gallopLeftFromSource_eq_slice state source slice sliceBase key n hint
-    hvalid hagrees hn hhint hnmax
+    hagrees hn hhint hnmax
 
 /-- Exact erasure of a traced right gallop over any agreeing direct source to
 the corresponding reviewed materialized-slice call. -/
 theorem erase_gallopRightTraced_eq_slice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
-    (hvalid : source.ValidRange n)
     (hagrees : source.AgreesWithSlice slice sliceBase n)
     (hn : 0 < n) (hhint : hint < n) (hnmax : n ≤ PY_LIST_MAX) :
     (gallopRightTraced? state source key n hint).erase =
       gallopRight? state slice sliceBase key n hint := by
   rw [erase_gallopRightTraced]
   exact gallopRightFromSource_eq_slice state source slice sliceBase key n hint
-    hvalid hagrees hn hhint hnmax
+    hagrees hn hhint hnmax
 
 /-- Exact erasure of the traced left gallop on main data. -/
 theorem erase_gallopLeftTraced_main (state : MergeState κ ν)

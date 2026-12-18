@@ -156,6 +156,24 @@ theorem ae_tendsto_sxy_div [IsProbabilityMeasure μ] {X Y : ℕ → Ω → ℝ}
 
 /-! ### Population attenuation identity -/
 
+/-- Under a probability measure `μ`, if `X`, `e` and `ε` are square integrable and pairwise
+uncorrelated, then for all real `α`, `β` the covariance of `X + e` with `α + β X + ε` is
+`β Var[X]`. -/
+private theorem covariance_add_affine_of_cov_eq_zero [IsProbabilityMeasure μ] {X e ε : Ω → ℝ}
+    (hX : MemLp X 2 μ) (he : MemLp e 2 μ) (hε : MemLp ε 2 μ)
+    (hXe : cov[X, e; μ] = 0) (hXε : cov[X, ε; μ] = 0) (heε : cov[e, ε; μ] = 0) (α β : ℝ) :
+    cov[fun ω => X ω + e ω, fun ω => α + β * X ω + ε ω; μ] = β * Var[X; μ] := by
+  have hβX : MemLp (fun ω => β * X ω) 2 μ := hX.const_mul β
+  have hα : (fun ω => α + β * X ω + ε ω) = fun ω => α + (β * X ω + ε ω) := by
+    funext ω; ring
+  rw [hα, covariance_const_add_right (Y := fun ω => β * X ω + ε ω)
+    ((hβX.add hε).integrable one_le_two)]
+  change cov[X + e, (fun ω => β * X ω) + ε; μ] = _
+  rw [covariance_add_left hX he (hβX.add hε), covariance_add_right hX hβX hε,
+    covariance_add_right he hβX hε, covariance_const_mul_right, covariance_const_mul_right,
+    covariance_self hX.aemeasurable, covariance_comm e X, hXe, hXε, heε]
+  ring
+
 /-- **Population attenuation identity**, totalized ratio form: if `X`, `e` and `ε` are square
 integrable and pairwise uncorrelated, then for `Y = α + β X + ε` and the mismeasured regressor
 `W = X + e`, the ratio `cov[W, Y] / Var[W]` equals `λ β`, with attenuation factor
@@ -175,49 +193,11 @@ theorem measurementError_population_attenuation_of_cov_eq_zero [IsProbabilityMea
     (hXe : cov[X, e; μ] = 0) (hXε : cov[X, ε; μ] = 0) (heε : cov[e, ε; μ] = 0) :
     cov[fun ω => X ω + e ω, fun ω => α + β * X ω + ε ω; μ] / Var[fun ω => X ω + e ω; μ] =
       attenuationFactor Var[X; μ] Var[e; μ] * β := by
-  have hWmem : MemLp (fun ω => X ω + e ω) 2 μ := hX.add he
-  have hβX : MemLp (fun ω => β * X ω) 2 μ := hX.const_mul β
-  have hβXε_int : Integrable (fun ω => β * X ω + ε ω) μ := (hβX.add hε).integrable one_le_two
-  have hα : (fun ω => α + β * X ω + ε ω) = fun ω => α + (β * X ω + ε ω) := by
-    funext ω; ring
-  have hcov0 : covariance (fun ω => X ω + e ω) (fun ω => α + β * X ω + ε ω) μ
-      = covariance (fun ω => X ω + e ω) (fun ω => β * X ω + ε ω) μ := by
-    rw [hα]
-    exact covariance_const_add_right hβXε_int α
-  have hcov1 : covariance (fun ω => X ω + e ω) (fun ω => β * X ω + ε ω) μ
-      = covariance (fun ω => X ω + e ω) (fun ω => β * X ω) μ
-        + covariance (fun ω => X ω + e ω) ε μ :=
-    covariance_add_right (X := fun ω => X ω + e ω) (Y := fun ω => β * X ω)
-      (Z := ε) hWmem hβX hε
-  have hsmuleq : (fun ω => β * X ω) = β • X := by
-    funext ω; exact (smul_eq_mul β (X ω)).symm
-  have hcov2 : covariance (fun ω => X ω + e ω) (fun ω => β * X ω) μ
-      = β * covariance (fun ω => X ω + e ω) X μ := by
-    rw [hsmuleq]
-    exact covariance_smul_right β
-  have hcovWX : covariance (fun ω => X ω + e ω) X μ = variance X μ := by
-    have h := covariance_add_left (X := X) (Y := e) (Z := X) hX he hX
-    have hself : covariance X X μ = variance X μ :=
-      covariance_self hX.aestronglyMeasurable.aemeasurable
-    have hzero : covariance e X μ = 0 := by rw [covariance_comm]; exact hXe
-    rw [hself, hzero, add_zero] at h
-    exact h
-  have hcovWε : covariance (fun ω => X ω + e ω) ε μ = 0 := by
-    have h := covariance_add_left (X := X) (Y := e) (Z := ε) hX he hε
-    rw [hXε, heε, add_zero] at h
-    exact h
-  have hVarW : variance (fun ω => X ω + e ω) μ = variance X μ + variance e μ := by
-    rw [← covariance_self hWmem.aemeasurable]
-    change cov[X + e, X + e; μ] = _
-    rw [covariance_add_left hX he (hX.add he), covariance_add_right hX hX he,
-      covariance_add_right he hX he, covariance_self hX.aemeasurable,
-      covariance_self he.aemeasurable, covariance_comm e X, hXe]
+  have hVarW : Var[fun ω => X ω + e ω; μ] = Var[X; μ] + Var[e; μ] := by
+    change Var[X + e; μ] = _
+    rw [variance_add hX he, hXe]
     ring
-  have hCov : covariance (fun ω => X ω + e ω) (fun ω => α + β * X ω + ε ω) μ
-      = β * variance X μ := by
-    rw [hcov0, hcov1, hcov2, hcovWX, hcovWε]
-    ring
-  rw [hCov, hVarW, attenuationFactor]
+  rw [covariance_add_affine_of_cov_eq_zero hX he hε hXe hXε heε α β, hVarW, attenuationFactor]
   ring
 
 /-- **Population attenuation of the least-squares slope**: under the hypotheses of
@@ -316,25 +296,14 @@ theorem ae_tendsto_moments [IsProbabilityMeasure μ] (h : ClassicalErrorsInVaria
     fun_prop
   have hφxx : Measurable fun p : ℝ × ℝ × ℝ => (p.1 + p.2.1, p.1 + p.2.1) := by fun_prop
   have hcxy : cov[fun ω => ξ 0 ω + u 0 ω, fun ω => β₀ + β * ξ 0 ω + ε 0 ω; μ] =
-      β * Var[ξ 0; μ] := by
-    have e : (fun ω => β₀ + β * ξ 0 ω + ε 0 ω) = fun ω => β₀ + (β * ξ 0 ω + ε 0 ω) := by
-      funext ω; ring
-    rw [e, covariance_const_add_right (Y := fun ω => β * ξ 0 ω + ε 0 ω)
-      ((hβξ.add hε).integrable one_le_two)]
-    change cov[ξ 0 + u 0, (fun ω => β * ξ 0 ω) + ε 0; μ] = _
-    rw [covariance_add_left hξ hu (hβξ.add hε), covariance_add_right hξ hβξ hε,
-      covariance_add_right hu hβξ hε, covariance_const_mul_right, covariance_const_mul_right,
-      covariance_self hξ.aemeasurable, covariance_comm (u 0) (ξ 0),
-      h.cov_signal_measurementError, h.cov_signal_equationError,
-      h.cov_measurementError_equationError]
-    ring
+      β * Var[ξ 0; μ] :=
+    covariance_add_affine_of_cov_eq_zero hξ hu hε h.cov_signal_measurementError
+      h.cov_signal_equationError h.cov_measurementError_equationError β₀ β
   have hcxx : cov[fun ω => ξ 0 ω + u 0 ω, fun ω => ξ 0 ω + u 0 ω; μ] =
       Var[ξ 0; μ] + Var[u 0; μ] := by
-    change cov[ξ 0 + u 0, ξ 0 + u 0; μ] = _
-    rw [covariance_add_left hξ hu (hξ.add hu), covariance_add_right hξ hξ hu,
-      covariance_add_right hu hξ hu, covariance_self hξ.aemeasurable,
-      covariance_self hu.aemeasurable, covariance_comm (u 0) (ξ 0),
-      h.cov_signal_measurementError]
+    rw [covariance_self hx.aemeasurable]
+    change Var[ξ 0 + u 0; μ] = _
+    rw [variance_add hξ hu, h.cov_signal_measurementError]
     ring
   filter_upwards [ae_tendsto_sxy_div (X := fun i ω => ξ i ω + u i ω)
       (Y := fun i ω => β₀ + β * ξ i ω + ε i ω) (h.indepFun_comp hφxy) (h.identDistrib_comp hφxy)
@@ -420,6 +389,21 @@ theorem tendstoInMeasure_olsSlope_attenuation [IsProbabilityMeasure μ]
   simp_rw [← correctedSlope_zero]
   exact (h.aemeasurable_correctedSlope β₀ β aemeasurable_const n).aestronglyMeasurable
 
+/-- Along any `φ → ∞`, if `S_xy / n → β σξ`, `S_xx / n → σξ + σu`, the variance inputs
+`s k → σu` and `σξ ≠ 0`, then the corrected slopes converge to `β`. -/
+private theorem tendsto_correctedSlope_of_moments {x y : ℕ → ℝ} {φ : ℕ → ℕ}
+    (hφ : Tendsto φ atTop atTop) {s : ℕ → ℝ} {β σξ σu : ℝ}
+    (hxy : Tendsto (fun n : ℕ => sxy (fun i : Fin n => x i) (fun i => y i) / n) atTop
+      (𝓝 (β * σξ)))
+    (hxx : Tendsto (fun n : ℕ => sxy (fun i : Fin n => x i) (fun i => x i) / n) atTop
+      (𝓝 (σξ + σu)))
+    (hs : Tendsto s atTop (𝓝 σu)) (hσξ : σξ ≠ 0) :
+    Tendsto (fun k => correctedSlope (fun i : Fin (φ k) => x i) (fun i => y i) (s k)) atTop
+      (𝓝 β) := by
+  have hlim := tendsto_correctedSlope_comp hφ hxy hxx hs (by rwa [add_sub_cancel_right])
+  rw [add_sub_cancel_right, mul_div_cancel_right₀ _ hσξ] at hlim
+  exact hlim
+
 /-- **Consistency of the corrected slope with an a.s. consistent variance estimate**: if
 `σ_ξ² ≠ 0` and `σuHat n → σ_u²` almost surely, then
 `correctedSlope x y (σuHat n) = S_xy / (S_xx - n σuHat n) → β` almost surely. -/
@@ -429,11 +413,8 @@ theorem ae_tendsto_correctedSlope_of_ae_tendsto [IsProbabilityMeasure μ]
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => correctedSlope (fun i : Fin n => ξ i ω + u i ω)
       (fun i => β₀ + β * ξ i ω + ε i ω) (σuHat n ω)) atTop (𝓝 β) := by
   filter_upwards [h.ae_tendsto_moments β₀ β, hσuHat] with ω hm hs
-  have hlim := tendsto_correctedSlope_comp (x := fun i => ξ i ω + u i ω)
-    (y := fun i => β₀ + β * ξ i ω + ε i ω) tendsto_id hm.1 hm.2 hs
-    (by rwa [add_sub_cancel_right])
-  rw [add_sub_cancel_right, mul_div_cancel_right₀ _ hvar] at hlim
-  exact hlim
+  exact tendsto_correctedSlope_of_moments (x := fun i => ξ i ω + u i ω)
+    (y := fun i => β₀ + β * ξ i ω + ε i ω) tendsto_id hm.1 hm.2 hs hvar
 
 /-- **Consistency of the corrected slope with known measurement-error variance**: if
 `σ_ξ² ≠ 0`, then `S_xy / (S_xx - n σ_u²) → β` almost surely. -/
@@ -459,11 +440,8 @@ theorem tendstoInMeasure_correctedSlope [IsProbabilityMeasure μ]
   obtain ⟨ns', hns', hae⟩ := (exists_seq_tendstoInMeasure_atTop_iff hσuHatm).1 hσuHat ns hns
   refine ⟨ns', hns', ?_⟩
   filter_upwards [h.ae_tendsto_moments β₀ β, hae] with ω hm hs
-  have hlim := tendsto_correctedSlope_comp (x := fun i => ξ i ω + u i ω)
-    (y := fun i => β₀ + β * ξ i ω + ε i ω) (hns.comp hns').tendsto_atTop hm.1 hm.2 hs
-    (by rwa [add_sub_cancel_right])
-  rw [add_sub_cancel_right, mul_div_cancel_right₀ _ hvar] at hlim
-  exact hlim
+  exact tendsto_correctedSlope_of_moments (x := fun i => ξ i ω + u i ω)
+    (y := fun i => β₀ + β * ξ i ω + ε i ω) (hns.comp hns').tendsto_atTop hm.1 hm.2 hs hvar
 
 end ClassicalErrorsInVariables
 

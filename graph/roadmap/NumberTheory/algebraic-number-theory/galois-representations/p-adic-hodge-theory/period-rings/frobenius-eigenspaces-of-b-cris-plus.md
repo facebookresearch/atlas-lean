@@ -28,6 +28,10 @@ Each $P_{h,d}$ is a $\mathbb{Q}_p$-vector space and a module over the ring ${}^h
 - [The image U of the principal units of R under Fontaine's logarithm](a-cris-and-b-cris/logarithm-on-principal-units-of-r.md), for $U \subseteq P_{1,1}^+$, $U \cap \operatorname{Fil}^1 B_{\mathrm{dR}} = \mathbb{Q}_p t$ and $\theta(U) = C$ (Lemma 7.12, (7.16)), giving item 2 and the induction step of item 3
 - [de Rham representations](../de-rham-representations.md), for $t$ being a uniformizer of $B_{\mathrm{dR}}^+$: if $x \in P_{1,d}^+$ with $d < 0$, then $t^{-d}x \in B_e \cap \operatorname{Fil}^{-d} B_{\mathrm{dR}} = 0$; and the division by $t$ in the induction of item 3
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, *Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 406 (2018) (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.3.1, Definition 7.27, the paragraph before Theorem 7.28, Theorem 7.28 (1)–(3) and their proofs, pp. 170–171; Theorem 7.26 (1) and (3), p. 169; Definition 7.11, Lemma 7.12 ((7.16)) and Remark 7.13, p. 160.

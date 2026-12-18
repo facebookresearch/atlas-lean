@@ -77,22 +77,21 @@ private theorem existsUnique_ringHom_forall_comp_eq [Algebra.IsAlgebraic k K]
   let ψf : K → R := fun x => φ (adj x) ⟨x, mem_adj x⟩
   have hψf : ∀ (L : FinIF k K) (x : K) (hx : x ∈ L.1), ψf x = φ L ⟨x, hx⟩ := fun L x hx => hwd _
       _ _ _ _
+  have hcommon : ∀ x y : K, ∃ L : FinIF k K, x ∈ L.1 ∧ y ∈ L.1 := fun x y =>
+    ⟨sup2 (adj x) (adj y), (le_sup_left : (adj (k := k) x).1 ≤ _) (mem_adj x),
+      (le_sup_right : (adj (k := k) y).1 ≤ _) (mem_adj y)⟩
   let ψ : K →+* R :=
     { toFun := ψf
       map_one' := by rw [hψf ⟨⊥, inferInstance⟩ 1 (one_mem _)]; exact map_one _
       map_zero' := by rw [hψf ⟨⊥, inferInstance⟩ 0 (zero_mem _)]; exact map_zero _
       map_mul' := by
         intro x y
-        let L := sup2 (adj (k := k) x) (adj y)
-        have hx : x ∈ L.1 := (le_sup_left : (adj (k := k) x).1 ≤ L.1) (mem_adj x)
-        have hy : y ∈ L.1 := (le_sup_right : (adj (k := k) y).1 ≤ L.1) (mem_adj y)
+        obtain ⟨L, hx, hy⟩ := hcommon x y
         rw [hψf L x hx, hψf L y hy, hψf L (x * y) (mul_mem hx hy), ← map_mul]
         rfl
       map_add' := by
         intro x y
-        let L := sup2 (adj (k := k) x) (adj y)
-        have hx : x ∈ L.1 := (le_sup_left : (adj (k := k) x).1 ≤ L.1) (mem_adj x)
-        have hy : y ∈ L.1 := (le_sup_right : (adj (k := k) y).1 ≤ L.1) (mem_adj y)
+        obtain ⟨L, hx, hy⟩ := hcommon x y
         rw [hψf L x hx, hψf L y hy, hψf L (x + y) (add_mem hx hy), ← map_add]
         rfl }
   refine ⟨ψ, fun L x => hψf L x.1 x.2, ?_⟩
@@ -219,6 +218,13 @@ private theorem ringOf_precomp {W W' : Scheme.{u}} {B : CommRingCat.{u}} (m : W'
     ringOf (m ≫ g) = ringOf g ≫ m.appTop := by
   simp only [ringOf, Scheme.Hom.comp_appTop, Category.assoc]
 
+/-- If `g = g' ≫ Spec.map u`, then `ringOf g` sends `x` to `ringOf g'` applied to `u x`. -/
+private theorem ringOf_apply_of_eq_comp_specMap {W : Scheme.{u}} {B B' : CommRingCat.{u}}
+    {g : W ⟶ Spec B'} (g' : W ⟶ Spec B) (u : B' ⟶ B) (h : g = g' ≫ Spec.map u) (x : B') :
+    (ringOf g).hom x = (ringOf g').hom (u.hom x) := by
+  rw [h, ringOf_comp_specMap]
+  rfl
+
 end RingOf
 
 section Limit
@@ -258,31 +264,18 @@ private theorem π_snd_eq (s : Cone (D k K X fX)) {L L' : FinIF k K} (h : L.1 �
     s.π.app (op L) ≫ pullback.snd fX (gF k K L) =
       (s.π.app (op L') ≫ pullback.snd fX (gF k K L')) ≫
         Spec.map (CommRingCat.ofHom (IntermediateField.inclusion h).toRingHom) := by
-  have hw := s.w (homOfLE (show L ≤ L' from h)).op
-  have := congrArg (· ≫ pullback.snd fX (gF k K L)) hw
-  beta_reduce at this
-  erw [Category.assoc, D_map_snd] at this
-  erw [Category.assoc]
-  exact this.symm
+  erw [← s.w_assoc (homOfLE (show L ≤ L' from h)).op, D_map_snd, Category.assoc]
+  rfl
 
 private theorem π_fst_eq (s : Cone (D k K X fX)) {L L' : FinIF k K} (h : L.1 ≤ L'.1) :
     s.π.app (op L) ≫ pullback.fst fX (gF k K L) = s.π.app (op L') ≫ pullback.fst fX (gF k K L')
         := by
-  have hw := s.w (homOfLE (show L ≤ L' from h)).op
-  have := congrArg (· ≫ pullback.fst fX (gF k K L)) hw
-  beta_reduce at this
-  erw [Category.assoc, D_map_fst] at this
-  exact this.symm
+  erw [← s.w_assoc (homOfLE (show L ≤ L' from h)).op, D_map_fst]
 
 private theorem conePhi_compat (s : Cone (D k K X fX)) (L L' : FinIF k K) (h : L.1 ≤ L'.1) (x :
     L.1) :
-    conePhi s L' ⟨x.1, h x.2⟩ = conePhi s L x := by
-  have h2 := (congrArg ringOf (π_snd_eq s h)).trans
-    (ringOf_comp_specMap (s.π.app (op L') ≫ pullback.snd fX (gF k K L'))
-      (CommRingCat.ofHom (IntermediateField.inclusion h).toRingHom))
-  change CommRingCat.ofHom (conePhi s L) = _ ≫ CommRingCat.ofHom (conePhi s L') at h2
-  have h3 := congrArg (fun φ : CommRingCat.of L.1 ⟶ Γ(s.pt, ⊤) => φ.hom x) h2
-  exact h3.symm
+    conePhi s L' ⟨x.1, h x.2⟩ = conePhi s L x :=
+  (ringOf_apply_of_eq_comp_specMap _ _ (π_snd_eq s h) x).symm
 
 variable [Algebra.IsAlgebraic k K]
 
@@ -309,12 +302,8 @@ private theorem toSpecK_comp (s : Cone (D k K X fX)) (L : FinIF k K) :
     toSpecK s ≫ Spec.map (CommRingCat.ofHom (algebraMap L.1 K)) = s.π.app (op L) ≫ pullback.snd
         fX (gF k K L) := by
   apply ext_ringOf
-  refine (ringOf_comp_specMap _ _).trans ?_
-  rw [toSpecK, ringOf_toSpec]
-  change _ = CommRingCat.ofHom (conePhi s L)
-  rw [← CommRingCat.ofHom_comp]
-  congr 1
   ext x
+  rw [ringOf_apply_of_eq_comp_specMap (toSpecK s) _ rfl x, toSpecK, ringOf_toSpec]
   exact conePsi_spec s L x
 
 set_option backward.isDefEq.respectTransparency false in
@@ -363,10 +352,7 @@ private noncomputable def isLimitCone : IsLimit (c k K X fX) where
             (m ≫ pullback.snd fX (gK k K)) ≫ Spec.map (CommRingCat.ofHom (algebraMap L.1 K)) :=
           a1.symm.trans ((Category.assoc _ _ _).trans (((congrArg (m ≫ ·) a3)).trans
               (Category.assoc _ _ _).symm))
-        have h2 := (congrArg ringOf h1).trans (ringOf_comp_specMap _ _)
-        change CommRingCat.ofHom (conePhi s L) = _ at h2
-        have h3 := congrArg (fun φ : CommRingCat.of L.1 ⟶ Γ(s.pt, ⊤) => φ.hom x) h2
-        simpa using h3.symm
+        exact (ringOf_apply_of_eq_comp_specMap _ _ h1 x).symm
       have : ringOf (m ≫ pullback.snd fX (gK k K)) = CommRingCat.ofHom (conePsi s) := by
         ext1; exact key
       exact this

@@ -71,13 +71,21 @@ private theorem hensSplit_map_maximalIdeal_le {R : Type u} [CommRing R] [IsLocal
       (fun x => Algebra.IsIntegral.isIntegral x) m
   rw [IsLocalRing.eq_maximalIdeal hmax]
 
+/-- For a commutative local ring `R` and a commutative `R`-algebra `S` that is finite as an
+`R`-module, the quotient `S ⧸ 𝔪_R S` by the extension of the maximal ideal of `R` is an
+Artinian ring. -/
+private theorem hensSplit_isArtinianRing_quotient {R : Type u} [CommRing R] [IsLocalRing R]
+    {S : Type v} [CommRing S] [Algebra R S] [Module.Finite R S] :
+    IsArtinianRing (S ⧸ (maximalIdeal R).map (algebraMap R S)) := by
+  let := Ideal.Quotient.field (maximalIdeal R)
+  have : Module.Finite (R ⧸ maximalIdeal R) (S ⧸ (maximalIdeal R).map (algebraMap R S)) :=
+    .of_restrictScalars_finite R _ _
+  exact .of_finite (R ⧸ maximalIdeal R) _
+
 private theorem hensSplit_finite_maximalSpectrum {R : Type u} [CommRing R] [IsLocalRing R]
     {S : Type v} [CommRing S] [Algebra R S] [Module.Finite R S] : Finite (MaximalSpectrum S) := by
   set J : Ideal S := (maximalIdeal R).map (algebraMap R S) with hJ
-  have : IsArtinianRing (S ⧸ J) := by
-    let := Ideal.Quotient.field (maximalIdeal R)
-    have : Module.Finite (R ⧸ maximalIdeal R) (S ⧸ J) := .of_restrictScalars_finite R _ _
-    exact .of_finite (R ⧸ maximalIdeal R) _
+  have : IsArtinianRing (S ⧸ J) := hensSplit_isArtinianRing_quotient (R := R)
   let F : MaximalSpectrum S → MaximalSpectrum (S ⧸ J) := fun m =>
     have := m.isMaximal
     ⟨m.asIdeal.map (Ideal.Quotient.mk J),
@@ -145,11 +153,7 @@ private theorem HenselianLocalRing.exists_completeOrthogonalIdempotents_quotient
   haveI : Finite (MaximalSpectrum S) := hensSplit_finite_maximalSpectrum (R := R)
   letI : Fintype (MaximalSpectrum S) := Fintype.ofFinite _
   set J : Ideal S := (IsLocalRing.maximalIdeal R).map (algebraMap R S) with hJ
-  have : IsArtinianRing (S ⧸ J) := by
-    let := Ideal.Quotient.field (IsLocalRing.maximalIdeal R)
-    have : Module.Finite (R ⧸ IsLocalRing.maximalIdeal R) (S ⧸ J) :=
-      .of_restrictScalars_finite R _ _
-    exact .of_finite (R ⧸ IsLocalRing.maximalIdeal R) _
+  have : IsArtinianRing (S ⧸ J) := hensSplit_isArtinianRing_quotient (R := R)
   have hJle : ∀ m : MaximalSpectrum S, J ≤ m.asIdeal := fun m =>
     hensSplit_map_maximalIdeal_le (R := R) m.asIdeal m.isMaximal
 
@@ -258,16 +262,10 @@ private theorem Algebra.Etale.algHom_ext_of_forall_sub_mem_map_maximalIdeal_of_h
     (h : ∀ x : E, φ x - ψ x ∈ Ideal.map (algebraMap R B) (IsLocalRing.maximalIdeal R)) :
     φ = ψ := by
   classical
-  set I : Ideal B := Ideal.map (algebraMap R B) (IsLocalRing.maximalIdeal R) with hI
+  set I : Ideal B := Ideal.map (algebraMap R B) (IsLocalRing.maximalIdeal R)
 
-  have hIJ : I ≤ Ideal.jacobson (⊥ : Ideal B) := by
-    refine le_sInf fun J hJ => ?_
-    obtain ⟨-, hJmax⟩ := hJ
-    rw [hI, Ideal.map_le_iff_le_comap]
-    have hc : (J.comap (algebraMap R B)).IsMaximal :=
-      Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (algebraMap R B)
-      (fun x => Algebra.IsIntegral.isIntegral x) J
-    rw [← IsLocalRing.eq_maximalIdeal hc]
+  have hIJ : I ≤ Ideal.jacobson (⊥ : Ideal B) :=
+    le_sInf fun J hJ => hensSplit_map_maximalIdeal_le (R := R) J hJ.2
 
   set e : E ⊗[R] E := Algebra.FormallyUnramified.elem R E with he
   have he1 : ∀ s : E, ((1 : E) ⊗ₜ[R] s - s ⊗ₜ[R] (1 : E)) * e = 0 :=

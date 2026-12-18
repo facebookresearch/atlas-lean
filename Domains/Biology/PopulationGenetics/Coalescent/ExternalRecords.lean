@@ -267,9 +267,6 @@ def limitMeasure : Measure ((ℕ ⊕ ℕ) → ℝ) := Measure.infinitePi inputLa
 
 instance : IsProbabilityMeasure limitMeasure := by unfold limitMeasure; infer_instance
 
-theorem input_hasLaw (i : ℕ ⊕ ℕ) : HasLaw (fun ω => ω i) (inputLaw i) limitMeasure :=
-  (measurePreserving_eval_infinitePi inputLaw i).hasLaw
-
 theorem inputs_independent : iIndepFun (fun i (ω : (ℕ ⊕ ℕ) → ℝ) => ω i) limitMeasure :=
   iIndepFun_infinitePi (P := inputLaw) (X := fun _ x => x) (fun _ => measurable_id)
 

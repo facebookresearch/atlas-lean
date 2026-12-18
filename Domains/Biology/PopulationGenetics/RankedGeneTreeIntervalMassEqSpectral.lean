@@ -268,7 +268,7 @@ private theorem rate_step {n : ℕ} (P : List (Finset (Fin n))) (G : RankedHisto
 /-- Feasible rates strictly decrease along the prescribed mergers. -/
 private theorem rate_lt {n : ℕ} (P : List (Finset (Fin n))) (G : RankedHistory n)
     {q m : ℕ} (h : q + m < n) (hf : fits P G (q + m)) {j k : ℕ}
-    (_hj : j ≤ m) (hk : k ≤ m) (hlt : j < k) :
+    (hk : k ≤ m) (hlt : j < k) :
     totalRate P G (q + k) < totalRate P G (q + j) := by
   have step : ∀ j, j + 1 ≤ m → totalRate P G (q + (j + 1)) < totalRate P G (q + j) := by
     intro j hj
@@ -487,11 +487,11 @@ private theorem step_eq_spectral {n : ℕ} (P : List (Finset (Fin n)))
       (totalRate P G (q + j) : ℝ) ≠ (totalRate P G (q + k) : ℝ) := by
     intro j k hj hk hne
     rcases lt_or_gt_of_ne hne with hlt | hlt
-    · have hlt' := rate_lt P G h hf hj hk hlt
+    · have hlt' := rate_lt P G h hf hk hlt
       have hcast : (totalRate P G (q + k) : ℝ) < (totalRate P G (q + j) : ℝ) := by
         exact_mod_cast hlt'
       exact ne_of_gt hcast
-    · have hlt' := rate_lt P G h hf hk hj hlt
+    · have hlt' := rate_lt P G h hf hj hlt
       have hcast : (totalRate P G (q + j) : ℝ) < (totalRate P G (q + k) : ℝ) := by
         exact_mod_cast hlt'
       exact ne_of_lt hcast

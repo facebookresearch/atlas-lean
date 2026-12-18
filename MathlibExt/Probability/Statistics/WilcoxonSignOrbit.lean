@@ -58,7 +58,7 @@ noncomputable def coordinateSignFlip {n : ℕ} (S : Finset (Fin n)) (x : Fin n �
 any fixed collection of coordinate sign flips. Identical marginal laws are
 not required. -/
 theorem map_coordinateSignFlip_eq {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ} (D : Fin n → Ω → ℝ)
+    (μ : Measure Ω) {n : ℕ} (D : Fin n → Ω → ℝ)
     (hD : ∀ i, Measurable (D i)) (hind : iIndepFun D μ)
     (hsymm : ∀ i, μ.map (D i) = μ.map (fun ω => -D i ω)) (S : Finset (Fin n)) :
     μ.map (fun ω => coordinateSignFlip S (fun i => D i ω)) = μ.map (fun ω i => D i ω) := by

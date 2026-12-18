@@ -34,6 +34,7 @@ Part (a) needs only `q ≥ 1` and `g ^ q = 1` (`rerandomize_eq_of_isDHTriple`), 
 form only that `g` generates a finite group of order `q ≥ 1` (`bind_rerandomize_eq_ddhReal`).
 Part (b) and its experiment form need `q` prime, `g` generating `G` and `|G| = q`
 (`rerandomize_eq_uniform_of_not_isDHTriple`, `bind_rerandomize_eq_ddhRand`).
+`rerandomize_triple_spec` states parts (a) and (b) alone.
 
 ## References
 
@@ -256,5 +257,29 @@ theorem rerandomize_spec [Fintype G] [Fact q.Prime] (hgen : ∀ x : G, x ∈ Sub
     fun D V W h => bind_rerandomize_eq_ddhRand hgen hcard D h⟩
   rw [rerandomize_eq_of_isDHTriple hg h, PMF.map_comp]
   rfl
+
+/-- **Rerandomization of DDH triples with a fixed first coordinate.** In a group $G$ of prime
+order $q$ with generator $g$, fix $u = g^{\alpha}$ and map $(v, w)$ to
+$(v^*, w^*) = (g^{\sigma} v^{\tau},\ u^{\sigma} w^{\tau})$ for independent uniform
+$\sigma, \tau \in \mathbb{Z}_q$. (a) If $(u, v, w)$ is a Diffie–Hellman triple, $(u, v^*, w^*)$ is
+a uniform Diffie–Hellman triple with first coordinate $u$, that is, it has the distribution of
+$(u, g^r, u^r)$ for $r \in \mathbb{Z}_q$ uniform. (b) If $(u, v, w)$ is not a Diffie–Hellman
+triple, $(v^*, w^*)$ is uniform on $G^2$.
+
+Here $G$ is a finite commutative group (every group of prime order is), every $u \in G$ is a power
+$g^{\alpha}$, a power $x^a$ with $x \in G$ and $a \in \mathbb{Z}_q$ means $x^n$ for the
+representative $n \in \{0, \dots, q - 1\}$ of $a$, and $(u, v, w)$ is a Diffie–Hellman triple when
+$u = g^{\alpha}$, $v = g^{\beta}$ and $w = g^{\alpha\beta}$ for some
+$\alpha, \beta \in \mathbb{Z}_q$. This is the first two parts of `rerandomize_spec`.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6,
+January 2023, Exercise 10.8. -/
+theorem rerandomize_triple_spec [Fintype G] [Fact q.Prime]
+    (hgen : ∀ x : G, x ∈ Subgroup.zpowers g) (hcard : Fintype.card G = q) :
+    (∀ u v w : G, IsDHTriple q g u v w →
+      (rerandomize q g u v w).map (fun p => (u, p.1, p.2)) =
+        (uniformOfFintype (ZMod q)).map fun r => (u, gpow g r, gpow u r)) ∧
+    (∀ u v w : G, ¬ IsDHTriple q g u v w → rerandomize q g u v w = uniformOfFintype (G × G)) :=
+  ⟨(rerandomize_spec hgen hcard).1, (rerandomize_spec hgen hcard).2.1⟩
 
 end Cslib.Crypto.PublicKey.DDHRerandomization
