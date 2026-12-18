@@ -46,9 +46,9 @@ noncomputable def bad (P : A → B → ℝ) (t : ℝ) : Finset A := by
 
 /-- **Probability of excessive conditional concentration.** Let $P$ be a nonnegative joint
 mass table on two finite sets with each atom at most $u\ge0$. For any $t>0$, the exceptional
-rows have total mass at most $su/t$, where $s$ counts the positive rows. Thus for a probability
-law of min-entropy $k$ bits on at most $2^\ell$ observations, except with probability $e>0$
-the conditional atom cap is $2^{\ell-k}/e$; the corresponding bit loss is $\ell+\log_2(1/e)$.
+rows have total mass at most $su/t$, where $s$ counts the positive rows. For a probability
+law of min-entropy $k$ bits on at most $2^\ell$ observations, taking $u=2^{-k}$ and
+$t=2^{\ell-k}/e$ with $e>0$, and using $s\le2^\ell$, the exceptional mass is at most $e$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.2, Lemma 6.30, p. 192; The stated loss is ℓ+log₂(1/ε) bits with support ≤2^ℓ; here the
@@ -77,9 +77,9 @@ theorem leakage (P : A → B → ℝ) {u t : ℝ} (hP : ∀ a b, 0 ≤ P a b) (h
 law in each exceptional row by the uniform distribution on the nonempty second alphabet,
 keeping its original row mass. At all other observations keep the original joint masses.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.3.2, Lemma 6.31, p. 192; The source states existence of a nearby two-block source and leaves
-the proof; uniform replacement within exceptional rows is the repair used here. -/
+Source: derived here, for the proof of Lemma 6.31 in Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.3.2, p. 192. The lemma asserts only that a nearby two-block source exists and leaves the
+proof as an exercise; the uniform replacement of exceptional rows is our construction. -/
 noncomputable def repair (P : A → B → ℝ) (t : ℝ) (a : A) (b : B) : ℝ := by
   classical exact if a ∈ bad P t then row P a / Fintype.card B else P a b
 
@@ -89,9 +89,9 @@ preserves the first marginal and normalization. Every conditional atom in a posi
 at most $t$. The total variation distance, half the sum of the absolute entry changes, does
 not exceed the initial probability of an exceptional row.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.3.2, Lemma 6.31, p. 192; For the block-source conclusion, the repair proof here preserves the
-first marginal and bounds TV by bad-row mass, with t≥1/M for uniform replacement. -/
+Source: derived here, for the proof of Lemma 6.31 in Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.3.2, p. 192. The lemma contains no repair construction; the preserved first marginal and
+the bound on the total variation by the exceptional mass are proved only here. -/
 theorem repair_spec [Nonempty B] (P : A → B → ℝ) {t : ℝ} (hP : ∀ a b, 0 ≤ P a b)
     (hnorm : ∑ a, row P a = 1) (hu : 1 / (Fintype.card B : ℝ) ≤ t) :
     (∀ a, row (repair P t) a = row P a) ∧ (∑ a, row (repair P t) a = 1) ∧
@@ -131,7 +131,8 @@ at least $n_1-\Delta$ and $n_2-\Delta-\log_2(1/e)$, respectively.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.2, Lemmas 6.30–6.31, p. 192; The book splits an (n−Δ)-source into bit blocks; here finite
-alphabets N,M and joint cap u give caps Mu and Nu/e at TV cost ≤e, for 0<e≤1. -/
+alphabets N,M and joint cap u give caps Mu and Nu/e at TV cost ≤e, for 0<e≤1. The unchanged
+first marginal is derived here; the lemma asserts only closeness to some block source. -/
 theorem block_source [Nonempty A] [Nonempty B] (P : A → B → ℝ) {u e : ℝ}
     (hP : ∀ a b, 0 ≤ P a b) (hnorm : ∑ a, row P a = 1) (hu : ∀ a b, P a b ≤ u)
     (he : 0 < e) (he1 : e ≤ 1) :
