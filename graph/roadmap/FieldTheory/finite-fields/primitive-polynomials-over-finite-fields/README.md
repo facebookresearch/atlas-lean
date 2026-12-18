@@ -11,3 +11,4 @@
 - [Primitive polynomials via primitive roots of unity](iff-is-primitive-root.md)
 - [Four consecutive primitive elements](four-consecutive-primitive-elements/README.md)
 - [Primitive polynomials over $\mathbb{Z}/p\mathbb{Z}$](zmod-iff.md)
+- [Prescribed traces for primitive reciprocal sums](prescribed-traces-for-primitive-reciprocal-sums/README.md)
