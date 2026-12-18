@@ -4,7 +4,7 @@ Let $(\Omega,\mathcal F,\mathbb F,P)$ be a filtered probability space with a com
 
 ## Remarks
 
-The source's claims beyond the statement above. Kuznetsov, Kyprianou and Rivero, §1.1: “$X$ under $P_x$ has the same law as $x+X$ under $P$.” “The notation $E_x$ will be used for the obvious expectation operator.”
+The source's claims beyond the statement above. Kuznetsov, Kyprianou and Rivero, §1.1: under $P_x$, $X$ is distributed as $x+X$ is under $P$, and $E_x$ denotes the corresponding expectation operator.
 
 ## Sources
 
