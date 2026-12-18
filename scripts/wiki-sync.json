@@ -117277,6 +117277,8 @@
 "MathlibExt.Combinatorics.OrderRobustOrderedRamseyWanted.conjecture": "7ef6ae1f30966e03",
 "MathlibExt.Combinatorics.OrderRobustOrderedRamseyWanted.conjecture_holds": "0f4e9d38e6c6b86d",
 "MathlibExt.Combinatorics.OrderRobustOrderedRamseyWanted.orderedRamseyNumber": "afa96288eb0b2619",
+"MathlibExt.Combinatorics.OrderRobustQuadraticBitFixing.certificate": "80aafbfa69fb1e80",
+"MathlibExt.Combinatorics.OrderRobustQuadraticBitFixing.field": "932ea2323a246b10",
 "MathlibExt.Combinatorics.PVHHCubeMorphicWordWanted.AvoidsPVHHCubes": "9395eed43803ea01",
 "MathlibExt.Combinatorics.PVHHCubeMorphicWordWanted.IsGeneratedFixedPoint": "436c94e5fc749f18",
 "MathlibExt.Combinatorics.PVHHCubeMorphicWordWanted.Letter": "44d52e0c0b43e51b",
