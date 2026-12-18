@@ -19,9 +19,10 @@ nonnegative factors, the factor `h_j` depending only on the values on a set `B_j
 each factor pick `k_j ≥ h_j` and add a binary child `Y^j` of the nodes of `B_j` that takes the
 value `true` with probability `h_j (x_{B_j}) / k_j`. Then the expectation of the product of any
 subfamily of the factors is the probability that the corresponding children all take the value
-`true`, times the product of their constants; and it is also the ratio of the normalizing
-constants of any unnormalized representation of the extended joint distribution before and after
-entering the likelihood evidence `k_j` on `Y^j = true` and `0` on its other values.
+`true`, times the product of their constants. It is also `N₂ / N₁` for every unnormalized
+representation `g` of the extended joint distribution, where `N₁` is the sum of `g` and `N₂` the
+sum of `g` times the likelihood evidence that is `k_j` on `Y^j = true` and `0` on the other values
+of `Y^j`.
 
 ## Main definitions
 
@@ -114,8 +115,8 @@ private theorem cpt_addBinaryChildren_natAdd (j : Fin m) (w : Fin (n + m) → α
   simp only [addBinaryChildren, Fin.addCases_right]
   rfl
 
-/-- The joint of the network with binary children at any state, as the product of the tables of
-the original nodes and of the children. -/
+-- The joint of the network with binary children at any state, as the product of the tables of
+-- the original nodes and of the children.
 private theorem joint_addBinaryChildren (w : Fin (n + m) → α ⊕ Bool) :
     (b.addBinaryChildren B p).joint w =
       (∏ i : Fin n, ((b.cpt i fun l => (w (Fin.castAdd m (Fin.castLE i.2.le l.1))).elim id
@@ -138,9 +139,7 @@ $w_{n+j} = y_j$ for $j < m$ has
 
 $$P'(w) = P(x) \prod_{j < m} p_j(y_j \mid x_{B_j}),$$
 
-where $x_{B_j}$ is the restriction of $x$ to $B_j$. Thus, under $P'$, the original nodes have
-the law $P$ and, given their values $x$, the children are independent, child $n + j$ having the
-law $p_j(\cdot \mid x_{B_j})$.
+where $x_{B_j}$ is the restriction of $x$ to $B_j$.
 
 Source: [T. Graversen and S. Lauritzen, *Computational aspects of DNA mixture analysis*
 (Section 3.1, p. 5)][graversen2013dnamixture], stated there for the extended network of a
