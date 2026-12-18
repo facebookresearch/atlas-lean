@@ -16,7 +16,7 @@ import Mathlib.Tactic.IntervalCases
 # MULTI-MODE RCPSP FEASIBILITY NP membership tests
 
 The tests decide a feasible instance, an infeasible one and an instance without activities, and
-they run the verifier that NP membership provides on the first two.
+on the first two they extract the verifier that NP membership provides.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MultiModeRcpspFeasibilityMemNP
@@ -25,7 +25,9 @@ open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.MultiModeRcpspFeasibility
 
 -- Two resources; two activities, each with a mode consuming one unit of resource `0` and a mode
--- consuming one unit of resource `1`; availabilities `R`.
+-- consuming one unit of resource `1`; availabilities `R`. The fixture and the infeasibility proof
+-- in `twoActs_rejected` follow the private `twoActs` and `twoActs_infeasible` of the module
+-- `CSLibExtTest.Complexity.NPComplete.MultiModeRcpspFeasibilityDefs`.
 private abbrev twoActs (R : List ℕ) : MultiModeRcpspFeasibilityInstance :=
   (2, [[[1, 0], [0, 1]], [[1, 0], [0, 1]]], R)
 

@@ -59,6 +59,17 @@ open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 
 /-! ### Checking a binary sum -/
 
+-- Glue: a polynomial-time check that `a + b = c` for three numbers given in binary, adapted from
+-- the private comparison of two binary numbers in the module
+-- `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`: `stepAdd`, `add_bit`,
+-- `stepAdd_iterate`, `length_stepAdd`, `polyStepAdd`, `addRun`, `polyAddRun` and `addRun_eq`
+-- follow its `stepC`, `cmp_bit`, `stepC_iterate`, `length_stepC`, `polyStepC`, `compare`,
+-- `polyCompare` and `compare_eq`, with a third number and a carry, and `polyNatAddEq` packs the
+-- check as its `polyNatEq` does. `bitsVal_eq`, `polyBit` and `bitsVal_normalizeNat` are copies of
+-- its private lemmas of those names. Sibling membership proofs that check sums of numbers given in
+-- binary need the same glue; it is kept private here so that maintainers can fold the copies into
+-- one shared lemma later.
+
 private theorem bitsVal_eq (a : List Bool) :
     bitsVal a = (a.headD false).toNat + 2 * bitsVal a.tail := by
   cases a with
@@ -511,6 +522,8 @@ private def checkRaw (x w : List Bool) : Bool :=
     all2 rowOkRaw [] (firstFrame (afterFrame x)) w &&
     all2 linkRaw (afterFrame (afterFrame x)) (delimit [] ++ w) (w ++ delimit [])
 
+-- Follows the private `verify` of the module
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 /-- **The verifier.** The instance and the certificate decode, and the check passes. -/
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := MultiModeRcpspFeasibilityInstance) q.1).isSome &&
@@ -518,6 +531,8 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
+-- A copy of the private `decodeNat_eq_of_decode` of the module
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
@@ -527,6 +542,8 @@ private theorem isEmpty_eq_decide (p : List Bool) : p.isEmpty = decide (decodeNa
   | nil => rfl
   | cons b p => simp [decodeNat_eq_zero_iff]
 
+-- A copy of the private `blocks_of_decode` of the module
+-- `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`.
 private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ bs, undelimitBlocks x = some bs ∧
@@ -674,6 +691,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : MultiModeRcpspFeasibilityInst
   unfold checkRaw check
   rw [hinst, hrows, hlinks]
 
+-- `verify_of_decode`, `verify_of_decode_none_left` and `verify_of_decode_none_right` follow the
+-- private lemmas of those names in the module
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`; the last is a copy.
 private theorem verify_of_decode {x w : List Bool} {i : MultiModeRcpspFeasibilityInstance}
     {T : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
     verify (x, w) = check i T := by
@@ -731,6 +751,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (polyAppend hW (polyConst (delimit [])))
   exact combine Bool.and (combine Bool.and hinst hrows) hlinks
 
+-- Follows the private `polyVerify` of the module
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem polyVerify : IsPolyTime verify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
     Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
@@ -763,6 +785,8 @@ private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (l :
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
     omega
 
+-- A copy of the private `size_decodeNat_le` of the module
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
@@ -861,6 +885,9 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
       omega
 
 /-! ### Membership in NP -/
+
+-- The proof follows that of `conjunctiveBooleanQuery_mem_NP` in the module
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 
 /-- **MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
