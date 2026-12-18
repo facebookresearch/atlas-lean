@@ -120,8 +120,9 @@ private lemma normal (A : M) (hn : 0 < A.det) : ∃ a d : ℕ, 0<a ∧ 0<d ∧ a
 /-- **The full-level Hecke double cosets at a fixed positive determinant.**
 Two integral matrices of size two and the same positive determinant are in the same
 $\mathrm{SL}_2(\mathbb Z)$ double coset exactly when their entries have the same positive
-content (the gcd of their absolute values). Each coset contains exactly one positive
-diagonal pair $(a,d)$ with $a\mid d$ and $ad$ equal to the determinant; $a$ is the content.
+content (the gcd of their absolute values). For such a matrix $A$, there is exactly one pair
+of positive natural numbers $(a,d)$ such that $a\mid d$, $a$ is the content of $A$, $ad=\det A$,
+and $A$ lies in the double coset of the diagonal matrix $\mathrm{diag}(a,d)$.
 
 Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31, §5, Example 5.32, p. 82, gives the positive diagonal representatives. The content criterion is derived here. -/
 public theorem positive_determinant_hecke_double_coset_invariants (A : Matrix (Fin 2) (Fin 2) ℤ)
