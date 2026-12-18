@@ -2,7 +2,7 @@
 
 Euclidean volume inequalities, volume products and projections, and planar isoperimetric bounds.
 
-For volume products, see the [symmetric Mahler conjecture](../symmetric-mahler-volume-bound/symmetric-mahler-sharp-bound.md) and the [general Mahler conjecture](../nonsymmetric-mahler-volume/general-mahler-volume-product.md).
+For volume products, see the [symmetric Mahler conjecture](../symmetric-mahler-volume-bound/sharp-bound-and-hanner-equality/conjecture.md) and the [general Mahler conjecture](../nonsymmetric-mahler-volume/general-mahler-volume-product.md).
 
 - [Isoperimetric inequality](isoperimetric-inequality.md)
 - [Isodiametric inequality](isodiametric-inequality.md)
