@@ -22,6 +22,7 @@ rate is an explicit function of the flux fractions.
 
 ## Main definitions
 
+* `columnSums`: the column sums of the mass-fraction matrix.
 * `IsBalancedGrowthState`: balanced growth states of the density-constrained model.
 * `biomassFractions`, `fluxFractions`, `fractionTurnover`, `feasibleFluxFractions` and
   `growthFunction`: the quantities of the flux-fraction formulation.
@@ -124,15 +125,19 @@ entrywise, and division is real division with $t/0=0$. The construction consists
 - the biomass fractions $c\mapsto c/\rho$ and the flux fractions $(\mu,v)\mapsto v/(\mu\rho)$;
 - the turnover times $f\mapsto\tau(f)$;
 - the growth domain $\{f : D(\rho\,Mf,x)\text{ and }f\cdot\tau(f)\ne0\}$;
-- the growth function $\mu(f)=M_{ar}f_r/(f\cdot\tau(f))$;
+- the growth function, equal to $\mu(f)=M_{ar}f_r/(f\cdot\tau(f))$ on the growth domain;
 - the feasible set
   $\{f : D(\rho\,Mf,x),\ \gamma\cdot f=1,\ f\odot\tau(f)\ge0\text{ and }Mf\ge0\}$;
 - the maximizer predicate: $f$ is feasible and in the growth domain, and $\mu(g)\le\mu(f)$ for
   every feasible $g$ in the growth domain;
 
-together with the proof that its components are given by these formulas.
+together with the proof that its components are as described.
 
-Source: derived here. -/
+Source: H. Dourado, W. Liebermeister, O. Ebenhöh and M. J. Lercher, PLoS Comput. Biol. 19 (2023),
+e1011156, Results, "Growth modeling", Eqs. (3)–(8), and "A reformulation in terms of flux
+fractions f", Eqs. (9), (10), (12), (16) and (18)–(21) (not read; unverified). Derived here: the
+construction for arbitrary data, with no condition on $\rho$, $M$ or $\tau$ and with $t/0=0$, and
+the domain condition $D$. -/
 noncomputable def fluxFractionFormulation {I J X : Type*} [Fintype I] [Fintype J]
     (M : Matrix I J ℝ) (τ : (I → ℝ) → X → J → ℝ) (D : (I → ℝ) → X → Prop)
     (a : I) (r : J) (ρ : ℝ) (x : X) :
