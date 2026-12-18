@@ -4,7 +4,7 @@ Let $A,B,C$ be an ordered triple of Hermitian $2\times2$ complex matrices. Assum
 
 $$X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad Y=\begin{pmatrix}0&-i\\ i&0\end{pmatrix},\qquad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad \varepsilon\in\{1,-1\}.$$
 
-The two signs are inequivalent under a simultaneous unitary change of spin basis. Reflecting the third *spatial* axis changes the sign of its coefficient in the Pauli differential expression and therefore interchanges the two conventions. A spin basis change and a change of spatial orientation are distinct operations.
+The two signs are inequivalent under a simultaneous unitary change of spin basis.
 
 ## Depends on
 
@@ -15,6 +15,12 @@ The two signs are inequivalent under a simultaneous unitary change of spin basis
 
 - [Right Inner map map](../../../../../Analysis/not-yet-classified/unitary/right-inner-map-map.md): over the scalar algebra $\mathbb C$, a unitary preserves lengths. Set $P=-iAB$. It is a Hermitian involution anticommuting with $A$. Its complementary projections $(I\pm P)/2$ give two orthogonal eigenspaces, interchanged isometrically by $A$; each is thus a line. Choose a unit vector $w$ on the positive line and use the orthonormal basis $(w,Aw)$. In it $P=Z$, $A=X$, and $B=iAP=Y$.
 - [Every matrix is a combination of Pauli operators](../../../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-expansion-of-a-matrix.md): in this basis expand $C$ in $I,X,Y,Z$. Its anticommutators with $X$ and $Y$ force the coefficients of $I,X,Y$ to vanish. Then $C^2=I$ leaves $C=\pm Z$. The product $ABC=i\varepsilon I$ is unchanged by unitary conjugation, so the two signs cannot represent the same ordered triple in different spin bases.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Ivrii, §14.3.3, (14.3.6) and Remark 14.3.1, printed p. 399, uses the triple in the operator $\sum_{k=1}^{3}\big(-i\hbar\partial_{x_k}-eA_k(x)\big)\sigma_k$, and notes that the form with $-\sigma_3$ is brought to the standard one by replacing the coordinate $x_3$ with $-x_3$.
 
 ## Sources
 
