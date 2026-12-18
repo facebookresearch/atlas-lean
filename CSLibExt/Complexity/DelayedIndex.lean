@@ -296,21 +296,22 @@ The source does not prescribe this binary formula syntax. -/
 @[no_expose] def formulaValue (formula assignment : List Bool) : Option Bool :=
   execute assignment formula.length formula []
 
-/-- **A concrete SAT-based delayed padding language.**
-Enumerate all assignments up to the payload's length and ask whether any makes the formula
-true. Use this decision procedure inside the delayed exponent construction as well as for
-the payload itself; the exponent is not computed using an oracle for its own padded language.
+/-- **Satisfiability of a binary postfix NAND formula, by enumerating assignments.**
+The predicate is true exactly when some assignment of length at most the code length of the
+formula makes `formulaValue` return `some true`. This is the unpadded base predicate.
 
-Source: the padded satisfiability construction in Arora–Barak, joint 8 January 2007 draft,
-§3.4, proof of Theorem 3.4, pp. 68–69, <https://theory.cs.princeton.edu/complexity/book.pdf>.
+Source: the satisfiability language that is padded in Arora–Barak, joint 8 January 2007 draft,
+§3.4, proof of Theorem 3.4, p. 68, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 Assignment enumeration here is an explicit decider for short payloads, not polynomial-time SAT. -/
 @[no_expose] def satBase (formula : List Bool) : Bool :=
   (samples formula.length).any fun a => formulaValue formula a == some true
 
 /-- **The padded SAT language consists exactly of padded satisfiable formulas.**
 For the concrete base predicate, padded membership means there is a well-formed accepting
-formula assignment and precisely the suffix required by the exponent for that formula.
-The formula code, satisfying row and padding delimiter must all agree with the same payload.
+formula assignment, of length at most the formula's code length, and precisely the suffix
+required by the exponent for that formula. The formula code, satisfying row and padding
+delimiter must all agree with the same payload. The same base predicate is used for the
+payload and inside the exponent, through `index P satBase`.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §3.4, proof of Theorem 3.4, pp. 68–69,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
