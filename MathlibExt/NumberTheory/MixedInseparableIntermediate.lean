@@ -17,7 +17,7 @@ import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Tactic
 
 /-!
-# A mixed extension of the rational function plane with one intermediate field
+# The extension of $\mathbb F_p(X,Y)$ by a root of $Z^{p^2}+XZ^p+Y$
 
 Use $T$ as a parameter upstairs and put $Y=-T^{p^2}-XT^p$. The degree of this rational
 function gives the extension degree. A separable degree-$p$ factor after base change would
@@ -105,7 +105,8 @@ private lemma parameter_not_power (p : ℕ) [hp : Fact p.Prime] (w : RatFunc (Ra
 
 set_option maxHeartbeats 600000 in
 -- The concrete function field introduces several layers of scalar restriction.
-/-- **A mixed extension of the rational function plane has just one proper intermediate field.**
+/-- **The extension of $\mathbb F_p(X,Y)$ by a root of $Z^{p^2}+XZ^p+Y$ has just one proper
+intermediate field.**
 Over $k=\mathbb F_p(X,Y)$ the polynomial $Z^{p^2}+XZ^p+Y$ is irreducible. If $t$ is a root,
 $k(t^p)$ is the sole proper intermediate field: it is separable of degree $p$ over $k$,
 and $k(t)$ is purely inseparable of degree $p$ over it. Here the upper field is parametrized
