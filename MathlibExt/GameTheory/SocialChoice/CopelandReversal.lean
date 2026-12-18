@@ -58,17 +58,67 @@ private lemma reverse_net (P : Profile C V) (a b : C) :
 
 private def points (t : ℝ) (z : ℤ) : ℝ := if 0 < z then 1 else if z = 0 then t else 0
 
-/-- **Pairwise-win score with a specified tie credit.**
-On a finite candidate set and finite electorate with strict ballots, count one point for each
-pairwise win, zero for a loss and a fixed real $t$ for a tied contest. Do not compare a candidate
-with itself. The score orders candidates by larger totals; at $t=0$ it counts strict wins.
+open Classical in
+/-- **Pairwise-win score with a tie credit in any semiring.**
+Fix a semiring $K$ and a credit $t\in K$. On a finite candidate set and finite electorate with
+strict ballots, a candidate $a$ gets one point for each other candidate $b$ that a strict majority
+prefers $a$ to, zero when a strict majority prefers $b$ to $a$, and $t$ when neither has a strict
+majority. The score is the number of such wins plus $t$ times the number of such ties; $a$ is not
+compared with itself.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, notes p. 229, describes counting pairwise wins. Exercise
+13.9, p. 231, asks about reversal. The convention with a tie credit is defined here. -/
+def tieCreditScore {K : Type*} [Semiring K] {C V : Type*} [Fintype C] [Fintype V] (t : K)
+    (P : Profile C V) (a : C) : K :=
+  ((univ.filter fun b => b ≠ a ∧ CondorcetCycle.MajorityPrefers P a b).card : K) +
+    t * ((univ.filter fun b =>
+      b ≠ a ∧ ¬ CondorcetCycle.MajorityPrefers P a b ∧
+        ¬ CondorcetCycle.MajorityPrefers P b a).card : K)
+
+/-- **Pairwise-win score with a real tie credit.**
+On a finite candidate set and finite electorate with strict ballots, this is `tieCreditScore`
+with a real credit $t$: one point for each pairwise majority win, zero for a loss and $t$ for a
+contest with no strict majority either way, a candidate not being compared with itself. The
+score orders candidates by larger totals; at $t=0$ it counts strict wins.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, notes p. 229, describes counting pairwise wins. Exercise
 13.9, p. 231, asks about reversal. The convention with real tie credit is defined here. -/
 def score (t : ℝ) (P : Profile C V) (a : C) : ℝ :=
-  ∑ b ∈ univ.erase a, if 0 < netPreference P a b then 1
-    else if netPreference P a b = 0 then t else 0
+  tieCreditScore t P a
+
+/-- **The real tie-credit score as a sum over rivals.**
+For a finite strict-ballot profile, a candidate $a$ and a real credit $t$, the score of $a$ is
+the sum over the other candidates $b$ of $1$ if the net preference for $a$ over $b$ is positive,
+$t$ if it is zero, and $0$ if it is negative.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, notes p. 229, describes counting pairwise wins. This
+rewriting of the score through net preferences is proved here. -/
+theorem score_eq_sum (t : ℝ) (P : Profile C V) (a : C) :
+    score t P a = ∑ b ∈ univ.erase a, if 0 < netPreference P a b then 1
+      else if netPreference P a b = 0 then t else 0 := by
+  classical
+  change _ = ∑ b ∈ univ.erase a, points t (netPreference P a b)
+  have split (z : ℤ) : points t z = (if 0 < z then 1 else 0) + t * (if z = 0 then 1 else 0) := by
+    rcases lt_trichotomy z 0 with h | rfl | h
+    · simp [points, h.not_gt, h.ne]
+    · simp [points]
+    · simp [points, h, h.ne']
+  simp only [split, sum_add_distrib, ← mul_sum, sum_boole, score, tieCreditScore]
+  have tie (b : C) : (¬ CondorcetCycle.MajorityPrefers P a b ∧
+      ¬ CondorcetCycle.MajorityPrefers P b a) ↔ netPreference P a b = 0 := by
+    rw [majorityPrefers_iff_netPreference_pos, majorityPrefers_iff_netPreference_pos,
+      netPreference_antisymm P b a]
+    omega
+  congr 1
+  · congr 2; ext b; simp [majorityPrefers_iff_netPreference_pos, and_comm]
+  · congr 3; ext b; simp only [mem_filter, mem_univ, mem_erase, true_and, ← tie]; tauto
+
+private lemma score_eq_points (t : ℝ) (P : Profile C V) (a : C) :
+    score t P a = ∑ b ∈ univ.erase a, points t (netPreference P a b) :=
+  score_eq_sum t P a
 
 /-- **The number of tied rivals.**
 For one candidate in a finite strict-ballot electorate on a finite slate, count the distinct
@@ -99,8 +149,7 @@ authors' version of 13 December 2016, Exercise 13.9, p. 231, asks about reversal
 candidate-dependent correction for ties and the half-credit consequence are proved here. -/
 theorem score_reflection (t : ℝ) (P : Profile C V) (a : C) :
     score t (reverse P) a + score t P a = (Fintype.card C : ℝ) - 1 + (2 * t - 1) * ties P a := by
-  change (∑ b ∈ univ.erase a, points t (netPreference (reverse P) a b)) +
-      (∑ b ∈ univ.erase a, points t (netPreference P a b)) = _
+  rw [score_eq_points, score_eq_points]
   simp only [reverse_net, ← sum_add_distrib, pair_reflect]
   rw [sum_add_distrib, ← mul_sum, sum_boole, sum_const, nsmul_eq_mul]
   simp [ties, card_erase_of_mem, Nat.cast_pred (Fintype.card_pos_iff.mpr ⟨a⟩)]
@@ -119,6 +168,7 @@ theorem equal_ties_reverses (t : ℝ) (P : Profile C V) (same : ∀ a b, ties P 
   have ha := score_reflection t P a; have hb := score_reflection t P b
   rw [same a b] at ha; constructor <;> intro h <;> linarith
 
+omit [DecidableEq C] in
 /-- **Counting strict wins is reversal symmetric for an odd electorate.**
 On any finite slate with an odd number of strict ballots, reversing all the ballots reverses
 the full weak ranking by number of pairwise wins. Score ties between candidates remain ties;
@@ -129,6 +179,7 @@ authors' version of 13 December 2016, notes p. 229, describes the win-count rule
 13.9, p. 231, asks about reversal. This odd-electorate qualification is proved here. -/
 theorem odd_win_reversal (P : Profile C V) (odd : Odd (Fintype.card V)) (a b : C) :
     score 0 (reverse P) a ≤ score 0 (reverse P) b ↔ score 0 P b ≤ score 0 P a := by
+  classical
   have zero (x : C) : ties P x = 0 := by
     unfold ties; apply card_eq_zero.mpr; apply filter_eq_empty_iff.mpr
     intro y hy tie
@@ -191,7 +242,7 @@ theorem signed_reversal (P : Profile C V) (a : C) :
 private lemma strict_wins (P : Profile C V) (a : C) : score 0 P a =
     ((univ.filter fun b => 0 < netPreference P a b).card : ℝ) := by
   classical
-  simp only [score, ite_self, sum_boole]
+  simp only [score_eq_points, points, ite_self, sum_boole]
   congr 2; ext b
   by_cases eq : b = a <;> simp [eq, netPreference_self]
 
@@ -200,9 +251,10 @@ private lemma split_score (t : ℝ) (P : Profile C V) (a : C) :
   classical
   have split (z : ℤ) : points t z = points 0 z + t * (if z = 0 then 1 else 0) := by
     by_cases hz : z = 0 <;> simp [points, hz]
-  change (∑ b ∈ univ.erase a, points t (netPreference P a b)) = _
+  rw [score_eq_points, score_eq_points]
   simp only [split, sum_add_distrib, ← mul_sum, sum_boole]; rfl
 
+omit [DecidableEq C] in
 /-- **Half-credit Copeland ranks by wins minus losses.**
 With strict individual rankings on a finite nonempty slate, one point per win and half a point
 per tied pair give the same full weak ordering as counting wins minus losses. More precisely,
@@ -259,14 +311,16 @@ theorem witness_scores (t : ℝ) (a : Fin 4) :
     score t sixBallots a = (if a = 3 then 3 * t else 1 + t) ∧
     score t (reverse sixBallots) a = (if a = 3 then 3 * t else 1 + t) := by
   fin_cases a <;>
-    simp [score, sum_erase_eq_sub, Fin.sum_univ_succ, reverse_net, witness_margin] <;> ring
+    simp [score_eq_sum, sum_erase_eq_sub, Fin.sum_univ_succ, reverse_net,
+      witness_margin] <;> ring
 
 /-- **Universal reversal classifies the credit for a tied pair.**
 Give one point for a pairwise victory, zero for a defeat and a fixed real $t$ for a tied
-contest. On every nonempty finite slate and finite strict-ballot electorate, the full weak
-social score ranking reverses upon reversing the ballots if and only if $t=1 / 2$ is used
-universally. The necessity already follows on four candidates and six voters. This is about
-raw score comparisons; it is not a claim that a fixed priority order reverses a resolved tie.
+contest. The full weak social score ranking reverses upon reversing the ballots for every
+strict-ballot profile with candidates labelled by `Fin (m + 1)` and voters by `Fin n`, for all
+$m$ and $n$, if and only if $t=1 / 2$. The necessity already follows on four candidates and
+six voters. This is about raw score comparisons; it is not a claim that a fixed priority order
+reverses a resolved tie.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.9, p. 231, asks about the textbook rules.

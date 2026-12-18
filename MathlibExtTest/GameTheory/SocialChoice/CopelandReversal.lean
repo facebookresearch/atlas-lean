@@ -58,7 +58,7 @@ example : ties twoBallots 0 = 0 ∧ ties twoBallots 1 = 1 ∧ ∀ a b,
   · unfold ties; simp only [margin]; decide
   · unfold ties; simp only [margin]; decide
   · intro a b; fin_cases a <;> fin_cases b <;>
-      norm_num [score, rev_margin, margin] <;> decide
+      norm_num [score_eq_sum, rev_margin, margin] <;> decide
 
 -- A tied majority contest isn't a tie on an individual strict ballot; odd profiles never
 -- have the former. This applies to every strict profile, not just an enumerated witness.

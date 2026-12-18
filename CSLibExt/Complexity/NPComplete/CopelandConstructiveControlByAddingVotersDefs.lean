@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Order.Field.Rat
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.GameTheory.SocialChoice.CondorcetCycle
+public import MathlibExt.GameTheory.SocialChoice.CopelandReversal
 public import CSLibExt.Complexity.NPComplete.CondorcetConstructiveControlByAddingVotersDefs
 
 /-!
@@ -59,15 +60,12 @@ open CondorcetConstructiveControlByAddingVoters
   (CondorcetConstructiveControlByAddingVotersInstance profile)
 open MathlibExt.GameTheory.SocialChoice.CondorcetCycle (MajorityPrefers)
 
-open Classical in
 /-- The Copeland^α score of candidate `a` under profile `P`: one point for each other candidate
 `b` that a majority prefers `a` to, plus `α` points for each other candidate `b` tied with `a`
 (no majority either way). -/
 noncomputable def copelandScore (α : ℚ) {Alt Voter : Type} [Fintype Alt] [Fintype Voter]
     (P : MathlibExt.GameTheory.SocialChoice.ArrowWanted.Profile Alt Voter) (a : Alt) : ℚ :=
-  ((Finset.univ.filter fun b => b ≠ a ∧ MajorityPrefers P a b).card : ℚ) +
-    α * ((Finset.univ.filter fun b =>
-      b ≠ a ∧ ¬ MajorityPrefers P a b ∧ ¬ MajorityPrefers P b a).card : ℚ)
+  MathlibExt.GameTheory.SocialChoice.CopelandReversal.tieCreditScore α P a
 
 /-- For `p < m`, every other candidate has a strictly smaller Copeland^α score than `p` in `E`.
 For `p ≥ m`, there are no comparisons and the predicate holds. -/

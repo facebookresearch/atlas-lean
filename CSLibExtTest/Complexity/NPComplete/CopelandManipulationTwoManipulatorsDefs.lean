@@ -13,6 +13,7 @@ import Mathlib.Data.List.Permutation
 
 namespace MetaMathlibExt.Complexity.NPComplete.CopelandManipulationTwoManipulators
 
+open MathlibExt.GameTheory.SocialChoice.CopelandReversal (tieCreditScore)
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
 open MathlibExt.GameTheory.SocialChoice.CondorcetCycle (MajorityPrefers supporters)
 open BordaManipulationTwoManipulators (BordaManipulationInstance IsVote WellFormed)
@@ -45,7 +46,7 @@ private abbrev no : BordaManipulationInstance := (3, [[1, 2, 0], [1, 2, 0], [1, 
 
 /-- With an odd number of voters nobody ties, so `0` wins for every `α`. -/
 private theorem yes_winner (α : ℚ) : IsCopelandWinner α 3 ([[1, 2, 0]] ++ [[0, 1, 2], [0, 1, 2]]) 0 := by
-  unfold IsCopelandWinner copelandScore
+  unfold IsCopelandWinner copelandScore tieCreditScore
   simp only [majority_iff]
   have hwins : ∀ a d : Fin 3, (a : ℕ) = 0 →
       (Finset.univ.filter fun b : Fin 3 => b ≠ d ∧ ([[1, 2, 0]] ++ [[0, 1, 2], [0, 1, 2]]).length <
@@ -83,7 +84,8 @@ example :
       copelandManipulationDec 1 (bitEncode no) = false := by
   have hf : ∀ α : ℚ, α = 0 ∨ α = 1 / 2 ∨ α = 1 → ¬ CopelandManipulationFeasible α no := by
     rintro α (rfl | rfl | rfl) <;> rw [feasible_iff] <;>
-      unfold IsCopelandWinner copelandScore <;> simp only [majority_iff] <;> decide +kernel
+      unfold IsCopelandWinner copelandScore tieCreditScore <;> simp only [majority_iff] <;>
+        decide +kernel
   have h0 := hf 0 (Or.inl rfl)
   have h2 := hf (1 / 2) (Or.inr (Or.inl rfl))
   have h1 := hf 1 (Or.inr (Or.inr rfl))

@@ -11,6 +11,7 @@ import CSLibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVotersD
 
 namespace MetaMathlibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVoters
 
+open MathlibExt.GameTheory.SocialChoice.CopelandReversal (tieCreditScore)
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
 open MathlibExt.GameTheory.SocialChoice.CondorcetCycle (MajorityPrefers supporters)
 open CondorcetConstructiveControlByAddingVoters
@@ -52,7 +53,7 @@ private theorem no_wellFormed : WellFormed no := by unfold WellFormed; decide
 
 /-- After registering `0 1 2`, `0` is the unique Copeland^α winner for every `α`. -/
 private theorem winner_after (α : ℚ) : IsUniqueCopelandWinner α 3 (registered ++ [[0, 1, 2]]) 0 := by
-  unfold IsUniqueCopelandWinner copelandScore
+  unfold IsUniqueCopelandWinner copelandScore tieCreditScore
   simp only [majority_iff]
   have h0 : ∀ a d : Fin 3, (a : ℕ) = 0 → d ≠ a →
       ((Finset.univ.filter fun b : Fin 3 => b ≠ d ∧ (registered ++ [[0, 1, 2]]).length <
@@ -95,13 +96,14 @@ example :
       copelandConstructiveControlByAddingVotersDec (1 / 2) (bitEncode no) = true := by
   have h1 : ¬ CopelandConstructiveControlByAddingVotersFeasible 1 no := by
     rw [feasible_iff]
-    unfold IsUniqueCopelandWinner copelandScore
+    unfold IsUniqueCopelandWinner copelandScore tieCreditScore
     simp only [majority_iff]
     decide +kernel
   have hlow : ∀ α : ℚ, α = 0 ∨ α = 1 / 2 →
       CopelandConstructiveControlByAddingVotersFeasible α no := by
     rintro α (rfl | rfl) <;> refine ⟨[], by simp, by decide, ?_⟩ <;>
-      unfold IsUniqueCopelandWinner copelandScore <;> simp only [majority_iff] <;> decide +kernel
+      unfold IsUniqueCopelandWinner copelandScore tieCreditScore <;> simp only [majority_iff] <;>
+        decide +kernel
   refine ⟨by simp [copelandConstructiveControlByAddingVotersDec, bitDecode_bitEncode, h1], ?_, ?_⟩
   · simp [copelandConstructiveControlByAddingVotersDec, bitDecode_bitEncode, no_wellFormed,
       hlow 0 (Or.inl rfl)]
