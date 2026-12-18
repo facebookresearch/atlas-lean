@@ -23,8 +23,6 @@ every coordinate copy; its elements are therefore central in every coordinate, h
 ## Main results
 
 * `MonoidHom.injective_of_mulSingle_of_center_eq_bot`: injectivity.
-* `MonoidHom.card_pi_le_card_of_mulSingle_of_center_eq_bot`: the resulting bound
-  `#K ^ #ι ≤ #G` for finite groups.
 -/
 
 @[expose] public section
@@ -68,13 +66,5 @@ theorem injective_of_mulSingle_of_center_eq_bot (φ : (ι → K) →* G)
   apply mul_inv_eq_one.mp
   apply hker
   rw [map_mul, map_inv, hxz, mul_inv_cancel]
-
-/-- For finite groups, a homomorphism `(ι → K) →* G` that is injective on each coordinate copy of a
-group `K` with trivial centre gives `#(ι → K) ≤ #G`. -/
-theorem card_pi_le_card_of_mulSingle_of_center_eq_bot [Fintype ι] [Fintype K] [Fintype G]
-    (φ : (ι → K) →* G) (hcoord : ∀ (i : ι) (x : K), φ (Pi.mulSingle i x) = 1 → x = 1)
-    (hcenter : Subgroup.center K = ⊥) :
-    Fintype.card (ι → K) ≤ Fintype.card G :=
-  Fintype.card_le_of_injective φ (φ.injective_of_mulSingle_of_center_eq_bot hcoord hcenter)
 
 end MonoidHom

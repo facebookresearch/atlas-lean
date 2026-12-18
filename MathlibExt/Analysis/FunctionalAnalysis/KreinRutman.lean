@@ -322,7 +322,7 @@ private theorem kr_resolvent_pos_of_norm_lt
 
 -- N5
 private theorem kr_resolvent_pos_sub
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (S : C(K, ℝ) →L[ℝ] C(K, ℝ))
     (ν : ℝ) (hν : ν ∈ resolventSet ℝ S)
     (hRpos : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (resolvent S ν f) x)

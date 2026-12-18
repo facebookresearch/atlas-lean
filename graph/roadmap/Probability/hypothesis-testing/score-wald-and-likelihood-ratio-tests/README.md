@@ -8,6 +8,8 @@
 - [Squared normalized Gaussian is chi-square with one degree of freedom](gaussian-real-map-sq-div.md)
 - [Law of the positive part squared of a standard normal variable](gaussian-real-map-max-zero-sq.md)
 - [Asymptotic law of the Pearson chi-square test of independence](pearson-chi-square-test-of-independence.md)
+- [Pearson's chi-square statistic for independence in a two-way table](pearson-chi-square-statistic-for-independence-in-a-two-way-table.md)
+- [Margin frequencies solve the modified minimum chi-square equations of the independence model](margin-frequencies-solve-the-minimum-chi-square-equations-of-independence.md)
 
 ## Asymptotic tests
 
@@ -22,6 +24,7 @@
 - [Wilks' theorem, supremum form](tendsto-in-distribution-two-mul-i-sup-lo.md)
 - [Likelihood ratio on the boundary](tendsto-in-distribution-two-mul-log-like-2.md)
 - [Asymptotic normality of the difference of two sample proportions](asymptotic-difference-in-proportions-interval.md)
+- [Wald interval for the difference of two proportions](wald-interval-for-the-difference-of-two-proportions.md)
 
 ## Kernel score statistics
 

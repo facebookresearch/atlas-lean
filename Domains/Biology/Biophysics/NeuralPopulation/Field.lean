@@ -40,6 +40,35 @@ Jacobian.
 
 namespace MathlibExt.Biology.Biophysics.NeuralPopulation.Field
 
+/-- If the inner map `u` has derivative `d` at `z` and the gain `f` has derivative
+`f'` at `u z`, then the refractory self-term `z' ↦ (-z' + (1 - r * z') * f (u z')) / tau`
+has derivative `(-1 - r * f (u z) + (1 - r * z) * f' * d) / tau` at `z`. -/
+private lemma hasDerivAt_refractory_self {r tau z d f' : ℝ} {f u : ℝ → ℝ}
+    (hu : HasDerivAt u d z) (hf : HasDerivAt f f' (u z)) :
+    HasDerivAt (fun z' => (-z' + (1 - r * z') * f (u z')) / tau)
+      ((-1 - r * f (u z) + (1 - r * z) * f' * d) / tau) z := by
+  have h_id : HasDerivAt (fun z' : ℝ => z') 1 z := hasDerivAt_id' z
+  have h_neg : HasDerivAt (fun z' : ℝ => -z') (-1) z := h_id.fun_neg
+  have h_ref : HasDerivAt (fun z' : ℝ => 1 - r * z') (-r) z := by
+    have h := HasDerivAt.const_sub 1 (HasDerivAt.const_mul r h_id)
+    convert h using 1
+    ring
+  have h_comp : HasDerivAt (fun z' => f (u z')) (f' * d) z := hf.comp z hu
+  have h_sum := h_neg.fun_add (h_ref.fun_mul h_comp)
+  convert h_sum.div_const tau using 1
+  ring
+
+/-- If the inner map `u` has derivative `d` at `z` and the gain `f` has derivative
+`f'` at `u z`, then for constants `c` and `k` the map `z' ↦ (c + k * f (u z')) / tau`
+has derivative `k * f' * d / tau` at `z`. -/
+private lemma hasDerivAt_const_add_mul_comp_div {c k tau z d f' : ℝ} {f u : ℝ → ℝ}
+    (hu : HasDerivAt u d z) (hf : HasDerivAt f f' (u z)) :
+    HasDerivAt (fun z' => (c + k * f (u z')) / tau) (k * f' * d / tau) z := by
+  have h_comp : HasDerivAt (fun z' => f (u z')) (f' * d) z := hf.comp z hu
+  have h_sum := (hasDerivAt_const z c).fun_add (h_comp.const_mul k)
+  convert h_sum.div_const tau using 1
+  ring
+
 /-- **Wilson-Cowan field derivatives (E population).** For the field
 component `E(x, y) = (-x + (1 - rE * x) * fE (hE - wEI * y + wEE * x)) / tauE`
 with gain `fE` differentiable at the E input with derivative `fE'`,
@@ -56,52 +85,17 @@ theorem rate_field_E_deriv {tauE rE x y hE wEI wEE : ℝ} {fE : ℝ → ℝ} {fE
     HasDerivAt (fun y' => (-x + (1 - rE * x) * fE (hE - wEI * y' + wEE * x)) / tauE)
       ((1 - rE * x) * fE' * (-wEI) / tauE) y := by
   constructor
-  · have h_id : HasDerivAt (fun x' : ℝ => x') 1 x := hasDerivAt_id' x
-    have h_neg : HasDerivAt (fun x' : ℝ => -x') (-1) x := h_id.fun_neg
-    have h_mul : HasDerivAt (fun x' : ℝ => rE * x') (rE * 1) x :=
-      HasDerivAt.const_mul rE h_id
-    have h_ref : HasDerivAt (fun x' : ℝ => 1 - rE * x') (-rE) x := by
-      have h := HasDerivAt.const_sub 1 h_mul
+  · have h_inner : HasDerivAt (fun x' : ℝ => hE - wEI * y + wEE * x') wEE x := by
+      have h := HasDerivAt.const_add (hE - wEI * y) (HasDerivAt.const_mul wEE (hasDerivAt_id' x))
       convert h using 1
       ring
-    have h_wEE : HasDerivAt (fun x' : ℝ => wEE * x') (wEE * 1) x :=
-      HasDerivAt.const_mul wEE h_id
-    have h_inner : HasDerivAt (fun x' : ℝ => hE - wEI * y + wEE * x') wEE x := by
-      have h := HasDerivAt.const_add (hE - wEI * y) h_wEE
+    exact hasDerivAt_refractory_self h_inner hfE
+  · have h_inner : HasDerivAt (fun y' : ℝ => hE - wEI * y' + wEE * x) (-wEI) y := by
+      have h := (HasDerivAt.const_sub hE (HasDerivAt.const_mul wEI (hasDerivAt_id' y))).add_const
+        (wEE * x)
       convert h using 1
       ring
-    have h_comp : HasDerivAt (fun x' : ℝ => fE (hE - wEI * y + wEE * x')) (fE' * wEE) x :=
-      hfE.comp x h_inner
-    have h_prod : HasDerivAt (fun x' : ℝ => (1 - rE * x') * fE (hE - wEI * y + wEE * x'))
-        ((-rE) * fE (hE - wEI * y + wEE * x) + (1 - rE * x) * (fE' * wEE)) x :=
-      h_ref.fun_mul h_comp
-    have h_sum : HasDerivAt (fun x' : ℝ => -x' + (1 - rE * x') * fE (hE - wEI * y + wEE * x'))
-        ((-1) + ((-rE) * fE (hE - wEI * y + wEE * x) + (1 - rE * x) * (fE' * wEE))) x :=
-      h_neg.fun_add h_prod
-    have h_div := h_sum.div_const tauE
-    convert h_div using 1
-    ring
-  · have h_id : HasDerivAt (fun y' : ℝ => y') 1 y := hasDerivAt_id' y
-    have h_mul : HasDerivAt (fun y' : ℝ => wEI * y') (wEI * 1) y :=
-      HasDerivAt.const_mul wEI h_id
-    have h_sub : HasDerivAt (fun y' : ℝ => hE - wEI * y') (-(wEI * 1)) y :=
-      HasDerivAt.const_sub hE h_mul
-    have h_inner : HasDerivAt (fun y' : ℝ => hE - wEI * y' + wEE * x) (-wEI) y := by
-      have h := h_sub.add_const (wEE * x)
-      convert h using 1
-      ring
-    have h_comp : HasDerivAt (fun y' : ℝ => fE (hE - wEI * y' + wEE * x)) (fE' * (-wEI)) y :=
-      hfE.comp y h_inner
-    have h_prod : HasDerivAt (fun y' : ℝ => (1 - rE * x) * fE (hE - wEI * y' + wEE * x))
-        ((1 - rE * x) * (fE' * (-wEI))) y :=
-      HasDerivAt.const_mul (1 - rE * x) h_comp
-    have h_const : HasDerivAt (fun _ : ℝ => -x) 0 y := hasDerivAt_const y (-x)
-    have h_sum : HasDerivAt (fun y' : ℝ => -x + (1 - rE * x) * fE (hE - wEI * y' + wEE * x))
-        (0 + (1 - rE * x) * (fE' * (-wEI))) y :=
-      h_const.fun_add h_prod
-    have h_div := h_sum.div_const tauE
-    convert h_div using 1
-    ring
+    exact hasDerivAt_const_add_mul_comp_div h_inner hfE
 
 /-- **Wilson-Cowan field derivatives (I population).** For
 `I(x, y) = (-y + (1 - rI * y) * fI (hI + wIE * x - wII * y)) / tauI`
@@ -116,51 +110,16 @@ theorem rate_field_I_deriv {tauI rI x y hI wIE wII : ℝ} {fI : ℝ → ℝ} {fI
     HasDerivAt (fun x' => (-y + (1 - rI * y) * fI (hI + wIE * x' - wII * y)) / tauI)
       ((1 - rI * y) * fI' * wIE / tauI) x := by
   constructor
-  · have h_id : HasDerivAt (fun y' : ℝ => y') 1 y := hasDerivAt_id' y
-    have h_neg : HasDerivAt (fun y' : ℝ => -y') (-1) y := h_id.fun_neg
-    have h_mul : HasDerivAt (fun y' : ℝ => rI * y') (rI * 1) y :=
-      HasDerivAt.const_mul rI h_id
-    have h_ref : HasDerivAt (fun y' : ℝ => 1 - rI * y') (-rI) y := by
-      have h := HasDerivAt.const_sub 1 h_mul
+  · have h_inner : HasDerivAt (fun y' : ℝ => hI + wIE * x - wII * y') (-wII) y := by
+      have h := HasDerivAt.const_sub (hI + wIE * x) (HasDerivAt.const_mul wII (hasDerivAt_id' y))
       convert h using 1
       ring
-    have h_wII : HasDerivAt (fun y' : ℝ => wII * y') (wII * 1) y :=
-      HasDerivAt.const_mul wII h_id
-    have h_inner : HasDerivAt (fun y' : ℝ => hI + wIE * x - wII * y') (-wII) y := by
-      have h := HasDerivAt.const_sub (hI + wIE * x) h_wII
+    exact hasDerivAt_refractory_self h_inner hfI
+  · have h_inner : HasDerivAt (fun x' : ℝ => hI + wIE * x' - wII * y) wIE x := by
+      have h := (HasDerivAt.const_add hI (HasDerivAt.const_mul wIE (hasDerivAt_id' x))).sub_const
+        (wII * y)
       convert h using 1
       ring
-    have h_comp : HasDerivAt (fun y' : ℝ => fI (hI + wIE * x - wII * y')) (fI' * (-wII)) y :=
-      hfI.comp y h_inner
-    have h_prod : HasDerivAt (fun y' : ℝ => (1 - rI * y') * fI (hI + wIE * x - wII * y'))
-        ((-rI) * fI (hI + wIE * x - wII * y) + (1 - rI * y) * (fI' * (-wII))) y :=
-      h_ref.fun_mul h_comp
-    have h_sum : HasDerivAt (fun y' : ℝ => -y' + (1 - rI * y') * fI (hI + wIE * x - wII * y'))
-        ((-1) + ((-rI) * fI (hI + wIE * x - wII * y) + (1 - rI * y) * (fI' * (-wII)))) y :=
-      h_neg.fun_add h_prod
-    have h_div := h_sum.div_const tauI
-    convert h_div using 1
-    ring
-  · have h_id : HasDerivAt (fun x' : ℝ => x') 1 x := hasDerivAt_id' x
-    have h_mul : HasDerivAt (fun x' : ℝ => wIE * x') (wIE * 1) x :=
-      HasDerivAt.const_mul wIE h_id
-    have h_add : HasDerivAt (fun x' : ℝ => hI + wIE * x') (wIE * 1) x :=
-      HasDerivAt.const_add hI h_mul
-    have h_inner : HasDerivAt (fun x' : ℝ => hI + wIE * x' - wII * y) wIE x := by
-      have h := h_add.sub_const (wII * y)
-      convert h using 1
-      ring
-    have h_comp : HasDerivAt (fun x' : ℝ => fI (hI + wIE * x' - wII * y)) (fI' * wIE) x :=
-      hfI.comp x h_inner
-    have h_prod : HasDerivAt (fun x' : ℝ => (1 - rI * y) * fI (hI + wIE * x' - wII * y))
-        ((1 - rI * y) * (fI' * wIE)) x :=
-      HasDerivAt.const_mul (1 - rI * y) h_comp
-    have h_const : HasDerivAt (fun _ : ℝ => -y) 0 x := hasDerivAt_const x (-y)
-    have h_sum : HasDerivAt (fun x' : ℝ => -y + (1 - rI * y) * fI (hI + wIE * x' - wII * y))
-        (0 + (1 - rI * y) * (fI' * wIE)) x :=
-      h_const.fun_add h_prod
-    have h_div := h_sum.div_const tauI
-    convert h_div using 1
-    ring
+    exact hasDerivAt_const_add_mul_comp_div h_inner hfI
 
 end MathlibExt.Biology.Biophysics.NeuralPopulation.Field

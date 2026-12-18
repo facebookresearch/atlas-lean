@@ -16,6 +16,7 @@ public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.Group.Prod
 public import Mathlib.Algebra.Group.Nat.Defs
 import all Batteries.Data.UnionFind.Basic
+import CSLibExt.Algorithms.Lean.DataStructures.UnionFind.Rank
 
 /-!
 # Connected components using the canonical union-find
@@ -220,13 +221,6 @@ private theorem checkSize (uf : UnionFind) (x y : Fin uf.size) :
   split
   simp_all
 
-private theorem unionSize (uf : UnionFind) (x y : Fin uf.size) :
-    (uf.union x y).size = uf.size := by
-  unfold UnionFind.union
-  split
-  dsimp only
-  simp_all [UnionFind.size, UnionFind.link, UnionFind.linkAux_size]
-
 private theorem merge_of_equiv (self : UnionFind) (x y : Nat)
     (hxy : UnionFind.Equiv self x y) (a b : Nat) :
     UnionFind.Equiv self a b ↔
@@ -254,7 +248,7 @@ private def processEdge (n : Nat) (state : {s : UnionFind // s.size = n})
       TimeM.tick (0, 0, 1)
       let x' := Fin.cast hc.symm edge.1
       let y' := Fin.cast hc.symm edge.2
-      pure ⟨checked.1.union x' y', (unionSize checked.1 x' y').trans hc⟩) state edge
+      pure ⟨checked.1.union x' y', (UnionByRank.size_union checked.1 x' y').trans hc⟩) state edge
 
 private theorem processEdge_equiv (n : Nat) (state : {s : UnionFind // s.size = n})
     (edge : Fin n × Fin n) (a b : Nat) :
@@ -344,7 +338,7 @@ public def connectedComponents (n : Nat) (edges : List (Fin n × Fin n)) :
       TimeM.tick (0, 0, 1)
       let x' := Fin.cast hc.symm edge.1
       let y' := Fin.cast hc.symm edge.2
-      pure ⟨checked.1.union x' y', (unionSize checked.1 x' y').trans hc⟩) initial
+      pure ⟨checked.1.union x' y', (UnionByRank.size_union checked.1 x' y').trans hc⟩) initial
 
 private theorem allocateVertices_rootD (n i : Nat) :
     (allocateVertices n).ret.val.rootD i = i := by

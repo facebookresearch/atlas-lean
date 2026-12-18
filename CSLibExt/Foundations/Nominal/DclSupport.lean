@@ -332,19 +332,14 @@ noncomputable def dclSupp (sys : DclSystem G Imag) (x : X) : Finset Imag := by
   classical
   exact (Nat.find_spec (sys.exists_closed_support x)).choose
 
-theorem dclSupp_spec (sys : DclSystem G Imag) (x : X) :
-    sys.IsClosed (sys.dclSupp x) ∧ (sys.dclSupp x).card =
-      (by classical exact Nat.find (sys.exists_closed_support x)) ∧
-      MulAction.Supports G (sys.dclSupp x : Set Imag) x := by
+theorem isClosed_dclSupp (sys : DclSystem G Imag) (x : X) : sys.IsClosed (sys.dclSupp x) := by
   classical
-  exact (Nat.find_spec (sys.exists_closed_support x)).choose_spec
-
-theorem isClosed_dclSupp (sys : DclSystem G Imag) (x : X) : sys.IsClosed (sys.dclSupp x) :=
-  (sys.dclSupp_spec x).1
+  exact (Nat.find_spec (sys.exists_closed_support x)).choose_spec.1
 
 theorem dclSupp_supports (sys : DclSystem G Imag) (x : X) :
-    MulAction.Supports G (sys.dclSupp x : Set Imag) x :=
-  (sys.dclSupp_spec x).2.2
+    MulAction.Supports G (sys.dclSupp x : Set Imag) x := by
+  classical
+  exact (Nat.find_spec (sys.exists_closed_support x)).choose_spec.2.2
 
 /-- **Minimality of `dclSupp`.** Every `dcl`-closed finite support of `x` contains `sys.dclSupp x`.
 -/
@@ -352,7 +347,7 @@ theorem dclSupp_subset_of_isClosed (sys : DclSystem G Imag) {x : X} {T : Finset 
     (hT : sys.IsClosed T) (hsup : MulAction.Supports G (T : Set Imag) x) :
     sys.dclSupp x ⊆ T := by
   classical
-  have hspec := sys.dclSupp_spec x
+  have hspec := (Nat.find_spec (sys.exists_closed_support x)).choose_spec
   have hcl : sys.IsClosed (sys.dclSupp x) := hspec.1
   have hcard : (sys.dclSupp x).card = Nat.find (sys.exists_closed_support x) := hspec.2.1
   have hS : MulAction.Supports G (sys.dclSupp x : Set Imag) x := hspec.2.2

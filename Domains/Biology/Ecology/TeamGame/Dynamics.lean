@@ -64,7 +64,7 @@ open scoped ENNReal Topology
 namespace Domains.Biology.Ecology.TeamGame
 
 open MathlibExt.Analysis.ODE.LinearFlow
-open MathlibExt.MeasureTheory.LpProbability (weightedIntegral_apply lpInclusion coeFn_lpInclusion)
+open MathlibExt.MeasureTheory.LpProbability (weightedIntegral_apply lpInclusion)
 
 variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 
@@ -274,7 +274,11 @@ private theorem inner_lpInclusion (hp2 : 2 ≤ p) (f g : E) :
     inner ℝ (lpInclusion hp2 f) (lpInclusion hp2 g) = ∫ x, f x * g x ∂unitMeasure := by
   rw [MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_lpInclusion hp2 f, coeFn_lpInclusion hp2 g] with x h1 h2
+  have hf : lpInclusion hp2 f =ᵐ[unitMeasure] f :=
+    MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent hp2)
+  have hg : lpInclusion hp2 g =ᵐ[unitMeasure] g :=
+    MemLp.coeFn_toLp ((Lp.memLp g).mono_exponent hp2)
+  filter_upwards [hf, hg] with x h1 h2
   rw [h1, h2, real_inner_eq_re_inner, RCLike.re_to_real, real_inner_comm]
   simp
 
@@ -310,7 +314,9 @@ theorem eLpNorm_two_adaptiveSolution (hp2 : 2 ≤ p) {f₀ : E} (hw : mcaFunctio
     simpa [Function.comp_def, α, h0] using h
   have hc := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) fun s => (hd s).deriv
   have hnorm : ∀ g : E, ‖lpInclusion hp2 g‖ = (eLpNorm g 2 unitMeasure).toReal := fun g => by
-    rw [Lp.norm_def, eLpNorm_congr_ae (coeFn_lpInclusion hp2 g)]
+    have hg : lpInclusion hp2 g =ᵐ[unitMeasure] g :=
+      MemLp.coeFn_toLp ((Lp.memLp g).mono_exponent hp2)
+    rw [Lp.norm_def, eLpNorm_congr_ae hg]
   have hfin : ∀ g : E, eLpNorm g 2 unitMeasure ≠ ⊤ := fun g =>
     ((Lp.memLp g).mono_exponent hp2).eLpNorm_ne_top
   have := hc t 0

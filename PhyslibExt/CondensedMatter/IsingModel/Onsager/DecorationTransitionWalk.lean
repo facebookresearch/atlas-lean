@@ -343,7 +343,7 @@ lemma ons_KWmatDecorationWeightedPhase_entry_factor
       ons_decTransitionScalar, hstep]
 
 lemma ons_finsuppProd_sum_pow
-    {I E R : Type*} [Fintype I] [DecidableEq E] [CommMonoid R]
+    {I E R : Type*} [Fintype I] [CommMonoid R]
     (m : I → E →₀ ℕ) (weight : E → R) :
     (∑ i, m i).prod (fun edge n ↦ weight edge ^ n) =
       ∏ i, (m i).prod (fun edge n ↦ weight edge ^ n) := by

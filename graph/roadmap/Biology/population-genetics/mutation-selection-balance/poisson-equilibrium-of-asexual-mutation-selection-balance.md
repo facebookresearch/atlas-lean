@@ -26,7 +26,7 @@ Proof prerequisites:
 
 ## Remarks
 
-Johnson works with a strictly asexual population so large that it is in effect infinite; generations are discrete
+Johnson's population reproduces only asexually and is so large as to be effectively infinite; generations are discrete
 and do not overlap, and the life cycle has two events only, mutation and selection, so that their order is
 immaterial; he counts the population after mutation and before selection, lets the mutations that each individual
 gains in a generation be Poisson-distributed, the mean being $U$ for the wild-type subpopulation, and makes the
@@ -36,8 +36,8 @@ For selection, each individual's share of offspring is proportional to its fitne
 mutation here reduces fitness by a factor $e^{-s}$ rather than exactly $(1 - s)$ (p. 2390), and calls $\bar s$ the
 average drop in log fitness per mutation (p. 2389): in Johnson's usage, $s$ is the effect of a mutation on
 log-fitness and $\bar s$ its mean, not the $s$ of the statement. His recursion for mutation, (7), rests, he says, on
-the Laplace-transform convolution theorem, under which a sum of independent random variables has, as the LT of its
-distribution, the product of the separate LTs (p. 2391). Since an equilibrium distribution of fitness exists
+the Laplace-transform convolution theorem, by which the distribution of a sum of independent terms has as its LT the
+product of the terms' LTs (p. 2391). Since an equilibrium distribution of fitness exists
 whatever the highest fitness found in the population, he assumes, as he may, that a genotype of fitness $w = 1$, the
 fittest, is present, and gives the mean fitness $e^{-U}$ at equilibrium (p. 2391). When mutational effects fall into
 $n$ discrete classes, a fraction $\alpha_i$ of mutations lying in the $i$th class with effect $s_i$ on log-fitness,
@@ -53,15 +53,15 @@ confirming that the long-time limit of the dynamics coincides with the equilibri
 Gordo and Charlesworth (p. 1379): an asexual population of effectively infinite size that keeps receiving
 deleterious mutations reaches an equilibrium in which the constant arrival of new mutations is countered by
 selection, a deterministic balance between mutation and selection; if every mutation acts independently with the
-same effect, then, in a haploid population mating at random, the number of mutations an individual carries at
-equilibrium is Poisson with mean $u/s$ (Kimura and Maruyama 1966; Haigh 1978), with $u$ the mutation rate per genome
+same effect, then, in a haploid population mating at random, at equilibrium the mutation count of an individual
+follows a Poisson law with mean $u/s$ (Kimura and Maruyama 1966; Haigh 1978), with $u$ the mutation rate per genome
 and $s$ the selection coefficient acting against each deleterious mutation; at that deterministic equilibrium,
 $n_0 = N\exp(-u/s)$ of the $N$ breeding adults of a large population are mutation-free (the best or least-loaded
-class); and after the loss of the best class, the class with one mutation takes over as least-loaded. They start (p.
-1380) from mutation-selection balance in a haploid asexual population, $x_0 = \exp(-u/s)$ being the least-loaded
-class's frequency, an equilibrium that exists only if the best class has more than one individual
+class); and after the loss of the best class, the class with one mutation takes over as least-loaded. Their starting
+point (p. 1380) is mutation-selection balance in an asexual haploid population, with $x_0 = \exp(-u/s)$ for the
+least-loaded class's frequency, an equilibrium that exists only if the best class has more than one individual
 ($n_0 = Nx_0 > 1$); should the least-loaded class die out by chance ($x = 0$), the ratchet clicks, and the mean
-fitness falls towards the value $(1 - s)e^{-u}$ of a new deterministic equilibrium.
+fitness drops towards $(1 - s)e^{-u}$, its value at the next deterministic equilibrium.
 
 For asexual reproduction with a Poisson count of new mutations of mean $2M$, Kimura and Maruyama find that at an
 equilibrium leaving unchanged the frequency $f_0$ of individuals without mutant genes, the mean fitness is

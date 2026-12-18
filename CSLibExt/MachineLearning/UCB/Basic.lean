@@ -57,8 +57,6 @@ noncomputable def empMean (r : ℕ → ℝ) (s : ℕ) : ℝ := (∑ m ∈ range 
 /- The exploration bonus `√(2 log (1/δ) / s)`. -/
 noncomputable def bonus (δ : ℝ) (s : ℕ) : ℝ := √(2 * log (1 / δ) / s)
 
-theorem bonus_nonneg (δ : ℝ) (s : ℕ) : 0 ≤ bonus δ s := Real.sqrt_nonneg _
-
 /- The index of arm `i` after the history `h`: `+∞` if arm `i` has not been played, and otherwise
 the mean of its rewards plus `√(2 log (1/δ) / T_i)`, where `T_i` is its number of plays. -/
 noncomputable def ucbIndex (δ : ℝ) {t : ℕ} (h : History k t) (i : Fin k) : EReal :=

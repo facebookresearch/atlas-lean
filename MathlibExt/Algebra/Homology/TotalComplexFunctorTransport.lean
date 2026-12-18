@@ -52,27 +52,6 @@ noncomputable def totalNatIsoOfNatIso
   ((CategoryTheory.Functor.whiskeringRight E _ _).obj
     (totalFunctor C c₁ c₂ c₁₂)).mapIso e
 
-@[simp]
-theorem totalNatIsoOfNatIso_refl
-    (F : E ⥤ HomologicalComplex₂ C c₁ c₂) :
-    totalNatIsoOfNatIso c₁₂ (Iso.refl F) = Iso.refl _ :=
-  CategoryTheory.Functor.mapIso_refl _ _
-
-@[simp]
-theorem totalNatIsoOfNatIso_symm
-    {F G : E ⥤ HomologicalComplex₂ C c₁ c₂} (e : F ≅ G) :
-    totalNatIsoOfNatIso c₁₂ e.symm = (totalNatIsoOfNatIso c₁₂ e).symm :=
-  CategoryTheory.Functor.mapIso_symm _ _
-
-@[simp]
-theorem totalNatIsoOfNatIso_trans
-    {F G H : E ⥤ HomologicalComplex₂ C c₁ c₂}
-    (e : F ≅ G) (e' : G ≅ H) :
-    totalNatIsoOfNatIso c₁₂ (e.trans e') =
-      (totalNatIsoOfNatIso c₁₂ e).trans (totalNatIsoOfNatIso c₁₂ e') :=
-  CategoryTheory.Functor.mapIso_trans _ _ _
-
-
 end Model
 
 section ModelHomology
@@ -101,7 +80,7 @@ noncomputable def homologyNatIsoOfNatIso
 theorem homologyNatIsoOfNatIso_refl
     (F : E ⥤ HomologicalComplex₂ C c₁ c₂) (n : I₁₂) :
     homologyNatIsoOfNatIso c₁₂ (Iso.refl F) n = Iso.refl _ := by
-  rw [homologyNatIsoOfNatIso, totalNatIsoOfNatIso_refl]
+  rw [homologyNatIsoOfNatIso, totalNatIsoOfNatIso, CategoryTheory.Functor.mapIso_refl]
   exact CategoryTheory.Functor.mapIso_refl _ _
 
 @[simp]
@@ -110,7 +89,7 @@ theorem homologyNatIsoOfNatIso_symm
     (e : F ≅ G) (n : I₁₂) :
     homologyNatIsoOfNatIso c₁₂ e.symm n =
       (homologyNatIsoOfNatIso c₁₂ e n).symm := by
-  rw [homologyNatIsoOfNatIso, totalNatIsoOfNatIso_symm,
+  rw [homologyNatIsoOfNatIso, totalNatIsoOfNatIso, CategoryTheory.Functor.mapIso_symm,
     CategoryTheory.Functor.mapIso_symm]
   rfl
 
@@ -121,7 +100,7 @@ theorem homologyNatIsoOfNatIso_trans
     homologyNatIsoOfNatIso c₁₂ (e.trans e') n =
       (homologyNatIsoOfNatIso c₁₂ e n).trans
         (homologyNatIsoOfNatIso c₁₂ e' n) := by
-  rw [homologyNatIsoOfNatIso, totalNatIsoOfNatIso_trans,
+  rw [homologyNatIsoOfNatIso, totalNatIsoOfNatIso, CategoryTheory.Functor.mapIso_trans,
     CategoryTheory.Functor.mapIso_trans]
   rfl
 

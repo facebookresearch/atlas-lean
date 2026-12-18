@@ -328,9 +328,6 @@ partitions). Limits along it extend refinement limits to every bounded net. -/
 noncomputable def refinementUltrafilter : Ultrafilter (Finset ℝ) :=
   Ultrafilter.of atTop
 
-theorem refinementUltrafilter_le : (refinementUltrafilter : Filter (Finset ℝ)) ≤ atTop :=
-  Ultrafilter.of_le _
-
 /-- A bounded net converges along `refinementUltrafilter`. -/
 theorem tendsto_refinementUltrafilter {u : Finset ℝ → ℝ} {R : ℝ} (hu : ∀ s, |u s| ≤ R) :
     Tendsto u (refinementUltrafilter : Filter (Finset ℝ))
@@ -360,7 +357,7 @@ noncomputable def twoTagLim (F G h : ℝ → ℝ) (a b : ℝ) : ℝ :=
 /-- **Agreement**: where the two-tag integral exists, `twoTagLim` is the integral. -/
 theorem HasTwoTagRSIntegral.twoTagLim_eq (hI : HasTwoTagRSIntegral F G h a b I) :
     twoTagLim F G h a b = I :=
-  (Filter.Tendsto.mono_left hI refinementUltrafilter_le).limUnder_eq
+  (Filter.Tendsto.mono_left hI (Ultrafilter.of_le _)).limUnder_eq
 
 theorem abs_twoTagLim_le {R : ℝ} (hR : ∀ s, |twoTagSum F G h (partitionPts a b s)| ≤ R) :
     |twoTagLim F G h a b| ≤ R :=

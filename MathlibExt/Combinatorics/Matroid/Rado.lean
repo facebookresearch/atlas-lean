@@ -24,46 +24,6 @@ Finite Rado matroidal marriage iff Hall-Rado rank condition.
 R. Rado, Quarterly J. Math. os-13 (1942), DOI 10.1093/qmath/os-13.1.83.
 -/
 
-private theorem contract_singleton_eRk_ge
-    {E : Type*} [Finite E]
-    (M' : Matroid E) (e : E) (he : M'.IsNonloop e)
-    (Y : Set E) (k : ℕ) (hY : (k : ℕ∞) < M'.eRk Y) :
-    (k : ℕ∞) ≤ (Matroid.contract M' {e}).eRk Y := by
-  classical
-  have he_indep : M'.Indep {e} := he.indep
-  obtain ⟨B, hB, heB⟩ := he_indep.subset_isBasis'_of_subset (Set.subset_union_right : {e} ⊆ Y ∪ {e})
-  have he_mem_B : e ∈ B := heB rfl
-  have hB_indep_M'' : (Matroid.contract M' {e}).Indep (B \ {e}) :=
-    hB.indep.diff_indep_contract_of_subset heB
-  have hsub : B \ {e} ⊆ Y := by
-    rintro x ⟨hxB, hxne⟩
-    have hxYU := hB.subset hxB
-    simp only [Set.mem_union, Set.mem_singleton_iff] at hxYU
-    rcases hxYU with h | h
-    · exact h
-    · simp only [Set.mem_singleton_iff] at hxne
-      exact absurd h hxne
-  have hle : (B \ {e}).encard ≤ (Matroid.contract M' {e}).eRk Y :=
-    hB_indep_M''.encard_le_eRk_of_subset hsub
-  suffices hsuff : (k : ℕ∞) ≤ (B \ {e}).encard by exact hsuff.trans hle
-  have hBfin : B.Finite := Set.toFinite B
-  have hDfin : (B \ {e}).Finite := hBfin.subset Set.sdiff_subset
-  obtain ⟨b, hb⟩ := hBfin.exists_encard_eq_coe
-  obtain ⟨c, hc⟩ := hDfin.exists_encard_eq_coe
-  have hBe : B.encard = M'.eRk (Y ∪ {e}) := hB.encard_eq_eRk
-  have hmono : M'.eRk Y ≤ M'.eRk (Y ∪ {e}) := (Matroid.eRk_mono M') Set.subset_union_left
-  have hlt : (k : ℕ∞) < B.encard := hY.trans_le (hBe ▸ hmono)
-  have hadd : (B \ {e}).encard + ({e} : Set E).encard = B.encard :=
-    Set.encard_sdiff_add_encard_of_subset (Set.singleton_subset_iff.mpr he_mem_B)
-  rw [Set.encard_singleton, hb, hc] at hadd
-  rw [hc]
-  have hkb : k < b := by
-    rw [hb] at hlt
-    exact_mod_cast hlt
-  have hcb : c + 1 = b := by exact_mod_cast hadd
-  have hkc : k ≤ c := by omega
-  exact_mod_cast hkc
-
 private theorem contract_set_eRk_ge
     {E : Type*} [Finite E]
     (M' : Matroid E) (C : Set E) (hC : M'.Indep C)
@@ -99,6 +59,17 @@ private theorem contract_set_eRk_ge
   have hcb : c + b = m := by exact_mod_cast hadd
   have hkc : k ≤ c := by omega
   exact_mod_cast hkc
+
+private theorem contract_singleton_eRk_ge
+    {E : Type*} [Finite E]
+    (M' : Matroid E) (e : E) (he : M'.IsNonloop e)
+    (Y : Set E) (k : ℕ) (hY : (k : ℕ∞) < M'.eRk Y) :
+    (k : ℕ∞) ≤ (Matroid.contract M' {e}).eRk Y := by
+  have hY1 : ((k + 1 : ℕ) : ℕ∞) ≤ M'.eRk (Y ∪ {e}) := by
+    push_cast
+    exact (Order.add_one_le_of_lt hY).trans (M'.eRk_mono Set.subset_union_left)
+  exact contract_set_eRk_ge M' {e} he.indep Y k 1
+    (by rw [Set.encard_singleton, Nat.cast_one]) hY1
 
 private theorem rado_aux
     {E : Type*} [Finite E] (n : ℕ)
@@ -164,15 +135,8 @@ private theorem rado_aux
             obtain ⟨x0'', hx0''⟩ := hJne
             have hJJnonempty : JJ.Nonempty := ⟨_, Finset.mem_image.mpr ⟨x0'', hx0'', rfl⟩⟩
             have hlt := hStrict JJ hJJnonempty hJJne
-            have hunion : (⋃ i ∈ J, A'' i) = (⋃ j ∈ JJ, A' j) := by
-              ext y
-              simp only [Set.mem_iUnion]
-              constructor
-              · rintro ⟨x'', hx'', hy⟩
-                exact ⟨x''.1, Finset.mem_image.mpr ⟨x'', hx'', rfl⟩, hy⟩
-              · rintro ⟨j, hj, hy⟩
-                obtain ⟨x'', hx'', rfl⟩ := Finset.mem_image.mp hj
-                exact ⟨x'', hx'', hy⟩
+            have hunion : (⋃ i ∈ J, A'' i) = (⋃ j ∈ JJ, A' j) :=
+              (Finset.set_biUnion_finset_image (f := Subtype.val) (g := A') (s := J)).symm
             have hle := contract_singleton_eRk_ge M' e he_loop (⋃ j ∈ JJ, A' j) JJ.card hlt
             rw [← hunion] at hle
             rwa [hJJcard] at hle
@@ -227,20 +191,9 @@ private theorem rado_aux
           omega
         have hcond0 : ∀ T : Finset ↥s, (T.card : ℕ∞) ≤ M'.eRk (⋃ i ∈ T, A' i.1) := by
           intro T
-          let JJ : Finset I' := T.image (fun x => x.1)
-          have hJJcard : JJ.card = T.card := Finset.card_image_of_injective T Subtype.val_injective
-          have hunion : (⋃ i ∈ T, A' i.1) = (⋃ j ∈ JJ, A' j) := by
-            ext y
-            simp only [Set.mem_iUnion]
-            constructor
-            · rintro ⟨x, hx, hy⟩
-              exact ⟨x.1, Finset.mem_image.mpr ⟨x, hx, rfl⟩, hy⟩
-            · rintro ⟨j, hj, hy⟩
-              obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hj
-              exact ⟨x, hx, hy⟩
-          have hle := hcond JJ
-          rw [← hunion] at hle
-          rwa [hJJcard] at hle
+          have hle := hcond (T.image Subtype.val)
+          rwa [Finset.set_biUnion_finset_image,
+            Finset.card_image_of_injective T Subtype.val_injective] at hle
         obtain ⟨f0, hf0_inj, hf0_mem, hf0_indep⟩ := ih _ hcard0 M' (fun x : ↥s => A' x.1) le_rfl
             hcond0
         have hB0card : (Set.range f0).encard = (s.card : ℕ∞) := by
@@ -279,18 +232,7 @@ private theorem rado_aux
             obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hj
             exact x.2 js
           have hunion2 : (⋃ i ∈ T, A1 i) ∪ (⋃ j ∈ s, A' j) = (⋃ j ∈ K ∪ s, A' j) := by
-            ext y
-            simp only [Set.mem_union, Set.mem_iUnion]
-            constructor
-            · rintro (⟨x, hx, hy⟩ | ⟨j, hj, hy⟩)
-              · exact ⟨x.1, Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr ⟨x, hx, rfl⟩)), hy⟩
-              · exact ⟨j, Finset.mem_union.mpr (Or.inr hj), hy⟩
-            · rintro ⟨j, hj, hy⟩
-              rw [Finset.mem_union] at hj
-              rcases hj with hjK | hjs
-              · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hjK
-                exact Or.inl ⟨x, hx, hy⟩
-              · exact Or.inr ⟨j, hjs, hy⟩
+            rw [Finset.set_biUnion_union, Finset.set_biUnion_finset_image]
           have hcardKs : (K ∪ s).card = T.card + s.card := by
             rw [Finset.card_union_of_disjoint hKdisj, hKcard]
           have hY : ((T.card + s.card : ℕ) : ℕ∞) ≤ M'.eRk ((⋃ i ∈ T, A1 i) ∪ Set.range f0) := by

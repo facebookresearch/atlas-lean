@@ -256,7 +256,7 @@ set_option linter.unusedVariables false in
 scales `C` and `K` together and does not change the response: for
 `s > 0`, `C ≥ 0`, the Hill fraction at `(s * C, s * K)` equals the one
 at `(C, K)`. Scaling only one of them changes the response in general. -/
-private theorem pd_response_scale {Emax K h C s : ℝ}
+private theorem pd_response_scale {K h C s : ℝ}
     (hK : 0 < K) (hh : 0 < h) (hC : 0 ≤ C) (hs : 0 < s) :
     (s * C) ^ h / ((s * K) ^ h + (s * C) ^ h) = C ^ h / (K ^ h + C ^ h) := by
   rw [Real.mul_rpow (le_of_lt hs) hC, Real.mul_rpow (le_of_lt hs) (le_of_lt hK)]
@@ -287,7 +287,7 @@ theorem response_scale {E0 Emax K h C s : ℝ}
     (hK : 0 < K) (hh : 0 < h) (hC : 0 ≤ C) (hs : 0 < s) :
     response E0 Emax (s * K) h (s * C) = response E0 Emax K h C := by
   rw [response_eq, response_eq]
-  have h := pd_response_scale hK hh hC hs (Emax := Emax)
+  have h := pd_response_scale hK hh hC hs
   rw [h]
 
 end MathlibExt.Biology.Biophysics.Pharmacodynamics
