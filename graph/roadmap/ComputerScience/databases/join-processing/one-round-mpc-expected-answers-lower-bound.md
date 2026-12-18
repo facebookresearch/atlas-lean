@@ -25,7 +25,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. The source states that its lower bounds, proved with one input server per relation, carry over to the standard MPC model, in which the input starts evenly distributed among the $p$ servers: an algorithm there is simulated on the initial distribution that gives the first $p/\ell$ servers $S_1$, the next $p/\ell$ servers $S_2$, and so on (§2.4, p. 4).
+The source's claims beyond the statement above. The source states that its lower bounds, proved with one input server per relation, carry over to the standard MPC model, in which the input starts evenly distributed among the $p$ servers, by simulating the algorithm on an initial block partition that assigns the first $p/\ell$ servers to $S_1$, the next $p/\ell$ servers to $S_2$, and so on (§2.4, sheet 5 of the authors' copy).
 
 ## Sources
 
