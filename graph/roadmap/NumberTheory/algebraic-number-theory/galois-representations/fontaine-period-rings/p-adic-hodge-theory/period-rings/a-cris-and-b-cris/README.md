@@ -16,3 +16,5 @@ The ring $A_{\mathrm{cris}}$ and its embedding in $B_{\mathrm{dR}}^+$, the ring 
 - [The exact sequence for p^{-r}φ − 1 on A_cris](frobenius-twisted-sequence-for-a-cris.md)
 - [The exact sequences 0 → Q_p(r) → Fil^r B_cris → B_cris → 0](exact-sequences-for-fil-r-b-cris.md)
 - [Frobenius maps the elements with all Frobenius iterates in Fil^0 into B_cris^+](frobenius-of-b-cris-zero.md)
+- [The uncompleted crystalline ring after ramified base change](ramified-divided-power-inclusion.md)
+- [The p-adic and uniformizer-adic crystalline completions agree](ramified-crystalline-completion-topologies.md)
