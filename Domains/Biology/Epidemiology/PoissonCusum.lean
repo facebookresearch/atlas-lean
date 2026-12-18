@@ -65,10 +65,8 @@ private theorem poisson_ac {r s : ℝ≥0} (hs : 0 < s) :
     simp only [smul_apply, smul_eq_mul, Measure.dirac_apply' _ ht,
       Set.indicator_of_mem hn, Pi.one_apply, mul_one,
       ENNReal.ofReal_eq_zero] at h1
-    have hsR : 0 < (s : ℝ) := by exact_mod_cast hs
-    have hfac : 0 < (Nat.factorial n : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos n)
-    have hpos : 0 < Real.exp (-(s : ℝ)) * (s : ℝ) ^ n / (Nat.factorial n : ℝ) :=
-      div_pos (mul_pos (Real.exp_pos _) (pow_pos hsR n)) hfac
+    rw [← poissonMeasure_real_singleton s n] at h1
+    have hpos := poissonMeasure_real_singleton_pos n hs
     linarith
   rw [hempty, measure_empty]
 
@@ -85,13 +83,10 @@ private theorem poisson_log_ratio (μ₀ μ₁ : ℝ≥0) (hμ₀ : 0 < μ₀) (
   have p1pos : 0 < (μ₁ : ℝ) ^ m := pow_pos h1R m
   have p0pos : 0 < (μ₀ : ℝ) ^ m := pow_pos h0R m
   have fpos : 0 < (Nat.factorial m : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos m)
-  have hA : Real.exp (-(μ₁ : ℝ)) * (μ₁ : ℝ) ^ m / (Nat.factorial m : ℝ) ≠ 0 :=
-    ne_of_gt (div_pos (mul_pos e1pos p1pos) fpos)
-  have hB : Real.exp (-(μ₀ : ℝ)) * (μ₀ : ℝ) ^ m / (Nat.factorial m : ℝ) ≠ 0 :=
-    ne_of_gt (div_pos (mul_pos e0pos p0pos) fpos)
+  rw [Real.log_div (poissonMeasure_real_singleton_pos m (hμ₀.trans hμ₁)).ne'
+    (poissonMeasure_real_singleton_pos m hμ₀).ne']
   simp only [poissonMeasure_real_singleton]
-  rw [Real.log_div hA hB,
-    Real.log_div (ne_of_gt (mul_pos e1pos p1pos)) (ne_of_gt fpos),
+  rw [Real.log_div (ne_of_gt (mul_pos e1pos p1pos)) (ne_of_gt fpos),
     Real.log_div (ne_of_gt (mul_pos e0pos p0pos)) (ne_of_gt fpos),
     Real.log_mul (ne_of_gt e1pos) (ne_of_gt p1pos),
     Real.log_mul (ne_of_gt e0pos) (ne_of_gt p0pos),
@@ -149,16 +144,8 @@ private theorem poisson_llr (μ₀ μ₁ : ℝ≥0) (hμ₀ : 0 < μ₀) (hμ₁
     (m : ℕ) :
     llr (poissonMeasure μ₁) (poissonMeasure μ₀) m =
       Real.log ((poissonMeasure μ₁).real {m} / (poissonMeasure μ₀).real {m}) := by
-  have h0R : 0 < (μ₀ : ℝ) := by exact_mod_cast hμ₀
-  have h1R : 0 < (μ₁ : ℝ) := by exact_mod_cast hμ₀.trans hμ₁
-  have epos : ∀ (r : ℝ) (_ : 0 < r) (n : ℕ),
-      0 < Real.exp (-r) * r ^ n / (Nat.factorial n : ℝ) := by
-    intro r hr n
-    exact div_pos (mul_pos (Real.exp_pos _) (pow_pos hr n))
-      (Nat.cast_pos.mpr (Nat.factorial_pos n))
   set f : ℕ → ENNReal := fun n =>
-    ENNReal.ofReal ((Real.exp (-(μ₁ : ℝ)) * (μ₁ : ℝ) ^ n / (Nat.factorial n : ℝ)) /
-      (Real.exp (-(μ₀ : ℝ)) * (μ₀ : ℝ) ^ n / (Nat.factorial n : ℝ))) with hf
+    ENNReal.ofReal ((poissonMeasure μ₁).real {n} / (poissonMeasure μ₀).real {n}) with hf
   have hmeas : Measurable f := Measurable.of_discrete
   have hmul : ∀ n : ℕ,
       ENNReal.ofReal (Real.exp (-(μ₀ : ℝ)) * (μ₀ : ℝ) ^ n / (Nat.factorial n : ℝ)) *
@@ -166,9 +153,10 @@ private theorem poisson_llr (μ₀ μ₁ : ℝ≥0) (hμ₀ : 0 < μ₀) (hμ₁
       ENNReal.ofReal (Real.exp (-(μ₁ : ℝ)) * (μ₁ : ℝ) ^ n / (Nat.factorial n : ℝ)) := by
     intro n
     simp only [hf]
-    rw [← ENNReal.ofReal_mul (le_of_lt (epos _ h0R n))]
+    rw [← poissonMeasure_real_singleton μ₀ n, ← poissonMeasure_real_singleton μ₁ n,
+      ← ENNReal.ofReal_mul (poissonMeasure_real_singleton_pos n hμ₀).le]
     congr 1
-    exact mul_div_cancel₀ _ (ne_of_gt (epos _ h0R n))
+    exact mul_div_cancel₀ _ (poissonMeasure_real_singleton_pos n hμ₀).ne'
   have hwith : poissonMeasure μ₁ = (poissonMeasure μ₀).withDensity f := by
     ext s hs
     unfold poissonMeasure
@@ -197,17 +185,18 @@ private theorem poisson_llr (μ₀ μ₁ : ℝ≥0) (hμ₀ : 0 < μ₀) (hμ₁
       measure_mono hsub
     rw [hmem] at hle
     have hpos : poissonMeasure μ₀ {m} ≠ 0 := by
-      rw [poissonMeasure_singleton, ne_eq, ENNReal.ofReal_eq_zero]
-      exact not_le.mpr (epos _ h0R m)
+      intro h0
+      have hreal := poissonMeasure_real_singleton_pos m hμ₀
+      rw [measureReal_def, h0, ENNReal.toReal_zero] at hreal
+      exact lt_irrefl 0 hreal
     exact hpos (le_antisymm hle zero_le)
   simp only [llr_def]
   rw [hpt]
   simp only [hf]
-  have hnonneg : 0 ≤ (Real.exp (-(μ₁ : ℝ)) * (μ₁ : ℝ) ^ m / (Nat.factorial m : ℝ)) /
-      (Real.exp (-(μ₀ : ℝ)) * (μ₀ : ℝ) ^ m / (Nat.factorial m : ℝ)) :=
-    le_of_lt (div_pos (epos _ h1R m) (epos _ h0R m))
+  have hnonneg : 0 ≤ (poissonMeasure μ₁).real {m} / (poissonMeasure μ₀).real {m} :=
+    (div_pos (poissonMeasure_real_singleton_pos m (hμ₀.trans hμ₁))
+      (poissonMeasure_real_singleton_pos m hμ₀)).le
   rw [ENNReal.toReal_ofReal hnonneg]
-  simp only [poissonMeasure_real_singleton]
 
 /-- If `0 < a`, `a * k = d` and every `llr` value is `(m : ℝ) * a - d`, Page's CUSUM is
 `a` times the count CUSUM with reference value `k`. -/

@@ -66,26 +66,26 @@ private noncomputable def levelMap (I : Ideal R) (J : Ideal S) (f : R →+* S)
   (Ideal.quotientMap (J ^ n) f (hf n)).comp
     (AdicCompletion.evalₐ I n : AdicCompletion I R →+* R ⧸ I ^ n)
 
+/-- Given a monotone `N : ℕ → ℕ` with `I ^ N k ≤ (J ^ k).comap f` for all `k`, the maps
+`AdicCompletion I R →+* S ⧸ J ^ k` that evaluate at level `N k` and then apply `f` are
+compatible with the transition maps `S ⧸ J ^ n →+* S ⧸ J ^ m` for `m ≤ n`. -/
+private theorem quotientMap_evalₐ_compat (I : Ideal R) (J : Ideal S) (f : R →+* S)
+    {N : ℕ → ℕ} (hNmono : Monotone N) (hN : ∀ k : ℕ, I ^ N k ≤ (J ^ k).comap f)
+    {m n : ℕ} (hle : m ≤ n) :
+    (Ideal.Quotient.factorPow J hle).comp ((Ideal.quotientMap (J ^ n) f (hN n)).comp
+      (AdicCompletion.evalₐ I (N n) : AdicCompletion I R →+* R ⧸ I ^ N n)) =
+      (Ideal.quotientMap (J ^ m) f (hN m)).comp
+        (AdicCompletion.evalₐ I (N m) : AdicCompletion I R →+* R ⧸ I ^ N m) := by
+  ext x
+  obtain ⟨a, rfl⟩ := AdicCompletion.mk_surjective I R x
+  have h := congrArg (Ideal.quotientMap (J ^ m) f (hN m))
+    (AdicCompletion.Ideal.mk_eq_mk I (hNmono hle) a)
+  simpa [Ideal.Quotient.factorPow, AdicCompletion.evalₐ_mk] using h
+
 private theorem levelMap_compat (I : Ideal R) (J : Ideal S) (f : R →+* S)
     (hf : ∀ n : ℕ, I ^ n ≤ (J ^ n).comap f) {m n : ℕ} (hle : m ≤ n) :
-    (Ideal.Quotient.factorPow J hle).comp (levelMap I J f hf n) = levelMap I J f hf m := by
-  apply RingHom.ext
-  intro x
-  obtain ⟨a, rfl⟩ := AdicCompletion.mk_surjective I R x
-  simp only [levelMap, RingHom.coe_comp, Function.comp_apply]
-  have hn : (AdicCompletion.evalₐ I n : AdicCompletion I R →+* R ⧸ I ^ n)
-        (AdicCompletion.mk I R a) = Ideal.Quotient.mk (I ^ n) (a.val n) :=
-    AdicCompletion.evalₐ_mk I n a
-  have hm : (AdicCompletion.evalₐ I m : AdicCompletion I R →+* R ⧸ I ^ m)
-        (AdicCompletion.mk I R a) = Ideal.Quotient.mk (I ^ m) (a.val m) :=
-    AdicCompletion.evalₐ_mk I m a
-  rw [hn, hm, Ideal.quotientMap_mk, Ideal.quotientMap_mk]
-  change Ideal.Quotient.factor _ (Ideal.Quotient.mk (J ^ n) (f (a.val n))) =
-    Ideal.Quotient.mk (J ^ m) (f (a.val m))
-  rw [Ideal.Quotient.factor_mk]
-  have hthis := congrArg (Ideal.quotientMap (J ^ m) f (hf m))
-    (AdicCompletion.Ideal.mk_eq_mk I hle a)
-  rwa [Ideal.quotientMap_mk, Ideal.quotientMap_mk] at hthis
+    (Ideal.Quotient.factorPow J hle).comp (levelMap I J f hf n) = levelMap I J f hf m :=
+  quotientMap_evalₐ_compat I J f monotone_id hf hle
 
 private noncomputable def transportHom (I : Ideal R) (J : Ideal S) (f : R →+* S)
     (hf : ∀ n : ℕ, I ^ n ≤ (J ^ n).comap f) :
@@ -110,6 +110,20 @@ private theorem exists_monotone_modulus {B : Type*} [CommRing B] (𝔪 : Ideal B
   exact (Ideal.pow_le_pow_right (Finset.le_sup (f := n)
     (Finset.self_mem_range_succ k))).trans (hn k)
 
+/-- Suppose `I ^ n ≤ (J ^ n).comap f` and `J ^ n ≤ (I ^ n).comap g` for every `n`, and
+`g (f r) = r` for every `r`. Then transporting along `f` and subsequently along `g` fixes
+every element of `AdicCompletion I R`. -/
+private theorem transportHom_transportHom (I : Ideal R) (J : Ideal S) (f : R →+* S)
+    (g : S →+* R) (hf : ∀ n : ℕ, I ^ n ≤ (J ^ n).comap f)
+    (hg : ∀ n : ℕ, J ^ n ≤ (I ^ n).comap g) (hgf : ∀ r, g (f r) = r)
+    (x : AdicCompletion I R) :
+    transportHom J I g hg (transportHom I J f hf x) = x := by
+  apply AdicCompletion.ext_evalₐ
+  intro n
+  rw [evalₐ_transportHom, evalₐ_transportHom]
+  obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I n x)
+  rw [← hr, Ideal.quotientMap_mk, Ideal.quotientMap_mk, hgf]
+
 end AdicCompletionFunctorialityAux
 
 open AdicCompletionFunctorialityAux in
@@ -123,21 +137,8 @@ theorem AdicCompletion.exists_ringHom_comp_algebraMap_eq_of_forall_exists_pow_le
   obtain ⟨N, hNmono, hN⟩ := exists_monotone_modulus 𝔪 J ev hcont
   let f : (k : ℕ) → AdicCompletion 𝔪 B →+* S ⧸ J ^ k := fun k =>
     (Ideal.quotientMap (J ^ k) ev (hN k)).comp (AdicCompletion.evalₐ 𝔪 (N k)).toRingHom
-  have hf : ∀ {m n : ℕ} (hle : m ≤ n),
-      (Ideal.Quotient.factorPow J hle).comp (f n) = f m := by
-    intro m n hle
-    apply RingHom.ext
-    intro x
-    induction x using AdicCompletion.induction_on with
-    | _ a =>
-      simp only [f, RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe,
-        AlgHom.coe_toRingHom, AdicCompletion.evalₐ_mk, Ideal.quotientMap_mk,
-        Ideal.Quotient.factorPow, Ideal.Quotient.factor_mk]
-      rw [Ideal.Quotient.eq, ← map_sub]
-      apply hN m
-      have h := AdicCompletion.Ideal.mk_eq_mk (I := 𝔪) (hNmono hle) a
-      rw [Ideal.Quotient.eq] at h
-      simpa [smul_eq_mul, Ideal.mul_top] using h
+  have hf : ∀ {m n : ℕ} (hle : m ≤ n), (Ideal.Quotient.factorPow J hle).comp (f n) = f m :=
+    fun hle => quotientMap_evalₐ_compat 𝔪 J ev hNmono hN hle
   refine ⟨IsAdicComplete.liftRingHom J f hf, ?_⟩
   apply RingHom.ext
   intro b
@@ -171,22 +172,12 @@ theorem AdicCompletion.exists_ringEquiv_map_of_ringEquiv
     exact hy
   let φ := transportHom I (I.map e) (e : R →+* S) hf
   let ψ := transportHom (I.map e) I (e.symm : S →+* R) hg
-  have hφψ : ∀ y, φ (ψ y) = y := by
-    intro y
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    rw [evalₐ_transportHom, evalₐ_transportHom]
-    obtain ⟨s, hs⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ (I.map e) n y)
-    rw [← hs, Ideal.quotientMap_mk, Ideal.quotientMap_mk]
-    simp
-  have hψφ : ∀ x, ψ (φ x) = x := by
-    intro x
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    rw [evalₐ_transportHom, evalₐ_transportHom]
-    obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I n x)
-    rw [← hr, Ideal.quotientMap_mk, Ideal.quotientMap_mk]
-    simp
+  have hφψ : ∀ y, φ (ψ y) = y :=
+    transportHom_transportHom (I.map e) I (e.symm : S →+* R) (e : R →+* S) hg hf
+      e.apply_symm_apply
+  have hψφ : ∀ x, ψ (φ x) = x :=
+    transportHom_transportHom I (I.map e) (e : R →+* S) (e.symm : S →+* R) hf hg
+      e.symm_apply_apply
   let ê : AdicCompletion I R ≃+* AdicCompletion (I.map e) S :=
     { toFun := φ, invFun := ψ, left_inv := hψφ, right_inv := hφψ,
       map_mul' := fun x y => φ.map_mul x y, map_add' := fun x y => φ.map_add x y }

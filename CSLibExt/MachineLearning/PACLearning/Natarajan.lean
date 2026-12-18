@@ -111,6 +111,22 @@ theorem nDimLE_mono {α β : Type*} (C : ConceptClass α β)
   obtain ⟨t, hts, hcard⟩ := Finset.exists_subset_card_eq hle'
   exact hd t hcard (nShatters_subset C s t hsh hts)
 
+/-- Two concepts of `C` that disagree at `x` witness that `C` N-shatters the
+singleton `{x}`. -/
+private theorem nShatters_singleton_of_ne {α β : Type*} (C : ConceptClass α β)
+    {c₁ c₂ : α → β} (m₁ : c₁ ∈ C) (m₂ : c₂ ∈ C) {x : α} (hne : c₁ x ≠ c₂ x) :
+    NShatters C {x} := by
+  refine ⟨c₁, c₂, ?_, ?_⟩
+  · intro z hz
+    obtain rfl := Finset.mem_singleton.mp hz
+    exact hne
+  · intro t ht
+    obtain rfl | rfl := Finset.subset_singleton_iff.mp ht
+    · exact ⟨c₁, m₁, fun z hz => absurd hz (Finset.notMem_empty z),
+        fun z _ _ => rfl⟩
+    · exact ⟨c₂, m₂, fun z _ => rfl,
+        fun z hz1 hz2 => absurd hz1 hz2⟩
+
 namespace FinCore
 
 /-- A finite hypothesis class `H` of `Fin k`-valued functions *N-shatters* a
@@ -149,19 +165,8 @@ private theorem agree_of_relDim_zero {α : Type*} {k : ℕ}
     {h₁ h₂ : α → Fin k} (m₁ : h₁ ∈ H) (m₂ : h₂ ∈ H) {y : α}
     (hy : y ∈ s) : h₁ y = h₂ y := by
   by_contra hne
-  simp only [NDimLERel] at hrel
-  apply hrel {y} (Finset.singleton_subset_iff.mpr hy)
-    (Finset.card_singleton y)
-  refine ⟨h₁, h₂, ?_, ?_⟩
-  · intro z hz
-    obtain rfl := Finset.mem_singleton.mp hz
-    exact hne
-  · intro t ht
-    obtain rfl | rfl := Finset.subset_singleton_iff.mp ht
-    · exact ⟨h₁, m₁, fun z hz => absurd hz (Finset.notMem_empty z),
-        fun z _ _ => rfl⟩
-    · exact ⟨h₂, m₂, fun z _ => rfl,
-        fun z hz1 hz2 => absurd hz1 hz2⟩
+  exact hrel {y} (Finset.singleton_subset_iff.mpr hy) (Finset.card_singleton y)
+    (nShatters_singleton_of_ne (↑H : ConceptClass α (Fin k)) m₁ m₂ hne)
 
 /-- Restriction of a trace on `s` to the erased sample `s.erase x`. -/
 private def restrictErase {α : Type*} [DecidableEq α] {k : ℕ} (s : Finset α)
@@ -318,6 +323,35 @@ private theorem relDim_drop {α : Type*} [DecidableEq α] {k : ℕ}
           rw [Function.update_of_ne hyx _ _]
           exact hp₀ y hyT hyVn
 
+/-- Let `x ∈ s`. If any two hypotheses in `H` that agree on `s.erase x` also
+agree at `x`, then `H` has at most as many distinct traces on `s` as on
+`s.erase x`. -/
+private theorem tracesCard_le_erase_of_determined {α : Type*} [DecidableEq α]
+    {k : ℕ} (H : Finset (α → Fin k)) {s : Finset α} {x : α} (hx : x ∈ s)
+    (hdet : ∀ h₁ ∈ H, ∀ h₂ ∈ H, (∀ y ∈ s.erase x, h₁ y = h₂ y) → h₁ x = h₂ x) :
+    tracesCard H s ≤ tracesCard H (s.erase x) := by
+  unfold tracesCard
+  apply Finset.card_le_card_of_injOn (restrictErase s x)
+  · intro g hg
+    rw [Finset.mem_coe] at hg
+    obtain ⟨h, mh, rfl⟩ := Finset.mem_image.mp hg
+    apply Finset.mem_coe.mpr
+    apply Finset.mem_image.mpr
+    exact ⟨h, mh, (restrictErase_image s x h).symm⟩
+  · intro g₁ hg₁ g₂ hg₂ heq
+    rw [Finset.mem_coe] at hg₁ hg₂
+    obtain ⟨h₁, mh₁, hgeq₁⟩ := Finset.mem_image.mp hg₁
+    obtain ⟨h₂, mh₂, hgeq₂⟩ := Finset.mem_image.mp hg₂
+    have hgeq₁' : ∀ v : s, h₁ v.val = g₁ v := fun v => congrFun hgeq₁ v
+    have hgeq₂' : ∀ v : s, h₂ v.val = g₂ v := fun v => congrFun hgeq₂ v
+    have hag : ∀ y ∈ s.erase x, h₁ y = h₂ y := by
+      intro y hy
+      have e := restrictErase_inj_on_erase s x heq ⟨y, hy⟩
+      rw [← hgeq₁', ← hgeq₂'] at e
+      exact e
+    rw [← hgeq₁, ← hgeq₂]
+    exact restreq_of_agree hx (hdet h₁ mh₁ h₂ mh₂ hag) hag
+
 open Classical in
 /-- Fiber recursion: traces on `s` are bounded by traces on `s.erase x` plus,
 over all label pairs, the traces of the branch classes there. Every hypothesis
@@ -375,61 +409,23 @@ private theorem tracesCard_erase_le {α : Type*} [DecidableEq α] {k : ℕ}
   have step4 : ((uniqueClass H (s.erase x) x).image
       (fun h (y : s) => h y.val)).card ≤
       (H.image (fun h (y : s.erase x) => h y.val)).card := by
-    apply Finset.card_le_card_of_injOn (restrictErase s x)
-    · intro g hg
-      rw [Finset.mem_coe] at hg
-      obtain ⟨h, mh, rfl⟩ := Finset.mem_image.mp hg
-      have mhH : h ∈ H := (Finset.mem_filter.mp mh).1
-      apply Finset.mem_coe.mpr
-      apply Finset.mem_image.mpr
-      exact ⟨h, mhH, (restrictErase_image s x h).symm⟩
-    · intro g₁ hg₁ g₂ hg₂ heq
-      rw [Finset.mem_coe] at hg₁ hg₂
-      obtain ⟨h₁, mh₁, hgeq₁⟩ := Finset.mem_image.mp hg₁
-      obtain ⟨h₂, mh₂, hgeq₂⟩ := Finset.mem_image.mp hg₂
-      have mh₁' := Finset.mem_filter.mp mh₁
-      have mh₂H : h₂ ∈ H := (Finset.mem_filter.mp mh₂).1
-      have hgeq₁' : ∀ v : s, h₁ v.val = g₁ v := fun v => congrFun hgeq₁ v
-      have hgeq₂' : ∀ v : s, h₂ v.val = g₂ v := fun v => congrFun hgeq₂ v
-      have hag : ∀ y ∈ s.erase x, h₁ y = h₂ y := by
-        intro y hy
-        have e := restrictErase_inj_on_erase s x heq ⟨y, hy⟩
-        rw [← hgeq₁', ← hgeq₂'] at e
-        exact e
-      have hag' : ∀ y ∈ s.erase x, h₂ y = h₁ y :=
-        fun y hy => (hag y hy).symm
-      have hxeq : h₁ x = h₂ x := (mh₁'.2 h₂ mh₂H hag').symm
-      rw [← hgeq₁, ← hgeq₂]
-      exact restreq_of_agree hx hxeq hag
+    calc _ ≤ tracesCard (uniqueClass H (s.erase x) x) (s.erase x) := by
+          apply tracesCard_le_erase_of_determined _ hx
+          intro h₁ mh₁ h₂ mh₂ hag
+          have mh₂H : h₂ ∈ H := (Finset.mem_filter.mp mh₂).1
+          exact ((Finset.mem_filter.mp mh₁).2 h₂ mh₂H fun y hy => (hag y hy).symm).symm
+      _ ≤ _ := Finset.card_le_card (Finset.image_subset_image (Finset.filter_subset _ _))
   have step5 : ∀ p ∈ labelPairs k,
       ((branchClass H (s.erase x) x p.1 p.2).image
         (fun h (y : s) => h y.val)).card ≤
       ((branchClass H (s.erase x) x p.1 p.2).image
         (fun h (y : s.erase x) => h y.val)).card := by
     intro p _
-    apply Finset.card_le_card_of_injOn (restrictErase s x)
-    · intro g hg
-      rw [Finset.mem_coe] at hg
-      obtain ⟨h, mh, rfl⟩ := Finset.mem_image.mp hg
-      apply Finset.mem_coe.mpr
-      apply Finset.mem_image.mpr
-      exact ⟨h, mh, (restrictErase_image s x h).symm⟩
-    · intro g₁ hg₁ g₂ hg₂ heq
-      rw [Finset.mem_coe] at hg₁ hg₂
-      obtain ⟨h₁, mh₁, hgeq₁⟩ := Finset.mem_image.mp hg₁
-      obtain ⟨h₂, mh₂, hgeq₂⟩ := Finset.mem_image.mp hg₂
-      have hgeq₁' : ∀ v : s, h₁ v.val = g₁ v := fun v => congrFun hgeq₁ v
-      have hgeq₂' : ∀ v : s, h₂ v.val = g₂ v := fun v => congrFun hgeq₂ v
-      have hag : ∀ y ∈ s.erase x, h₁ y = h₂ y := by
-        intro y hy
-        have e := restrictErase_inj_on_erase s x heq ⟨y, hy⟩
-        rw [← hgeq₁', ← hgeq₂'] at e
-        exact e
-      have e1 : h₁ x = p.1 := (Finset.mem_filter.mp mh₁).2.1
-      have e2 : h₂ x = p.1 := (Finset.mem_filter.mp mh₂).2.1
-      have hxeq : h₁ x = h₂ x := by rw [e1, e2]
-      rw [← hgeq₁, ← hgeq₂]
-      exact restreq_of_agree hx hxeq hag
+    apply tracesCard_le_erase_of_determined _ hx
+    intro h₁ mh₁ h₂ mh₂ _
+    have e1 : h₁ x = p.1 := (Finset.mem_filter.mp mh₁).2.1
+    have e2 : h₂ x = p.1 := (Finset.mem_filter.mp mh₂).2.1
+    rw [e1, e2]
   calc (H.image (fun h (y : s) => h y.val)).card
       ≤ ((uniqueClass H (s.erase x) x).image (fun h (y : s) => h y.val) ∪
           (labelPairs k).biUnion (fun p =>
@@ -624,17 +620,7 @@ theorem nDimLE_zero {α β : Type*} (C : ConceptClass α β)
     (hd : NDimLE C 0) (c₁ c₂ : α → β) (m₁ : c₁ ∈ C) (m₂ : c₂ ∈ C)
     (x : α) : c₁ x = c₂ x := by
   by_contra hne
-  apply hd {x} (Finset.card_singleton x)
-  refine ⟨c₁, c₂, ?_, ?_⟩
-  · intro z hz
-    obtain rfl := Finset.mem_singleton.mp hz
-    exact hne
-  · intro t ht
-    obtain rfl | rfl := Finset.subset_singleton_iff.mp ht
-    · exact ⟨c₁, m₁, fun z hz => absurd hz (Finset.notMem_empty z),
-        fun z _ _ => rfl⟩
-    · exact ⟨c₂, m₂, fun z _ => rfl,
-        fun z hz1 hz2 => absurd hz1 hz2⟩
+  exact hd {x} (Finset.card_singleton x) (nShatters_singleton_of_ne C m₁ m₂ hne)
 
 /-- Private `Fin k` set-based lemma, retained as the transport target for
 the general finite-label case. If `C` has Natarajan dimension at most `d`,

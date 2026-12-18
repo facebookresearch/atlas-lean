@@ -251,6 +251,27 @@ private theorem eq_zero_of_links (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 
   have hc : 1 ≤ (m : ℕ) + 1 ∧ (m : ℕ) + 1 < n := by omega
   simpa [node, dateOf, hc] using h
 
+/-- For `0 < s`, `0 < c`, `b i ≥ 0` on `2 ≤ i ≤ 2n - 1`, a tree in which every parent is an
+internal node and every internal node reaches the root, and two distinct tip dates, the weighted
+sum over `2 ≤ i ≤ 2n - 1` of the squared branch differences `node d i - node d (a i)` of a
+nonzero vector `d` is positive. -/
+private theorem sum_weight_link_sq_pos (hs : 0 < s) (hc : 0 < c)
+    (hb : ∀ i ∈ Icc 2 (2 * n - 1), 0 ≤ b i) (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n - 1))
+    (hroot : ∀ i ∈ Icc 1 (n - 1), ∃ k, a^[k] i = 1)
+    (htip : ∃ i ∈ Icc n (2 * n - 1), ∃ j ∈ Icc n (2 * n - 1), tip i ≠ tip j)
+    {d : ℝ × (Fin (n - 1) → ℝ)} (hd : d ≠ 0) :
+    0 < ∑ i ∈ Icc 2 (2 * n - 1),
+      ((b i + c / s) / s)⁻¹ * (node n tip d i - node n tip d (a i)) ^ 2 := by
+  obtain ⟨i, hi, hne⟩ : ∃ i ∈ Icc 2 (2 * n - 1), node n tip d i - node n tip d (a i) ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    exact hd (eq_zero_of_links ha hroot htip fun i hi => sub_eq_zero.1 (hcon i hi))
+  refine sum_pos' (fun j hj => ?_) ⟨i, hi, ?_⟩
+  · have := weight_pos hs hc (hb j hj)
+    positivity
+  · have := weight_pos hs hc (hb i hi)
+    positivity
+
 private theorem strictConvexOn_rescaled (hs : 0 < s) (hc : 0 < c)
     (hb : ∀ i ∈ Icc 2 (2 * n - 1), 0 ≤ b i) (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n - 1))
     (hroot : ∀ i ∈ Icc 1 (n - 1), ∃ k, a^[k] i = 1)
@@ -267,35 +288,17 @@ private theorem strictConvexOn_rescaled (hs : 0 < s) (hc : 0 < c)
   have key : ∀ i ∈ Icc 2 (2 * n - 1),
       ((b i + c / s) / s)⁻¹ * (b i - (θ₁ * node n tip x i + θ₂ * node n tip y i -
           (θ₁ * node n tip x (a i) + θ₂ * node n tip y (a i)))) ^ 2 +
-        θ₁ * θ₂ * ((b i + c / s) / s)⁻¹ * ((node n tip x i - node n tip x (a i)) -
-          (node n tip y i - node n tip y (a i))) ^ 2 =
+        θ₁ * θ₂ * (((b i + c / s) / s)⁻¹ *
+          (node n tip (x - y) i - node n tip (x - y) (a i)) ^ 2) =
       θ₁ * (((b i + c / s) / s)⁻¹ * (b i - (node n tip x i - node n tip x (a i))) ^ 2) +
         θ₂ * (((b i + c / s) / s)⁻¹ * (b i - (node n tip y i - node n tip y (a i))) ^ 2) := by
     intro i _
+    rw [node_sub, node_sub]
     obtain rfl : θ₂ = 1 - θ₁ := by linarith
     ring
-  rw [← sum_congr rfl key, sum_add_distrib]
-  have hpos : 0 < ∑ i ∈ Icc 2 (2 * n - 1), θ₁ * θ₂ * ((b i + c / s) / s)⁻¹ *
-      ((node n tip x i - node n tip x (a i)) - (node n tip y i - node n tip y (a i))) ^ 2 := by
-    obtain ⟨i, hi, hne⟩ : ∃ i ∈ Icc 2 (2 * n - 1),
-        node n tip x i - node n tip x (a i) ≠ node n tip y i - node n tip y (a i) := by
-      by_contra hcon
-      push Not at hcon
-      apply hxy
-      have h0 := eq_zero_of_links ha hroot htip (d := x - y) fun i hi => by
-        rw [node_sub, node_sub]
-        linarith [hcon i hi]
-      exact sub_eq_zero.1 h0
-    refine sum_pos' (fun j hj => ?_) ⟨i, hi, ?_⟩
-    · have := weight_pos hs hc (hb j hj)
-      positivity
-    · have hw := weight_pos hs hc (hb i hi)
-      have hsq : 0 < ((node n tip x i - node n tip x (a i)) -
-          (node n tip y i - node n tip y (a i))) ^ 2 := by
-        have : (node n tip x i - node n tip x (a i)) -
-            (node n tip y i - node n tip y (a i)) ≠ 0 := sub_ne_zero.2 hne
-        positivity
-      positivity
+  rw [← sum_congr rfl key, sum_add_distrib, ← mul_sum]
+  have hpos := mul_pos (mul_pos h₁ h₂)
+    (sum_weight_link_sq_pos hs hc hb ha hroot htip (sub_ne_zero.2 hxy))
   linarith
 
 private theorem exists_isMinOn_rescaled (hs : 0 < s) (hc : 0 < c)
@@ -317,17 +320,8 @@ private theorem exists_isMinOn_rescaled (hs : 0 < s) (hc : 0 < c)
     simp only [Q, L, node_smul, mul_sum]
     refine sum_congr rfl fun i _ => ?_
     ring
-  have hQpos : ∀ p, p ≠ 0 → 0 < Q p := by
-    intro p hp
-    obtain ⟨i, hi, hne⟩ : ∃ i ∈ Icc 2 (2 * n - 1), L p i ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      exact hp (eq_zero_of_links ha hroot htip fun i hi => sub_eq_zero.1 (hcon i hi))
-    refine sum_pos' (fun j hj => ?_) ⟨i, hi, ?_⟩
-    · have := hwpos j hj
-      positivity
-    · have := hwpos i hi
-      positivity
+  have hQpos : ∀ p, p ≠ 0 → 0 < Q p := fun _ hp =>
+    sum_weight_link_sq_pos hs hc hb ha hroot htip hp
   obtain ⟨u, hu, hmin⟩ := (isCompact_sphere (0 : ℝ × (Fin (n - 1) → ℝ)) 1).exists_isMinOn
     (NormedSpace.sphere_nonempty.2 zero_le_one) hQcont.continuousOn
   have hu0 : u ≠ 0 := by

@@ -57,7 +57,7 @@ open MathlibExt.Analysis.ODE.PWMPrimitiveBound
 /-- A function equal to `z₀` plus the primitive of an interval-integrable `f` on `[0, T]` is
 continuous there. -/
 private theorem continuousOn_of_eq_add_integral {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] {z f : ℝ → E} {z₀ : E} {T : ℝ} (hT : 0 ≤ T)
+    [NormedSpace ℝ E] {z f : ℝ → E} {z₀ : E} {T : ℝ} (hT : 0 ≤ T)
     (hf : IntervalIntegrable f volume 0 T)
     (hz : ∀ t ∈ Icc 0 T, z t = z₀ + ∫ u in (0 : ℝ)..t, f u) :
     ContinuousOn z (Icc 0 T) := by
@@ -103,7 +103,7 @@ the times up to which it is integrable. Gronwall bounds `z` before `t*`, so the 
 integrable up to `t*`; past `t*` every integral vanishes, `z` is constant and the integrand is
 integrable again, so `t* = T`. -/
 private theorem intervalIntegrable_of_eq_add_integral {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (A : E →L[ℝ] E) (c : ℝ → E) (hc : Continuous c)
+    [NormedSpace ℝ E] (A : E →L[ℝ] E) (c : ℝ → E) (hc : Continuous c)
     {T : ℝ} (hT : 0 ≤ T) (p : ℝ → E) (hp : IntervalIntegrable p volume 0 T) (z : ℝ → E)
     (z₀ : E) (hz : ∀ t ∈ Icc 0 T, z t = z₀ + ∫ u in (0 : ℝ)..t, (A (z u) + p u + c u)) :
     IntervalIntegrable (fun u => A (z u) + p u + c u) volume 0 T := by
