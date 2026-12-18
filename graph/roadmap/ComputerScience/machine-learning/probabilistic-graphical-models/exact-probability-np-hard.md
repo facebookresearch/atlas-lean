@@ -27,6 +27,7 @@ even if all queries have empty evidence.
 ## Proof depends on
 
 - [Deciding positivity of a Bayesian-network marginal is NP-complete](positive-marginal-np-complete.md)
+- [Reduction correctness for arbitrary CNF formulas](../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/cnf-sat-iff-out-prob-pos.md)
 - [Empty evidence has probability one](../bayesian-inference-and-sampling/likelihood-weighting-as-importance-sampling-for/evidence-prob-empty.md)
 
 ## Related topics
