@@ -15,3 +15,5 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 48: Non-full fundamental groups of ultrapowers](non-full-fundamental-groups-of-ultrapowers.md) (Open (source-reported))
 - [Problem 49: Tensor-product uniqueness for ultrapowers](tensor-product-uniqueness-for-ultrapowers.md) (Open (source-reported))
 - [Problem 50: Free-product uniqueness for ultrapowers](free-product-uniqueness-for-ultrapowers.md) (Open (source-reported))
+- [Solidity of a II₁ factor](solid-ii1-factor.md)
+- [Ultrapower solidity of a II₁ factor](ultrapower-solid-ii1-factor.md)
