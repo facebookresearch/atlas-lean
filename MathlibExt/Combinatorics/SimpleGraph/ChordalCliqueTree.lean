@@ -412,6 +412,17 @@ decreasing_by
   change Fintype.card {v : V // v ≠ x} < Fintype.card V
   exact Fintype.card_subtype_lt (x := x) (by simp)
 
+private lemma covered (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) :
+    ∃ B : ↥(bags G), x ∈ B.val := by
+  obtain ⟨B, hB, sub⟩ := extend_clique G (C := {x}) (by simp)
+  exact ⟨⟨B, hB⟩, sub (mem_singleton_self _)⟩
+
+private lemma bag_edge {G : SimpleGraph V} [DecidableRel G.Adj] {x y} (adj : G.Adj x y) :
+    ∃ B : ↥(bags G), x ∈ B.val ∧ y ∈ B.val := by
+  obtain ⟨B, hB, sub⟩ := extend_clique G (C := {x, y})
+    (by simpa using G.isClique_pair.mpr (fun _ => adj))
+  exact ⟨⟨B, hB⟩, sub (by simp), sub (by simp)⟩
+
 /-- **Clique-tree characterization of chordal graphs.** A finite simple graph admits a
 perfect elimination order exactly when its distinct maximal cliques are the nodes of a tree
 in which the cliques containing each vertex form a connected subtree. For disconnected graphs,
@@ -427,12 +438,7 @@ public theorem characterization (G : SimpleGraph V) [DecidableRel G.Adj] :
     exact transport_model G (build e pe).some
   · rintro ⟨T, tree, run⟩
     refine chordal_of_cover tree (B := fun i : ↥(bags G) => i.val)
-      ⟨fun i => ((in_bags ..).mp i.prop).1, ?_, ?_, run⟩
-    · intro x; obtain ⟨B, hB, sub⟩ := extend_clique G (C := {x}) (by simp)
-      exact ⟨⟨B, hB⟩, sub (mem_singleton_self _)⟩
-    · intro x y adj; obtain ⟨B, hB, sub⟩ := extend_clique G (C := {x, y})
-        (by simpa using G.isClique_pair.mpr (fun _ => adj))
-      exact ⟨⟨B, hB⟩, sub (by simp), sub (by simp)⟩
+      ⟨fun i => ((in_bags ..).mp i.prop).1, covered G, fun adj => bag_edge adj, run⟩
 
 /-! ## Which trees on the bags work? -/
 
@@ -523,11 +529,6 @@ Source: Blair and Peyton, [§3.4, Theorem 3.5, pp. 14–16](https://www.osti.gov
   decide (T.Connected ∧ T.edgeFinset.card + 1 = (bags G).card ∧
     weight T Subtype.val = bound (Subtype.val : ↥(bags G) → Finset V))
 
-private lemma covered (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) :
-    ∃ B : ↥(bags G), x ∈ B.val := by
-  obtain ⟨B, hB, sub⟩ := extend_clique G (C := {x}) (by simp)
-  exact ⟨⟨B, hB⟩, sub (mem_singleton_self _)⟩
-
 /-- **Correctness of the weight checker.** A candidate is accepted precisely when it is
 an actual tree on all maximal cliques with the induced-subtree property. In particular a
 high-weight nontree is not a certificate.
@@ -585,12 +586,6 @@ public theorem path_criterion (G : SimpleGraph V) [DecidableRel G.Adj] (T : Simp
     apply (connected_iff_exists_forall_reachable _).mpr; refine ⟨⟨k, hk⟩, fun j => ?_⟩
     obtain ⟨p, hp⟩ := tree.connected.exists_isPath k j.val
     exact ⟨p.induce _ (fun q hq => paths k j.val p hp q hq (mem_inter.mpr ⟨hk, j.prop⟩))⟩
-
-private lemma bag_edge {G : SimpleGraph V} [DecidableRel G.Adj] {x y} (adj : G.Adj x y) :
-    ∃ B : ↥(bags G), x ∈ B.val ∧ y ∈ B.val := by
-  obtain ⟨B, hB, sub⟩ := extend_clique G (C := {x, y})
-    (by simpa using G.isClique_pair.mpr (fun _ => adj))
-  exact ⟨⟨B, hB⟩, sub (by simp), sub (by simp)⟩
 
 private lemma hit_edge {G : SimpleGraph V} [DecidableRel G.Adj] {T : SimpleGraph ↥(bags G)}
     (h : Realizes G T) {i j} (adj : T.Adj i j)
