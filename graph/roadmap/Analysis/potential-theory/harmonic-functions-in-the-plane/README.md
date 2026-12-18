@@ -11,6 +11,7 @@
 - [Boundary measures and bounded harmonic functions on the disk](poisson-boundary-measures.md)
 - [Neumann data on a half-strip must annihilate a transverse zero mode](neumann-data-must-annihilate-a-transverse-zero-mode.md)
 - [Harmonic lift on a slit disk](harmonic-lift-on-a-slit-disk/README.md)
+- [Balancing opposite-edge fluxes of a harmonic function](balancing-opposite-edge-fluxes-of-a-harmonic-function.md)
 
 ## Related topics
 
