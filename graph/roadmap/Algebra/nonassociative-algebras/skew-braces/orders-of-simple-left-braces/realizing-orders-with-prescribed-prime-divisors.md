@@ -14,7 +14,7 @@ such that $(B,\cdot)$ is metabelian and every Sylow subgroup of $(B,\cdot)$ is a
 
 - [Skew brace](../is-skew-brace.md) gives the compatibility law; in a left brace the additive group is also an [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md).
 - Each $\lambda_a$ belongs to the [Automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $(B,+)$. For an additive subgroup stable under these maps to be a brace ideal it must also be a [Normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md) for multiplication.
-- For $G=(B,\cdot)$, metabelian means that $[G,G]$, the [Commutator subgroup of a group](../../../../GroupTheory/commutators-and-engel-conditions/commutator-subgroup.md), is abelian. The [Sylow p-subgroup: a maximal p-subgroup](../../../../GroupTheory/sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) condition is imposed separately at each prime divisor of $|G|$: elements in any one of these Sylow subgroups commute with one another.
+- For $G=(B,\cdot)$, being one of the [Metabelian groups](../../../../Geometry/geometric-group-theory/finite-permutation-approximations/permutation-stability/metabelian.md) means that $[G,G]$, the [Commutator subgroup of a group](../../../../GroupTheory/commutators-and-engel-conditions/commutator-subgroup.md), is abelian. The [Sylow p-subgroup: a maximal p-subgroup](../../../../GroupTheory/sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) condition is imposed separately at each prime divisor of $|G|$: elements in any one of these Sylow subgroups commute with one another.
 
 ## Proof depends on
 
