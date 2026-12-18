@@ -62,10 +62,6 @@ open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode leng
 /-- The certificate: the units read as faulty. -/
 private abbrev Certificate := List ℕ
 
-/-- The unit `k` occurs in the certificate `C`. -/
-private def memB (C : Certificate) (k : ℕ) : Bool :=
-  C.any fun f => decide (f = k)
-
 /-- A test names two different units below `n`. -/
 private def testOk (n : ℕ) (e : (ℕ × ℕ) × Bool) : Bool :=
   decide (e.1.1 < n) && decide (e.1.2 < n) && !decide (e.1.1 = e.1.2)
@@ -73,15 +69,12 @@ private def testOk (n : ℕ) (e : (ℕ × ℕ) × Bool) : Bool :=
 /-- A test `((u, v), a)` agrees with the certificate `C`: `u` occurs in `C`, or `a` is `true`
 exactly when `v` occurs in `C`. -/
 private def testAgrees (C : Certificate) (e : (ℕ × ℕ) × Bool) : Bool :=
-  memB C e.1.1 || (if e.2 then memB C e.1.2 else !memB C e.1.2)
+  C.contains e.1.1 || (if e.2 then C.contains e.1.2 else !C.contains e.1.2)
 
 /-- The check of a certificate against a decoded instance. -/
 private def check (i : ConsistentFaultSetInstance) (C : Certificate) : Bool :=
   i.2.1.all (testOk i.1) && decide (i.2.1.map Prod.fst).Nodup && decide (0 < i.2.2) &&
     decide (C.length ≤ i.2.2) && i.2.1.all (testAgrees C)
-
-private theorem memB_eq_true {C : Certificate} {k : ℕ} : memB C k = true ↔ k ∈ C := by
-  simp [memB]
 
 /-- **Soundness.** A passing certificate gives a well-formed instance with a consistent fault set
 of at most `t` units. -/
@@ -104,18 +97,17 @@ private theorem check_sound {i : ConsistentFaultSetInstance} {C : Certificate}
   · intro e he h1 h2 hu
     have hu' : e.1.1 ∉ C := fun h => hu (by simpa using h)
     have hagr := hag e he
-    simp only [testAgrees, Bool.or_eq_true, memB_eq_true, hu', false_or] at hagr
+    simp only [testAgrees, Bool.or_eq_true, List.contains_iff_mem, hu', false_or] at hagr
     constructor
     · intro hv
       have hv' : e.1.2 ∈ C := by simpa using hv
-      have hmv : memB C e.1.2 = true := memB_eq_true.2 hv'
       cases ha : e.2 with
       | true => rfl
-      | false => simp [ha, hmv] at hagr
+      | false => simp [ha, hv'] at hagr
     · intro hv
       have hv' : e.1.2 ∉ C := fun h => hv (by simpa using h)
       cases ha : e.2 with
-      | true => simp [ha, memB_eq_true, hv'] at hagr
+      | true => simp [ha, hv'] at hagr
       | false => rfl
 
 /-- The units of the tests: their testers, then the units they test. -/
@@ -154,9 +146,9 @@ private theorem check_complete {i : ConsistentFaultSetInstance} (hw : WellFormed
   dsimp only at hunits hnd ht hF hc ⊢
   -- A unit of a test occurs in the certificate exactly when it is in `F`.
   have hmem : ∀ e ∈ tests, ∀ (j : ℕ) (hj : j < n), (j = e.1.1 ∨ j = e.1.2) →
-      (memB (certificateOf tests F) j = true ↔ (⟨j, hj⟩ : Fin n) ∈ F) := by
+      (j ∈ certificateOf tests F ↔ (⟨j, hj⟩ : Fin n) ∈ F) := by
     intro e he j hj hje
-    rw [memB_eq_true, mem_certificateOf]
+    rw [mem_certificateOf]
     constructor
     · rintro ⟨_, hk, _⟩
       exact hk
@@ -175,18 +167,13 @@ private theorem check_complete {i : ConsistentFaultSetInstance} (hw : WellFormed
   · obtain ⟨h1, h2, -⟩ := hunits e he
     have hu := hmem e he e.1.1 h1 (Or.inl rfl)
     have hv := hmem e he e.1.2 h2 (Or.inr rfl)
-    simp only [testAgrees, Bool.or_eq_true]
     by_cases hF1 : (⟨e.1.1, h1⟩ : Fin n) ∈ F
-    · exact Or.inl (hu.2 hF1)
-    · right
-      obtain ⟨hin, hout⟩ := hc e he h1 h2 hF1
+    · simp [testAgrees, hu.2 hF1]
+    · obtain ⟨hin, hout⟩ := hc e he h1 h2 hF1
       by_cases hF2 : (⟨e.1.2, h2⟩ : Fin n) ∈ F
-      · simp [hin hF2, hv.2 hF2]
-      · have hv' : memB (certificateOf tests F) e.1.2 = false := by
-          cases hb : memB (certificateOf tests F) e.1.2 with
-          | false => rfl
-          | true => exact absurd (hv.1 hb) hF2
-        simp [hout hF2, hv']
+      · simp [testAgrees, hin hF2, hv.2 hF2]
+      · have hv' : e.1.2 ∉ certificateOf tests F := fun h => hF2 (hv.1 h)
+        simp [testAgrees, hout hF2, hv']
 
 /-! ### The canonical codes of the arcs -/
 
@@ -354,20 +341,17 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
 private theorem testOkRaw_eq (N e : List Bool) {test : (ℕ × ℕ) × Bool}
     (he : bitDecode e = some test) : testOkRaw N e = testOk (decodeNat N) test := by
   obtain ⟨⟨u, v⟩, a⟩ := test
   obtain ⟨hP, -⟩ := decode_pair_fields he
   obtain ⟨hU, hV⟩ := decode_pair_fields hP
-  simp only [testOkRaw, testOk, decodeNat_eq_of_decode hU, decodeNat_eq_of_decode hV]
+  simp only [testOkRaw, testOk, Option.some.inj hU, Option.some.inj hV]
 
 private theorem memRaw_eq {w : List Bool} {C : Certificate} (hw : bitDecode w = some C)
-    (k : List Bool) : memRaw w k = memB C (decodeNat k) :=
-  anyF_decode hw fun f c hf => by rw [decodeNat_eq_of_decode hf]
+    (k : List Bool) : memRaw w k = C.contains (decodeNat k) := by
+  rw [memRaw, anyF_decode hw fun f c hf => by rw [Option.some.inj hf]]
+  exact List.any_beq'
 
 private theorem agreesRaw_eq {w e : List Bool} {C : Certificate} {test : (ℕ × ℕ) × Bool}
     (hw : bitDecode w = some C) (he : bitDecode e = some test) :
@@ -375,8 +359,8 @@ private theorem agreesRaw_eq {w e : List Bool} {C : Certificate} {test : (ℕ ×
   obtain ⟨⟨u, v⟩, a⟩ := test
   obtain ⟨hP, ha⟩ := decode_pair_fields he
   obtain ⟨hU, hV⟩ := decode_pair_fields hP
-  simp only [agreesRaw, testAgrees, memRaw_eq hw, decodeNat_eq_of_decode hU,
-    decodeNat_eq_of_decode hV, bool_eq_of_decode ha, List.headD_cons]
+  simp only [agreesRaw, testAgrees, memRaw_eq hw, Option.some.inj hU,
+    Option.some.inj hV, bool_eq_of_decode ha, List.headD_cons]
 
 /-- On a decoded instance and certificate, the raw check is the check. -/
 private theorem checkRaw_eq {x w : List Bool} {i : ConsistentFaultSetInstance} {C : Certificate}
@@ -394,7 +378,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : ConsistentFaultSetInstance} {
   simp only [checkRaw, check]
   rw [allF_decode hT (fun e test he => testOkRaw_eq _ e he), codesRaw_eq hT, countCheck_codes,
     frameLt_decode hw, allF_decode hT (fun e test he => agreesRaw_eq hw he), hpos,
-    decodeNat_eq_of_decode hN, decodeNat_eq_of_decode hK]
+    Option.some.inj hN, Option.some.inj hK]
   simp only [← decide_not, Nat.not_lt]
 
 private theorem verify_of_decode {x w : List Bool} {i : ConsistentFaultSetInstance}
