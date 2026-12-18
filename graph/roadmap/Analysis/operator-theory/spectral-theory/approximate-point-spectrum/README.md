@@ -11,3 +11,5 @@
 - [A non-square-integrable solution with bounded $u$ and $u'$ on one tail detects essential spectrum](a-bounded-solution-on-one-tail-gives-essential-spectrum.md)
 - [Eigenvalues are approximate eigenvalues](is-approximate-eigenvalue-of-has-eigenva.md)
 - [Normal operator with trivial kernel has dense range](dense-range-of-is-star-normal-of-ker-eq.md)
+- [Resolvent disk for a closed operator](closed-operator-resolvent-disk.md)
+- [Resolvent norm lower bound by distance to the spectrum](resolvent-norm-distance-lower-bound.md)

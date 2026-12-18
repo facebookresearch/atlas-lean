@@ -15,12 +15,11 @@ If such a sequence exists, then $z\in\sigma(A)$. Conversely, every $z\in\partial
 
 ## Proof depends on
 
+
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): if $R(z)=(A-zI)^{-1}$ were bounded and everywhere defined, then $1=\|u_n\|\le\|R(z)\|\,\|(A-zI)u_n\|$, a contradiction. At a boundary point choose $w_n\in\rho(A)$ tending to $z$. The lower bound (2.91) gives $\|R(w_n)\|\to\infty$ because $z\in\sigma(A)$. By the supremum defining the operator norm one can choose unit $f_n$ with $\|R(w_n)f_n\|\to\infty$, without assuming that the norm is attained.
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): put $u_n=R(w_n)f_n/\|R(w_n)f_n\|$ after discarding any initial zero denominator. Its norm is one and it lies in $D(A)$. The triangle inequality applied to $(A-zI)u_n=(A-w_nI)u_n+(w_n-z)u_n$ bounds its norm by $1/\|R(w_n)f_n\|+|w_n-z|$, which tends to zero.
-
-## Expansion
-
-Attach the resolvent-norm lower bound (2.91) of Theorem 2.16 for closed, possibly unbounded operators, which turns approach to a boundary point through the resolvent into norm growth.
+- [Resolvent disk for a closed operator](closed-operator-resolvent-disk.md)
+- [Resolvent norm lower bound by distance to the spectrum](resolvent-norm-distance-lower-bound.md)
 
 ## Related topics
 
