@@ -215,6 +215,162 @@ def reversalCount {β : Type*} [LinearOrder β] (v : List β) : ℕ :=
     if p.1 = p.2 then none else some (decide (p.1 < p.2))
   ((s.zip s.tail).filter fun p => p.1 != p.2).length
 
+section reversalCount
+
+variable {β : Type*} [LinearOrder β]
+
+-- The directions of the strict changes of a list: `true` for an increase, `false` for a decrease.
+private def changeDirs (v : List β) : List Bool :=
+  (v.zip v.tail).filterMap fun p => if p.1 = p.2 then none else some (decide (p.1 < p.2))
+
+-- The number of adjacent pairs of distinct entries in a list of booleans.
+private def switches (s : List Bool) : ℕ :=
+  ((s.zip s.tail).filter fun p => p.1 != p.2).length
+
+private theorem reversalCount_eq_switches (v : List β) :
+    reversalCount v = switches (changeDirs v) := rfl
+
+private theorem changeDirs_nil : changeDirs ([] : List β) = [] := rfl
+
+private theorem changeDirs_singleton (a : β) : changeDirs [a] = [] := rfl
+
+private theorem changeDirs_cons_cons (a b : β) (t : List β) :
+    changeDirs (a :: b :: t) =
+      (if a = b then [] else [decide (a < b)]) ++ changeDirs (b :: t) := by
+  simp only [changeDirs, List.tail_cons, List.zip_cons_cons, List.filterMap_cons]
+  split_ifs <;> simp
+
+private theorem changeDirs_cons (a : β) (l : List β) :
+    changeDirs (a :: l) =
+      (match l.head? with
+        | none => []
+        | some b => if a = b then [] else [decide (a < b)]) ++ changeDirs l := by
+  cases l with
+  | nil => rfl
+  | cons b t => exact changeDirs_cons_cons a b t
+
+private theorem changeDirs_append_cons (u : List β) (b : β) (w : List β) :
+    changeDirs (u ++ b :: w) = changeDirs (u ++ [b]) ++ changeDirs (b :: w) := by
+  induction u with
+  | nil => simp [changeDirs_singleton]
+  | cons a u ih =>
+    have hhead : (u ++ b :: w).head? = (u ++ [b]).head? := by cases u <;> rfl
+    rw [List.cons_append, List.cons_append, changeDirs_cons, changeDirs_cons, hhead, ih,
+      List.append_assoc]
+
+private theorem switches_cons (x : Bool) (l : List Bool) :
+    switches (x :: l) =
+      (match l.head? with
+        | none => 0
+        | some y => if x = y then 0 else 1) + switches l := by
+  cases l with
+  | nil => rfl
+  | cons y t =>
+    simp only [switches, List.tail_cons, List.zip_cons_cons, List.filter_cons, List.head?_cons]
+    by_cases h : x = y
+    · subst h; simp
+    · simp [h, Nat.add_comm]
+
+private theorem switches_append_le (s t : List Bool) :
+    switches (s ++ t) ≤ switches s + switches t + 1 := by
+  induction s with
+  | nil => simp [switches]
+  | cons x s ih =>
+    rw [List.cons_append, switches_cons, switches_cons]
+    cases s with
+    | nil =>
+      have : (match t.head? with
+          | none => 0
+          | some y => if x = y then 0 else 1) ≤ 1 := by
+        split
+        · omega
+        · split <;> omega
+      simp only [List.nil_append, List.head?_nil] at ih ⊢
+      simp only [switches] at ih ⊢
+      omega
+    | cons y s =>
+      simp only [List.cons_append, List.head?_cons] at ih ⊢
+      omega
+
+private theorem switches_eq_zero_of_forall_eq (s : List Bool) (b : Bool)
+    (h : ∀ x ∈ s, x = b) : switches s = 0 := by
+  induction s with
+  | nil => rfl
+  | cons x s ih =>
+    rw [switches_cons, ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
+    cases s with
+    | nil => rfl
+    | cons y s =>
+      simp [h x List.mem_cons_self, h y (List.mem_cons_of_mem _ List.mem_cons_self)]
+
+private theorem forall_changeDirs_of_isChain_le {v : List β} (h : v.IsChain (· ≤ ·)) :
+    ∀ x ∈ changeDirs v, x = true := by
+  induction v with
+  | nil => simp [changeDirs_nil]
+  | cons a t ih =>
+    cases t with
+    | nil => simp [changeDirs_singleton]
+    | cons b t =>
+      rw [List.isChain_cons_cons] at h
+      rw [changeDirs_cons_cons]
+      intro x hx
+      rcases List.mem_append.1 hx with hx | hx
+      · split_ifs at hx with hab
+        · simp at hx
+        · simp only [List.mem_singleton] at hx
+          subst hx
+          exact decide_eq_true (lt_of_le_of_ne h.1 hab)
+      · exact ih h.2 x hx
+
+private theorem forall_changeDirs_of_isChain_ge {v : List β} (h : v.IsChain (· ≥ ·)) :
+    ∀ x ∈ changeDirs v, x = false := by
+  induction v with
+  | nil => simp [changeDirs_nil]
+  | cons a t ih =>
+    cases t with
+    | nil => simp [changeDirs_singleton]
+    | cons b t =>
+      rw [List.isChain_cons_cons] at h
+      rw [changeDirs_cons_cons]
+      intro x hx
+      rcases List.mem_append.1 hx with hx | hx
+      · split_ifs at hx with hab
+        · simp at hx
+        · simp only [List.mem_singleton] at hx
+          subst hx
+          exact decide_eq_false (not_lt.2 h.1)
+      · exact ih h.2 x hx
+
+-- A sequence that never decreases switches direction zero times.
+theorem reversalCount_eq_zero_of_isChain_le {v : List β} (h : v.IsChain (· ≤ ·)) :
+    reversalCount v = 0 := by
+  rw [reversalCount_eq_switches]
+  exact switches_eq_zero_of_forall_eq _ true (forall_changeDirs_of_isChain_le h)
+
+-- A sequence that never increases switches direction zero times.
+theorem reversalCount_eq_zero_of_isChain_ge {v : List β} (h : v.IsChain (· ≥ ·)) :
+    reversalCount v = 0 := by
+  rw [reversalCount_eq_switches]
+  exact switches_eq_zero_of_forall_eq _ false (forall_changeDirs_of_isChain_ge h)
+
+-- Cutting a sequence at one of its entries, and keeping that entry in both parts, loses at most
+-- one switch.
+theorem reversalCount_append_cons_le (u : List β) (b : β) (w : List β) :
+    reversalCount (u ++ b :: w) ≤ reversalCount (u ++ [b]) + reversalCount (b :: w) + 1 := by
+  rw [reversalCount_eq_switches, reversalCount_eq_switches, reversalCount_eq_switches,
+    changeDirs_append_cons u b w]
+  exact switches_append_le _ _
+
+-- A sequence that first never decreases and then never increases has reversal count at most one.
+theorem reversalCount_le_one_of_isChain {u : List β} {b : β} {w : List β}
+    (hu : (u ++ [b]).IsChain (· ≤ ·)) (hw : (b :: w).IsChain (· ≥ ·)) :
+    reversalCount (u ++ b :: w) ≤ 1 := by
+  have := reversalCount_append_cons_le u b w
+  rw [reversalCount_eq_zero_of_isChain_le hu, reversalCount_eq_zero_of_isChain_ge hw] at this
+  omega
+
+end reversalCount
+
 namespace OneWayCounterMachine
 
 variable {k : ℕ} {Q α : Type*}
