@@ -9,14 +9,14 @@ In the first example taking the closure of the pointwise image is not enough. In
 
 ## Depends on
 
-- [Essential range](../../integral-and-multiplication/multiplication-operators-on-l/essential-range.md): a value belongs to the essential range when every neighborhood of it has an inverse image of positive measure.
+- [Essential range](../../integral-and-multiplication/multiplication-operators-on-l/essential-range.md)
+- [Spectral integration against a projection-valued measure](../spectral-integration-against-a-pvm.md)
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../spectral-integration-against-a-pvm.md): for the coordinate operator, the projections are multiplication by indicators $1_E$. They are orthogonal projections, and on disjoint unions strong additivity follows by integrating $|u|^2$ over the disjoint sets. Their spectral integral of $x$ acts by multiplication by $x$, with the stated domain by truncation. Thus bounded Borel functions of $A$ act by their corresponding multipliers. To see $\sigma(A)=\mathbb R$ directly, for $z\notin\mathbb R$ multiplication by $(x-z)^{-1}$ is bounded and lands in $D(A)$ because $x/(x-z)$ is bounded. It inverts $A-zI$. For real $a$, unit-normalize the indicator of $(a-\varepsilon,a+\varepsilon)$: it belongs to $D(A)$ and its image under $A-aI$ has norm at most $\varepsilon$. No bounded inverse can exist.
-- [Multiplication operators with almost everywhere equal multipliers coincide](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm-congr-ae.md): $f$ is zero almost everywhere for Lebesgue measure, so $f(A)$ is the zero operator. Its spectrum on this nonzero space is $\{0\}$ although $f(0)=1$.
-- [Spectrum of an L² multiplication operator with measurable multiplier](../../integral-and-multiplication/multiplication-operators-on-l/spectrum-lp-mul-clm-of-measurable.md): the spectrum of $g(A)$ is the essential range of its bounded measurable symbol. The function $g$ is continuous, strictly increasing, and tends to $-1$ and $1$ at the two spatial ends without attaining either. Every neighborhood of a point in $[-1,1]$ contains a value in $(-1,1)$ and has a nonempty open inverse image, hence positive measure. A point outside the closed interval has a neighborhood with empty inverse image.
+- [Multiplication operators with almost everywhere equal multipliers coincide](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm-congr-ae.md)
+- [Spectrum of an L² multiplication operator with measurable multiplier](../../integral-and-multiplication/multiplication-operators-on-l/spectrum-lp-mul-clm-of-measurable.md)
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=129), AMS Graduate Studies in Mathematics 157 (2014), §3.2, Problem 3.17, printed p. 117. Finding a function for which even the closed image is wrong, and a continuous one for which the unclosed image is wrong, is posed as an exercise in Problem 3.17. The two functions and their verification above are supplied here. See also (3.67)–(3.73), pp. 113–114, for multiplication by a function of the spectral coordinate.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.67)–(3.73), pp. 113–114, for multiplication by a function of the spectral coordinate. The main result is derived here.
