@@ -16,3 +16,7 @@ Bewley–Huggett–Aiyagari models with uninsurable idiosyncratic labor-income r
 - [Assets decline at high wealth uniformly on compact price sets](uniform-asset-drift-on-price-compacts.md)
 - [Uniform access to the borrowing constraint on a bounded asset interval](borrowing-constraint-uniform-access.md)
 - [Asset supply bound at a negative interest rate](negative-rate-asset-supply-bound.md)
+- [A marginal-value test for dissaving in Huggett's model](huggett-marginal-value-dissaving.md)
+- [The low-income policy reduces assets above the borrowing floor](huggett-low-income-dissaving.md)
+- [The high-income savings policy has a fixed point](huggett-high-income-fixed-point.md)
+- [The least high-income fixed point bounds a compact invariant state space](huggett-compact-invariant-interval.md)
