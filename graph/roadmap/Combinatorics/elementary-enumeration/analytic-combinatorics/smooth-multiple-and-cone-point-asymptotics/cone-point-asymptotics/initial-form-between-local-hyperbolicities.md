@@ -5,11 +5,11 @@ Suppose $q=Q\circ\exp$ for a nonzero Laurent polynomial $Q$, and $q(z)=0$. Let $
 ## Depends on
 
 - [Strong and weak local hyperbolicity](strong-and-weak-local-hyperbolicity.md)
-- [Hyperbolicity in a real direction](hyperbolicity-in-a-real-direction.md)
+- [Hyperbolicity in a real direction](directional-hyperbolicity/hyperbolicity-in-a-real-direction.md)
 
 ## Proof depends on
 
-- [Tube criterion for directional hyperbolicity](tube-criterion-for-hyperbolicity.md)
+- [Tube criterion for directional hyperbolicity](directional-hyperbolicity/tube-criterion-for-hyperbolicity.md)
 - [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Sources
