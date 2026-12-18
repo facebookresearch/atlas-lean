@@ -12,17 +12,26 @@ $$r(D) - r(K_\Gamma - D) = \deg(D) - g + 1.$$
 
 ## Depends on
 
+
 - [Vertex-weighted metric graph (abstract Baker–Payne–Rabinoff skeleton)](../skeletons-and-semistable-models/metric-graph-and-vertex-weighted-skeleton.md)
 - [Genus decomposition formula for semistable curve skeletons](../skeletons-and-semistable-models/genus-formula-for-semistable-curve-skeletons.md)
 - [Abstract tropical curves and harmonic morphisms](tropical-curves-and-harmonic-morphisms.md)
+- [Linear equivalence of divisors on a compact metric graph](../vertex-weighted-metric-graphs/metric-graph-divisor-equivalence.md)
+- [Harmonic 1-forms on a compact metric graph](../vertex-weighted-metric-graphs/metric-graph-harmonic-one-forms.md)
+- [Integral cycles give the period lattice of a compact metric graph](../vertex-weighted-metric-graphs/metric-graph-period-lattice.md)
 
 ## Proof depends on
 
+
 - [Abstract tropical curves and harmonic morphisms](tropical-curves-and-harmonic-morphisms.md)
+- [A divisor from a vertex order has no effective representative](../vertex-weighted-metric-graphs/vertex-order-divisor-obstruction.md)
 
 ## Expansion
 
-Expand into: (1) chip-firing and linear equivalence via piecewise $\mathbb{Z}$-affine functions on finite graphs and metric graphs; (2) Dhar's burning algorithm, $q$-reduced divisors, and existence/uniqueness of $q$-reduced representatives in every linear equivalence class; (3) the Baker–Norine duality between acyclic orientations and unwinnable maximal divisors proving Riemann–Roch on finite graphs, followed by Gathmann–Kerber's rational-approximation passage to compact metric graphs; and (4) the Mikhalkin–Zharkov harmonic 1-form space $\Omega^1(\Gamma)$, period pairing on $H_1(\Gamma, \mathbb{Z})$, and the tropical Abel–Jacobi isomorphism.
+1. Relate finite-graph chip-firing moves to Laplacian linear equivalence, and connect discrete firing on unit-length subdivisions with metric chip-firing and the outgoing-slope definition of linear equivalence.
+2. State Dhar’s burning algorithm and define $q$-reduced divisors. Prove that each linear equivalence class has exactly one $q$-reduced representative.
+3. Build on the vertex-order obstruction to characterize maximal unwinnable divisors up to equivalence by acyclic orientations. Establish the Baker–Norine dichotomy and canonical-divisor symmetry that yield finite-graph Riemann–Roch, then give the Gathmann–Kerber passage through integral subdivisions and rational data to arbitrary compact metric graphs.
+4. Use the harmonic 1-form space and period lattice to establish the principal polarization and the tropical Abel–Jacobi isomorphism: identify the kernel of the integration map on degree-zero divisors with the principal divisors, and prove surjectivity by Jacobi inversion.
 
 ## Sources
 
