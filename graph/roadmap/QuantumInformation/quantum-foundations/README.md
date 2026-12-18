@@ -28,3 +28,7 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Quantum logic](quantum-logic/README.md)
 - [Quantum measurement occurrence](quantum-measurement-occurrence/README.md)
 - [Undecidable problems for nonlocal games](undecidable-problems-for-nonlocal-games/README.md)
+- [Commuting density operators can be broadcast](commuting-states-can-be-broadcast.md)
+- [Equality in the measurement bound for fidelity](measurement-fidelity-equality.md)
+- [Broadcasting preserves fidelity](broadcasting-preserves-fidelity.md)
+- [Cloning criterion for two density operators](mixed-state-cloning-criterion.md)

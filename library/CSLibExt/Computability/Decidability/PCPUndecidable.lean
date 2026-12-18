@@ -139,8 +139,6 @@ theorem eq_of_append_cons_eq {α : Type*} {P : α → Prop} {A B : List α} {y :
       obtain ⟨rfl, rfl, rfl⟩ := ih (fun s hs ↦ hA s (List.mem_cons_of_mem _ hs)) hx h'
       exact ⟨rfl, rfl, rfl⟩
 
-theorem not_isCtl_tape (a : Γ) : ¬IsCtl (tape a : TMSym Γ Λ) := id
-
 theorem notCtl_lend_map (L : List Γ) : ∀ s ∈ (lend :: L.map tape : List (TMSym Γ Λ)), ¬IsCtl s := by
   intro s hs
   simp only [List.mem_cons, List.mem_map] at hs

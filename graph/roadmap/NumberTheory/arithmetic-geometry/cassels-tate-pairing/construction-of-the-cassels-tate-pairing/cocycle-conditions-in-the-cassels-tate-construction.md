@@ -34,6 +34,8 @@ $d\bar\gamma_v = d\sigma_v \vee \tau'_v - (d\sigma \vee \tau')_v = 0$.
 - [The Weil pairing through a Poincaré divisor](weil-pairing-through-a-poincare-divisor.md)
 - [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for continuous cochains
 - [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for their cup products
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md)
 
 ## Proof depends on
 

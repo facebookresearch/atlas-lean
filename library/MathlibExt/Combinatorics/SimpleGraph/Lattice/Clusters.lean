@@ -89,9 +89,6 @@ theorem Connected.trans {ω : ConfigSpace (Sym2 (Site d))} {x y z : Site d}
     (hxy : Connected d ω x y) (hyz : Connected d ω y z) : Connected d ω x z :=
   SimpleGraph.Reachable.trans hxy hyz
 
-theorem connected_comm {ω : ConfigSpace (Sym2 (Site d))} {x y : Site d} :
-    Connected d ω x y ↔ Connected d ω y x := SimpleGraph.reachable_comm
-
 theorem connected_equivalence (ω : ConfigSpace (Sym2 (Site d))) :
     Equivalence (Connected d ω) := (openSubgraph d ω).reachable_is_equivalence
 

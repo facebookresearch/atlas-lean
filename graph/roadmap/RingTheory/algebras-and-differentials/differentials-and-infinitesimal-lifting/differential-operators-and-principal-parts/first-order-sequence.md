@@ -18,13 +18,12 @@ The last map is induced by $b\otimes x\mapsto bx$. The sequence asserts injectiv
 
 ## Proof depends on
 
+
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [Module of Kähler differentials](../module-of-kahler-differentials.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
-
-## Expansion
-
-The proof identifies first principal parts with the first jet module and compares the map to $M$ with projection to the module component. No left-linear splitting for general $M$ is needed.
+- [The left first jet module of a module](first-jet-module.md)
+- [First principal parts in jet coordinates](principal-parts-jet-comparison.md)
 
 ## Related results
 

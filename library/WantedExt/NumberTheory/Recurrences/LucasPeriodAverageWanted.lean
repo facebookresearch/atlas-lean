@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageSignedGeometric
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicPeriodFour
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasAverageSetOfQEqOneOrNegOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfFourDvd
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetOfPEqNegQSubOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodPrimeDvdDiscr
@@ -62,6 +63,9 @@ The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
 The theorem `lucasUPeriod_of_q_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne`.
+The theorems `mem_lucasAverageSet_of_q_eq_neg_one` and `mem_lucasAverageSet_of_q_eq_one` are
+proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasAverageSetOfQEqOneOrNegOne`.
 The theorem `isLeast_lucasAverageSet_of_four_dvd` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfFourDvd`.
 The theorem `lucasAverageSet_of_p_eq_neg_q_sub_one` is proved in
@@ -537,86 +541,6 @@ public theorem_wanted exists_lucasPeriodSet_multiple (params : LucasSequencePara
         params.p = 3 ∧ params.q = 1) →
       ∀ n c : ℕ, 0 < n → IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
         lucasAllAveragesIntegral params c)
-
-/-- **Integral averages for $U(P, -1)$.** Let $U = U(P, Q)$ be a Lucas sequence with $Q = -1$,
-so that its discriminant is $D = P^2 + 4$, and let $\pi_U(n)$ be the least period of $U$ modulo
-$n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of positive integers $n$
-coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and every integer sequence
-$w$ with $w_{k+2} = P w_{k+1} + w_k$ for all $k$ satisfies $n \mid w_1 + \dots + w_n$. Let
-$t \ne 1$ be a natural number all of whose prime factors are at least $5$ and divide $D$, and let
-$i, j \ge 0$.
-(i) If $P \equiv \pm 1 \pmod 6$, then $2^{i+3} 3^{j+1} t$ is good.
-(ii) If $P \equiv 3 \pmod 6$, then $2^{i+1} 3^{j+1}$ and $2^{i+2} 3^{j+1} t$ are good.
-(iii) If $P \equiv \pm 2 \pmod{12}$, then $2^{i+2} t$ and $2^{i+3} 3^{j+1} t$ are good.
-(iv) If $P \equiv 6 \pmod{12}$, then $2^{i+2} 3^j t$ is good.
-
-In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = 1$, and
-the paper's $q$ is $t$. The paper's conditions $n > 1$ and $\operatorname{rad}(n) \mid 6 D$
-follow from the displayed forms.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.5
-(`integers-2024-A36-cor-2-5`). -/
-public theorem_wanted mem_lucasAverageSet_of_q_eq_neg_one (params : LucasSequenceParams)
-    (hq : params.q = -1) (t : ℕ) (ht1 : t ≠ 1) (ht5 : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → 5 ≤ ℓ)
-    (htD : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 + 4) (i j : ℕ) :
-    ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) →
-      2 ^ (i + 3) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
-      lucasAllAveragesIntegral params (2 ^ (i + 3) * 3 ^ (j + 1) * t)) ∧
-    (params.p ≡ 3 [ZMOD 6] →
-      2 ^ (i + 1) * 3 ^ (j + 1) ∈ lucasAverageSet params ∧
-      lucasAllAveragesIntegral params (2 ^ (i + 1) * 3 ^ (j + 1)) ∧
-      2 ^ (i + 2) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
-      lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ (j + 1) * t)) ∧
-    ((params.p ≡ 2 [ZMOD 12] ∨ params.p ≡ -2 [ZMOD 12]) →
-      2 ^ (i + 2) * t ∈ lucasAverageSet params ∧
-      lucasAllAveragesIntegral params (2 ^ (i + 2) * t) ∧
-      2 ^ (i + 3) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
-      lucasAllAveragesIntegral params (2 ^ (i + 3) * 3 ^ (j + 1) * t)) ∧
-    (params.p ≡ 6 [ZMOD 12] →
-      2 ^ (i + 2) * 3 ^ j * t ∈ lucasAverageSet params ∧
-      lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ j * t))
-
-/-- **Integral averages for $U(P, 1)$.** Let $U = U(P, Q)$ be a nondegenerate Lucas sequence with
-$Q = 1$, so that its discriminant is $D = P^2 - 4$, and let $\pi_U(n)$ be the least period of $U$
-modulo $n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of positive integers
-$n$ coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and every integer
-sequence $w$ with $w_{k+2} = P w_{k+1} - w_k$ for all $k$ satisfies $n \mid w_1 + \dots + w_n$.
-(i) Every odd $t > 1$ all of whose prime factors divide $P - 2$ is good.
-(ii) Let $t \ne 1$ be odd with all prime factors at least $5$ and dividing $D$, and let
-$i, j \ge 0$. If $P \equiv \pm 1 \pmod 6$, then $2^{i+1} 3^{j+1} t$ is good; if
-$P \equiv 3 \pmod 6$ or $P \equiv 0 \pmod{12}$, then $2^{i+2} 3^{j+1} t$ is good.
-(iii) If $P \equiv 0 \pmod 4$, $t$ is odd with all prime factors dividing $D$, and $i \ge 0$,
-then $2^{i+2} t$ is good.
-
-In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = -1$. The
-paper's "for all recurrences $W(a, 1)$" is read as $W(a, -1)$, the recurrences of $U(a, -1)$
-(Theorem 2.5); as printed it is false: for $a = 5$, $n = 3$ and $W = U(5, 1)$ in the paper's
-notation, $W_1 + W_2 + W_3 = 1 + 5 + 26 = 32$, which $3$ does not divide. The paper's condition
-$a \ne 0, \pm 1, \pm 2$ in (i) is nondegeneracy.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.6
-(`integers-2024-A36-cor-2-6`). -/
-public theorem_wanted mem_lucasAverageSet_of_q_eq_one (params : LucasSequenceParams)
-    (hq : params.q = 1) (hnd : IsNondegenerateLucasPair params.p params.q) :
-    (∀ t : ℕ, 1 < t → Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p - 2) →
-      t ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params t) ∧
-    (∀ t : ℕ, Odd t → t ≠ 1 → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → 5 ≤ ℓ) →
-      (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 - 4) → ∀ i j : ℕ,
-      ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) →
-        2 ^ (i + 1) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
-        lucasAllAveragesIntegral params (2 ^ (i + 1) * 3 ^ (j + 1) * t)) ∧
-      (params.p ≡ 3 [ZMOD 6] →
-        2 ^ (i + 2) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
-        lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ (j + 1) * t)) ∧
-      (params.p ≡ 0 [ZMOD 12] →
-        2 ^ (i + 2) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
-        lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ (j + 1) * t))) ∧
-    ∀ t : ℕ, Odd t → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 - 4) → ∀ i : ℕ,
-      params.p ≡ 0 [ZMOD 4] →
-      2 ^ (i + 2) * t ∈ lucasAverageSet params ∧
-      lucasAllAveragesIntegral params (2 ^ (i + 2) * t)
 
 /-- **Least period and average multiples for $Q = -1$.** Let $U$ be the Lucas sequence
 $U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $Q = -1$ and $(P, Q)$ nondegenerate.

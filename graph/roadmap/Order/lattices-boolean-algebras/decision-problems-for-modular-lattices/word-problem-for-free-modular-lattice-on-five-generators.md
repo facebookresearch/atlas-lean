@@ -15,13 +15,18 @@ Conventions: lattices here have no constants $0, 1$. By the definition of $\math
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Von Neumann frames in modular lattices](von-neumann-frame.md)
+- [Reduction of a von Neumann frame](von-neumann-frame-reduction.md)
 
 ## Expansion
 
-The proof uses von Neumann frames, which freely generate projective modular lattices (Huhn), and the coordinate rings attached to them. On the model side, a construction of Dilworth and Hall glues an upper section of one modular lattice to a lower section of another, here height-$2$ intervals in subspace lattices of $4$-dimensional vector spaces over skew fields, so that results of Cohn and McIntyre on finitely presented skew fields with unsolvable word problem can be used to capture a finitely presented group with unsolvable word problem inside the units of a coordinate ring. On the syntactic side, terms in $\mathrm{FM}(5)$ produce a configuration of frames; reduction of frames forces relations such as a characteristic, and elements that are stable under reduction and under change of the reference frame serve as group generators on which the group relations are forced. Deciding equality in $\mathrm{FM}(5)$ would then decide the word problem of that group.
+The linked definitions give the frame equations and the terms for reducing a frame. The proof also needs Huhn’s theorem that frames freely generate projective modular lattices, the full construction of the coordinate ring (its elements, operations, ring laws, and units), and the results showing that reduction preserves frames and forces prescribed relations such as a specified prime characteristic.
 
-A good expansion adds and links pages for von Neumann frames and their coordinate rings, the Dilworth–Hall gluing construction, and the finitely presented skew fields with unsolvable word problem of Cohn and McIntyre.
+On the model side, establish the Dilworth–Hall construction that identifies an upper section of one modular lattice with a lower section of another, and its application to intervals of height $2$ in the subspace lattices of $4$-dimensional vector spaces over skew fields. Account for the results of Cohn and McIntyre on finitely presented skew fields with unsolvable word problem and show how the glued model realizes a finitely presented group with unsolvable word problem inside the units of a coordinate ring.
+
+On the syntactic side, give the five-variable lattice terms that produce the required frame configuration. Construct elements that remain stable under reduction and changes of reference frame through the gluing, and show how to use them as group generators and force the relators by further reduction. Explain how Freese’s construction associates a projective modular lattice to a finitely presented group and prove that the two lattice terms computed from a group word are equal in the free modular lattice on five generators exactly when that word represents the group identity.
 
 ## Sources
 

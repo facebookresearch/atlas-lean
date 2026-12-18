@@ -78,25 +78,6 @@ public theorem_wanted velez_uniformlyDistributed_subsequence
       (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
       (p = 2 → E = 1)
 
-/-- **Theorem 2.3 (ii).** For a prime `p ≥ 5`, `e ≥ 2`, `p ∤ b`: `w(a, b)` is uniformly distributed
-modulo `pᵉ` iff `p ∣ D` and `w` is `p`-regular. In this case `a ≢ 0 (mod p)`, `h(pᵉ) = pᵉ`,
-`E(p) = λ(p)/p = ord_p(a/2)`, `λ(pᵉ) = pᵉ E(p)`, and `E(p) ∣ p - 1`. Here
-`w_{n+2} = a w_{n+1} + b w_n` and `D = a² + 4b`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 2.3 (ii) (`integers-2025-A1-thm-2-3`). -/
-public theorem_wanted uniformlyDistributedMod_prime_pow_iff_of_five_le
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p e : ℕ}
-        [Fact p.Prime] (hp : 5 ≤ p) (he : 2 ≤ e)
-    (hb : ¬ (p : ℤ) ∣ b) :
-    let E := recurrencePeriodMod w p / p
-    (IsUniformlyDistributedMod w (p ^ e) ↔ (p : ℤ) ∣ a ^ 2 + 4 * b ∧ IsRegularMod w p) ∧
-      (IsUniformlyDistributedMod w (p ^ e) →
-        ¬ (p : ℤ) ∣ a ∧ recurrenceRestrictedPeriodMod w (p ^ e) = p ^ e ∧
-          E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹) ∧
-          recurrencePeriodMod w (p ^ e) = p ^ e * E ∧ E ∣ p - 1)
-
 /-- **Theorem 2.3 (iii).** For `e ≥ 2` and `3 ∤ b`: `w(a, b)` is uniformly distributed modulo
 `3ᵉ` iff `3 ∣ D`, `D ≢ 6 (mod 9)`, and `w` is `3`-regular. In this case `a ≢ 0 (mod 3)`,
 `h(3ᵉ) = 3ᵉ`, `E(3) = λ(3)/3 = ord_3(a/2)`, `λ(3ᵉ) = 3ᵉ E(3)`, and `E(3) ∣ 2`.
@@ -114,7 +95,6 @@ public theorem_wanted uniformlyDistributedMod_three_pow_iff
         ¬ (3 : ℤ) ∣ a ∧ recurrenceRestrictedPeriodMod w (3 ^ e) = 3 ^ e ∧
           E = orderOf ((a : ZMod 3) * (2 : ZMod 3)⁻¹) ∧
           recurrencePeriodMod w (3 ^ e) = 3 ^ e * E ∧ E ∣ 2)
-
 
 /-- **Lemma 2.2 (v).** If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular
 iff `a` is even, `b` is odd and `w₀, w₁` are odd; in that case `2 ∣ D` and every `w_n` is odd.

@@ -53,14 +53,6 @@ private theorem signedWithPositives {h : ℕ} {A B P : Finset ℤ}
   change (∑ y ∈ B \ P, y) + (∑ y ∈ P, y) = ∑ y ∈ B, y at hs
   omega
 
-private theorem signedNeg {h : ℕ} {A : Finset ℤ} {x : ℤ}
-    (hx : x ∈ restrictedSignedSumset h A) : -x ∈ restrictedSignedSumset h A := by
-  obtain ⟨B, hBA, hB, N, hNB, he⟩ := signedSupport.mp hx
-  have hs := signedWithPositives hBA hB hNB
-  rw [← he]
-  convert hs using 1
-  ring
-
 private theorem card_of_nonneg_signed {h : ℕ} {A W : Finset ℤ}
     (hW : W ⊆ restrictedSignedSumset h A) (hnonneg : ∀ x ∈ W, 0 ≤ x) :
     2 * W.card ≤ (restrictedSignedSumset h A).card + 1 := by
@@ -68,7 +60,7 @@ private theorem card_of_nonneg_signed {h : ℕ} {A W : Finset ℤ}
   have hR : R ⊆ restrictedSignedSumset h A := by
     intro x hx
     obtain ⟨y, hy, rfl⟩ := mem_image.mp (mem_of_mem_erase hx)
-    exact signedNeg (hW hy)
+    exact signed_neg (hW hy)
   have hdisj : Disjoint W R := disjoint_left.mpr fun x hx hxR => by
     have hx0 := hnonneg x hx
     have hxne := (mem_erase.mp hxR).1
