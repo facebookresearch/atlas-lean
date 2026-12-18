@@ -19,5 +19,6 @@ These are the field case of the page on
 - [Positivity of the self-intersection of a very ample divisor on an abelian variety](self-intersection-of-a-very-ample-divisor.md)
 - [Proof of the positivity of the self-intersection of a very ample divisor](self-intersection-of-a-very-ample-divisor-proof/README.md)
 - [Degree of multiplication by n](degree-of-multiplication-by-n.md)
+- [A homomorphism vanishing on the ℓ^n-torsion factors through multiplication by ℓ^n](factoring-through-multiplication-by-ell-n.md)
 - [Torsion of a finite abelian group with prescribed counts](torsion-of-a-finite-abelian-group-with-prescribed-counts.md)
 - [Points of order dividing n over a separably closed field](points-of-order-dividing-n-over-a-separably-closed-field.md)
