@@ -407,12 +407,14 @@ infinity and $(0,0)$ map to infinity. The curves have equal rational point count
 nonempty rational fiber has two points. Infinity is in the image, $(0,0)$ is in it exactly
 when $d$ is a square, and a target with $X\ne0$ is in it exactly when $X$ is a square.
 In order neither square, only $d$, only $b$, both, the numbers of equations are $72,64,64,56$
-and $210,196,196,182$. At 17 exactly 52 equations have 16 points and 52 have 20; at 29
-exactly 140 equations have 24 points and 140 have 36. Schoof discusses rational kernels
-and quotient curves; this image criterion and these finite counts are derived here.
+and $210,196,196,182$. At 17 the equations with $10,12,\dots,26$ points number
+$4,40,16,52,32,52,16,40,4$, and at 29 those with $20,22,\dots,40$ points number
+$35,28,140,35,112,84,112,35,140,28,35$; no other count occurs.
 
 Source: René Schoof, *Counting points on elliptic curves over finite fields*,
-[§§6–7, pp. 235–238, 242–243](https://reneschoof.github.io/ctg.pdf#page=18). -/
+[§§6–7, pp. 235–238, 242–243](https://reneschoof.github.io/ctg.pdf#page=18). Schoof discusses
+rational kernels and quotient curves; the explicit map, its fibers, the equal point counts, the
+image criterion and these finite counts are derived here. -/
 public theorem rational_fibers_of_marked_two_isogenies_at_17_and_29 :
     (∀ (i : Bool) (x : K i), square i x = true ↔ ∃ r : K i, r ^ 2 = x) ∧
     (∀ (i : Bool) (a b : K i), good i a b →
