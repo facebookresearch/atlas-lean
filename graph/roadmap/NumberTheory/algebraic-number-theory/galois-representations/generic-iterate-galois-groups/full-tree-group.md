@@ -20,25 +20,32 @@ Only the polynomial assertion has the simultaneous degree-two and characteristic
 
 ## Depends on
 
-- An [Algebraically independent family](../../../transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md) of coefficients makes $F$ and $L$ rational function fields over $k$; the theorem concerns these generic maps, not all choices of coefficients in $k$.
-- [Every polynomial over a field has a splitting field](../../../extensions-and-closure/splitting-field-existence.md) applies to $P_n$ over $L$ and to $G^{\circ n}$ over $F$; its automorphisms fix the relevant coefficient field (`Polynomial.Gal`).
+- An [Algebraically independent family](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md) of coefficients makes $F$ and $L$ rational function fields over $k$; the theorem concerns these generic maps, not all choices of coefficients in $k$.
+- [Every polynomial over a field has a splitting field](../../../../FieldTheory/extensions-and-closure/splitting-field-existence.md) applies to $P_n$ over $L$ and to $G^{\circ n}$ over $F$; its automorphisms fix the relevant coefficient field (`Polynomial.Gal`).
 - In a [Rooted tree (arborescence) in a digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-rooted-tree.md), orient the edges from parent to child. At height one the group is $S_d$ ([Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)).
 - The [Permutational wreath product](../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/permutational-wreath-product.md) gives the recursion: at level $j+1$, independently permute the $d$ children of each of the $d^j$ leaves of the height-$j$ tree, while $W_j$ permutes those parent blocks (v6, §2.1, pp. 3–4).
 
 ## Proof depends on
 
-- [The Galois group acts faithfully on the roots](../../galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md), and its permutations commute with the map to the preceding level, giving the upper bound by $W_n$ in Corollary 2.3 (v6, pp. 3–4).
+- [The Galois group acts faithfully on the roots](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md), and its permutations commute with the map to the preceding level, giving the upper bound by $W_n$ in Corollary 2.3 (v6, pp. 3–4).
 - Outside the simultaneous quadratic and characteristic-two case, Juul uses Theorem 3.1 on ramification and Theorem 3.7 to obtain, over algebraically closed constants, a comparison polynomial $f$ for which $f^{\circ n}(X)-t$ over $\bar k(t)$ has the full tree group, with $t$ transcendental (v6, pp. 8–13).
 - The translation $g(X)=f(X+t)-t$ gives $g^{\circ n}(X)=f^{\circ n}(X+t)-t$, so Lemma 4.1 (from Odoni) embeds the full group of this degree-preserving separable specialization in the generic group over the fraction field of the coefficient ring, a [Normal domain](../../../../RingTheory/integral-extensions/krull-cohen-seidenberg-theory/normal-domain.md) (§4, v6, p. 13).
 - For degree two in characteristic two, Theorem 5.1 supplies a rational map with full tree action over a transcendental target, and Corollary 5.2 uses specialization to finish the rational-map assertion (v6, p. 14).
 
 ## Expansion
 
-Identify the action on the successive fibers over zero with automorphisms of the finite rooted tree, using the numerator after reduction for the rational map.
+A good expansion identifies the action on the successive fibers over zero with automorphisms of the finite rooted tree, using the reduced numerator for the rational map, and adds planned pages in the order of the source (v6):
+
+- the upper bound of the Galois group by $W_n$ (Lemma 2.2 and Corollary 2.3, pp. 3–4);
+- the ramification criterion of Theorem 3.1 (p. 8);
+- the nonempty Zariski-open set $H(d,N,k)$ and the full tree group of $f^{\circ N}(X)-t$ over $k(t)$ for $k$ algebraically closed and $(d,\operatorname{char}k)\ne(2,2)$ (Lemma 3.6 and Theorem 3.7, pp. 10–13);
+- the specialization Lemma 4.1 (p. 13);
+- the quadratic rational maps in characteristic two (Theorem 5.1 and Corollary 5.2, p. 14).
 
 ## Related results
 
-- [Finiteness of exceptional rational Galois specializations for the dynatomic polynomials of $X^2+t$ at periods 5, 6, 7 and 9](https://github.com/facebookresearch/atlas-lean/blob/4dcf205af1abeb74a839325ee1d2202e87ff52b6/graph/roadmap/FieldTheory/galois-theory/solvability-by-radicals/dynatomic-specializations/exceptional-galois-groups.md) concerns period polynomials in a one-parameter family rather than preimages of zero under a generic map.
+- [Surjective arboreal Galois representations](../arboreal-galois-representations/odoni-index-one.md) states the full-tree condition for one polynomial and one base point over a field, for every iterate; Theorem 1.1 gives the full tree group for the generic monic polynomial over its coefficient field, with base point zero, when $(d,\operatorname{char}k)\ne(2,2)$.
+- [Odoni's conjecture on arboreal Galois representations](../arboreal-galois-representations/odoni-conjecture.md) asks for a single monic polynomial over each Hilbertian field of characteristic zero whose iterates all have the full tree group, whereas Theorem 1.1 concerns the generic polynomial.
 
 ## Sources
 

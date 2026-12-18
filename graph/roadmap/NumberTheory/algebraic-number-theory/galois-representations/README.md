@@ -21,6 +21,7 @@
 - [Window bound for Tate–Shafarevich groups of Tate twists over subfields of cyclotomic fields](tate-shafarevich-window-bound-over-cyclotomic-subfields.md)
 - [Derivation of the Tate–Shafarevich window bound from automorphic Galois representations](derivation-of-the-tate-shafarevich-window-bound.md)
 - [Arboreal Galois representations](arboreal-galois-representations/README.md)
+- [Galois groups of generic iterates](generic-iterate-galois-groups/README.md)
 - [Crystalline, semistable and potentially semistable representations](crystalline-semistable-and-potentially-semistabl/README.md)
 - [Cyclotomic character](cyclotomic-character/README.md)
 - [Decomposition groups at p](decomposition-groups-at-p/README.md)
