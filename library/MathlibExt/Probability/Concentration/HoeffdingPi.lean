@@ -10,6 +10,7 @@ module
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Algebra.Order.Field.GeomSum
+import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Independence.Basic
 import MathlibExt.Probability.HoeffdingBounded
 import Mathlib.Tactic.Linarith
@@ -58,15 +59,6 @@ section Hoeffding
 
 variable {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
--- The integral of a function of one coordinate under the product measure.
-private theorem integral_comp_eval {f : Ω → ℝ} (hf : Measurable f) (c : ι) :
-    ∫ x, f (x c) ∂(Measure.pi fun _ : ι => μ) = ∫ y, f y ∂μ := by
-  have h := measurePreserving_eval (μ := fun _ : ι => μ) c
-  have e := integral_map (μ := Measure.pi fun _ : ι => μ) (measurable_pi_apply c).aemeasurable
-    (f := f) (by rw [h.map_eq]; exact hf.aestronglyMeasurable)
-  rw [h.map_eq] at e
-  exact e.symm
-
 -- The law of one coordinate under the product measure is `μ`.
 theorem measure_pi_preimage_eval {A : Set Ω} (hA : MeasurableSet A) (c : ι) :
     (Measure.pi fun _ : ι => μ) {x | x c ∈ A} = μ A :=
@@ -85,7 +77,7 @@ private theorem avg_sub_eq {f : Ω → ℝ} (hf : Measurable f) (s : Finset ι) 
     (1 / #s : ℝ) * ∑ k : Fin #s, f (x (s.equivFin.symm k)) -
         (1 / #s : ℝ) * ∑ k : Fin #s, ∫ z, f (z (s.equivFin.symm k)) ∂(Measure.pi fun _ : ι => μ) =
       (∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)) / #s := by
-  simp only [integral_comp_eval hf]
+  simp only [MeasureTheory.integral_comp_eval (μ := fun _ : ι => μ) hf.aestronglyMeasurable]
   have e : ∑ k : Fin #s, f (x (s.equivFin.symm k)) = ∑ c ∈ s, f (x c) := by
     rw [← Finset.sum_coe_sort s (fun c => f (x c))]
     exact Equiv.sum_comp s.equivFin.symm (fun c : s => f (x c))

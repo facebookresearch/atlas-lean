@@ -1,6 +1,3 @@
-# The zero spectrum germ is holomorphic
+# Constant functions are analytic on neighborhoods
 
-Let `A` be a unital complex normed algebra,
-`a∈A`, and `S=spectrum ℂ a`. Let `Germ(S)` be scalar-function germs modulo equality on an
-open neighborhood of `S`, and `Hol(a)` its subalgebra of germs represented by functions
-analytic near every point of `S`. The germ of `z↦0` belongs to `Hol(a)`.
+Let $\mathbb{k}$ be a nontrivially normed field, let $E$ and $F$ be normed spaces over $\mathbb{k}$, let $v \in F$, and let $s \subseteq E$ be a subset. Then the constant function $x \mapsto v$ from $E$ to $F$ is analytic on a neighborhood of every point of $s$.

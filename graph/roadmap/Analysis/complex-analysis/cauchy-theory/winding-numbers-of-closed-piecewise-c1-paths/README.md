@@ -9,6 +9,7 @@
 ## Curve integrals along a piecewise `C¹` path
 
 - [Cauchy-type integral of a continuous density](cauchy-type-integral-of-a-continuous-density.md)
+- [Testing equivalence of path chains on their traces](testing-equivalence-of-path-chains-on-their-traces.md)
 - [First derivative of a Cauchy-type integral](first-derivative-of-a-cauchy-type-integral.md)
 - [Second derivative of a Cauchy-type integral](second-derivative-of-a-cauchy-type-integral.md)
 - [Cauchy-type integrals vanish at infinity](tendsto-curve-integral-div-sub-cocompact.md)
