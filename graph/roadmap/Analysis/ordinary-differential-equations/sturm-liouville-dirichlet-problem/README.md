@@ -16,3 +16,4 @@
 - [Minimal and maximal Sturm–Liouville domains](minimal-and-maximal-sturm-liouville-domains/README.md)
 - [Direct and adjoint Dirichlet Green kernels](direct-and-adjoint-dirichlet-green-kernels/README.md)
 - [Local determination by the Weyl coefficient](local-determination-by-the-weyl-coefficient/README.md)
+- [Mean-corrected Dirichlet form approximation](mean-corrected-dirichlet-form-approximation/README.md)
