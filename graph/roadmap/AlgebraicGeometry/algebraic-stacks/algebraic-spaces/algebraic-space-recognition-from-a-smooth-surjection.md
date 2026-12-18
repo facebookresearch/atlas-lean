@@ -31,13 +31,13 @@ Suppose that $F$ satisfies the sheaf condition for étale coverings, that its di
 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
 
 ## Proof depends on
 
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [Groupoid](../../../CategoryTheory/examples-of-categories/groupoid.md)
 
 ## Sources

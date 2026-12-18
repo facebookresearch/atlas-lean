@@ -43,14 +43,15 @@ There exist a scheme $U$ with a morphism of finite type $U \to S$, an element $x
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 - [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
-
-## Proof depends on
-
 - [Prime ideal of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 - [Groupoid](../../../CategoryTheory/examples-of-categories/groupoid.md)
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
 - [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

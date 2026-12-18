@@ -25,12 +25,13 @@ is surjective. Then $f$ is surjective.
 - [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 - [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
-
-## Proof depends on
-
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
 - [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
