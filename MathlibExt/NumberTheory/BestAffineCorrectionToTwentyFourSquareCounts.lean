@@ -2563,21 +2563,23 @@ private theorem boundAll (a b e : ℝ) (h : ∀ p : ℕ, 31 ≤ p → p ≤ 199 
   · exact h 103 (by decide) (by decide) (by decide)
   · exact h 167 (by decide) (by decide) (by decide)
 
-/-- **The best affine correction to a twenty-four-square count**
+/-- **The best affine correction to coefficients of a twenty-fourth theta power**
 
-For the 36 primes $31\le p\le199$, let $N(p)$ count signed ordered representations of $p$ by
-24 squares and put $R(p)=(691N(p)-16(p^{11}+1))/p^5$. The unique real affine function minimizing
-the maximum absolute difference from $R$ is $u+vp$, where
+For the 36 primes $31\le p\le199$, let $N(p)$ be the coefficient of $X^p$ in the polynomial
+$(1+2\sum_{i=1}^{14}X^{i^2})^{24}$, and put $R(p)=(691N(p)-16(p^{11}+1))/p^5$. The unique real
+affine function minimizing the maximum absolute difference from $R$ is $u+vp$, where
 $v=(R(167)-R(47))/120$, $e=(R(47)+56v-R(103))/2$ and $u=R(47)-47v-e$.
 
-The maximum difference is $e$. Equality occurs only at $47,103,167$, with differences $e,-e,e$.
-These three signs force the optimum even among arbitrary real intercepts and slopes. The count
-uses the coefficient of $X^p$ in $(1+2\sum_{i=1}^{14}X^{i^2})^{24}$. No larger square can
-contribute in this prime range.
+The maximum difference is $e>0$. Equality occurs only at $47,103,167$, with differences
+$e,-e,e$. Any real intercept and slope whose maximum absolute difference from $R$ over these
+primes is at most $r$ have $e\le r$, and $r=e$ only for the intercept $u$ and slope $v$.
 
 Source: Barry Mazur, [*Finding Meaning in Error Terms*](https://bpb-us-e1.wpmucdn.com/sites.harvard.edu/dist/a/189/files/2023/01/Finding-Meaning-in-Error-Terms.pdf#page=8)
-§§1.4–1.5, pp. 7–10, for the count, approximation and better-polynomial question; §1.9,
-pp. 14–16, for the theta series. The finite weighted minimax result is derived here. -/
+(preprint, 13 October 2007), §§1.4–1.5, pp. 7–10, for the count of signed ordered
+representations of $p$ by 24 squares, its approximation and the better-polynomial question;
+§1.9, pp. 14–16, for the theta series. The polynomial above truncates the 24th power of the
+two-sided series $\sum_{n\in\mathbb{Z}}q^{n^2}$; that its coefficients equal Mazur's count for
+these primes is not proved here. The finite weighted minimax result is derived here. -/
 public theorem best_affine_correction_to_twenty_four_square_counts :
     let theta : ℕ[X] := ∑ i ∈ range 15, X ^ (i * i) * C (if i = 0 then 1 else 2)
     let f (p : ℕ) : ℚ := (691 * (((theta ^ 24).coeff p : ℕ) : ℚ) - 16 * (p ^ 11 + 1)) / p ^ 5
