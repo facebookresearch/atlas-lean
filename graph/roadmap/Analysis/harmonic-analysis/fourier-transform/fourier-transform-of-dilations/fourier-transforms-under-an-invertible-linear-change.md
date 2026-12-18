@@ -29,7 +29,7 @@ Here $(T^{-1})^*$ denotes the adjoint of the inverse map for the Euclidean inner
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): substitute $y=Tx$ in the Fourier integral.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): substitute $y=Tx$ in the Fourier integral.
 
 ## Sources
 
