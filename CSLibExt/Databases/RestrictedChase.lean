@@ -317,4 +317,247 @@ theorem IsChaseDerivation.isFair_iff_of_terminatedAt {R : Set TGD} {D : ChaseDB}
     refine ⟨n, hle hi, F, hn, hF T hT σ fun a ha => ?_⟩
     exact h.subset (hle hi) hi hn a.1 (hload a ha)
 
+/-!
+## Results and universal models
+-/
+
+/-- **Result of a sequence.** For a finite or infinite sequence $F_0, F_1, \dots$ of fact sets,
+its result is the union $\bigcup_i F_i$: a row belongs to the relation $P$ of the result when it
+belongs to the relation $P$ of some $F_i$. The result may contain infinitely many rows.
+
+Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
+Want More than Fairness* (Section 2)][carral2025restrictedv1]. -/
+def result (s : Stream'.Seq ChaseDB) (r : ℕ) : Set (List Term) :=
+  {row | ∃ i F, s.get? i = some F ∧ row ∈ F r}
+
+/-- **Model of a knowledge base.** For a set $R$ of tuple-generating dependencies and a fact set
+$D$, a possibly infinite fact set $M$, which assigns each relation name a set of rows of terms,
+is a model of $\langle R, D \rangle$ when every row of each relation of $D$ belongs to the same
+relation of $M$, and every rule $\rho \in R$ with body $B$ and head $H$ holds in $M$: for every
+match $\sigma$ sending every variable to a term with $\sigma(B) \subseteq M$, some match
+$\sigma'$ that agrees with $\sigma$ on the variables of $B$ satisfies $\sigma'(H) \subseteq M$;
+matches fix constants.
+
+Source: derived here. -/
+def IsModel (R : Set TGD) (D : ChaseDB) (M : ℕ → Set (List Term)) : Prop :=
+  (∀ r, ∀ row ∈ D r, row ∈ M r) ∧
+    ∀ T ∈ R, ∀ σ : Match, (∀ a ∈ T.body, a.2.map (Term.subst σ) ∈ M a.1) →
+      ∃ τ : Match, AgreesOn σ τ T.univVars ∧ ∀ b ∈ T.head, b.2.map (Term.subst τ) ∈ M b.1
+
+/-- **Universal model.** For a set $R$ of tuple-generating dependencies and a fact set $D$, a
+possibly infinite fact set $U$ is a universal model of $\langle R, D \rangle$ when it is a model
+of $\langle R, D \rangle$ (it contains $D$ and every rule of $R$ holds in it) and, for every model
+$M$ of $\langle R, D \rangle$, some map $h$ from terms to terms that fixes every constant sends
+every row of each relation of $U$ to a row of the same relation of $M$.
+
+Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
+Want More than Fairness* (Section 1)][carral2025restrictedv1]. -/
+def IsUniversalModel (R : Set TGD) (D : ChaseDB) (U : ℕ → Set (List Term)) : Prop :=
+  IsModel R D U ∧
+    ∀ M, IsModel R D M → ∃ h : Term → Term, (∀ c, h (Term.const c) = Term.const c) ∧
+      ∀ r, ∀ row ∈ U r, row.map h ∈ M r
+
+-- Finitely many rows of the result of a derivation lie together in one of its fact sets.
+theorem IsChaseDerivation.exists_get?_forall_mem {R : Set TGD} {D : ChaseDB}
+    {s : Stream'.Seq ChaseDB} (h : IsChaseDerivation R D s) (L : List (ℕ × List Term))
+    (hL : ∀ f ∈ L, f.2 ∈ result s f.1) :
+    ∃ i F, s.get? i = some F ∧ ∀ f ∈ L, f.2 ∈ F f.1 := by
+  induction L with
+  | nil => exact ⟨0, D, h.1, by simp⟩
+  | cons f L ih =>
+    obtain ⟨i, F, hi, hF⟩ := ih fun g hg => hL g (List.mem_cons_of_mem f hg)
+    obtain ⟨j, G, hj, hG⟩ := hL f List.mem_cons_self
+    rcases le_total i j with hij | hji
+    · refine ⟨j, G, hj, ?_⟩
+      simp only [List.mem_cons, forall_eq_or_imp]
+      exact ⟨hG, fun g hg => h.subset hij hi hj g.1 (hF g hg)⟩
+    · refine ⟨i, F, hi, ?_⟩
+      simp only [List.mem_cons, forall_eq_or_imp]
+      exact ⟨h.subset hji hj hi f.1 hG, hF⟩
+
+-- A variable of the body of a loaded trigger is sent to a term occurring in the fact set.
+theorem occurs_of_mem_univVars {T : TGD} {σ : Match} {F : ChaseDB} (hload : Loaded T σ F)
+    {v : ℕ} (hv : v ∈ T.univVars) : occurs (σ v) F := by
+  simp only [TGD.univVars, atomVars, List.mem_flatMap] at hv
+  obtain ⟨a, ha, t, ht, hvt⟩ := hv
+  cases t with
+  | var w =>
+    simp only [Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars,
+      List.mem_singleton] at hvt
+    subst hvt
+    exact ⟨a.1, _, hload a ha, List.mem_map.2 ⟨_, ht, rfl⟩⟩
+  | const c =>
+    simp [Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] at hvt
+
+-- A variable of the head that is not existential is a variable of the body.
+theorem mem_univVars_of_mem_head {T : TGD} {v : ℕ} (hv : v ∈ atomVars T.head)
+    (hex : v ∉ T.exVars) : v ∈ T.univVars := by
+  by_contra hb
+  exact hex (List.mem_filter.2 ⟨hv, by simpa [TGD.univVars] using hb⟩)
+
+-- One restricted chase step extends a constant-fixing map into a model of the rules.
+theorem exists_hom_of_tgdStep {R : Set TGD} {D : ChaseDB} {M : ℕ → Set (List Term)}
+    (hM : IsModel R D M) {T : TGD} {σ : Match} {F F' : ChaseDB}
+    (hstep : (chase R ∅).1.tgdStep T σ F F') {g : Term → Term}
+    (hc : ∀ c, g (Term.const c) = Term.const c) (hF : ∀ r, ∀ row ∈ F r, row.map g ∈ M r) :
+    ∃ g' : Term → Term, (∀ c, g' (Term.const c) = Term.const c) ∧
+      (∀ r, ∀ row ∈ F' r, row.map g' ∈ M r) ∧ ∀ t, occurs t F → g' t = g t := by
+  classical
+  rw [(chase R ∅).2.2.2.1] at hstep
+  obtain ⟨hT, -, -, htrig, -, τ, hagree, hfresh, hdist, rfl⟩ := hstep
+  rw [(chase R ∅).2.1] at htrig
+  obtain ⟨-, hload⟩ := htrig
+  have hsubst : ∀ t : Term, Term.subst (fun v => g (σ v)) t = g (Term.subst σ t) := by
+    intro t
+    cases t with
+    | var v => rfl
+    | const c => exact (hc c).symm
+  obtain ⟨τ', hagree', hhead⟩ := hM.2 T hT (fun v => g (σ v)) fun a ha => by
+    have hmem := hF a.1 _ (hload a ha)
+    rwa [List.map_map, show g ∘ Term.subst σ = Term.subst (fun v => g (σ v)) from
+      funext fun t => (hsubst t).symm] at hmem
+  let g' : Term → Term := fun t =>
+    match T.exVars.find? (fun y => decide (τ y = t)) with
+    | some y => τ' y
+    | none => g t
+  have hnone : ∀ t, (∀ y ∈ T.exVars, τ y ≠ t) → g' t = g t := by
+    intro t ht
+    have : T.exVars.find? (fun y => decide (τ y = t)) = none :=
+      List.find?_eq_none.2 fun y hy => by simpa using ht y hy
+    simp only [g', this]
+  have hex : ∀ y ∈ T.exVars, g' (τ y) = τ' y := by
+    intro y hy
+    cases hfind : T.exVars.find? (fun y' => decide (τ y' = τ y)) with
+    | none =>
+      exact absurd (List.find?_eq_none.1 hfind y hy) (by simp)
+    | some y' =>
+      have hy' := List.mem_of_find?_eq_some hfind
+      have heq : τ y' = τ y := by simpa using List.find?_some hfind
+      obtain rfl : y' = y := by
+        by_contra hne
+        exact hdist y' hy' y hy hne heq
+      simp only [g', hfind]
+  have hold : ∀ t, occurs t F → g' t = g t := by
+    intro t ht
+    refine hnone t fun y hy hyt => ?_
+    obtain ⟨n, hn, hnF⟩ := hfresh y hy
+    rw [← hyt, hn] at ht
+    exact hnF ht
+  refine ⟨g', fun c => ?_, fun r row hrow => ?_, hold⟩
+  · rw [hnone _ fun y hy hyc => ?_, hc]
+    obtain ⟨n, hn, -⟩ := hfresh y hy
+    rw [hn] at hyc
+    cases hyc
+  · simp only [addFacts, Finset.mem_union, List.mem_toFinset, List.mem_map,
+      List.mem_filter] at hrow
+    rcases hrow with hrow | ⟨f, ⟨⟨b, hb, rfl⟩, hbr⟩, rfl⟩
+    · rw [List.map_congr_left fun t ht => hold t ⟨r, row, hrow, ht⟩]
+      exact hF r row hrow
+    · have hr : b.1 = r := by simpa using hbr
+      subst hr
+      convert hhead b hb using 1
+      rw [List.map_map]
+      refine List.map_congr_left fun t ht => ?_
+      cases t with
+      | const c =>
+        change g' (Term.const c) = Term.const c
+        rw [hnone _ fun y hy hyc => ?_, hc]
+        obtain ⟨n, hn, -⟩ := hfresh y hy
+        rw [hn] at hyc
+        cases hyc
+      | var v =>
+        have hvh : v ∈ atomVars T.head := by
+          simp only [atomVars, List.mem_flatMap]
+          exact ⟨b, hb, Term.var v, ht, by
+            simp [Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars]⟩
+        change g' (τ v) = τ' v
+        by_cases hvex : v ∈ T.exVars
+        · exact hex v hvex
+        · have hvu := mem_univVars_of_mem_head hvh hvex
+          rw [← hagree v hvu, hold _ (occurs_of_mem_univVars hload hvu)]
+          exact hagree' v hvu
+
+/-- **The result of a chase sequence is a universal model.** For a set $R$ of tuple-generating
+dependencies, a fact set $D$ and a restricted chase sequence $F_0, F_1, \dots$ for
+$\langle R, D \rangle$, the result $\bigcup_i F_i$ is a model of $\langle R, D \rangle$: it
+contains $D$, and every rule of $R$ holds in it. Moreover, for every model $M$ of
+$\langle R, D \rangle$, some map $h$ from terms to terms that fixes every constant sends every row
+of each relation of the result to a row of the same relation of $M$.
+
+Source: [D. Carral, L. Gerlach, L. Larroque and M. Thomazo, *Restricted Chase Termination: You
+Want More than Fairness* (Section 2)][carral2025restrictedv1]. -/
+theorem IsChaseSequence.isUniversalModel_result {R : Set TGD} {D : ChaseDB}
+    {s : Stream'.Seq ChaseDB} (hs : IsChaseSequence R D s) :
+    IsUniversalModel R D (result s) := by
+  classical
+  obtain ⟨h, hfair⟩ := hs
+  refine ⟨⟨fun r row hrow => ⟨0, D, h.1, hrow⟩, fun T hT σ hbody => ?_⟩, fun M hM => ?_⟩
+  · -- a trigger loaded in the result is loaded in one fact set, and fairness makes it obsolete
+    obtain ⟨i, F, hi, hF⟩ := h.exists_get?_forall_mem
+      (T.body.map fun a => (a.1, a.2.map (Term.subst σ))) fun f hf => by
+        obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hf
+        exact hbody a ha
+    have hload : Loaded T σ F := fun a ha => hF _ (List.mem_map_of_mem ha)
+    obtain ⟨j, -, F', hj, τ, hagree, hhead⟩ := hfair T hT σ i F hi hload
+    exact ⟨τ, hagree, fun b hb => ⟨j, F', hj, hhead b hb⟩⟩
+  · -- build the maps along the sequence, each extending the previous one
+    let Good : ℕ → (Term → Term) → Prop := fun k g =>
+      (∀ c, g (Term.const c) = Term.const c) ∧
+        ∀ F, s.get? k = some F → ∀ r, ∀ row ∈ F r, row.map g ∈ M r
+    have hnext : ∀ k g, Good k g → ∃ g', Good (k + 1) g' ∧
+        ∀ F, s.get? k = some F → ∀ t, occurs t F → g' t = g t := by
+      intro k g hg
+      cases hk : s.get? (k + 1) with
+      | none =>
+        refine ⟨g, ⟨hg.1, fun F hF => ?_⟩, fun _ _ _ _ => rfl⟩
+        rw [hk] at hF
+        cases hF
+      | some F' =>
+        obtain ⟨F, hF⟩ := s.ge_stable (Nat.le_succ k) hk
+        obtain ⟨T, σ, hstep⟩ := h.2 k F F' hF hk
+        obtain ⟨g', hc', hF', hagree⟩ := exists_hom_of_tgdStep hM hstep hg.1 (hg.2 F hF)
+        refine ⟨g', ⟨hc', fun G hG => ?_⟩, fun G hG => ?_⟩
+        · rw [hk] at hG
+          cases hG
+          exact hF'
+        · rw [hF] at hG
+          cases hG
+          exact hagree
+    let G : (k : ℕ) → {g : Term → Term // Good k g} := fun k =>
+      Nat.rec ⟨id, fun c => rfl, fun F hF r row hrow => by
+          rw [h.1] at hF
+          cases hF
+          simpa using hM.1 r row hrow⟩
+        (fun k p => ⟨Classical.choose (hnext k p.1 p.2),
+          (Classical.choose_spec (hnext k p.1 p.2)).1⟩) k
+    have hstep : ∀ k F, s.get? k = some F → ∀ t, occurs t F → (G (k + 1)).1 t = (G k).1 t :=
+      fun k F hF t ht => (Classical.choose_spec (hnext k (G k).1 (G k).2)).2 F hF t ht
+    -- the maps are stable on a term from any fact set where it occurs
+    have hstable : ∀ m Fm, s.get? m = some Fm → ∀ t, occurs t Fm → ∀ j, m ≤ j →
+        (∃ Fj, s.get? j = some Fj) → (G j).1 t = (G m).1 t := by
+      intro m Fm hm t ht j hmj
+      induction j, hmj using Nat.le_induction with
+      | base => exact fun _ => rfl
+      | succ j hmj ih =>
+        intro ⟨Fj', hj'⟩
+        obtain ⟨Fj, hj⟩ := s.ge_stable (Nat.le_succ j) hj'
+        obtain ⟨r, row, hrow, htrow⟩ := ht
+        rw [hstep j Fj hj t ⟨r, row, h.subset hmj hm hj r hrow, htrow⟩, ih ⟨Fj, hj⟩]
+    let idx : Term → ℕ := fun t =>
+      if ht : ∃ k F, s.get? k = some F ∧ occurs t F then Classical.choose ht else 0
+    refine ⟨fun t => (G (idx t)).1 t, fun c => (G _).2.1 c, fun r row hrow => ?_⟩
+    obtain ⟨k, F, hk, hrowF⟩ := hrow
+    have hagree : row.map (fun t => (G (idx t)).1 t) = row.map (G k).1 := by
+      refine List.map_congr_left fun t ht => ?_
+      have hocc : occurs t F := ⟨r, row, hrowF, ht⟩
+      have hex : ∃ k F, s.get? k = some F ∧ occurs t F := ⟨k, F, hk, hocc⟩
+      obtain ⟨Fi, hi, hoi⟩ := Classical.choose_spec hex
+      have hidx : idx t = Classical.choose hex := dite_eq_left hex
+      rw [hidx]
+      rcases le_total (Classical.choose hex) k with hle | hle
+      · exact (hstable _ Fi hi t hoi k hle ⟨F, hk⟩).symm
+      · exact hstable k F hk t hocc _ hle ⟨Fi, hi⟩
+    rw [hagree]
+    exact (G k).2.2 F hk r row hrowF
+
 end Cslib.Databases.RestrictedChase
