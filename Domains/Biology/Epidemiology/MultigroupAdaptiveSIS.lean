@@ -302,14 +302,6 @@ theorem R0_eq_spectralRadius :
   rw [R0, NextGenerationMatrix.R0, nextGenMatrix_eq, Matrix.map_mul, Matrix.map_mul,
     Matrix.spectralRadius_mul_comm]
 
-omit [Fintype ι] [DecidableEq ι] in
-theorem infectionMatrix_nonneg (i j : ι) : 0 ≤ p.infectionMatrix i j :=
-  mul_nonneg (p.β_irreducible.nonneg i j) (p.zDFE_nonneg i j)
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem nextGenMatrix_nonneg (i j : ι) : 0 ≤ p.nextGenMatrix i j :=
-  mul_nonneg (div_nonneg (p.β_irreducible.nonneg i j) (p.δ_pos i).le) (p.zDFE_nonneg i j)
-
 -- Fully homogeneous parameters: `R₀ = n (β / δ) ξ f^cr(0) / (ζ f^br(0) + ξ f^cr(0))`.
 theorem R0_homogeneous [Nonempty ι] {δ₀ β₀ ζ₀ ξ₀ : ℝ} {f g : ℝ × ℝ × ℝ → ℝ}
     (hδ : ∀ i, p.δ i = δ₀) (hβ : ∀ i j, p.β i j = β₀) (hζ : ∀ i j, p.ζ i j = ζ₀)
@@ -320,7 +312,8 @@ theorem R0_homogeneous [Nonempty ι] {δ₀ β₀ ζ₀ ξ₀ : ℝ} {f g : ℝ 
   have hz : ∀ i j, p.zDFE i j = c₀ := fun i j => by
     simp only [zDFE, hζ, hξ, hf, hg, hc₀]
   have hδ₀ : 0 < δ₀ := hδ i₀ ▸ p.δ_pos i₀
-  have hM0 : ∀ i j, 0 ≤ p.infectionMatrix i j := p.infectionMatrix_nonneg
+  have hM0 : ∀ i j, 0 ≤ p.infectionMatrix i j := fun i j =>
+    mul_nonneg (p.β_irreducible.nonneg i j) (p.zDFE_nonneg i j)
   have hrow : ∀ i, ∑ j, p.infectionMatrix i j = Fintype.card ι * (β₀ * c₀) := fun i => by
     simp [infectionMatrix, hβ, hz, Finset.sum_const, Finset.card_univ]
   have hdiag : diagonal p.δ = diagonal fun _ => δ₀ := by
@@ -567,7 +560,8 @@ private theorem sum_mul_sum_swap (u y : ι → ℝ) (c : ι → ι → ℝ) :
 /-- Below the threshold there is `u > 0` with `uᵀ (M - diag δ) = -𝟙ᵀ`. -/
 private theorem exists_lyapunov_vector (hR : p.R0 < 1) :
     ∃ u : ι → ℝ, (∀ i, 0 < u i) ∧ ∀ k, ∑ j, u j * p.infectionMatrix j k = p.δ k * u k - 1 := by
-  have hM := p.infectionMatrix_nonneg
+  have hM : ∀ i j, 0 ≤ p.infectionMatrix i j := fun i j =>
+    mul_nonneg (p.β_irreducible.nonneg i j) (p.zDFE_nonneg i j)
   have hH : (p.infectionMatrix - diagonal p.δ).IsHurwitz :=
     (NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one hM
       (isNonsingularMMatrix_diagonal p.δ_pos)).2 hR
@@ -965,7 +959,7 @@ private theorem exists_left_superEigenvector (hR : 1 < p.R0) :
       ∀ k, q * (p.δ k * w k) ≤ ∑ j, w j * p.infectionMatrix j k := by
   set K : Matrix ι ι ℝ := of fun k j => p.infectionMatrix j k / p.δ k with hK
   have hK0 : ∀ k j, 0 ≤ K k j := fun k j =>
-    div_nonneg (p.infectionMatrix_nonneg j k) (p.δ_pos k).le
+    div_nonneg (mul_nonneg (p.β_irreducible.nonneg j k) (p.zDFE_nonneg j k)) (p.δ_pos k).le
   have hKT : p.infectionMatrix * (diagonal p.δ)⁻¹ = Kᵀ := by
     rw [inv_diagonal_of_pos p.δ_pos]
     ext i j
@@ -1412,7 +1406,8 @@ theorem exists_endemic_of_one_lt_R0 [Nonempty ι]
   have hz0 : ∀ i j, 0 < p.zDFE i j := fun i j =>
     div_pos (mul_pos (p.ξ_pos i j) (hpos i j 0 zero_mem_cube)) (p.rate_pos i j)
   have hMirr : p.infectionMatrix.IsIrreducible :=
-    isIrreducible_of_pos_iff p.β_irreducible p.infectionMatrix_nonneg fun i j => by
+    isIrreducible_of_pos_iff p.β_irreducible
+      (fun i j => mul_nonneg (p.β_irreducible.nonneg i j) (p.zDFE_nonneg i j)) fun i j => by
       simp only [infectionMatrix, of_apply]
       exact mul_pos_iff_of_pos_right (hz0 i j)
   obtain ⟨r, w, hRr, hw, hcol⟩ := LevinsNetwork.exists_perron_left hMirr p.δ_pos
@@ -1709,7 +1704,8 @@ theorem one_lt_R0_of_sum [Nonempty ι]
     (h : (∀ i, 1 < ∑ j, p.nextGenMatrix i j) ∨ (∀ j, 1 < ∑ i, p.nextGenMatrix i j)) :
     1 < p.R0 := by
   rw [p.R0_eq_spectralRadius]
-  have hF := p.nextGenMatrix_nonneg
+  have hF : ∀ i j, 0 ≤ p.nextGenMatrix i j := fun i j =>
+    mul_nonneg (div_nonneg (p.β_irreducible.nonneg i j) (p.δ_pos i).le) (p.zDFE_nonneg i j)
   have hT : spectralRadius ℂ (p.nextGenMatrixᵀ.map (algebraMap ℝ ℂ)) =
       spectralRadius ℂ (p.nextGenMatrix.map (algebraMap ℝ ℂ)) := by
     rw [transpose_map]

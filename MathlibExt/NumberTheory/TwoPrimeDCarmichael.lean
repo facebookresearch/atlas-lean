@@ -85,7 +85,7 @@ private lemma cast_ne_zero_iff_coprime {r : ℕ} [Fact r.Prime] {K : Type*}
   rw [ne_eq, CharP.intCast_eq_zero_iff K r, isCoprime_comm,
     (Nat.prime_iff_prime_int.mp Fact.out).coprime_iff_not_dvd]
 
-private lemma two_ne_zero {r : ℕ} [Fact r.Prime] {K : Type*} [Field K] [CharP K r]
+private lemma two_ne_zero {r : ℕ} {K : Type*} [Field K] [CharP K r]
     (hr : r ≠ 2) : (2 : K) ≠ 0 :=
   Ring.two_ne_zero (by rwa [ringChar.eq K r])
 
