@@ -79,4 +79,27 @@ public theorem exists_primitive_four_squares_iff {n : ℕ} (hn : 0 < n) :
       refine ⟨1, a, b, c, ?_, by simp⟩
       exact_mod_cast (show 1 ^ 2 + a ^ 2 + b ^ 2 + c ^ 2 = n by omega)
 
+/-- **Primitive four-square theorem for all natural numbers.** A natural number $n$ can be written
+as a sum of four integer squares with coordinate gcd one exactly when $8$ does not divide $n$.
+
+Source: M. Aka, A. Musso and A. Wieser, [*Equidistribution of rational subspaces and their
+shapes*](https://arxiv.org/pdf/2103.05163v1), Appendix A, p. 53, for $n > 0$.
+The case $n = 0$ is derived here. -/
+public theorem exists_primitive_four_squares_iff_all {n : ℕ} :
+    (∃ a b c d : ℤ, a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = (n : ℤ) ∧
+      a.natAbs.gcd (b.natAbs.gcd (c.natAbs.gcd d.natAbs)) = 1) ↔ ¬ 8 ∣ n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · refine ⟨?_, fun h => (h (dvd_zero 8)).elim⟩
+    rintro ⟨a, b, c, d, hsum, hgcd⟩ _
+    have ha := sq_nonneg a
+    have hb := sq_nonneg b
+    have hc := sq_nonneg c
+    have hd := sq_nonneg d
+    have ha₀ : a = 0 := sq_eq_zero_iff.mp (by omega)
+    have hb₀ : b = 0 := sq_eq_zero_iff.mp (by omega)
+    have hc₀ : c = 0 := sq_eq_zero_iff.mp (by omega)
+    have hd₀ : d = 0 := sq_eq_zero_iff.mp (by omega)
+    simp [ha₀, hb₀, hc₀, hd₀] at hgcd
+  · exact exists_primitive_four_squares_iff hn
+
 end Nat

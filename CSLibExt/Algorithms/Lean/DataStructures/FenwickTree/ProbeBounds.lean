@@ -188,12 +188,11 @@ private theorem prefixAux_eq_trace {α : Type*} [AddCommMonoid α] (bit : Array 
       rw [ite_eq_right hk, prefixWalk_cons hj, List.map_cons, List.sum_cons,
         ih (k - lowbit k) (by omega)]
 
-/-- **The Fenwick prefix query sums the visited entries.** For any Fenwick tree $t$
-over an additive commutative monoid and any natural query length $k$, the result is the
-sum of the stored entries at the one-indexed endpoints in the prefix visit list for length
-$t.\mathrm{size}$ and request $k$. The list records the indices from the query's recursion
-in order, with no representation invariant on the stored array. The query clamps to the tree
-size and the sum is zero if the clamped length is zero. -/
+/-- **The Fenwick prefix query sums the visited entries.**
+Let $t$ be any Fenwick tree over an additive commutative monoid and let $k$ be a natural query
+length. The result of the prefix query is the sum of the entries read at the one-indexed endpoints
+in the prefix visit list for length $t.\mathrm{size}$ and request $k$. The list records the query
+recursion’s read indices in order; no representation invariant is required. -/
 public theorem prefixSum_eq_sum_prefixVisits {α : Type*} [AddCommMonoid α]
     (t : FenwickTree α) (k : Nat) :
     t.prefixSum k = ((prefixVisits t.size k).map (fun j => t.bit.getD j 0)).sum :=

@@ -18,7 +18,7 @@ Maximally spanning seeds form a subset of the supermaximal exact matches (non-en
 
 ## Remarks
 
-The source assumes $\Sigma_Q \subseteq \Sigma_R$ when it defines fully covering seed sets: "If the reference alphabet $\Sigma_R$ is a proper subset of the query alphabet $\Sigma_Q$, it is impossible to compute a fully covering set of seeds. So, we assume $\Sigma_Q \subseteq \Sigma_R$" (Methods, "Seeding", property (1)). Its statement that binary seeding "computes a fully covering set of seeds", its observation that the procedure "always delivers a non-empty set of seeds" and its Corollaries 1 and 2 are made under that assumption (Methods, "Seeding").
+The source assumes $\Sigma_Q \subseteq \Sigma_R$ when it defines fully covering seed sets: no fully covering set of seeds can be computed when $\Sigma_R$, the reference alphabet, is strictly contained in $\Sigma_Q$, the query alphabet, so it assumes $\Sigma_Q \subseteq \Sigma_R$ (Methods, "Seeding", property (1)). Its statement that binary seeding yields a fully covering set of seeds, its remark that the procedure never returns an empty seed set, and its Corollaries 1 and 2 are made under that assumption (Methods, "Seeding").
 
 ## Depends on
 

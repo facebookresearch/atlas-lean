@@ -64,31 +64,31 @@ noncomputable def pointedConeTripleBoundaryNatIso
     (fun X => isZero_pointedConeTriple_pair02 E n X)
     (fun X => isZero_pointedConeTriple_pair02 E (n - 1) X)
 
+/-- For an exact, homotopy-invariant homology theory with values in an abelian category, a
+morphism of pairs whose first component is an isomorphism and whose second component is the
+forward map of a homotopy equivalence induces an isomorphism on relative homology in
+degree `n`. -/
+private theorem isIso_relativeMap_of_snd_homotopyEquiv
+    (E : HomologyTheoryData.{w} C) [E.IsExact] [E.IsHomotopyInvariant]
+    (n : ℤ) {P Q : TopPair.{w}} (f : P ⟶ Q) (hfst : IsIso (TopPair.Hom.fst f))
+    (e : ContinuousMap.HomotopyEquiv P.snd Q.snd)
+    (hsnd : TopCat.ofHom e.toFun = TopPair.Hom.snd f) :
+    IsIso ((E.Hₚ n).map f) := by
+  have hiso (m : ℤ) : IsIso ((E.H m).map (TopPair.Hom.snd f)) := by
+    rw [← hsnd]
+    exact (E.absoluteIsoOfHomotopyEquiv e m).isIso_hom
+  exact isIso_relativeMap_of_isIso_absoluteMaps E n f
+
 /-- The inclusion from the cone/base pair to the cone/lower-neighborhood pair induces
 an isomorphism on relative homology. -/
 theorem isIso_map_conePairToHeightCover
     (E : HomologyTheoryData.{w} C) [E.IsExact] [E.IsHomotopyInvariant]
     (n : ℤ) (X : PointedTopCat.{w}) :
     IsIso ((E.Hₚ n).map (TopPair.conePairToHeightCoverNatTrans.app X)) := by
-  let f := TopPair.conePairToHeightCoverNatTrans.app X
   let _ : Nonempty X.right := ⟨X.hom PUnit.unit⟩
-  let _ : IsIso ((E.H n).map (TopPair.Hom.snd f)) := by
-    change IsIso ((E.H n).map (TopPair.coneBaseToLower X.right))
-    rw [← TopCat.coneBaseToLowerHomotopyEquiv_toFun]
-    exact (E.absoluteIsoOfHomotopyEquiv
-      (TopCat.coneBaseToLowerHomotopyEquiv X.right) n).isIso_hom
-  let _ : IsIso ((E.H n).map (TopPair.Hom.fst f)) := by
-    change IsIso ((E.H n).map (𝟙 _))
-    infer_instance
-  let _ : IsIso ((E.H (n - 1)).map (TopPair.Hom.snd f)) := by
-    change IsIso ((E.H (n - 1)).map (TopPair.coneBaseToLower X.right))
-    rw [← TopCat.coneBaseToLowerHomotopyEquiv_toFun]
-    exact (E.absoluteIsoOfHomotopyEquiv
-      (TopCat.coneBaseToLowerHomotopyEquiv X.right) (n - 1)).isIso_hom
-  let _ : IsIso ((E.H (n - 1)).map (TopPair.Hom.fst f)) := by
-    change IsIso ((E.H (n - 1)).map (𝟙 _))
-    infer_instance
-  exact isIso_relativeMap_of_isIso_absoluteMaps E n f
+  exact isIso_relativeMap_of_snd_homotopyEquiv E n _ (IsIso.id _)
+    (TopCat.coneBaseToLowerHomotopyEquiv X.right)
+    (TopCat.coneBaseToLowerHomotopyEquiv_toFun X.right)
 
 /-- Relative homology of the cone/base pair is naturally isomorphic to relative homology
 of the cone modulo its lower height neighborhood. -/
@@ -110,27 +110,10 @@ theorem isIso_map_suspensionPairToHeightCover
     (E : HomologyTheoryData.{w} C) [E.IsExact] [E.IsHomotopyInvariant]
     (n : ℤ) (X : PointedTopCat.{w}) :
     IsIso ((E.Hₚ n).map (TopPair.suspensionPairToHeightCoverNatTrans.app X)) := by
-  let f := TopPair.suspensionPairToHeightCoverNatTrans.app X
   let _ : Nonempty X.right := ⟨X.hom PUnit.unit⟩
-  let _ : IsIso ((E.H n).map (TopPair.Hom.snd f)) := by
-    change IsIso ((E.H n).map (TopPair.suspensionPointToUpper X.right))
-    rw [← TopCat.suspensionPointToUpperHomotopyEquiv_toFun]
-    exact (E.absoluteIsoOfHomotopyEquiv
-      (X := TopCat.of PUnit) (Y := TopCat.of (TopCat.suspensionUpperSet X.right))
-      (TopCat.suspensionPointToUpperHomotopyEquiv X.right) n).isIso_hom
-  let _ : IsIso ((E.H n).map (TopPair.Hom.fst f)) := by
-    change IsIso ((E.H n).map (𝟙 _))
-    infer_instance
-  let _ : IsIso ((E.H (n - 1)).map (TopPair.Hom.snd f)) := by
-    change IsIso ((E.H (n - 1)).map (TopPair.suspensionPointToUpper X.right))
-    rw [← TopCat.suspensionPointToUpperHomotopyEquiv_toFun]
-    exact (E.absoluteIsoOfHomotopyEquiv
-      (X := TopCat.of PUnit) (Y := TopCat.of (TopCat.suspensionUpperSet X.right))
-      (TopCat.suspensionPointToUpperHomotopyEquiv X.right) (n - 1)).isIso_hom
-  let _ : IsIso ((E.H (n - 1)).map (TopPair.Hom.fst f)) := by
-    change IsIso ((E.H (n - 1)).map (𝟙 _))
-    infer_instance
-  exact isIso_relativeMap_of_isIso_absoluteMaps E n f
+  exact isIso_relativeMap_of_snd_homotopyEquiv E n _ (IsIso.id _)
+    (TopCat.suspensionPointToUpperHomotopyEquiv X.right)
+    (TopCat.suspensionPointToUpperHomotopyEquiv_toFun X.right)
 
 /-- Relative homology of the pointed suspension pair is naturally isomorphic to relative
 homology modulo the upper height neighborhood. -/

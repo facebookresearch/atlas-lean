@@ -131,7 +131,7 @@ colimits. -/
 theorem flatLanExact {C D E : Type*} [Category* C] [Category* D]
     [Category.{t} E] {FE : E → E → Type*} {CE : E → Type t}
     [∀ X Y, FunLike (FE X Y) (CE X) (CE Y)] [ConcreteCategory.{t} E FE]
-    [HasLimits E] [HasColimits E] [ReflectsLimits (forget E)]
+    [HasLimits E] [ReflectsLimits (forget E)]
     [PreservesLimits (forget E)] (F : C ⥤ D) [RepresentablyFlat F]
     (hPres : ∀ X : Dᵒᵖ,
       PreservesColimitsOfShape (CostructuredArrow F.op X) (forget E))

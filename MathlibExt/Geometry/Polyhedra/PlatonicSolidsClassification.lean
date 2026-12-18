@@ -43,7 +43,7 @@ from `2 * E = p * F`, `2 * E = q * V` and the Euler relation
 `V - E + F = 2` (with `3 ≤ p`, `3 ≤ q` and positivity),
 only the five classical `(p, q, V, E, F)` tuples are possible. -/
 private theorem platonic_count_classification (V E F p q : ℕ)
-    (_hV : 0 < V) (hE : 0 < E) (hF : 0 < F)
+    (hE : 0 < E)
     (hp : 3 ≤ p) (hq : 3 ≤ q)
     (h1 : 2 * E = p * F) (h2 : 2 * E = q * V)
     (hEuler : (V : ℤ) - (E : ℤ) + (F : ℤ) = 2) :
@@ -4601,7 +4601,7 @@ theorem platonic_solids_classification :
       hdiag2 hinj hfaceconv hdisj hfaceedge2 hedgeface htwoface hedgebody
       hfacebody hplanar hsupp hedgedup hfacedup hfront hfrontedge hfrontface
       hcover hcount hcount1 hcount2 hEuler
-    exact platonic_count_classification V E F p q hV hE hF hp hq hcount1 hcount2 hEuler
+    exact platonic_count_classification V E F p q hE hp hq hcount1 hcount2 hEuler
   · exact ⟨tet_exists, cube_exists, oct_exists, dod_exists, ico_exists⟩
 
 end
