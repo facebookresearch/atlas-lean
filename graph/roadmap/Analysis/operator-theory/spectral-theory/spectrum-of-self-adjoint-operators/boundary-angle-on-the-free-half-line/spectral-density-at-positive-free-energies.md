@@ -15,13 +15,16 @@ This formula describes the restricted measure on $(0,\infty)$; it does not speci
 
 ## Proof depends on
 
+
 - [The decaying mode and its boundary coefficient](the-decaying-mode-and-its-boundary-coefficient.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): for $z=\lambda+i\eta$, $\lambda>0$ and $\eta\downarrow0$, the argument of $-z$ tends to $-\pi$, giving $\sqrt{-z}\to-i\sqrt\lambda$.
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the boundary-limit passage on compact positive-energy intervals; the estimates it needs belong to the Stieltjes inversion step in the Expansion.
+- [Regularized integral representation of the free Weyl coefficient](regularized-free-weyl-representation.md)
+- [Weighted Stieltjes inversion on bounded intervals](weighted-stieltjes-inversion-on-intervals.md)
 
 ## Expansion
 
-Attach the Stieltjes inversion for the weighted-integrable, not necessarily finite, representing measure in Theorem 9.17, (9.62)–(9.65), and its identification on positive compact intervals with the density in (9.70), p. 237 (Theorem 3.23, pp. 123–124).
+Relate the half-weighted bounded-interval inversion formula to the right-limit convention in (9.64) by shifting both endpoints to the right before removing the shift. On each compact interval $[a,b]\subset(0,\infty)$ with $a<b$, justify passage to the boundary limit in the energy integral using the explicit coefficient (9.69), and identify the resulting integral with that of the density in (9.70). Account for the endpoint masses in the inversion formula before concluding equality of the restricted measures on $(0,\infty)$.
 
 ## Sources
 
