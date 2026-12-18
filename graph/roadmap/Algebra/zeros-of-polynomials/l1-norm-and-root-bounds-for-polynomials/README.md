@@ -6,6 +6,7 @@
 - [L1 norm as a sum over the support](l1-norm-def.md)
 - [Sparse coefficient bounds from Mahler measure](sparse-coefficient-bounds-from-mahler-measure/README.md)
 - [L1 norm of the zero polynomial](l1-norm-zero.md)
+- [Graph products of root distances](graph-products-of-root-distances/README.md)
 - [Nonnegativity of the L1 norm](l1-norm-nonneg.md)
 - [Radial concentration of polynomial zeros](radial-concentration-of-polynomial-zeros/README.md)
 - [L1 norm as a sum up to the degree](l1-norm-eq-sum-range.md)
