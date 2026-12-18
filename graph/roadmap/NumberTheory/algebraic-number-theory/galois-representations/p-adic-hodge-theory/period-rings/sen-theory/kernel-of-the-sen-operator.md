@@ -16,6 +16,10 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 - [Galois descent for semilinear actions](galois-descent-for-semilinear-actions.md), for Galois descent (Hilbert's Theorem 90) for a discrete semilinear action of $\Gamma = \operatorname{Gal}(K_\infty/K)$ on the finite-dimensional $K_\infty$-space $X_\infty$, which gives a $K_\infty$-basis of $X_\infty$ fixed by $\Gamma$, hence (as $X_\infty \subseteq W^H$) fixed by $G$
 - [Admissible representations for a regular ring of periods](../../admissible-representations.md), for the injectivity of $\alpha_V \colon C \otimes_K (C \otimes_{\mathbb{Q}_p} V)^{G_K} \to C \otimes_{\mathbb{Q}_p} V$ ($C$ is a field), which turns the equality $\operatorname{Ker}\Theta = W$ into $C$-admissibility in the second assertion
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
