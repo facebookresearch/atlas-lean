@@ -17,6 +17,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [The Lambek calculus with an exponential under Lambek's restriction is undecidable](lambek-calculus-with-exponential-under-lambek.md)
 - [Morrill's calculi with brackets and a subexponential](morrill-s-calculi-with-brackets-and-a.md)
 - [Derivability in Morrill's bracketed calculi with a subexponential is undecidable](derivability-in-morrill-s-bracketed-calculi.md)
+- [Undecidability of Morrill's bracketed calculi with a subexponential](morrill-bracketed-calculi-undecidability/README.md)
 - [Multiplicative subexponential logic with two linear subexponentials is undecidable](multiplicative-subexponential-logic-is-undecidable.md)
 - [Simple and spineless equations over commutative residuated lattices](simple-and-spineless-equations-over.md)
 - [Undecidable word problem for spineless extensions of CRL](spineless-crl-word-problem/README.md)

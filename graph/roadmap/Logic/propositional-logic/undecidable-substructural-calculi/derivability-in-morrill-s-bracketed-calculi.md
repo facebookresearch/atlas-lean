@@ -19,10 +19,13 @@ The source proves the same for the modified versions of these calculi with cut e
 ## Proof depends on
 
 - [Reachability for string rewriting is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-sr.md)
+- [Calculi that internalise finite sets of formulas have undecidable derivability](morrill-bracketed-calculi-undecidability/generic-undecidability-by-internalisation.md)
+- [Internalisation in Morrill's 2015 bracketed calculus without stoups](morrill-bracketed-calculi-undecidability/internalisation-in-the-2015-bracketed-calculus.md)
+- [Type-0 derivations in Morrill's 2018 bracketed calculus with stoups](morrill-bracketed-calculi-undecidability/type-0-derivations-in-the-2018-calculus-with-stoups.md)
 
 ## Expansion
 
-The proof encodes derivability $\Rightarrow^*_S$ in a semi-Thue system $S$ (one-directional string rewriting), for a fixed $S$ whose derivability relation is undecidable (Markov and Post; Theorem 3 of the source); the encoding is computable from $S$ as well, so undecidability of reachability for string rewriting with $S$ part of the input also suffices: following Buszkowski, a rule $x_1 \cdots x_k \Rightarrow y_1 \cdots y_m$ becomes the hypothesis $y_1, \dots, y_m \to x_1 \cdot \ldots \cdot x_k$, and $a_1, \dots, a_n \to b_1 \cdot \ldots \cdot b_k$ is derivable from these hypotheses in the Lambek calculus iff $b_1 \cdots b_k \Rightarrow^* a_1 \cdots a_n$. Each calculus *internalizes* finite sets of Lambek formulas: the hypotheses can be placed, under ${!}$, into the stoup and copied by contraction wherever needed, using brackets that are erased again by the bracket modalities. Undecidability then follows from a generic theorem for calculi that are sound for a bracket-forgetting projection into the Lambek calculus with exponential and internalize finite sets of formulas. For the 2018 calculus the left ${!}$-rule is not invertible, which requires a separate key lemma. A good expansion links pages for Buszkowski's encoding of semi-Thue derivability in the Lambek calculus with hypotheses and for the generic internalization theorem of the source.
+- Prove that the calculi ${!}^{2015}_{\mathbf b}\mathbf{MALC}^* \mathbf b$, ${!}^{2018}_{\mathbf b}\mathbf{MALC}^* \mathbf b$ and ${!}^{2018}_{\mathbf b}\mathbf{MALC} \mathbf b$ are $\pi_q$-sound in $!\mathbf{MALC}^*$ (Kanovich, Kuznetsov and Scedrov, Proposition 4).
 
 ## Sources
 
