@@ -41,9 +41,11 @@ it contains `u_b`, for each order pair `(a, b)`, that the sizes and the values o
   the numbers. `checkRaw_eq` relates it to `check`.
 * `partiallyOrderedKnapsack_mem_NP`: PARTIALLY ORDERED KNAPSACK belongs to NP.
 
-The glue lemmas on decoded lists and on sizes of sums are private: sibling NP-membership proofs
-carry the same glue, and keeping it private lets maintainers fold the copies into one shared lemma
-later.
+The layout of the check, of its raw form and of the proofs follows
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`; the declarations adapted from private
+ones of that module or of others say so. The glue lemmas on decoded lists and on sizes of sums are
+private: sibling NP-membership proofs carry the same glue, and keeping it private lets maintainers
+fold the copies into one shared lemma later.
 -/
 
 @[expose] public section
@@ -229,6 +231,8 @@ private def posRaw (_ u : List Bool) : Bool := !(firstFrame u).isEmpty && !(afte
 private def closedRaw (M p : List Bool) : Bool :=
   !(frameAt (afterFrame p) M).headD false || (frameAt (firstFrame p) M).headD false
 
+-- The scan runs the frame splitter of `firstFrame` and `afterFrame` together with a normalizing
+-- copy like the private `natStep` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`.
 /-- One step of the scan that copies the first field (`left`) or the second field of a pair
 `delimit a ++ b`: the first state component follows the frame as `firstFrame` does, and the
 second is the last bit copied. -/
@@ -390,6 +394,8 @@ private theorem transRowRaw_eq {O r : List Bool} {o : List (ℕ × ℕ)} {p : �
     obtain ⟨hs₁, hs₂⟩ := decodeNat_pair hs
     simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit, hs₁, hs₂, hp₁, hq₂]]
 
+-- Proved like the private `checkRaw_eq` of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 /-- On a decoded instance and certificate, the raw check is the check. -/
 private theorem checkRaw_eq {x w : List Bool} {i : PartiallyOrderedKnapsackInstance}
     {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
@@ -425,6 +431,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : PartiallyOrderedKnapsackInsta
   rw [← Cslib.Complexity.Karp.encodeSS, ← Cslib.Complexity.Karp.encodeSS, ssCheck_encodeSS,
     ssCheck_encodeSS]
 
+-- The next three lemmas are adapted from the private lemmas of the same names of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem verify_of_decode {x w : List Bool} {i : PartiallyOrderedKnapsackInstance}
     {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
     verify (x, w) = check i c := by
@@ -441,6 +449,8 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
+-- Built like the private `polyCheckRaw` of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
@@ -579,6 +589,8 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
   generalize ∑ u ∈ S, value (items, o, B, K) u = T at hT ⊢
   omega
 
+-- The proof follows the proof of `conjunctiveBooleanQuery_mem_NP` in
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 /-- **PARTIALLY ORDERED KNAPSACK belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem partiallyOrderedKnapsack_mem_NP :
