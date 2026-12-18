@@ -8,8 +8,8 @@ the invariant functions. It is the Hilbert-space counterpart of the almost-every
 large numbers in mean square.
 
 - [Koopman operator](koopman.md)
-- [The Koopman operator is composition with $T$](koopman-apply-ae-eq.md)
-- [The Koopman operator is a contraction](norm-koopman-le.md)
+- [Almost-everywhere formula for measure-preserving pullback on $L^p$](koopman-apply-ae-eq.md)
+- [Operator norm of a semilinear isometry](norm-koopman-le.md)
 - [Von Neumann's mean ergodic theorem](tendsto-birkhoff-average-koopman.md)
 - [Mean ergodic theorem for measure-preserving flows](mean-ergodic-theorem-for-measure-preserving-flows.md)
 
