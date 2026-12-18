@@ -5,6 +5,7 @@ irreducible polynomial of degree $k$ over $\mathbb{Z}_2$. The error analysis is 
 polynomial of degree $D$ has at most $D/k$ irreducible factors of degree $k$, while there are
 $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 
+- [Cubic trace and norm fibers](cubic-trace-and-norm-fibers/README.md)
 - [Monic irreducible polynomials of prime degree over Z/pZ](ncard-monic-irreducible-mul-of-prime.md)
 - [Monic irreducible polynomials of prime degree over Z2](ncard-monic-irreducible-zmod-two-of-prim.md)
 - [Vanishing trace and reciprocal trace](vanishing-trace-and-reciprocal-trace/README.md)
