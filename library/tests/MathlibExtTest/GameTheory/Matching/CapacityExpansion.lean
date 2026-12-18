@@ -96,20 +96,22 @@ private theorem not_pref_lt_school (s : Fin 2) (x : Option Unit) :
 
 -- The school is on both students' lists, and so is being unassigned.
 example : ((0 : Fin 2), some ()) ∈ Γ.feasiblePairs ∧ ((1 : Fin 2), none) ∈ Γ.feasiblePairs :=
-  ⟨Or.inr (by decide), Or.inl rfl⟩
+  ⟨Γ.some_mem_feasiblePairs.mpr (by change wantsSchool.lt (some ()) none; decide),
+    Γ.none_mem_feasiblePairs 1⟩
 
 -- For a student who prefers being unassigned, the school is not on the student's list.
 example : ((0 : Fin 2), some ()) ∉
     ({ Γ with pref := fun _ => wantsNothing } : SchoolChoice (Fin 2) Unit).feasiblePairs := by
-  rintro (h | h)
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
+  intro h
+  have h' : wantsNothing.lt (some ()) none := (SchoolChoice.some_mem_feasiblePairs _).mp h
+  exact absurd h' (by decide)
 
 -- Student `0` at the school and student `1` unassigned is stable: student `1` ranks below
 -- student `0` at the full school.
 private theorem isStableMatching_zeroIn : (Γ.expand 0).IsStableMatching zeroIn := by
-  refine ⟨Fin.forall_fin_two.mpr ⟨(Γ.expand 0).mem_feasiblePairs.mpr
-    (Or.inr (by rw [expand_pref]; decide)), Or.inl rfl⟩, fun s c h => ?_⟩
+  refine ⟨Fin.forall_fin_two.mpr ⟨(Γ.expand 0).some_mem_feasiblePairs.mpr
+    (by change wantsSchool.lt (some ()) none; decide), (Γ.expand 0).none_mem_feasiblePairs 1⟩,
+    fun s c h => ?_⟩
   rw [blocks_iff, expand_pref, expand_priority, expand_capacity] at h
   obtain ⟨hpref, hblock⟩ := h
   cases c
@@ -183,9 +185,8 @@ example : Γ.IsOptimalExpansion 0 penalty 0 zeroIn := by
 
 -- Both students at the school is stable once the school has a second seat.
 private theorem isStableMatching_bothIn : (Γ.expand fun _ => 1).IsStableMatching bothIn := by
-  refine ⟨fun s => (Γ.expand _).mem_feasiblePairs.mpr (Or.inr ?_), fun s c h => ?_⟩
-  · rw [expand_pref]
-    change wantsSchool.lt (some ()) none
+  refine ⟨fun s => (Γ.expand _).some_mem_feasiblePairs.mpr ?_, fun s c h => ?_⟩
+  · change wantsSchool.lt (some ()) none
     decide
   · rw [blocks_iff, expand_pref] at h
     exact not_pref_lt_school s (some c) (by cases c; exact h.1)

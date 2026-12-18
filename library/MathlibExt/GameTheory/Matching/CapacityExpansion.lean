@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.Matching.ResponsiveRuralHospitals
+public import MathlibExt.GameTheory.Matching.TwoSidedMatching
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Finset.Max
@@ -43,13 +44,15 @@ school on their preference list, with a penalty for each unassigned student.
 ## Implementation notes
 
 A student's preference is main's `RuralHospitals.MPrefsSingle`, a strict total order on
-`Option C` in which `none` is being unassigned. A matching is main's quota-feasible
+`Option C` in which `none` is being unassigned, and a school is on a student's list when it is
+acceptable in the sense of main's `RuralHospitals.Acceptable`. A matching is main's quota-feasible
 `CollegeAdmissions.Assignment` that assigns each student an element of the student's list, and a
 matching is stable when no pair blocks it in the sense of main's `CollegeAdmissions.Blocks`, for
 the school orders extended by ranking an empty seat last (`RuralHospitals.withSingleLast`), so that
-every student is acceptable to every school. A school's order ranks all students, where
-Bobbio, Carvalho, Lodi, Rios and Torrico let a school rank only the students who apply to it; the
-order between students who do not both list the school never decides whether a pair blocks a
+every student is acceptable to every school; the stable matchings are then main's stable
+assignments (`SchoolChoice.isStableMatching_iff_isStable`). A school's order ranks all students,
+where Bobbio, Carvalho, Lodi, Rios and Torrico let a school rank only the students who apply to it;
+the order between students who do not both list the school never decides whether a pair blocks a
 matching. The rank of a school that is not on a student's list is its position in the student's
 ranking of all schools, and never enters the cost of a matching. Penalties are real numbers.
 
@@ -90,21 +93,41 @@ variable {S C : Type*} (Γ : SchoolChoice S C)
 
 /-- **Feasible pairs of a school-choice instance.** In a school-choice instance with students $S$,
 schools $C$ and a strict preference $\succ_s$ of each student $s$ over $C \cup \{\varnothing\}$,
-where $\varnothing$ is being unassigned, student $s$'s list consists of the schools that $s$ prefers
-to $\varnothing$, followed by $\varnothing$. The feasible pairs form the set
-$E \subseteq S \times (C \cup \{\varnothing\})$ of the pairs $(s, x)$ with $x$ on $s$'s list:
-$x = \varnothing$ or $x \succ_s \varnothing$.
+where $\varnothing$ is being unassigned, a school $c$ is acceptable to $s$ if
+$c \succ_s \varnothing$, and student $s$'s list consists of the schools acceptable to $s$, followed
+by $\varnothing$. The feasible pairs form the set $E \subseteq S \times (C \cup \{\varnothing\})$ of
+the pairs $(s, x)$ with $x$ on $s$'s list: $x = \varnothing$, or $x$ is a school acceptable to $s$.
 
 Source: introduced here, for the preference lists and the set of feasible pairs of [F. Bobbio, M.
 Carvalho, A. Lodi, I. Rios and A. Torrico, *Capacity planning in stable matching* (§3.1,
 p. 8)][bobbio2024capacity]. -/
 def feasiblePairs : Set (S × Option C) :=
-  {p | p.2 = none ∨ (Γ.pref p.1).lt p.2 none}
+  {p | ∀ c ∈ p.2, Acceptable (Γ.pref p.1) c}
 
-@[simp]
 theorem mem_feasiblePairs {s : S} {x : Option C} :
-    (s, x) ∈ Γ.feasiblePairs ↔ x = none ∨ (Γ.pref s).lt x none :=
+    (s, x) ∈ Γ.feasiblePairs ↔ ∀ c ∈ x, Acceptable (Γ.pref s) c :=
   Iff.rfl
+
+-- Being unassigned is on every student's list.
+@[simp]
+theorem none_mem_feasiblePairs (s : S) : (s, none) ∈ Γ.feasiblePairs :=
+  fun _ h => absurd h (Option.not_mem_none _)
+
+-- A school is on a student's list exactly when it is acceptable to the student.
+@[simp]
+theorem some_mem_feasiblePairs {s : S} {c : C} :
+    (s, some c) ∈ Γ.feasiblePairs ↔ Acceptable (Γ.pref s) c :=
+  ⟨fun h => h c rfl, fun h _ hd => Option.some_injective _ hd ▸ h⟩
+
+-- The list of a student consists of the options that the student does not rank below being
+-- unassigned.
+theorem mem_feasiblePairs_iff_not_lt_none {s : S} {x : Option C} :
+    (s, x) ∈ Γ.feasiblePairs ↔ ¬ (Γ.pref s).lt none x := by
+  cases x with
+  | none => exact iff_of_true (Γ.none_mem_feasiblePairs s) ((Γ.pref s).irrefl none)
+  | some c =>
+    rw [some_mem_feasiblePairs]
+    exact not_acceptable_iff.not_right
 
 /-- **Position of a school on a student's list.** In a school-choice instance with a finite set $C$
 of schools and a strict preference $\succ_s$ of each student $s$ over $C \cup \{\varnothing\}$,
@@ -162,6 +185,14 @@ theorem blocks_iff [Fintype S] {μ : Assignment S C Γ.capacity} {s : S} {c : C}
           ∃ t, μ.assign t = some c ∧ (Γ.priority c).lt s t) :=
   ⟨fun ⟨h₁, h₂⟩ => ⟨h₁, h₂.imp (fun h => h.1) id⟩,
     fun ⟨h₁, h₂⟩ => ⟨h₁, h₂.imp (fun h => ⟨h, trivial⟩) id⟩⟩
+
+-- A stable matching is a stable assignment in main's college-admissions sense, for the school
+-- orders with an empty seat ranked last, and conversely.
+theorem isStableMatching_iff_isStable [Fintype S] {μ : Assignment S C Γ.capacity} :
+    Γ.IsStableMatching μ ↔ IsStable Γ.pref (fun c => withSingleLast (Γ.priority c)) μ :=
+  ⟨fun ⟨hm, hb⟩ => ⟨fun s => Γ.mem_feasiblePairs_iff_not_lt_none.mp (hm s),
+      fun _ _ _ h => h, hb⟩,
+    fun ⟨hm, _, hb⟩ => ⟨fun s => Γ.mem_feasiblePairs_iff_not_lt_none.mpr (hm s), hb⟩⟩
 
 /-- **Expanded school-choice instance.** For a school-choice instance
 $\Gamma = \langle S, C, \succ, q\rangle$, with students $S$, schools $C$, the students' and the
@@ -255,11 +286,8 @@ theorem exists_isOptimalExpansion [Fintype S] [Fintype C] (B : ℕ) (penalty : S
   classical
   obtain ⟨a₀, ha₀, -⟩ := exists_studentOptimal_stable (Γ.expand 0).capacity Γ.pref
     (fun c => withSingleLast (Γ.priority c))
-  have hfeas₀ : Γ.IsFeasibleExpansion B 0 a₀ := by
-    refine ⟨by simp, fun s => ?_, ha₀.2.2⟩
-    by_cases h : a₀.assign s = none
-    · exact Or.inl h
-    · exact Or.inr (((Γ.pref s).total h).resolve_right (ha₀.1 s))
+  have hfeas₀ : Γ.IsFeasibleExpansion B 0 a₀ :=
+    ⟨by simp, (Γ.expand 0).isStableMatching_iff_isStable.mpr ha₀⟩
   let F : Finset (S → Option C) := Finset.univ.filter fun f =>
     ∃ (t : C → ℕ) (μ : Assignment S C (Γ.expand t).capacity),
       Γ.IsFeasibleExpansion B t μ ∧ μ.assign = f
