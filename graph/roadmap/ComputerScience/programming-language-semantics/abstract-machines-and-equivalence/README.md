@@ -3,7 +3,7 @@
 - [Big-step call-by-value evaluation of untyped lambda terms](untyped-call-by-value-evaluation.md)
 - [Call-by-value reduction in the calculus of closures](call-by-value-closure-reduction.md)
 - [The CEK machine implements call-by-value closure reduction](cek-closure-correctness.md)
-- [Correctness of the CEK machine](correctness-of-the-cek-machine.md)
+- [CEK machine correctness for untyped terms after decoding](cek-machine-correctness-for-untyped-terms.md)
 - [Raw](raw.md)
 - [Raw Binds](raw-binds.md)
 - [Vars](vars.md)
