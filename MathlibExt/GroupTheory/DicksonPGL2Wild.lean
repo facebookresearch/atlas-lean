@@ -163,6 +163,55 @@ theorem card_projectiveSpecialLinearGroup_fin_two (p : ℕ) (F : Type*)
   rw [← Subgroup.index_eq_card, Subgroup.index_eq_card_div,
     dicksonWild_card_SL_two, dicksonWild_card_center_SL_two p F hp2]
 
+/-- **`PSL₂(𝔽₂)` is isomorphic to `S₃`.** For a field `M` with two elements, the projective
+special linear group `PSL₂(M)`, the quotient of `SL₂(M)` by its center, is isomorphic to the
+symmetric group on three letters: it acts faithfully on the three points of the projective line
+and has order `6`.
+
+Source: K. Conrad, *Simplicity of PSL_n(F)*, §1, p. 1,
+https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf; P. J. Cameron, *Notes on
+finite group theory*, October 2013, §2.3.2, p. 59, case `q = 2`,
+https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf. -/
+theorem nonempty_projectiveSpecialLinearGroup_fin_two_mulEquiv_perm_three
+    (M : Type*) [Field M] [Finite M] (hM : Nat.card M = 2) :
+    Nonempty (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M ≃* Equiv.Perm (Fin 3)) := by
+  classical
+  let _ : Fintype M := Fintype.ofFinite M
+  let X := Projectivization M (Fin 2 → M)
+  let _ : Fintype X := Fintype.ofEquiv (OnePoint M)
+    (OnePoint.equivProjectivization M)
+  have hXcard : Fintype.card X = 3 := by
+    calc
+      Fintype.card X = Fintype.card (OnePoint M) :=
+        (Fintype.card_congr (OnePoint.equivProjectivization M)).symm
+      _ = 3 := by
+        change Fintype.card (Option M) = 3
+        rw [Fintype.card_option, ← Nat.card_eq_fintype_card, hM]
+  let eFin : X ≃ Fin 3 := (Fintype.equivFin X).trans (finCongr hXcard)
+  let act : Matrix.ProjectiveSpecialLinearGroup (Fin 2) M →*
+      Equiv.Perm (Fin 3) := eFin.permCongrHom.toMonoidHom.comp
+        (Projectivization.PSLAction.toPermHom (K := M) (ι := Fin 2))
+  have hact : Function.Injective act := eFin.permCongrHom.injective.comp
+    Matrix.ProjectiveSpecialLinearGroup.toPermHom_injective
+  have hcenter : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) M)) = 1 := by
+    rw [Nat.card_congr
+      (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (R := M) (0 : Fin 2)).toEquiv]
+    refine le_antisymm ?_ Nat.card_pos
+    calc
+      Nat.card (rootsOfUnity (Fintype.card (Fin 2)) M) ≤ Nat.card Mˣ :=
+        Subgroup.card_le_card_group _
+      _ = 1 := by rw [Nat.card_units, hM]
+  have hPSLcard : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M) = 6 := by
+    change Nat.card (Matrix.SpecialLinearGroup (Fin 2) M ⧸
+      Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) M)) = 6
+    rw [← Subgroup.index_eq_card, Subgroup.index_eq_card_div, dicksonWild_card_SL_two, hcenter,
+      ← Nat.card_eq_fintype_card, hM]
+    norm_num
+  have hbij : Function.Bijective act := hact.bijective_of_nat_card_le (by
+    rw [hPSLcard, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+    decide)
+  exact ⟨MulEquiv.ofBijective act hbij⟩
+
 private lemma dicksonWild_matrix_sub_scalar_pow_char {p : ℕ} [Fact (Nat.Prime p)]
     {F : Type*} [Field F] [CharP F p] (M : Matrix (Fin 2) (Fin 2) F) (a : F) :
     (M - Matrix.scalar (Fin 2) a) ^ p =
