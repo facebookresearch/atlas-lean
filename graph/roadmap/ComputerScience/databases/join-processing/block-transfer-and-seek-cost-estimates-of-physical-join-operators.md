@@ -5,11 +5,14 @@ relations, as statements separate from their correctness. The cost of an evaluat
 the number $b$ of blocks transferred from or to disk and the number $S$ of disk seeks, combined as
 $b \cdot t_T + S \cdot t_S$, where $t_T$ is the time to transfer one block and $t_S$ the time of one
 seek; writes cost the same as reads, CPU time is ignored, and the final write of an operator's
-output is not counted. A worst-case estimate assumes that no block is in the buffer at the start
-and that only the least memory the operator needs is available. Write $n_r$ for the number of
-tuples of a relation $r$, $b_r$ for the number of blocks holding them, $M$ for the number of
-memory blocks, $b_b$ for the number of buffer blocks given to each input or run, and $n_h$ for
-the number of hash partitions; for brevity, $L_x = \lceil \log_{\lfloor M/b_b \rfloor - 1}(x/M) \rceil$.
+output is not counted. Merge join is restricted to equi-joins and natural joins (slide 15.32),
+and hash join applies to the same two kinds of join (slide 15.33). A worst-case estimate assumes
+that no block is in the buffer at the start and that only the least memory the operator needs is
+available. Write $n_r$ for the number of tuples of a relation $r$, $b_r$ for the number of blocks
+holding them, $M$ for the number of memory blocks, $b_b$ for the number of buffer blocks given to
+each input or run, and $n_h$ for the number of hash partitions (slide 15.37; slide 15.33 indexes the
+partitions $0, \dots, n_h$); for brevity,
+$L_x = \lceil \log_{\lfloor M/b_b \rfloor - 1}(x/M) \rceil$.
 
 ## Expansion
 
@@ -43,6 +46,10 @@ transfer and one seek, which writes are counted), then has separate pages for:
 - [Nested-loop and block nested-loop join compute the theta join](nested-loop-and-block-nested-loop-join-compute-the-theta-join.md)
 - [Merge join computes the occurrence join (bag semantics)](coe-merge-join.md)
 - [Hash join computes the occurrence join (bag semantics), for every partitioning function](coe-hash-join.md)
+
+## Proof depends on
+
+None.
 
 ## Related topics
 

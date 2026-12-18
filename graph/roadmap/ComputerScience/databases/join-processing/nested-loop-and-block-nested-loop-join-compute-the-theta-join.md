@@ -43,6 +43,11 @@ Then:
 - [Compatible tuples](../relational-algebra/compatible.md)
 - [Merge of two tuples](../relational-algebra/merge.md)
 
+## Proof depends on
+
+- [Compatible tuples](../relational-algebra/compatible.md)
+- [Merge of two tuples](../relational-algebra/merge.md)
+
 ## Related topics
 
 - [Nested-loop join computes the occurrence join (bag semantics)](coe-nested-loop-join.md) and
