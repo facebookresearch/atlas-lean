@@ -1,4 +1,8 @@
 # Model checking for computation tree logic
+- [Exact-time existential eventuality in parametric timed CTL](exact-time-parametric-eventuality.md)
+- [The one-clock divisibility gadget](one-clock-divisibility-gadget.md)
+- [Finite-run durations of the one-clock divisibility gadget](one-clock-divisibility-gadget-durations.md)
+- [An exact-time CTL formula tests divisibility in the merged automaton](merged-ptctl-divisibility-test.md)
 
 ## Duality
 

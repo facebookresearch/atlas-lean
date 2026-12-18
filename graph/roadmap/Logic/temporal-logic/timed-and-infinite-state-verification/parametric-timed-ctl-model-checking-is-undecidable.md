@@ -12,15 +12,20 @@ The formulas produced use only the subscript $=$ in the timed until operators, a
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Parametric timed automata](../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/parametric-timed-automata.md)
 
 ## Proof depends on
 
-None.
+
+- [Finite-run durations of the one-clock divisibility gadget](../model-checking-for-computation-tree-logic/one-clock-divisibility-gadget-durations.md)
+- [An exact-time CTL formula tests divisibility in the merged automaton](../model-checking-for-computation-tree-logic/merged-ptctl-divisibility-test.md)
+- [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](../../model-theory/undecidable-theories/expansions-of-presburger-arithmetic/one-alternation-presburger-arithmetic-with.md)
 
 ## Expansion
 
-Presburger arithmetic with divisibility, the first-order theory of $(\mathbb N;+,<,\mid)$, is undecidable (Bès). Put $\Phi$ in prenex normal form with atoms $z=\alpha$, $z>\alpha$ and $z\mid z'$ with $z' > 0$, as in (3.1) of the source, and let the quantified variables be the parameters. Atoms $z=\alpha$ and $z>\alpha$ are already PTCTL formulas. For a divisibility atom $z\mid z'$ one uses a small automaton with an initial state $i$ and a final state $f$ in which a run from $(i,0)$ to $(f,z)$ of duration $D > 0$ exists exactly when $z$ divides $D$, so the atom becomes $\sigma_1\wedge\mathsf{EF}_{=z'}\,\sigma_2$ with $\sigma_1,\sigma_2$ labeling $i$ and $f$. The automata for the divisibility atoms are merged at their initial states, final states lead to a sink with a time-progress loop, and the quantifier prefix of $\Phi$ is copied onto the parameters. A good expansion links a page for the undecidability of Presburger arithmetic with divisibility.
+Undecidability already holds in the one-alternation fragment of Presburger arithmetic with divisibility. The gadget duration result and the merged-automaton test account for each atom $z\mid z'$ with positive right-hand operand, including the role of the sink in supplying a non-Zeno continuation. The remaining steps are to justify the effective conversion to the prenex form (3.1), with atoms $z=\alpha$, $z>\alpha$, and $z\mid z'$ with positive right-hand operand, and to verify the sentence translation. Use the quantified variables as parameters. Show that the common initial configuration admits a non-Zeno run for every valuation, specifying a live initial configuration also when the input has no divisibility atoms. This run condition is needed for the direct PTCTL comparisons $z=\alpha$ and $z>\alpha$ to agree with arithmetic truth. Finally, verify that the atomwise correspondence is preserved by negation and the Boolean connectives and by copying the arithmetic quantifier prefix onto the parameters.
 
 ## Sources
 
