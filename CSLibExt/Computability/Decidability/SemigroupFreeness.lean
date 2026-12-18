@@ -223,8 +223,8 @@ free if $T = Y^+$ for some code $Y \subseteq T$. Then $X^+$ is free if and only 
 $Y \subseteq X$ satisfies $X \subseteq Y^+$.
 
 Source: [J. Cassaigne and F. Nicolas, *On the decidability of semigroup freeness*
-(Remark 1.8)][cassaigne2012freenessv4], stated there for a semigroup with a recursive underlying
-set. -/
+(Remark 1.8)][cassaigne2012freenessv4], stated there for a semigroup whose underlying set is
+recursive. -/
 theorem isFree_posClosure_iff (X : Set S) :
     IsFree (posClosure X) ↔ ∃ Y : Set S, IsCode Y ∧ Y ⊆ X ∧ X ⊆ posClosure Y := by
   constructor
