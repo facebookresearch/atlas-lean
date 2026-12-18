@@ -11,7 +11,6 @@ Let $A$ and $B$ be [finite-dimensional](../../../../LinearAlgebra/bases-and-dime
 
 ## Proof depends on
 
-- [Artin–Wedderburn decomposition of a semisimple algebra](../../../associative-algebras/simple-and-semisimple-rings/artin-wedderburn.md)
 - [The radical of a finite-dimensional algebra is its largest nilpotent ideal](largest-nilpotent-ideal.md)
 - [Semisimplicity of the left regular module](../../simple-and-semisimple-modules/semisimple-ring.md)
 
