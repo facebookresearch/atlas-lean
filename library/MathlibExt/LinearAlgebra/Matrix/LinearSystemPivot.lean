@@ -121,6 +121,14 @@ def objectiveSystem (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (c₀ :
   (Matrix.of fun i j => i.elim (j.elim (-1) c) fun i => j.elim 0 (A i),
     fun i => i.elim (-c₀) b)
 
+/-- Left multiplication of a system by an invertible matrix keeps its solutions. -/
+private theorem solutions_mul_left [Fintype m] [Fintype n] [DecidableEq m] {P : Matrix m m ℝ}
+    (hP : IsUnit P) (A : Matrix m n ℝ) (b : m → ℝ) :
+    {x | (P * A) *ᵥ x = P *ᵥ b} = {x | A *ᵥ x = b} := by
+  ext x
+  simp only [Set.mem_ofPred_eq, ← Matrix.mulVec_mulVec]
+  exact (Matrix.mulVec_injective_iff_isUnit.mpr hP).eq_iff
+
 private theorem pivotMatrix_mul_apply [Fintype m] [DecidableEq m] {o : Type*}
     (A : Matrix m n ℝ) (r : m) (s : n) (M : Matrix m o ℝ) (i : m) (j : o) :
     (pivotMatrix A r s * M) i j =
@@ -141,19 +149,10 @@ private theorem pivotMatrix_mul_apply [Fintype m] [DecidableEq m] {o : Type*}
 private theorem pivotMatrix_mulVec_apply [Fintype m] [DecidableEq m]
     (A : Matrix m n ℝ) (r : m) (s : n) (v : m → ℝ) (i : m) :
     (pivotMatrix A r s *ᵥ v) i = if i = r then v r / A r s else v i - A i s / A r s * v r := by
-  simp only [Matrix.mulVec, dotProduct]
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ r)]
-  have hsum : ∑ k ∈ Finset.univ.erase r, pivotMatrix A r s i k * v k =
-      ∑ k ∈ Finset.univ.erase r, if i = k then v k else 0 := by
-    refine Finset.sum_congr rfl fun k hk => ?_
-    have hkr : k ≠ r := Finset.ne_of_mem_erase hk
-    by_cases hik : i = k <;> simp [pivotMatrix, hkr, hik]
-  rw [hsum, Finset.sum_ite_eq]
-  by_cases hir : i = r
-  · subst hir
-    simp [pivotMatrix, div_eq_inv_mul]
-  · simp [pivotMatrix, hir]
-    ring
+  have h := congrFun (Matrix.col_mul_eq_mulVec_col (M := pivotMatrix A r s)
+    (N := Matrix.replicateCol Unit v) (i := ())) i
+  rw [Matrix.col_apply, pivotMatrix_mul_apply] at h
+  exact h.symm
 
 private theorem foldl_addRow [Fintype m] [DecidableEq m] (c : m → ℝ) (r : m) :
     ∀ (l : List m) (S : Matrix m n ℝ × (m → ℝ)), l.Nodup → r ∉ l →
@@ -271,33 +270,16 @@ theorem pivot_preserves_solutions [Fintype m] [Fintype n] [DecidableEq m] :
         · simp [Q, hk, Ne.symm hk, hi]
     have hunit : IsUnit (pivotMatrix A r s) :=
       ⟨⟨pivotMatrix A r s, Q, hPQ, mul_eq_one_comm.mp hPQ⟩, rfl⟩
-    refine ⟨hunit, ?_⟩
-    ext x
-    simp only [Set.mem_ofPred_eq, ← Matrix.mulVec_mulVec]
-    exact (Matrix.mulVec_injective_iff_isUnit.mpr hunit).eq_iff
+    exact ⟨hunit, solutions_mul_left hunit A b⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro S i α hα
-    ext x
-    simp only [Set.mem_ofPred_eq, scaleRow_eq_updateRow, Matrix.updateRow_mulVec]
-    conv_rhs => rw [← Function.update_eq_self i (S.1 *ᵥ x)]
-    simp +contextual only [Function.update_eq_iff, Function.update_self, ne_eq,
-      Function.update_of_ne, not_false_eq_true, smul_dotProduct, smul_eq_mul, Matrix.mulVec,
-      mul_right_inj' hα]
+    have hunit : IsUnit (Matrix.rowScale i α) := by
+      simpa using (Matrix.GeneralLinearGroup.rowScale i (Units.mk0 α hα)).isUnit
+    exact solutions_mul_left hunit S.1 S.2
   · intro S i k β hki
-    ext x
-    simp only [Set.mem_ofPred_eq, addRow_eq_updateRow, Matrix.updateRow_mulVec]
-    conv_rhs => rw [← Function.update_eq_self i (S.1 *ᵥ x)]
-    simp +contextual only [Function.update_eq_iff, Function.update_self, ne_eq,
-      Function.update_of_ne, not_false_eq_true, add_dotProduct, smul_dotProduct, smul_eq_mul]
-    constructor
-    · rintro ⟨h1, h2⟩
-      have hk := h2 k hki
-      simp only [Matrix.mulVec] at hk h1 ⊢
-      exact ⟨by linarith [hk ▸ h1], h2⟩
-    · rintro ⟨h1, h2⟩
-      have hk := h2 k hki
-      simp only [Matrix.mulVec] at hk h1 ⊢
-      exact ⟨by rw [h1, hk], h2⟩
+    have hunit : IsUnit (Matrix.transvection i k β) := by
+      simpa using (Matrix.GeneralLinearGroup.transvection i k (Ne.symm hki) β).isUnit
+    exact solutions_mul_left hunit S.1 S.2
   · intro A b r s hrs
     obtain ⟨hunit, hsol⟩ := hpivot A b r s hrs
     refine ⟨?_, hunit, hsol, ?_, ?_⟩
