@@ -187,9 +187,10 @@ theorem exact_gap (h : r ≤ m) (G : (W d) → W m) :
   exact_mod_cast hc
 
 /-- **Collision-weighted error tradeoff.** Suppose an `r`-bit test accepts `A` and each prefix
-of `G` occurs at most `M` times. Relative to ideal gap $1-|B|/2^r$, each false positive costs
-$1/2^r$ and each false negative costs at most $M/2^d-1/2^r$. Consequently the larger of these
-two costs times the number of uniform-prefix errors bounds the loss of distinguishing gap.
+of `G` that the test rejects (in `B` but not in `A`) occurs at most `M` times. Relative to ideal
+gap $1-|B|/2^r$, each false positive costs $1/2^r$ and each false negative costs at most
+$M/2^d-1/2^r$. Consequently the larger of these two costs times the number of uniform-prefix
+errors bounds the loss of distinguishing gap.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.1, p. 270, asks for worst-case hardness. The weighted approximate-test estimate,
@@ -250,10 +251,10 @@ theorem worst_case {σ : Signature} (I : Interpretation σ Bool) (G : (W d) → 
 
 /-- **Uniform-prefix approximation barrier for small circuits.** Suppose size-`s` tests on
 `m` bits have signed gap at most `δ` on `G`. Let `B` be its `r`-bit prefix range, `A` the
-accepting prefixes of a circuit of size at most `s`, and `M` a bound on the number of seeds per
-missed prefix. The uniform error fraction is at least the ideal gap minus `δ`, divided by
-$\max(1,2^r M/2^d-1)$. The inequality is stated after multiplication; in particular it is
-informative when the ideal gap exceeds `δ`.
+accepting prefixes of a circuit of size at most `s`, and `M` a bound on the number of seeds
+producing any single `r`-bit word. The uniform error fraction is at least the ideal gap minus
+`δ`, divided by $\max(1,2^r M/2^d-1)$. The inequality is stated after multiplication; in
+particular it is informative when the ideal gap exceeds `δ`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.1, p. 270, asks about worst-case hardness only. The multiplicity-sensitive
