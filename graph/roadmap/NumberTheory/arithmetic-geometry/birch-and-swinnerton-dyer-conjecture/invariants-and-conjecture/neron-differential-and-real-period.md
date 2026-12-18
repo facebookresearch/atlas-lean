@@ -22,13 +22,15 @@ where $E(\mathbb{R})^0$ is the connected component of the identity and $c_\infty
 
 - [Global minimal Weierstrass model over Q](global-minimal-weierstrass-model-over-q.md), for the global minimal Weierstrass equation over $\mathbb{Q}$
 - [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), for the transformation $\omega_W \mapsto u^{-1}\omega_{C \cdot W}$ of the invariant differential
-- [Uniformization of a complex elliptic curve by a normalized period lattice](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), for the complex Lie group $E(\mathbb C)$
+- [The invariant differential of a Weierstrass equation](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/invariant-differential-of-a-weierstrass-equation.md), for the regular, nowhere vanishing form
+- [Uniformization of a complex elliptic curve by a normalized period lattice](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), for the complex Lie group $E(\mathbb C)$, of which $E(\mathbb R)$ is a closed subgroup
 
 ## Proof depends on
 
 - [Global minimal Weierstrass model over Q](global-minimal-weierstrass-model-over-q.md), ensuring $u = \pm 1$ between any two global minimal models so $|\omega_E|$ is canonical
 - [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), giving $\omega_E$ up to sign
-- [Pullback of the invariant differential by the Weierstrass map](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-period-uniformization/differential-on-the-weierstrass-torus.md), for the differential in the complex torus coordinates
+- [Real components and the sign of the minimal discriminant](real-components-and-the-discriminant-sign.md), for $c_\infty$
+- [Translation invariance of the real Weierstrass differential](translation-invariance-of-the-real-weierstrass-differential.md), for $t_P^*|\omega_E|=|\omega_E|$ when translating the identity component to the component of $P$
 
 ## Sources
 
