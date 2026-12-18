@@ -219,7 +219,51 @@ public theorem quadrupleVSet_subset (n j : ℕ) :
     quadrupleVSet n j ⊆ weakAscentAvoiders {[0, 1, 1], [1, 0, 0], [2, 0, 1], [2, 1, 0]} n :=
   fun _ h => h.1
 
+namespace weakAscent_wilf_class93
+
+open List
+
+/-- A word contains a pattern `[x, y, z]` of length three if and only if it has a
+subsequence `[a, b, c]` whose entries compare pairwise as those of `[x, y, z]` do. -/
+public theorem contains_triple (w : List ℕ) (x y z : ℕ) :
+    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
+      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧
+        (c < a ↔ z < x) ∧ (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
+  constructor
+  · rintro ⟨s, hs, hl, ho⟩
+    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
+    refine ⟨a, b, c, hs, ?_⟩
+    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
+    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+  · rintro ⟨a, b, c, hs, ho⟩
+    refine ⟨[a, b, c], hs, rfl, ?_⟩
+    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
+    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+
+/-- For natural numbers `a`, `b` and lists `u`, `v` of natural numbers, `[a, b]` is a subsequence
+(not necessarily contiguous) of `u ++ v` if and only if it is a subsequence of `u`, or `a ∈ u` and
+`b ∈ v`, or it is a subsequence of `v`. -/
+public theorem pair_append (a b : ℕ) (u v : List ℕ) :
+    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
+  rw [sublist_append_iff]
+  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
+
+/-- For natural numbers `a`, `b`, `c` and lists `u`, `v` of natural numbers, `[a, b, c]` is a
+subsequence (not necessarily contiguous) of `u ++ v` if and only if it is a subsequence of `u`, or
+`[a, b]` is a subsequence of `u` and `c ∈ v`, or `a ∈ u` and `[b, c]` is a subsequence of `v`, or
+`[a, b, c]` is a subsequence of `v`. -/
+public theorem triple_append (a b c : ℕ) (u v : List ℕ) :
+    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
+      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
+  rw [sublist_append_iff]
+  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
+    or_assoc]
+
+end weakAscent_wilf_class93
+
 namespace isBigEntry_succ_or_descent
+
+open weakAscent_wilf_class93 (contains_triple)
 
 private theorem triple_sublist (w : List ℕ) {i j k : ℕ}
     (hij : i < j) (hjk : j < k) (hk : k < w.length) :
@@ -232,19 +276,11 @@ private theorem triple_sublist (w : List ℕ) {i j k : ℕ}
   rw [List.getD_eq_getElem w 0 hi, List.getD_eq_getElem w 0 hj, List.getD_eq_getElem w 0 hk]
   exact List.map_getElem_sublist hs
 
-private theorem contains_of_triple {w : List ℕ} {a b c x y z : ℕ}
-    (hs : [a, b, c].Sublist w)
-    (h : (a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-      (b < c ↔ y < z) ∧ (c < b ↔ z < y)) : ContainsPattern w [x, y, z] := by
-  refine ⟨[a, b, c], hs, rfl, ?_⟩
-  simp only [List.length_cons, List.length_nil, Nat.forall_lt_succ_left]
-  simpa [List.getD, and_assoc, and_left_comm, and_comm] using h
-
 private theorem ne_of_avoid011 {w : List ℕ} {a b c : ℕ} (hs : [a, b, c].Sublist w)
     (hab : a < b) (h : ¬ ContainsPattern w [0, 1, 1]) : b ≠ c := by
   rintro rfl
   apply h
-  exact contains_of_triple hs (by omega)
+  exact (contains_triple ..).mpr ⟨_, _, _, hs, by omega⟩
 
 /-- If two later entries were both below the descent top, their relative order would give
 one of the patterns 100, 201 and 210. -/
@@ -254,9 +290,9 @@ private theorem le_of_descent {w : List ℕ} {a b c : ℕ} (hs : [a, b, c].Subli
     a ≤ c := by
   by_contra! hca
   rcases lt_trichotomy b c with hbc | hbc | hbc
-  · exact h201 (contains_of_triple hs (by omega))
-  · exact h100 (contains_of_triple hs (by omega))
-  · exact h210 (contains_of_triple hs (by omega))
+  · exact h201 ((contains_triple ..).mpr ⟨_, _, _, hs, by omega⟩)
+  · exact h100 ((contains_triple ..).mpr ⟨_, _, _, hs, by omega⟩)
+  · exact h210 ((contains_triple ..).mpr ⟨_, _, _, hs, by omega⟩)
 
 private theorem weakAscents_take_step (w : List ℕ) (i : ℕ) (hi : i + 1 < w.length) :
     wordWeakAscents (w.take (i + 2)) = wordWeakAscents (w.take (i + 1)) +
@@ -354,37 +390,6 @@ open List
 public theorem AvoidsWordTriples.sublist {bad : ℕ → ℕ → ℕ → Prop} {u w : List ℕ}
     (h : AvoidsWordTriples bad w) (hs : u <+ w) : AvoidsWordTriples bad u :=
   fun _ _ _ ht => h (ht.trans hs)
-
-namespace weakAscent_wilf_class93
-
-public theorem contains_triple (w : List ℕ) (x y z : ℕ) :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧
-        (c < a ↔ z < x) ∧ (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-
-public theorem pair_append (a b : ℕ) (u v : List ℕ) :
-    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
-
-public theorem triple_append (a b c : ℕ) (u v : List ℕ) :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
-    or_assoc]
-
-end weakAscent_wilf_class93
 
 public theorem wordWeakAscents_le_append (p v : List ℕ) :
     wordWeakAscents p ≤ wordWeakAscents (p ++ v) := by

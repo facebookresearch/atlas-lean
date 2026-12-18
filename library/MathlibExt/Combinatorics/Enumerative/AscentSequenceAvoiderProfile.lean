@@ -13,7 +13,6 @@ public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatter
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Range
-import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass93
 
 /-!
 # Profiles of ascent sequences that avoid patterns of length three
