@@ -559,11 +559,6 @@ theorem ratio_lt_one_iff {i : ℕ} (hiN : i < N) :
     ratio N a b c d w i < 1 ↔ fitA N a b w i < fitB N c d w i :=
   div_lt_one (fitB_pos hN hc hd hw0 hw1 hiN)
 
-omit ha hb in
-theorem ratio_le_one_iff {i : ℕ} (hiN : i < N) :
-    ratio N a b c d w i ≤ 1 ↔ fitA N a b w i ≤ fitB N c d w i :=
-  div_le_one (fitB_pos hN hc hd hw0 hw1 hiN)
-
 -- **Dominance of `A`.** If `r 1 > 1` and `r (N-1) > 1`, then `r i > 1` at every interior state.
 omit ha hb in
 theorem one_lt_ratio_of_ends (h1 : 1 < ratio N a b c d w 1)
@@ -602,7 +597,7 @@ theorem exists_pivot_coexistence (h1 : 1 < ratio N a b c d w 1)
     have hstrict := fitA_sub_fitB_strictAnti (a := a) (b := b) (c := c) (d := d) (w := w) hN
       ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h1)
       ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h2) hmi
-    have hle := (ratio_le_one_iff hN hc hd hw0 hw1 hmN).1 hmr
+    have hle := (div_le_one (fitB_pos hN hc hd hw0 hw1 hmN)).1 hmr
     linarith
 
 -- **Coordination.** If `r 1 < 1 < r (N-1)`, there is a least interior state `m` with `r m ≥ 1`;

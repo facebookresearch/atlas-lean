@@ -23,3 +23,4 @@ Vector spaces and modules, linear maps and their invariants such as trace, dual 
 - [Kernels, cokernels and exact sequences of linear maps](kernels-cokernels-and-exact-sequences-of-linear/README.md)
 - [Complements and direct-sum decompositions](complements-and-direct-sum-decompositions/README.md)
 - [Trace Zero Endomorphism Kernel](exists-ne-zero-map-eq-zero-of-trace-eq-z.md)
+- [Trace of a linear map](trace-of-a-linear-map/README.md)

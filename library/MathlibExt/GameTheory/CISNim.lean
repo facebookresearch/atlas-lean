@@ -46,10 +46,6 @@ open scoped Topology
 def triple (x y z : ℕ) : Sym ℕ 3 :=
   Sym.cons x (Sym.cons y (Sym.cons z Sym.nil))
 
-/-- Exchanging the first two heaps leaves the unlabeled position unchanged. -/
-theorem triple_swap (x y z : ℕ) : triple x y z = triple y x z :=
-  Sym.cons_swap x y _
-
 /-- Exchanging the last two heaps leaves the unlabeled position unchanged. -/
 theorem triple_swap_last (x y z : ℕ) : triple x y z = triple x z y :=
   congrArg (Sym.cons x) (Sym.cons_swap y z Sym.nil)
@@ -173,7 +169,7 @@ private theorem isLosing_swap (F : Finset (Sym ℕ 3)) (x y z : ℕ) :
       ih (x + b + z) (by omega) x b z rfl
     have h₃ (c : ℕ) (hc : c < z) : IsLosing F x y c ↔ IsLosing F y x c :=
       ih (x + y + c) (by omega) x y c rfl
-    rw [triple_swap x y z]
+    rw [triple, triple, Sym.cons_swap x y]
     constructor
     · rintro ⟨hF, hx, hy, hz⟩
       exact ⟨hF, fun b hb hP => hy b hb ((h₂ b hb).mpr hP),
@@ -2564,7 +2560,7 @@ private theorem isLosing_iff_isP (F : Finset (Sym ℕ 3)) (x y z : ℕ)
 /-- Exchanging the first two heaps preserves the normal-play outcome. -/
 public theorem isP_swap (F : Finset (Sym ℕ 3)) (x y z : ℕ) (h : triple x y z ∉ F) :
     IsP (game F) ⟨(x, y, z), h⟩ ↔
-      IsP (game F) ⟨(y, x, z), by rwa [← triple_swap x y z]⟩ :=
+      IsP (game F) ⟨(y, x, z), by rwa [triple, ← Sym.cons_swap x y]⟩ :=
   (isLosing_iff_isP F x y z h).symm.trans
     ((isLosing_swap F x y z).trans (isLosing_iff_isP F y x z _))
 

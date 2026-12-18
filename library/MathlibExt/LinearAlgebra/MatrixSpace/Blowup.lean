@@ -157,14 +157,10 @@ the images of S under column projection.
 def projectedColumnSpace (S : Submodule R (j × d → R)) : Submodule R (j → R) :=
   ⨆ a : d, S.map (LinearMap.funLeft R R (fun k : j => (k, a)))
 
-theorem column_mem_projectedColumnSpace {S : Submodule R (j × d → R)}
-    {x : j × d → R} (hx : x ∈ S) (a : d) :
-    (fun k : j => x (k, a)) ∈ S.projectedColumnSpace :=
-  Submodule.mem_iSup_of_mem a (Submodule.mem_map_of_mem hx)
-
 theorem le_columnAmplification_projectedColumnSpace (S : Submodule R (j × d → R)) :
     S ≤ S.projectedColumnSpace.columnAmplification d :=
-  fun _ hx => mem_columnAmplification.mpr (column_mem_projectedColumnSpace hx)
+  fun _ hx => mem_columnAmplification.mpr fun a =>
+    Submodule.mem_iSup_of_mem a (Submodule.mem_map_of_mem hx)
 
 /-- **Recovering a submodule from its amplification.**
 
@@ -182,7 +178,10 @@ theorem projectedColumnSpace_columnAmplification [Nonempty d]
     exact mem_columnAmplification.mp hx a
   · let a : d := Classical.choice ‹Nonempty d›
     intro x hx
-    have h := column_mem_projectedColumnSpace (columnInsert_mem_columnAmplification hx a) a
+    have h : (fun k : j => LinearMap.columnInsert a x (k, a)) ∈
+        (U.columnAmplification d).projectedColumnSpace :=
+      Submodule.mem_iSup_of_mem a
+        (Submodule.mem_map_of_mem (columnInsert_mem_columnAmplification hx a))
     simpa [LinearMap.columnInsert_apply] using h
 
 /-- **Amplification as a tuple space.**
@@ -377,7 +376,8 @@ theorem kroneckerBlowup_image [Fintype j] [Fintype d]
     apply Submodule.sum_mem
     intro b _
     exact Submodule.apply_mem_map₂ (Matrix.mulVecBilin R R)
-      (mem_kroneckerBlowup_iff.mp hX a b) (Submodule.column_mem_projectedColumnSpace hx b)
+      (mem_kroneckerBlowup_iff.mp hX a b)
+      (Submodule.mem_iSup_of_mem b (Submodule.mem_map_of_mem hx))
   · rw [Submodule.columnAmplification_eq_iSup]
     refine iSup_le fun a => ?_
     rw [Submodule.projectedColumnSpace, Submodule.map₂_iSup_right, Submodule.map_iSup]

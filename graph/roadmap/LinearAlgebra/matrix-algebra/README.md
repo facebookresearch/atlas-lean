@@ -23,6 +23,8 @@ Matrices over rings and their algebra: matrix multiplication, transposes and con
 - [The second Wong sequence and shrunk subspaces](the-second-wong-sequence-and-shrunk-subspaces/README.md)
 - [Rank-one coefficient matrices](rank-one-coefficient-matrices/README.md)
 - [Commuting matrices and commutators](commuting-matrices-and-commutators/README.md)
+- [Kronecker products and vectorization](kronecker-products-and-vectorization/README.md)
+- [Invertible matrices](invertible-matrices/README.md)
 - [Rank of a matrix](rank-of-a-matrix/README.md)
 - [Row-and-column finite matrices](row-and-column-finite-matrices/README.md)
 - [Tropical Integer Image](exists-int-max-tropical-dot-product-iff.md)

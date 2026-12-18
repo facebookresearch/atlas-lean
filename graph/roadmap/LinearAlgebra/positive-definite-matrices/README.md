@@ -19,12 +19,12 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Golden–Thompson inequality](golden-thompson-inequality/README.md)
 - [Araki–Lieb–Thirring inequality](araki-lieb-thirring-inequality/README.md)
 - [Diagonal reduction of Gaussian channel determinants](diagonal-reduction-of-gaussian-channel-determina/README.md)
+- [Positive definite and semidefinite matrices](positive-definite-and-semidefinite-matrices/README.md)
 
 - [Strict convexity of a positive-definite quadratic form](strict-convexity-of-positive-definite-quadratic.md)
 - [Weak diagonal dominance and positive semidefiniteness](pos-semidef-of-diagonally-dominant.md)
 - [Largest rank-one shift of a positive definite matrix](is-greatest-pos-semidef-sub-smul-vec-mul.md)
 - [Matrix Fractional Convex](dot-product-inv-mul-vec-convex-comb-le.md)
-- [Positive definite and semidefinite matrices](positive-definite-and-semidefinite-matrices/README.md)
 
 ## Related topics
 

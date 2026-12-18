@@ -153,15 +153,6 @@ def oldSubmodule (N : ℕ) (k : ℤ) (ε : DirichletCharacter ℂ N) :
     ∃ (hM : M ∣ N) (εM : DirichletCharacter ℂ M), ε = DirichletCharacter.changeLevel hM εM ∧
       ∃ g ∈ typeSubmodule M k εM, h = levelRaise hd hMd g}
 
-/-- If `M` is a proper divisor of `N`, `εM` induces `ε`, `g ∈ S_k(M, εM)` (that is,
-`g ∈ typeSubmodule M k εM`), and `d > 0` satisfies `M*d ∣ N`, then `levelRaise hd hMd g` belongs to
-`oldSubmodule N k ε`. -/
-theorem levelRaise_mem_oldSubmodule {ε : DirichletCharacter ℂ N} {M d : ℕ} (hd : d ≠ 0)
-    (hMd : M * d ∣ N) (hMN : M ≠ N) (hM : M ∣ N) {εM : DirichletCharacter ℂ M}
-    (hε : ε = DirichletCharacter.changeLevel hM εM) {g : CuspForm (Gamma1 M) k}
-    (hg : g ∈ typeSubmodule M k εM) : levelRaise hd hMd g ∈ oldSubmodule N k ε :=
-  Submodule.subset_span ⟨M, d, hd, hMd, hMN, hM, εM, hε, g, hg, rfl⟩
-
 /-- **The Petersson inner product on cusp forms on $\Gamma_1(N)$**, for $N \ge 1$. For cusp forms
 $f$, $g$ of weight $k$ on $\Gamma_1(N)$,
 
