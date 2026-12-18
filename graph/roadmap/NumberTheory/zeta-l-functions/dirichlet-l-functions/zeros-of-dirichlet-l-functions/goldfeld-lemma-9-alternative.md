@@ -9,7 +9,7 @@ $$
 the product over the set $\mathcal P$ of [primes](../../../primes-primality/prime-number.md) $p < (\log d)^{8g}$ with $\chi(p) \neq -1$, and suppose that $|\mathcal P| < \log(\tfrac14 \sqrt d)/(8 g \log \log d)$. Then either
 
 $$
-L(1, \chi) > (\log d)^{g - \mu - 1} d^{-1/2}
+L(1, \chi) \ge (\log d)^{g - \mu - 1} d^{-1/2}
 \qquad\text{or}\qquad
 |\log P| < 20 g^{1/2} (\log \log d)^{1/2}.
 $$
