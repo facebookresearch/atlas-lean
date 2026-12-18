@@ -24,14 +24,17 @@ the largest subtyping relation.
 * `BinarySessionType.unfoldOne`, `BinarySessionType.unfoldN`: one-step and iterated unfolding.
 * `InputContext L`, `InputContext.holes`, `InputContext.WellFormed`, `InputContext.fill`:
   input contexts, their hole numbers, well-formedness and filling.
-* `IsAsyncSubtypingRelation R`: the relation `R` satisfies the four clauses of a subtyping
-  relation.
+* `AsyncSubtypingClauses R T S`: the pair `(T, S)` satisfies the four clauses of asynchronous
+  subtyping with respect to the relation `R`.
+* `IsAsyncSubtypingRelation R`: every pair of `R` satisfies the clauses with respect to `R`.
 * `AsyncSubtype T S`: `T` is an asynchronous subtype of `S`.
 
 ## Main results
 
 * `isGreatest_asyncSubtype`: asynchronous subtyping is a subtyping relation and contains every
   subtyping relation.
+* `asyncSubtype_iff`: asynchronous subtyping is a fixed point of its clauses.
+* `AsyncSubtype.coind`: coinduction up to asynchronous subtyping.
 * `AsyncSubtype.of_unfoldN_eq`, `AsyncSubtype.refl`: every unfolding of a binary session type,
   and in particular the type itself, is an asynchronous subtype of it.
 
@@ -45,7 +48,7 @@ The labelled continuations of a choice form an ordered list.
 Terms are raw syntax: the labels of a choice may repeat, and terms may have free variables and
 unguarded recursion, as the source's grammar allows. The source requires the labels of each
 choice to be pairwise distinct. Where a clause of a subtyping relation uses the continuation of
-a label, `IsAsyncSubtypingRelation` asks for some continuation carrying that label; when the
+a label, `AsyncSubtypingClauses` asks for some continuation carrying that label; when the
 labels of each choice are pairwise distinct, that continuation is unique, and it is the one the
 source uses. With this reading every binary session type, repeated labels included, is an
 asynchronous subtype of itself (`AsyncSubtype.refl`).
@@ -262,14 +265,15 @@ open BinarySessionType
 
 variable {L : Type}
 
-/-- **Subtyping relations on binary session types.** A relation $\mathcal{R}$ on binary session
-types over a type $L$ of labels is a subtyping relation when every pair $(T, S) \in \mathcal{R}$
-satisfies the four clauses below. In them, $\mathrm{unfold}^n$ is the $n$-unfolding, which
-unfolds each $\mu \mathbf{t}.T'$ to $T'\{\mu \mathbf{t}.T' / \mathbf{t}\}$, componentwise under
-selections and branchings, $n$ times; an input context $\mathcal{A}$ is a hole $[\,]^k$ numbered
-by a natural number $k$ or an input branching of input contexts, it is well formed when the
-numbers of its holes are $1, \dots, m$ for some $m \ge 1$, each occurring exactly once, and
-$\mathcal{A}[S'_k]^k$ is $\mathcal{A}$ with each hole $[\,]^k$ replaced by $S'_k$.
+/-- **Clauses of asynchronous subtyping.** For a relation $\mathcal{R}$ on binary session types
+over a type $L$ of labels, a pair $(T, S)$ of binary session types over $L$ satisfies the clauses
+of asynchronous subtyping with respect to $\mathcal{R}$ when the four conditions below hold. In
+them, $\mathrm{unfold}^n$ is the $n$-unfolding, which unfolds each $\mu \mathbf{t}.T'$ to
+$T'\{\mu \mathbf{t}.T' / \mathbf{t}\}$, componentwise under selections and branchings, $n$ times;
+an input context $\mathcal{A}$ is a hole $[\,]^k$ numbered by a natural number $k$ or an input
+branching of input contexts, it is well formed when the numbers of its holes are $1, \dots, m$
+for some $m \ge 1$, each occurring exactly once, and $\mathcal{A}[S'_k]^k$ is $\mathcal{A}$ with
+each hole $[\,]^k$ replaced by $S'_k$.
 
 1. If $T = \mathbf{end}$, then $\mathrm{unfold}^n(S) = \mathbf{end}$ for some $n \ge 0$.
 2. If $T = \oplus\{l_i : T_i\}_{i \in I}$, then there are $n \ge 0$, a well-formed input context
@@ -287,29 +291,55 @@ $\mathcal{A}[S'_k]^k$ is $\mathcal{A}$ with each hole $[\,]^k$ replaced by $S'_k
 4. If $T = \mu \mathbf{t}.T'$, then $(T'\{T / \mathbf{t}\}, S) \in \mathcal{R}$, where $T$ is
    substituted for the bound variable $\mathbf{t}$.
 
-No clause applies when $T$ is a recursion variable.
+No condition applies when $T$ is a recursion variable.
+
+Source: introduced here, for the four clauses of the subtyping relations of [M. Bravetti,
+M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
+(Definition 2.4)][bravetti2017undecidability], which are stated there for session types whose
+selections and branchings have pairwise distinct labels. -/
+def AsyncSubtypingClauses (R : BinarySessionType L → BinarySessionType L → Prop)
+    (T S : BinarySessionType L) : Prop :=
+  (T = .end → ∃ n, unfoldN n S = .end) ∧
+  (∀ branches, T = .choice true branches →
+    ∃ (n : ℕ) (A : InputContext L) (selections : ℕ → BinarySessionType.Branches L),
+      A.WellFormed ∧ unfoldN n S = A.fill (fun k => .choice true (selections k)) ∧
+      (∀ k ∈ A.holes, ∀ label ∈ branches.labels, label ∈ (selections k).labels) ∧
+      ∀ label T', (label, T') ∈ branches.entries →
+        ∃ S' : ℕ → BinarySessionType L,
+          (∀ k ∈ A.holes, (label, S' k) ∈ (selections k).entries) ∧ R T' (A.fill S')) ∧
+  (∀ branches, T = .choice false branches →
+    ∃ (n : ℕ) (branches' : BinarySessionType.Branches L),
+      unfoldN n S = .choice false branches' ∧
+      (∀ label ∈ branches'.labels, label ∈ branches.labels) ∧
+      ∀ label S', (label, S') ∈ branches'.entries →
+        ∃ T', (label, T') ∈ branches.entries ∧ R T' S') ∧
+  (∀ body, T = .mu body → R (body.substAt 0 T) S)
+
+/-- **Subtyping relations on binary session types.** A relation $\mathcal{R}$ on binary session
+types over a type $L$ of labels is a subtyping relation when every pair $(T, S) \in \mathcal{R}$
+satisfies the four clauses of asynchronous subtyping with respect to $\mathcal{R}$. With
+$\mathrm{unfold}^n$ the $n$-unfolding and $\mathcal{A}[S'_k]^k$ the filling of the holes
+$[\,]^k$ of an input context $\mathcal{A}$ by the types $S'_k$, these are:
+(1) if $T = \mathbf{end}$, then $\mathrm{unfold}^n(S) = \mathbf{end}$ for some $n$;
+(2) if $T = \oplus\{l_i : T_i\}_{i \in I}$, then
+$\mathrm{unfold}^n(S) = \mathcal{A}[\oplus\{l_j : S_{kj}\}_{j \in J_k}]^k$ for some $n$, some
+well-formed input context $\mathcal{A}$ (its holes numbered $1, \dots, m$, $m \ge 1$, each once)
+and some lists $(l_j, S_{kj})_{j \in J_k}$, $k \in \mathbb{N}$, such that every $l_i$ is a label
+of the $k$-th list for every hole number $k$ of $\mathcal{A}$, and for every $i \in I$ some types
+$S'_k$ with $(l_i, S'_k)$ in the $k$-th list for every hole number $k$ of $\mathcal{A}$ satisfy
+$(T_i, \mathcal{A}[S'_k]^k) \in \mathcal{R}$;
+(3) if $T = \&\{l_i : T_i\}_{i \in I}$, then $\mathrm{unfold}^n(S) = \&\{l_j : S_j\}_{j \in J}$ for
+some $n$ and some list whose labels are all labels of $T$, such that for every $j \in J$ some
+$i \in I$ with $l_i = l_j$ has $(T_i, S_j) \in \mathcal{R}$;
+(4) if $T = \mu \mathbf{t}.T'$, then $(T'\{T / \mathbf{t}\}, S) \in \mathcal{R}$.
+No condition applies when $T$ is a recursion variable.
 
 Source: introduced here, for the subtyping relations of [M. Bravetti, M. Carbone and
 G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
 (Definition 2.4)][bravetti2017undecidability], which are defined there for session types whose
 selections and branchings have pairwise distinct labels. -/
 def IsAsyncSubtypingRelation (R : BinarySessionType L → BinarySessionType L → Prop) : Prop :=
-  ∀ T S, R T S →
-    (T = .end → ∃ n, unfoldN n S = .end) ∧
-    (∀ branches, T = .choice true branches →
-      ∃ (n : ℕ) (A : InputContext L) (selections : ℕ → BinarySessionType.Branches L),
-        A.WellFormed ∧ unfoldN n S = A.fill (fun k => .choice true (selections k)) ∧
-        (∀ k ∈ A.holes, ∀ label ∈ branches.labels, label ∈ (selections k).labels) ∧
-        ∀ label T', (label, T') ∈ branches.entries →
-          ∃ S' : ℕ → BinarySessionType L,
-            (∀ k ∈ A.holes, (label, S' k) ∈ (selections k).entries) ∧ R T' (A.fill S')) ∧
-    (∀ branches, T = .choice false branches →
-      ∃ (n : ℕ) (branches' : BinarySessionType.Branches L),
-        unfoldN n S = .choice false branches' ∧
-        (∀ label ∈ branches'.labels, label ∈ branches.labels) ∧
-        ∀ label S', (label, S') ∈ branches'.entries →
-          ∃ T', (label, T') ∈ branches.entries ∧ R T' S') ∧
-    (∀ body, T = .mu body → R (body.substAt 0 T) S)
+  ∀ T S, R T S → AsyncSubtypingClauses R T S
 
 /-- **Asynchronous subtyping of binary session types.** A binary session type $T$ over a type $L$
 of labels is an asynchronous subtype of a binary session type $S$ over $L$, written $T \le S$,
@@ -337,25 +367,31 @@ whose selections and branchings have pairwise distinct labels. -/
 def AsyncSubtype (T S : BinarySessionType L) : Prop :=
   ∃ R, IsAsyncSubtypingRelation R ∧ R T S
 
+theorem AsyncSubtypingClauses.mono {R R' : BinarySessionType L → BinarySessionType L → Prop}
+    (h : ∀ T S, R T S → R' T S) {T S : BinarySessionType L}
+    (hTS : AsyncSubtypingClauses R T S) : AsyncSubtypingClauses R' T S := by
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := hTS
+  refine ⟨h₁, fun branches hT => ?_, fun branches hT => ?_, fun body hT => h _ _ (h₄ body hT)⟩
+  · obtain ⟨n, A, selections, hA, hS, hlabels, hrel⟩ := h₂ branches hT
+    refine ⟨n, A, selections, hA, hS, hlabels, fun label T' hmem => ?_⟩
+    obtain ⟨S', hS', hR⟩ := hrel label T' hmem
+    exact ⟨S', hS', h _ _ hR⟩
+  · obtain ⟨n, branches', hS, hlabels, hrel⟩ := h₃ branches hT
+    refine ⟨n, branches', hS, hlabels, fun label S' hmem => ?_⟩
+    obtain ⟨T', hT', hR⟩ := hrel label S' hmem
+    exact ⟨T', hT', h _ _ hR⟩
+
 theorem isAsyncSubtypingRelation_asyncSubtype :
     IsAsyncSubtypingRelation (AsyncSubtype (L := L)) := by
   rintro T S ⟨R, hR, hTS⟩
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := hR T S hTS
-  refine ⟨h₁, fun branches hT => ?_, fun branches hT => ?_, fun body hT => ⟨R, hR, h₄ body hT⟩⟩
-  · obtain ⟨n, A, selections, hA, hS, hlabels, hrel⟩ := h₂ branches hT
-    refine ⟨n, A, selections, hA, hS, hlabels, fun label T' hmem => ?_⟩
-    obtain ⟨S', hS', hR'⟩ := hrel label T' hmem
-    exact ⟨S', hS', R, hR, hR'⟩
-  · obtain ⟨n, branches', hS, hlabels, hrel⟩ := h₃ branches hT
-    refine ⟨n, branches', hS, hlabels, fun label S' hmem => ?_⟩
-    obtain ⟨T', hT', hR'⟩ := hrel label S' hmem
-    exact ⟨T', hT', R, hR, hR'⟩
+  exact (hR T S hTS).mono fun _ _ h => ⟨R, hR, h⟩
 
 /-- **Asynchronous subtyping is the largest subtyping relation.** On binary session types over a
 type $L$ of labels, asynchronous subtyping $\le$ is itself a subtyping relation, that is, each of
-its pairs satisfies the four clauses of a subtyping relation, and it contains every subtyping
-relation $\mathcal{R}$: $(T, S) \in \mathcal{R}$ implies $T \le S$. Here $T \le S$ means that
-some subtyping relation contains $(T, S)$.
+its pairs satisfies the four clauses of asynchronous subtyping with respect to $\le$, and it
+contains every subtyping relation $\mathcal{R}$: $(T, S) \in \mathcal{R}$ implies $T \le S$.
+Here a subtyping relation is a relation each of whose pairs satisfies the four clauses with
+respect to it, and $T \le S$ means that some subtyping relation contains $(T, S)$.
 
 Source: derived here, for the subtyping relations of [M. Bravetti, M. Carbone and G. Zavattaro,
 *Undecidability of Asynchronous Session Subtyping* (Definition 2.4)][bravetti2017undecidability].
@@ -363,6 +399,38 @@ Source: derived here, for the subtyping relations of [M. Bravetti, M. Carbone an
 theorem isGreatest_asyncSubtype :
     IsGreatest {R | IsAsyncSubtypingRelation R} (AsyncSubtype (L := L)) :=
   ⟨isAsyncSubtypingRelation_asyncSubtype, fun _ hR _ _ h => ⟨_, hR, h⟩⟩
+
+/-- **Asynchronous subtyping is a fixed point of its clauses.** For binary session types $T$ and
+$S$ over a type $L$ of labels, $T \le S$ holds exactly when the pair $(T, S)$ satisfies the four
+clauses of asynchronous subtyping with respect to $\le$ itself. Here $T \le S$ means that some
+subtyping relation, a relation each of whose pairs satisfies the four clauses with respect to
+it, contains $(T, S)$.
+
+Source: derived here, for the subtyping relations of [M. Bravetti, M. Carbone and G. Zavattaro,
+*Undecidability of Asynchronous Session Subtyping* (Definition 2.4)][bravetti2017undecidability].
+-/
+theorem asyncSubtype_iff {T S : BinarySessionType L} :
+    AsyncSubtype T S ↔ AsyncSubtypingClauses AsyncSubtype T S := by
+  refine ⟨fun h => isAsyncSubtypingRelation_asyncSubtype T S h, fun h => ?_⟩
+  refine ⟨fun U V => AsyncSubtypingClauses AsyncSubtype U V ∨ AsyncSubtype U V, ?_, Or.inl h⟩
+  rintro U V (hUV | hUV)
+  · exact hUV.mono fun _ _ => Or.inr
+  · exact (isAsyncSubtypingRelation_asyncSubtype U V hUV).mono fun _ _ => Or.inr
+
+/-- **Coinduction up to asynchronous subtyping.** For a relation $\mathcal{R}$ on binary session
+types over a type $L$ of labels, if every pair $(T, S) \in \mathcal{R}$ satisfies the four clauses
+of asynchronous subtyping with respect to the union of $\mathcal{R}$ and $\le$, then $T \le S$ for
+every $(T, S) \in \mathcal{R}$. Here $T \le S$ means that some subtyping relation, a relation
+each of whose pairs satisfies the four clauses with respect to it, contains $(T, S)$.
+
+Source: derived here. -/
+theorem AsyncSubtype.coind (R : BinarySessionType L → BinarySessionType L → Prop)
+    (hR : ∀ T S, R T S → AsyncSubtypingClauses (fun U V => R U V ∨ AsyncSubtype U V) T S)
+    {T S : BinarySessionType L} (h : R T S) : AsyncSubtype T S := by
+  refine ⟨fun U V => R U V ∨ AsyncSubtype U V, ?_, Or.inl h⟩
+  rintro U V (hUV | hUV)
+  · exact hR U V hUV
+  · exact (isAsyncSubtypingRelation_asyncSubtype U V hUV).mono fun _ _ => Or.inr
 
 theorem isAsyncSubtypingRelation_unfoldN_eq :
     IsAsyncSubtypingRelation (L := L) (fun T S => ∃ n, unfoldN n S = T) := by
