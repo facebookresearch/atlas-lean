@@ -25,6 +25,12 @@ import Mathlib.Tactic.Ring
 
 The ordinary transpose, rather than the adjoint, retains the diagonal phases up to signs
 and permutation. Those signs can be absorbed into a real orthogonal factor.
+
+The adjoint product $U^*U$ of a unitary is always the identity, which is why the invariant
+uses $U^\top U$. Its characteristic polynomial records multiplicities. In a phase
+factorization $U=LDR^\top$ its roots are the squares of the diagonal entries of $D$, so the
+choices of signs for square roots do not affect the double coset; this consequence is not
+stated as a separate declaration here.
 -/
 
 open Module.End Submodule Finset Polynomial
@@ -302,14 +308,12 @@ $D$ diagonal with entries of modulus one. For two unitaries $U,V$ of the same si
 $$U=LVR\text{ for real orthogonal }L,R
   \quad\Longleftrightarrow\quad \chi_{U^\top U}=\chi_{V^\top V}.$$
 
-Here $\top$ means ordinary transpose; $U^*U$ would always be the identity. The polynomial
-records multiplicities. In a phase factorization its roots are the squares of the diagonal
-entries of $D$, so the choices of signs for square roots do not affect the double coset.
+Here $\top$ means ordinary transpose, and $\chi_A$ is the characteristic polynomial of $A$.
 
 Source: R. R. Tucci, *An Introduction to Cartan's KAK Decomposition for QC Programmers*,
 [arXiv:quant-ph/0507171v1](https://arxiv.org/pdf/quant-ph/0507171v1#page=7), Corollary 5,
 (27)–(29), p. 7. Tucci obtains the factorization from Lemma 3 and Theorem 4, p. 5, the
-latter credited to Eckart and Young [10] (as attributed, not read). The complete invariant
+latter credited to Eckart and Young [10] (not read; unverified). The complete invariant
 and the proof via the symmetric unitary $U^\top U$ are derived here. -/
 public theorem factorization_and_charpoly_iff {n : ℕ} (U V : unitaryGroup (Fin n) ℂ) :
     (∃ (L R : orthogonalGroup (Fin n) ℝ) (d : Fin n → ℂ), (∀ i, ‖d i‖ = 1) ∧
