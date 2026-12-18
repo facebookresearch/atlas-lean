@@ -70,14 +70,6 @@ theorem Subgroup.smallDisplacement_le (Γ : Subgroup G) (x : X) (ε : ℝ) :
     Γ.smallDisplacement x ε ≤ Γ :=
   (Subgroup.closure_le Γ).2 inter_subset_left
 
-theorem Subgroup.mem_smallDisplacement {Γ : Subgroup G} {x : X} {ε : ℝ} {g : G} (hg : g ∈ Γ)
-    (hgx : dist (g • x) x ≤ ε) : g ∈ Γ.smallDisplacement x ε :=
-  Subgroup.subset_closure ⟨hg, hgx⟩
-
-theorem Subgroup.smallDisplacement_mono (Γ : Subgroup G) (x : X) {ε ε' : ℝ} (h : ε ≤ ε') :
-    Γ.smallDisplacement x ε ≤ Γ.smallDisplacement x ε' :=
-  Subgroup.closure_mono fun _ hg ↦ ⟨hg.1, hg.2.trans h⟩
-
 end SmallDisplacement
 
 /-! ### Displacement of products -/
