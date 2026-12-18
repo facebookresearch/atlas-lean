@@ -10,9 +10,9 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `PhyslibAlpha/CondensedMatter/Crystal/Folner.lean` in leanprover-community/physlib,
-revision `7d983883c51c3b2519026b9fff4a1d9d6bc44ad2` (the definition `box` and the lemmas
-`card_box`, `image_add_box`, `card_image_add_box`, `card_inter_box`, `card_Ico_inter`,
-`card_sdiff_add_card_sdiff` and `tendsto_box_sdiff`).
+revision `7d983883c51c3b2519026b9fff4a1d9d6bc44ad2` (the lemmas `card_box`, `image_add_box`,
+`card_image_add_box`, `card_inter_box`, `card_Ico_inter`, `card_sdiff_add_card_sdiff` and
+`tendsto_box_sdiff`, stated here for the integer boxes of `MathlibExt.Dynamics.OrnsteinWeiss`).
 Copyright (c) 2026 Tom Ole Diem. All rights reserved.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Tom Ole Diem
@@ -29,6 +29,7 @@ import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
 import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 import Mathlib.Topology.Metrizable.Basic
 import MathlibExt.Dynamics.Ergodic.ExtremeInvariant
+import MathlibExt.Dynamics.OrnsteinWeiss
 
 /-!
 # Stationary measures on subshifts of finite type
@@ -57,7 +58,8 @@ Measures on $A^{\mathbb{Z}^D}$ are taken for the product σ-algebra, which is th
 of the product topology because $\mathbb{Z}^D$ is countable (Mathlib's `Pi.borelSpace`).
 
 The proof is the Krylov–Bogolyubov argument over boxes. Starting from a point `x` of the subshift,
-the averages of the point masses at `shift w x` over the boxes `{0, …, n}^D` are probability
+the averages of the point masses at `shift w x` over the boxes `{0, …, n}^D`
+(`MathlibExt.Dynamics.OrnsteinWeissWanted.Dynamics.boxShape D (n + 1)`) are probability
 measures carried by the closed subshift. The probability measures carried by a compact set form a
 compact set (`MathlibExt.Dynamics.Ergodic.isCompact_setOf_measure_eq_one`), so these averages have
 a cluster point. A translate of a box differs from the box only in a share of its points that
@@ -80,6 +82,11 @@ namespace MathlibExt.Dynamics.SymbolicDynamics
 
 variable {G A : Type*}
 
+-- Mathlib's `SymbolicDynamics.FullShift.forbidden` and `SymbolicDynamics.Subshift.ofForbidden`
+-- describe subshifts by forbidden patterns, whose type `SymbolicDynamics.FullShift.Pattern`
+-- needs `[Inhabited A]`, and `SymbolicDynamics.GroupSubshift` (`SFTPresentation.lean`) presents
+-- subshifts on groups by forbidden patterns on words. The subshift of finite type here is given,
+-- as in the source, by a set of allowed patterns on one finite window.
 /-- **Subshift of finite type of a set of allowed patterns.** Let $G$ carry an addition, let
 $U \subseteq G$ be a finite set, and let $W$ be a set of patterns $U \to A$. The subshift of finite
 type $\langle W \rangle$ is the set of configurations $x \colon G \to A$ such that, for every
@@ -111,16 +118,15 @@ theorem mapsTo_shift_finiteTypeSubshift [AddMonoid G] (U : Finset G) (W : Set (U
 
 /-! ### Boxes of `ℤ^D` and their translates -/
 
-/-- The box `{0, …, m - 1}^D` of `ℤ^D`. -/
-private def box (D m : ℕ) : Finset (Fin D → ℤ) := Fintype.piFinset fun _ => Finset.Ico (0 : ℤ) m
+open MathlibExt.Dynamics.OrnsteinWeissWanted.Dynamics (boxShape)
 
-private theorem card_box (D m : ℕ) : (box D m).card = m ^ D := by
-  simp [box, Fintype.card_piFinset]
+private theorem card_box (D m : ℕ) : (boxShape D m).card = m ^ D := by
+  simp [boxShape, Fintype.card_piFinset]
 
 private theorem image_add_box (D m : ℕ) (v : Fin D → ℤ) :
-    (box D m).image (· + v) = Fintype.piFinset fun j => Finset.Ico (v j) (m + v j) := by
+    (boxShape D m).image (· + v) = Fintype.piFinset fun j => Finset.Ico (v j) (m + v j) := by
   ext x
-  simp only [box, Finset.mem_image, Fintype.mem_piFinset, Finset.mem_Ico]
+  simp only [boxShape, Finset.mem_image, Fintype.mem_piFinset, Finset.mem_Ico]
   constructor
   · rintro ⟨y, hy, rfl⟩ j
     have := hy j
@@ -133,9 +139,9 @@ private theorem image_add_box (D m : ℕ) (v : Fin D → ℤ) :
     omega
 
 private theorem card_inter_box (D m : ℕ) (v : Fin D → ℤ) :
-    ((box D m).image (· + v) ∩ box D m).card =
+    ((boxShape D m).image (· + v) ∩ boxShape D m).card =
       ∏ j, (Finset.Ico (v j) (m + v j) ∩ Finset.Ico (0 : ℤ) m).card := by
-  rw [image_add_box, box, ← Fintype.piFinset_inter, Fintype.card_piFinset]
+  rw [image_add_box, boxShape, ← Fintype.piFinset_inter, Fintype.card_piFinset]
 
 private theorem card_Ico_inter (m : ℕ) (a : ℤ) (ha : |a| ≤ m) :
     (Finset.Ico a (m + a) ∩ Finset.Ico (0 : ℤ) m).card = m - a.natAbs := by
@@ -145,17 +151,18 @@ private theorem card_Ico_inter (m : ℕ) (a : ℤ) (ha : |a| ≤ m) :
 
 /-- The number of points of a box and of its translate that the other one misses. -/
 private theorem card_sdiff_add_card_sdiff (D m : ℕ) (v : Fin D → ℤ) :
-    (((box D m).image (· + v) \ box D m).card + (box D m \ (box D m).image (· + v)).card : ℝ) =
+    (((boxShape D m).image (· + v) \ boxShape D m).card +
+        (boxShape D m \ (boxShape D m).image (· + v)).card : ℝ) =
       2 * ((m : ℝ) ^ D -
         ∏ j, ((Finset.Ico (v j) (m + v j) ∩ Finset.Ico (0 : ℤ) m).card : ℝ)) := by
-  have h₁ := Finset.card_sdiff_add_card_inter ((box D m).image (· + v)) (box D m)
-  have h₂ := Finset.card_sdiff_add_card_inter (box D m) ((box D m).image (· + v))
+  have h₁ := Finset.card_sdiff_add_card_inter ((boxShape D m).image (· + v)) (boxShape D m)
+  have h₂ := Finset.card_sdiff_add_card_inter (boxShape D m) ((boxShape D m).image (· + v))
   rw [Finset.inter_comm, card_inter_box, card_box] at h₂
   rw [card_inter_box, Finset.card_image_of_injective _ (add_left_injective v), card_box] at h₁
-  have h₁' : (((box D m).image (· + v) \ box D m).card : ℝ) +
+  have h₁' : (((boxShape D m).image (· + v) \ boxShape D m).card : ℝ) +
       ∏ j, ((Finset.Ico (v j) (m + v j) ∩ Finset.Ico (0 : ℤ) m).card : ℝ) = (m : ℝ) ^ D := by
     exact_mod_cast h₁
-  have h₂' : ((box D m \ (box D m).image (· + v)).card : ℝ) +
+  have h₂' : ((boxShape D m \ (boxShape D m).image (· + v)).card : ℝ) +
       ∏ j, ((Finset.Ico (v j) (m + v j) ∩ Finset.Ico (0 : ℤ) m).card : ℝ) = (m : ℝ) ^ D := by
     exact_mod_cast h₂
   linarith
@@ -163,8 +170,8 @@ private theorem card_sdiff_add_card_sdiff (D m : ℕ) (v : Fin D → ℤ) :
 /-- The boxes `{0, …, n}^D` are asymptotically invariant under every translation: the share of
 the points of the box and of its translate that the other one misses tends to zero. -/
 private theorem tendsto_card_sdiff_box (D : ℕ) (v : Fin D → ℤ) :
-    Tendsto (fun n : ℕ => (((box D (n + 1)).image (· + v) \ box D (n + 1)).card +
-      (box D (n + 1) \ (box D (n + 1)).image (· + v)).card : ℝ) / ((n + 1 : ℕ) : ℝ) ^ D)
+    Tendsto (fun n : ℕ => (((boxShape D (n + 1)).image (· + v) \ boxShape D (n + 1)).card +
+      (boxShape D (n + 1) \ (boxShape D (n + 1)).image (· + v)).card : ℝ) / ((n + 1 : ℕ) : ℝ) ^ D)
       atTop (𝓝 0) := by
   have hprod : Tendsto (fun n : ℕ => ∏ j, (((Finset.Ico (v j) ((n + 1 : ℕ) + v j) ∩
       Finset.Ico (0 : ℤ) (n + 1 : ℕ)).card : ℝ) / ((n + 1 : ℕ) : ℝ)))
@@ -202,9 +209,9 @@ variable {D : ℕ}
 in the box `{0, …, n}^D`. -/
 private noncomputable def boxAverage [MeasurableSpace A] (x : (Fin D → ℤ) → A) (n : ℕ) :
     Measure ((Fin D → ℤ) → A) :=
-  ((box D (n + 1)).card : ℝ≥0∞)⁻¹ • ∑ w ∈ box D (n + 1), Measure.dirac (shift w x)
+  ((boxShape D (n + 1)).card : ℝ≥0∞)⁻¹ • ∑ w ∈ boxShape D (n + 1), Measure.dirac (shift w x)
 
-private theorem card_box_ne_zero (n : ℕ) : ((box D (n + 1)).card : ℝ≥0∞) ≠ 0 := by
+private theorem card_box_ne_zero (n : ℕ) : ((boxShape D (n + 1)).card : ℝ≥0∞) ≠ 0 := by
   rw [card_box]
   exact_mod_cast (pow_pos (Nat.succ_pos n) D).ne'
 
@@ -226,7 +233,7 @@ variable [Finite A] [TopologicalSpace A] [DiscreteTopology A] [MeasurableSpace A
 private theorem integral_boxAverage (x : (Fin D → ℤ) → A) (n : ℕ)
     (g : ((Fin D → ℤ) → A) →ᵇ ℝ) :
     ∫ y, g y ∂(boxAverage x n) =
-      ((box D (n + 1)).card : ℝ)⁻¹ * ∑ w ∈ box D (n + 1), g (shift w x) := by
+      ((boxShape D (n + 1)).card : ℝ)⁻¹ * ∑ w ∈ boxShape D (n + 1), g (shift w x) := by
   rw [boxAverage, integral_smul_measure, integral_finsetSum_measure (fun w _ => ?_),
     ENNReal.toReal_inv, ENNReal.toReal_natCast, smul_eq_mul]
   · congr 1
@@ -242,9 +249,9 @@ private theorem tendsto_integral_comp_shift_sub (x : (Fin D → ℤ) → A)
       atTop (𝓝 0) := by
   classical
   have hdiff (n : ℕ) : ∫ y, (g ∘ shift v) y ∂(boxAverage x n) - ∫ y, g y ∂(boxAverage x n) =
-      ((box D (n + 1)).card : ℝ)⁻¹ *
-        (∑ u ∈ (box D (n + 1)).image (· + v) \ box D (n + 1), g (shift u x) -
-          ∑ u ∈ box D (n + 1) \ (box D (n + 1)).image (· + v), g (shift u x)) := by
+      ((boxShape D (n + 1)).card : ℝ)⁻¹ *
+        (∑ u ∈ (boxShape D (n + 1)).image (· + v) \ boxShape D (n + 1), g (shift u x) -
+          ∑ u ∈ boxShape D (n + 1) \ (boxShape D (n + 1)).image (· + v), g (shift u x)) := by
     have hcomp : ∫ y, (g ∘ shift v) y ∂(boxAverage x n) =
         ∫ y, (g.compContinuous ⟨shift v, continuous_shift v⟩) y ∂(boxAverage x n) := rfl
     rw [hcomp, integral_boxAverage, integral_boxAverage, ← mul_sub, Finset.sum_sdiff_sub_sum_sdiff]
@@ -254,18 +261,20 @@ private theorem tendsto_integral_comp_shift_sub (x : (Fin D → ℤ) → A)
     simp only [BoundedContinuousFunction.compContinuous_apply, ContinuousMap.coe_mk, shift_add]
   have hbound (n : ℕ) :
       |∫ y, (g ∘ shift v) y ∂(boxAverage x n) - ∫ y, g y ∂(boxAverage x n)| ≤
-        ‖g‖ * ((((box D (n + 1)).image (· + v) \ box D (n + 1)).card +
-          (box D (n + 1) \ (box D (n + 1)).image (· + v)).card : ℝ) / ((n + 1 : ℕ) : ℝ) ^ D) := by
+        ‖g‖ * ((((boxShape D (n + 1)).image (· + v) \ boxShape D (n + 1)).card +
+          (boxShape D (n + 1) \ (boxShape D (n + 1)).image (· + v)).card : ℝ) /
+            ((n + 1 : ℕ) : ℝ) ^ D) := by
     rw [hdiff, abs_mul, abs_inv, Nat.abs_cast, card_box, Nat.cast_pow]
     have hsum (t : Finset (Fin D → ℤ)) : |∑ u ∈ t, g (shift u x)| ≤ t.card * ‖g‖ := by
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
       simpa using Finset.sum_le_sum fun u _ => (g.norm_coe_le_norm (shift u x))
     have hpos : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) ^ D := by positivity
-    calc (((n + 1 : ℕ) : ℝ) ^ D)⁻¹ * |∑ u ∈ (box D (n + 1)).image (· + v) \ box D (n + 1),
-          g (shift u x) - ∑ u ∈ box D (n + 1) \ (box D (n + 1)).image (· + v), g (shift u x)|
+    calc (((n + 1 : ℕ) : ℝ) ^ D)⁻¹ *
+          |∑ u ∈ (boxShape D (n + 1)).image (· + v) \ boxShape D (n + 1), g (shift u x) -
+            ∑ u ∈ boxShape D (n + 1) \ (boxShape D (n + 1)).image (· + v), g (shift u x)|
         ≤ (((n + 1 : ℕ) : ℝ) ^ D)⁻¹ *
-          ((((box D (n + 1)).image (· + v) \ box D (n + 1)).card : ℝ) * ‖g‖ +
-            ((box D (n + 1) \ (box D (n + 1)).image (· + v)).card : ℝ) * ‖g‖) := by
+          ((((boxShape D (n + 1)).image (· + v) \ boxShape D (n + 1)).card : ℝ) * ‖g‖ +
+            ((boxShape D (n + 1) \ (boxShape D (n + 1)).image (· + v)).card : ℝ) * ‖g‖) := by
           gcongr
           exact (abs_sub _ _).trans (add_le_add (hsum _) (hsum _))
       _ = _ := by field_simp
