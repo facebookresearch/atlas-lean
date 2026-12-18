@@ -11,6 +11,10 @@ Energy functionals build on Bochner integration ([`integral_eq`](https://github.
 - [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
 - [Sharp-interface motion-by-mean-curvature limit of the Allen–Cahn equation](allen-cahn-sharp-interface-mean-curvature-limit.md)
 - [Sharp-interface Mullins–Sekerka limit of the Cahn–Hilliard equation](cahn-hilliard-sharp-interface-mullins-sekerka-limit.md)
+- [Uniform time continuity of the Cahn–Hilliard phase](cahn-hilliard-phase-time-modulus.md)
+- [Subsequential compactness of the Cahn–Hilliard phase](cahn-hilliard-phase-compactness.md)
+- [Diffuse stress identity for the Cahn–Hilliard chemical potential](cahn-hilliard-diffuse-stress-identity.md)
+- [Uniform elliptic bound for the Cahn–Hilliard chemical potential](cahn-hilliard-chemical-potential-bound.md)
 
 ## Related topics
 
