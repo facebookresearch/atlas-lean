@@ -48,4 +48,25 @@ public theorem capacity_two :
     norm_num [show (A ∪ B).card = 4 by decide, show (A ∩ B).card = 2 by decide,
       Fintype.card_perm, Nat.factorial, est] at h ⊢ <;> tauto
 
+/-- **The estimator on small inputs.**
+With the identity ranking, $A=\{0,2\}$ and $B=\{1,2\}$, the estimate computed from the two
+capacity-$k$ sketches is $0$ for $k=2$, $1/3$ (the actual sample size is three, not five)
+for $k=5$, and $0$ for $k=0$. Two empty inputs give $0$. For $A=B=\{0\}$ in a two-key
+universe with capacity one, the flagged fraction has variance zero over all rankings. -/
+public theorem estimate_small :
+    let A : Finset (Fin 3) := {0, 2}
+    let B : Finset (Fin 3) := {1, 2}
+    let one : Perm (Fin 3) := 1
+    estimate one 2 (bottom one 2 A) (bottom one 2 B) = 0 ∧
+    estimate one 5 (bottom one 5 A) (bottom one 5 B) = 1 / 3 ∧
+    estimate one 0 (bottom one 0 A) (bottom one 0 B) = 0 ∧
+    estimate one 2 (bottom one 2 ∅) (bottom one 2 ∅) = 0 ∧
+    (∑ σ : Perm (Fin 2), ((hits σ 1 {0} {0} : ℝ) / 1 - 1 / 1) ^ 2) /
+      (Fintype.card (Perm (Fin 2)) : ℝ) = 0 := by
+  intro A B one
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+  have h := (accuracy ({0} : Finset (Fin 2)) {0} 1 (by decide) (by decide)).2
+  norm_num at h ⊢
+  exact h
+
 end CslibTest.Algorithms.BottomRankUnionSketches

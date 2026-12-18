@@ -16,10 +16,14 @@ import Mathlib.Tactic
 /-!
 # Merging bottom-rank sketches and estimating intersection density
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: M. Thorup, arXiv:1303.5479v2, §2, p. 2 (not read; unverified),
+for the bottom-rank sketch, the recovery of the union sketch from the two sketches, and the
+Jaccard estimator that counts the sampled union keys present in both sketches.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, pp. 66–67, and §3.6, Problem 3.6, pp. 75–76. Vadhan discusses static hash tables and asks
-how to estimate a stream frequency moment. These are not the bottom-rank sketch, its merge
-identity or its sampling law; those results are derived here.
+how to estimate a stream frequency moment. Derived here: the division by the actual sample size,
+the zero value for an empty merged sketch, and the exact law, mean and variance of the estimator
+under a uniformly random ranking.
 -/
 
 open Finset Equiv ProbabilityTheory
@@ -32,9 +36,10 @@ variable {X : Type*} [LinearOrder X]
 For a finite input set and a permutation of reference ranks, keep its $k$ least-ranked
 keys, or all of them if fewer are present. Capacity zero always returns the empty set.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, pp. 66–67, motivates hashing keys. The order statistic used for this finite sketch is
-defined here, not in the hash-table discussion. -/
+Sources: M. Thorup, arXiv:1303.5479v2, §2, p. 2 (not read; unverified),
+for the bottom-rank sketch.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.3, pp. 66–67, motivates hashing keys. -/
 @[expose] public def bottom (σ : Perm X) (k : ℕ) (S : Finset X) :=
   S.filter fun x ↦ (S.filter fun y ↦ σ y < σ x).card < k
 
@@ -69,9 +74,11 @@ With one shared ranking, resketching the union of the two capacity-$k$ sketches 
 the full union sketch. For each retained union key, belonging to both stored sketches is
 equivalent to belonging to both original sets, even when either local sketch is full.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.6, pp. 75–76, asks about a frequency-moment summary. The exact merge identity and
-retained-key flags below are proved here for a rank summary. -/
+Sources: M. Thorup, arXiv:1303.5479v2, §2, p. 2 (not read; unverified),
+for recovering the union sketch
+from the two sketches and for flagging its keys present in both sketches.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.6, Problem 3.6, pp. 75–76, asks about a frequency-moment summary. -/
 public theorem merge (σ : Perm X) (k : ℕ) (A B : Finset X) :
     let S := bottom σ k A
     let T := bottom σ k B
@@ -158,9 +165,11 @@ public theorem uniform (k : ℕ) (U : Finset X) (D : Finset (Finset X))
 Sketch each finite input, resketch their union, and count the retained keys appearing in
 both local sketches. No membership query to the original inputs is needed after sketching.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.6, pp. 75–76, motivates extracting statistics from summaries. The intersection
-flags used for this statistic are specific to bottom ranks. -/
+Sources: M. Thorup, arXiv:1303.5479v2, §2, p. 2 (not read; unverified),
+for counting the retained union
+keys present in both sketches.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.6, Problem 3.6, pp. 75–76, motivates extracting statistics from summaries. -/
 @[expose] public def hits (σ : Perm X) (k : ℕ) (A B : Finset X) :=
   let S := bottom σ k A; let T := bottom σ k B
   (bottom σ k (S ∪ T) ∩ (S ∩ T)).card
@@ -170,9 +179,12 @@ For finite stored sets $S,T$, form their capacity-$k$ merged sketch and divide i
 count by its own size. Return zero for an empty merged sketch, including an empty union;
 this chooses zero (not one) as the empty/empty convention.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.6, pp. 75–76, motivates stream estimation. This ratio uses the merged ordering
-and needs no additional union-size statistic. -/
+Sources: M. Thorup, arXiv:1303.5479v2, §2, p. 2 (not read; unverified),
+for the Jaccard estimator from
+the two sketches.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.6, Problem 3.6, pp. 75–76, motivates stream estimation. The division by the merged sketch's own
+size and the zero value for an empty merged sketch are chosen here. -/
 @[expose] public def estimate (σ : Perm X) (k : ℕ) (S T : Finset X) : ℚ :=
   let R := bottom σ k (S ∪ T)
   ((R ∩ (S ∩ T)).card : ℚ) / R.card
@@ -279,9 +291,11 @@ On a nonempty union of $N$ keys with $K$ common keys and positive sketch size $s
 the flagged fraction has mean $K/N$ and variance $K(N-K)(N-s)/(sN^2(N-1))$ for $s<N$.
 A full sample has variance zero, including a singleton (no division by $N-1$ is needed).
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.6, pp. 75–76, asks for frequency-moment estimation. The Jaccard mean and variance
-here follow from the exact without-replacement law. -/
+Sources: M. Thorup, arXiv:1303.5479v2, §2, p. 2 (not read; unverified),
+for the Jaccard estimator.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.6, Problem 3.6, pp. 75–76, asks for frequency-moment estimation. The exact mean and variance
+under a uniformly random ranking are derived here from the without-replacement law. -/
 public theorem accuracy (A B : Finset X) (k : ℕ) (hU : (A ∪ B).Nonempty) (hk : 0 < k) :
     let N := (A ∪ B).card
     let K := (A ∩ B).card
