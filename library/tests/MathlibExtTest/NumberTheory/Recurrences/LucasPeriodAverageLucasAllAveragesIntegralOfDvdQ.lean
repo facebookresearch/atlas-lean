@@ -36,7 +36,7 @@ private theorem memA : 3 ∈ MetaMathlibExt.lucasAverageSet testParamsA := by
 
 example : MetaMathlibExt.lucasAllAveragesIntegral testParamsA 2 ∧
     MetaMathlibExt.lucasAllAveragesIntegral testParamsA (3 * 2) :=
-  MetaMathlibExt.lucasAllAveragesIntegral_of_dvd_q testParamsA 3 2 (by decide) memA
+  MetaMathlibExt.lucasAllAveragesIntegral_of_dvd_q testParamsA 3 2 memA
     (by decide) (Or.inl (by decide))
 
 private def testParamsB : MetaMathlibExt.LucasSequenceParams := ⟨11, 4, by decide⟩
@@ -47,7 +47,7 @@ private theorem memB : 3 ∈ MetaMathlibExt.lucasAverageSet testParamsB := by
 
 example : MetaMathlibExt.lucasAllAveragesIntegral testParamsB 4 ∧
     MetaMathlibExt.lucasAllAveragesIntegral testParamsB (3 * 4) :=
-  MetaMathlibExt.lucasAllAveragesIntegral_of_dvd_q testParamsB 3 4 (by decide) memB
+  MetaMathlibExt.lucasAllAveragesIntegral_of_dvd_q testParamsB 3 4 memB
     (by decide) (Or.inr ⟨⟨2, rfl⟩, by decide⟩)
 
 private def testParamsC : MetaMathlibExt.LucasSequenceParams := ⟨7, 6, by decide⟩
@@ -58,7 +58,7 @@ private theorem memC : 5 ∈ MetaMathlibExt.lucasAverageSet testParamsC := by
 
 example : MetaMathlibExt.lucasAllAveragesIntegral testParamsC 3 ∧
     MetaMathlibExt.lucasAllAveragesIntegral testParamsC (5 * 3) :=
-  MetaMathlibExt.lucasAllAveragesIntegral_of_dvd_q testParamsC 5 3 (by decide) memC
+  MetaMathlibExt.lucasAllAveragesIntegral_of_dvd_q testParamsC 5 3 memC
     (by decide) (Or.inl (by decide))
 
 end MathlibExtTest.NumberTheory.Recurrences.LucasPeriodAverageLucasAllAveragesIntegralOfDvdQ

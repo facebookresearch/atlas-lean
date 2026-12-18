@@ -19,7 +19,7 @@ example :
       ((univ.filter fun S : Finset (Fin 0) =>
           S.card = m ∧ ∀ e ∈ (∅ : Finset (Fin 0 × Fin 0)), ¬ (e.1 ∈ S ∧ e.2 ∈ S)).card : ℝ) /
         ((p : ℕ) : ℝ) ^ m * (1 - 1 / ((p : ℕ) : ℝ)) ^ (0 - m)) = 1 := by
-  rw [← coprimalityDensity_eq_independent_set_product ∅ (hE := by simp)]
+  rw [← coprimalityDensity_eq_independent_set_product ∅]
   exact coprimalityDensity_empty 0
 
 -- A single edge allows the empty set and both singletons, but excludes the full set.
@@ -33,7 +33,7 @@ example :
   have h0 : count 0 = 1 := by decide
   have h1 : count 1 = 2 := by decide
   have h2 : count 2 = 0 := by decide
-  rw [coprimalityDensity_eq_independent_set_product E (hE := by decide)]
+  rw [coprimalityDensity_eq_independent_set_product E]
   refine tprod_congr fun p => ?_
   change (∑ m ∈ range 3, (count m : ℝ) / ((p : ℕ) : ℝ) ^ m *
     (1 - 1 / ((p : ℕ) : ℝ)) ^ (2 - m)) = _
