@@ -31,6 +31,8 @@ Let $a$ be a nonzero integer, $c$ a positive natural number, and $L$ a duplicate
 primes. Write $P$ for their product and assume $\gcd(|a|,cP)=1$ and $a+cP\ge2$. A prime
 $q$ dividing $a+cP$ exists. Every such $q$ is new, and adjoining it preserves coprimality,
 the lower bound, and the absence of repetitions, so the rule can be applied again.
+The hypotheses $a\ne0$ and $0<c$ are Clark's standing assumptions; they follow from the
+coprimality and lower-bound hypotheses, and the proof does not use them.
 
 Source: P. L. Clark, [*Number Theory: A Contemporary Introduction*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf),
 Chapter 10, §5, p. 143. The assertion is expressed as an invariant of finite prefixes. -/
