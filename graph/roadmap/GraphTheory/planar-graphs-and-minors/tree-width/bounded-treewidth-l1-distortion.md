@@ -17,6 +17,6 @@ Connect the finite tree-of-bags witness to the width convention $k-1$. Check tha
 
 ## Sources
 
-- [Comparator statement: `OAI.BoundedTreewidthL1.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BoundedTreewidthL1.lean#L43-L45)
+- [Claimed statement: `OAI.BoundedTreewidthL1.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BoundedTreewidthL1.lean#L43-L45)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/089.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/TreewidthL1/Main.lean)

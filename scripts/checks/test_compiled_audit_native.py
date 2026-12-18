@@ -13,6 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 PAIR = ['MathlibExtTest.AuditFixture.CollisionA', 'MathlibExtTest.AuditFixture.CollisionB']
 
 
+def module_path(fixture: Path, module: str) -> Path:
+    """The file of *module* in the fixture, in its library's folder (audit.source_dir)."""
+    library, *rest = module.split('.')
+    return fixture.joinpath(audit.source_dir(library), *rest).with_suffix('.lean')
+
+
 class CompiledAuditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -98,7 +104,7 @@ class CompiledAuditTests(unittest.TestCase):
                 '  setImplementedBy `AuditSix.ctorIdx `AuditSix.ctorIdx._impl\n'),
         }
         for name, text in sources.items():
-            path = cls.fixture / f'MathlibExtTest/AuditFixture/{name}.lean'
+            path = module_path(cls.fixture, f'MathlibExtTest.AuditFixture.{name}')
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
         result = subprocess.run(['lake', 'build', *['+MathlibExtTest.AuditFixture.' + name for name in sources]],
@@ -152,7 +158,7 @@ class CompiledAuditTests(unittest.TestCase):
         for module, target in forbidden.items():
             sources[module] = f'module\npublic import {target}\n'
         for module, source in sources.items():
-            path = self.fixture.joinpath(*module.split('.')).with_suffix('.lean')
+            path = module_path(self.fixture, module)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(source)
         subprocess.run(['lake', 'build', *('+' + name for name in sources)], cwd=self.fixture, check=True)
@@ -164,7 +170,7 @@ class CompiledAuditTests(unittest.TestCase):
 
     def test_domain_wanted_declaration_still_fails(self):
         module = 'Domains.AuditFixture.WantedDeclaration'
-        path = self.fixture.joinpath(*module.split('.')).with_suffix('.lean')
+        path = module_path(self.fixture, module)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             'module\npublic import Batteries.Util.ProofWanted\n'

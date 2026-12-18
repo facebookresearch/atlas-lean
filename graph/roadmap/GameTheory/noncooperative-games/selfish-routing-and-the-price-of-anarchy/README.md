@@ -90,6 +90,8 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Best-response map of an interdependent security game](best-response.md)
 - [Interdependent security game with a tax on non-investment](taxed-game.md)
 - [Equilibria, Pigouvian taxation and tipping in interdependent security games](equilibria-pigouvian-taxation-tipping.md)
+- [Socially optimal effort profile](is-social-optimum.md)
+- [Exponential reliability](exp-reliability.md)
 
 ## Related topics
 
