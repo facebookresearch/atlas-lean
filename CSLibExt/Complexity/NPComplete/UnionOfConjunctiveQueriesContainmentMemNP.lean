@@ -74,7 +74,7 @@ private theorem unionContained_iff_hom (U₁ U₂ : List CQ) :
 private abbrev Disjunct := List ℕ × List (ℕ × List ℕ)
 
 /-- The certificate: for each query of `U₁`, in order, an index `j` into `U₂` and a list of pairs
-`(v, w)`, read as "the variable `v` of the `j`-th query of `U₂` is sent to `w`". -/
+`(v, w)`, each sending the variable `v` of the `j`-th query of `U₂` to `w`. -/
 private abbrev Certificate := List (ℕ × List (ℕ × ℕ))
 
 /-- The pair `(v, u)` is listed in `H`. -/
@@ -113,7 +113,9 @@ private def arityWith (a : ℕ × List ℕ) (us : List Disjunct) : Bool :=
 private def rangeOk (q : Disjunct) : Bool :=
   q.1.all fun v => q.2.any fun a => a.2.any fun e => decide (v = e)
 
-/-- The well-formedness part of the check. -/
+/-- The well-formedness part of the check: some query `q₀` of `U₁` has a head whose length every
+head shares, `U₂` has a query, atoms with the same relation name have the same arity, and every
+head variable occurs in an atom of its query. -/
 private def wfCheck (i : UnionOfConjunctiveQueriesContainmentInstance) : Bool :=
   i.1.any (fun q₀ => headsLike q₀ i.1 && headsLike q₀ i.2) && i.2.any (fun _ => true) &&
     i.1.all (fun q => q.2.all fun a => arityWith a i.1 && arityWith a i.2) &&
@@ -686,6 +688,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (polyAllF hArityOf hX hU₁)) (polyAllF hArityOf hX hU₂)) (polyAllF hRange hNil hU₁))
     (polyAllF hRange hNil hU₂)) (polyAll2 hItem hU₂ hU₁ hW)
 
+/-- **The verifier is polynomial-time.** -/
 private theorem polyVerify : IsPolyTime verify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
     Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
