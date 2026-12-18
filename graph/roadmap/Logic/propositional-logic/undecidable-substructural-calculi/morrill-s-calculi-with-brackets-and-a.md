@@ -1,38 +1,41 @@
 # Morrill's calculi with brackets and a subexponential
 
-Morrill's categorial calculi extend the Lambek calculus with brackets, bracket modalities and a subexponential ${!}$ whose formulas sit in commutative stoups; a bracket-aware contraction rule lets a ${!}$-formula be copied into a bracketed island, modeling parasitic extraction in natural language.
+Morrill's calculi with brackets and a subexponential are two cut-free sequent calculi, the 2015 calculus ${!}^{2015}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ and the 2018 calculus ${!}^{2018}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$, which share every rule except right promotion and contraction.
 
-**Formulas** are built from variables and the unit $\mathbf{1}$ with the divisions $\backslash$, $/$, the product $\cdot$, the additives $\wedge$, $\vee$, the bracket modalities $\langle\rangle$ and $[]^{-1}$, and the subexponential ${!}$.
+**Formulas** are built from atoms and the unit $\mathbf{1}$ with the product $A \cdot B$, the divisions $C / B$ and $A \backslash C$, the additives $A \vee B$ and $A \wedge B$, the bracket modalities $\langle\rangle A$ and $[]^{-1}A$, and the subexponential ${!}A$.
 
-**Sequents.** A *stoup* $\zeta$ is a finite multiset of formulas, a *tree term* is a formula or a bracketed expression $[\Xi]$, and a *meta-formula* $\Xi$ is an expression $\zeta; \Gamma$ with $\Gamma$ a finite, possibly empty, sequence of tree terms (an empty stoup is omitted). Sequents are $\Xi \Rightarrow A$ with $A$ a formula; $\Xi(\dots)$ denotes a meta-formula with a distinguished sub-meta-formula.
+**Zones and sequents.** A *stoup* $\zeta$ is a finite multiset of formulas, a *tree term* is a formula or a bracketed zone $[\zeta; \Gamma]$, and a *zone* (the source's meta-formula) $\zeta; \Gamma$ is a stoup $\zeta$ with a finite, possibly empty, sequence $\Gamma$ of tree terms; an empty stoup is omitted. A one-hole context $K$ is either the hole or a frame $\zeta; \Delta_1, [-], \Delta_2$ placed in the hole of a context, and $K(\zeta; \Gamma)$ is the zone obtained by filling the hole with $\zeta; \Gamma$, which then sits at any bracket depth. A sequent is $z \Rightarrow A$ with $z$ a zone and $A$ a formula.
 
-**Rules common to both calculi.** The axiom $A \Rightarrow A$; the Lambek rules for $\backslash$, $/$, $\cdot$ and $\mathbf{1}$, in which stoups of premises are united; the additive rules; the bracket rules: from $\Xi(\zeta; \Delta_1, A, \Delta_2) \Rightarrow B$ infer $\Xi(\zeta; \Delta_1, [[]^{-1}A], \Delta_2) \Rightarrow B$; from $[\Xi] \Rightarrow A$ infer $\Xi \Rightarrow []^{-1}A$; from $\Xi(\zeta; \Delta_1, [A], \Delta_2) \Rightarrow B$ infer $\Xi(\zeta; \Delta_1, \langle\rangle A, \Delta_2) \Rightarrow B$; from $\Xi \Rightarrow A$ infer $[\Xi] \Rightarrow \langle\rangle A$; and for ${!}$, the left rule from $\Xi(\zeta, A; \Gamma_1, \Gamma_2) \Rightarrow B$ infer $\Xi(\zeta; \Gamma_1, {!}A, \Gamma_2) \Rightarrow B$ and the permutation rule from $\Xi(\zeta; \Gamma_1, A, \Gamma_2) \Rightarrow B$ infer $\Xi(\zeta, A; \Gamma_1, \Gamma_2) \Rightarrow B$.
+**Rules common to both calculi.** Stoups of the premises of the binary multiplicative rules are added, and the left rules act on one zone $K(\zeta; \dots)$ at any bracket depth, never across a bracket.
 
-**The two calculi.** In ${!}^{2015}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ the remaining rules are: from $\zeta; \Lambda \Rightarrow B$ infer $\zeta; \Lambda \Rightarrow {!}B$ ($\Lambda$ the empty sequence), and contraction, for a nonempty stoup $\zeta_2$:
+- Axiom: $A \Rightarrow A$, with an empty stoup.
+- $/L$: from $\zeta; \Gamma \Rightarrow A$ and $K(\xi; \Delta_1, B, \Delta_2) \Rightarrow C$ infer $K(\zeta + \xi; \Delta_1, B / A, \Gamma, \Delta_2) \Rightarrow C$. $/R$: from $\zeta; \Gamma, A \Rightarrow B$ infer $\zeta; \Gamma \Rightarrow B / A$.
+- $\backslash L$: from $\zeta; \Gamma \Rightarrow A$ and $K(\xi; \Delta_1, B, \Delta_2) \Rightarrow C$ infer $K(\zeta + \xi; \Delta_1, \Gamma, A \backslash B, \Delta_2) \Rightarrow C$. $\backslash R$: from $\zeta; A, \Gamma \Rightarrow B$ infer $\zeta; \Gamma \Rightarrow A \backslash B$.
+- $\cdot L$: from $K(\zeta; \Delta_1, A, B, \Delta_2) \Rightarrow C$ infer $K(\zeta; \Delta_1, A \cdot B, \Delta_2) \Rightarrow C$. $\cdot R$: from $\zeta; \Gamma \Rightarrow A$ and $\xi; \Delta \Rightarrow B$ infer $\zeta + \xi; \Gamma, \Delta \Rightarrow A \cdot B$.
+- $\mathbf{1}L$: from $K(\zeta; \Delta_1, \Delta_2) \Rightarrow C$ infer $K(\zeta; \Delta_1, \mathbf{1}, \Delta_2) \Rightarrow C$. $\mathbf{1}R$: $\Rightarrow \mathbf{1}$, with an empty stoup and an empty sequence.
+- $\vee L$: from $K(\zeta; \Delta_1, A, \Delta_2) \Rightarrow C$ and $K(\zeta; \Delta_1, B, \Delta_2) \Rightarrow C$ infer $K(\zeta; \Delta_1, A \vee B, \Delta_2) \Rightarrow C$. $\vee R_1$, $\vee R_2$: from $z \Rightarrow A$, or from $z \Rightarrow B$, infer $z \Rightarrow A \vee B$.
+- $\wedge L_1$, $\wedge L_2$: from $K(\zeta; \Delta_1, A, \Delta_2) \Rightarrow C$, or from $K(\zeta; \Delta_1, B, \Delta_2) \Rightarrow C$, infer $K(\zeta; \Delta_1, A \wedge B, \Delta_2) \Rightarrow C$. $\wedge R$: from $z \Rightarrow A$ and $z \Rightarrow B$ infer $z \Rightarrow A \wedge B$.
+- $[]^{-1}L$: from $K(\zeta; \Delta_1, A, \Delta_2) \Rightarrow B$ infer $K(\zeta; \Delta_1, [[]^{-1}A], \Delta_2) \Rightarrow B$, the new bracket with an empty stoup. $[]^{-1}R$: from $[z] \Rightarrow A$, with an empty outer stoup, infer $z \Rightarrow []^{-1}A$.
+- $\langle\rangle L$: from $K(\zeta; \Delta_1, [A], \Delta_2) \Rightarrow B$, the bracket with an empty stoup, infer $K(\zeta; \Delta_1, \langle\rangle A, \Delta_2) \Rightarrow B$. $\langle\rangle R$: from $z \Rightarrow A$ infer $[z] \Rightarrow \langle\rangle A$, with an empty outer stoup.
+- ${!}L$: from $K(\zeta, A; \Delta_1, \Delta_2) \Rightarrow B$ infer $K(\zeta; \Delta_1, {!}A, \Delta_2) \Rightarrow B$. ${!}P$: from $K(\zeta; \Delta_1, A, \Delta_2) \Rightarrow B$ infer $K(\zeta, A; \Delta_1, \Delta_2) \Rightarrow B$.
+
+**The two calculi.** In ${!}^{2015}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ the remaining rules are promotion, from $\zeta; \Rightarrow B$ (an empty sequence) infer $\zeta; \Rightarrow {!}B$, and contraction, for a nonempty stoup $\xi$:
 
 $$
-\frac{\Xi(\zeta_1, \zeta_2; \Gamma_1, [\zeta_2; \Gamma_2], \Gamma_3) \Rightarrow B}{\Xi(\zeta_1, \zeta_2; \Gamma_1, \Gamma_2, \Gamma_3) \Rightarrow B} .
+\frac{K(\zeta + \xi; \Delta_1, [\xi; \Gamma], \Delta_2) \Rightarrow B}{K(\zeta + \xi; \Delta_1, \Gamma, \Delta_2) \Rightarrow B} .
 $$
 
-In ${!}^{2018}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ they are: from ${!}A \Rightarrow B$ infer ${!}A \Rightarrow {!}B$, and contraction
+In ${!}^{2018}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ they are promotion, from ${!}A \Rightarrow B$ (an empty stoup) infer ${!}A \Rightarrow {!}B$, and contraction, whose two new brackets have empty stoups:
 
 $$
-\frac{\Xi(\zeta, A; \Gamma_1, [A; \Gamma_2], \Gamma_3) \Rightarrow B}{\Xi(\zeta, A; \Gamma_1, [[\Gamma_2]], \Gamma_3) \Rightarrow B} .
+\frac{K(\zeta, A; \Delta_1, [A; \Gamma], \Delta_2) \Rightarrow B}{K(\zeta, A; \Delta_1, [[\Gamma]], \Delta_2) \Rightarrow B} .
 $$
 
-Neither calculus has a cut rule. Removing the additive connectives and their rules gives the fragments ${!}^{2015}_{\mathbf b}\mathbf{L}^{*}\mathbf{b}(\mathrm{st})$ and ${!}^{2018}_{\mathbf b}\mathbf{L}^{*}\mathbf{b}(\mathrm{st})$. The *derivability problem* asks whether a given sequent is derivable.
+A sequent is derivable in a calculus when it is obtained by finitely many applications of its rules. Neither calculus has a cut rule.
 
-## Depends on
+## Remarks
 
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Morrill's full systems have up to 45 connectives; since they have no cut rule, these fragments are conservative in them. Cut is not admissible in the original systems, and the source also studies modified versions with cut elimination. In the 2018 calculus contraction instantiates a parasitic copy of a stoup formula inside a double-bracketed (strong) island, which then becomes single-bracketed, so that islands are not reused.
+The source's claims beyond the statement above. On cut (§4): "Unfortunately, Morrill's systems, as formulated above (Section 3), fail to enjoy cut elimination (cut admissibility)." On Morrill's full systems (§3): "Morrill's systems are quite involved, including up to 45 connectives." and "Since all Morrill's systems do not include cut as a rule, these fragments are conservative inside the bigger systems, and our undecidability results also work for the latter." On the additive-free fragments (§3): "in the absence of cut we can easily formulate fragments of ${!}^{2015}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ and ${!}^{2018}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ without additive connectives: one just removes the corresponding rules ($\vee L$, $\vee R_{1,2}$, $\wedge L_{1,2}$, $\wedge R$)." On the contraction rule of the 2018 calculus (§3): "applying contraction to ${!}N$ (actually, to $N$ located in the stoup) instantiates a secondary (parasitic) copy of ${!}N$ into an island. In order to prevent reusage of islands for parasitic extraction, the island transforms from a strong (double-bracketed) to a weak (single-bracketed) one."
 
 ## Sources
 
