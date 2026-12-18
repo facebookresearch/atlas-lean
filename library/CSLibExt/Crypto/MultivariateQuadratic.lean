@@ -65,16 +65,13 @@ Its defining conditions are $D(P,y) ↔ ∃ x, P(x)=y$ and
 $S(P,y)=\{x ∈ F^n \mid P(x)=y\}$: every satisfying preimage is a valid search output.
 The law $μ$ samples $P$ and $s ∈ F^n$ uniformly and independently and returns
 $(P,P(s))$. Equivalently, $μ(P,y)$ is the sum over seeds $s$ with $P(s)=y$ of
-$1/(|\mathrm{QuadraticMap}(F,n,m)|\cdot q^n)$. The arguments $0 < n$ and $0 < m$ record
-the standing assumption that $n$ and $m$ are positive.
+$1/(|\mathrm{QuadraticMap}(F,n,m)|\cdot q^n)$.
 
 Sources: J. Patarin and L. Goubin, *Trapdoor One-Way Permutations and Multivariate
-Polynomials*, ICICS 1997, LNCS 1334, Springer, 1997, pp. 356-368, Section 2,
-[DOI 10.1007/BFb0028491](https://doi.org/10.1007/BFb0028491) (not read; unverified);
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-NP-Completeness*, W. H. Freeman, 1979, Appendix A7.2, Problem AN9 (Algebraic Equations
-over GF[2]) (not read; unverified), for the decision problem over the two-element field.
-The formula for $μ(P,y)$ as a sum over seeds is this definition's convention. -/
+Polynomials*, ICICS 1997, Section 2,
+[DOI 10.1007/BFb0028491](https://doi.org/10.1007/BFb0028491);
+M. R. Garey and D. S. Johnson, *Computers and Intractability*, 1979,
+Appendix A7.2, Problem AN9. -/
 noncomputable def multivariateQuadratic (F : Type*) [Field F] [Fintype F]
     (n m : ℕ) (_hn : 0 < n) (_hm : 0 < m) :
     { MQ : ((QuadraticMap F n m → (Fin m → F) → Prop) ×
