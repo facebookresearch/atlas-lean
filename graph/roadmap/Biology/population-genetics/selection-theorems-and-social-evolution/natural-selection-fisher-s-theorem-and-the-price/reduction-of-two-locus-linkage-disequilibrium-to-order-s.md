@@ -8,7 +8,8 @@ $p^{(2)}_{i_2} = \sum_{i_1} p_{(i_1, i_2)}$ be the allele frequencies at the
 [first](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst-2.md) and the
 [second](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-snd-2.md) locus. The fitness
 $W_{ij}(\mathbf p, t)$ of the genotype $ij$ in generation $t$ lies between two positive constants and is
-continuously differentiable in $\mathbf p$; put $W_i = \sum_j W_{ij} p_j$ and $\bar W = \sum_{i,j} W_{ij} p_i p_j$.
+continuously differentiable in $\mathbf p$; put $W_i = \sum_j W_{ij} p_j$, and let $\bar W = \sum_{i,j} W_{ij} p_i p_j$
+be the [diploid mean fitness](diploid-mean-fitness.md), with the gametes in place of alleles.
 With recombination frequency $c$ between the two loci, $0 < c < 1$, and $\gamma = 1 - c$, the gametic frequencies
 $p_i'$ of generation $t + 1$ satisfy
 
@@ -39,20 +40,26 @@ $$|d_i(t)| \le |d_i(0)|\, \gamma^t + s \rho_i \left(\frac{1 - \gamma^t}{1 - \gam
 - [Pairwise linkage disequilibria of two multi-allelic loci](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-2.md)
 - [Allele frequency at the first of two multi-allelic loci](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst-2.md)
 - [Allele frequency at the second of two multi-allelic loci](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-snd-2.md)
+- [Diploid mean fitness under Hardy–Weinberg proportions](diploid-mean-fitness.md)
 
 ## Proof depends on
 
 - [One generation of recombination multiplies each multi-allelic disequilibrium by $1 - r$](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-recombine-2.md)
+- [Positivity of diploid mean fitness](diploid-mean-fitness-pos.md)
 
 ## Proof sketch
 
 Nagylaki's proof, written out for two loci. For two loci the only proper subset of the loci that contains the
 first locus is the first locus itself, so his sums over such subsets have one term, with weight $c$. Put
 $q_i = p^{(1)}_{i_1} p^{(2)}_{i_2}$, so that $d_i = p_i - q_i$, (18), and let $w_{ij} = W_{ij} - \bar W$, (6a), be
-the fitness perturbation. By (21), every ratio $W_{ij}/\bar W$ lies within $r(\mathbf p, t) \le s$ of $1$, that
-is, $|w_{ij}|/\bar W \le s$. Nagylaki's order symbols are uniform in $\mathbf p$ and $t$ (p. 633); below, each
-$O(s)$ is at most $s$ times a number that depends on none of $\mathbf p$, $t$, $s$ and the choice of the fitnesses
-with the common bounds.
+the fitness perturbation. Since the fitnesses are positive, so is $\bar W$
+([positivity of diploid mean fitness](diploid-mean-fitness-pos.md)), and by (21) every ratio $W_{ij}/\bar W$ lies
+within $r(\mathbf p, t) \le s$ of $1$, that is, $|w_{ij}|/\bar W \le s$. Below, $O(s)$ stands for a term at most
+$s$ times a constant. Nagylaki takes the constants of his order estimates to be the same for all gametic
+frequencies and generations (p. 633), and the constants $\rho_i$ also not to vary with $s$, (34c) and (35b). In the
+estimates below the constants do not change with $\mathbf p$, $t$ or $s$ either. Nagylaki does not say whether his
+constants may change with the fitnesses; that they are the same for every choice of the fitnesses within the common
+bounds is the page's reading, which its statement assumes and which these estimates satisfy.
 
 Writing $W_{ij} = \bar W + w_{ij}$ in $D_i$, and using $\sum_j p_j = 1$ and
 $\sum_j p_{i_1 j_2}\, p_{j_1 i_2} = q_i$, splits $D_i$ into the neutral term $c\,(p_i - q_i) = c\, d_i$ and the
@@ -65,9 +72,14 @@ that the remainder is $O(s)$; this is (32) for two loci. In the same way the sel
 $\bar W^{-1} p_i (W_i - \bar W) = p_i \sum_j (w_{ij}/\bar W)\, p_j$ of the recursion is $O(s)$, so
 $\Delta p_i = -c\, d_i + O(s)$.
 
-For the marginals, (15) and (6b)–(6c) give $\Delta p^{(1)}_{i_1} = \sum_{i_2} \sum_j (w_{ij}/\bar W)\, p_i p_j$
-with $i = (i_1, i_2)$, and $\Delta p^{(2)}_{i_2}$ is the same sum over $i_1$ instead of $i_2$. So both allele
-frequencies change by $O(s)$, (24), and so does their product $q_i$.
+For the marginals, sum the recursion over the gametes that carry a given allele, which needs no symmetry of the
+fitnesses. Summed over $i_2$ with $i_1$ fixed, the neutral terms cancel, since
+
+$$\sum_{i_2} \sum_j p_i p_j = p^{(1)}_{i_1} = \sum_{i_2} \sum_j p_{i_1 j_2}\, p_{j_1 i_2},$$
+
+and what remains of $\Delta p^{(1)}_{i_1}$ is a sum of products of two frequencies, each multiplied by a ratio
+$w/\bar W$, so it is $O(s)$. Summed over $i_1$ with $i_2$ fixed, the same holds for $\Delta p^{(2)}_{i_2}$. So
+both allele frequencies change by $O(s)$, which is Nagylaki's (24), and so does their product $q_i$.
 
 Hence $\Delta d_i = \Delta p_i - \Delta q_i = -c\, d_i + O(s)$, (30)–(32), that is,
 $|d_i' - \gamma\, d_i| \le \rho_i s$ for constants $\rho_i$ as in the statement, which Nagylaki writes as
