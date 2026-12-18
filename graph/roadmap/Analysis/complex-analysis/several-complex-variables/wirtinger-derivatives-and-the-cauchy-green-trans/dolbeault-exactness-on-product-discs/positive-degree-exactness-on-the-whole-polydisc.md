@@ -20,7 +20,7 @@ On a possibly unbounded polydisc $\Delta\subseteq\mathbb C^n$, let $\eta$ be a s
 
 ## Expansion
 
-- Prove that for an open set $U\subseteq\mathbb C^n$ and an integer $q\ge1$, if every $\bar\partial$-closed smooth $(0,q)$-form on $U$ is $\bar\partial$-exact, then for every integer $p\ge0$ every $\bar\partial$-closed smooth $(p,q)$-form on $U$ is $\bar\partial$-exact (stated without proof in Lebl, 2026, §4.4, Exercise 4.4.6, p. 139, and invoked in the proof of Theorem 4.4.5, p. 144).
+- Prove that if every $\bar\partial$-closed smooth $(0,1)$-form on $\Delta$ is $\bar\partial$-exact, then for every integer $p\ge0$ every $\bar\partial$-closed smooth $(p,1)$-form on $\Delta$ is $\bar\partial$-exact (stated without proof in Lebl, 2026, §4.4, proof of Theorem 4.4.5, p. 144).
 
 ## Related topics
 
