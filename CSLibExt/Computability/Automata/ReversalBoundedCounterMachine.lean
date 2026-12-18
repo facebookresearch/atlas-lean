@@ -18,19 +18,22 @@ public import Mathlib.Logic.Relation
 /-!
 # One-way reversal-bounded counter machines
 
-A one-way $k$-counter machine reads its input once from left to right, followed by a right
-end-marker, and keeps $k$ counters holding natural numbers. Each transition reads the symbol under
-the input head and whether each counter is zero; it moves to a new state, keeps the input head in
-place or moves it one cell to the right, and adds $-1$, $0$ or $+1$ to each counter, never
-decrementing a counter that is zero. A word is accepted when, from the initial state with all
-counters zero, the machine can reach an accepting state with only the end-marker left to read. A
-machine is $l$-reversal-bounded when, in every accepting computation, each counter alternates
-between increasing and decreasing at most $l$ times. These machines define the language classes
-$\mathrm{NCM}(k, l)$, $\mathrm{DCM}(k, l)$, $\mathrm{NCM}$, $\mathrm{DCM}$ and $\mathrm{NCA}$.
+A one-way counter machine reads its input once from left to right, followed by a right end-marker,
+and keeps counters holding natural numbers, named by the elements of a type $\iota$ (a one-way
+$k$-counter machine has the $k$ counters $1, \dots, k$). Each transition reads the symbol under the
+input head and whether each counter is zero; it moves to a new state, keeps the input head in place
+or moves it one cell to the right, and adds $-1$, $0$ or $+1$ to each counter, never decrementing a
+counter that is zero. A word is accepted when, from the initial state with all counters zero, the
+machine can reach an accepting state with only the end-marker left to read. A machine is
+$l$-reversal-bounded when, in every accepting computation, each counter alternates between
+increasing and decreasing at most $l$ times. These machines define the language classes
+$\mathrm{NCM}(k, l)$, $\mathrm{DCM}(k, l)$, $\mathrm{NCM}$, $\mathrm{DCM}$ and $\mathrm{NCA}$, and a
+counter making $l$ reversals can be replaced by $\lceil (l+1)/2 \rceil$ counters making one reversal
+each.
 
 ## Main definitions
 
-* `Cslib.Automata.OneWayCounterMachine`: one-way $k$-counter machines, with their head moves
+* `Cslib.Automata.OneWayCounterMachine`: one-way counter machines, with their head moves
   `OneWayCounterMachine.Move`.
 * `OneWayCounterMachine.Config`, `OneWayCounterMachine.Step`: configurations and the one-step
   relation.
@@ -45,15 +48,32 @@ $\mathrm{NCM}(k, l)$, $\mathrm{DCM}(k, l)$, $\mathrm{NCM}$, $\mathrm{DCM}$ and $
 * `Cslib.Automata.NCM`, `Cslib.Automata.DCM`, `Cslib.Automata.NCMUnion`,
   `Cslib.Automata.DCMUnion`, `Cslib.Automata.NCA`: the language classes.
 
+## Main results
+
+* `Cslib.Automata.NCM_subset_NCM_mul`, `Cslib.Automata.DCM_subset_DCM_mul`:
+  $\mathrm{NCM}(k, l) \subseteq \mathrm{NCM}(k (\lfloor l/2 \rfloor + 1), 1)$ and
+  $\mathrm{DCM}(k, l) \subseteq \mathrm{DCM}(k (\lfloor l/2 \rfloor + 1), 1)$.
+* `Cslib.Automata.DCM_one_three_subset_DCM_two_one`:
+  $\mathrm{DCM}(1, 3) \subseteq \mathrm{DCM}(2, 1)$.
+
 ## Implementation notes
 
 The right end-marker is `none : Option α`, and the input letter `a` is `some a`. The zero test of
 a counter is the boolean `false` when the counter is zero and `true` otherwise, that is, the value
 $\pi(c) \in \{0, 1\}$ of the source with `false` for $0$. The machine allows arbitrary types of
-states and input letters; the language classes take a finite type of states.
+states, counter names and input letters; the language classes take a finite type of states and the
+counter names `Fin k`. `OneWayCounterMachine.accepts_iff_exists_isAcceptingComputation` says that
+acceptance is the existence of an accepting computation.
 
-`OneWayCounterMachine.accepts_iff_exists_isAcceptingComputation` says that acceptance is the
-existence of an accepting computation.
+For the simulation, each counter $i$ is replaced by the counters $(i, 0), \dots, (i, n)$ with
+$n = \lfloor l/2 \rfloor$, and the state records, for each counter $i$, an index $j \le n$ and
+whether the last strict change of counter $i$ was a decrease. An increment of counter $i$ goes to
+$(i, j)$, except that after a decrease it first moves on to $(i, j + 1)$; a decrement takes one from
+the first nonzero counter $(i, t)$ with $t \le j$. Counter $i$ is then the sum of its simulating
+counters, each of which first only increases and then only decreases. Along a computation of the
+original machine, $2 j$, plus one after a decrease, is the number of reversals of counter $i$ so
+far, so the simulation of an accepting computation never needs an index beyond $n$. The counters
+$(i, t)$ are finally renamed along `finProdFinEquiv`.
 
 ## References
 
@@ -534,7 +554,7 @@ $l$-reversal-bounded one-way $k$-counter machines $M$ with a finite set of state
 the set of the words that $M$ accepts. The machines may be nondeterministic.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
-Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
+Languages* (§2, p. 4)][eremondi2019density], where the input alphabet is finite. -/
 def NCM (α : Type*) (k l : ℕ) : Set (Language α) :=
   {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine (Fin k) Q α),
     M.IsReversalBounded l ∧ Acceptor.language M = L}
@@ -546,7 +566,7 @@ where $L(M)$ is the set of the words that $M$ accepts and a deterministic machin
 transition for each state, tape symbol and zero-test vector.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
-Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
+Languages* (§2, p. 4)][eremondi2019density], where the input alphabet is finite. -/
 def DCM (α : Type*) (k l : ℕ) : Set (Language α) :=
   {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine (Fin k) Q α),
     M.IsDeterministic ∧ M.IsReversalBounded l ∧ Acceptor.language M = L}
@@ -557,7 +577,7 @@ accepted by some $l$-reversal-bounded one-way $k$-counter machine with a finite 
 some $k$ and $l$.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
-Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
+Languages* (§2, p. 4)][eremondi2019density], where the input alphabet is finite. -/
 def NCMUnion (α : Type*) : Set (Language α) :=
   ⋃ (k : ℕ) (l : ℕ), NCM α k l
 
@@ -567,7 +587,7 @@ accepted by some deterministic $l$-reversal-bounded one-way $k$-counter machine 
 of states, for some $k$ and $l$.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
-Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
+Languages* (§2, p. 4)][eremondi2019density], where the input alphabet is finite. -/
 def DCMUnion (α : Type*) : Set (Language α) :=
   ⋃ (k : ℕ) (l : ℕ), DCM α k l
 
@@ -577,7 +597,7 @@ with no bound on the reversals of the counter, where $L(M)$ is the set of the wo
 accepts. The machines may be nondeterministic.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
-Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
+Languages* (§2, p. 4)][eremondi2019density], where the input alphabet is finite. -/
 def NCA (α : Type*) : Set (Language α) :=
   {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine (Fin 1) Q α), Acceptor.language M = L}
 
@@ -609,11 +629,13 @@ private theorem step_reindex {M : OneWayCounterMachine ι Q α} (σ : ι ≃ ι'
   cases h with
   | @stay q p a t c c' e h hc =>
     refine Step.stay (e := e ∘ σ.symm) ?_ fun i => hc (σ.symm i)
-    change (p, Move.stay, e ∘ σ.symm ∘ σ) ∈ M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
+    change (p, Move.stay, e ∘ σ.symm ∘ σ) ∈
+      M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
     simpa [Function.comp_def] using h
   | @right q p a t c c' e h hc =>
     refine Step.right (e := e ∘ σ.symm) ?_ fun i => hc (σ.symm i)
-    change (p, Move.right, e ∘ σ.symm ∘ σ) ∈ M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
+    change (p, Move.right, e ∘ σ.symm ∘ σ) ∈
+      M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
     simpa [Function.comp_def] using h
 
 private theorem step_of_step_reindex {M : OneWayCounterMachine ι Q α} (σ : ι ≃ ι')
@@ -897,8 +919,8 @@ private theorem isReversalBounded_oneReversal (M : OneWayCounterMachine ι Q α)
     · rw [hj, hd'] at hP'
       exact hP (Or.inl (by simpa using hP'))
 
--- The invariant tying the phase `(j, down)` and the simulating counters `C` of one counter of `M` to
--- its value `x` and to the list `v` of its values so far.
+-- The invariant tying the phase `(j, down)` and the simulating counters `C` of one counter of `M`
+-- to its value `x` and to the list `v` of its values so far.
 private def CounterInv (j : Fin (n + 1)) (down : Bool) (C : Fin (n + 1) → ℕ) (x : ℕ)
     (v : List ℕ) : Prop :=
   ∑ t, C t = x ∧ (∀ t : Fin (n + 1), (j : ℕ) < t → C t = 0) ∧
@@ -928,10 +950,9 @@ private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
       rfl
     exact_mod_cast this
   -- Increments at one index `t₀` leave the simulating counters beyond the phase at zero.
-  have beyond : ∀ (C' : Fin (l / 2 + 1) → ℕ) (t₀ : Fin (l / 2 + 1)) (a : SignType)
-      (k : ℕ), (∀ t, (C' t : ℤ) = C t + ((Pi.single t₀ a : Fin (l / 2 + 1) → SignType) t : ℤ)) → (t₀ : ℕ) ≤ k →
-      (j : ℕ) ≤ k →
-      ∀ t : Fin (l / 2 + 1), k < t → C' t = 0 := by
+  have beyond : ∀ (C' : Fin (l / 2 + 1) → ℕ) (t₀ : Fin (l / 2 + 1)) (a : SignType) (k : ℕ),
+      (∀ t, (C' t : ℤ) = C t + ((Pi.single t₀ a : Fin (l / 2 + 1) → SignType) t : ℤ)) →
+      (t₀ : ℕ) ≤ k → (j : ℕ) ≤ k → ∀ t : Fin (l / 2 + 1), k < t → C' t = 0 := by
     intro C' t₀ a k hC' ht₀ hj t ht
     have h1 := hC' t
     have h2 := hzero t (by omega)
@@ -973,7 +994,8 @@ private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
         · simp
         · exact absurd h hd
         · simp
-      have hps : phaseStep j false (fun t => decide (C t ≠ 0)) .pos = some ((j, false), Pi.single j 1) := by
+      have hps : phaseStep j false (fun t => decide (C t ≠ 0)) .pos =
+          some ((j, false), Pi.single j 1) := by
         simp only [phaseStep, Bool.false_eq_true, ↓reduceIte]
       obtain ⟨C', hC', hsum'⟩ := mk _ (fun t => by
         rw [Pi.single_apply]; split_ifs <;> simp; omega) (sum_phaseStep hps)
@@ -1007,8 +1029,8 @@ private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
       split_ifs with h
       · subst h; simp; omega
       · simp) (sum_phaseStep hps)
-    refine ⟨_, _, hps, C', hC', hsum', beyond C' _ (-1) _ hC' (Fin.le_def.1 ht₀j) le_rfl, ?_, ?_,
-      by simp [hld], by simp⟩
+    refine ⟨_, _, hps, C', hC', hsum', beyond C' _ (-1) _ hC' (Fin.le_def.1 ht₀j) le_rfl, ?_,
+      ?_, by simp [hld], by simp⟩
     · simp [hld]
     · have hr : reversalCount (v ++ [y]) = 2 * (j : ℕ) + 1 := by
         rw [hrc, ← hrev]
@@ -1065,20 +1087,18 @@ private theorem exists_step_of_simInv {M : OneWayCounterMachine ι Q α} {l : �
       Step.right (e := fun x => f x.1 x.2) ⟨e, hz ▸ h, hps⟩ fun x => hC' x.1 x.2,
       rfl, rfl, hinv'⟩
 
+-- The initial configuration of `M` on the input `w`.
+private abbrev initCfg (M : OneWayCounterMachine ι Q α) (w : List α) : Config ι Q α :=
+  ⟨M.init, w.map some ++ [none], fun _ => 0⟩
+
 -- Every computation of `M` from the initial configuration on `w` whose counters switch direction
 -- at most `l` times is followed by a computation of the simulating machine.
 private theorem exists_reach_of_isChain {M : OneWayCounterMachine ι Q α} {l : ℕ} (w : List α)
-    (cs : List (Config ι Q α))
-    (hchain : ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).IsChain M.Step)
-    (hbound : ∀ i, reversalCount
-      (((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).map
-        fun c => c.counters i) ≤ l) :
-    ∃ D, Relation.ReflTransGen (M.oneReversal (l / 2)).Step
-        ⟨(M.oneReversal (l / 2)).init, w.map some ++ [none], fun _ => 0⟩ D ∧
-      SimInv D (((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).getLast
-          (List.cons_ne_nil _ _))
-        fun i => ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).map
-          fun c => c.counters i := by
+    (cs : List (Config ι Q α)) (hchain : (M.initCfg w :: cs).IsChain M.Step)
+    (hbound : ∀ i, reversalCount ((M.initCfg w :: cs).map fun c => c.counters i) ≤ l) :
+    ∃ D, Relation.ReflTransGen (M.oneReversal (l / 2)).Step ((M.oneReversal (l / 2)).initCfg w) D ∧
+      SimInv D ((M.initCfg w :: cs).getLast (List.cons_ne_nil _ _))
+        fun i => (M.initCfg w :: cs).map fun c => c.counters i := by
   induction cs using List.reverseRecOn with
   | nil =>
     refine ⟨_, Relation.ReflTransGen.refl, rfl, rfl, fun i => ?_⟩
@@ -1087,21 +1107,17 @@ private theorem exists_reach_of_isChain {M : OneWayCounterMachine ι Q α} {l : 
   | append_singleton cs c' ih =>
     rw [← List.cons_append, List.isChain_append] at hchain
     obtain ⟨hchain, -, hlast⟩ := hchain
-    have hstep : M.Step (((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).getLast
-        (List.cons_ne_nil _ _)) c' :=
+    have hstep : M.Step ((M.initCfg w :: cs).getLast (List.cons_ne_nil _ _)) c' :=
       hlast _ (List.getLast_mem_getLast? _) c' rfl
-    have hmap : ∀ i, ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: (cs ++ [c'])).map
-        (fun c => c.counters i) =
-        ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).map
-          (fun c => c.counters i) ++ [c'.counters i] := fun i => by simp
+    have hmap : ∀ i, (M.initCfg w :: (cs ++ [c'])).map (fun c => c.counters i) =
+        (M.initCfg w :: cs).map (fun c => c.counters i) ++ [c'.counters i] := fun i => by simp
     obtain ⟨D, hreach, hinv⟩ := ih hchain fun i =>
       (reversalCount_le_reversalCount_append _ [c'.counters i]).trans
         ((hmap i).symm ▸ hbound i)
     obtain ⟨D', hstep', hinv'⟩ :=
       exists_step_of_simInv hinv hstep fun i => (hmap i).symm ▸ hbound i
     refine ⟨D', hreach.tail hstep', ?_⟩
-    have hl : ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: (cs ++ [c'])).getLast
-        (List.cons_ne_nil _ _) = c' := by simp
+    have hl : (M.initCfg w :: (cs ++ [c'])).getLast (List.cons_ne_nil _ _) = c' := by simp
     rw [hl]
     convert hinv' using 1
     funext i
@@ -1119,8 +1135,7 @@ private theorem language_subset_oneReversal {M : OneWayCounterMachine ι Q α} {
     subst hhead
     obtain ⟨D, hreach, hq, htape', -⟩ := exists_reach_of_isChain w cs hchain
       fun i => hM w _ ⟨rfl, hchain, c, hc, hacc, htape⟩ i
-    have hlast : ((⟨M.init, w.map some ++ [none], fun _ => 0⟩ : Config ι Q α) :: cs).getLast
-        (List.cons_ne_nil _ _) = c := by
+    have hlast : (M.initCfg w :: cs).getLast (List.cons_ne_nil _ _) = c := by
       rw [Option.mem_def, List.getLast?_eq_some_getLast (List.cons_ne_nil _ _)] at hc
       exact Option.some.inj hc
     refine ⟨D, hreach, ?_, ?_⟩
@@ -1180,8 +1195,8 @@ theorem DCM_subset_DCM_mul (α : Type*) (k l : ℕ) : DCM α k l ⊆ DCM α (k *
     OneWayCounterMachine.language_subset_oneReversal hM w⟩
 
 /-- **Three reversals of one counter by two one-reversal counters.** For every input alphabet
-$\alpha$, $\mathrm{DCM}(1, 3) \subseteq \mathrm{DCM}(2, 1)$: every language over $\alpha$ accepted by
-a deterministic $3$-reversal-bounded one-way $1$-counter machine with a finite set of states is
+$\alpha$, $\mathrm{DCM}(1, 3) \subseteq \mathrm{DCM}(2, 1)$: every language over $\alpha$ accepted
+by a deterministic $3$-reversal-bounded one-way $1$-counter machine with a finite set of states is
 accepted by a deterministic $1$-reversal-bounded one-way $2$-counter machine with a finite set of
 states.
 

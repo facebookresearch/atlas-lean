@@ -208,54 +208,12 @@ private theorem step_facts {c c' : Config (Fin 1) St Letter} (h : anbn.Step c c'
   | stay h hc => exact key h (hc 0)
   | right h hc => exact key h (hc 0)
 
--- Once the machine has left `readA`, its counter never increases.
-private theorem isChain_ge_of_not_readA : ∀ {cs : List (Config (Fin 1) St Letter)},
-    cs.IsChain anbn.Step → (∀ c ∈ cs.head?, c.state ≠ .readA) → (cs.map ctr).IsChain (· ≥ ·)
-  | [], _, _ => List.IsChain.nil
-  | [_], _, _ => List.isChain_singleton _
-  | c :: c' :: cs, hchain, hhead => by
-    rw [List.isChain_cons_cons] at hchain
-    have hc : c.state ≠ .readA := hhead c rfl
-    obtain ⟨-, hdec, hkeep⟩ := step_facts hchain.1
-    have ih := isChain_ge_of_not_readA hchain.2 (by simpa using hkeep hc)
-    rw [List.map_cons] at ih
-    rw [List.map_cons, List.map_cons, List.isChain_cons_cons]
-    exact ⟨hdec (hkeep hc), ih⟩
-
--- Along any computation the counter first never decreases and then never increases.
-private theorem unimodal : ∀ {cs : List (Config (Fin 1) St Letter)}, cs ≠ [] →
-    cs.IsChain anbn.Step → ∃ u b w, cs.map ctr = u ++ b :: w ∧ (u ++ [b]).IsChain (· ≤ ·) ∧
-      (b :: w).IsChain (· ≥ ·)
-  | [], h, _ => (h rfl).elim
-  | [c], _, _ => ⟨[], ctr c, [], rfl, List.isChain_singleton _, List.isChain_singleton _⟩
-  | c :: c' :: cs, _, hchain => by
-    rw [List.isChain_cons_cons] at hchain
-    by_cases hc' : c'.state = .readA
-    · obtain ⟨u, b, w, heq, hu, hw⟩ := unimodal (List.cons_ne_nil _ _) hchain.2
-      refine ⟨ctr c :: u, b, w, by simp [heq], ?_, hw⟩
-      have hhead : (u ++ [b]).head? = some (ctr c') := by
-        have : ((c' :: cs).map ctr).head? = some (ctr c') := rfl
-        rw [heq] at this
-        cases u <;> simpa using this
-      rw [List.cons_append, List.isChain_cons]
-      refine ⟨fun y hy => ?_, hu⟩
-      rw [hhead, Option.mem_some_iff] at hy
-      subst hy
-      exact ((step_facts hchain.1).1 hc').2
-    · have hge := isChain_ge_of_not_readA hchain.2 (by simpa using hc')
-      refine ⟨[], ctr c, (c' :: cs).map ctr, rfl, List.isChain_singleton _, ?_⟩
-      rw [List.map_cons] at hge ⊢
-      exact List.isChain_cons_cons.2 ⟨(step_facts hchain.1).2.1 hc', hge⟩
-
 private theorem anbn_isReversalBounded_one : anbn.IsReversalBounded 1 := by
-  intro w cs hcs i
+  rintro w cs ⟨-, hchain, -⟩ i
   obtain rfl : i = 0 := Subsingleton.elim i 0
-  obtain ⟨hhead, hchain, -⟩ := hcs
-  have hne : cs ≠ [] := by rintro rfl; simp at hhead
-  obtain ⟨u, b, w, heq, hu, hw⟩ := unimodal hne hchain
-  change reversalCount (cs.map ctr) ≤ 1
-  rw [heq]
-  exact reversalCount_le_one_of_isChain hu hw
+  exact reversalCount_map_le_one_of_phase (fun c => c.state = .readA) ctr
+    (fun _ _ h => (step_facts h).1) (fun _ _ h => (step_facts h).2.1)
+    (fun _ _ h => (step_facts h).2.2) hchain
 
 example : Acceptor.language anbn ∈ DCM Letter 1 1 :=
   ⟨St, inferInstance, anbn, anbn_isDeterministic, anbn_isReversalBounded_one, rfl⟩
@@ -273,5 +231,53 @@ example : Acceptor.language anbn ∈ NCMUnion Letter :=
 
 example : Acceptor.language anbn ∈ NCA Letter :=
   ⟨St, inferInstance, anbn, rfl⟩
+
+-- The simulation by one-reversal counters, on a machine that already makes one reversal.
+example : Acceptor.language anbn ∈ DCM Letter (1 * (1 / 2 + 1)) 1 :=
+  DCM_subset_DCM_mul Letter 1 1
+    ⟨St, inferInstance, anbn, anbn_isDeterministic, anbn_isReversalBounded_one, rfl⟩
+
+example : DCM Letter 1 3 ⊆ DCM Letter 2 1 := DCM_one_three_subset_DCM_two_one Letter
+
+/-! ### A real-time machine whose counter never decreases -/
+
+-- Count the letters while moving right at every step, and accept every word.
+private def countLetters : OneWayCounterMachine (Fin 1) Unit Letter where
+  trans _ x _ := match x with
+    | some _ => {((), .right, fun _ => 1)}
+    | none => ∅
+  init := ()
+  accept := Set.univ
+  nonneg_of_zero := by
+    rintro _ (_ | _) _ _ _ _ h _ _
+    · simp at h
+    · obtain ⟨-, -, rfl⟩ := h
+      show (0 : SignType) ≤ 1
+      decide
+
+example : countLetters.IsRealTime := by
+  rintro _ (_ | _) _ _ _ _ h
+  · simp [countLetters] at h
+  · exact (Prod.mk.inj (Prod.mk.inj h).2).1
+
+private theorem countLetters_step {c d : Config (Fin 1) Unit Letter} (h : countLetters.Step c d) :
+    c.counters 0 ≤ d.counters 0 := by
+  cases h with
+  | stay h => simp [countLetters] at h; split at h <;> simp at h
+  | @right q p a t c c' e h hc =>
+    show c 0 ≤ c' 0
+    have := hc 0
+    simp only [countLetters] at h
+    split at h
+    · obtain ⟨-, -, rfl⟩ := h
+      simp at this
+      omega
+    · simp at h
+
+example : countLetters.IsReversalBounded 0 := by
+  rintro w cs ⟨-, hchain, -⟩ i
+  obtain rfl : i = 0 := Subsingleton.elim i 0
+  exact (reversalCount_eq_zero_of_isChain_le
+    (List.isChain_map_of_isChain _ (fun _ _ h => countLetters_step h) hchain)).le
 
 end CSLibExtTest.Computability.Automata.ReversalBoundedCounterMachine
