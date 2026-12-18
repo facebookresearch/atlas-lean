@@ -17,3 +17,7 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Total residue defines the Hahn coefficient field](hahn-coefficient-field-definable.md)
 - [Polynomial from the nonpositive integer-indexed Hahn coefficients](hahn-negative-coefficient-polynomial.md)
 - [Total residue evaluates the polynomial encoded by a Hahn series](hahn-residue-polynomial-evaluation.md)
+- [A quadratic lift that preserves the residue field](totally-ramified-quadratic-lift.md)
+- [Adjoining a square root of p gives the prescribed quadratic residue extension](residue-after-adjoining-root-of-p.md)
+- [An existential ring formula for the valuation ring in Dittmann’s construction](existential-formula-for-valuation-ring.md)
+- [An existential ring formula for the maximal ideal in Dittmann’s construction](existential-formula-for-maximal-ideal.md)
