@@ -1,10 +1,23 @@
 # Rectangle-DAGs (dag-like communication protocols)
 
-Let $S \subseteq \mathcal{X} \times \mathcal{Y} \times \mathcal{O}$ be a total two-party search problem. A **rectangle-DAG** for $S$ is a directed acyclic graph of out-degree at most $2$ in which each node $v$ is labeled by a combinatorial rectangle $R_v \subseteq \mathcal{X} \times \mathcal{Y}$ such that: the root is labeled $\mathcal{X} \times \mathcal{Y}$; each non-sink $v$ with children $u, w$ satisfies $R_v \subseteq R_u \cup R_w$; and each sink $v$ is labeled by an output $o_v$ with $R_v \times \{o_v\} \subseteq S$. Its **size** is the number of nodes. Tree-like rectangle-DAGs are ordinary protocols; general rectangle-DAGs model the communication content of monotone circuits and of dag-like proofs.
+Let $X$, $Y$ and $O$ be sets of inputs of Alice, inputs of Bob and outputs, and let $S \subseteq X \times Y \times O$ be a two-party search relation. A *rectangle* is a pair $(A, B)$ of sets $A \subseteq X$ and $B \subseteq Y$; its points are the pairs of the product $A \times B$. A **rectangle-DAG** for $S$ on a finite vertex set $V$ consists of a root $v_0 \in V$, for each vertex $v$ a finite set of children, a rectangle $(A_v, B_v)$ for each vertex, with points $R_v = A_v \times B_v$, and an output $o_v \in O$ for each sink (a vertex with no children), such that:
 
-## Depends on
+- descent from a vertex to a child is well founded, so there are no directed cycles;
+- the root is a child of no vertex;
+- every vertex has at most two distinct children;
+- the points of the root rectangle are all of $X \times Y$;
+- every point of the rectangle of a non-sink vertex is a point of the rectangle of one of its children;
+- every sink output is valid on the whole sink rectangle: $S(x, y, o_v)$ for every $(x, y) \in R_v$.
 
-- [Communication cost of a protocol](../deterministic-communication-protocols/depth.md)
+A vertex may have several parents, a vertex may have a single child, and the rectangles of the children may overlap. Totality is not a separate hypothesis on $S$.
+
+## Related topics
+
+- [Size of a rectangle-DAG](size-of-a-rectangle-dag.md)
+- [Total](total.md)
+- [Exists protocol](exists-protocol.md)
+- [Rectangle-DAGs for a total two-party search problem](rectangle-dag-model.md)
+- [Monotone circuits are rectangle-DAGs for monotone Karchmer–Wigderson games](monotone-circuit-rectangle-dag.md)
 
 ## Sources
 
