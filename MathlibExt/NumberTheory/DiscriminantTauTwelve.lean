@@ -12,7 +12,7 @@ public import MathlibExt.NumberTheory.GeneralizedTau
 import Mathlib.Tactic
 
 /-!
-# The twelfth coefficient of the normalized modular discriminant
+# Ramanujan's τ(12) from the normalized product
 
 ## References
 
@@ -66,7 +66,7 @@ private lemma firstJet : jet (pentagonalSeries ℤ) = a₁ := by
       | exact (h ⟨2,by rw [pentagonal_def]; decide +kernel⟩).elim
       | exact (h ⟨-2,by rw [pentagonal_def]; decide +kernel⟩).elim
 
-/-- **The twelfth Fourier coefficient of the normalized discriminant.**
+/-- **Ramanujan's $\tau(12)$ from the product.**
 In the integral power series $q\prod_{m\ge1}(1-q^m)^{24}$, the coefficient of $q^{12}$ is
 $-370944$. This is Ramanujan's $\tau(12)$; the power series has first coefficient one,
 rather than the lattice-discriminant scaling.
