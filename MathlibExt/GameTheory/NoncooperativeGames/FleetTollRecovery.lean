@@ -29,19 +29,20 @@ authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares individual
 deviations. The two-road bill and divisible routing actions are specified here. -/
 def cost (D X t d x z : ℝ) := z * (X - x + z + t) + (d - z) * (D - X + x - z)
 
-/-- **A toll experiment identifies how many fleets exceed any given size.** Let
-sizes be nonnegative integers and routing amounts divisible. For every real target
-$k≥0$, require that the toll minus the observed excess of road-two over road-one
-load equal $k$. There is exactly one toll and equilibrium routing profile giving
-that observation. Each fleet sends half its excess size above $k$ to road one.
-The target-zero experiment uses no toll and splits total demand equally. As the
-target rises from an integer $j$ to $j+1$, the toll rises by one plus the number
-of fleets larger than $j$. The successive tolls therefore identify all positive
-fleet sizes with multiplicity without revealing which owner holds which fleet.
+-- The successive tolls determine the multiset of positive fleet sizes (the multiplicity of $m$
+-- is the count above $m-1$ minus the count above $m$); no declaration here states this.
+/-- **Neighbouring toll experiments count the fleets larger than each size.** Finitely many
+fleets have nonnegative integer sizes $d_i$, total demand $D=\sum_i d_i$, and send divisible
+amounts $x_i\in[0,d_i]$ to road one, with expenses as in `cost`. For every real target
+$k\ge 0$ there is exactly one toll $t$ and one equilibrium profile (each $x_i$ minimizes
+fleet $i$'s expense over $[0,d_i]$ given the other amounts) for which $t-(D-2\sum_i x_i)=k$,
+namely the one in which each fleet sends $\max(0,d_i-k)/2$ to road one. At target zero the
+toll is zero and each fleet sends $d_i/2$. For every natural number $j$, the toll at target
+$j+1$ exceeds the toll at target $j$ by one plus the number of fleets with $d_i>j$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies the deviation
-test. The equilibrium experiment and recovery of the size counts are derived here. -/
+test. The equilibrium experiments and the toll differences are derived here. -/
 theorem experiments {I : Type*} [Fintype I] (d : I → ℕ) :
     let D := ∑ i, (d i : ℝ); let flow := fun (k : ℝ) i => max 0 ((d i : ℝ) - k) / 2
     let toll := fun k => k + D - 2*∑ i, flow k i
