@@ -18,3 +18,7 @@
 ## Holomorphic extension from slices
 
 - [Holomorphic extension from an off-center ball section](holomorphic-extension-from-an-off-center-ball-section.md)
+
+## Real geometry and holomorphic extension
+
+- [Real-isometric plane complements with different holomorphic extension properties](real-isometric-plane-complements-with-different-holomorphic-extension-properties.md)
