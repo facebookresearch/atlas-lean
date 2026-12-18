@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.Tactic
 
 /-!
-# The discriminant of the quintic with positive linear and constant terms
+# The discriminant of $X^5+X+1$
 
 ## References
 
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 namespace Polynomial
 
-/-- **The discriminant of the quintic with positive linear and constant terms.**
+/-- **The discriminant of $X^5+X+1$.**
 For $f=X^5+X+1$, division by $f'=5X^4+1$ over the rationals leaves the remainder
 $r=4X/5+1$. The resultant calculation gives $\operatorname{disc}(f)=3381$ for the
 polynomial over the integers; this is not a field discriminant assertion.
