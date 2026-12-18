@@ -345,8 +345,9 @@ $0$ when the denominator is $0$. Then:
    $R^2(\hat S, Y_2) = m\sigma_{12}^2 / ((\sigma_1^2 + 1/n_1)\operatorname{Var}(Y_2))$;
 2. if $\sigma_{12} = \sigma_1^2$ and $\operatorname{Var}(Y_2) = 1$, then $R^2(\hat S, Y_2)$ equals
    $h^4/(h^2 + m/n_1)$, equals $h^2 \cdot n_1 h^2/(n_1 h^2 + m)$, and equals $h^2 r_g^2$, where
-   $r_g^2$ is the squared accuracy of the effect-estimate model of the first trait (the effects
-   $\beta_k$ and errors $e_k$);
+   $r_g^2 = a^2/(b c)$ is the squared accuracy of the first trait's effect-estimate model, with
+   $a = \int \sum_k \beta_k \hat\beta_k \, d\mu$, $b = \int \sum_k \beta_k^2 \, d\mu$ and
+   $c = \int \sum_k \hat\beta_k^2 \, d\mu$;
 3. for every real $A \ne 0$, the score $\sum_k A\hat\beta_k(\omega) x_k(\xi)$ has the same $R^2$
    with $Y_2$ as $\hat S$, and the same asymptotic power
    $1 - \Phi(c_+ - \sqrt{\lambda}) + \Phi(c_- - \sqrt{\lambda})$ of the association test for every
@@ -355,8 +356,9 @@ $0$ when the denominator is $0$. Then:
    distribution function, $\Phi^{-1}(u)$ its quantile for $0 < u < 1$ and $0$ otherwise, $x/0$ and
    the square root of a negative number read as $0$);
 4. for every $k$, writing $M(A) = \int (A\hat\beta_k - \beta_k)^2 \, d\mu$ for real $A$ and
-   $A^* = \sigma_1^2/(\sigma_1^2 + 1/n_1)$: $M(A) - M(1) = (A - 1)((A + 1)(\sigma_1^2 + 1/n_1) -
-   2\sigma_1^2)$ for every $A$; $M(A) < M(1)$ if and only if
+   $A^* = \sigma_1^2/(\sigma_1^2 + 1/n_1)$:
+   $M(A) - M(1) = (A - 1)((A + 1)(\sigma_1^2 + 1/n_1) - 2\sigma_1^2)$ for every $A$;
+   $M(A) < M(1)$ if and only if
    $(\sigma_1^2 - 1/n_1)/(\sigma_1^2 + 1/n_1) < A < 1$; $M(A^*) \le M(A)$ for every $A$;
    $M(A^*) = \sigma_1^2 (1/n_1)/(\sigma_1^2 + 1/n_1)$; and $M(2) - M(1) = \sigma_1^2 + 3/n_1$.
 
