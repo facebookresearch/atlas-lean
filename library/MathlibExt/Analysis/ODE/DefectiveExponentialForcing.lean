@@ -159,9 +159,9 @@ theorem exponentially_forced_defective_system_iff {x₁ x₂ : ℝ → ℝ} :
     · rw [(hasDerivAt_first t).deriv]; ring
     · rw [(hasDerivAt_second t).deriv]; ring
 
-/-- **The decay matrix has a double eigenvalue.** The characteristic polynomial of the matrix
-$P = \begin{pmatrix} 5 & -3 \\ 3 & -1 \end{pmatrix}$ is $(X - 2)^2$, so $2$ is an eigenvalue of $P$
-of algebraic multiplicity $2$.
+/-- **The characteristic polynomial of the decay matrix has a double root.** The characteristic
+polynomial of the matrix $P = \begin{pmatrix} 5 & -3 \\ 3 & -1 \end{pmatrix}$, in the variable
+$X$, is $(X - 2)^2$, that is, $2$ is its double root.
 
 Source: [J. Lebl, *Notes on Diffy Qs* (§3.9.1, Example 3.9.1, p. 178)][lebl2026diffyqs]. -/
 theorem charpoly_defective_decay_matrix :
@@ -181,7 +181,7 @@ and only if $\mu = 2$, $v \ne 0$ and $v_1 = v_2$: the eigenvectors are the nonze
 $(1, 1)$.
 
 Source: [J. Lebl, *Notes on Diffy Qs* (§3.9.1, Example 3.9.1, p. 178)][lebl2026diffyqs], where the
-eigenvalue $2$ of $P$ has defect $1$. -/
+eigenvalue $2$ of $P$ has defect $1$; the eigenvectors are computed here. -/
 theorem hasEigenvector_defective_decay_matrix_iff (μ : ℝ) (v : Fin 2 → ℝ) :
     Module.End.HasEigenvector
         (matrixOperator !![(5 : ℝ), -3; 3, -1] : Module.End ℝ (Fin 2 → ℝ)) μ v ↔
