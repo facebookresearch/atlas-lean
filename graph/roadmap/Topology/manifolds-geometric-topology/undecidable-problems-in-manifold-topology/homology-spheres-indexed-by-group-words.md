@@ -24,7 +24,12 @@ The realization $|X_w|$ is a closed $d$-manifold with the integral singular homo
 
 ## Expansion
 
-Separate the effective construction of a presentation for $G_w$ with $H_1(G_w;\mathbb Z)=H_2(G_w;\mathbb Z)=0$ and triviality equivalent to $w=1$ in $G$ from its realization as the fundamental group of a triangulated homology $d$-sphere. Supply the homotopy equivalence with $S^d$ in the simply connected case before applying the topological Poincaré theorem.
+Track the two effective constructions separately, as in the sphere-recognition problem:
+
+1. From $w$, compute a finite presentation of $G_w$ with $H_1(G_w;\mathbb Z)=H_2(G_w;\mathbb Z)=0$ and with $G_w$ trivial exactly when $w$ represents the identity in $G$.
+2. From the resulting presentation, compute a finite triangulation of a homology $d$-sphere with fundamental group isomorphic to $G_w$.
+
+In the simply connected case, use iterated Hurewicz to obtain a map $S^d\to |X_w|$ inducing integral homology isomorphisms in all degrees. Apply the homological Whitehead theorem for simply connected CW complexes to this map before invoking the topological Poincaré theorem.
 
 ## Related topics
 
