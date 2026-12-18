@@ -45,14 +45,16 @@ private lemma orders (a b : WithTop ℤ) (h : ¬ (0 ≤ a ∧ 0 ≤ b)) (eq : 3 
         WithTop.coe_inj.mpr (by omega)⟩
 
 /-- **Negative coordinate valuations of a Weierstrass point occur in the ratio two to three.**
-Let a long Weierstrass equation of an elliptic curve over a discretely valued field have all
-five coefficients integral. For a finite point, the two affine coordinates are either both
-integral or have normalized additive valuations $-2n,-3n$ for a positive integer $n$.
+Let $v$ be an additive valuation on a field $K$ with values in $\mathbb{Z}\cup\{\infty\}$, and
+let a long Weierstrass equation over $K$ (not necessarily nonsingular) have all five
+coefficients integral ($v(a_i)\ge0$). For a finite point, the two affine coordinates are
+either both integral or have valuations $-2n,-3n$ for a positive integer $n$.
 
 Source: P. L. Clark, [*Supplementary Lecture Notes on Elliptic Curves*](https://web.archive.org/web/20210107203142id_/http://math.uga.edu/~pete/8430Elliptic_Curves.pdf),
-§9.6, Lemma 9.6(a),(b), pp. 58–59. Its proof is assigned as an exercise and derived here. -/
+§9.6, Lemma 9.6(a),(b), pp. 58–59. Its proof is assigned as an exercise and derived here. The
+source states this for an elliptic curve; nonsingularity is not used. -/
 public theorem integral_weierstrass_point_negative_valuation_pair {K : Type*} [Field K]
-    (W : WeierstrassCurve.Affine K) [W.IsElliptic] (v : AddValuation K (WithTop ℤ))
+    (W : WeierstrassCurve.Affine K) (v : AddValuation K (WithTop ℤ))
     (h₁ : 0 ≤ v W.a₁) (h₂ : 0 ≤ v W.a₂) (h₃ : 0 ≤ v W.a₃) (h₄ : 0 ≤ v W.a₄)
     (h₆ : 0 ≤ v W.a₆) (x y : K) (h : W.Equation x y) :
     (0 ≤ v x ∧ 0 ≤ v y) ∨ ∃ n : ℕ, 0 < n ∧ v x = ((-(2*(n:ℤ)) : ℤ) : WithTop ℤ) ∧
