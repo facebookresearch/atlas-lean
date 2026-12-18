@@ -33,15 +33,24 @@ $\int_0^1x(1-x)C_n^{(3/2)}(1-2x)^2\,dx=(n+1)(n+2)/(4(2n+3))$.
 
 ## Expansion
 
-The underlying facts are the standard ones for shifted Jacobi polynomials
-on $[0,1]$: their differential equation, orthogonality with respect to the
-Beta weight, the norms (including degree zero), the value at one in the
-case $a=b=1$, and the relation to Gegenbauer polynomials of index $3/2$.
-This page fixes the normalization that connects them.
-For $n\ge1$, division of the canonical norm by $B(a,b)$ gives
-$\mathbb E Q_n(Y)^2=n!b_{(n)}/((2n+a+b-1)(a+b)_{(n-1)}a_{(n)})$;
-scaling gives the displayed identities. The ODE is unchanged by scaling.
-No graph prerequisite is needed to state this explicit definition.
+The classical Jacobi formula fixes the convention for the change of variable, and the Beta density distinguishes the probability weight from the unnormalized weight. The degree-zero weighted norm is $B(a,b)$, so its probability norm is $1$ and the positive normalization is $c_0=1$, including when $a+b=1$.
+
+The remaining steps are:
+
+- Establish the shifted Jacobi differential equation in the convention with drift $a-(a+b)x$. Multiplication by the normalization constant leaves the equation unchanged.
+- Establish orthogonality for distinct degrees with respect to the Beta probability weight.
+- Establish the unnormalized squared norm of $Q_n$ for every $n\ge 1$. Dividing by $B(a,b)$ must give $\mathbb E[Q_n(Y)^2]=n!b_{(n)}/((2n+a+b-1)(a+b)_{(n-1)}a_{(n)})$. Check the change from the explicit $Q_n$ to the classical Jacobi convention and the scaling to the positive-leading-coefficient $R_n$.
+- For $a=b=1$, establish the shifted Legendre identification and the value at $x=1$ in the stated normalization.
+- For $a=b=2$, establish the conversion to Gegenbauer polynomials of index $3/2$, including the sign, scale factor, and squared norm against $x(1-x)\,dx$.
+
+## Depends on
+
+- [Classical Jacobi polynomial](classical-jacobi-polynomial.md)
+- [Beta probability weight on the unit interval](beta-probability-weight.md)
+
+## Proof depends on
+
+- [Norm of the degree-zero shifted Jacobi polynomial](../../../../Analysis/special-functions/elementary-transcendental-functions/shifted-jacobi-and-gegenbauer-polynomials/integral-shifted-jacobi-zero-sq.md)
 
 ## Sources
 
