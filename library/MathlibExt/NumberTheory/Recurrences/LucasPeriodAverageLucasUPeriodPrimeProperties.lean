@@ -410,13 +410,14 @@ private theorem lift_law {p : ℕ} (hp : p.Prime) {f : ℕ → ℕ} {S : ℕ →
   · rw [Nat.sub_eq_zero_of_le (by omega), pow_zero, one_mul]
     exact Nat.dvd_antisymm (hcs ▸ hdvd i c (by omega)) (hdvd s i hi)
 
-/- A nonzero integer is divisible only by boundedly many powers of `p > 1`. -/
+/- A nonzero integer is divisible only by boundedly many powers of `p > 1`:
+`Nat.lt_of_pow_dvd_right` for the absolute value. -/
 private theorem le_natAbs_of_pow_dvd {p c : ℕ} (hp : 1 < p) {z : ℤ} (hz : z ≠ 0)
     (h : (p : ℤ) ^ c ∣ z) : c ≤ z.natAbs := by
   have h1 : p ^ c ∣ z.natAbs := by
     have := Int.natAbs_dvd_natAbs.mpr h
     rwa [Int.natAbs_pow, Int.natAbs_natCast] at this
-  exact (Nat.lt_pow_self hp).le.trans (Nat.le_of_dvd (Int.natAbs_pos.mpr hz) h1)
+  exact (Nat.lt_of_pow_dvd_right (Int.natAbs_ne_zero.mpr hz) hp h1).le
 
 /- The lifting law in the form of the statement, for a period-like function `F` of the
 modulus. -/
