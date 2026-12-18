@@ -1854,6 +1854,7 @@
   "MathlibExt/Probability/ChenSteinConditionalMeans": {"to": "Probability/central-limit-theorems", "title": "Chen–Stein Poisson approximation"},
   "MathlibExt/Probability/Concentration/Bernstein": {"to": "Probability/concentration-inequalities", "title": "Sub-exponential variables and Bernstein's inequality"},
   "MathlibExt/Probability/Concentration/BoundedDifferences": {"to": "Probability/concentration-inequalities", "title": "McDiarmid's inequality"},
+  "MathlibExt/Probability/Concentration/EmpiricalBernoulliKL": {"to": "Probability/concentration-inequalities", "title": "Chernoff and Bernoulli Comparison Bounds"},
   "MathlibExt/Probability/Concentration/EmpiricalL1Deviation": {"to": "Probability/concentration-inequalities", "title": "Hoeffding's inequality"},
   "MathlibExt/Probability/Concentration/HoeffdingPi": {"to": "Probability/concentration-inequalities", "title": "Hoeffding's inequality"},
   "MathlibExt/Probability/ContinuousDistributions": {"to": "Probability/distributions/continuous", "title": "Continuous distributions, sampling identities and sampling limits"},
