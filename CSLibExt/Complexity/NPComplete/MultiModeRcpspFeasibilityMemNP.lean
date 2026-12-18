@@ -480,4 +480,437 @@ private theorem check_complete {i : MultiModeRcpspFeasibilityInstance} (hw : Wel
         have := hcap k h₁
         rwa [List.getD_eq_getElem _ _ h₂] at this
 
+/-! ### The check on raw bit strings -/
+
+-- `p + r = s` for a consumption `r` and a pair of totals `q = delimit p ++ s`.
+private def sumOkRaw (_ r q : List Bool) : Bool :=
+  decide (decodeNat (firstFrame q) + decodeNat r = decodeNat (afterFrame q))
+
+-- A row `delimit μ ++ L` read against its activity `act`.
+private def rowOkRaw (_ act row : List Bool) : Bool :=
+  frameLt (firstFrame row) act &&
+    all2 sumOkRaw [] (frameAt (firstFrame row) act) (afterFrame row)
+
+-- A zero total before the first row.
+private def zeroRaw (_ q : List Bool) : Bool := (firstFrame q).isEmpty
+
+-- The total after the last row within the availability `c`.
+private def capRaw (_ q c : List Bool) : Bool :=
+  !decide (decodeNat c < decodeNat (afterFrame q))
+
+-- The total after a row equal to the total before the next row.
+private def chainRaw (_ q q' : List Bool) : Bool :=
+  decide (decodeNat (afterFrame q) = decodeNat (firstFrame q'))
+
+-- Neighbouring raw rows, the empty frame standing for the boundary.
+private def linkRaw (caps prev cur : List Bool) : Bool :=
+  if prev.isEmpty then cur.isEmpty || allF zeroRaw [] (afterFrame cur)
+  else if cur.isEmpty then all2 capRaw [] (afterFrame prev) caps
+  else all2 chainRaw [] (afterFrame prev) (afterFrame cur)
+
+-- An activity `act`, read with the number `K` of resources.
+private def actOkRaw (K act : List Bool) : Bool :=
+  frameLt [] act && allF (fun K m => frameCountEq K m) K act
+
+/-- The check on a raw instance `x` and a raw certificate `w`. -/
+private def checkRaw (x w : List Bool) : Bool :=
+  (decide (decodeNat [true] < decodeNat (firstFrame x)) &&
+      frameCountEq (firstFrame x) (afterFrame (afterFrame x)) &&
+      allF actOkRaw (firstFrame x) (firstFrame (afterFrame x))) &&
+    all2 rowOkRaw [] (firstFrame (afterFrame x)) w &&
+    all2 linkRaw (afterFrame (afterFrame x)) (delimit [] ++ w) (w ++ delimit [])
+
+/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := MultiModeRcpspFeasibilityInstance) q.1).isSome &&
+    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
+
+/-! ### The raw check reads the decoded instance -/
+
+private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
+    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
+  Option.some.inj h
+
+private theorem isEmpty_eq_decide (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
+  cases p with
+  | nil => rfl
+  | cons b p => simp [decodeNat_eq_zero_iff]
+
+private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
+    {as : List α} (h : bitDecode (α := List α) x = some as) :
+    ∃ bs, undelimitBlocks x = some bs ∧
+      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
+  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
+
+-- The frames of a list with an empty frame put before it, and after it.
+private theorem undelimitBlocks_shift {w : List Bool} {bs : List (List Bool)}
+    (h : undelimitBlocks w = some bs) :
+    undelimitBlocks (delimit [] ++ w) = some ([] :: bs) ∧
+      undelimitBlocks (w ++ delimit []) = some (bs ++ [[]]) := by
+  have hw := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound h
+  subst hw
+  constructor
+  · simpa using undelimitBlocks_flatten_delimit ([] :: bs)
+  · have := undelimitBlocks_flatten_delimit (bs ++ [[]])
+    rwa [List.map_append, List.flatten_append, List.map_singleton, List.flatten_singleton]
+      at this
+
+private theorem sumOkRaw_eq (r q : List Bool) {v : ℕ} {t : ℕ × ℕ}
+    (hr : bitDecode (α := ℕ) r = some v) (hq : bitDecode q = some t) :
+    sumOkRaw [] r q = decide (t.1 + v = t.2) := by
+  obtain ⟨t₁, t₂⟩ := t
+  obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
+  simp only [sumOkRaw, decodeNat_eq_of_decode hq₁, decodeNat_eq_of_decode hq₂,
+    decodeNat_eq_of_decode hr]
+
+private theorem rowOkRaw_eq (act row : List Bool) {a : List (List ℕ)} {r : Row}
+    (ha : bitDecode act = some a) (hr : bitDecode row = some r) :
+    rowOkRaw [] act row = rowOk a r := by
+  obtain ⟨μ, L⟩ := r
+  obtain ⟨hμ, hL⟩ := decode_pair_fields hr
+  have eμ := decodeNat_eq_of_decode hμ
+  simp only [rowOkRaw, rowOk, frameLt_decode ha, eμ]
+  by_cases hlt : μ < a.length
+  · have hm : bitDecode (frameAt (firstFrame row) act) = some a[μ] := by
+      have := frameAt_decode ha (j := firstFrame row) (by omega)
+      simpa [eμ] using this
+    rw [all2_decode hm hL (fun x y v t hx hy => sumOkRaw_eq x y hx hy),
+      List.getD_eq_getElem _ _ hlt]
+  · simp [hlt]
+
+private theorem actOkRaw_eq (K act : List Bool) {a : List (List ℕ)}
+    (ha : bitDecode act = some a) : actOkRaw K act = actOk (decodeNat K) a := by
+  simp only [actOkRaw, actOk, frameLt_decode ha]
+  rw [allF_decode ha (fun m v hm => frameCountEq_decode hm K)]
+  rfl
+
+private theorem ne_nil_of_decode_row {b : List Bool} {r : Row} (h : bitDecode b = some r) :
+    b ≠ [] := by
+  rintro rfl
+  have : bitDecode (α := Row) ([] : List Bool) = none := rfl
+  rw [this] at h
+  cases h
+
+-- A raw row and a decoded optional row: the boundary `[]` and `none`, or a row and its
+-- decoding.
+private def RowRel (b : List Bool) (o : Option Row) : Prop :=
+  (b = [] ∧ o = none) ∨ ∃ r, bitDecode b = some r ∧ o = some r
+
+private theorem linkRaw_eq {C : List Bool} {caps : List ℕ} (hC : bitDecode C = some caps)
+    {b b' : List Bool} {o o' : Option Row} (h : RowRel b o) (h' : RowRel b' o') :
+    linkRaw C b b' = link caps o o' := by
+  rcases h with ⟨rfl, rfl⟩ | ⟨r, hr, rfl⟩ <;> rcases h' with ⟨rfl, rfl⟩ | ⟨r', hr', rfl⟩
+  · rfl
+  · obtain ⟨μ', L'⟩ := r'
+    obtain ⟨-, hL'⟩ := decode_pair_fields hr'
+    simp only [linkRaw, List.isEmpty_nil, ↓reduceIte, link,
+      List.isEmpty_eq_false_iff.2 (ne_nil_of_decode_row hr'), Bool.false_or]
+    refine allF_decode hL' fun q t hq => ?_
+    obtain ⟨t₁, t₂⟩ := t
+    obtain ⟨hq₁, -⟩ := decode_pair_fields hq
+    simp only [zeroRaw, isEmpty_eq_decide, decodeNat_eq_of_decode hq₁]
+  · obtain ⟨μ, L⟩ := r
+    obtain ⟨-, hL⟩ := decode_pair_fields hr
+    simp only [linkRaw, List.isEmpty_eq_false_iff.2 (ne_nil_of_decode_row hr), Bool.false_eq_true,
+      List.isEmpty_nil, ↓reduceIte, link]
+    refine all2_decode (P := capRaw) (Q := fun t v => decide (t.2 ≤ v)) hL hC
+      fun q c t v hq hc => ?_
+    obtain ⟨t₁, t₂⟩ := t
+    obtain ⟨-, hq₂⟩ := decode_pair_fields hq
+    simp only [capRaw, decodeNat_eq_of_decode hq₂, decodeNat_eq_of_decode hc]
+    by_cases h : t₂ ≤ v
+    · simp [h, Nat.not_lt.mpr h]
+    · simp [h, Nat.lt_of_not_le h]
+  · obtain ⟨μ, L⟩ := r
+    obtain ⟨μ', L'⟩ := r'
+    obtain ⟨-, hL⟩ := decode_pair_fields hr
+    obtain ⟨-, hL'⟩ := decode_pair_fields hr'
+    simp only [linkRaw, List.isEmpty_eq_false_iff.2 (ne_nil_of_decode_row hr),
+      List.isEmpty_eq_false_iff.2 (ne_nil_of_decode_row hr'), Bool.false_eq_true, ↓reduceIte,
+      link]
+    refine all2_decode (P := chainRaw) (Q := fun t t' => decide (t.2 = t'.1)) hL hL'
+      fun q q' t t' hq hq' => ?_
+    obtain ⟨t₁, t₂⟩ := t
+    obtain ⟨t₁', t₂'⟩ := t'
+    obtain ⟨-, hq₂⟩ := decode_pair_fields hq
+    obtain ⟨hq₁', -⟩ := decode_pair_fields hq'
+    simp only [chainRaw, decodeNat_eq_of_decode hq₂, decodeNat_eq_of_decode hq₁']
+
+private theorem all_zip_congr {α α' β β' : Type} {R : α → α' → Prop} {S : β → β' → Prop}
+    {f : α × β → Bool} {f' : α' × β' → Bool}
+    (hf : ∀ a a' b b', R a a' → S b b' → f (a, b) = f' (a', b')) {as : List α} {as' : List α'}
+    (has : List.Forall₂ R as as') :
+    ∀ {bs : List β} {bs' : List β'}, List.Forall₂ S bs bs' →
+      (as.zip bs).all f = (as'.zip bs').all f' := by
+  induction has with
+  | nil => intro bs bs' _; simp
+  | cons ha _ ih =>
+    intro bs bs' hbs
+    cases hbs with
+    | nil => simp
+    | cons hb hbs' => simp [hf _ _ _ _ ha hb, ih hbs']
+
+/-- On a decoded instance and certificate, the raw check is the check. -/
+private theorem checkRaw_eq {x w : List Bool} {i : MultiModeRcpspFeasibilityInstance}
+    {rows : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some rows) :
+    checkRaw x w = check i rows := by
+  obtain ⟨K, acts, caps⟩ := i
+  obtain ⟨hK, hx₁⟩ := decode_pair_fields hx
+  obtain ⟨hA, hC⟩ := decode_pair_fields hx₁
+  have eK := decodeNat_eq_of_decode hK
+  obtain ⟨bs, hbs, hf⟩ := blocks_of_decode hw
+  obtain ⟨h₁, h₂⟩ := undelimitBlocks_shift hbs
+  have hinst : (decide (decodeNat [true] < decodeNat (firstFrame x)) &&
+      frameCountEq (firstFrame x) (afterFrame (afterFrame x)) &&
+      allF actOkRaw (firstFrame x) (firstFrame (afterFrame x))) = instOk (K, acts, caps) := by
+    rw [frameCountEq_decode hC, allF_decode hA (fun act a ha => actOkRaw_eq _ act ha), eK]
+    rfl
+  have hrows : all2 rowOkRaw [] (firstFrame (afterFrame x)) w =
+      (decide (acts.length = rows.length) && (acts.zip rows).all fun q => rowOk q.1 q.2) :=
+    all2_decode hA hw fun act row a r ha hr => rowOkRaw_eq act row ha hr
+  have hrel : List.Forall₂ RowRel bs (rows.map some) := by
+    rw [List.forall₂_map_right_iff]
+    exact hf.imp fun b r hb => Or.inr ⟨r, hb, rfl⟩
+  have hlinks : all2 linkRaw (afterFrame (afterFrame x)) (delimit [] ++ w) (w ++ delimit []) =
+      ((none :: rows.map some).zip (rows.map some ++ [none])).all fun q => link caps q.1 q.2 := by
+    simp only [all2, h₁, h₂, List.length_cons, List.length_append, List.length_nil, Nat.zero_add,
+      decide_true, Bool.true_and]
+    exact all_zip_congr (f := fun p => linkRaw (afterFrame (afterFrame x)) p.1 p.2)
+      (f' := fun q => link caps q.1 q.2)
+      (fun b o b' o' hb hb' => linkRaw_eq hC hb hb')
+      (List.Forall₂.cons (R := RowRel) (Or.inl ⟨rfl, rfl⟩) hrel)
+      (List.rel_append hrel (List.Forall₂.cons (R := RowRel) (Or.inl ⟨rfl, rfl⟩) .nil))
+  unfold checkRaw check
+  rw [hinst, hrows, hlinks]
+
+private theorem verify_of_decode {x w : List Bool} {i : MultiModeRcpspFeasibilityInstance}
+    {T : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
+    verify (x, w) = check i T := by
+  simp [verify, hx, hw, checkRaw_eq hx hw]
+
+private theorem verify_of_decode_none_left {x : List Bool}
+    (hx : bitDecode (α := MultiModeRcpspFeasibilityInstance) x = none) (w : List Bool) :
+    verify (x, w) = false := by
+  simp [verify, hx]
+
+private theorem verify_of_decode_none_right {w : List Bool}
+    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
+  simp [verify, hw]
+
+/-! ### The verifier is polynomial-time -/
+
+private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
+    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hE := polyIsEmpty
+  have hSum : IsPolyTime fun s => sumOkRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    polyNatAddEq ((hA.comp hA).comp hF) (hA.comp hF) ((hA.comp hA).comp hA)
+  have hRow : IsPolyTime fun s => rowOkRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    combine Bool.and (polyFrameLt ((hA.comp hA).comp hF) (hA.comp hF))
+      (polyAll2 hSum (polyConst []) (polyFrameAt ((hA.comp hA).comp hF) (hA.comp hF))
+        ((hA.comp hA).comp hA))
+  have hZero : IsPolyTime fun s => zeroRaw (firstFrame s) (afterFrame s) := (hA.comp hF).comp hE
+  have hCap : IsPolyTime fun s => capRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    polyNotB (polyNatLt (hA.comp hA) ((hA.comp hF).comp hA))
+  have hChain : IsPolyTime fun s => chainRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    polyNatEq ((hA.comp hF).comp hA) ((hA.comp hA).comp hF)
+  have hLink : IsPolyTime fun s => linkRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    polyIteB ((hA.comp hF).comp hE)
+      (combine Bool.or ((hA.comp hA).comp hE)
+        (polyAllF hZero (polyConst []) ((hA.comp hA).comp hA)))
+      (polyIteB ((hA.comp hA).comp hE) (polyAll2 hCap (polyConst []) ((hA.comp hF).comp hA) hF)
+        (polyAll2 hChain (polyConst []) ((hA.comp hF).comp hA) ((hA.comp hA).comp hA)))
+  have hAct : IsPolyTime fun s => actOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (polyFrameLt (polyConst []) hA)
+      (polyAllF (P := fun K m => frameCountEq K m) (polyFrameCountEq hF hA) hF hA)
+  have hK := hX.comp hF
+  have hAs := (hX.comp hA).comp hF
+  have hCs := (hX.comp hA).comp hA
+  have hinst := combine Bool.and
+    (combine Bool.and (polyNatLt (polyConst [true]) hK) (polyFrameCountEq hK hCs))
+    (polyAllF hAct hK hAs)
+  have hrows := polyAll2 hRow (polyConst []) hAs hW
+  have hlinks := polyAll2 hLink hCs (polyPack (polyConst []) hW)
+    (polyAppend hW (polyConst (delimit [])))
+  exact combine Bool.and (combine Bool.and hinst hrows) hlinks
+
+private theorem polyVerify : IsPolyTime verify := by
+  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
+    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
+  have hX := polyFirstFrame.comp hu
+  have hW := polyAfterFrame.comp hu
+  have hinst : PolyDecodable MultiModeRcpspFeasibilityInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_list (polyDecodable_list polyDecodable_nat)))
+      (polyDecodable_list polyDecodable_nat))
+  have hcert : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
+  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
+  obtain ⟨x, w⟩ := q
+  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
+  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
+    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+
+/-! ### The certificate is short -/
+
+private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (l : List α) (B : ℕ)
+    (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
+  induction l with
+  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
+  | cons a l ih =>
+    have ha := h a (by simp)
+    have hl := ih fun b hb => h b (by simp [hb])
+    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
+    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
+    omega
+
+private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
+private theorem size_le_self (n : ℕ) : n.size ≤ n := Nat.size_le.2 Nat.lt_two_pow_self
+
+/-- **The certificate is short.** The certificate of a mode assignment whose totals are within the
+availabilities of a well-formed instance is at most `25 (|x| + 1)³` bits long on an encoding
+`x`. -/
+private theorem length_certificateOf_le_of_decode {x : List Bool}
+    {i : MultiModeRcpspFeasibilityInstance} (hx : bitDecode x = some i) (hw : WellFormed i)
+    {μ : ℕ → ℕ} (hμ : ∀ j < i.2.1.length, μ j < (i.2.1.getD j []).length)
+    (hcap : ∀ k < i.1, total i μ i.2.1.length k ≤ i.2.2.getD k 0) :
+    (bitEncode (certificateOf i μ)).length ≤ 25 * (x.length + 1) ^ 3 := by
+  obtain ⟨K, acts, caps⟩ := i
+  obtain ⟨Kp, r₁, rfl, -, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
+  obtain ⟨Ap, Cp, rfl, hAp, hCp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
+  obtain ⟨-, hcaps, -⟩ := hw
+  dsimp only at hμ hcap hcaps
+  have hlx : (delimit Kp ++ (delimit Ap ++ Cp)).length =
+      2 * Kp.length + 1 + (2 * Ap.length + 1 + Cp.length) := by
+    simp only [List.length_append, length_delimit]
+  set n := (delimit Kp ++ (delimit Ap ++ Cp)).length + 1 with hn
+  have hJ : acts.length ≤ Ap.length :=
+    Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hAp
+  have hK : K ≤ Cp.length := hcaps ▸ Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hCp
+  -- Each activity has at most `|Ap|` modes.
+  have hmodes : ∀ j < acts.length, (acts.getD j []).length ≤ Ap.length := by
+    intro j hj
+    have hs := sum_le_of_decode (fun a : List (List ℕ) => a.length)
+      (fun b a hb => Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hb) hAp
+    rw [List.getD_eq_getElem _ _ hj]
+    exact (List.le_sum_of_mem (List.mem_map_of_mem (List.getElem_mem hj))).trans hs
+  -- Each availability has at most `|Cp| + 1` bits.
+  have hcapsize : ∀ k < caps.length, (caps.getD k 0).size ≤ Cp.length + 1 := by
+    intro k hk
+    have hs := sum_le_of_decode (fun c : ℕ => c.size - 1) (fun b c hb => by
+      have := size_decodeNat_le b
+      rw [decodeNat_eq_of_decode hb] at this
+      omega) hCp
+    rw [List.getD_eq_getElem _ _ hk]
+    have := (List.le_sum_of_mem (List.mem_map_of_mem (f := fun c : ℕ => c.size - 1)
+      (List.getElem_mem hk))).trans hs
+    omega
+  -- Every total is at most the availability of its resource.
+  have htotal : ∀ m ≤ acts.length, ∀ k < K,
+      (total (K, acts, caps) μ m k).size ≤ Cp.length + 1 := by
+    intro m hm k hk
+    have h₁ : total (K, acts, caps) μ m k ≤ total (K, acts, caps) μ acts.length k :=
+      Finset.sum_le_sum_of_subset (Finset.range_mono hm)
+    exact (Nat.size_le_size (h₁.trans (hcap k hk))).trans (hcapsize k (by omega))
+  have hrow : ∀ row ∈ certificateOf (K, acts, caps) μ,
+      (bitEncode row).length ≤ 2 * n + 1 + K * (2 * (3 * n + 1) + 1) := by
+    intro row hrow
+    simp only [certificateOf, List.mem_map, List.mem_range] at hrow
+    obtain ⟨j, hj, rfl⟩ := hrow
+    have hq : ∀ q ∈ (List.range K).map (fun k =>
+        (total (K, acts, caps) μ j k, total (K, acts, caps) μ (j + 1) k)),
+        (bitEncode q).length ≤ 3 * n + 1 := by
+      intro q hq
+      simp only [List.mem_map, List.mem_range] at hq
+      obtain ⟨k, hk, rfl⟩ := hq
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      have h₁ := htotal j (by omega) k hk
+      have h₂ := htotal (j + 1) (by omega) k hk
+      dsimp only
+      omega
+    have hL := length_bitEncode_list_le _ _ hq
+    have hμs : (μ j).size ≤ n :=
+      (size_le_self _).trans (by have := hμ j hj; have := hmodes j hj; omega)
+    change (delimit (bitEncode (μ j)) ++ bitEncode ((List.range K).map fun k =>
+      (total (K, acts, caps) μ j k, total (K, acts, caps) μ (j + 1) k))).length ≤ _
+    simp only [List.length_map, List.length_range] at hL
+    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    omega
+  have hrows := length_bitEncode_list_le _ _ hrow
+  have hlen : (certificateOf (K, acts, caps) μ).length = acts.length := by simp [certificateOf]
+  rw [hlen] at hrows
+  have hJn : acts.length ≤ n := by omega
+  have hKn : K ≤ n := by omega
+  have h1 : 1 ≤ n := by omega
+  have hB : 2 * (2 * n + 1 + K * (2 * (3 * n + 1) + 1)) + 1 ≤
+      2 * (2 * n + 1 + n * (2 * (3 * n + 1) + 1)) + 1 := by
+    have := Nat.mul_le_mul_right (2 * (3 * n + 1) + 1) hKn
+    omega
+  calc (bitEncode (certificateOf (K, acts, caps) μ)).length
+      ≤ acts.length * (2 * (2 * n + 1 + K * (2 * (3 * n + 1) + 1)) + 1) := hrows
+    _ ≤ n * (2 * (2 * n + 1 + n * (2 * (3 * n + 1) + 1)) + 1) := Nat.mul_le_mul hJn hB
+    _ ≤ 25 * n ^ 3 := by
+      have e : n * (2 * (2 * n + 1 + n * (2 * (3 * n + 1) + 1)) + 1) =
+          12 * n ^ 3 + 10 * n ^ 2 + 3 * n := by ring
+      have h₂ : n ≤ n ^ 2 := Nat.le_self_pow (by norm_num) n
+      have h₃ : n ^ 2 ≤ n ^ 3 := Nat.pow_le_pow_right h1 (by norm_num)
+      rw [e]
+      omega
+
+/-! ### Membership in NP -/
+
+/-- **MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem multiModeRcpspFeasibility_mem_NP :
+    multiModeRcpspFeasibilityDec ∈ Cslib.Complexity.NP := by
+  classical
+  refine ⟨Polynomial.C 25 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
+  cases hx : bitDecode (α := MultiModeRcpspFeasibilityInstance) x with
+  | none =>
+    simp [multiModeRcpspFeasibilityDec, hx, verify_of_decode_none_left hx]
+  | some i =>
+    simp only [multiModeRcpspFeasibilityDec, hx, decide_eq_true_eq]
+    constructor
+    · rintro ⟨hw, μ, hμ, hsum⟩
+      -- The mode assignment, extended by `0` beyond the activities.
+      let ν : ℕ → ℕ := fun j => if h : j < i.2.1.length then μ ⟨j, h⟩ else 0
+      have hνμ : ∀ j : Fin i.2.1.length, ν j = μ j := fun j => by simp [ν, j.isLt]
+      have hν : ∀ j < i.2.1.length, ν j < (i.2.1.getD j []).length := by
+        intro j hj
+        have := hμ ⟨j, hj⟩
+        rw [hνμ ⟨j, hj⟩, List.getD_eq_getElem _ _ hj]
+        simpa using this
+      have hcap : ∀ k < i.1, total i ν i.2.1.length k ≤ i.2.2.getD k 0 := by
+        intro k hk
+        have := hsum k hk
+        convert this using 1
+        simp only [total]
+        rw [← Fin.sum_univ_eq_sum_range]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [hνμ j, List.getD_eq_getElem _ _ j.isLt, List.get_eq_getElem]
+      refine ⟨bitEncode (certificateOf i ν), ?_, ?_⟩
+      · simpa using length_certificateOf_le_of_decode hx hw hν hcap
+      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
+        exact check_complete hw hν hcap
+    · rintro ⟨w, -, hv⟩
+      cases hw : bitDecode (α := Certificate) w with
+      | none => simp [verify_of_decode_none_right hw] at hv
+      | some T =>
+        rw [verify_of_decode hx hw] at hv
+        exact check_sound hv
+
 end MetaMathlibExt.Complexity.NPComplete.MultiModeRcpspFeasibility
