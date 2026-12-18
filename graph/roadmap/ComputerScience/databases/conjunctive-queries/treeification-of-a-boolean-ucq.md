@@ -2,9 +2,9 @@
 
 Fix a finite relational signature $\tau$ (without individual constants).
 
-- A *Boolean conjunctive query* (BCQ) over $\tau$ is a first-order sentence $Q = \exists \bar x\,\bigwedge_i \alpha_i$ where each $\alpha_i$ is a positive relational $\tau$-atom. Its *associated $\tau$-structure* (also written $Q$) has the set of variables in $\bar x$ as domain and the atoms $\alpha_i$ as facts. Its *size* $|Q|$ is its length as a formula. A BCQ $Q$ is *acyclic* if its associated $\tau$-structure is acyclic.
-- A *union of Boolean conjunctive queries* (UCQ) over $\tau$ is a finite disjunction $q = \bigvee_i Q_i$ of BCQs over $\tau$. Its *size* $|q|$ is its length as a formula and its *height* is $h = \max_i |Q_i|$.
-- For a BCQ $Q$ over $\tau$, its *treeification* $\chi_\tau Q$ in signature $\tau$ is the disjunction of all acyclic BCQs $T$ over $\tau$ (up to variable renaming) having at most $3|Q|$ atoms such that $T \models Q$ (every $\tau$-structure satisfying $T$ satisfies $Q$). For a UCQ $q = \bigvee_i Q_i$ over $\tau$, its *treeification* is $\chi_\tau q = \bigvee_i \chi_\tau Q_i$.
+- A *Boolean conjunctive query* (BCQ) over $\tau$ is the existential closure $Q = \exists \bar x\,\bigwedge_{j=1}^m \alpha_j$ of a nonempty finite conjunction of positive relational $\tau$-atoms, where $\bar x$ consists precisely of the variables occurring in $\alpha_1, \dots, \alpha_m$ (no vacuous binders). Its *associated $\tau$-structure* (also written $Q$) has the set of variables in $\bar x$ as domain and the atoms $\alpha_j$ as facts. Its *atom count* $m(Q)$ is the number of distinct atoms in its body, while its *size* $|Q|$ is its length as a formula. A BCQ $Q$ is *acyclic* if its associated $\tau$-structure is acyclic.
+- A *union of Boolean conjunctive queries* (UCQ) over $\tau$ is a finite disjunction $q = \bigvee_i Q_i$ of BCQs over $\tau$. Its *size* $|q|$ is its length as a formula, and its *height* is $h = \max_i |Q_i|$ (the maximum formula length of its disjuncts).
+- For a BCQ $Q$ over $\tau$ with atom count $m(Q)$, its *treeification* $\chi_\tau Q$ in signature $\tau$ is the finite disjunction of all acyclic BCQs $T$ over $\tau$ (one representative per class up to variable renaming and reordering or deduplication of body atoms, with no vacuous binders) having atom count at most $3 m(Q)$ such that $T \models Q$ (every $\tau$-structure satisfying $T$ satisfies $Q$). For a UCQ $q = \bigvee_i Q_i$ over $\tau$, its *treeification* is $\chi_\tau q = \bigvee_i \chi_\tau Q_i$.
 
 ## Depends on
 

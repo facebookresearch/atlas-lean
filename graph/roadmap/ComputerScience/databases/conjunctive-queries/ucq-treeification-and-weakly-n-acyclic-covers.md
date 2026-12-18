@@ -1,6 +1,6 @@
 # Treeification of unions of conjunctive queries over the guarded fragment
 
-Let $\tau$ be a finite relational signature consisting of $r$ relation symbols of maximum arity $w$, let $q = \bigvee_i Q_i$ be a Boolean union of conjunctive queries over $\tau$ of height $h = \max_i |Q_i|$, and let $\chi_\tau q$ be its [treeification](treeification-of-a-boolean-ucq.md).
+Let $\tau$ be a finite relational signature consisting of $r$ relation symbols of maximum arity $w$, let $q = \bigvee_i Q_i$ be a Boolean union of conjunctive queries over $\tau$ of formula-length size $|q|$ and height $h = \max_i |Q_i|$ (maximum formula length of a disjunct), and let $\chi_\tau q$ be its [treeification](treeification-of-a-boolean-ucq.md).
 
 1. For every $\tau$-structure $\mathfrak A$, if there is a [guarded tree-decomposable](guarded-bisimulation-invariants-and-weakly-n-acyclic-covers.md) homomorphism $\eta : Q_i \to \mathfrak A$ for some disjunct $Q_i$, then $\mathfrak A \models \chi_\tau q$.
 2. Every acyclic Boolean conjunctive query over $\tau$ is equivalent to a sentence of $\mathrm{GF}[\tau]$ (hence so is $\chi_\tau q$), and for every sentence $\phi \in \mathrm{GF}[\tau]$,
@@ -9,7 +9,7 @@ Let $\tau$ be a finite relational signature consisting of $r$ relation symbols o
     \phi \models q \iff \phi \models \chi_\tau q.
     $$
 
-3. The size of $\chi_\tau q$ is at most $r^{O(h)} (hw)^{O(hw)}$, and $\chi_\tau q$ can be constructed in time $|q|\, r^{O(h)} (hw)^{O(hw)}$.
+3. The formula-length size of $\chi_\tau q$ is at most $r^{O(h)} (hw)^{O(hw)}$, and $\chi_\tau q$ can be constructed in time $|q|\, r^{O(h)} (hw)^{O(hw)}$.
 4. For every [weakly $N$-acyclic](guarded-bisimulation-invariants-and-weakly-n-acyclic-covers.md) guarded bisimilar cover $\pi : \mathfrak B \xrightarrow{\sim} \mathfrak A$ of $\tau$-structures, every $\phi \in \mathrm{GF}[\tau]$, and every Boolean union of conjunctive queries $q$ over $\tau$ of height $h \le N$,
 
     $$
