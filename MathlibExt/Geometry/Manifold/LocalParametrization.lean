@@ -148,6 +148,19 @@ private theorem levelParam_exists_contDiff_extension
   have hy' : y ∈ Metric.closedBall x χ.rIn := Metric.ball_subset_closedBall hy
   simp [h, χ.one_of_mem_closedBall hy']
 
+/-- Suppose that, in the coordinates `e : E ≃ G × F`, the set `S` agrees on `V` with the graph
+of `g` over `U₀`, and that `h = g` on `U`. If `x ∈ V ∩ S` and `(e x).1 ∈ U`, then `x` is the
+point `e.symm ((e x).1, h (e x).1)` of the graph of `h`. -/
+private theorem levelParam_symm_graph
+    {E G F : Type*} (e : E ≃ G × F) {g h : G → F} {U₀ U : Set G} {V S : Set E} {x : E}
+    (heq : Set.EqOn h g U)
+    (hgraph : V ∩ S = V ∩ e ⁻¹' {p : G × F | p.1 ∈ U₀ ∧ p.2 = g p.1})
+    (hx : x ∈ V ∩ S) (hu : (e x).1 ∈ U) :
+    e.symm ((e x).1, h (e x).1) = x := by
+  rw [hgraph] at hx
+  rw [e.symm_apply_eq]
+  exact Prod.ext rfl ((heq hu).trans hx.2.2.symm)
+
 private theorem levelParam_image_eq
     {E G F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -173,18 +186,10 @@ private theorem levelParam_image_eq
       exact hmem
     exact hlevel.2
   · rintro ⟨hxW, hxS⟩
-    have hxgraph : x ∈ V ∩ e ⁻¹' {p : G × F |
-        p.1 ∈ U₀ ∧ p.2 = g p.1} := by
-      rw [← hgraph]
-      exact ⟨hxW.1, hxS⟩
     let u := (e x).1
     have hu : u ∈ U := hxW.2
-    have hφx : e.symm (u, h u) = x := by
-      apply e.injective
-      rw [e.apply_symm_apply]
-      apply Prod.ext
-      · rfl
-      · exact (heq hu).trans hxgraph.2.2.symm
+    have hφx : e.symm (u, h u) = x :=
+      levelParam_symm_graph e.toEquiv heq hgraph ⟨hxW.1, hxS⟩ hu
     refine ⟨u, ⟨hu, ?_⟩, hφx⟩
     change e.symm (u, h u) ∈ V ∩ e ⁻¹' {p : G × F | p.1 ∈ U}
     rw [hφx]
@@ -237,17 +242,8 @@ theorem regularLevelSet_localParametrization
     apply Filter.inter_mem hV₀
     change (Prod.fst ∘ e) ⁻¹' U ∈ 𝓝 x₀
     exact (continuous_fst.comp e.continuous).continuousAt.preimage_mem_nhds hUnhds
-  have hx₀graph : x₀ ∈ V₀ ∩ e ⁻¹'
-      {p : EuclideanSpace ℝ (Fin k) × EuclideanSpace ℝ (Fin m) |
-        p.1 ∈ U₀ ∧ p.2 = g p.1} := by
-    rw [← hgraph]
-    exact ⟨mem_of_mem_nhds hV₀, by simp⟩
-  have hφu₀ : φ u₀ = x₀ := by
-    apply e.injective
-    rw [e.apply_symm_apply]
-    apply Prod.ext
-    · rfl
-    · exact (hhg hu₀).trans hx₀graph.2.2.symm
+  have hφu₀ : φ u₀ = x₀ :=
+    levelParam_symm_graph e.toEquiv hhg hgraph ⟨mem_of_mem_nhds hV₀, rfl⟩ hu₀
   have hφdiff : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin k))
       𝓘(ℝ, EuclideanSpace ℝ (Fin (k + m))) 1 φ := by
     apply contMDiff_iff_contDiff.mpr

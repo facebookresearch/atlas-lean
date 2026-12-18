@@ -17,7 +17,9 @@ public import MathlibExt.NumberTheory.Digits.OrdinaryMomentRecurrence
 # Irwin measures and digit strings
 
 This module defines Irwin sums, digit-string measures, and their ordinary and complementary
-moments. It gives the digit count of zero and the value and Dirac mass of the empty string.
+moments. It gives the digit count of zero, the value of a digit string that is empty, a
+concatenation or a digit followed by a string, the bound $b^{|X|}$ on the value of a string
+$X$, and the Dirac mass of the empty string.
 
 ## References
 
@@ -336,6 +338,62 @@ Source: Jean-François Burnol, *Measures for the Summation of Irwin
 Series*, INTEGERS 26 (2026), Article A11, Notation and Terminology. -/
 public theorem stringValue_nil (b : ℕ) : stringValue b [] = 0 := by
   rfl
+
+private theorem foldl_stringValue (b : ℕ) :
+    ∀ (Z : List (Fin b)) (m : ℕ),
+      Z.foldl (fun n a => b * n + a.val) m =
+        m * b ^ Z.length + Z.foldl (fun n a => b * n + a.val) 0 := by
+  intro Z
+  induction Z with
+  | nil => intro m; simp
+  | cons a Z ih =>
+    intro m
+    simp only [List.length_cons, List.foldl_cons, pow_succ', mul_zero, zero_add]
+    rw [ih (b * m + a.val), ih a.val]
+    ring
+
+/-- **Value of a concatenated digit string.** For a natural number $b$ and strings $A$ and $Z$
+of base-$b$ digits, the integer value of the string $A Z$, which is $A$ followed by $Z$, is the
+integer value of $A$ times $b^{|Z|}$ plus the integer value of $Z$, where $|Z|$ is the length of
+$Z$. -/
+public theorem stringValue_append (b : ℕ) (A Z : List (Fin b)) :
+    stringValue b (A ++ Z) = stringValue b A * b ^ Z.length + stringValue b Z := by
+  unfold stringValue
+  rw [List.foldl_append, foldl_stringValue]
+
+/-- **Value of a digit string with a first digit.** For a natural number $b$, a digit
+$a < b$ and a string $X$ of base-$b$ digits, the integer value of the string $a X$ is
+$a \cdot b^{|X|}$ plus the integer value of $X$.
+
+Source: Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
+Article A11, Notation and Terminology. -/
+public theorem stringValue_cons (b : ℕ) (a : Fin b) (X : List (Fin b)) :
+    stringValue b (a :: X) = a.val * b ^ X.length + stringValue b X := by
+  unfold stringValue
+  simp only [List.foldl_cons]
+  rw [foldl_stringValue]
+  simp
+
+/-- **Value bound of a digit string.** For a natural number $b$ and a string $X$ of base-$b$
+digits, the integer value of $X$ is less than $b^{|X|}$, where $|X|$ is the length of $X$. -/
+public theorem stringValue_lt (b : ℕ) (X : List (Fin b)) :
+    stringValue b X < b ^ X.length := by
+  induction X with
+  | nil => simp [stringValue]
+  | cons a X ih =>
+    rw [stringValue_cons]
+    have ha : a.val < b := a.isLt
+    have h1 : a.val * b ^ X.length + stringValue b X < (a.val + 1) * b ^ X.length := by
+      have e : (a.val + 1) * b ^ X.length = a.val * b ^ X.length + b ^ X.length := by
+        rw [add_mul, one_mul]
+      omega
+    have h2 : (a.val + 1) * b ^ X.length ≤ b * b ^ X.length :=
+      Nat.mul_le_mul_right _ (Nat.succ_le_of_lt ha)
+    calc a.val * b ^ X.length + stringValue b X
+        < (a.val + 1) * b ^ X.length := h1
+      _ ≤ b * b ^ X.length := h2
+      _ = b ^ (X.length + 1) := by rw [pow_succ']
+      _ = b ^ (a :: X).length := rfl
 
 /-- **The atom of the empty string is the unit Dirac mass at the origin.** For every natural
 number $b$, the atom $b^{-|X|}\,\delta_{n(X)/b^{|X|}}$ of a base-$b$ digit string $X$ is the

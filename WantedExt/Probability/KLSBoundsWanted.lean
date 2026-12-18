@@ -6,15 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# KLS source bounds and comparison requests
--/
 module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.KLSLowerBound
 public import MathlibExt.Probability.Geometry.KLSPoincareCheeger
+public import MathlibExt.Probability.Geometry.StdGaussianInverseCheeger
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+
+/-!
+# KLS source bounds and comparison requests
+-/
 
 @[expose] public section
 
@@ -99,16 +101,6 @@ Source: Klartag, arXiv:2303.14938v1, Theorem 1.2. -/
 public theorem_wanted klartag2023_bound :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
       dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.sqrt (Real.log n))
-
-/-- **Inverse Cheeger constant of the standard Gaussian.** For every $n \ge 1$, the standard
-Gaussian measure on $\mathbb{R}^n$ has inverse Cheeger constant exactly $\sqrt{\pi/2}$.
-
-Source: optimizationproblems `constants/20c.md`, classical Gaussian row;
-the Gaussian isoperimetric theorem supplies the minimizing half-space claim. -/
-public theorem_wanted stdGaussian_inverseCheeger (n : ℕ) (hn : 0 < n) :
-    inverseCheegerConstant
-      (ProbabilityTheory.stdGaussian (EuclideanSpace ℝ (Fin n))) =
-        ENNReal.ofReal (Real.sqrt (Real.pi / 2))
 
 /-- **Lower Poincaré–Cheeger comparison with coefficient 1/π.** Let $n \ge 1$ and let $\mu$ be an
 isotropic log-concave probability measure on $\mathbb{R}^n$, with inverse Cheeger constant

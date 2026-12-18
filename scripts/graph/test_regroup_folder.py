@@ -173,7 +173,6 @@ class Fixture:
         self.write(".gitignore", "__pycache__/\n")
         self.write("scripts/taxonomy.json", taxonomy_text(TAXONOMY))
         self.write("scripts/card-moves.jsonl", "")
-        self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {}}) + "\n")
         for path, text in LEAN.items():
             self.write(path, text)
         rows: dict[str, list[dict]] = {}

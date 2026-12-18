@@ -105,7 +105,7 @@ def ons_spinCoefficientIdentity (L : ℕ) [Fact (2 < L)] (x : ℝ) : Prop :=
         (ons_spinPhase L a) (ons_spinPhase L b)).det
 
 lemma ons_spinKacWardAt_iff_coefficientIdentity
-    (L : ℕ) [NeZero L] [Fact (2 < L)] (x : ℝ) :
+    (L : ℕ) [Fact (2 < L)] (x : ℝ) :
     ons_spinKacWardAt L x ↔ ons_spinCoefficientIdentity L x := by
   let : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
   unfold ons_spinKacWardAt ons_spinCoefficientIdentity

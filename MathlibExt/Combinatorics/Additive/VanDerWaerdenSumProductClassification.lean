@@ -123,7 +123,7 @@ private theorem blockValue_add_period {n p : ℕ} [NeZero p] (w : Fin p → ZMod
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hl
   rw [blockProd_add, ← mul_assoc, hprod i]
 
-private theorem reduce_block_length {n p b : ℕ} [NeZero p] (a : ℕ → ZMod n)
+private theorem reduce_block_length {n p b : ℕ} (a : ℕ → ZMod n)
     (h : ∀ s l, b ≤ l → blockValue a s (l + p) = blockValue a s l) {s l : ℕ} (hl : b ≤ l) :
     blockValue a s l = blockValue a s ((l - b) % p + b) := by
   have aux (q r : ℕ) :

@@ -11,11 +11,16 @@ module
 public import CSLibExt.Computability.Complexity.QuantumGates.CircuitSemantics
 public import CSLibExt.Computability.Complexity.QuantumGates.InputFraming
 public import Mathlib.Analysis.Asymptotics.SuperpolynomialDecay
+public import Mathlib.Computability.Partrec
 
 /-!
 # One-way puzzles
 
-A circuit presentation of the classical-output quantum definition of Khurana and Tomer.
+A circuit presentation of the classical-output quantum definition of Khurana and Tomer, against
+adversaries with classical advice (`oneWayPuzzle`) and against adversaries that also receive
+quantum advice states, as in the source (`oneWayPuzzleQuantumAdvice`). Security against
+quantum-advice adversaries implies security against classical-advice ones
+(`oneWayPuzzle_of_oneWayPuzzleQuantumAdvice`).
 -/
 
 @[expose] public section
@@ -185,5 +190,187 @@ def oneWayPuzzle (S : QuantumProcedure (List Bool × List Bool))
     ∀ A : NonuniformAdversary,
       Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
         (adversarySuccess S V A)
+
+/-- A non-uniform polynomial-size quantum adversary family with quantum advice: a classical-advice
+family (`NonuniformAdversary`) together with, for each security parameter `n`, a unit state
+vector `adviceState n` on `adviceQubits(n)` qubits, for a polynomial `adviceQubits`. On the framed
+input of `(1^n, s)` and the classical advice, the first `adviceQubits(n)` ancillas of the procedure
+start in the advice state and the other ancillas start in `0`, so the advice register must fit
+among the ancillas (`adviceQubits_le`). The advice state is an arbitrary unit vector; no
+computability or efficiency condition is imposed on its dependence on `n`.
+
+The advice states here are pure state vectors; the source's advice states `ρ_n` may be mixed.
+
+Source: Dakshita Khurana and Kabir Tomer, "Commitments from Quantum One-Wayness", STOC 2024,
+arXiv:2310.11526v4, Section 3.1 (p. 12): a quantum polynomial-sized adversary is a family of
+polynomial-size quantum circuits `{C_n}` with a family of states `{ρ_n}` such that `C_n` obtains
+ancilla registers set to `ρ_n`. -/
+structure QuantumAdviceAdversary extends NonuniformAdversary where
+  /-- The number of advice qubits, a polynomial in the security parameter. -/
+  adviceQubits : Polynomial ℕ
+  /-- The advice state for each security parameter. -/
+  adviceState : (n : ℕ) → Fin (2 ^ adviceQubits.eval n) → ℂ
+  adviceState_norm : ∀ n, sqNorm (adviceState n) = 1
+  adviceQubits_le : ∀ (n : ℕ) (s : List Bool), adviceQubits.eval n ≤
+    procedure.ancillas.eval (bitEncode ((List.replicate n true, s), advice n)).length
+
+/-- Initial state of a quantum-advice adversary on the framed input `x` for `(1^n, s)`: the
+basis state of `x`, followed by the advice state for `n` on the first `adviceQubits(n)` ancillas
+and `0` on the remaining ancillas.
+
+Source: Khurana and Tomer, arXiv:2310.11526v4, Section 3.1 (p. 12), where `C_n` obtains ancilla
+registers set to `ρ_n`; the placement of the advice register is a presentation choice made here. -/
+noncomputable def QuantumAdviceAdversary.initState (A : QuantumAdviceAdversary) (n : ℕ)
+    (s : List Bool) : Fin (2 ^ A.procedure.qubits (A.input n s)) → ℂ :=
+  tensorProd (basisState (A.input n s))
+    (fun t => tensorProd (A.adviceState n)
+      (zeroState (A.procedure.ancillas.eval (A.input n s).length - A.adviceQubits.eval n))
+      (Fin.cast (by
+        have h : A.adviceQubits.eval n ≤ A.procedure.ancillas.eval (A.input n s).length :=
+          A.adviceQubits_le n s
+        rw [Nat.add_sub_cancel' h]) t))
+
+/-- Born weight of a computational-basis outcome of a quantum-advice adversary run on the framed
+input for `(1^n, s)`.
+
+Source: derived here, as `QuantumProcedure.outcomeProb`. -/
+noncomputable def QuantumAdviceAdversary.outcomeProb (A : QuantumAdviceAdversary) (n : ℕ)
+    (s : List Bool) (y : Fin (2 ^ A.procedure.qubits (A.input n s))) : ℝ :=
+  Complex.normSq (applyCircuit (A.procedure.qubits (A.input n s))
+    (A.procedure.gates (A.input n s)) (A.initState n s) y)
+
+private theorem sqNorm_comp_cast {a b : ℕ} (h : 2 ^ a = 2 ^ b) (ψ : Fin (2 ^ b) → ℂ) :
+    sqNorm (fun t : Fin (2 ^ a) => ψ (Fin.cast h t)) = sqNorm ψ := by
+  unfold sqNorm
+  exact Fintype.sum_equiv (finCongr h) _ _ (fun _ => rfl)
+
+/-- The initial state of a quantum-advice adversary is a unit vector.
+
+Source: derived here. -/
+theorem QuantumAdviceAdversary.sqNorm_initState (A : QuantumAdviceAdversary) (n : ℕ)
+    (s : List Bool) : sqNorm (A.initState n s) = 1 := by
+  unfold initState
+  refine (sqNorm_tensorProd _ _).trans ?_
+  rw [sqNorm_basisState, one_mul, sqNorm_comp_cast, sqNorm_tensorProd, A.adviceState_norm,
+    sqNorm_zeroState, one_mul]
+
+/-- Each outcome of a quantum-advice adversary has nonnegative probability.
+
+Source: derived here. -/
+theorem QuantumAdviceAdversary.outcomeProb_nonneg (A : QuantumAdviceAdversary) (n : ℕ)
+    (s : List Bool) (y : Fin (2 ^ A.procedure.qubits (A.input n s))) :
+    0 ≤ A.outcomeProb n s y :=
+  Complex.normSq_nonneg _
+
+/-- The outcome weights of a quantum-advice adversary sum to one; with
+`QuantumAdviceAdversary.outcomeProb_nonneg` they form a probability distribution on the outcomes.
+
+Source: derived here. -/
+theorem QuantumAdviceAdversary.sum_outcomeProb (A : QuantumAdviceAdversary) (n : ℕ)
+    (s : List Bool) :
+    ∑ y : Fin (2 ^ A.procedure.qubits (A.input n s)), A.outcomeProb n s y = 1 := by
+  have h := (sqNorm_applyCircuit (A.procedure.gates_wellFormed (A.input n s))
+    (A.initState n s)).trans (A.sqNorm_initState n s)
+  simp only [sqNorm, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re] at h
+  exact h
+
+/-- Probability that the classical output of a quantum-advice adversary on `(1^n, s)` satisfies a
+Boolean predicate.
+
+Source: derived here, as `QuantumProcedure.eventProb`. -/
+noncomputable def QuantumAdviceAdversary.eventProb (A : QuantumAdviceAdversary) (n : ℕ)
+    (s : List Bool) (event : List Bool → Bool) : ℝ :=
+  ∑ y : Fin (2 ^ A.procedure.qubits (A.input n s)),
+    if event (A.procedure.output (A.input n s) y) = true then A.outcomeProb n s y else 0
+
+/-- Success probability of a quantum-advice adversary, with independent sampler and adversary
+measurements: the adversary receives the puzzle with `1^n`, its classical advice and its advice
+state, and any accepted key counts as success.
+
+Source: Khurana and Tomer, arXiv:2310.11526v4, Definition 3.2 (security), the probability
+`Pr[Ver(A(s), s) = ⊤]` over `(k, s) ← Samp(1^n)`. -/
+noncomputable def quantumAdviceSuccess
+    (S : QuantumProcedure (List Bool × List Bool))
+    (V : List Bool → List Bool → Bool) (A : QuantumAdviceAdversary) (n : ℕ) : ℝ :=
+  let x := List.replicate n true
+  ∑ y : Fin (2 ^ S.qubits x),
+    S.outcomeProb x y * A.eventProb n (S.output x y).1 (V (S.output x y).1)
+
+/-- **One-way puzzles** (Khurana and Tomer, Definition 3.2), specified as a predicate on
+sampler/verifier pairs: the verifier `V` (on puzzle and key) is computable, a quantum
+polynomial-time sampler on `1^n` produces classical puzzle/key pairs, honest verification fails
+with negligible probability, and every non-uniform polynomial-size quantum adversary family with
+quantum advice states (`QuantumAdviceAdversary`) produces an accepted key from the puzzle with
+negligible probability. The advice states are pure state vectors; the source's advice states may
+be mixed. This records the definition without asserting existence of one-way puzzles.
+
+It differs from `oneWayPuzzle` in two ways, both following the source: the adversaries also
+receive quantum advice states, and the verifier is required to be computable (the source's
+verifier is an unbounded algorithm that halts on every input), where `oneWayPuzzle` allows any
+Boolean function. It implies `oneWayPuzzle` (`oneWayPuzzle_of_oneWayPuzzleQuantumAdvice`). The
+circuit model, probabilities and negligibility are those of `oneWayPuzzle`.
+
+Source: Dakshita Khurana and Kabir Tomer, "Commitments from Quantum One-Wayness", STOC 2024,
+arXiv:2310.11526v4, Definition 3.2 (pp. 13–14) and Section 3.1 (p. 12). -/
+def oneWayPuzzleQuantumAdvice (S : QuantumProcedure (List Bool × List Bool))
+    (V : List Bool → List Bool → Bool) : Prop :=
+  Computable₂ V ∧
+    Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
+      (honestFailure S V) ∧
+    ∀ A : QuantumAdviceAdversary,
+      Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
+        (quantumAdviceSuccess S V A)
+
+/-- A classical-advice adversary as a quantum-advice adversary with an empty advice register.
+
+Source: derived here. -/
+noncomputable def QuantumAdviceAdversary.ofNonuniform (A : NonuniformAdversary) :
+    QuantumAdviceAdversary where
+  toNonuniformAdversary := A
+  adviceQubits := 0
+  adviceState n := zeroState ((0 : Polynomial ℕ).eval n)
+  adviceState_norm n := sqNorm_zeroState _
+  adviceQubits_le n s := by simp
+
+/-- With an empty advice register, the initial state is the zero-ancilla initial state of the
+classical-advice adversary.
+
+Source: derived here. -/
+theorem QuantumAdviceAdversary.initState_ofNonuniform (A : NonuniformAdversary) (n : ℕ)
+    (s : List Bool) :
+    (ofNonuniform A).initState n s =
+      bqpInitState (A.input n s) (A.procedure.ancillas.eval (A.input n s).length) := by
+  funext t
+  simp only [initState, ofNonuniform, bqpInitState, tensorProd, zeroState, Polynomial.eval_zero,
+    pow_zero, Nat.mod_one, Nat.div_one, ite_true, one_mul]
+  rfl
+
+/-- An empty advice register does not change event probabilities.
+
+Source: derived here. -/
+theorem QuantumAdviceAdversary.eventProb_ofNonuniform (A : NonuniformAdversary) (n : ℕ)
+    (s : List Bool) (event : List Bool → Bool) :
+    (ofNonuniform A).eventProb n s event = A.procedure.eventProb (A.input n s) event := by
+  simp only [eventProb, outcomeProb, initState_ofNonuniform, QuantumProcedure.eventProb,
+    QuantumProcedure.outcomeProb]
+  rfl
+
+/-- **Quantum-advice security implies classical-advice security**: a one-way puzzle against
+quantum-advice adversaries (`oneWayPuzzleQuantumAdvice`) is a one-way puzzle against
+classical-advice adversaries (`oneWayPuzzle`), since a classical-advice adversary is a
+quantum-advice adversary with an empty advice register and the same success probability.
+
+Source: derived here. -/
+theorem oneWayPuzzle_of_oneWayPuzzleQuantumAdvice
+    {S : QuantumProcedure (List Bool × List Bool)} {V : List Bool → List Bool → Bool}
+    (h : oneWayPuzzleQuantumAdvice S V) : oneWayPuzzle S V := by
+  refine ⟨h.2.1, fun A => ?_⟩
+  have hA := h.2.2 (QuantumAdviceAdversary.ofNonuniform A)
+  have heq : quantumAdviceSuccess S V (QuantumAdviceAdversary.ofNonuniform A) =
+      adversarySuccess S V A := by
+    funext n
+    simp only [quantumAdviceSuccess, adversarySuccess,
+      QuantumAdviceAdversary.eventProb_ofNonuniform]
+  rwa [heq] at hA
 
 end Cslib.OneWayPuzzleWanted

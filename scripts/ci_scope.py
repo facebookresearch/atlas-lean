@@ -37,7 +37,6 @@ import sys
 # The graph's data files outside the wiki's folder, which graph checks read and the Lean build does not.
 GRAPH_FILES = frozenset({
     "scripts/taxonomy.json",
-    "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
     "scripts/mathgraph-map.jsonl",
 })

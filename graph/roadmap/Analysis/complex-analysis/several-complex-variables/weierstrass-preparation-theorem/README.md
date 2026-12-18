@@ -1,5 +1,6 @@
 # Weierstrass preparation theorem
 
+- [The geometric discriminant of slice zeros](geometric-discriminant/README.md)
 - [Tail Proj](tail-proj.md)
 - [Taylor Coeff comp tail Proj](taylor-coeff-comp-tail-proj.md)
 - [Taylor Series eval zero](taylor-series-eval-zero.md)

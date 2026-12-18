@@ -7,7 +7,11 @@ Let $\rho(G_A, G_B)$ be the probability that a single mutant at a uniformly rand
 - if $G_A = G_B$, $\rho(G_A, G_B) = 1/N$ for every connected graph;
 - if $G_A \ne G_B$, $\rho(G_A, G_B)$ can be above or below $1/N$, even when $G_A$ and $G_B$ are isomorphic but not identical (for two differently labelled 4-vertex Stars the value is $63/208 \approx 0.303 > 1/4$).
 
-A mutant that disperses on more edges than the resident tends to have $\rho > 1/N$, but this is not monotone: adding edges to $G_A$ can lower $\rho(G_A, K_N)$ (on 6 sites, a cycle with a pendant vertex beats the graph obtained by joining its degree-3 vertex to all others), and among regular graphs with the same degree $\rho(\cdot, K_N)$ can differ, so the isothermal theorem does not extend to two graphs.
+Adding edges to $G_A$ can lower $\rho(G_A, K_N)$ (on 6 sites, a cycle with a pendant vertex beats the graph obtained by joining its degree-3 vertex to all others), and among regular graphs with the same degree $\rho(\cdot, K_N)$ can differ.
+
+## Remarks
+
+The source's claims beyond the statement above. In the small graphs they compared, Tkadlec et al. (2023, [Section 2.3](https://pmc.ncbi.nlm.nih.gov/articles/PMC10684346/#s2c)) found that mutants tended to fix more often on dispersal graphs with higher edge counts. With a complete graph for residents, this is also the usual pattern for $\rho(G_A,K_N)$, but adding edges can reverse it ([Section 3.3](https://pmc.ncbi.nlm.nih.gov/articles/PMC10684346/#s3c)). The equal-degree examples show why the single-graph isothermal theorem of Lieberman, Hauert and Nowak (2005) does not extend to this two-graph setting ([Section 3.5](https://pmc.ncbi.nlm.nih.gov/articles/PMC10684346/#s3e), reference [12] in Tkadlec et al.).
 
 ## Proof depends on
 

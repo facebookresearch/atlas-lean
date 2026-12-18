@@ -190,10 +190,6 @@ theorem hillDeriv_nonpos {α : ℝ} (n : ℕ) {x : ℝ} (hα : 0 ≤ α) (hx : 0
   have : 0 ≤ α * n * x ^ (n - 1) := by positivity
   linarith
 
-theorem loopGain_nonneg {α₁ α₂ : ℝ} (β γ : ℕ) {u v : ℝ} (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂)
-    (hu : 0 ≤ u) (hv : 0 ≤ v) : 0 ≤ loopGain α₁ α₂ β γ u v :=
-  mul_nonneg_of_nonpos_of_nonpos (hillDeriv_nonpos β hα₁ hv) (hillDeriv_nonpos γ hα₂ hu)
-
 /-! ### Linearization -/
 
 section Linearization
@@ -205,7 +201,8 @@ variable {α₁ α₂ : ℝ} {β γ : ℕ} {u v : ℝ}
 theorem eigenvalues_eq (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hu : 0 ≤ u) (hv : 0 ≤ v) :
     eigenvalues α₁ α₂ β γ u v =
       {((-1 + √(loopGain α₁ α₂ β γ u v) : ℝ) : ℂ), ((-1 - √(loopGain α₁ α₂ β γ u v) : ℝ) : ℂ)} := by
-  have hP := loopGain_nonneg β γ hα₁ hα₂ hu hv
+  have hP : 0 ≤ loopGain α₁ α₂ β γ u v :=
+    mul_nonneg_of_nonpos_of_nonpos (hillDeriv_nonpos β hα₁ hv) (hillDeriv_nonpos γ hα₂ hu)
   set s := √(loopGain α₁ α₂ β γ u v) with hs_def
   have hs : (s : ℂ) ^ 2 = (hillDeriv α₁ β v : ℂ) * hillDeriv α₂ γ u := by
     rw [← Complex.ofReal_pow, hs_def, Real.sq_sqrt hP, loopGain, Complex.ofReal_mul]
@@ -227,7 +224,8 @@ theorem eigenvalues_eq (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hu : 0 ≤
 
 theorem isHurwitz_jacobian_iff (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hu : 0 ≤ u) (hv : 0 ≤ v) :
     (jacobian α₁ α₂ β γ u v).IsHurwitz ↔ loopGain α₁ α₂ β γ u v < 1 := by
-  have hP := loopGain_nonneg β γ hα₁ hα₂ hu hv
+  have hP : 0 ≤ loopGain α₁ α₂ β γ u v :=
+    mul_nonneg_of_nonpos_of_nonpos (hillDeriv_nonpos β hα₁ hv) (hillDeriv_nonpos γ hα₂ hu)
   have hs := Real.sqrt_nonneg (loopGain α₁ α₂ β γ u v)
   change (∀ μ ∈ eigenvalues α₁ α₂ β γ u v, μ.re < 0) ↔ _
   simp only [eigenvalues_eq hα₁ hα₂ hu hv, mem_insert_iff, mem_singleton_iff,
@@ -241,7 +239,8 @@ theorem isHurwitz_jacobian_iff (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hu
 
 theorem hasSaddleSpectrum_iff (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hu : 0 ≤ u) (hv : 0 ≤ v) :
     HasSaddleSpectrum α₁ α₂ β γ u v ↔ 1 < loopGain α₁ α₂ β γ u v := by
-  have hP := loopGain_nonneg β γ hα₁ hα₂ hu hv
+  have hP : 0 ≤ loopGain α₁ α₂ β γ u v :=
+    mul_nonneg_of_nonpos_of_nonpos (hillDeriv_nonpos β hα₁ hv) (hillDeriv_nonpos γ hα₂ hu)
   have hs := Real.sqrt_nonneg (loopGain α₁ α₂ β γ u v)
   simp only [HasSaddleSpectrum, eigenvalues_eq hα₁ hα₂ hu hv, mem_insert_iff, mem_singleton_iff,
     exists_eq_or_imp, exists_eq_left, Complex.ofReal_re]
@@ -255,7 +254,8 @@ theorem hasSaddleSpectrum_iff (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hu 
 
 theorem zero_mem_eigenvalues_iff (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hu : 0 ≤ u) (hv : 0 ≤ v) :
     0 ∈ eigenvalues α₁ α₂ β γ u v ↔ loopGain α₁ α₂ β γ u v = 1 := by
-  have hP := loopGain_nonneg β γ hα₁ hα₂ hu hv
+  have hP : 0 ≤ loopGain α₁ α₂ β γ u v :=
+    mul_nonneg_of_nonpos_of_nonpos (hillDeriv_nonpos β hα₁ hv) (hillDeriv_nonpos γ hα₂ hu)
   have hs := Real.sqrt_nonneg (loopGain α₁ α₂ β γ u v)
   rw [eigenvalues_eq hα₁ hα₂ hu hv]
   simp only [mem_insert_iff, mem_singleton_iff]

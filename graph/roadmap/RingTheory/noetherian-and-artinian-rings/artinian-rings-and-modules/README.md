@@ -7,6 +7,7 @@ Rings and modules satisfying the descending chain condition: Artinian modules an
 - [A finite-dimensional algebra over a field is Artinian](finite-dimensional-algebra-artinian.md)
 - [An Artinian integral domain is a field](artinian-domain-field.md)
 - [Strong Lefschetz for two monomial powers](strong-lefschetz-for-two-monomial-powers/README.md)
+- [High iterated images equal the stable image](eventual-image.md)
 - [Every prime ideal of an Artinian ring is maximal](artinian-prime-maximal.md)
 - [A commutative Artinian ring has finitely many maximal ideals](artinian-finitely-many-maximal.md)
 - [An Artinian ring has only finitely many prime ideals](artinian-finitely-many-primes.md)

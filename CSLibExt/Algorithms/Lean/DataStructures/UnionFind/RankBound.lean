@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.UnionFind.Union
 public import CSLibExt.Algorithms.Lean.DataStructures.UnionFind.Find
+import CSLibExt.Algorithms.Lean.DataStructures.UnionFind.Rank
 import Mathlib.Data.Nat.Log
 
 /-!
@@ -25,6 +26,8 @@ These are structural bounds, not machine-time or amortized bounds.
 @[expose] public section
 
 namespace Batteries.UnionFind
+
+open Cslib.Algorithms.Lean.UnionByRank (size_union)
 
 /-- States produced by the canonical public operations, excluding raw `link`. -/
 inductive Reachable : UnionFind → Prop
@@ -51,10 +54,6 @@ private theorem rank_find_eq (u : UnionFind) (x : Fin u.size) (i : Nat) :
   · have hfi : i < (u.find x).1.size := by simpa using hi
     simp only [rank, rankD_eq hfi, rankD_eq hi, getElem_find u x i hi]
   · simp only [rank, rankD, find_size, hi, ↓reduceDIte]
-
-private theorem size_union (u : UnionFind) (x y : Fin u.size) :
-    (u.union x y).size = u.size := by
-  simp only [union, size, arr_link, linkAux_size, find_size]
 
 private theorem rootD_union_eq_ite (u : UnionFind) (x y : Fin u.size) (i : Nat) :
     (u.union x y).rootD i =

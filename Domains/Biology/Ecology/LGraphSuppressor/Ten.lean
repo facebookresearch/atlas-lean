@@ -3925,612 +3925,425 @@ theorem lGraphTenNum_full (r : ℝ) : lGraphTenNum r 4 1 4 1 = lGraphTenDen r :=
 private theorem lumpedCut_lGraphTen_0_0_0_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 0 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_0_1, lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_1_0_1,
-    lGraphTenNum_zero, lGraphTenNum_0_0_0_1, lGraphTenNum_0_0_1_1, lGraphTenNum_0_1_0_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_0_1,
+    lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_1_0_1, lGraphTenNum_zero, lGraphTenNum_0_0_0_1,
+    lGraphTenNum_0_0_1_1, lGraphTenNum_0_1_0_1]
 
 private theorem lumpedCut_lGraphTen_0_0_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 1 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_1_0, lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_0_2_0,
-    lGraphTenNum_eq_1_0_1_0, lGraphTenNum_zero, lGraphTenNum_0_0_1_0, lGraphTenNum_0_0_1_1,
-    lGraphTenNum_0_0_2_0, lGraphTenNum_1_0_1_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_1_0,
+    lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_1_0_1_0, lGraphTenNum_zero,
+    lGraphTenNum_0_0_1_0, lGraphTenNum_0_0_1_1, lGraphTenNum_0_0_2_0, lGraphTenNum_1_0_1_0]
 
 private theorem lumpedCut_lGraphTen_0_0_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_0_1, lGraphTenNum_eq_0_0_1_0, lGraphTenNum_eq_0_0_1_1,
-    lGraphTenNum_eq_0_0_2_1, lGraphTenNum_eq_0_1_1_1, lGraphTenNum_eq_1_0_1_1, lGraphTenNum_0_0_0_1,
-    lGraphTenNum_0_0_1_0, lGraphTenNum_0_0_1_1, lGraphTenNum_0_0_2_1, lGraphTenNum_0_1_1_1,
-    lGraphTenNum_1_0_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_0_1,
+    lGraphTenNum_eq_0_0_1_0, lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_0_2_1,
+    lGraphTenNum_eq_0_1_1_1, lGraphTenNum_eq_1_0_1_1, lGraphTenNum_0_0_0_1, lGraphTenNum_0_0_1_0,
+    lGraphTenNum_0_0_1_1, lGraphTenNum_0_0_2_1, lGraphTenNum_0_1_1_1, lGraphTenNum_1_0_1_1]
 
 private theorem lumpedCut_lGraphTen_0_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_0_0_1_0, lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_0_0_2_1,
-    lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_1_0_2_0, lGraphTenNum_0_0_1_0, lGraphTenNum_0_0_2_0,
-    lGraphTenNum_0_0_2_1, lGraphTenNum_0_0_3_0, lGraphTenNum_1_0_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_0_0_1_0,
+    lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_0_0_2_1, lGraphTenNum_eq_0_0_3_0,
+    lGraphTenNum_eq_1_0_2_0, lGraphTenNum_0_0_1_0, lGraphTenNum_0_0_2_0, lGraphTenNum_0_0_2_1,
+    lGraphTenNum_0_0_3_0, lGraphTenNum_1_0_2_0]
 
 private theorem lumpedCut_lGraphTen_0_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_0_0_2_1,
-    lGraphTenNum_eq_0_0_3_1, lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_1_0_2_1, lGraphTenNum_0_0_1_1,
-    lGraphTenNum_0_0_2_0, lGraphTenNum_0_0_2_1, lGraphTenNum_0_0_3_1, lGraphTenNum_0_1_2_1,
-    lGraphTenNum_1_0_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_1_1,
+    lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_0_0_2_1, lGraphTenNum_eq_0_0_3_1,
+    lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_1_0_2_1, lGraphTenNum_0_0_1_1, lGraphTenNum_0_0_2_0,
+    lGraphTenNum_0_0_2_1, lGraphTenNum_0_0_3_1, lGraphTenNum_0_1_2_1, lGraphTenNum_1_0_2_1]
 
 private theorem lumpedCut_lGraphTen_0_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 3 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_0_0_3_1,
-    lGraphTenNum_eq_0_0_4_0, lGraphTenNum_eq_1_0_3_0, lGraphTenNum_0_0_2_0, lGraphTenNum_0_0_3_0,
-    lGraphTenNum_0_0_3_1, lGraphTenNum_0_0_4_0, lGraphTenNum_1_0_3_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_0_0_2_0,
+    lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_0_0_3_1, lGraphTenNum_eq_0_0_4_0,
+    lGraphTenNum_eq_1_0_3_0, lGraphTenNum_0_0_2_0, lGraphTenNum_0_0_3_0, lGraphTenNum_0_0_3_1,
+    lGraphTenNum_0_0_4_0, lGraphTenNum_1_0_3_0]
 
 private theorem lumpedCut_lGraphTen_0_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_2_1, lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_0_0_3_1,
-    lGraphTenNum_eq_0_0_4_1, lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_1_0_3_1, lGraphTenNum_0_0_2_1,
-    lGraphTenNum_0_0_3_0, lGraphTenNum_0_0_3_1, lGraphTenNum_0_0_4_1, lGraphTenNum_0_1_3_1,
-    lGraphTenNum_1_0_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_2_1,
+    lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_0_0_3_1, lGraphTenNum_eq_0_0_4_1,
+    lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_1_0_3_1, lGraphTenNum_0_0_2_1, lGraphTenNum_0_0_3_0,
+    lGraphTenNum_0_0_3_1, lGraphTenNum_0_0_4_1, lGraphTenNum_0_1_3_1, lGraphTenNum_1_0_3_1]
 
 private theorem lumpedCut_lGraphTen_0_0_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_0_0_4_0, lGraphTenNum_eq_0_0_4_1,
-    lGraphTenNum_eq_1_0_4_0, lGraphTenNum_0_0_3_0, lGraphTenNum_0_0_4_0, lGraphTenNum_0_0_4_1,
-    lGraphTenNum_1_0_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_0_0_3_0,
+    lGraphTenNum_eq_0_0_4_0, lGraphTenNum_eq_0_0_4_1, lGraphTenNum_eq_1_0_4_0, lGraphTenNum_0_0_3_0,
+    lGraphTenNum_0_0_4_0, lGraphTenNum_0_0_4_1, lGraphTenNum_1_0_4_0]
 
 private theorem lumpedCut_lGraphTen_0_0_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 0 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_3_1, lGraphTenNum_eq_0_0_4_0, lGraphTenNum_eq_0_0_4_1,
-    lGraphTenNum_eq_0_1_4_1, lGraphTenNum_eq_1_0_4_1, lGraphTenNum_0_0_3_1, lGraphTenNum_0_0_4_0,
-    lGraphTenNum_0_0_4_1, lGraphTenNum_0_1_4_1, lGraphTenNum_1_0_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_3_1,
+    lGraphTenNum_eq_0_0_4_0, lGraphTenNum_eq_0_0_4_1, lGraphTenNum_eq_0_1_4_1,
+    lGraphTenNum_eq_1_0_4_1, lGraphTenNum_0_0_3_1, lGraphTenNum_0_0_4_0, lGraphTenNum_0_0_4_1,
+    lGraphTenNum_0_1_4_1, lGraphTenNum_1_0_4_1]
 
 private theorem lumpedCut_lGraphTen_0_1_0_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 0 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_0_1, lGraphTenNum_eq_0_1_0_1, lGraphTenNum_eq_0_1_1_1,
-    lGraphTenNum_0_0_0_1, lGraphTenNum_0_1_0_1, lGraphTenNum_0_1_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_0_1,
+    lGraphTenNum_eq_0_1_0_1, lGraphTenNum_eq_0_1_1_1, lGraphTenNum_0_0_0_1, lGraphTenNum_0_1_0_1,
+    lGraphTenNum_0_1_1_1]
 
 private theorem lumpedCut_lGraphTen_0_1_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 1 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_0_1, lGraphTenNum_eq_0_0_1_0, lGraphTenNum_eq_0_1_1_0,
-    lGraphTenNum_eq_0_1_1_1, lGraphTenNum_eq_0_1_2_0, lGraphTenNum_eq_1_0_1_1, lGraphTenNum_0_0_0_1,
-    lGraphTenNum_0_0_1_0, lGraphTenNum_0_1_1_0, lGraphTenNum_0_1_1_1, lGraphTenNum_0_1_2_0,
-    lGraphTenNum_1_0_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_0_1,
+    lGraphTenNum_eq_0_0_1_0, lGraphTenNum_eq_0_1_1_0, lGraphTenNum_eq_0_1_1_1,
+    lGraphTenNum_eq_0_1_2_0, lGraphTenNum_eq_1_0_1_1, lGraphTenNum_0_0_0_1, lGraphTenNum_0_0_1_0,
+    lGraphTenNum_0_1_1_0, lGraphTenNum_0_1_1_1, lGraphTenNum_0_1_2_0, lGraphTenNum_1_0_1_1]
 
 private theorem lumpedCut_lGraphTen_0_1_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_1_0_1, lGraphTenNum_eq_0_1_1_0,
-    lGraphTenNum_eq_0_1_1_1, lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_1_1_1_1, lGraphTenNum_0_0_1_1,
-    lGraphTenNum_0_1_0_1, lGraphTenNum_0_1_1_0, lGraphTenNum_0_1_1_1, lGraphTenNum_0_1_2_1,
-    lGraphTenNum_1_1_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_1_1,
+    lGraphTenNum_eq_0_1_0_1, lGraphTenNum_eq_0_1_1_0, lGraphTenNum_eq_0_1_1_1,
+    lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_1_1_1_1, lGraphTenNum_0_0_1_1, lGraphTenNum_0_1_0_1,
+    lGraphTenNum_0_1_1_0, lGraphTenNum_0_1_1_1, lGraphTenNum_0_1_2_1, lGraphTenNum_1_1_1_1]
 
 private theorem lumpedCut_lGraphTen_0_1_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_0_1_1_0, lGraphTenNum_eq_0_1_2_0,
-    lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_0_1_3_0, lGraphTenNum_eq_1_1_2_0, lGraphTenNum_0_0_2_0,
-    lGraphTenNum_0_1_1_0, lGraphTenNum_0_1_2_0, lGraphTenNum_0_1_2_1, lGraphTenNum_0_1_3_0,
-    lGraphTenNum_1_1_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_2_0,
+    lGraphTenNum_eq_0_1_1_0, lGraphTenNum_eq_0_1_2_0, lGraphTenNum_eq_0_1_2_1,
+    lGraphTenNum_eq_0_1_3_0, lGraphTenNum_eq_1_1_2_0, lGraphTenNum_0_0_2_0, lGraphTenNum_0_1_1_0,
+    lGraphTenNum_0_1_2_0, lGraphTenNum_0_1_2_1, lGraphTenNum_0_1_3_0, lGraphTenNum_1_1_2_0]
 
 private theorem lumpedCut_lGraphTen_0_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_2_1, lGraphTenNum_eq_0_1_1_1, lGraphTenNum_eq_0_1_2_0,
-    lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_0_0_2_1,
-    lGraphTenNum_0_1_1_1, lGraphTenNum_0_1_2_0, lGraphTenNum_0_1_2_1, lGraphTenNum_0_1_3_1,
-    lGraphTenNum_1_1_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_2_1,
+    lGraphTenNum_eq_0_1_1_1, lGraphTenNum_eq_0_1_2_0, lGraphTenNum_eq_0_1_2_1,
+    lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_0_0_2_1, lGraphTenNum_0_1_1_1,
+    lGraphTenNum_0_1_2_0, lGraphTenNum_0_1_2_1, lGraphTenNum_0_1_3_1, lGraphTenNum_1_1_2_1]
 
 private theorem lumpedCut_lGraphTen_0_1_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 3 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_0_1_2_0, lGraphTenNum_eq_0_1_3_0,
-    lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_0_1_4_0, lGraphTenNum_eq_1_1_3_0, lGraphTenNum_0_0_3_0,
-    lGraphTenNum_0_1_2_0, lGraphTenNum_0_1_3_0, lGraphTenNum_0_1_3_1, lGraphTenNum_0_1_4_0,
-    lGraphTenNum_1_1_3_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_3_0,
+    lGraphTenNum_eq_0_1_2_0, lGraphTenNum_eq_0_1_3_0, lGraphTenNum_eq_0_1_3_1,
+    lGraphTenNum_eq_0_1_4_0, lGraphTenNum_eq_1_1_3_0, lGraphTenNum_0_0_3_0, lGraphTenNum_0_1_2_0,
+    lGraphTenNum_0_1_3_0, lGraphTenNum_0_1_3_1, lGraphTenNum_0_1_4_0, lGraphTenNum_1_1_3_0]
 
 private theorem lumpedCut_lGraphTen_0_1_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_3_1, lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_0_1_3_0,
-    lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_0_1_4_1, lGraphTenNum_eq_1_1_3_1, lGraphTenNum_0_0_3_1,
-    lGraphTenNum_0_1_2_1, lGraphTenNum_0_1_3_0, lGraphTenNum_0_1_3_1, lGraphTenNum_0_1_4_1,
-    lGraphTenNum_1_1_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_3_1,
+    lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_0_1_3_0, lGraphTenNum_eq_0_1_3_1,
+    lGraphTenNum_eq_0_1_4_1, lGraphTenNum_eq_1_1_3_1, lGraphTenNum_0_0_3_1, lGraphTenNum_0_1_2_1,
+    lGraphTenNum_0_1_3_0, lGraphTenNum_0_1_3_1, lGraphTenNum_0_1_4_1, lGraphTenNum_1_1_3_1]
 
 private theorem lumpedCut_lGraphTen_0_1_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_4_0, lGraphTenNum_eq_0_1_3_0, lGraphTenNum_eq_0_1_4_0,
-    lGraphTenNum_eq_0_1_4_1, lGraphTenNum_eq_1_1_4_0, lGraphTenNum_0_0_4_0, lGraphTenNum_0_1_3_0,
-    lGraphTenNum_0_1_4_0, lGraphTenNum_0_1_4_1, lGraphTenNum_1_1_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_4_0,
+    lGraphTenNum_eq_0_1_3_0, lGraphTenNum_eq_0_1_4_0, lGraphTenNum_eq_0_1_4_1,
+    lGraphTenNum_eq_1_1_4_0, lGraphTenNum_0_0_4_0, lGraphTenNum_0_1_3_0, lGraphTenNum_0_1_4_0,
+    lGraphTenNum_0_1_4_1, lGraphTenNum_1_1_4_0]
 
 private theorem lumpedCut_lGraphTen_0_1_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 0 1 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_4_1, lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_0_1_4_1,
-    lGraphTenNum_eq_1_1_4_1, lGraphTenNum_0_0_4_1, lGraphTenNum_0_1_3_1, lGraphTenNum_0_1_4_1,
-    lGraphTenNum_1_1_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_4_1,
+    lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_0_1_4_1, lGraphTenNum_eq_1_1_4_1, lGraphTenNum_0_0_4_1,
+    lGraphTenNum_0_1_3_1, lGraphTenNum_0_1_4_1, lGraphTenNum_1_1_4_1]
 
 private theorem lumpedCut_lGraphTen_1_0_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 1 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_1_0, lGraphTenNum_eq_1_0_1_0, lGraphTenNum_eq_1_0_1_1,
-    lGraphTenNum_eq_1_0_2_0, lGraphTenNum_0_0_1_0, lGraphTenNum_1_0_1_0, lGraphTenNum_1_0_1_1,
-    lGraphTenNum_1_0_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_1_0,
+    lGraphTenNum_eq_1_0_1_0, lGraphTenNum_eq_1_0_1_1, lGraphTenNum_eq_1_0_2_0, lGraphTenNum_0_0_1_0,
+    lGraphTenNum_1_0_1_0, lGraphTenNum_1_0_1_1, lGraphTenNum_1_0_2_0]
 
 private theorem lumpedCut_lGraphTen_1_0_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_1_1, lGraphTenNum_eq_0_1_1_0, lGraphTenNum_eq_1_0_1_0,
-    lGraphTenNum_eq_1_0_1_1, lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_1_1_1,
-    lGraphTenNum_eq_1_1_2_0, lGraphTenNum_0_0_1_1, lGraphTenNum_0_1_1_0, lGraphTenNum_1_0_1_0,
-    lGraphTenNum_1_0_1_1, lGraphTenNum_1_0_2_1, lGraphTenNum_1_1_1_1, lGraphTenNum_1_1_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_1_1,
+    lGraphTenNum_eq_0_1_1_0, lGraphTenNum_eq_1_0_1_0, lGraphTenNum_eq_1_0_1_1,
+    lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_1_1_1, lGraphTenNum_eq_1_1_2_0, lGraphTenNum_0_0_1_1,
+    lGraphTenNum_0_1_1_0, lGraphTenNum_1_0_1_0, lGraphTenNum_1_0_1_1, lGraphTenNum_1_0_2_1,
+    lGraphTenNum_1_1_1_1, lGraphTenNum_1_1_2_0]
 
 private theorem lumpedCut_lGraphTen_1_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_2_0, lGraphTenNum_eq_1_0_1_0, lGraphTenNum_eq_1_0_2_0,
-    lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_1_2_0,
-    lGraphTenNum_eq_2_0_2_0, lGraphTenNum_0_0_2_0, lGraphTenNum_1_0_1_0, lGraphTenNum_1_0_2_0,
-    lGraphTenNum_1_0_2_1, lGraphTenNum_1_0_3_0, lGraphTenNum_1_1_2_0, lGraphTenNum_2_0_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_2_0,
+    lGraphTenNum_eq_1_0_1_0, lGraphTenNum_eq_1_0_2_0, lGraphTenNum_eq_1_0_2_1,
+    lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_1_2_0, lGraphTenNum_eq_2_0_2_0, lGraphTenNum_0_0_2_0,
+    lGraphTenNum_1_0_1_0, lGraphTenNum_1_0_2_0, lGraphTenNum_1_0_2_1, lGraphTenNum_1_0_3_0,
+    lGraphTenNum_1_1_2_0, lGraphTenNum_2_0_2_0]
 
 private theorem lumpedCut_lGraphTen_1_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_2_1, lGraphTenNum_eq_1_0_1_1, lGraphTenNum_eq_1_0_2_0,
-    lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_1_1_2_1,
-    lGraphTenNum_eq_2_0_2_1, lGraphTenNum_0_0_2_1, lGraphTenNum_1_0_1_1, lGraphTenNum_1_0_2_0,
-    lGraphTenNum_1_0_2_1, lGraphTenNum_1_0_3_1, lGraphTenNum_1_1_2_1, lGraphTenNum_2_0_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_2_1,
+    lGraphTenNum_eq_1_0_1_1, lGraphTenNum_eq_1_0_2_0, lGraphTenNum_eq_1_0_2_1,
+    lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_eq_2_0_2_1, lGraphTenNum_0_0_2_1,
+    lGraphTenNum_1_0_1_1, lGraphTenNum_1_0_2_0, lGraphTenNum_1_0_2_1, lGraphTenNum_1_0_3_1,
+    lGraphTenNum_1_1_2_1, lGraphTenNum_2_0_2_1]
 
 private theorem lumpedCut_lGraphTen_1_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 3 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_3_0, lGraphTenNum_eq_1_0_2_0, lGraphTenNum_eq_1_0_3_0,
-    lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_1_0_4_0, lGraphTenNum_eq_1_1_3_0,
-    lGraphTenNum_eq_2_0_3_0, lGraphTenNum_0_0_3_0, lGraphTenNum_1_0_2_0, lGraphTenNum_1_0_3_0,
-    lGraphTenNum_1_0_3_1, lGraphTenNum_1_0_4_0, lGraphTenNum_1_1_3_0, lGraphTenNum_2_0_3_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_3_0,
+    lGraphTenNum_eq_1_0_2_0, lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_0_3_1,
+    lGraphTenNum_eq_1_0_4_0, lGraphTenNum_eq_1_1_3_0, lGraphTenNum_eq_2_0_3_0, lGraphTenNum_0_0_3_0,
+    lGraphTenNum_1_0_2_0, lGraphTenNum_1_0_3_0, lGraphTenNum_1_0_3_1, lGraphTenNum_1_0_4_0,
+    lGraphTenNum_1_1_3_0, lGraphTenNum_2_0_3_0]
 
 private theorem lumpedCut_lGraphTen_1_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_3_1, lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_0_3_0,
-    lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_1_0_4_1, lGraphTenNum_eq_1_1_3_1,
-    lGraphTenNum_eq_2_0_3_1, lGraphTenNum_0_0_3_1, lGraphTenNum_1_0_2_1, lGraphTenNum_1_0_3_0,
-    lGraphTenNum_1_0_3_1, lGraphTenNum_1_0_4_1, lGraphTenNum_1_1_3_1, lGraphTenNum_2_0_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_3_1,
+    lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_0_3_1,
+    lGraphTenNum_eq_1_0_4_1, lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_2_0_3_1, lGraphTenNum_0_0_3_1,
+    lGraphTenNum_1_0_2_1, lGraphTenNum_1_0_3_0, lGraphTenNum_1_0_3_1, lGraphTenNum_1_0_4_1,
+    lGraphTenNum_1_1_3_1, lGraphTenNum_2_0_3_1]
 
 private theorem lumpedCut_lGraphTen_1_0_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_4_0, lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_0_4_0,
-    lGraphTenNum_eq_1_0_4_1, lGraphTenNum_eq_1_1_4_0, lGraphTenNum_eq_2_0_4_0, lGraphTenNum_0_0_4_0,
-    lGraphTenNum_1_0_3_0, lGraphTenNum_1_0_4_0, lGraphTenNum_1_0_4_1, lGraphTenNum_1_1_4_0,
-    lGraphTenNum_2_0_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_4_0,
+    lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_0_4_0, lGraphTenNum_eq_1_0_4_1,
+    lGraphTenNum_eq_1_1_4_0, lGraphTenNum_eq_2_0_4_0, lGraphTenNum_0_0_4_0, lGraphTenNum_1_0_3_0,
+    lGraphTenNum_1_0_4_0, lGraphTenNum_1_0_4_1, lGraphTenNum_1_1_4_0, lGraphTenNum_2_0_4_0]
 
 private theorem lumpedCut_lGraphTen_1_0_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 0 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_0_4_1, lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_1_0_4_0,
-    lGraphTenNum_eq_1_0_4_1, lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_0_4_1, lGraphTenNum_0_0_4_1,
-    lGraphTenNum_1_0_3_1, lGraphTenNum_1_0_4_0, lGraphTenNum_1_0_4_1, lGraphTenNum_1_1_4_1,
-    lGraphTenNum_2_0_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_0_4_1,
+    lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_1_0_4_0, lGraphTenNum_eq_1_0_4_1,
+    lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_0_4_1, lGraphTenNum_0_0_4_1, lGraphTenNum_1_0_3_1,
+    lGraphTenNum_1_0_4_0, lGraphTenNum_1_0_4_1, lGraphTenNum_1_1_4_1, lGraphTenNum_2_0_4_1]
 
 private theorem lumpedCut_lGraphTen_1_1_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 1 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_0_1_1_1,
-    lGraphTenNum_eq_1_0_1_1, lGraphTenNum_eq_1_1_1_1, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_0_1_1_1,
-    lGraphTenNum_1_0_1_1, lGraphTenNum_1_1_1_1, lGraphTenNum_1_1_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_0_1_1_1, lGraphTenNum_eq_1_0_1_1,
+    lGraphTenNum_eq_1_1_1_1, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_0_1_1_1, lGraphTenNum_1_0_1_1,
+    lGraphTenNum_1_1_1_1, lGraphTenNum_1_1_2_1]
 
 private theorem lumpedCut_lGraphTen_1_1_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 1 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_1_2_0, lGraphTenNum_eq_1_0_1_1, lGraphTenNum_eq_1_0_2_0,
-    lGraphTenNum_eq_1_1_2_0, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_eq_1_1_3_0,
-    lGraphTenNum_eq_2_0_2_1, lGraphTenNum_0_1_2_0, lGraphTenNum_1_0_1_1, lGraphTenNum_1_0_2_0,
-    lGraphTenNum_1_1_2_0, lGraphTenNum_1_1_2_1, lGraphTenNum_1_1_3_0, lGraphTenNum_2_0_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_1_2_0,
+    lGraphTenNum_eq_1_0_1_1, lGraphTenNum_eq_1_0_2_0, lGraphTenNum_eq_1_1_2_0,
+    lGraphTenNum_eq_1_1_2_1, lGraphTenNum_eq_1_1_3_0, lGraphTenNum_eq_2_0_2_1, lGraphTenNum_0_1_2_0,
+    lGraphTenNum_1_0_1_1, lGraphTenNum_1_0_2_0, lGraphTenNum_1_1_2_0, lGraphTenNum_1_1_2_1,
+    lGraphTenNum_1_1_3_0, lGraphTenNum_2_0_2_1]
 
 private theorem lumpedCut_lGraphTen_1_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 1 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_0_1_2_1,
-    lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_1_1_1, lGraphTenNum_eq_1_1_2_0,
-    lGraphTenNum_eq_1_1_2_1, lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_2_1_2_1, lGraphTenNum_0_1_2_1,
-    lGraphTenNum_1_0_2_1, lGraphTenNum_1_1_1_1, lGraphTenNum_1_1_2_0, lGraphTenNum_1_1_2_1,
-    lGraphTenNum_1_1_3_1, lGraphTenNum_2_1_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_0_1_2_1, lGraphTenNum_eq_1_0_2_1,
+    lGraphTenNum_eq_1_1_1_1, lGraphTenNum_eq_1_1_2_0, lGraphTenNum_eq_1_1_2_1,
+    lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_2_1_2_1, lGraphTenNum_0_1_2_1, lGraphTenNum_1_0_2_1,
+    lGraphTenNum_1_1_1_1, lGraphTenNum_1_1_2_0, lGraphTenNum_1_1_2_1, lGraphTenNum_1_1_3_1,
+    lGraphTenNum_2_1_2_1]
 
 private theorem lumpedCut_lGraphTen_1_1_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 1 3 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_1_3_0, lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_1_2_0,
-    lGraphTenNum_eq_1_1_3_0, lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_1_1_4_0,
-    lGraphTenNum_eq_2_1_3_0, lGraphTenNum_0_1_3_0, lGraphTenNum_1_0_3_0, lGraphTenNum_1_1_2_0,
-    lGraphTenNum_1_1_3_0, lGraphTenNum_1_1_3_1, lGraphTenNum_1_1_4_0, lGraphTenNum_2_1_3_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_1_3_0,
+    lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_1_1_2_0, lGraphTenNum_eq_1_1_3_0,
+    lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_1_1_4_0, lGraphTenNum_eq_2_1_3_0, lGraphTenNum_0_1_3_0,
+    lGraphTenNum_1_0_3_0, lGraphTenNum_1_1_2_0, lGraphTenNum_1_1_3_0, lGraphTenNum_1_1_3_1,
+    lGraphTenNum_1_1_4_0, lGraphTenNum_2_1_3_0]
 
 private theorem lumpedCut_lGraphTen_1_1_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 1 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_0_1_3_1,
-    lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_eq_1_1_3_0,
-    lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_0_1_3_1,
-    lGraphTenNum_1_0_3_1, lGraphTenNum_1_1_2_1, lGraphTenNum_1_1_3_0, lGraphTenNum_1_1_3_1,
-    lGraphTenNum_1_1_4_1, lGraphTenNum_2_1_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_0_1_3_1, lGraphTenNum_eq_1_0_3_1,
+    lGraphTenNum_eq_1_1_2_1, lGraphTenNum_eq_1_1_3_0, lGraphTenNum_eq_1_1_3_1,
+    lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_0_1_3_1, lGraphTenNum_1_0_3_1,
+    lGraphTenNum_1_1_2_1, lGraphTenNum_1_1_3_0, lGraphTenNum_1_1_3_1, lGraphTenNum_1_1_4_1,
+    lGraphTenNum_2_1_3_1]
 
 private theorem lumpedCut_lGraphTen_1_1_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 1 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_0_1_4_0, lGraphTenNum_eq_1_0_4_0, lGraphTenNum_eq_1_1_3_0,
-    lGraphTenNum_eq_1_1_4_0, lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_1_4_0, lGraphTenNum_0_1_4_0,
-    lGraphTenNum_1_0_4_0, lGraphTenNum_1_1_3_0, lGraphTenNum_1_1_4_0, lGraphTenNum_1_1_4_1,
-    lGraphTenNum_2_1_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_0_1_4_0,
+    lGraphTenNum_eq_1_0_4_0, lGraphTenNum_eq_1_1_3_0, lGraphTenNum_eq_1_1_4_0,
+    lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_1_4_0, lGraphTenNum_0_1_4_0, lGraphTenNum_1_0_4_0,
+    lGraphTenNum_1_1_3_0, lGraphTenNum_1_1_4_0, lGraphTenNum_1_1_4_1, lGraphTenNum_2_1_4_0]
 
 private theorem lumpedCut_lGraphTen_1_1_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 1 1 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_0_1_4_1,
-    lGraphTenNum_eq_1_0_4_1, lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_1_1_4_1,
-    lGraphTenNum_eq_2_1_4_1, lGraphTenNum_0_1_4_1, lGraphTenNum_1_0_4_1, lGraphTenNum_1_1_3_1,
-    lGraphTenNum_1_1_4_1, lGraphTenNum_2_1_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_0_1_4_1, lGraphTenNum_eq_1_0_4_1,
+    lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_1_4_1, lGraphTenNum_0_1_4_1,
+    lGraphTenNum_1_0_4_1, lGraphTenNum_1_1_3_1, lGraphTenNum_1_1_4_1, lGraphTenNum_2_1_4_1]
 
 private theorem lumpedCut_lGraphTen_2_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 0 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_1_0_2_0, lGraphTenNum_eq_2_0_2_0, lGraphTenNum_eq_2_0_2_1,
-    lGraphTenNum_eq_2_0_3_0, lGraphTenNum_1_0_2_0, lGraphTenNum_2_0_2_0, lGraphTenNum_2_0_2_1,
-    lGraphTenNum_2_0_3_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_1_0_2_0,
+    lGraphTenNum_eq_2_0_2_0, lGraphTenNum_eq_2_0_2_1, lGraphTenNum_eq_2_0_3_0, lGraphTenNum_1_0_2_0,
+    lGraphTenNum_2_0_2_0, lGraphTenNum_2_0_2_1, lGraphTenNum_2_0_3_0]
 
 private theorem lumpedCut_lGraphTen_2_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 0 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_1_0_2_1, lGraphTenNum_eq_1_1_2_0, lGraphTenNum_eq_2_0_2_0,
-    lGraphTenNum_eq_2_0_2_1, lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_1_2_1,
-    lGraphTenNum_eq_2_1_3_0, lGraphTenNum_1_0_2_1, lGraphTenNum_1_1_2_0, lGraphTenNum_2_0_2_0,
-    lGraphTenNum_2_0_2_1, lGraphTenNum_2_0_3_1, lGraphTenNum_2_1_2_1, lGraphTenNum_2_1_3_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_1_0_2_1,
+    lGraphTenNum_eq_1_1_2_0, lGraphTenNum_eq_2_0_2_0, lGraphTenNum_eq_2_0_2_1,
+    lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_1_2_1, lGraphTenNum_eq_2_1_3_0, lGraphTenNum_1_0_2_1,
+    lGraphTenNum_1_1_2_0, lGraphTenNum_2_0_2_0, lGraphTenNum_2_0_2_1, lGraphTenNum_2_0_3_1,
+    lGraphTenNum_2_1_2_1, lGraphTenNum_2_1_3_0]
 
 private theorem lumpedCut_lGraphTen_2_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 0 3 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_1_0_3_0, lGraphTenNum_eq_2_0_2_0, lGraphTenNum_eq_2_0_3_0,
-    lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_0_4_0, lGraphTenNum_eq_2_1_3_0,
-    lGraphTenNum_eq_3_0_3_0, lGraphTenNum_1_0_3_0, lGraphTenNum_2_0_2_0, lGraphTenNum_2_0_3_0,
-    lGraphTenNum_2_0_3_1, lGraphTenNum_2_0_4_0, lGraphTenNum_2_1_3_0, lGraphTenNum_3_0_3_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_1_0_3_0,
+    lGraphTenNum_eq_2_0_2_0, lGraphTenNum_eq_2_0_3_0, lGraphTenNum_eq_2_0_3_1,
+    lGraphTenNum_eq_2_0_4_0, lGraphTenNum_eq_2_1_3_0, lGraphTenNum_eq_3_0_3_0, lGraphTenNum_1_0_3_0,
+    lGraphTenNum_2_0_2_0, lGraphTenNum_2_0_3_0, lGraphTenNum_2_0_3_1, lGraphTenNum_2_0_4_0,
+    lGraphTenNum_2_1_3_0, lGraphTenNum_3_0_3_0]
 
 private theorem lumpedCut_lGraphTen_2_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 0 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_1_0_3_1, lGraphTenNum_eq_2_0_2_1, lGraphTenNum_eq_2_0_3_0,
-    lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_0_4_1, lGraphTenNum_eq_2_1_3_1,
-    lGraphTenNum_eq_3_0_3_1, lGraphTenNum_1_0_3_1, lGraphTenNum_2_0_2_1, lGraphTenNum_2_0_3_0,
-    lGraphTenNum_2_0_3_1, lGraphTenNum_2_0_4_1, lGraphTenNum_2_1_3_1, lGraphTenNum_3_0_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_1_0_3_1,
+    lGraphTenNum_eq_2_0_2_1, lGraphTenNum_eq_2_0_3_0, lGraphTenNum_eq_2_0_3_1,
+    lGraphTenNum_eq_2_0_4_1, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_eq_3_0_3_1, lGraphTenNum_1_0_3_1,
+    lGraphTenNum_2_0_2_1, lGraphTenNum_2_0_3_0, lGraphTenNum_2_0_3_1, lGraphTenNum_2_0_4_1,
+    lGraphTenNum_2_1_3_1, lGraphTenNum_3_0_3_1]
 
 private theorem lumpedCut_lGraphTen_2_0_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 0 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_1_0_4_0, lGraphTenNum_eq_2_0_3_0, lGraphTenNum_eq_2_0_4_0,
-    lGraphTenNum_eq_2_0_4_1, lGraphTenNum_eq_2_1_4_0, lGraphTenNum_eq_3_0_4_0, lGraphTenNum_1_0_4_0,
-    lGraphTenNum_2_0_3_0, lGraphTenNum_2_0_4_0, lGraphTenNum_2_0_4_1, lGraphTenNum_2_1_4_0,
-    lGraphTenNum_3_0_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_1_0_4_0,
+    lGraphTenNum_eq_2_0_3_0, lGraphTenNum_eq_2_0_4_0, lGraphTenNum_eq_2_0_4_1,
+    lGraphTenNum_eq_2_1_4_0, lGraphTenNum_eq_3_0_4_0, lGraphTenNum_1_0_4_0, lGraphTenNum_2_0_3_0,
+    lGraphTenNum_2_0_4_0, lGraphTenNum_2_0_4_1, lGraphTenNum_2_1_4_0, lGraphTenNum_3_0_4_0]
 
 private theorem lumpedCut_lGraphTen_2_0_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 0 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_1_0_4_1, lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_0_4_0,
-    lGraphTenNum_eq_2_0_4_1, lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_0_4_1, lGraphTenNum_1_0_4_1,
-    lGraphTenNum_2_0_3_1, lGraphTenNum_2_0_4_0, lGraphTenNum_2_0_4_1, lGraphTenNum_2_1_4_1,
-    lGraphTenNum_3_0_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_1_0_4_1,
+    lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_0_4_0, lGraphTenNum_eq_2_0_4_1,
+    lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_0_4_1, lGraphTenNum_1_0_4_1, lGraphTenNum_2_0_3_1,
+    lGraphTenNum_2_0_4_0, lGraphTenNum_2_0_4_1, lGraphTenNum_2_1_4_1, lGraphTenNum_3_0_4_1]
 
 private theorem lumpedCut_lGraphTen_2_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 1 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_1_1_2_1,
-    lGraphTenNum_eq_2_0_2_1, lGraphTenNum_eq_2_1_2_1, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_1_1_2_1,
-    lGraphTenNum_2_0_2_1, lGraphTenNum_2_1_2_1, lGraphTenNum_2_1_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_1_1_2_1, lGraphTenNum_eq_2_0_2_1,
+    lGraphTenNum_eq_2_1_2_1, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_1_1_2_1, lGraphTenNum_2_0_2_1,
+    lGraphTenNum_2_1_2_1, lGraphTenNum_2_1_3_1]
 
 private theorem lumpedCut_lGraphTen_2_1_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 1 3 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_1_1_3_0, lGraphTenNum_eq_2_0_2_1, lGraphTenNum_eq_2_0_3_0,
-    lGraphTenNum_eq_2_1_3_0, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_eq_2_1_4_0,
-    lGraphTenNum_eq_3_0_3_1, lGraphTenNum_1_1_3_0, lGraphTenNum_2_0_2_1, lGraphTenNum_2_0_3_0,
-    lGraphTenNum_2_1_3_0, lGraphTenNum_2_1_3_1, lGraphTenNum_2_1_4_0, lGraphTenNum_3_0_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_1_1_3_0,
+    lGraphTenNum_eq_2_0_2_1, lGraphTenNum_eq_2_0_3_0, lGraphTenNum_eq_2_1_3_0,
+    lGraphTenNum_eq_2_1_3_1, lGraphTenNum_eq_2_1_4_0, lGraphTenNum_eq_3_0_3_1, lGraphTenNum_1_1_3_0,
+    lGraphTenNum_2_0_2_1, lGraphTenNum_2_0_3_0, lGraphTenNum_2_1_3_0, lGraphTenNum_2_1_3_1,
+    lGraphTenNum_2_1_4_0, lGraphTenNum_3_0_3_1]
 
 private theorem lumpedCut_lGraphTen_2_1_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 1 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_1_1_3_1,
-    lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_1_2_1, lGraphTenNum_eq_2_1_3_0,
-    lGraphTenNum_eq_2_1_3_1, lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_1_3_1, lGraphTenNum_1_1_3_1,
-    lGraphTenNum_2_0_3_1, lGraphTenNum_2_1_2_1, lGraphTenNum_2_1_3_0, lGraphTenNum_2_1_3_1,
-    lGraphTenNum_2_1_4_1, lGraphTenNum_3_1_3_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_1_1_3_1, lGraphTenNum_eq_2_0_3_1,
+    lGraphTenNum_eq_2_1_2_1, lGraphTenNum_eq_2_1_3_0, lGraphTenNum_eq_2_1_3_1,
+    lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_1_3_1, lGraphTenNum_1_1_3_1, lGraphTenNum_2_0_3_1,
+    lGraphTenNum_2_1_2_1, lGraphTenNum_2_1_3_0, lGraphTenNum_2_1_3_1, lGraphTenNum_2_1_4_1,
+    lGraphTenNum_3_1_3_1]
 
 private theorem lumpedCut_lGraphTen_2_1_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 1 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_1_1_4_0, lGraphTenNum_eq_2_0_4_0, lGraphTenNum_eq_2_1_3_0,
-    lGraphTenNum_eq_2_1_4_0, lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_1_4_0, lGraphTenNum_1_1_4_0,
-    lGraphTenNum_2_0_4_0, lGraphTenNum_2_1_3_0, lGraphTenNum_2_1_4_0, lGraphTenNum_2_1_4_1,
-    lGraphTenNum_3_1_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_1_1_4_0,
+    lGraphTenNum_eq_2_0_4_0, lGraphTenNum_eq_2_1_3_0, lGraphTenNum_eq_2_1_4_0,
+    lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_1_4_0, lGraphTenNum_1_1_4_0, lGraphTenNum_2_0_4_0,
+    lGraphTenNum_2_1_3_0, lGraphTenNum_2_1_4_0, lGraphTenNum_2_1_4_1, lGraphTenNum_3_1_4_0]
 
 private theorem lumpedCut_lGraphTen_2_1_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 2 1 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_1_1_4_1,
-    lGraphTenNum_eq_2_0_4_1, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_eq_2_1_4_1,
-    lGraphTenNum_eq_3_1_4_1, lGraphTenNum_1_1_4_1, lGraphTenNum_2_0_4_1, lGraphTenNum_2_1_3_1,
-    lGraphTenNum_2_1_4_1, lGraphTenNum_3_1_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_1_1_4_1, lGraphTenNum_eq_2_0_4_1,
+    lGraphTenNum_eq_2_1_3_1, lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_1_4_1, lGraphTenNum_1_1_4_1,
+    lGraphTenNum_2_0_4_1, lGraphTenNum_2_1_3_1, lGraphTenNum_2_1_4_1, lGraphTenNum_3_1_4_1]
 
 private theorem lumpedCut_lGraphTen_3_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 3 0 3 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_2_0_3_0, lGraphTenNum_eq_3_0_3_0, lGraphTenNum_eq_3_0_3_1,
-    lGraphTenNum_eq_3_0_4_0, lGraphTenNum_2_0_3_0, lGraphTenNum_3_0_3_0, lGraphTenNum_3_0_3_1,
-    lGraphTenNum_3_0_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_2_0_3_0,
+    lGraphTenNum_eq_3_0_3_0, lGraphTenNum_eq_3_0_3_1, lGraphTenNum_eq_3_0_4_0, lGraphTenNum_2_0_3_0,
+    lGraphTenNum_3_0_3_0, lGraphTenNum_3_0_3_1, lGraphTenNum_3_0_4_0]
 
 private theorem lumpedCut_lGraphTen_3_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 3 0 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_2_0_3_1, lGraphTenNum_eq_2_1_3_0, lGraphTenNum_eq_3_0_3_0,
-    lGraphTenNum_eq_3_0_3_1, lGraphTenNum_eq_3_0_4_1, lGraphTenNum_eq_3_1_3_1,
-    lGraphTenNum_eq_3_1_4_0, lGraphTenNum_2_0_3_1, lGraphTenNum_2_1_3_0, lGraphTenNum_3_0_3_0,
-    lGraphTenNum_3_0_3_1, lGraphTenNum_3_0_4_1, lGraphTenNum_3_1_3_1, lGraphTenNum_3_1_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_2_0_3_1,
+    lGraphTenNum_eq_2_1_3_0, lGraphTenNum_eq_3_0_3_0, lGraphTenNum_eq_3_0_3_1,
+    lGraphTenNum_eq_3_0_4_1, lGraphTenNum_eq_3_1_3_1, lGraphTenNum_eq_3_1_4_0, lGraphTenNum_2_0_3_1,
+    lGraphTenNum_2_1_3_0, lGraphTenNum_3_0_3_0, lGraphTenNum_3_0_3_1, lGraphTenNum_3_0_4_1,
+    lGraphTenNum_3_1_3_1, lGraphTenNum_3_1_4_0]
 
 private theorem lumpedCut_lGraphTen_3_0_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 3 0 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_2_0_4_0, lGraphTenNum_eq_3_0_3_0, lGraphTenNum_eq_3_0_4_0,
-    lGraphTenNum_eq_3_0_4_1, lGraphTenNum_eq_3_1_4_0, lGraphTenNum_eq_4_0_4_0, lGraphTenNum_2_0_4_0,
-    lGraphTenNum_3_0_3_0, lGraphTenNum_3_0_4_0, lGraphTenNum_3_0_4_1, lGraphTenNum_3_1_4_0,
-    lGraphTenNum_4_0_4_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_2_0_4_0,
+    lGraphTenNum_eq_3_0_3_0, lGraphTenNum_eq_3_0_4_0, lGraphTenNum_eq_3_0_4_1,
+    lGraphTenNum_eq_3_1_4_0, lGraphTenNum_eq_4_0_4_0, lGraphTenNum_2_0_4_0, lGraphTenNum_3_0_3_0,
+    lGraphTenNum_3_0_4_0, lGraphTenNum_3_0_4_1, lGraphTenNum_3_1_4_0, lGraphTenNum_4_0_4_0]
 
 private theorem lumpedCut_lGraphTen_3_0_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 3 0 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_2_0_4_1, lGraphTenNum_eq_3_0_3_1, lGraphTenNum_eq_3_0_4_0,
-    lGraphTenNum_eq_3_0_4_1, lGraphTenNum_eq_3_1_4_1, lGraphTenNum_eq_4_0_4_1, lGraphTenNum_2_0_4_1,
-    lGraphTenNum_3_0_3_1, lGraphTenNum_3_0_4_0, lGraphTenNum_3_0_4_1, lGraphTenNum_3_1_4_1,
-    lGraphTenNum_4_0_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_2_0_4_1,
+    lGraphTenNum_eq_3_0_3_1, lGraphTenNum_eq_3_0_4_0, lGraphTenNum_eq_3_0_4_1,
+    lGraphTenNum_eq_3_1_4_1, lGraphTenNum_eq_4_0_4_1, lGraphTenNum_2_0_4_1, lGraphTenNum_3_0_3_1,
+    lGraphTenNum_3_0_4_0, lGraphTenNum_3_0_4_1, lGraphTenNum_3_1_4_1, lGraphTenNum_4_0_4_1]
 
 private theorem lumpedCut_lGraphTen_3_1_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 3 1 3 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_2_1_3_1,
-    lGraphTenNum_eq_3_0_3_1, lGraphTenNum_eq_3_1_3_1, lGraphTenNum_eq_3_1_4_1, lGraphTenNum_2_1_3_1,
-    lGraphTenNum_3_0_3_1, lGraphTenNum_3_1_3_1, lGraphTenNum_3_1_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_2_1_3_1, lGraphTenNum_eq_3_0_3_1,
+    lGraphTenNum_eq_3_1_3_1, lGraphTenNum_eq_3_1_4_1, lGraphTenNum_2_1_3_1, lGraphTenNum_3_0_3_1,
+    lGraphTenNum_3_1_3_1, lGraphTenNum_3_1_4_1]
 
 private theorem lumpedCut_lGraphTen_3_1_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 3 1 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_2_1_4_0, lGraphTenNum_eq_3_0_3_1, lGraphTenNum_eq_3_0_4_0,
-    lGraphTenNum_eq_3_1_4_0, lGraphTenNum_eq_3_1_4_1, lGraphTenNum_eq_4_0_4_1, lGraphTenNum_2_1_4_0,
-    lGraphTenNum_3_0_3_1, lGraphTenNum_3_0_4_0, lGraphTenNum_3_1_4_0, lGraphTenNum_3_1_4_1,
-    lGraphTenNum_4_0_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_2_1_4_0,
+    lGraphTenNum_eq_3_0_3_1, lGraphTenNum_eq_3_0_4_0, lGraphTenNum_eq_3_1_4_0,
+    lGraphTenNum_eq_3_1_4_1, lGraphTenNum_eq_4_0_4_1, lGraphTenNum_2_1_4_0, lGraphTenNum_3_0_3_1,
+    lGraphTenNum_3_0_4_0, lGraphTenNum_3_1_4_0, lGraphTenNum_3_1_4_1, lGraphTenNum_4_0_4_1]
 
 private theorem lumpedCut_lGraphTen_3_1_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 3 1 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphTenNum_eq_2_1_4_1,
-    lGraphTenNum_eq_3_0_4_1, lGraphTenNum_eq_3_1_3_1, lGraphTenNum_eq_3_1_4_1, lGraphTenNum_full,
-    lGraphTenNum_2_1_4_1, lGraphTenNum_3_0_4_1, lGraphTenNum_3_1_3_1, lGraphTenNum_3_1_4_1,
-    lGraphTenDen]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphTenNum_eq_2_1_4_1, lGraphTenNum_eq_3_0_4_1,
+    lGraphTenNum_eq_3_1_3_1, lGraphTenNum_eq_3_1_4_1, lGraphTenNum_full, lGraphTenNum_2_1_4_1,
+    lGraphTenNum_3_0_4_1, lGraphTenNum_3_1_3_1, lGraphTenNum_3_1_4_1, lGraphTenDen]
 
 private theorem lumpedCut_lGraphTen_4_0_4_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 4 0 4 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphTenNum_eq_3_0_4_0, lGraphTenNum_eq_4_0_4_0, lGraphTenNum_eq_4_0_4_1, lGraphTenNum_3_0_4_0,
-    lGraphTenNum_4_0_4_0, lGraphTenNum_4_0_4_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphTenNum_eq_3_0_4_0,
+    lGraphTenNum_eq_4_0_4_0, lGraphTenNum_eq_4_0_4_1, lGraphTenNum_3_0_4_0, lGraphTenNum_4_0_4_0,
+    lGraphTenNum_4_0_4_1]
 
 private theorem lumpedCut_lGraphTen_4_0_4_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 4) (lGraphClassDegree 4) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphTenNum r)) (lGraphState 4 0 4 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphTenNum_eq_3_0_4_1, lGraphTenNum_eq_4_0_4_0, lGraphTenNum_eq_4_0_4_1,
-    lGraphTenNum_full, lGraphTenNum_3_0_4_1, lGraphTenNum_4_0_4_0, lGraphTenNum_4_0_4_1,
-    lGraphTenDen]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphTenNum_eq_3_0_4_1,
+    lGraphTenNum_eq_4_0_4_0, lGraphTenNum_eq_4_0_4_1, lGraphTenNum_full, lGraphTenNum_3_0_4_1,
+    lGraphTenNum_4_0_4_0, lGraphTenNum_4_0_4_1, lGraphTenDen]
 
 theorem lumpedCut_lGraphTen (r : ℝ) : ∀ k₀ ≤ 4, ∀ b₀ ≤ 1, ∀ k₁ ≤ 4, ∀ b₁ ≤ 1,
     k₀ < k₁ ∨ (k₀ = k₁ ∧ b₀ ≤ b₁) → ¬(k₀ = 0 ∧ b₀ = 0 ∧ k₁ = 0 ∧ b₁ = 0) →

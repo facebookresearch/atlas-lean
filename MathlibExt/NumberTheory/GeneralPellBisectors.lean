@@ -479,6 +479,65 @@ Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 5, (23)
 theorem negPellF_two_one : negPellF 2 1 = 1 ∧ negPellG 2 1 = 1 := by
   simp [negPellF, negPellG, negPellFund_two]
 
+/-- **The fundamental negative Pell solution.** Let $d > 1$ be a natural number such that
+$x^2 - d y^2 = -1$ has an integral solution. Then both coordinates of the fundamental
+solution $(X, Y)$ are positive and $X^2 + 1 = d Y^2$. -/
+theorem negPellFund_pos_spec {d : ℕ} (hd : 1 < d)
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
+    0 < negPellFundX d ∧ 0 < negPellFundY d ∧
+      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
+  obtain ⟨x, y, hxy⟩ := hneg
+  have hy : y ≠ 0 := by
+    rintro rfl
+    simp at hxy
+    linarith [sq_nonneg x]
+  have habs : (x.natAbs : ℤ) ^ 2 + 1 = (d : ℤ) * (y.natAbs : ℤ) ^ 2 := by
+    rw [Int.natCast_natAbs, Int.natCast_natAbs, sq_abs, sq_abs]
+    linarith
+  have ⟨hY, hnorm⟩ := negPellFund_spec (d := d)
+    ⟨y.natAbs, Int.natAbs_pos.mpr hy, x.natAbs, by exact_mod_cast habs⟩
+  have hge : 2 ≤ d * negPellFundY d ^ 2 :=
+    calc 2 = 2 * 1 := by simp
+      _ ≤ d * negPellFundY d ^ 2 := Nat.mul_le_mul (by omega) (Nat.succ_le_of_lt (pow_pos hY _))
+  refine ⟨Nat.pos_of_ne_zero ?_, hY, hnorm⟩
+  intro hX
+  simp [hX] at hnorm
+  omega
+
+/-- **Growth of the negative Pell sequence.** If both coordinates of the fundamental solution
+$(X, Y)$ are positive, the integers $g_n$ with $(X + Y\sqrt d)^n = f_n + g_n\sqrt d$ are
+strictly increasing in $n$. -/
+theorem negPellG_strictMono {d : ℕ} (hX : 0 < negPellFundX d)
+    (hY : 0 < negPellFundY d) : StrictMono (negPellG d) := by
+  have hpos (n : ℕ) : 0 < negPellF d n ∧ 0 ≤ negPellG d n := by
+    induction n with
+    | zero => simp [negPellF_zero_negPellG_zero]
+    | succ n ih =>
+      rw [(negPell_succ d n).1, (negPell_succ d n).2]
+      obtain ⟨_, _⟩ := ih
+      constructor <;> positivity
+  apply strictMono_nat_of_lt_succ
+  intro n
+  rw [(negPell_succ d n).2]
+  have hX' : (1 : ℤ) ≤ negPellFundX d := by exact_mod_cast hX
+  have hmul := mul_le_mul_of_nonneg_left hX' (hpos n).2
+  rw [mul_one] at hmul
+  exact hmul.trans_lt (lt_add_of_pos_left _ (mul_pos (hpos n).1 (by exact_mod_cast hY)))
+
+/-- **The negative Pell sequences are nonnegative.** For all natural numbers `d` and `n`,
+`0 ≤ negPellF d n` and `0 ≤ negPellG d n`. -/
+theorem negPell_nonneg (d n : ℕ) : 0 ≤ negPellF d n ∧ 0 ≤ negPellG d n := by
+  induction n with
+  | zero => simp [negPellF_zero_negPellG_zero]
+  | succ n ih =>
+    obtain ⟨hF, hG⟩ := negPell_succ d n
+    rw [hF, hG]
+    refine ⟨?_, ?_⟩
+    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
+        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ih.2) (Nat.cast_nonneg _))
+    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
+        (mul_nonneg ih.2 (Nat.cast_nonneg _))
+
 namespace negPellG_le_negPellF
 
 private theorem fund_spec {d : ℕ} (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
@@ -496,36 +555,14 @@ private theorem fund_spec {d : ℕ} (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -
   exact negPellFund_spec ⟨y.natAbs, Int.natAbs_pos.mpr hy0, x.natAbs, hnat'⟩
 
 /-- The fundamental solution is positive and solves the equation, given an
-integral solution. -/
+integral solution: `negPellFund_pos_spec` with the coordinates in the order used below. -/
 private theorem fund {d : ℕ} (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
     0 < negPellFundY d ∧ 0 < negPellFundX d ∧
-      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
-  have hspec := fund_spec hneg
-  refine ⟨hspec.1, ?_, hspec.2⟩
-  rcases Nat.eq_zero_or_pos (negPellFundX d) with h0 | hpos
-  · exfalso
-    rw [h0, show (0 : ℕ) ^ 2 + 1 = 1 from by norm_num] at hspec
-    have hge : 2 ≤ d * negPellFundY d ^ 2 :=
-      calc 2 = 2 * 1 := by norm_num
-      _ ≤ d * negPellFundY d ^ 2 :=
-        Nat.mul_le_mul (by omega : 2 ≤ d)
-          ((Nat.succ_le_of_lt hspec.1).trans (Nat.le_self_pow two_ne_zero _))
-    omega
-  · exact hpos
+      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 :=
+  let h := negPellFund_pos_spec hd hneg
+  ⟨h.2.1, h.1, h.2.2⟩
 
-/-- The negative Pell sequences are nonnegative. -/
-private theorem nonneg (d n : ℕ) : 0 ≤ negPellF d n ∧ 0 ≤ negPellG d n := by
-  induction n with
-  | zero => simp [negPellF_zero_negPellG_zero]
-  | succ n ih =>
-    obtain ⟨hF, hG⟩ := negPell_succ d n
-    rw [hF, hG]
-    refine ⟨?_, ?_⟩
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ih.2) (Nat.cast_nonneg _))
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg ih.2 (Nat.cast_nonneg _))
 
 /-- The norm identity for the negative Pell sequences. -/
 private theorem norm {d : ℕ}
@@ -578,11 +615,11 @@ private theorem growth {d : ℕ} (hd : 1 < d)
     rw [hrec]
     have hX1 : (1 : ℤ) ≤ (negPellFundX d : ℤ) := by exact_mod_cast hX
     have hterm : 0 ≤ (d : ℤ) * negPellG d m * negPellFundY d :=
-      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (nonneg d m).2) (Nat.cast_nonneg _)
+      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (negPell_nonneg d m).2) (Nat.cast_nonneg _)
     calc (3 : ℤ) ≤ negPellF d m := ih
     _ = negPellF d m * 1 := (mul_one _).symm
     _ ≤ negPellF d m * negPellFundX d :=
-        mul_le_mul_of_nonneg_left hX1 (nonneg d m).1
+        mul_le_mul_of_nonneg_left hX1 (negPell_nonneg d m).1
     _ ≤ negPellF d m * negPellFundX d + (d : ℤ) * negPellG d m * negPellFundY d := by
         linarith [hterm]
 
@@ -620,7 +657,7 @@ theorem negPellG_le_negPellF (d : ℕ) (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) :
     negPellG d n ≤ negPellF d n ∧ (negPellF d n = negPellG d n ↔ d = 2 ∧ n = 1) := by
   have hfund := negPellG_le_negPellF.fund hd hneg
-  have hnonneg := fun m => negPellG_le_negPellF.nonneg d m
+  have hnonneg := fun m => negPell_nonneg d m
   have hnorm := negPellG_le_negPellF.norm hfund.2.2
   have hd2 : (2 : ℤ) ≤ (d : ℤ) := by exact_mod_cast hd
   have hpow : (-1 : ℤ) ^ n = 1 ∨ (-1 : ℤ) ^ n = -1 := by

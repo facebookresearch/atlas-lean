@@ -54,7 +54,7 @@ theorem payoffLaw_relabel {I' : ι → Type v'} {A' : ∀ i, I' i → Type w} (f
     (t : ExtensiveFormGame ι I (fun i h => A' i (f i h))) (σ : ∀ i, PureStrategy A' i) :
     (t.relabel f).payoffLaw σ = t.payoffLaw fun i h => σ i (f i h) := by
   induction t with
-  | terminal v => exact (payoffLaw_terminal v σ).trans (payoffLaw_terminal v _).symm
+  | terminal v => exact (PMF.pure_map _ _).trans (PMF.pure_map _ _).symm
   | chance law next ih =>
     change (chance law fun a => relabel f (next a)).payoffLaw σ = _
     rw [payoffLaw_chance, payoffLaw_chance]
@@ -205,7 +205,7 @@ theorem payoffLaw_toExtensiveForm (t : PerfectInfoGame ι)
     (σ : ∀ i, ExtensiveFormGame.PureStrategy t.Act i) :
     t.toExtensiveForm.payoffLaw σ = PMF.pure (Profile.ofPlan t σ).outcome := by
   induction t with
-  | leaf v => exact ExtensiveFormGame.payoffLaw_terminal v σ
+  | leaf v => exact PMF.pure_map _ _
   | node j child ih =>
     refine (ExtensiveFormGame.payoffLaw_decision (ι := ι) (I := (node j child).Info)
       (A := (node j child).Act) j (none : Position (node j child)) _ σ).trans ?_

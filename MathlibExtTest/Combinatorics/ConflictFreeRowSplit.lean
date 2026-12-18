@@ -315,4 +315,18 @@ example : ∃ B, pat.containmentDigraph.IsBranching B ∧ #(pat.uncoveredPairs B
   pat.conflictFreeRowSplit_branching_correspondence.2.1 4 patSplit patOwner patSplit_isRowSplit
     patSplit_isConflictFree
 
+/-- The branching of the source's Lemma 2.3 for `patSplit`, for any choice of one column of each
+vertex: it has `|U(B)| ≤ 4` and `|I(B)| ≤ 2`. -/
+example (c : pat.colSupports → Fin 2) (hc : ∀ v, pat.colSupport (c v) = v) :
+    let B : Digraph pat.colSupports :=
+      { Adj := fun u v => (patSplit.colSupport (c u)).Nonempty ∧
+          patSplit.colSupport (c u) ⊂ patSplit.colSupport (c v) ∧
+          ∀ w, ¬ (patSplit.colSupport (c u) ⊂ patSplit.colSupport (c w) ∧
+            patSplit.colSupport (c w) ⊂ patSplit.colSupport (c v)) }
+    pat.containmentDigraph.IsBranching B ∧ #(pat.uncoveredPairs B) ≤ 4 ∧
+      #(pat.irreducibleVertices B) ≤ patSplit.numDistinctRows := by
+  intro B
+  simpa using pat.isBranching_of_isRowSplit_of_cols patSplit_isRowSplit patSplit_isConflictFree
+    c hc B fun _ _ => Iff.rfl
+
 end MathlibExtTest.Combinatorics.ConflictFreeRowSplit

@@ -130,21 +130,19 @@ def IsCyclicallyMonotoneWrap : Prop :=
   ∀ k, 2 ≤ k → ∀ v : Fin k → T,
     0 ≤ ∑ i : Fin k, (u (v i) (v i) - u (v (finRotate k i)) (v i))
 
-private theorem finRotate_castSucc {m : ℕ} (j : Fin m) :
-    finRotate (m + 1) j.castSucc = j.succ :=
-  Fin.ext (by rw [coe_finRotate_of_ne_last (Fin.castSucc_lt_last j).ne]; simp)
-
 private theorem snoc_succ_eq_finRotate {m : ℕ} (v : Fin (m + 1) → T) (i : Fin (m + 1)) :
     (Fin.snoc v (v 0) : Fin (m + 1 + 1) → T) i.succ = v (finRotate (m + 1) i) := by
   rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
-  · rw [Fin.succ_castSucc, Fin.snoc_castSucc, finRotate_castSucc]
+  · rw [Fin.succ_castSucc, Fin.snoc_castSucc]
+    exact congrArg v (finRotate_of_lt j.isLt).symm
   · rw [Fin.succ_last, Fin.snoc_last, finRotate_last]
 
 private theorem castSucc_finRotate_of_closed {m : ℕ} (c : Fin (m + 1 + 1) → T)
     (hc : c (Fin.last (m + 1)) = c 0) (i : Fin (m + 1)) :
     c (finRotate (m + 1) i).castSucc = c i.succ := by
   rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
-  · rw [finRotate_castSucc, Fin.succ_castSucc]
+  · rw [Fin.succ_castSucc]
+    exact congrArg (fun k => c k.castSucc) (finRotate_of_lt j.isLt)
   · rw [finRotate_last, Fin.succ_last, hc, Fin.castSucc_zero]
 
 /-- **The two cycle conventions agree.** Cyclic monotonicity over closed walks is equivalent to

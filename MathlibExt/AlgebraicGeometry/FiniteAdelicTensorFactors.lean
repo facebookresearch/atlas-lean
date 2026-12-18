@@ -145,6 +145,7 @@ def completionWeight (i : D.index) : ℕ := factorLength D i * completionRank D 
 def completedNorm (a : E) : ℝ :=
   ∏ i : D.index, ‖completionMap D C i a‖ ^ completionWeight D C i
 
+omit [CompleteSpace F] in
 @[simp] theorem completedNorm_one : completedNorm D C 1 = 1 := by
   simp [completedNorm, completionMap]
 

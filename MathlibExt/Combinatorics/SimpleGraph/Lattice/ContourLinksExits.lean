@@ -179,140 +179,56 @@ theorem faceBoundaryGraph_adj_horiz (K : Set (Site 2)) (a b : ℤ)
 
 theorem dart_head_eq (e : Dart) : e.head = e.tail + e.dir := by rw [Dart.dir_def]; abel
 
+/-- Whichever of its three cases applies, `dartNext K e` has the same face on its left as the dart
+from `e.tail` in direction `-rot90Fun e.dir`; in particular this face does not depend on `K`. -/
+private theorem dartFace_dartNext (K : Set (Site 2)) (e : Dart) :
+    dartFace (dartNext K e) =
+      dartFace (mkDart e.tail (-rot90Fun e.dir) (unitWt_neg_rot90Fun_dir e)) := by
+  classical
+  unfold dartNext
+  split_ifs
+  all_goals
+    unfold dartFace; funext i; fin_cases i <;>
+      simp [rot90Fun, negPart, Matrix.vecHead, Matrix.vecTail] <;> split_ifs <;> omega
+
 theorem dartFace_next_of_dir_right (K : Set (Site 2)) (e : Dart) (hd : e.dir = ![1, 0]) :
     dartFace (dartNext K e) = ![e.tail 0, e.tail 1 - 1] := by
-  classical
-  have ht : (-rot90Fun e.dir : Site 2) = ![0, -1] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hr : (rot90Fun e.dir : Site 2) = ![0, 1] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hhead : e.head = ![e.tail 0 + 1, e.tail 1] := by
-    rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp
-  by_cases hA : e.head + (-rot90Fun e.dir) ∈ K
-  · rw [dartNext_of_front_mem K e hA, dartFace_of_dir_up _ (by rw [mkDart_dir, hr]),
-      mkDart_tail, ht, hhead]
-    funext i; fin_cases i <;> simp; try ring
-  · by_cases hB : e.tail + (-rot90Fun e.dir) ∈ K
-    · rw [dartNext_of_side_mem K e hA hB, dartFace_of_dir_right _ (by rw [mkDart_dir, hd]),
-        mkDart_tail, ht]
-      funext i; fin_cases i <;> simp; try ring
-    · rw [dartNext_of_corner K e hA hB, dartFace_of_dir_down _ (by rw [mkDart_dir, ht]),
-        mkDart_tail]
+  rw [dartFace_dartNext, dartFace_of_dir_down _ (by rw [mkDart_dir, hd]; simp [rot90Fun]),
+    mkDart_tail]
 
 theorem dartFace_next_of_dir_left (K : Set (Site 2)) (e : Dart) (hd : e.dir = ![-1, 0]) :
     dartFace (dartNext K e) = ![e.tail 0 - 1, e.tail 1] := by
-  classical
-  have ht : (-rot90Fun e.dir : Site 2) = ![0, 1] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hr : (rot90Fun e.dir : Site 2) = ![0, -1] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hhead : e.head = ![e.tail 0 - 1, e.tail 1] := by
-    rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp; ring
-  by_cases hA : e.head + (-rot90Fun e.dir) ∈ K
-  · rw [dartNext_of_front_mem K e hA, dartFace_of_dir_down _ (by rw [mkDart_dir, hr]),
-      mkDart_tail, ht, hhead]
-    funext i; fin_cases i <;> simp
-  · by_cases hB : e.tail + (-rot90Fun e.dir) ∈ K
-    · rw [dartNext_of_side_mem K e hA hB, dartFace_of_dir_left _ (by rw [mkDart_dir, hd]),
-        mkDart_tail, ht]
-      funext i; fin_cases i <;> simp
-    · rw [dartNext_of_corner K e hA hB, dartFace_of_dir_up _ (by rw [mkDart_dir, ht]),
-        mkDart_tail]
+  rw [dartFace_dartNext, dartFace_of_dir_up _ (by rw [mkDart_dir, hd]; simp [rot90Fun]),
+    mkDart_tail]
 
 theorem dartFace_next_of_dir_up (K : Set (Site 2)) (e : Dart) (hd : e.dir = ![0, 1]) :
     dartFace (dartNext K e) = ![e.tail 0, e.tail 1] := by
-  classical
-  have ht : (-rot90Fun e.dir : Site 2) = ![1, 0] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hr : (rot90Fun e.dir : Site 2) = ![-1, 0] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hhead : e.head = ![e.tail 0, e.tail 1 + 1] := by
-    rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp
-  by_cases hA : e.head + (-rot90Fun e.dir) ∈ K
-  · rw [dartNext_of_front_mem K e hA, dartFace_of_dir_left _ (by rw [mkDart_dir, hr]),
-      mkDart_tail, ht, hhead]
-    funext i; fin_cases i <;> simp
-  · by_cases hB : e.tail + (-rot90Fun e.dir) ∈ K
-    · rw [dartNext_of_side_mem K e hA hB, dartFace_of_dir_up _ (by rw [mkDart_dir, hd]),
-        mkDart_tail, ht]
-      funext i; fin_cases i <;> simp
-    · rw [dartNext_of_corner K e hA hB, dartFace_of_dir_right _ (by rw [mkDart_dir, ht]),
-        mkDart_tail]
+  rw [dartFace_dartNext, dartFace_of_dir_right _ (by rw [mkDart_dir, hd]; simp [rot90Fun]),
+    mkDart_tail]
 
 theorem dartFace_next_of_dir_down (K : Set (Site 2)) (e : Dart) (hd : e.dir = ![0, -1]) :
     dartFace (dartNext K e) = ![e.tail 0 - 1, e.tail 1 - 1] := by
-  classical
-  have ht : (-rot90Fun e.dir : Site 2) = ![-1, 0] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hr : (rot90Fun e.dir : Site 2) = ![1, 0] := by
-    rw [hd]; funext i; fin_cases i <;> simp [rot90Fun]
-  have hhead : e.head = ![e.tail 0, e.tail 1 - 1] := by
-    rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp; ring
-  by_cases hA : e.head + (-rot90Fun e.dir) ∈ K
-  · rw [dartNext_of_front_mem K e hA, dartFace_of_dir_right _ (by rw [mkDart_dir, hr]),
-      mkDart_tail, ht, hhead]
-    funext i; fin_cases i <;> simp; try ring
-  · by_cases hB : e.tail + (-rot90Fun e.dir) ∈ K
-    · rw [dartNext_of_side_mem K e hA hB, dartFace_of_dir_down _ (by rw [mkDart_dir, hd]),
-        mkDart_tail, ht]
-      funext i; fin_cases i <;> simp; try ring
-    · rw [dartNext_of_corner K e hA hB, dartFace_of_dir_left _ (by rw [mkDart_dir, ht]),
-        mkDart_tail]
+  rw [dartFace_dartNext, dartFace_of_dir_left _ (by rw [mkDart_dir, hd]; simp [rot90Fun]),
+    mkDart_tail]
 
 theorem dartFace_step_adj (K : Set (Site 2)) (e : Dart) (he : IsBoundaryDart K e) :
     (faceBoundaryGraph K).Adj (dartFace e) (dartFace (dartNext K e)) := by
   obtain ⟨htail, hhead⟩ := he
-  rcases dartDir_cases e with hd | hd | hd | hd
+  have htail_eq : e.tail = (![e.tail 0, e.tail 1] : Site 2) := by funext i; fin_cases i <;> rfl
+  have htail' : (![e.tail 0, e.tail 1] : Site 2) ∈ K := by rw [← htail_eq]; exact htail
+  -- In each case the two corners in the adjacency criterion are `e.tail ∈ K` and `e.head ∉ K`.
+  rcases dartDir_cases e with hd | hd | hd | hd <;>
+    rw [dart_head_eq e, hd, htail_eq, Matrix.vec2_add] at hhead <;> clear htail_eq
   · rw [dartFace_of_dir_right e hd, dartFace_next_of_dir_right K e hd]
-    have hh : e.head = ![e.tail 0 + 1, e.tail 1] := by
-      rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp
-    refine faceBoundaryGraph_adj_vert K (e.tail 0) (e.tail 1) ?_
-    constructor
-    · intro _; rw [hh] at hhead; exact hhead
-    · intro _; show (![e.tail 0, e.tail 1] : Site 2) ∈ K
-      have : (![e.tail 0, e.tail 1] : Site 2) = e.tail := by funext i; fin_cases i <;> rfl
-      rw [this]; exact htail
+    exact faceBoundaryGraph_adj_vert K (e.tail 0) (e.tail 1) (by simp_all [sub_eq_add_neg])
   · rw [dartFace_of_dir_left e hd, dartFace_next_of_dir_left K e hd]
-    have hh : e.head = ![e.tail 0 - 1, e.tail 1] := by
-      rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp; ring
-    have key : (faceBoundaryGraph K).Adj ![e.tail 0 - 1, e.tail 1]
-        ![e.tail 0 - 1, e.tail 1 - 1] := by
-      refine faceBoundaryGraph_adj_vert K (e.tail 0 - 1) (e.tail 1) ?_
-      constructor
-      · intro hin; exact absurd (by
-          have : (![e.tail 0 - 1, e.tail 1] : Site 2) = e.head := hh.symm
-          rw [this] at hin; exact hin) hhead
-      · intro hout
-        exact absurd (by
-          have : (![e.tail 0 - 1 + 1, e.tail 1] : Site 2) = e.tail := by
-            funext i; fin_cases i <;> simp
-          rw [this]; exact htail) hout
-    exact key.symm
+    exact (faceBoundaryGraph_adj_vert K (e.tail 0 - 1) (e.tail 1)
+      (by simp_all [sub_eq_add_neg])).symm
   · rw [dartFace_of_dir_up e hd, dartFace_next_of_dir_up K e hd]
-    have hh : e.head = ![e.tail 0, e.tail 1 + 1] := by
-      rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp
-    have key : (faceBoundaryGraph K).Adj ![e.tail 0, e.tail 1] ![e.tail 0 - 1, e.tail 1] := by
-      refine faceBoundaryGraph_adj_horiz K (e.tail 0) (e.tail 1) ?_
-      constructor
-      · intro _; rw [hh] at hhead; exact hhead
-      · intro _; show (![e.tail 0, e.tail 1] : Site 2) ∈ K
-        have : (![e.tail 0, e.tail 1] : Site 2) = e.tail := by funext i; fin_cases i <;> rfl
-        rw [this]; exact htail
-    exact key.symm
+    exact (faceBoundaryGraph_adj_horiz K (e.tail 0) (e.tail 1)
+      (by simp_all [sub_eq_add_neg])).symm
   · rw [dartFace_of_dir_down e hd, dartFace_next_of_dir_down K e hd]
-    have hh : e.head = ![e.tail 0, e.tail 1 - 1] := by
-      rw [dart_head_eq e, hd]; funext i; fin_cases i <;> simp; ring
-    refine faceBoundaryGraph_adj_horiz K (e.tail 0) (e.tail 1 - 1) ?_
-    constructor
-    · intro hin
-      exact absurd (by
-        have : (![e.tail 0, e.tail 1 - 1] : Site 2) = e.head := by rw [hh]
-        rw [this] at hin; exact hin) hhead
-    · intro hout
-      exact absurd (by
-        have : (![e.tail 0, e.tail 1 - 1 + 1] : Site 2) = e.tail := by
-          funext i; fin_cases i <;> simp
-        rw [this]; exact htail) hout
+    exact faceBoundaryGraph_adj_horiz K (e.tail 0) (e.tail 1 - 1) (by simp_all [sub_eq_add_neg])
 
 theorem iterate_isBoundaryDart (K : Set (Site 2)) (e : Dart) (he : IsBoundaryDart K e) (n : ℕ) :
     IsBoundaryDart K ((dartNext K)^[n] e) := by

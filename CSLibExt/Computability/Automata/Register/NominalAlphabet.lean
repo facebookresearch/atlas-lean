@@ -220,33 +220,29 @@ theorem image_start (π : Equiv.Perm Atom) : (π • ·) '' A.start = A.start :=
     exact ⟨π⁻¹ • q, (A.start_equivariant π (π⁻¹ • q)).mp (by rwa [smul_inv_smul]),
       smul_inv_smul π q⟩
 
-/-- The accepted language is equivariant. -/
-theorem isEquivariantLanguage_accepts : IsEquivariantLanguage (Equiv.Perm Atom) A.accepts := by
-  intro π w
-  rw [NFA.mem_accepts, NFA.mem_accepts]
-  change (∃ q ∈ A.accept, q ∈ A.evalFrom A.start (w.map (π • ·))) ↔
-    ∃ q ∈ A.accept, q ∈ A.evalFrom A.start w
-  conv_lhs => rw [← A.image_start π, evalFrom_smul]
+/-- For a `NominalNFA` `A` whose alphabet `α` and state type `Q` carry actions of
+`Equiv.Perm Atom`, let `π : Equiv.Perm Atom`, `S : Set Q`, and `w : List α`. Then `A` accepts
+`w.map (π • ·)` from `(π • ·) '' S` if and only if it accepts `w` from `S`. -/
+private theorem map_smul_mem_acceptsFrom_image (π : Equiv.Perm Atom) (S : Set Q) (w : List α) :
+    w.map (π • ·) ∈ A.toNFA.acceptsFrom ((π • ·) '' S) ↔ w ∈ A.toNFA.acceptsFrom S := by
+  rw [NFA.mem_acceptsFrom, NFA.mem_acceptsFrom, evalFrom_smul]
   constructor
   · rintro ⟨_, hacc, q, hq, rfl⟩
     exact ⟨q, (A.accept_equivariant π q).mp hacc, hq⟩
   · rintro ⟨q, hacc, hq⟩
     exact ⟨π • q, (A.accept_equivariant π q).mpr hacc, q, hq, rfl⟩
 
+/-- The accepted language is equivariant. -/
+theorem isEquivariantLanguage_accepts : IsEquivariantLanguage (Equiv.Perm Atom) A.accepts := by
+  intro π w
+  have h := A.map_smul_mem_acceptsFrom_image π A.start w
+  rwa [A.image_start π] at h
+
 theorem mem_stateLang_smul (π : Equiv.Perm Atom) (q : Q) (w : List α) :
     w ∈ A.toNFA.acceptsFrom {π • q} ↔ w.map (π⁻¹ • ·) ∈ A.toNFA.acceptsFrom {q} := by
   have hw : w = (w.map (π⁻¹ • ·)).map (π • ·) := by
     simp [List.map_map, Function.comp_def]
-  have hs : ({π • q} : Set Q) = (π • ·) '' {q} := (Set.image_singleton).symm
-  constructor
-  · rintro ⟨q', hacc, hq'⟩
-    rw [hw, hs, evalFrom_smul] at hq'
-    obtain ⟨y, hy, rfl⟩ := hq'
-    exact ⟨y, (A.accept_equivariant π y).mp hacc, hy⟩
-  · rintro ⟨y, hacc, hy⟩
-    refine ⟨π • y, (A.accept_equivariant π y).mpr hacc, ?_⟩
-    rw [hw, hs, evalFrom_smul]
-    exact ⟨y, hy, rfl⟩
+  rw [← A.map_smul_mem_acceptsFrom_image π {q} (w.map (π⁻¹ • ·)), Set.image_singleton, ← hw]
 
 theorem smul_wordSet_stateLang (π : Equiv.Perm Atom) (q : Q) :
     π • wordSet (A.toNFA.acceptsFrom {q}) = wordSet (A.toNFA.acceptsFrom {π • q}) := by

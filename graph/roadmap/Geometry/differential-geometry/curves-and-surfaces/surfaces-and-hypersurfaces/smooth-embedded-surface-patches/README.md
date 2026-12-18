@@ -8,7 +8,6 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Tangent vectors of a surface](tangent-vectors.md)
 - [Derivative of a surface chart in the first parameter](chart-partial-u.md)
 - [Derivative of a surface chart in the second parameter](chart-partial-v.md)
-- [Tangent plane in a regular surface chart](tangent-plane-eq-span.md)
 - [Affine tangent plane](affine-tangent-plane.md)
 - [First-order contact and differentiation along a sheet](contact-and-velocity.md)
 - [Normal lines with and without a global choice of side](normal-lines-and-sides.md)

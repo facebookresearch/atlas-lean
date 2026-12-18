@@ -14,7 +14,7 @@ $$
 D_{\mathcal{R}}^{\mathrm{sym}}(u, v; \xi_u, \xi_v) := D_{\mathcal{R}}^{\xi_v}(u, v) + D_{\mathcal{R}}^{\xi_u}(v, u) = \langle \xi_u - \xi_v, u - v \rangle_{X^*, X} \ge 0.
 $$
 
-When $\mathcal{R}$ is Gâteaux differentiable at $v$, $\partial \mathcal{R}(v) = \{\mathcal{R}'(v)\}$ is a singleton and $D_{\mathcal{R}}^{\xi}$ reduces to the smooth [Bregman divergence](../../convex-analysis-and-variations/mirror-descent/bregman.md). Extending to arbitrary subgradients handles nonsmooth regularizers such as $\ell^1$ and total variation.
+When $\mathcal{R}$ is Gâteaux differentiable at $v$, $\partial \mathcal{R}(v) = \{\mathcal{R}'(v)\}$. If $\mathcal{R}$ is also finite on all of $X$, then $D_{\mathcal{R}}^{\mathcal{R}'(v)}(u,v)$ agrees, for every $u\in X$, with the formula for the [smooth Bregman divergence](../../convex-analysis-and-variations/mirror-descent/bregman.md) at base point $v$. Extending to arbitrary subgradients handles nonsmooth regularizers such as $\ell^1$ and total variation.
 
 ## Depends on
 

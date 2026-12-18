@@ -91,7 +91,7 @@ public theorem rescaled_positive_trajectory_solves_reduced
     have hden : michaelisConstant k₁ kb k₂ + Sbar (σ * θ / k₂) ≠ 0 :=
       (add_pos hK (hS_pos _ (hclock θ hθ))).ne'
     have hscaled : κ + w θ ≠ 0 :=
-      (add_pos (qssaKappa_pos hk₁ hkb hk₂ hs₀) (hw_pos θ hθ)).ne'
+      (add_pos (div_pos hK hs₀) (hw_pos θ hθ)).ne'
     apply hd.congr_deriv
     dsimp only [κ, σ, w, qssaKappa] at hscaled ⊢
     field_simp [hs₀.ne', hk₂.ne', hden, hscaled]

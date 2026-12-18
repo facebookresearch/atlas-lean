@@ -177,9 +177,6 @@ theorem survivorship_of_val_eq_succ {i j : Fin n} (h : i.val = j.val + 1) :
     omega
   rw [survivorship, survivorship, hI, Finset.prod_insert (by simp), mul_comm]
 
-theorem survivorship_nonneg (hs : ∀ j, 0 ≤ s j) (i : Fin n) : 0 ≤ survivorship s i :=
-  Finset.prod_nonneg fun j _ => hs j
-
 /-! ### The discrete Euler–Lotka equation -/
 
 /-- **Stable age distribution.** If `L v = λ v`, then `v i λ^i = v 0 l i` for every class `i`:
