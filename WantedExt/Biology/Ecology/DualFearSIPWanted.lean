@@ -25,14 +25,14 @@ coexistence equilibrium `E₄`, where the characteristic polynomial of the Jacob
   two nondegeneracy conditions, gives a saddle-node bifurcation as `k₁` or `k₂` crosses its
   critical value: on one side no equilibrium near `E₄`, on the other side exactly two, which tend
   to `E₄` as the fear level tends to the critical value.
-* `hopf_bifurcation`: `Ψ₁ > 0`, `Ψ₃ > 0`, `Ψ₁ Ψ₂ = Ψ₃` and a nonzero derivative of `Ψ₁ Ψ₂ - Ψ₃`
-  along the branch of equilibria give nonconstant periodic solutions near `E₄` for fear levels
-  arbitrarily close to the critical value.
 
-Both are applications of classical bifurcation theorems, Sotomayor's theorem and the Hopf
-bifurcation theorem, whose proofs need the implicit function theorem, a center manifold or
-Lyapunov–Schmidt reduction and, for the Hopf bifurcation, the eigenvalue curves of
-`MathlibExt.CubicHopf`; neither theorem is in the library. The source's other statements formalized
+This is an application of Sotomayor's theorem, whose proof needs the implicit function theorem
+and a center manifold or Lyapunov–Schmidt reduction; that theorem is not in the library. The Hopf
+bifurcation driven by fear, `hopf_bifurcation` (`Ψ₁ > 0`, `Ψ₃ > 0`, `Ψ₁ Ψ₂ = Ψ₃` and a nonzero
+derivative of `Ψ₁ Ψ₂ - Ψ₃` along the branch of equilibria give nonconstant periodic solutions
+near `E₄` for fear levels arbitrarily close to the critical value), is proved in
+`Domains.Biology.Ecology.DualFearSIPHopf`, from the Hopf bifurcation theorem on `ℝ³`
+(`MathlibExt.Analysis.ODE.HopfBifurcationFinThree`). The source's other statements formalized
 here (nonnegativity, boundedness, the existence and local stability of the susceptible-only
 equilibrium, the local stability of the equilibria under the Routh–Hurwitz conditions, and the
 failure of `C¹` at the extinction state) are proved in `Domains.Biology.Ecology.DualFearSIP`. Its
@@ -102,39 +102,5 @@ theorem_wanted saddleNode_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
         {x | x ∈ U ∧ p.fieldAt (κ k).1 (κ k).2 x = 0}.ncard = 2) ∧
       ∀ V ∈ 𝓝 E, ∃ η > 0, ∀ k, 0 < σ * (kstar - k) → σ * (kstar - k) < η →
         ∀ x ∈ U, p.fieldAt (κ k).1 (κ k).2 x = 0 → x ∈ V
-
-/-- **Hopf bifurcation driven by fear.** In the dual-fear SIP model, vary one fear level, `k₁`
-(`κ k = (k, k₂)`) or `k₂` (`κ k = (k₁, k)`), the other parameters being fixed, and let `e(k)` be a
-branch of equilibria for fear levels near a critical value `kᴴ > 0`, continuous at `kᴴ`, with
-`e(kᴴ)` of positive densities. Write the characteristic polynomial of the Jacobian matrix
-`J(e(k))` at fear level `k` as `λ³ + Ψ₁(k) λ² + Ψ₂(k) λ + Ψ₃(k)`. If `Ψ₁(kᴴ) > 0`, `Ψ₃(kᴴ) > 0`,
-`Ψ₁(kᴴ) Ψ₂(kᴴ) = Ψ₃(kᴴ)`, and `Ψ₁ Ψ₂ - Ψ₃` has a nonzero derivative at `kᴴ`, then for every
-`ε > 0` there are a fear level `k` with `|k - kᴴ| < ε` and a nonconstant periodic solution of the
-model at fear level `k`, defined for all times, that stays within `ε` of `e(kᴴ)`.
-
-The source's version: a Hopf bifurcation occurs near the coexistence equilibrium `E₄` as `k₂`
-(Theorem 5.3) or `k₁` (Theorem 5.4) crosses a critical value `kᴴ` with `Ψ₁(kᴴ) > 0`,
-`Ψ₃(kᴴ) > 0`, `Ψ₁(kᴴ) Ψ₂(kᴴ) = Ψ₃(kᴴ)` and `(Ψ₁ Ψ₂)'(kᴴ) ≠ Ψ₃'(kᴴ)`.
-
-Source: K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, "Dual fear phenomenon in an
-eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 518,
-arXiv:2308.06772v1, Theorems 5.3 and 5.4; the periodic solutions are those of the Hopf
-bifurcation theorem. -/
-theorem_wanted hopf_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
-    (hκ : κ = (fun k => (k, p.k₂)) ∨ κ = (fun k => (p.k₁, k))) (kH : ℝ) (hk : 0 < kH)
-    (e : ℝ → Fin 3 → ℝ) (he : ∀ᶠ k in 𝓝 kH, p.fieldAt (κ k).1 (κ k).2 (e k) = 0)
-    (hec : ContinuousAt e kH) (hpos : ∀ i, 0 < e kH i)
-    (hΨ₁ : 0 < (p.jacobianAt (κ kH).1 (κ kH).2 (e kH)).charpoly.coeff 2)
-    (hΨ₃ : 0 < (p.jacobianAt (κ kH).1 (κ kH).2 (e kH)).charpoly.coeff 0)
-    (hΨ : (p.jacobianAt (κ kH).1 (κ kH).2 (e kH)).charpoly.coeff 2 *
-        (p.jacobianAt (κ kH).1 (κ kH).2 (e kH)).charpoly.coeff 1 =
-      (p.jacobianAt (κ kH).1 (κ kH).2 (e kH)).charpoly.coeff 0)
-    (c : ℝ) (hc : c ≠ 0)
-    (htrans : HasDerivAt (fun k => (p.jacobianAt (κ k).1 (κ k).2 (e k)).charpoly.coeff 2 *
-        (p.jacobianAt (κ k).1 (κ k).2 (e k)).charpoly.coeff 1 -
-        (p.jacobianAt (κ k).1 (κ k).2 (e k)).charpoly.coeff 0) c kH) :
-    ∀ ε > 0, ∃ k T : ℝ, ∃ γ : ℝ → Fin 3 → ℝ, |k - kH| < ε ∧ 0 < T ∧
-      (∀ t, HasDerivAt γ (p.fieldAt (κ k).1 (κ k).2 (γ t)) t) ∧ (∀ t, γ (t + T) = γ t) ∧
-      (∃ t, γ t ≠ γ 0) ∧ ∀ t, dist (γ t) (e kH) < ε
 
 end WantedExt.Biology.Ecology.DualFearSIPWanted
