@@ -105,15 +105,20 @@ private theorem ticket (h x y : ℝ) (ph : 0 < h) (px : 0 ≤ x) (py : 0 ≤ y) 
     simp only [min_eq_left ord,min_eq_right ord,max_eq_left ord,max_eq_right ord] <;>
     split_ifs <;> (repeat' first | rw [max_def] | split) <;> linarith
 
+-- The rank-sum condition on `π` holds exactly when `π` permutes `range N` (take indicator
+-- functions for `f`); this equivalence is not proved here.
 /-- **A coin over two reserves beats every single reserve under hidden bid pairing.**
-Each bidder has the same uniform marginal on the $30h$ midpoint tickets $1,3,\ldots,60h-1$.
-The pairing of their ranks is unknown. In a second-price sale, any fixed real reserve
-admits a pairing whose total revenue over the ticket book is at most $600h^2+1/2$.
-But posting zero with probability $1/14$ and $20h$ otherwise guarantees at least
-$4210h^2/7$ against *every* pairing. The two bounds are strictly separated already at
-$h=1$. The rank-sum condition below allows exactly the permutations on the ticket book;
-the bounds use total rather than per-ticket revenues. Pairing can depend on the policy,
-not on the independent reserve coin. Bidder independence is not assumed.
+Let $h$ be a positive integer. Each bidder has the same uniform marginal on the $30h$ midpoint
+tickets $1,3,\ldots,60h-1$, the ticket of rank $i<30h$ being $2i+1$. A pairing matches rank $i$
+of the first bidder with rank $\pi(i)$ of the second, where $\pi:\mathbb N\to\mathbb N$
+satisfies $\sum_{i<30h} f(\pi(i))=\sum_{i<30h} f(i)$ for every real function $f$ on ranks. In
+a second-price sale with reserve $r$, a pair pays nothing when both tickets are less than $r$,
+and otherwise pays the larger of $r$ and the lower ticket; the revenue is the total over the
+$30h$ ranks. Any fixed real reserve admits a pairing whose total revenue is at most
+$600h^2+1/2$. But posting reserve zero with probability $1/14$ and $20h$ otherwise gives an
+expected total revenue of at least $4210h^2/7$ against *every* pairing. The two bounds are
+strictly separated for every such $h$. The pairing may depend on the policy, but not on the
+outcome of the reserve coin.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies the reserve coin independent of the
