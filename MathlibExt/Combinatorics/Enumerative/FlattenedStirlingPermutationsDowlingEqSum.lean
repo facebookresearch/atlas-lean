@@ -61,7 +61,9 @@ $$
 
 where $S(a, k)$ are the Stirling numbers of the second kind, with $S(0, 0) = 1$.
 
-Source: derived here. -/
+Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling Permutations*,
+INTEGERS 24 (2024), Article A104, Corollary 3 (not read; unverified), for $n \ge 1$. The case
+$n = 0$ is derived here. -/
 public theorem qrDowlingNumber_whitneySecond_two_one_one_eq_sum (n : ℕ) :
     qrDowlingNumber (QRWhitney.whitneySecond 2 1 1) n =
       ((∑ i ∈ range (n + 1), n.choose i *
