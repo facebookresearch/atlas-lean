@@ -245,8 +245,9 @@ theorem eventually_sparse_band {c γ δ R : ℝ} (hc : 0 < c) (hγ : 0 < γ) (h�
 
 /-- **Simultaneous logarithmic bound on row weights.** Assume $n>0$, $c>0$ and a valid entry
 probability $p=c\ln(n)/n$. With $m\le n$ independent Bernoulli rows, the probability that even
-one row has at least $(c+3)\ln(n)/\ln2$ ones is at most $1/n^2$. This controls sparsity of the
-matrix only; it does not rule out kernel words of sublinear weight.
+one row has at least $(c+3)\ln(n)/\ln2$ ones is at most $1/n^2$. The hypothesis $c>0$ is kept
+because the exercise takes $c$ to be a positive constant; the proof does not use it. This
+controls sparsity of the matrix only; it does not rule out kernel words of sublinear weight.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
