@@ -26,3 +26,7 @@ The inspiral, merger and ringdown of two black holes: the chirp mass and the lea
 - [Far-zone waveform of a Newtonian mass quadrupole](far-zone-newtonian-quadrupole-waveform.md)
 - [Einstein quadrupole luminosity formula](einstein-quadrupole-luminosity-formula.md)
 - [Orbit-averaged quadrupole angular-momentum balance](orbit-averaged-quadrupole-angular-momentum-balance.md)
+- [Maximal conformally flat vacuum constraint system](maximal-vacuum-conformal-constraints.md)
+- [Bowen–York conformal extrinsic curvature](bowen-york-conformal-curvature.md)
+- [Brandt–Brügmann puncture Hamiltonian problem](puncture-hamiltonian-problem.md)
+- [Newman–Penrose scalar Ψ₄ in a sphere-adapted tetrad](newman-penrose-psi-four.md)
