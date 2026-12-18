@@ -1,30 +1,31 @@
-# Lloyd assignments stabilize with least-index tie-breaking
+# Lloyd assignment stabilization with least-index tie-breaking
 
-For positive integers $n,d,k$, take any indexed observations $x_1,\ldots,x_n$
-in $\mathbb R^d$ and any $k$ initial centres. When Lloyd's iteration assigns
-each observation to the nearest centre of smallest index and leaves an empty
-cluster's centre in place, the assignments $a_t$ eventually stop changing:
-
-$$
-\exists T\in\mathbb N\;\forall t\ge T,\quad a_t=a_T.
-$$
-
-This includes repeated observations, coincident centres, $k=1$ and $k\ge n$.
+This node concerns the behaviour of assignments when each observation goes to
+its nearest centre of smallest index and an empty cluster keeps its centre.
 For the distinction between constant cost and constant assignments when ties
 are unrestricted, see [Lloyd cost is eventually constant](lloyd-cost-is-eventually-constant.md).
 
 ## Expansion
 
-By [Lloyd cost is eventually constant](lloyd-cost-is-eventually-constant.md),
-the costs measured after each centroid update are eventually constant, since
-neither step increases the cost under these conventions. It remains to treat
-the equality case:
+The goal is to establish eventual constancy of the assignments $a_t$ under
+these conventions for all positive integers $n,d,k$, all indexed observations
+$x_1,\ldots,x_n\in\mathbb R^d$ and all $k$ initial centres:
 
-1. For consecutive assignments of equal cost measured after their respective
-   centroid updates, establish that the second update leaves all centres fixed.
-   Treat occupied and empty labels separately.
-2. Establish that the next assignment then repeats the second one under the
-   least-index rule, and that subsequent rounds preserve it.
+$$
+\exists T\in\mathbb N\;\forall t\ge T,\quad a_t=a_T.
+$$
+
+Include repeated observations, coincident centres, $k=1$ and $k\ge n$.
+
+1. Establish that the costs measured after the centroid updates are
+   nonincreasing and take only finitely many values. Account for the dependence
+   of occupied centres on the assignment and the zero contribution of empty
+   clusters, without resetting their centres. Deduce eventual constancy of
+   the cost.
+2. For equal consecutive costs, use the centroid identity to show that the
+   second update fixes each occupied centre. Treat empty labels by retention.
+3. Show that the least-index rule then repeats the assignment and that
+   subsequent rounds preserve it.
 
 ## Depends on
 
@@ -32,8 +33,8 @@ the equality case:
 
 ## Proof depends on
 
-- [Lloyd cost is eventually constant](lloyd-cost-is-eventually-constant.md)
 - [The assignment step never increases the cost](k-means-clustering/cost-nearest-le.md)
+- [The update step never increases the cost](k-means-clustering/cost-centers-le.md)
 - [The cost as a sum over clusters](k-means-clustering/cost-eq-sum-clusters.md)
 - [Sum of squared distances about the centroid](k-means-clustering/sum-sq-eq.md)
 - [Centers of empty clusters do not affect the k-means cost](k-means-clustering/cost-congr-centers.md)

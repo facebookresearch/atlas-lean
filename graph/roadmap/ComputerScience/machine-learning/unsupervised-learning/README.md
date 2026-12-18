@@ -14,7 +14,7 @@ Structure in unlabelled data: k-means, single-linkage hierarchical clustering, a
 - [Successive projection algorithm](successive-projection-algorithm/README.md)
 - [Lloyd iteration with least-index tie-breaking](lloyd-least-index-ties.md)
 - [Lloyd assignments stabilize under strict descent](lloyd-strict-descent.md)
-- [Lloyd assignments stabilize with least-index tie-breaking](lloyd-least-index-stabilization.md)
+- [Lloyd assignment stabilization with least-index tie-breaking](lloyd-least-index-stabilization.md)
 - [Lloyd cost is eventually constant](lloyd-cost-is-eventually-constant.md)
 
 ## Related topics
