@@ -199,6 +199,24 @@ theorem uniformOfFintype_bind_map_forkTape {Q : ℕ} {α : Type*} [Fintype α] [
     ← uniformOfFintype_map_equiv E, PMF.map_comp, uniformOfFintype_map_prod]
   rfl
 
+/-- **Splitting a uniform tape at position `p`.** Let `α` be a finite nonempty answer type and
+consider tapes `Fin Q → α` of length `Q`. For a fixed position `p`, if
+`F (forkTape p t τ) = G t τ` for all tapes `t` and `τ`, then the image under `F` of a uniform tape
+is the distribution of `G t τ` for independent uniform tapes `t` and `τ`. -/
+private theorem map_uniformOfFintype_eq_bind_map_forkTape {Q : ℕ} {α γ : Type*} [Fintype α]
+    [Nonempty α] (p : Fin Q) (F : (Fin Q → α) → γ) (G : (Fin Q → α) → (Fin Q → α) → γ)
+    (hFG : ∀ t τ, F (forkTape p t τ) = G t τ) :
+    (uniformOfFintype (Fin Q → α)).map F =
+      (uniformOfFintype (Fin Q → α)).bind fun t => (uniformOfFintype (Fin Q → α)).map (G t) := by
+  conv_lhs => rw [← uniformOfFintype_bind_map_forkTape p]
+  rw [PMF.map_bind]
+  congr 1
+  funext t
+  rw [PMF.map_comp]
+  congr 1
+  funext τ
+  exact hFG t τ
+
 namespace OracleComp
 
 private theorem runLazyUntil_pure {P α β : Type*} [DecidableEq P] {Q : ℕ} (t : Fin Q → α)
@@ -281,13 +299,9 @@ theorem map_runLazy_forkTape {P α β : Type*} [DecidableEq P] [Fintype α] [Non
     (p : Fin Q) (d : β) (n : ℕ) (T : Table P α) (c : OracleComp P α β) :
     ((uniformOfFintype (Fin Q → α)).bind fun t =>
         (uniformOfFintype (Fin Q → α)).map fun t' => runLazy (forkTape p t t') d n T c) =
-      (uniformOfFintype (Fin Q → α)).map fun t => runLazy t d n T c := by
-  have h : ∀ t : Fin Q → α,
-      (uniformOfFintype (Fin Q → α)).map (fun t' => runLazy (forkTape p t t') d n T c) =
-        ((uniformOfFintype (Fin Q → α)).map (forkTape p t)).map
-          fun τ => runLazy τ d n T c :=
-    fun t => (PMF.map_comp (forkTape p t) _ (fun τ => runLazy τ d n T c)).symm
-  simp only [h, ← PMF.map_bind, uniformOfFintype_bind_map_forkTape]
+      (uniformOfFintype (Fin Q → α)).map fun t => runLazy t d n T c :=
+  (map_uniformOfFintype_eq_bind_map_forkTape p (fun τ => runLazy τ d n T c)
+    (fun t t' => runLazy (forkTape p t t') d n T c) fun _ _ => rfl).symm
 
 /-- **Both runs are runs against the lazy random oracle.** Let `c` make at most `q` queries along
 every path and let `n + q ≤ Q`. For a fixed position `p`, the run on the rerun's tape
@@ -679,6 +693,25 @@ private theorem forkWith_bit_eq {S P α β : Type*} [DecidableEq P] [DecidableEq
                 Bool.false_and, Bool.and_false]
         · simp only [efalse3, eneq p₀ p y₀ hp₀, Bool.false_and]
 
+/-- **Drawing from `replayInput X`.** Let `α` be a finite nonempty answer type with decidable
+equality, consider tapes `Fin Q → α` of length `Q`, let `X` be a PMF on coins `S`, and let `f` be a
+PMF-valued continuation on triples `(s, t, σ)`. Binding `f` over `replayInput X` is drawing coins
+`s` from `X`, a uniform tape `t` and an independent uniform table `σ` of suffix tapes, and
+continuing with `f (s, t, σ)`. -/
+private theorem replayInput_bind {S α γ : Type*} [Fintype α] [Nonempty α] [DecidableEq α] {Q : ℕ}
+    (X : PMF S) (f : S × (Fin Q → α) × (α → Fin Q → α) → PMF γ) :
+    (replayInput X).bind f = X.bind fun s => (uniformOfFintype (Fin Q → α)).bind fun t =>
+      (uniformOfFintype (α → Fin Q → α)).bind fun σ => f (s, t, σ) := by
+  unfold replayInput
+  rw [PMF.bind_bind]
+  congr 1
+  funext s
+  rw [PMF.bind_bind]
+  congr 1
+  funext t
+  rw [PMF.bind_map]
+  rfl
+
 /-- **A run names position `p`, in rewinding form.** The probability that a run of `A` (coins from
 `X`, uniform tape) names `p` at a fresh query is the probability that `replayBit A p x v` holds for
 `x` drawn from `replayInput X` and an independent uniform answer `v`. -/
@@ -707,27 +740,8 @@ theorem winProb_namesFreshAt_eq {S P α β : Type*} [DecidableEq P] [Fintype α]
       (uniformOfFintype (Fin Q → α)).bind fun t => (uniformOfFintype (Fin Q → α)).map
         fun τ => namesFreshAt A s (forkTape p t (Function.update τ p v)) p := by
     intro s v
-    have m1 := uniformOfFintype_bind_map_forkTape (Q := Q) (α := α) p
-    have e2 : ∀ t τ : Fin Q → α, namesFreshAt A s
-        (forkTape p (forkTape p t τ) (Function.update (forkTape p t τ) p v)) p =
-        namesFreshAt A s (forkTape p t (Function.update τ p v)) p := fun t τ => by
+    exact map_uniformOfFintype_eq_bind_map_forkTape p _ _ fun t τ => by
       rw [forkTape_forkTape_update]
-    calc (uniformOfFintype (Fin Q → α)).map
-            (fun t => namesFreshAt A s (forkTape p t (Function.update t p v)) p)
-        = ((uniformOfFintype (Fin Q → α)).bind fun t =>
-            (uniformOfFintype (Fin Q → α)).map (forkTape p t)).map
-            (fun w => namesFreshAt A s (forkTape p w (Function.update w p v)) p) := by
-          rw [m1]
-      _ = (uniformOfFintype (Fin Q → α)).bind fun t =>
-            (uniformOfFintype (Fin Q → α)).map fun τ =>
-              namesFreshAt A s (forkTape p t (Function.update τ p v)) p := by
-          rw [PMF.map_bind]
-          congr 1
-          funext t
-          rw [PMF.map_comp]
-          congr 1
-          funext τ
-          exact e2 t τ
   have comm3a : ∀ s : S, ((uniformOfFintype α).bind fun v =>
       (uniformOfFintype (Fin Q → α)).bind fun t => (uniformOfFintype (Fin Q → α)).map
         fun τ => namesFreshAt A s (forkTape p t (Function.update τ p v)) p) =
@@ -758,23 +772,10 @@ theorem winProb_namesFreshAt_eq {S P α β : Type*} [DecidableEq P] [Fintype α]
     simp only [s2 s]
     rw [comm3a s]
     simp only [per_t s]
-  have rhs_eq : ((replayInput X).bind fun x =>
-      (uniformOfFintype α).map (replayBit A p x)) =
-      (X.bind fun s => (uniformOfFintype (Fin Q → α)).bind fun t =>
-        (uniformOfFintype (α → Fin Q → α)).bind fun σ => (uniformOfFintype α).map fun v =>
-          namesFreshAt A s (forkTape p t (Function.update (σ v) p v)) p) := by
-    unfold replayInput
-    rw [PMF.bind_bind]
-    congr 1
-    funext s
-    rw [PMF.bind_bind]
-    congr 1
-    funext t
-    rw [PMF.bind_map]
-    congr 1
   congr 1
+  rw [replayInput_bind]
   simp only [per_s]
-  exact rhs_eq.symm
+  rfl
 
 /-- **The fork succeeds at position `p`, in rewinding form.** The probability that the forking
 algorithm succeeds with position `p` is the probability that `replayBit A p x v` and
@@ -923,37 +924,8 @@ theorem winProb_fork_eq {S P α β : Type*} [DecidableEq P] [Fintype α] [Nonemp
           namesFreshAt A s (forkTape p t (Function.update q.2 p q.1)) p &&
           decide (a ≠ q.1) := by
     intro s a q
-    have m1 := uniformOfFintype_bind_map_forkTape (Q := Q) (α := α) p
-    have e3 : ∀ t τ : Fin Q → α, (namesFreshAt A s
-        (forkTape p (forkTape p t τ) (Function.update (forkTape p t τ) p a)) p &&
-        namesFreshAt A s (forkTape p (forkTape p t τ) (Function.update q.2 p q.1)) p &&
-        decide (a ≠ q.1)) =
-        (namesFreshAt A s (forkTape p t (Function.update τ p a)) p &&
-          namesFreshAt A s (forkTape p t (Function.update q.2 p q.1)) p &&
-          decide (a ≠ q.1)) := fun t τ => by
+    exact map_uniformOfFintype_eq_bind_map_forkTape p _ _ fun t τ => by
       rw [forkTape_forkTape_update, forkTape_forkTape_left]
-    calc (uniformOfFintype (Fin Q → α)).map (fun t =>
-              namesFreshAt A s (forkTape p t (Function.update t p a)) p &&
-                namesFreshAt A s (forkTape p t (Function.update q.2 p q.1)) p &&
-                decide (a ≠ q.1))
-        = ((uniformOfFintype (Fin Q → α)).bind fun t =>
-            (uniformOfFintype (Fin Q → α)).map (forkTape p t)).map (fun w =>
-              namesFreshAt A s (forkTape p w (Function.update w p a)) p &&
-                namesFreshAt A s (forkTape p w (Function.update q.2 p q.1)) p &&
-                decide (a ≠ q.1)) := by
-          rw [m1]
-      _ = (uniformOfFintype (Fin Q → α)).bind fun t =>
-            (uniformOfFintype (Fin Q → α)).map fun τ =>
-              namesFreshAt A s (forkTape p t (Function.update τ p a)) p &&
-                namesFreshAt A s (forkTape p t (Function.update q.2 p q.1)) p &&
-                decide (a ≠ q.1) := by
-          rw [PMF.map_bind]
-          congr 1
-          funext t
-          rw [PMF.map_comp]
-          congr 1
-          funext τ
-          exact e3 t τ
   have c_uncomm1 : ∀ s : S, ∀ a : α, ((uniformOfFintype (α × (Fin Q → α))).bind fun q =>
       (uniformOfFintype (Fin Q → α)).bind fun t => (uniformOfFintype (Fin Q → α)).map
         fun τ => namesFreshAt A s (forkTape p t (Function.update τ p a)) p &&
@@ -1095,27 +1067,10 @@ theorem winProb_fork_eq {S P α β : Type*} [DecidableEq P] [Fintype α] [Nonemp
     congr 1
     funext t'
     exact forkWith_bit_eq A s t t' p
-  have rhs_eq : ((replayInput X).bind fun x => (uniformOfFintype α).bind fun v =>
-      (uniformOfFintype α).map fun v' =>
-        replayBit A p x v && replayBit A p x v' && decide (v ≠ v')) =
-      (X.bind fun s => (uniformOfFintype (Fin Q → α)).bind fun t =>
-        (uniformOfFintype (α → Fin Q → α)).bind fun σ => (uniformOfFintype α).bind fun v =>
-          (uniformOfFintype α).map fun v' =>
-            namesFreshAt A s (forkTape p t (Function.update (σ v) p v)) p &&
-              namesFreshAt A s (forkTape p t (Function.update (σ v') p v')) p &&
-              decide (v ≠ v')) := by
-    unfold replayInput
-    rw [PMF.bind_bind]
-    congr 1
-    funext s
-    rw [PMF.bind_bind]
-    congr 1
-    funext t
-    rw [PMF.bind_map]
-    congr 1
   congr 1
   rw [fork_eq]
+  rw [replayInput_bind]
   simp only [per_s]
-  exact rhs_eq.symm
+  rfl
 
 end Cslib.Crypto.Framework

@@ -24,7 +24,12 @@ open Finset
 
 private abbrev oddRow (n : ℕ) := (range (n + 1)).filter (fun k => Odd (n.choose k))
 
-private lemma odd_digit_step (n k : ℕ) :
+/-- **Odd binomial coefficients and the last binary digit.** For natural numbers $n$ and $k$,
+the binomial coefficient $\binom nk$ is odd if and only if $k \bmod 2 \le n \bmod 2$ and
+$\binom{\lfloor n/2\rfloor}{\lfloor k/2\rfloor}$ is odd. This is Lucas's theorem at the prime $2$
+for the last binary digit; it is derived here from Mathlib's
+`Choose.choose_modEq_choose_mod_mul_choose_div_nat`. -/
+public theorem odd_digit_step (n k : ℕ) :
     Odd (n.choose k) ↔ k % 2 ≤ n % 2 ∧ Odd ((n / 2).choose (k / 2)) := by
   have h := Choose.choose_modEq_choose_mod_mul_choose_div_nat (p := 2) (n := n) (k := k)
   change n.choose k % 2 = _ at h

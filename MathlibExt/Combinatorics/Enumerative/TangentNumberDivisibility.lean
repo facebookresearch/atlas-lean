@@ -96,6 +96,45 @@ private lemma choose_even_aux (n k : ℕ) (_hn : 1 ≤ n) (hkodd : Odd k) (hkle 
   · exfalso; omega
   · exact h
 
+/-- For `i < n`, halving the binomial coefficient `C(2n, 2i+1)` in `ℤ` is exact:
+`2 * (C(2n, 2i+1) / 2) = C(2n, 2i+1)`. -/
+private lemma two_mul_choose_odd_div_two_aux (n i : ℕ) (hi : i < n) :
+    2 * ((((2 * n).choose (2 * i + 1) : ℕ) : ℤ) / 2)
+      = (((2 * n).choose (2 * i + 1) : ℕ) : ℤ) := by
+  have hC : 2 ∣ (2 * n).choose (2 * i + 1) :=
+    choose_even_aux n (2 * i + 1) (by omega) ⟨i, rfl⟩ (by omega)
+  exact Int.mul_ediv_cancel' (by exact_mod_cast hC)
+
+/-- Factorisation of an odd-index term of the recurrence sum: for `i < n`, if
+`2 ^ i ∣ T (2i+1)` and `2 ^ (n-1-i) ∣ T (2(n-1-i)+1)`, then
+`C(2n, 2i+1) * T (2i+1) * T (2n - (2i+1))` equals `2 ^ n` times
+`(C(2n, 2i+1) / 2) * (T (2i+1) / 2 ^ i) * (T (2(n-1-i)+1) / 2 ^ (n-1-i))`. -/
+private lemma odd_term_factorisation_aux (T : ℕ → ℤ) (n i : ℕ) (hi : i < n)
+    (h1 : (2 : ℤ) ^ i ∣ T (2 * i + 1))
+    (h2 : (2 : ℤ) ^ (n - 1 - i) ∣ T (2 * (n - 1 - i) + 1)) :
+    (((2 * n).choose (2 * i + 1) : ℕ) : ℤ) * T (2 * i + 1) * T (2 * n - (2 * i + 1))
+      = (2 : ℤ) ^ n *
+        (((((2 * n).choose (2 * i + 1) : ℕ) : ℤ) / 2)
+          * (T (2 * i + 1) / (2 : ℤ) ^ i)
+          * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))) := by
+  have hco : 2 * n - (2 * i + 1) = 2 * (n - 1 - i) + 1 := by omega
+  have hpow : (2 : ℤ) ^ n = 2 * ((2 : ℤ) ^ i * (2 : ℤ) ^ (n - 1 - i)) := by
+    rw [← pow_add, ← pow_succ']
+    congr 1
+    omega
+  calc (((2 * n).choose (2 * i + 1) : ℕ) : ℤ) * T (2 * i + 1) * T (2 * n - (2 * i + 1))
+      = (2 * ((((2 * n).choose (2 * i + 1) : ℕ) : ℤ) / 2))
+          * ((2 : ℤ) ^ i * (T (2 * i + 1) / (2 : ℤ) ^ i))
+          * ((2 : ℤ) ^ (n - 1 - i) * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))) := by
+        rw [two_mul_choose_odd_div_two_aux n i hi, Int.mul_ediv_cancel' h1,
+          Int.mul_ediv_cancel' h2, hco]
+    _ = (2 : ℤ) ^ n *
+        (((((2 * n).choose (2 * i + 1) : ℕ) : ℤ) / 2)
+          * (T (2 * i + 1) / (2 : ℤ) ^ i)
+          * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))) := by
+        rw [hpow]
+        ring
+
 private lemma dvd_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
     (hT_succ : ∀ m : ℕ, T (m + 1) =
       (if m = 0 then 1 else 0) -
@@ -104,16 +143,7 @@ private lemma dvd_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     by_cases hn : 1 ≤ n
-    · have hTeq : T (2 * n + 1) =
-          - ∑ k ∈ Finset.range (2 * n + 1),
-            ((2 * n).choose k : ℤ) * T k * T (2 * n - k) := by
-        have h := hT_succ (2 * n)
-        have h2n : 2 * n ≠ 0 := by omega
-        simp only [h2n, ite_false] at h
-        have heq : 2 * n + 1 = (2 * n) + 1 := by omega
-        rw [heq] at h ⊢
-        linarith
-      rw [hTeq]
+    · rw [hT_succ (2 * n), ite_eq_right (by omega), zero_sub]
       apply dvd_neg.mpr
       apply Finset.dvd_sum
       intro k hk
@@ -122,40 +152,10 @@ private lemma dvd_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
       · have hkT : T k = 0 :=
           T_even_aux T hT_zero hT_succ k hke
         simp [hkT]
-      · rw [Nat.not_even_iff_odd] at hke
-        have hkeOdd : Odd k := hke
-        obtain ⟨i, hi⟩ := hke
-        have hk_eq : k = 2 * i + 1 := by omega
+      · obtain ⟨i, rfl⟩ := Nat.not_even_iff_odd.mp hke
         have hin : i < n := by omega
-        have hco : 2 * n - k = 2 * (n - 1 - i) + 1 := by omega
-        have hkle : k ≤ 2 * n := by omega
-        have hC : (2 : ℤ) ∣ ((2 * n).choose k : ℤ) := by
-          have hnat : 2 ∣ (2 * n).choose k :=
-            choose_even_aux n k hn hkeOdd hkle
-          exact_mod_cast hnat
-        have h1 : (2 : ℤ) ^ i ∣ T k := by
-          rw [hk_eq]
-          exact ih i hin
-        have h2 : (2 : ℤ) ^ (n - 1 - i) ∣ T (2 * n - k) := by
-          rw [hco]
-          have hlt : n - 1 - i < n := by omega
-          exact ih (n - 1 - i) hlt
-        have e1 : i + (n - 1 - i) = n - 1 := by omega
-        have e2 : n - 1 + 1 = n := by omega
-        have hpow : (2 : ℤ) ^ n = 2 * ((2 : ℤ) ^ i * (2 : ℤ) ^ (n - 1 - i)) := by
-          conv_lhs => rw [← e2, pow_succ]
-          rw [← pow_add, e1]
-          ring
-        rw [hpow]
-        have hmul : (2 : ℤ) ^ i * (2 : ℤ) ^ (n - 1 - i) ∣ T k * T (2 * n - k) :=
-          mul_dvd_mul h1 h2
-        have hshape : (2 : ℤ) * ((2 : ℤ) ^ i * (2 : ℤ) ^ (n - 1 - i)) ∣
-            ((2 * n).choose k : ℤ) * (T k * T (2 * n - k)) :=
-          mul_dvd_mul hC hmul
-        have hrw : ((2 * n).choose k : ℤ) * T k * T (2 * n - k)
-            = ((2 * n).choose k : ℤ) * (T k * T (2 * n - k)) := by ring
-        rw [hrw]
-        exact hshape
+        rw [odd_term_factorisation_aux T n i hin (ih i hin) (ih (n - 1 - i) (by omega))]
+        apply dvd_mul_right
     · push Not at hn
       interval_cases n
       simp
@@ -188,15 +188,6 @@ private lemma U_rec_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
         ((((2 * n).choose (2 * i + 1) : ℕ) : ℤ) / 2)
           * (T (2 * i + 1) / (2 : ℤ) ^ i)
           * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i)) := by
-  have hTeq : T (2 * n + 1) =
-      - ∑ k ∈ Finset.range (2 * n + 1),
-        ((2 * n).choose k : ℤ) * T k * T (2 * n - k) := by
-    have h := hT_succ (2 * n)
-    have h2n : 2 * n ≠ 0 := by omega
-    simp only [h2n, ite_false] at h
-    have heq : 2 * n + 1 = (2 * n) + 1 := by omega
-    rw [heq] at h ⊢
-    linarith
   have hvan : ∀ k ∈ Finset.range (2 * n + 1), ¬ Odd k →
       ((2 * n).choose k : ℤ) * T k * T (2 * n - k) = 0 := by
     intro k hk hno
@@ -232,43 +223,8 @@ private lemma U_rec_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
             * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))) := by
     intro i hi
     rw [Finset.mem_range] at hi
-    have hco : 2 * n - (2 * i + 1) = 2 * (n - 1 - i) + 1 := by omega
-    have hkle : 2 * i + 1 ≤ 2 * n := by omega
-    have hCnat : 2 ∣ (2 * n).choose (2 * i + 1) :=
-      choose_even_aux n (2 * i + 1) hn ⟨i, rfl⟩ hkle
-    have hC : (2 : ℤ) ∣ ((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) := by
-      exact_mod_cast hCnat
-    have hC2 : 2 * (((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) / 2)
-        = ((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) := by
-      rw [mul_comm]
-      exact Int.ediv_mul_cancel hC
-    have h1 : (2 : ℤ) ^ i ∣ T (2 * i + 1) := dvd_aux T hT_zero hT_succ i
-    have hT1 : (2 : ℤ) ^ i * (T (2 * i + 1) / (2 : ℤ) ^ i) = T (2 * i + 1) := by
-      rw [mul_comm]
-      exact Int.ediv_mul_cancel h1
-    have h2dvd : (2 : ℤ) ^ (n - 1 - i) ∣ T (2 * (n - 1 - i) + 1) :=
-      dvd_aux T hT_zero hT_succ (n - 1 - i)
-    have hT2 : (2 : ℤ) ^ (n - 1 - i) * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))
-        = T (2 * (n - 1 - i) + 1) := by
-      rw [mul_comm]
-      exact Int.ediv_mul_cancel h2dvd
-    have e1 : i + (n - 1 - i) = n - 1 := by omega
-    have e2 : n - 1 + 1 = n := by omega
-    have hpow : (2 : ℤ) ^ n = 2 * ((2 : ℤ) ^ i * (2 : ℤ) ^ (n - 1 - i)) := by
-      conv_lhs => rw [← e2, pow_succ]
-      rw [← pow_add, e1]
-      ring
-    rw [hco]
-    have hreg : (2 : ℤ) ^ n *
-          (((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) / 2 *
-            (T (2 * i + 1) / (2 : ℤ) ^ i) *
-            (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i)))
-        = (2 * (((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) / 2)) *
-          (((2 : ℤ) ^ i * (T (2 * i + 1) / (2 : ℤ) ^ i)) *
-            ((2 : ℤ) ^ (n - 1 - i) * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i)))) := by
-      rw [hpow]; ring
-    rw [hreg, hC2, hT1, hT2]
-    ring
+    exact odd_term_factorisation_aux T n i hi (dvd_aux T hT_zero hT_succ i)
+      (dvd_aux T hT_zero hT_succ (n - 1 - i))
   have hsum_eq : ∑ k ∈ Finset.range (2 * n + 1),
         ((2 * n).choose k : ℤ) * T k * T (2 * n - k)
       = (2 : ℤ) ^ n * ∑ i ∈ Finset.range n,
@@ -286,7 +242,7 @@ private lemma U_rec_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
           (((((2 * n).choose (2 * i + 1) : ℕ) : ℤ) / 2)
             * (T (2 * i + 1) / (2 : ℤ) ^ i)
             * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i)))) := by
-    rw [hTeq, hsum_eq]
+    rw [hT_succ (2 * n), ite_eq_right (by omega), zero_sub, hsum_eq]
     ring
   rw [hT2n, mul_comm ((2 : ℤ) ^ n)]
   exact Int.mul_ediv_cancel _ (pow_ne_zero n (show (2 : ℤ) ≠ 0 by norm_num))
@@ -385,19 +341,8 @@ private lemma T_three_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
     T 3 = -2 := by
   have hT1 := T_one_aux T hT_zero hT_succ
   have hT2 := T_even_aux T hT_zero hT_succ 2 ⟨1, rfl⟩
-  have h := hT_succ 2
-  have h20 : (2 : ℕ) ≠ 0 := by decide
-  simp only [h20, ite_false] at h
-  have e : (2 : ℕ) + 1 = 3 := rfl
-  rw [e] at h
-  rw [h]
-  have c0 : (2 : ℕ).choose 0 = 1 := by decide
-  have c1 : (2 : ℕ).choose 1 = 2 := by decide
-  have c2 : (2 : ℕ).choose 2 = 1 := by decide
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_zero]
-  rw [c0, c1, c2, hT_zero, hT1, hT2]
-  norm_num
+  rw [hT_succ 2]
+  simp [Finset.sum_range_succ, Nat.choose, hT_zero, hT1, hT2]
 
 private lemma T_five_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
     (hT_succ : ∀ m : ℕ, T (m + 1) =
@@ -408,21 +353,8 @@ private lemma T_five_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
   have hT2 := T_even_aux T hT_zero hT_succ 2 ⟨1, rfl⟩
   have hT3 := T_three_aux T hT_zero hT_succ
   have hT4 := T_even_aux T hT_zero hT_succ 4 ⟨2, rfl⟩
-  have h := hT_succ 4
-  have h40 : (4 : ℕ) ≠ 0 := by decide
-  simp only [h40, ite_false] at h
-  have e : (4 : ℕ) + 1 = 5 := rfl
-  rw [e] at h
-  rw [h]
-  have c0 : (4 : ℕ).choose 0 = 1 := by decide
-  have c1 : (4 : ℕ).choose 1 = 4 := by decide
-  have c2 : (4 : ℕ).choose 2 = 6 := by decide
-  have c3 : (4 : ℕ).choose 3 = 4 := by decide
-  have c4 : (4 : ℕ).choose 4 = 1 := by decide
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero]
-  rw [c0, c1, c2, c3, c4, hT_zero, hT1, hT2, hT3, hT4]
-  norm_num
+  rw [hT_succ 4]
+  simp [Finset.sum_range_succ, Nat.choose, hT_zero, hT1, hT2, hT3, hT4]
 
 private lemma T_seven_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
     (hT_succ : ∀ m : ℕ, T (m + 1) =
@@ -435,24 +367,8 @@ private lemma T_seven_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
   have hT4 := T_even_aux T hT_zero hT_succ 4 ⟨2, rfl⟩
   have hT5 := T_five_aux T hT_zero hT_succ
   have hT6 := T_even_aux T hT_zero hT_succ 6 ⟨3, rfl⟩
-  have h := hT_succ 6
-  have h60 : (6 : ℕ) ≠ 0 := by decide
-  simp only [h60, ite_false] at h
-  have e : (6 : ℕ) + 1 = 7 := rfl
-  rw [e] at h
-  rw [h]
-  have c0 : (6 : ℕ).choose 0 = 1 := by decide
-  have c1 : (6 : ℕ).choose 1 = 6 := by decide
-  have c2 : (6 : ℕ).choose 2 = 15 := by decide
-  have c3 : (6 : ℕ).choose 3 = 20 := by decide
-  have c4 : (6 : ℕ).choose 4 = 15 := by decide
-  have c5 : (6 : ℕ).choose 5 = 6 := by decide
-  have c6 : (6 : ℕ).choose 6 = 1 := by decide
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_zero]
-  rw [c0, c1, c2, c3, c4, c5, c6, hT_zero, hT1, hT2, hT3, hT4, hT5, hT6]
-  norm_num
+  rw [hT_succ 6]
+  simp [Finset.sum_range_succ, Nat.choose, hT_zero, hT1, hT2, hT3, hT4, hT5, hT6]
 
 private lemma twoU_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
     (hT_succ : ∀ m : ℕ, T (m + 1) =
@@ -469,15 +385,6 @@ private lemma twoU_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
   apply Finset.sum_congr rfl
   intro i hi
   rw [Finset.mem_range] at hi
-  have hkle : 2 * i + 1 ≤ 2 * n := by omega
-  have hCnat : 2 ∣ (2 * n).choose (2 * i + 1) :=
-    choose_even_aux n (2 * i + 1) hn ⟨i, rfl⟩ hkle
-  have hC : (2 : ℤ) ∣ ((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) := by
-    exact_mod_cast hCnat
-  have hC2 : 2 * (((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) / 2)
-      = ((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) := by
-    rw [mul_comm]
-    exact Int.ediv_mul_cancel hC
   calc 2 * ((((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ) / 2)
         * (T (2 * i + 1) / (2 : ℤ) ^ i)
         * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i)))
@@ -486,7 +393,8 @@ private lemma twoU_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
           * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))) := by ring
     _ = ((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ)
         * ((T (2 * i + 1) / (2 : ℤ) ^ i)
-          * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))) := by rw [hC2]
+          * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i))) := by
+        rw [two_mul_choose_odd_div_two_aux n i hi]
     _ = ((((2 * n).choose (2 * i + 1) : ℕ)) : ℤ)
         * (T (2 * i + 1) / (2 : ℤ) ^ i)
         * (T (2 * (n - 1 - i) + 1) / (2 : ℤ) ^ (n - 1 - i)) := by ring
