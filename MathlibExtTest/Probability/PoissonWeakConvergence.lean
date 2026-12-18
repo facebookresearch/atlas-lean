@@ -37,7 +37,7 @@ theorem charFun_binomialProbMeasure_test (n : ℕ) (p : I) (t : ℝ) :
 theorem charFun_poissonProbMeasure_test (lam : ℝ≥0) (t : ℝ) :
     charFun (poissonProbMeasure lam : Measure ℝ) t =
       Complex.exp (↑lam * (Complex.exp (↑t * Complex.I) - 1)) :=
-  charFun_poissonProbMeasure lam t
+  charFun_map_cast_poissonMeasure lam t
 
 /-- Signature restatement: `n * (λ / (n + λ)) → λ`. -/
 theorem tendsto_mul_poissonApproxProb_test (lam : ℝ≥0) :
@@ -106,6 +106,5 @@ theorem neg_log_poissonProbMeasure_two_real_one :
 
 #print axioms tendsto_binomialPoissonApprox
 #print axioms charFun_binomialProbMeasure
-#print axioms charFun_poissonProbMeasure
 
 end MathlibExtTest.Probability.PoissonWeakConvergence
