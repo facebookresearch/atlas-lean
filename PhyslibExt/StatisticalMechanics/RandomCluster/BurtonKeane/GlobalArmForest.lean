@@ -281,9 +281,6 @@ lemma cycleG_not_acyclic : ¬ cycleG.IsAcyclic := by
   · simp only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.tail_cons]
     decide
 
-lemma catG_subgraph_acyclic {H : SimpleGraph (Fin 6)} (hsub : H ≤ catG) : H.IsAcyclic :=
-  SimpleGraph.IsAcyclic.anti hsub catG_isTree.isAcyclic
-
 end Bc51Witness
 
 lemma bc51_forestCover_nonvacuous_nilWalk {x a : Site d}

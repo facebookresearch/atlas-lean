@@ -117,11 +117,10 @@ private theorem deficit_term {n j k : ℕ} (hn : 2 ≤ n) (hj : 1 ≤ j) (hjn : 
       change 1 - J / N ≤ 1 - (2 - a) * J / N
       rw [show a = 1 from min_eq_right h]
       norm_num
-  have hce : cap n j ≤ exp (-b / N) := hc.trans (by
-    simpa [neg_div, sub_eq_add_neg, add_comm] using add_one_le_exp (-b / N))
   have hpow : cap n j ^ (2 * k) ≤ exp (-(log N + d) * b) := by
     calc
-      _ ≤ exp (-b / N) ^ (2 * k) := pow_le_pow_left₀ (cap_nonneg hn hj hjn) hce _
+      _ ≤ exp (-(b / N)) ^ (2 * k) :=
+        pow_le_pow_left₀ (cap_nonneg hn hj hjn) (hc.trans (one_sub_le_exp_neg (b / N))) _
       _ = _ := by rw [← exp_nat_mul]; congr 1; dsimp [d]; push_cast; ring
   -- The chord inequality gives `n ^ a ≤ 1 - a + a * n ≤ 2 * j`.
   have hchord := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (log N))
@@ -257,10 +256,9 @@ private theorem sign_term {n k : ℕ} (hn : 2 ≤ n) :
   have hN : 0 < (n : ℝ) := by positivity
   have hN2 : 2 ≤ (n : ℝ) := by exact_mod_cast hn
   have hpos : 0 ≤ 1 - 2 / (n : ℝ) := sub_nonneg.mpr ((div_le_one hN).mpr hN2)
-  have hh : 1 - 2 / (n : ℝ) ≤ exp (-(2 / (n : ℝ))) := by linarith [add_one_le_exp (-(2 / (n : ℝ)))]
   calc
     _ = (1 - 2 / (n : ℝ)) ^ (2 * k) := by rw [← neg_sub (1 : ℝ) (2 / n), (even_two_mul k).neg_pow]
-    _ ≤ exp (-(2 / (n : ℝ))) ^ (2 * k) := pow_le_pow_left₀ hpos hh _
+    _ ≤ exp (-(2 / (n : ℝ))) ^ (2 * k) := pow_le_pow_left₀ hpos (one_sub_le_exp_neg (2 / n)) _
     _ ≤ _ := by
       rw [← exp_nat_mul, exp_le_exp]; push_cast
       have hl : 0 ≤ log (n : ℝ) := log_nonneg (by linarith)

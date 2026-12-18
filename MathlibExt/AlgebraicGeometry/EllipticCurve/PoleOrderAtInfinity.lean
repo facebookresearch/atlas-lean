@@ -182,6 +182,15 @@ private lemma eq_add_zero_mul (a : W.toAffine.CoordinateRing) :
     a = a + AdjoinRoot.of W.toAffine.polynomial 0 * W.affineY := by
   simp
 
+/-- For `k ∈ ℤ` with `2 ≤ k ≤ 3`, a polynomial `p ∈ F[x]` satisfies `p = 0` or `2 deg p ≤ k` if
+and only if `deg p ≤ 1`. -/
+private lemma eq_zero_or_two_mul_natDegree_le_iff {p : F[X]} {k : ℤ} (hk₂ : 2 ≤ k) (hk₃ : k ≤ 3) :
+    p = 0 ∨ 2 * (p.natDegree : ℤ) ≤ k ↔ p.natDegree ≤ 1 := by
+  refine ⟨?_, fun hp ↦ Or.inr (by omega)⟩
+  rintro (rfl | hp)
+  · simp
+  · omega
+
 /-- **Functions with a pole of order at most two at infinity.** Let `W` be a Weierstrass curve
 over a field `F` and let `f ∈ A_W`. Then `v_O f ≤ exp 2`, that is `ord_O f ≥ -2`, if and only if
 `f = r + u x` for some `r, u ∈ F`: the elements of `A_W` with `ord_O ≥ -2` form `F + F x`. The
@@ -199,18 +208,14 @@ theorem valuationAtInfinity_le_exp_two_iff (f : W.toAffine.CoordinateRing) :
     rw [valuationAtInfinity_add_mul_affineY_le_exp_iff]
     rintro ⟨hp, hq⟩
     have hq : q = 0 := hq.resolve_right (by omega)
-    have hp : p.natDegree ≤ 1 := by
-      rcases hp with hp | hp
-      · simp [hp]
-      · omega
+    have hp := (eq_zero_or_two_mul_natDegree_le_iff le_rfl (by norm_num)).mp hp
     refine ⟨p.coeff 0, p.coeff 1, ?_⟩
     rw [hq, map_zero, zero_mul, add_zero, ← of_linear, ← eq_X_add_C_of_natDegree_le_one hp]
   · rintro ⟨r, u, rfl⟩
     rw [← of_linear, W.eq_add_zero_mul (AdjoinRoot.of _ (C u * X + C r)),
       valuationAtInfinity_add_mul_affineY_le_exp_iff]
-    refine ⟨Or.inr ?_, Or.inl rfl⟩
-    have := natDegree_linear_le (a := u) (b := r)
-    omega
+    exact ⟨(eq_zero_or_two_mul_natDegree_le_iff le_rfl (by norm_num)).mpr natDegree_linear_le,
+      Or.inl rfl⟩
 
 /-- **Functions with a pole of order at most three at infinity.** Let `W` be a Weierstrass curve
 over a field `F` and let `f ∈ A_W`. Then `v_O f ≤ exp 3`, that is `ord_O f ≥ -3`, if and only if
@@ -233,19 +238,14 @@ theorem valuationAtInfinity_le_exp_three_iff (f : W.toAffine.CoordinateRing) :
       rcases hq with hq | hq
       · simp [hq]
       · omega
-    have hp : p.natDegree ≤ 1 := by
-      rcases hp with hp | hp
-      · simp [hp]
-      · omega
+    have hp := (eq_zero_or_two_mul_natDegree_le_iff (by norm_num) le_rfl).mp hp
     refine ⟨p.coeff 0, p.coeff 1, q.coeff 0, ?_⟩
     rw [← of_linear, ← eq_X_add_C_of_natDegree_le_one hp, ← of_C_eq_algebraMap,
       ← eq_C_of_natDegree_eq_zero hq]
   · rintro ⟨t, s, u, rfl⟩
     rw [← of_linear, ← of_C_eq_algebraMap, valuationAtInfinity_add_mul_affineY_le_exp_iff]
-    refine ⟨Or.inr ?_, Or.inr ?_⟩
-    · have := natDegree_linear_le (a := s) (b := t)
-      omega
-    · simp
+    exact ⟨(eq_zero_or_two_mul_natDegree_le_iff (by norm_num) le_rfl).mpr natDegree_linear_le,
+      Or.inr (by simp)⟩
 
 /-- **`r + u x` has a pole of order exactly two when `u ≠ 0`.** Let `W` be a Weierstrass curve
 over a field `F` and let `r, u ∈ F`. Then `v_O (r + u x) = exp 2`, that is
@@ -285,14 +285,10 @@ theorem valuationAtInfinity_add_mul_affineX_add_mul_affineY_eq_exp_three_iff (t 
       (algebraMap F _ t + algebraMap F _ s * W.affineX + algebraMap F _ u * W.affineY)) =
         WithZero.exp 3 ↔ u ≠ 0 := by
   classical
+  have hp := ((W.valuationAtInfinity_le_exp_two_iff _).mpr ⟨t, s, rfl⟩).trans_lt
+    (WithZero.exp_lt_exp.mpr (by norm_num : (2 : ℤ) < 3))
+  rw [← of_linear, valuationAtInfinity_polynomial] at hp
   rw [← of_linear, ← of_C_eq_algebraMap, valuationAtInfinity_add_mul_affineY]
-  have hp : (if C s * X + C t = 0 then (0 : WithZero (Multiplicative ℤ)) else
-      WithZero.exp (2 * ((C s * X + C t).natDegree : ℤ))) < WithZero.exp 3 := by
-    split_ifs
-    · exact WithZero.zero_lt_coe _
-    · have := natDegree_linear_le (a := s) (b := t)
-      rw [WithZero.exp_lt_exp]
-      omega
   by_cases hu : u = 0
   · simp only [hu, map_zero, ↓reduceIte, ne_eq, not_true_eq_false, iff_false]
     rw [max_eq_left zero_le]
