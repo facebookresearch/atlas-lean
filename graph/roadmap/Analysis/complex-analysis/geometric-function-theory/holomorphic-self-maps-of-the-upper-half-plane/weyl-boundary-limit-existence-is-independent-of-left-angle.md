@@ -8,6 +8,7 @@ For a fixed real energy $E$, the vertical limit $\lim_{\varepsilon\downarrow0}m_
 
 ## Depends on
 
+- [Endpoint normalization of the Weyl solution](../../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/subordinacy-and-weyl-boundary-values/endpoint-normalization-of-the-weyl-solution.md): defines the setting, the Weyl solution and the coefficient $m_\alpha$; the quotient above is that page's coefficient.
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): use the regular endpoint traces of the solution and its locally absolutely continuous quasi-derivative.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): square integrability at the limit-point end refers to the measure with density $r$.
 - [The projective line is the one-point compactification](../../../../Geometry/affine-and-projective-geometry/projective-line/one-point-compactification/homeomorph-projectivization.md): the extended complex line has one point at infinity; a pole of a change of coordinates is not a failure of convergence in this space.
