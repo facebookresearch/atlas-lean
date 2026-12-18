@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/cancel-right.md"}], "id": "af_1aedd6440d1c1535d37f1463", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.IsQuillenEquivalence.cancel_right"}}]}

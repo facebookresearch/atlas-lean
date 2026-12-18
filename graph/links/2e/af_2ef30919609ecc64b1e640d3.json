@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/eval-word-eq-of-agree-on-vars.md"}], "id": "af_2ef30919609ecc64b1e640d3", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.evalWord_eq_of_agree_on_vars"}}]}

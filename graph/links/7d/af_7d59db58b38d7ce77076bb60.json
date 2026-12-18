@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-winds/wwc2-unit-cell-origin-inside.md"}], "id": "af_7d59db58b38d7ce77076bb60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwc2_unitCell_originInside"}}]}

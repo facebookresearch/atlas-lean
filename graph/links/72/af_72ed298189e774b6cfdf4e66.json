@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/ten-step-error-budget-temp-unit.md"}], "id": "af_72ed298189e774b6cfdf4e66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.tenStepErrorBudget_tempUnit"}}]}

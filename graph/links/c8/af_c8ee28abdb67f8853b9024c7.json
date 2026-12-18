@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/facility-location/planar-kmeans-dec.md"}], "id": "af_c8ee28abdb67f8853b9024c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PlanarKMeans.planarKMeansDec"}}]}

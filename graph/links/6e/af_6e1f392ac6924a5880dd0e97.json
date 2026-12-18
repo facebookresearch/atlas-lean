@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/kleisli-base-change/kleisli-nat-trans-comp.md"}], "id": "af_6e1f392ac6924a5880dd0e97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.StrongEMBaseChange.kleisliNatTrans_comp"}}]}

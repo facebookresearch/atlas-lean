@@ -22,9 +22,14 @@ request's base branch.
    [searching the wiki](../../../docs/graph/rules.md#searching-the-wiki) and
    the pinned Mathlib for the result: expand a node, move a page or bring in a
    source as the [Procedures](../../../docs/graph/rules.md#procedures) say, edit
-   cards as [Cards](../../../docs/graph/cards.md) says, and follow the
-   [declarations-sync instructions](../../../docs/graph/maintaining.md#the-declarations-sync)
-   for Lean changes.
+   cards as [Cards](../../../docs/graph/cards.md) says, rows, placements and
+   bibliography entries as
+   [The data files](../../../docs/graph/rules.md#the-data-files) says, and follow
+   the [declarations-sync instructions](../../../docs/graph/maintaining.md#the-declarations-sync)
+   for Lean changes. A branch made before the graph's data were split into
+   files of one entity each catches up first, as
+   [A pull request from before the cutover](../../../docs/graph/rules.md#a-pull-request-from-before-the-cutover)
+   says.
 4. **Check and hand it in** as
    [Graph PRs](../../../docs/contributing/working.md#graph-prs) and
    [Handing it in](../../../docs/contributing/working.md#handing-it-in) say.

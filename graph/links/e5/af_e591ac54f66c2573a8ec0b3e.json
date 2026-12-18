@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/real-trees-coded-by-functions/dist-eq.md"}], "id": "af_e591ac54f66c2573a8ec0b3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TreeCoding.CodedTree.dist_eq"}}]}

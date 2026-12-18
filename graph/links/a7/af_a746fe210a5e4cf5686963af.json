@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-tensor-right/hom-transformation.md"}], "id": "af_a746fe210a5e4cf5686963af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensorRight.homTransformation"}}]}

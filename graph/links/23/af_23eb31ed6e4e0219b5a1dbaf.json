@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/add-term.md"}], "id": "af_23eb31ed6e4e0219b5a1dbaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.Arithmetic.addTerm"}}]}

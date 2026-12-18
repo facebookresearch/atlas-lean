@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-union-and-p-systems/finite-union-indep-iff.md"}], "id": "af_e2b76ac7bb433db78534f829", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.finiteUnion_indep_iff"}}]}

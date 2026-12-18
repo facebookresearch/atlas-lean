@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/littlewood-sum-rpow.md"}], "id": "af_83d837550edf01eaad0a2b38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Distributions.NoncentralChiSquareMatching.littlewood_sum_rpow"}}]}

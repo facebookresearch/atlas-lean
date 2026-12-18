@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/mem-join.md"}], "id": "af_c99d3628ea42ca3ab34990b9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.mem_join"}}]}

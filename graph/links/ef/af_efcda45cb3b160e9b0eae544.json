@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/gaussian-sample-selection-the-inverse-mills-rati/inverse-mills-ratio.md"}], "id": "af_efcda45cb3b160e9b0eae544", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.inverseMillsRatio"}}]}

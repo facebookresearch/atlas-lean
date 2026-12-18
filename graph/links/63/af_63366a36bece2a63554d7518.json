@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/contractive-solutions/norm-sub-le-exp-of-is-star-normal.md"}], "id": "af_63366a36bece2a63554d7518", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.norm_sub_le_exp_of_isStarNormal"}}]}
