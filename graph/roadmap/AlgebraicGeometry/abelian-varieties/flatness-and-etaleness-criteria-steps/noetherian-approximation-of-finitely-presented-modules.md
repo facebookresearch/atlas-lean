@@ -1,6 +1,6 @@
 # Noetherian approximation of finitely presented modules
 
-Let $R\to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) between [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) making $S$ essentially of finite presentation over $R$, and let $M$ be an $S$-[module](../../../Algebra/modules/module.md) of [finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md). Then the data $(R\to S,M)$ is a directed colimit of data of finite type: some directed set $(\Lambda,\le)$ indexes local homomorphisms $R_\lambda\to S_\lambda$ of local rings and $S_\lambda$-modules $M_\lambda$, forming a directed system, such that
+Let $R\to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) between [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) making $S$ essentially of finite presentation over $R$, and let $M$ be an $S$-[module](../../../Algebra/modules/module.md) of [finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md). Then the data $(R\to S,M)$ is a directed colimit of such data with rings essentially of finite type over $\mathbf Z$: some directed set $(\Lambda,\le)$ indexes local homomorphisms $R_\lambda\to S_\lambda$ of local rings and $S_\lambda$-modules $M_\lambda$, forming a directed system, such that
 
 1. taking colimits over $\Lambda$ gives back $R\to S$ and $M$;
 2. every $R_\lambda$ is essentially of finite type over $\mathbf Z$;
@@ -21,10 +21,6 @@ Let $R\to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rin
 ## Proof depends on
 
 - [Absolute Noetherian approximation of local ring maps](absolute-noetherian-approximation-of-local-ring-maps.md)
-
-## Expansion
-
-- Prove that properties (1)–(6) above hold (The Stacks project authors, 2026, Tag 00QX).
 
 ## Sources
 

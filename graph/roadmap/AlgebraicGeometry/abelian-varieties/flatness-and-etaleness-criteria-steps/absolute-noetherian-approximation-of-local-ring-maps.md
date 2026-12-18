@@ -1,6 +1,6 @@
 # Absolute Noetherian approximation of local ring maps
 
-For a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) $R\to S$ between [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) that makes $S$ essentially of finite presentation over $R$, the map $R\to S$ is a directed colimit of local homomorphisms between local rings of finite type over $\mathbf Z$: some directed set $(\Lambda,\le)$ indexes local homomorphisms $R_\lambda\to S_\lambda$ of local rings, linked for $\lambda\le\mu$ by local transition maps $R_\lambda\to R_\mu$ and $S_\lambda\to S_\mu$, such that
+For a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) $R\to S$ between [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) that makes $S$ essentially of finite presentation over $R$, the map $R\to S$ is a directed colimit of local homomorphisms between local rings essentially of finite type over $\mathbf Z$: some directed set $(\Lambda,\le)$ indexes local homomorphisms $R_\lambda\to S_\lambda$ of local rings, forming a directed system, such that
 
 1. taking colimits over $\Lambda$ gives back $R\to S$;
 2. every $R_\lambda$ is essentially of finite type over $\mathbf Z$;
@@ -17,10 +17,6 @@ For a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-resid
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Prove that properties (1)–(4) above hold (The Stacks project authors, 2026, Tag 00QV).
 
 ## Sources
 
