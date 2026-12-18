@@ -39,7 +39,8 @@ local instance : HasExactLimitsOfShape (Discrete ℕ) (ModuleCat.{v} R) := by
   letI : PreservesFiniteColimits (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}) := by
     constructor
     intro J _ _
-    exact ModuleCat.forget₂PreservesColimitsOfShape (J := J) (R := R)
+    exact (inferInstance : PreservesColimitsOfShape J
+      (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}))
   exact HasExactLimitsOfShape.domain_of_functor
     (C := ModuleCat.{v} R) (D := AddCommGrpCat.{v}) (Discrete ℕ)
     (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v})
