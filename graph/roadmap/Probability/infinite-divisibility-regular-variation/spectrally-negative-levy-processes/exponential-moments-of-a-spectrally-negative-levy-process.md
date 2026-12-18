@@ -10,8 +10,8 @@ $$E\bigl[e^{\lambda X_t}\bigr] = e^{t\psi(\lambda)}.$$
 
 ## Proof depends on
 
-- [Lévy–Khintchin representation on the real line](../levy-khintchin.md): the characteristic function of $X_1$, from which the identity follows at imaginary arguments.
-- [Lévy–Khintchin formula for a Lévy process](levy-khintchin-formula-for-a-levy-process.md): $E[e^{i\theta X_t}] = e^{t\kappa(\theta)}$ for real $\theta$. As $\nu$ is carried by $(-\infty, 0)$, both sides extend analytically to $\theta$ in the lower half plane and continuously up to the real line, and $\theta = -i\lambda$ gives $E[e^{\lambda X_t}] = e^{t\psi(\lambda)}$, by uniqueness of analytic continuation.
+- [Lévy–Khintchin representation on the real line](../levy-khintchin.md): the characteristic function of $X_1$ and its exponent.
+- [Lévy–Khintchin formula for a Lévy process](levy-khintchin-formula-for-a-levy-process.md): $E[e^{i\theta X_t}] = e^{t\kappa(\theta)}$ for real $\theta$. The source passes from this to $\theta = -i\lambda$ by continuing the characteristic exponent analytically, which the absence of positive jumps allows (Section 1.1, the sentences around (1.2)).
 
 ## Sources
 
