@@ -25,3 +25,4 @@ The Weil representation and the theta correspondence for unitary dual pairs, loc
 - [Doubling method and standard L-functions of unitary groups](doubling-method.md)
 - [Conservation relations for the local theta correspondence](conservation-relations-for-local-theta-correspondence.md)
 - [Poles of L-functions and nonvanishing of global theta lifts](poles-of-doubling-l-functions-and-nonvanishing-of-theta-lifts.md)
+- [Normalized global Siegel intertwining operator for quasi-split unitary groups](normalized-global-siegel-intertwiner.md)
