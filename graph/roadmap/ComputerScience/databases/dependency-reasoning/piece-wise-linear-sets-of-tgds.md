@@ -18,7 +18,7 @@ Piece-wise linear sets generalize intensionally linear sets, where each TGD has 
 
 - [Tuple- and equality-generating dependencies and the chase](../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Data, expression and combined complexity of query evaluation](../query-language-expressiveness/data-expression-and-combined-complexity-of-query-evaluation.md)
+- [Data, expression and combined complexity](../query-language-expressiveness/data-expression-and-combined-complexity.md)
 
 ## Proof depends on
 
