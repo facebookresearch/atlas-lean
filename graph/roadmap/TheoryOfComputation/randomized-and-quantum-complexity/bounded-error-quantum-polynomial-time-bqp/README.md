@@ -40,7 +40,6 @@
 - [Snapping approximate values to exact Gaussian-rational unitaries](snapping-approximate-values-to-exact-gaussian-rational-unita.md)
 - [Reversible simulation of classical circuits](reversible-simulation-of-classical-circuits.md)
 - [Stabilizer measurement rule](stabilizer-measurement-rule.md)
-- [Bridge between circuit state vectors and density-operator state models](bridge-between-circuit-state-vectors-and-density-operators.md)
 - [Polynomial-time languages are in BQP with error zero](polynomial-time-languages-are-in-bqp-with-error-zero.md)
 - [Gaussian-rational gates of the exact Toffoli decomposition](gaussian-rational-gates-of-the-exact-toffoli-decomposition.md)
 - [Verifiable Quantum Advantage from Random Oracles](unstructured-verifiable-quantum-advantage/README.md)
