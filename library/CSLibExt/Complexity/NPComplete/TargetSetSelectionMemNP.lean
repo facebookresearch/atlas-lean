@@ -79,8 +79,10 @@ private def joined (E : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
 /-- The round of the vertex `u` in the records `R`, `0` past their end. -/
 private def roundOf (R : List (ℕ × List ℕ)) (u : ℕ) : ℕ := (R.getD u (0, [])).1
 
-/-- The record `(τ, U)` of the vertex `v`: `τ ≤ n`, and `v` is in `S` or `U` lists exactly `t(v)`
-vertices in increasing order below `n`, each joined to `v` by an edge and of round below `τ`. -/
+/-- The record `(τ, U)` of the vertex `v` passes when `τ ≤ n` and either `v` occurs in `S` or `U`
+is a nonempty strictly increasing list of numbers below `n` with `t(v)` entries, each entry `u`
+joined to `v` by an edge of `E` and with `roundOf R u < τ`. Here `t(v)` is the `v`-th entry of
+`T`, and `0` when `T` has none. -/
 private def recordOk (n : ℕ) (E : List (ℕ × ℕ)) (T S : List ℕ) (R : List (ℕ × List ℕ)) (v : ℕ)
     (r : ℕ × List ℕ) : Bool :=
   !decide (n < r.1) && (S.any (fun s => decide (s = v)) ||
@@ -122,7 +124,7 @@ private theorem sortedBelow_iff (N : ℕ) (l : List ℕ) :
     simp only [sortedBelow, List.tail_cons, hl, decide_true, Bool.true_and, zip_all_iff,
       List.cons_append, ne_eq, reduceCtorEq, not_false_eq_true, true_and]
 
-/-- A sorted list of `n` naturals below `n` is `0, 1, …, n - 1`. -/
+/-- A strictly increasing list of `n` naturals below `n` is `0, 1, …, n - 1`. -/
 private theorem eq_range_of_sortedBelow {n : ℕ} {l : List ℕ} (hl : l.length = n)
     (h : sortedBelow n l = true) : l = List.range n := by
   obtain ⟨-, hp⟩ := (sortedBelow_iff n l).1 h
@@ -260,15 +262,17 @@ private noncomputable def firstRound (i : TargetSetSelectionInstance) (S : Set (
   if h : ∃ k, v ∈ activated i S k then Nat.find h else 0
 
 open Classical in
-/-- The first `t(v)` numbers, in increasing order, of the neighbors of `v` that are active before
-its first round. -/
+/-- Up to `t(v)` numbers of neighbors `w` of `v` with `firstRound w < firstRound v`: the smallest
+ones, in increasing order. When every vertex becomes active, as under the hypothesis of
+`check_complete`, `firstRound` gives each vertex the first round in which it is active, and these
+neighbors are active before the first round of `v`. -/
 private noncomputable def witnesses (i : TargetSetSelectionInstance) (S : Set (Fin i.1))
     (v : Fin i.1) : List ℕ :=
   (((Finset.univ.filter fun w => (Graph i).Adj v w ∧ firstRound i S w < firstRound i S v).image
     Fin.val).sort (· ≤ ·)).take (threshold i v)
 
-/-- The certificate of a target set `S`: the vertex numbers, the members of `S`, and for each
-vertex its first round and its witnesses. -/
+/-- The certificate of a set `S` of vertices: the numbers `0, …, n - 1`, the numbers of the
+members of `S`, and for each vertex `v` the record `(firstRound v, witnesses v)`. -/
 private noncomputable def certificateOf (i : TargetSetSelectionInstance) (S : Finset (Fin i.1)) :
     Certificate :=
   (List.range i.1, S.toList.map Fin.val,
@@ -693,8 +697,8 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : Li
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
     omega
 
-/-- **The certificate is short.** The certificate of a target set whose activation reaches every
-vertex has at most `14 (n + 1)³` bits on `n` vertices. -/
+/-- **The certificate is short.** The certificate of a set of vertices whose activation reaches
+every vertex within `n` rounds has at most `14 (n + 1)³` bits on `n` vertices. -/
 private theorem length_certificateOf_le (i : TargetSetSelectionInstance) (S : Finset (Fin i.1))
     (hact : activated i S i.1 = Set.univ) :
     (bitEncode (certificateOf i S)).length ≤ 14 * (i.1 + 1) ^ 3 := by
