@@ -7,10 +7,6 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md) describe what a loop in the base does to the homology of a fibre.
 - [Homological Leray–Serre spectral sequence](homological-serre-spectral-sequence.md) computes homology of a total space from its base and fibres.
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md) gives the cohomological version, including its edge maps.
-- [Hurewicz fibration](hurewicz-fibration.md)
-- [Relative cross products for two filtered fibrations](relative-cross-products-for-two-fibrations.md)
-- [A filtered diagonal for a Hurewicz fibration](filtered-diagonal-for-a-hurewicz-fibration.md)
-- [Pulling the Serre cross pairing back along a filtered diagonal](serre-pairing-along-a-filtered-diagonal.md)
 - [Products on the Serre pages and the sign on the second page](signed-product-on-the-serre-second-page.md)
 - [The total-degree Leibniz rule for Serre differentials](serre-differentials-as-derivations.md)
 - [The Serre filtration and the associated graded cup product](serre-filtration-and-the-associated-graded-cup-product.md)
@@ -23,9 +19,7 @@ The [limiting multiplication](serre-filtration-and-the-associated-graded-cup-pro
 
 ## Sources
 
-- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSATpage.html), for the geometric construction and applications of the Serre spectral sequence.
-- John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289), second edition, for constructions and topological examples.
+- John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289), second edition, for constructions and topological examples (not read; unverified).
 - Haynes Miller, [*Algebraic Topology II*, Chapter 4](https://ocw.mit.edu/courses/18-906-algebraic-topology-ii-spring-2020/9c132d351322990b96fa38d1e2701edf_MIT18_906S20_ch4.pdf), MIT 18.906, Spring 2020, §29, Theorem 29.2 and the Euler class, pp. 101–102.
-- John Rognes, [*Spectral Sequences*](https://www.mn.uio.no/math/personer/vit/rognes/kurs/mat9580v21/spseq.pdf), MAT9580, University of Oslo, Spring 2021, §6.4, pp. 127–136.
-- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.2, Theorem 1.14 and “Multiplicative Structure,” pp. 24–27.
+- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://web.archive.org/web/20241207185242id_/https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), copy archived 7 December 2024, §1.2, Theorem 1.14 and the geometric description of multiplication, parts (b) and (c), pp. 24–27.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.008), second edition, “The Leray–Serre spectral sequence II” (not read; unverified).
