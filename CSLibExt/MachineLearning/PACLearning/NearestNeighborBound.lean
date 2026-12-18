@@ -78,9 +78,7 @@ private theorem pi_compProd_eq_map_conditionalPiKernel (I : Type*) [Fintype I]
       Measure.map (fun p : (I → X) × (I → Y) => fun i => (p.1 i, p.2 i))
         (Measure.pi (fun _ : I => μ) ⊗ₘ conditionalPiKernel I κ) := by
   let zip : (I → X) × (I → Y) → I → X × Y := fun p i => (p.1 i, p.2 i)
-  have hzip : Measurable zip := measurable_pi_iff.mpr fun i =>
-    ((measurable_pi_apply i).comp measurable_fst).prodMk
-      ((measurable_pi_apply i).comp measurable_snd)
+  have hzip : Measurable zip := (MeasurableEquiv.arrowProdEquivProdArrow X Y I).symm.measurable
   change Measure.pi (fun _ : I => μ ⊗ₘ κ) =
     Measure.map zip (Measure.pi (fun _ : I => μ) ⊗ₘ conditionalPiKernel I κ)
   refine Measure.pi_eq fun s hs => ?_
@@ -206,6 +204,16 @@ private theorem mismatch_nonneg (a b : Bool) : 0 ≤ mismatch a b := by
 private theorem mismatch_le_one (a b : Bool) : mismatch a b ≤ 1 := by
   cases a <;> cases b <;> norm_num [mismatch]
 
+/-- The mismatch indicator of two measurable Boolean functions is integrable for any finite
+measure. -/
+private theorem integrable_mismatch {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
+    [IsFiniteMeasure ν] {a b : Ω → Bool} (ha : Measurable a) (hb : Measurable b) :
+    Integrable (fun z => mismatch (a z) (b z)) ν := by
+  refine Integrable.of_bound (measurable_mismatch.comp (ha.prodMk hb)).aestronglyMeasurable 1
+    (.of_forall fun z => ?_)
+  rw [Real.norm_of_nonneg (mismatch_nonneg _ _)]
+  exact mismatch_le_one _ _
+
 private theorem error_toReal_eq_integral_mismatch (D : Measure (X × Bool))
     [IsProbabilityMeasure D] {f : X → Bool} (hf : Measurable f) :
     (error D f).toReal = ∫ z, mismatch (f z.1) z.2 ∂D := by
@@ -244,14 +252,9 @@ private theorem bayesRisk_eq_integral_min (μ : Measure X) [IsProbabilityMeasure
     (error (μ ⊗ₘ binaryLabelKernel η hη) (binaryBayesClassifier η)).toReal =
       ∫ x, min (η x : ℝ) (1 - (η x : ℝ)) ∂μ := by
   rw [error_toReal_eq_integral_mismatch _ (measurable_binaryBayesClassifier hη)]
-  have hmeas : Measurable (fun z : X × Bool => mismatch (binaryBayesClassifier η z.1) z.2) :=
-    measurable_mismatch.comp
-      (((measurable_binaryBayesClassifier hη).comp measurable_fst).prodMk measurable_snd)
   have hInt : Integrable (fun z : X × Bool => mismatch (binaryBayesClassifier η z.1) z.2)
-      (μ ⊗ₘ binaryLabelKernel η hη) := by
-    refine Integrable.of_bound hmeas.aestronglyMeasurable 1 (.of_forall fun z => ?_)
-    rw [Real.norm_of_nonneg (mismatch_nonneg _ _)]
-    exact mismatch_le_one _ _
+      (μ ⊗ₘ binaryLabelKernel η hη) :=
+    integrable_mismatch ((measurable_binaryBayesClassifier hη).comp measurable_fst) measurable_snd
   rw [Measure.integral_compProd hInt]
   apply integral_congr_ae
   filter_upwards with x
@@ -286,15 +289,9 @@ private theorem integral_mismatch_optionPi {I : Type*} [Fintype I]
   change (∫ y, mismatch (y (some i)) (y none) ∂Measure.pi ν) = _
   rw [integral_optionPi ν (fun z => mismatch (z.1 i) z.2)]
   let train := Measure.pi (fun j : I => ν (some j))
-  have hmeas : Measurable (fun z : (I → Bool) × Bool => mismatch (z.1 i) z.2) := by
-    change Measurable ((Function.uncurry mismatch) ∘ fun z : (I → Bool) × Bool => (z.1 i, z.2))
-    exact measurable_mismatch.comp
-      (((measurable_pi_apply i).comp measurable_fst).prodMk measurable_snd)
   have hint : Integrable (fun z : (I → Bool) × Bool => mismatch (z.1 i) z.2)
-      (train.prod (ν none)) := by
-    refine Integrable.of_bound hmeas.aestronglyMeasurable 1 (.of_forall fun z => ?_)
-    rw [Real.norm_of_nonneg (mismatch_nonneg _ _)]
-    exact mismatch_le_one _ _
+      (train.prod (ν none)) :=
+    integrable_mismatch ((measurable_pi_apply i).comp measurable_fst) measurable_snd
   rw [integral_prod _ hint]
   let g := fun a : Bool => ∫ b, mismatch a b ∂ν none
   have hg : Measurable g := measurable_of_countable g
@@ -339,17 +336,15 @@ private theorem expectedRisk_eq_integral_conditional (μ : Measure X) [IsProbabi
     measurable_oneNearestNeighbor.comp (measurable_fst.prodMk measurable_snd.fst)
   have hJoint : Measurable jointLoss :=
     measurable_mismatch.comp (hLearn.prodMk measurable_snd.snd)
-  have hInt : Integrable jointLoss (sampleLaw.prod D) := by
-    refine Integrable.of_bound hJoint.aestronglyMeasurable 1 (.of_forall fun z => ?_)
-    exact (Real.norm_of_nonneg (mismatch_nonneg _ _)).trans_le (mismatch_le_one _ _)
-  have hF : Measurable F := hJoint.comp
-    ((MeasurableEquiv.piOptionEquivProd (fun _ : I => X × Bool)).measurable)
-  have hzip : Measurable zip := measurable_pi_iff.mpr fun i =>
-    ((measurable_pi_apply i).comp measurable_fst).prodMk
-      ((measurable_pi_apply i).comp measurable_snd)
-  have hIntF : Integrable (F ∘ zip) (featuresLaw ⊗ₘ labels) := by
-    refine Integrable.of_bound (hF.comp hzip).aestronglyMeasurable 1 (.of_forall fun z => ?_)
-    exact (Real.norm_of_nonneg (mismatch_nonneg _ _)).trans_le (mismatch_le_one _ _)
+  have hInt : Integrable jointLoss (sampleLaw.prod D) :=
+    integrable_mismatch hLearn measurable_snd.snd
+  have hSplit := (MeasurableEquiv.piOptionEquivProd (fun _ : I => X × Bool)).measurable
+  have hF : Measurable F := hJoint.comp hSplit
+  have hzip : Measurable zip :=
+    (MeasurableEquiv.arrowProdEquivProdArrow X Bool I).symm.measurable
+  have hIntF : Integrable (F ∘ zip) (featuresLaw ⊗ₘ labels) :=
+    integrable_mismatch (hLearn.comp (hSplit.comp hzip))
+      (measurable_snd.snd.comp (hSplit.comp hzip))
   have hCond (x : I → X) :
       (∫ y, F (zip (x, y)) ∂labels x) =
         (η (x none) : ℝ) * (1 - (η (x (some (optionNearestIndex x))) : ℝ)) +

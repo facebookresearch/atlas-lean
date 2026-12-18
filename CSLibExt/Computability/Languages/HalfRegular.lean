@@ -49,7 +49,7 @@ theorem half_eq_setOf_exists_power_mem (L : Language α) :
 recognizes $L$ with accepting set $P$, then $φ$ recognizes the half of $L$ with
 accepting set $\{s : s^2 \in P\}$.
 
-Source: Proved here for any recognizing monoid by testing the square of the image of the word. No
+Source: derived here for any recognizing monoid by testing the square of the image of the word. No
 finite monoid is required for this identity. -/
 theorem Recognizes.half {M : Type*} [Monoid M] {L : Language α} {φ : FreeMonoid α →* M}
     {P : Set M} (h : Recognizes L φ P) : Recognizes (half L) φ {s | s * s ∈ P} := by

@@ -23,7 +23,8 @@ When detailed balance holds, the relative free energy $F(\rho) = \int \rho \log(
 
 ## Depends on
 
-- [Overdamped and underdamped Langevin stochastic dynamics](overdamped-and-underdamped-langevin-dynamics.md): overdamped Langevin SDE and generator $\mathcal{L}$
+- [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md): the driving Brownian motion
+- [Itô integral process](../../../Probability/stochastic-calculus/it-integral/ito-integral-2.md): the stochastic integral in the diffusion
 - [The Gibbs density is stationary](../../../Probability/stochastic-calculus/fokker-planck-equation/fokker-planck-op-gibbs-eq-zero.md): stationarity of the Gibbs density under gradient-drift Fokker–Planck
 - [The Gibbs density has zero flux](../../../Probability/stochastic-calculus/fokker-planck-equation/flux-gibbs-eq-zero.md): vanishing probability flux of the Gibbs density
 - [Free-energy decay](../../../Probability/stochastic-calculus/fokker-planck-equation/antitone-on-free-energy.md): free-energy decay along no-flux Fokker–Planck solutions

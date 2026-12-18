@@ -338,31 +338,35 @@ private theorem satIn_wellFormed_iff :
     refine ⟨⟨pc, hpc, ⟨hpc, rfl⟩, fun m _ hm => hm.2⟩, fun r => ⟨w r, hw r, ⟨hw r, rfl⟩,
       fun m _ hm => hm.2.symm⟩⟩
 
--- `pNext` holds at the word of a configuration with program counter `pc'` exactly when `pc'`
--- is the position after the program-counter variable.
-private theorem satIn_pNext_enc {L pc' : ℕ} {w' : Fin K → ℕ} (hq : μ vq + 1 < L) :
-    (complete (Option (Fin K))).SatIn P pNext (enc L pc' w') μ ↔ pc' = μ vq + 1 := by
-  have h : ∀ n, Function.update μ vy n vq = μ vq := fun n => Function.update_of_ne (by decide) _ _
-  simp only [pNext, satIn_ex, satIn_and, satIn_eqAdd, satIn_atom, size_complete, length_enc,
+/-- For a variable `v ≠ vy` with `μ v + k < L`, the formula `∃ vy, vy = v + k ∧ p_vy` holds at
+the word of length `L` of a configuration with program counter `pc'` exactly when
+`pc' = μ v + k`. -/
+private theorem satIn_ex_eqAdd_atom_none_enc {L pc' : ℕ} {w' : Fin K → ℕ} (v k : ℕ)
+    (hv : v ≠ vy) (hk : μ v + k < L) :
+    (complete (Option (Fin K))).SatIn P (.ex vy (.and (.eqAdd vy v k) (.atom none vy)))
+      (enc L pc' w') μ ↔ pc' = μ v + k := by
+  have h : ∀ n, Function.update μ vy n v = μ v := fun n => Function.update_of_ne hv _ _
+  simp only [satIn_ex, satIn_and, satIn_eqAdd, satIn_atom, size_complete, length_enc,
     Function.update_self, valuation_enc_none, h]
   constructor
   · rintro ⟨n, -, rfl, -, h⟩
     exact h.symm
   · rintro rfl
-    exact ⟨_, hq, rfl, hq, rfl⟩
+    exact ⟨μ v + k, hk, rfl, hk, rfl⟩
+
+-- `pNext` holds at the word of a configuration with program counter `pc'` exactly when `pc'`
+-- is the position after the program-counter variable.
+private theorem satIn_pNext_enc {L pc' : ℕ} {w' : Fin K → ℕ} (hq : μ vq + 1 < L) :
+    (complete (Option (Fin K))).SatIn P pNext (enc L pc' w') μ ↔ pc' = μ vq + 1 :=
+  satIn_ex_eqAdd_atom_none_enc vq 1 (by decide) hq
 
 -- `pJump q'` holds at the word of a configuration with program counter `pc'` exactly when
 -- `pc' = q'`, for `q'` inside the word.
 private theorem satIn_pJump_enc {L pc' q' : ℕ} {w' : Fin K → ℕ} (hz : μ vz = 0) (hq : q' < L) :
     (complete (Option (Fin K))).SatIn P (pJump q') (enc L pc' w') μ ↔ pc' = q' := by
-  have h : ∀ n, Function.update μ vy n vz = μ vz := fun n => Function.update_of_ne (by decide) _ _
-  simp only [pJump, satIn_ex, satIn_and, satIn_eqAdd, satIn_atom, size_complete, length_enc,
-    Function.update_self, valuation_enc_none, h, hz, zero_add]
-  constructor
-  · rintro ⟨n, -, rfl, -, h⟩
-    exact h.symm
-  · rintro rfl
-    exact ⟨_, hq, rfl, hq, rfl⟩
+  have h := satIn_ex_eqAdd_atom_none_enc (P := P) (μ := μ) (L := L) (pc' := pc') (w' := w') vz q'
+    (by decide) (by rwa [hz, zero_add])
+  rwa [hz, zero_add] at h
 
 -- `keep r` holds at the word of a configuration with counters `w'` exactly when every counter
 -- other than `r` is at its variable.
@@ -746,14 +750,6 @@ private theorem fits_counterStep {prog : List CounterInstr} (hprog : ∀ ins ∈
 private theorem iterAnnounce_false_iff {S : Type*} (satφ : (S → Prop) → S → Prop) (s : S) :
     ∀ (k : ℕ) (P : S → Prop), P s →
       (iterAnnounce satφ (fun _ => False) s k P ↔ ¬ (fun Q t => Q t ∧ satφ Q t)^[k] P s) := by
-  have hdec : ∀ (k : ℕ) (Q : S → Prop) (t : S), (fun Q t => Q t ∧ satφ Q t)^[k] Q t → Q t := by
-    intro k
-    induction k with
-    | zero => exact fun _ _ h => h
-    | succ k ih =>
-      intro Q t h
-      rw [Function.iterate_succ_apply] at h
-      exact (ih _ t h).1
   intro k
   induction k with
   | zero => intro P hP; simp [iterAnnounce, hP]
@@ -765,7 +761,9 @@ private theorem iterAnnounce_false_iff {S : Type*} (satφ : (S → Prop) → S �
       rw [ih _ ⟨hP, hs⟩]
       exact ⟨fun h => h hs, fun h _ => h⟩
     · change (satφ P s → _) ↔ _
-      exact ⟨fun _ h => hs (hdec k _ s h).2, fun h hs' => absurd hs' hs⟩
+      have hdec := Function.iterate_le_id_of_le_id (f := fun Q t => Q t ∧ satφ Q t)
+        (fun _ _ h => h.1) k
+      exact ⟨fun _ h => hs (hdec (fun t => P t ∧ satφ P t) s h).2, fun h hs' => absurd hs' hs⟩
 
 -- A counter grows by at most one per step.
 private theorem regs_counterStep_le (prog : List CounterInstr) (c : CounterState) (r : ℕ) :
@@ -832,14 +830,6 @@ private theorem iterate_encC_iff {prog : List CounterInstr} (hprog : ∀ ins ∈
         (encC L c) ↔ Alive prog L n c) := by
   set F : (List (Finset (Option (Fin K))) → Prop) → List (Finset (Option (Fin K))) → Prop :=
     fun Q t => Q t ∧ (complete (Option (Fin K))).SatIn Q (stepFormula prog) t μ
-  have hdec : ∀ (n : ℕ) t, (F^[n] P₀) t → P₀ t := by
-    intro n
-    induction n with
-    | zero => exact fun _ h => h
-    | succ n ih =>
-      intro t h
-      rw [Function.iterate_succ_apply'] at h
-      exact ih t h.1
   intro n
   induction n with
   | zero => intro c hc; exact ⟨fun _ => trivial, fun _ => hP₀' c hc⟩
@@ -848,7 +838,8 @@ private theorem iterate_encC_iff {prog : List CounterInstr} (hprog : ∀ ins ∈
     rw [Function.iterate_succ_apply']
     change (F^[n] P₀) (encC L c) ∧
       (complete (Option (Fin K))).SatIn (F^[n] P₀) (stepFormula prog) (encC L c) μ ↔ _
-    rw [ih c hc, satIn_stepFormula_encC (fun t ht => hP₀ t (hdec n t ht)) hprog hL hc μ]
+    have hdec := Function.iterate_le_id_of_le_id (f := F) (fun _ _ h => h.1) n
+    rw [ih c hc, satIn_stepFormula_encC (fun t ht => hP₀ t (hdec P₀ t ht)) hprog hL hc μ]
     constructor
     · rintro ⟨-, hpc, hor⟩
       refine ⟨hpc, ?_⟩
@@ -921,13 +912,23 @@ theorem satSet_machineFormula_nonempty_iff [NeZero K] {prog : List CounterInstr}
   have hbot : ∀ (s : List (Finset (Option (Fin K)))) (μ : ℕ → ℕ),
       (fun Q => (complete (Option (Fin K))).SatIn Q .bot s μ) = fun _ => False :=
     fun s μ => funext fun Q => propext ⟨fun h => satIn_bot _ _ _ _ h, False.elim⟩
+  have hregs : ∀ r, (counterInit [x]).regs r ≤ x := by
+    intro r
+    simp only [counterInit]
+    rcases r with _ | k <;> simp
   have hfit₀ : ∀ L, x < L → Fits K L (counterInit [x]) := by
     intro L hx
     refine ⟨by simp [counterInit]; omega, fun r => ?_⟩
-    have : (counterInit [x]).regs r ≤ x := by
-      simp only [counterInit]
-      rcases (r : ℕ) with _ | k <;> simp
+    have := hregs r
     omega
+  have hP : ∀ t, (True ∧ (complete (Option (Fin K))).SatIn (fun _ => True) wellFormed t
+      (fun _ => 0)) → ∃ pc w, pc < t.length ∧ (∀ r, w r < t.length) ∧
+        t = enc t.length pc w := fun t ht => satIn_wellFormed_iff.1 ht.2
+  have hP' : ∀ (L : ℕ) (c : CounterState), Fits K L c →
+      True ∧ (complete (Option (Fin K))).SatIn (fun _ => True) wellFormed
+        (encC L c) (fun _ => 0) := fun L c hc =>
+    ⟨trivial, satIn_wellFormed_iff.2 ⟨c.pc, fun r => c.regs r, by rw [length_encC]; exact hc.1,
+      by rw [length_encC]; exact hc.2, by rw [length_encC]; rfl⟩⟩
   constructor
   · rintro ⟨s, hinit, hwf, hann⟩
     obtain ⟨pc, w, hpc, hw, hs⟩ := satIn_wellFormed_iff.1 hwf
@@ -938,37 +939,19 @@ theorem satSet_machineFormula_nonempty_iff [NeZero K] {prog : List CounterInstr}
     have hfit := hfit₀ s.length hxL
     obtain ⟨k, hk⟩ := (satIn_star _ _ _ _ _ _).1 (hann hwf)
     rw [hbot] at hk
-    have hP : ∀ t, (True ∧ (complete (Option (Fin K))).SatIn (fun _ => True) wellFormed t
-        (fun _ => 0)) → ∃ pc w, pc < t.length ∧ (∀ r, w r < t.length) ∧
-          t = enc t.length pc w := fun t ht => satIn_wellFormed_iff.1 ht.2
-    have hP' : ∀ c : CounterState, Fits K s.length c →
-        True ∧ (complete (Option (Fin K))).SatIn (fun _ => True) wellFormed
-          (encC s.length c) (fun _ => 0) := fun c hc =>
-      ⟨trivial, satIn_wellFormed_iff.2 ⟨c.pc, fun r => c.regs r, by rw [length_encC]; exact hc.1,
-        by rw [length_encC]; exact hc.2, by rw [length_encC]; rfl⟩⟩
     rw [iterAnnounce_false_iff _ _ k _ ⟨trivial, hwf⟩, hsC,
-      iterate_encC_iff hprog hBL _ hP hP' k _ hfit] at hk
+      iterate_encC_iff hprog hBL _ hP (hP' s.length) k _ hfit] at hk
     exact halts_of_not_alive k _ hk
   · rintro ⟨T, hT⟩
     set L := pcBound prog + x + T + 2 with hLdef
     have hfit := hfit₀ L (by omega)
-    have hP : ∀ t, (True ∧ (complete (Option (Fin K))).SatIn (fun _ => True) wellFormed t
-        (fun _ => 0)) → ∃ pc w, pc < t.length ∧ (∀ r, w r < t.length) ∧
-          t = enc t.length pc w := fun t ht => satIn_wellFormed_iff.1 ht.2
-    have hP' : ∀ c : CounterState, Fits K L c →
-        True ∧ (complete (Option (Fin K))).SatIn (fun _ => True) wellFormed
-          (encC L c) (fun _ => 0) := fun c hc =>
-      ⟨trivial, satIn_wellFormed_iff.2 ⟨c.pc, fun r => c.regs r, by rw [length_encC]; exact hc.1,
-        by rw [length_encC]; exact hc.2, by rw [length_encC]; rfl⟩⟩
     refine ⟨encC L (counterInit [x]), (satIn_initFormula_enc _).2 ⟨rfl, by omega, by omega, rfl⟩,
-      (hP' _ hfit).2, fun hwf => (satIn_star _ _ _ _ _ _).2 ⟨T + 1, ?_⟩⟩
+      (hP' L _ hfit).2, fun hwf => (satIn_star _ _ _ _ _ _).2 ⟨T + 1, ?_⟩⟩
     rw [hbot, iterAnnounce_false_iff _ _ _ _ ⟨trivial, hwf⟩,
-      iterate_encC_iff hprog (by omega) _ hP hP' _ _ hfit]
+      iterate_encC_iff hprog (by omega) _ hP (hP' L) _ _ hfit]
     refine not_alive_of_halts T _ hT fun i hi ⟨r, _, hr⟩ => ?_
     have h1 := regs_counterExecN_le prog (counterInit [x]) r i
-    have h2 : (counterInit [x]).regs r ≤ x := by
-      simp only [counterInit]
-      rcases r with _ | k <;> simp
+    have h2 := hregs r
     omega
 
 end Cslib.Epistemic.Parameterized.CounterEncoding

@@ -115,6 +115,13 @@ private theorem tangent_contact_of_perpendicular {s : Sphere Plane} {a b p : Pla
       sub_smul]
   rw [hh, real_inner_smul_left, hn, mul_zero]
 
+/-- For a unit vector `e`, `‖z - k • e‖ ^ 2 = ‖z‖ ^ 2 - 2 * k * ⟪e, z⟫ + k ^ 2`. -/
+private theorem norm_sub_smul_sq_of_unit {z e : Plane} (k : ℝ) (he : ‖e‖ = 1) :
+    ‖z - k • e‖ ^ 2 = ‖z‖ ^ 2 - 2 * k * ⟪e, z⟫ + k ^ 2 := by
+  rw [norm_sub_sq_real, real_inner_smul_right, real_inner_comm e z, norm_smul, Real.norm_eq_abs,
+    he, mul_one, sq_abs]
+  ring
+
 private theorem contact_of_projected_offset {s : Sphere Plane} {a b e : Plane} {length k : ℝ}
     (he : ‖e‖ = 1) (hlen : 0 < length) (hb : b - a = length • e)
     (hk₀ : 0 ≤ k) (hk₁ : k ≤ length) (hr : 0 ≤ s.radius)
@@ -132,8 +139,7 @@ private theorem contact_of_projected_offset {s : Sphere Plane} {a b e : Plane} {
   have hperp : ⟪e, s.center - p⟫ = 0 := by
     rw [hdiff, inner_sub_right, hproj, real_inner_smul_right, hunit, mul_one, sub_self]
   have hsqr : ‖s.center - p‖ ^ 2 = s.radius ^ 2 := by
-    rw [hdiff, norm_sub_sq_real, hdist, real_inner_smul_right, real_inner_comm e (s.center - a),
-      hproj, norm_smul, Real.norm_eq_abs, he, mul_one, sq_abs]
+    rw [hdiff, norm_sub_smul_sq_of_unit k he, hdist, hproj]
     ring
   have hp : p ∈ s := by
     rw [mem_sphere, dist_comm, dist_eq_norm]
@@ -164,8 +170,7 @@ private theorem fourth_contact {s : Sphere Plane} {a d u v n m e : Plane}
     0 < x ∧ 0 < y ∧ ∃ p, s.IsTangentAt p (line[ℝ, a, d]) ∧ Wbtw ℝ a p d := by
   have hd' : s.center - d = (s.center - a) - length • e := by rw [← hd]; abel
   have hproj : ⟪e, s.center - a⟫ = x := by
-    rw [hd', norm_sub_sq_real, ha, real_inner_smul_right, real_inner_comm e (s.center - a),
-      norm_smul, Real.norm_eq_abs, he, mul_one, sq_abs] at hb
+    rw [hd', norm_sub_smul_sq_of_unit length he, ha] at hb
     have hy : y = length - x := by linarith
     rw [hy] at hb
     apply mul_left_cancel₀ hlen.ne'
@@ -285,26 +290,15 @@ private theorem inward_orientation_of_crossing {a b c d o : Plane}
     · exact ⟨-std, by simpa only [Orientation.areaForm_neg_orientation, LinearMap.neg_apply]
         using neg_pos.mpr h⟩
     · exact ⟨std, h⟩
-  have h₁ : ρ.areaForm (c - b) (a - b) = (1 + lam) * ρ.areaForm u v := by
-    rw [hcb, hab]
-    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
-      Orientation.areaForm_apply_self, ρ.areaForm_swap v u]
-    ring
-  have h₂ : ρ.areaForm (c - b) (d - c) = (lam * (1 + μ)) * ρ.areaForm u v := by
-    rw [hcb, hdc]
-    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
-      Orientation.areaForm_apply_self, ρ.areaForm_swap v u]
-    ring
-  have h₃ : ρ.areaForm (b - a) (d - a) = (1 + μ) * ρ.areaForm u v := by
-    rw [hba, hda]
-    simp only [map_sub, map_smul, LinearMap.sub_apply, smul_eq_mul,
-      Orientation.areaForm_apply_self, ρ.areaForm_swap v u]
-    ring
-  have h₄ : ρ.areaForm (d - c) (a - d) = (μ * (1 + lam)) * ρ.areaForm u v := by
-    rw [hdc, had]
-    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
-      Orientation.areaForm_apply_self, ρ.areaForm_swap v u]
-    ring
+  obtain ⟨h₁, h₂, h₃, h₄⟩ : ρ.areaForm (c - b) (a - b) = (1 + lam) * ρ.areaForm u v ∧
+      ρ.areaForm (c - b) (d - c) = (lam * (1 + μ)) * ρ.areaForm u v ∧
+      ρ.areaForm (b - a) (d - a) = (1 + μ) * ρ.areaForm u v ∧
+      ρ.areaForm (d - c) (a - d) = (μ * (1 + lam)) * ρ.areaForm u v := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    all_goals
+      simp only [hcb, hab, hdc, hba, hda, had, map_sub, map_smul, LinearMap.sub_apply,
+        LinearMap.smul_apply, smul_eq_mul, Orientation.areaForm_apply_self, ρ.areaForm_swap v u]
+      ring
   exact ⟨ρ, by rw [h₁]; positivity, by rw [h₂]; positivity,
     by rw [h₃]; positivity, by rw [h₄]; positivity⟩
 
@@ -335,6 +329,30 @@ private theorem corner_arithmetic {α β r t : ℝ} (hunit : α ^ 2 + β ^ 2 = 1
         ring
   linarith
 
+/-- Let `e` and `t` be unit vectors with `0 < ⟪ρ.rightAngleRotation e, t⟫`. Then there is a
+positive `cot` such that, for every `r`, the point `(r * cot) • e + r • ρ.rightAngleRotation e`
+has inner product `r * cot` with `t` and inner product `-r` with `ρ.rightAngleRotation t`. -/
+private theorem corner_center (ρ : PlaneOrientation) {e t : Plane} (he : ‖e‖ = 1)
+    (ht : ‖t‖ = 1) (hin : 0 < ⟪ρ.rightAngleRotation e, t⟫) :
+    ∃ cot : ℝ, 0 < cot ∧ ∀ r : ℝ,
+      ⟪t, (r * cot) • e + r • ρ.rightAngleRotation e⟫ = r * cot ∧
+      ⟪ρ.rightAngleRotation t, (r * cot) • e + r • ρ.rightAngleRotation e⟫ = -r := by
+  have hunit : ⟪e, t⟫ ^ 2 + ⟪ρ.rightAngleRotation e, t⟫ ^ 2 = 1 := by
+    simpa only [ht, one_pow] using (norm_sq_components ρ e t he).symm
+  have hα : 0 < 1 - ⟪e, t⟫ := by
+    nlinarith [hunit, mul_pos hin hin, sq_nonneg (⟪e, t⟫ - 1)]
+  refine ⟨⟪ρ.rightAngleRotation e, t⟫ / (1 - ⟪e, t⟫), div_pos hin hα, fun r ↦ ?_⟩
+  obtain ⟨h₁, h₂⟩ := corner_arithmetic hunit hα
+    (mul_div_assoc r ⟪ρ.rightAngleRotation e, t⟫ (1 - ⟪e, t⟫)).symm
+  have hte : ⟪ρ.rightAngleRotation t, e⟫ = -⟪ρ.rightAngleRotation e, t⟫ := by
+    rw [ρ.inner_rightAngleRotation_left t e, ρ.inner_rightAngleRotation_left e t,
+      ρ.areaForm_swap t e]
+  have htn : ⟪ρ.rightAngleRotation t, ρ.rightAngleRotation e⟫ = ⟪e, t⟫ := by
+    rw [ρ.inner_comp_rightAngleRotation, real_inner_comm]
+  rw [inner_add_right, inner_add_right, real_inner_smul_right, real_inner_smul_right,
+    real_inner_smul_right, real_inner_smul_right, real_inner_comm e t,
+    real_inner_comm (ρ.rightAngleRotation e) t, hte, htn]
+  constructor <;> linarith
 
 /-- **Converse of Pitot's theorem.** For a planar quadrilateral whose diagonals meet strictly
 between their endpoints, equality of the two sums of opposite side lengths gives a
@@ -368,20 +386,6 @@ theorem exists_quadrilateralIncircle_of_opposite_dist_add_eq {a b c d o : Plane}
   have hA : 0 < ⟪nAB, f⟫ := normal_dot_from_positive_areaForm h₃
   have hD : 0 < ⟪nCD, -f⟫ := by
     simpa only [nCD, g, unit_DA] using normal_dot_from_positive_areaForm h₄
-  let α := ⟪e, -w⟫
-  let β := ⟪n, -w⟫
-  let γ := ⟪-e, g⟫
-  let δ := ⟪n, g⟫
-  have hαβ : α ^ 2 + β ^ 2 = 1 := by
-    have h := norm_sq_components ρ e (-w) he
-    simpa only [norm_neg, hw, one_pow] using h.symm
-  have hγδ : γ ^ 2 + δ ^ 2 = 1 := by
-    have h := norm_sq_components ρ e g he
-    simpa only [hg, one_pow, γ, inner_neg_left, neg_sq] using h.symm
-  have hα : 0 < 1 - α := by
-    nlinarith [hαβ, mul_pos hB hB, sq_nonneg (α - 1)]
-  have hγ : 0 < 1 - γ := by
-    nlinarith [hγδ, mul_pos hC hC, sq_nonneg (γ - 1)]
   let ab := ‖b - a‖
   let bc := ‖c - b‖
   let cd := ‖d - c‖
@@ -396,10 +400,11 @@ theorem exists_quadrilateralIncircle_of_opposite_dist_add_eq {a b c d o : Plane}
   have had : d - a = ad • f := (NormedSpace.norm_smul_normalize _).symm
   have hlength : ab + cd = bc + ad := by
     simpa only [dist_comm a b, dist_comm c d, dist_comm b c, dist_eq_norm] using heq
-  let cotB := β / (1 - α)
-  let cotC := δ / (1 - γ)
-  have hCotB : 0 < cotB := div_pos hB hα
-  have hCotC : 0 < cotC := div_pos hC hγ
+  obtain ⟨cotB, hCotB, cornerB⟩ := corner_center ρ he (by rwa [norm_neg]) hB
+  have nC : (-ρ).rightAngleRotation (-e) = n := by
+    rw [ρ.rightAngleRotation_neg_orientation, map_neg, neg_neg]
+  obtain ⟨cotC, hCotC, cornerC⟩ := corner_center (-ρ) (e := -e) (by rwa [norm_neg]) hg
+    (by rw [nC]; exact hC)
   let r := bc / (cotB + cotC)
   have hr : 0 < r := div_pos hbc₀ (add_pos hCotB hCotC)
   let x := r * cotB
@@ -409,10 +414,6 @@ theorem exists_quadrilateralIncircle_of_opposite_dist_add_eq {a b c d o : Plane}
   have hxy : x + y = bc := by
     dsimp only [x, y, r]
     rw [← mul_add, div_mul_cancel₀ _ (add_pos hCotB hCotC).ne']
-  obtain ⟨hB₁, hB₂⟩ := corner_arithmetic hαβ hα (show x = r * β / (1 - α) by
-    dsimp only [x, cotB]; rw [mul_div_assoc])
-  obtain ⟨hC₁, hC₂⟩ := corner_arithmetic hγδ hγ (show y = r * δ / (1 - γ) by
-    dsimp only [y, cotC]; rw [mul_div_assoc])
   let s : Sphere Plane := ⟨b + x • e + r • n, r⟩
   have ctrB : s.center - b = x • e + r • n := by dsimp [s]; abel
   have ctrC : s.center - c = y • (-e) + r • n := by
@@ -420,36 +421,16 @@ theorem exists_quadrilateralIncircle_of_opposite_dist_add_eq {a b c d o : Plane}
       s.center - c = (s.center - b) - (c - b) := by abel
       _ = (x - bc) • e + r • n := by rw [ctrB, hbc, sub_smul]; abel
       _ = _ := by rw [show x - bc = -y by linarith, neg_smul, smul_neg]
-  have nAB_e : ⟪nAB, e⟫ = β := by
-    change ⟪ρ.rightAngleRotation w, e⟫ = ⟪ρ.rightAngleRotation e, -w⟫
-    rw [inner_neg_right, ρ.inner_rightAngleRotation_left w e,
-      ρ.inner_rightAngleRotation_left e w, ρ.areaForm_swap w e]
-  have nAB_n : ⟪nAB, n⟫ = -α := by
-    rw [ρ.inner_comp_rightAngleRotation, real_inner_comm e w]
-    simp only [α, inner_neg_right, neg_neg]
-  have nCD_e : ⟪nCD, -e⟫ = δ := by
-    change ⟪ρ.rightAngleRotation g, -e⟫ = ⟪ρ.rightAngleRotation e, g⟫
-    rw [inner_neg_right, ρ.inner_rightAngleRotation_left g e,
-      ρ.inner_rightAngleRotation_left e g, ρ.areaForm_swap g e, neg_neg]
-  have nCD_n : ⟪nCD, n⟫ = -γ := by
-    rw [ρ.inner_comp_rightAngleRotation, real_inner_comm e g]
-    simp only [γ, inner_neg_left, neg_neg]
-  have dotBw : ⟪w, s.center - b⟫ = -x := by
-    have h : ⟪-w, s.center - b⟫ = x := by
-      rw [ctrB, inner_add_right, real_inner_smul_right, real_inner_smul_right,
-        real_inner_comm e (-w), real_inner_comm n (-w)]
-      exact hB₁
-    rwa [inner_neg_left, neg_eq_iff_eq_neg] at h
-  have dotBn : ⟪nAB, s.center - b⟫ = r := by
-    rw [ctrB, inner_add_right, real_inner_smul_right, real_inner_smul_right, nAB_e, nAB_n]
-    linarith
-  have dotCg : ⟪g, s.center - c⟫ = y := by
-    rw [ctrC, inner_add_right, real_inner_smul_right, real_inner_smul_right,
-      real_inner_comm (-e) g, real_inner_comm n g]
-    exact hC₁
-  have dotCn : ⟪nCD, s.center - c⟫ = r := by
-    rw [ctrC, inner_add_right, real_inner_smul_right, real_inner_smul_right, nCD_e, nCD_n]
-    linarith
+  obtain ⟨hBw, hBn⟩ := cornerB r
+  obtain ⟨hCg, hCn⟩ := cornerC r
+  rw [inner_neg_left] at hBw
+  rw [map_neg, inner_neg_left, neg_inj] at hBn
+  rw [nC, ρ.rightAngleRotation_neg_orientation, inner_neg_left, neg_inj] at hCn
+  rw [nC] at hCg
+  have dotBw : ⟪w, s.center - b⟫ = -x := by rw [ctrB]; linarith
+  have dotBn : ⟪nAB, s.center - b⟫ = r := by rw [ctrB]; exact hBn
+  have dotCg : ⟪g, s.center - c⟫ = y := by rw [ctrC]; exact hCg
+  have dotCn : ⟪nCD, s.center - c⟫ = r := by rw [ctrC]; exact hCn
   have ww : ⟪w, w⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hw, one_pow]
   have gg : ⟪g, g⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hg, one_pow]
   have nw : ⟪nAB, w⟫ = 0 := ρ.inner_rightAngleRotation_self w

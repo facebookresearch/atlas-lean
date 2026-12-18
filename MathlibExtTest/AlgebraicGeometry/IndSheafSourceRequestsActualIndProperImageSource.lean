@@ -29,8 +29,8 @@ open WantedExt.AlgebraicGeometry.IndSheafSourceRequests
 
 /-- Every comparison from the compact-generator functor factors through the
 native ind proper-image functor given by the proved source. -/
-example (k : Type) [Field k] {X Y : TopCat.{0}} [CompactSheafSource k X]
-    [CompactSheafSource k Y] (f : X ⟶ Y) (P : CompactPushforwardSource k f)
+example (k : Type) [Field k] {X Y : TopCat.{0}} (f : X ⟶ Y)
+    (P : CompactPushforwardSource k f)
     (G : IndSheaf k X ⥤ IndSheaf k Y)
     (β : compactPushforward k f P ⋙ Ind.yoneda ⟶ Ind.yoneda ⋙ G) :
     ∃ ψ : indProperImage k f P (actual_ind_proper_image_source k X Y f P) ⟶ G,
@@ -46,8 +46,8 @@ example (k : Type) [Field k] {X Y : TopCat.{0}} [CompactSheafSource k X]
     Functor.descOfIsLeftKanExtension_fac _ (compactPushforwardUnit k f P D) G β⟩
 
 /-- The factorization through the native ind proper-image functor is unique. -/
-example (k : Type) [Field k] {X Y : TopCat.{0}} [CompactSheafSource k X]
-    [CompactSheafSource k Y] (f : X ⟶ Y) (P : CompactPushforwardSource k f)
+example (k : Type) [Field k] {X Y : TopCat.{0}} (f : X ⟶ Y)
+    (P : CompactPushforwardSource k f)
     (G : IndSheaf k X ⥤ IndSheaf k Y)
     (β : compactPushforward k f P ⋙ Ind.yoneda ⟶ Ind.yoneda ⋙ G)
     (ψ₁ ψ₂ : indProperImage k f P (actual_ind_proper_image_source k X Y f P) ⟶ G)
