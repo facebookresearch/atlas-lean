@@ -11,8 +11,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.Rat.Defs
-public import MathlibExt.Logic.Diophantine
 public import MathlibExt.ModelTheory.DefiningIntegersInRationals
+public import MathlibExt.ModelTheory.KoenigsmannNonintegers
 public import MathlibExt.ModelTheory.PoonenUniversalExistentialDefinition
 
 /-!
@@ -31,6 +31,7 @@ of decreasing logical complexity.
   `MathlibExt.ModelTheory.PoonenUniversalExistentialDefinition`, which this module re-exports.
 * Koenigsmann's universal definition (2016), equivalently: `ℚ ∖ ℤ` is Diophantine over `ℚ`,
   stated both with one explicit polynomial and through `MetaMathlibExt.IsDiophantineSet`.
+  This module re-exports the latter form from `MathlibExt.ModelTheory.KoenigsmannNonintegers`.
 
 In Poonen's statement and in Koenigsmann's statement with one explicit polynomial, the
 formula's single polynomial equation is a polynomial with integer coefficients
@@ -68,17 +69,5 @@ theorem_wanted not_mem_range_intCast_iff_exists_eval_eq_zero_koenigsmann :
     ∃ n : ℕ, 0 < n ∧ ∃ f : MvPolynomial (Fin 1 ⊕ Fin n) ℤ, ∀ t : ℚ,
       t ∉ Set.range ((↑) : ℤ → ℚ) ↔
         ∃ x : Fin n → ℚ, eval₂ (Int.castRingHom ℚ) (Sum.elim (fun _ => t) x) f = 0
-
-/-- **Koenigsmann: `ℚ ∖ ℤ` is a Diophantine subset of `ℚ`.** The set of rational numbers that are
-not integers is Diophantine over `ℚ` with integer coefficients
-(`MetaMathlibExt.IsDiophantineSet (Int.castRingHom ℚ)`): there are `n ∈ ℕ` and finitely many
-polynomials with integer coefficients in the variables `t, y₁, …, yₙ` such that a rational `t` is
-not an integer if and only if they have a common zero `(t, y₁, …, yₙ)` with `y ∈ ℚⁿ`.
-
-This is J. Koenigsmann, "Defining ℤ in ℚ", Ann. of Math. 183 (2016), Corollary 2: "ℚ ∖ ℤ is
-diophantine in ℚ". It follows from
-`not_mem_range_intCast_iff_exists_eval_eq_zero_koenigsmann` by taking the one polynomial `f`. -/
-theorem_wanted isDiophantineSet_compl_range_intCast_koenigsmann :
-    MetaMathlibExt.IsDiophantineSet (Int.castRingHom ℚ) {t : ℚ | t ∉ Set.range ((↑) : ℤ → ℚ)}
 
 end MathlibExt.ModelTheory.DefiningIntegersInRationalsWanted
