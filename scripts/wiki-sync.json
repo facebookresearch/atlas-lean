@@ -122870,6 +122870,8 @@
 "MathlibExt.GameTheory.IndependentBayesianCostGame.jointPrior_apply": "ab080375e784e37a",
 "MathlibExt.GameTheory.IndependentBayesianCostGame.socialCost": "3d71c11307a6758a",
 "MathlibExt.GameTheory.IndependentBayesianCostGame.socialCost_eq_sum": "4d80d259ebdbebe6",
+"MathlibExt.GameTheory.IndivisibleBalancingPot.gainsProduct": "50d90e5402105009",
+"MathlibExt.GameTheory.IndivisibleBalancingPot.pot": "99a7d5fa6debc1b9",
 "MathlibExt.GameTheory.InteractiveEpistemology.IsBayesRational": "e697e8034bb976b3",
 "MathlibExt.GameTheory.InteractiveEpistemology.IsCommonKnowledgeAt": "c1f3a481edbe6ce4",
 "MathlibExt.GameTheory.InteractiveEpistemology.agreeing_to_disagree": "d267a45367d09071",
