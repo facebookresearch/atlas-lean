@@ -901,8 +901,9 @@ topological spaces, $x\in X$, and $f:X\to Y$ continuous. For $g\in\pi_1(X,x)$, p
 class $h_x(g)$ forward in first integral homology gives $h_{f(x)}(f_*g)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.A, Theorem 2A.1, p. 166, for the loop construction. The naturality identity
-is derived here. -/
+online edition, §2.A, Theorem 2A.1, p. 166, for the loop construction, and p. 168, for the
+description of this map as $[f]\mapsto f_*(\alpha)$; §4.2, p. 370, for the naturality of Hurewicz
+maps (not read; unverified). -/
 public theorem loopHurewicz_naturality (f : C(X, Y)) (x : X) (g : FundamentalGroup X x) :
     (((singularHomologyFunctor AddCommGrpCat.{0} 1).obj (AddCommGrpCat.of ℤ)).map
       (TopCat.ofHom f)) (loopHurewicz x g).toAdd =
