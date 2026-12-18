@@ -1876,7 +1876,7 @@ periodic; its eventual period is the least positive return time there. Coordinat
 points at infinity are included.
 
 In each field the eventual periods are $1,2,3,6$. In this order the periodic point counts are
-$7,14,12,78$, so there are $7,7,4,13$ cycles. The counts of points with tail one are
+$7,14,12,78$; divided by their periods they give $7,7,4,13$. The counts of points with tail one are
 $12,24,24,210$. At both 37 and 73 the counts at tail two are $42,84,84,816$. Only at 73 is
 there a further tail, of length three, with counts $156,312,312,3216$. These exhaust the
 $381,1407,5403$ projective points, respectively.
