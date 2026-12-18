@@ -53,7 +53,11 @@ each.
 
 ## References
 
-* [F. Michel Dekking, *The Structure of Base Phi Expansions* (Proposition 1)][dekking2024basephi]
+* [F. Michel Dekking, *Base phi representations and golden mean beta-expansions*
+  (Theorem 5.1 and Remark 5.4)][dekking2019basephi]: Theorem 5.1 characterizes the block `00 · 1`,
+  and Remark 5.4 shows that `d_1 d_0 = 10` forces `d_{-1} = 0`
+* [F. Michel Dekking, *The Structure of Base Phi Expansions* (Proposition 1)][dekking2024basephi],
+  which states both halves together, in the form the theorem follows
 -/
 
 open scoped goldenRatio
@@ -179,7 +183,7 @@ private theorem split_bounds (N : ℕ) (S : Finset ℤ) (hS : IsBasePhiExpansion
       ∑ i ∈ P.filter (· < c), ψ ^ i + ∑ i ∈ P.filter (fun i => ¬ i < c), ψ ^ i :=
     (Finset.sum_filter_add_sum_filter_not P (· < c) _).symm
   have hPmem (i : ℤ) : i ∈ P ↔ i ∈ S ∧ 0 ≤ i := by simp [hP]
-  have htail (c : ℤ) (hc : 2 ≤ c) := conj_tail_bounds (P.filter (fun i => ¬ i < c))
+  have htail (c : ℤ) := conj_tail_bounds (P.filter (fun i => ¬ i < c))
   refine ⟨?_, ?_, ?_⟩
   · intro h1
     have h0 : (0 : ℤ) ∉ S := fun h0 => hS.1 0 h0 (by simpa using h1)
@@ -195,7 +199,7 @@ private theorem split_bounds (N : ℕ) (S : Finset ℤ) (hS : IsBasePhiExpansion
         · exact absurd hiS h2
       · rintro rfl
         exact ⟨⟨h1, by norm_num⟩, by norm_num⟩
-    obtain ⟨hlo, hhi⟩ := htail 3 (by norm_num) 4 3 (by decide) (by decide)
+    obtain ⟨hlo, hhi⟩ := htail 3 4 3 (by decide) (by decide)
       (fun i hi he => by
         have := (Finset.mem_filter.mp hi).2
         obtain ⟨k, hk⟩ := he
@@ -220,7 +224,7 @@ private theorem split_bounds (N : ℕ) (S : Finset ℤ) (hS : IsBasePhiExpansion
         · exact absurd hiS h1
       · rintro rfl
         exact ⟨⟨h0, le_refl _⟩, by norm_num⟩
-    obtain ⟨hlo, hhi⟩ := htail 2 le_rfl 2 3 (by decide) (by decide)
+    obtain ⟨hlo, hhi⟩ := htail 2 2 3 (by decide) (by decide)
       (fun i hi _ => by
         have := (Finset.mem_filter.mp hi).2
         omega)
@@ -240,7 +244,7 @@ private theorem split_bounds (N : ℕ) (S : Finset ℤ) (hS : IsBasePhiExpansion
       interval_cases i
       · exact h0 hiS
       · exact h1 hiS
-    obtain ⟨hlo, hhi⟩ := htail 2 le_rfl 2 3 (by decide) (by decide)
+    obtain ⟨hlo, hhi⟩ := htail 2 2 3 (by decide) (by decide)
       (fun i hi _ => by
         have := (Finset.mem_filter.mp hi).2
         omega)
@@ -252,7 +256,6 @@ private theorem split_bounds (N : ℕ) (S : Finset ℤ) (hS : IsBasePhiExpansion
     rw [show (1 : ℤ) - 2 = -1 by norm_num, hpow1] at hhi
     rw [hcut 2, hlow, Finset.sum_empty, zero_add]
     constructor <;> linarith
-
 
 -- The digit block of length three starting at position `1`.
 private theorem hasDigitBlock_three (S : Finset ℤ) (a b c : ℕ) :
