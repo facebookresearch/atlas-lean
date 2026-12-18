@@ -57,11 +57,6 @@ isomorphism. -/
 def adjunction : left e ⊣ right a e :=
   (Under.postAdjunctionLeft a).comp (Under.mapIso e.symm).toAdjunction
 
-/-- The complete original left record retains the whole original underlying functor before
-projection. -/
-theorem left_forget : left e ⋙ Under.forget Q = Under.forget P ⋙ F :=
-  Functor.hext (fun _ => rfl) (fun _ _ _ => HEq.rfl)
-
 /-- The complete original right record retains the whole original underlying functor before
 projection. -/
 theorem right_forget : right a e ⋙ Under.forget P = Under.forget Q ⋙ G :=
