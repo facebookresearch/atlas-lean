@@ -32,3 +32,5 @@ None.
 ## Sources
 
 S. Gelbart and H. Jacquet, A relation between automorphic representations of GL(2) and GL(3), Ann. Sci. École Norm. Sup. (4) 11, 471–542, 1978, [Numdam](https://www.numdam.org/item/ASENS_1978_4_11_4_471_0/): §3.1, Definition 3.1.3.
+
+Version read for the located steps: the Numdam scan of the article (73 pages, fetched 18 December 2026), SHA-256 319347503f91fe22bec22ce7519b9ebaf09921ec4de8756c51d155864b4fc16a.
