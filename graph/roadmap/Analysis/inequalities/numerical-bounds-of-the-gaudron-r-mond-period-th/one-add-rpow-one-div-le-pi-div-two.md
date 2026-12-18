@@ -11,4 +11,4 @@ $\pi > 3.141592$.
 
 ## Sources
 
-- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, the end of the proof of Proposition 4.4, p. 13 ("si $t \ge 4$, on a $(1 + t)^{1/t} \le \pi/2$").
+- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, the end of the proof of Proposition 4.4, p. 13, where this bound for $t \ge 4$ concludes the proof.
