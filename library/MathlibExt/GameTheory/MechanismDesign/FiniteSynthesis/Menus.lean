@@ -29,9 +29,8 @@ a utility-maximizing entry of `M`; ties are resolved by `σ`, which is part of t
 
 ## Main results
 
-* `card_menu_le`, `card_menuWithOutside_le`, `menuWithOutside_eq_of_mem`: a finite table offers at
-  most `|T|` entries, at most `|T| + 1` with the outside option, and `|T|` when it is already
-  offered.
+* `card_menu_le`, `card_menuWithOutside_le`: a finite table offers at most `|T|` entries, and at
+  most `|T| + 1` with the outside option.
 * `isChoice_menu_iff`, `isChoice_menuWithOutside_iff`: a table is truthful (and individually
   rational) iff each type's own entry maximizes its utility over the menu (with the outside
   option).
@@ -139,11 +138,6 @@ theorem card_menu_le (τ : T → E) : (menu τ).card ≤ Fintype.card T :=
 theorem card_menuWithOutside_le (τ : T → E) (out : E) :
     (menuWithOutside τ out).card ≤ Fintype.card T + 1 :=
   (card_insert_le _ _).trans (Nat.add_le_add_right (card_menu_le τ) 1)
-
-/-- An outside option already on the menu adds nothing. -/
-theorem menuWithOutside_eq_of_mem {τ : T → E} {out : E} (h : out ∈ menu τ) :
-    menuWithOutside τ out = menu τ :=
-  insert_eq_of_mem h
 
 theorem mem_menu_self (τ : T → E) (t : T) : τ t ∈ menu τ :=
   mem_image_of_mem τ (mem_univ t)

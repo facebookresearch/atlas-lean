@@ -26,7 +26,7 @@ example (τ : Fin 5 → Fin 7) (out : Fin 7) : (menuWithOutside τ out).card ≤
 /-- An outside option already on the menu adds nothing. -/
 example : menuWithOutside (fun t : Fin 2 ↦ if t = 0 then (0 : Fin 3) else 1) 0 =
     menu (fun t : Fin 2 ↦ if t = 0 then (0 : Fin 3) else 1) :=
-  menuWithOutside_eq_of_mem (mem_menu_self _ 0)
+  Finset.insert_eq_of_mem (mem_menu_self _ 0)
 
 /-- Eight item vectors on three items: the menu has eight entries. -/
 example : (menu (id : (Fin 3 → Bool) → (Fin 3 → Bool))).card = 8 :=
