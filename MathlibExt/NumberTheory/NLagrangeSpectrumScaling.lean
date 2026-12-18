@@ -264,4 +264,419 @@ public theorem nMarkoffApproximability_one_unimodular {x x' : ℝ} (a b c d : �
           ((mterm ((a * x + b) / (c * x + d)) ((a * x' + b) / (c * x' + d)) p.1 : ℝ) : EReal))
           ⟨_, hpre⟩
 
+/-! ### Pigeonhole on residue classes and Möbius maps -/
+
+-- Some fibre of a map to a finite type carries the whole limsup.
+private lemma exists_limsup_fiber_eq {α κ β : Type*} [CompleteLinearOrder β] [Finite κ]
+    [Nonempty κ] (f : Filter α) (u : α → β) (cls : α → κ) :
+    ∃ r, limsup u (f ⊓ 𝓟 {a | cls a = r}) = limsup u f := by
+  obtain ⟨r, hr⟩ := exists_eq_ciSup_of_finite (f := fun r => limsup u (f ⊓ 𝓟 {a | cls a = r}))
+  refine ⟨r, le_antisymm (limsup_le_limsup_of_le inf_le_left) ?_⟩
+  rw [hr]
+  refine (limsup_le_iff).mpr fun y hy => ?_
+  have h (r' : κ) : ∀ᶠ a in f, a ∈ {a | cls a = r'} → u a < y :=
+    eventually_inf_principal.mp (eventually_lt_of_limsup_lt
+      ((le_iSup (fun r => limsup u (f ⊓ 𝓟 {a | cls a = r})) r').trans_lt hy))
+  filter_upwards [eventually_all.mpr h] with a ha using ha (cls a) rfl
+
+-- Some fibre of a map to a finite type carries the whole supremum.
+private lemma exists_iSup_fiber_eq {ι κ β : Type*} [CompleteLinearOrder β] [Finite κ]
+    [Nonempty κ] (u : ι → β) (cls : ι → κ) :
+    ∃ r, ⨆ (i) (_ : cls i = r), u i = ⨆ i, u i := by
+  obtain ⟨r, hr⟩ := exists_eq_ciSup_of_finite (f := fun r => ⨆ (i) (_ : cls i = r), u i)
+  exact ⟨r, hr.trans (le_antisymm (iSup_le fun _ => iSup₂_le fun i _ => le_iSup u i)
+    (iSup_le fun i => le_iSup_of_le (cls i) (le_iSup₂_of_le i rfl le_rfl)))⟩
+
+-- The denominator of an integer Möbius map of nonzero determinant vanishes at no irrational.
+private lemma mobius_den_ne {x : ℝ} (hx : Irrational x) {a b c d : ℤ}
+    (hdet : a * d - b * c ≠ 0) : (c : ℝ) * x + d ≠ 0 := by
+  intro h
+  by_cases hc : c = 0
+  · subst hc
+    have hd : d = 0 := by exact_mod_cast (show (d : ℝ) = 0 by simpa using h)
+    exact hdet (by simp [hd])
+  · have hc' : (c : ℝ) ≠ 0 := by exact_mod_cast hc
+    exact hx ⟨(-d : ℚ) / c, by push_cast; rw [div_eq_iff hc']; linear_combination -h⟩
+
+-- An integer Möbius map of nonzero determinant sends irrationals to irrationals.
+private lemma irrational_mobius {x : ℝ} (hx : Irrational x) {a b c d : ℤ}
+    (hdet : a * d - b * c ≠ 0) : Irrational ((a * x + b) / (c * x + d)) := by
+  have hden := mobius_den_ne hx hdet
+  rintro ⟨r, hr⟩
+  have h1 : (r : ℝ) * (c * x + d) = a * x + b := by rw [hr, div_mul_cancel₀ _ hden]
+  by_cases hrc : (r : ℝ) * c - a = 0
+  · apply hdet
+    have h2 : ((a * d - b * c : ℤ) : ℝ) = 0 := by
+      push_cast
+      linear_combination (c : ℝ) * h1 - (d + c * x) * hrc
+    exact_mod_cast h2
+  · apply hx
+    refine ⟨(b - r * d) / (r * c - a), ?_⟩
+    push_cast
+    rw [div_eq_iff hrc]
+    linear_combination (-1 : ℝ) * h1
+
+/-! ### Residue classes modulo `n` -/
+
+-- The Lagrange step: a residue class of fractions modulo `n` carrying the Lagrange value of `ξ`
+-- is moved by a Möbius map of determinant `1` to fractions with numerators divisible by `n`.
+private lemma exists_lagrange_mul_le {ξ : ℝ} (hξ : Irrational ξ) {n : ℕ} (hn : 0 < n) :
+    ∃ η : ℝ, Irrational η ∧ nLagrangeApproximability 1 η = nLagrangeApproximability 1 ξ ∧
+      (n : EReal) * nLagrangeApproximability 1 ξ ≤ nLagrangeApproximability 1 (η / n) := by
+  have : NeZero n := ⟨hn.ne'⟩
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  let cls : ℚ → ZMod n × ZMod n := fun q => ((q.num : ZMod n), ((q.den : ℤ) : ZMod n))
+  obtain ⟨r, hr⟩ := exists_limsup_fiber_eq (ratNear ξ) (fun q => ((quality ξ q : ℝ) : EReal)) cls
+  set G := ratNear ξ ⊓ 𝓟 {q | cls q = r} with hGdef
+  have hGL : limsup (fun q => ((quality ξ q : ℝ) : EReal)) G = nLagrangeApproximability 1 ξ :=
+    hr.trans (nLagrangeApproximability_one ξ).symm
+  have hG : G.NeBot := by
+    refine ⟨fun hbot => ?_⟩
+    have h0 := lagrange_one_nonneg ξ
+    rw [← hGL, hbot, limsup_bot] at h0
+    exact absurd h0 (by simp)
+  obtain ⟨q₀, hq₀⟩ : ∃ q₀ : ℚ, cls q₀ = r := by
+    by_contra h
+    apply hG.ne
+    rw [hGdef, Set.eq_empty_of_forall_notMem (s := {q | cls q = r}) fun q hq => h ⟨q, hq⟩,
+      principal_empty, inf_bot_eq]
+  -- A Möbius map of determinant `1` sending `q₀` to `0`.
+  obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℤ, s₀ = q₀.num := ⟨_, rfl⟩
+  obtain ⟨t₀, ht₀⟩ : ∃ t₀ : ℤ, t₀ = q₀.den := ⟨_, rfl⟩
+  have hcop : Int.gcd s₀ t₀ = 1 := by
+    rw [hs₀, ht₀]
+    exact q₀.reduced
+  obtain ⟨c, d, hbez⟩ : ∃ c d : ℤ, s₀ * c + t₀ * d = 1 :=
+    ⟨Int.gcdA s₀ t₀, Int.gcdB s₀ t₀, by
+      have h := Int.gcd_eq_gcd_ab s₀ t₀
+      rw [hcop] at h
+      exact_mod_cast h.symm⟩
+  have hbez' : (s₀ : ℝ) * c + t₀ * d = 1 := by exact_mod_cast hbez
+  have hdet : t₀ * d - -s₀ * c = 1 := by linear_combination hbez
+  have hdet0 : t₀ * d - -s₀ * c ≠ 0 := by rw [hdet]; exact one_ne_zero
+  have hden : (c : ℝ) * ξ + d ≠ 0 := mobius_den_ne hξ hdet0
+  obtain ⟨η, hηdef⟩ : ∃ η : ℝ, η = ((t₀ : ℝ) * ξ + ((-s₀ : ℤ) : ℝ)) / (c * ξ + d) := ⟨_, rfl⟩
+  have hη : Irrational η := hηdef ▸ irrational_mobius hξ hdet0
+  refine ⟨η, hη, hηdef ▸ lagrange_value_unimodular hξ t₀ (-s₀) c d (by rw [hdet, abs_one]), ?_⟩
+  -- On the class, `n` divides `t₀ s - s₀ t` for the reduced fraction `s / t`.
+  have hdvd {q : ℚ} (hq : cls q = r) : (n : ℤ) ∣ t₀ * q.num - s₀ * q.den := by
+    have hq' : cls q = cls q₀ := hq.trans hq₀.symm
+    have h1 : (q.num : ZMod n) = (s₀ : ZMod n) := by rw [hs₀]; exact congrArg Prod.fst hq'
+    have h2 : ((q.den : ℤ) : ZMod n) = (t₀ : ZMod n) := by rw [ht₀]; exact congrArg Prod.snd hq'
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_mul, Int.cast_mul, h1, h2]
+    ring
+  let φ : ℚ → ℚ := fun q => Rat.divInt ((t₀ * q.num - s₀ * q.den) / n) (c * q.num + d * q.den)
+  have hnum (q : ℚ) : (q.num : ℝ) = q * q.den := by exact_mod_cast q.mul_den_eq_num.symm
+  have hden0 (q : ℚ) : (q.den : ℝ) ≠ 0 := by positivity
+  have hB (q : ℚ) : ((c * q.num + d * q.den : ℤ) : ℝ) = q.den * (c * q + d) := by
+    push_cast
+    rw [hnum]
+    ring
+  have hφval {q : ℚ} (hq : cls q = r) :
+      ((φ q : ℚ) : ℝ) = ((t₀ : ℝ) * q - s₀) / (n * (c * q + d)) := by
+    simp only [φ, Rat.cast_divInt]
+    rw [Int.cast_div (hdvd hq) (by exact_mod_cast hn.ne'), hB]
+    push_cast
+    rw [hnum, div_div, show (t₀ : ℝ) * (q * q.den) - s₀ * q.den = q.den * (t₀ * q - s₀) by ring,
+      show (n : ℝ) * (q.den * (c * q + d)) = q.den * (n * (c * q + d)) by ring,
+      mul_div_mul_left _ _ (hden0 q)]
+  have hηn : η / n = ((t₀ : ℝ) * ξ - s₀) / (n * (c * ξ + d)) := by
+    rw [hηdef]
+    push_cast
+    rw [div_div, mul_comm _ (n : ℝ)]
+    ring
+  have hcoe : Tendsto (fun q : ℚ => (q : ℝ)) G (𝓝 ξ) :=
+    (tendsto_comap.mono_right nhdsWithin_le_nhds).mono_left inf_le_left
+  have hlin : Tendsto (fun q : ℚ => (c : ℝ) * q + d) G (𝓝 ((c : ℝ) * ξ + d)) :=
+    (tendsto_const_nhds.mul hcoe).add tendsto_const_nhds
+  have hcls : ∀ᶠ q in G, cls q = r := mem_inf_of_right (mem_principal_self _)
+  have hne : ∀ᶠ q : ℚ in G, (c : ℝ) * q + d ≠ 0 := hlin.eventually_ne hden
+  have hφ : Tendsto φ G (ratNear (η / n)) := by
+    refine tendsto_comap_iff.mpr (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_)
+    · have h : Tendsto (fun q : ℚ => ((t₀ : ℝ) * q - s₀) / (n * (c * q + d))) G (𝓝 (η / n)) := by
+        rw [hηn]
+        exact ((tendsto_const_nhds.mul hcoe).sub tendsto_const_nhds).div
+          (tendsto_const_nhds.mul hlin) (mul_ne_zero hn'.ne' hden)
+      refine h.congr' ?_
+      filter_upwards [hcls] with q hq
+      exact (hφval hq).symm
+    · exact Eventually.of_forall fun q => ((hη.div_natCast hn.ne').ne_rat (φ q)).symm
+  have hratio : Tendsto (fun q : ℚ => |(c : ℝ) * ξ + d| / |(c : ℝ) * q + d|) G (𝓝 1) := by
+    have h := (tendsto_const_nhds (x := |(c : ℝ) * ξ + d|)).div hlin.abs (abs_ne_zero.mpr hden)
+    rwa [div_self (abs_ne_zero.mpr hden)] at h
+  have hkey : ∀ᶠ q in G, (n : ℝ) * quality ξ q * (|(c : ℝ) * ξ + d| / |(c : ℝ) * q + d|) ≤
+      quality (η / n) (φ q) := by
+    filter_upwards [hcls, hne] with q hq hq0
+    have hqξ : (q : ℝ) - ξ ≠ 0 := sub_ne_zero.mpr (hξ.ne_rat q).symm
+    have hBne : (c * q.num + d * q.den : ℤ) ≠ 0 := by
+      intro h0
+      have h := hB q
+      rw [h0, Int.cast_zero] at h
+      exact mul_ne_zero (hden0 q) hq0 h.symm
+    have hφden : ((φ q).den : ℝ) ≤ q.den * |(c : ℝ) * q + d| := by
+      have h1 := Nat.le_of_dvd (Int.natAbs_pos.mpr hBne)
+        (Int.natCast_dvd.mp (Rat.den_dvd ((t₀ * q.num - s₀ * q.den) / n) (c * q.num + d * q.den)))
+      have h2 : ((φ q).den : ℝ) ≤ |((c * q.num + d * q.den : ℤ) : ℝ)| := by
+        rw [← Int.cast_abs, ← Nat.cast_natAbs]
+        exact_mod_cast h1
+      rwa [hB, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < q.den)] at h2
+    have hdist : ((φ q : ℚ) : ℝ) - η / n = ((q : ℝ) - ξ) / (n * (c * q + d) * (c * ξ + d)) := by
+      rw [hφval hq, hηn, div_sub_div _ _ (mul_ne_zero hn'.ne' hq0) (mul_ne_zero hn'.ne' hden),
+        div_eq_div_iff (mul_ne_zero (mul_ne_zero hn'.ne' hq0) (mul_ne_zero hn'.ne' hden))
+          (mul_ne_zero (mul_ne_zero hn'.ne' hq0) hden)]
+      linear_combination ((n : ℝ) ^ 2 * ((q : ℝ) - ξ) * (c * q + d) * (c * ξ + d)) * hbez'
+    have hA : 0 < |(c : ℝ) * ξ + d| := abs_pos.mpr hden
+    have hQ : 0 < |(c : ℝ) * q + d| := abs_pos.mpr hq0
+    have hδ : 0 < |(q : ℝ) - ξ| := abs_pos.mpr hqξ
+    have hD : (0 : ℝ) < q.den := by positivity
+    have hφpos : 0 < |((φ q : ℚ) : ℝ) - η / n| := by
+      rw [hdist]
+      exact abs_pos.mpr (div_ne_zero hqξ (mul_ne_zero (mul_ne_zero hn'.ne' hq0) hden))
+    calc (n : ℝ) * quality ξ q * (|(c : ℝ) * ξ + d| / |(c : ℝ) * q + d|)
+        = 1 / (((q.den : ℝ) * |(c : ℝ) * q + d|) ^ 2 * |((φ q : ℚ) : ℝ) - η / n|) := by
+          rw [hdist, abs_div, abs_mul, abs_mul, abs_of_pos hn']
+          simp only [quality]
+          field_simp
+      _ ≤ quality (η / n) (φ q) := by
+          simp only [quality]
+          apply one_div_le_one_div_of_le (by positivity)
+          gcongr
+  have hfreq : ∃ᶠ q in G, 0 ≤ (n : EReal) * ((quality ξ q : ℝ) : EReal) :=
+    (Eventually.of_forall fun q => by
+      rw [← EReal.coe_natCast, ← EReal.coe_mul]
+      exact EReal.coe_nonneg.mpr (by positivity)).frequently
+  have hv : 0 ≤ᶠ[G] fun q : ℚ => ((|(c : ℝ) * ξ + d| / |(c : ℝ) * q + d| : ℝ) : EReal) :=
+    Eventually.of_forall fun q => EReal.coe_nonneg.mpr (by positivity)
+  calc (n : EReal) * nLagrangeApproximability 1 ξ
+      = (n : EReal) * limsup (fun q => ((quality ξ q : ℝ) : EReal)) G := by rw [hGL]
+    _ = limsup (fun q => (n : EReal) * ((quality ξ q : ℝ) : EReal)) G :=
+        (EReal.limsup_const_mul_of_nonneg_of_ne_top (by positivity) (EReal.natCast_ne_top n)).symm
+    _ = limsup (fun q => (n : EReal) * ((quality ξ q : ℝ) : EReal)) G *
+          liminf (fun q : ℚ => ((|(c : ℝ) * ξ + d| / |(c : ℝ) * q + d| : ℝ) : EReal)) G := by
+        rw [(EReal.tendsto_coe.mpr hratio).liminf_eq, EReal.coe_one, mul_one]
+    _ ≤ limsup ((fun q => (n : EReal) * ((quality ξ q : ℝ) : EReal)) *
+          fun q : ℚ => ((|(c : ℝ) * ξ + d| / |(c : ℝ) * q + d| : ℝ) : EReal)) G :=
+        EReal.le_limsup_mul hfreq hv
+    _ ≤ limsup (fun q => ((quality (η / n) (φ q) : ℝ) : EReal)) G := by
+        refine limsup_le_limsup (hkey.mono fun q hq => ?_)
+        simp only [Pi.mul_apply]
+        rw [← EReal.coe_natCast, ← EReal.coe_mul, ← EReal.coe_mul, EReal.coe_le_coe_iff]
+        exact hq
+    _ ≤ limsup (fun z => ((quality (η / n) z : ℝ) : EReal)) (ratNear (η / n)) :=
+        hφ.limsup_comp_le_limsup (u := fun z => ((quality (η / n) z : ℝ) : EReal))
+    _ = nLagrangeApproximability 1 (η / n) := (nLagrangeApproximability_one _).symm
+
+-- Common factors only shrink the terms, so the coprime pairs carry the supremum.
+private lemma markoff_one_eq_iSup_coprime (x x' : ℝ) :
+    nMarkoffApproximability 1 x x' =
+      ⨆ p : {p : ℤ × ℤ // Int.gcd p.1 p.2 = 1}, ((mterm x x' p.1 : ℝ) : EReal) := by
+  rw [markoff_one_eq]
+  apply le_antisymm
+  · refine iSup_le fun p => ?_
+    obtain ⟨⟨s, t⟩, hp⟩ := p
+    have hg : 0 < Int.gcd s t := Int.gcd_pos_iff.mpr (by
+      by_contra h
+      simp only [not_or, not_not] at h
+      exact hp (Prod.ext h.1 h.2))
+    obtain ⟨g, s₀, t₀, hg0, hcop, rfl, rfl⟩ := Int.exists_gcd_one' hg
+    calc ((mterm x x' (s₀ * g, t₀ * g) : ℝ) : EReal) ≤ ((mterm x x' (s₀, t₀) : ℝ) : EReal) := by
+          rw [EReal.coe_le_coe_iff, mterm_mul]
+          exact div_le_self (by positivity) (one_le_pow₀ (by exact_mod_cast hg0))
+      _ ≤ _ := le_iSup (fun p : {p : ℤ × ℤ // Int.gcd p.1 p.2 = 1} =>
+          ((mterm x x' p.1 : ℝ) : EReal)) ⟨(s₀, t₀), hcop⟩
+  · refine iSup_le fun p => ?_
+    have hp : p.1 ≠ 0 := by
+      intro h
+      have h' := p.2
+      rw [h] at h'
+      simp at h'
+    exact le_iSup (fun p : {p : ℤ × ℤ // p ≠ 0} => ((mterm x x' p.1 : ℝ) : EReal)) ⟨p.1, hp⟩
+
+-- The Markoff step: a residue class of coprime pairs modulo `n` carrying the Markoff value is
+-- moved by a Möbius map of determinant `1` to pairs whose first entries are divisible by `n`.
+private lemma exists_markoff_mul_le {ξ ξ' : ℝ} (hξ : Irrational ξ) (hξ' : Irrational ξ')
+    (hne : ξ ≠ ξ') {n : ℕ} (hn : 0 < n) :
+    ∃ η η' : ℝ, Irrational η ∧ Irrational η' ∧ η ≠ η' ∧
+      nMarkoffApproximability 1 η η' = nMarkoffApproximability 1 ξ ξ' ∧
+      (n : EReal) * nMarkoffApproximability 1 ξ ξ' ≤
+        nMarkoffApproximability 1 (η / n) (η' / n) := by
+  have : NeZero n := ⟨hn.ne'⟩
+  let cls : {p : ℤ × ℤ // Int.gcd p.1 p.2 = 1} → ZMod n × ZMod n :=
+    fun p => ((p.1.1 : ZMod n), (p.1.2 : ZMod n))
+  obtain ⟨r, hr⟩ := exists_iSup_fiber_eq
+    (fun p : {p : ℤ × ℤ // Int.gcd p.1 p.2 = 1} => ((mterm ξ ξ' p.1 : ℝ) : EReal)) cls
+  have hM := markoff_one_eq_iSup_coprime ξ ξ'
+  obtain ⟨⟨⟨s₀, t₀⟩, hcop⟩, hp₀⟩ : ∃ p₀, cls p₀ = r := by
+    by_contra h
+    have hbot : (⨆ (p) (_ : cls p = r), ((mterm ξ ξ' p.1 : ℝ) : EReal)) = ⊥ :=
+      iSup₂_eq_bot.mpr fun p hp => absurd ⟨p, hp⟩ h
+    have h0 := markoff_one_nonneg ξ ξ'
+    rw [hM, ← hr, hbot] at h0
+    exact absurd h0 (by simp)
+  obtain ⟨c, d, hbez⟩ : ∃ c d : ℤ, s₀ * c + t₀ * d = 1 :=
+    ⟨Int.gcdA s₀ t₀, Int.gcdB s₀ t₀, by
+      have h := Int.gcd_eq_gcd_ab s₀ t₀
+      rw [hcop] at h
+      exact_mod_cast h.symm⟩
+  have hbez' : (s₀ : ℝ) * c + t₀ * d = 1 := by exact_mod_cast hbez
+  have hdet : t₀ * d - -s₀ * c = 1 := by linear_combination hbez
+  have hdet0 : t₀ * d - -s₀ * c ≠ 0 := by rw [hdet]; exact one_ne_zero
+  have hdet1 : |t₀ * d - -s₀ * c| = 1 := by rw [hdet, abs_one]
+  have hden : (c : ℝ) * ξ + d ≠ 0 := mobius_den_ne hξ hdet0
+  have hden' : (c : ℝ) * ξ' + d ≠ 0 := mobius_den_ne hξ' hdet0
+  obtain ⟨η, hηdef⟩ : ∃ η : ℝ, η = ((t₀ : ℝ) * ξ + ((-s₀ : ℤ) : ℝ)) / (c * ξ + d) := ⟨_, rfl⟩
+  obtain ⟨η', hη'def⟩ : ∃ η' : ℝ, η' = ((t₀ : ℝ) * ξ' + ((-s₀ : ℤ) : ℝ)) / (c * ξ' + d) :=
+    ⟨_, rfl⟩
+  have hηne : η ≠ η' := by
+    intro h
+    apply hne
+    rw [hηdef, hη'def, div_eq_div_iff hden hden'] at h
+    push_cast at h
+    linear_combination h - (ξ - ξ') * hbez'
+  refine ⟨η, η', hηdef ▸ irrational_mobius hξ hdet0, hη'def ▸ irrational_mobius hξ' hdet0, hηne,
+    hηdef ▸ hη'def ▸ nMarkoffApproximability_one_unimodular t₀ (-s₀) c d hdet1 hden hden', ?_⟩
+  have hpos : (0 : EReal) < n := by exact_mod_cast hn
+  rw [hM, ← hr, mul_comm, ← EReal.le_div_iff_mul_le hpos (EReal.natCast_ne_top n)]
+  refine iSup₂_le fun p hp => ?_
+  rw [EReal.le_div_iff_mul_le hpos (EReal.natCast_ne_top n)]
+  obtain ⟨⟨s, t⟩, hst⟩ := p
+  -- `n` divides `t₀ s - s₀ t`.
+  have hdvd : (n : ℤ) ∣ t₀ * s - s₀ * t := by
+    have hq' : cls ⟨(s, t), hst⟩ = cls ⟨(s₀, t₀), hcop⟩ := hp.trans hp₀.symm
+    have h1 : (s : ZMod n) = (s₀ : ZMod n) := congrArg Prod.fst hq'
+    have h2 : (t : ZMod n) = (t₀ : ZMod n) := congrArg Prod.snd hq'
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_mul, Int.cast_mul, h1, h2]
+    ring
+  obtain ⟨k, hk⟩ := hdvd
+  have hpair : ((k, c * s + d * t) : ℤ × ℤ) ≠ 0 := by
+    intro h0
+    obtain ⟨h1, h2⟩ := Prod.mk_eq_zero.mp h0
+    have hs : s = 0 := by linear_combination (-s) * hbez + d * hk + s₀ * h2 + d * n * h1
+    have ht : t = 0 := by linear_combination (-t) * hbez - c * hk + t₀ * h2 - c * n * h1
+    have hst' : Int.gcd s t = 1 := hst
+    rw [hs, ht] at hst'
+    simp at hst'
+  have hmob : mterm η η' ((n : ℤ) * k, c * s + d * t) =
+      mterm ξ ξ' (d * ((n : ℤ) * k) - -s₀ * (c * s + d * t),
+        -c * ((n : ℤ) * k) + t₀ * (c * s + d * t)) := by
+    rw [hηdef, hη'def]
+    exact mterm_mobius hdet1 hden hden' _ _
+  have hback : ((d * ((n : ℤ) * k) - -s₀ * (c * s + d * t),
+      -c * ((n : ℤ) * k) + t₀ * (c * s + d * t)) : ℤ × ℤ) = (s, t) := by
+    ext
+    · linear_combination (-d) * hk + s * hbez
+    · linear_combination c * hk + t * hbez
+  calc ((mterm ξ ξ' (s, t) : ℝ) : EReal) * n
+      = ((mterm (η / n) (η' / n) (k, c * s + d * t) : ℝ) : EReal) := by
+        rw [mterm_div η η' hn, hmob, hback, EReal.coe_mul, EReal.coe_natCast, mul_comm]
+    _ ≤ nMarkoffApproximability 1 (η / n) (η' / n) := by
+        rw [markoff_one_eq]
+        exact le_iSup (fun p : {p : ℤ × ℤ // p ≠ 0} =>
+          ((mterm (η / n) (η' / n) p.1 : ℝ) : EReal)) ⟨_, hpair⟩
+
+/-! ### Scaled classical values in the $n$-spectra -/
+
+/-- **Scaled classical Lagrange values are $n$-Lagrange values.** Let $n \ge 1$ be a natural
+number, let $\xi$ be an irrational real number, and let $\lambda_k$ be the $k$-Lagrange
+approximability, so that $\lambda_1$ is the classical one. Then there is an irrational real
+number $\zeta$ with $\lambda_n(\zeta) = n\,\lambda_1(\xi)$, in the extended reals.
+
+Source: derived here. -/
+public theorem exists_nLagrangeApproximability_eq_mul {ξ : ℝ} (hξ : Irrational ξ) {n : ℕ}
+    (hn : 1 ≤ n) :
+    ∃ ζ : ℝ, Irrational ζ ∧ nLagrangeApproximability n ζ = n * nLagrangeApproximability 1 ξ := by
+  obtain ⟨η, hη, hηξ, hlow⟩ := exists_lagrange_mul_le hξ hn
+  have hn0 : n ≠ 0 := by omega
+  have hζ : Irrational (η / n) := hη.div_natCast hn0
+  have hζ₁ : Irrational (η / n + 1) := by simpa using hζ.add_intCast 1
+  refine ⟨η / n, hζ, ?_⟩
+  rw [(nApproximability_eq_sup_divisors n hn (η / n) (η / n + 1) hζ hζ₁ (by simp)).1]
+  apply le_antisymm
+  · refine Finset.sup_le fun g hg => ?_
+    obtain ⟨k, hk⟩ := (Nat.mem_divisors.mp hg).1
+    have hk0 : 0 < k := Nat.pos_of_ne_zero fun h => hn0 (by simp [hk, h])
+    have hg0 : (g : ℝ) ≠ 0 := by
+      have : g ≠ 0 := fun h => hn0 (by simp [hk, h])
+      exact_mod_cast this
+    have hgx : (g : ℝ) * (η / n) = η / k := by
+      rw [hk]
+      push_cast
+      field_simp
+    rw [hgx]
+    calc nLagrangeApproximability 1 (η / k) ≤ k * nLagrangeApproximability 1 η :=
+          nLagrangeApproximability_one_div_le η hk0
+      _ ≤ n * nLagrangeApproximability 1 η :=
+          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.le_of_dvd (by omega) ⟨g, by
+            rw [hk, mul_comm]⟩)) (lagrange_one_nonneg η)
+      _ = n * nLagrangeApproximability 1 ξ := by rw [hηξ]
+  · calc (n : EReal) * nLagrangeApproximability 1 ξ ≤ nLagrangeApproximability 1 (η / n) := hlow
+      _ = nLagrangeApproximability 1 ((1 : ℕ) * (η / n)) := by simp
+      _ ≤ n.divisors.sup (fun g => nLagrangeApproximability 1 (g * (η / n))) :=
+          Finset.le_sup (f := fun g : ℕ => nLagrangeApproximability 1 (g * (η / n)))
+            (Nat.one_mem_divisors.mpr hn0)
+
+/-- **Scaled classical Markoff values are $n$-Markoff values.** Let $n \ge 1$ be a natural
+number, let $\xi \ne \xi'$ be irrational real numbers, and let $\mu_k$ be the $k$-Markoff
+approximability, so that $\mu_1$ is the classical one. Then there are distinct irrational real
+numbers $\zeta$ and $\zeta'$ with $\mu_n(\zeta, \zeta') = n\,\mu_1(\xi, \xi')$, in the extended
+reals.
+
+Source: derived here. -/
+public theorem exists_nMarkoffApproximability_eq_mul {ξ ξ' : ℝ} (hξ : Irrational ξ)
+    (hξ' : Irrational ξ') (hne : ξ ≠ ξ') {n : ℕ} (hn : 1 ≤ n) :
+    ∃ ζ ζ' : ℝ, Irrational ζ ∧ Irrational ζ' ∧ ζ ≠ ζ' ∧
+      nMarkoffApproximability n ζ ζ' = n * nMarkoffApproximability 1 ξ ξ' := by
+  obtain ⟨η, η', hη, hη', hηne, hηξ, hlow⟩ := exists_markoff_mul_le hξ hξ' hne hn
+  have hn0 : n ≠ 0 := by omega
+  have hζ : Irrational (η / n) := hη.div_natCast hn0
+  have hζ' : Irrational (η' / n) := hη'.div_natCast hn0
+  have hζne : η / n ≠ η' / n := fun h =>
+    hηne ((div_left_inj₀ (by exact_mod_cast hn0 : (n : ℝ) ≠ 0)).mp h)
+  refine ⟨η / n, η' / n, hζ, hζ', hζne, ?_⟩
+  rw [(nApproximability_eq_sup_divisors n hn (η / n) (η' / n) hζ hζ' hζne).2]
+  apply le_antisymm
+  · refine Finset.sup_le fun g hg => ?_
+    obtain ⟨k, hk⟩ := (Nat.mem_divisors.mp hg).1
+    have hk0 : 0 < k := Nat.pos_of_ne_zero fun h => hn0 (by simp [hk, h])
+    have hg0 : (g : ℝ) ≠ 0 := by
+      have : g ≠ 0 := fun h => hn0 (by simp [hk, h])
+      exact_mod_cast this
+    have hgx (y : ℝ) : (g : ℝ) * (y / n) = y / k := by
+      rw [hk]
+      push_cast
+      field_simp
+    rw [hgx, hgx]
+    calc nMarkoffApproximability 1 (η / k) (η' / k) ≤ k * nMarkoffApproximability 1 η η' :=
+          nMarkoffApproximability_one_div_le η η' hk0
+      _ ≤ n * nMarkoffApproximability 1 η η' :=
+          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.le_of_dvd (by omega) ⟨g, by
+            rw [hk, mul_comm]⟩)) (markoff_one_nonneg η η')
+      _ = n * nMarkoffApproximability 1 ξ ξ' := by rw [hηξ]
+  · calc (n : EReal) * nMarkoffApproximability 1 ξ ξ' ≤
+          nMarkoffApproximability 1 (η / n) (η' / n) := hlow
+      _ = nMarkoffApproximability 1 ((1 : ℕ) * (η / n)) ((1 : ℕ) * (η' / n)) := by simp
+      _ ≤ n.divisors.sup (fun g => nMarkoffApproximability 1 (g * (η / n)) (g * (η' / n))) :=
+          Finset.le_sup (f := fun g : ℕ => nMarkoffApproximability 1 (g * (η / n)) (g * (η' / n)))
+            (Nat.one_mem_divisors.mpr hn0)
+
+/-- **Scaled classical spectra lie in the $n$-spectra.** Let $n \ge 1$ be a natural number and
+write $L_k$ and $M_k$ for the $k$-Lagrange and $k$-Markoff spectra, so that $L_1$ and $M_1$
+are the classical Lagrange and Markoff spectra. Then $n\alpha \in L_n$ for every
+$\alpha \in L_1$ and $n\alpha \in M_n$ for every $\alpha \in M_1$; that is,
+$n L_1 \subseteq L_n$ and $n M_1 \subseteq M_n$.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Proposition 13 (`integers-2025-A47-prop-13`). -/
+public theorem smul_spectrum_subset_nSpectrum (n : ℕ) (hn : 1 ≤ n) :
+    (fun α => (n : ℝ) * α) '' nLagrangeSpectrum 1 ⊆ nLagrangeSpectrum n ∧
+      (fun α => (n : ℝ) * α) '' nMarkoffSpectrum 1 ⊆ nMarkoffSpectrum n := by
+  constructor
+  · rintro _ ⟨α, ⟨ξ, hξ, hα⟩, rfl⟩
+    obtain ⟨ζ, hζ, hval⟩ := exists_nLagrangeApproximability_eq_mul hξ hn
+    exact ⟨ζ, hζ, by rw [hval, hα, EReal.coe_mul, EReal.coe_natCast]⟩
+  · rintro _ ⟨α, ⟨ξ, ξ', hξ, hξ', hne, hα⟩, rfl⟩
+    obtain ⟨ζ, ζ', hζ, hζ', hζne, hval⟩ := exists_nMarkoffApproximability_eq_mul hξ hξ' hne hn
+    exact ⟨ζ, ζ', hζ, hζ', hζne, by rw [hval, hα, EReal.coe_mul, EReal.coe_natCast]⟩
+
 end MetaMathlibExt
