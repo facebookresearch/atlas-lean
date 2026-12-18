@@ -375,8 +375,8 @@ private theorem length_encode_stars_le (C : List CubicStar) (m : ℕ)
 
 /-! ### The check on raw bit strings -/
 
-/-- An edge `e` listing `{z, y}`, read on `delimit (delimit Z ++ Y) ++ e` for binary payloads `Z`
-and `Y` of `z` and `y`. -/
+/-- An edge `e` that is `(z, y)` or `(y, z)`, read on `delimit (delimit Z ++ Y) ++ e` for binary
+payloads `Z` and `Y` of `z` and `y`. -/
 private def edgeRaw (c e : List Bool) : Bool :=
   decide (decodeNat (firstFrame e) = decodeNat (firstFrame c)) &&
       decide (decodeNat (afterFrame e) = decodeNat (afterFrame c)) ||
@@ -396,7 +396,8 @@ read on `c = delimit Ew ++ Cw`. -/
 private def nbrRaw (c Z Y : List Bool) : Bool :=
   anyF edgeRaw (delimit Z ++ Y) (firstFrame c) && anyF backRaw (delimit Y ++ Z) (afterFrame c)
 
-/-- A star `s`, read on `delimit (delimit Ew ++ Cw) ++ s`. -/
+/-- `starOk` for a raw star `s`, with the raw edge list and the raw list of stars read on
+`c = delimit Ew ++ Cw`. -/
 private def starOkRaw (c s : List Bool) : Bool :=
   nbrRaw c (firstFrame s) (firstFrame (afterFrame s)) &&
     nbrRaw c (firstFrame s) (firstFrame (afterFrame (afterFrame s))) &&
@@ -408,8 +409,7 @@ private def starOkRaw (c s : List Bool) : Bool :=
     !decide (decodeNat (firstFrame (afterFrame (afterFrame s))) =
       decodeNat (afterFrame (afterFrame (afterFrame s))))
 
-/-- Two stars `s` and `t` that list the same neighbours when they have the same centre, read on
-`delimit s ++ t`. -/
+/-- `sameNbrs` for raw stars `s` and `t`, read on `delimit s ++ t`. -/
 private def sameNbrsRaw (s t : List Bool) : Bool :=
   !decide (decodeNat (firstFrame s) = decodeNat (firstFrame t)) ||
     decide (decodeNat (firstFrame (afterFrame s)) = decodeNat (firstFrame (afterFrame t))) &&
@@ -418,7 +418,8 @@ private def sameNbrsRaw (s t : List Bool) : Bool :=
       decide (decodeNat (afterFrame (afterFrame (afterFrame s))) =
         decodeNat (afterFrame (afterFrame (afterFrame t))))
 
-/-- The check on a raw instance `x` and a raw list `w` of stars. -/
+/-- The check on a raw instance `x` and a raw list `w` of stars: `w` lists a star, each star
+passes `starOkRaw`, and every two stars pass `sameNbrsRaw`. -/
 private def checkRaw (x w : List Bool) : Bool :=
   anyF (fun _ _ => true) [] w && allF starOkRaw (delimit (afterFrame x) ++ w) w &&
     allF (fun C s => allF sameNbrsRaw s C) w w
@@ -527,9 +528,9 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
 
 /-! ### Well-formedness through GRAPH COLORING -/
 
--- The same glue, the transducer `toGraphColoring` and the lemma
--- `graphColoringDec_toGraphColoring`, serves other membership proofs that check a list of edges
--- with GRAPH COLORING's certificate check; it can become one shared lemma.
+-- This glue, the transducer `toGraphColoring` and the lemma `graphColoringDec_toGraphColoring`,
+-- appears in the same form in sibling membership proofs that check a list of edges with GRAPH
+-- COLORING's certificate check; it can be folded into one shared lemma.
 
 /-- The GRAPH COLORING instance `(n, E, n)` of an instance `(n, E)`, on raw bit strings: the
 vertex count is copied as the bound on the number of colors. -/
@@ -608,7 +609,7 @@ public theorem cubicSubgraph_mem_NP :
       obtain ⟨w₁, hw₁, hc₁⟩ := (GraphColoring.Verification.graphColoringDec_iff _).mp
         ((graphColoringDec_toGraphColoring hx).mpr hw)
       refine ⟨delimit w₁ ++ bitEncode (certificateOf n E H), ?_, ?_⟩
-      · obtain ⟨p, r, hxpr, hp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
+      · obtain ⟨p, r, hxpr, hp, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
         have hE : E.length ≤ x.length :=
           Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hx
         have hsn : n.size ≤ x.length + 1 := by
