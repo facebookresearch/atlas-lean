@@ -38,8 +38,9 @@ Group the uses of a finite channel by input letter $i$, with $n_i>0$ positions i
 row. Independently draw outputs with positive row probabilities $q_i$. For any nonempty
 family $G$ of row-type profiles, let $J$ minimize $\sum_i n_iD(s_i\Vert q_i)$ over $G$,
 using empirical distributions and natural logarithms. With $C=\prod_i(n_i+1)^{|Y|}$, the
-probability of the event is between $e^{-J}/C$ and $|G|e^{-J}$. Thus its log differs from
-$-J$ by at most $\log C$. A score-threshold event is obtained by selecting its row types.
+probability that the row-type profile lies in $G$ is between $e^{-J}/C$ and $|G|e^{-J}$.
+Thus its log differs from $-J$ by at most $\log C$. The product law of the outputs also has
+total mass $1$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part III, Exercise III.13, p. 332, asks for the conditional large-deviation
