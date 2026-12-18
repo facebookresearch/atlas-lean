@@ -925,4 +925,89 @@ private theorem sumOkRaw_eq {K lens slack : List Bool} {ls : List ℕ}
   rw [hpick, List.sum_append, List.sum_singleton] at this
   rw [Bool.eq_iff_iff, this, decide_eq_true_iff]
 
+private theorem walkOkRaw_eq {i : KChinesePostmanInstance} {E S K w : List Bool}
+    (hE : bitDecode E = some i.2.1) (hS : decodeNat S = i.2.2.1)
+    (hK : decodeNat K = i.2.2.2.2) {wk : Walk} (hw : bitDecode w = some wk) :
+    walkOkRaw (delimit E ++ (delimit S ++ K)) w = walkOk i wk := by
+  obtain ⟨steps, lens, slack⟩ := wk
+  obtain ⟨hsteps, hrest⟩ := decode_pair_fields hw
+  obtain ⟨hlens, hslack⟩ := decode_pair_fields hrest
+  have hmark : bitDecode (α := Step) markRaw = some mark := bitDecode_bitEncode _
+  simp only [walkOkRaw, walkOk, firstFrame_delimit, afterFrame_delimit]
+  rw [allF_decode hsteps (fun st a h => stepOkRaw_eq hE h),
+    all2_decode (decode_append_frame hsteps hmark) (decode_cons_frame hsteps hmark)
+      (fun a b sa sb ha hb => linkOkRaw_eq hE hS ha hb),
+    all2_decode hsteps hlens (fun st l a n ha hl => lenOkRaw_eq hE ha hl),
+    sumOkRaw_eq hlens, decodeNat_of_decode hslack, hK]
+
+private theorem indexOkRaw_eq {i : KChinesePostmanInstance} {E j : List Bool}
+    (hE : bitDecode E = some i.2.1) {x : Bool × ℕ} (h : bitDecode j = some x) :
+    indexOkRaw E j = (!x.1 && decide (x.2 < i.2.1.length)) := by
+  obtain ⟨b, v⟩ := x
+  obtain ⟨hb, hv⟩ := decode_pair_fields h
+  simp only [indexOkRaw, flagRaw, bool_eq_of_decode hb, List.headD_cons, frameLt_decode hE,
+    decodeNat_of_decode hv]
+
+private theorem increasingRaw_eq (c : List Bool) {a b : List Bool} {x y : Bool × ℕ}
+    (ha : bitDecode a = some x) (hb : bitDecode b = some y) :
+    increasingRaw c a b = (x.1 || y.1 || decide (y.2 < x.2)) := by
+  obtain ⟨hxa, hxb⟩ := decode_pair_fields ha
+  obtain ⟨hya, hyb⟩ := decode_pair_fields hb
+  simp only [increasingRaw, flagRaw, bool_eq_of_decode hxa, bool_eq_of_decode hya,
+    List.headD_cons, decodeNat_of_decode hxb, decodeNat_of_decode hyb]
+
+private theorem coveredRaw_eq {Wr j : List Bool} {W : List Walk} {x : Bool × ℕ}
+    (hW : bitDecode Wr = some W) (hj : bitDecode j = some x) :
+    coveredRaw Wr j = W.any fun w => w.1.any fun st => decide (st.2.1 = x.2) := by
+  obtain ⟨-, hv⟩ := decode_pair_fields hj
+  rw [coveredRaw, anyF_decode hW]
+  intro w wk hw
+  obtain ⟨hsteps, -⟩ := decode_pair_fields hw
+  rw [walkHitsRaw, anyF_decode hsteps]
+  intro st a ha
+  obtain ⟨-, hidx, -⟩ := step_fields ha
+  rw [hitsRaw, hidx, decodeNat_of_decode hv]
+
+private theorem coverOkRaw_eq {i : KChinesePostmanInstance} {E Wr Jr : List Bool}
+    (hE : bitDecode E = some i.2.1) {W : List Walk} {J : List (Bool × ℕ)}
+    (hW : bitDecode Wr = some W) (hJ : bitDecode Jr = some J) :
+    coverOkRaw E Wr Jr = coverOk i W J := by
+  have hmark : bitDecode (α := Bool × ℕ) indexMarkRaw = some (true, 0) := bitDecode_bitEncode _
+  rw [coverOkRaw, coverOk, all2_decode (Q := fun _ _ => true) hE hJ (fun _ _ _ _ _ _ => rfl),
+    allF_decode hJ (fun j x h => indexOkRaw_eq hE h),
+    all2_decode (decode_append_frame hJ hmark) (decode_cons_frame hJ hmark)
+      (fun a b x y ha hb => increasingRaw_eq [] ha hb),
+    allF_decode hJ (fun j x h => coveredRaw_eq hW h)]
+
+-- On a decoded instance and certificate, the raw check is the check.
+private theorem checkRaw_eq {x w : List Bool} {i : KChinesePostmanInstance} {c : Certificate}
+    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : checkRaw x w = check i c := by
+  obtain ⟨n, E, s, k, K⟩ := i
+  obtain ⟨W, J⟩ := c
+  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
+  obtain ⟨hE, hx₂⟩ := decode_pair_fields hx₁
+  obtain ⟨hS, hx₃⟩ := decode_pair_fields hx₂
+  obtain ⟨hk, hK⟩ := decode_pair_fields hx₃
+  obtain ⟨hW, hJ⟩ := decode_pair_fields hw
+  rw [checkRaw, check, allF_decode hE (fun e a he => edgeOkRaw_eq _ e he),
+    allF_decode hW (fun wr wk h => walkOkRaw_eq (i := (n, E, s, k, K)) hE
+      (decodeNat_of_decode hS) (decodeNat_of_decode hK) h),
+    coverOkRaw_eq (i := (n, E, s, k, K)) hE hW hJ, frameLt_decode hW, isEmpty_eq, isEmpty_eq,
+    decodeNat_of_decode hN, decodeNat_of_decode hS, decodeNat_of_decode hk,
+    decodeNat_of_decode hK, Bool.not_not, Bool.not_not]
+
+private theorem verify_of_decode {x w : List Bool} {i : KChinesePostmanInstance}
+    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
+    verify (x, w) = check i c := by
+  simp [verify, hx, hw, checkRaw_eq hx hw]
+
+private theorem verify_of_decode_none_left {x : List Bool}
+    (hx : bitDecode (α := KChinesePostmanInstance) x = none) (w : List Bool) :
+    verify (x, w) = false := by
+  simp [verify, hx]
+
+private theorem verify_of_decode_none_right {w : List Bool}
+    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
+  simp [verify, hw]
+
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman
