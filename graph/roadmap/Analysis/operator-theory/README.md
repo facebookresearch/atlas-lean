@@ -11,7 +11,9 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Eigenvalue inequalities and perturbation](eigenvalue-inequalities/README.md)
 - [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
 - [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
+- [Linear combinations of relatively bounded perturbations](linear-combinations-of-relatively-bounded-perturbations.md)
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
+- [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
 
 - [Sharp scalar Lieb–Thirring bound on the line, as a statement](sharp-one-dimensional-scalar-lieb-thirring.md)
@@ -21,3 +23,4 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Semiclassical analysis, Weyl law, quantum ergodicity, and scattering resonances](semiclassical-analysis/README.md)
 
 - [Microlocal Anosov dynamics](microlocal-anosov-dynamics/README.md)
+- [Positivity and Schrödinger ground states](positivity-and-schr-dinger-ground-states/README.md)
