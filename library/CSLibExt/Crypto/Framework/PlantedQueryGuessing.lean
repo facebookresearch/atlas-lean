@@ -215,11 +215,6 @@ open LazySampling
 
 variable {σ : Type*} {X : Type u} {Y : Type v}
 
-private theorem toOuterMeasure_le_one {β : Type*} (μ : PMF β) (E : Set β) :
-    μ.toOuterMeasure E ≤ 1 :=
-  (MeasureTheory.measure_mono (Set.subset_univ E)).trans_eq
-    ((PMF.toOuterMeasure_apply_eq_one_iff _ _).mpr (Set.subset_univ _))
-
 private theorem tsum_mul_le_sum {ι : Type*} (μ : PMF ι) (f : ι → ℝ≥0∞) (g : ℕ → ι → ℝ≥0∞)
     (Q : ℕ) (h : ∀ i, f i ≤ ∑ j ∈ Finset.range Q, g j i) :
     ∑' i, μ i * f i ≤ ∑ j ∈ Finset.range Q, ∑' i, μ i * g j i := by
@@ -272,7 +267,9 @@ private theorem flag_le_sum_stopAtTarget {α : Type*} (isTarget : X → Bool)
         rw [ite_eq_left ⟨rfl, q, rfl, hB⟩]
         calc _ ≤ (1 : ℝ≥0∞) := by
               rw [← PMF.tsum_coe (H s q)]
-              exact tsum_le_tsum fun p => mul_le_of_le_one_right' (toOuterMeasure_le_one _ _)
+              exact tsum_le_tsum fun p => mul_le_of_le_one_right'
+                ((MeasureTheory.measure_mono (Set.subset_univ _)).trans_eq
+                  ((PMF.toOuterMeasure_apply_eq_one_iff _ _).mpr (Set.subset_univ _)))
           _ ≤ _ := le_add_self
 
 /-- **Planted-query guessing bound.** Let $H$ and $S$ be stateful oracle handlers on states
