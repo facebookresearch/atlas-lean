@@ -15,6 +15,7 @@ None.
 ## Expansion
 
 - Prove that there is a linear map $K$ from the forms on $M\times\mathbb R$ whose support projects to a compact subset of $M$ to $\Omega_c(M)$, of degree $-1$, with $d\circ K+K\circ d=J_1^*-J_0^*$, where $J_t(x)=(x,t)$ (stated without proof in Paulin, 2026, §6.4, Proposition 6.44, pp. 261–262).
+- Prove that Proposition 6.44 gives $f^*=g^*$ on $H_c^*(N)$ (stated without proof in Paulin, 2026, §6.4, p. 261).
 
 ## Sources
 
