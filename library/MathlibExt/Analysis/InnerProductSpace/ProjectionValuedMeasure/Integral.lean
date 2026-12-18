@@ -74,6 +74,7 @@ private noncomputable def spectralIntegralFormLinear
       star c • complexIntegral (E.scalarMeasure g h) phi
     rw [E.scalarMeasure_smul_right, complexIntegral_smul_measure]
 
+-- The bound |∫ f dμ_(g,h)| ≤ ‖f‖∞ ‖h‖ ‖g‖ supplies the continuity estimate for mkContinuous₂.
 private theorem norm_spectralIntegralFormLinear_apply_le
     (E : ProjectionValuedMeasure X H) (phi : BoundedMeasurableFunction X) (h g : H) :
     ‖spectralIntegralFormLinear E phi h g‖ ≤ ‖phi‖ * ‖h‖ * ‖g‖ := by
@@ -91,9 +92,10 @@ private theorem norm_spectralIntegralFormLinear_apply_le
 additive projection-valued measure on a measurable space `X` acting on a complete complex
 Hilbert space `H`. For bounded measurable `f : X → ℂ`, the form `spectralIntegralForm E f`
 is conjugate-linear in its first argument `h` and complex-linear in its second argument `g`.
-By `spectralIntegralForm_apply`, its value at `h, g` is the integral of `f` against
-`μ_(g,h) = scalarMeasure E g h`, with the arguments in reverse order. The estimate
-`norm_spectralIntegralFormLinear_apply_le` gives `|∫ f dμ_(g,h)| ≤ ‖f‖∞ ‖h‖ ‖g‖`. -/
+By `scalarMeasure_apply`, the measure `μ_(g,h) = scalarMeasure E g h` satisfies
+`μ_(g,h)(s) = ⟨h, E s g⟩` for every `s : Set X`.
+By `spectralIntegralForm_apply`, the form evaluated at `h, g` is the integral of `f`
+against `μ_(g,h)`, with the arguments in reverse order. -/
 @[no_expose]
 noncomputable def spectralIntegralForm
     (E : ProjectionValuedMeasure X H) (phi : BoundedMeasurableFunction X) :
@@ -109,10 +111,11 @@ theorem spectralIntegralForm_apply
 
 /-- **Bounded operator integral of a measurable function.** Let `E` be a strongly
 countably additive projection-valued measure on a measurable space `X` acting on a complete
-complex Hilbert space `H`. For bounded measurable `f : X → ℂ`, the bounded complex-linear
-operator `T = spectralIntegral E f` satisfies `⟨h, T g⟩ = ∫ f dμ_(g,h)` for all `g, h : H`,
-where `μ_(g,h) = scalarMeasure E g h`. This is `inner_spectralIntegral_apply` with the inner
-product linear in the second argument. These coefficients determine `T` uniquely. -/
+complex Hilbert space `H`. For bounded measurable `f : X → ℂ`, let `T = spectralIntegral E f`.
+By `inner_spectralIntegral_apply`, this bounded complex-linear operator satisfies
+`⟨h, T g⟩ = ∫ f dμ_(g,h)` for all `g, h : H`, where `μ_(g,h) = scalarMeasure E g h`.
+For every `s : Set X`, `scalarMeasure_apply` gives `μ_(g,h)(s) = ⟨h, E s g⟩`. The inner
+product is linear in its second argument. These coefficients determine `T` uniquely. -/
 @[no_expose]
 noncomputable def spectralIntegral
     (E : ProjectionValuedMeasure X H) (phi : BoundedMeasurableFunction X) :
