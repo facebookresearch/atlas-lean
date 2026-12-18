@@ -9,6 +9,11 @@ of abelian schemes and multiplication by $n \ge 1$ are flat; by the differential
 fibre $A_s$ exactly when $n$ is invertible in $k(s)$ or $A_s$ has dimension $0$; and étaleness
 passes from the fibres to $S$.
 
+- [Absolute Noetherian approximation of local ring maps](absolute-noetherian-approximation-of-local-ring-maps.md)
+- [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
+- [Descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
+- [Injectivity and a flat cokernel from the closed fibre](injectivity-and-flat-cokernel-from-the-closed-fibre.md)
+- [Fibrewise criterion with both ring maps essentially of finite presentation](fibrewise-criterion-with-both-ring-maps-of-finite-presentation.md)
 - [Flatness and étaleness criteria for homomorphisms of group schemes](flatness-and-etaleness-criteria-for-group-schemes.md)
 - [Fibrewise criterion of flatness for local rings, finite presentation case](fibrewise-criterion-of-flatness-finite-presentation-case.md)
 - [Fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md)
