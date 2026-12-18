@@ -10,7 +10,7 @@
 - [Interval Prob eq](interval-prob-eq.md)
 - [Interval Prob eq weight And Normalize](interval-prob-eq-weight-and-normalize.md)
 - [Atom Law map fst apply](atom-law-map-fst-apply.md)
-- [Interval Prob nonneg](interval-prob-nonneg.md)
+- [Real value of an extended nonnegative real is nonnegative](interval-prob-nonneg.md)
 - [Sum interval Prob](sum-interval-prob.md)
 - [Count Law eq multinomial](count-law-eq-multinomial.md)
 - [Count Law eq of interval Prob eq](count-law-eq-of-interval-prob-eq.md)
