@@ -22,11 +22,18 @@ The divergence is the sum of the distributional spatial derivatives $\partial_{x
 
 ## Proof depends on
 
+- [Weighted density estimate along the diffusion columns](weighted-density-estimate-for-time-reversal.md)
+- [Change of variables formula for expected values](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
 - [Weighted square integral of a diffusion transition expectation](weighted-transition-estimate-for-time-reversal.md)
 - [Multidimensional Itô formula and covariation](../../../../Probability/stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
 - [Itô isometry for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Bounded sequences in a uniformly convex Banach space have weakly convergent subsequences](../../../../Analysis/banach-spaces/geometry-of-banach-spaces/exists-subseq-tendsto-real-dual-of-norm.md)
+
+## Expansion
+
+1. For smooth $g$ and the smooth coefficient approximation in Lemma 4.1, establish $C^{1,2}$ regularity of the transition expectation and show that it solves the backward Kolmogorov equation with terminal value $g$.
+2. Prove weak convergence of the diffusion laws under the coefficient approximation in Lemma 4.1, both for the given initial law and for each starting pair $(u,x)$.
 
 ## Sources
 
