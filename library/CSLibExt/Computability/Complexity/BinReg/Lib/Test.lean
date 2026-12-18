@@ -23,16 +23,16 @@ namespace Cslib.Complexity.BinReg
 
 open Function
 
-/-- **Equality test.** Register `t` becomes `1` if registers `x` and `y` are equal, else `0`. -/
+/- **Equality test.** Register `t` becomes `1` if registers `x` and `y` are equal, else `0`. -/
 def eqT {R : ℕ} (t x y : Fin R) : Stmt R :=
   .ite (.lt x y) (.zero t) (.ite (.lt y x) (.zero t) (.seq (.zero t) (.inc t)))
 
-/-- **Order test.** Register `t` becomes `1` if register `x` is at most register `y`, else
+/- **Order test.** Register `t` becomes `1` if register `x` is at most register `y`, else
 `0`. -/
 def leT {R : ℕ} (t x y : Fin R) : Stmt R :=
   .ite (.lt y x) (.zero t) (.seq (.zero t) (.inc t))
 
-/-- **Specification of `eqT`.** -/
+/- **Specification of `eqT`.** -/
 theorem eqT_spec {R : ℕ} (t x y : Fin R) (σ : Regs R) :
     WP (eqT t x y) σ 6 (· = update σ t (if σ x = σ y then 1 else 0)) := by
   unfold eqT
@@ -58,7 +58,7 @@ theorem eqT_spec {R : ℕ} (t x y : Fin R) (σ : Regs R) :
         simp [this]
   · omega
 
-/-- **Specification of `leT`.** -/
+/- **Specification of `leT`.** -/
 theorem leT_spec {R : ℕ} (t x y : Fin R) (σ : Regs R) :
     WP (leT t x y) σ 4 (· = update σ t (if σ x ≤ σ y then 1 else 0)) := by
   unfold leT

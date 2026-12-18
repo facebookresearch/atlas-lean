@@ -32,7 +32,7 @@ namespace Cslib.Complexity.BinReg
 open Function Cslib.Algorithms.Lean.AKS Cslib.Algorithms.Lean.AKS.Ref
   Cslib.Complexity.BinReg.AKSModel
 
-/-- **The congruence phase.** With `n`, `Nat.size n`, `Nat.size n ^ 2` and `r` in registers
+/- **The congruence phase.** With `n`, `Nat.size n`, `Nat.size n ^ 2` and `r` in registers
 `64, 67, 68, 70`, compute the packed width, `2 ^ width n r`, its `r`-th power and
 `congBound n r`, run the congruence loop, and set register `65` to `1` if every congruence
 holds and to `0` otherwise. -/
@@ -46,7 +46,7 @@ def congPart : Stmt 128 :=
   (.seq (.copy 80 64) (.seq (.copy 81 70) (.seq (.copy 82 72) (.seq (.copy 83 73)
   (.seq (.copy 84 67) (.seq (.copy 85 74) (.seq congProg (eqT 65 87 0)))))))))))))))))))))))))))
 
-/-- **Specification of `congPart`.** -/
+/- **Specification of `congPart`.** -/
 theorem congPart_spec {n r : ℕ} {σ : Rg} (hc : Consts σ) (h64 : σ 64 = n)
     (h67 : σ 67 = Nat.size n) (h68 : σ 68 = Nat.size n ^ 2) (h70 : σ 70 = r) (hn : 2 ≤ n)
     (hr : 2 ≤ r) (hr' : r ≤ Nat.size n ^ 5 + 4) :
@@ -172,7 +172,7 @@ theorem congPart_spec {n r : ℕ} {σ : Rg} (hc : Consts σ) (h64 : σ 64 = n)
   · ring_nf
     omega
 
-/-- **The modulus phase.** With `n` and `Nat.size n` in registers `64` and `67`, compute the AKS
+/- **The modulus phase.** With `n` and `Nat.size n` in registers `64` and `67`, compute the AKS
 modulus `r = aksRRef n`, run the small-factor test, and set register `65` as `aksRef` decides
 from there on. -/
 def modulusPart : Stmt 128 :=
@@ -186,7 +186,7 @@ def modulusPart : Stmt 128 :=
   (.ite (.lt 0 101) (.zero 65)
     (.ite (.lt 70 64) congPart (.seq (.zero 65) (.inc 65))))))))))))))))))))))))))
 
-/-- **Specification of `modulusPart`.** -/
+/- **Specification of `modulusPart`.** -/
 theorem modulusPart_spec {n : ℕ} {σ : Rg} (hc : Consts σ) (h64 : σ 64 = n)
     (h67 : σ 67 = Nat.size n) (hn : 2 ≤ n) :
     WP modulusPart σ (2500 * (bitBudget n + 1) ^ 4) fun σ' =>
@@ -198,7 +198,7 @@ theorem modulusPart_spec {n : ℕ} {σ : Rg} (hc : Consts σ) (h64 : σ 64 = n)
   have hSM : Nat.size n ≤ M := size_le_bitBudget' n
   have hS5 := size_le_bitBudget n
   have hS2 := sq_size_le_bitBudget n
-  have hr2 := two_le_aksRRef n
+  have hr2 : 2 ≤ aksRRef n := (findR_bounds n _ 2).1
   have hr5 := aksRRef_le n
   have hM64 : 64 ≤ M := by
     have := Nat.one_le_pow 10 (Nat.size n + 1) (by omega)
@@ -312,14 +312,14 @@ theorem modulusPart_spec {n : ℕ} {σ : Rg} (hc : Consts σ) (h64 : σ 64 = n)
     ring_nf
     omega
 
-/-- **The AKS program.** Started with `n` in register `64` and `0` everywhere else, it sets
+/- **The AKS program.** Started with `n` in register `64` and `0` everywhere else, it sets
 register `65` to a nonzero value exactly when `aksRef n` holds. -/
 def aksProg : Stmt 128 :=
   .seq (.inc 1) (.seq (.copy 66 1) (.seq (.inc 66) (.ite (.lt 64 66) (.zero 65)
     (.seq (.copy 120 64) (.seq sizeProg (.seq (.copy 67 121) (.seq (.copy 96 64)
     (.seq (.copy 97 67) (.seq ppProg (.ite (.lt 0 100) (.zero 65) modulusPart))))))))))
 
-/-- **Specification of `aksProg`.** The AKS program computes `aksRef` within
+/- **Specification of `aksProg`.** The AKS program computes `aksRef` within
 `3000 * (bitBudget n + 1) ^ 4` steps. -/
 theorem aksProg_spec (n : ℕ) :
     WP aksProg (initRegs 64 n) (3000 * (bitBudget n + 1) ^ 4) fun σ' =>

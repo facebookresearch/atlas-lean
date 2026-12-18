@@ -25,7 +25,7 @@ namespace Cslib.Complexity.BinReg
 
 open Function Cslib.Algorithms.Lean.AKS.Ref Cslib.Complexity.BinReg.AKSModel
 
-/-- **Integer roots by binary search.** Register `107` becomes
+/- **Integer roots by binary search.** Register `107` becomes
 `rootSearch n b fuel 0 (n + 1)` for `n, b, fuel` in registers `104, 105, 106`; registers `104` to
 `127` may be clobbered. -/
 def rootProg : Stmt 128 :=
@@ -35,7 +35,7 @@ def rootProg : Stmt 128 :=
         (.seq powProg (.ite (.lt 104 114) (.copy 108 110) (.copy 107 110)))))))
       skip))))))
 
-/-- **Specification of `rootProg`.** -/
+/- **Specification of `rootProg`.** -/
 theorem root_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 104 < 2 ^ K) (hb : σ 105 ≤ K)
     (hf : σ 106 ≤ K) :
     WP rootProg σ (40 * (K + 1) ^ 3) fun σ' =>
@@ -126,7 +126,7 @@ theorem root_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 104 < 2 ^ K) (hb
   · ring_nf
     omega
 
-/-- **The perfect-power test.** Register `100` becomes nonzero exactly when
+/- **The perfect-power test.** Register `100` becomes nonzero exactly when
 `perfectPowerRef n` holds, for `n` in register `96` and `Nat.size n` in register `97`; registers
 `96` to `127` may be clobbered. -/
 def ppProg : Stmt 128 :=
@@ -136,12 +136,12 @@ def ppProg : Stmt 128 :=
     (.seq (.copy 112 107) (.seq (.copy 113 99) (.seq powProg (.seq (eqT 102 114 96)
     (.seq (.add 100 100 102) (.inc 99))))))))))))))))))
 
-/-- **Specification of `ppProg`.** -/
+/- **Specification of `ppProg`.** -/
 theorem pp_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K)
     (hS : σ 97 = Nat.size (σ 96)) :
     WP ppProg σ (400 * (K + 1) ^ 4) fun σ' =>
       decide (σ' 100 ≠ 0) = perfectPowerRef (σ 96) ∧ Frame 96 σ σ' := by
-  have hSK : σ 97 ≤ K := hS ▸ size_le_of_lt hn
+  have hSK : σ 97 ≤ K := hS ▸ Nat.size_le.mpr hn
   set f : ℕ → Bool := fun b => rootFloor (σ 96) b ^ b == σ 96 with hfdef
   wp_apply WP.le
   · wp_apply WP.seq (WP.copy' 98 97)

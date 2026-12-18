@@ -22,7 +22,7 @@ public section
 
 namespace Cslib.Algorithms.Lean.AKS.Ref
 
-/-- **Binary search for an integer root.** If $lo^b \le n < hi^b$ with $b \ne 0$ and
+/- **Binary search for an integer root.** If $lo^b \le n < hi^b$ with $b \ne 0$ and
 $hi - lo \le 2^{fuel}$, then the search returns $x$ with $x^b \le n < (x + 1)^b$. -/
 theorem rootSearch_spec (n b : ℕ) (hb : b ≠ 0) (fuel lo hi : ℕ) (hlo : lo ^ b ≤ n)
     (hhi : n < hi ^ b) (hgap : hi - lo ≤ 2 ^ fuel) :
@@ -43,7 +43,7 @@ theorem rootSearch_spec (n b : ℕ) (hb : b ≠ 0) (fuel lo hi : ℕ) (hlo : lo 
       subst this
       exact ⟨hlo, hhi⟩
 
-/-- **Integer roots.** For $b \ne 0$, `rootFloor n b` is the floor $x$ of the $b$-th root of $n$:
+/- **Integer roots.** For $b \ne 0$, `rootFloor n b` is the floor $x$ of the $b$-th root of $n$:
 $x^b \le n < (x + 1)^b$. -/
 theorem rootFloor_spec (n b : ℕ) (hb : b ≠ 0) :
     rootFloor n b ^ b ≤ n ∧ n < (rootFloor n b + 1) ^ b := by
@@ -52,7 +52,7 @@ theorem rootFloor_spec (n b : ℕ) (hb : b ≠ 0) :
   · have := Nat.lt_size_self n
     rw [pow_succ]; omega
 
-/-- **Exact roots.** For $b \ne 0$, $n$ is a $b$-th power exactly when the floor of its $b$-th
+/- **Exact roots.** For $b \ne 0$, $n$ is a $b$-th power exactly when the floor of its $b$-th
 root, raised to the power $b$, is $n$. -/
 theorem rootFloor_pow_eq_iff (n b : ℕ) (hb : b ≠ 0) :
     rootFloor n b ^ b = n ↔ ∃ a, a ^ b = n := by
@@ -63,7 +63,7 @@ theorem rootFloor_pow_eq_iff (n b : ℕ) (hb : b ≠ 0) :
   have e2 := (Nat.pow_lt_pow_iff_left hb).1 h2
   rw [show rootFloor (a ^ b) b = a by omega]
 
-/-- **The arithmetic perfect-power test.** For $n \ge 2$, `perfectPowerRef n` is true exactly
+/- **The arithmetic perfect-power test.** For $n \ge 2$, `perfectPowerRef n` is true exactly
 when $n$ is a perfect power: a power $a^b = n$ with $b \ge 2$ has $a \ge 2$, so
 $2^b \le n < 2^{\operatorname{size}(n)}$, and the exponents $2, \dots, \operatorname{size}(n)$
 suffice. -/

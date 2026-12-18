@@ -24,7 +24,7 @@ namespace Cslib.Complexity.BinReg
 
 open Function
 
-/-- **Division with remainder.** Registers `122` and `123` become the quotient and the remainder
+/- **Division with remainder.** Registers `122` and `123` become the quotient and the remainder
 of register `120` divided by register `121`, by binary long division: the divisor is doubled in
 register `124` until it exceeds the dividend, counting the doublings in register `125`, and then
 halved back once per doubling, subtracting it from the remainder whenever it fits; registers
@@ -37,7 +37,7 @@ def divModProg : Stmt 128 :=
         (.seq (.ite (.lt 123 124) skip (.seq (.sub 123 123 124) (.inc 122)))
           (.sub 125 125 1)))))))))))
 
-/-- **Specification of `divModProg`.** With register `121` positive and register `120` below
+/- **Specification of `divModProg`.** With register `121` positive and register `120` below
 `2 ^ K`, registers `122` and `123` end holding the quotient and the remainder of register `120`
 divided by register `121` within `20 * K + 20` steps; registers below `120` are unchanged. -/
 theorem divMod_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hd : 0 < σ 121) (ha : σ 120 < 2 ^ K) :

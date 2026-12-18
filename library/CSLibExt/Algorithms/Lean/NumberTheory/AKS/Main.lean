@@ -51,11 +51,17 @@ namespace Cslib.Algorithms.Lean.AKS
 
 open Polynomial
 
-/-- **The main AKS theorem.** Let $n \ge 2$, let $p$ be a prime factor of $n$ with $r < p$, let
-the order of $n$ modulo $r$ exceed $\operatorname{size}(n)^2$, and suppose
-$(X + a)^n \equiv X^n + a \pmod{X^r - 1}$ in $(\mathbb{Z}/n\mathbb{Z})[X]$ for every $a$ with
-$1 \le a \le$ `congBound n r`. Then $n$ is a power of $p$ (Agrawal, Kayal and Saxena,
-Lemmas 4.4 to 4.9). -/
+/-- **The AKS congruences force a prime power.** Let $n \ge 2$ and $r$ be natural numbers, where $n$
+has $s$ binary digits, and let $p$ be a prime factor of $n$ with $r < p$. Suppose that the
+multiplicative order of $n$ in $\mathbb{Z}/r\mathbb{Z}$ exceeds $s^2$, and that $(X + a)^n$ and
+$X^n + a$ have the same remainder modulo $X^r - 1$ in $(\mathbb{Z}/n\mathbb{Z})[X]$ for every $a$
+with $1 \le a \le \lfloor \sqrt{r s^2} \rfloor + 1$. Then $n$ is a power of $p$.
+
+Source: derived here, adapting Lemmas 4.4 to 4.9 of [M. Agrawal, N. Kayal and N. Saxena, *PRIMES is
+in P* (pp. 786–789)][agrawal2004primes]: without their hypothesis that the order of $p$ modulo $r$
+exceeds $1$, with $s$ in place of $\log_2 n$, with $\lfloor \sqrt{r s^2} \rfloor + 1$ congruences in
+place of $\lfloor \sqrt{\varphi(r)} \log_2 n \rfloor$, and working in a cyclotomic field over
+$\mathbb{Z}/p\mathbb{Z}$ in place of $\mathbb{F}_p[X]/(h(X))$. -/
 theorem eq_prime_pow_of_congruences {n r p : ℕ} (hn : 2 ≤ n) (hp : p.Prime) (hpn : p ∣ n)
     (hrp : r < p) (hord : Nat.size n ^ 2 < orderOf (n : ZMod r))
     (hcong : ∀ a ∈ Finset.Icc 1 (congBound n r), CongHolds n r a) :

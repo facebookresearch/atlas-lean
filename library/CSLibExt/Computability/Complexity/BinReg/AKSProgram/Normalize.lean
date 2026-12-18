@@ -26,11 +26,11 @@ namespace Cslib.Complexity.BinReg
 
 open Function Cslib.Algorithms.Lean.AKS.Ref Cslib.Complexity.BinReg.AKSModel
 
-/-- **Division with remainder on staged arguments.** Copy registers `a` and `b` to registers
+/- **Division with remainder on staged arguments.** Copy registers `a` and `b` to registers
 `120` and `121` and run `divModProg`. -/
 def divModCall (a b : Fin 128) : Stmt 128 := .seq (.copy 120 a) (.seq (.copy 121 b) divModProg)
 
-/-- **Specification of `divModCall`.** With register `b` positive and register `a` below
+/- **Specification of `divModCall`.** With register `b` positive and register `a` below
 `2 ^ K`, registers `122` and `123` end holding the quotient and the remainder of register `a`
 divided by register `b` within `20 * K + 22` steps; registers below `120` are unchanged. -/
 theorem divModCall_spec {K : ℕ} {τ : Rg} {a b : Fin 128} (hb : b ≠ 120) (hc : Consts τ)
@@ -53,11 +53,11 @@ theorem divModCall_spec {K : ℕ} {τ : Rg} {a b : Fin 128} (hb : b ≠ 120) (hc
     exact ⟨h1, h2, Frame.trans_mono (by simp) hf le_rfl⟩
   · omega
 
-/-- **Multiplication on staged arguments.** Copy registers `a` and `b` to registers `120` and
+/- **Multiplication on staged arguments.** Copy registers `a` and `b` to registers `120` and
 `121` and run `mulProg`. -/
 def mulCall (a b : Fin 128) : Stmt 128 := .seq (.copy 120 a) (.seq (.copy 121 b) mulProg)
 
-/-- **Specification of `mulCall`.** With register `b` below `2 ^ Bn`, register `122` ends
+/- **Specification of `mulCall`.** With register `b` below `2 ^ Bn`, register `122` ends
 holding the product of registers `a` and `b` within `6 * Bn + 9` steps; registers below `120`
 are unchanged. -/
 theorem mulCall_spec {Bn : ℕ} {τ : Rg} {a b : Fin 128} (hb : b ≠ 120) (hc : Consts τ)
@@ -78,7 +78,7 @@ theorem mulCall_spec {Bn : ℕ} {τ : Rg} {a b : Fin 128} (hb : b ≠ 120) (hc :
     exact ⟨h1, Frame.trans_mono (by simp) hf le_rfl⟩
   · omega
 
-/-- **Normal forms of packed polynomials.** Register `116` becomes `normalize n r pw s` for
+/- **Normal forms of packed polynomials.** Register `116` becomes `normalize n r pw s` for
 `n, pw, r, s` in registers `112, 113, 114, 115`; registers `112` to `127` may be clobbered. -/
 def normProg : Stmt 128 :=
   .seq (.zero 116) (.seq (.zero 117) (.seq (.inc 117) (forLoop 0 1 114
@@ -86,7 +86,7 @@ def normProg : Stmt 128 :=
       (.seq (mulCall 117 123) (.seq (.add 116 116 122) (.seq (mulCall 117 113)
         (.copy 117 122))))))))))
 
-/-- **Specification of `normProg`.** -/
+/- **Specification of `normProg`.** -/
 theorem norm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 112) (hn' : σ 112 < 2 ^ K)
     (hpw : 0 < σ 113) (hpw' : σ 113 < 2 ^ K) (hr : σ 114 ≤ K) (hs : σ 115 < 2 ^ K) :
     WP normProg σ (100 * (K + 1) ^ 2) fun σ' =>
@@ -164,7 +164,7 @@ theorem norm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 112) (hn' : 
       simp
   · nlinarith
 
-/-- **Products of packed polynomials.** Register `110` becomes `polyMulMod n r pw a b` for
+/- **Products of packed polynomials.** Register `110` becomes `polyMulMod n r pw a b` for
 `n, r, pw, a, b` in registers `104, 105, 106, 108, 109`, where register `107` holds `pw ^ r`;
 registers `104` to `127` may be clobbered. -/
 def pmmProg : Stmt 128 :=
@@ -172,7 +172,7 @@ def pmmProg : Stmt 128 :=
     (.seq (.add 111 122 123) (.seq (.copy 112 104) (.seq (.copy 113 106) (.seq (.copy 114 105)
       (.seq (.copy 115 111) (.seq normProg (.copy 110 116)))))))))
 
-/-- **Specification of `pmmProg`.** -/
+/- **Specification of `pmmProg`.** -/
 theorem pmm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 104) (hn' : σ 104 < 2 ^ K)
     (hr : σ 105 ≤ K) (hpw : 0 < σ 106) (hpw' : σ 106 < 2 ^ K) (hPR : σ 107 = σ 106 ^ σ 105)
     (hK : σ 107 * σ 107 < 2 ^ K) (ha : σ 108 < σ 107) (hb : σ 109 < σ 107) :

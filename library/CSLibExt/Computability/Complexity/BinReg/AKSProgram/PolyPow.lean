@@ -27,14 +27,14 @@ namespace Cslib.Complexity.BinReg
 
 open Function Cslib.Algorithms.Lean.AKS.Ref Cslib.Complexity.BinReg.AKSModel
 
-/-- **Products of packed polynomials on staged arguments.** Copy registers `96` to `99` (`n`,
+/- **Products of packed polynomials on staged arguments.** Copy registers `96` to `99` (`n`,
 `r`, `pw` and `pw ^ r`) and registers `a` and `b` to registers `104` to `109` and run
 `pmmProg`. -/
 def pmmCall (a b : Fin 128) : Stmt 128 :=
   .seq (.copy 104 96) (.seq (.copy 105 97) (.seq (.copy 106 98) (.seq (.copy 107 99)
     (.seq (.copy 108 a) (.seq (.copy 109 b) pmmProg)))))
 
-/-- **Specification of `pmmCall`.** Register `110` ends holding
+/- **Specification of `pmmCall`.** Register `110` ends holding
 `polyMulMod n r pw x y` for `n, r, pw` in registers `96, 97, 98` and `x, y` in registers `a, b`,
 within `200 * (K + 1) ^ 2 + 6` steps; registers below `104` are unchanged. -/
 theorem pmmCall_spec {K : ℕ} {τ : Rg} {a b : Fin 128} (ha : a.val < 104) (hb : b.val < 104)
@@ -77,7 +77,7 @@ theorem pmmCall_spec {K : ℕ} {τ : Rg} {a b : Fin 128} (ha : a.val < 104) (hb 
       exact ⟨h, Frame.trans_mono (L := 104) (by simp) hf le_rfl⟩
   · omega
 
-/-- **Repeated squaring of packed polynomials.** Register `103` becomes
+/- **Repeated squaring of packed polynomials.** Register `103` becomes
 `polyPowLoop n r pw fuel e base acc` for `n, r, pw, fuel, e, base, acc` in registers
 `96, 97, 98, 100, 101, 102, 103`, where register `99` holds `pw ^ r`; registers `96` to `127`
 may be clobbered. -/
@@ -85,7 +85,7 @@ def ppowProg : Stmt 128 :=
   forLoop 0 1 100 (.seq (.ite (.odd 101) (.seq (pmmCall 103 102) (.copy 103 110)) skip)
     (.seq (pmmCall 102 102) (.seq (.copy 102 110) (.half 101))))
 
-/-- **Specification of `ppowProg`.** -/
+/- **Specification of `ppowProg`.** -/
 theorem ppow_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 96) (hn' : σ 96 < 2 ^ K)
     (hr : σ 97 ≤ K) (hpw : 0 < σ 98) (hpw' : σ 98 < 2 ^ K) (hPR : σ 99 = σ 98 ^ σ 97)
     (hK : σ 99 * σ 99 < 2 ^ K) (hf : σ 100 ≤ K) (hb : σ 102 < σ 99) (ha : σ 103 < σ 99) :
@@ -158,7 +158,7 @@ theorem ppow_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 96) (hn' : �
       exact ⟨by rw [h, polyPowLoop_eq_iterate], hF⟩
   · nlinarith
 
-/-- **One side of the packed congruence.** Compute `x % r` for `r` in register `89`, raise
+/- **One side of the packed congruence.** Compute `x % r` for `r` in register `89`, raise
 `pw` in register `90` to that power, add register `93` and take the normal form for `n, r, pw`
 in registers `88, 89, 90`. -/
 def pcTerm (x : Fin 128) : Stmt 128 :=
@@ -166,7 +166,7 @@ def pcTerm (x : Fin 128) : Stmt 128 :=
     (.seq (.add 115 114 93) (.seq (.copy 112 88) (.seq (.copy 113 90) (.seq (.copy 114 89)
       normProg)))))))
 
-/-- **Specification of `pcTerm`.** Register `116` ends holding
+/- **Specification of `pcTerm`.** Register `116` ends holding
 `normalize n r pw (pw ^ (y % r) + a)` for `n, r, pw, a` in registers `88, 89, 90, 93` and `y` in
 register `x`; registers below `112` are unchanged. -/
 theorem pcTerm_spec {K : ℕ} {τ : Rg} {x : Fin 128} (hc : Consts τ)
@@ -219,7 +219,7 @@ theorem pcTerm_spec {K : ℕ} {τ : Rg} {x : Fin 128} (hc : Consts τ)
       exact Frame.trans_mono (L := 112) (by simpa using hF4) hf le_rfl
   · omega
 
-/-- **The packed congruence test.** Register `94` becomes `1` if `polyCheckRef n r a` holds and
+/- **The packed congruence test.** Register `94` becomes `1` if `polyCheckRef n r a` holds and
 `0` otherwise, for `n, r, a` in registers `88, 89, 93`, where registers `90, 91, 92` hold
 `2 ^ width n r`, its `r`-th power and `Nat.size n`; registers `88` to `127` may be
 clobbered. -/
@@ -233,7 +233,7 @@ def pcProg : Stmt 128 :=
 private theorem toNat_beq (x y : ℕ) : (x == y).toNat = if x = y then 1 else 0 := by
   by_cases h : x = y <;> simp [h]
 
-/-- **Specification of `pcProg`.** -/
+/- **Specification of `pcProg`.** -/
 theorem pc_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 88) (hn' : σ 88 < 2 ^ K)
     (hr : 0 < σ 89) (hr' : σ 89 ≤ K) (hpw : σ 90 = 2 ^ width (σ 88) (σ 89))
     (hPR : σ 91 = σ 90 ^ σ 89) (hK : σ 91 * σ 91 + K < 2 ^ K) (hS : σ 92 = Nat.size (σ 88))
@@ -345,7 +345,7 @@ theorem pc_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 88) (hn' : σ 
       ← hpw, ← hS]
   · nlinarith
 
-/-- **The congruence loop.** Register `87` becomes `0` exactly when `polyCheckRef n r a` holds
+/- **The congruence loop.** Register `87` becomes `0` exactly when `polyCheckRef n r a` holds
 for every `a` in `List.range' 1 cb`, for `n, r, cb` in registers `80, 81, 85`, where registers
 `82, 83, 84` hold `2 ^ width n r`, its `r`-th power and `Nat.size n`; registers `80` to `127`
 may be clobbered. -/
@@ -355,7 +355,7 @@ def congProg : Stmt 128 :=
       (.seq (.copy 92 84) (.seq (.copy 93 86) (.seq pcProg (.seq (.sub 94 1 94)
         (.seq (.add 87 87 94) (.inc 86)))))))))))))
 
-/-- **Specification of `congProg`.** -/
+/- **Specification of `congProg`.** -/
 theorem cong_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 80) (hn' : σ 80 < 2 ^ K)
     (hr : 0 < σ 81) (hr' : σ 81 ≤ K) (hpw : σ 82 = 2 ^ width (σ 80) (σ 81))
     (hPR : σ 83 = σ 82 ^ σ 81) (hK : σ 83 * σ 83 + K < 2 ^ K) (hS : σ 84 = Nat.size (σ 80))

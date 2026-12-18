@@ -41,33 +41,27 @@ namespace Cslib.Algorithms.Lean.AKS.Modulus
 
 open Cslib.Algorithms.Lean.AKS Finset
 
-/-- **Twice a sum of consecutive numbers.** For every natural number `k`,
+/- **Twice a sum of consecutive numbers.** For every natural number `k`,
 $2 \sum_{i < k} (i + 1) = k (k + 1)$. -/
 theorem sum_range_succ_mul_two (k : ℕ) :
     (∑ i ∈ range k, (i + 1)) * 2 = k * (k + 1) := by
   rw [← Nat.add_zero (∑ i ∈ range k, (i + 1)), ← sum_range_succ' (fun i : ℕ => i),
     sum_range_id_mul_two, Nat.add_sub_cancel, mul_comm]
 
-/-- **Numbers from two have at least two binary digits.** If `2 ≤ n`, then
-`2 ≤ Nat.size n`. -/
-theorem two_le_size {n : ℕ} (hn : 2 ≤ n) : 2 ≤ Nat.size n := by
-  by_contra h
-  have h1 : 2 ^ Nat.size n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have := Nat.lt_size_self n
-  omega
+/-- **Existence of a small AKS modulus.** Let $n \ge 2$ be a natural number with $s$ binary digits.
+Then there is a natural number $r$ with $2 \le r \le s^5$ such that $n^k \bmod r \ne 1$ for every
+$k$ with $1 \le k \le s^2$.
 
-/-- **Existence of a small AKS modulus.** For every natural number `n ≥ 2` there is an AKS
-modulus `r` for `n` with $2 \le r \le L^5$, where $L = \operatorname{size}(n)$.
-
-Source: Manindra Agrawal, Neeraj Kayal, and Nitin Saxena, "PRIMES is in P", Lemma 4.3
-(p. 785). -/
+Source: derived here, adapting the proof of Lemma 4.3 of [M. Agrawal, N. Kayal and N. Saxena,
+*PRIMES is in P* (p. 785)][agrawal2004primes], which bounds an $r$ with multiplicative order of $n$
+above $\log_2^2 n$ by $\max\{3, \lceil \log_2^5 n \rceil\}$, using its Lemma 3.1 (p. 784). -/
 theorem exists_isGoodModulus {n : ℕ} (hn : 2 ≤ n) :
     ∃ r ∈ Icc 2 (Nat.size n ^ 5), IsGoodModulus n r := by
   set L := Nat.size n
   set K := L ^ 2
   set B := L ^ 5
   set Q := ∏ i ∈ range K, (n ^ (i + 1) - 1)
-  have hL2 : 2 ≤ L := two_le_size hn
+  have hL2 : 2 ≤ L := Nat.lt_size.2 (by simpa using hn)
   have hB7 : 7 ≤ B := by
     have : 2 ^ 5 ≤ L ^ 5 := Nat.pow_le_pow_left hL2 5
     omega

@@ -29,19 +29,19 @@ namespace Cslib.Complexity.BinReg
 
 open Function
 
-/-- **The register file of the macro library.** -/
+/- **The register file of the macro library.** -/
 abbrev Rg := Regs 128
 
-/-- **No operation.** Copying register `0` onto itself. -/
+/- **No operation.** Copying register `0` onto itself. -/
 def skip : Stmt 128 := .copy 0 0
 
-/-- **Frames.** `Frame L σ σ'`: the registers below `L` agree in `σ` and `σ'`. -/
+/- **Frames.** `Frame L σ σ'`: the registers below `L` agree in `σ` and `σ'`. -/
 def Frame (L : ℕ) (σ σ' : Rg) : Prop := ∀ j : Fin 128, j.val < L → σ' j = σ j
 
-/-- **Constant registers.** Register `0` holds `0` and register `1` holds `1`. -/
+/- **Constant registers.** Register `0` holds `0` and register `1` holds `1`. -/
 def Consts (σ : Rg) : Prop := σ 0 = 0 ∧ σ 1 = 1
 
-/-- **Updates above the constants keep them.** -/
+/- **Updates above the constants keep them.** -/
 theorem Consts.upd {σ : Rg} (h : Consts σ) (i : Fin 128) (v : ℕ) (hi : 2 ≤ i.val := by decide) :
     Consts (Function.update σ i v) := by
   refine ⟨?_, ?_⟩ <;> rw [Function.update_of_ne] <;> first | exact h.1 | exact h.2 |
@@ -71,12 +71,12 @@ theorem update {L : ℕ} {σ : Rg} (i : Fin 128) (hi : L ≤ i.val) (v : ℕ) :
   subst h
   omega
 
-/-- **Extending a frame by an update above it.** -/
+/- **Extending a frame by an update above it.** -/
 theorem upd {L : ℕ} {σ τ : Rg} (h : Frame L σ τ) (i : Fin 128) (v : ℕ)
     (hi : L ≤ i.val := by decide) : Frame L σ (Function.update τ i v) :=
   h.trans (Frame.update i hi v)
 
-/-- **Composing a frame with a wider one.** -/
+/- **Composing a frame with a wider one.** -/
 theorem trans_mono {L L' : ℕ} {σ τ τ' : Rg} (h : Frame L σ τ) (h' : Frame L' τ τ')
     (hL : L ≤ L') : Frame L σ τ' :=
   h.trans (h'.mono hL)
@@ -86,7 +86,7 @@ theorem consts {L : ℕ} {σ σ' : Rg} (h : Frame L σ σ') (hL : 2 ≤ L) (hc :
 
 end Frame
 
-/-- **Updates above a frame.** -/
+/- **Updates above a frame.** -/
 @[simp] theorem frame_update_right_iff {L : ℕ} {σ τ : Rg} {i : Fin 128} {v : ℕ}
     (hi : L ≤ i.val) : Frame L σ (Function.update τ i v) ↔ Frame L σ τ := by
   constructor
@@ -100,7 +100,7 @@ end Frame
 
 @[simp] theorem frame_self {L : ℕ} {σ : Rg} : Frame L σ σ := Frame.refl L σ
 
-/-- **Updates above the constants.** -/
+/- **Updates above the constants.** -/
 @[simp] theorem consts_update_iff {σ : Rg} {i : Fin 128} {v : ℕ} (hi : 2 ≤ i.val) :
     Consts (Function.update σ i v) ↔ Consts σ := by
   unfold Consts
@@ -109,18 +109,18 @@ end Frame
     subst hh
     simp at hi
 
-/-- **Register-file normalization.** Read registers through updates at literal indices and
+/- **Register-file normalization.** Read registers through updates at literal indices and
 merge repeated updates of one register. -/
 macro "norm_regs" : tactic =>
   `(tactic| try simp only [Function.update_self, ne_eq, Fin.reduceEq, not_false_eq_true,
     Function.update_of_ne, Function.update_idem])
 
-/-- **Register-file normalization in a hypothesis.** -/
+/- **Register-file normalization in a hypothesis.** -/
 macro "norm_regs" " at " h:ident : tactic =>
   `(tactic| try simp only [Function.update_self, ne_eq, Fin.reduceEq, not_false_eq_true,
     Function.update_of_ne, Function.update_idem] at $h:ident)
 
-/-- **Halving shortens.** -/
+/- **Halving shortens.** -/
 theorem size_div_two_lt {b : ℕ} (hb : 0 < b) : Nat.size (b / 2) < Nat.size b := by
   have h1 : 0 < Nat.size b := Nat.size_pos.mpr hb
   have h2 : b < 2 ^ Nat.size b := Nat.lt_size_self b
@@ -133,7 +133,5 @@ theorem size_div_two_lt {b : ℕ} (hb : 0 < b) : Nat.size (b / 2) < Nat.size b :
   have := Nat.size_le.mpr h3
   omega
 
-/-- **Bit length bound.** -/
-theorem size_le_of_lt {b B : ℕ} (h : b < 2 ^ B) : Nat.size b ≤ B := Nat.size_le.mpr h
 
 end Cslib.Complexity.BinReg

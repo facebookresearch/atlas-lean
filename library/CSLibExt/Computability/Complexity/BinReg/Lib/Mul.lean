@@ -23,14 +23,14 @@ namespace Cslib.Complexity.BinReg
 
 open Function
 
-/-- **Multiplication.** Register `122` becomes the product of registers `120` and `121`, by
+/- **Multiplication.** Register `122` becomes the product of registers `120` and `121`, by
 shift and add over the bits of register `121`; registers `120` and `121` are clobbered. -/
 def mulProg : Stmt 128 :=
   .seq (.zero 122) (.loop (.lt 0 121)
     (.seq (.ite (.odd 121) (.add 122 122 120) skip) (.seq (.dbl 120) (.half 121))))
 
 
-/-- **Specification of `mulProg`.** With register `121` below `2 ^ Bn`, register `122` ends
+/- **Specification of `mulProg`.** With register `121` below `2 ^ Bn`, register `122` ends
 holding the product of registers `120` and `121` within `6 * Bn + 7` steps; registers below `120`
 are unchanged. -/
 theorem mul_spec {Bn : ℕ} {σ : Rg} (hc : Consts σ) (hb : σ 121 < 2 ^ Bn) :
@@ -76,7 +76,7 @@ theorem mul_spec {Bn : ℕ} {σ : Rg} (hc : Consts σ) (hb : σ 121 < 2 ^ Bn) :
         · simp only [update_self, ne_eq, Fin.reduceEq, not_false_eq_true, update_of_ne, h1]
           exact size_div_two_lt hpos
     · exact ⟨hc.upd 122 _, (Frame.refl _ _).upd 122 _, by simp⟩
-    · simpa using size_le_of_lt hb
+    · simpa using Nat.size_le.mpr hb
     · rintro σ' ⟨_, hf, hinv⟩ hcond
       refine ⟨?_, hf⟩
       have : σ' 121 = 0 := by simpa [Cond.eval, hf 0 (by simp), hc.1] using hcond

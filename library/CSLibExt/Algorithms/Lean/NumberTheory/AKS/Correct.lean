@@ -39,13 +39,13 @@ namespace Cslib.Algorithms.Lean.AKS
 
 open Polynomial
 
-/-- A prime is not a perfect power. -/
+/- A prime is not a perfect power. -/
 private theorem not_isPerfectPower_of_prime {p : ℕ} (hp : p.Prime) : ¬IsPerfectPower p := by
   rintro ⟨a, b, hb, h⟩
   have := hp.pow_eq_iff.1 h
   omega
 
-/-- A prime `p` shares no factor with any `a` in `[2, p - 1]`. -/
+/- A prime `p` shares no factor with any `a` in `[2, p - 1]`. -/
 private theorem not_hasSmallFactor_of_prime {p : ℕ} (hp : p.Prime) (r : ℕ) :
     ¬HasSmallFactor p r := by
   rintro ⟨a, ha, hgcd⟩
@@ -55,22 +55,30 @@ private theorem not_hasSmallFactor_of_prime {p : ℕ} (hp : p.Prime) (r : ℕ) :
   rw [Nat.gcd_comm, hcop.gcd_eq_one] at hgcd
   exact lt_irrefl _ hgcd
 
-/-- For a prime `p`, `(X + a) ^ p = X ^ p + a` in `(ZMod p)[X]` (Frobenius), so every AKS
+/- For a prime `p`, `(X + a) ^ p = X ^ p + a` in `(ZMod p)[X]` (Frobenius), so every AKS
 congruence holds (AKS, Lemma 2.1). -/
 private theorem congHolds_of_prime {p : ℕ} (hp : p.Prime) (r a : ℕ) : CongHolds p r a := by
   have := Fact.mk hp
   unfold CongHolds
   rw [add_pow_char, ← C_pow, ZMod.pow_card]
 
-/-- If the small-factor step passes, every prime factor `q < n` of `n` exceeds `r`. -/
+/- If the small-factor step passes, every prime factor `q < n` of `n` exceeds `r`. -/
 private theorem lt_of_not_hasSmallFactor {n r q : ℕ} (h : ¬HasSmallFactor n r) (hq : q.Prime)
     (hqn : q ∣ n) (hlt : q < n) : r < q := by
   refine lt_of_not_ge fun hle => h ⟨q, Finset.mem_Icc.2 ⟨hq.two_le, by omega⟩, ?_⟩
   rw [Nat.gcd_eq_left hqn]
   exact hq.one_lt
 
-/-- **Correctness of the AKS test.** The AKS test accepts a natural number $n$ exactly when $n$
-is prime (Agrawal, Kayal and Saxena, Theorem 4.1). -/
+/-- **Correctness of the AKS primality test.** Let $n$ be a natural number with $s$ binary digits,
+and let $r$ be the least $r$ with $2 \le r \le s^5 + 3$ such that $n^k \bmod r \ne 1$ for every $k$
+with $1 \le k \le s^2$ (or $s^5 + 4$ if there is none). Then $n$ is prime if and only if $n \ge 2$;
+$n$ is not of the form $a^b$ with $b \ge 2$; no $a$ with $2 \le a \le \min(r, n - 1)$ has
+$\gcd(a, n) > 1$; and either $n \le r$, or $(X + a)^n$ and $X^n + a$ have the same remainder modulo
+$X^r - 1$ in $(\mathbb{Z}/n\mathbb{Z})[X]$ for every $a$ with
+$1 \le a \le \lfloor \sqrt{r s^2} \rfloor + 1$.
+
+Source: derived here, adapting the proof of Theorem 4.1 of [M. Agrawal, N. Kayal and N. Saxena,
+*PRIMES is in P* (pp. 785–789)][agrawal2004primes] to this form of the algorithm (p. 784). -/
 theorem aksTest_iff_prime (n : ℕ) : aksTest n = true ↔ n.Prime := by
   constructor
   · intro h

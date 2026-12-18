@@ -25,12 +25,12 @@ namespace Cslib.Complexity.BinReg.Compile
 
 open Turing Function MetaMathlibExt.TM2Program
 
-/-- **Stack contents of the register machine.** -/
+/- **Stack contents of the register machine.** -/
 abbrev Stks (R : ℕ) := ∀ k : Stk R, List (BΓ (Stk R) k)
 
 variable {R N : ℕ} {G : ℕ → Option (Ins R)} {iIn iOut : Fin R}
 
-/-- **Stacks representing a register file.** Register `i` holds a bit list of value `σ i` and
+/- **Stacks representing a register file.** Register `i` holds a bit list of value `σ i` and
 at most `B` bits, and the operand, scratch, input and output stacks are empty. -/
 structure Good (S : Stks R) (σ : Regs R) (B : ℕ) : Prop where
   val : ∀ i, bv (S (.reg i)) = σ i
@@ -41,7 +41,7 @@ structure Good (S : Stks R) (σ : Regs R) (B : ℕ) : Prop where
   eX : S .X = []
   eO : S .O = []
 
-/-- **Representations allow longer registers.** A representation with registers of at most `B` bits
+/- **Representations allow longer registers.** A representation with registers of at most `B` bits
 has registers of at most any `B' ≥ B` bits. -/
 theorem Good.mono {S : Stks R} {σ : Regs R} {B B' : ℕ} (h : Good S σ B) (hB : B ≤ B') :
     Good S σ B' :=
@@ -53,29 +53,29 @@ section Eqns
 
 variable {p : Fin (N + 1)} {ins : Ins R}
 
-/-- **Copying the first operand, first pass.** -/
+/- **Copying the first operand, first pass.** -/
 theorem mprog_cpA1 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpA1 p) =
       moveB (Γ := BΓ (Stk R)) (.reg ins.j) .T some id (.cpA1 p) (.cpA2 p) := by
   simp [mprog, hG]
 
-/-- **Copying the first operand, second pass.** -/
+/- **Copying the first operand, second pass.** -/
 theorem mprog_cpA2 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpA2 p) = move2 .T (.reg ins.j) .A (.cpA2 p) (.cpB1 p) := by
   simp [mprog, hG]
 
-/-- **Copying the second operand, first pass.** -/
+/- **Copying the second operand, first pass.** -/
 theorem mprog_cpB1 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpB1 p) =
       moveB (Γ := BΓ (Stk R)) (.reg ins.k) .T some id (.cpB1 p) (.cpB2 p) := by
   simp [mprog, hG]
 
-/-- **Copying the second operand, second pass.** -/
+/- **Copying the second operand, second pass.** -/
 theorem mprog_cpB2 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpB2 p) = move2 .T (.reg ins.k) .B (.cpB2 p) (.tr p (start ins.op)) := by
   simp [mprog, hG]
 
-/-- **The transducer of an instruction.** -/
+/- **The transducer of an instruction.** -/
 theorem mprog_tr (hG : G p.val = some ins) (q : Q) :
     mprog N G iIn iOut (.tr p q) = readAB .A .B (trAct ins.op q .T (exitL p ins) (Lab.tr p)) := by
   simp [mprog, hG]
@@ -84,11 +84,11 @@ end Eqns
 
 /-! ### Copying the operands -/
 
-/-- **A bit list is its own bit block.** -/
+/- **A bit list is its own bit block.** -/
 theorem isBitBlock_self (l : List Bool) : IsBitBlock (α := Bool) some l l := by
   simp [IsBitBlock]
 
-/-- **Copying the operands.** From `cpA1 p`, with the operand and scratch stacks empty, the
+/- **Copying the operands.** From `cpA1 p`, with the operand and scratch stacks empty, the
 machine copies the first operand register onto `A` and the second onto `B` and reaches the
 transducer of the instruction in its start state, every other stack unchanged. -/
 theorem copy_run {p : Fin (N + 1)} {ins : Ins R} (hG : G p.val = some ins) {S : Stks R}
@@ -130,23 +130,23 @@ section Prim
 
 variable {p : Fin (N + 1)} {op : Op} {i j k : Fin R} {next : ℕ}
 
-/-- **Clearing the target register of a statement.** -/
+/- **Clearing the target register of a statement.** -/
 theorem mprog_clr (hG : G p.val = some (.prim op i j k next)) (r : Bool) :
     mprog N G iIn iOut (.clr p r) = drain (.reg i) (.clr p r) (if r then .mv p else .drT p) := by
   simp [mprog, hG]
 
-/-- **Writing the result of a statement into its target register.** -/
+/- **Writing the result of a statement into its target register.** -/
 theorem mprog_mv (hG : G p.val = some (.prim op i j k next)) :
     mprog N G iIn iOut (.mv p) =
       moveB (Γ := BΓ (Stk R)) .T (.reg i) some id (.mv p) (.cpA1 (toPc N next)) := by
   simp [mprog, hG]
 
-/-- **Dropping a rejected result.** -/
+/- **Dropping a rejected result.** -/
 theorem mprog_drT (hG : G p.val = some (.prim op i j k next)) :
     mprog N G iIn iOut (.drT p) = drain .T (.drT p) (.cpA1 (toPc N next)) := by
   simp [mprog, hG]
 
-/-- **A statement instruction.** From `cpA1 p`, where the instruction at `p` applies `op` to
+/- **A statement instruction.** From `cpA1 p`, where the instruction at `p` applies `op` to
 registers `j` and `k` and writes register `i`, the machine reaches the successor address within
 `8 B + 8` steps with register `i` updated to `val`, provided the transducer of `op` computes
 `val` (with truncation to zero when it rejects). Each register then has at most `B + 1` bits. -/
@@ -235,7 +235,7 @@ theorem prim_run (hG : G p.val = some (.prim op i j k next)) {S : Stks R} {σ : 
 
 end Prim
 
-/-- **A condition instruction.** From `cpA1 p`, where the instruction at `p` evaluates `op` on
+/- **A condition instruction.** From `cpA1 p`, where the instruction at `p` evaluates `op` on
 registers `j` and `k` and jumps to `tt` or `ff`, the machine reaches `tt` if the condition holds
 and `ff` otherwise within `8 B + 8` steps, with the same register file. -/
 theorem cond_run {p : Fin (N + 1)} {op : Op} {j k : Fin R} {tt ff : ℕ}
@@ -273,7 +273,7 @@ theorem cond_run {p : Fin (N + 1)} {op : Op} {j k : Fin R} {tt ff : ℕ}
   · rw [h2o _ (by simp) (by simp) (by simp), hS.eX]
   · rw [h2o _ (by simp) (by simp) (by simp), hS.eO]
 
-/-- **The halting address.** At an address without an instruction the machine goes to the
+/- **The halting address.** At an address without an instruction the machine goes to the
 output phase in one step. -/
 theorem halt_run {p : Fin (N + 1)} (hG : G p.val = none) (v : Bool) (S : Stks R) :
     Run (mprog N G iIn iOut) 1 ⟨some (.cpA1 p), v, S⟩ ⟨some .out, v, S⟩ :=

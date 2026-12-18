@@ -34,14 +34,14 @@ namespace Cslib.Complexity.BinReg.Compile
 
 open Turing Function MetaMathlibExt.TM2Program
 
-/-- **Bit alphabets.** Every stack holds bits. -/
+/- **Bit alphabets.** Every stack holds bits. -/
 abbrev BΓ (K : Type) : K → Type := fun _ => Bool
 
 variable {K : Type} [DecidableEq K] {Λ : Type}
 
 /-! ### Copying a stack onto two stacks -/
 
-/-- **Moving one stack onto two.** Pop the top bit of `a`, push it onto `b` and onto `c`, and go
+/- **Moving one stack onto two.** Pop the top bit of `a`, push it onto `b` and onto `c`, and go
 to `self`; when `a` is empty, go to `next`. -/
 def move2 (a b c : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
   .peek a (fun _ o => o.isSome) <| .branch id
@@ -50,7 +50,7 @@ def move2 (a b c : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
       (.push b (fun _ => false) <| .push c (fun _ => false) <| .goto fun _ => self))
     (.goto fun _ => next)
 
-/-- **Running `move2`.** From `self` with `a` holding `p`, the machine reaches `next` in `|p| + 1`
+/- **Running `move2`.** From `self` with `a` holding `p`, the machine reaches `next` in `|p| + 1`
 steps with `a` empty and `p` reversed on top of `b` and of `c`, every other stack unchanged. -/
 theorem move2_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a b c : K} {self next : Λ}
     (hM : M self = move2 a b c self next) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
@@ -78,11 +78,11 @@ theorem move2_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a b c : K} {self next :
 
 /-! ### Draining a stack -/
 
-/-- **Draining a stack.** Pop `a` and go to `self`; when `a` is empty, go to `next`. -/
+/- **Draining a stack.** Pop `a` and go to `self`; when `a` is empty, go to `next`. -/
 def drain (a : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
   .pop a (fun _ o => o.isSome) <| .branch id (.goto fun _ => self) (.goto fun _ => next)
 
-/-- **Running `drain`.** From `self` with `a` holding `p`, the machine reaches `next` in `|p| + 1`
+/- **Running `drain`.** From `self` with `a` holding `p`, the machine reaches `next` in `|p| + 1`
 steps with `a` empty, every other stack unchanged. -/
 theorem drain_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a : K} {self next : Λ}
     (hM : M self = drain a self next) :
@@ -105,7 +105,7 @@ theorem drain_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a : K} {self next : Λ}
 
 /-! ### Scanning a stack for a set bit -/
 
-/-- **Scanning for a set bit.** Pop `a`: on `true` push `true` onto `o` and go to `next`, on
+/- **Scanning for a set bit.** Pop `a`: on `true` push `true` onto `o` and go to `next`, on
 `false` go to `self`; when `a` is empty, push `false` onto `o` and go to `next`. -/
 def scanS (a o : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
   .peek a (fun _ o => o.isSome) <| .branch id
@@ -114,7 +114,7 @@ def scanS (a o : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
       (.goto fun _ => self))
     (.push o (fun _ => false) <| .goto fun _ => next)
 
-/-- **Running `scanS`.** From `self` with `a` holding `p`, the machine reaches `next` within `|p| +
+/- **Running `scanS`.** From `self` with `a` holding `p`, the machine reaches `next` within `|p| +
 1` steps with whether `p` contains `true` pushed onto `o`, every stack other than `a` and `o`
 unchanged. -/
 theorem scanS_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a o : K} {self next : Λ}
@@ -146,7 +146,7 @@ theorem scanS_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a o : K} {self next : �
 
 /-! ### Transducers -/
 
-/-- **Reading the next bit of `B`.** Pop `B` (or read `none` when it is empty) and continue with
+/- **Reading the next bit of `B`.** Pop `B` (or read `none` when it is empty) and continue with
 `act x y`, where `x` was read from `A` before. -/
 def readB (B : K) (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ Bool) (x : Option Bool) :
     TM2.Stmt (BΓ K) Λ Bool :=
@@ -154,7 +154,7 @@ def readB (B : K) (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ Boo
     (.pop B (fun _ o => o.getD false) <| .branch id (act x (some true)) (act x (some false)))
     (act x none)
 
-/-- **Reading the next bits of `A` and `B`.** Pop `A` and `B` (reading `none` for an empty stack)
+/- **Reading the next bits of `A` and `B`.** Pop `A` and `B` (reading `none` for an empty stack)
 and continue with `act x y` on the two bits read. -/
 def readAB (A B : K) (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ Bool) :
     TM2.Stmt (BΓ K) Λ Bool :=
@@ -163,7 +163,7 @@ def readAB (A B : K) (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ 
       (readB B act (some true)) (readB B act (some false)))
     (readB B act none)
 
-/-- **One read of `A` and `B`.** Executing `readAB` pops one bit of each of `A` and `B` (none from
+/- **One read of `A` and `B`.** Executing `readAB` pops one bit of each of `A` and `B` (none from
 an empty stack) and continues with `act` on the bits read. -/
 theorem stepAux_readAB {A B : K} (hAB : A ≠ B)
     (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ Bool) (v : Bool)
@@ -187,7 +187,7 @@ theorem stepAux_readAB {A B : K} (hAB : A ≠ B)
   · refine ⟨y, ?_⟩
     cases x <;> cases y <;> simp [readAB, readB, hA, update_of_ne hAB.symm, hB]
 
-/-- **One transducer step as a statement.** On reading `x` from `A` and `y` from `B` in state
+/- **One transducer step as a statement.** On reading `x` from `A` and `y` from `B` in state
 `q`: if both are `none`, write the last output bits of the transducer onto `T` and go to
 `fin r` for its final Boolean `r`; otherwise write the step's output bits onto `T` and go to
 `next q'` for the next state `q'`. -/
@@ -197,7 +197,7 @@ def trAct (op : Op) (q : Q) (T : K) (fin : Bool → Λ) (next : Q → Λ) (x y :
   | none, none => pushList T (Compile.fin op q).1 (.goto fun _ => fin (Compile.fin op q).2)
   | x, y => pushList T (step op q x y).1 (.goto fun _ => next (step op q x y).2)
 
-/-- **The last transducer step.** With both operands exhausted, the step writes the last output bits
+/- **The last transducer step.** With both operands exhausted, the step writes the last output bits
 onto `T` and goes to `fin` of the final Boolean. -/
 theorem stepAux_trAct_nn (op : Op) (q : Q) (T : K) (fin : Bool → Λ) (next : Q → Λ) (v : Bool)
     (S : ∀ k, List (BΓ K k)) :
@@ -205,7 +205,7 @@ theorem stepAux_trAct_nn (op : Op) (q : Q) (T : K) (fin : Bool → Λ) (next : Q
       ⟨some (fin (Compile.fin op q).2), v, update S T ((Compile.fin op q).1.reverse ++ S T)⟩ := by
   simp only [trAct, stepAux_pushList]; rfl
 
-/-- **An inner transducer step.** With a bit read from some operand, the step writes its output bits
+/- **An inner transducer step.** With a bit read from some operand, the step writes its output bits
 onto `T` and goes to the next state. -/
 theorem stepAux_trAct {op : Op} {q : Q} {T : K} {fin : Bool → Λ} {next : Q → Λ}
     {x y : Option Bool} (hxy : x.isSome ∨ y.isSome) (v : Bool) (S : ∀ k, List (BΓ K k)) :
@@ -215,11 +215,11 @@ theorem stepAux_trAct {op : Op} {q : Q} {T : K} {fin : Bool → Λ} {next : Q �
   · simp at hxy
   all_goals simp only [trAct, stepAux_pushList]; rfl
 
-/-- **No positions to read.** Only two empty operands zip to nothing. -/
+/- **No positions to read.** Only two empty operands zip to nothing. -/
 theorem zipO_eq_nil {a b : List Bool} (h : zipO a b = []) : a = [] ∧ b = [] := by
   cases a <;> cases b <;> simp_all [zipO]
 
-/-- **The first position read.** If the zipped operands start with `(x, y)`, the operands start with
+/- **The first position read.** If the zipped operands start with `(x, y)`, the operands start with
 `x` and `y` (an absent bit marking an exhausted operand). -/
 theorem zipO_eq_cons {a b : List Bool} {x y : Option Bool} {r : List (Option Bool × Option Bool)}
     (h : zipO a b = (x, y) :: r) :
@@ -233,7 +233,7 @@ theorem zipO_eq_cons {a b : List Bool} {x y : Option Bool} {r : List (Option Boo
   · exact ⟨_, _, by simp [← h.1.1], by simp [← h.1.2], h.2, by simp [← h.1.1],
       by simp [← h.1.1], by simp [← h.1.2]⟩
 
-/-- **Running a transducer.** A machine that runs at each `lab q` the transducer step of `op` in
+/- **Running a transducer.** A machine that runs at each `lab q` the transducer step of `op` in
 state `q` (reading `A` and `B`, writing `T`) goes, from `lab q` with `A` holding `a` and `B`
 holding `b`, in `max |a| |b| + 1` steps to `fin r`, where `r` is the final Boolean of the
 transducer, with `A` and `B` empty, the output bits reversed on top of `T` and every other stack

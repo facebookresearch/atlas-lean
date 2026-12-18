@@ -28,7 +28,7 @@ open Turing Function MetaMathlibExt.TM2Program
 
 variable {R N : ℕ} {G : ℕ → Option (Ins R)} {iIn iOut : Fin R}
 
-/-- **The input phase.** -/
+/- **The input phase.** -/
 theorem input_run (x : List Bool) :
     ∃ v S, Run (mprog N G iIn iOut) (2 * x.length + 3)
       ⟨some .inp1, false, update (fun _ => []) Stk.X (x.map id)⟩ ⟨some (.cpA1 (toPc N 0)), v, S⟩ ∧
@@ -70,7 +70,7 @@ theorem input_run (x : List Bool) :
     · subst hi; rw [h3i]; exact length_inRep_le x
     · rw [h3o _ (by simpa using hi)]; simp
 
-/-- **The output phase.** -/
+/- **The output phase.** -/
 theorem output_run (hG : G N = none) {S : Stks R} {σ : Regs R} {B : ℕ} (hS : Good S σ B)
     (v : Bool) :
     ∃ v' S', RunLe (mprog N G iIn iOut) (1 + (B + 1)) ⟨some (.cpA1 (toPc N N)), v, S⟩

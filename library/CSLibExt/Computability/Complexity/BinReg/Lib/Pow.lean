@@ -24,7 +24,7 @@ namespace Cslib.Complexity.BinReg
 
 open Function
 
-/-- **Powers of two.** Register `121` becomes `2` to the power of register `120`, by doubling
+/- **Powers of two.** Register `121` becomes `2` to the power of register `120`, by doubling
 register `121` once per unit of register `120`; registers `120` to `127` may be clobbered. -/
 def pow2Prog : Stmt 128 :=
   .seq (.zero 121) (.seq (.inc 121) (forLoop 0 1 120 (.dbl 121)))
@@ -34,7 +34,7 @@ private theorem iterate_mul_right (x b n : ℕ) : (fun a => a * x)^[n] b = b * x
   | zero => simp
   | succ n ih => rw [iterate_succ_apply', ih, pow_succ, mul_assoc]
 
-/-- **Specification of `pow2Prog`.** With register `120` at most `K`, register `121` ends holding
+/- **Specification of `pow2Prog`.** With register `120` at most `K`, register `121` ends holding
 `2` to the power of register `120` within `4 * K + 8` steps; registers below `120` are
 unchanged. -/
 theorem pow2_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hk : σ 120 ≤ K) :
@@ -58,14 +58,14 @@ theorem pow2_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hk : σ 120 ≤ K) :
       exact ⟨by simpa [iterate_mul_right] using h, hf⟩
   · nlinarith
 
-/-- **Powers.** Register `114` becomes register `112` to the power of register `113`, by
+/- **Powers.** Register `114` becomes register `112` to the power of register `113`, by
 multiplying register `114` by register `112` once per unit of register `113`; registers `112` to
 `127` may be clobbered. -/
 def powProg : Stmt 128 :=
   .seq (.zero 114) (.seq (.inc 114) (forLoop 0 1 113
     (.seq (.copy 120 114) (.seq (.copy 121 112) (.seq mulProg (.copy 114 122))))))
 
-/-- **Specification of `powProg`.** With register `112` below `2 ^ K` and register `113` at most
+/- **Specification of `powProg`.** With register `112` below `2 ^ K` and register `113` at most
 `E`, register `114` ends holding register `112` to the power of register `113` within
 `(E + 1) * (6 * K + 16)` steps; registers below `112` are unchanged. -/
 theorem pow_spec {K E : ℕ} {σ : Rg} (hc : Consts σ) (hx : σ 112 < 2 ^ K) (he : σ 113 ≤ E) :

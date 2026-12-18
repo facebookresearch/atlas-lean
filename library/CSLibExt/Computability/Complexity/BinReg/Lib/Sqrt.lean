@@ -23,7 +23,7 @@ namespace Cslib.Complexity.BinReg
 
 open Function
 
-/-- **Integer square root.** Register `113` becomes `Nat.sqrt` of register `112`, by counting
+/- **Integer square root.** Register `113` becomes `Nat.sqrt` of register `112`, by counting
 register `113` up from `0` while the square of its successor is at most register `112`, for one
 more round than register `112`; registers `112` to `127` may be clobbered. -/
 def sqrtProg : Stmt 128 :=
@@ -40,7 +40,7 @@ private theorem iterate_sqrt_step (v n : ℕ) :
     simp only [← Nat.le_sqrt]
     split_ifs <;> omega
 
-/-- **Specification of `sqrtProg`.** With register `112` below `K`, register `113` ends holding
+/- **Specification of `sqrtProg`.** With register `112` below `K`, register `113` ends holding
 `Nat.sqrt` of register `112` within `(K + 2) * (6 * K + 24)` steps; registers below `112` are
 unchanged. -/
 theorem sqrt_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hv : σ 112 + 1 ≤ K) :

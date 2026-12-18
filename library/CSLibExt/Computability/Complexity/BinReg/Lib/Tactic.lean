@@ -25,7 +25,7 @@ namespace Cslib.Complexity.BinReg
 
 open Lean Elab Tactic Meta
 
-/-- `wp_apply e` applies `e` like `apply`, but leaves the natural metavariables that other new
+/- `wp_apply e` applies `e` like `apply`, but leaves the natural metavariables that other new
 goals depend on, such as step budgets, to later unification instead of adding them as goals. -/
 elab "wp_apply " e:term : tactic => withMainContext do
   let val ← instantiateMVars (← elabTermForApply e)

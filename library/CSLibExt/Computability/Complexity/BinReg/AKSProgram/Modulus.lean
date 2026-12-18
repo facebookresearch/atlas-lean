@@ -26,7 +26,7 @@ namespace Cslib.Complexity.BinReg
 
 open Function Cslib.Algorithms.Lean.AKS.Ref Cslib.Complexity.BinReg.AKSModel
 
-/-- **The AKS-modulus test.** Register `108` becomes `1` if `orderLoop n r k 1` holds and `0`
+/- **The AKS-modulus test.** Register `108` becomes `1` if `orderLoop n r k 1` holds and `0`
 otherwise, for `n, r, k` in registers `104, 105, 106`; registers `104` to `127` may be
 clobbered. -/
 def goodProg : Stmt 128 :=
@@ -37,7 +37,7 @@ def goodProg : Stmt 128 :=
           (.ite (.lt 0 109) (.zero 108) skip)))))))))
       skip)))))
 
-/-- **Specification of `goodProg`.** -/
+/- **Specification of `goodProg`.** -/
 theorem good_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hr : 2 ≤ σ 105)
     (hrn : σ 105 * σ 104 < 2 ^ K) (hk : σ 106 ≤ K) :
     WP goodProg σ (100 * (K + 1) ^ 2) fun σ' =>
@@ -145,7 +145,7 @@ theorem good_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hr : 2 ≤ σ 105)
   · ring_nf
     omega
 
-/-- **The modulus search.** Register `99` becomes `findR n fuel 2` for `n` and `fuel` in
+/- **The modulus search.** Register `99` becomes `findR n fuel 2` for `n` and `fuel` in
 registers `96` and `98`, where register `97` holds `Nat.size n ^ 2`; registers `96` to `127` may
 be clobbered. -/
 def findRProg : Stmt 128 :=
@@ -154,7 +154,7 @@ def findRProg : Stmt 128 :=
       (.seq (.copy 104 96) (.seq (.copy 105 99) (.seq (.copy 106 97) (.seq goodProg
         (.ite (.lt 0 108) (.inc 100) (.inc 99)))))))))))
 
-/-- **Specification of `findRProg`.** -/
+/- **Specification of `findRProg`.** -/
 theorem findR_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hS : σ 97 = Nat.size (σ 96) ^ 2)
     (hSK : σ 97 ≤ K) (hf : σ 98 ≤ K) (hrn : (σ 98 + 2) * σ 96 < 2 ^ K) :
     WP findRProg σ (200 * (K + 1) ^ 3) fun σ' =>

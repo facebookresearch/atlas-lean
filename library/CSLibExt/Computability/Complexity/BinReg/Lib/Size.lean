@@ -23,7 +23,7 @@ namespace Cslib.Complexity.BinReg
 
 open Function
 
-/-- **Bit length.** Register `121` becomes `Nat.size` of register `120`, by halving register `120`
+/- **Bit length.** Register `121` becomes `Nat.size` of register `120`, by halving register `120`
 until it is `0` and counting the halvings; registers `120` to `127` may be clobbered. -/
 def sizeProg : Stmt 128 :=
   .seq (.zero 121) (.loop (.lt 0 120) (.seq (.inc 121) (.half 120)))
@@ -37,7 +37,7 @@ private theorem size_eq_size_half_succ {x : ℕ} (h : 0 < x) : Nat.size x = Nat.
   have := Nat.size_le.mpr h2
   omega
 
-/-- **Specification of `sizeProg`.** With register `120` below `2 ^ K`, register `121` ends holding
+/- **Specification of `sizeProg`.** With register `120` below `2 ^ K`, register `121` ends holding
 `Nat.size` of register `120` within `4 * K + 8` steps; registers below `120` are unchanged. -/
 theorem size_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hx : σ 120 < 2 ^ K) :
     WP sizeProg σ (4 * K + 8) fun σ' => σ' 121 = Nat.size (σ 120) ∧ Frame 120 σ σ' := by
@@ -58,7 +58,7 @@ theorem size_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hx : σ 120 < 2 ^ K) :
       · simp only [update_self]
         exact size_div_two_lt hpos
     · exact ⟨hc.upd 121 _, (Frame.refl _ _).upd 121 _, by simp⟩
-    · simpa using size_le_of_lt hx
+    · simpa using Nat.size_le.mpr hx
     · rintro σ' ⟨_, hf, hinv⟩ hcond
       refine ⟨?_, hf⟩
       have : σ' 120 = 0 := by simpa [Cond.eval, hf 0 (by simp), hc.1] using hcond

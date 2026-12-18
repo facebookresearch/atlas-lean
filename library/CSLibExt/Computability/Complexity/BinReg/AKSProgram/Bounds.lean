@@ -27,7 +27,7 @@ namespace Cslib.Complexity.BinReg.AKSModel
 
 open Cslib.Algorithms.Lean.AKS.Ref
 
-/-- **The bit-length budget of the AKS program.** -/
+/- **The bit-length budget of the AKS program.** -/
 def bitBudget (n : ℕ) : ℕ := 64 * (Nat.size n + 1) ^ 10
 
 section
@@ -76,7 +76,7 @@ theorem fuel_mul_lt (n : ℕ) : (Nat.size n ^ 5 + 2 + 2) * n < 2 ^ bitBudget n :
         have h3 : Nat.size n + 1 ≤ (Nat.size n + 1) ^ 10 := Nat.le_self_pow (by omega) _
         omega)
 
-/-- **The packed width times the modulus fits the budget.** -/
+/- **The packed width times the modulus fits the budget.** -/
 theorem width_mul_le (hr : r ≤ Nat.size n ^ 5 + 4) :
     2 * (width n r * r) + 2 ≤ bitBudget n := by
   unfold bitBudget width
@@ -91,7 +91,7 @@ theorem width_mul_le (hr : r ≤ Nat.size n ^ 5 + 4) :
   rw [h10]
   nlinarith
 
-/-- **The packed square fits the budget.** With `pw = 2 ^ width n r`, `pw ^ r * pw ^ r` plus the
+/- **The packed square fits the budget.** With `pw = 2 ^ width n r`, `pw ^ r * pw ^ r` plus the
 budget is below `2 ^ bitBudget n`. -/
 theorem pr_sq_add_lt (hr : r ≤ Nat.size n ^ 5 + 4) :
     (2 ^ width n r) ^ r * (2 ^ width n r) ^ r + bitBudget n < 2 ^ bitBudget n := by
@@ -117,13 +117,13 @@ theorem pr_sq_add_lt (hr : r ≤ Nat.size n ^ 5 + 4) :
         exact Nat.add_lt_add_of_lt_of_le h1 h2
     _ = 2 ^ M := h3.symm
 
-/-- **The width fits the budget.** -/
+/- **The width fits the budget.** -/
 theorem width_le (hr2 : 1 ≤ r) (hr : r ≤ Nat.size n ^ 5 + 4) : width n r ≤ bitBudget n := by
   have := width_mul_le hr
   have : width n r ≤ width n r * r := Nat.le_mul_of_pos_right _ hr2
   omega
 
-/-- **The congruence bound fits the budget.** -/
+/- **The congruence bound fits the budget.** -/
 theorem sq_bound_le (hr : r ≤ Nat.size n ^ 5 + 4) : r * Nat.size n ^ 2 + 1 ≤ bitBudget n := by
   unfold bitBudget
   set N := Nat.size n

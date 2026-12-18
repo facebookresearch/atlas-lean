@@ -31,7 +31,7 @@ open Finset Polynomial
 
 variable {R : Type*} [CommRing R]
 
-/-- **Coefficients of a packed polynomial.** Coefficient $j$ of $\sum_{i < k} c_i X^i$ is $c_j$
+/- **Coefficients of a packed polynomial.** Coefficient $j$ of $\sum_{i < k} c_i X^i$ is $c_j$
 for $j < k$ and $0$ otherwise. -/
 theorem coeff_pack_X (c : ℕ → ℕ) (k j : ℕ) :
     (pack (X : R[X]) c k).coeff j = if j < k then (c j : R) else 0 := by
@@ -43,7 +43,7 @@ private theorem degree_X_pow_sub_one' [Nontrivial R] {r : ℕ} (hr : 0 < r) :
     (X ^ r - 1 : R[X]).degree = r := by
   rw [← C_1, degree_X_pow_sub_C hr]
 
-/-- **Short polynomials are remainders.** A polynomial $\sum_{i < r} c_i X^i$ is its own remainder
+/- **Short polynomials are remainders.** A polynomial $\sum_{i < r} c_i X^i$ is its own remainder
 modulo $X^r - 1$. -/
 theorem pack_X_modByMonic [Nontrivial R] (c : ℕ → ℕ) {r : ℕ} (hr : 0 < r) :
     pack (X : R[X]) c r %ₘ (X ^ r - 1) = pack X c r := by
@@ -52,7 +52,7 @@ theorem pack_X_modByMonic [Nontrivial R] (c : ℕ → ℕ) {r : ℕ} (hr : 0 < r
   intro m hm
   rw [coeff_pack_X, ite_eq_right (by omega)]
 
-/-- **Packed forms.** The number $s$ is a packed form of $f \in (\mathbb{Z}/n\mathbb{Z})[X]$
+/- **Packed forms.** The number $s$ is a packed form of $f \in (\mathbb{Z}/n\mathbb{Z})[X]$
 modulo $X^r - 1$ at base $pw$: $s = \sum_{i < r} c_i \, pw^i$ with digits $c_i < n$, and the
 remainder of $f$ modulo $X^r - 1$ is $\sum_{i < r} c_i X^i$. -/
 def Packs (n r pw s : ℕ) (f : (ZMod n)[X]) : Prop :=
@@ -60,21 +60,21 @@ def Packs (n r pw s : ℕ) (f : (ZMod n)[X]) : Prop :=
 
 variable {n r pw : ℕ}
 
-/-- **Packed forms see only remainders.** A packed form of $f$ is one of every $g$ congruent to
+/- **Packed forms see only remainders.** A packed form of $f$ is one of every $g$ congruent to
 $f$ modulo $X^r - 1$. -/
 theorem Packs.congr {s : ℕ} {f g : (ZMod n)[X]} (hr : 0 < r) (h : Packs n r pw s f)
     (hfg : (X ^ r - 1 : (ZMod n)[X]) ∣ f - g) : Packs n r pw s g := by
   obtain ⟨c, hc, hs, hf⟩ := h
   exact ⟨c, hc, hs, (modByMonic_eq_of_dvd_sub (monic_X_pow_sub_one hr.ne') hfg).symm.trans hf⟩
 
-/-- **Coefficients reduce modulo `n`.** In $(\mathbb{Z}/n\mathbb{Z})[X]$, reducing each
+/- **Coefficients reduce modulo `n`.** In $(\mathbb{Z}/n\mathbb{Z})[X]$, reducing each
 coefficient modulo $n$ does not change a packed polynomial. -/
 theorem pack_X_natCast_mod (c : ℕ → ℕ) (k : ℕ) :
     pack (X : (ZMod n)[X]) (fun i => c i % n) k = pack X c k := by
   refine sum_congr rfl fun i _ => ?_
   rw [← map_natCast (C : ZMod n →+* (ZMod n)[X]), ZMod.natCast_mod, map_natCast]
 
-/-- **Normal forms are packed forms.** `normalize n r pw s` is the packed form of the polynomial
+/- **Normal forms are packed forms.** `normalize n r pw s` is the packed form of the polynomial
 whose coefficients are the $r$ lowest base-$pw$ digits of $s$. -/
 theorem packs_normalize [hn : Fact (1 < n)] (hr : 0 < r) (s : ℕ) :
     Packs n r pw (normalize n r pw s) (pack X (fun i => s / pw ^ i % pw) r) := by
@@ -82,7 +82,7 @@ theorem packs_normalize [hn : Fact (1 < n)] (hr : 0 < r) (s : ℕ) :
   refine ⟨fun i => s / pw ^ i % pw % n, fun i => Nat.mod_lt _ hn0, normalize_eq _ _ _ _, ?_⟩
   rw [pack_X_modByMonic _ hr, pack_X_natCast_mod]
 
-/-- **Normal forms of packings.** If $s$ packs $r$ digits $d_i < pw$, then `normalize n r pw s` is
+/- **Normal forms of packings.** If $s$ packs $r$ digits $d_i < pw$, then `normalize n r pw s` is
 the packed form of $\sum_{i < r} d_i X^i$. -/
 theorem packs_normalize_of_eq [Fact (1 < n)] (hr : 0 < r) {s : ℕ} {d : ℕ → ℕ}
     (hd : ∀ i < r, d i < pw)
@@ -96,7 +96,7 @@ theorem packs_normalize_of_eq [Fact (1 < n)] (hr : 0 < r) {s : ℕ} {d : ℕ →
   dsimp only
   rw [this]
 
-/-- **Packed products.** If $r (n - 1)^2 < pw$, `polyMulMod` takes packed forms of $f$ and $g$ to
+/- **Packed products.** If $r (n - 1)^2 < pw$, `polyMulMod` takes packed forms of $f$ and $g$ to
 a packed form of $f g$: the convolution digits of the product need no carry, and adding the
 high half to the low half folds the product modulo $X^r - 1$ with digits still below $pw$. -/
 theorem packs_polyMulMod [Fact (1 < n)] (hr : 0 < r) (hpw : r * ((n - 1) * (n - 1)) < pw)
@@ -133,7 +133,7 @@ theorem packs_polyMulMod [Fact (1 < n)] (hr : 0 < r) (hpw : r * ((n - 1) * (n - 
   linear_combination g * hfx + (pack X c r + (X ^ r - 1) * (f /ₘ (X ^ r - 1))) * hgx - hmulX -
     haddX
 
-/-- **Packed powers.** If $e < 2^{fuel}$, repeated squaring over `fuel` bits takes packed forms of
+/- **Packed powers.** If $e < 2^{fuel}$, repeated squaring over `fuel` bits takes packed forms of
 $F$ and $B$ to a packed form of $F B^e$. -/
 theorem packs_polyPowLoop [Fact (1 < n)] (hr : 0 < r) (hpw : r * ((n - 1) * (n - 1)) < pw)
     (fuel : ℕ) {e base acc : ℕ} {F B : (ZMod n)[X]} (hacc : Packs n r pw acc F)
@@ -158,7 +158,7 @@ theorem packs_polyPowLoop [Fact (1 < n)] (hr : 0 < r) (hpw : r * ((n - 1) * (n -
       conv_lhs => rw [← Nat.div_add_mod e 2, h0]
       ring
 
-/-- **Equal packed forms.** If $n \le pw$, two packed forms are equal exactly when their
+/- **Equal packed forms.** If $n \le pw$, two packed forms are equal exactly when their
 polynomials have equal remainders modulo $X^r - 1$. -/
 theorem packs_eq_iff (hpw : n ≤ pw) {s t : ℕ} {f g : (ZMod n)[X]}
     (hs : Packs n r pw s f) (ht : Packs n r pw t g) :
@@ -184,7 +184,7 @@ theorem packs_eq_iff (hpw : n ≤ pw) {s t : ℕ} {f g : (ZMod n)[X]}
     rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (hc i), Nat.mod_eq_of_lt (hd i)] at this
     rw [this]
 
-/-- **Packed binomials.** If $m < r$ and $a + 1 < pw$, the normal form of $pw^m + a$ is a packed
+/- **Packed binomials.** If $m < r$ and $a + 1 < pw$, the normal form of $pw^m + a$ is a packed
 form of $X^m + a$. -/
 theorem packs_pow_add [Fact (1 < n)] (hr : 0 < r) {m a : ℕ} (hm : m < r) (ha : a + 1 < pw) :
     Packs n r pw (normalize n r pw (pw ^ m + a)) (X ^ m + C (a : ZMod n)) := by
@@ -198,7 +198,7 @@ theorem packs_pow_add [Fact (1 < n)] (hr : 0 < r) {m a : ℕ} (hm : m < r) (ha :
   rw [← pack_add, pack_single _ _ _ _ hm, pack_single _ _ _ _ hr]
   simp
 
-/-- **Powers of `X` modulo `X ^ r - 1`.** $X^r - 1$ divides $X^n - X^{n \bmod r}$. -/
+/- **Powers of `X` modulo `X ^ r - 1`.** $X^r - 1$ divides $X^n - X^{n \bmod r}$. -/
 theorem X_pow_sub_X_pow_mod_dvd {R : Type*} [CommRing R] (n r : ℕ) :
     (X ^ r - 1 : R[X]) ∣ X ^ n - X ^ (n % r) := by
   have h := sub_dvd_pow_sub_pow (X ^ r : R[X]) 1 (n / r)
@@ -208,7 +208,7 @@ theorem X_pow_sub_X_pow_mod_dvd {R : Type*} [CommRing R] (n r : ℕ) :
   rw [this]
   exact h.mul_left _
 
-/-- **The packed congruence test.** For $n \ge 2$ and $r \ge 2$, if the coefficient width is wide
+/- **The packed congruence test.** For $n \ge 2$ and $r \ge 2$, if the coefficient width is wide
 enough ($r (n - 1)^2 < 2^w$, $n \le 2^w$ and $a + 1 < 2^w$), `polyCheckRef n r a` decides the AKS
 congruence $(X + a)^n \equiv X^n + a$ modulo $X^r - 1$ in $(\mathbb{Z}/n\mathbb{Z})[X]$. -/
 theorem polyCheckRef_eq_true_iff [Fact (1 < n)] (hr : 2 ≤ r) {a : ℕ}

@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.NumberTheory.AKS.RefCorrect.Basic
 public import CSLibExt.Algorithms.Lean.NumberTheory.AKS.RefCorrect.Poly
 public import CSLibExt.Algorithms.Lean.NumberTheory.AKS.RefCorrect.Root
+import CSLibExt.Algorithms.Lean.NumberTheory.AKS.Modulus
 
 /-!
 # The arithmetic AKS test computes the AKS test
@@ -54,14 +55,19 @@ private theorem width_bounds {n r a : ℕ} (hn : 2 ≤ n) (hr : 2 ≤ r) (ha : a
   refine ⟨by omega, ?_, by omega⟩
   nlinarith
 
-/-- **The arithmetic AKS test computes the AKS test.** For every $n$, `aksRef n = aksTest n`. -/
+/-- **The arithmetic AKS test agrees with the AKS test.** For every natural number $n$, the AKS
+primality test run in natural-number arithmetic, with packed polynomials, returns the same answer as
+the AKS test stated with polynomials over $\mathbb{Z}/n\mathbb{Z}$.
+
+Source: derived here, for the algorithm of [M. Agrawal, N. Kayal and N. Saxena, *PRIMES is in P*
+(p. 784)][agrawal2004primes]. -/
 theorem aksRef_eq_aksTest (n : ℕ) : aksRef n = aksTest n := by
   rw [Bool.eq_iff_iff, aksRef, aksTest, aksRRef_eq_aksR]
   by_cases h2 : n < 2
   · simp [h2]
   have hn : 2 ≤ n := by omega
   have : Fact (1 < n) := ⟨by omega⟩
-  have hr : 2 ≤ aksR n := le_aksRAux n _ 2
+  have hr : 2 ≤ aksR n := two_le_aksR n
   simp only [h2, ite_false, decide_eq_true hn, Bool.true_and, Bool.and_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, Bool.or_eq_true, decide_eq_true_eq]
   split_ifs with h3 h4 h5

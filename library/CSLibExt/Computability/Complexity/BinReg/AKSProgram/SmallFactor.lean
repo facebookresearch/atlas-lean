@@ -25,7 +25,7 @@ namespace Cslib.Complexity.BinReg
 
 open Function Cslib.Algorithms.Lean.AKS.Ref Cslib.Complexity.BinReg.AKSModel
 
-/-- **The small-factor test.** Register `101` becomes nonzero exactly when
+/- **The small-factor test.** Register `101` becomes nonzero exactly when
 `smallFactorRef n r` holds, for `n` and `r` in registers `96` and `97`; registers `96` to `127`
 may be clobbered. -/
 def sfProg : Stmt 128 :=
@@ -34,7 +34,7 @@ def sfProg : Stmt 128 :=
     (.seq (.copy 120 96) (.seq (.copy 121 100) (.seq divModProg (.seq (eqT 102 123 0)
       (.seq (.add 101 101 102) (.inc 100)))))))))))))
 
-/-- **Specification of `sfProg`.** -/
+/- **Specification of `sfProg`.** -/
 theorem sf_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K) (hr : σ 97 ≤ K) :
     WP sfProg σ (60 * (K + 1) ^ 2) fun σ' =>
       decide (σ' 101 ≠ 0) = smallFactorRef (σ 96) (σ 97) ∧ Frame 96 σ σ' := by

@@ -24,7 +24,7 @@ namespace Cslib.Algorithms.Lean.AKS.Modulus
 
 open Cslib.Algorithms.Lean.AKS
 
-/-- **The search never goes below its start.** For all `fuel` and `r`, the bounded search
+/- **The search never goes below its start.** For all `fuel` and `r`, the bounded search
 `aksRAux n fuel r` returns a number at least `r`. -/
 theorem le_aksRAux (n : ℕ) : ∀ fuel r : ℕ, r ≤ aksRAux n fuel r
   | 0, _ => le_rfl
@@ -34,7 +34,7 @@ theorem le_aksRAux (n : ℕ) : ∀ fuel r : ℕ, r ≤ aksRAux n fuel r
     · exact le_rfl
     · exact (Nat.le_succ r).trans (le_aksRAux n fuel (r + 1))
 
-/-- **The search finds an AKS modulus in its range.** If `s` is an AKS modulus for `n` with
+/- **The search finds an AKS modulus in its range.** If `s` is an AKS modulus for `n` with
 `r ≤ s < r + fuel`, then the bounded search `aksRAux n fuel r` returns an AKS modulus for `n`
 that is at most `s`. -/
 theorem aksRAux_spec (n : ℕ) : ∀ fuel r s : ℕ, r ≤ s → s < r + fuel →

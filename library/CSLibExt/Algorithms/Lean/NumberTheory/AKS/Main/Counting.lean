@@ -42,7 +42,7 @@ open Polynomial
 
 variable {p : ℕ} [hp : Fact p.Prime] {F : Type*} [Field F] [Algebra (ZMod p) F]
 
-/-- **Polynomials of small degree are determined by their value at `ζ`.** Let $\zeta$ be a
+/- **Polynomials of small degree are determined by their value at `ζ`.** Let $\zeta$ be a
 primitive $r$-th root of unity and let every $u$ in a finite set $T$ of residues $u < r$ be the
 residue modulo $r$ of an exponent $m$ with property `good`. If every `good` exponent is
 introspective for $f$ and for $g$, both of degree less than $|T|$, and $f(\zeta) = g(\zeta)$, then
@@ -76,7 +76,7 @@ theorem introspective_eq_of_aeval_eq {ζ : F} {r : ℕ} (hζ : IsPrimitiveRoot �
   · intro u hu v hv huv
     exact hζ.pow_inj (hT u hu).1 (hT v hv).1 huv
 
-/-- **Few values when two introspective exponents collide modulo `r`.** If $\zeta^r = 1$ and
+/- **Few values when two introspective exponents collide modulo `r`.** If $\zeta^r = 1$ and
 $m_1 \ne m_2$ are congruent modulo $r$ and introspective for every $f_i$, $i \in I$, then the
 values $f_i(\zeta)$ are roots of $Y^{m_1} - Y^{m_2}$, so there are at most $\max(m_1, m_2)$ of
 them (Agrawal, Kayal and Saxena, Lemma 4.8). -/
@@ -101,7 +101,7 @@ theorem card_image_aeval_le_of_modEq [DecidableEq F] {ζ : F} {r m₁ m₂ : ℕ
   refine (natDegree_sub_le _ _).trans ?_
   exact max_le_max (natDegree_X_pow_le _) (natDegree_X_pow_le _)
 
-/-- **Many values of products of linear factors.** Under the hypotheses of
+/- **Many values of products of linear factors.** Under the hypotheses of
 `introspective_eq_of_aeval_eq`, if every `good` exponent is introspective for each $X - b$ with
 $b \in B$ and $|B| < |T|$, then the products $\prod_{b \in S} (X - b)$ over the subsets
 $S \subseteq B$ take $2^{|B|}$ distinct values at $\zeta$ (Agrawal, Kayal and Saxena,
@@ -128,7 +128,7 @@ theorem card_image_aeval_prod_X_sub_C [DecidableEq F] {ζ : F} {r : ℕ} (hζ : 
   rw [roots_prod_X_sub_C, roots_prod_X_sub_C] at this
   exact Finset.val_inj.mp this
 
-/-- **Distinct exponents of the form `q ^ i * p ^ j`.** If $q \ge 1$ and $q p$ is not a power of
+/- **Distinct exponents of the form `q ^ i * p ^ j`.** If $q \ge 1$ and $q p$ is not a power of
 the prime $p$, then $q^i p^j = q^{i'} p^{j'}$ forces $i = i'$ and $j = j'$ (Agrawal, Kayal and
 Saxena, Lemma 4.8, with $q = n / p$). -/
 theorem eq_of_pow_mul_pow_eq {q p i j i' j' : ℕ} (hp : p.Prime) (hq : 0 < q)

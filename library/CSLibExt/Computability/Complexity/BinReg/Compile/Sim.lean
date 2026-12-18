@@ -27,11 +27,11 @@ namespace Cslib.Complexity.BinReg.Compile
 
 open Turing Function MetaMathlibExt.TM2Program
 
-/-- **Simulation cost.** The number of machine steps allowed for `t` program steps from
+/- **Simulation cost.** The number of machine steps allowed for `t` program steps from
 registers of at most `B` bits. -/
 def cost (t B : ℕ) : ℕ := t * (8 * (B + t) + 8)
 
-/-- **The cost grows with the register length.** -/
+/- **The cost grows with the register length.** -/
 theorem cost_mono_left {t B B' : ℕ} (h : B ≤ B') : cost t B ≤ cost t B' :=
   Nat.mul_le_mul_left _ (by omega)
 
@@ -54,7 +54,7 @@ private theorem cost_one (B : ℕ) : 8 * B + 8 ≤ cost 1 B := by unfold cost; o
 
 variable {R N : ℕ} {G : ℕ → Option (Ins R)} {iIn iOut : Fin R}
 
-/-- **One primitive statement.** -/
+/- **One primitive statement.** -/
 private theorem sim_prim {op : Op} {i j k : Fin R} {a e : ℕ}
     (hG : G a = some (.prim op i j k e)) (ha : a + 1 ≤ N) {S : Stks R} {σ : Regs R}
     {B : ℕ} (hS : Good S σ B) (val : ℕ)
@@ -68,7 +68,7 @@ private theorem sim_prim {op : Op} {i j k : Fin R} {a e : ℕ}
   obtain ⟨v', S', r, hS'⟩ := prim_run (iIn := iIn) (iOut := iOut) hG' hS val hval v
   exact ⟨v', S', r.mono (cost_one B), hS'⟩
 
-/-- **The register machine simulates `Exec`.** -/
+/- **The register machine simulates `Exec`.** -/
 theorem sim {s : Stmt R} {σ σ' : Regs R} {t : ℕ} (h : Exec s σ σ' t) :
     ∀ (a e : ℕ), Placed G s a e → a + size s ≤ N → e ≤ N → ∀ (S : Stks R) (B : ℕ),
       Good S σ B → ∀ v : Bool, ∃ v' S', RunLe (mprog N G iIn iOut) (cost t B)

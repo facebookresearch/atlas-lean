@@ -40,30 +40,30 @@ namespace Cslib.Complexity.BinReg.Compile
 
 open Turing Function MetaMathlibExt.TM2Program
 
-/-- **Stacks of the register machine.** One stack per register, the operand stacks `A` and `B`,
+/- **Stacks of the register machine.** One stack per register, the operand stacks `A` and `B`,
 the scratch stack `T`, the input stack `X` and the output stack `O`. -/
 inductive Stk (R : ℕ)
   | reg (i : Fin R)
   | A | B | T | X | O
   deriving DecidableEq
 
-/-- **All stacks, listed.** -/
+/- **All stacks, listed.** -/
 def Stk.all (R : ℕ) : List (Stk R) := .X :: .O :: .A :: .B :: .T :: (List.finRange R).map .reg
 
-/-- **No stack is listed twice.** -/
+/- **No stack is listed twice.** -/
 theorem Stk.all_nodup (R : ℕ) : (Stk.all R).Nodup := by
   have h : ((List.finRange R).map Stk.reg).Nodup :=
     (List.nodup_finRange R).map fun _ _ h => Stk.reg.inj h
   simp [Stk.all, h]
 
-/-- **Every stack is listed.** -/
+/- **Every stack is listed.** -/
 theorem Stk.mem_all {R : ℕ} (k : Stk R) : k ∈ Stk.all R := by
   cases k <;> simp [Stk.all]
 
-/-- **Finitely many stacks.** -/
+/- **Finitely many stacks.** -/
 instance (R : ℕ) : Fintype (Stk R) := Fintype.ofList (Stk.all R) Stk.mem_all
 
-/-- **Labels of the register machine.** Three input labels, the labels of the instruction at
+/- **Labels of the register machine.** Three input labels, the labels of the instruction at
 each address `pc ≤ N` (with the transducer state for `tr` and the transducer's final Boolean for
 `clr`), the output label and the final label. -/
 inductive Lab (N : ℕ)
@@ -76,21 +76,21 @@ inductive Lab (N : ℕ)
 
 variable {R : ℕ} (N : ℕ)
 
-/-- **Addresses as labels.** An address, cut off at `N`. -/
+/- **Addresses as labels.** An address, cut off at `N`. -/
 def toPc (n : ℕ) : Fin (N + 1) := ⟨min n N, by omega⟩
 
-/-- **Addresses up to `N` are kept.** -/
+/- **Addresses up to `N` are kept.** -/
 theorem toPc_val {n : ℕ} (h : n ≤ N) : (toPc N n).val = n := by simp [toPc, h]
 
 variable {N}
 
-/-- **Exit of an instruction's transducer.** A statement clears its target next; a condition
+/- **Exit of an instruction's transducer.** A statement clears its target next; a condition
 jumps to its first target on `true` and its second on `false`. -/
 def exitL (pc : Fin (N + 1)) : Ins R → Bool → Lab N
   | .prim .., r => .clr pc r
   | .cond _ _ _ tt ff, r => .cpA1 (toPc N (if r then tt else ff))
 
-/-- **Marking a decoded input.** If the top of `T` (the last input bit) is `false`, push `true`
+/- **Marking a decoded input.** If the top of `T` (the last input bit) is `false`, push `true`
 onto the input register; then go to `inp3`. -/
 def markS (iIn : Fin R) : TM2.Stmt (BΓ (Stk R)) (Lab N) Bool :=
   .peek .T (fun _ o => decide (o = some false)) <| .branch id
@@ -98,7 +98,7 @@ def markS (iIn : Fin R) : TM2.Stmt (BΓ (Stk R)) (Lab N) Bool :=
 
 variable (N)
 
-/-- **Program of the register machine** for flat code `G`, input register `iIn` and output
+/- **Program of the register machine** for flat code `G`, input register `iIn` and output
 register `iOut`. -/
 def mprog (G : ℕ → Option (Ins R)) (iIn iOut : Fin R) :
     Lab N → TM2.Stmt (BΓ (Stk R)) (Lab N) Bool
@@ -133,7 +133,7 @@ def mprog (G : ℕ → Option (Ins R)) (iIn iOut : Fin R) :
   | .out => scanS (.reg iOut) .O .out .done
   | .done => .halt
 
-/-- **The register machine as a component.** The component for the decider host: the stacks,
+/- **The register machine as a component.** The component for the decider host: the stacks,
 alphabets, labels and program above. -/
 def comp (G : ℕ → Option (Ins R)) (iIn iOut : Fin R) : Host.Comp where
   K := Stk R

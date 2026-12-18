@@ -34,9 +34,15 @@ public section
 namespace Cslib.Complexity.BinReg
 
 open Compile in
-/-- **Binary register programs run in polynomial time.** If the program `prog`, started with `n`
-in register `iIn` and zero elsewhere, halts for every `n` within `q (size n)` steps with
-`g n` equal to whether register `iOut` is nonzero, then `g ∘ decodeNat` is in `P`. -/
+/-- **Register programs with polynomially many steps decide problems in P.** Let $g$ be a function
+from natural numbers to booleans. Suppose that some binary register program, started on each
+natural number $n$ held in one register with $0$ in the others, terminates within $q(s)$ steps,
+where $s$ is the number of binary digits of $n$ and $q$ is a fixed polynomial with natural
+coefficients, with a fixed output register nonzero exactly when $g(n)$ is true. Then the decision
+problem that accepts a bit string exactly when $g$ is true on the natural number Mathlib's binary
+decoding assigns to it belongs to P.
+
+Source: derived here. -/
 theorem mem_P_of_exec {R : ℕ} (prog : Stmt R) (iIn iOut : Fin R) (g : ℕ → Bool)
     (q : Polynomial ℕ)
     (h : ∀ n, ∃ σ' steps, Exec prog (initRegs iIn n) σ' steps ∧

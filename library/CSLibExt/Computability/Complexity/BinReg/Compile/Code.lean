@@ -25,7 +25,7 @@ addresses. `Placed G s a e` says that the instructions `G` contain `s` laid out 
 
 namespace Cslib.Complexity.BinReg.Compile
 
-/-- **Flat instructions.** `prim op i j k next` applies the operation `op` to registers `j` and
+/- **Flat instructions.** `prim op i j k next` applies the operation `op` to registers `j` and
 `k`, writes the result to register `i` and goes to address `next`; `cond op j k tt ff` evaluates
 the condition `op` on registers `j` and `k` and goes to `tt` or `ff`. -/
 inductive Ins (R : ℕ)
@@ -34,22 +34,22 @@ inductive Ins (R : ℕ)
 
 variable {R : ℕ}
 
-/-- **Operation of an instruction.** -/
+/- **Operation of an instruction.** -/
 def Ins.op : Ins R → Op
   | .prim op .. => op
   | .cond op .. => op
 
-/-- **First operand register of an instruction.** -/
+/- **First operand register of an instruction.** -/
 def Ins.j : Ins R → Fin R
   | .prim _ _ j _ _ => j
   | .cond _ j _ _ _ => j
 
-/-- **Second operand register of an instruction.** -/
+/- **Second operand register of an instruction.** -/
 def Ins.k : Ins R → Fin R
   | .prim _ _ _ k _ => k
   | .cond _ _ k _ _ => k
 
-/-- **Size of a laid-out program.** The number of instructions of a structured program: one per
+/- **Size of a laid-out program.** The number of instructions of a structured program: one per
 primitive statement and one per branch or loop condition. -/
 def size : Stmt R → ℕ
   | .seq s u => size s + size u
@@ -57,20 +57,20 @@ def size : Stmt R → ℕ
   | .loop _ b => 1 + size b
   | _ => 1
 
-/-- **Every program has an instruction.** -/
+/- **Every program has an instruction.** -/
 theorem one_le_size : ∀ s : Stmt R, 1 ≤ size s
   | .seq s u => by have := one_le_size s; simp only [size]; omega
   | .ite _ s u => by simp only [size]; omega
   | .loop _ b => by simp only [size]; omega
   | .zero _ | .inc _ | .copy _ _ | .add _ _ _ | .sub _ _ _ | .dbl _ | .half _ => le_rfl
 
-/-- **Instruction of a branch condition.** `lt i j` compares registers `i` and `j`; `odd i` reads
+/- **Instruction of a branch condition.** `lt i j` compares registers `i` and `j`; `odd i` reads
 register `i` (as both operands). -/
 def condIns : Cond R → ℕ → ℕ → Ins R
   | .lt i j, tt, ff => .cond .lt i j tt ff
   | .odd i, tt, ff => .cond .odd i i tt ff
 
-/-- **Condition operations.** The operation a condition instruction evaluates, with its value on
+/- **Condition operations.** The operation a condition instruction evaluates, with its value on
 the operand values. -/
 theorem condIns_eval (c : Cond R) (tt ff : ℕ) (σ : Regs R) :
     ∃ op j k, condIns c tt ff = .cond op j k tt ff ∧
@@ -89,7 +89,7 @@ theorem condIns_eval (c : Cond R) (tt ff : ℕ) (σ : Regs R) :
       rw [trun_odd, ha]
       rfl
 
-/-- **A program laid out in flat code.** `Placed G s a e`: the instructions `G` hold the
+/- **A program laid out in flat code.** `Placed G s a e`: the instructions `G` hold the
 structured program `s` at addresses `a` to `a + size s - 1`, with exit address `e`. -/
 def Placed (G : ℕ → Option (Ins R)) : Stmt R → ℕ → ℕ → Prop
   | .zero i, a, e => G a = some (.prim .zero i i i e)
@@ -105,7 +105,7 @@ def Placed (G : ℕ → Option (Ins R)) : Stmt R → ℕ → ℕ → Prop
         Placed G u (a + 1 + size s) e
   | .loop c b, a, e => G a = some (condIns c (a + 1) e) ∧ Placed G b (a + 1) a
 
-/-- **Placement reads only its own addresses.** -/
+/- **Placement reads only its own addresses.** -/
 theorem Placed.congr {G G' : ℕ → Option (Ins R)} :
     ∀ {s : Stmt R} {a e : ℕ}, Placed G s a e →
       (∀ pc, a ≤ pc → pc < a + size s → G' pc = G pc) → Placed G' s a e
@@ -128,7 +128,7 @@ theorem Placed.congr {G G' : ℕ → Option (Ins R)} :
       exact ⟨by rw [hG a le_rfl (by omega)]; exact h0,
         h1.congr fun pc h h' => hG pc (by omega) (by omega)⟩
 
-/-- **Flat code of a structured program.** The instruction at address `pc` of the layout of `s`
+/- **Flat code of a structured program.** The instruction at address `pc` of the layout of `s`
 at address `a` with exit address `e`, or `none` outside the layout. -/
 def code : Stmt R → ℕ → ℕ → ℕ → Option (Ins R)
   | .zero i, a, e, pc => if pc = a then some (.prim .zero i i i e) else none
@@ -145,7 +145,7 @@ def code : Stmt R → ℕ → ℕ → ℕ → Option (Ins R)
       else if pc < a + 1 + size s then code s (a + 1) e pc else code u (a + 1 + size s) e pc
   | .loop c b, a, e, pc => if pc = a then some (condIns c (a + 1) e) else code b (a + 1) a pc
 
-/-- **Flat code is empty outside its layout.** -/
+/- **Flat code is empty outside its layout.** -/
 theorem code_eq_none : ∀ (s : Stmt R) (a e pc : ℕ), (pc < a ∨ a + size s ≤ pc) →
     code s a e pc = none
   | .zero _, a, _, pc, h | .inc _, a, _, pc, h | .copy _ _, a, _, pc, h
@@ -170,7 +170,7 @@ theorem code_eq_none : ∀ (s : Stmt R) (a e pc : ℕ), (pc < a ∨ a + size s �
       · omega
       · exact code_eq_none b _ _ _ (by omega)
 
-/-- **Flat code is a layout.** The flat code of `s` at address `a` with exit `e` holds `s` at
+/- **Flat code is a layout.** The flat code of `s` at address `a` with exit `e` holds `s` at
 address `a` with exit `e`. -/
 theorem placed_code : ∀ (s : Stmt R) (a e : ℕ), Placed (code s a e) s a e
   | .zero _, _, _ | .inc _, _, _ | .copy _ _, _, _ | .add _ _ _, _, _ | .sub _ _ _, _, _

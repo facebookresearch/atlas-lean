@@ -25,10 +25,13 @@ namespace Cslib.Complexity.BinReg
 
 open Cslib.Algorithms.Lean.AKS.Ref Cslib.Complexity.BinReg.AKSModel
 
-/-- **The AKS test runs in polynomial time on binary register programs.** Some program over
-finitely many registers, started with `n` in an input register, halts within a number of steps
-polynomial in `Nat.size n` with an output register that is nonzero exactly when `aksRef n`
-holds. -/
+/-- **The AKS test as a register program.** Some binary register program over finitely many
+registers, started on each natural number $n$ held in one register with $0$ in the others,
+terminates within a number of steps bounded by a fixed polynomial in the number of binary digits
+of $n$, with a fixed output register nonzero exactly when the AKS primality test, run in
+natural-number arithmetic, accepts $n$.
+
+Source: derived here. -/
 theorem exists_prog_aksRef : ∃ (R : ℕ) (prog : Stmt R) (iIn iOut : Fin R) (q : Polynomial ℕ),
     ∀ n, ∃ σ' steps, Exec prog (initRegs iIn n) σ' steps ∧ steps ≤ q.eval (Nat.size n) ∧
       aksRef n = decide (σ' iOut ≠ 0) := by
