@@ -18,6 +18,7 @@ Every smallest safe state of $f$, a state $\sigma$ with $f(\sigma) \neq \top$ an
 ## Proof depends on
 
 - [Local actions](../abstract-separation-logic/local-actions.md)
+- [Subtraction of a substate in a separation algebra](subtraction-in-separation-algebras.md)
 
 ## Expansion
 

@@ -36,7 +36,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Extensive-form, repeated and Bayesian games](extensive-form-repeated-and-bayesian-games/README.md)
 - [Feasible and individually rational payoffs](feasible-and-individually-rational-payoffs/README.md)
 - [Best-response (support) condition](best-response-condition.md)
-- [Explicit encoding and size of finite games](explicit-encoding-and-size-of-finite-games.md)
+- [Explicit and succinct game representations](explicit-and-succinct-game-representations/README.md)
 - [Equilibrium search problems](equilibrium-search-problems.md)
 - [Equilibrium search is total and polynomially verifiable](equilibrium-search-is-total-and-polynomially-verifiable.md)
 - [Polynomial-time verification of (approximate) equilibria](polynomial-time-verification-of-equilibria.md)
