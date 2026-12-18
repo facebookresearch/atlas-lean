@@ -53,12 +53,12 @@ invertible by its quasi-isomorphism; no mapped-model isomorphism is supplied.
 Source: derived here. -/
 lemma coefficientHomologyReadout_model_reflects_zero [Ψ.Faithful] [Epi (τ.app P)]
     {K L : CochainComplex C ℤ} (q : K ⟶ L) (n : ℤ)
-    [HomologicalComplex.QuasiIsoAt q n]
+    [_root_.QuasiIsoAt q n]
     (x : CohomologyClass ((CochainComplex.singleFunctor C 0).obj P) K n) :
     coefficientHomologyReadout Φ Ψ τ P L n (CohomologyClass.postcompAddHom q x) = 0 ↔
       x = 0 := by
   letI : IsIso (HomologicalComplex.homologyMap q n) :=
-    (HomologicalComplex.quasiIsoAt_iff_isIso_homologyMap q n).1 inferInstance
+    (_root_.quasiIsoAt_iff_isIso_homologyMap q n).1 inferInstance
   constructor
   · intro h
     have hq := (coefficientHomologyReadout_reflects_zero Φ Ψ τ P L n
@@ -83,7 +83,7 @@ coming from the original source quotient are involved.
 Source: derived here. -/
 lemma coefficientHomologyReadout_model_injective [Ψ.Faithful] [Epi (τ.app P)]
     {K L : CochainComplex C ℤ} (q : K ⟶ L) (n : ℤ)
-    [HomologicalComplex.QuasiIsoAt q n] :
+    [_root_.QuasiIsoAt q n] :
     Function.Injective ((coefficientHomologyReadout Φ Ψ τ P L n).comp
       (CohomologyClass.postcompAddHom q)) := by
   intro x y h
@@ -106,7 +106,7 @@ The primitive belongs to $K$, without any projectivity premise on $\Phi P$.
 Source: derived here. -/
 lemma coefficientHomologyReadout_model_boundary_iff [Ψ.Faithful] [Epi (τ.app P)]
     {K L : CochainComplex C ℤ} (q : K ⟶ L) (n : ℤ)
-    [HomologicalComplex.QuasiIsoAt q n] (f : P ⟶ K.X n)
+    [_root_.QuasiIsoAt q n] (f : P ⟶ K.X n)
     (hf : f ≫ K.d n (n + 1) = 0) :
     coefficientHomologyReadout Φ Ψ τ P L n
         (CohomologyClass.postcompAddHom q
@@ -153,9 +153,9 @@ lemma coefficientHomologyReadout_injectiveModel_reflects_zero
     (x : CohomologyClass ((CochainComplex.singleFunctor C 0).obj P) I.cochainComplex n) :
     coefficientHomologyReadout Φ Ψ τ P J.cochainComplex n
         (CohomologyClass.postcompAddHom q x) = 0 ↔ x = 0 := by
-  letI : HomologicalComplex.QuasiIso (I.ι' ≫ q) := by rw [hq]; infer_instance
-  letI : HomologicalComplex.QuasiIso q :=
-    HomologicalComplex.quasiIso_of_comp_left I.ι' q
+  letI : _root_.QuasiIso (I.ι' ≫ q) := by rw [hq]; infer_instance
+  letI : _root_.QuasiIso q :=
+    _root_.quasiIso_of_comp_left I.ι' q
   exact coefficientHomologyReadout_model_reflects_zero Φ Ψ τ P q n x
 
 /-- **The native heterogeneous resolution map supplies its own augmentation equation.**

@@ -186,20 +186,20 @@ There is no boundedness, mapped projectivity or exactness assumption on $\Phi$.
 
 Source: derived here. -/
 lemma quasiIso_iff_coefficient_readout_tests (a : K ⟶ L) :
-    HomologicalComplex.QuasiIso a ↔ ∀ n : ℤ, ∀ i,
+    _root_.QuasiIso a ↔ ∀ n : ℤ, ∀ i,
       Function.Injective ((coefficientHomologyReadout Φ Ψ τ (P i) L n).comp
         (CohomologyClass.postcompAddHom a)) ∧
       ∀ y : CohomologyClass ((CochainComplex.singleFunctor C 0).obj (P i)) L n,
         ∃ x : CohomologyClass ((CochainComplex.singleFunctor C 0).obj (P i)) K n,
           coefficientHomologyReadout Φ Ψ τ (P i) L n (CohomologyClass.postcompAddHom a x) =
             coefficientHomologyReadout Φ Ψ τ (P i) L n y := by
-  rw [HomologicalComplex.quasiIso_iff]
+  rw [_root_.quasiIso_iff]
   constructor
   · intro h n
     exact (homologyMap_isIso_iff_coefficient_readout_tests Φ Ψ τ P hP n a).1
-      ((HomologicalComplex.quasiIsoAt_iff_isIso_homologyMap a n).1 (h n))
+      ((_root_.quasiIsoAt_iff_isIso_homologyMap a n).1 (h n))
   · intro h n
-    exact (HomologicalComplex.quasiIsoAt_iff_isIso_homologyMap a n).2
+    exact (_root_.quasiIsoAt_iff_isIso_homologyMap a n).2
       ((homologyMap_isIso_iff_coefficient_readout_tests Φ Ψ τ P hP n a).2 (h n))
 
 /-- **Actual coefficient readouts of original cycles characterize original exactness.**
