@@ -22,28 +22,13 @@ public import MathlibExt.NumberTheory.ShortWeierstrassTorsionIntegral
 public import MathlibExt.NumberTheory.SquarefreeArithmeticProgression
 public import MathlibExt.NumberTheory.SquarefreeOneModEight
 public import MathlibExt.NumberTheory.GeneralizedFruitDiophantineTwoUnramifiedDegreeOnePrimesNonemptyIffQuadratic
+public import MathlibExt.NumberTheory.GeneralizedFruitDiophantineWeierstrassTorsionNotPrimePowIntegral
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open NumberField Filter Topology
-
-/-- **Torsion points of non-prime-power order are integral.** Let $K$ be a number field with ring
-of integers $\mathcal{O}_K$, and let $E$ be a Weierstrass curve with coefficients in
-$\mathcal{O}_K$ whose base change to $K$ is an elliptic curve. If $P = (x, y) \in E(K)$ is a
-point of finite order $m \ge 2$ and $m$ is not a prime power, then $x$ and $y$ lie in
-$\mathcal{O}_K$.
-
-Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
-Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 5 (`integers-2026-A21-thm-5`),
-quoted from Silverman, *The Arithmetic of Elliptic Curves*. -/
-public theorem_wanted weierstrass_torsion_not_primePow_integral (K : Type*) [Field K]
-    [NumberField K] [DecidableEq K] (W : WeierstrassCurve (𝓞 K)) [(W.baseChange K).IsElliptic]
-    (x y : K) (h : (W.baseChange K).toAffine.Nonsingular x y)
-    (hm : 2 ≤ addOrderOf (WeierstrassCurve.Affine.Point.some x y h))
-    (hpp : ¬ IsPrimePow (addOrderOf (WeierstrassCurve.Affine.Point.some x y h))) :
-    x ∈ Set.range (algebraMap (𝓞 K) K) ∧ y ∈ Set.range (algebraMap (𝓞 K) K)
 
 /-- **Discriminant of the curve $E_\alpha$.** For every commutative ring $R$ and every
 $\alpha \in R$, the Weierstrass curve $E_\alpha : y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over $R$
