@@ -39,7 +39,7 @@ keeps the polygon-region hypothesis, which the construction does not use.
 
 ## References
 
-* [J. O'Rourke, *Art Gallery Theorems and Algorithms*][orourke1987artgallery]
+* [J. O'Rourke, *Art Gallery Theorems and Algorithms* (not read; unverified)][orourke1987artgallery]
 * [D. M. Mount, *CMSC 754: Computational Geometry*][mount2020cmsc754]
 -/
 @[expose] public section
@@ -106,12 +106,12 @@ interiors; and the union of the boundaries of the triangles in $T$ equals the un
 segments $[v_i, v_{i+1}]$ (indices modulo $n$) and of the closed segments $[v_i, v_j]$ for
 $(i, j) \in D$.
 
-Source: introduced here, for the internal diagonals and triangulations of a polygon of
-[J. O'Rourke, *Art Gallery Theorems and Algorithms*
-(§1.2.1, p. 4; §1.3.1, p. 12)][orourke1987artgallery] and the diagonals and triangulations of a
-simple polygon of [D. M. Mount, *CMSC 754: Computational Geometry*
+Source: introduced here, for the diagonals and triangulations of a simple polygon of
+[D. M. Mount, *CMSC 754: Computational Geometry*
 (Lecture 33, pp. 193–194)][mount2020cmsc754], which are described there for the closed region
-$P$ bounded by a simple polygon with vertices $v_0, \dots, v_{n-1}$. -/
+$P$ bounded by a simple polygon with vertices $v_0, \dots, v_{n-1}$; see also
+[J. O'Rourke, *Art Gallery Theorems and Algorithms*
+(§1.2.1, p. 4; §1.3.1, p. 12) (not read; unverified)][orourke1987artgallery]. -/
 def diagonalAndTriangulationDefinitionsOfCriteria {n : ℕ} (v : Fin n → ℝ × ℝ)
     (P : Set (ℝ × ℝ)) : DiagonalAndTriangulationDefinitions v P where
   IsDiagonal d := d.1 < d.2 ∧ v d.1 ≠ v d.2 ∧ openSegment ℝ (v d.1) (v d.2) ⊆ interior P
@@ -141,8 +141,8 @@ interior, without requiring a construction of the bounded Jordan region. Orderin
 indices only chooses one representation for each unoriented diagonal.
 
 Sources: J. O'Rourke, *Art Gallery Theorems and Algorithms*, Oxford University Press, 1987,
-Chapter 1, §1.3.1; D. M. Mount, *CMSC 754: Computational Geometry*, University of Maryland,
-Spring 2020, Lecture 33. -/
+Chapter 1, §1.3.1 (not read; unverified); D. M. Mount, *CMSC 754: Computational Geometry*,
+University of Maryland, Spring 2020, Lecture 33. -/
 def diagonalAndTriangulationDefinitions {n : ℕ}
     (v : Fin n → ℝ × ℝ) (P : Set (ℝ × ℝ)) (_hP : IsPolygonRegion v P) :
     DiagonalAndTriangulationDefinitions v P :=
