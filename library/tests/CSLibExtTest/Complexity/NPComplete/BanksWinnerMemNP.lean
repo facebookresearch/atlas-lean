@@ -17,8 +17,8 @@ The theorem in the form stated for the problem; the check on the cyclic tourname
 vertices, which passes with the maximal transitive set `{0, 1}` and fails with a set that is not
 maximal or not transitive and with a vertex list that misses a vertex; the verifier that NP
 membership provides, on that tournament and on a transitive tournament whose candidate is its
-bottom vertex; and a raw arc list that writes one arc in two ways, which decode to the same arc
-and which the multiplicity check counts together.
+bottom vertex; and raw lists that write one arc, or one vertex, in two ways, which decode to the
+same value and which the multiplicity check counts together.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BanksWinnerMemNP
@@ -124,6 +124,33 @@ private theorem decode_rawRepeated : bitDecode (α := BanksWinnerInstance) rawRe
 
 example : verify (rawRepeated, bitEncode (([0, 1, 2], [0, 1]) : List ℕ × List ℕ)) = false := by
   rw [verify_of_decode decode_rawRepeated (bitDecode_bitEncode _)]
+  decide
+
+-- A vertex list that writes `2` in two ways and leaves out `1`: its three raw frames differ, so
+-- the multiplicity check passes on them, but not on their canonical codes, and the verifier
+-- rejects the certificate.
+private def rawVertices : List Bool := delimit [false, true] ++ delimit [false] ++ delimit []
+
+private theorem decode_rawVertices : bitDecode (α := List ℕ) rawVertices = some [2, 2, 0] := by
+  decide +kernel
+
+example : FrameCount.countCheck false rawVertices [true, true] = true := by
+  decide +kernel
+
+example : FrameCount.countCheck false (natCodes rawVertices) [true, true] = false := by
+  rw [natCodes, countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp])
+    decode_rawVertices]
+  decide
+
+-- The certificate with that vertex list and the set `{0, 1}`.
+private def rawCertificate : List Bool := delimit rawVertices ++ bitEncode ([0, 1] : List ℕ)
+
+private theorem decode_rawCertificate :
+    bitDecode (α := List ℕ × List ℕ) rawCertificate = some ([2, 2, 0], [0, 1]) := by
+  decide +kernel
+
+example : verify (bitEncode cyclic, rawCertificate) = false := by
+  rw [verify_of_decode (bitDecode_bitEncode _) decode_rawCertificate]
   decide
 
 end CSLibExtTest.Complexity.NPComplete.BanksWinnerMemNP
