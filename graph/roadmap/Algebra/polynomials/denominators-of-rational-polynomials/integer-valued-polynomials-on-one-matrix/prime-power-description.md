@@ -27,7 +27,8 @@ The right side is a sum of $D[X]$-submodules of $K[X]$, not a direct-sum asserti
 
 ## Depends on
 
-- [Principal ideal ring and principal ideal domain](../../../../RingTheory/factorization-domains/principal-ideal-ring.md) specifies the hypothesis on $D$; [Prime elements in a commutative monoid with zero](../../../divisibility-and-gcd/prime-elements.md) gives the prime elements, with associates differing by multiplication by a unit of $D$.
+- [Principal ideal ring and principal ideal domain](../../../../RingTheory/factorization-domains/principal-ideal-ring.md) specifies the hypothesis on $D$; [Prime elements in a commutative monoid with zero](../../../divisibility-and-gcd/prime-elements.md) gives the prime elements, with associates differing by multiplication by a [unit](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) of $D$.
+- [Fraction classes of an integral domain form a field](../../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives the fraction field $K$, with $D\subseteq K$ through the canonical embedding.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) supplies the scalar polynomial rings over $D$ and $K$, with $D[X]$ included in $K[X]$ coefficientwise.
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md) supplies reduction modulo $p^jD$: membership in $N_{p^j}(A)$ means that evaluation vanishes after entrywise reduction to that quotient.
 
