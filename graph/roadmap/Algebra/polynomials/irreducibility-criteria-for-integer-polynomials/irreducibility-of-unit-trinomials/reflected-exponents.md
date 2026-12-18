@@ -1,8 +1,8 @@
 # The mirror of a trinomial keeps its outer exponents
 
-Let $R$ be a unital semiring, not necessarily commutative. Fix $0\leq k<m<n$ and $u,v,w\in R$ with $u\neq0$ and $w\neq0$. For $f=uX^k+vX^m+wX^n$, its mirror is
-
 For a nonzero polynomial $h$ with least and greatest supported exponents $a,b$, its mirror is $h^\star=\sum_{i\in\operatorname{supp} h} [X^i]h\,X^{a+b-i}$; the mirror of zero is zero.
+
+Let $R$ be a unital semiring, not necessarily commutative. Fix $0\leq k<m<n$ and $u,v,w\in R$ with $u\neq0$ and $w\neq0$. For $f=uX^k+vX^m+wX^n$, its mirror is
 
 $$f^\star=wX^k+vX^{n-m+k}+uX^n.$$
 

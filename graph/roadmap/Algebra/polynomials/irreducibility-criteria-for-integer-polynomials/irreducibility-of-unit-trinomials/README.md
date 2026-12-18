@@ -1,4 +1,4 @@
-# Irreducibility of unit trinomials
+# Unit trinomials
 
 A polynomial $f\in\mathbb Z[X]$ is a **unit trinomial** if there are nonnegative integers $k<m<n$ and signs $u,v,w\in\{-1,1\}$ such that
 
