@@ -7,3 +7,6 @@ Finitely presented groups whose Dehn function is small, or which are combable or
 - [The conjugacy and power conjugacy problems are independent](conjugacy-versus-power-conjugacy.md)
 - [Some combable group has unsolvable conjugacy problem](combable-group-unsolvable-conjugacy.md)
 - [Some Cayley automatic group has undecidable conjugacy problem](cayley-automatic-undecidable-conjugacy.md)
+- [Van Kampen diagram over a finite presentation](van-kampen-diagram.md)
+- [Minimum van Kampen filling area of a word](minimum-van-kampen-filling-area.md)
+- [Hub cell in a van Kampen diagram](hub-cell.md)

@@ -8,17 +8,25 @@ A finitely presented group with quadratic Dehn function has decidable word probl
 
 ## Depends on
 
+
 - [Group](../../../group-basics/group.md)
 - [Solvable conjugacy problem for a quotient of a free group](../../decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Van Kampen diagram over a finite presentation](van-kampen-diagram.md)
+- [Minimum van Kampen filling area of a word](minimum-van-kampen-filling-area.md)
+- [Hub cell in a van Kampen diagram](hub-cell.md)
 
 ## Expansion
 
-The group is built from an $S$-machine, a group-theoretic model of computation, simulating a Turing machine with non-recursive language of accepted inputs, embedded into a group with quadratic Dehn function following Olshanskii's earlier constructions of groups with small Dehn functions. As a group the $S$-machine is a multiple HNN extension of a free group, and the group $G$ is obtained from it by adjoining a hub relation; accepted inputs correspond to conjugacy of certain words with a fixed one, so conjugacy is undecidable, while the hubs and the disks they form make every word trivial in $G$ admit a van Kampen diagram of quadratic area. The bound concerns a minimal filling: other van Kampen diagrams of the same word can have larger area.
+The construction adapts earlier small-Dehn-function methods. It starts with a unary-input Turing machine whose accepted language is nonrecursive. The remaining machine steps are to specify the S-machine and its simulation, prove the correspondence between accepted inputs and accepting computations, and account for the augmentation that lets configurations in long computations be reached in linear time and space. The group construction must give the augmented machine's presentation, show that it is a multiple HNN extension of a free group, and specify the quotient by the hub relators. The actual presentation lists two hub relators, one of which follows from the other together with the remaining relations. The conjugacy reduction must show that the word encoding an input is conjugate to the fixed accept word exactly when the input is accepted; this uses computation trapezia and the exclusion of disks from the relevant minimal annular diagrams.
+
+For the area argument, one must relate the minimum diagram area of each null word to its least number of conjugated relators. The quadratic upper bound requires the construction and area estimates for disks built around hubs, the control of diagram pieces without hubs, and the replacement of large trapezia by smaller fillings to produce a quadratic-area diagram for every null word. The minimum filling area is the quantity bounded; the comparison with larger fillings of the same boundary word is a separate part of the diagram argument. A matching quadratic lower bound is also needed.
 
 ## Sources
 
