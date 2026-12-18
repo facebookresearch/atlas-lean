@@ -1,6 +1,6 @@
 # The quotient of two regular holomorphic equations for a hypersurface
 
-Suppose two local holomorphic equations $g_i$ and $g_j$ define the same complex hypersurface $M$ on the overlap $W$ of their coordinate neighborhoods in $\mathbb C^n$. Thus each vanishes precisely on $M\cap W$, and its complex differential is nonzero there. The quotient $g_i/g_j$, initially defined on $W\setminus M$, extends to a nowhere-zero holomorphic function $h$ on $W$. In particular, $g_i=h g_j$ even at the common zeros. This concerns the overlap; it does not assert the existence of one defining equation on the whole ambient domain.
+Suppose two local holomorphic equations $g_i$ and $g_j$ define the same complex hypersurface $M$ on the overlap $W$ of their neighborhoods in $\mathbb C^n$. Thus each vanishes precisely on $M\cap W$, and its complex differential is nonzero at every point of $W$. The quotient $g_i/g_j$, initially defined on $W\setminus M$, extends to a nowhere-zero holomorphic function $h$ on $W$. In particular, $g_i=h g_j$ even at the common zeros. This concerns the overlap; it does not assert the existence of one defining equation on the whole ambient domain.
 
 ## Depends on
 
