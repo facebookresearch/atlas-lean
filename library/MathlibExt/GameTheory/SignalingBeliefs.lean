@@ -288,14 +288,18 @@ theorem not_exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSender
   linarith
 
 /-- **Conditioning the history law on an information set**: with valid sender rows and a message
-`m` of positive probability, `PMF.filter` of the history law on the information set of `m` gives
-the normalized Bayes update at each history `(t, m)` of the set. -/
+`m` whose information set meets the support of the history law, as `PMF.filter` requires,
+`PMF.filter` of the history law on the information set of `m` gives the normalized Bayes update at
+each history `(t, m)` of the set. That condition says exactly that `m` has positive probability
+(`exists_mem_support_historyLaw`, `not_exists_mem_support_historyLaw`). -/
 theorem historyLaw_filter_apply {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
-    (hpos : 0 < G.cellReach σ m)
     (hne : ∃ h ∈ (↑(infoSet (T := T) m) : Set (T × M)), h ∈ (G.historyLaw hσ).support) (t : T) :
     (G.historyLaw hσ).filter ↑(infoSet (T := T) m) hne (t, m) =
       ENNReal.ofReal (finitePosterior G.prior (fun t => σ t m) t) := by
   classical
+  -- A zero-weight information set misses the support, so `hne` forces positive weight.
+  have hpos : 0 < G.cellReach σ m := lt_of_le_of_ne (G.cellReach_nonneg hσ m)
+    fun h0 => G.not_exists_mem_support_historyLaw hσ h0.symm hne
   have hmem : (t, m) ∈ (↑(infoSet (T := T) m) : Set (T × M)) := mem_infoSet.2 rfl
   have hsum : ∑' a, (↑(infoSet (T := T) m) : Set (T × M)).indicator (G.historyLaw hσ) a =
       ENNReal.ofReal (G.cellReach σ m) := by
