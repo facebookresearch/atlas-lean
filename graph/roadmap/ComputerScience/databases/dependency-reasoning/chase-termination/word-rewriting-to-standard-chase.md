@@ -21,9 +21,11 @@ None.
 
 ## Expansion
 
-- The encoding of rewrite rules and words by dependencies and path instances (§5, pp. 242–243).
-- The correspondence between derivations and chase results on encoded words (§5, Theorem 5.6 for the core chase and the transfer in Theorem 5.15).
-- The treatment of arbitrary inputs, including the saturation rules for cyclic instances (§5, pp. 246–249).
+- Handle systems with an empty left-hand side separately by mapping them to a fixed set of dependencies for which some finite instance has no terminating standard chase branch.
+- For rules with nonempty left-hand sides, give the encoding of rules and words by dependencies and path instances (§5, pp. 242–243).
+- Relate derivations to chase results on encoded words (§5, Theorem 5.6 for the core chase).
+- For acyclic instances, correct the path correspondence in Lemma 5.12 to cover constant vertices as well as labelled nulls (path definition, p. 243; Lemma 5.12, p. 248). Show how the corrected argument yields a terminating standard chase branch when the rewriting system terminates uniformly (Theorem 5.15, p. 249).
+- For cyclic instances, account for the branch that first closes the instance under the active-domain, transitive-closure and saturation rules (§5, pp. 246–249).
 
 ## Sources
 
