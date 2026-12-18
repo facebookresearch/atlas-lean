@@ -13,6 +13,7 @@ Let $\tilde P$, with its [invertible sheaf](../../schemes-and-morphisms/projecti
 ## Proof depends on
 
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
+- [Noetherian ring](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md)
 
 ## Expansion
 
@@ -20,9 +21,10 @@ Let $\tilde P$, with its [invertible sheaf](../../schemes-and-morphisms/projecti
 - Prove that every irreducible component of $\tilde P \times_A A/I$ is proper over $A/I$ (Mumford, 1972, Proposition 3.3).
 - Prove that the [closure](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md) $\bar U_0$ of $U \times_A A/I$ in $\tilde P \times_A A/I$ is proper over $S_0$, for $U$ as in the definition of a relatively complete model (Mumford, 1972, Corollary 3.5).
 - Prove that there is a finite subset $F \subset Y$ such that $S_y(\bar U_0) \cap S_z(\bar U_0) \neq \emptyset$ implies $y - z \in F$ (Mumford, 1972, Proposition 3.6).
-- Find a source for the fact that an invertible sheaf on a scheme proper over $A/I^n$ is ample when its pull-back along a finite surjective morphism from a scheme proper over $A/I^n$ is ample.
+- Prove that an invertible sheaf on a scheme proper over a [Noetherian ring](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md) is ample if its pull-back along a finite surjective morphism from another scheme proper over that ring is ample; this applies over $A/I^n$ (The Stacks project authors, 2026, Tag 0B5V).
 - Prove that a finite group acting freely on a projective scheme and on an ample invertible sheaf on it has a projective quotient to which the sheaf descends as an ample sheaf (stated without proof in Mumford, 1972, proof of Theorem 3.10).
 
 ## Sources
 
 - D. Mumford, "An analytic construction of degenerating abelian varieties over complete rings", *Compositio Math.* 24 (1972), 239–272, <http://www.numdam.org/item?id=CM_1972__24_3_239_0>: Lemma 3.4, Proposition 3.3, Corollary 3.5, Proposition 3.6 and Theorem 3.10.
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)): Cohomology of Schemes, Tag 0B5V; copy read: `coherent.tex` at that commit, SHA-256 702ca51850d0f9a615888dc0ced8100e104c98961e05a48b32c3ddf6eda61604.
