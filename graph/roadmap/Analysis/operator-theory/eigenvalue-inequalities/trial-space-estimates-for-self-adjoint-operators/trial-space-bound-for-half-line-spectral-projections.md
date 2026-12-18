@@ -1,4 +1,4 @@
-# Trial-space bounds for half-line spectral projections
+# Trial-space bound for half-line spectral projections
 
 Let $A$ be a self-adjoint operator on a separable complex Hilbert space $H$. Denote its spectral projections by $P_A$, its quadratic form by $q_A$, and the domain of this form by $Q(A)$.
 
