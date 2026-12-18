@@ -680,7 +680,8 @@
      {"slug": "automorphisms-of-free-groups", "title": "Automorphisms of free groups", "description": "The groups Aut(F_n) and Out(F_n): fixed points and fixed subgroups of automorphisms, word problem, automaticity, linearity of IA-automorphisms, embeddings of free products into Aut(F_n)."}
     ]},
     {"slug": "presentations-and-decision-problems", "title": "Presentations and decision problems", "description": "Combinatorial group theory: presentations, one-relator groups, HNN extensions and embeddings, SQ-universality, finitely presented simple groups, the word and conjugacy problems (Novikov–Boone, Boone–Higman), Andrews–Curtis moves, generic properties of presentations and torsion quotients.", "msc": ["20F05", "20F06", "20F10", "20E06"], "subfields": [
-     {"slug": "braid-and-artin", "title": "Braid and Artin groups", "description": "Braid groups, pure braid groups and Artin–Tits groups of Coxeter matrices: endomorphisms, roots, conjugators and conjugacy questions."}
+     {"slug": "braid-and-artin", "title": "Braid and Artin groups", "description": "Braid groups, pure braid groups and Artin–Tits groups of Coxeter matrices: endomorphisms, roots, conjugators and conjugacy questions."},
+     {"slug": "products-extensions-and-words-in-presented-groups", "title": "Products, extensions and words in presented groups", "description": "Free products of groups and monoids, free products with amalgamation, HNN extensions with Britton's lemma, and reduced words, lengths and inversions in Coxeter groups.", "msc": ["20E06", "20F05", "20F55"]}
     ]},
     {"slug": "orderable-groups", "title": "Orderable groups", "description": "Left-, right- and bi-orderable groups: spaces of orders, generalized torsion, unique product groups, relatively convex subgroups, orderability of homeomorphism groups and amalgams, and decision problems for orderable groups.", "msc": ["06F15", "20F60"], "subfields": []},
     {"slug": "varieties-and-equations", "title": "Varieties, quasivarieties and equations", "description": "Groups defined by laws and quasi-identities: varieties, relatively free groups, test ranks, quasivarieties and their lattices, Hall's verbal conjectures, plus equations over groups, equationally Noetherian groups, geometric equivalence and elementary theories of groups.", "msc": ["20E10", "20F70", "03C60"], "subfields": [
@@ -10725,15 +10726,15 @@
   "Mathlib/GroupTheory/Complement": {"to": "GroupTheory/extensions-and-cohomology", "title": "Complements and transversals of subgroups"},
   "Mathlib/GroupTheory/Congruence": {"to": "GroupTheory/semigroups-and-monoids", "title": "Congruences and quotients of monoids"},
   "Mathlib/GroupTheory/Congruence/Star": {"to": "Algebra/star-structures", "title": "Involutions on quotients by congruences"},
-  "Mathlib/GroupTheory/Coprod/Basic": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Free products of groups and monoids"},
+  "Mathlib/GroupTheory/Coprod/Basic": {"to": "GroupTheory/presentations-and-decision-problems/products-extensions-and-words-in-presented-groups", "title": "Binary coproducts of unital magmas"},
   "Mathlib/GroupTheory/CoprodI": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Free products of groups and monoids"},
   "Mathlib/GroupTheory/Coset/Basic": {"to": "GroupTheory/group-basics", "title": "Cosets and coset spaces"},
   "Mathlib/GroupTheory/Coset/Card": {"to": "GroupTheory/group-basics", "title": "Lagrange's theorem and the index of a subgroup"},
   "Mathlib/GroupTheory/Coset/Defs": {"to": "GroupTheory/group-basics", "title": "Cosets and coset spaces"},
   "Mathlib/GroupTheory/CosetCover": {"to": "GroupTheory/combinatorics-in-groups", "title": "Neumann's lemma on coverings by cosets"},
   "Mathlib/GroupTheory/Coxeter/Basic": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Coxeter matrices and Coxeter systems"},
-  "Mathlib/GroupTheory/Coxeter/Inversion": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Reduced words and inversions in Coxeter groups"},
-  "Mathlib/GroupTheory/Coxeter/Length": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Reduced words and inversions in Coxeter groups"},
+  "Mathlib/GroupTheory/Coxeter/Inversion": {"to": "GroupTheory/presentations-and-decision-problems/products-extensions-and-words-in-presented-groups", "title": "Right inversions of a Coxeter group element"},
+  "Mathlib/GroupTheory/Coxeter/Length": {"to": "GroupTheory/presentations-and-decision-problems/products-extensions-and-words-in-presented-groups", "title": "Coxeter length"},
   "Mathlib/GroupTheory/Coxeter/Matrix": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Coxeter matrices and Coxeter systems"},
   "Mathlib/GroupTheory/DedekindFinite": {"to": "GroupTheory/semigroups-and-monoids", "title": "Direct finiteness of finite monoids"},
   "Mathlib/GroupTheory/Descent": {"to": "GroupTheory/generation", "title": "Finite generation by descent"},
