@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.MaynardSieve.CoprimeRemoval
 import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Arith
 import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Basic
 import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Quadratic
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Tactic
 import MathlibExt.NumberTheory.MaynardSieve.RiemannSum.LogWeightedSums
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Asymptotic
@@ -27,7 +28,7 @@ squarefree `r₁ ⋯ r_k` coprime to `W`, and the quadratic form `Q₁` of the s
 from it, `Q₁ / ((φ(W)/W) L)^k → I_k(F)`.
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemmas 5.1 and 6.2-6.3.
+(numbering of arXiv:1311.4600v3), Lemma 5.1, display (6.3) and Lemma 6.2.
 -/
 
 /-!
@@ -113,14 +114,21 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 
 open Finset Filter Topology MathlibExt.NumberTheory.GPYMaynard
 
-/-- Maynard's smooth choice `y_r = F(log r₁ / L, …, log r_k / L)` for `r ∈ [1, M]^k` with `∏ rᵢ`
-squarefree, coprime to `W` and at most `M`, and `y_r = 0` otherwise. -/
+/-- **Maynard's smooth choice of `y`.** `maynardY k F L M W r = F(log r₁ / L, …, log r_k / L)`
+for `r ∈ [1, M]^k` with `∏ rᵢ` squarefree, coprime to `W` and at most `M`, and `0` otherwise.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), display (6.3), with `L = log R`; the explicit cutoff `∏ rᵢ ≤ M` (Maynard's
+support condition `r < R` from Section 5) is written into the definition here. -/
 noncomputable def maynardY (k : ℕ) (F : (Fin k → ℝ) → ℝ) (L : ℝ) (M W : ℕ)
     (r : Fin k → ℕ) : ℝ :=
   if r ∈ sieveBox k M ∧ Squarefree (∏ i, r i) ∧ Nat.Coprime (∏ i, r i) W ∧ ∏ i, r i ≤ M then
     F (fun i => Real.log (r i) / L) else 0
 
-/-- **Maynard's `y` is supported on squarefree products coprime to `W` and at most `M`.** -/
+/-- **Maynard's `y` is supported on squarefree products coprime to `W` and at most `M`:**
+`maynardY k F L M W` satisfies `IsSieveSupported M W`.
+
+Source: derived here. -/
 theorem isSieveSupported_maynardY (k : ℕ) (F : (Fin k → ℝ) → ℝ) (L : ℝ) (M W : ℕ) :
     IsSieveSupported M W (maynardY k F L M W) := by
   intro r hr
@@ -128,7 +136,10 @@ theorem isSieveSupported_maynardY (k : ℕ) (F : (Fin k → ℝ) → ℝ) (L : �
   by_contra h
   exact hr (ite_eq_right h)
 
-/-- **Maynard's `y` is bounded by `sup |F|`.** -/
+/-- **Maynard's `y` is bounded by a bound for `F`:** if `|F x| ≤ C` for all `x`, then
+`|maynardY k F L M W r| ≤ C` for all `r`.
+
+Source: derived here. -/
 theorem abs_maynardY_le {k : ℕ} {F : (Fin k → ℝ) → ℝ} {C : ℝ} (hC : ∀ x, |F x| ≤ C)
     (L : ℝ) (M W : ℕ) (r : Fin k → ℕ) : |maynardY k F L M W r| ≤ C := by
   unfold maynardY
@@ -136,7 +147,11 @@ theorem abs_maynardY_le {k : ℕ} {F : (Fin k → ℝ) → ℝ} {C : ℝ} (hC : 
   · exact hC _
   · simpa using (abs_nonneg _).trans (hC 0)
 
-/-- For `M = ⌊e^L⌋`, the product bound in the support of `y` is automatic. -/
+/-- **For `M = ⌊e^L⌋` the product bound in the support of `y` is automatic.** Suppose
+`F x ≠ 0` implies `x₁ + ⋯ + x_k < 1`, and let `L > 0` and `rᵢ ≥ 1` for all `i`. If
+`F(log r₁ / L, …, log r_k / L) ≠ 0`, then `∏ rᵢ ≤ ⌊e^L⌋`.
+
+Source: derived here. -/
 theorem prod_le_of_F_ne_zero {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hFs : ∀ x, F x ≠ 0 → ∑ i, x i < 1) {L : ℝ} (hL : 0 < L) {r : Fin k → ℕ}
     (hr : ∀ i, 1 ≤ r i) (hF : F (fun i => Real.log (r i) / L) ≠ 0) :
@@ -161,7 +176,10 @@ private theorem sfWeight_eq (W : ℕ) (f : ℕ → ℝ) (u : ℕ) :
   rw [← Int.cast_pow, ArithmeticFunction.moebius_sq]
   by_cases h1 : Squarefree u <;> by_cases h2 : Nat.Coprime u W <;> simp [h1, h2]
 
-/-- **Sums of the squarefree weight as Möbius-weighted sums over integers coprime to `W`.** -/
+/-- **Sums of the squarefree weight as Möbius-weighted sums over integers coprime to `W`:**
+`∑_{u ∈ s} sfWeight W f u = ∑_{u ∈ s, (u, W) = 1} μ(u)² f(u)` for every finite set `s`.
+
+Source: derived here. -/
 theorem sum_sfWeight_eq (W : ℕ) (f : ℕ → ℝ) (s : Finset ℕ) :
     ∑ u ∈ s, sfWeight W f u = ∑ u ∈ s with Nat.Coprime u W,
       ((ArithmeticFunction.moebius u : ℤ) : ℝ) ^ 2 * f u := by
@@ -170,7 +188,7 @@ theorem sum_sfWeight_eq (W : ℕ) (f : ℕ → ℝ) (s : Finset ℕ) :
 
 /-- **The diagonal form of `S₁` for Maynard's `y`.** With `M = ⌊e^L⌋`, `∑_u y_u² / ∏ φ(uᵢ) = ∑_{∏ uᵢ
 squarefree, coprime to W} (∏ 1/φ(uᵢ)) F(log u / L)²` (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Lemma 6.3). -/
+arXiv:1311.4600v3, proof of Lemma 6.2, display (6.4)). -/
 private theorem sum_maynardY_sq_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hFs : ∀ x, F x ≠ 0 → ∑ i, x i < 1) {L : ℝ} (hL : 0 < L) (W : ℕ) :
     ∑ u ∈ sieveBox k ⌊Real.exp L⌋₊, maynardY k F L ⌊Real.exp L⌋₊ W u ^ 2 /
@@ -197,8 +215,11 @@ private theorem sum_maynardY_sq_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
 let `W(N) ≥ 1` be divisible by every prime `p ≤ D(N)` with `D(N) → ∞`, let `L(N) > 0`, and
 suppose `(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) / ((φ(W)/W) L) → 0`. With `M = ⌊e^L⌋` and Maynard's
 `y_r = F(log r / L)`, the quadratic form `∑_{d,e} λ_d λ_e / ∏ [dᵢ, eᵢ]` over cross-coprime pairs,
-divided by `((φ(W)/W) L)^k`, tends to `I_k(F)` (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Lemma 5.1 and Lemma 6.3). -/
+divided by `((φ(W)/W) L)^k`, tends to `I_k(F)`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Lemma 5.1 and Lemma 6.2 (displays (6.4)-(6.9)), stated for the quadratic
+form alone; the hypotheses on `W`, `D` and `L` in this form are derived here. -/
 theorem tendsto_sieveQ₁_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile k F) {W D : ℕ → ℕ}
     {L : ℕ → ℝ} (hW : ∀ N, 1 ≤ W N) (hWD : ∀ N p, p.Prime → p ≤ D N → p ∣ W N)
@@ -242,10 +263,10 @@ theorem tendsto_sieveQ₁_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     simp only [hEdef, hcdef]; ring
   -- the Riemann sum over all tuples
   have hRS := tendsto_sum_prod_mul_div_pow k (T := 1) zero_le_one
-    (IsSmoothMaynardProfile.contDiff_sq hF)
+    ((hF.1.of_le (by exact_mod_cast le_top)).pow 2)
     (fun x ⟨i, hi⟩ => by rw [IsSmoothMaynardProfile.apply_eq_zero_of_one_le hF hi]; ring)
     ha0 hc hL hA hEc
-  rw [setIntegral_sq_eq_maynardI] at hRS
+  rw [show (∫ x in Set.Icc (0 : Fin k → ℝ) (fun _ => 1), F x ^ 2) = maynardI k F from rfl] at hRS
   simp only [one_mul] at hRS
   have hCF0 : 0 ≤ CF := (abs_nonneg _).trans (hCF 0)
   -- notation for the three sums

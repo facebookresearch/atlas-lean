@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.MaynardSieve.Profile.Marginal
 import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Arith
 import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Basic
 import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Quadratic
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Tactic
 import MathlibExt.NumberTheory.MaynardSieve.SieveGSums
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Asymptotic
@@ -38,7 +39,7 @@ The proof combines the diagonalisation of `Q₂` (`abs_sieveS2_sub_le`), the asy
 (`tendsto_sum_prod_maynardMarginal_sq_div`).
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemmas 5.2-5.3 and 6.2-6.3.
+(numbering of arXiv:1311.4600v3), Lemmas 5.2, 5.3 and 6.3.
 -/
 
 /-!
@@ -323,7 +324,8 @@ and divisible by every prime `p ≤ D(N)` with `D(N) → ∞`, `L(N) > 0`, and s
 `(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) / ((φ(W)/W) L) → 0`. With `M = ⌊e^L⌋`,
 `∑_u ∏_{i ≠ m} (g(uᵢ)/φ(uᵢ)²) F_m(log u / L)²` over `u ∈ [1, M]^k` with `u_m = 1` and `∏ uᵢ`
 squarefree and coprime to `W`, divided by `((φ(W)/W) L)^{k-1}`, tends to `J_k^{(m)}(F)`
-(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Lemma 6.3). -/
+(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of Lemma 6.3, displays
+(6.16)-(6.21)). -/
 private theorem tendsto_sum_prod_maynardMarginal_sq_div
     (hF : MaynardSieve.IsSmoothMaynardProfile k F)
     (m : Fin k) {W D : ℕ → ℕ} {L : ℕ → ℝ} (hW : ∀ N, 1 ≤ W N) (h2W : ∀ N, 2 ∣ W N)
@@ -565,7 +567,7 @@ marginal of `F` (`maynardMarginal`). The error is explicit:
 * `self_div_totient_mul_le`: the bound of that second error in terms of `W` and `L` alone.
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemma 5.3 and Lemma 6.2.
+(numbering of arXiv:1311.4600v3), Lemma 5.3 and the proof of Lemma 6.3, displays (6.10)-(6.14).
 -/
 
 @[expose] public section
@@ -649,7 +651,8 @@ private theorem abs_sum_maynardY_update_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF
 /-- **Uniform bound for `y^{(m)}`.** For Maynard's smooth choice `y_r = F(log r / L)` with
 `|F| ≤ C_F` and `M = ⌊e^L⌋`, every `y^{(m)}_r` is at most
 `C_F (1 + k e^{2(k+1)}) ∑_{u ≤ M, (u, W) = 1} μ(u)²/φ(u)` in absolute value (Maynard, *Small gaps
-between primes*, arXiv:1311.4600v3, Lemma 5.3). -/
+between primes*, arXiv:1311.4600v3, Lemma 5.3; compare the bound for `y^{(m)}_max` after (6.10)).
+-/
 private theorem abs_sieveYm_maynardY_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF) (L : ℝ) {W D : ℕ}
     (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (m : Fin k) (r : Fin k → ℕ) :
     |sieveYm ⌊Real.exp L⌋₊ m (maynardY k F L ⌊Real.exp L⌋₊ W) r| ≤
@@ -693,10 +696,11 @@ private theorem abs_sieveYm_maynardY_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF) (
   nlinarith
 
 /-- **The approximation of `y^{(m)}`** (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Lemma 5.3 and Lemma 6.2). Let `F` be a smooth Maynard profile with `|F| ≤ C_F`
-whose slices along the `m`-th coordinate have variation at most `K` on `[0, 1]`, and let `C₀` bound
-the error of `∑_{u ≤ x, (u, Q) = 1} μ(u)²/φ(u) = (φ(Q)/Q) log x + O(C₀ (Q/φ(Q)) (1 + ∑_{p ∣ Q}
-log p / p))`. For `M = ⌊e^L⌋`, Maynard's `y_r = F(log r / L)` and `r` in the box with `∏ rᵢ`
+arXiv:1311.4600v3, Lemma 5.3 and display (6.13) in the proof of Lemma 6.3). Let `F` be a smooth
+Maynard profile with `|F| ≤ C_F` whose slices along the `m`-th coordinate have variation at
+most `K` on `[0, 1]`, and let `C₀` bound the error of
+`∑_{u ≤ x, (u, Q) = 1} μ(u)²/φ(u) = (φ(Q)/Q) log x + O(C₀ (Q/φ(Q)) (1 + ∑_{p ∣ Q} log p / p))`.
+For `M = ⌊e^L⌋`, Maynard's `y_r = F(log r / L)` and `r` in the box with `∏ rᵢ`
 squarefree and coprime to `W` and `r_m = 1`,
 `|y^{(m)}_r - (φ(W)/W) L (∏_{i ≠ m} g(rᵢ)/φ(rᵢ)) F_m(log r / L)|` is at most
 `k C_F T σ_D σ^k + K C₀ (Q/φ(Q)) (1 + ∑_{p ∣ Q} log p / p)` with `Q = W ∏ rᵢ`, where `T, σ_D, σ`
@@ -811,8 +815,9 @@ private theorem abs_sieveYm_maynardY_sub_le (hF : MaynardSieve.IsSmoothMaynardPr
     exact h
   have hE'0 : 0 ≤ E' := (abs_nonneg _).trans (hA 1 le_rfl (by simpa using (hL.le)))
   have h3 := abs_sum_mul_log_div_sub_integral_le hL zero_le_one hA
-    (IsSmoothMaynardProfile.contDiff_slice hF x m)
-    (fun t ht => IsSmoothMaynardProfile.slice_eq_zero_of_one_le hF x m ht)
+    (show ContDiff ℝ 1 (fun t => F (Function.update x m t)) from
+      (hF.1.of_le (by exact_mod_cast le_top)).comp (contDiff_update 1 x m))
+    (fun t ht => IsSmoothMaynardProfile.apply_eq_zero_of_one_le hF (i := m) (by simpa using ht))
   rw [one_mul, ← hMdef] at h3
   have hint : ∫ t in (0 : ℝ)..1, G t = maynardMarginal m F (fun i => Real.log (r i) / L) := by
     simp only [hGdef, maynardMarginal, update_eq_insertCoord]
@@ -1290,8 +1295,11 @@ let `L(N) > 0`. Suppose that for every `a`,
 `(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) (1 + log (1 + L))^a / ((φ(W)/W) L) → 0`. With `M = ⌊e^L⌋`
 and Maynard's `y_r = F(log r / L)`, the quadratic form `∑_{d, e} λ_d λ_e / ∏ᵢ φ([dᵢ, eᵢ])` over
 `d_m = e_m = 1` with `(dᵢ, eⱼ) = 1` for `i ≠ j`, divided by `((φ(W)/W) L)^{k+1}`, tends to
-`J_k^{(m)}(F)` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Lemma 5.2 and
-Lemma 6.3). -/
+`J_k^{(m)}(F)`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Lemmas 5.2, 5.3 and 6.3 (displays (6.10)-(6.21)), stated for the quadratic
+form alone; the hypotheses on `W`, `D` and `L` in this form are derived here. -/
 theorem tendsto_sieveQ₂_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile k F) (m : Fin k)
     {W D : ℕ → ℕ} {L : ℕ → ℝ} (hW : ∀ N, 1 ≤ W N) (h2W : ∀ N, 2 ∣ W N)

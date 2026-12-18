@@ -534,12 +534,16 @@ is a smooth Maynard profile `F` (infinitely differentiable, closed support in th
 Maynard's simplex `R_k`, and `I_k(F) ≠ 0`) with
 `(∑_m J_k^{(m)}(F)) / I_k(F) > r`.
 
-The proof follows the density remark in J. Maynard, *Small gaps between primes*, Ann. of Math.
-181 (2015), 383-413 (numbering of arXiv:1311.4600v3), proof of Proposition 4.2: `√I_k` and each
-`√J_k^{(m)}` are `L²`-continuous (Minkowski's inequality and `J_k^{(m)} ≤ I_k`), and smooth
-functions with compact support in the interior of `R_k` are `L²`-dense among profiles vanishing
-off `R_k`, since the boundary of the convex set `R_k` is Lebesgue-null and mollification
-converges almost everywhere (Lebesgue's differentiation theorem). -/
+The proof makes Maynard's approximation step precise: `√I_k` and each `√J_k^{(m)}` are
+`L²`-continuous (Minkowski's inequality and `J_k^{(m)} ≤ I_k`), and smooth functions with compact
+support in the interior of `R_k` are `L²`-dense among profiles vanishing off `R_k`, since the
+boundary of the convex set `R_k` is Lebesgue-null and mollification converges almost everywhere
+(Lebesgue's differentiation theorem).
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Proposition 4.2 (a Riemann-integrable `F₀` is replaced by a smooth
+`F₁` whose ratio is almost as large); the argument above, for the bounded measurable profiles of
+`maynardM`, is derived here. -/
 theorem exists_isSmoothMaynardProfile_lt_maynardRatio (k : ℕ) (r : ℝ)
     (hr : r < MathlibExt.NumberTheory.GPYMaynard.maynardM k) :
     ∃ F : (Fin k → ℝ) → ℝ, MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile k F ∧

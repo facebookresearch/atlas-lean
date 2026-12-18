@@ -30,7 +30,8 @@ times the Bombieri–Vinogradov sum at $y_1$.
 
 Sources: E. Bombieri, *On the large sieve*, Mathematika 12 (1965), 201-225; D. H. J. Polymath,
 *Variants of the Selberg sieve, and bounded intervals containing many primes*,
-arXiv:1407.4897v4, Claim 2.2 and the remark after it.
+arXiv:1407.4897v1, Claim 2.2 (the estimate $\mathrm{EH}[\vartheta]$) and Theorem 2.3 (the
+Bombieri–Vinogradov theorem, giving $\mathrm{EH}[\vartheta]$ for $0 < \vartheta < 1/2$).
 -/
 
 @[expose] public section
@@ -242,8 +243,8 @@ for all sufficiently large $x$, where $\Lambda_x$ is the von Mangoldt function r
 $x \le n \le 2x$.
 
 Source: D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many
-primes*, arXiv:1407.4897v4, Claim 2.2 and the remark after it (the Bombieri–Vinogradov theorem
-gives the estimate for every $\theta < 1/2$). -/
+primes*, arXiv:1407.4897v1, Claim 2.2 (the estimate) and Theorem 2.3 (the Bombieri–Vinogradov
+theorem gives it for every $0 < \theta < 1/2$). -/
 theorem elliottHalberstamAt_of_bombieriVinogradovBound
     (h : MetaMathlibExt.NumberTheory.PrimeCounting.BombieriVinogradovBound) :
     ∀ θ : ℝ, 0 < θ → θ < 1 / 2 → WantedExt.NumberTheory.Polymath8b.ElliottHalberstamAt θ := by
