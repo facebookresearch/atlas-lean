@@ -260,6 +260,28 @@ example (β : ℝ) (E₂ : Empty → ℝ) :
   · simp [meanEnergy]
   · simp [meanEnergy, boltzmannProb, partitionFunction]
 
+/-- Two independent two-level systems at `β = 0`: the partition function of the total energy counts
+the `4` joint states. -/
+example : partitionFunction (fun x : Fin 2 → Fin 2 => ∑ k, twoLevelEnergy 1 (x k)) 0 = 4 := by
+  rw [partitionFunction_sum_energies]
+  norm_num [partitionFunction_twoLevelEnergy]
+
+/-- Three independent subsystems: the joint probability that subsystem `0` is in state `1` is that
+subsystem's own Boltzmann probability of state `1`. -/
+example (e : Fin 3 → Fin 2 → ℝ) (β : ℝ) :
+    ∑ x : Fin 3 → Fin 2,
+        boltzmannProb (fun x => ∑ j, e j (x j)) β x * (if x 0 = 1 then 1 else 0) =
+      boltzmannProb (e 0) β 1 := by
+  rw [sum_boltzmannProb_sum_energies_mul e β 0 fun a => if a = 1 then 1 else 0]
+  simp
+
+/-- (e) Boundary case: with no subsystems there is one joint state, of total energy `0` and
+Boltzmann probability `1`, the empty product. -/
+example (e : Empty → Fin 2 → ℝ) (β : ℝ) (x : Empty → Fin 2) :
+    boltzmannProb (fun x : Empty → Fin 2 => ∑ k, e k (x k)) β x = 1 := by
+  rw [boltzmannProb_sum_energies]
+  simp
+
 /-!
 
 ## E. Two-level system
@@ -277,6 +299,24 @@ example {β Δ : ℝ} (hβΔ : β * Δ = Real.log 3) : Real.exp 0 + Real.exp (-�
 example {β Δ : ℝ} (hβΔ : β * Δ = Real.log 3) :
     boltzmannProb (twoLevelEnergy Δ) β 1 = 1 / 4 ∧ boltzmannProb (twoLevelEnergy Δ) β 0 = 3 / 4 :=
   ⟨boltzmannProb_twoLevelEnergy_one hβΔ, boltzmannProb_twoLevelEnergy_zero hβΔ⟩
+
+/-- The total energy of three two-level systems is the number of excited ones times `Δ`. -/
+example (Δ : ℝ) (x : Fin 3 → Fin 2) :
+    ∑ k, twoLevelEnergy Δ (x k) = (∑ k, ((x k : ℕ) : ℝ)) * Δ := by
+  simp [twoLevelEnergy_eq_mul, Finset.sum_mul]
+
+/-- The general two-level formula reproduces the worked example: at `β * Δ = log 3`, state `1`
+has probability `1 / 4`. -/
+example {β Δ : ℝ} (h : β * Δ = Real.log 3) : boltzmannProb (twoLevelEnergy Δ) β 1 = 1 / 4 := by
+  rw [boltzmannProb_twoLevelEnergy_one_eq_one_div, h, Real.exp_log (by norm_num)]
+  norm_num
+
+/-- At `β = 0` both states of a two-level system have probability `1 / 2`, whatever `Δ`. -/
+example (Δ : ℝ) :
+    boltzmannProb (twoLevelEnergy Δ) 0 0 = 1 / 2 ∧
+      boltzmannProb (twoLevelEnergy Δ) 0 1 = 1 / 2 := by
+  rw [boltzmannProb_twoLevelEnergy_zero_eq_one_sub, boltzmannProb_twoLevelEnergy_one_eq_one_div]
+  norm_num
 
 example {β Δ : ℝ} (hβΔ : β * Δ = Real.log 3) :
     meanEnergy (twoLevelEnergy Δ) β = Δ / 4 ∧
@@ -490,10 +530,16 @@ end PhyslibExtTest.Chemistry.FiniteEnsembles
 #print axioms Chemistry.FiniteEnsembles.partitionFunction_combinedEnergy
 #print axioms Chemistry.FiniteEnsembles.boltzmannProb_combinedEnergy
 #print axioms Chemistry.FiniteEnsembles.meanEnergy_combinedEnergy
+#print axioms Chemistry.FiniteEnsembles.partitionFunction_sum_energies
+#print axioms Chemistry.FiniteEnsembles.boltzmannProb_sum_energies
+#print axioms Chemistry.FiniteEnsembles.sum_boltzmannProb_sum_energies_mul
 #print axioms Chemistry.FiniteEnsembles.twoLevelEnergy
 #print axioms Chemistry.FiniteEnsembles.twoLevelEnergy_zero
 #print axioms Chemistry.FiniteEnsembles.twoLevelEnergy_one
+#print axioms Chemistry.FiniteEnsembles.twoLevelEnergy_eq_mul
 #print axioms Chemistry.FiniteEnsembles.partitionFunction_twoLevelEnergy
+#print axioms Chemistry.FiniteEnsembles.boltzmannProb_twoLevelEnergy_one_eq_one_div
+#print axioms Chemistry.FiniteEnsembles.boltzmannProb_twoLevelEnergy_zero_eq_one_sub
 #print axioms Chemistry.FiniteEnsembles.exp_neg_mul_eq_one_third
 #print axioms Chemistry.FiniteEnsembles.partitionFunction_twoLevelEnergy_eq
 #print axioms Chemistry.FiniteEnsembles.boltzmannProb_twoLevelEnergy_zero

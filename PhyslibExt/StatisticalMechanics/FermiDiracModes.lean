@@ -22,54 +22,37 @@ independent two-level systems.
 
 ## i. Overview
 
-Finitely many subsystems, indexed by a finite type `K`, each with the finite state type `A` and
-energies `e k : A → ℝ`, have joint states `x : K → A` and total energy `∑ k, e k (x k)`. At every
-real inverse temperature `β`, the partition function of the total energy is the product of the
-subsystems' partition functions, the Boltzmann probability of a joint state is the product of the
-subsystems' Boltzmann probabilities of its components, and the sum of an observable of one
-subsystem against the joint Boltzmann probabilities is its sum against that subsystem's own
-Boltzmann probabilities. For two subsystems, with state types of their own, the first two
-statements are `partitionFunction_combinedEnergy` and `boltzmannProb_combinedEnergy`. The
-two-level system `twoLevelEnergy Δ` has the Boltzmann probabilities `1 / (exp (β * Δ) + 1)` in
-state `1` and `1 - 1 / (exp (β * Δ) + 1)` in state `0`.
-
 Fermions on finitely many one-particle modes `k : K` with energies `ε k`, each mode empty or singly
 occupied, have the configurations `n : K → Fin 2`, with particle number `N n = ∑ k, n k` and energy
 `E n = ∑ k, n k * ε k`. At inverse temperature `β` and chemical potential `μ`, the grand-canonical
 weight of `n` is `exp (-β * (E n - μ * N n))`, and the grand partition function `Ξ μ` is the sum of
 the weights. Since `E n - μ * N n = ∑ k, twoLevelEnergy (ε k - μ) (n k)`, the grand-canonical
-ensemble is the canonical ensemble of independent two-level systems with level spacings `ε k - μ`:
-`Ξ μ` is a product over the modes, and the modes are occupied independently, mode `k` with
-probability `1 / (exp (β * (ε k - μ)) + 1)`. The Fermi–Dirac function
-`x ↦ 1 / (exp (β * (x - μ)) + 1)` is Mathlib's logistic function `Real.sigmoid` at `β * (μ - x)`,
-which gives its bounds, its derivative, its monotonicity and its limits. As a function of `μ`,
-`log (Ξ μ)` is the sum over the modes of `Real.softplus (β * (μ - ε k))`, whose derivative is `β`
-times the occupation probability of mode `k`.
+ensemble is the canonical ensemble of independent two-level systems with level spacings `ε k - μ`.
+So `Ξ μ` is a product over the modes (`Chemistry.FiniteEnsembles.partitionFunction_sum_energies`),
+the modes are occupied independently (`Chemistry.FiniteEnsembles.boltzmannProb_sum_energies` and
+`Chemistry.FiniteEnsembles.sum_boltzmannProb_sum_energies_mul`), and mode `k` is occupied with
+probability `1 / (exp (β * (ε k - μ)) + 1)`
+(`Chemistry.FiniteEnsembles.boltzmannProb_twoLevelEnergy_one_eq_one_div`). The Fermi–Dirac
+function `x ↦ 1 / (exp (β * (x - μ)) + 1)` is Mathlib's logistic function `Real.sigmoid` at
+`β * (μ - x)`, which gives its bounds, its derivative, its monotonicity and its limits. As a
+function of `μ`, `log (Ξ μ)` is the sum over the modes of `Real.softplus (β * (μ - ε k))`, whose
+derivative is `β` times the occupation probability of mode `k`.
 
 `WantedExt.Physics.fermiDirac_occupation` keeps the full name, the statement and the docstring that
 it had as a wanted statement, so that its page stays linked.
 
 ## ii. Key results
 
-- `Chemistry.FiniteEnsembles.partitionFunction_sum_energies`,
-  `Chemistry.FiniteEnsembles.boltzmannProb_sum_energies` : the partition function and the
-  Boltzmann probabilities of finitely many independent subsystems multiply.
-- `Chemistry.FiniteEnsembles.sum_boltzmannProb_sum_energies_mul` : an observable of one subsystem.
-- `Chemistry.FiniteEnsembles.boltzmannProb_twoLevelEnergy_one_eq_one_div`,
-  `Chemistry.FiniteEnsembles.boltzmannProb_twoLevelEnergy_zero_eq_one_sub` : the Boltzmann
-  probabilities of a two-level system.
 - `WantedExt.Physics.fermiDirac_occupation` : the Fermi–Dirac occupation of independent modes.
 
 ## iii. Table of contents
 
-- A. Independent subsystems
-- B. Two-level system
-- C. Fermi–Dirac occupation of independent modes
+- A. Fermi–Dirac occupation of independent modes
 
 ## iv. References
 
 - The statement and the source credit of `WantedExt.Physics.fermiDirac_occupation` are those of the
-  wanted statement that it realizes; the other results are derived here.
+  wanted statement that it realizes.
 
 -/
 
@@ -77,129 +60,15 @@ public section
 
 open Filter Topology
 
-namespace Chemistry.FiniteEnsembles
-
-/-!
-
-## A. Independent subsystems
-
--/
-
-/-- **Partition function of finitely many independent subsystems.** Let $K$ and $A$ be finite
-types, and for each $k \in K$ let $e_k : A \to \mathbb{R}$ be the energies of a subsystem with
-state set $A$. A joint state is a function $x : K \to A$, with total energy
-$\sum_{k \in K} e_k(x_k)$. For every real $\beta$, the partition function of the total energy is
-the product of the partition functions of the subsystems:
-
-$$\sum_{x : K \to A} e^{-\beta \sum_{k \in K} e_k(x_k)}
-\;=\; \prod_{k \in K} \sum_{a \in A} e^{-\beta e_k(a)}.$$
-
-Source: derived here. -/
-lemma partitionFunction_sum_energies {K A : Type*} [Fintype K] [DecidableEq K] [Fintype A]
-    (e : K → A → ℝ) (β : ℝ) :
-    partitionFunction (fun x : K → A => ∑ k, e k (x k)) β = ∏ k, partitionFunction (e k) β := by
-  simp only [partitionFunction, Fintype.prod_sum, Finset.mul_sum, Real.exp_sum]
-
-/-- **Boltzmann probabilities of finitely many independent subsystems.** Let $K$ and $A$ be
-finite types, and for each $k \in K$ let $e_k : A \to \mathbb{R}$ be the energies of a subsystem
-with state set $A$, so that a joint state $x : K \to A$ has total energy
-$\sum_{k \in K} e_k(x_k)$. For every real $\beta$ and every joint state $x$, the Boltzmann
-probability of $x$ for the total energy is the product over $k \in K$ of the Boltzmann
-probabilities of the states $x_k$ for the energies $e_k$:
-
-$$\frac{e^{-\beta \sum_{k \in K} e_k(x_k)}}{\sum_{y : K \to A} e^{-\beta \sum_{k \in K} e_k(y_k)}}
-\;=\; \prod_{k \in K} \frac{e^{-\beta e_k(x_k)}}{\sum_{a \in A} e^{-\beta e_k(a)}}.$$
-
-Source: derived here. -/
-lemma boltzmannProb_sum_energies {K A : Type*} [Fintype K] [DecidableEq K] [Fintype A]
-    (e : K → A → ℝ) (β : ℝ) (x : K → A) :
-    boltzmannProb (fun x : K → A => ∑ k, e k (x k)) β x = ∏ k, boltzmannProb (e k) β (x k) := by
-  rw [boltzmannProb, partitionFunction_sum_energies, Finset.mul_sum, Real.exp_sum,
-    ← Finset.prod_div_distrib]
-  rfl
-
-/-- **One subsystem among finitely many independent subsystems.** Let $K$ and $A$ be finite
-types, and for each $j \in K$ let $e_j : A \to \mathbb{R}$ be the energies of a subsystem with
-state set $A$, so that a joint state $x : K \to A$ has total energy
-$E(x) = \sum_{j \in K} e_j(x_j)$. For a real $\beta$, let
-
-$$P(x) = \frac{e^{-\beta E(x)}}{\sum_{y : K \to A} e^{-\beta E(y)}}, \qquad
-p_k(a) = \frac{e^{-\beta e_k(a)}}{\sum_{b \in A} e^{-\beta e_k(b)}}$$
-
-be the Boltzmann probabilities of the total energy and of the energies $e_k$ of the subsystem $k$.
-Then for every $k \in K$ and every $h : A \to \mathbb{R}$,
-
-$$\sum_{x : K \to A} P(x)\, h(x_k) = \sum_{a \in A} p_k(a)\, h(a);$$
-
-$A$ may be empty, and then both sums are empty.
-
-Source: derived here. -/
-lemma sum_boltzmannProb_sum_energies_mul {K A : Type*} [Fintype K] [DecidableEq K] [Fintype A]
-    (e : K → A → ℝ) (β : ℝ) (k : K) (h : A → ℝ) :
-    ∑ x : K → A, boltzmannProb (fun x : K → A => ∑ j, e j (x j)) β x * h (x k) =
-      ∑ a, boltzmannProb (e k) β a * h a := by
-  rcases isEmpty_or_nonempty A with hA | hA
-  · have : IsEmpty (K → A) := ⟨fun x => isEmptyElim (x k)⟩
-    simp
-  · have key (x : K → A) : boltzmannProb (fun x : K → A => ∑ j, e j (x j)) β x * h (x k) =
-        ∏ j, boltzmannProb (e j) β (x j) * (if j = k then h (x j) else 1) := by
-      rw [Finset.prod_mul_distrib, Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ k),
-        boltzmannProb_sum_energies]
-    simp_rw [key]
-    rw [← Fintype.prod_sum (fun j a => boltzmannProb (e j) β a * if j = k then h a else 1),
-      ← Finset.mul_prod_erase _ _ (Finset.mem_univ k), Finset.prod_eq_one, mul_one]
-    · simp
-    · intro j hj
-      simp [ite_eq_right (Finset.ne_of_mem_erase hj), sum_boltzmannProb_eq_one]
-
-/-!
-
-## B. Two-level system
-
--/
-
-/-- **Boltzmann probability of state 1 of a two-level system.** For the two-level system with
-energy $0$ in state $0$ and energy $\Delta \in \mathbb{R}$ in state $1$, and for every real
-$\beta$, the Boltzmann probability of state $1$ is
-
-$$\frac{e^{-\beta \Delta}}{1 + e^{-\beta \Delta}} = \frac{1}{e^{\beta \Delta} + 1}.$$
-
-Source: derived here. -/
-lemma boltzmannProb_twoLevelEnergy_one_eq_one_div (Δ β : ℝ) :
-    boltzmannProb (twoLevelEnergy Δ) β 1 = 1 / (Real.exp (β * Δ) + 1) := by
-  rw [boltzmannProb, partitionFunction_twoLevelEnergy, twoLevelEnergy_one, Real.exp_zero, neg_mul,
-    Real.exp_neg]
-  have : Real.exp (β * Δ) ≠ 0 := (Real.exp_pos _).ne'
-  field_simp
-
-/-- **Boltzmann probability of state 0 of a two-level system.** For the two-level system with
-energy $0$ in state $0$ and energy $\Delta \in \mathbb{R}$ in state $1$, and for every real
-$\beta$, the Boltzmann probability of state $0$ is
-
-$$\frac{1}{1 + e^{-\beta \Delta}} = 1 - \frac{1}{e^{\beta \Delta} + 1}.$$
-
-Source: derived here. -/
-lemma boltzmannProb_twoLevelEnergy_zero_eq_one_sub (Δ β : ℝ) :
-    boltzmannProb (twoLevelEnergy Δ) β 0 = 1 - 1 / (Real.exp (β * Δ) + 1) := by
-  rw [← boltzmannProb_twoLevelEnergy_one_eq_one_div, eq_sub_iff_add_eq,
-    ← Fin.sum_univ_two (f := boltzmannProb (twoLevelEnergy Δ) β), sum_boltzmannProb_eq_one]
-
-end Chemistry.FiniteEnsembles
-
 namespace WantedExt.Physics
 
 open Real Chemistry.FiniteEnsembles
 
 /-!
 
-## C. Fermi–Dirac occupation of independent modes
+## A. Fermi–Dirac occupation of independent modes
 
 -/
-
--- The two-level energy of state `j` is `j * Δ`.
-private lemma twoLevelEnergy_eq_mul (Δ : ℝ) (j : Fin 2) :
-    twoLevelEnergy Δ j = ((j : ℕ) : ℝ) * Δ := by
-  fin_cases j <;> simp
 
 -- The Fermi–Dirac form `1 / (exp y + 1)` of the logistic function at `-y`.
 private lemma one_div_exp_add_one_eq_sigmoid (y : ℝ) : 1 / (exp y + 1) = sigmoid (-y) := by
