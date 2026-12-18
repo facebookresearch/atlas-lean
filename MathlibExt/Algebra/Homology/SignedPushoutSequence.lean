@@ -98,8 +98,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 /-- **A fixed lift of a cycle determines a unique boundary cycle.** In a short exact sequence
 $0\to I\to B\to W\to0$ of nonnegative chain complexes of an abelian category, let $b$ lift a
-cycle $z$ in degree $n+1$ of $W$. There is a unique degree-$n$ chain $w$ of $I$ mapping to
-$db$; it is a cycle and its class is the connecting image of $[z]$. The chains may be families
+cycle $z$ in degree $n+1$ of $W$. There is a unique degree-$n$ chain $w$ of $I$ that is a
+cycle, maps to $db$, and whose class is the connecting image of $[z]$. The chains may be families
 parametrized by any object, provided the lift $b$ is given.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),

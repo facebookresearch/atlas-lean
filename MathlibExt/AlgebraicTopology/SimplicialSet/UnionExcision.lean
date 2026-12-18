@@ -255,9 +255,9 @@ theorem unionExcision_boundary (n : ℕ) :
 /-- **The Mayer–Vietoris boundary on a split simplicial cycle.** Let $A,B$ be subcomplexes
 of a simplicial set, and take coefficients in an object of an abelian category with the
 required coproducts. Let a union cycle $z$ in degree $n+1$ be the sum of chains from the two
-pieces. The second chain’s boundary comes from a unique intersection chain $w$. It is a cycle, and
-$\partial[z]=-[w]$ for the ordering $(A,B)$. The formula also holds for families of chains
-parametrized by any object of the coefficient category.
+pieces. There is a unique intersection chain $w$ that is a cycle, maps to the boundary of
+the second chain, and satisfies $\partial[z]=-[w]$ for the ordering $(A,B)$. The formula also
+holds for families of chains parametrized by any object of the coefficient category.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, p. 150, for the integral singular cycle formula with opposite signs on
