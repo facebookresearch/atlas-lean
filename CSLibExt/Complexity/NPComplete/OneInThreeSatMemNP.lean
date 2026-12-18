@@ -11,14 +11,12 @@ public import CSLibExt.Complexity.NPComplete.OneInThreeSatDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Karp.MinOnesThreeSat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.Preimage
 import Mathlib.Data.List.ModifyLast
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # 1-IN-3-SAT belongs to NP
@@ -60,14 +58,11 @@ open MetaMathlibExt.Complexity.NPComplete.MinOnesThreeSat
 
 /-! ### The clause gadget -/
 
--- The position after `i`, stopping at `3`: sign patterns read the positions `0`, `1` and `2`.
-private def bump (i : Fin 4) : Fin 4 := ⟨min (i.val + 1) 3, by omega⟩
-
 -- Negate the literals of a clause at the positions `j` with `s[j]` true, numbering the positions
 -- from `i` and stopping at `3`.
 private def flipClause (s : List Bool) : Fin 4 → CNFClause → CNFClause
   | _, [] => []
-  | i, l :: c => (l.1, xor (s.getD i false) l.2) :: flipClause s (bump i) c
+  | i, l :: c => (l.1, xor (s.getD i false) l.2) :: flipClause s (Fin.clamp (i + 1) 3) c
 
 -- The five sign patterns: no negation, and negation at two or at all three of the positions.
 private def signs : List (List Bool) :=
@@ -112,7 +107,7 @@ private theorem exactlyOne_iff (v : ℕ → Bool) (l₀ l₁ l₂ : ℕ × Bool)
     List.getD_cons_zero, List.getD_cons_succ, CNFLiteral.Satisfies, signs, List.forall_mem_cons,
     flipClause, CNFClause.Satisfies]
   cases h₀ : v x₀ <;> cases h₁ : v x₁ <;> cases h₂ : v x₂ <;> cases b₀ <;> cases b₁ <;> cases b₂ <;>
-    simp [bump, h₀, h₁, h₂]
+    simp [Fin.clamp, h₀, h₁, h₂]
 
 private theorem feasible_gadget {n : ℕ} {φ : CNF} (hw : WellFormed (n, φ)) :
     MinOnesThreeSatFeasible (n, gadget φ, n) ↔ OneInThreeSatFeasible (n, φ) := by
@@ -139,13 +134,14 @@ private def litStep (s : List Bool) : LitState → Bool → LitState × List Boo
   | (i, true, q), b => ((i, false, some b), q.elim [] fun c => [true, c])
   | (i, false, q), true => ((i, true, q), [])
   | (i, false, q), false =>
-    ((bump i, false, none), q.elim [false] fun c => [true, xor (s.getD i false) c, false])
+    ((Fin.clamp (i + 1) 3, false, none),
+      q.elim [false] fun c => [true, xor (s.getD i false) c, false])
 
 private theorem litStep_frame (s : List Bool) (i : Fin 4) (q : Option Bool)
     (p r : List Bool) :
     scan (litStep s) (fun _ => []) (i, false, q) (delimit p ++ r) =
       delimit ((q.toList ++ p).modifyLast (xor (s.getD i false))) ++
-        scan (litStep s) (fun _ => []) (bump i, false, none) r := by
+        scan (litStep s) (fun _ => []) (Fin.clamp (i + 1) 3, false, none) r := by
   induction p generalizing q with
   | nil =>
     cases q with
@@ -165,7 +161,7 @@ private theorem litStep_frame (s : List Bool) (i : Fin 4) (q : Option Bool)
 -- bit of each payload, at the positions `j` with `s[j]` true.
 private def flipRaw (s : List Bool) : Fin 4 → List (List Bool) → List (List Bool)
   | _, [] => []
-  | i, p :: ps => p.modifyLast (xor (s.getD i false)) :: flipRaw s (bump i) ps
+  | i, p :: ps => p.modifyLast (xor (s.getD i false)) :: flipRaw s (Fin.clamp (i + 1) 3) ps
 
 private theorem litStep_frames (s : List Bool) (i : Fin 4) (ps : List (List Bool)) :
     scan (litStep s) (fun _ => []) (i, false, none) (ps.map delimit).flatten =
