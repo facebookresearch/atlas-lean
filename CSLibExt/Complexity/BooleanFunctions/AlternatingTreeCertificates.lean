@@ -191,10 +191,9 @@ theorem certificate_at (k : ℕ) (v : Bool) (x : BitString (2 ^ k)) :
     simpa only [card_map, cost] using h
 
 /-- **Worst-input certificate complexity of a balanced alternating tree.**
-With $k$ alternating AND/OR layers, independent leaf positions and $2^k$ inputs, the maximum,
-over input assignments, of the least number of coordinates fixing the output is
-$2^{\lceil k/2\rceil}$. Either gate may be placed at the root. A constant assignment opposite
-to its absorbing bit attains the maximum, including when $k=0$.
+With $k$ alternating AND/OR layers, independent leaf positions and $2^k$ input bits, the
+maximum, over input assignments, of the least number of coordinates fixing the output is
+$2^{\lceil k/2\rceil}$. Either gate may be placed at the root.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 11.10, pp. 213–214,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source states the exact worst-case
@@ -206,7 +205,8 @@ theorem certificate_worst (k : ℕ) (v : Bool) :
   · apply Finset.sup_le; intro x _; rw [certificate_at]; split
     · exact Nat.pow_le_pow_right (by decide) (by omega)
     · exact le_rfl
-  · let x : BitString (2 ^ k) := fun _ ↦ !v
+  · -- The constant assignment opposite to the absorbing bit attains the maximum, also at `k = 0`.
+    let x : BitString (2 ^ k) := fun _ ↦ !v
     have hx : formula k v x = !v := run_constant k v (!v)
     have h := certificateComplexityAt_le_certificateComplexity (formula k v) x
     rwa [certificate_at, hx, ite_eq_right (by cases v <;> decide)] at h
