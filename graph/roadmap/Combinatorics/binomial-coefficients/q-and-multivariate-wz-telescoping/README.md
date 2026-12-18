@@ -1,6 +1,6 @@
 # q-Analogues and multivariate Wilf–Zeilberger telescoping
 
-Basic ($q$-) and multivariate extensions of creative telescoping: $q$-hypergeometric terms, $q$-Gosper and $q$-Zeilberger algorithms, certified $q$-central-binomial and finite Rogers–Ramanujan identities, multivariate Wilf–Zeilberger and Wegschaider telescoping, and Apéry's recurrence certificate.
+Basic ($q$-) and multivariate extensions of creative telescoping: $q$-hypergeometric terms, $q$-Gosper and $q$-Zeilberger algorithms, certified $q$-central-binomial and finite Rogers–Ramanujan identities, the multivariate Wilf–Zeilberger theorem, Wegschaider's structure sets, certificate recurrences and multisum boundary conditions, and Apéry's recurrence certificate.
 
 - [Basic (q-) hypergeometric and q-proper terms](q-hypergeometric-term.md)
 - [q-Gosper–Petkovšek normal form of a rational function](q-gosper-petkovsek-normal-form.md)
@@ -9,7 +9,10 @@ Basic ($q$-) and multivariate extensions of creative telescoping: $q$-hypergeome
 - [q-WZ certificate for the q-Vandermonde central binomial identity](q-central-binomial-wz-certificate.md)
 - [q-Zeilberger certification of Schur's finite Rogers–Ramanujan polynomial identity](finite-rogers-ramanujan-q-wz-recurrence.md)
 - [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem.md)
-- [Wegschaider's multivariate creative telescoping algorithm](wegschaider-multivariate-creative-telescoping.md)
+- [Structure sets and the associated polynomial of a multivariate proper hypergeometric term](structure-sets-and-the-associated-polynomial.md)
+- [Certificate recurrences from k-free recurrences](certificate-recurrence-from-k-free-recurrence.md)
+- [Certificate recurrences from recurrences whose coefficients carry the summation variables](certificate-recurrence-from-non-k-free-recurrence.md)
+- [Summing a certificate recurrence over a multisum domain](summing-a-certificate-recurrence.md)
 - [Creative telescoping certificate for Apéry's recurrence](apery-recurrence-creative-telescoping.md)
 
 ## Related topics
