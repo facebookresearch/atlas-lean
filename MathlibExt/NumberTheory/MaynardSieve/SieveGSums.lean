@@ -94,7 +94,8 @@ private theorem moebius_sq_div_sieveG_sq_eq (s : ℕ) :
     ((ArithmeticFunction.moebius s : ℤ) : ℝ) ^ 2 / sieveG s ^ 2 = invGSq s := by
   rw [invGSq_apply]
   by_cases hs : Squarefree s
-  · rw [ite_eq_left hs, moebius_sq_real_of_squarefree hs]
+  · rw [ite_eq_left hs, (by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hs :
+      ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1)]
   · rw [ite_eq_right hs, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs]
     simp
 
@@ -140,7 +141,7 @@ theorem sumInvGSq_le (M : ℕ) : sumInvGSq M ≤ Real.exp 6 := by
       Nat.prime_of_mem_primeFactors hp⟩
   refine (sum_le_prod_one_add isMultiplicative_invGSq invGSq_nonneg
     (fun n hn => by simp [invGSq_apply, hn]) hP hSP).trans
-    ((prod_one_add_le_exp_sum P fun p _ => invGSq_nonneg p).trans (Real.exp_le_exp.mpr ?_))
+    ((Real.prod_one_add_le_exp_sum P invGSq_nonneg).trans (Real.exp_le_exp.mpr ?_))
   calc ∑ p ∈ P, invGSq p ≤ ∑ p ∈ P, 6 * (1 / ((p : ℝ) * (p - 1))) :=
         sum_le_sum fun p hp => invGSq_prime_le (hP p hp)
     _ ≤ ∑ n ∈ Ioc 1 M, 6 * (1 / ((n : ℝ) * (n - 1))) := by
@@ -196,7 +197,7 @@ theorem sumInvGSqTail_le {D : ℕ} (hD : 1 ≤ D) (M : ℕ) :
     linarith
   calc ∑ s ∈ S, invGSq s ≤ ∏ p ∈ P, (1 + invGSq p) - 1 := hmain
     _ ≤ Real.exp (∑ p ∈ P, invGSq p) - 1 := by
-        linarith [prod_one_add_le_exp_sum P fun p _ => invGSq_nonneg p]
+        linarith [Real.prod_one_add_le_exp_sum P invGSq_nonneg]
     _ ≤ (∑ p ∈ P, invGSq p) * Real.exp 6 := exp_sub_one_le' hsum0 (hsum.trans h6D)
     _ ≤ 6 / D * Real.exp 6 := mul_le_mul_of_nonneg_right hsum (Real.exp_pos 6).le
     _ = 6 * Real.exp 6 / D := by ring
@@ -273,7 +274,7 @@ private theorem sum_invGTot_le {W : ℕ} (h2W : 2 ∣ W) (M : ℕ) :
   rw [hfilt]
   refine (sum_le_prod_one_add (isMultiplicative_invGTot W) (invGTot_nonneg W)
     (fun n hn => by simp [invGTot_apply, hn]) hP hSP).trans
-    ((prod_one_add_le_exp_sum P fun p _ => invGTot_nonneg W p).trans (Real.exp_le_exp.mpr ?_))
+    ((Real.prod_one_add_le_exp_sum P (invGTot_nonneg W)).trans (Real.exp_le_exp.mpr ?_))
   calc ∑ p ∈ P, invGTot W p ≤ ∑ p ∈ P, 3 * (1 / ((p : ℝ) * (p - 1))) :=
         sum_le_sum fun p hp => invGTot_prime_le h2W (hP p hp)
     _ ≤ ∑ n ∈ Ioc 1 M, 3 * (1 / ((n : ℝ) * (n - 1))) := by
@@ -341,7 +342,9 @@ theorem sumInvGCoprime_le {W : ℕ} (h2W : 2 ∣ W) (M : ℕ) :
     simp only [hfdef]
     by_cases hv : v.Coprime W
     · by_cases hs : Squarefree v
-      · rw [ite_eq_left hv, ite_eq_left ⟨hs, hv⟩, moebius_sq_real_of_squarefree hs]
+      · rw [ite_eq_left hv, ite_eq_left ⟨hs, hv⟩,
+          (by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hs :
+            ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1)]
       · rw [ite_eq_left hv, ite_eq_right fun h => hs h.1,
           ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs]
         simp
@@ -355,7 +358,10 @@ theorem sumInvGCoprime_le {W : ℕ} (h2W : 2 ∣ W) (M : ℕ) :
       sum_nonneg fun d _ => mul_nonneg (invGTot_nonneg W d) (hf0 _)
     by_cases hc : u.Coprime W
     · by_cases hs : Squarefree u
-      · rw [ite_eq_left hc, moebius_sq_real_of_squarefree hs, one_div_sieveG_eq_sum h2W hs hc]
+      · rw [ite_eq_left hc,
+          (by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hs :
+            ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1),
+          one_div_sieveG_eq_sum h2W hs hc]
       · rw [ite_eq_left hc, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs]
         simpa using hR
     · rw [ite_eq_right hc]

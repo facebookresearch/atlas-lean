@@ -180,7 +180,9 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
           (Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero (hr0 i)))).ne'
         have h2 : ((a i / r i).totient : ℝ) ≠ 0 :=
           (Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero hb0))).ne'
-        have hmu := moebius_sq_real_of_squarefree (hrsqi i)
+        have hmu := congrArg (Int.cast : ℤ → ℝ)
+          (ArithmeticFunction.moebius_sq_eq_one_of_squarefree (hrsqi i))
+        push_cast at hmu
         rw [hφa, hΨ]
         field_simp
         linear_combination (sieveG (r i) * r i *
@@ -262,8 +264,10 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
       have hφm : (0 : ℝ) < ((a m).totient : ℝ) :=
         (Nat.cast_pos.2 (Nat.totient_pos.2 (by have := (ha' m).1; omega)))
       have hfm : f j m (ψ a m) = ((a m).totient : ℝ)⁻¹ := by
-        simp only [hf, hψ, ↓reduceIte,
-          moebius_sq_real_of_squarefree (squarefree_of_squarefree_prod hasq m), one_div]
+        have hμ := congrArg (Int.cast : ℤ → ℝ) (ArithmeticFunction.moebius_sq_eq_one_of_squarefree
+          (squarefree_of_squarefree_prod hasq m))
+        push_cast at hμ
+        simp only [hf, hψ, ↓reduceIte, hμ, one_div]
         rw [ite_eq_left (Nat.coprime_fintype_prod_left_iff.mp hacop m)]
       have hfi : ∀ i ∈ univ.erase m, |if r i ∣ a i then
             ((ArithmeticFunction.moebius (a i / r i) : ℤ) : ℝ) / ((a i / r i).totient : ℝ) ^ 2
@@ -272,7 +276,8 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
         have him : i ≠ m := ne_of_mem_erase hi
         have hdi := hdiv i hi
         rw [ite_eq_left hdi, abs_div, abs_of_nonneg (sq_nonneg ((a i / r i).totient : ℝ)),
-          abs_moebius_real_eq_sq]
+          ← Int.cast_abs, ArithmeticFunction.abs_moebius, ← ArithmeticFunction.moebius_sq,
+          Int.cast_pow]
         simp only [hf, hψ, him, ↓reduceIte]
         by_cases hij : i = j
         · subst hij

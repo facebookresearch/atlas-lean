@@ -247,7 +247,8 @@ private theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
               (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left
                 (Nat.dvd_of_mem_primeFactors hq) (hcop p)) hqW)
           rw [ite_eq_left hpab, ite_eq_left (And.intro hx2 hprimes), ite_eq_right hab',
-            abs_moebius_real_eq_sq]
+            ← Int.cast_abs, ArithmeticFunction.abs_moebius, ← ArithmeticFunction.moebius_sq,
+            Int.cast_pow]
           field_simp
           rfl
         · rw [ite_eq_right hpab]
@@ -259,11 +260,14 @@ private theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
                 rwa [show p = (p.1, p.1) from Prod.ext rfl hdiag.symm]
               rw [ite_eq_left hI, ite_eq_left h1, h1, hh1]
               simp
-            · rw [ite_eq_right hI, ite_eq_left (hcop p), moebius_sq_real_of_squarefree (hsq p),
+            · rw [ite_eq_right hI, ite_eq_left (hcop p),
+                (by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree (hsq p) :
+                  ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1),
                 abs_of_pos hp]
               field_simp
               rfl
-          · rw [ite_eq_right hdiag, ite_eq_right hdiag, abs_moebius_real_eq_sq]
+          · rw [ite_eq_right hdiag, ite_eq_right hdiag, ← Int.cast_abs,
+              ArithmeticFunction.abs_moebius, ← ArithmeticFunction.moebius_sq, Int.cast_pow]
             field_simp
             rfl
 
@@ -404,7 +408,10 @@ theorem abs_sum_quadratic_sub_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
         rw [← prod_pow, ← prod_mul_distrib, ← prod_inv_distrib]
         refine prod_congr rfl fun i _ => ?_
         have := (hpos i).ne'
-        rw [div_pow, moebius_sq_real_of_squarefree (squarefree_of_squarefree_prod husq i)]
+        have hμ := congrArg (Int.cast : ℤ → ℝ) (ArithmeticFunction.moebius_sq_eq_one_of_squarefree
+          (squarefree_of_squarefree_prod husq i))
+        push_cast at hμ
+        rw [div_pow, hμ]
         field_simp
       calc (∏ i, h (u i)) * (Y u * ∏ i, ((ArithmeticFunction.moebius (u i) : ℤ) : ℝ) / h (u i)) *
             (Y u * ∏ i, ((ArithmeticFunction.moebius (u i) : ℤ) : ℝ) / h (u i))

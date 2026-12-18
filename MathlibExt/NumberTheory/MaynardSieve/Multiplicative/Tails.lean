@@ -193,7 +193,7 @@ theorem sum_moebius_sq_div_totient_sq_le_of_lt {D : ℝ} (hD : 1 ≤ D) {S : Fin
   have h4D : 4 / D ≤ 4 := by rw [div_le_iff₀ (by linarith)]; linarith
   calc ∑ s ∈ S, moebiusSqDivTotientSq s ≤ ∏ p ∈ P, (1 + moebiusSqDivTotientSq p) - 1 := hmain
     _ ≤ Real.exp (∑ p ∈ P, moebiusSqDivTotientSq p) - 1 := by
-        linarith [prod_one_add_le_exp_sum P fun p _ ↦ moebiusSqDivTotientSq_nonneg p]
+        linarith [Real.prod_one_add_le_exp_sum P moebiusSqDivTotientSq_nonneg]
     _ ≤ (∑ p ∈ P, moebiusSqDivTotientSq p) * Real.exp 4 := exp_sub_one_le hsum0 (by linarith)
     _ ≤ 4 / D * Real.exp 4 := mul_le_mul_of_nonneg_right hsum (Real.exp_pos 4).le
     _ = 4 * Real.exp 4 / D := by ring
@@ -219,7 +219,7 @@ theorem sum_moebius_sq_div_totient_sq_le (S : Finset ℕ) :
       Nat.prime_of_mem_primeFactors hp⟩
   refine (sum_le_prod_one_add isMultiplicative_moebiusSqDivTotientSq
     moebiusSqDivTotientSq_nonneg (fun n hn ↦ by simp [moebiusSqDivTotientSq_apply, hn]) hP
-    hSP).trans ((prod_one_add_le_exp_sum P fun p _ ↦ moebiusSqDivTotientSq_nonneg p).trans
+    hSP).trans ((Real.prod_one_add_le_exp_sum P moebiusSqDivTotientSq_nonneg).trans
     (Real.exp_le_exp.mpr ?_))
   calc ∑ p ∈ P, moebiusSqDivTotientSq p ≤ ∑ p ∈ P, 2 * (1 / ((p : ℝ) * (p - 1))) :=
         sum_le_sum fun p hp ↦ by
@@ -316,7 +316,7 @@ private theorem exists_sum_moebius_sq_mul_card_divisors_pow_div_totient_le_log_p
   calc ∑ q ∈ Icc 1 N, F q ≤ ∏ p ∈ P, (1 + F p) :=
         sum_le_prod_one_add (isMultiplicative_moebiusSqDivisorsPowDivTotient c) hF0
           (fun n hn ↦ by simp [moebiusSqDivisorsPowDivTotient_apply, hn]) hP hSP
-    _ ≤ Real.exp (∑ p ∈ P, F p) := prod_one_add_le_exp_sum P fun p _ ↦ hF0 p
+    _ ≤ Real.exp (∑ p ∈ P, F p) := Real.prod_one_add_le_exp_sum P hF0
     _ ≤ Real.exp (K + K * Real.log (Real.log x)) := by
         refine Real.exp_le_exp.mpr ((sum_le_sum hFp).trans ?_)
         rw [← mul_sum]

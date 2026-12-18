@@ -237,7 +237,7 @@ theorem self_div_totient_le {n : ℕ} (hn : 1 ≤ n) :
     ring
   have hexp : (n : ℝ) / n.totient ≤ Real.exp (2 * ∑ p ∈ n.primeFactors, (1 : ℝ) / p) := by
     rw [hprod, mul_sum]
-    refine (prod_one_add_le_exp_sum _ fun p hp ↦ ?_).trans (Real.exp_le_exp.mpr
+    refine (prod_one_add_le_exp_sum_of_nonneg_on _ fun p hp ↦ ?_).trans (Real.exp_le_exp.mpr
       (sum_le_sum fun p hp ↦ ?_))
     · have : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
       have : (0 : ℝ) < p - 1 := by linarith

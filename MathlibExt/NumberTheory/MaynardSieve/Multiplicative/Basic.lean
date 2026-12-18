@@ -27,8 +27,8 @@ J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.46
   set `P` of primes, the sum of `f` over the divisors of `∏ p ∈ P, p ^ k` is
   `∏ p ∈ P, ∑ i ≤ k, f (p ^ i)`.
 * Telescoping bounds for `∑ 1 / (n (n - 1))` and `∑ log n / (n (n - 1))`.
-* `prod_one_add_le_exp_sum` and `one_sub_sum_le_prod_one_sub`, the standard comparisons between
-  products and sums.
+* `prod_one_add_le_exp_sum_of_nonneg_on` and `one_sub_sum_le_prod_one_sub`, the standard
+  comparisons between products and sums.
 * The product formulas for `φ M / M` and the bound `∏ p ∣ M, (1 + 1 / p) ≤ M / φ M`.
 -/
 
@@ -162,8 +162,13 @@ theorem sum_Icc_log_div_mul_pred_le (K : ℕ) :
     positivity
   linarith
 
-/-- `∏ (1 + a i) ≤ exp (∑ a i)` for nonnegative `a`. -/
-theorem prod_one_add_le_exp_sum {ι : Type*} (s : Finset ι) {a : ι → ℝ} (ha : ∀ i ∈ s, 0 ≤ a i) :
+/-- **Product of `1 + aᵢ` against the exponential of the sum.** For a finite set `s` and real
+numbers `aᵢ ≥ 0` for `i ∈ s`, $\prod_{i \in s} (1 + a_i) \le \exp(\sum_{i \in s} a_i)$. Unlike
+Mathlib's `Real.prod_one_add_le_exp_sum`, nonnegativity is needed only on `s`.
+
+Source: derived here from $1 + x \le e^x$. -/
+theorem prod_one_add_le_exp_sum_of_nonneg_on {ι : Type*} (s : Finset ι) {a : ι → ℝ}
+    (ha : ∀ i ∈ s, 0 ≤ a i) :
     ∏ i ∈ s, (1 + a i) ≤ Real.exp (∑ i ∈ s, a i) := by
   rw [Real.exp_sum]
   refine prod_le_prod₀ (fun i hi ↦ by linarith [ha i hi]) fun i _ ↦ ?_

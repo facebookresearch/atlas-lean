@@ -346,7 +346,8 @@ theorem abs_sum_div_sub_eulerProduct_mul_log_le {M : ℕ} (hM0 : M ≠ 0)
               exact Nat.mem_primeFactors.mpr ⟨hP p hpP, hpM, hM0⟩
             · have : (0 : ℝ) ≤ 1 / p := by positivity
               linarith
-          · refine (prod_one_add_le_exp_sum _ fun p hp ↦ ?_).trans (Real.exp_le_exp.mpr ?_)
+          · refine (prod_one_add_le_exp_sum_of_nonneg_on _ fun p hp ↦ ?_).trans
+              (Real.exp_le_exp.mpr ?_)
             · have := hp1 p (mem_filter.mp hp).1
               have : (0 : ℝ) < p - 1 := by linarith
               positivity

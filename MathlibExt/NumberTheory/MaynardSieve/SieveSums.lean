@@ -858,7 +858,9 @@ theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
           (q.divisors.card : ℝ) ^ (2 * k) * f q := by
         refine Finset.sum_le_sum fun q hq => ?_
         obtain ⟨-, hsq, hcard⟩ := himage q hq
-        rw [moebius_sq_real_of_squarefree hsq, one_mul, nsmul_eq_mul]
+        rw [(by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq :
+            ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1), one_mul,
+          nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (hf q)
     _ ≤ ∑ q ∈ Finset.Icc 1 (W * M * M), ((ArithmeticFunction.moebius q : ℤ) : ℝ) ^ 2 *
           (q.divisors.card : ℝ) ^ (2 * k) * f q := by

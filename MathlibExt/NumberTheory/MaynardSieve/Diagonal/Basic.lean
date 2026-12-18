@@ -52,7 +52,7 @@ theorem sieveLambda_support (hy : IsSieveSupported M W y) {d : Fin k → ℕ}
   have hd0 : ∀ i, d i ≠ 0 := fun i h0 => by
     have := Finset.prod_ne_zero_iff.1 hprod i (mem_univ i)
     simp [h0] at this
-  have hdvd := prod_dvd_prod_of_forall_dvd hr.2
+  have hdvd := Finset.prod_dvd_prod_of_dvd (s := univ) _ _ fun i _ => hr.2 i
   refine ⟨mem_sieveBox.2 fun i => ⟨Nat.pos_of_ne_zero (hd0 i), ?_⟩, hrsq.squarefree_of_dvd hdvd,
     Nat.Coprime.coprime_dvd_left hdvd hrcop, ?_⟩
   · exact (Nat.le_of_dvd (mem_sieveBox.1 hrbox i).1 (hr.2 i)).trans (mem_sieveBox.1 hrbox i).2
@@ -69,7 +69,7 @@ theorem sieveYm_sum_support (hy : IsSieveSupported M W y) {m : Fin k} {r : Fin k
   rw [mem_filter] at hd
   have hld' : sieveLambda M y d ≠ 0 := fun h0 => hld (by simp [h0])
   obtain ⟨hdbox, hdsq, hdcop, hdle⟩ := sieveLambda_support hy hld'
-  have hdvd := prod_dvd_prod_of_forall_dvd hd.2.1
+  have hdvd := Finset.prod_dvd_prod_of_dvd (s := univ) _ _ fun i _ => hd.2.1 i
   have hdi := mem_sieveBox.1 hdbox
   refine ⟨mem_sieveBox.2 fun i => ⟨Nat.pos_of_dvd_of_pos (hd.2.1 i) (hdi i).1, ?_⟩,
     hdsq.squarefree_of_dvd hdvd, Nat.Coprime.coprime_dvd_left hdvd hdcop, ?_, ?_⟩
@@ -225,7 +225,9 @@ private theorem sum_inv_totient_multiples_le {d : ℕ} (hd : d ≠ 0) :
         split_ifs with h1 h2
         · obtain ⟨hsq, -⟩ := h1
           have hcop : Nat.Coprime d e := Nat.coprime_of_squarefree_mul hsq
-          rw [Nat.totient_mul hcop, moebius_sq_real_of_squarefree hsq.of_mul_right]
+          rw [Nat.totient_mul hcop,
+            (by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq.of_mul_right :
+              ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1)]
           push_cast
           rw [div_div, mul_comm]
         · exact absurd (Nat.Coprime.coprime_dvd_left (dvd_mul_left e d) h1.2) h2

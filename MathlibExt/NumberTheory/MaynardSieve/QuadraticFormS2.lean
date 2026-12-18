@@ -132,7 +132,9 @@ private theorem abs_sieveS2_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
     rw [prod_eq_one fun i _ => ?_, mul_one]
     have hpos := hgpos (r i) (by have := (mem_sieveBox.1 hrbox i).1; omega)
       (Nat.coprime_fintype_prod_left_iff.mp hrcop i)
-    have hmu := moebius_sq_real_of_squarefree (squarefree_of_squarefree_prod hrsq i)
+    have hmu := congrArg (Int.cast : ℤ → ℝ) (ArithmeticFunction.moebius_sq_eq_one_of_squarefree
+      (squarefree_of_squarefree_prod hrsq i))
+    push_cast at hmu
     field_simp
     linear_combination hmu
   have := abs_sum_quadratic_sub_le (D := D) (h := sieveG) (Y := sieveYm M m y) (Z := Z)
@@ -640,7 +642,8 @@ private theorem abs_sum_maynardY_update_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF
   rw [prod_update_of_eq_one hrm] at hsq hcop
   have ha : Squarefree a := (Nat.squarefree_mul_iff.mp hsq).2.1
   rw [ite_eq_left (Nat.Coprime.coprime_dvd_left (dvd_mul_right a _) hcop),
-    moebius_sq_real_of_squarefree ha, ← mul_div_assoc, mul_one]
+    (by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree ha :
+      ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1), ← mul_div_assoc, mul_one]
   exact div_le_div_of_nonneg_right (abs_maynardY_le hCF L M W _) (Nat.cast_nonneg _)
 
 /-- **Uniform bound for `y^{(m)}`.** For Maynard's smooth choice `y_r = F(log r / L)` with
@@ -797,7 +800,9 @@ private theorem abs_sieveYm_maynardY_sub_le (hF : MaynardSieve.IsSmoothMaynardPr
       simp only [hadef]
       by_cases hcq : u.Coprime Q
       · by_cases hs : Squarefree u
-        · rw [ite_eq_left ⟨hs, hcq⟩, ite_eq_left hcq, moebius_sq_real_of_squarefree hs]
+        · rw [ite_eq_left ⟨hs, hcq⟩, ite_eq_left hcq,
+            (by exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hs :
+              ((ArithmeticFunction.moebius _ : ℤ) : ℝ) ^ 2 = 1)]
         · rw [ite_eq_right fun h => hs h.1, ite_eq_left hcq,
             ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs]
           simp
@@ -982,8 +987,11 @@ private theorem sum_one_div_prod_sieveG_le {M W : ℕ} (hM : 1 ≤ M) (m : Fin k
     by_cases hi : i = m
     · rw [ite_eq_left hi, hi, hum, ite_eq_left rfl]
       simp [sieveG]
-    · rw [ite_eq_right hi, ite_eq_left (Nat.coprime_fintype_prod_left_iff.1 hcop i),
-        moebius_sq_real_of_squarefree ((squarefree_prod_iff.1 hsq).1 i), one_div]
+    · have hμ := congrArg (Int.cast : ℤ → ℝ) (ArithmeticFunction.moebius_sq_eq_one_of_squarefree
+        ((squarefree_prod_iff.1 hsq).1 i))
+      push_cast at hμ
+      rw [ite_eq_right hi, ite_eq_left (Nat.coprime_fintype_prod_left_iff.1 hcop i), hμ,
+        one_div]
   rw [sum_congr rfl hterm]
   calc ∑ u ∈ (sieveBox k M).filter
         (fun u => u m = 1 ∧ Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W),
