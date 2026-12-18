@@ -10,3 +10,5 @@ and Mumford's good hermitian metrics with Hirzebruch–Mumford proportionality.
 - [Hodge bundle on toroidal compactifications of Siegel moduli schemes](hodge-bundle-on-siegel-toroidal-compactifications.md)
 - [Toroidal compactifications of unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieties.md)
 - [Good hermitian metrics and Chern numbers](good-hermitian-metrics-and-chern-numbers.md)
+- [Good differential forms along a normal crossings divisor](good-differential-forms.md)
+- [Good hermitian metrics along a normal crossings divisor](good-hermitian-metrics.md)
