@@ -18,9 +18,10 @@ The finite thresholds label $x$ by one exactly for $x<i$, with cutoff $i\in\math
 
 ## Proof depends on
 
+- [Parametrized s-m-n theorem](../../../../../TheoryOfComputation/computability/exists-computable-code.md)
 - [The SCPAC indices of the threshold family are exactly REC](threshold-scpac-index-set.md)
 - [The index set of computable c.e. sets is Σ⁰₃-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/recursiveness-index-set-is-sigma03-complete.md)
 
 ## Sources
 
-- Tom F. Sterkenburg, [*On characterizations of learnability with computable learners*](https://proceedings.mlr.press/v178/sterkenburg22a/sterkenburg22a.pdf), COLT 2022, PMLR 178, §2.2, Definition 6; §4.1, computable families; §4.2, Proposition 16 and its threshold construction.
+- Tom F. Sterkenburg, [*On characterizations of learnability with computable learners*](https://proceedings.mlr.press/v178/sterkenburg22a/sterkenburg22a.pdf), COLT 2022, PMLR 178, §2.2, Definition 6; §4.1, first two paragraphs on PDF p. 9 (uniform enumeration); §4.2, Proposition 16 and its threshold construction, PDF p. 12.
