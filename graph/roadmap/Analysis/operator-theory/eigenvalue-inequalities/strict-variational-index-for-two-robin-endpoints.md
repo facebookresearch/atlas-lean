@@ -8,6 +8,7 @@ For every positive integer $m$, $N_{\alpha,\beta}(t)\ge m$ if and only if there 
 
 ## Depends on
 
+- [Robin eigenfunctions on a centered interval](../spectral-theory/spectrum-of-self-adjoint-operators/negative-modes-for-equal-robin-parameters/robin-eigenfunctions-on-a-centered-interval.md): the problem on $(0,L)$ is that problem translated by $L/2$ (the substitution $x\mapsto x-L/2$), with half-length $L/2$ in place of its $L$ and the same parameters $\alpha,\beta$.
 - [Sobolev space $H^1(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md): the trial functions are square integrable with square-integrable weak derivative, on a common form domain for all endpoint penalties.
 - [Sobolev trace theorem on bounded C¹ domains](../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): the two endpoint penalties use the boundary traces of the trial function.
 
