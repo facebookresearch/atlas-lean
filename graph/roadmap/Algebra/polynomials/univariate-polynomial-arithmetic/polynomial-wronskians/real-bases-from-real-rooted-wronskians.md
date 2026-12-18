@@ -13,6 +13,7 @@ If every complex root of $\operatorname{Wr}_V$ lies in $\mathbb R$, then there e
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../polynomial-ring.md), here with real or complex coefficients, and [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md), here over $\mathbb C$.
+- [Submodule](../../../modules/submodule.md), here a complex subspace of $\mathbb C[x]$, and [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md), for the hypothesis $\dim V=r+1$.
 - [Wronskian of a finite family of polynomials](polynomial-wronskian.md) gives the determinant before monic normalization; Mukhin, Tarasov and Varchenko, §1.1 (v2, pp. 1–2), define the normalized polynomial of the subspace and what it means for the subspace to be real.
 - [Real-rooted polynomials](../../../zeros-of-polynomials/real-rooted-polynomials/is-real-rooted.md), applied to $\operatorname{Wr}_V$.
 
