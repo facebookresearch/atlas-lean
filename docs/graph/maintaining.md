@@ -4,9 +4,8 @@
 
 `scripts/graph/sync_wiki.py declarations` gives each documented declaration that has
 no page one, from its docstring, with its annotation row and its item on its
-folder page, and records docstring digests in `scripts/wiki-sync.json`, the
-reviewed baseline. It keeps existing page prose, and never puts a new page in a
-card ([Identity and membership](cards.md#identity-and-membership)).
+folder page. It keeps existing page prose, and never puts a new page in a card
+([Identity and membership](cards.md#identity-and-membership)).
 
 A Lean pull request runs no sync: the next
 [graph-sync batch](#graph-sync-batches) runs it over all the Lean merged since
@@ -18,11 +17,10 @@ commits what it writes:
 python scripts/graph/sync_wiki.py declarations --base "$(git merge-base origin/main HEAD)"
 ```
 
-The scoped run writes pages, rows and digests only for the declarations its
-Lean adds, documents, makes public or undeprecates; updates the digests of
-those whose docstring it edits; drops those of declarations it removes; and
-lists the pages to check, those whose declaration's docstring changed or whose
-text is no longer what the docstring gives. It leaves `graph/atlas.json` and
+The scoped run writes pages and rows only for the declarations its Lean adds,
+documents, makes public or undeprecates, and lists the pages to check: those
+whose declaration's docstring the changes edit or remove, and those whose text
+is no longer what the docstring gives. It leaves `graph/atlas.json` and
 `graph/coverage/README.md` to the full run.
 
 The sync writes nothing when it finds an error, and names it
@@ -30,8 +28,9 @@ The sync writes nothing when it finds an error, and names it
 says how to fix a link left behind). With `--check` it writes nothing either:
 it says whether the change is in step, exiting 1 with the command that fixes it
 when it is not, and lists the pages whose docstring changed; `--report FILE`
-writes the findings as JSON. A Lean pull request fixes only the errors it
-reports; missing pages and digests are the batch's.
+writes the findings as JSON (schema `atlas-graph-sync/v1`, whose `digests`
+field went with the docstring baseline; `changed` lists those pages). A Lean
+pull request fixes only the errors it reports; missing pages are the batch's.
 
 No GitHub check runs it on pull requests any more; the maintainers run it on
 every integration before merging. Run
@@ -149,7 +148,9 @@ A graph-sync batch brings the graph in step with all the Lean merged into
 request's `Place:` line asks (else beside the module whose declarations it
 took, else in its subject's `not-yet-classified/` folder), links the planned
 pages that `Graph:` lines name where it can tell which declaration states each,
-and runs the scoped sync over the new Lean. A Lean pull request steers it with
+and runs the scoped sync over the new Lean. A range whose Lean needs nothing
+written, as one that only edits docstrings, makes no batch: the next batch
+starts from the same commit and covers it. A Lean pull request steers it with
 those lines
 ([Lean and graph pull requests in detail](../contributing/graph-in-pull-requests.md)).
 An editor finishes in a graph pull request what a batch leaves: the pages it
@@ -158,7 +159,22 @@ overfull.
 
 Maintainers make batches with `scripts/graph/graph_batch.py` (`make`,
 `verify`, `refresh`, `base`); its docstring gives the procedure, the trailers
-and the hold list (`--held`) of planned pages a batch never links. After an
+and the hold list (`--held`) of planned pages a batch never links. A sync run
+outside a batch, such as a cut's, writes no `Graph-sync-through:` trailer: a
+`synced` line of `scripts/graph-batch-resolved.txt`, added in a reviewed pull
+request, records the state of `main` it synced through, and the next batch
+starts there. The tool reads that record from the checkout it runs in, which
+must be a clean, up-to-date checkout of upstream `main`, never a branch.
+
+On a `main` that merges pull requests other than with the merge queue's own
+merges, `--merged` takes the list `scripts/landing/merged_list.py` writes. It
+lists the merges history holds, not the changes that survive: a pull request
+that a later commit reverted is still listed, as #31138, #31246, #32660 and
+#34845 are in `e0bdd9c5..414712a7`, which the carry that landed them reverts.
+Being listed does not show that a pull request's `Place:` and `Graph:` lines
+still apply: a `withhold-pr` line of `scripts/graph-batch-resolved.txt`, added
+in a reviewed pull request, withholds the description of one whose change stays
+reverted, so that a batch applies none of its lines. After an
 upstream merge, a maintainer runs the sync over the whole project
 (`python scripts/graph/sync_wiki.py declarations`) and commits only the
 editorial and source changes.
