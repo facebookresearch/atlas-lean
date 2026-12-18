@@ -16,9 +16,10 @@ import Mathlib.Tactic.NormNum
 # Tests for `p_eq_np_of_bin_packing_approximation_lt_three_halves`
 
 Positive tests apply the main theorem at the concrete ratio $\rho = 5/4 < 3/2$ and check a
-nonzero two-bin packing witness. The negative boundary test verifies that at the threshold
-$\rho = 3/2$, a three-bin packing of a two-bin feasible instance satisfies both the packing
-invariants and the multiplicative $(3/2)$-approximation bound for every feasible bin count $K$.
+nonzero two-bin packing witness. A threshold test verifies that at $\rho = 3/2$, a three-bin
+packing of a two-bin feasible instance satisfies both the packing invariants and the
+multiplicative $(3/2)$-approximation bound for every feasible bin count $K$, so at $\rho = 3/2$
+the returned bin count no longer separates two-bin-feasible instances.
 -/
 
 set_option autoImplicit false
@@ -53,10 +54,11 @@ example : BinPackingFeasible ([11, 11, 4, 6, 10], 21, 2) := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
     rcases hb with rfl | rfl <;> decide
 
-/-- Negative boundary test at $\rho = 3/2$: for the nonzero two-bin feasible instance
+/-- Threshold boundary test at $\rho = 3/2$: for the nonzero two-bin feasible instance
 `([11, 11, 4, 6, 10], 21)`, the three-bin packing `[[11, 10], [11, 4], [6]]` satisfies all
 positivity, capacity, permutation, and $(3/2)$-approximation hypotheses for every feasible $K$,
-yet uses $3 > 2$ bins, showing the strict bound $\rho < 3/2$ is sharp for the 2-bin gap. -/
+yet uses $3 > 2$ bins, so at $\rho = 3/2$ the bin count no longer separates two-bin-feasible
+instances, which is why the proof needs $\rho < 3/2$. -/
 example :
     let items : List ℕ := [11, 11, 4, 6, 10]
     let capacity : ℕ := 21
