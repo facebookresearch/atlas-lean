@@ -13,12 +13,11 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Iteration
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 
 /-!
 # TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME `P2|size_i|ΣC_i` belongs to NP
@@ -41,8 +40,9 @@ completion time and running total of a yes-instance is at most `K`, so the certi
   certificate of such start times (`certificateOf`), which has at most `33 (|x| + 1)²` bits on an
   encoding `x` (`length_certificateOf_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` and a carry scan that checks a sum of
-  binary numbers (`polyAddEq`); `checkRaw_eq` relates it to `check`.
+  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`; each sum of two binary numbers is
+  checked by the SUBSET-SUM verifier `Cslib.Complexity.Karp.SSVerify.ssCheck` on the two numbers
+  and their sum, with both numbers selected (`polyAddEq`); `checkRaw_eq` relates it to `check`.
 * `twoProcessorTaskSizeTotalCompletion_mem_NP`: the problem belongs to NP.
 -/
 
@@ -52,133 +52,33 @@ namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorTaskSizeTotalCompleti
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 
 /-! ### Sums of binary numbers -/
 
--- The NP-membership proofs of the other two-processor task problems need the same carry scan.
-
-private theorem bitsVal_headD_tail (l : List Bool) :
-    bitsVal l = (l.headD false).toNat + 2 * bitsVal l.tail := by
-  cases l with
-  | nil => rfl
-  | cons b l => cases b <;> simp [bitsVal]; omega
-
-/-- One step of the carry scan on `delimit a ++ delimit b ++ delimit c ++ [r, v]`: it reads the
-lowest bits of `a`, `b` and `c`, compares the bit of `c` with the sum bit of `a`, `b` and the carry
-`r`, and passes on the next carry. -/
-private def addStep (s : List Bool) : List Bool :=
-  let a := firstFrame s
-  let b := firstFrame (afterFrame s)
-  let c := firstFrame (afterFrame (afterFrame s))
-  let v := afterFrame (afterFrame (afterFrame s))
-  delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
-    [a.headD false && b.headD false || v.headD false && (a.headD false ^^ b.headD false),
-      v.tail.headD false &&
-        (c.headD false == (a.headD false ^^ b.headD false ^^ v.headD false))]))
-
-private theorem addStep_st (a b c : List Bool) (r v : Bool) :
-    addStep (delimit a ++ (delimit b ++ (delimit c ++ [r, v]))) =
-      delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
-        [a.headD false && b.headD false || r && (a.headD false ^^ b.headD false),
-          v && (c.headD false == (a.headD false ^^ b.headD false ^^ r))])) := by
-  simp [addStep]
-
-private theorem add_bit (x y z r : Bool) (A B C : ℕ) :
-    ((z == (x ^^ y ^^ r)) && decide (A + B + (x && y || r && (x ^^ y)).toNat = C)) =
-      decide (x.toNat + 2 * A + (y.toNat + 2 * B) + r.toNat = z.toNat + 2 * C) := by
-  cases x <;> cases y <;> cases z <;> cases r <;> simp <;> omega
-
-private theorem addStep_iterate : ∀ (k : ℕ) (a b c : List Bool) (r v : Bool),
-    a.length ≤ k → b.length ≤ k → c.length ≤ k →
-      addStep^[k + 1] (delimit a ++ (delimit b ++ (delimit c ++ [r, v]))) =
-        delimit [] ++ (delimit [] ++ (delimit [] ++
-          [false, v && decide (bitsVal a + bitsVal b + r.toNat = bitsVal c)])) := by
-  intro k
-  induction k with
-  | zero =>
-    intro a b c r v ha hb hc
-    rw [List.eq_nil_of_length_eq_zero (by omega : a.length = 0),
-      List.eq_nil_of_length_eq_zero (by omega : b.length = 0),
-      List.eq_nil_of_length_eq_zero (by omega : c.length = 0)]
-    cases r <;> simp [addStep_st, bitsVal]
-  | succ k ih =>
-    intro a b c r v ha hb hc
-    rw [Function.iterate_succ_apply, addStep_st,
-      ih _ _ _ _ _ (by simp; omega) (by simp; omega) (by simp; omega),
-      bitsVal_headD_tail a, bitsVal_headD_tail b, bitsVal_headD_tail c, Bool.and_assoc, add_bit]
-
-private theorem length_addStep (s : List Bool) : (addStep s).length ≤ s.length + 5 := by
-  have h₁ := length_frames s
-  have h₂ := length_frames (afterFrame s)
-  have h₃ := length_frames (afterFrame (afterFrame s))
-  simp only [addStep, List.length_append, length_delimit, List.length_tail, List.length_cons,
-    List.length_nil]
-  omega
-
-private theorem polyAddStep : IsPolyTime addStep := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have ha := polyHead hF
-  have hb := polyHead (hA.comp hF)
-  have hc := polyHead ((hA.comp hA).comp hF)
-  have hr := polyHead ((hA.comp hA).comp hA)
-  have hv := polyHead (((hA.comp hA).comp hA).comp polyTail)
-  have hxy := combine (fun x y => x ^^ y) ha hb
-  have hcarry := combine Bool.or (combine Bool.and ha hb) (combine Bool.and hr hxy)
-  have hok := combine Bool.and hv
-    (combine (fun x y => x == y) hc (combine (fun x y => x ^^ y) hxy hr))
-  exact polyPack (hF.comp polyTail) (polyPack ((hA.comp hF).comp polyTail)
-    (polyPack (((hA.comp hA).comp hF).comp polyTail)
-      (polyAppend (hcarry.comp isPolyTime_singleton) (hok.comp isPolyTime_singleton))))
-
-/-- The carry scan on the normalized payloads of a raw triple `delimit a ++ delimit b ++ c`. -/
-private def addRun (s : List Bool) : List Bool :=
-  let t := delimit (normalizeNat (firstFrame s)) ++
-    (delimit (normalizeNat (firstFrame (afterFrame s))) ++
-      (delimit (normalizeNat (afterFrame (afterFrame s))) ++ [false, true]))
-  addStep^[(bitEncode t).length + 1] t
-
-private theorem addRun_eq (s : List Bool) :
-    addRun s = delimit [] ++ (delimit [] ++ (delimit [] ++ [false,
-      decide (decodeNat (firstFrame s) + decodeNat (firstFrame (afterFrame s)) =
-        decodeNat (afterFrame (afterFrame s)))])) := by
-  simp only [addRun]
-  rw [addStep_iterate]
-  · simp [normalizeNat_eq_encode_decode, bitsVal_encodeNat]
-  all_goals rw [length_bitEncode_bits]; simp only [List.length_append, length_delimit]; omega
-
-private theorem polyAddRun : IsPolyTime addRun := by
-  have hN := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hinit := polyPack (polyFirstFrame.comp hN)
-    (polyPack ((polyAfterFrame.comp polyFirstFrame).comp hN)
-      (polyPack ((polyAfterFrame.comp polyAfterFrame).comp hN)
-        (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [false, true])))
-  have hiter := IsPolyTime.iterate polyAddStep 15 (fun t => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_addStep t
-    omega)
-  exact hinit.comp hiter
-
-/-- **Checking a sum of binary numbers** on the raw triple `delimit a ++ delimit b ++ c`, by the
-values that `Computability.decodeNat` gives the payloads. -/
-private theorem polyAddEqRaw :
-    IsPolyTime fun s => decide (decodeNat (firstFrame s) + decodeNat (firstFrame (afterFrame s)) =
-      decodeNat (afterFrame (afterFrame s))) := by
-  have h := polyHead ((((polyAddRun.comp polyAfterFrame).comp polyAfterFrame).comp
-    polyAfterFrame).comp polyTail)
-  simpa [Function.comp_def, addRun_eq] using h
-
 /-- **Checking a sum of binary numbers is polynomial-time:** whether
-`decodeNat (a s) + decodeNat (b s) = decodeNat (c s)`, for polynomial-time maps `a`, `b`, `c`. -/
+`decodeNat (a s) + decodeNat (b s) = decodeNat (c s)`, for polynomial-time maps `a`, `b`, `c`. The
+SUBSET-SUM verifier decides it on the target `decodeNat (c s)` and the numbers `decodeNat (a s)` and
+`decodeNat (b s)`, both selected. -/
 private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
-  have h := (polyPack ha (polyPack hb hc)).comp polyAddEqRaw
-  simpa [Function.comp_def] using h
+  have hN := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
+  have h : IsPolyTime fun s => Cslib.Complexity.Karp.SSVerify.ssCheck
+      (delimit (normalizeNat (c s)) ++
+        (delimit (normalizeNat (a s)) ++ delimit (normalizeNat (b s)))) [true, true] :=
+    (polyPair (polyPack (hc.comp hN) (polyPack (ha.comp hN) ((hb.comp hN).comp polyDelimit)))
+      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
+      Cslib.Complexity.Karp.isPolyTime_ssCheck
+  convert h using 2 with s
+  have he : delimit (normalizeNat (c s)) ++
+      (delimit (normalizeNat (a s)) ++ delimit (normalizeNat (b s))) =
+      Cslib.Complexity.Karp.encodeSS [decodeNat (a s), decodeNat (b s)] (decodeNat (c s)) := by
+    simp [Cslib.Complexity.Karp.encodeSS, normalizeNat_eq_encode_decode]
+  rw [he, Bool.eq_iff_iff, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
+  simp [Cslib.Complexity.Karp.SSVerify.pick]
 
 /-! ### Capacity at the start times -/
 
