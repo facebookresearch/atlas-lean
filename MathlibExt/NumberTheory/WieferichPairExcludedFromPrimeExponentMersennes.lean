@@ -28,8 +28,11 @@ private lemma no_factor {p k : ℕ} (ord : orderOf (2 : ZMod p) = k) (hk : k ≠
   · exact non prime
 
 /-- **Two base-two Wieferich primes divide no Mersenne number of prime exponent.**
-At both $1093$ and $3511$ the Fermat congruence for base two holds modulo the square
-of the prime. Nevertheless neither prime divides $2^q-1$ for any prime $q$.
+The numbers $1093$ and $3511$ are prime, and $2^{1092}\equiv1\pmod{1093^2}$ and
+$2^{3510}\equiv1\pmod{3511^2}$: the Wieferich congruences hold modulo the squares of the
+primes. Modulo the primes themselves, the multiplicative order of $2$ is exactly $364$
+modulo $1093$ and exactly $1755$ modulo $3511$. Neither prime divides $2^q-1$ for any
+prime $q$.
 
 Source: K. Conrad, [*Wieferich primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/wieferich-primes.pdf),
 §2, p. 1, and Remark 5.3, p. 4. The order certificates $364$ and $1755$ are derived here. -/
