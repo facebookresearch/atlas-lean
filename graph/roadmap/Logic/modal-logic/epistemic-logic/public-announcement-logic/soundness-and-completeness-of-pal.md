@@ -1,6 +1,6 @@
 # Soundness and completeness of public announcement logic
 
-Fix a nonempty set of propositional letters and a finite nonempty set of agents of size $n$. Use the [PAL grammar](pal-formulas.md): negation and conjunction are primitive, implication and falsity are abbreviations, and there is no common-knowledge constructor.
+Fix a nonempty set of propositional letters and a finite nonempty set of agents of size $n$. Use the [PAL source grammar](pal-formulas.md#source-grammar): negation and conjunction are primitive, implication and falsity are abbreviations, and there is no common-knowledge constructor.
 
 In an epistemic model $M=(W,R,V)$ with a nonempty world set and arbitrary accessibility relations $R_a$, letters are interpreted by $V$, negation and conjunction classically, and $K_a G$ holds at $w$ when $G$ holds at every $R_a$-successor of $w$. For announcements, $M,w\models[F!]G$ holds exactly when $M,w\not\models F$ or $M[F!],w\models G$. The worlds of $M[F!]$ are $\{v\in W : M,v\models F\}$, and each $R_a$ and the valuation are restricted to those worlds. The restricted model is used only at worlds satisfying $F$, so it is nonempty whenever it is used.
 
@@ -9,7 +9,7 @@ For every formula $G$ of this language, $\mathrm{PAL}\vdash G$ in the [public an
 ## Depends on
 
 - [Epistemic models](../model.md)
-- [Formulas of public announcement logic](pal-formulas.md)
+- [PAL source grammar](pal-formulas.md#source-grammar)
 - [Theorems of public announcement logic](pal-derivable.md)
 
 ## Proof depends on

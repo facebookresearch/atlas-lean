@@ -1,6 +1,6 @@
 # Soundness and completeness of multi-agent K
 
-Fix a finite nonempty set of agents of size $n$ and a nonempty set of propositional letters. Use the [basic modal language](pal-formulas.md) built from letters, negation, conjunction and the knowledge operators $K_a$, with implication and falsity as abbreviations and with no announcements or common knowledge. The Hilbert system $K_n$ consists of all substitution instances of classical propositional tautologies and the distribution schema
+Fix a finite nonempty set of agents of size $n$ and a nonempty set of propositional letters. Use the [basic modal language](pal-formulas.md#basic-modal-fragment) built from letters, negation, conjunction and the knowledge operators $K_a$, with implication and falsity as abbreviations and with no announcements or common knowledge. The Hilbert system $K_n$ consists of all substitution instances of classical propositional tautologies and the distribution schema
 
 $$
 K_a(\varphi \to \psi) \to (K_a\varphi \to K_a\psi)
@@ -12,7 +12,7 @@ In an epistemic model $M$, the world set $W$ is nonempty and each $R_a$ is an ar
 
 ## Depends on
 
-- [Formulas of public announcement logic (basic modal fragment)](pal-formulas.md)
+- [Basic modal fragment of the source grammar](pal-formulas.md#basic-modal-fragment)
 - [Epistemic models](../model.md)
 
 ## Expansion
