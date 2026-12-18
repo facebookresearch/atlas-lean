@@ -15,12 +15,14 @@ The source states, in one sentence, that the undecidability of concept satisfiab
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Two-counter non-halting is equivalent to satisfiability over tree-based products](nonhalting-to-product-satisfiability.md)
 
 ## Expansion
 
-The source gives no proof beyond the citation. Hampson and Kurucz prove their Theorem 2.1 by reducing the non-halting problem for two-counter Minsky machines started with both counters at $0$ to satisfiability over products of frames $(W, R, W \times W)$ with difference frames, through a formula built from each machine. A good expansion gives pages for their theorem and its reduction (with the product of a bimodal and a unimodal frame, extending [products of frames](../../undecidable-modal-logics/products-of-modal-logics/products-and-commutators-of-modal-logics.md), [difference frames](../../undecidable-modal-logics/products-of-modal-logics/products-of-linear-orders-and-difference-frames.md), the logic $\mathbf K_u$ of [normal modal logics with the universal modality](../../unification-and-admissibility/normal-modal-logics-with-the-universal-modality.md) and [global satisfiability over bimodal product frames](../../undecidable-modal-logics/products-of-modal-logics/global-satisfiability-over-product-frames.md) as leads), and for two steps that no source read here states: that their reduction also works for satisfiability of an $\mathcal{ML}^1_{\mathrm{Diff}}$-concept under an $\mathcal{ML}^1_{\mathrm{Diff}}$-ontology over all frames $(W, R_1)$ with constant domains, and that undecidability for $n = 1$ gives undecidability for every $n \geq 1$.
+The linked proof chain covers the product construction, the machine formula, the configuration lemma, and the semantic non-halting equivalence on tree-based products. The unravelling and bounded-morphism argument in Hampson and Kurucz’s (4) is needed to justify using those horizontal tree frames and vertical difference frames to determine the full product logic. A standalone statement of Theorem 2.1 still requires the effective machine-to-formula reduction under fixed input codings and the passage from satisfiability to validity. Two further steps require separate justification: transferring the reduction to satisfiability of an $\mathcal{ML}^1_{\mathrm{Diff}}$-concept under an $\mathcal{ML}^1_{\mathrm{Diff}}$ global ontology over arbitrary one-relation frames with constant domains, and transferring undecidability from $n=1$ to every fixed $n\ge 1$ over arbitrary $n$-relation frames with constant domains.
 
 ## Sources
 
