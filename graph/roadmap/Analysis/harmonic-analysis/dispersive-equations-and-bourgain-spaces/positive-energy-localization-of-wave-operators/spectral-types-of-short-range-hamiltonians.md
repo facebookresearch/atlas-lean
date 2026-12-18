@@ -12,12 +12,17 @@ In $L^2(\mathbb R^n)$ let $H_0=-\Delta$ and $H=H_0+V$ on $H^2(\mathbb R^n)$. Ass
 
 ## Proof depends on
 
+
 - [Finite-rank singular projections in positive energy windows](finite-rank-singular-projections-in-positive-energy-windows.md): a finite-dimensional reducing subspace supports only finitely many eigenvalues. An atomless measure gives no mass to any finite set, including the singleton at zero. For negative energies, the separate essential-spectrum comparison places every spectral point outside the essential spectrum, so it is an isolated eigenvalue of finite multiplicity.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Kato–Rellich self-adjointness](kato-rellich-self-adjointness.md)
+- [Second resolvent identity on a common domain](common-domain-resolvent-identity.md)
+- [Cook’s criterion for a wave limit](cook-wave-limit-criterion.md)
+- [Perry’s free propagation estimate](perry-free-propagation-estimate.md)
 
 ## Expansion
 
-Attach the short-range essential-spectrum comparison and existence and intertwining of both wave operators on the full free space, pp. 289–290; these yield the absolutely continuous lower inclusion independently of the finite-rank argument.
+Establish compactness of the resolvent difference under the stated short-range hypothesis and combine Weyl’s compact-resolvent comparison with the free essential spectrum to obtain $\sigma_{\mathrm{ess}}(H)=[0,\infty)$. For both wave limits, justify the input-side resolvent-tail bound in (12.32) from the stated output-side tail hypothesis, or obtain the Cook integrability estimate directly from that hypothesis. Use the positive-energy and dilation cutoffs on a dense set and extend both strong limits to the full free space. Prove intertwining for each limit and unitary equivalence of $H_0$ with the restriction of $H$ to each reducing wave range. Use the purely absolutely continuous free spectrum to deduce $[0,\infty)\subseteq\sigma_{\mathrm{ac}}(H)$ independently of the finite-rank argument.
 
 ## Sources
 
