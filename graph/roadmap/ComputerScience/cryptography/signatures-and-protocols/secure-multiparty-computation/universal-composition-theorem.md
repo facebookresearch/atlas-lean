@@ -8,16 +8,28 @@ In particular, if $\pi$ UC-realizes $\mathcal{F}$ then $\rho^{\mathcal{F} \to \p
 
 This is the qualitative statement in Canetti's simplified presentation; in the general framework the theorem carries further conditions on how the protocols use their subroutines.
 
+In the formulation of Rausch, Küsters and Chevalier (Theorem 1), the
+hypotheses on the caller $\rho$ constrain its external writes: $\rho$ is
+$(\pi,\phi,\xi)$-compliant, where $\xi$ limits the sender identities the
+environment may claim when comparing $\pi$ with $\phi$. The hypotheses on
+$\pi$ and $\phi$ require both protocols to expose their subroutines and to
+respect session boundaries.
+
 ## Depends on
 
 - [UC emulation](uc-emulation.md)
+- [External writes in UC](uc-external-writes.md)
+- [Protocol sessions in UC](uc-protocol-sessions.md)
+- [Subroutine exposure in UC](uc-subroutine-exposure.md)
+- [Caller compliance for universal composition](uc-caller-compliance.md)
 
 ## Expansion
 
-This page becomes ready once:
-
-- The compliance and subroutine-respecting conditions of the general framework, under which the theorem holds for arbitrary protocols (statement prerequisite; not yet stated)
+- Specify the subroutine-respecting conditions on inputs and outputs across session boundaries, including calls from within a larger protocol.
+- State the general replacement theorem with those conditions and the precise restrictions on the execution and on the identities the environment may use.
 
 ## Sources
+
+- Daniel Rausch, Ralf Küsters and Céline Chevalier, [*Embedding the UC Model into the IITM Model*](https://iacr.org/archive/eurocrypt2022/132760323/132760323.pdf), EUROCRYPT 2022, §2.1, pp. 7 to 9 of the IACR copy (identity bounds and the hypotheses of Theorem 1).
 
 - R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC summer school, Boston University, 2025, <https://www.bu.edu/riscs/files/2025/08/Canetti.pdf>: the universal composition theorem and its quantitative version.
