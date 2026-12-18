@@ -10,8 +10,7 @@ Let $R$ and $R'$ be [commutative rings with identity](../../../Algebra/rings-and
 
 ## Proof depends on
 
-- [Multiplicative subset of a ring](multiplicative-subset.md)
-- [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
+None.
 
 ## Expansion
 
