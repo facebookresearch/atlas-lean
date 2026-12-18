@@ -35,8 +35,8 @@ of infection ψ and fomite infection rate c. -/
   Real.exp (-(∫ σ in Ioo 0 a, ψ σ + c σ))
 
 /-- The infected proportion I(a) = ∫ over σ ∈ (0, a) of (ψ(σ) + c(σ)) S(σ) exp(−∫ over τ ∈ (σ, a) of
-b(τ)), with S = `susceptible c ψ`: the solution of I′ = (ψ + c)S − bI, I(0) = 0, by variation of
-constants. -/
+b(τ)), with S = `susceptible c ψ`: the variation-of-constants expression for I′ = (ψ + c)S − bI,
+I(0) = 0. The derivative conditions are imposed separately in `IsAgeSteadyState`. -/
 @[expose] public noncomputable def infected (b c ψ : ℝ → ℝ) (a : ℝ) : ℝ :=
   ∫ σ in Ioo 0 a, (ψ σ + c σ) * susceptible c ψ σ *
     Real.exp (-(∫ τ in Ioo σ a, b τ))
