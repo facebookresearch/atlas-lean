@@ -37,6 +37,9 @@ reservation-signal policy. The marriage payoff strictly increases with the signa
 integral identity
 `MathlibExt.Economics.IntegralIdentityWanted.integral_identity_products_of_integrals`
 and the strict monotone likelihood ratio property of the signal.
+
+The helper `nonempty_bellmanValues` gives the men's optimal values against every profile of the
+women, as `BellmanValues` records them.
 -/
 
 @[expose] public section
@@ -1109,11 +1112,10 @@ private theorem admissible_stationaryPolicy (H : StationaryProfile) (y : ℝ) :
   exact H.measurable.comp (measurable_const.prodMk ((measurable_pi_apply _).fst))
 
 -- For the reservation-signal policy, the step holds with equality.
-private theorem step_eq (hW : AcceptsSome p W) (hy : y ∈ p.men.types) {c : ℝ} (hc0 : 0 ≤ c)
+private theorem step_eq (hy : y ∈ p.men.types) {c : ℝ} (hc0 : 0 ≤ c)
     (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c) {θhat : ℝ}
-    (hθhat : ∀ θ ∈ p.women.signals, θ ≠ θhat →
-      (θhat ≤ θ ↔ p.discount * c ≤ marriagePayoff p.women p.men p.discount W θ y))
-    {H : StationaryProfile} (hH : ∀ θ ∈ p.women.signals, H.strategy y θ = true ↔ θhat ≤ θ)
+    {H : StationaryProfile} (hd : ∀ θ ∈ p.women.signals, θ ≠ θhat →
+      (H.strategy y θ = true ↔ 0 ≤ payM p W y θ - p.discount * c * accM p W y θ))
     (t : ℕ) :
     periodPayoff p.women p.men p.discount W y (stationaryPolicy H y) t +
         p.discount ^ (t + 1) * c * J (p := p) (W := W) (y := y) (stationaryPolicy H y) (t + 1) =
@@ -1143,26 +1145,17 @@ private theorem step_eq (hW : AcceptsSome p W) (hy : y ∈ p.men.types) {c : ℝ
     have h2 : ∀ᵐ q ∂μ, q.1.1 ≠ θhat :=
       QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst (ae_draw_ne p θhat)
     filter_upwards [h1, h2] with q hq1 hq2
-    have ha := acceptanceProbability_pos hW hy hq1
-    have hgain := gain_eq (W := W) hy hq1 c
-    rw [gain, payM_of_mem hq1, accM_of_mem hq1] at hgain ⊢
     rw [stationaryPolicy_snoc]
-    have hiff := (hH q.1.1 hq1).trans (hθhat q.1.1 hq1 hq2)
-    have hmul := mul_marriagePayoff p.women p.men W p.discount_lt_one hq1 hy
-    by_cases hd : H.strategy y q.1.1 = true
-    · have hγ := hiff.1 hd
-      simp only [hd, ↓reduceIte]
-      rw [max_eq_left]
-      · ring
-      · rw [← hmul]
-        nlinarith [mul_nonneg ha.le (sub_nonneg.2 hγ)]
-    · have hγ : marriagePayoff p.women p.men p.discount W q.1.1 y < β * c :=
-        lt_of_not_ge fun h => hd (hiff.2 h)
-      simp only [hd, Bool.false_eq_true, ↓reduceIte]
-      rw [max_eq_right]
-      · ring
-      · rw [← hmul]
-        nlinarith [mul_pos ha (sub_pos.2 hγ)]
+    have hiff := hd q.1.1 hq1 hq2
+    by_cases hdd : H.strategy y q.1.1 = true
+    · simp only [hdd, ↓reduceIte, gain]
+      rw [max_eq_left (hiff.1 hdd)]
+      ring
+    · have hu : payM p W y q.1.1 - β * c * accM p W y q.1.1 < 0 :=
+        lt_of_not_ge fun h => hdd (hiff.2 h)
+      simp only [hdd, Bool.false_eq_true, ↓reduceIte, gain]
+      rw [max_eq_right hu.le]
+      ring
   have hA : Integrable (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y)
       (stationaryPolicy H y) t q.2 *
         (if (stationaryPolicy H y) (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then
@@ -1195,11 +1188,12 @@ private theorem step_eq (hW : AcceptsSome p W) (hy : y ∈ p.men.types) {c : ℝ
   linear_combination p.discount ^ t * hsum -
     p.discount ^ t * J (p := p) (W := W) (y := y) (stationaryPolicy H y) t * hc
 
--- Every admissible policy earns at most the continuation value.
-private theorem expectedUtility_le (hy : y ∈ p.men.types) {π : Policy} (hπ : Admissible π)
+-- The partial sums of every admissible policy's discounted payoffs, with the continuation value
+-- of the meetings still to come, are at most the continuation value.
+private theorem sum_periodPayoff_le (hy : y ∈ p.men.types) {π : Policy} (hπ : Admissible π)
     {c : ℝ} (hc0 : 0 ≤ c)
-    (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c) :
-    expectedUtility p.women p.men p.discount W y π ≤ c := by
+    (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c) (T : ℕ) :
+    ∑ t ∈ Finset.range T, periodPayoff p.women p.men p.discount W y π t ≤ c := by
   have hsum : ∀ T : ℕ, ∑ t ∈ Finset.range T, periodPayoff p.women p.men p.discount W y π t +
       p.discount ^ T * c * J (p := p) (W := W) (y := y) π T ≤ c := by
     intro T
@@ -1209,18 +1203,31 @@ private theorem expectedUtility_le (hy : y ∈ p.men.types) {π : Policy} (hπ :
       rw [Finset.sum_range_succ]
       have := step_le (W := W) hy hπ hc0 hc T
       linarith
-  refine Real.tsum_le_of_sum_range_le (periodPayoff_nonneg hy π) fun T => ?_
   have := hsum T
   have : 0 ≤ p.discount ^ T * c * J (p := p) (W := W) (y := y) π T :=
     mul_nonneg (mul_nonneg (pow_nonneg p.discount_pos.le T) hc0) (J_mem hy π T).1
   linarith
 
--- The reservation-signal policy earns the continuation value.
-private theorem le_expectedUtility (hW : AcceptsSome p W) (hy : y ∈ p.men.types) {c : ℝ}
-    (hc0 : 0 ≤ c) (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c)
-    {θhat : ℝ} (hθhat : ∀ θ ∈ p.women.signals, θ ≠ θhat →
-      (θhat ≤ θ ↔ p.discount * c ≤ marriagePayoff p.women p.men p.discount W θ y))
-    {H : StationaryProfile} (hH : ∀ θ ∈ p.women.signals, H.strategy y θ = true ↔ θhat ≤ θ) :
+-- Every admissible policy earns at most the continuation value.
+private theorem expectedUtility_le (hy : y ∈ p.men.types) {π : Policy} (hπ : Admissible π)
+    {c : ℝ} (hc0 : 0 ≤ c)
+    (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c) :
+    expectedUtility p.women p.men p.discount W y π ≤ c :=
+  Real.tsum_le_of_sum_range_le (periodPayoff_nonneg hy π) (sum_periodPayoff_le hy hπ hc0 hc)
+
+-- Every admissible policy's discounted payoffs are summable.
+private theorem summable_periodPayoff (hy : y ∈ p.men.types) {π : Policy} (hπ : Admissible π) :
+    Summable (periodPayoff p.women p.men p.discount W y π) := by
+  obtain ⟨c, hc0, hc⟩ := exists_root (W := W) hy
+  exact summable_of_sum_range_le (c := c) (periodPayoff_nonneg hy π)
+    (sum_periodPayoff_le hy hπ hc0 hc)
+
+-- A stationary policy that accepts exactly where the gain is attained, but perhaps at one signal,
+-- earns the continuation value.
+private theorem le_expectedUtility_of_sign (hy : y ∈ p.men.types) {c : ℝ} (hc0 : 0 ≤ c)
+    (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c) {θhat : ℝ}
+    {H : StationaryProfile} (hd : ∀ θ ∈ p.women.signals, θ ≠ θhat →
+      (H.strategy y θ = true ↔ 0 ≤ payM p W y θ - p.discount * c * accM p W y θ)) :
     c ≤ expectedUtility p.women p.men p.discount W y (stationaryPolicy H y) := by
   set π := stationaryPolicy H y
   have hsum : ∀ T : ℕ, ∑ t ∈ Finset.range T, periodPayoff p.women p.men p.discount W y π t +
@@ -1230,7 +1237,7 @@ private theorem le_expectedUtility (hW : AcceptsSome p W) (hy : y ∈ p.men.type
     | zero => simp [J_zero]
     | succ T ih =>
       rw [Finset.sum_range_succ]
-      have := step_eq hW hy hc0 hc hθhat hH T
+      have := step_eq hy hc0 hc hd T
       linarith
   have hsummable : Summable (periodPayoff p.women p.men p.discount W y π) :=
     summable_of_sum_range_le (c := c) (periodPayoff_nonneg hy π) fun T => by
@@ -1249,6 +1256,24 @@ private theorem le_expectedUtility (hW : AcceptsSome p W) (hy : y ∈ p.men.type
   have : p.discount ^ T * c * J (p := p) (W := W) (y := y) π T ≤ p.discount ^ T * c :=
     mul_le_of_le_one_right (mul_nonneg (pow_nonneg p.discount_pos.le T) hc0) hJ.2
   linarith
+
+-- The reservation-signal policy earns the continuation value.
+private theorem le_expectedUtility (hW : AcceptsSome p W) (hy : y ∈ p.men.types) {c : ℝ}
+    (hc0 : 0 ≤ c) (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c)
+    {θhat : ℝ} (hθhat : ∀ θ ∈ p.women.signals, θ ≠ θhat →
+      (θhat ≤ θ ↔ p.discount * c ≤ marriagePayoff p.women p.men p.discount W θ y))
+    {H : StationaryProfile} (hH : ∀ θ ∈ p.women.signals, H.strategy y θ = true ↔ θhat ≤ θ) :
+    c ≤ expectedUtility p.women p.men p.discount W y (stationaryPolicy H y) := by
+  refine le_expectedUtility_of_sign hy hc0 hc (θhat := θhat) fun θ hθ hne => ?_
+  have ha := acceptanceProbability_pos hW hy hθ
+  have hmul := mul_marriagePayoff p.women p.men W p.discount_lt_one hθ hy
+  rw [hH θ hθ, hθhat θ hθ hne, payM_of_mem hθ, accM_of_mem hθ, ← hmul]
+  constructor
+  · intro h
+    nlinarith [mul_nonneg ha.le (sub_nonneg.2 h)]
+  · intro h
+    by_contra hlt
+    nlinarith [mul_pos ha (sub_pos.2 (lt_of_not_ge hlt))]
 
 end Verification
 
@@ -1383,6 +1408,51 @@ theorem reservationSignal_optimal (p : Market) (W : StationaryProfile) :
     obtain ⟨θhat, hmem, hθhat⟩ := exists_threshold hW hy hc
     exact ⟨θhat, hmem, fun H hH => ⟨admissible_stationaryPolicy H y, fun π hπ =>
       (expectedUtility_le hy hπ hc0 hc).trans (le_expectedUtility hW hy hc0 hc hθhat hH)⟩⟩
+
+
+-- For every profile of the women, the men's optimal values: the solution of item 1 of
+-- `reservationSignal_optimal`, with its continuation value, which the policy accepting exactly
+-- where the gain is attained earns.
+theorem nonempty_bellmanValues (p : Market) (W : StationaryProfile) :
+    Nonempty (BellmanValues p.women p.men p.discount W) := by
+  obtain ⟨v, ⟨hv0, -, hv⟩, -⟩ := (reservationSignal_optimal p W).1
+  set Ψ : ℝ → ℝ := fun y => ∫ s in p.women.signals, v s y * p.women.marginal s with hΨdef
+  have hroot : ∀ y ∈ p.men.types,
+      (1 - p.discount) * Ψ y = expectedGain (p := p) (W := W) (y := y) (Ψ y) := fun y hy =>
+    root_of_solution hy (hv y hy).2
+  have hΨ0 : ∀ y ∈ p.men.types, 0 ≤ Ψ y := fun y hy =>
+    setIntegral_nonneg measurableSet_Icc fun s hs =>
+      mul_nonneg (hv0 s hs y hy) (marginal_nonneg p.women hs)
+  have hopt : ∀ y ∈ p.men.types, ∃ π : Policy, Admissible π ∧
+      expectedUtility p.women p.men p.discount W y π = Ψ y := fun y hy => by
+    let H : StationaryProfile :=
+      { strategy := fun _ θ => decide (0 ≤ payM p W y θ - p.discount * Ψ y * accM p W y θ)
+        measurable := measurable_to_bool <| by
+          have : (fun z : ℝ × ℝ =>
+              decide (0 ≤ payM p W y z.2 - p.discount * Ψ y * accM p W y z.2)) ⁻¹' {true} =
+              {z | 0 ≤ payM p W y z.2 - p.discount * Ψ y * accM p W y z.2} := by
+            ext z
+            simp
+          rw [this]
+          exact measurableSet_le measurable_const (((measurable_payM hy).sub
+            (measurable_const.mul (measurable_accM hy))).comp measurable_snd) }
+    refine ⟨stationaryPolicy H y, admissible_stationaryPolicy H y, le_antisymm
+      (expectedUtility_le hy (admissible_stationaryPolicy H y) (hΨ0 y hy) (hroot y hy))
+      (le_expectedUtility_of_sign hy (hΨ0 y hy) (hroot y hy) (θhat := 0) fun θ _ _ => ?_)⟩
+    simp [H]
+  exact ⟨{
+    value := v
+    continuation := Ψ
+    value_integrable := fun y hy => (hv y hy).1
+    utility_summable := fun y hy _ hπ => summable_periodPayoff hy hπ
+    optimal_value := fun y hy => by
+      obtain ⟨π₀, hπ₀, hEU⟩ := hopt y hy
+      refine (IsGreatest.csSup_eq (s := {u : ℝ | ∃ π : Policy, Admissible π ∧
+        u = expectedUtility p.women p.men p.discount W y π}) ⟨⟨π₀, hπ₀, hEU.symm⟩, ?_⟩).symm
+      rintro u ⟨π, hπ, rfl⟩
+      exact expectedUtility_le hy hπ (hΨ0 y hy) (hroot y hy)
+    bellman := fun θ hθ y hy => (hv y hy).2 θ hθ
+    continuation_eq := fun y _ => rfl }⟩
 
 end
 
