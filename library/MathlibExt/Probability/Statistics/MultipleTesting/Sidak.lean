@@ -53,6 +53,9 @@ replace each p-value by a measurable function equal to it almost everywhere.
 
 ## References
 
+* [Z. Šidák, *Rectangular Confidence Regions for the Means of Multivariate Normal Distributions*
+  (J. Amer. Statist. Assoc. 62 (1967), no. 318, 626–633)][sidak1967rectangular]
+  (not read; unverified).
 * [A. V. Segrè, DIAGRAM Consortium, MAGIC investigators, L. Groop, V. K. Mootha, M. J. Daly and
   D. Altshuler, *Common Inherited Variation in Mitochondrial Genes Is Not Enriched for
   Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
@@ -85,10 +88,12 @@ open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics.Measureme
 /-- **Šidák's correction.** For a real number $p$ and a natural number $n$ of tests, Šidák's
 correction of $p$ is $1 - (1 - p)^n$.
 
-Source: introduced here, for the Šidák correction of [A. V. Segrè et al., *Common Inherited
+Source: [Z. Šidák, *Rectangular Confidence Regions for the Means of Multivariate Normal
+Distributions* (J. Amer. Statist. Assoc. 62 (1967), no. 318, 626–633)][sidak1967rectangular]
+(not read; unverified). The correction is applied in [A. V. Segrè et al., *Common Inherited
 Variation in Mitochondrial Genes Is Not Enriched for Associations with Type 2 Diabetes or Related
-Glycemic Traits* (Materials and Methods, Eq. (4), p. 11)][segre2010mitochondrial], which is stated
-there for the most significant of the $N$ SNP p-values of a gene, with $n = N$. -/
+Glycemic Traits* (Materials and Methods, Eq. (4), p. 11)][segre2010mitochondrial] to the most
+significant of the $N$ SNP p-values of a gene, with $n = N$. -/
 def sidakCorrection (n : ℕ) (p : ℝ) : ℝ :=
   1 - (1 - p) ^ n
 
