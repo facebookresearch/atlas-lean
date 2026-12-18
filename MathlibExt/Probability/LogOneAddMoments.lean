@@ -329,7 +329,7 @@ measurable `X` outside `L²` under a finite measure. -/
 noncomputable def skewness (X : Ω → ℝ) (μ : Measure Ω) : ℝ :=
   centralMoment X 3 μ / √(Var[X; μ]) ^ 3
 
-private lemma integrable_pow_three_of_memLp [IsProbabilityMeasure P] {U : Ω → ℝ}
+private lemma integrable_pow_three_of_memLp {U : Ω → ℝ}
     (hU : MemLp U 3 P) : Integrable (fun ω => U ω ^ 3) P := by
   have hU' : MemLp U ((3 : ℕ) : ℝ≥0∞) P := by simpa using hU
   refine (hU'.integrable_norm_pow (by norm_num)).mono' (hU.aestronglyMeasurable.pow 3)

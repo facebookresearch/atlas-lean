@@ -56,11 +56,6 @@ def ofFinite (n : ℕ) : Matrix (Fin n) (Fin n) A →ₗ[k] StableModule k A :=
   DirectLimit.Module.of k ℕ (fun n : ℕ => Matrix (Fin n) (Fin n) A)
     (fun _ _ h => zeroExtendLinear (k := k) h) n
 
-@[simp]
-theorem ofFinite_zeroExtend {n m : ℕ} (h : n ≤ m) (B : Matrix (Fin n) (Fin n) A) :
-    ofFinite k A m (zeroExtend h B) = ofFinite k A n B :=
-  DirectLimit.Module.of_f (hij := h)
-
 /-- Every stable matrix is represented in a finite matrix stage. -/
 theorem exists_ofFinite (x : StableModule k A) :
     ∃ (n : ℕ) (B : Matrix (Fin n) (Fin n) A), x = ofFinite k A n B :=
@@ -70,7 +65,7 @@ theorem exists_ofFinite (x : StableModule k A) :
 theorem exists_positive_ofFinite (x : StableModule k A) :
     ∃ (n : ℕ) (B : Matrix (Fin (n + 1)) (Fin (n + 1)) A), x = ofFinite k A (n + 1) B := by
   obtain ⟨n, B, rfl⟩ := exists_ofFinite k A x
-  exact ⟨n, zeroExtend (Nat.le_succ n) B, (ofFinite_zeroExtend k A (Nat.le_succ n) B).symm⟩
+  exact ⟨n, zeroExtend (Nat.le_succ n) B, (DirectLimit.Module.of_f (hij := Nat.le_succ n)).symm⟩
 
 /-- The entries of a finite matrix, extended by zero to natural-number coordinates. -/
 def finiteEntries {n : ℕ} (B : Matrix (Fin n) (Fin n) A) : Matrix ℕ ℕ A :=

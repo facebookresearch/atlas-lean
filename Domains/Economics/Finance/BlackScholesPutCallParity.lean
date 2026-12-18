@@ -48,7 +48,7 @@ noncomputable def blackScholesPut (S0 K r σ T : ℝ) : ℝ :=
   K * exp (-(r * T)) * cdf (gaussianReal 0 1) (-d2 S0 K r σ T) -
     S0 * cdf (gaussianReal 0 1) (-d1 S0 K r σ T)
 
-private theorem d1_swap {S0 K r σ T : ℝ} (_hS0 : 0 < S0) (_hK : 0 < K)
+private theorem d1_swap {S0 K r σ T : ℝ}
     (hσ : 0 < σ) (hT : 0 < T) :
     d1 K S0 (-r) σ T = -d2 S0 K r σ T := by
   have hsqrtT : 0 < √T := Real.sqrt_pos.mpr hT
@@ -62,11 +62,11 @@ private theorem d1_swap {S0 K r σ T : ℝ} (_hS0 : 0 < S0) (_hK : 0 < K)
     hsq]
   ring
 
-private theorem d2_swap {S0 K r σ T : ℝ} (hS0 : 0 < S0) (hK : 0 < K)
+private theorem d2_swap {S0 K r σ T : ℝ}
     (hσ : 0 < σ) (hT : 0 < T) :
     d2 K S0 (-r) σ T = -d1 S0 K r σ T := by
   simp only [d2]
-  rw [d1_swap hS0 hK hσ hT]
+  rw [d1_swap hσ hT]
   simp only [d2]
   ring
 
@@ -84,7 +84,7 @@ private theorem blackScholesPut_nonneg {S0 K r σ T : ℝ} (hS0 : 0 < S0) (hK : 
     have hexp1 : exp (-(r * T)) * exp (r * T) = 1 := by
       rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
     simp only [blackScholesCall, blackScholesPut]
-    rw [d1_swap hS0 hK hσ hT, d2_swap hS0 hK hσ hT, hexpT]
+    rw [d1_swap hσ hT, d2_swap hσ hT, hexpT]
     linear_combination (S0 * cdf (gaussianReal 0 1) (-d1 S0 K r σ T)) * hexp1
   rw [hid]
   exact mul_nonneg (exp_pos _).le hC

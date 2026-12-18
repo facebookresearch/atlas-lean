@@ -15,8 +15,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.LimitTranslationInva
 # Tests for `PhyslibExt.StatisticalMechanics.RandomCluster.LimitTranslationInvariance`
 
 In `ℤ²` at `p = 1/2` (`q = 2`):
-* `plc_wiredCentredShiftDecay_refl` and `plc_freeCentredShiftDecay_refl`: the shift identities
-  hold for an edge set and itself;
+* the centred-shift identities hold reflexively for an edge set and itself;
 * `plc_wiredPlacement_of_decay` and `plc_freePlacement_of_decay` for the identity translation,
   from `plc_wiredCentredShiftDecay_one` / `plc_freeCentredShiftDecay_one`;
 * `plc_wiredIV_isTranslationInvariant_of_decay` in conditional form.
@@ -32,7 +31,7 @@ open _root_.StatMech _root_.StatMech.FK _root_.StatMech.Lattice
 example (t : Finset (Sym2 (boxVerts 2 1))) :
     WiredCentredShiftIdentity (p := 1 / 2) (by norm_num) (by norm_num) 1 t t ∧
       FreeCentredShiftIdentity (p := 1 / 2) (by norm_num) (by norm_num) 1 t t :=
-  ⟨plc_wiredCentredShiftDecay_refl _ _ 1 t, plc_freeCentredShiftDecay_refl _ _ 1 t⟩
+  ⟨Filter.Eventually.of_forall fun _ _ => rfl, Filter.Eventually.of_forall fun _ _ => rfl⟩
 
 -- The placement property for the identity translation.
 example : med_wiredPlacement (d := 2) (p := 1 / 2) (by norm_num) (by norm_num) 1 ∧

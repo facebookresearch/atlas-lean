@@ -2,11 +2,11 @@
 
 Let $G=(V,E)$ have $V\subseteq\mathbb{N}$, and let $k\ge 1$ be an integer. A $k$-coloring assigns to each vertex a color in $\{1,\ldots,k\}$ and assigns different colors to the ends of every edge. The graph is *recursively $k$-colorable* if a total computable function gives such a coloring on $V$. The choice of color on a vertex, not just the test that a single edge is properly colored, must be computable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Turing computable equals recursive](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
-
-## Proof depends on
 
 ## Sources
 

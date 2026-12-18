@@ -314,11 +314,13 @@ lemma sources_shift₂_bijOn (ends : ι → Sym2 W) (m P Q : Finset ι)
   (sources_shift_bijOn ends m Q hQ (A ∆ sources ends P)).comp
     (sources_shift_bijOn ends m P hP A)
 
+omit [DecidableEq ι] in
 lemma switching_card₂ (ends : ι → Sym2 W) (m : Finset ι)
     (A : Finset W) {u v s t : W} (huv : u ≠ v) (hst : s ≠ t)
     (hconnuv : connK ends m u v) (hconnst : connK ends m s t) :
     #(m.powerset.filter (fun K => sources ends K = A ∆ {u, v} ∆ {s, t}))
       = #(m.powerset.filter (fun K => sources ends K = A)) := by
+  classical
   obtain ⟨P, hPm, hPsrc⟩ := exists_conn_set ends m hconnuv huv
   obtain ⟨Q, hQm, hQsrc⟩ := exists_conn_set ends m hconnst hst
   have hbij := sources_shift₂_bijOn ends m P Q hPm hQm A
@@ -339,6 +341,7 @@ lemma switching_card₂ (ends : ι → Sym2 W) (m : Finset ι)
   simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset] at hK₁ hK₂
   exact hbij.2.1 ⟨hK₁.1, hK₁.2⟩ ⟨hK₂.1, hK₂.2⟩ h
 
+omit [DecidableEq ι] in
 lemma switching_lemma₂ (ends : ι → Sym2 W) (m : Finset ι)
     (A : Finset W) {u v s t : W} (huv : u ≠ v) (hst : s ≠ t)
     (hconnuv : connK ends m u v) (hconnst : connK ends m s t) (F : Finset ι → ℝ) :

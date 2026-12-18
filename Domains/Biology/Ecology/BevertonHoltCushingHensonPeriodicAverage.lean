@@ -134,18 +134,19 @@ theorem periodic_average_lt {ν : ℝ} (hν : 1 < ν) {p : ℕ} (hp : 0 < p)
     rw [← eq_div_iff hap.ne'] at h'
     rw [h', Finset.sum_div]
     exact Finset.sum_congr rfl fun k _ => by simp only [hc_def]; ring
-  -- Jensen's inequality for `z ↦ 1/z`
+  -- Jensen's inequality for `z ↦ 1/z`, inverted: `x t` is at most the `c`-weighted average of
+  -- `K (t + k)`, `k < p`, and strictly smaller when these values are not all equal
   have hsc : StrictConvexOn ℝ (Set.Ioi 0) fun z : ℝ => z⁻¹ := by
     simpa only [zpow_neg_one] using strictConvexOn_zpow (m := -1) (by norm_num) (by norm_num)
-  have hKmem : ∀ t, ∀ k ∈ range p, K (t + k) ∈ Set.Ioi (0 : ℝ) := fun t k _ => hK (t + k)
-  have hle : ∀ t, x t ≤ ∑ k ∈ range p, c k * K (t + k) := fun t => by
-    have hJ := hsc.convexOn.map_sum_le (t := range p) (w := c) (p := fun k => K (t + k))
-      (fun k _ => (hc k).le) hcsum (hKmem t)
-    simp only [smul_eq_mul] at hJ
-    rw [← hy t] at hJ
+  have hmean : ∀ t, x t ≤ ∑ k ∈ range p, c k * K (t + k) ∧
+      ((∃ j ∈ range p, ∃ k ∈ range p, K (t + j) ≠ K (t + k)) →
+        x t < ∑ k ∈ range p, c k * K (t + k)) := fun t => by
+    have hKmem : ∀ k ∈ range p, K (t + k) ∈ Set.Ioi (0 : ℝ) := fun k _ => hK (t + k)
     have hpos : 0 < ∑ k ∈ range p, c k * K (t + k) :=
       Finset.sum_pos (fun k _ => mul_pos (hc k) (hK (t + k))) ⟨0, Finset.mem_range.2 hp⟩
-    exact (inv_le_inv₀ hpos (hxpos t)).1 hJ
+    rw [← inv_le_inv₀ hpos (hxpos t), ← inv_lt_inv₀ hpos (hxpos t), hy t]
+    exact ⟨hsc.convexOn.map_sum_le (fun k _ => (hc k).le) hcsum hKmem,
+      hsc.map_sum_lt (fun k _ => hc k) hcsum hKmem⟩
   -- summing over a period
   have hsum : ∑ t ∈ range p, ∑ k ∈ range p, c k * K (t + k) = ∑ t ∈ range p, K t := by
     rw [Finset.sum_comm]
@@ -153,19 +154,13 @@ theorem periodic_average_lt {ν : ℝ} (hν : 1 < ν) {p : ℕ} (hp : 0 < p)
   have hpR : (0 : ℝ) < p := Nat.cast_pos.mpr hp
   refine ⟨(div_le_div_iff_of_pos_right hpR).2 ?_, fun hnc => (div_lt_div_iff_of_pos_right hpR).2 ?_⟩
   · rw [← hsum]
-    exact Finset.sum_le_sum fun t _ => hle t
+    exact Finset.sum_le_sum fun t _ => (hmean t).1
   · rw [← hsum]
-    refine Finset.sum_lt_sum (fun t _ => hle t) ⟨0, Finset.mem_range.2 hp, ?_⟩
+    refine Finset.sum_lt_sum (fun t _ => (hmean t).1) ⟨0, Finset.mem_range.2 hp, ?_⟩
     obtain ⟨s, s', hss'⟩ := hnc
     have hne : ∃ j ∈ range p, ∃ k ∈ range p, K (0 + j) ≠ K (0 + k) :=
       ⟨s % p, Finset.mem_range.2 (Nat.mod_lt s hp), s' % p, Finset.mem_range.2 (Nat.mod_lt s' hp),
         by rw [zero_add, zero_add, hKp.map_mod_nat, hKp.map_mod_nat]; exact hss'⟩
-    have hJ := hsc.map_sum_lt (t := range p) (w := c) (p := fun k => K (0 + k))
-      (fun k _ => hc k) hcsum (hKmem 0) hne
-    simp only [smul_eq_mul] at hJ
-    rw [← hy 0] at hJ
-    have hpos : 0 < ∑ k ∈ range p, c k * K (0 + k) :=
-      Finset.sum_pos (fun k _ => mul_pos (hc k) (hK (0 + k))) ⟨0, Finset.mem_range.2 hp⟩
-    exact (inv_lt_inv₀ hpos (hxpos 0)).1 hJ
+    exact (hmean 0).2 hne
 
 end Domains.Biology.Ecology.BevertonHoltCushingHensonPeriodicAverage

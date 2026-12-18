@@ -33,7 +33,7 @@ uniform seed in $A\times B$ has the same communication cost and, for any Boolean
 input, exactly the same error probability as the given private-coin protocol.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644) (not read; unverified).
 T. Roughgarden, [*Communication Complexity (for Algorithm
 Designers)*](https://arxiv.org/abs/1509.06257v1), September 2015, §2.2, p. 21, states that
 public random bits simulate independent private coins without loss. The finite seed-pair

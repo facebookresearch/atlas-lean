@@ -96,29 +96,13 @@ private lemma memLp_binomial2 (f : ℝ → ℝ) (x : unitInterval) :
 /-- Mean dosage under `Bin(ℝ, 2, x)`. -/
 private lemma integral_id_binomial2 (x : unitInterval) :
     ∫ k : ℝ, k ∂Bin(ℝ, 2, x) = 2 * (x : ℝ) := by
-  rw [integral_map_cast_binomial]
-  have hIic : Finset.Iic 2 = ({0, 1, 2} : Finset ℕ) := by decide
-  have h0 : (0 : ℕ) ∉ ({1, 2} : Finset ℕ) := by decide
-  have h1 : (1 : ℕ) ∉ ({2} : Finset ℕ) := by decide
-  rw [hIic, Finset.sum_insert h0, Finset.sum_insert h1, Finset.sum_singleton]
-  simp only [show (2 : ℕ).choose 0 = 1 from rfl, show (2 : ℕ).choose 1 = 2 from rfl,
-    show (2 : ℕ).choose 2 = 1 from rfl, show (2 : ℕ) - 0 = 2 from rfl,
-    show (2 : ℕ) - 1 = 1 from rfl, show (2 : ℕ) - 2 = 0 from rfl,
-    Nat.cast_one, Nat.cast_ofNat, Nat.cast_zero, smul_eq_mul, pow_zero, pow_one]
-  ring
+  simpa [mul_comm] using integral_of_hasLaw_binomial (HasLaw.id (μ := Bin(ℝ, 2, x)))
 
 /-- Second moment of dosage under `Bin(ℝ, 2, x)`. -/
 private lemma integral_sq_binomial2 (x : unitInterval) :
     ∫ k : ℝ, k ^ 2 ∂Bin(ℝ, 2, x) = 2 * (x : ℝ) + 2 * (x : ℝ) ^ 2 := by
-  rw [integral_map_cast_binomial]
-  have hIic : Finset.Iic 2 = ({0, 1, 2} : Finset ℕ) := by decide
-  have h0 : (0 : ℕ) ∉ ({1, 2} : Finset ℕ) := by decide
-  have h1 : (1 : ℕ) ∉ ({2} : Finset ℕ) := by decide
-  rw [hIic, Finset.sum_insert h0, Finset.sum_insert h1, Finset.sum_singleton]
-  simp only [show (2 : ℕ).choose 0 = 1 from rfl, show (2 : ℕ).choose 1 = 2 from rfl,
-    show (2 : ℕ).choose 2 = 1 from rfl, show (2 : ℕ) - 0 = 2 from rfl,
-    show (2 : ℕ) - 1 = 1 from rfl, show (2 : ℕ) - 2 = 0 from rfl,
-    Nat.cast_one, Nat.cast_ofNat, Nat.cast_zero, smul_eq_mul, pow_zero, pow_one]
+  rw [integral_map_cast_binomial, ← Nat.range_succ_eq_Iic]
+  norm_num [Finset.sum_range_succ]
   ring
 
 /-- Variance of dosage under `Bin(ℝ, 2, x)`. -/

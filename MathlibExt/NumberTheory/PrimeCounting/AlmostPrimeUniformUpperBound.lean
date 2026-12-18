@@ -197,6 +197,30 @@ private theorem quotient_log_mul_le {N n : ℕ} (hn : n ∈ Ioc 0 N) :
   exact mul_le_mul Nat.cast_div_le (add_le_add_right (Real.log_le_log hqR hqN) 1)
     (by positivity) (by positivity)
 
+/-- Partial sums of a Dirichlet convolution `f * g` over `0 < n ≤ N`: if `f` is nonnegative,
+`B ≥ 0`, every partial sum of `g` over `0 < m ≤ M` is at most `B * M * (1 + log M)`, and
+`∑_{0 < n ≤ N} f n / n ≤ A`, then the partial sum of `f * g` is at most
+`B * A * N * (1 + log N)`. -/
+private theorem sum_Ioc_convolution_le {f g : ArithmeticFunction ℝ} {A B : ℝ}
+    (hf : ∀ n, 0 ≤ f n) (hB : 0 ≤ B)
+    (hg : ∀ M : ℕ, ∑ m ∈ Ioc 0 M, g m ≤ B * M * (1 + Real.log M)) {N : ℕ}
+    (hA : ∑ n ∈ Ioc 0 N, f n / n ≤ A) :
+    ∑ n ∈ Ioc 0 N, (f * g) n ≤ B * A * N * (1 + Real.log N) := by
+  calc
+    _ = ∑ n ∈ Ioc 0 N, f n * ∑ m ∈ Ioc 0 (N / n), g m := sum_Ioc_mul_eq_sum_sum ..
+    _ ≤ ∑ n ∈ Ioc 0 N, f n / n * (B * N * (1 + Real.log N)) := by
+      apply Finset.sum_le_sum
+      intro n hn
+      rw [show f n / n * (B * N * (1 + Real.log N)) =
+          f n * (B * (((N : ℝ) / n) * (1 + Real.log N))) by ring]
+      refine mul_le_mul_of_nonneg_left ((hg (N / n)).trans ?_) (hf n)
+      rw [mul_assoc B]
+      exact mul_le_mul_of_nonneg_left (quotient_log_mul_le hn) hB
+    _ = (∑ n ∈ Ioc 0 N, f n / n) * (B * N * (1 + Real.log N)) := (Finset.sum_mul ..).symm
+    _ ≤ A * (B * N * (1 + Real.log N)) := by
+      exact mul_le_mul_of_nonneg_right hA (by positivity)
+    _ = B * A * N * (1 + Real.log N) := by ring
+
 private noncomputable def oddWeight : ArithmeticFunction ℝ :=
   ⟨fun n => if 2 ∣ n then 0 else 2 ^ Ω n, by simp⟩
 
@@ -216,25 +240,13 @@ private theorem oddWeight_sum_le (N : ℕ) :
       · rw [ArithmeticFunction.mul_apply]
         exact Finset.sum_nonneg fun i _ => mul_nonneg (oddKernel_nonneg _) (Nat.cast_nonneg _)
       · exact pow_omega_le_convolution (mem_Ioc.mp hn).1.ne' h
-    _ = ∑ n ∈ Ioc 0 N, oddKernel n * ∑ m ∈ Ioc 0 (N / n), ((sigma 0 m : ℕ) : ℝ) :=
-      sum_Ioc_mul_eq_sum_sum ..
-    _ ≤ ∑ n ∈ Ioc 0 N, kernelTerm n * ((N : ℝ) * (1 + Real.log N)) := by
-      apply Finset.sum_le_sum
-      intro n hn
-      rw [show kernelTerm n * ((N : ℝ) * (1 + Real.log N)) =
-          oddKernel n * ((N : ℝ) / n * (1 + Real.log N)) by unfold kernelTerm; ring]
-      apply mul_le_mul_of_nonneg_left _ (oddKernel_nonneg n)
-      have hτ := sum_card_divisors_le (N / n)
-      rw [show Icc 1 (N / n) = Ioc 0 (N / n) from Icc_add_one_left_eq_Ioc 0 _] at hτ
-      simpa only [sigma_zero_apply] using hτ.trans (quotient_log_mul_le hn)
-    _ = (∑ n ∈ Ioc 0 N, kernelTerm n) * ((N : ℝ) * (1 + Real.log N)) := Finset.sum_mul .. |>.symm
-    _ ≤ _ := by
-      rw [mul_assoc]
-      apply mul_le_mul_of_nonneg_right (kernelTerm_partial_sum_le _)
-      rcases Nat.eq_zero_or_pos N with rfl | hN
-      · simp
-      · have := Real.log_nonneg (show (1 : ℝ) ≤ N by exact_mod_cast hN)
-        positivity
+    _ ≤ 1 * Real.exp (∑' n : ℕ, 12 / (n : ℝ) ^ 2) * N * (1 + Real.log N) := by
+      refine sum_Ioc_convolution_le oddKernel_nonneg zero_le_one (fun M => ?_)
+        (kernelTerm_partial_sum_le N)
+      have hτ := sum_card_divisors_le M
+      rw [show Icc 1 M = Ioc 0 M from Icc_add_one_left_eq_Ioc 0 _] at hτ
+      simpa only [natCoe_apply, sigma_zero_apply, one_mul] using hτ
+    _ = _ := by rw [one_mul]
 
 /-- The even part contributes its value when it is a power of two with exponent at most `k`. -/
 private noncomputable def powTwoWeight (k : ℕ) : ArithmeticFunction ℝ :=
@@ -299,28 +311,8 @@ private theorem almostPrimeCounting_nat_bound (k N : ℕ) :
         rw [hdW, hmW, hΩ, pow_add, hdΩ]
         simp [d]
       · exact Finset.sum_nonneg fun i _ => hnn i
-    _ = ∑ n ∈ Ioc 0 N, powTwoWeight k n * ∑ m ∈ Ioc 0 (N / n), oddWeight m :=
-      sum_Ioc_mul_eq_sum_sum ..
-    _ ≤ ∑ n ∈ Ioc 0 N, (powTwoWeight k n / n) * (C * N * (1 + Real.log N)) := by
-      apply Finset.sum_le_sum
-      intro n hn
-      have heq : (powTwoWeight k n / n) * (C * N * (1 + Real.log N)) =
-          powTwoWeight k n * (C * ((N : ℝ) / n) * (1 + Real.log N)) := by ring
-      rw [heq]
-      apply mul_le_mul_of_nonneg_left _ (powTwoWeight_nonneg _ _)
-      refine (oddWeight_sum_le (N / n)).trans ?_
-      simpa only [mul_assoc] using mul_le_mul_of_nonneg_left (quotient_log_mul_le hn) hC
-    _ = (∑ n ∈ Ioc 0 N, powTwoWeight k n / n) * (C * N * (1 + Real.log N)) :=
-      (Finset.sum_mul ..).symm
-    _ ≤ _ := by
-      have heq : C * ((k : ℝ) + 1) * N * (1 + Real.log N) =
-          ((k : ℝ) + 1) * (C * N * (1 + Real.log N)) := by ring
-      rw [heq]
-      apply mul_le_mul_of_nonneg_right (powTwoWeight_quotient_sum_le _ _)
-      rcases Nat.eq_zero_or_pos N with rfl | hN
-      · simp
-      · have := Real.log_nonneg (show (1 : ℝ) ≤ N by exact_mod_cast hN)
-        positivity
+    _ ≤ _ := sum_Ioc_convolution_le (powTwoWeight_nonneg k) hC oddWeight_sum_le
+      (powTwoWeight_quotient_sum_le k N)
 
 /-- **Erdős–Sárközy bound for almost primes.** There is a real constant $C$ such that for every
 integer $k \ge 1$ and every real $t \ge 1$, the number $\pi_{k+1}(t)$ of integers $n$ with

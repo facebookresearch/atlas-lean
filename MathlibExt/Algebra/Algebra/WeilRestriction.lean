@@ -49,7 +49,7 @@ namespace Algebra
 open MvPolynomial
 
 variable {A : Type u} [CommRing A] {B : Type u} [CommRing B] [Algebra A B]
-variable {ι : Type u} [Fintype ι] [DecidableEq ι] (β : Module.Basis ι A B)
+variable {ι : Type u} [Fintype ι] (β : Module.Basis ι A B)
 
 section coords
 
@@ -61,6 +61,7 @@ private noncomputable def weilCoord (i : ι) : B ⊗[A] T →ₗ[A] T :=
       map_add' := fun b b' => by ext t; simp [add_smul]
       map_smul' := fun a b => by ext t; simp [mul_smul] }
 
+omit [Fintype ι] in
 private theorem weilCoord_tmul (i : ι) (b : B) (t : T) :
     weilCoord β i (b ⊗ₜ t) = (β.repr b i) • t := by
   simp [weilCoord]
@@ -81,6 +82,7 @@ private theorem sum_basis_tmul_weilCoord (z : B ⊗[A] T) :
 
 private theorem weilCoord_sum_basis_tmul (x : ι → T) (i : ι) :
     weilCoord β i (∑ j, β j ⊗ₜ[A] x j) = x i := by
+  classical
   simp [map_sum, weilCoord_tmul, Module.Basis.repr_self, Finsupp.single_apply]
 
 private theorem ext_weilCoord {z z' : B ⊗[A] T}
@@ -103,10 +105,12 @@ private theorem weilCoord_smul (b : B) (z : B ⊗[A] T) (i : ι) :
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [_root_.TensorProduct.smul_tmul', smul_eq_mul, weilCoord_tmul]
 
+omit [Fintype ι] in
 private theorem weilCoord_one (i : ι) :
     weilCoord β i (1 : B ⊗[A] T) = algebraMap A T (β.repr 1 i) := by
   rw [Algebra.TensorProduct.one_def, weilCoord_tmul, Algebra.algebraMap_eq_smul_one]
 
+omit [Fintype ι] in
 private theorem weilCoord_map {T' : Type u} [CommRing T'] [Algebra A T']
     (u : T →ₐ[A] T') (z : B ⊗[A] T) (i : ι) :
     weilCoord β i ((Algebra.TensorProduct.map (AlgHom.id B B) u) z) =

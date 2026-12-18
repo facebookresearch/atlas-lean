@@ -267,7 +267,7 @@ private def DAInv {M W : Type*}
 /-- A proposal step preserves the invariants. -/
 private lemma dostep_preserves {M W : Type*} [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W)
-    (hfree : s.Free m0) (_hnew : w0 ∉ s.prop m0)
+    (hfree : s.Free m0)
     (hfav : ∀ y, y ∉ s.prop m0 → w0 ≠ y → (mp m0).lt w0 y)
     (hinv : DAInv mp wp s) : DAInv mp wp (dostep mp wp s m0 w0) := by
   obtain ⟨h0, h1, h2, h3, h4⟩ := hinv
@@ -466,7 +466,7 @@ private lemma DAMeasure_le {M W : Type*} [Fintype M] [Fintype W]
 
 /-- The remaining-proposal set of the chosen man is nonempty. -/
 private lemma dastepNe {M W : Type*} [Fintype W] [DecidableEq W]
-    (_mp : MPrefs M W) (s : DAState M W) (h : ∃ m, s.CanPropose m) :
+    (s : DAState M W) (h : ∃ m, s.CanPropose m) :
     (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h))).Nonempty := by
   obtain ⟨_hmfree, w, hw⟩ := Classical.choose_spec h
   exact ⟨w, Finset.mem_filter.mpr ⟨Finset.mem_univ w, hw⟩⟩
@@ -478,7 +478,7 @@ private noncomputable def dastep {M W : Type*} [Fintype W] [DecidableEq M] [Deci
   dostep mp wp s (Classical.choose h)
     (Classical.choose (sto_exists_minimal (mp (Classical.choose h))
       (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-      (dastepNe mp s h)))
+      (dastepNe s h)))
 
 /-- Characterisation of the algorithm step. -/
 private lemma dastep_spec {M W : Type*} [Fintype W] [DecidableEq M] [DecidableEq W]
@@ -490,15 +490,15 @@ private lemma dastep_spec {M W : Type*} [Fintype W] [DecidableEq M] [DecidableEq
   refine ⟨Classical.choose h,
     Classical.choose (sto_exists_minimal (mp (Classical.choose h))
       (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-      (dastepNe mp s h)), (Classical.choose_spec h).1, ?_, ?_, rfl⟩
+      (dastepNe s h)), (Classical.choose_spec h).1, ?_, ?_, rfl⟩
   · exact (Finset.mem_filter.mp
       (Classical.choose_spec (sto_exists_minimal (mp (Classical.choose h))
         (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-        (dastepNe mp s h))).1).2
+        (dastepNe s h))).1).2
   · intro y hy hne
     exact (Classical.choose_spec (sto_exists_minimal (mp (Classical.choose h))
       (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-      (dastepNe mp s h))).2 y
+      (dastepNe s h))).2 y
       (Finset.mem_filter.mpr ⟨Finset.mem_univ y, hy⟩) hne
 
 private lemma dastep_preserves {M W : Type*} [Fintype W] [DecidableEq M] [DecidableEq W]
@@ -507,7 +507,7 @@ private lemma dastep_preserves {M W : Type*} [Fintype W] [DecidableEq M] [Decida
     DAInv mp wp (dastep mp wp s h) := by
   obtain ⟨m0, w0, hfree, hnew, hfav, heq⟩ := dastep_spec mp wp s h
   rw [heq]
-  exact dostep_preserves mp wp s m0 w0 hfree hnew hfav hinv
+  exact dostep_preserves mp wp s m0 w0 hfree hfav hinv
 
 private lemma dastep_measure {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W)

@@ -214,21 +214,8 @@ private theorem approxFixedPoint_seq
     ∃ u : ℕ → E, (∀ n, u n ∈ K) ∧
       Filter.Tendsto (fun n => ‖u n - f (u n)‖) Filter.atTop (nhds 0) := by
   obtain ⟨u0, hu0⟩ := hK_nonempty
-  obtain ⟨rD, hrD⟩ := hK_bounded.subset_closedBall u0
-  have hrDnn : 0 ≤ rD := by
-    have h0 : u0 ∈ Metric.closedBall u0 rD := hrD hu0
-    rw [Metric.mem_closedBall, dist_self] at h0
-    exact h0
-  have hD : ∀ x ∈ K, ∀ y ∈ K, dist x y ≤ rD + rD := by
-    intro x hx y hy
-    have hx' : dist x u0 ≤ rD := Metric.mem_closedBall.mp (hrD hx)
-    have hy' : dist y u0 ≤ rD := Metric.mem_closedBall.mp (hrD hy)
-    calc dist x y ≤ dist x u0 + dist u0 y := dist_triangle _ _ _
-      _ ≤ rD + rD := by
-        have e : dist u0 y = dist y u0 := dist_comm _ _
-        rw [e]
-        linarith
-  have key : ∀ n : ℕ, ∃ v ∈ K, ‖v - f v‖ ≤ (rD + rD) / ((n : ℝ) + 1) := by
+  obtain ⟨D, hD⟩ := Metric.isBounded_iff.mp hK_bounded
+  have key : ∀ n : ℕ, ∃ v ∈ K, ‖v - f v‖ ≤ D / ((n : ℝ) + 1) := by
     intro n
     have hnpos : (0:ℝ) < (n : ℝ) + 1 := by
       have hN : (0:ℝ) ≤ (n : ℝ) := by positivity
@@ -291,25 +278,58 @@ private theorem approxFixedPoint_seq
     calc ‖v - f v‖ = ‖(1 - τ) • (u0 - f v)‖ := by rw [ev]
       _ = (1 - τ) * ‖u0 - f v‖ := by
           rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hτle)]
-      _ ≤ (1 - τ) * (rD + rD) := by
+      _ ≤ (1 - τ) * D := by
           apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr hτle)
           rw [← dist_eq_norm]
-          exact hD _ hu0 _ (hf_maps hvK)
-      _ = (rD + rD) / ((n:ℝ)+1) := by
+          exact hD hu0 (hf_maps hvK)
+      _ = D / ((n:ℝ)+1) := by
           rw [h1m]
           ring
   choose u huK huB using key
-  have hlim : Filter.Tendsto (fun n : ℕ => (rD + rD) / (((n:ℝ)) + 1)) Filter.atTop
+  have hlim : Filter.Tendsto (fun n : ℕ => D / (((n:ℝ)) + 1)) Filter.atTop
       (nhds 0) := by
-    have h1 := Filter.Tendsto.const_mul (rD + rD)
+    have h1 := Filter.Tendsto.const_mul D
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
     rw [mul_zero] at h1
-    have e : (fun n : ℕ => (rD + rD) / (((n:ℝ)) + 1))
-        = (fun n : ℕ => (rD + rD) * (1 / (((n:ℝ)) + 1))) :=
+    have e : (fun n : ℕ => D / (((n:ℝ)) + 1))
+        = (fun n : ℕ => D * (1 / (((n:ℝ)) + 1))) :=
       funext fun n => div_eq_mul_one_div _ _
     rw [e]
     exact h1
   exact ⟨u, huK, squeeze_zero (fun n => norm_nonneg _) (fun n => huB n) hlim⟩
+
+/-- Strict minimality of the asymptotic radius. Let `K` be a convex subset of a uniformly convex
+real normed space, with `‖x - y‖ ≤ D` for all `x, y ∈ K`, let `u` take values in `K`, and let
+`r > 0` satisfy `r ≤ asympRadius u x` for all `x ∈ K`. Then for every `ε > 0` there is `η > 0`
+such that no `p q ∈ K` with `ε ≤ ‖p - q‖` both have asymptotic radius `< r + η`: by uniform
+convexity their midpoint, which lies in `K`, would have asymptotic radius `< r`. -/
+private theorem exists_asympRadius_separation
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [UniformConvexSpace E]
+    {K : Set E} (hK_convex : Convex ℝ K) {D : ℝ} (hD : ∀ x ∈ K, ∀ y ∈ K, ‖x - y‖ ≤ D)
+    {u : ℕ → E} (hu_mem : ∀ n, u n ∈ K) {r : ℝ} (hrpos : 0 < r)
+    (hr_le : ∀ x ∈ K, r ≤ asympRadius u x) {ε : ℝ} (hε : 0 < ε) :
+    ∃ η > 0, ∀ p ∈ K, ∀ q ∈ K, asympRadius u p < r + η → asympRadius u q < r + η →
+      ¬ ε ≤ ‖p - q‖ := by
+  have hR0 : (0:ℝ) < r + 1 := by linarith
+  obtain ⟨δ0, hδ0, hUC0⟩ := uc_midpoint_le (E := E) (R0 := r + 1) hε
+  obtain ⟨ηstar, R, hηpos, hη1, hRpos, hRR0, hReq, hCR⟩ :=
+    exists_radius_contract hrpos hR0 hδ0 (le_refl _)
+  have hτ2 : (0:ℝ) < ηstar / 2 := by linarith
+  have hnear : ∀ x ∈ K, asympRadius u x < r + ηstar / 2 →
+      ∀ᶠ t in Filter.atTop, ‖u t - x‖ ≤ R := by
+    intro x hx hax
+    apply (eventually_asympRadius_lt hD hu_mem hx hτ2).mono
+    intro t ht
+    rw [hReq]
+    linarith
+  refine ⟨ηstar / 2, hτ2, fun p hp q hq ap aq hsep => ?_⟩
+  have eB : ∀ᶠ t in Filter.atTop, ‖u t - p‖ ≤ R ∧ ‖u t - q‖ ≤ R :=
+    (hnear p hp ap).and (hnear q hq aq)
+  set mp : E := (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q with hmpdef
+  have hmpK : mp ∈ K := hK_convex hp hq (by norm_num) (by norm_num) (by norm_num)
+  have hφmp := midpoint_asympRadius_le hR0 hε hUC0 hRpos hRR0 eB hsep hmpdef
+  have h1 : r ≤ asympRadius u mp := hr_le _ hmpK
+  linarith
 
 /-- The asymptotic center of an approximate fixed-point sequence is a fixed point. -/
 private theorem asymptoticCenter_fixedPoint
@@ -321,21 +341,8 @@ private theorem asymptoticCenter_fixedPoint
     (hu_apx : Filter.Tendsto (fun n => ‖u n - f (u n)‖) Filter.atTop (nhds 0)) :
     ∃ y ∈ K, f y = y := by
   have hKne : K.Nonempty := ⟨u 0, hu_mem 0⟩
-  obtain ⟨rD, hrD⟩ := hK_bounded.subset_closedBall (u 0)
-  have hrDnn : 0 ≤ rD := by
-    have h0 : u 0 ∈ Metric.closedBall (u 0) rD := hrD (hu_mem 0)
-    rw [Metric.mem_closedBall, dist_self] at h0
-    exact h0
-  have hD : ∀ x ∈ K, ∀ y ∈ K, ‖x - y‖ ≤ rD + rD := by
-    intro x hx y hy
-    have hx' : dist x (u 0) ≤ rD := Metric.mem_closedBall.mp (hrD hx)
-    have hy' : dist y (u 0) ≤ rD := Metric.mem_closedBall.mp (hrD hy)
-    calc ‖x - y‖ = dist x y := (dist_eq_norm x y).symm
-      _ ≤ dist x (u 0) + dist (u 0) y := dist_triangle _ _ _
-      _ ≤ rD + rD := by
-        have e : dist (u 0) y = dist y (u 0) := dist_comm _ _
-        rw [e]
-        linarith
+  obtain ⟨D, hD⟩ := Metric.isBounded_iff.mp hK_bounded
+  simp only [dist_eq_norm] at hD
   set r : ℝ := sInf (asympRadius u '' K) with hrdef
   have hImage_ne : (asympRadius u '' K).Nonempty := hKne.image _
   have hBddBelow : BddBelow (asympRadius u '' K) := by
@@ -405,48 +412,20 @@ private theorem asymptoticCenter_fixedPoint
         · exfalso
           exact hr0 h.symm
         · exact h
-      have hR0 : (0:ℝ) < r + 1 := by linarith
-      obtain ⟨δ0, hδ0, hUC0⟩ := uc_midpoint_le (E := E) (R0 := r + 1) hε
-      obtain ⟨ηstar, R, hηpos, hη1, hRpos, hRR0, hReq, hCR⟩ :=
-        exists_radius_contract hrpos hR0 hδ0 (le_refl _)
-      obtain ⟨N, hN⟩ := exists_nat_one_div_lt (show (0:ℝ) < ηstar / 2 by linarith)
+      obtain ⟨η, hη, hη_sep⟩ :=
+        exists_asympRadius_separation hK_convex hD hu_mem hrpos hr_le hε
+      obtain ⟨N, hN⟩ := exists_nat_one_div_lt hη
       refine ⟨N, fun m hm n hn => ?_⟩
-      by_contra hcon
-      push Not at hcon
-      have hsep : ε ≤ ‖y m - y n‖ := by
-        have e : dist (y m) (y n) = ‖y m - y n‖ := dist_eq_norm _ _
-        rwa [e] at hcon
-      have am : asympRadius u (y m) < r + ηstar / 2 := by
+      have am : asympRadius u (y m) < r + η := by
         have h1 := hyphi m
         have h2 : (1:ℝ) / ((m:ℝ) + 1) ≤ 1 / ((N:ℝ) + 1) := Nat.one_div_le_one_div hm
-        have h3 : (1:ℝ) / ((N:ℝ) + 1) ≤ ηstar / 2 := le_of_lt hN
         linarith
-      have an : asympRadius u (y n) < r + ηstar / 2 := by
+      have an : asympRadius u (y n) < r + η := by
         have h1 := hyphi n
         have h2 : (1:ℝ) / ((n:ℝ) + 1) ≤ 1 / ((N:ℝ) + 1) := Nat.one_div_le_one_div hn
-        have h3 : (1:ℝ) / ((N:ℝ) + 1) ≤ ηstar / 2 := le_of_lt hN
         linarith
-      have hτ2 : (0:ℝ) < ηstar / 2 := by linarith
-      have e1 := eventually_asympRadius_lt hD hu_mem (hyK m) hτ2
-      have e2 := eventually_asympRadius_lt hD hu_mem (hyK n) hτ2
-      have eB : ∀ᶠ t in Filter.atTop, ‖u t - y m‖ ≤ R ∧ ‖u t - y n‖ ≤ R := by
-        have g1 : ∀ᶠ t in Filter.atTop, ‖u t - y m‖ ≤ R := by
-          apply e1.mono
-          intro t ht
-          rw [hReq]
-          linarith [am]
-        have g2 : ∀ᶠ t in Filter.atTop, ‖u t - y n‖ ≤ R := by
-          apply e2.mono
-          intro t ht
-          rw [hReq]
-          linarith [an]
-        exact g1.and g2
-      set mp : E := (1 / 2 : ℝ) • y m + (1 / 2 : ℝ) • y n with hmpdef
-      have hmpK : mp ∈ K :=
-        hK_convex (hyK m) (hyK n) (by norm_num) (by norm_num) (by norm_num)
-      have hφmp := midpoint_asympRadius_le hR0 hε hUC0 hRpos hRR0 eB hsep hmpdef
-      have h1 : r ≤ asympRadius u mp := hr_le _ hmpK
-      linarith
+      rw [dist_eq_norm]
+      exact lt_of_not_ge (hη_sep (y m) (hyK m) (y n) (hyK n) am an)
   obtain ⟨z, hz⟩ := cauchySeq_tendsto_of_complete hyCauchy
   have hzK : z ∈ K :=
     hK_closed.mem_of_tendsto hz (Filter.Eventually.of_forall hyK)
@@ -490,13 +469,8 @@ private theorem asymptoticCenter_fixedPoint
     have hσ2 : (0:ℝ) < σ / 2 := by linarith
     have e1 : ∀ᶠ t in Filter.atTop, ‖u t - f (u t)‖ < σ / 2 :=
       hu_apx.eventually (eventually_lt_nhds hσ2)
-    have e2 : ∀ᶠ t in Filter.atTop, ‖u t - z‖ < r + σ / 2 := by
-      have hle : Filter.limsup (fun n => ‖u n - z‖) Filter.atTop ≤ r := hφz_le
-      have hlt : Filter.limsup (fun n => ‖u n - z‖) Filter.atTop < r + σ / 2 :=
-        lt_of_le_of_lt hle (lt_add_of_pos_right _ hσ2)
-      exact Filter.eventually_lt_of_limsup_lt hlt
-        (Filter.isBoundedUnder_of_eventually_le
-          (Filter.Eventually.of_forall (fun n => hD _ (hu_mem n) _ hzK)))
+    have e2 : ∀ᶠ t in Filter.atTop, ‖u t - z‖ < r + σ / 2 :=
+      (eventually_asympRadius_lt hD hu_mem hzK hσ2).mono fun t ht => by linarith [hφz_le]
     have hbk : ∀ᶠ t in Filter.atTop, ‖u t - f z‖ ≤ r + σ := by
       apply (e1.and e2).mono
       intro t ht
@@ -516,22 +490,12 @@ private theorem asymptoticCenter_fixedPoint
     exact asympRadius_le_of_eventually hbk
   by_cases hr0 : r = 0
   · have hlim : Filter.Tendsto (fun n => ‖u n - z‖) Filter.atTop (nhds 0) := by
-      have h0 : Filter.limsup (fun n => ‖u n - z‖) Filter.atTop = 0 := by
-        have h := hφz
-        rw [hr0] at h
-        exact h
       rw [Metric.tendsto_nhds]
       intro ε hε
-      have hlt : Filter.limsup (fun n => ‖u n - z‖) Filter.atTop < ε := by
-        rw [h0]
-        exact hε
-      have hlt' := Filter.eventually_lt_of_limsup_lt hlt
-        (Filter.isBoundedUnder_of_eventually_le
-          (Filter.Eventually.of_forall (fun n => hD _ (hu_mem n) _ hzK)))
-      apply hlt'.mono
+      apply (eventually_asympRadius_lt hD hu_mem hzK hε).mono
       intro n hn
       rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)]
-      exact hn
+      linarith [hφz, hr0]
     have hnorm : ‖f z - z‖ ≤ 0 := by
       apply le_of_forall_pos_lt_add
       intro σ hσ
@@ -583,40 +547,10 @@ private theorem asymptoticCenter_fixedPoint
         · exfalso
           exact hd h.symm
         · exact h
-      have hR0 : (0:ℝ) < r + 1 := by linarith
-      obtain ⟨δ0, hδ0, hUC0⟩ := uc_midpoint_le (E := E) (R0 := r + 1) hdpos
-      obtain ⟨ηstar, R, hηpos, hη1, hRpos, hRR0, hReq, hCR⟩ :=
-        exists_radius_contract hrpos hR0 hδ0 (le_refl _)
-      have hτ2 : (0:ℝ) < ηstar / 2 := by linarith
-      have ez : ∀ᶠ t in Filter.atTop, ‖u t - z‖ ≤ R := by
-        have e := eventually_asympRadius_lt hD hu_mem hzK hτ2
-        apply e.mono
-        intro t ht
-        have hb : asympRadius u z < r + ηstar / 2 := by
-          have h1 := hφz_le
-          linarith
-        rw [hReq]
-        linarith
-      have efz : ∀ᶠ t in Filter.atTop, ‖u t - f z‖ ≤ R := by
-        have e2 : ∀ᶠ t in Filter.atTop, ‖u t - f z‖ < r + ηstar / 2 := by
-          have hle : Filter.limsup (fun n => ‖u n - f z‖) Filter.atTop ≤ r := hφfz_le
-          have hlt : Filter.limsup (fun n => ‖u n - f z‖) Filter.atTop < r + ηstar / 2 :=
-            lt_of_le_of_lt hle (lt_add_of_pos_right _ hτ2)
-          exact Filter.eventually_lt_of_limsup_lt hlt
-            (Filter.isBoundedUnder_of_eventually_le
-              (Filter.Eventually.of_forall (fun n => hD _ (hu_mem n) _ hfzK)))
-        apply e2.mono
-        intro t ht
-        rw [hReq]
-        linarith
-      set mp : E := (1 / 2 : ℝ) • z + (1 / 2 : ℝ) • f z with hmpdef
-      have hmpK : mp ∈ K :=
-        hK_convex hzK hfzK (by norm_num) (by norm_num) (by norm_num)
-      have hφmp := midpoint_asympRadius_le hR0 hdpos hUC0 hRpos hRR0 (ez.and efz)
-        (le_refl _) hmpdef
-      exfalso
-      have h1 : r ≤ asympRadius u mp := hr_le _ hmpK
-      linarith
+      obtain ⟨η, hη, hη_sep⟩ :=
+        exists_asympRadius_separation hK_convex hD hu_mem hrpos hr_le hdpos
+      exact absurd (le_refl ‖z - f z‖)
+        (hη_sep z hzK (f z) hfzK (by linarith [hφz_le]) (by linarith [hφfz_le]))
 
 /--
 **Browder–Göhde–Kirk fixed point theorem.** Let $E$ be a uniformly convex real Banach space and
