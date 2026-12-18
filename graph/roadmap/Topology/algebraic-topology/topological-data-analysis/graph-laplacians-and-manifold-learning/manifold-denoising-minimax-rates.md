@@ -11,12 +11,12 @@ $$\frac{1}{n} \sum_{i=1}^n \bigl(\hat{f}_{\tau_n, 1}(X_i) - f^*(X_i)\bigr)^2 \le
 ## Depends on
 
 - [Laplacian-regularized manifold denoising and semi-supervised estimator](laplacian-regularized-manifold-denoising.md)
-- [Quantitative eigenvalue and eigenvector convergence rates for graph Laplacians](quantitative-spectral-convergence-rates.md)
+- [Unnormalized, random-walk, and symmetric normalized geometric graph Laplacians](geometric-graph-laplacians.md)
 - [Continuum limit and label-rate / Sobolev thresholds of Laplacian semi-supervised learning](semi-supervised-laplacian-continuum-limit.md)
 
 ## Proof depends on
 
-- [Quantitative eigenvalue and eigenvector convergence rates for graph Laplacians](quantitative-spectral-convergence-rates.md)
+- [Relative eigenvalue error for the unnormalized graph on a sampled manifold](spectral-rates-on-sampled-manifolds/relative-eigenvalue-error-for-a-sampled-manifold.md)
 - [Continuum limit and label-rate / Sobolev thresholds of Laplacian semi-supervised learning](semi-supervised-laplacian-continuum-limit.md)
 
 ## Expansion
