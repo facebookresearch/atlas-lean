@@ -23,13 +23,11 @@ open scoped NNReal ENNReal BigOperators
 Let $f$ be a sign rule on $n$ uniform bits and choose a coordinate set $S$. For positive
 accuracy $e$ and failure tolerance $d$, each at most $1/2$, draw $m$ independent labeled
 examples, with $m$ the ceiling of $2\ln(2/d)/e^2$. Average the labels multiplied by their
-$S$-parities. The probability of absolute error greater than $e$ is at most $d$. Reading
-the selected bits and one label per example takes $m(|S|+1)$ reads, at most $m(n+1)$.
+$S$-parities. The probability of absolute error greater than $e$ is at most $d$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 3.30, p. 80. The book gives an order-of-growth sample and
-time bound; the explicit sample constant and operation count for the empirical estimate are
-proved here. -/
+May 2021 arXiv edition, Proposition 3.30, p. 80. The explicit sample size is derived here;
+the source's running-time bound is not formalized. -/
 theorem empirical_parity_accuracy {n : ℕ} (f : BoolCube n → Bool) (S : Finset (Fin n))
     (e d : Set.Ioc (0 : ℝ) (1 / 2)) :
     let m := ⌈2 * log (2 / (d : ℝ)) / (e : ℝ)^2⌉₊
@@ -38,11 +36,9 @@ theorem empirical_parity_accuracy {n : ℕ} (f : BoolCube n → Bool) (S : Finse
     let a := boolFourierCoeff n (fun x => cubeVal (f x)) S
     let estimate := fun x : Fin m → BoolCube n =>
       (∑ i, cubeVal (f (x i)) * cubeChi n S (x i)) / (m : ℝ)
-    μ.real {x | |estimate x-a| > (e:ℝ)} ≤ (d:ℝ) ∧ m*(S.card+1) ≤ m*(n+1) := by
+    μ.real {x | |estimate x-a| > (e:ℝ)} ≤ (d:ℝ) := by
   classical
   intro m w μ a estimate
-  constructor; swap
-  · gcongr; exact (S.card_le_univ.trans_eq (Fintype.card_fin n))
   let hw : IsProbabilityMeasure w := ⟨by
     rw [Measure.uniformOfFinset_apply]
     simpa only [Set.mem_univ,Finset.filter_true_of_mem (fun _ _ => trivial)] using
