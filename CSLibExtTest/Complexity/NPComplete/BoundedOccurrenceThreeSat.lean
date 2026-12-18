@@ -72,7 +72,8 @@ example : occCheck (delimit (encodeNat 3) ++ rawFormula) = false := by
   rw [occCheck_of_decode decode_rawFormula]
   decide
 
--- So this input, which decodes to a well-formed-looking instance, is a no-instance.
+-- So the problem rejects this input: its clauses have three literals each, all with variables
+-- below `3`, but the variable `2` occurs five times.
 example : boundedOccurrenceThreeSatDec (delimit (encodeNat 3) ++ rawFormula) = false := by
   rw [dec_eq, occCheck_of_decode decode_rawFormula]
   simp
