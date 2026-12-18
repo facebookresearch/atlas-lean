@@ -7,6 +7,8 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Quadratic Response Lines](quadratic-response-lines.md)
 - [Quadratic Response Spectrum](quadratic-response-spectrum.md)
 - [Two harmonic drives of a standing wave mode](two-harmonic-drives-of-a-standing-wave-mode/README.md)
+- [Superposition of displacement-only and velocity-only string solutions](fixed-end-string-data-superposition.md)
+- [Finite modal sums solve the fixed-end string problem with truncated initial data](fixed-end-string-finite-modal-sum.md)
 
 ## Initial data and displacement of a fixed-end string
 

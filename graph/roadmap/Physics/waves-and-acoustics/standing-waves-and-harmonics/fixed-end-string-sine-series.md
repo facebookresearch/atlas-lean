@@ -18,11 +18,13 @@ $$u(x,t)=\sum_{n=1}^{\infty}\sin(q_nx)\left[c_n\cos(\omega_nt)+\frac{b_n}{\omega
 
 ## Proof depends on
 
+
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md): the displacement-only and velocity-only partial sums are finite combinations of these separated modes.
+- [Finite modal sums solve the fixed-end string problem with truncated initial data](fixed-end-string-finite-modal-sum.md)
 
 ## Expansion
 
-Justify the passage from finite modal sums to the displacement and initial velocity represented by the infinite series in Lebl, §4.7, Theorem 4.7.1, pp. 245–246.
+Let $u_N$ be the first $N$ terms of the displacement series, and let $f_N$ and $g_N$ be the corresponding partial sums of the data series. The finite modal sum theorem gives $u_N(x,0)=f_N(x)$ and $\partial_t u_N(x,0)=g_N(x)$ for $0<x<L$, so these values converge to $f(x)$ and $g(x)$, respectively, by hypothesis. Justify convergence of $u_N(x,t)$ for positive times and identify its limit as the fixed-end displacement in the intended solution class, specifying any additional regularity or boundary compatibility needed. Separately prove that the limiting displacement has right time derivative $g(x)$ at $t=0$ for each interior point; convergence of the finite-sum derivatives at time zero does not prove this.
 
 ## Sources
 
