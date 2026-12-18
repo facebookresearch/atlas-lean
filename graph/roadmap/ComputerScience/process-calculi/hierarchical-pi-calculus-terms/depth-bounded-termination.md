@@ -22,7 +22,12 @@ Depth-boundedness is a promise on the input. No numerical depth bound is supplie
 
 ## Expansion
 
-Define term embedding on the reachable states modulo structural congruence. For the guarded replication syntax, establish effective enumeration of successor classes, decidability of embedding, its one-step simulation property and the well-quasi-order property on the reachable classes of each depth-bounded input. Relate infinite runs in the quotient to reductions of the input term. Meyer's process identifiers and defining equations are not the guarded replication syntax.
+Use guarded replication and the standalone silent step $\tau.R\to R$ of Definition 2, not a rule selecting a silent summand from a larger choice. Unfolding a replication is structural congruence, not a reduction. Meyer's defining equations for process identifiers do not give this instantiation directly.
+
+- Compute a finite list representing exactly the one-step successor classes modulo structural congruence, including communications using replicated guards and standalone silent steps.
+- Define embedding on those classes, decide it and prove that it is a well-quasi-order on the classes reachable from each depth-bounded input.
+- Prove one-step compatibility: a larger class can match each reduction of a smaller class in one step to a class above the smaller successor.
+- Prove both projection of infinite reductions to quotient runs and lifting of infinite quotient runs from the given input. Apply the finite tree test only after these steps.
 
 ## Sources
 

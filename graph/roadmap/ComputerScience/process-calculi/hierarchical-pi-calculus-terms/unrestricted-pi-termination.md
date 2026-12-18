@@ -9,6 +9,7 @@ The membership reduction uses the following premise. No algorithm halts on every
 - [Channel name in the π-calculus](../calculus/the-calculus-syntax-substitution-structural-cong/name.md)
 - [Guarded choices](choice.md)
 - [Prefixes](prefix.md)
+- [Reduction](reduces.md)
 - [Termination of a plain π-term](termination-of-plain-pi-terms.md)
 - [Depth-bounded terms](depth-bounded.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -19,7 +20,10 @@ None.
 
 ## Expansion
 
-The source invokes Turing completeness without giving the simulation here. Specify an undecidable halting problem and a computable translation of its instances into this syntax. Establish both directions of the correspondence between halting and absence of an infinite reduction, including the exclusion of infinite administrative computations on halting inputs.
+The source invokes Turing completeness without giving the simulation here. Specify an undecidable halting problem and a computable translation into the monadic grammar above. Verify the translation for guarded replication, with unfolding treated as structural congruence, and with silent steps allowed only for standalone $\tau$ prefixes as in Definition 2.
+
+- On every nonhalting input, exhibit an infinite reduction of the translated term.
+- On every halting input, show that **all** reductions of the translated term are finite. In particular, exclude infinite sequences of administrative steps, not just infinite runs of the simulated machine.
 
 ## Sources
 

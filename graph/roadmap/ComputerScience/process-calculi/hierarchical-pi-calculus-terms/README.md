@@ -38,6 +38,6 @@ The membership argument follows an earlier argument for depth-boundedness that D
 - [A finite reachability tree test for infinite runs](finite-reachability-tree-test.md)
 - [Termination on depth-bounded π-terms is decidable](depth-bounded-termination.md)
 - [Undecidability of termination for unrestricted π-terms](unrestricted-pi-termination.md)
-- [Termination implies hierarchy for π-terms](terminating-terms-are-hierarchical.md)
-- [Undecidability of hierarchical π-term membership](undecidability-of-hierarchical-membership.md)
+- [Annotation lifting for terminating π-terms](terminating-terms-are-hierarchical.md)
+- [The termination reduction for hierarchical π-term membership](undecidability-of-hierarchical-membership.md)
 - [Reachability for hierarchical pi-calculus terms is undecidable](reachability-for-hierarchical-terms-undecidable.md)

@@ -1,6 +1,6 @@
-# Termination implies hierarchy for π-terms
+# Annotation lifting for terminating π-terms
 
-Let $P$ be a plain π-term with no infinite reduction starting at $P$. Then $P$ is hierarchical in the sense of D'Osualdo and Ong's Definition 7: there is one finite forest of base types and a consistent annotation of the reduction semantics of $P$ for which every reachable annotated term, including the initial one, is compatible with the forest.
+The role of Lemma 1 in D'Osualdo and Ong's membership argument is to supply a hierarchy for a terminating plain π-term $P$. The issue is to lift its reductions from one initial annotation of $P$, keeping all the annotated states reached in this way compatible with a single finite forest of base types.
 
 ## Depends on
 
@@ -9,10 +9,9 @@ Let $P$ be a plain π-term with no infinite reduction starting at $P$. Then $P$ 
 - [Termination of a plain π-term](termination-of-plain-pi-terms.md)
 - [A forest of base types](hierarchy.md)
 - [Annotated π-terms](proc.md)
-- [Consistent annotations](consistent-annotation.md)
-- [Step](step.md)
+- [Type erasure](erase.md)
+- [Re-annotation of active restrictions](reannot.md)
 - [`𝒯`-compatibility](tcompatible.md)
-- [Hierarchical terms](hierarchical.md)
 
 ## Proof depends on
 
@@ -21,7 +20,9 @@ Let $P$ be a plain π-term with no infinite reduction starting at $P$. Then $P$ 
 
 ## Expansion
 
-Establish finite branching modulo structural congruence and finiteness of the resulting computation tree. Make the choice of names and their total order precise across transitions.
+Specify an initial annotation $A_0$ erasing to $P$ and choices on the states reachable from $A_0$ by those choices. For each such $A$ and each plain reduction $\operatorname{erase}(A)\to Q$, require an annotated step $A\to B$ with $\operatorname{erase}(B)=Q$. Prove that the choices preserve the labels of surviving active restrictions and that they respect folding as well as unfolding guarded replication. In §3 the choice function of a consistent annotation takes an annotation of the source term of each transition, while the proof of Lemma 1 builds annotations only along the reachable terms: fix which annotations the choice function must accept before this lifting is used as a witness for Definition 7.
+
+Establish finite branching modulo structural congruence and finiteness of the computation tree for terminating inputs. Construct a finite order of labels and verify compatibility at every reached state, including $A_0$.
 
 ## Sources
 
