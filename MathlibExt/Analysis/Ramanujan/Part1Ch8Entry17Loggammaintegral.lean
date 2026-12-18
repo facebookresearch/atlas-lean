@@ -632,7 +632,7 @@ private theorem chapter8_harmonic_limit (x : ℝ) (hx : -1 < x) :
     simpa using h
   exact hlim.congr' (Eventually.of_forall (fun M => (hfun_eq M).symm))
 
-private theorem chapter8_aux_summable (y : ℝ) (_hy : -1 < y) :
+private theorem chapter8_aux_summable (y : ℝ) :
     Summable (chapter8Entry17Term y) := by
   have hsumC : Summable (fun j : ℕ => (8 * |y|) * ((((j + 1 : ℕ) : ℝ) ^ (3 / 2 : ℝ))⁻¹)) :=
     chapter8_shifted_rpow_summable.mul_left (8 * |y|)
@@ -709,8 +709,7 @@ private theorem chapter8_log_div_integral {a b : ℝ} (ha : 0 < a)
   simpa only using heq
 
 /-- `log x / x` is antitone on `[a, b]` when `3 ≤ a`. -/
-private theorem chapter8_antitone_Icc {a b : ℝ} (ha : 3 ≤ a)
-    (_hab : a ≤ b) :
+private theorem chapter8_antitone_Icc {a b : ℝ} (ha : 3 ≤ a) :
     AntitoneOn (fun x : ℝ => Real.log x / x) (Set.Icc a b) := by
   apply Real.log_div_self_antitoneOn.mono
   intro x hx
@@ -832,7 +831,7 @@ private theorem chapter8_x0_add_a (x : ℝ) (n N : ℕ) (hn : 0 < n) :
   linear_combination hcast
 
 /-- Sandwich bounds `0 ≤ S - I ≤ g x0` for `3 ≤ x0`. -/
-private theorem chapter8_sandwich (x : ℝ) (n N : ℕ) (_hn : 0 < n)
+private theorem chapter8_sandwich (x : ℝ) (n N : ℕ)
     (h3 : 3 ≤ (N : ℝ) + 1 + x) :
     0 ≤ (∑ i ∈ Finset.range (n * N - N),
           Real.log (((N : ℝ) + 1 + x) + (i : ℝ)) /
@@ -851,7 +850,7 @@ private theorem chapter8_sandwich (x : ℝ) (n N : ℕ) (_hn : 0 < n)
   have h_ant : AntitoneOn (fun x : ℝ => Real.log x / x)
       (Set.Icc ((N : ℝ) + 1 + x)
         (((N : ℝ) + 1 + x) + ((n * N - N : ℕ) : ℝ))) :=
-    chapter8_antitone_Icc h3 hab
+    chapter8_antitone_Icc h3
   have hI_le_S : (∫ t in ((N : ℝ) + 1 + x)..(((N : ℝ) + 1 + x) +
       ((n * N - N : ℕ) : ℝ)), Real.log t / t) ≤
       ∑ i ∈ Finset.range (n * N - N),
@@ -934,7 +933,7 @@ private theorem chapter8_S_sub_I_tendsto (x : ℝ) (n : ℕ) (hn : 0 < n) :
       (∫ t in ((N : ℝ) + 1 + x)..(((N : ℝ) + 1 + x) +
         ((n * N - N : ℕ) : ℝ)), Real.log t / t) := by
     filter_upwards [hev3] with N hN
-    exact (chapter8_sandwich x n N hn hN).1
+    exact (chapter8_sandwich x n N hN).1
   have hev_le2 : ∀ᶠ N : ℕ in atTop,
       (∑ i ∈ Finset.range (n * N - N),
         Real.log (((N : ℝ) + 1 + x) + (i : ℝ)) /
@@ -943,7 +942,7 @@ private theorem chapter8_S_sub_I_tendsto (x : ℝ) (n : ℕ) (hn : 0 < n) :
         ((n * N - N : ℕ) : ℝ)), Real.log t / t) ≤
       Real.log ((N : ℝ) + 1 + x) / ((N : ℝ) + 1 + x) := by
     filter_upwards [hev3] with N hN
-    exact (chapter8_sandwich x n N hn hN).2
+    exact (chapter8_sandwich x n N hN).2
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' h_lower h_upper
     hev_le1 hev_le2
 
@@ -965,8 +964,7 @@ private theorem chapter8_inv_x0_tendsto (x : ℝ) :
   tendsto_inv_atTop_zero.comp (chapter8_A_tendsto_atTop x)
 
 /-- `x1 / x0 → n`. -/
-private theorem chapter8_ratio_tendsto (x : ℝ) (n : ℕ) (hx : -1 < x)
-    (_hn : 0 < n) :
+private theorem chapter8_ratio_tendsto (x : ℝ) (n : ℕ) (hx : -1 < x) :
     Tendsto (fun N : ℕ => (((n * N : ℕ) : ℝ) + 1 + x) / ((N : ℝ) + 1 + x))
       atTop (𝓝 (n : ℝ)) := by
   have hC0 : Tendsto (fun N : ℕ => ((1 - (n : ℝ)) * (1 + x)) /
@@ -995,7 +993,7 @@ private theorem chapter8_ratio_tendsto (x : ℝ) (n : ℕ) (hx : -1 < x)
 private theorem chapter8_D_tendsto (x : ℝ) (n : ℕ) (hx : -1 < x) (hn : 0 < n) :
     Tendsto (fun N : ℕ => Real.log (((n * N : ℕ) : ℝ) + 1 + x) -
       Real.log ((N : ℝ) + 1 + x)) atTop (𝓝 (Real.log (n : ℝ))) := by
-  have h_ratio := chapter8_ratio_tendsto x n hx hn
+  have h_ratio := chapter8_ratio_tendsto x n hx
   have hnR : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
   have hn_ne : (n : ℝ) ≠ 0 := ne_of_gt hnR
   have h_log := h_ratio.log hn_ne
@@ -1015,7 +1013,7 @@ private theorem chapter8_L1_div_x0_tendsto (x : ℝ) (n : ℕ) (hx : -1 < x)
   have h1 : Tendsto (fun N : ℕ => Real.log (((n * N : ℕ) : ℝ) + 1 + x) /
       (((n * N : ℕ) : ℝ) + 1 + x)) atTop (𝓝 0) :=
     chapter8_log_div_tendsto_zero.comp (chapter8_B_tendsto_atTop x n hn)
-  have h2 := chapter8_ratio_tendsto x n hx hn
+  have h2 := chapter8_ratio_tendsto x n hx
   have hmul : Tendsto (fun N : ℕ => (Real.log (((n * N : ℕ) : ℝ) + 1 + x) /
       (((n * N : ℕ) : ℝ) + 1 + x)) *
       ((((n * N : ℕ) : ℝ) + 1 + x) / ((N : ℝ) + 1 + x)))
@@ -1412,19 +1410,9 @@ theorem ramanujan_part1_ch8_entry17_loggammaintegral (x : ℝ) (n : ℕ)
   have h1 : ∀ j : ℕ, 0 < (j + 1 : ℝ) + x := chapter8_aux_pos1 x hx
   have h2 : ∀ k ∈ range n, ∀ j : ℕ, 0 < (j + 1 : ℝ) + (x - k) / n :=
     chapter8_aux_pos2 x n hx hn
-  have h3 : Summable (chapter8Entry17Term x) := chapter8_aux_summable x hx
-  have h4 : ∀ k ∈ range n, Summable (chapter8Entry17Term ((x - k) / n)) := by
-    intro k hk
-    apply chapter8_aux_summable
-    rw [Finset.mem_range] at hk
-    have hnR : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-    have hkn : (k : ℝ) ≤ (n : ℝ) - 1 := by
-      have h1 : k + 1 ≤ n := hk
-      have h2 : ((k + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast h1
-      push_cast at h2
-      linarith
-    rw [lt_div_iff₀ hnR]
-    nlinarith
+  have h3 : Summable (chapter8Entry17Term x) := chapter8_aux_summable x
+  have h4 : ∀ k ∈ range n, Summable (chapter8Entry17Term ((x - k) / n)) :=
+    fun k _ => chapter8_aux_summable _
   have h5 : 0 < Real.Gamma (x + 1) := chapter8_aux_gamma x hx
   refine ⟨h1, h2, h3, h4, h5, ?_⟩
   have hL := chapter8_LHS_tendsto x n h3 h4

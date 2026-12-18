@@ -116,7 +116,7 @@ statement holds without that assumption.
 Source: Salah Uddin Mohammad, Md. Shah Noor, and Md. Rashed Talukder, *Recognition and
 Enumeration of the Quasi-Full Rooted Trees*, Journal of Integer Sequences 28 (2025),
 Article 25.6.3, Theorem 11 (`jis-2025-25.6.3-thm-11`). -/
-public theorem not_relabel_equiv_of_blockLengths_ne (n t : ℕ) (hn : 2 ≤ n) (ht : 2 ≤ t)
+public theorem not_relabel_equiv_of_blockLengths_ne (n t : ℕ) (ht : 2 ≤ t)
     (M M' : Matrix (Fin n) (Fin n) Bool) (hM : IsPosetMatrix n M) (hM' : IsPosetMatrix n M')
     (l l' : Fin (t + 1) → ℕ)
     (hl : l 0 = 0 ∧ l (Fin.last t) = n ∧ StrictMono l ∧

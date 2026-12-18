@@ -291,6 +291,33 @@ private theorem exists_ne_zero_of_free_quotient_aux
   rw [smul_eq_mul] at hw'
   rw [hιT, hw', map_smul, hχA, one_mul, hχ]
 
+/-- If a ring `T` acts through `ρ` on a vector space `V` over a field `K`, stabilizing a finitely
+generated `ℤ`-lattice `L` on which it acts faithfully, then `T` is a finitely generated
+`ℤ`-module. -/
+private theorem module_finite_int_of_faithful_lattice {K V T : Type*} [Field K]
+    [AddCommGroup V] [Module K V] [Ring T] (ρ : T →+* Module.End K V)
+    (L : Submodule ℤ V) (hL : L.FG) (hstab : ∀ (t : T), ∀ x ∈ L, ρ t x ∈ L)
+    (hfaith : ∀ t : T, (∀ x ∈ L, ρ t x = 0) → t = 0) : Module.Finite ℤ T := by
+  have : Module.Finite ℤ L := Module.Finite.iff_fg.mpr hL
+  let ψ : T →ₗ[ℤ] Module.End ℤ L :=
+    { toFun := fun t => ((ρ t).restrictScalars ℤ).restrict (hstab t)
+      map_add' := fun s t => by ext; simp; rfl
+      map_smul' := fun n t => by ext; simp; rfl }
+  have hψ : Function.Injective ψ := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro t ht
+    exact hfaith t fun x hx => congrArg Subtype.val (LinearMap.congr_fun ht ⟨x, hx⟩)
+  exact Module.Finite.of_injective ψ hψ
+
+/-- A finitely generated `ℤ`-module that embeds additively into a vector space over a field `K`
+of characteristic zero is free. -/
+private theorem module_free_int_of_injective (K : Type*) {V M : Type*} [Field K] [CharZero K]
+    [AddCommGroup V] [Module K V] [AddCommGroup M] [Module.Finite ℤ M] (f : M →+ V)
+    (hf : Function.Injective f) : Module.Free ℤ M := by
+  have := isTorsionFree_int_of_module K V
+  have := Function.Injective.moduleIsTorsionFree f hf (map_zsmul f)
+  exact Module.free_of_finite_type_torsion_free'
+
 /-- Let a commutative ring `T` act through `ρ` on a vector space `V` over a field `K` of
 characteristic zero, stabilizing a finitely generated `ℤ`-lattice `L` on which it acts
 faithfully and whose `ℤ`-independent families stay `K`-independent. Then every character
@@ -320,22 +347,7 @@ theorem Module.End.exists_ne_zero_forall_apply_eq_smul_of_ringHom {K V T : Type*
       right_inv := fun _ => rfl }
   have : Module.Finite ℤ LT := Module.Finite.equiv eL
   have : Module.Finite T LT := Module.Finite.of_restrictScalars_finite ℤ T LT
-  have : Module.IsTorsionFree ℤ LT := by
-    have := isTorsionFree_int_submodule K V L
-    exact Function.Injective.moduleIsTorsionFree eL.symm eL.symm.injective fun _ _ => rfl
-  have : Module.Free ℤ LT := Module.free_of_finite_type_torsion_free'
-  let ψ : T →+* Module.End ℤ LT := Module.toModuleEnd ℤ (S := T) LT
-  have hψ : Function.Injective ψ.toAddMonoidHom.toIntLinearMap := by
-    intro s t hst
-    rw [← sub_eq_zero]
-    apply hfaith
-    intro x hx
-    have h := congrArg (fun f : Module.End ℤ LT => ((f ⟨x, hx⟩ : LT) : V)) hst
-    simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_toIntLinearMap,
-      AddMonoidHom.coe_ofClass, ψ, Module.toModuleEnd_apply, DistribSMul.toLinearMap_apply] at h
-    rw [map_sub, LinearMap.sub_apply, sub_eq_zero]
-    exact h
-  have : Module.Finite ℤ T := Module.Finite.of_injective _ hψ
+  have : Module.Finite ℤ T := module_finite_int_of_faithful_lattice ρ L hL hstab hfaith
   have : IsNoetherianRing T := IsNoetherianRing.of_finite ℤ T
   have hann : Module.annihilator T LT = ⊥ := by
     refine eq_bot_iff.mpr fun t ht => ?_
@@ -382,10 +394,7 @@ theorem Module.End.exists_ne_zero_forall_apply_eq_smul_of_ringHom {K V T : Type*
   have : Module.Finite ℤ (T ⧸ 𝔓) :=
     Module.Finite.of_surjective (Ideal.Quotient.mkₐ ℤ 𝔓).toLinearMap
       (Ideal.Quotient.mkₐ_surjective ℤ 𝔓)
-  have : Module.IsTorsionFree ℤ (T ⧸ 𝔓) := by
-    have := isTorsionFree_int_of_module K V
-    exact Function.Injective.moduleIsTorsionFree e he_inj fun r m => map_zsmul e r m
-  have : Module.Free ℤ (T ⧸ 𝔓) := Module.free_of_finite_type_torsion_free'
+  have : Module.Free ℤ (T ⧸ 𝔓) := module_free_int_of_injective K e.toAddMonoidHom he_inj
   refine exists_ne_zero_of_free_quotient_aux ρ χ (Ideal.Quotient.mk 𝔓)
     (Ideal.Quotient.lift 𝔓 χ fun t ht => h𝔓le ht) (fun t => Ideal.Quotient.lift_mk 𝔓 χ _)
     e.toAddMonoidHom (fun t d => he_smul t d) ?_
@@ -417,27 +426,11 @@ theorem HasIntegralStructure.exists_ne_zero_forall_apply_eq_smul {N : ℕ} [NeZe
 generated `ℤ`-module. -/
 theorem HasIntegralStructure.moduleFinite_heckeAlgebra {N : ℕ} [NeZero N] {k : ℤ}
     (hN : HasIntegralStructure N k) (hk : 1 ≤ k) (S : Set ℕ) :
-    Module.Finite ℤ (heckeAlgebra N k S) := by
-  classical
-  let V := CuspForm (CongruenceSubgroup.Gamma0 N) k
-  let L : Submodule ℤ V := intLattice N k
-  have : Module.Finite ℤ L := Module.Finite.iff_fg.mpr (intLattice_fg N k)
-  have := isTorsionFree_int_submodule ℂ V L
-  have : Module.Free ℤ L := Module.free_of_finite_type_torsion_free'
-  let ψ : heckeAlgebra N k S →ₗ[ℤ] Module.End ℤ L :=
-    { toFun := fun t => ((t : Module.End ℂ V).restrictScalars ℤ).restrict
-        (fun f hf => mem_intLattice_of_mem_heckeAlgebra hk t.2 hf)
-      map_add' := fun t t' => by ext f; rfl
-      map_smul' := fun n t => by ext f; rfl }
-  have hψ : Function.Injective ψ := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro t ht
-    apply Subtype.ext
-    refine LinearMap.ext_on (g := 0) hN fun f hf => ?_
-    rw [LinearMap.zero_apply]
-    calc (t : Module.End ℂ V) f = ((ψ t ⟨f, hf⟩ : L) : V) := rfl
-      _ = 0 := by rw [ht]; rfl
-  exact Module.Finite.of_injective ψ hψ
+    Module.Finite ℤ (heckeAlgebra N k S) :=
+  module_finite_int_of_faithful_lattice (K := ℂ)
+    (heckeAlgebra N k S).val.toRingHom (intLattice N k) (intLattice_fg N k)
+    (fun t _ hf => mem_intLattice_of_mem_heckeAlgebra hk t.2 hf)
+    (fun _ ht => Subtype.ext (LinearMap.ext_on (g := 0) hN fun f hf => ht f hf))
 
 /-- For `N ≠ 0`, under an integral structure, the Hecke algebra in weight `k ≥ 1` is a free
 `ℤ`-module. -/
@@ -445,10 +438,8 @@ theorem HasIntegralStructure.moduleFree_heckeAlgebra {N : ℕ} [NeZero N] {k : �
     (hN : HasIntegralStructure N k) (hk : 1 ≤ k) (S : Set ℕ) :
     Module.Free ℤ (heckeAlgebra N k S) := by
   have := hN.moduleFinite_heckeAlgebra hk S
-  have := isTorsionFree_int_of_module ℂ (Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) k))
-  have : Module.IsTorsionFree ℤ (heckeAlgebra N k S) :=
-    Function.Injective.moduleIsTorsionFree Subtype.val Subtype.val_injective fun _ _ => rfl
-  exact Module.free_of_finite_type_torsion_free'
+  exact module_free_int_of_injective ℂ (heckeAlgebra N k S).val.toAddMonoidHom
+    Subtype.val_injective
 
 end CuspForm
 

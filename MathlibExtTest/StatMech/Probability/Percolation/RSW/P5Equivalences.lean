@@ -46,7 +46,7 @@ example : rp5_P5a half := half_p5_to_p5a half_P5
 example : rp5_P5b (fun _ => half) := half_p5a_to_p5b half_P5a
 
 example : ∀ n : ℕ, half n (boxCrossingEvent 2 n) ≤ 1 - 1 / 2 :=
-  rp5_p5b_p5_upper (compl := half) (by norm_num) (fun _ => by simp only [half]; norm_num)
+  rp5_p5b_p5_upper (compl := half) (fun _ => by simp only [half]; norm_num)
     (fun _ => le_rfl)
 
 end MathlibExtTest.StatMech.Probability.Percolation.RSW.P5Equivalences

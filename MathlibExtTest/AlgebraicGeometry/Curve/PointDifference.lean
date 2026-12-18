@@ -31,19 +31,19 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 -- positive.
 example (v : Place K F) [Module.Finite K v.ResidueField] :
     v.deg = Module.finrank K v.ResidueField ∧ 0 < v.deg :=
-  ⟨rfl, v.deg_pos⟩
+  ⟨rfl, Module.finrank_pos⟩
 
 -- Every place of a curve has finite-dimensional residue field, so positive degree.
 example [IsCurveOver K F] (v : Place K F) : 0 < v.deg := by
   have := IsCurveOver.finiteResidue v
-  exact v.deg_pos
+  exact Module.finrank_pos
 
 -- Boundary: a single place with finite-dimensional residue field has positive degree, so a
 -- nonzero effective divisor supported there is not of degree zero.
 example (v : Place K F) [Module.Finite K v.ResidueField] :
     Finsupp.single v 1 ∉ Divisor.degZero (K := K) (F := F) := by
   rw [Divisor.mem_degZero, Divisor.degree_single, one_mul]
-  exact_mod_cast v.deg_pos.ne'
+  exact_mod_cast (Module.finrank_pos (R := K) (M := v.ResidueField)).ne'
 
 -- The divisor `P - Q` of two places has degree `deg P - deg Q`, so it has degree zero exactly
 -- when the two places have the same degree.

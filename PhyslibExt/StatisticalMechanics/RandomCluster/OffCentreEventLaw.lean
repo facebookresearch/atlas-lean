@@ -41,7 +41,6 @@ unconditionally, under `0 < p < 1`, `0 < q`, and the pointwise identification `h
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech.FK
 
@@ -55,7 +54,7 @@ lemma ocd_condBcProb_innerEvent_eq_of_pointwise
     {Vin Vout : Type*}
     [Fintype Vin] [DecidableEq Vin]
     [Fintype Vout] [DecidableEq Vout]
-    {Gin : SimpleGraph Vin} [DecidableRel Gin.Adj]
+    {Gin : SimpleGraph Vin}
     {Gout : SimpleGraph Vout} [DecidableRel Gout.Adj]
     {iota : Vin -> Vout} {bdryOut : Vout -> Prop}
     [DecidablePred bdryOut]
@@ -78,6 +77,7 @@ lemma ocd_condBcProb_innerEvent_eq_of_pointwise
             (ocd_innerEdgeFinset iota) psi rho) =
       ∑ omega : ConfigSpace (Sym2 Vin),
         A.indicator (fun _ => (1 : Real)) omega * mu omega := by
+  classical
   rw [ocd_condBcProb_psiExt_sum_eq_inducedBox
     hiota hadj hp hp1 hq psi (ocd_innerRestrict iota ⁻¹' A)]
   have hpre : ocd_psiExt iota psi ⁻¹'

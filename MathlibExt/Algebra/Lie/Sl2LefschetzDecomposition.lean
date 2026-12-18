@@ -162,49 +162,6 @@ theorem map_pow_lefschetzPrimitive_le (h : IsLefschetzPair L Λ grade n) (k : �
 
 /-! ### Strings of primitive vectors -/
 
-/-- For a Lefschetz pair `L`, `Λ` for `grade` and a primitive vector `p` of degree `j`,
-`Λ (L ^ (r + 1) p) = ((r + 1) (n - j - r)) • L ^ r p`. -/
-theorem apply_pow_succ_apply (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p : A}
-    (hp : p ∈ lefschetzPrimitive Λ grade j) (r : ℕ) :
-    Λ ((L ^ (r + 1)) p) = ((((r : ℤ) + 1) * (n - j - r) : ℤ) : K) • (L ^ r) p := by
-  induction r with
-  | zero =>
-    have key := h.sub_apply_eq hp.1
-    rw [show Λ p = 0 from hp.2, map_zero, zero_sub] at key
-    rw [zero_add, pow_one, pow_zero, one_apply_eq_self, ← neg_neg (Λ (L p)), key, ← neg_smul]
-    congr 1
-    push_cast
-    ring
-  | succ r ih =>
-    have key := h.sub_apply_eq (h.pow_apply_mem hp.1 (r + 1))
-    rw [ih, map_smul, ← mul_apply_eq_comp, ← pow_succ'] at key
-    rw [show (L ^ (r + 1 + 1)) p = L ((L ^ (r + 1)) p) by rw [pow_succ' L (r + 1),
-      mul_apply_eq_comp]]
-    calc Λ (L ((L ^ (r + 1)) p))
-        = ((((r : ℤ) + 1) * (n - j - r) : ℤ) : K) • (L ^ (r + 1)) p -
-          ((j + 2 * ((r + 1 : ℕ) : ℤ) - n : ℤ) : K) • (L ^ (r + 1)) p := by
-          rw [← key]; abel
-      _ = _ := by
-          rw [← sub_smul]
-          congr 1
-          push_cast
-          ring
-
-/-- For a Lefschetz pair `L`, `Λ` for `grade` and a primitive vector `p` of degree `j`,
-`Λ ^ s (L ^ (r + s) p)` is `∏_{r ≤ i < r + s} (i + 1) (n - j - i)` times `L ^ r p`. -/
-theorem pow_apply_pow_add_apply (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p : A}
-    (hp : p ∈ lefschetzPrimitive Λ grade j) (r s : ℕ) :
-    (Λ ^ s) ((L ^ (r + s)) p) =
-      ((∏ i ∈ Ico r (r + s), (((i : ℤ) + 1) * (n - j - i)) : ℤ) : K) • (L ^ r) p := by
-  induction s with
-  | zero => simp
-  | succ s ih =>
-    rw [pow_succ, mul_apply_eq_comp, ← add_assoc, h.apply_pow_succ_apply hp, map_smul, ih,
-      smul_smul, prod_Ico_succ_top (by omega), mul_comm]
-    congr 1
-    push_cast
-    ring
-
 /-- For a Lefschetz pair `L`, `Λ` for `grade` and `x ∈ grade k`,
 `Λ (L ^ (j + 1) x) = L ^ (j + 1) (Λ x) + ((j + 1) (n - k - j)) • L ^ j x`. -/
 private theorem apply_pow_succ_apply_of_mem (h : IsLefschetzPair L Λ grade n) {k : ℤ} {x : A}
@@ -240,6 +197,28 @@ private theorem apply_pow_succ_apply_of_mem (h : IsLefschetzPair L Λ grade n) {
           congr 2
           push_cast
           ring
+
+/-- For a Lefschetz pair `L`, `Λ` for `grade` and a primitive vector `p` of degree `j`,
+`Λ (L ^ (r + 1) p) = ((r + 1) (n - j - r)) • L ^ r p`. -/
+theorem apply_pow_succ_apply (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p : A}
+    (hp : p ∈ lefschetzPrimitive Λ grade j) (r : ℕ) :
+    Λ ((L ^ (r + 1)) p) = ((((r : ℤ) + 1) * (n - j - r) : ℤ) : K) • (L ^ r) p := by
+  rw [h.apply_pow_succ_apply_of_mem hp.1 r, show Λ p = 0 from hp.2, map_zero, zero_add]
+
+/-- For a Lefschetz pair `L`, `Λ` for `grade` and a primitive vector `p` of degree `j`,
+`Λ ^ s (L ^ (r + s) p)` is `∏_{r ≤ i < r + s} (i + 1) (n - j - i)` times `L ^ r p`. -/
+theorem pow_apply_pow_add_apply (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p : A}
+    (hp : p ∈ lefschetzPrimitive Λ grade j) (r s : ℕ) :
+    (Λ ^ s) ((L ^ (r + s)) p) =
+      ((∏ i ∈ Ico r (r + s), (((i : ℤ) + 1) * (n - j - i)) : ℤ) : K) • (L ^ r) p := by
+  induction s with
+  | zero => simp
+  | succ s ih =>
+    rw [pow_succ, mul_apply_eq_comp, ← add_assoc, h.apply_pow_succ_apply hp, map_smul, ih,
+      smul_smul, prod_Ico_succ_top (by omega), mul_comm]
+    congr 1
+    push_cast
+    ring
 
 variable [CharZero K]
 
@@ -286,18 +265,25 @@ theorem pow_apply_eq_zero_of_mem_lefschetzPrimitive (h : IsLefschetzPair L Λ gr
   obtain ⟨m₀, hj, hm₀⟩ := h.exists_eq_sub hp hp0
   rw [show m = (m - (m₀ + 1)) + (m₀ + 1) by omega, pow_add, mul_apply_eq_comp, hm₀, map_zero]
 
+/-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero, if `p` is
+primitive of degree `j`, `j + m ≤ n` and `Λ ^ m (L ^ m p) = 0`, then `p = 0`. -/
+private theorem eq_zero_of_pow_apply_pow_apply_eq_zero (h : IsLefschetzPair L Λ grade n) {j : ℤ}
+    {p : A} (hp : p ∈ lefschetzPrimitive Λ grade j) {m : ℕ} (hm : j + m ≤ n)
+    (h0 : (Λ ^ m) ((L ^ m) p) = 0) : p = 0 := by
+  have key := h.pow_apply_pow_add_apply hp 0 m
+  rw [zero_add, h0, pow_zero, one_apply_eq_self, eq_comm, smul_eq_zero] at key
+  refine key.resolve_left (Int.cast_ne_zero.mpr (prod_ne_zero_iff.mpr fun i hi => ?_))
+  rw [mem_Ico] at hi
+  exact mul_ne_zero (by omega) (by omega)
+
 /-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero, on primitive
 vectors of degree `j`, `L ^ m` is injective for `j + m ≤ n`: if `p` is primitive of degree `j` and
 `j + m ≤ n`, then `L ^ m p = 0` if and only if `p = 0`. -/
 theorem pow_apply_eq_zero_iff_of_mem_lefschetzPrimitive
     (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p : A} (hp : p ∈ lefschetzPrimitive Λ grade j)
     {m : ℕ} (hm : j + m ≤ n) : (L ^ m) p = 0 ↔ p = 0 := by
-  refine ⟨fun h0 => ?_, fun h0 => by rw [h0, map_zero]⟩
-  have key := h.pow_apply_pow_add_apply hp 0 m
-  rw [zero_add, h0, map_zero, pow_zero, one_apply_eq_self, eq_comm, smul_eq_zero] at key
-  refine key.resolve_left (Int.cast_ne_zero.mpr (prod_ne_zero_iff.mpr fun i hi => ?_))
-  rw [mem_Ico] at hi
-  exact mul_ne_zero (by omega) (by omega)
+  refine ⟨fun h0 => h.eq_zero_of_pow_apply_pow_apply_eq_zero hp hm (by rw [h0, map_zero]),
+    fun h0 => by rw [h0, map_zero]⟩
 
 /-! ### The decomposition -/
 
@@ -426,11 +412,7 @@ private theorem eq_zero_of_sum_eq_zero (h : IsLefschetzPair L Λ grade n) (k : �
           rw [this, map_smul, pow_succ, mul_apply_eq_comp, show Λ pr = 0 from hpr.2, map_zero,
             smul_zero]
         rw [hrest, add_zero, ← hxa] at hΛ
-        have key := h.pow_apply_pow_add_apply hpa 0 a
-        rw [zero_add, pow_zero, one_apply_eq_self, hΛ, eq_comm, smul_eq_zero] at key
-        refine key.resolve_left (Int.cast_ne_zero.mpr (prod_ne_zero_iff.mpr fun i hi => ?_))
-        rw [mem_Ico] at hi
-        exact mul_ne_zero (by omega) (by omega)
+        exact h.eq_zero_of_pow_apply_pow_apply_eq_zero hpa hle hΛ
       · exact h.pow_apply_eq_zero_of_mem_lefschetzPrimitive hpa (by omega)
     rw [hxa0, zero_add] at hs
     intro r hr
