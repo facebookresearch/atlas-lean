@@ -15,7 +15,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
@@ -273,7 +273,7 @@ private theorem length_certificate_le {x : List Bool} {i : BanksWinnerInstance}
 
 -- The bit that ends the canonical code of a binary natural whose last bit read is `l`: the decoder
 -- reads a missing most significant bit as `1`.
-private def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
 
 -- The scan that writes binary naturals in canonical form. A state `(true, _, l)` copies bits, `l`
 -- being the last bit read, and at the end writes `closeBit l`. A state `(false, p, l)` reads the
@@ -281,14 +281,14 @@ private def closeBit (l : Option Bool) : List Bool := if l = some false then [tr
 -- bits framed; at the bit `false` that closes that frame, it writes `delimit (closeBit l)`, which
 -- ends the payload written so far and closes its frame. The membership proof of k-ANONYMITY
 -- carries a similar private scan for naturals; one shared scan could serve both.
-private def canonStep :
+def canonStep :
     Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
   | (true, _, _), b => ((true, false, some b), [b])
   | (false, true, _), b => ((false, false, some b), [true, b])
   | (false, false, l), true => ((false, true, l), [])
   | (false, false, l), false => ((true, false, none), delimit (closeBit l))
 
-private def canonFinish : Bool × Bool × Option Bool → List Bool
+def canonFinish : Bool × Bool × Option Bool → List Bool
   | (true, _, l) => closeBit l
   | (false, _, _) => []
 
@@ -315,7 +315,7 @@ private theorem scan_canon_frame (q r : List Bool) (l : Option Bool) :
       List.getLast?_cons, Option.some_or, Option.or_some]
 
 -- Appending the bit that ends a canonical code writes a binary natural in canonical form.
-private theorem append_closeBit (p : List Bool) :
+theorem append_closeBit (p : List Bool) :
     p ++ closeBit p.getLast? = bitEncode (decodeNat p) := by
   rw [BinaryNatEncoding.bitEncode_nat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, closeBit,
@@ -381,11 +381,11 @@ private theorem countCheck_canon {α : Type} [BitstringEncoding α] [DecidableEq
 -- A natural `a` below the natural `N`, read on `delimit N ++ a`.
 private def natLtRaw (N a : List Bool) : Bool := decide (decodeNat a < decodeNat N)
 
--- A natural `x` equal to the natural `v`, read on `delimit v ++ x`.
-private def natEqRaw (v x : List Bool) : Bool := decide (decodeNat x = decodeNat v)
+/-- Test equality of the decoded binary naturals in two payloads. -/
+def natEqRaw (v x : List Bool) : Bool := decide (decodeNat x = decodeNat v)
 
--- An arc `q` equal to the pair `k`, read on `delimit k ++ q`.
-private def arcEqRaw (k q : List Bool) : Bool :=
+/-- Compare the endpoint values of two encoded arcs, allowing noncanonical binary names. -/
+def arcEqRaw (k q : List Bool) : Bool :=
   decide (decodeNat (firstFrame q) = decodeNat (firstFrame k)) &&
     decide (decodeNat (afterFrame q) = decodeNat (afterFrame k))
 
@@ -637,6 +637,53 @@ private theorem polyCountCheck {f : List Bool → List Bool} (hf : IsPolyTime f)
     IsPolyTime fun s => FrameCount.countCheck false (f s) [true, true] :=
   (polyPair hf (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
     (FrameCount.isPolyTime_countCheck false)
+
+/-- Given a polynomial-time map to bit strings, checking that the result decodes to a list of
+pairwise distinct naturals takes polynomial time. This compares decoded numbers, even when the
+input uses different binary representations of the same number. -/
+theorem polyNodupNatList {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    IsPolyTime fun s => (bitDecode (α := List ℕ) (f s)).any fun l => decide l.Nodup := by
+  have hd := polyDecodable_list polyDecodable_nat _ hf
+  have hc := polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (true, false, none)))
+  convert combine Bool.and hd hc using 1
+  funext s
+  cases h : bitDecode (α := List ℕ) (f s) with
+  | none => simp
+  | some l =>
+    have he := countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) h
+    simp [he]
+/-- Test distinctness after canonicalising each frame: a single natural when `single` is
+`true`, a pair of naturals otherwise. The list must be checked separately for decodability. -/
+@[no_expose] def nodupRaw (single : Bool) (r : List Bool) : Bool :=
+  FrameCount.countCheck false (frameMap canonStep canonFinish (single, false, none) r) [true, true]
+
+/-- On a decoded list of naturals the single-name test checks `Nodup`. -/
+theorem nodupRaw_nat {r : List Bool} {L : List ℕ} (h : bitDecode r = some L) :
+    nodupRaw true r = decide L.Nodup :=
+  countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) h
+
+/-- On a decoded list of pairs of naturals the pair test checks `Nodup`. -/
+theorem nodupRaw_pair {r : List Bool} {L : List (ℕ × ℕ)} (h : bitDecode r = some L) :
+    nodupRaw false r = decide L.Nodup :=
+  countCheck_canon (fun _ _ hp => scan_canon_pair hp) h
+
+/-- Distinctness of names or pairs of names can be checked in polynomial time. -/
+theorem polyNodupRaw (single : Bool) {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    IsPolyTime fun s => nodupRaw single (f s) :=
+  polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (single, false, none)))
+/-- Given a polynomial-time bit-string function `f`, it takes polynomial time to check that
+`f x` decodes as a list of distinct natural numbers. Distinctness is tested on the numbers,
+not their possibly noncanonical encodings. -/
+public theorem polyNodupNat {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    IsPolyTime fun x => (bitDecode (α := List ℕ) (f x)).any fun l => decide l.Nodup := by
+  have h := combine Bool.and (polyDecodable_list polyDecodable_nat _ hf)
+    (polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (true, false, none))))
+  convert h using 1
+  funext x
+  cases hx : bitDecode (α := List ℕ) (f x) with
+  | none => rfl
+  | some l =>
+    exact (countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) hx).symm
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by

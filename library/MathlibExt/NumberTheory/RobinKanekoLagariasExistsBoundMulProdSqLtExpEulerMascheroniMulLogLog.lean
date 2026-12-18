@@ -784,29 +784,21 @@ private lemma two_pow_le_primorial_nth (k : ℕ) :
   rw [primorial_eq_prod_primesLE, ← hcard]
   exact Finset.pow_card_le_prod _ _ _ fun p hp => (Nat.mem_primesLE.mp hp).2.two_le
 
-/-- **Eventual bound for $C(k)B(k)$ by $e^\gamma \log\log$ of a primorial quotient.** Let $p_\ell$
-denote the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm, $\gamma$ the
-Euler–Mascheroni constant, $c_1$ the Meissel–Mertens constant and $p\#$ the product of all primes
-at most $p$. For $j \in \{1, 2, 3\}$ and $k \in \mathbb{N}$ put
-$L(k) = (k+1)(\log(k+1) + \log\log(k+1))$, $L^-(k) = (k+1)(\log(k+1) + \log\log(k+1) - 1)$ and
-$$C(k) = \log L(k) \cdot \exp\Bigl(c_1 - \frac{1}{p_j} + \frac{5}{\log L^-(k)}\Bigr),
-\qquad B(k) = \prod_{\substack{1 \le \ell \le k+1 \\ \ell \ne j}} \frac{p_\ell^2}{p_\ell^2 - 1}.$$
-Then there is $K \in \mathbb{N}$ such that for every $k \ge K$,
-$$C(k)\,B(k) < e^{\gamma} \log\log\frac{p_{k+1}\#}{p_j}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 2
-(`integers-2026-A86-thm-2`). -/
-public theorem exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_log (j : ℕ)
+/-- For $j \in \{1,2,3\}$ and all sufficiently large natural numbers $k$, let $p_i$ be the
+$i$-th prime ($p_1 = 2$), $c_1$ the Meissel–Mertens constant, $\gamma$ the Euler–Mascheroni
+constant, $x = k+1$, $L = x(\log x + \log\log x)$ and $L^- = L-x$. Then
+$$\log L \cdot \exp(c_1 - 1/p_j + 5/\log L^-) \cdot
+\prod_{\substack{1 \le i \le k+1 \\ i \ne j}} \frac{p_i^2}{p_i^2-1}
+< e^\gamma \log(x/2).$$ -/
+public lemma eventually_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_half (j : ℕ)
     (hj : 1 ≤ j) (hj3 : j ≤ 3) :
-    ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
+    ∀ᶠ k : ℕ in atTop,
       log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
           exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
             5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1))) *
           ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
             (Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 / ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 - 1) <
-        exp eulerMascheroniConstant *
-          log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / Nat.nth Nat.Prime (j - 1))) := by
+        exp eulerMascheroniConstant * log ((k + 1 : ℝ) / 2) := by
   have hq235 : Nat.nth Nat.Prime (j - 1) = 2 ∨ Nat.nth Nat.Prime (j - 1) = 3 ∨
       Nat.nth Nat.Prime (j - 1) = 5 := by
     interval_cases j
@@ -814,20 +806,14 @@ public theorem exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_log (j : 
     · exact Or.inr (Or.inl Nat.nth_prime_one_eq_three)
     · exact Or.inr (Or.inr Nat.nth_prime_two_eq_five)
   set q := Nat.nth Nat.Prime (j - 1) with hq
-  have hq2 : (2 : ℝ) ≤ q := by rcases hq235 with h | h | h <;> rw [h] <;> norm_num
-  have hq5 : (q : ℝ) ≤ 5 := by rcases hq235 with h | h | h <;> rw [h] <;> norm_num
   set Bs := ∏ p ∈ ({2, 3, 5, 7, 11, 13} : Finset ℕ).erase q, (p : ℝ) ^ 2 / ((p : ℝ) ^ 2 - 1)
     with hBs
   set E0 := exp (smallSum + 1 / 10 ^ 5 - 1 / (q : ℝ)) with hE0
   have hκ := kappa_lt_one q hq235
-  obtain ⟨U, hU⟩ := eventually_atTop.mp (eventually_lt_sub_log_two (E0 * Bs * (22 / 21)) hκ)
   have hlogk : Tendsto (fun k : ℕ => log ((k : ℝ) + 1)) atTop atTop :=
     tendsto_log_atTop.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
-  obtain ⟨K1, hK1⟩ := eventually_atTop.mp (hlogk.eventually (eventually_ge_atTop U))
-  refine ⟨max K1 12, fun k hk => ?_⟩
-  have hkK1 : K1 ≤ k := le_trans (le_max_left _ _) hk
-  have hk12 : 12 ≤ k := le_trans (le_max_right _ _) hk
-  have hA := hU _ (hK1 k hkK1)
+  filter_upwards [hlogk.eventually (eventually_lt_sub_log_two (E0 * Bs * (22 / 21)) hκ),
+    eventually_ge_atTop 12] with k hA hk12
   set x : ℝ := (k : ℝ) + 1 with hx
   set u : ℝ := log x with hu
   have hx13 : 13 ≤ x := by
@@ -869,32 +855,60 @@ public theorem exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_log (j : 
     have : (2 : ℝ) ≤ Nat.nth Nat.Prime (ℓ - 1) := by exact_mod_cast (Nat.prime_nth_prime _).two_le
     apply div_nonneg (by positivity)
     nlinarith
-  have hR : u - log 2 ≤ log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / q)) := by
-    have hP : (2 : ℝ) ^ (k + 1) ≤ (primorial (Nat.nth Nat.Prime k) : ℝ) := by
-      exact_mod_cast two_pow_le_primorial_nth k
-    have hPq : (2 : ℝ) ^ (k + 1) / 5 ≤ (primorial (Nat.nth Nat.Prime k) : ℝ) / q :=
-      div_le_div₀ (by positivity) hP (by linarith) hq5
-    have hl2 := Real.log_two_gt_d9
-    have hlog5 : log (5 : ℝ) ≤ 3 * log 2 := by
-      have e : (3 : ℝ) * log 2 = log (2 ^ 3) := by rw [Real.log_pow]; norm_num
-      rw [e]
-      exact log_le_log (by norm_num) (by norm_num)
-    have h1 : x / 2 ≤ log ((2 : ℝ) ^ (k + 1) / 5) := by
-      rw [log_div (by positivity) (by norm_num), Real.log_pow]
-      push_cast
-      rw [← hx]
-      nlinarith
-    have h2 : x / 2 ≤ log ((primorial (Nat.nth Nat.Prime k) : ℝ) / q) :=
-      h1.trans (log_le_log (by positivity) hPq)
-    calc u - log 2 = log (x / 2) := by rw [log_div hx0.ne' two_ne_zero]
-      _ ≤ _ := log_le_log (by positivity) h2
   calc _ ≤ (u + log 2 + log u) * (exp eulerMascheroniConstant * E0 * exp (5 / u)) *
         (Bs * (22 / 21)) :=
         mul_le_mul (mul_le_mul hLle hexp (exp_pos _).le (by positivity)) hB hB0 (by positivity)
     _ = exp eulerMascheroniConstant * (E0 * Bs * (22 / 21) * (u + log 2 + log u) *
         exp (5 / u)) := by ring
     _ < exp eulerMascheroniConstant * (u - log 2) := mul_lt_mul_of_pos_left hA (exp_pos _)
-    _ ≤ _ := mul_le_mul_of_nonneg_left hR (exp_pos _).le
+    _ = exp eulerMascheroniConstant * log (x / 2) := by rw [log_div hx0.ne' two_ne_zero, hu]
+
+/-- **Eventual bound for $C(k)B(k)$ by $e^\gamma \log\log$ of a primorial quotient.** Let $p_\ell$
+denote the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm, $\gamma$ the
+Euler–Mascheroni constant, $c_1$ the Meissel–Mertens constant and $p\#$ the product of all primes
+at most $p$. For $j \in \{1, 2, 3\}$ and $k \in \mathbb{N}$ put
+$L(k) = (k+1)(\log(k+1) + \log\log(k+1))$, $L^-(k) = (k+1)(\log(k+1) + \log\log(k+1) - 1)$ and
+$$C(k) = \log L(k) \cdot \exp\Bigl(c_1 - \frac{1}{p_j} + \frac{5}{\log L^-(k)}\Bigr),
+\qquad B(k) = \prod_{\substack{1 \le \ell \le k+1 \\ \ell \ne j}} \frac{p_\ell^2}{p_\ell^2 - 1}.$$
+Then there is $K \in \mathbb{N}$ such that for every $k \ge K$,
+$$C(k)\,B(k) < e^{\gamma} \log\log\frac{p_{k+1}\#}{p_j}.$$
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 2
+(`integers-2026-A86-thm-2`). -/
+public theorem exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_log (j : ℕ)
+    (hj : 1 ≤ j) (hj3 : j ≤ 3) :
+    ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
+      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
+          exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
+            5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1))) *
+          ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
+            (Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 / ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 - 1) <
+        exp eulerMascheroniConstant *
+          log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / Nat.nth Nat.Prime (j - 1))) := by
+  apply eventually_atTop.mp
+  filter_upwards [eventually_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_half j hj hj3,
+    eventually_ge_atTop 12] with k hk hk12
+  refine hk.trans_le (mul_le_mul_of_nonneg_left (log_le_log (by positivity) ?_) (exp_pos _).le)
+  have hq : (0 : ℝ) < Nat.nth Nat.Prime (j - 1) := by
+    exact_mod_cast (Nat.prime_nth_prime (j - 1)).pos
+  have hq5 : (Nat.nth Nat.Prime (j - 1) : ℝ) ≤ 5 := by
+    have h := Nat.nth_monotone Nat.infinite_setOfPred_prime (show j - 1 ≤ 2 by omega)
+    rw [Nat.nth_prime_two_eq_five] at h
+    exact_mod_cast h
+  have hP : (2 : ℝ) ^ (k + 1) ≤ (primorial (Nat.nth Nat.Prime k) : ℝ) := by
+    exact_mod_cast two_pow_le_primorial_nth k
+  calc
+    (k + 1 : ℝ) / 2 ≤ log ((2 : ℝ) ^ (k + 1) / 5) := by
+      have hlog5 : log (5 : ℝ) ≤ 3 * log 2 := by
+        have e : (3 : ℝ) * log 2 = log (2 ^ 3) := by rw [Real.log_pow]; norm_num
+        rw [e]
+        exact log_le_log (by norm_num) (by norm_num)
+      rw [log_div (by positivity) (by norm_num), Real.log_pow]
+      push_cast
+      have hk' : (12 : ℝ) ≤ k := by exact_mod_cast hk12
+      nlinarith [Real.log_two_gt_d9]
+    _ ≤ _ := log_le_log (by positivity) (div_le_div₀ (by positivity) hP hq hq5)
 
 end
 

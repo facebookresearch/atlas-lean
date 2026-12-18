@@ -10,7 +10,9 @@ module
 
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Nth
+public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.AlmostPrime
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -542,5 +544,315 @@ public theorem tsum_inv_almostPrimeIndexSet_triple_isBigO {k₁ k₂ : ℕ} (hk�
   exact hbound.trans (by
     rw [mul_comm A]
     exact mul_le_mul_of_nonneg_right hs (by dsimp [A]; positivity))
+
+namespace AlmostPrimeIndex
+
+open Asymptotics Real
+
+private noncomputable abbrev L (x : ℝ) := log (log x)
+private noncomputable abbrev N (k : ℕ) (x : ℝ) : ℝ := almostPrimeCounting k ⌊x⌋₊
+private noncomputable abbrev weight (k : ℕ) (x : ℝ) := L x ^ (k - 1) / (k - 1).factorial
+private noncomputable abbrev mainTerm (ks : List ℕ) (x : ℝ) :=
+  x / log x ^ ks.length * (ks.map fun k => weight k x).prod
+
+private lemma member_pos {k : ℕ} {ks : List ℕ} (hk : 1 ≤ k) :
+    ∀ i ∈ almostPrimeIndexSet k ks, 0 < i := by
+  cases ks with
+  | nil => exact fun i hi => Nat.pos_of_ne_zero hi.1
+  | cons j js =>
+    rintro _ ⟨i, _, _, rfl⟩
+    exact Nat.pos_of_ne_zero (Nat.nth_mem_of_infinite (infinite_almostPrimes hk) _).1
+
+private lemma count_nil (k : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k [] ∧ (n : ℝ) ≤ x} : ℝ) = N k x := by
+  have he : {n : ℕ | n ∈ almostPrimeIndexSet k [] ∧ (n : ℝ) ≤ x} =
+      ↑((Finset.Icc 1 ⌊x⌋₊).filter (Nat.IsAlmostPrime k)) := by
+    ext n
+    simp only [almostPrimeIndexSet_nil, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter,
+      Finset.mem_Icc, Nat.le_floor_iff hx]
+    exact ⟨fun h => ⟨⟨Nat.pos_of_ne_zero h.1.1, h.2⟩, h.1⟩, fun h => ⟨h.2, h.1.2⟩⟩
+  rw [he, Set.ncard_coe_finset]
+  rfl
+
+/-- Counting a one-based image amounts to counting the indices up to the outer count. -/
+private lemma count_cons {k j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) (js : List ℕ)
+    {x : ℝ} (hx : 0 ≤ x) :
+    Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k (j :: js) ∧ (n : ℝ) ≤ x} =
+      Set.ncard {i : ℕ | i ∈ almostPrimeIndexSet j js ∧ (i : ℝ) ≤ N k x} := by
+  rw [cons_image (member_pos hj)]
+  conv_rhs => rw [← Set.ncard_image_of_injective _ (enum_strictMono hk).injective]
+  congr 1
+  ext n
+  have hiff (i : ℕ) (hi : i ∈ almostPrimeIndexSet j js) :
+      (enum k i : ℝ) ≤ x ↔ (i : ℝ) ≤ N k x := by
+    have hp := member_pos hj i hi
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
+    rw [← Nat.le_floor_iff hx, N, Nat.cast_le, almostPrimeCounting_eq_count, enum]
+    rw [← not_iff_not, not_le, not_le, ← Nat.succ_le_iff, Nat.lt_succ_iff,
+      Nat.count_le_iff_le_nth (infinite_almostPrimes hk)]
+  constructor
+  · rintro ⟨⟨i, hi, rfl⟩, hn⟩
+    exact ⟨i, ⟨hi, (hiff i hi).mp hn⟩, rfl⟩
+  · rintro ⟨i, ⟨hi, hn⟩, rfl⟩
+    exact ⟨⟨i, hi, rfl⟩, (hiff i hi).mpr hn⟩
+
+/-- Relative error of order `1 / log log x`, including the scale in the error term. -/
+private def Approx (f g : ℝ → ℝ) : Prop :=
+  (fun x => f x - g x) =O[atTop] fun x => g x / L x
+
+private lemma limitL : Tendsto L atTop atTop := tendsto_log_atTop.comp tendsto_log_atTop
+
+namespace Approx
+
+variable {f g u v : ℝ → ℝ}
+
+private lemma equiv (h : Approx f g) : f ~[atTop] g := by
+  have hsmall : (fun x => (L x)⁻¹) =o[atTop] (fun _ => (1 : ℝ)) :=
+    (isLittleO_one_iff ℝ).mpr limitL.inv_tendsto_atTop
+  unfold Approx at h
+  exact h.trans_isLittleO (by
+    simpa [div_eq_mul_inv] using (isBigO_refl g atTop).mul_isLittleO hsmall)
+
+private lemma refl (f : ℝ → ℝ) : Approx f f :=
+  isBigO_of_le _ (fun x => by simp only [sub_self, norm_zero]; exact norm_nonneg _)
+
+private lemma trans (h : Approx f g) (h' : Approx g v) : Approx f v := by
+  have hg : (fun x => g x / L x) =O[atTop] fun x => v x / L x := by
+    simp only [div_eq_mul_inv]
+    exact h'.equiv.isBigO.mul (isBigO_refl _ _)
+  unfold Approx at *
+  exact ((h.trans hg).add h').congr_left (fun _ => by ring)
+
+private lemma mul (h : Approx f g) (h' : Approx u v) :
+    Approx (fun x => f x * u x) (fun x => g x * v x) := by
+  have hu := h'.equiv.isBigO
+  unfold Approx at *
+  have a := (h.mul hu).congr_right (g₂ := fun x => g x * v x / L x) (fun x => by ring)
+  have b := ((isBigO_refl g atTop).mul h').congr_right
+    (g₂ := fun x => g x * v x / L x) (fun x => by ring)
+  exact (a.add b).congr_left (fun x => by ring)
+
+private lemma inv (h : Approx f g) (hg : ∀ᶠ x in atTop, 0 < g x) :
+    Approx (fun x => (f x)⁻¹) (fun x => (g x)⁻¹) := by
+  have hf := h.equiv.eventually_pos hg
+  have hi := h.equiv.inv.isBigO
+  unfold Approx at *
+  apply ((h.neg_left.mul hi).mul (isBigO_refl (fun x => (g x)⁻¹) atTop)).congr'
+  · filter_upwards [hg, hf] with x hx hy
+    simp only [Pi.inv_apply]; field_simp; ring
+  · filter_upwards [hg] with x hx
+    simp only [Pi.inv_apply]; field_simp
+
+private lemma pow (h : Approx f g) (n : ℕ) :
+    Approx (fun x => f x ^ n) (fun x => g x ^ n) := by
+  induction n with
+  | zero => simpa using refl (fun _ => 1)
+  | succ n ih => simpa only [pow_succ] using ih.mul h
+
+end Approx
+
+private lemma logs_small : ∀ᶠ x : ℝ in atTop, L x ^ 2 ≤ log x := by
+  have h := (isLittleO_log_rpow_rpow_atTop 2 (by norm_num : (0 : ℝ) < 1)).comp_tendsto
+    tendsto_log_atTop
+  filter_upwards [h.bound zero_lt_one, tendsto_log_atTop.eventually_ge_atTop 0] with x hx hl
+  simpa [Function.comp_def, L, Real.rpow_ofNat, abs_of_nonneg hl] using hx
+
+/-- Arguments between `x / log² x` and `x` may replace `x` in either logarithm. -/
+private lemma logs {y : ℝ → ℝ}
+    (hy : ∀ᶠ x in atTop, x / log x ^ 2 ≤ y x ∧ y x ≤ x) :
+    Approx (fun x => log (y x)) log ∧ Approx (fun x => L (y x)) L ∧
+      ∀ᶠ x in atTop, 0 < L (y x) ∧ L x ≤ 2 * L (y x) := by
+  have h : ∀ᶠ x in atTop, 0 < L (y x) ∧ L x ≤ 2 * L (y x) ∧
+      |log (y x) - log x| ≤ 2 * (log x / L x) ∧ |L (y x) - L x| ≤ log 2 := by
+    filter_upwards [hy, logs_small, limitL.eventually_ge_atTop 4,
+      tendsto_log_atTop.eventually_gt_atTop 0, eventually_gt_atTop 0] with x hx h1 h2 h3 h4
+    have hp : 0 < y x := lt_of_lt_of_le (by positivity) hx.1
+    have hu := log_le_log hp hx.2
+    have hl := log_le_log (by positivity : 0 < x / log x ^ 2) hx.1
+    rw [log_div h4.ne' (by positivity), log_pow, Nat.cast_ofNat] at hl
+    change log x - 2 * L x ≤ log (y x) at hl
+    have hhalf : log x / 2 ≤ log (y x) := by nlinarith
+    have hpos : 0 < log (y x) := by linarith
+    have hll := log_le_log (by positivity : 0 < log x / 2) hhalf
+    rw [log_div h3.ne' (by norm_num)] at hll
+    have hlog2 := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    have hll' := log_le_log hpos hu
+    change L x - log 2 ≤ L (y x) at hll
+    change L (y x) ≤ L x at hll'
+    refine ⟨by linarith, by linarith, ?_, by rw [abs_of_nonpos (by linarith)]; linarith⟩
+    rw [abs_of_nonpos (sub_nonpos.mpr hu)]
+    have : L x ≤ log x / L x := by rw [le_div_iff₀ (by linarith : 0 < L x)]; nlinarith
+    linarith
+  refine ⟨IsBigO.of_bound 2 ?_, IsBigO.of_bound (log 2) ?_, h.mono fun x hx => ⟨hx.1, hx.2.1⟩⟩
+  · filter_upwards [h] with x hx
+    rw [Real.norm_eq_abs, Real.norm_eq_abs]
+    exact hx.2.2.1.trans (by gcongr; exact le_abs_self _)
+  · filter_upwards [h, limitL.eventually_gt_atTop 0] with x hx hp
+    simpa [div_self hp.ne'] using hx.2.2.2
+
+private lemma change_scale {α : Type*} [Preorder α] {f g l : α → ℝ} {y : ℝ → α}
+    (h : (fun n => f n - g n) =O[atTop] fun n => g n / l n) (hy : Tendsto y atTop atTop)
+    (hl : ∀ᶠ x in atTop, 0 < l (y x) ∧ L x ≤ 2 * l (y x)) :
+    Approx (fun x => f (y x)) (fun x => g (y x)) := by
+  apply (h.comp_tendsto hy).trans
+  apply IsBigO.of_bound 2
+  filter_upwards [hl, limitL.eventually_gt_atTop 0] with x hx hp
+  simp only [Function.comp_apply, norm_div, Real.norm_of_nonneg hp.le, Real.norm_of_nonneg hx.1.le]
+  rw [← mul_div_assoc, div_le_div_iff₀ hx.1 hp]
+  linarith [mul_le_mul_of_nonneg_left hx.2 (norm_nonneg (g (y x)))]
+
+private lemma product_approx {y : ℝ → ℝ} (h : Approx (fun x => L (y x)) L) (ks : List ℕ) :
+    Approx (fun x => (ks.map fun i => weight i (y x)).prod)
+      (fun x => (ks.map fun i => weight i x).prod) := by
+  induction ks with
+  | nil => exact Approx.refl (fun _ => 1)
+  | cons i ks ih =>
+    have hw := (h.pow (i - 1)).mul (Approx.refl (fun _ => ((i - 1).factorial : ℝ)⁻¹))
+    simpa only [List.map_cons, List.prod_cons, weight, div_eq_mul_inv] using hw.mul ih
+
+private lemma single {k : ℕ} (hk : 1 ≤ k) : Approx (N k) (mainTerm [k]) := by
+  have hf : ∀ᶠ x : ℝ in atTop, x / log x ^ 2 ≤ (⌊x⌋₊ : ℝ) ∧ (⌊x⌋₊ : ℝ) ≤ x := by
+    filter_upwards [eventually_ge_atTop 2, tendsto_log_atTop.eventually_ge_atTop 2] with x hx hl
+    refine ⟨?_, Nat.floor_le (by linarith)⟩
+    calc
+      _ ≤ x / 2 := by gcongr; nlinarith
+      _ ≤ _ := by linarith [Nat.lt_floor_add_one x]
+  obtain ⟨hlog, hL, hl⟩ := logs hf
+  have he : Approx (fun x : ℝ => (⌊x⌋₊ : ℝ)) id := by
+    apply IsBigO.of_bound 1
+    filter_upwards [hf, limitL.eventually_gt_atTop 0, tendsto_log_atTop.eventually_gt_atTop 0,
+      eventually_gt_atTop 0] with x hx hp hq hx'
+    rw [id, Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr hx.2),
+      Real.norm_of_nonneg (by positivity : 0 ≤ x / L x), one_mul]
+    have : 1 ≤ x / L x := (one_le_div hp).mpr ((log_le_self hq.le).trans (log_le_self hx'.le))
+    linarith [Nat.lt_floor_add_one x]
+  have hmain := (he.mul (hlog.inv (tendsto_log_atTop.eventually_gt_atTop 0))).mul
+    (product_approx hL [k])
+  have hcount := change_scale (f := fun n : ℕ => (almostPrimeCounting k n : ℝ))
+    (g := fun n => n / log n * weight k n) (l := fun n => L n)
+    (almostPrimeCounting_sub_isBigO k hk) tendsto_nat_floor_atTop hl
+  apply hcount.trans
+  unfold mainTerm
+  simpa only [List.length_cons, List.length_nil, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one, zero_add, pow_one, div_eq_mul_inv, id] using hmain
+
+private lemma count_bounds {k : ℕ} (hk : 1 ≤ k) :
+    ∀ᶠ x in atTop, x / log x ^ 2 ≤ N k x ∧ N k x ≤ x := by
+  have h := (single hk).equiv.isLittleO.bound (by norm_num : (0 : ℝ) < 1 / 2)
+  filter_upwards [h, limitL.eventually_ge_atTop 1, eventually_gt_atTop 0,
+    tendsto_log_atTop.eventually_ge_atTop (2 * ((k - 1).factorial : ℝ))] with x hx hl hp hq
+  have hf : 0 < ((k - 1).factorial : ℝ) := by positivity
+  have hr : 0 < log x := by linarith
+  simp only [Pi.sub_apply, mainTerm, List.length_cons, List.length_nil, List.map_cons,
+    List.map_nil, List.prod_cons, List.prod_nil, mul_one, zero_add, pow_one, weight] at hx
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)] at hx
+  constructor
+  · calc
+      _ ≤ 1 / 2 * (x / log x * (L x ^ (k - 1) / (k - 1).factorial)) := by
+        have he : 2 * ((k - 1).factorial : ℝ) ≤ log x * L x ^ (k - 1) :=
+          hq.trans (le_mul_of_one_le_right hr.le (one_le_pow₀ hl))
+        field_simp
+        linarith
+      _ ≤ _ := by linarith [(abs_le.mp hx).1]
+  · apply le_trans _ (Nat.floor_le hp.le)
+    rw [N, Nat.cast_le, almostPrimeCounting_eq_card_filter]
+    exact (Finset.card_filter_le _ _).trans (by simp)
+
+private lemma count_tendsto {k : ℕ} (hk : 1 ≤ k) : Tendsto (N k) atTop atTop := by
+  apply tendsto_atTop.2
+  intro b
+  obtain ⟨m, hm⟩ := exists_nat_gt b
+  filter_upwards [eventually_ge_atTop (enum k m : ℝ), eventually_ge_atTop 0] with x hx hx'
+  have hle := (Nat.le_floor_iff hx').mpr hx
+  have hmono : almostPrimeCounting k (enum k m) ≤ almostPrimeCounting k ⌊x⌋₊ := by
+    rw [almostPrimeCounting_eq_card_filter, almostPrimeCounting_eq_card_filter]
+    exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.Ioc_subset_Ioc_right hle))
+  rw [count_enum hk] at hmono
+  exact hm.le.trans (Nat.cast_le.mpr hmono)
+
+private lemma iterate {k : ℕ} {ks : List ℕ} (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
+    Approx (fun x => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k ks ∧ (n : ℝ) ≤ x} : ℝ))
+      (mainTerm (k :: ks)) := by
+  induction ks generalizing k with
+  | nil =>
+    have h := single (hpos k List.mem_cons_self)
+    unfold Approx at *
+    exact h.congr' ((eventually_ge_atTop 0).mono fun _ hx => by simp only [count_nil k hx]) .rfl
+  | cons j js ih =>
+    obtain ⟨hk, hj⟩ := List.forall_mem_cons.mp hpos
+    have hj' := hj j List.mem_cons_self
+    obtain ⟨hlog, hL, hl⟩ := logs (count_bounds hk)
+    have htail := ih hj
+    have hcomp := change_scale (α := ℝ) (l := L) (g := mainTerm (j :: js))
+      (f := fun x => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet j js ∧ (n : ℝ) ≤ x} : ℝ))
+      htail (count_tendsto hk) hl
+    have hmain := ((single hk).mul ((hlog.inv (tendsto_log_atTop.eventually_gt_atTop 0)).pow
+      (j :: js).length)).mul (product_approx hL (j :: js))
+    have hm : Approx (fun x => mainTerm (j :: js) (N k x)) (mainTerm (k :: j :: js)) := by
+      have e : mainTerm (k :: j :: js) = fun x => mainTerm [k] x * (log x)⁻¹ ^ (j :: js).length *
+          ((j :: js).map fun i => weight i x).prod := by
+        funext x
+        simp only [mainTerm, List.length_cons, List.length_nil, List.map_cons, List.map_nil,
+          List.prod_cons, List.prod_nil, pow_succ, div_eq_mul_inv, mul_inv, inv_pow]
+        ring
+      rw [e]
+      simpa only [mainTerm, div_eq_mul_inv, inv_pow] using hmain
+    have h := hcomp.trans hm
+    unfold Approx at *
+    exact h.congr' ((eventually_ge_atTop 0).mono fun _ hx => by
+      simp only [count_cons hk hj' js hx]) .rfl
+
+end AlmostPrimeIndex
+
+open Asymptotics in
+/-- **Counting almost primes of iterated almost prime index.** Let $m \ge 1$, let
+$k_1, \dots, k_m$ be positive integers, let $N_{k_1 \cdots k_m}$ be the almost prime index set
+(for $m = 1$ the $k_1$-almost primes, and for $m \ge 2$ the $k_1$-almost primes whose index in
+increasing order, counted from $1$, lies in $N_{k_2 \cdots k_m}$), and for real $x$ let
+$N_{k_1 \cdots k_m}(x)$ be the number of its elements $n \le x$. Writing
+$M(x) = \frac{x}{(\log x)^m} \prod_{i=1}^m \frac{(\log \log x)^{k_i - 1}}{(k_i - 1)!}$, we have
+$N_{k_1 \cdots k_m}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
+
+The paper's displayed exponent $k_1 + \cdots + k_{m-1} k_m - m$ is a typo for
+$k_1 + \cdots + k_{m-1} + k_m - m$, as its equivalent product form shows.
+
+Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
+INTEGERS 24 (2024), Article A99, Theorem 4 (`integers-2024-A99-thm-4`). -/
+public theorem almostPrimeIndexSet_count_asymptotic {k : ℕ} {ks : List ℕ}
+    (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
+    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k ks ∧ (n : ℝ) ≤ x} : ℝ) -
+        x / Real.log x ^ (ks.length + 1) *
+          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod)
+      =O[atTop] fun x => x / Real.log x ^ (ks.length + 1) *
+          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod /
+          Real.log (Real.log x) :=
+  AlmostPrimeIndex.iterate hpos
+
+open Asymptotics in
+/-- **Counting almost primes of almost prime index.** Let $j, k \ge 1$ be integers and, for real
+$x$, let $N_{jk}(x)$ be the number of $j$-almost primes $n \le x$ whose index in the increasing
+enumeration of the $j$-almost primes, counted from $1$, is a $k$-almost prime. Writing
+$M(x) = \frac{x \, (\log \log x)^{j+k-2}}{(\log x)^2 \, (j-1)! \, (k-1)!}$, we have
+$N_{jk}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
+
+Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
+INTEGERS 24 (2024), Article A99, Theorem 3 (`integers-2024-A99-thm-3`). -/
+public theorem almostPrimeIndexSet_pair_count_asymptotic {j k : ℕ} (hj : 1 ≤ j)
+    (hk : 1 ≤ k) :
+    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet j [k] ∧ (n : ℝ) ≤ x} : ℝ) -
+        x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
+          ((j - 1).factorial * (k - 1).factorial))
+      =O[atTop] fun x => x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
+          ((j - 1).factorial * (k - 1).factorial) / Real.log (Real.log x) := by
+  have h := almostPrimeIndexSet_count_asymptotic (k := j) (ks := [k])
+    (by simpa using And.intro hj hk)
+  have he : j - 1 + (k - 1) = j + k - 2 := by omega
+  simp only [List.length_cons, List.length_nil, zero_add, one_add_one_eq_two, List.map_cons,
+    List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
+  have weights (u : ℝ) : u ^ (j - 1) / (j - 1).factorial * (u ^ (k - 1) / (k - 1).factorial) =
+      u ^ (j + k - 2) / ((j - 1).factorial * (k - 1).factorial) := by
+    rw [div_mul_div_comm, ← pow_add, he]
+  simp only [weights] at h
+  simpa only [mul_div_assoc] using h
 
 end MetaMathlibExt
