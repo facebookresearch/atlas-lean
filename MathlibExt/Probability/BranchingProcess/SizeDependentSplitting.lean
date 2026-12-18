@@ -1468,6 +1468,52 @@ private lemma limitLaw_distrib_add [IsProbabilityMeasure μ] (hU : IsUniformArra
   rw [charFun_conv]
   exact charFun_limit_add hU hv hv₁ r s t
 
+/-- **Exponential moments of the linear replication limit.** Let `U` be an array of independent
+variables uniform on `[0, 1]` under a probability measure `μ` and `0 < v ≤ 1`. For every real `t`
+and every initial number `z₀`,
+`∫ exp (t linearLimit v U z₀) dμ = (∫ exp (t linearLimit v U 1) dμ) ^ z₀`. Both sides are Bochner
+integrals, which are `0` for a non-integrable function, and the identity holds in that case too.
+
+Source: derived here from the law of `linearLimit v U (r + s)`, the convolution of the laws of
+`linearLimit v U r` and `linearLimit v U s`. It is the exponential-moment form of the display
+`W(Z₀) = ∑_{i=1}^{Z₀} W_i` after Eq. (4) of P. Chigansky, P. Jagers and F. C. Klebaner, "What can
+be observed in real time PCR and when does it show?", J. Math. Biol. 76(3) (2018) 679–695,
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem integral_exp_mul_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+    {v : ℝ} (hv : 0 < v) (hv₁ : v ≤ 1) (t : ℝ) (z₀ : ℕ) :
+    ∫ ω, Real.exp (t * linearLimit v U z₀ ω) ∂μ =
+      (∫ ω, Real.exp (t * linearLimit v U 1 ω) ∂μ) ^ z₀ := by
+  have hm : ∀ z, AEMeasurable (linearLimit v U z) μ := fun z =>
+    (linearLimit_facts hU hv hv₁ z).1.aemeasurable
+  have hf : Measurable fun x : ℝ => ENNReal.ofReal (Real.exp (t * x)) := by fun_prop
+  have hInt : ∀ z, ∫ ω, Real.exp (t * linearLimit v U z ω) ∂μ =
+      (∫⁻ ω, ENNReal.ofReal (Real.exp (t * linearLimit v U z ω)) ∂μ).toReal := fun z =>
+    integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun _ => (Real.exp_pos _).le)
+      ((by fun_prop : Measurable fun x : ℝ => Real.exp (t * x)).comp_aemeasurable
+        (hm z)).aestronglyMeasurable
+  rw [hInt, hInt, ← ENNReal.toReal_pow]
+  congr 1
+  induction z₀ with
+  | zero =>
+    have hp : ∀ n ω, process (fun _ => v) U 0 n ω = 0 := by
+      intro n ω
+      induction n with
+      | zero => rfl
+      | succ n ih => simp [process, ih, successes]
+    have h0 : ∀ ω, linearLimit v U 0 ω = 0 := by
+      intro ω
+      unfold linearLimit
+      simp only [hp, Nat.cast_zero, zero_div]
+      exact tendsto_const_nhds.limUnder_eq
+    simp [h0]
+  | succ z ih =>
+    rw [← lintegral_map' hf.aemeasurable (hm _), limitLaw_distrib_add hU hv hv₁ z 1,
+      Measure.lintegral_conv hf]
+    simp_rw [mul_add, Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le]
+    simp_rw [lintegral_const_mul _ hf]
+    rw [lintegral_mul_const _ hf, lintegral_map' hf.aemeasurable (hm _),
+      lintegral_map' hf.aemeasurable (hm _), ih, pow_succ]
+
 private lemma limitLaw_stretch [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
     {v : ℝ} (hv : 0 < v) (hv₁ : v ≤ 1) :
     (μ.map (linearLimit v U 1)).map (fun x => (1 + v) * x) =
@@ -1695,3 +1741,30 @@ end LinearLimitAtoms
 end Probability
 
 end MathlibExt.Probability.SizeDependentSplitting
+
+namespace WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted
+
+open MeasureTheory
+open MathlibExt.Probability.SizeDependentSplitting
+
+/-- **Branching property of the linear replication limit.** Let `U` be an array of independent
+variables uniform on `[0, 1]` under a probability measure `μ` and `0 < v ≤ 1`. For every initial
+number `z₀` and `s ≥ 0`,
+`∫ exp (-s linearLimit v U z₀) dμ = (∫ exp (-s linearLimit v U 1) dμ) ^ z₀`: the limit started from
+`z₀` individuals has the Laplace transform of a sum of `z₀` independent copies of the limit started
+from one.
+
+The hypothesis `s ≥ 0` is the source's range for the Laplace transform; the identity holds for
+every real `s` (`integral_exp_mul_linearLimit`), so the proof does not use it.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, the display
+`W(Z₀) = ∑_{i=1}^{Z₀} W_i` after Eq. (4), https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem laplace_linearLimit_pow {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
+    (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) (s : ℝ) (_hs : 0 ≤ s) :
+    ∫ ω, Real.exp (-s * linearLimit v U z₀ ω) ∂μ =
+      (∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ) ^ z₀ :=
+  integral_exp_mul_linearLimit hU hv0 hv1 (-s) z₀
+
+end WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted

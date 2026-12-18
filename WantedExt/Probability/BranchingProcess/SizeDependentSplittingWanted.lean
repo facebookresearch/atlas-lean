@@ -32,10 +32,12 @@ probability measure and `0 < v ≤ 1`.
 * `laplace_linearLimit`: the Laplace transform `φ s = E exp (-s W(1))` solves
   `φ (b s) = (1 - v) φ s + v φ s ^ 2` for `s ≥ 0` and has right derivative `-1` at `0`, and it
   is the only Laplace transform of a probability law on `[0, ∞)` with these two properties.
-* `laplace_linearLimit_pow`: for `s ≥ 0`, `E exp (-s W(z₀)) = (E exp (-s W(1))) ^ z₀`, the
-  Laplace form of `W(z₀) = W_1 + ⋯ + W_{z₀}` with independent copies `W_i` of `W(1)`.
 * `linearLimit_pos_and_atomless`: for `z₀ ≥ 1`, `W(z₀) > 0` almost surely, and for `v < 1` the
   law of `W(z₀)` has no atoms.
+
+The branching property `laplace_linearLimit_pow`, for `s ≥ 0`
+`E exp (-s W(z₀)) = (E exp (-s W(1))) ^ z₀`, is proved in
+`MathlibExt.Probability.BranchingProcess.SizeDependentSplitting`, which this module imports.
 
 ## References
 
@@ -97,22 +99,6 @@ theorem_wanted laplace_linearLimit {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
           (1 - v) * ∫ x, Real.exp (-s * x) ∂ν + v * (∫ x, Real.exp (-s * x) ∂ν) ^ 2) →
         HasDerivWithinAt (fun s : ℝ => ∫ x, Real.exp (-s * x) ∂ν) (-1) (Ici 0) 0 →
         ∀ s : ℝ, 0 ≤ s → ∫ x, Real.exp (-s * x) ∂ν = ∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ
-
-/-- **Branching property of the linear replication limit.** Let `U` be an array of independent
-variables uniform on `[0, 1]` under a probability measure `μ` and `0 < v ≤ 1`. For every initial
-number `z₀` and `s ≥ 0`,
-`∫ exp (-s linearLimit v U z₀) dμ = (∫ exp (-s linearLimit v U 1) dμ) ^ z₀`: the limit started from
-`z₀` individuals has the Laplace transform of a sum of `z₀` independent copies of the limit started
-from one.
-
-Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
-when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, the display
-`W(Z₀) = ∑_{i=1}^{Z₀} W_i` after Eq. (4), https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem_wanted laplace_linearLimit_pow {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
-    (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) (s : ℝ) (hs : 0 ≤ s) :
-    ∫ ω, Real.exp (-s * linearLimit v U z₀ ω) ∂μ =
-      (∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ) ^ z₀
 
 /-- **Positivity and continuity of the law of the linear replication limit.** Let `U` be an array of
 independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1` and
