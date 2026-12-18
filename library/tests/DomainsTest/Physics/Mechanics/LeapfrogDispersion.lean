@@ -19,7 +19,8 @@ import Mathlib.Tactic.Ring
 With `ω = h = 1` the leapfrog angle is `θ = π / 3`. The zero trajectory satisfies the scheme, and
 the phase-advance clause then gives `3 < π`. Every trajectory with `ω = h = 1` repeats with
 period six, by the closed form. The expansion clause gives `2 arcsin (u / 2) / u → 1` as
-`u → 0⁺`.
+`u → 0⁺`, and the phase-error clause bounds the excess phase after `N` steps by a constant times
+`N`.
 -/
 
 open Filter Topology Real
@@ -71,5 +72,15 @@ example : Tendsto (fun u : ℝ => 2 * arcsin (u / 2) / u) (𝓝[>] 0) (𝓝 1) :
     have h := (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
     simpa using h
   simpa using (hO.trans_tendsto h6).add hpoly
+
+/-- The phase-error clause bounds the excess phase after `N` steps with `ω = h = 1`, over the
+leading term `N / 24`, by `C N` for one constant `C`. -/
+example : ∃ C : ℝ, ∀ N : ℕ, |(π / 3 - 1) * N - N / 24| ≤ C * N := by
+  obtain ⟨C, hC⟩ := (leapfrog_dispersion (ω := 1) (h := 1) one_pos one_pos (by norm_num)
+    (fun _ => 0) (fun _ => 0) (fun _ => by ring) (fun _ => by ring)).2.2.2
+  refine ⟨C, fun N => ?_⟩
+  have h := hC 1 1 N one_pos one_pos (by norm_num)
+  rw [angle_one_one] at h
+  simpa using h
 
 end DomainsTest.Physics.Mechanics.LeapfrogDispersion
