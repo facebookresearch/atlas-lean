@@ -16,6 +16,11 @@ public import Mathlib.Init
 The left and right end-markers `⊢` and `⊣`, the alphabet `Σ̃ = Σ ∪ {⊢, ⊣}` extended by them,
 and the reading of an input word `w ∈ Σ*` as `⊢w⊣`, for realtime automata that read their
 input once, from left to right, between the two end-markers.
+
+## Implementation notes
+
+The declarations keep the namespace `Cslib.RealtimeA1CAWanted` of the realtime alternating
+one-counter automata, whose module imports this one, so that their pages keep their links.
 -/
 
 @[expose] public section

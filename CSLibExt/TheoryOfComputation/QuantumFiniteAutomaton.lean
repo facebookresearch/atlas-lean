@@ -22,17 +22,27 @@ operators to the density matrix of its register, and measures acceptance after t
 end-marker. Its semantics consists of the density after each list of extended symbols, the
 acceptance probability of each input word, and the nondeterministic and universal languages.
 
+## Main declarations
+
+* `RealtimeQFA`: realtime quantum finite automata.
+* `RealtimeQFASemantics`: the semantics of a realtime quantum finite automaton, with the
+  conditions it satisfies.
+* `quantum_finite_automaton_semantics`: a semantics of every realtime quantum finite automaton.
+* `instSubsingletonRealtimeQFASemantics`: any two semantics of an automaton are equal.
+
 ## Implementation notes
 
-The density after reading a list of extended symbols is the left fold of the Kraus updates
-`ρ ↦ ∑ E ρ E†`, starting from the initial basis projector. Each update keeps the density
-positive semidefinite, and by Kraus completeness it keeps the trace. For an orthogonal
-projection `P` and a density `ρ`, `tr(P ρ) = tr(P ρ P†)` is the trace of a positive
-semidefinite matrix, hence a nonnegative real number. The acceptance probability is the real
-part of `tr(P_a ρ)`, and it is at most one because `tr(P_a ρ) + tr(P_r ρ) = tr ρ = 1`.
-Conversely, the conditions of the semantics determine the density by induction on the list
-read, and then the acceptance probability and both languages, so a realtime quantum finite
-automaton has exactly one semantics.
+`quantum_finite_automaton_semantics` keeps the name, binder names and docstring of the wanted
+definition it replaces, so that its page keeps its link (hence `nolint defsWithUnderscore` on
+it). `RealtimeQFA` and `RealtimeQFASemantics` move here unchanged, so their pages keep their
+links too; their data fields carry no docstrings, as before. The density after reading a list of
+extended symbols is the left fold of the Kraus updates `ρ ↦ ∑ E ρ E†`, starting from the initial
+basis projector. Each update keeps the density positive semidefinite, and by Kraus completeness
+it keeps the trace. For an orthogonal projection `P` and a density `ρ`, `tr(P ρ) = tr(P ρ P†)`
+is the trace of a positive semidefinite matrix, hence a nonnegative real number. The acceptance
+probability is the real part of `tr(P_a ρ)`, and it is at most one because
+`tr(P_a ρ) + tr(P_r ρ) = tr ρ = 1`. Conversely, the conditions of a semantics determine the
+density by induction on the list read, and then the acceptance probability and both languages.
 -/
 
 @[expose] public section
@@ -61,6 +71,9 @@ structure RealtimeQFA (Alphabet Q : Type*) [Fintype Alphabet] [Fintype Q] [Decid
   measurement_orthogonal : accepting * rejecting = 0
   measurement_complete : accepting + rejecting = 1
 
+attribute [nolint docBlame] RealtimeQFA.initialBasis RealtimeQFA.krausCount RealtimeQFA.kraus
+  RealtimeQFA.accepting RealtimeQFA.rejecting
+
 /-- The semantics of a realtime QFA `M`: a density for each list of extended symbols read so
 far, starting from the initial basis projector and updated by `ρ ↦ ∑ E ρ E†` over the Kraus
 family of each symbol read, each positive semidefinite with trace one; the acceptance
@@ -85,6 +98,9 @@ structure RealtimeQFASemantics {Alphabet Q : Type*} [Fintype Alphabet] [Fintype 
   universalLanguage : Set (List Alphabet)
   universal_eq : universalLanguage = {w | acceptanceProbability w = 1}
 
+attribute [nolint docBlame] RealtimeQFASemantics.density RealtimeQFASemantics.acceptanceProbability
+  RealtimeQFASemantics.nondeterministicLanguage RealtimeQFASemantics.universalLanguage
+
 /-- **Realtime quantum finite automata.** For every finite input alphabet and finite
 register with a distinguished initial basis state, Kraus completeness and a complete
 two-outcome projective measurement determine density evolution and acceptance semantics.
@@ -98,6 +114,7 @@ Source: H. Gökalp Demirci, Mika Hirvensalo, Klaus Reinhardt, A. C. Cem Say and
 Abuzer Yakaryılmaz, "Alternating, private alternating, and quantum alternating realtime
 automata", Logical Methods in Computer Science 15(3), 2019, paper 22,
 doi:10.23638/LMCS-15(3:22)2019; arXiv:1407.0334v5, Section 4. -/
+@[nolint defsWithUnderscore]
 noncomputable def quantum_finite_automaton_semantics {Alphabet Q : Type*}
     [Fintype Alphabet] [Fintype Q] [DecidableEq Q] (M : RealtimeQFA Alphabet Q) :
     RealtimeQFASemantics M :=
