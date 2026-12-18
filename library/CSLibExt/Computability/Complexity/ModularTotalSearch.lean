@@ -13,6 +13,9 @@ public import CSLibExt.Computability.Complexity.SearchProblems
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Logic.Equiv.Fin.Rotate
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # The modular classes `PPA_q`, the class `PPA` and the Buss–Johnson operator `&`
@@ -23,7 +26,10 @@ For a search relation `S`, `syntacticClass S` is the class of total search probl
 BIPARTITE_q (`bipartiteMod q`), LONELY_q (`lonelyMod q`), LEAF_q (`leafMod q`) and LEAF (`leaf`),
 the classes `PPA_q` (`PPAMod q`) and `PPA` (`PPA`) that BIPARTITE_q and LEAF define, and the
 Buss–Johnson operator `&` on two search problems (`andProblem`) and on finitely many
-(`bigAndProblem`), with the classes they define (`andClass`, `bigAndClass`).
+(`bigAndProblem`), with the classes they define (`andClass`, `bigAndClass`). It also proves that
+`M₀ ∪ M₁ ⊆ M₀ & M₁` for search relations `S₀` and `S₁` that belong to the classes `M₀` and `M₁`
+they define (`syntacticClass_union_subset_andClass`): a search reduction `(A, B)` to `S_b` gives
+the search reduction `(x ↦ (A(x), b), B)` to `S₀ & S₁`.
 
 Conventions. An input is decoded with the canonical `MetaMathlibExt.BitstringEncoding`; an input
 that does not decode, or that decodes to an instance that is not valid, has exactly the empty
@@ -441,6 +447,50 @@ Sources:
   (the operator on problems). -/
 def andClass (S₀ S₁ : SearchRel) : Set SearchRel :=
   syntacticClass (andProblem S₀ S₁)
+
+/-- **M₀ ∪ M₁ ⊆ M₀ & M₁.** Let $S_0$ and $S_1$ be search relations that are complete problems of the
+classes $\mathsf M_0$ and $\mathsf M_1$ they define, where the class defined by a search relation is
+the class of the total search problems that reduce to it: that is, $S_0 \in \mathsf M_0$ and
+$S_1 \in \mathsf M_1$. Then $\mathsf M_0 \cup \mathsf M_1 \subseteq \mathsf M_0 \,\&\, \mathsf M_1$,
+where $\mathsf M_0 \,\&\, \mathsf M_1$ is the class of the total search problems that reduce to
+$S_0 \,\&\, S_1$, the search relation whose inputs are pairs $(x, b)$ of a bitstring $x$ and a bit
+$b$, with the solutions of $x$ as an input of $S_b$ (an input that does not decode as such a pair
+has only the empty bitstring as a solution). Here a total search problem is a search relation in
+TFNP (polynomially balanced, decidable in polynomial time, and total: every input has a solution),
+and it reduces to a search relation $S$ when it has a search reduction to $S$: a pair of maps $A$
+and $B$ computable in polynomial time such that, for every input $x$, the input $A(x)$ of $S$ has a
+solution, and $B(x, y')$ is a solution of $x$ for every solution $y'$ of $A(x)$. The hypotheses
+$S_0 \in \mathsf M_0$ and $S_1 \in \mathsf M_1$ are the setting of the source's statement.
+
+Sources:
+- Mika Göös, Pritish Kamath, Katerina Sotiraki and Manolis Zampetakis, "On the Complexity of
+  Modulo-q Arguments and the Chevalley–Warning Theorem", CCC (2020), arXiv:1912.04467v2: §1.1, p. 2,
+  which notes this inclusion for classes with complete problems, with the operator in the form used
+  here;
+- Samuel R. Buss and Alan S. Johnson, "Propositional Proofs and Reductions between NP Search
+  Problems", Annals of Pure and Applied Logic 163(9) (2012), authors' manuscript of 6 July 2011: §6,
+  which defines the operator, on an instance of each problem and a bit. -/
+theorem syntacticClass_union_subset_andClass (S₀ S₁ : SearchRel)
+    (_h₀ : S₀ ∈ syntacticClass S₀) (_h₁ : S₁ ∈ syntacticClass S₁) :
+    syntacticClass S₀ ∪ syntacticClass S₁ ⊆ andClass S₀ S₁ := by
+  -- A search reduction `(A, B)` to `S_b` gives the search reduction `(x ↦ (A(x), b), B)` to
+  -- `S₀ & S₁`: the input `(A(x), b)` of `S₀ & S₁` has the solutions of `A(x)` in `S_b`.
+  suffices h : ∀ (b : Bool) (R : SearchRel), SearchRed R (cond b S₁ S₀) →
+      SearchRed R (andProblem S₀ S₁) by
+    rintro R (⟨hR, hRS⟩ | ⟨hR, hRS⟩)
+    exacts [⟨hR, h false R hRS⟩, ⟨hR, h true R hRS⟩]
+  rintro b R ⟨A, B, hA, hB, hAB⟩
+  -- Writing out the encoding `delimit (bitEncode y) ++ [b]` of the pair `(y, b)` is
+  -- polynomial-time.
+  have hpair : IsPolyTime (fun y : List Bool => bitEncode (y, b)) := by
+    open Cslib.Complexity.PolynomialEncoding.StreamScan
+      MetaMathlibExt.Complexity.KeyTheorems.PHCollapse in
+    exact polyAppend (polyEncode.comp polyDelimit) (polyConst [b])
+  refine ⟨fun x => bitEncode (A x, b), B, hA.comp hpair, hB, fun x => ?_⟩
+  have he (y : List Bool) :
+      andProblem S₀ S₁ (bitEncode (A x, b)) y = cond b S₁ S₀ (A x) y := by
+    cases b <;> simp [andProblem]
+  simpa only [he] using hAB x
 
 /-- **The Buss–Johnson operator on finitely many search problems.** For a finite set
 $I \subseteq \mathbb{N}$ of indices and search relations $S_i$ ($i \in \mathbb{N}$), the search
