@@ -10,6 +10,7 @@ $$
 
 - [Euclidean minimum spanning tree of a point set](euclidean-minimum-spanning-tree.md)
 - [Real RAM, the Real 3SUM hypothesis and the Real APSP hypothesis](../../../../TheoryOfComputation/fine-grained-complexity/real-hypotheses-and-combinatorial-matrix-multiplication/real-ram-real-3sum-real-apsp-hypotheses.md): the real RAM definition only.
+- [Las Vegas and Monte Carlo algorithms](../../../randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms-in-machine-models.md)
 
 ## Proof depends on
 
