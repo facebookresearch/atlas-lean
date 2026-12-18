@@ -26,7 +26,9 @@ None.
 
 ## Expansion
 
-Separate the Boolean subformula invariant from the one-hop and two-hop sums. Check the integer threshold test also at one below the threshold, and show that the last layer selects the truth value of the whole formula. The reduction to universal satisfiability also needs an effective translation on finite descriptions.
+Prove the Boolean subformula invariant, counting ordered pairs by two successive neighbor sums. For an integer test $s\ge\delta$, verify the proposed correction $\operatorname{ReLU}(1-\operatorname{ReLU}(\delta-s))$ in place of the shifted test on p. A:29 of arXiv v4. Check both $s=\delta-1$ and $s=\delta$.
+
+For use in a mapping reduction, give an algorithm from finite formula codes to network descriptions. Specify the subformula order, the coordinates copied between layers, the integer weights and biases, and the final projection to the truth bit. Verify that the algorithm is total on codes, including a convention for malformed inputs.
 
 ## Sources
 
