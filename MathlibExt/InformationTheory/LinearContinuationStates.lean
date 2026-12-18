@@ -207,9 +207,10 @@ For a finite alphabet field with $q$ elements the live width is $q^d$. Subtract 
 shortened dimension from the code dimension and then the other, or add both projection
 ranks and subtract the code dimension. These are absolute state counts for a fixed cut.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(3), p. 161;
-the exercise concerns systematic projections. The state-count identities for arbitrary cuts are
-established here. -/
+Sources: N. Kashyap, arXiv:0705.1384, §§2.1–2.2 (not read; unverified), for the rank expression
+$r(S)+r(S^c)-r(E)$ of the state dimension at a fixed cut. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(3), p. 161;
+the exercise concerns systematic projections. The live count $q^d$ and its identification with
+continuation classes, and the extra reachable reject state, are proved here. -/
 theorem width [Finite J] (C : Submodule K W) (S : Finset J) :
     let p := mask S ∘ₗ C.subtype; let f := C.subtype - p; let d := finrank K (state C S).range
     Nat.card (state C S).range = Nat.card K ^ d ∧
