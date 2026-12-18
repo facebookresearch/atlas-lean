@@ -35,8 +35,7 @@ public import MathlibExt.Combinatorics.Enumerative.HyperFibonacciRecurrence
 Statements from Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their
 Weighted Sums*, INTEGERS 24 (2024), Article A70.
 
-Conventions. The hypersequence `a^{(r)}_n` is `hypersequence a r n`; the hyperfibonacci numbers
-are the existing `hyperFibonacci` (bridge `hyperFibonacci_eq_hypersequence`), the Lucas numbers
+Conventions. The hypersequence `a^{(r)}_n` is `hypersequence a r n`; the Lucas numbers
 are `lucasNumber` and the hyperlucas numbers are `hypersequence lucasNumber`. The paper's
 sequences are complex; general statements use `ℂ`. `p_{ℓ,m}(x, y)` is
 `alternatingBinomialPowerSum ℓ m x y`, and `c_{ℓ,m}(n) = p_{ℓ,m}(1, n + 1)`. `S(j, m)` is
