@@ -16,6 +16,8 @@ such that $F(a)\in C_G(f)$ for every $a\in k^\times$ and $F(0)$ is diagonalizabl
 
 ## Depends on
 
+- [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md) gives plane polynomial maps as pairs of coordinate polynomials, the form $f=(f_1,f_2)$ used for the elements of $G$.
+- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) gives substitution of coordinate polynomials, which is the group law of $G$ (Blanc, v1, Notation 2.1, p. 3) and defines the iterates $f^m$ and the conjugates $gfg^{-1}$.
 - [Jacobian matrix of a regular function](../../polynomial-maps-between-affine-spaces/jacobian.md) gives the matrix of coordinate derivatives whose determinant defines the special subgroup.
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md) gives $C_G(f)$ by taking the action of $G$ on itself by conjugation.
 - [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) describes closure in the affine coefficient space whose relative topology is used on each degree stratum (Blanc, v1, §2.1).
@@ -27,7 +29,7 @@ such that $F(a)\in C_G(f)$ for every $a\in k^\times$ and $F(0)$ is diagonalizabl
 - Theorem 1.1(3) (v1, pp. 1–2, proof p. 12) gives closedness for a dynamically regular plane representative, meaning that the projective extensions of the representative and its inverse have disjoint indeterminacy loci.
 - Proposition 4.12 (v1, pp. 19–20) proves that the class of a determinant-one diagonal map is closed by testing it on the bounded-degree strata.
 - For the non-diagonalizable triangular forms of Lemma 4.5 (v1, p. 14), §4.3.1 (p. 17) gives diagonal limits for families (ii) and (iii), and the translation in family (iv) in characteristic zero is conjugate to a member of family (ii).
-- Proposition 4.10 (v1, pp. 18–19) supplies a polynomial degeneration to the identity for the remaining family (iv) in positive characteristic.
+- Proposition 4.10 (v1, p. 18) supplies a polynomial degeneration to the identity for the remaining family (iv) in positive characteristic.
 
 ## Expansion
 
