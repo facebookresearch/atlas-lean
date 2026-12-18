@@ -24,12 +24,14 @@ $\dim V+\operatorname{rank} B$. In particular, if the full check is onto and $B$
 injective, the code dimension plus $\dim S$ equals $\dim V+\dim H$.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003). V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*,
+University Press (2003), online version 7.2, §49.5, (49.2)–(49.4), p. 585, defines codes by
+generalized parity-check matrices with punctured columns and counts their dimension as
+$K = L - M'$ when the checks are independent; the last clause is that count. V. Guruswami,
+A. Rudra and M. Sudan, *Essential Coding Theory*,
+<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>,
 August 26, 2025, Exercise 2.34, p. 50, defines puncturing as deletion of a fixed set of
-coordinates in every codeword. The quotient-syndrome kernel characterization and the dimension
-identities for arbitrary visible and hidden linear spaces are proved here.
-<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf> The
-statement and proof here are this formalization’s own. -/
+coordinates in every codeword. The characterization of valid words as the kernel of $A$
+modulo the range of $B$, and the dimension identity for arbitrary ranks, are derived here. -/
 public theorem punctured_check_rank {K V H S : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     [AddCommGroup H] [Module K H] [FiniteDimensional K H]
