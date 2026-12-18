@@ -2,6 +2,8 @@
 
 Partitions of a finite set into blocks: block sizes and pull-backs, ordered and cyclic set partitions, restricted-growth words, peaks and rises, noncrossing partitions, merging-free and marriageable-singles partitions, genus of a partition, and linear chord diagrams and hypermonopoles.
 
+- [Equipartitions of finite sets](equipartitions-of-finite-sets/README.md)
+- [Partitions by membership patterns](partitions-by-membership-patterns/README.md)
 - [Block sizes and pullbacks of set partitions](block-sizes-and-pullbacks-of-set-partitions/README.md)
 - [Genus of a set partition](genus-of-a-set-partition/README.md)
 - [Linear chord diagrams](linear-chord-diagrams/README.md)
