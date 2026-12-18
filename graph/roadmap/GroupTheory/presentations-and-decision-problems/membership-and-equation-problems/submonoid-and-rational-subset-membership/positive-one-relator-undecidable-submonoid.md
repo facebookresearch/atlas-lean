@@ -19,14 +19,16 @@ The source also shows (Lemma 3.2) that $G_{m,n}$ has decidable submonoid members
 - [Group](../../../group-basics/group.md)
 - [One-relator group](../../coherence-of-one-relator-groups/one-relator-group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The groups G_{m,n}](groups-g-mn.md)
 
 ## Proof depends on
 
-None.
+- [A positive presentation of G_{m,n}](g-mn-positive-presentation.md)
+- [The right-angled Artin group A(P_4) embeds in G_{m,n}](path-four-raag-embeds-in-g-mn.md)
 
 ## Expansion
 
-For $m, n \ge 2$ the source constructs (Lemma 3.6, by Reidemeister–Schreier rewriting) an embedding of the right-angled Artin group $A(P_4)$ of the path with four vertices into $G_{m,n}$. Lohrey and Steinberg (J. Algebra 320 (2008)) proved that $A(P_4)$ contains a fixed finitely generated submonoid with undecidable membership problem; its image is the submonoid $N$. The positive presentation comes from the substitution $y = a$, $x = ba^n$, which turns the relator $x^m y^n x^m y^{-n}$ into $(ba^n)^m (a^n b)^m$. The result answers negatively whether positive one-relator groups, to whose submonoid membership problem Guba reduced the word problem of monoids $\mathrm{Mon}\langle a, b \mid bUa = a \rangle$, always have decidable submonoid membership problem.
+- Prove that the right-angled Artin group $A(P_4)$ of the path with four vertices contains a fixed finitely generated submonoid whose membership problem is undecidable (used without proof in Foniqi–Gray–Nyberg-Brodda, arXiv:2305.15672v2, proof of Lemma 3.2, citing Lohrey and Steinberg).
 
 ## Sources
 
