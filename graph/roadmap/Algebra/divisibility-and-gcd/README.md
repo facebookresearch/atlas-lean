@@ -28,6 +28,7 @@
 - [Two-sided non-zero-divisors](two-sided-non-zero-divisors/README.md)
 - [Hereditary atomicity of Laurent polynomial rings](hereditary-atomicity-of-laurent-polynomial-rings/README.md)
 - [Atomicity after polynomial extension](atomicity-after-polynomial-extension/README.md)
+- [Length sets in monoid algebras](length-sets-in-monoid-algebras/README.md)
 - [The normalized gcd structure on a singleton](the-normalized-gcd-structure-on-a-singleton/README.md)
 - [A product is irreducible exactly when one factor is irreducible and the other is a unit](a-product-is-irreducible-exactly-when-one-factor/README.md)
 - [Distributing a prime power between two factors](distributing-a-prime-power-between-two-factors/README.md)
