@@ -23,8 +23,12 @@ $$
 
 ## Depends on
 
+
 - The [Module of Kähler differentials](../../differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md) supplies $da$ and the universal $k$-derivation. Its symmetric powers, not tensor powers with ordered arguments, occur in $T$.
 - A [Linear map](../../../../Algebra/modules/linear-map.md) over $k$ is used for each $D_j:A\to A$, whereas each homogeneous functional in the target is linear over $A$.
+- [The map from divided powers to symbols of Hasse–Schmidt integrals](divided-powers-to-integral-symbols.md)
+- [The product-functional map from divided powers of derivations](divided-powers-to-graded-dual.md)
+- [The principal-symbol map preserves graded multiplication](principal-symbol-to-graded-dual.md)
 
 ## Proof depends on
 
@@ -35,7 +39,7 @@ $$
 
 ## Expansion
 
-Define the four maps with their graded source and target, and compare the images of a divided-power generator on products of exact differentials.
+Define the graded $A$-algebra map $\Gamma_A(\iota):\Gamma_A I\to\Gamma_A\operatorname{Der}_k(A)$ induced by inclusion, giving its action $\gamma_n(\delta)\mapsto\gamma_n(\iota(\delta))$ and its identity action on scalars. Derive the nested-commutator evaluation of $\theta_n$ on $da_1\cdots da_n$ from the principal-parts construction, as in Proposition (2.1.1). Record the separate calculation of Lemma (2.2.6): for a Hasse–Schmidt integral $D$ and $n\ge1$, commuting $D_n$ successively with multiplication by $a_n,\ldots,a_1$ yields multiplication by $\prod_{i=1}^n D_1(a_i)$. Compare the two images of $\gamma_n(\delta)$ on products of exact differentials using this calculation, the integral-symbol map, and the product-functional map. Check that both routes fix degree-zero scalars. Products of exact differentials span each symmetric power, and the divided-power universal property then reduces equality of the algebra maps to the equality on these generators.
 
 ## Related results
 
