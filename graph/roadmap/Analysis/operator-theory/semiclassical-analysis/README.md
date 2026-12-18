@@ -21,3 +21,7 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [Meromorphic continuation of the cutoff resolvent](meromorphic-continuation-of-cutoff-resolvent.md)
 - [Scattering resonances and resonance multiplicity](scattering-resonances-and-multiplicity.md)
 - [Semiclassical resonance-free regions and fractal Weyl laws](resonance-free-strips-and-fractal-weyl-laws.md)
+- [Strict orthant counts for the Laplacian on a box](strict-box-orthant-count.md)
+- [One-term Weyl counting error on a cube](cube-weyl-counting-error.md)
+- [Inner-cube Dirichlet lower bracket](inner-cube-dirichlet-bracket.md)
+- [Covering-cube Neumann upper bracket](covering-cube-neumann-bracket.md)
