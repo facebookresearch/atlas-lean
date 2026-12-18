@@ -8,4 +8,4 @@ this retains the relative decoding radius $\rho$ at length $n+1$.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. It asks for a relative-radius extension when ρn is integral. The qL bound at every fixed nonnegative integer radius is proved here for the explicit extension.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §7.6, Exercise 7.3(1), p. 151)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>). The exercise asks for a $qL$ list bound at an integral relative-error threshold. The bound for every nonnegative integer radius is derived here.
