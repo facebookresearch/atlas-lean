@@ -107,7 +107,7 @@ private theorem abs_sieveS2_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
       have hl' : ∀ i, ((Nat.lcm (d i) (e i)).totient : ℝ) =
           ((d i).totient : ℝ) * (e i).totient / ((Nat.gcd (d i) (e i)).totient : ℝ) := fun i => by
         rw [eq_div_iff (hg0 i)]
-        exact_mod_cast totient_lcm_mul_totient_gcd (hdi i) (hei i)
+        exact_mod_cast totient_lcm_mul_totient_gcd (d i) (e i)
       simp_rw [hl']
       rw [prod_div_distrib, prod_mul_distrib, ha]
       have := prod_ne_zero_iff.2 fun i (_ : i ∈ univ) => hd0 i

@@ -193,11 +193,11 @@ theorem sum_filter_sieveBox_prod {k M : ℕ} (P : Fin k → ℕ → Prop) [∀ i
       ∏ i, ∑ x ∈ (Icc 1 M).filter (P i), f i x := by
   rw [filter_sieveBox_eq, Finset.prod_univ_sum]
 
-/-- `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for squarefree `a, b`.
+/-- `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for all natural numbers `a, b`.
 
 Source: derived here, from the multiplicativity of `φ`; with `sum_divisors_sieveG` it gives
 [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2, (5.21))][maynard2015smallgaps]. -/
-theorem totient_lcm_mul_totient_gcd {a b : ℕ} (_ha : Squarefree a) (_hb : Squarefree b) :
+theorem totient_lcm_mul_totient_gcd (a b : ℕ) :
     (a.lcm b).totient * (a.gcd b).totient = a.totient * b.totient :=
   isMultiplicative_totientArith.lcm_apply_mul_gcd_apply
 
