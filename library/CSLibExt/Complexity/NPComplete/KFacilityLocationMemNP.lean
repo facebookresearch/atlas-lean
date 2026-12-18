@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.SSVerifierSum
+import CSLibExt.Logics.Propositional.CookReckhowProperties
 
 /-!
 # K-FACILITY LOCATION belongs to NP
@@ -212,10 +213,12 @@ private def checkRaw (x w : List Bool) : Bool :=
     all2 boundOkRaw (firstFrame w) (firstFrame x) (afterFrame w)
 
 /-- The SUBSET SUM verifier on the instance with the raw bounds `Bw` as numbers and the raw
-number `Kw`, made canonical, as target, with every number chosen. -/
+number `Kw`, made canonical, as target, with every number chosen: one mask bit per frame of
+`Bw`. -/
 private def sumRaw (Kw Bw : List Bool) : Bool :=
   Cslib.Complexity.Karp.SSVerify.ssCheck
-    (delimit (Cslib.Complexity.FramedCNF.normalizeNat Kw) ++ Bw) (Bw.map fun _ => true)
+    (delimit (Cslib.Complexity.FramedCNF.normalizeNat Kw) ++ Bw)
+    (Cslib.Complexity.PolynomialEncoding.StreamScan.marks [true] Bw)
 
 /-- **The verifier.** The instance and the certificate decode, the check passes, and the bounds
 sum to `K`. -/
@@ -284,6 +287,16 @@ private theorem bitEncode_list_nat (bs : List ℕ) :
   change ((bs.map encodeNat).map delimit).flatten = _
   simp [List.flatMap_def, Function.comp_def]
 
+-- One mask bit per entry of a list of naturals, read on the self-delimited codes of its entries.
+private theorem marks_codes (bs : List ℕ) :
+    Cslib.Complexity.PolynomialEncoding.StreamScan.marks [true]
+      (bs.flatMap fun a => delimit (encodeNat a)) = List.replicate bs.length true := by
+  have hm : (bs.map fun a => delimit (encodeNat a)) = (bs.map encodeNat).map delimit := by
+    rw [List.map_map]
+    rfl
+  rw [List.flatMap_def, hm, Cslib.Complexity.PolynomialEncoding.StreamScan.marks_frames,
+    List.length_map, List.flatten_replicate_singleton]
+
 /-- A passing SUBSET SUM check of decoded bounds says that they sum to the decoded `K`. -/
 private theorem sumRaw_sound {Kw Bw : List Bool} {bs : List ℕ} (hB : bitDecode Bw = some bs)
     (h : sumRaw Kw Bw = true) : bs.sum = decodeNat Kw := by
@@ -296,9 +309,7 @@ private theorem sumRaw_sound {Kw Bw : List Bool} {bs : List ℕ} (hB : bitDecode
     obtain ⟨ht, hBw⟩ := hu
     rw [← hBw, ← bitEncode_list_nat, bitDecode_bitEncode, Option.some.injEq] at hB
     subst hB
-    rw [← hBw, ← bitEncode_list_nat, List.map_const', Cslib.Complexity.SSVerifierSum.pick_all _ _
-      (Cslib.Complexity.PolynomialEncoding.decoded_list_length_le (bitDecode_bitEncode as)),
-      beq_iff_eq] at h
+    rw [← hBw, marks_codes, Cslib.Complexity.SSVerifierSum.pick_all _ _ le_rfl, beq_iff_eq] at h
     rw [h, ← decode_encodeNat t, ht, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
       decode_encodeNat]
   · simp at h
@@ -310,30 +321,17 @@ private theorem sumRaw_encode (Kw : List Bool) {bs : List ℕ} (h : bs.sum = dec
       Cslib.Complexity.Karp.encodeSS bs (decodeNat Kw) := by
     rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, bitEncode_list_nat,
       Cslib.Complexity.Karp.encodeSS]
-  rw [sumRaw, he, Cslib.Complexity.Karp.SSVerify.ssCheck_encode, List.map_const',
-    Cslib.Complexity.SSVerifierSum.pick_all _ _
-      (Cslib.Complexity.PolynomialEncoding.decoded_list_length_le (bitDecode_bitEncode bs)), h]
+  rw [sumRaw, he, bitEncode_list_nat, marks_codes, Cslib.Complexity.Karp.SSVerify.ssCheck_encode,
+    Cslib.Complexity.SSVerifierSum.pick_all _ _ le_rfl, h]
 
 /-! ### The verifier is polynomial-time -/
-
-private theorem polyTrue : IsPolyTime fun _ : List Bool => true :=
-  polyHead (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true])
-
-private theorem polyMask : IsPolyTime fun u : List Bool => u.map fun _ => true := by
-  have he : Cslib.Complexity.PolynomialEncoding.StreamScan.scan
-      (fun (_ : Unit) (_ : Bool) => ((), [true])) (fun _ => []) () =
-        fun u : List Bool => u.map fun _ => true := by
-    funext u
-    induction u <;> simp_all [Cslib.Complexity.PolynomialEncoding.StreamScan.scan]
-  rw [← he]
-  exact Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan _ _ _
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   have hRow : IsPolyTime fun s => rowOkRaw (firstFrame s) (afterFrame s) :=
-    polyAll2 (P := fun _ _ _ => true) polyTrue
+    polyAll2 (P := fun _ _ _ => true) (Cslib.Complexity.isPolyTime_const true)
       (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) hA hF
   have hFac : IsPolyTime fun s => facilityOkRaw (firstFrame s) (afterFrame s) :=
     polyFrameLt hA hF
@@ -359,7 +357,8 @@ private theorem polySumRaw {Kf Bf : List Bool → List Bool} (hK : IsPolyTime Kf
     (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend
       ((hK.comp Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat).comp
         Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit) hB)
-    (hB.comp polyMask)).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
+    (hB.comp (Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _))).comp
+    Cslib.Complexity.Karp.isPolyTime_ssCheck
 
 private theorem polyVerify : IsPolyTime verify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
