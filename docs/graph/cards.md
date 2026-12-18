@@ -224,11 +224,6 @@ that is gone with no row moving or retiring it.
 
 ## Reading
 
-The graph build (`website/hooks/card_pages.py`) shows each card on its folder
-page, with its kind, importance, level, status, supports and derived edges, and
-keeps every address the move ledger retired leading to its page. Render writes
-the same history into the map data that the website reads
-(`autoform/autoform_cli/moved.py`). When the rollup fails, no card is shown but
-every moved address is kept; when the moved addresses cannot be kept, the
-build fails and nothing is published. The hook's docstring gives the routes it
-writes and the checks on the receipt and the rollup.
+Render keeps every address the move ledger retired leading to its page, in the
+map data that the website reads (`autoform/autoform_cli/moved.py`, whose
+docstring gives the routes it writes).
