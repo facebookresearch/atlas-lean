@@ -140,12 +140,16 @@ private theorem mem_ker_iff_ratios {y : C → S → ℕ} {κ : C → C → ℝ} 
     rw [← heq]
     exact (∑ i, a i • b i).property
 
+/-- For a finite index type `S` (`[Fintype S]`) and pointwise positive `x : S → ℝ`,
+the monomial `∏ s, x s ^ p s` is positive for every `p : S → ℕ`. -/
+private theorem monomial_pos {x : S → ℝ} (hx : ∀ s, 0 < x s) (p : S → ℕ) : 0 < ∏ s, x s ^ p s :=
+  Finset.prod_pos fun s _ => pow_pos (hx s) _
+
 private theorem log_monomial_div {x : S → ℝ} (hx : ∀ s, 0 < x s) (p q : S → ℕ) :
     Real.log ((∏ s, x s ^ p s) / (∏ s, x s ^ q s)) =
       ∑ s, Real.log (x s) * ((p s : ℝ) - q s) := by
   have hp (u : S → ℕ) (s : S) : x s ^ u s ≠ 0 := (pow_pos (hx s) _).ne'
-  rw [Real.log_div (Finset.prod_ne_zero_iff.mpr fun s _ => hp p s)
-    (Finset.prod_ne_zero_iff.mpr fun s _ => hp q s),
+  rw [Real.log_div (monomial_pos hx p).ne' (monomial_pos hx q).ne',
     Real.log_prod (fun s _ => hp p s), Real.log_prod (fun s _ => hp q s)]
   simp only [Real.log_pow, mul_comm (Real.log _), sub_mul, Finset.sum_sub_distrib]
 
@@ -165,26 +169,22 @@ theorem exists_pos_steadyState_iff (y : C → S → ℕ) {κ : C → C → ℝ}
   -- The rate-sign hypothesis specifies the mass-action setting; the kernel argument is algebraic.
   have _ := hκ
   let w (x : S → ℝ) (c : C) : ℝ := ∏ s, x s ^ y c s
-  have hwPos {x : S → ℝ} (hx : ∀ s, 0 < x s) (c : C) : 0 < w x c :=
-    Finset.prod_pos fun s _ => pow_pos (hx s) _
   have hwLog {x : S → ℝ} (hx : ∀ s, 0 < x s) (c c' : C) :
       Real.log (w x c / w x c') = ∑ s, Real.log (x s) * ((y c s : ℝ) - y c' s) :=
     log_monomial_div hx (y c) (y c')
-  have hrat {x : S → ℝ} (hx : ∀ s, 0 < x s) {i : ι} {c c' : C}
-      (hc : part c = i) (hc' : part c' = i) :
+  have hrat {x : S → ℝ} (hx : ∀ s, 0 < x s) {i : ι} {c c' : C} (hc : part c = i) :
       w x c / (b i : C → ℝ) c = w x c' / (b i : C → ℝ) c' ↔
-        w x c / w x c' = (b i : C → ℝ) c / (b i : C → ℝ) c' := by
-    rw [div_eq_div_iff ((h31 i c).mpr hc) ((h31 i c').mpr hc'),
-      div_eq_div_iff (hwPos hx c').ne' ((h31 i c').mpr hc'), mul_comm (w x c')]
+        w x c / w x c' = (b i : C → ℝ) c / (b i : C → ℝ) c' :=
+    div_eq_div_iff_div_eq_div' ((h31 i c).mpr hc) (monomial_pos hx (y c')).ne'
   constructor
   · rintro ⟨x, hx, hs⟩
     rw [massActionField_eq_sigmaMap, ← LinearMap.mem_ker] at hs
     have heq (i : ι) (c c' : C) (hc : part c = i) (hc' : part c' = i) :
         w x c / w x c' = (b i : C → ℝ) c / (b i : C → ℝ) c' :=
-      (hrat hx hc hc').mp ((mem_ker_iff_ratios b h31 (w x)).mp hs i c c' hc hc')
+      (hrat hx hc).mp ((mem_ker_iff_ratios b h31 (w x)).mp hs i c c' hc hc')
     refine ⟨?_, ⟨fun s => Real.log (x s), ?_⟩⟩
     · intro i c c' hc hc'
-      have hp := div_pos (hwPos hx c) (hwPos hx c')
+      have hp := div_pos (monomial_pos hx (y c)) (monomial_pos hx (y c'))
       rw [heq i c c' hc hc'] at hp
       exact mul_pos_iff.mpr (div_pos_iff.mp hp)
     · intro i c c' hc hc'
@@ -196,10 +196,10 @@ theorem exists_pos_steadyState_iff (y : C → S → ℕ) {κ : C → C → ℝ}
     rw [massActionField_eq_sigmaMap, ← LinearMap.mem_ker]
     apply (mem_ker_iff_ratios b h31 (w x)).mpr
     intro i c c' hc hc'
-    apply (hrat hx hc hc').mpr
-    apply Real.log_injOn_pos (div_pos (hwPos hx c) (hwPos hx c'))
+    apply (hrat hx hc).mpr
+    apply Real.log_injOn_pos (div_pos (monomial_pos hx (y c)) (monomial_pos hx (y c')))
       (div_pos_iff.mpr (mul_pos_iff.mp (h34 i c c' hc hc')))
-    simpa only [hwLog hx, x, Real.log_exp] using hv i c c' hc hc'
+    simpa only [log_monomial_div hx, x, Real.log_exp] using hv i c c' hc hc'
 
 /-- For finitely many species (`[Fintype S]`), `x` solves the binomial system (3.1):
 `b^i_c x^{y_{c'}} = b^i_{c'} x^{y_c}` for all `c, c'` in the block of `i`, where
@@ -227,8 +227,7 @@ theorem solvesBinomials_iff_monomial_ratios (y : C → S → ℕ) {M : Submodule
     SolvesBinomials y b part x ↔ ∀ c c', part c = part c' →
       (∏ s, x s ^ y c' s) / (∏ s, x s ^ y c s) =
         (b (part c) : C → ℝ) c' / (b (part c) : C → ℝ) c := by
-  have hp (c : C) : (∏ s, x s ^ y c s) ≠ 0 :=
-    (Finset.prod_pos fun s _ => pow_pos (hx s) _).ne'
+  have hp (c : C) : (∏ s, x s ^ y c s) ≠ 0 := (monomial_pos hx (y c)).ne'
   unfold SolvesBinomials
   constructor
   · intro h c c' hc
@@ -284,8 +283,6 @@ theorem pos_solutions_eq_monomial_image (y : C → S → ℕ) {κ : C → C → 
   let diff (x : S → ℝ) (s : S) := Real.log (x s) - Real.log (x₀ s)
   let weight (x : S → ℝ) (c : C) : ℝ := ∏ s, x s ^ y c s
   let ratio (x : S → ℝ) (c c' : C) := weight x c' / weight x c
-  have hwpos {x : S → ℝ} (hx : ∀ s, 0 < x s) (c : C) : 0 < weight x c :=
-    Finset.prod_pos fun s _ => pow_pos (hx s) _
   have hratio {x : S → ℝ} (hx : ∀ s, 0 < x s) :
       SolvesBinomials y b part x ↔ ∀ c c', part c = part c' →
         ratio x c c' = (b (part c) : C → ℝ) c' / (b (part c) : C → ℝ) c := by
@@ -324,8 +321,8 @@ theorem pos_solutions_eq_monomial_image (y : C → S → ℕ) {κ : C → C → 
       have hz := hs _ (Submodule.subset_span ⟨c, c', hc, rfl⟩)
       rw [hlog, sub_eq_zero] at hz
       rw [← href c c' hc]
-      exact Real.log_injOn_pos (div_pos (hwpos hx c') (hwpos hx c))
-        (div_pos (hwpos hx₀ c') (hwpos hx₀ c)) hz
+      exact Real.log_injOn_pos (div_pos (monomial_pos hx (y c')) (monomial_pos hx (y c)))
+        (div_pos (monomial_pos hx₀ (y c')) (monomial_pos hx₀ (y c))) hz
   have hrows (u : W → ℝ) (v : S → ℝ) :
       dprod (rows u) v = ∑ w, u w * (M.mulVecLin v) w := by
     change (∑ s, (∑ w, u w * (A w s : ℝ)) * v s) = ∑ w, u w * ∑ s, (A w s : ℝ) * v s

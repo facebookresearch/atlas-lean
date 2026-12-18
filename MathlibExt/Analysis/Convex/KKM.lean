@@ -479,7 +479,7 @@ private lemma single_parity_wrong {α β : Type*} [DecidableEq α] [DecidableEq 
 /-- Single-simplex parity, doubled-fiber case: exactly two good facets. -/
 private lemma single_parity_doubled {α β : Type*} [DecidableEq α] [DecidableEq β]
     (s : Finset α) (t : Finset β) (c : β) (hc : c ∈ t) (l : α → β)
-    (_hmaps : ∀ v ∈ s, l v ∈ t) (hm : s.card = t.card)
+    (hm : s.card = t.card)
     (hTd : s.image l = t.erase c) :
     (s.filter (fun v => (s.erase v).image l = t.erase c)).card % 2 = 0 := by
   have hFib1 : ∀ y ∈ t.erase c, (s.filter (fun v => l v = y)).card ≥ 1 := by
@@ -734,7 +734,7 @@ private lemma single_parity {α β : Type*} [DecidableEq α] [DecidableEq β]
           exact hy.1 hmem
       by_cases hdc : d = c
       · subst d
-        exact single_parity_doubled s t c hc l hmaps hm hTd
+        exact single_parity_doubled s t c hc l hm hTd
       · exact single_parity_wrong s t c l d hd hdc hTd
     · have hlt : (s.image l).card + 1 < t.card := by omega
       exact single_parity_small s t c hc l hlt
@@ -951,8 +951,7 @@ private lemma missing_card_exists {S : Finset (Fin (n + 1))} {k : ℕ}
 /-- An extension vertex has the missing card. -/
 private lemma new_vertex_card {S : Finset (Fin (n + 1))} {k : ℕ}
     {τ : Finset (BdV (n := n) (k + 1))} (hτ : BdValid S (k + 1) τ)
-    {m : ℕ} (_hm1 : 1 ≤ m) (_hm2 : m ≤ S.card)
-    (_hmiss : ∀ v ∈ τ, (BdFin v).card ≠ m)
+    {m : ℕ}
     (hall : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ m →
       ∃ v ∈ τ, (BdFin v).card = m')
     {d : BdV (n := n) (k + 1)} (hdvalid : BdValid S (k + 1) {d})
@@ -983,8 +982,8 @@ open Classical in
 /-- Below-slot insertions: two extensions when card 1 is missing. -/
 private lemma slot_below_two {S : Finset (Fin (n + 1))} {k : ℕ}
     {τ : Finset (BdV (n := n) (k + 1))} (hτ : BdValid S (k + 1) τ)
-    (_hcard : τ.card = S.card - 1) (_hS : 2 ≤ S.card)
-    {m : ℕ} (hm1 : 1 ≤ m) (hm2 : m ≤ S.card)
+    (_hS : 2 ≤ S.card)
+    {m : ℕ}
     (hmiss : ∀ v ∈ τ, (BdFin v).card ≠ m)
     (hall : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ m →
       ∃ v ∈ τ, (BdFin v).card = m')
@@ -1063,7 +1062,7 @@ private lemma slot_below_two {S : Finset (Fin (n + 1))} {k : ℕ}
     constructor
     · intro h
       obtain ⟨-, hdτ, hdvalid, hdcomp⟩ := h
-      have hdm := new_vertex_card hτcopy hm1 hm2 hmiss hall hdvalid hdcomp hdτ
+      have hdm := new_vertex_card hτcopy hall hdvalid hdcomp hdτ
       rw [hmeq] at hdm
       obtain ⟨x, hxeq⟩ := Finset.card_eq_one.mp hdm
       have hcomp2 := hdcomp c2 hc2mem
@@ -1130,8 +1129,7 @@ open Classical in
 /-- Between-slot insertions: two extensions when an interior card is missing. -/
 private lemma slot_between_two {S : Finset (Fin (n + 1))} {k : ℕ}
     {τ : Finset (BdV (n := n) (k + 1))} (hτ : BdValid S (k + 1) τ)
-    (_hcard : τ.card = S.card - 1) (_hS : 2 ≤ S.card)
-    {m : ℕ} (hm1 : 1 ≤ m) (hm2 : m ≤ S.card)
+    {m : ℕ} (hm2 : m ≤ S.card)
     (hmiss : ∀ v ∈ τ, (BdFin v).card ≠ m)
     (hall : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ m →
       ∃ v ∈ τ, (BdFin v).card = m')
@@ -1269,7 +1267,7 @@ private lemma slot_between_two {S : Finset (Fin (n + 1))} {k : ℕ}
     constructor
     · intro h
       obtain ⟨-, hdτ, hdvalid, hdcomp⟩ := h
-      have hdm := new_vertex_card hτcopy hm1 hm2 hmiss hall hdvalid hdcomp hdτ
+      have hdm := new_vertex_card hτcopy hall hdvalid hdcomp hdτ
       have hdlo : BdFin clo ⊂ BdFin d := by
         have hcomp := hdcomp clo hloMem
         cases hcomp with
@@ -1568,8 +1566,8 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
       constructor
       · intro h
         obtain ⟨-, hxτ, hxvalid, hxcomp⟩ := h
-        have hxcard := new_vertex_card hτcopy (by omega : 1 ≤ S.card)
-          le_rfl hmissS hallS hxvalid hxcomp hxτ
+        have hxcard := new_vertex_card hτcopy
+          hallS hxvalid hxcomp hxτ
         have hxsup : BdFin umax ⊂ BdFin x := by
           have hcomp := hxcomp umax humem
           cases hcomp with
@@ -1686,8 +1684,8 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
       constructor
       · intro h
         obtain ⟨-, hxτ, hxvalid, hxcomp⟩ := h
-        have hxcard := new_vertex_card hτcopy (by omega : 1 ≤ S.card)
-          le_rfl hmissS hallS hxvalid hxcomp hxτ
+        have hxcard := new_vertex_card hτcopy
+          hallS hxvalid hxcomp hxτ
         have hxsup : BdFin umax ⊂ BdFin x := by
           have hcomp := hxcomp umax humem
           cases hcomp with
@@ -1848,10 +1846,10 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
                 BdFin z ⊆ BdFin w ∨ BdFin w ⊆ BdFin z)).card = 2 := by
         by_cases hm'1 : m' = 1
         · subst m'
-          exact slot_below_two humax_valid hucard hS hm1' hm2' hmiss' hall'
+          exact slot_below_two humax_valid hS hmiss' hall'
             rfl
         · have hm'ge : 2 ≤ m' := by omega
-          exact slot_between_two humax_valid hucard hS hm1' hm2' hmiss'
+          exact slot_between_two humax_valid hm2' hmiss'
             hall' hm'ge hm'lt
       have hfull : BdSuppSet (j + 2) c = S := by
         obtain ⟨wstar, hwstar, hstarcard⟩ :=
@@ -2155,7 +2153,7 @@ open Classical in
 /-- Each door-fiber counts the tops containing that door. -/
 private lemma fiber_eq_tops {S : Finset (Fin (n + 1))} {k : ℕ}
     {l : BdV (n := n) (k + 1) → Fin (n + 1)} {c : Fin (n + 1)}
-    (hS2 : 2 ≤ S.card) (_hc : c ∈ S)
+    (hS2 : 2 ≤ S.card)
     (D : Finset (BdV (n := n) (k + 1)))
     (hD : D ∈ Finset.univ.filter (fun D : Finset (BdV (n := n) (k + 1)) =>
       BdValid S (k + 1) D ∧ D.card = S.card - 1 ∧ D.image l = S.erase c)) :
@@ -2426,9 +2424,9 @@ private lemma tops_containing_parity {S : Finset (Fin (n + 1))} {k : ℕ}
           (hconsec hmeq)).1 hmsup
       · have hmle : m ≤ S.card - 1 := by omega
         by_cases hm1eq : m = 1
-        · exact slot_below_two hDcopy hDcard hS2 hm1 hm2 hmiss hall hm1eq
+        · exact slot_below_two hDcopy hS2 hmiss hall hm1eq
         · have hmlo : 2 ≤ m := by omega
-          exact slot_between_two hDcopy hDcard hS2 hm1 hm2 hmiss hall hmlo hmle
+          exact slot_between_two hDcopy hm2 hmiss hall hmlo hmle
     rw [hcard, hE2]
   · rw [ite_eq_right hmsup]
     have hmeq : m = S.card := by
@@ -2513,7 +2511,7 @@ private lemma sperner_step {S : Finset (Fin (n + 1))} {k : ℕ}
       have hDmem := hD
       rw [Finset.mem_filter] at hD
       obtain ⟨-, hDvalid, hDcard, -⟩ := hD
-      rw [fiber_eq_tops hS2 hc D hDmem]
+      rw [fiber_eq_tops hS2 D hDmem]
       exact tops_containing_parity hS2 D hDvalid hDcard
     rw [e1, e2]
   have hif : ∀ D : Finset (BdV (n := n) (k + 1)),

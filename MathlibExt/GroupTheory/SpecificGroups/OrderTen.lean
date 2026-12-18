@@ -53,9 +53,7 @@ private lemma conjugation_pow_four
     simpa [sq] using (show y ^ 2 = 1 from by rw [← hy2]; exact pow_orderOf_eq_one y)
   have hy_inv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy_sq
   have hindex : (Subgroup.zpowers x).index = 2 := by
-    have h := (Subgroup.zpowers x).card_mul_index
-    rw [Nat.card_zpowers, hx5, Nat.card_eq_fintype_card, hG] at h
-    omega
+    rw [Subgroup.index_eq_card_div, Nat.card_zpowers, hx5, Nat.card_eq_fintype_card, hG]
   have hN : (Subgroup.zpowers x).Normal := Subgroup.normal_of_index_eq_two hindex
   have hconj_mem : y * x * y⁻¹ ∈ Subgroup.zpowers x :=
     hN.conj_mem x (Subgroup.mem_zpowers x) y
@@ -111,13 +109,9 @@ private lemma outside_square_one
     (x y : G) (hx5 : orderOf x = 5) (hy2 : orderOf y = 2) :
     ∀ g : G, g ∉ Subgroup.zpowers x → g ^ 2 = 1 := by
   classical
-  have hy_sq : y * y = 1 := by
-    simpa [sq] using (show y ^ 2 = 1 from by rw [← hy2]; exact pow_orderOf_eq_one y)
-  have hy_inv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy_sq
+  have hy_inv : y⁻¹ = y := inv_eq_self_of_orderOf_eq_two hy2
   have hindex : (Subgroup.zpowers x).index = 2 := by
-    have h := (Subgroup.zpowers x).card_mul_index
-    rw [Nat.card_zpowers, hx5, Nat.card_eq_fintype_card, hG] at h
-    omega
+    rw [Subgroup.index_eq_card_div, Nat.card_zpowers, hx5, Nat.card_eq_fintype_card, hG]
   have hy_not : y ∉ Subgroup.zpowers x := by
     intro hy
     have h := Subgroup.orderOf_dvd_natCard _ hy
@@ -165,9 +159,7 @@ theorem nonempty_mulEquiv_dihedralGroup_of_card_eq_ten_of_not_isCyclic
   obtain ⟨x, hx5⟩ := exists_prime_orderOf_dvd_card 5 (by omega : (5 : ℕ) ∣ Fintype.card G)
   obtain ⟨y, hy2⟩ := exists_prime_orderOf_dvd_card 2 (by omega : (2 : ℕ) ∣ Fintype.card G)
   have hindex : (Subgroup.zpowers x).index = 2 := by
-    have h := (Subgroup.zpowers x).card_mul_index
-    rw [Nat.card_zpowers, hx5, Nat.card_eq_fintype_card, hG] at h
-    omega
+    rw [Subgroup.index_eq_card_div, Nat.card_zpowers, hx5, Nat.card_eq_fintype_card, hG]
   have houtside : ∀ g : G, g ∉ Subgroup.zpowers x → g ^ 2 = 1 :=
     outside_square_one G hG hnc x y hx5 hy2
   have h := nonempty_mulEquiv_dihedralGroup_of_index_eq_two

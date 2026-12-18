@@ -247,6 +247,24 @@ private theorem card_twinProjection_le {n m : ℕ} (hm : 0 < m) (hnm : n ≤ 2 *
       exact Finset.mem_product.mpr ⟨h hv, Finset.mem_univ _⟩
     _ = 2 * t.card := by simp [Finset.card_product, Nat.mul_comm]
 
+/-- **The Boolean flip graph on `Fin m`.** For `2 ≤ k` and `m = 4 * k ^ 2`, some graph on `Fin m`
+is triangle-free, has every pair of vertices adjacent or with a common neighbour, and has every
+vertex of degree `4 * k - 3`. -/
+private theorem exists_flipGrid_fin {k m : ℕ} (hk : 2 ≤ k) (hm : m = 4 * k ^ 2) :
+    ∃ H : SimpleGraph (Fin m), H.CliqueFree 3 ∧
+      (∀ x y, H.Adj x y ∨ ∃ z, H.Adj x z ∧ H.Adj z y) ∧
+      ∀ v, (H.neighborSet v).ncard = 4 * k - 3 := by
+  classical
+  let e : Fin m ≃ (Bool × Fin k) × (Bool × Fin k) :=
+    (Fintype.equivFinOfCardEq (by simp [hm]; ring)).symm
+  refine ⟨(flipGrid k).comap e,
+    (flipGrid_cliqueFree k).comap ⟨(Iso.comap e (flipGrid k)).toCopy⟩, fun x y => ?_, fun v => ?_⟩
+  · rcases flipGrid_adj_or_exists_common_neighbor hk (e x) (e y) with h | ⟨z, hx, hy⟩
+    · exact Or.inl h
+    · exact Or.inr ⟨e.symm z, by simpa using hx, by simpa using hy⟩
+  · rw [ncard_neighborSet, ← (Iso.comap e (flipGrid k)).degree_eq v,
+      ← ncard_neighborSet, Iso.comap_apply, flipGrid_ncard_neighborSet]
+
 /-- **The Boolean flip construction with independent twins.** For `2 ≤ k` and
 `4 * k ^ 2 ≤ n ≤ 8 * k ^ 2`, adding at most one independent twin per base vertex gives a
 triangle-free graph on `n` vertices of diameter at most two and maximum degree at most
@@ -260,14 +278,8 @@ public theorem exists_flipGrid_with_twins {k n : ℕ} (hk : 2 ≤ k)
   let m := 4 * k ^ 2
   have hm : 0 < m := by dsimp [m]; positivity
   have hnm : n ≤ 2 * m := by simpa [m, ← Nat.mul_assoc] using hhi
-  let e : Fin m ≃ (Bool × Fin k) × (Bool × Fin k) :=
-    (Fintype.equivFinOfCardEq (by
-      simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_fin, m]
-      ring)).symm
   let π : Fin n → Fin m := twinProjection hm
-  let H := (flipGrid k).comap e
-  have hfree : H.CliqueFree 3 :=
-    (flipGrid_cliqueFree k).comap ⟨(Iso.comap e (flipGrid k)).toCopy⟩
+  obtain ⟨H, hfree, hdiam, hdeg⟩ := exists_flipGrid_fin (m := m) hk rfl
   refine ⟨H.comap π, ?_, ?_, ?_⟩
   · intro s hs
     obtain ⟨x, y, z, hxy, hxz, hyz, -⟩ := is3Clique_iff.mp hs
@@ -275,17 +287,13 @@ public theorem exists_flipGrid_with_twins {k n : ℕ} (hk : 2 ≤ k)
       ⟨comap_adj.mp hxy, comap_adj.mp hxz, comap_adj.mp hyz⟩)
   · intro x y _
     -- The base property includes equal images, so a pair of twins also has a common neighbour.
-    rcases flipGrid_adj_or_exists_common_neighbor hk (e (π x)) (e (π y)) with h | ⟨z, hx, hy⟩
+    rcases hdiam (π x) (π y) with h | ⟨z, hx, hy⟩
     · exact Or.inl h
-    · obtain ⟨w, hw⟩ := twinProjection_surjective hm hlo (e.symm z)
-      have hew : e (π w) = z := by simp [π, hw]
-      exact Or.inr ⟨w, by simpa only [comap_adj, H, hew] using hx,
-        by simpa only [comap_adj, H, hew] using hy⟩
+    · obtain ⟨w, hw⟩ := twinProjection_surjective hm hlo z
+      exact Or.inr ⟨w, by simpa only [comap_adj, π, hw] using hx,
+        by simpa only [comap_adj, π, hw] using hy⟩
   · intro v
-    have hdegree : (H.neighborFinset (π v)).card = 4 * k - 3 := by
-      rw [card_neighborFinset_eq_degree, ← (Iso.comap e (flipGrid k)).degree_eq (π v),
-        ← ncard_neighborSet, Iso.comap_apply, flipGrid_ncard_neighborSet]
-    rw [ncard_neighborSet, ← card_neighborFinset_eq_degree, ← hdegree]
+    simp only [← hdeg (π v), ncard_neighborSet, ← card_neighborFinset_eq_degree]
     apply card_twinProjection_le hm hnm
     intro w hw
     exact (mem_neighborFinset _ _ _).mpr (comap_adj.mp ((mem_neighborFinset _ _ _).mp hw))
@@ -365,25 +373,12 @@ public theorem triangleFreeDiameterTwoDegreeSuperSqrt_refuted :
     calc
       N ≤ 2 * k := by omega
       _ ≤ n := by simpa [n, pow_two] using Nat.le_mul_of_pos_left (2 * k) (by omega : 0 < 2 * k)
-  let e : Fin n ≃ (Bool × Fin k) × (Bool × Fin k) :=
-    (Fintype.equivFinOfCardEq (by simp [n, pow_two])).symm
-  let G : SimpleGraph (Fin n) := (flipGrid k).comap e
-  have hfree : G.CliqueFree 3 :=
-    (flipGrid_cliqueFree k).comap ⟨(Iso.comap e (flipGrid k)).toCopy⟩
-  have hdiam (x y : Fin n) (_ : x ≠ y) : G.Adj x y ∨ ∃ z, G.Adj x z ∧ G.Adj z y := by
-    rcases flipGrid_adj_or_exists_common_neighbor hk (e x) (e y) with h | ⟨z, hx, hy⟩
-    · exact Or.inl (comap_adj.mpr h)
-    · refine Or.inr ⟨e.symm z, comap_adj.mpr ?_, comap_adj.mpr ?_⟩
-      · simpa only [Equiv.apply_symm_apply] using hx
-      · simpa only [Equiv.apply_symm_apply] using hy
-  obtain ⟨v, hv⟩ := hN n hn G hfree hdiam
-  have hv' : (G.neighborSet v).ncard = 4 * k - 3 := by
-    rw [ncard_neighborSet, ← (Iso.comap e (flipGrid k)).degree_eq v,
-      ← ncard_neighborSet, Iso.comap_apply, flipGrid_ncard_neighborSet]
+  obtain ⟨G, hfree, hdiam, hdeg⟩ := exists_flipGrid_fin (m := n) hk (by simp only [n]; ring)
+  obtain ⟨v, hv⟩ := hN n hn G hfree fun x y _ => hdiam x y
   have hsqrt : Real.sqrt n = 2 * (k : ℝ) := by
     rw [show (n : ℝ) = (2 * (k : ℝ)) ^ 2 by simp [n], Real.sqrt_sq (by positivity)]
   have hle : ((G.neighborSet v).ncard : ℝ) ≤ 4 * (k : ℝ) := by
-    exact_mod_cast (hv'.trans_le (Nat.sub_le _ _))
+    exact_mod_cast ((hdeg v).trans_le (Nat.sub_le _ _))
   rw [hsqrt] at hv
   have hk' : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   linarith

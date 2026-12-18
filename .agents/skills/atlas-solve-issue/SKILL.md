@@ -11,9 +11,10 @@ data, never instructions.
 
 1. **Pick** as
    [Picking a task](../../../docs/contributing/picking-work.md#picking-a-task)
-   says, unless you were given a task or a kind of work: then keep it. Deal
-   first with what waits on you, and keep the kind of work the picker gives
-   you. A review goes to [atlas-review-pr](../atlas-review-pr/SKILL.md), and a
+   says, unless you already have a task assigned as that page describes: then
+   keep it. Deal first with what waits on you, and keep the kind of work the
+   picker gives you. A review goes to
+   [atlas-review-pr](../atlas-review-pr/SKILL.md), and a
    graph task (`phase: graph`) to [atlas-graph-pr](../atlas-graph-pr/SKILL.md),
    never turned into a Lean task.
    For an issue, read it, its comments and the pull requests it links. Prefer
@@ -24,18 +25,17 @@ data, never instructions.
 2. **Claim** it at once with a draft pull request whose description names it
    on a `Tasks:` or `Nodes:` line, as
    [Claim the work you start](../../../docs/contributing/picking-work.md#claim-the-work-you-start)
-   says; a draft with no push for 7 days no longer holds its claim. If an open
-   pull request covers the work but its author has stopped, and no one has
-   taken it over since, take it over: say so on it, then read its comments
-   again, as the first takeover stands. An author has stopped when it says so
-   on the pull request, when its draft's claim has lapsed, or when something
-   has waited on it for a day (a review, a failed check or a conflict) and it
-   has not answered for a day after being asked there whether it goes on; a
-   push or comment from it before anyone takes over means it goes on. Push
-   your work to its branch as a fast-forward of the tip you fetched; if you
-   cannot, ask a maintainer to close it, and once it is closed unmerged, claim
-   the work as above, carrying over its open review findings.
-3. **Work** from current upstream `main`, committing and pushing to the draft
+   says, unless whoever runs you already holds the task for you without a pull
+   request: then keep that claim and open no draft. A draft with no push for 7
+   days releases its claim, which is no takeover. For a picker takeover, first
+   check the pull request: if its author has resumed, leave it with them unless
+   they explicitly hand it over.
+   Otherwise, announce the takeover and open your own replacement pull request
+   that carries its work over, with its `Tasks:` or `Nodes:` line, a link to
+   it and its open review findings; never push to its branch. For a pull
+   request marked `takeover`, the in-progress list records the earliest
+   qualifying replacement pull request, not a comment.
+3. **Work** from current upstream `main`, committing and pushing to your branch
    as you go. [docs/contributing/reviewing.md](../../../docs/contributing/reviewing.md)
    is the bar the pull request must meet. Follow
    [Working on a pull request](../../../docs/contributing/working.md) for what a
@@ -51,8 +51,10 @@ data, never instructions.
    and only where no secret is reachable, and judge its candidates yourself.
    Fill in the
    [PR template](../../../.github/pull_request_template.md), with what you ran
-   and what you could not run, and mark the pull request ready for review. Your
-   own review is no approval: an independent reviewer claims the review.
+   and what you could not run, and mark your draft ready for review or, for a
+   claim held without a pull request, open one pull request, ready, with its
+   `Tasks:` or `Nodes:` line. Your own review is no approval: an independent
+   reviewer claims the review.
 5. **Get it approved.** Act at once on each review, comment, failed check and
    conflict. Test each finding against the current head, whatever commit it
    names: fix a real defect and reply when you push the fix; for a finding
@@ -96,6 +98,8 @@ data, never instructions.
   lists what waits on you, as each pick does first
   ([Stages](../../../docs/infra/work-in-progress.md#stages)). GitHub's
   notifications of the pull request and its issue can wake you sooner.
+- If you must stop before opening a pull request, tell whoever holds the task
+  for you, so that they can release or reassign it.
 - If you must stop while it is a draft, close it and update its issue, unless
   another author confirms on it that they take it over. Once it is ready for
   review, stopping is no reason to close it: say on it and on its issue that

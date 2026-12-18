@@ -155,8 +155,7 @@ lemma bc77_top_null_of_ae_forest (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (bc73_const_boundary_vol_tendsto d hd L)
     hexist
 
-lemma bc77_ae_forest_iff_bad_null (μ : Measure (ConfigSpace (Sym2 (Site d)))) (L R : ℕ)
-    (hmeas : MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | ¬ bc73_SublatticeForest ω L R}) :
+lemma bc77_ae_forest_iff_bad_null (μ : Measure (ConfigSpace (Sym2 (Site d)))) (L R : ℕ) :
     (∀ᵐ ω ∂μ, bc73_SublatticeForest ω L R) ↔
       μ {ω : ConfigSpace (Sym2 (Site d)) | ¬ bc73_SublatticeForest ω L R} = 0 := by
   constructor
@@ -170,12 +169,11 @@ lemma bc77_ae_forest_iff_bad_null (μ : Measure (ConfigSpace (Sym2 (Site d)))) (
 lemma bc77_top_null_of_bad_null (μ : Measure (ConfigSpace (Sym2 (Site d))))
     [IsProbabilityMeasure μ] (hd : 1 ≤ d) (L : ℕ)
     (hinv : IsTranslationInvariant (G := Multiplicative (Site d)) μ)
-    (hmeasbad : ∀ R : ℕ, MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | ¬ bc73_SublatticeForest ω L R})
     (hbadnull : ∀ R : ℕ, μ {ω : ConfigSpace (Sym2 (Site d)) | ¬ bc73_SublatticeForest ω L R} = 0)
     (hexist : bc61_CoarseTrifExistence μ L) :
     μ {ω | numInfiniteClusters d ω = ⊤} = 0 :=
   bc77_top_null_of_ae_forest μ hd L hinv
-    (fun R => (bc77_ae_forest_iff_bad_null μ L R (hmeasbad R)).mpr (hbadnull R))
+    (fun R => (bc77_ae_forest_iff_bad_null μ L R).mpr (hbadnull R))
     hexist
 
 lemma bc77_upperLines_singleton :
@@ -193,12 +191,10 @@ lemma bc77_circularity_note
     (hinv : IsTranslationInvariant (G := Multiplicative (Site d)) μ) :
     ((∀ R : ℕ, ∀ᵐ ω ∂μ, bc73_SublatticeForest ω L R) → bc61_CoarseTrifExistence μ L →
       μ {ω | numInfiniteClusters d ω = ⊤} = 0) ∧
-    (∀ R : ℕ, MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | ¬ bc73_SublatticeForest ω L R} →
-      ((∀ᵐ ω ∂μ, bc73_SublatticeForest ω L R) ↔
-        μ {ω : ConfigSpace (Sym2 (Site d)) | ¬ bc73_SublatticeForest ω L R} = 0)) := by
-  refine ⟨fun hforest_ae hexist => bc77_top_null_of_ae_forest μ hd L hinv hforest_ae hexist, ?_⟩
-  intro R hmeas
-  exact bc77_ae_forest_iff_bad_null μ L R hmeas
+    (∀ R : ℕ, ((∀ᵐ ω ∂μ, bc73_SublatticeForest ω L R) ↔
+      μ {ω : ConfigSpace (Sym2 (Site d)) | ¬ bc73_SublatticeForest ω L R} = 0)) := by
+  exact ⟨fun hforest_ae hexist => bc77_top_null_of_ae_forest μ hd L hinv hforest_ae hexist,
+    fun R => bc77_ae_forest_iff_bad_null μ L R⟩
 
 /-! ## B. Summary -/
 

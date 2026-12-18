@@ -209,7 +209,7 @@ private theorem eval_neg_two_character (n : ℕ) (hn : 1 ≤ n) :
   intro d hd
   exact neg_two_summand n d (Finset.mem_filter.mp hd).1 (Finset.mem_filter.mp hd).2
 
-private theorem character_sum_mul (N m n : ℕ) [NeZero N] (χ : MulChar (ZMod N) ℤ)
+private theorem character_sum_mul (N m n : ℕ) (χ : MulChar (ZMod N) ℤ)
     (hmn : m.Coprime n) :
     (∑ d ∈ (m * n).divisors.filter Odd, χ (d : ZMod N)) =
       (∑ a ∈ m.divisors.filter Odd, χ (a : ZMod N)) *

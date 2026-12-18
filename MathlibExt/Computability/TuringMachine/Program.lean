@@ -540,6 +540,84 @@ def forHead (c cd : K) (ucd : Γ cd) (body rest : Λ) : TM2.Stmt Γ Λ σ :=
   .pop c (fun _ o => Flag.tag o.isSome) <| .branch Flag.untag
     (.push cd (fun _ => ucd) <| .goto fun _ => body) (.goto fun _ => rest)
 
+/-- **A for loop over a counter, for any composable notion of run.** Let $M$ be a multi-stack
+machine with decidable equality on stack indices and a flag bit on its states, with
+$\mathrm{tag}(\beta)$ the state storing the bit $\beta$; write $(\ell, v, S)$ for the configuration
+at label $\ell$ with state $v$ and stacks $S$, and $u^m$ for a stack holding exactly $m$ copies of
+$u$. Let $R(m, x, y)$ be a relation between a natural number $m$ and configurations $x, y$ of $M$
+such that $R(m, x, y)$ holds whenever $M$ runs from $x$ to $y$ in exactly $m$ steps, and
+$R(a, x, y)$ and $R(b, y, z)$ imply $R(a + b, x, z)$.
+Let $c \ne c'$ be stacks with a symbol $u$ of stack $c$ and a symbol $u'$ of stack $c'$, and let
+$h, b, r, e$ be labels such that $M(h)$ is the loop head on $c$ with index stack $c'$, symbol $u'$,
+body $b$ and exit $r$, and $M(r)$ is the transfer that drains $c'$, pushing one $u$ onto $c$ per
+popped symbol, and then goes to $e$. Let $n \in \mathbb{N}$, $\mathrm{cost} : \mathbb{N} \to
+\mathbb{N}$, and let $P(i, S)$ be a predicate such that $P(i, S)$ implies $P(i, S')$ whenever $S$
+and $S'$ agree on every stack other than $c$ and $c'$. Assume that for every $i < n$ and all stack
+contents $S$ with $S_c = u^{n-1-i}$, $S_{c'} = u'^{\,i+1}$ and $P(i, S)$, there are a state $v'$ and
+stack contents $S'$ with $R(\mathrm{cost}(i), (b, \mathrm{tag}(\mathrm{true}), S), (h, v', S'))$,
+$S'_c = S_c$, $S'_{c'} = S_{c'}$ and $P(i + 1, S')$. Then for every state $v$ and all stack contents
+$S$ with $S_c = u^n$, $S_{c'}$ empty and $P(0, S)$, there are stack contents $S'$ with
+$R(\sum_{i < n} (\mathrm{cost}(i) + 1) + n + 2, (h, v, S), (e, \mathrm{tag}(\mathrm{false}), S'))$,
+$S'_c = u^n$, $S'_{c'}$ empty and $P(n, S')$. -/
+private theorem forLoop_of_rel (R : ℕ → TM2.Cfg Γ Λ σ → TM2.Cfg Γ Λ σ → Prop)
+    (hRun : ∀ {m x y}, Run M m x y → R m x y)
+    (hTrans : ∀ {a b x y z}, R a x y → R b y z → R (a + b) x z)
+    {c cd : K} {uc : Γ c} {ucd : Γ cd} {head body rest next : Λ}
+    (hHead : M head = forHead c cd ucd body rest)
+    (hRest : M rest = xfer cd [⟨c, uc⟩] rest next) (hc : c ≠ cd) (n : ℕ)
+    (P : ℕ → (∀ k, List (Γ k)) → Prop)
+    (hP : ∀ i S S', (∀ k, k ≠ c → k ≠ cd → S' k = S k) → P i S → P i S')
+    (cost : ℕ → ℕ)
+    (hbody : ∀ i < n, ∀ S : ∀ k, List (Γ k), S c = cnt uc (n - 1 - i) → S cd = cnt ucd (i + 1) →
+      P i S → ∃ (v' : σ) (S' : ∀ k, List (Γ k)),
+        R (cost i) ⟨some body, Flag.tag true, S⟩ ⟨some head, v', S'⟩ ∧
+        S' c = S c ∧ S' cd = S cd ∧ P (i + 1) S')
+    (v : σ) (S : ∀ k, List (Γ k)) (hSc : S c = cnt uc n) (hScd : S cd = []) (h0 : P 0 S) :
+    ∃ S' : ∀ k, List (Γ k),
+      R (sumFrom (fun i => cost i + 1) 0 n + n + 2) ⟨some head, v, S⟩
+        ⟨some next, Flag.tag false, S'⟩ ∧
+      S' c = cnt uc n ∧ S' cd = [] ∧ P n S' := by
+  -- the loop proper, from iteration `i` with `j` iterations left
+  have loop : ∀ j i, i + j = n → ∀ (v : σ) (S : ∀ k, List (Γ k)), S c = cnt uc j →
+      S cd = cnt ucd i → P i S → ∃ S' : ∀ k, List (Γ k),
+        R (sumFrom (fun i => cost i + 1) i j + 1) ⟨some head, v, S⟩
+          ⟨some rest, Flag.tag false, S'⟩ ∧ S' c = [] ∧ S' cd = cnt ucd n ∧ P n S' := by
+    intro j
+    induction j with
+    | zero =>
+        intro i hi v S h1 h2 h3
+        obtain rfl : i = n := by omega
+        refine ⟨S, hRun (Run.single ?_), h1, h2, h3⟩
+        have hu : update S c [] = S := by rw [← cnt_zero uc, ← h1, update_eq_self]
+        simp only [hHead, forHead, TM2.stepAux, h1, cnt_zero, List.head?_nil, List.tail_nil,
+          Option.isSome_none, Flag.untag_tag, Bool.cond_false, hu]
+    | succ j ih =>
+        intro i hi v S h1 h2 h3
+        set S₁ := update (update S c (cnt uc j)) cd (ucd :: cnt ucd i) with hS₁
+        have h₁c : S₁ c = cnt uc (n - 1 - i) := by
+          rw [hS₁, update_of_ne hc, update_self]; congr 1; omega
+        have h₁cd : S₁ cd = cnt ucd (i + 1) := by rw [hS₁, update_self]; rfl
+        have h₁P : P i S₁ := hP i S S₁ (fun k hk1 hk2 => by
+          rw [hS₁, update_of_ne hk2, update_of_ne hk1]) h3
+        obtain ⟨v', S₂, hrun, h₂c, h₂cd, h₂P⟩ := hbody i (by omega) S₁ h₁c h₁cd h₁P
+        obtain ⟨S', hrun', h'c, h'cd, h'P⟩ := ih (i + 1) (by omega) v' S₂
+          (by rw [h₂c, h₁c]; congr 1; omega) (by rw [h₂cd, h₁cd]) h₂P
+        refine ⟨S', ?_, h'c, h'cd, h'P⟩
+        have hstep : TM2.step M ⟨some head, v, S⟩ = some ⟨some body, Flag.tag true, S₁⟩ := by
+          simp only [TM2.step, hHead, forHead, TM2.stepAux, h1, cnt_succ, List.head?_cons,
+            List.tail_cons, Option.isSome_some, Flag.untag_tag, Bool.cond_true,
+            update_of_ne (Ne.symm hc), h2, hS₁]
+        convert hTrans (hRun (Run.head hstep (Run.zero _))) (hTrans hrun hrun') using 1
+        simp only [sumFrom]; omega
+  obtain ⟨S', hrun, h'c, h'cd, h'P⟩ := loop n 0 (by omega) v S hSc hScd h0
+  have hx :=
+    xfer_run hRest (single_nodupKeys uc) (by simpa using hc.symm) ucd n (Flag.tag false) S' h'cd
+  refine ⟨addU [⟨c, uc⟩] n (update S' cd []), ?_, ?_, ?_, ?_⟩
+  · convert hTrans hrun (hRun hx) using 1; omega
+  · rw [addU_single_self, update_of_ne hc, h'c, List.append_nil]
+  · rw [addU_single_ne _ _ _ (Ne.symm hc), update_self]
+  · exact hP n S' _ (fun k hk1 hk2 => by rw [addU_single_ne _ _ _ hk1, update_of_ne hk2]) h'P
+
 /-- **Exact running time of a for loop over a counter.** Let $M$ be a multi-stack machine whose
 states carry a flag bit, with $\mathrm{tag}(\beta)$ the state storing the bit $\beta$; write $(\ell,
 v, S)$ for the configuration at label $\ell$ with state $v$ and stack contents $S$, and $u^m$ for a
@@ -571,46 +649,8 @@ theorem forLoop_run {c cd : K} {uc : Γ c} {ucd : Γ cd} {head body rest next : 
     ∃ S' : ∀ k, List (Γ k),
       Run M (sumFrom (fun i => cost i + 1) 0 n + n + 2) ⟨some head, v, S⟩
         ⟨some next, Flag.tag false, S'⟩ ∧
-      S' c = cnt uc n ∧ S' cd = [] ∧ P n S' := by
-  -- the loop proper, from iteration `i` with `j` iterations left
-  have loop : ∀ j i, i + j = n → ∀ (v : σ) (S : ∀ k, List (Γ k)), S c = cnt uc j →
-      S cd = cnt ucd i → P i S → ∃ S' : ∀ k, List (Γ k),
-        Run M (sumFrom (fun i => cost i + 1) i j + 1) ⟨some head, v, S⟩
-          ⟨some rest, Flag.tag false, S'⟩ ∧ S' c = [] ∧ S' cd = cnt ucd n ∧ P n S' := by
-    intro j
-    induction j with
-    | zero =>
-        intro i hi v S h1 h2 h3
-        obtain rfl : i = n := by omega
-        refine ⟨S, Run.single ?_, h1, h2, h3⟩
-        have hu : update S c [] = S := by rw [← cnt_zero uc, ← h1, update_eq_self]
-        simp only [hHead, forHead, TM2.stepAux, h1, cnt_zero, List.head?_nil, List.tail_nil,
-          Option.isSome_none, Flag.untag_tag, Bool.cond_false, hu]
-    | succ j ih =>
-        intro i hi v S h1 h2 h3
-        set S₁ := update (update S c (cnt uc j)) cd (ucd :: cnt ucd i) with hS₁
-        have h₁c : S₁ c = cnt uc (n - 1 - i) := by
-          rw [hS₁, update_of_ne hc, update_self]; congr 1; omega
-        have h₁cd : S₁ cd = cnt ucd (i + 1) := by rw [hS₁, update_self]; rfl
-        have h₁P : P i S₁ := hP i S S₁ (fun k hk1 hk2 => by
-          rw [hS₁, update_of_ne hk2, update_of_ne hk1]) h3
-        obtain ⟨v', S₂, hrun, h₂c, h₂cd, h₂P⟩ := hbody i (by omega) S₁ h₁c h₁cd h₁P
-        obtain ⟨S', hrun', h'c, h'cd, h'P⟩ := ih (i + 1) (by omega) v' S₂
-          (by rw [h₂c, h₁c]; congr 1; omega) (by rw [h₂cd, h₁cd]) h₂P
-        refine ⟨S', ?_, h'c, h'cd, h'P⟩
-        have hstep : TM2.step M ⟨some head, v, S⟩ = some ⟨some body, Flag.tag true, S₁⟩ := by
-          simp only [TM2.step, hHead, forHead, TM2.stepAux, h1, cnt_succ, List.head?_cons,
-            List.tail_cons, Option.isSome_some, Flag.untag_tag, Bool.cond_true,
-            update_of_ne (Ne.symm hc), h2, hS₁]
-        refine (Run.head hstep (hrun.trans hrun')).of_eq ?_
-        simp only [sumFrom]; omega
-  obtain ⟨S', hrun, h'c, h'cd, h'P⟩ := loop n 0 (by omega) v S hSc hScd h0
-  have hx :=
-    xfer_run hRest (single_nodupKeys uc) (by simpa using hc.symm) ucd n (Flag.tag false) S' h'cd
-  refine ⟨_, (hrun.trans hx).of_eq (by omega), ?_, ?_, ?_⟩
-  · rw [addU_single_self, update_of_ne hc, h'c, List.append_nil]
-  · rw [addU_single_ne _ _ _ (Ne.symm hc), update_self]
-  · exact hP n S' _ (fun k hk1 hk2 => by rw [addU_single_ne _ _ _ hk1, update_of_ne hk2]) h'P
+      S' c = cnt uc n ∧ S' cd = [] ∧ P n S' :=
+  forLoop_of_rel (Run M) id Run.trans hHead hRest hc n P hP cost hbody v S hSc hScd h0
 
 end For
 
@@ -1023,44 +1063,10 @@ theorem forLoop_reach {c cd : K} {uc : Γ c} {ucd : Γ cd} {head body rest next 
     (v : σ) (S : ∀ k, List (Γ k)) (hSc : S c = cnt uc n) (hScd : S cd = []) (h0 : P 0 S) :
     ∃ S' : ∀ k, List (Γ k),
       Reach M ⟨some head, v, S⟩ ⟨some next, Flag.tag false, S'⟩ ∧
-      S' c = cnt uc n ∧ S' cd = [] ∧ P n S' := by
-  have loop : ∀ j i, i + j = n → ∀ (v : σ) (S : ∀ k, List (Γ k)), S c = cnt uc j →
-      S cd = cnt ucd i → P i S → ∃ S' : ∀ k, List (Γ k),
-        Reach M ⟨some head, v, S⟩ ⟨some rest, Flag.tag false, S'⟩ ∧ S' c = [] ∧
-          S' cd = cnt ucd n ∧ P n S' := by
-    intro j
-    induction j with
-    | zero =>
-        intro i hi v S h1 h2 h3
-        obtain rfl : i = n := by omega
-        refine ⟨S, (Run.single ?_).reach, h1, h2, h3⟩
-        have hu : update S c [] = S := by rw [← cnt_zero uc, ← h1, update_eq_self]
-        simp only [hHead, forHead, TM2.stepAux, h1, cnt_zero, List.head?_nil, List.tail_nil,
-          Option.isSome_none, Flag.untag_tag, Bool.cond_false, hu]
-    | succ j ih =>
-        intro i hi v S h1 h2 h3
-        set S₁ := update (update S c (cnt uc j)) cd (ucd :: cnt ucd i) with hS₁
-        have h₁c : S₁ c = cnt uc (n - 1 - i) := by
-          rw [hS₁, update_of_ne hc, update_self]; congr 1; omega
-        have h₁cd : S₁ cd = cnt ucd (i + 1) := by rw [hS₁, update_self]; rfl
-        have h₁P : P i S₁ := hP i S S₁ (fun k hk1 hk2 => by
-          rw [hS₁, update_of_ne hk2, update_of_ne hk1]) h3
-        obtain ⟨v', S₂, hrun, h₂c, h₂cd, h₂P⟩ := hbody i (by omega) S₁ h₁c h₁cd h₁P
-        obtain ⟨S', hrun', h'c, h'cd, h'P⟩ := ih (i + 1) (by omega) v' S₂
-          (by rw [h₂c, h₁c]; congr 1; omega) (by rw [h₂cd, h₁cd]) h₂P
-        refine ⟨S', ?_, h'c, h'cd, h'P⟩
-        have hstep : TM2.step M ⟨some head, v, S⟩ = some ⟨some body, Flag.tag true, S₁⟩ := by
-          simp only [TM2.step, hHead, forHead, TM2.stepAux, h1, cnt_succ, List.head?_cons,
-            List.tail_cons, Option.isSome_some, Flag.untag_tag, Bool.cond_true,
-            update_of_ne (Ne.symm hc), h2, hS₁]
-        exact (Run.head hstep (Run.zero _)).reach.trans (hrun.trans hrun')
-  obtain ⟨S', hrun, h'c, h'cd, h'P⟩ := loop n 0 (by omega) v S hSc hScd h0
-  have hx := xfer_run hRest (single_nodupKeys uc) (by simpa using hc.symm) ucd n
-    (Flag.tag false) S' h'cd
-  refine ⟨_, hrun.trans hx.reach, ?_, ?_, ?_⟩
-  · rw [addU_single_self, update_of_ne hc, h'c, List.append_nil]
-  · rw [addU_single_ne _ _ _ (Ne.symm hc), update_self]
-  · exact hP n S' _ (fun k hk1 hk2 => by rw [addU_single_ne _ _ _ hk1, update_of_ne hk2]) h'P
+      S' c = cnt uc n ∧ S' cd = [] ∧ P n S' :=
+  -- `Reach` ignores the step count, so any `cost` will do
+  forLoop_of_rel (fun _ => Reach M) Run.reach Reach.trans hHead hRest hc n P hP (fun _ => 0)
+    hbody v S hSc hScd h0
 
 end Reach
 
@@ -1145,44 +1151,10 @@ theorem forLoop_le {c cd : K} {uc : Γ c} {ucd : Γ cd} {head body rest next : �
     ∃ S' : ∀ k, List (Γ k),
       RunLe M (n * (B + 1) + n + 2) ⟨some head, v, S⟩ ⟨some next, Flag.tag false, S'⟩ ∧
       S' c = cnt uc n ∧ S' cd = [] ∧ P n S' := by
-  have loop : ∀ j i, i + j = n → ∀ (v : σ) (S : ∀ k, List (Γ k)), S c = cnt uc j →
-      S cd = cnt ucd i → P i S → ∃ S' : ∀ k, List (Γ k),
-        RunLe M (j * (B + 1) + 1) ⟨some head, v, S⟩ ⟨some rest, Flag.tag false, S'⟩ ∧
-          S' c = [] ∧ S' cd = cnt ucd n ∧ P n S' := by
-    intro j
-    induction j with
-    | zero =>
-        intro i hi v S h1 h2 h3
-        obtain rfl : i = n := by omega
-        refine ⟨S, (Run.single ?_).le (by omega), h1, h2, h3⟩
-        have hu : update S c [] = S := by rw [← cnt_zero uc, ← h1, update_eq_self]
-        simp only [hHead, forHead, TM2.stepAux, h1, cnt_zero, List.head?_nil, List.tail_nil,
-          Option.isSome_none, Flag.untag_tag, Bool.cond_false, hu]
-    | succ j ih =>
-        intro i hi v S h1 h2 h3
-        set S₁ := update (update S c (cnt uc j)) cd (ucd :: cnt ucd i) with hS₁
-        have h₁c : S₁ c = cnt uc (n - 1 - i) := by
-          rw [hS₁, update_of_ne hc, update_self]; congr 1; omega
-        have h₁cd : S₁ cd = cnt ucd (i + 1) := by rw [hS₁, update_self]; rfl
-        have h₁P : P i S₁ := hP i S S₁ (fun k hk1 hk2 => by
-          rw [hS₁, update_of_ne hk2, update_of_ne hk1]) h3
-        obtain ⟨v', S₂, hrun, h₂c, h₂cd, h₂P⟩ := hbody i (by omega) S₁ h₁c h₁cd h₁P
-        obtain ⟨S', hrun', h'c, h'cd, h'P⟩ := ih (i + 1) (by omega) v' S₂
-          (by rw [h₂c, h₁c]; congr 1; omega) (by rw [h₂cd, h₁cd]) h₂P
-        refine ⟨S', ?_, h'c, h'cd, h'P⟩
-        have hstep : TM2.step M ⟨some head, v, S⟩ = some ⟨some body, Flag.tag true, S₁⟩ := by
-          simp only [TM2.step, hHead, forHead, TM2.stepAux, h1, cnt_succ, List.head?_cons,
-            List.tail_cons, Option.isSome_some, Flag.untag_tag, Bool.cond_true,
-            update_of_ne (Ne.symm hc), h2, hS₁]
-        refine (((Run.head hstep (Run.zero _)).le le_rfl).trans (hrun.trans hrun')).mono ?_
-        rw [Nat.succ_mul]; omega
-  obtain ⟨S', hrun, h'c, h'cd, h'P⟩ := loop n 0 (by omega) v S hSc hScd h0
-  have hx := xfer_run hRest (single_nodupKeys uc) (by simpa using hc.symm) ucd n
-    (Flag.tag false) S' h'cd
-  refine ⟨_, (hrun.trans (hx.le le_rfl)).mono (by omega), ?_, ?_, ?_⟩
-  · rw [addU_single_self, update_of_ne hc, h'c, List.append_nil]
-  · rw [addU_single_ne _ _ _ (Ne.symm hc), update_self]
-  · exact hP n S' _ (fun k hk1 hk2 => by rw [addU_single_ne _ _ _ hk1, update_of_ne hk2]) h'P
+  -- with every body run bounded by `B`, the bound is `∑_{i < n} (B + 1) = n * (B + 1)`
+  simpa only [sumFrom_const] using
+    forLoop_of_rel (RunLe M) (fun h => h.le le_rfl) RunLe.trans hHead hRest hc n P hP
+      (fun _ => B) hbody v S hSc hScd h0
 
 end Bound
 

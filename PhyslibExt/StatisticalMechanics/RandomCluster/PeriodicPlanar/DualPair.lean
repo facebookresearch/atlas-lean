@@ -235,6 +235,7 @@ noncomputable def swap
 
 /-! ## C. Auxiliary counting and measure facts -/
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.shift_ne_of_ne
     (E : PeriodicPlaneEmbedding P) {z : Site 2} (hz : z ≠ 0) (x : V) :
     P.shift z x ≠ x := by
@@ -247,6 +248,7 @@ lemma PeriodicPlaneEmbedding.shift_ne_of_ne
     exact add_left_cancel hcancel
   exact hz (E.period_injective (hperiod.trans E.period.map_zero.symm))
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitBox_card_le_quadratic
     (P : PeriodicGraph V) (n : ℕ) :
     (P.orbitBox n).card ≤ (2 * n + 1) ^ 2 * P.fundamentalDomain.card := by
@@ -260,7 +262,7 @@ lemma PeriodicGraph.orbitBox_card_le_quadratic
       rw [Finset.card_product, ← boxSV_boxF_eq_toFinset, boxSV_card_boxF]
 
 lemma probabilityMeasure_eq_of_finiteCylinder_real_eq
-    {E : Type*} [Countable E]
+    {E : Type*}
     (mu nu : ProbabilityMeasure (ConfigSpace E))
     (h : ∀ (s : Finset E) (S : Set (∀ _i : s, Bool)),
       (mu : Measure (ConfigSpace E)).real (cylinder s S) =

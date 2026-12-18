@@ -161,7 +161,7 @@ private theorem integrable_of_withDensity {m : Measure ℝ} [IsFiniteMeasure m] 
     ← withDensity_apply _ MeasurableSet.univ, ← hm]
   exact measure_lt_top m univ
 
-private theorem measureReal_eq_setIntegral_of_withDensity {m : Measure ℝ} [IsFiniteMeasure m]
+private theorem measureReal_eq_setIntegral_of_withDensity {m : Measure ℝ}
     {g : ℝ → ℝ} (hg0 : ∀ t, 0 ≤ g t) (hgm : Measurable g)
     (hm : m = volume.withDensity fun t => ENNReal.ofReal (g t)) {A : Set ℝ} (hA : MeasurableSet A) :
     m.real A = ∫ t in A, g t := by

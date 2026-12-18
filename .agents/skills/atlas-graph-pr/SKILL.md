@@ -50,6 +50,9 @@ request's base branch.
   proof, dependency, citation or attribution that the sources do not support;
   the docstrings and comments of existing Lean locate code but never replace
   the source.
+- Write what a source says in your own words, credited with a locator; copy
+  text verbatim only if the source is in the public domain or under a
+  permissive license ([atlas-quoting-sources](../atlas-quoting-sources/SKILL.md)).
 - Never delete or reverse a real dependency to break a cycle.
 - Split a large source by independent sections among agents, with one owner
   for its coverage and the consistency of its dependencies.

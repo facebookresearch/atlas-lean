@@ -145,7 +145,6 @@ private theorem mainRun_validRange
     (pre call : MergeState κ ν) (scanned : Nat) (run : PendingRun)
     (hlayout : PendingLayout pre scanned)
     (hdata : call.data = pre.data)
-    (_hbase : pre.basekeys ≤ run.base)
     (hend : run.endIndex ≤ pre.basekeys + scanned) :
     (GallopKeySource.main call.data (Int.ofNat run.base)).ValidRange
       run.len.toNat := by
@@ -275,15 +274,9 @@ private theorem requestBound_of_callsiteEvidence
       _ ≤ call.right.endIndex := by simp [PendingRun.endIndex]
       _ ≤ pre.basekeys + scanned := hgeometry.rightEnd
   have hleftValid := mainRun_validRange pre call.state scanned call.left
-    hlayout hevidence.data_eq hgeometry.leftBase
-    hleftEnd
-  have hrightBase : pre.basekeys ≤ call.right.base := by
-    calc
-      pre.basekeys ≤ call.left.base := hgeometry.leftBase
-      _ ≤ call.left.endIndex := by simp [PendingRun.endIndex]
-      _ = call.right.base := hgeometry.adjacent
+    hlayout hevidence.data_eq hleftEnd
   have hrightValid := mainRun_validRange pre call.state scanned call.right
-    hlayout hevidence.data_eq hrightBase hgeometry.rightEnd
+    hlayout hevidence.data_eq hgeometry.rightEnd
   have hleftMax : call.left.len.toNat ≤ PY_LIST_MAX := by
     omega
   have hrightMax : call.right.len.toNat ≤ PY_LIST_MAX := by
