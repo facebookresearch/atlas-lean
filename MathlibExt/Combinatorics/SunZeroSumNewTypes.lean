@@ -25,7 +25,8 @@ public import Mathlib.Tactic.Ring
 For `r ≥ 1` and `n ≥ 2`, the invariant `s_r(n)` measures how long a sequence of vectors in `ℤ^r`
 must be, when no term is divisible by `n`, before it is forced to contain `n` terms whose sum is
 divisible by `n` in every coordinate but not by `n²` in some coordinate.
-In *On zero-sum problems of new types* (arXiv:2606.18234, Conjecture 1.2), Sun conjectured `s₂(n) = 4n + 1` for every `n > 2`.
+In *On zero-sum problems of new types* (arXiv:2606.18234, Conjecture 1.2), Sun conjectured
+`s₂(n) = 4n + 1` for every `n > 2`.
 
 This file formalizes the two-dimensional construction of Y. Li, S. Ling, Z. Sun and S. Zhu,
 *Proofs and disproofs of some conjectures on zero-sum problems of new types*
