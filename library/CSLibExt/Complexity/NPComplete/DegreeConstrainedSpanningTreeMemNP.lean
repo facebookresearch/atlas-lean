@@ -23,7 +23,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Combinatorics.SimpleGraph.Metric
+import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
 # DEGREE-CONSTRAINED SPANNING TREE belongs to NP
@@ -392,27 +392,21 @@ private theorem check_complete {i : DegreeConstrainedSpanningTreeInstance} (hw :
     have hm := List.mem_of_mem_take he
     exact (incident_iff e v).mp (List.mem_filter.mp hm).2
   have hLsub : ∀ v, ∀ j ∈ Lof v, j ∈ I := fun v j hj => List.mem_of_mem_filter hj
-  -- Parents: a neighbor closer to `0`, from a shortest walk to `0`.
+  -- Parents: a neighbor one step closer to `0` (`SimpleGraph.exists_parent`).
   let r : Fin n := ⟨0, hn⟩
   have hparent : ∀ x : Fin n, ∃ p : Fin n, x ≠ r →
       (Cslib.Complexity.Karp.edgeGraph n T).Adj x p ∧
-        (Cslib.Complexity.Karp.edgeGraph n T).dist p r <
-          (Cslib.Complexity.Karp.edgeGraph n T).dist x r := by
+        (Cslib.Complexity.Karp.edgeGraph n T).dist r p <
+          (Cslib.Complexity.Karp.edgeGraph n T).dist r x := by
     intro x
     by_cases hx : x = r
     · exact ⟨x, fun h => absurd hx h⟩
-    · obtain ⟨w, hwl⟩ := hconn.exists_walk_length_eq_dist x r
-      cases w with
-      | nil => exact absurd rfl hx
-      | cons h w' =>
-        refine ⟨_, fun _ => ⟨h, ?_⟩⟩
-        have := SimpleGraph.dist_le w'
-        simp only [SimpleGraph.Walk.length_cons] at hwl
-        omega
+    · obtain ⟨p, hadj, hd⟩ := SimpleGraph.exists_parent hconn hx
+      exact ⟨p, fun _ => ⟨hadj, by omega⟩⟩
   choose par hpar using hparent
-  have hdist : ∀ x : Fin n, (Cslib.Complexity.Karp.edgeGraph n T).dist x r < n := by
+  have hdist : ∀ x : Fin n, (Cslib.Complexity.Karp.edgeGraph n T).dist r x < n := by
     intro x
-    obtain ⟨p, hp, hlen⟩ := hconn.exists_path_of_dist x r
+    obtain ⟨p, hp, hlen⟩ := hconn.exists_path_of_dist r x
     have := hp.length_lt
     simp only [Fintype.card_fin] at this
     omega
@@ -425,7 +419,7 @@ private theorem check_complete {i : DegreeConstrainedSpanningTreeInstance} (hw :
     rw [(List.nodup_finRange n).mem_erase_iff]
     simp
   let P : List Entry := V.map fun x : Fin n =>
-    ((x : ℕ), (Cslib.Complexity.Karp.edgeGraph n T).dist x r, (par x : ℕ), Lof x)
+    ((x : ℕ), (Cslib.Complexity.Karp.edgeGraph n T).dist r x, (par x : ℕ), Lof x)
   refine ⟨(I, Lof 0, P), ?_, ?_⟩
   · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.not_eq_true',
       decide_eq_false_iff_not]
