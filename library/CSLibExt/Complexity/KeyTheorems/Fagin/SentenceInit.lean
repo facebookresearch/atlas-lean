@@ -716,11 +716,12 @@ theorem mul_add_lt_sq {n : ℕ} (a b : Fin n) : a.val * n + b.val < n * n := by
 /-- **The first row, read off the relations.** Under the standard interpretation, the size
 assumptions and well-formed data, let $(n, t)$ be a graph with $|t| = n^2$ whose edges are given by
 relation symbol $0$, let every coefficient of the certificate bound be below $n$, and let
-$X + p(X) + 2 \le n^{k_2}$ for $X = 2\,\mathrm{size}(n) + 1 + 3n^2$. If the tableau relations are
-functional and the first row with its constants holds, then there is a certificate $y$ with
-$|y| \le p(X)$ such that the label/state code read off the relations at time $0$ is the initial one
-and the cell code at time $0$, stack $s$ and depth $j < n^{k_2}$ is the input-stack code of the
-first row for $(n, t)$ and $y$ on the input stack and $0$ on every other stack. -/
+$X + p(X) + 2 \le n^{k_2}$ for $X = 2b + 1 + 3n^2$, where $b$ is the number of binary digits of $n$.
+If the tableau relations are functional and the first row with its constants holds, then there is a
+certificate $y$ with $|y| \le p(X)$ such that the label/state code read off the relations at time
+$0$ is the initial one and the cell code at time $0$, stack $s$ and depth $j < n^{k_2}$ is the
+input-stack code of the first row for $(n, t)$ and $y$ on the input stack and $0$ on every other
+stack. -/
 theorem constPart_sound (hS : Std D S) (hL : Large D (n := n)) (hW : WF D) {t : List Bool}
     (ht : t.length = n * n)
     (hedge : ∀ a b : Fin n, S 0 [a, b] ↔ t.getD (a.val * n + b.val) false = true)
@@ -863,11 +864,11 @@ theorem constPart_sound (hS : Std D S) (hL : Large D (n := n)) (hW : WF D) {t : 
 /-- **Relations describing the first row satisfy its constraints.** Under the standard
 interpretation, the size assumptions and well-formed data, let $(n, t)$ be a graph with $|t| = n^2$
 whose edges are given by relation symbol $0$, let every coefficient of the certificate bound be
-below $n$, let $X + p(X) + 2 \le n^{k_2}$ for $X = 2\,\mathrm{size}(n) + 1 + 3n^2$, and let $y$ be a
-certificate with $|y| \le p(X)$. If at the time step of value $0$ the label/state relations hold
-exactly for the initial code and the cell relations exactly for the input-stack codes of the first
-row for $(n, t)$ and $y$ on the input stack and the empty code on the other stacks, then the first
-row with its constants holds, for every assignment. -/
+below $n$, let $X + p(X) + 2 \le n^{k_2}$ for $X = 2b + 1 + 3n^2$, where $b$ is the number of binary
+digits of $n$, and let $y$ be a certificate with $|y| \le p(X)$. If at the time step of value $0$
+the label/state relations hold exactly for the initial code and the cell relations exactly for the
+input-stack codes of the first row for $(n, t)$ and $y$ on the input stack and the empty code on the
+other stacks, then the first row with its constants holds, for every assignment. -/
 theorem constPart_complete (hS : Std D S) (hL : Large D (n := n)) (hW : WF D) {t : List Bool}
     (ht : t.length = n * n)
     (hedge : ∀ a b : Fin n, S 0 [a, b] ↔ t.getD (a.val * n + b.val) false = true)

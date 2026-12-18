@@ -275,9 +275,9 @@ private theorem bitEncode_graph (n : ℕ) (t : List Bool) :
   rfl
 
 /-- **Bit layout of the canonical encoding of a graph.** For a graph $(n, t)$ and a position $j$:
-below $2\,\mathrm{size}(n)$, the bit one at even positions and bit $\lfloor j/2 \rfloor$ of $n$ at
-odd positions; the bit zero at position $2\,\mathrm{size}(n)$; then, for each entry $b$ of $t$, the
-three bits one, $b$, zero; and nothing past the end. -/
+below $2b$, where $b$ is the number of binary digits of $n$, the bit one at even positions and bit
+$\lfloor j/2 \rfloor$ of $n$ at odd positions; the bit zero at position $2b$; then, for each entry
+$e$ of $t$, the three bits one, $e$, zero; and nothing past the end. -/
 def xLayout (n : ℕ) (t : List Bool) (j : ℕ) : Option Bool :=
   if j < 2 * n.size then some (if j % 2 = 0 then true else n.testBit (j / 2))
   else if j = 2 * n.size then some false

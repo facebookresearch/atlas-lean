@@ -165,11 +165,12 @@ private theorem cell_initList_graphInput (p : Polynomial ℕ) (k1 k2 n : ℕ) (t
 
 /-- **Acceptance as an accepting tableau.** Let $V$ be a polynomial-time machine computing a
 relation on pairs of bit strings, with time bound $q$, let $p$ be a polynomial, $(n, t)$ a graph
-with $|t| = n^2$, and $X = 2\,\mathrm{size}(n) + 1 + 3n^2$ the length of the canonical encoding $x$
-of $(n, t)$. Suppose $q(X + 1 + p(X)) \le T$ and $X + 1 + p(X) + (T + 1) d + 1 \le H$, where $d$ is
-the window depth of $V$. Then some certificate $y$ with $|y| \le p(X)$ makes $V$ accept $(x, y)$ if
-and only if, for some certificate $y$ with $|y| \le p(X)$, the tableau data of $V$ has an accepting
-tableau with $T + 1$ rows and stack cap $H$ for $(n, t)$ and $y$. -/
+with $|t| = n^2$, $b$ the number of binary digits of $n$, and $X = 2b + 1 + 3n^2$ the length of the
+canonical encoding $x$ of $(n, t)$. Suppose $q(X + 1 + p(X)) \le T$ and
+$X + 1 + p(X) + (T + 1) d + 1 \le H$, where $d$ is the window depth of $V$. Then some certificate
+$y$ with $|y| \le p(X)$ makes $V$ accept $(x, y)$ if and only if, for some certificate $y$ with
+$|y| \le p(X)$, the tableau data of $V$ has an accepting tableau with $T + 1$ rows and stack cap $H$
+for $(n, t)$ and $y$. -/
 theorem tabOK_iff (p : Polynomial ℕ) (k1 k2 : ℕ) (n : ℕ) (t : List Bool) (ht : t.length = n * n)
     (T H : ℕ)
     (hT : V.time.eval

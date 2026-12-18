@@ -197,9 +197,9 @@ variable {K : Set FaginGraph} {p : Polynomial ℕ} {R : List Bool × List Bool �
   (V : TM2ComputableInPolyTime Verifier.pairEncode (fun b : Bool => [b]) R)
 
 /-- **Size conditions for the tableau sentence.** For a verifier $V$ with window depth $d$ and time
-bound $q$, a certificate bound $p$, exponents $k_1$, $k_2$ and a number $n$ of vertices, with
-$X = 2\,\mathrm{size}(n) + 1 + 3n^2$: $n \ge 2$, $k_1 \ge 1$, $k_2 \ge 3$, $d < n$, every
-coefficient of $p$ is below $n$, $q(X + 1 + p(X)) \le n^{k_1} - 1$, and
+bound $q$, a certificate bound $p$, exponents $k_1$, $k_2$ and a number $n$ of vertices, with $b$
+the number of binary digits of $n$ and $X = 2b + 1 + 3n^2$: $n \ge 2$, $k_1 \ge 1$, $k_2 \ge 3$,
+$d < n$, every coefficient of $p$ is below $n$, $q(X + 1 + p(X)) \le n^{k_1} - 1$, and
 $X + 1 + p(X) + n^{k_1} d + 1 \le n^{k_2}$. -/
 structure Params (p : Polynomial ℕ) (k1 k2 n : ℕ) : Prop where
   two_le : 2 ≤ n
