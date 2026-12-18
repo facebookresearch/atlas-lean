@@ -151,42 +151,42 @@ private theorem toeplitzSliceFun_of_nonpos {k : ℤ} (hk : k ≤ 0) (x : ℕ →
   rw [h1]
   exact Int.toNat_natCast _
 
+/-- For an integer `k ≥ 0` and `x : ℓ²(ℕ, 𝕜)` over an `RCLike` scalar type `𝕜`,
+the squared norms of the slice of `x` have sum `‖x‖ ^ 2`: they are the squared
+norms of `x` reindexed along `j ↦ j + k.toNat`, and vanish off that range. -/
+private theorem toeplitz_hasSum_normSq_sliceFun_of_nonneg {k : ℤ} (hk : 0 ≤ k)
+    (x : ℓ²(ℕ, 𝕜)) :
+    HasSum (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) (‖x‖ ^ 2) := by
+  apply (Function.Injective.hasSum_iff (g := fun j => j + k.toNat)
+    (by intro j₁ j₂ h; simpa using h) ?_).mp
+  · have hcomp : (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) ∘
+        (fun j => j + k.toNat) = fun j => ‖(x : ℕ → 𝕜) j‖ ^ 2 := by
+      funext j
+      simp only [Function.comp_apply]
+      rw [toeplitzSliceFun_add_of_nonneg hk]
+    rw [hcomp]
+    simpa only [show (2 : ℝ≥0∞).toReal = (2 : ℝ) by norm_num, Real.rpow_two] using
+      lp.hasSum_norm (p := (2 : ℝ≥0∞)) (by norm_num) x
+  · intro i hi
+    by_cases hle : k ≤ (i : ℤ)
+    · exfalso
+      apply hi
+      refine ⟨i - k.toNat, ?_⟩
+      have hm : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
+      have hmi : k.toNat ≤ i := by
+        have hle' : ((k.toNat : ℤ)) ≤ (i : ℤ) := by rw [hm]; exact hle
+        exact_mod_cast hle'
+      dsimp only
+      omega
+    · rw [toeplitzSliceFun_eq_zero_of_not_le hle]
+      simp
+
 /-- Summability of the squared norms of a sliced sequence. -/
 private theorem toeplitz_summable_normSq_sliceFun {k : ℤ} {x : ℓ²(ℕ, 𝕜)} :
     Summable fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2 := by
   by_cases hk : 0 ≤ k
-  · -- The sliced norms are a reindexing of the original norms.
-    have hHas : HasSum (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) (‖x‖ ^ 2) := by
-      apply (Function.Injective.hasSum_iff (g := fun j => j + k.toNat)
-        (by intro j₁ j₂ h; simpa using h) ?_).mp
-      · have hcomp : (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) ∘
-            (fun j => j + k.toNat) = fun j => ‖(x : ℕ → 𝕜) j‖ ^ 2 := by
-          funext j
-          simp only [Function.comp_apply]
-          rw [toeplitzSliceFun_add_of_nonneg hk]
-        rw [hcomp]
-        rw [toeplitz_normSq_eq_tsum x]
-        exact (toeplitz_summable_normSq_of_memℓp (lp.memℓp x)).hasSum
-      · intro i hi
-        by_cases hle : k ≤ (i : ℤ)
-        · exfalso
-          apply hi
-          refine ⟨i - k.toNat, ?_⟩
-          have hm : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
-          have hmi : k.toNat ≤ i := by
-            have hle' : ((k.toNat : ℤ)) ≤ (i : ℤ) := by rw [hm]; exact hle
-            exact_mod_cast hle'
-          dsimp only
-          omega
-        · rw [toeplitzSliceFun_eq_zero_of_not_le hle]
-          simp
-    exact hHas.summable
-  · have hk' : k ≤ 0 := le_of_lt (not_le.mp hk)
-    have heq : (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) =
-        fun i => ‖(x : ℕ → 𝕜) (i + (-k).toNat)‖ ^ 2 := by
-      funext i
-      rw [toeplitzSliceFun_of_nonpos hk']
-    rw [heq]
+  · exact (toeplitz_hasSum_normSq_sliceFun_of_nonneg hk x).summable
+  · simp_rw [toeplitzSliceFun_of_nonpos (le_of_lt (not_le.mp hk))]
     exact (summable_nat_add_iff ((-k).toNat)).mpr
       (toeplitz_summable_normSq_of_memℓp (lp.memℓp x))
 
@@ -194,37 +194,8 @@ private theorem toeplitz_summable_normSq_sliceFun {k : ℤ} {x : ℓ²(ℕ, 𝕜
 private theorem toeplitz_tsum_normSq_slice_le {k : ℤ} (x : ℓ²(ℕ, 𝕜)) :
     ∑' i, ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2 ≤ ∑' i, ‖(x : ℕ → 𝕜) i‖ ^ 2 := by
   by_cases hk : 0 ≤ k
-  · have hHas : HasSum (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) (‖x‖ ^ 2) := by
-      apply (Function.Injective.hasSum_iff (g := fun j => j + k.toNat)
-        (by intro j₁ j₂ h; simpa using h) ?_).mp
-      · have hcomp : (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) ∘
-            (fun j => j + k.toNat) = fun j => ‖(x : ℕ → 𝕜) j‖ ^ 2 := by
-          funext j
-          simp only [Function.comp_apply]
-          rw [toeplitzSliceFun_add_of_nonneg hk]
-        rw [hcomp]
-        rw [toeplitz_normSq_eq_tsum x]
-        exact (toeplitz_summable_normSq_of_memℓp (lp.memℓp x)).hasSum
-      · intro i hi
-        by_cases hle : k ≤ (i : ℤ)
-        · exfalso
-          apply hi
-          refine ⟨i - k.toNat, ?_⟩
-          have hm : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
-          have hmi : k.toNat ≤ i := by
-            have hle' : ((k.toNat : ℤ)) ≤ (i : ℤ) := by rw [hm]; exact hle
-            exact_mod_cast hle'
-          dsimp only
-          omega
-        · rw [toeplitzSliceFun_eq_zero_of_not_le hle]
-          simp
-    rw [hHas.tsum_eq, toeplitz_normSq_eq_tsum]
-  · have hk' : k ≤ 0 := le_of_lt (not_le.mp hk)
-    have heq : (fun i => ‖toeplitzSliceFun k (x : ℕ → 𝕜) i‖ ^ 2) =
-        fun i => ‖(x : ℕ → 𝕜) (i + (-k).toNat)‖ ^ 2 := by
-      funext i
-      rw [toeplitzSliceFun_of_nonpos hk']
-    rw [heq]
+  · rw [(toeplitz_hasSum_normSq_sliceFun_of_nonneg hk x).tsum_eq, toeplitz_normSq_eq_tsum]
+  · simp_rw [toeplitzSliceFun_of_nonpos (le_of_lt (not_le.mp hk))]
     have hsum := toeplitz_summable_normSq_of_memℓp (lp.memℓp x)
     have h := hsum.sum_add_tsum_nat_add ((-k).toNat)
     calc ∑' i, ‖(x : ℕ → 𝕜) (i + (-k).toNat)‖ ^ 2

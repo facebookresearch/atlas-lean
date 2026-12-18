@@ -228,6 +228,21 @@ private lemma exists_delta_match_aroots (f : K'[X]) (hf : f.Monic)
   rw [← hspec]
   exact hfin
 
+/-- Let $K$ be a field and $f \in K[X]$ monic, irreducible and separable. Every root
+$\alpha \in \overline{K}$ of $f$ is separable over $K$ and satisfies $[K(\alpha) : K] = \deg f$,
+since its minimal polynomial is $f$. -/
+private lemma isSeparable_and_finrank_adjoin_of_aeval_eq_zero
+    (K : Type*) [Field K] (f : K[X]) (hf : f.Monic) (hirr : Irreducible f)
+    (hsep : f.Separable) (α : AlgebraicClosure K) (hαroot : aeval α f = 0) :
+    IsSeparable K α ∧ Module.finrank K (IntermediateField.adjoin K {α}) = f.natDegree := by
+  have hαint : IsIntegral K α := (Algebra.IsAlgebraic.isAlgebraic α).isIntegral
+  have hmin_eq : minpoly K α = f := (minpoly.eq_of_irreducible_of_monic hirr hαroot hf).symm
+  constructor
+  · unfold IsSeparable
+    rw [hmin_eq]
+    exact hsep
+  · rw [IntermediateField.adjoin.finrank hαint, hmin_eq]
+
 /-- **Closest conjugate roots of nearby monic polynomials.** Let $K$ be a complete nontrivially
 normed field whose norm is ultrametric, with algebraic closure $\overline{K}$, and let
 $f \in K[X]$ be monic, irreducible and separable. Then there is a real $\delta > 0$ such that for
@@ -289,20 +304,11 @@ theorem exists_isClosestConjugate_root_of_l1Norm_sub_lt
       (ne_of_lt hltNorm)
     rw [heq, hmax, max_eq_right (le_of_lt hltNorm)]
     exact hltNorm
-  have hαint : IsIntegral K α := (Algebra.IsAlgebraic.isAlgebraic α).isIntegral
-  have hmin_eq : minpoly K α = f := by
-    have hmin_dvd : minpoly K α ∣ f := minpoly.dvd K α hαroot
-    exact Polynomial.eq_of_monic_of_associated (minpoly.monic hαint) hf
-      ((minpoly.irreducible hαint).associated_of_dvd hirr hmin_dvd)
-  have hαsep : IsSeparable K α := by
-    unfold IsSeparable
-    rw [hmin_eq]
-    exact hsep
+  obtain ⟨hαsep, hrankα⟩ :=
+    isSeparable_and_finrank_adjoin_of_aeval_eq_zero K f hf hirr hsep α hαroot
   have hle : IntermediateField.adjoin K {α} ≤
       IntermediateField.adjoin K {β} := hclosest.adjoin_le hαsep
   have hβint : IsIntegral K β := (Algebra.IsAlgebraic.isAlgebraic β).isIntegral
-  have hrankα : Module.finrank K (IntermediateField.adjoin K {α}) = f.natDegree := by
-    rw [IntermediateField.adjoin.finrank hαint, hmin_eq]
   have hrankβ_le : Module.finrank K (IntermediateField.adjoin K {β}) ≤ f.natDegree := by
     rw [IntermediateField.adjoin.finrank hβint]
     calc
@@ -343,14 +349,9 @@ theorem exists_pos_irreducible_and_separable_of_l1Norm_sub_lt
   obtain ⟨β, hβ⟩ :=
     IsAlgClosed.exists_aeval_eq_zero (AlgebraicClosure K) g hg_degree_ne
   obtain ⟨α, hαroot, _, hadjoin⟩ := hmain g hg hlt0 β hβ
-  have hαint : IsIntegral K α := (Algebra.IsAlgebraic.isAlgebraic α).isIntegral
+  obtain ⟨hαsep, hrankα⟩ :=
+    isSeparable_and_finrank_adjoin_of_aeval_eq_zero K f hf hirr hsep α hαroot
   have hβint : IsIntegral K β := (Algebra.IsAlgebraic.isAlgebraic β).isIntegral
-  have hminα : minpoly K α = f := by
-    have hmin_dvd : minpoly K α ∣ f := minpoly.dvd K α hαroot
-    exact Polynomial.eq_of_monic_of_associated (minpoly.monic hαint) hf
-      ((minpoly.irreducible hαint).associated_of_dvd hirr hmin_dvd)
-  have hrankα : Module.finrank K (IntermediateField.adjoin K {α}) = f.natDegree := by
-    rw [IntermediateField.adjoin.finrank hαint, hminα]
   have hrankβ : Module.finrank K (IntermediateField.adjoin K {β}) = f.natDegree := by
     rw [← hadjoin]
     exact hrankα
@@ -366,10 +367,6 @@ theorem exists_pos_irreducible_and_separable_of_l1Norm_sub_lt
   · rw [hg_eq_min]
     exact minpoly.irreducible hβint
   · rw [hg_eq_min]
-    have hαsep : IsSeparable K α := by
-      unfold IsSeparable
-      rw [hminα]
-      exact hsep
     have : Algebra.IsSeparable K (IntermediateField.adjoin K {α}) :=
       (IntermediateField.isSeparable_adjoin_simple_iff_isSeparable K
         (AlgebraicClosure K)).mpr hαsep

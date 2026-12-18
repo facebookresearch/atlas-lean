@@ -134,6 +134,14 @@ private lemma block_hasDerivAt (s u : ℝ) (hN : 1 + u * s + u ^ 2 ≠ 0)
   rw [e1, e2] at hadd
   exact hadd
 
+/-- For real $a, b, X, Y, D, K$ with $aX + bY = 4K$, we have $\frac{a}{16} \cdot \frac{X}{D} +
+\frac{b}{16} \cdot \frac{Y}{D} = \frac{K/4}{D}$. -/
+private lemma add_scaled_fractions_of_numerator_eq {a b X Y D K : ℝ}
+    (h : a * X + b * Y = 4 * K) :
+    a / 16 * (X / D) + b / 16 * (Y / D) = K / 4 / D := by
+  have hK : 4 * K / 16 = K / 4 := by ring
+  rw [div_mul_div_comm, div_mul_div_comm, ← add_div, h, div_mul_eq_div_div, hK]
+
 /-- **Ramanujan's closed form for $\int_0^x du/(1 + u^8)$ (Chapter 8, Entry 14(vii)).** Put
 $s_\pm = \sqrt{2 \pm \sqrt2}$ and, for real $x$,
 $R_\pm(x) = \frac{1 + s_\pm x + x^2}{1 - s_\pm x + x^2}$. For every real $x$ with $|x| < 1$, the
@@ -186,10 +194,7 @@ theorem ramanujan_part1_ch8_entry14_vii_integral8 (x : ℝ) (hx : |x| < 1) :
   have hs2lt : (Real.sqrt (2 - Real.sqrt 2)) ^ 2 < 4 := by
     rw [hs2sq]
     linarith
-  have hx2 : x ^ 2 < 1 := by
-    have h1 : (0 : ℝ) < 1 - x := by linarith [abs_lt.mp hx]
-    have h2 : (0 : ℝ) < 1 + x := by linarith [abs_lt.mp hx]
-    nlinarith [mul_pos h1 h2]
+  have hx2 : x ^ 2 < 1 := (sq_lt_one_iff_abs_lt_one x).mpr hx
   have hQx : (1 : ℝ) - x ^ 2 ≠ 0 := ne_of_gt (by linarith)
   have hN1x : (0 : ℝ) < 1 + x * Real.sqrt (2 + Real.sqrt 2) + x ^ 2 :=
     (quad_pos hs1lt).1
@@ -240,10 +245,7 @@ theorem ramanujan_part1_ch8_entry14_vii_integral8 (x : ℝ) (hx : |x| < 1) :
         constructor <;> linarith [abs_lt.mp hx]
       · rw [abs_lt]
         constructor <;> linarith [abs_lt.mp hx]
-    have hu2 : u ^ 2 < 1 := by
-      have h1 : (0 : ℝ) < 1 - u := by linarith [abs_lt.mp hu1]
-      have h2 : (0 : ℝ) < 1 + u := by linarith [abs_lt.mp hu1]
-      nlinarith [mul_pos h1 h2]
+    have hu2 : u ^ 2 < 1 := (sq_lt_one_iff_abs_lt_one u).mpr hu1
     have hQu : (1 : ℝ) - u ^ 2 ≠ 0 := ne_of_gt (by linarith)
     have hN1 : (1 : ℝ) + u * Real.sqrt (2 + Real.sqrt 2) + u ^ 2 ≠ 0 :=
       ne_of_gt (quad_pos hs1lt).1
@@ -331,60 +333,6 @@ theorem ramanujan_part1_ch8_entry14_vii_integral8 (x : ℝ) (hx : |x| < 1) :
             (2 * Real.sqrt (2 - Real.sqrt 2) * (1 - u ^ 2))
           = 4 * (2 + Real.sqrt 2 * u ^ 2) := by
         linear_combination (2 * (1 + u ^ 2)) * hs1sq + (2 * (1 - u ^ 2)) * hs2sq
-      have gA : Real.sqrt (2 + Real.sqrt 2) / 16 *
-            (2 * Real.sqrt (2 + Real.sqrt 2) * (1 - u ^ 2) /
-              (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)) +
-          Real.sqrt (2 - Real.sqrt 2) / 16 *
-            (2 * (Real.sqrt (2 - Real.sqrt 2) * (1 + u ^ 2) /
-              (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)))
-          = ((2 - Real.sqrt 2 * u ^ 2) / 4) /
-            (1 - Real.sqrt 2 * u ^ 2 + u ^ 4) := by
-        have eA : Real.sqrt (2 + Real.sqrt 2) / 16 *
-              (2 * Real.sqrt (2 + Real.sqrt 2) * (1 - u ^ 2) /
-                (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)) +
-            Real.sqrt (2 - Real.sqrt 2) / 16 *
-              (2 * (Real.sqrt (2 - Real.sqrt 2) * (1 + u ^ 2) /
-                (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)))
-            = (Real.sqrt (2 + Real.sqrt 2) *
-                (2 * Real.sqrt (2 + Real.sqrt 2) * (1 - u ^ 2)) +
-              Real.sqrt (2 - Real.sqrt 2) *
-                (2 * (Real.sqrt (2 - Real.sqrt 2) * (1 + u ^ 2)))) /
-              (16 * (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)) := by
-          field_simp
-        have eA' : ((2 - Real.sqrt 2 * u ^ 2) / 4) /
-              (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)
-            = (4 * (2 - Real.sqrt 2 * u ^ 2)) /
-              (16 * (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)) := by
-          field_simp
-          ring
-        rw [eA, eA', keyA]
-      have gB : Real.sqrt (2 + Real.sqrt 2) / 16 *
-            (2 * (Real.sqrt (2 + Real.sqrt 2) * (1 + u ^ 2) /
-              (1 + Real.sqrt 2 * u ^ 2 + u ^ 4))) +
-          Real.sqrt (2 - Real.sqrt 2) / 16 *
-            (2 * Real.sqrt (2 - Real.sqrt 2) * (1 - u ^ 2) /
-              (1 + Real.sqrt 2 * u ^ 2 + u ^ 4))
-          = ((2 + Real.sqrt 2 * u ^ 2) / 4) /
-            (1 + Real.sqrt 2 * u ^ 2 + u ^ 4) := by
-        have eB : Real.sqrt (2 + Real.sqrt 2) / 16 *
-              (2 * (Real.sqrt (2 + Real.sqrt 2) * (1 + u ^ 2) /
-                (1 + Real.sqrt 2 * u ^ 2 + u ^ 4))) +
-            Real.sqrt (2 - Real.sqrt 2) / 16 *
-              (2 * Real.sqrt (2 - Real.sqrt 2) * (1 - u ^ 2) /
-                (1 + Real.sqrt 2 * u ^ 2 + u ^ 4))
-            = (Real.sqrt (2 + Real.sqrt 2) *
-                (2 * (Real.sqrt (2 + Real.sqrt 2) * (1 + u ^ 2))) +
-              Real.sqrt (2 - Real.sqrt 2) *
-                (2 * Real.sqrt (2 - Real.sqrt 2) * (1 - u ^ 2))) /
-              (16 * (1 + Real.sqrt 2 * u ^ 2 + u ^ 4)) := by
-          field_simp
-        have eB' : ((2 + Real.sqrt 2 * u ^ 2) / 4) /
-              (1 + Real.sqrt 2 * u ^ 2 + u ^ 4)
-            = (4 * (2 + Real.sqrt 2 * u ^ 2)) /
-              (16 * (1 + Real.sqrt 2 * u ^ 2 + u ^ 4)) := by
-          field_simp
-          ring
-        rw [eB, eB', keyB]
       have hrw : Real.sqrt (2 + Real.sqrt 2) / 16 *
             (2 * Real.sqrt (2 + Real.sqrt 2) * (1 - u ^ 2) /
               (1 - Real.sqrt 2 * u ^ 2 + u ^ 4) +
@@ -399,17 +347,18 @@ theorem ramanujan_part1_ch8_entry14_vii_integral8 (x : ℝ) (hx : |x| < 1) :
               (2 * Real.sqrt (2 + Real.sqrt 2) * (1 - u ^ 2) /
                 (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)) +
             Real.sqrt (2 - Real.sqrt 2) / 16 *
-              (2 * (Real.sqrt (2 - Real.sqrt 2) * (1 + u ^ 2) /
-                (1 - Real.sqrt 2 * u ^ 2 + u ^ 4)))) +
+              (2 * (Real.sqrt (2 - Real.sqrt 2) * (1 + u ^ 2)) /
+                (1 - Real.sqrt 2 * u ^ 2 + u ^ 4))) +
             (Real.sqrt (2 + Real.sqrt 2) / 16 *
-              (2 * (Real.sqrt (2 + Real.sqrt 2) * (1 + u ^ 2) /
-                (1 + Real.sqrt 2 * u ^ 2 + u ^ 4))) +
+              (2 * (Real.sqrt (2 + Real.sqrt 2) * (1 + u ^ 2)) /
+                (1 + Real.sqrt 2 * u ^ 2 + u ^ 4)) +
             Real.sqrt (2 - Real.sqrt 2) / 16 *
               (2 * Real.sqrt (2 - Real.sqrt 2) * (1 - u ^ 2) /
                 (1 + Real.sqrt 2 * u ^ 2 + u ^ 4))) := by
         field_simp
         ring
-      rw [hrw, gA, gB]
+      rw [hrw, add_scaled_fractions_of_numerator_eq keyA,
+        add_scaled_fractions_of_numerator_eq keyB]
       have e : ((2 - Real.sqrt 2 * u ^ 2) / 4) /
             (1 - Real.sqrt 2 * u ^ 2 + u ^ 4) +
           ((2 + Real.sqrt 2 * u ^ 2) / 4) / (1 + Real.sqrt 2 * u ^ 2 + u ^ 4)

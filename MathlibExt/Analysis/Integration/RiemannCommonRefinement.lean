@@ -98,27 +98,14 @@ theorem TaggedPartition.exists_commonRefinement (T₁ T₂ : TaggedPartition a b
     fun i => Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩)
   have hT₂_sub : ∀ i, T₂.points i ∈ S :=
     fun i => Finset.mem_union_right _ (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩)
-  let φ₁ : Fin (T₁.n + 1) → Fin (n'' + 1) :=
-    fun i => (S.orderIsoOfFin hcard).symm ⟨T₁.points i, hT₁_sub i⟩
-  let φ₂ : Fin (T₂.n + 1) → Fin (n'' + 1) :=
-    fun i => (S.orderIsoOfFin hcard).symm ⟨T₂.points i, hT₂_sub i⟩
-  have hφ₁_spec : ∀ i, pts (φ₁ i) = T₁.points i := fun i => by
-    have h := Finset.coe_orderIsoOfFin_apply S hcard
-      ((S.orderIsoOfFin hcard).symm ⟨T₁.points i, hT₁_sub i⟩)
-    rw [OrderIso.apply_symm_apply] at h; exact h.symm
-  have hφ₂_spec : ∀ i, pts (φ₂ i) = T₂.points i := fun i => by
-    have h := Finset.coe_orderIsoOfFin_apply S hcard
-      ((S.orderIsoOfFin hcard).symm ⟨T₂.points i, hT₂_sub i⟩)
-    rw [OrderIso.apply_symm_apply] at h; exact h.symm
-  have href₁ : T''.toPartition.IsRefinement T₁.toPartition := by
-    change Set.range T₁.points ⊆ Set.range pts
+  have href : ∀ T : TaggedPartition a b, (∀ i, T.points i ∈ S) →
+      T''.toPartition.IsRefinement T.toPartition := by
+    intro T hT
+    change Set.range T.points ⊆ Set.range (S.orderEmbOfFin hcard)
+    rw [Finset.range_orderEmbOfFin]
     rintro x ⟨i, rfl⟩
-    exact ⟨φ₁ i, hφ₁_spec i⟩
-  have href₂ : T''.toPartition.IsRefinement T₂.toPartition := by
-    change Set.range T₂.points ⊆ Set.range pts
-    rintro x ⟨i, rfl⟩
-    exact ⟨φ₂ i, hφ₂_spec i⟩
-  exact ⟨T'', T₁.nonempty_isTaggedRefinement_of_isRefinement T'' href₁,
-    T₂.nonempty_isTaggedRefinement_of_isRefinement T'' href₂⟩
+    exact hT i
+  exact ⟨T'', T₁.nonempty_isTaggedRefinement_of_isRefinement T'' (href T₁ hT₁_sub),
+    T₂.nonempty_isTaggedRefinement_of_isRefinement T'' (href T₂ hT₂_sub)⟩
 
 end MathlibExt.Analysis.Integration
