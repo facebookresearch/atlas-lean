@@ -319,13 +319,10 @@ private theorem local_tsum (m : ArithmeticFunction ℂ) (hm1 : m 1 = 1)
       1 - (((q : ℕ) : ℂ) ^ (-s)) - (((q : ℕ) : ℂ) ^ (-(2 * s))) +
         (((q : ℕ) : ℂ) ^ (-(3 * s))) := by
   have hp : (q : ℕ).Prime := q.2
-  have hp0 : (((q : ℕ)) : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hexp2 : (-s) + (-s) = -(2 * s) := by ring
   have hsq : ((((q : ℕ) : ℂ) ^ (-s)) ^ 2) = (((q : ℕ) : ℂ) ^ (-(2 * s))) := by
-    rw [pow_two, ← Complex.cpow_add _ _ hp0, hexp2]
+    rw [← mul_neg, Complex.cpow_ofNat_mul]
   have hcb : ((((q : ℕ) : ℂ) ^ (-s)) ^ 3) = (((q : ℕ) : ℂ) ^ (-(3 * s))) := by
-    have hexp2' : (-s) + (-(2 * s)) = -(3 * s) := by ring
-    rw [pow_three, ← Complex.cpow_add _ _ hp0, hexp2, ← Complex.cpow_add _ _ hp0, hexp2']
+    rw [← mul_neg, Complex.cpow_ofNat_mul]
   have hterm : ∀ k : ℕ, LSeries.term (fun n => m n) s ((q : ℕ) ^ k) =
       m ((q : ℕ) ^ k) * ((((q : ℕ) : ℂ) ^ (-s)) ^ k) := by
     intro k
@@ -386,12 +383,6 @@ private theorem part3 (m : ArithmeticFunction ℂ)
   refine ⟨heuler.tprod_eq.symm, ?_⟩
   have hre : (2 * s).re = 2 * s.re := by rw [two_mul, Complex.add_re, ← two_mul]
   have h2s : 1 < (2 * s).re := by rw [hre]; linarith
-  have hs0 : s ≠ 0 := Complex.ne_zero_of_one_lt_re hs
-  have hs0' : 2 * s ≠ 0 := by
-    intro hcon
-    have hrez : (2 * s).re = 0 := by rw [hcon]; simp
-    rw [hre] at hrez
-    linarith
   have hZ1 : HasProd (fun q : Nat.Primes => (1 - ((((q : ℕ)) : ℂ) ^ (-s)))⁻¹)
       (riemannZeta s) :=
     riemannZeta_eulerProduct_hasProd hs
@@ -403,32 +394,14 @@ private theorem part3 (m : ArithmeticFunction ℂ)
       (LSeries (fun n => m n) s * (riemannZeta s * riemannZeta (2 * s))) := by
     refine hmul.congr_fun (fun q => ?_)
     have hp : (q : ℕ).Prime := q.2
-    have hp0 : (((q : ℕ)) : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-    have hexp : (-s) + (-(2 * s)) = -(3 * s) := by ring
-    have hzw : ((((q : ℕ)) : ℂ) ^ (-s)) * ((((q : ℕ)) : ℂ) ^ (-(2 * s))) =
-        ((((q : ℕ)) : ℂ) ^ (-(3 * s))) := by
-      rw [← Complex.cpow_add _ _ hp0, hexp]
     have hF : 1 - ((((q : ℕ)) : ℂ) ^ (-s)) - ((((q : ℕ)) : ℂ) ^ (-(2 * s))) +
         ((((q : ℕ)) : ℂ) ^ (-(3 * s))) =
         (1 - ((((q : ℕ)) : ℂ) ^ (-s))) * (1 - ((((q : ℕ)) : ℂ) ^ (-(2 * s)))) := by
-      rw [← hzw]
+      rw [← mul_neg, ← mul_neg, Complex.cpow_ofNat_mul, Complex.cpow_ofNat_mul]
       ring
-    have hAnorm : ‖((((q : ℕ)) : ℂ) ^ (-s))‖ < 1 :=
-      (summable_riemannZetaSummand hs).of_norm.norm_lt_one
-        (f := (riemannZetaSummandHom hs0).toMonoidHom) hp.one_lt
-    have hBnorm : ‖((((q : ℕ)) : ℂ) ^ (-(2 * s)))‖ < 1 :=
-      (summable_riemannZetaSummand h2s).of_norm.norm_lt_one
-        (f := (riemannZetaSummandHom hs0').toMonoidHom) hp.one_lt
-    have hA : (1 : ℂ) - ((((q : ℕ)) : ℂ) ^ (-s)) ≠ 0 := by
-      intro hcon
-      have heq : ((((q : ℕ)) : ℂ) ^ (-s)) = 1 := (sub_eq_zero.mp hcon).symm
-      rw [heq] at hAnorm
-      simp at hAnorm
-    have hB : (1 : ℂ) - ((((q : ℕ)) : ℂ) ^ (-(2 * s))) ≠ 0 := by
-      intro hcon
-      have heq : ((((q : ℕ)) : ℂ) ^ (-(2 * s))) = 1 := (sub_eq_zero.mp hcon).symm
-      rw [heq] at hBnorm
-      simp at hBnorm
+    have hA : (1 : ℂ) - ((((q : ℕ)) : ℂ) ^ (-s)) ≠ 0 := Complex.one_sub_prime_cpow_ne_zero hp hs
+    have hB : (1 : ℂ) - ((((q : ℕ)) : ℂ) ^ (-(2 * s))) ≠ 0 :=
+      Complex.one_sub_prime_cpow_ne_zero hp h2s
     change (1 : ℂ) = (1 - ((((q : ℕ)) : ℂ) ^ (-s)) - ((((q : ℕ)) : ℂ) ^ (-(2 * s))) +
       ((((q : ℕ)) : ℂ) ^ (-(3 * s)))) *
       (((1 - ((((q : ℕ)) : ℂ) ^ (-s)))⁻¹) * ((1 - ((((q : ℕ)) : ℂ) ^ (-(2 * s))))⁻¹))

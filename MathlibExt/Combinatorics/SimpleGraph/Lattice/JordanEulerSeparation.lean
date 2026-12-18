@@ -128,7 +128,7 @@ theorem jes_path_edge_ncard {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp :
     p.edgeSet.ncard = p.length :=
   hp.isTrail.ncard_edgeSet
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_path_coe_isTree {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp : p.IsPath) :
     p.toSubgraph.coe.IsTree := by
   classical
@@ -145,23 +145,24 @@ theorem jes_path_coe_isTree {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp :
       jes_path_edge_ncard p hp]
   rw [hecard, hvcard]
 
-omit [DecidableEq V] in
+omit [Finite V] [DecidableEq V] in
 theorem jes_path_coe_acyclic {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp : p.IsPath) :
     p.toSubgraph.coe.IsAcyclic :=
   (jes_path_coe_isTree p hp).isAcyclic
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_path_coe_nullity_zero {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (hp : p.IsPath) :
     nullity p.toSubgraph.coe = 0 :=
   nullity_eq_zero_of_isAcyclic (jes_path_coe_acyclic p hp)
 
+omit [Finite V] in
 theorem jes_path_coe_boundedRegionCount_zero {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (hp : p.IsPath) :
     jes_boundedRegionCount p.toSubgraph.coe = 0 :=
   jes_path_coe_nullity_zero p hp
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_path_coe_faceCount_one {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (hp : p.IsPath) :
     faceCount p.toSubgraph.coe = 1 := by
@@ -173,7 +174,7 @@ theorem jes_cycle_coe_connected {G : SimpleGraph V} {w : V} (c : G.Walk w w) :
     c.toSubgraph.coe.Connected :=
   Subgraph.connected_iff'.mp c.toSubgraph_connected
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_cycle_delete_edge_isTree {G : SimpleGraph V} {w : V} (c : G.Walk w w)
     (hc : c.IsCycle) :
     ∃ (a b : ↑c.toSubgraph.verts),
@@ -194,6 +195,7 @@ theorem jes_cycle_boundedRegionCount_one {G : SimpleGraph V} {w : V} (c : G.Walk
     jes_boundedRegionCount c.toSubgraph.coe = 1 :=
   jes_nullity_one_boundedRegionCount_one (jcs_cycle_nullity_eq_one c hc)
 
+omit [Finite V] in
 theorem jes_cycle_is_tree_plus_closing_edge {G : SimpleGraph V} {w : V} (c : G.Walk w w)
     (hc : c.IsCycle) :
     ∃ (a b : ↑c.toSubgraph.verts),

@@ -85,7 +85,6 @@ and `n ≥ 2`, receives no mutation, unlike under a Poisson process of positive 
 * `internalLength_add_externalLength`: `I + E = L`.
 * `measurable_totalLength`, `measurable_externalLength`, `measurable_internalLength`: the
   branch lengths are random variables.
-* `fst_mutationMeasure`: adding the mutations leaves the law of the genealogy unchanged.
 * `lambdaFDD_eq_inputMeasure_real`: `lambdaFDD` is the finite-dimensional distribution of the
   path process driven by `inputMeasure Λ n`.
 * `lambdaFDD_nonneg`: the finite-dimensional distributions are nonnegative at ordered times.
@@ -358,12 +357,6 @@ def mutationMeasure (n : ℕ) (μ : ℝ≥0) : Measure ((Steps n) × (ℕ × ℕ
 instance (n : ℕ) (μ : ℝ≥0) : IsProbabilityMeasure (mutationMeasure Λ n μ) := by
   unfold mutationMeasure
   infer_instance
-
-/-- Adding the mutations leaves the law of the genealogy unchanged: the first marginal of
-`mutationMeasure Λ n μ` is `inputMeasure Λ n`. -/
-theorem fst_mutationMeasure (n : ℕ) (μ : ℝ≥0) :
-    (mutationMeasure Λ n μ).fst = inputMeasure Λ n :=
-  Measure.fst_compProd _ _
 
 /-! ### Finite-dimensional distributions -/
 

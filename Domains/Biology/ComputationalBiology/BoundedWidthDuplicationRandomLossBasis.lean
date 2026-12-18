@@ -174,11 +174,6 @@ theorem getElem_lt_of_isCut {c : ℕ} (hc : IsCut l c) {i : ℕ} (hi : i < l.len
     l[i] < c :=
   hc _ (List.mem_iff_getElem.2 ⟨i, by simp; omega, by simp⟩)
 
-theorem eq_range_of_forall (hl : l.Perm (List.range N)) (h : ∀ i (hi : i < l.length), l[i] = i) :
-    l = List.range N :=
-  List.ext_getElem (by rw [length_of_perm_range hl, List.length_range])
-    fun i h₁ h₂ => by rw [h i h₁, List.getElem_range]
-
 end Range
 
 /-! ### Indices in appended lists -/
@@ -672,7 +667,9 @@ theorem le_of_minimal {K p N : ℕ} {β : Equiv.Perm (Fin N)}
           (Finset.eq_of_subset_of_card_le hsub (by simpa using hU)).symm
         have hjj : L[j]'(by omega) = j := getElem_eq_of_isSep hL hjs (by omega)
         have hid : deleteAt L j = List.range M := by
-          refine eq_range_of_forall hperm fun i hi => ?_
+          refine List.ext_getElem (by rw [length_of_perm_range hperm, List.length_range])
+            fun i hi _ => ?_
+          rw [List.getElem_range]
           have hlen' : (deleteAt L j).length = M := by rw [length_deleteAt hL hj]; simp
           by_cases hiU : i ∈ U
           · rw [hUeq, Finset.mem_Ico] at hiU

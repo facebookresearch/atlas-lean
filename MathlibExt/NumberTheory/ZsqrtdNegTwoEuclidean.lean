@@ -129,36 +129,21 @@ $\mathbb{Z}[\sqrt{-2}]$ satisfies $N(x \bmod y) < N(y)$. -/
 public theorem norm_mod_lt' (x : Zsqrtd (-2 : ℤ)) {y : Zsqrtd (-2 : ℤ)}
     (hy : y ≠ 0) : (x % y).norm < y.norm := by
   have hN : 0 < y.norm := norm_pos'.mpr hy
-  have hA := round_error (x * star y).re y.norm hN
-  have hB := round_error (x * star y).im y.norm hN
+  -- Square the bounds `|t| ≤ N(y)` of `round_error` to `t * t ≤ N(y) * N(y)`.
+  have hA := mul_self_le_mul_self (abs_nonneg _) (round_error (x * star y).re y.norm hN)
+  have hB := mul_self_le_mul_self (abs_nonneg _) (round_error (x * star y).im y.norm hN)
   have hq := div_def' x y
   have hqr : round (((x * star y).re : ℤ) / (y.norm : ℤ) : ℚ) = (x / y).re := by
     rw [hq]
   have hqi : round (((x * star y).im : ℤ) / (y.norm : ℤ) : ℚ) = (x / y).im := by
     rw [hq]
-  rw [hqr] at hA
-  rw [hqi] at hB
-  have hA2 : (2 * ((x * star y).re - (x / y).re * y.norm))
-      * (2 * ((x * star y).re - (x / y).re * y.norm)) ≤ y.norm * y.norm := by
-    have hmem := abs_le.mp hA
-    have hnn : (0 : ℤ)
-        ≤ (y.norm - 2 * ((x * star y).re - (x / y).re * y.norm))
-          * (y.norm + 2 * ((x * star y).re - (x / y).re * y.norm)) :=
-      mul_nonneg (by linarith only [hmem]) (by linarith only [hmem])
-    linarith only [hnn]
-  have hB2 : (2 * ((x * star y).im - (x / y).im * y.norm))
-      * (2 * ((x * star y).im - (x / y).im * y.norm)) ≤ y.norm * y.norm := by
-    have hmem := abs_le.mp hB
-    have hnn : (0 : ℤ)
-        ≤ (y.norm - 2 * ((x * star y).im - (x / y).im * y.norm))
-          * (y.norm + 2 * ((x * star y).im - (x / y).im * y.norm)) :=
-      mul_nonneg (by linarith only [hmem]) (by linarith only [hmem])
-    linarith only [hnn]
+  rw [abs_mul_abs_self, hqr] at hA
+  rw [abs_mul_abs_self, hqi] at hB
   have key := norm_key x y (x / y)
   rw [← mod_def'] at key
   have hNsq : (0 : ℤ) < y.norm * y.norm := mul_pos hN hN
   have h4 : 4 * (y.norm * (x % y).norm) ≤ 3 * (y.norm * y.norm) := by
-    linarith only [key, hA2, hB2]
+    linarith only [key, hA, hB]
   have h5 : 4 * (y.norm * (x % y).norm) < 4 * (y.norm * y.norm) := by
     linarith only [h4, hNsq]
   have h6 : y.norm * (x % y).norm < y.norm * y.norm := by linarith only [h5]

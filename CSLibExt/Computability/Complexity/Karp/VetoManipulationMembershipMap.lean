@@ -105,8 +105,9 @@ private theorem selectBranch_eq (b : Bool) (u v : List Bool) :
   · exact select_skip u v
   · exact select_frame u v
 
-/-- **Polynomial-time maps are closed under a polynomial-time case split.** -/
-private theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool} (hb : IsPolyTime b)
+-- **Polynomial-time maps are closed under a polynomial-time case split.**
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool} (hb : IsPolyTime b)
     (hf : IsPolyTime f) (hg : IsPolyTime g) : IsPolyTime fun x => if b x then f x else g x := by
   have h₁ : IsPolyTime fun x => [b x] ++ (delimit (f x) ++ g x) :=
     polyAppend (IsPolyTime.comp hb isPolyTime_singleton) (polyAppend (hf.comp polyDelimit) hg)
