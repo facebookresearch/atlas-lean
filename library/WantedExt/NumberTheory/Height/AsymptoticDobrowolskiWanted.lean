@@ -28,13 +28,6 @@ namespace MathlibExt.NumberTheory.AsymptoticDobrowolski
 
 open NumberField
 
-/-- **Dobrowolski's lower bound for the asymptotic Dobrowolski constant.** The asymptotic
-Dobrowolski constant is at least $1$, as an extended real number.
-
-Source: Dobrowolski (1979), as reported by Voutier, coefficient `1`. -/
-theorem_wanted dobrowolski_one_le_asymptoticConstant :
-    (1 : EReal) ≤ asymptoticDobrowolskiConstant
-
 /-- **Cantor–Straus lower bound for the asymptotic Dobrowolski constant.** The asymptotic
 Dobrowolski constant is at least $2$, as an extended real number.
 
