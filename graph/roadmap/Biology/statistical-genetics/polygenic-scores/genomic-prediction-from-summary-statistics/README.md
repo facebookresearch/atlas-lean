@@ -205,14 +205,14 @@
 ## Absolute risk under proportional hazards with competing mortality
 
 - [Absolute-risk integral under proportional hazards with competing mortality](absolute-risk.md)
-- [Forward-horizon absolute risk as a set integral](absolute-risk-eq-integral-ioc.md)
+- [Oriented interval integral equals the set integral over $(a, b]$ when $a \le b$](absolute-risk-eq-integral-ioc.md)
 - [Conservation of disease, death and event-free mass](absolute-risk-add-death-add-survival.md)
 - [Range of absolute risk](absolute-risk-mem-ico.md)
 - [Risk without competing mortality](absolute-risk-zero-mortality.md)
 - [Omitting competing mortality can only increase risk](absolute-risk-le-zero-mortality.md)
 - [Relative risk increases absolute risk at fixed competing mortality](absolute-risk-mono-relative-risk.md)
 - [Absolute risk is not proportional to relative risk](absolute-risk-not-proportional-relative.md)
-- [Mean disease hazard at age `a`](integral-disease-hazard-eq.md)
+- [Pulling a constant factor out of a Bochner integral](integral-disease-hazard-eq.md)
 - [Baseline-hazard recovery](baseline-hazard-eq-div-iff.md)
 
 ## A logistic boosting step with additive and genotype-specific variant scores

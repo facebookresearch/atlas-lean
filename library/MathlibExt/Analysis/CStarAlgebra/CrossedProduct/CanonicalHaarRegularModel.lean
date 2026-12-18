@@ -87,7 +87,8 @@ For a nonunital complex C-star algebra A, a∈A and H_A=CanonicalCoefficientSpac
 -/
 theorem norm_canonicalCoefficientRepresentation (A : Type uA) [NonUnitalCStarAlgebra A] (a : A) :
     ‖canonicalCoefficientRepresentation A a‖ = ‖a‖ :=
-  (faithfulHilbertRepresentationData A).norm_representation a
+  NonUnitalStarAlgHom.norm_map (faithfulHilbertRepresentationData A).representation
+    (faithfulHilbertRepresentationData A).injective_representation a
 
 variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]

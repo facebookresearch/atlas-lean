@@ -1,9 +1,6 @@
-# Mean disease hazard at age `a`
+# Pulling a constant factor out of a Bochner integral
 
-Under a covariate measure `F a`, the integral of the
-proportional disease hazard equals the age-`a` baseline times the integral of relative risk.
-This is an identity of Bochner integrals; no normalization of `F a` is needed.
-
-## Sources
-
-- Chatterjee, Shi and García-Closas (2016), Box 1, equation for overall incidence.
+Let $\mu$ be a measure on a measurable space $\alpha$, let $L$ be $\mathbb{R}$ or $\mathbb{C}$,
+let $r \in L$, and let $f \colon \alpha \to L$, where the Bochner integral is taken to be zero
+for a nonintegrable integrand. Then
+$\int_\alpha r \cdot f(x) \, d\mu(x) = r \int_\alpha f(x) \, d\mu(x)$.

@@ -1,6 +1,6 @@
-# Forward-horizon absolute risk as a set integral
+# Oriented interval integral equals the set integral over $(a, b]$ when $a \le b$
 
-For `s ≥ 0`, the oriented integral in
-`absoluteRisk` equals the Lebesgue integral of the same integrand over `(a, a+s]`, with no further
-assumptions. The integrand represents the disease event density when the hazards are nonnegative
-and interval-integrable on the horizon.
+Let $a, b \in \mathbb{R}$ with $a \le b$, let $\mu$ be a measure on $\mathbb{R}$, and let
+$f \colon \mathbb{R} \to E$ take values in a real normed vector space $E$, where each Bochner
+integral is taken to be zero for a nonintegrable integrand or an incomplete codomain $E$. Then
+$\int_a^b f(x) \, d\mu(x) = \int_{(a, b]} f(x) \, d\mu(x)$.
