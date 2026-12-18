@@ -137,7 +137,7 @@ theorem markov_setIntegral_shift
       ∫ y, (Y ∘ shiftPath n) y ∂(Kernel.traj (X := fun _ : ℕ => S) κ' n (Preorder.frestrictLe n ω)) =
       markovExpectation S κ Y (ω n) := by
     intro ω
-    have := integral_shiftPath_traj_eq_markovExpectation (S := S) μ κ Y hY_meas ⟨C, hC⟩ n
+    have := integral_shiftPath_traj_eq_markovExpectation (S := S) κ Y hY_meas ⟨C, hC⟩ n
       (Preorder.frestrictLe n ω)
     simp only [Function.comp_apply] at this ⊢
     rw [this]

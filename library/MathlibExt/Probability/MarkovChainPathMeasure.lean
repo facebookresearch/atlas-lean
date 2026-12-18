@@ -385,13 +385,13 @@ noncomputable def markovExpectation
     (κ : Kernel S S) [IsMarkovKernel κ] (Y : (ℕ → S) → ℝ) (x : S) : ℝ :=
   ∫ ω, Y ω ∂(MarkovChainPathMeasure S (Measure.dirac x) κ)
 
-/-- **Measurability of the Markov expectation.** Let $S$ be a nonempty standard Borel space,
+/-- **Measurability of the Markov expectation.** Let $S$ be a measurable space,
 $\kappa$ a Markov kernel on $S$, and $Y : S^{\mathbb{N}} \to \mathbb{R}$ a bounded function,
 measurable for the product $\sigma$-algebra. Then the map $x \mapsto E_x Y$, sending a state
 $x$ to the expectation of $Y$ under the Markov chain with transition kernel $\kappa$ started
 from $x$, is measurable. -/
 theorem measurable_markovExpectation
-    (S : Type*) [MeasurableSpace S] [StandardBorelSpace S] [Nonempty S]
+    (S : Type*) [MeasurableSpace S]
     (κ : Kernel S S) [IsMarkovKernel κ]
     (Y : (ℕ → S) → ℝ) (hY_meas : @Measurable _ _ MeasurableSpace.pi _ Y)
     (_hY_bdd : ∃ C : ℝ, ∀ ω, |Y ω| ≤ C) :
@@ -433,7 +433,7 @@ theorem MarkovChainPathMeasure_dirac_eq_traj {n : ℕ} (x₀ : Π _i : ↥(Finse
       = Kernel.traj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0 (lastHist n x₀)
   exact Measure.dirac_bind (Kernel.measurable _) _
 
-/-- **Integral of a shifted path functional.** Let $S$ be a nonempty standard Borel space,
+/-- **Integral of a shifted path functional.** Let $S$ be a measurable space,
 $\kappa$ a Markov kernel on $S$, and $Y : S^{\mathbb{N}} \to \mathbb{R}$ a bounded function,
 measurable for the product $\sigma$-algebra. Fix $n \in \mathbb{N}$ and a history
 $x = (x_0, \dots, x_n)$ of states in $S$, and let $P_{n,x}$ be the Ionescu–Tulcea trajectory
@@ -442,12 +442,9 @@ next state from $\kappa$ applied to the current state. Then
 $$\int Y(\theta_n \omega) \, dP_{n,x}(\omega) = \int Y \, dP_{\delta_{x_n}},$$
 where $(\theta_n \omega)_k = \omega_{n+k}$ is the time-$n$ shift and $P_{\delta_{x_n}}$ is the
 law on path space of the Markov chain with transition kernel $\kappa$ and initial distribution
-the Dirac measure at $x_n$.
-
-The statement also takes a finite measure $\mu$ on $S$, which does not appear in it. -/
+the Dirac measure at $x_n$. -/
 theorem integral_shiftPath_traj_eq_markovExpectation
-    (S : Type*) [MeasurableSpace S] [StandardBorelSpace S] [Nonempty S]
-    (μ : Measure S) [IsFiniteMeasure μ]
+    (S : Type*) [MeasurableSpace S]
     (κ : Kernel S S) [IsMarkovKernel κ]
     (Y : (ℕ → S) → ℝ) (hY_meas : @Measurable _ _ MeasurableSpace.pi _ Y)
     (_hY_bdd : ∃ C : ℝ, ∀ ω, |Y ω| ≤ C)

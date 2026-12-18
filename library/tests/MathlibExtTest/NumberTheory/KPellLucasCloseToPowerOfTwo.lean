@@ -24,17 +24,15 @@ open MetaMathlibExt
 example (n : ℕ) : kPellLucas 1 (n + 2) = 2 * kPellLucas 1 (n + 1) := by
   simpa using kPellLucas_add_two 1 n (by omega)
 
--- At the least allowed order and index, Q₃ = 14 lies two units below 2⁴.
+-- For order `k = 2` and index `n = 3`, Q₃ = 14 lies two units below 2⁴.
 example : (0.69 : ℝ) * 3 - 1.69 < 4 ∧ (4 : ℝ) < 1.39 * 3 + 3.78 := by
-  apply kPellLucas_close_two_pow_exponent_bounds 2 3 4 (by decide) (by decide)
-    (by decide) (by decide)
+  apply kPellLucas_close_two_pow_exponent_bounds 2 3 4 (by decide)
   rw [kPellLucas_two]
   norm_num [pellLucas]
 
 -- The next term is above 2⁵, so the opposite side of the interval and an odd exponent occur.
 example : (0.69 : ℝ) * 4 - 1.69 < 5 ∧ (5 : ℝ) < 1.39 * 4 + 3.78 := by
-  apply kPellLucas_close_two_pow_exponent_bounds 2 4 5 (by decide) (by decide)
-    (by decide) (by decide)
+  apply kPellLucas_close_two_pow_exponent_bounds 2 4 5 (by decide)
   calc
     _ = (2 : ℝ) ^ (1 : ℝ) := by rw [kPellLucas_two]; norm_num [pellLucas]
     _ < _ := Real.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num)
@@ -151,8 +149,8 @@ example : 1 / 24 < |(Real.sqrt 17)⁻¹ - 1 - (-2 : ℝ) / 2| := by
     · have hmem : (1 : ℕ) ∈ Finset.range (1 + 1) := Finset.mem_range.mpr (by norm_num)
       rw [← ha1v]
       exact Finset.le_sup' a hmem
-  have h := lt_abs_sub_div_of_max_partialQuotient x hx (3 : ℝ) (by norm_num) 1 (by norm_num)
-    (by norm_num [hden]) (by intro j hj0 hj1; omega) a ha0 ha 2 (-2) (by norm_num)
+  have h := lt_abs_sub_div_of_max_partialQuotient x hx (3 : ℝ) 1 (by norm_num)
+    (by norm_num [hden]) a ha 2 (-2) (by norm_num)
     (by norm_num)
   rw [hsup] at h
   norm_num [x] at h ⊢
