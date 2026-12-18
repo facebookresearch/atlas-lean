@@ -5,16 +5,15 @@ For a full-dimensional convex polytope in $\mathbb R^3$, two admissible unit pro
 ## Depends on
 
 - [Equiprojective convex polyhedra with a given number of sides](../k-equiprojective-convex-polyhedra.md), for admissible orthogonal projection directions.
-- The great circle of directions perpendicular to a facet's outward normal. Facets with parallel planes give the same great circle, not two different obstacles.
+- [Great circle set](../../../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-set.md): the directions parallel to a facet plane form the great circle perpendicular to its outward normal. Facets with parallel planes give the same circle.
 
 ## Proof depends on
 
-- A path between points off a finite collection of great circles can avoid their pairwise intersection points and meet the circles transversely at finitely many points.
-- At a point of a single circle, a sufficiently small segment of the path can use the arc normal to that circle and no other circle.
+- [Orthogonal crossing of one parallel class of facet planes](orthogonal-crossing-of-one-facet-plane-class.md): at a direction on exactly one of the distinct circles, the local normal arc changes only the signs for that parallel class.
 
 ## Expansion
 
-A good expansion states Hasan and Lubiw’s Lemma 3.1 for admissible endpoints, distinguishes one facet from two parallel facets, and specifies the local orthogonal crossing condition.
+Supply the global construction for the two prescribed admissible endpoints. It must avoid every intersection of two distinct facet-direction circles, meet the circles at only finitely many crossing times, and accommodate the local orthogonal arcs without introducing extra crossings. The local normal perturbation alone does not produce this path.
 
 ## Sources
 
