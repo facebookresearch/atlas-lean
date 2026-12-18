@@ -1,6 +1,6 @@
 # Minimum grand potential per length
 
-Let $c,T>0$ and $\mu\in\mathbb R$. For the repulsive gas in units $\hbar=2m=k_{\mathrm B}=1$, let $\varepsilon$ solve the Yang–Yang equation with $\varepsilon(k)-k^2$ bounded. The equilibrium grand potential per length is
+Let $c,T>0$ and $\mu\in\mathbb R$. For the repulsive gas in units $\hbar=2m=k_{\mathrm B}=1$, let $\varepsilon$ solve the Yang–Yang equation with $\varepsilon(k)-k^2$ bounded. The minimum of the continuum Yang–Yang functional per length is
 
 $$
 \min_{\rho,\rho_h}\mathcal G(\rho,\rho_h)
@@ -21,7 +21,7 @@ The minimum is over nonnegative particle and hole densities satisfying the Bethe
 
 ## Expansion
 
-Solve the linear density equation with the equilibrium filling fraction and check integrability. Establish global minimality by the entropy inequality, including zero fillings, and evaluate the functional using the symmetry of the kernel.
+Starting with the independent dressed energy, solve for the total density using the filling $1/(1+e^{\varepsilon/T})$. Show that the solution gives an admissible pair attaining the lower bound in the equilibrium ratio criterion. This is a variational problem over densities, not a limit of finite-ring traces.
 
 ## Sources
 
