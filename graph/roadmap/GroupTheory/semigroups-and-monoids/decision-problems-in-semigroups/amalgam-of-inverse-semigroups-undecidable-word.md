@@ -16,7 +16,7 @@ This contrasts with amalgamated free products of finite inverse semigroups, whos
 
 - [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Green's relation $\mathcal{R}$](../../../TheoryOfComputation/regular-languages/syntactic-monoids/green-s-relations/greens-r.md)
+- [Green's relation $\mathcal{R}$](../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/green-s-relations/greens-r.md)
 
 ## Proof depends on
 

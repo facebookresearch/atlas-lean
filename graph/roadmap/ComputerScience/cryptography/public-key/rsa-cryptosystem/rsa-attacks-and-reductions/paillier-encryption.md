@@ -4,7 +4,6 @@ With public key $N = pq$ for distinct odd primes $p, q$ of the same bit length (
 
 ## Depends on
 
-- [Decisional composite residuosity (DCR) assumption](decisional-composite-residuosity.md)
 - [Public-key encryption scheme](../../../security-games/generic-security-games/pkescheme.md)
 
 ## Sources
