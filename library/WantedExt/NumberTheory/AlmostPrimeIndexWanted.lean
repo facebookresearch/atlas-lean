@@ -294,28 +294,6 @@ public theorem_wanted almostPrimeIndexSet_pair_count_asymptotic {j k : ℕ} (hj 
       =O[atTop] fun x => x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
           ((j - 1).factorial * (k - 1).factorial) / Real.log (Real.log x)
 
-/-- **Counting almost primes of iterated almost prime index.** Let $m \ge 1$, let
-$k_1, \dots, k_m$ be positive integers, let $N_{k_1 \cdots k_m}$ be the almost prime index set
-(for $m = 1$ the $k_1$-almost primes, and for $m \ge 2$ the $k_1$-almost primes whose index in
-increasing order, counted from $1$, lies in $N_{k_2 \cdots k_m}$), and for real $x$ let
-$N_{k_1 \cdots k_m}(x)$ be the number of its elements $n \le x$. Writing
-$M(x) = \frac{x}{(\log x)^m} \prod_{i=1}^m \frac{(\log \log x)^{k_i - 1}}{(k_i - 1)!}$, we have
-$N_{k_1 \cdots k_m}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
-
-The paper's displayed exponent $k_1 + \cdots + k_{m-1} k_m - m$ is a typo for
-$k_1 + \cdots + k_{m-1} + k_m - m$, as its equivalent product form shows.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 4 (`integers-2024-A99-thm-4`). -/
-public theorem_wanted almostPrimeIndexSet_count_asymptotic {k : ℕ} {ks : List ℕ}
-    (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
-    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k ks ∧ (n : ℝ) ≤ x} : ℝ) -
-        x / Real.log x ^ (ks.length + 1) *
-          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod)
-      =O[atTop] fun x => x / Real.log x ^ (ks.length + 1) *
-          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod /
-          Real.log (Real.log x)
-
 /-- **Size of the nth almost prime of almost prime index.** Let $j, k \ge 1$ be integers and, for
 $n \ge 1$, let $p_{j,k,n}$ be the $n$th element, in increasing order, of the set $N_{jk}$ of
 $j$-almost primes whose index in the increasing enumeration of the $j$-almost primes, counted
