@@ -45,11 +45,14 @@ namespace MathlibExt.NumberTheory.MaynardSmallGaps
 open MetaMathlibExt
 
 /-- **Engelsma's admissible 105-tuple of diameter 600.** The 105 natural numbers
-`0 = h₁ < h₂ < ⋯ < h₁₀₅ = 600` found by T. J. Engelsma, the admissible 105-tuple of J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3, footnote 2).
-Maynard applies his sieve to this tuple to show that `p_{n+1} - p_n ≤ 600` for infinitely many `n`
-(Theorem 1.3) and, under the Elliott–Halberstam conjecture, that `p_{n+2} - p_n ≤ 600` for
-infinitely many `n` (Theorem 1.4). -/
+`0 = h₁ < h₂ < ⋯ < h₁₀₅ = 600` found by Thomas Engelsma, the admissible 105-tuple of Maynard's
+*Small gaps between primes*. Maynard applies his sieve to this tuple to show that
+`p_{n+1} - p_n ≤ 600` for infinitely many `n` (Theorem 1.3) and, under the Elliott–Halberstam
+conjecture, that `p_{n+2} - p_n ≤ 600` for infinitely many `n` (Theorem 1.4).
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Section 4 (proofs of Theorems 1.3 and 1.4) and
+footnote 2, which lists the tuple. -/
 def engelsmaTuple : Finset ℕ :=
   List.toFinset
     [0, 10, 12, 24, 28, 30, 34, 42, 48, 52, 54, 64, 70, 72, 78, 82, 90, 94, 100, 112, 114, 118,
@@ -59,13 +62,19 @@ def engelsmaTuple : Finset ℕ :=
       442, 444, 450, 454, 462, 468, 472, 478, 484, 490, 492, 498, 504, 510, 528, 532, 534, 538,
       544, 558, 562, 570, 574, 580, 582, 588, 594, 598, 600]
 
-/-- **Engelsma's tuple has 105 elements** (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, footnote 2). -/
+/-- **Engelsma's tuple has 105 elements:** `engelsmaTuple.card = 105`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Section 4 (`k = 105` in the proof of Theorem 1.3)
+and footnote 2; checked here by the kernel. -/
 theorem card_engelsmaTuple : engelsmaTuple.card = 105 := by
   decide +kernel
 
-/-- **Engelsma's tuple lies in `[0, 600]`.** Every element of `engelsmaTuple` is at most `600`
-(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, footnote 2). -/
+/-- **Engelsma's tuple lies in `[0, 600]`.** Every element of `engelsmaTuple` is at most `600`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Section 4 (`0 ≤ h₁ < ⋯ < h₁₀₅` with
+`h₁₀₅ - h₁ = 600`, proof of Theorem 1.3) and footnote 2; checked here by the kernel. -/
 theorem le_600_of_mem_engelsmaTuple : ∀ h ∈ engelsmaTuple, h ≤ 600 := by
   decide +kernel
 
@@ -76,9 +85,12 @@ private lemma engelsmaTuple_misses_mod :
   decide +kernel
 
 /-- **Engelsma's tuple is admissible.** For every prime `p`, some residue class modulo `p` contains
-no element of `engelsmaTuple` (J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3,
-footnote 2 and the proofs of Theorems 1.3 and 1.4). Only the primes `p ≤ 105` need checking
-(`isAdmissibleFinset_iff_forall_prime_le_card`). -/
+no element of `engelsmaTuple`. Only the primes `p ≤ 105` need checking
+(`isAdmissibleFinset_iff_forall_prime_le_card`).
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Section 4 (proofs of Theorems 1.3 and 1.4) and
+footnote 2; the admissibility check is done here by the kernel. -/
 theorem isAdmissibleFinset_engelsmaTuple :
     MetaMathlibExt.IsAdmissibleFinset (engelsmaTuple.image fun h : ℕ => (h : ℤ)) := by
   rw [isAdmissibleFinset_iff_forall_prime_le_card]
@@ -145,10 +157,14 @@ private lemma two_mul_le_primeCounting {k : ℕ} (hk : 2 ≤ k) :
   nlinarith
 
 /-- **Admissible `k`-sets of size `O(k log k)`.** There is a constant `C > 0` such that for every
-`k ≥ 2` some admissible set of `k` natural numbers lies in `[0, C k log k]`. Following J. Maynard,
-*Small gaps between primes*, arXiv:1311.4600v3, proof of Theorem 1.1, one takes `k` primes larger
-than `k`: none is divisible by a prime `p ≤ k`, and primes `p > k` are automatic; by Chebyshev's
-bound `π(x) ≫ x / log x` such primes exist below `C k log k`. -/
+`k ≥ 2` some admissible set of `k` natural numbers lies in `[0, C k log k]`. Following Maynard's
+proof of Theorem 1.1, one takes `k` primes larger than `k`: none is divisible by a prime `p ≤ k`,
+and primes `p > k` are automatic; by Chebyshev's bound `π(x) ≫ x / log x` such primes exist below
+`C k log k`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Section 4, proof of Theorem 1.1, which takes the first
+`k` primes greater than `k`; the explicit constant is derived here. -/
 theorem exists_admissible_card_eq_le_mul_log :
     ∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 2 ≤ k → ∃ H : Finset ℕ, H.card = k ∧
       MetaMathlibExt.IsAdmissibleFinset (H.image fun h : ℕ => (h : ℤ)) ∧
@@ -198,13 +214,16 @@ theorem exists_admissible_card_eq_le_mul_log :
 
 /-- **Large subsets all of whose small subsets are admissible.** For every `k` there is `c > 0`
 such that every finite set `A` of integers contains a subset `A'` with `#A' ≥ c #A` all of whose
-subsets of at most `k` elements are admissible. This is the step of the proof of Theorem 1.2 of
-J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, that passes to such a subset; the
-construction below is derived here and differs from Maynard's, which removes, for each prime
-`p ≤ k`, the elements of the least populated residue class modulo `p`. Here `c = 1 / k!`: the most
-popular residue class of `A` modulo `k!` has at least `#A / k!` elements, and it lies in a single
-class modulo every prime `p ≤ k`, so it misses the next class; primes `p > k` are automatic for
-sets of at most `k` elements. -/
+subsets of at most `k` elements are admissible. This is the step of Maynard's proof of
+Theorem 1.2 that passes to such a subset. Here `c = 1 / k!`: the most popular residue class of `A`
+modulo `k!` has at least `#A / k!` elements, and it lies in a single class modulo every prime
+`p ≤ k`, so it misses the next class; primes `p > k` are automatic for sets of at most `k`
+elements.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), Section 4, proof of Theorem 1.2; the construction is
+derived here and differs from Maynard's, which removes, for each prime `p ≤ k`, the
+elements of the least populated residue class modulo `p`. -/
 theorem exists_large_subset_admissible (k : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ A : Finset ℤ, ∃ A' ⊆ A, c * A.card ≤ A'.card ∧
       ∀ S ⊆ A', S.card ≤ k → MetaMathlibExt.IsAdmissibleFinset S := by

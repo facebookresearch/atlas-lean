@@ -26,7 +26,7 @@ import Mathlib.Tactic
 /-!
 # Maynard's sieve sums: expansion and counting in residue classes
 
-The sieve weight `w(n) = 1[n ≡ v₀ (mod W)] (∑_{d_i ∣ n + h_i} λ_d)^2` of Maynard's Section 5,
+The sieve weight `w(n) = 1[n ≡ v₀ (mod W)] (∑_{d_i ∣ n + h_i} λ_d)^2` of Maynard's (2.4) and (4.2),
 the expansion of `S₁ = ∑ w(n)` and of `∑ w(n) Λ(n + h_m)` into the quadratic forms of
 Maynard's Lemmas 5.1 and 5.2 with explicit error terms, and the elementary counting facts they
 use (Chinese remainder theorem, counts in residue classes, prime powers).
@@ -203,37 +203,6 @@ private theorem sum_vonMangoldt_not_coprime_le (s : Finset ℕ) (q X : ℕ) (hq0
         rw [Finset.card_product, Nat.card_Icc] at this
         exact_mod_cast (by simpa using this)
 
-/-- **Proper prime powers are rare.** A finite set `s ⊆ [0, X]` contains at most `⌊√X⌋ ⌊log₂ X⌋`
-prime powers that are not primes. -/
-theorem card_filter_properPrimePow_le (s : Finset ℕ) (X : ℕ) (hs : ∀ m ∈ s, m ≤ X) :
-    #{m ∈ s | IsPrimePow m ∧ ¬ m.Prime} ≤ Nat.sqrt X * Nat.log 2 X := by
-  classical
-  have hsub : {m ∈ s | IsPrimePow m ∧ ¬ m.Prime} ⊆
-      (Finset.Icc 1 (Nat.sqrt X) ×ˢ Finset.Icc 2 (Nat.log 2 X)).image
-        (fun x : ℕ × ℕ => x.1 ^ x.2) := by
-    intro m hm
-    simp only [Finset.mem_filter] at hm
-    obtain ⟨hms, hpp, hnp⟩ := hm
-    obtain ⟨p, j, hp, hj, rfl⟩ := (isPrimePow_nat_iff _).mp hpp
-    have hj2 : 2 ≤ j := by
-      by_contra h
-      have : j = 1 := by omega
-      subst this
-      exact hnp (by simpa using hp)
-    have hX := hs _ hms
-    refine Finset.mem_image.mpr ⟨(p, j), ?_, rfl⟩
-    simp only [Finset.mem_product, Finset.mem_Icc]
-    refine ⟨⟨hp.one_lt.le, Nat.le_sqrt.mpr ?_⟩, hj2, ?_⟩
-    · calc p * p = p ^ 2 := by ring
-        _ ≤ p ^ j := Nat.pow_le_pow_right hp.pos hj2
-        _ ≤ X := hX
-    · exact Nat.le_log_of_pow_le (by norm_num) ((Nat.pow_le_pow_left hp.two_le j).trans hX)
-  calc #{m ∈ s | IsPrimePow m ∧ ¬ m.Prime} ≤ _ := Finset.card_le_card hsub
-    _ ≤ _ := Finset.card_image_le
-    _ ≤ Nat.sqrt X * Nat.log 2 X := by
-      rw [Finset.card_product, Nat.card_Icc, Nat.card_Icc]
-      exact Nat.mul_le_mul (by omega) (by omega)
-
 /-- **A large prime cannot divide two shifts.** If `a ≠ b` are both smaller than `p`, then `p`
 cannot divide both `x + a` and `x + b`. -/
 private theorem false_of_prime_dvd_shifts {p a b x : ℕ} (hab : a ≠ b) (ha : a < p) (hb : b < p)
@@ -248,13 +217,20 @@ private theorem false_of_prime_dvd_shifts {p a b x : ℕ} (hab : a ≠ b) (ha : 
     have := Nat.le_of_dvd (by omega) hd
     omega
 variable {k : ℕ}
-/-- **The sieve sum.** `∑_{d ∈ [1, M]^k, dᵢ ∣ n + hᵢ} λ_d`, the inner sum of Maynard's weight
-(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5). -/
+/-- **The sieve sum.** `∑_{d ∈ [1, M]^k, dᵢ ∣ n + hᵢ} λ_d`, the inner sum of Maynard's weight,
+over the box `[1, M]^k` (`sieveBox`).
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), display (2.4). -/
 noncomputable def sieveSum (M : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (n : ℕ) : ℝ :=
   ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, lam d
 
-/-- **Maynard's sieve weight.** `w(n) = (∑_{dᵢ ∣ n + hᵢ} λ_d)²` if `n ≡ v₀ (mod W)` and `0`
-otherwise (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5), display (5.1). -/
+/-- **Maynard's sieve weight.** `w(n) = (∑_{d ∈ [1, M]^k, dᵢ ∣ n + hᵢ} λ_d)²` if
+`n ≡ v₀ (mod W)` and `0` otherwise.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), display (2.4), restricted to `n ≡ v₀ (mod W)` as in
+Section 4, display (4.2). -/
 noncomputable def sieveWeight (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (n : ℕ) : ℝ :=
   if n ≡ v₀ [MOD W] then sieveSum M h lam n ^ 2 else 0
 
@@ -343,16 +319,24 @@ private theorem coprime_lcm_of_coprime_prod {k W : ℕ} {d e : Fin k → ℕ}
       (Nat.coprime_fintype_prod_left_iff.mp he i).symm)
 
 /-- The quadratic form of Maynard's expansion of `S₁`:
-`Q₁(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ [dᵢ, eᵢ]` over `d, e ∈ [1, M]^k` with `(dᵢ, eⱼ) = 1` for `i ≠ j`
-(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of Lemma 5.1). -/
+`Q₁(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ [dᵢ, eᵢ]` over `d, e ∈ [1, M]^k` with `(dᵢ, eⱼ) = 1` for `i ≠ j`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.1: the main term of display (5.2) is
+`(N / W) Q₁(λ)`, with the pairwise coprimality of `W, [d₁, e₁], …, [d_k, e_k]` reduced to
+`(dᵢ, eⱼ) = 1` for `i ≠ j` after display (5.5). -/
 noncomputable def sieveQ₁ (k M : ℕ) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M with ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
     lam d * lam e / ∏ i, (Nat.lcm (d i) (e i) : ℝ)
 
-/-- **Maynard's `S₁` expansion.** With `λ` supported on squarefree products coprime to `W`, every
-prime `p ≤ D` dividing `W`, injective shifts `hᵢ ≤ D`, `|∑_{N ≤ n < 2N} w(n) - (N/W) Q₁| ≤ ∑_{d,e}
-|λ_d| |λ_e|`, where `Q₁` is the quadratic form `sieveQ₁` (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Section 5), proof of Lemma 5.1. -/
+/-- **Maynard's `S₁` expansion.** Let `W ≠ 0`, let every prime `p ≤ D` divide `W`, let the
+shifts `hᵢ ≤ D` be injective and let `λ` be supported in the sense of `IsSieveSupported M W`
+(on `d ∈ [1, M]^k` with `∏ dᵢ ≤ M` squarefree and coprime to `W`). Then
+`|∑_{N ≤ n < 2N} w(n) - (N/W) Q₁| ≤ ∑_{d, e ∈ [1, M]^k} |λ_d| |λ_e|`, where `w` is the sieve
+weight `sieveWeight M W v₀ h λ` and `Q₁` is the quadratic form `sieveQ₁`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.1, displays (5.1) and (5.2). -/
 theorem abs_sum_sieveWeight_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ} {lam : (Fin k → ℕ) → ℝ}
     (hW : W ≠ 0) (hinj : Function.Injective h) (hhD : ∀ i, h i ≤ D)
     (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (hlam : IsSieveSupported M W lam) (N : ℕ) :
@@ -391,7 +375,10 @@ theorem abs_sum_sieveWeight_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ} {lam
     rw [card_sieveClass_eq_zero hinj hhD hWD hdW hij hde]
     simp only [CharP.cast_eq_zero, mul_zero, sub_zero, abs_zero]
     positivity
-/-- **Euler's totient of a product of pairwise coprime numbers** is the product of the totients. -/
+/-- **Euler's totient of a product of pairwise coprime numbers.** If `f i` and `f j` are coprime
+for all distinct `i, j ∈ s`, then `φ(∏_{i ∈ s} f i) = ∏_{i ∈ s} φ(f i)`.
+
+Source: derived here, by induction from the multiplicativity of `φ` on coprime arguments. -/
 theorem totient_prod_of_pairwise {ι : Type*} (s : Finset ι) (f : ι → ℕ)
     (hf : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Nat.Coprime (f i) (f j)) :
     Nat.totient (∏ i ∈ s, f i) = ∏ i ∈ s, Nat.totient (f i) := by
@@ -417,7 +404,12 @@ private theorem two_pow_card_primeFactors_le {n : ℕ}
 private theorem card_primeFactors_le_log {n : ℕ} (hn : n ≠ 0) : n.primeFactors.card ≤ Nat.log 2 n :=
   Nat.le_log_of_pow_le (by norm_num) (two_pow_card_primeFactors_le hn)
 
-/-- The largest shifted discrepancy `|shiftDisc N h q a|` over the reduced residues `a mod q`. -/
+/-- The largest absolute shifted discrepancy `|shiftDisc N h q a|` over the residues
+`0 ≤ a < q` coprime to `q` (the supremum of the empty family, `0`, when `q = 0`).
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), display (5.16), the supremum over reduced
+residues in `E(N, q)`, here for the weights `Λ(n + h)` of `shiftDisc` in place of `χ_ℙ(n)`. -/
 noncomputable def shiftDiscMax (N h q : ℕ) : ℝ :=
   ⨆ a : {a : Fin q // Nat.Coprime a q}, |shiftDisc N h q a|
 
@@ -434,7 +426,9 @@ private theorem abs_shiftDisc_le_shiftDiscMax {N h q a : ℕ} (hq : 0 < q) (ha :
   exact Finite.le_ciSup (fun a : {a : Fin q // Nat.Coprime a q} => |shiftDisc N h q a|)
     ⟨⟨a % q, Nat.mod_lt a hq⟩, hcop⟩
 
-/-- **The maximal shifted discrepancy is nonnegative.** -/
+/-- **The maximal shifted discrepancy is nonnegative:** `0 ≤ shiftDiscMax N h q`.
+
+Source: derived here. -/
 theorem shiftDiscMax_nonneg (N h q : ℕ) : 0 ≤ shiftDiscMax N h q := by
   unfold shiftDiscMax
   rcases isEmpty_or_nonempty {a : Fin q // Nat.Coprime a q} with hE | hE
@@ -510,8 +504,11 @@ private theorem prod_lcm_le {k M : ℕ} {d e : Fin k → ℕ} (hd0 : ∀ i, d i 
 
 /-- The quadratic form of Maynard's expansion of `S₂^{(m)}`:
 `Q₂(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ φ([dᵢ, eᵢ])` over `d, e ∈ [1, M]^k` with `d_m = e_m = 1` and
-`(dᵢ, eⱼ) = 1` for `i ≠ j` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of
-Lemma 5.2). -/
+`(dᵢ, eⱼ) = 1` for `i ≠ j`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.2: the main term of display (5.18) is `(X_N / φ(W)) Q₂(λ)`,
+with the coprimality conditions reduced as in the proof of Lemma 5.1. -/
 noncomputable def sieveQ₂ (k M : ℕ) (m : Fin k) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d ∈ sieveBox k M with d m = 1, ∑ e ∈ sieveBox k M with
     e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
@@ -521,8 +518,12 @@ noncomputable def sieveQ₂ (k M : ℕ) (m : Fin k) (lam : (Fin k → ℕ) → �
 `abs_sum_sieveWeight_sub_le` and `(v₀ + hᵢ, W) = 1`, `∑_{N ≤ n < 2N} w(n) Λ(n + h_m)` equals `(T /
 φ(W)) Q₂` up to `∑_{d,e} |λ_d| |λ_e| (Δ*(q_{d,e}) + B₀)`, where `T = ∑ Λ(n + h_m)`, `Q₂ = sieveQ₂`,
 `Δ*` is the maximal shifted discrepancy modulo `q_{d,e} = W ∏ [dᵢ, eᵢ]` (only for cross-coprime
-pairs with `d_m = e_m = 1`) and `B₀ = ⌊log₂ (W M²)⌋ ⌊log₂ (2N + h_m)⌋ log (2N + h_m)` (Maynard,
-*Small gaps between primes*, arXiv:1311.4600v3, Section 5), proof of Lemma 5.2. -/
+pairs with `d_m = e_m = 1`) and `B₀ = ⌊log₂ (W M²)⌋ ⌊log₂ (2N + h_m)⌋ log (2N + h_m)`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.2, displays (5.15)-(5.18), there with
+the prime indicator `χ_ℙ(n + h_m)` in place of `Λ(n + h_m)`; the explicit error term is derived
+here. -/
 theorem abs_sum_sieveWeight_mul_vonMangoldt_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ}
     {lam : (Fin k → ℕ) → ℝ} (hW : W ≠ 0) (hinj : Function.Injective h) (hhD : ∀ i, h i ≤ D)
     (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (hv₀ : ∀ i, Nat.Coprime (v₀ + h i) W)
@@ -660,77 +661,16 @@ theorem abs_sum_sieveWeight_mul_vonMangoldt_sub_le {k M W D v₀ : ℕ} {h : Fin
     rw [hS, hempty, Finset.sum_empty, mul_zero, abs_zero]
     exact hR0
 
-/-- **Size of the sieve sum.** If `|λ_d| ≤ λ_max`, then `|∑_{dᵢ ∣ n + hᵢ} λ_d| ≤ λ_max ∏ᵢ τ(n +
-hᵢ)`. -/
-private theorem abs_sieveSum_le {k M : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (lamMax : ℝ)
-    (hlam : ∀ d, |lam d| ≤ lamMax) (n : ℕ) (hn : ∀ i, n + h i ≠ 0) :
-    |sieveSum M h lam n| ≤ lamMax * ∏ i, ((n + h i).divisors.card : ℝ) := by
-  have h0 : 0 ≤ lamMax := (abs_nonneg _).trans (hlam 0)
-  unfold sieveSum
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  have hsub : {d ∈ sieveBox k M | ∀ i, d i ∣ n + h i} ⊆
-      Fintype.piFinset fun i => (n + h i).divisors := by
-    intro d hd
-    simp only [Finset.mem_filter] at hd
-    exact Fintype.mem_piFinset.mpr fun i => Nat.mem_divisors.mpr ⟨hd.2 i, hn i⟩
-  calc ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, |lam d|
-      ≤ ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, lamMax := Finset.sum_le_sum fun d _ => hlam d
-    _ = #{d ∈ sieveBox k M | ∀ i, d i ∣ n + h i} * lamMax := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (Fintype.piFinset fun i => (n + h i).divisors).card * lamMax :=
-        mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_le_card hsub) h0
-    _ = lamMax * ∏ i, ((n + h i).divisors.card : ℝ) := by
-        rw [Fintype.card_piFinset]; push_cast; ring
+/-- **Maynard's sieve weight is nonnegative:** `0 ≤ sieveWeight M W v₀ h λ n`.
 
-/-- **Maynard's sieve weight is nonnegative.** -/
+Source: derived here (the weight is a square or `0`). -/
 theorem sieveWeight_nonneg (M W v₀ : ℕ) {k : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ)
     (n : ℕ) : 0 ≤ sieveWeight M W v₀ h lam n := by
   unfold sieveWeight; split_ifs <;> positivity
 
-/-- **Size of the sieve weight.** If `|λ_d| ≤ λ_max`, then `w(n) ≤ (λ_max ∏ᵢ τ(n + hᵢ))²`. -/
-theorem sieveWeight_le {k M W v₀ : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (lamMax : ℝ)
-    (hlam : ∀ d, |lam d| ≤ lamMax) (n : ℕ) (hn : ∀ i, n + h i ≠ 0) :
-    sieveWeight M W v₀ h lam n ≤ (lamMax * ∏ i, ((n + h i).divisors.card : ℝ)) ^ 2 := by
-  unfold sieveWeight
-  split_ifs
-  · rw [← sq_abs]
-    exact pow_le_pow_left₀ (abs_nonneg _) (abs_sieveSum_le h lam lamMax hlam n hn) 2
-  · positivity
+/-- The number of `d ∈ [1, M]^k` (`sieveBox k M`) with `∏ dᵢ ≤ M` is at most `M (1 + log M)^k`.
 
-/-- Primes in a shifted dyadic range: `log N · 1_ℙ(n + h) ≤ Λ(n + h)`, and
-`Λ(n + h) ≤ log(2N + h) (1_ℙ(n + h) + 1_{proper prime power}(n + h))` for `N ≤ n < 2N`. -/
-theorem log_mul_indicator_prime_le_vonMangoldt {N n h : ℕ} (hN : N ≤ n) :
-    Real.log N * (if (n + h).Prime then 1 else 0) ≤ ArithmeticFunction.vonMangoldt (n + h) := by
-  split_ifs with hp
-  · rw [mul_one, ArithmeticFunction.vonMangoldt_apply_prime hp]
-    rcases Nat.eq_zero_or_pos N with h0 | h0
-    · simp only [h0, Nat.cast_zero, Real.log_zero]
-      exact_mod_cast Real.log_natCast_nonneg (n + h)
-    exact Real.log_le_log (by exact_mod_cast h0) (by exact_mod_cast (by omega : N ≤ n + h))
-  · rw [mul_zero]; exact ArithmeticFunction.vonMangoldt_nonneg
-
-/-- **The von Mangoldt function on a shifted dyadic range.** For `n < 2N`, `Λ(n + h) ≤ log (2N + h)
-(1_ℙ(n + h) + 1_{proper prime power}(n + h))`. -/
-theorem vonMangoldt_le_log_mul_indicator {N n h : ℕ} (hn : n < 2 * N) :
-    ArithmeticFunction.vonMangoldt (n + h) ≤ Real.log (2 * N + h : ℕ) *
-      ((if (n + h).Prime then 1 else 0) +
-        (if IsPrimePow (n + h) ∧ ¬ (n + h).Prime then 1 else 0)) := by
-  have hlog : ArithmeticFunction.vonMangoldt (n + h) ≤ Real.log (2 * N + h : ℕ) := by
-    refine ArithmeticFunction.vonMangoldt_le_log.trans ?_
-    rcases Nat.eq_zero_or_pos (n + h) with h0 | h0
-    · rw [h0]; simp only [Nat.cast_zero, Real.log_zero]
-      exact Real.log_natCast_nonneg _
-    exact Real.log_le_log (by exact_mod_cast h0) (by exact_mod_cast (by omega : n + h ≤ 2 * N + h))
-  by_cases hp : (n + h).Prime
-  · simp only [hp, ite_true, not_true, and_false, ite_false, add_zero, mul_one]
-    exact hlog
-  · by_cases hpp : IsPrimePow (n + h)
-    · simp only [hp, hpp, ite_false, not_false_eq_true, and_self, ite_true, zero_add, mul_one]
-      exact hlog
-    · rw [ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpp]
-      simp [hp, hpp]
-
-/-- The number of `d ∈ [1, M]^k` with `∏ d_i ≤ M` is at most `M (1 + log M)^k`. -/
+Source: derived here, from `1[∏ dᵢ ≤ M] ≤ M ∏ᵢ 1/dᵢ` and `∑_{u ≤ M} 1/u ≤ 1 + log M`. -/
 theorem card_sieveBox_prod_le {k M : ℕ} :
     (#{d ∈ sieveBox k M | ∏ i, d i ≤ M} : ℝ) ≤ M * (1 + Real.log M) ^ k := by
   have hind : ∀ d ∈ sieveBox k M, (if ∏ i, d i ≤ M then (1 : ℝ) else 0) ≤
@@ -772,10 +712,15 @@ private theorem squarefree_lcm {a b : ℕ} (ha : Squarefree a) (hb : Squarefree 
   exact sup_le ((Nat.squarefree_iff_factorization_le_one ha0).mp ha p)
     ((Nat.squarefree_iff_factorization_le_one hb0).mp hb p)
 
-/-- **From pairs of divisor tuples to moduli.** If `|λ| ≤ λ_max` and `f ≥ 0`, the sum over
-cross-coprime supported pairs `(d, e)` with `d_m = e_m = 1` of `|λ_d||λ_e| f(W ∏ [dᵢ, eᵢ])` is at
-most `λ_max² ∑_{q ≤ W M²} μ(q)² τ(q)^{2k} f(q)` (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Section 5), proof of Lemma 5.2. -/
+/-- **From pairs of divisor tuples to moduli.** Let `W ≠ 0` be squarefree, let `λ` be supported
+in the sense of `IsSieveSupported M W`, with `|λ_d| ≤ λ_max` for all `d`, and let `f ≥ 0`. Then
+the sum over `d, e ∈ [1, M]^k` with `d_m = e_m = 1` and `(dᵢ, eⱼ) = 1` for `i ≠ j` of
+`|λ_d| |λ_e| f(W ∏ᵢ [dᵢ, eᵢ])` is at most `λ_max² ∑_{1 ≤ q ≤ W M²} μ(q)² τ(q)^{2k} f(q)`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.2, display (5.19), where each
+squarefree modulus `r` arises from at most `τ_{3k}(r)` pairs; the count `τ(q)^{2k}` used here is
+derived here. -/
 theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
     {lam : (Fin k → ℕ) → ℝ} (hlam : IsSieveSupported M W lam) (lamMax : ℝ)
     (hlamMax : ∀ d, |lam d| ≤ lamMax) (m : Fin k) (f : ℕ → ℝ) (hf : ∀ q, 0 ≤ f q) :
@@ -868,28 +813,4 @@ theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
         intro q _ _
         exact mul_nonneg (mul_nonneg (sq_nonneg _) (by positivity)) (hf q)
 
-/-- **The maximal shifted discrepancy is attained.** There is a choice of residues `a(q)` coprime to
-`q` with `Δ*(q) = |Δ(a(q) mod q)|` for every `q > 0`. -/
-theorem exists_shiftDiscMax_eq (N h : ℕ) : ∃ a : ℕ → ℕ, (∀ q, Nat.Coprime (a q) q) ∧
-    ∀ q, 0 < q → shiftDiscMax N h q = |shiftDisc N h q (a q)| := by
-  have hne : ∀ q, 0 < q → Nonempty {a : Fin q // Nat.Coprime a q} := by
-    intro q hq
-    rcases Nat.lt_or_ge q 2 with h2 | h2
-    · have : q = 1 := by omega
-      subst this
-      exact ⟨⟨⟨0, by norm_num⟩, by norm_num⟩⟩
-    · exact ⟨⟨⟨1, h2⟩, Nat.coprime_one_left q⟩⟩
-  have hmax : ∀ q, 0 < q → ∃ a : ℕ, Nat.Coprime a q ∧ shiftDiscMax N h q = |shiftDisc N h q a| := by
-    intro q hq
-    have := hne q hq
-    obtain ⟨⟨a, ha⟩, hmax⟩ := exists_eq_ciSup_of_finite
-      (f := fun a : {a : Fin q // Nat.Coprime a q} =>
-      |shiftDisc N h q a|)
-    exact ⟨a, ha, by rw [shiftDiscMax, ← hmax]⟩
-  classical
-  refine ⟨fun q => if hq : 0 < q then (hmax q hq).choose else 1, fun q => ?_, fun q hq => ?_⟩
-  · by_cases hq : 0 < q
-    · simp only [hq, dite_true]; exact (hmax q hq).choose_spec.1
-    · simp only [hq, dite_false]; exact Nat.coprime_one_left q
-  · simp only [hq, dite_true]; exact (hmax q hq).choose_spec.2
 end MathlibExt.NumberTheory.MaynardSieve

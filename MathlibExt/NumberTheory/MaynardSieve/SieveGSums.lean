@@ -41,14 +41,21 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 
 open Finset
 
-/-- `g(n) ≤ φ(n)` for squarefree `n`, where `g(n) = ∏_{p ∣ n} (p - 2)` (Maynard, *Small gaps
-between primes*, arXiv:1311.4600v3, Section 5). -/
+/-- `g(n) ≤ φ(n)` for squarefree `n`, where `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`).
+
+Source: derived here from display (5.21) of J. Maynard, *Small gaps between primes*, Ann. of
+Math. 181 (2015), 383-413 (arXiv:1311.4600v3), which for `dᵢ = eᵢ = n` reads
+`∑_{u ∣ n} g(u) = φ(n)`. -/
 theorem sieveG_le_totient {n : ℕ} (hn : Squarefree n) : sieveG n ≤ (n.totient : ℝ) := by
   rw [← sum_divisors_sieveG hn]
   exact single_le_sum (fun d _ => sieveG_nonneg d) (Nat.mem_divisors_self n hn.ne_zero)
 
-/-- `g(n) n ≤ φ(n)²` for squarefree `n`, where `g(n) = ∏_{p ∣ n} (p - 2)`: prime by prime,
-`(p - 2) p ≤ (p - 1)²`. -/
+/-- `g(n) n ≤ φ(n)²` for squarefree `n`, where `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`): prime by
+prime, `(p - 2) p ≤ (p - 1)²`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.3, which uses `g(p) p / φ(p)² = 1 + O(p⁻²)` after display
+(5.32); the inequality is derived here. -/
 theorem sieveG_mul_le_totient_sq {n : ℕ} (hn : Squarefree n) :
     sieveG n * n ≤ (n.totient : ℝ) ^ 2 := by
   have hn' : ((n : ℕ) : ℝ) = ∏ p ∈ n.primeFactors, (p : ℝ) := by
@@ -59,13 +66,19 @@ theorem sieveG_mul_le_totient_sq {n : ℕ} (hn : Squarefree n) :
     nlinarith
   · nlinarith
 
-/-- `g(n) > 0` when `n` is coprime to an even number `W`, where `g(n) = ∏_{p ∣ n} (p - 2)`. -/
+/-- `g(n) > 0` when `n` is coprime to an even number `W`, where `g(n) = ∏_{p ∣ n} (p - 2)`
+(`sieveG`).
+
+Source: derived here. -/
 theorem sieveG_pos_of_coprime {n W : ℕ} (h2W : 2 ∣ W) (hn : Nat.Coprime n W) : 0 < sieveG n :=
   sieveG_pos fun h2 => by
     have := Nat.Coprime.coprime_dvd_left h2 hn
     exact absurd (Nat.Coprime.eq_one_of_dvd this h2W) (by norm_num)
 
-/-- Multiplicativity of `g(n) / φ(n)²` on coprime arguments. -/
+/-- **Multiplicativity of `g(n) / φ(n)²`.** For coprime `a` and `b`,
+`g(ab) / φ(ab)² = (g(a) / φ(a)²) (g(b) / φ(b)²)`, where `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`).
+
+Source: derived here. -/
 theorem sieveG_div_totient_sq_mul {a b : ℕ} (h : Nat.Coprime a b) :
     sieveG (a * b) / ((a * b).totient : ℝ) ^ 2 =
       sieveG a / (a.totient : ℝ) ^ 2 * (sieveG b / (b.totient : ℝ) ^ 2) := by
@@ -129,7 +142,11 @@ private theorem invGSq_prime_le {p : ℕ} (hp : p.Prime) :
     norm_num
 
 /-- **`∑ μ² / g²` is bounded**: `∑_{s ≤ M} μ(s)² / g(s)² ≤ e⁶`, where `g(s) = ∏_{p ∣ s} (p - 2)`
-(the terms with `2 ∣ s` vanish since `g(s) = 0` there). -/
+(the terms with `2 ∣ s` vanish since `g(s) = 0` there).
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.2, display (5.25), where this sum is bounded by a constant;
+the bound `e⁶` and its Euler-product proof are derived here. -/
 theorem sumInvGSq_le (M : ℕ) : sumInvGSq M ≤ Real.exp 6 := by
   rw [sumInvGSq]
   simp_rw [moebius_sq_div_sieveG_sq_eq]
@@ -157,7 +174,11 @@ theorem sumInvGSq_le (M : ℕ) : sumInvGSq M ≤ Real.exp 6 := by
     _ = 6 := by norm_num
 
 /-- **Tail of `∑ μ² / g²`**: for `D ≥ 1`, the sum of `μ(s)² / g(s)²` over `2 ≤ s ≤ M` with all
-prime factors above `D` is at most `6 e⁶ / D`, where `g(s) = ∏_{p ∣ s} (p - 2)`. -/
+prime factors above `D` is at most `6 e⁶ / D`, where `g(s) = ∏_{p ∣ s} (p - 2)`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.2, display (5.25), the sum over `s_{i,j} > D₀`; the explicit
+bound is derived here. -/
 theorem sumInvGSqTail_le {D : ℕ} (hD : 1 ≤ D) (M : ℕ) :
     sumInvGSqTail M D ≤ 6 * Real.exp 6 / D := by
   rw [sumInvGSqTail]
@@ -328,7 +349,11 @@ private theorem one_div_sieveG_eq_sum {W u : ℕ} (h2W : 2 ∣ W) (hs : Squarefr
 /-- **`∑ μ² / g` against `∑ μ² / φ`.** For even `W`,
 `∑_{u ≤ M, (u, W) = 1} μ(u)² / g(u) ≤ e³ ∑_{u ≤ M, (u, W) = 1} μ(u)² / φ(u)`, where
 `g(u) = ∏_{p ∣ u} (p - 2)`: write `1 / g = (1 / (g φ)) ∗ (1 / φ)` on squarefree `u` coprime to `W`
-and bound `∑_d μ(d)² / (g(d) φ(d)) ≤ e³` by its Euler product. -/
+and bound `∑_d μ(d)² / (g(d) φ(d)) ≤ e³` by its Euler product.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
+(arXiv:1311.4600v3), proof of Lemma 5.2, displays (5.25) and (5.27), which bound this sum; the
+comparison with `∑ μ(u)² / φ(u)` is derived here. -/
 theorem sumInvGCoprime_le {W : ℕ} (h2W : 2 ∣ W) (M : ℕ) :
     sumInvGCoprime M W ≤ Real.exp 3 * sumInvTotientCoprime M W := by
   set f : ℕ → ℝ := fun v =>

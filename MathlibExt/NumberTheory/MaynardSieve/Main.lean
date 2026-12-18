@@ -70,7 +70,11 @@ Elementary facts used to prove the limits of Maynard's Proposition 4.1:
 * `tendsto_div_of_log_squeeze`: passing from von Mangoldt weights to prime indicators;
 * `tendsto_log_div_log_of_le`, `tendsto_mul_log_add_three_pow_div_log_pow`,
   `tendsto_zero_of_abs_le_log_pow_mul_rpow_div`, `natLog_two_le_two_mul_log` and
-  `log_two_mul_add_le`: growth rates.
+  `log_two_mul_add_le`: growth rates;
+* `card_filter_properPrimePow_le`, `log_mul_indicator_prime_le_vonMangoldt` and
+  `vonMangoldt_le_log_mul_indicator`: from the von Mangoldt function to the primes;
+* `sieveWeight_le`: the size of the sieve weight;
+* `exists_shiftDiscMax_eq`: residues attaining the maximal shifted discrepancy.
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
 of arXiv:1311.4600v3), Section 5.
@@ -85,7 +89,7 @@ open Finset Filter Topology
 /-- **Choice of the residue class `v₀`.** If the shifts `h₀, …, h_{k-1}` miss some residue class
 modulo every prime `p`, then for every `D` there is `v₀` with `v₀ + hᵢ` coprime to the
 primorial `D#` for every `i` (Chinese remainder theorem; Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Section 2, the choice of `v₀`). -/
+arXiv:1311.4600v3, Section 4, the choice of `v₀`). -/
 private theorem exists_forall_coprime_add_primorial {k : ℕ} (h : Fin k → ℕ)
     (hadm : ∀ p : ℕ, p.Prime → ∃ r : ZMod p, ∀ i, (h i : ZMod p) ≠ r) (D : ℕ) :
     ∃ v : ℕ, ∀ i, Nat.Coprime (v + h i) (primorial D) := by
@@ -247,6 +251,126 @@ private theorem log_two_mul_add_le (h₀ : ℕ) {N hm : ℕ} (hN : 1 ≤ N) (hhm
     _ = Real.log ((h₀ : ℝ) + 2) + Real.log ((N : ℝ) + 3) :=
         Real.log_mul (by positivity) (by positivity)
     _ ≤ _ := by nlinarith
+
+/-- **Proper prime powers are rare.** A finite set `s ⊆ [0, X]` contains at most `⌊√X⌋ ⌊log₂ X⌋`
+prime powers that are not primes. -/
+private theorem card_filter_properPrimePow_le (s : Finset ℕ) (X : ℕ) (hs : ∀ m ∈ s, m ≤ X) :
+    #{m ∈ s | IsPrimePow m ∧ ¬ m.Prime} ≤ Nat.sqrt X * Nat.log 2 X := by
+  classical
+  have hsub : {m ∈ s | IsPrimePow m ∧ ¬ m.Prime} ⊆
+      (Finset.Icc 1 (Nat.sqrt X) ×ˢ Finset.Icc 2 (Nat.log 2 X)).image
+        (fun x : ℕ × ℕ => x.1 ^ x.2) := by
+    intro m hm
+    simp only [Finset.mem_filter] at hm
+    obtain ⟨hms, hpp, hnp⟩ := hm
+    obtain ⟨p, j, hp, hj, rfl⟩ := (isPrimePow_nat_iff _).mp hpp
+    have hj2 : 2 ≤ j := by
+      by_contra h
+      have : j = 1 := by omega
+      subst this
+      exact hnp (by simpa using hp)
+    have hX := hs _ hms
+    refine Finset.mem_image.mpr ⟨(p, j), ?_, rfl⟩
+    simp only [Finset.mem_product, Finset.mem_Icc]
+    refine ⟨⟨hp.one_lt.le, Nat.le_sqrt.mpr ?_⟩, hj2, ?_⟩
+    · calc p * p = p ^ 2 := by ring
+        _ ≤ p ^ j := Nat.pow_le_pow_right hp.pos hj2
+        _ ≤ X := hX
+    · exact Nat.le_log_of_pow_le (by norm_num) ((Nat.pow_le_pow_left hp.two_le j).trans hX)
+  calc #{m ∈ s | IsPrimePow m ∧ ¬ m.Prime} ≤ _ := Finset.card_le_card hsub
+    _ ≤ _ := Finset.card_image_le
+    _ ≤ Nat.sqrt X * Nat.log 2 X := by
+      rw [Finset.card_product, Nat.card_Icc, Nat.card_Icc]
+      exact Nat.mul_le_mul (by omega) (by omega)
+
+/-- **Size of the sieve sum.** If `|λ_d| ≤ λ_max`, then `|∑_{dᵢ ∣ n + hᵢ} λ_d| ≤ λ_max ∏ᵢ τ(n +
+hᵢ)`. -/
+private theorem abs_sieveSum_le {k M : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (lamMax : ℝ)
+    (hlam : ∀ d, |lam d| ≤ lamMax) (n : ℕ) (hn : ∀ i, n + h i ≠ 0) :
+    |sieveSum M h lam n| ≤ lamMax * ∏ i, ((n + h i).divisors.card : ℝ) := by
+  have h0 : 0 ≤ lamMax := (abs_nonneg _).trans (hlam 0)
+  unfold sieveSum
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hsub : {d ∈ sieveBox k M | ∀ i, d i ∣ n + h i} ⊆
+      Fintype.piFinset fun i => (n + h i).divisors := by
+    intro d hd
+    simp only [Finset.mem_filter] at hd
+    exact Fintype.mem_piFinset.mpr fun i => Nat.mem_divisors.mpr ⟨hd.2 i, hn i⟩
+  calc ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, |lam d|
+      ≤ ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, lamMax := Finset.sum_le_sum fun d _ => hlam d
+    _ = #{d ∈ sieveBox k M | ∀ i, d i ∣ n + h i} * lamMax := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (Fintype.piFinset fun i => (n + h i).divisors).card * lamMax :=
+        mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_le_card hsub) h0
+    _ = lamMax * ∏ i, ((n + h i).divisors.card : ℝ) := by
+        rw [Fintype.card_piFinset]; push_cast; ring
+
+/-- **Size of the sieve weight.** If `|λ_d| ≤ λ_max`, then `w(n) ≤ (λ_max ∏ᵢ τ(n + hᵢ))²`. -/
+private theorem sieveWeight_le {k M W v₀ : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (lamMax : ℝ)
+    (hlam : ∀ d, |lam d| ≤ lamMax) (n : ℕ) (hn : ∀ i, n + h i ≠ 0) :
+    sieveWeight M W v₀ h lam n ≤ (lamMax * ∏ i, ((n + h i).divisors.card : ℝ)) ^ 2 := by
+  unfold sieveWeight
+  split_ifs
+  · rw [← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (abs_sieveSum_le h lam lamMax hlam n hn) 2
+  · positivity
+
+/-- **Primes in a shifted range.** For `N ≤ n`, `log N · 1_ℙ(n + h) ≤ Λ(n + h)`. -/
+private theorem log_mul_indicator_prime_le_vonMangoldt {N n h : ℕ} (hN : N ≤ n) :
+    Real.log N * (if (n + h).Prime then 1 else 0) ≤ ArithmeticFunction.vonMangoldt (n + h) := by
+  split_ifs with hp
+  · rw [mul_one, ArithmeticFunction.vonMangoldt_apply_prime hp]
+    rcases Nat.eq_zero_or_pos N with h0 | h0
+    · simp only [h0, Nat.cast_zero, Real.log_zero]
+      exact_mod_cast Real.log_natCast_nonneg (n + h)
+    exact Real.log_le_log (by exact_mod_cast h0) (by exact_mod_cast (by omega : N ≤ n + h))
+  · rw [mul_zero]; exact ArithmeticFunction.vonMangoldt_nonneg
+
+/-- **The von Mangoldt function on a shifted dyadic range.** For `n < 2N`, `Λ(n + h) ≤ log (2N + h)
+(1_ℙ(n + h) + 1_{proper prime power}(n + h))`. -/
+private theorem vonMangoldt_le_log_mul_indicator {N n h : ℕ} (hn : n < 2 * N) :
+    ArithmeticFunction.vonMangoldt (n + h) ≤ Real.log (2 * N + h : ℕ) *
+      ((if (n + h).Prime then 1 else 0) +
+        (if IsPrimePow (n + h) ∧ ¬ (n + h).Prime then 1 else 0)) := by
+  have hlog : ArithmeticFunction.vonMangoldt (n + h) ≤ Real.log (2 * N + h : ℕ) := by
+    refine ArithmeticFunction.vonMangoldt_le_log.trans ?_
+    rcases Nat.eq_zero_or_pos (n + h) with h0 | h0
+    · rw [h0]; simp only [Nat.cast_zero, Real.log_zero]
+      exact Real.log_natCast_nonneg _
+    exact Real.log_le_log (by exact_mod_cast h0) (by exact_mod_cast (by omega : n + h ≤ 2 * N + h))
+  by_cases hp : (n + h).Prime
+  · simp only [hp, ite_true, not_true, and_false, ite_false, add_zero, mul_one]
+    exact hlog
+  · by_cases hpp : IsPrimePow (n + h)
+    · simp only [hp, hpp, ite_false, not_false_eq_true, and_self, ite_true, zero_add, mul_one]
+      exact hlog
+    · rw [ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpp]
+      simp [hp, hpp]
+
+/-- **The maximal shifted discrepancy is attained.** There is a choice of residues `a(q)` coprime to
+`q` with `Δ*(q) = |Δ(a(q) mod q)|` for every `q > 0`. -/
+private theorem exists_shiftDiscMax_eq (N h : ℕ) : ∃ a : ℕ → ℕ, (∀ q, Nat.Coprime (a q) q) ∧
+    ∀ q, 0 < q → shiftDiscMax N h q = |shiftDisc N h q (a q)| := by
+  have hne : ∀ q, 0 < q → Nonempty {a : Fin q // Nat.Coprime a q} := by
+    intro q hq
+    rcases Nat.lt_or_ge q 2 with h2 | h2
+    · have : q = 1 := by omega
+      subst this
+      exact ⟨⟨⟨0, by norm_num⟩, by norm_num⟩⟩
+    · exact ⟨⟨⟨1, h2⟩, Nat.coprime_one_left q⟩⟩
+  have hmax : ∀ q, 0 < q → ∃ a : ℕ, Nat.Coprime a q ∧ shiftDiscMax N h q = |shiftDisc N h q a| := by
+    intro q hq
+    have := hne q hq
+    obtain ⟨⟨a, ha⟩, hmax⟩ := exists_eq_ciSup_of_finite
+      (f := fun a : {a : Fin q // Nat.Coprime a q} =>
+      |shiftDisc N h q a|)
+    exact ⟨a, ha, by rw [shiftDiscMax, ← hmax]⟩
+  classical
+  refine ⟨fun q => if hq : 0 < q then (hmax q hq).choose else 1, fun q => ?_, fun q hq => ?_⟩
+  · by_cases hq : 0 < q
+    · simp only [hq, dite_true]; exact (hmax q hq).choose_spec.1
+    · simp only [hq, dite_false]; exact Nat.coprime_one_left q
+  · simp only [hq, dite_true]; exact (hmax q hq).choose_spec.2
 
 end MathlibExt.NumberTheory.MaynardSieve
 
