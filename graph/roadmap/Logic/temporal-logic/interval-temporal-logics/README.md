@@ -20,7 +20,7 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [Satisfiability of the logic of subintervals over strongly discrete orders is undecidable](subinterval-undecidable-strongly-discrete.md)
 - [Forcing infinite discrete models and orienting the initial natural-number fragment](subinterval-orientation-infinite-discrete.md)
 - [Infinite computation-encoding language and nice words for a two-counter automaton](subinterval-infinite-two-counter-language.md)
-- [The infinite two-counter computation language is recognized by a safety automaton](subinterval-infinite-language-safety-regular.md)
+- [Safety automaton for the infinite two-counter computation language](subinterval-infinite-language-safety-regular.md)
 - [Two-counter non-halting via nice infinite words](subinterval-two-counter-nonhalting-nice-words.md)
 - [Encoding a safety automaton on infinite words in the logic of subintervals](subinterval-encoding-safety-automaton.md)
 - [The curve in a discrete subinterval model](subinterval-curve.md)
