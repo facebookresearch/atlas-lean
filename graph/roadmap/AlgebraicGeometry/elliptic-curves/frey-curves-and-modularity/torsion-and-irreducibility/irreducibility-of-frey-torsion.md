@@ -11,7 +11,7 @@ For every Frey package of prime exponent $p\ge5$, the Galois module $E[p](\overl
 - [The residue class $3$ modulo $8$](frey-irreducibility-at-three-mod-eight.md)
 - [Cofixed line from reducibility](reducible-frey-torsion-has-a-cofixed-line.md)
 - [Exponents at least 17](no-cofixed-line-for-large-frey-exponents.md)
-- [Exponents 5, 7, and 13](no-cofixed-line-for-frey-exponents-five-seven-thirteen.md)
+- [Exponents 5, 7, and 13](no-cofixed-quotient-at-5-7-13.md)
 - [Exponent 11](no-cofixed-line-for-frey-exponent-eleven.md)
 
 ## Expansion
