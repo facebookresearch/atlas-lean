@@ -22,15 +22,15 @@ where $E(\mathbb{R})^0$ is the connected component of the identity and $c_\infty
 
 - [Global minimal Weierstrass model over Q](global-minimal-weierstrass-model-over-q.md), for the global minimal Weierstrass equation over $\mathbb{Q}$
 - [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), for the transformation $\omega_W \mapsto u^{-1}\omega_{C \cdot W}$ of the invariant differential
-- [Complex uniformization of elliptic curves](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-uniformization.md), for the complex and real Lie group structure on $E(\mathbb{C})$ and $E(\mathbb{R})$
+- [Uniformization of a complex elliptic curve by a normalized period lattice](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), for the complex Lie group $E(\mathbb C)$
 
 ## Proof depends on
 
 - [Global minimal Weierstrass model over Q](global-minimal-weierstrass-model-over-q.md), ensuring $u = \pm 1$ between any two global minimal models so $|\omega_E|$ is canonical
 - [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), giving $\omega_E$ up to sign
-- [Complex uniformization of elliptic curves](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-uniformization.md), giving the real period lattice and the component count $c_\infty \in \{1, 2\}$
+- [Pullback of the invariant differential by the Weierstrass map](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-period-uniformization/differential-on-the-weierstrass-torus.md), for the differential in the complex torus coordinates
 
 ## Sources
 
 - Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §1, Chapter VIII, §8, and Appendix C, the notation preceding Conjecture C.16.5, pp. 42–48, 244–246, 451.
-- J. E. Cremona, [*Algorithms for Modular Elliptic Curves*](https://johncremona.github.io/book/fulltext/index.html), 2nd ed., Cambridge University Press, 1997, §3.6, p. 93 ($E(\mathbb{R})$ has two components when $\Delta > 0$ and one when $\Delta < 0$).
+- J. E. Cremona, [*Algorithms for Modular Elliptic Curves*](https://johncremona.github.io/book/fulltext/chapter3.pdf#page=32), 2nd ed., Cambridge University Press, 1997, §3.6, p. 93 ($E(\mathbb{R})$ has two components when $\Delta > 0$ and one when $\Delta < 0$).
