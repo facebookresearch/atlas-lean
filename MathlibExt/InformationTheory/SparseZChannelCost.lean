@@ -16,17 +16,20 @@ open Real Set Filter
 open scoped Topology
 
 /-- **Rare pulses separate the two orientations of a binary Z channel.**
-Charge unit cost for sending one and zero for sending zero. Let $t>0$ be the probability of
-sending one, with $t\le1$, and fix $0<d<1$. If each one disappears with probability $d$ and
-zeros never change, the mutual information per unit expected cost tends to infinity as $t$
-decreases to zero. If ones never disappear but each zero becomes one with probability $d$,
-the information per cost tends to $-\log d$, and this is its supremum over all input biases.
-The mutual informations use binary entropy $h$ and natural logarithms.
+Let $h$ be the binary entropy in natural logarithms and fix $0<d<1$. For real $t$ put
+$E(t)=h((1-d)t)-t\,h(d)$ and $I(t)=h(d+(1-d)t)-(1-t)\,h(d)$. Then $E(t)/t$ tends to $+\infty$
+as $t$ decreases to $0$, $I(t)/t$ tends to $-\log d$ as $t$ decreases to $0$, and $-\log d$ is
+the least upper bound of the values $I(t)/t$ for $0<t\le1$. These expressions are the closed
+forms of the input-output mutual information, per unit expected cost, of the Z channel that
+erases each one with probability $d$ (for $E$), resp. turns each zero into a one with
+probability $d$ (for $I$), with input one sent with probability $t$ at cost one and zero at
+cost zero; this identification is not proved here.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.21, p. 466, asks for unbounded or $\log_2(1/d)$ bits
-per orange under deletion or false insertion. The single-use information-per-cost bounds and
-sparse-input limits in nats are proved here, not a block coding theorem.
+per orange under deletion or false insertion. The limits and the least upper bound of the two
+closed forms, in nats, are proved here; their identification with mutual information and a
+block coding theorem are not.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem sparse_z_channel_cost (d : ℝ) (hd : d ∈ Ioo 0 1) :
     let erase := fun t => binEntropy ((1 - d) * t)-t * binEntropy d
