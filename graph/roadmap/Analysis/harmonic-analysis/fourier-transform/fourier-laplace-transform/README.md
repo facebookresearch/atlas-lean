@@ -7,3 +7,4 @@
 - [Sharp evaluation of a one-sided Laplace transform with prescribed zeros](sharp-laplace-evaluation-with-prescribed-zeros.md)
 - [The Fourier–Laplace transform of an integrable compactly supported function is entire](differentiable-fourier-laplace.md)
 - [Exponential tails and holomorphic strips](exponential-tails-and-holomorphic-strips/README.md)
+- [An integrable exponential weight gives a holomorphic Fourier strip](fourier-strip-from-an-integrable-exponential-weight.md)
