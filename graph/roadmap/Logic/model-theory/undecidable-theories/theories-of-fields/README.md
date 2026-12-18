@@ -11,3 +11,6 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Separably closed fields are finitely undecidable](separably-closed-fields-are-finitely.md)
 - [Robinson's arithmetic Q is interpretable in the compositum of all quadratic fields](theory-of-the-compositum-of-quadratic-fields.md)
 - [Hahn series fields over an infinite field with a total residue map are undecidable](hahn-series-with-total-residue-map-undecidable.md)
+- [Every finite field admits a curve with no base-field points but with points over every finite extension of degree at least four](pointless-curves-over-finite-fields.md)
+- [Effective finite-field point tests by extension degree](effective-finite-field-point-tests.md)
+- [Smooth affine point tests determine the existential theory of a regular extension](smooth-affine-points-existential-theory.md)
