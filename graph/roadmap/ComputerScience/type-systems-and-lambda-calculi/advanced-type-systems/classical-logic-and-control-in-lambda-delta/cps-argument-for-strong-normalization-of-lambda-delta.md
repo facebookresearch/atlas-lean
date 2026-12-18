@@ -22,9 +22,11 @@ For the term map $t$ of [A CPS translation of λΔ](a-cps-translation-of-lambda-
 
 ## Expansion
 
-- Check conversion and preservation of infinite reductions against proofs for this exact $t$ and the full rule set, including contraction of nested Δ binders.
-- If the proof uses a simulation, identify which translation maps each step to one or more β-steps, account for any exceptions and justify the passage back to $t$.
-- Use the typing property of $t$ and account for the passage from Curry-style typing of the translated term to the intrinsic formulation of full β-reduction. Relate the Church-style source steps to the domain-free steps, including under binders.
+- Check conversion separately for the displayed $t$. For strong normalization, verify preservation of typing and of infinite reductions for this same $t$ and the full rule set. β-convertibility alone does not suffice.
+- Define an optimized translation $u$ and justify the transfer of infinite β-reductions from $u(M)$ to $t(M)$ for every type-free term $M$. One sufficient condition to check is that $t(M)$ reduces to $u(M)$ in zero or more β-steps.
+- For each source step $M \to_{\beta\Delta} N$, establish a reduction from $u(M)$ to $u(N)$ in all source contexts, including under both binders and on either side of an application. Require at least one β-step for β and for Δ-application.
+- For the other two Δ rules, including contraction of nested Δ binders, allow zero or more β-steps. Exclude an infinite suffix of steps simulated by zero β-steps, for example by proving that both rules strictly decrease source term size, counting one node per variable occurrence, application or binder.
+- Relate Church-style source steps to domain-free steps, including under binders. For the target, represent each Curry-style typing derivation by an intrinsically typed term with a fixed ordering of the context, including open contexts. Show that from any such representative, each named β-step lifts to one or more intrinsic full β-steps at the same type in the same context, ending at a representative of the reduct up to renaming of bound variables.
 
 ## Sources
 
