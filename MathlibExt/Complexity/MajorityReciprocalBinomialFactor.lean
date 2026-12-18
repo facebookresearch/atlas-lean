@@ -19,10 +19,9 @@ open Finset Real Filter
 open scoped Topology
 
 /-- **The reciprocal odd binomial moment admits a uniform two-sided estimate.**
-For $X$ the count of heads in $m$ independent fair flips, put $B_m=E[1/(2X+1)]$.
-Then $(m+1)B_m$ is at least $1-2^{-m-1}$, and exceeds that lower bound by at most
-$4/(m+2)$. In particular it tends to one. The estimate applies to the binomial factor
-in the odd-majority spectral norm formula; it does not identify a Fourier coefficient.
+For every $m\ge0$ put $B_m=2^{-m}\sum_{j=0}^m\binom mj/(2j+1)$, which is $E[1/(2X+1)]$ for
+$X$ the count of heads in $m$ independent fair flips. Then $(m+1)B_m$ is at least
+$1-2^{-m-1}$, and exceeds that lower bound by at most $4/(m+2)$. In particular it tends to one.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.26(b–c), p. 137, which asks for a binomial expectation
