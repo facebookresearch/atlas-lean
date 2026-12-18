@@ -1,0 +1,8 @@
+# Two-boundary Fourier interpolation on a strip
+
+These pages cover tangential Fourier modes for harmonic functions on a horizontal strip, the weights of its two Dirichlet traces, and their dependence on distance from each boundary line.
+
+- [Dirichlet traces on a horizontal strip](dirichlet-traces-on-a-horizontal-strip.md)
+- [Matching exponential modes at the two strip boundaries](matching-exponential-modes-at-the-two-strip-boundaries.md)
+- [Two-trace Fourier formula for the strip](two-trace-fourier-formula-for-the-strip.md)
+- [Decay away from the prescribed boundary line](decay-away-from-the-prescribed-boundary-line.md)

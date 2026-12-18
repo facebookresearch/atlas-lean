@@ -24,7 +24,7 @@ The spectrum of $\mathcal A$ is linked to that of the family $L_\lambda = -L_0 +
 
 ## Remarks
 
-The source states part 3 for the open half-plane itself (Veltz and Faugeras, Section 3.1.1, Corollary 3.5): "Card Σ(A) ∩ {λ ∈ ℂ, ℜλ > −l} < ∞ where l = min_i l_i." Its proof ends: "This relationship states that the CVs λ satisfying ℜλ > −l are located in a bounded set of the right part of ℂ; given that the CV are isolated, there is a finite number of them." This claim does not hold for the open half-plane; see the description. In Section 3.1.2, before Corollary 3.7, it adds: "Notice that because of corollary 3.5, the supremum in (5) is in fact a max."
+The source states part 3 for the open half-plane itself (Veltz and Faugeras, Section 3.1.1, Corollary 3.5): Card Σ(A) ∩ {λ ∈ ℂ, ℜλ > −l} < ∞, where l = min_i l_i. Its proof ends by arguing that this relation confines the CVs λ with ℜλ > −l to a bounded subset of ℂ's right part and that, the CVs being isolated, only finitely many of them lie there. This claim does not hold for the open half-plane; see the description. In Section 3.1.2, before Corollary 3.7, it adds that the supremum in (5) is attained, by Corollary 3.5, and so is a maximum.
 
 ## Sources
 
