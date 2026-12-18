@@ -251,6 +251,7 @@ section Transducer
 open Turing Function MetaMathlibExt MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding
 open GraphColoring.Transducer
+open Cslib.Complexity.CookLevin.Package (idE)
 
 -- The converter call sites of the apex phase: the lower endpoint of an apex edge (the inner
 -- counter, written raw), its apex endpoint (the vertex counter, framed), and the final vertex
@@ -283,9 +284,6 @@ private def ASite.next : ASite → ALab
 private def ASite.unLabel (s : ASite) (l : UnaryNat.Lab) : ALab :=
   if l = .done then s.next else .un s l
 
--- The identity embedding of the edge-gadget transducer's stacks.
-private def idE : SEmb Γ Γ := ⟨id, injective_id, fun _ => Equiv.refl _⟩
-
 -- The program for `m` apex vertices. Phase 0 (`a1`-`a3`) puts a `1` bit below the input. Phase 1
 -- is the edge-gadget transducer; it stops at its exit label `done` at the end of the input. Phase
 -- 2 clears the endpoint stacks (`c1`, `c2`), counts the apex vertices on `uu` (`init`, `outer`),
@@ -293,7 +291,7 @@ private def idE : SEmb Γ Γ := ⟨id, injective_id, fun _ => Equiv.refl _⟩
 -- (`inner`, two converter calls and `fr`), increments the vertex counter (`incr`), and finally
 -- writes `K = m + 3`, the framed edge list and the vertex count (`f1`-`f4`, converter call `fin`).
 private def aprog (m : ℕ) : ALab → TM2.Stmt Γ ALab Bool
-  | .old l => if l = .done then .goto fun _ => .c1 else mapS idE ALab.old (prog l)
+  | .old l => if l = .done then .goto fun _ => .c1 else mapS (idE Γ) ALab.old (prog l)
   | .a1 => moveB (.own .inp) (.own .tmp) some id .a1 .a2
   | .a2 => .push (.own .inp) (fun _ => true) <| .goto fun _ => .a3
   | .a3 => moveB (.own .tmp) (.own .inp) some id .a3 (.old .rdN)
@@ -318,7 +316,7 @@ private def aprog (m : ℕ) : ALab → TM2.Stmt Γ ALab Bool
   | .f4 => moveB (.own .acc) (.ss .O) some id .f4 (.cp1 .fin)
   | .halt => .halt
 
-private theorem embeds_old (m : ℕ) : Embeds idE ALab.old prog (aprog m) := by
+private theorem embeds_old (m : ℕ) : Embeds (idE Γ) ALab.old prog (aprog m) := by
   intro l
   by_cases h : l = .done
   · subst h
@@ -330,7 +328,7 @@ private theorem embeds_old (m : ℕ) : Embeds idE ALab.old prog (aprog m) := by
 private theorem lift (m : ℕ) {B : ℕ} {l l' : Lab} {w w' : Bool} {S T : ∀ k, List (Γ k)}
     (h : RunLe prog B ⟨some l, w, S⟩ ⟨some l', w', T⟩) :
     RunLe (aprog m) B ⟨some (.old l), w, S⟩ ⟨some (.old l'), w', T⟩ := by
-  have ha : Agree idE S S := fun k => by change S k = (S k).map id; simp
+  have ha : Agree (idE Γ) S S := fun k => by change S k = (S k).map id; simp
   obtain ⟨V, hv, he, -⟩ := runLe_embed ALab.old (embeds_old m) h ha
   have hVT : V = T := by
     funext k

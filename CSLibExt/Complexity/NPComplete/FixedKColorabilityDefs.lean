@@ -26,9 +26,9 @@ partitioned into `K` independent sets?
 Garey and Johnson [GT4] state GRAPH K-COLORABILITY with `K` in the instance (Karp 1972) and
 comment: "Solvable in polynomial time for K = 2, but remains NP-complete for all fixed K ≥ 3 and,
 for K = 3, for planar graphs having no vertex degree exceeding 4 [Garey, Johnson, and
-Stockmeyer, 1976]." The case `K = 3` (3-COLORING) is already proved NP-complete in
-`CSLibExt.Computability.Complexity.Karp.Color`; this module states the remaining fixed values
-`K ≥ 4`. (A graph `G` is 3-colorable exactly when `G` plus `K - 3` new vertices adjacent to
+Stockmeyer, 1976]." The case `K = 3` (3-COLORING) is proved NP-complete in
+`CSLibExt.Computability.Complexity.Karp.ColorComplete`; this module defines the decision problem
+for a fixed `K`. (A graph `G` is 3-colorable exactly when `G` plus `K - 3` new vertices adjacent to
 everything, and to each other, is `K`-colorable, which carries hardness from `K = 3` to every
 larger fixed `K`.) The ISGCI database lists recognition of the classes "4-colorable" (gc_1071),
 "5-colorable" (gc_1182) and "6-colorable" (gc_1342) as NP-complete, citing Garey and Johnson.
