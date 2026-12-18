@@ -34,18 +34,22 @@ private theorem decoy_median (a b c r s t : ℝ) (norm : a + b + c = 1) :
   · refine ⟨s,?_⟩; rw [show c=1-a-b by linarith only [norm]]
     simp [pr h,ps h,ps i,ps (h.trans i)]; ring
 
+-- Each of the three price restrictions has a point-mass witness: the decoy law concentrated
+-- on that label.
 /-- **The sharp price shift per unit of orientation evidence from three-label decoys.**
 A genuine label has known positive probabilities $a,b,c$ summing to one. Draw one independent
-decoy from any law on the same three labels and present both in fair random order. Let $L$ be
-the sum over distinct unordered label pairs of the absolute difference between the two ordered
-assignment masses. Optimal guessing of the genuine position succeeds with probability $(1+L)/2$,
-including equal labels where the positions cannot be distinguished. For any three real prices,
-write $m$ for their genuine mean. A real $K$ bounds the absolute shift of the decoy mean by
-$K L$ for every decoy law exactly when each label's price differs from $m$ by at most $K$ times
-one minus its genuine probability. Each of these three restrictions has a point-mass witness.
+decoy from a law $(x,y,z)$ on the same three labels ($x,y,z\ge 0$, $x+y+z=1$) and present both
+in fair random order. Let $L=|ay-bx|+|az-cx|+|bz-cy|$, the sum over distinct unordered label
+pairs of the absolute difference between the two ordered assignment masses. For every decoy law
+$(x,y,z)$, $\tfrac12(ax+by+cz)+\max(ay,bx)+\max(az,cx)+\max(bz,cy)=(1+L)/2$, where the first
+term collects the shown pairs with two equal labels. For any three real prices $u,v,w$, write
+$m=au+bv+cw$ for their genuine mean. A real $K$ satisfies $|xu+yv+zw-m|\le KL$ for every decoy
+law exactly when $|u-m|\le K(1-a)$, $|v-m|\le K(1-b)$ and $|w-m|\le K(1-c)$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, §17.3, p. 347, for optimal decoding under probability of error.
+16 August 2024, §17.3, (17.5), p. 347, for optimal decoding under probability of error: by
+(17.5), the sum in the identity above is the success probability of the maximum a posteriori
+guess of the genuine position, the best possible.
 Proved here: the sharp three-label mean-price bound for an independent decoy in random order.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem three_label_decoy_price_leakage (a b c u v w K : ℝ) (pa : 0 < a) (pb : 0 < b)
