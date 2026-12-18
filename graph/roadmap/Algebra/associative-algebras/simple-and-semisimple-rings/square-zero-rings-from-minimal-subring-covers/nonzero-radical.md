@@ -18,13 +18,24 @@ In coordinates this ring is $\mathbb F_q\oplus\mathbb F_q^2$, with componentwise
 
 ## Proof depends on
 
+
 - Theorem 3.12 produces a finite quotient of prime characteristic with square-zero Jacobson radical and the same covering number, so $\sigma$-elementarity forces the kernel to be zero (v1, p. 6).
 - Write $R=S\oplus J$ additively using the semisimple complement from Theorem 3.6, where $S$ is a product of finite fields by [Artin–Wedderburn decomposition of a semisimple algebra](../artin-wedderburn.md); as $\sigma(R)<\sigma(R/J)$, Theorems 4.5–4.6 show that exactly one field factor acts nontrivially on $J$ and that $J$ has dimension two over it (v1, pp. 5–9).
 - In the proof on p. 10, quotienting out the sum of the field factors that annihilate $J$ leaves the covering number unchanged: covers lift from the quotient, and a minimum cover by subrings $S\oplus I$ with $I$ a maximal proper $R$-submodule of $J$ restricts to a cover on the surviving field factor plus $J$; hence the discarded ideal is zero.
+- [Subring covers lift from a quotient](quotient-cover-lifting.md)
+- [Counting maximal proper subideals of the Jacobson radical](radical-maximal-subideal-count.md)
+- [Removing inactive field factors preserves the covering number](inactive-factors-covering-number.md)
 
 ## Related results
 
 - [The minimum number of proper subrings covering a finite full matrix ring](https://github.com/facebookresearch/atlas-lean/blob/4e6bc4848924a6146340c9e326893d51a6b1bc14/graph/roadmap/Algebra/associative-algebras/simple-and-semisimple-rings/subring-covers-of-finite-matrix-rings/covering-number.md) concerns the entire matrix ring; the commutative ring above is a particular subring of a matrix ring.
+
+## Expansion
+
+- **Finite square-zero reduction.** Establish Theorem 3.12: a ring of finite covering number has a finite quotient of prime characteristic with square-zero Jacobson radical and the same covering number. The defining strict inequality for a σ-elementary ring then forces the quotient kernel to vanish.
+- **Semisimple complement.** Establish the existence of the complement by Theorem 3.6 and use commutativity to obtain uniqueness. The existing Artin–Wedderburn link identifies the complement as a product of finite fields once it exists.
+- **Covers and the active field factor.** Theorem 4.5(1) uses the strict inequality for the quotient by the nonzero radical to show that the radical can be covered by proper ideals of the ambient ring. Theorem 4.5(2) and its proof must supply a minimum ring cover by the complement plus maximal proper subideals of the radical. The maximal-subideal count is linked; what remains is the minimum radical-cover formula of Theorem 4.4 and the comparison in Theorem 4.6 that forces exactly one field factor to act nontrivially, with radical dimension two over it.
+- **Removing the inactive factors.** Once the minimum cover and the active factor are established, the linked quotient argument gives equality of covering numbers. The defining strict inequality then forces the discarded ideal to be zero. With only the active field left, choosing a basis of the square-zero radical identifies the multiplication with the displayed matrix model.
 
 ## Sources
 
