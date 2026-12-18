@@ -188,12 +188,14 @@ theorem frontier_test : ExtremallyDisconnected Y ↔ ∀ V : RO(Y), Injective p(
       (closure_minimal (vset ▸ hu.subset_interior_closure) cl).antisymm (vset ▸ interior_subset)
     exact eq ▸ V.val.isOpen
 
+-- For this test it suffices to examine only the two-sheet projections obtained by splitting the
+-- frontiers of regular open sets; this follows from `frontier_test`, `boundary_split` and
+-- `isHomeomorph_iff_isQuotientMap_injective`, but no declaration here states it.
 /-- **Two-point fibers suffice to test extremal disconnectedness.**
 
 A Hausdorff space is extremally disconnected exactly when every continuous closed irreducible
 surjection onto it from a Hausdorff space with fibers of at most two points is a homeomorphism.
-In fact, for this test it suffices to examine only the two-sheet projections obtained by
-splitting the frontiers of regular open sets.
+Here a map is irreducible when no proper closed subset of its source maps onto its target.
 
 Source: Binary-fiber test derived here. For classical compact Hausdorff projective covers see
 J. H. van der Walt, [*Category measures, the dual of $C(K)^\delta$ and hyper-Stonean spaces*](https://arxiv.org/pdf/2102.12917v1),
