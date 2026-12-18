@@ -13,7 +13,8 @@ That is, $F$ is holomorphic on $U$ and $F'(z)=f(z)$ for every $z\in U$.
 - [Closed segment in the plane](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/segment.md): the star condition is that $a+t(z-a)$ belongs to $U$ for all $z\in U$ and $0\le t\le1$.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): continuity of the given function.
 - [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md): the filled triangle is the convex hull of its three vertices.
-- [Complex derivative at a point](../cauchy-riemann-equations/complex-derivative.md): a primitive here means a function whose complex derivative is $f$ throughout $U$. The oriented segment integral defining it is $(z-a)\int_0^1 f(a+t(z-a))\,dt$.
+- [Primitive of a function on a plane region](../contour-integrals-and-antiderivatives/primitive-on-a-plane-region.md): $U$ is a region, since it is open and every point is joined to $a$ by a segment in $U$, so it is connected.
+- [Complex derivative at a point](../cauchy-riemann-equations/complex-derivative.md): the oriented segment integral defining $F$ is $(z-a)\int_0^1 f(a+t(z-a))\,dt$.
 
 ## Proof depends on
 
