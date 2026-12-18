@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.TuringPatterns
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul

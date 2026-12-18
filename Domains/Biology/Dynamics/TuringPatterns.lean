@@ -213,7 +213,8 @@ theorem hasDerivAt_fourierMode_space (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
   simpa [fourierMode, mul_comm, mul_left_comm, mul_assoc] using
     (h.ofReal_comp.const_mul (Complex.exp (μ * t))).smul_const v
 
-/-- The second `x`-derivative of the Fourier mode: `-k² e^{μ t} cos(k x) v`. -/
+-- With `hasDerivAt_fourierMode_space`, this gives the second `x`-derivative of the Fourier mode.
+/-- The `x`-derivative of `y ↦ -k e^{μ t} sin(k y) v` is `-k² e^{μ t} cos(k x) v`. -/
 theorem hasDerivAt_fourierMode_space_second (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (t x : ℝ) :
     HasDerivAt
