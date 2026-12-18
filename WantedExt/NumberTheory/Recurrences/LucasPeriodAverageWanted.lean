@@ -26,6 +26,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumTwoMulPrimePowDvd
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicSums
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
@@ -46,7 +47,6 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodS
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd
-public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumTwoMulPrimePowDvd
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -59,6 +59,8 @@ omitted as recorded in the source audit). The theorem `degenerate_secondOrder_su
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums`.
 The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
+The theorem `lucasU_sum_two_mul_prime_pow_dvd` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumTwoMulPrimePowDvd`.
 The theorem `lucasUPeriod_of_q_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne`.
 The theorem `isLeast_lucasAverageSet_of_four_dvd` is proved in
@@ -90,8 +92,6 @@ The theorem `lucasUPeriod_of_q_eq_neg_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne`.
 The theorem `isLeast_lucasAverageSet_of_odd` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd`.
-The theorem `lucasU_sum_two_mul_prime_pow_dvd` is proved in
-`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumTwoMulPrimePowDvd`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
