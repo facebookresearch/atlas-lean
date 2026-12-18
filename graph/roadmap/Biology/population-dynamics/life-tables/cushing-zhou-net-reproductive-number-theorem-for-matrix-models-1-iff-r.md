@@ -4,11 +4,20 @@ Let $T = (\tau_{ij})$ be an $m \times m$ transition matrix with $0 \le \tau_{ij}
 
 ## Expansion
 
-1. The model: transition and fertility matrices, the projection matrix, and the hypotheses A1–A3 (compare [Perron–Frobenius](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md) for primitive matrices).
-2. The interpretation of $(I - T)^{-1} = \sum_k T^k$ and of $F(I - T)^{-1}$ as the next-generation matrix; $F(I - T)^{-1}$ and $(I - T)^{-1}F$ have the same spectral radius.
-3. The threshold equivalence of $r$ and $R_0$ relative to $1$ (the theorem of Cushing and Zhou, with the further argument of Li and Schneider 2002).
-4. The stability corollary for the linear projection.
-5. Formulas for $R_0$ for models with one newborn class (Leslie and Usher models), as separate statements.
+1. The [projection matrix definition](markov-chain-life-cycle-models/population-projection-matrix.md) gives the transition, fertility, and projection matrices. Record the full assumptions A1–A3 of Cushing (2011) and the Perron–Frobenius facts for primitive projection matrices.
+2. The [next-generation matrix definition](markov-chain-life-cycle-models/lifetime-next-generation-matrix.md) gives $Q=F(I-T)^{-1}$ and its lifetime-offspring interpretation. Prove the convergent identity $(I-T)^{-1}=\sum_{k=0}^{\infty}T^k$ for $\rho(T)<1$, with $T^0=I$, to justify the lifetime sum and the entrywise nonnegativity of $(I-T)^{-1}$ and $Q$. Justify that $F(I-T)^{-1}$ and $(I-T)^{-1}F$ have the same spectral radius.
+3. The [left-eigenvector identity](markov-chain-life-cycle-models/fertility-rescaling-left-eigenvector.md) gives the algebraic step for $R_0>0$. Complete the Cushing–Zhou threshold comparison via Li and Schneider: justify that $1$ is the spectral radius after fertility rescaling, apply strict Perron-root comparison on either side of $1$, and handle $R_0=0$ without dividing by it.
+4. Establish the stability corollary for $x_{k+1}=Px_k$: the zero solution is asymptotically stable for $R_0<1$ and unstable for $R_0>1$.
+5. The [Leslie formula](markov-chain-life-cycle-models/leslie-net-reproductive-number.md) covers the age-class model with one newborn class. State the Usher formula as a separate result.
+
+## Depends on
+
+- [Projection matrix from transition and fertility](markov-chain-life-cycle-models/population-projection-matrix.md)
+- [Next-generation matrix for a class-structured population](markov-chain-life-cycle-models/lifetime-next-generation-matrix.md)
+
+## Proof depends on
+
+- [Left eigenvector identity for fertility rescaling](markov-chain-life-cycle-models/fertility-rescaling-left-eigenvector.md)
 
 ## Sources
 
