@@ -88,10 +88,7 @@ private theorem exists_sublist (C : List (List ℕ)) (J : List ℕ) :
     ∃ T : List (List ℕ), T.Sublist C ∧ T.length ≤ J.length ∧
       ∀ j ∈ J, (hj : j < C.length) → C[j] ∈ T := by
   let I := (List.finRange C.length).filter fun k : Fin C.length => decide ((k : ℕ) ∈ J)
-  refine ⟨I.map C.get, ?_, ?_, ?_⟩
-  · have h := (List.filter_sublist (p := fun k : Fin C.length => decide ((k : ℕ) ∈ J))
-      (l := List.finRange C.length)).map C.get
-    rwa [List.map_get_finRange] at h
+  refine ⟨I.map (C[·]), List.map_getElem_sublist ((List.pairwise_lt_finRange _).filter _), ?_, ?_⟩
   · rw [List.length_map]
     have hnd : (I.map Fin.val).Nodup := ((List.nodup_finRange _).filter _).map Fin.val_injective
     have hsub : I.map Fin.val ⊆ J := by
@@ -101,7 +98,7 @@ private theorem exists_sublist (C : List (List ℕ)) (J : List ℕ) :
     simpa using (hnd.subperm hsub).length_le
   · intro j hj hjC
     exact List.mem_map.mpr ⟨⟨j, hjC⟩,
-      List.mem_filter.mpr ⟨List.mem_finRange _, by simpa using hj⟩, by simp⟩
+      List.mem_filter.mpr ⟨List.mem_finRange _, by simpa using hj⟩, rfl⟩
 
 /-- **Soundness.** A passing certificate gives a well-formed, feasible instance. -/
 private theorem check_sound {i : MinimumTestSetInstance} {c : Certificate}
@@ -127,34 +124,16 @@ private theorem check_sound {i : MinimumTestSetInstance} {c : Certificate}
     rw [List.getD_eq_getElem _ _ hjC] at hne
     by_cases ha' : a ∈ C[j] <;> by_cases hb' : b ∈ C[j] <;> simp_all
 
-/-- Each entry of a sublist `T` of `C` is the test at one of `|T|` positions `J` in `C`. -/
+/-- Each entry of a sublist `T` of `C` is the test at one of `|T|` positions `J` in `C`: the
+positions that core's `List.sublist_eq_map_getElem` gives. -/
 private theorem exists_positions {T C : List (List ℕ)} (h : T.Sublist C) :
     ∃ J : List ℕ, J.length = T.length ∧ (∀ j ∈ J, j < C.length) ∧
       ∀ s ∈ T, ∃ j ∈ J, C.getD j [] = s := by
-  induction h with
-  | slnil => exact ⟨[], rfl, by simp, by simp⟩
-  | cons a _ ih =>
-    obtain ⟨J, hlen, hlt, hmem⟩ := ih
-    refine ⟨J.map (· + 1), by simp [hlen], ?_, ?_⟩
-    · intro j hj
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hj
-      simpa using hlt k hk
-    · intro s hs
-      obtain ⟨j, hj, rfl⟩ := hmem s hs
-      exact ⟨j + 1, List.mem_map_of_mem hj, by simp⟩
-  | cons_cons a _ ih =>
-    obtain ⟨J, hlen, hlt, hmem⟩ := ih
-    refine ⟨0 :: J.map (· + 1), by simp [hlen], ?_, ?_⟩
-    · intro j hj
-      rcases List.mem_cons.mp hj with rfl | hj
-      · simp
-      · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hj
-        simpa using hlt k hk
-    · intro s hs
-      rcases List.mem_cons.mp hs with rfl | hs
-      · exact ⟨0, List.mem_cons_self, rfl⟩
-      · obtain ⟨j, hj, rfl⟩ := hmem s hs
-        exact ⟨j + 1, List.mem_cons_of_mem _ (List.mem_map_of_mem hj), by simp⟩
+  obtain ⟨is, rfl, -⟩ := List.sublist_eq_map_getElem h
+  refine ⟨is.map Fin.val, by simp, by simp, ?_⟩
+  simp only [List.mem_map]
+  rintro _ ⟨i, hi, rfl⟩
+  exact ⟨i, ⟨i, hi, rfl⟩, by simp⟩
 
 /-- **Completeness.** A well-formed instance whose tests at positions `J` in `C` separate every
 pair, with at most `K` positions, passes the certificate `(0, …, n - 1; J)`. -/
