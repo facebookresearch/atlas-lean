@@ -387,4 +387,67 @@ example : ¬ ∀ (A B C A' B' C' : ℝ × ℝ) (a b c a' b' c' p q r : Coordinat
     · exact h (by linarith)
     · exact h (by linarith)
 
+/-! ### The real plane is an ordered origami plane -/
+
+-- The full hierarchy of structures follows from `realPlane_isOrderedOrigamiPlane`.
+example : realPlane.IsOrderedOrigamiPlane := realPlane_isOrderedOrigamiPlane
+example : realPlane.IsEuclideanOrderedMetricWuPlane :=
+  realPlane_isOrderedOrigamiPlane.toIsEuclideanOrderedMetricWuPlane
+example : realPlane.IsOrderedMetricWuPlane :=
+  realPlane_isOrderedOrigamiPlane.toIsOrderedMetricWuPlane
+example : realPlane.toWuStructure.IsMetricWuPlane :=
+  realPlane_isOrderedOrigamiPlane.toIsMetricWuPlane
+
+-- (H*5) on the concrete `Closer` configuration `(1, 0)`, `yAxis`, `(2, 0)`.
+example : ∃ m : CoordinateLine ℝ,
+    realPlane.IsFoldOnto m (2, 0) yAxis ∧ realPlane.Inc (1, 0) m :=
+  realPlane_isOrderedOrigamiPlane.axiomH5 (2, 0) (1, 0) yAxis
+    ⟨(0, 0), (2, 0), xOne, by norm_num, by norm_num, Or.inl isPerpendicularBisector_xOne,
+      Or.inr rfl⟩
+
+-- Degenerate (H*5): `P₁ = P₂` lying on `ℓ₁`.
+example : ∃ m : CoordinateLine ℝ,
+    realPlane.IsFoldOnto m (0, 0) xAxis ∧ realPlane.Inc (0, 0) m :=
+  realPlane_isOrderedOrigamiPlane.axiomH5 (0, 0) (0, 0) xAxis
+    ⟨(0, 0), (0, 0), xAxis, by norm_num, by norm_num, Or.inr ⟨rfl, by norm_num⟩, Or.inr rfl⟩
+
+-- Degenerate (H*6): `P₁ = P₂ = (1, 1)` with distinct intersecting lines `xAxis` and `yAxis`.
+example : ∃ m : CoordinateLine ℝ,
+    realPlane.IsFoldOnto m (1, 1) xAxis ∧ realPlane.IsFoldOnto m (1, 1) yAxis := by
+  refine realPlane_isOrderedOrigamiPlane.axiomH6 (1, 1) (1, 1) xAxis yAxis
+    (by norm_num) (by norm_num) ?_ (Or.inr ?_)
+  · rintro (h | h)
+    · exact line_ne (P := (1, 0)) (by norm_num) (by norm_num) h
+    · exact h ⟨(0, 0), by norm_num, by norm_num⟩
+  · exact line_ne (P := (1, 0)) (by norm_num) (by norm_num)
+
+-- Cross-incidence (H*6): `P₁ = (0, 1) ∈ yAxis` and `P₂ = (1, 0) ∈ xAxis`.
+example : ∃ m : CoordinateLine ℝ,
+    realPlane.IsFoldOnto m (0, 1) xAxis ∧ realPlane.IsFoldOnto m (1, 0) yAxis := by
+  refine realPlane_isOrderedOrigamiPlane.axiomH6 (0, 1) (1, 0) xAxis yAxis
+    (by norm_num) (by norm_num) ?_ (Or.inl (by simp))
+  rintro (h | h)
+  · exact line_ne (P := (1, 0)) (by norm_num) (by norm_num) h
+  · exact h ⟨(0, 0), by norm_num, by norm_num⟩
+
+-- Beloch cube-root (H*6) configuration: `P₁ = (-1, 0)`, `P₂ = (0, -2)`, `ℓ₁ : x = 1`, `ℓ₂ : y = 2`.
+example : ∃ m : CoordinateLine ℝ,
+    realPlane.IsFoldOnto m (-1, 0) xOne ∧
+    realPlane.IsFoldOnto m (0, -2) (line 0 1 (-2) (Or.inr one_ne_zero)) := by
+  refine realPlane_isOrderedOrigamiPlane.axiomH6 (-1, 0) (0, -2) xOne
+    (line 0 1 (-2) (Or.inr one_ne_zero)) (by norm_num) (by norm_num) ?_ (Or.inl (by simp))
+  rintro (h | h)
+  · exact line_ne (P := (1, 0)) (by norm_num) (by norm_num) h
+  · exact h ⟨(1, 2), by norm_num, by norm_num⟩
+
+-- No metric Wu plane satisfies the printed infinity schema; in particular `realPlane` does not.
+example : ¬ realPlane.PrintedInfLines :=
+  realPlane_isOrderedOrigamiPlane.toIsMetricWuPlane.not_printedInfLines
+
+-- Points and lines are definable from incidence in `realPlane`.
+example : (∀ x : (ℝ × ℝ) ⊕ CoordinateLine ℝ, (∃ P : ℝ × ℝ, x = .inl P) ↔
+      ∃ y, @FirstOrder.Language.Structure.RelMap WuPlane.language _
+        realPlane.languageStructure 2 LanguageRel.inc ![x, y]) :=
+  realPlane_isOrderedOrigamiPlane.toIsMetricWuPlane.sorts_definable.1
+
 end MetricWuPlanesTest
