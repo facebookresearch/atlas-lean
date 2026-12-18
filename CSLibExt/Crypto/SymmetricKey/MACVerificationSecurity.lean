@@ -8,8 +8,39 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Games
+
+/-!
+# MAC security with verification queries
+
+The strong unforgeability experiment for MACs in which the adversary interleaves signing queries,
+answered with fresh tags, and verification queries, answered with the verification bit. It wins
+when some verification query accepts a message–tag pair that the signing oracle had not returned
+before that query. A signing-only forger that submits its final candidate as one verification
+query wins exactly the strong forgery experiment `macStrongGame`.
+
+## Main definitions
+
+* `Cslib.Crypto.Framework.MACVerificationOracle`: signing and verification queries.
+* `Cslib.Crypto.Framework.MACVerificationForger`: adversaries with both oracles.
+* `Cslib.Crypto.Framework.runMACVerification`: running such an adversary against a MAC.
+* `Cslib.Crypto.Framework.macStrongVerificationGame`: the experiment.
+* `Cslib.Crypto.Framework.signThenVerify`, `Cslib.Crypto.Framework.MACForger.toVerification`: a
+  signing-only forger that submits its final candidate as a verification query.
+* `Cslib.Crypto.Framework.macStrongVerificationSecure`: security with verification queries, the
+  predicate its characterization specifies.
+
+## Main results
+
+* `Cslib.Crypto.Framework.macStrongVerificationGame_toVerification`: with one final verification
+  query, the experiment is the strong forgery experiment.
+
+## References
+
+* [M. Bellare and C. Namprempre, *Authenticated encryption: relations among notions and analysis
+  of the generic composition paradigm* (Section 2, game SUF-CMA of Figure 6,
+  p. 11)][bellare2007authenticated]
+-/
 
 @[expose] public section
 
@@ -108,12 +139,13 @@ predicate and its exact characterization, rather than asserting that every MAC i
 Source: M. Bellare and C. Namprempre, "Authenticated Encryption: Relations among Notions
 and Analysis of the Generic Composition Paradigm", Journal of Cryptology 21(4), 2008,
 pp. 469–491, Section 2, game SUF-CMA. -/
-def_wanted macStrongVerificationSecure (M K T R : ℕ → Type)
+def macStrongVerificationSecure (M K T R : ℕ → Type)
     [∀ n, DecidableEq (M n)] [∀ n, DecidableEq (T n)]
     (Efficient : ((n : ℕ) → MACVerificationForger (M n) (T n) (R n)) → Prop) :
     { Secure : ((n : ℕ) → MACScheme (M n) (K n) (T n)) → Prop //
       ∀ S, Secure S ↔ ∀ A, Efficient A → ∀ c : ℕ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
-        winProb (macStrongVerificationGame (S n) (A n)) ≤ 1 / (n : ℝ) ^ c }
+        winProb (macStrongVerificationGame (S n) (A n)) ≤ 1 / (n : ℝ) ^ c } :=
+  ⟨_, fun _ => Iff.rfl⟩
 
 end Cslib.Crypto.Framework
 
