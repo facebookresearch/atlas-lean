@@ -32,8 +32,8 @@ state and on prices.
 
 ## Implementation notes
 
-Bundles, prices, plans and the goods that survive to date $1$ are those of
-`Domains/Economics/EconomyWithCollateralizedSecurities.lean`: `WantedExt.Economics.CommodityBundle`
+Bundles, prices, plans and the goods that survive to date $1$ are those of the module
+`Domains.Economics.EconomyWithCollateralizedSecurities`: `WantedExt.Economics.CommodityBundle`
 indexes the spots by `Option (Fin S)`, with `none` the date-$0$ spot,
 `WantedExt.Economics.CommodityPrices` holds the prices that are positive in every coordinate,
 `WantedExt.Economics.CollateralPlan` holds a consumption bundle with the purchases and the sales of
