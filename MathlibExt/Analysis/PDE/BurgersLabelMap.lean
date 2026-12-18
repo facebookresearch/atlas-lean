@@ -1,0 +1,83 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Analysis.InnerProductSpace.LineIsometry
+public import MathlibExt.Analysis.PDE.ScalarConservationLaw
+
+/-!
+# The initial-label map of the inviscid Burgers equation
+
+For the inviscid Burgers equation `u_t + u u_x = 0` on the line with initial velocity `g`, the
+solution keeps the value `g a` along a straight characteristic that starts at the initial
+position `a`.
+
+## Main definitions
+
+* `MathlibExt.Analysis.ScalarConservationLawWanted.burgersLabelMap`: the position `a + t * g a`
+  that the characteristic labelled by `a` reaches at time `t`.
+
+* `MathlibExt.Analysis.ScalarConservationLawWanted.burgersLabelLine`: the line labelled by `a`
+  as a curve in time-space coordinates, with time first as in `spacetimePoint`.
+
+## Basic properties
+
+* `burgersLabelLine_time` and `burgersLabelLine_space`: the two coordinates of the labelled
+  line.
+
+## Implementation notes
+
+The map is defined for every real time, since its formula needs no restriction; forward times
+`t ≥ 0` are those at which it describes the flow out of the initial data.
+
+## References
+
+* [V. Ivrii, *Partial Differential Equations* (§2.1.6, Example 2.1.7)][ivrii2021pde]
+-/
+
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
+open MathlibExt.Analysis.InnerProductSpace.LineIsometry (lineIsometry)
+
+@[expose] public section
+
+namespace MathlibExt.Analysis.ScalarConservationLawWanted
+
+/-- **Initial-label map for the inviscid Burgers equation.** Let $g : \mathbb R \to \mathbb R$ be
+the velocity prescribed at time zero for the inviscid Burgers equation $u_t + u\,u_x = 0$ on the
+line. The characteristic map at time $t$ sends the initial position $a$ to
+$\Psi_t(a) = a + t\,g(a)$. It is defined here for every real $t$; the flow out of the initial
+data uses the forward times $t \ge 0$.
+
+Source: [V. Ivrii, *Partial Differential Equations* (§2.1.6, Example 2.1.7, p. 31)][ivrii2021pde],
+where the characteristic through the initial point $(y, 0)$ moves with the constant speed
+$g(y)$. -/
+def burgersLabelMap (g : ℝ → ℝ) (t a : ℝ) : ℝ :=
+  a + t * g a
+
+/-- **Line labelled by an initial position.** For the inviscid Burgers equation with initial
+velocity $g$, the line labelled by the initial position $a$ is the curve
+$t \mapsto (t, \Psi_t(a))$ in time-space coordinates, where $\Psi_t$ is the initial-label map
+`burgersLabelMap`. Time comes first, as in `spacetimePoint`, and the line is parametrized by
+every real $t$.
+
+Source: [V. Ivrii, *Partial Differential Equations* (§2.1.6, Example 2.1.7,
+p. 31)][ivrii2021pde]. -/
+noncomputable def burgersLabelLine (g : ℝ → ℝ) (a t : ℝ) : E 2 :=
+  spacetimePoint (lineIsometry (burgersLabelMap g t a)) t
+
+-- The time coordinate (slot `0`) of the labelled line at time `t` is `t`.
+@[simp] theorem burgersLabelLine_time (g : ℝ → ℝ) (a t : ℝ) : burgersLabelLine g a t 0 = t := by
+  simp [burgersLabelLine, spacetimePoint]
+
+-- The space coordinate (slot `1`) of the labelled line at time `t` is `burgersLabelMap g t a`.
+@[simp] theorem burgersLabelLine_space (g : ℝ → ℝ) (a t : ℝ) :
+    burgersLabelLine g a t 1 = burgersLabelMap g t a := by
+  simp [burgersLabelLine, spacetimePoint]
+
+end MathlibExt.Analysis.ScalarConservationLawWanted
