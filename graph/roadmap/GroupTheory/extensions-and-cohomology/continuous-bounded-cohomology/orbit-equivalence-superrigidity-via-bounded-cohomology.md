@@ -15,10 +15,11 @@ Let $\Lambda$ be any torsion-free countable group and let $(Y, \nu)$ be any esse
 
 - [Vanishing of continuous bounded cohomology for products of locally compact groups](vanishing-of-continuous-bounded-cohomology-for-products.md)
 - [Isometric realization of second continuous bounded cohomology on a G-boundary](second-continuous-bounded-cohomology-via-boundary-cocycles.md)
+- [Orbit equivalence superrigidity for products up to commensurability](orbit-equivalence-superrigidity-for-products-up-to-commensurability.md)
 
 ## Expansion
 
-Split out: (1) non-vanishing $H^2_b(\Delta; \ell^2(\Delta)) \neq 0$ for non-elementary proper isometric actions on trees, $\mathrm{CAT}(-1)$ spaces, and bounded-valency hyperbolic graphs (Monod–Shalom Theorem 1.3); (2) cohomological induction along measure-equivalence couplings (Monod–Shalom Section 4); (3) strong orbit-equivalence rigidity for products of groups in $\mathcal{C}_{\mathrm{reg}}$ via vanishing of $H^2_b$ of products with irreducible mixing coefficients (Monod–Shalom Theorem 1.6 and Section 5); and (4) lifting weak orbit equivalence to group isomorphism and conjugacy under mild mixing (Monod–Shalom Theorems 1.9 and 1.10, Section 6).
+Split out: (1) non-vanishing $H^2_b(\Delta; \ell^2(\Delta)) \neq 0$ for non-elementary proper isometric actions on trees, $\mathrm{CAT}(-1)$ spaces, and bounded-valency hyperbolic graphs (Monod–Shalom Theorem 1.3); (2) cohomological induction along measure-equivalence couplings (Monod–Shalom Section 4); (3) strong orbit-equivalence rigidity for products of groups in $\mathcal{C}_{\mathrm{reg}}$ via vanishing of $H^2_b$ of products with irreducible mixing coefficients (Monod–Shalom Theorem 1.6 and Section 5); and (4) deducing conjugacy from probability-preserving orbit equivalence under the torsion-free and mild mixing hypotheses above (Monod–Shalom Theorems 1.9 and 1.10, Section 6).
 
 ## Sources
 
