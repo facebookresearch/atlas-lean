@@ -18,11 +18,19 @@ The areas of its sections by horizontal planes are defined in the statement.
 
 ## Proof depends on
 
+
 - [Volume of a simplex from a determinant](../../area-and-volume/simplex-volumes-and-cayley-menger/simplex-volume-determinant.md): volumes of the tetrahedra in a triangulated pyramid.
+- [Fan subdivision of a polygonal pyramid](polygonal-pyramid-fan-subdivision.md)
+- [Volume of a polygonal pyramid](polygonal-pyramid-volume.md)
+- [Volume of a lateral tetrahedron from its midsection](lateral-tetrahedron-midsection-volume.md)
 
 ## Expansion
 
-A sound expansion follows the pyramid decomposition in Halsted's Art. 82 and Gardner's Notes 6.6S.C–F. It supplies the face triangulations and finite-additivity lemmas, the triangular- and trapezoidal-face volume computations, and the partition of the midsection into the corresponding triangles. It handles point and segment bases separately, retaining the nonempty-interior hypothesis on the solid.
+The fan subdivision gives the local triangulation of a nondegenerate polygonal face, the pyramid volume rule gives the contribution over each two-dimensional base, and the lateral tetrahedron calculation gives the contribution over a triangular lateral face.
+
+Establish that every lateral face is triangular or trapezoidal. For a trapezoidal face, identify a diagonal that gives two triangles with one basal edge each, and derive the volume of the pyramid over the trapezoid by adding their contributions. Prove that joining the triangulated faces to an interior point of the midsection covers the solid with tetrahedra of pairwise disjoint interiors, and that the lateral tetrahedra cut the midsection into triangles that cover it with pairwise disjoint interiors in the section plane. Supply the finite-additivity lemmas for volume and planar area, including why shared boundaries have measure zero in the relevant dimensions.
+
+Handle point bases and segment bases separately: in each case justify the zero base contribution and verify that the remaining pieces still give the required solid and midsection decompositions. Retain the nonempty-interior hypothesis on the solid.
 
 ## Sources
 
