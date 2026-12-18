@@ -8,6 +8,7 @@ Both shifts use $c_\ell$, even in the identity for $A_{\ell+1}$. These equalitie
 
 ## Depends on
 
+- [Reduced radial Coulomb operator](../bound-states-of-the-radial-coulomb-equation/reduced-radial-coulomb-operator.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [Maximal first-order radial Coulomb factor](maximal-radial-coulomb-factor.md)
