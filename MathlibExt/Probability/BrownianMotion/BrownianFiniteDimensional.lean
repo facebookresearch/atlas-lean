@@ -174,24 +174,25 @@ theorem integral_increment_brownianFiniteDimensionalLaw
   rw [L.integral_comp_id_comm IsGaussian.integrable_id]
   simp [brownianFiniteDimensionalLaw]
 
+/-- For times `s` and `t` in the finite set `I`, the covariance of the two coordinate evaluations
+under `brownianFiniteDimensionalLaw I` is `brownianCovariance s t`. -/
+private theorem covariance_eval_brownianFiniteDimensionalLaw (I : Finset ℝ) (s t : I) :
+    cov[(fun x : EuclideanSpace ℝ I => x s), (fun x => x t);
+      brownianFiniteDimensionalLaw I] = brownianCovariance s t :=
+  ProbabilityTheory.covariance_eval_multivariateGaussian
+    (brownianCovarianceMatrix_posSemidef I) s t
+
 /-- The increment `x t - x s` has variance `|t - s|`. -/
 theorem variance_increment_brownianFiniteDimensionalLaw
     (I : Finset ℝ) (s t : I) :
     Var[(fun x : EuclideanSpace ℝ I => x t - x s);
       brownianFiniteDimensionalLaw I] = |(t : ℝ) - (s : ℝ)| := by
-  have ht : MemLp (fun x : EuclideanSpace ℝ I => x t) 2
-      (brownianFiniteDimensionalLaw I) :=
-    memLp_eval_brownianFiniteDimensionalLaw I t
-  have hs : MemLp (fun x : EuclideanSpace ℝ I => x s) 2
-      (brownianFiniteDimensionalLaw I) :=
-    memLp_eval_brownianFiniteDimensionalLaw I s
-  rw [variance_fun_sub ht hs]
-  simp_rw [brownianFiniteDimensionalLaw,
-    ProbabilityTheory.variance_eval_multivariateGaussian
-      (brownianCovarianceMatrix_posSemidef I),
-    ProbabilityTheory.covariance_eval_multivariateGaussian
-      (brownianCovarianceMatrix_posSemidef I),
-    brownianCovarianceMatrix, brownianCovariance_self, brownianCovariance_eq]
+  have ht := memLp_eval_brownianFiniteDimensionalLaw I t
+  have hs := memLp_eval_brownianFiniteDimensionalLaw I s
+  rw [variance_fun_sub ht hs, ← covariance_self ht.aemeasurable,
+    ← covariance_self hs.aemeasurable]
+  simp_rw [covariance_eval_brownianFiniteDimensionalLaw, brownianCovariance_self,
+    brownianCovariance_eq]
   rw [abs_sub_comm]
   ring
 
@@ -221,16 +222,8 @@ theorem covariance_disjoint_increments_brownianFiniteDimensionalLaw
   have ht := memLp_eval_brownianFiniteDimensionalLaw I t
   have hu := memLp_eval_brownianFiniteDimensionalLaw I u
   have hv := memLp_eval_brownianFiniteDimensionalLaw I v
-  have hvu : MemLp (fun x : EuclideanSpace ℝ I => x v - x u) 2
-      (brownianFiniteDimensionalLaw I) := by
-    simpa only [Pi.sub_def] using hv.sub hu
-  rw [covariance_fun_sub_left ht hs hvu,
-    covariance_fun_sub_right ht hv hu,
-    covariance_fun_sub_right hs hv hu]
-  simp_rw [brownianFiniteDimensionalLaw,
-    ProbabilityTheory.covariance_eval_multivariateGaussian
-      (brownianCovarianceMatrix_posSemidef I),
-    brownianCovarianceMatrix, brownianCovariance_eq]
+  rw [covariance_fun_sub_fun_sub ht hs hv hu]
+  simp_rw [covariance_eval_brownianFiniteDimensionalLaw, brownianCovariance_eq]
   have hsv : (s : ℝ) ≤ v := hst.trans (htu.trans huv)
   have hsu : (s : ℝ) ≤ u := hst.trans htu
   have htv : (t : ℝ) ≤ v := htu.trans huv

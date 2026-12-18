@@ -124,18 +124,10 @@ def numeratorA (T P : K) (q : Fin 4 → K) : K :=
 def denominatorA (q : Fin 4 → K) : K :=
   -q 1 + q 3 + 1
 
-/- `Q` is symmetric. -/
-theorem numeratorQ_isSymm (R S T P : K) (q : Fin 4 → K) : (numeratorQ R S T P q).IsSymm :=
-  IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl
-
 /- `Q` has zero diagonal. -/
 theorem numeratorQ_apply_self (R S T P : K) (q : Fin 4 → K) (i : Fin 4) :
     numeratorQ R S T P q i i = 0 := by
   fin_cases i <;> rfl
-
-/- `Q̄` is symmetric. -/
-theorem denominatorQ_isSymm (q : Fin 4 → K) : (denominatorQ q).IsSymm :=
-  IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl
 
 /- `Q̄` has zero diagonal. -/
 theorem denominatorQ_apply_self (q : Fin 4 → K) (i : Fin 4) : denominatorQ q i i = 0 := by
@@ -480,8 +472,10 @@ theorem memoryOne_payoff_quadratic_ratio :
     denominatorC fun i => X (.inl i),
     numeratorA (X (.inr 2)) (X (.inr 3)) fun i => X (.inl i),
     denominatorA fun i => X (.inl i),
-    numeratorQ_isSymm _ _ _ _ _, numeratorQ_apply_self _ _ _ _ _,
-    denominatorQ_isSymm _, denominatorQ_apply_self _, rfl, rfl, fun R S T P => ?_⟩
+    IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl,
+    numeratorQ_apply_self _ _ _ _ _,
+    IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl,
+    denominatorQ_apply_self _, rfl, rfl, fun R S T P => ?_⟩
   intro num den
   have hnum : ∀ q p, num q p = payoffNumerator R S T P q p := fun q p => by
     simp only [num, payoffNumerator]

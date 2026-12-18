@@ -171,11 +171,6 @@ theorem mem_majorityInternalSplits_iff {T : ι → UnrootedBinaryTree X} {a : X}
         s.card < 2 * splitSupport T a s A := by
   simp [majorityInternalSplits, Finset.mem_filter, Finset.mem_biUnion]
 
-omit [DecidableEq ι] in
-theorem splitSupport_le_card {T : ι → UnrootedBinaryTree X} {a : X} {s : Finset ι}
-    {A : Finset X} : splitSupport T a s A ≤ s.card :=
-  Finset.card_filter_le _ _
-
 -- On a nonempty profile, the majority splits of `Cslib.Bioinformatics.Phylogenetics.Splits` are
 -- the majority internal splits of the whole profile together with the trivial clusters.
 theorem majoritySplits_eq_union {κ : Type} [Fintype κ] [Nonempty κ]

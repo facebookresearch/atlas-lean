@@ -145,7 +145,7 @@ private theorem irreducible_toRepresentation_of_simple {G : Type*} [Group G]
 to the corresponding family of `ℂ`-submodules of `W`. -/
 private theorem iSupIndep_iSup_toSubmodule_of_iSupIndep {G : Type*} [Group G]
     {W : Type*} [AddCommGroup W] [Module ℂ W] (σ : Representation ℂ G W)
-    {ι : Type*} [Fintype ι] (S : ι → Submodule (MonoidAlgebra ℂ G) σ.asModule)
+    {ι : Type*} (S : ι → Submodule (MonoidAlgebra ℂ G) σ.asModule)
     (hind : iSupIndep S) (hspan : iSup S = ⊤) :
     iSupIndep (fun i => (Subrepresentation.ofSubmodule' (S i)).toSubmodule) ∧
       iSup (fun i => (Subrepresentation.ofSubmodule' (S i)).toSubmodule) = ⊤ := by

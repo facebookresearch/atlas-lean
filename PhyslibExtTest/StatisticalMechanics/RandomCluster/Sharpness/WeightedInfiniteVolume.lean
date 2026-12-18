@@ -17,7 +17,6 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedIn
 For the homogeneous coupling `J = 1` with one phase (`P = Unit`) on `ℤ²`, `q = 2`, `β = 1`:
 * `weightedPhaseInfiniteVolume_isLimit`: the infinite-volume measure is a subsequential weak
   limit of the finite ones;
-* `weightedPhaseInfiniteTheta_nonneg`: the percolation probability is nonnegative;
 * `CovariantWeightedPhasePositivityTransport` holds for one phase (non-vacuity);
 * `covariant_weighted_phase_common_critical` applies with that transport hypothesis.
 -/
@@ -47,7 +46,7 @@ example : ∃ phi : ℕ → ℕ, StrictMono phi ∧
 -- The infinite-volume percolation probability is nonnegative.
 example : 0 ≤ weightedPhaseInfiniteTheta 2 (unitJ 2) () (fun _ => one_pos) 2 1
     (by norm_num) one_pos :=
-  weightedPhaseInfiniteTheta_nonneg 2 (unitJ 2) () (fun _ => one_pos) 2 1 (by norm_num) one_pos
+  ENNReal.toReal_nonneg
 
 /-- Positivity transport holds trivially with a single phase. -/
 theorem unit_transport :

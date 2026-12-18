@@ -437,21 +437,17 @@ theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace Ω} {μ :
     rw [div_le_iff₀ (Real.rpow_pos_of_pos (hT₀ k ω) _), one_mul]
     refine (haT k ω).trans ?_
     simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le (hT₁ k ω) hp.le
-  have hDb M k ω : ‖D M k ω‖ ≤ 1 := by
-    rw [Real.norm_eq_abs]
-    by_contra! h
-    have hh := Real.rpow_lt_rpow (by norm_num : (0 : ℝ) ≤ 1) h (show 0 < p by linarith)
-    rw [Real.one_rpow] at hh
-    exact hh.not_ge ((hDp M k ω).trans (ha_ratio k ω))
+  have hDp₁ M k ω : |D M k ω| ^ p ≤ 1 := (hDp M k ω).trans (ha_ratio k ω)
+  have hDb M k ω : ‖D M k ω‖ ≤ 1 :=
+    (Real.rpow_le_rpow_iff (abs_nonneg _) zero_le_one (show 0 < p by linarith)).mp
+      (by rw [Real.one_rpow]; exact hDp₁ M k ω)
   have hDp_meas M k : Measurable[ℱ k] (fun ω => |D M k ω| ^ p) :=
     (continuous_abs.measurable.comp (hD M k)).pow_const p
   have hDp_mul M k {f : Ω → ℝ} (hf : Integrable f μ) :
-      Integrable (fun ω => |D M k ω| ^ p * f ω) μ := by
-    refine hf.bdd_mul (c := 1) ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable ?_
-    exact ae_of_all _ fun ω => by
-      change ‖|D M k ω| ^ p‖ ≤ 1
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-      exact (hDp M k ω).trans (ha_ratio k ω)
+      Integrable (fun ω => |D M k ω| ^ p * f ω) μ :=
+    hf.bdd_mul (c := 1) ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable
+      (ae_of_all _ fun ω =>
+        (Real.norm_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)).trans_le (hDp₁ M k ω))
   let X (M : ℕ) k ω := D M k ω * U k ω
   have hX M k : Measurable[ℱ (k + 1)] (X M k) :=
     ((hD M k).mono (ℱ.mono (Nat.le_succ k)) le_rfl).mul (hU k)

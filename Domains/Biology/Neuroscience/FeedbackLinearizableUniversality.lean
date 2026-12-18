@@ -253,11 +253,7 @@ private theorem correction_initial (k : ℕ) (n : Fin k → ℕ) (a : State k n)
 
 private theorem correction_terminal (k : ℕ) (n : Fin k → ℕ) (a : State k n)
     (t : ℝ) (ht : 1 ≤ t) : correction k n a t = 0 ∧ correctionInput k n a t = 0 := by
-  constructor
-  · funext i j
-    simp [correction, initialBasis_terminal _ _ t ht]
-  · funext i
-    simp [correctionInput, initialBasis_terminal _ _ t ht]
+  constructor <;> ext <;> simp [correction, correctionInput, initialBasis_terminal _ _ t ht]
 
 private theorem correction_derivative (k : ℕ) (n : Fin k → ℕ) (a : State k n) (t : ℝ) :
     HasDerivAt (correction k n a)
@@ -279,26 +275,22 @@ private theorem correction_derivative (k : ℕ) (n : Fin k → ℕ) (a : State k
   · have heq : j.val + 1 = n i := by omega
     simpa [correction, chainDrift, chainInput, correctionInput, h, heq] using hd
 
+/-- For a chain `i` and an order `m`, the sum `∑ r, a i r * iteratedDeriv m (initialBasis r) t`
+over `r < n i` is jointly continuous in `(a, t)`. -/
+private theorem correction_sum_continuous (k : ℕ) (n : Fin k → ℕ) (i : Fin k) (m : ℕ) :
+    Continuous (fun p : State k n × ℝ =>
+      ∑ r : Fin (n i), p.1 i r * iteratedDeriv m (initialBasis r.val) p.2) :=
+  continuous_finsetSum _ (fun r _ =>
+    ((continuous_apply r).comp ((continuous_apply i).comp
+      (continuous_fst : Continuous (fun p : State k n × ℝ => p.1)))).mul
+      (((initialBasis_smooth r.val).continuous_iteratedDeriv m (by simp)).comp
+        continuous_snd))
+
 private theorem correction_continuous (k : ℕ) (n : Fin k → ℕ) :
     Continuous (fun p : State k n × ℝ => correction k n p.1 p.2) ∧
-      Continuous (fun p : State k n × ℝ => correctionInput k n p.1 p.2) := by
-  constructor
-  · apply continuous_pi
-    intro i
-    apply continuous_pi
-    intro j
-    exact continuous_finsetSum _ (fun r _ =>
-      ((continuous_apply r).comp ((continuous_apply i).comp
-        (continuous_fst : Continuous (fun p : State k n × ℝ => p.1)))).mul
-        (((initialBasis_smooth r.val).continuous_iteratedDeriv j.val (by simp)).comp
-          continuous_snd))
-  · apply continuous_pi
-    intro i
-    exact continuous_finsetSum _ (fun r _ =>
-      ((continuous_apply r).comp ((continuous_apply i).comp
-        (continuous_fst : Continuous (fun p : State k n × ℝ => p.1)))).mul
-        (((initialBasis_smooth r.val).continuous_iteratedDeriv (n i) (by simp)).comp
-          continuous_snd))
+      Continuous (fun p : State k n × ℝ => correctionInput k n p.1 p.2) :=
+  ⟨continuous_pi fun i => continuous_pi fun j => correction_sum_continuous k n i j.val,
+    continuous_pi fun i => correction_sum_continuous k n i (n i)⟩
 
 private theorem inverse_derivative (k : ℕ) (n : Fin k → ℕ)
     (T : State k n ≃ State k n) (hT : ContDiff ℝ ∞ T) (hTi : ContDiff ℝ ∞ T.symm)

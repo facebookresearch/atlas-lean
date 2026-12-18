@@ -40,6 +40,19 @@ converts the weighted prediction loss into unweighted regret.
 open Matrix MeasureTheory Filter
 open scoped Topology ProbabilityTheory
 namespace MathlibExt.Analysis.Control.RecursiveLeastSquares
+/-- Abel summation against the clock `1 + ∑_{j < n} b j` of a nonnegative sequence `b`: if the
+sums of `x k / clock b (k + 1)` converge, then for every `ε > 0` there is `K` with
+`|∑_{k ≤ t} x k| ≤ K + ε * clock b (t + 1)` for all large `t`. -/
+private theorem eventually_abs_sum_le_clock {b x : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k) {L : ℝ}
+    (h : Tendsto (fun n => ∑ k ∈ Finset.range n, x k / clock b (k + 1)) atTop (𝓝 L))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, ∀ᶠ t in atTop, |∑ k ∈ Finset.range (t + 1), x k| ≤ K + ε * clock b (t + 1) := by
+  obtain ⟨K, hK⟩ := eventually_abs_sum_le_of_tendsto (f := fun t => clock b (t + 1))
+    (fun i j hij => clock_mono hb (Nat.succ_le_succ hij))
+    (fun k => zero_le_one.trans (clock_one_le hb _)) h hε
+  refine ⟨K, hK.mono fun t ht => ?_⟩
+  simpa only [mul_div_cancel₀ _ (zero_lt_one.trans_le (clock_one_le hb _)).ne'] using ht
+
 set_option maxHeartbeats 1200000 in
 -- The proof combines elaboration of the stochastic estimates with the matrix energy identity.
 /-- **Logarithmic regret of the least-squares adaptive predictor** (Xie, Zhang and Guo, IEEE Trans.
@@ -181,12 +194,8 @@ theorem rls_regret_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   have hLc' : Tendsto (fun n => ∑ k ∈ Finset.range n,
       c k ω * W k ω / clock (a · ω) (k+1)) atTop (𝓝 Lc) := by
     simpa only [W, hzero, Pi.zero_apply, sub_zero] using hLc
-  obtain ⟨Kc, hKc⟩ := eventually_abs_sum_le_of_tendsto
-    (fun i j hij => clock_mono (ha₀ · ω) (Nat.succ_le_succ hij))
-    (fun k => zero_le_one.trans (clock_one_le (ha₀ · ω) _)) hLc' (by norm_num : 0 < (1/4 : ℝ))
-  obtain ⟨Kg, hKg⟩ := eventually_abs_sum_le_of_tendsto
-    (fun i j hij => clock_mono (hg₀ · ω) (Nat.succ_le_succ hij))
-    (fun k => zero_le_one.trans (clock_one_le (hg₀ · ω) _)) hLg (by norm_num : 0 < (1 : ℝ))
+  obtain ⟨Kc, hKc⟩ := eventually_abs_sum_le_clock (ha₀ · ω) hLc' (by norm_num : 0 < (1/4 : ℝ))
+  obtain ⟨Kg, hKg⟩ := eventually_abs_sum_le_clock (hg₀ · ω) hLg (by norm_num : 0 < (1 : ℝ))
   let L t := Real.log (1 + ∑ k ∈ Finset.range (t+1), φ k ω ⬝ᵥ φ k ω)
   have hL : Tendsto L atTop atTop := by
     apply Real.tendsto_log_atTop.comp
@@ -203,15 +212,6 @@ theorem rls_regret_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   let D' := D - Real.log P₀⁻¹.det
   refine ⟨2 * (1+B) * (max 0 (K + M * D') + M * d), ?_⟩
   filter_upwards [hKc, hKg, hL.eventually_ge_atTop 1] with t hct hgt ht
-  have to_cancel (x T : ℝ) (h : 0 < T) : T * (x / T) = x := by field_simp
-  have cancel_c k : clock (a · ω) (k+1) * (c k ω * W k ω / clock (a · ω) (k+1)) =
-      c k ω * W k ω := to_cancel _ _ (zero_lt_one.trans_le (clock_one_le (ha₀ · ω) _))
-  have cancel_g k : clock (g · ω) (k+1) *
-      (g k ω * (Z k ω - μ[Z k | ℱ k] ω) / clock (g · ω) (k+1)) =
-        g k ω * (Z k ω - μ[Z k | ℱ k] ω) :=
-    to_cancel _ _ (zero_lt_one.trans_le (clock_one_le (hg₀ · ω) _))
-  simp only [cancel_c] at hct
-  simp only [cancel_g] at hgt
   simp only [clock] at hct
   simp only [clock, one_mul] at hgt
   have hnoise' : (∑ k ∈ Finset.range (t+1), g k ω * Z k ω) ≤ Kg + 1 + M * G t := by
@@ -270,7 +270,7 @@ theorem rls_regret_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
       have hqa := mul_le_mul_of_nonneg_right (add_le_add (le_refl (1 : ℝ)) (hB k)) (ha₀ k ω)
       change (1 + q k ω) * a k ω ≤ (1 + B) * a k ω at hqa
       have hqa' : (1 + q k ω) * a k ω = u k ω ^ 2 := by
-        exact to_cancel _ _ (hden k ω)
+        exact mul_div_cancel₀ _ (hden k ω).ne'
       rwa [hqa'] at hqa
     _ ≤ (1+B) * (2 * (K + M * G t)) := mul_le_mul_of_nonneg_left hA (by positivity)
     _ ≤ (1+B) * (2 * (K + M * (D' + d * L t))) := by gcongr

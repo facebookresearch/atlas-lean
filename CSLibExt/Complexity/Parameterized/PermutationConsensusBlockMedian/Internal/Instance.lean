@@ -77,22 +77,6 @@ private theorem length_three {α : Type} (fs : List α) (h : fs.length = 3) :
     ∃ a b c, fs = [a, b, c] := by
   rcases fs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, tail⟩⟩⟩⟩ <;> simp_all
 
-private theorem mapM_length {α β : Type} (f : α → Option β) {xs : List α} {ys : List β}
-    (h : xs.mapM f = some ys) : ys.length = xs.length := by
-  induction xs generalizing ys with
-  | nil => simpa using congrArg (Option.map List.length) h.symm
-  | cons a xs ih =>
-    simp only [List.mapM_cons, bind, Option.bind] at h
-    cases ha : f a with
-    | none => simp [ha] at h
-    | some b =>
-      cases hb : xs.mapM f with
-      | none => simp [ha, hb] at h
-      | some bs =>
-        have he : b :: bs = ys := by simpa [ha, hb] using h
-        subst ys
-        simp [ih hb]
-
 private theorem rowsDecode_map (p q r : Bits) (a b c : List Nat) :
     rowsDecode (fields [p, q, r]) = some (a, b, c) ↔
       [p, q, r].mapM (bitDecode (α := List Nat)) = some [a, b, c] := by
@@ -140,7 +124,7 @@ theorem decode_eq_some_iff (x : Bits) (a b c : List Nat) (t : Nat) :
     have ht := Option.some.inj hq
     change (undelimitBlocks p).bind (List.mapM bitDecode) = _ at hp
     obtain ⟨fs, hblocks, hm⟩ := Option.bind_eq_some_iff.mp hp
-    have hlen : fs.length = 3 := (mapM_length bitDecode hm).symm
+    have hlen : fs.length = 3 := (length_eq_of_mapM_eq_some bitDecode hm).symm
     have hf : FixedFrames.decode 3 p = some fs :=
       FixedFrames.decode_iff.mpr ⟨hlen, blocks_decode_sound hblocks⟩
     obtain ⟨pp, qq, rr, rfl⟩ := length_three fs hlen
