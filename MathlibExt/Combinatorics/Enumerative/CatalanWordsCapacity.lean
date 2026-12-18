@@ -1011,12 +1011,29 @@ private theorem ridgeWord_of_depth_deficits {n d : ℕ} (w : Fin n → ℕ)
       rw [gap_one j hl hr]
       omega
 
+-- The obligatory record columns on either side of a deepest valley. Any loss beyond
+-- those records bounds the deficit at each remaining column.
+private structure RidgeFrame {n : ℕ} (w : Fin n → ℕ) (d loss : ℕ) where
+  pivot : Fin n
+  left : Fin (d + 1) → Fin n
+  right : Fin d → Fin n
+  pivot_one : w pivot = 1
+  left_lt : ∀ a, left a < pivot
+  right_gt : ∀ a, pivot < right a
+  left_val : ∀ a, w (left a) = a.val + 1
+  right_val : ∀ a, w (right a) = a.val + 2
+  left_pre : ∀ a j, j < left a → w j < a.val + 1
+  right_pre : ∀ a j, pivot ≤ j → j < right a → w j < a.val + 2
+  depth_le : ∀ j, capDepth w j ≤ d
+  deficit : ∀ j, (∀ a, left a ≠ j) → (∀ a, right a ≠ j) → d - capDepth w j ≤ loss
+
 -- Count the depth deficit at the first records to the left and on the first ascent
 -- to the water level on the right of a column of maximum depth.
-private theorem capacity_depth_budget_with_shape {n : ℕ} (w : Fin n → ℕ)
+private theorem depth_budget_frame {n : ℕ} (w : Fin n → ℕ)
     (hw : w ∈ catalanWords n) :
     ∃ D : ℕ, 2 * wordCapacity w + 3 * D ^ 2 + 3 * D ≤ 2 * n * D ∧
-      (0 < D → 2 * wordCapacity w + 3 * D ^ 2 + 3 * D = 2 * n * D → w = ridgeWord D) := by
+      (∀ loss < D, 2 * n * D ≤ 2 * (wordCapacity w + loss) + 3 * D ^ 2 + 3 * D →
+        Nonempty (RidgeFrame w D loss)) := by
   classical
   let D := (Finset.univ : Finset (Fin n)).sup (capDepth w)
   have hD (i : Fin n) : capDepth w i ≤ D := Finset.le_sup (Finset.mem_univ i)
@@ -1114,16 +1131,17 @@ private theorem capacity_depth_budget_with_shape {n : ℕ} (w : Fin n → ℕ)
     rw [Fin.sum_univ_eq_sum_range (fun k => k + 1) D, twice_sum_succ_range]
   have hmul := Nat.mul_le_mul_right D hHD
   refine ⟨by nlinarith only [hcap, hSum, hdouble, hmul], ?_⟩
-  intro _ heq
+  intro loss hsmall heq
   have hH_eq : H = D + 1 := by
-    have hv : H * D ≤ (D + 1) * D := by
+    have hv : H * D ≤ (D + 1) * D + loss := by
       nlinarith only [heq, hcap, hSum, hdouble]
     by_contra hn
     have hlt : D + 1 < H := lt_of_le_of_ne hHD (Ne.symm hn)
-    exact (not_lt_of_ge hv) (Nat.mul_lt_mul_of_pos_right hlt hDpos)
+    have hmul' := Nat.mul_le_mul_right D (Nat.succ_le_of_lt hlt)
+    nlinarith only [hmul', hv, hsmall]
   have hi_one : w i = 1 := by omega
   have hgap (j : Fin n) (hl : ∀ a, left a ≠ j) (hr : ∀ a, right a ≠ j) :
-      capDepth w j = D := by
+      D - capDepth w j ≤ loss := by
     have hj : j ∉ L ∪ R := by
       rw [Finset.mem_union]
       rintro (h | h)
@@ -1134,17 +1152,26 @@ private theorem capacity_depth_budget_with_shape {n : ℕ} (w : Fin n → ℕ)
     have hs : ∑ k ∈ insert j (L ∪ R), deficit k ≤ ∑ k : Fin n, deficit k :=
       Finset.sum_le_sum_of_subset (Finset.subset_univ _)
     rw [Finset.sum_insert hj, Finset.sum_union hd, hLSum] at hs
-    have hz : deficit j ≤ 0 := by
-      nlinarith only [hs, heq, hcap, hRSum, hdouble, hmul]
-    change D - capDepth w j ≤ 0 at hz
-    exact le_antisymm (hD j) (by omega)
+    change deficit j ≤ loss
+    nlinarith only [hs, heq, hcap, hRSum, hdouble, hmul]
   let left' (a : Fin (D + 1)) := left ⟨a.val, by rw [hH_eq]; exact a.isLt⟩
-  apply ridgeWord_of_depth_deficits w hw i hDpos left' right
-    (fun a => (hLle _).trans_lt hli') hRgt (fun a => hLw _)
-    (fun a => by rw [hRw, hi_one]; omega) (fun a j hj => hLpre _ j hj)
-    (fun a j hij hj => by have h := hRpre a j hij hj; rw [hi_one] at h; omega)
+  refine ⟨⟨i, left', right, hi_one, (fun a => (hLle _).trans_lt hli'), hRgt, (fun a => hLw _),
+    (fun a => by rw [hRw, hi_one]; omega), (fun a j hj => hLpre _ j hj),
+    (fun a j hij hj => by have h := hRpre a j hij hj; rw [hi_one] at h; omega), hD, ?_⟩⟩
   intro j hl hr
   exact hgap j (fun a => hl ⟨a.val, by rw [← hH_eq]; exact a.isLt⟩) hr
+
+private theorem capacity_depth_budget_with_shape {n : ℕ} (w : Fin n → ℕ)
+    (hw : w ∈ catalanWords n) :
+    ∃ D : ℕ, 2 * wordCapacity w + 3 * D ^ 2 + 3 * D ≤ 2 * n * D ∧
+      (0 < D → 2 * wordCapacity w + 3 * D ^ 2 + 3 * D = 2 * n * D → w = ridgeWord D) := by
+  obtain ⟨d, bound, shape⟩ := depth_budget_frame w hw
+  refine ⟨d, bound, fun hd eqn => ?_⟩
+  obtain ⟨f⟩ := shape 0 hd (by omega)
+  apply ridgeWord_of_depth_deficits w hw f.pivot hd f.left f.right f.left_lt f.right_gt
+    f.left_val f.right_val f.left_pre f.right_pre
+  intro j hl hr
+  exact le_antisymm (f.depth_le j) (by have := f.deficit j hl hr; omega)
 
 private theorem capacity_depth_budget {n : ℕ} (w : Fin n → ℕ) (hw : w ∈ catalanWords n) :
     ∃ D : ℕ, 2 * wordCapacity w + 3 * D ^ 2 + 3 * D ≤ 2 * n * D := by
