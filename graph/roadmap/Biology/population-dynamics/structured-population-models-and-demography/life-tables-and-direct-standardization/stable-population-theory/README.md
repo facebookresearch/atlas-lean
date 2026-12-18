@@ -10,6 +10,8 @@
 - [Hamilton's force of selection on age-specific survival](hamiltons-force-of-selection-sensitivity-of-r-to-age-specific-survival.md)
 - [Sensitivity of the Lotka root to survival and fertility at one age](sensitivity-of-the-lotka-root-to-survival-and-fertility-at-one-age.md)
 - [Keyfitz's life-table entropy and proportional changes in mortality](keyfitz-entropy-d-e0-d-h-e0-for-proportional-mortality-change.md)
+- [Exponential tilting of a half-line renewal equation](exponential-tilt-of-renewal-equation.md)
+- [Cumulative renewal function](cumulative-renewal-function.md)
 
 ## Cole's paradox
 
