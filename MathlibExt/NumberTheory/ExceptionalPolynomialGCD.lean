@@ -47,9 +47,9 @@ Let $p$ be a prime and take the monic gcd of $T^4+T^3+T^2+T+1$ and $T^3-2T-4$ ov
 $\mathbb F_p$. It is $T-1$ when $p=5$, $T-2$ when $p=31$, and $1$ otherwise.
 
 Source: Keith Conrad, *Analogies with polynomials*, Example 2.1, equation (2.2), p. 3;
-Example 5.1, Table 1 and Remark 5.2, pp. 6–7,
-<https://kconrad.math.uconn.edu/blurbs/ugradnumthy/analogypoly.pdf>. The modular Bézout
-certificates used to verify the two stated exceptional gcds are derived here. -/
+Example 5.1, Table 1 and Remark 5.2, pp. 6–7; Example 5.3, p. 8 (not read; unverified),
+<https://kconrad.math.uconn.edu/blurbs/ugradnumthy/analogypoly.pdf>. The Bézout certificate
+for $p=5$ is Example 5.3; the one for $p=31$ is derived here. -/
 public theorem exceptional_polynomial_gcd (p : ℕ) [Fact p.Prime] :
     let f := (X^4+X^3+X^2+X+1 : (ZMod p)[X])
     let g := (X^3-2*X-4 : (ZMod p)[X])
