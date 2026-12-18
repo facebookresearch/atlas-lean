@@ -26,3 +26,4 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Decay of the absolutely continuous part of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
 - [Large-time position probability from initial momentum](large-time-position-probability-from-initial-momentum.md)
 - [Bounded invertibility of the shifted free Laplacian](free-laplacian-resolvent-bounded-invertibility.md)
+- [Bounded pointwise convergence for spectral integrals](bounded-pointwise-convergence-for-spectral-calculus.md)
