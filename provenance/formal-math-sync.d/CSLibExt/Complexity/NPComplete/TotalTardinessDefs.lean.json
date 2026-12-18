@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/TotalTardinessDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b64a1bcf94866eecb303cc1b3e05d4616b7eabe2b0669dd09de7b9fb2192c6d5", "rationale": "Moved `TotalTardinessInstance`, `TardinessStep`, `TotalTardinessValue`, `TotalTardinessFeasible`, `totalTardinessDec` from WantedExt/Complexity/NPComplete/TotalTardinessWanted.lean, preserving their names and definitions."}
-  ]
-}

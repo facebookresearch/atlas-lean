@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MaximalHallCompositionFactorsKourovka17Problem92Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "218d0c598d824d5ce1ebc631cb2015bb49cd54b979ada1d21c817205d015ce02", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3a9eff8dfaf830b5284342f086c39e47171ddbad626ce012b94cb1736a375555"}
-  ]
-}

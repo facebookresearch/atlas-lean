@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/NetoHigherOrderBernoulli.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4bb2f179d20bc81ecf30b9a82b768744fe0efe87da17f30b1725d671f80d514", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "493422cdcf60cc6a3ab1dbb17418b6915f7b1985e3b8b34bba5f545528c1e0bc"}
-  ]
-}

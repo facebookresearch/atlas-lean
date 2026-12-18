@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/LSeries/LindelofOfRiemannHypothesis.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f68558c2c630b333529a0a6e7203cbe3a2e6307c71bb403103f8695b1b9c8475", "rationale": "Moved from WantedExt/NumberTheory/ArithmeticFunction/SquarefulTwoPowOmegaWanted.lean when the wanted statement was proved; same names and statements. Also: Prove `inv_zeta_le_rpow_of_riemannHypothesis` here from the same holomorphic-logarithm bound, which now gives both the bound for zeta and the bound for its reciprocal. Also: State the unconditional polynomial bound for zeta on Re s > 0 publicly as `norm_riemannZeta_le_of_re_pos`, for reuse. Also: Add dated status lines for the Riemann hypothesis to the docstrings (Lean proof in Alpöge's library, certified by the Lean FRO and the Mathlib Initiative on 21 November 2026)."}
-  ]
-}

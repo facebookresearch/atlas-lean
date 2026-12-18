@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e72992694cae2fa3b0e4d82ef008db00424ec41433438fd7ce51975d3b17341d", "rationale": "Also: Move the proved `productLocallyCyclicHasNormalSubgroup_holds` to MathlibExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70.lean and re-export it here.", "upstream_sha256": "7387131fc675c508570114a8826cc0a8a6d664d739f16cc8daa3a564c3a05981"}
-  ]
-}

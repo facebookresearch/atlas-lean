@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/EnestromKakeya.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e5f75f6b765924f800fb8ca985cf4c82bbbf0ce17b8b837956ff8eb3f45d5954", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Adds the monotone-form Eneström–Kakeya theorem MetaMathlibExt.norm_le_one_of_aeval_eq_zero_of_monotone_coeff, moved with the same name and statement from WantedExt/NumberTheory/Recurrences/ReciprocalSumsLinearRecurrenceWanted.lean when it was proved, with its private telescoping lemma; the module docstring now covers both results, and the public imports become Mathlib.Algebra.Polynomial.AlgebraMap and Mathlib.Analysis.Complex.Basic, which its statement needs. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "271b6b1f2ff094c263dd24be3c6a064ab0350598c962d7c471f9a86ee3794381"}
-  ]
-}

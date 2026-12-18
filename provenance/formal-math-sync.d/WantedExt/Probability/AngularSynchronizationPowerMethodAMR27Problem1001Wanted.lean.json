@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/AngularSynchronizationPowerMethodAMR27Problem1001Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c6bf366902c5dbff2cb5f7c48e4e148b8ac313c5edc70035b791aef9cd343f1", "rationale": "ATLAS-side docstring edit not in formal-math: the IsScaledLeadingEigenvector docstring says that it maximizes the real part of x* C x (quadForm) and that the leading-eigenvector reading needs n > 0 and Hermitian C. Also: the IsScaledLeadingEigenvector docstring marks the leading-eigenvector reading as not proved here; no statement or proof changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c870403194aed6d9290d19d444aebec3e17bd289574ffb0cd266187da139b6b6"}
-  ]
-}

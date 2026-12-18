@@ -1,0 +1,12 @@
+# Congruence closure by union-find
+
+Let $E$ be a finite set of equations between ground terms built from constants by binary application $\mathrm{app}$ (an $n$-ary application is represented by a curried nest of $\mathrm{app}$), and let $S$ be the finite set of subterms of the terms in $E$. The union-find congruence-closure algorithm starts from singleton classes on $S$, merges the classes of $s$ and $t$ for each equation $s = t$ of $E$, and then runs $|S|^2 + 1$ sweeps, each of which merges the classes of $\mathrm{app}(s_1, s_2)$ and $\mathrm{app}(t_1, t_2)$ in $S$ whenever $s_1, t_1$ and $s_2, t_2$ lie in the same classes. It terminates: one more sweep changes no class. It computes the least congruence on $S$ containing $E$: for $s, t \in S$, $s$ and $t$ end in the same class if and only if $s = t$ lies in the congruence closure of $E$, and if and only if $E \models s = t$, that is, every interpretation of the constants and of $\mathrm{app}$ that satisfies the equations of $E$ equates $s$ and $t$.
+
+## Remarks
+
+The source's claims beyond the statement above. Fredrikson's algorithm (Section 4.1, steps 1–4) takes $S_P$ to be the set of all terms of $P$ together with all their subterms, recursively; starts with each element of $S_P$ in a congruence class of its own; merges the classes of $s$ and $t$ for every positive literal $s = t$ of $P$; and then, as long as $\cong$ keeps changing, merges the classes of $f(\dots, s, \dots)$ and $f(\dots, t, \dots)$ whenever $s \cong t$ and the two terms lie in different classes. He states that, on the conjunctive quantifier-free fragment, the procedure is both sound and complete: sound in that its answer is right whenever it halts, and complete in that it always halts, since there are only finitely many congruence classes to begin with (Section 4.1). Nieuwenhuis and Oliveras define the congruence closure $E^*$ of $E$ as the least congruence relation over $T(F)$ that contains $E$ (Section 2). Their Proposition 4: for a set $E$ of equations over $F$ and an equation $s = t$ over $F$, Curry(E) |= Curry(s = t) holds exactly when E |= s = t (Section 3.1.1).
+
+## Sources
+
+- M. Fredrikson, "Deciding uninterpreted functions (and arrays)", lecture notes for 15-414, Carnegie Mellon University, 2023, Section 4.1, <https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf>
+- R. Nieuwenhuis and A. Oliveras, "Fast congruence closure and extensions", *Information and Computation* 205(4):557–580, 2007, Sections 2 and 3.1.1, <https://www.cs.upc.edu/~oliveras/IC.pdf>
