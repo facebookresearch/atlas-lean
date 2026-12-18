@@ -173,8 +173,8 @@ agent $\omega$ have a global preference $\succ_\omega$, a binary relation on tri
 an allocation $x = (x(\omega))_{\omega \in \Omega}$, a production profile $y = (y(j))_{j \in J}$ and
 a price vector $p$, with bundles, production plans and prices in $\mathbb{R}^\ell$. Given the
 consumption $x = (x(i))_{i \neq \omega}$ of the other agents, a production profile $y$ and prices
-$p$, agent $\omega$'s induced relation $\succ_{x, y, \omega, p}$ is defined by $a \succ_{x, y,
-\omega, p} b$ if and only if $a \in X_\omega$, $b \in X_\omega$ and
+$p$, agent $\omega$'s induced relation $\succ_{x, y, \omega, p}$ is defined by
+$a \succ_{x, y, \omega, p} b$ if and only if $a \in X_\omega$, $b \in X_\omega$ and
 $(x_{+\omega}(a), y, p) \succ_\omega (x_{+\omega}(b), y, p)$, where $x_{+\omega}(a)$ is the
 allocation that gives agent $\omega$ the bundle $a$ and every other agent $i$ the bundle $x(i)$.
 The preference map of agent $\omega$ sends $(x, y, p)$ to $(X_\omega, \succ_{x, y, \omega, p})$.
@@ -284,12 +284,61 @@ structure QuotaProductionEconomy (ℓ k : ℕ) (Ω J : Type*) [Fintype Ω] [Deci
   endowment_nonneg : ∀ ω, 0 ≤ endowment ω
   /-- The negative `m j` of firm `j`'s emission quota of the regulated commodities. -/
   quota : J → Fin k → ℝ
-  /-- Quotas are nonnegative, so their negatives are nonpositive. -/
+  /-- Each `m j` is nonpositive: emission quotas are nonnegative. -/
   quota_nonpos : ∀ j, quota j ≤ 0
   /-- The freely disposable commodities. -/
   disposable : Set (Fin ℓ)
   /-- Only unregulated commodities are freely disposable. -/
   le_of_mem_disposable : ∀ n ∈ disposable, k ≤ (n : ℕ)
+
+-- The pairs of bundles that an own-consumption preference does not rank strictly form a closed
+-- set: the set that closed convergence compares.
+theorem IsOwnConsumptionPreference.isClosed_nonPreferred {X : Set (Fin ℓ → ℝ)}
+    {prefers : (Fin ℓ → ℝ) → (Fin ℓ → ℝ) → Prop} (h : IsOwnConsumptionPreference X prefers) :
+    IsClosed {z : (Fin ℓ → ℝ) × (Fin ℓ → ℝ) | z.1 ∈ X ∧ z.2 ∈ X ∧ ¬ prefers z.1 z.2} := by
+  rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]
+  intro z hz
+  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_and, not_not] at hz
+  by_cases hX : z.1 ∈ X ∧ z.2 ∈ X
+  · obtain ⟨U, V, hU, hV, hzU, hzV, hUV⟩ := h.continuous z.1 hX.1 z.2 hX.2 (hz hX.1 hX.2)
+    refine ⟨U ×ˢ V, ?_, hU.prod hV, hzU, hzV⟩
+    rintro ⟨a, b⟩ ⟨ha, hb⟩ ⟨haX, hbX, hnr⟩
+    exact hnr (hUV a ⟨ha, haX⟩ b ⟨hb, hbX⟩)
+  · refine ⟨(X ×ˢ X)ᶜ, ?_, (h.isClosed.prod h.isClosed).isOpen_compl, hX⟩
+    rintro w hw ⟨h₁, h₂, -⟩
+    exact hw ⟨h₁, h₂⟩
+
+-- A constant family converges for closed convergence when its set of pairs not ranked strictly is
+-- closed.
+theorem tendstoClosed_const {ι : Type*} (l : Filter ι) {X : Set (Fin ℓ → ℝ)}
+    {prefers : (Fin ℓ → ℝ) → (Fin ℓ → ℝ) → Prop}
+    (hN : IsClosed {z : (Fin ℓ → ℝ) × (Fin ℓ → ℝ) | z.1 ∈ X ∧ z.2 ∈ X ∧ ¬ prefers z.1 z.2}) :
+    TendstoClosed (fun _ : ι => X) (fun _ => prefers) l X prefers := by
+  refine ⟨fun z h₁ h₂ h₃ U hU => Eventually.of_forall fun _ =>
+    ⟨z, mem_of_mem_nhds hU, h₁, h₂, h₃⟩, fun z hz => ?_⟩
+  have hcl : z ∈ closure {z : (Fin ℓ → ℝ) × (Fin ℓ → ℝ) | z.1 ∈ X ∧ z.2 ∈ X ∧
+      ¬ prefers z.1 z.2} := by
+    rw [mem_closure_iff_nhds]
+    intro U hU
+    obtain ⟨_, w, hwU, hw⟩ := (hz U hU).exists
+    exact ⟨w, hwU, hw⟩
+  rwa [hN.closure_eq] at hcl
+
+-- Closed convergence depends only on the eventual values of the family.
+theorem TendstoClosed.congr {ι : Type*} {X X' : ι → Set (Fin ℓ → ℝ)}
+    {prefers prefers' : ι → (Fin ℓ → ℝ) → (Fin ℓ → ℝ) → Prop} {l : Filter ι}
+    {X₀ : Set (Fin ℓ → ℝ)} {prefers₀ : (Fin ℓ → ℝ) → (Fin ℓ → ℝ) → Prop}
+    (h : TendstoClosed X prefers l X₀ prefers₀)
+    (h' : ∀ᶠ i in l, X i = X' i ∧ prefers i = prefers' i) :
+    TendstoClosed X' prefers' l X₀ prefers₀ := by
+  refine ⟨fun z h₁ h₂ h₃ U hU => ?_, fun z hz => h.2 z fun U hU => ?_⟩
+  · filter_upwards [h.1 z h₁ h₂ h₃ U hU, h'] with i ⟨w, hwU, hw⟩ ⟨hXi, hri⟩
+    rw [← hXi, ← hri]
+    exact ⟨w, hwU, hw⟩
+  · refine (hz U hU).mp ?_
+    filter_upwards [h'] with i ⟨hXi, hri⟩ ⟨w, hwU, hw⟩
+    rw [← hXi, ← hri] at hw
+    exact ⟨w, hwU, hw⟩
 
 namespace QuotaProductionEconomy
 
@@ -336,8 +385,10 @@ economy with $\ell$ commodities, the first $k$ of them regulated, in which agent
 consumption set $X_\omega$, endowment $e(\omega)$ and share $\theta_{\omega j}$ in each firm $j$,
 and firm $j$ holds the negative $m^{(j)}$ of its emission quota, the quota budget set of agent
 $\omega$ at a production profile $y = (y(j))_j$ and prices $p \in \mathbb{R}^\ell$ is
+
 $$B_\omega(y, p) = \Big\{ z \in X_\omega : p \cdot z \le p \cdot e(\omega) + \sum_{j}
-\theta_{\omega j} \big(p \cdot y(j) + \mathrm{proj}_k(p) \cdot m^{(j)}\big) \Big\},$$
+\theta_{\omega j} \big(p \cdot y(j) + \mathrm{proj}_k(p) \cdot m^{(j)}\big) \Big\}$$
+
 where $\mathrm{proj}_k(p) = (p_1, \dots, p_k)$.
 
 Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
