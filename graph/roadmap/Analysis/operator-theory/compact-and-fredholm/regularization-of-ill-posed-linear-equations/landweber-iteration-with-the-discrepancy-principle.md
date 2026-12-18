@@ -35,6 +35,8 @@ A good expansion supplies the operator-theoretic prerequisites for residual conv
 ## Depends on
 
 - [Singular value expansion of a compact operator](singular-value-expansion-of-a-compact-operator.md), for the filter-factor form of the iterates in the compact case.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
 ## Proof depends on
 
