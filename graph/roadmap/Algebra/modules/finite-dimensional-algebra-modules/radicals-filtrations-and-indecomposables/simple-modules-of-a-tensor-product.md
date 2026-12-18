@@ -10,7 +10,7 @@ Let $A$ and $B$ be unital associative algebras over an algebraically closed fiel
 
 ## Proof depends on
 
-- [Burnside's theorem on matrix algebras](../../../associative-algebras/burnside-matrix.md)
+- [Burnside's theorem on matrix algebras](../../../associative-algebras/prime-and-primitive-rings/burnside-matrix.md)
 - [The radical quotient acts as all endomorphisms of the simple modules](radical-quotient-and-simple-modules.md)
 - [The radical of a finite-dimensional algebra is its largest nilpotent ideal](largest-nilpotent-ideal.md)
 

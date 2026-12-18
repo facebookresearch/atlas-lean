@@ -16,7 +16,7 @@ Here $\operatorname{gen}_R(B)$ is the least size of a set generating $B$ as a **
 
 ## Proof depends on
 
-- Over an algebraic closure of $k$, [Burnside's theorem on matrix algebras](../../../../Algebra/associative-algebras/burnside-matrix.md) identifies the locus $Z_r$ of nongenerating $r$-tuples of $s$-by-$s$ matrices with the union of the loci preserving a common proper nonzero subspace; Proposition 7.1 counts codimension $(r-1)i(s-i)$ for a common subspace of dimension $i$, giving codimension $(r-1)(s-1)$ for $Z_r$ (§7.1, pp. 13–14).
+- Over an algebraic closure of $k$, [Burnside's theorem on matrix algebras](../../../../Algebra/associative-algebras/prime-and-primitive-rings/burnside-matrix.md) identifies the locus $Z_r$ of nongenerating $r$-tuples of $s$-by-$s$ matrices with the union of the loci preserving a common proper nonzero subspace; Proposition 7.1 counts codimension $(r-1)i(s-i)$ for a common subspace of dimension $i$, giving codimension $(r-1)(s-1)$ for $Z_r$ (§7.1, pp. 13–14).
 - With $r=\lfloor d/(s-1)\rfloor+2$, this codimension is strictly greater than $d$, so Theorem 6.1 gives $r$ algebra generators for every $R$-form of $M_s(k)$ (pp. 12, 14).
 
 ## Expansion

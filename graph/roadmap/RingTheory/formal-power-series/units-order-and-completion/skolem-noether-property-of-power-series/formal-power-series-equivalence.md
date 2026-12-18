@@ -27,7 +27,7 @@ Formalize the conjugation identity for the normalized series map and its special
 
 ## Related results
 
-- The [Skolem–Noether theorem](../../../../Algebra/associative-algebras/skolem-noether.md) concerns automorphisms of a central simple algebra itself; the property above tests maps into a tensor product.
+- The [Skolem–Noether theorem](../../../../Algebra/associative-algebras/central-simple-and-quaternion-algebras/skolem-noether.md) concerns automorphisms of a central simple algebra itself; the property above tests maps into a tensor product.
 
 ## Sources
 

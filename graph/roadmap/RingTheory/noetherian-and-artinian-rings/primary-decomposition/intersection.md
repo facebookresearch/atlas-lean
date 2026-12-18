@@ -8,7 +8,7 @@ and its radical is $P$.
 
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
+- [Prime two-sided ideal](../../../Algebra/associative-algebras/prime-and-primitive-rings/jacobson-s-commutativity-theorem/is-prime-ideal.md)
 - [Primary ideals and their specified radicals](primary-ideal.md)
 
 ## Proof depends on

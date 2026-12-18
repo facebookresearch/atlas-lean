@@ -9,7 +9,7 @@ First find an equivalent ideal of prime norm. Then solve norm equations of the f
 ## Depends on
 
 - [The quaternion algebra ramified at p and infinity and its maximal orders](quaternion-algebra-bp.md)
-- [Is Maximal Order](../../../../../Algebra/not-yet-classified/order/is-maximal-order.md)
+- [Is Maximal Order](../../../../../Algebra/associative-algebras/central-simple-and-quaternion-algebras/orders-in-quaternion-algebras-and-optimal-embedd/order/is-maximal-order.md)
 - [Is Left Ideal](is-left-ideal.md)
 - [Reduced norm and equivalence of left ideals of a maximal order](norm-and-equivalence-of-left-ideals.md)
 - [The supersingular isogeny path and endomorphism ring problems](isogeny-path-and-endring-problems.md)
