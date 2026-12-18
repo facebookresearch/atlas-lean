@@ -21,3 +21,5 @@ These identities use deterministic policies and costs fixed by the state and act
 - [Average-reward Bellman optimality equation](is-acoe.md)
 - [Stationary selector attaining the undiscounted one-step maximum](is-greedy-selector.md)
 - [Average-reward optimality from a Bellman solution](average-reward-verification.md)
+- [Single-state hard family for reward-free exploration](reward-free-single-state-instance.md)
+- [Binary-tree embedding for reward-free exploration](reward-free-binary-tree-embedding.md)
