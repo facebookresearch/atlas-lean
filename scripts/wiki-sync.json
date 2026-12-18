@@ -65111,6 +65111,7 @@
 "CuspidalType.scalarElem": "7d1253f5c7ad4c91",
 "CuspidalType.torus": "092044b6e9ac9714",
 "CuspidalType.unipotent": "e93c5dc5f425ba47",
+"CycleSeek.minimax": "2027420bc8c95fc4",
 "CyclotomicField.adjoin_eq_quadratic_subfield": "c212c92fddd7ccf8",
 "CyclotomicField.eq_intermediateFieldOfFinrank_iff": "d534f33f55f6a2ed",
 "CyclotomicField.existsUnique_intermediateField_finrank": "ae24061bf6cbfb44",
