@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Automata.Pomset.Automaton
 public import CSLibExt.Computability.Automata.Pomset.Grammar
+public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsFinitePaOfGrammar
 
 /-!
 # Correspondences for pomset languages
@@ -44,10 +45,5 @@ public theorem_wanted exists_wellNested_of_expression {α : Type u} [Finite α] 
 is a finite context-free pomset grammar for the same language. -/
 public theorem_wanted exists_grammar_of_finite_pa {α Q : Type*} [Finite α] [Finite Q]
     (A : PA Q α) (q : Q) : ∃ (n : ℕ) (G : Grammar (Fin n) α), G.language = A.language q
-
-/-- Theorem 6.1, grammar to automaton: every finite context-free pomset grammar is recognized
-at some state of an unrestricted finite PA. -/
-public theorem_wanted exists_finite_pa_of_grammar {α N : Type*} [Finite α] [Finite N]
-    (G : Grammar N α) : ∃ (n : ℕ) (A : PA (Fin n) α) (q : Fin n), A.language q = G.language
 
 end Cslib.Pomset
