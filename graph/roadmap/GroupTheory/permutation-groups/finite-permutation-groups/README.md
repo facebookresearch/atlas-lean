@@ -20,6 +20,11 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Frobenius's theorem on the Frobenius kernel](frobenius-kernel-is-normal.md)
 - [Orders of finite $5$-transitive permutation groups](five-transitive-card-classification.md)
 
+- [Burnside's lemma](burnside-s-lemma/README.md)
+- [Jordan's short-cycle criteria](jordan-s-short-cycle-criteria/README.md)
+- [Multiply transitive groups](multiply-transitive-groups/README.md)
+- [Actions on subsets of a given size](actions-on-subsets-of-a-given-size/README.md)
+
 ## In Mathlib
 
 - [Class formula for a finite group acting on a finite set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/CardCommute.lean#L48 "MulAction.card_eq_sum_card_group_div_card_stabilizer'")
