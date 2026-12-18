@@ -10,6 +10,8 @@ It matters that the complement includes infinity: for the punctured plane the fi
 
 ## Depends on
 
+- [Chordal distance on the Riemann sphere](../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md): the topology of $\mathbb C_\infty$ in which $S$ is taken.
+- [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): the topology on $S$ inherited from $\mathbb C_\infty$.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): use the subspace topology inherited from the sphere; no path-connectedness assumption on the complement is needed.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the neighborhoods of infinity contain the complements of compact subsets of the plane, together with infinity.
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the paths in the cycle have equal endpoints and may have different base points.
