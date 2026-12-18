@@ -2,7 +2,7 @@
 
 Space measures of resolution refutations, the black-white pebble game, the substitution theorem and the length-space and total space-width relations it supports.
 
-- [The black-white pebble game](black-white-pebble-game.md)
+- [Black-white pebbling price](black-white-pebble-game.md)
 - [Configuration of the black-white pebble game](pebble-configuration.md)
 - [Moves of the black-white pebble game](pebble-move.md)
 - [Complete black-white pebbling](black-white-pebbling.md)

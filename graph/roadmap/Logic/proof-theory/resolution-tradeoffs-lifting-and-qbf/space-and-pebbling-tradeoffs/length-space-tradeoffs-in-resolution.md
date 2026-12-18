@@ -23,7 +23,7 @@ The formulas are substituted pebbling formulas $\mathrm{Peb}_G[f]$ with $f$ non-
 ## Proof depends on
 
 - [Substitution theorem for resolution space](substitution-theorem-for-resolution-space.md)
-- [The black-white pebble game](black-white-pebble-game.md)
+- [Black-white pebbling price](black-white-pebble-game.md)
 - [Black pebbling](black-pebbling.md)
 - [Black pebbling price](black-pebbling-price.md)
 
