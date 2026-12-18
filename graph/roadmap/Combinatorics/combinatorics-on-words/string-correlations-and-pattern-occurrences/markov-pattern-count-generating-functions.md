@@ -15,6 +15,11 @@ For a fixed $r\ge1$, $T^{(r)}(z)=\sum_{n\ge0}\Pr(O_n=r)z^n=R(z)M_H(z)^{r-1}U_H(z
 
 ## Depends on
 
+- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Stationary chain](pattern-occurrence-moments/is-stationary-chain.md): the law $\pi$ and transition matrix $P$.
+- [Chain weight of a word](pattern-occurrence-moments/markov-prob.md): the pattern probability $p$.
+- [Pattern match at an offset](../../../ComputerScience/string-algorithms/string-matching-problem/match-at.md)
+- [Number of pattern occurrences](pattern-occurrence-moments/occurrences.md): the count $O_n$, including overlaps.
 - [Weighted autocorrelation of a pattern in a Markov text](weighted-markov-pattern-autocorrelation.md)
 - [Ergodic finite Markov chain](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/is-ergodic.md): the primitive transition matrix $P$.
 

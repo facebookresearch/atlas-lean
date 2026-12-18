@@ -13,6 +13,11 @@ In the independent-letter model on at least two letters with all probabilities p
 
 ## Depends on
 
+- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Stationary chain](pattern-occurrence-moments/is-stationary-chain.md): the stationary text model.
+- [Chain weight of a word](pattern-occurrence-moments/markov-prob.md): the pattern probability $p$.
+- [Pattern match at an offset](../../../ComputerScience/string-algorithms/string-matching-problem/match-at.md)
+- [Number of pattern occurrences](pattern-occurrence-moments/occurrences.md): the count $O_n$, including overlaps.
 - [Weighted autocorrelation of a pattern in a Markov text](weighted-markov-pattern-autocorrelation.md)
 - [Asymptotic variance of overlapping Markov pattern counts](markov-pattern-count-variance.md): the slope $c_1$.
 
