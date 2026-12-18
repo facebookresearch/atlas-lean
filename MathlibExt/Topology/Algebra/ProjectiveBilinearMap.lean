@@ -112,7 +112,7 @@ No unit, symmetry or associativity of $b$ is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, proof of Theorem 3.21, p. 223, for a real division algebra. The extension
-to complete nontrivially normed fields and the formulation without a unit are derived here. -/
+to complete nontrivially normed fields is derived here. -/
 theorem isHomeomorph_bilinearMap_slices (b : E →ₗ[K] E →ₗ[K] E)
     (hb : ∀ x ≠ 0, ∀ y ≠ 0, b x y ≠ 0) (p : ℙ K E) :
     IsHomeomorph (fun q => bilinearMap b.toContinuousBilinearMap hb (p, q)) ∧
