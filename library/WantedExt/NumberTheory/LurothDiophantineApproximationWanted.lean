@@ -39,21 +39,6 @@ public theorem upperOrderAtInfinity_rpow_inv (τ : ℝ) :
     upperOrderAtInfinity (fun q => ((q : ℝ) ^ τ)⁻¹) = ENNReal.ofReal τ := by
   rw [upperOrderAtInfinity, limsup_congr (orderRatio_rpow_inv τ), limsup_const]
 
-/-- **Khintchine's theorem.** Let $\psi : \mathbb{N} \to \mathbb{R}$ be non-increasing on all of
-$\mathbb{N}$ (including $\psi(0) \ge \psi(1)$) with $0 \le \psi(q) \le 1/2$ for every $q$. If the
-series $\sum_q \psi(q)$ converges, then the set $W(\psi)$ of $\psi$-well approximable numbers has
-Lebesgue measure $0$; if the series diverges, then $W(\psi)$ has Lebesgue measure $1$.
-
-The value $\psi(0)$ affects neither $W(\psi)$ nor the convergence of the series, so the
-condition at $0$ costs nothing: extend by $\psi(0) = \psi(1)$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 1 (Khintchine). -/
-public theorem_wanted volume_wellApproximableSet_khintchine (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 ≤ ψ q) (hψ1 : ∀ q, ψ q ≤ 1 / 2) (hψ : Antitone ψ) :
-    (Summable ψ → volume (wellApproximableSet ψ) = 0) ∧
-      (¬ Summable ψ → volume (wellApproximableSet ψ) = 1)
-
 /-! ### Lüroth expansions -/
 
 /-! The Lüroth map `T(x) = ⌊1/x⌋ ((⌊1/x⌋ + 1) x - 1)` and the digits
