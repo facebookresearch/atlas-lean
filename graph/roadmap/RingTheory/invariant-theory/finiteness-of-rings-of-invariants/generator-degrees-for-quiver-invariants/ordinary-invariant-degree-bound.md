@@ -14,8 +14,10 @@ For a single vertex of dimension $n$ with $m$ loops, the action is simultaneous 
 
 ## Depends on
 
+- [Finite Quiver](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md) is the notion of a finite quiver used here, with loops and oriented cycles allowed.
 - [Representation](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/representation.md) gives the affine space of arrow matrices; the [Base Change Group](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/base-change-group.md) acts on it by [Base Change](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/base-change.md) (§1.2, v1, pp. 1–2).
 - The [Coordinate Ring](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/coordinate-ring.md) is graded by total degree in the matrix entries; [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) gives the meaning of generation over $K$, and Definition 1.1 (v1, p. 1) defines the generating degree using homogeneous invariants.
+- The invariants are the polynomials that [Is Semi Invariant](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/is-semi-invariant.md) describes at weight zero, evaluated as in [Evaluate](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/evaluate.md) (§§1.2–1.3, v1, pp. 1–2).
 
 ## Proof depends on
 
