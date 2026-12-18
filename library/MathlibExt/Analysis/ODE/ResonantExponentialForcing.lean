@@ -25,9 +25,10 @@ The forced planar system $x_1' = -x_1 + e^t$, $x_2' = -2 x_1 + x_2 + t$, that is
 $x' = A x + (e^t, t)$ with $A = \begin{pmatrix} -1 & 0 \\ -2 & 1 \end{pmatrix}$, has the particular
 solution $x_1 = \frac12 e^t$, $x_2 = -t e^t - t - 1$ and the general solution
 $x_1 = \frac12 e^t + c_1 e^{-t}$, $x_2 = -t e^t - t - 1 + c_1 e^{-t} + c_2 e^t$. The input $e^t$
-resonates with the eigenvalue $1$ of $A$, whose eigenvectors are the multiples of $(0, 1)$, so a
-trial solution $a e^t + b\, t e^t + c\, t + d$ needs both exponential terms: without $a e^t$ the
-first equation already fails, and without $b\, t e^t$ the two equations cannot hold together.
+resonates with the eigenvalue $1$ of $A$, whose eigenvectors are the nonzero multiples of
+$(0, 1)$, so a trial solution $a e^t + b\, t e^t + c\, t + d$ needs both exponential terms: without
+$a e^t$ the first equation already fails, and without $b\, t e^t$ the two equations cannot hold
+together.
 
 ## Main statements
 
