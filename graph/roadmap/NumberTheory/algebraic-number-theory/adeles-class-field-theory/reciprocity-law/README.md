@@ -16,3 +16,4 @@ Sections V.5, VII.7, VII.8 and VIII.4.
 - [Global reciprocity law](global-reciprocity-law.md)
 - [The global Artin map on the Galois group of the maximal abelian extension](artin-map-on-the-maximal-abelian-extension.md)
 - [Fundamental class of global class field theory](fundamental-class.md)
+- [Steps of the fundamental class of global class field theory](fundamental-class-steps/README.md)
