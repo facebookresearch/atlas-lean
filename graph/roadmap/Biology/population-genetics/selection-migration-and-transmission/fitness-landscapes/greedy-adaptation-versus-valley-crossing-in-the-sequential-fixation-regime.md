@@ -18,7 +18,7 @@ where $p_v = -\delta_i + \sqrt{\delta_i^2 + 4 \mu_v s_v}$ is the probability tha
 
 ## Depends on
 
-- [Kimura's fixation probability](../../diffusion-theory/wright-fisher-diffusion/kimura-fixation.md)
+- [Kimura's fixation probability](../../diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 - [Haldane's 2s approximation holds in the joint regime](../../diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/tendsto-kimura-fixation-div-two-mul.md)
 
 ## Proof depends on
