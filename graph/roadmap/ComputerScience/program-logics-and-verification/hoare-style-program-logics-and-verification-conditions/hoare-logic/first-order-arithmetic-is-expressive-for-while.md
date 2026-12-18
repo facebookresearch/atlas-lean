@@ -23,6 +23,10 @@ fragment is decidable by Presburger's theorem.
 
 - [The execution relation of a while program is arithmetical](execution-relation-of-a-while-program-is-arithmetical.md)
 
+## Related topics
+
+- [While programs compute partial recursive store maps](../arithmetic-assertions-in-imp/while-program-computes-partial-function.md): the source obtains the definability of the execution relation from this fact
+
 ## Sources
 
 - S. A. Cook, "Soundness and completeness of an axiom system for program verification", *SIAM Journal on Computing* 7(1):70–90, 1978, <http://www.cs.utoronto.ca/~sacook/homepage/soundness.pdf>: Section 6 (definition of the post relation and of expressiveness, Lemma 5, and the remark on the language without multiplication).
