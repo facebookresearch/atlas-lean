@@ -13,11 +13,13 @@ $\mathbf{EL}^-$ enjoys cut elimination (Theorem 2) and on sequents without $!$ d
 
 ## Proof depends on
 
-None.
+- [A fixed set of special non-logical axioms makes right-division Lambek derivability undecidable](exponential-under-lambek-undecidability/fixed-special-axioms-undecidability.md)
+- [Internalizing special non-logical axioms with the exponential under Lambek's restriction](exponential-under-lambek-undecidability/internalizing-special-axioms-with-an-exponential.md)
+- [The marked and unmarked exponential calculi agree on sequents with an exponential context](exponential-under-lambek-undecidability/marked-and-unmarked-exponential-calculi-agree.md)
 
 ## Expansion
 
-The proof reduces derivability in the Lambek calculus with right division extended by finite sets $\mathcal A$ of non-logical axioms of the forms $p, q \to r$ and $p / q \to r$, which is undecidable for a suitable $\mathcal A$ since grammars of this kind generate every recursively enumerable language without the empty word (Buszkowski; Theorems 9 and 10). With $\Gamma_{\mathcal A}$ a list of the types $(r / q) / p$ for axioms $p, q \to r$ and $r / (p / q)$ for axioms $p / q \to r$, a sequent $\Pi \to A$ is derivable from $\mathcal A$ iff $!\Gamma_{\mathcal A}, \Pi \to A$ is derivable in $\mathbf{EL}^-_/$ (Lemma 9.1): the $!$-marked types can be copied, discarded and moved to wherever an axiom is used. A good expansion links pages for Buszkowski's theorem that these grammars generate every recursively enumerable language without the empty word (Theorems 9 and 10 of the source) and for Lemma 9.1.
+- Define the calculus $\mathbf{EL}_{mk}$ as the sequent calculus on marked sequents $\Pi\to A$, where $\Pi$ is a sequence of types $B^{(m)}$ with marking bit $m\in\{0,1\}$, with axioms $p^{(0)}\to p$ for variables $p$, the rules $(\to/)$ and $(\to\backslash)$ requiring the remaining antecedent to contain an unmarked type, the left rules $(/\to)$ and $(\backslash\to)$ that keep the mark of the principal type, the rule $(!\to)$ from $\Delta_1,A^{(m)},\Delta_2\to B$ to $\Delta_1,(!A)^{(1)},\Delta_2\to B$ when $\Delta_1,\Delta_2$ contains an unmarked type, the rule $(\to!)$ from $!\Gamma,\Delta\to A$ to $!\Gamma,!\Delta\to!A$, weakening introducing $(!A)^{(1)}$, contraction giving $(!A)^{(\min\{m_1,m_2\})}$, and the two permutations of $!$-types; a sequent is derivable when it arises by forgetting the marks of a derivable marked sequent (Kanovich, Kuznetsov and Scedrov, 2020, Section 6).
 
 ## Sources
 
