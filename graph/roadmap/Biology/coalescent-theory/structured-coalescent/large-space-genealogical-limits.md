@@ -4,15 +4,22 @@ For spatial population models on a torus of side $L$, genealogies of samples tak
 
 ## Depends on
 
+
 - [Rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md)
+- [Neutral Moran stepping-stone model on a two-dimensional torus](coalescence-time-of-coalescing-random-walks-on-graphs/torus-moran-stepping-stone.md)
 
 ## Expansion
 
-1. The stepping-stone model on $(\mathbb Z/L)^2$ and its ancestral lineages as continuous-time random walks with kernel $q$.
-2. The meeting-time asymptotics for two lineages via the local central limit theorem (Theorem 5.6), and the two regimes for the coalescence time (Corollary 5.1, Theorem 5.7).
-3. The Kingman limit of the ancestral partition of a sample (Theorem 5.8).
-4. The spatial $\Lambda$-coalescent on large tori in $d \ge 3$ and the constant $\kappa$ (Theorem 5.10).
-5. The spatial $\Lambda$-Fleming–Viot limits with small and large events (Theorems 3.3 and 3.7 of Barton, Etheridge and Véber), including the spatial limit of Theorem 3.7(a).
+1. Complete the local central limit argument for the torus meeting-time limit and account for the mean coalescence time for two distinct lineages in one colony (Berestycki, Theorem 5.6). State and justify both pairwise coalescence-time regimes (Corollary 5.1 and Theorem 5.7), distinguishing the discrete-generation and continuous-time normalizations.
+2. Establish convergence of the ancestral partition of a well-separated sample, not just its block count, to Kingman's coalescent (Berestycki, Theorem 5.8).
+3. Develop the spatial $\Lambda$-coalescent limit on large tori in dimension $d\ge 3$, including the role of the eventual lattice partition as the limiting initial state and the derivation of the rate $\kappa$ (Berestycki, Theorem 5.10).
+4. Establish the spatial $\Lambda$-Fleming–Viot limits with small and large events (Barton, Etheridge and Véber, Theorems 3.3 and 3.7), including the non-local spatial limit in Theorem 3.7(a), and account for the gathering-time scale in Proposition 6.2(b).
+
+## Proof depends on
+
+- [Backward ancestral walks in the torus Moran model](coalescence-time-of-coalescing-random-walks-on-graphs/torus-moran-ancestral-walks.md)
+- [Resolvent ratio for the meeting time of two torus walks](coalescence-time-of-coalescing-random-walks-on-graphs/torus-meeting-resolvent-ratio.md)
+- [Return-time tail after one planar migration step](coalescence-time-of-coalescing-random-walks-on-graphs/planar-stepping-stone-excursion-tail.md)
 
 ## Sources
 
