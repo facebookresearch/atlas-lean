@@ -21,6 +21,9 @@ $$
 ## Proof depends on
 
 - [Eventual positivity of the exponential of a series with gcd-one support](eventual-positivity-of-a-series-exponential.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Weierstrass M-test for uniform convergence](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
+- [Cauchy power series on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Admissibility of a polynomial exponential with eventually positive coefficients](eventual-positivity-and-admissibility.md)
 - [Coefficient asymptotic for an admissible entire function](entire-hayman-coefficient-estimate.md)
 

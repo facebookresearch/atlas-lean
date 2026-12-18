@@ -14,6 +14,7 @@ There is an integer $N\ge 0$ such that $f_n>0$ for every integer $n\ge N$.
 ## Proof depends on
 
 - [Large multiples of a set gcd lie in its generated additive submonoid](../../../../../NumberTheory/numerical-semigroups/large-multiples-of-a-set-gcd-are-generated.md)
+- [Coefficient of a power of a formal series](../../../../../RingTheory/formal-power-series/coefficient-of-a-power-of-a-formal-series.md)
 - [Coefficient of the exponential in a given degree](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/coeff-exp-of-constant-coeff-zero-degree.md)
 
 ## Sources
