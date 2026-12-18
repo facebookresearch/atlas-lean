@@ -4,7 +4,7 @@ Mathlib's isomorphism `TannakaDuality.FiniteGroup.equiv`: for an integral domain
 
 ## Idea
 
-The theorem recovers a finite group from its category of representations together with the forgetful functor and the tensor product. Injectivity comes from the regular representation on functions $G\to k$, where distinct elements act differently. For surjectivity, an automorphism compatible with tensor products acts on that function algebra by an algebra map, which must be evaluation at some $g$; naturality then forces it to be the action of $g$ everywhere.
+The theorem recovers a finite group from its category of representations together with the forgetful functor and the tensor product. Injectivity comes from the regular representation on functions $G\to k$, where distinct elements act differently. For surjectivity, look at the component of an automorphism on that regular representation. Because the automorphism respects tensor products, this component is an algebra automorphism of the function algebra $k^G$. Composing it with evaluation at the identity gives an algebra map $k^G\to k$, which over an integral domain is evaluation at some element $g$. Naturality with respect to left translations then shows that the component on $k^G$ is right translation by $g$, and naturality with respect to the maps from $k^G$ into any representation shows that the automorphism acts by $g$ everywhere.
 
 ## Statements
 
