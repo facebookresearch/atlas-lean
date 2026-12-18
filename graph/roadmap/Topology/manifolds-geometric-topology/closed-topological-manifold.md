@@ -8,7 +8,7 @@ Hatcher's definition, at the start of his section on Poincaré duality, asks of 
 
 ## Depends on
 
-- [Compact space](../topological-spaces/compact-space.md)
+- [Compact space](../topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Hausdorff space](../general-topology/hausdorff-separation/hausdorff-space.md)
 - [Homeomorphism](../topological-spaces/homeomorphism.md)
 - [Topological manifold](topological-manifold.md)

@@ -17,7 +17,7 @@ Consequently the distance from $f$ to the bounded uniformly continuous real func
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): at $p=\infty$, the input is an equivalence class modulo Lebesgue-null sets; the competitors are bounded functions satisfying $|g(x)-g(y)|\le L|x-y|$ for all $x,y$.
-- [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-continuity-real.md): use the metric definition on all of $\mathbb R^d$, with a single $\delta$ for all pairs for each $\varepsilon>0$.
+- [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-spaces-and-uniform-continuity/uniform-continuity-real.md): use the metric definition on all of $\mathbb R^d$, with a single $\delta$ for all pairs for each $\varepsilon>0$.
 - [Essential supremum of a function](../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md): all errors use essential supremum norm. The pairs with either coordinate in a fixed Lebesgue null set are product-null, by $\sigma$-finiteness. Each envelope at each fixed $x$ likewise ignores arbitrary changes on that null set.
 
 ## Proof depends on

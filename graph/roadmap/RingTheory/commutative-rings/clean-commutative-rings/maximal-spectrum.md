@@ -22,7 +22,7 @@ Total disconnectedness means that no connected subset has more than one point.
 
 - Couchot uses the cleanness of every commutative local ring in the proof of Theorem 1.1, (2) ⇒ (3) (arXiv v2, p. 2).
 - [Ideal of a ring](../ideal.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 
 ## Expansion
 

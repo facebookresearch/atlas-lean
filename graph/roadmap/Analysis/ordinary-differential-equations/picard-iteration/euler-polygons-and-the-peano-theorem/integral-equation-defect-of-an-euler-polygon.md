@@ -15,7 +15,7 @@ $$
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Uniform continuity of a function on a subset](../../../../Topology/uniform-spaces/uniform-continuity-real.md)
+- [Uniform continuity of a function on a subset](../../../../Topology/uniform-spaces/uniform-spaces-and-uniform-continuity/uniform-continuity-real.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on

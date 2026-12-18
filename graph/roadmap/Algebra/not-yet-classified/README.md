@@ -340,7 +340,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Chebyshev Second Kind Binet](sub-mul-eq-pow-succ-sub-pow-succ-of-recu.md)
 - [Sum Inv Erase Inequality](sum-div-sum-erase-le-sum-one-div.md)
 - [Hermite's signature theorem](hermite-trace-form-signature.md)
-- [A bounded chain endomorphism has the same alternating trace on chains and homology](alternating-trace-eq-homology-trace.md)
 - [Functor Complex](functor-to-complex-to-complex-of-functor.md)
 - [Filtered Colimit Stage Quasi Iso](quasi-iso-of-is-colimit-of-quasi-iso-map.md)
 - [Euler–Poincaré rank formula for a finite chain complex](euler-char-eq-homology-euler-char-of-bou.md)

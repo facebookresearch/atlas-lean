@@ -13,7 +13,7 @@ The second integral uses surface measure and the outward normal derivative with 
 
 - [Dirichlet Green's function from a harmonic correction](dirichlet-green-function.md)
 - [Domain with $C^k$ boundary](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md)

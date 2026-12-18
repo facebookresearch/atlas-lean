@@ -20,7 +20,7 @@ Local finiteness thus holds for the closed supports on $U$, not merely for the v
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Test function on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Standard Friedrichs mollifier on Euclidean space](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md)
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 
 ## Proof sketch
 

@@ -12,7 +12,7 @@ A point is outside the support of a distribution if the distribution vanishes on
 
 - [Convolution of a distribution with a compactly supported test function](convolution-of-a-distribution-with-a-test-function.md)
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 
 ## Expansion
 

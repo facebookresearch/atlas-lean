@@ -16,7 +16,7 @@ A good expansion of this node links each result it uses: Section of a continuous
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Compact space](../../topological-spaces/compact-space.md)
+- [Compact space](../../topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Topological manifold](../../manifolds-geometric-topology/topological-manifold.md)
 - [The space $M_R$ of local homology classes of a manifold, with its projection to $M$](manifold-local-homology-covering-space.md)
 - [The projection $M_R \to M$ of local homology classes is a covering space](manifold-local-homology-covering-is-covering.md)

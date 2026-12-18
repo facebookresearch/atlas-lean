@@ -1,4 +1,4 @@
-# Convex Support
+# Local homology over compact convex sets
 
 - [Complement of a bounded star-convex set](complement-equiv.md)
 - [Restriction from a compact convex support in a chart](is-iso-chart-restriction.md)

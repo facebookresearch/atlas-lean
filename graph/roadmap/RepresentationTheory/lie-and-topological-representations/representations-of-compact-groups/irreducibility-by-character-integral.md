@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Topological group](../../../Topology/topological-groups/topological-group.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Hausdorff space](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)

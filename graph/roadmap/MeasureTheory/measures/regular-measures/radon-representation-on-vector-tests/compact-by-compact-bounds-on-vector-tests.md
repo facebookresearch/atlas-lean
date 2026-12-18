@@ -15,7 +15,7 @@ The bound may depend on $K$.
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Extended supremum norm on a set](../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 
 ## Sources

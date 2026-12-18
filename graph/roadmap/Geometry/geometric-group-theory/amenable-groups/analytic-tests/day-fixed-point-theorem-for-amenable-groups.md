@@ -10,7 +10,7 @@ Statement prerequisites:
 
 - [Left-invariant mean on a group](../left-invariant-mean.md)
 - [Action of a monoid or a group on a set](../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 
 Proof prerequisites:
 

@@ -15,7 +15,7 @@ Then $u$ is harmonic in $H$. As $t\downarrow0$, the functions $x'\mapsto u(x',t)
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Bounded functions](../../partial-differential-equations/singularity-formation-for-the-euler-equations/is-bounded-fun.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Uniform limits of continuous functions are continuous](../../../Topology/uniform-spaces/uniform-limit-theorem.md) — uniform convergence along a filter, here restricted to each compact set.
 

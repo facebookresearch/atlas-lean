@@ -21,7 +21,7 @@ At $p=\infty$ the finite-exponent factor is $g\in L^1$; it is this factor that c
 - [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [The space $L^p$ of a measure](../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-continuity-real.md)
+- [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-spaces-and-uniform-continuity/uniform-continuity-real.md)
 - [Measurable function](../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): use the Lebesgue σ-algebra on Euclidean space and the Borel σ-algebra on the real target.
 - [Essential supremum of a function](../../lp-spaces/essential-supremum/ess-sup.md): the $L^\infty$ factor is bounded outside a null set, not necessarily at every point of its chosen representative.
 

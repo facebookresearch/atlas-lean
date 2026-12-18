@@ -5,7 +5,7 @@ Let $U\subseteq\mathbb C$ be open. Suppose $u_j:U\to\mathbb R$ are harmonic and 
 ## Depends on
 
 - [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 
 ## Proof depends on

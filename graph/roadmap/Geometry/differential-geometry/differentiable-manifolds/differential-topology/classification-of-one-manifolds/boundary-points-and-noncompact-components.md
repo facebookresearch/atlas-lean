@@ -24,7 +24,7 @@ On this line the interchange is a nonidentity involution. It cannot be increasin
 ## Depends on
 
 - [Hausdorff separation](../../../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
-- [Compactness in terms of open covers](../../../../../Topology/topological-spaces/compact-space.md)
+- [Compactness in terms of open covers](../../../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 
 ## Proof depends on
 

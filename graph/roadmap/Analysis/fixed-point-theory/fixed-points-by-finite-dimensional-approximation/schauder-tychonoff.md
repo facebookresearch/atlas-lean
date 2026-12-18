@@ -9,7 +9,7 @@ Convexity means that $C$ contains the segment joining any two of its points. Com
 Statement prerequisites:
 
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Continuous map](../../../Topology/topological-spaces/continuous-map.md)
 - [Hausdorff space](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
 
