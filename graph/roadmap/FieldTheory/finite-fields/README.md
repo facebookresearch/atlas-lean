@@ -16,6 +16,7 @@ Finite fields and polynomials over them: irreducible and primitive polynomials, 
 - [Polynomial evaluation commutes with the Frobenius power](aeval-pow-card-eq-pow-card.md)
 - [Every finite integral domain is a field](finite-integral-domain-field.md)
 - [The Galois field with pⁿ elements](finite-field-existence.md)
+- [Deterministic construction of irreducible polynomials over finite fields](deterministic-construction-of-irreducible-polynomials.md)
 - [The set $U_q$ of traces of irreducible quadratics $x^2 - sx + 1$](traces-of-irreducible-quadratics.md)
 - [Membership in $U_q$ by roots](mem-traces-of-irreducible-quadratics-iff-3.md)
 - [$U_q$ is symmetric](neg-mem-traces-of-irreducible-quadratics.md)
