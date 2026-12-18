@@ -13,7 +13,7 @@ When $\operatorname{char}(k)\ne 2$, the reciprocal $1/(X+1)$ in $B_{\mathfrak q}
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the two polynomial rings and their principal ideals.
 - [Ideal of a ring](../../../commutative-rings/ideal.md), for the ideals generated in the indicated rings.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for field characteristic.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extension.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
