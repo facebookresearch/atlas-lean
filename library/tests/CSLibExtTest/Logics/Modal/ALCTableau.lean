@@ -17,7 +17,10 @@ Covers `normalize` work counts and NNF output (including the tight `8 * conceptS
 `.false`), degenerate branch sets (`∅`, `{[]}`, empty role type `PEmpty`, higher domain universe),
 all four expansion rules (`conj`, `disj`, `existsRole`, `forallRole`), clash detection on
 unsatisfiable concepts (`p ⊓ ¬p` and `∃r.p ⊓ ∀r.¬p`), satisfiability via complete open branches
-(`(p ⊓ ¬p) ⊔ p`), and an ABox with a cyclic role assertion `r(0, 0)`.
+(`(p ⊓ ¬p) ⊔ p`), an ABox with a cyclic role assertion `r(0, 0)`, unexpanded `Accepts` on
+`[(p ⊓ ¬p)(0)]`, direct non-refiring of `existsRole` once a matching successor and filler are
+present, and direct branch-set `Step` replacement when replacement children already belong to the
+branch set.
 -/
 
 open Cslib.Logic Cslib.Logic.Modal Cslib.Logic.Modal.ALC Cslib.Logic.Modal.ALC.TableauWanted
@@ -374,5 +377,157 @@ example : ¬ ConceptSatisfiable.{0, 0, 0} ([] : TBox Unit Unit) modalClash := by
     exact hM (.concept (.not (.atom ())) 1) (by simp [A₃])
       (hM (.concept (.atom ()) 1) (by simp [A₃, A₂]))
   exact mt hInit.2.mpr (mt hMain.2.1.mpr hIncon)
+
+-- `Accepts` holds on the unexpanded unsatisfiable branch `[(p ⊓ ¬p)(0)]`, which has no clash yet.
+example : Accepts (initialConcept clashConcept 0) := by
+  refine ⟨[.concept clashConcept 0], by simp [initialConcept], ?_⟩
+  rintro ⟨_, _, hPos, _⟩
+  simp only [List.mem_singleton, Assertion.concept.injEq] at hPos
+  cases hPos.1
+
+-- Direct termination test 1: a matching successor and filler block `existsRole` from firing again.
+example :
+    let A₀ : ABox Unit Unit ℕ := [.concept (dynDiamond () (Proposition.atom () : CUnit)) 0]
+    let A₁ : ABox Unit Unit ℕ := [.concept (.atom ()) 1, .role () 0 1] ++ A₀
+    Expansion Unit Unit A₀ [A₁] ∧ Complete A₁ ∧ ¬ ∃ T, Step ({A₁} : Branches Unit Unit) T := by
+  intro A₀ A₁
+  have hFresh1 : Fresh (ConceptName := Unit) (Role := Unit) 1 A₀ := by
+    intro α hα
+    simp only [A₀, List.mem_singleton] at hα
+    subst hα
+    decide
+  have hExp : Expansion Unit Unit A₀ [A₁] :=
+    Expansion.existsRole (by simp [A₀]) (by simp [A₀]) hFresh1
+  have hComp : Complete A₁ := by
+    rintro ⟨Bs, hE⟩
+    cases hE with
+    | conj h _ =>
+      simp only [A₁, A₀, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil,
+        or_false] at h
+      rcases h with h1 | h2 | h3 <;> first | cases h1 | cases h2 | cases h3
+    | disj h _ _ =>
+      simp only [A₁, A₀, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil,
+        or_false] at h
+      rcases h with h1 | h2 | h3 <;> first | cases h1 | cases h2 | cases h3
+    | existsRole h missing _ =>
+      simp only [A₁, A₀, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil,
+        or_false] at h
+      rcases h with h1 | h2 | h3
+      · cases h1
+      · cases h2
+      · injection h3 with hDia hx
+        subst hx
+        injection hDia with hr hCs
+        subst hr
+        have hC := congrFun hCs PUnit.unit
+        change _ = Proposition.atom () at hC
+        subst hC
+        exact missing ⟨1, by simp [A₁], by simp [A₁]⟩
+    | forallRole h _ _ =>
+      simp only [A₁, A₀, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil,
+        or_false] at h
+      rcases h with h1 | h2 | h3 <;> first | cases h1 | cases h2 | cases h3
+  refine ⟨hExp, hComp, ?_⟩
+  rintro ⟨T, A, hA, Bs, hE, _⟩
+  simp only [Finset.mem_singleton] at hA
+  subst hA
+  exact hComp ⟨Bs, hE⟩
+
+-- Contrast: an `r`-edge without the filler `p(1)` does not block `existsRole`.
+example :
+    let A : ABox Unit Unit ℕ :=
+      [.concept (dynDiamond () (Proposition.atom () : CUnit)) 0, .role () 0 1]
+    Expansion Unit Unit A [[.concept (.atom ()) 2, .role () 0 2] ++ A] := by
+  intro A
+  have hMiss : ¬ ∃ z : ℕ, Assertion.concept (.atom ()) z ∈ A ∧ Assertion.role () 0 z ∈ A := by
+    rintro ⟨z, hz, _⟩
+    simp only [A, List.mem_cons, List.not_mem_nil, or_false] at hz
+    rcases hz with h1 | h2 <;> first | cases h1 | cases h2
+  have hFresh2 : Fresh (ConceptName := Unit) (Role := Unit) 2 A := by
+    intro α hα
+    simp only [A, List.mem_cons, List.not_mem_nil, or_false] at hα
+    rcases hα with rfl | rfl
+    · decide
+    · exact ⟨by decide, by decide⟩
+  exact Expansion.existsRole (by simp [A]) hMiss hFresh2
+
+-- Direct termination test 2a: `Step` when the single replacement child is already in the branch set.
+example :
+    let A : ABox Unit Unit ℕ := [.role () 0 0, .concept (dynBox () (.atom ())) 0]
+    let B : ABox Unit Unit ℕ := .concept (.atom ()) 0 :: A
+    let S : Branches Unit Unit := by classical exact {A, B}
+    Step S {B} ∧ S.card = 2 ∧ ({B} : Branches Unit Unit).card = 1 := by
+  classical
+  intro A B S
+  have hNe : A ≠ B := by
+    intro h
+    have hmem : Assertion.concept (.atom ()) 0 ∈ A := h ▸ (by simp [B])
+    simp only [A, List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with h1 | h2 <;> first | cases h1 | cases h2
+  have hExp : Expansion Unit Unit A [B] :=
+    Expansion.forallRole (r := ()) (x := 0) (by simp [A]) (by simp [A])
+      (by intro h
+          simp only [A, List.mem_cons, List.not_mem_nil, or_false] at h
+          rcases h with h1 | h2 <;> first | cases h1 | cases h2)
+  have hStep : Step S {B} := by
+    refine ⟨A, by simp [S], [B], hExp, ?_⟩
+    ext X
+    by_cases hX : X = A
+    · subst hX; simp [S, hNe]
+    · simp [S, hX]
+  refine ⟨hStep, ?_, Finset.card_singleton B⟩
+  exact Finset.card_pair hNe
+
+-- Direct termination test 2b: `Step` for `disj` when one or both children are already in the set.
+example :
+    let C : CUnit := (Proposition.atom ()).or (.not (.atom ()))
+    let A : ABox Unit Unit ℕ := [.concept C 0]
+    let B₁ : ABox Unit Unit ℕ := .concept (.atom ()) 0 :: A
+    let B₂ : ABox Unit Unit ℕ := .concept (.not (.atom ())) 0 :: A
+    let S₁ : Branches Unit Unit := by classical exact {A, B₁}
+    let S₂ : Branches Unit Unit := by classical exact {A, B₁, B₂}
+    let T : Branches Unit Unit := by classical exact {B₁, B₂}
+    Step S₁ T ∧ Step S₂ T ∧ S₂.card = 3 ∧ T.card = 2 := by
+  classical
+  intro C A B₁ B₂ S₁ S₂ T
+  have hNeA1 : A ≠ B₁ := by
+    intro h
+    have hmem : Assertion.concept (.atom ()) 0 ∈ A := h ▸ (by simp [B₁])
+    simp only [A, C, List.mem_singleton, Assertion.concept.injEq] at hmem
+    cases hmem.1
+  have hNeA2 : A ≠ B₂ := by
+    intro h
+    have hmem : Assertion.concept (.not (.atom ())) 0 ∈ A := h ▸ (by simp [B₂])
+    simp only [A, C, List.mem_singleton, Assertion.concept.injEq] at hmem
+    cases hmem.1
+  have hNe12 : B₁ ≠ B₂ := by
+    intro h
+    have hmem : Assertion.concept (.atom ()) 0 ∈ B₂ := h ▸ (by simp [B₁])
+    simp only [B₂, A, C, List.mem_cons, List.not_mem_nil, or_false, Assertion.concept.injEq] at hmem
+    rcases hmem with ⟨h1, _⟩ | ⟨h2, _⟩ <;> first | cases h1 | cases h2
+  have hExp : Expansion Unit Unit A [B₁, B₂] :=
+    Expansion.disj (by simp [A, C])
+      (by intro h; simp only [A, C, List.mem_singleton, Assertion.concept.injEq] at h; cases h.1)
+      (by intro h; simp only [A, C, List.mem_singleton, Assertion.concept.injEq] at h; cases h.1)
+  have hStep1 : Step S₁ T := by
+    refine ⟨A, by simp [S₁], [B₁, B₂], hExp, ?_⟩
+    ext X
+    by_cases hX : X = A
+    · subst hX; simp [S₁, T, hNeA1, hNeA2]
+    · simp [S₁, T, hX, or_comm]
+  have hStep2 : Step S₂ T := by
+    refine ⟨A, by simp [S₂], [B₁, B₂], hExp, ?_⟩
+    ext X
+    by_cases hX : X = A
+    · subst hX; simp [S₂, T, hNeA1, hNeA2]
+    · simp only [S₂, T, Finset.mem_union, Finset.mem_erase, Finset.mem_insert,
+        Finset.mem_singleton, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, hX,
+        false_or]
+      tauto
+  refine ⟨hStep1, hStep2, ?_, Finset.card_pair hNe12⟩
+  have hNotMem : A ∉ T := by simp [T, hNeA1, hNeA2]
+  have hS2Eq : S₂ = insert A T := by
+    ext X; simp [S₂, T]
+  rw [hS2Eq, Finset.card_insert_of_notMem hNotMem, Finset.card_pair hNe12]
 
 end ALCTableauTest

@@ -19,11 +19,12 @@ import Mathlib.Logic.Hydra
 # Correctness of the ALC tableau algorithm
 
 This module defines the tableau algorithm for the description logic ALC with the empty TBox and
-proves its correctness (`Cslib.Logic.Modal.ALC.TableauWanted.tableau_correct`): linear-time
-negation normal form conversion, termination on every finite set of ABoxes in NNF regardless of
-rule order and fresh individual names, reachability of a terminal branch set, preservation of NNF
-and consistency across steps, soundness and completeness of clash detection on terminal sets, and
-the reduction of concept satisfiability to singleton ABox consistency.
+proves its correctness (`Cslib.Logic.Modal.ALC.TableauWanted.tableau_correct`): linear-work
+negation normal form conversion (`8 * conceptSize` in the syntax-tree cost model of `normalize`),
+termination on every finite set of ABoxes in NNF regardless of rule order and fresh individual
+names, reachability of a terminal branch set, preservation of NNF and consistency across steps,
+soundness and completeness of clash detection on terminal sets, and the reduction of concept
+satisfiability to singleton ABox consistency.
 
 ## Main definitions
 
@@ -33,14 +34,23 @@ the reduction of concept satisfiability to singleton ABox consistency.
 * `Cslib.Logic.Modal.ALC.TableauWanted.Expansion`, `Step`: the four ALC tableau rules and branch
   replacement on finite sets of ABoxes.
 * `Cslib.Logic.Modal.ALC.TableauWanted.tableau_correct`: termination, soundness, completeness and
-  linear-time normalization correctness.
+  normalization correctness.
 
 ## Implementation notes
 
-Termination is proved for every finite set of ABoxes (including ABoxes with cyclic role
-assertions) by tracking, for each single ABox `A₀`, a fixed finite subconcept closure `Sub` of
-`A₀`, the maximum concept size `K`, the initial individuals `V₀` and initial role assertions `E₀`.
-Along any branch expansion from `A₀`, each newly generated individual `y` is assigned depth
+Baader and Sattler (2001) state linear-time NNF conversion without an explicit cost model (§3,
+p. 7), the four transformation rules and finite sets of ABoxes (Fig. 1 and Def. 3, p. 7),
+termination from a singleton concept start (Lemma 1(1), p. 8) and from a singleton NNF ABox
+(§3.2, p. 10), one-step consistency preservation for arbitrary finite sets of ABoxes
+(Lemma 1(2), p. 8), clash inconsistency (Lemma 1(3), p. 8), and canonical-model consistency of
+complete open ABoxes (Lemma 1(4), p. 8). The explicit syntax-tree work counter with bound
+`8 * conceptSize` in `normalize`, and termination (`Acc`) together with reachability of a terminal
+set from every finite set of NNF ABoxes, are ATLAS-specific formulations proved here.
+
+Termination for arbitrary finite sets of ABoxes (including ABoxes with cyclic role assertions) is
+proved by tracking, for each single ABox `A₀`, a fixed finite subconcept closure `Sub` of `A₀`,
+the maximum concept size `K`, the initial individuals `V₀` and initial role assertions `E₀`. Along
+any branch expansion from `A₀`, each newly generated individual `y` is assigned depth
 `d y = d x + 1`, parent `x` and triggering existential restriction `∃r.C ∈ Sub`. Freshness and the
 `→_∃` side condition keep the map `y ↦ (par y, wit y)` injective on non-initial individuals, while
 every assertion `C(z)` satisfies `conceptSize C + d z ≤ K`. This bounds the number of individuals
@@ -53,8 +63,8 @@ lives in any target universe `d`.
 
 ## References
 
-* [F. Baader and U. Sattler, *An overview of tableau algorithms for description logics*
-  (§3, Fig. 1, Def. 3, Lemma 1, pp. 7–8; §3.2, p. 10)][baader2001tableau]
+* [F. Baader and U. Sattler, *An Overview of Tableau Algorithms for Description Logics*
+  (§3, Fig. 1 and Def. 3, p. 7; Lemma 1(1)–(4), p. 8; §3.2, p. 10)][baader2001tableau]
 -/
 
 @[expose] public section
@@ -198,7 +208,10 @@ def Open {ConceptName : Type u} {Role : Type v} (A : ABox ConceptName Role ℕ) 
 def Terminal {ConceptName : Type u} {Role : Type v} (S : Branches ConceptName Role) : Prop :=
   ∀ A ∈ S, Complete A
 
-/-- The algorithm answers satisfiable exactly when an open branch remains. -/
+/-- Holds when some branch in the set is open (clash-free). This syntactic check can hold before
+expansion on an unsatisfiable branch that has no atomic clash yet (such as a branch containing
+`(P ⊓ ¬P)(0)`); it represents the algorithm's satisfiable answer only on a terminal branch set
+reached from an NNF input. -/
 def Accepts {ConceptName : Type u} {Role : Type v} (S : Branches ConceptName Role) : Prop :=
   ∃ A ∈ S, Open A
 
@@ -1508,14 +1521,20 @@ individual names supply infinitely many syntactically fresh witnesses; their den
 not be distinct. A supplied concept name expands truth and falsity as `P ∨ ¬P` and `P ∧ ¬P`.
 Linear work uses the syntax-tree cost model of `normalize`, with unit-cost names.
 
-Baader–Sattler 2001 state termination and correctness for a single start ABox (Lemma 1, p. 8;
-§3.2, p. 10), and linear time without a cost model; the general form for every finite set of
-ABoxes in negation normal form, and the bound `8 * conceptSize`, are stated here as the target.
+Baader and Sattler (2001) state linear-time NNF conversion without an explicit cost model (§3,
+p. 7), the transformation rules and branch-set semantics (Fig. 1 and Def. 3, p. 7), termination
+for a singleton concept start (Lemma 1(1), p. 8) and a singleton NNF ABox (§3.2, p. 10), one-step
+consistency preservation for arbitrary finite sets of ABoxes (Lemma 1(2), p. 8), clash
+inconsistency (Lemma 1(3), p. 8) and canonical-model consistency of complete open ABoxes
+(Lemma 1(4), p. 8). The `8 * conceptSize` syntax-tree work bound for `normalize` and the
+generalization of termination and reachability of a terminal set to arbitrary finite sets of NNF
+ABoxes are ATLAS-specific statements proved here.
 
-Source: F. Baader and U. Sattler, "An overview of tableau algorithms for description logics",
-Studia Logica 69(1):5–40 (2001), Section 3, Figure 1 and Definition 3, pp. 7–8, and
-Section 3.2, p. 10,
-https://lat.inf.tu-dresden.de/research/papers/2001/BaaderSattler-StudiaLogica.pdf. -/
+Source: [F. Baader and U. Sattler, *An Overview of Tableau Algorithms for Description Logics*
+(§3, Fig. 1 and Def. 3, p. 7; Lemma 1(1)–(4), p. 8; §3.2, p. 10)][baader2001tableau] for the
+rules, single-ABox termination, one-step consistency preservation, clash soundness and
+canonical-model completeness; arbitrary-start termination on finite sets of ABoxes and the
+`8 * conceptSize` work bound are derived here. -/
 theorem tableau_correct (ConceptName : Type u) (Role : Type v) (p : ConceptName) :
     NormalizationCorrect.{u, v, d} (Role := Role) p ∧
     (∀ (S : Branches ConceptName Role), NNFBranches S →
