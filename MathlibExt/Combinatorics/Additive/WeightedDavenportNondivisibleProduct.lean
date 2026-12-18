@@ -63,15 +63,28 @@ $D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}) = m + \lceil kn/\alp
 
 Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
 Constants*, INTEGERS 26 (2026), Article A89, Theorem 6(ii) (`integers-2026-A89-thm-6`). -/
-public theorem weightedDavenport_zmod_prod_of_not_dvd (m n k : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
+public theorem weightedDavenport_zmod_prod_of_not_dvd (m n k : ℕ)
+    (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
     (hsub : A ⊆ Finset.Icc 1 (n ⌈/⌉ (m - 1) - 1)) (hr : 0 < n % (n ⌈/⌉ (m - 1) - 1))
-    (hk : 1 ≤ k)
     (hkr : (k - 1) * (n ⌈/⌉ (m - 1) - 1) < k * (n % (n ⌈/⌉ (m - 1) - 1))) :
     weightedDavenport A (ZMod n × ZMod (k * n)) =
       ((m + (k * n) ⌈/⌉ (n ⌈/⌉ (m - 1) - 1) - 1 : ℕ) : ℕ∞) := by
   let d := n ⌈/⌉ (m - 1) - 1
   have hw := Finset.mem_Icc.mp (hsub hmem)
+  -- `n / m ≥ 1` rules out `m = 0`, and for `m = 1` the weight interval is empty.
+  have hm : 2 ≤ m := by
+    rcases Nat.lt_or_ge m 2 with h | h
+    · obtain rfl | rfl : m = 0 ∨ m = 1 := by omega
+      · simp at hw
+      · simp at hw
+        omega
+    · exact h
+  have hn : 2 ≤ n := hm.trans (Nat.div_pos_iff.mp (Nat.lt_of_lt_of_le Nat.zero_lt_one hw.1)).2
+  -- At `k = 0` both sides of the strict inequality are zero.
+  have hk : 1 ≤ k := by
+    rcases Nat.eq_zero_or_pos k with rfl | h
+    · simp at hkr
+    · exact h
   have hd : 0 < d := lt_of_lt_of_le (show 0 < n / m from hw.1) hw.2
   change 0 < n % d at hr
   change (k - 1) * d < k * (n % d) at hkr
@@ -87,37 +100,6 @@ public theorem weightedDavenport_zmod_prod_of_not_dvd (m n k : ℕ) (hm : 2 ≤ 
   subst k
   rw [Nat.one_mul, ceilDiv_ceilDiv_sub_one_sub_one_of_dvd m n hm hn hdvd]
   simpa only [two_mul] using
-    weightedDavenport_zmod_prod_self_of_dvd m n hm hn hdvd A hmem hsub
-
-/-- Let $m,n,k$ be natural numbers, and set $d = \lceil n/(m-1)\rceil-1$ using natural-number
-ceiling division and truncated subtraction, with ceiling division by zero equal to zero.
-If $m \mid n$, $n/m \in A \subseteq \{1,\dots,d\}$ for a finite set $A$ of natural numbers,
-and either $k = 1$ or $(k-1)d < k(n \bmod d)$, then the $A$-weighted Davenport constant of
-$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$ is $m + \lceil kn/d\rceil - 1$.
-Here $n/m$ is natural-number division. The $k = 1$ case allows zero remainder. -/
-public theorem weightedDavenport_zmod_prod_of_eq_one_or_strict_remainder (m n k : ℕ)
-    (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
-    (hsub : A ⊆ Finset.Icc 1 (n ⌈/⌉ (m - 1) - 1))
-    (hk : k = 1 ∨
-      (k - 1) * (n ⌈/⌉ (m - 1) - 1) < k * (n % (n ⌈/⌉ (m - 1) - 1))) :
-    weightedDavenport A (ZMod n × ZMod (k * n)) =
-      ((m + (k * n) ⌈/⌉ (n ⌈/⌉ (m - 1) - 1) - 1 : ℕ) : ℕ∞) := by
-  let d := n ⌈/⌉ (m - 1) - 1
-  have hw := Finset.mem_Icc.mp (hsub hmem)
-  have hd : 0 < d := lt_of_lt_of_le (show 0 < n / m from hw.1) hw.2
-  have hm : 2 ≤ m := by
-    by_contra! hm'
-    have hz : m - 1 = 0 := by omega
-    have hdz : d = 0 := by simp [d, hz]
-    omega
-  have hn : 2 ≤ n := hm.trans (Nat.le_of_dvd (Nat.pos_of_div_pos hw.1) hdvd)
-  rcases hk with rfl | hkr
-  · rw [Nat.one_mul, ceilDiv_ceilDiv_sub_one_sub_one_of_dvd m n hm hn hdvd]
-    simpa only [two_mul] using
-      weightedDavenport_zmod_prod_self_of_dvd m n hm hn hdvd A hmem hsub
-  · change (k - 1) * d < k * (n % d) at hkr
-    have hr : 0 < n % d := Nat.pos_of_ne_zero (fun hz ↦ by simp [hz] at hkr)
-    have hk : 1 ≤ k := Nat.pos_of_ne_zero (fun hz ↦ by simp [hz] at hkr)
-    exact weightedDavenport_zmod_prod_of_not_dvd m n k hm hn hdvd A hmem hsub hr hk hkr
+    weightedDavenport_zmod_prod_self_of_dvd m n hdvd A hmem hsub
 
 end MetaMathlibExt
