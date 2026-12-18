@@ -828,7 +828,66 @@ private theorem srpt_scompa_gap_choice_min {J : Type u} [Fintype J]
   next heq =>
     cases hch
 
-private theorem srpt_scomp_gap_a {J : Type u} [Fintype J]
+/-- If `sched` serves `b` at `s < t` and has given `b` exactly its processing time before `t`
+(`servedBefore sched b t = (jobs b).processing`), then `b` was not complete at `s`. -/
+private theorem servedBefore_lt_processing_of_sched_eq {J : Type u} [DecidableEq J]
+    (jobs : J → Job) (sched : Nat → Option J) (b : J) (t s : Nat) (hs : s < t)
+    (hss : sched s = some b) (hbt : servedBefore sched b t = (jobs b).processing) :
+    servedBefore sched b s < (jobs b).processing := by
+  have h2 : servedBefore sched b (s + 1) =
+      servedBefore sched b s + 1 :=
+    srpt_svc_step_add sched b s hss
+  have h3 : servedBefore sched b (s + 1) ≤
+      servedBefore sched b t :=
+    srpt_comp_served_mono sched b (by omega)
+  omega
+
+/-- When the exchange of `srpt_swap_sched` applies and `s < t`, the exchanged schedule agrees
+with `sched` before `s`. -/
+private theorem srpt_swap_sched_eq_of_lt {J : Type u} [Fintype J] [LinearOrder J]
+    [DecidableEq J] (jobs : J → Job) (sched : Nat → Option J) (t s : Nat) (a b : J)
+    (q : Nat) (hs : s < t)
+    (hE : sched s = some b ∧ t ≤ q ∧ 2 ≤ remaining jobs sched a s ∧
+      servedBefore sched b t = (jobs b).processing) (r : Nat) (hrs : r < s) :
+    srpt_swap_sched jobs sched t s a b q r = sched r := by
+  simp only [srpt_swap_sched]
+  rw [ite_eq_left hE]
+  have h1 : ¬ (s ≤ r ∧ r < t ∧ sched r = some b ∧
+      servedBefore sched b r - servedBefore sched b s <
+        remaining jobs sched a s) := by
+    intro h
+    omega
+  rw [ite_eq_right h1]
+  have h2 : ¬ (t ≤ r ∧ sched r = some a ∧
+      servedBefore sched a r - servedBefore sched a t <
+        remaining jobs sched a s) := by
+    intro h
+    omega
+  rw [ite_eq_right h2]
+
+/-- If the SRPT choice at `s` is `a`, `b` is released and unfinished at `s` in the SRPT prefix,
+and `sched` has served every job as SRPT has before `s`, then `a` has at most the remaining
+work of `b` at `s` in `sched`. -/
+private theorem remaining_le_of_srptChoice_eq {J : Type u} [Fintype J] [LinearOrder J]
+    [DecidableEq J] (jobs : J → Job) (sched : Nat → Option J) (s : Nat) (a b : J)
+    (hch : srptChoice jobs (srptPrefix jobs s) s = some a)
+    (hmemB : (jobs b).release ≤ s ∧ 0 < remaining jobs (srptPrefix jobs s) b s)
+    (hserv : ∀ j, servedBefore sched j s = servedBefore (srptSchedule jobs) j s) :
+    remaining jobs sched a s ≤ remaining jobs sched b s := by
+  have hmin_pref := srpt_scompa_gap_choice_min jobs (srptPrefix jobs s) s
+    a b hch hmemB
+  have htra := srpt_svc_served_prefix jobs a s
+  have htrb := srpt_svc_served_prefix jobs b s
+  have hsaa := hserv a
+  have hsba := hserv b
+  simp only [remaining] at hmin_pref ⊢
+  omega
+
+/-- If `sched` is a valid schedule that has served every job as SRPT has before `s`, `s < t`,
+SRPT runs `a` at `s` but `sched` does not, `sched` does not run `a` again before `q`, and the
+exchange of `srpt_swap_sched` applies, then the exchanged schedule has given `a` its full
+processing time by `t`. -/
+private theorem srpt_swap_served_a {J : Type u} [Fintype J]
     [LinearOrder J] [DecidableEq J] (jobs : J → Job)
     (sched : Nat → Option J) (hvalid : ValidSchedule jobs sched)
     (t s : Nat) (hs : s < t)
@@ -839,7 +898,7 @@ private theorem srpt_scomp_gap_a {J : Type u} [Fintype J]
     (hmin : ∀ r, r < q → s < r → sched r ≠ some a)
     (hE : sched s = some b ∧ t ≤ q ∧ 2 ≤ remaining jobs sched a s ∧
       servedBefore sched b t = (jobs b).processing) :
-    Completes jobs (srpt_swap_sched jobs sched t s a b q) a := by
+    (jobs a).processing ≤ servedBefore (srpt_swap_sched jobs sched t s a b q) a t := by
   have hss := hE.1
   have htq := hE.2.1
   have hbt := hE.2.2.2
@@ -923,17 +982,7 @@ private theorem srpt_scomp_gap_a {J : Type u} [Fintype J]
   have hrank := srpt_scompa_gap_rank sched s b
     (remaining jobs sched a s) t (le_of_lt hs)
   have hsplitB := srpt_scompa_gap_split sched s b t (le_of_lt hs)
-  have hsb_lt : servedBefore sched b s < (jobs b).processing := by
-    have h1 : servedBefore sched b s ≤
-        servedBefore sched b (s + 1) :=
-      srpt_comp_served_mono sched b (by omega)
-    have h2 : servedBefore sched b (s + 1) =
-        servedBefore sched b s + 1 :=
-      srpt_svc_step_add sched b s hss
-    have h3 : servedBefore sched b (s + 1) ≤
-        servedBefore sched b t :=
-      srpt_comp_served_mono sched b (by omega)
-    omega
+  have hsb_lt := servedBefore_lt_processing_of_sched_eq jobs sched b t s hs hss hbt
   have hmemB : (jobs b).release ≤ s ∧
       0 < remaining jobs (srptPrefix jobs s) b s := by
     refine ⟨hvalid s b hss, ?_⟩
@@ -946,15 +995,7 @@ private theorem srpt_scomp_gap_a {J : Type u} [Fintype J]
     simp [srptSchedule, srptPrefix]
   have hch : srptChoice jobs (srptPrefix jobs s) s = some a := by
     rw [← heq, ha]
-  have hmin_le : remaining jobs sched a s ≤ remaining jobs sched b s := by
-    have hmin_pref := srpt_scompa_gap_choice_min jobs (srptPrefix jobs s) s
-      a b hch hmemB
-    have htra := srpt_svc_served_prefix jobs a s
-    have htrb := srpt_svc_served_prefix jobs b s
-    have hsaa := hserv a
-    have hsba := hserv b
-    simp only [remaining] at hmin_pref ⊢
-    omega
+  have hmin_le := remaining_le_of_srptChoice_eq jobs sched s a b hch hmemB hserv
   have hRK : remaining jobs sched a s ≤
       ((Finset.range t).filter (fun r => s ≤ r ∧ sched r = some b)).card := by
     simp only [remaining] at hmin_le ⊢
@@ -963,8 +1004,6 @@ private theorem srpt_scomp_gap_a {J : Type u} [Fintype J]
       (((Finset.range t).filter (fun r => s ≤ r ∧ sched r = some b)).card) =
       remaining jobs sched a s :=
     min_eq_left hRK
-  simp only [Completes]
-  refine ⟨t, ?_⟩
   rw [hsplit, hrank, hminEq]
   simp only [remaining]
   omega
@@ -1002,17 +1041,7 @@ private theorem srpt_scomp_gap_b {J : Type u} [Fintype J]
     · exact hmin r (by omega) hlt
     · rw [← heq, hss]
       exact fun h => hab (Option.some_inj.mp h).symm
-  have hsb_lt : servedBefore sched b s < (jobs b).processing := by
-    have h1 : servedBefore sched b s ≤
-        servedBefore sched b (s + 1) :=
-      srpt_comp_served_mono sched b (by omega)
-    have h2 : servedBefore sched b (s + 1) =
-        servedBefore sched b s + 1 :=
-      srpt_svc_step_add sched b s hss
-    have h3 : servedBefore sched b (s + 1) ≤
-        servedBefore sched b t :=
-      srpt_comp_served_mono sched b (by omega)
-    omega
+  have hsb_lt := servedBefore_lt_processing_of_sched_eq jobs sched b t s hs hss hbt
   have hmemB : (jobs b).release ≤ s ∧
       0 < remaining jobs (srptPrefix jobs s) b s := by
     refine ⟨hvalid s b hss, ?_⟩
@@ -1025,34 +1054,8 @@ private theorem srpt_scomp_gap_b {J : Type u} [Fintype J]
     simp [srptSchedule, srptPrefix]
   have hch : srptChoice jobs (srptPrefix jobs s) s = some a := by
     rw [← heq, ha]
-  have hmin_le : remaining jobs sched a s ≤ remaining jobs sched b s := by
-    have hmin_pref := srpt_scompa_gap_choice_min jobs (srptPrefix jobs s) s
-      a b hch hmemB
-    have htra := srpt_svc_served_prefix jobs a s
-    have htrb := srpt_svc_served_prefix jobs b s
-    have hsaa := hserv a
-    have hsba := hserv b
-    simp only [remaining] at hmin_pref ⊢
-    omega
-  have hagree : ∀ r, r < s →
-      srpt_swap_sched jobs sched t s a b q r = sched r := by
-    intro r hrs
-    simp only [srpt_swap_sched]
-    rw [ite_eq_left hE]
-    have h1 : ¬ (s ≤ r ∧ r < t ∧ sched r = some b ∧
-        servedBefore sched b r - servedBefore sched b s <
-          remaining jobs sched a s) := by
-      intro h
-      have hsr := h.1
-      omega
-    rw [ite_eq_right h1]
-    have h2 : ¬ (t ≤ r ∧ sched r = some a ∧
-        servedBefore sched a r - servedBefore sched a t <
-          remaining jobs sched a s) := by
-      intro h
-      have htr := h.1
-      omega
-    rw [ite_eq_right h2]
+  have hmin_le := remaining_le_of_srptChoice_eq jobs sched s a b hch hmemB hserv
+  have hagree := srpt_swap_sched_eq_of_lt jobs sched t s a b q hs hE
   have hpt_mid : ∀ r, s ≤ r → r < t →
       ((srpt_swap_sched jobs sched t s a b q r = some b) ↔
         (sched r = some b ∧ remaining jobs sched a s ≤
@@ -1348,8 +1351,8 @@ private theorem srpt_swap_gap_completes {J : Type u} [Fintype J]
       servedBefore sched b t = (jobs b).processing
   · by_cases hja : j = a
     · rw [hja]
-      exact srpt_scomp_gap_a jobs sched hvalid t s hs hne hserv
-        a b q ha hmin hE
+      exact ⟨t, srpt_swap_served_a jobs sched hvalid t s hs hne hserv
+        a b q ha hmin hE⟩
     · by_cases hjb : j = b
       · rw [hjb]
         exact srpt_scomp_gap_b jobs sched hvalid hcomp t s hs hne hserv
@@ -1517,143 +1520,8 @@ private theorem srpt_swap_gap_count {J : Type u} [Fintype J]
       · exact hmin r (by omega) hlt
       · rw [← heq, hss]
         exact fun h => hab (Option.some_inj.mp h).symm
-    have hagree : ∀ r, r < s →
-        srpt_swap_sched jobs sched t s a b q r = sched r := by
-      intro r hrs
-      simp only [srpt_swap_sched]
-      rw [ite_eq_left hE]
-      have h1 : ¬ (s ≤ r ∧ r < t ∧ sched r = some b ∧
-          servedBefore sched b r - servedBefore sched b s <
-            remaining jobs sched a s) := by
-        intro h
-        have hsr := h.1
-        omega
-      rw [ite_eq_right h1]
-      have h2 : ¬ (t ≤ r ∧ sched r = some a ∧
-          servedBefore sched a r - servedBefore sched a t <
-            remaining jobs sched a s) := by
-        intro h
-        have htr := h.1
-        omega
-      rw [ite_eq_right h2]
-    have hpt : ∀ r, r < t →
-        ((srpt_swap_sched jobs sched t s a b q r = some a) ↔
-          ((r < s ∧ sched r = some a) ∨
-            (s ≤ r ∧ sched r = some b ∧
-              servedBefore sched b r - servedBefore sched b s <
-                remaining jobs sched a s))) := by
-      intro r hrt
-      simp only [srpt_swap_sched]
-      rw [ite_eq_left hE]
-      by_cases h1 : s ≤ r ∧ r < t ∧ sched r = some b ∧
-          servedBefore sched b r - servedBefore sched b s <
-            remaining jobs sched a s
-      · rw [ite_eq_left h1]
-        constructor
-        · intro _
-          exact Or.inr ⟨h1.1, h1.2.2.1, h1.2.2.2⟩
-        · intro _
-          rfl
-      · rw [ite_eq_right h1]
-        by_cases h2 : t ≤ r ∧ sched r = some a ∧
-            servedBefore sched a r - servedBefore sched a t <
-              remaining jobs sched a s
-        · obtain ⟨htr, -, -⟩ := h2
-          have hcon : False := by omega
-          exact False.elim hcon
-        · rw [ite_eq_right h2]
-          constructor
-          · intro hsa
-            rcases lt_or_ge r s with hrs | hsr
-            · exact Or.inl ⟨hrs, hsa⟩
-            · exact False.elim (hnoa r hsr hrt hsa)
-          · intro hdis
-            rcases hdis with ⟨hrs, hsa⟩ | ⟨hsr, hsb, hrank⟩
-            · exact hsa
-            · exact False.elim (h1 ⟨hsr, hrt, hsb, hrank⟩)
-    have hsplit : servedBefore (srpt_swap_sched jobs sched t s a b q) a t =
-        servedBefore sched a s +
-          ((Finset.range t).filter (fun r => s ≤ r ∧ sched r = some b ∧
-            servedBefore sched b r - servedBefore sched b s <
-              remaining jobs sched a s)).card := by
-      have hsw : servedBefore (srpt_swap_sched jobs sched t s a b q) a t =
-          ((Finset.range t).filter
-            (fun r => srpt_swap_sched jobs sched t s a b q r = some a)).card := rfl
-      have hsa : servedBefore sched a s =
-          ((Finset.range s).filter (fun r => sched r = some a)).card := rfl
-      rw [hsw, hsa]
-      have hset : (Finset.range t).filter
-            (fun r => srpt_swap_sched jobs sched t s a b q r = some a) =
-          (Finset.range s).filter (fun r => sched r = some a) ∪
-            (Finset.range t).filter (fun r => s ≤ r ∧ sched r = some b ∧
-              servedBefore sched b r - servedBefore sched b s <
-                remaining jobs sched a s) := by
-        ext r
-        simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_union]
-        by_cases hrt : r < t
-        · have hiff := hpt r hrt
-          simp only [hrt, true_and]
-          exact hiff
-        · have hcon : r < s → False := by omega
-          simp only [hrt, false_and, or_false]
-          exact iff_of_false not_false (fun h => hcon h.1)
-      have hdisj : Disjoint ((Finset.range s).filter (fun r => sched r = some a))
-          ((Finset.range t).filter (fun r => s ≤ r ∧ sched r = some b ∧
-            servedBefore sched b r - servedBefore sched b s <
-              remaining jobs sched a s)) := by
-        rw [Finset.disjoint_left]
-        intro r hr1 hr2
-        simp only [Finset.mem_filter, Finset.mem_range] at hr1 hr2
-        omega
-      rw [hset, Finset.card_union_of_disjoint hdisj]
-    have hrank := srpt_scompa_gap_rank sched s b
-      (remaining jobs sched a s) t (le_of_lt hs)
-    have hsplitB := srpt_scompa_gap_split sched s b t (le_of_lt hs)
-    have hsb_lt : servedBefore sched b s < (jobs b).processing := by
-      have h1 : servedBefore sched b s ≤
-          servedBefore sched b (s + 1) :=
-        srpt_comp_served_mono sched b (by omega)
-      have h2 : servedBefore sched b (s + 1) =
-          servedBefore sched b s + 1 :=
-        srpt_svc_step_add sched b s hss
-      have h3 : servedBefore sched b (s + 1) ≤
-          servedBefore sched b t :=
-        srpt_comp_served_mono sched b (by omega)
-      omega
-    have hmemB : (jobs b).release ≤ s ∧
-        0 < remaining jobs (srptPrefix jobs s) b s := by
-      refine ⟨hvalid s b hss, ?_⟩
-      have htr := srpt_svc_served_prefix jobs b s
-      have hsa := hserv b
-      simp only [remaining]
-      omega
-    have heq : srptSchedule jobs s =
-        srptChoice jobs (srptPrefix jobs s) s := by
-      simp [srptSchedule, srptPrefix]
-    have hch : srptChoice jobs (srptPrefix jobs s) s = some a := by
-      rw [← heq, ha]
-    have hmin_le : remaining jobs sched a s ≤ remaining jobs sched b s := by
-      have hmin_pref := srpt_scompa_gap_choice_min jobs (srptPrefix jobs s) s
-        a b hch hmemB
-      have htra := srpt_svc_served_prefix jobs a s
-      have htrb := srpt_svc_served_prefix jobs b s
-      have hsaa := hserv a
-      have hsba := hserv b
-      simp only [remaining] at hmin_pref ⊢
-      omega
-    have hRK : remaining jobs sched a s ≤
-        ((Finset.range t).filter (fun r => s ≤ r ∧ sched r = some b)).card := by
-      simp only [remaining] at hmin_le ⊢
-      omega
-    have hminEq : min (remaining jobs sched a s)
-        (((Finset.range t).filter (fun r => s ≤ r ∧ sched r = some b)).card) =
-        remaining jobs sched a s :=
-      min_eq_left hRK
-    have haWserv : (jobs a).processing ≤ servedBefore
-        (srpt_swap_sched jobs sched t s a b q) a t := by
-      rw [hsplit, hrank, hminEq]
-      simp only [remaining]
-      omega
+    have hagree := srpt_swap_sched_eq_of_lt jobs sched t s a b q hs hE
+    have haWserv := srpt_swap_served_a jobs sched hvalid t s hs hne hserv a b q ha hmin hE
     have haW : completionTime jobs
         (srpt_swap_sched jobs sched t s a b q) a ≤ t :=
       (hiffW a).mpr haWserv
@@ -1738,6 +1606,7 @@ private theorem srpt_swap_gap_count {J : Type u} [Fintype J]
           (jobs b).processing := by
         have hbtc : ((Finset.range t).filter
             (fun r => sched r = some b)).card = (jobs b).processing := hbt
+        have hpos := Finset.card_pos.mpr ⟨s, hsmem⟩
         omega
       exact hlt
     have hbW : ¬ completionTime jobs
