@@ -21,33 +21,7 @@ $\operatorname{Spec} \mathcal{O}$, so it suffices to prove it over a local field
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links the local proof of
-*Hauteurs et isogénies*, §§2.2–2.4, pp. 208–212, over a local field $K$ with residue field $k$ of
-characteristic $p$, uniformizer $\pi$ and valuation $v$ with $v(\pi) = 1$:
-
-- the reduction to an algebraically closed residue field, by passing to the completion of a maximal
-  unramified extension of $\mathcal{O}$ (§2.2, p. 208);
-- Greenberg's functor of level $n$ on $\mathcal{O}_n = \mathcal{O} / \pi^n \mathcal{O}$-schemes,
-  the pro-algebraic groups $\underline{\mathcal{A}} = \varprojlim \underline{\mathcal{A}_n}$ over $k$ with
-  $\mathcal{A}(\mathcal{O}) = \underline{\mathcal{A}}(k)$, and their compatibility with finite étale
-  and maximal unramified extensions (§2.2, pp. 208–209);
-- the exact sequence $0 \to \underline{\mathcal{M}} \to \underline{\mathcal{A}} \to
-  \underline{\mathcal{B}} \to \underline{S} \to 0$ of pro-algebraic groups and Lemme 2.2.1:
-  $\underline{S}$ is quasi-algebraic of dimension $v(\mathcal{D}_u)$, from the snake lemma applied to
-  $\pi^n \operatorname{Lie}$ and the exponential, with $\operatorname{Coker} \operatorname{Lie}(u)$ of
-  length $v(\mathcal{D}_u)$; dually $\dim \underline{S}' = v(\mathcal{D}_{u'})$ (p. 209);
-- the geometric proof for $k$ algebraically closed (§2.3, pp. 209–210): Galois cohomology of
-  $0 \to M_K \to A \to B \to 0$, the exact sequence $0 \to \underline{S}(k) \to H^1(K, M_K) \to T
-  \to 0$ with $T = \operatorname{Ker}(H^1(K, A) \to H^1(K, B))$, and Bégueri's results ($H^1(K,
-  M_K)$ quasi-algebraic of dimension $v(d)$, Théorème 4.3.3; $H^1(K, A)$ ind-algebraic, 8.1.1; $H^1(K,
-  A) \cong \operatorname{Ext}^1(\underline{\mathcal{A}'}, \mathbb{Q}/\mathbb{Z})$, 8.3.6), with which
-  $\dim T = \dim \underline{S}'$ and so $v(d) = v(\mathcal{D}_u) + v(\mathcal{D}_{u'})$;
-- or the arithmetic proof for $k$ finite with $q$ elements (§2.4, pp. 210–212): Tate's local
-  duality for finite group schemes and for abelian varieties, the exact sequence (5) over the
-  unramified extensions $K_r$, $\log_q \# \operatorname{Coker}(\mathcal{A}(\mathcal{O}_r) \to
-  \mathcal{B}(\mathcal{O}_r)) = r\, v(\mathcal{D}_u) + c$ for $r \gg 0$, with Lang's theorem for the
-  Galois cohomology of connected pro-algebraic groups over the residue fields, and the comparison of
-  the growth in $r$ on both sides.
+- Prove that for $K$ a local field with perfect residue field and $\widehat{\mathcal{O}}^{\mathrm{nr}}$ the completion of a maximal unramified extension of $\mathcal{O}$, the different of the extension to Néron models of $u_K \otimes_K \operatorname{Frac}(\widehat{\mathcal{O}}^{\mathrm{nr}})$ is $\mathcal{D}_u \widehat{\mathcal{O}}^{\mathrm{nr}}$ (used without proof in Raynaud, *Hauteurs et isogénies*, §2.2, p. 208).
 
 ## Depends on
 
@@ -56,6 +30,10 @@ characteristic $p$, uniformizer $\pi$ and valuation $v$ with $v(\pi) = 1$:
 - [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md), for $u$
   and $u'$
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
+
+## Proof depends on
+
+- [Different of an isogeny and of its dual over an algebraically closed residue field](different-times-dual-different-algebraically-closed-residue-field.md)
 
 ## Informally uses
 
