@@ -19,7 +19,6 @@ Here $n$ runs through the positive integers, $\mathbb T=\mathbb R/(2\pi\mathbb Z
 
 ## Proof depends on
 
-- [Nonnegativity and unit mass of the cosine-power kernels](unit-mass-of-the-cosine-power-kernels.md)
 - [Bounds for the real cosine](bounds-for-real-cosine.md)
 - [The unique maximum of cosine near zero](cosine-equals-one-near-zero.md)
 - [Integrability of a continuous function on a compact set](integrability-on-a-compact-set.md)
