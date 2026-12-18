@@ -46,9 +46,4 @@ variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
 public def_wanted representedLattice (n : ℕ) (ρ : Representation E.field G n)
     (g : GenericGroup p C T L x G) : RepresentedLattice p C T L x G ρ g
 
-/-- Native scalar extension fixes every source basis column in the standard integral lattice. -/
-public def_wanted weightFrame (n : ℕ) (ρ : Representation E.field G n)
-    (μ : Cocharacter E.field G) (W : WeightSplitting E.field G n ρ μ) :
-    WeightFrame p C T L x G W
-
 end WantedExt.AlgebraicGeometry.PeriodGroupPositions
