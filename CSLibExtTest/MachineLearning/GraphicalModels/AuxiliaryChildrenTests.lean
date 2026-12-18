@@ -73,8 +73,8 @@ noncomputable def coinNet : BayesNet Bool 1 where
     (by norm_num)
 
 /-- The factor `h(x) = 2` if `x = true` and `1` otherwise, on the single node. -/
-noncomputable def coinFactor : (j : Fin 1) → (({(0 : Fin 1)} : Finset (Fin 1)) → Bool) → ℝ :=
-  fun _ z => if z ⟨0, mem_singleton_self 0⟩ then 2 else 1
+noncomputable def coinFactor (_j : Fin 1) (z : ({(0 : Fin 1)} : Finset (Fin 1)) → Bool) : ℝ :=
+  if z ⟨0, mem_singleton_self 0⟩ then 2 else 1
 
 theorem coinFactor_nonneg (j z) : 0 ≤ coinFactor j z := by
   unfold coinFactor; split_ifs <;> norm_num
