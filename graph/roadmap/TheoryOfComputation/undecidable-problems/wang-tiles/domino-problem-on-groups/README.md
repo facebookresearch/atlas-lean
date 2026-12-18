@@ -15,3 +15,7 @@ Wang tiles placed on the Cayley graph of a finitely generated group define the d
 - [Nonemptiness of effective half-lamp subshifts is $\Pi^0_1$-complete](nonemptiness-of-effective-half-lamp-subshifts-is-pi01-complete.md)
 - [The domino problem of the lamplighter group is undecidable](the-domino-problem-of-the-lamplighter-group-is.md)
 - [The seeded tiling problem on the lamplighter group is undecidable](seeded-tiling-problem-on-the-lamplighter-group.md)
+- [Finite sea-level lamp subgroups](finite-sea-level-lamp-subgroups.md)
+- [Binary coordinates on finite lamp squares](binary-coordinates-on-lamp-squares.md)
+- [Wang towers on the sea-level subgroup](wang-towers-on-the-sea-level.md)
+- [The Wang tile-pair substitution](wang-tile-pair-substitution.md)

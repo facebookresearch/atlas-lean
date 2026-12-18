@@ -8,16 +8,22 @@ For a finite Wang tileset $B\subseteq D^{\{N,E,S,W\}}$, a *Wang tower* is a colo
 
 ## Depends on
 
+
 - [Lamplighter group](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/lamplighter.md)
 - [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
+- [Finite sea-level lamp subgroups](finite-sea-level-lamp-subgroups.md)
+- [Binary coordinates on finite lamp squares](binary-coordinates-on-lamp-squares.md)
+- [Wang towers on the sea-level subgroup](wang-towers-on-the-sea-level.md)
+- [Subshifts of finite type, sofic and effective subshifts](../aperiodic-domino-problem/subshifts-and-the-aperiodic-domino-problem.md)
 
 ## Proof depends on
 
-None.
+
+- [The Wang tile-pair substitution](wang-tile-pair-substitution.md)
 
 ## Expansion
 
-Definition 5.1 should be separated into the finite subgroups $\mathcal H_n,\mathcal V_n,\mathcal S_n$, their binary-coordinate maps, and compatible Wang towers. The proof then needs the almost-odometric substitution, Proposition 4.4's sofic realization on $\mathcal L$, the two synchronized copies that carry east and north neighbors, and the finite matching constraints of Section 5.1. Remark 5.2 supplies the reduction from arbitrarily large square tilings.
+Specify the almost-odometric base substitution and establish the unique decoding used to normalize the branching directions. Give Proposition 4.4’s sofic realization on the lamplighter group for substitutions whose branching directions are synchronized across parallel cosets. Use the horizontal and vertical copies to justify that the two tile-pair layers carry east and north neighbors. Give the finite constraints identifying the two copies of the current tile and matching its east and north colors to the corresponding neighbor colors. Account for the neighbor labels at permanent east or north boundaries as described in Remark 5.3, and justify that the construction projects onto every Wang tower. Finally, give Remark 5.2’s reduction from existence of arbitrarily large square tilings to nonemptiness of the constructed subshift.
 
 ## Sources
 
