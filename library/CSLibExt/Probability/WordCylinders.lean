@@ -34,10 +34,6 @@ variable {α S : Type*}
 /-- A cylinder fixes exactly the coordinates occupied by a finite prefix. -/
 def wordCylinder (w : List α) : Set (ℕ → α) := ⋂ i : Fin w.length, {p | p i = w.get i}
 
-theorem measurableSet_wordCylinder [MeasurableSpace α] [MeasurableSingletonClass α]
-    (w : List α) : MeasurableSet (wordCylinder w) :=
-  MeasurableSet.iInter fun i => (measurable_pi_apply i.val) (measurableSet_singleton _)
-
 namespace MarkovSource
 
 variable [Fintype α] [Fintype S] (M : MarkovSource α S)
@@ -132,13 +128,15 @@ private theorem integrate_prefix (n : ℕ) (f : Fin (n + 1) → α) (g : S → �
 /-- The cylinder with prefix `w` has mass equal to the sum of labeled path products. -/
 theorem wordLaw_cylinder (w : List α) : M.wordLaw (wordCylinder w) = M.prefixMass w := by
   classical
-  rw [wordLaw, Measure.map_apply (by fun_prop) (measurableSet_wordCylinder w)]
+  have hcyl : ∀ v : List α, MeasurableSet (wordCylinder v) := fun v =>
+    MeasurableSet.iInter fun i => (measurable_pi_apply i.val) (measurableSet_singleton _)
+  rw [wordLaw, Measure.map_apply (by fun_prop) (hcyl w)]
   cases w with
   | nil => simp [wordCylinder, prefixMass, pathMass]
   | cons a w =>
     let u := a :: w
     let T := (fun (p : ℕ → α × S) i => (p i).1) ⁻¹' wordCylinder u
-    have hT : MeasurableSet T := (measurableSet_wordCylinder u).preimage (by fun_prop)
+    have hT : MeasurableSet T := (hcyl u).preimage (by fun_prop)
     change M.paths T = M.prefixMass u
     rw [← setLIntegral_one, ← lintegral_indicator hT]
     have h := M.integrate_prefix w.length (fun i => u.get i) (fun _ => 1)
