@@ -10,6 +10,7 @@ module
 
 public import Cslib.Logics.Propositional.Defs
 public import CSLibExt.Complexity.Savitch
+public import CSLibExt.Logics.Propositional.QuantifiedFormula
 public import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.FinRange
@@ -21,7 +22,12 @@ import Mathlib.Tactic.Linarith
 
 A bank is a tuple of Boolean variables, not a new quantifier primitive. At each level the
 compiler emits individual bit binders and an implication whose antecedent compares four pairs
-of banks. Variable names in deeper levels are disjoint from those in the antecedent.
+of banks. Only the newly bound banks are fresh; the selected endpoint banks are deliberately
+reused as the endpoints of the recursive call.
+
+The named syntax stays internal to the construction; `toQBF` translates both compiler outputs
+into the quantified propositional formulas `Cslib.Logic.QuantifiedPL.Formula`, preserving truth
+and node count.
 -/
 
 @[expose] public section
@@ -345,5 +351,157 @@ theorem instance_spec (e : Proposition (Bool × Fin m)) (x y : Fin m → Bool) :
     simp only [List.length_finRange] at hx hy
     simp only [instanceFor,bound_nodes,treeSize,nodes,vars,List.length_map,List.length_finRange,
       compile_size]; nlinarith
+
+/-! ### Translation into quantified propositional formulas -/
+
+/-- **Truth of a quantified propositional formula.**
+Given Boolean values $s$ for the $n$ free variables, a variable is true when its value is true,
+falsum is false, and implication, conjunction and disjunction are read classically. A universal
+(existential) quantifier holds when its body holds for both values (some value) of the new
+variable at index zero, the older variables keeping their values.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, §4.3, pp. 81–82,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. This Boolean semantics for the
+de Bruijn syntax is defined here. -/
+def evalQBF : {n : ℕ} → Cslib.Logic.QuantifiedPL.Formula n → (Fin n → Bool) → Prop
+  | _, .var i, s => s i = true
+  | _, .falsum, _ => False
+  | _, .imp A B, s => evalQBF A s → evalQBF B s
+  | _, .and A B, s => evalQBF A s ∧ evalQBF B s
+  | _, .or A B, s => evalQBF A s ∨ evalQBF B s
+  | _, .all A, s => ∀ b, evalQBF A (Fin.cons b s)
+  | _, .ex A, s => ∃ b, evalQBF A (Fin.cons b s)
+
+/-- **Node count of a quantified propositional formula.**
+Every variable and falsum counts one node; every implication, conjunction, disjunction and
+quantifier counts one node plus the nodes of its subformulas, with no sharing.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, §4.3, pp. 81–82,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. This node count is defined here. -/
+def sizeQBF : {n : ℕ} → Cslib.Logic.QuantifiedPL.Formula n → ℕ
+  | _, .var _ | _, .falsum => 1
+  | _, .imp A B | _, .and A B | _, .or A B => sizeQBF A + sizeQBF B + 1
+  | _, .all A | _, .ex A => sizeQBF A + 1
+
+private def propQBF {V : Type} {n : ℕ} (ρ : V → Option (Fin n)) :
+    Proposition V → Cslib.Logic.QuantifiedPL.Formula n
+  | .atom x => (ρ x).elim .falsum .var
+  | .falsum => .falsum
+  | .and p q => .and (propQBF ρ p) (propQBF ρ q)
+  | .or p q => .or (propQBF ρ p) (propQBF ρ q)
+  | .imp p q => .imp (propQBF ρ p) (propQBF ρ q)
+
+/-- **Translation of named bit formulas into de Bruijn quantified formulas.**
+Given $\rho$ sending each name to a free variable index or to `none`, a propositional leaf is
+translated connective by connective, with an atom becoming its variable, or falsum when $\rho$
+sends it to `none`. A guard becomes an implication. A binder for the name $v$ becomes an
+existential quantifier for true and a universal one for false, and its body is translated with
+$v$ sent to the new index zero and every other name sent to its old index shifted by one, so no
+name is captured.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, §4.3, pp. 81–82,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. This translation is defined here. -/
+@[no_expose] def toQBF {V : Type} [DecidableEq V] :
+    {n : ℕ} → (V → Option (Fin n)) → Formula V → Cslib.Logic.QuantifiedPL.Formula n
+  | _, ρ, .leaf p => propQBF ρ p
+  | _, ρ, .guard p f => .imp (propQBF ρ p) (toQBF ρ f)
+  | _, ρ, .bind ex v f =>
+    let body := toQBF (Function.update (fun x => (ρ x).map Fin.succ) v (some 0)) f
+    if ex then .ex body else .all body
+
+private theorem prop_eval {V : Type} {n : ℕ} (ρ : V → Option (Fin n)) (s : Fin n → Bool)
+    (r : V → Bool) (h : ∀ x, r x = (ρ x).elim false s) (p : Proposition V) :
+    evalQBF (propQBF ρ p) s ↔ val r p = true := by
+  induction p with
+  | atom x => simp only [propQBF, val, h x]; cases ρ x <;> simp [evalQBF]
+  | falsum => simp [propQBF, evalQBF, val]
+  | and p q ihp ihq => simp [propQBF, evalQBF, val, ihp, ihq]
+  | or p q ihp ihq => simp [propQBF, evalQBF, val, ihp, ihq]
+  | imp p q ihp ihq =>
+    simp only [propQBF, evalQBF, val, ihp, ihq]; cases val r p <;> cases val r q <;> simp
+
+private theorem prop_size {V : Type} {n : ℕ} (ρ : V → Option (Fin n)) (p : Proposition V) :
+    sizeQBF (propQBF ρ p) = nodes p := by
+  induction p with
+  | atom x => simp only [propQBF, nodes]; cases ρ x <;> rfl
+  | falsum => rfl
+  | and p q ihp ihq | or p q ihp ihq | imp p q ihp ihq =>
+    simp only [propQBF, sizeQBF, nodes, ihp, ihq]
+
+private theorem toQBF_eval {V : Type} [DecidableEq V] (f : Formula V) {n : ℕ}
+    (ρ : V → Option (Fin n)) (s : Fin n → Bool) (r : V → Bool)
+    (h : ∀ x, r x = (ρ x).elim false s) : evalQBF (toQBF ρ f) s ↔ holds f r := by
+  induction f generalizing n ρ s r with
+  | leaf p => simp only [toQBF, holds]; exact prop_eval ρ s r h p
+  | guard p f ih => simp only [toQBF, evalQBF, holds, prop_eval ρ s r h p, ih ρ s r h]
+  | bind ex v f ih =>
+    have step (b : Bool) : evalQBF (toQBF (Function.update (fun x => (ρ x).map Fin.succ) v
+        (some 0)) f) (Fin.cons b s) ↔ holds f (Function.update r v b) := by
+      refine ih _ _ _ fun x => ?_
+      by_cases hx : x = v
+      · subst hx; simp
+      · rw [Function.update_of_ne hx, Function.update_of_ne hx, h x]; cases ρ x <;> simp
+    cases ex <;> simp only [toQBF, holds, Bool.false_eq_true, ↓reduceIte, evalQBF, step]
+
+private theorem toQBF_size {V : Type} [DecidableEq V] (f : Formula V) {n : ℕ}
+    (ρ : V → Option (Fin n)) : sizeQBF (toQBF ρ f) = treeSize f := by
+  induction f generalizing n ρ with
+  | leaf p => simp only [toQBF, treeSize]; exact prop_size ρ p
+  | guard p f ih => simp only [toQBF, sizeQBF, treeSize, prop_size, ih]
+  | bind ex v f ih => cases ex <;> simp only [toQBF, Bool.false_eq_true, ↓reduceIte, sizeQBF,
+      treeSize, ih]
+
+/-- **Free-variable indices for the two endpoint banks.**
+Bit $i$ of bank zero is sent to index $i$ and bit $i$ of bank one to index $m+i$ among $m+m$
+free variables; every other bank is sent to `none`.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, §4.3, pp. 81–82,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. This indexing is defined here. -/
+def endpointIndex (key : ℕ × Fin m) : Option (Fin (m + m)) :=
+  if key.1 = 0 then some (Fin.castAdd m key.2)
+  else if key.1 = 1 then some (Fin.natAdd m key.2) else none
+
+/-- **The depth-$d$ formula as a quantified propositional formula.**
+For an adjacency formula on two $m$-bit banks and a depth $d$, translate the depth-$d$ formula
+with `endpointIndex`, giving a formula with $m+m$ free variables. Under every assignment $s$ of
+these variables it holds exactly when the word $(s_0,\dots,s_{m-1})$ reaches the word
+$(s_m,\dots,s_{2m-1})$ in at most $2^d$ edges, and its node count equals that of the
+depth-$d$ formula.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, §4.3, proof of Theorem 4.11, pp. 81–82,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. This translation of the construction
+is proved here. -/
+theorem compile_toQBF (e : Proposition (Bool × Fin m)) (d : ℕ) (s : Fin (m + m) → Bool) :
+    (evalQBF (toQBF endpointIndex (compile e d)) s ↔
+      RelatesWithinSteps (fun x y => edge e x y = true) (fun i => s (Fin.castAdd m i))
+        (fun i => s (Fin.natAdd m i)) (2 ^ d)) ∧
+      sizeQBF (toQBF endpointIndex (compile e d)) = treeSize (compile e d) := by
+  refine ⟨?_, toQBF_size _ _⟩
+  rw [toQBF_eval (compile e d) endpointIndex s (fun key => (endpointIndex key).elim false s)
+    fun _ => rfl, bounded_correct]
+  simp [endpointIndex]
+
+/-- **The endpoint-specific formula as a closed quantified propositional formula.**
+For an adjacency formula on two $m$-bit banks and words $x,y$, translating the
+endpoint-specific formula with every name sent to `none` gives a formula with no free
+variables. It holds exactly when there is a directed walk from $x$ to $y$, and its node count
+equals that of the endpoint-specific formula.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, §4.3, proof of Theorem 4.11, pp. 81–82,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. This translation of the construction
+is proved here. -/
+theorem instanceFor_toQBF (e : Proposition (Bool × Fin m)) (x y : Fin m → Bool) :
+    (evalQBF (toQBF (fun _ => none) (instanceFor e x y) : Cslib.Logic.QuantifiedPL.Formula 0)
+      Fin.elim0 ↔ ReflTransGen (fun u v => edge e u v = true) x y) ∧
+      sizeQBF (toQBF (fun _ => none) (instanceFor e x y) : Cslib.Logic.QuantifiedPL.Formula 0) =
+        treeSize (instanceFor e x y) :=
+  ⟨(toQBF_eval _ _ _ (fun _ => false) fun _ => rfl).trans ((instance_spec e x y).1 _),
+    toQBF_size _ _⟩
 
 end Cslib.Complexity.QuantifiedReach
