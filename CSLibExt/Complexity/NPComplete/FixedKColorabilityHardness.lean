@@ -984,6 +984,133 @@ private theorem start_run (m : ℕ) (x : List Bool) :
   · rw [hT, List.reverse_reverse]
     rfl
 
+/-! #### Step bounds -/
+
+private theorem loopT_le (c : ℕ) (r : List Bool) :
+    (loopT c r).1 ≤ c + 3 * r.length ∧
+      (loopT c r).2.length ≤ 40 * r.length * (c + 4 * r.length + 3) := by
+  cases h₁ : r.dropWhile id with
+  | nil => rw [loopT_nil₁ h₁]; simp
+  | cons b s =>
+    cases h₂ : s.dropWhile id with
+    | nil => rw [loopT_nil₂ h₁ h₂]; simp
+    | cons b' t =>
+      have hlt : t.length + ones r + ones s + 2 = r.length := by
+        rw [length_split r, h₁, List.length_cons, length_split s, h₂, List.length_cons]; omega
+      obtain ⟨ih1, ih2⟩ := loopT_le (c + 3) t
+      rw [loopT_cons h₁ h₂]
+      have hg := gadBits_length_le (ones r) (ones s) c
+      refine ⟨by dsimp only; omega, ?_⟩
+      dsimp only
+      rw [List.length_append, ← hlt]
+      nlinarith
+termination_by r.length
+decreasing_by omega
+
+private theorem res_le (x : List Bool) :
+    (res x).1 ≤ 4 * (x.length + 1) ∧
+      (res x).2.length ≤ 40 * (x.length + 1) * (5 * (x.length + 1) + 3) := by
+  have hlen := length_split (x ++ [true])
+  rw [List.length_append, List.length_singleton] at hlen
+  unfold res
+  cases h : (x ++ [true]).dropWhile id with
+  | nil =>
+    rw [h, List.length_nil] at hlen
+    dsimp only
+    constructor
+    · omega
+    · simp
+  | cons b r =>
+    rw [h, List.length_cons] at hlen
+    dsimp only
+    obtain ⟨h1, h2⟩ := loopT_le (ones (x ++ [true])) r
+    refine ⟨by omega, h2.trans ?_⟩
+    have hr : r.length ≤ x.length + 1 := by omega
+    have hc : ones (x ++ [true]) ≤ x.length + 1 := by omega
+    have := Nat.mul_le_mul (Nat.mul_le_mul_left 40 hr)
+      (show ones (x ++ [true]) + 4 * r.length + 3 ≤ 5 * (x.length + 1) + 3 by omega)
+    exact this
+
+private theorem ob_le : ∀ (j c : ℕ), ob c j ≤ j * (2900 * (c + j) ^ 2 + 812 * (c + j) + 6) + 1
+  | 0, c => by simp [ob]
+  | j + 1, c => by
+    have ih := ob_le j (c + 1)
+    rw [show c + 1 + j = c + (j + 1) by omega] at ih
+    simp only [ob]
+    have h1 : c * (1450 * (c + c) + 810) = 2900 * c ^ 2 + 810 * c := by ring
+    have h2 : 2900 * c ^ 2 ≤ 2900 * (c + (j + 1)) ^ 2 := by gcongr; omega
+    nlinarith
+
+private theorem row_bits_le (a : ℕ) :
+    ∀ v, (bitEncode (row a v)).length ≤ v * (4 * a + 2 * v + 3)
+  | 0 => by simp [row]; rfl
+  | v + 1 => by
+    have ih := row_bits_le a v
+    rw [row, bitEncode_cons, List.length_append]
+    have := pairBits_length_le a v
+    nlinarith
+
+private theorem apex_bits_le :
+    ∀ (j c : ℕ), (bitEncode (apexEdges c j)).length ≤ j * ((c + j) * (6 * (c + j) + 3))
+  | 0, c => by simp [apexEdges]; rfl
+  | j + 1, c => by
+    have ih := apex_bits_le j (c + 1)
+    rw [show c + 1 + j = c + (j + 1) by omega] at ih
+    rw [apexEdges, bitEncode_append, List.length_append]
+    have hr := row_bits_le c c
+    have h2 : c * (4 * c + 2 * c + 3) ≤ (c + (j + 1)) * (6 * (c + (j + 1)) + 3) := by
+      apply Nat.mul_le_mul <;> omega
+    nlinarith
+
+private theorem tb_le (m : ℕ) (x : List Bool) :
+    tb m x ≤ 1000000 * (m + 4) ^ 3 * (x.length + 2) ^ 3 := by
+  unfold tb
+  obtain ⟨hC, hA⟩ := res_le x
+  set n := x.length with hn_def
+  set C := (res x).1 with hC_def
+  set A := (res x).2.length with hA_def
+  set E := (m + 4) * (n + 2) with hE
+  have hE8 : 8 ≤ E := by
+    have : 4 * 2 ≤ (m + 4) * (n + 2) := Nat.mul_le_mul (by omega) (by omega)
+    omega
+  have hD : C + m ≤ E := by
+    have : (m + 4) * (n + 2) = m * n + 2 * m + 4 * n + 8 := by ring
+    omega
+  have hm : m ≤ E := by omega
+  have hn : n + 2 ≤ E := by
+    have : 1 * (n + 2) ≤ (m + 4) * (n + 2) := Nat.mul_le_mul (by omega) le_rfl
+    omega
+  have hE2 : 8 * E ^ 2 ≤ E ^ 3 := by
+    have : 8 * E ^ 2 ≤ E * E ^ 2 := Nat.mul_le_mul_right _ hE8
+    simpa [pow_succ, mul_comm, mul_assoc] using this
+  have hE1 : 8 * E ≤ E ^ 2 := by
+    have : 8 * E ≤ E * E := Nat.mul_le_mul_right _ hE8
+    simpa [sq] using this
+  have h1 : ob C m ≤ 2900 * E ^ 3 + 812 * E ^ 2 + 6 * E + 1 := by
+    have h := ob_le m C
+    have h' : m * (2900 * (C + m) ^ 2 + 812 * (C + m) + 6) ≤ E * (2900 * E ^ 2 + 812 * E + 6) :=
+      Nat.mul_le_mul hm (by gcongr)
+    have e : E * (2900 * E ^ 2 + 812 * E + 6) = 2900 * E ^ 3 + 812 * E ^ 2 + 6 * E := by ring
+    omega
+  have h2 : (bitEncode (apexEdges C m)).length ≤ 6 * E ^ 3 + 3 * E ^ 2 := by
+    have h := apex_bits_le m C
+    have h' : m * ((C + m) * (6 * (C + m) + 3)) ≤ E * (E * (6 * E + 3)) :=
+      Nat.mul_le_mul hm (Nat.mul_le_mul hD (by omega))
+    have e : E * (E * (6 * E + 3)) = 6 * E ^ 3 + 3 * E ^ 2 := by ring
+    omega
+  have h3 : A ≤ 200 * E ^ 2 := by
+    have h' : 40 * (n + 1) * (5 * (n + 1) + 3) ≤ 200 * (n + 2) ^ 2 := by nlinarith
+    have h'' : (n + 2) ^ 2 ≤ E ^ 2 := by gcongr
+    omega
+  have h4 : bnd (n + 1) (n + 1) 0 ≤ 200000 * E ^ 2 + 1000 := by
+    have e : bnd (n + 1) (n + 1) 0 = 40000 * (5 * n + 9) * (n + 2) + 1000 := by unfold bnd; ring
+    have h' : 40000 * (5 * n + 9) * (n + 2) ≤ 200000 * (n + 2) ^ 2 := by nlinarith
+    have h'' : (n + 2) ^ 2 ≤ E ^ 2 := by gcongr
+    rw [e]; linarith
+  have hE3 : 1000000 * (m + 4) ^ 3 * (n + 2) ^ 3 = 1000000 * E ^ 3 := by rw [hE]; ring
+  rw [hE3]
+  omega
+
 end Transducer
 
 end MetaMathlibExt.Complexity.NPComplete.FixedKColorability
