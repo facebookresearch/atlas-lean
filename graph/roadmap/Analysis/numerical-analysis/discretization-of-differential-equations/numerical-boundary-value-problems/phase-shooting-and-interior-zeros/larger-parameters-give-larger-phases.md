@@ -14,7 +14,7 @@ Equal angles at $c$ are allowed, and the two solutions need not agree there.
 
 ## Proof depends on
 
-- [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
+- [Differential equations for the Prüfer phase and radius](prufer-system-for-a-regular-equation.md)
 - [Local Lipschitz control in the scalar state, uniform in time](../../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/differential-inequalities-and-comparison/order-comparison-for-scalar-equations/uniform-local-lipschitz-condition-in-the-state.md): the phase equation has this property, since the derivative of its right-hand side in the angle is bounded on $[a,b]\times\mathbb R$.
 - [Ordered differential residuals preserve order and any strict separation](../../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/differential-inequalities-and-comparison/order-comparison-for-scalar-equations/comparison-under-ordered-differential-residuals.md)
 - [The Prüfer phase crosses half-turns upwards](upward-half-turn-crossings.md)

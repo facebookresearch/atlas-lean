@@ -15,6 +15,7 @@
 - [Growth of the real exponential at positive infinity](tendsto-exp-at-top.md)
 - [Regularity of the real exponential](cont-diff-exp.md)
 - [Convexity of the real exponential](convex-on-exp.md)
+- [Real sine and cosine](real-sine-and-cosine/README.md)
 - [Complex sine](complex-sine.md)
 - [Complex cosine](complex-cosine.md)
 - [Zeros of the complex sine](zeros-of-the-complex-sine.md)

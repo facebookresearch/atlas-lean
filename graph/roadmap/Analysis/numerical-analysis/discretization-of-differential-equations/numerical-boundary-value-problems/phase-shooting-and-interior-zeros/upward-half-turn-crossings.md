@@ -15,7 +15,7 @@ At each interior zero the crossing is from below. If $x_1<x_2$ are consecutive z
 
 ## Proof depends on
 
-- [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
+- [Differential equations for the Prüfer phase and radius](prufer-system-for-a-regular-equation.md)
 
 ## Sources
 

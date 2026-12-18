@@ -12,7 +12,7 @@ $$
 
 ## Proof depends on
 
-- [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
+- [Differential equations for the Prüfer phase and radius](prufer-system-for-a-regular-equation.md)
 - [The Prüfer phase crosses half-turns upwards](upward-half-turn-crossings.md): the phase cannot return to zero from above.
 - [Strict upper and lower solutions separate immediately from an ordered solution](../../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/differential-inequalities-and-comparison/order-comparison-for-scalar-equations/strict-separation-from-a-solution.md): for small $\varepsilon>0$ and low parameters, the affine function that decreases from $\pi-\varepsilon$ at $a$ to $\varepsilon$ at $x$ is a strict upper solution of the phase equation.
 

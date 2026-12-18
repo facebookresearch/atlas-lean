@@ -12,7 +12,7 @@ This concerns the phase with the fixed initial value $\theta_a(\lambda,a)=\alpha
 ## Proof depends on
 
 - [Joint continuity of the solution operator](../../../../ordinary-differential-equations/dependence-on-initial-data/continuous-on-linear-solution-operator.md): the state $(u_a,pu_a')$ solves a linear system whose coefficients are jointly continuous in $(\lambda,x)$, with a fixed value at $a$.
-- [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
+- [Differential equations for the Prüfer phase and radius](prufer-system-for-a-regular-equation.md)
 
 ## Sources
 
