@@ -1,6 +1,6 @@
 # A circle integral for the unit in Weierstrass preparation
 
-Let $f$ be holomorphic near the origin in $\mathbb C^{n-1}\times\mathbb C$, and suppose $w\mapsto f(0,w)$ has a zero of finite order $k\ge1$ at $0$. Take the preparation polydisc $V'\times D$, where $D$ is a disc about $0$, with $V'\times\overline D$ inside the domain of $f$ and $f$ nonzero on $V'\times\partial D$. For each $z'\in V'$, let $P(z',w)$ be the monic degree-$k$ polynomial whose roots are exactly the zeros of $f(z',\cdot)$ in $D$, with their multiplicities; its coefficients are holomorphic on $V'$.
+Let $f$ be holomorphic near the origin in $\mathbb C^{n-1}\times\mathbb C$, and suppose $w\mapsto f(0,w)$ has a zero of finite order $k\ge1$ at $0$. Take the preparation polydisc $V'\times D$, where $V'$ is an open polydisc about $0$ in $\mathbb C^{n-1}$ and $D$ is an open disc about $0$ with $f(0,w)\ne0$ for every $w\in\overline D\setminus\{0\}$, with $V'\times\overline D$ inside the domain of $f$ and $f$ nonzero on $V'\times\partial D$. Then each slice $f(z',\cdot)$, $z'\in V'$, has exactly $k$ zeros in $D$, counted with multiplicity. For each $z'\in V'$, let $P(z',w)$ be the monic degree-$k$ polynomial whose roots are exactly the zeros of $f(z',\cdot)$ in $D$, with their multiplicities; its coefficients are holomorphic on $V'$.
 
 The nowhere-zero holomorphic factor $u$ in $f=uP$ is given, for all $(z',w)\in V'\times D$, by
 
