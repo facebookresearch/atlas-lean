@@ -21,25 +21,30 @@ For a natural number $n \ge 1$, the classical Lagrange and Markoff spectra scale
 the $n$-Lagrange and $n$-Markoff spectra: $n L_1 \subseteq L_n$ and $n M_1 \subseteq M_n$.
 
 The proof combines the description of the $n$-approximabilities as maxima over the positive
-divisors of $n$ with three facts about the classical approximabilities:
+divisors of $n$ with three facts about the classical approximabilities $\lambda_1$ and $\mu_1$:
 
-* dividing the input by $m \ge 1$ multiplies $\lambda_1$, and $\mu_1$, by at most $m$;
-* $\lambda_1$, and $\mu_1$ for a pair of inputs moved together, are invariant under integer
-  Möbius maps of determinant $\pm 1$;
-* a pigeonhole argument on the residues modulo $n$ of the approximating fractions, or of the
-  coprime pairs, finds a residue class that carries the whole classical value. A Möbius map of
-  determinant $1$ sends this class to fractions whose numerators are divisible by $n$, and then
-  dividing the transformed input by $n$ multiplies the classical value by exactly $n$.
+* for a natural number $m \ge 1$ and real inputs, $\lambda_1(x/m) \le m\,\lambda_1(x)$ and
+  $\mu_1(x/m, x'/m) \le m\,\mu_1(x, x')$;
+* for integers $a, b, c, d$ with $|ad - bc| = 1$, the map $x \mapsto (ax + b)/(cx + d)$
+  preserves $\lambda_1$ at irrational inputs, and preserves $\mu_1$ when applied to both inputs
+  of a pair at which $cx + d$ does not vanish;
+* for irrational inputs, a pigeonhole argument on the residues modulo $n$ of the reduced
+  approximating fractions, or of the coprime pairs of integers, finds a residue class that
+  carries the whole classical value. A map as above with $ad - bc = 1$ sends this class to
+  fractions, or pairs, whose numerators are divisible by $n$, so that dividing the transformed
+  input by $n$ multiplies the classical value by at least $n$, hence by exactly $n$.
 
 ## Main results
 
-* `nLagrangeApproximability_one_div_le`: $\lambda_1(x/m) \le m\,\lambda_1(x)$.
-* `nMarkoffApproximability_one_div_le`: $\mu_1(x/m, x'/m) \le m\,\mu_1(x, x')$.
+* `nLagrangeApproximability_one_div_le`: $\lambda_1(x/m) \le m\,\lambda_1(x)$ for $m \ge 1$.
+* `nMarkoffApproximability_one_div_le`: $\mu_1(x/m, x'/m) \le m\,\mu_1(x, x')$ for $m \ge 1$.
 * `nMarkoffApproximability_one_unimodular`: invariance of $\mu_1$ under a Möbius map of
-  determinant $\pm 1$ applied to both inputs.
-* `exists_nLagrangeApproximability_eq_mul` and `exists_nMarkoffApproximability_eq_mul`:
-  $n\lambda_1(\xi)$ and $n\mu_1(\xi, \xi')$ are values of $\lambda_n$ and $\mu_n$.
-* `smul_spectrum_subset_nSpectrum`: $n L_1 \subseteq L_n$ and $n M_1 \subseteq M_n$.
+  determinant $\pm 1$ applied to both inputs, where its denominator does not vanish.
+* `exists_nLagrangeApproximability_eq_mul` and `exists_nMarkoffApproximability_eq_mul`: for
+  $n \ge 1$, an irrational $\xi$ and an irrational $\xi' \ne \xi$, the values $n\lambda_1(\xi)$
+  and $n\mu_1(\xi, \xi')$ are values of $\lambda_n$ and $\mu_n$ at irrational inputs.
+* `smul_spectrum_subset_nSpectrum`: $n L_1 \subseteq L_n$ and $n M_1 \subseteq M_n$ for
+  $n \ge 1$.
 -/
 
 namespace MetaMathlibExt
@@ -216,10 +221,9 @@ public theorem nMarkoffApproximability_one_div_le (x x' : ℝ) {m : ℕ} (hm : 0
           (by positivity)
 
 /-- **Unimodular invariance of the classical Markoff value.** Let $a, b, c, d$ be integers with
-$|ad - bc| = 1$ and let $x$ and $x'$ be real numbers with $cx + d \ne 0$ and $cx' + d \ne 0$.
-Then the classical Markoff approximability $\mu_1$ satisfies
-$$\mu_1\left(\frac{ax + b}{cx + d}, \frac{ax' + b}{cx' + d}\right) = \mu_1(x, x'),$$
-in the extended reals.
+$|ad - bc| = 1$, let $x$ and $x'$ be real numbers with $cx + d \ne 0$ and $cx' + d \ne 0$, and
+let $\mu_1$ be the classical Markoff approximability. Then
+$\mu_1((ax + b)/(cx + d), (ax' + b)/(cx' + d)) = \mu_1(x, x')$, in the extended reals.
 
 Source: derived here. -/
 public theorem nMarkoffApproximability_one_unimodular {x x' : ℝ} (a b c d : ℤ)
