@@ -14,7 +14,7 @@ independent of $\varepsilon$ and $p_t$.
 
 ## Remarks
 
-The source's claims beyond the statement above. "The large-scale therapeutic usage of AV drugs in all hit countries would be able to mitigate a pandemic effect with a reproductive rate as high as 1.9 during the first year; with AV supply use sufficient to treat approximately 2% to 6% of the population, in conjunction with efficient case detection and timely drug distribution." "In the case of limited AV supplies and pandemics with a reproductive rate as high as 1.9, we demonstrate that the more cooperative the strategy, the more effective are the containment results in all regions of the world, including those countries that made part of their resources available for global use." (Colizza et al., PLoS Medicine 4(1) (2007) e13, Abstract, Conclusions.)
+The source's claims beyond the statement above. Large-scale treatment with AV drugs in every affected country could mitigate a pandemic with a reproductive rate of up to 1.9 over its first year, provided the AV stockpile covers roughly 2–6% of the people and cases are detected efficiently and drugs distributed promptly; and, when AV stocks are scarce and the reproductive rate is up to 1.9, containment improves in every region of the world as the strategy becomes more cooperative, including in the countries that shared some of their stockpiles for global use (Colizza et al., PLoS Medicine 4(1) (2007) e13, Abstract, Conclusions.)
 
 ## Sources
 
