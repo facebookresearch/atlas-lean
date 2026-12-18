@@ -38,7 +38,7 @@ example :
   norm_num [Fin.sum_univ_three, weights, exposure, baseline, exposed]
 
 -- The public API gives the same values.
-private theorem api_values :
+example :
     exposurePrevalence weights exposure = 1 / 2 ∧
       riskUnexposed weights exposure baseline = 5 / 12 ∧
       crudeRR weights exposure baseline exposed = 9 / 5 ∧
@@ -68,10 +68,8 @@ example :
     fin_cases z <;> norm_num [exposed]
   · intro z
     fin_cases z <;> norm_num [exposed]
-  · rw [api_values.2.1]
-    norm_num
-  · rw [api_values.2.1, api_values.1]
-    norm_num [Fin.sum_univ_three, weights, exposure, baseline]
+  · norm_num [riskUnexposed, exposurePrevalence, Fin.sum_univ_three, weights, exposure, baseline]
+  · norm_num [riskUnexposed, exposurePrevalence, Fin.sum_univ_three, weights, exposure, baseline]
 
 -- The general form applies to data outside the page's conditions: weights summing to `2` and a
 -- negative unexposed risk. Both sides equal `3`.

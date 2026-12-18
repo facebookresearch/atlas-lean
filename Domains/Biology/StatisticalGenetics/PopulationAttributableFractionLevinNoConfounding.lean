@@ -129,15 +129,12 @@ public theorem levin_crudeRR_eq_causalPAF (pz e r₀ r₁ : 𝒵 → ℝ) (hpz :
   have hB : 0 ≤ ∑ z, pz z * (1 - e z) * r₀ z :=
     Finset.sum_nonneg fun z _ ↦
       mul_nonneg (mul_nonneg (hpz z).le (sub_nonneg.mpr (he1 z).le)) (hr₀ z)
-  have hB' : (∑ z, pz z * (1 - e z) * r₀ z) ≠ 0 := by
-    intro h
-    have := hunexp.ne'
-    rw [riskUnexposed, h, zero_div] at this
-    exact this rfl
+  have hB' : (∑ z, pz z * (1 - e z) * r₀ z) ≠ 0 := fun h ↦
+    hunexp.ne' (by rw [riskUnexposed, h, zero_div])
   have hO : observedRisk pz e r₀ r₁ =
       (∑ z, pz z * e z * r₁ z) + ∑ z, pz z * (1 - e z) * r₀ z := by
     simp only [observedRisk, mul_add, ← mul_assoc, Finset.sum_add_distrib]
   rw [hO]
-  exact (add_pos_of_nonneg_of_pos hA (lt_of_le_of_ne hB (Ne.symm hB'))).ne'
+  exact (add_pos_of_nonneg_of_pos hA (hB.lt_of_ne' hB')).ne'
 
 end WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
