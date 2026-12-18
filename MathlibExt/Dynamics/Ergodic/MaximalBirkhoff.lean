@@ -95,16 +95,21 @@ theorem birkhoffSum_le_add_maxBirkhoff {n k : ℕ} (hk1 : 1 ≤ k) (hk2 : k ≤ 
     birkhoffSum_le_maxBirkhoff hm (T x)
   linarith
 
+/-- If `maxBirkhoff T f n x > 0`, the maximum is attained at some `k` with `1 ≤ k ≤ n`, since
+`S_0 f x = 0`. -/
+private theorem exists_pos_index_eq_maxBirkhoff {n : ℕ} {x : α} (h : 0 < maxBirkhoff T f n x) :
+    ∃ k, 1 ≤ k ∧ k ≤ n ∧ birkhoffSum T f k x = maxBirkhoff T f n x := by
+  obtain ⟨k, hk, hkeq⟩ := exists_eq_maxBirkhoff n x
+  refine ⟨k, Nat.one_le_iff_ne_zero.mpr ?_, hk, hkeq⟩
+  rintro rfl
+  rw [birkhoffSum_zero] at hkeq
+  exact lt_irrefl _ (hkeq ▸ h)
+
 /-- Garsia's comparison: where `maxBirkhoff T f n x > 0`, it is at most
 `f x + maxBirkhoff T f n (T x)`. -/
 theorem maxBirkhoff_le_add_of_pos {n : ℕ} {x : α} (hx : 0 < maxBirkhoff T f n x) :
     maxBirkhoff T f n x ≤ f x + maxBirkhoff T f n (T x) := by
-  obtain ⟨k, hk, hkeq⟩ := exists_eq_maxBirkhoff n x
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [birkhoffSum_zero] at hkeq
-    exact (lt_irrefl _ (hkeq ▸ hx))
-  have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
+  obtain ⟨k, hk1, hk, hkeq⟩ := exists_pos_index_eq_maxBirkhoff hx
   have hk2 : k ≤ n + 1 := Nat.le_succ_of_le hk
   calc maxBirkhoff T f n x = birkhoffSum T f k x := hkeq.symm
     _ ≤ f x + maxBirkhoff T f n (T x) := birkhoffSum_le_add_maxBirkhoff hk1 hk2 x
@@ -127,13 +132,8 @@ theorem pos_maxBirkhoff_iff_pos_maxPartialSum {n : ℕ} (hn : 1 ≤ n) (x : α) 
     0 < maxBirkhoff T f n x ↔ 0 < GarsiaMax.maxPartialSum T f n hn x := by
   constructor
   · intro h
-    obtain ⟨k, hk, hkeq⟩ := exists_eq_maxBirkhoff n x
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [birkhoffSum_zero] at hkeq
-      exact lt_irrefl _ (hkeq ▸ h)
-    exact h.trans_le (hkeq ▸ GarsiaMax.birkhoffSum_le_maxPartialSum hn
-      (Nat.one_le_iff_ne_zero.mpr hk0) hk x)
+    obtain ⟨k, hk1, hk, hkeq⟩ := exists_pos_index_eq_maxBirkhoff h
+    exact h.trans_le (hkeq ▸ GarsiaMax.birkhoffSum_le_maxPartialSum hn hk1 hk x)
   · intro h
     obtain ⟨m, -, hm, hmeq⟩ := GarsiaMax.exists_eq_maxPartialSum hn x
     exact h.trans_le (hmeq ▸ birkhoffSum_le_maxBirkhoff hm x)
@@ -188,10 +188,8 @@ theorem maximal_ergodic_inequality (hT : MeasurePreserving T μ μ) (hf : Integr
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have hempty : {x | 0 < maxBirkhoff T f 0 x} = ∅ := by
       refine Set.eq_empty_of_forall_notMem fun x hx => ?_
-      obtain ⟨k, hk, hkeq⟩ := exists_eq_maxBirkhoff (T := T) (f := f) 0 x
-      have hpos : 0 < maxBirkhoff T f 0 x := hx
-      rw [← hkeq, Nat.le_zero.mp hk, birkhoffSum_zero_apply] at hpos
-      exact lt_irrefl 0 hpos
+      obtain ⟨k, hk1, hk, -⟩ := exists_pos_index_eq_maxBirkhoff (T := T) (f := f) hx
+      omega
     rw [hempty, setIntegral_empty]
   · have hn1 : 1 ≤ n := hn
     have hset : {x | 0 < maxBirkhoff T f n x} = {x | 0 < GarsiaMax.maxPartialSum T f n hn1 x} :=
