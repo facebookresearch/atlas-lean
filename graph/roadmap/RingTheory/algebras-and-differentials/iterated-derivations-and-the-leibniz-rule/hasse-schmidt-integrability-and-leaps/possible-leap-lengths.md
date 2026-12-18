@@ -16,7 +16,7 @@ Thus a leap is possible only at a power of $p$. The theorem does not say that a 
 
 ## Proof depends on
 
-- [Extension by one when the length is invertible in the base](invertible-length.md)
+- [No leap at a length prime to the characteristic](no-leap-away-from-the-characteristic.md)
 - [The first nonpower multiples in the prime-characteristic induction](initial-nonpower-multiples.md)
 - [Detecting leaps on a quotient by logarithmic integrability](leaps-on-a-quotient.md)
 - [Finite higher derivations on a polynomial algebra extend indefinitely](polynomial-integrals.md)
