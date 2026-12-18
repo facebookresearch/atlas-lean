@@ -35,7 +35,7 @@ $\mathbb{R}_{>0}$), viewed in $\mathbb{I}_K$. It contains the following statemen
 
 The reciprocal map $a \mapsto \phi_K(a)^{-1}$ has the same properties, with every Frobenius element replaced
 by its inverse, a geometric Frobenius element; this is the normalization of the map $\mathrm{Art}_K$ on the
-page of [the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), applied to the global
+page of [the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), applied to the global
 map.
 
 A good expansion has a page for each numbered item. Item 1 needs a page for the compactness of the
@@ -52,7 +52,7 @@ theory.
 - [Global reciprocity law](global-reciprocity-law.md), for the dense image in item 1 and the triviality on $K^\times$
 - [Norm-one idele class group](../adeles-and-ideles/norm-one-idele-class-group.md), for the compact group whose image is that of $\phi_K$, in item 1
 - [Existence theorem of global class field theory](../existence-theorem/existence-of-class-fields.md), for the kernel in item 2
-- [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), for item 3
+- [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for item 3
 
 ## Sources
 
