@@ -7,6 +7,7 @@
 - [The largest real part of a root is attained](exists-root-re-eq-max-real-root.md)
 - [Eulerian transforms of shifted powers](eulerian-transforms-of-shifted-powers/README.md)
 - [Nonconstant complex polynomials have a root](roots-ne-zero-of-nat-degree-pos.md)
+- [Nuij pencils of real-rooted polynomials](nuij-pencils/README.md)
 - [For a real-rooted polynomial, the largest real part of a root is a root](coe-max-real-root-mem-roots.md)
 - [Generalized Laguerre multiplier sequences](generalized-laguerre-multiplier-sequences/README.md)
 - [Monic real-rooted polynomials have positive real part right of the largest root](eval-re-pos-of-max-real-root-lt.md)
