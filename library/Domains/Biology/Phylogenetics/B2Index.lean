@@ -15,11 +15,12 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Matrix.Mul
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import MathlibExt.InformationTheory.FiniteEntropy
+import MathlibExt.Probability.Statistics.Measurement.StructuralEquation
 
 /-! # The $B_2$ index of a phylogenetic network
 
-The $B_2$ index of a finite rooted phylogenetic network is the Shannon entropy, in bits, of the
-leaf at which the directed random walk from the root stops, the walk moving at each step to a
+For a finite rooted phylogenetic network, the $B_2$ index is the Shannon entropy, in bits, of
+the leaf at which the directed random walk from the root stops, the walk moving at each step to a
 child of its current vertex chosen uniformly at random. This file defines the walk's visit
 probabilities and the index for every directed graph on a finite vertex set with a chosen start
 vertex, and proves the identities that the source states for the index: the grafting property,
@@ -63,8 +64,12 @@ above. On an acyclic digraph the $(r, v)$ entry of the $k$-th power is the total
 directed paths from `r` to `v` with $k$ arcs, every path has fewer than $|V|$ arcs, and the sum
 is the probability that the walk visits `v`; `visitProb_nonneg` and
 `sum_visitProb_leaves_eq_one` give the nonnegativity and the total mass one of the exit
-distribution. The graft has vertex type `V₁ ⊕ {w // w ≠ r₂}`; the root join is built from the
-cherry by two grafts, so its identity is a consequence of the grafting property, as in the source.
+distribution. On an acyclic digraph the powers $Q^k$ with $k \ge |V|$ vanish and
+$\sum_{k<|V|} Q^k$ inverts $1 - Q$, by `pow_card_eq_zero_of_topologicalOrder` and
+`one_sub_mul_sum_pow_of_topologicalOrder`, with the rank that
+`Digraph.IsAcyclic.exists_isTopologicalOrder` gives. The graft has vertex type
+`V₁ ⊕ {w // w ≠ r₂}`; the root join is built from the cherry by two grafts, so its identity is a
+consequence of the grafting property, as in the source.
 
 ## References
 
@@ -81,13 +86,6 @@ open Finset Real
 section Acyclic
 
 variable {V : Type*} {G : Digraph V}
-
--- A natural-valued rank that increases along every arc rules out directed cycles.
-private lemma isAcyclic_of_rank (ρ : V → ℕ) (hρ : ∀ u w, G.Adj u w → ρ u < ρ w) :
-    G.IsAcyclic := fun v h => by
-  have := Relation.TransGen.lift ρ (p := (· < ·)) hρ v v h
-  rw [Relation.transGen_eq_self] at this
-  exact lt_irrefl _ this
 
 open Classical in
 -- On an acyclic digraph, the number of strict ancestors increases along every arc.
@@ -142,11 +140,10 @@ from $r$ is
 $$B_2(G) = -\sum_{\ell} p_\ell \log_2 p_\ell,$$
 
 the sum over the leaves $\ell$ of $G$, where a term with $p_\ell = 0$ is $0$. When $G$ has no
-directed cycle, $p_\ell$ is read as the probability that the walk on $G$ started at $r$, which
-moves at each step to a child of its current vertex chosen uniformly at random, stops at the leaf
-$\ell$. These numbers are then nonnegative with sum $1$, and $B_2(G)$ equals the Shannon entropy,
-in bits, of this exit distribution. For a graph with a directed cycle the formula is read
-as written.
+directed cycle, $(p_\ell)$ is read as the law of the leaf at which the walk on $G$ started at $r$,
+moving at each step to a child of its current vertex chosen uniformly at random, stops, and
+$B_2(G)$ as the Shannon entropy of that law in bits. For a graph with a directed cycle the
+formula is read as written.
 
 Source: introduced here, for the $B_2$ index of [F. Bienvenu, J.-J. Duchamps, M. Fuchs and
 T.-C. Yu, *The $B_2$ index of galled trees* (Definition 1.2, p. 4)][bienvenu2026galled], which is
@@ -193,49 +190,41 @@ lemma visitProb_nonneg (r v : V) : 0 ≤ visitProb G r v := by
 
 variable {G}
 
-open Classical in
--- On an acyclic digraph, a nonzero `k`-step weight into `w` needs `k` strict ancestors of `w`.
-private lemma le_card_of_trans_pow_ne_zero (hG : G.IsAcyclic) :
-    ∀ (k : ℕ) (u w : V), (Matrix.of (trans G) ^ k) u w ≠ 0 →
-      k ≤ #{x | Relation.TransGen G.Adj x w} := by
-  intro k
-  induction k with
-  | zero => intros; exact Nat.zero_le _
-  | succ k ih =>
-    intro u w h
-    rw [pow_succ, Matrix.mul_apply] at h
-    obtain ⟨x, -, hx⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-    have hxw : G.Adj x w := adj_of_trans_ne_zero G (right_ne_zero_of_mul hx)
-    have h1 := ih u x (left_ne_zero_of_mul hx)
-    have h2 := card_ancestors_lt hG hxw
+-- On an acyclic digraph, a topological order gives a rank `ord < |V|` that decreases along every
+-- arc with a nonzero transition weight, as `pow_card_eq_zero_of_topologicalOrder` and
+-- `one_sub_mul_sum_pow_of_topologicalOrder` require.
+omit [DecidableEq V] in
+private lemma exists_rank_trans (hG : G.IsAcyclic) : ∃ ord : V → ℕ,
+    (∀ v, ord v < Fintype.card V) ∧ ∀ i j, Matrix.of (trans G) i j ≠ 0 → ord j < ord i := by
+  obtain ⟨σ, hσ⟩ := hG.exists_isTopologicalOrder
+  refine ⟨fun v => Fintype.card V - 1 - σ v, fun v => ?_, fun i j hij => ?_⟩
+  · have := (σ v).isLt
+    simp only
+    omega
+  · have h1 := hσ (adj_of_trans_ne_zero G hij)
+    have h2 := (σ j).isLt
+    simp only
     omega
 
--- On an acyclic digraph with `n` vertices, every walk weight of length at least `n` vanishes.
-private lemma trans_pow_eq_zero (hG : G.IsAcyclic) {k : ℕ} (hk : Fintype.card V ≤ k)
-    (u w : V) : (Matrix.of (trans G) ^ k) u w = 0 := by
-  classical
-  by_contra h
-  have h1 := le_card_of_trans_pow_ne_zero hG k u w h
-  have h2 : #{x | Relation.TransGen G.Adj x w} < Fintype.card V :=
-    card_lt_univ_of_notMem (x := w) (by simpa using hG w)
-  omega
-
-private lemma visitProb_eq_sum_range (hG : G.IsAcyclic) {N : ℕ} (hN : Fintype.card V ≤ N)
-    (r v : V) : visitProb G r v = ∑ k ∈ range N, (Matrix.of (trans G) ^ k) r v := by
-  rw [visitProb_eq_trans]
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hN
-  rw [sum_range_add, sum_eq_zero (fun i _ => trans_pow_eq_zero hG (Nat.le_add_right _ i) r v),
-    add_zero]
+private lemma visitProb_eq_sum_pow (r v : V) :
+    visitProb G r v = (∑ k ∈ range (Fintype.card V), Matrix.of (trans G) ^ k) r v := by
+  rw [visitProb_eq_trans, Matrix.sum_apply]
 
 private lemma visitProb_eq_trans_rec (hG : G.IsAcyclic) (r w : V) :
     visitProb G r w = (if w = r then 1 else 0) + ∑ u, visitProb G r u * trans G u w := by
-  rw [visitProb_eq_sum_range hG (Nat.le_succ _), sum_range_succ']
-  simp only [pow_zero, Matrix.one_apply, pow_succ, Matrix.mul_apply, Matrix.of_apply]
-  rw [add_comm, sum_comm]
-  congr 1
-  · simp [eq_comm]
-  · refine sum_congr rfl fun u _ => ?_
-    rw [← sum_mul, ← visitProb_eq_sum_range hG le_rfl]
+  obtain ⟨ord, hord, hB⟩ := exists_rank_trans hG
+  have h := congrFun (congrFun
+    (MathlibExt.Probability.Statistics.Measurement.one_sub_mul_sum_pow_of_topologicalOrder
+      (Matrix.of (trans G)) ord hord hB).2 r) w
+  rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_apply, Matrix.one_apply, Matrix.mul_apply] at h
+  simp only [Matrix.of_apply] at h
+  simp only [visitProb_eq_sum_pow]
+  by_cases hrw : r = w
+  · subst hrw
+    simp only [ite_true] at h ⊢
+    linarith
+  · simp only [ite_eq_right hrw, ite_eq_right (Ne.symm hrw)] at h ⊢
+    linarith
 
 -- On an acyclic digraph, the visit probabilities from `r` satisfy
 -- `p w = [w = r] + ∑ u, p u * Q u w`, where `Q u w = 1 / d⁺(u)` for an arc `u → w` and `0`
@@ -248,25 +237,21 @@ lemma visitProb_eq (hG : G.IsAcyclic) (r w : V) :
 private lemma visitProb_unique_trans (hG : G.IsAcyclic) {r : V} (x : V → ℝ)
     (hx : ∀ w, x w = (if w = r then 1 else 0) + ∑ u, x u * trans G u w) (w : V) :
     x w = visitProb G r w := by
-  set d : V → ℝ := fun w => x w - visitProb G r w with hd
-  have hdQ : d = Matrix.vecMul d (Matrix.of (trans G)) := by
-    funext w
-    simp only [hd, Matrix.vecMul, dotProduct, sub_mul, sum_sub_distrib, Matrix.of_apply]
-    rw [hx w, visitProb_eq_trans_rec hG r w]
-    ring
-  have hk : ∀ k : ℕ, d = Matrix.vecMul d (Matrix.of (trans G) ^ k) := by
-    intro k
-    induction k with
-    | zero => rw [pow_zero, Matrix.vecMul_one]
-    | succ k ih => rw [pow_succ', ← Matrix.vecMul_vecMul, ← hdQ, ← ih]
-  have hzero : Matrix.of (trans G) ^ Fintype.card V = 0 := by
-    ext u v
-    exact trans_pow_eq_zero hG le_rfl u v
-  have h0 : d w = 0 := by
-    have := congrFun (hk (Fintype.card V)) w
-    rwa [hzero, Matrix.vecMul_zero] at this
-  simp only [hd] at h0
-  linarith
+  obtain ⟨ord, hord, hB⟩ := exists_rank_trans hG
+  have h1 : Matrix.vecMul x (1 - Matrix.of (trans G)) = Pi.single r 1 := by
+    funext v
+    have := hx v
+    simp only [Matrix.vecMul, dotProduct, Matrix.sub_apply, Matrix.one_apply, mul_sub, mul_ite,
+      mul_one, mul_zero, sum_sub_distrib, sum_ite_eq', mem_univ, ite_true, Pi.single_apply,
+      Matrix.of_apply]
+    linarith
+  have h2 : x = Matrix.vecMul (Pi.single r 1)
+      (∑ k ∈ range (Fintype.card V), Matrix.of (trans G) ^ k) := by
+    rw [← h1, Matrix.vecMul_vecMul,
+      (MathlibExt.Probability.Statistics.Measurement.one_sub_mul_sum_pow_of_topologicalOrder
+        (Matrix.of (trans G)) ord hord hB).1, Matrix.vecMul_one]
+  rw [h2, visitProb_eq_sum_pow]
+  simp [Matrix.vecMul, dotProduct, Pi.single_apply]
 
 -- On an acyclic digraph, the visit probabilities from `r` are the only solution `x` of
 -- `x w = [w = r] + ∑ u, x u * Q u w`, where `Q u w = 1 / d⁺(u)` for an arc `u → w` and `0`
@@ -316,8 +301,10 @@ theorem sum_visitProb_leaves_eq_one (hG : G.IsAcyclic) (r : V) :
   rw [sum_range_sub']
   have h0 : a 0 = 1 := by simp [ha, Matrix.one_apply]
   have hN : a (Fintype.card V) = 0 := by
-    simp only [ha]
-    exact sum_eq_zero fun v _ => trans_pow_eq_zero hG le_rfl r v
+    obtain ⟨ord, hord, hB⟩ := exists_rank_trans hG
+    have h0 := MathlibExt.Probability.Statistics.Measurement.pow_card_eq_zero_of_topologicalOrder
+      (Matrix.of (trans G)) ord hord hB
+    simp only [ha, h0, Matrix.zero_apply, sum_const_zero]
   rw [h0, hN, sub_zero]
 
 variable (G) in
@@ -591,19 +578,23 @@ lemma graft_isAcyclic [Finite V₁] [Finite V₂] (hG₁ : G₁.IsAcyclic) (hG�
   have := Fintype.ofFinite V₂
   let ρ₁ : V₁ → ℕ := fun v => #{x | Relation.TransGen G₁.Adj x v}
   let ρ₂ : V₂ → ℕ := fun v => #{x | Relation.TransGen G₂.Adj x v}
-  refine isAcyclic_of_rank (fun x => match x with
+  let ρ : V₁ ⊕ {w : V₂ // w ≠ r₂} → ℕ := fun x => match x with
     | .inl a => ρ₁ a
-    | .inr w => ρ₁ ℓ + 1 + ρ₂ w.1) ?_
-  rintro (a | u) (b | w) h
-  · rcases h with h | ⟨-, -, h⟩
-    · exact card_ancestors_lt hG₁ h
-    · exact absurd h (hr₂ _)
-  · obtain ⟨rfl, -⟩ := h
-    change ρ₁ a < ρ₁ a + 1 + ρ₂ w.1
-    omega
-  · exact absurd h.2 (hr₂ _)
-  · change ρ₁ ℓ + 1 + ρ₂ u.1 < ρ₁ ℓ + 1 + ρ₂ w.1
-    exact Nat.add_lt_add_left (card_ancestors_lt hG₂ (show G₂.Adj u.1 w.1 from h)) _
+    | .inr w => ρ₁ ℓ + 1 + ρ₂ w.1
+  -- The rank `ρ` increases along every arc of the graft, so its arcs are well founded.
+  have hρ : ∀ x y, (graft G₁ ℓ G₂ r₂).Adj x y → ρ x < ρ y := by
+    rintro (a | u) (b | w) h
+    · rcases h with h | ⟨-, -, h⟩
+      · exact card_ancestors_lt hG₁ h
+      · exact absurd h (hr₂ _)
+    · obtain ⟨rfl, -⟩ := h
+      change ρ₁ a < ρ₁ a + 1 + ρ₂ w.1
+      omega
+    · exact absurd h.2 (hr₂ _)
+    · change ρ₁ ℓ + 1 + ρ₂ u.1 < ρ₁ ℓ + 1 + ρ₂ w.1
+      exact Nat.add_lt_add_left (card_ancestors_lt hG₂ (show G₂.Adj u.1 w.1 from h)) _
+  exact Digraph.isAcyclic_iff_wellFounded.mpr
+    (Subrelation.wf (fun {x y} h => hρ x y h) (InvImage.wf ρ wellFounded_lt))
 
 variable [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂] [DecidableRel G₁.Adj]
   [DecidableRel G₂.Adj]
@@ -686,11 +677,11 @@ directed cycles on finite vertex sets $V_1$ and $V_2$, let $r_1 \in V_1$, let $\
 leaf of $G_1$ (a vertex without children) and let $r_2 \in V_2$ be a vertex with no parent in
 $G_2$. Let $G$ be the graft that identifies $\ell$ with $r_2$: its vertices are those of $V_1$ and
 those of $V_2$ other than $r_2$, and its arcs are the arcs of $G_1$ and the arcs of $G_2$ with
-$r_2$ replaced by $\ell$. Then
+$r_2$ replaced by $\ell$. The index of $G$ is then given by
 
 $$B_2(G) = B_2(G_1) + p_\ell \, B_2(G_2),$$
 
-where $B_2(G)$ and $B_2(G_1)$ are taken from $r_1$, $B_2(G_2)$ from $r_2$, and $p_\ell$ is the
+in which $B_2(G)$ and $B_2(G_1)$ are taken from $r_1$, $B_2(G_2)$ from $r_2$, and $p_\ell$ is the
 probability that the walk on $G_1$ started at $r_1$ stops at $\ell$. Here, for a
 directed graph $H$ on a finite set with $n$ vertices and a start vertex $s$,
 $B_2(H) = -\sum_\ell p_\ell \log_2 p_\ell$ over the leaves $\ell$ of $H$ (a term with
@@ -765,9 +756,9 @@ end Graft
 
 section RootJoin
 
-/-- **Cherry.** The cherry is the directed graph on the vertex set `Option Bool`, with root
-`none` and leaves `some false` and `some true`, whose only arcs go from the root to each of the
-two leaves: a root with two leaf children.
+/-- **Cherry.** The cherry is the directed graph with three vertices, a root $\rho$ and two leaves
+$a$ and $b$, whose only arcs are $\rho \to a$ and $\rho \to b$ (in Lean, the vertex set is
+`Option Bool`, with root `none` and leaves `some false` and `some true`).
 
 Source: introduced here. -/
 def cherry : Digraph (Option Bool) where
@@ -820,8 +811,8 @@ replaced by $a$, and the arcs of $G_2$ with $r_2$ replaced by $b$.
 
 Source: introduced here, for the galled trees of [F. Bienvenu, J.-J. Duchamps, M. Fuchs and
 T.-C. Yu, *The $B_2$ index of galled trees* (§2, Figure 2, p. 6)][bienvenu2026galled] whose root
-lies in no gall, which are described there as a root with two galled trees $G_1$ and $G_2$
-attached to it. -/
+lies in no gall: there, the two children of the root are the roots of galled trees $G_1$ and
+$G_2$. -/
 def rootJoin (G₁ : Digraph V₁) (r₁ : V₁) (G₂ : Digraph V₂) (r₂ : V₂) :
     Digraph ((Option Bool ⊕ {w : V₁ // w ≠ r₁}) ⊕ {w : V₂ // w ≠ r₂}) :=
   graft (graft cherry (some false) G₁ r₁) (.inl (some true)) G₂ r₂
