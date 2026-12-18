@@ -8,5 +8,5 @@ The group need not have a generator of its own. One asks for a cyclic subgroup w
 
 ## Statements
 
-- [A cyclic subgroup of finite index](a-cyclic-subgroup-of-finite-index.md)
+- [A cyclic subgroup of finite index](a-cyclic-subgroup-of-finite-index.md) — `Group.IsVirtuallyCyclic`.
 - [A normal cyclic subgroup can be chosen](a-normal-cyclic-subgroup-can-be-chosen.md)

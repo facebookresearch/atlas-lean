@@ -10,6 +10,9 @@ The subgroups of a finite cyclic group are described by the divisors of its orde
 - [A direct product of two groups is cyclic exactly when the factors are cyclic and their orders, taken to be $0$ when infinite, are coprime](product-of-groups-is-cyclic-iff-coprime-cyclic.md)
 - [A finite subgroup of the units of an integral domain is cyclic](finite-subgroup-of-units-of-domain-is-cyclic.md)
 
+- [An exponent test for a cyclic group](an-exponent-test-for-a-cyclic-group.md)
+- [The exponent of any cyclic group](the-exponent-of-any-cyclic-group.md)
+
 ## In Mathlib
 
 - [Every cyclic group is commutative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic/Basic.lean#L58 "IsCyclic.isMulCommutative")

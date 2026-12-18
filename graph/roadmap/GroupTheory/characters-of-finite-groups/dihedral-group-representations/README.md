@@ -1,6 +1,6 @@
 # Dihedral groups: conjugacy classes and representations
 
-Here $D_n$ denotes the group of order $2n$ for $n\ge3$, not a group of order $n$. The [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md) and [Presentations of the dihedral group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presentation-of-the-dihedral-group.md) fix the generators. The parity of the rotation order determines which columns and rows occur in the complex character table.
+Here $D_n$ denotes the group of order $2n$ for $n\ge3$, not a group of order $n$. The [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md) and [Presentations of the dihedral group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presentation-of-the-dihedral-group.md) fix the generators. The parity of the rotation order determines which columns and rows occur in the complex character table.
 
 ## Conjugacy and quotients
 

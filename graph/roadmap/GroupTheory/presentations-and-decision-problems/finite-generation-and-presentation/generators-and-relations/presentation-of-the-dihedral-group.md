@@ -15,7 +15,7 @@ Statement prerequisites:
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the displayed isomorphisms
 
 - [Group given by generators and relations](presented-group.md)
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 
 Proof prerequisites:
 

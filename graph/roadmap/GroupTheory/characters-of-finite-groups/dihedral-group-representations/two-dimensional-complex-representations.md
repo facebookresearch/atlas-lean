@@ -11,7 +11,7 @@ Each index occurs once: $1\le k\le (n-1)/2$ for odd $n$, and $1\le k\le n/2-1$ f
 
 ## Depends on
 
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [One-dimensional complex representations of a dihedral group](one-dimensional-complex-representations.md)
 - [Isomorphism classes of simple representations](../burnside-s-p-a-q-b-theorem/irr.md)
 - [Equivalent complex matrix representations (Kourovka 16.67)](../character-degrees-of-symmetric-groups/is-equivalent-rep.md)

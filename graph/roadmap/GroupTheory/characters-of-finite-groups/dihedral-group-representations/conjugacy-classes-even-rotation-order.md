@@ -8,7 +8,7 @@ Let $n=2m\ge4$. In the dihedral group $D_n$ of order $2n$, let $r$ be the counte
 
 ## Depends on
 
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Conjugacy class](../burnside-s-p-a-q-b-theorem/conj-class.md)
 
 ## Proof depends on

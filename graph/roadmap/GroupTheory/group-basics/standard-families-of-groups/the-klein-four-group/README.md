@@ -8,5 +8,5 @@ The cardinality specifies the size of the group; the exponent distinguishes its 
 
 ## Statements
 
-- [The Klein four condition](the-klein-four-condition.md)
+- [The Klein four condition](the-klein-four-condition.md) — `IsKleinFour`.
 - [Uniqueness of the Klein four group up to isomorphism](uniqueness-of-the-klein-four-group-up-to-isomorp.md)

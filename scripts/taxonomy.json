@@ -642,7 +642,7 @@
    "description": "Group theory studies symmetry through groups, actions, subgroups, quotients, and structural decompositions.",
    "fields": [
     {"slug": "group-basics", "title": "Groups, subgroups and quotients", "description": "Group axioms and homomorphisms, subgroups and their lattice, cosets and index, normal subgroups, quotient groups and the isomorphism theorems, centres and centralizers, simple groups and particular groups such as cyclic, dihedral and dicyclic groups. Actions, conjugacy classes, commutators, extensions and the structure of abelian groups have their own fields.", "msc": ["20A05", "20D30", "20E07", "20E15"], "subfields": [
-     {"slug": "standard-families-of-groups", "title": "Standard families of groups", "description": "Cyclic and virtually cyclic groups, the dihedral and dicyclic families, and the Klein four group.", "msc": ["20K01", "20D60", "20F16"]}
+     {"slug": "standard-families-of-groups", "title": "Standard families of groups", "description": "Virtually cyclic groups, the dihedral and dicyclic families, and the Klein four group."}
     ]},
     {"slug": "semigroups-and-monoids", "title": "Semigroups and monoids", "description": "Magmas, semigroups and monoids and their morphisms: units and invertible elements, commuting and semiconjugate elements, submonoids and subsemigroups, monoids and groups with zero, congruences and quotients, free magmas, semigroups and monoids, localization of commutative monoids, the Grothendieck group and Ore localization, opposites and adjoined identities; groups proper are under Groups, subgroups and quotients.", "msc": ["20M05", "20M10", "20M15", "20M25"], "subfields": []},
     {"slug": "abelian-groups", "title": "Abelian groups", "description": "Structure of abelian groups: finite and finitely generated abelian groups (invariant factors, elementary divisors, torsion, ranks, dual groups), torsion-free and infinite abelian groups (Baer–Specker group, pure subgroups, direct-sum cancellation, ultraproducts of abelian groups); colourings and partitions of abelian groups go to Combinatorics in groups.", "msc": ["20K01", "20K10", "20K15", "20K20", "20K25"], "subfields": []},
@@ -10797,7 +10797,7 @@
   "Mathlib/GroupTheory/SpecificGroups/Alternating/KleinFour": {"to": "GroupTheory/permutation-groups/symmetric-groups", "title": "The Klein four subgroup of the alternating group"},
   "Mathlib/GroupTheory/SpecificGroups/Alternating/MaximalSubgroups": {"to": "GroupTheory/permutation-groups/symmetric-groups", "title": "Maximal subgroups of alternating groups"},
   "Mathlib/GroupTheory/SpecificGroups/Alternating/Simple": {"to": "GroupTheory/permutation-groups/symmetric-groups", "title": "Simplicity of alternating groups"},
-  "Mathlib/GroupTheory/SpecificGroups/Cyclic": {"to": "GroupTheory/group-basics/standard-families-of-groups", "title": "Exponents of cyclic groups"},
+  "Mathlib/GroupTheory/SpecificGroups/Cyclic": {"to": "GroupTheory/group-basics", "title": "Cyclic groups"},
   "Mathlib/GroupTheory/SpecificGroups/Dihedral": {"to": "GroupTheory/group-basics/standard-families-of-groups", "title": "Dihedral groups"},
   "Mathlib/GroupTheory/SpecificGroups/KleinFour": {"to": "GroupTheory/group-basics/standard-families-of-groups", "title": "The Klein four group"},
   "Mathlib/GroupTheory/SpecificGroups/Quaternion": {"to": "GroupTheory/group-basics/standard-families-of-groups", "title": "Dicyclic groups"},
