@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Economics.Matching.CadetBranching
+import MathlibExt.GameTheory.Matching.StableMechanism
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Prod
@@ -27,34 +28,24 @@ than pay the increased price; cadet `1` would pay it.
   the scheme.
 * Under the scheme where baseline priority beats any price, cadet `0` has a legitimate claim for a
   price-reduced version of cadet `1`'s position at the increased price.
-* Giving cadet `1` the position at the base price is a priority reversal, and leaving the position
-  empty is wasteful.
+* Giving cadet `1` the position at the base price is a priority reversal, giving cadet `0` the
+  position at the increased price is not individually rational, and leaving the position empty is
+  wasteful.
 * A constant direct mechanism is strategy-proof; one that gives cadet `0` the position exactly when
   cadet `0` reports preferring to stay unmatched is not.
+* A property of a mechanism may judge each selected allocation against fixed preferences or against
+  the reported ones: the constant mechanism is individually rational for the fixed preferences but
+  not for every reported profile.
 -/
 
 namespace Domains.Economics.Matching.CadetBranching
 
 open MathlibExt.Order Market Market.Allocation
+open MathlibExt.GameTheory.Matching.StableMechanism (rankOrder)
 
-/-! ### Strict total orders from ranks -/
-
-/-- The strict total order that ranks `a` above `b` when `r a < r b`, for an injective `r`. -/
-private def ofRank {α : Type*} (r : α → ℕ) (hr : Function.Injective r) : StrictTotalOrder α where
-  lt a b := r a < r b
-  irrefl _ := lt_irrefl _
-  trans := lt_trans
-  total := fun {a b} hab => by
-    rcases lt_trichotomy (r a) (r b) with h | h | h
-    · exact Or.inl h
-    · exact absurd (hr h) hab
-    · exact Or.inr h
-
-private theorem ofRank_lt {α : Type*} {r : α → ℕ} {hr : Function.Injective r} {a b : α} :
-    (ofRank r hr).lt a b ↔ r a < r b :=
+private theorem rankOrder_lt {α : Type*} {r : α → ℕ} {hr : Function.Injective r} {a b : α} :
+    (rankOrder r hr).lt a b ↔ r a < r b :=
   Iff.rfl
-
-private theorem bot_fin_two : (⊥ : Fin 2) = 0 := rfl
 
 /-! ### Preferences, priorities and schemes -/
 
@@ -74,16 +65,16 @@ private def rankOut : Option (Unit × Fin 2) → ℕ
   | some (_, t) => t.val + 1
 
 private def pref0 : CadetPreference Unit (Fin 2) where
-  toStrictTotalOrder := ofRank rank0 (by unfold Function.Injective; decide)
-  lt_of_price_lt := by simp only [ofRank_lt]; decide
+  toStrictTotalOrder := rankOrder rank0 (by unfold Function.Injective; decide)
+  lt_of_price_lt := by simp only [rankOrder_lt]; decide
 
 private def pref1 : CadetPreference Unit (Fin 2) where
-  toStrictTotalOrder := ofRank rank1 (by unfold Function.Injective; decide)
-  lt_of_price_lt := by simp only [ofRank_lt]; decide
+  toStrictTotalOrder := rankOrder rank1 (by unfold Function.Injective; decide)
+  lt_of_price_lt := by simp only [rankOrder_lt]; decide
 
 private def prefOut : CadetPreference Unit (Fin 2) where
-  toStrictTotalOrder := ofRank rankOut (by unfold Function.Injective; decide)
-  lt_of_price_lt := by simp only [ofRank_lt]; decide
+  toStrictTotalOrder := rankOrder rankOut (by unfold Function.Injective; decide)
+  lt_of_price_lt := by simp only [rankOrder_lt]; decide
 
 private theorem pref0_lt {a b : Option (Unit × Fin 2)} : pref0.lt a b ↔ rank0 a < rank0 b :=
   Iff.rfl
@@ -102,7 +93,7 @@ private theorem prefs_zero : prefs 0 = pref0 := rfl
 private theorem prefs_one : prefs 1 = pref1 := rfl
 
 /-- Cadet `0` has the higher baseline priority. -/
-private def byIndex : StrictTotalOrder (Fin 2) := ofRank (fun i => i.val) Fin.val_injective
+private def byIndex : StrictTotalOrder (Fin 2) := rankOrder (fun i => i.val) Fin.val_injective
 
 private theorem byIndex_lt {i j : Fin 2} : byIndex.lt i j ↔ i.val < j.val := Iff.rfl
 
@@ -114,15 +105,15 @@ private def priorityFirstRank (p : Fin 2 × Fin 2) : ℕ := p.1.val * 2 + (1 - p
 
 /-- The ultimate scheme: a higher price beats any baseline priority. -/
 private def ultimate : PriceResponsivenessScheme byIndex (Fin 2) where
-  toStrictTotalOrder := ofRank ultimateRank (by unfold Function.Injective; decide)
-  lt_iff_priority_lt := by simp only [ofRank_lt, byIndex_lt]; decide
-  lt_of_price_lt := by simp only [ofRank_lt]; decide
+  toStrictTotalOrder := rankOrder ultimateRank (by unfold Function.Injective; decide)
+  lt_iff_priority_lt := by simp only [rankOrder_lt, byIndex_lt]; decide
+  lt_of_price_lt := by simp only [rankOrder_lt]; decide
 
 /-- Baseline priority beats any price; a cadet's own claim still rises with the price. -/
 private def priorityFirst : PriceResponsivenessScheme byIndex (Fin 2) where
-  toStrictTotalOrder := ofRank priorityFirstRank (by unfold Function.Injective; decide)
-  lt_iff_priority_lt := by simp only [ofRank_lt, byIndex_lt]; decide
-  lt_of_price_lt := by simp only [ofRank_lt]; decide
+  toStrictTotalOrder := rankOrder priorityFirstRank (by unfold Function.Injective; decide)
+  lt_iff_priority_lt := by simp only [rankOrder_lt, byIndex_lt]; decide
+  lt_of_price_lt := by simp only [rankOrder_lt]; decide
 
 private theorem ultimate_lt {p q : Fin 2 × Fin 2} :
     ultimate.lt p q ↔ ultimateRank p < ultimateRank q :=
@@ -205,7 +196,7 @@ theorem single_ultimate_hasPriceElevatedClaim :
     decide
   · rw [market_scheme_lt, ultimate_lt]
     decide
-  · simp [single, market, bot_fin_two]
+  · simp [single, market, bot_eq_zero]
 
 example : ¬ (single 1 ultimate 0 0 (by decide)).RespectsPriceResponsiveness prefs :=
   fun h => (h 0 1).2 single_ultimate_hasPriceElevatedClaim
@@ -282,7 +273,7 @@ example : (single 1 priorityFirst 1 1 (by decide)).HasPriceReducedClaim prefs 0 
   · rw [market_scheme_lt, priorityFirst_lt]
     decide
 
-/-! ### Priority reversals and waste -/
+/-! ### Priority reversals, individual rationality and waste -/
 
 /-- Cadet `1` at the base price is a priority reversal: cadet `0` prefers that position to staying
 unmatched and has the higher baseline priority. -/
@@ -294,11 +285,21 @@ example : ¬ (single 1 ultimate 1 0 (by decide)).HasNoPriorityReversal prefs := 
   rw [market_priority_lt] at h01
   exact absurd h01 (by decide)
 
+/-- Cadet `0` at the increased price is not individually rational: cadet `0` would rather stay
+unmatched than pay it. -/
+example : ¬ (single 1 ultimate 0 1 (by decide)).IsIndividuallyRational prefs := by
+  intro h
+  rcases h 0 with h0 | h0
+  · rw [single_assignment_self, prefs_zero, pref0_lt] at h0
+    exact absurd h0 (by decide)
+  · rw [single_assignment_self] at h0
+    cases h0
+
 /-- Leaving the position empty is wasteful: cadet `0` would take it at the base price. -/
 example : ¬ (empty 1 ultimate).IsNonwasteful prefs := by
   intro h
   have h0 := h () 0 (by simp [empty, market]) empty_assignment
-  rw [prefs_zero, pref0_lt, bot_fin_two] at h0
+  rw [prefs_zero, pref0_lt, bot_eq_zero] at h0
   exact absurd h0 (by decide)
 
 /-! ### Mechanisms -/
@@ -309,7 +310,23 @@ private def constant : (market 1 ultimate).DirectMechanism :=
 
 example : constant.IsStrategyProof := fun _ _ _ => Or.inr rfl
 
-example : constant.Satisfies fun X => X.IsIndividuallyRational prefs := by
+/-- Judged against fixed preferences, a mechanism has a property when every allocation it selects
+has it. -/
+example {S : Fin 2 → Type*} (φ : (market 1 ultimate).Mechanism S)
+    (P : Fin 2 → CadetPreference Unit (Fin 2)) :
+    φ.Satisfies (fun _ X => X.IsIndividuallyRational P) ↔
+      ∀ s, (φ s).IsIndividuallyRational P :=
+  Iff.rfl
+
+/-- Judged against the reports, a direct mechanism has a property when the allocation it selects
+for every reported profile has it for that profile. -/
+example (φ : (market 1 ultimate).DirectMechanism) :
+    φ.Satisfies (fun P X => X.IsIndividuallyRational P) ↔
+      ∀ P, (φ P).IsIndividuallyRational P :=
+  Iff.rfl
+
+/-- The constant mechanism is individually rational for the fixed preferences `prefs`. -/
+example : constant.Satisfies fun _ X => X.IsIndividuallyRational prefs := by
   intro s
   refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
   · exact Or.inr (single_assignment_other (j := 0) (i := 1) (by decide))
@@ -317,6 +334,19 @@ example : constant.Satisfies fun X => X.IsIndividuallyRational prefs := by
     change (prefs 1).lt ((single 1 ultimate 1 1 _).assignment 1) none
     rw [single_assignment_self, prefs_one, pref1_lt]
     decide
+
+/-- The constant mechanism is not individually rational for the reported preferences: when cadet `1`
+reports preferring to stay unmatched, it still selects cadet `1` at the increased price. -/
+example : ¬ constant.Satisfies fun P X => X.IsIndividuallyRational P := by
+  intro h
+  rcases h (Function.update prefs 1 prefOut) 1 with h1 | h1
+  · change (Function.update prefs 1 prefOut 1).lt ((single 1 ultimate 1 1 _).assignment 1) none
+      at h1
+    rw [Function.update_self, single_assignment_self, prefOut_lt] at h1
+    exact absurd h1 (by decide)
+  · change (single 1 ultimate 1 1 _).assignment 1 = none at h1
+    rw [single_assignment_self] at h1
+    cases h1
 
 open Classical in
 /-- The direct mechanism that gives cadet `0` the base-price position exactly when cadet `0`

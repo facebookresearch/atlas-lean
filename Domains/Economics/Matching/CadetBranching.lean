@@ -39,8 +39,8 @@ strategy-proofness.
   `Market.Allocation.RespectsPriceResponsiveness`: legitimate claims on an assignment, and the
   allocations on which no cadet has one.
 * `Market.Mechanism`, `Market.DirectMechanism`, `Market.Mechanism.Satisfies`,
-  `Market.DirectMechanism.IsStrategyProof`: mechanisms, direct mechanisms, mechanisms every
-  allocation of which has a given property, and strategy-proofness.
+  `Market.DirectMechanism.IsStrategyProof`: mechanisms, direct mechanisms, mechanisms whose
+  selected allocations have a property, which may depend on the messages, and strategy-proofness.
 
 ## Implementation notes
 
@@ -52,6 +52,10 @@ of terms. They also take the number of flexible-price positions at each branch t
 number of its positions. The definitions here need none of these assumptions. An allocation is a
 finite set of contracts; with finitely many cadets, every set of contracts with at most one contract
 per cadet is finite.
+
+A property of a mechanism (`Market.Mechanism.Satisfies`) may depend on the message profile as well
+as on the selected allocation, so that the allocation a direct mechanism selects can be judged
+against the reported preferences or against fixed ones.
 
 Strict orders are `MathlibExt.Order.StrictTotalOrder`s whose relation `lt x y` reads as `x` ranked
 above `y`: preferred, of higher priority or of higher claim. A cadet's weak preference `x ⪰ y` is
@@ -167,8 +171,8 @@ prices.
 
 Source: introduced here, for the allocations of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
-p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real
-prices. -/
+p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real prices
+and with at most $q^b$ flexible-price positions at each branch $b$. -/
 @[ext]
 structure Allocation (M : Market I B T) where
   /-- The contracts of the allocation. -/
@@ -192,8 +196,8 @@ no contract in $X$ has the cadet $i$.
 
 Source: introduced here, for the assignments of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
-p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real
-prices. -/
+p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real prices
+and with at most $q^b$ flexible-price positions at each branch $b$ with $q^b$ positions. -/
 noncomputable def Allocation.assignment (X : M.Allocation) (i : I) : Option (B × T) :=
   if h : ∃ x ∈ X.contracts, x.cadet = i then some (h.choose.branch, h.choose.price) else none
 
@@ -249,8 +253,8 @@ increased prices are those other than the least price.
 
 Source: introduced here, for the mechanisms of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
-p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real
-prices. -/
+p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real prices
+and with at most $q^b$ flexible-price positions at each branch $b$. -/
 abbrev Mechanism (S : I → Type*) : Type _ := ((i : I) → S i) → M.Allocation
 
 /-- **Direct mechanism in cadet branching.** In a cadet branching market with cadets $I$, branches
@@ -262,26 +266,33 @@ $\varnothing$, under which a cheaper position at the same branch is preferred.
 
 Source: introduced here, for the direct mechanisms of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
-p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real
-prices. -/
+p. 17)][greenberg2023branching], which are defined there for a finite set of nonnegative real prices
+and with at most $q^b$ flexible-price positions at each branch $b$ with $q^b$ positions. -/
 abbrev DirectMechanism : Type _ := M.Mechanism fun _ : I => CadetPreference B T
 
 variable {M}
 
-/-- **Mechanism with a property of allocations in cadet branching.** In a cadet branching market
+/-- **Mechanism with a property of its allocations in cadet branching.** In a cadet branching market
 with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose least element is the
-base price, a mechanism $\varphi$, with a message space $\mathcal S_i$ for each cadet $i$, has a
-property $p$ of allocations, such as individual rationality, nonwastefulness, the absence of
-priority reversals or respect for the price responsiveness schemes for given cadet preferences, if
-every allocation it selects has it: $p(\varphi(s))$ holds for every message profile
-$s = (s_i)_{i \in I}$ with $s_i \in \mathcal S_i$.
+base price, let $\varphi$ be a mechanism, an outcome function that selects an allocation
+$\varphi(s)$ for each message profile $s = (s_i)_{i \in I}$ with $s_i$ in a message space
+$\mathcal S_i$ for each cadet $i$, and let $p(s, X)$ be a property of a message profile $s$ and an
+allocation $X$. The mechanism $\varphi$ has the property $p$ if $p(s, \varphi(s))$ holds for every
+message profile $s$. A property of allocations alone, such as individual rationality for given cadet
+preferences, is a property $p$ that does not depend on $s$, and $\varphi$ has it if every allocation
+it selects has it. For a direct mechanism, whose message profiles are profiles
+$\succ = (\succ_i)_{i \in I}$ of cadet preferences, $p(\succ, X)$ can judge $X$ against the reported
+profile $\succ$, as individual rationality of $X$ for $\succ$ does.
 
 Source: introduced here, for mechanisms that satisfy an axiom in [K. Greenberg, P. A. Pathak and T.
 Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
-(§3.4, Definitions 1, 2, 3 and 6, pp. 18–21)][greenberg2023branching], where these properties are
-defined for a finite set of nonnegative real prices. -/
-def Mechanism.Satisfies {S : I → Type*} (φ : M.Mechanism S) (p : M.Allocation → Prop) : Prop :=
-  ∀ s, p (φ s)
+(§3.4, Definitions 1, 2, 3 and 6, pp. 18–21)][greenberg2023branching], where a mechanism satisfies
+an axiom if the allocation it selects for every strategy profile does, and where the axioms are
+defined for a finite set of nonnegative real prices and with at most $q^b$ flexible-price positions
+at each branch $b$ with $q^b$ positions. -/
+def Mechanism.Satisfies {S : I → Type*} (φ : M.Mechanism S)
+    (p : ((i : I) → S i) → M.Allocation → Prop) : Prop :=
+  ∀ s, p s (φ s)
 
 namespace Allocation
 
@@ -299,7 +310,8 @@ that $x \succ_i y$ or $x = y$.
 Source: introduced here, for individual rationality in [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.4,
 Definition 1, p. 18)][greenberg2023branching], where it is defined for a finite set of nonnegative
-real prices. -/
+real prices and with at most $q^b$ flexible-price positions at each branch $b$ with $q^b$ positions.
+-/
 def IsIndividuallyRational : Prop :=
   ∀ i, (P i).lt (X.assignment i) none ∨ X.assignment i = none
 
@@ -315,7 +327,7 @@ contracts in $X$ and every cadet $i$ who is unmatched in $X$, that is, with no c
 Source: introduced here, for nonwastefulness in [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.4,
 Definition 2, p. 18)][greenberg2023branching], where it is defined for a finite set of nonnegative
-real prices. -/
+real prices and with at most $q^b$ flexible-price positions at each branch $b$. -/
 def IsNonwasteful : Prop :=
   ∀ (b : B) (i : I), (X.contracts.filter fun x => x.branch = b).card < M.capacity b →
     X.assignment i = none → (P i).lt none (some (b, ⊥))
@@ -334,28 +346,30 @@ $\varnothing$ if $X$ holds no contract with the cadet $i$.
 Source: introduced here, for the absence of priority reversals in [K. Greenberg, P. A. Pathak and T.
 Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
 (§3.4, Definition 3, p. 19)][greenberg2023branching], where it is defined for a finite set of
-nonnegative real prices. -/
+nonnegative real prices and with at most $q^b$ flexible-price positions at each branch $b$ with
+$q^b$ positions. -/
 def HasNoPriorityReversal : Prop :=
   ∀ (i j : I) (b : B) (t : T), X.assignment j = some (b, t) →
     (P i).lt (some (b, t)) (X.assignment i) → (M.priority b).lt j i
 
 /-- **Legitimate claim for a price-reduced assignment in cadet branching.** In a cadet branching
-market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices, where each branch $b$
-has a price responsiveness scheme $\omega^b$, a strict total order on $I \times T$ with
-$(j, t') \mathrel{\omega^b} (i, t)$ read as cadet $j$ at price $t'$ having a higher claim at $b$
-than cadet $i$ at price $t$, let each cadet $i$ have a cadet preference $\succ_i$, a strict total
-order on the branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under which a
-cheaper position at the same branch is preferred. For an allocation $X$ and a cadet $i$ with
-assignment $X_i = (b, t)$, that is, with the contract $(i, b, t)$ in $X$, a cadet $j \ne i$ has a
-legitimate claim for a price-reduced version of $X_i$ if some price $t' < t$ has
-$(b, t') \succ_j X_j$ and $(j, t') \mathrel{\omega^b} (i, t)$, where the assignment $X_j$ of $j$ is
-$(b', t'')$ if $X$ holds the contract $(j, b', t'')$ and $\varnothing$ if $X$ holds no contract with
-the cadet $j$.
+market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose least element is
+the base price, where each branch $b$ has a price responsiveness scheme $\omega^b$, a strict total
+order on $I \times T$ with $(j, t') \mathrel{\omega^b} (i, t)$ read as cadet $j$ at price $t'$
+having a higher claim at $b$ than cadet $i$ at price $t$, let each cadet $i$ have a cadet preference
+$\succ_i$, a strict total order on the branch-price pairs $(b, t)$ and remaining unmatched,
+$\varnothing$, under which a cheaper position at the same branch is preferred. For an allocation $X$
+and a cadet $i$ with assignment $X_i = (b, t)$, that is, with the contract $(i, b, t)$ in $X$, a
+cadet $j \ne i$ has a legitimate claim for a price-reduced version of $X_i$ if some price $t' < t$
+has $(b, t') \succ_j X_j$ and $(j, t') \mathrel{\omega^b} (i, t)$, where the assignment $X_j$ of $j$
+is $(b', t'')$ if $X$ holds the contract $(j, b', t'')$ and $\varnothing$ if $X$ holds no contract
+with the cadet $j$.
 
 Source: introduced here, for legitimate claims for a price-reduced version in [K. Greenberg, P. A.
 Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist
 market design* (§3.4, Definition 4, p. 20)][greenberg2023branching], where they are defined for a
-finite set of nonnegative real prices and an assignment at a price above the least price. -/
+finite set of nonnegative real prices, with at most $q^b$ flexible-price positions at each branch
+$b$ with $q^b$ positions, and for an assignment at a price above the least price. -/
 def HasPriceReducedClaim (j i : I) : Prop :=
   j ≠ i ∧ ∃ (b : B) (t : T), X.assignment i = some (b, t) ∧
     ∃ t' < t, (P j).lt (some (b, t')) (X.assignment j) ∧ (M.scheme b).lt (j, t') (i, t)
@@ -378,7 +392,8 @@ $X$ holds no contract with the cadet $j$.
 Source: introduced here, for legitimate claims for a price-elevated version in [K. Greenberg, P. A.
 Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist
 market design* (§3.4, Definition 5, p. 20)][greenberg2023branching], where they are defined for a
-finite set of nonnegative real prices and an assignment at a price below the highest price. -/
+finite set of nonnegative real prices, with at most $q^b$ flexible-price positions at each branch
+$b$ with $q^b$ positions, and for an assignment at a price below the highest price. -/
 def HasPriceElevatedClaim (j i : I) : Prop :=
   j ≠ i ∧ ∃ (b : B) (t : T), X.assignment i = some (b, t) ∧
     (∃ t', t < t' ∧ (P j).lt (some (b, t')) (X.assignment j) ∧ (M.scheme b).lt (j, t') (i, t)) ∧
@@ -402,7 +417,8 @@ holds the contract $(k, b', t'')$ and $\varnothing$ if $X$ holds no contract wit
 Source: introduced here, for the enforcement of the price responsiveness policy in [K. Greenberg, P.
 A. Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist
 market design* (§3.4, Definition 6, p. 21)][greenberg2023branching], where it is defined for a
-finite set of nonnegative real prices. -/
+finite set of nonnegative real prices and with at most $q^b$ flexible-price positions at each branch
+$b$ with $q^b$ positions. -/
 def RespectsPriceResponsiveness : Prop :=
   ∀ i j : I, ¬ X.HasPriceReducedClaim P j i ∧ ¬ X.HasPriceElevatedClaim P j i
 
@@ -423,7 +439,8 @@ replaces $\succ_i$ by $\succ'_i$; and $x \succeq_i y$ means that $x \succ_i y$ o
 Source: introduced here, for strategy-proofness in [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.4,
 Definition 7, p. 21)][greenberg2023branching], where it is defined for a finite set of nonnegative
-real prices. -/
+real prices and with at most $q^b$ flexible-price positions at each branch $b$ with $q^b$ positions.
+-/
 def DirectMechanism.IsStrategyProof (φ : M.DirectMechanism) : Prop :=
   ∀ (P : I → CadetPreference B T) (i : I) (Q : CadetPreference B T),
     (P i).lt ((φ P).assignment i) ((φ (Function.update P i Q)).assignment i) ∨
