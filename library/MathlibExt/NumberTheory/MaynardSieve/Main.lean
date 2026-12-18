@@ -36,9 +36,10 @@ import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.DivisorBound
 # Maynard's sieve asymptotics from a level of distribution
 
 `maynardAsymptotics_of_level`: if the primes have level of distribution `θ'`, in the sense of the
-Elliott–Halberstam estimate, for every `θ' < θ`, with `0 < θ ≤ 1`, then
-`MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics θ` holds. This is the existential form of
-the conclusion of Maynard's Proposition 4.1, proved by building Maynard's weights.
+dyadic von Mangoldt Elliott–Halberstam estimate of Polymath8b, for every `θ' < θ`, with
+`0 < θ ≤ 1`, then `MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics θ` holds. The limits
+are those of Maynard's Proposition 4.1, in existential form, and are proved by building Maynard's
+weights.
 
 For `k ≥ 1` shifts `h₀ < ⋯ < h_{k-1}` (the elements of `H` in increasing order) the weights are
 `w_N(n) = 1[n ≡ v₀ (W)] (∑_{dᵢ ∣ n + hᵢ} λ_d)²` with `W = D#`, `D = sieveD (max H) N`, Maynard's
@@ -55,8 +56,23 @@ these weights the file proves
 
 With no shifts (`k = 0`) the weights `w_N(n) = 1` suffice.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
-of arXiv:1311.4600v3), Proposition 4.1 and Section 5.
+What is cited and what is derived here. Maynard's Proposition 4.1 takes a fixed smooth profile `F`
+supported on the simplex `R_k`, assumes `I_k(F) ≠ 0` and `J_k^{(m)}(F) ≠ 0` for each `m`, and states
+`S₁` and `S₂` multiplicatively, as `(1 + o(1))` times their main terms, under the level of
+distribution (1.3). The profiles here are smooth with closed support in the interior of `R_k`, a
+restriction of his class, and only `I_k(F) ≠ 0` is assumed. The limits of the normalised sums
+make sense, and are proved here, also when some or all of the marginal integrals
+`J_k^{(m)}(F)` vanish, and for `k = 0`; these two extensions are derived here, from the main terms
+with additive error terms of Maynard's Lemmas 6.2 and 6.3, which assume no nonvanishing. The
+hypothesis is Polymath8b's dyadic von Mangoldt estimate rather than (1.3), and the sums are
+proved first with the weight `Λ(n + h_m)` and then with the prime indicator.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Proposition 4.1, Sections 5 and
+  6)][maynard2015smallgaps]
+* [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many
+  primes* (Claim 2.2)][polymath2014variants]
 -/
 
 /-!
@@ -76,8 +92,8 @@ Elementary facts used to prove the limits of Maynard's Proposition 4.1:
 * `sieveWeight_le`: the size of the sieve weight;
 * `exists_shiftDiscMax_eq`: residues attaining the maximal shifted discrepancy.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
-of arXiv:1311.4600v3), Section 5.
+Source: [J. Maynard, *Small gaps between primes* (Sections 4 and 5)][maynard2015smallgaps]; the
+explicit forms of these facts are derived here.
 -/
 
 @[expose] public section
@@ -88,8 +104,10 @@ open Finset Filter Topology
 
 /-- **Choice of the residue class `v₀`.** If the shifts `h₀, …, h_{k-1}` miss some residue class
 modulo every prime `p`, then for every `D` there is `v₀` with `v₀ + hᵢ` coprime to the
-primorial `D#` for every `i` (Chinese remainder theorem; Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Section 4, the choice of `v₀`). -/
+primorial `D#` for every `i` (Chinese remainder theorem).
+
+Source: [J. Maynard, *Small gaps between primes* (Section 4, the choice of
+`v₀`)][maynard2015smallgaps]. -/
 private theorem exists_forall_coprime_add_primorial {k : ℕ} (h : Fin k → ℕ)
     (hadm : ∀ p : ℕ, p.Prime → ∃ r : ZMod p, ∀ i, (h i : ZMod p) ≠ r) (D : ℕ) :
     ∃ v : ℕ, ∀ i, Nat.Coprime (v + h i) (primorial D) := by
@@ -379,10 +397,10 @@ end
 /-!
 ## Maynard's sieve asymptotics with no shifts
 
-The case `k = 0` of Maynard's Proposition 4.1: with no shifts the sieve sums are trivial.
+The limits of `MaynardAsymptotics` for the empty set of shifts (`k = 0`): with no shifts the
+sieve sums are trivial. Maynard does not treat this case; it is an extension derived here.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Proposition 4.1.
+Source: derived here.
 -/
 
 @[expose] public section
@@ -400,8 +418,9 @@ private theorem maynardI_pos_of_isSmoothMaynardProfile {k : ℕ} {F : (Fin k →
 
 /-- **Maynard's sieve asymptotics without shifts.** For the empty set of shifts (`k = 0`), every
 smooth Maynard profile `F` and every `θ, δ`, the weights `w_N(n) = 1` and the normalisation
-`B(N) = N / I_0(F)` satisfy `S₁ / B → I_0(F)` and `S₂ / B = 0 → (θ/2 - δ) · 0`, as in the case
-`k = 0` of Maynard's Proposition 4.1 (*Small gaps between primes*, arXiv:1311.4600v3). -/
+`B(N) = N / I_0(F)` satisfy `S₁ / B → I_0(F)` and `S₂ / B = 0 → (θ/2 - δ) · 0`.
+
+Source: derived here; Maynard's Proposition 4.1 does not treat `k = 0`. -/
 private theorem maynardAsymptotics_zero (θ δ : ℝ) (H : Finset ℕ) (hH : H.card = 0)
     (F : (Fin 0 → ℝ) → ℝ) (hF : MathlibExt.NumberTheory.MaynardSieve.IsSmoothMaynardProfile 0 F) :
     ∃ (w : ℕ → ℕ → ℝ) (B : ℕ → ℝ), (∀ N n, 0 ≤ w N n) ∧ (∀ᶠ N in atTop, 0 < B N) ∧
@@ -438,8 +457,8 @@ With the weights of `MathlibExt.NumberTheory.MaynardSieve.Weights`,
 `(N / W) Q₁` with `Q₁ / (φ(W) L / W)^k → I_k(F)` (`tendsto_sieveQ₁_div`), and the error
 `(∑_d |λ_d|)²` is `O((log N)^a N^{θ - 2δ})`, which is `o(B_N)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
-of arXiv:1311.4600v3), Lemma 5.1 and Lemma 6.2.
+Source: [J. Maynard, *Small gaps between primes* (Lemmas 5.1 and 6.2)][maynard2015smallgaps]; the
+explicit error terms and the normalised limit are derived here.
 -/
 
 @[expose] public section
@@ -465,8 +484,9 @@ With `w_N(n) = 1[n ≡ v₀ (W_N)] (∑_{dᵢ ∣ n + hᵢ} λ_d)²` for Maynard
 `λ = sieveCoeff k F θ δ h₀ N` at level `M_N = sieveLevel θ δ N` and `W_N = (sieveD h₀ N)#`,
 `(∑_{N ≤ n < 2N} w_N(n)) / B_N → I_k(F)` with `B_N = sieveNorm k θ δ h₀ N`.
 
-Source: J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Proposition 4.1 (first
-asymptotic), via Lemmas 5.1 and 6.2. -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1, first asymptotic; Lemmas 5.1
+and 6.2)][maynard2015smallgaps]; the normalised limit for profiles with closed support in the
+interior of `R_k` and `I_k(F) ≠ 0` is derived here. -/
 private theorem tendsto_sum_sieveWeight_div_sieveNorm {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : IsSmoothMaynardProfile k F) {θ δ : ℝ} (hα : 0 < θ / 2 - δ) (hα1 : θ / 2 - δ < 1 / 2)
     {h : Fin k → ℕ} (hinj : Function.Injective h) {h₀ : ℕ} (hh : ∀ i, h i ≤ h₀)
@@ -527,9 +547,11 @@ end
 From Mathlib's prime number theorem in Chebyshev's form `ψ(x) ~ x`
 (`Chebyshev.isEquivalent_psi_id`) this section derives the average `(∑_{n < M} Λ(n)) / M → 1`
 over the natural numbers, and, for every fixed shift `h`, the limit
-`(∑_{N ≤ n < 2N} Λ(n + h)) / N → 1`. The last statement is the main term `N / φ(q)` with
-`q = 1` in the proof of Lemma 5.2 of J. Maynard, *Small gaps between primes*,
-Ann. of Math. 181 (2015) 383–413.
+`(∑_{N ≤ n < 2N} Λ(n + h)) / N → 1`. The last statement plays the role of
+`X_N = N / log N + O(N / (log N)²)` at the end of Maynard's proof of his Lemma 5.2.
+
+Sources: [H. Davenport, *Multiplicative Number Theory* (Chapter 18)][davenport1980multiplicative];
+[J. Maynard, *Small gaps between primes* (proof of Lemma 5.2)][maynard2015smallgaps].
 -/
 
 @[expose] public section
@@ -542,8 +564,9 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 $$\frac{1}{M} \sum_{0 \le n < M} \Lambda(n) \to 1$$
 as the natural number $M$ tends to infinity.
 
-Source: the prime number theorem (J. Hadamard, 1896; C. de la Vallée Poussin, 1896), in the
-form $\psi(x) \sim x$. -/
+Source: [H. Davenport, *Multiplicative Number Theory* (Chapter 18)][davenport1980multiplicative],
+the prime number theorem in the form $\psi(x) \sim x$; the average over the natural numbers is
+derived here. -/
 private theorem tendsto_sum_range_vonMangoldt_div :
     Tendsto (fun M : ℕ => (∑ n ∈ Finset.range M, ArithmeticFunction.vonMangoldt n) / M)
       atTop (𝓝 1) := by
@@ -567,9 +590,9 @@ $$\frac{1}{N} \sum_{N \le n < 2N} \Lambda(n + h) \to 1$$
 as the natural number $N$ tends to infinity. Equivalently,
 $\psi(2N + h - 1) - \psi(N + h - 1) \sim N$.
 
-Source: the prime number theorem (J. Hadamard, 1896; C. de la Vallée Poussin, 1896); this is the
-main term $N / \varphi(q)$ for $q = 1$ in the proof of Lemma 5.2 of J. Maynard, *Small gaps
-between primes*, Ann. of Math. 181 (2015) 383–413. -/
+Source: [H. Davenport, *Multiplicative Number Theory* (Chapter 18)][davenport1980multiplicative],
+the prime number theorem in the form $\psi(x) \sim x$; the shifted dyadic form is derived
+here. -/
 private theorem tendsto_sum_Ico_vonMangoldt_add_div (h : ℕ) :
     Tendsto (fun N : ℕ =>
         (∑ n ∈ Finset.Ico N (2 * N), ArithmeticFunction.vonMangoldt (n + h)) / N)
@@ -613,8 +636,9 @@ Elliott–Halberstam estimate at level `θ - δ`. The main term is `(T_m / φ(W)
 (`tendsto_sieveQ₂_div`); the discrepancy part of the error is controlled by the level of
 distribution and the rest by `(∑_d |λ_d|)²`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
-of arXiv:1311.4600v3), Lemma 5.2 and Lemma 6.3.
+Source: [J. Maynard, *Small gaps between primes* (Lemmas 5.2 and 6.3)][maynard2015smallgaps],
+there with the prime indicator `χ_ℙ(n + h_m)` and the level of distribution (1.3); the von Mangoldt
+version under Polymath8b's dyadic estimate is derived here.
 -/
 
 @[expose] public section
@@ -758,8 +782,9 @@ every `v₀ N + hᵢ` coprime to `W_N = (sieveD h₀ N)#`. With the weights `w_N
 `tendsto_sum_sieveWeight_div_sieveNorm`, for every `m`,
 `(∑_{N ≤ n < 2N} w_N(n) Λ(n + h_m)) / (B_N log N) → (θ/2 - δ) J_k^{(m)}(F)`.
 
-Source: J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Lemma 5.2, Lemma 6.3 and
-the proof of Proposition 4.1. -/
+Source: [J. Maynard, *Small gaps between primes* (Lemmas 5.2 and 6.3)][maynard2015smallgaps],
+there with the prime indicator `χ_ℙ(n + h_m)`; the von Mangoldt version and the normalised limit
+are derived here. -/
 private theorem tendsto_sum_sieveWeight_mul_vonMangoldt_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : IsSmoothMaynardProfile k F) {θ δ : ℝ} (hδ : 0 < δ) (hδθ : δ < θ / 2) (hθ1 : θ ≤ 1)
     (hEH : ElliottHalberstamAt (θ - δ)) {h : Fin k → ℕ} (hinj : Function.Injective h)
@@ -905,8 +930,8 @@ assuming the Elliott–Halberstam estimate at level `θ - δ`. The von Mangoldt 
 (1_ℙ + 1_{proper prime power})`, and proper prime powers contribute `O(N^{3/4 + o(1)})`
 because `w_N(n) ≪ N^{1/4 + o(1)}` by the divisor bound.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
-of arXiv:1311.4600v3), proof of Proposition 4.1 (Section 5).
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1)][maynard2015smallgaps]; the
+passage from the von Mangoldt weight to the prime indicator is derived here.
 -/
 
 @[expose] public section
@@ -965,8 +990,7 @@ private theorem pp_aux {PP c w B KB ℓ N sq lg KL lm Cd Y c34 R34 : ℝ} {a b k
 with `n + h_m` a proper prime power is `o(B_N)`:
 `(∑_{N ≤ n < 2N} 1[n + h_m proper prime power] w_N(n)) / B_N → 0`.
 
-Source: J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of Proposition 4.1
-(the prime powers in Lemma 5.2 have negligible contribution). -/
+Source: derived here. Maynard's sums use the prime indicator, so no prime powers occur there. -/
 private theorem tendsto_sum_properPrimePow_mul_sieveWeight_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : IsSmoothMaynardProfile k F) {θ δ : ℝ} (hα : 0 < θ / 2 - δ) (hα1 : θ / 2 - δ ≤ 1)
     {h : Fin k → ℕ} {h₀ : ℕ} (hh : ∀ i, h i ≤ h₀) (v₀ : ℕ → ℕ) (m : Fin k) :
@@ -1069,8 +1093,10 @@ at level `θ - δ`. Let `h : Fin k → ℕ` be injective with `hᵢ ≤ h₀` an
 `B_N` of `tendsto_sum_sieveWeight_div_sieveNorm`, for every `m`,
 `(∑_{N ≤ n < 2N} 1_ℙ(n + h_m) w_N(n)) / B_N → (θ/2 - δ) J_k^{(m)}(F)`.
 
-Source: J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Proposition 4.1 (second
-asymptotic), via Lemmas 5.2 and 6.3. -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1, second asymptotic; Lemmas 5.2
+and 6.3)][maynard2015smallgaps]; the normalised limit, one shift at a time, for profiles with
+closed support in the interior of `R_k`, `I_k(F) ≠ 0` and possibly vanishing `J_k^{(m)}(F)`, is
+derived here. -/
 private theorem tendsto_sum_indicator_prime_mul_sieveWeight_div {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : IsSmoothMaynardProfile k F) {θ δ : ℝ} (hδ : 0 < δ) (hδθ : δ < θ / 2) (hθ1 : θ ≤ 1)
     (hEH : ElliottHalberstamAt (θ - δ)) {h : Fin k → ℕ} (hinj : Function.Injective h)
@@ -1142,17 +1168,27 @@ open Finset Filter Topology MathlibExt.NumberTheory.GPYMaynard MathlibExt.Number
 open MetaMathlibExt.NumberTheory.PrimeCounting
   WantedExt.NumberTheory.Polymath8b
 
-/-- **Maynard's sieve asymptotics from a level of distribution (the existential form of the
-conclusion of Proposition 4.1, proved by building Maynard's weights).** Let `0 < θ ≤ 1` and
-suppose that the Elliott–Halberstam estimate holds at every level `θ'` with `0 < θ' < θ`. Then
-Maynard's sieve asymptotics hold at level `θ`: for every admissible set `H` of `k` non-negative
-integers, every smooth Maynard profile `F` and every `0 < δ < θ/2` there are weights
-`w_N(n) ≥ 0` and normalisations `B(N)`, with `B(N) > 0` for all large `N`, such that
+/-- **Maynard's sieve asymptotics from a level of distribution.** Let `0 < θ ≤ 1` and suppose
+that the Elliott–Halberstam estimate holds at every level `θ'` with `0 < θ' < θ`. Then Maynard's
+sieve asymptotics hold at level `θ`: for every `k ≥ 0`, every admissible set `H` of `k`
+non-negative integers, every smooth Maynard profile `F` (infinitely differentiable, closed
+support in the interior of the simplex `R_k`, `I_k(F) ≠ 0`; the marginal integrals
+`J_k^{(m)}(F)` may vanish) and every `0 < δ < θ/2` there are weights `w_N(n) ≥ 0` and
+normalisations `B(N)`, with `B(N) > 0` for all large `N`, such that
 `(1/B) ∑_{N ≤ n < 2N} w_N(n) → I_k(F)` and
 `(1/B) ∑_{N ≤ n < 2N} (∑_{h ∈ H} 1_ℙ(n + h)) w_N(n) → (θ/2 - δ) ∑_m J_k^{(m)}(F)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), Proposition 4.1. -/
+Sources: [J. Maynard, *Small gaps between primes* (Proposition 4.1; Lemmas 6.2 and
+6.3)][maynard2015smallgaps]; [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded
+intervals containing many primes* (Claim 2.2)][polymath2014variants] for the hypothesis. The
+extensions to vanishing `J_k^{(m)}(F)` and to `k = 0` are derived here.
+
+Source claims: Maynard's Proposition 4.1 concerns his specific sieve weights for a fixed smooth
+`F` supported on `R_k` with `I_k(F) ≠ 0` and `J_k^{(m)}(F) ≠ 0` for each `m`, assumes the primes
+have level of distribution `θ` in the sense of his (1.3), and states
+`S₁ = (1 + o(1)) φ(W)^k N (log R)^k I_k(F) / W^{k+1}` and
+`S₂ = (1 + o(1)) φ(W)^k N (log R)^{k+1} ∑_m J_k^{(m)}(F) / (W^{k+1} log N)` with
+`R = N^{θ/2 - δ}`. -/
 theorem maynardAsymptotics_of_level (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
     (hlevel : ∀ θ' : ℝ, 0 < θ' → θ' < θ →
       WantedExt.NumberTheory.Polymath8b.ElliottHalberstamAt θ') :

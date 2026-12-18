@@ -26,9 +26,8 @@ import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 /-!
 # Small gaps between primes: Maynard's and GPY's theorems
 
-Statements from J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), and D. A. Goldston, J. Pintz and C. Y. Yıldırım,
-*Primes in tuples I*, Ann. of Math. 170 (2009), 819-862 (numbering of arXiv:math/0508185v1).
+Statements from Maynard's *Small gaps between primes* and from Goldston, Pintz and Yıldırım's
+*Primes in tuples I* (see the references below).
 
 Throughout, `p_n = Nat.nth Nat.Prime n` is the `n`-th prime counted from `p_0 = 2`, and a
 statement `lim inf_n (p_{n+m} - p_n) ≤ B` is written `∃ᶠ n in atTop, p_{n+m} - p_n ≤ B`.
@@ -45,8 +44,16 @@ The unconditional theorems use the level of distribution `θ < 1/2` that the Bom
 theorem (`MetaMathlibExt.NumberTheory.PrimeCounting.bombieriVinogradov`) gives
 (`MathlibExt.NumberTheory.MaynardSmallGaps.elliottHalberstamAt_of_bombieriVinogradovBound`). Every
 theorem goes through Maynard's sieve asymptotics at a level of distribution
-(`MathlibExt.NumberTheory.MaynardSieve.maynardAsymptotics_of_level`, the existential form of the
-conclusion of his Proposition 4.1, proved by building his weights) and the reductions below.
+(`MathlibExt.NumberTheory.MaynardSieve.maynardAsymptotics_of_level`: the limits of his
+Proposition 4.1 in existential form, for smooth profiles with closed support in the interior of
+the simplex and `I_k(F) ≠ 0`, proved by building his weights) and the reductions below.
+
+## References
+
+* [J. Maynard, *Small gaps between primes*][maynard2015smallgaps]
+* [D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*][goldston2009primestuples]
+* [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many
+  primes* (Claim 2.2)][polymath2014variants]
 -/
 
 /-!
@@ -56,13 +63,14 @@ The combinatorial and limiting steps between weights with Maynard's sieve asympt
 (`MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics θ`) and the theorems of Maynard's paper:
 if `ρ < θ M_k / 2` and `H` is an admissible set of `k` shifts, infinitely many `n` have more than
 `ρ` of the `n + h`, `h ∈ H`, prime (Maynard's Proposition 4.2, with a smooth profile approximating
-`M_k`); `M_k → ∞`; the Bombieri–Vinogradov theorem gives level `1/2`; subsets and translates of
+`M_k`, whose closed support lies in the interior of the simplex: this approximation is derived
+here); `M_k → ∞`; the Bombieri–Vinogradov theorem gives level `1/2`; subsets and translates of
 admissible sets are admissible, the number of prime translates is monotone in the set of shifts,
 and infinitely many prime-rich translates give one `m`-subset with infinitely many prime
 translates.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering of
-arXiv:1311.4600v3), Propositions 4.1-4.3 and Section 4.
+Source: [J. Maynard, *Small gaps between primes* (Propositions 4.1–4.3 and Section
+4)][maynard2015smallgaps].
 -/
 
 @[expose] public section
@@ -100,8 +108,10 @@ private theorem primeShiftCount_mono {H' H : Finset ℕ} (h : H' ⊆ H) (n : ℕ
 
 /-- **One `m`-subset catches infinitely many prime translates.** If infinitely many `n` have at
 least `m` of the `n + h`, `h ∈ H`, prime, then some `m`-element subset `B ⊆ H` has `n + b` prime
-for every `b ∈ B` for infinitely many `n` (pigeonhole over the finitely many `m`-subsets of `H`;
-Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of Theorem 1.2). -/
+for every `b ∈ B` for infinitely many `n` (pigeonhole over the finitely many `m`-subsets of `H`).
+
+Source: [J. Maynard, *Small gaps between primes* (Section 4, proof of Theorem
+1.2)][maynard2015smallgaps]. -/
 private theorem exists_subset_card_eq_infinite_of_infinite_le_primeShiftCount (H : Finset ℕ) (m : ℕ)
     (h : {n : ℕ | m ≤ primeShiftCount H n}.Infinite) :
     ∃ B ⊆ H, B.card = m ∧ {n : ℕ | ∀ b ∈ B, (n + b).Prime}.Infinite := by
@@ -131,8 +141,12 @@ private theorem exists_subset_card_eq_infinite_of_infinite_le_primeShiftCount (H
 that Maynard's sieve asymptotics hold at level `θ`, let `H` be an admissible set of `k = #H`
 non-negative integers and let `ρ` be real with `2ρ / θ < M_k`. Then infinitely many `n` have more
 than `ρ` of the `n + h`, `h ∈ H`, prime. A smooth profile with ratio above `2ρ / θ` exists because
-smooth profiles supported in the interior of the simplex approximate `M_k` (Maynard, *Small gaps
-between primes*, arXiv:1311.4600v3, Proposition 4.2 and its proof). -/
+smooth profiles with closed support in the interior of the simplex approximate `M_k`.
+
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.2 and its
+proof)][maynard2015smallgaps], whose proof approximates a Riemann-integrable profile by a smooth
+one; the approximation by smooth profiles with closed support in the interior of the simplex is
+derived here. -/
 private theorem infinite_lt_primeShiftCount_of_maynardAsymptotics {θ : ℝ} (hθ : 0 < θ)
     (hMA : MaynardAsymptotics θ) (H : Finset ℕ)
     (hH : MetaMathlibExt.IsAdmissibleFinset (H.image fun h : ℕ => (h : ℤ))) (ρ : ℝ)
@@ -152,8 +166,9 @@ private theorem infinite_lt_primeShiftCount_of_maynardAsymptotics {θ : ℝ} (h�
   linarith
 
 /-- **`M_k` tends to infinity.** For every real `c` there is `K` with `c < M_k` for all `k ≥ K`;
-this follows from `M_k > log k - 2 log log k - 2` for large `k` (Maynard, *Small gaps between
-primes*, arXiv:1311.4600v3, Proposition 4.3(3)). -/
+this follows from `M_k > log k - 2 log log k - 2` for large `k`.
+
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.3(3))][maynard2015smallgaps]. -/
 private theorem exists_lt_maynardM (c : ℝ) : ∃ K : ℕ, ∀ k : ℕ, K ≤ k → c < maynardM k := by
   obtain ⟨K₀, hK₀⟩ := WantedExt.NumberTheory.MaynardVariationalBounds.eventually_log_sub_lt_maynardM
   have hlog : Tendsto (fun k : ℕ => Real.log k) atTop atTop :=
@@ -175,8 +190,10 @@ private theorem exists_lt_maynardM (c : ℝ) : ∃ K : ℕ, ∀ k : ℕ, K ≤ k
 and Maynard's sieve asymptotics hold at every level `θ ≤ 1` at which the primes have level of
 distribution `θ'` for all `θ' < θ`, then Maynard's sieve asymptotics hold at level `1/2`: the
 Bombieri–Vinogradov theorem says that the primes have level of distribution `θ` for every
-`θ < 1/2` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, the paragraph after
-display (1.3)). -/
+`θ < 1/2`.
+
+Source: [J. Maynard, *Small gaps between primes* (the paragraph after
+(1.3))][maynard2015smallgaps]. -/
 private theorem maynardAsymptotics_half_of_bombieriVinogradovBound (hBV : BombieriVinogradovBound)
     (hMay : ∀ θ : ℝ, 0 < θ → θ ≤ 1 →
       (∀ θ' : ℝ, 0 < θ' → θ' < θ → WantedExt.NumberTheory.Polymath8b.ElliottHalberstamAt θ') →
@@ -202,10 +219,9 @@ of any large finite set of integers have infinitely many prime translates); his 
 (`lim inf (p_{n+2} - p_n) ≤ 600` under Elliott–Halberstam); and the two sentences of Goldston,
 Pintz and Yıldırım's Theorem 1.
 
-Sources: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
-of arXiv:1311.4600v3), Theorems 1.1, 1.2 and 1.4 and Section 4; D. A. Goldston, J. Pintz and
-C. Y. Yıldırım, *Primes in tuples I*, Ann. of Math. 170 (2009), 819-862 (arXiv:math/0508185v1),
-Theorem 1.
+Sources: [J. Maynard, *Small gaps between primes* (Theorems 1.1, 1.2 and 1.4 and Section
+4)][maynard2015smallgaps]; [D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*
+(Theorem 1)][goldston2009primestuples].
 -/
 
 @[expose] public section
@@ -441,8 +457,10 @@ private theorem infinite_of_four_mul_lt (hMA : MaynardAsymptotics (1 / 2)) (H : 
 /-- **Maynard–Tao theorem, conditional form.** Assuming the Bombieri–Vinogradov bound and
 Maynard's sieve asymptotics at every level of distribution `θ ≤ 1`, for every natural number `m`
 there is `B` such that `p_{n+m} - p_n ≤ B` for infinitely many `n`, where `p_n` is the `n`-th
-prime counted from `p_0 = 2` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3,
-abstract and Theorem 1.1). -/
+prime counted from `p_0 = 2`.
+
+Source: [J. Maynard, *Small gaps between primes* (abstract and Theorem
+1.1)][maynard2015smallgaps]. -/
 private theorem frequently_nth_prime_add_sub_le_of_exists_of_bombieriVinogradovBound
     (hBV : BombieriVinogradovBound)
     (hMay : ∀ θ : ℝ, 0 < θ → θ ≤ 1 → (∀ θ' : ℝ, 0 < θ' → θ' < θ → ElliottHalberstamAt θ') →
@@ -458,7 +476,10 @@ private theorem frequently_nth_prime_add_sub_le_of_exists_of_bombieriVinogradovB
   exact infinite_of_four_mul_lt hMA H hadm m (by rw [hcard]; exact hK _ (le_max_left _ _))
 
 /-- The large-`m` case of Theorem 1.1: with `k = ⌈e⁶ m² e^{4m}⌉` and an admissible `k`-set of
-diameter `O(k log k)`. -/
+diameter `O(k log k)`.
+
+Source: [J. Maynard, *Small gaps between primes* (Section 4, proof of Theorem
+1.1)][maynard2015smallgaps]; the explicit choice of `k` is derived here. -/
 private theorem large_m (hMA : MaynardAsymptotics (1 / 2)) :
     ∃ m₀ : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ m : ℕ, m₀ ≤ m → ∃ᶠ n in atTop,
       ((Nat.nth Nat.Prime (n + m) - Nat.nth Nat.Prime n : ℕ) : ℝ) ≤
@@ -487,7 +508,9 @@ private theorem large_m (hMA : MaynardAsymptotics (1 / 2)) :
 /-- **Maynard's Theorem 1.1, conditional form.** Assuming the Bombieri–Vinogradov bound and
 Maynard's sieve asymptotics at every level of distribution `θ ≤ 1`, there is an absolute constant
 `C` such that for every natural number `m ≥ 1`, `p_{n+m} - p_n ≤ C m³ e^{4m}` for infinitely many
-`n` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Theorem 1.1). -/
+`n`.
+
+Source: [J. Maynard, *Small gaps between primes* (Theorem 1.1)][maynard2015smallgaps]. -/
 private theorem frequently_nth_prime_add_sub_le_cube_mul_exp_of_bombieriVinogradovBound
     (hBV : BombieriVinogradovBound)
     (hMay : ∀ θ : ℝ, 0 < θ → θ ≤ 1 → (∀ θ' : ℝ, 0 < θ' → θ' < θ → ElliottHalberstamAt θ') →
@@ -531,8 +554,10 @@ Maynard's sieve asymptotics at every level of distribution `θ ≤ 1`, for every
 `m ≥ 1` there are `c > 0` and `r₀` such that for every set `A` of `r ≥ r₀` distinct integers, at
 least `c · C(r, m)` of the `m`-element subsets `B ⊆ A` have infinitely many integers `n` with
 `n + b` prime for every `b ∈ B`; primality of `n + b` is that of the natural number
-`(n + b).toNat` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Theorem 1.2 and its
-proof in Section 4). -/
+`(n + b).toNat`.
+
+Source: [J. Maynard, *Small gaps between primes* (Theorem 1.2 and its proof in Section
+4)][maynard2015smallgaps]. -/
 private theorem exists_pos_mul_choose_le_ncard_prime_translates_of_bombieriVinogradovBound
     (hBV : BombieriVinogradovBound)
     (hMay : ∀ θ : ℝ, 0 < θ → θ ≤ 1 → (∀ θ' : ℝ, 0 < θ' → θ' < θ → ElliottHalberstamAt θ') →
@@ -599,8 +624,10 @@ private theorem exists_pos_mul_choose_le_ncard_prime_translates_of_bombieriVinog
 /-- **Maynard's Theorem 1.4 (second inequality) from the sieve asymptotics.** Assuming Maynard's
 sieve asymptotics at every level of distribution `θ ≤ 1`, the dyadic Elliott–Halberstam conjecture
 implies `p_{n+2} - p_n ≤ 600` for infinitely many `n`: take `θ = 1`, `M₁₀₅ > 4` and Engelsma's
-admissible `105`-tuple of diameter `600` (Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Theorem 1.4 and Proposition 4.3(2)). -/
+admissible `105`-tuple of diameter `600`.
+
+Source: [J. Maynard, *Small gaps between primes* (Theorem 1.4, Proposition 4.3(2) and Section
+4)][maynard2015smallgaps]. -/
 private theorem elliottHalberstam_frequently_nth_prime_add_two_sub_le_600_of_maynardAsymptotics
     (hMay : ∀ θ : ℝ, 0 < θ → θ ≤ 1 → (∀ θ' : ℝ, 0 < θ' → θ' < θ → ElliottHalberstamAt θ') →
       MaynardAsymptotics θ) :
@@ -620,9 +647,11 @@ private theorem elliottHalberstam_frequently_nth_prime_add_two_sub_le_600_of_may
 sieve asymptotics at every level of distribution `θ ≤ 1`: for every `ϑ > 1/2` there is `k₀` such
 that, if the primes have level of distribution `ϑ`, every admissible set `H` of at least `k₀`
 non-negative integers has infinitely many `n` with at least two of the `n + h`, `h ∈ H`, prime.
-Here `k₀` is chosen with `M_k > 4` for all `k ≥ k₀` (Goldston, Pintz and Yıldırım, *Primes in
-tuples I*, arXiv:math/0508185v1, Theorem 1; Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, Propositions 4.2 and 4.3(3)). -/
+Here `k₀` is chosen with `M_k > 4` for all `k ≥ k₀`.
+
+Sources: [D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I* (Theorem
+1)][goldston2009primestuples]; [J. Maynard, *Small gaps between primes* (Propositions 4.2 and
+4.3(3))][maynard2015smallgaps]. -/
 private theorem exists_card_two_le_primeShiftCount_of_level_gt_half_of_maynardAsymptotics
     (hMay : ∀ θ : ℝ, 0 < θ → θ ≤ 1 → (∀ θ' : ℝ, 0 < θ' → θ' < θ → ElliottHalberstamAt θ') →
       MaynardAsymptotics θ) (ϑ : ℝ) (hϑ : 1 / 2 < ϑ) :
@@ -648,8 +677,11 @@ private theorem exists_card_two_le_primeShiftCount_of_level_gt_half_of_maynardAs
 sieve asymptotics at every level of distribution `θ ≤ 1`: if the primes have level of distribution
 `ϑ ≥ 0.971`, then every admissible set `H` of at least `6` non-negative integers has infinitely
 many `n` with at least two of the `n + h`, `h ∈ H`, prime; it suffices that
-`M₆ > 2 / 0.971` (Goldston, Pintz and Yıldırım, *Primes in tuples I*, arXiv:math/0508185v1,
-Theorem 1; Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Proposition 4.2). -/
+`M₆ > 2 / 0.971`.
+
+Sources: [D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I* (Theorem
+1)][goldston2009primestuples]; [J. Maynard, *Small gaps between primes* (Proposition
+4.2)][maynard2015smallgaps]. -/
 private theorem two_le_primeShiftCount_infinite_of_level_ge_of_maynardAsymptotics
     (hMay : ∀ θ : ℝ, 0 < θ → θ ≤ 1 → (∀ θ' : ℝ, 0 < θ' → θ' < θ → ElliottHalberstamAt θ') →
       MaynardAsymptotics θ) (ϑ : ℝ) (hϑ : 0.971 ≤ ϑ)

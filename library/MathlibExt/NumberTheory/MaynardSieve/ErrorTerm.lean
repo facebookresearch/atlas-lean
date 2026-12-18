@@ -25,12 +25,23 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # The level-of-distribution error term in Maynard's Lemma 5.2
 
 Under the Elliott–Halberstam estimate at a level $\theta' > \vartheta$, the sum over squarefree
-moduli $q \le N^{\vartheta}$ of $\tau(q)^c$ times the shifted discrepancy of the primes in a
-residue class modulo $q$ is $O(N / (\log N)^A)$ for every $A > 0$, uniformly in the choice of the
-residue classes.
+moduli $q \le N^{\vartheta}$ of $\tau(q)^c$ times the absolute shifted discrepancy `shiftDisc` in
+a residue class coprime to $q$ is $O(N / (\log N)^A)$ for every $A > 0$, uniformly in the choice
+of the residue classes.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2.
+This follows the treatment of the error terms in Maynard's proof of his Lemma 5.2 (displays
+(5.19) and (5.20): Cauchy–Schwarz, the trivial bound and the level of distribution). There the
+error term is $E(N, q)$ of display (5.16), with the prime indicator over the unshifted interval,
+weighted by $\tau_{3k}(q)$, under the level of distribution (1.3). The signed, shifted von
+Mangoldt discrepancy and the weight $\tau(q)^c$ are derived here, and the hypothesis is the dyadic
+Elliott–Halberstam estimate of Polymath8b.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2, (5.16), (5.19),
+  (5.20))][maynard2015smallgaps]
+* [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many
+  primes* (Claim 2.2)][polymath2014variants]
 -/
 
 /-!
@@ -39,9 +50,9 @@ Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-4
 A polylogarithmic bound for $\sum_{q \le Q} \mu(q)^2 \tau(q)^c / \varphi(q)$, from the Euler
 product over the primes up to $Q$ and Chebyshev's bound for the reciprocals of the primes.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2.
--/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.20))][maynard2015smallgaps], which uses such a sum with $\tau_{3k}(r)^2$; this bound is derived
+here. -/
 
 @[expose] public section
 
@@ -178,8 +189,9 @@ $\varphi$ is Euler's totient function.
 The proof bounds the sum by the Euler product $\prod_{p \le Q} (1 + 2^c/(p-1))$ and uses
 Chebyshev's bound $\sum_{y < p \le y^2} 1/p \le 16$.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.20))][maynard2015smallgaps], which bounds such a sum with $\tau_{3k}(r)^2$ in place of
+$\tau(q)^c$; this bound and its proof are derived here. -/
 private theorem exists_sum_moebius_sq_mul_card_divisors_pow_div_totient_le (c : ℕ) :
     ∃ C B : ℝ, 0 ≤ C ∧ 0 ≤ B ∧ ∀ Q : ℕ, 2 ≤ Q →
       ∑ q ∈ Finset.Icc 1 Q, ((ArithmeticFunction.moebius q : ℤ) : ℝ) ^ 2 *
@@ -321,7 +333,7 @@ private theorem final_bound {X C₁ CE B A ℓ N : ℝ} (hX : 0 ≤ X) (hC₁ : 
         gcongr; nlinarith
     _ = _ := by ring
 
-/-- **The level-of-distribution error term in Maynard's Lemma 5.2.** Let
+/-- **The level-of-distribution error term for the shifted discrepancies.** Let
 $0 < \vartheta < \theta' \le 1$ and assume the Elliott–Halberstam estimate at level $\theta'$.
 Let $h$ and $c$ be natural numbers and let $A > 0$ be real. Then there is a real number $C$ such
 that for every sufficiently large natural number $N$ and every $a : \mathbb{N} \to \mathbb{N}$
@@ -335,8 +347,17 @@ The proof combines the Cauchy–Schwarz inequality, the trivial bound for each d
 polylogarithmic bound for $\sum_{q} \mu(q)^2 \tau(q)^{2c} / \varphi(q)$ and the
 Elliott–Halberstam estimate for the modulus cutoff $\lfloor x^{\vartheta} \rfloor$.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2. -/
+Sources: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.19)–(5.20))][maynard2015smallgaps] for the method; [D. H. J. Polymath, *Variants of the Selberg
+sieve, and bounded intervals containing many primes* (Claim 2.2)][polymath2014variants] for the
+hypothesis. This version, for the signed, shifted von Mangoldt discrepancy `shiftDisc` with the
+weight $\tau(q)^c$, is derived here.
+
+Source claims: Maynard bounds
+$\sum_{r < R^2 W} \mu(r)^2 \tau_{3k}(r) E(N, r)$ for his error term $E(N, r)$ of display (5.16),
+which counts primes with the prime indicator over the unshifted interval $N \le n < 2N$ and is $1$
+plus a supremum of absolute errors, assuming level of distribution in the form of his display
+(1.3). -/
 theorem sum_moebius_sq_mul_card_divisors_pow_mul_abs_shiftDisc_le {ϑ θ' : ℝ} (hϑ : 0 < ϑ)
     (hϑθ : ϑ < θ') (hθ : θ' ≤ 1) (hEH : ElliottHalberstamAt θ') (h c : ℕ) {A : ℝ}
     (hA : 0 < A) :

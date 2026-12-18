@@ -21,12 +21,21 @@ import Mathlib.Tactic
 /-!
 # Shifted discrepancies of primes in residue classes
 
-The error term in the residue class of $a$ modulo $q$ for the primes $n + h$ with
-$N \le n < 2N$, weighted by the von Mangoldt function: its relation to the dyadic discrepancy of
-Polymath8b's Elliott–Halberstam estimate, and its trivial bound.
+The signed error term `shiftDisc` in the residue class of $a$ modulo $q$ for the shifted values
+$n + h$ with $N \le n < 2N$, weighted by the von Mangoldt function: its relation to the dyadic
+discrepancy of Polymath8b's Elliott–Halberstam estimate, and its trivial bound.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2.
+Maynard's proof of his Lemma 5.2 bounds the error terms of his sieve sums by the error term
+$E(N, q)$ of his display (5.16), which counts primes with the prime indicator over the unshifted
+interval $N \le n < 2N$ and is $1$ plus a supremum of absolute errors, so $E(N, q) \ge 1$. The
+signed, shifted von Mangoldt version here, which also weighs prime powers, subtracts the mean
+over the classes coprime to $q$ and vanishes for $q = 1$, follows his method but is derived here.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2, (5.16))][maynard2015smallgaps]
+* [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many
+  primes* (Claim 2.2)][polymath2014variants]
 -/
 
 @[expose] public section
@@ -39,12 +48,19 @@ open MathlibExt.NumberTheory.PrimeDistribution
 this is
 $$\sum_{\substack{N \le n < 2N \\ n + h \equiv a \pmod{q}}} \Lambda(n + h) -
 \frac{1}{\varphi(q)} \sum_{\substack{N \le n < 2N \\ \gcd(n + h, q) = 1}} \Lambda(n + h),$$
-where $\Lambda$ is the von Mangoldt function and $\varphi$ is Euler's totient function. It is the
-error term in the residue class $a$ modulo $q$ for the primes $n + h$ with $N \le n < 2N$, whose
-average over $q$ is controlled in the proof of Lemma 5.2 of Maynard.
+where $\Lambda$ is the von Mangoldt function and $\varphi$ is Euler's totient function. It is
+signed, counts prime powers with their weight $\Lambda$, and is $0$ for $q = 1$. For $q = 0$,
+Lean's conventions $m \bmod 0 = m$ and $1 / \varphi(0) = 1 / 0 = 0$ make it $\Lambda(a)$ if
+$N + h \le a < 2N + h$ and $0$ otherwise.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2)][maynard2015smallgaps]; the
+signed, shifted von Mangoldt version is derived here.
+
+Source claims: Maynard's error term (5.16) is
+$$E(N, q) = 1 + \sup_{\gcd(a, q) = 1} \Bigl|\sum_{\substack{N \le n < 2N \\ n \equiv a \pmod{q}}}
+\chi_{\mathbb{P}}(n) - \frac{1}{\varphi(q)} \sum_{N \le n < 2N} \chi_{\mathbb{P}}(n)\Bigr|,$$
+with the prime indicator $\chi_{\mathbb{P}}$, the unshifted interval and the mean over all $n$; it
+is at least $1$, also for $q = 1$. -/
 noncomputable def shiftDisc (N h q a : ℕ) : ℝ :=
   ∑ n ∈ Finset.Ico N (2 * N) with (n + h) % q = a % q, ArithmeticFunction.vonMangoldt (n + h) -
     (1 / (Nat.totient q : ℝ)) *
@@ -151,8 +167,11 @@ restricted to the dyadic interval $[x, 2x]$ and $\Delta^*(\cdot\,; q)$ is the la
 discrepancy in a residue class coprime to $q$. The two intervals $[N + h, 2N + h)$ and
 $[N + h, 2N + 2h]$ differ by $h + 1$ integers.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2. -/
+Sources: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.19)–(5.20))][maynard2015smallgaps], where the level of distribution controls the average of the
+error terms (5.16) over the moduli; [D. H. J. Polymath, *Variants of the Selberg sieve, and bounded
+intervals containing many primes* (Claim 2.2)][polymath2014variants] for the dyadic discrepancy.
+This comparison of the shifted discrepancy with the dyadic one is derived here. -/
 theorem sum_abs_shiftDisc_le_averagedDiscrepancy {N : ℕ} (hN : 0 < N) (h : ℕ) {Q₀ Q : ℕ}
     (hQ : Q₀ ≤ Q) (a : ℕ → ℕ) (ha : ∀ q, Nat.Coprime (a q) q) :
     ∑ q ∈ Finset.Icc 1 Q₀, |shiftDisc N h q (a q)| ≤
@@ -212,11 +231,13 @@ private theorem card_filter_shift_mod_le (N h : ℕ) {q : ℕ} (hq : 0 < q) (r :
 /-- **Trivial bound for the shifted discrepancy.** For natural numbers $N$, $h$, $q \ge 1$ and $a$,
 $$|E(N, h, q, a)| \le 2 \left(\frac{N}{\varphi(q)} + 1\right) \log(2N + 2h),$$
 where $E$ is the shifted discrepancy `shiftDisc` and $\varphi$ is Euler's totient function. It
-follows from $\Lambda(m) \le \log m$ and the count $N/q + 2$ of the integers of $[N, 2N)$ in one
-residue class modulo $q$.
+follows from $\Lambda(m) \le \log m$ and the upper bound $N/q + 2$ for the number of integers of
+$[N, 2N)$ in one residue class modulo $q$.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.2. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2)][maynard2015smallgaps],
+which uses the trivial bound $E(N, q) \ll N / \varphi(q)$ for the error term (5.16) before
+display (5.20); this explicit bound for the signed, shifted von Mangoldt version is derived
+here. -/
 theorem abs_shiftDisc_le (N h : ℕ) {q : ℕ} (hq : 0 < q) (a : ℕ) :
     |shiftDisc N h q a| ≤ 2 * (N / Nat.totient q + 1) * Real.log (2 * N + 2 * h) := by
   set L := Real.log (2 * N + 2 * h)

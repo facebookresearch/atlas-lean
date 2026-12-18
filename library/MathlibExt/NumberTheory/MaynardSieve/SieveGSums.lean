@@ -19,20 +19,25 @@ import Mathlib.Tactic
 /-!
 # Maynard's sieve: bounds for the sums of `1 / g`
 
-The function `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`), which is Maynard's multiplicative function on
-squarefree `n`, replaces `φ` in the diagonalisation of the quadratic form `S₂`. This file bounds
+The function `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`), which agrees with Maynard's completely
+multiplicative function `g` (with `g(p) = p - 2`) on squarefree `n` and may differ elsewhere,
+replaces `φ` in the diagonalisation of the quadratic form `S₂`. This file bounds
 the sums of `1 / g` appearing in the error terms there:
 
 * `sieveG_le_totient`, `sieveG_mul_le_totient_sq`: `g(n) ≤ φ(n)` and `g(n) n ≤ φ(n)²` for squarefree
   `n`;
-* `sumInvGSq_le`: `∑_{s ≤ M} μ(s)² / g(s)² ≤ e⁶`;
+* `sumInvGSq_le`: `∑_{s ≤ M} μ(s)² / g(s)² ≤ e⁶` (the even `s` contribute `0`, since `g(s) = 0`
+  and Lean's division gives `x / 0 = 0`);
 * `sumInvGSqTail_le`: the part of that sum over `s ≥ 2` with all prime factors above `D ≥ 1` is at
   most `6 e⁶ / D`;
 * `sumInvGCoprime_le`: for even `W`, `∑_{u ≤ M, (u, W) = 1} μ(u)² / g(u)` is at most `e³` times
   `∑_{u ≤ M, (u, W) = 1} μ(u)² / φ(u)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Lemma 5.2 and Section 6.
+The explicit constants and their Euler-product proofs are derived here.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (proofs of Lemmas 5.2 and 5.3)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -43,9 +48,9 @@ open Finset
 
 /-- `g(n) ≤ φ(n)` for squarefree `n`, where `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`).
 
-Source: derived here from display (5.21) of J. Maynard, *Small gaps between primes*, Ann. of
-Math. 181 (2015), 383-413 (arXiv:1311.4600v3), which for `dᵢ = eᵢ = n` reads
-`∑_{u ∣ n} g(u) = φ(n)`. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.21))][maynard2015smallgaps], which for `dᵢ = eᵢ = n` gives `∑_{u ∣ n} g(u) = φ(n)`; the
+inequality is derived here. -/
 theorem sieveG_le_totient {n : ℕ} (hn : Squarefree n) : sieveG n ≤ (n.totient : ℝ) := by
   rw [← sum_divisors_sieveG hn]
   exact single_le_sum (fun d _ => sieveG_nonneg d) (Nat.mem_divisors_self n hn.ne_zero)
@@ -53,9 +58,9 @@ theorem sieveG_le_totient {n : ℕ} (hn : Squarefree n) : sieveG n ≤ (n.totien
 /-- `g(n) n ≤ φ(n)²` for squarefree `n`, where `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`): prime by
 prime, `(p - 2) p ≤ (p - 1)²`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.3, which uses `g(p) p / φ(p)² = 1 + O(p⁻²)` after display
-(5.32); the inequality is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.3, after
+(5.32))][maynard2015smallgaps], which uses `g(p) p / φ(p)² = 1 + O(p⁻²)`; the inequality is derived
+here. -/
 theorem sieveG_mul_le_totient_sq {n : ℕ} (hn : Squarefree n) :
     sieveG n * n ≤ (n.totient : ℝ) ^ 2 := by
   have hn' : ((n : ℕ) : ℝ) = ∏ p ∈ n.primeFactors, (p : ℝ) := by
@@ -84,7 +89,10 @@ theorem sieveG_div_totient_sq_mul {a b : ℕ} (h : Nat.Coprime a b) :
       sieveG a / (a.totient : ℝ) ^ 2 * (sieveG b / (b.totient : ℝ) ^ 2) := by
   rw [sieveG_mul h, Nat.totient_mul h, Nat.cast_mul, div_mul_div_comm, mul_pow]
 
-private theorem sieveG_prime {p : ℕ} (hp : p.Prime) : sieveG p = (p : ℝ) - 2 := by
+/-- `g(p) = p - 2` for a prime `p`, where `g(n) = ∏_{q ∣ n} (q - 2)` (`sieveG`).
+
+Source: derived here. -/
+theorem sieveG_prime {p : ℕ} (hp : p.Prime) : sieveG p = (p : ℝ) - 2 := by
   rw [sieveG, Nat.Prime.primeFactors hp, prod_singleton]
 
 private theorem exp_sub_one_le' {t T : ℝ} (ht : 0 ≤ t) (htT : t ≤ T) :
@@ -142,11 +150,11 @@ private theorem invGSq_prime_le {p : ℕ} (hp : p.Prime) :
     norm_num
 
 /-- **`∑ μ² / g²` is bounded**: `∑_{s ≤ M} μ(s)² / g(s)² ≤ e⁶`, where `g(s) = ∏_{p ∣ s} (p - 2)`
-(the terms with `2 ∣ s` vanish since `g(s) = 0` there).
+(the terms with `2 ∣ s` are `0`: there `g(s) = 0`, and Lean's division gives `x / 0 = 0`).
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.2, display (5.25), where this sum is bounded by a constant;
-the bound `e⁶` and its Euler-product proof are derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.25))][maynard2015smallgaps], where this sum is bounded by a constant; the bound `e⁶` and its
+Euler-product proof are derived here. -/
 theorem sumInvGSq_le (M : ℕ) : sumInvGSq M ≤ Real.exp 6 := by
   rw [sumInvGSq]
   simp_rw [moebius_sq_div_sieveG_sq_eq]
@@ -174,11 +182,11 @@ theorem sumInvGSq_le (M : ℕ) : sumInvGSq M ≤ Real.exp 6 := by
     _ = 6 := by norm_num
 
 /-- **Tail of `∑ μ² / g²`**: for `D ≥ 1`, the sum of `μ(s)² / g(s)²` over `2 ≤ s ≤ M` with all
-prime factors above `D` is at most `6 e⁶ / D`, where `g(s) = ∏_{p ∣ s} (p - 2)`.
+prime factors above `D` is at most `6 e⁶ / D`, where `g(s) = ∏_{p ∣ s} (p - 2)` (with
+`x / 0 = 0`, as in `sumInvGSq_le`).
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.2, display (5.25), the sum over `s_{i,j} > D₀`; the explicit
-bound is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.25))][maynard2015smallgaps], the sum over `s_{i,j} > D₀`; the explicit bound is derived here. -/
 theorem sumInvGSqTail_le {D : ℕ} (hD : 1 ≤ D) (M : ℕ) :
     sumInvGSqTail M D ≤ 6 * Real.exp 6 / D := by
   rw [sumInvGSqTail]
@@ -351,9 +359,9 @@ private theorem one_div_sieveG_eq_sum {W u : ℕ} (h2W : 2 ∣ W) (hs : Squarefr
 `g(u) = ∏_{p ∣ u} (p - 2)`: write `1 / g = (1 / (g φ)) ∗ (1 / φ)` on squarefree `u` coprime to `W`
 and bound `∑_d μ(d)² / (g(d) φ(d)) ≤ e³` by its Euler product.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.2, displays (5.25) and (5.27), which bound this sum; the
-comparison with `∑ μ(u)² / φ(u)` is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2, (5.25),
+(5.27))][maynard2015smallgaps], which bound this sum; the comparison with `∑ μ(u)² / φ(u)` is
+derived here. -/
 theorem sumInvGCoprime_le {W : ℕ} (h2W : 2 ∣ W) (M : ℕ) :
     sumInvGCoprime M W ≤ Real.exp 3 * sumInvTotientCoprime M W := by
   set f : ℕ → ℝ := fun v =>

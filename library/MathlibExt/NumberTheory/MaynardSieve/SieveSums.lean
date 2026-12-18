@@ -27,12 +27,16 @@ import Mathlib.Tactic
 # Maynard's sieve sums: expansion and counting in residue classes
 
 The sieve weight `w(n) = 1[n ≡ v₀ (mod W)] (∑_{d_i ∣ n + h_i} λ_d)^2` of Maynard's (2.4) and (4.2),
-the expansion of `S₁ = ∑ w(n)` and of `∑ w(n) Λ(n + h_m)` into the quadratic forms of
-Maynard's Lemmas 5.1 and 5.2 with explicit error terms, and the elementary counting facts they
-use (Chinese remainder theorem, counts in residue classes, prime powers).
+the expansion of `S₁ = ∑ w(n)` and of `∑ w(n) Λ(n + h_m)` into the quadratic forms of the proofs
+of Maynard's Lemmas 5.1 and 5.2 with explicit error terms, and the elementary counting facts they
+use (Chinese remainder theorem, counts in residue classes, prime powers). Maynard's `S₂^{(m)}`
+uses the prime indicator `χ_ℙ(n + h_m)`; the von Mangoldt version and the explicit error terms
+are derived here.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Section 5, proofs of Lemmas 5.1 and 5.2.
+## References
+
+* [J. Maynard, *Small gaps between primes* (Sections 2, 4 and 5, proofs of Lemmas 5.1 and
+  5.2)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -116,7 +120,9 @@ private theorem abs_card_Ico_filter_modEq_sub_le (N q v : ℕ) (hq : 0 < q) :
 
 /-- **The sieve congruences form one residue class.** If `W` and the `Lᵢ` are nonzero and pairwise
 coprime, the conditions `n ≡ v₀ (mod W)` and `Lᵢ ∣ n + cᵢ` for all `i` define one residue class
-modulo `W ∏ Lᵢ` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5). -/
+modulo `W ∏ Lᵢ`.
+
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.1)][maynard2015smallgaps]. -/
 private theorem exists_sieveClass {k : ℕ} (W v₀ : ℕ) (L c : Fin k → ℕ) (hW : W ≠ 0)
     (hL : ∀ i, L i ≠ 0)
     (hWL : ∀ i, Nat.Coprime W (L i)) (hLL : Pairwise (Function.onFun Nat.Coprime L)) :
@@ -145,7 +151,10 @@ private theorem exists_sieveClass {k : ℕ} (W v₀ : ℕ) (L c : Fin k → ℕ)
 
 /-- **Counting the sieve congruences.** If `W` and the `Lᵢ` are nonzero and pairwise coprime, the
 number of `n ∈ [N, 2N)` with `n ≡ v₀ (mod W)` and `Lᵢ ∣ n + cᵢ` for all `i` differs from `N / (W ∏
-Lᵢ)` by at most `1` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5). -/
+Lᵢ)` by at most `1`.
+
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.1)][maynard2015smallgaps]; the
+explicit error `1` is derived here. -/
 private theorem abs_card_sieveClass_sub_le {k : ℕ} (N W v₀ : ℕ) (L c : Fin k → ℕ) (hW : W ≠ 0)
     (hL : ∀ i, L i ≠ 0) (hWL : ∀ i, Nat.Coprime W (L i))
     (hLL : Pairwise (Function.onFun Nat.Coprime L)) :
@@ -220,23 +229,24 @@ variable {k : ℕ}
 /-- **The sieve sum.** `∑_{d ∈ [1, M]^k, dᵢ ∣ n + hᵢ} λ_d`, the inner sum of Maynard's weight,
 over the box `[1, M]^k` (`sieveBox`).
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), display (2.4). -/
+Source: [J. Maynard, *Small gaps between primes* ((2.4))][maynard2015smallgaps]; the
+restriction to the box `[1, M]^k` is made here. -/
 noncomputable def sieveSum (M : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (n : ℕ) : ℝ :=
   ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, lam d
 
 /-- **Maynard's sieve weight.** `w(n) = (∑_{d ∈ [1, M]^k, dᵢ ∣ n + hᵢ} λ_d)²` if
 `n ≡ v₀ (mod W)` and `0` otherwise.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), display (2.4), restricted to `n ≡ v₀ (mod W)` as in
-Section 4, display (4.2). -/
+Source: [J. Maynard, *Small gaps between primes* ((2.4), (4.2))][maynard2015smallgaps], the
+weight (2.4) restricted to `n ≡ v₀ (mod W)` as in Section 4. -/
 noncomputable def sieveWeight (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (n : ℕ) : ℝ :=
   if n ≡ v₀ [MOD W] then sieveSum M h lam n ^ 2 else 0
 
 /-- **Expansion of a weighted sieve sum.** `∑_{n ∈ s} w(n) f(n) = ∑_{d, e} λ_d λ_e ∑_{n ∈ s, n ≡ v₀
-(W), [dᵢ, eᵢ] ∣ n + hᵢ} f(n)` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5).
--/
+(W), [dᵢ, eᵢ] ∣ n + hᵢ} f(n)`.
+
+Source: [J. Maynard, *Small gaps between primes* (proofs of Lemmas 5.1 and 5.2, (5.1),
+(5.15))][maynard2015smallgaps]. -/
 private theorem sum_sieveWeight_mul (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ)
     (s : Finset ℕ) (f : ℕ → ℝ) :
     ∑ n ∈ s, sieveWeight M W v₀ h lam n * f n =
@@ -321,10 +331,9 @@ private theorem coprime_lcm_of_coprime_prod {k W : ℕ} {d e : Fin k → ℕ}
 /-- The quadratic form of Maynard's expansion of `S₁`:
 `Q₁(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ [dᵢ, eᵢ]` over `d, e ∈ [1, M]^k` with `(dᵢ, eⱼ) = 1` for `i ≠ j`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.1: the main term of display (5.2) is
-`(N / W) Q₁(λ)`, with the pairwise coprimality of `W, [d₁, e₁], …, [d_k, e_k]` reduced to
-`(dᵢ, eⱼ) = 1` for `i ≠ j` after display (5.5). -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.1, (5.2),
+(5.5))][maynard2015smallgaps]: the main term of (5.2) is `(N / W) Q₁(λ)`, with the pairwise
+coprimality of `W, [d₁, e₁], …, [d_k, e_k]` reduced to `(dᵢ, eⱼ) = 1` for `i ≠ j` after (5.5). -/
 noncomputable def sieveQ₁ (k M : ℕ) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M with ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
     lam d * lam e / ∏ i, (Nat.lcm (d i) (e i) : ℝ)
@@ -335,8 +344,8 @@ shifts `hᵢ ≤ D` be injective and let `λ` be supported in the sense of `IsSi
 `|∑_{N ≤ n < 2N} w(n) - (N/W) Q₁| ≤ ∑_{d, e ∈ [1, M]^k} |λ_d| |λ_e|`, where `w` is the sieve
 weight `sieveWeight M W v₀ h λ` and `Q₁` is the quadratic form `sieveQ₁`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.1, displays (5.1) and (5.2). -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.1, (5.1),
+(5.2))][maynard2015smallgaps]; the explicit error term is derived here. -/
 theorem abs_sum_sieveWeight_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ} {lam : (Fin k → ℕ) → ℝ}
     (hW : W ≠ 0) (hinj : Function.Injective h) (hhD : ∀ i, h i ≤ D)
     (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (hlam : IsSieveSupported M W lam) (N : ℕ) :
@@ -378,19 +387,13 @@ theorem abs_sum_sieveWeight_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ} {lam
 /-- **Euler's totient of a product of pairwise coprime numbers.** If `f i` and `f j` are coprime
 for all distinct `i, j ∈ s`, then `φ(∏_{i ∈ s} f i) = ∏_{i ∈ s} φ(f i)`.
 
-Source: derived here, by induction from the multiplicativity of `φ` on coprime arguments. -/
+Source: derived here, from `ArithmeticFunction.IsMultiplicative.map_prod` for `φ`. -/
 theorem totient_prod_of_pairwise {ι : Type*} (s : Finset ι) (f : ι → ℕ)
     (hf : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Nat.Coprime (f i) (f j)) :
-    Nat.totient (∏ i ∈ s, f i) = ∏ i ∈ s, Nat.totient (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.prod_insert ha, Nat.totient_mul, ih]
-    · exact fun i hi j hj hij => hf i (Finset.mem_insert_of_mem hi) j
-        (Finset.mem_insert_of_mem hj) hij
-    · exact Nat.Coprime.prod_right fun i hi => hf a (Finset.mem_insert_self a s) i
-        (Finset.mem_insert_of_mem hi) (fun h => ha (h ▸ hi))
+    Nat.totient (∏ i ∈ s, f i) = ∏ i ∈ s, Nat.totient (f i) :=
+  let φ : ArithmeticFunction ℕ := ⟨Nat.totient, Nat.totient_zero⟩
+  ArithmeticFunction.IsMultiplicative.map_prod (f := φ) f ⟨Nat.totient_one, @Nat.totient_mul⟩ s
+    fun i hi j hj hij => hf i hi j hj hij
 
 /-- **`2^ω(n) ≤ n`** for `n ≠ 0`. -/
 private theorem two_pow_card_primeFactors_le {n : ℕ}
@@ -405,11 +408,16 @@ private theorem card_primeFactors_le_log {n : ℕ} (hn : n ≠ 0) : n.primeFacto
   Nat.le_log_of_pow_le (by norm_num) (two_pow_card_primeFactors_le hn)
 
 /-- The largest absolute shifted discrepancy `|shiftDisc N h q a|` over the residues
-`0 ≤ a < q` coprime to `q` (the supremum of the empty family, `0`, when `q = 0`).
+`0 ≤ a < q` coprime to `q` (the supremum of the empty family, `0`, when `q = 0`). For `q = 1` it
+is `0`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), display (5.16), the supremum over reduced
-residues in `E(N, q)`, here for the weights `Λ(n + h)` of `shiftDisc` in place of `χ_ℙ(n)`. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.16))][maynard2015smallgaps]; this version, for the signed, shifted von Mangoldt discrepancy
+`shiftDisc`, is derived here.
+
+Source claims: Maynard's `E(N, q)` of (5.16) is `1` plus the supremum over the reduced residues
+`a` of the absolute error for the prime indicator `χ_ℙ(n)` over the unshifted interval
+`N ≤ n < 2N`, measured from the mean over all `n`; it is at least `1`. -/
 noncomputable def shiftDiscMax (N h q : ℕ) : ℝ :=
   ⨆ a : {a : Fin q // Nat.Coprime a q}, |shiftDisc N h q a|
 
@@ -506,9 +514,9 @@ private theorem prod_lcm_le {k M : ℕ} {d e : Fin k → ℕ} (hd0 : ∀ i, d i 
 `Q₂(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ φ([dᵢ, eᵢ])` over `d, e ∈ [1, M]^k` with `d_m = e_m = 1` and
 `(dᵢ, eⱼ) = 1` for `i ≠ j`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.2: the main term of display (5.18) is `(X_N / φ(W)) Q₂(λ)`,
-with the coprimality conditions reduced as in the proof of Lemma 5.1. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.18))][maynard2015smallgaps]: the main term of (5.18) is `(X_N / φ(W)) Q₂(λ)`, with the
+coprimality conditions reduced as in the proof of Lemma 5.1. -/
 noncomputable def sieveQ₂ (k M : ℕ) (m : Fin k) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d ∈ sieveBox k M with d m = 1, ∑ e ∈ sieveBox k M with
     e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
@@ -520,10 +528,9 @@ noncomputable def sieveQ₂ (k M : ℕ) (m : Fin k) (lam : (Fin k → ℕ) → �
 `Δ*` is the maximal shifted discrepancy modulo `q_{d,e} = W ∏ [dᵢ, eᵢ]` (only for cross-coprime
 pairs with `d_m = e_m = 1`) and `B₀ = ⌊log₂ (W M²)⌋ ⌊log₂ (2N + h_m)⌋ log (2N + h_m)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.2, displays (5.15)-(5.18), there with
-the prime indicator `χ_ℙ(n + h_m)` in place of `Λ(n + h_m)`; the explicit error term is derived
-here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.15)–(5.18))][maynard2015smallgaps], there with the prime indicator `χ_ℙ(n + h_m)` in place of
+`Λ(n + h_m)`; the von Mangoldt version and the explicit error term are derived here. -/
 theorem abs_sum_sieveWeight_mul_vonMangoldt_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ}
     {lam : (Fin k → ℕ) → ℝ} (hW : W ≠ 0) (hinj : Function.Injective h) (hhD : ∀ i, h i ≤ D)
     (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (hv₀ : ∀ i, Nat.Coprime (v₀ + h i) W)
@@ -717,10 +724,9 @@ in the sense of `IsSieveSupported M W`, with `|λ_d| ≤ λ_max` for all `d`, an
 the sum over `d, e ∈ [1, M]^k` with `d_m = e_m = 1` and `(dᵢ, eⱼ) = 1` for `i ≠ j` of
 `|λ_d| |λ_e| f(W ∏ᵢ [dᵢ, eᵢ])` is at most `λ_max² ∑_{1 ≤ q ≤ W M²} μ(q)² τ(q)^{2k} f(q)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(arXiv:1311.4600v3), proof of Lemma 5.2, display (5.19), where each
-squarefree modulus `r` arises from at most `τ_{3k}(r)` pairs; the count `τ(q)^{2k}` used here is
-derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2,
+(5.19))][maynard2015smallgaps], where each squarefree modulus `r` arises from at most `τ_{3k}(r)`
+pairs; the count `τ(q)^{2k}` used here is derived here. -/
 theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
     {lam : (Fin k → ℕ) → ℝ} (hlam : IsSieveSupported M W lam) (lamMax : ℝ)
     (hlamMax : ∀ d, |lam d| ≤ lamMax) (m : Fin k) (f : ℕ → ℝ) (hf : ∀ q, 0 ≤ f q) :
