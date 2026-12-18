@@ -29,6 +29,9 @@ be distilled, while mixtures of stabilizer states give no advantage.
 - [Strict two-block verification of Steane stabilizer ancillas](steane-two-block-ancilla-screen.md)
 - [Ideal cat-state readout of the Steane magic-state observable](steane-cat-clifford-readout.md)
 - [Fault-free two-round Steane magic-state preparation](ideal-steane-magic-state-preparation.md)
+- [Two T-type magic states yield a phase ancilla](t-type-parity-phase-ancilla.md)
+- [Heralded implementation of the minus-pi-over-six phase gate](t-type-phase-gate-implementation.md)
+- [Abort and error bounds for budgeted magic-state simulation](magic-state-simulation-error-budget.md)
 
 ## Related topics
 
