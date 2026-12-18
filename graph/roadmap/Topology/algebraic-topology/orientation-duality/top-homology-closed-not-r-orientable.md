@@ -4,14 +4,14 @@ Let $R$ be a commutative ring with identity and let $M$ be a closed connected $n
 
 ## Expansion
 
-- Prove that the sections of $M_R\to M$ form an $R$-module $\Gamma_R(M)$ under pointwise addition and scalar multiplication in the fibres $H_n(M,M\setminus\{x\};R)$ (stated without proof in Hatcher, 2015, §3.3, proof of Theorem 3.26, p. 236).
+- Prove that the sections of $M_R\to M$ form an [$R$-module](../../../Algebra/modules/module.md) $\Gamma_R(M)$ under pointwise addition and scalar multiplication in the fibres $H_n(M,M\setminus\{x\};R)$ (stated without proof in Hatcher, 2015, §3.3, proof of Theorem 3.26, p. 236).
 - Prove that for every $\alpha\in H_n(M;R)$ the map $x\mapsto j_x(\alpha)$ is a section of $M_R\to M$ (stated without proof in Hatcher, 2015, §3.3, proof of Theorem 3.26, p. 236).
-- Prove that $\alpha\mapsto(x\mapsto j_x(\alpha))$ is an $R$-module homomorphism $H_n(M;R)\to\Gamma_R(M)$ (stated without proof in Hatcher, 2015, §3.3, proof of Theorem 3.26, p. 236).
-- Prove that, $M$ being connected, two sections of $M_R\to M$ that agree at one point agree everywhere (stated without proof in Hatcher, 2015, §3.3, proof of Theorem 3.26, p. 236).
+- Prove that $\alpha\mapsto(x\mapsto j_x(\alpha))$ is an [$R$-module homomorphism](../../../Algebra/modules/linear-map.md) $H_n(M;R)\to\Gamma_R(M)$ (stated without proof in Hatcher, 2015, §3.3, proof of Theorem 3.26, p. 236).
+- Prove that, $M$ being [connected](../../general-topology/connectedness/connected-space.md), two sections of $M_R\to M$ that agree at one point agree everywhere (stated without proof in Hatcher, 2015, §3.3, proof of Theorem 3.26, p. 236).
 - Prove that for each $r\in R$ the points $\pm\mu_x\otimes r$ of $M_R$, for $x\in M$ and $\mu_x$ a generator of $H_n(M,M\setminus\{x\};\mathbb Z)$, form a subcovering space $M_r$, that $M_R$ is the union of the $M_r$, and that $M_r$ and $M_s$ are disjoint unless $s=\pm r$ (stated without proof in Hatcher, 2015, §3.3, structure of $M_R$, p. 235).
-- Prove that if $2r=0$ then $x\mapsto\mu_x\otimes r$ does not depend on the choice of generator $\mu_x$ and is a section of $M_R\to M$ (stated without proof in Hatcher, 2015, §3.3, structure of $M_R$, p. 235).
+- Prove that if $2r=0$ then $x\mapsto\mu_x\otimes r$ does not depend on the choice of generator $\mu_x$ and is a section of $M_R\to M$ (stated without proof in Hatcher, 2015, §3.3, structure of $M_R$ and the copy $M_0$ of $M$ in $M_{\mathbb Z}$, p. 235, read with the set $\{r : 2r=0\}$ of Theorem 3.26(b), p. 236).
 - Prove that $\widetilde M$ has one or two components (stated without proof in Hatcher, 2015, §3.3, proof of Proposition 3.25, p. 235).
-- Prove that if $2r\ne0$ then $M_r\to M$ is isomorphic to the orientation cover $\widetilde M\to M$ (stated without proof in Hatcher, 2015, §3.3, structure of $M_R$, p. 235).
+- Prove that if $2r\ne0$ then $M_r\to M$ is isomorphic to the orientation cover $\widetilde M\to M$ (stated without proof in Hatcher, 2015, §3.3, structure of $M_R$ and the copy $M_0$ of $M$ in $M_{\mathbb Z}$, p. 235, read with the set $\{r : 2r=0\}$ of Theorem 3.26(b), p. 236).
 
 Missing proof prerequisite: two lifts of one map to a covering space that agree at one point of a connected domain agree everywhere (Hatcher, Proposition 1.34, p. 62); applied to sections of $M_R \to M$, it shows that over a connected manifold a section is determined by its value at one point. Also the canonical isomorphism $H_n(M, M \setminus \{x\}; R) \cong H_n(M, M \setminus \{x\}; \mathbb{Z}) \otimes R$, from the universal coefficient theorem for homology (Hatcher, Theorem 3A.3, p. 264), which describes $M_R$ through the orientation cover.
 
@@ -33,6 +33,8 @@ Missing proof prerequisite: two lifts of one map to a covering space that agree 
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-cover/orientation-double-cover-is-covering.md)
 - [A nonempty connected manifold is orientable iff its orientation cover has two components](orientation-cover/orientable-iff-orientation-cover-two-components.md)
 - [An orientable manifold is R-orientable for every commutative ring R](orientable-manifold-r-orientable.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
+- [Linear map](../../../Algebra/modules/linear-map.md)
 
 ## Sources
 
