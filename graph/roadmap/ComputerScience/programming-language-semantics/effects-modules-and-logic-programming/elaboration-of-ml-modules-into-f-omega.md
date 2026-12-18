@@ -1,14 +1,44 @@
 # Elaboration of ML modules into F-omega
 
-For a module language with structures, signatures with abstract and manifest type components, sealing and generative functors, Rossberg, Russo and Dreyer's elaboration translates modules into terms of System $F_\omega$ and signatures into semantic signatures, abstract types becoming existential quantifiers and functor parameters universal quantifiers. Elaboration is sound: if a module elaborates to an $F_\omega$ term $e$ with semantic signature $\Xi$, then $e$ has the $F_\omega$ type corresponding to $\Xi$.
+For the second-class ML module language with generative functors, the typing judgment for a module $M$ assigns a semantic signature $\Xi$ and simultaneously produces an $F_\omega$ term $e$. **Every such term has type $\Xi$ in the target calculus**, under the following hypotheses.
 
-## Expansion
+Let $\Gamma$ be a well-formed target context, possibly empty. The core language may refer back to modules through paths. Assume that for every additional core rule, the induction hypotheses for its premises suffice to establish the corresponding conclusion in clauses 1–3 below. This is the core-language hypothesis of the simultaneous induction.
 
-This page becomes ready once:
+Write $\leadsto$ for elaboration, $\le$ for subtyping with a coercion, and $\Omega$ for the kind of term types. All judgments below use $\Gamma$ unless another context is shown. The following hold simultaneously for all derivations:
 
-- Source module language: syntax of structures, signatures, sealing and generative functors, well-formed contexts and the elaboration judgment (statement prerequisite; not yet stated)
-- Typing of System F_ω (statement prerequisite; not yet stated)
+1. If a core type $T$ elaborates at kind $\kappa$ to $U$, then $\Gamma\vdash U:\kappa$.
+2. If a core expression $E$ elaborates at type $A$ to $e$, then $\Gamma\vdash e:A$.
+3. If core subtyping $A\le A'\leadsto f$ holds and both types have kind $\Omega$, then $\Gamma\vdash f:A\to A'$.
+4. A signature $S$ or declaration $D$ elaborating to $\Xi$ gives $\Gamma\vdash\Xi:\Omega$.
+5. For a module $M$ the implication is
+
+    $$
+    \Gamma\vdash M:\Xi\leadsto e\quad\Longrightarrow\quad\Gamma\vdash e:\Xi.
+    $$
+
+    The same implication holds for a binding and for a path, using the path judgment and its concrete signature in the latter case.
+6. If signature subtyping $\Xi\le\Xi'\leadsto f$ holds and both signatures have kind $\Omega$, then $\Gamma\vdash f:\Xi\to\Xi'$.
+7. Suppose matching $\Sigma\le\exists\bar\alpha.\Sigma'\uparrow\bar U\leadsto f$ holds, $\Gamma\vdash\Sigma:\Omega$ and $\Gamma,\bar\alpha\vdash\Sigma':\Omega$. Each witness $U_i$ has the kind of $\alpha_i$ in the sense that $\Gamma\vdash U_i:\kappa_{\alpha_i}$, and
+
+    $$
+    \Gamma\vdash f:\Sigma\to\Sigma'[\bar U/\bar\alpha].
+    $$
+
+    The substitution is simultaneous. For an empty list the witness condition is vacuous and the substitution changes nothing.
+
+## Depends on
+
+- [Syntax of ML modules with generative functors](generative-ml-module-syntax.md)
+- [Target typing for ML module elaboration](ml-module-target-typing.md)
+- [Semantic signatures for generative ML modules](generative-ml-semantic-signatures.md)
+- [Elaboration judgments for generative ML modules](generative-ml-elaboration-judgments.md)
+
+## Proof depends on
+
+- [Validity of target judgments for ML modules](ml-module-target-validity.md)
+- [Weakening of target judgments for ML modules](ml-module-target-weakening.md)
 
 ## Sources
 
-- A. Rossberg, C. V. Russo and D. Dreyer, "F-ing modules", *Journal of Functional Programming* 24(5):529–607, 2014
+- A. Rossberg, C. Russo and D. Dreyer, [*F-ing modules*](https://people.mpi-sws.org/~dreyer/papers/f-ing/firstview-journal.pdf), *Journal of Functional Programming* (2014), FirstView: §1, p. 4 (language fragment), §4, Fig. 8 (judgments), §5, p. 26 (core hypothesis), §5.1, Theorem 5.1(1–7), p. 26 (simultaneous conclusions), and proof, case B-seq, p. 27 (validity and weakening).
+- A. Rossberg, C. V. Russo and D. Dreyer, *F-ing modules*, *Journal of Functional Programming* 24(5), 2014, pp. 529–607 (not read; unverified).

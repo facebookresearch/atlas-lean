@@ -1,6 +1,12 @@
 # Effects modules and logic programming
 
 - [Type safety for a calculus of effect handlers](type-safety-for-a-calculus-of-effect-handlers.md)
+- [Syntax of ML modules with generative functors](generative-ml-module-syntax.md)
+- [Target typing for ML module elaboration](ml-module-target-typing.md)
+- [Validity of target judgments for ML modules](ml-module-target-validity.md)
+- [Weakening of target judgments for ML modules](ml-module-target-weakening.md)
+- [Semantic signatures for generative ML modules](generative-ml-semantic-signatures.md)
+- [Elaboration judgments for generative ML modules](generative-ml-elaboration-judgments.md)
 - [Elaboration of ML modules into F-omega](elaboration-of-ml-modules-into-f-omega.md)
 - [Type soundness of Featherweight Java](type-soundness-of-featherweight-java.md)
 - [Signature](signature.md)
