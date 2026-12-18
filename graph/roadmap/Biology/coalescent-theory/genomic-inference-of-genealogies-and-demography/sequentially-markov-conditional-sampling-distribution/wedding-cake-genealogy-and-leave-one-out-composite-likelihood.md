@@ -20,7 +20,8 @@ maximized over a piecewise-constant $\lambda$ by expectation-maximization, with 
 
 - [SMCSD hidden Markov model with variable population size](smcsd-hidden-markov-model-with-variable-population-size.md)
 - [Tavaré's formula](../../ancestral-lineage-counting-and-tavar-s-formula/exp-block-counting-generator-apply.md)
-- [The PAC likelihood is normalized but need not be exchangeable](../../../population-structure/li-stephens-haplotype-copying-model/product-of-approximate-conditionals-pac-likeliho.md)
+- [Ordered haplotype likelihood from approximate conditionals](../../../population-structure/li-stephens-haplotype-copying-model/ordered-pac-likelihood.md)
+- [Order dependence of PAC-A](../../../population-structure/li-stephens-haplotype-copying-model/pac-a-order-dependence.md)
 
 ## Expansion
 
