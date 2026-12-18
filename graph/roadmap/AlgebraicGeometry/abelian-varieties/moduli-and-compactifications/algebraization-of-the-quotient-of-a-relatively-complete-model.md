@@ -13,7 +13,6 @@ Let $\tilde P$ be a [relatively complete model](relatively-complete-model-of-a-s
 ## Proof depends on
 
 - [Grothendieck's existence theorem](../deformations-and-p-divisible-groups/grothendieck-existence-theorem.md)
-- [Quotients of a relatively complete model modulo powers of the ideal](quotients-of-a-relatively-complete-model-modulo-powers-of-the-ideal.md)
 
 ## Expansion
 

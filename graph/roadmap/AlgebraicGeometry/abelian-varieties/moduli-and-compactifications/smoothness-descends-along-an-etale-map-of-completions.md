@@ -15,6 +15,12 @@ Here a Noetherian ring is *excellent* if it is universally catenary, the formal 
 
 None.
 
+## Expansion
+
+- Prove that $X_2 \setminus B_2$ is flat over $S$ (Mumford, 1972, proof of Proposition 4.1, p. 254).
+- Prove that if, at the points of $X_1$ over $S_0$, the sheaf of relative differentials of $X_1$ over $S$ becomes locally free of rank $r$ after inverting any element of the ideal of $B_1$, and the kernels and cokernels of the maps from its symmetric powers to the graded pieces of its sheaf of principal parts are killed by powers of that ideal, then the same holds for $X_2$ and the ideal of $B_2$ at every point of $X_2$ (Mumford, 1972, proof of Proposition 4.1, pp. 254–255).
+- Find a source for the fact that a morphism locally of finite type over a locally Noetherian base is smooth of relative dimension $r$ if and only if it is flat, its sheaf of relative differentials is locally free of rank $r$, and for every $n$ the canonical map from the $n$-th symmetric power of that sheaf to the $n$-th graded piece of its sheaf of principal parts is an isomorphism.
+
 ## Sources
 
 - D. Mumford, "An analytic construction of degenerating abelian varieties over complete rings", *Compositio Math.* 24 (1972), 239–272, <http://www.numdam.org/item?id=CM_1972__24_3_239_0>: Proposition 4.1.

@@ -20,6 +20,7 @@ Let $\tilde P$, with its [invertible sheaf](../../schemes-and-morphisms/projecti
 - Prove that every irreducible component of $\tilde P \times_A A/I$ is proper over $A/I$ (Mumford, 1972, Proposition 3.3).
 - Prove that the [closure](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md) $\bar U_0$ of $U \times_A A/I$ in $\tilde P \times_A A/I$ is proper over $S_0$, for $U$ as in the definition of a relatively complete model (Mumford, 1972, Corollary 3.5).
 - Prove that there is a finite subset $F \subset Y$ such that $S_y(\bar U_0) \cap S_z(\bar U_0) \neq \emptyset$ implies $y - z \in F$ (Mumford, 1972, Proposition 3.6).
+- Find a source for the fact that an invertible sheaf on a scheme proper over $A/I^n$ is ample when its pull-back along a finite surjective morphism from a scheme proper over $A/I^n$ is ample.
 - Prove that a finite group acting freely on a projective scheme and on an ample invertible sheaf on it has a projective quotient to which the sheaf descends as an ample sheaf (stated without proof in Mumford, 1972, proof of Theorem 3.10).
 
 ## Sources

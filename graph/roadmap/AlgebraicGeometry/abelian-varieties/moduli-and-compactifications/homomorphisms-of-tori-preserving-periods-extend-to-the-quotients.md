@@ -18,6 +18,9 @@ For $i = 1, 2$ let $\tilde G_i$ be a split torus over $S$ with a [set of periods
 - Prove that the algebraized quotient $P$ of a relatively complete model is irreducible (Mumford, 1972, Proposition 4.3).
 - Prove that for a subtorus $\tilde H \subset \tilde G$ such that $Y^* = Y \cap \tilde H(K)$ has rank equal to the dimension of $\tilde H$ and closure $W_1$ of $\tilde H$ in a relatively complete model $\tilde P$, there is a finite subset $F \subset Y$ with $W_1 \cap S_y(U_0) = \emptyset$ for $y \notin F + Y^*$, where $U_0 = U \times_A A/I$ (Mumford, 1972, Definition 4.4 and Proposition 4.5).
 - Prove that $\tilde P_1 \times_S \tilde P_2$ is a relatively complete model of $\tilde G_1 \times_S \tilde G_2$ with respect to $Y_1 \times Y_2$ and $\phi_1 \times \phi_2$ (stated without proof in Mumford, 1972, proof of Theorem 4.6).
+- Prove that the projection $W_3 \to P_1$ is smooth of relative dimension $0$ outside $B_1$, where $W_3 \subset P_1 \times_S P_2$ is the reduced closed subscheme whose $I$-adic completion is the quotient by $Y_1 \times Y_2$ of the union of the translates of the $I$-adic completion of the closure of the graph of $\tilde\alpha$ in $\tilde P_1 \times_S \tilde P_2$ (stated without proof in Mumford, 1972, proof of Theorem 4.6, p. 258).
+- Prove that $W_3 \cap (P_1 \times_S B_2) \subseteq B_1 \times_S B_2$ (Mumford, 1972, proof of Theorem 4.6, p. 258).
+- Prove that $H = W_3 \cap (G_1 \times_S G_2)$ is the graph of a morphism $G_1 \to G_2$ whose $I$-adic completion is the formal morphism defined by $\tilde\alpha$, and that such a morphism is unique (Mumford, 1972, proof of Theorem 4.6, p. 258).
 
 ## Sources
 
