@@ -8,11 +8,10 @@ Then $\alpha+\beta:M\to N$, given by $x\mapsto\alpha(x)+\beta(x)$, is an $R$-lin
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md), for the Jacobson radical as the intersection of the maximal ideals.
+- [Jacobson radical of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/jacobson-radical.md)
 - [Finitely generated module](../finitely-generated-module.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md), for the image of the perturbing map.
-- [Support of the quotient M/IM of a finitely generated module](../support-quotient-by-ideal-times-module.md), for the ideal multiple of the target module.
 
 ## Proof depends on
 
@@ -21,13 +20,9 @@ Then $\alpha+\beta:M\to N$, given by $x\mapsto\alpha(x)+\beta(x)$, is an $R$-lin
 - [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md), for the fact that a scalar congruent to one modulo $I$ is a unit in the cokernel argument.
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md), applied after composing the sum on the left with $\alpha^{-1}$.
 
-## Expansion
-
-Supply the cokernel form of (10.13) and the annihilator criterion (10.3) used in its Nakayama step, as needed for the solution to Exercise (10.15), p. 193. Here the finite cokernel is $C=N/(\alpha+\beta)(M)$, and the criterion applies to $C=IC$.
-
 ## Related results
 
-- [An annihilator criterion for equality with an ideal multiple](https://github.com/facebookresearch/atlas-lean/blob/6b2b218929f1ef34bc79c6f366b5f9a0bbc443aa/graph/roadmap/RingTheory/local-rings/adic-completion/artin-rees-and-krull-intersection/annihilator-criterion.md), the annihilator criterion used on the cokernel in the surjectivity step.
+- [An annihilator criterion for equality with an ideal multiple](../../local-rings/adic-completion/artin-rees-and-krull-intersection/annihilator-criterion.md), the annihilator criterion used on the cokernel in the surjectivity step.
 
 ## Sources
 
