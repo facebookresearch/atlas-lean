@@ -21,5 +21,5 @@ None.
 
 ## Sources
 
-- A. Adya, B. Liskov, and P. O'Neil, [*Generalized Isolation Level Definitions*](https://doi.org/10.1109/ICDE.2000.839388), *Proceedings of the 16th International Conference on Data Engineering (ICDE)*, IEEE Computer Society, 2000, pp. 67–78, Sections 5.2 and 5.3.
-- A. Fekete, D. Liarokapis, E. O'Neil, P. O'Neil, and D. Shasha, [*Making Snapshot Isolation Serializable*](https://doi.org/10.1145/1071610.1071615), *ACM Transactions on Database Systems* 30(2), 2005, pp. 492–528, Section 2.2 (p. 505).
+- A. Adya, B. Liskov, and P. O'Neil, [*Generalized Isolation Level Definitions*](https://doi.org/10.1109/ICDE.2000.839388), *Proceedings of the 16th International Conference on Data Engineering (ICDE)*, IEEE Computer Society, 2000, pp. 67–78, Sections 5.2 and 5.3; open copy: <https://www.cs.cornell.edu/courses/cs6411/2018sp/papers/icde00.pdf>.
+- A. Fekete, D. Liarokapis, E. O'Neil, P. O'Neil, and D. Shasha, [*Making Snapshot Isolation Serializable*](https://doi.org/10.1145/1071610.1071615), *ACM Transactions on Database Systems* 30(2), 2005, pp. 492–528, Section 2.2 (p. 505); open copy: <https://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/2017/2016/2015/2009/Papers/p492-fekete.pdf>.
