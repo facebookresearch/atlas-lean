@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.Chemistry.SolutionComposition
-import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.FieldSimp
@@ -43,13 +42,14 @@ is `(1/2) m (ν₊ z_p² + ν₋ z_q²)` (`ionicStrength_eq_of_strongElectrolyte
 electrolyte (`z_p = 1`, `z_q = -1`, both contents `m`) gives `m`, and a 2:2 electrolyte
 (`z_p = 2`, `z_q = -2`, both contents `m`) gives `4 m`.
 
-The ionic strength is linear in the contents, so contents with `cᵢ = ρ mᵢ` for every `i` give
-`I_c = ρ I_m` (`ionicStrength_eq_mul_of_forall_eq_mul`). For amounts `nᵢ` in a solution of solvent
-mass `w ≠ 0` and volume `V`, the molalities `nᵢ / w` (`Chemistry.SolutionComposition.molality`) and
-the molarities `nᵢ / V` (`Chemistry.SolutionComposition.molarity`) satisfy `cᵢ = (w / V) mᵢ`, so
-`I_c = (w / V) I_m` (`ionicStrength_molarity_eq_mul_molality`); for `V = 0` both sides are `0`, by
-the convention `x / 0 = 0`. The approximation of `w / V` by the density of the pure solvent in a
-dilute solution is not modelled.
+Scaling every content by `ρ` scales the ionic strength by `ρ`, so contents with `cᵢ = ρ mᵢ` for
+every `i` give `I_c = ρ I_m` (`ionicStrength_eq_mul_of_forall_eq_mul`). For amounts `nᵢ` in a
+solution of solvent mass `w ≠ 0` and volume `V`, the molalities `nᵢ / w`
+(`Chemistry.SolutionComposition.molality`) and the molarities `nᵢ / V`
+(`Chemistry.SolutionComposition.molarity`) satisfy `cᵢ = (w / V) mᵢ`, so `I_c = (w / V) I_m`
+(`ionicStrength_molarity_eq_mul_molality`); for `V = 0` both sides are `0`, by the convention
+`x / 0 = 0`. The approximation of `w / V` by the density of the pure solvent in a dilute solution is
+not modelled.
 
 ## ii. Key results
 
