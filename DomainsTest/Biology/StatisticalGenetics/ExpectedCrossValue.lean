@@ -109,14 +109,16 @@ example (L₁ L₂ : GenotypeMatrix 2) :
   funext i
   fin_cases i <;> simp [crossGamete_apply]
 
--- Two loci under unbiased segregation: one quarter of the eight parental alleles' count.
+-- Two loci under unbiased segregation: one quarter of the number of desirable alleles among the
+-- eight parental alleles.
 example (r : Fin 1 → I) {α₀ : I} (hα₀ : (α₀ : ℝ) = 1 / 2) :
     expectedCrossValue !![1, 0; 1, 1] !![0, 0; 1, 0] r α₀ = 1 := by
   rw [expectedCrossValue_half _ _ r hα₀]
   simp [Fin.sum_univ_two]
   norm_num
 
--- With `α₀ = 1` and no recombination, the grandchild gamete is the first parent's first column.
+-- With `α₀ = 1` and no recombination, the expected cross value counts the desirable alleles of
+-- the first parent's first column.
 example (L₁ L₂ : GenotypeMatrix 3) (r : Fin 2 → I) (hr : ∀ k, (r k : ℝ) = 0) :
     expectedCrossValue L₁ L₂ r 1 = ∑ i, (L₁ i 0 : ℝ) := by
   rw [expectedCrossValue_eq, show (fun k => (r k : ℝ)) = fun _ => 0 from funext hr]
