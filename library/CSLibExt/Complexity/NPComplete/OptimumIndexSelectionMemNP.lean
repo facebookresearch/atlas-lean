@@ -303,11 +303,7 @@ private theorem countCheck_canonRows {R : List Bool} {rows : List (List ℕ)}
     simp only [List.map_map]
     congr 2
     funext ps
-    have he (l : List ℕ) : bitEncode l = (l.map fun n => delimit (encodeNat n)).flatten := by
-      change ((l.map bitEncode).map delimit).flatten = _
-      simp only [List.map_map]
-      rfl
-    simp [he, normalizeNat_eq_encode_decode, Function.comp_def]
+    simp [Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks, Function.comp_def]
   rw [he, countCheck_frames]
   have hinj : Function.Injective (bitEncode : List ℕ → List Bool) := fun a b h => by
     simpa using congrArg (bitDecode (α := List ℕ)) h
@@ -474,18 +470,6 @@ private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.len
   rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
-private theorem length_encode_nats_le (l : List ℕ) (a : ℕ) (h : ∀ v ∈ l, v.size ≤ a) :
-    (bitEncode l).length ≤ l.length * (2 * a + 1) := by
-  induction l with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons v l ih =>
-    have hv := h v (by simp)
-    have hl := ih fun u hu => h u (by simp [hu])
-    change (delimit (bitEncode v) ++ bitEncode l).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
-
 private theorem length_encode_table_le (T : List (List ℕ)) (m a : ℕ)
     (h : ∀ t ∈ T, t.length ≤ m ∧ ∀ v ∈ t, v.size ≤ a) :
     (bitEncode T).length ≤ T.length * (2 * (m * (2 * a + 1)) + 1) := by
@@ -494,7 +478,7 @@ private theorem length_encode_table_le (T : List (List ℕ)) (m a : ℕ)
   | cons t T ih =>
     obtain ⟨htm, hts⟩ := h t (by simp)
     have hT := ih fun u hu => h u (by simp [hu])
-    have ht := length_encode_nats_le t a hts
+    have ht := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le t a hts
     have htm' : t.length * (2 * a + 1) ≤ m * (2 * a + 1) := Nat.mul_le_mul_right _ htm
     change (delimit (bitEncode t) ++ bitEncode T).length ≤ _
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
@@ -564,7 +548,7 @@ private theorem length_certificateOf_le {x : List Bool} {i : OptimumIndexSelecti
         exact hsize r hr _ (List.getElem_mem ha)
       · rw [List.getD_eq_default _ _ (by omega)]
         simp
-    have hencC := length_encode_nats_le C L hCsize
+    have hencC := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le C L hCsize
     have hencT := length_encode_table_le (rows.map (proj C)) C.length L hTrows
     rw [List.length_map] at hencT
     rw [hcert]
