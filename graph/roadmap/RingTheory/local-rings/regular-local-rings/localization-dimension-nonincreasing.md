@@ -2,7 +2,7 @@
 
 Fix a [commutative ring](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) $R$, a multiplicatively closed subset $S \subseteq R$, an $R$-[module](../../../Algebra/modules/module.md) $M$ and an integer $n$, and write $S^{-1}R$ and $S^{-1}M$ for the [localizations](../../../Algebra/modules/module-localization.md) of $R$ and of $M$ at $S$.
 
-1. Passing to $S^{-1}$ keeps a bound on [projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md): when $M$ has projective dimension at most $n$ over $R$, the $S^{-1}R$-module $S^{-1}M$ has projective dimension at most $n$ over $S^{-1}R$.
+1. Passing to $S^{-1}$ keeps a bound on [projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md): if $\operatorname{pd}_R M \le n$, then $\operatorname{pd}_{S^{-1}R} S^{-1}M \le n$.
 2. The same holds for [global dimension](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md): when the global dimension of $R$ is finite and at most $n$, the global dimension of $S^{-1}R$ is finite and at most $n$.
 
 ## Depends on
