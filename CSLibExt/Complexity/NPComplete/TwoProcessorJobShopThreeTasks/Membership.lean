@@ -13,6 +13,7 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorJobShopThreeTasksDefs
 
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Host
+import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
@@ -80,18 +81,6 @@ private theorem block_length {x p r : List Bool} (h : undelimit x = some (p, r))
   rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h]
   simp only [List.length_append, length_delimit]
 
-private theorem delimit_ne_nil (p : List Bool) : delimit p ≠ [] := by
-  cases p <;> simp [delimit]
-
-private theorem encodeNat_eq_nil_iff (n : ℕ) : encodeNat n = [] ↔ n = 0 := by
-  constructor
-  · intro h
-    by_contra hn
-    rw [TM2Recursive.encodeNat_eq_cons hn] at h
-    cases h
-  · rintro rfl
-    rfl
-
 private theorem normalizeNat_eq_one_iff (p : List Bool) :
     Cslib.Complexity.FramedCNF.normalizeNat p = [true] ↔ decodeNat p = 1 := by
   rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
@@ -118,7 +107,8 @@ private theorem normalizeNat_eq_two_iff (p : List Bool) :
 
 private theorem normalizeNat_ne_nil_iff (p : List Bool) :
     Cslib.Complexity.FramedCNF.normalizeNat p ≠ [] ↔ 0 < decodeNat p := by
-  rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, ne_eq, encodeNat_eq_nil_iff]
+  rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, ne_eq,
+    Cslib.Complexity.Karp.Emit3.encodeNat_eq_nil]
   omega
 
 /-! ### Bit-serial comparison `a + b + q ≤ c` with restore -/
@@ -426,13 +416,15 @@ private theorem sep_encode (la sa lb sb : ℕ) :
   have ha : la + (if encodeNat la = [] then 1 else 0) = max la 1 := by
     by_cases h : la = 0
     · subst h; decide
-    · have hne : encodeNat la ≠ [] := fun hc => h ((encodeNat_eq_nil_iff la).mp hc)
+    · have hne : encodeNat la ≠ [] :=
+        fun hc => h (Cslib.Complexity.Karp.Emit3.encodeNat_eq_nil.mp hc)
       simp only [hne, ↓reduceIte, Nat.add_zero]
       omega
   have hb : lb + (if encodeNat lb = [] then 1 else 0) = max lb 1 := by
     by_cases h : lb = 0
     · subst h; decide
-    · have hne : encodeNat lb ≠ [] := fun hc => h ((encodeNat_eq_nil_iff lb).mp hc)
+    · have hne : encodeNat lb ≠ [] :=
+        fun hc => h (Cslib.Complexity.Karp.Emit3.encodeNat_eq_nil.mp hc)
       simp only [hne, ↓reduceIte, Nat.add_zero]
       omega
   simp only [sep, sepPair, Bool.or_eq_true, decide_eq_true_eq, bitsVal_encodeNat, Nat.add_assoc,
@@ -448,7 +440,10 @@ private theorem innerPairs_encodeTasks (la sa : ℕ) (ts : List (ℕ × ℕ)) :
   | cons p ts ih =>
     obtain ⟨lb, sb⟩ := p
     have hne : encodeTasks ((lb, sb) :: ts) ≠ [] := by
-      simp [encodeTasks, delimit_ne_nil]
+      intro h
+      have hl := congrArg List.length h
+      simp only [encodeTasks, List.length_append, length_delimit, List.length_nil] at hl
+      omega
     have h₁ : undelimit (encodeTasks ((lb, sb) :: ts)) =
         some (encodeNat lb, delimit (encodeNat sb) ++ encodeTasks ts) := by
       simp [encodeTasks, List.append_assoc, undelimit_delimit]
@@ -466,7 +461,10 @@ private theorem outerPairs_encodeTasks (ts : List (ℕ × ℕ)) :
   | cons p ts ih =>
     obtain ⟨la, sa⟩ := p
     have hne : encodeTasks ((la, sa) :: ts) ≠ [] := by
-      simp [encodeTasks, delimit_ne_nil]
+      intro h
+      have hl := congrArg List.length h
+      simp only [encodeTasks, List.length_append, length_delimit, List.length_nil] at hl
+      omega
     have h₁ : undelimit (encodeTasks ((la, sa) :: ts)) =
         some (encodeNat la, delimit (encodeNat sa) ++ encodeTasks ts) := by
       simp [encodeTasks, List.append_assoc, undelimit_delimit]
