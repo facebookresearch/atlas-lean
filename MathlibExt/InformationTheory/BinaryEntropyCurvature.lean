@@ -17,9 +17,12 @@ import Mathlib.Tactic
 # Sharp curvature of binary entropy about a fair bit
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Proposition 5.7(3), p. 135. The proposition states a quadratic order estimate. The global
-constants, equality or limiting regimes, and finer expansion are derived here in bits, with
-natural logarithms used only for conversion.
+§5.1, Proposition 5.7(3), p. 135. The proposition states a quadratic order estimate. The series
+expansion about one half is the classical Taylor series of binary entropy, credited to
+Wikipedia, *Binary entropy function*, section "Taylor series" (not read; unverified). The
+explicit global constants, the equality cases, the optimality and monotonicity statements and
+the quartic remainder interval are derived here in bits, with natural logarithms used only for
+conversion.
 -/
 
 open Real Set Filter
@@ -97,9 +100,11 @@ private theorem scaled (ε : ℝ) : deficit ε = loss (2 * ε) / log 2 := by
 bits is a convergent series with term $(2ε)^{2k+2}/((2k+1)(2k+2)\ln 2)$, $k≥0$. The
 assertion includes the deterministic bit $ε=1/2$, not just the open convergence interval.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.2, Proposition 5.7(3), p. 135, states a $Θ(ε^2)$ loss, not these coefficients. The endpoint
-is obtained here by summable domination and continuity. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1.2, Proposition 5.7(3), p. 135, states a $Θ(ε^2)$ loss, not these coefficients. The series
+itself is the Taylor series of binary entropy about one half, as in Wikipedia, *Binary entropy
+function*, section "Taylor series" (not read; unverified). The endpoint is obtained here by
+summable domination and continuity. -/
 public theorem expansion {ε : ℝ} (hε : ε ∈ Icc 0 (1 / 2)) :
     HasSum (fun k : ℕ ↦ (2 * ε) ^ (2 * k + 2) / ((2 * (k : ℝ) + 1) * (2 * k + 2) * log 2))
       (deficit ε) := by
@@ -183,8 +188,7 @@ public theorem bounds {ε : ℝ} (hε : ε ∈ Icc 0 (1 / 2)) :
   · intro eq; rw [eq, show 2 * (1 / 2 : ℝ) = 1 by norm_num, tail_one]; field_simp
 
 /-- **Quartic remainder in bits.** After subtracting $(2/\ln 2)ε^2$, the deficit for
-$0≤ε≤1/2$ lies between $(4/(3\ln 2))ε^4$ and $(16-8/\ln 2)ε^4$. These bounds also retain
-the endpoint $ε=1/2$, where the upper estimate is an equality.
+$0≤ε≤1/2$ lies between $(4/(3\ln 2))ε^4$ and $(16-8/\ln 2)ε^4$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.2, Proposition 5.7(3), p. 135, gives a quadratic order bound. The explicit remainder
