@@ -13,3 +13,4 @@ Partial linear maps retain their actual domains. The adjoint uses the inner prod
 - [Continuous calculus under resolvent convergence](continuous-calculus-under-resolvent-convergence/README.md)
 - [Closedness of Cayley isometries and conjugation of defect spaces](cayley-isometries-and-defect-spaces/README.md)
 - [An orthonormal eigenbasis gives essential self-adjointness](essential-self-adjointness-from-an-orthonormal-eigenbasis.md)
+- [A local power series and a spectral-distance bound for the resolvent of a closed operator](local-resolvent-series-and-distance-to-the-spectrum.md)
