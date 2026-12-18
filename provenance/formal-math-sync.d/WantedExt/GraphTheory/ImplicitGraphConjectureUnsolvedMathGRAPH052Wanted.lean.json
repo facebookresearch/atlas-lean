@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/ImplicitGraphConjectureUnsolvedMathGRAPH052Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "89949214c33c49181dba95e798c647d831a1e237e83f049327887b7e23295c02", "rationale": "ATLAS-side docstring edit not in formal-math: the HasFactorialSpeed and HasEfficientImplicitRepresentation docstrings name Nat.log 2 and state that Nat.log 2 0 = 0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "16d753c4c49a928baacad26f6603104280eeeca959e54830a46460b09097fda2"}
-  ]
-}

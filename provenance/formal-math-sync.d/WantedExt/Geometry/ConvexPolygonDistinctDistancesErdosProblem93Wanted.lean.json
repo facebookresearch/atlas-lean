@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/ConvexPolygonDistinctDistancesErdosProblem93Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "275faf3c634fc493a84f31d141dfc43b4a5a18d09a7e2a52360b1c28bbddffc8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cdbf1b633b584c90ee74445b686e59a46213068b8ed8644d7db7163a44955276"}
-  ]
-}

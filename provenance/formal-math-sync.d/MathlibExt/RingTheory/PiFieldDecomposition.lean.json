@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RingTheory/PiFieldDecomposition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be883b416efc2547e49c1c4169b7399fa39126d1dd4e0d588d7d793c7bccadee", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b870ee2dbe12824281a6605bcde03dd761662fc4b6254f94c31bd20eab2eb974"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/EllipticBilliard602.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "045d8d02d956f1cbdf6a458b88794b089ea5faca0ee21fe7f8392170e984e78b", "rationale": "Moved from WantedExt/Geometry/EllipticBilliard602Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Geometry/EllipticBilliard602Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Category/Grp/Monoidal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c1b7e00cf19a62f710b00c1a9a3f0122a3f77b9167b222c193e2675008b76ca", "rationale": "Adapt the integer-tensor symmetric monoidal closed structure from Mathlib PR42860, commit4d9c97ac1bb4deb8ce8e6005aca99087372c2d77, retaining its tensor, unit, associator, braiding and internal-Hom maps. Redirect selective backport imports; use private additive tensor-extensionality proofs for coherence and the closed adjunction; name the structure instances with Compat suffixes; correct the braiding spelling and provide mathematical documentation. Remove the three unused born-deprecated aliases. Exact upstream source and removal conditions are recorded in BACKPORTS.md. Also: link the backport list at its new path, MathlibExt/BACKPORTS.md, and note in the banner the migration needed before removal.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "b4ed6a608dccabaaecf0c6564882265103afef70db03bf63c8bc008b6669c9c3"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/FixedSubgroupBasisLengthKourovka14Problem23.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a9e0c2bc9fce9a7697136ed1b8db43cfbd5518491540f3d0a0390c3a805f1422", "rationale": "Moved from WantedExt/GroupTheory/FixedSubgroupBasisLengthKourovka14Problem23Wanted.lean when the rank-uniform statement was proved, preserving the declaration names and statements. Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}
