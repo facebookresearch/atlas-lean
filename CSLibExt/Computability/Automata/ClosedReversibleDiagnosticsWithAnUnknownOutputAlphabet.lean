@@ -113,19 +113,18 @@ theorem calibrate {X C : Type*} [Finite C] (f g : X → C) :
     let E := (Equiv.Set.compl e).symm (Fintype.equivOfCardEq size)
     exact ⟨E.val,fun x => (E.property (⟨f x,Set.mem_range_self _⟩ : F)).trans (map x)⟩
 
-/-- **One closed diagnostic separates every incompatible pair despite bounded substitutions.**
+/-- **One closed experiment separates every incompatible pair of readouts.**
 On a finite joint configuration space, each named input acts reversibly. Fix the initial
 configuration, a common output palette and any number of devices reading that configuration.
 For any required disagreement count there is one sampled input experiment returning all
 devices to their initial configuration. For each device pair, either one palette permutation
 fits on every reachable configuration, or every permutation leaves at least the required
-number of mismatches on this same physical experiment. In particular more than twice a
-per-device corruption budget precludes any common corrupted report for an incompatible pair.
+number of mismatches on this same physical experiment.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies word runs. The closed robust calibration experiment is local. Proved here. -/
+supplies word runs. The closed calibration experiment is local. Proved here. -/
 theorem diagnostic {A S I C : Type*} [Finite S] [DecidableEq C]
     (T : A → Equiv.Perm S) (s : S) (read : I → S → C) (budget : ℕ) :
     ∃ w : List (List A), (trace T s w).1 = s ∧ ∀ i j,
