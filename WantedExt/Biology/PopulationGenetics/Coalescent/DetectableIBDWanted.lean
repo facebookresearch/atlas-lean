@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDRight
+public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDCovarianceHitIsBigO
 
 /-!
 # Conditional normal limits for spanning IBD segments
@@ -65,18 +66,5 @@ theorem_wanted tendsto_standardized_spanning_blocks (ℓ : ℕ) (n : ℕ → ℕ
     TendstoInDistribution (fun k ω (i : Fin ℓ) => normalizedCenteredSum (law (ℓ * n k))
       (fun s : LineagePair (n k) => hit .spanning (N k) (w k) (blockPair i s)) ω) atTop id
       (fun k => law (ℓ * n k)) (Measure.pi fun _ : Fin ℓ => gaussianReal 0 1)
-
-/-- Marginal orders from §3: Eq. (5), the bounds immediately after Eq. (6), and the paragraph
-before Theorem 3.3. Fig. 2 attributes the right-sided bounds to Eq. (5) and Lemmas A.3–A.4,
-and the spanning bounds to Lemma A.5. The population scale `N` counts haploid gene copies
-(twice the diploid individual count); `w` is in Morgans.
-Two pairs covering `m` labels have variance order `1/(Nw)` when equal (`m=2`), covariance
-order `1/(Nw)²` with one common label (`m=3`), and `1/(Nw)³` when disjoint (`m=4`). -/
-theorem_wanted covariance_hit_isBigO {m : ℕ} (s t : LineagePair m)
-    (hcover : s.val ∪ t.val = Finset.univ) (e : Extent) (N w : ℕ → ℝ)
-    (hN : ∀ k, 0 < N k) (hw : ∀ k, 0 < w k)
-    (hscale : Tendsto (fun k => N k * w k) atTop atTop) :
-    (fun k => covariance (hit e (N k) (w k) s) (hit e (N k) (w k) t) (law m))
-      =O[atTop] (fun k => ((N k * w k) ^ (m - 1))⁻¹)
 
 end WantedExt.Biology.PopulationGenetics.Coalescent.DetectableIBD
