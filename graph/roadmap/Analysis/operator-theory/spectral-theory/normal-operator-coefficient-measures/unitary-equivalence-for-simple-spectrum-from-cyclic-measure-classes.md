@@ -14,14 +14,17 @@ There is a unitary $U:H_1\to H_2$ such that $U D(A_1)=D(A_2)$ and $UA_1x=A_2Ux$ 
 
 ## Proof depends on
 
+
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the multiplication representations act on these spaces.
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../separable-unbounded-spectral-multiplication.md): use the cyclic representation from (3.35)–(3.38), in which the operator is multiplication by the real coordinate $t$ on the domain of those $g$ with $tg\in L^2(\mu_j)$; a general separable multiplication model alone need not identify the measure of the specified cyclic vector.
 - [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md): the cyclic measures are finite. If $\mu_1\ll\mu_2$, the singular part is zero, giving $w=d\mu_1/d\mu_2$; mutual absolute continuity makes $w>0$ almost everywhere for $\mu_2$, and finiteness gives $w<\infty$ almost everywhere.
 - [Integrating against a Radon–Nikodym derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md): apply the identity to $|g|^2$ and $|tg|^2$. Multiplication by $\sqrt w$ is isometric from $L^2(\mu_1)$ to $L^2(\mu_2)$, with inverse given almost everywhere by division by $\sqrt w$. The second norm identity carries the maximal coordinate-multiplication domains onto each other.
+- [Multiplication coordinates for a specified cyclic vector](specified-cyclic-vector-model.md)
+- [A unitary coordinate intertwiner determines the measure density](coordinate-intertwiner-density.md)
 
 ## Expansion
 
-Attach the cyclic multiplication model associated to the specified vector and scalar measure, with its maximal multiplication domain, from (3.35)–(3.38), pp. 105–106; use this model on both sides of Lemma 3.12.
+For the converse of Lemma 3.12, construct the intertwiner between the cyclic multiplication models for the two specified vectors. With $w=d\mu_1/d\mu_2$, show that $g\mapsto\sqrt w\,g$ is unitary with inverse given almost everywhere by division by $\sqrt w$, maps the maximal coordinate-multiplication domains onto one another, and intertwines multiplication by the real coordinate. This is the implication posed in Problem 3.18, p. 117.
 
 ## Related topics
 
