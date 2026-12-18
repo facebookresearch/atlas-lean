@@ -8,10 +8,12 @@ pages follow Chapter 9 of J. S. Milne's *Fields and Galois Theory* (version 5.10
 Project.
 
 - [Algebraically independent family](algebraically-independent-family.md)
+- [Every entry of an algebraically independent family is nonzero](independent-coordinates-are-nonzero.md)
 - [The variables of a polynomial algebra are algebraically independent](polynomial-variables.md)
 - [An algebraically independent family is linearly independent](linear-independence.md)
 - [Purely transcendental extension](purely-transcendental-extension.md)
 - [Transcendence basis](transcendence-basis.md)
+- [A finite family criterion for a transcendence basis](finite-family-basis-criterion.md)
 - [An element that makes an independent set dependent is algebraic over it](element-making-an-independent-set-dependent-is-algebraic.md)
 - [A maximal algebraically independent set is a transcendence basis](maximal-algebraically-independent-set-is-a-transcendence-basis.md)
 - [Every algebraically independent set extends to a transcendence basis](algebraically-independent-set-extends-to-a-transcendence-basis.md)

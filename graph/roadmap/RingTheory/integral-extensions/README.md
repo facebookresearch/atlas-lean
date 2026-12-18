@@ -4,6 +4,7 @@ Integral and algebraic elements over commutative rings, integral closure and int
 
 - [Going down for flat maps and lifting prime chains](going-down-for-flat-maps/README.md)
 - [A finite-type integral commutative algebra over a commutative ring is module-finite](integral-algebra-finite.md)
+- [Algebraicity over a domain and its fraction field](algebraicity-over-a-fraction-field.md)
 - [Noether normalization for nonzero finite-type commutative algebras over a field](noether-normalization.md)
 - [For an integral extension R ⊆ S with S an integral domain, R is a field if and only if S is](integral-extension-field-criterion.md)
 - [Minimal ring extensions and the conductor trichotomy](minimal-ring-extensions/README.md)

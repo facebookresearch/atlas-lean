@@ -16,9 +16,13 @@ Its elements are finite sums of monomials $d\,y_1^{a_1}\cdots y_n^{a_n}$ with $d
 - [The coefficient ring inside its fraction field](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [The generated subalgebra of a finite set](../../algebras-and-differentials/finitely-generated-algebra.md)
 
+## Proof depends on
+
+- [The integer group ring of a torsion-free abelian group is a domain](../../../GroupTheory/group-rings/integral-group-ring-of-a-torsion-free-abelian-group.md), needed for the indicated embedding of $D$ into its fraction field.
+- The initial basis in [the seed data](one-step-exchanges.md), [the adjacent basis](adjacent-transcendence-basis.md) and [Every entry of an algebraically independent family is nonzero](../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/independent-coordinates-are-nonzero.md), for nonvanishing of each coordinate whose inverse occurs in the Laurent ring.
+
 ## Related results
 
-- [An adjacent cluster is a transcendence basis](adjacent-transcendence-basis.md)
 - [Laurent polynomials in the initial cluster](../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md), for the integer-coefficient case
 
 ## Sources

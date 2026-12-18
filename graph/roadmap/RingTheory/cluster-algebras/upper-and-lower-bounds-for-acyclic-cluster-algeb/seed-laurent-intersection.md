@@ -9,13 +9,17 @@ U(\Sigma)=\mathcal L_D(\mathbf x)\cap
 \bigcap_{j=1}^n\mathcal L_D(\mathbf x^{(j)}).
 $$
 
-An element of $\mathcal F$ belongs to this intersection when it has a Laurent expression over $D$ in each of these $n+1$ clusters. Only the initial cluster and its immediate neighbors enter the definition.
+An element of $\mathcal F$ belongs to this intersection if and only if it has a Laurent expression over $D$ in each of these $n+1$ clusters. Only the initial cluster and its immediate neighbors enter the definition.
 
 ## Depends on
 
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [The Laurent ring of a cluster over the coefficient group ring](cluster-laurent-ring.md)
-- [Membership in an indexed intersection of subalgebras](../../../Algebra/associative-algebras/membership-in-a-subalgebra-intersection.md), with one index for the initial cluster and one for each direction
+
+## Proof depends on
+
+- The intersection itself is the definition. For the membership characterization use `Algebra.mem_iInf` in [Membership in an indexed intersection of subalgebras](../../../Algebra/associative-algebras/membership-in-a-subalgebra-intersection.md), with one index for the initial cluster and one for each direction.
+- [The Laurent ring of a cluster](cluster-laurent-ring.md), for the expression over $D$ required at each index.
 
 ## Sources
 
