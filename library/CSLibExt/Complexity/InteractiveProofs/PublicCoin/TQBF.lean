@@ -223,7 +223,7 @@ theorem three_mul_le_two_pow (L d p E N : ℕ) (hd : 0 < d) (hK : 6 * L * d + 6 
 $(Q, \varphi)$ with prime $p$, $L$ operators and degree bound $d$. For coins $\rho$ and a
 transcript $t$, if a prover $P'$ answers, after the first $i < L$ challenges read from $\rho$, the
 polynomial with the $d + 1$ coefficients of $p$ bits in $t_{2 i + 1}$, then Shamir's decision on
-$(y, \rho, t)$ is the run of `verify` against $P'$ from the claim $1$. -/
+$(y, \rho, t)$ is the sum-check run against $P'$ from the claim $1$. -/
 theorem tqbfVdec_eq_verify {y : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
     (hy : bitDecode (α := List (Bool × ℕ) × CNF) y = some (Q, φ)) (hwf : wellFormed Q φ = true)
     [NeZero (tqbfPrime Q φ)] (coins : List Bool) (t : List (List Bool))
@@ -261,8 +261,8 @@ theorem tqbfVdec_eq_verify {y : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
 
 /-! ### The verifier -/
 
-/-- **The prime of an input.** The prime `tqbfPrime Q φ` when $y$ decodes to an instance
-$(Q, \varphi)$, and $0$ otherwise. -/
+/-- **The prime of an input.** The prime of Shamir's protocol for the instance $(Q, \varphi)$ when
+$y$ decodes to it, and $0$ otherwise. -/
 def pcPrime (y : List Bool) : ℕ :=
   if (bitDecode (α := TQBFInst) y).isSome then
     tqbfPrime (decodeD (α := TQBFInst) y).1 (decodeD (α := TQBFInst) y).2

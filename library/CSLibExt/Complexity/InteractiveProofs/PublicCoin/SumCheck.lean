@@ -73,9 +73,9 @@ noncomputable def verifyRaw (d : ℕ) (Op : ℕ → List F → F[X] → F) (T : 
 variable {d : ℕ} {Op : ℕ → List F → F[X] → F} {T : ℕ → List F → F} {ψ : List Bool → F}
 
 /-- **The two runs agree.** If a prover $P'$ of challenges and a prover $P$ of coin blocks give
-the same answer after each prefix of the remaining blocks $bs'$, then the run of `verify` on the
-challenges of $bs'$ from the challenges of $bs$ equals the run of `verifyRaw` on $bs'$ from
-$bs$. -/
+the same answer after each prefix of the remaining blocks $bs'$, then the sum-check run against
+$P'$ on the challenges of $bs'$ from the challenges of $bs$ equals the run against $P$ on $bs'$
+from $bs$. -/
 theorem verify_eq_verifyRaw (P' : List F → F[X]) (P : List (List Bool) → F[X]) :
     ∀ (bs' bs : List (List Bool)) (c : F),
       (∀ i < bs'.length, P' ((bs ++ bs'.take i).map ψ) = P (bs ++ bs'.take i)) →
@@ -99,8 +99,10 @@ section Soundness
 variable {F : Type*} [CommRing F] [IsDomain F] [Finite F] [DecidableEq F]
   {d k : ℕ} {Op : ℕ → List F → F[X] → F} {T : ℕ → List F → F} {H : ℕ → List F → F[X]}
 
-/-- **Soundness against a prover of coin blocks.** Suppose `IsHonest k d Op T H` and every
-fibre $\{u \in \{0,1\}^B \mid \psi(u) = a\}$ of the challenge map has at most $M$ elements. From
+/-- **Soundness against a prover of coin blocks.** Suppose the honest polynomials $H$ satisfy the
+sum-check honesty conditions for $k$ rounds, degree bound $d$, operators $\mathrm{Op}$ and final
+check $T$, and every fibre $\{u \in \{0,1\}^B \mid \psi(u) = a\}$ of the challenge map has at
+most $M$ elements. From
 blocks $bs$ with $|bs| + m = k$ and a false claim $c \ne T_{|bs|}(\psi(bs))$, every prover $P$
 of coin blocks is accepted on at most $m \cdot d \cdot M \cdot 2^{n - B}$ of the coin strings of
 length $n = m B + e$, the run reading the first $m$ blocks of $B$ coins. -/

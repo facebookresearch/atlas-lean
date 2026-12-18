@@ -42,7 +42,8 @@ open MetaMathlibExt MetaMathlibExt.ComplexityTheory MetaMathlibExt.Complexity.Ke
 
 /-- **Rearranging coins is polynomial-time.** If the block length $K$, the width $p$ and the count
 $L$ are computable in unary in polynomial time and $c$ is polynomial-time, then so is
-$a \mapsto$ `rechunk (K a) (p a) (L a) (c a)`. -/
+the map sending $a$ to the coins $c(a)$ rearranged with block length $K(a)$, width $p(a)$ and
+count $L(a)$. -/
 theorem isPolyTime_rechunk {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
     {K p L : α → ℕ} {c : α → List Bool} (hK : UPoly K) (hp : UPoly p) (hL : UPoly L)
     (hc : IsPolyTime c) : IsPolyTime fun a => rechunk (K a) (p a) (L a) (c a) := by
@@ -64,7 +65,8 @@ theorem isPolyTime_rechunk {α : Type} [BitstringEncoding α] [Inhabited α] [Po
   simp only [rechunk, List.flatMap_def, List.map_map, Function.comp_def, List.length_replicate]
 
 /-- **The public-coin verifier is polynomial-time.** For a polynomial-time map $f$ and a
-polynomial $k$, the decision `pcVdec f k` is polynomial-time. -/
+polynomial $k$, the decision function of the public-coin verifier for $f$ and $k$ is
+polynomial-time. -/
 theorem isPolyTime_pcVdec {f : List Bool → List Bool} (hf : IsPolyTime f) (k : Polynomial ℕ) :
     IsPolyTime (pcVdec f k) := by
   have h1 : IsPolyTime fun inp : List Bool × List Bool × List (List Bool) => inp.1 :=
