@@ -247,7 +247,8 @@ public theorem gramInversePolynomial_unique_minDegree (A : Matrix m n ℝ) (hA :
   have hs := card_pos.mpr (nodes_nonempty A hA); omega
 
 /-- **The zero matrix imposes no polynomial constraint.** Its set of positive Gram eigenvalues
-is empty, its interpolation modulus is one, and every polynomial gives the zero pseudoinverse.
+is empty, its interpolation modulus is one, its canonical polynomial $p_*$ is zero, and every
+polynomial gives the zero pseudoinverse.
 
 Source: J. C. A. Barata and M. S. Hussein, *The Moore–Penrose Pseudoinverse: A Tutorial Review
 of the Theory*, Brazilian Journal of Physics 42 (2012), 146–165,
