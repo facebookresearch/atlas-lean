@@ -24,6 +24,10 @@ $$
 
 ## Depends on
 
+- [Field](../../../Algebra/rings-and-fields/field.md) is the structure of the coefficient field $k$ and of the ambient field $F$.
+- [Domain](../../../Algebra/rings-and-fields/domain.md) is the hypothesis on $R$.
+- [Frobenius pushforward](../../../AlgebraicGeometry/not-yet-classified/fpure-multiplicity-bound-aimalgebraic-geometry-p/frobenius-pushforward.md) is the $R$-module $R^{1/p}$; the subring of $p$-th roots in $\overline F$ used here is canonically isomorphic to it as an $R$-module.
+- [Linear map](../../../Algebra/modules/linear-map.md) gives the $R$-, $k$- and $U$-linear retractions.
 - [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) describes which clusters supply the coordinates; §§2.1–2.2 of the source specify the frozen vertices and the exchange rule over $k$.
 - [Laurent polynomials](../../../AlgebraicGeometry/varieties-and-projective-geometry/tropical-varieties/laurent-poly.md) gives the integer-exponent monomials in each $L_{\mathbf x}$ over the given field.
 - Definition 3.1 and Example 3.3 (v1, pp. 7–8) give the module retraction convention and the coefficient rule for the standard splitting.
