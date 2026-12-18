@@ -24,6 +24,7 @@ In the independent-letter model on at least two letters with all probabilities p
 ## Proof depends on
 
 - [Exact mean in a stationary Markov text](pattern-occurrence-moments/expected-occurrences-markov.md)
+- [Uniform local normal approximation for quasi-powers](../../elementary-enumeration/analytic-combinatorics/limit-laws-for-combinatorial-parameters/gaussian-and-discrete-schemas/local-limit-law-for-quasi-powers.md)
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md): the simple dominant eigenvalue and the spectral gap.
 - [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): the independent-letter case.
 
