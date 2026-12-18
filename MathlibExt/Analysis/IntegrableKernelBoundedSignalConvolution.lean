@@ -11,10 +11,7 @@ module
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.Topology.Instances.RealVectorSpace
 
 /-!
 # Convolution of an integrable kernel with a bounded signal
@@ -35,8 +32,11 @@ continuous, does not depend on the representatives of `h` and `u`, is linear and
 After the change of variables `τ ↦ (t - s) + τ`, the distance between the values of the
 convolution at `t` and `s` is at most `K` times the `L¹` distance between `h` and its translate by
 `t - s`, which tends to `0` with `t - s` because translation acts continuously on `L¹`
-(`Continuous.compMeasurePreservingLp`). Completeness of `F` is not used: in a normed space that is
-not complete, the Bochner integral is `0`.
+(`Continuous.compMeasurePreservingLp`). This uniform continuity argument adapts the proof of
+`uniformContinuous_convolution_integrable_bounded` in
+`MathlibExt/MeasureTheory/ConvolutionIntegrableBoundedUniform.lean` to kernels with values in `𝕜`,
+signals with values in `F` and an almost everywhere bound. Completeness of `F` is not used: in a
+normed space that is not complete, the Bochner integral is `0`.
 -/
 
 @[expose] public section
