@@ -19,28 +19,31 @@ Then:
 
 ## Depends on
 
+
 - [Lagrangian submanifolds and graphs of symplectomorphisms](../linear-and-local-symplectic-geometry/lagrangian-submanifold.md)
 - [Weinstein's Lagrangian neighborhood theorem](../linear-and-local-symplectic-geometry/weinstein-lagrangian-neighborhood-theorem.md)
 - [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](../hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-diffeomorphism-group.md)
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](../pseudoholomorphic-curves-and-gromov-witten-theory/nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)
 - [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
+- [Finite-energy Lagrangian Floer strips](finite-energy-lagrangian-floer-strip.md)
 
 ## Proof depends on
+
 
 - [Weinstein's Lagrangian neighborhood theorem](../linear-and-local-symplectic-geometry/weinstein-lagrangian-neighborhood-theorem.md)
 - [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
+- [Disk area vanishes when the relative second homotopy group vanishes](lagrangian-relative-disk-area-vanishing.md)
+- [Cochain change of basis at an equal-index crossing](equal-index-cochain-change-of-basis.md)
 
 ## Expansion
 
-Factor the construction into modular analytic components:
-
-- **Lagrangian boundary Fredholm theory:** establishing the Fredholm property and Maslov-index formula for $J$-holomorphic strips with totally real boundary conditions $(L_0, L_1)$;
-- **Gromov compactness with Lagrangian boundary:** including boundary disk bubbling and sphere bubbling, showing that in the exact case ($\omega|_{\pi_2(M, L_i)} = 0$) no bubbles occur and in the monotone $N_L \ge 2$ case Maslov-$2$ disk bubbles cancel in pairs when $\mathfrak m_0(L_0) = \mathfrak m_0(L_1)$ (Oh 1993);
-- **Gluing and continuation maps:** proving $\partial^2 = 0$ and Hamiltonian isotopy invariance;
-- **Small-perturbation identification:** matching rigid strips between $L$ and $\operatorname{graph}(\varepsilon df)$ in $T^*L$ with Morse gradient flow lines of $f$ (Floer 1988);
-- **General obstructed theory:** Maurer–Cartan bounding cochains in filtered $A_\infty$-algebras (Fukaya–Oh–Ohta–Ono 2009).
+- **Lagrangian boundary Fredholm theory:** Establish the Fredholm property and the Maslov-index formula for the linearized strip equation with totally real boundary conditions on $(L_0,L_1)$.
+- **Gromov compactness with Lagrangian boundary:** Describe compactification by broken strips, boundary disk bubbles, and sphere bubbles. The relative disk-area lemma gives zero area for disks when $\pi_2(M,L_i)=0$; establish exclusion of both types of nonconstant bubbles under $\omega|_{\pi_2(M,L_i)}=0$. In the monotone case with $N_{L_i}\ge 2$, establish cancellation of the Maslov-$2$ disk contributions when $\mathfrak m_0(L_0)=\mathfrak m_0(L_1)$.
+- **Gluing and continuation maps:** Identify the ends of the one-dimensional strip moduli spaces by gluing and use the resulting count to prove $\partial^2=0$. Establish Hamiltonian continuation and its independence of choices, including when intermediate intersections are nontransverse. The equal-index change of basis handles the algebra once the differential-comparison formulas at that crossing are established; it does not prove the formulas or handle births and deaths of intersections.
+- **Small-perturbation identification:** Match rigid strips between the zero section $L$ and $\operatorname{graph}(\varepsilon df)$ in $T^*L$, for a Morse function $f$ and sufficiently small $\varepsilon>0$, with Morse gradient trajectories of $f$.
+- **General obstructed theory:** Develop Maurer–Cartan bounding cochains in filtered $A_\infty$-algebras and explain how they remove the obstruction to defining the Floer differential.
 
 ## Sources
 
