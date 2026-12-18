@@ -1,11 +1,17 @@
 # Theory solvers for DPLL(T)
 
-Let $T$ be a first-order theory. A *theory solver* for $T$ takes a finite set $M$ of literals over the theory's atoms and either reports that $M$ is $T$-consistent or returns a $T$-inconsistent subset $E \subseteq M$ (a conflict explanation). It may also perform *theory propagation*: return a literal $l$ not in $M$ together with a subset $E \subseteq M$ such that $E \models_T l$. A solver is *sound* if every reported conflict is $T$-inconsistent and every propagated literal is $T$-entailed by its explanation, and *complete* if it reports a conflict whenever $M$ is $T$-inconsistent.
+Literals are signed atom indices: pairs $(i, b)$ of a natural number $i$, the index of a theory atom, and a truth value $b$. A *theory solver* consists of two procedures on finite sets $M$ of literals:
 
-## Depends on
+1. a *check* that, given $M$, either reports that $M$ is consistent or returns a finite set $E$ of literals (a conflict explanation);
+2. a *propagation* that, given $M$, either returns a literal $l$ together with a finite set $E$ of literals (its explanation) or makes no propagation; by default it makes none.
 
-- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnfsat.md)
+Soundness and completeness of a solver with respect to a theory are conditions imposed on these outputs separately.
+
+## Related topics
+
+- [Sound and complete consistency checking](check-eq-consistent-iff.md): for a sound and conflict-complete solver, the check reports consistency if and only if the background theory and the input have a model.
+- [A propagated literal follows from the current input](entails-of-propagate.md): for a sound solver, every propagated literal is entailed by the background theory and the full input.
 
 ## Sources
 
-- R. Nieuwenhuis, A. Oliveras and C. Tinelli, "Solving SAT and SAT modulo theories: from an abstract Davis–Putnam–Logemann–Loveland procedure to DPLL(T)", *Journal of the ACM* 53(6):937–977, 2006, <https://www.cs.upc.edu/~roberto/papers/JACM2006.pdf>
+- R. Nieuwenhuis, A. Oliveras and C. Tinelli, "Solving SAT and SAT modulo theories: from an abstract Davis–Putnam–Logemann–Loveland procedure to DPLL(T)", *Journal of the ACM* 53(6):937–977, 2006, <https://www.cs.upc.edu/~roberto/papers/JACM2006.pdf>. The source describes theory solvers for an arbitrary theory $T$ on $T$-literals; the form above, with literals as signed atom indices and soundness and completeness kept apart from the solver, is given here.
