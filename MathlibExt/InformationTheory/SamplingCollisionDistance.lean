@@ -14,38 +14,37 @@ import Mathlib.Algebra.BigOperators.Field
 
 namespace InformationTheory
 
+-- The collision probability `1 - A / N` of the main theorem is bounded on both sides at the
+-- birthday scale by `Cslib.Crypto.Birthday.collisionProb_le` and
+-- `Cslib.Crypto.Birthday.one_sub_exp_le_collisionProb` (CSLibExt/Crypto/Hash/Birthday.lean),
+-- which `Cslib.Crypto.Birthday.collisionProb_eq` identifies with this quantity.
+
 open Finset Real
 
 /-- **Collision probabilities determine the divergence cost of sampling without replacement.**
 Draw $k\le n$ ordered labels from $n>0$ possibilities. Write $P$ for uniform sampling without
 replacement and $Q$ for independent uniform draws. With $u=n(n-1)\cdots(n-k+1)/n^k$,
-$\operatorname{TV}(P,Q)=1-u$ and $D(P\Vert Q)=-\log u$ in nats. Moreover the collision
-probability $1-u$ lies between $1-\exp(-k(k-1)/(2n))$ and $k(k-1)/(2n)$. Here TV is half
-the sum of the absolute mass discrepancies, and the empty draw is allowed.
+$\operatorname{TV}(P,Q)=1-u$ and $D(P\Vert Q)=-\log u$ in nats. Here TV is half the sum of the
+absolute mass discrepancies, and the empty draw $k=0$ is allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.50(a–b), p. 186. The exercise asks for exact TV and KL
-for the first $1\le k\le n$ uniform draws with and without replacement, and for their asymptotic
-birthday threshold. The finite exponential and quadratic bounds, the empty draw and the
-natural-log formulation are proved here.
+of August 16, 2024, Part I, Exercise I.50(a), p. 186, for the two identities when $1\le k\le n$.
+The case $k=0$ and the natural-log units are added here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem sampling_collision_distance (n k : ℕ) (hn : 0 < n) (hk : k ≤ n) :
     let A : ℝ := n.descFactorial k
     let N : ℝ := (n : ℝ) ^ k
     let P := fun x : Fin k → Fin n => if Function.Injective x then 1 / A else 0
     let Q := 1 / N
-    let b := (k : ℝ) * ((k : ℝ) - 1) / (2 * n)
-    (∑ x, |P x - Q|) / 2 = 1 - A / N ∧ (∑ x, P x * log (P x / Q)) = -log (A / N) ∧
-      1 - exp (-b) ≤ 1 - A / N ∧ 1 - A / N ≤ b := by
+    (∑ x, |P x - Q|) / 2 = 1 - A / N ∧ (∑ x, P x * log (P x / Q)) = -log (A / N) := by
   classical
-  intro A N P Q b
+  intro A N P Q
   let U : Finset (Fin k → Fin n) := univ.filter Function.Injective
   have cardU : U.card=n.descFactorial k := by
-    let e : {x : Fin k → Fin n // Function.Injective x} ≃ (Fin k ↪ Fin n) :=
-      ⟨fun x => ⟨x.val,x.property⟩,fun x => ⟨x,x.injective⟩,fun _ => rfl,fun _ => rfl⟩
     calc U.card = Fintype.card {x : Fin k → Fin n // Function.Injective x} :=
       (Fintype.card_subtype _).symm
-         _ = Fintype.card (Fin k ↪ Fin n) := Fintype.card_congr e
+         _ = Fintype.card (Fin k ↪ Fin n) :=
+           Fintype.card_congr (Equiv.subtypeInjectiveEquivEmbedding _ _)
          _ = _ := by simp
   have cardAll : (univ : Finset (Fin k → Fin n)).card=n^k := by simp
   have nn : 0<(n:ℝ) := Nat.cast_pos.mpr hn
@@ -66,32 +65,7 @@ public theorem sampling_collision_distance (n k : ℕ) (hn : 0 < n) (hk : k ≤ 
     by_cases hx : Function.Injective x
     · simp only [P,Q,hx,↓reduceIte,one_div,← log_inv,inv_div, inv_div_inv]
     · simp [P,hx]
-  let rate := fun (j : ℕ) => (n.descFactorial j : ℝ)/(n:ℝ)^j
-  let g := fun (j : ℕ) => (j:ℝ)*((j:ℝ)-1)/(2*n)
-  have bounds : ∀ j ≤ n, 1-g j ≤ rate j ∧ rate j ≤ exp (-g j) := by
-    intro j; induction j with
-    | zero => intro _; norm_num [rate,g]
-    | succ j ih =>
-      intro h; have hle : j ≤ n := by omega
-      obtain ⟨lo,hi⟩ := ih hle
-      let t := (j:ℝ)/n
-      have t0 : 0≤t := div_nonneg (Nat.cast_nonneg _) nn.le
-      have t1 : t≤1 := (div_le_one nn).mpr (by exact_mod_cast hle)
-      have gn : 0≤g j := by
-        cases j with
-        | zero => norm_num [g]
-        | succ j => simp only [g,Nat.cast_succ,add_sub_cancel_right]; positivity
-      have step : rate (j+1)=(1-t)*rate j := by
-        dsimp only [rate,t]
-        rw [Nat.descFactorial_succ,Nat.cast_mul,Nat.cast_sub hle,pow_succ]
-        field_simp
-      have inc : g (j+1)=g j+t := by dsimp [g,t]; push_cast; field_simp; ring
-      rw [inc,step,neg_add_rev,exp_add]
-      exact ⟨by nlinarith [mul_le_mul_of_nonneg_left lo (sub_nonneg.mpr t1),mul_nonneg t0 gn],
-        mul_le_mul (one_sub_le_exp_neg t) hi (by dsimp [rate]; positivity) (exp_pos _).le⟩
-  obtain ⟨lo,hi⟩ := bounds k hk
-  change 1-b ≤ A/N at lo; change A/N ≤ exp (-b) at hi
-  refine ⟨?_,?_,by linarith,by linarith⟩
+  refine ⟨?_,?_⟩
   · simp_rw [tv,count]; field_simp; ring
   · simp_rw [kl,count]; field_simp; ring
 
