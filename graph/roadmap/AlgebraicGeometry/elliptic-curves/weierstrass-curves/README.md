@@ -2,6 +2,8 @@
 
 Weierstrass equations, their changes of variables and points, including the tangent line of a Weierstrass curve over the dual numbers.
 
+- [The $j$-invariant of an elliptic Weierstrass curve](weierstrass-j-invariant.md)
+- [Equal $j$-invariants give a change of Weierstrass variables](variable-change-from-equal-j.md)
 - [Coordinate map of a Weierstrass variable change](map-affine-coordinates.md)
 - [Variable changes act bijectively on affine coordinates](affine-coordinates-equiv.md)
 - [Variable changes transform the Weierstrass equation](equation-map-affine-coordinates-iff.md)
