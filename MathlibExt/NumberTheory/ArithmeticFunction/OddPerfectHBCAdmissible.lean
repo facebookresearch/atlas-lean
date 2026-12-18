@@ -194,7 +194,6 @@ private lemma sum_log_sub_nonneg_iff (n : ℕ) (a b : ℕ → ℝ)
 -- Range version of the main inequality. Only the monotonicity of `yy` is used
 -- (for the weights); `zz`'s is kept for a symmetric interface.
 private theorem prod_range_h_le (k : ℕ) (zz yy : ℕ → ℝ)
-    (_hzz : ∀ i j, i ≤ j → j < k → zz i ≤ zz j)
     (hyy : ∀ i j, i ≤ j → j < k → yy i ≤ yy j)
     (hzz1 : ∀ i < k, 1 < zz i) (hyy1 : ∀ i < k, 1 < yy i)
     (hprefix : ∀ l ≤ k, ∏ i ∈ Finset.range l, zz i ≤ ∏ i ∈ Finset.range l, yy i) :
@@ -338,13 +337,13 @@ public theorem prod_one_sub_inv_le_of_prefix_prod_le (k : ℕ) (z y : Fin k → 
       ∏ i ∈ Finset.univ.filter (fun i : Fin k => (i : ℕ) < l), y i) :
     ∏ i, (1 - 1 / z i) ≤ ∏ i, (1 - 1 / y i) ∧
       (∏ i, (1 - 1 / z i) = ∏ i, (1 - 1 / y i) ↔ z = y) := by
-  obtain ⟨Z, hZ, hmonoZ, h1Z, hmainZ⟩ := exists_range_extension z hz hz1
+  obtain ⟨Z, hZ, _, h1Z, hmainZ⟩ := exists_range_extension z hz hz1
   obtain ⟨Y, hY, hmonoY, h1Y, hmainY⟩ := exists_range_extension y hy hy1
   have hpre : ∀ l ≤ k, ∏ i ∈ Finset.range l, Z i ≤ ∏ i ∈ Finset.range l, Y i := by
     intro l hl
     rw [← prod_filter_eq_prod_range z Z hZ l hl, ← prod_filter_eq_prod_range y Y hY l hl]
     exact hprefix l hl
-  obtain ⟨hle, heq⟩ := prod_range_h_le k Z Y hmonoZ hmonoY h1Z h1Y hpre
+  obtain ⟨hle, heq⟩ := prod_range_h_le k Z Y hmonoY h1Z h1Y hpre
   refine ⟨?_, ?_⟩
   · rw [hmainZ (fun x => 1 - 1 / x), hmainY (fun x => 1 - 1 / x)]
     exact hle

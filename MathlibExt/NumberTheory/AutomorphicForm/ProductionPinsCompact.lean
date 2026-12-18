@@ -146,7 +146,7 @@ theorem mem_productionPinsCompact_U_iff (N : Ideal (𝓞 F)) (u : AdelicGL2 (�
     u ∈ (productionPinsCompact F D).U N ↔
       glFin (𝓞 F) F u ∈ finiteLevelOne (𝓞 F) F N ∧ glArch (𝓞 F) F u = 1 := by
   rw [productionPinsCompact_U, Subgroup.mem_inf, mem_levelOne_iff,
-    mem_finiteAdelicGL2Subgroup_iff]
+    finiteAdelicGL2Subgroup, MonoidHom.mem_ker]
 
 theorem glFin_mem_finiteLevelOne_of_mem_productionPinsCompact_U (N : Ideal (𝓞 F))
     {u : AdelicGL2 (𝓞 F) F} (hu : u ∈ (productionPinsCompact F D).U N) :

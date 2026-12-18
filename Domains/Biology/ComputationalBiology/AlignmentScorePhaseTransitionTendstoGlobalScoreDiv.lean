@@ -300,7 +300,7 @@ private lemma sampleLetters_measurable (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω 
     have h := hZ.measurable (Sum.inr (i + k))
     simpa [sampleLetters, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
 
-private lemma sampleLetters_law (P : Measure Ω) [IsProbabilityMeasure P]
+private lemma sampleLetters_law (P : Measure Ω)
     (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) (i n : ℕ) :
     P.map (sampleLetters Z i n) = Measure.pi (fun _ : Fin n ⊕ Fin n => P.map (Z (Sum.inl 1))) := by
   let f : Fin n ⊕ Fin n → ℕ ⊕ ℕ :=
@@ -345,7 +345,7 @@ private lemma blockScore_integrable [Countable α] [MeasurableSingletonClass α]
   constructor <;> nlinarith
 
 private lemma blockScore_integral_eq [Countable α] [MeasurableSingletonClass α]
-    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α)
+    (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α)
     (hZ : IIDLetters P Z) (μ δ : ℝ) (i n : ℕ) :
     (∫ ω, blockScore μ δ Z i n ω ∂P) = ∫ ω, globalScore μ δ Z n ω ∂P := by
   have h : IdentDistrib (sampleLetters Z i n) (sampleLetters Z 0 n) P P :=

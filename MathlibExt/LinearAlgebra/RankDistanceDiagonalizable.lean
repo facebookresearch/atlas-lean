@@ -46,8 +46,9 @@ namespace DiagonalizationDistance
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
-/-- The defect at `u` is a lower bound on the rank of a perturbation whose shifted
-kernel and range are complementary. -/
+/-- For a scalar `u`, if the kernel and the range of `D - u • 1` are complementary, then the
+dimension of the intersection of the range and the kernel of `A - u • 1` is at most the rank
+of `A - D`. -/
 private theorem lowerBound_of_isCompl (A D : End K V) (u : K)
     (hEF : IsCompl (ker (D - u • 1)) (range (D - u • 1))) :
     finrank K (range (A - u • 1) ⊓ ker (A - u • 1) : Submodule K V) ≤
@@ -173,8 +174,9 @@ private theorem dvd_of_jetMap_eq_zero (d : I → ℕ) (a : I → K) {p : K[X]}
   simpa only [taylor_mul, taylor_pow, taylor_X_sub_C, taylor_taylor, add_neg_cancel,
     taylor_zero] using hq
 
-/-- For blocks with distinct eigenvalues, the first `finrank` powers of the block map
-applied to the tuple of last basis vectors span the product, even for an empty family. -/
+/-- For a finite family of Jordan blocks with distinct eigenvalues, the first `finrank` powers
+of the block map applied to the tuple of last basis vectors span the product, even for an empty
+family. -/
 private theorem span_pow_piMap_JB [Finite I] (d : I → ℕ) (a : I → K) (ha : Function.Injective a) :
     Submodule.span K (Set.range (fun j : Fin (finrank K ((i : I) → Fin (d i + 1) → K)) ↦
       ((piMap fun i ↦ JB (d i + 1) (a i)) ^ j.val)
@@ -221,7 +223,7 @@ private theorem span_pow_piMap_JB [Finite I] (d : I → ℕ) (a : I → K) (ha :
   have he := congrArg (fun q : K[X] ↦ q.coeff j.val) hzero
   simpa [p, finsetSum_coeff, coeff_X_pow, ← Fin.ext_iff] using he
 
-/-- A product of Jordan blocks with distinct eigenvalues is cyclic. -/
+/-- A product of a finite family of Jordan blocks with distinct eigenvalues is cyclic. -/
 private theorem exists_cyclic_piMap_JB [Finite I] (d : I → ℕ) (a : I → K)
     (ha : Function.Injective a) :
     ∃ v, Submodule.span K (Set.range (fun j : Fin (finrank K ((i : I) → Fin (d i + 1) → K)) ↦
@@ -232,8 +234,8 @@ end DiagonalizationDistance
 
 namespace DiagonalizationDistance
 
-/-- A cyclic endomorphism over an infinite field differs from one with an eigenbasis
-by an endomorphism of rank at most one. -/
+/-- A cyclic endomorphism of a finite-dimensional space over an infinite field differs from one
+with an eigenbasis by an endomorphism of rank at most one. -/
 private theorem near_one_of_cyclic {K V : Type*} [Field K] [Infinite K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] (A : End K V) (b : V)
     (hb : Submodule.span K (Set.range fun j : Fin (finrank K V) => (A ^ j.val) b) = ⊤) :
@@ -385,7 +387,9 @@ private theorem jb_scalar_of_zero {K : Type*} [Field K] {n : ℕ} (hn : n = 0) (
   have hi : i = 0 := Fin.ext (by omega)
   simp [hi, JB, Matrix.mulVec, dotProduct, jordanBlock]
 
-/-- Only the largest nontrivial eigenvalue fiber contributes to the rank bound. -/
+/-- Over an infinite field, a product of Jordan blocks differs from an endomorphism with an
+eigenbasis by an endomorphism whose rank is at most the largest number of blocks of size at
+least two sharing one eigenvalue. The empty family gives zero. -/
 private theorem near_piMap_jordanBlocks {K : Type u} [Field K] [Infinite K] {m : ℕ}
     (d : Fin m → ℕ) (a : Fin m → K) :
     Near (piMap fun i => JB (d i + 1) (a i))
@@ -429,8 +433,10 @@ namespace DiagonalizationDistance
 open Module LinearMap
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
-/-- The head of each nontrivial chain at `u` lies in both the kernel and the image of
-`A - u • 1`; these heads are linearly independent. -/
+/-- Let `b` be a basis of Jordan chains for `A`, with chain `i` of length `d i + 1` and
+eigenvalue `a i`. For every scalar `u`, the number of chains of length at least two with
+eigenvalue `u` is at most the dimension of the intersection of the range and the kernel of
+`A - u • 1`. -/
 private theorem count_le_finrank_inf (A : End K V) {k : ℕ} (d : Fin k → ℕ) (a : Fin k → K)
     (b : Basis (Σ i, Fin (d i + 1)) K V) (hz : ∀ i, A (b ⟨i, 0⟩) = a i • b ⟨i, 0⟩)
     (hs : ∀ i (j : Fin (d i)), A (b ⟨i, j.succ⟩) = a i • b ⟨i, j.succ⟩ + b ⟨i, j.castSucc⟩)

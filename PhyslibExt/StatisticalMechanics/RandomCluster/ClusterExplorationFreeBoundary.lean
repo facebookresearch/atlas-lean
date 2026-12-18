@@ -108,6 +108,7 @@ noncomputable def clusterUnexploredPairEdges
 
 /-! ## B. The induced wiring is empty -/
 
+omit [DecidableEq V] [DecidableRel G.Adj] [Fintype V] in
 lemma clusterExploredVertex_of_openAdj_right
     (rho : ConfigSpace (Sym2 V)) (roots : Finset V) {x y : V}
     (hxy : (openSub G rho).Adj x y)
