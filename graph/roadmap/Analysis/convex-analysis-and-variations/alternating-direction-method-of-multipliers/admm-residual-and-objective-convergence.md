@@ -1,6 +1,6 @@
 # Convergence of ADMM
 
-Let $E$, $F$, $P$ be finite-dimensional real inner product spaces, let $f \colon E \to \mathbb{R}$ and $g \colon F \to \mathbb{R}$ be convex, let $A \colon E \to P$ and $B \colon F \to P$ be linear, $c \in P$ and $\rho > 0$, and write
+Let $E$, $F$, $P$ be real inner product spaces, let $f \colon E \to \mathbb{R}$ and $g \colon F \to \mathbb{R}$ be convex, let $A \colon E \to P$ and $B \colon F \to P$ be continuous linear, $c \in P$ and $\rho > 0$, and write
 
 $$L_\rho(x, z, y) = f(x) + g(z) + \langle y, Ax + Bz - c \rangle + \frac{\rho}{2} \|Ax + Bz - c\|^2.$$
 

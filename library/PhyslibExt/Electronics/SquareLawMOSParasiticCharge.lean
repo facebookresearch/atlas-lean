@@ -271,8 +271,7 @@ lemma conductionCurrent_drain_of_triode (beta Vth : ℝ) (w : Fin 3 → ℝ)
   simp only [forwardRegion, Set.mem_ofPred_eq] at hw
   obtain ⟨h1, h2⟩ := hw
   rw [(conductionCurrent_apply beta Vth w).2.1]
-  exact PhyslibExt.Electronics.IdealSquareLawMOS.current_of_triode _ _ _ (lt_trans h1 h2)
-    h1.le h2.le
+  exact PhyslibExt.Electronics.IdealSquareLawMOS.current_of_triode _ _ _ (lt_trans h1 h2) h2.le
 
 /-- Regional drain current, saturation. -/
 lemma conductionCurrent_drain_of_saturation (beta Vth : ℝ) (w : Fin 3 → ℝ)

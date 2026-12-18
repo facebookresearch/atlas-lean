@@ -62,7 +62,6 @@ if `λ ≥ 0` and `C + Σ λᵢ Aᵢ + Σ νⱼ Eⱼ = F Fᴴ`, then every feasi
 theorem factored_certificate_lower_bound (n m p k : ℕ) (C : Matrix (Fin n) (Fin n) ℂ)
     (c0 : ℝ) (A : Fin m → Matrix (Fin n) (Fin n) ℂ) (b : Fin m → ℝ)
     (E : Fin p → Matrix (Fin n) (Fin n) ℂ) (d : Fin p → ℝ)
-    (hC : C.IsHermitian) (hA : ∀ i, (A i).IsHermitian) (hE : ∀ j, (E j).IsHermitian)
     (lam : Fin m → ℝ) (nu : Fin p → ℝ) (F : Matrix (Fin n) (Fin k) ℂ)
     (hlam : ∀ i, 0 ≤ lam i)
     (hcert : C + ∑ i, (lam i : ℂ) • A i + ∑ j, (nu j : ℂ) • E j = F * Fᴴ)
@@ -89,7 +88,6 @@ theorem factored_certificate_lower_bound (n m p k : ℕ) (C : Matrix (Fin n) (Fi
 theorem factored_certificate_mem_lowerBounds (n m p k : ℕ) (C : Matrix (Fin n) (Fin n) ℂ)
     (c0 : ℝ) (A : Fin m → Matrix (Fin n) (Fin n) ℂ) (b : Fin m → ℝ)
     (E : Fin p → Matrix (Fin n) (Fin n) ℂ) (d : Fin p → ℝ)
-    (hC : C.IsHermitian) (hA : ∀ i, (A i).IsHermitian) (hE : ∀ j, (E j).IsHermitian)
     (lam : Fin m → ℝ) (nu : Fin p → ℝ) (F : Matrix (Fin n) (Fin k) ℂ)
     (hlam : ∀ i, 0 ≤ lam i)
     (hcert : C + ∑ i, (lam i : ℂ) • A i + ∑ j, (nu j : ℂ) • E j = F * Fᴴ) :
@@ -99,7 +97,7 @@ theorem factored_certificate_mem_lowerBounds (n m p k : ℕ) (C : Matrix (Fin n)
           ∀ j, ((E j * W).trace).re = d j}) := by
   intro y hy
   obtain ⟨W, ⟨hW, hineq, heq⟩, rfl⟩ := hy
-  exact factored_certificate_lower_bound n m p k C c0 A b E d hC hA hE lam nu F
+  exact factored_certificate_lower_bound n m p k C c0 A b E d lam nu F
     hlam hcert W hW hineq heq
 
 /-! ### Validation instance (complex-rational, both constraint kinds) -/
@@ -152,11 +150,9 @@ theorem example_lower_bound (W : Matrix (Fin 2) (Fin 2) ℂ) (hW : W.PosSemidef)
     (hineq : ((exampleA * W).trace).re ≤ 1 / 2)
     (heq : ((exampleE * W).trace).re = 1) :
     (1 / 2 : ℝ) ≤ ((exampleC * W).trace).re + 0 := by
-  have hH := example_coefficients_hermitian
   have hcert := example_certificate_identity
   have h := factored_certificate_lower_bound 2 1 1 1 exampleC 0
     (fun _ => exampleA) (fun _ => 1 / 2) (fun _ => exampleE) (fun _ => 1)
-    hH.1 (fun _ => hH.2.1) (fun _ => hH.2.2)
     (fun _ => (1 : ℝ)) (fun _ => (-1 : ℝ)) exampleF
     (by intro i; fin_cases i; norm_num) hcert W hW
     (by intro i; fin_cases i; simpa using hineq)

@@ -2,11 +2,13 @@
 
 When a discrete finite-element space is not a subspace of the continuous Sobolev space, Strang's second lemma bounds the error by the sum of the best-approximation error and a dual consistency residual measuring failure of Galerkin orthogonality.
 
-Let $V$ be a real Hilbert space, let $V_h$ be a finite-dimensional space not necessarily contained in $V$, and let $V(h) = V + V_h$ be equipped with a mesh-dependent norm $\|\cdot\|_h$. Let $a_h : V(h) \times V(h) \to \mathbb{R}$ be a bilinear form that is bounded on $V(h)$ with constant $M > 0$ ($|a_h(v, w)| \le M \|v\|_h \|w\|_h$) and uniformly coercive on $V_h$ with constant $\alpha > 0$ ($a_h(v_h, v_h) \ge \alpha \|v_h\|_h^2$ for all $v_h \in V_h$). Let $u \in V$ be the exact solution and let $u_h \in V_h$ solve $a_h(u_h, v_h) = F_h(v_h)$ for all $v_h \in V_h$. Then
+Let $V$ be a real inner product space, let $V_h$ and $H$ be real normed spaces (neither completeness nor finite dimension is required), let $J_V : V \to H$ be a linear map (not required to be injective), and let $J_h : V_h \to H$ be a linear isometry. Let $a_h : H \times H \to \mathbb{R}$ be a continuous bilinear form bounded on $H$ with constant $M > 0$ ($|a_h(v, w)| \le M \|v\|_H \|w\|_H$) and uniformly coercive on $J_h(V_h)$ with constant $\alpha > 0$ ($a_h(J_h v_h, J_h v_h) \ge \alpha \|J_h v_h\|_H^2$ for all $v_h \in V_h$), let $F_h : V_h \to \mathbb{R}$ be continuous linear, and let $u_h \in V_h$ satisfy the discrete equation $a_h(J_h u_h, J_h v_h) = F_h(v_h)$ for all $v_h \in V_h$. Then for every $u \in V$,
 
 $$
-\|u - u_h\|_h \le \Bigl( 1 + \frac{M}{\alpha} \Bigr) \inf_{v_h \in V_h} \|u - v_h\|_h + \frac{1}{\alpha} \sup_{w_h \in V_h \setminus \{0\}} \frac{|a_h(u, w_h) - F_h(w_h)|}{\|w_h\|_h}.
+\|J_V u - J_h u_h\|_H \le \Bigl( 1 + \frac{M}{\alpha} \Bigr) \inf_{v_h \in V_h} \|J_V u - J_h v_h\|_H + \frac{1}{\alpha} \sup_{w_h \in V_h \setminus \{0\}} \frac{|a_h(J_V u, J_h w_h) - F_h(w_h)|}{\|J_h w_h\|_H}.
 $$
+
+When $V_h = \{0\}$, the residual supremum is taken to be zero.
 
 The first term measures approximation quality of $V_h$, while the second term measures the nonconforming consistency error (for example, inter-element jump residuals in the Crouzeix–Raviart element or discontinuous Galerkin methods). Unlike Strang's first lemma, which treats variational crimes inside $V_h \subset V$, the second lemma applies whenever $V_h \not\subset V$.
 

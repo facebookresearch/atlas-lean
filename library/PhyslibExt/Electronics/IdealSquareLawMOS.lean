@@ -42,11 +42,12 @@ geometry, mobility and temperature are fixed.
 - `triode_eq_saturation_at_boundary` and `current_at_boundary`: the
   active formulas agree at `Vds = u`, and for `u > 0` the current
   there is their common value.
-- `continuousAt_u_zero`, `continuousAt_vds_boundary`,
-  `continuousAt_u_boundary`, `continuousAt_joint_boundary`, all for
-  `beta > 0`: continuity in `u` at the cutoff threshold `u = 0` for
-  `Vds ≥ 0`, and across the active boundary, in `Vds` and jointly at
-  `Vds = u` for `u > 0` and in `u` at `u = Vds` for `Vds > 0`.
+- `continuousAt_u_zero` (for `beta > 0` and `Vds ≥ 0`) and
+  `continuousAt_vds_boundary`, `continuousAt_u_boundary`,
+  `continuousAt_joint_boundary` (for any real `beta`): continuity in `u`
+  at the cutoff threshold `u = 0`, and across the active boundary, in
+  `Vds` and jointly at `Vds = u` for `u > 0` and in `u` at `u = Vds`
+  for `Vds > 0`.
   No differentiability at any boundary is claimed.
 - `hasDerivAt_u_triode`, `hasDerivAt_vds_triode`,
   `hasDerivAt_u_saturation`, `hasDerivAt_vds_saturation`: the
@@ -141,12 +142,11 @@ lemma current_of_nonpos (beta u Vds : ℝ) (hu : u ≤ 0) :
     current beta u Vds = 0 := by
   simp [current, hu]
 
-/-- Triode region: 0 <= Vds <= u with u > 0 gives
+/-- Triode region: Vds <= u with u > 0 gives
 beta*(u*Vds - Vds^2/2). -/
 lemma current_of_triode (beta u Vds : ℝ) (hu : 0 < u)
-    (hV0 : 0 ≤ Vds) (hVu : Vds ≤ u) :
+    (hVu : Vds ≤ u) :
     current beta u Vds = triodeCurrent beta u Vds := by
-  have _ : 0 ≤ Vds := hV0
   have h1 : ¬ u ≤ 0 := by linarith
   simp [current, h1, hVu]
 
@@ -180,7 +180,7 @@ lemma current_at_boundary (beta u : ℝ) (hu : 0 < u) :
     current beta u u = triodeCurrent beta u u
       ∧ current beta u u = saturationCurrent beta u := by
   constructor
-  · exact current_of_triode beta u u hu hu.le le_rfl
+  · exact current_of_triode beta u u hu le_rfl
   · exact current_of_saturation beta u u hu le_rfl
 
 /-- Continuity in u at cutoff onset u = 0, for beta > 0 and fixed
@@ -200,7 +200,7 @@ lemma continuousAt_u_zero (beta Vds : ℝ) (hbeta : 0 < beta)
       positivity
     · have hu0' : 0 < u := not_le.mp hu0
       by_cases hVu : Vds ≤ u
-      · rw [current_of_triode beta u Vds hu0' hV hVu]
+      · rw [current_of_triode beta u Vds hu0' hVu]
         unfold triodeCurrent
         have hsq : 0 ≤ (u - Vds) ^ 2 := sq_nonneg _
         have hbeta2 : 0 ≤ beta * (u - Vds) ^ 2 / 2 := by positivity
@@ -241,30 +241,27 @@ private lemma continuousAt_current_of_boundary {X : Type*} [PseudoMetricSpace X]
     simp [h1]
   exact hgcont.congr_of_eventuallyEq heq
 
-/-- Continuity in Vds across the active boundary Vds = u, for
-beta > 0 and u > 0 fixed. -/
-lemma continuousAt_vds_boundary (beta u : ℝ) (hbeta : 0 < beta)
+/-- Continuity in Vds across the active boundary Vds = u, for any
+real beta and u > 0 fixed. -/
+lemma continuousAt_vds_boundary (beta u : ℝ)
     (hu : 0 < u) :
     ContinuousAt (fun Vds : ℝ => current beta u Vds) u := by
-  have _ : 0 < beta := hbeta
   exact continuousAt_current_of_boundary beta (fun _ => u) id u
     continuousAt_const continuousAt_id hu rfl
 
-/-- Continuity in u across the active boundary u = Vds, for beta > 0
-and Vds > 0 fixed. -/
-lemma continuousAt_u_boundary (beta Vds : ℝ) (hbeta : 0 < beta)
+/-- Continuity in u across the active boundary u = Vds, for any real
+beta and Vds > 0 fixed. -/
+lemma continuousAt_u_boundary (beta Vds : ℝ)
     (hV : 0 < Vds) :
     ContinuousAt (fun u : ℝ => current beta u Vds) Vds := by
-  have _ : 0 < beta := hbeta
   exact continuousAt_current_of_boundary beta id (fun _ => Vds) Vds
     continuousAt_id continuousAt_const hV rfl
 
 /-- Joint continuity in (u, Vds) across the active boundary at (u, u),
-for beta > 0 and u > 0. -/
-lemma continuousAt_joint_boundary (beta u : ℝ) (hbeta : 0 < beta)
+for any real beta and u > 0. -/
+lemma continuousAt_joint_boundary (beta u : ℝ)
     (hu : 0 < u) :
     ContinuousAt (fun p : ℝ × ℝ => current beta p.1 p.2) (u, u) := by
-  have _ : 0 < beta := hbeta
   exact continuousAt_current_of_boundary beta Prod.fst Prod.snd (u, u)
     continuousAt_fst continuousAt_snd hu rfl
 
@@ -296,7 +293,7 @@ lemma hasDerivAt_u_triode (beta u Vds : ℝ) (hV : 0 < Vds)
       (fun u' : ℝ => triodeCurrent beta u' Vds) := by
     filter_upwards [hmem] with u' hu'
     have huV : Vds < u' := hu'
-    exact current_of_triode beta u' Vds (lt_trans hV huV) hV.le huV.le
+    exact current_of_triode beta u' Vds (lt_trans hV huV) huV.le
   have h1 : HasDerivAt (fun u' : ℝ => u' * Vds) Vds u := by
     simpa using (hasDerivAt_id u).mul_const Vds
   have h2 : HasDerivAt (fun u' : ℝ => u' * Vds - Vds ^ 2 / 2) Vds u :=
@@ -326,7 +323,7 @@ lemma hasDerivAt_vds_triode (beta u Vds : ℝ) (hV : 0 < Vds)
     filter_upwards [hmem] with V hV'
     have h0V : 0 < V := hV'.1
     have hVu' : V < u := hV'.2
-    exact current_of_triode beta u V hu_pos h0V.le hVu'.le
+    exact current_of_triode beta u V hu_pos hVu'.le
   have h1 : HasDerivAt (fun V : ℝ => u * V) u Vds := by
     simpa using (hasDerivAt_id Vds).const_mul u
   have h2 : HasDerivAt (fun V : ℝ => V ^ 2 / 2) Vds Vds :=
@@ -425,8 +422,8 @@ lemma idealSquareLawMOS_spec (beta : ℝ) (hbeta : 0 < beta) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro u Vds _ hu
     exact current_of_nonpos beta u Vds hu
-  · intro u Vds hV hu hVu
-    exact current_of_triode beta u Vds hu hV hVu
+  · intro u Vds _ hu hVu
+    exact current_of_triode beta u Vds hu hVu
   · intro u Vds hu hVu
     exact current_of_saturation beta u Vds hu hVu
   · intro u
@@ -434,9 +431,9 @@ lemma idealSquareLawMOS_spec (beta : ℝ) (hbeta : 0 < beta) :
   · intro Vds hV
     exact continuousAt_u_zero beta Vds hbeta hV
   · intro u hu
-    exact continuousAt_vds_boundary beta u hbeta hu
+    exact continuousAt_vds_boundary beta u hu
   · intro u hu
-    exact continuousAt_joint_boundary beta u hbeta hu
+    exact continuousAt_joint_boundary beta u hu
   · intro u Vds hu
     exact hasDerivAt_u_cutoff beta u Vds hu
   · intro u Vds hu

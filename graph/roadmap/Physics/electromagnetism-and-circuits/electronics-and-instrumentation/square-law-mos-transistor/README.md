@@ -9,7 +9,7 @@
 ## Region formulas
 
 - [With nonpositive overdrive the drain current is zero (cutoff)](current-of-nonpos.md)
-- [With $u > 0$ and $0 \le V_{DS} \le u$ the current is the triode value](current-of-triode.md)
+- [With $u > 0$ and $V_{DS} \le u$ the current is the triode value](current-of-triode.md)
 - [For positive overdrive and $V_{DS} \ge u$ the saturation formula holds](current-of-saturation.md)
 - [The triode and saturation formulas agree at $V_{DS} = u$](triode-eq-saturation-at-boundary.md)
 - [For positive overdrive the current at $V_{DS} = u$ is the common value](current-at-boundary.md)
@@ -17,9 +17,9 @@
 ## Continuity at the region boundaries
 
 - [For $\beta > 0$ and $V_{DS} \ge 0$ the current is continuous in $u$ at the threshold](continuous-at-u-zero.md)
-- [For $\beta > 0$ and $u > 0$ the current is continuous in $V_{DS}$ at $V_{DS} = u$](continuous-at-vds-boundary.md)
-- [For $\beta > 0$ and $V_{DS} > 0$ the current is continuous in $u$ at $u = V_{DS}$](continuous-at-u-boundary.md)
-- [For $\beta > 0$ and positive overdrive the current is jointly continuous at $(u, u)$](continuous-at-joint-boundary.md)
+- [For any real $\beta$ and $u > 0$ the current is continuous in $V_{DS}$ at $V_{DS} = u$](continuous-at-vds-boundary.md)
+- [For any real $\beta$ and $V_{DS} > 0$ the current is continuous in $u$ at $u = V_{DS}$](continuous-at-u-boundary.md)
+- [For any real $\beta$ and positive overdrive the current is jointly continuous at $(u, u)$](continuous-at-joint-boundary.md)
 
 ## Transconductance and output conductance
 
