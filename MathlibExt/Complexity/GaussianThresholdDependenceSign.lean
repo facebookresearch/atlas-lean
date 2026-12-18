@@ -59,15 +59,18 @@ private lemma leftGap (f : ℝ → ℝ) (hf : Integrable f γ) (dec : StrictAnti
   nlinarith only [mul_pos ap diff,mul_nonneg (sub_nonneg.mpr a1.le) (sub_nonneg.mpr l)]
 
 /-- **Every pair of finite Gaussian thresholds detects the sign of an interior correlation.**
-Use independent standard normals $X,Z$ and put $Y=rX+\sqrt{1-r^2}Z$ for $-1<r<1$.
-For any finite cutoffs $a,b$, compare $P(X\le a,Y\le b)$ to $P(X\le a)P(Y\le b)$.
-The joint mass is strictly larger when $r>0$, strictly smaller when $r<0$, and equal
-for $r=0$. No symmetry of the two threshold values is needed.
+Let $X,Z$ be independent standard normals, let $-1<r<1$, and put $Y=rX+\sqrt{1-r^2}Z$.
+For all real $a,b$, the product $P(X\le a)P(Y\le b)$ equals $\Phi(a)\Phi(b)$, where $\Phi$ is
+the standard normal distribution function. The joint probability $P(X\le a,Y\le b)$ is
+strictly larger than this product when $r>0$, strictly smaller when $r<0$, and equal to it
+when $r=0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.19(c), p. 374, which asks for strict comparison of Gaussian
 quadrant mass with the product of the two marginal masses according to the sign of the
-correlation. The independent-normal representation and finite real thresholds are used here. -/
+correlation. This declaration proves the case $-1<r<1$ of that exercise; the cases $r=\pm1$ are
+not covered here. The independent-normal representation and finite real thresholds are used
+here. -/
 theorem gaussian_threshold_dependence_sign (r a b : ℝ) (hr : r ∈ Ioo (-1 : ℝ) 1) :
     let μ := gaussianReal 0 1
     let s := sqrt (1-r^2)
