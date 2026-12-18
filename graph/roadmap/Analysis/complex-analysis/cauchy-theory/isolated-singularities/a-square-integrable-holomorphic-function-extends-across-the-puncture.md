@@ -6,6 +6,7 @@ Write $D=\{z\in\mathbb C:|z|<1\}$ and $D^*=D\setminus\{0\}$. If $f:D^*\to\mathbb
 
 - [Bergman space $A^2$ of the unit disc](../../analytic-function-spaces/bergman-space/bergman.md): on either open set $A^2$ consists of holomorphic functions with finite integral of their squared modulus against unweighted area.
 - [Open unit disc](../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md): only the center of the open unit disc is removed.
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): complex differentiability at every point of the open sets $D^*$ and $D$.
 
 ## Proof depends on
 
