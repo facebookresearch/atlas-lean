@@ -72,8 +72,7 @@ def Reverses {n : ℕ} (w : Fin n → ℝ) : Prop :=
 /-- **Exact score reflection under complementary weights.**
 For a finite slate and real position weights, suppose each weight plus its opposite-position
 weight equals the same real number $K$. At every finite strict-ballot profile of size $N$,
-each candidate's reversed total plus its original total equals $NK$. In particular the
-reversed difference of any two candidates' totals is the negative of their original difference.
+each candidate's reversed total plus its original total equals $NK$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.9, p. 231, asks about reversal symmetry;
@@ -126,8 +125,7 @@ theorem reverses_iff {m : ℕ} (w : Fin (m + 1) → ℝ) :
 /-- **Borda preserves reversal with social ties retained.**
 On a nonempty slate of $m+1$ candidates, use Borda weights from $m+1$ for first place to one
 for last. For every finite multiset of strict ballots, the full weak ranking in reverse-ballot
-order is the opposite of the original weak ranking. The common sum of two opposite position
-weights is $m+2$.
+order is the opposite of the original weak ranking.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, §13.6, p. 222, gives the Borda scores. Exercise 13.9,
@@ -141,9 +139,7 @@ theorem borda_reverses (m : ℕ) : Reverses (fun i : Fin (m + 1) => (m : ℝ) + 
 /-- **Which common top-cutoff scores reverse?**
 On $n=m+1$ candidates fix an integer $k$ with $0\le k\le n$. Give one point to each of the
 first $k$ positions on every strict ballot and zero elsewhere. The full weak score ranking
-reverses for all finite profiles exactly if $k=0$, $k=n$, or $2k=n$. In particular plurality
-fails for three or more candidates. This concerns a fixed positional cutoff, not arbitrary
-approval subsets with no specified operation for reversing them.
+reverses for all finite profiles exactly if $k=0$, $k=n$, or $2k=n$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.9, p. 231, asks about reversal symmetry.
