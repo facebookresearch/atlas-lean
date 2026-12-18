@@ -19,3 +19,4 @@
 - [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
 - [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md)
 - [General solution of a three-dimensional system with a two-vector chain](three-dimensional-system-with-a-defective-double-eigenvalue.md)
+- [The exponential of a two-by-two generator](the-exponential-of-a-two-by-two-generator.md)
