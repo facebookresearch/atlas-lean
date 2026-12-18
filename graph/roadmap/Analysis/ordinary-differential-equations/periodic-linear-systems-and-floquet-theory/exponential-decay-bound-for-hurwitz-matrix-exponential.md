@@ -15,10 +15,10 @@ $$\|\exp(t A)\| \le C e^{-\alpha t} \qquad \text{for every } t \ge 0.$$
 
 ## Expansion
 
-- Prove that for an invertible matrix $U$ putting $A = U J U^{-1}$ in Jordan canonical form, $\|\exp(t A)\| \le \|U\|\, \|\exp(t J)\|\, \|U^{-1}\|$ for every $t \ge 0$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
-- Prove that for every $\alpha \in \mathbb R$ and $t \ge 0$, $\|\exp(t A)\| = e^{-\alpha t} \|\exp(t(A + \alpha I))\|$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
-- Prove that when $\operatorname{Re}(\alpha_j + \alpha) < 0$ for every eigenvalue $\alpha_j$ of $A$, every entry of $\exp(t(J + \alpha I))$ is bounded on $[0, \infty)$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, Equation (3.44), p. 71).
+- Prove that for an invertible matrix $U$ putting $A = U J U^{-1}$ in Jordan canonical form, $\|\exp(t A)\| \le \|U\|\, \|\exp(t J)\|\, \|U^{-1}\|$ for every $t \ge 0$ (Teschl, 2013, Section 3.2, proof of Corollary 3.6, p. 71).
+- Prove that for every $\alpha \in \mathbb R$ and $t \ge 0$, $\|\exp(t A)\| = e^{-\alpha t} \|\exp(t(A + \alpha I))\|$ (Teschl, 2013, Section 3.2, proof of Corollary 3.6, p. 71).
+- Prove that when $\operatorname{Re}(\alpha_j + \alpha) < 0$ for every eigenvalue $\alpha_j$ of $A$, every entry of $\exp(t(J + \alpha I))$ is bounded on $[0, \infty)$ (Teschl, 2013, Section 3.2, proof of Corollary 3.6, Equation (3.44), p. 71).
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, AMS, 2012, Section 3.2, Corollary 3.6, Equation (3.44), p. 71.
+- Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, author's preliminary online version of the American Mathematical Society edition (Graduate Studies in Mathematics 140, 2012), <https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf> (PDF of 4 December 2013, SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e): §3.2, Corollary 3.6 and its proof, Equation (3.44), p. 71.
