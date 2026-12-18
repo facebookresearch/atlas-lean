@@ -39,6 +39,10 @@ produces a projection that respects the group action.
 - [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
 - [Wedderburn decomposition of the group algebra](../../../RepresentationTheory/finite-group-representations/wedderburn-decomposition-of-the-group-algebra/README.md)
 
+## Algebras specified by generators
+
+- [Simple algebras from two idempotents](simple-algebras-from-two-idempotents/README.md)
+
 ## Sources
 
 - Rutgers, [*Mathematics 552, Algebra II*](https://sites.math.rutgers.edu/~tunnell/courses/552/552-sp21/AWnew.pdf), Spring 2021, §§1.1–1.5, pp. 1–4 (Schur’s lemma in §1.3, field-coefficient averaging in §1.4, and the ring form of Artin–Wedderburn for nonzero semisimple rings in §§1.1 and 1.5).
