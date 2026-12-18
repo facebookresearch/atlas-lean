@@ -10,7 +10,6 @@ The equation $f(x)=g(x+1)-g(x)$ tests sums of partial-fraction coefficients at p
 - [Hermite reduction for rational function integration](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/hermite-reduction-rational-integration.md), for the derivative rather than either shift difference.
 - [Partial fraction decomposition over $\mathbb{C}$](../rat-func-partial-fractions-complex.md)
 - [The numerator at zero from a truncated power series](https://github.com/facebookresearch/atlas-lean/blob/a4f7c0cd6fdbaff0918e3a8ea44a0f3828590465/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/partial-fractions-at-a-repeated-pole-by-taylor-t/truncating-the-regular-factor.md)
-- [Uniqueness of the polynomial decomposition for coprime powers](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/unique-cleared-coprime-powers.md)
 
 ## Sources
 

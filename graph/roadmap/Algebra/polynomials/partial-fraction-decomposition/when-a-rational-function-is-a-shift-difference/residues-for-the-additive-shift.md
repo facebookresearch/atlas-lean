@@ -15,6 +15,7 @@ There exists $g\in K(x)$ with $f(x)=g(x+1)-g(x)$ if and only if all these residu
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
 - [Rational function fields](../../../../FieldTheory/transcendental-extensions/exists-alg-equiv-apply-x-eq-moebius.md), for substitution of $x+1$ in the rational function field.
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md), for the partition of poles into translates of $\mathbb Z$.
+- [Partial fractions in an algebra where the factors are invertible](../partial-fractions-in-an-algebra.md), for the partial-fraction coefficients over $\overline K$.
 
 ## Proof depends on
 
@@ -37,4 +38,4 @@ Formalize the orbit-by-orbit criterion of Chen–Singer, arXiv:1203.4200v1, Prop
 ## Sources
 
 - Shaoshi Chen and Michael F. Singer, [*Residues and telescopers for bivariate rational functions*](https://doi.org/10.1016/j.aam.2012.04.003), *Advances in Applied Mathematics* 49, no. 2 (2012), 111–133. Locators in the authors’ [arXiv:1203.4200v1](https://arxiv.org/pdf/1203.4200v1), *Residues and Telescopers for Rational Functions*: §2.2, decomposition (3) and Definition 2.3 (p. 5), Lemma 2.4 and Proposition 2.5 (pp. 6–7).
-- L. F. Matusevich, *Rational summation of rational functions*, Theorem 10; J. M. Ash and S. Catoiu, *Telescoping, rational-valued series, and zeta functions*, Corollary 1, as recalled in Chen–Singer, arXiv:1203.4200v1, Remark 2.6 (p. 7), for the prior additive criterion.
+- L. F. Matusevich, *Rational summation of rational functions*, Theorem 10 (not read; unverified); J. M. Ash and S. Catoiu, *Telescoping, rational-valued series, and zeta functions*, Corollary 1 (not read; unverified), as recalled in Chen–Singer, arXiv:1203.4200v1, Remark 2.6 (p. 7), for the prior additive criterion.

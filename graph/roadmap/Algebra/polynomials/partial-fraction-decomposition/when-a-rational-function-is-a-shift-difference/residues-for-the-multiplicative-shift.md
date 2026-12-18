@@ -16,6 +16,7 @@ There is a $g\in K(x)$ with $f(x)=g(qx)-g(x)$ if and only if $c=0$ **and** this 
 - [Rational function fields](../../../../FieldTheory/transcendental-extensions/exists-alg-equiv-apply-x-eq-moebius.md), for the substitution $x\mapsto qx$.
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md), for the action by integral powers of $q$.
 - [Mem torsion units iff exists mem roots Of Unity](../../../../GroupTheory/abelian-groups/units-of-a-field-modulo-roots-of-unity/mem-torsion-units-iff-exists-mem-roots-o.md), for the excluded finite-order field units.
+- [Partial fractions in an algebra where the factors are invertible](../partial-fractions-in-an-algebra.md), for the polynomial part and the partial-fraction coefficients over $\overline K$.
 
 ## Proof depends on
 
@@ -33,7 +34,6 @@ Formalize the two vanishing conditions of Chen–Singer, arXiv:1203.4200v1, Prop
 
 - [An additive shift difference is detected by sums of pole coefficients](residues-for-the-additive-shift.md)
 - [Hermite reduction for rational function integration](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/hermite-reduction-rational-integration.md)
-- [Uniqueness of the polynomial decomposition for coprime powers](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/unique-cleared-coprime-powers.md)
 
 ## Sources
 
