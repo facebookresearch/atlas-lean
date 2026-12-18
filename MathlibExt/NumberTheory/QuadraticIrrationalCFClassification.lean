@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
 public import MathlibExt.NumberTheory.QuadraticIrrationalCFNonexistence
 import Mathlib.Algebra.ContinuedFractions.Computation.ApproximationCorollaries
 import Mathlib.Algebra.ContinuedFractions.Computation.TerminatesIffRat
@@ -59,6 +60,39 @@ period in `HasPeriodicCF` does not change the existence criterion.
 - The square-root proof adapts `canonical`, `unique_value`, `odd_digit_iff`, `realizable_iff`
   and the midpoint parity argument of `exists_iff_middle_odd` in this module.
 -/
+
+namespace MetaMathlibExt
+
+/-- The terms of the regular continued fraction of `x`, read with the integer part of `x`
+at index `0` and the partial denominators `b_1, b_2, …` after it; `none` past the end of a
+terminating expansion. -/
+@[expose] public noncomputable def cfDigit (x : ℝ) : ℕ → Option ℝ
+  | 0 => some (GenContFract.of x).h
+  | n + 1 => (GenContFract.of x).partDens.get? n
+
+/-- For a natural number `b` and a real `t > 1`, the continued fraction of `b + t⁻¹` starts
+with `b` and continues with the continued fraction of `t`. -/
+public theorem cfDigit_add_inv (b : ℕ) {t : ℝ} (ht : 1 < t) :
+    cfDigit (b + t⁻¹) 0 = some b ∧ ∀ n, cfDigit (b + t⁻¹) (n + 1) = cfDigit t n := by
+  have hi : 0 < t⁻¹ := inv_pos.mpr (zero_lt_one.trans ht)
+  have hj : t⁻¹ < 1 := (inv_lt_one₀ (zero_lt_one.trans ht)).mpr ht
+  have hf : ⌊(b : ℝ) + t⁻¹⌋ = (b : ℤ) := by
+    apply Int.floor_eq_iff.mpr
+    push_cast
+    constructor <;> linarith
+  have hfr : Int.fract ((b : ℝ) + t⁻¹) = t⁻¹ := by simp [Int.fract, hf]
+  refine ⟨by simp [cfDigit, hf], ?_⟩
+  intro n
+  cases n with
+  | zero =>
+    have h := GenContFract.of_s_head (hfr.trans_ne hi.ne')
+    change (GenContFract.of ((b : ℝ) + t⁻¹)).s.get? 0 = _ at h
+    simpa [cfDigit, hfr] using GenContFract.partDen_eq_s_b h
+  | succ n =>
+    simp only [cfDigit, GenContFract.partDens, Stream'.Seq.map_get?, GenContFract.of_s_succ,
+      hfr, inv_inv]
+
+end MetaMathlibExt
 
 namespace MetaMathlibExt.half_one_add_sqrt_hasPeriodicCF_exists_iff_parity
 
@@ -132,14 +166,6 @@ private theorem entries (a : ℕ → ℕ) (n : ℕ)
       simpa [Matrix.mul_apply, Fin.sum_univ_two, step, innerDen] using
         (top_row (fun k => a (k + 1)) n).2
 
-private theorem coprime_den (a : ℕ → ℕ) (n : ℕ) :
-    (convergentDen a (n + 1)).Coprime (convergentDen a n) := by
-  induction n with
-  | zero => simp [convergentDen]
-  | succ n ih =>
-    rw [convergentDen_add_two, Nat.coprime_mul_right_add_left]
-    exact ih.symm
-
 -- Evaluate a finite block with a real complete quotient at its right endpoint.
 private noncomputable def eval : List ℕ → ℝ → ℝ
   | [], t => t
@@ -173,39 +199,14 @@ private theorem eval_matrix (s : List ℕ) {t : ℝ} (ht : 0 < t) :
       (inv_mul_cancel₀ he : (eval s t)⁻¹ * eval s t = 1) *
         ((mat s 1 0 : ℝ) * t + mat s 1 1)
 
--- Read a regular continued fraction including its integer part at index zero.
-private noncomputable def digit (x : ℝ) : ℕ → Option ℝ
-  | 0 => some (GenContFract.of x).h
-  | n + 1 => (GenContFract.of x).partDens.get? n
-
-private theorem prepend (b : ℕ) {t : ℝ} (ht : 1 < t) :
-    digit (b + t⁻¹) 0 = some b ∧ ∀ n, digit (b + t⁻¹) (n + 1) = digit t n := by
-  have hi : 0 < t⁻¹ := inv_pos.mpr (zero_lt_one.trans ht)
-  have hj : t⁻¹ < 1 := (inv_lt_one₀ (zero_lt_one.trans ht)).mpr ht
-  have hf : ⌊(b : ℝ) + t⁻¹⌋ = (b : ℤ) := by
-    apply Int.floor_eq_iff.mpr
-    push_cast
-    constructor <;> linarith
-  have hfr : Int.fract ((b : ℝ) + t⁻¹) = t⁻¹ := by simp [Int.fract, hf]
-  refine ⟨by simp [digit, hf], ?_⟩
-  intro n
-  cases n with
-  | zero =>
-    have h := GenContFract.of_s_head (hfr.trans_ne hi.ne')
-    change (GenContFract.of ((b : ℝ) + t⁻¹)).s.get? 0 = _ at h
-    simpa [digit, hfr] using GenContFract.partDen_eq_s_b h
-  | succ n =>
-    simp only [digit, GenContFract.partDens, Stream'.Seq.map_get?, GenContFract.of_s_succ,
-      hfr, inv_inv]
-
 private theorem digit_eval (s : List ℕ) (hs : ∀ b ∈ s, 0 < b) {t : ℝ} (ht : 1 < t) (n : ℕ) :
-    digit (eval s t) n = if hn : n < s.length then some (s[n] : ℝ)
-      else digit t (n - s.length) := by
+    cfDigit (eval s t) n = if hn : n < s.length then some (s[n] : ℝ)
+      else cfDigit t (n - s.length) := by
   induction s generalizing n with
   | nil => simp [eval]
   | cons b s ih =>
     have hs' : ∀ x ∈ s, 0 < x := fun x hx => hs x (by simp [hx])
-    have h := prepend b (eval_gt_one hs' ht)
+    have h := cfDigit_add_inv b (eval_gt_one hs' ht)
     cases n with
     | zero => simpa [eval] using h.1
     | succ n =>
@@ -219,7 +220,7 @@ private theorem eval_append (s u : List ℕ) (t : ℝ) : eval (s ++ u) t = eval 
 
 private theorem periodic_digits (s : List ℕ) (hs : ∀ b ∈ s, 0 < b) {v : ℝ} (hv : 1 < v)
     (hfix : eval s v = v) (hlen : 0 < s.length) (n : ℕ) :
-    digit v n = some (s[n % s.length]'(Nat.mod_lt _ hlen) : ℝ) := by
+    cfDigit v n = some (s[n % s.length]'(Nat.mod_lt _ hlen) : ℝ) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     have he := digit_eval s hs hv n
@@ -284,12 +285,12 @@ private theorem canonical (n : ℕ) (a : ℕ → ℕ)
     rcases List.mem_append.mp hz with h | h
     · exact hpos z h
     · simpa [List.mem_singleton.mp h] using hc
-  obtain ⟨hhead, htail⟩ := prepend b hv
+  obtain ⟨hhead, htail⟩ := cfDigit_add_inv b hv
   rw [hvy] at hhead htail
   refine ⟨y, hy, hy', ⟨Option.some.inj hhead, ?_⟩, ?_⟩
   · intro j
     have hw := periodic_digits _ hwordpos hv hword (by simp [hlen]) j
-    change digit ((b : ℝ) + y) (j + 1) = _
+    change cfDigit ((b : ℝ) + y) (j + 1) = _
     rw [htail, hw]
     have hmod := Nat.mod_lt j (show 0 < n + 2 by omega)
     have hadd := Nat.mod_add_mod j (n + 2) 1
@@ -550,7 +551,7 @@ public theorem half_one_add_sqrt_hasPeriodicCF_exists_iff_parity (l : ℕ) (hl :
   obtain ⟨m, rfl⟩ : ∃ m, l = m + 3 := ⟨l - 3, by omega⟩
   exact (realizable_iff (m + 1) a hpos hsymm).trans
     (odd_digit_iff _ _ _ (den_pos a (m + 2) fun i hi hi' => hpos i hi (by omega))
-      (coprime_den a (m + 1)))
+      (convergentDen_succ_coprime a (m + 1)))
 
 namespace half_one_add_sqrt_hasPeriodicCF_exists_iff_parity
 
@@ -609,7 +610,7 @@ private theorem exists_iff_middle_odd (l : ℕ) (hl : Even l) (hl0 : 0 < l)
       HasPeriodicCF ((1 + √(d : ℝ)) / 2) b a l (2 * b - 1)) ↔ Odd (a (l / 2)) := by
   have ⟨k, hk⟩ := hl
   obtain ⟨n, rfl⟩ : ∃ n, l = n + 2 := ⟨l - 2, by omega⟩
-  have hcop := coprime_den a n
+  have hcop := convergentDen_succ_coprime a n
   have hreal := realizable_iff n a hp hs
   dsimp only at hreal
   rw [hreal, odd_digit_iff _ _ _
@@ -704,7 +705,7 @@ public theorem sqrt_hasPeriodicCF_exists_iff_parity (l : ℕ) (hl : 3 ≤ l) (a 
         (Even (convergentDen a (l - 1)) ∧ Even (convergentDen (fun n => a (n + 1)) (l - 3)) ∧
           Odd (convergentDen a (l - 2))) := by
   obtain ⟨m, rfl⟩ : ∃ m, l = m + 3 := ⟨l - 3, by omega⟩
-  have hcop := coprime_den a (m + 1)
+  have hcop := convergentDen_succ_coprime a (m + 1)
   have hparity := (sqrt_realizable_iff (m + 1) a hpos hsymm).trans
     (even_digit_iff _ _ _ (den_pos a (m + 2) fun i hi hi' => hpos i hi (by omega)) hcop)
   rw [hparity]
@@ -737,7 +738,7 @@ public theorem sqrt_hasPeriodicCF_exists_iff_of_even (l : ℕ) (hl : Even l) (hl
   have hreal := sqrt_realizable_iff n a hpos hsymm
   dsimp only at hreal
   rw [hreal, even_digit_iff _ _ _
-    (den_pos a (n + 1) fun i hi hi' => hpos i hi (by omega)) (coprime_den a n)]
+    (den_pos a (n + 1) fun i hi hi' => hpos i hi (by omega)) (convergentDen_succ_coprime a n)]
   have hm := odd_den_or_inner_iff_middle (n + 2) hl hl0 a hsymm
   let m := a ((n + 2) / 2)
   change (Odd (convergentDen a (n + 1)) ∨ Odd (innerDen a n)) ↔ Odd m at hm
@@ -808,7 +809,7 @@ private theorem criterion_iff (a : ℕ → ℕ) (l : ℕ) (hl : 3 ≤ l) :
       (Odd (convergentDen a (l - 2)) ∧ Odd (convergentDen (fun n => a (n + 1)) (l - 3)) ∧
         Even (convergentDen a (l - 1)))) ↔
       Odd (convergentDen a (l - 1)) ∨ Odd (convergentDen (fun n => a (n + 1)) (l - 3)) := by
-  have hcop := coprime_den a (l - 2)
+  have hcop := convergentDen_succ_coprime a (l - 2)
   rw [show l - 2 + 1 = l - 1 by omega] at hcop
   constructor
   · rintro (h | ⟨_, h, _⟩)

@@ -29,6 +29,17 @@ namespace MetaMathlibExt
 
 open PowerSeries
 
+/-- A natural number `m` lies in the image of `k ↦ k ^ 2` on `[1, m]` if and only if
+`m = k ^ 2` for some natural number `k ≥ 1`. -/
+private lemma mem_image_sq_Icc_self_iff (m : ℕ) :
+    m ∈ (Finset.Icc 1 m).image (fun k => k ^ 2) ↔ ∃ k, 1 ≤ k ∧ k ^ 2 = m := by
+  constructor
+  · intro h
+    obtain ⟨k, hk, he⟩ := Finset.mem_image.mp h
+    exact ⟨k, (Finset.mem_Icc.mp hk).1, he⟩
+  · rintro ⟨k, hk, rfl⟩
+    exact Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨hk, Nat.le_self_pow two_ne_zero k⟩, rfl⟩
+
 private lemma theta_coeff_window (d : ℕ) (hd : d ≠ 0) (a : ℤ) (n i : ℕ) (hi : i ≤ n) :
     (expand d hd (rescale a squareThetaSeries)).coeff i =
       (if i = 0 then 1 else 0) +
@@ -47,12 +58,13 @@ private lemma theta_coeff_window (d : ℕ) (hd : d ≠ 0) (a : ℤ) (n i : ℕ) 
   · obtain ⟨j, rfl⟩ := hdiv
     have hj : j ≠ 0 := by intro h; simp [h] at hzero
     rw [coeff_expand_mul, coeff_rescale, coeff_squareThetaSeries, ite_eq_right hj]
-    by_cases hs : j ∈ (Finset.Icc 1 j).image (fun k => k ^ 2)
-    · obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hs
-      have hkle := (Finset.mem_Icc.mp hk).2
-      have hkn : k ≤ n := by nlinarith [Nat.one_le_iff_ne_zero.mpr hd]
-      rw [ite_eq_left (Finset.mem_image.mpr ⟨k, hk, rfl⟩)]
-      rw [Finset.sum_eq_single_of_mem k (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hk).1, hkn⟩)]
+    simp only [mem_image_sq_Icc_self_iff]
+    by_cases hs : ∃ k, 1 ≤ k ∧ k ^ 2 = j
+    · obtain ⟨k, hk, rfl⟩ := hs
+      have hkn : k ≤ n := by
+        nlinarith [Nat.le_self_pow two_ne_zero k, Nat.one_le_iff_ne_zero.mpr hd]
+      rw [ite_eq_left ⟨k, hk, rfl⟩]
+      rw [Finset.sum_eq_single_of_mem k (Finset.mem_Icc.mpr ⟨hk, hkn⟩)]
       · simp [mul_comm]
       · intro l hl hne
         have hsq : d * l ^ 2 ≠ d * k ^ 2 := by
@@ -66,10 +78,8 @@ private lemma theta_coeff_window (d : ℕ) (hd : d ≠ 0) (a : ℤ) (n i : ℕ) 
       intro k hk
       have hne : d * k ^ 2 ≠ d * j := by
         intro h
-        have he := Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) h
-        have hkj : k ≤ j := he ▸ Nat.le_self_pow (by decide) k
-        exact hs (Finset.mem_image.mpr
-          ⟨k, Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hk).1, hkj⟩, he⟩)
+        exact hs ⟨k, (Finset.mem_Icc.mp hk).1,
+          Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) h⟩
       simp [hne]
   · rw [coeff_expand_of_not_dvd _ _ _ hdiv]
     symm
@@ -163,39 +173,25 @@ private lemma theta_even_coeff (n : ℕ) :
       simp
     have hzero : 2 * (2 * j) ≠ 0 := by omega
     rw [ite_eq_right hzero, ite_eq_right hj]
-    have hs : 2 * (2 * j) ∈ (Finset.Icc 1 (2 * (2 * j))).image (fun k => k ^ 2) ↔
-        j ∈ (Finset.Icc 1 j).image (fun k => k ^ 2) := by
+    have hs : (∃ k, 1 ≤ k ∧ k ^ 2 = 2 * (2 * j)) ↔ ∃ l, 1 ≤ l ∧ l ^ 2 = j := by
       constructor
-      · intro h
-        obtain ⟨k, hk, he⟩ := Finset.mem_image.mp h
+      · rintro ⟨k, hk, he⟩
         obtain ⟨l, hkl, hjl⟩ := hroot k he
-        have hl : l ^ 2 = j := by omega
-        refine Finset.mem_image.mpr ⟨l, Finset.mem_Icc.mpr ⟨?_, ?_⟩, hl⟩
-        · have hkpos := (Finset.mem_Icc.mp hk).1
-          omega
-        · rw [← hl]
-          exact Nat.le_self_pow (by decide) l
-      · intro h
-        obtain ⟨l, hl, he⟩ := Finset.mem_image.mp h
-        refine Finset.mem_image.mpr ⟨2 * l, Finset.mem_Icc.mpr ⟨?_, ?_⟩, ?_⟩
-        · have hlpos := (Finset.mem_Icc.mp hl).1
-          omega
-        · have hlle := (Finset.mem_Icc.mp hl).2
-          omega
-        · nlinarith [he]
-    simp only [hs]
+        exact ⟨l, by omega, by omega⟩
+      · rintro ⟨l, hl, he⟩
+        exact ⟨2 * l, by omega, by nlinarith [he]⟩
+    simp only [mem_image_sq_Icc_self_iff, hs]
   · rw [coeff_expand_of_not_dvd _ _ _ hd, coeff_squareThetaSeries]
     have hn : 2 * n ≠ 0 := by
       intro h
       have hz : n = 0 := by omega
       exact hd (by rw [hz]; exact dvd_zero 2)
     rw [ite_eq_right hn]
-    have hs : 2 * n ∉ (Finset.Icc 1 (2 * n)).image (fun k => k ^ 2) := by
-      intro h
-      obtain ⟨k, _, he⟩ := Finset.mem_image.mp h
+    have hs : ¬ ∃ k, 1 ≤ k ∧ k ^ 2 = 2 * n := by
+      rintro ⟨k, _, he⟩
       obtain ⟨l, _, hl⟩ := hroot k he
       exact hd ⟨l ^ 2, hl⟩
-    simp [hs]
+    simp only [mem_image_sq_Icc_self_iff, hs, ite_false]
 
 /-- **Overpartitions of even numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
 overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
