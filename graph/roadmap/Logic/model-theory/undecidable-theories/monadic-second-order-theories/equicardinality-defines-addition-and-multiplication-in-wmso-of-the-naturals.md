@@ -14,6 +14,8 @@ None.
 
 - Prove that $z = x + y$ if and only if $x \le z$ and $|(x, z]| = |[0, y)|$ (stated without proof in Bès, 2013, arXiv:1310.8182v2, proof of Proposition 3.1).
 - Prove that for $x, y, z \ge 1$, $z = xy$ if and only if some finite $A \subseteq [0, z]$ containing $0$ and $z$ has $|A| = |[0, x]|$ and $|[a_1, a_2)| = |[0, y)|$ for all consecutive elements $a_1 < a_2$ of $A$ (stated without proof in Bès, 2013, arXiv:1310.8182v2, proof of Proposition 3.1).
+- Find a source for the case of a zero factor, $z = xy$ with $x = 0$ or $y = 0$.
+- Find a source for the undecidability of the first-order theory of $(\mathbb N, +, \times)$, which the proof of Proposition 3.1 applies as known.
 
 ## Sources
 
