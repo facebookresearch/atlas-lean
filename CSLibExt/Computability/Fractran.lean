@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Computability.StateTransition
+public import Mathlib.Data.Rat.Defs
 public import Mathlib.Logic.Function.Iterate
 
 /-!
@@ -167,10 +167,10 @@ theorem halts_iff_of_step_eq_some {P : List ℚ} {n m : ℕ} (h : step P n = som
 
 theorem not_halts_of_forall_step_ne_none {P : List ℚ} (h : ∀ m, step P m ≠ none) (n : ℕ) :
     ¬ Halts P n := by
-  rintro ⟨i, hi⟩
+  rintro ⟨k, hk⟩
   suffices ∀ i : ℕ, ∃ m, (fun o : Option ℕ ↦ o.bind (step P))^[i] (some n) = some m by
-    obtain ⟨m, hm⟩ := this i
-    simp [hm] at hi
+    obtain ⟨m, hm⟩ := this k
+    simp [hm] at hk
   intro i
   induction i with
   | zero => exact ⟨n, rfl⟩
@@ -208,7 +208,7 @@ theorem not_halts_of_intCast_mem {P : List ℚ} (hP : IsProgram P) {z : ℤ} (hz
     (n : ℕ) : ¬ Halts P n := by
   have hpos : 0 < z := by exact_mod_cast hP _ hz
   have hcast : ((z.toNat : ℕ) : ℚ) = z := by
-    rw [← Int.cast_natCast, Int.toNat_of_nonneg hpos.le]
+    rw [← Rat.intCast_natCast, Int.toNat_of_nonneg hpos.le]
   exact not_halts_of_forall_step_ne_none (step_ne_none_of_natCast_mem (hcast ▸ hz)) n
 
 /-! ### Halting as termination of a state transition system -/
