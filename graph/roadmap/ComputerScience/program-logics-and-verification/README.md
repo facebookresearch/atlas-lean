@@ -36,3 +36,5 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Completeness of simulation methods](completeness-of-simulation-methods/README.md)
 - [Refinement](refinement/README.md)
 - [Fault-domain membership on an enumerated state space](in-fault-domain-iff-card-le.md)
+- [State-to-state reachability by action matrices](deterministic-interface-reachability.md)
+- [Action-matrix products compute deterministic run endpoints](action-products-compute-run-endpoints.md)
