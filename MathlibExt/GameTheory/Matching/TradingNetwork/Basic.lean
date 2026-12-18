@@ -37,12 +37,10 @@ The acyclicity of the network is the irreflexivity of the transitive closure of 
 
 ## References
 
-* M. Ostrovsky, *Stability in supply chain networks*, American Economic Review 98(3) (2008),
-  897–923, Section I (pp. 900–903). <https://web.stanford.edu/~ost/papers/chains.pdf>
-* J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
-  competitive equilibrium in trading networks*, Journal of Political Economy 121(5) (2013),
-  966–1005, Section II.A, Definition 1 (pp. 974–975).
-  <https://web.stanford.edu/~ost/papers/stabce.pdf>
+* [M. Ostrovsky, *Stability in supply chain networks* (Section I, pp. 900–903)][ostrovsky2008supply]
+* [J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
+  competitive equilibrium in trading networks* (Section II.A, Definition 1,
+  pp. 974–975)][hatfield2013trading]
 -/
 
 @[expose] public section
@@ -76,18 +74,18 @@ related to itself by the transitive closure of the relation "some contract has s
 buyer $b$", and the preference $\succ_i$ is the list of the subsets of $X_i$ from best to worst,
 each listed once, so that $C_i(Y)$ is the first listed subset of $Y$.
 
-Source: introduced here, for the supply chain networks of M. Ostrovsky, *Stability in supply chain
-networks*, American Economic Review 98(3) (2008), Section I and Section I.A (pp. 900–902), which
-are stated there with contracts that also carry a serial number and a price, with an
-upstream–downstream partial order on the agents in which every seller comes before its buyer, and
-with same-side substitutability and cross-side complementarity stated through the rejected and the
-chosen contracts (p. 902).
+Source: introduced here, for the supply chain networks of [M. Ostrovsky, *Stability in supply chain
+networks* (Section I and Section I.A, pp. 900–902)][ostrovsky2008supply], which are stated there
+with contracts that also carry a serial number and a price, with an upstream–downstream partial
+order on the agents in which every seller comes before its buyer, and with same-side
+substitutability and cross-side complementarity stated through the rejected and the chosen
+contracts (p. 902).
 
-Source: for full substitutability, J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and
-A. Westkamp, *Stability and competitive equilibrium in trading networks*, Journal of Political
-Economy 121(5) (2013), Section II.A, Definition 1 (pp. 974–975), stated for choice
-correspondences where they are single-valued, through the rejected contracts on the side that
-expands and the chosen contracts on the other side. -/
+Source: for full substitutability, [J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and
+A. Westkamp, *Stability and competitive equilibrium in trading networks* (Section II.A,
+Definition 1, pp. 974–975)][hatfield2013trading], stated for choice correspondences where they are
+single-valued, through the rejected contracts on the side that expands and the chosen contracts on
+the other side. -/
 structure AcyclicTradingNetwork (I X : Type*) [Fintype I] [Fintype X] [DecidableEq I]
     [DecidableEq X] where
   -- The seller of a contract.

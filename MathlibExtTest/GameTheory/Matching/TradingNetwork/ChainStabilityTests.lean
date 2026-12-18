@@ -52,8 +52,8 @@ theorem acyclic_of_rank {I X : Type*} (seller buyer : X → I) (r : I → ℕ)
   exact fun hi ↦ lt_irrefl _ (key i i hi)
 
 -- Full substitutability, checked on the subsets of each agent's buy and sell contracts.
-theorem fullSubstitutability_of_powerset {I X : Type*} [Fintype I] [Fintype X] [DecidableEq I]
-    [DecidableEq X] (seller buyer : X → I) (pref : I → List (Finset X))
+theorem fullSubstitutability_of_powerset {I X : Type*} [Fintype X] [DecidableEq I] [DecidableEq X]
+    (seller buyer : X → I) (pref : I → List (Finset X))
     (h : ∀ i, ∀ Ybt ∈ (univ.filter (fun x ↦ buyer x = i)).powerset, ∀ Yb ∈ Ybt.powerset,
       ∀ Yst ∈ (univ.filter (fun x ↦ seller x = i)).powerset, ∀ Ys ∈ Yst.powerset,
       (Market.rankedChoice (pref i) (Ybt ∪ Ys)).filter (fun x ↦ buyer x = i) ∩ Yb ⊆
