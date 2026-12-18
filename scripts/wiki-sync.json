@@ -83999,6 +83999,7 @@
 "FinPoset.strictSurjections": "56d3b3de9a9b1dd6",
 "FinPoset.strictSurjections_card_eq_linearExtensions": "0e2a62548616fc6a",
 "FinPoset.sum_card_strictSurjections_eq_sum_minimal": "f9d1bb440fbca342",
+"FinalMargins.fibers": "5ef9d71ac6d5debb",
 "FiniteField.card_norm_eq_one_of_card_eq_sq": "f09b896abe8973bf",
 "FiniteField.card_pow_add_one_eq_one_of_card_eq_sq": "639791efdc6b5e06",
 "FiniteField.card_rabin_separating_shifts": "d2f262ceec60c8e8",
