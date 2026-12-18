@@ -27,12 +27,14 @@ namespace MetaMathlibExt
 /-- **Finite subgroup orders divide the index of every finite-index torsion-free subgroup.**
 Let $H$ be a torsion-free subgroup of finite index in a group $G$. For every finite
 subgroup $F$ of $G$, the order of $F$ divides $[G:H]$. The subgroup $H$ need not be normal.
+The finite-index hypothesis follows the source; Lean does not need it, since the index of a
+subgroup of infinite index is defined to be $0$ and every natural number divides $0$.
 
 Source: P. L. Clark, [*Algebraic Number Theory II*](https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf),
 Proposition 4.40, p. 150, states the divisibility. The proof is posed as Exercise 4.30
 and is derived here. -/
 public theorem finite_subgroup_order_dvd_torsionfree_index {G : Type*} [Group G]
-    (H : Subgroup G) [H.FiniteIndex] [IsMulTorsionFree H] (F : Subgroup G) [Finite F] :
+    (H : Subgroup G) [_hH : H.FiniteIndex] [IsMulTorsionFree H] (F : Subgroup G) [Finite F] :
     Nat.card F ∣ H.index := by
   classical
   have free (x : G ⧸ H) : MulAction.stabilizer F x = ⊥ := by
