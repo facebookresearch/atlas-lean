@@ -10,6 +10,7 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 
 - [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../higher-homotopy-groups/homotopy-group.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Proof depends on
 
@@ -24,7 +25,6 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 - [Topological space](../../../topological-spaces/topological-space.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Compact subset](../../../compactness/compact-subsets/compact-subset.md)
-- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
 - [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 - [Wedge Summand](../../../not-yet-classified/based-cwcomplex/wedge-summand.md)
