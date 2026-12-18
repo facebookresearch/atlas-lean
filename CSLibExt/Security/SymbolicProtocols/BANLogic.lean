@@ -137,10 +137,13 @@ def IdealizedMessages {Principal : Type u} {Key : Type v} {Atom : Type w} {Messa
 /-- BAN derivability is the least postulate-closed extension of its hypotheses. Analysis succeeds
 exactly when every requested final belief follows from the initial beliefs and observations. -/
 structure Logic {Principal : Type u} {Key : Type v} {Atom : Type w} (privateKeyOf : Key → Key) where
+  /-- `derives Γ` is the set of formulas derivable from the hypotheses `Γ`. -/
   derives : Set (Formula Principal Key Atom) → Set (Formula Principal Key Atom)
   hypotheses : ∀ Γ, Γ ⊆ derives Γ
   postulates : ∀ Γ, Postulates privateKeyOf (derives Γ)
   least : ∀ Γ Δ, Γ ⊆ Δ → Postulates privateKeyOf Δ → derives Γ ⊆ Δ
+  /-- `analyses initial received goals` says that analysis from the initial beliefs `initial` and
+  the observations `received` of idealized messages reaches the final beliefs `goals`. -/
   analyses : Set (Principal × Formula Principal Key Atom) →
     List (Principal × Formula Principal Key Atom) →
     Set (Principal × Formula Principal Key Atom) → Prop
