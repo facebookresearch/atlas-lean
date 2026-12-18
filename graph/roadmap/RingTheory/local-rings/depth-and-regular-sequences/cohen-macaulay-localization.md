@@ -6,18 +6,22 @@ ideal of $R$. Then the local ring $R_{\mathfrak p}$ is Cohen–Macaulay. More ge
 localization $M_{\mathfrak p}$ is a Cohen–Macaulay module over $R_{\mathfrak p}$ (when
 nonzero).
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: prime ideals; localization of a ring at a prime ideal. It also links, under Proof depends on, the results its proof uses that have no page of their own: the depth estimate $\operatorname{depth}(M_{\mathfrak p}) \ge \operatorname{depth}(M) - \dim(R/\mathfrak p)$ (Stacks Lemma 10.72.10).
-
 ## Depends on
 
 - [Cohen–Macaulay local ring](cohen-macaulay-local-ring.md)
 - [Cohen–Macaulay module over a Noetherian local ring](cohen-macaulay-module.md)
+- [Prime ideal](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Localization of a module](../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 
+- [Depth under localization](depth-under-localization.md)
 - [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](depth-at-most-dimension.md)
+
+## Expansion
+
+- Prove that it suffices to prove the statement for a prime $\mathfrak p\neq\mathfrak m$ such that no prime ideal lies strictly between $\mathfrak p$ and the maximal ideal $\mathfrak m$ (The Stacks project authors, 2026, Lemma 10.103.11, Tag 00N2).
+- Prove that if no prime ideal lies strictly between $\mathfrak p$ and $\mathfrak m$ and $M_{\mathfrak p}\neq0$, then $\dim(\operatorname{Supp}(M_{\mathfrak p}))\leq\dim(\operatorname{Supp}(M))-1$ (The Stacks project authors, 2026, Lemma 10.103.11, Tag 00N2).
 
 ## Sources
 
