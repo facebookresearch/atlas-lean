@@ -11,7 +11,7 @@ $$r^n\bigl(a\cos(n\theta)+b\sin(n\theta)\bigr),\qquad n\ge1.$$
 ## Depends on
 
 - [Dirichlet boundary data in polar coordinates on the unit disc](boundary-data-in-polar-coordinates.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): primes are ordinary derivatives of the radial or angular factor in its own variable.
 
 ## Proof depends on

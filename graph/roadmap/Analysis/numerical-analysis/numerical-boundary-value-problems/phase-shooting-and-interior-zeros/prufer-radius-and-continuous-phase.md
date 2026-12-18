@@ -14,7 +14,7 @@ One selects the continuous angle by fixing a compatible value at one point, rath
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Sources
 

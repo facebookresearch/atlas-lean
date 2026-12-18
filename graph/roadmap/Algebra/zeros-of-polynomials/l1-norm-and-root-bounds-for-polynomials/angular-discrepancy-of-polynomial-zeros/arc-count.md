@@ -15,7 +15,7 @@ $$
 ## Depends on
 
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md), for counting the roots of a split polynomial with multiplicity; here the field is $\mathbb C$.
-- [Argument of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/argument-of-a-complex-number.md), for the point on the unit circle specified by each nonzero root.
+- [Argument of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/the-principal-logarithm-of-a-product/argument-of-a-complex-number.md), for the point on the unit circle specified by each nonzero root.
 
 ## Proof depends on
 

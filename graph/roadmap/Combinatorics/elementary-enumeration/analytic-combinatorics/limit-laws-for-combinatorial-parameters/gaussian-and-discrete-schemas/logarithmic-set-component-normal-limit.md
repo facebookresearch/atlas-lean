@@ -19,7 +19,7 @@ Missing: the labelled SET and marked SET identities, the compact-uniform power m
 
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 - [Probability generating function at a fixed size](../../symbolic-methods-and-marked-parameters/marked-generating-functions/size-conditioned-pgf.md)
 - [Exponential generating function of a marked class](../../symbolic-methods-and-marked-parameters/marked-generating-functions/exponential-marked-series.md)
 - [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/local-transfer-contour-bound.md)

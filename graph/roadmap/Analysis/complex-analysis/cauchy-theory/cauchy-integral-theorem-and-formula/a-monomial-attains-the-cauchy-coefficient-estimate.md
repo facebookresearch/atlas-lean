@@ -19,7 +19,7 @@ is such that the supremum of $|f|$ on that circle is $M$ and $|c_n|=M/r^n$.
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md): on the disc the Taylor coefficients are the coefficients furnished by the circle integral.
 - [Cauchy's estimate for the coefficients of the Cauchy power series](../contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md): bounding the mean modulus by its boundary supremum gives the upper bound in the scalar case.
-- [Multiplication in polar form](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md): multiplicativity of modulus gives $|(z-p)^n|=r^n$ on the circle. The displayed coefficient therefore attains the upper bound for the prescribed boundary norm.
+- [Multiplication in polar form](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md): multiplicativity of modulus gives $|(z-p)^n|=r^n$ on the circle. The displayed coefficient therefore attains the upper bound for the prescribed boundary norm.
 
 ## Sources
 

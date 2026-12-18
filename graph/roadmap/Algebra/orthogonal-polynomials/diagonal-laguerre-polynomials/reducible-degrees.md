@@ -14,7 +14,7 @@ Thus $L_m^{(m)}$ is irreducible over $\mathbb Q$ for almost all positive integer
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb R$ for the definition and $\mathbb Q$ for the factorization.
 - [Irreducible elements in a monoid](../../divisibility-and-gcd/irreducible-elements.md), applied in $\mathbb Q[X]$.
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md), for the two logarithms in the counting bound.
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md), for the two logarithms in the counting bound.
 
 ## Proof depends on
 

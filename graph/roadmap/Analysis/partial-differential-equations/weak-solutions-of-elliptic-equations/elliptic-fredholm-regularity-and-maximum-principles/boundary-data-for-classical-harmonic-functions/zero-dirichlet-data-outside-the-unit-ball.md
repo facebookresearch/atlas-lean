@@ -16,7 +16,7 @@ In particular, without an additional condition at infinity, the boundary value z
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Unit sphere in Euclidean space](../../../../../Topology/manifolds-geometric-topology/annulus-theorem/sph.md)
-- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 
 ## Proof depends on
 

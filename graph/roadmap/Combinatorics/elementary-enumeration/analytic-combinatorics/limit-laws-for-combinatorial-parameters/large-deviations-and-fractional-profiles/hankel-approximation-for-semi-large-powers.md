@@ -17,7 +17,7 @@ The integral is improper along the two horizontal rays.
 ## Depends on
 
 - [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 
 ## Proof depends on
 

@@ -27,14 +27,14 @@ P_t = \sum_{x \in \mathcal K} p_t(x)\, x x^{\top},
 $$
 
 where $\exp$ is the
-[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 and $P_t$ is invertible.
 
 ## Depends on
 
 - [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
 - [John's theorem for the minimal-volume enclosing ellipsoid](../../../../../Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/john-dvoretzky-and-santalo/john-theorem-for-the-minimal-volume-enclosing-ellipsoid.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 

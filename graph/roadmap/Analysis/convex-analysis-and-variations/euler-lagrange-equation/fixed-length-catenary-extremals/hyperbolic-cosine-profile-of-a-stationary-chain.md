@@ -9,7 +9,7 @@ for real $c$ and nonzero real $a$. Here $\cosh t=(e^t+e^{-t})/2$. The constants 
 ## Depends on
 
 - [Energy and length of a hanging chain graph](energy-and-length-of-a-hanging-chain-graph.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the real exponential in the definition of $\cosh$.
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md): the real exponential in the definition of $\cosh$.
 
 ## Proof depends on
 

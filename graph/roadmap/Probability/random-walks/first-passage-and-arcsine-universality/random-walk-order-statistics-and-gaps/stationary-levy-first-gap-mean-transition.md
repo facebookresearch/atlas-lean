@@ -30,7 +30,7 @@ State the finite first-moment convergence theorem for random-walk gaps in the ex
 - [Characteristic function of a finite measure](../../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 - [Stationary first gap of a continuous symmetric walk via ladder heights](stationary-first-gap-via-ladder-heights.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md)
 - [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on

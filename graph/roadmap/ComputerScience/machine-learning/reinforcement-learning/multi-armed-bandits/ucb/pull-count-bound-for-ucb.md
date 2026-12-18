@@ -14,7 +14,7 @@ $$
 $$
 
 where $\log$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 and the expectation is taken under the
 [canonical bandit model](../stochastic-k-armed-bandits-canonical-history-law-and-regret.md) $\mathbb P_{\nu,\pi}$ of
 $\nu$ and this policy $\pi$.

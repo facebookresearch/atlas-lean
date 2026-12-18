@@ -39,7 +39,7 @@ $$
 C_t^\theta = e^{g\theta t} \sum_{n \in \mathbb{N}^S} \prod_{j \in S} \Big( \mathbf 1\{Q_j(t) = n_j\} \prod_{i=1}^{n_j} Y_{j,i} \Big),
 $$
 
-a sum of nonnegative terms. By [Tonelli's theorem](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) for $P$ and counting measure on $\mathbb{N}^S$, the expectation passes inside the sum. Each term involves the finite independent family $Q_j(t)$, $j \in S$, and $Y_{j,i}$, $i \le n_j$. Its [joint law is the product of the individual laws](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), so Tonelli's theorem for that product gives the term's expectation as $\prod_{j} P(Q_j(t) = n_j)\, (\mathbb{E}\, Y_{j,1})^{n_j}$. Since $Q_j(0) = 0$ almost surely and $Q_j(t)$ is Poisson of mean $\lambda_j t$, the [power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md) gives
+a sum of nonnegative terms. By [Tonelli's theorem](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) for $P$ and counting measure on $\mathbb{N}^S$, the expectation passes inside the sum. Each term involves the finite independent family $Q_j(t)$, $j \in S$, and $Y_{j,i}$, $i \le n_j$. Its [joint law is the product of the individual laws](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), so Tonelli's theorem for that product gives the term's expectation as $\prod_{j} P(Q_j(t) = n_j)\, (\mathbb{E}\, Y_{j,1})^{n_j}$. Since $Q_j(0) = 0$ almost surely and $Q_j(t)$ is Poisson of mean $\lambda_j t$, the [power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md) gives
 
 $$
 \mathbb{E}\, C_t^\theta = e^{g\theta t} \prod_{j \in S} \sum_{n_j \ge 0} e^{-\lambda_j t}\frac{(\lambda_j t \,\mathbb{E}\, Y_{j,1})^{n_j}}{n_j!} = e^{t\kappa^{(S)}(\theta)} \quad \text{in } [0, \infty],
@@ -87,7 +87,7 @@ These are the bonanza counterparts of [the additivity of utility-based benefits]
 
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 - [Joint distribution of independent random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Power series of the real exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the real exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Sources
 

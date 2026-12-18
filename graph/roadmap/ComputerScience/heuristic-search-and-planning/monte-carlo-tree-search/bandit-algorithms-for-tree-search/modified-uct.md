@@ -24,8 +24,8 @@ At a leaf, $k_D = k'_D = 0$. The bound of a node uses its own count only, not th
 ## Depends on
 
 - [Bandit tree search on a binary tree](bandit-tree-search.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Proof depends on
 

@@ -7,7 +7,7 @@ $A \ge 1$, whose rewards lie in $[0, 1]$ almost surely under every reward law, w
 $\mu_a$. Let $a_0$ be an arm and $\Delta > 0$ and $D$ real numbers such that every other arm $a$ has gap
 $\Delta_a = \mu_{a_0} - \mu_a$ with $\Delta \le \Delta_a \le D \Delta$. Let $M \ge 1$ and $T$ be natural numbers, and
 set $L = \log(2 A T D \Delta^2 \log T)$ and $c = 16 L / \Delta$, where $\log$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 ($\log x = \log \lvert x \rvert$ for $x \ne 0$, and $\log 0 = 0$). Consider the algorithm with $M$ weights per arm,
 initialised at $\bar V_{a,m} = c\, m / M$ for $m = 1, \dots, M$, and learning rates $\eta(n) = 1 / (1 + n)$: at each
 trial,
@@ -27,7 +27,7 @@ R_T \le 18 \sqrt{D (2 + \log_2 D)} \sqrt{A T \log(A T)},
 $$
 
 where $\log_2 D = \log D / \log 2$ and $\sqrt{\cdot}$ is the
-[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 ($\sqrt{x} = 0$ for $x < 0$).
 
 ## Remarks

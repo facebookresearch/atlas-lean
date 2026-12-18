@@ -10,8 +10,8 @@ The normalization is on $h$, not an initial value for the possibly multivalued p
 
 ## Depends on
 
-- [Principal value of a complex power](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the power is evaluated with a fixed logarithm on the slit, while $h$ is holomorphic through the center.
+- [Principal value of a complex power](../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md): the power is evaluated with a fixed logarithm on the slit, while $h$ is holomorphic through the center.
 - [Multiplicity of a pole](../entire-functions/tur-n-s-three-value-problem/pole-mult.md): for a germ meromorphic at zero the allowed pole order is at most one, including the removable case. The hypothesis here is extension of $zp(z)$, not a bound on this numerical multiplicity without meromorphicity.
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the scalar equation uses the complex derivative at punctured-disc points.
 

@@ -5,11 +5,11 @@ Let $L$ be a branch of the logarithm on a region $U\subseteq\mathbb C$. At every
 ## Depends on
 
 - [Branch of the complex logarithm](branch-of-the-complex-logarithm.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../real-and-complex-exponential-functions/complex-exponential-derivative.md)
 
 ## Expansion
 

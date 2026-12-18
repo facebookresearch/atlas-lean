@@ -14,7 +14,7 @@ The normalization means $\int_0^\infty |R_{n,\ell}(r)|^2r^2\,dr=1$. The correspo
 - [Laguerre polynomial factor for a Coulomb radial state](laguerre-factor-for-coulomb-states.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Proof depends on
 

@@ -10,7 +10,7 @@ where $\exp(x+iy)=e^x(\cos y+i\sin y)$ for real $x,y$. In polar coordinates, tak
 
 ## Depends on
 
-- [Real logarithm](../../real-logarithm/log.md): the real logarithm of the positive modulus $r$.
+- [Real logarithm](../../exponential-and-logarithmic-functions/real-logarithm/log.md): the real logarithm of the positive modulus $r$.
 
 ## Sources
 
@@ -19,5 +19,5 @@ where $\exp(x+iy)=e^x(\cos y+i\sin y)$ for real $x,y$. In polar coordinates, tak
 
 ## Related topics
 
-- [Power series of the exponential function](../../real-exponential-power-series.md): the complex exponential used to define the set.
+- [Power series of the exponential function](../../exponential-and-logarithmic-functions/real-exponential-power-series.md): the complex exponential used to define the set.
 - [Gelfond–Schneider theorem for every value of a complex power](../../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/gelfond-schneider-theorem/gelfond-schneider-complex-exp.md): an arithmetic application quantifying over logarithm choices.

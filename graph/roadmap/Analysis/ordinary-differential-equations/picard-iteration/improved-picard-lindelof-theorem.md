@@ -25,7 +25,7 @@ An analogous statement holds to the left of $t_0$, with $[t_0 - T, t_0]$ in plac
 ## Proof depends on
 
 - [Weissinger's fixed-point theorem](weissinger-fixed-point-theorem.md): applied to $K$ on the closed set of continuous functions with values in $\bar B_\delta(x_0)$.
-- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the exponential bound on the factorial tail in (2.28).
+- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md): the exponential bound on the factorial tail in (2.28).
 
 ## Related topics
 

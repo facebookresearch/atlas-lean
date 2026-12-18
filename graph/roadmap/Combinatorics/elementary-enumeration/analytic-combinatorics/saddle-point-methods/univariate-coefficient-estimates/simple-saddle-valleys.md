@@ -9,7 +9,7 @@ Suppose $\zeta$ is a simple saddle of the modulus of a holomorphic function $F$.
 ## Proof depends on
 
 - [Local normal form](../../../../../Analysis/complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/exists-eq-add-pow-of-analytic-order-at-e.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 
 ## Sources
 

@@ -10,13 +10,13 @@ $$
 $$
 
 where the right side is the moment generating function at $\lambda$ of the Bernoulli law with parameter $\mu$, and
-$e^{x}$ is the [exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+$e^{x}$ is the [exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md).
 
 ## Depends on
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 

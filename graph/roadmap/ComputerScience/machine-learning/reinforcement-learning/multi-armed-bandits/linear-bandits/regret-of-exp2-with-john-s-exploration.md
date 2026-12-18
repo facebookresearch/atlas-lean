@@ -13,7 +13,7 @@ $$
 $$
 
 where $\ln$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md). In
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md). In
 particular, if $n \ge d \ln N / 3$, then $\eta = \sqrt{\ln N / (3 n d)}$ and $\gamma = \eta d$ satisfy these conditions
 and give
 
@@ -23,14 +23,14 @@ $$
 $$
 
 where $\sqrt{\cdot}$ is the
-[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md).
 
 ## Depends on
 
 - [Exp2 with John's exploration](exp2-with-john-s-exploration.md)
 - [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Proof depends on
 
@@ -42,9 +42,9 @@ where $\sqrt{\cdot}$ is the
 - [Cauchy–Schwarz inequality in an inner product space](../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 - [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Sources
 

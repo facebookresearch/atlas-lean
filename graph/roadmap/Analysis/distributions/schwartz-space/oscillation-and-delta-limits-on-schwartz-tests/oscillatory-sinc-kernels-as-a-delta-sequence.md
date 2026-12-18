@@ -15,11 +15,11 @@ $$\lim_{n\to\infty}\int_{\mathbb R}s_n(x)\varphi(x)\,dx=\varphi(0)\qquad(\varphi
 - [Weak-star topology on the continuous dual](../../../../Topology/topological-modules/weak-star-topology.md): convergence here means convergence of the complex pairings on each fixed test, not convergence in a dual norm.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Sine integral](../../../special-functions/elementary-transcendental-functions/sine-integral/sine-integral.md): $s_n(x)=(n/\pi)\operatorname{sinc}(nx)$.
+- [Sine integral](../../../special-functions/elementary-transcendental-functions/exponential-logarithmic-and-sine-integrals/sine-integral/sine-integral.md): $s_n(x)=(n/\pi)\operatorname{sinc}(nx)$.
 
 ## Proof depends on
 
-- [The Dirichlet integral](../../../special-functions/elementary-transcendental-functions/sine-integral/tendsto-sine-integral-at-top.md): the constant-test-value part of the integral over $[-1,1]$ tends to $\varphi(0)$ after rescaling.
+- [The Dirichlet integral](../../../special-functions/elementary-transcendental-functions/exponential-logarithmic-and-sine-integrals/sine-integral/tendsto-sine-integral-at-top.md): the constant-test-value part of the integral over $[-1,1]$ tends to $\varphi(0)$ after rescaling.
 - [Conditional convergence of the Dirichlet integral on $(1, \infty)$](../../../real-functions/integration/improper-integrals/dirichlet-integral-conditionally-converg.md): the untested sinc kernel is not absolutely integrable at infinity, so the proof keeps the test in the tail.
 - [Smoothness of fixed-interval integrals](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/smoothness-of-fixed-interval-integrals.md): the quotient $(\varphi(x)-\varphi(0))/x$ extends smoothly through zero as $\int_0^1\varphi'(sx)\,ds$. Thus it and its first derivative are bounded on $[-1,1]$.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate by parts using $-\cos(nx)/n$ as a primitive of $\sin(nx)$. On $[-1,1]$ use the extended quotient after subtracting the constant test value. On each exterior half-line use $\varphi(x)/x$: its derivative is integrable, its endpoint value at infinity vanishes, and the finite endpoint contributes only $O(1/n)$.

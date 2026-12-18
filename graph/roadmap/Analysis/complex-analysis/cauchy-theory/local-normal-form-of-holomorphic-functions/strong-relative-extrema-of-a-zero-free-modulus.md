@@ -13,7 +13,7 @@ Suppose $U\subseteq\mathbb C$ is open and connected and $f:U\to\mathbb C$ is hol
 ## Proof depends on
 
 - [Strong maximum principle for planar harmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-of-is-max-on-complex.md): the harmonic maximum principle applied on a disc.
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): the real logarithm on positive arguments.
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md): the real logarithm on positive arguments.
 
 ## Expansion
 

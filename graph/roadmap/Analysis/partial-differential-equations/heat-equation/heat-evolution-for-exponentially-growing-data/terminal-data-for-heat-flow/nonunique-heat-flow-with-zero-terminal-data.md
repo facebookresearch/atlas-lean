@@ -11,7 +11,7 @@ This is a nonzero solution of $U_t=U_{xx}$ on $\mathbb R\times(-\infty,0)$ with 
 
 ## Depends on
 
-- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 - [Classical time derivative](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
 - [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)

@@ -8,7 +8,7 @@ These are separated harmonic terms on the slit disk; periodic matching of the tw
 
 ## Depends on
 
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md)
 
 ## Proof depends on
 

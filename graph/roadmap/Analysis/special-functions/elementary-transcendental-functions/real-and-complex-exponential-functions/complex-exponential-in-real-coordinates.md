@@ -13,5 +13,5 @@ $$
 
 ## Related topics
 
-- [Power series of the exponential function](../real-exponential-power-series.md)
+- [Power series of the exponential function](../exponential-and-logarithmic-functions/real-exponential-power-series.md)
 - [The complex exponential is holomorphic and equal to its own derivative](complex-exponential-derivative.md)

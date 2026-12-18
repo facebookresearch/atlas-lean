@@ -11,7 +11,7 @@ In each case $h_1$ and $h_2$ are analytic at $0$ and both take the value $1$ the
 
 - [Indicial equation and characteristic exponents of a second-order equation](indicial-equation-and-characteristic-exponents.md)
 - [Regular singular point of a second-order linear equation](fuchs-pole-condition-for-a-scalar-equation.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 - [Basis of a vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 

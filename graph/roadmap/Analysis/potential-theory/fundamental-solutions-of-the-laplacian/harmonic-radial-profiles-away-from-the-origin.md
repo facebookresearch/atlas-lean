@@ -19,7 +19,7 @@ Here harmonic means that $u$ is $C^2$ and $\Delta u=0$ on the punctured space.
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
-- [Real logarithm](../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 
 ## Proof depends on
 

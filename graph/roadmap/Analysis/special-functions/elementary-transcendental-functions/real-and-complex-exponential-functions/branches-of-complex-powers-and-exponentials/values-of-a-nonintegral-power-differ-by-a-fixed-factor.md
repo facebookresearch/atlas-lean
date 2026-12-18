@@ -5,7 +5,7 @@ Fix $b\in\mathbb C\setminus\mathbb Z$ and $z\ne0$. The values of $z^b$ are $\exp
 ## Depends on
 
 - [Values of a multivalued complex power](values-of-a-multivalued-complex-power.md): the integer indexes the logarithms used for the values.
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../principal-logarithm-holomorphic.md): the principal logarithm on the slit plane; on the negative real axis the principal value in the display is $\operatorname{Log}z=\ln|z|+i\pi$.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md): the principal logarithm on the slit plane; on the negative real axis the principal value in the display is $\operatorname{Log}z=\ln|z|+i\pi$.
 
 ## Proof depends on
 

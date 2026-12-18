@@ -18,7 +18,7 @@ The original equation also has the solution $y(x)=0$.
 
 - [Integrating factor for a planar differential equation](planar-integrating-factor.md)
 - [Exact first-order equation in the plane](exact-first-order-equation-in-the-plane.md): the implicit equation gives a level of the potential for the multiplied equation.
-- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 
 ## Proof depends on
 

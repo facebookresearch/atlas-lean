@@ -12,7 +12,7 @@ Here the convergence domain means the interior of the absolute-convergence set, 
 
 ## Depends on
 
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md): the weights in the inequality are real; the powers in the monomials are nonnegative integers.
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md): the weights in the inequality are real; the powers in the monomials are nonnegative integers.
 - [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): absolute convergence means that the partial sums of the real moduli of the displayed terms have a finite limit.
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): take the interior in the ordinary topology of complex coordinate space.
 

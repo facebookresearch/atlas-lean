@@ -24,7 +24,7 @@ $$
 - [Rank-weighted gap complexity](gap-complexity.md)
 - [Best-arm gap convention in ranked complexity](gap-complexity-eq-source.md)
 - [Harmonic normalizer for Successive Rejects](normalizer.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 
 ## Proof depends on
 

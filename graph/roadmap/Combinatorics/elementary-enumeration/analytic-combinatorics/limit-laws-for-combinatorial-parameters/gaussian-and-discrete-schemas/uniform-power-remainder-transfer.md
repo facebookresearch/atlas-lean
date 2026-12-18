@@ -12,7 +12,7 @@ Missing: a comparison by a single real-power bound with a uniform constant on th
 
 ## Depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 - [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
 
 ## Proof depends on

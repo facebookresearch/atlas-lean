@@ -13,7 +13,7 @@ $$
 - [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [A strict local minimum is a local minimum](../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-local-min.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Proof depends on
 

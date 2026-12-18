@@ -20,12 +20,12 @@ $$
 
 ## Depends on
 
-- [Real power of a real number](../../elementary-transcendental-functions/real-powers/rpow.md): the integration variable in the real power is positive.
+- [Real power of a real number](../../elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md): the integration variable in the real power is positive.
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the angular parameter runs from $-\pi$ to $\pi$; the real integrals are limits from positive lower endpoints.
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../elementary-transcendental-functions/principal-logarithm-holomorphic.md): on the two banks at $-x$, $x>0$, the arguments tend to $\pi$ and $-\pi$, giving the factors $e^{i\pi\alpha}$ and $e^{-i\pi\alpha}$.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md): on the two banks at $-x$, $x>0$, the arguments tend to $\pi$ and $-\pi$, giving the factors $e^{i\pi\alpha}$ and $e^{-i\pi\alpha}$.
 - [Residue theorem for a simple closed curve](../../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): before the contour approaches the slit, it encloses $1$ once and excludes $0$; the residue at $1$ is $1$.
 - [The divided differences of a holomorphic function are holomorphic](../../../complex-analysis/cauchy-theory/isolated-singularities/differentiable-on-iterate-dslope.md), [Residue sub inv](../../../complex-analysis/cauchy-theory/residues/residue-sub-inv.md), [The residue is additive](../../../complex-analysis/cauchy-theory/residues/residue-add.md) and [Residue eq zero of eventually differentiable At](../../../complex-analysis/cauchy-theory/residues/residue-eq-zero-of-eventually-differenti.md): near $1$ write $h(z)=z^\alpha/z$, so $h(1)=1$. Subtracting $1/(z-1)$ from $f_\alpha$ leaves the divided difference of $h$ at $1$, which extends holomorphically there.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): extend each offset-bank integrand by zero for $0<x<\eta$. Its modulus on $(0,R)$ is bounded by $x^{\alpha-1}/(1+x)$, and for each $x>0$ the indicated bank value is its limit. For the moving outer arc put $r_\eta=\sqrt{R^2+\eta^2}$, parametrize by angle and extend by zero outside $[-\theta_\eta,\theta_\eta]$ in $[-\pi,\pi]$. Its angular integrand tends almost everywhere to the one defining $A_\alpha(R)$ and is bounded by $(R^2+1)^{\alpha/2}/(R-1)$ for $0<\eta<1$.

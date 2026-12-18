@@ -21,9 +21,9 @@ $$
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with complex coefficients and with both endpoint coefficients nonzero.
-- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md) determines which roots lie between the two radial boundaries.
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md) determines which roots lie between the two radial boundaries.
 - [Nonconstant complex polynomials have a root](../../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md) gives splitting by repeated linear factorization, and [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md) gives the total count $N$ over $\mathbb C$.
-- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md) and the [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) specify the coefficient quantity in formula (5) of the paper.
+- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md) and the [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md) specify the coefficient quantity in formula (5) of the paper.
 
 ## Proof depends on
 

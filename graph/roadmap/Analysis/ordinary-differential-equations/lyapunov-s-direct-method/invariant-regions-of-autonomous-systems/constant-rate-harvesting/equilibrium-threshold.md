@@ -9,7 +9,7 @@ For $x'=kx(M-x)-h$ with $k,M>0$ and $h\ge0$, let $h_*=kM^2/4$. The real equilibr
 ## Depends on
 
 - [Logistic equation with a constant removal rate](constant-removal-equation.md)
-- [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md): the displayed roots are real only for nonnegative radicand.
+- [Real square root](../../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md): the displayed roots are real only for nonnegative radicand.
 
 ## Proof depends on
 

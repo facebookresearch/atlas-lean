@@ -13,7 +13,7 @@ For $k=0$ the Bell polynomial has no arguments, and both sides are $1$.
 ## Depends on
 
 - [Logarithmic derivatives of a cyclotomic polynomial at one](logarithmic-derivatives-at-one.md), for the cyclotomic polynomial and the arithmetic quantities $L_m(n)$.
-- [Complete Bell polynomials](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-autonomous-functions/complete-bell-polynomial.md), using $x_i=L_{i+1}(n)$ in its zero-based sequence convention.
+- [Complete Bell polynomials](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/exponential-autonomous-functions/complete-bell-polynomial.md), using $x_i=L_{i+1}(n)$ in its zero-based sequence convention.
 - [Comparing repeated ordinary differentiation with a Hasse derivative](../iterated-ordinary-derivative.md), for the ordinary derivative convention (not divided by $k!$).
 
 ## Proof depends on

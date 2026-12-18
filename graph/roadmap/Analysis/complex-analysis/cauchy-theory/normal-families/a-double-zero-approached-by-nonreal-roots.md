@@ -6,7 +6,7 @@ On $\mathbb C$ the same polynomials converge uniformly to $z\mapsto z^2$. The tw
 
 ## Depends on
 
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md): fixes the positive square root in the two complex roots.
+- [Real square root](../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md): fixes the positive square root in the two complex roots.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the same polynomial is evaluated over the real and complex scalars.
 - [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): the order at zero of the limiting polynomial is two.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the neighborhood in which the complex zeros are counted is the open disc centered at zero.

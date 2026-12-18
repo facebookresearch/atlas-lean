@@ -13,7 +13,7 @@ $$
 The left side is the [loss of the Hedge algorithm](alg-loss.md) from unit weights, the first sum on the right is the
 [total loss of expert $i$](expert-loss.md), and the double sum on the right is the
 [summed second moments of the Hedge losses](alg-sq.md) from unit weights; $\log$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md).
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md).
 
 ## Remarks
 

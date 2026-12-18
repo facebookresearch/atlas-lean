@@ -9,7 +9,7 @@ Here $\nu_n^2$ is the eigenvalue of the **angular** equation $-\Theta''=\nu_n^2\
 ## Depends on
 
 - [Zero-edge Dirichlet data in a sector](zero-edge-dirichlet-data-in-a-sector.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md)
 
 ## Proof depends on
 

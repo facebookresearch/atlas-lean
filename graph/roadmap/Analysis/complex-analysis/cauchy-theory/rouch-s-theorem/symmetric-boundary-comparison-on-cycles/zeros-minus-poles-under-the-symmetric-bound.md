@@ -20,7 +20,7 @@ If $N_f,P_f$ are the numbers of zeros and poles of $f$ in $V$, counted with thei
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): put $h=f/g$ near the trace. The strict inequality gives $|h-1|<|h|+1$, which excludes the nonpositive real axis. Thus the principal logarithm is defined on the image of a neighborhood of the trace, even though $h$ can have zeros and poles inside the cycle.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md): put $h=f/g$ near the trace. The strict inequality gives $|h-1|<|h|+1$, which excludes the nonpositive real axis. Thus the principal logarithm is defined on the image of a neighborhood of the trace, even though $h$ can have zeros and poles inside the cycle.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): on that neighborhood $(\operatorname{Log}\circ h)^{\prime}=h^{\prime}/h=f^{\prime}/f-g^{\prime}/g$.
 - [Fundamental theorem of contour integration](../../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): the integral of the derivative of the local primitive is an endpoint difference on each smooth piece. Cauchy’s theorem for derivatives gives zero on the cycle (Corollary 3.2.6, p. 61); applying the argument principle to both logarithmic derivatives gives the signed comparison.
 

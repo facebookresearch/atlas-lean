@@ -42,7 +42,7 @@ convergence in $\mu$-measure, and the bounded convergence theorem gives the limi
 ## Proof depends on
 
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-- [The Dirichlet integral](../../../../Analysis/special-functions/elementary-transcendental-functions/sine-integral/tendsto-sine-integral-at-top.md)
+- [The Dirichlet integral](../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-logarithmic-and-sine-integrals/sine-integral/tendsto-sine-integral-at-top.md)
 - [Convergence in probability via subsequential a.s. convergence](../../../convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md)
 - [Bounded convergence theorem](../../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)

@@ -11,7 +11,7 @@ $$X(x)=A_0 e^{-(1+i)\beta x}.$$
 ## Depends on
 
 - [Half-line heat problem with sinusoidal surface temperature](sinusoidal-surface-temperature.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Proof depends on
 

@@ -13,7 +13,7 @@ Then every entry of $A$ has at most a pole at $a$. Equivalently, some nonnegativ
 - [Fundamental matrix at an isolated singularity](fundamental-matrix-at-an-isolated-singularity.md)
 - [Power of a complex variable with a matrix exponent](power-of-a-complex-variable-with-matrix-exponent.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the system is differentiated in the complex variable.
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): choose one branch on the slit disc; the matrix power is defined with that branch and the matrix exponential.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md): choose one branch on the slit disc; the matrix power is defined with that branch and the matrix exponential.
 - [Multiplicity of a pole](../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the pole order is tested entry by entry, with a removable entry allowed.
 
 ## Proof depends on

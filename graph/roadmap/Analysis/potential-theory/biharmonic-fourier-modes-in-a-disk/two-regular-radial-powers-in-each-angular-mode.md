@@ -10,7 +10,7 @@ The two regular radial factors in the constant angular mode are $1$ and $r^2$. T
 
 - [Biharmonic value and slope data on a circle](biharmonic-value-and-slope-data-on-a-circle.md)
 - [Exponential characters are continuous](../../harmonic-analysis/fourier-series/exp-char-continuous.md)
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md)
 
 ## Proof depends on
 

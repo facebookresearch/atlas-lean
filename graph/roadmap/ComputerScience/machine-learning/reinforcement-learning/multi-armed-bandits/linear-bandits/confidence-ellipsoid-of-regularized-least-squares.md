@@ -15,9 +15,9 @@ $$\lVert \hat\theta_t - \theta^* \rVert_{V_t} < \sqrt{\lambda}\, \lVert \theta^*
 + \sqrt{2 \log \frac{1}{\delta} + \log \frac{\det V_t}{\lambda^d}},$$
 
 where $\lVert u \rVert_{V} = (u^{\mathsf T} V u)^{1/2}$, $\log$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 and $\sqrt{\cdot}$ the
-[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md).
 
 ## Remarks
 
@@ -69,8 +69,8 @@ and $\sqrt{\cdot}$ the
 
 - [Stochastic linear bandit](stochastic-linear-bandit.md)
 - [Gram matrix of the actions](elliptical-gram.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 - [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 

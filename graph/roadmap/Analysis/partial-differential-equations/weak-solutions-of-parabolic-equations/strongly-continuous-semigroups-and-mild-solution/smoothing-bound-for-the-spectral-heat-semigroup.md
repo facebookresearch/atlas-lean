@@ -18,14 +18,14 @@ $$
 - [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Heat evolution for a nonpositive self-adjoint operator](spectral-heat-evolution.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md)
 - [Norm bound for multiplication operators on L²](../../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-le.md)
-- [Mul exp neg lt exp neg one](../../../special-functions/elementary-transcendental-functions/maximum-of-x-e-x-and-small-argument-asymptotics/mul-exp-neg-lt-exp-neg-one.md)
+- [Mul exp neg lt exp neg one](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/maximum-of-x-e-x-and-small-argument-asymptotics/mul-exp-neg-lt-exp-neg-one.md)
 
 ## Expansion
 

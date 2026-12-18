@@ -12,9 +12,9 @@ Here $O(t^{-1/5})$ denotes an error bounded in absolute value by $C t^{-1/5}$ fo
 ## Depends on
 
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the displayed integrals use the real parameter.
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
-- [Real power of a real number](../../elementary-transcendental-functions/real-powers/rpow.md): the bases of the real powers are positive.
-- [Real square root](../../elementary-transcendental-functions/real-square-root/sqrt.md): the leading coefficient uses the nonnegative square root.
+- [Real logarithm](../../elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
+- [Real power of a real number](../../elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md): the bases of the real powers are positive.
+- [Real square root](../../elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md): the leading coefficient uses the nonnegative square root.
 
 ## Proof depends on
 

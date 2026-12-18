@@ -10,7 +10,7 @@ form exactly $M$, counted with their orders of vanishing, **if and only if** $p\
 
 ## Depends on
 
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md), with $x>0$, so the exponents need not be integers.
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md), with $x>0$, so the exponents need not be integers.
 - [Number of sign changes of a sign pattern](../sign-changes.md), for counting changes between successive entries of the sign list.
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../../Analysis/potential-theory/regularity-of-harmonic-functions/real-analytic-function.md), in one variable, for counting a zero with its order in the local power series.
 
