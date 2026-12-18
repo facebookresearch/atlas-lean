@@ -27,11 +27,11 @@ import MathlibExt.Computability.TuringMachine.Iteration
 
 A certificate for an instance `(n, E, K)` has two parts. The first is a certificate of the sparse
 GRAPH COLORING verifier for the instance `(n, E, n)`: ROMAN DOMINATION and GRAPH COLORING define
-well-formed edge lists alike, and every graph on `n` vertices is `n`-colorable, so it passes
-exactly when `(n, E, K)` is well formed. The second is a list `T` of entries `(v, b, u)`: the
-vertex `v` has label `2` when `b` is true, and label `0` when `b` is false, with `u` a neighbor
-of label `2`; every vertex without an entry has label `1`. The check `check (n, E, K) T` asks
-that
+well-formed edge lists alike, and every graph on `n` vertices is `n`-colorable, so some
+certificate of that verifier passes exactly when `(n, E, K)` is well formed. The second is a list
+`T` of entries `(v, b, u)`: the vertex `v` has label `2` when `b` is true, and label `0` when `b`
+is false, with `u` a neighbor of label `2`; every vertex without an entry has label `1`. The check
+`check (n, E, K) T` asks that
 
 * the vertices of the entries increase strictly and stay below `n`;
 * for every entry `(v, false, u)`, some entry of label `2` names `u`, and some edge of `E` joins
@@ -54,10 +54,10 @@ certificate stays short when `n` is large and most vertices are isolated.
 * `romanDomination_mem_NP`: ROMAN DOMINATION belongs to NP.
 
 The proof is adapted from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`: the raw
-check and its reading on decoded data, the verifier and the proof that it is polynomial-time, the
-bound on the length of the certificate and the final argument follow that module's private
-`checkRaw_eq`, `verify`, `polyVerify`, `length_encode_pairs_le` and its theorem
-`conjunctiveBooleanQuery_mem_NP`.
+check, its reading on decoded data and the proof that it is polynomial-time, the verifier and the
+proof that it is polynomial-time, the bound on the length of the certificate and the final
+argument follow that module's private `checkRaw_eq`, `polyCheckRaw`, `verify`, `polyVerify`,
+`length_encode_pairs_le` and its theorem `conjunctiveBooleanQuery_mem_NP`.
 -/
 
 @[expose] public section
@@ -162,6 +162,11 @@ private theorem sum_labelOf {n : ℕ} {T : Certificate} (hnd : (T.map (·.1)).No
 
 /-! ### The check on decoded instances -/
 
+-- Glue: the strict-increase check `increasing`, read on raw lists by `increasingRaw` and
+-- `increasingRaw_eq`, makes the listed vertices distinct with one comparison of each entry with the
+-- next. Sibling membership proofs need the same glue; it is kept private here so that maintainers
+-- can fold the copies into one shared lemma later.
+
 /-- The vertices of the entries increase strictly, and the last one is below `n`. -/
 private def increasing (n : ℕ) (T : Certificate) : Bool :=
   (T.zip (T.tail ++ [(n, false, 0)])).all fun p => decide (p.1.1 < p.2.1)
@@ -199,6 +204,7 @@ private def check (i : RomanDominationInstance) (T : Certificate) : Bool :=
   increasing i.1 T && T.all (entryOk i.2.1 T) &&
     decide (i.1 + T.countP (fun t => t.2.1) ≤ i.2.2 + T.countP (fun t => !t.2.1))
 
+-- Mathlib's `SimpleGraph.fromRel_adj`, written for this module's `Graph`.
 private theorem adj_iff {n K : ℕ} {E : List (ℕ × ℕ)} {u v : Fin n} :
     (Graph (n, E, K)).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ E ∨ (v.val, u.val) ∈ E) :=
   Iff.rfl
@@ -362,6 +368,14 @@ private theorem check_complete {i : RomanDominationInstance} (hw : WellFormed i)
 -- number given in binary. Sibling membership proofs that compare counts of entries with numbers
 -- given in binary need the same glue; it is kept private here so that maintainers can fold the
 -- copies into one shared lemma later.
+-- The counter (`countStep`, `countStep_iterate`, `length_countStep`, `polyCountStep`,
+-- `countOnto`, `countOnto_eq` and `polyCountOnto`) follows, declaration for declaration, the
+-- private walk of `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop` (`stepW`,
+-- `stepW_iterate`, `length_stepW`, `polyStepW`, `walk`, `walk_frames` and `polyWalk`), which
+-- counts a binary index down by one at each frame. Its design, a state `delimit L ++ c` iterated
+-- until `L` runs out, follows the private binary counter of
+-- `CSLibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategiesHardness`
+-- (`cscan_cons`, `cscan_iter`).
 
 -- The bound of the private `incBits_length` of
 -- `CSLibExt.Complexity.NPComplete.EnsembleComputation.Membership`.
@@ -519,7 +533,12 @@ private def checkRaw (x L : List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded check -/
 
--- A copy of the private `blocks_of_decode` of `Cslib.Complexity.PolynomialEncoding.FrameLoop`.
+-- Glue: `blocks_of_decode`, `decode_frames`, `countP_of_forall₂` and `decodeNat_of_decode` read
+-- decoded lists frame by frame. Sibling membership proofs need the same glue; it is kept private
+-- here so that maintainers can fold the copies into one shared lemma later.
+
+-- A copy of the private `blocks_of_decode` of
+-- `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`.
 private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ bs, undelimitBlocks x = some bs ∧
@@ -754,6 +773,9 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
+-- Glue: a bound on the length of an encoded list of entries. Sibling membership proofs need the
+-- same glue; it is kept private here so that maintainers can fold the copies into one shared lemma
+-- later.
 private theorem length_encode_certificate_le (T : Certificate) (M : ℕ)
     (h : ∀ t ∈ T, t.1.size ≤ M ∧ t.2.2.size ≤ M) :
     (bitEncode T).length ≤ T.length * (6 * M + 9) := by

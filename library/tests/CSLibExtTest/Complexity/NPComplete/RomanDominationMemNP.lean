@@ -68,7 +68,8 @@ private theorem edgeAndPoint_rejected : romanDominationDec (bitEncode edgeAndPoi
   omega
 
 -- The verifier that NP membership provides accepts some short certificate for the path and
--- rejects every short certificate for the edge beside the isolated vertex.
+-- rejects every short certificate for the edge beside the isolated vertex. Adapted from the last
+-- example of `CSLibExtTest.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
     (∃ w : List Bool, w.length ≤ p.eval (bitEncode path).length ∧ R (bitEncode path, w) = true) ∧
