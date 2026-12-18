@@ -8,7 +8,7 @@ Compare the values of the multiplication map with the pairs of inputs. For a tra
 
 ## Statements
 
-- [A cardinal bound for a set product](product-cardinal-bound.md)
+- [A cardinal bound for a set product](product-cardinal-bound.md) — `Cardinal.mk_mul_le`.
 - [A translate preserves cardinality](translate-cardinality.md)
 - [When a product set is finite](finite-product-criterion.md)
 

@@ -8,7 +8,7 @@ An ordered pair contributes one product. If two pairs yield the same value, the 
 
 ## Statements
 
-- [Pointwise multiplication of finite sets](finite-set-product.md)
+- [Pointwise multiplication of finite sets](finite-set-product.md) — `Finset.mul`.
 - [When a product attains the product of the sizes](no-collisions.md)
 
 ## In Mathlib
