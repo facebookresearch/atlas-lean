@@ -11,12 +11,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Combinatorics.Enumerative.CollessIndex
 public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! # The stairs2 index of a rooted binary tree
