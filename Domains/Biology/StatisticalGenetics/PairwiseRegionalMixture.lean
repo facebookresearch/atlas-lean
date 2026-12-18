@@ -8,11 +8,40 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.FineMapping
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Filter.Extr
+
+import Mathlib.Algebra.BigOperators.Ring.Finset
+
+/-!
+# Pairwise regional mixtures
+
+The definitions
+`WantedExt.Biology.PairwiseRegionalMixtureWanted.regionalMixtureLikelihood`,
+`WantedExt.Biology.PairwiseRegionalMixtureWanted.genomeMixtureLikelihood`,
+`WantedExt.Biology.PairwiseRegionalMixtureWanted.regionalBayesFactor`,
+`WantedExt.Biology.PairwiseRegionalMixtureWanted.relativeLogLikelihood`,
+`WantedExt.Biology.PairwiseRegionalMixtureWanted.supportedPriors`, and
+`WantedExt.Biology.PairwiseRegionalMixtureWanted.expectedSharedBlockFraction`
+describe regional model priors, independent latent block assignments, and their likelihoods.
+
+## Main results
+
+`WantedExt.Biology.PairwiseRegionalMixtureWanted.pairwise_regional_mixture` proves the
+regional and genome likelihood identities, posterior normalization, optimizer transfer, and
+latent shared-block fraction. It assumes a positive block count, nonnegative densities,
+positive null densities, supported evaluated and fitted priors, and a global maximizer of
+the hyperprior-weighted genome density. Alternative densities and prior coordinates may vanish.
+
+## References
+
+J. K. Pickrell et al., "Detection and interpretation of shared genetic influences
+on 42 human traits", Nature Genetics 48 (2016), 709–717,
+doi:10.1038/ng.3570, section "Identification of genetic variants that influence pairs of
+traits" and Figure 1.
+-/
 
 @[expose] public section
 
@@ -55,6 +84,73 @@ noncomputable def expectedSharedBlockFraction (M : ℕ) (Θ : ColocHypothesis �
   (∑ z : Fin M → ColocHypothesis,
     (∏ i, Θ (z i)) * ∑ i, if z i = .h4 then (1 : ℝ) else 0) / M
 
+private theorem genome_factor {M : ℕ} (L : Fin M → ColocHypothesis → ℝ)
+    (Θ : ColocHypothesis → ℝ) :
+    genomeMixtureLikelihood L Θ = ∏ i, regionalMixtureLikelihood L Θ i := by
+  classical
+  exact (Fintype.prod_sum (fun i j => Θ j * L i j)).symm
+
+private theorem regional_relative {M : ℕ} (L : Fin M → ColocHypothesis → ℝ)
+    (hnull : ∀ i, 0 < L i .h0) (Θ : ColocHypothesis → ℝ) (i : Fin M) :
+    regionalMixtureLikelihood L Θ i / L i .h0 =
+      Θ .h0 + ∑ j ∈ Finset.univ.erase ColocHypothesis.h0,
+        Θ j * regionalBayesFactor L i j := by
+  classical
+  unfold regionalMixtureLikelihood regionalBayesFactor
+  rw [Finset.sum_div]
+  simp_rw [mul_div_assoc]
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ ColocHypothesis.h0)]
+  simp [ne_of_gt (hnull i), add_comm]
+
+private theorem supported_log {M : ℕ} (L : Fin M → ColocHypothesis → ℝ)
+    (hnull : ∀ i, 0 < L i .h0) (Θ : StdSimplex ℝ ColocHypothesis)
+    (hΘ : Θ ∈ supportedPriors L) :
+    relativeLogLikelihood L Θ.weights =
+      ∑ i, Real.log (Θ.weights .h0 + ∑ j ∈ Finset.univ.erase ColocHypothesis.h0,
+        Θ.weights j * regionalBayesFactor L i j) := by
+  classical
+  unfold relativeLogLikelihood
+  rw [genome_factor, ← Finset.prod_div_distrib]
+  rw [Real.log_prod (fun i _ => ne_of_gt (div_pos (hΘ i) (hnull i)))]
+  exact Finset.sum_congr rfl (fun i _ => congrArg Real.log (regional_relative L hnull _ i))
+
+private theorem shared_marginal (M : ℕ) (Θ : StdSimplex ℝ ColocHypothesis) (i : Fin M) :
+    (∑ z : Fin M → ColocHypothesis,
+      (∏ k, Θ.weights (z k)) * (if z i = .h4 then (1 : ℝ) else 0)) =
+      Θ.weights .h4 := by
+  classical
+  calc
+    _ = ∑ z : Fin M → ColocHypothesis,
+        ∏ k, Θ.weights (z k) *
+          (if k = i then (if z k = .h4 then (1 : ℝ) else 0) else 1) := by
+      apply Finset.sum_congr rfl
+      intro z _
+      rw [Finset.prod_mul_distrib]
+      simp only [Finset.prod_ite_eq', Finset.mem_univ, ite_true]
+    _ = ∏ k : Fin M, ∑ j : ColocHypothesis,
+        Θ.weights j * (if k = i then (if j = .h4 then (1 : ℝ) else 0) else 1) :=
+      (Fintype.prod_sum (fun (k : Fin M) (j : ColocHypothesis) =>
+        Θ.weights j * (if k = i then (if j = .h4 then (1 : ℝ) else 0) else 1))).symm
+    _ = ∏ k : Fin M, if k = i then Θ.weights .h4 else 1 := by
+      apply Finset.prod_congr rfl
+      intro k _
+      by_cases h : k = i
+      · simp only [h, ite_true, mul_ite, mul_one, mul_zero,
+          Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+      · simp only [h, ite_false, mul_one, Θ.total_of_fintype]
+    _ = Θ.weights .h4 := by
+      simp only [Finset.prod_ite_eq', Finset.mem_univ, ite_true]
+
+private theorem shared_fraction (M : ℕ) (hM : 0 < M)
+    (Θ : StdSimplex ℝ ColocHypothesis) :
+    expectedSharedBlockFraction M Θ.weights = Θ.weights .h4 := by
+  classical
+  unfold expectedSharedBlockFraction
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  simp_rw [shared_marginal M Θ]
+  simp [ne_of_gt hM]
+
 /-- **Likelihood, posterior and shared-fraction identities of the pairwise regional mixture**
 As defined by Pickrell et al. (2016), for a nonempty finite partition of the genome, `L i j` is the
 marginal likelihood of the observed GWAS effect estimates and standard errors for two traits in
@@ -87,7 +183,7 @@ Source: J. K. Pickrell et al., "Detection and interpretation of shared genetic i
 on 42 human traits", Nature Genetics 48 (2016), 709–717,
 doi:10.1038/ng.3570, section "Identification of genetic variants that influence pairs of
 traits" and Figure 1. -/
-theorem_wanted pairwise_regional_mixture (M : ℕ) (hM : 0 < M)
+public theorem pairwise_regional_mixture (M : ℕ) (hM : 0 < M)
     (L : Fin M → ColocHypothesis → ℝ) (hL : ∀ i j, 0 ≤ L i j)
     (hnull : ∀ i, 0 < L i .h0)
     (Θ : StdSimplex ℝ ColocHypothesis) (hΘ : Θ ∈ supportedPriors L)
@@ -113,5 +209,43 @@ theorem_wanted pairwise_regional_mixture (M : ℕ) (hM : 0 < M)
       ∑ i, Real.log (prior.weights .h0 + ∑ j ∈ Finset.univ.erase ColocHypothesis.h0,
         prior.weights j * regionalBayesFactor L i j)) (supportedPriors L) fitted ∧
     expectedSharedBlockFraction M fitted.weights = fitted.weights .h4
+    := by
+  classical
+  have hregion := regional_relative L hnull Θ.weights
+  have hlog := supported_log L hnull Θ hΘ
+  have hgenome : ∀ prior ∈ supportedPriors L,
+      0 < genomeMixtureLikelihood L prior.weights := by
+    intro prior hp
+    rw [genome_factor]
+    exact Finset.prod_pos (fun i _ => hp i)
+  refine ⟨?_, hlog, ?_, ?_, shared_fraction M hM fitted⟩
+  · intro i
+    exact ⟨div_self (ne_of_gt (hnull i)), hregion i⟩
+  · intro i
+    refine ⟨?_, ?_⟩
+    · intro j
+      refine ⟨?_, div_nonneg (mul_nonneg (Θ.weights_nonneg j) (hL i j)) (hΘ i).le⟩
+      rw [← hregion i]
+      unfold normalizedWeightedEvidence regionalBayesFactor regionalMixtureLikelihood
+      rw [← mul_div_assoc (Θ.weights j) (L i j) (L i .h0),
+        div_div_div_cancel_right₀ (ne_of_gt (hnull i))]
+    · unfold normalizedWeightedEvidence
+      rw [← Finset.sum_div]
+      exact div_self (ne_of_gt (hΘ i))
+  · rw [isMaxOn_iff]
+    intro prior hp
+    have hle := (isMaxOn_univ_iff.mp hfit) prior
+    have hpositive := hgenome prior hp
+    have hpositiveFit := hgenome fitted hfitted
+    have hlogs := Real.log_le_log (mul_pos (Real.exp_pos _) hpositive) hle
+    rw [Real.log_mul (ne_of_gt (Real.exp_pos _)) (ne_of_gt hpositive),
+      Real.log_mul (ne_of_gt (Real.exp_pos _)) (ne_of_gt hpositiveFit),
+      Real.log_exp, Real.log_exp] at hlogs
+    have hnullprod : 0 < ∏ i, L i .h0 := Finset.prod_pos (fun i _ => hnull i)
+    rw [← supported_log L hnull prior hp, ← supported_log L hnull fitted hfitted]
+    unfold relativeLogLikelihood
+    rw [Real.log_div (ne_of_gt hpositive) (ne_of_gt hnullprod),
+      Real.log_div (ne_of_gt hpositiveFit) (ne_of_gt hnullprod)]
+    simpa only [add_sub_assoc] using sub_le_sub_right hlogs (Real.log (∏ i, L i .h0))
 
 end WantedExt.Biology.PairwiseRegionalMixtureWanted
