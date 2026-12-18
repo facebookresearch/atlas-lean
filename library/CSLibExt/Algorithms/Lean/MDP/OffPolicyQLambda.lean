@@ -97,10 +97,17 @@ private theorem isUnit_one_sub_smul_stateActionKernel {M : MDP S A ℝ} (hM : M.
 process with finitely many states $\mathcal{X}$ and actions $\mathcal{A}$, real rewards $r(x, a)$
 and transition probabilities $P(x' \mid x, a)$ that are nonnegative and sum to $1$ over $x'$, let
 $\gamma$ and $\lambda$ be real numbers with $0 \le \lambda\gamma < 1$ (for instance
-$\lambda \in [0, 1]$ and $0 \le \gamma < 1$, including $\lambda\gamma = 0$), and let $\pi$ and
-$\mu$ be stochastic policies. With $P^\mu$, $\mathcal{T}^\pi$ and
-$\mathcal{R}^{\pi,\mu}_\lambda Q = Q + (I - \lambda\gamma P^\mu)^{-1}[\mathcal{T}^\pi Q - Q]$ as
-for the off-policy $Q^\pi(\lambda)$ operator, for all Q-functions $Q$ and $Q'$,
+$\lambda \in [0, 1]$ and $0 \le \gamma < 1$, including $\lambda\gamma = 0$), and let $\pi$ (the
+target policy) and $\mu$ (the behaviour policy) be stochastic policies. For a stochastic policy
+$\sigma$, let $P^\sigma$ be the matrix on state-action pairs with entries
+$P^\sigma((x, a), (x', a')) = P(x' \mid x, a)\, \sigma(a' \mid x')$ and
+$\mathcal{T}^\sigma Q = r + \gamma P^\sigma Q$ the Q-function Bellman operator of $\sigma$. The
+off-policy $Q^\pi(\lambda)$ operator sends a Q-function
+$Q : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$ to
+$\mathcal{R}^{\pi,\mu}_\lambda Q = Q + (I - \lambda\gamma P^\mu)^{-1}[\mathcal{T}^\pi Q - Q]$, where
+$I$ is the identity matrix and $(I - \lambda\gamma P^\mu)^{-1}$ is the inverse of the matrix
+$I - \lambda\gamma P^\mu$, taken to be the zero matrix when $I - \lambda\gamma P^\mu$ is singular.
+Then for all Q-functions $Q$ and $Q'$,
 
 $$
 \mathcal{R}^{\pi,\mu}_\lambda Q = Q' \iff
@@ -192,17 +199,24 @@ private theorem norm_inv_one_sub_mulVec_le {ι : Type*} [Fintype ι] [DecidableE
         exact norm_mulVec_le_of_mem_rowStochastic hP w
   linarith
 
-/-- **The off-policy Q(λ) operator contracts around the target's action value.** Let $M$ be a
-Markov decision process with finitely many states $\mathcal{X}$ and actions $\mathcal{A}$, real
-rewards $r(x, a)$ and transition probabilities $P(x' \mid x, a)$ that are nonnegative and sum to
-$1$ over $x'$. Let $0 < \gamma < 1$, $0 < \lambda \le 1$ and $\varepsilon \ge 0$, and let $\pi$ and
-$\mu$ be stochastic policies with
+/-- **The off-policy Q(λ) operator contracts around the target's action value.** Let $M$ be a Markov
+decision process with finitely many states $\mathcal{X}$ and actions $\mathcal{A}$, real rewards
+$r(x, a)$ and transition probabilities $P(x' \mid x, a)$ that are nonnegative and sum to $1$ over
+$x'$. Let $0 < \gamma < 1$, $0 < \lambda \le 1$ and $\varepsilon \ge 0$, and let $\pi$ (the target
+policy) and $\mu$ (the behaviour policy) be stochastic policies with
 $\sum_{a \in \mathcal{A}} \lvert \pi(a \mid x) - \mu(a \mid x) \rvert \le \varepsilon$ at every
-state $x$ and $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$. Let $Q^\pi$ be the action value of
-$\pi$, $\mathcal{R}^{\pi,\mu}_\lambda Q = Q + (I - \lambda\gamma P^\mu)^{-1}[\mathcal{T}^\pi Q - Q]$
-the off-policy $Q^\pi(\lambda)$ operator, $\|Q\| = \max_{(x, a)} \lvert Q(x, a) \rvert$ the
-supremum norm of a Q-function ($0$ when there are no pairs), and
-$\eta = \frac{\gamma}{1-\lambda\gamma}\,(1 - \lambda + \lambda\varepsilon)$. Then:
+state $x$ and $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$. For a stochastic policy $\sigma$, let
+$P^\sigma$ be the matrix on state-action pairs with entries
+$P^\sigma((x, a), (x', a')) = P(x' \mid x, a)\, \sigma(a' \mid x')$ and
+$\mathcal{T}^\sigma Q = r + \gamma P^\sigma Q$ the Q-function Bellman operator of $\sigma$. Let
+$Q^\pi$ be the action value of $\pi$,
+$\mathcal{R}^{\pi,\mu}_\lambda Q = Q + (I - \lambda\gamma P^\mu)^{-1}[\mathcal{T}^\pi Q - Q]$ the
+off-policy $Q^\pi(\lambda)$ operator on Q-functions
+$Q : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, where $I$ is the identity matrix and
+$(I - \lambda\gamma P^\mu)^{-1}$ is the inverse of the matrix $I - \lambda\gamma P^\mu$, taken to be
+the zero matrix when $I - \lambda\gamma P^\mu$ is singular,
+$\|Q\| = \max_{(x, a)} \lvert Q(x, a) \rvert$ the supremum norm of a Q-function ($0$ when there are
+no pairs), and $\eta = \frac{\gamma}{1-\lambda\gamma}\,(1 - \lambda + \lambda\varepsilon)$. Then:
 
 1. $\eta < 1$;
 2. every Q-function $Q$ satisfies
