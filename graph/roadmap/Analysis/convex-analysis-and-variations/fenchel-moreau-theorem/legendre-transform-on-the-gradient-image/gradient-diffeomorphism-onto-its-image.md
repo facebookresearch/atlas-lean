@@ -4,14 +4,14 @@ Let $\Omega\subseteq\mathbb R^n$ be open and convex and let $f:\Omega\to\mathbb 
 
 ## Depends on
 
-- [Hessian matrix](../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
+- [Hessian matrix](../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 - [The dot product with a fixed vector](../../../real-functions/multivariable-calculus/gradient/dot-l.md)
 
 ## Proof depends on
 
-- [Hessian entries as second Fréchet derivatives](../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-eq-fderiv-fderiv.md): the derivative of the gradient is the Hessian. A nonzero kernel vector would have zero Hessian quadratic form, so this square matrix is invertible.
+- [Hessian entries as second Fréchet derivatives](../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix-eq-fderiv-fderiv.md): the derivative of the gradient is the Hessian. A nonzero kernel vector would have zero Hessian quadratic form, so this square matrix is invertible.
 - [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md): the gradient has a continuously differentiable inverse near every image point. These image neighborhoods show that the image is open.
 - [Strict monotonicity of a gradient with positive-definite Hessian](strict-monotonicity-of-a-gradient-with-positive-definite-hessian.md): distinct points cannot have the same gradient. Each local inverse therefore agrees with the single inverse on its image neighborhood.
 

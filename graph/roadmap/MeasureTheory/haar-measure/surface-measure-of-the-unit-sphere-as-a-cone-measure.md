@@ -26,7 +26,7 @@ $$
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
+- [Change of variables on an injective differentiable image](../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
 - [Derivative of an interval integral at the upper endpoint](../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Haar measure of a dilate](haar-measure-of-a-dilate.md)
 

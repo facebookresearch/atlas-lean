@@ -213,17 +213,7 @@ private lemma multipliable_minus (a b : ℕ) (ha : a ≠ 0) :
 open scoped PowerSeries.WithPiTopology in
 private lemma hasProd_eulerModTwo (k : ℕ) (hk : k ≠ 0) :
     HasProd (fun i : ℕ => (1 : (ZMod 2)⟦X⟧) - X ^ (k * (i + 1))) (eulerModTwo k) := by
-  have hm : Multipliable fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1)) := by
-    simp_rw [sub_eq_add_neg]
-    apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-    apply ENat.tendsto_nhds_top_iff_natCast_lt.mpr
-    intro n
-    apply Filter.eventually_atTop.mpr
-    refine ⟨n, fun i hi => ?_⟩
-    rw [order_neg, order_X_pow]
-    have h : n < k * (i + 1) := by nlinarith [Nat.one_le_iff_ne_zero.mpr hk]
-    exact_mod_cast h
-  have hp := hm.hasProd.map reduceSeries continuous_reduceSeries
+  have hp := (hasProd_qEulerProduct k hk).map reduceSeries continuous_reduceSeries
   simpa only [eulerModTwo, qEulerProduct, Function.comp_def, reduceSeries,
     map_sub, map_one, map_pow, PowerSeries.map_X] using hp
 

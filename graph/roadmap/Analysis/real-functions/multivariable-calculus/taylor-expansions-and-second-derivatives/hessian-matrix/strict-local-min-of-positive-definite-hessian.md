@@ -8,12 +8,12 @@ Proof. For $n = 0$ there is nothing to prove, since no $x$ satisfies $0 < \|x - 
 
 Statement prerequisites:
 
-- [Strict local minimum](../../differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min.md): strict local minimum.
+- [Strict local minimum](../../../differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min.md): strict local minimum.
 
 ## Background
 
 - [Second-derivative test, necessary condition](is-local-min-hessian-quadratic-nonneg.md): the necessary second-order condition.
-- [Strict second-derivative test, minimum version](../../differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min-of-deriv-deriv-pos.md): the one-variable test.
+- [Strict second-derivative test, minimum version](../../../differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min-of-deriv-deriv-pos.md): the one-variable test.
 
 ## Sources
 
