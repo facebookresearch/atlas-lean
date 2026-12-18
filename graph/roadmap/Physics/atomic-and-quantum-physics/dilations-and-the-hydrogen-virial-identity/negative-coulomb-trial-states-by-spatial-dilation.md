@@ -14,7 +14,7 @@ where $V_\psi$ is computed with the attractive Coulomb multiplier. This is negat
 
 ## Proof depends on
 
-- [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md)
+- [Dilation of the one-electron Hamiltonian](dilation-of-the-one-electron-hamiltonian.md)
 - [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md)
 - [Support of an affine test-function pullback](../../../Analysis/distributions/test-function-pullbacks/tsupport-affine-precomp-clm.md): positive dilation expands the compact support annulus; one can space the scale parameters to separate successive annuli.
 
