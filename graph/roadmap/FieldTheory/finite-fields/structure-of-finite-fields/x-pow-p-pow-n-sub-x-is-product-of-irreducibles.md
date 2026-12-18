@@ -1,20 +1,12 @@
-# $X^{p^n} - X$ is the product of the monic irreducibles over $\mathbb{F}_p$ of degree dividing $n$
+# Monic irreducible divisors of $X^{p^n} - X$ over $\mathbb{F}_p$
 
-Let $p$ be a prime and $n \ge 1$ an integer. In the polynomial ring $\mathbb{F}_p[X]$ over the field $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$, the monic irreducible factors of $X^{p^n} - X$ are exactly the monic irreducible polynomials whose degree divides $n$, and each of them occurs exactly once in the factorization of $X^{p^n} - X$ into monic irreducible polynomials.
+Let $p$ be a prime and $n \ge 1$ an integer. In the [polynomial ring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) $\mathbb{F}_p[X]$ over the [field](../../../Algebra/rings-and-fields/field.md) $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$, let $f$ be monic and irreducible. Then
 
-## Remarks
+$$
+f \mid X^{p^n}-X \quad\Longleftrightarrow\quad \deg(f) \mid n,
+$$
 
-Milne states the half for one factor: a monic irreducible $f \in \mathbb{F}_p[X]$ of degree $d$ with $d \mid n$ occurs exactly once as a factor of $X^{p^n} - X$ (Corollary 4.22, p. 54). For $n = 1, 2, 3, 4$ and $p = 2$, Conrad lists these factorizations (Example 2.6, p. 4).
-
-## Depends on
-
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-- [An irreducible of degree $d$ over $\mathbb{F}_q$ divides $X^{q^n} - X$ exactly when $d$ divides $n$](irreducible-divides-x-pow-q-pow-n-sub-x-iff.md)
-- [A field with $p^n$ elements is a splitting field of $X^{p^n} - X$ over $\mathbb{F}_p$](splitting-field-of-x-pow-q-sub-x.md)
+and $f^2$ does not divide $X^{p^n}-X$.
 
 ## Sources
 

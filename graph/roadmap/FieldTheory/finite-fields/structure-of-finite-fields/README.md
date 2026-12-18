@@ -14,6 +14,6 @@ The structure theory of a finite field: its number of elements, the polynomial $
 - [Counting finite-field elements with prescribed trace and norm](prescribed-trace-and-norm-fibers/README.md)
 - [The subfields of $\mathbb{F}_{p^n}$ correspond to the divisors of $n$](subfields-correspond-to-divisors.md)
 - [An irreducible of degree $d$ over $\mathbb{F}_q$ divides $X^{q^n} - X$ exactly when $d$ divides $n$](irreducible-divides-x-pow-q-pow-n-sub-x-iff.md)
-- [$X^{p^n} - X$ is the product of the monic irreducibles over $\mathbb{F}_p$ of degree dividing $n$](x-pow-p-pow-n-sub-x-is-product-of-irreducibles.md)
+- [Monic irreducible divisors of $X^{p^n} - X$ over $\mathbb{F}_p$](x-pow-p-pow-n-sub-x-is-product-of-irreducibles.md)
 - [Over a finite field there is a monic irreducible polynomial of every degree](irreducible-polynomials-of-every-degree.md)
 - [Gauss's formula for the number of monic irreducible polynomials over $\mathbb{F}_q$](gauss-formula-for-irreducible-polynomials.md)
