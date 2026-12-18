@@ -19,8 +19,9 @@ Distributions and experiments for learning parity with noise (LPN) as learning w
 ## Main definitions
 
 - `LPN τ m hm S Admissible`: the data specifying learning parity with noise at noise rate `τ`:
-  the noise law on `ZMod 2`, the samples, the search experiment, the decision advantage, the
-  decision assumption and the error-secret samples, each pinned down by the noise law.
+  the noise law on `ZMod 2`, which gives `1` probability `τ`, and the samples, the search
+  experiment, the decision advantage, the decision assumption and the error-secret samples, each
+  determined by the noise law.
 - `learningParityWithNoiseOfLeOne`: this data for any noise rate `τ ≤ 1`.
 - `learningParityWithNoise`: this data for a noise rate `0 < τ < 1/2`.
 

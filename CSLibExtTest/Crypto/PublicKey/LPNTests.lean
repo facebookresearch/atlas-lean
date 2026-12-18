@@ -16,12 +16,15 @@ public import CSLibExt.Crypto.PublicKey.LPN
 With `m n = n` samples, coins in `Unit` and every distinguisher family admissible:
 
 * at noise rate `1/4`, the noise law of `learningParityWithNoise` gives `1` probability `1/4`
-  and `0` probability `3/4`, and its masses add up to `1`;
-* at the noise rates `0` and `1`, which `learningParityWithNoise` excludes, the construction
-  `learningParityWithNoiseOfLeOne` has the point masses at `0` and at `1` as noise laws;
-* for a noise rate above `1` there is no LPN data, so the bound `τ ≤ 1` of the construction is
-  needed;
-* any two LPN data with the same parameters are equal, so the construction is the only one.
+  and `0` probability `3/4`;
+* for every noise rate `τ ≤ 1`, the two masses of the noise law of
+  `learningParityWithNoiseOfLeOne` add up to `1`;
+* at the noise rates `0` and `1`, which `learningParityWithNoise` excludes, the noise laws of
+  `learningParityWithNoiseOfLeOne` are the point masses at `0` and at `1`.
+
+For all parameters, there are no LPN data for a noise rate above `1`, so the bound `τ ≤ 1` of the
+construction is needed, and any two LPN data with the same parameters are equal, so the
+construction is the only one.
 -/
 
 @[expose] public section
@@ -76,9 +79,14 @@ theorem learningParityWithNoiseOfLeOne_one_noise :
   · simp [LPN.noise_zero, show (0 : ZMod 2) ≠ 1 by decide]
   · simp [LPN.noise_one]
 
-/-- For a noise rate above `1` there is no LPN data: no law gives `1` such a probability. -/
-theorem lpn_isEmpty_of_one_lt {τ : ℝ≥0} (hτ : 1 < τ)
-    (L : LPN τ (fun n => n) lpnTest_hm (fun _ => Unit) fun _ => True) : False := by
+/-- For a noise rate above `1` there are no LPN data: no law gives `1` such a probability. -/
+theorem lpn_isEmpty_of_one_lt {τ : ℝ≥0} (hτ : 1 < τ) {m : ℕ → ℕ}
+    {hm : ∃ p : Polynomial ℕ, ∀ n, m n ≤ p.eval n}
+    {S : ℕ → Type*} [∀ n, Fintype (S n)] [∀ n, Nonempty (S n)]
+    {Admissible : ((n : ℕ) → Matrix (Fin (m n)) (Fin n) (ZMod 2) →
+      (Fin (m n) → ZMod 2) → S n → Bool) → Prop} :
+    IsEmpty (LPN τ m hm S Admissible) := by
+  refine ⟨fun L => ?_⟩
   have h := L.noise.coe_le_one 1
   rw [L.noise_one] at h
   exact absurd (ENNReal.coe_le_one_iff.mp h) (not_le.mpr hτ)
