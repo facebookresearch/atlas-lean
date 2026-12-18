@@ -10,3 +10,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Transformations of factorial series](transformations-of-factorial-series/README.md)
 - [Recurrence for the coefficients of $e^{f(x)}$](ramanujan-part1-ch3-entry11.md)
 - [Binomial series for $(1-z)^{-a}$](binomial-series-for-one-minus-z-to-minus-a.md)
+- [Cauchy–Hadamard formula for a formal multilinear series](cauchy-hadamard-formal-multilinear-series.md)
+- [Norm of a term of a scalar power series](norm-of-scalar-series-term.md)
+- [Cauchy–Hadamard formula for a complex power series](cauchy-hadamard-complex-power-series.md)
+- [The sum of a power series is analytic on its ball of convergence](sum-analytic-on-ball-of-convergence.md)
