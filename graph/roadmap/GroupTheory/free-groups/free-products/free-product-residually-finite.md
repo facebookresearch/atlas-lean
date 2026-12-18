@@ -9,11 +9,9 @@ Let $A$ and $B$ be residually finite groups. Then $A\ast B$ is residually finite
 
 ## Proof depends on
 
-The prerequisites to separate are described under Expansion.
-
-## Expansion
-
-Separate the finite-quotient reduction preserving a nontrivial reduced word and residual finiteness of a free product of finite groups, or decompose the root-class proof of Gruenberg’s theorem.
+- [Finite-quotient reduction for nontrivial reduced words](free-product-finite-quotient-reduction.md)
+- [(Residually finite)-by-finite groups are residually finite](residually-finite-by-finite.md)
+- [Free products of two finite groups are residually finite](free-product-of-finite-groups-residually-finite.md)
 
 ## Sources
 
