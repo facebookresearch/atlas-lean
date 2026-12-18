@@ -13,17 +13,20 @@ import CSLibExt.ComputerScience.VerificationCommandExecutions
 /-!
 # Tests for executions of verification commands
 
-The commands use the empty first-order language, interpreted on the integers, whose terms are
-the variables and whose formulas include equations between terms, with two variables `0` and `1`.
+The commands are over the empty first-order language, interpreted on the integers, whose terms
+are the variables and whose formulas include `⊥` and equations between terms, with the two
+variables `x` and `y` written `0` and `1` (elements of `Fin 2`).
 
 * `x := y` gives exactly the success in the store with `x` changed to the value of `y`.
-* `assert ⊥` gives only failure and `assume ⊥` only `magic`.
-* A sequence stops at the first failure or `magic`: `assert ⊥; assume ⊥` fails, while
-  `assume ⊥; assert ⊥` gives only `magic`, so it is safe and correct for every postcondition,
-  even `False`, without any successful execution.
-* `havoc x` reaches every integer at `x`: `havoc x; assert (x = y)` is not safe, while
-  `havoc x; assume (x = y); assert (x = y)` is safe.
-* A choice has the outcomes of both branches: `assert ⊥ [] assume ⊥` gives failure and `magic`.
+* `assert ⊥` gives only failure, and `assume ⊥` only `magic`.
+* A sequence stops at its first failure or `magic`: `assert ⊥; assume ⊥` fails, while
+  `assume ⊥; assert ⊥` gives only `magic`, so it is correct, safety included, even for the
+  postcondition `False`.
+* `havoc x` can give any integer to `x`: `havoc x; assert (x = y)` is not safe, while
+  `havoc x; assume (x = y); assert (x = y)` is safe, and `havoc x; assume (x = y)` is correct
+  for the postcondition `x = y`.
+* A choice has the outcomes of both branches: `assert ⊥ [] assume ⊥` gives exactly failure and
+  `magic`.
 -/
 
 open FirstOrder FirstOrder.Language Cslib.ProgramLogic.VerificationCommands
@@ -62,11 +65,11 @@ example (s : Store (Fin 2)) (o : Outcome (Fin 2)) :
     sem.exec (.seq (.assume ⊥) (.assert ⊥)) s o ↔ o = .magic := by
   simp [sem.seq_iff, sem.assume_iff]
 
--- `assume ⊥; assert ⊥` is correct for the postcondition `False`, with no successful execution.
+-- `assume ⊥; assert ⊥` is correct even for the postcondition `False`.
 example (s : Store (Fin 2)) : sem.correct (.seq (.assume ⊥) (.assert ⊥)) s (fun _ => False) := by
   simp [sem.correct_iff, sem.safe_iff, sem.seq_iff, sem.assume_iff]
 
--- `havoc x` succeeds with every integer at `x` and nowhere else.
+-- `havoc x` can succeed with any integer at `x`, the other variable unchanged.
 example (s : Store (Fin 2)) (n : ℤ) : sem.exec (.havoc 0) s (.ok (Function.update s 0 n)) :=
   (sem.havoc_iff 0 s _).2 ⟨n, rfl⟩
 
@@ -83,6 +86,13 @@ example (s : Store (Fin 2)) : ¬ sem.safe (.seq (.havoc 0) (.assert xEqY)) s := 
 example (s : Store (Fin 2)) :
     sem.safe (.seq (.havoc 0) (.seq (.assume xEqY) (.assert xEqY))) s := by
   simp only [sem.safe_iff, sem.seq_iff, sem.havoc_iff, sem.assume_iff, sem.assert_iff]
+  aesop
+
+-- `havoc x; assume (x = y)` is correct for the postcondition `x = y`.
+example (s : Store (Fin 2)) :
+    sem.correct (.seq (.havoc 0) (.assume xEqY)) s (fun t => t 0 = t 1) := by
+  simp only [sem.correct_iff, sem.safe_iff, sem.seq_iff, sem.havoc_iff, sem.assume_iff, xEqY,
+    Formula.realize_equal, Term.realize_var]
   aesop
 
 -- `assert ⊥ [] assume ⊥` has the failure of its first branch and the `magic` of its second.
