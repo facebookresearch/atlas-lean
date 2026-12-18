@@ -4,10 +4,18 @@ msprime implements Hudson's algorithm for the coalescent with recombination on e
 
 ## Expansion
 
-1. The segment representation of an ancestor and the link count $L$, with the recombination rate $\rho L/(m - 1)$ and the uniform choice of a link.
-2. The common ancestor update: subdivision into intersections and overhangs, one coalescence record per intersection, and removal of intervals whose most recent common ancestor has been reached.
-3. Validity of the output: the coalescence records form a tree sequence whose marginal tree at each locus is the genealogy built at that locus.
-4. The bound of equation (1) of Baumdicker et al. on recombinations in trapped material, and the resulting quadratic bound on expected running time in $\rho$.
+1. Prove output validity: in every completed run, the records covering each locus give nonconflicting parent assignments and a single rooted tree on the sampled leaves, with the same parent relationships and coalescence times as the genealogy built at that locus.
+2. Derive the bound $\rho(\rho+1)(\sum_{i=1}^{n-1}1/i)^2$ for recombinations in trapped material, cited as equation (1) of Baumdicker et al. from Hein et al., equation (5.10), with its hypotheses and probabilistic interpretation. Separately, establish a quadratic bound in $\rho$ on expected running time for fixed sample size under a specified cost model, accounting for other events and the work required to process events.
+
+## Depends on
+
+- [Ancestral segment state in Hudson’s algorithm](ancestral-segment-state.md)
+- [Uniform-link recombination update](hudson-recombination-update.md)
+- [Common-ancestor update of ancestral segments](common-ancestor-segment-update.md)
+
+## Proof depends on
+
+- [Locuswise readout of binary coalescence records](coalescence-record-readout.md)
 
 ## Sources
 

@@ -8,3 +8,7 @@
 - [SINGER](singer.md)
 - [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
+- [Ancestral segment state in Hudson’s algorithm](ancestral-segment-state.md)
+- [Uniform-link recombination update](hudson-recombination-update.md)
+- [Common-ancestor update of ancestral segments](common-ancestor-segment-update.md)
+- [Locuswise readout of binary coalescence records](coalescence-record-readout.md)
