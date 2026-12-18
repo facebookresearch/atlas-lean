@@ -8,6 +8,8 @@ with the inner product linear in its second entry. If $\mu_v$ is absolutely cont
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): $P_A$ is the spectral resolution of the self-adjoint, possibly unbounded operator $A$, and it defines both measures.
+- [Absolutely continuous, singular continuous and pure point spectral subspaces](spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md): it defines the three spectral types of $\mu_v$ used in the hypothesis.
 - [Finite complex coefficient measure of a PVM](../not-yet-classified/scalar-measure/scalar-measure.md): the two entries fix a complex measure; taking the same entry twice gives a positive measure.
 - [Absolute continuity of a vector measure with respect to another](../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md): absolute continuity transfers null sets from the reference measure.
 - [Mutually singular vector measures](../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/mutually-singular-measures/mutually-singular.md): singularity with respect to Lebesgue measure means the spectral mass is carried by a Lebesgue-null Borel set.
