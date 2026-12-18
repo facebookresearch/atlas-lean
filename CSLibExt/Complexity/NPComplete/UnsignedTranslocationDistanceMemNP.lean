@@ -314,18 +314,6 @@ private theorem idx_eq_of_mem_of_nodup_flatten {G : Genome} (hnd : G.flatten.Nod
         have := ih hnd.2.1 (i := ⟨i, by simpa using hi'⟩) (j := ⟨j, by simpa using hj'⟩) hi hj
         exact Fin.ext (congrArg Nat.succ (congrArg Fin.val this))
 
-private theorem head?_mem {X : List ℕ} {g : ℕ} (h : X.head? = some g) : g ∈ X := by
-  cases X with
-  | nil => simp at h
-  | cons a t =>
-    simp only [List.head?_cons, Option.some.injEq] at h
-    subst h
-    simp
-
-private theorem getLast?_mem {X : List ℕ} {g : ℕ} (h : X.getLast? = some g) : g ∈ X := by
-  have : some g = X.reverse.head? := by rw [List.head?_reverse, h]
-  exact List.mem_reverse.mp (head?_mem this.symm)
-
 private theorem head?_ne_getLast? {X : List ℕ} (hnd : X.Nodup) (hlen : 2 ≤ X.length) :
     X.head? ≠ X.getLast? := by
   cases X with
@@ -338,7 +326,7 @@ private theorem head?_ne_getLast? {X : List ℕ} (hnd : X.Nodup) (hlen : 2 ≤ X
       have ha : a ∉ b :: r := (List.nodup_cons.mp hnd).1
       have hlast : (a :: b :: r).getLast? = (b :: r).getLast? := by simp
       rw [List.head?_cons, hlast] at heq
-      exact ha (getLast?_mem heq.symm)
+      exact ha (List.mem_of_mem_getLast? heq.symm)
 
 private theorem exists_endpoints {X : List ℕ} (hlen : 2 ≤ X.length) :
     ∃ a b : ℕ, X.head? = some a ∧ X.getLast? = some b := by
@@ -350,17 +338,6 @@ private theorem exists_endpoints {X : List ℕ} (hlen : 2 ≤ X.length) :
     | cons b r =>
       refine ⟨a, (b :: r).getLast (by simp), rfl, ?_⟩
       simp [List.getLast?_eq_some_getLast]
-
-private theorem head?_append_of_ne_nil {X Y : List ℕ} (hX : X ≠ []) :
-    (X ++ Y).head? = X.head? := by
-  cases X with
-  | nil => exact absurd rfl hX
-  | cons a t => rfl
-
-private theorem getLast?_append_of_ne_nil {X Y : List ℕ} (hY : Y ≠ []) :
-    (X ++ Y).getLast? = Y.getLast? := by
-  rw [← List.head?_reverse, List.reverse_append,
-    head?_append_of_ne_nil (by simpa using hY), List.head?_reverse]
 
 private theorem split_two_nonempty {X : List ℕ} (hlen : 2 ≤ X.length) :
     ∃ X₁ X₂ : List ℕ, X₁ ≠ [] ∧ X₂ ≠ [] ∧ X = X₁ ++ X₂ := by
@@ -596,10 +573,10 @@ private theorem translocation_invariants {G G' : Genome} (ht : Translocation G G
       (ci'.head? = some g ∨ ci'.getLast? = some g ∨ cj'.head? = some g ∨ cj'.getLast? = some g) ↔
       (ci.head? = some g ∨ ci.getLast? = some g ∨ cj.head? = some g ∨ cj.getLast? = some g) := by
     cases isPS <;> simp only [Bool.false_eq_true, ↓reduceIte,
-      head?_append_of_ne_nil hX₁, head?_append_of_ne_nil hY₁,
-      head?_append_of_ne_nil (hrev_ne X₂ hX₂),
-      getLast?_append_of_ne_nil hX₂, getLast?_append_of_ne_nil hY₂,
-      getLast?_append_of_ne_nil (hrev_ne Y₁ hY₁),
+      List.head?_append_of_ne_nil _ hX₁, List.head?_append_of_ne_nil _ hY₁,
+      List.head?_append_of_ne_nil _ (hrev_ne X₂ hX₂),
+      List.getLast?_append_of_ne_nil _ hX₂, List.getLast?_append_of_ne_nil _ hY₂,
+      List.getLast?_append_of_ne_nil _ (hrev_ne Y₁ hY₁),
       List.head?_reverse, List.getLast?_reverse] <;> tauto
   cases swapped with
   | false =>
@@ -787,33 +764,33 @@ private theorem translocation_pair_endpoints {G : Genome} {i j : Fin G.length} (
       rw [List.getElem_set_self]
     have hmem := List.getElem_mem hj'
     rwa [hget] at hmem
-  rw [hXi, head?_append_of_ne_nil hX₁, getLast?_append_of_ne_nil hX₂] at hu
-  rw [hYj, head?_append_of_ne_nil hY₁, getLast?_append_of_ne_nil hY₂] at hv
+  rw [hXi, List.head?_append_of_ne_nil _ hX₁, List.getLast?_append_of_ne_nil _ hX₂] at hu
+  rw [hYj, List.head?_append_of_ne_nil _ hY₁, List.getLast?_append_of_ne_nil _ hY₂] at hv
   rcases hu with hu | hu <;> rcases hv with hv | hv
   · -- head X₁ = u, head Y₁ = v: prefix-suffix puts X₁ ++ Y₁.reverse at i
     refine ⟨(G.set i.1 (X₁ ++ Y₁.reverse)).set j.1 (X₂.reverse ++ Y₂),
       ⟨i, j, hij, X₁, X₂, Y₁, Y₂, hX₁, hX₂, hY₁, hY₂, hXi, hYj, Or.inr rfl⟩,
       hkeep _ _, X₁ ++ Y₁.reverse, hmemI _ _, by simp; omega, Or.inl ⟨?_, ?_⟩⟩
-    · rw [head?_append_of_ne_nil hX₁, hu]
-    · rw [getLast?_append_of_ne_nil (by simpa using hY₁), List.getLast?_reverse, hv]
+    · rw [List.head?_append_of_ne_nil _ hX₁, hu]
+    · rw [List.getLast?_append_of_ne_nil _ (by simpa using hY₁), List.getLast?_reverse, hv]
   · -- head X₁ = u, last Y₂ = v: prefix-prefix puts X₁ ++ Y₂ at i
     refine ⟨(G.set i.1 (X₁ ++ Y₂)).set j.1 (Y₁ ++ X₂),
       ⟨i, j, hij, X₁, X₂, Y₁, Y₂, hX₁, hX₂, hY₁, hY₂, hXi, hYj, Or.inl rfl⟩,
       hkeep _ _, X₁ ++ Y₂, hmemI _ _, by simp; omega, Or.inl ⟨?_, ?_⟩⟩
-    · rw [head?_append_of_ne_nil hX₁, hu]
-    · rw [getLast?_append_of_ne_nil hY₂, hv]
+    · rw [List.head?_append_of_ne_nil _ hX₁, hu]
+    · rw [List.getLast?_append_of_ne_nil _ hY₂, hv]
   · -- last X₂ = u, head Y₁ = v: prefix-prefix puts Y₁ ++ X₂ at j
     refine ⟨(G.set i.1 (X₁ ++ Y₂)).set j.1 (Y₁ ++ X₂),
       ⟨i, j, hij, X₁, X₂, Y₁, Y₂, hX₁, hX₂, hY₁, hY₂, hXi, hYj, Or.inl rfl⟩,
       hkeep _ _, Y₁ ++ X₂, hmemJ _ _, by simp; omega, Or.inr ⟨?_, ?_⟩⟩
-    · rw [head?_append_of_ne_nil hY₁, hv]
-    · rw [getLast?_append_of_ne_nil hX₂, hu]
+    · rw [List.head?_append_of_ne_nil _ hY₁, hv]
+    · rw [List.getLast?_append_of_ne_nil _ hX₂, hu]
   · -- last X₂ = u, last Y₂ = v: prefix-suffix puts X₂.reverse ++ Y₂ at j
     refine ⟨(G.set i.1 (X₁ ++ Y₁.reverse)).set j.1 (X₂.reverse ++ Y₂),
       ⟨i, j, hij, X₁, X₂, Y₁, Y₂, hX₁, hX₂, hY₁, hY₂, hXi, hYj, Or.inr rfl⟩,
       hkeep _ _, X₂.reverse ++ Y₂, hmemJ _ _, by simp; omega, Or.inl ⟨?_, ?_⟩⟩
-    · rw [head?_append_of_ne_nil (by simpa using hX₂), List.head?_reverse, hu]
-    · rw [getLast?_append_of_ne_nil hY₂, hv]
+    · rw [List.head?_append_of_ne_nil _ (by simpa using hX₂), List.head?_reverse, hu]
+    · rw [List.getLast?_append_of_ne_nil _ hY₂, hv]
 
 private theorem reachIn_move_gene {G : Genome} {i j : Fin G.length} (hij : i ≠ j)
     {U V W₁ W₂ : List ℕ} {g : ℕ} (hU : U ≠ []) (hV : V ≠ []) (hW₁ : W₁ ≠ []) (hW₂ : W₂ ≠ [])
@@ -953,11 +930,12 @@ private theorem phase1_endpoints (B : Genome) (hBok : GenomeOk B) :
             subst hEq
             have huin : u ∈ Y' := by
               rcases huXi with h1 | h1 <;> rcases hsame with ⟨a, b⟩ | ⟨a, b⟩
-              · exact head?_mem (a.symm.trans h1)
-              · exact getLast?_mem (a.symm.trans h1)
-              · exact getLast?_mem (b.symm.trans h1)
-              · exact head?_mem (b.symm.trans h1)
-            have hYY' : Y' = Y := eq_of_mem_of_nodup_flatten hBok.2 hY'B hYB huin (head?_mem huY)
+              · exact List.mem_of_mem_head? (a.symm.trans h1)
+              · exact List.mem_of_mem_getLast? (a.symm.trans h1)
+              · exact List.mem_of_mem_getLast? (b.symm.trans h1)
+              · exact List.mem_of_mem_head? (b.symm.trans h1)
+            have hYY' : Y' = Y :=
+              eq_of_mem_of_nodup_flatten hBok.2 hY'B hYB huin (List.mem_of_mem_head? huY)
             subst hYY'
             exact hYnone G[i] hXG hXlen hsame
           have hneJ : X ≠ G[j] := by
@@ -965,11 +943,12 @@ private theorem phase1_endpoints (B : Genome) (hBok : GenomeOk B) :
             subst hEq
             have hvin : v ∈ Y' := by
               rcases hvXj with h1 | h1 <;> rcases hsame with ⟨a, b⟩ | ⟨a, b⟩
-              · exact head?_mem (a.symm.trans h1)
-              · exact getLast?_mem (a.symm.trans h1)
-              · exact getLast?_mem (b.symm.trans h1)
-              · exact head?_mem (b.symm.trans h1)
-            have hYY' : Y' = Y := eq_of_mem_of_nodup_flatten hBok.2 hY'B hYB hvin (getLast?_mem hvY)
+              · exact List.mem_of_mem_head? (a.symm.trans h1)
+              · exact List.mem_of_mem_getLast? (a.symm.trans h1)
+              · exact List.mem_of_mem_getLast? (b.symm.trans h1)
+              · exact List.mem_of_mem_head? (b.symm.trans h1)
+            have hYY' : Y' = Y :=
+              eq_of_mem_of_nodup_flatten hBok.2 hY'B hYB hvin (List.mem_of_mem_getLast? hvY)
             subst hYY'
             exact hYnone G[j] hXG hXlen hsame
           exact ⟨X, hkeep X hXG hneI hneJ, hXlen, hsame⟩
@@ -991,11 +970,11 @@ private theorem matched_symm {G B : Genome} (hGok : GenomeOk G)
   obtain ⟨X', hX'G, _, hsame⟩ := hmatch Y hYB hYlen
   have huX' : u ∈ X' := by
     rcases huY with h1 | h1 <;> rcases hsame with ⟨a, b⟩ | ⟨a, b⟩
-    · exact head?_mem (a.trans h1)
-    · exact getLast?_mem (b.trans h1)
-    · exact getLast?_mem (b.trans h1)
-    · exact head?_mem (a.trans h1)
-  have hEq : X' = X := eq_of_mem_of_nodup_flatten hGok.2 hX'G hXG huX' (head?_mem huX)
+    · exact List.mem_of_mem_head? (a.trans h1)
+    · exact List.mem_of_mem_getLast? (b.trans h1)
+    · exact List.mem_of_mem_getLast? (b.trans h1)
+    · exact List.mem_of_mem_head? (a.trans h1)
+  have hEq : X' = X := eq_of_mem_of_nodup_flatten hGok.2 hX'G hXG huX' (List.mem_of_mem_head? huX)
   subst hEq
   exact ⟨Y, hYB, hYlen, hsame⟩
 
@@ -1021,14 +1000,14 @@ private theorem phase2_internal (B : Genome) (hBok : GenomeOk B) :
         intro h1
         apply hgnotY
         rcases hXY with ⟨a, _⟩ | ⟨a, _⟩
-        · exact head?_mem (a.symm.trans h1)
-        · exact getLast?_mem (a.symm.trans h1)
+        · exact List.mem_of_mem_head? (a.symm.trans h1)
+        · exact List.mem_of_mem_getLast? (a.symm.trans h1)
       have hgLast : X.getLast? ≠ some g := by
         intro h1
         apply hgnotY
         rcases hXY with ⟨_, b⟩ | ⟨_, b⟩
-        · exact getLast?_mem (b.symm.trans h1)
-        · exact head?_mem (b.symm.trans h1)
+        · exact List.mem_of_mem_getLast? (b.symm.trans h1)
+        · exact List.mem_of_mem_head? (b.symm.trans h1)
       obtain ⟨U, V, hU, hV, hXeq⟩ := split_internal hgX hgHead hgLast
       -- Find target chromosome `Y'` in `B` containing `g`
       obtain ⟨Y', hY'B, hgY'⟩ := List.mem_flatten.mp hgB
@@ -1058,12 +1037,12 @@ private theorem phase2_internal (B : Genome) (hBok : GenomeOk B) :
         obtain ⟨u, _, huX, _⟩ := exists_endpoints hXlen
         have huY : u ∈ Y := by
           rcases hXY with ⟨a, _⟩ | ⟨a, _⟩
-          · exact head?_mem (a.symm.trans huX)
-          · exact getLast?_mem (a.symm.trans huX)
+          · exact List.mem_of_mem_head? (a.symm.trans huX)
+          · exact List.mem_of_mem_getLast? (a.symm.trans huX)
         have huY' : u ∈ Y' := by
           rcases hX'Y' with ⟨a, _⟩ | ⟨a, _⟩
-          · exact head?_mem (a.symm.trans huX)
-          · exact getLast?_mem (a.symm.trans huX)
+          · exact List.mem_of_mem_head? (a.symm.trans huX)
+          · exact List.mem_of_mem_getLast? (a.symm.trans huX)
         have hYY' : Y = Y' := eq_of_mem_of_nodup_flatten hBok.2 hYB hY'B huY huY'
         subst hYY'
         exact hgnotY hgY'
@@ -1089,14 +1068,14 @@ private theorem phase2_internal (B : Genome) (hBok : GenomeOk B) :
         simp; omega
       have hUVsame : SameEndpoints (U ++ V) X := by
         rw [hXeq]
-        exact Or.inl ⟨by rw [head?_append_of_ne_nil hU, List.append_assoc,
-            head?_append_of_ne_nil hU],
-          by rw [getLast?_append_of_ne_nil hV, getLast?_append_of_ne_nil hV]⟩
+        exact Or.inl ⟨by rw [List.head?_append_of_ne_nil _ hU, List.append_assoc,
+            List.head?_append_of_ne_nil _ hU],
+          by rw [List.getLast?_append_of_ne_nil _ hV, List.getLast?_append_of_ne_nil _ hV]⟩
       have hWsame : SameEndpoints (W₁ ++ [g] ++ W₂) X' := by
         rw [hX'eq]
-        exact Or.inl ⟨by rw [List.append_assoc, head?_append_of_ne_nil hW₁,
-            head?_append_of_ne_nil hW₁],
-          by rw [getLast?_append_of_ne_nil hW₂, getLast?_append_of_ne_nil hW₂]⟩
+        exact Or.inl ⟨by rw [List.append_assoc, List.head?_append_of_ne_nil _ hW₁,
+            List.head?_append_of_ne_nil _ hW₁],
+          by rw [List.getLast?_append_of_ne_nil _ hW₂, List.getLast?_append_of_ne_nil _ hW₂]⟩
       have hG'i : G'[i]'(by simp [G', hi]) = U ++ V := by
         simp only [G']
         rw [List.getElem_set_ne (Ne.symm hne), List.getElem_set_self]
@@ -1156,14 +1135,14 @@ private theorem phase2_internal (B : Genome) (hBok : GenomeOk B) :
                   · exact Or.inr (a.symm.trans huW)
                 have huY₁ : u ∈ Y₁ := by
                   rcases hsame with ⟨a, _⟩ | ⟨a, _⟩
-                  · exact head?_mem (a.symm.trans huW)
-                  · exact getLast?_mem (a.symm.trans huW)
+                  · exact List.mem_of_mem_head? (a.symm.trans huW)
+                  · exact List.mem_of_mem_getLast? (a.symm.trans huW)
                 have huY' : u ∈ Y' := by
                   rcases huX' with h1 | h1 <;> rcases hX'Y' with ⟨a, b⟩ | ⟨a, b⟩
-                  · exact head?_mem (a.symm.trans h1)
-                  · exact getLast?_mem (a.symm.trans h1)
-                  · exact getLast?_mem (b.symm.trans h1)
-                  · exact head?_mem (b.symm.trans h1)
+                  · exact List.mem_of_mem_head? (a.symm.trans h1)
+                  · exact List.mem_of_mem_getLast? (a.symm.trans h1)
+                  · exact List.mem_of_mem_getLast? (b.symm.trans h1)
+                  · exact List.mem_of_mem_head? (b.symm.trans h1)
                 exact eq_of_mem_of_nodup_flatten hBok.2 hY₁B hY'B huY₁ huY'
               subst Y₁
               have hne_g : x ≠ g := fun h => hxnotY₁ (h ▸ hgY')
@@ -1195,14 +1174,14 @@ private theorem phase2_internal (B : Genome) (hBok : GenomeOk B) :
               · exact Or.inr (a.symm.trans huW)
             have huY₁ : u ∈ Y₁ := by
               rcases hsame with ⟨a, _⟩ | ⟨a, _⟩
-              · exact head?_mem (a.symm.trans huW)
-              · exact getLast?_mem (a.symm.trans huW)
+              · exact List.mem_of_mem_head? (a.symm.trans huW)
+              · exact List.mem_of_mem_getLast? (a.symm.trans huW)
             have huY' : u ∈ Y' := by
               rcases huX' with h1 | h1 <;> rcases hX'Y' with ⟨a, b⟩ | ⟨a, b⟩
-              · exact head?_mem (a.symm.trans h1)
-              · exact getLast?_mem (a.symm.trans h1)
-              · exact getLast?_mem (b.symm.trans h1)
-              · exact head?_mem (b.symm.trans h1)
+              · exact List.mem_of_mem_head? (a.symm.trans h1)
+              · exact List.mem_of_mem_getLast? (a.symm.trans h1)
+              · exact List.mem_of_mem_getLast? (b.symm.trans h1)
+              · exact List.mem_of_mem_head? (b.symm.trans h1)
             have hY₁eq : Y₁ = Y' := eq_of_mem_of_nodup_flatten hBok.2 hY₁B hY'B huY₁ huY'
             subst hY₁eq
             exact hgnotY₁ hgY'
@@ -1244,12 +1223,12 @@ private theorem phase2_internal (B : Genome) (hBok : GenomeOk B) :
         obtain ⟨u, _, huY, _⟩ := exists_endpoints hYlen
         have huX : u ∈ X := by
           rcases hXY with ⟨a, _⟩ | ⟨_, b⟩
-          · exact head?_mem (a.trans huY)
-          · exact getLast?_mem (b.trans huY)
+          · exact List.mem_of_mem_head? (a.trans huY)
+          · exact List.mem_of_mem_getLast? (b.trans huY)
         have huX' : u ∈ X' := by
           rcases hX'Y' with ⟨a, _⟩ | ⟨_, b⟩
-          · exact head?_mem (a.trans huY)
-          · exact getLast?_mem (b.trans huY)
+          · exact List.mem_of_mem_head? (a.trans huY)
+          · exact List.mem_of_mem_getLast? (b.trans huY)
         have hXX' : X' = X := eq_of_mem_of_nodup_flatten hGok.2 hX'G hXG huX' huX
         exact hXX' ▸ hgX'
 
@@ -1279,15 +1258,15 @@ private theorem reachIn_sort_chrom_aux :
       have hgNotLast : R.getLast? ≠ some g := by
         intro hEq
         rw [hlast, hlastS] at hEq
-        exact (List.nodup_cons.mp hndS).1 (getLast?_mem hEq)
+        exact (List.nodup_cons.mp hndS).1 (List.mem_of_mem_getLast? hEq)
       obtain ⟨U, V, rfl⟩ := List.append_of_mem hgR
       have hV : V ≠ [] := by
         rintro rfl
         exact hgNotLast (by simp)
       have hlastUV : (U ++ V).getLast? = (s₁ :: S').getLast? := by
-        rw [getLast?_append_of_ne_nil hV, ← hlastS, ← hlast]
+        rw [List.getLast?_append_of_ne_nil _ hV, ← hlastS, ← hlast]
         have : U ++ g :: V = (U ++ [g]) ++ V := by simp
-        rw [this, getLast?_append_of_ne_nil hV]
+        rw [this, List.getLast?_append_of_ne_nil _ hV]
       have hPermUV : (U ++ V).Perm (s₁ :: S') := by
         have h1 : (g :: (U ++ V)).Perm (U ++ g :: V) := List.perm_middle.symm
         exact (List.perm_cons g).mp (h1.trans hPerm)
@@ -1384,24 +1363,24 @@ private theorem phase3_sort (B : Genome) (hBok : GenomeOk B) :
               obtain ⟨v, _, hvY, _⟩ := exists_endpoints hYlen
               have hv1 : v ∈ G[idx] := by
                 rcases hXY with ⟨a, _⟩ | ⟨_, b⟩
-                · exact head?_mem (a.trans hvY)
-                · exact getLast?_mem (b.trans hvY)
+                · exact List.mem_of_mem_head? (a.trans hvY)
+                · exact List.mem_of_mem_getLast? (b.trans hvY)
               have hv2 : v ∈ X' := by
                 rcases hX'Y with ⟨a, _⟩ | ⟨_, b⟩
-                · exact head?_mem (a.trans hvY)
-                · exact getLast?_mem (b.trans hvY)
+                · exact List.mem_of_mem_head? (a.trans hvY)
+                · exact List.mem_of_mem_getLast? (b.trans hvY)
               have hEq : G[idx] = X' :=
                 eq_of_mem_of_nodup_flatten hGok.2 (List.getElem_mem hidx) hX'G hv1 hv2
               rw [hEq]; exact hX'p.length_eq
             omega)
         have huY : u ∈ Y := by
           rcases hXY with ⟨a, _⟩ | ⟨a, _⟩
-          · exact head?_mem (a.symm.trans huX)
-          · exact getLast?_mem (a.symm.trans huX)
+          · exact List.mem_of_mem_head? (a.symm.trans huX)
+          · exact List.mem_of_mem_getLast? (a.symm.trans huX)
         have huY' : u ∈ Y' := by
           rcases hci with h1 | h1
-          · exact h1 ▸ head?_mem huX
-          · exact List.mem_reverse.mp (h1 ▸ head?_mem huX)
+          · exact h1 ▸ List.mem_of_mem_head? huX
+          · exact List.mem_reverse.mp (h1 ▸ List.mem_of_mem_head? huX)
         have hEq : Y' = Y := eq_of_mem_of_nodup_flatten hBok.2 hY'B hYB huY' huY
         exact ⟨G[idx], List.getElem_mem hidx, hEq ▸ hci⟩
       · have hne := hBok.1 Y hYB
@@ -1425,12 +1404,12 @@ private theorem phase3_sort (B : Genome) (hBok : GenomeOk B) :
         obtain ⟨u, _, huY, _⟩ := exists_endpoints hYlen
         have hu1 : u ∈ G[k] := by
           rcases hXY with ⟨a, _⟩ | ⟨_, b⟩
-          · exact head?_mem (a.trans huY)
-          · exact getLast?_mem (b.trans huY)
+          · exact List.mem_of_mem_head? (a.trans huY)
+          · exact List.mem_of_mem_getLast? (b.trans huY)
         have hu2 : u ∈ X' := by
           rcases hX'Y with ⟨a, _⟩ | ⟨_, b⟩
-          · exact head?_mem (a.trans huY)
-          · exact getLast?_mem (b.trans huY)
+          · exact List.mem_of_mem_head? (a.trans huY)
+          · exact List.mem_of_mem_getLast? (b.trans huY)
         exact eq_of_mem_of_nodup_flatten hGok.2 (List.getElem_mem hklt) hX'G hu1 hu2
       have hPermY : G[k].Perm Y := hXeq ▸ hX'perm
       let T : List ℕ := if G[k].head? = Y.head? then Y else Y.reverse
@@ -1632,10 +1611,10 @@ private theorem feasible_short {A B : Genome} {K : ℕ}
           have hX13 : X₁ = X₃ := hGi₁.symm.trans hGk₁
           have hX12 : X₁ = X₂ := hGi₁.symm.trans hGj₁
           subst hX13 hX12
-          have hvne : v ≠ u := fun h => hab
-            (idx_eq_of_mem_of_nodup_flatten hAok.2 (h ▸ head?_mem hu) (head?_mem hv))
-          have hvu' : v ≠ u' := fun h => hab
-            (idx_eq_of_mem_of_nodup_flatten hAok.2 (h ▸ getLast?_mem hu'eq) (head?_mem hv))
+          have hvne : v ≠ u := fun h => hab (idx_eq_of_mem_of_nodup_flatten hAok.2
+            (h ▸ List.mem_of_mem_head? hu) (List.mem_of_mem_head? hv))
+          have hvu' : v ≠ u' := fun h => hab (idx_eq_of_mem_of_nodup_flatten hAok.2
+            (h ▸ List.mem_of_mem_getLast? hu'eq) (List.mem_of_mem_head? hv))
           rcases huX₁ with h1 | h1 <;> rcases hvX₂ with h2 | h2 <;> rcases hu'X₃ with h3 | h3
           · exact hvne (Option.some.inj (h2.symm.trans h1))
           · exact hvne (Option.some.inj (h2.symm.trans h1))
@@ -2046,28 +2025,13 @@ private theorem isEmpty_of_decode_list {α : Type} [BitstringEncoding α] {x : L
   | cons _ _ =>
     simp only [List.map_cons, List.flatten_cons, List.isEmpty_cons, frames_cons_isEmpty']
 
-private theorem forall₂_append_aux {α β : Type} {R : α → β → Prop} {l₁ l₂ : List α}
-    {r₁ r₂ : List β} (h₁ : List.Forall₂ R l₁ r₁) (h₂ : List.Forall₂ R l₂ r₂) :
-    List.Forall₂ R (l₁ ++ l₂) (r₁ ++ r₂) := by
-  induction h₁ with
-  | nil => exact h₂
-  | cons hab _ ih => exact List.Forall₂.cons hab ih
-
-private theorem forall₂_reverse_aux {α β : Type} {R : α → β → Prop} {l : List α} {r : List β}
-    (h : List.Forall₂ R l r) : List.Forall₂ R l.reverse r.reverse := by
-  induction h with
-  | nil => exact List.Forall₂.nil
-  | cons hab _ ih =>
-    simpa only [List.reverse_cons] using
-      forall₂_append_aux ih (List.Forall₂.cons hab List.Forall₂.nil)
-
 private theorem decode_append_list {α : Type} [BitstringEncoding α] {x y : List Bool}
     {as bs : List α} (hx : bitDecode (α := List α) x = some as)
     (hy : bitDecode (α := List α) y = some bs) :
     bitDecode (α := List α) (x ++ y) = some (as ++ bs) := by
   obtain ⟨px, rfl, hpx⟩ := (bitDecode_list_iff x as).mp hx
   obtain ⟨py, rfl, hpy⟩ := (bitDecode_list_iff y bs).mp hy
-  refine (bitDecode_list_iff _ _).mpr ⟨px ++ py, by simp, forall₂_append_aux hpx hpy⟩
+  refine (bitDecode_list_iff _ _).mpr ⟨px ++ py, by simp, List.rel_append hpx hpy⟩
 
 private theorem decode_delimit_singleton {α : Type} [BitstringEncoding α] {x : List Bool} {a : α}
     (hx : bitDecode (α := α) x = some a) :
@@ -2079,7 +2043,7 @@ private theorem decode_revFrames {α : Type} [BitstringEncoding α] {x : List Bo
     bitDecode (α := List α) (revFrames x) = some as.reverse := by
   obtain ⟨bs, rfl, hf⟩ := (bitDecode_list_iff x as).mp hx
   rw [revFrames_frames]
-  exact (bitDecode_list_iff _ _).mpr ⟨bs.reverse, rfl, forall₂_reverse_aux hf⟩
+  exact (bitDecode_list_iff _ _).mpr ⟨bs.reverse, rfl, List.rel_reverse hf⟩
 
 private theorem decode_mapFirst {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {x : List Bool} {ps : List (α × β)} (hx : bitDecode (α := List (α × β)) x = some ps) :
