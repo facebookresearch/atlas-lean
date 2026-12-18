@@ -23,8 +23,8 @@ atom and existentially quantified in its own disjunct otherwise.
 ## Main definitions
 
 * `Cslib.Databases.DisjunctiveIND`: the syntax.
-* `Cslib.Databases.DisjunctiveIND.HoldsIn`: satisfaction in a database instance, read as
-  "every row of the body relation has a matching row in the relation of some head atom".
+* `Cslib.Databases.DisjunctiveIND.HoldsIn`: satisfaction in a database instance: every row of
+  the body relation has a matching row in the relation of some head atom.
 * `Cslib.Databases.DisjunctiveIND.ofIND`: an inclusion dependency as a disjunctive inclusion
   dependency with one disjunct.
 
@@ -72,9 +72,9 @@ B_j(\vec{x}_j, \vec{y}_j)\Bigr)$$
 
 given by a number $m \ge 1$ of disjuncts, a body atom $A(\vec{x})$ and head atoms $B_j$ for
 $j = 0, \ldots, m - 1$, where no variable occurs at two attributes of the same atom. The
-variables $\vec{x}$ are those of the body atom. The variables $\vec{x}_j$ of $B_j$ that occur in
-the body atom are among $\vec{x}$; the other variables $\vec{y}_j$ of $B_j$ are existentially
-quantified in the disjunct of $B_j$.
+variables $\vec{x}$ are those of the body atom; $\vec{x}_j$ are the variables of $B_j$ that occur
+in the body atom, and $\vec{y}_j$ are the other variables of $B_j$, existentially quantified in
+the disjunct of $B_j$.
 
 Source: [A. Amarilli, M. Benedikt, P. Bourhis and M. Vanden Boom, *Query Answering with
 Transitive and Linear-Ordered Data* (§2, pp. 2–3)][amarilli2016transitive]. -/
@@ -145,9 +145,9 @@ theorem holdsIn_iff_forall_assignment [Nonempty V] (D : DisjunctiveIND S X)
     rw [Function.comp_apply, hpq, hμ q, ← hν, Function.comp_apply]
 
 /-- **Inclusion dependency as a disjunctive inclusion dependency.**
-Let an inclusion dependency $R[A_1, \ldots, A_k] \subseteq T[B_1, \ldots, B_k]$ be given, with
-distinct attributes $A_1, \ldots, A_k$ of the relation $R$ and distinct attributes
-$B_1, \ldots, B_k$ of the relation $T$. Its disjunctive form is the disjunctive inclusion
+Let an inclusion dependency $R[A_1, \ldots, A_k] \subseteq T[B_1, \ldots, B_k]$ be given, between
+relations $R$ and $T$ (possibly equal), with distinct attributes $A_1, \ldots, A_k$ of $R$ and
+distinct attributes $B_1, \ldots, B_k$ of $T$. Its disjunctive form is the disjunctive inclusion
 dependency with one disjunct whose variables are the attributes of $R$ and the attributes of $T$,
 kept apart: the body atom over $R$ carries at each attribute $a$ the variable $a$, and the head
 atom over $T$ carries at $B_i$ the variable $A_i$, for $i = 1, \ldots, k$, and at every other
@@ -165,31 +165,18 @@ noncomputable def ofIND (d : IND S) : DisjunctiveIND S (S.Attr d.source ⊕ S.At
   head _ := d.target
   headVars _ :=
     { toFun := Function.extend d.rhs (Sum.inl ∘ d.lhs) Sum.inr
-      inj' := by
-        intro p p' h
-        by_cases hp : ∃ i, d.rhs i = p
-        · obtain ⟨i, rfl⟩ := hp
-          by_cases hp' : ∃ i', d.rhs i' = p'
-          · obtain ⟨i', rfl⟩ := hp'
-            rw [d.rhs.injective.extend_apply, d.rhs.injective.extend_apply] at h
-            exact congrArg d.rhs (d.lhs.injective (Sum.inl_injective h))
-          · rw [d.rhs.injective.extend_apply, Function.extend_apply' _ _ _ hp'] at h
-            exact absurd h Sum.inl_ne_inr
-        · rw [Function.extend_apply' _ _ _ hp] at h
-          by_cases hp' : ∃ i', d.rhs i' = p'
-          · obtain ⟨i', rfl⟩ := hp'
-            rw [d.rhs.injective.extend_apply] at h
-            exact absurd h Sum.inr_ne_inl
-          · rw [Function.extend_apply' _ _ _ hp'] at h
-            exact Sum.inr_injective h }
+      inj' := d.rhs.injective.extend_of_disjoint (Sum.inl_injective.comp d.lhs.injective)
+        Sum.inr_injective
+        (Set.isCompl_range_inl_range_inr.disjoint.mono_left (Set.range_comp_subset_range _ _)) }
 
 /-- **Inclusion dependencies are one-disjunct disjunctive inclusion dependencies.**
-Let $R[A_1, \ldots, A_k] \subseteq T[B_1, \ldots, B_k]$ be an inclusion dependency, and let $D$ be
-the disjunctive inclusion dependency with one disjunct whose variables are the attributes of $R$
-and of $T$, kept apart, with body atom over $R$ carrying at each attribute $a$ the variable $a$,
-and head atom over $T$ carrying at $B_i$ the variable $A_i$, for $i = 1, \ldots, k$, and at every
-other attribute $b$ of $T$ the variable $b$. Then a database instance over any set of values
-satisfies the inclusion dependency if and only if it satisfies $D$.
+Let $R[A_1, \ldots, A_k] \subseteq T[B_1, \ldots, B_k]$ be an inclusion dependency between relations
+$R$ and $T$ (possibly equal), and let $D$ be the disjunctive inclusion dependency with one
+disjunct whose variables are the attributes of $R$ and of $T$, kept apart, with body atom over $R$
+carrying at each attribute $a$ the variable $a$, and head atom over $T$ carrying at $B_i$ the
+variable $A_i$, for $i = 1, \ldots, k$, and at every other attribute $b$ of $T$ the variable $b$.
+Then a database instance over any set of values satisfies the inclusion dependency if and only if
+it satisfies $D$.
 
 Source: derived here; [A. Amarilli, M. Benedikt, P. Bourhis and M. Vanden Boom, *Query Answering
 with Transitive and Linear-Ordered Data* (§2, p. 3)][amarilli2016transitive] presents
