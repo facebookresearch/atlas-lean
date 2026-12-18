@@ -517,37 +517,43 @@ private lemma norm_sq_le_sum_sq {p : ℕ} (hp : 0 < p) (x : Fin p → ℝ) :
   rw [Real.norm_eq_abs, sq_abs]
   exact Finset.single_le_sum (fun j _ => sq_nonneg (x j)) (Finset.mem_univ i)
 
+private lemma integrableOn_ball_reciprocal {p : ℕ} (hp : 3 ≤ p) :
+    IntegrableOn (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹) (Metric.ball 0 1) volume := by
+  have hm : Measurable (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹) := by fun_prop
+  refine integrableOn_ball_of_norm_le_rpow
+    (by simpa using (show 1 ≤ p by omega)) (C := 1) (α := 2) ?_ ?_
+    hm.aestronglyMeasurable
+  · simpa using (show (2 : ℝ) < p by exact_mod_cast (show 2 < p by omega))
+  · apply Filter.Eventually.of_forall
+    intro x
+    rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr
+      (Finset.sum_nonneg fun i _ => sq_nonneg (x i))), one_mul,
+      Real.rpow_neg (norm_nonneg _), Real.rpow_two]
+    by_cases hx : x = 0
+    · simp [hx]
+    · exact inv_anti₀ (sq_pos_of_pos (norm_pos_iff.mpr hx))
+        (norm_sq_le_sum_sq (by omega) x)
+
+/-- For `p > 0`, outside the open unit ball of `Fin p → ℝ` we have `(∑ j, x j ^ 2)⁻¹ ≤ 1`. -/
+private lemma inv_sum_sq_le_one_of_mem_compl_ball {p : ℕ} (hp : 0 < p) {x : Fin p → ℝ}
+    (hx : x ∈ (Metric.ball 0 1)ᶜ) : (∑ j, x j ^ 2)⁻¹ ≤ 1 := by
+  have hx' : 1 ≤ ‖x‖ := by simpa [Metric.mem_ball, dist_zero_right] using hx
+  have hs : 1 ≤ ∑ j, x j ^ 2 := by nlinarith [norm_sq_le_sum_sq hp x]
+  exact (inv_le_one₀ (by linarith)).mpr hs
+
 private lemma integrable_reciprocal {p : ℕ} (hp : 3 ≤ p) (θ : Fin p → ℝ) :
     Integrable (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹)
       (Measure.pi fun j => gaussianReal (θ j) 1) := by
   have hm : Measurable (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹) := by fun_prop
-  have hb : IntegrableOn (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹)
-      (Metric.ball 0 1) volume := by
-    refine integrableOn_ball_of_norm_le_rpow
-      (by simpa using (show 1 ≤ p by omega)) (C := 1) (α := 2) ?_ ?_
-      hm.aestronglyMeasurable
-    · simpa using (show (2 : ℝ) < p by exact_mod_cast (show 2 < p by omega))
-    · apply Filter.Eventually.of_forall
-      intro x
-      rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr
-        (Finset.sum_nonneg fun i _ => sq_nonneg (x i))), one_mul,
-        Real.rpow_neg (norm_nonneg _), Real.rpow_two]
-      by_cases hx : x = 0
-      · simp [hx]
-      · exact inv_anti₀ (sq_pos_of_pos (norm_pos_iff.mpr hx))
-          (norm_sq_le_sum_sq (by omega) x)
   have hb' : IntegrableOn (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹)
       (Metric.ball 0 1) (Measure.pi fun j => gaussianReal (θ j) 1) :=
-    hb.mono_measure (pi_gaussian_le_volume θ)
+    (integrableOn_ball_reciprocal hp).mono_measure (pi_gaussian_le_volume θ)
   have hc : IntegrableOn (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹)
       (Metric.ball 0 1)ᶜ (Measure.pi fun j => gaussianReal (θ j) 1) := by
     apply Integrable.mono' (integrable_const (1 : ℝ)) hm.aestronglyMeasurable.restrict
     filter_upwards [ae_restrict_mem measurableSet_ball.compl] with x hx
-    have hx' : 1 ≤ ‖x‖ := by simpa [Metric.mem_ball, dist_zero_right] using hx
-    have hs : 1 ≤ ∑ j, x j ^ 2 := by
-      nlinarith [norm_sq_le_sum_sq (by omega) x]
-    rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (by linarith))]
-    exact (inv_le_one₀ (by linarith)).mpr hs
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact inv_sum_sq_le_one_of_mem_compl_ball (by omega) hx
   simpa using hb'.union hc
 
 private lemma sum_update_sq {p : ℕ} (x : Fin p → ℝ) (i : Fin p) (t : ℝ) :
@@ -700,6 +706,15 @@ theorem integrable_and_integral_jamesStein_risk {p : ℕ} (hp : 3 ≤ p) (θ : F
       exact sum_shrinkage_correction x hx.ne'
     _ = _ := by rw [integral_const_mul]; dsimp [a]; ring
 
+/-- The integral of an integrable real function that is almost everywhere positive, with
+respect to a nonzero measure, is positive. -/
+private lemma integral_pos_of_ae_pos {α : Type*} [MeasurableSpace α] {P : Measure α} [NeZero P]
+    {f : α → ℝ} (hi : Integrable f P) (hpos : ∀ᵐ x ∂P, 0 < f x) : 0 < ∫ x, f x ∂P := by
+  refine (integral_pos_iff_support_of_nonneg_ae (hpos.mono fun x hx => hx.le) hi).2
+    (pos_iff_ne_zero.2 fun h => ?_)
+  obtain ⟨x, hx, hx0⟩ := (hpos.and (ae_iff.2 h : ∀ᵐ x ∂P, f x = 0)).exists
+  exact hx.ne' hx0
+
 
 /-- **James–Stein dominance** (Stein 1956, James–Stein 1961): for `p ≥ 3`, the James–Stein
 estimator has strictly smaller quadratic risk than `X` at every mean `θ`. -/
@@ -709,29 +724,8 @@ theorem integral_jamesStein_risk_lt {p : ℕ} (hp : 3 ≤ p) (θ : Fin p → ℝ
   have h := integrable_and_integral_jamesStein_risk hp θ
   rw [h.2, integral_sum_sq_sub_pi_gaussianReal]
   set P := Measure.pi fun j => gaussianReal (θ j) 1
-  have i0 : Fin p := ⟨0, by omega⟩
-  have hnull : P {x | x i0 = 0} = 0 := by
-    have := nullSingletonClass_gaussianReal (μ := θ i0) (v := 1) one_ne_zero
-    have := (measurePreserving_eval (fun j => gaussianReal (θ j) 1) i0).measure_preimage
-      (s := {0}) (measurableSet_singleton 0).nullMeasurableSet
-    rw [measure_singleton] at this
-    simpa [Set.preimage] using this
-  have hsub : (Function.support fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹)ᶜ ⊆ {x | x i0 = 0} := by
-    intro x hx
-    simp only [Set.mem_compl_iff, Function.mem_support, ne_eq, not_not, inv_eq_zero] at hx
-    have := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg (x j)).1 hx i0
-      (Finset.mem_univ _)
-    simpa using this
-  have hsupp : 0 < P (Function.support fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹) := by
-    have hc : P (Function.support fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹)ᶜ = 0 :=
-      measure_mono_null hsub hnull
-    have hmeas : MeasurableSet (Function.support fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹) :=
-      measurableSet_support (by fun_prop)
-    rw [prob_compl_eq_zero_iff hmeas] at hc
-    rw [hc]
-    exact one_pos
   have hpos : 0 < ∫ x, (∑ j, x j ^ 2)⁻¹ ∂P :=
-    (integral_pos_iff_support_of_nonneg (fun x => by positivity) h.1).2 hsupp
+    integral_pos_of_ae_pos h.1 ((ae_sum_sq_pos (by omega) θ).mono fun x hx => inv_pos.mpr hx)
   have hp2 : 0 < ((p : ℝ) - 2) ^ 2 := by
     have : (3 : ℝ) ≤ p := by exact_mod_cast hp
     nlinarith
@@ -840,23 +834,6 @@ theorem integral_jamesStein_factor_pi_gaussianReal {p : ℕ} (hp : 3 ≤ p) {V :
 
 /-! ### Shrinkage towards the grand mean -/
 
-private lemma integrableOn_ball_reciprocal {p : ℕ} (hp : 3 ≤ p) :
-    IntegrableOn (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹) (Metric.ball 0 1) volume := by
-  have hm : Measurable (fun x : Fin p → ℝ => (∑ j, x j ^ 2)⁻¹) := by fun_prop
-  refine integrableOn_ball_of_norm_le_rpow
-    (by simpa using (show 1 ≤ p by omega)) (C := 1) (α := 2) ?_ ?_
-    hm.aestronglyMeasurable
-  · simpa using (show (2 : ℝ) < p by exact_mod_cast (show 2 < p by omega))
-  · apply Filter.Eventually.of_forall
-    intro x
-    rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr
-      (Finset.sum_nonneg fun i _ => sq_nonneg (x i))), one_mul,
-      Real.rpow_neg (norm_nonneg _), Real.rpow_two]
-    by_cases hx : x = 0
-    · simp [hx]
-    · exact inv_anti₀ (sq_pos_of_pos (norm_pos_iff.mpr hx))
-        (norm_sq_le_sum_sq (by omega) x)
-
 /-- A bound on `E‖X‖⁻²` for `X ~ N(θ, I_p)` that does not depend on `θ`. -/
 private lemma integral_reciprocal_le {p : ℕ} (hp : 3 ≤ p) (θ : Fin p → ℝ) :
     ∫ x, (∑ j, x j ^ 2)⁻¹ ∂(Measure.pi fun j => gaussianReal (θ j) 1) ≤
@@ -871,11 +848,8 @@ private lemma integral_reciprocal_le {p : ℕ} (hp : 3 ≤ p) (θ : Fin p → �
       (Filter.Eventually.of_forall hf0) (integrableOn_ball_reciprocal hp)
   · calc ∫ x in (Metric.ball (0 : Fin p → ℝ) 1)ᶜ, (∑ j, x j ^ 2)⁻¹ ∂P
         ≤ ∫ x in (Metric.ball (0 : Fin p → ℝ) 1)ᶜ, (1 : ℝ) ∂P := by
-          refine setIntegral_mono_on hi.integrableOn (integrable_const _).integrableOn
-            measurableSet_ball.compl fun x hx => ?_
-          have hx' : 1 ≤ ‖x‖ := by simpa [Metric.mem_ball, dist_zero_right] using hx
-          have hs : 1 ≤ ∑ j, x j ^ 2 := by nlinarith [norm_sq_le_sum_sq (by omega) x]
-          exact (inv_le_one₀ (by linarith)).mpr hs
+          exact setIntegral_mono_on hi.integrableOn (integrable_const _).integrableOn
+            measurableSet_ball.compl fun x hx => inv_sum_sq_le_one_of_mem_compl_ball (by omega) hx
       _ ≤ 1 := by
           rw [setIntegral_const, smul_eq_mul, mul_one]
           exact measureReal_le_one
@@ -1274,22 +1248,9 @@ theorem integral_jamesSteinGrandMean_risk_lt {N : ℕ} (hN : 4 ≤ N) {σ2 : NNR
     set P := Measure.pi fun j => gaussianReal (θ' j) 1
     have hr := integrable_inv_grandMeanS hN θ'
     obtain ⟨j, k, hjk⟩ : ∃ j k : Fin N, j ≠ k := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
-    have hpos : 0 < ∫ x : Fin N → ℝ, (∑ l, x l ^ 2 - (∑ l, x l) ^ 2 / (N : ℝ))⁻¹ ∂P := by
-      refine (integral_pos_iff_support_of_nonneg
-        (fun x => inv_nonneg.mpr (grandMeanS_nonneg hN0 x)) hr).2 ?_
-      have hnull : P (Function.support fun x : Fin N → ℝ =>
-          (∑ l, x l ^ 2 - (∑ l, x l) ^ 2 / (N : ℝ))⁻¹)ᶜ = 0 := by
-        refine measure_mono_null (fun x hx => ?_) (ae_iff.mp (ae_ne_of_ne θ' hjk))
-        simp only [Set.mem_compl_iff, Function.mem_support, not_not, inv_eq_zero] at hx
-        simp only [Set.mem_ofPred_eq, ne_eq, not_not]
-        by_contra h
-        exact (grandMeanS_pos_of_ne hN0 x h).ne' hx
-      have hmeas : MeasurableSet (Function.support fun x : Fin N → ℝ =>
-          (∑ l, x l ^ 2 - (∑ l, x l) ^ 2 / (N : ℝ))⁻¹) :=
-        measurableSet_support (by fun_prop)
-      rw [prob_compl_eq_zero_iff hmeas] at hnull
-      rw [hnull]
-      exact one_pos
+    have hpos : 0 < ∫ x : Fin N → ℝ, (∑ l, x l ^ 2 - (∑ l, x l) ^ 2 / (N : ℝ))⁻¹ ∂P :=
+      integral_pos_of_ae_pos hr ((ae_ne_of_ne θ' hjk).mono fun x hx =>
+        inv_pos.mpr (grandMeanS_pos_of_ne hN0 x hx))
     have ha : 0 < ((N : ℝ) - 3) ^ 2 := by
       have : (4 : ℝ) ≤ N := by exact_mod_cast hN
       nlinarith
