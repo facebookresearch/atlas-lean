@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Ergodic Structure](ergodic-structure/README.md)
 - [Lehmer Pierce Realizability](lehmer-pierce-realizability/README.md)
@@ -10,6 +10,7 @@ Topics added since this subject's fields were last revised.
 - [Birkhoff Ergodic](birkhoff-average-eq-inv-mul-sum.md)
 - [Eventually Fixed](forall-exists-iterate-mem-fixed-points-i.md)
 - [Flow Periodic Limit](apply-eq-self-of-tendsto-of-is-periodic.md)
+- [Invariant Cover Recurrence](ae-frequently-mem-nhds-of-invariant-cove.md)
 - [Minimal Period](minimal-period-eq-iff.md)
 - [Preperiodic Finite](finite-set-is-preperiodic-pt-of-descent.md)
 - [Rational Rotation Periodic Orbits](translation-number-rat-iff-and-periodic.md)
