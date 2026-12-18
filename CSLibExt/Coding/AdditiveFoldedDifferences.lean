@@ -234,6 +234,33 @@ noncomputable def operatorCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F)
   (degreeLT F k).map (LinearMap.pi (fun i : Fin N ↦ LinearMap.pi (fun t : Fin m ↦
     (aeval (a i)).toLinearMap.comp (op F ^ t.val))))
 
+/-- **The coordinate change sends each folded encoding to its iterated differences.**
+Over a field $F$, let $a_i$ be $N$ starts, each regular at width $m$, and let $f\in F[X]$ be any
+polynomial. Fold the evaluations of $f$ at the points $a_i+j$, $0\le j<m$, into $N$ blocks and
+apply the blockwise coordinate change. The result is the word whose entry at block $i$ and
+position $t<m$ is $(L^t f)(a_i)$. No degree restriction on $f$ is needed. A start is regular
+when $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block. Here $L(f)$ is
+$X$ times the increment $f(X+1)-f(X)$.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(c), p. 369, asks to prove $C′=M\circ C$ for
+the prime-field schedule and polynomials of degree below $k$. Here the identity is proved over
+any field with regular starts, for every polynomial. -/
+theorem wordEquiv_foldWord_encode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m : ℕ)
+    (h : ∀ i, Regular (a i) m) (f : F[X]) :
+    wordEquiv a m h (FoldedReedSolomon.foldWord
+      (ReedSolomon.encode (fun t : Fin (N * m) ↦ a t.divNat + t.modNat.val) f)) =
+      fun i t ↦ ((op F ^ t.val) f).eval (a i) := by
+  funext i t
+  change blockEquiv (a i) m _ (fun j ↦ f.eval (a (finProdFinEquiv (i, j)).divNat +
+    ((finProdFinEquiv (i, j)).modNat.val : F))) t = _
+  have eqj (j : Fin m) := (finProdFinEquiv : Fin N × Fin m ≃ _).symm_apply_apply (i, j)
+  have hrow (j : Fin m) : (finProdFinEquiv (i, j)).divNat = i := congrArg Prod.fst (eqj j)
+  have hcol (j : Fin m) : (finProdFinEquiv (i, j)).modNat = j := congrArg Prod.snd (eqj j)
+  simp only [hrow, hcol]
+  exact blockEquiv_eval (a i) m (h i) f t
+
 /-- **Image of the folded code.**
 Over a field $F$, for $N$ regular starts at width $m$, transforming the entire additive-folded
 code of polynomials of degree below $k$ gives exactly the iterated-difference code with the same
@@ -244,8 +271,8 @@ times the increment $f(X+1)-f(X)$.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §17.5, Exercise 17.5(c), p. 369, asks to prove $C′=M\circ C$ for
-the prime-field schedule. Here equality of image subspaces is proved over any field with
-regular starts. -/
+the prime-field schedule; that encoder identity is `wordEquiv_foldWord_encode`. Here the
+resulting equality of image subspaces is proved over any field with regular starts. -/
 theorem map_evaluationCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m k : ℕ)
     (h : ∀ i, Regular (a i) m) :
     (evaluationCode a m k).map (wordEquiv a m h).toLinearMap = operatorCode a m k := by
@@ -254,14 +281,9 @@ theorem map_evaluationCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m 
   congr 1
   apply LinearMap.ext
   intro f
+  refine (wordEquiv_foldWord_encode a m h f).trans ?_
   funext i t
-  change blockEquiv (a i) m _ (fun j ↦ f.eval (a (finProdFinEquiv (i, j)).divNat +
-    ((finProdFinEquiv (i, j)).modNat.val : F))) t = _
-  have eqj (j : Fin m) := (finProdFinEquiv : Fin N × Fin m ≃ _).symm_apply_apply (i, j)
-  have hrow (j : Fin m) : (finProdFinEquiv (i, j)).divNat = i := congrArg Prod.fst (eqj j)
-  have hcol (j : Fin m) : (finProdFinEquiv (i, j)).modNat = j := congrArg Prod.snd (eqj j)
-  simp only [hrow, hcol]
-  simpa [LinearMap.pi_apply, aeval_def] using blockEquiv_eval (a i) m (h i) f t
+  simp [LinearMap.pi_apply]
 
 /-- **Regularity of the prime-field folding schedule.**
 For prime $p$ and a positive divisor $m$ of $\max\{p-1,0\}$, the standard $N=\max\{p-1,0\}/m$
@@ -286,7 +308,8 @@ theorem regular_prime_starts {p m : ℕ} [Fact p.Prime] (hm : m ∣ p - 1)
 /-- **Equivalence for the standard prime-field schedule.**
 Fix prime $p$, a positive divisor $m$ of $\max\{p-1,0\}$, and degree limit $k$. For the
 $N=\max\{p-1,0\}/m$ starts $1+mi$, the displayed linear equivalence preserves block Hamming
-distance on all received words and maps the additive-folded polynomial code onto the
+distance on all received words, sends the additive-folded encoding of every polynomial $f$ to
+the word of values $(L^t f)(1+mi)$, and maps the additive-folded polynomial code onto the
 iterated-$L$ code. Here $\max\{p-1,0\}$ is an exact natural subtraction. The equivalence itself
 works for every $k$. Here $L(f)$ is $X$ times the increment $f(X+1)-f(X)$.
 
@@ -300,7 +323,10 @@ theorem prime_schedule_equivalence {p m : ℕ} [Fact p.Prime] (hm : m ∣ p - 1)
     let a (i : Fin ((p - 1) / m)) : ZMod p := ((1 + m * i.val : ℕ) : ZMod p)
     let M := wordEquiv a m (regular_prime_starts hm)
     (∀ x y, hammingDist (M x) (M y) = hammingDist x y) ∧
+      (∀ f : (ZMod p)[X], M (FoldedReedSolomon.foldWord (ReedSolomon.encode
+        (fun t : Fin ((p - 1) / m * m) ↦ a t.divNat + t.modNat.val) f)) =
+          fun i t ↦ ((op (ZMod p) ^ t.val) f).eval (a i)) ∧
       (evaluationCode a m k).map M.toLinearMap = operatorCode a m k :=
-  ⟨hammingDist_wordEquiv _ _ _, map_evaluationCode _ _ _ _⟩
+  ⟨hammingDist_wordEquiv _ _ _, wordEquiv_foldWord_encode _ _ _, map_evaluationCode _ _ _ _⟩
 
 end Cslib.CodingTheory.AdditiveFold
