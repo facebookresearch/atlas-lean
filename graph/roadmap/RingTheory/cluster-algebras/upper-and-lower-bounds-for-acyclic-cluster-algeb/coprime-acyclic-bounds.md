@@ -15,15 +15,22 @@ This compares the bounds at one seed, using its initial cluster and its one-step
 
 ## Proof depends on
 
+
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [The upper bound from the adjacent Laurent rings](one-step-upper-bound.md)
 - [Standard monomials in exchange pairs](standard-monomials.md)
 - [Standard monomials span the lower bound](straightening.md)
 - [A finite digraph is acyclic if and only if it has a topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic-iff-exists-is-topological-ord.md)
+- [A Laurent coefficient test for a single exchange pair](exchange-laurent-coefficient-test.md)
+- [The upper bound as an intersection of exchange-pair rings](upper-bound-exchange-pair-intersection.md)
+- [Generators of the first-variable specialization image](first-variable-specialization-image.md)
+- [Coprime saturation of the specialization image](specialization-image-coprime-saturation.md)
 
 ## Expansion
 
-The rank induction in §6 uses an acyclic numbering, specialization of one variable, and the divisibility step in Lemma 6.7 that uses coprimality.
+Reverse a topological order of the exchange digraph to number the seed so that $b_{ij}\ge0$ for $i>j$. The exchange-pair intersection formula (4.1) gives the rank-one base case. Definition 6.1 and Lemma 6.6 give the specialization at $x_1=0$ and describe its image; Lemma 6.7 supplies saturation by $P_1$ under the smaller-rank equality hypothesis.
+
+The rank induction still requires the reduction that freezes $x_1$ and keeps indices $2,\ldots,n$: identify $D[x_1^{\pm1}]$ as the group ring of $\mathbb P\times\mathbb Z$, verify that the smaller seed remains acyclic and coprime, and apply the induction hypothesis to reduce the equality to (6.13). The remaining argument uses the standard-monomial splitting, the least-$x_1$-exponent calculation, and the nonnegative-exponent intersection in Lemmas 6.2–6.5 and Definition 6.3. For a negative least exponent, use the Laurent coefficient test and saturation to construct an element of the lower bound with the same least-exponent part, then subtract it and induct on the absolute value of the negative exponent.
 
 ## Sources
 

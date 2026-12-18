@@ -3,6 +3,10 @@
 Starting with one seed, there are two ways to use the adjacent clusters. Their variables generate the lower bound; their Laurent rings, together with the initial Laurent ring, intersect in the upper bound. Taking all seeds instead gives two different global constructions. BFZ distinguish results assuming acyclicity alone from those for which they also assume coprimality of the exchange polynomials.
 
 The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free abelian group $\mathbb P$. A BFZ seed has a sign-skew-symmetric exchange matrix. Skew-symmetrizability guarantees total mutability, but is not an extra hypothesis of the single-seed basis theorem.
+- [A Laurent coefficient test for a single exchange pair](exchange-laurent-coefficient-test.md)
+- [The upper bound as an intersection of exchange-pair rings](upper-bound-exchange-pair-intersection.md)
+- [Generators of the first-variable specialization image](first-variable-specialization-image.md)
+- [Coprime saturation of the specialization image](specialization-image-coprime-saturation.md)
 
 ## One seed and its exchange pairs
 
