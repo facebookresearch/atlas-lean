@@ -13,14 +13,14 @@ import Mathlib.RingTheory.Algebraic.Basic
 import Mathlib.FieldTheory.RatFunc.IntermediateField
 import Mathlib.RingTheory.Valuation.IsTrivialOn
 
-/-! # Inversion interchanges the places at infinity and at zero -/
+/-! # Inversion takes the place at infinity to the place at zero -/
 
 namespace MetaMathlibExt
 open Polynomial IntermediateField WithZero
 open scoped Polynomial IntermediateField
 
 open Classical in
-/-- **Inverting the rational parameter exchanges infinity and zero.**
+/-- **Inverting the rational parameter takes the place at infinity to the place at zero.**
 Over a field $k$, write $s=t^{-1}$. Under this coordinate change the valuation at infinity
 of $k(t)$ is the $s$-adic valuation at zero. In particular, for nonzero polynomials $P,Q$,
 the order at zero of $P(1/s)/Q(1/s)$ is $\deg Q-\deg P$; the multiplicative valuation
