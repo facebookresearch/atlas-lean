@@ -69,27 +69,28 @@ variable {n p : ℕ}
 
 /-- **Least-squares criterion.** For regressors $f_1, \dots, f_n \in \mathbb{R}^p$, responses
 $d_1, \dots, d_n \in \mathbb{R}$ and $\beta \in \mathbb{R}^p$, the criterion
-$\hat Q(\beta) = E_n[(d_i - f_i'\beta)^2] = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$; it is $0$
-when $n = 0$.
+$\hat Q(\beta) = E_n[(d_i - f_i'\beta)^2] = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$, where
+$f_i'\beta = \sum_{j=1}^p f_{ij}\beta_j$; it is $0$ when $n = 0$.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§2.3, p. 10)][belloni2015optimalinstruments]. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§2.3,
+p. 10)][belloni2015optimalinstruments]. -/
 noncomputable def leastSquaresCriterion (f : Fin n → Fin p → ℝ) (d : Fin n → ℝ)
     (β : Fin p → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i, (d i - f i ⬝ᵥ β) ^ 2
 
-/-- **Lasso criterion with penalty loadings.** For a penalty level $\lambda \in \mathbb{R}$,
-penalty loadings $\gamma_1, \dots, \gamma_p \in \mathbb{R}$, regressors
-$f_1, \dots, f_n \in \mathbb{R}^p$, responses $d_1, \dots, d_n \in \mathbb{R}$ and
-$\beta \in \mathbb{R}^p$, the criterion $\hat Q(\beta) + \frac{\lambda}{n}\|\hat\Upsilon\beta\|_1$,
-where $\hat Q(\beta) = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$,
+/-- **Lasso criterion with penalty loadings.** For a penalty level $\lambda \in \mathbb{R}$, penalty
+loadings $\gamma_1, \dots, \gamma_p \in \mathbb{R}$, regressors $f_1, \dots, f_n \in \mathbb{R}^p$,
+responses $d_1, \dots, d_n \in \mathbb{R}$ and $\beta \in \mathbb{R}^p$, the criterion
+$\hat Q(\beta) + \frac{\lambda}{n}\|\hat\Upsilon\beta\|_1$, where
+$\hat Q(\beta) = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$ with
+$f_i'\beta = \sum_{j=1}^p f_{ij}\beta_j$,
 $\hat\Upsilon = \operatorname{diag}(\gamma_1, \dots, \gamma_p)$ and
 $\|\hat\Upsilon\beta\|_1 = \sum_{j=1}^p |\gamma_j\beta_j|$; it is $0$ when $n = 0$.
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§2.3, (2.4), p. 10)][belloni2015optimalinstruments]. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§2.3, (2.4),
+p. 10)][belloni2015optimalinstruments]. -/
 noncomputable def lassoCriterion (lam : ℝ) (γ : Fin p → ℝ) (f : Fin n → Fin p → ℝ)
     (d : Fin n → ℝ) (β : Fin p → ℝ) : ℝ :=
   leastSquaresCriterion f d β + lam / n * ∑ j, |(diagonal γ *ᵥ β) j|
@@ -98,27 +99,28 @@ noncomputable def lassoCriterion (lam : ℝ) (γ : Fin p → ℝ) (f : Fin n →
 $\gamma_1, \dots, \gamma_p \in \mathbb{R}$, regressors $f_1, \dots, f_n \in \mathbb{R}^p$ and
 responses $d_1, \dots, d_n \in \mathbb{R}$, the set
 $\arg\min_{\beta \in \mathbb{R}^p} \hat Q(\beta) + \frac{\lambda}{n}\|\hat\Upsilon\beta\|_1$ of the
-minimizers of the Lasso criterion, where $\hat Q(\beta) = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$,
+minimizers of the Lasso criterion, where $\hat Q(\beta) = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$
+with $f_i'\beta = \sum_{j=1}^p f_{ij}\beta_j$,
 $\hat\Upsilon = \operatorname{diag}(\gamma_1, \dots, \gamma_p)$ and
 $\|\hat\Upsilon\beta\|_1 = \sum_{j=1}^p |\gamma_j\beta_j|$ (the criterion is $0$ when $n = 0$).
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§2.3, (2.4), p. 10)][belloni2015optimalinstruments]. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§2.3, (2.4),
+p. 10)][belloni2015optimalinstruments]. -/
 def lassoEstimators (lam : ℝ) (γ : Fin p → ℝ) (f : Fin n → Fin p → ℝ) (d : Fin n → ℝ) :
     Set (Fin p → ℝ) :=
   {β | ∀ β', lassoCriterion lam γ f d β ≤ lassoCriterion lam γ f d β'}
 
 /-- **Post-Lasso estimators.** For a set $I \subseteq \{1, \dots, p\}$, regressors
 $f_1, \dots, f_n \in \mathbb{R}^p$ and responses $d_1, \dots, d_n \in \mathbb{R}$, the set of the
-minimizers of $\hat Q(\beta) = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$ over the vectors
-$\beta \in \mathbb{R}^p$ supported in $I$, that is with $\beta_j = 0$ for every $j \notin I$
-($\hat Q$ is $0$ when $n = 0$).
+minimizers of $\hat Q(\beta) = \frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$, where
+$f_i'\beta = \sum_{j=1}^p f_{ij}\beta_j$, over the vectors $\beta \in \mathbb{R}^p$ supported in
+$I$, that is with $\beta_j = 0$ for every $j \notin I$ ($\hat Q$ is $0$ when $n = 0$).
 
-Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for
-optimal instruments with an application to eminent domain*, arXiv:1010.4345v5
-(§2.3, (2.8), p. 11)][belloni2015optimalinstruments], which takes for $I$ a set containing the
-support $\{j : \hat\beta_j \ne 0\}$ of a Lasso estimate $\hat\beta$. -/
+Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
+instruments with an application to eminent domain*, arXiv:1010.4345v5 (§2.3, (2.8),
+p. 11)][belloni2015optimalinstruments], which takes for $I$ a set containing the support
+$\{j : \hat\beta_j \ne 0\}$ of a Lasso estimate $\hat\beta$. -/
 def postLassoEstimators (I : Set (Fin p)) (f : Fin n → Fin p → ℝ) (d : Fin n → ℝ) :
     Set (Fin p → ℝ) :=
   {β | Function.support β ⊆ I ∧
