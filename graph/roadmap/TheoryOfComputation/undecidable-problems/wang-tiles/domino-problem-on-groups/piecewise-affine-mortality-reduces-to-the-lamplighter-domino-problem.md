@@ -14,11 +14,16 @@ The tiles realize unions of discrete hyperbolic planes inside $\mathcal L$. Valu
 
 ## Proof depends on
 
+
 - [Mortality of rational piecewise-affine maps is undecidable](mortality-of-rational-piecewise-affine-maps-is-undecidable.md)
+- [Tetrahedral tilings of the lamplighter group](lamplighter-tetrahedral-tilings.md)
+- [Count, instruction, value, and carry patterns for tetrahedral tiles](tetrahedral-tile-layer-patterns.md)
+- [Local affine compatibility for tetrahedral tiles](tetrahedral-affine-compatibility.md)
+- [Balanced sequences represent their slopes by interval averages](balanced-sequence-averages.md)
 
 ## Expansion
 
-The source's reduction should be split into the lamplighter realization of the pentagonal hyperbolic-plane skeleton, the count/instruction/value/carry layers of the tetrahedral tiles, encoding vectors by Beatty averages, and the local affine-transition constraints. Kari's reduction from Turing-machine immortality to rational piecewise-affine mortality is a separate prerequisite.
+Identify the vertices and adjacencies that realize the pentagonal hyperbolic-plane skeleton in the lamplighter group, and specify how its rows are ordered. The four layer patterns are explicit; what remains is to justify how the instruction propagates across a height level, how the value and carry fields match along the skeleton, and what role the count layer plays in the mortality construction as distinct from its use for aperiodicity. Extend the scalar balanced-sequence representation to the vector labels on these rows. For the stated local affine equation, specify the effective finite value and carry alphabets and the constraints for the unit-square domains. Prove that valid tilings yield compatible row averages forming an immortal orbit, and conversely that an immortal orbit yields a valid tiling, accounting for the passage from a one-sided orbit if the tiling uses bi-infinite rows. Kari’s reduction from Turing-machine immortality to rational piecewise-affine mortality remains a separate proof prerequisite under the existing mortality page.
 
 ## Sources
 
