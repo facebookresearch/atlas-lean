@@ -22,10 +22,11 @@ For each $t>0$ the formula identifies $u(t)$ as an element of $L^2(\mathbb R^3)$
 
 - [Wave propagators as spherical means in three dimensions](wave-propagators-as-spherical-means-in-three-dimensions.md)
 - [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
+- [Duhamel formula for a forced wave equation in Hilbert space](../wave-evolution-by-spectral-square-roots/duhamel-formula-for-the-forced-abstract-wave-equation.md)
 
 ## Expansion
 
-Attach the sine-propagator Duhamel formula in Driver, Theorem 46.5, pp. 971–972, which is the starting point of (47.9).
+- Prove that $\int_0^t \tau\, (M_\tau F(t-\tau))(x)\, d\tau = \frac{1}{4\pi}\int_{|y-x|<t} \frac{F(t-|y-x|, y)}{|y-x|}\, dy$ for almost every $x$ (Driver, 2003, §47.3, (47.9), p. 980).
 
 ## Sources
 
