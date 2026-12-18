@@ -27,7 +27,7 @@ where $\varphi$ is Euler's totient and $\nu_p(m)$ is the exponent of $p$ in $m$.
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the finite field, and [A finite subgroup of the units of an integral domain is cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md) gives the generator used to write the coefficients.
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the polynomial ring over $\mathbb F_q$; [At most deg H / k irreducible factors of degree k](../card-filter-dvd-mul-le-nat-degree.md) describes the count of distinct monic irreducible divisors in a given degree, here for $H=X^n-1$.
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the polynomial ring over $\mathbb F_q$; [Monic irreducible polynomials](../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) supplies the class of monic irreducible polynomials over $\mathbb F_q$ whose members dividing $X^n-1$ the statement lists and counts.
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) counts the residue classes coprime to $t$ in the degree formula.
 
 ## Proof depends on
