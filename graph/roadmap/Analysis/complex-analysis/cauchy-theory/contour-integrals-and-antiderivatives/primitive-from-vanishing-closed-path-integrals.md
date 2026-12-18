@@ -23,12 +23,13 @@ is independent of this choice, and $F$ is a primitive of $f$ on $G$.
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md): the endpoint formula for integrating the constant function $1$.
 - [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on the short segment from $z$ to $z+h$.
 - [Reverse of a path](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/inverse-path.md): the underlying reversal before joining two paths.
+- [Polygonal Line](../../../../Combinatorics/not-yet-classified/polygonal-drawing/polygonal-line.md)
 
 ## Expansion
 
-- Prove that any two points of an open connected set $G\subseteq\mathbb C$ are joined by a finite chain of horizontal and vertical segments lying in $G$ (stated without proof in Beck et al., 2025, §1.4, Theorem 1.4.16, p. 15).
-- Prove that for a piecewise smooth path $\gamma$, functions $f,g$ continuous on $\gamma$ and $c\in\mathbb C$, $\int_\gamma(f+cg)=\int_\gamma f+c\int_\gamma g$ (Beck et al., 2025, §4.1, Proposition 4.1.8(a) and its proof, p. 63).
-- Prove that $\int_{-\gamma}f=-\int_\gamma f$ (Beck et al., 2025, §4.1, Proposition 4.1.8(b) and its proof, p. 63).
+- Prove that any two points of an [open](../../../../Topology/topological-spaces/topological-space.md) [connected](../../../../Topology/general-topology/connectedness/connected-space.md) set $G\subseteq\mathbb C$ are joined by a finite [chain](../../../../Combinatorics/not-yet-classified/polygonal-drawing/polygonal-line.md) of horizontal and vertical segments lying in $G$ (stated without proof in Beck et al., 2025, §1.4, Theorem 1.4.16, p. 15).
+- Prove that for a [piecewise smooth path](piecewise-smooth-plane-path.md) $\gamma$, functions $f,g$ [continuous](../../../../Topology/topological-spaces/continuous-map.md) on $\gamma$ and $c\in\mathbb C$, the [path integral](integral-on-a-piecewise-smooth-plane-path.md) satisfies $\int_\gamma(f+cg)=\int_\gamma f+c\int_\gamma g$ (Beck et al., 2025, §4.1, Proposition 4.1.8(a) and its proof, p. 63).
+- Prove that for the [reverse](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/inverse-path.md) path $-\gamma$, $\int_{-\gamma}f=-\int_\gamma f$ (Beck et al., 2025, §4.1, Proposition 4.1.8(b) and its proof, p. 63).
 - Prove that $\int_{\gamma_1\gamma_2}f=\int_{\gamma_1}f+\int_{\gamma_2}f$ (Beck et al., 2025, §4.1, Proposition 4.1.8(c) and its proof, pp. 63–64).
 - Prove that for piecewise smooth paths $\sigma_1,\sigma_2$ in $G$ from $z_0$ to $z$, the closed path $\sigma_1(-\sigma_2)$ has integral of $f$ equal to $\int_{\sigma_1}f-\int_{\sigma_2}f$ (Beck et al., 2025, §4.2, proof of Theorem 4.2.9, p. 66).
 - Prove that $F(z+h)-F(z)=\int_\gamma f$ for every piecewise smooth path $\gamma$ in $G$ from $z$ to $z+h$ (Beck et al., 2025, §4.2, proof of Theorem 4.2.9, p. 66).
