@@ -12,15 +12,15 @@ The integration variables here are characteristic coordinates. The rectangle rea
 
 ## Depends on
 
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the stated smoothness ensures classical derivatives inside the wedge; continuity supplies both traces.
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): write $u(x,t)=W(\xi,\eta)$. Then $\partial_t=c(\partial_\xi-\partial_\eta)$ and $\partial_x=\partial_\xi+\partial_\eta$, so the wave equation is $W_{\xi\eta}=-F/(4c^2)$ since mixed derivatives commute. On $\eta=0$ the physical time is $\xi/(2c)$; on $\xi=0$ it is $-\eta/(2c)$.
-- [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the mixed derivative of the double integral is $F$ by differentiation at its two upper limits. The integral vanishes on each edge, so the two data and their common corner value give the required traces.
-- [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): $F$ is jointly $C^1$ on the closed quadrant, so $\xi\mapsto\int_0^\eta F(\xi,r)\,dr$ has derivative $\int_0^\eta F_s(\xi,r)\,dr$, and symmetrically in $\eta$. With the upper-endpoint rule this gives continuous second derivatives of the double integral, so $u$ is $C^2$ inside the wedge.
-- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for the difference $D$ of any two solutions, $D_{\xi\eta}=0$. Integrating along the sides of an interior rectangle $[a,\xi]\times[b,\eta]$ yields $D(\xi,\eta)=D(\xi,b)+D(a,\eta)-D(a,b)$. Let $a,b\downarrow0$; continuity and zero edge data imply $D=0$. No edge derivative of a candidate solution is required.
+- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
+- [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md)
+- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=69), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.4, Problems to Section 2.4, Problem 2, p. 59. Finding the forced Goursat formula on the wedge is posed as an exercise in this problem. Proposition 2.4.1, (2.4.1)–(2.4.2), p. 53, gives the coordinate change and transformed operator; Example 2.4.1, p. 54, treats the homogeneous equation. The formula above is verified in characteristic-area variables.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=69), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.4, Problems to Section 2.4, Problem 2, p. 59, for the setting: the forced equation in the wedge $x>c|t|$ with values prescribed on its two characteristic rays; and Proposition 2.4.1, (2.4.1)–(2.4.2), p. 53, for the characteristic coordinates $\xi=x+ct$, $\eta=x-ct$. The main result is derived here.
