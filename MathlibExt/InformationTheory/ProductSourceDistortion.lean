@@ -44,19 +44,22 @@ private lemma ssa {Ω A B C : Type*} [Fintype A] [Fintype B] [Fintype C] (p : PM
   rw [finiteConditionalMutualInformation_eq] at h
   simp only [PMF.map_comp,Function.comp_def] at h; linarith
 
-/-- **Independent sources split an additive distortion budget by infimal convolution.**
-Fix two finite source laws $p,q$, finite reproduction alphabets and nonnegative letter
-losses. For any real budget $D$, separate reconstructions with the sum of their mean losses
-at most $D$ have exactly the same information lower bounds as joint reconstructions of the
-independent pair under total mean loss at most $D$. On the separate side the information
-cost is the sum of the two mutual informations in bits. Thus splitting the budget and
-minimizing separately yields the joint information-rate value, even when a feasible set
-is empty. The joint reconstruction channel is not required to factor.
+/-- **Independent sources: separate and joint reconstructions have the same information bounds.**
+Fix two finite source laws $p,q$, finite reproduction alphabets and nonnegative letter losses
+$d,e$. For every real budget $D$ and every real $k$, the following are equivalent. First, $k$
+is at most $I(U)+I(V)$ for all joint laws $U$ of a source letter and its reproduction with source
+marginal $p$ and $V$ with source marginal $q$ whose mean losses under $d$ and $e$ sum to at most
+$D$. Second, $k$ is at most the mutual information between the source pair and the reproduction
+pair for every joint law of both whose source marginal is the product of $p$ and $q$ and whose
+mean loss under $d+e$ is at most $D$. Mutual information is in bits, and the joint
+reconstruction channel is not required to factor. So the two minimizations have the same
+infimum, $+\infty$ when nothing is feasible; the infimal-convolution form over budget splits is
+not stated.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part V, Exercise V.10(a–b), pp. 546–547. The exercise asks for the rate of
 two independent source components under a shared additive distortion budget. The finite
-joint-law and split-budget formulation as equality of lower bounds, with mutual information in
+joint-law and combined-budget formulation as equality of lower bounds, with mutual information in
 bits, is proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem product_source_distortion {A B C D : Type*} [Fintype A] [Fintype B]
     [Fintype C] [Fintype D] (p : PMF A) (q : PMF B) (d : A × C → ℝ≥0) (e : B × D → ℝ≥0)
