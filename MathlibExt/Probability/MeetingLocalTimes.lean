@@ -62,10 +62,10 @@ diagonal is introduced here. -/
 @[expose] def visits (n : ℕ) (w : Fin (n + 1) → V × V) : ℝ :=
   ∑ i, if (w i).1 = (w i).2 then 1 else 0
 
-/-- **Stationary simultaneous-meeting lag.** For a real doubly stochastic row kernel on a
-nonempty finite set of $N$ states with decidable equality, use the sum of squares of the
-entries of $P^h$ divided by $N^2$. This is a joint probability, not a covariance or the
-probability of avoiding all intervening meetings. No symmetry is needed.
+/-- **Stationary simultaneous-meeting lag.** For a real square matrix $P$ indexed by a finite
+set of $N$ states with decidable equality, the sum of squares of the entries of $P^h$ divided
+by $N^2$. For a doubly stochastic `P`, `joint` shows that this is the probability that the two
+walks meet at two times `h` apart.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 pp. 107–109 analyzes a product walk. The time-lag diagonal return statistic
@@ -238,11 +238,10 @@ theorem second (hp : P ∈ doublyStochastic ℝ V) (n : ℕ) :
     simp_rw [iden, sum_add_distrib]; simp only [sum_range_succ]; ring
 
 omit [Nonempty V] in
-/-- **Spectral meeting-lag formula.** On a finite nonempty vertex set with decidable equality,
+/-- **Spectral meeting-lag formula.** On a finite vertex set with decidable equality,
 if the real row kernel $P$ is symmetric, $N^2 C_h=\operatorname{tr}(P^{2h})$ and
 $C_h=N^{-2}\sum_i λ_i^{2h}$ for the real eigenvalues of $P$, counted with
-multiplicities. The algebraic identities do not need stochasticity. For nonsymmetric chains
-the general result is the squared Frobenius norm, not the sum of even powers of eigenvalues.
+multiplicities. The algebraic identities do not need stochasticity.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.3, Lemma 2.55 pp. 39–40 uses orthogonal eigenmodes. The even-power trace here describes
