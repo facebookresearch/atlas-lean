@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.MachineLearning.DecisionMaking.StructuredObservations
+public import CSLibExt.MachineLearning.DecisionMaking.StructuredObservations
 
 /-!
 # Tests for `CSLibExt.MachineLearning.DecisionMaking.StructuredObservations`
@@ -17,6 +17,8 @@ A two-armed Bernoulli bandit with success probabilities `1/4` and `3/4`, as a mo
 observations: its mean rewards are `1/4` and `3/4`, it has bounded means, arm `1` is optimal, and
 the learner that always plays arm `0` has regret `T / 2` over `T` rounds.
 -/
+
+@[expose] public section
 
 namespace CSLibExtTest.MachineLearning.DecisionMaking.StructuredObservations
 
@@ -60,7 +62,7 @@ theorem meanReward_M (i : Fin 2) : M.meanReward i = q i := by
   exact mean_bern i
 
 -- The mean rewards lie in `[0, 1]`, and each reward is integrable.
-example : M.HasBoundedMeans := fun i => by
+theorem hasBoundedMeans_M : M.HasBoundedMeans := fun i => by
   refine ⟨?_, by rw [meanReward_M]; exact q_mem i⟩
   have hb : Integrable (fun x : ℝ => x) (bern i) := by
     refine Integrable.add_measure ((integrable_dirac (by simp)).smul_measure (by simp))
