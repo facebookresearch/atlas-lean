@@ -18,7 +18,7 @@ Then $F$ is an algebraic space (`Tag 07Y1`), and since $F$ is limit-preserving i
 
 ## Expansion
 
-- Prove that limit preservation implies local finite presentation for the resulting algebraic space (Tag 07XN).
+- Prove that limit preservation implies local finite presentation for the resulting algebraic space (The Stacks project authors, 2026, Tag 07XN).
 
 ## Depends on
 

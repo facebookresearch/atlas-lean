@@ -17,10 +17,10 @@ For every [closed](../../../Topology/topological-spaces/open-and-closed-sets/clo
 - Define a scheme $X$ to be reduced when every local ring $\mathcal O_{X,x}$ is reduced (The Stacks Project, Schemes, Definition 01J0).
 - Define a morphism of schemes $f:X\to Y$ to be an immersion when it factors as $j\circ i$ with $i$ a closed immersion and $j$ an [open immersion](../../../Geometry/ringed-spaces/open-immersions/open-immersions-of-presheafed-spaces/open-immersion.md) (The Stacks Project, Schemes, Definition 01IO).
 - Define a morphism of schemes $f:X\to S$ to be locally of finite type when every $x\in X$ has an affine open neighbourhood $\operatorname{Spec}(A)\subset X$ mapping into an affine open $\operatorname{Spec}(R)\subset S$ such that the induced ring map $R\to A$ is of finite type (The Stacks Project, Morphisms, Definition 01T1).
-- Prove that every closed subset of a scheme is the underlying set of a unique reduced closed subscheme (Stacks, Tag 01J3).
-- Prove that every immersion of schemes is locally of finite type (Stacks, Tag 01T5).
-- Prove that a morphism of schemes locally of finite type maps finite-type points to finite-type points (Stacks, Tag 02J3).
-- Prove that the finite-type points of a scheme $S$ are exactly the points that are closed in some affine open subscheme of $S$ (Stacks, Tag 02J2).
+- Prove that every closed subset of a scheme is the underlying set of a unique reduced closed subscheme (The Stacks project authors, 2026, Tag 01J3).
+- Prove that every immersion of schemes is locally of finite type (The Stacks project authors, 2026, Tag 01T5).
+- Prove that a morphism of schemes locally of finite type maps finite-type points to finite-type points (The Stacks project authors, 2026, Tag 02J3).
+- Prove that the finite-type points of a scheme $S$ are exactly the points that are closed in some affine open subscheme of $S$ (The Stacks project authors, 2026, Tag 02J2).
 
 ## Depends on
 
