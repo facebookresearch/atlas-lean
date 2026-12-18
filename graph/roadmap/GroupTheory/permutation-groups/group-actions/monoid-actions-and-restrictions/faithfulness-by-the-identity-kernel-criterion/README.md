@@ -4,7 +4,7 @@ Let a group $G$ act on a set $X$, possibly empty. The action is faithful, meanin
 
 ## Idea
 
-An element acting like the identity at every point is tested against the identity of the acting group.
+Instead of comparing the actions of two elements $a$ and $b$ point by point, compare the action of $a^{-1}b$ with the identity action. The criterion tests just this one kind of comparison.
 
 Source: Mathlib, [`faithfulSMul_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Faithful.lean#L91 "faithfulSMul_iff").
 

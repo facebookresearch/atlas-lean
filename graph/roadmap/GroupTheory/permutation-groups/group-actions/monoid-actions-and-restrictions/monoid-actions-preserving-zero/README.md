@@ -4,7 +4,7 @@ A monoid $M$ with absorbing zero acts with zero on a set $X$ with a distinguishe
 
 ## Idea
 
-There are two different zeros: a zero acted on, and a zero that acts.
+Every scalar fixes one distinguished point, the zero of the space. The zero scalar does more: it sends every point to that distinguished point.
 
 Source: Mathlib, [`MulActionWithZero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Defs.lean#L185 "MulActionWithZero").
 

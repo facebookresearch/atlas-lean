@@ -4,14 +4,14 @@ Given a monoid $M$ acting on a set $X$, the action defines a monoid homomorphism
 
 ## Idea
 
-The image of a scalar is the function that applies this scalar to a point.
+Fix $m$ and let the point vary: the action gives one self-map for each $m$. The action law says that applying $n$ first and then $m$ is represented by the single element $mn$.
 
 Source: Mathlib, [`MulAction.toEndHom`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/End.lean#L151 "MulAction.toEndHom").
 
 ## Statements
 
 - [The homomorphism from an acting monoid to self-maps](action-homomorphism.md)
-- [The permutation induced by a group element](permutation-of-points.md)
+- [The permutation induced by a group element](permutation-of-points.md) — for a group, the inverse element supplies an inverse self-map.
 
 ## In Mathlib
 
