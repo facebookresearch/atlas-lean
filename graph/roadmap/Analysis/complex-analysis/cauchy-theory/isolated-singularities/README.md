@@ -12,3 +12,4 @@
 - [Meromorphic function on a region](meromorphic-function-on-a-region.md)
 - [Meromorphic functions in normal form](meromorphic-normal-form.md)
 - [Order of a meromorphic function at a point](meromorphic-order-at.md)
+- [A square-integrable holomorphic function extends across the puncture](a-square-integrable-holomorphic-function-extends-across-the-puncture.md)
