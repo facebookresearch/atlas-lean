@@ -14,7 +14,6 @@
 - [Binary Long Choice](binary-long-choice.md)
 - [LONG CHOICE is in TFNP](long-choice-tfnp-wanted.md)
 - [LONG CHOICE and the class PLC of polynomial long choice for iterated pigeonhole arguments](long-choice-and-plc.md)
-- [The modular classes PPA_q via BIPARTITE_q and the Buss–Johnson operator & combining two classes](ppa-q-and-the-and-operator.md)
 - [Sotiraki–Zampetakis–Zirdelis: BLICHFELDT and constrained SIS are PPP-complete](blichfeldt-and-csis-ppp-complete.md)
 - [KÖNIG and ERDŐS–KO–RADO search problems are PPP-complete](konig-and-erdos-ko-rado-ppp-complete.md)
 - [CHEVALLEY_p, GENERAL-CHEVALLEY_p and CHEVALLEY-WITH-SYMMETRY_p: explicit search problems from the Chevalley–Warning theorem](chevalley-search-problems.md)
