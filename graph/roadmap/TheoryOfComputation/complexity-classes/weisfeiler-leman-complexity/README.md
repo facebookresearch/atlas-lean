@@ -1,13 +1,17 @@
 # Weisfeiler–Leman complexity
 
 - [Is variable-dimension WL equivalence on connected subcubic graphs EXPTIME-complete?](subcubic-wl-equivalence-exptime-complete.md)
-- [Is unrestricted variable-dimension WL equivalence EXPTIME-complete?](variable-dimension-wl-equivalence-exptime-complete.md)
+- [Is unrestricted variable-dimension WL equivalence EXPTIME-complete?](variable-dimension-wl-equivalence-exptime-completeness.md)
 - [Is the Weisfeiler–Leman identification dimension EXPTIME-complete?](wl-graph-identification-exptime-complete.md)
+- [Deciding Weisfeiler–Leman equivalence with the dimension in the input is coNP-hard](wl-equivalence-conp-hard.md)
+- [Even and odd CFI graphs are k-WL equivalent exactly when the treewidth exceeds k](cfi-graphs-wl-equivalence-treewidth.md)
 - [Finite simple graphs on `Fin n`](graph.md)
 - [Tuple colors of `k`-dimensional Weisfeiler–Leman refinement](tuple-color.md)
 - [`k`-dimensional Weisfeiler–Leman tuple coloring](tuple-color-2.md)
 - [Tuple histogram](tuple-histogram.md)
 - [Weisfeiler–Leman equivalence](equivalent.md)
+- [Binary codes of graph pairs and dimensions](wl-pair-encoding.md)
+- [The variable-dimension Weisfeiler–Leman equivalence language](wl-equivalence-language.md)
 - [Identification](identifies.md)
 - [Weisfeiler–Leman identification dimension](wldim.md)
 - [Binary value](binary-value.md)
