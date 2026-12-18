@@ -30,6 +30,9 @@ The strict inequality compares the two group bounds, not the two degrees for eac
 
 - [Field](../../../../Algebra/rings-and-fields/field.md) and [Representations of groups and monoids](../../../../RepresentationTheory/representations-of-groups/README.md), here with a finite group acting linearly over the fixed field $F$.
 - [Invariant factor decomposition of finite abelian groups](../../../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md), with the cyclic orders written in reverse divisibility order here.
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md), for the hypothesis on $F$.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the hypothesis that the characteristic of $F$ is zero or prime to $|G|$.
+- [The fixed subring of a group action](../../invariants-of-finite-groups/fixed-subring.md): $F[V]^G$ is the fixed subring of the action of $G$ on the polynomial functions on $V$ given by $(g\cdot f)(v)=f(g^{-1}v)$.
 - Domokos, §1, pp. 1–3: the invariant ring consists of polynomial functions constant on orbits; for a finite group, separation by invariants is separation of distinct orbits. The degree bounds use the grading by total degree.
 
 ## Proof depends on
