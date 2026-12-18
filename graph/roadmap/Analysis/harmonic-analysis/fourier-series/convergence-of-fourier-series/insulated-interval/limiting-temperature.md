@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Cosine-series solution of the insulated heat problem](cosine-series-solution.md)
+- [Insulated heat flow from the cosine series of the data](heat-flow-from-the-cosine-series-of-the-data.md)
 - [Decaying exponential tends to zero](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): each positive-frequency term decays.
 
 ## Expansion
