@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/Monoidal/UniverseUnitor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a6b0f5c5ab610bfce0bd67c3b2356fbd9fadaf60280a86db0864a4a135397808",
+      "rationale": "Give mathematical documentation of inverse tensor unitors with the lifted regular scalar unit: x maps to up(1) tensor x or x tensor up(1). Preserve the original monoidal factories and independent scalar/carrier worlds, with the original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3a6590616698c3306f60b252bb994f611f98548f8b8740b65bd28d5f108f36fb"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/Coalgebra.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f8fed63903a54f52b8cd022be5523cd485b80d0d9a6cfe5ba1afe6ec69fd64ad",
+      "rationale": "Defines the exterior CE coderivation and its primitive-degree subcomplex over an arbitrary commutative ring and independently sized Lie carrier. The scalar augmentation is the native algebraMapInv. The added docstring specifies that augmentation annihilates every adjoint-action value; all boundary, coproduct and primitive maps and proof terms are retained. Update only proof references to the current canonical Main exterior augmentation and tensor-summand laws, retaining all declarations, hypotheses, signs, worlds and clients.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e99d58a5a62548a3ce3b32b15ffb41de85b861fb34e6381f31920e1c63713d0c"
+    }
+  ]
+}
