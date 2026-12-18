@@ -97,9 +97,9 @@ lemma sum_bond_isingSumConfigEquiv_symm (s : ConfigSpace V) (t : ConfigSpace W) 
       (∑ e ∈ G.edgeFinset, bond s e) + ∑ e ∈ H.edgeFinset, bond t e := by
   rw [FK.fsm_edgeFinset_sum, Finset.sum_union (FK.fsm_images_disjoint G H)]
   congr 1
-  · rw [Finset.sum_image (fun _ _ _ _ h => FK.fsm_map_inl_injective h)]
+  · rw [Finset.sum_image (fun _ _ _ _ h => Sym2.map.injective Sum.inl_injective h)]
     exact Finset.sum_congr rfl (fun e _ => bond_isingSumConfigEquiv_symm_inl s t e)
-  · rw [Finset.sum_image (fun _ _ _ _ h => FK.fsm_map_inr_injective h)]
+  · rw [Finset.sum_image (fun _ _ _ _ h => Sym2.map.injective Sum.inr_injective h)]
     exact Finset.sum_congr rfl (fun e _ => bond_isingSumConfigEquiv_symm_inr s t e)
 
 /-! ## B. Factorization of the Gibbs distribution -/
