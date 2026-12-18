@@ -121,9 +121,6 @@ private theorem gc_sound {x w : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
 -- neighbour in the set.
 private abbrev Certificate := List ℕ × List ℕ
 
--- The vertex `v` is an entry of the list `D`.
-private def inList (D : List ℕ) (v : ℕ) : Bool := D.any fun d => decide (d = v)
-
 -- The edge list `E` has the edge `(u, v)` or the edge `(v, u)`.
 private def joins (E : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   E.any fun e => (decide (e.1 = u) && decide (e.2 = v)) || (decide (e.1 = v) && decide (e.2 = u))
@@ -132,12 +129,9 @@ private def joins (E : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
 private def check (i : IndependentDominatingSetInstance) (T : Certificate) : Bool :=
   ((T.1.zip (T.1 ++ [i.1]).tail).all fun p => decide (p.1 < p.2)) &&
     (decide (T.1.length = T.2.length) &&
-      (T.1.zip T.2).all fun p => joins i.2.1 p.1 p.2 && !inList T.1 p.2) &&
-    i.2.1.all (fun e => inList T.1 e.1 || inList T.1 e.2) &&
+      (T.1.zip T.2).all fun p => joins i.2.1 p.1 p.2 && !T.1.contains p.2) &&
+    i.2.1.all (fun e => T.1.contains e.1 || T.1.contains e.2) &&
     decide (i.1 - T.1.length ≤ i.2.2)
-
-private theorem inList_iff {D : List ℕ} {v : ℕ} : inList D v = true ↔ v ∈ D := by
-  simp [inList]
 
 private theorem joins_iff {E : List (ℕ × ℕ)} {u v : ℕ} :
     joins E u v = true ↔ (u, v) ∈ E ∨ (v, u) ∈ E := by
@@ -222,7 +216,7 @@ private theorem check_sound {i : IndependentDominatingSetInstance} {T : Certific
       simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at hc
       obtain ⟨hj, hn⟩ := hc
       have hpD : p.2 ∉ D := fun h => by
-        rw [← inList_iff] at h
+        rw [← List.contains_iff_mem] at h
         rw [h] at hn
         exact Bool.noConfusion hn
       have hj' := joins_iff.mp hj
@@ -238,12 +232,12 @@ private theorem check_sound {i : IndependentDominatingSetInstance} {T : Certific
   · rw [hS] at hu hv
     obtain ⟨-, he | he⟩ := adj_iff.mp hadj
     · have hc := hcov _ he
-      simp only [Bool.or_eq_true, inList_iff] at hc
+      simp only [Bool.or_eq_true, List.contains_iff_mem] at hc
       rcases hc with hc | hc
       · exact hu hc
       · exact hv hc
     · have hc := hcov _ he
-      simp only [Bool.or_eq_true, inList_iff] at hc
+      simp only [Bool.or_eq_true, List.contains_iff_mem] at hc
       rcases hc with hc | hc
       · exact hv hc
       · exact hu hc
@@ -317,12 +311,12 @@ private theorem check_complete {i : IndependentDominatingSetInstance} (hw : Well
         · exact Or.inr (hu ▸ he)
         · exact Or.inl (hu ▸ he)
       · rw [hu]
-        cases h : inList D u.val with
+        cases h : D.contains u.val with
         | false => rfl
-        | true => exact absurd (inList_iff.mp h) huD
+        | true => exact absurd (List.contains_iff_mem.mp h) huD
     · rw [List.all_eq_true]
       intro e he
-      simp only [Bool.or_eq_true, inList_iff]
+      simp only [Bool.or_eq_true, List.contains_iff_mem]
       by_contra hc
       rw [not_or] at hc
       obtain ⟨h₁, h₂, hne, -⟩ := hw.2 e he
@@ -395,11 +389,11 @@ private def coverRaw (D e : List Bool) : Bool :=
 
 /-! ### Counting a binary number down along a list of frames
 
-The countdown on `delimit j ++ xs` subtracts the number of frames of `xs` from the number that `j`
-encodes. It is adapted from the private countdown `walk` of `FrameLoop.lean`
-(`Cslib.Complexity.PolynomialEncoding.FrameLoop`), which `frameAt` uses. Sibling membership proofs
-that compare a count of entries with a binary number carry the same private glue, which could become
-one shared lemma.
+The countdown on `delimit j ++ xs` gives the number that `j` encodes minus the number of frames of
+`xs`, truncated at zero. It is adapted from the private countdown `walk` of `FrameLoop.lean`
+(`Cslib.Complexity.PolynomialEncoding.FrameLoop`), which `frameAt` uses there. Sibling membership
+proofs that compare a count of entries with a binary number carry the same private glue, which could
+become one shared lemma.
 -/
 
 open Cslib.Complexity.Karp.CspVerify (decBits decBits_encodeNat)
@@ -513,7 +507,7 @@ private theorem polyCountStep : IsPolyTime countStep := by
     (polyIte (hF.comp polyIsEmpty) hA (hA.comp hA))
 
 -- The countdown on `delimit j ++ xs`: the number that `j` encodes minus the number of frames of
--- `xs`, in canonical binary, as the first frame.
+-- `xs`, truncated at zero, in canonical binary, as the first frame.
 private def countdown (s : List Bool) : List Bool :=
   let t := delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame s)) ++ afterFrame s
   countStep^[(bitEncode t).length + 1] t
@@ -583,13 +577,15 @@ private theorem sortedRaw_eq {Dw nw : List Bool} {D : List ℕ}
   rfl
 
 private theorem eqRaw_any {Dw : List Bool} {D : List ℕ} (hD : bitDecode (α := List ℕ) Dw = some D)
-    (v : List Bool) : anyF eqRaw v Dw = inList D (decodeNat v) :=
-  anyF_decode hD fun d a hd => by simp only [eqRaw, Option.some.inj hd]
+    (v : List Bool) : anyF eqRaw v Dw = D.contains (decodeNat v) := by
+  rw [← List.any_beq']
+  exact anyF_decode hD fun d a hd => by
+    rw [eqRaw, Option.some.inj hd, Bool.eq_iff_iff, decide_eq_true_eq, beq_iff_eq]
 
 private theorem witnessRaw_eq {Ew Dw dw uw : List Bool} {E : List (ℕ × ℕ)} {D : List ℕ}
     {d u : ℕ} (hE : bitDecode Ew = some E) (hD : bitDecode (α := List ℕ) Dw = some D)
     (hd : bitDecode (α := ℕ) dw = some d) (hu : bitDecode (α := ℕ) uw = some u) :
-    witnessRaw (delimit Ew ++ Dw) dw uw = (joins E d u && !inList D u) := by
+    witnessRaw (delimit Ew ++ Dw) dw uw = (joins E d u && !D.contains u) := by
   have hj : anyF joinsRaw (delimit dw ++ uw) Ew = joins E d u := by
     unfold joins
     refine anyF_decode hE fun ew e he => ?_
@@ -602,7 +598,7 @@ private theorem witnessRaw_eq {Ew Dw dw uw : List Bool} {E : List (ℕ × ℕ)} 
 
 private theorem coverRaw_eq {Dw ew : List Bool} {D : List ℕ} {e : ℕ × ℕ}
     (hD : bitDecode (α := List ℕ) Dw = some D) (he : bitDecode ew = some e) :
-    coverRaw Dw ew = (inList D e.1 || inList D e.2) := by
+    coverRaw Dw ew = (D.contains e.1 || D.contains e.2) := by
   obtain ⟨a, b⟩ := e
   obtain ⟨h₁, h₂⟩ := natPair_of_decode he
   simp only [coverRaw, eqRaw_any hD, h₁, h₂]
@@ -628,9 +624,10 @@ private theorem checkRaw_eq {x w : List Bool} {i : IndependentDominatingSetInsta
   obtain ⟨hD, hW⟩ := decode_pair_fields hw
   simp only [checkRaw, check]
   rw [sortedRaw_eq hD,
-    all2_decode hD hW (Q := fun d u => joins E d u && !inList D u)
+    all2_decode hD hW (Q := fun d u => joins E d u && !D.contains u)
       fun d u a b hd hu => witnessRaw_eq hE hD hd hu,
-    allF_decode hE (Q := fun e => inList D e.1 || inList D e.2) fun e a he => coverRaw_eq hD he,
+    allF_decode hE (Q := fun e => D.contains e.1 || D.contains e.2) fun e a he =>
+      coverRaw_eq hD he,
     sizeRaw_eq hD, Option.some.inj hN, Option.some.inj hK]
 
 /-! ### The verifier is polynomial-time -/
