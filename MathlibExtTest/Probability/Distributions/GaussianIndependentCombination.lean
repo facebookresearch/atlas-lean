@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Distributions.GaussianLinearCombination
+public import MathlibExt.Probability.Distributions.GaussianIndependentCombination
 
 /-! # Linear combinations of independent Gaussians with unequal means and variances -/
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathlibExtTest.Probability.Distributions.GaussianLinearCombination
+namespace MathlibExtTest.Probability.Distributions.GaussianIndependentCombination
 
 /-- Under the product of `𝓝(1, 1)` and `𝓝(0, 4)`, the combination `z 0 - 2 * z 1` has mean
 `1 * 1 - 2 * 0 = 1` and variance `1 ^ 2 * 1 + 2 ^ 2 * 4 = 17`: the variances add with the squared
@@ -44,4 +44,4 @@ public theorem difference_law :
   rw [hm, hv, hf] at h
   exact h
 
-end MathlibExtTest.Probability.Distributions.GaussianLinearCombination
+end MathlibExtTest.Probability.Distributions.GaussianIndependentCombination
