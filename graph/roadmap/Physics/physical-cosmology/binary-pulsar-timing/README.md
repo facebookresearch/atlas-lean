@@ -23,6 +23,7 @@ The orbital decay of binary pulsars by gravitational radiation: the Peters–Mat
 - [Line-of-sight contribution from Galactic acceleration](galactic-acceleration-contribution.md)
 - [Galactic rotation term for a height-independent rotation curve](galactic-plane-period-correction.md)
 - [Vertical acceleration toward the Galactic plane](vertical-galactic-period-correction.md)
+- [Derivative of a pointwise reciprocal](derivative-of-a-pointwise-reciprocal.md)
 - [Shklovskii contribution to the orbital period derivative](shklovskii-orbital-period-term.md)
 - [Proper motion and distance in the Shklovskii correction](proper-motion-in-milliarcseconds.md)
 - [Combined kinematic correction to the period derivative](binary-kinematic-period-correction.md)

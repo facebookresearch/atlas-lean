@@ -16,7 +16,10 @@ The rate is positive for nonzero transverse motion and zero when $v_T=0$.
 
 ## Proof depends on
 
-None.
+- [Fréchet derivative of the norm at a nonzero point](../../../Analysis/hilbert-spaces/derivatives-of-the-norm/has-fderiv-at-norm.md): apply at the nonzero separation vector.
+- [Fréchet derivative of a composition](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md): compose the norm with the separation path.
+- [Derivative of a pointwise reciprocal](derivative-of-a-pointwise-reciprocal.md): differentiate the reciprocal of the positive distance.
+- [Derivative of a product of functions with values in a normed algebra](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): multiply that reciprocal by each separation coordinate.
 
 ## Sources
 
