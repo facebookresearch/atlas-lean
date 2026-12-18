@@ -11,6 +11,10 @@ The source's claims beyond the statement above. Dayan and Sejnowski conclude (Se
 - [Linear TD(λ) with one weight update per sequence](linear-td-lambda-per-sequence-updates.md)
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 A good expansion adds a page, with a source that settles it, for each of two results:
