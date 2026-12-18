@@ -16,11 +16,13 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.TwoDeliveryTeam
 
-/-- **Expected return to a partner who chooses a delivery probability.** Each of
-three partners gets $v$ if at least two deliver. Conditional on their chosen
-probabilities $x,y,z$ the deliveries are independent. The focal partner pays
-$x^2/2$, whether or not the project succeeds. Two other deliveries suffice;
-when exactly one other partner delivers, the focal delivery is decisive.
+/-- **Expected return to a partner who chooses a delivery probability.** For real
+$v,x,y,z$, $\mathrm{net}(v,x,y,z)=v\,(yz+x(y(1-z)+z(1-y)))-x^2/2$. When
+$x\in[0,1]$ is the focal partner's delivery probability, $y,z\in[0,1]$ are the
+other two partners' probabilities, deliveries are independent and each partner
+gets $v$ if at least two deliver, $yz+x(y(1-z)+z(1-y))$ is the probability that
+at least two deliver, so this is the focal partner's expected return after
+paying $x^2/2$, whether or not the project succeeds.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares unilateral
