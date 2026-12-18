@@ -28,7 +28,7 @@ mixing examples.
 
 - [Genericity of weak mixing](../genericity-of-weak-mixing/README.md): weak mixing, the Cesàro-averaged
   form of mixing, lies between mixing and ergodicity, and Halmos showed it is generic.
-- [Birkhoff ergodic theorem](../birkhoff-ergodic-theorem/README.md): ergodicity, which mixing implies, is
+- [Birkhoff ergodic theorem](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/README.md): ergodicity, which mixing implies, is
   the condition under which time averages equal space averages.
 - [Kolmogorov–Sinai entropy](../kolmogorov-sinai-entropy/README.md): Bernoulli shifts, the basic mixing
   examples, are told apart by their entropy.

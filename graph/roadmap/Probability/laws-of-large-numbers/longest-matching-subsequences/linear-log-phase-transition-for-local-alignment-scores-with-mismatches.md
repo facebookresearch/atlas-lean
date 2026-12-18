@@ -14,11 +14,11 @@ Related results, each stated on its own page for finite penalties $0 \le \mu, \d
 
 - [Azuma's inequality](../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - [Functions of disjoint blocks of independent random variables](../../../Probability/foundations/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md): failure probabilities of local scores on disjoint blocks multiply (Arratia and Waterman 1994, p. 207)
-- [Kingman's subadditive ergodic theorem (nonnegative case)](../../../Dynamics/ergodic-theory/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md): applied to $n - S_n$ in the positive phase (Lemma 3, p. 209)
+- [Kingman's subadditive ergodic theorem (nonnegative case)](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md): applied to $n - S_n$ in the positive phase (Lemma 3, p. 209)
 
 ## Expansion
 
-1. The model, the scoring scheme, the global score $S_t$, and the existence of $a(\mu, \delta)$ by superadditivity of expectations (compare [Fekete's lemma for the expectations of a subadditive cocycle](../../../Dynamics/ergodic-theory/kingman-s-subadditive-ergodic-theorem/tendsto-exp-seq-div.md)).
+1. The model, the scoring scheme, the global score $S_t$, and the existence of $a(\mu, \delta)$ by superadditivity of expectations (compare [Fekete's lemma for the expectations of a subadditive cocycle](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/tendsto-exp-seq-div.md)).
 2. Lemma 1: monotonicity of $a$ in each parameter and the inequality $a(\mu + \varepsilon, \delta + \varepsilon/2) \ge a(\mu, \delta) - \varepsilon$, giving the separating line.
 3. Theorem 2: positivity of the large deviation rate $r(q)$ when $a < 0$ and $q \ge 0$, by the Azuma–Hoeffding inequality outside the corner where both penalties are infinite; in that corner, directly from $P(S_t \ge qt) = P(A_1 = B_1)^t$ for $0 \le q \le 1$ and $0$ for $q > 1$.
 4. Lemma 2 (logarithmic phase, with the factor $2$ gap from independent blocks) and Lemma 3 (linear phase).

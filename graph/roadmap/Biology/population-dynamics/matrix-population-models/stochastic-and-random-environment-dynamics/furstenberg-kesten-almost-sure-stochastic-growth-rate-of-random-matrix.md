@@ -8,7 +8,7 @@ exists almost surely and is deterministic: almost every realization gives the sa
 
 ## Proof depends on
 
-- [Kingman's subadditive ergodic theorem](../../../../Dynamics/ergodic-theory/kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md)
+- [Kingman's subadditive ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md)
 
 ## Expansion
 
