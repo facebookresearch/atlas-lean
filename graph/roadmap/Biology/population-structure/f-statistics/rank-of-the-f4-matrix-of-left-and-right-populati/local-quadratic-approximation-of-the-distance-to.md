@@ -11,7 +11,7 @@ For example, for the unit circle $S\subset\mathbb R^2$, $F=(1,0)$ and $W=I$, $d(
 ## Proof depends on
 
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
-- [Taylor's theorem with little-o remainder in several variables](../../../../Analysis/real-functions/multivariable-calculus/taylor-is-little-o-multivariable.md)
+- [Taylor's theorem with little-o remainder in several variables](../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-is-little-o-multivariable.md)
 
 ## Expansion
 
