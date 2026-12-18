@@ -252,8 +252,10 @@ private theorem selfPlay_gap (M : I → J → ℝ) {T : ℕ} (hT : 1 ≤ T) (p :
         have := colLoss_mem M hp0 hp1 j
         nlinarith [this.1, this.2]
       rw [hp t ht, hq t ht]
-      exact ⟨⟨polynomialWeights_nonneg hr, sum_polynomialWeights hr⟩,
-        ⟨polynomialWeights_nonneg hc, sum_polynomialWeights hc⟩⟩
+      exact ⟨⟨fun i => div_nonneg (weight_pos hr i).le (sum_nonneg fun k _ => (weight_pos hr k).le),
+          sum_polynomialWeights hr⟩,
+        ⟨fun j => div_nonneg (weight_pos hc j).le (sum_nonneg fun k _ => (weight_pos hc k).le),
+          sum_polynomialWeights hc⟩⟩
   refine ⟨avg_mem hT p fun t ht => (hdist t ht).1, avg_mem hT q fun t ht => (hdist t ht).2, ?_⟩
   -- the two players' regrets in the original units
   set A := ∑ t ∈ range T, ∑ i, p t i * ∑ j, q t j * M i j with hA

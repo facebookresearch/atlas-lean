@@ -1,0 +1,46 @@
+# Pseudo-regret of BAST for exponential smoothness
+
+Let $D \ge 1$ and $0 < \beta < 1$, let $N = 2^{D+1} - 1$, let $\delta > 0$ and $0 < \gamma < 1$, let
+$c = \log 2 / \log(1/\gamma)$, write $x^c$ for the
+[real power](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md) of
+$x > 0$, and run [BAST](bast.md) on the binary tree of depth $D$ with the smoothness coefficients
+$\delta_d = \delta \gamma^d$ and any rule among tied children. Let $\eta > 0$ satisfy
+$\delta \gamma^D \le \eta / 3$, and assume that every node $i$ of depth $d < D$ with $\Delta_i \le \eta$ has
+$\mu_i - \mu_j \le \delta_d$ for every leaf $j$ below it. Let $J_\eta$ be the set of leaves $j$ with
+$\Delta_j \le \eta$, and let $n_0$ be as for the [visit counts of BAST](visit-counts-of-bast.md): $n_0(g)$ is the least
+integer $m \ge 1$ with $m > \frac{2}{g^2} \log\big(2N m(m+1)/\beta\big)$. Then with probability at least $1 - \beta$,
+for every $n \ge 1$,
+
+$$
+\bar R_n \le \sum_{i \in J_\eta,\ \Delta_i > 0} \Delta_i\, n_0(\Delta_i) + 2 \Big(\frac{3\delta}{\eta}\Big)^c n_0(\eta/3).
+$$
+
+## Depends on
+
+- [BAST, the bandit algorithm for smooth trees](bast.md)
+- [Bandit tree search on a binary tree](bandit-tree-search.md)
+- [Visit counts of BAST](visit-counts-of-bast.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+
+## Proof depends on
+
+- [Visit counts of BAST](visit-counts-of-bast.md)
+
+## Remarks
+
+The source's claims beyond the statement above. Coquelin and Munos state Theorem 4 in closed form, with
+$\frac{6}{\Delta_i} \log\frac{4N}{\Delta_i^2 \beta}$ for each leaf of $J_\eta$ and
+$\frac{54 (3\delta)^c}{\eta^{2+c}} \log\frac{4N}{\eta^2 \beta}$ for the second term (Theorem 4, p. 7). No source settles this
+claim: the source's proof gives only the weaker form recorded under Sources, and that through a bound on $n_0$ that it
+states without proof. They note that the bound has no explicit
+exponential dependence on $D$, though the factor $1/\Delta$ of its second form, $\Delta$ the smallest gap, can be of
+order $1/\gamma^D$ under the smoothness assumption, and that it improves on Flat UCB when few leaves are within $\eta$
+of the optimum (p. 7).
+
+## Sources
+
+- P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 5, Assumption $A_\eta$ (p. 6), and Theorem 4 and its proof (p. 7).
+  - **The depth $h$.** The page adds the hypothesis $\delta \gamma^D \le \eta/3$, which the source's proof uses.
+  - **The counts.** The page states the bound with the counts of the visit-counts page, before their closed forms. The closed form of the second term that the source's proof gives is $\frac{108 (3\delta)^c}{\eta^{2+c}} \log\frac{36N}{\eta^2 \beta}$, weaker than the printed one.
+  - **Ties.** The page states the bound for every rule among tied children.
