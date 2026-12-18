@@ -141700,6 +141700,8 @@
 "MathlibExt.Probability.InvariantRandomPerfectMatchingAMR11Problem0027Wanted.invariantRandomPerfectMatching_holds": "26f4b2c6203f8ab2",
 "MathlibExt.Probability.InvariantRandomPerfectMatchingAMR11Problem0027Wanted.shiftConfig": "7badb0f0659e5ece",
 "MathlibExt.Probability.IsCopula": "eb1bcaf4df288ab5",
+"MathlibExt.Probability.IsolatedTagCrowdDepth.fibers": "75e4cdf1cb10ab1c",
+"MathlibExt.Probability.IsolatedTagCrowdDepth.mass": "4b95b999842b1a4e",
 "MathlibExt.Probability.IsotropicConstant.FullDimensionalBody": "57a3da4c5da5d115",
 "MathlibExt.Probability.IsotropicConstant.IntrinsicLogConcaveLaw": "f3f5f759c646fab9",
 "MathlibExt.Probability.IsotropicConstant.IsCentrallySymmetric": "bc46fc22764f510b",
