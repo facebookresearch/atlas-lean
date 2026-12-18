@@ -35,53 +35,63 @@ weights $w/Z$ are one; the empirical normalized weights are $1/n$.
 
 ## Depends on
 
+- [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Absolute continuity of one measure with respect to another](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/absolute-continuity.md)
+- [Radon–Nikodym derivative of a measure](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/rn-deriv.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Law of a random element](../../../../Probability/foundations/probability-measures/probability-measure-map.md)
+- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Importance-sampling estimate](is-estimate.md)
-- [Change of measure for importance weights](integral-weight-mul.md)
+- [Monte Carlo estimate](mc-estimate.md)
 
 ## Proof depends on
 
-- [Consistency of ordinary importance sampling](tendsto-is-estimate.md)
-- [Unbiasedness of the Monte Carlo estimate](integral-mc-estimate.md)
-
-## Expansion
-
-The numerator divided by $n$ is the existing ordinary importance estimate
-of $f$ for target $\gamma$; the denominator divided by $n$ is that of $1$.
-Change of measure gives $\int w\,dq=Z$ and
-$\int|wf|\,dq=Z\int|f|\,d\pi<\infty$.
-The existing consistency theorem, applied to these two observables and
-intersecting their two probability-one events, yields limits
-$Z\int f\,d\pi$ and $Z$. Eventually $S_n/n>Z/2$, so the quotient limit
-applies on that event. This reuses the ordinary-importance theorem rather
-than creating a second implementation of its strong law.
-
-For the ESS identities put $Q=\sum_iw_i^2$. Positivity of $S$ gives $Q>0$,
-and
-
-$$S^2-Q=2\sum_{i<j}w_iw_j\ge0,
-\qquad nQ-S^2=\sum_{i<j}(w_i-w_j)^2\ge0.$$
-
-The equality conditions follow term by term. If $q=\pi$, uniqueness of the
-Radon–Nikodym derivative gives $w=Z$ almost everywhere. A countable union
-of null events makes this hold simultaneously for all sample indices;
-then cancel $Z$ and reuse sample-mean unbiasedness.
-
-Zero-weight prefixes can really occur: with $q$ uniform on $\{a,b\}$,
-$\pi=\delta_a$, and $Z=1$, the weights are $2,0$ and
-$\Pr(S_n=0)=2^{-n}$. Thus positivity for every finite sample is not a
-consequence of absolute continuity alone.
-
-A separate quantitative target is the $O(\rho/n)$ bias and mean squared
-error bound for bounded $f$, where $\rho=\mathbb E_q[w^2]/Z^2<\infty$.
-Its explicit constants, hypotheses and zero-denominator convention must
-be checked against the primary source before that result is admitted.
-This page establishes consistency and ESS bounds, not those quantitative
-bounds.
+- [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
+- [Almost everywhere finiteness of the Radon–Nikodym derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/rn-deriv-lt-top.md)
+- [Recovering an absolutely continuous measure from its derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/with-density-rn-deriv-eq.md)
+- [Uniqueness of densities over a σ-finite measure](../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/with-density-eq-iff-of-sigma-finite.md)
+- [A constant density scales a measure](../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/with-density-const.md)
+- [Change of measure for importance weights](integral-weight-mul.md)
+- [Integrability against a nonzero finite multiple of a measure](../../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integrable-smul-measure.md)
+- [Integral against a multiple of a measure](../../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integral-smul-measure.md)
+- [Constant functions are integrable on a finite measure space](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integrable-const.md)
+- [Integral of a constant](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
+- [Two members of an independent family of random variables are independent](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-indep-fun.md)
+- [Importance sampling is consistent](tendsto-is-estimate.md)
+- [Limit of a quotient in a group with zero](../../../../Topology/topological-groups/tendsto-div.md)
+- [Inverse Simpson index](../../../../Biology/bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/community-diversity-and-dissimilarity-indices/inverse-simpson-index.md)
+- [Bounds on inverse Simpson diversity](../../../../Biology/bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/community-diversity-and-dissimilarity-indices/inverse-simpson-bounds.md)
+- [The upper equality case](../../../../Biology/bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/community-diversity-and-dissimilarity-indices/inverse-simpson-eq-card-iff.md)
+- [The lower equality case](../../../../Biology/bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/community-diversity-and-dissimilarity-indices/inverse-simpson-eq-one-iff.md)
+- [Countable conjunction commutes with almost everywhere](../../../../Probability/bayesian-statistics/dirichlet-process/ae-forall-mem-icc.md)
+- [The Monte Carlo estimator is unbiased](integral-mc-estimate.md)
 
 ## Background
 
-- [Strong law via the ergodic theorem](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): applying it to $wf$ and $w$ under the iid product law gives the same two limits.
+- [Tendsto importance Sampling normalized](tendsto-importance-sampling-normalized.md)
+- [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
 ## Sources
 
-- S. Agapiou, O. Papaspiliopoulos, D. Sanz-Alonso and A. M. Stuart, "Importance Sampling: Intrinsic Dimension and Computational Cost", *Statistical Science* 32(3) (2017), 405–431, <https://doi.org/10.1214/17-STS611>. The consistency and ESS arguments above are derived using the linked canonical results.
+- S. Agapiou, O. Papaspiliopoulos, D. Sanz-Alonso and A. M. Stuart,
+  *Importance Sampling: Intrinsic Dimension and Computational Cost*,
+  [arXiv:1511.06196v3](https://arxiv.org/pdf/1511.06196v3) (2017),
+  §2.1, (2.1) for the estimator at positive total weight, and §2.3.2 for
+  the ESS formula, bounds and examples attaining the endpoints. This manuscript
+  is background only. The zero-total value is a convention of this page.
+  The two converses and the first-moment consistency assertion are not attributed
+  to the manuscript. Journal edition: [*Statistical Science* 32(3) (2017), 405–431](https://doi.org/10.1214/17-STS611) (not read; unverified).
+- ATLAS, [particle means](https://github.com/facebookresearch/atlas-lean/blob/6d98c84f17f62e9f402040ac96fee5ca17961253/library/Domains/Biology/Phylogenetics/OnlinePhylogeneticSMC.lean#L132-L137)
+  for the quotient with value zero at zero total, and [effective sample size](https://github.com/facebookresearch/atlas-lean/blob/6d98c84f17f62e9f402040ac96fee5ca17961253/library/Domains/Biology/Phylogenetics/OnlinePhylogeneticSMC.lean#L47-L81)
+  for the raw-weight formula, its identification with inverse Simpson diversity
+  and its bounds. The two inverse Simpson equality criteria above concern the
+  normalized vector $(w_i/S)_{i<n}$.
+- ATLAS, [ordinary importance sampling](https://github.com/facebookresearch/atlas-lean/blob/6d98c84f17f62e9f402040ac96fee5ca17961253/library/CSLibExt/MachineLearning/Sampling/MonteCarlo.lean#L195-L203)
+  for the two separate averages with observables $f$ and $1$, and
+  [Monte Carlo unbiasedness](https://github.com/facebookresearch/atlas-lean/blob/6d98c84f17f62e9f402040ac96fee5ca17961253/library/CSLibExt/MachineLearning/Sampling/MonteCarlo.lean#L64-L83)
+  for the sample mean when $q=\pi$. Neither result asserts the full ratio theorem.
