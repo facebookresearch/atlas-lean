@@ -23,7 +23,7 @@ The index set is not required to be finite.
 
 ## Expansion
 
-Its application here needs $R$, with scalars acting through the Frobenius iterate, to be finite projective; flatness alone is not the arbitrary-intersection argument.
+Lemma 2.3 reduces the intersection identity for a finite projective module to the finite free case by taking a direct summand. Its application here needs $R$, with scalars acting through the Frobenius iterate, to be finite projective; flatness alone is not the arbitrary-intersection argument.
 
 - Prove that for a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) $R$, a [module](../../../../Algebra/modules/module.md) $M$ over $R$ that is [finitely generated](../../../modules/finitely-generated-module.md) and [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md), and every family $(J_i)_{i\in I}$ of [ideals](../../ideal.md) of $R$, $\bigcap_{i\in I}J_iM=(\bigcap_{i\in I}J_i)M$ (stated without proof in Blickle, Mustață and Smith, 2008, §2.1, proof of Lemma 2.3, p. 46).
 - Prove that if an $R$-module $M$ is a direct summand of a finitely generated free $R$-module $P$, and $\bigcap_{i\in I}J_iP=(\bigcap_{i\in I}J_i)P$ for every family $(J_i)_{i\in I}$ of ideals of $R$, then $\bigcap_{i\in I}J_iM=(\bigcap_{i\in I}J_i)M$ for every such family (stated without proof in Blickle, Mustață and Smith, 2008, §2.1, proof of Lemma 2.3, p. 46).
