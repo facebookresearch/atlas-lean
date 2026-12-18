@@ -98,6 +98,21 @@ example : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (W : ℝ≥0
   exact ⟨Ω, _, P, W, ξ, hS, fun i x ↦ exampleModel.integrable_integral_discountedProfit hS
     (measurable_uncurry_of_continuous_of_measurable hc hm) (by norm_num [exampleModel]) i x⟩
 
+/-- On the shocks of the example model, the idiosyncratic shock has mean `x e^{t / 100}`, the
+aggregate shock starts at `y_i` almost surely, and the low regime is left after time `2` with
+probability `e^{-1}`. -/
+example : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
+    (ξ : Ω → ℕ → (Fin 2 → Fin 2) × ℝ), IsShocks P W ξ exampleModel.rate ∧
+      (∀ x t, ∫ ω, exampleModel.idiosyncraticShock W x t ω ∂P = x * Real.exp (t / 100)) ∧
+      (∀ i, ∀ᵐ ω ∂P, exampleModel.aggregateShock ξ i 0 ω = exampleModel.y i) ∧
+      P.real {ω | ENNReal.ofReal 2 < exitTime exampleModel.rate 0 (ξ ω)} = Real.exp (-1) := by
+  obtain ⟨Ω, _, P, W, ξ, hS, -, -, -⟩ := exists_isShocks exampleModel_rate_nonneg
+  refine ⟨Ω, _, P, W, ξ, hS, fun x t ↦ ?_, fun i ↦ exampleModel.ae_aggregateShock_zero hS i, ?_⟩
+  · rw [exampleModel.integral_idiosyncraticShock hS.isBrownianReal.toIsPreBrownianReal]
+    norm_num [exampleModel, div_eq_inv_mul, mul_comm]
+  · rw [hS.measureReal_lt_exitTime 0 (by norm_num)]
+    norm_num [exampleModel]
+
 /-! ### The idiosyncratic shock, the abandonment value and the liquidation value -/
 
 /-- Without volatility the idiosyncratic shock is the deterministic path `x e^{μ t}`. -/
