@@ -14,3 +14,7 @@ Godement–Jacquet global L-functions for GLₙ, general automorphic Langlands a
 - [Generalized Ramanujan–Petersson conjecture for GLₙ](ramanujan-petersson-conjecture-for-gln.md)
 - [Dihedral automorphic induction from quadratic extensions to GL₂](hecke-dihedral-automorphic-induction-gl2.md)
 - [Luo–Rudnick–Sarnak bounds toward the Ramanujan–Petersson conjecture for GLₙ](luo-rudnick-sarnak-bounds-for-gln.md)
+- [Whittaker functionals over a nonarchimedean local field](local-whittaker-functional.md)
+- [Stabilization of the local Whittaker integral for split G₂](g2-whittaker-integral-stabilization.md)
+- [Meromorphic proportionality of split G₂ Whittaker functionals](g2-local-coefficient-proportionality.md)
+- [Shahidi’s local coefficient for split G₂ at a finite place](g2-shahidi-local-coefficient.md)
