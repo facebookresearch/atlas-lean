@@ -8,3 +8,7 @@ Distance and Markov-model identifiability of level-1 networks, recombination sta
 - [Wald space and information geometry of phylogenetic trees](wald-space-information-geometry/README.md)
 - [Recombination detection by substitution density](recombination-detection-by-substitution-density/README.md)
 - [Polynomial-time geodesics in tree space (Owen–Provan)](polynomial-time-geodesics-in-bhv-tree-space-owen-provan-gtp-algorithm.md)
+- [Proper paths in BHV tree space](bhv-proper-path.md)
+- [Local geodesics in CAT(0) spaces are geodesics](cat0-local-geodesics-are-geodesics.md)
+- [Incompatibility graph of two BHV edge sets](bhv-incompatibility-graph.md)
+- [Weighted-cover threshold for a nontrivial BHV refinement](bhv-extension-cover-threshold.md)

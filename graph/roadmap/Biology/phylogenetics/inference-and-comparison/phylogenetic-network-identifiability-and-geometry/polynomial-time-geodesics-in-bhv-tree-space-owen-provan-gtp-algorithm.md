@@ -11,18 +11,26 @@ Condition (P1) makes the orthants $\mathcal O(B_1 \cup \dots \cup B_i \cup A_{i+
 
 ## Depends on
 
+
 - [Tree Space](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space.md)
 - [Bhv Dist](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/bhv-dist.md)
 - [The space of phylogenetic trees is CAT(0)](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
 - [Geodesics in tree space are unique](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-geodesic-unique.md)
+- [Proper paths in BHV tree space](bhv-proper-path.md)
+- [Incompatibility graph of two BHV edge sets](bhv-incompatibility-graph.md)
 
 ## Expansion
 
-1. Tree space, proper paths and their supports, and the length of a path in terms of $\|A_i\|$ and $\|B_i\|$.
-2. Conditions (P1), (P2) and (P3), the representation of the geodesic by a support satisfying (P1) and (P2) (Theorem 2.3), and the characterization Theorem 2.5.
-3. The extension problem and its reduction to minimum-weight vertex cover in a bipartite graph, solved by max-flow.
-4. The GTP algorithm, preservation of (P2) (Lemma 3.4), its correctness and the $O(n^4)$ bound (Theorem 3.5).
-5. The extension to common edges and leaf edges (Section 4).
+1. Derive the proper-path leg description and length formula in terms of the support-block norms (Theorem 2.4).
+2. Show that the geodesic admits a support satisfying (P1) and (P2) (Theorem 2.3), and prove the full (P3) characterization of a proper path, including ties in (P2) (Theorem 2.5).
+3. Complete the Extension Problem decision procedure: pass from the criterion for a specified nontrivial refinement to a minimum-weight-cover test, account for covers with empty blocks and ratios with zero denominators, and justify the bipartite max-flow construction and its running time (Lemma 3.3).
+4. Specify the GTP algorithm from the cone path, show that its minimum-cover refinements preserve (P1) and (P2), in particular the ratio order in Lemma 3.4, and establish correctness and the $O(n^4)$ bound (Theorem 3.5).
+5. Justify the Section 4 extension: split at common interior edges, solve and synchronize the resulting disjoint subtree problems, and reassemble with linear interpolation of common interior and leaf-edge lengths.
+
+## Proof depends on
+
+- [Local geodesics in CAT(0) spaces are geodesics](cat0-local-geodesics-are-geodesics.md)
+- [Weighted-cover threshold for a nontrivial BHV refinement](bhv-extension-cover-threshold.md)
 
 ## Sources
 
