@@ -10,12 +10,15 @@ $$
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../polynomial-ring.md), here over $\mathbb C$, and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), here substitution in one variable.
-- [Finitely many critical values](finite-set-of-critical-value.md) describes critical values as images of derivative zeros; Pakovich, §2 (v3, p. 2), specifies the fixed-point condition and conjugacy by a degree-one polynomial.
+- [Polynomials in one variable over a semiring](../polynomial-ring.md), here over $\mathbb C$, and [Substitution of one univariate polynomial into another](../functional-decomposition-of-polynomials/composition.md).
+- [Complete functional decomposition over a coefficient field](../functional-decomposition-of-polynomials/complete.md) defines indecomposability, here over $\mathbb C$.
+- [Composite numbers](../../../../NumberTheory/primes-primality/composite-numbers/is-composite.md).
+- [Finitely many critical values](finite-set-of-critical-value.md) describes critical values as images of derivative zeros.
 
 ## Proof depends on
 
 - Pakovich, proof of Proposition 2.2 (v3, p. 6), uses the [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md) and factorization over $\mathbb C$ ([Nonconstant complex polynomials have a root](../../../zeros-of-polynomials/real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md)) to analyze the fibers of a putative inner factor above critical points of the outer factor.
+- [Natural degree is multiplicative under polynomial composition](../functional-decomposition-of-polynomials/degree.md) gives $\deg C=\deg G\cdot\deg H$ in the composite-power case.
 
 ## Expansion
 
