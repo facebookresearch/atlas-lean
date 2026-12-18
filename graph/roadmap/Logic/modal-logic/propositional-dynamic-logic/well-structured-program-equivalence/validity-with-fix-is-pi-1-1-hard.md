@@ -1,6 +1,6 @@
 # Validity in well-structured PDL with the fixed-point test is Π¹₁-hard
 
-Consider [well-structured PDL with the fixed-point test](well-structured-pdl-with-fix.md). The page assumes that the sets of atomic programs and atomic propositions are countably infinite. Formulas are identified with natural numbers through a computable coding, and a set of formulas is *$\Pi^1_1$-hard* when every set in $\Pi^1_1$, a class of the [analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), many-one reduces to it, as in [Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md). Then the set of formulas valid over all [PDL models](../propositional-dynamic-logic-pdl/model.md) is $\Pi^1_1$-hard, and so is the set of formulas valid over the PDL models in which every atomic program denotes a partial function.
+Consider [well-structured PDL with the fixed-point test](well-structured-pdl-with-fix.md). The page takes the atomic programs to be $a_0, a_1, a_2, \dots$ and the atomic propositions to be $q_0, q_1, q_2, \dots$, indexed by the natural numbers. Each formula has a natural-number code, given by a computable injective map whose set of codes is decidable and whose decoding is computable, and a set $X$ of formulas is *$\Pi^1_1$-hard* when every set $A \subseteq \mathbb{N}$ in the class $\Pi^1_1$ of the [analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md) many-one reduces to it: some computable function $f : \mathbb{N} \to \mathbb{N}$, which need not be injective, has $n \in A$ exactly when $f(n)$ is the code of a formula in $X$, as in [Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md). Then the set of formulas valid over all [PDL models](../propositional-dynamic-logic-pdl/model.md) is $\Pi^1_1$-hard, and so is the set of formulas valid over the PDL models in which every atomic program denotes a partial function.
 
 ## Remarks
 
@@ -17,6 +17,16 @@ The source's claims beyond the statement above. The source states the theorem fo
 
 - [Recurring neon tiling of the quadrant is Σ¹₁-complete](recurring-neon-tiling-is-sigma-1-1-complete.md)
 - [Boxed iteration as a while loop](boxed-iteration-as-a-while-loop.md)
+
+## Expansion
+
+The source's proof (Section 4, pp. 4–6) needs a page for each of these steps:
+
+- a computable map sending each instance of the [recurring neon tiling problem](recurring-neon-tiling-is-sigma-1-1-complete.md), with tiles $0, \dots, k - 1$, to a formula built from one atomic proposition per tile, four atomic programs for the directions of a grid, and the source's propositions $\mathsf{square}$, $\rho_1$, $\rho_2$ and $\rho_3$ (pp. 4–5);
+- for each instance, the equivalence of three conditions (pp. 5–6): the instance has a solution with the start tile at the origin and neon tiles at infinitely many diagonal positions; the formula holds at some state of a PDL model in which every atomic program denotes an injective partial function; and the formula holds at some state of some PDL model;
+- the passage to validity: a formula is valid over a class of models exactly when its negation holds at no state of any model in the class, so the map sending an instance to the negation of its formula reduces the complement of the recurring neon tiling problem to validity over all PDL models and to validity over those whose atomic programs denote partial functions, and the complement of a $\Sigma^1_1$-complete set is $\Pi^1_1$-complete.
+
+Leads: lemmas of the same shape for other logics, such as [A model of the grid formula gives a tiling of the quadrant](../../epistemic-logic/public-announcement-logic/qpalc-satisfiability/model-of-grid-formula-gives-tiling.md) and [A tiling of the quadrant in which the designated tile stays in the first column gives a model of the grid formula](../../epistemic-logic/public-announcement-logic/qpalc-satisfiability/tiling-gives-model-of-grid-formula.md).
 
 ## Sources
 
