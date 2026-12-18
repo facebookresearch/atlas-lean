@@ -17,13 +17,20 @@ Measured by the number of variables in all axioms, three is minimal: no undecida
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Kripke soundness of intuitionistic propositional logic](../intuitionistic-propositional-logic/kripke-soundness-of-ipc.md)
+- [Bokov's three-variable configuration code](bokov-configuration-code.md)
+- [Bokov's Kripke model for a program and start configuration](bokov-reachability-kripke-model.md)
+- [Bokov's recursive key formulas](bokov-key-formulas.md)
+- [Bokov's axiom encoding a two-register Minsky program](bokov-machine-axiom.md)
 
 ## Expansion
 
-The proof encodes configurations $\langle s, m, n\rangle$ of a Minsky machine by superintuitionistic formulas in three variables, builds a Kripke model refuting the codes of reachable configurations (Section 3.3 of the source), and encodes the instructions of the machine $\mathcal{M}$ by a single formula $A_{\mathcal{M}}$ (Section 3.5). A configuration $\langle t, k, l\rangle$ is reachable from the start configuration $\langle s_0, m_0, n_0\rangle$ if and only if $E_{t,k,l} \to E_{s_0,m_0,n_0}$ is derivable in $\mathbf{Int} + A_{\mathcal{M}}$ (Lemma 3.10, Section 3.6): one direction uses Lemma 3.7, the other Lemma 3.9 with Lemma 3.5 and Kripke soundness of $\mathbf{Int}$; the code alone is never derivable, since the model refutes it and validates $A_{\mathcal{M}}$; choosing a machine and a start configuration with undecidable configuration problem (Theorem 3.2 of the source, due to Minsky) gives an undecidable calculus. A good expansion adds pages for that undecidability of the configuration problem for a fixed Minsky machine and start configuration, and for the source's lemmas on the Kripke model of Section 3.3, the key formulas of Section 3.4 and the encoding of Section 3.5 (Lemmas 3.5, 3.7 and 3.9), which give both directions of the equivalence.
+The configuration code, the frame and its designated valuation, the recursive key formulas, and the single machine axiom are defined in the linked pages. The semantic prerequisites are the refutation properties in the designated model (Lemmas 3.3 and 3.4, including refutation of reachable configuration codes) and the localization of a code refutation under an arbitrary valuation on the frame (Lemma 3.5). The syntactic prerequisites are the auxiliary substitutions $P_{i,j},Q_{i,j}$ and their iteration identities (Lemma 3.6), and the equivalences between configuration codes and instantiated instruction templates, including the zero-register cases (Lemma 3.7). Template refutation bounds (Lemma 3.8) and frame validity of $A_{\mathcal M}$ (Lemma 3.9) are also needed.
+
+Lemma 3.10 remains the reduction step: compose the backwards implications supplied by a finite run using Lemma 3.7; in the other direction, use refutation of the start code, Lemmas 3.5 and 3.9, and Kripke soundness. Finally, the reduction needs a fixed machine and a fixed start configuration whose reachability problem is undecidable (Theorem 3.2, cited by Bokov from Minsky), and the effective map from queried configurations to the implications of Lemma 3.10.
 
 ## Sources
 
