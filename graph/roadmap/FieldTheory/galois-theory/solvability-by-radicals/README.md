@@ -5,6 +5,7 @@
 - [Linear independence of real radicals](linear-independence-of-real-radicals/README.md)
 - [Abel–Ruffini for $S_5$](not-solvable-by-rad-of-gal-iso-s5.md)
 - [Abel–Ruffini theorem](abel-ruffini.md)
+- [Binomial sections](binomial-sections/README.md)
 - [Solvable extensions ↔ solvable groups](solvable-iff-solvable-by-rad.md)
 - [Galois groups of cubic and quartic polynomials](cubic-and-quartic-galois-groups/README.md)
 - [Dynatomic specializations](dynatomic-specializations/README.md)
