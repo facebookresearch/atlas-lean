@@ -107,38 +107,6 @@ private theorem zsCastSub {a b m : ℕ} (hle : b ≤ a) :
     ((a ^ m - b ^ m : ℕ) : ℤ) = (a : ℤ) ^ m - (b : ℤ) ^ m := by
   rw [Nat.cast_sub (Nat.pow_le_pow_left hle m), Nat.cast_pow, Nat.cast_pow]
 
-/-- A prime dividing `a ^ m - b ^ m` in ℤ (with `m ≥ 1`) cannot divide `b`. -/
-private theorem zsCoprime_notDvdB {a b m p : ℕ} (hp : Nat.Prime p)
-    (hcop : Nat.Coprime a b)
-    (hdvd : (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) (hm : 1 ≤ m) : ¬ p ∣ b := by
-  intro hpb
-  have hpbm : (p : ℤ) ∣ (b : ℤ) ^ m :=
-    dvd_pow (Int.natCast_dvd_natCast.mpr hpb) (by omega)
-  have hpam : (p : ℤ) ∣ (a : ℤ) ^ m := by
-    have h := dvd_add hdvd hpbm
-    rwa [sub_add_cancel] at h
-  have hpa : p ∣ a ^ m := Int.natCast_dvd_natCast.mp (by simpa using hpam)
-  have hpa' : p ∣ a := hp.dvd_of_dvd_pow hpa
-  have hgcd : p ∣ Nat.gcd a b := Nat.dvd_gcd hpa' hpb
-  have h1 : Nat.gcd a b = 1 := hcop
-  rw [h1] at hgcd
-  exact hp.not_dvd_one hgcd
-
-/-- A prime dividing `a ^ m - b ^ m` in ℤ (with `m ≥ 1`) cannot divide `a` either,
-once it does not divide `b`. -/
-private theorem zsCoprime_notDvdA {a b m p : ℕ} (hp : Nat.Prime p)
-    (hdvd : (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) (hm : 1 ≤ m)
-    (hpb : ¬ p ∣ b) : ¬ p ∣ a := by
-  intro hpa
-  have hpam : (p : ℤ) ∣ (a : ℤ) ^ m :=
-    dvd_pow (Int.natCast_dvd_natCast.mpr hpa) (by omega)
-  have hpbm : (p : ℤ) ∣ (b : ℤ) ^ m := by
-    have h : (b : ℤ) ^ m = (a : ℤ) ^ m - ((a : ℤ) ^ m - (b : ℤ) ^ m) := by ring
-    rw [h]
-    exact dvd_sub hpam hdvd
-  have hpbm' : p ∣ b ^ m := Int.natCast_dvd_natCast.mp (by simpa using hpbm)
-  exact hpb (hp.dvd_of_dvd_pow hpbm')
-
 /-- `a ^ n - b ^ n` is the product of `zsPhi d a b` over the divisors of `n`. -/
 private theorem zsProd {a b n : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b) :
     (a : ℤ) ^ n - (b : ℤ) ^ n = ∏ d ∈ n.divisors, zsPhi d a b := by
@@ -261,8 +229,8 @@ private theorem zsNoPrim_structure {a b n p k n' : ℕ} [Fact p.Prime]
       rw [zsProd h1n hb]
       exact Finset.dvd_prod_of_mem _ (Nat.mem_divisors_self n (by omega))
     exact dvd_trans hdvd hmem
-  have hpb : ¬ p ∣ b := zsCoprime_notDvdB hp hcop hdvdZ h1n
-  have hpa : ¬ p ∣ a := zsCoprime_notDvdA hp hdvdZ h1n hpb
+  have hpb : ¬ p ∣ b := not_dvd_right_of_prime_dvd_pow_sub_pow hp hcop hdvdZ h1n
+  have hpa : ¬ p ∣ a := not_dvd_left_of_prime_dvd_pow_sub_pow hp hdvdZ h1n hpb
   have hord : orderOf ((a : ZMod p) * ((b : ZMod p))⁻¹) = n' :=
     zsOrder_of_dvd_phi hpb heq hndvd hdvd
   have hk : 1 ≤ k := by
