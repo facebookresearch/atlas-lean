@@ -279,17 +279,22 @@ private lemma disc_cases (p : Disc) : height p = 0 ∨ ∃ v, p = chart v := by
   · exact Or.inl hp
   · exact Or.inr ⟨_, (chart_decode hp).symm⟩
 
+/-- Extension is functorial: extending `g` and then `f` is the same as extending `f ∘ g`. -/
+private lemma extend_extend (f g : Plane → Plane) (p : Disc) :
+    extend f (extend g p) = extend (f ∘ g) p := by
+  obtain h | ⟨v, rfl⟩ := disc_cases p
+  · simp [extend, h]
+  · simp [extend_chart]
+
+/-- Extending the identity of the plane gives the identity of the disc. -/
+private lemma extend_id (p : Disc) : extend id p = p := by
+  by_cases h : height p = 0 <;> simp [extend, h, chart_decode]
+
 private def discAction (f : boundedPlane) : Disc ≃ₜ Disc where
   toFun := extend f.val
   invFun := extend f.val.symm
-  left_inv p := by
-    obtain h | ⟨v, rfl⟩ := disc_cases p
-    · simp [extend, h]
-    · simp [extend_chart]
-  right_inv p := by
-    obtain h | ⟨v, rfl⟩ := disc_cases p
-    · simp [extend, h]
-    · simp [extend_chart]
+  left_inv p := by rw [extend_extend, Homeomorph.symm_comp_self, extend_id]
+  right_inv p := by rw [extend_extend, Homeomorph.self_comp_symm, extend_id]
   continuous_toFun := continuous_extend f.val.continuous f.property
   continuous_invFun := continuous_extend f.val.symm.continuous (boundedPlane.inv_mem f.property)
 
@@ -327,23 +332,16 @@ private def embedPlane : boundedPlane →* boundaryFixingHomeomorphisms where
   map_one' := by
     apply Subtype.ext
     ext p : 1
-    change squareChart.symm (extend _ (squareChart p)) = p
-    rw [← squareChart.symm_apply_apply p]
-    congr 1
-    generalize squareChart p = q
-    obtain h | ⟨v, rfl⟩ := disc_cases q
-    · simp [extend, h]
-    · simp [extend_chart]
+    change squareChart.symm (extend id (squareChart p)) = p
+    rw [extend_id, squareChart.symm_apply_apply]
   map_mul' f g := by
     apply Subtype.ext
     ext p : 1
-    change squareChart.symm (extend _ (squareChart p)) =
-      squareChart.symm (extend _ (squareChart (squareChart.symm (extend _ (squareChart p)))))
-    rw [squareChart.apply_symm_apply]
-    congr 1
-    obtain h | ⟨v, hv⟩ := disc_cases (squareChart p)
-    · simp [extend, h]
-    · simp [hv, extend_chart, Homeomorph.mul_apply]
+    change squareChart.symm (extend (f * g).val (squareChart p)) =
+      squareChart.symm
+        (extend f.val (squareChart (squareChart.symm (extend g.val (squareChart p)))))
+    rw [squareChart.apply_symm_apply, extend_extend]
+    rfl
 
 private lemma embedPlane_injective : Function.Injective embedPlane := by
   intro f g h
