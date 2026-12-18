@@ -91,6 +91,8 @@ Thus in the resonant order $k=\lambda\ge1$ the test includes the cycle coordinat
 
 ## Depends on
 
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the hypothesis that $K$ has characteristic zero.
+- [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) gives the order of an element of $K^\times$, used to define the cycle $E$ of a tree as its elements of order coprime to $p$.
 - [Laurent polynomials](../../../../AlgebraicGeometry/varieties-and-projective-geometry/tropical-varieties/laurent-poly.md) supplies the finite integer-exponent expansion for the component $f_\infty$.
 - [Partial fraction decomposition over $\mathbb{C}$](../rat-func-partial-fractions-complex.md) illustrates the split linear factors; for the given algebraically closed field $K$, §2.1 (v1, pp. 4–5) uses the coefficients of these principal parts away from zero.
 
