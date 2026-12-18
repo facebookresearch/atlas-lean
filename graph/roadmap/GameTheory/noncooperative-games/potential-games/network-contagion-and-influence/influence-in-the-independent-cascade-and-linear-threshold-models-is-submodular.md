@@ -8,7 +8,10 @@ Flip all edge coins upfront; the final active set from $S$ is the reachability c
 
 ## Depends on
 
-- [General threshold, linear threshold and cascade models of influence](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [Linear weights as threshold scores](linear-threshold-score.md)
+- [Independent cascade model](independent-cascade-model.md)
+- [Influence in a threshold process](threshold-influence.md)
+- [Influence in a cascade process](cascade-influence.md)
 - [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
