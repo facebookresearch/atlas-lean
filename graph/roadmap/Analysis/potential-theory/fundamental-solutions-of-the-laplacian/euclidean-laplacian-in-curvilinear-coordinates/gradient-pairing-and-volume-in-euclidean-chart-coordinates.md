@@ -16,7 +16,7 @@ The inverse matrix occurs in the gradient pairing; the determinant in the volume
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): in column-vector notation $\nabla_q U=J^T(\nabla_x u)\circ\Phi$, and likewise for $V$. Contract using $g=J^TJ$.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the volume Jacobian is $|\det J|$. Since $\det(J^TJ)=(\det J)^2$, this is $w$, regardless of orientation.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the volume Jacobian is $|\det J|$. Since $\det(J^TJ)=(\det J)^2$, this is $w$, regardless of orientation.
 
 ## Sources
 

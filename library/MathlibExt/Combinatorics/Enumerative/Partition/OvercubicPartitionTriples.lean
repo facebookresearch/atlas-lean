@@ -142,16 +142,10 @@ private lemma hasProd_linear {f : ℕ → S} {s : S} (h : HasSum f s) :
 
 private lemma hasProd_euler (k : ℕ) (hk : 0 < k) :
     HasProd (fun i : ℕ => (1 : S) - X ^ (k * (i + 1))) (reduce (𝔣 k)) := by
-  have hp : Multipliable fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1)) := by
-    simp_rw [sub_eq_add_neg]
-    apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-    simp only [order_neg, order_X_pow]
-    exact ENat.tendsto_natCast_nhds_top.comp <| Filter.tendsto_atTop_mono
-      (fun i => Nat.le_mul_of_pos_left (i + 1) hk) (Filter.tendsto_add_atTop_nat 1)
   have hc : Continuous reduce :=
     continuous_pi fun d => (continuous_of_discreteTopology (f := fun z : ℤ => (z : ZMod 4))).comp
       (continuous_apply d)
-  simpa [Function.comp_def, qEulerProduct] using hp.hasProd.map reduce hc
+  simpa [Function.comp_def, qEulerProduct] using (hasProd_qEulerProduct k hk.ne').map reduce hc
 
 private lemma double_factor (x g : S) (hg : (1 - x) * g = x) :
     1 - x ^ 2 = (1 - x) ^ 2 * (1 + 2 * g) := by

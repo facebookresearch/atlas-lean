@@ -221,10 +221,6 @@ lemma kwg_card_face_eq_faceCount (P : PlanarZ2Subgraph) :
     _ = nullity P.G + 1 := congrArg (fun n => n + 1) hb
     _ = faceCount P.G := rfl
 
-lemma kwg_card_edge_eq_ncard (P : PlanarZ2Subgraph) :
-    Nat.card (kwg_Edge P) = P.G.edgeSet.ncard :=
-  Nat.card_coe_set_eq P.G.edgeSet
-
 /-! ## B. Split edges and face boundaries -/
 
 /-- The edge `xy` is split by the colouring `c`: `c x ≠ c y`. -/
