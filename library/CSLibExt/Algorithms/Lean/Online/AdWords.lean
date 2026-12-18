@@ -151,7 +151,13 @@ theorem Ledger.step_of_accepted (L : Ledger b) (mode : SpendMode) (row : Fin b �
 on a valid instance). For each bid row in the finite list, `A` sees the whole prefix through that
 row and proposes one bidder or none. Settle the proposal before seeing the next row; neither later
 bids nor later proposals change an earlier assignment. With no rows the initial budgets are
-unchanged, revenue is zero and there are no assignments. -/
+unchanged, revenue is zero and there are no assignments.
+
+Source: Aranyak Mehta, Amin Saberi, Umesh Vazirani and Vijay Vazirani, *AdWords and generalized
+online matching*, Journal of the ACM 54(5), Article 22 (2007), §1 (read in the authors' copy,
+https://people.eecs.berkeley.edu/~vazirani/pubs/adwords.pdf), for queries arriving online, each
+assigned to a bidder, with the total revenue as the objective and the budgets respected; the two
+spending modes and the option of leaving a query unassigned are this definition's conventions. -/
 noncomputable def run (mode : SpendMode) (A : List (Fin b → ℝ) → Option (Fin b))
     (budget : Fin b → ℝ) (rows : List (Fin b → ℝ)) : Ledger b :=
   (CompetitiveFramework.run A rows).foldl
@@ -221,7 +227,13 @@ private def lpMatrix : Matrix (Fin b ⊕ Fin q) (Fin q × Fin b) ℝ :=
 query–bidder pair by `finProdFinEquiv`, in query-major order. The objective coefficient is
 that pair's bid. Constraints are the bidder rows (bounded by their budgets), followed by the
 query rows (bounded by one), with indices given by `finSumFinEquiv`. Empty index types are
-allowed. The program maximizes its objective over nonnegative vectors satisfying these rows. -/
+allowed. The program maximizes its objective over nonnegative vectors satisfying these rows.
+
+Source: Sébastien Lahaie, David M. Pennock, Amin Saberi and Rakesh V. Vohra, *Sponsored Search
+Auctions*, in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game
+Theory*, Cambridge University Press (2007), pp. 699–716, §28.4.1, equation (28.11)
+(not read; unverified), for the fractional relaxation; one row per arrival, with capacity one, is
+this definition's convention. -/
 def primalLP : LinearProgram (q * b) (b + q) where
   c := fun k => I.bid (columnIndex.symm k).1 (columnIndex.symm k).2
   b := Sum.elim I.budget (fun _ => 1) ∘ rowIndex.symm
@@ -258,7 +270,13 @@ def PrimalFeasible (x : Fin q → Fin b → ℝ) : Prop := fractionVector x ∈ 
 
 /-- **Feasible prices in the AdWords dual LP.** The bidder prices `α` and query prices `β` are
 nonnegative, and each query price bounds every bid discounted by its bidder price:
-$\beta_t \geq b_{tj}(1-\alpha_j)$. -/
+$\beta_t \geq b_{tj}(1-\alpha_j)$.
+
+Source: Sébastien Lahaie, David M. Pennock, Amin Saberi and Rakesh V. Vohra, *Sponsored Search
+Auctions*, in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game
+Theory*, Cambridge University Press (2007), pp. 699–716, §28.4.1, the dual of equation (28.11)
+(not read; unverified); the names `α` for bidder prices and `β` for query prices are this
+definition's convention. -/
 structure DualFeasible (α : Fin b → ℝ) (β : Fin q → ℝ) : Prop where
   /-- The bidder prices are nonnegative. -/
   bidder_nonneg : ∀ j, 0 ≤ α j
@@ -308,7 +326,12 @@ noncomputable def primalObjective (x : Fin q → Fin b → ℝ) : ℝ :=
   I.primalLP.objective (fractionVector x)
 
 /-- **Dual AdWords objective.** The value to minimize is the dot product of the right-hand sides
-(budgets and unit query capacities) and their respective prices. -/
+(budgets and unit query capacities) and their respective prices.
+
+Source: Sébastien Lahaie, David M. Pennock, Amin Saberi and Rakesh V. Vohra, *Sponsored Search
+Auctions*, in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game
+Theory*, Cambridge University Press (2007), pp. 699–716, §28.4.1, the dual of equation (28.11)
+(not read; unverified). -/
 noncomputable def dualObjective (α : Fin b → ℝ) (β : Fin q → ℝ) : ℝ :=
   I.primalLP.b ⬝ᵥ priceVector α β
 
