@@ -45,3 +45,7 @@ For countable histories, [importance sampling](../../../../../ComputerScience/ma
 - [The MSMC no-mutation emission weight](msmc-no-mutation-emission.md)
 - [The MSMC emission weight for a singleton in the first pair](msmc-first-pair-singleton-emission.md)
 - [The first-coalescence time law at constant population size](msmc-first-coalescence-time-law.md)
+- [Phase configurations compatible with a diploid genotype](diploid-phase-configurations.md)
+- [Switch-error rate between diploid phase configurations](switch-error-rate.md)
+- [Phase invariance of the SMC++ likelihood](smcpp-phase-invariant-likelihood.md)
+- [The simulated switch-error channel for a haplotype pair](simulated-switch-error-channel.md)
