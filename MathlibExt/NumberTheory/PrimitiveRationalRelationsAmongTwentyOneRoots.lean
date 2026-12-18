@@ -804,10 +804,20 @@ end LenstraRoots
 open LenstraRoots Finset
 
 /-- **Primitive rational relations among the twenty-first roots of unity.**
-The minimally dependent supports among the powers of a primitive twenty-first root of unity
-are precisely the cuts of $K_{3,7}$ with two connected sides. Their primitive integer
-coefficients are $+1$ or $-1$ on the cut, with sign given by its orientation. There are
-$388$ supports in sizes $3,7,8,9,10,11,12,13$ and $20$ classes under simultaneous rotation.
+Let $z$ be a primitive twenty-first root of unity, and regard $z^i$ ($0 \le i < 21$) as the
+edge of $K_{3,7}$ joining vertex $i \bmod 3$ of the part of size $3$ to vertex $i \bmod 7$ of
+the part of size $7$. The sets $S$ of exponents for which $\{z^i : i \in S\}$ is linearly
+dependent over $\mathbb{Q}$ while no proper nonempty subset is are exactly the edge sets of the
+cuts of $K_{3,7}$ whose two sides both induce connected subgraphs. For such a cut, with sides
+$X$ and $Y$, the vector that is $1$ at $i$ when $i \bmod 3 \in X$ and $i \bmod 7 \in Y$, $-1$
+when $i \bmod 3 \in Y$ and $i \bmod 7 \in X$, and $0$ elsewhere is a rational relation among
+the $z^i$ with support exactly the cut. Every rational relation supported in the cut is a
+rational multiple of it, and every integer relation with support the cut whose coefficients
+have no common divisor greater than $1$ is it or its negative. There are $388$ such sets:
+$7, 3, 21, 63, 105, 105, 63, 21$ of sizes $3, 7, 8, 9, 10, 11, 12, 13$. Shifting exponents by
+$t$ modulo $21$ multiplies each $z^i$ by $z^t$. There are $20$ fixed representatives among these
+sets, $1, 1, 1, 3, 5, 5, 3, 1$ of those sizes, no two related by a shift, and every one of the
+$388$ sets is a shift of exactly one of them; so the shifts split the sets into $20$ classes.
 
 Source: H. W. Lenstra, Jr., *Vanishing sums of roots of unity*, Math. Centre Tracts 100/101 (1979),
 [§2, pp. 256–257](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1979d/art.pdf#page=9).
