@@ -21,6 +21,8 @@ Functional and effective multivariate connectivity for multichannel EEG/MEG time
 - [Partial coherence from the inverse spectral density matrix](mvar-partial-coherence-and-inverse-spectral-matrix.md)
 - [Cross-spectral density matrix](cross-spectral-density-matrix.md)
 - [Complex coherency](complex-coherency.md)
+- [Wilson’s positive-frequency splitting](wilson-positive-frequency-splitting.md)
+- [Wilson’s update solves the linearized spectral-factor equation](wilson-linearized-factor-update.md)
 
 ## Related topics
 
