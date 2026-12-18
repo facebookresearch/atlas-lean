@@ -16,12 +16,8 @@ Let $M=(m_{ij})$ be a Coxeter matrix on a set $B$ and let $W(M)$ be its Coxeter 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
 - [The canonical form and simple reflections of a Coxeter matrix](../../coxeter-matrices-and-coxeter-systems/canonical-form-and-simple-reflections.md)
 - [Order of two simple reflections on their coordinate plane](../../coxeter-matrices-and-coxeter-systems/order-of-two-geometric-reflections-on-their-plane.md)
-
-Further prerequisites to separate are described under Expansion.
-
-## Expansion
-
-Attach the sign homomorphism and the extension of the simple-reflection assignment to the geometric representation (Milne, proof of Theorem 2.16, p. 40).
+- [Sign homomorphism of a Coxeter group](coxeter-sign-homomorphism.md)
+- [Geometric representation of a Coxeter group](coxeter-geometric-representation.md)
 
 ## Sources
 
