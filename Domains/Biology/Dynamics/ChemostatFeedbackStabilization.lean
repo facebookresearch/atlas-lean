@@ -38,7 +38,7 @@ target dilution `Dstar > 0` and an equilibrium `(Xstar, Sstar)` at that dilution
 equilibrium of `closedLoopField`, forward solutions from `stateSpace Sin` exist, are unique and
 stay there, solutions on every finite interval stay there too, and the target is Lyapunov stable
 and attracts every forward solution. If `α > 0`, it is locally exponentially stable in the
-maximum norm. For `b = 0` the feedback is `p₀ μ(S) X / Xstar`, and for `p₀ = 1` it is
+maximum norm. For `b = 0` the feedback is `p₀ μ(S) X / Xstar`, and if also `p₀ = 1` it is
 `μ(S) X / Xstar`.
 
 ## Proof
@@ -139,7 +139,7 @@ private theorem extra_self {μ : ℝ → ℝ} {b Sstar δ α : ℝ} (hα : 0 ≤
   have : (0 : ℝ) ^ (1 + α) = 0 := Real.zero_rpow (by linarith)
   simp [extra, Real.rpow_eq_pow, this]
 
-/-- The extra dilution through $\min(s, S^*)$:
+/-- The extra dilution through $\min(s, S^*)$, for $\alpha \ge 0$:
 $u(s) = c\, |\mu(\min(s, S^*)) - \mu(S^*)|^{1+\alpha}$. -/
 private theorem extra_eq_min {μ : ℝ → ℝ} {b Sstar δ α : ℝ} (hα : 0 ≤ α) (s : ℝ) :
     extra μ b Sstar δ α s = δ * b / Real.rpow (μ Sstar) (1 + α) *
@@ -150,7 +150,7 @@ private theorem extra_eq_min {μ : ℝ → ℝ} {b Sstar δ α : ℝ} (hα : 0 �
   · simp [extra, not_le.2 h, min_eq_right h.le, Real.rpow_eq_pow, h0]
 
 /-- The extra dilution is positive below or at $S^*$ where $\mu(s) \ne \mu(S^*)$, for
-$\delta, b > 0$. -/
+$\delta, b > 0$ and $\mu(S^*) > 0$. -/
 private theorem extra_pos {μ : ℝ → ℝ} {b Sstar δ α s : ℝ} (hb : 0 < b) (hδ : 0 < δ)
     (hμ : 0 < μ Sstar) (hs : s ≤ Sstar) (hne : μ s ≠ μ Sstar) : 0 < extra μ b Sstar δ α s := by
   simp only [extra, hs, ↓reduceIte, mul_one]
@@ -342,8 +342,8 @@ private theorem hasDerivWithinAt_Ici_of_Icc {E : Type*} [NormedAddCommGroup E] [
     HasDerivWithinAt f f' (Ici t) t :=
   h.mono_of_mem_nhdsWithin (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1))
 
-/-- **A barrier.** If $f(a) \le M$ and $f' \le 0$ wherever $f > M$ on `[a, b)`, then $f \le M$
-on `[a, b]`. -/
+/-- **A barrier.** If $f$ is continuous on `[a, b]` with right derivative $f'$ at every point of
+`[a, b)`, $f(a) \le M$ and $f' \le 0$ wherever $f > M$ on `[a, b)`, then $f \le M$ on `[a, b]`. -/
 private theorem le_of_deriv_nonpos_of_gt {f f' : ℝ → ℝ} {a b M : ℝ}
     (hf : ContinuousOn f (Icc a b)) (hd : ∀ t ∈ Ico a b, HasDerivWithinAt f (f' t) (Ici t) t)
     (ha : f a ≤ M) (hneg : ∀ t ∈ Ico a b, M < f t → f' t ≤ 0) : ∀ t ∈ Icc a b, f t ≤ M := by
@@ -361,8 +361,9 @@ private theorem le_of_deriv_nonpos_of_gt {f f' : ℝ → ℝ} {a b M : ℝ}
   have := key (ε / (1 + (t - a))) (div_pos hε hc)
   rwa [div_mul_cancel₀ _ hc.ne'] at this
 
-/-- **Grönwall's upper bound.** If $f' \le \kappa f$ on `[a, b)`, then
-$f(t) \le f(a) e^{\kappa (t - a)}$ on `[a, b]`. -/
+/-- **Grönwall's upper bound.** If $f$ is continuous on `[a, b]` with right derivative $f'$ at
+every point of `[a, b)` and $f' \le \kappa f$ there, then $f(t) \le f(a) e^{\kappa (t - a)}$ on
+`[a, b]`. -/
 private theorem le_exp_mul_of_deriv_le {f f' : ℝ → ℝ} {a b κ : ℝ}
     (hf : ContinuousOn f (Icc a b)) (hd : ∀ t ∈ Ico a b, HasDerivWithinAt f (f' t) (Ici t) t)
     (hle : ∀ t ∈ Ico a b, f' t ≤ κ * f t) :
@@ -373,8 +374,9 @@ private theorem le_exp_mul_of_deriv_le {f f' : ℝ → ℝ} {a b κ : ℝ}
     (fun s hs => by simpa using hle s hs) t ht
   simpa [gronwallBound_ε0] using h
 
-/-- **Grönwall's lower bound.** If $f' \ge \kappa f$ on `[a, b)`, then
-$f(a) e^{\kappa (t - a)} \le f(t)$ on `[a, b]`. -/
+/-- **Grönwall's lower bound.** If $f$ is continuous on `[a, b]` with right derivative $f'$ at
+every point of `[a, b)` and $f' \ge \kappa f$ there, then $f(a) e^{\kappa (t - a)} \le f(t)$ on
+`[a, b]`. -/
 private theorem exp_mul_le_of_le_deriv {f f' : ℝ → ℝ} {a b κ : ℝ}
     (hf : ContinuousOn f (Icc a b)) (hd : ∀ t ∈ Ico a b, HasDerivWithinAt f (f' t) (Ici t) t)
     (hle : ∀ t ∈ Ico a b, κ * f t ≤ f' t) :
@@ -750,8 +752,9 @@ end Trap
 
 /-! ### The substrate converges to its target -/
 
-/-- A function whose right derivative stays above $c > 0$ on $[T, \infty)$, $T \ge 0$, is not
-bounded above there. -/
+/-- A function $f$ with derivative $f'$ within $[0, \infty)$ at every $t \ge 0$, so a two-sided
+derivative at every $t > 0$, and with $f' \ge c > 0$ on $[T, \infty)$ for some $T \ge 0$, is not
+bounded above on $[T, \infty)$. -/
 private theorem false_of_deriv_ge {f f' : ℝ → ℝ} {T c B : ℝ} (hT : 0 ≤ T) (hc : 0 < c)
     (hd : ∀ t, 0 ≤ t → HasDerivWithinAt f (f' t) (Ici 0) t)
     (hge : ∀ t, T ≤ t → c ≤ f' t) (hB : ∀ t, T ≤ t → f t ≤ B) : False := by
@@ -1023,9 +1026,11 @@ end Limit
 
 /-! ### A Lyapunov function near the target -/
 
-/-- **The pointwise Lyapunov inequality.** With $S' = k \mu X (S^* - S) + (S_{in} - S) u$ where
-$(S - S^*) u \le 0$, $X = w (S_{in} - S)$ and $w' = w(-\mu (w - w^*) + f)$ with
-$|f| \le L |S - S^*|$, the function $V = (S - S^*)^2 + c (w - w^*)^2$ satisfies
+/-- **The pointwise Lyapunov inequality.** Let $k, w, c > 0$, $0 < \mu_{lo} \le \mu$,
+$0 < \sigma \le S_{in} - S$ and $c L^2 \le k \mu_{lo}^2 \sigma$. With
+$S' = k \mu X (S^* - S) + (S_{in} - S) u$ where $(S - S^*) u \le 0$, $X = w (S_{in} - S)$ and
+$w' = w(-\mu (w - w^*) + f)$ with $|f| \le L |S - S^*|$, the function
+$V = (S - S^*)^2 + c (w - w^*)^2$ satisfies
 $V' \le -w (k \mu_{lo} \sigma (S - S^*)^2 + c \mu_{lo} (w - w^*)^2)$. -/
 private theorem lyap_ineq {k μ μlo σ L c w ws u f Sin S Ss : ℝ}
     (hk : 0 < k) (hμ : μlo ≤ μ) (hμlo : 0 < μlo) (hσ : σ ≤ Sin - S) (hσ0 : 0 < σ)
