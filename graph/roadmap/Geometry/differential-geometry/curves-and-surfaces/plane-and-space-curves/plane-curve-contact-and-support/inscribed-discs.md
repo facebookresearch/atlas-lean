@@ -4,20 +4,27 @@ A bound on how sharply a simple loop bends forces room for a disc somewhere insi
 
 ## Expansion
 
-- Orient the loop with $D$ to the left. At a smooth point $p$ off the base, the closed discs in $D$ tangent there have centres $p+rN$ and form a nested family with a greatest radius $r_p>0$. If $1/r_p>k(p)$, the largest such disc touches the loop at a second point: strict local comparison would otherwise permit a larger disc at the same base point of tangency.
-- To locate a large inscribed disc, start at a smooth point off the base. If its incircle does not osculate, select a boundary arc between consecutive incircle contacts whose interior avoids the base. Take the arc’s midpoint. Its incircle cannot meet the far arc of the old circle: reaching it and returning would give two further intersections with the other arc, hence three common points of distinct circles. The midpoint incircle either osculates or has another contact on the selected boundary arc. Passing to the subarc from the midpoint to the first such contact at least halves the length. Both contacts thus stay on a single parameter interval, which may have the loop base as an endpoint.
-- For the two ends $p,q$ of each such arc and the disc of radius $r$ centred at $p+rN(p)$, the circle equation gives $1/r=2\langle q-p,N(p)\rangle/|q-p|^2$. In an infinite chain the two ends converge in arclength to one parameter $s_*$. Taylor expansion along that branch (one-sided if $s_*$ is an interval endpoint) makes the quotient tend to $k(s_*)$. All discs lie in the same bounded region, so $1/r$ is bounded below by a positive constant. Thus $k(s_*)>0$, the radii tend to $1/k(s_*)$, and the centres tend to $c(s_*)+N(s_*)/k(s_*)$. The limiting closed disc lies in $D$ and osculates that branch; no distinct second contact need survive. At a nonsmooth seam this does not identify the osculating circles of the two incident branches.
-- If $|k|\le1$ on the interval, $D$ contains a closed unit disc (its interior lies in the Jordan interior). A disc obtained at finite osculation or in the one-sided limit has radius at least one. This existence statement does not say that an arbitrary locally trapped disc can be enlarged continuously to that size.
-- For a smooth regular loop in a closed unit disc, not necessarily simple, $|k|\ge1$ somewhere. The same bound holds in a closed strip of width two for a smooth regular closed curve, and in a closed triangle of inradius one for a smooth closed curve.
-- Suppose two distinct embedded circular arcs of signed curvature $+1$ run from $x$ to $y$, with different lengths and otherwise disjoint. A smooth regular arc lying in the closed region they enclose, with both endpoints on the shorter circular arc, attains $|k|\ge1$.
-- Let $F$ be a closed Jordan region of inradius $R>0$, the largest radius of a disc it contains. Any smooth regular closed plane curve in $F$ has some $|k|\ge 1/R$; it need not be the boundary of $F$ or itself be simple.
-- If $\partial D$ is a smooth regular simple closed curve with $|k|\le1$, its interior contains two disjoint **open** unit discs if and only if $\operatorname{diam}(\partial D)\ge4$. The endpoint value four is included. The closures may touch one another and may meet $\partial D$: a round disc of radius two realises the threshold.
+- With $D$ on the left, every closed disc in $D$ tangent at a smooth point $p$ away from the base has centre $p+rN(p)$, where $N(p)$ is the inward unit normal. These discs are nested and the greatest radius is attained and positive. At that radius, strict curvature comparison gives the second-contact criterion.
+- Start at a smooth point away from the base. If its incircle is not osculating, use the isolated contact at the starting point and the existence of another contact to choose an arc between consecutive contacts whose interior avoids the base. The midpoint separation uses the fact that reaching the far circular arc and returning would force two further intersections with the other circular arc, giving three common points of distinct circles. Unless the midpoint incircle osculates, take the subarc from the midpoint to the first contact in a direction with another contact. This operation at least halves the length. Iterate on the same parameter interval, which may have the base as an endpoint.
+- For arc endpoints $p,q$ and an inscribed disc of radius $r$ centred at $p+rN(p)$, the circle equation gives $1/r=2\langle q-p,N(p)\rangle/|q-p|^2$. Along an infinite nested chain the endpoint parameters converge in arclength to one parameter $s_*$. Taylor expansion along that branch, one-sided at an interval endpoint, makes the quotient converge to $k(s_*)$. Boundedness of $D$ bounds $1/r$ away from zero, so $k(s_*)>0$, the radii converge to $1/k(s_*)$, and the centres converge to $c(s_*)+N(s_*)/k(s_*)$. The limiting closed disc lies in $D$ and osculates the chosen branch. A distinct second contact need not survive, and the two branches at a nonsmooth base need not have the same osculating circle.
+- If $|k|\le 1$ on the parameter interval, finite osculation or the one-sided limit gives an inscribed disc of radius at least one. Thus $D$ contains a closed unit disc whose interior lies in the Jordan interior. This is an existence claim, not a continuous enlargement claim for an arbitrary locally trapped disc.
+- A smooth regular loop in a closed unit disc has $|k|\ge 1$ somewhere, even if it is not simple. The same bound holds for smooth regular closed curves in a closed strip of width two or a closed triangle of inradius one.
+- Suppose two distinct embedded circular arcs of signed curvature $+1$ join $x$ to $y$, have different lengths, and meet only at $x$ and $y$. A smooth regular arc in the closed region they enclose, with both endpoints on the shorter circular arc, has $|k|\ge 1$ somewhere.
+- If $F$ is a closed Jordan region with inradius $R>0$, any smooth regular closed plane curve contained in $F$ has $|k|\ge 1/R$ somewhere. The curve need not be simple or equal to $\partial F$.
+- If $\partial D$ is a smooth regular simple closed curve with $|k|\le 1$, its interior contains two disjoint open unit discs exactly when $\operatorname{diam}(\partial D)\ge 4$. Equality is included: a round disc of radius two attains it. The closures of the unit discs may touch each other and may meet $\partial D$.
 
 ## Depends on
 
 - [Comparing two branches on one side of a tangent](side-of-contact.md)
 - [The circle of contact and its radius](offsets-and-centres.md)
 - [Inradius as a supremum of radii of inscribed discs](../../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
+
+## Proof depends on
+
+- [Incircle at a smooth boundary point](incircle-at-a-boundary-point.md)
+- [A strict curvature gap forces a second incircle contact](incircle-second-contact.md)
+- [The midpoint incircle cannot reach past the selected contact arc](midpoint-incircle-separation.md)
+- [A nonosculating midpoint incircle yields a half-length contact arc](midpoint-incircle-halving.md)
 
 ## Sources
 
