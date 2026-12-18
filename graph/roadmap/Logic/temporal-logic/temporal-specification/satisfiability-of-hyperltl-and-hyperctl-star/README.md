@@ -13,3 +13,5 @@ The satisfiability, realizability and alternation-level problems of HyperLTL and
 - [Transposition exchanges row and column recurrence in triangular tilings](transpose-recurring-triangle-tilings.md)
 - [Marked HyperLTL traces encode recurring triangular tilings](triangular-tilings-to-hyperltl.md)
 - [The Σ¹₁ upper bound for HyperLTL over ultimately periodic traces](periodic-hyperltl-sigma-1-1-upper-bound.md)
+- [The HyperLTL trace-dependence predicate](hyperltl-trace-dependence.md)
+- [Encoding split-input LTL synthesis in universal HyperLTL](split-input-synthesis-to-hyperltl.md)
