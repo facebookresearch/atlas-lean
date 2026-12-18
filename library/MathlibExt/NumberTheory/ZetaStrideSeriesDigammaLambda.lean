@@ -871,7 +871,7 @@ public theorem tendsto_strideSums_dirichletLambda (q t : ℕ) (hq : 0 < q)
   ring
 
 /-- **Higher-power stride series for the Dirichlet eta function.** Let $q, t \ge 1$ be integers,
-let $p \ge 0$ be an even integer, and let $T_{q,t}(n)$ denote the signed stride sum. Then the
+let $p \in \mathbb{N}$, and let $T_{q,t}(n)$ denote the signed stride sum. Then the
 partial sums
 $$\sum_{n=1}^{N} (-1)^{n+1} \frac{n^{p+1} + (n+q)^{p+1}}{(n(n+q))^{p+1}} T_{q,t}(n)$$
 converge, as $N \to \infty$, to $\eta(p+t+1)$, where $\eta(s) = \sum_{n \ge 1} (-1)^{n+1} n^{-s}$
@@ -881,12 +881,11 @@ Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riem
 Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 5,
 equation (40). -/
 public theorem tendsto_strideSignedSum_dirichletEta_add (q t p : ℕ) (hq : 0 < q)
-    (ht : 0 < t) (hp : Even p) :
+    (ht : 0 < t) :
     Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
         (-1 : ℝ) ^ n * (((n : ℝ) + 1) ^ (p + 1) + ((n : ℝ) + 1 + q) ^ (p + 1)) /
           (((n : ℝ) + 1) * ((n : ℝ) + 1 + q)) ^ (p + 1) * strideSignedSum q t (n + 1))
       atTop (𝓝 (∑' n : ℕ, (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (p + t + 1))) := by
-  let _ := hp
   let s (n : ℕ) := (-1 : ℝ) ^ n * strideSignedSum q t (n + 1)
   let f (n : ℕ) := s n / ((n : ℝ) + 1) ^ (p + 1)
   let g (n : ℕ) := (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (p + t + 1)

@@ -338,7 +338,7 @@ private lemma tcc_card_aux (k : ℕ) (hk : 2 ≤ k) (P : ℤ → ℕ)
 
 /--
 **Generalized Pell numbers count compositions with two-colored ones.** Let $k \ge 2$ and
-$n \ge 1$ be natural numbers, and let $(P_m)_{m \in \mathbb{Z}}$ be natural numbers with $P_m = 0$
+$n$ be natural numbers, and let $(P_m)_{m \in \mathbb{Z}}$ be natural numbers with $P_m = 0$
 for $2 - k \le m \le 0$, $P_1 = 1$, and $P_m = 2P_{m-1} + P_{m-2} + \dots + P_{m-k}$ for all
 $m \ge 2$. Then the number of compositions of $n$ into parts from $\{1, \dots, k\}$, where each
 part equal to $1$ carries one of two colors, equals $P_{n+1}$.
@@ -351,7 +351,7 @@ https://cs.uwaterloo.ca/journals/JIS/VOL23/Bravo/bravo4.tex.
 Proves `Wanted` entry `generalized_pell_eq_two_colored_compositions`.
 -/
 theorem generalized_pell_eq_two_colored_compositions
-    (k n : ℕ) (hk : 2 ≤ k) (hn : 1 ≤ n)
+    (k n : ℕ) (hk : 2 ≤ k)
     (P : ℤ → ℕ)
     (hPzero : ∀ m : ℤ, 2 - (k : ℤ) ≤ m → m ≤ 0 → P m = 0)
     (hPone : P 1 = 1)
@@ -362,7 +362,6 @@ theorem generalized_pell_eq_two_colored_compositions
       c : Σ ℓ : Fin (n + 1), Fin ℓ → Fin (k + 1) |
         ∑ j : Fin c.1, (if (c.2 j).val ≤ 1 then 1 else (c.2 j).val) = n
     } = P ((n + 1 : ℕ) : ℤ) := by
-  have _hn' := hn
   have key : ∀ m : ℕ, (tccFin k m).card = P (((m + 1 : ℕ)) : ℤ) := by
     have hkey := tcc_card_aux k hk P hPzero hPone hPrec
     intro m
