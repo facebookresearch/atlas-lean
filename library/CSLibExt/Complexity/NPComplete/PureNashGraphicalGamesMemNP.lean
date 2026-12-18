@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Sections
@@ -656,17 +657,6 @@ private theorem natAt {x : List Bool} {ns : List ℕ} (h : bitDecode x = some ns
   · rw [frameAt_eq_nil h (by omega), List.getD_eq_default _ _ (by omega)]
     rfl
 
-private theorem decode_cons {a r : List Bool} {ns : List ℕ} (h : bitDecode r = some ns) :
-    bitDecode (α := List ℕ) (delimit a ++ r) = some (decodeNat a :: ns) := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
-  change (undelimitBlocks ((a :: ps).map delimit).flatten).bind _ = _
-  rw [undelimitBlocks_flatten_delimit]
-  change (a :: ps).mapM bitDecode = _
-  rw [List.mapM_cons]
-  have : ps.mapM (bitDecode (α := ℕ)) = some ns := List.mapM_eq_some_iff_forall₂.2 hf
-  simp [this]
-  rfl
-
 private theorem decode_afterFrame {k : List Bool} {ks : List ℕ} (h : bitDecode k = some ks) :
     bitDecode (α := List ℕ) (afterFrame k) = some ks.tail := by
   obtain ⟨ps, rfl, hf⟩ := list_parts h
@@ -816,7 +806,8 @@ private theorem nashRaw_eq {σR p NB T : List Bool} {σ nb : List ℕ} {tbl : Li
   intro e cell he
   obtain ⟨hk, hu⟩ := decode_pair_fields he
   simp only [nashRaw, firstFrame_delimit, afterFrame_delimit,
-    keyEqRaw_eq hσ (decode_cons hNB) hk]
+    keyEqRaw_eq hσ (show bitDecode (α := List ℕ) (delimit p ++ NB) = some (decodeNat p :: nb) by
+      rw [decode_list_delimit, hNB]; rfl) hk]
   congr 1
   rw [allF_decode hT]
   intro e' cell' he'
@@ -854,7 +845,10 @@ private theorem playerOkRaw_eq {X σR MR UR p : List Bool} {i : PureNashGraphica
     (hU : bitDecode UR = some U) :
     playerOkRaw X σR MR UR p = playerOk i σ (decodeNat MR) U (decodeNat p) := by
   obtain ⟨hA, hNB, hT⟩ := player_raw hX p
-  have hSC := decode_cons (a := p) hNB
+  have hSC : bitDecode (α := List ℕ) (delimit p ++ nbR X p) =
+      some (decodeNat p :: neighbours i (decodeNat p)) := by
+    rw [decode_list_delimit, hNB]
+    rfl
   have hA0 : (actR X p).isEmpty = decide (numActions i (decodeNat p) = 0) := by
     rw [← hA, Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff, decodeNat_eq_zero_iff]
   simp only [playerOkRaw, playerOk, hA0, hA, natAt hσ, countCheck_nats hNB, countCheck_keys hT,
@@ -1098,21 +1092,6 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem size_le_self (n : ℕ) : n.size ≤ n := Nat.size_le.2 n.lt_two_pow_self
-
-private theorem length_encode_nats_le (ns : List ℕ) (B : ℕ) (h : ∀ v ∈ ns, v ≤ B) :
-    (bitEncode ns).length ≤ ns.length * (2 * B + 1) := by
-  induction ns with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons v ns ih =>
-    have hv := h v (by simp)
-    have hns := ih fun u hu => h u (by simp [hu])
-    change (delimit (bitEncode v) ++ bitEncode ns).length ≤ _
-    have hs : (bitEncode v).length ≤ B :=
-      (BinaryNatEncoding.length_encodeNat v).trans_le ((size_le_self v).trans hv)
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
-
 -- Each player's number of actions is at most the number of cells of its table.
 private theorem numActions_le_length_table {i : PureNashGraphicalGamesInstance} (hw : WellFormed i)
     {p : ℕ} (hp : p < i.length) : numActions i p ≤ (table i p).length := by
@@ -1172,18 +1151,18 @@ private theorem length_certificate_le {x : List Bool} {i : PureNashGraphicalGame
       exact List.mem_map_of_mem (List.getElem_mem hp)
     have := List.le_sum_of_mem this
     omega
-  have hσ := length_encode_nats_le (List.ofFn fun p => (σ p : ℕ)) M (by
-    intro v hv
-    obtain ⟨p, rfl⟩ := List.mem_ofFn.1 hv
-    exact ((σ p).2.trans_le (haM p p.2)).le)
-  have hU := length_encode_nats_le (List.range M) M fun v hv => (List.mem_range.1 hv).le
+  have hσ := bounded_nat_list_encode_length_le (List.ofFn fun p => (σ p : ℕ)) M
+    (by simp [hM]) (by
+      intro v hv
+      obtain ⟨p, rfl⟩ := List.mem_ofFn.1 hv
+      exact (σ p).2.trans_le (haM p p.2))
+  have hU := bounded_nat_list_encode_length_le (List.range M) M (by simp)
+    fun v hv => List.mem_range.1 hv
   have hMs : (bitEncode M).length ≤ M :=
-    (BinaryNatEncoding.length_encodeNat M).trans_le (size_le_self M)
+    (BinaryNatEncoding.length_encodeNat M).trans_le (Nat.size_le.2 M.lt_two_pow_self)
   change (delimit (bitEncode (List.ofFn fun p => (σ p : ℕ))) ++
     (delimit (bitEncode M) ++ bitEncode (List.range M))).length ≤ _
-  simp only [List.length_append, length_delimit, List.length_ofFn, List.length_range] at hσ hU ⊢
-  have h1 : i.length * (2 * M + 1) ≤ x.length * (2 * x.length + 1) :=
-    Nat.mul_le_mul (by omega) (by omega)
+  simp only [List.length_append, length_delimit]
   have h2 : M * (2 * M + 1) ≤ x.length * (2 * x.length + 1) := Nat.mul_le_mul hML (by omega)
   nlinarith
 
