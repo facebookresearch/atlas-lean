@@ -55,9 +55,10 @@ def linearYonedaSourceMap : Q.linearYonedaComplex R Y ⟶ P.linearYonedaComplex 
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro k
-    change P.complex.d j i ≫ (φ.hom.f i ≫ k) =
-      φ.hom.f j ≫ (Q.complex.d j i ≫ k)
-    rw [← φ.hom.comm_assoc]
+    let k' : Q.complex.X i ⟶ Y := k
+    change P.complex.d j i ≫ (φ.hom.f i ≫ k') =
+      φ.hom.f j ≫ (Q.complex.d j i ≫ k')
+    exact (φ.hom.comm_assoc j i k').symm
 
 /-- The native source complex map uses exactly the original degree component of the lift. -/
 @[simp]
@@ -72,9 +73,14 @@ def linearYonedaSourceCyclesMap (n : ℕ) :
     ((((linearYonedaSourceMap R P Q φ Y).f n).hom.comp
       (((Q.linearYonedaComplex R Y).sc n).g.hom).ker.subtype).codRestrict
         (((P.linearYonedaComplex R Y).sc n).g.hom).ker (fun k => by
-          have hk : Q.complex.d ((ComplexShape.up ℕ).next n) n ≫ k.val = 0 := k.property
-          change P.complex.d ((ComplexShape.up ℕ).next n) n ≫ (φ.hom.f n ≫ k.val) = 0
-          rw [← φ.hom.comm_assoc, hk, Category.comp_zero]))
+          let k' : Q.complex.X n ⟶ Y := k.val
+          have hk : Q.complex.d ((ComplexShape.up ℕ).next n) n ≫ k' = 0 := k.property
+          change P.complex.d ((ComplexShape.up ℕ).next n) n ≫ (φ.hom.f n ≫ k') = 0
+          calc
+            _ = φ.hom.f ((ComplexShape.up ℕ).next n) ≫
+                (Q.complex.d ((ComplexShape.up ℕ).next n) n ≫ k') :=
+              (φ.hom.comm_assoc ((ComplexShape.up ℕ).next n) n k').symm
+            _ = 0 := by rw [hk, Limits.comp_zero]))
 
 /-- The actual kernel map retains the original lifted coefficient arrow. -/
 @[simp]
@@ -94,20 +100,36 @@ def linearYonedaSourceHomologyMapData (n : ℕ) :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro k
+    let k' : (((Q.linearYonedaComplex R Y).sc n).g.hom).ker := k
+    change φ.hom.f n ≫ (k'.val : Q.complex.X n ⟶ Y) =
+      φ.hom.f n ≫ (k'.val : Q.complex.X n ⟶ Y)
     rfl
   commf' := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro k
+    let k' : Q.complex.X ((ComplexShape.up ℕ).prev n) ⟶ Y := k
     apply Subtype.ext
-    change φ.hom.f n ≫ (Q.complex.d n ((ComplexShape.up ℕ).prev n) ≫ k) =
-      P.complex.d n ((ComplexShape.up ℕ).prev n) ≫ (φ.hom.f ((ComplexShape.up ℕ).prev n) ≫ k)
-    exact φ.hom.comm_assoc n ((ComplexShape.up ℕ).prev n) k
+    change φ.hom.f n ≫ (Q.complex.d n ((ComplexShape.up ℕ).prev n) ≫ k') =
+      P.complex.d n ((ComplexShape.up ℕ).prev n) ≫
+        (φ.hom.f ((ComplexShape.up ℕ).prev n) ≫ k')
+    exact φ.hom.comm_assoc n ((ComplexShape.up ℕ).prev n) k'
   commπ := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro k
-    exact mk₀_comp_extMk k.val (n + 1) rfl (Q.linearYonedaCocycle_closed R Y n k) φ
+    let k' : (((Q.linearYonedaComplex R Y).sc n).g.hom).ker := k
+    let c : Q.complex.X n ⟶ Y := k'.val
+    have hc : Q.complex.d (n + 1) n ≫ c = 0 :=
+      Q.linearYonedaCocycle_closed R Y n k'
+    have hp : P.complex.d (n + 1) n ≫ (φ.hom.f n ≫ c) = 0 := by
+      calc
+        _ = φ.hom.f (n + 1) ≫ (Q.complex.d (n + 1) n ≫ c) :=
+          (φ.hom.comm_assoc (n + 1) n c).symm
+        _ = 0 := by rw [hc, Limits.comp_zero]
+    change (Ext.mk₀ f).comp (Q.extMk c (n + 1) rfl hc) (zero_add n) =
+      P.extMk (φ.hom.f n ≫ c) (n + 1) rfl hp
+    exact mk₀_comp_extMk c (n + 1) rfl hc φ
 
 /-- The actual specified-source homology map intertwines the original native Ext comparisons. -/
 @[reassoc]
