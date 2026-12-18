@@ -10,3 +10,5 @@
 - [Threshold passages of a one-dimensional diffusion](threshold-passages-and-overshoot-free-paths.md)
 - [Brownian local time, Ray–Knight theorems, and Itô excursion theory](brownian-local-time-and-excursions/README.md)
 - [Persistence exponents, Brownian excursions, Airy area, and Feynman–Kac functionals](persistence-and-brownian-functionals/README.md)
+- [Killed transition kernel of the neutral Wright–Fisher diffusion](neutral-wright-fisher-killed-kernel.md)
+- [Mutation h-transform of the killed neutral Wright–Fisher kernel](neutral-wf-mutation-h-transform.md)
