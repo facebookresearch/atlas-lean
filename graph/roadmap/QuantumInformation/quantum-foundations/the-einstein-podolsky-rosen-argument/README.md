@@ -30,3 +30,4 @@
 
 - [Represents](represents.md)
 - [Incompleteness](incompleteness.md)
+- [Greenberger–Horne–Shimony–Zeilinger: Bell's theorem without inequalities](ghz-bell-theorem-without-inequalities.md)

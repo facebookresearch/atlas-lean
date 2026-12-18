@@ -23,6 +23,8 @@
 - [Standard Grover iteration count](floor-iterations.md)
 - [One Grover iteration suffices when a quarter is marked](one-step-success-of-four-mul-card-eq.md)
 - [Grover's algorithm as a query algorithm with $t$ marked items](remaining-clauses-of-grover-as-a-unitary-query-algorithm-wit.md)
+- [Brassard–Høyer–Mosca–Tapp: quantum amplitude estimation](brassard-hoyer-mosca-tapp-amplitude-estimation.md)
+- [Montanaro: quadratic quantum speedup of Monte Carlo estimation](montanaro-quantum-monte-carlo-speedup.md)
 
 ## Related topics
 

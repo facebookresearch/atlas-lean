@@ -10,6 +10,7 @@ LOCC and separable operations, Nielsen's majorization theorem for pure-state tra
 - [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md)
 - [Entanglement cost equals regularized entanglement of formation](entanglement-cost-equals-regularized-entanglement-of-formation.md)
 - [Hashing inequality for distillation and bound entanglement of PPT states](hashing-bound-and-bound-entanglement-of-ppt-states.md)
+- [Wootters: closed formula for the entanglement of formation of two qubits](wootters-two-qubit-entanglement-of-formation.md)
 
 ## Related topics
 

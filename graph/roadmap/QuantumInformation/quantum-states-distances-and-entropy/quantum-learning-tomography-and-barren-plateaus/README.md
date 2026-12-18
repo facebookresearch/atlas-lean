@@ -22,6 +22,7 @@ Collective and single-copy quantum state tomography complexity, the quantum Cher
 - [Concentration of entanglement entropy for Haar-random states](concentration-of-observables-and-entanglement-entropy-for-haar-random-states.md)
 - [Quantum process tomography and diamond-norm channel learning](quantum-process-tomography-and-channel-learning-complexity.md)
 - [Choi-state and diamond-norm distances are equivalent up to the dimension](choi-state-and-diamond-norm-distances-are-equivalent.md)
+- [Brandão–Harrow–Horodecki: local random quantum circuits are approximate polynomial designs](brandao-harrow-horodecki-random-circuit-designs.md)
 
 ## Related topics
 

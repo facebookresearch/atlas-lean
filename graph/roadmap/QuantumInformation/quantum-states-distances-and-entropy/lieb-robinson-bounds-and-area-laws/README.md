@@ -14,6 +14,9 @@ Qudit frustration-free local Hamiltonians and spectral gaps, lattice spin system
 - [Sub-exponential improved 1D area law for frustration-free systems](improved-1d-area-law-for-frustration-free-systems.md)
 - [Rényi area law implies efficient matrix product state approximation](area-law-implies-efficient-mps-approximation.md)
 - [Polynomial-time randomized algorithm for 1D gapped ground states (LVV)](polynomial-time-algorithm-for-gapped-1d-ground-states.md)
+- [Brandão–Horodecki: exponential decay of correlations implies an area law in one dimension](brandao-horodecki-decay-implies-area-law.md)
+- [Wolf–Verstraete–Hastings–Cirac: area law for mutual information in thermal states](wolf-verstraete-hastings-cirac-thermal-area-law.md)
+- [Bravyi–Hastings–Verstraete: Lieb–Robinson bounds and the generation of topological order](bravyi-hastings-verstraete-order-generation.md)
 
 ## Related topics
 

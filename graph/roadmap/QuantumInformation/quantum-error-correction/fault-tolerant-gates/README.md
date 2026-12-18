@@ -26,6 +26,8 @@ be distilled, while mixtures of stabilizer states give no advantage.
 - [Gate teleportation](gate-teleportation.md)
 - [Universality from transversal gates and gauge fixing](universality-from-transversal-gates-and-gauge-fixing.md)
 - [Robustness of magic](robustness-of-magic.md)
+- [Bravyi–König: topologically protected gates of $D$-dimensional stabilizer codes lie in the Clifford hierarchy](bravyi-koenig-constant-depth-logical-gates.md)
+- [Pastawski–Yoshida: fault-tolerant logical gates in codes with large distance](pastawski-yoshida-logical-gates-subsystem.md)
 
 ## Related topics
 

@@ -53,3 +53,8 @@
 - [Upper bound from uncontrolled phase queries](query-complexity-le-of-uncontrolled-phas.md)
 - [Lower bound from controlled phase queries](le-query-complexity-of-controlled-phase.md)
 - [Upper bound for value queries](value-query-complexity-le.md)
+- [Aaronson–Ben-David–Kothari–Rao–Tal: $D(f) = O(Q(f)^4)$ for total Boolean functions](abkrt-deterministic-vs-quantum-query-quartic.md)
+- [Aaronson–Ben-David–Kothari: cheat-sheet separations of quantum and classical query complexity](aaronson-ben-david-kothari-cheat-sheets.md)
+- [Ambainis: polynomial degree does not characterize quantum query complexity](ambainis-polynomial-degree-vs-quantum-query.md)
+- [Klauck–Špalek–de Wolf: strong direct product theorem for quantum search](klauck-spalek-de-wolf-direct-product.md)
+- [Lee–Roland: strong direct product theorem for quantum query complexity](lee-roland-strong-direct-product.md)

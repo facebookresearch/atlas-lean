@@ -11,3 +11,4 @@
 - [Channel eq of phase Equivalent](channel-eq-of-phase-equivalent.md)
 - [Of Unitary encoded Hadamard](of-unitary-encoded-hadamard.md)
 - [Circuit Channel eq of Legacy](circuit-channel-eq-of-legacy.md)
+- [Quantum computational models and complexity classes](quantum-computation-models-and-classes/README.md)
