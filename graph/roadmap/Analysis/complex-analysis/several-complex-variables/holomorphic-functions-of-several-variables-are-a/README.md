@@ -11,6 +11,7 @@
 - [Cauchy estimates on a ball](norm-iterated-fderiv-le-of-forall-mem-cl.md)
 - [Cauchy estimates for Taylor coefficients](norm-iterated-fderiv-div-factorial-le.md)
 - [The Taylor series of a holomorphic map converges to it](has-fpower-series-on-ball-of-differentia.md)
+- [Total order of a holomorphic germ from its partial derivatives](total-order-of-a-holomorphic-germ-from-its-partial-derivatives.md)
 - [Analytic At of differentiable On of mem nhds](analytic-at-of-differentiable-on-of-mem.md)
 - [Analytic At of differentiable On](analytic-at-of-differentiable-on.md)
 - [Holomorphic maps of several complex variables are analytic](analytic-on-nhd-of-differentiable-on.md)
@@ -22,3 +23,7 @@
 - [Cauchy estimates along a complex line](norm-iterated-fderiv-apply-diag-le.md)
 - [Cauchy estimates on a polydisc, along complex lines](norm-iterated-fderiv-apply-diag-le-of-po.md)
 - [Cauchy estimates on a polydisc, for mixed derivatives](norm-iterated-fderiv-apply-le-of-polydis.md)
+
+## Limits of complexification
+
+- [Poles can limit the domain of complexification](poles-limiting-the-domain-of-complexification.md)
