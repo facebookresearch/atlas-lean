@@ -46,16 +46,37 @@ $$|d_i(t)| \le |d_i(0)|\, \gamma^t + s \rho_i \left(\frac{1 - \gamma^t}{1 - \gam
 
 ## Proof sketch
 
-Nagylaki's proof. The bound $|W_{ij}/\bar W - 1| \le r(\mathbf p, t) \le s$, (21b), gives
-$w_{ij} = W_{ij} - \bar W = O(s)$, (22), and with the allele-frequency recursion
-$\bar W \Delta p^{(k)}_{i_k} = p^{(k)}_{i_k} w^{(k)}_{i_k}$, (15), the allele frequencies change by $O(s)$, (24); so
-$\Delta d_i = \Delta p_i + O(s) = -D_i + O(s)$, (30)–(31). Expanding $D_i$ with (11b), (22), (16) and (17) gives
-$D_i = \sum_I c_I (d_i - d^{(I)}_{i_I} d^{(J)}_{i_J} - d^{(I)}_{i_I} q^{(J)}_{i_J} - d^{(J)}_{i_J} q^{(I)}_{i_I}) + O(s)$,
-(33), and substituting (33) into (31) gives the recursion (34). For two loci the single-locus disequilibria
-$d^{(k)}_{i_k}$ are $0$ by (17), so (34d) gives $g = 0$ and the recursion reduces to
-$d_i' = \gamma d_i + s f_i(\mathbf p, t)$ with $|f_i| \le \rho_i$, (35). Iterating gives
-$d_i(t) = d_i(0)\gamma^t + s\sum_{\tau=0}^{t-1} \gamma^\tau f_i[\mathbf p(t - \tau - 1), t - \tau - 1]$, (42), and
-taking absolute values gives the bound, (43).
+Nagylaki's proof, written out for two loci. For two loci the only proper subset of the loci that contains the
+first locus is the first locus itself, so his sums over such subsets have one term, with weight $c$. Put
+$q_i = p^{(1)}_{i_1} p^{(2)}_{i_2}$, so that $d_i = p_i - q_i$, (18), and let $w_{ij} = W_{ij} - \bar W$, (6a), be
+the fitness perturbation. By (21), every ratio $W_{ij}/\bar W$ lies within $r(\mathbf p, t) \le s$ of $1$, that
+is, $|w_{ij}|/\bar W \le s$. Nagylaki's order symbols are uniform in $\mathbf p$ and $t$ (p. 633); below, each
+$O(s)$ is at most $s$ times a number that depends on none of $\mathbf p$, $t$, $s$ and the choice of the fitnesses
+with the common bounds.
+
+Writing $W_{ij} = \bar W + w_{ij}$ in $D_i$, and using $\sum_j p_j = 1$ and
+$\sum_j p_{i_1 j_2}\, p_{j_1 i_2} = q_i$, splits $D_i$ into the neutral term $c\,(p_i - q_i) = c\, d_i$ and the
+remainder
+
+$$c\, \bar W^{-1} \sum_j \bigl(w_{ij}\, p_i p_j - w_{i_1 j_2, j_1 i_2}\, p_{i_1 j_2}\, p_{j_1 i_2}\bigr),$$
+
+in which each product of two frequencies is multiplied by a ratio $w/\bar W$ of absolute value at most $s$, so
+that the remainder is $O(s)$; this is (32) for two loci. In the same way the selection term
+$\bar W^{-1} p_i (W_i - \bar W) = p_i \sum_j (w_{ij}/\bar W)\, p_j$ of the recursion is $O(s)$, so
+$\Delta p_i = -c\, d_i + O(s)$.
+
+For the marginals, (15) and (6b)–(6c) give $\Delta p^{(1)}_{i_1} = \sum_{i_2} \sum_j (w_{ij}/\bar W)\, p_i p_j$
+with $i = (i_1, i_2)$, and $\Delta p^{(2)}_{i_2}$ is the same sum over $i_1$ instead of $i_2$. So both allele
+frequencies change by $O(s)$, (24), and so does their product $q_i$.
+
+Hence $\Delta d_i = \Delta p_i - \Delta q_i = -c\, d_i + O(s)$, (30)–(32), that is,
+$|d_i' - \gamma\, d_i| \le \rho_i s$ for constants $\rho_i$ as in the statement, which Nagylaki writes as
+$d_i' = \gamma\, d_i + s f_i(\mathbf p, t)$ with $|f_i(\mathbf p, t)| \le \rho_i$, (34)–(35). Iterating gives
+
+$$d_i(t) = d_i(0)\, \gamma^t + s \sum_{\tau=0}^{t-1} \gamma^\tau f_i[\mathbf p(t - \tau - 1), t - \tau - 1],$$
+
+(42), where the sum is empty for $t = 0$, and taking absolute values and summing the geometric series gives the
+bound, (43).
 
 ## Remarks
 
