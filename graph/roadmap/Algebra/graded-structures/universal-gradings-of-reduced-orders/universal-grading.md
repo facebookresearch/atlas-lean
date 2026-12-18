@@ -12,6 +12,8 @@ The equality is inside the additive group of $A$: the new component collects all
 
 ## Depends on
 
+- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md): the grading groups $\Gamma$ and $\Delta$ are abelian groups, written multiplicatively, and $f$ is a homomorphism between them.
+- [Commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md): an order is such a ring whose additive group is free of finite rank over $\mathbb Z$.
 - A finite basis over $\mathbb Z$ in the sense of [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md) gives the additive group in the definition of order. The ring need not be a domain; rank zero is also allowed.
 - The [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/nilradical.md) is the ideal of elements having a positive power equal to zero; the reducedness hypothesis says that this ideal vanishes.
 - In the internal direct sum (`DirectSum.IsInternal`), adding a finitely supported family of components gives a bijection onto $A$. Closure of products in their prescribed degrees makes this additive decomposition a ring grading, and regrouping along a homomorphism, as in the formula above, defines its induced grading (Definitions 1.1–1.2).
