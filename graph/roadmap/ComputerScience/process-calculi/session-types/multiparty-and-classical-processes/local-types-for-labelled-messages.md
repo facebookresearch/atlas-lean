@@ -17,4 +17,4 @@ The type $\mathbf{end}$ means termination. In $\mu t.T$, the binder $\mu t$ bind
 
 ## Sources
 
-- N. Yoshida and P. Hou, [*Less is More Revisited: Association with Global Multiparty Session Types*](https://mrg.cs.ox.ac.uk/publications/less_is_more_revisited_association_with_global_multiparty_session_types/main.pdf), *The Practice of Formal Methods*, Part II, LNCS 14781 (2024), §3.1, Figure 4 and the discussion of basic, global and local types (pp. 6–7 of the authors' copy).
+- N. Yoshida and P. Hou, [*Less is More Revisited: Association with Global Multiparty Session Types*](https://doi.org/10.1007/978-3-031-66673-5_14), *The Practice of Formal Methods*, Part II, LNCS 14781 (2024). In [arXiv:2402.16741v3](https://arxiv.org/abs/2402.16741v3), see §3.1, Figure 4 and the discussion of basic and local types (pp. 6–7), and Appendix A, opening paragraph and §A.1, Lemma 1 (p. 24).
