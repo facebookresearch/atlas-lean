@@ -139,7 +139,7 @@ theorem cvColor_proper (x y z : ℕ) (hxy : x ≠ y) (hyz : y ≠ z) :
 
 /-- The new color is small: if `x, y < 2 ^ k` with `1 ≤ k`, then
 the CV color is below `2 * k`. -/
-theorem cvColor_lt (x y : ℕ) (h : x ≠ y) {k : ℕ} (hk : 1 ≤ k)
+theorem cvColor_lt (x y : ℕ) (h : x ≠ y) {k : ℕ}
     (hx : x < 2 ^ k) (hy : y < 2 ^ k) :
     cvColor x y h < 2 * k := by
   unfold cvColor

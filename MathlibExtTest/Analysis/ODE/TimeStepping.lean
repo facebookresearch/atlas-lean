@@ -62,7 +62,7 @@ example : ‖(altMode : Fin 4 → ℝ)‖ < ‖ftcsStep (3 / 4 : ℝ) (altMode :
 -- Scalar positivity instance: decay from `x = 5` with `h = 1 / 2 ≤ 1 / 1`.
 example : (0 : ℝ) ≤ (1 - 1 * (1 / 2)) * 5 :=
   scalarEuler_nonneg (lam := 1) (h := 1 / 2) (x := 5) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)
+    (by norm_num)
 
 -- FTCS conservation instance on the 3-point periodic grid.
 example : ∑ i, ftcsStep (m := 3) (1 / 2 : ℝ) (![1, 2, 3] : Fin 3 → ℝ) i =

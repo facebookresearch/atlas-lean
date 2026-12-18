@@ -13,6 +13,7 @@ Prime and maximal ideals of a commutative ring with identity, the existence of m
 - [Prime avoidance](prime-avoidance.md)
 - [Jacobson radical of a commutative ring](jacobson-radical.md)
 - [Nilradical of a commutative ring](nilradical.md)
+- [Radical powers of absorbing ideals](radical-powers-of-absorbing-ideals/README.md)
 - [The nilradical of a commutative ring is the intersection of its prime ideals](nilradical-intersection-of-primes.md)
 - [Ring homomorphism of commutative rings with identity](ring-homomorphism.md)
 - [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)

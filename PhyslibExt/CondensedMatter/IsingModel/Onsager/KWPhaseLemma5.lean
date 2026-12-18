@@ -80,7 +80,7 @@ lemma ons_spinPhase_loopFactor_sq
     hneg, hneg, one_mul]
 
 lemma ons_spinPhase_surgeryFactor
-    {L n : ℕ} [NeZero L] [NeZero n] [Fact (2 < L)]
+    {L n : ℕ} [NeZero L] [NeZero n]
     (a b : Fin 2) (e : ons_Dart L) (d : Fin n → ons_Dart L)
     (hd : d ∈ ons_loopSetBoth (n := n) e (ons_dartRev L e))
     (hvalid : ∀ k : Fin n,

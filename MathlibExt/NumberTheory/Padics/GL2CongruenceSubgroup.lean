@@ -62,13 +62,24 @@ private theorem norm_matrix_one_entry_le_one (i j : Fin 2) :
   · simp [h]
   · simp [h]
 
+private theorem norm_sub_one_entry_le_one_iff {M : Matrix (Fin 2) (Fin 2) ℚ_[p]} {i j : Fin 2} :
+    ‖(M - 1) i j‖ ≤ 1 ↔ ‖M i j‖ ≤ 1 := by
+  constructor
+  · intro h
+    have heq : M i j = (M - 1) i j + (1 : Matrix (Fin 2) (Fin 2) ℚ_[p]) i j := by
+      rw [Matrix.sub_apply]
+      ring
+    rw [heq]
+    exact padic_norm_add_le_of_le p h (norm_matrix_one_entry_le_one p i j)
+  · intro h
+    rw [Matrix.sub_apply, sub_eq_add_neg]
+    refine padic_norm_add_le_of_le p h ?_
+    rw [norm_neg]
+    exact norm_matrix_one_entry_le_one p i j
+
 private theorem norm_entry_le_one_of_sub_entry_le {A : Matrix (Fin 2) (Fin 2) ℚ_[p]} {ε : ℝ}
-    (hε : ε ≤ 1) (hA : ∀ i j, ‖(A - 1) i j‖ ≤ ε) (i j : Fin 2) : ‖A i j‖ ≤ 1 := by
-  have h : A i j = (A - 1) i j + (1 : Matrix (Fin 2) (Fin 2) ℚ_[p]) i j := by
-    rw [Matrix.sub_apply]
-    ring
-  rw [h]
-  exact padic_norm_add_le_of_le p (le_trans (hA i j) hε) (norm_matrix_one_entry_le_one p i j)
+    (hε : ε ≤ 1) (hA : ∀ i j, ‖(A - 1) i j‖ ≤ ε) (i j : Fin 2) : ‖A i j‖ ≤ 1 :=
+  (norm_sub_one_entry_le_one_iff p).mp (le_trans (hA i j) hε)
 
 private theorem norm_matrix_mul_entry_le {A B : Matrix (Fin 2) (Fin 2) ℚ_[p]} {a b : ℝ}
     (hA : ∀ i j, ‖A i j‖ ≤ a) (hB : ∀ i j, ‖B i j‖ ≤ b) (i j : Fin 2) :
@@ -220,6 +231,20 @@ public theorem isCompact_coe_integralSubgroup (R : Type*) [CommRing R] [Topologi
   simpa [integralSubgroup, MonoidHom.coe_range] using hr
 
 
+/-- Let `p` be prime and `A` and `B` be `2 × 2` matrices over `ℚ_[p]`. If `ε ≤ 1` and
+every entry of `A - 1` and `B - 1` has p-adic norm at most `ε`, then every entry of
+`A * B - 1` has p-adic norm at most `ε`. -/
+private theorem norm_mul_sub_one_entry_le {A B : Matrix (Fin 2) (Fin 2) ℚ_[p]} {ε : ℝ}
+    (hε : ε ≤ 1) (hA : ∀ i j, ‖(A - 1) i j‖ ≤ ε) (hB : ∀ i j, ‖(B - 1) i j‖ ≤ ε)
+    (i j : Fin 2) : ‖(A * B - 1) i j‖ ≤ ε := by
+  have hfact : A * B - 1 = A * (B - 1) + (A - 1) := by
+    rw [mul_sub, mul_one]
+    abel
+  rw [hfact, Matrix.add_apply]
+  refine padic_norm_add_le_of_le p ?_ (hA i j)
+  have := norm_matrix_mul_entry_le p (norm_entry_le_one_of_sub_entry_le p hε hA) hB i j
+  rwa [one_mul] at this
+
 /-- The principal congruence subgroup of `GL(2, ℚ_[p])` of level `p ^ n`:
 matrices whose entries, and those of their inverse, are within `p ^ (-n)` of
 the identity in the p-adic norm. -/
@@ -244,33 +269,11 @@ public def gl2CongruenceSubgroup (n : ℕ) : Subgroup (GL (Fin 2) ℚ_[p]) where
     simp only [Set.mem_ofPred_eq] at hg hh ⊢
     obtain ⟨hg1, hg2⟩ := hg
     obtain ⟨hh1, hh2⟩ := hh
-    have hgentry : ∀ i j, ‖(g : Matrix (Fin 2) (Fin 2) ℚ_[p]) i j‖ ≤ 1 :=
-      norm_entry_le_one_of_sub_entry_le p (radius_le_one p n) hg1
-    have hhinventry : ∀ i j,
-        ‖((h⁻¹ : GL (Fin 2) ℚ_[p]) : Matrix (Fin 2) (Fin 2) ℚ_[p]) i j‖ ≤ 1 :=
-      norm_entry_le_one_of_sub_entry_le p (radius_le_one p n) hh2
     constructor
-    · intro i j
-      have hfact : ((g * h : GL (Fin 2) ℚ_[p]) : Matrix (Fin 2) (Fin 2) ℚ_[p]) - 1
-          = (g : Matrix (Fin 2) (Fin 2) ℚ_[p]) * ((h : Matrix (Fin 2) (Fin 2) ℚ_[p]) - 1)
-            + ((g : Matrix (Fin 2) (Fin 2) ℚ_[p]) - 1) := by
-        rw [Units.val_mul, mul_sub, mul_one]
-        abel
-      rw [hfact, Matrix.add_apply]
-      refine padic_norm_add_le_of_le p ?_ (hg1 i j)
-      have := norm_matrix_mul_entry_le p hgentry hh1 i j
-      rwa [one_mul] at this
-    · intro i j
-      have hfact : (((g * h)⁻¹ : GL (Fin 2) ℚ_[p]) : Matrix (Fin 2) (Fin 2) ℚ_[p]) - 1
-          = ((h⁻¹ : GL (Fin 2) ℚ_[p]) : Matrix (Fin 2) (Fin 2) ℚ_[p])
-              * (((g⁻¹ : GL (Fin 2) ℚ_[p]) : Matrix (Fin 2) (Fin 2) ℚ_[p]) - 1)
-            + (((h⁻¹ : GL (Fin 2) ℚ_[p]) : Matrix (Fin 2) (Fin 2) ℚ_[p]) - 1) := by
-        rw [mul_inv_rev, Units.val_mul, mul_sub, mul_one]
-        abel
-      rw [hfact, Matrix.add_apply]
-      refine padic_norm_add_le_of_le p ?_ (hh2 i j)
-      have := norm_matrix_mul_entry_le p hhinventry hg2 i j
-      rwa [one_mul] at this
+    · rw [Units.val_mul]
+      exact norm_mul_sub_one_entry_le p (radius_le_one p n) hg1 hh1
+    · rw [mul_inv_rev, Units.val_mul]
+      exact norm_mul_sub_one_entry_le p (radius_le_one p n) hh2 hg2
 
 public theorem mem_gl2CongruenceSubgroup_iff {n : ℕ} {g : GL (Fin 2) ℚ_[p]} :
     g ∈ gl2CongruenceSubgroup p n ↔
@@ -285,21 +288,6 @@ public theorem gl2CongruenceSubgroup_antitone {m n : ℕ} (h : m ≤ n) :
   rw [mem_gl2CongruenceSubgroup_iff] at hg ⊢
   exact ⟨fun i j => le_trans (hg.1 i j) (radius_antitone p h),
     fun i j => le_trans (hg.2 i j) (radius_antitone p h)⟩
-
-private theorem norm_sub_one_entry_le_one_iff {M : Matrix (Fin 2) (Fin 2) ℚ_[p]} {i j : Fin 2} :
-    ‖(M - 1) i j‖ ≤ 1 ↔ ‖M i j‖ ≤ 1 := by
-  constructor
-  · intro h
-    have heq : M i j = (M - 1) i j + (1 : Matrix (Fin 2) (Fin 2) ℚ_[p]) i j := by
-      rw [Matrix.sub_apply]
-      ring
-    rw [heq]
-    exact padic_norm_add_le_of_le p h (norm_matrix_one_entry_le_one p i j)
-  · intro h
-    rw [Matrix.sub_apply, sub_eq_add_neg]
-    refine padic_norm_add_le_of_le p h ?_
-    rw [norm_neg]
-    exact norm_matrix_one_entry_le_one p i j
 
 public theorem isOpen_coe_gl2CongruenceSubgroup (n : ℕ) :
     IsOpen ((gl2CongruenceSubgroup p n : Subgroup (GL (Fin 2) ℚ_[p])) :

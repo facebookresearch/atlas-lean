@@ -372,7 +372,7 @@ lemma bc113_boundaryAnchored_forest_exists (G : SimpleGraph V) (B : V → Prop)
 /-! ## D. Examples -/
 
 lemma bc113_maxPotential_has_no_child (G : SimpleGraph V) (B : V → Prop)
-    (hreach : bc113_ReachesB G B) {v : V} (_hv : ¬ B v)
+    (hreach : bc113_ReachesB G B) {v : V}
     (hmax : ∀ w, bc113_toB G B w ≤ bc113_toB G B v) :
     ¬ ∃ w, (bc113_bForest G B hreach).Adj v w ∧ bc113_toB G B v < bc113_toB G B w := by
   rintro ⟨w, _, hlt⟩

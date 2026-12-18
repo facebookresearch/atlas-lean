@@ -101,7 +101,7 @@ private theorem binomialPowerSeq_one_zero (n : ℕ) : binomialPowerSeq 1 0 n = 2
   simp_rw [h]
   exact Nat.sum_range_choose n
 
-private theorem binomialPowerSeq_term_ge_choose (r s n k : ℕ) (hr : 0 < r) (_hkn : k ≤ n) :
+private theorem binomialPowerSeq_term_ge_choose (r s n k : ℕ) (hr : 0 < r) :
     Nat.choose n k ≤ (Nat.choose n k) ^ r * (Nat.choose (n + k) k) ^ s := by
   have hCpos : 0 < Nat.choose (n + k) k := Nat.choose_pos (Nat.le_add_left k n)
   have h1 : Nat.choose n k ≤ (Nat.choose n k) ^ r :=
@@ -119,7 +119,7 @@ private theorem binomialPowerSeq_ge_two_pow (r s n : ℕ) (hr : 0 < r) :
   apply Finset.sum_le_sum
   intro k hk
   rw [Finset.mem_range] at hk
-  exact binomialPowerSeq_term_ge_choose r s n k hr (Nat.lt_succ_iff.mp hk)
+  exact binomialPowerSeq_term_ge_choose r s n k hr
 
 private theorem binomialPowerSeq_pos (r s n : ℕ) (hr : 0 < r) :
     0 < binomialPowerSeq r s n :=

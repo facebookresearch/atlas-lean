@@ -1611,7 +1611,7 @@ private theorem lit_run_back_le (Lb : ℕ) (s : ESt) (hb : Bnd Lb s) :
   rw [List.length_reverse, hlen_flat]
   omega
 
-private theorem lit_run_aux_found (_Lb : ℕ) (l : ℕ × Bool) (R : List Sym) (s : ESt)
+private theorem lit_run_aux_found (l : ℕ × Bool) (R : List Sym) (s : ESt)
     (o0 : List Bool) (v : Bool) (r : ℕ) (h : s.dict.lookup (encodeNat l.1) = some r)
     (m : MS) (hmt : m.t = R) (hmo : m.o = s.out ++ o0) (hmn : m.n = s.n)
     (hma : m.a = s.acc) (hmh : m.h = s.o) (hmv : m.v = r)
@@ -1643,7 +1643,7 @@ private theorem lit_run_aux_found (_Lb : ℕ) (l : ℕ × Bool) (R : List Sym) (
     omega
   exact ⟨v₃, (((r₁.le le_rfl).trans (r₂.le le_rfl)).trans (r₃.le le_rfl)).mono hle⟩
 
-private theorem lit_run_aux_new (_Lb : ℕ) (l : ℕ × Bool) (R : List Sym) (s : ESt)
+private theorem lit_run_aux_new (l : ℕ × Bool) (R : List Sym) (s : ESt)
     (o0 : List Bool) (v : Bool) (h : s.dict.lookup (encodeNat l.1) = none)
     (m : MS) (hmt : m.t = R) (hmo : m.o = s.out ++ o0) (hmn : m.n = s.n)
     (hma : m.a = s.acc) (hmh : m.h = s.o) (hmv : m.v = 0)
@@ -1721,14 +1721,14 @@ theorem lit_run (Lb : ℕ) (l : ℕ × Bool) (R : List Sym) (hR : R.head?.bind S
     simp [h] at r₂ r₃
     have hm3v : m3.v = r := by simp [hm3, hm2, h]
     have hr := lit_run_lookup_le Lb s (encodeNat l.1) r ⟨hn, ha, ho, hlen, hmem⟩ h
-    obtain ⟨v₄, r₄⟩ := lit_run_aux_found Lb l R s o0 v₃ r h m3 hm3t hm3o hm3n hm3a hm3h hm3v hm3d hm3e hm3m hm3p
+    obtain ⟨v₄, r₄⟩ := lit_run_aux_found l R s o0 v₃ r h m3 hm3t hm3o hm3n hm3a hm3h hm3v hm3d hm3e hm3m hm3p
     refine ⟨v₄, ((((r₁.le le_rfl).trans r₂).trans (r₃.le le_rfl)).trans r₄).mono ?_⟩
     simp only [litCost]
     nlinarith [hw, hbk, hr, hx, hn, ho, hLen]
   | none =>
     simp [h] at r₂ r₃
     have hm3v : m3.v = 0 := by simp [hm3, hm2, h]
-    obtain ⟨v₄, r₄⟩ := lit_run_aux_new Lb l R s o0 v₃ h m3 hm3t hm3o hm3n hm3a hm3h hm3v hm3d hm3e hm3m hm3p
+    obtain ⟨v₄, r₄⟩ := lit_run_aux_new l R s o0 v₃ h m3 hm3t hm3o hm3n hm3a hm3h hm3v hm3d hm3e hm3m hm3p
     refine ⟨v₄, ((((r₁.le le_rfl).trans r₂).trans (r₃.le le_rfl)).trans r₄).mono ?_⟩
     simp only [litCost]
     nlinarith [hw, hbk, hx, hn, ho, hLen]
