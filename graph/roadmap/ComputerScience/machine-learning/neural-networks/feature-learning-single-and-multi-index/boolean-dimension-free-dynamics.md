@@ -17,7 +17,7 @@ $$
 \end{aligned}
 $$
 
-Each expectation here averages the input and Gaussian variable with the particle fixed. The schedules give the respective learning rates as functions of time.
+Each expectation here averages the input and Gaussian variable with the particle fixed. The layer learning rates $\xi^a,\xi^w:[0,\infty)\to[0,\infty)$ satisfy the bounds of A3′ on each finite interval $[0,T]$: for some finite $K_T$, both rates are bounded by $K_T$ and have Lipschitz constant at most $K_T$ there, and $\lambda_a,\lambda_w\le K_T$. Rates specified only for positive times are extended continuously to zero.
 
 ## Depends on
 
@@ -25,4 +25,4 @@ Each expectation here averages the input and Gaussian variable with the particle
 
 ## Sources
 
-- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *The merged-staircase property: a necessary and nearly sufficient condition for SGD learning of sparse functions on two-layer neural networks*, Proceedings of the 35th Conference on Learning Theory (COLT 2022), PMLR 178, 4782–4887, Section 3, (3) and the test error following (DF-PDE), and Appendix B.1, (7) to (9). <https://proceedings.mlr.press/v178/abbe22a.html>
+- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *The merged-staircase property: a necessary and nearly sufficient condition for SGD learning of sparse functions on two-layer neural networks*, Proceedings of the 35th Conference on Learning Theory (COLT 2022), PMLR 178, 4782–4887, Section 3, A3′, (3) and the test error following (DF-PDE), and Appendix B.1, (7) to (9). <https://proceedings.mlr.press/v178/abbe22a.html>
