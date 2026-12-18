@@ -5,7 +5,7 @@
 - [Augmented Exact Comparison homology Map eq](augmented-exact-comparison-homology-map.md)
 - [Comparison To Augmented Exact](comparison-to-augmented-exact.md)
 - [Mapped Augmentation Desc](mapped-augmentation-desc.md)
-- [P Opcycles comp mapped Augmentation Desc](p-opcycles-comp-mapped-augmentation-desc.md)
+- [Projection to opcycles followed by induced morphism](p-opcycles-comp-mapped-augmentation-desc.md)
 - [Mapped Augmentation Homology Zero](mapped-augmentation-homology-zero.md)
 - [Left Derived Obj To Augmented Hom With Resolution](left-derived-obj-to-augmented-hom-with-r.md)
 - [Left Derived Obj To Augmented Hom With Resolution eq](left-derived-obj-to-augmented-hom-with-r-2.md)
