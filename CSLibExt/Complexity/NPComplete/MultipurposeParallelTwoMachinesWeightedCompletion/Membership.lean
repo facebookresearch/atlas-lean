@@ -215,19 +215,11 @@ private theorem exists_packed_schedule
     · exact Nat.zero_le _
     · exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 
-private theorem lt_two_pow_size (n : ℕ) : n < 2 ^ n.size :=
-  Nat.size_le.mp le_rfl
-
 private theorem decodeNat_size_le (bits : List Bool) :
     (decodeNat bits).size ≤ bits.length + 1 := by
   have h := length_normalizeNat_le bits
   rw [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat] at h
   exact h
-
-private theorem nat_lt_two_pow (n : ℕ) : n < 2 ^ n := by
-  induction n with
-  | zero => decide
-  | succ n ih => rw [pow_succ]; omega
 
 private theorem list_nat_mem_size_le {x : List Bool} {ns : List ℕ}
     (h : bitDecode x = some ns) {a : ℕ} (ha : a ∈ ns) : a.size ≤ x.length := by
@@ -423,21 +415,15 @@ private def normalizeList : List Bool → List Bool :=
 private theorem polyNormalizeList : IsPolyTime normalizeList :=
   polyBlocks _ _ _
 
-private theorem delimit_eq_flatMap (p : List Bool) :
-    delimit p = p.flatMap (fun b => [true, b]) ++ [false] := by
-  induction p with
-  | nil => rfl
-  | cons b p ih => simp [delimit, ih]
-
 private theorem normalizeList_frame (p r : List Bool) :
     normalizeList (delimit p ++ r) = delimit (normalizeNat p) ++ normalizeList r := by
   unfold normalizeList
   rw [blocks_frame]
   simp only [List.nil_append, normalizeNat]
   split_ifs with h
-  · rw [delimit_eq_flatMap]
+  · rw [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
     simp [List.flatMap_append, List.append_assoc]
-  · rw [delimit_eq_flatMap, List.append_assoc]
+  · rw [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.append_assoc]
 
 private theorem normalizeList_blocks (bs : List (List Bool)) :
     normalizeList (bs.map delimit).flatten =
@@ -468,17 +454,9 @@ private def powTwoBits : List Bool → List Bool :=
 private theorem polyPowTwoBits : IsPolyTime powTwoBits :=
   polyScan _ _ ()
 
-private theorem encodeNat_two_pow (n : ℕ) :
-    encodeNat (2 ^ n) = List.replicate n false ++ [true] := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Nat.pow_succ, TM2Recursive.encodeNat_eq_cons (by positivity)]
-    simp [ih, List.replicate_succ]
-
 private theorem powTwoBits_eq (s : List Bool) :
     powTwoBits s = encodeNat (2 ^ s.length) := by
-  rw [encodeNat_two_pow]
+  rw [Emit3.encodeNat_two_pow]
   induction s with
   | nil => rfl
   | cons b s ih =>
@@ -724,9 +702,11 @@ private theorem opRun_delimit (emitP : Bool) (p r : List Bool) :
     congr 1
     unfold normalizeNat
     cases hl : p.getLast? with
-    | none => simp [delimit_eq_flatMap]
+    | none => simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
     | some b =>
-      cases b <;> simp [delimit_eq_flatMap, List.flatMap_append, List.append_assoc]
+      cases b <;>
+        simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append,
+          List.append_assoc]
 
 private theorem opRun_undelimit_none (emitP : Bool) (xs : List Bool)
     (hu : undelimit xs = none) (lf : Bool) :
@@ -2328,20 +2308,6 @@ private theorem polyExpandProductsRaw : IsPolyTime expandProductsRaw := by
       nlinarith
     · simp [expandProductsRaw, undelimit_delimit, h45, h35, out]
 
-private theorem encodeNat_two_mul {m : ℕ} (hm : m ≠ 0) :
-    encodeNat (2 * m) = false :: encodeNat m := by
-  rw [TM2Recursive.encodeNat_eq_cons (by omega)]
-  simp
-
-private theorem encodeNat_eq_nil_iff (m : ℕ) : encodeNat m = [] ↔ m = 0 := by
-  constructor
-  · intro h
-    have h0 : decodeNat [] = 0 := rfl
-    have := congrArg decodeNat h
-    rw [decode_encodeNat, h0] at this
-    exact this
-  · rintro rfl; rfl
-
 private def mulTermsBits : List Bool → ℕ → List ℕ
   | [], _ => []
   | b :: bs, v =>
@@ -2385,10 +2351,10 @@ private theorem expandW_encode (bs : List Bool) (r : List Bool) (v : ℕ) :
       simp [hnil, shiftNE, hzero]
     · have hne : (encodeNat v).isEmpty = false := by
         cases h : encodeNat v with
-        | nil => exact (hv ((encodeNat_eq_nil_iff v).mp h)).elim
+        | nil => exact (hv (Emit3.encodeNat_eq_nil.mp h)).elim
         | cons _ _ => rfl
       have hsh : shiftNE (encodeNat v) = encodeNat (2 * v) := by
-        simp [shiftNE, hne, encodeNat_two_mul hv]
+        simp [shiftNE, hne, Emit3.encodeNat_bit0 v (Nat.pos_of_ne_zero hv)]
       rw [hsh, ih (2 * v)]
       cases b <;> simp [hv, hne]
 
@@ -2460,10 +2426,6 @@ private theorem polySSRawOf : IsPolyTime ssRawOf := polyWOf.comp (polyField fals
 private theorem polySRawOf : IsPolyTime sRawOf := polySSRawOf.comp (polyField true false)
 private theorem polySlackRawOf : IsPolyTime slackRawOf := polySSRawOf.comp (polyField false true)
 
-private theorem polyPair' {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun x => (f x, g x)) :=
-  ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
-
 private theorem polyMarksTrue : IsPolyTime (marks [true]) := polyBlocks _ _ _
 
 private theorem polyConst (c : List Bool) : IsPolyTime (fun _ : List Bool => c) := by
@@ -2529,17 +2491,17 @@ private theorem polyVerifyRaw : IsPolyTime verifyRaw := by
   have hssI : IsPolyTime ssInput :=
     polyAppend ((polyKRawOf.comp NormalizeMachine.isPolyTime_normalizeNat).comp polyDelimit) hterms
   have hssM : IsPolyTime ssMask := hterms.comp polyMarksTrue
-  refine IsPolyTime.combine Bool.and ?_ ((polyPair' hssI hssM).comp isPolyTime_ssCheck)
+  refine IsPolyTime.combine Bool.and ?_ ((polyPair hssI hssM).comp isPolyTime_ssCheck)
   refine IsPolyTime.combine Bool.and ?_
     (IsPolyTime.combine Bool.and
-      ((polyPair' (hfsI false) (hfsS false)).comp FlowShopScheduling.Verification.isPolyTime_check)
-      ((polyPair' (hfsI true) (hfsS true)).comp FlowShopScheduling.Verification.isPolyTime_check))
+      ((polyPair (hfsI false) (hfsS false)).comp FlowShopScheduling.Verification.isPolyTime_check)
+      ((polyPair (hfsI true) (hfsS true)).comp FlowShopScheduling.Verification.isPolyTime_check))
   refine IsPolyTime.combine Bool.and ?_
-    ((polyPair' (polyJRawOf.comp polyExtractElig) polyABitsOf).comp polyEligOk)
+    ((polyPair (polyJRawOf.comp polyExtractElig) polyABitsOf).comp polyEligOk)
   refine IsPolyTime.combine Bool.and ?_
     (IsPolyTime.combine Bool.and
-      ((polyPair' (polyWRawOf.comp polyMarksTrue) polyABitsOf).comp polySameLen)
-      ((polyPair' (polySRawOf.comp polyMarksTrue) polyABitsOf).comp polySameLen))
+      ((polyPair (polyWRawOf.comp polyMarksTrue) polyABitsOf).comp polySameLen)
+      ((polyPair (polySRawOf.comp polyMarksTrue) polyABitsOf).comp polySameLen))
   refine IsPolyTime.combine Bool.and ?_
     (IsPolyTime.combine Bool.and
       (IsPolyTime.combine Bool.and (polyWOf.comp polyUndelimitIsSome)
@@ -2926,7 +2888,7 @@ private theorem verify_complete {x : List Bool}
           opLength (2, jobs, K) (singleOp (2, jobs, K) hjobs_len1 k)) < 2 ^ (2 * x.length) := by
         have h1 : ∀ k : Fin jobs.length,
             opLength (2, jobs, K) (singleOp (2, jobs, K) hjobs_len1 k) < 2 ^ x.length := fun k =>
-          lt_of_lt_of_le (lt_two_pow_size _) (Nat.pow_le_pow_right (by decide) (hop_size k))
+          lt_of_lt_of_le (Nat.lt_size_self _) (Nat.pow_le_pow_right (by decide) (hop_size k))
         have h2 : (∑ k : Fin jobs.length,
             opLength (2, jobs, K) (singleOp (2, jobs, K) hjobs_len1 k)) ≤
             jobs.length * 2 ^ x.length := by
@@ -2934,7 +2896,7 @@ private theorem verify_complete {x : List Bool}
                 Finset.sum_le_sum fun k _ => (h1 k).le
             _ = jobs.length * 2 ^ x.length := by simp
         have h3 : jobs.length * 2 ^ x.length < 2 ^ x.length * 2 ^ x.length :=
-          Nat.mul_lt_mul_of_pos_right (lt_of_le_of_lt hn_le_x (nat_lt_two_pow x.length))
+          Nat.mul_lt_mul_of_pos_right (lt_of_le_of_lt hn_le_x Nat.lt_two_pow_self)
             (by positivity)
         have h4 : 2 ^ x.length * 2 ^ x.length = 2 ^ (2 * x.length) := by
           rw [← pow_add, two_mul]
@@ -3047,7 +3009,7 @@ private theorem verify_complete {x : List Bool}
         split_ifs
         · have h1 : ps.getD j 0 < 2 ^ x.length := by
             rw [hps_get ⟨j, hj⟩]
-            exact lt_of_lt_of_le (lt_two_pow_size _)
+            exact lt_of_lt_of_le (Nat.lt_size_self _)
               (Nat.pow_le_pow_right (by decide) (hop_size ⟨j, hj⟩))
           have h2 : starts.getD j 0 < 2 ^ w.length := by
             have hj_st : j < starts.length := hstarts_len.symm ▸ hj
@@ -3055,7 +3017,7 @@ private theorem verify_complete {x : List Bool}
             have hSw : S_raw.length ≤ w.length := by
               simp [w, List.length_append, length_delimit]; omega
             rw [List.getD_eq_getElem _ _ hj_st]
-            exact lt_of_lt_of_le (lt_two_pow_size _)
+            exact lt_of_lt_of_le (Nat.lt_size_self _)
               (Nat.pow_le_pow_right (by decide) (hsm.trans hSw))
           have h3 : 2 ^ x.length + 2 ^ w.length ≤ 2 ^ (x.length + w.length + 1) := by
             have ha : 2 ^ x.length ≤ 2 ^ (x.length + w.length) :=

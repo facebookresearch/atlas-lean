@@ -91,20 +91,6 @@ private theorem zero_length_job_yes :
       by unfold weight opLength; decide⟩
   simp [multipurposeParallelTwoMachinesWeightedCompletionDec, bitDecode_bitEncode, hw, hf]
 
-private theorem decode_pair_delimit {α β : Type}
-    [MetaMathlibExt.BitstringEncoding α] [MetaMathlibExt.BitstringEncoding β]
-    (p r : List Bool) :
-    bitDecode (α := α × β) (delimit p ++ r) =
-      match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some a, some b => some (a, b)
-      | _, _ => none := by
-  change (match undelimit (delimit p ++ r) with
-    | none => none
-    | some (p', r') => match bitDecode (α := α) p', bitDecode (α := β) r' with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-
 /-- A noncanonical binary payload `[false]` for `m = 2` decodes to the same feasible instance. -/
 private theorem noncanonical_m_yes :
     let noncanon : List Bool :=
@@ -118,13 +104,18 @@ private theorem noncanonical_m_yes :
       (delimit [false] ++
         bitEncode (([[(1, [1])], [(1, [2])]], 2) : List (List (ℕ × List ℕ)) × ℕ)) =
       some (2, [[(1, [1])], [(1, [2])]], 2) := by
-    rw [decode_pair_delimit, bitDecode_bitEncode]
     have h2 : bitDecode (α := ℕ) [false] = some 2 := rfl
-    rw [h2]
+    conv_lhs => unfold bitDecode MetaMathlibExt.BitstringEncoding.instProd; dsimp only
+    rw [undelimit_delimit]
+    dsimp only
+    rw [h2, bitDecode_bitEncode]
   have hd : bitDecode (α := MultipurposeParallelTwoMachinesWeightedCompletionInstance) noncanon =
       some ((2, [[(1, [1])], [(1, [2])]], 2), [1, 1]) := by
     dsimp only [noncanon]
-    rw [decode_pair_delimit, h1, bitDecode_bitEncode]
+    conv_lhs => unfold bitDecode MetaMathlibExt.BitstringEncoding.instProd; dsimp only
+    rw [undelimit_delimit]
+    dsimp only
+    rw [h1, bitDecode_bitEncode]
   have hw : WellFormed (((2, [[(1, [1])], [(1, [2])]], 2), [1, 1]) :
       MultipurposeParallelTwoMachinesWeightedCompletionInstance) := by
     unfold WellFormed MultipurposeParallelTwoMachinesMakespan.WellFormed MPMWellFormed; decide
