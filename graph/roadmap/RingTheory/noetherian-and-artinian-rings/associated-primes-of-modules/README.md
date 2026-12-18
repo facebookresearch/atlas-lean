@@ -2,6 +2,7 @@
 
 - [Over a Noetherian ring, the annihilator of a nonzero element lies in an associated prime](associated-primes-nonempty.md)
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](zero-divisors-associated-primes.md)
+- [Associated primes of a Hom module and of regular quotients](associated-primes-of-hom-and-regular-quotients/README.md)
 - [Prime filtration of a finitely generated module over a Noetherian commutative ring](prime-filtration-existence.md)
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](minimal-primes-associated.md)
 - [A finitely generated module over a Noetherian ring has only finitely many associated primes](associated-primes-finite.md)
@@ -9,6 +10,7 @@
 ## Element annihilators and module maps
 
 - [Testing an associated prime by embedding a cyclic quotient](cyclic-submodule-test.md)
+- [Associated primes from zero-divisor classes](associated-primes-from-zero-divisor-classes/README.md)
 - [Associated primes under an injective linear map](associated-primes-under-an-injection.md)
 - [Associated primes of the middle term of an exact sequence](associated-primes-in-an-exact-sequence.md)
 - [Associated primes of a binary product of semimodules](associated-primes-of-a-binary-product.md)
