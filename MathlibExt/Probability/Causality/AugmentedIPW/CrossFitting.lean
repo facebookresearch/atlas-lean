@@ -661,6 +661,15 @@ private lemma indepFun_trainData_pair {K : ℕ} {W : ℕ → Ω → 𝒲} (hW : 
   exact (hindep.indepFun_finset _ {j} hdisj hW).comp hφ
     (measurable_pi_apply (⟨j, Finset.mem_singleton_self j⟩ : ({j} : Finset ℕ)))
 
+/-- `√n (θ̂ - θ) - n^{-1/2} (∑ ψᵢ - n θ) = √n (θ̂ - n⁻¹ ∑ ψᵢ)`, also at `n = 0`. -/
+private lemma sqrt_mul_sub_sub_eq (n : ℕ) (a b θ : ℝ) :
+    √(n : ℝ) * (a - θ) - (√(n : ℝ))⁻¹ * (b - n * θ) = √(n : ℝ) * (a - (n : ℝ)⁻¹ * b) := by
+  have ha : √(n : ℝ) * (n : ℝ)⁻¹ = (√n)⁻¹ := by rw [← div_eq_mul_inv, Real.sqrt_div_self]
+  have hb : (√(n : ℝ))⁻¹ * n = √n := by rw [mul_comm, ← div_eq_mul_inv, Real.div_sqrt]
+  calc √(n : ℝ) * (a - θ) - (√(n : ℝ))⁻¹ * (b - n * θ)
+      = √(n : ℝ) * a - (√(n : ℝ))⁻¹ * b - (√(n : ℝ) - (√(n : ℝ))⁻¹ * n) * θ := by ring
+    _ = √(n : ℝ) * (a - (n : ℝ)⁻¹ * b) := by rw [hb, ← ha]; ring
+
 omit [MeasurableSpace 𝒲] in
 /-- The cross-fitted estimator minus the oracle CLT statistic, split fold by fold into a
 centered split-sample empirical process term and a bias term (for an arbitrary `β`). -/
@@ -672,8 +681,6 @@ private lemma crossFit_decomp {K : ℕ} (W : ℕ → Ω → 𝒲) (fold : ℕ �
       ∑ k, ((√n)⁻¹ * ∑ i ∈ evalFold fold n k,
           ((G n k (trainData W fold n k ω, W i ω) - ψ (W i ω)) - β n k (trainData W fold n k ω)) +
         (√n)⁻¹ * ((evalFold fold n k).card * β n k (trainData W fold n k ω))) := by
-  have ha : √(n : ℝ) * (n : ℝ)⁻¹ = (√n)⁻¹ := by rw [← div_eq_mul_inv, Real.sqrt_div_self]
-  have hb : (√(n : ℝ))⁻¹ * n = √n := by rw [mul_comm, ← div_eq_mul_inv, Real.div_sqrt]
   have h3 : ∑ i ∈ Finset.range n, (G n (fold n i) (trainData W fold n (fold n i) ω, W i ω) -
       ψ (W i ω)) = ∑ k, ∑ i ∈ evalFold fold n k,
         (G n k (trainData W fold n k ω, W i ω) - ψ (W i ω)) := by
@@ -684,26 +691,16 @@ private lemma crossFit_decomp {K : ℕ} (W : ℕ → Ω → 𝒲) (fold : ℕ �
   calc √n * (crossFitEstimator W fold G n ω - θ) -
         (√n)⁻¹ * (∑ i ∈ Finset.range n, ψ (W i ω) - n * θ)
       = (√n * (n : ℝ)⁻¹) * ∑ i ∈ Finset.range n,
-            G n (fold n i) (trainData W fold n (fold n i) ω, W i ω) -
-          (√n)⁻¹ * ∑ i ∈ Finset.range n, ψ (W i ω) - (√n - (√n)⁻¹ * n) * θ := by
-        rw [crossFitEstimator]; ring
+          (G n (fold n i) (trainData W fold n (fold n i) ω, W i ω) - ψ (W i ω)) := by
+        rw [sqrt_mul_sub_sub_eq, crossFitEstimator, Finset.sum_sub_distrib]; ring
     _ = (√n)⁻¹ * ∑ i ∈ Finset.range n,
           (G n (fold n i) (trainData W fold n (fold n i) ω, W i ω) - ψ (W i ω)) := by
-        rw [ha, hb, Finset.sum_sub_distrib]; ring
+        rw [← div_eq_mul_inv, Real.sqrt_div_self]
     _ = _ := by
         rw [h3, Finset.mul_sum]
         refine Finset.sum_congr rfl fun k _ => ?_
         simp only [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
         ring
-
-/-- `√n (θ̂ - θ) - n^{-1/2} (∑ ψᵢ - n θ) = √n (θ̂ - n⁻¹ ∑ ψᵢ)`, also at `n = 0`. -/
-private lemma sqrt_mul_sub_sub_eq (n : ℕ) (a b θ : ℝ) :
-    √(n : ℝ) * (a - θ) - (√(n : ℝ))⁻¹ * (b - n * θ) = √(n : ℝ) * (a - (n : ℝ)⁻¹ * b) := by
-  have ha : √(n : ℝ) * (n : ℝ)⁻¹ = (√n)⁻¹ := by rw [← div_eq_mul_inv, Real.sqrt_div_self]
-  have hb : (√(n : ℝ))⁻¹ * n = √n := by rw [mul_comm, ← div_eq_mul_inv, Real.div_sqrt]
-  calc √(n : ℝ) * (a - θ) - (√(n : ℝ))⁻¹ * (b - n * θ)
-      = √(n : ℝ) * a - (√(n : ℝ))⁻¹ * b - (√(n : ℝ) - (√(n : ℝ))⁻¹ * n) * θ := by ring
-    _ = √(n : ℝ) * (a - (n : ℝ)⁻¹ * b) := by rw [hb, ← ha]; ring
 
 /-- **The cross-fitted estimator is `√n`-equivalent to the oracle estimator.** Let
 `W 0, W 1, …` be i.i.d. with law `ν`, `ψ` the square-integrable score at the true nuisances,

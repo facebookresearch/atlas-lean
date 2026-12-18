@@ -1452,7 +1452,7 @@ private lemma poisson_left_markov (x : ℝ) (j n r : ℕ) (hx : 0 < x) (hj : (j 
     _ ≤ |(j : ℝ) - x| ^ n * ((2 / x) ^ r * |(j : ℝ) - x| ^ r) := by gcongr
     _ = (2 / x) ^ r * |(j : ℝ) - x| ^ (n + r) := by ring
 
-private lemma poisson_leftPhi_isBigO (M p : ℕ) (_hM : 0 < M)
+private lemma poisson_leftPhi_isBigO (M p : ℕ)
     (φ : ℝ → ℂ) (G : ℝ → ℝ) (F : Finset ℕ) (L : ℝ) (hL : 0 ≤ L)
     (hφ : ∀ j : ℕ, ‖φ (j : ℝ)‖ ≤ L * ((j : ℝ) + 1) ^ p)
     (hG_ge : ∀ᶠ x in Filter.atTop, (1 : ℝ) ≤ G x) :
@@ -1881,7 +1881,7 @@ private lemma poisson_seriesError_isBigO (M p : ℕ) (hM : 0 < M)
   obtain ⟨L, hL, hφnat⟩ := poisson_global_nat_bound p φ C hC hφ_poly
   have hc := poisson_centralError_isBigO M p hM φ G A C hA hC
     hG_poly hG_ge h_deriv
-  have hφleft := poisson_leftPhi_isBigO M p hM φ G F L hL hφnat hG_ge
+  have hφleft := poisson_leftPhi_isBigO M p φ G F L hL hφnat hG_ge
   have htleft := poisson_leftTaylor_isBigO M p hM φ G A C hA hC
     hφ_poly hG_ge h_deriv
   have hparts := hc.add hφleft |>.sub htleft

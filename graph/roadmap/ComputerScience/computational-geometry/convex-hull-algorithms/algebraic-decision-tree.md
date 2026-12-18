@@ -4,7 +4,7 @@ Fix integers $N \ge 1$ and $d \ge 1$. A *$d$-th order algebraic decision tree* o
 
 ## Remarks
 
-**The source's version.** Kirkpatrick and Seidel (1986, §5) write that a $d$th order algebraic decision tree algorithm for testing membership in a set $W$ "is a rooted tree whose internal nodes are labelled by multivariate polynomials of degree at most $d$ and whose leaves are labelled either YES or NO. Each internal node has out-degree three; the edges are labelled $<$, $=$, and $>$ reflecting possible outcomes on comparison with $0$."
+**The source's version.** Kirkpatrick and Seidel (1986, §5) describe a $d$th order algebraic decision tree for deciding membership in a set $W$ as a rooted tree. Each internal node carries a multivariate polynomial of degree at most $d$ and has three outgoing edges, labelled $<$, $=$ and $>$ for the three possible results of comparing that polynomial's value with $0$; each leaf carries the answer YES or NO.
 
 ## Related topics
 

@@ -86,14 +86,15 @@ example : complexRate 1 1 1 1 0 (1 / 100 - 0) = 1 / 100 := by
 /-- At `θ = 0` the outer complex error is `1/(1 + κ) = 1/3`, independent of `e₀`. -/
 example (e₀ : ℝ) (c u : ℝ → ℝ) (hc : c 0 = 0) (hu : u 0 = 1) :
     |c (slowTimeScale 1 1 1 1 e₀ * 0) / e₀ - slowManifold 1 1 1 1 (u 0)| = 1 / 3 := by
-  rw [initialLayer_gap hc hu (qssaKappa_pos one_pos zero_le_one one_pos one_pos)]
+  rw [initialLayer_gap hc hu (div_pos (michaelisConstant_pos one_pos zero_le_one one_pos) one_pos)]
   norm_num [qssaKappa, michaelisConstant]
 
 /-- With `C = 1` and `e₀ = 1/100` (`ε = 1/300`) the outer complex bound fails at `θ = 0`. -/
 example (c u : ℝ → ℝ) (hc : c 0 = 0) (hu : u 0 = 1) :
     ¬ |c (slowTimeScale 1 1 1 1 (1 / 100) * 0) / (1 / 100) - slowManifold 1 1 1 1 (u 0)| ≤
       1 * qssaEpsilon 1 1 1 1 (1 / 100) :=
-  not_complex_le_at_zero hc hu (qssaKappa_pos one_pos zero_le_one one_pos one_pos)
+  not_complex_le_at_zero hc hu
+    (div_pos (michaelisConstant_pos one_pos zero_le_one one_pos) one_pos)
     (by norm_num [qssaEpsilon, qssaKappa, michaelisConstant])
 
 /-! ### Non-vacuity of the contract's premises -/

@@ -4,6 +4,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
+- [Neumann reflection of sine displacement on a half-line](neumann-reflection-of-sine-displacement-on-a-half-line.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
@@ -19,3 +20,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California San Diego (June 9, 2003), §37.1 and §37.1.1, pp. 791–796.
 - J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California Davis (revised June 18, 2014), §7.1, p. 211. For the travelling-wave representation at constant speed see Ivrii, §2.3.2, (2.3.7), p. 46.
 - V. Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=56), APM346, PDF snapshot of 7 June 2021, §§2.3.2–2.3.3, (2.3.7)–(2.3.14), pp. 46–47; §2.4.3, Remark 2.4.1, p. 56; §2.5.1, (2.5.1)–(2.5.4), p. 60. These passages give the travelling-wave representation and the homogeneous and forced Cauchy formulas at constant speed.
+
+## Interface measurements
+
+- [Admissible echo records of an equal-time layered string](admissible-echo-records-of-an-equal-time-layered-string.md)

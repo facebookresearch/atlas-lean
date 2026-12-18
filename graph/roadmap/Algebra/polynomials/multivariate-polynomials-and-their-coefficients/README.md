@@ -1,5 +1,6 @@
 # Multivariate polynomials and their coefficients
 
+- [Symmetric polynomials](symmetric-polynomials/README.md)
 - [A finite quotient of a two-variable integer polynomial ring](a-finite-quotient-of-a-two-variable-integer-poly/README.md)
 - [Partial derivatives of homogeneous polynomials](partial-derivatives-of-homogeneous-polynomials/README.md)
 - [Coeff aeval X add C of total Degree le](coeff-aeval-x-add-c-of-total-degree-le.md)
@@ -15,3 +16,4 @@
 - [Polynomial expansion is finite and flat of rank a power](finite-and-flat-and-finrank-expand-eq-po.md)
 - [Rigidity of a binary rational polynomial under a dilation](exists-eq-c-mul-x-add-x-pow-of-total-deg.md)
 - [Kronecker’s zero certificate for bivariate integer polynomials](kronecker-zero.md)
+- [Polynomial coefficient tests over commutative rings](polynomial-coefficient-tests/README.md)

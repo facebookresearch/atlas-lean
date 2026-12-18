@@ -12,7 +12,7 @@ import MathlibExt.Analysis.Calculus.ImplicitFunctionNeighborhoods
 
 open Set ContinuousLinearMap
 
--- The zero set of `y - x` near the origin is the graph of a function, which is the identity.
+-- For subtraction, the example extracts the value at zero and the zero-set equivalence on A × B.
 example : ∃ (A B : Set (Fin 1 → ℝ)) (g : (Fin 1 → ℝ) → (Fin 1 → ℝ)), (0 : Fin 1 → ℝ) ∈ A ∧
     g 0 = 0 ∧ ∀ x ∈ A, ∀ y ∈ B, (y - x = 0 ↔ y = g x) := by
   have hD : fderiv ℝ (fun p : (Fin 1 → ℝ) × (Fin 1 → ℝ) ↦ p.2 - p.1) (0, 0) =

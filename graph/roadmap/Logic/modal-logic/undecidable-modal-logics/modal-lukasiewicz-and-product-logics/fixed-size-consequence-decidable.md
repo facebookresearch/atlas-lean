@@ -6,7 +6,7 @@ The page assumes that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebr
 
 ## Remarks
 
-The source states: "Corollary 4.2. Let $\mathbb{A}$ be a class of residuated lattices for which $\models_{\mathbb{A}}$ is decidable, and $j \in \mathbb{N}$. Then the problem of determining whether a formula $\varphi$ follows globally from a finite set of formulas $\Gamma$ in all $\mathbb{A}$-models of cardinality $j$ (denoted by $\vdash_{jK\mathbb{A}}$) is decidable." (p. 1593). The page adds the hypothesis that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebras, for which the source defines $\models_{\mathbb{A}}$ (p. 1581) and Kripke models (Definition 2.3, p. 1583).
+The source's Corollary 4.2 says: for a class $\mathbb{A}$ of residuated lattices with $\models_{\mathbb{A}}$ decidable and for $j \in \mathbb{N}$, it is decidable whether a formula $\varphi$ follows globally from a finite set $\Gamma$ of formulas in every $\mathbb{A}$-model with $j$ worlds, the relation it writes $\vdash_{jK\mathbb{A}}$ (p. 1593). The page adds the hypothesis that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebras, for which the source defines $\models_{\mathbb{A}}$ (p. 1581) and Kripke models (Definition 2.3, p. 1583).
 
 ## Depends on
 
