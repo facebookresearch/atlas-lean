@@ -16,12 +16,17 @@ Here $\operatorname{gen}_R(B)$ is the least size of a set generating $B$ as a **
 
 ## Proof depends on
 
+
 - Over an algebraic closure of $k$, [Burnside's theorem on matrix algebras](../../../../Algebra/associative-algebras/burnside-matrix.md) identifies the locus $Z_r$ of nongenerating $r$-tuples of $s$-by-$s$ matrices with the union of the loci preserving a common proper nonzero subspace; Proposition 7.1 counts codimension $(r-1)i(s-i)$ for a common subspace of dimension $i$, giving codimension $(r-1)(s-1)$ for $Z_r$ (§7.1, pp. 13–14).
 - With $r=\lfloor d/(s-1)\rfloor+2$, this codimension is strictly greater than $d$, so Theorem 6.1 gives $r$ algebra generators for every $R$-form of $M_s(k)$ (pp. 12, 14).
+- [The scheme of nongenerating tuples](nongenerating-tuple-scheme.md)
+- [Field points of the nongenerating tuple scheme](nongenerating-tuple-field-points.md)
+- [Dimension of the common invariant subspace locus](common-invariant-subspace-locus.md)
+- [Codimension of nongenerating matrix tuples](matrix-nongenerator-codimension.md)
 
 ## Expansion
 
-Express generation as equality of the generated unital subalgebra with $B$ and specialize the codimension criterion for forms to the matrix algebra of degree $s$.
+For a tuple $(b_1,\ldots,b_r)$ in $B$, its generated unital $R$-subalgebra is the $R$-span of all finite ordered products of its entries, including $1_B$ as the empty product. The tuple generates $B$ exactly when this subalgebra equals $B$. For $A=M_s(k)$ and $r=\lfloor d/(s-1)\rfloor+2$, the matrix codimension formula gives $(r-1)(s-1)>d$. The remaining step is to apply the finite-type form criterion of Theorem 6.1 to obtain a generating tuple for every Azumaya $R$-form of $M_s(k)$. This uses Proposition 5.2 to obtain an equivariant map from the torsor associated to the form into the open generating locus $V_r\setminus Z_r$, and Proposition 4.1 to turn that map into a generating tuple.
 
 ## Related results
 
