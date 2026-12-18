@@ -16,7 +16,9 @@ The choice of $D,W$ does not depend on the polynomials. A polynomial sequence un
 
 ## Depends on
 
-- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md): the sign convention is that the side to be estimated is the open set $r<0$.
+- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md): the sign convention is that the side to be estimated is the open set $r<0$.
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smoothness of $r$ and of the remainder $E$ is meant in the underlying real variables.
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md): $P$ and $Q$ are complex polynomials in $\zeta,z',w$.
 - [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): the patch contains a neighborhood of zero in the hypersurface. Slice boundaries are taken in the complex line with all other coordinates fixed.
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the slice boundary could a priori meet the rim of the coordinate disc; excluding this is what puts it on the given patch.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compactness of the boundary patch ensures that the supremum of each polynomial difference there is finite.
