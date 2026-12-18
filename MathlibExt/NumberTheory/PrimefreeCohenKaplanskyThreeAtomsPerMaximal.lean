@@ -16,7 +16,7 @@ import Mathlib.RingTheory.Ideal.Operations
 
 namespace MetaMathlibExt
 
-private lemma pickAtom {R : Type*} [CommRing R] [IsDomain R] {M : Ideal R} (hm : M.IsPrime)
+private lemma pickAtom {R : Type*} [CommRing R] {M : Ideal R} (hm : M.IsPrime)
     (P : Finset R) (hP : ∀ p ∈ P, Irreducible p)
     (hf : ∀ x : R, x ≠ 0 → ∃ L : List R, (∀ p ∈ L, p ∈ P) ∧ Associated L.prod x)
     {x : R} (hx : x ∈ M) (hx0 : x ≠ 0) : ∃ a ∈ M, Irreducible a ∧ a ∣ x := by
@@ -38,7 +38,7 @@ into products from a finite set of irreducibles. Each maximal ideal contains thr
 elements, no two of which differ by a unit factor.
 
 Source: P. L. Clark, [*Commutative Algebra*](https://web.archive.org/web/20210107203100id_/http://math.uga.edu/~pete/integral2015.pdf),
-Chapter 22, Example 22.6, p. 354. -/
+Chapter 22, Example 22.6 (first assertion), p. 354. -/
 public theorem primefree_cohen_kaplansky_three_atoms_per_maximal (R : Type*) [CommRing R]
     [IsDomain R] (hnf : ¬ IsField R) (hnp : ∀ a : R, ¬ Prime a) (P : Finset R)
     (hP : ∀ p ∈ P, Irreducible p)
