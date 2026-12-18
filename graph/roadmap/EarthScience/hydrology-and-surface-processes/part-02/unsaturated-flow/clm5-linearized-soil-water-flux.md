@@ -4,10 +4,11 @@ This definition applies only when the initial liquid content already meets
 both bounds in CLM5 (7.53). It does not extend the hydraulic laws to drier
 states.
 
-Number the active soil layers $1,\ldots,N$ from the surface down, $N\ge 2$.
-Let $z_j>0$ be the depth in mm of node $j$. At each internal interface
-$1\le i<N$, write $d_i=z_{i+1}-z_i>0$ for the distance between adjacent
-nodes. Take upward flux as positive.
+For $N\ge 2$ active layers, measure depth in mm downwards from the surface.
+Let $0=b_0<b_1<\cdots<b_N$ be the boundary depths. Layer $j$ has thickness
+$\Delta z_j=b_j-b_{j-1}$ and node depth $b_{j-1}<z_j<b_j$ for $1\le j\le N$.
+At the internal boundary $b_i$ with $1\le i<N$, the node spacing is
+$d_i=z_{i+1}-z_i$. Take upward flux as positive.
 
 For layer $j$ let $\phi_j\in(0,1]$ be the porosity and $\theta_j,\eta_j$
 the initial volume fractions of liquid and ice, respectively. Require
@@ -16,18 +17,10 @@ exponent $B_j>0$ and the saturated interface conductivities as inputs. CLM5
 computes them from composition and depth in (7.49)–(7.52), (7.56)–(7.61)
 and (7.63).
 
-For the saturated matric potential $\psi_{s,j}$, CLM5 weights the mineral
-and organic potentials by their respective fractions. With organic fraction
-$f_j\in[0,1]$, sand percentage $s_j\in[0,100]$ and reference depth
-$z_*=500\,\mathrm{mm}$, (7.54), (7.55) and (7.62) give, in mm,
-
-$$
-\psi_{s,j}=(1-f_j)\bigl(-10\cdot 10^{1.88-0.0131s_j}\bigr)
-+f_j\min\{10.3-0.2z_j/z_*,10.1\}.
-$$
-
-The admissibility conditions on the liquid fraction and the resulting
-matric potential $\psi_j$ are
+Take the signed matric potential at saturation $\psi_{s,j}$ in mm as a
+prescribed input. Restrict it to $\psi_{s,j}<0$, as in the mineral-soil
+law (7.55). The admissibility conditions on the liquid fraction and the
+resulting matric potential $\psi_j$ are
 
 $$
 0.01\le \frac{\theta_j}{\phi_j}\le 1,\qquad
@@ -77,4 +70,4 @@ None.
 
 ## Sources
 
-- D. Lawrence et al., [*Technical Description of version 5.0 of the Community Land Model (CLM)*](https://www.cesm.ucar.edu/models/cesm2/land/CLM50_Tech_Note.pdf), NCAR, February 2018, CLM5 Documentation PDF dated 23 March 2020. Geometry: §2.2.1, pp. 17–18, Table 2.3. Hydraulic parameters and bounds: §§7.3–7.3.1, pp. 82–84, (7.41)–(7.63). Ice and liquid storage constraint: §7.5, p. 90, paragraph after (7.110). Flux convention and coefficients: §7.3.2, pp. 85–88, Fig. 7.2, (7.71)–(7.72), (7.78)–(7.88).
+- D. Lawrence et al., [*Technical Description of version 5.0 of the Community Land Model (CLM)*](https://www.cesm.ucar.edu/models/cesm2/land/CLM50_Tech_Note.pdf), NCAR, February 2018, CLM5 Documentation PDF dated 23 March 2020. Geometry: §2.2.1, pp. 17–18, Table 2.3, and §7.3.2, pp. 85–86, (7.64)–(7.66), Fig. 7.2. Hydraulic parameters and bounds: §§7.3–7.3.1, pp. 82–84, (7.41)–(7.53), (7.55)–(7.61), (7.63). Ice and liquid storage constraint: §7.5, p. 90, paragraph after (7.110). Flux convention and coefficients: §7.3.2, pp. 85–88, Fig. 7.2, (7.71)–(7.72), (7.78)–(7.88).
