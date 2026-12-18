@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import MathlibExt.Combinatorics.AccessibleSets
+public import MathlibExt.Combinatorics.LacunaryUnionDilation
 public import MathlibExt.Combinatorics.AccessibleSetsGrowth
 public import MathlibExt.Combinatorics.AccessibleSetsQuotients
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrence
@@ -62,19 +63,6 @@ public theorem_wanted rLarge_sdiff_finite (r : ℕ) (D F : Set ℕ) (hr : 2 ≤ 
     (hD : IsRLarge r D) (hF : F.Finite) :
     IsRLarge r (D \ F)
 
-
-/-- **Dilates of a finite union of lacunary sets stay away from the integers.** Let $\ell \ge 1$
-and let $S_0, \dots, S_{\ell-1} \subseteq \mathbb{N}$ be lacunary sets with union
-$S = \bigcup_i S_i$. Then there are real numbers $\alpha$ and $\varepsilon > 0$ such that the
-infimum over $s \in S$ of the distance $|\alpha s - \operatorname{round}(\alpha s)|$ from
-$\alpha s$ to its nearest integer $\operatorname{round}(\alpha s)$ equals $\varepsilon$.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 6. -/
-public theorem_wanted lacunary_union_avoids_integers (ℓ : ℕ) (hℓ : 0 < ℓ)
-    (S : Fin ℓ → Set ℕ) (hS : ∀ i, IsLacunarySet (S i)) :
-    ∃ α ε : ℝ, 0 < ε ∧
-      sInf ((fun s : ℕ => |α * (s : ℝ) - round (α * (s : ℝ))|) '' (⋃ i, S i)) = ε
 
 /-- **Finite unions of lacunary sets are not 2-large.** For every $n \ge 1$ and all lacunary sets
 $D_1, \dots, D_n$, the union $D_1 \cup \dots \cup D_n$ is not 2-large.
