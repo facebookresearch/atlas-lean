@@ -15,7 +15,7 @@ is unitary, with arbitrary values off the image modulo $\nu$-null sets. It inter
 
 ## Proof depends on
 
-None.
+- [Integration against an image measure](integration-against-an-image-measure.md)
 
 ## Expansion
 
