@@ -22,9 +22,10 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 A square matrix `A` is weakly diagonally dominant by columns when, in every column, the norm of
 the diagonal entry is at least the sum of the norms of the other entries. It is *weakly chained*
 when, moreover, from every column `k` a chain of columns `k = k₀, k₁, …, kₘ` with
-`A kₗ₊₁ kₗ ≠ 0` leads to a strictly dominant column. Such a matrix is nonsingular: at an entry
-of largest norm of a left null vector, the column is not strictly dominant and the largest norm
-passes to every row index of a nonzero entry of that column, hence along every chain.
+`A kₗ₊₁ kₗ ≠ 0` leads to a strictly dominant column. Such a matrix is nonsingular: suppose for
+contradiction there is a nonzero left null vector. At an entry of largest norm of that vector,
+the column is not strictly dominant, and the largest norm passes to every row index of a nonzero
+entry of that column, hence along a chain to a strictly dominant column, a contradiction.
 
 For a real Z-matrix (nonpositive off-diagonal entries) with nonnegative column sums, Gershgorin's
 circle theorem, applied to the transpose, places every complex eigenvalue in a closed disc that

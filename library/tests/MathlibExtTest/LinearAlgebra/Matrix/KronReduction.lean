@@ -77,8 +77,8 @@ example : (∀ k, ∑ i ∈ univ.erase k, ‖(!![1, -1; -1, 1] : Matrix (Fin 2) 
   rw [sum_erase_fin_two]
   fin_cases k <;> norm_num
 
-/-- The column Laplacian of the path `0 → m → 1` with rates `a` and `b`, the complexes `0, 1`
-retained and `m` eliminated. -/
+/-- For `a, b > 0`, the column Laplacian of the path `0 → m → 1` with rates `a` and `b`, the
+complexes `0, 1` retained and `m` eliminated. -/
 private def path (a b : ℝ) : Matrix (Fin 2 ⊕ Fin 1) (Fin 2 ⊕ Fin 1) ℝ :=
   fromBlocks !![a, 0; 0, 0] !![0; -b] !![-a, 0] !![b]
 
@@ -95,8 +95,8 @@ private theorem path_escape {a b : ℝ} (hb : 0 < b) (e : Fin 1) :
   fin_cases e
   simpa [path] using hb
 
-/-- The Kron reduction of `path a b` is the column Laplacian of the edge `0 → 1` with rate `a`,
-and `kronReduction_of_reach` applies to it. -/
+/-- For `a, b > 0`, the Kron reduction of `path a b` is the column Laplacian of the edge `0 → 1`
+with rate `a`, and `kronReduction_of_reach` applies to it. -/
 example {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (path a b).toBlocks₁₁ - (path a b).toBlocks₁₂ * (path a b).toBlocks₂₂⁻¹ *
       (path a b).toBlocks₂₁ = !![a, 0; -a, 0] ∧
