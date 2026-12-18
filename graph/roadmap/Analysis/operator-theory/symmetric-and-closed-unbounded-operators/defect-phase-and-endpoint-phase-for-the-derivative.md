@@ -8,7 +8,7 @@ $$
  \eta=\frac{1-e^L\zeta}{e^L-\zeta}.
 $$
 
-Every self-adjoint extension occurs once. The phase in the Cayley parametrization is $\zeta$; the phase relating the endpoint traces is $\eta$. They never coincide: equality would give $\zeta+\bar\zeta=2e^L>2$, which is impossible on the unit circle. In particular $\zeta=-1$ gives the periodic condition $\eta=1$.
+Every self-adjoint extension occurs once. The phase in the Cayley parametrization is $\zeta$; the phase relating the endpoint traces is $\eta$. In particular $\zeta=-1$ gives the periodic condition $\eta=1$.
 
 ## Depends on
 
