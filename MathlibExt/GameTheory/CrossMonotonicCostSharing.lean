@@ -40,8 +40,8 @@ members of `S` with the same costs.
 
 ## References
 
-* N. Immorlica, M. Mahdian and V. S. Mirrokni, "Limitations of cross-monotonic cost-sharing
-  schemes", ACM Transactions on Algorithms 4 (2008), 1–25.
+* [N. Immorlica, M. Mahdian and V. S. Mirrokni, *Limitations of cross-monotonic cost-sharing
+  schemes*][immorlica2008limitations]
 -/
 
 @[expose] public section
@@ -58,15 +58,10 @@ variable {Agent : Type*}
 agents assigns to each finite coalition $S \subseteq A$ and each agent $j \in S$ a real share
 $\xi(S, j)$. When $A$ is finite, every coalition is finite.
 
-Source: introduced here, for the cost-sharing scheme of N. Immorlica, M. Mahdian and
-V. S. Mirrokni, "Limitations of cross-monotonic cost-sharing schemes", ACM Transactions on
-Algorithms 4 (2008), 1–25 (read in the authors' copy as posted by N. Immorlica, whose numbering
-this follows), Section 2, Definition 2.1, which is stated there for nonnegative shares, set to $0$
-for the agents outside the coalition. Also K. Jain and M. Mahdian, "Cost sharing", in N. Nisan,
-T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
-University Press, 2007 (not read), and H. Moulin and S. Shenker, "Strategyproof sharing of
-submodular costs: budget balance versus efficiency", Economic Theory 18 (2001), 511–533 (not
-read). -/
+Source: introduced here, for the cost-sharing scheme of [N. Immorlica, M. Mahdian and
+V. S. Mirrokni, *Limitations of cross-monotonic cost-sharing schemes* (§2, Definition 2.1,
+p. 3)][immorlica2008limitations], which is stated there for nonnegative shares, set to $0$ for the
+agents outside the coalition. -/
 structure CostSharingScheme (Agent : Type*) where
   -- The share `ξ(S, j)` of each member `j` of each coalition `S`.
   share : (S : Finset Agent) → S → ℝ
@@ -78,12 +73,11 @@ $\xi$ for a cost-sharing game $c$ on a set $A$ of agents is *$\gamma$-budget-bal
 $$\gamma\, c(S) \le \sum_{j \in S} \xi(S, j) \le c(S)$$
 for every finite coalition $S \subseteq A$. When $A$ is finite, every coalition is finite.
 
-Source: introduced here, for the budget balance of N. Immorlica, M. Mahdian and V. S. Mirrokni,
-"Limitations of cross-monotonic cost-sharing schemes", ACM Transactions on Algorithms 4 (2008),
-1–25 (read in the authors' copy as posted by N. Immorlica, whose numbering this follows),
-Section 2, Definition 2.2, which is stated there for nonnegative costs and shares. Also K. Jain
-and M. Mahdian, "Cost sharing", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
-*Algorithmic Game Theory*, Cambridge University Press, 2007 (not read). -/
+Source: introduced here, for the budget balance of [N. Immorlica, M. Mahdian and V. S. Mirrokni,
+*Limitations of cross-monotonic cost-sharing schemes* (§2, Definition 2.2,
+p. 3)][immorlica2008limitations], which is stated there for nonnegative costs and shares and for a
+factor $\alpha \le 1$ (p. 3, just before Definition 2.2). Here $\gamma$ is any real number, and
+the costs are real numbers with $c(\emptyset) = 0$. -/
 def IsBudgetBalanced (ξ : CostSharingScheme Agent) (c : CoopGame Agent) (γ : ℝ) : Prop :=
   ∀ S : Finset Agent,
     γ * c.charFun (S : Set Agent) ≤ ∑ j : S, ξ.share S j ∧ ∑ j : S, ξ.share S j ≤ c.charFun S
@@ -93,13 +87,10 @@ def IsBudgetBalanced (ξ : CostSharingScheme Agent) (c : CoopGame Agent) (γ : �
 coalitions $S$ and $T$: an agent's share never increases as the coalition grows. When $A$ is
 finite, every coalition is finite.
 
-Source: introduced here, for the cross-monotonicity of N. Immorlica, M. Mahdian and
-V. S. Mirrokni, "Limitations of cross-monotonic cost-sharing schemes", ACM Transactions on
-Algorithms 4 (2008), 1–25 (read in the authors' copy as posted by N. Immorlica, whose numbering
-this follows), Section 2, Definition 2.4, which is stated there for nonnegative shares, as
-$\xi(i, S) \ge \xi(i, S \cup T)$ for all coalitions $S, T$ and $i \in S$. Also H. Moulin and
-S. Shenker, "Strategyproof sharing of submodular costs: budget balance versus efficiency",
-Economic Theory 18 (2001), 511–533 (not read). -/
+Source: introduced here, for the cross-monotonicity of [N. Immorlica, M. Mahdian and
+V. S. Mirrokni, *Limitations of cross-monotonic cost-sharing schemes* (§2, Definition 2.4,
+p. 4)][immorlica2008limitations], which is stated there for nonnegative shares, as
+$\xi(i, S) \ge \xi(i, S \cup T)$ for all coalitions $S, T$ and $i \in S$. -/
 def IsCrossMonotonic (ξ : CostSharingScheme Agent) : Prop :=
   ∀ (S T : Finset Agent) (h : S ⊆ T) (j : S), ξ.share T ⟨j, h j.2⟩ ≤ ξ.share S j
 
@@ -158,18 +149,12 @@ Moreover, if $\gamma = 1$, then $(\xi(A, j))_{j \in A}$ is a core allocation, an
 $(\xi(S, j))_{j \in S}$ for every coalition $S \subseteq A$, in the game on the agents of $S$ with
 the costs $c(T)$ of the coalitions $T \subseteq S$.
 
-Source's version: the source states that every $\alpha$-budget-balanced cross-monotonic
-cost-sharing scheme is in the $\alpha$-core, for nonnegative costs and shares, the shares
-$\xi(\cdot, S)$ of every coalition $S$ being $\alpha$-budget-balanced and charging no
-$T \subseteq S$ more than $C(T)$.
-
 Source: derived here, for the approximate-core property of cross-monotonic schemes of
-N. Immorlica, M. Mahdian and V. S. Mirrokni, "Limitations of cross-monotonic cost-sharing
-schemes", ACM Transactions on Algorithms 4 (2008), 1–25 (read in the authors' copy as posted by
-N. Immorlica, whose numbering this follows), Section 2, the remark after Definition 2.4 (p. 4),
-with Definition 2.3, which is stated there for nonnegative costs and shares. Also K. Jain and
-M. Mahdian, "Cost sharing", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
-*Algorithmic Game Theory*, Cambridge University Press, 2007 (not read). -/
+[N. Immorlica, M. Mahdian and V. S. Mirrokni, *Limitations of cross-monotonic cost-sharing schemes*
+(§2, the remark after Definition 2.4, p. 4, with Definition 2.3)][immorlica2008limitations], which
+is stated there for nonnegative costs and shares and for a factor $\alpha \le 1$ (p. 3, just
+before Definition 2.2). Here $\gamma$ is any real number, and the costs are real numbers with
+$c(\emptyset) = 0$. -/
 theorem isGammaCore_of_isCrossMonotonic [Fintype Agent] {c : CoopGame Agent} {γ : ℝ}
     {ξ : CostSharingScheme Agent} (hbb : ξ.IsBudgetBalanced c γ) (hcm : ξ.IsCrossMonotonic) :
     IsGammaCore c γ (fun j => ξ.share univ ⟨j, mem_univ j⟩) ∧
