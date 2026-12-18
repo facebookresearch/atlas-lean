@@ -10,6 +10,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Canonical Arc Diagram Returns](canonical-arc-diagram-returns/README.md)
 - [Chao Lee Estimator](chao-lee-estimator/README.md)
 - [Colon Cancer Fokker Planck Variation](colon-cancer-fokker-planck-variation/README.md)
+- [Cooccurrence Affinity](cooccurrence-affinity/README.md)
 - [Crooks Fluctuation Theorem](crooks-fluctuation-theorem/README.md)
 - [Few Reticulation Network Counts](few-reticulation-network-counts/README.md)
 - [Freely Jointed Chain](freely-jointed-chain/README.md)
