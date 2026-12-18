@@ -17,7 +17,18 @@ Let $n$ and $f$ be integers with $n \ge 2$ and $0 \le f < n/2$. For every assign
 ## Proof depends on
 
 - [Uniqueness of the proposed bit in a Ben-Or round](ben-or-proposal-uniqueness.md)
+- [A Ben-Or decision locks the next round](ben-or-decision-lock.md)
+- [Decisions in a locked Ben-Or round](ben-or-locked-decision.md)
+- [Correct processes start every Ben-Or round](ben-or-progress.md)
+- [Correct processes decide in a locked Ben-Or round](ben-or-correct-decisions.md)
+- [Adoption from a proposal in a Ben-Or round](ben-or-adoption.md)
+- [Lucky epochs in Ben-Or's protocol](ben-or-lucky-epoch.md)
+- [A lucky Ben-Or epoch locks a round](ben-or-lucky-lock.md)
+
+## Expansion
+
+- Establish that some epoch is lucky with probability $1$ under adaptive scheduling, using independent comparison events for the predictable favourable bits rather than assuming that luck in disjoint rounds is independent.
 
 ## Sources
 
-- M. K. Aguilera and S. Toueg, [The correctness proof of Ben-Or’s randomized consensus algorithm](https://drive.google.com/file/d/1a8bmpcSlI8JqA0xb0_oPJBFh0JCA3Z0g/view), *Distributed Computing* 25 (2012) (published version, linked from the first author's homepage), §§2 to 4 (assumptions, consensus and protocol), §5.1, Corollaries 2 and 3 (safety, using Lemma 1), §5.2, Lemma 8 (termination) and Theorem 1 (consensus).
+- M. K. Aguilera and S. Toueg, [The correctness proof of Ben-Or’s randomized consensus algorithm](https://drive.google.com/file/d/1a8bmpcSlI8JqA0xb0_oPJBFh0JCA3Z0g/view), *Distributed Computing* 25 (2012) (published version, linked from the first author's homepage), §§2 to 4 (assumptions, consensus and protocol), §5.1, Corollaries 2 and 3 (safety, using Lemmas 1 to 3), §5.2, Lemma 4 and Corollary 4 (progress), Lemmas 5 and 6 and Figure 2 (two-round argument), Lemma 7 (probability step to expand), Lemma 8 (termination) and Theorem 1 (consensus).
