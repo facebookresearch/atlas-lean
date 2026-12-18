@@ -14,6 +14,7 @@ Let $R$ be a commutative ring with identity and $(M_i)_{i\in I}$ a family of fla
 - [Flatness of a direct sum is tested on its summands](flatness-of-a-direct-sum.md)
 - [Faithful flatness tested on nonzero modules](faithful-flatness-and-nonzero-modules.md)
 - [Tensoring distributes over an indexed direct sum](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
+- [Interchanging the two factors of a tensor product](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
 
 ## Related results
 
