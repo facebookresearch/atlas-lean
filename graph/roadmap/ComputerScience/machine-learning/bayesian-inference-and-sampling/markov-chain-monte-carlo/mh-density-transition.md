@@ -19,6 +19,7 @@ where $\delta_x(B)$ is one if $x\in B$ and zero otherwise.
 
 ## Depends on
 
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Metropolis–Hastings acceptance probability for densities](mh-density-acceptance.md)
 - [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
 
