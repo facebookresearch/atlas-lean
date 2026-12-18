@@ -27,6 +27,9 @@ An edge contributes one at both endpoints. Normality is taken in the additive gr
 by these same vectors, not the whole integer coordinate space. To round a multiple, split each
 vertex into its demanded copies and use Hall's theorem to obtain closed walks covering the
 copies. Even walks pair internally; odd walks can be paired across a joining edge.
+
+An individual vertex vector need not lie in the edge lattice, and the lattice condition in the
+saturation matters: for example, every edge vector has even total coordinate sum.
 -/
 namespace SimpleGraph.EdgeSemigroup
 open Finset Function
@@ -43,15 +46,13 @@ Source: T. Matsui, [*Ehrhart Series for Connected Simple Graphs*, §§1.2.2–1.
     {x | ∃ u v, G.Adj u v ∧ x = Pi.single u 1 + Pi.single v 1}
 
 /-- **Edge lattice.** Allow integer linear combinations of the same unsigned edge vectors.
-In particular an individual vertex vector need not lie in this group.
 
 Source: Matsui, [§§1.2.2–1.2.3, pp. 2–3](https://arxiv.org/pdf/1102.4804v2#page=2), group of edge exponents. -/
 @[expose] public def lattice (G : SimpleGraph V) : AddSubgroup (V → ℤ) := AddSubgroup.closure
     {x | ∃ u v, G.Adj u v ∧ x = Pi.single u 1 + Pi.single v 1}
 
 /-- **Saturation in the edge lattice.** An integer vector must belong to the edge lattice
-and have some positive natural multiple in the unsigned edge semigroup. The group condition
-is essential; for example, every edge has even total coordinate sum.
+and have some positive natural multiple in the unsigned edge semigroup.
 
 Source: Matsui, [§1.1 and §§1.2.2–1.2.4, pp. 1–3](https://arxiv.org/pdf/1102.4804v2#page=1), semigroup normality of the edge exponents. -/
 @[expose] public def saturation (G : SimpleGraph V) : Set (V → ℤ) := {x | x ∈ lattice G ∧ ∃ k :
@@ -86,9 +87,10 @@ private lemma column_mem (e : G.edgeSet) : column e ∈ monoid G := by
   apply gen (a := e.val.out.1) (b := e.val.out.2)
   rw [← mem_edgeSet, Sym2.mk_fst_out_snd_out]; exact e.property
 
-/-- **Integer edge multiplicities realizing a demand.** Semigroup membership is equivalent
-to actual nonnegative integer multiplicities on the unordered edges whose unsigned columns
-sum to the given vertex vector. Multiplicities, unlike a simple subgraph, can repeat an edge.
+/-- **Integer edge multiplicities realizing a demand.** For a graph with finitely many edges,
+an integer vertex vector lies in the edge semigroup if and only if there are nonnegative
+integer multiplicities on the unordered edges such that the sum of the unsigned edge
+columns, each weighted by its multiplicity, is that vector.
 
 Source: Matsui, [§§1.2.2–1.2.3, pp. 2–3](https://arxiv.org/pdf/1102.4804v2#page=2), exponent-vector interpretation. -/
 public theorem mem_iff_multiplicities [Fintype G.edgeSet] {x : V → ℤ} : x ∈ monoid G ↔ ∃ m :
@@ -362,10 +364,12 @@ private lemma pack_perm {I : Type*} [Finite I] (lab : I → V) (σ : Equiv.Perm 
 termination_by U.card
 decreasing_by exact less
 
-/-- **Integer rounding under the odd-cycle condition.** A vector of even total degree
-with a positive multiple in the edge semigroup already belongs to it. No edge lattice
-hypothesis is needed in this direction: the multiple supplies a cover of vertex copies,
-and the joining edges resolve the leftover odd walks in pairs.
+-- No edge lattice hypothesis is needed in this direction: the multiple supplies a cover of
+-- vertex copies, and the joining edges resolve the leftover odd walks in pairs.
+/-- **Integer rounding under the odd-cycle condition.** Let `G` be a graph on a finite
+vertex type that satisfies the odd-cycle condition. An integer vector whose coordinates
+have even sum and which has a positive natural multiple in the edge semigroup belongs to
+the edge semigroup.
 
 Source: Matsui, [§1.1, Definition 1.2 and the surrounding normality result](https://arxiv.org/pdf/1102.4804v2#page=1); additive rounding formulation. -/
 public theorem round [Fintype V] (cond : OddCycleCondition G) {x : V → ℤ} (even : Even
@@ -534,11 +538,11 @@ public theorem double_of_multiple [Finite V] {x : V → ℤ} {k : ℕ} (pos : 0 
   have sum := (monoid G).sum_mem (t := (univ : Finset (Copies d))) (fun i _ => gen (adj i))
   rw [sum_add_distrib, perm, wt, ← two_nsmul] at sum; exact sum
 
-/-- **Saturation is detected at the double.** Inside the integer edge lattice there is no
-need to search through positive scaling factors: just test twice the given vector. This
-is a membership criterion and makes no normality assumption on the graph.
+/-- **Saturation is detected at the double.** For a graph on a finite vertex type, an
+integer vector lies in the saturation of the edge semigroup if and only if it lies in the
+edge lattice and twice the vector lies in the edge semigroup.
 
-Source: Matsui, [§1.2.4, pp. 3–4](https://arxiv.org/pdf/1102.4804v2#page=3); double test for the additive semigroup derived via vertex copies. -/
+Source: Matsui, [§§1.2.4–1.2.5, pp. 3–4](https://arxiv.org/pdf/1102.4804v2#page=3); double test for the additive semigroup derived via vertex copies. -/
 public theorem mem_saturation_iff_double [Finite V] {x : V → ℤ} :
     x ∈ saturation G ↔ x ∈ lattice G ∧ 2 • x ∈ monoid G := by
   constructor
@@ -565,9 +569,9 @@ private lemma odd_inside (S : Finset V) (h : ¬(G.induce (S : Set V)).IsBipartit
   rw [Walk.support_map] at hx; obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx; exact a.property
 
 omit [DecidableEq V] in
-/-- **Test by anticomplete induced sets.** The odd-cycle condition is equivalent to saying
-that whenever two vertex subsets have no edge between them, at least one of their induced
-graphs is bipartite. Testing induced sets does not require enumerating arbitrary walks.
+/-- **Test by anticomplete induced sets.** A graph satisfies the odd-cycle condition if and
+only if, for any two finite vertex sets with no edge between them, at least one of their
+induced subgraphs is bipartite.
 
 Source: Matsui, [Definition 1.2, p. 1](https://arxiv.org/pdf/1102.4804v2#page=1); reformulated using the odd-cycle characterization of bipartiteness. -/
 public theorem condition_iff_bipartite_pairs : OddCycleCondition G ↔ ∀ S T : Finset V,
@@ -587,9 +591,10 @@ public theorem condition_iff_bipartite_pairs : OddCycleCondition G ↔ ∀ S T :
     exact h.elim (nonbip_support p hp (fun _ => List.mem_toFinset.mpr)) (nonbip_support q hq
       (fun _ => List.mem_toFinset.mpr))
 
-/-- **Finite normality check.** For every vertex subset, test it and the vertices with no
-neighbor in it for two-colorability. The latter set is the largest possible anticomplete
-partner. This is an exhaustive graph check, not a polynomial-time complexity assertion.
+/-- **Finite test for the odd-cycle condition.** For a graph on a finite vertex type with
+decidable adjacency, `check G` is `true` exactly when, for every set `S` of vertices, `S` or
+the set of vertices with no neighbor in `S` admits a two-coloring (a map to `Bool` that
+gives adjacent vertices of the set different values).
 
 Source: Matsui, [Definition 1.2, p. 1](https://arxiv.org/pdf/1102.4804v2#page=1); finite induced-set test derived here. -/
 @[expose] public def check [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Bool :=
@@ -614,10 +619,8 @@ private lemma side_iff (S : Finset V) : (G.induce (S : Set V)).IsBipartite ↔ �
     exact ⟨Coloring.mk (fun x => finTwoEquiv.symm (f x.val)) (fun
       {x y} h eq => good x x.property y y.property h (finTwoEquiv.symm.injective eq))⟩
 
-/-- **Correctness of the finite graph test.** For finite connected inputs the Boolean
-accepts exactly the graphs whose unsigned edge semigroup equals its lattice saturation.
-The graph test itself also recognizes the single-global odd-cycle condition without
-requiring a connectedness test.
+/-- **Correctness of the finite graph test.** For a graph on a finite vertex type with
+decidable adjacency, `check G = true` if and only if `G` satisfies the odd-cycle condition.
 
 Source: Matsui, [§1.1, Definition 1.2](https://arxiv.org/pdf/1102.4804v2#page=1); finite verifier correctness. -/
 public theorem check_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
@@ -637,9 +640,11 @@ public theorem check_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     · exact Or.inl ((side_iff S).mp c)
     · exact Or.inr ((side_iff T).mp c)
 
-/-- **Bipartite graphs satisfy the edge-semigroup criterion.** Every closed walk in a
-bipartite graph has even length, so no exceptional pair exists. For connected inputs this
-identifies the unsigned semigroup with its own lattice saturation.
+-- Every closed walk in a bipartite graph has even length, so the odd-cycle condition holds
+-- vacuously and `normal_iff` applies.
+/-- **Finite connected bipartite graphs have saturated edge semigroups.** For a connected
+bipartite graph on a finite vertex type, the saturation of the edge semigroup in the edge
+lattice equals the edge semigroup.
 
 Source: Matsui, [§1.1, Definition 1.2](https://arxiv.org/pdf/1102.4804v2#page=1), the bipartite case. -/
 public theorem normal_of_bipartite [Finite V] (conn : G.Connected) (bi : G.IsBipartite) :
