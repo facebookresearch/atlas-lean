@@ -11,3 +11,4 @@ Replicator, replicator–mutator and polymatrix dynamics, multilevel selection, 
 - [Spatial evolutionary games on graphs](spatial-evolutionary-games-on-graphs/README.md)
 - [Volume conservation and recurrence of replicator dynamics](volume-conservation-and-recurrence-of-replicator-dynamics/README.md)
 - [Affine equilibrium equations in Lotka–Volterra coordinates](affine-equilibrium-equations-in-lotka-volterra-coordinates.md)
+- [Permanence of the replicator equation](replicator-permanence.md)
