@@ -24,3 +24,5 @@ Ramsey numbers of graphs, their known small values, and Ramsey–Turán problems
 - [Ramsey numbers of matchings](matching-ramsey/README.md)
 - [Multicolour Ramsey numbers of stars](multicolor-star-ramsey/README.md)
 - [Ramsey lower bound at the recursive palette sizes](multicolor-triangle-ramsey-number-recurs.md)
+- [Many non-isomorphic induced subgraphs of Ramsey graphs](erdos-problem1036/README.md)
+- [Trivial subgraphs of graphs with many distinct degrees](erdos-problem1037/README.md)

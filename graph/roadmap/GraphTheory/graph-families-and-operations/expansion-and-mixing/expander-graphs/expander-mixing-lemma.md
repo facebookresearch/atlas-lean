@@ -13,6 +13,6 @@ The proof writes $e(S, T) = 1_S^{\mathsf T} A\, 1_T$, splits each indicator into
 - [Elementary lower bound on the spectral parameter](elementary-spectral-lower-bound.md): $\lambda$ is
   at least about $1/\sqrt d$, so for sparse graphs the error term never vanishes; the lemma is
   informative for sets of density well above $\lambda$.
-- [Conductance and Cheeger's inequality](../../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/README.md):
+- [Conductance and Cheeger's inequality](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/README.md):
   taking $T$ the complement of $S$ gives edge expansion from spectral expansion, the easy direction
   of Cheeger's inequality.

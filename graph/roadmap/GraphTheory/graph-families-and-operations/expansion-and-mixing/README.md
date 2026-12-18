@@ -15,3 +15,5 @@ Vertex and spectral expansion of graphs and bipartite graphs: expander families 
 - [Expansion of random bipartite graphs](random-bipartite-expansion/README.md)
 - [Spectral mass of regular graphs after removing the constant mode](regular-graph-spectral-floor/README.md)
 - [Spectral contraction of synchronous tensor walks](tensor-walk-expansion/README.md)
+- [Existence of sparse expander decompositions](exists-expander-decomposition.md)
+- [Cut-rank bounds for spectral expanders of positive degree](spectral-expansion-cut-rank.md)
