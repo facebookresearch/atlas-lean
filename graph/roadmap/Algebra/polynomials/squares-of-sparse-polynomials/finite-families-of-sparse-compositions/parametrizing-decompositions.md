@@ -32,7 +32,7 @@ Here $P$ evaluates the coefficients in $A_j$. The same point and the same intege
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) supplies the coefficient description used to count terms, and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) describes substitution, here in one variable.
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) supplies the coefficient description used to count terms, and [Substitution of one univariate polynomial into another](../../univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/composition.md) gives the composition $g\circ h$ and $G_j(H_j)$.
 - [Affine Variety](../../../../AlgebraicGeometry/not-yet-classified/katz-betti-bounds/affine-variety.md) describes the affine scheme determined by equations over a field, and [Affine Coordinate Ring](../../../../AlgebraicGeometry/not-yet-classified/katz-betti-bounds/affine-coordinate-ring.md) gives the quotient used when the equations generate the defining ideal over $\mathbb Q$.
 - [Laurent polynomials](../../../../AlgebraicGeometry/varieties-and-projective-geometry/tropical-varieties/laurent-poly.md) describes finite sums indexed by integer exponent vectors over a field; Zannier takes the coefficients of such sums in $A_j$, so evaluating at $P$ gives complex Laurent coefficients.
 
