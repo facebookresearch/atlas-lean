@@ -34,17 +34,20 @@ Proposition 5.5 (ii), with his constant $c(g)$, for every $g \ge 1$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links David's Lemma 3.4
-(S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio Math. 78
-(1991), 121–160), with the explicit constant obtained, as Pazuki indicates in the proof of his
-Proposition 5.5, from P. Graftieaux, *Formal groups and the isogeny theorem*, Duke Math. J. 106
-(2001), 81–121, equation (14), p. 101, and equation (17), p. 103, and Proposition 5.5 (i) for the
-lower bound of the consequence.
+For the pointwise upper bound, state and link Lemma 3.4 of S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio Math. 78 (1991), 121–160. Derive the displayed $c(g)$ in Pazuki’s normalization by combining equations (14), p. 101, and (17), p. 103, of P. Graftieaux, *Formal groups and the isogeny theorem*, Duke Math. J. 106 (2001), 81–121, as indicated in the proof of Proposition 5.5(ii).
 
 ## Depends on
 
+
 - [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the Riemann theta function in $\lVert \theta \rVert$
+- [Siegel’s fundamental domain in Pazuki’s normalization](siegel-fundamental-domain.md)
+- [The norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/theta-norm.md)
+- [The norm of the theta function is invariant under the lattice $\mathbb Z^g + \tau \mathbb Z^g$](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/theta-norm-add-lattice.md)
+
+## Proof depends on
+
+- [The sum of the squared theta norms at the points $e(a, b)$ is at least $(\det \operatorname{Im} \tau)^{1/2}$](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/det-rpow-le-sum-theta-norm-sq.md)
 
 ## Sources
 
