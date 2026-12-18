@@ -28,7 +28,10 @@ open MetaMathlibExt.Complexity.NPComplete.TargetSetSelection
 -- One vertex with threshold `1` and bound `1`.
 private abbrev single : TargetSetSelectionInstance := (1, [], [1], 1)
 
--- Two vertices without an edge, threshold `1` each, bound `1`.
+-- Two vertices without an edge, threshold `1` each, bound `1`. `apart`, `apart_activated` and the
+-- infeasibility argument inside `apart_rejected` repeat the private `apart`, `apart_activated` and
+-- `apart_infeasible` of `CSLibExtTest.Complexity.NPComplete.TargetSetSelectionDefs`, which other
+-- modules cannot import.
 private abbrev apart : TargetSetSelectionInstance := (2, [], [1, 1], 1)
 
 private theorem single_accepted : targetSetSelectionDec (bitEncode single) = true := by

@@ -26,18 +26,20 @@ A certificate for an instance `(n, E, t, K)` frames two certificates. The first 
 of the GRAPH COLORING check `GraphColoring.Verification.gcCheck` for the instance `(n, E, n)`:
 every graph on `n` vertices is `n`-colorable, so GRAPH COLORING accepts `(n, E, n)` exactly when
 the edge list `E` is well formed (`graphColoringDec_reduce`), and the first certificate checks `E`.
-The second is a triple `(V, S, R)`: a list `V` of vertex numbers, a list `S` of vertices, and a
-record `(τᵥ, Uᵥ)` for each vertex `v`, a round `τᵥ` and a list `Uᵥ` of vertices. The check `check`
-asks that `V` lists `n` numbers in increasing order below `n`, so that `V = (0, 1, …, n - 1)`; that
-`S` has at most `K` entries; that `τᵥ ≤ n` for each vertex `v`, and that `v` occurs in `S` or `Uᵥ`
+The second is a triple `(V, S, R)`: a list `V` of vertex numbers, a list `S` of numbers, whose
+entries below `n` name the vertices of a target set (larger entries are ignored), and a record
+`(τᵥ, Uᵥ)` for each vertex `v`, a round `τᵥ` and a list `Uᵥ` of vertices. The check `check` asks
+that `V` lists `n` numbers in increasing order below `n`, so that `V = (0, 1, …, n - 1)`; that `S`
+has at most `K` entries; that `τᵥ ≤ n` for each vertex `v`, and that `v` occurs in `S` or `Uᵥ`
 lists exactly `t(v)` vertices in increasing order below `n`, each joined to `v` by an edge and with
 a round below `τᵥ`; and that `t` lists `n` positive thresholds and `0 < K ≤ n`. A list is checked to
-be increasing by comparing neighbouring entries, which makes its entries distinct.
+be increasing by comparing adjacent entries, which makes its entries distinct.
 
-* `check_sound`, `check_complete`: a passing certificate gives a target set, the vertices in `S`,
-  whose activation reaches each vertex `v` within `τᵥ` rounds (by induction on `τᵥ`), and a target
-  set whose activation reaches every vertex within `n` rounds gives a passing certificate, with
-  `τᵥ` the first round in which `v` is active (`certificateOf`), of at most `14 (n + 1)³` bits
+* `check_sound`, `check_complete`: a passing certificate gives a target set of at most `K`
+  vertices, those whose numbers `S` lists, whose activation reaches each vertex `v` within `τᵥ`
+  rounds (by induction on `τᵥ`); and, on a well-formed instance, a target set of at most `K`
+  vertices whose activation reaches every vertex within `n` rounds gives a passing certificate,
+  with `τᵥ` the first round in which `v` is active (`certificateOf`), of at most `14 (n + 1)³` bits
   (`length_certificateOf_le`).
 * `verify`: both checks on bit strings, the second read on the raw input with the polynomial-time
   loops over frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`);
@@ -60,8 +62,8 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The check on decoded instances -/
 
-/-- A certificate `(V, S, R)`: vertex numbers, the vertices of a target set, and a record
-`(τᵥ, Uᵥ)` of a round and a list of vertices for each vertex `v`. -/
+/-- A certificate `(V, S, R)`: vertex numbers, numbers whose entries below `n` name the vertices of
+a target set, and a record `(τᵥ, Uᵥ)` of a round and a list of vertices for each vertex `v`. -/
 private abbrev Certificate := List ℕ × List ℕ × List (ℕ × List ℕ)
 
 /-- `l` is nonempty and `l ++ [N]` is strictly increasing. -/
@@ -271,8 +273,8 @@ private noncomputable def certificateOf (i : TargetSetSelectionInstance) (S : Fi
   (List.range i.1, S.toList.map Fin.val,
     List.ofFn fun v : Fin i.1 => (firstRound i S v, witnesses i S v))
 
-/-- **Completeness.** A well-formed instance with a target set of at most `K` vertices passes the
-certificate of that target set. -/
+/-- **Completeness.** On a well-formed instance, a set of at most `K` vertices whose activation
+reaches every vertex within `n` rounds passes with the certificate of that set. -/
 private theorem check_complete {i : TargetSetSelectionInstance} (hw : WellFormed i)
     {S : Finset (Fin i.1)} (hS : S.card ≤ i.2.2.2) (hact : activated i S i.1 = Set.univ) :
     check i (certificateOf i S) = true := by
