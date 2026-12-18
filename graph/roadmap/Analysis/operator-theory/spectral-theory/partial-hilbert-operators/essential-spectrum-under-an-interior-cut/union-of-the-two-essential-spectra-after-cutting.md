@@ -15,14 +15,17 @@ The essential spectrum excludes isolated eigenvalues of finite multiplicity. No 
 
 ## Proof depends on
 
+
 - [Common symmetric restriction at an interior cut](common-symmetric-restriction-at-an-interior-cut.md): compare the original realization with the decoupled direct sum by their common restriction; the pre-cut domains need not be equal.
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md): test the rank of the spectral projection on each open interval centered at the candidate spectral value.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md): uniqueness of the spectral resolution identifies the projections of the two-summand self-adjoint operator.
 - [Range of a direct sum operator](../../../bounded-operators/direct-sums-of-operators/range-prod-map.md): apply only to the bounded spectral projections on a neighborhood, not to the unbounded differential operators. Algebraically the range is the product of the two projection ranges; the finite Hilbert-product norm instead of the maximum norm does not change this range. Two finite-rank neighborhoods can be shrunk to the same neighborhood.
+- [Finite-rank resolvent difference of self-adjoint extensions](finite-rank-extension-resolvent-difference.md)
+- [Transfer of a singular Weyl sequence by a resolvent](compact-resolvent-weyl-sequence-transfer.md)
 
 ## Expansion
 
-Attach the finite-defect extension comparison (Theorem 6.20, p. 172) for the common cut restriction and the infinite-local-rank characterization (6.30), p. 170, used to pass from the block spectral projections to the union.
+Attach the finite-defect extension comparison (Teschl, §6.4, Theorem 6.20, p. 172) for the common cut restriction. The finite-rank resolvent difference supplies the compactness hypothesis of Weyl’s resolvent comparison (Theorem 6.19, pp. 171–172). To complete that comparison, attach both directions of the singular Weyl criterion (Lemma 6.17, pp. 170–171): essential-spectrum membership provides a singular Weyl sequence, and the transferred sequence establishes membership for the other operator. Separately, attach the infinite-local-rank characterization ((6.30), p. 170): a real parameter belongs to the essential spectrum exactly when the spectral projection on every open interval centered there has infinite-dimensional range. This is the step that turns the block spectral projections into the union of the two essential spectra.
 
 ## Sources
 
