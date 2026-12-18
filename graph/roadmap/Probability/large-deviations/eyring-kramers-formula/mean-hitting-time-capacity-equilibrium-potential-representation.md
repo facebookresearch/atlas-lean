@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-The source derives these identities in Section 2 from two facts it uses without proof: that the equilibrium potential with parameter $\lambda$ is the Laplace transform $E_x[e^{\lambda \tau_A} 1_{\tau_A < \tau_D}]$ on $(A \cup D)^c$, and that the Dirichlet Green function inverts the generator on regular domains. A sound expansion links pages for both.
+The source derives these identities in Section 2 relying on two facts it does not prove: that the equilibrium potential with parameter $\lambda$ is the Laplace transform $E_x[e^{\lambda \tau_A} 1_{\tau_A < \tau_D}]$ on $(A \cup D)^c$, and that the Dirichlet Green function inverts the generator on regular domains. A sound expansion links pages for both.
 
 ## Sources
 
