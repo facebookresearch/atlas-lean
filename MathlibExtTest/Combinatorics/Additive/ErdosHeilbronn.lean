@@ -37,6 +37,6 @@ example : (MetaMathlibExt.restrictedSumset 2 ({3} : Finset (ZMod 7))).card = 0 :
 -- The `h = 2` case of the wanted Dias da Silva–Hamidoune statement, for `{0, 1, 2} ⊆ ℤ/7`.
 example : min 7 (2 * ({0, 1, 2} : Finset (ZMod 7)).card - 2 ^ 2 + 1) ≤
     (MetaMathlibExt.restrictedSumset 2 ({0, 1, 2} : Finset (ZMod 7))).card :=
-  dias_da_silva_hamidoune_two (by decide) _ ⟨0, by simp⟩ (by decide)
+  dias_da_silva_hamidoune_two (by decide) _ (by decide)
 
 end MathlibExtTest.Combinatorics.Additive.ErdosHeilbronn
