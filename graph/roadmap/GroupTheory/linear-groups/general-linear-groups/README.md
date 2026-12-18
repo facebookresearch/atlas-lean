@@ -1,6 +1,6 @@
 # General linear groups
 
-Linear automorphisms and invertible matrices: their centres and finite orders, finite-order transformations, invertible two-by-two matrices, polynomial identities, special and projective linear groups with transvections, line stabilizers and projective simplicity, and subspaces and subgroups stable under GL_n and GL₂(ℤ/pℤ).
+Linear automorphisms and invertible matrices: centres, finite orders, two-by-two matrices, polynomial identities, special and projective linear groups, transvections, unipotent radicals of line stabilizers, projective simplicity, and subspaces and subgroups stable under GL_n and GL₂(ℤ/pℤ).
 
 - [Finite order from a finite spanning set](finite-order-from-a-finite-spanning-set/README.md)
 - [Counting invertible matrices by determinant](counting-invertible-matrices-by-determinant/README.md)

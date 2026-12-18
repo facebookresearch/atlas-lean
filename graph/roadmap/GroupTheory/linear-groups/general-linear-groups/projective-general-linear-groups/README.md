@@ -4,12 +4,14 @@ For a commutative ring $R$ and a finite index set $I$ with decidable equality, l
 
 ## Idea
 
-Start with an invertible matrix. Passing to its projective class forgets multiplication by a central element.
+Multiplying an invertible matrix by a unit scalar changes the representative, but not its projective class. This is the only ambiguity: two representatives of one class differ by such a scalar. Over a field, this rescaling leaves the image of each line unchanged.
+
+Source: Mathlib, [equality of projective classes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Projective.lean#L63 "Matrix.ProjGenLinGroup.mk_eq_mk_iff").
 
 ## Statements
 
 - [The general linear group modulo its centre](projective-general-linear-group.md) — `Matrix.ProjGenLinGroup`.
-- [The projective special linear group embeds in the projective general linear group](projective-inclusion.md)
+- [The projective special linear group embeds in the projective general linear group](projective-inclusion.md) — identifies the subgroup of projective classes represented by determinant-one matrices.
 
 ## In Mathlib
 

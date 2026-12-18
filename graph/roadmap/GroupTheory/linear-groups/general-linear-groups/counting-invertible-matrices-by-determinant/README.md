@@ -8,7 +8,12 @@ $$
 
 ## Idea
 
-The determinant distinguishes the full matrix group from the determinant-one group. The comparison uses the units of the coefficient ring.
+Group the matrices by determinant. The fibre over $1$ is the special linear group, and every other fibre is one of its cosets. Every unit occurs: put it in one diagonal entry of the identity matrix. This is where the assumption that the index set is nonempty enters.
+
+Sources:
+
+- Mathlib, [surjectivity of the determinant](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Defs.lean#L111 "Matrix.GeneralLinearGroup.det_surjective").
+- Mathlib, [the kernel and coset count](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Card.lean#L73 "Matrix.card_SL_mul_card_units").
 
 ## Statements
 

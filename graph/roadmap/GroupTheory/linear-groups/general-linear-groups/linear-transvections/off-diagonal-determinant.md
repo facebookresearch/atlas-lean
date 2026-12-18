@@ -1,4 +1,4 @@
-# An elementary transvection has determinant one
+# A transvection matrix with distinct indices has determinant one
 
 Let $R$ be a commutative ring, $I$ a finite index set with decidable equality, $i,j\in I$ distinct, and $c\in R$. Add $c$ to entry $(i,j)$ of the identity matrix and leave every other entry unchanged. The determinant of the resulting matrix is one, including when $c=0$.
 

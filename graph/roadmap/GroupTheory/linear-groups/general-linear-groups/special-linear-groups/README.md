@@ -4,12 +4,14 @@ Let $R$ be a commutative ring and $I$ a finite index set with decidable equality
 
 ## Idea
 
-In matrix form the condition is on a single scalar, the determinant. The module formulation avoids choosing a basis.
+The determinant is a homomorphism on the invertible matrices. Asking for determinant one picks out its kernel, which explains why conjugating a special linear matrix by any invertible matrix leaves it in the special linear group.
+
+Source: Mathlib, [the determinant-one subgroup is the determinant kernel](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Defs.lean#L425 "Matrix.SpecialLinearGroup.range_toGL_eq_ker_det").
 
 ## Statements
 
 - [Determinant-one matrices](determinant-one-matrices.md) — `Matrix.SpecialLinearGroup`.
-- [Determinant-one linear automorphisms of a module](determinant-one-automorphisms.md)
+- [Determinant-one linear automorphisms of a module](determinant-one-automorphisms.md) — gives the basis-free version for a module $V$; for $V=R^I$ it recovers the matrix group via [the coordinate isomorphism](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/SpecialLinearGroup.lean#L299 "Matrix.SpecialLinearGroup.toLin'_equiv").
 
 ## In Mathlib
 

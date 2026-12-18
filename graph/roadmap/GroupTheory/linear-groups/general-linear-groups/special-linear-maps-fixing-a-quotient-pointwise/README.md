@@ -4,9 +4,14 @@ Let $K$ be a field, $I$ a finite index set with decidable equality, and $L$ a li
 
 ## Idea
 
-Look at the displacement of each vector rather than its image alone. The designated subspace constrains where this displacement can lie.
+When $L$ is a line, all displacements are along that line, and the matrices in this subgroup commute. In dimension two their projective images give the abelian subgroups used in Iwasawa’s simplicity argument for $\mathrm{PSL}_2(K)$.
+
+Sources:
+
+- Mathlib, [commutativity for a line](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean#L141 "Matrix.SpecialLinearGroup.lineStab_isMulCommutative_of_span").
+- Mathlib, [the family indexed by projective lines](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Projectivization/PSL/PSL2.lean#L85 "PSL2.Iwasawa").
 
 ## Statements
 
 - [Determinant-one matrices acting trivially modulo a subspace](displacements-in-a-subspace.md) — `Matrix.SpecialLinearGroup.lineStab`.
-- [The two coordinate-line subgroups generate the special linear group in degree two](coordinate-lines-generate.md)
+- [The two coordinate-line subgroups generate the special linear group in degree two](coordinate-lines-generate.md) — specializes the construction to two coordinate lines and shows that their subgroups together generate $\mathrm{SL}_2(K)$.

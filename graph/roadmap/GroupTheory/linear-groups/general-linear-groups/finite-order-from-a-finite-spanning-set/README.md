@@ -4,7 +4,9 @@ Let $R$ be a semiring and $M$ a left $R$-module whose addition is a commutative 
 
 ## Idea
 
-It is enough to track a finite collection of vectors when it spans the entire module.
+On the finite set $S$, the injective map $u$ is a permutation. Take a power that fixes each point of $S$. Linearity then makes that same power fix every linear combination of those points, hence all of $M$.
+
+Source: Mathlib, [the permutation argument](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FiniteSpan.lean#L22 "LinearEquiv.isOfFinOrder_of_finite_of_span_eq_top_of_mapsTo").
 
 ## Statements
 

@@ -4,7 +4,9 @@ Let $g,h$ be invertible two-by-two matrices over a commutative ring $R$. Call a 
 
 ## Idea
 
-Changing the basis changes the entries of the matrix. Parabolicity is a property of the transformation rather than of those entries in a chosen basis.
+A scalar matrix is unchanged by any change of basis. For the other test, use the characteristic polynomial: conjugation preserves it, so it also preserves its discriminant. These two tests avoid comparing the individual entries of the conjugates.
+
+Source: Mathlib, [the two conjugacy tests](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.lean#L44 "Matrix.isParabolic_conj_iff").
 
 ## Statements
 
@@ -12,4 +14,4 @@ Changing the basis changes the entries of the matrix. Parabolicity is a property
 
 ## In Mathlib
 
-- [The fixed-point polynomial of a two-by-two matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.lean#L243 "Matrix.GeneralLinearGroup.fixpointPolynomial")
+- [The fixed-point polynomial of an invertible two-by-two matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.lean#L243 "Matrix.GeneralLinearGroup.fixpointPolynomial")
