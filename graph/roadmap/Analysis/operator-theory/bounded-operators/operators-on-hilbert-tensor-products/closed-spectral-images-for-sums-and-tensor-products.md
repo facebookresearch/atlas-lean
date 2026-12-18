@@ -12,6 +12,8 @@ The bar on $S$ is the closure of its graph. There is no set closure on either ri
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the meaning of $\sigma(\cdot)$ for $\overline S$, $A$, $B$ and $A\otimes B$.
+- [The adjoint of a partial linear map](../../spectral-theory/partial-hilbert-operators/adjoint-of-a-partial-linear-map.md): $A$ and $B$ are self-adjoint, that is, equal to their adjoints, domains included.
 - [Closedness of a partial linear map](../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): the closure of the tensor sum is an operator on the completed Hilbert tensor product.
 - [Pure operator tensor acts as the completed tensor map](map-lcompletion-linear-tmul.md): on pure tensors the bounded product acts as $Au\otimes Bv$, not as the composition of two maps on one space.
 - [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md): outside the spectrum the shifted operator from its domain onto the full Hilbert space has a bounded two-sided inverse.
