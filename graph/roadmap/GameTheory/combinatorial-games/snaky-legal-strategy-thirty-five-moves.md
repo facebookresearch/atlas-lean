@@ -17,6 +17,6 @@ Compare the opening and conditional templates to the 35-round game state. Keep t
 
 ## Sources
 
-- [Comparator statement: `OAI.SnakyConditional.snaky_winning_strategy_with_legal_states`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyConditional.lean#L44-L55)
+- [Claimed statement: `OAI.SnakyConditional.snaky_winning_strategy_with_legal_states`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyConditional.lean#L44-L55)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/187.md)
 - [Actual pinned solution of the 35-move legal-state target](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/GameTheory/SnakyConditional/OriginalResult.lean)
