@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.InversionSequenceEightPatterns
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf101110
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoid011102120
@@ -158,27 +159,6 @@ public theorem_wanted invSeqAvoidGF_eight_radical_three :
           ![2, 1, 0]}) →
       ∀ s : ℚ⟦X⟧, constantCoeff s = 1 → s ^ 2 = 1 - 2 * X - 3 * X ^ 2 →
         X ^ 2 * invSeqAvoidGF B = 1 - 2 * X - X ^ 2 + X ^ 3 - (1 - X) * s
-
-/-- **Inversion sequences avoiding $\{000, 100, 101, 102, 110, 120, 201, 210\}$.** Let
-$B = \{000, 100, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit string
-($101$ is the triple $(1, 0, 1)$), and let
-$F_B(x) = \sum_{n \ge 1} |I_n(B)| x^n \in \mathbb{Q}[[x]]$ be the generating function of the
-inversion sequences avoiding every pattern in $B$. For every power series $s \in \mathbb{Q}[[x]]$
-with constant term $1$ and $s^2 = 1 - 2x - 3x^2$,
-$$2x^2(1 + x) F_B(x) = 2 - 2x - 5x^2 - x^3 - (2 - x^2) s.$$
-
-This is the closed form
-$F_B(x) = (2 - 2x - 5x^2 - x^3 - (2 - x^2)\sqrt{1 - 2x - 3x^2}) / (2x^2(1 + x))$ with the
-denominator cleared, $s$ standing for $\sqrt{1 - 2x - 3x^2}$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 21 (`integers-2024-A76-thm-21`). -/
-public theorem_wanted invSeqAvoidGF_000_100_101_102_110_120_201_210 :
-    ∀ s : ℚ⟦X⟧, constantCoeff s = 1 → s ^ 2 = 1 - 2 * X - 3 * X ^ 2 →
-      2 * X ^ 2 * (1 + X) *
-          invSeqAvoidGF ({![0, 0, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0],
-            ![2, 0, 1], ![2, 1, 0]} : Set (Fin 3 → ℕ)) =
-        2 - 2 * X - 5 * X ^ 2 - X ^ 3 - (2 - X ^ 2) * s
 
 /-- **Number of I-Wilf classes of sets of length-3 patterns.** Let $P$ be the set of the thirteen
 length-3 patterns $000, 001, 010, 011, 012, 021, 100, 101, 102, 110, 120, 201, 210$, each written
