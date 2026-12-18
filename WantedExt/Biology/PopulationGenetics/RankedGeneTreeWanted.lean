@@ -13,6 +13,8 @@ public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeIntervalMassEqSpectral
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeTotalRateStrictAnti
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankingsEquivLabeledHistories
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -54,14 +56,6 @@ theorem_wanted boundaryMass_condition (S : DatedTree n) (G : RankedHistory n)
     boundaryMass S G (e.val + 1) ℓ = ∑ k ∈ Icc (max ℓ (minimumLineages S G e.val)) n,
       intervalMass (epoch S e).1 G (n - k) (k - ℓ) (epoch S e).2 * boundaryMass S G e.val k
 
-/-- In finite epoch $e<n-2$ let $P$ be its populations. If
-$q+m<n$ and every block after $q+m$ prescribed mergers lies in a population of $P$, then
-$r_j=\operatorname{totalRate}(P,G,q+j)$ strictly decreases for $0\le j\le m$: whenever
-$j<k$ one has $r_k<r_j$. The last rate may be zero; when $m=0$ there is no pair to compare. -/
-theorem_wanted totalRate_strictAnti (S : DatedTree n) (G : RankedHistory n)
-    (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
-    StrictAnti fun j : Fin (m + 1) => totalRate (epoch S e).1 G (q + j.val)
-
 /-- For a dated tree and prescribed history on the same $n\ge2$
 leaves, the sum of the final spectral-table entries divided by their root history counts equals
 $P(G\mid S)$, independently defined by the ordered waiting-time integrals. -/
@@ -83,17 +77,6 @@ exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
 theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
     geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn)) (· = U) =
       ∑ G ∈ rankings n U, rankedProbability S G
-
-/-- For `n ≥ 2` and `H = topology G`, the pair-merger histories whose clade set is `H`
-correspond bijectively to the linear extensions of its nonsingleton clades under inclusion.
-The extension assigns to each internal clade its zero-based merger index: a clade ranked `j`
-is a block after `j+1` mergers but not after `j`. This is the representation bridge needed
-by the binary specialization of the hierarchy count, not a second hook-length formula. -/
-theorem_wanted rankings_equiv_labeledHistories (G : RankedHistory n) (hn : 2 ≤ n) :
-    ∃ e : ↥(rankings n (topology G)) ≃
-        ↥(Coalescent.MultifurcatingHistories.labeledHistories (topology G)),
-      ∀ h B, let j := ((e h).val B).val
-             B.val ∈ blocksAfter h.val (j + 1) ∧ B.val ∉ blocksAfter h.val j
 
 /-- Remark 6: for completely balanced binary topologies on `2^k` leaves, the number of
 rankings eventually exceeds every fixed polynomial bound. Perfect balance is expressed by

@@ -14,7 +14,7 @@ public import MathlibExt.LinearAlgebra.Matrix.PlanarRotation
 /-!
 # Block-diagonal rotation matrices
 
-For `1 ≤ k`, a family of real angles `θ : Fin k → ℝ` determines an orthogonal matrix at each
+For any `k : ℕ`, a family of real angles `θ : Fin k → ℝ` determines an orthogonal matrix at each
 real position `m`, by placing the rotations through `m * θ j` on the diagonal. Transposing the
 matrix at `m` and multiplying by the matrix at another real position `n` gives the matrix at
 `n - m`. The proof applies the planar rotation identities block by block.
@@ -32,7 +32,7 @@ namespace MetaMathlibExt.Matrix
 
 open _root_.Matrix
 
-/-- **Block-diagonal rotation matrices.** Let `1 ≤ k` and let `θ : Fin k → ℝ` be real angles.
+/-- **Block-diagonal rotation matrices.** Let `θ : Fin k → ℝ` be real angles.
 For each real `t`, let `R t` be the real matrix on `Fin 2 × Fin k` whose block `j` is
 `planarRotation (t * θ j)`. The second coordinate selects the block, the first selects a
 coordinate within it, and entries between distinct blocks are zero. For any real `m` and `n`,
@@ -41,7 +41,7 @@ coordinate within it, and entries between distinct blocks are zero. For any real
 Source: Su et al., *RoFormer: Enhanced transformer with Rotary Position Embedding*,
 arXiv:2104.09864 (v5), §3.2.2, equations (15)–(16) and the paragraph after (16),
 generalized to arbitrary real positions and angles. -/
-public theorem blockDiagonal_planarRotation_identities {k : ℕ} (_hk : 1 ≤ k)
+public theorem blockDiagonal_planarRotation_identities {k : ℕ}
     (θ : Fin k → ℝ) (m n : ℝ) :
     let R := fun t : ℝ ↦ blockDiagonal (fun j : Fin k ↦ planarRotation (t * θ j))
     (R m)ᵀ * R m = 1 ∧ (R m)ᵀ * R n = R (n - m) := by

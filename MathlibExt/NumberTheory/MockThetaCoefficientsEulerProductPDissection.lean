@@ -102,52 +102,6 @@ private theorem coeff_pentagonal (n : ℕ) :
     intro hcond
     exact h ⟨-x, (key x).mp hcond⟩
 
-private def degree (a b : ℕ) (m : ℤ) : ℤ :=
-  a * (m * (m + 1) / 2) + b * (m * (m - 1) / 2)
-
-private theorem twice_halves (m : ℤ) :
-    2 * (m * (m + 1) / 2) = m * (m + 1) ∧
-    2 * (m * (m - 1) / 2) = m * (m - 1) := by
-  have h := Int.two_dvd_mul_add_one m
-  have h' := Int.two_dvd_mul_add_one (m - 1)
-  rw [sub_add_cancel, mul_comm (m - 1)] at h'
-  exact ⟨Int.mul_ediv_cancel' h, Int.mul_ediv_cancel' h'⟩
-
-private theorem twice_degree (a b : ℕ) (m : ℤ) :
-    2 * degree a b m = a * (m * (m + 1)) + b * (m * (m - 1)) := by
-  obtain ⟨h, h'⟩ := twice_halves m
-  unfold degree
-  linear_combination (a : ℤ) * h + (b : ℤ) * h'
-
-private theorem sq_le_degree {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (m : ℤ) :
-    m ^ 2 ≤ degree a b m := by
-  have h₁ : 0 ≤ m * (m + 1) := by
-    rcases le_or_gt 0 m with h | h
-    · exact mul_nonneg h (by omega)
-    · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
-  have h₂ : 0 ≤ m * (m - 1) := by
-    rcases le_or_gt m 0 with h | h
-    · exact mul_nonneg_of_nonpos_of_nonpos h (by omega)
-    · exact mul_nonneg (by omega) (by omega)
-  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-  nlinarith [twice_degree a b m, mul_nonneg (sub_nonneg.mpr ha') h₁,
-    mul_nonneg (sub_nonneg.mpr hb') h₂]
-
-private theorem coeff_theta (ε : ℤ) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
-    coeff n (ramanujanThetaMonomial ε a b) =
-      ∑ᶠ m : ℤ, if degree a b m = n then ε ^ (m.natAbs ^ 2) else 0 := by
-  simp only [ramanujanThetaMonomial, coeff_mk]
-  symm
-  apply finsum_eq_finsetSum_of_support_subset
-  intro m hm
-  have he : degree a b m = n := by
-    by_contra h
-    exact hm (ite_eq_right h)
-  simp only [Finset.mem_coe, Finset.mem_Icc]
-  have h := sq_le_degree ha hb m
-  constructor <;> nlinarith [sq_nonneg (m + 1), sq_nonneg (m - 1), he, h]
-
 private theorem neg_one_pow_sq (x : ℕ) : (-1 : ℤ) ^ (x ^ 2) = (-1 : ℤ) ^ x := by
   have hem : Even (x ^ 2) ↔ Even x := by rw [Nat.even_pow]; simp
   by_cases h : Even (x ^ 2)
@@ -190,17 +144,17 @@ private theorem sign_split {p : ℕ} (hp_odd : Odd p) (m t : ℤ) :
 
 private theorem coeff_shift {a b s : ℕ} (ha : 0 < a) (hb : 0 < b) (εt : ℤ) (n : ℕ)
     (j : ℤ → ℤ)
-    (hexp : ∀ m, 2 * ((s : ℤ) + degree a b m) = j m * (3 * j m + 1))
+    (hexp : ∀ m, 2 * ((s : ℤ) + ramanujanThetaExponent a b m) = j m * (3 * j m + 1))
     (hsign : ∀ m, (-1 : ℤ) ^ (j m).natAbs = εt * (-1 : ℤ) ^ (m.natAbs ^ 2)) :
     coeff n (C εt * (X ^ s * ramanujanThetaMonomial (-1) a b)) =
       ∑ᶠ m, hit n (j m) := by
   rw [coeff_C_mul, coeff_X_pow_mul']
   split_ifs with hs
-  · rw [coeff_theta (-1) ha hb, mul_finsum]
+  · rw [coeff_ramanujanThetaMonomial (-1) ha hb, mul_finsum]
     apply finsum_congr
     intro m
     have hsub : ((n - s : ℕ) : ℤ) = (n : ℤ) - s := Int.natCast_sub hs
-    have hcond : (degree a b m = ((n - s : ℕ) : ℤ)) ↔
+    have hcond : (ramanujanThetaExponent a b m = ((n - s : ℕ) : ℤ)) ↔
         (j m * (3 * j m + 1) = 2 * (n : ℤ)) := by
       rw [hsub]
       constructor <;> intro h' <;> linarith [hexp m, h']
@@ -213,7 +167,7 @@ private theorem coeff_shift {a b s : ℕ} (ha : 0 < a) (hb : 0 < b) (εt : ℤ) 
     simp only [hit]
     apply ite_eq_right
     intro hcond
-    have hdeg := sq_le_degree ha hb m
+    have hdeg := sq_le_ramanujanThetaExponent ha hb m
     have hn : n < s := not_le.mp hs
     nlinarith [hexp m, hcond, hdeg, sq_nonneg (m : ℤ), hn]
 
@@ -339,7 +293,7 @@ private theorem coeff_class {p : ℕ} (hp_odd : Odd p) {H : ℤ} (hH : (p : ℤ)
   rw [hC, mul_assoc]
   refine coeff_shift ha hb ((-1 : ℤ) ^ t.natAbs) n (fun m ↦ m * (p : ℤ) + t) ?_ ?_
   · intro m
-    have e1 := twice_degree AN BN m
+    have e1 := two_mul_ramanujanThetaExponent AN BN m
     linear_combination e1 + hs2 + (m ^ 2) * hABp + m * hABm
   · intro m
     exact sign_split hp_odd m t
@@ -348,30 +302,30 @@ private theorem theta_sym (ε : ℤ) (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
     ramanujanThetaMonomial ε a b = ramanujanThetaMonomial ε b a := by
   apply PowerSeries.ext
   intro n
-  rw [coeff_theta ε ha hb, coeff_theta ε hb ha]
+  rw [coeff_ramanujanThetaMonomial ε ha hb, coeff_ramanujanThetaMonomial ε hb ha]
   conv_lhs => rw [← finsum_comp_equiv (Equiv.neg ℤ)]
   apply finsum_congr
   intro m
   have e1 : (-m) * (-m + 1) = m * (m - 1) := by ring
   have e2 : (-m) * (-m - 1) = m * (m + 1) := by ring
-  have hdeg : degree a b (-m) = degree b a m := by
-    simp only [degree, e1, e2]
+  have hdeg : ramanujanThetaExponent a b (-m) = ramanujanThetaExponent b a m := by
+    simp only [ramanujanThetaExponent, e1, e2]
     exact add_comm _ _
-  change (if degree a b (-m) = (n : ℤ) then ε ^ ((-m).natAbs ^ 2) else 0) =
-    (if degree b a m = (n : ℤ) then ε ^ (m.natAbs ^ 2) else 0)
+  change (if ramanujanThetaExponent a b (-m) = (n : ℤ) then ε ^ ((-m).natAbs ^ 2) else 0) =
+    (if ramanujanThetaExponent b a m = (n : ℤ) then ε ^ (m.natAbs ^ 2) else 0)
   rw [hdeg, Int.natAbs_neg]
 
 private theorem theta_two_one_base :
     ramanujanThetaMonomial (-1) 2 1 = pentagonalSeries ℤ := by
   apply PowerSeries.ext
   intro n
-  rw [coeff_theta (-1) (by norm_num) (by norm_num), coeff_pentagonal]
+  rw [coeff_ramanujanThetaMonomial (-1) (by norm_num) (by norm_num), coeff_pentagonal]
   apply finsum_congr
   intro m
-  have h2 : 2 * degree 2 1 m = m * (3 * m + 1) := by
-    have e1 := twice_degree 2 1 m
+  have h2 : 2 * ramanujanThetaExponent 2 1 m = m * (3 * m + 1) := by
+    have e1 := two_mul_ramanujanThetaExponent 2 1 m
     linear_combination e1
-  have hcond : (degree 2 1 m = (n : ℤ)) ↔ (m * (3 * m + 1) = 2 * (n : ℤ)) := by
+  have hcond : (ramanujanThetaExponent 2 1 m = (n : ℤ)) ↔ (m * (3 * m + 1) = 2 * (n : ℤ)) := by
     constructor <;> intro h' <;> linarith [h2, h']
   simp only [hcond]
   by_cases hc : m * (3 * m + 1) = 2 * (n : ℤ) <;> simp [hc, neg_one_pow_sq, hit]
@@ -383,20 +337,21 @@ private theorem theta_scale {k : ℕ} (hk : k ≠ 0) :
   intro n
   have hk0 : 0 < k := Nat.pos_of_ne_zero hk
   have h2k : 0 < 2 * k := by omega
-  rw [coeff_theta (-1) h2k hk0, coeff_expand]
-  have hdeg : ∀ m : ℤ, degree (2 * k) k m = (k : ℤ) * degree 2 1 m := by
+  rw [coeff_ramanujanThetaMonomial (-1) h2k hk0, coeff_expand]
+  have hdeg : ∀ m : ℤ,
+      ramanujanThetaExponent (2 * k) k m = (k : ℤ) * ramanujanThetaExponent 2 1 m := by
     intro m
-    simp only [degree, Nat.cast_mul, Nat.cast_ofNat]
+    simp only [ramanujanThetaExponent, Nat.cast_mul, Nat.cast_ofNat]
     ring
   by_cases hdiv : k ∣ n
-  · rw [ite_eq_left hdiv, coeff_theta (-1) (by norm_num) (by norm_num)]
+  · rw [ite_eq_left hdiv, coeff_ramanujanThetaMonomial (-1) (by norm_num) (by norm_num)]
     obtain ⟨q, hq⟩ := hdiv
     have hnk : n / k = q := by rw [hq]; exact Nat.mul_div_cancel_left q hk0
     rw [hnk]
     apply finsum_congr
     intro m
-    have hcond : (degree (2 * k) k m = (n : ℤ)) ↔
-        (degree 2 1 m = ((q : ℕ) : ℤ)) := by
+    have hcond : (ramanujanThetaExponent (2 * k) k m = (n : ℤ)) ↔
+        (ramanujanThetaExponent 2 1 m = ((q : ℕ) : ℤ)) := by
       rw [hdeg m, hq]
       push_cast
       constructor

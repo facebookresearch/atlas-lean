@@ -279,40 +279,6 @@ theorem tendsto_kimuraFixation_atBot {y : ℝ} (hy : y < 1) :
   rw [e1, div_eq_div_iff d1 d2]
   linear_combination (exp (-2 * σ * y) - 1) * e2
 
-private theorem sampling_bound (θ σ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i < n)
-    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
-    ‖(n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i) * prfDensity θ σ x‖ ≤
-      |θ| * n.choose i := by
-  have hc : 0 ≤ (n.choose i : ℝ) := Nat.cast_nonneg _
-  have hbound : 0 ≤ |θ| * (n.choose i : ℝ) := mul_nonneg (abs_nonneg _) hc
-  by_cases hx0 : x = 0
-  · simp [hx0, prfDensity, hbound]
-  by_cases hx1 : x = 1
-  · simp [hx1, prfDensity, hbound]
-  have hxlt : x < 1 := lt_of_le_of_ne hx.2 hx1
-  have hsub : 0 < 1 - x := sub_pos.mpr hxlt
-  have hpowi : x ^ i = x ^ (i - 1) * x := by
-    rw [← pow_succ]; congr 1; omega
-  have hpown : (1 - x) ^ (n - i) = (1 - x) ^ (n - i - 1) * (1 - x) := by
-    rw [← pow_succ]; congr 1; omega
-  have heq : (n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i) * prfDensity θ σ x =
-      (n.choose i : ℝ) * θ * x ^ (i - 1) * (1 - x) ^ (n - i - 1) *
-        kimuraFixation σ (1 - x) := by
-    rw [prfDensity, hpowi, hpown]
-    field_simp
-  have hk0 := kimuraFixation_nonneg σ (le_of_lt hsub)
-  have hk1 := kimuraFixation_le_one σ (show 1 - x ≤ 1 by linarith [hx.1])
-  rw [heq, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_mul,
-    abs_of_nonneg hc, abs_of_nonneg (pow_nonneg hx.1 _),
-    abs_of_nonneg (pow_nonneg (le_of_lt hsub) _), abs_of_nonneg hk0]
-  calc
-    (n.choose i : ℝ) * |θ| * x ^ (i - 1) * (1 - x) ^ (n - i - 1) *
-        kimuraFixation σ (1 - x) ≤ (n.choose i : ℝ) * |θ| * 1 * 1 * 1 := by
-      gcongr
-      · exact pow_le_one₀ hx.1 hx.2
-      · exact pow_le_one₀ (le_of_lt hsub) (by linarith [hx.1])
-    _ = |θ| * n.choose i := by ring
-
 /-- **Strongly deleterious mutations leave no polymorphism.** For `1 ≤ i < n`, the expected
 number `E ξ_i(σ)` of sites with `i` derived copies in a sample of `n` tends to `0` as
 `σ → -∞`, for every `θ`.
@@ -333,7 +299,7 @@ theorem tendsto_expectedSFS_atBot (θ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i <
       exact Measurable.aestronglyMeasurable (by fun_prop))
     (Eventually.of_forall fun σ => Eventually.of_forall fun x hx => by
       rw [hI] at hx
-      exact sampling_bound θ σ hi hin (Ioc_subset_Icc_self hx))
+      exact norm_choose_mul_pow_mul_prfDensity_le θ σ hi hin (Ioc_subset_Icc_self hx))
     intervalIntegrable_const
     (Eventually.of_forall fun x hx => by
       rw [hI] at hx

@@ -913,7 +913,15 @@ public theorem inorder_delete [LinearOrder α] {x : α} {tree : Tree α}
     (hTree : Ordered tree) : inorder (delete x tree) = (inorder tree).erase x :=
   inorder_erase hTree
 
-/-- Deletion preserves validity. -/
+/-- **AVL deletion preserves validity.**
+Let $\alpha$ be a linearly ordered type and let $t$ be a valid AVL tree over $\alpha$: it is ordered
+(the binary tree obtained by erasing the cached heights is a binary search tree for $<$: at every
+node each key of the left subtree is less than the node's key and the node's key is less than each
+key of the right subtree), has correct cached heights (every node stores one more than the larger
+cached height of its two subtrees, the empty tree having height $0$), and is balanced (at every node
+the cached heights of the two subtrees differ by at most one). Then for every $x \in \alpha$, the
+AVL deletion of $x$ from $t$, which rebalances every node on the search path and replaces a deleted
+node with two children by the leftmost key of its right subtree, is again a valid AVL tree. -/
 public theorem valid_erase [LinearOrder α] {x : α} {tree : Tree α}
     (h : Valid tree) : Valid (erase x tree) :=
   ⟨ordered_erase h.1, cacheCorrect_erase h.2.1, balanced_erase h.2.1 h.2.2⟩
@@ -951,7 +959,15 @@ public theorem ordered_deleteMin [LinearOrder α] {tree : Tree α}
     (hTree : Ordered tree) : Ordered (deleteMin tree) :=
   ordered_eraseMin hTree
 
-/-- `deleteMin` preserves validity. -/
+/-- **Minimum deletion preserves AVL validity.**
+Let $\alpha$ be a linearly ordered type and let $t$ be a valid AVL tree over $\alpha$: it is ordered
+(the binary tree obtained by erasing the cached heights is a binary search tree for $<$: at every
+node each key of the left subtree is less than the node's key and the node's key is less than each
+key of the right subtree), has correct cached heights (every node stores one more than the larger
+cached height of its two subtrees, the empty tree having height $0$), and is balanced (at every node
+the cached heights of the two subtrees differ by at most one). Then the tree obtained from $t$ by
+minimum deletion (removing its leftmost key and rebalancing on the way back up; the empty tree stays
+empty) is again a valid AVL tree. -/
 public theorem valid_deleteMin [LinearOrder α] {tree : Tree α}
     (h : Valid tree) : Valid (deleteMin tree) :=
   ⟨ordered_deleteMin h.1, cacheCorrect_deleteMin h.2.1, balanced_deleteMin h.2.1 h.2.2⟩

@@ -35,15 +35,6 @@ Irrational Number with a Given Sequence*, INTEGERS 26 (2026), Article A69.
 
 namespace MetaMathlibExt
 
--- Consecutive convergent denominators are coprime.
-private theorem coprime_den (a : ℕ → ℕ) (n : ℕ) :
-    (convergentDen a (n + 1)).Coprime (convergentDen a n) := by
-  induction n with
-  | zero => simp [convergentDen]
-  | succ n ih =>
-    rw [convergentDen_add_two, Nat.coprime_mul_right_add_left]
-    exact ih.symm
-
 -- A number coprime to an even number is odd.
 private theorem odd_of_even_coprime {m n : ℕ} (hm : Even m) (h : m.Coprime n) :
     Odd n :=
@@ -112,7 +103,7 @@ private theorem criterion_of_odd (l : ℕ) (hl : Odd l) (hl3 : 3 ≤ l) (a : ℕ
   · exact Or.inl hodd
   · rw [Nat.not_odd_iff_even] at hodd
     refine Or.inr ⟨?_, ?_, hodd⟩
-    · have hc := coprime_den a (l - 2)
+    · have hc := convergentDen_succ_coprime a (l - 2)
       rw [show l - 2 + 1 = l - 1 by omega] at hc
       exact odd_of_even_coprime hodd hc
     · obtain ⟨t, rfl⟩ := hl
@@ -145,10 +136,10 @@ private theorem criterion_of_odd (l : ℕ) (hl : Odd l) (hl3 : 3 ≤ l) (a : ℕ
             have h0 : convergentDen (fun n => a (n + 1)) (2 * t + 1 - 3) % 2 = 0 :=
               Nat.even_iff.mp hr
             omega
-          have hcq := coprime_den a (t - 1)
+          have hcq := convergentDen_succ_coprime a (t - 1)
           rw [show t - 1 + 1 = t by omega] at hcq
           obtain ⟨hqt, hqt1⟩ := odd_of_even_add_coprime hqeven hcq
-          have hcr := coprime_den (fun k => a (k + 1)) (t - 2)
+          have hcr := convergentDen_succ_coprime (fun k => a (k + 1)) (t - 2)
           rw [show t - 2 + 1 = t - 1 by omega] at hcr
           obtain ⟨hrt1, hrt2⟩ := odd_of_even_add_coprime hr_even hcr
           have hcas := casoratian a (t - 2)
@@ -221,33 +212,6 @@ private theorem symmRep_match (t : ℕ) (v : Fin t → ZMod 2) (j : Fin t) :
   · rw [ite_eq_right (by rw [h1]; decide), h1]
     simp
 
--- Read a regular continued fraction including its integer part at index zero.
--- (The fixed-point digit computation here follows the one for the symmetric
--- block matrix in `QuadraticIrrationalCFClassification`.)
-private noncomputable def digit (x : ℝ) : ℕ → Option ℝ
-  | 0 => some (GenContFract.of x).h
-  | n + 1 => (GenContFract.of x).partDens.get? n
-
-private theorem prepend (b : ℕ) {t : ℝ} (ht : 1 < t) :
-    digit (b + t⁻¹) 0 = some b ∧ ∀ n, digit (b + t⁻¹) (n + 1) = digit t n := by
-  have hi : 0 < t⁻¹ := inv_pos.mpr (zero_lt_one.trans ht)
-  have hj : t⁻¹ < 1 := (inv_lt_one₀ (zero_lt_one.trans ht)).mpr ht
-  have hf : ⌊(b : ℝ) + t⁻¹⌋ = (b : ℤ) := by
-    apply Int.floor_eq_iff.mpr
-    push_cast
-    constructor <;> linarith
-  have hfr : Int.fract ((b : ℝ) + t⁻¹) = t⁻¹ := by simp [Int.fract, hf]
-  refine ⟨by simp [digit, hf], ?_⟩
-  intro n
-  cases n with
-  | zero =>
-    have h := GenContFract.of_s_head (hfr.trans_ne hi.ne')
-    change (GenContFract.of ((b : ℝ) + t⁻¹)).s.get? 0 = _ at h
-    simpa [digit, hfr] using GenContFract.partDen_eq_s_b h
-  | succ n =>
-    simp only [digit, GenContFract.partDens, Stream'.Seq.map_get?, GenContFract.of_s_succ,
-      hfr, inv_inv]
-
 private theorem phi_gt_one : 1 < (1 + √((5 : ℕ) : ℝ)) / 2 := by
   rw [Nat.cast_ofNat]
   exact Real.one_lt_goldenRatio
@@ -261,20 +225,20 @@ private theorem phi_eq : (1 + √((5 : ℕ) : ℝ)) / 2 =
 
 private theorem phi_hasPeriodicCF (a : ℕ → ℕ) :
     HasPeriodicCF ((1 + √((5 : ℕ) : ℝ)) / 2) 1 a 1 (2 * 1 - 1) := by
-  have hpre := prepend 1 phi_gt_one
+  have hpre := cfDigit_add_inv 1 phi_gt_one
   rw [show ((1 : ℕ) : ℝ) = 1 from Nat.cast_one] at hpre
   rw [← phi_eq] at hpre
   obtain ⟨h0, ht⟩ := hpre
   refine ⟨?_, ?_⟩
-  · simpa [digit] using h0
+  · simpa [cfDigit] using h0
   · intro n
-    have hn : ∀ k, digit ((1 + √((5 : ℕ) : ℝ)) / 2) k = some 1 := by
+    have hn : ∀ k, cfDigit ((1 + √((5 : ℕ) : ℝ)) / 2) k = some 1 := by
       intro k
       induction k with
       | zero => simpa using h0
       | succ k ih => rw [ht k, ih]
     have hpd : (GenContFract.of ((1 + √((5 : ℕ) : ℝ)) / 2)).partDens.get? n =
-        digit ((1 + √((5 : ℕ) : ℝ)) / 2) (n + 1) := rfl
+        cfDigit ((1 + √((5 : ℕ) : ℝ)) / 2) (n + 1) := rfl
     rw [hpd, hn, show (n + 1) % 1 = 0 by omega]
     norm_num
 
@@ -358,19 +322,19 @@ private theorem sqrt_two_hasPeriodOne (a : ℕ → ℕ) :
   have hinv : t⁻¹ = Real.sqrt 2 - 1 := by
     rw [inv_eq_one_div, div_eq_iff (zero_lt_one.trans ht).ne']
     dsimp [t]; nlinarith
-  have root := prepend 1 ht
-  have again := prepend 2 ht
+  have root := cfDigit_add_inv 1 ht
+  have again := cfDigit_add_inv 2 ht
   rw [show (1 : ℕ) + t⁻¹ = Real.sqrt 2 by rw [hinv]; push_cast; ring] at root
   rw [show (2 : ℕ) + t⁻¹ = t by rw [hinv]; dsimp [t]; ring] at again
-  have digits (k : ℕ) : digit t k = some (2 : ℝ) := by
+  have digits (k : ℕ) : cfDigit t k = some (2 : ℝ) := by
     induction k with
     | zero => exact again.1
     | succ k ih => exact (again.2 k).trans ih
   refine ⟨?_, fun n => ?_⟩
-  · simpa [digit] using root.1
-  · change digit (Real.sqrt 2) (n + 1) = _
+  · simpa [cfDigit] using root.1
+  · change cfDigit (Real.sqrt 2) (n + 1) = _
     rw [show (n + 1) % 1 = 0 by omega]
-    change digit (Real.sqrt 2) (n + 1) = some (2 : ℝ)
+    change cfDigit (Real.sqrt 2) (n + 1) = some (2 : ℝ)
     exact (root.2 n).trans (digits n)
 
 /-- **Parity criterion for $\sqrt{d}$ with a given symmetric period, odd length.** Let $l$ be odd

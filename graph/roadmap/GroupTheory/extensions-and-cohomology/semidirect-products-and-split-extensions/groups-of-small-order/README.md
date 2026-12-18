@@ -4,5 +4,6 @@ Classifications of groups of small order, including groups that do not split as 
 
 - [Quaternion group](quaternion-group.md)
 - [A nonabelian group of order 8 is dihedral or quaternion](nonabelian-groups-of-order-8.md)
+- [Groups of order 4q for an odd prime q > 3](groups-of-order-4q.md)
 - [Classification of groups of order 30](groups-of-order-30.md)
 - [The groups of orders 2 to 15](groups-of-orders-2-to-15.md)

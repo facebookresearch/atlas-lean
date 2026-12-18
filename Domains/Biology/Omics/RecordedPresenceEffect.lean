@@ -107,31 +107,16 @@ public theorem expect_pan_core_single_presence {G F : Type*} [Fintype G] [Fintyp
   have hk' : k - 1 + 1 = k := Nat.sub_add_cancel hk₁
   obtain ⟨hpan, hcore⟩ := sizeCurves.expect_pan_core R hkN
   obtain ⟨hpan', hcore'⟩ := sizeCurves.expect_pan_core R' hkN
-  have hpan0 : ∀ f : F, f ∈ (univ : Finset F) → f ≠ f₀ →
-      (1 - (((Fintype.card G - sizeCurves.frequency R' f).choose k : ℝ)) /
-          ((Fintype.card G).choose k : ℝ)) -
-        (1 - (((Fintype.card G - sizeCurves.frequency R f).choose k : ℝ)) /
-          ((Fintype.card G).choose k : ℝ)) = 0 := by
-    intro f _ hf
-    rw [hfreq f hf, sub_self]
-  have hcore0 : ∀ f : F, f ∈ (univ : Finset F) → f ≠ f₀ →
-      (((sizeCurves.frequency R' f).choose k : ℝ) / ((Fintype.card G).choose k : ℝ)) -
-        (((sizeCurves.frequency R f).choose k : ℝ) / ((Fintype.card G).choose k : ℝ)) = 0 := by
-    intro f _ hf
-    rw [hfreq f hf, sub_self]
+  have hcollapse : ∀ φ : ℕ → ℝ,
+      ∑ f, φ (sizeCurves.frequency R' f) - ∑ f, φ (sizeCurves.frequency R f) =
+        φ (d + 1) - φ d := by
+    intro φ
+    rw [← sum_sub_distrib]
+    rw [sum_eq_single f₀ (fun f _ hf => by rw [hfreq f hf, sub_self])
+      (fun h => absurd (mem_univ f₀) h), hfreq0, hd]
   constructor
-  · rw [hpan', hpan]
-    have hsum : (∑ f, (1 - (((Fintype.card G - sizeCurves.frequency R' f).choose k : ℝ)) /
-          ((Fintype.card G).choose k : ℝ))) -
-        (∑ f, (1 - (((Fintype.card G - sizeCurves.frequency R f).choose k : ℝ)) /
-          ((Fintype.card G).choose k : ℝ))) =
-        (1 - (((Fintype.card G - sizeCurves.frequency R' f₀).choose k : ℝ)) /
-          ((Fintype.card G).choose k : ℝ)) -
-        (1 - (((Fintype.card G - sizeCurves.frequency R f₀).choose k : ℝ)) /
-          ((Fintype.card G).choose k : ℝ)) := by
-      rw [← sum_sub_distrib]
-      exact sum_eq_single f₀ hpan0 (fun h => absurd (mem_univ f₀) h)
-    rw [hsum, hfreq0, hd]
+  · rw [hpan', hpan,
+      hcollapse fun m => 1 - ((Fintype.card G - m).choose k : ℝ) / (Fintype.card G).choose k]
     have hsub : Fintype.card G - (d + 1) = Fintype.card G - d - 1 := by omega
     rw [hsub]
     have hnd : Fintype.card G - d - 1 + 1 = Fintype.card G - d :=
@@ -141,15 +126,7 @@ public theorem expect_pan_core_single_presence {G F : Type*} [Fintype G] [Fintyp
     rw [hk', hnd] at hP
     rw [hP, Nat.cast_add]
     ring
-  · rw [hcore', hcore]
-    have hsum : (∑ f, (((sizeCurves.frequency R' f).choose k : ℝ)) /
-          ((Fintype.card G).choose k : ℝ)) -
-        (∑ f, (((sizeCurves.frequency R f).choose k : ℝ)) / ((Fintype.card G).choose k : ℝ)) =
-        (((sizeCurves.frequency R' f₀).choose k : ℝ) / ((Fintype.card G).choose k : ℝ)) -
-        (((sizeCurves.frequency R f₀).choose k : ℝ) / ((Fintype.card G).choose k : ℝ)) := by
-      rw [← sum_sub_distrib]
-      exact sum_eq_single f₀ hcore0 (fun h => absurd (mem_univ f₀) h)
-    rw [hsum, hfreq0, hd]
+  · rw [hcore', hcore, hcollapse fun m => (m.choose k : ℝ) / (Fintype.card G).choose k]
     have hP := Nat.choose_succ_succ d (k - 1)
     simp only [Nat.succ_eq_add_one] at hP
     rw [hk'] at hP

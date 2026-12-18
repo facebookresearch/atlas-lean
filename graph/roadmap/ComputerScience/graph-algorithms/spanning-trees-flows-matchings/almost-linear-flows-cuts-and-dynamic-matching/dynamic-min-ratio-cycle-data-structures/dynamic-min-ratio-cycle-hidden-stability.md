@@ -11,7 +11,7 @@ The approximation is measured against the hidden witness, not against the true o
 ## Depends on
 
 - [Hidden stable flow chasing property of a dynamic min-ratio cycle instance](hidden-stable-flow-chasing.md)
-- [Amortized cost of an operation](../../../../data-structures/amortized-analysis/amortized-cost.md)
+- [Amortized cost of an operation](../../../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
 
 ## Sources
 

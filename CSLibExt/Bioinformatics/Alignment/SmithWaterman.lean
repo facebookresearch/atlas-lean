@@ -89,24 +89,6 @@ the zero row `H[0][j] = 0` to start. -/
 def swTab (xs ys : List α) : ℤ :=
   swTabAux σ gap ys xs (0 :: ys.map fun _ => 0) 0
 
-private theorem le_listMax {xs : List ℤ} {a : ℤ} (ha : a ∈ xs) : a ≤ listMax xs := by
-  induction xs with
-  | nil => simp at ha
-  | cons b bs ih =>
-    rw [listMax, List.foldr_cons]
-    rcases List.mem_cons.mp ha with h | h
-    · rw [h]
-      exact le_max_left _ _
-    · exact le_trans (ih h) (le_max_right _ _)
-
-private theorem listMax_le {xs : List ℤ} {y : ℤ} (h : ∀ a ∈ xs, a ≤ y) (hy : 0 ≤ y) :
-    listMax xs ≤ y := by
-  induction xs with
-  | nil => exact hy
-  | cons a as ih =>
-    simp only [listMax, List.foldr_cons]
-    exact max_le (h a (by simp)) (ih fun b hb => h b (by simp [hb]))
-
 private theorem nextRowAux_eq (a : α) (px : List α) :
     ∀ (rest pre : List α),
       nextRowAux σ gap a rest (rest.inits.tail.map fun q => swCellScore σ gap px (pre ++ q))
@@ -147,9 +129,10 @@ private theorem swTabAux_spec (ys : List α) :
   | [], pre, best, hb => by
       refine ⟨le_max_left _ _, fun q hq py hpy => ?_, fun y hy hall => ?_⟩
       · rw [List.prefix_nil.mp hq, List.append_nil]
-        exact le_trans (le_listMax (List.mem_map.mpr ⟨py, (List.mem_inits _ _).mpr hpy, rfl⟩))
+        exact le_trans
+          (le_listMax_of_mem (List.mem_map.mpr ⟨py, (List.mem_inits _ _).mpr hpy, rfl⟩))
           (le_max_right _ _)
-      · refine max_le hy (listMax_le (fun c hc => ?_) (le_trans hb hy))
+      · refine max_le hy (listMax_le_of_forall_le (fun c hc => ?_) (le_trans hb hy))
         obtain ⟨py, hpy, rfl⟩ := List.mem_map.mp hc
         simpa using hall [] List.nil_prefix py ((List.mem_inits _ _).mp hpy)
   | a :: r, pre, best, hb => by
@@ -164,10 +147,10 @@ private theorem swTabAux_spec (ys : List α) :
       refine ⟨le_trans (le_max_left _ _) h1, fun q hq py hpy => ?_, fun y hy hall => ?_⟩
       · rcases q with _ | ⟨c, q⟩
         · refine le_trans ?_ (le_trans (le_max_right _ _) h1)
-          simpa using le_listMax (List.mem_map.mpr ⟨py, (List.mem_inits _ _).mpr hpy, rfl⟩)
+          simpa using le_listMax_of_mem (List.mem_map.mpr ⟨py, (List.mem_inits _ _).mpr hpy, rfl⟩)
         · obtain ⟨rfl, hq'⟩ := List.cons_prefix_cons.mp hq
           simpa [List.append_assoc] using h2 q hq' py hpy
-      · refine h3 y (max_le hy (listMax_le (fun c hc => ?_) (le_trans hb hy))) ?_
+      · refine h3 y (max_le hy (listMax_le_of_forall_le (fun c hc => ?_) (le_trans hb hy))) ?_
         · obtain ⟨py, hpy, rfl⟩ := List.mem_map.mp hc
           simpa using hall [] List.nil_prefix py ((List.mem_inits _ _).mp hpy)
         · intro q hq py hpy

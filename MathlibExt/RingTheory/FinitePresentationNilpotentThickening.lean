@@ -44,38 +44,34 @@ universe u v w
 open Module MvPolynomial
 
 
-private theorem kill {P : Type u} [CommRing P] (I : Ideal P) (hI : IsNilpotent I)
-    {X : Type v} [AddCommGroup X] [Module P X] (S : Submodule P X) (hS : S ≤ I • S) : S = ⊥ := by
+/-- Let `P` be a commutative semiring, `I` a nilpotent ideal of `P`, and `X` an additive
+commutative monoid with a `P`-module structure. If submodules `N` and `S` of `X` satisfy
+`N ≤ S ⊔ I • N`, then `N ≤ S`. -/
+private theorem le_of_le_sup_smul {P : Type u} [CommSemiring P] (I : Ideal P)
+    (hI : IsNilpotent I) {X : Type v} [AddCommMonoid X] [Module P X] (N S : Submodule P X)
+    (h : N ≤ S ⊔ I • N) : N ≤ S := by
   obtain ⟨k, hk⟩ := hI
-  have : ∀ j : ℕ, S ≤ I ^ j • S := by
-    intro j; induction j with
-    | zero => rw [pow_zero, Ideal.one_eq_top, Submodule.top_smul]
-    | succ j ih =>
-      calc S ≤ I ^ j • S := ih
-        _ ≤ I ^ j • (I • S) := Submodule.smul_mono le_rfl hS
-        _ = I ^ (j + 1) • S := by rw [← Submodule.mul_smul, ← pow_succ]
-  have h := this k
-  rw [hk, Submodule.zero_eq_bot, Submodule.bot_smul] at h
-  exact le_bot_iff.mp h
+  have hind : ∀ m : ℕ, N ≤ S ⊔ I ^ m • N := by
+    intro m; induction m with
+    | zero => rw [pow_zero, Ideal.one_eq_top, Submodule.top_smul]; exact le_sup_right
+    | succ m ih =>
+      calc N ≤ S ⊔ I ^ m • N := ih
+        _ ≤ S ⊔ I ^ m • (S ⊔ I • N) := sup_le_sup_left (Submodule.smul_mono le_rfl h) _
+        _ = S ⊔ (I ^ m • S ⊔ I ^ (m + 1) • N) := by
+            rw [Submodule.smul_sup, ← Submodule.mul_smul, ← pow_succ]
+        _ ≤ S ⊔ I ^ (m + 1) • N :=
+            sup_le le_sup_left (sup_le (Submodule.smul_le_right.trans le_sup_left) le_sup_right)
+  have hk' := hind k
+  rwa [hk, Submodule.zero_eq_bot, Submodule.bot_smul, sup_bot_eq] at hk'
+
+private theorem kill {P : Type u} [CommRing P] (I : Ideal P) (hI : IsNilpotent I)
+    {X : Type v} [AddCommGroup X] [Module P X] (S : Submodule P X) (hS : S ≤ I • S) : S = ⊥ :=
+  le_bot_iff.mp (le_of_le_sup_smul I hI S ⊥ (by rwa [bot_sup_eq]))
 
 private theorem eq_top_of_le_sup_smul {P : Type u} [CommRing P] (I : Ideal P) (hI : IsNilpotent I)
     {X : Type v} [AddCommGroup X] [Module P X] (S : Submodule P X) (hS : (⊤ : Submodule P X) ≤ S ⊔
-      I • ⊤) : S = ⊤ := by
-  have hC : (⊤ : Submodule P (X ⧸ S)) ≤ I • ⊤ := by
-    rintro c -
-    obtain ⟨x, rfl⟩ := S.mkQ_surjective c
-    obtain ⟨s, hs, t, ht, rfl⟩ := Submodule.mem_sup.mp (hS (Submodule.mem_top : x ∈ ⊤))
-    have hz : S.mkQ s = 0 := by rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]; exact hs
-    rw [map_add, hz, zero_add]
-    have := Submodule.mem_map_of_mem (f := S.mkQ) ht
-    rw [Submodule.map_smul''] at this
-    exact Submodule.smul_mono le_rfl le_top this
-  have htop := kill I hI ⊤ hC
-  rw [eq_top_iff]
-  intro x _
-  have : S.mkQ x ∈ (⊤ : Submodule P (X ⧸ S)) := Submodule.mem_top
-  rw [htop, Submodule.mem_bot, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at this
-  exact this
+      I • ⊤) : S = ⊤ :=
+  top_unique (le_of_le_sup_smul I hI ⊤ S hS)
 
 private theorem ker_inf_smul_top {P : Type u} [CommRing P] (I : Ideal P)
     {F : Type v} {A : Type w} [AddCommGroup F] [Module P F] [AddCommGroup A] [Module P A]
@@ -246,26 +242,8 @@ public theorem of_surjective_of_isNilpotent_ker_of_flat_of_finitePresentation
     have e : j = j₀ + (j - j₀) := by ring
     rw [e]
     exact Submodule.add_mem _ (Submodule.mem_sup_left hj₀) (Submodule.mem_sup_right hmem)
-  have hJeq : J = J₀ := by
-    apply le_antisymm _ hJ₀le
-    obtain ⟨k, hk⟩ := hI
-    have hind : ∀ m : ℕ, J.restrictScalars P ≤ J₀.restrictScalars P ⊔ I ^ m • J.restrictScalars P
-      := by
-      intro m; induction m with
-      | zero => rw [pow_zero, Ideal.one_eq_top, Submodule.top_smul]; exact le_sup_right
-      | succ m ih =>
-        calc J.restrictScalars P ≤ J₀.restrictScalars P ⊔ I ^ m • J.restrictScalars P := ih
-          _ ≤ J₀.restrictScalars P ⊔ I ^ m • (J₀.restrictScalars P ⊔ I • J.restrictScalars P) :=
-              sup_le_sup_left (Submodule.smul_mono le_rfl hJle) _
-          _ = J₀.restrictScalars P ⊔ (I ^ m • J₀.restrictScalars P ⊔ I ^ (m + 1) •
-            J.restrictScalars P) := by
-              rw [Submodule.smul_sup, ← Submodule.mul_smul, ← pow_succ]
-          _ ≤ J₀.restrictScalars P ⊔ I ^ (m + 1) • J.restrictScalars P :=
-              sup_le le_sup_left (sup_le (Submodule.smul_le_right.trans le_sup_left) le_sup_right)
-    have h := hind k
-    rw [hk, Submodule.zero_eq_bot, Submodule.bot_smul, sup_bot_eq] at h
-    intro j hj
-    exact h hj
+  have hJeq : J = J₀ :=
+    le_antisymm (le_of_le_sup_smul I hI (J.restrictScalars P) (J₀.restrictScalars P) hJle) hJ₀le
   refine ⟨⟨n, ψ, hψs, ?_⟩⟩
   change J.FG
   rw [hJeq]

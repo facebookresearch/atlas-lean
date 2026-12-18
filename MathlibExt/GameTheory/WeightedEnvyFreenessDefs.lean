@@ -27,7 +27,7 @@ namespace MathlibExt.GameTheory.FairDivision.Indivisible
 Weighted envy-freeness for additive valuations: entitlements are strictly positive,
 and each agent values its own bundle per unit entitlement at least as much as any other
 agent's bundle per unit entitlement. -/
-def IsWEF {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq ι]
+def IsWEF {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     (v : ι → γ → ℝ) (w : ι → ℝ) (A : γ → ι) : Prop :=
   (∀ i, 0 < w i) ∧
     ∀ i j, bundleValue v i (bundle A j) / w j ≤ value v A i / w i

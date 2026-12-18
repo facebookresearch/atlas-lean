@@ -102,9 +102,6 @@ theorem volume_carrier_lt_top (D : SmoothDomain) : volume D.carrier < ⊤ :=
 theorem volume_carrier_pos (D : SmoothDomain) : 0 < volume D.carrier :=
   D.isOpen_carrier.measure_pos volume D.connected.nonempty
 
-theorem volume_carrier_toReal_pos (D : SmoothDomain) : 0 < (volume D.carrier).toReal :=
-  ENNReal.toReal_pos D.volume_carrier_pos.ne' D.volume_carrier_lt_top.ne
-
 end SmoothDomain
 
 /-! ### The potential and the viscosity -/

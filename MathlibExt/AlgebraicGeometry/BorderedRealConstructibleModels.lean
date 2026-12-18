@@ -101,9 +101,11 @@ def timeChartCoordinate : RealTimeChart → EReal → ℝ
   | .positiveInfinity => fun t => t⁻¹.toReal
   | .negativeInfinity => fun t => -t⁻¹.toReal
 
+omit [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)] in
 @[simp] theorem positiveInfinity_coordinate :
     timeChartCoordinate .positiveInfinity ⊤ = 0 := rfl
 
+omit [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)] in
 @[simp] theorem negativeInfinity_coordinate :
     timeChartCoordinate .negativeInfinity ⊥ = 0 := by
   simp [timeChartCoordinate]

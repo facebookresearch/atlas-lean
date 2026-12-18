@@ -21,6 +21,10 @@ unscaled form counting triples $(a, b, c)$ and in the scaled form counting
 triples $(\alpha, \beta, \gamma)$ with $a = x\alpha$, $b = y\beta$ and
 $c = (x + y)\gamma$.
 
+The file also counts the multiples of a nonzero integer $x$ in $[-B, B]$
+(`card_filter_dvd_Icc_neg`), a count that the length-two and length-three run
+counts use as well.
+
 Source: Smirnov, *Finite Divisibility Runs Between Generalized Fibonacci and
 Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 7
 (`integers-2026-A122-prop-7`).
@@ -29,6 +33,39 @@ Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 7
 @[expose] public section
 
 namespace MetaMathlibExt
+
+private theorem mem_Icc_iff_natAbs_le (a : ℤ) (B : ℕ) :
+    a ∈ Finset.Icc (-(B : ℤ)) B ↔ a.natAbs ≤ B := by
+  simp only [Finset.mem_Icc]
+  omega
+
+/-- For a natural number `B` and a nonzero integer `x`, the multiples of `x` in `[-B, B]` number
+`2 ⌊B / |x|⌋ + 1`. -/
+theorem card_filter_dvd_Icc_neg (B : ℕ) (x : ℤ) (hx : x ≠ 0) :
+    ((Finset.Icc (-(B : ℤ)) B).filter (fun a => x ∣ a)).card = 2 * (B / x.natAbs) + 1 := by
+  have hbij : ((Finset.Icc (-(B : ℤ)) B).filter (fun a => x ∣ a)).card
+      = (Finset.Icc (-(((B / x.natAbs : ℕ)) : ℤ)) ((B / x.natAbs : ℕ))).card := by
+    apply Finset.card_bij' (fun a _ => a / x) (fun k _ => x * k)
+    · intro a ha
+      simp only [Finset.mem_filter] at ha
+      obtain ⟨haI, hdvd⟩ := ha
+      rw [mem_Icc_iff_natAbs_le, Int.natAbs_ediv_of_dvd hdvd]
+      exact Nat.div_le_div_right ((mem_Icc_iff_natAbs_le a B).mp haI)
+    · intro k hk
+      simp only [Finset.mem_filter]
+      have hkle : k.natAbs ≤ B / x.natAbs := (mem_Icc_iff_natAbs_le k _).mp hk
+      refine ⟨(mem_Icc_iff_natAbs_le _ _).mpr ?_, dvd_mul_right x k⟩
+      rw [Int.natAbs_mul]
+      calc x.natAbs * k.natAbs ≤ x.natAbs * (B / x.natAbs) := Nat.mul_le_mul le_rfl hkle
+        _ = B / x.natAbs * x.natAbs := by rw [mul_comm]
+        _ ≤ B := Nat.div_mul_le_self B x.natAbs
+    · intro a ha
+      simp only [Finset.mem_filter] at ha
+      exact Int.mul_ediv_cancel' ha.2
+    · intro k _
+      exact Int.mul_ediv_cancel_left k hx
+  rw [hbij, Int.card_Icc]
+  omega
 
 namespace divRunCount_four
 
@@ -121,11 +158,6 @@ private theorem sum_triple (B : ℕ) (x y : ℤ) :
     obtain ⟨⟨hxa, -⟩, ⟨hyb, -⟩, ⟨hxc, -⟩, ⟨hxd, -⟩⟩ :=
       (isDivRunUpTo_four x y t.1 t.2.1 t.2.2).mp hrun
     exact hc ⟨hxa, hyb, hxc, hxd⟩
-
-private theorem mem_Icc_iff_natAbs_le (a : ℤ) (B : ℕ) :
-    a ∈ Finset.Icc (-(B : ℤ)) B ↔ a.natAbs ≤ B := by
-  simp only [Finset.mem_Icc]
-  omega
 
 /-- Let `q = B / d.natAbs` in `ℕ`, so `q = 0` when `d = 0`. If `d ∣ a` and
 `a ∈ [-B, B]`, then `a / d ∈ [-q, q]`. -/

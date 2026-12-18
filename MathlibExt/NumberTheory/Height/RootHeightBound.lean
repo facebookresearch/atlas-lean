@@ -162,7 +162,7 @@ private lemma mwb1_gaussNorm_prod {M : Type*} [Field M] {ι : Type*} {v : Absolu
       IsAbsoluteValue.abv_pow (Polynomial.gaussNorm v 1), mwb1_gaussNorm_X_sub_C, ih]
 
 open Real in
-private lemma mwb1_arch_prod_le {M : Type*} [Field M] [NumberField M] {ι : Type*}
+private lemma mwb1_arch_prod_le {M : Type*} [Field M] {ι : Type*}
     (w : NumberField.InfinitePlace M) (t : Finset ι) (α : ι → M) (m : ι → ℕ) {n : ℕ}
     (hdegp : (∏ i ∈ t, (Polynomial.X - Polynomial.C (α i)) ^ m i).natDegree ≤ n) :
     (∏ i ∈ t, max (w (α i)) 1 ^ m i)

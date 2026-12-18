@@ -21,10 +21,6 @@ Pointers to the OpenAI formalization: [Claimed statement: the `Tendsto exception
 - [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
 - [Inverse-power sum of symmetric-group character degrees](symmetric-group-inverse-character-degrees.md)
 
-## Expansion
-
-The source's proof of Lemma 5.1 (p. 9) gives this: record the passage from the $s=1$ asymptotic to the restricted limit after excluding the trivial and sign characters. Distinguish the coincident one-row and one-column shapes at $n=1$ from the two distinct shapes at $n\ge 2$.
-
 ## Sources
 
 - M. W. Liebeck and A. Shalev, *Fuchsian groups, coverings of Riemann surfaces, subgroup growth, random quotients and random walks*, *J. Algebra* 276 (2004), 552–601, [DOI](https://doi.org/10.1016/S0021-8693(03)00515-5). [Authors’ copy](https://www.ma.imperial.ac.uk/~mwl/fuchs.pdf#page=16), Theorem 2.6, proof (p. 16), for the estimate excluding the trivial and sign characters.

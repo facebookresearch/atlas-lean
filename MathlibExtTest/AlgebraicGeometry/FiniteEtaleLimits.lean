@@ -53,3 +53,14 @@ example {A B C : Scheme.{u}} (f : A ⟶ C) (g : B ⟶ C) (hf : finiteEtale f) :
 example {Y Z : FiniteEtaleOver X} (f : Y ⟶ Z) : finiteEtale f.left :=
   finiteEtale_hasOfPostcompProperty.of_postcomp f.left Z.hom Z.prop
     ((Over.w f.hom).symm ▸ Y.prop)
+
+-- The terminal covering and the fibre product of two coverings, from the whole-page statement.
+example (X : Scheme.{u}) : ∃ h : finiteEtale (𝟙 X),
+    Nonempty (IsTerminal (MorphismProperty.Over.mk ⊤ (𝟙 X) h : FiniteEtaleOver X)) :=
+  (FiniteEtaleOver.finiteLimits_terminal_pullback X).1
+
+-- The explicit fibre-product square shows that every cospan of coverings has a fibre product.
+example {Y Y' Z : FiniteEtaleOver X} (f : Y ⟶ Z) (g : Y' ⟶ Z) : HasPullback f g := by
+  obtain ⟨_h, p₁, p₂, -, -, w, ⟨hl⟩⟩ :=
+    (FiniteEtaleOver.finiteLimits_terminal_pullback X).2.1 f g
+  exact ⟨⟨⟨_, hl⟩⟩⟩

@@ -158,29 +158,32 @@ private theorem integral_rect_gaussian {a b : ℝ} :
         (Real.measurable_exp.comp ((measurable_id.pow_const 2).neg))))]
   exact mul_comm _ _
 
+/-- In polar coordinates `p = (r, φ)` with `p ∈ polarCoord.target`, the Jacobian `r` times the
+Gaussian density at `polarCoord.symm p` is `r * exp (-r ^ 2)`. -/
+private theorem polar_weight_coordGaussian {p : ℝ × ℝ} (hp : p ∈ polarCoord.target) :
+    ENNReal.ofReal p.1 • coordGaussian (polarCoord.symm p) =
+      ENNReal.ofReal (p.1 * Real.exp (-p.1 ^ 2)) := by
+  have hp1 : 0 < p.1 := hp.1
+  unfold coordGaussian
+  rw [polarCoord_symm_apply]
+  dsimp only [Prod.fst, Prod.snd]
+  rw [ENNReal.ofReal_mul hp1.le]
+  congr 1
+  congr 1
+  have htrig : (p.1 * Real.cos p.2) ^ 2 + (p.1 * Real.sin p.2) ^ 2 = p.1 ^ 2 := by
+    have hcs : Real.cos p.2 ^ 2 + Real.sin p.2 ^ 2 = 1 := Real.cos_sq_add_sin_sq p.2
+    calc (p.1 * Real.cos p.2) ^ 2 + (p.1 * Real.sin p.2) ^ 2 =
+        p.1 ^ 2 * (Real.cos p.2 ^ 2 + Real.sin p.2 ^ 2) := by ring
+      _ = p.1 ^ 2 := by rw [hcs, mul_one]
+  rw [htrig]
+
 private theorem coordGaussian_total :
     (∫⁻ p : ℝ × ℝ, coordGaussian p) =
       radialPolarFactor * ENNReal.ofReal (2 * Real.pi) := by
   have hpolar := lintegral_comp_polarCoord_symm coordGaussian
   rw [← hpolar]
-  have hpoint : ∀ p ∈ polarCoord.target,
-      ENNReal.ofReal p.1 • coordGaussian (polarCoord.symm p) =
-        ENNReal.ofReal (p.1 * Real.exp (-p.1 ^ 2)) := by
-    intro p hp
-    have hp1 : 0 < p.1 := hp.1
-    unfold coordGaussian
-    rw [polarCoord_symm_apply]
-    dsimp only [Prod.fst, Prod.snd]
-    rw [ENNReal.ofReal_mul hp1.le]
-    congr 1
-    congr 1
-    have htrig : (p.1 * Real.cos p.2) ^ 2 + (p.1 * Real.sin p.2) ^ 2 = p.1 ^ 2 := by
-      have hcs : Real.cos p.2 ^ 2 + Real.sin p.2 ^ 2 = 1 := Real.cos_sq_add_sin_sq p.2
-      calc (p.1 * Real.cos p.2) ^ 2 + (p.1 * Real.sin p.2) ^ 2 =
-          p.1 ^ 2 * (Real.cos p.2 ^ 2 + Real.sin p.2 ^ 2) := by ring
-        _ = p.1 ^ 2 := by rw [hcs, mul_one]
-    rw [htrig]
-  rw [MeasureTheory.setLIntegral_congr_fun polarCoord.open_target.measurableSet hpoint]
+  rw [MeasureTheory.setLIntegral_congr_fun polarCoord.open_target.measurableSet
+    (fun p hp => polar_weight_coordGaussian hp)]
   rw [show polarCoord.target = Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi from rfl]
   rw [integral_rect_gaussian]
   congr 1
@@ -213,19 +216,7 @@ private theorem coordGaussian_polarSector {θ : ℝ} (hθ0 : 0 < θ) (hθπ : θ
     · have hsec : polarCoord.symm p ∈ sector :=
         ⟨p, hrect, rfl⟩
       rw [Set.indicator_of_mem hsec, Set.indicator_of_mem hrect]
-      have hp1 : 0 < p.1 := hp.1
-      unfold coordGaussian
-      rw [polarCoord_symm_apply]
-      dsimp only [Prod.fst, Prod.snd]
-      rw [ENNReal.ofReal_mul hp1.le]
-      congr 1
-      congr 1
-      have htrig : (p.1 * Real.cos p.2) ^ 2 + (p.1 * Real.sin p.2) ^ 2 = p.1 ^ 2 := by
-        have hcs : Real.cos p.2 ^ 2 + Real.sin p.2 ^ 2 = 1 := Real.cos_sq_add_sin_sq p.2
-        calc (p.1 * Real.cos p.2) ^ 2 + (p.1 * Real.sin p.2) ^ 2 =
-            p.1 ^ 2 * (Real.cos p.2 ^ 2 + Real.sin p.2 ^ 2) := by ring
-          _ = p.1 ^ 2 := by rw [hcs, mul_one]
-      rw [htrig]
+      exact polar_weight_coordGaussian hp
     · have hsec : polarCoord.symm p ∉ sector := by
         intro hmem
         obtain ⟨q, hq, hqq⟩ := hmem
@@ -399,35 +390,26 @@ private theorem coord_image_hull_pair (o : Orientation ℝ Plane (Fin 2)) {u v :
       Set Plane) = coneSet θ := by
   rw [coe_hull_pair]
   have hcoord_u : coordOfBasis (adaptedBasis o hu) u = (1, 0) := by
-    have hc0 : (adaptedBasis o hu).repr u 0 = 1 := by
-      have h := OrthonormalBasis.repr_apply_apply (adaptedBasis o hu) u (0 : Fin 2)
-      rw [adaptedBasis_apply_zero, real_inner_self_eq_norm_sq, hu] at h
-      simpa using h
-    have hc1 : (adaptedBasis o hu).repr u 1 = 0 := by
-      have h := OrthonormalBasis.repr_apply_apply (adaptedBasis o hu) u (1 : Fin 2)
-      rw [adaptedBasis_apply_one] at h
-      have horth : inner ℝ (o.rightAngleRotation u) u = 0 := o.inner_rightAngleRotation_self u
-      rw [← horth]
-      exact h
-    ext <;> simp [coordOfBasis, hc0, hc1]
+    have h := coord_adapted o hu (v := u) (θ := 0)
+      (by rw [real_inner_self_eq_norm_sq, hu, one_pow, Real.cos_zero])
+      (by rw [o.areaForm_apply_self, Real.sin_zero])
+    rwa [Real.cos_zero, Real.sin_zero] at h
   have hcoord_v := coord_adapted o hu hinner harea
+  have hcoord : ∀ a b : ℝ, coordOfBasis (adaptedBasis o hu) (a • u + b • v) =
+      (a + b * Real.cos θ, b * Real.sin θ) := by
+    intro a b
+    have hlin : coordOfBasis (adaptedBasis o hu) (a • u + b • v) =
+        a • coordOfBasis (adaptedBasis o hu) u + b • coordOfBasis (adaptedBasis o hu) v := by
+      ext <;> simp [coordOfBasis, map_add, map_smul]
+    rw [hlin, hcoord_u, hcoord_v]
+    ext <;> simp
   ext p
   rw [mem_coneSet_iff]
   constructor
   · rintro ⟨w, ⟨a, b, ha, hb, rfl⟩, rfl⟩
-    refine ⟨a, b, ha, hb, ?_⟩
-    have hlin : coordOfBasis (adaptedBasis o hu) (a • u + b • v) =
-        a • coordOfBasis (adaptedBasis o hu) u + b • coordOfBasis (adaptedBasis o hu) v := by
-      ext <;> simp [coordOfBasis, map_add, map_smul]
-    rw [hlin, hcoord_u, hcoord_v]
-    ext <;> simp
+    exact ⟨a, b, ha, hb, hcoord a b⟩
   · rintro ⟨a, b, ha, hb, rfl⟩
-    refine ⟨a • u + b • v, ⟨a, b, ha, hb, rfl⟩, ?_⟩
-    have hlin : coordOfBasis (adaptedBasis o hu) (a • u + b • v) =
-        a • coordOfBasis (adaptedBasis o hu) u + b • coordOfBasis (adaptedBasis o hu) v := by
-      ext <;> simp [coordOfBasis, map_add, map_smul]
-    rw [hlin, hcoord_u, hcoord_v]
-    ext <;> simp
+    exact ⟨a • u + b • v, ⟨a, b, ha, hb, rfl⟩, hcoord a b⟩
 
 
 end AdaptedCoordinates

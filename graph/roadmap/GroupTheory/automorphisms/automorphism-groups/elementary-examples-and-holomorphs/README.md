@@ -3,6 +3,15 @@
 The [cyclic-group calculation](../../inner-automorphisms-and-characteristic-subgroups/automorphisms-of-a-cyclic-group.md) identifies automorphisms with units. For elementary abelian groups the corresponding objects are invertible matrices. In symmetric groups the question is instead whether automorphisms come from relabelling the letters.
 
 - [Automorphisms of an elementary abelian group](automorphisms-of-an-elementary-abelian-group.md)
+
+- [Admissible triangle divisions](admissible-triangle-divisions.md)
+- [There are six admissible triangle divisions](six-admissible-triangle-divisions.md)
+- [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md)
+- [Antipodally labeled icosahedra](antipodally-labeled-icosahedra.md)
+- [Opposite antipodally labeled icosahedra](opposite-antipodally-labeled-icosahedra.md)
+- [The twelve antipodally labeled icosahedra form six opposite pairs](six-opposite-icosahedral-pairs.md)
+- [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md)
+- [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md)
 - [An exceptional automorphism of the symmetric group on six letters](exceptional-automorphism-of-the-symmetric-group-on-six-letters.md)
 - [The outer automorphism groups of finite symmetric groups](outer-automorphism-groups-of-finite-symmetric-groups.md)
 

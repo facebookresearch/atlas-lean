@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityCatalanMaxEndCapacityDistGenFun
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityRestrictedSmoothWordsZeroCapacityCount
+public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacitySmoothWordsCapacityNatDegree
 
 namespace MetaMathlibExt
 
@@ -130,28 +131,6 @@ public theorem_wanted restrictedSmoothPlateauAreaDist_genFun (j : ℕ) (hj : 1 �
       PowerSeries.C (X ^ j) * PowerSeries.X *
         PowerSeries.invOfUnit (capacityContinuedFractionDen 1 j) 1
 
-/-- **Recurrence for the capacity distribution of smooth words by last letter.** Let $r(n, i; q)$
-be the capacity distribution of the smooth words of length $n$ ending in $i$, let $s(n, i; q)$ be
-that of those smooth words of length $n$ ending in $i$ whose largest letter is $i$, and let
-$t(m, j; q)$ be the area distribution (the area of a word is the sum of its letters) of the words
-of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$ and whose adjacent letters
-differ by at most $1$. For $1 < i < n$, in the ring $\mathbb{Z}[q, q^{-1}]$ of Laurent
-polynomials,
-$$
-r(n, i; q) = r(n - 1, i; q) + r(n - 1, i + 1; q) + s(n - 1, i - 1; q) +
-\sum_{m=1}^{n-i-1} q^{mi}\, r(n - m - 1, i; q)\, t(m, i - 1; 1/q).
-$$
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 7 (`integers-2025-A5-lem-7`). -/
-public theorem_wanted smoothCapacityDist_recurrence (n i : ℕ) (hi : 1 < i) (hin : i < n) :
-    toLaurent (smoothCapacityDist n i) =
-      toLaurent (smoothCapacityDist (n - 1) i) + toLaurent (smoothCapacityDist (n - 1) (i + 1)) +
-        toLaurent (smoothMaxEndCapacityDist (n - 1) (i - 1)) +
-        ∑ m ∈ Finset.Icc 1 (n - i - 1),
-          T ((m * i : ℕ) : ℤ) * toLaurent (smoothCapacityDist (n - m - 1) i) *
-            invert (toLaurent (smoothPlateauAreaDist m (i - 1)))
-
 /-- **Recurrence for the capacity distribution of smooth words ending in their largest letter.**
 Let $s(n, i; q)$ be the capacity distribution of the smooth words of length $n$ that end in $i$ and
 have largest letter $i$, and let $t(m, j; q)$ be the area distribution (the area of a word is the
@@ -215,19 +194,6 @@ public theorem_wanted restrictedSmoothMaxEndCapacityDist_genFun (i : ℕ) (hi : 
       PowerSeries.X ^ i * ∏ j ∈ Finset.Icc 1 (i - 1),
         PowerSeries.invOfUnit (1 - PowerSeries.X - PowerSeries.X * PowerSeries.mk fun m =>
           T (((j + 1) * m : ℕ) : ℤ) * invert (toLaurent (restrictedSmoothPlateauAreaDist m j))) 1
-
-/-- **Maximum capacity of smooth words.** A smooth word is a word of positive integers with first
-letter $1$ whose consecutive letters differ by at most $1$. Let
-$r(n; q) = \sum_w q^{\mathrm{cap}(w)}$, summed over the smooth words $w$ of length $n$, where
-$\mathrm{cap}(w)$ is the capacity of $w$. For all $m \ge 1$ and $0 \le p \le 3$, the degree of
-$r(4m + p; q)$ in $q$ is $m(2m + p - 1)$. Since $r(n; q)$ is a nonzero polynomial with
-nonnegative coefficients, this degree is the maximum capacity of a smooth word of length
-$4m + p$ (Mansour and Shattuck's Theorem 5).
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 5 (`integers-2025-A5-thm-5`). -/
-public theorem_wanted smoothWords_capacity_natDegree (m p : ℕ) (hm : 1 ≤ m) (hp : p ≤ 3) :
-    (capacityDist (smoothWords (4 * m + p))).natDegree = m * (2 * m + p - 1)
 
 /-- **Maximum capacity of restricted smooth words.** Let $m \ge 0$ and $0 \le p \le 7$ with
 $n = 8m + p \ge 1$. The degree of the capacity distribution of the restricted smooth words of

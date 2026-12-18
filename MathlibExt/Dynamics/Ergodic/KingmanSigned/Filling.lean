@@ -168,10 +168,8 @@ omit [MeasurableSpace α] in
 theorem dep_nonneg {ε : ℝ} {N : ℕ} {y : α} (hg : 0 ≤ gLow T X y) (hε : 0 ≤ ε)
     (hx1 : 0 ≤ X 1 y) : 0 ≤ dep T X ε N y := by
   unfold dep
-  have : 0 ≤ (badSet T X ε N).indicator (fun z => X 1 z) y := by
-    rcases em (y ∈ badSet T X ε N) with hy | hy
-    · rw [Set.indicator_of_mem hy]; exact hx1
-    · rw [Set.indicator_of_notMem hy]
+  have : 0 ≤ (badSet T X ε N).indicator (fun z => X 1 z) y :=
+    Set.indicator_apply_nonneg fun _ => hx1
   linarith
 
 omit [MeasurableSpace α] in
@@ -196,44 +194,47 @@ theorem greedy (ε : ℝ) (N : ℕ) (hN : 1 ≤ N) (x : α)
       refine ⟨0, le_refl _, by omega, ?_⟩
       simp only [Finset.range_zero, Finset.sum_empty, zero_add, Nat.add_zero]
       exact hrem s 0 hN
-    by_cases hbad : T^[s] x ∈ badSet T X ε N
-    · have h1 : X n (T^[s] x) ≤ X 1 (T^[s] x) + X (n-1) (T^[1 + s] x) := by
-        have := hsub s 1 (n-1)
-        rwa [show 1 + (n-1) = n by omega] at this
-      obtain ⟨m', hm'1, hm'2, hbound⟩ := ih (n-1) (by omega) (s+1)
-      refine ⟨1 + m', by omega, by omega, ?_⟩
+    have step : ∀ len, 1 ≤ len → len ≤ n →
+        X len (T^[s] x) ≤ ∑ j ∈ Finset.range len, dep T X ε N (T^[s + j] x) →
+        ∃ m, m ≤ n ∧ n ≤ m + N ∧
+          X n (T^[s] x) ≤ (∑ j ∈ Finset.range n, dep T X ε N (T^[s + j] x))
+            + remDom X N (T^[s + m] x) := by
+      intro len hlen1 hfit hblock
+      have h1 : X n (T^[s] x) ≤ X len (T^[s] x) + X (n-len) (T^[len + s] x) := by
+        have := hsub s len (n-len)
+        rwa [show len + (n-len) = n by omega] at this
+      obtain ⟨m', hm'1, hm'2, hbound⟩ := ih (n-len) (by omega) (s+len)
+      refine ⟨len + m', by omega, by omega, ?_⟩
       have hsplit : (∑ j ∈ Finset.range n, dep T X ε N (T^[s + j] x))
-          = dep T X ε N (T^[s] x) + ∑ j ∈ Finset.range (n-1), dep T X ε N (T^[(s+1) + j] x) := by
-        have hr := Finset.sum_range_add (fun j => dep T X ε N (T^[s + j] x)) 1 (n-1)
-        rw [show (1 + (n-1)) = n by omega] at hr
+          = (∑ j ∈ Finset.range len, dep T X ε N (T^[s+j] x))
+            + ∑ j ∈ Finset.range (n-len), dep T X ε N (T^[(s+len) + j] x) := by
+        have hr := Finset.sum_range_add (fun j => dep T X ε N (T^[s + j] x)) len (n-len)
+        rw [show (len + (n-len)) = n by omega] at hr
         rw [hr]; congr 1
-        · simp
-        · apply Finset.sum_congr rfl; intro j _; congr 2; omega
+        apply Finset.sum_congr rfl; intro j _; congr 2; omega
       rw [hsplit]
-      have hdep0 : X 1 (T^[s] x) ≤ dep T X ε N (T^[s] x) := by
+      have hremeq : remDom X N (T^[(s+len) + m'] x) = remDom X N (T^[s + (len + m')] x) := by
+        congr 2; omega
+      have hxeq : X (n-len) (T^[len+s] x) = X (n-len) (T^[s+len] x) := by congr 2; omega
+      rw [hxeq] at h1
+      calc X n (T^[s] x) ≤ X len (T^[s] x) + X (n-len) (T^[s+len] x) := h1
+        _ ≤ (∑ j ∈ Finset.range len, dep T X ε N (T^[s+j] x)) +
+            ((∑ j ∈ Finset.range (n-len), dep T X ε N (T^[(s+len)+j] x))
+              + remDom X N (T^[(s+len)+m'] x)) := by gcongr
+        _ = ((∑ j ∈ Finset.range len, dep T X ε N (T^[s+j] x))
+              + ∑ j ∈ Finset.range (n-len), dep T X ε N (T^[(s+len)+j] x))
+            + remDom X N (T^[s+(len+m')] x) := by rw [hremeq]; ring
+    by_cases hbad : T^[s] x ∈ badSet T X ε N
+    · have hdep0 : X 1 (T^[s] x) ≤ dep T X ε N (T^[s] x) := by
         unfold dep
         rw [Set.indicator_of_mem hbad]
         have : 0 ≤ gLow T X (T^[s] x) + ε := by have := hgnn s; linarith
         linarith
-      have hremeq : remDom X N (T^[(s+1) + m'] x) = remDom X N (T^[s + (1 + m')] x) := by
-        congr 2; omega
-      have hxeq : X (n-1) (T^[1+s] x) = X (n-1) (T^[s+1] x) := by congr 2; omega
-      rw [hxeq] at h1
-      calc X n (T^[s] x) ≤ X 1 (T^[s] x) + X (n-1) (T^[s+1] x) := h1
-        _ ≤ dep T X ε N (T^[s] x) +
-            ((∑ j ∈ Finset.range (n-1), dep T X ε N (T^[(s+1)+j] x))
-              + remDom X N (T^[(s+1)+m'] x)) := by gcongr
-        _ = (dep T X ε N (T^[s] x) + ∑ j ∈ Finset.range (n-1), dep T X ε N (T^[(s+1)+j] x))
-            + remDom X N (T^[s+(1+m')] x) := by rw [hremeq]; ring
+      exact step 1 le_rfl (by omega) (by simpa using hdep0)
     · simp only [badSet, Set.mem_ofPred_eq, not_forall, not_lt] at hbad
       obtain ⟨len, hlen1, hlen2, hgood⟩ := hbad
       by_cases hfit : len ≤ n
-      · have h1 : X n (T^[s] x) ≤ X len (T^[s] x) + X (n-len) (T^[len + s] x) := by
-          have := hsub s len (n-len)
-          rwa [show len + (n-len) = n by omega] at this
-        obtain ⟨m', hm'1, hm'2, hbound⟩ := ih (n-len) (by omega) (s+len)
-        refine ⟨len + m', by omega, by omega, ?_⟩
-        have hspread : X len (T^[s] x) ≤ ∑ j ∈ Finset.range len, dep T X ε N (T^[s + j] x) := by
+      · have hspread : X len (T^[s] x) ≤ ∑ j ∈ Finset.range len, dep T X ε N (T^[s + j] x) := by
           calc X len (T^[s] x) ≤ (gLow T X (T^[s] x) + ε) * len := hgood
             _ = ∑ _j ∈ Finset.range len, (gLow T X (T^[s] x) + ε) := by
                   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
@@ -244,30 +245,10 @@ theorem greedy (ε : ℝ) (N : ℕ) (hN : 1 ≤ N) (x : α)
             _ ≤ ∑ j ∈ Finset.range len, dep T X ε N (T^[s+j] x) := by
                   apply Finset.sum_le_sum; intro j hj
                   unfold dep
-                  have : 0 ≤ (badSet T X ε N).indicator (fun z => X 1 z) (T^[s+j] x) := by
-                    rcases em (T^[s+j] x ∈ badSet T X ε N) with hy | hy
-                    · rw [Set.indicator_of_mem hy]; exact hx1nn (s+j)
-                    · rw [Set.indicator_of_notMem hy]
+                  have : 0 ≤ (badSet T X ε N).indicator (fun z => X 1 z) (T^[s+j] x) :=
+                    Set.indicator_apply_nonneg fun _ => hx1nn (s+j)
                   linarith
-        have hsplit : (∑ j ∈ Finset.range n, dep T X ε N (T^[s + j] x))
-            = (∑ j ∈ Finset.range len, dep T X ε N (T^[s+j] x))
-              + ∑ j ∈ Finset.range (n-len), dep T X ε N (T^[(s+len) + j] x) := by
-          have hr := Finset.sum_range_add (fun j => dep T X ε N (T^[s + j] x)) len (n-len)
-          rw [show (len + (n-len)) = n by omega] at hr
-          rw [hr]; congr 1
-          apply Finset.sum_congr rfl; intro j _; congr 2; omega
-        rw [hsplit]
-        have hremeq : remDom X N (T^[(s+len) + m'] x) = remDom X N (T^[s + (len + m')] x) := by
-          congr 2; omega
-        have hxeq : X (n-len) (T^[len+s] x) = X (n-len) (T^[s+len] x) := by congr 2; omega
-        rw [hxeq] at h1
-        calc X n (T^[s] x) ≤ X len (T^[s] x) + X (n-len) (T^[s+len] x) := h1
-          _ ≤ (∑ j ∈ Finset.range len, dep T X ε N (T^[s+j] x)) +
-              ((∑ j ∈ Finset.range (n-len), dep T X ε N (T^[(s+len)+j] x))
-                + remDom X N (T^[(s+len)+m'] x)) := by gcongr
-          _ = ((∑ j ∈ Finset.range len, dep T X ε N (T^[s+j] x))
-                + ∑ j ∈ Finset.range (n-len), dep T X ε N (T^[(s+len)+j] x))
-              + remDom X N (T^[s+(len+m')] x) := by rw [hremeq]; ring
+        exact step len hlen1 hfit hspread
       · refine ⟨0, Nat.zero_le _, by omega, ?_⟩
         have hnN : n < N := by omega
         have hsum0 : (0:ℝ) ≤ ∑ j ∈ Finset.range n, dep T X ε N (T^[s+j] x) := by
@@ -315,23 +296,25 @@ theorem integrable_gLow (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[�
   rw [Real.norm_eq_abs, abs_of_nonneg hpos]
   exact hub
 
+omit [IsFiniteMeasure μ] in
+/-- If `T` is measure preserving and `P` holds `μ`-a.e., then for `μ`-a.e. `x`, `P` holds at
+every orbit point `T^[i] x`, `i ∈ ℕ`. -/
+private theorem ae_forall_iterate (hT : MeasurePreserving T μ μ) {P : α → Prop}
+    (hP : ∀ᵐ x ∂μ, P x) : ∀ᵐ x ∂μ, ∀ i, P (T^[i] x) := by
+  rw [ae_all_iff]; intro i
+  exact (hT.iterate i).quasiMeasurePreserving.ae hP
+
 theorem gLow_orbit_mono (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[μ] X n) :
     ∀ᵐ x ∂μ, ∀ i j, i ≤ j → gLow T X (T^[i] x) ≤ gLow T X (T^[j] x) := by
   have hstep : ∀ᵐ x ∂μ, ∀ i, gStarLow T X (T^[i] x) ≤ gStarLow T X (T^[i+1] x) := by
-    rw [ae_all_iff]; intro i
-    have := (h.measurePreserving.iterate i).quasiMeasurePreserving.ae (gStarLow_le_comp h)
-    filter_upwards [this] with x hx
+    filter_upwards [ae_forall_iterate h.measurePreserving (gStarLow_le_comp h)] with x hx i
     rw [show T^[i+1] x = T (T^[i] x) by rw [Function.iterate_succ_apply']]
-    exact hx
-  have hnn' : ∀ᵐ x ∂μ, ∀ i, (0 : EReal) ≤ gStarLow T X (T^[i] x) := by
-    rw [ae_all_iff]; intro i
-    exact (h.measurePreserving.iterate i).quasiMeasurePreserving.ae
-      (gStarLow_nonneg_ae (T := T) (μ := μ) hnn)
+    exact hx i
+  have hnn' : ∀ᵐ x ∂μ, ∀ i, (0 : EReal) ≤ gStarLow T X (T^[i] x) :=
+    ae_forall_iterate h.measurePreserving (gStarLow_nonneg_ae (T := T) (μ := μ) hnn)
   have htop' : ∀ᵐ x ∂μ, ∀ i, gStarLow T X (T^[i] x) < ⊤ := by
-    rw [ae_all_iff]; intro i
-    have := (h.measurePreserving.iterate i).quasiMeasurePreserving.ae (gStar_lt_top_ae h)
-    filter_upwards [this] with x hx
-    exact lt_of_le_of_lt (gStarLow_le_gStar _) hx
+    filter_upwards [ae_forall_iterate h.measurePreserving (gStar_lt_top_ae h)] with x hx i
+    exact lt_of_le_of_lt (gStarLow_le_gStar _) (hx i)
   filter_upwards [hstep, hnn', htop'] with x hstepx hnnx htopx
   have hchain : ∀ i j, i ≤ j → gStarLow T X (T^[i] x) ≤ gStarLow T X (T^[j] x) := by
     have key : ∀ i d, gStarLow T X (T^[i] x) ≤ gStarLow T X (T^[i + d] x) := by
@@ -423,9 +406,8 @@ theorem tendsto_integral_badCost (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0
 omit [IsFiniteMeasure μ] in
 theorem ae_all_subadditive_orbit (h : SubadditiveCocycle T μ X) :
     ∀ᵐ x ∂μ, ∀ s a b, X (a + b) (T^[s] x) ≤ X a (T^[s] x) + X b (T^[a + s] x) := by
-  have horb : ∀ᵐ x ∂μ, ∀ s, ∀ a b, X (a+b) (T^[s] x) ≤ X a (T^[s] x) + X b (T^[a] (T^[s] x)) := by
-    rw [ae_all_iff]; intro s
-    exact (h.measurePreserving.iterate s).quasiMeasurePreserving.ae (ae_all_subadditive h)
+  have horb : ∀ᵐ x ∂μ, ∀ s, ∀ a b, X (a+b) (T^[s] x) ≤ X a (T^[s] x) + X b (T^[a] (T^[s] x)) :=
+    ae_forall_iterate h.measurePreserving (ae_all_subadditive h)
   filter_upwards [horb] with x hx
   intro s a b
   have := hx s a b
@@ -434,26 +416,34 @@ theorem ae_all_subadditive_orbit (h : SubadditiveCocycle T μ X) :
 omit [IsFiniteMeasure μ] in
 theorem ae_orbit_nonneg (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[μ] X n) :
     ∀ᵐ x ∂μ, (∀ i, 0 ≤ gLow T X (T^[i] x)) ∧ (∀ i, 0 ≤ X 1 (T^[i] x)) := by
-  have hg : ∀ᵐ x ∂μ, ∀ i, 0 ≤ gLow T X (T^[i] x) := by
-    rw [ae_all_iff]; intro i
-    exact (h.measurePreserving.iterate i).quasiMeasurePreserving.ae (gLow_nonneg_ae (T := T) hnn)
-  have h1 : ∀ᵐ x ∂μ, ∀ i, 0 ≤ X 1 (T^[i] x) := by
-    rw [ae_all_iff]; intro i
-    exact (h.measurePreserving.iterate i).quasiMeasurePreserving.ae (hnn 1)
+  have hg : ∀ᵐ x ∂μ, ∀ i, 0 ≤ gLow T X (T^[i] x) :=
+    ae_forall_iterate h.measurePreserving (gLow_nonneg_ae (T := T) hnn)
+  have h1 : ∀ᵐ x ∂μ, ∀ i, 0 ≤ X 1 (T^[i] x) :=
+    ae_forall_iterate h.measurePreserving (hnn 1)
   filter_upwards [hg, h1] with x hgx h1x using ⟨hgx, h1x⟩
+
+omit [IsFiniteMeasure μ] in
+/-- For a measure-preserving `T`, an integrable `f` and a finset `s` of times, the orbit sum
+`∑ j ∈ s, f ∘ T^[j]` is integrable with integral `s.card * ∫ f`. -/
+private theorem integrable_integral_sum_iterate (hT : MeasurePreserving T μ μ) {f : α → ℝ}
+    (hf : Integrable f μ) (s : Finset ℕ) :
+    Integrable (fun x => ∑ j ∈ s, f (T^[j] x)) μ ∧
+      ∫ x, ∑ j ∈ s, f (T^[j] x) ∂μ = s.card * ∫ x, f x ∂μ := by
+  have hint : ∀ j ∈ s, Integrable (fun x => f (T^[j] x)) μ :=
+    fun j _ => (hT.iterate j).integrable_comp_of_integrable hf
+  refine ⟨integrable_finsetSum s hint, ?_⟩
+  rw [integral_finsetSum s hint, Finset.sum_congr rfl (fun j _ =>
+    Kingman.integral_comp_iterate T hT f hf.aestronglyMeasurable j), Finset.sum_const,
+    nsmul_eq_mul]
 
 theorem per_n_integral (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[μ] X n)
     {ε : ℝ} (hε : 0 ≤ ε) {N : ℕ} (hN : 1 ≤ N) (n : ℕ) :
     SubadditiveCocycle.expSeq X μ n
       ≤ n * (∫ x, dep T X ε N x ∂μ) + (N + 1) * ∫ x, remDom X N x ∂μ := by
-  have hdepsum_int : Integrable (fun x => ∑ j ∈ Finset.range n, dep T X ε N (T^[j] x)) μ := by
-    apply integrable_finsetSum
-    intro j _
-    exact (h.measurePreserving.iterate j).integrable_comp_of_integrable (integrable_dep h hnn ε N)
-  have hwin_int : Integrable (fun x => ∑ t ∈ Finset.Icc (n-N) n, remDom X N (T^[t] x)) μ := by
-    apply integrable_finsetSum
-    intro t _
-    exact (h.measurePreserving.iterate t).integrable_comp_of_integrable (remDom_integrable h N)
+  obtain ⟨hdepsum_int, hdsum⟩ := integrable_integral_sum_iterate h.measurePreserving
+    (integrable_dep h hnn ε N) (Finset.range n)
+  obtain ⟨hwin_int, hwin⟩ := integrable_integral_sum_iterate h.measurePreserving
+    (remDom_integrable h N) (Finset.Icc (n-N) n)
   have hmono : SubadditiveCocycle.expSeq X μ n
       ≤ ∫ x, ((∑ j ∈ Finset.range n, dep T X ε N (T^[j] x))
           + ∑ t ∈ Finset.Icc (n-N) n, remDom X N (T^[t] x)) ∂μ := by
@@ -462,25 +452,7 @@ theorem per_n_integral (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[μ
       with x hsub hmonoo ⟨hgnn, hx1nn⟩
     exact greedy_windowed ε N hN x hsub hmonoo hgnn hx1nn hε
       (fun t => remDom_nonneg X N (T^[t] x)) n
-  rw [integral_add hdepsum_int hwin_int] at hmono
-  have hdsum : ∫ x, (∑ j ∈ Finset.range n, dep T X ε N (T^[j] x)) ∂μ
-      = n * ∫ x, dep T X ε N x ∂μ := by
-    rw [integral_finsetSum]
-    · rw [Finset.sum_congr rfl (fun j _ => Kingman.integral_comp_iterate T h.measurePreserving
-        (dep T X ε N) (integrable_dep h hnn ε N).aestronglyMeasurable j)]
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    · intro j _
-      exact (h.measurePreserving.iterate j).integrable_comp_of_integrable
-        (integrable_dep h hnn ε N)
-  have hwin : ∫ x, (∑ t ∈ Finset.Icc (n-N) n, remDom X N (T^[t] x)) ∂μ
-      = (Finset.Icc (n-N) n).card * ∫ x, remDom X N x ∂μ := by
-    rw [integral_finsetSum]
-    · rw [Finset.sum_congr rfl (fun t _ => Kingman.integral_comp_iterate T h.measurePreserving
-        (remDom X N) (remDom_integrable h N).aestronglyMeasurable t)]
-      rw [Finset.sum_const, nsmul_eq_mul]
-    · intro t _
-      exact (h.measurePreserving.iterate t).integrable_comp_of_integrable (remDom_integrable h N)
-  rw [hdsum, hwin] at hmono
+  rw [integral_add hdepsum_int hwin_int, hdsum, Finset.card_range, hwin] at hmono
   have hcardN : (Finset.Icc (n-N) n).card ≤ N + 1 := by rw [Nat.card_Icc]; omega
   have hcard : ((Finset.Icc (n-N) n).card : ℝ) ≤ (N : ℝ) + 1 := by exact_mod_cast hcardN
   have hremnn : 0 ≤ ∫ x, remDom X N x ∂μ := integral_nonneg (fun x => remDom_nonneg X N x)

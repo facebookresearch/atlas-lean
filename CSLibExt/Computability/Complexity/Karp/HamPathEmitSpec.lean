@@ -242,10 +242,6 @@ theorem hamEdges_bound (φ : CNF) : ∀ e ∈ hamEdges φ,
   have hm := Karp.hpT_mono (m := φ.length) (i := i + 1) (i' := (hamVars φ).length) hi
   omega
 
-theorem q_length (φ : CNF) : (Karp.edgeBits (hamEdges φ)).length ≤
-    (hamVars φ).length * (10 * φ.length + 4) * (2 * hpT φ.length (hamVars φ).length + 2) :=
-  le_trans (edgeBits_length_le _ _ (hamEdges_bound φ)) (Nat.mul_le_mul_right _ (hamEdges_length φ))
-
 theorem lits_le (C : CNFClause) : C.length ≤ (C.flatMap litToks).length := by
   induction C with
   | nil => simp

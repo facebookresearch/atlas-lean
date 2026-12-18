@@ -18,7 +18,12 @@ public import CSLibExt.MachineLearning.StochasticApproximation.Boundedness
   components; any drift between the counterexample's hypothesis forms and
   Theorem 1's fails to elaborate here;
 * `tB5a_exists_ge`, `tB5b_le`, `tB5c_boxRadius_two`: the deterministic
-  box-radius lemmas on concrete running maxima.
+  box-radius lemmas on concrete running maxima;
+* `tB6_deterministic_bounded`: the adapted forms
+  `ae_bddAbove_runMax_of_stronglyAdapted` and `ae_bounded_of_stronglyAdapted`
+  bound deterministic iterates of every map with the growth bound (9),
+  measurable or not, with any read times, including reads that are never
+  refreshed, which the wanted statement excludes.
 -/
 
 @[expose] public section
@@ -28,6 +33,8 @@ namespace Cslib.MachineLearning.BoundednessTests
 open MeasureTheory Filter Topology
 
 open Cslib.MachineLearning.StochasticApproximation.AsyncIteration
+
+open Cslib.MachineLearning.StochasticApproximation.NoiseAveraging
 
 open Cslib.MachineLearning.StochasticApproximation.ScaledIterate
 
@@ -109,6 +116,64 @@ theorem tB5b_le : ∀ t, jumpM t ≤ (1 + 1) * boxRadius 1 1 jumpM 2 := by
       rw [hadd, hstep, ih]
   exact fun t => le_one_add_mul_boxRadius_of_forall_eq zero_lt_one zero_lt_one hG t
 
+/-- The adapted forms need no measurable map. Iterates that do not depend on the sample point are
+adapted to every filtration, so `ae_bddAbove_runMax_of_stronglyAdapted` and
+`ae_bounded_of_stronglyAdapted` bound the deterministic iterates of every map `F` with the growth
+bound (9), measurable or not, here on the one-point space with steps `a t` shared by all
+components, any deterministic read times `r i j t ≤ t` and no noise. `ae_bddAbove_runMax` and
+`ae_bounded_of_growth` would also ask for `Measurable F`. -/
+theorem tB6_deterministic_bounded [Finite ι] {F : (ι → ℝ) → ι → ℝ} {a : ℕ → ℝ}
+    {r : ι → ι → ℕ → ℕ} {y : ℕ → ι → ℝ} {v : ι → ℝ} {β D C : ℝ} (hr : ∀ i j t, r i j t ≤ t)
+    (hy : ∀ t i, y (t + 1) i = y t i + a t * (F (fun j => y (r i j t) j) i - y t i))
+    (ha01 : ∀ t, a t ∈ Set.Icc (0 : ℝ) 1)
+    (ha_div : Tendsto (fun n => ∑ t ∈ Finset.range n, a t) atTop atTop)
+    (ha_sq : ∀ n, ∑ t ∈ Finset.range n, a t ^ 2 ≤ C) (hv : ∀ i, 0 < v i) (hβ : 0 ≤ β)
+    (hβ1 : β < 1) (hF : ∀ z, weightedMaxNorm v (F z) ≤ β * weightedMaxNorm v z + D) :
+    BddAbove (Set.range (runMax v y)) ∧ ∃ K, ∀ t i, |y t i| ≤ K := by
+  have hx : IsAsyncIteration F (fun _ t (_ : Unit) => a t) (fun _ _ _ => 0)
+      (fun i j t _ => r i j t) (fun t (_ : Unit) => y t) := fun t _ i => by
+    have h := hy t i
+    rw [← add_zero (F (fun j => y (r i j t) j) i - y t i)] at h
+    exact h
+  have hw : ∀ (i : ι) (t : ℕ),
+      IsCenteredNoise ((⊥ : Filtration ℕ (inferInstance : MeasurableSpace Unit)) t)
+        (Measure.dirac ()) (fun _ => (0 : ℝ))
+        fun ω => 0 + 0 * runMax (fun _ => 1) (fun s => (fun t (_ : Unit) => y t) s ω) t ^ 2 :=
+    fun _ _ => IsCenteredNoise.of_memLp MemLp.zero'
+      (by simp; exact Filter.Eventually.of_forall fun _ => rfl)
+      (by simp; exact Filter.Eventually.of_forall fun _ => le_rfl)
+  have hα01 : ∀ᵐ ω ∂(Measure.dirac ()), ∀ (i : ι) t,
+      (fun (_ : ι) t (_ : Unit) => a t) i t ω ∈ Set.Icc (0 : ℝ) 1 :=
+    Filter.Eventually.of_forall fun _ _ t => ha01 t
+  have hα_div : ∀ᵐ ω ∂(Measure.dirac ()), ∀ i : ι, Tendsto
+      (fun n => ∑ t ∈ Finset.range n, (fun (_ : ι) t (_ : Unit) => a t) i t ω) atTop atTop :=
+    Filter.Eventually.of_forall fun _ _ => ha_div
+  have hα_sq : ∀ᵐ ω ∂(Measure.dirac ()), ∀ (i : ι) n,
+      ∑ t ∈ Finset.range n, (fun (_ : ι) t (_ : Unit) => a t) i t ω ^ 2 ≤ C :=
+    Filter.Eventually.of_forall fun _ _ n => ha_sq n
+  refine ⟨?_, ?_⟩
+  · obtain ⟨_, h⟩ := (ae_bddAbove_runMax_of_stronglyAdapted hx (fun i j t _ => hr i j t)
+      (fun _ => stronglyMeasurable_const) (fun _ _ => stronglyMeasurable_const)
+      (fun _ _ => stronglyMeasurable_const) hw hα01 hα_div hα_sq hv hβ hβ1 hF).exists
+    exact h
+  · obtain ⟨_, h⟩ := (ae_bounded_of_stronglyAdapted hx (fun i j t _ => hr i j t)
+      (fun _ => stronglyMeasurable_const) (fun _ _ => stronglyMeasurable_const)
+      (fun _ _ => stronglyMeasurable_const) hw hα01 hα_div hα_sq hv hβ hβ1 hF).exists
+    exact h
+
+/-- Reads that are never refreshed, `r i j t = 0`, break Assumption 1, which the wanted statement
+`ae_bounded_asynchronous_stochasticApproximation` assumes; the adapted forms, through
+`tB6_deterministic_bounded`, still bound the iterates. -/
+example [Finite ι] {F : (ι → ℝ) → ι → ℝ} {a : ℕ → ℝ} {y : ℕ → ι → ℝ} {v : ι → ℝ} {β D C : ℝ}
+    (hy : ∀ t i, y (t + 1) i = y t i + a t * (F (y 0) i - y t i))
+    (ha01 : ∀ t, a t ∈ Set.Icc (0 : ℝ) 1)
+    (ha_div : Tendsto (fun n => ∑ t ∈ Finset.range n, a t) atTop atTop)
+    (ha_sq : ∀ n, ∑ t ∈ Finset.range n, a t ^ 2 ≤ C) (hv : ∀ i, 0 < v i) (hβ : 0 ≤ β)
+    (hβ1 : β < 1) (hF : ∀ z, weightedMaxNorm v (F z) ≤ β * weightedMaxNorm v z + D) :
+    ∃ K, ∀ t i, |y t i| ≤ K :=
+  (tB6_deterministic_bounded (r := fun _ _ _ => 0) (fun _ _ t => Nat.zero_le t) hy ha01 ha_div
+    ha_sq hv hβ hβ1 hF).2
+
 #print axioms exists_ge_le_boxRadius
 
 #print axioms le_one_add_mul_boxRadius_of_forall_eq
@@ -118,5 +183,11 @@ theorem tB5b_le : ∀ t, jumpM t ≤ (1 + 1) * boxRadius 1 1 jumpM 2 := by
 #print axioms ae_bounded_of_growth
 
 #print axioms exists_isAsyncIteration_not_ae_bounded
+
+#print axioms ae_bddAbove_runMax_of_stronglyAdapted
+
+#print axioms ae_bounded_of_stronglyAdapted
+
+#print axioms tB6_deterministic_bounded
 
 end Cslib.MachineLearning.BoundednessTests

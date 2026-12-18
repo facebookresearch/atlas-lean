@@ -18,7 +18,8 @@ the length-$n$ discrete Fourier transform over $\mathbb{Z}_p$, with the primitiv
 
 ## Depends on
 
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-problems/negacyclic-ring.md)
+- [The negacyclic ring](../../cryptography/public-key/lattice-and-code-based-cryptography/negacyclic-ring.md)
+- [Coefficient vectors in the negacyclic ring](../../cryptography/public-key/lattice-and-code-based-cryptography/mk-sum-monomial-eq-iff.md)
 - [Radix-two fast Fourier transform](../fast-fourier-transform/fft.md)
 
 ## Proof depends on

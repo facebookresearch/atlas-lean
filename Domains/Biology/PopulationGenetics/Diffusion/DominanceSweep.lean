@@ -356,12 +356,6 @@ private theorem sweepScale_div_bounds {α h ε c : ℝ} (hε : 0 < ε)
   · rw [div_le_one hε]
     exact h2
 
-private theorem tendsto_sqrt_atTop' : Tendsto (fun x : ℝ => √x) atTop atTop := by
-  refine tendsto_atTop_atTop.2 fun b => ⟨b ^ 2, fun x hx => ?_⟩
-  calc b ≤ |b| := le_abs_self b
-    _ = √(b ^ 2) := (sqrt_sq_eq_abs b).symm
-    _ ≤ √x := sqrt_le_sqrt hx
-
 /-- **Gaussian scale function.** `S^Y(x) = ∫₀ˣ exp (-ξ²) dξ`, written `S^Y` for the diffusion
 `dY = Y² dτ + √Y dW` of Definition 6.1.
 
@@ -454,7 +448,7 @@ theorem fixationProb_recessive_isEquivalent {ε : ℝ → ℝ} (hpos : ∀ᶠ α
       linarith
   -- `√α S(1) → √π / 2`
   have hB : Tendsto (fun α => √α * sweepScale α 0 1) atTop (𝓝 (√π / 2)) := by
-    refine (tendsto_explosionScale.comp tendsto_sqrt_atTop').congr' ?_
+    refine (tendsto_explosionScale.comp Real.tendsto_sqrt_atTop).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with α hα
     have hs : √α ≠ 0 := (sqrt_pos.2 hα).ne'
     simp only [Function.comp_apply, sweepScale_zero_eq hα, mul_one]

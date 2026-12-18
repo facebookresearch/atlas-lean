@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.BivariateLorentzian
 public import MathlibExt.Combinatorics.Matroid.BasisLorentzian
 public import MathlibExt.Combinatorics.Matroid.IndependenceLorentzian
 public import MathlibExt.Combinatorics.Matroid.MConvex
+public import MathlibExt.Combinatorics.StableLorentzian
 public import WantedExt.Combinatorics.LorentzianPolynomialsWanted
 public import Mathlib.Combinatorics.Matroid.Rank.ENat
 
@@ -49,12 +50,6 @@ namespace MathlibExt.Combinatorics.LorentzianToolboxWanted
 open MvPolynomial Finsupp
 open MathlibExt.Combinatorics.LorentzianPolynomialsWanted.LorentzianPolynomials
 open MathlibExt.Combinatorics.Matroid.MConvex
-
-/-- **Stable polynomials are Lorentzian** (Brändén and Huh, *Lorentzian polynomials*, Ann. of
-Math. 192 (2020), Proposition 2.2). Every homogeneous stable polynomial of degree `d` in `n`
-variables with nonnegative coefficients lies in `L n d`. -/
-theorem_wanted stable_mem_L {n d : ℕ} (f : H n d) (hf : IsStable f.1)
-    (hnn : ∀ m, 0 ≤ f.1.coeff m) : f ∈ L n d
 
 /-- **Nonnegative linear changes of variables preserve Lorentzian polynomials** (Brändén and
 Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020), Theorem 2.10). If `f(w)` lies in

@@ -50,11 +50,16 @@ initial nonterminal.
 
 namespace Cslib.ChomskySchutzenbergerWanted
 
-/-- A Dyck word over `k` bracket pairs: the empty word is Dyck,
-concatenations of Dyck words are Dyck, and wrapping a Dyck word in a
-matched pair of brackets of the same kind is Dyck. The letter
-`(i, true)` is the opening bracket of kind `i` and `(i, false)` its
-closing bracket.
+/-- **Dyck words over $k$ bracket pairs.**
+Fix $k \in \mathbb{N}$. The bracket alphabet has the letters $(i, \mathrm{open})$ and $(i,
+\mathrm{close})$ for $i \in \{0, \dots, k-1\}$: the opening and the closing bracket of kind $i$. The
+Dyck words over $k$ bracket pairs are the smallest set of words over this alphabet such that
+
+- the empty word $\varepsilon$ is a Dyck word;
+- if $w_1$ and $w_2$ are Dyck words, so is their concatenation $w_1 w_2$;
+- if $w$ is a Dyck word and $i < k$, then $(i, \mathrm{open})\, w\, (i, \mathrm{close})$ is a Dyck
+word.
+
 Source: Chomsky and Schützenberger, "The algebraic theory of
 context-free languages", in Computer Programming and Formal Systems,
 North-Holland, 1963, 118-161. -/
@@ -525,11 +530,16 @@ private theorem language_eq (g : ContextFreeGrammar T) :
 
 end Helpers
 
-/-- Every context-free language is the homomorphic image of the
-intersection of a Dyck language with a regular language: for some
-number `k` of bracket pairs, some regular language `R` over the
-bracket alphabet, and some word homomorphism `φ`, the language is
-`φ (Dyck_k ∩ R)`.
+/-- **The Chomsky–Schützenberger theorem.**
+The following holds. Let $T$ be an alphabet and $L \subseteq T^*$ a context-free language. Then
+there are $k \in \mathbb{N}$, a regular language $R$ over the alphabet of $k$ bracket pairs, and a
+map $\varphi$ sending each bracket letter to a word over $T$, such that
+
+$$L = \{\, \varphi(x_1) \varphi(x_2) \cdots \varphi(x_m) : x_1 x_2 \cdots x_m \in D_k \cap R \,\},$$
+
+where $D_k$ is the Dyck language over $k$ bracket pairs. In other words, $L$ is the image of $D_k
+\cap R$ under the word homomorphism extending $\varphi$.
+
 Source: Chomsky and Schützenberger, "The algebraic theory of
 context-free languages", in Computer Programming and Formal Systems,
 North-Holland, 1963, 118-161. -/

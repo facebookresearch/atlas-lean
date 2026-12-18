@@ -63,30 +63,6 @@ private theorem rescale_zero_exp {K : Type*} [Field K] [CharZero K] :
   | zero => simp
   | succ n => simp
 
-private theorem rescale_exp_mul_rescale_exp {K : Type*} [Field K] [CharZero K] (a b : K) :
-    PowerSeries.rescale a (PowerSeries.exp K) * PowerSeries.rescale b (PowerSeries.exp K) =
-      PowerSeries.rescale (a + b) (PowerSeries.exp K) := by
-  apply PowerSeries.ext
-  intro n
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    PowerSeries.coeff_rescale, PowerSeries.coeff_exp, add_pow]
-  simp only [PowerSeries.coeff_rescale, PowerSeries.coeff_exp, map_div₀, map_one, map_natCast,
-    Finset.sum_mul]
-  refine Finset.sum_congr rfl fun k hk => ?_
-  have hle : k ≤ n := Finset.mem_range_succ_iff.mp hk
-  have hfact : (k.factorial : K) * ((n - k).factorial : K) * (n.choose k : K) =
-      (n.factorial : K) := by
-    have hnat : k.factorial * (n - k).factorial * n.choose k = n.factorial := by
-      have := Nat.choose_mul_factorial_mul_factorial hle
-      linarith
-    exact_mod_cast hnat
-  have h1 : (k.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
-  have h2 : ((n - k).factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (n - k))
-  have h3 : (n.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  field_simp
-  rw [← hfact]
-  ring
-
 private theorem rescale_exp_pow {K : Type*} [Field K] [CharZero K] (a : K) (k : ℕ) :
     PowerSeries.rescale a (PowerSeries.exp K) ^ k =
       PowerSeries.rescale ((k : K) * a) (PowerSeries.exp K) := by
@@ -94,7 +70,7 @@ private theorem rescale_exp_pow {K : Type*} [Field K] [CharZero K] (a : K) (k : 
   | zero =>
     simp only [pow_zero, Nat.cast_zero, zero_mul, rescale_zero_exp]
   | succ k ih =>
-    rw [pow_succ, ih, rescale_exp_mul_rescale_exp,
+    rw [pow_succ, ih, PowerSeries.exp_mul_exp_eq_exp_add,
       show (k : K) * a + a = ((k + 1 : ℕ) : K) * a by push_cast; ring]
 
 private theorem constantCoeff_rescale_exp {K : Type*} [Field K] [CharZero K] (a : K) :
@@ -255,7 +231,7 @@ theorem eulerPoly_half_appell :
     apply mul_right_cancel₀ hEne
     have hEinv :
         PowerSeries.rescale (-1 : ℚ) (PowerSeries.exp ℚ) * PowerSeries.exp ℚ = 1 := by
-      have := rescale_exp_mul_rescale_exp (-1 : ℚ) 1
+      have := PowerSeries.exp_mul_exp_eq_exp_add (-1 : ℚ) 1
       simpa [rescale_zero_exp] using this
     calc
       S * (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) *
@@ -288,11 +264,11 @@ theorem eulerPoly_half_appell :
     rw [← mul_add, ← map_add, ← mul_add]
     have hrx1 : PowerSeries.rescale (x + 1) (PowerSeries.exp ℚ) =
         PowerSeries.rescale x (PowerSeries.exp ℚ) * PowerSeries.exp ℚ := by
-      simpa using (rescale_exp_mul_rescale_exp x 1).symm
+      simpa using (PowerSeries.exp_mul_exp_eq_exp_add x 1).symm
     have hrxm : PowerSeries.rescale (x + -1) (PowerSeries.exp ℚ) =
         PowerSeries.rescale x (PowerSeries.exp ℚ) *
           PowerSeries.rescale (-1) (PowerSeries.exp ℚ) :=
-      (rescale_exp_mul_rescale_exp x (-1)).symm
+      (PowerSeries.exp_mul_exp_eq_exp_add x (-1)).symm
     rw [hrx1, hrxm, ← mul_add, mul_left_comm, hSE,
       show (2 : PowerSeries ℚ) = PowerSeries.C 2 from (map_ofNat PowerSeries.C 2).symm,
       PowerSeries.coeff_mul_C]
@@ -306,41 +282,13 @@ theorem eulerPoly_half_appell :
 
 /-! ### Theorem 4.4: explicit formula for order-`α` Euler polynomials -/
 
-private theorem eulerNumGenAux_stable (α : ℂ) (n f : ℕ) (h : n ≤ f) :
-    eulerNumGenAux α f n = eulerNumGen α n := by
-  induction n using Nat.strong_induction_on generalizing f with
-  | ind n ih =>
-    cases n with
-    | zero => cases f <;> rfl
-    | succ n =>
-      cases f with
-      | zero => omega
-      | succ f =>
-        simp only [eulerNumGen, eulerNumGenAux]
-        rw [ih n (by omega) f (by omega), ih n (by omega) n (by omega)]
-        congr 2
-        apply Finset.sum_congr rfl
-        intro k hk
-        have hk' : k ≤ n := Finset.mem_range_succ_iff.mp hk
-        rw [ih k (by omega) f (by omega), ih k (by omega) n hk']
-
-private theorem eulerNumGen_succ (α : ℂ) (n : ℕ) :
-    eulerNumGen α (n + 1) = -α * eulerNumGen α n + (α / 2) *
-      ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * eulerNumGen α k *
-        (((eulerPoly (n - k)).eval (0 : ℚ) : ℚ) : ℂ) := by
-  rw [eulerNumGen, eulerNumGenAux]
-  congr 2
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [eulerNumGenAux_stable α k n (Finset.mem_range_succ_iff.mp hk)]
-
 private theorem eulerPoly_eval_zero_egf_rat :
     (1 + PowerSeries.exp ℚ) *
       PowerSeries.mk (fun k => (eulerPoly k).eval (0 : ℚ) / (k.factorial : ℚ)) = 2 := by
   let S : PowerSeries ℚ := (2 * PowerSeries.exp ℚ) * (1 + PowerSeries.exp ℚ ^ 2)⁻¹
   let T : PowerSeries ℚ := 2 * (1 + PowerSeries.exp ℚ ^ 2)⁻¹
   have hEinv : PowerSeries.exp ℚ * PowerSeries.rescale (-1 : ℚ) (PowerSeries.exp ℚ) = 1 := by
-    have := rescale_exp_mul_rescale_exp (1 : ℚ) (-1 : ℚ)
+    have := PowerSeries.exp_mul_exp_eq_exp_add (1 : ℚ) (-1 : ℚ)
     simpa [rescale_zero_exp] using this
   have hST : S * PowerSeries.rescale (-1 : ℚ) (PowerSeries.exp ℚ) = T := by
     dsimp only [S, T]
@@ -514,12 +462,12 @@ theorem eulerPolyGen_eq_sum (α : ℂ) (n m : ℕ)
   let G : PowerSeries ℂ := PowerSeries.rescale (-α / 2 : ℂ) (PowerSeries.exp ℂ) * F
   have hEh_Emh : Eh * Emh = 1 := by
     dsimp only [Eh, Emh]
-    rw [rescale_exp_mul_rescale_exp]
+    rw [PowerSeries.exp_mul_exp_eq_exp_add]
     have h0 : (1 / 2 : ℂ) + -1 / 2 = 0 := by norm_num
     rw [h0, rescale_zero_exp]
   have hEh_sq : Eh * Eh = PowerSeries.exp ℂ := by
     dsimp only [Eh]
-    rw [rescale_exp_mul_rescale_exp]
+    rw [PowerSeries.exp_mul_exp_eq_exp_add]
     have h1 : (1 / 2 : ℂ) + 1 / 2 = 1 := by norm_num
     rw [h1, PowerSeries.rescale_one]
     rfl
@@ -750,7 +698,7 @@ theorem eulerPolyGen_eq_sum (α : ℂ) (n m : ℕ)
       B.subst u * PowerSeries.rescale (x - α / 2) (PowerSeries.exp ℂ) := by
     dsimp only [G, F]
     rw [mul_comm (PowerSeries.rescale (-α / 2 : ℂ) (PowerSeries.exp ℂ)) (B.subst u), mul_assoc,
-      rescale_exp_mul_rescale_exp, show (-α / 2 : ℂ) + x = x - α / 2 by ring]
+      PowerSeries.exp_mul_exp_eq_exp_add, show (-α / 2 : ℂ) + x = x - α / 2 by ring]
   rw [hGx, coeff_subst_mul_eq_sum B u _ hu0 hu1 n m hm, Finset.mul_sum]
   simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_add, eval_X]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -785,7 +733,7 @@ theorem eulerPolyGen_eq_sum (α : ℂ) (n m : ℕ)
     have hpow : Emh ^ k * Eh ^ j =
         PowerSeries.rescale (((j : ℂ) - k) / 2) (PowerSeries.exp ℂ) := by
       dsimp only [Emh, Eh]
-      rw [rescale_exp_pow, rescale_exp_pow, rescale_exp_mul_rescale_exp,
+      rw [rescale_exp_pow, rescale_exp_pow, PowerSeries.exp_mul_exp_eq_exp_add,
         show (k : ℂ) * (-1 / 2) + (j : ℂ) * (1 / 2) = ((j : ℂ) - k) / 2 by ring]
     calc
       Emh ^ k * (PowerSeries.C ((-1 : ℂ) ^ j * ((2 * k).choose j : ℂ)) * Eh ^ j)
@@ -794,7 +742,7 @@ theorem eulerPolyGen_eq_sum (α : ℂ) (n m : ℕ)
   rw [huk, mul_assoc, Finset.sum_mul, PowerSeries.coeff_C_mul, map_sum, PowerSeries.coeff_mk]
   simp only [b, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_assoc, rescale_exp_mul_rescale_exp, PowerSeries.coeff_C_mul,
+  rw [mul_assoc, PowerSeries.exp_mul_exp_eq_exp_add, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_rescale, PowerSeries.coeff_exp]
   simp only [map_div₀, map_one, map_natCast]
   have harg : (((j : ℂ) - k) / 2 + (x - α / 2)) ^ n =

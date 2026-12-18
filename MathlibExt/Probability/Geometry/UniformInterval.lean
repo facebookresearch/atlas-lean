@@ -34,9 +34,6 @@ interval $[-a, a]$. It is empty when $a < 0$. -/
 noncomputable def symmetricInterval (a : ℝ) : Set (EuclideanSpace ℝ (Fin 1)) :=
   lineIsometry.symm ⁻¹' Set.Icc (-a) a
 
-theorem symmetricInterval_measurable (a : ℝ) : MeasurableSet (symmetricInterval a) :=
-  measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable
-
 theorem symmetricInterval_convex (a : ℝ) : Convex ℝ (symmetricInterval a) :=
   (convex_Icc (-a) a).linear_preimage lineIsometry.symm.toLinearMap
 
@@ -47,8 +44,9 @@ theorem symmetricInterval_convex (a : ℝ) : Convex ℝ (symmetricInterval a) :=
 
 theorem symmetricInterval_volume (a : ℝ) : volume (symmetricInterval a) =
     ENNReal.ofReal (2 * a) := by
-  rw [← lineIsometry.measurePreserving.measure_preimage
-    (symmetricInterval_measurable a).nullMeasurableSet]
+  have hms : MeasurableSet (symmetricInterval a) :=
+    measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable
+  rw [← lineIsometry.measurePreserving.measure_preimage hms.nullMeasurableSet]
   rw [lineIsometry_preimage_symmetricInterval, Real.volume_Icc]
   congr 1
   ring
@@ -95,22 +93,25 @@ theorem uniformInterval_mean {a : ℝ} (ha : 0 ≤ a) (i : Fin 1) :
     integral_id]
   simp
 
-theorem uniformInterval_integrable_coord {a : ℝ} (ha : 0 < a) (i : Fin 1) :
-    Integrable (fun x => x i) (uniformInterval a) := by
+/-- For $a > 0$, a real function $f$ on $\mathbb{R}^1$ is integrable for the uniform law on
+$[-a, a]$ whenever $t \mapsto f(\mathrm{lineIsometry}\, t)$ is integrable on $[-a, a]$. -/
+private theorem integrable_uniformInterval_of_integrableOn {a : ℝ} (ha : 0 < a)
+    {f : EuclideanSpace ℝ (Fin 1) → ℝ}
+    (hf : IntegrableOn (fun t : ℝ => f (lineIsometry t)) (Set.Icc (-a) a)) :
+    Integrable f (uniformInterval a) := by
   have hn : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ 0 := by
     rw [Real.volume_Icc]
     rw [show a - -a = 2 * a by ring]
     exact ne_of_gt (by positivity)
-  have ht : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ ⊤ := by
-    rw [Real.volume_Icc]
-    exact ENNReal.ofReal_ne_top
   apply ((lineIsometry_uniformInterval a).integrable_comp_emb
     lineIsometry.toHomeomorph.measurableEmbedding).mp
-  simpa only [Function.comp_def, lineIsometry_apply, ProbabilityTheory.cond] using
-    (integrable_smul_measure (ENNReal.inv_ne_zero.mpr ht)
-      (ENNReal.inv_ne_top.mpr hn)).mpr
-      (show Integrable (fun x : ℝ => x) (volume.restrict (Set.Icc (-a) a)) from
-        continuous_id.integrableOn_Icc)
+  rw [ProbabilityTheory.cond]
+  exact hf.integrable.smul_measure (ENNReal.inv_ne_top.mpr hn)
+
+theorem uniformInterval_integrable_coord {a : ℝ} (ha : 0 < a) (i : Fin 1) :
+    Integrable (fun x => x i) (uniformInterval a) := by
+  apply integrable_uniformInterval_of_integrableOn ha
+  simpa only [lineIsometry_apply] using continuous_id'.integrableOn_Icc
 
 theorem integral_coord_sq_uniformInterval (a : ℝ) (i j : Fin 1) :
     (∫ x, x i * x j ∂uniformInterval a) =
@@ -132,26 +133,16 @@ theorem uniformInterval_secondMoment {a : ℝ} (ha : 0 < a) (i j : Fin 1) :
 
 theorem uniformInterval_integrable_coord_mul {a : ℝ} (ha : 0 < a) (i j : Fin 1) :
     Integrable (fun x => x i * x j) (uniformInterval a) := by
-  have hn : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ 0 := by
-    rw [Real.volume_Icc]
-    rw [show a - -a = 2 * a by ring]
-    exact ne_of_gt (by positivity)
-  have ht : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ ⊤ := by
-    rw [Real.volume_Icc]
-    exact ENNReal.ofReal_ne_top
-  apply ((lineIsometry_uniformInterval a).integrable_comp_emb
-    lineIsometry.toHomeomorph.measurableEmbedding).mp
-  simpa only [Function.comp_def, lineIsometry_apply, ProbabilityTheory.cond, pow_two] using
-    (integrable_smul_measure (ENNReal.inv_ne_zero.mpr ht)
-      (ENNReal.inv_ne_top.mpr hn)).mpr
-      (show Integrable (fun x : ℝ => x ^ 2) (volume.restrict (Set.Icc (-a) a)) from
-        (continuous_id.pow 2).integrableOn_Icc)
+  apply integrable_uniformInterval_of_integrableOn ha
+  simpa only [lineIsometry_apply] using
+    (show Continuous fun t : ℝ => t * t by fun_prop).integrableOn_Icc
 
 theorem uniformInterval_logConcave {a : ℝ} (ha : 0 < a) :
     IsLogConcaveDensity ((symmetricInterval a).indicator
       (fun _ => (volume (symmetricInterval a))⁻¹.toReal)) := by
   apply isLogConcaveDensity_indicator_const
-    (symmetricInterval_convex a) (symmetricInterval_measurable a)
+    (symmetricInterval_convex a)
+    (measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable)
   rw [symmetricInterval_volume, ENNReal.toReal_inv,
     ENNReal.toReal_ofReal (by positivity)]
   positivity
@@ -170,7 +161,8 @@ theorem uniformInterval_sqrt_three_isIsotropicLogConcave :
     exact ne_of_gt (by positivity)
   refine ⟨uniformInterval_probability ha,
     ⟨_, uniformInterval_logConcave ha,
-      cond_eq_withDensity_indicator volume (symmetricInterval_measurable _) hv⟩,
+      cond_eq_withDensity_indicator volume
+        (measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable) hv⟩,
     ?_, ?_⟩
   · intro i
     exact ⟨uniformInterval_integrable_coord ha i, uniformInterval_mean ha.le i⟩

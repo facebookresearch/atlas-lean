@@ -32,6 +32,7 @@ public import MathlibExt.Combinatorics.Words.MetallicEigenvector
 public import MathlibExt.Combinatorics.Words.MonotoneRelativePosition
 public import MathlibExt.Combinatorics.Words.PeriodicRelativePosition
 public import MathlibExt.Combinatorics.Words.PisaEigenvector
+public import MathlibExt.Combinatorics.Words.PisaPositionReconstruction
 public import MathlibExt.Combinatorics.Words.PisaRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
@@ -52,6 +53,7 @@ public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPosition
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacciReflect
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionEventuallyEqLinear
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveRelativePositionDivTendstoOneIff
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -127,60 +129,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
           Tendsto Q atTop (𝓝 (((2 - x + Real.sqrt (4 + x ^ 2)) / 2 : ℝ) : EReal))) ∧
       (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
-
-/-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
-$m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
-$b \mapsto a^m$, and let $w$ be a one-sided fixed point of $\sigma$ (so $\sigma(w) = w$) that
-begins with $a$. For an infinite word $v$ over $\{a, b\}$ and $n \ge 1$, let $p_a(n)$ and
-$p_b(n)$ be the positions (counted from $0$) of the $n$-th $a$ and the $n$-th $b$ in $v$, and let
-$r(n) = p_b(n) - p_a(n)$. Then for $v = w$ and every $n \ge 1$,
-$$p_b(n) = m\,p_a(n) + (k + l + 1 - m)n + m - l - 1$$
-and
-$$r(n) = (m - 1)p_a(n) + (k + l + 1 - m)n + m - l - 1.$$
-Moreover, every infinite word $v$ over $\{a, b\}$ in which both letters occur infinitely often
-and whose functions $r$ and $p_a$ satisfy the second identity for all $n \ge 1$ equals $w$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 57
-(`jis-2025-25.1.5-thm-57`). -/
-public theorem_wanted pisa_letterPosition_identity (k l m : ℕ) (hk : 1 ≤ k) (hm : 1 ≤ m)
-    {w : ℕ → Bool} (hfix : IsSubstitutionImage (fun x : Bool => if x then List.replicate k true ++
-        [false] ++ List.replicate l true else List.replicate m true) w w)
-    (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → (letterPosition w false n : ℤ) =
-        m * letterPosition w true n + (k + l + 1 - m : ℤ) * n + m - l - 1) ∧
-      (∀ n, 1 ≤ n → relativePosition w n =
-        (m - 1 : ℤ) * letterPosition w true n + (k + l + 1 - m : ℤ) * n + m - l - 1) ∧
-      ∀ w' : ℕ → Bool, BothLettersInfinite w' →
-        (∀ n, 1 ≤ n → relativePosition w' n =
-          (m - 1 : ℤ) * letterPosition w' true n + (k + l + 1 - m : ℤ) * n + m - l - 1) →
-        w' = w
-
-open Filter Topology in
-/-- **Relative position asymptotic to $n$ and the golden ratio.** Let $\varrho$ be a substitution
-on the letters $a, b$ with substitution matrix $M$, where $M_{11} = |\varrho(a)|_a$,
-$M_{12} = |\varrho(b)|_a$, $M_{21} = |\varrho(a)|_b$ and $M_{22} = |\varrho(b)|_b$ ($|v|_x$ is
-the number of letters $x$ in $v$), and suppose $\varrho$ is primitive (some power of $M$ has all
-entries positive). Let $w$ be a one-sided fixed point of $\varrho$ (so $\varrho(w) = w$) in which
-both letters occur infinitely often, let $p_a(n)$ and $p_b(n)$ be the positions of the $n$-th $a$
-and the $n$-th $b$ in $w$, and let $r(n) = p_b(n) - p_a(n)$. Then $r(n)/n \to 1$ as
-$n \to \infty$ if and only if $(\varphi, 1)^T$ is an eigenvector of $M$, where
-$\varphi = (1 + \sqrt 5)/2$ is the golden ratio.
-
-Since $(\varphi, 1)^T$ is positive, this is the same as being a right Perron–Frobenius
-eigenvector of $M$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 41
-(`jis-2025-25.1.5-lem-41`). -/
-public theorem_wanted primitive_relativePosition_div_tendsto_one_iff (ϱ : Bool → List Bool)
-    (hprim : ∃ p, ∀ i j, 0 < ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
-        (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j)
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) (hfix : IsSubstitutionImage ϱ w w) :
-    Tendsto (fun n : ℕ => (relativePosition w n : ℝ) / n) atTop (𝓝 1) ↔
-      ∃ c : ℝ, ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
-          (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec
-          ![Real.goldenRatio, 1] = c • ![Real.goldenRatio, 1]
 
 open Filter Topology in
 /-- **Frequency and position criteria for an eigenvector of a primitive substitution.** Let

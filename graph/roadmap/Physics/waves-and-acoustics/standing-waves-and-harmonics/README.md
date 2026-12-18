@@ -4,8 +4,10 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 
 - [Harmonics and combination tones of a quadratic response](harmonics-and-combination-tones-of-a-quadratic-response.md)
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
+- [Diagonal boundary modes on a right triangular membrane](diagonal-boundary-modes-on-a-right-triangular-membrane.md)
 - [Quadratic Response Lines](quadratic-response-lines.md)
 - [Quadratic Response Spectrum](quadratic-response-spectrum.md)
+- [Two harmonic drives of a standing wave mode](two-harmonic-drives-of-a-standing-wave-mode/README.md)
 
 ## Initial data and displacement of a fixed-end string
 
@@ -14,3 +16,4 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Sine-series representation of a fixed-end string displacement](fixed-end-string-sine-series.md)
 - [Odd harmonics of a string plucked at its midpoint](odd-harmonics-of-a-midpoint-pluck.md)
 - [Reflection of a triangular pulse on a fixed unit string](reflected-triangular-pulse-on-a-unit-string.md)
+- [Sine series for a unit string plucked at one third of its length](one-third-pluck-of-a-unit-string.md)

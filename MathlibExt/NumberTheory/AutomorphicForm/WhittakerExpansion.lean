@@ -438,11 +438,8 @@ end Char
 
 section Topology
 
-scoped instance instCountableNumberField : Countable F := by
-  obtain ⟨_, s, h⟩ := Module.Finite.exists_fin (R := ℚ) (M := F)
-  have hspan : Countable (Submodule.span ℚ (Set.range s)) := inferInstance
-  rw [h] at hspan
-  exact (Submodule.topEquiv.symm.toEquiv.countable_iff).mpr hspan
+scoped instance instCountableNumberField : Countable F :=
+  Countable.of_moduleFinite (R := ℚ) (M := F)
 
 scoped instance instCountableRingOfIntegers : Countable (𝓞 F) := Subtype.countable
 
@@ -863,11 +860,8 @@ variable (F : Type*) [Field F] [NumberField F]
 attribute [local instance] NumberField.AdelicHaar.adeleBorel
   NumberField.AdelicHaar.borelSpace_adeleBorel
 
-scoped instance instCountableNumberFieldProof : Countable F := by
-  obtain ⟨_, s, h⟩ := Module.Finite.exists_fin (R := ℚ) (M := F)
-  have hspan : Countable (Submodule.span ℚ (Set.range s)) := inferInstance
-  rw [h] at hspan
-  exact (Submodule.topEquiv.symm.toEquiv.countable_iff).mpr hspan
+scoped instance instCountableNumberFieldProof : Countable F :=
+  D2Bricks.instCountableNumberField F
 
 theorem addChar_neg_algebraMap_mul_ne_one
     (ψ : AddChar (AdeleRing (𝓞 F) F) ℂ) (hψ : IsGlobalAddChar F ψ) {α : F} (hα : α ≠ 0) :
@@ -962,21 +956,13 @@ scoped instance : IsProbabilityMeasure
 
 theorem ae_cond_mem_adelicBox :
     ∀ᵐ x ∂(@ProbabilityTheory.cond _ (adeleBorel (𝓞 F) F) (adelicAddHaar (𝓞 F) F)
-      (adelicBox F)), x ∈ adelicBox F := by
-  have h : (@ProbabilityTheory.cond _ (adeleBorel (𝓞 F) F) (adelicAddHaar (𝓞 F) F)
-      (adelicBox F)) (adelicBox F)ᶜ = 0 := by
-    rw [ProbabilityTheory.cond_apply (measurableSet_adelicBox F),
-      Set.inter_compl_self, measure_empty, mul_zero]
-  exact h
+      (adelicBox F)), x ∈ adelicBox F :=
+  ProbabilityTheory.ae_cond_mem (measurableSet_adelicBox F)
 
 theorem integrable_cond_of_continuous {f : AdeleRing (𝓞 F) F → ℂ} (hf : Continuous f) :
     Integrable f (@ProbabilityTheory.cond _ (adeleBorel (𝓞 F) F) (adelicAddHaar (𝓞 F) F)
-      (adelicBox F)) := by
-  obtain ⟨C, hC_compact, hC_sub⟩ := exists_isCompact_adelicBox_subset F
-  obtain ⟨M, hM⟩ := hC_compact.exists_bound_of_continuousOn (f := f) hf.continuousOn
-  refine Integrable.of_bound (hf.aestronglyMeasurable) M ?_
-  filter_upwards [ae_cond_mem_adelicBox F] with x hx
-  exact hM x (hC_sub hx)
+      (adelicBox F)) :=
+  D2Bricks.integrable_cond_adelicBox F f hf
 
 theorem d2_completeness_hole
     (ψ : AddChar (AdeleRing (𝓞 F) F) ℂ) (hψ : IsGlobalAddChar F ψ)

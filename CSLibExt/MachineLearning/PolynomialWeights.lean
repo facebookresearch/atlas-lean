@@ -96,11 +96,6 @@ theorem weight_pos {η : ℝ} {ℓ : ℕ → K → ℝ} {t : ℕ} (h : ∀ s < t
   rw [weight_eq_prod]
   exact prod_pos fun s hs => sub_pos.2 (h s (mem_range.1 hs) i)
 
--- With positive weights the play in round `t` is a probability distribution.
-theorem polynomialWeights_nonneg {η : ℝ} {ℓ : ℕ → K → ℝ} {t : ℕ}
-    (h : ∀ s < t, ∀ i, η * ℓ s i < 1) (i : K) : 0 ≤ polynomialWeights η ℓ t i :=
-  div_nonneg (weight_pos h i).le (sum_nonneg fun j _ => (weight_pos h j).le)
-
 -- The play in round `t` sums to `1` when the weights are positive.
 theorem sum_polynomialWeights [Nonempty K] {η : ℝ} {ℓ : ℕ → K → ℝ} {t : ℕ}
     (h : ∀ s < t, ∀ i, η * ℓ s i < 1) : ∑ i, polynomialWeights η ℓ t i = 1 := by
@@ -172,8 +167,9 @@ private theorem log_bounds {η : ℝ} (hη : 0 < η) (hη2 : η ≤ 1 / 2) {ℓ 
       obtain ⟨hpos, hlog⟩ := ih (Nat.le_of_succ_le ht)
       have htT : t < T := ht
       have hF : |∑ j, polynomialWeights η ℓ t j * ℓ t j| ≤ 1 := by
-        have h0 : ∀ j, 0 ≤ polynomialWeights η ℓ t j := polynomialWeights_nonneg
-          (fun s hs => hlt s (hs.trans htT))
+        have h0 : ∀ j, 0 ≤ polynomialWeights η ℓ t j := fun j =>
+          div_nonneg (weight_pos (fun s hs => hlt s (hs.trans htT)) j).le
+            (sum_nonneg fun k _ => (weight_pos (fun s hs => hlt s (hs.trans htT)) k).le)
         have h1 : ∑ j, polynomialWeights η ℓ t j = 1 :=
           sum_polynomialWeights (fun s hs => hlt s (hs.trans htT))
         rw [abs_le]
@@ -275,8 +271,9 @@ theorem polynomialWeights_regret :
     have h1 : ∑ t ∈ range T, ∑ j, polynomialWeights η ℓ t j * ℓ t j ≤ ∑ t ∈ range T, (1 : ℝ) := by
       refine sum_le_sum fun t ht => ?_
       have ht' := mem_range.1 ht
-      have h0 : ∀ j, 0 ≤ polynomialWeights η ℓ t j :=
-        polynomialWeights_nonneg fun s hs => hlt s (hs.trans ht')
+      have h0 : ∀ j, 0 ≤ polynomialWeights η ℓ t j := fun j =>
+        div_nonneg (weight_pos (fun s hs => hlt s (hs.trans ht')) j).le
+          (sum_nonneg fun k _ => (weight_pos (fun s hs => hlt s (hs.trans ht')) k).le)
       calc ∑ j, polynomialWeights η ℓ t j * ℓ t j
           ≤ ∑ j, polynomialWeights η ℓ t j * 1 :=
             sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hℓ t ht' j).2 (h0 j)

@@ -32,14 +32,9 @@ variable {K : Type*} [Field K]
 
 open HahnSeries
 
-private theorem order_inv_aux (x : LaurentSeries K) (hx : x ≠ 0) : x⁻¹.order = -x.order := by
-  have h := order_mul hx (inv_ne_zero hx)
-  rw [mul_inv_cancel₀ hx, order_one] at h
-  omega
-
 private theorem order_div_aux (x y : LaurentSeries K) (hx : x ≠ 0) (hy : y ≠ 0) :
     (x / y).order = x.order - y.order := by
-  rw [div_eq_mul_inv, order_mul hx (inv_ne_zero hy), order_inv_aux y hy]
+  rw [div_eq_mul_inv, order_mul hx (inv_ne_zero hy), LaurentSeries.order_inv y hy]
   ring
 
 private theorem order_add_eq_left_of_lt (x y : LaurentSeries K) (hx : x ≠ 0)
@@ -105,7 +100,7 @@ private theorem order_approx_zero_aux (α : LaurentSeries K) (hα : LaurentIsIrr
     simp [coeff_sub, laurentPolyPart_coeff, h]
   have hy : (laurentCompleteQuotient α 1).order < 0 := by
     change ((α - laurentPolyPart α)⁻¹).order < 0
-    rw [order_inv_aux _ hr]
+    rw [LaurentSeries.order_inv _ hr]
     omega
   have hc : (laurentPolyPart (laurentCompleteQuotient α 1)).coeff
       (laurentCompleteQuotient α 1).order ≠ 0 := by
@@ -124,7 +119,7 @@ private theorem order_approx_zero_aux (α : LaurentSeries K) (hα : LaurentIsIrr
       split_ifs <;> rfl
   have hinv : (laurentCompleteQuotient α 1).order = -((α - laurentPolyPart α).order) := by
     change ((α - laurentPolyPart α)⁻¹).order = _
-    exact order_inv_aux _ hr
+    exact LaurentSeries.order_inv _ hr
   omega
 
 private theorem order_approx_all (α : LaurentSeries K) (hα : LaurentIsIrrational α)

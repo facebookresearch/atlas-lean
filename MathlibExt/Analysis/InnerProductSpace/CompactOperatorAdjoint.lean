@@ -9,10 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
-public import Mathlib.Topology.MetricSpace.Pseudo.Basic
+import MathlibExt.Analysis.InnerProductSpace.CompactFiniteRankApprox
 
 @[expose] public section
 
@@ -30,9 +29,10 @@ compact operators in the Fredholm-alternative and spectral sections
 derived here from the book's compact-operator material plus the standard
 finite-rank approximation argument:
 
-* a compact operator is a norm limit of finite-rank operators, proved by
-  projecting onto the span of a finite `ε`-net for the image of the closed
-  unit ball (the orthogonal projection is the nearest point of the span);
+* a compact operator is a norm limit of finite-rank operators
+  (`IsCompactOperator.exists_finiteRank_approx`), proved by projecting onto
+  the span of a finite `ε`-net for the image of the closed unit ball (the
+  orthogonal projection is the nearest point of the span);
 * the adjoint of a finite-rank operator is compact, because such an operator
   factors through its (finite-dimensional) range, and the adjoint of the
   codomain-restricted factor has finite-dimensional domain, hence is compact;
@@ -52,52 +52,6 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [Comple
   [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
 
 omit [CompleteSpace E] [CompleteSpace F] in
-/-- Finite-rank approximation of a compact operator between Hilbert spaces:
-for every `ε > 0` there is a bounded linear operator `G` of finite rank
-with `‖T - G‖ ≤ ε`. The approximant is the composition of `T` with the
-orthogonal projection onto the span of a finite `ε`-net for the image of
-the closed unit ball. This is the two-space form of the approximation
-theorem; the one-space form is Batch 27's
-`CompactFiniteRankApprox.exists_finiteRank_approx`, re-proved here as a
-`private` lemma since parallel batches cannot import each other. -/
-private theorem exists_finiteRank_approx (T : E →L[𝕜] F)
-    (hc : IsCompactOperator (T : E → F)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ G : E →L[𝕜] F,
-      FiniteDimensional 𝕜 ↥(LinearMap.range (G : E →ₗ[𝕜] F)) ∧ ‖T - G‖ ≤ ε := by
-  obtain ⟨K, hKcompact, hKT⟩ := hc.image_closedBall_subset_compact 1
-  obtain ⟨t, htfin, htcover⟩ :=
-    Metric.totallyBounded_iff.mp hKcompact.totallyBounded ε hε
-  classical
-  set M : Submodule 𝕜 F := Submodule.span 𝕜 t with hMdef
-  have hMfin : FiniteDimensional 𝕜 M := FiniteDimensional.span_of_finite 𝕜 htfin
-  have hMcomp : CompleteSpace M := FiniteDimensional.completeSpace 𝕜 M
-  set G : E →L[𝕜] F := M.starProjection ∘L T with hGdef
-  have hrange : LinearMap.range (G : E →ₗ[𝕜] F) ≤ M := by
-    rintro y ⟨x, rfl⟩
-    simp [hGdef]
-  refine ⟨G, Submodule.finiteDimensional_of_le hrange, ?_⟩
-  have key : ∀ x : E, ‖x‖ ≤ 1 → ‖(T - G) x‖ ≤ ε := by
-    intro x hx
-    have hTxK : T x ∈ K :=
-      hKT ⟨x, Metric.mem_closedBall.mpr (by simpa [dist_eq_norm] using hx), rfl⟩
-    obtain ⟨y, hyt, hyball⟩ := Set.mem_iUnion₂.mp (htcover hTxK)
-    have hyM : y ∈ M := Submodule.subset_span hyt
-    have hdist : ‖T x - y‖ < ε := by
-      have h := Metric.mem_ball.mp hyball
-      rwa [dist_eq_norm] at h
-    have hmin : ‖T x - M.starProjection (T x)‖ =
-        ⨅ z : M, ‖T x - (z : F)‖ :=
-      M.starProjection_minimal (T x)
-    have hbdd : BddBelow (Set.range (fun z : M => ‖T x - (z : F)‖)) :=
-      ⟨0, by rintro _ ⟨z, rfl⟩; exact norm_nonneg _⟩
-    have hle : (⨅ z : M, ‖T x - (z : F)‖) ≤ ‖T x - y‖ := ciInf_le hbdd ⟨y, hyM⟩
-    have hEq : (T - G) x = T x - M.starProjection (T x) := by
-      simp [hGdef]
-    rw [hEq, hmin]
-    exact le_of_lt (lt_of_le_of_lt hle hdist)
-  exact ContinuousLinearMap.opNorm_le_of_unit_norm hε.le fun x hx => key x hx.le
-
-omit [CompleteSpace E] [CompleteSpace F] in
 /-- Every compact operator between Hilbert spaces is the norm limit of a
 sequence of finite-rank operators. -/
 private theorem exists_tendsto_finiteRank_approx (T : E →L[𝕜] F)
@@ -106,7 +60,7 @@ private theorem exists_tendsto_finiteRank_approx (T : E →L[𝕜] F)
       (∀ n, FiniteDimensional 𝕜 ↥(LinearMap.range (Gn n : E →ₗ[𝕜] F))) ∧
       Tendsto Gn atTop (𝓝 T) := by
   choose Gn hGn_fin hGn_norm using
-    fun (n : ℕ) => exists_finiteRank_approx T hc
+    fun (n : ℕ) => hc.exists_finiteRank_approx
       (show (0 : ℝ) < 1 / ((n : ℝ) + 1) from
         one_div_pos.mpr (add_pos_of_nonneg_of_pos (Nat.cast_nonneg n) one_pos))
   refine ⟨Gn, hGn_fin, ?_⟩
