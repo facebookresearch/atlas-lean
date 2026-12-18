@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeComparisonExtension.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c1ecdb8b368c4c05e60577d8a1726f911a6027b0c5dae4aa49ad1bc8b798e962",
+      "rationale": "Retain the general right-derived precomposition and connecting-map API with precise ATLAS mathematical documentation and 100-column layout. Original injective-resolution, additivity, exactness, homology-preservation and independent-universe assumptions and mathematical contracts are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "583b6ac9b771aba4d94548ff985cfd05f955f6f28fde55fcfeec47cd6f869253"
+    }
+  ]
+}

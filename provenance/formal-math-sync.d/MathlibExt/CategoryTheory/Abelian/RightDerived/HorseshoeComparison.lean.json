@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "23295d6b2afbe29a997e9acd050ea94dfb3167c459aebbe8429345d857c9435b",
+      "rationale": "Retain all existing endpoint comparison and connecting declarations as corollaries of the general injective-horseshoe comparison, endpoint and delta APIs. Preserve the current public names and mathematical documentation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0a91552544e43b58913ec027e02cfb326e9cff0db459f63dd3f89155d76767db"
+    }
+  ]
+}

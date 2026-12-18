@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ConnectingNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a76a2c7e753617dbd5319e1fdb68e9690e05c366e5fe696cd45f2a5334606629",
+      "rationale": "Retain the general right-derived precomposition and connecting-map API with precise ATLAS mathematical documentation and 100-column layout. Original injective-resolution, additivity, exactness, homology-preservation and independent-universe assumptions and mathematical contracts are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "561a05e2d837ce5027f680aa28df6913142877dd76d6ed347ae908b3155e4ab0"
+    }
+  ]
+}

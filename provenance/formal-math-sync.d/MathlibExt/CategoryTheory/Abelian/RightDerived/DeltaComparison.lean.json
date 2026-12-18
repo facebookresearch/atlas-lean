@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/DeltaComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "62f7733af91ba279f8317c30fc7f3c417d733083698d0dd52ea3d55ba035b049",
+      "rationale": "Retain the right-derived delta-functor precomposition comparison, its coefficient-isomorphism variant and component formula. Homology preservation of the source-change functor follows from its explicit finite-limit and finite-colimit assumptions; the comparison core does not require finite limits of the coefficient functor. Preserve every current declaration and its mathematical documentation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "48337c38bab0f73128177e2d68f1395dbbc0ff75ff698087583cfb946452cbef"
+    }
+  ]
+}

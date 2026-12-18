@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/DeltaPrecomposition.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "decfe76256bad0292463449f4b9be66b9762f2da8455396dfe819e716c54367c",
+      "rationale": "Retain the canonical connecting comparison through mapped injective horseshoes and its coefficient-isomorphism morphism. Homology preservation follows from the explicit finite exactness of the source-change functor. Preserve the current independent universes, maps and the coefficient hypotheses used in each declaration.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "9f152f445899d7dd7fab0b5d5750b33f4a1a94c06b771cae19271ab8c8f42608"
+    }
+  ]
+}
