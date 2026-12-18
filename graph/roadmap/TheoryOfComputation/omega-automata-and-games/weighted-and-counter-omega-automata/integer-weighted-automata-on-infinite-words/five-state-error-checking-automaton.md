@@ -1,6 +1,6 @@
 # Five-state error-checking integer weighted automaton for an infinite PCP instance
 
-Let $A$ and $B$ be finite alphabets with $|B| = s - 1$ (so $s = |B| + 1 \ge 1$), fix an indexing $B = \{b_1, \dots, b_{s-1}\}$ identifying each letter $b_c \in B$ with its index $c \in \{1, \dots, s - 1\}$, and let $g, h : A^* \to B^*$ be morphisms of free monoids (an instance of the [proper-prefix infinite Post correspondence problem](proper-prefix-infinite-pcp.md)).
+Let $A$ and $B$ be finite alphabets with $|B| = s - 1$ (so $s = |B| + 1 \ge 1$), fix an indexing $B = \{b_1, \dots, b_{s-1}\}$ identifying each letter $b_c \in B$ with its index $c \in \{1, \dots, s - 1\}$, and let $g, h : A^* \to B^*$ be non-erasing morphisms of free monoids (an instance of the [proper-prefix infinite Post correspondence problem](proper-prefix-infinite-pcp.md), so $n_1 = |h(a)| \ge 1$ and $n_2 = |g(a)| \ge 1$ for every $a \in A$).
 
 The *five-state error-checking integer weighted automaton* $\mathcal{A}_{(g, h)} = (Q, A, \sigma, q_0, F, \mathbb{Z})$ associated with $(g, h)$ is the [integer weighted automaton on infinite words](integer-weighted-automata-on-infinite-words.md) with:
 
@@ -17,7 +17,7 @@ The *five-state error-checking integer weighted automaton* $\mathcal{A}_{(g, h)}
     6. for each $k \in \{1, \dots, n_1\}$, each $\ell \in \{1, \dots, n_2\}$, and each $c \in \{1, \dots, s - 1\}$ with $c \neq i_\ell$, the combined error-guessing-and-verifying transition $(q_1, a, q_4, (k - \ell)s + j_k - c)$;
     7. for each $k \in \{1, \dots, \min(n_1, n_2)\}$ and each $c \in \{1, \dots, s - 1\}$ with $c \neq i_k$, the first-letter combined transition $(q_0, a, q_4, j_k - c)$.
 
-When $n_1 = 0$, $n_2 = 0$, or $|B| \le 1$, any clause whose index set is empty contributes no transitions.
+When $|B| \le 1$, clauses 3, 5, 6, and 7 have empty index sets and contribute no transitions.
 
 ## Depends on
 

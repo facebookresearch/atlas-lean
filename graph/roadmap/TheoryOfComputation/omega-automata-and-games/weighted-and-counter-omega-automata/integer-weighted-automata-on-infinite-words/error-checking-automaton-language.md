@@ -2,7 +2,7 @@
 
 An infinite word is a proper-prefix infinite solution of a Post correspondence instance if and only if it is rejected by the associated five-state error-checking integer weighted automaton.
 
-Let $A$ and $B$ be finite alphabets with $|B| = s - 1$, fix an indexing $B = \{b_1, \dots, b_{s-1}\}$, let $g, h : A^* \to B^*$ be morphisms of free monoids, and let $\mathcal{A}_{(g, h)}$ be the [five-state error-checking integer weighted automaton](five-state-error-checking-automaton.md) associated with $(g, h)$. For every infinite word $w \in A^\omega$, $w$ is a [proper-prefix infinite solution](proper-prefix-infinite-pcp.md) of $(g, h)$ if and only if $w \notin L(\mathcal{A}_{(g, h)})$, where $L(\mathcal{A}_{(g, h)})$ is the [language](integer-weighted-automata-on-infinite-words.md) of $\mathcal{A}_{(g, h)}$ (all words having a [run](is-run.md) with a nonempty prefix of [weight](prefix-weight.md) $0$ ending in $q_4$).
+Let $A$ and $B$ be finite alphabets with $|B| = s - 1$, fix an indexing $B = \{b_1, \dots, b_{s-1}\}$, let $g, h : A^* \to B^*$ be non-erasing morphisms of free monoids, and let $\mathcal{A}_{(g, h)}$ be the [five-state error-checking integer weighted automaton](five-state-error-checking-automaton.md) associated with $(g, h)$. For every infinite word $w \in A^\omega$, $w$ is a [proper-prefix infinite solution](proper-prefix-infinite-pcp.md) of $(g, h)$ if and only if $w \notin L(\mathcal{A}_{(g, h)})$, where $L(\mathcal{A}_{(g, h)})$ is the [language](integer-weighted-automata-on-infinite-words.md) of $\mathcal{A}_{(g, h)}$ (all words having a [run](is-run.md) with a nonempty prefix of [weight](prefix-weight.md) $0$ ending in $q_4$).
 
 ## Depends on
 
