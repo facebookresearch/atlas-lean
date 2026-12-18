@@ -59,13 +59,11 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
 /-! ### Super pseudoprimes and examples from Section 3
 
 The super pseudoprime predicate (generalising Definition 3.13 of the source), the rank of
 appearance and the other pseudoprime notions are imported from `MathlibExt`; this section keeps
 only the examples and the remaining wanted statements. -/
-
 
 /-- **$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$.** The number $9$ is a Lucas pseudoprime
 with parameters $P = 1$ and $Q = 5$.
@@ -81,7 +79,6 @@ public theorem isLucasPseudoprime_one_five_nine :
   refine ⟨by decide, by norm_num, by norm_num, by decide, ?_⟩
   simp only [lucasPseudoprimeIndex, hj]
   decide
-
 
 /-- **9 is an Euler–Lucas pseudoprime for P = 1, Q = 5.** For the Lucas sequences $U$ and $V$
 with parameters $P = 1$ and $Q = 5$, the number $9$ is an Euler–Lucas pseudoprime.
@@ -167,7 +164,6 @@ public theorem_wanted isStrongLucasPseudoprime_iff_padicValNat_two_eq
     (IsStrongLucasPseudoprime L N ↔ ∀ p ∈ N.primeFactors, ∀ q ∈ N.primeFactors,
       padicValNat 2 (lucasRankOfAppearance L p) = padicValNat 2 (lucasRankOfAppearance L q))
 
-
 /-- **Carmichael's primitive divisor theorem.** Let $P$ and $Q$ be coprime integers forming a
 nondegenerate Lucas pair with discriminant $D = P^2 - 4Q > 0$, and let $(U_n)$ be the Lucas
 sequence $U(P, Q)$. Then for every $n \ge 1$ with $n \notin \{1, 2, 6, 12\}$, the term $U_n$ has
@@ -194,18 +190,6 @@ public theorem_wanted exists_isPrimitivePrimeDivisor_lucasU
     (hn' : n ∉ ({1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 18, 30} : Finset ℕ)) :
     ∃ p : ℕ, IntegerSequence.IsPrimitivePrimeDivisor (lucasU L) n p
 
-/-- **Rotkiewicz: strong Lucas and Frobenius pseudoprimes with two prime factors.** Let $P$ and
-$Q$ be integers forming a nondegenerate Lucas pair with $Q = \pm 1$. Then infinitely many
-products $N = p_1 p_2$ of two distinct odd primes $p_1$ and $p_2$ are both strong Lucas
-pseudoprimes and Frobenius pseudoprimes with parameters $P$ and $Q$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 4.5 (`integers-2025-A107-thm-4-5`). -/
-public theorem_wanted infinite_strong_frobenius_pseudoprimes_two_primes
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1) :
-    {N : ℕ | (∃ p₁ p₂ : ℕ, p₁.Prime ∧ p₂.Prime ∧ p₁ ≠ p₂ ∧ Odd p₁ ∧ Odd p₂ ∧ N = p₁ * p₂) ∧
-      IsStrongLucasPseudoprime L N ∧ IsLucasFrobeniusPseudoprime L N}.Infinite
-
 /-- **Rotkiewicz: Frobenius pseudoprimes in arithmetic progressions.** Let $P$ and $Q$ be
 integers forming a nondegenerate Lucas pair with $Q = \pm 1$, and let $a$ and $b$ be coprime
 positive integers. Then infinitely many natural numbers $N \equiv b \pmod a$ are Frobenius
@@ -217,7 +201,6 @@ public theorem_wanted infinite_frobenius_pseudoprimes_modEq
     (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
     (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b) :
     {N : ℕ | N ≡ b [MOD a] ∧ IsLucasFrobeniusPseudoprime L N}.Infinite
-
 
 /-- **Composite terms $|U_p|$ are super strong Lucas pseudoprimes.** Let $P, Q$ be integers with
 $\gcd(P, Q) = 1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas
