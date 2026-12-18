@@ -253,12 +253,7 @@ private lemma isBoundedAtImInfty_discPow (n : ℕ) :
 private lemma IsBoundedAtImInfty.mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
     (h : IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)) :
     IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m') := by
-  have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
-  rw [hshape]
+  rw [← pow_mul_pow_sub (⇑CuspForm.discriminant : ℍ → ℂ) hm, ← mul_assoc]
   exact h.mul (isBoundedAtImInfty_discPow (m' - m))
 
 end BSix
@@ -351,9 +346,7 @@ private lemma KPoleAt.pad {K : IntermediateField ℚ ℂ} [NeZero N] {f : ℍ �
   obtain ⟨hper, hbd, hmem⟩ := h
   have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
       (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
+    rw [mul_assoc, pow_mul_pow_sub (⇑CuspForm.discriminant : ℍ → ℂ) hm]
   refine ⟨?_, ?_, ?_⟩
   · rw [hshape]
     exact hper.mul (periodic_discPow_comp_ofComplex (m' - m) N)
@@ -432,11 +425,8 @@ private lemma mdpb_finsetSum_smul [NeZero N] {ι : Type*}
       (fun i hi ↦ hbd i (Finset.mem_cons_of_mem hi))
     have haS : a ∈ Finset.cons a t hat := Finset.mem_cons_self a t
     simp only [Finset.sum_cons]
-    refine ⟨((hhol a haS).const_smul _).add hh, ?_, ((hbd a haS).smul (c a)).add hb⟩
-    intro z
-    have h1 := hper a haS z; have h2 := hp z
-    simp only [comp_apply] at h1 h2
-    simp only [comp_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, h1, h2]
+    exact ⟨((hhol a haS).const_smul _).add hh, ((hper a haS).smul (c a)).add hp,
+      ((hbd a haS).smul (c a)).add hb⟩
 
 private theorem qExpansion_finsetSum_smul [NeZero N] {ι : Type*} (s : Finset ι) (c : ι → ℂ)
     {g : ι → ℍ → ℂ} (hhol : ∀ i ∈ s, MDiff (g i))
@@ -447,21 +437,19 @@ private theorem qExpansion_finsetSum_smul [NeZero N] {ι : Type*} (s : Finset ι
   | empty => simpa using qExpansion_zero (N : ℝ)
   | cons a t hat ih =>
     have haS : a ∈ Finset.cons a t hat := Finset.mem_cons_self a t
-    have htS : ∀ i ∈ t, i ∈ Finset.cons a t hat := fun i hi ↦ Finset.mem_cons_of_mem hi
-    obtain ⟨hhS, hpS, hbS⟩ := mdpb_finsetSum_smul t c
-      (fun i hi ↦ hhol i (htS i hi)) (fun i hi ↦ hper i (htS i hi))
-      (fun i hi ↦ hbd i (htS i hi))
-    have hper_a : Periodic ((c a • g a) ∘ ofComplex) N := fun z ↦ by
-      have h1 := hper a haS z; simp only [comp_apply] at h1
-      simp only [comp_apply, Pi.smul_apply, smul_eq_mul, h1]
+    have hhol_t : ∀ i ∈ t, MDiff (g i) := fun i hi ↦ hhol i (Finset.mem_cons_of_mem hi)
+    have hper_t : ∀ i ∈ t, Periodic ((g i) ∘ ofComplex) N :=
+      fun i hi ↦ hper i (Finset.mem_cons_of_mem hi)
+    have hbd_t : ∀ i ∈ t, IsBoundedAtImInfty (g i) := fun i hi ↦ hbd i (Finset.mem_cons_of_mem hi)
+    obtain ⟨hhS, hpS, hbS⟩ := mdpb_finsetSum_smul t c hhol_t hper_t hbd_t
     have han_a : AnalyticAt ℂ (cuspFunction N (c a • g a)) 0 :=
-      analyticAt_cuspFunction_zero_of ((hhol a haS).const_smul _) hper_a ((hbd a haS).smul (c a))
+      analyticAt_cuspFunction_zero_of ((hhol a haS).const_smul _) ((hper a haS).smul (c a))
+        ((hbd a haS).smul (c a))
     have han_t : AnalyticAt ℂ (cuspFunction N (∑ j ∈ t, c j • g j)) 0 :=
       analyticAt_cuspFunction_zero_of hhS hpS hbS
     rw [Finset.sum_cons, Finset.sum_cons, qExpansion_add han_a han_t,
       qExpansion_smul (analyticAt_cuspFunction_zero_of (hhol a haS) (hper a haS) (hbd a haS)),
-      ih (fun i hi ↦ hhol i (htS i hi)) (fun i hi ↦ hper i (htS i hi))
-        (fun i hi ↦ hbd i (htS i hi))]
+      ih hhol_t hper_t hbd_t]
 
 end BEightHelper
 

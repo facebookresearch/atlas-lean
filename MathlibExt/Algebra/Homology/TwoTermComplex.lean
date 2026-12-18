@@ -40,8 +40,4 @@ def twoTermComplex (f : A ⟶ B) : CochainComplex C ℕ :=
 
 @[simp] theorem twoTermComplex_X_one (f : A ⟶ B) : (twoTermComplex f).X 1 = B := rfl
 
-@[simp] theorem twoTermComplex_d_zero (f : A ⟶ B) : (twoTermComplex f).d 0 1 = f := by
-  dsimp [twoTermComplex]
-  apply CochainComplex.of_d
-
 end MathlibExt.Algebra.Homology

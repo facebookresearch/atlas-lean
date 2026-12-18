@@ -127,37 +127,36 @@ private theorem sum_bern_false {r : ℝ} :
       = 1 - r := by
   simp
 
+/-- Under the product Bernoulli law with marginal `r`, the expectation of a product-form
+observable `x ↦ ∏ j, w j (x j)` is the product of the single-site expectations. -/
+private theorem expected_prod {N : ℕ} (r : ℝ) (w : Fin N → Bool → ℝ) :
+    (∑ x : Fin N → Bool, (∏ j, (if x j then r else 1 - r)) * ∏ j, w j (x j))
+      = ∏ j, ∑ b : Bool, (if b then r else 1 - r) * w j b := by
+  simp only [← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum (fun j b => (if b then r else 1 - r) * w j b)).symm
+
 /-- Expected value of a single-site infected indicator under the product law. -/
 private theorem expected_singleton {N : ℕ} (r c : ℝ) (i₀ : Fin N) :
     (∑ x : Fin N → Bool, (∏ i, (if x i then r else 1 - r)) * (if x i₀ then c else 0))
       = c * r := by
   classical
+  let w : Fin N → Bool → ℝ := fun i b => if i₀ = i then (if b then 1 else 0) else 1
   have hfactor : ∀ x : Fin N → Bool,
       (∏ i, (if x i then r else 1 - r)) * (if x i₀ then c else 0)
-        = c * ∏ i, ((if x i then r else 1 - r) *
-          (if i₀ = i then (if x i then (1 : ℝ) else 0) else 1)) := by
+        = c * ((∏ i, (if x i then r else 1 - r)) * ∏ i, w i (x i)) := by
     intro x
-    rw [Finset.prod_mul_distrib, Finset.prod_ite_eq _ _ _,
-      ite_eq_left (Finset.mem_univ i₀)]
+    simp only [w]
+    rw [Finset.prod_ite_eq _ _ _, ite_eq_left (Finset.mem_univ i₀)]
     by_cases hx : x i₀ = true <;> simp [hx]; ring
-  have hsum : ∀ i : Fin N, (∑ b : Bool, ((if b then r else 1 - r) *
-      (if i₀ = i then (if b then (1 : ℝ) else 0) else 1))) = (if i₀ = i then r else 1) := by
+  have hsum : ∀ i : Fin N, (∑ b : Bool, (if b then r else 1 - r) * w i b)
+      = (if i₀ = i then r else 1) := by
     intro i
     by_cases hi : i₀ = i
-    · simp only [ite_eq_left hi]; exact sum_bern_true
-    · simp only [ite_eq_right hi, mul_one]; exact sum_bern_single
-  have hfac := (Fintype.prod_sum (fun (i : Fin N) (b : Bool) =>
-    ((if b then r else 1 - r) * (if i₀ = i then (if b then (1 : ℝ) else 0) else 1)))).symm
+    · simp only [w, ite_eq_left hi]; exact sum_bern_true
+    · simp only [w, ite_eq_right hi, mul_one]; exact sum_bern_single
   simp only [hfactor]
-  rw [← Finset.mul_sum]
-  congr 1
-  calc (∑ x : Fin N → Bool, ∏ i, ((if x i then r else 1 - r) *
-          (if i₀ = i then (if x i then (1 : ℝ) else 0) else 1)))
-        = ∏ i, ∑ (b : Bool), ((if b then r else 1 - r) *
-          (if i₀ = i then (if b then (1 : ℝ) else 0) else 1)) := hfac
-      _ = ∏ i, (if i₀ = i then r else 1) :=
-        Finset.prod_congr rfl (fun i _ => hsum i)
-      _ = r := by rw [Finset.prod_ite_eq _ _ _, ite_eq_left (Finset.mem_univ i₀)]
+  rw [← Finset.mul_sum, expected_prod, Finset.prod_congr rfl (fun i _ => hsum i),
+    Finset.prod_ite_eq _ _ _, ite_eq_left (Finset.mem_univ i₀)]
 
 /-- Expected value of an infection-channel indicator: vertex `i` susceptible while every
 other vertex of `σ` is infectious. -/
@@ -167,19 +166,18 @@ private theorem expected_channel {N : ℕ} (r c : ℝ) (i : Fin N) (σ : Finset 
       (if (x i = false ∧ ∀ j ∈ σ.erase i, x j = true) then c else 0))
       = c * ((1 - r) * r ^ (σ.card - 1)) := by
   classical
+  let w : Fin N → Bool → ℝ := fun j b => if j ∈ σ then
+    (if j = i then (if b = false then 1 else 0) else (if b = true then 1 else 0)) else 1
+  have hfil : Finset.univ.filter (fun j => j ∈ σ) = σ := by ext j; simp
   have hfactor : ∀ x : Fin N → Bool,
       (∏ j, (if x j then r else 1 - r)) *
         (if (x i = false ∧ ∀ j ∈ σ.erase i, x j = true) then c else 0)
-      = c * ∏ j, ((if x j then r else 1 - r) *
-        (if j ∈ σ then (if j = i then (if x j = false then (1 : ℝ) else 0)
-          else (if x j = true then (1 : ℝ) else 0)) else 1)) := by
+      = c * ((∏ j, (if x j then r else 1 - r)) * ∏ j, w j (x j)) := by
     intro x
-    have hprod : (∏ j : Fin N, (if j ∈ σ then (if j = i then (if x j = false then (1 : ℝ) else 0)
-        else (if x j = true then (1 : ℝ) else 0)) else 1))
+    have hprod : (∏ j, w j (x j))
         = (if (x i = false ∧ ∀ j ∈ σ.erase i, x j = true) then 1 else 0) := by
-      rw [← Finset.prod_filter]
-      have hfil : Finset.univ.filter (fun j => j ∈ σ) = σ := by ext j; simp
-      rw [hfil]
+      simp only [w]
+      rw [← Finset.prod_filter, hfil]
       by_cases hX : (x i = false ∧ ∀ j ∈ σ.erase i, x j = true)
       · rw [ite_eq_left hX]
         refine Finset.prod_eq_one (fun j hj => ?_)
@@ -194,29 +192,22 @@ private theorem expected_channel {N : ℕ} (r c : ℝ) (i : Fin N) (σ : Finset 
           exact Finset.prod_eq_zero (Finset.mem_of_mem_erase hj2)
             (by simp [Finset.ne_of_mem_erase hj2, hne])
         · exact Finset.prod_eq_zero hi (by simp [h1])
-    rw [Finset.prod_mul_distrib, hprod]
+    rw [hprod]
     by_cases hX : (x i = false ∧ ∀ j ∈ σ.erase i, x j = true)
     · rw [ite_eq_left hX, ite_eq_left hX]; ring
     · rw [ite_eq_right hX, ite_eq_right hX]; ring
-  have hsum : ∀ j : Fin N, (∑ b : Bool, ((if b then r else 1 - r) *
-      (if j ∈ σ then (if j = i then (if b = false then (1 : ℝ) else 0)
-        else (if b = true then (1 : ℝ) else 0)) else 1)))
+  have hsum : ∀ j : Fin N, (∑ b : Bool, (if b then r else 1 - r) * w j b)
       = (if j ∈ σ then (if j = i then 1 - r else r) else 1) := by
     intro j
     by_cases hj : j ∈ σ
-    · simp only [ite_eq_left hj]
+    · simp only [w, ite_eq_left hj]
       by_cases hji : j = i
       · simp only [ite_eq_left hji]; exact sum_bern_false
       · simp only [ite_eq_right hji]; exact sum_bern_true
-    · simp only [ite_eq_right hj, mul_one]; exact sum_bern_single
-  have hfac := (Fintype.prod_sum (fun (j : Fin N) (b : Bool) =>
-    ((if b then r else 1 - r) * (if j ∈ σ then (if j = i then (if b = false then (1 : ℝ) else 0)
-      else (if b = true then (1 : ℝ) else 0)) else 1)))).symm
+    · simp only [w, ite_eq_right hj, mul_one]; exact sum_bern_single
   have hsplit : (∏ j : Fin N, (if j ∈ σ then (if j = i then 1 - r else r) else 1))
       = (1 - r) * r ^ (σ.card - 1) := by
-    rw [← Finset.prod_filter]
-    have hfil : Finset.univ.filter (fun j => j ∈ σ) = σ := by ext j; simp
-    rw [hfil, ← Finset.mul_prod_erase σ _ hi]
+    rw [← Finset.prod_filter, hfil, ← Finset.mul_prod_erase σ _ hi]
     have hGi : (if i = i then 1 - r else r) = 1 - r := ite_eq_left rfl
     have hGe : (∏ j ∈ σ.erase i, (if j = i then 1 - r else r)) = r ^ (σ.card - 1) := by
       have hcon : (∏ j ∈ σ.erase i, (if j = i then 1 - r else r)) = ∏ j ∈ σ.erase i, r :=
@@ -224,17 +215,7 @@ private theorem expected_channel {N : ℕ} (r c : ℝ) (i : Fin N) (σ : Finset 
       rw [hcon, Finset.prod_const, Finset.card_erase_of_mem hi]
     rw [hGi, hGe]
   simp only [hfactor]
-  rw [← Finset.mul_sum]
-  congr 1
-  calc (∑ x : Fin N → Bool, ∏ j, ((if x j then r else 1 - r) *
-          (if j ∈ σ then (if j = i then (if x j = false then (1 : ℝ) else 0)
-            else (if x j = true then (1 : ℝ) else 0)) else 1)))
-        = ∏ j, ∑ (b : Bool), ((if b then r else 1 - r) *
-          (if j ∈ σ then (if j = i then (if b = false then (1 : ℝ) else 0)
-            else (if b = true then (1 : ℝ) else 0)) else 1)) := hfac
-      _ = ∏ j, (if j ∈ σ then (if j = i then 1 - r else r) else 1) :=
-        Finset.prod_congr rfl (fun j _ => hsum j)
-      _ = (1 - r) * r ^ (σ.card - 1) := hsplit
+  rw [← Finset.mul_sum, expected_prod, Finset.prod_congr rfl (fun j _ => hsum j), hsplit]
 
 /-- The expected empirical density under the product law is the marginal. -/
 private theorem expected_density {N : ℕ} (hN : 0 < N) (ρ : ℝ → ℝ)

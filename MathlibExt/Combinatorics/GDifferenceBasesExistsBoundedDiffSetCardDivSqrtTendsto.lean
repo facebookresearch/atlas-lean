@@ -32,7 +32,7 @@ private theorem subRepCount_image_eq_card_filter {α G : Type*} [AddCommGroup G]
     exact hv.prodMap hv
   exact hpair.mono fun ab hab => (Finset.mem_filter.mp hab).1
 
-private theorem ruzsa_graph_bound (M d g : ℕ) [NeZero M] [NeZero d] (hd : 0 < d)
+private theorem ruzsa_graph_bound (M d g : ℕ) [NeZero M] (hd : 0 < d)
     (hMd : M = g * d) (K : Type*) [Field K] [DecidableEq K]
     (f : ZMod M → K) (hf : Function.Injective f)
     (hfadd : ∀ a b, f (a + b) = f a * f b) (hf0 : f 0 = 1) :

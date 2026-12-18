@@ -62,15 +62,8 @@ the absolute value of its discriminant. -/
 noncomputable def conductorLevel (W : WeierstrassCurve ℤ) : ℕ :=
   UniqueFactorizationMonoid.radical W.Δ.natAbs
 
-theorem conductorLevel_pos (W : WeierstrassCurve ℤ) : 0 < W.conductorLevel :=
-  Nat.radical_pos _
-
 instance (W : WeierstrassCurve ℤ) : NeZero W.conductorLevel :=
-  ⟨W.conductorLevel_pos.ne'⟩
-
-theorem squarefree_conductorLevel (W : WeierstrassCurve ℤ) :
-    Squarefree W.conductorLevel :=
-  UniqueFactorizationMonoid.squarefree_radical
+  ⟨(Nat.radical_pos _).ne'⟩
 
 theorem prime_dvd_conductorLevel_iff (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
     {q : ℕ} (hq : q.Prime) : q ∣ W.conductorLevel ↔ (q : ℤ) ∣ W.Δ := by

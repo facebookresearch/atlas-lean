@@ -21,7 +21,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.MappingCone
 Ordinary cyclic terms are the direct sum of C^(r+2i) u^-i for i≥0.
 The differential is b+uB: internal b stays at i and Connes B takes
 i+1 to i. The i=0 Connes output is killed by the polynomial quotient.
-This is HC of Kaledin equation1.17, not completed HC^- or periodic HP.
+This is ordinary cyclic homology HC, not completed HC^- or periodic HP.
 
 The increasing Hodge step F_j is the actual sum of the generators
 u^-i with i≤j. For the native cohomological spectral sequence it is
@@ -33,8 +33,8 @@ Nonnegative DG degrees, characteristic zero, bounded finite-dimensional
 cohomology and perfection of the actual enveloping diagonal are explicit
 hypotheses of the degeneration/convergence requests.
 
-Reference: Kaledin arXiv:math/0611623v4, equations1.16--1.17,
-Definition5.1 and Theorem5.5. The cone spectral sequence is completed
+Reference: Kaledin arXiv:math/0611623v4,
+Definition 5.1 and Theorem 5.5. The cone spectral sequence is completed
 native source support.
 -/
 
