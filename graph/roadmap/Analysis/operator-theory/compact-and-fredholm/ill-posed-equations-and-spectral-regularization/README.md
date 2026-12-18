@@ -41,6 +41,7 @@ Linear ill-posed operator equations in Hilbert and Banach spaces: Hadamard ill-p
 - [Sine solutions of the backward heat equation](backward-heat-sine-solutions.md)
 - [Growth of backward heat modes at fixed positive time](positive-time-growth-of-sine-modes.md)
 - [Loss of continuous dependence for backward heat flow at zero](backward-heat-discontinuity-at-zero.md)
+- [Mixed-sign diffusion is unstable in both time directions](mixed-sign-diffusion-is-unstable-in-both-time-directions.md)
 - [Instability of backward heat evolution for Schwartz data](backward-heat-instability-for-schwartz-data.md)
 
 ## Related topics
