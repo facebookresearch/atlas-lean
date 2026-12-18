@@ -68,16 +68,6 @@ Proposition 11 (`integers-2025-A47-prop-11`). -/
 public theorem_wanted isClosed_nMarkoffSpectrum (n : ℕ) (hn : 1 ≤ n) :
     IsClosed (nMarkoffSpectrum n)
 
-/-- **Common minimum of the $n$-Lagrange and $n$-Markoff spectra.** For every integer $n \ge 1$
-there is a real number $\alpha$ that is the least element both of the $n$-Lagrange spectrum $L_n$
-and of the $n$-Markoff spectrum $M_n$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Proposition 12 (`integers-2025-A47-prop-12`). -/
-public theorem_wanted exists_isLeast_nLagrangeSpectrum_nMarkoffSpectrum (n : ℕ) (hn : 1 ≤ n) :
-    ∃ α : ℝ, IsLeast (nLagrangeSpectrum n) α ∧ IsLeast (nMarkoffSpectrum n) α
-
 /-- **Scaled classical spectra lie in the $n$-spectra.** Let $n \ge 1$ be a natural number and
 write $L_k$ and $M_k$ for the $k$-Lagrange and $k$-Markoff spectra, so that $L_1$ and $M_1$
 are the classical Lagrange and Markoff spectra. Then $n\alpha \in L_n$ for every
@@ -126,7 +116,6 @@ public theorem_wanted nLagrangeSpectrum_eq_closure_quadratic (n : ℕ) (hn : 1 �
     nLagrangeSpectrum n = closure {α : ℝ | ∃ ξ : ℝ, Irrational ξ ∧
       (∃ a b c : ℤ, a ≠ 0 ∧ (a : ℝ) * ξ ^ 2 + b * ξ + c = 0) ∧
       nLagrangeApproximability n ξ = α}
-
 
 /-- **Isolated minimum of the $p$-Lagrange spectrum for primes below 2000.** For every prime
 $p < 2000$, the $p$-Lagrange spectrum $L_p$ has a least element $\alpha$ with the following
