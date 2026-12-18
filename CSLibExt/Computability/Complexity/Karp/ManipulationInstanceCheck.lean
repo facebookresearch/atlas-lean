@@ -481,8 +481,9 @@ private theorem instRes_foldl (x : List Bool) :
   rw [headFin_foldl]
   simp only [votesStep, framesStep, frameFoldFin_foldl, leafClass_eq, foldl_and, Bool.true_and]
 
-/-- The pair decoder: one frame for the first component, the rest for the second. -/
-private theorem bitDecode_prod_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- The pair decoder: one frame for the first component, the rest for the second.
+-- Public, without a page, so that other reductions can reuse it.
+theorem bitDecode_prod_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (s : List Bool) :
     bitDecode (α := α × β) s = (undelimit s).bind fun pr =>
       (bitDecode (α := α) pr.1).bind fun a => (bitDecode (α := β) pr.2).map fun b => (a, b) := by
