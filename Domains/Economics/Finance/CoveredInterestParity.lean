@@ -35,8 +35,8 @@ consistently with the domestic deposit.
 
 * `forward_mul_foreignGross_eq_of_noFundedArbitrage`: no arbitrage on funded
   gains forces `forward * foreignGross = spot * domesticGross`.
-* `coveredInterestParity_of_noFundedArbitrage`:
-  under no arbitrage the two payoffs are equal (nonzero spot rate).
+* `coveredInterestParity_of_noFundedArbitrage`: on a finite nonempty state space with no
+  arbitrage on funded gains at `R > 0` and nonzero spot rate, the two payoffs are equal.
 * `coveredInterestParity_iff`: the algebra relating the payoff form and the rate
   form: for a nonzero spot rate and foreign gross return, the two payoffs are
   equal iff `forward = spot * domesticGross / foreignGross`.
