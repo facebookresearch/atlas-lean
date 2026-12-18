@@ -16,9 +16,11 @@ public import Mathlib.Order.Interval.Set.Defs
 /-!
 # Friedrichs symmetric hyperbolic first-order systems
 
-A first-order linear system is symmetric hyperbolic in the sense of Friedrichs when every
-spatial flux matrix is symmetric; with a non-identity time coefficient `A⁰`, `A⁰` is
-symmetric too and uniformly positive definite.
+A first-order linear system is symmetric hyperbolic when every spatial flux matrix is symmetric;
+with a non-identity time coefficient `A⁰`, `A⁰` is symmetric too and uniformly positive definite.
+The definitions follow K. O. Friedrichs, *Symmetric hyperbolic linear differential equations*
+(1954), Section 1 (not read; unverified), and L. C. Evans, *Partial Differential Equations*,
+2nd ed., Section 7.3.2 (not read; unverified).
 
 ## Main definitions
 
@@ -33,11 +35,16 @@ symmetric too and uniformly positive definite.
 
 The construction of `symmetricHyperbolic` does not use its hypotheses `0 < n`, `0 < m` and
 `0 < T`; the two predicates state the same conditions for every `n`, `m` and `T`.
+
+In `IsSymmetricHyperbolicWithTimeCoeff`, the symmetry of `A⁰` follows from the positive
+semidefiniteness of `A⁰ - θ • 1`, which includes symmetry; it is stated anyway, as in the
+characterization in `symmetricHyperbolic`, which then holds by `Iff.rfl`.
 -/
 
 @[expose] public section
 
--- The declarations keep the full names under which their pages are linked.
+-- The namespace keeps the full name under which the page of the moved declaration
+-- `symmetricHyperbolic` is linked.
 namespace MathlibExt.Analysis.PDE.FriedrichsSymmetricHyperbolicWanted
 
 /-- **Symmetric hyperbolic first-order linear system.** Let $n$ and $m$ be natural numbers and
@@ -49,7 +56,11 @@ $B(x, t) \in \mathbb{R}^{m \times m}$ and source terms $f(x, t) \in \mathbb{R}^m
 hyperbolic when $A^j(x, t)^{\mathsf{T}} = A^j(x, t)$ for every $j$, every $x \in \mathbb{R}^n$
 and every $t \in [0, T]$, the set of $t$ with $0 \le t \le T$, which is empty when $T < 0$.
 
-Source: introduced here. -/
+Sources: K. O. Friedrichs, *Symmetric hyperbolic linear differential equations*,
+_Comm. Pure Appl. Math._ 7 (1954), 345–392, Section 1, pp. 345–349 (not read; unverified),
+https://doi.org/10.1002/cpa.3160070206; L. C. Evans, *Partial Differential Equations*,
+2nd ed., AMS, 2010, Section 7.3.2, pp. 422–423 (not read; unverified),
+https://doi.org/10.1090/gsm/019. -/
 def IsSymmetricHyperbolic {n m : ℕ} (T : ℝ)
     (A : Fin n → EuclideanSpace ℝ (Fin n) → ℝ → Matrix (Fin m) (Fin m) ℝ) : Prop :=
   ∀ j : Fin n, ∀ x : EuclideanSpace ℝ (Fin n), ∀ t : ℝ, t ∈ Set.Icc 0 T → (A j x t).IsSymm
@@ -67,7 +78,11 @@ semidefinite for all these $x$ and $t$, where $I_m$ is the $m \times m$ identity
 matrix $M$ is positive semidefinite when it is symmetric and $v^{\mathsf{T}} M v \ge 0$ for all
 $v \in \mathbb{R}^m$.
 
-Source: introduced here. -/
+Sources: K. O. Friedrichs, *Symmetric hyperbolic linear differential equations*,
+_Comm. Pure Appl. Math._ 7 (1954), 345–392, Section 1, pp. 345–349 (not read; unverified),
+https://doi.org/10.1002/cpa.3160070206; L. C. Evans, *Partial Differential Equations*,
+2nd ed., AMS, 2010, Section 7.3.2, pp. 422–423 (not read; unverified),
+https://doi.org/10.1090/gsm/019. -/
 def IsSymmetricHyperbolicWithTimeCoeff {n m : ℕ} (T : ℝ)
     (A : Fin n → EuclideanSpace ℝ (Fin n) → ℝ → Matrix (Fin m) (Fin m) ℝ)
     (A₀ : EuclideanSpace ℝ (Fin n) → ℝ → Matrix (Fin m) (Fin m) ℝ) : Prop :=
