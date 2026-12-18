@@ -238,13 +238,12 @@ private theorem nodupStep_iterate : ∀ (bs : List (List Bool)) (v : Bool) (k : 
     rw [hs, nodupStep_iterate bs _ k (by simpa using hk)]
     simp only [nodupFrames, Bool.and_assoc]
 
--- The repetition test on a raw list `S`.
-private def nodupRaw (S : List Bool) : Bool :=
-  (firstFrame (nodupStep^[(bitEncode (delimit [true] ++ S)).length + 1]
-    (delimit [true] ++ S))).headD false
+-- The repetition test, read on its initial state `delimit [true] ++ S` for a raw list `S`.
+private def nodupRaw (s : List Bool) : Bool :=
+  (firstFrame (nodupStep^[(bitEncode s).length + 1] s)).headD false
 
 private theorem nodupRaw_frames (bs : List (List Bool)) :
-    nodupRaw (bs.map delimit).flatten = nodupFrames bs := by
+    nodupRaw (delimit [true] ++ (bs.map delimit).flatten) = nodupFrames bs := by
   rw [nodupRaw, nodupStep_iterate]
   · simp
   · have := length_le_length_flatten_delimit bs
@@ -294,7 +293,7 @@ private theorem pairEqRaw_eq {a b : List Bool} {x y : ℕ × ℕ} (ha : bitDecod
     decodeNat_eq_of_decode hb₁, decodeNat_eq_of_decode hb₂, Prod.ext_iff, Bool.decide_and]
 
 private theorem nodupRaw_eq {S : List Bool} {l : List (ℕ × ℕ)} (h : bitDecode S = some l) :
-    nodupRaw S = decide l.Nodup := by
+    nodupRaw (delimit [true] ++ S) = decide l.Nodup := by
   obtain ⟨bs, rfl, hf⟩ := frames_of_decodeList h
   rw [nodupRaw_frames]
   clear h
@@ -350,7 +349,7 @@ private theorem ind₁_eq {Mr a : List Bool} {e : ℕ × ℕ} {M : List (ℕ × 
 private def checkRaw (x w : List Bool) : Bool :=
   allF edgeOkRaw (delimit (firstFrame x) ++ firstFrame (afterFrame x))
       (firstFrame (afterFrame x)) &&
-    nodupRaw (firstFrame (afterFrame x)) && nodupRaw w &&
+    nodupRaw (delimit [true] ++ firstFrame (afterFrame x)) && nodupRaw (delimit [true] ++ w) &&
     allF memRaw (firstFrame (afterFrame x)) w &&
     frameLt (afterFrame (afterFrame x)) (delimit [false] ++ w) &&
     allF ind₁ w (firstFrame (afterFrame x))
@@ -411,16 +410,6 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
-private theorem polyRawId : IsPolyTime (fun x : List Bool => x) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
--- A Boolean written as a one-bit string.
-private theorem polyBitOf {g : List Bool → Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun x => [g x] := by
-  have h := polyIte hg (polyConst [true]) (polyConst [false])
-  convert h using 2 with x
-  cases g x <;> rfl
-
 private theorem polyPairEqRaw {a b : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) : IsPolyTime fun s => pairEqRaw (a s) (b s) :=
   combine Bool.and (polyNatEq (ha.comp polyFirstFrame) (hb.comp polyFirstFrame))
@@ -432,14 +421,15 @@ private theorem polyNodupStep : IsPolyTime nodupStep := by
   have hany : IsPolyTime fun s => anyF pairEqRaw (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
     polyAnyF (polyPairEqRaw hF hA) (hA.comp hF) (hA.comp hA)
-  exact polyPack (polyBitOf (combine Bool.and (polyHead hF) (polyNotB hany))) (hA.comp hA)
+  exact polyPack ((combine Bool.and (polyHead hF) (polyNotB hany)).comp isPolyTime_singleton)
+    (hA.comp hA)
 
 private theorem polyNodupRaw : IsPolyTime nodupRaw := by
   have h := IsPolyTime.iterate polyNodupStep 9 (fun s => by
     rw [length_bitEncode_bits, length_bitEncode_bits]
     have := length_nodupStep s
     omega)
-  exact polyHead (((polyPack (polyConst [true]) polyRawId).comp h).comp polyFirstFrame)
+  exact polyHead (h.comp polyFirstFrame)
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
@@ -478,7 +468,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hE := (hX.comp hA).comp hF
   have hK := (hX.comp hA).comp hA
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyAllF hEdge (polyPack hN hE) hE) (hE.comp polyNodupRaw)) (hW.comp polyNodupRaw))
+    (polyAllF hEdge (polyPack hN hE) hE) ((polyPack (polyConst [true]) hE).comp polyNodupRaw))
+    ((polyPack (polyConst [true]) hW).comp polyNodupRaw))
     (polyAllF hMem hE hW)) (polyFrameLt hK (polyAppend (polyConst (delimit [false])) hW)))
     (polyAllF hInd₁ hW hE)
 
