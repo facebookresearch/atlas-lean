@@ -91,7 +91,7 @@ $m/2$ included. Repeated values are counted separately.
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Lemma A.12, p. 452,
 <https://theory.cs.princeton.edu/complexity/book.pdf>, for the uniform finite average with
-both fractions equal to $m/2$. The indexed counting form is proved here. -/
+both fractions equal to $m/2$. -/
 theorem fraction_ge_half_mean {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ)
     (h : ∀ i, v i ∈ Set.Icc (0 : ℝ) 1) :
     let m := (∑ i, v i) / n

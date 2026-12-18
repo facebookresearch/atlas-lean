@@ -28,5 +28,31 @@ example (μ : Measure Bool) [IsProbabilityMeasure μ] : μ.real {_x : Bool | (1 
   rw [integral_const, probReal_univ] at hh
   simpa using hh
 
--- An observation of zero mean puts every position at or above the half-mean threshold.
-example : (univ.filter (fun _ : Fin 3 => (0:ℝ)/2 ≤ 0)).card = 3 := by norm_num
+-- The list `1, 0, 0` has mean `1/3`, so at least a sixth of its positions reach `1/6`.
+example : (1 / 3 : ℝ) / 2 ≤
+    ((univ.filter fun i : Fin 3 => (1 / 3 : ℝ) / 2 ≤ ![(1 : ℝ), 0, 0] i).card : ℝ) / 3 := by
+  have h := fraction_ge_half_mean (n := 3) (by norm_num) ![(1 : ℝ), 0, 0]
+    (by intro i; fin_cases i <;> simp)
+  have hm : (∑ i, ![(1 : ℝ), 0, 0] i) / ((3 : ℕ) : ℝ) = 1 / 3 := by
+    simp [Fin.sum_univ_three]
+  dsimp only at h
+  rw [hm] at h
+  exact_mod_cast h
+
+-- The relative cutoff at half the mean on a two-point law.
+example (μ : Measure Bool) [IsProbabilityMeasure μ] :
+    let X : Bool → ℝ := fun b => if b then 1 else 1 / 4
+    μ.real {b | X b ≤ 1 / 2 * ∫ b, X b ∂μ} ≤
+      (1 - ∫ b, X b ∂μ) / (1 - 1 / 2 * ∫ b, X b ∂μ) := by
+  intro X
+  exact mass_le_mul_mean (measurable_of_countable _)
+    (Filter.Eventually.of_forall fun b => by cases b <;> norm_num [X]) (by norm_num)
+
+-- A negative absolute threshold: the lower event is empty, and the bound still applies.
+example (μ : Measure Bool) [IsProbabilityMeasure μ] (X : Bool → ℝ)
+    (h : ∀ b, X b ∈ Set.Icc (0 : ℝ) 1) :
+    μ.real {b | X b ≤ -1} ≤ (1 - ∫ b, X b ∂μ) / 2 := by
+  have H := mass_le_threshold (μ := μ) (measurable_of_countable X)
+    (Filter.Eventually.of_forall h) (t := -1) (by norm_num)
+  norm_num at H
+  exact H
