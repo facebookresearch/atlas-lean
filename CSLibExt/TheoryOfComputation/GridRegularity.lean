@@ -54,7 +54,7 @@ private lemma mean_eq_expect {X Z : Type*} [Fintype X] [Fintype Z]
     (A : X → Z → NNReal) : mean A = 𝔼 x, 𝔼 z, (A x z : ℝ) := by
   simp only [mean, Fintype.expect_eq_sum_div_card, ← Finset.sum_div, div_div, mul_comm]
 private lemma mean_pos {X Z : Type*} [Fintype X] [Fintype Z]
-    [Nonempty X] [Nonempty Z] (A : X → Z → NNReal)
+    (A : X → Z → NNReal)
     (hA : ∃ x z, A x z ≠ 0) : 0 < mean A := by
   rw [mean_eq_expect]
   obtain ⟨x, z, hxz⟩ := hA
@@ -188,7 +188,7 @@ private lemma centered_pairing_moment_sq {X Y Z : Type*}
       _ ≤ _ := hprod
   simpa only [f₀, g₀, centered_pairing f g hf hg] using hbound
 private lemma row_mean_pos {X Z : Type*} [Fintype X] [Fintype Z]
-    [Nonempty X] [Nonempty Z] (A : X → Z → NNReal) (ε : ℝ)
+    (A : X → Z → NNReal) (ε : ℝ)
     (hA : ∃ x z, A x z ≠ 0) (hε : ε < 1) (hlb : IsLeftLowerBounded A ε)
     (x : X) : 0 < 𝔼 z, (A x z : ℝ) := by
   rw [Fintype.expect_eq_sum_div_card]
@@ -210,7 +210,7 @@ private lemma row_normalization_pairing_le {X Z : Type*} [Fintype Z]
   exact div_le_div_of_nonneg_left (mul_nonneg (NNReal.coe_nonneg _) (NNReal.coe_nonneg _))
     (mul_pos ha ha) (mul_le_mul (hrow x) (hrow y) ha.le ((ha.le).trans (hrow x)))
 private lemma row_normalization_moment_bound {X Z : Type*} [Fintype X] [Fintype Z]
-    [Nonempty X] [Nonempty Z] (A : X → Z → NNReal) (p : ℕ) (ε : ℝ)
+    (A : X → Z → NNReal) (p : ℕ) (ε : ℝ)
     (hp : 0 < p) (hε' : ε < 1)
     (hA : ∃ x z, A x z ≠ 0) (hreg : IsGridRegular A 2 p ε)
     (hlb : IsLeftLowerBounded A ε) :
@@ -320,7 +320,7 @@ private lemma normalizedProduct_eq_pairing {X Y Z : Type*}
   simp only [normalizedProduct, div_mul_div_comm, ← Finset.expect_div,
     Fintype.expect_eq_sum_div_card]
 private lemma normalized_self_moment_bound {X Z : Type*} [Fintype X] [Fintype Z]
-    [Nonempty X] [Nonempty Z] (A : X → Z → NNReal) (p : ℕ) (ε : ℝ)
+    (A : X → Z → NNReal) (p : ℕ) (ε : ℝ)
     (hp : 0 < p) (hA : ∃ x z, A x z ≠ 0) (hreg : IsGridRegular A 2 p ε) :
     (𝔼 x, 𝔼 y, (𝔼 z, ((A x z : ℝ) / mean A) * ((A y z : ℝ) / mean A)) ^ p) ≤
       (1 + ε) ^ (2 * p) := by
@@ -333,7 +333,7 @@ private lemma normalized_self_moment_bound {X Z : Type*} [Fintype X] [Fintype Z]
     rw [← pow_two, ← pow_mul, mul_pow, mul_div_cancel_right₀ _ (pow_ne_zero _ hm.ne')]
   exact hid ▸ hle
 private lemma normalized_product_moment_bound {X Y Z : Type*}
-    [Fintype X] [Fintype Y] [Fintype Z] [Nonempty X] [Nonempty Y] [Nonempty Z]
+    [Fintype X] [Fintype Y] [Fintype Z]
     (A : X → Z → NNReal) (B : Y → Z → NNReal) (p : ℕ) (ε : ℝ)
     (hp : 0 < p) (hε : 0 < ε) (hA : ∃ x z, A x z ≠ 0) (hB : ∃ y z, B y z ≠ 0)
     (hA_reg : IsGridRegular A 2 p ε) (hB_reg : IsGridRegular B 2 p ε) :
@@ -408,7 +408,7 @@ private lemma uncentered_power_bound (k p : ℕ) (ε : ℝ) (hε : 0 < ε)
     _ = Real.exp (41 / 20 : ℝ) ^ k := by rw [Real.exp_mul, Real.rpow_natCast]
     _ ≤ _ := pow_le_pow_left₀ (Real.exp_nonneg _) hexp _
 private lemma positive_product_moment_bound {X Y Z : Type*}
-    [Fintype X] [Fintype Y] [Fintype Z] [Nonempty X] [Nonempty Y] [Nonempty Z]
+    [Fintype X] [Fintype Y] [Fintype Z]
     (A : X → Z → NNReal) (B : Y → Z → NNReal) (k : ℕ) (ε : ℝ)
     (hk : 2 ≤ k) (hε : 0 < ε) (hε' : ε < 1 / 20)
     (hA : ∃ x z, A x z ≠ 0) (hB : ∃ y z, B y z ≠ 0)
@@ -526,7 +526,7 @@ private lemma row_normalized_centered_moment_bound {X Y Z : Type*}
   apply moment_bound_of_fourth C k (16 * ε) (by positivity)
   simpa only [(show Even (4 * k) from ⟨2 * k, by omega⟩).pow_abs] using hM
 private lemma normalized_product_lower {X Y Z : Type*}
-    [Fintype X] [Fintype Y] [Fintype Z] [Nonempty X] [Nonempty Y] [Nonempty Z]
+    [Fintype X] [Fintype Y] [Fintype Z]
     (A : X → Z → NNReal) (B : Y → Z → NNReal) (ε : ℝ) (hε : ε < 1)
     (hA : ∃ x z, A x z ≠ 0) (hB : ∃ y z, B y z ≠ 0)
     (hA_lb : IsLeftLowerBounded A ε) (hB_lb : IsLeftLowerBounded B ε)

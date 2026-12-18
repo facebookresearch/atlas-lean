@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Algebra.Ring.Divisibility.Basic
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.Ring
 
 /-!
 # Primitive divisors of integer sequences
@@ -118,3 +121,40 @@ theorem IsPrimitivePrimeDivisor.unique {a : ℕ → ℤ} {m n u : ℕ}
   hm.toIsPrimitiveDivisor.unique hn.toIsPrimitiveDivisor
 
 end IntegerSequence
+
+namespace MetaMathlibExt
+
+/-- A prime dividing `a ^ m - b ^ m` in `ℤ`, with `1 ≤ m` and `a`, `b` coprime, does not
+divide `b`. -/
+theorem not_dvd_right_of_prime_dvd_pow_sub_pow {a b m p : ℕ} (hp : Nat.Prime p)
+    (hcop : Nat.Coprime a b)
+    (hdvd : (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) (hm : 1 ≤ m) : ¬ p ∣ b := by
+  intro hpb
+  have hpbm : (p : ℤ) ∣ (b : ℤ) ^ m :=
+    dvd_pow (Int.natCast_dvd_natCast.mpr hpb) (by omega)
+  have hpam : (p : ℤ) ∣ (a : ℤ) ^ m := by
+    have h := dvd_add hdvd hpbm
+    rwa [sub_add_cancel] at h
+  have hpa : p ∣ a ^ m := Int.natCast_dvd_natCast.mp (by simpa using hpam)
+  have hpa' : p ∣ a := hp.dvd_of_dvd_pow hpa
+  have hgcd : p ∣ Nat.gcd a b := Nat.dvd_gcd hpa' hpb
+  have h1 : Nat.gcd a b = 1 := hcop
+  rw [h1] at hgcd
+  exact hp.not_dvd_one hgcd
+
+/-- A prime dividing `a ^ m - b ^ m` in `ℤ`, with `1 ≤ m`, that does not divide `b` does not
+divide `a`. -/
+theorem not_dvd_left_of_prime_dvd_pow_sub_pow {a b m p : ℕ} (hp : Nat.Prime p)
+    (hdvd : (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) (hm : 1 ≤ m)
+    (hpb : ¬ p ∣ b) : ¬ p ∣ a := by
+  intro hpa
+  have hpam : (p : ℤ) ∣ (a : ℤ) ^ m :=
+    dvd_pow (Int.natCast_dvd_natCast.mpr hpa) (by omega)
+  have hpbm : (p : ℤ) ∣ (b : ℤ) ^ m := by
+    have h : (b : ℤ) ^ m = (a : ℤ) ^ m - ((a : ℤ) ^ m - (b : ℤ) ^ m) := by ring
+    rw [h]
+    exact dvd_sub hpam hdvd
+  have hpbm' : p ∣ b ^ m := Int.natCast_dvd_natCast.mp (by simpa using hpbm)
+  exact hpb (hp.dvd_of_dvd_pow hpbm')
+
+end MetaMathlibExt
