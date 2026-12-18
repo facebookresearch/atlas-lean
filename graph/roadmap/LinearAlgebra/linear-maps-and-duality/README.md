@@ -21,3 +21,4 @@ Vector spaces and modules, linear maps and their invariants such as trace, dual 
 - [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](invariant-subspace.md)
 - [Kernels, ranges and equivalence of linear maps](kernels-ranges-and-equivalence-of-linear-maps/README.md)
 - [The centralizer of a cyclic endomorphism is its polynomial algebra](centralizer-eq-adjoin-of-span-pow-apply.md)
+- [Trace of a linear map](trace-of-a-linear-map/README.md)

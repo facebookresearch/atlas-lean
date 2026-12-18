@@ -8,3 +8,5 @@
 - [Solvable extensions ↔ solvable groups](solvable-iff-solvable-by-rad.md)
 - [Galois groups of cubic and quartic polynomials](cubic-and-quartic-galois-groups/README.md)
 - [Dynatomic specializations](dynatomic-specializations/README.md)
+- [Reciprocal root pairs](reciprocal-root-pairs/README.md)
+- [Repeated splitting fields in the Hoshi–Miyake quartic family](quartic-splitting-field-repetitions/README.md)

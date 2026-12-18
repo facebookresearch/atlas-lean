@@ -75,6 +75,7 @@ theorem partialTotalEIntFiltrationι_f_isIso_of_nonneg
   let _ := hfinite
   infer_instance
 
+omit [HasZeroObject C] in
 /-- For a nonnegative homological bicomplex K in a preadditive
 category with a zero object and finite coproducts, i≤j in EInt and t∈ℕ, if both degree-t inclusions
 F_i → Tot(K) and F_j → Tot(K) are isomorphisms, then the
