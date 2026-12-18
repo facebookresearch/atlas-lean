@@ -33,7 +33,7 @@ namespace MathlibExt.NumberTheory
 open scoped TensorProduct
 open QuadraticAlgebra Matrix
 
-private lemma values {F B : Type*} [Field F] [CharZero F] [CommRing B] [Algebra F B]
+private lemma values {F B : Type*} [Field F] [CommRing B] [Algebra F B]
     {a b : F} (e : B ≃ₐ[F] QuadraticAlgebra F a b) (t : F) :
     (∃ x : B, Algebra.norm F x = t) ↔ ∃ x y : F, x^2+b*x*y-a*y^2=t := by
   have norm (z : QuadraticAlgebra F a b) : Algebra.norm F z = z.re^2+b*z.re*z.im-a*z.im^2 := by
