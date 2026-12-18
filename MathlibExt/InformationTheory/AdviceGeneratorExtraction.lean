@@ -33,8 +33,8 @@ private abbrev Table (n : ℕ) := Fin n → Bool
 private abbrev Gen (n d m : ℕ) := Table n → Fin d → Fin m
 
 /-- **Source mass of the heaviest tables.**
-For a finite source with nonnegative weights, take the greatest sum on a set of at most $K$
-points. Ties need no ordering; for $K$ exceeding the support this is the total source mass.
+For a finite source with real weights, take the greatest sum of the weights on a set of at most
+$K$ points. Ties need no ordering.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.7.2, discussion on p. 268; the source bounds the mass of describable functions by count times atom cap. The attained source-specific maximum is defined here. -/
 noncomputable def heavy {X : Type*} [Fintype X] (p : X → ℝ) (K : ℕ) : ℝ :=
@@ -186,8 +186,7 @@ private lemma submass {m : ℕ} (q : Fin m → ℝ) (T : Finset (Fin m)) :
 
 /-- **The positive-excess event attains the error.**
 For a normalized output table, the event of labels with mass strictly above $1/m$ attains
-the statistical error as a one-sided excess. No other event has greater excess. Thus a
-one-sided row reconstruction hypothesis suffices even though the distance is symmetric.
+the statistical error as a one-sided excess. No other event has greater excess.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proposition 6.23(2), pp. 185–186, used in §7.7.2, p. 267; the proof uses one-sided tests. Here an attaining event is exhibited for the finite mass table. -/
 theorem positive_event {m : ℕ} [NeZero m] (q : Fin m → ℝ) (hq : ∑ y, q y = 1) :
@@ -213,8 +212,9 @@ theorem positive_event {m : ℕ} [NeZero m] (q : Fin m → ℝ) (hq : ∑ y, q y
 /-- **Extraction controlled by the source's top advice mass.**
 Let $e\ge0$, and suppose every output event has a reconstructing advice pool of size at
 most $K$. Put $H_K$ equal to the total weight of the $K$ heaviest truth tables. For $m>0$
-outputs the extracted law is within $e+(1-1/m-e)_+H_K$ of uniform. Only normalized source
-weights are assumed; in particular, the source need not be flat.
+outputs the extracted law is within $e+(1-1/m-e)_+H_K$ of uniform. Only nonnegative source
+weights summing to one are assumed; in particular, the source need not be flat. The row
+reconstruction hypothesis is one-sided even though the distance is symmetric.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.7.2, Theorem 7.73 and discussion, pp. 267–268;
 the proof sketch uses a uniform atom cap. The top-mass bound with the finite output-alphabet
@@ -264,8 +264,7 @@ theorem entropy_conversion {n d m k₀ : ℕ} [NeZero d] [NeZero m]
 /-- **Sharpness for a realizable singleton excess.**
 Suppose there is a seed row with all event excesses at most $e\ge0$ and with excess exactly
 $e$ on one label $y_0$. For every source and $K$ there is a generator with at most $K$
-permitted advice values attaining $e+(1-1/m-e)H_K$. It sends the heaviest tables entirely
-to $y_0$ and uses the baseline row elsewhere. This is a worst-case equality over supplied
+permitted advice values attaining $e+(1-1/m-e)H_K$. This is a worst-case equality over supplied
 generators; an arbitrary given generator need not attain it.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.7.2, pp. 267–268;
@@ -278,6 +277,7 @@ theorem sharp {n d m : ℕ} [NeZero d] [NeZero m] (K : ℕ) {e : ℝ} (he : 0 �
     ∃ (G : (Fin n → Bool) → Fin d → Fin m) (read : Fin K → Fin n → Bool),
       Reconstructs G e (fun _ ↦ univ) (fun _ z i ↦ if read z i then 1 else 0) ∧
       error (output G p) = e + (1 - 1 / (m : ℝ) - e) * heavy p K := by
+  -- The witness sends the heaviest tables entirely to `y₀` and uses the baseline row elsewhere.
   obtain ⟨S, hk, hS⟩ := heaviest p K
   let G (f : Table n) : Fin d → Fin m := if f ∈ S then fun _ ↦ y₀ else g
   obtain ⟨enc⟩ : Nonempty (S ↪ Fin K) := Function.Embedding.nonempty_of_card_le (by simpa using hk)
