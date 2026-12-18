@@ -32,6 +32,11 @@ two hashes independent. Hence the bucket size has mean `|S| / 2^k` and variance 
 `|S| / 2^k`, and Chebyshev's inequality bounds the number of pairs `(A, b)` whose bucket size is
 far from the mean. Probabilities are stated as counts over all `2^(m^2 + m)` pairs.
 
+`MathlibExt.Complexity.AffineHash` defines the same affine hash over `ZMod 2`, with matrices and
+vectors, and proves its pairwise independence. This file keeps a Boolean encoding of the hash, as
+a fold of `xor` over the columns, because the downstream statements that use these buckets fix
+that encoding.
+
 ## Main definitions
 
 * `MetaMathlibExt.AffineHashGF2.hashBit`: bit `i` of the affine hash of a string.
@@ -62,8 +67,8 @@ def hashBit {m : ℕ} (A : Fin m → Fin m → Bool) (b : Fin m → Bool) (w : F
   (List.finRange m).foldl (fun acc j => xor acc (A i j && w j)) (b i)
 
 /-- **Prefix bucket of an affine hash.** For a finite set $S \subseteq \{0,1\}^m$, the bucket of
-level $k$ is $\{w \in S : h_{A,b}(w)_i = 0 \text{ for all } i < k\}$, the elements of $S$ whose
-first $k$ hash bits are all zero. -/
+level $k$ is $S_{A,b,k} = \{w \in S : h_{A,b}(w)_i = 0 \text{ for all } i < k\}$, the elements
+of $S$ whose first $k$ hash bits are all zero. -/
 def bucket {m : ℕ} (S : Finset (Fin m → Bool)) (A : Fin m → Fin m → Bool) (b : Fin m → Bool)
     (k : ℕ) : Finset (Fin m → Bool) :=
   S.filter fun w => ∀ i : Fin m, i.val < k → hashBit A b w i = false
@@ -72,12 +77,6 @@ def bucket {m : ℕ} (S : Finset (Fin m → Bool)) (A : Fin m → Fin m → Bool
 
 private theorem bool_xor_xor_cancel (x y : Bool) : xor (xor x y) y = x := by
   cases x <;> cases y <;> rfl
-
-private theorem bool_xor_right_comm (x y z : Bool) : xor (xor x y) z = xor (xor x z) y := by
-  cases x <;> cases y <;> cases z <;> rfl
-
-private theorem bool_and_xor (x y z : Bool) : (xor x y && z) = xor (x && z) (y && z) := by
-  cases x <;> cases y <;> cases z <;> rfl
 
 private theorem bool_eq_false_iff (x y : Bool) : x = false ↔ xor x y = y := by
   cases x <;> cases y <;> decide
@@ -174,7 +173,10 @@ private theorem linBit_flipCol {m : ℕ} (j₀ : Fin m) (c : Fin m → Bool)
     linBit (flipCol j₀ c A) w i = xor (linBit A w i) (c i && w j₀) :=
   foldl_xor_single (fun j => A i j && w j) (fun j => flipCol j₀ c A i j && w j) j₀ (c i && w j₀)
     (fun j hj => by dsimp only [flipCol]; rw [ite_eq_right hj])
-    (by dsimp only [flipCol]; rw [ite_eq_left (rfl : j₀ = j₀)]; exact bool_and_xor _ _ _)
+    (by
+      dsimp only [flipCol]
+      rw [ite_eq_left (rfl : j₀ = j₀)]
+      exact Bool.and_xor_distrib_right _ _ _)
     _ (List.nodup_finRange m) (List.mem_finRange j₀) false
 
 /-! ### Counting by translation -/
@@ -232,7 +234,7 @@ private theorem card_shift_mul {m k : ℕ} (hk : k ≤ m) (A : Fin m → Fin m �
       fun b => funext fun i => bool_xor_xor_cancel (b i) (c i))
     fun c b i => by
       simp only [hashBit_eq]
-      exact bool_xor_right_comm _ _ _
+      exact Bool.xor_right_comm _ _ _
 
 -- Two strings that differ at `j₀` have equal first `k` linear parts for `2^(m^2 - k)` matrices.
 private theorem card_linear_mul {m k : ℕ} (hk : k ≤ m) {w w' : Fin m → Bool} {j₀ : Fin m}
@@ -328,8 +330,7 @@ private theorem card_prefix_zero_pair_rat {m k : ℕ} (hk : k ≤ m) {w w' : Fin
 
 /-- **Mean bucket size.** For $k \le m$ and a finite set $S \subseteq \{0,1\}^m$, the bucket sizes
 summed over all $2^{m^2 + m}$ pairs $(A, b)$ give
-$\sum_{A,b} |S_{A,b,k}| = 2^{m^2 + m} \cdot |S| / 2^k$, where $S_{A,b,k}$ is the prefix bucket
-of level $k$. -/
+$\sum_{A,b} |S_{A,b,k}| = 2^{m^2 + m} \cdot |S| / 2^k$. -/
 theorem sum_card_bucket {m : ℕ} (S : Finset (Fin m → Bool)) {k : ℕ} (hk : k ≤ m) :
     ∑ Ab : (Fin m → Fin m → Bool) × (Fin m → Bool), ((bucket S Ab.1 Ab.2 k).card : ℚ) =
       2 ^ (m * m + m) * ((S.card : ℚ) / 2 ^ k) := by
@@ -399,7 +400,7 @@ theorem sum_card_bucket_sq_le {m : ℕ} (S : Finset (Fin m → Bool)) {k : ℕ} 
 /-- **Chebyshev bound for the bucket size.** For $k \le m$, a finite set
 $S \subseteq \{0,1\}^m$ and $\delta > 0$, write $\mu = |S| / 2^k$ and $S_{A,b,k}$ for the prefix
 bucket of level $k$. Among the $2^{m^2 + m}$ pairs $(A, b)$, the number $N$ of pairs with
-$\bigl| |S_{A,b,k}| - \mu \bigr| \ge \delta$ satisfies $N \delta^2 \le 2^{m^2 + m} \mu$. -/
+$\bigl|\,|S_{A,b,k}| - \mu\,\bigr| \ge \delta$ satisfies $N \delta^2 \le 2^{m^2 + m} \mu$. -/
 theorem card_bad_bucket_le {m : ℕ} (S : Finset (Fin m → Bool)) {k : ℕ} (hk : k ≤ m) {δ : ℚ}
     (hδ : 0 < δ) :
     ((Finset.univ.filter fun Ab : (Fin m → Fin m → Bool) × (Fin m → Bool) =>
