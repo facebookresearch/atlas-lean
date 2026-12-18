@@ -12,6 +12,7 @@ In the first condition the common factor is allowed to depend on the derivative 
 ## Depends on
 
 - [Field](../../../../rings-and-fields/field.md) and [Polynomials in one variable over a semiring](../../polynomial-ring.md) provide the coefficient field and polynomial ring; the leading coefficient of $P$ is one.
+- [Characteristic of a field](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the hypothesis that $K$ has characteristic zero.
 - [Prime number](../../../../../NumberTheory/primes-primality/prime-number.md), for the restriction on $d$.
 - [Hasse differentiation of order $k$](../definition.md) specifies the derivative in each gcd; [Comparing repeated ordinary differentiation with a Hasse derivative](../iterated-ordinary-derivative.md) explains the factorial normalization in characteristic zero.
 - [The greatest common divisor generates the two-element ideal](../../../../../RingTheory/factorization-domains/euclidean-domains/gcd-generates-pair.md), for the gcd convention in $K[X]$; multiplying a nonzero gcd by a nonzero scalar does not affect its degree.
