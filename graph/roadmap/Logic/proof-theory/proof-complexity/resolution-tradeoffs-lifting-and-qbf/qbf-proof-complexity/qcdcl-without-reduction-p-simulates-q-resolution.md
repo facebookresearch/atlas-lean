@@ -15,7 +15,7 @@ Forbidding universal reduction during propagation prevents universal tautologies
 
 ## Proof depends on
 
-None.
+- [Natural trails that stop only when nothing is left to propagate, without conflict, contain the propagated literals of a trail whose decisions they contain, in QCDCL without reduction](natural-trails-repeat-propagations.md)
 
 ## Sources
 
