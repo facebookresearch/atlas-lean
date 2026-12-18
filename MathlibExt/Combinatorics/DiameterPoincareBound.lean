@@ -18,7 +18,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.9(4),(6), pp. 43–44. The exercise asks for the inverse-degree-diameter-size order
 for the upper end of the nontrivial spectrum. The explicit finite inequality and family of
-witnesses are proved here; no absolute contraction assertion follows in a bipartite graph.
+witnesses are proved here; they give no bound on the absolute values of the eigenvalues.
 -/
 
 public section
@@ -160,8 +160,8 @@ private lemma quotient_eq [Nonempty V] (f : V → ℝ) : G.walkRayleigh f =
 /-- **Signed second eigenvalue bounded using support diameter.**
 For a finite connected undirected port graph on $N\ge2$ vertices, with positive label degree
 $d$ and support diameter $D$, the signed centered Rayleigh supremum satisfies
-$\lambda_2\le1-4/(NdD)$. This is an upper bound, not an absolute-value estimate: a bipartite
-walk can still have eigenvalue $-1$. Self-loops count toward $d$ but do not shorten $D$.
+$\lambda_2\le1-4/(NdD)$. This bounds $\lambda_2$ from above only; it gives no bound on the
+absolute values of the other eigenvalues. Self-loops count toward $d$ but do not shorten $D$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.9(4),(6), pp. 43–44, asks for a tight order on the nonabsolute second eigenvalue.
