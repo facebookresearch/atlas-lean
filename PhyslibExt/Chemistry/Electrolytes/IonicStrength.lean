@@ -74,7 +74,9 @@ not modelled.
 
 ## iv. References
 
-No source is cited: the definition is introduced here, and the results are derived here.
+- ATLAS roadmap, *Ionic strength*: the definition, the vanishing contribution of uncharged species,
+  the single strong electrolyte and its uni-univalent and 2:2 cases. The nonnegativity and the
+  relations between the two bases are derived here.
 
 -/
 
@@ -99,7 +101,8 @@ gives the molality-basis ionic strength $I_m = \frac{1}{2}\sum_i m_i z_i^2$, and
 concentrations $c_i$ gives the concentration-basis ionic strength
 $I_c = \frac{1}{2}\sum_i c_i z_i^2$.
 
-Source: introduced here. -/
+Source: ATLAS roadmap, *Ionic strength*, which states it for ion species, with charge numbers
+$z_i \neq 0$ and nonnegative molalities $m_i$ and amount concentrations $c_i$. -/
 noncomputable def ionicStrength (b : ι → ℝ) (z : ι → ℤ) : ℝ :=
   1 / 2 * ∑ i, b i * (z i : ℝ) ^ 2
 
@@ -108,7 +111,7 @@ with real numbers $b_i$ and charge numbers $z_i \in \mathbb{Z}$, the ionic stren
 $\frac{1}{2}\sum_i b_i z_i^2$ equals the same expression summed over the charged species alone,
 those with $z_i \neq 0$.
 
-Source: derived here. -/
+Source: ATLAS roadmap, *Ionic strength*. -/
 lemma ionicStrength_subtype_ne_zero (b : ι → ℝ) (z : ι → ℤ) :
     ionicStrength (fun i : {i // z i ≠ 0} ↦ b i) (fun i ↦ z i) = ionicStrength b z := by
   have hzero : ∑ i : {i // ¬z i ≠ 0}, b i * (z i : ℝ) ^ 2 = 0 :=
@@ -140,7 +143,7 @@ $b_q = \nu_- m$ for real numbers $m$, $\nu_+$ and $\nu_-$, as for the cation and
 strong electrolyte $\mathrm{A}_{\nu_+}\mathrm{B}_{\nu_-}$ of molality $m$, then the ionic strength
 is $\frac{1}{2}\sum_i b_i z_i^2 = \frac{1}{2} m (\nu_+ z_p^2 + \nu_- z_q^2)$.
 
-Source: derived here. -/
+Source: ATLAS roadmap, *Ionic strength*. -/
 lemma ionicStrength_eq_of_strongElectrolyte {b : ι → ℝ} {z : ι → ℤ} {p q : ι} {m νp νq : ℝ}
     (hpq : p ≠ q) (hz : ∀ i, i ≠ p → i ≠ q → z i = 0) (hp : b p = νp * m) (hq : b q = νq * m) :
     ionicStrength b z = 1 / 2 * m * (νp * (z p : ℝ) ^ 2 + νq * (z q : ℝ) ^ 2) := by
@@ -153,7 +156,7 @@ the only charged ones, with $z_p = 1$ and $z_q = -1$: $z_i = 0$ for every other 
 $b_p = b_q = m$ for a real number $m$, then the ionic strength $\frac{1}{2}\sum_i b_i z_i^2$ equals
 $m$.
 
-Source: derived here. -/
+Source: ATLAS roadmap, *Ionic strength*. -/
 lemma ionicStrength_eq_of_uniUnivalent {b : ι → ℝ} {z : ι → ℤ} {p q : ι} {m : ℝ} (hpq : p ≠ q)
     (hz : ∀ i, i ≠ p → i ≠ q → z i = 0) (hzp : z p = 1) (hzq : z q = -1) (hp : b p = m)
     (hq : b q = m) : ionicStrength b z = m := by
@@ -168,7 +171,7 @@ charged ones, with $z_p = 2$ and $z_q = -2$: $z_i = 0$ for every other species $
 $b_p = b_q = m$ for a real number $m$, then the ionic strength $\frac{1}{2}\sum_i b_i z_i^2$ equals
 $4m$.
 
-Source: derived here. -/
+Source: ATLAS roadmap, *Ionic strength*. -/
 lemma ionicStrength_eq_of_biBivalent {b : ι → ℝ} {z : ι → ℤ} {p q : ι} {m : ℝ} (hpq : p ≠ q)
     (hz : ∀ i, i ≠ p → i ≠ q → z i = 0) (hzp : z p = 2) (hzq : z q = -2) (hp : b p = m)
     (hq : b q = m) : ionicStrength b z = 4 * m := by
