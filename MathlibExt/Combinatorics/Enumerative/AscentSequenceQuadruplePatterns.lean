@@ -86,16 +86,19 @@ theorem containsPattern_triple_iff {w : List ℕ} {x y z : ℕ} :
     simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
     simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
 
-/-- A subsequence `[a, b, c]` of `u ++ v` lies in `u`, takes `a, b` from `u` and `c` from `v`,
-takes `a` from `u` and `b, c` from `v`, or lies in `v`. -/
+/-- For natural numbers `a`, `b`, `c` and lists `u`, `v` of natural numbers, `[a, b, c]` is a
+subsequence (not necessarily contiguous) of `u ++ v` if and only if it is a subsequence of `u`, or
+`[a, b]` is a subsequence of `u` and `c ∈ v`, or `a ∈ u` and `[b, c]` is a subsequence of `v`, or
+`[a, b, c]` is a subsequence of `v`. -/
 theorem triple_sublist_append_iff {a b c : ℕ} {u v : List ℕ} :
     [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
       (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
   rw [sublist_append_iff]
   simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
 
-/-- A subsequence `[a, b]` of `u ++ v` lies in `u`, takes `a` from `u` and `b` from `v`, or lies
-in `v`. -/
+/-- For natural numbers `a`, `b` and lists `u`, `v` of natural numbers, `[a, b]` is a subsequence
+(not necessarily contiguous) of `u ++ v` if and only if it is a subsequence of `u`, or `a ∈ u` and
+`b ∈ v`, or it is a subsequence of `v`. -/
 theorem pair_sublist_append_iff {a b : ℕ} {u v : List ℕ} :
     [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
   rw [sublist_append_iff]
@@ -272,19 +275,11 @@ private theorem triple_sublist (w : List ℕ) {i j k : ℕ}
   rw [List.getD_eq_getElem w 0 hi, List.getD_eq_getElem w 0 hj, List.getD_eq_getElem w 0 hk]
   exact List.map_getElem_sublist hs
 
-private theorem contains_of_triple {w : List ℕ} {a b c x y z : ℕ}
-    (hs : [a, b, c].Sublist w)
-    (h : (a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-      (b < c ↔ y < z) ∧ (c < b ↔ z < y)) : ContainsPattern w [x, y, z] := by
-  refine ⟨[a, b, c], hs, rfl, ?_⟩
-  simp only [List.length_cons, List.length_nil, Nat.forall_lt_succ_left]
-  simpa [List.getD, and_assoc, and_left_comm, and_comm] using h
-
 private theorem ne_of_avoid011 {w : List ℕ} {a b c : ℕ} (hs : [a, b, c].Sublist w)
     (hab : a < b) (h : ¬ ContainsPattern w [0, 1, 1]) : b ≠ c := by
   rintro rfl
   apply h
-  exact contains_of_triple hs (by omega)
+  exact containsPattern_triple_iff.mpr ⟨_, _, _, hs, by omega⟩
 
 /-- If two later entries were both below the descent top, their relative order would give
 one of the patterns 100, 201 and 210. -/
@@ -294,9 +289,9 @@ private theorem le_of_descent {w : List ℕ} {a b c : ℕ} (hs : [a, b, c].Subli
     a ≤ c := by
   by_contra! hca
   rcases lt_trichotomy b c with hbc | hbc | hbc
-  · exact h201 (contains_of_triple hs (by omega))
-  · exact h100 (contains_of_triple hs (by omega))
-  · exact h210 (contains_of_triple hs (by omega))
+  · exact h201 (containsPattern_triple_iff.mpr ⟨_, _, _, hs, by omega⟩)
+  · exact h100 (containsPattern_triple_iff.mpr ⟨_, _, _, hs, by omega⟩)
+  · exact h210 (containsPattern_triple_iff.mpr ⟨_, _, _, hs, by omega⟩)
 
 private theorem weakAscents_take_step (w : List ℕ) (i : ℕ) (hi : i + 1 < w.length) :
     wordWeakAscents (w.take (i + 2)) = wordWeakAscents (w.take (i + 1)) +

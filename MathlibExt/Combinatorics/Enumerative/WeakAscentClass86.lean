@@ -55,25 +55,9 @@ private def Avoid (s : Variant) (w : List ℕ) : Prop :=
 private def NoTriple (w : List ℕ) : Prop :=
   ∀ ⦃a : ℕ⦄, ¬ [a, a, a] <+ w
 
-/-- A triple is order-isomorphic to the pattern exactly when all six comparisons agree. -/
-private theorem triplePattern_iff {w : List ℕ} {x y z : ℕ} :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨u, hu, hl, hc⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hu, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at hc
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using hc
-  · rintro ⟨a, b, c, hu, hc⟩
-    refine ⟨[a, b, c], hu, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using hc
-
 private theorem avoid_iff (s : Variant) (w : List ℕ) :
     (∀ p ∈ patterns s, ¬ ContainsPattern w p) ↔ Avoid s w := by
-  cases s <;> simp [patterns, triplePattern_iff, Avoid, Bad] <;> grind
+  cases s <;> simp [patterns, containsPattern_triple_iff, Avoid, Bad] <;> grind
 
 private theorem Avoid.noTriple {s : Variant} {w : List ℕ} (h : Avoid s w) : NoTriple w := by
   intro a hsub
@@ -1354,9 +1338,9 @@ private theorem avoids000_iff_noTriple {w : List ℕ} :
     (¬ ContainsPattern w [0, 0, 0]) ↔ NoTriple w := by
   constructor
   · intro h a ha
-    exact h (triplePattern_iff.mpr ⟨a, a, a, ha, by simp⟩)
+    exact h (containsPattern_triple_iff.mpr ⟨a, a, a, ha, by simp⟩)
   · intro h hp
-    obtain ⟨a, b, c, hs, hc⟩ := triplePattern_iff.mp hp
+    obtain ⟨a, b, c, hs, hc⟩ := containsPattern_triple_iff.mp hp
     simp only [lt_self_iff_false, iff_false] at hc
     have hab : a = b := by omega
     have hac : a = c := by omega

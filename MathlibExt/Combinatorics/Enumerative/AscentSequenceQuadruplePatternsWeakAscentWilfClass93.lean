@@ -32,10 +32,10 @@ Theorem 7 (`integers-2025-A80-thm-7`).
 -/
 
 /-
-The triple and append helpers, and the subtype-equivalence construction, are adapted from
+The pattern-avoidance helper and the subtype-equivalence construction are adapted from
 facebookresearch/atlas-lean, revision aa27190d999f97b54625ee488c257c56ca277041,
 MathlibExt/Combinatorics/Enumerative/WeakAscentWilfClass162.lean:
-`contains_triple`, `avoid_iff`, `pair_append`, `triple_append`, and `weakAscent_wilf_class162`.
+`avoid_iff` and `weakAscent_wilf_class162`.
 Copyright (c) Meta Platforms, Inc. and affiliates. The source is licensed under its root LICENSE
 and lists no individual authors.
 -/
