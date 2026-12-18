@@ -84,12 +84,11 @@ theorem sum_range_choose_two_mul_sub_one_mul_eq
       (∑ k ∈ Finset.range (m + 1),
         ((2 * n - 2).choose k : ℝ) * (a k + a (k + 1))) -
         ((2 * n - 2).choose m : ℝ) * a (m + 1) := by
-  rw [show 2 * n - 1 = (2 * n - 2) + 1 by omega]
-  induction m with
+  cases m with
   | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ _ (m + 1), ih (Nat.le_of_succ_le hmn),
-      Finset.sum_range_succ _ (m + 1), Nat.choose_succ_succ', Nat.cast_add]
+  | succ m =>
+    rw [sum_range_choose_mul_eq_sum_range_choose_add a (m + 1) (2 * n - 1) m.succ_pos (by omega)
+      (hmn.trans (by omega)), Finset.sum_range_succ _ (m + 1), Nat.sub_sub]
     ring
 
 /-- **Kollár's recursion for incomplete binomial sums with top index $2n$.** Let
@@ -125,12 +124,10 @@ private theorem harmonicSum_succ (N m : ℕ) :
 
 private theorem binomSum_pascal (N m : ℕ) :
     binomSum (N + 1) (m + 1) = binomSum N (m + 1) + binomSum N m := by
-  induction m with
-  | zero => simp [binomSum]
-  | succ m ih =>
-    rw [binomSum_succ (N + 1), ih, binomSum_succ N (m + 1), binomSum_succ N m,
-      Nat.choose_succ_succ', Nat.cast_add]
-    ring
+  -- Shift the index and apply Pascal's rule to every term except `(N + 1).choose 0`.
+  rw [binomSum, binomSum, sum_range_succ' _ m, sum_range_succ' _ m]
+  simp [Nat.choose_succ_succ', sum_add_distrib, binomSum]
+  ring
 
 -- Pascal's rule leaves the increment H_{i+1} - H_i. Binomial absorption
 -- converts its coefficient into the next row divided by N + 1.
@@ -149,15 +146,18 @@ private theorem harmonicSum_pascal (N m : ℕ) :
     simp only [Nat.choose_succ_succ', harmonic_succ, Nat.cast_add, Nat.cast_one] at habs ⊢
     linear_combination habs
 
+/-- The first half of an odd row of Pascal's triangle sums to half the row:
+$\sum_{i=0}^{n} \binom{2n+1}{i} = 2^{2n}$. -/
+private theorem binomSum_odd_half (n : ℕ) : binomSum (2 * n + 1) (n + 1) = (2 : ℚ) ^ (2 * n) := by
+  rw [pow_mul]
+  unfold binomSum
+  exact_mod_cast Nat.sum_range_choose_halfway n
+
 private theorem odd_row_step (n : ℕ) :
     harmonicSum (2 * n + 3) (n + 2) = 4 * harmonicSum (2 * n + 1) (n + 1) +
       ((2 : ℚ) ^ (2 * (n + 1)) + (2 * (n + 1)).choose (n + 1) - 2) / (2 * (n + 1)) +
       (2 ^ (2 * (n + 1)) - 1) / (2 * (n + 1) + 1) := by
-  have hodd : binomSum (2 * n + 3) (n + 2) = (2 : ℚ) ^ (2 * (n + 1)) := by
-    rw [pow_mul]
-    change binomSum (2 * (n + 1) + 1) ((n + 1) + 1) = 4 ^ (n + 1)
-    unfold binomSum
-    exact_mod_cast Nat.sum_range_choose_halfway (n + 1)
+  have hodd : binomSum (2 * n + 3) (n + 2) = (2 : ℚ) ^ (2 * (n + 1)) := binomSum_odd_half (n + 1)
   -- The even half-row includes its central term. Doubling counts that term twice.
   have heven : 2 * binomSum (2 * n + 2) (n + 2) =
       2 ^ (2 * (n + 1)) + (2 * (n + 1)).choose (n + 1) := by
@@ -240,13 +240,9 @@ theorem sum_range_choose_two_mul_mul_harmonic
   have hodd := sum_range_choose_two_mul_sub_one_mul_harmonic (n + 1) (by omega)
   change harmonicSum (2 * n + 1) (n + 1) = 2 ^ (2 * n) *
     (harmonic (2 * n + 1) - 2 * invPowTwoSum (2 * n + 1) + centralBinomWeightedSum n) at hodd
-  have hhalf : binomSum (2 * n + 1) (n + 1) = (2 : ℚ) ^ (2 * n) := by
-    rw [pow_mul]
-    unfold binomSum
-    exact_mod_cast Nat.sum_range_choose_halfway n
   -- The two even-row sums in Pascal's rule differ only at the central term.
   have hpascal := harmonicSum_pascal (2 * n) n
-  rw [hhalf] at hpascal
+  rw [binomSum_odd_half n] at hpascal
   calc
     harmonicSum (2 * n) (n + 1) =
         (harmonicSum (2 * n + 1) (n + 1) + (2 * n).choose n * harmonic n -

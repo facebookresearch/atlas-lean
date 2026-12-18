@@ -117,20 +117,12 @@ def boundaryCyclesMap (K : HomologicalComplex C c) (i j : ι) :
 @[reassoc]
 theorem boundaryCyclesMap_i (K : HomologicalComplex C c) (i j : ι) :
     boundaryCyclesMap K i j ≫ K.iCycles j = Abelian.image.ι (K.d i j) := by
-  let S := K.sc' i j (c.next j)
-  change (ShortComplex.boundaryCyclesMap S ≫
-    (S.isoCyclesOfIsLimit (kf := KernelFork.ofι (K.iCycles j) (K.iCycles_d j (c.next j))) (K.cyclesIsKernel j (c.next j) rfl)).inv) ≫
-      K.iCycles j = Abelian.image.ι (K.d i j)
-  let e : K.cycles j ≅ S.cycles :=
-    S.isoCyclesOfIsLimit (kf := KernelFork.ofι (K.iCycles j) (K.iCycles_d j (c.next j)))
-      (K.cyclesIsKernel j (c.next j) rfl)
-  have he : e.inv ≫ K.iCycles j = S.iCycles :=
-    S.isoCyclesOfIsLimit_inv_ι
-      (kf := KernelFork.ofι (K.iCycles j) (K.iCycles_d j (c.next j)))
-      (K.cyclesIsKernel j (c.next j) rfl)
-  exact (Category.assoc (ShortComplex.boundaryCyclesMap S) e.inv (K.iCycles j)).trans
-    ((congrArg (fun t : S.cycles ⟶ K.X j => ShortComplex.boundaryCyclesMap S ≫ t) he).trans
-      (ShortComplex.boundaryCyclesMap_i S))
+  have he := (K.sc' i j (c.next j)).isoCyclesOfIsLimit_inv_ι
+    (kf := KernelFork.ofι (K.iCycles j) (K.iCycles_d j (c.next j)))
+    (K.cyclesIsKernel j (c.next j) rfl)
+  simp only [KernelFork.ι_ofι] at he
+  rw [boundaryCyclesMap, Category.assoc, he]
+  exact ShortComplex.boundaryCyclesMap_i _
 
 /-- The differential's map onto its image followed by the boundary map is toCycles. -/
 @[reassoc]
@@ -196,50 +188,12 @@ theorem boundaryCyclesMap_naturality {K L : HomologicalComplex C c} (φ : K ⟶ 
     (Abelian.im (C := C)).map
         ((cyclesImageArrowFunctor (C := C) (c := c) i j).map φ) ≫ boundaryCyclesMap L i j =
       boundaryCyclesMap K i j ≫ cyclesMap φ j := by
-  let S : ShortComplex C := K.sc' i j (c.next j)
-  let T : ShortComplex C := L.sc' i j (c.next j)
-  let ψ : S ⟶ T := (shortComplexFunctor' C c i j (c.next j)).map φ
-  let eK : K.cycles j ≅ S.cycles :=
-    S.isoCyclesOfIsLimit (kf := KernelFork.ofι (K.iCycles j) (K.iCycles_d j (c.next j)))
-      (K.cyclesIsKernel j (c.next j) rfl)
-  let eL : L.cycles j ≅ T.cycles :=
-    T.isoCyclesOfIsLimit (kf := KernelFork.ofι (L.iCycles j) (L.iCycles_d j (c.next j)))
-      (L.cyclesIsKernel j (c.next j) rfl)
-  let square : Arrow.mk S.f ⟶ Arrow.mk T.f :=
-    Arrow.homMk ψ.τ₁ ψ.τ₂ ψ.comm₁₂
-  let m : Abelian.image S.f ⟶ Abelian.image T.f :=
-    (Abelian.im (C := C)).map square
-  have heK : eK.inv ≫ K.iCycles j = S.iCycles :=
-    S.isoCyclesOfIsLimit_inv_ι
-      (kf := KernelFork.ofι (K.iCycles j) (K.iCycles_d j (c.next j)))
-      (K.cyclesIsKernel j (c.next j) rfl)
-  have heL : eL.inv ≫ L.iCycles j = T.iCycles :=
-    T.isoCyclesOfIsLimit_inv_ι
-      (kf := KernelFork.ofι (L.iCycles j) (L.iCycles_d j (c.next j)))
-      (L.cyclesIsKernel j (c.next j) rfl)
-  have hCycles : ShortComplex.cyclesMap ψ ≫ eL.inv = eK.inv ≫ cyclesMap φ j := by
-    apply (cancel_mono (L.iCycles j)).1
-    have hLeft : (ShortComplex.cyclesMap ψ ≫ eL.inv) ≫ L.iCycles j =
-        S.iCycles ≫ φ.f j :=
-      (Category.assoc _ _ _).trans
-        ((congrArg (fun t : T.cycles ⟶ L.X j => ShortComplex.cyclesMap ψ ≫ t) heL).trans
-          (ShortComplex.cyclesMap_i ψ))
-    have hRight : (eK.inv ≫ cyclesMap φ j) ≫ L.iCycles j = S.iCycles ≫ φ.f j :=
-      (Category.assoc _ _ _).trans
-        ((congrArg (fun t : K.cycles j ⟶ L.X j => eK.inv ≫ t) (cyclesMap_i φ j)).trans
-          ((Category.assoc _ _ _).symm.trans
-            (congrArg (fun t : S.cycles ⟶ K.X j => t ≫ φ.f j) heK)))
-    exact hLeft.trans hRight.symm
-  have hBoundary : m ≫ ShortComplex.boundaryCyclesMap T =
-      ShortComplex.boundaryCyclesMap S ≫ ShortComplex.cyclesMap ψ :=
-    ShortComplex.boundaryCyclesMap_naturality ψ
-  change m ≫ (ShortComplex.boundaryCyclesMap T ≫ eL.inv) =
-    (ShortComplex.boundaryCyclesMap S ≫ eK.inv) ≫ cyclesMap φ j
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun t : Abelian.image S.f ⟶ T.cycles => t ≫ eL.inv) hBoundary).trans
-      ((Category.assoc _ _ _).trans
-        ((congrArg (fun t : S.cycles ⟶ L.cycles j => ShortComplex.boundaryCyclesMap S ≫ t)
-          hCycles).trans (Category.assoc _ _ _).symm)))
+  let a := (cyclesImageArrowFunctor (C := C) (c := c) i j).map φ
+  let m : Abelian.image (K.d i j) ⟶ Abelian.image (L.d i j) := (Abelian.im (C := C)).map a
+  change m ≫ boundaryCyclesMap L i j = boundaryCyclesMap K i j ≫ cyclesMap φ j
+  apply (cancel_mono (L.iCycles j)).1
+  simp only [Category.assoc, boundaryCyclesMap_i, cyclesMap_i, boundaryCyclesMap_i_assoc]
+  exact Abelian.kernelImageSESFunctor_map_image_ι a
 
 /-- The differential image maps naturally to cycles in every complex shape. -/
 def boundaryCyclesNatTrans (i j : ι) :

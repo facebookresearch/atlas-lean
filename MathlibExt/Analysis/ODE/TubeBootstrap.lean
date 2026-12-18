@@ -93,29 +93,32 @@ theorem tube_bootstrap {E : Type*} [NormedAddCommGroup E]
       lt_of_not_ge (fun hge => htBad ((mem_Bad_iff t).mpr ⟨htIcc, hge⟩))
     rw [Metric.mem_closedBall, dist_comm (g t) (f t)]
     exact le_of_lt hlt
+  -- Gronwall on a prefix `[0, b]` of the horizon where tube membership is known.
+  have hgron : ∀ b ∈ Set.Icc (0:ℝ) T,
+      (∀ t ∈ Set.Ico (0:ℝ) b, g t ∈ Metric.closedBall (f t) margin) →
+      ∀ t ∈ Set.Icc (0:ℝ) b, dist (f t) (g t) ≤ gronwallBound δ K ε t := by
+    intro b hb hmemb t ht
+    have hle := dist_le_of_approx_trajectories_ODE_of_mem
+      (s := fun t => Metric.closedBall (f t) margin)
+      (f' := fun t => v t (f t)) (εf := (0:ℝ)) (a := (0:ℝ)) (b := b)
+      (fun t ht => hv t ⟨ht.1, le_trans (le_of_lt ht.2) hb.2⟩)
+      (hf.mono (Set.Icc_subset_Icc_right hb.2))
+      (fun t ht => hf' t ⟨ht.1, lt_of_lt_of_le ht.2 hb.2⟩)
+      (fun t _ => (dist_self (v t (f t))).le)
+      (fun t _ => Metric.mem_closedBall_self hmargin.le)
+      (hg.mono (Set.Icc_subset_Icc_right hb.2))
+      (fun t ht => (hg' t ⟨ht.1, lt_of_lt_of_le ht.2 hb.2⟩ (hmemb t ht)).1)
+      (fun t ht => (hg' t ⟨ht.1, lt_of_lt_of_le ht.2 hb.2⟩ (hmemb t ht)).2)
+      hmemb ha t ht
+    simp only [zero_add, sub_zero] at hle
+    exact hle
   by_cases hEmpty : Bad = ∅
   · have hnotmem : ∀ t : ℝ, t ∉ Bad := Set.eq_empty_iff_forall_notMem.mp hEmpty
     have hmemT : ∀ t ∈ Set.Ico (0:ℝ) T, g t ∈ Metric.closedBall (f t) margin := by
       intro t ht
       exact hmem_of t ⟨ht.1, le_of_lt ht.2⟩ (hnotmem t)
-    have hG := dist_le_of_approx_trajectories_ODE_of_mem
-      (s := fun t => Metric.closedBall (f t) margin)
-      (f' := fun t => v t (f t)) (εf := (0:ℝ)) (a := (0:ℝ)) (b := T)
-      (fun t ht => hv t ⟨ht.1, le_of_lt ht.2⟩)
-      hf hf'
-      (fun t _ => (dist_self (v t (f t))).le)
-      (fun t _ => by
-        show f t ∈ Metric.closedBall (f t) margin
-        rw [Metric.mem_closedBall, dist_self]
-        exact hmargin.le)
-      hg
-      (fun t ht => (hg' t ht (hmemT t ht)).1)
-      (fun t ht => (hg' t ht (hmemT t ht)).2)
-      hmemT ha
     intro t ht
-    have hle := hG t ht
-    simp only [zero_add, sub_zero] at hle
-    exact ⟨hmem_of t ht (hnotmem t), hle⟩
+    exact ⟨hmem_of t ht (hnotmem t), hgron T ⟨hT, le_refl T⟩ hmemT t ht⟩
   · have hNe : Bad.Nonempty := Set.nonempty_iff_ne_empty.mpr hEmpty
     have ht0mem : sInf Bad ∈ Bad := hBadClosed.csInf_mem hNe hBdd
     set t0 : ℝ := sInf Bad
@@ -126,23 +129,7 @@ theorem tube_bootstrap {E : Type*} [NormedAddCommGroup E]
       refine hmem_of t ⟨ht.1, le_trans (le_of_lt ht.2) ht0T⟩ ?_
       intro hmt
       exact not_le_of_gt ht.2 (csInf_le hBdd hmt)
-    have hG := dist_le_of_approx_trajectories_ODE_of_mem
-      (s := fun t => Metric.closedBall (f t) margin)
-      (f' := fun t => v t (f t)) (εf := (0:ℝ)) (a := (0:ℝ)) (b := t0)
-      (fun t ht => hv t ⟨ht.1, le_trans (le_of_lt ht.2) ht0T⟩)
-      (hf.mono (Set.Icc_subset_Icc_right ht0T))
-      (fun t ht => hf' t ⟨ht.1, lt_of_lt_of_le ht.2 ht0T⟩)
-      (fun t _ => (dist_self (v t (f t))).le)
-      (fun t _ => by
-        show f t ∈ Metric.closedBall (f t) margin
-        rw [Metric.mem_closedBall, dist_self]
-        exact hmargin.le)
-      (hg.mono (Set.Icc_subset_Icc_right ht0T))
-      (fun t ht => (hg' t ⟨ht.1, lt_of_lt_of_le ht.2 ht0T⟩ (hmem t ht)).1)
-      (fun t ht => (hg' t ⟨ht.1, lt_of_lt_of_le ht.2 ht0T⟩ (hmem t ht)).2)
-      hmem ha
-    have hle := hG t0 ⟨ht00, le_refl t0⟩
-    simp only [zero_add, sub_zero] at hle
+    have hle := hgron t0 ⟨ht00, ht0T⟩ hmem t0 ⟨ht00, le_refl t0⟩
     have hmono_le : gronwallBound δ (K:ℝ) ε t0 ≤ gronwallBound δ K ε T := hmono ht0T
     have hcon : margin < margin := lt_of_le_of_lt (le_trans ht0ge (le_trans hle hmono_le)) hbound
     exact (lt_irrefl margin hcon).elim

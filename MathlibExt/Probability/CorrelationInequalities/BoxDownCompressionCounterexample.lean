@@ -76,38 +76,29 @@ lemma bdc2_config_of_support_in_AB {ω : ConfigSpace (Fin 2)}
   · left; have := supportCfg_cfgSupport ω; rw [h] at this; rw [← this]; decide
   · right; have := supportCfg_cfgSupport ω; rw [h] at this; rw [← this]; decide
 
+/-- If every coordinate of `ω : ConfigSpace (Fin 2)` other than `i` is `false`, then the support
+of `ω` is `∅` or `{i}`. -/
+private lemma bdc2_support_of_false_off {ω : ConfigSpace (Fin 2)} (i : Fin 2)
+    (h : ∀ j, j ≠ i → ω j = false) : cfgSupport ω = ∅ ∨ cfgSupport ω = {i} := by
+  refine Finset.subset_singleton_iff.mp fun j hj => Finset.mem_singleton.mpr ?_
+  by_contra hji
+  rw [mem_cfgSupport, h j hji] at hj
+  exact absurd hj (by decide)
+
 lemma bdc2_support_mem_A_of_zero_false {ω : ConfigSpace (Fin 2)} (h0 : ω 0 = false) :
     cfgSupport ω ∈ bdc2_A := by
-  have hsub : cfgSupport ω ⊆ ({1} : Finset (Fin 2)) := by
-    intro i hi
-    rw [mem_cfgSupport] at hi
-    rw [Finset.mem_singleton]
-    fin_cases i
-    · exact absurd (h0 ▸ hi) (by decide)
-    · rfl
-  rcases Finset.subset_singleton_iff.mp hsub with h | h <;> rw [h] <;> decide
+  rcases bdc2_support_of_false_off 1 (by simpa [Fin.forall_fin_two] using h0) with h | h <;>
+    rw [h] <;> decide
 
 lemma bdc2_support_mem_A_of_one_false {ω : ConfigSpace (Fin 2)} (h1 : ω 1 = false) :
     cfgSupport ω ∈ bdc2_A := by
-  have hmem : cfgSupport ω ⊆ ({0} : Finset (Fin 2)) := by
-    intro i hi
-    rw [mem_cfgSupport] at hi
-    rw [Finset.mem_singleton]
-    fin_cases i
-    · rfl
-    · exact absurd (h1 ▸ hi) (by decide)
-  rcases Finset.subset_singleton_iff.mp hmem with h | h <;> rw [h] <;> decide
+  rcases bdc2_support_of_false_off 0 (by simpa [Fin.forall_fin_two] using h1) with h | h <;>
+    rw [h] <;> decide
 
 lemma bdc2_support_mem_B_of_one_false {ω : ConfigSpace (Fin 2)} (h1 : ω 1 = false) :
     cfgSupport ω ∈ bdc2_B := by
-  have hmem : cfgSupport ω ⊆ ({0} : Finset (Fin 2)) := by
-    intro i hi
-    rw [mem_cfgSupport] at hi
-    rw [Finset.mem_singleton]
-    fin_cases i
-    · rfl
-    · exact absurd (h1 ▸ hi) (by decide)
-  rcases Finset.subset_singleton_iff.mp hmem with h | h <;> rw [h] <;> decide
+  rcases bdc2_support_of_false_off 0 (by simpa [Fin.forall_fin_two] using h1) with h | h <;>
+    rw [h] <;> decide
 
 lemma bdc2_support_mem_B_of_zero_true {ω : ConfigSpace (Fin 2)} (h0 : ω 0 = true) :
     cfgSupport ω ∈ bdc2_B := by
@@ -150,28 +141,22 @@ lemma bdc2_FF_mem_box_compressed :
     exact bdc2_support_mem_A_of_zero_false (hag 0 (by simp))
   · intro ω' hag
     rw [mem_familyEvent]
-    have h1 : ω' 1 = false := hag 1 (by simp)
-    have hsub : cfgSupport ω' ⊆ ({0} : Finset (Fin 2)) := by
-      intro i hi
-      rw [mem_cfgSupport] at hi
-      rw [Finset.mem_singleton]
-      fin_cases i
-      · rfl
-      · exact absurd (h1 ▸ hi) (by decide)
-    rcases Finset.subset_singleton_iff.mp hsub with h | h <;> rw [h] <;> decide
+    exact bdc2_support_mem_A_of_one_false (hag 1 (by simp))
 
 lemma bdc2_TT_notMem_familyEvent_A : bdc2_TT ∉ familyEvent bdc2_A := by
   rw [mem_familyEvent, bdc2_support_TT]; decide
 
-lemma bdc2_occursOn_forces_one {K : Set (Fin 2)}
-    (h : OccursOn (familyEvent bdc2_A) K bdc2_TF) : (1 : Fin 2) ∈ K := by
-  by_contra h1
-  have hag : agreeOn K bdc2_TF bdc2_TT := by
-    intro e he
-    fin_cases e
-    · rfl
-    · exact absurd he h1
+/-- If `ω : ConfigSpace (Fin 2)` agrees with `bdc2_TT` at every coordinate other than `i`, then
+every set `K` on which `familyEvent bdc2_A` occurs at `ω` contains `i`. -/
+private lemma bdc2_occursOn_forces {K : Set (Fin 2)} {ω : ConfigSpace (Fin 2)} (i : Fin 2)
+    (hω : ∀ e, e ≠ i → ω e = bdc2_TT e) (h : OccursOn (familyEvent bdc2_A) K ω) : i ∈ K := by
+  by_contra hi
+  have hag : agreeOn K ω bdc2_TT := fun e he => (hω e fun hei => hi (hei ▸ he)).symm
   exact bdc2_TT_notMem_familyEvent_A (h bdc2_TT hag)
+
+lemma bdc2_occursOn_forces_one {K : Set (Fin 2)}
+    (h : OccursOn (familyEvent bdc2_A) K bdc2_TF) : (1 : Fin 2) ∈ K :=
+  bdc2_occursOn_forces 1 (by decide) h
 
 lemma bdc2_TF_notMem_box_compressed :
     bdc2_TF ∉ disjointOccurrence (familyEvent bdc2_A) (familyEvent bdc2_A) := by
@@ -222,18 +207,9 @@ theorem bdc2_box_compressed :
         have := supportCfg_cfgSupport ω; rw [h] at this; rw [← this]; decide
       rw [hωeq] at hω
       obtain ⟨K, L, hKL, hK, hL⟩ := hω
-      have force : ∀ M : Set (Fin 2),
-          OccursOn (familyEvent bdc2_A) M (![false, true] : ConfigSpace (Fin 2)) →
-            (0 : Fin 2) ∈ M := by
-        intro M hM
-        by_contra h0
-        have hag : agreeOn M (![false, true] : ConfigSpace (Fin 2)) bdc2_TT := by
-          intro e he
-          fin_cases e
-          · exact absurd he h0
-          · rfl
-        exact bdc2_TT_notMem_familyEvent_A (hM bdc2_TT hag)
-      exact (Set.disjoint_left.mp hKL (force K hK)) (force L hL)
+      have h0K : (0 : Fin 2) ∈ K := bdc2_occursOn_forces 0 (by decide) hK
+      have h0L : (0 : Fin 2) ∈ L := bdc2_occursOn_forces 0 (by decide) hL
+      exact (Set.disjoint_left.mp hKL h0K) h0L
   · intro ω hω
     rw [Set.mem_singleton_iff] at hω; rw [hω]; exact bdc2_FF_mem_box_compressed
 

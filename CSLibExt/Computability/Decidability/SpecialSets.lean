@@ -22,13 +22,10 @@ Functions and Effective Computability*, §8.4–§8.5) are the classical
 hierarchy of "effective" smallness and completeness properties of RE sets.
 This file defines them (relative to the standard enumeration of RE sets by
 `Nat.Partrec.Code`) and proves the easy implications: productive sets are not
-RE, immune sets are not RE, simple sets are not computable, and creative
-sets are not computable. The existence of simple and immune sets (finite
-injury / priority constructions) and the completeness of creative sets
-(every RE set many-one reduces to a creative set) are registered as wanted
-theorems in `WantedExt/TheoryOfComputation/SimpleSetExistence.lean`,
-`WantedExt/TheoryOfComputation/ImmuneSetExistence.lean` and
-`WantedExt/TheoryOfComputation/CreativeComplete.lean`.
+RE, immune sets are not RE, and neither simple nor creative sets are computable. For
+many-one completeness of creative sets, see `CSLibExt/TheoryOfComputation/CreativeComplete.lean`.
+The existence of simple and immune sets (finite injury / priority constructions) is proved in
+`SimpleExistence` and `ImmuneExistence`.
 -/
 
 set_option autoImplicit false

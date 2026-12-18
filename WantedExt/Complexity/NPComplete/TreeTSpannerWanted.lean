@@ -21,6 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TreeTSpannerDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -53,19 +54,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md` for every
+fixed `t ≥ 4`: membership in `Cslib.Complexity.NP` (`treeTSpanner_mem_NP`) and a polynomial-time
+many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_treeTSpanner`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
+`Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
-/-- **TREE t-SPANNER is NP-complete for every fixed integer `t ≥ 4`.** Source: Cai and Corneil
-(1995); Papoutsakis, Section 1. -/
-public theorem_wanted treeTSpanner_npComplete (t : ℕ) (_ht : 4 ≤ t) :
-    treeTSpannerDec t ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (treeTSpannerDec t)
+/-- **TREE t-SPANNER belongs to NP for every fixed integer `t ≥ 4`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted treeTSpanner_mem_NP (t : ℕ) (_ht : 4 ≤ t) :
+    treeTSpannerDec t ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREE t-SPANNER for every fixed integer `t ≥ 4`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cai and Corneil (1995); Papoutsakis, Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_treeTSpanner (t : ℕ) (_ht : 4 ≤ t) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (treeTSpannerDec t)
 
 end MetaMathlibExt.Complexity.NPComplete.TreeTSpanner

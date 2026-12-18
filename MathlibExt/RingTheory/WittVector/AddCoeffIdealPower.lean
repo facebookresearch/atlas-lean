@@ -72,7 +72,7 @@ private theorem isWeightedHomogeneous_bind₁ {σ τ R : Type*} [CommRing R]
   rw [← Finset.sum_smul, hk, smul_eq_mul] at h
   exact h
 
-private theorem isWeightedHomogeneous_rename_wittPolynomial (p : ℕ) [Fact p.Prime]
+private theorem isWeightedHomogeneous_rename_wittPolynomial (p : ℕ)
     {idx R : Type*} [CommRing R] (b : idx) (n : ℕ) :
     MvPolynomial.IsWeightedHomogeneous (fun bi : idx × ℕ => p ^ bi.2)
       (MvPolynomial.rename (fun i => (b, i)) (wittPolynomial p R n)) (p ^ n) := by

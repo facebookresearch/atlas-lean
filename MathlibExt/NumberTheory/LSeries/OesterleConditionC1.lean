@@ -93,33 +93,54 @@ private theorem norm_convolution_le {f g : ℕ → ℂ} {F G : ℕ → ℝ} (hf 
   rw [norm_mul]
   exact mul_le_mul (hf _) (hg _) (norm_nonneg _) ((norm_nonneg _).trans (hf _))
 
-/-- **Coefficientwise bound for `L(f, s) L(f ⊗ λ, s)`.** Let `c`, `c'` be completely multiplicative
-with `|c(p)| ≤ 1` and `|c'(p)| ≤ 1` at every prime `p`. Then the Dirichlet series
-$$\Psi(s) = \Bigl(\sum_m c(m)\, m \cdot m^{-2s}\Bigr)\Bigl(\sum_m c'(m)\, m \cdot m^{-2s}\Bigr)
-  = \prod_p \frac{1}{(1 - c(p) p^{1-2s})(1 - c'(p) p^{1-2s})}$$
-is dominated, coefficient by coefficient, by `ζ(2s - 1)² = (∑_m m · m^{-2s})²`: for every `n`,
-the absolute value of the `n`-th coefficient of `Ψ`, `(sqCoeff c ⍟ sqCoeff c') n`, is at most
-`(sqWeight ⍟ sqWeight) n`.
-
-For a normalized newform `f` of weight two and level `N` with trivial nebentypus, `Ψ` is
-`L(f, s) L(f ⊗ λ, s)`, `λ` being completely multiplicative with `λ(p) = -1`, for the following
-choice at every prime `p`. At `p ∤ N`, `c(p) = α_p²` and `c'(p) = β_p²` for the Satake parameters
-`α_p`, `β_p` of `f` at `p`, of absolute value `1`. At `p ∣ N`, where the local factor of `L(f, s)`
-is `(1 - a_p p^{-s})^{-1}` with `|a_p| ≤ 1`, `c(p) = a_p²/p` and `c'(p) = 0`, so that the local
-factor of `Ψ` is `(1 - a_p² p^{-2s})^{-1}`. This is the first half of condition (C1) of Oesterlé's
-form of Goldfeld's criterion. This declaration proves only the coefficient bound; the Euler product
-of `Ψ` and its identification with `L(f, s) L(f ⊗ λ, s)` are not proved here.
+/--
+**Coefficient bound $\Psi(s) \ll \zeta(2s - 1)^2$ for bounded completely multiplicative $c$, $c'$.**
+Let $c$, $c'$ be completely multiplicative with $|c(p)| \le 1$ and $|c'(p)| \le 1$ at every prime
+$p$. Then the Dirichlet series
+$$\Psi(s) = \Bigl(\sum_m c(m)\, m \cdot m^{-2s}\Bigr)\Bigl(\sum_m c'(m)\, m \cdot m^{-2s}\Bigr)$$
+is dominated, coefficient by coefficient, by
+$\zeta(2s - 1)^2 = \bigl(\sum_m m \cdot m^{-2s}\bigr)^2$: for every $n$, the absolute value of the
+$n$-th coefficient of $\Psi$ is at most the $n$-th coefficient of $\zeta(2s - 1)^2$.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
+exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2 (states
+that (C1), including $\Psi(s) \ll \zeta(2s - 1)^2$, holds for
+$\Psi(s) = L(f, s) L(f \otimes \lambda, s)$, with $f$ a normalized newform of weight $2$ and
+$\lambda(p) = -1$ at every prime, under its hypothesis on the order of the zero of $L(f, s)$ at
+$s = 1$; it does not state the bound for arbitrary completely multiplicative $c$, $c'$ with
+$|c(p)|, |c'(p)| \le 1$). -/
 theorem norm_coeff_le_zeta_two_mul_sub_one_sq (c c' : ℕ →*₀ ℂ)
     (hc : ∀ p, p.Prime → ‖c p‖ ≤ 1) (hc' : ∀ p, p.Prime → ‖c' p‖ ≤ 1) (n : ℕ) :
     ‖(sqCoeff c ⍟ sqCoeff c') n‖ ≤ (sqWeight ⍟ sqWeight) n :=
   norm_convolution_le (norm_sqCoeff_le c hc) (norm_sqCoeff_le c' hc') n
 
--- The case of Satake pairs with local exponent `0` at every prime
--- (`MathlibExt.NumberTheory.RamanujanExponent.IsSatakePair`, so `|α_p| = |β_p| = 1`), with
--- `c(p) = α_p²` and `c'(p) = β_p²`.
+/-- **Coefficient bound $\Psi(s) \ll \zeta(2s - 1)^2$ for Satake pairs of local exponent $0$.**
+For Dirichlet series $A(s) = \sum_{n \ge 1} a_n n^{-s}$ and $B(s) = \sum_{n \ge 1} b_n n^{-s}$
+write $A \ll B$ if $|a_n| \le b_n$ for every $n \ge 1$. For each prime $p$ let $\alpha_p, \beta_p$
+be complex numbers forming a Satake pair with local exponent $0$ at $p$ (`IsSatakePair p 0`), that
+is $|\alpha_p \beta_p| = 1$ and $|\alpha_p| = |\beta_p| = 1$, and let $c$, $c'$ be completely
+multiplicative functions on the natural numbers ($c(0) = 0$, $c(1) = 1$ and $c(mn) = c(m) c(n)$
+for all $m, n$, and likewise for $c'$) with $c(p) = \alpha_p^2$ and $c'(p) = \beta_p^2$ at every
+prime $p$. Let
+$$\Psi(s) = \Bigl(\sum_{m \ge 1} c(m)\, m \cdot m^{-2s}\Bigr)
+  \Bigl(\sum_{m \ge 1} c'(m)\, m \cdot m^{-2s}\Bigr).$$
+Then $\Psi(s) \ll \zeta(2s - 1)^2 = \bigl(\sum_{m \ge 1} m \cdot m^{-2s}\bigr)^2$.
+
+The series are compared through their coefficients, with no convergence assumed: the coefficient
+of $\sum_m c(m)\, m \cdot m^{-2s}$ at $k$ is $c(m)\, m$ if $k = m^2$ and $0$ otherwise
+(`sqCoeff c`), that of $\zeta(2s - 1)$ is $m$ if $k = m^2$ and $0$ otherwise (`sqWeight`), and
+the coefficient at $n$ of a product of two Dirichlet series is the Dirichlet convolution
+$\sum_{kl = n} a_k b_l$ of their coefficients. The inequality is stated for every
+$n \in \mathbb{N}$.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2.
+Proposition 2 states that conditions (C1) to (C4) of §3, (C1) including
+$\Psi(s) \ll \zeta(2s - 1)^2$, hold for $\Psi(s) = L(f, s) L(f \otimes \lambda, s)$, with $f$ a
+normalized newform of weight $2$ and $\lambda$ the multiplicative function with $\lambda(p) = -1$
+at every prime $p$ (§1.4), under its hypothesis on the order of the zero of $L(f, s)$ at $s = 1$,
+and says that they follow from the properties of modular forms recalled in its §2. The source does
+not state the bound for an arbitrary family of Satake pairs of local exponent $0$. -/
 theorem norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair {α β : ℕ → ℂ}
     (hαβ : ∀ p : ℕ, p.Prime → IsSatakePair (p : ℝ) 0 (α p) (β p)) (c c' : ℕ →*₀ ℂ)
     (hc : ∀ p, p.Prime → c p = α p ^ 2) (hc' : ∀ p, p.Prime → c' p = β p ^ 2) (n : ℕ) :

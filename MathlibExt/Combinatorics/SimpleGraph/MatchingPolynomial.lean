@@ -410,24 +410,20 @@ theorem matchingPolynomial_eq_sum_isMatching :
   ring
 
 open Classical in
-/-- For a forest, the characteristic polynomial of the adjacency matrix is the sum of
-`(-1) ^ i * X ^ (N - 2 * i)` over the matchings, where `i` is the number of edges. -/
-private theorem charpoly_eq_sum_isMatching (hG : G.IsAcyclic) :
-    (G.adjMatrix ℤ).charpoly = ∑ M ∈ univ.filter (fun M : G.Subgraph => M.IsMatching),
-      (-1) ^ M.edgeSet.ncard * X ^ (Fintype.card V - 2 * M.edgeSet.ncard) := by
-  rw [Matrix.charpoly, Matrix.det_apply', ← Finset.sum_filter_of_ne
-    (p := fun σ : Equiv.Perm V => ∀ v, σ v ≠ v → G.Adj v (σ v)) fun σ _ hne => by
-      by_contra h
-      exact hne (by rw [prod_charmatrix_eq_zero h, mul_zero])]
+-- The surviving determinant terms correspond to matchings. This bijection does not
+-- require acyclicity: the forest and random-signing arguments discard other terms differently.
+private theorem involution_sum_eq_matchingPolynomial :
+    (∑ σ ∈ univ.filter (fun σ : Equiv.Perm V =>
+        (∀ v, σ v ≠ v → G.Adj v (σ v)) ∧ ∀ v, σ (σ v) = v),
+      ((Equiv.Perm.sign σ : ℤ) : ℤ[X]) * ∏ v, (G.adjMatrix ℤ).charmatrix (σ v) v) =
+      G.matchingPolynomial := by
+  rw [matchingPolynomial_eq_sum_isMatching]
   refine Finset.sum_nbij (permSubgraph G) (fun σ hσ => ?_) (fun σ₁ hσ₁ σ₂ hσ₂ heq => ?_)
     (fun M hM => ?_) (fun σ hσ => ?_)
-  · have hσ := (Finset.mem_filter.mp hσ).2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      permSubgraph_isMatching hσ (apply_apply_eq_of_isAcyclic hG hσ)⟩
-  · have h₁ := (Finset.mem_filter.mp hσ₁).2
-    have h₂ := (Finset.mem_filter.mp hσ₂).2
-    have i₁ := apply_apply_eq_of_isAcyclic hG h₁
-    have i₂ := apply_apply_eq_of_isAcyclic hG h₂
+  · obtain ⟨hs, hi⟩ := (Finset.mem_filter.mp hσ).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, permSubgraph_isMatching hs hi⟩
+  · obtain ⟨h₁, i₁⟩ := (Finset.mem_filter.mp hσ₁).2
+    obtain ⟨h₂, i₂⟩ := (Finset.mem_filter.mp hσ₂).2
     ext v
     by_cases hv : σ₁ v = v
     · by_contra hne
@@ -463,7 +459,7 @@ private theorem charpoly_eq_sum_isMatching (hG : G.IsAcyclic) :
       · exact M.adj_sub (hf_adj h)
       · exact absurd (hf_not h) hv
     have hinv : ∀ v, σ (σ v) = v := hinvol
-    refine ⟨σ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgood⟩, Subgraph.ext ?_ ?_⟩
+    refine ⟨σ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgood, hinv⟩, Subgraph.ext ?_ ?_⟩
     · ext v
       rw [mem_permSubgraph_verts hgood hinv, hσ_apply]
       constructor
@@ -486,15 +482,22 @@ private theorem charpoly_eq_sum_isMatching (hG : G.IsAcyclic) :
         · exact absurd ((hf_not h).symm.trans hvw) hne
       · intro h
         exact ⟨hf_eq h, (M.adj_sub h).ne⟩
-  · have hσ' := (Finset.mem_filter.mp hσ).2
-    exact term_eq hσ' (apply_apply_eq_of_isAcyclic hG hσ')
+  · obtain ⟨hs, hi⟩ := (Finset.mem_filter.mp hσ).2
+    exact term_eq hs hi
 
 /-- **For a forest, the matching polynomial is the characteristic polynomial.** If `G` is a
 forest (`G.IsAcyclic`) on a finite vertex type, then `G.matchingPolynomial` equals the
 characteristic polynomial `det (X • 1 - A)` of the adjacency matrix `A = G.adjMatrix ℤ`. -/
 theorem IsAcyclic.matchingPolynomial_eq_charpoly (hG : G.IsAcyclic) :
     G.matchingPolynomial = (G.adjMatrix ℤ).charpoly := by
-  rw [matchingPolynomial_eq_sum_isMatching, charpoly_eq_sum_isMatching hG]
+  classical
+  rw [← involution_sum_eq_matchingPolynomial, Matrix.charpoly, Matrix.det_apply']
+  apply Finset.sum_filter_of_ne
+  intro σ _ hne
+  have hs : ∀ v, σ v ≠ v → G.Adj v (σ v) := by
+    by_contra h
+    exact hne (by rw [prod_charmatrix_eq_zero h, mul_zero])
+  exact ⟨hs, apply_apply_eq_of_isAcyclic hG hs⟩
 
 end Forest
 

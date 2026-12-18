@@ -294,7 +294,7 @@ lemma ons_incidenceFinset_eq_image_neighborFinset
           exact ⟨hvw.symm, Or.inr rfl⟩
 
 lemma ons_neighborEdge_injective
-    {V : Type*} [DecidableEq V] (H : SimpleGraph V) (v : V) :
+    {V : Type*} (H : SimpleGraph V) (v : V) :
     Set.InjOn (fun w => s(v, w)) (H.neighborSet v) := by
   intro a ha b hb heq
   rw [Sym2.eq_iff] at heq

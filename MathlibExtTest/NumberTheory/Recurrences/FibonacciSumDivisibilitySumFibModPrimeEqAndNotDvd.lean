@@ -35,3 +35,9 @@ example : ¬ 11 ∣ (∑ i ∈ Finset.Icc 1 11, Nat.fib i) :=
     11 (by decide) (by decide)).2.2
 
 end MathlibExtTest.NumberTheory.Recurrences.FibonacciSumDivisibilitySumFibModPrimeEqAndNotDvd
+
+open MathlibExt.NumberTheory.Recurrences.FibonacciSumDivisibilityWanted
+
+example : pisanoPeriod 11 ∣ 10 := (pisano_prime_residue_bounds 11 (by decide)).1 (by decide)
+
+example : pisanoPeriod 7 ∣ 16 := (pisano_prime_residue_bounds 7 (by decide)).2 (by decide)

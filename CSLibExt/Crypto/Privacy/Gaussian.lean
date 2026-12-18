@@ -402,7 +402,7 @@ calibration of the Gaussian mechanism in Dwork and Roth, *The Algorithmic Founda
 Differential Privacy* (2014), proof of Theorem A.1, which asks for the bound `δ / 2` on this
 one-sided tail and assumes sensitivity at least `1`; the bound here is `δ`, with no lower bound on
 the sensitivity. For `δ ≥ 1` the bound holds because the mass is at most `1`. -/
-theorem gaussian_calibration_tail_le {ε δ c r : ℝ} (_hε₀ : 0 < ε) (hε₁ : ε < 1)
+theorem gaussian_calibration_tail_le {ε δ c r : ℝ} (hε₁ : ε < 1)
     (hδ : 0 < δ) (hc₀ : 0 < c) (hc : 2 * Real.log ((5 / 4) / δ) < c ^ 2) (hr₀ : 0 < r)
     (hr : r ≤ ε / c) :
     gaussianReal 0 1 (Set.Ioi (ε / r - r / 2)) ≤ ENNReal.ofReal δ := by

@@ -975,9 +975,9 @@ private theorem blockedCount_drop_le {α : Type*} {n : ℕ} (b : BayesNet α n)
 
 /-- Surgery (X-side): chain and endpoints of `D.reverse ++ drop (k+2) T`. -/
 private theorem surgery_chain_X {α : Type*} {n : ℕ} (b : BayesNet α n)
-    {T D : List (Fin n)} {k : ℕ} {s x0 y0 : Fin n}
+    {T D : List (Fin n)} {k : ℕ} {s y0 : Fin n}
     (hchainT : T.IsChain b.Adj)
-    (hheadT : T.head? = some x0) (hlastT : T.getLast? = some y0)
+    (hlastT : T.getLast? = some y0)
     (hk : k + 2 < T.length)
     (hchainD : D.IsChain b.Edge) (hheadD : D.head? = some T[k + 1])
     (hlastD : D.getLast? = some s) :
@@ -1020,9 +1020,9 @@ private theorem surgery_mem_X {α : Type*} {n : ℕ} (b : BayesNet α n)
 
 /-- Surgery (Y-side): chain and endpoints of `take (k+2) T ++ D.drop 1`. -/
 private theorem surgery_chain_Y {α : Type*} {n : ℕ} (b : BayesNet α n)
-    {T D : List (Fin n)} {k : ℕ} {s x0 y0 : Fin n}
+    {T D : List (Fin n)} {k : ℕ} {s x0 : Fin n}
     (hchainT : T.IsChain b.Adj)
-    (hheadT : T.head? = some x0) (hlastT : T.getLast? = some y0)
+    (hheadT : T.head? = some x0)
     (hk : k + 2 < T.length)
     (hchainD : D.IsChain b.Edge) (hheadD : D.head? = some T[k + 1])
     (hlastD : D.getLast? = some s) (hlenD : 2 ≤ D.length) :
@@ -1200,7 +1200,7 @@ private theorem blockedCount_ge_drop_add_two {α : Type*} {n : ℕ} (b : BayesNe
 
 /-- Surgery (X-side) strictly decreases the blocked count. -/
 private theorem surgery_count_X {α : Type*} {n : ℕ} (b : BayesNet α n)
-    {Z : Set (Fin n)} {T D : List (Fin n)} {k : ℕ} {s : Fin n}
+    {Z : Set (Fin n)} {T D : List (Fin n)} {k : ℕ}
     (hk : k + 2 < T.length)
     (hblk_bad : b.BlockedAt Z T[k] T[k + 1] T[k + 2])
     (hchainD : D.IsChain b.Edge) (hheadD : D.head? = some T[k + 1])
@@ -2001,17 +2001,17 @@ private theorem exists_isPath_of_trail {α : Type*} {n : ℕ} (b : BayesNet α n
         have hDZ : ∀ v ∈ D, v ∉ Z := fun v hv => hno v (hmemD v hv)
         rcases hsXY with hsX | hsY
         · obtain ⟨hchainY, hheadY, hlastY⟩ :=
-            b.surgery_chain_X hchain hhead hlast hk hchainD hheadD hlastD
+            b.surgery_chain_X hchain hlast hk hchainD hheadD hlastD
           have hAY : ∀ v ∈ D.reverse ++ T.drop (k + 2),
               v ∈ b.ancestorsOf (X ∪ Y ∪ Z) := by
             intro v hv
             exact b.surgery_mem_X hA hchainD hlastD hsX hv
           have htripleY := b.surgery_triple_X htriple hk hheadD hDZ
-          have hltY := b.surgery_count_X (s := s) hk hblk hchainD hheadD hDZ hcZ
+          have hltY := b.surgery_count_X hk hblk hchainD hheadD hDZ hcZ
           exact ih _ s y hchainY hheadY hlastY hAY htripleY hsX hy (by omega)
         · by_cases hlenD : 2 ≤ D.length
           · obtain ⟨hchainY, hheadY, hlastY⟩ :=
-              b.surgery_chain_Y hchain hhead hlast hk hchainD hheadD hlastD hlenD
+              b.surgery_chain_Y hchain hhead hk hchainD hheadD hlastD hlenD
             have hAY : ∀ v ∈ T.take (k + 2) ++ D.drop 1,
                 v ∈ b.ancestorsOf (X ∪ Y ∪ Z) := by
               intro v hv

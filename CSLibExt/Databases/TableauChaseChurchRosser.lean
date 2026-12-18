@@ -152,6 +152,25 @@ private theorem join_fd_jd {q : TableauQuery A V O} {f : FD A} {a : A} {u₀ v�
     rw [map_addRow] at s
     exact Relation.ReflTransGen.single s
 
+/-- Let `f ∈ F`, `a ∈ f.rhs`, and let `u, v ∈ q.rows` agree on `f.lhs`. If
+`θ (u a) ≠ θ (v a)`, then `q.map θ` takes an fd step that substitutes the larger of
+`θ (u a)` and `θ (v a)` by the smaller one. -/
+private theorem chaseStep_fd_map {q : TableauQuery A V O} {f : FD A} {a : A} {u v : A → V}
+    (θ : V → V) (hf : f ∈ F) (ha : a ∈ f.rhs) (hu : u ∈ q.rows) (hv : v ∈ q.rows)
+    (hag : ∀ b ∈ f.lhs, u b = v b) (hne : θ (u a) ≠ θ (v a)) : ChaseStep F J (q.map θ)
+      ((q.map θ).map (subst (max (θ (u a)) (θ (v a))) (min (θ (u a)) (θ (v a))))) :=
+  ChaseStep.fd (u := θ ∘ u) (v := θ ∘ v) hf ha (Finset.mem_image_of_mem _ hu)
+    (Finset.mem_image_of_mem _ hv) (fun b hb => congrArg θ (hag b hb)) hne
+
+/-- Let `j ∈ J`, `u ∉ q.rows` and `u ≠ w`, and suppose every scheme `X` of `j` has a row of
+`q` agreeing with `u` on `X`. Then `q.addRow w` takes a jd step that adds `u`. -/
+private theorem chaseStep_jd_addRow {q : TableauQuery A V O} {j : JD A} {u w : A → V}
+    (hj : j ∈ J) (hne : u ≠ w) (hmem : u ∉ q.rows) (hcov : ∀ X ∈ j.schemes, ∃ v ∈ q.rows,
+      ∀ b ∈ X, v b = u b) : ChaseStep F J (q.addRow w) ((q.addRow w).addRow u) :=
+  ChaseStep.jd hj (not_mem_addRow hne hmem) fun X hX =>
+    let ⟨v, hv, hag⟩ := hcov X hX
+    ⟨v, Finset.mem_insert_of_mem hv, hag⟩
+
 /-- **The chase is locally confluent.** For finite sets `F` of functional and `J` of join
 dependencies over a finite input attribute type, with linearly ordered variables where the
 fd rule replaces the larger of two identified variables by the smaller one, any two chase
@@ -172,23 +191,12 @@ theorem chaseStep_locallyConfluent :
             (θ₁ := θ₁) (θ₂ := θ₂) hne₁ rfl rfl heq
         rw [h12]
         exact ⟨_, Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
-      · set σ₁ : V → V :=
-          subst (max (θ₁ (u₂ a₂)) (θ₁ (v₂ a₂))) (min (θ₁ (u₂ a₂)) (θ₁ (v₂ a₂)))
-        set σ₂ : V → V :=
-          subst (max (θ₂ (u₁ a₁)) (θ₂ (v₁ a₁))) (min (θ₂ (u₁ a₁)) (θ₂ (v₁ a₁)))
-        have hne₁' : θ₁ (u₂ a₂) ≠ θ₁ (v₂ a₂) :=
+      · have hne₁' : θ₁ (u₂ a₂) ≠ θ₁ (v₂ a₂) :=
           subst_ne_of_apply_ne (p := u₁ a₁) (q := v₁ a₁) (r := u₂ a₂) (s := v₂ a₂)
             (θ₁ := θ₁) (θ₂ := θ₂) hne₁ hne₂ rfl rfl heq
-        have s₁ : ChaseStep F J (q.map θ₁) ((q.map θ₁).map σ₁) :=
-          ChaseStep.fd (f := f₂) (a := a₂) (u := θ₁ ∘ u₂) (v := θ₁ ∘ v₂) hf₂ ha₂
-            (Finset.mem_image_of_mem _ hu₂) (Finset.mem_image_of_mem _ hv₂)
-            (fun b hb => congrArg θ₁ (hag₂ b hb)) hne₁'
-        have hne₂' : (θ₂ ∘ u₁) a₁ ≠ (θ₂ ∘ v₁) a₁ := heq
-        have s₂ : ChaseStep F J (q.map θ₂) ((q.map θ₂).map σ₂) :=
-          ChaseStep.fd (f := f₁) (a := a₁) (u := θ₂ ∘ u₁) (v := θ₂ ∘ v₁) hf₁ ha₁
-            (Finset.mem_image_of_mem _ hu₁) (Finset.mem_image_of_mem _ hv₁)
-            (fun b hb => congrArg θ₂ (hag₁ b hb)) hne₂'
-        have e : σ₁ ∘ θ₁ = σ₂ ∘ θ₂ :=
+        have s₁ := chaseStep_fd_map (q := q) (J := J) θ₁ hf₂ ha₂ hu₂ hv₂ hag₂ hne₁'
+        have s₂ := chaseStep_fd_map (q := q) (J := J) θ₂ hf₁ ha₁ hu₁ hv₁ hag₁ heq
+        have e :=
           subst_comp_eq_of_apply_ne (p := u₁ a₁) (q := v₁ a₁) (r := u₂ a₂)
             (s := v₂ a₂) (θ₁ := θ₁) (θ₂ := θ₂) hne₁ hne₂ rfl rfl heq
         rw [map_map, e] at s₁
@@ -206,20 +214,10 @@ theorem chaseStep_locallyConfluent :
       by_cases heq : u₁ = u₂
       · subst heq
         exact ⟨_, Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
-      · have hmem₂' : u₂ ∉ (q.addRow u₁).rows :=
-          not_mem_addRow (Ne.symm heq) hmem₂
-        have hmem₁' : u₁ ∉ (q.addRow u₂).rows := not_mem_addRow heq hmem₁
-        refine ⟨(q.addRow u₁).addRow u₂, Relation.ReflTransGen.single ?_, ?_⟩
-        · refine ChaseStep.jd (j := j₂) (u := u₂) hj₂ hmem₂' ?_
-          intro X hX
-          obtain ⟨w, hw, hag⟩ := hcov₂ X hX
-          exact ⟨w, Finset.mem_insert_of_mem hw, hag⟩
-        · rw [addRow_comm]
-          refine Relation.ReflTransGen.single ?_
-          refine ChaseStep.jd (j := j₁) (u := u₁) hj₁ hmem₁' ?_
-          intro X hX
-          obtain ⟨w, hw, hag⟩ := hcov₁ X hX
-          exact ⟨w, Finset.mem_insert_of_mem hw, hag⟩
+      · refine ⟨(q.addRow u₁).addRow u₂,
+          .single (chaseStep_jd_addRow hj₂ (Ne.symm heq) hmem₂ hcov₂), ?_⟩
+        rw [addRow_comm]
+        exact .single (chaseStep_jd_addRow hj₁ heq hmem₁ hcov₁)
 
 /-- **The chase is confluent.** For finite sets `F` of functional and `J` of join
 dependencies over a finite input attribute type `A`, with linearly ordered variables where

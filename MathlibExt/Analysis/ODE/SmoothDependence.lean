@@ -263,10 +263,8 @@ theorem hasFDerivAt_solutions (hU : IsOpen U) (hU₀ : IsOpen U₀) (hJ : IsOpen
       (linearSolutionOperator (fun q ↦ fderiv ℝ V (θ q)) t₀ (t, x))) (t, x) := by
   have hnhds : J ×ˢ U₀ ∈ 𝓝 (t, x) := (hJ.prod hU₀).mem_nhds ⟨ht, hx⟩
   have hθc := continuousOn_solutions_of_contDiffOn hU hJ hJc hV hmaps hθ₀ hθ ht₀
-  have hsr : Continuous fun v : E ↦ (1 : ℝ →L[ℝ] ℝ).smulRight v := by
-    convert (ContinuousLinearMap.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).continuous using 1
-    ext v
-    simp
+  have hsr : Continuous fun v : E ↦ (1 : ℝ →L[ℝ] ℝ).smulRight v :=
+    (ContinuousLinearMap.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).continuous
   have hVθ : ContinuousAt (fun q ↦ V (θ q)) (t, x) :=
     (hV.continuousOn.continuousAt (hU.mem_nhds (hmaps ⟨ht, hx⟩))).comp
       (hθc.continuousAt hnhds)
@@ -281,6 +279,29 @@ theorem hasFDerivAt_solutions (hU : IsOpen U) (hU₀ : IsOpen U₀) (hJ : IsOpen
   · exact (continuousOn_linearSolutionOperator_solutions hU hU₀ hJ hJc hV hmaps hθ₀ hθ
       ht₀).continuousAt hnhds
 
+/-- Let `E` be a finite-dimensional real normed space, let `U, U₀ ⊆ E` be open, let `J ⊆ ℝ` be
+open and order-connected with `t₀ ∈ J`, let `V` be `C¹` on `U`, and let `θ` map `J ×ˢ U₀` into
+`U`, where for each `x ∈ U₀` the curve `t ↦ θ (t, x)` is an integral curve of `V` on `J` with
+`θ (t₀, x) = x`. Let `n : ℕ`. If `q ↦ V (θ q)` and the solution operator
+`ODE.linearSolutionOperator A t₀` of the variational equation, with `A q = fderiv ℝ V (θ q)`, are
+`Cⁿ` on `J ×ˢ U₀`, then `θ` is `Cⁿ⁺¹` on `J ×ˢ U₀`. -/
+private lemma contDiffOn_succ_solutions_of_contDiffOn (n : ℕ) (hU : IsOpen U) (hU₀ : IsOpen U₀)
+    (hJ : IsOpen J) (hJc : J.OrdConnected) (hV : ContDiffOn ℝ 1 V U)
+    (hmaps : MapsTo θ (J ×ˢ U₀) U) (hθ₀ : ∀ x ∈ U₀, θ (t₀, x) = x)
+    (hθ : ∀ x ∈ U₀, IsIntegralCurveOn (fun t ↦ θ (t, x)) (fun _ ↦ V) J) (ht₀ : t₀ ∈ J)
+    (hVθ : ContDiffOn ℝ n (fun q ↦ V (θ q)) (J ×ˢ U₀))
+    (hW : ContDiffOn ℝ n (linearSolutionOperator (fun q ↦ fderiv ℝ V (θ q)) t₀) (J ×ˢ U₀)) :
+    ContDiffOn ℝ (n + 1 : ℕ) θ (J ×ˢ U₀) := by
+  have hD := fun q (hq : q ∈ J ×ˢ U₀) ↦
+    hasFDerivAt_solutions hU hU₀ hJ hJc hV hmaps hθ₀ hθ ht₀ hq.1 hq.2
+  rw [Nat.cast_succ, contDiffOn_succ_iff_fderiv_of_isOpen (hJ.prod hU₀)]
+  refine ⟨fun q hq ↦ (hD q hq).differentiableAt.differentiableWithinAt, by simp, ?_⟩
+  refine ContDiffOn.congr (f := fun q ↦ ((1 : ℝ →L[ℝ] ℝ).smulRight (V (θ q))).coprod
+    (linearSolutionOperator (fun q ↦ fderiv ℝ V (θ q)) t₀ q)) ?_ fun q hq ↦ (hD q hq).fderiv
+  have h1 : ContDiffOn ℝ n (fun q ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (V (θ q))) (J ×ˢ U₀) :=
+    (ContinuousLinearMap.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).contDiff.comp_contDiffOn hVθ
+  exact (ContinuousLinearMap.coprodEquivL (S := ℝ)).contDiff.comp_contDiffOn (h1.prodMk hW)
+
 /-- **The solutions are `C¹`.** Under the hypotheses of `ODE.hasFDerivAt_solutions_initial`, `θ` is
 `C¹` on `J ×ˢ U₀`. -/
 theorem contDiffOn_one_solutions (hU : IsOpen U) (hU₀ : IsOpen U₀) (hJ : IsOpen J)
@@ -288,25 +309,11 @@ theorem contDiffOn_one_solutions (hU : IsOpen U) (hU₀ : IsOpen U₀) (hJ : IsO
     (hθ₀ : ∀ x ∈ U₀, θ (t₀, x) = x)
     (hθ : ∀ x ∈ U₀, IsIntegralCurveOn (fun t ↦ θ (t, x)) (fun _ ↦ V) J) (ht₀ : t₀ ∈ J) :
     ContDiffOn ℝ 1 θ (J ×ˢ U₀) := by
-  have hopen : IsOpen (J ×ˢ U₀) := hJ.prod hU₀
-  have hD := fun q (hq : q ∈ J ×ˢ U₀) ↦
-    hasFDerivAt_solutions hU hU₀ hJ hJc hV hmaps hθ₀ hθ ht₀ hq.1 hq.2
-  rw [show (1 : WithTop ℕ∞) = 0 + 1 from (zero_add 1).symm,
-    contDiffOn_succ_iff_fderiv_of_isOpen hopen]
-  refine ⟨fun q hq ↦ (hD q hq).differentiableAt.differentiableWithinAt, by simp, ?_⟩
-  rw [contDiffOn_zero]
   have hθc := continuousOn_solutions_of_contDiffOn hU hJ hJc hV hmaps hθ₀ hθ ht₀
-  have hsr : Continuous fun v : E ↦ (1 : ℝ →L[ℝ] ℝ).smulRight v := by
-    convert (ContinuousLinearMap.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).continuous using 1
-    ext v
-    simp
-  refine ContinuousOn.congr (f := fun q ↦ ((1 : ℝ →L[ℝ] ℝ).smulRight (V (θ q))).coprod
-      (linearSolutionOperator (fun q ↦ fderiv ℝ V (θ q)) t₀ q)) ?_
-    fun q hq ↦ (hD q hq).fderiv
-  have hcop : Continuous fun p : (ℝ →L[ℝ] E) × (E →L[ℝ] E) ↦ p.1.coprod p.2 :=
-    (ContinuousLinearMap.coprodEquivL (S := ℝ)).continuous
-  exact hcop.comp_continuousOn ((hsr.comp_continuousOn (hV.continuousOn.comp hθc hmaps)).prodMk
-    (continuousOn_linearSolutionOperator_solutions hU hU₀ hJ hJc hV hmaps hθ₀ hθ ht₀))
+  simpa using contDiffOn_succ_solutions_of_contDiffOn 0 hU hU₀ hJ hJc hV hmaps hθ₀ hθ ht₀
+    (contDiffOn_zero.mpr (hV.continuousOn.comp hθc hmaps))
+    (contDiffOn_zero.mpr
+      (continuousOn_linearSolutionOperator_solutions hU hU₀ hJ hJc hV hmaps hθ₀ hθ ht₀))
 
 /-- **The derivative solves the variational equation.** Under the hypotheses of
 `ODE.hasFDerivAt_solutions_initial`, for `t ∈ J`, `x ∈ U₀` and `v : E`, the curve
@@ -388,21 +395,8 @@ private theorem contDiffOn_nat_succ_solutions (k : ℕ) {E : Type u} [NormedAddC
         ext1
         · rfl
         · simp [F, Θ, A, ContinuousLinearMap.comp_assoc]
-    have hopen : IsOpen (J ×ˢ U₀) := hJ.prod hU₀
-    have hD := fun q (hq : q ∈ J ×ˢ U₀) ↦
-      hasFDerivAt_solutions hU hU₀ hJ hJc hV1 hmaps hθ₀ hθ ht₀ hq.1 hq.2
-    rw [show ((k + 1 + 1 : ℕ) : WithTop ℕ∞) = ((k + 1 : ℕ) : WithTop ℕ∞) + 1 by push_cast; rfl,
-      contDiffOn_succ_iff_fderiv_of_isOpen hopen]
-    refine ⟨fun q hq ↦ (hD q hq).differentiableAt.differentiableWithinAt, by simp, ?_⟩
-    refine ContDiffOn.congr (f := fun q ↦ ((1 : ℝ →L[ℝ] ℝ).smulRight (V (θ q))).coprod (W q))
-      ?_ fun q hq ↦ (hD q hq).fderiv
-    have h1 : ContDiffOn ℝ (k + 1 : ℕ) (fun q ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (V (θ q))) (J ×ˢ U₀) := by
-      have hVθ : ContDiffOn ℝ (k + 1 : ℕ) (fun q ↦ V (θ q)) (J ×ˢ U₀) :=
-        (hV.of_le (by exact_mod_cast (by omega : k + 1 ≤ k + 1 + 1))).comp hθk hmaps
-      convert (ContinuousLinearMap.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).contDiff.comp_contDiffOn hVθ
-        using 1
-      ext q
-      simp
+    have hVθ : ContDiffOn ℝ (k + 1 : ℕ) (fun q ↦ V (θ q)) (J ×ˢ U₀) :=
+      (hV.of_le (by exact_mod_cast (by omega : k + 1 ≤ k + 1 + 1))).comp hθk hmaps
     have h2 : ContDiffOn ℝ (k + 1 : ℕ) W (J ×ˢ U₀) := by
       have hι : ContDiffOn ℝ (k + 1 : ℕ)
           (fun q : ℝ × E ↦ (q.1, (q.2, ContinuousLinearMap.id ℝ E))) (J ×ˢ U₀) :=
@@ -410,7 +404,7 @@ private theorem contDiffOn_nat_succ_solutions (k : ℕ) {E : Type u} [NormedAddC
       refine (contDiff_snd.comp_contDiffOn (hΘ.comp hι fun q hq ↦ ⟨hq.1, hq.2, mem_univ _⟩)).congr
         fun q _ ↦ ?_
       simp [Θ]
-    exact (ContinuousLinearMap.coprodEquivL (S := ℝ)).contDiff.comp_contDiffOn (h1.prodMk h2)
+    exact contDiffOn_succ_solutions_of_contDiffOn (k + 1) hU hU₀ hJ hJc hV1 hmaps hθ₀ hθ ht₀ hVθ h2
 
 variable [FiniteDimensional ℝ E] {U U₀ : Set E} {J : Set ℝ} {V : E → E} {θ : ℝ × E → E} {t₀ : ℝ}
 

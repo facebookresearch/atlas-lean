@@ -72,8 +72,8 @@ namespace MathlibExt.Combinatorics.DisjunctiveRadoWanted
 open Finset
 
 -- `χ` has no monochromatic solution of `∑ u i + a v + d = w` with all values in `[0, M]`: the
--- equation translated by one, as in Dwivedi and Tripathi.
-private def NoMono (n a d M : ℕ) (χ : ℕ → Bool) : Prop :=
+-- equation translated by one, as in Dwivedi and Tripathi. Public for the two-equation module.
+def RadoNoMono (n a d M : ℕ) (χ : ℕ → Bool) : Prop :=
   ∀ (u : Fin n → ℕ) (v w : ℕ), (∀ i, u i ≤ M) → v ≤ M → w ≤ M →
     w = ∑ i, u i + a * v + d → (∀ i, χ (u i) = χ w) → χ v = χ w → False
 
@@ -96,7 +96,7 @@ private theorem sum_three (s₁ s₂ r p₁ p₂ q : ℕ) :
 
 -- A template solution: `s₁` ordinary variables at `p₁`, `s₂` at `p₂`, `r` at `q`, and `v`, `w`.
 -- If all its values have one colour `e`, the colouring has a monochromatic solution.
-private theorem tmpl {n a d M : ℕ} {χ : ℕ → Bool} (hV : NoMono n a d M χ)
+theorem RadoNoMono.false_of_template {n a d M : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono n a d M χ)
     {s₁ s₂ r p₁ p₂ q v w : ℕ} (hn : s₁ + s₂ + r = n)
     (hw : w = s₁ * p₁ + s₂ * p₂ + r * q + a * v + d)
     (b₁ : p₁ ≤ M) (b₂ : p₂ ≤ M) (bq : q ≤ M) (bv : v ≤ M) (bw : w ≤ M) {e : Bool}
@@ -113,18 +113,19 @@ private theorem tmpl {n a d M : ℕ} {χ : ℕ → Bool} (hV : NoMono n a d M χ
 private theorem force {x e : Bool} (h : x = e → False) : x = !e := by
   cases x <;> cases e <;> simp_all
 
--- If no colouring of `[0, M]` avoids monochromatic translated solutions, every colouring of
--- `[1, M + 1]` has a monochromatic solution of the original equation.
-private theorem radoGood_of_noMono {m a d M : ℕ} {c : ℤ} (hm : 2 ≤ m)
-    (hc : c = (a : ℤ) + m - 3 - d) (h : ∀ χ : ℕ → Bool, ¬ NoMono (m - 2) a d M χ) :
-    radoGood m a {c} (M + 1) := by
-  intro col
-  by_contra hcon
-  refine h (fun t => col (t + 1)) fun u v w hu hv hw hweq hcu hcv => hcon ?_
-  refine ⟨c, mem_singleton_self c, fun i => u i + 1, v + 1, w + 1,
-    fun i => mem_Icc.2 ⟨Nat.le_add_left 1 (u i), Nat.add_le_add_right (hu i) 1⟩,
-    mem_Icc.2 ⟨by omega, by omega⟩,
-    mem_Icc.2 ⟨by omega, by omega⟩, fun i => (hcu i).trans hcv.symm, hcv.symm, ?_⟩
+-- A colouring of `[1, M + 1]` with no monochromatic solution of the equation translates to a
+-- colouring of `[0, M]` with no monochromatic solution of the translated equation.
+theorem RadoNoMono.of_not_solution {m a d M : ℕ} {c : ℤ} (hm : 2 ≤ m)
+    (hc : c = (a : ℤ) + m - 3 - d) {col : ℕ → Bool}
+    (hcol : ∀ (x : Fin (m - 2) → ℕ) (y z : ℕ), (∀ i, x i ∈ Icc 1 (M + 1)) →
+      y ∈ Icc 1 (M + 1) → z ∈ Icc 1 (M + 1) → (∀ i, col (x i) = col y) → col z = col y →
+      ∑ i, (x i : ℤ) + a * y - z = c → False) :
+    RadoNoMono (m - 2) a d M (fun t => col (t + 1)) := by
+  intro u v w hu hv hw hweq hcu hcv
+  refine hcol (fun i => u i + 1) (v + 1) (w + 1)
+    (fun i => mem_Icc.2 ⟨Nat.le_add_left 1 (u i), Nat.add_le_add_right (hu i) 1⟩)
+    (mem_Icc.2 ⟨by omega, by omega⟩) (mem_Icc.2 ⟨by omega, by omega⟩)
+    (fun i => (hcu i).trans hcv.symm) hcv.symm ?_
   have hsum : ∑ i : Fin (m - 2), ((u i + 1 : ℕ) : ℤ) = ∑ i, (u i : ℤ) + ((m : ℤ) - 2) := by
     push_cast
     rw [sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
@@ -134,6 +135,16 @@ private theorem radoGood_of_noMono {m a d M : ℕ} {c : ℤ} (hm : 2 ≤ m)
   rw [hsum, hc]
   push_cast
   linarith
+
+-- If no colouring of `[0, M]` avoids monochromatic translated solutions, every colouring of
+-- `[1, M + 1]` has a monochromatic solution of the original equation.
+private theorem radoGood_of_noMono {m a d M : ℕ} {c : ℤ} (hm : 2 ≤ m)
+    (hc : c = (a : ℤ) + m - 3 - d) (h : ∀ χ : ℕ → Bool, ¬ RadoNoMono (m - 2) a d M χ) :
+    radoGood m a {c} (M + 1) := by
+  intro col
+  by_contra hcon
+  exact h _ (RadoNoMono.of_not_solution hm hc fun x y z hx hy hz hxc hzc he =>
+    hcon ⟨c, mem_singleton_self c, x, y, z, hx, hy, hz, hxc, hzc, he⟩)
 
 -- Sum bounds for `x : Fin n → ℕ`, as integers.
 private theorem sum_ge_of_ge {n : ℕ} (x : Fin n → ℕ) (lo : ℤ) (h : ∀ i, lo ≤ (x i : ℤ)) :
@@ -146,7 +157,7 @@ private theorem sum_le_of_le {n : ℕ} (x : Fin n → ℕ) (hi : ℤ) (h : ∀ i
   have := sum_le_card_nsmul univ (fun i => (x i : ℤ)) hi (fun i _ => h i)
   simpa [nsmul_eq_mul] using this
 
-private theorem sum_ge_single {n : ℕ} (x : Fin n → ℕ) (h : ∀ i, 1 ≤ x i) (j : Fin n) :
+theorem sum_ge_single {n : ℕ} (x : Fin n → ℕ) (h : ∀ i, 1 ≤ x i) (j : Fin n) :
     (x j : ℤ) + ((n : ℤ) - 1) ≤ ∑ i, (x i : ℤ) := by
   rw [← add_sum_erase univ (fun i => (x i : ℤ)) (mem_univ j)]
   have := card_nsmul_le_sum (univ.erase j) (fun i => (x i : ℤ)) 1
@@ -231,26 +242,29 @@ translated equation with `k + 1` ordinary variables, and `b = χ 0`. -/
 
 
 -- Shifting by `d`: `x, 0, …, 0, 0` and `w = x + d` force `χ (x + d) ≠ χ x` when `χ x = b`.
-private theorem shift {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem shift {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     {x : ℕ} (hx : χ x = χ 0) (hxd : x + d ≤ (a + k + 3) * d) :
     χ (x + d) = !χ 0 :=
-  force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := x) (p₂ := 0) (q := 0) (v := 0)
+  force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := x) (p₂ := 0) (q := 0)
+      (v := 0)
     (by omega) (by ring) (by omega) (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) hxd
     hx rfl rfl rfl h
 
 -- The initial forced colours (Dwivedi and Tripathi's Table 2).
-private theorem table {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ) :
+private theorem table {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ) :
     χ d = !χ 0 ∧ χ ((a + k + 2) * d) = χ 0 ∧ χ ((a + k + 1) * d) = !χ 0 ∧
       χ ((a + k + 3) * d) = !χ 0 ∧ χ (2 * d) = χ 0 := by
   have hM : ∀ j, j ≤ a + k + 3 → j * d ≤ (a + k + 3) * d := fun j hj => Nat.mul_le_mul_right d hj
   have hd' : d ≤ (a + k + 3) * d := by simpa using hM 1 (by omega)
   have T1 : χ d = !χ 0 := by simpa using shift hV (x := 0) rfl (by simpa using hd')
   have T2 : χ ((a + k + 2) * d) = χ 0 := by
-    have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := d) (p₂ := d) (q := d)
+    have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := d) (p₂ := d)
+        (q := d)
       (v := d) (w := (a + k + 2) * d) (by omega) (by ring) hd' hd' hd' hd' (hM _ (by omega))
       (e := !χ 0) T1 T1 T1 T1 h
     simpa using this
-  have T3 : χ ((a + k + 1) * d) = !χ 0 := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k)
+  have T3 : χ ((a + k + 1) * d) = !χ 0 := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0)
+      (r := k)
     (p₁ := (a + k + 1) * d) (p₂ := 0) (q := 0) (v := 0) (w := (a + k + 2) * d) (by omega)
     (by ring) (hM _ (by omega)) (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) (hM _ (by omega))
     h rfl rfl rfl T2
@@ -258,14 +272,15 @@ private theorem table {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d
     have := shift hV T2 (by rw [show (a + k + 2) * d + d = (a + k + 3) * d by ring])
     rwa [show (a + k + 2) * d + d = (a + k + 3) * d by ring] at this
   have T5 : χ (2 * d) = χ 0 := by
-    have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := 2 * d) (p₂ := d) (q := d)
+    have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := 2 * d)
+        (p₂ := d) (q := d)
       (v := d) (w := (a + k + 3) * d) (by omega) (by ring) (hM _ (by omega)) hd' hd' hd' le_rfl
       (e := !χ 0) h T1 T1 T1 T4
     simpa using this
   exact ⟨T1, T2, T3, T4, T5⟩
 
 -- The residue step: if `χ 1 = χ t = b` and `t + a ≤ d`, then `χ (t + a) = b`.
-private theorem residue {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem residue {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     (hd : 1 ≤ d) (h1 : χ 1 = χ 0) {t : ℕ} (ht : χ t = χ 0)
     (htd : t + a ≤ d) : χ (t + a) = χ 0 := by
   obtain ⟨T1, -, -, -, -⟩ := table hV
@@ -276,22 +291,25 @@ private theorem residue {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a
   have s1 : χ (1 + d) = !χ 0 := shift hV h1 (by nlinarith)
   have s2 : χ (t + d) = !χ 0 := shift hV ht (by nlinarith)
   have s3 : χ (t + a + (a + k + 2) * d) = χ 0 := by
-    have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := t + d) (p₂ := d) (q := d)
+    have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := t + d)
+        (p₂ := d) (q := d)
       (v := 1 + d) (w := t + a + (a + k + 2) * d) (by omega) (by ring) (by nlinarith) hd' hd'
       (by nlinarith) (by nlinarith) (e := !χ 0) s2 T1 T1 s1 h
     simpa using this
-  have s4 : χ (t + a + (a + k + 1) * d) = !χ 0 := force fun h => tmpl hV (s₁ := 1) (s₂ := 0)
+  have s4 : χ (t + a + (a + k + 1) * d) = !χ 0 := force fun h => hV.false_of_template (s₁ := 1)
+      (s₂ := 0)
     (r := k) (p₁ := t + a + (a + k + 1) * d) (p₂ := 0) (q := 0) (v := 0)
     (w := t + a + (a + k + 2) * d) (by omega) (by ring) (by nlinarith) (Nat.zero_le _)
     (Nat.zero_le _) (Nat.zero_le _) (by nlinarith) h rfl rfl rfl s3
-  have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := t + a) (p₂ := d) (q := d)
+  have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := t + a) (p₂ := d)
+      (q := d)
     (v := d) (w := t + a + (a + k + 1) * d) (by omega) (by ring) (by nlinarith) hd' hd' hd'
     (by nlinarith) (e := !χ 0) h T1 T1 T1 s4
   simpa using this
 
 -- The upward step with a helper value `s` of colour `!b` and `a s ≤ d`… in the form used when
 -- `χ 1 = !b` (`s = 1`): from `χ (J d) = !b` with `J ≤ a` follows `χ ((J + 1) d) = b`.
-private theorem upStep {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem upStep {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     (hd : 1 ≤ d) (had : a ≤ d) (h1 : χ 1 = !χ 0) {J : ℕ} (hJa : J ≤ a)
     (hJ : χ (J * d) = !χ 0) : χ ((J + 1) * d) = χ 0 := by
   obtain ⟨T1, -, -, -, -⟩ := table hV
@@ -301,34 +319,38 @@ private theorem upStep {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a 
     nlinarith
   have hb1 : 1 ≤ (a + k + 3) * d := by nlinarith
   have s1 : χ (a + (J + k + 1) * d) = χ 0 := by
-    have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := J * d) (p₂ := d) (q := d)
+    have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := J * d)
+        (p₂ := d) (q := d)
       (v := 1) (w := a + (J + k + 1) * d) (by omega) (by ring) (by nlinarith) hd' hd' hb1
       (by nlinarith) (e := !χ 0) hJ T1 T1 h1 h
     simpa using this
   have s2 : χ (a + (J + k + 2) * d) = !χ 0 := by
     have := shift hV s1 (by nlinarith)
     rwa [show a + (J + k + 1) * d + d = a + (J + k + 2) * d by ring] at this
-  have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := (J + 1) * d) (p₂ := d)
+  have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := (J + 1) * d)
+      (p₂ := d)
     (q := d) (v := 1) (w := a + (J + k + 2) * d) (by omega) (by ring) (by nlinarith) hd' hd' hb1
     hb (e := !χ 0) h T1 T1 h1 s2
   simpa using this
 
 -- The upward step with a helper value `t` of colour `!b` and `(a + k) t ≤ d`: from
 -- `χ (J d) = !b` with `J ≤ a + k` follows `χ ((J + 1) d) = b`.
-private theorem upStepT {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem upStepT {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     (hd : 1 ≤ d) {t : ℕ} (ht : χ t = !χ 0) (ht1 : t ≤ d) (htd : (a + k) * t ≤ d) {J : ℕ}
     (hJ' : J ≤ a + k) (hJ : χ (J * d) = !χ 0) : χ ((J + 1) * d) = χ 0 := by
   have htM : t ≤ (a + k + 3) * d := le_trans ht1 (by nlinarith)
   have hb : (J + 2) * d + (a + k) * t ≤ (a + k + 3) * d := by nlinarith
   have s1 : χ ((J + 1) * d + (a + k) * t) = χ 0 := by
-    have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := J * d) (p₂ := t) (q := t)
+    have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := J * d)
+        (p₂ := t) (q := t)
       (v := t) (w := (J + 1) * d + (a + k) * t) (by omega) (by ring) (by nlinarith) htM htM htM
       (by nlinarith) (e := !χ 0) hJ ht ht ht h
     simpa using this
   have s2 : χ ((J + 2) * d + (a + k) * t) = !χ 0 := by
     have := shift hV s1 (by nlinarith)
     rwa [show (J + 1) * d + (a + k) * t + d = (J + 2) * d + (a + k) * t by ring] at this
-  have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := k) (p₁ := (J + 1) * d) (p₂ := t)
+  have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := k) (p₁ := (J + 1) * d)
+      (p₂ := t)
     (q := t) (v := t) (w := (J + 2) * d + (a + k) * t) (by omega) (by ring) (by nlinarith) htM
     htM htM hb (e := !χ 0) h ht ht ht s2
   simpa using this
@@ -336,7 +358,7 @@ private theorem upStepT {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a
 
 -- The downward step for `m = 3` (`k = 0`), with a helper value `t` of colour `!b`: from
 -- `χ ((2 j + 1) d) = !b`, `1 ≤ j` and `a t ≤ 2 j d` follows `χ ((2 j + 2) d) = b`.
-private theorem downStep {a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (0 + 1) a d ((a + 0 + 3) * d) χ)
+private theorem downStep {a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (0 + 1) a d ((a + 0 + 3) * d) χ)
     {t : ℕ} (ht : χ t = !χ 0) (ht1 : t ≤ d) {j : ℕ} (hja : 2 * j + 1 ≤ a)
     (hat : a * t ≤ 2 * j * d) (hJ : χ ((2 * j + 1) * d) = !χ 0) :
     χ ((2 * j + 2) * d) = χ 0 := by
@@ -346,18 +368,20 @@ private theorem downStep {a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (0 + 1) a 
   have htM : t ≤ (a + 0 + 3) * d := le_trans ht1 (by nlinarith)
   have hPM : P ≤ (a + 0 + 3) * d := by nlinarith
   have s1 : χ P = χ 0 := by
-    have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := 0) (p₁ := P) (p₂ := t) (q := t)
+    have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := 0) (p₁ := P) (p₂ := t)
+        (q := t)
       (v := t) (w := (2 * j + 1) * d) (by omega) (by nlinarith) hPM htM htM htM hb1
       (e := !χ 0) h ht ht ht hJ
     simpa using this
   have s2 : χ (P + d) = !χ 0 := shift hV s1 (by nlinarith)
-  have := force fun h => tmpl hV (s₁ := 1) (s₂ := 0) (r := 0) (p₁ := P + d) (p₂ := t) (q := t)
+  have := force fun h => hV.false_of_template (s₁ := 1) (s₂ := 0) (r := 0) (p₁ := P + d) (p₂ := t)
+      (q := t)
     (v := t) (w := (2 * j + 2) * d) (by omega) (by nlinarith) (by nlinarith) htM htM htM hb
     (e := !χ 0) s2 ht ht ht h
   simpa using this
 
 -- When `χ 1 = !b`, the multiples of `d` alternate in colour up to `(a + 1) d`.
-private theorem upInd {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem upInd {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     (hd : 1 ≤ d) (had : a ≤ d) (h1 : χ 1 = !χ 0) :
     ∀ j, 2 * j + 1 ≤ a → χ ((2 * j + 1) * d) = !χ 0 ∧ χ ((2 * j + 2) * d) = χ 0 := by
   obtain ⟨T1, -, -, -, -⟩ := table hV
@@ -379,7 +403,8 @@ private theorem upInd {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d
 
 -- When `χ 1 = b` and every `t ∈ [2, a - 1]` has colour `b`, the residue step reaches `d`, whose
 -- colour is `!b`: a contradiction.
-private theorem chainClose {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem chainClose {k a d : ℕ} {χ : ℕ → Bool}
+    (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     (hd : 1 ≤ d) (ha : 1 ≤ a) (h1 : χ 1 = χ 0) (hsmall : ∀ t, 2 ≤ t → t + 1 ≤ a → χ t = χ 0) :
     False := by
   obtain ⟨T1, -, -, -, -⟩ := table hV
@@ -405,17 +430,18 @@ private theorem chainClose {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1
   cases h : χ 0 <;> simp_all
 
 -- `m ≥ a + 2`: copies of `2 d`, zeros and `w = (a + m - 1) d` give a monochromatic solution.
-private theorem closeA {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem closeA {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     (hpar : (a + k + 1) % 2 = 0) (hak : a ≤ k + 1) : False := by
   obtain ⟨-, T2, -, -, T5⟩ := table hV
   obtain ⟨h, h2⟩ : ∃ h, 2 * h = a + k + 1 := ⟨(a + k + 1) / 2, by omega⟩
-  exact tmpl hV (s₁ := h) (s₂ := 0) (r := k + 1 - h) (p₁ := 2 * d) (p₂ := 0) (q := 0) (v := 0)
+  exact hV.false_of_template (s₁ := h) (s₂ := 0) (r := k + 1 - h) (p₁ := 2 * d) (p₂ := 0) (q := 0)
+      (v := 0)
     (w := (a + k + 2) * d) (by omega) (by rw [show h * (2 * d) = 2 * h * d by ring, h2]; ring)
     (Nat.mul_le_mul_right d (by omega)) (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _)
     (Nat.mul_le_mul_right d (by omega)) T5 rfl rfl rfl T2
 
 -- `m = 3`: Dwivedi and Tripathi (2020), Theorem 3.
-private theorem closeB {a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (0 + 1) a d ((a + 0 + 3) * d) χ)
+private theorem closeB {a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (0 + 1) a d ((a + 0 + 3) * d) χ)
     (hd : 1 ≤ d) (hodd : a % 2 = 1) (ha : 3 ≤ a) (hd2 : a * (a - 1) ≤ 2 * d) : False := by
   obtain ⟨T1, -, T3, -, T5⟩ := table hV
   have had : a ≤ d := by
@@ -455,7 +481,7 @@ private theorem closeB {a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (0 + 1) a d 
     cases h : χ 0 <;> simp_all
 
 -- `4 ≤ m ≤ a`: Dwivedi and Tripathi (2022), Theorem 6.
-private theorem closeC {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a d ((a + k + 3) * d) χ)
+private theorem closeC {k a d : ℕ} {χ : ℕ → Bool} (hV : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ)
     (hd : 1 ≤ d) (hpar : (a + k + 1) % 2 = 0) (hk : 1 ≤ k) (hka : k + 3 ≤ a)
     (hdk : (a + k) * (a - 1) < d) : False := by
   obtain ⟨T1, T2, T3, -, -⟩ := table hV
@@ -495,7 +521,7 @@ private theorem closeC {k a d : ℕ} {χ : ℕ → Bool} (hV : NoMono (k + 1) a 
     have c₁ := heven (a / 2) (by omega)
     have c₂ := heven ((a + k + 1 - 2 * (a / 2)) / 2) (by omega)
     rw [show 2 * ((a + k + 1 - 2 * (a / 2)) / 2) = a + k + 1 - 2 * (a / 2) by omega] at c₂
-    exact tmpl hV (s₁ := 1) (s₂ := 1) (r := k - 1) (p₁ := 2 * (a / 2) * d)
+    exact hV.false_of_template (s₁ := 1) (s₂ := 1) (r := k - 1) (p₁ := 2 * (a / 2) * d)
       (p₂ := (a + k + 1 - 2 * (a / 2)) * d) (q := 0) (v := 0) (w := (a + k + 2) * d) (by omega)
       (by
         have : 2 * (a / 2) + (a + k + 1 - 2 * (a / 2)) = a + k + 1 := by omega
@@ -572,7 +598,7 @@ theorem isLeast_disjRadoSet_single (a m : ℕ) (c : ℤ) (ha : 3 ≤ a) (hm : 3 
   rw [hN]
   refine ⟨⟨by omega, ?_⟩, fun R hR => ?_⟩
   · refine radoGood_of_noMono (by omega) (by rw [hdz]; push_cast; ring) fun χ hV => ?_
-    have hV' : NoMono (k + 1) a d ((a + k + 3) * d) χ := by
+    have hV' : RadoNoMono (k + 1) a d ((a + k + 3) * d) χ := by
       rw [show k + 3 - 2 = k + 1 by omega, show (a + (k + 3)) * d = (a + k + 3) * d by ring] at hV
       exact hV
     rcases hcase with ⟨rfl, hodd, hd2⟩ | ⟨hk, hdk⟩

@@ -128,11 +128,8 @@ section SpecLemmas
 
 private theorem SpecMap_cancel {R F Y : CommRingCat.{u}} (j : R ⟶ F) (hj : Function.Injective j)
     (u v : Spec R ⟶ Spec Y) (h : Spec.map j ≫ u = Spec.map j ≫ v) : u = v := by
-  have : Mono j := ConcreteCategory.mono_of_injective j hj
-  rw [← Spec.map_preimage u, ← Spec.map_preimage v, ← Spec.map_comp, ← Spec.map_comp] at h
-  have h' := Spec.map_injective h
-  rw [cancel_mono] at h'
-  rw [← Spec.map_preimage u, ← Spec.map_preimage v, h']
+  exact AlgebraicGeometry.eq_of_SpecMap_comp_eq_of_isAffineOpen j hj ⊤
+    (isAffineOpen_top (Spec Y)) (by simp) (by simp) h
 
 private theorem fromSpecStalk_comp {X : Scheme.{u}} {A : CommRingCat.{u}} (f : X ⟶ Spec A) (x : X) :
     X.fromSpecStalk x ≫ f =
@@ -527,13 +524,9 @@ private theorem liftStruct_eq_of_mem_range {A : Type u} [CommRing A]
   have hF : Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ m₁ =
       Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ m₂ := by
     rw [← cancel_mono ιA, Category.assoc, Category.assoc, e₁, e₂, l₁.fac_left, l₂.fac_left]
-  have : Mono (CommRingCat.ofHom (algebraMap S.R S.K)) :=
-    ConcreteCategory.mono_of_injective _ (IsFractionRing.injective S.R S.K)
-  have hm : m₁ = m₂ := by
-    rw [← Spec.map_preimage m₁, ← Spec.map_preimage m₂, ← Spec.map_comp, ← Spec.map_comp] at hF
-    have := Spec.map_injective hF
-    rw [cancel_mono] at this
-    rw [← Spec.map_preimage m₁, ← Spec.map_preimage m₂, this]
+  have hm : m₁ = m₂ :=
+    SpecMap_cancel (CommRingCat.ofHom (algebraMap S.R S.K)) (IsFractionRing.injective S.R S.K)
+      m₁ m₂ hF
   ext
   rw [← e₁, ← e₂, hm]
 

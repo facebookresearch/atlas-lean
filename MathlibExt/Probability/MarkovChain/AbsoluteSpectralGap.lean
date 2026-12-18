@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.ENNReal.Inv
 public import MathlibExt.Probability.DirichletForm.SpectralGap
@@ -312,14 +313,18 @@ theorem absoluteGap_nonneg
     exact div_le_one_of_le₀ hpair hA
   · norm_num
 
-private noncomputable def weightedCoordinates {π : S → ℝ} (hπ : ∀ x, 0 < π x) :
+/-- For strictly positive weights `π` on a finite set, send `f` to the Euclidean vector with
+coordinate `√(π x) * f x` at each state `x`. -/
+noncomputable def weightedCoordinates {π : S → ℝ} (hπ : ∀ x, 0 < π x) :
     (S → ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ S :=
   (LinearEquiv.piCongrRight fun x =>
     LinearEquiv.smulOfNeZero ℝ ℝ (√(π x)) (Real.sqrt_pos.2 (hπ x)).ne').trans
       (WithLp.linearEquiv 2 ℝ (S → ℝ)).symm
 
 open scoped RealInnerProductSpace in
-private theorem inner_weightedCoordinates {π : S → ℝ} (hπ : ∀ x, 0 < π x)
+/-- For strictly positive weights `π`, the Euclidean inner product of the scaled coordinates
+of `f` and `g` equals their weighted pairing `∑ x, π x * f x * g x`. -/
+theorem inner_weightedCoordinates {π : S → ℝ} (hπ : ∀ x, 0 < π x)
     (f g : S → ℝ) :
     ⟪weightedCoordinates hπ f, weightedCoordinates hπ g⟫ = weightedPairing π f g := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, weightedPairing, dotProduct]

@@ -193,31 +193,25 @@ theorem markEvent_isMiss (R : EvictionRule α) (s : MarkState α k) (p : α) :
   unfold markEvent
   split_ifs with hp <;> simp [hp]
 
+/-- If a request misses a full cache of positive capacity and does not start a new phase, its
+phase check leaves the existing marks unchanged. -/
+private theorem phaseMarks_of_not_startsPhase (s : MarkState α k) {p : α} (hp : p ∉ s.cache.1)
+    (hfull : ¬s.cache.1.length < k) (hk : k ≠ 0) (h : ¬StartsPhase s p) :
+    phaseMarks s.cache.1 s.marked = s.marked :=
+  ite_eq_right fun hall => h ⟨hp, by omega, Nat.pos_of_ne_zero hk, hall⟩
+
 /-- **A marking algorithm never evicts a marked page**: an evicted page was cached and, unless
 the request started a new phase, which erases every mark, it was unmarked. -/
 theorem markEvent_victim (R : EvictionRule α) (s : MarkState α k) (p : α) {v : α}
     (hv : markEvent R s p = .miss p (some v)) :
     v ∈ s.cache.1 ∧ (¬StartsPhase s p → v ∉ s.marked) := by
   unfold markEvent at hv
-  by_cases hp : p ∈ s.cache.1
-  · rw [ite_eq_left hp] at hv
-    exact absurd hv (by simp)
-  rw [ite_eq_right hp] at hv
-  by_cases hfull : s.cache.1.length < k
-  · rw [dite_eq_left hfull] at hv
-    exact absurd hv (by simp)
-  rw [dite_eq_right hfull] at hv
-  by_cases hk : k = 0
-  · rw [dite_eq_left hk] at hv
-    exact absurd hv (by simp)
-  rw [dite_eq_right hk] at hv
-  obtain rfl : victim R s hfull hk = v := by
-    simpa using hv
-  refine ⟨(mem_unmarked.1 (victim_mem_unmarked R s hfull hk)).1, fun hnew => ?_⟩
-  have hnot : ¬∀ q ∈ s.cache.1, q ∈ s.marked := fun hall =>
-    hnew ⟨hp, by omega, Nat.pos_of_ne_zero hk, hall⟩
-  have h := (mem_unmarked.1 (victim_mem_unmarked R s hfull hk)).2
-  rwa [phaseMarks, ite_eq_right hnot] at h
+  split_ifs at hv with hp hfull hk <;> simp at hv
+  subst hv
+  have h := mem_unmarked.1 (victim_mem_unmarked R s hfull hk)
+  refine ⟨h.1, fun hnew => ?_⟩
+  rw [← phaseMarks_of_not_startsPhase s hp hfull hk hnew]
+  exact h.2
 
 /-- A hit keeps the cache and marks the page. -/
 theorem markStep_of_mem (R : EvictionRule α) (s : MarkState α k) {p : α} (hp : p ∈ s.cache.1) :
@@ -240,55 +234,34 @@ theorem markStep_marked_of_startsPhase (R : EvictionRule α) (s : MarkState α k
 theorem mem_marked_markStep (R : EvictionRule α) (s : MarkState α k) (p : α) (hk : 0 < k) :
     p ∈ (markStep R s p).marked := by
   unfold markStep
-  by_cases hp : p ∈ s.cache.1
-  · rw [dite_eq_left hp]
-    exact Finset.mem_insert_self p _
-  rw [dite_eq_right hp]
-  by_cases hfull : s.cache.1.length < k
-  · rw [dite_eq_left hfull]
-    exact Finset.mem_insert_self p _
-  rw [dite_eq_right hfull, dite_eq_right (by omega)]
-  exact Finset.mem_insert_self p _
+  split_ifs
+  · exact Finset.mem_insert_self p _
+  · exact Finset.mem_insert_self p _
+  · omega
+  · exact Finset.mem_insert_self p _
 
 /-- Unless it starts a new phase, a step keeps every mark. -/
 theorem marked_subset_markStep (R : EvictionRule α) (s : MarkState α k) (p : α)
     (h : ¬StartsPhase s p) : s.marked ⊆ (markStep R s p).marked := by
   unfold markStep
-  by_cases hp : p ∈ s.cache.1
-  · rw [dite_eq_left hp]
+  split_ifs with hp hfull hk
+  · exact Finset.subset_insert p _
+  · exact Finset.subset_insert p _
+  · exact Finset.Subset.refl _
+  · simp only [phaseMarks_of_not_startsPhase s hp hfull hk h]
     exact Finset.subset_insert p _
-  rw [dite_eq_right hp]
-  by_cases hfull : s.cache.1.length < k
-  · rw [dite_eq_left hfull]
-    exact Finset.subset_insert p _
-  rw [dite_eq_right hfull]
-  by_cases hk : k = 0
-  · rw [dite_eq_left hk]
-  rw [dite_eq_right hk]
-  have hnot : ¬∀ q ∈ s.cache.1, q ∈ s.marked := fun hall =>
-    h ⟨hp, by omega, Nat.pos_of_ne_zero hk, hall⟩
-  simp only [phaseMarks, ite_eq_right hnot]
-  exact Finset.subset_insert p _
 
 /-- **Each step is a legal transition** of the cache system `cacheLTS k`. -/
 theorem markStep_tr (R : EvictionRule α) (s : MarkState α k) (p : α) :
     (cacheLTS k).Tr s.cache.1 (markEvent R s p) (markStep R s p).cache.1 := by
   unfold markEvent markStep
-  by_cases hp : p ∈ s.cache.1
-  · rw [ite_eq_left hp, dite_eq_left hp]
-    exact ⟨hp, List.Perm.refl _⟩
-  rw [ite_eq_right hp, dite_eq_right hp]
-  by_cases hfull : s.cache.1.length < k
-  · rw [dite_eq_left hfull, dite_eq_left hfull]
-    exact ⟨hp, Or.inr ⟨hfull, List.Perm.refl _⟩⟩
-  rw [dite_eq_right hfull, dite_eq_right hfull]
-  by_cases hk : k = 0
-  · rw [dite_eq_left hk, dite_eq_left hk]
-    have hnil : s.cache.1 = [] := List.eq_nil_of_length_eq_zero (by have := s.cache.2.2; omega)
+  split_ifs with hp hfull hk
+  · exact ⟨hp, List.Perm.refl _⟩
+  · exact ⟨hp, Or.inr ⟨hfull, List.Perm.refl _⟩⟩
+  · have hnil : s.cache.1 = [] := List.eq_nil_of_length_eq_zero (by have := s.cache.2.2; omega)
     exact ⟨hp, Or.inl ⟨hk, hnil, hnil⟩⟩
-  rw [dite_eq_right hk, dite_eq_right hk]
-  exact ⟨Nat.pos_of_ne_zero hk, hp, by have := s.cache.2.2; omega,
-    (mem_unmarked.1 (victim_mem_unmarked R s hfull hk)).1, List.Perm.refl _⟩
+  · exact ⟨Nat.pos_of_ne_zero hk, hp, by have := s.cache.2.2; omega,
+      (mem_unmarked.1 (victim_mem_unmarked R s hfull hk)).1, List.Perm.refl _⟩
 
 /-! ## Request sequences -/
 

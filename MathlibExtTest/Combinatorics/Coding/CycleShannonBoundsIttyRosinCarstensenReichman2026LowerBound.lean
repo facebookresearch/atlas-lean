@@ -14,7 +14,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # A strict improvement over the Polak–Schrijver rate
 
-The tenth-root bound strictly exceeds the earlier fifth-root bound from 367 words.
+The tenth-root bound strictly exceeds the earlier fifth-root bound from 367 words, and the
+tenth-power code has more than `367 ^ 2` words.
 
 Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, exact tenth-root rate.
 -/
@@ -32,6 +33,10 @@ example : ENNReal.rpow 367 ((5 : ℝ)⁻¹) < shannonCapacityCycle 7 := by
     ((134753 : ENNReal) ^ ((10 : ℝ)⁻¹)) ^ (10 : ℝ)
   rw [← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
   norm_num
+
+example : ∃ A : Finset (Fin 10 → ZMod 7), IsCycleCode 7 A ∧ 367 ^ 2 < A.card := by
+  obtain ⟨A, hA, hcard⟩ := ittyRosinCarstensenReichman2026Construction
+  exact ⟨A, hA, by rw [hcard]; decide⟩
 
 end CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
 end MathlibExtTest.Combinatorics.Coding

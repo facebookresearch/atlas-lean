@@ -40,6 +40,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStu
 public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanSzQMZV
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV
+public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceCircOneEqSpanBracketOkounkovBz
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -321,20 +322,6 @@ public theorem szQMZVWord_szWord_singleton (k : ℕ) :
   rw [szIndexOfWordAux_replicate_append]
   simp [szIndexOfWordAux]
 
-/-- **Stuffle product formula for Schlesinger–Zudilin qMZVs.** Write $\zeta_q^{SZ}$ for the
-Schlesinger–Zudilin qMZV. Let $v$ and $w$ be finite lists of natural numbers that are
-SZ-admissible, that is, each is empty or has first entry at least $1$. Then
-$$\zeta_q^{SZ}(v)\,\zeta_q^{SZ}(w) = \sum_{u} \zeta_q^{SZ}(u),$$
-where $u$ runs, counted with multiplicity, over the terms of the stuffle product $v \ast w$: the
-quasi-shuffle product of $v$ and $w$ as words in the alphabet $\mathbb{N}$ with the product of
-letters $a \diamond b = a + b$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 2 (`integers-2024-A6-thm-2`). -/
-public theorem_wanted szQMZV_mul_eq_sum_stuffle (v w : List ℕ)
-    (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) (hw : ∀ k₁ ∈ w.head?, 1 ≤ k₁) :
-    szQMZV v * szQMZV w = ((quasiShuffle (fun a b => [a + b]) v w).map szQMZV).sum
-
 /-- **Analytic properties of general qMZVs.** Let $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of an
 integer $k_j \ge 1$ and a polynomial $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every
 $j$ and $Q_1(0) = 0$, and write the general qMZV as
@@ -363,21 +350,6 @@ public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × 
         (nhds (multipleZetaValue (kQ.map Prod.fst) *
           ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
 
-/-- **Eulerian q-series.** For natural numbers $k$ and $m \ge 1$, the Eulerian $q$-series is
-$$
-\sum_{n \ge 1} \frac{n^{k-1}}{(k-1)!} \, q^{mn},
-$$
-the inner sum of a bi-bracket; here $k - 1$ is read as $0$ when $k = 0$. For $m = 0$ the series
-is defined to be $0$.
-
-For $k, m \ge 1$ it equals $P_k(q^m)/(1 - q^m)^k$, where $P_k$ is the $k$-th Eulerian polynomial.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition-Proposition of bi-brackets (Eulerian polynomials). -/
-public noncomputable def eulerianQSeries (k m : ℕ) : ℚ⟦X⟧ :=
-  PowerSeries.mk fun e =>
-    if 0 < e ∧ m ∣ e then ((e / m : ℕ) : ℚ) ^ (k - 1) / (k - 1).factorial else 0
-
 /-- **Coefficients of the Eulerian q-series.** For natural numbers $k$, $m$ and $n$ with $m > 0$
 and $n > 0$, the coefficient of $q^{mn}$ in the Eulerian $q$-series
 $\sum_{\ell \ge 1} \frac{\ell^{k-1}}{(k-1)!} q^{m\ell}$ is $\frac{n^{k-1}}{(k-1)!}$, where $k - 1$
@@ -388,39 +360,6 @@ Definition-Proposition of bi-brackets. -/
 public theorem coeff_mul_eulerianQSeries (k m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
     coeff (m * n) (eulerianQSeries k m) = (n : ℚ) ^ (k - 1) / (k - 1).factorial := by
   simp [eulerianQSeries, Nat.mul_pos hm hn, Nat.mul_div_cancel_left n hm]
-
-/-- **Partial sums of bi-brackets.** For pairs $(k_1, d_1), \dots, (k_r, d_r)$ of natural numbers
-and a bound $M \in \mathbb{N}$, the partial bi-bracket is the $q$-series
-$$
-\sum_{M > m_1 > \dots > m_r > 0} \, \prod_{j=1}^{r} \frac{m_j^{d_j}}{d_j!} E_{k_j}(m_j),
-$$
-where $E_k(m) = \sum_{n \ge 1} \frac{n^{k-1}}{(k-1)!} q^{mn}$ is the Eulerian $q$-series (with
-$k - 1$ read as $0$ when $k = 0$). For $r = 0$ it is $1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition-Proposition of bi-brackets (defining sum truncated at `m₁ < M`). -/
-public noncomputable def biBracketPartial : List (ℕ × ℕ) → ℕ → ℚ⟦X⟧
-  | [], _ => 1
-  | (k, d) :: kd, M => ∑ m ∈ Finset.Ioo 0 M,
-      ((m : ℚ) ^ d / d.factorial) • (eulerianQSeries k m * biBracketPartial kd m)
-
-/-- **Bi-brackets.** For integers $k_1, \dots, k_r \ge 1$ and $d_1, \dots, d_r \ge 0$, the
-bi-bracket is the $q$-series
-$$
-g(k_1, \dots, k_r; d_1, \dots, d_r) =
-\sum_{m_1 > \dots > m_r > 0} \, \sum_{n_1, \dots, n_r > 0} \, \prod_{j=1}^{r}
-\frac{m_j^{d_j}}{d_j!} \frac{n_j^{k_j - 1}}{(k_j - 1)!} \, q^{m_1 n_1 + \dots + m_r n_r},
-$$
-and $g(\varnothing; \varnothing) = 1$. The summands with $m_1 > N$ have $q$-adic order greater
-than $N$, so the coefficient of $q^N$ is that of the finite partial sum over $m_1 \le N$; this
-is how the series is defined.
-
-The same formula, with $k_j - 1$ read as $0$, defines a value when some $k_j = 0$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition-Proposition of bi-brackets (after Bachmann). -/
-public noncomputable def biBracket (kd : List (ℕ × ℕ)) : ℚ⟦X⟧ :=
-  PowerSeries.mk fun N => coeff N (biBracketPartial kd (N + 1))
 
 /-- **Empty bi-bracket.** The bi-bracket of the empty index is $1$:
 $g(\varnothing; \varnothing) = 1$.
@@ -594,25 +533,6 @@ public theorem_wanted biBracketGen_eq_szGen_subst (r : ℕ) :
               PowerSeries.subst (MvPowerSeries.X (Sum.inr i) :
                 MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) logOneAddSeries))
         (biBracketGen r)
-
-/-- **Brackets, Okounkov qMZVs and Bradley–Zhao qMZVs span $\mathcal{Z}^\circ_{q,1}$.** For an
-index $k = (k_1, \dots, k_r)$ of natural numbers let $g(k) = g(k_1, \dots, k_r; 0, \dots, 0)$ be
-the bracket, that is, the bi-bracket with all $d_j = 0$, and let $\zeta_q^{\mathrm{Oko}}(k)$ and
-$\zeta_q^{BZ}(k)$ be the Okounkov and Bradley–Zhao qMZVs. Then the space
-$\mathcal{Z}^\circ_{q,1}$ equals the $\mathbb{Q}$-linear span of the brackets $g(k)$, equals the
-$\mathbb{Q}$-linear span of the Okounkov qMZVs $\zeta_q^{\mathrm{Oko}}(k)$, and equals the
-$\mathbb{Q}$-linear span of the Bradley–Zhao qMZVs $\zeta_q^{BZ}(k)$, where in each case $k$ runs
-over all indices of length $r \ge 0$ with every $k_i \ge 2$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 16 (`integers-2024-A6-prop-16`). -/
-public theorem_wanted qMZVSpaceCirc_one_eq_span_bracket_okounkov_bz :
-    qMZVSpaceCirc 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ kᵢ ∈ k, 2 ≤ kᵢ) ∧ f = biBracket (k.map fun kᵢ => (kᵢ, 0))} ∧
-      qMZVSpaceCirc 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ kᵢ ∈ k, 2 ≤ kᵢ) ∧ f = okounkovQMZV k} ∧
-      qMZVSpaceCirc 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ kᵢ ∈ k, 2 ≤ kᵢ) ∧ f = bzQMZV k}
 
 /-- **Weighted quasi-shuffle product.** Let $A$ be an alphabet and let $d$ assign to any two
 letters $a, b \in A$ a finite formal $\mathbb{Q}$-linear combination

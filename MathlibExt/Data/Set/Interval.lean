@@ -28,8 +28,9 @@ noncomputable instance instFintypeElemInterIioOfLocallyFiniteOrderBot_mathlibExt
     [LocallyFiniteOrderBot β] : Fintype (S ∩ Iio b : Set β) :=
   (Set.finite_Iio b |>.inter_of_right S).fintype
 
-noncomputable instance instFintypeElemInterIccOfLocallyFiniteOrderOfOrderBot_mathlibExt
-    [LocallyFiniteOrder β] [OrderBot β] : Fintype (S ∩ Icc a b : Set β) :=
+noncomputable instance (priority := low)
+    instFintypeElemInterIccOfLocallyFiniteOrderOfOrderBot_mathlibExt
+    [LocallyFiniteOrder β] : Fintype (S ∩ Icc a b : Set β) :=
   (Set.finite_Icc a b |>.inter_of_right S).fintype
 
 end Set

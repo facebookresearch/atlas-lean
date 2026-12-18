@@ -57,13 +57,17 @@ theorem map_proj (f : Hom e₁ e₂) (x : e₁.E) :
     e₂.proj.hom (f.hom x) = e₁.proj.hom x := by
   simpa using congrArg (fun h : e₁.E ⟶ S => h.hom x) f.comm
 
+/-- An element lies in the kernel of a framed extension iff its projection vanishes. -/
+private theorem _root_.CommAlgCat.FramedSquareZeroExtension.mem_ker_iff
+    (e : FramedSquareZeroExtension S M) (x : e.E) : x ∈ e.ker ↔ e.proj.hom x = 0 := by
+  rw [e.ker_eq, RingHom.mem_ker]
+  rfl
+
 /-- A framed morphism maps the kernel of its source into the target kernel. -/
 theorem ker_mem (f : Hom e₁ e₂) (x : e₁.E) (hx : x ∈ e₁.ker) :
     f.hom x ∈ e₂.ker := by
-  rw [e₂.ker_eq, RingHom.mem_ker]
-  change e₂.proj.hom (f.hom x) = 0
-  rw [f.map_proj]
-  exact RingHom.mem_ker.mp (e₁.ker_eq ▸ hx)
+  rw [e₂.mem_ker_iff, f.map_proj]
+  exact (e₁.mem_ker_iff x).1 hx
 
 /-- The identity algebra map defines the identity framed morphism. -/
 def id (e : FramedSquareZeroExtension S M) : Hom e e where
@@ -91,26 +95,24 @@ theorem id_hom (e : FramedSquareZeroExtension S M) : (id e).hom = 𝟙 e.E := rf
 theorem comp_hom (f : Hom e₁ e₂) (g : Hom e₂ e₃) :
     (f.comp g).hom = f.hom ≫ g.hom := rfl
 
+/-- On a kernel element `x`, a framed morphism agrees with the source framing of `x`
+followed by the inverse of the target framing. -/
+private theorem hom_ker (f : Hom e₁ e₂) (x : e₁.ker) :
+    f.hom x.val = (e₂.kerIso.symm (e₁.kerIso x)).val := by
+  rw [← f.frame x (f.ker_mem x.val x.property), LinearEquiv.symm_apply_apply]
+
 /-- Every framed morphism is injective on the extending algebra. -/
 theorem injective (f : Hom e₁ e₂) : Function.Injective f.hom := by
   intro x y hxy
   have hproj : e₁.proj.hom x = e₁.proj.hom y := by
     rw [← f.map_proj x, ← f.map_proj y, hxy]
   have hz : x - y ∈ e₁.ker := by
-    rw [e₁.ker_eq, RingHom.mem_ker]
-    change e₁.proj.hom (x - y) = 0
-    rw [map_sub, hproj, sub_self]
+    rw [e₁.mem_ker_iff, map_sub, hproj, sub_self]
   have hmap : f.hom (x - y) = 0 := by
     change f.hom.hom (x - y) = 0
     rw [map_sub, hxy, sub_self]
-  have hz' := f.ker_mem (x - y) hz
-  have hframe := f.frame ⟨x - y, hz⟩ hz'
-  have hzero : (⟨f.hom (x - y), hz'⟩ : e₂.ker) = 0 :=
-    Subtype.ext hmap
-  have hframed : e₁.kerIso ⟨x - y, hz⟩ = 0 := by
-    rw [← hframe, hzero, e₂.kerIso.map_zero]
-  have hkernel : (⟨x - y, hz⟩ : e₁.ker) = 0 :=
-    e₁.kerIso.injective (hframed.trans e₁.kerIso.map_zero.symm)
+  have hkernel : (⟨x - y, hz⟩ : e₁.ker) = 0 := by
+    simpa [hmap] using (f.hom_ker ⟨x - y, hz⟩).symm
   exact sub_eq_zero.mp (congrArg Subtype.val hkernel)
 
 /-- Every framed morphism is surjective on the extending algebra. -/
@@ -118,18 +120,11 @@ theorem surjective (f : Hom e₁ e₂) : Function.Surjective f.hom := by
   intro y
   obtain ⟨x, hx⟩ := e₁.proj_surj (e₂.proj.hom y)
   have hy : y - f.hom x ∈ e₂.ker := by
-    rw [e₂.ker_eq, RingHom.mem_ker]
-    change e₂.proj.hom (y - f.hom x) = 0
-    rw [map_sub, f.map_proj x, hx, sub_self]
+    rw [e₂.mem_ker_iff, map_sub, f.map_proj x, hx, sub_self]
   let t : e₂.ker := ⟨y - f.hom x, hy⟩
   let z : e₁.ker := e₁.kerIso.symm (e₂.kerIso t)
-  have hz := f.ker_mem z.val z.property
-  have hframe : e₂.kerIso ⟨f.hom z.val, hz⟩ = e₂.kerIso t := by
-    calc
-      e₂.kerIso ⟨f.hom z.val, hz⟩ = e₁.kerIso z := f.frame z hz
-      _ = e₂.kerIso t := e₁.kerIso.apply_symm_apply (e₂.kerIso t)
-  have hvalue : f.hom z.val = y - f.hom x :=
-    congrArg Subtype.val (e₂.kerIso.injective hframe)
+  have hvalue : f.hom z.val = y - f.hom x := by
+    rw [f.hom_ker z, LinearEquiv.apply_symm_apply, LinearEquiv.symm_apply_apply]
   refine ⟨x + z.val, ?_⟩
   change f.hom.hom (x + z.val) = y
   rw [map_add, hvalue]
@@ -180,13 +175,8 @@ noncomputable def inv (f : Hom e₁ e₂) : Hom e₂ e₁ :=
     have hxy : f.hom (f.iso.inv x.val) = x.val := by
       rw [← f.iso_hom]
       exact Iso.inv_hom_id_apply f.iso x.val
-    have hy : f.hom (f.iso.inv x.val) ∈ e₂.ker := by
-      rw [hxy]
-      exact x.property
-    have hframe := f.frame ⟨f.iso.inv x.val, hx⟩ hy
-    have hkernel : (⟨f.hom (f.iso.inv x.val), hy⟩ : e₂.ker) = x :=
-      Subtype.ext hxy
-    rw [hkernel] at hframe
+    have hframe := f.hom_ker ⟨f.iso.inv x.val, hx⟩
+    rw [hxy, ← Subtype.ext_iff, LinearEquiv.eq_symm_apply] at hframe
     exact hframe.symm)
 
 /-- The algebra map underlying the inverse framed morphism. -/

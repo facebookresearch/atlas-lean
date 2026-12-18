@@ -144,4 +144,85 @@ theorem_wanted jucysMurphySpecht_wanted (d : ℕ) (hd : 2 ≤ d) :
           (Module.finrank ℂ (Specht d μ e) : ℂ)) ∧
       contentSum μ = rowContentSum μ
 
+/-- **Jucys–Murphy elements and the center of the symmetric group algebra.**
+For $d \ge 2$, the elements $J_1, \dots, J_d$ commute, $J_1 = 0$, their symmetric polynomials
+generate the center of $\mathbb{C}[S_d]$, and their sum is the transposition class sum, which is
+central; there are $d(d - 1)/2$ transpositions. On the classical Specht left ideal of each shape
+$\mu \vdash d$ there is a basis indexed by standard Young tableaux on whose vector indexed by $T$
+each $J_k$ acts by the content of the cell containing $k$, and the transposition class sum acts on
+the entire Specht space by $f_2(\mu)$, equal to the character ratio, the content sum, and the row
+expression.
+
+The labeling `e` specifies a Young symmetrizer, rather than assuming a representation
+or a diagonalizing basis. Tableau entries remain $1, \dots, d$, so `Fin d` index `k` corresponds
+to entry `k.val + 1`. Cells are zero-based: the row expression is
+$\frac{1}{2} \sum_r \mu_r (\mu_r - 2r - 1)$. The degree restriction makes transpositions
+nonempty. General class-size notation $d!/z_\mu$ is background; the transposition class size is
+recorded explicitly.
+
+Sources: A. Okounkov and A. Vershik, *A new approach to representation theory of symmetric
+ groups*, Selecta Math. (N.S.) 2 (1996), §§2–4, pp. 581–605,
+https://doi.org/10.1007/BF02433451; I. G. Macdonald, *Symmetric Functions and Hall Polynomials*,
+2nd ed. (1995), Chapter I, §7, Example 7, pp. 114–118; S. K. Lando and A. K. Zvonkin,
+*Graphs on Surfaces and Their Applications* (2004), Appendix A (by D. Zagier), §A.1.2,
+pp. 404–406,
+https://doi.org/10.1007/978-3-540-38361-1. -/
+theorem_wanted jucysMurphy_center_wanted (d : ℕ) (hd : 2 ≤ d) :
+    (∀ i j : Fin d, Commute (jucysMurphy d i) (jucysMurphy d j)) ∧
+    (∀ k : Fin d, k.val = 0 → jucysMurphy d k = 0) ∧
+    Algebra.adjoin ℂ
+      (Set.range fun p : MvPolynomial.symmetricSubalgebra (Fin d) ℂ =>
+        jmPolynomialEval d p.val) = Subalgebra.center ℂ (SymmetricAlgebra d) ∧
+    (∑ k : Fin d, jucysMurphy d k) = transpositionClassSum d ∧
+    transpositionClassSum d ∈ Subalgebra.center ℂ (SymmetricAlgebra d) ∧
+    (transpositions d).card = d * (d - 1) / 2 ∧
+    ∀ (μ : YoungDiagram) (_hμ : μ.card = d) (e : Fin d ≃ Cell μ),
+      let ρ := spechtRepresentation d μ e
+      (∃ b : Module.Basis (MetaMathlibExt.SkewStandardYoungTableau (straightShape μ))
+          ℂ (Specht d μ e),
+        ∀ (T : MetaMathlibExt.SkewStandardYoungTableau (straightShape μ))
+          (k : Fin d) (c : Cell μ), T.entry c.val.1 c.val.2 = k.val + 1 →
+          ρ.asAlgebraHom (jucysMurphy d k) (b T) =
+            ((c.val.2 : ℂ) - (c.val.1 : ℂ)) • b T) ∧
+      (∀ v : Specht d μ e,
+        ρ.asAlgebraHom (transpositionClassSum d) v = contentSum μ • v) ∧
+      (∀ g ∈ transpositions d,
+        contentSum μ = (transpositions d).card * ρ.character g /
+          (Module.finrank ℂ (Specht d μ e) : ℂ)) ∧
+      contentSum μ = rowContentSum μ
+
+/-- **Specht modules are irreducible.**
+For $d \ge 2$, a Young diagram $\mu$ with $d$ cells and a labeling `e` of its cells by
+$0, \dots, d - 1$, the classical Specht left ideal of the labeling, with the permutation action by
+left multiplication, is an irreducible representation of the symmetric group.
+
+The labeling `e` specifies a Young symmetrizer, rather than assuming a representation.
+
+Sources: A. Okounkov and A. Vershik, *A new approach to representation theory of symmetric
+ groups*, Selecta Math. (N.S.) 2 (1996), §§2–4, pp. 581–605,
+https://doi.org/10.1007/BF02433451; I. G. Macdonald, *Symmetric Functions and Hall Polynomials*,
+2nd ed. (1995), Chapter I, §7, Example 7, pp. 114–118. -/
+theorem_wanted spechtRepresentation_isIrreducible_wanted (d : ℕ) (hd : 2 ≤ d) :
+    ∀ (μ : YoungDiagram) (_hμ : μ.card = d) (e : Fin d ≃ Cell μ),
+      let ρ := spechtRepresentation d μ e
+      ρ.IsIrreducible
+
+/-- **Dimension of the Specht modules.**
+For $d \ge 2$, a Young diagram $\mu$ with $d$ cells and a labeling `e` of its cells by
+$0, \dots, d - 1$, the classical Specht left ideal of the labeling has complex dimension the number
+$f^\mu$ of standard Young tableaux of shape $\mu$, equal to $d!/\prod_c h(c)$, the product running
+over the cells $c$ of $\mu$ and $h(c)$ the hook length.
+
+The dimension refinement uses the repository's tableau count and hook lengths.
+
+Sources: A. Okounkov and A. Vershik, *A new approach to representation theory of symmetric
+ groups*, Selecta Math. (N.S.) 2 (1996), §§2–4, pp. 581–605,
+https://doi.org/10.1007/BF02433451; I. G. Macdonald, *Symmetric Functions and Hall Polynomials*,
+2nd ed. (1995), Chapter I, §7, Example 7, pp. 114–118. -/
+theorem_wanted finrank_specht_eq_sytCount_wanted (d : ℕ) (hd : 2 ≤ d) :
+    ∀ (μ : YoungDiagram) (_hμ : μ.card = d) (e : Fin d ≃ Cell μ),
+      Module.finrank ℂ (Specht d μ e) = sytCount μ ∧
+      (Module.finrank ℂ (Specht d μ e) : ℂ) =
+        (d.factorial : ℂ) / ∏ c ∈ μ.cells, (hookLength μ c : ℂ)
+
 end MathlibExt.RepresentationTheory.JucysMurphySpechtWanted

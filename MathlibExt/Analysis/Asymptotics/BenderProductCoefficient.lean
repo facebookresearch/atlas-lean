@@ -131,29 +131,10 @@ private theorem bender_abs_lower_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (h
     (hbn : ∀ m, N1 ≤ m → b m ≠ 0)
     (n : ℕ) (hn : N1 ≤ n) :
     |b N1| ≤ |b n| * r ^ (n - N1) := by
-  induction n, hn using Nat.le_induction with
-  | base =>
-    simp
-  | succ m hm ih =>
-    have hm1 : N1 ≤ m + 1 := by omega
-    have hmem : (m + 1) - 1 = m := by omega
-    have hratio : |b m| ≤ r * |b (m + 1)| := by
-      have h := hbd (m + 1) hm1
-      rw [hmem] at h
-      rw [abs_div] at h
-      have hbpos : (0:ℝ) < |b (m + 1)| := abs_pos.mpr (hbn (m + 1) hm1)
-      have hbm : |b m| / |b (m + 1)| ≤ r := h
-      calc |b m| = (|b m| / |b (m + 1)|) * |b (m + 1)| := by
-              field_simp
-        _ ≤ r * |b (m + 1)| := by
-              apply mul_le_mul_of_nonneg_right h (le_of_lt hbpos)
-    have hexp : m + 1 - N1 = (m - N1) + 1 := by omega
-    calc |b N1| ≤ |b m| * r ^ (m - N1) := ih
-      _ ≤ (r * |b (m + 1)|) * r ^ (m - N1) := by
-          apply mul_le_mul_of_nonneg_right hratio (pow_nonneg (le_of_lt hr) _)
-      _ = |b (m + 1)| * r ^ (m + 1 - N1) := by
-          rw [hexp, pow_succ']
-          ring
+  -- Telescope all the way down from `n` to `N1`.
+  have h := bender_telescope_bound b r N1 hr.le hbd hbn n (n - N1) hn le_rfl
+  rw [Nat.sub_sub_self hn, abs_div, div_le_iff₀ (abs_pos.mpr (hbn n hn))] at h
+  rwa [mul_comm (r ^ (n - N1)) |b n|] at h
 
 -- Helper: uniform bound `|b (n-k) / b n| ≤ C * r ^ k` for all `k ≤ n`, `n ≥ N1`.
 private theorem bender_uniform_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (hr : 0 < r)

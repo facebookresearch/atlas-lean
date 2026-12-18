@@ -18,10 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.MatchingCutWanted
+public import CSLibExt.Complexity.NPComplete.PlanarMatchingCutDefs
 
 @[expose] public section
 
@@ -36,7 +33,7 @@ INSTANCE: a planar graph `G = (V, E)`.
 QUESTION: does `G` have a matching cut, that is, an edge cut that is also a matching?
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.MatchingCutWanted` (a simple graph on `Fin n` given by an edge
+`CSLibExt.Complexity.NPComplete.MatchingCutDefs` (a simple graph on `Fin n` given by an edge
 list; the question asks for a decomposition, a red/blue colouring using both colours in which
 every vertex has at most one neighbour of the other colour, which is exactly a matching cut).
 The restriction adds that the graph is planar, as MathlibExt's shared predicate
@@ -52,20 +49,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed MATCHING CUT instance whose graph is
-planar. -/
-def WellFormed (i : MatchingCutInstance) : Prop :=
-  MatchingCut.WellFormed i ∧ (Graph i).IsPlanar
-
-open Classical in
-/-- MATCHING CUT on planar graphs as a decision problem over bitstrings. -/
-noncomputable def planarMatchingCutDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MatchingCutInstance) x with
-  | some i => decide (WellFormed i ∧ MatchingCutFeasible i)
-  | none => false
 
 /-- **MATCHING CUT on planar graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

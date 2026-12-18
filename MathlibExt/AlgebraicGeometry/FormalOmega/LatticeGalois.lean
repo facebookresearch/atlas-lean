@@ -259,18 +259,16 @@ theorem latticeGal_injective (σ : IntegralAut R K) :
     Function.Injective (latticeGal (R := R) (K := K) σ) :=
   Function.LeftInverse.injective (latticeGal_symm_latticeGal σ)
 
+/-- `galVec σ`, bundled as a `τ`-semilinear map of `S`-modules, given a ring automorphism `τ` of
+the scalars `S` with `galVec σ (c • v) = τ c • galVec σ v`. -/
+private def galVecSemilinear {S : Type*} [Semiring S] [Module S (Fin 2 → K)]
+    (σ : IntegralAut R K) (τ : S ≃+* S) (hτ : ∀ (c : S) v, galVec σ (c • v) = τ c • galVec σ v) :
+    (Fin 2 → K) →ₛₗ[(τ : S →+* S)] (Fin 2 → K) :=
+  { toFun := galVec σ, map_add' := galVec_add σ, map_smul' := hτ }
+
 theorem latticeGal_span (σ : IntegralAut R K) (s : Set (Fin 2 → K)) :
-    latticeGal σ (Submodule.span R s) = Submodule.span R (galVec σ '' s) := by
-  apply le_antisymm
-  · rintro _ ⟨w, hw, rfl⟩
-    induction hw using Submodule.span_induction with
-    | mem x hx => exact Submodule.subset_span ⟨x, hx, rfl⟩
-    | zero => rw [galVec_zero]; exact Submodule.zero_mem _
-    | add x y _ _ hx hy => rw [galVec_add]; exact Submodule.add_mem _ hx hy
-    | smul r x _ hx => rw [galVec_smul]; exact Submodule.smul_mem _ _ hx
-  · rw [Submodule.span_le]
-    rintro _ ⟨x, hx, rfl⟩
-    exact galVec_mem_latticeGal (Submodule.subset_span hx)
+    latticeGal σ (Submodule.span R s) = Submodule.span R (galVec σ '' s) :=
+  Submodule.map_span (galVecSemilinear σ σ.toBase (galVec_smul σ)) s
 
 theorem latticeGal_stdLattice (σ : IntegralAut R K) :
     latticeGal σ (stdLattice R K) = stdLattice R K := by
@@ -316,6 +314,15 @@ theorem latticeGal_scalarGL (σ : IntegralAut R K) (c : Kˣ) (L : Submodule R (F
       latticeMap (scalarGL (σ.unitMap c)) (latticeGal σ L) := by
   rw [latticeGal_latticeMap, mapGL_scalarGL]
 
+/-- If `galVec σ` is semilinear with respect to a ring automorphism `τ` of the scalars `S`, then
+it maps an `S`-linearly independent set `s` to an `S`-linearly independent set `galVec σ '' s`. -/
+private theorem linearIndepOn_galVec_image {S : Type*} [Semiring S] [Module S (Fin 2 → K)]
+    (σ : IntegralAut R K) (τ : S ≃+* S) (hτ : ∀ (c : S) v, galVec σ (c • v) = τ c • galVec σ v)
+    {s : Set (Fin 2 → K)} (hs : LinearIndepOn S id s) : LinearIndepOn S id (galVec σ '' s) := by
+  have hinj := Function.LeftInverse.injective (galVec_symm_galVec σ)
+  exact (linearIndepOn_iff_image hinj.injOn).mp <| hs.map_of_surjective_injectiveₛ τ
+    (galVecSemilinear σ τ hτ).toAddMonoidHom τ.surjective hinj hτ
+
 /-- `galVec σ` maps full lattices to full lattices. -/
 theorem IsFullLattice.gal {L : Submodule R (Fin 2 → K)} (hL : Submodule.IsFullLattice K L)
     (σ : IntegralAut R K) : Submodule.IsFullLattice K (latticeGal σ L) where
@@ -324,41 +331,22 @@ theorem IsFullLattice.gal {L : Submodule R (Fin 2 → K)} (hL : Submodule.IsFull
     exact Submodule.fg_def.mpr
       ⟨galVec σ '' S, hSfin.image _, by rw [← latticeGal_span, hS]⟩
   linearIndepOn s hs hli := by
-    have hinj : ∀ τ : IntegralAut R K, Function.Injective (galVec τ) := fun τ v w h => by
-      rw [← galVec_symm_galVec τ v, h, galVec_symm_galVec]
-    have hsurj : ∀ τ : IntegralAut R K, Function.Surjective (galVec τ) := fun τ v =>
-      ⟨galVec τ.symm v, galVec_galVec_symm τ v⟩
-    let j : IntegralAut R K → (Fin 2 → K) →+ (Fin 2 → K) := fun τ =>
-      { toFun := galVec τ, map_zero' := galVec_zero τ, map_add' := galVec_add τ }
-    have ht : LinearIndepOn R id (galVec σ.symm '' s) := by
-      have h := LinearIndependent.map_of_surjective_injectiveₛ hli σ.symm.toBase (j σ.symm)
-        σ.symm.toBase.surjective (hinj σ.symm) fun r m => galVec_smul σ.symm r m
-      exact (linearIndepOn_iff_image (hinj σ.symm).injOn).mp h
+    have ht := linearIndepOn_galVec_image σ.symm σ.symm.toBase (galVec_smul σ.symm) hli
     have htL : galVec σ.symm '' s ⊆ L := by
       rintro _ ⟨v, hv, rfl⟩
       obtain ⟨w, hw, rfl⟩ := hs hv
       rwa [galVec_symm_galVec]
-    have hK := Submodule.IsLattice.linearIndepOn (A := K) _ htL ht
-    have h := LinearIndependent.map_of_surjective_injectiveₛ hK σ.toField (j σ)
-      σ.toField.surjective (hinj σ) fun c m => galVec_smul_field σ c m
-    have h' := (linearIndepOn_iff_image (hinj σ).injOn).mp h
+    have h := linearIndepOn_galVec_image σ σ.toField (galVec_smul_field σ)
+      (Submodule.IsLattice.linearIndepOn (A := K) _ htL ht)
     rwa [Set.image_image, Set.image_congr fun v _ => galVec_galVec_symm σ v,
-      Set.image_id'] at h'
+      Set.image_id'] at h
   span_eq_top := by
     rw [eq_top_iff]
     intro v _
     have hv : galVec σ.symm v ∈ Submodule.span K (L : Set (Fin 2 → K)) :=
       hL.span_eq_top ▸ Submodule.mem_top
-    have hkey : ∀ w ∈ Submodule.span K (L : Set (Fin 2 → K)),
-        galVec σ w ∈ Submodule.span K ((latticeGal σ L : Set (Fin 2 → K))) := by
-      intro w hw
-      induction hw using Submodule.span_induction with
-      | mem x hx => exact Submodule.subset_span (galVec_mem_latticeGal hx)
-      | zero => rw [galVec_zero]; exact Submodule.zero_mem _
-      | add x y _ _ hx hy => rw [galVec_add]; exact Submodule.add_mem _ hx hy
-      | smul c x _ hx => rw [galVec_smul_field]; exact Submodule.smul_mem _ _ hx
-    have := hkey _ hv
-    rwa [galVec_galVec_symm] at this
+    exact Submodule.image_span_subset_span (galVecSemilinear σ σ.toField (galVec_smul_field σ))
+      (L : Set (Fin 2 → K)) ⟨galVec σ.symm v, hv, galVec_galVec_symm σ v⟩
 
 /-- The action of an integral automorphism on vertices. -/
 def Vertex.galAct (σ : IntegralAut R K) : Vertex R K → Vertex R K :=

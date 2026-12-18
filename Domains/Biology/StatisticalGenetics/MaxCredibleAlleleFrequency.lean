@@ -338,9 +338,6 @@ theorem filteringAF_succ {n : ℕ} (hn : 0 < n) (k : ℕ) :
 theorem filteringAF_zero_right (n : ℕ) : filteringAF n 0 = 0 := by
   simp [filteringAF]
 
-theorem filteringAF_nonneg (n k : ℕ) : 0 ≤ filteringAF n k :=
-  Real.sSup_nonneg fun _ hf => hf.1
-
 theorem le_filteringAF_iff {n : ℕ} (hn : 0 < n) (k : ℕ) {q : ℝ} (hq : 0 < q) :
     q ≤ filteringAF n k ↔ maxToleratedCount n q < k := by
   cases k with
@@ -391,9 +388,10 @@ theorem poissonMeasure_Ioi_maxToleratedCount_pos {n : ℕ} {q : ℝ≥0} (hn : 0
 theorem poissonMeasure_Ici_filteringAF {n : ℕ} (hn : 0 < n) (k : ℕ) :
     (poissonMeasure (n * (filteringAF n (k + 1)).toNNReal)).real (Set.Ici (k + 1)) = 1 / 20 := by
   have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  have hfaf : 0 ≤ filteringAF n (k + 1) := Real.sSup_nonneg fun _ hf => hf.1
   have hmean : (((n : ℝ≥0) * (filteringAF n (k + 1)).toNNReal : ℝ≥0) : ℝ) =
       garwoodUpper (19 / 20) k := by
-    rw [NNReal.coe_mul, NNReal.coe_natCast, Real.coe_toNNReal _ (filteringAF_nonneg n _),
+    rw [NNReal.coe_mul, NNReal.coe_natCast, Real.coe_toNNReal _ hfaf,
       filteringAF_succ hn, mul_div_cancel₀ _ hnR]
   rw [poissonMeasure_real_Ici_succ, hmean, poissonCDF_garwoodUpper (by norm_num) (by norm_num)]
   norm_num
@@ -429,38 +427,35 @@ theorem maxCredibleAFDominant_hcm_one :
     maxCredibleAFDominant (1 / 500) (1 / 50) 1 = 2 / 100000 := by
   norm_num [maxCredibleAFDominant]
 
+/-- `maxToleratedCount n q = c + 1` at the mean `x = n · q`, for `0 < k` and `0 ≤ x / k ≤ 1`, if
+`B` is at least the upper bound from `Real.exp_bound'` at `x / k` with `n := 10`
+(so `exp x ≤ B ^ k`),
+`19 / 20 · B ^ k ≤ ∑_{j < c + 2} x^j / j!` and
+`∑_{j < c + 1} x^j / j! < 19 / 20 · ∑_{j < m} x^j / j!` (a lower bound on `19 / 20 · exp x`). -/
+private theorem maxToleratedCount_eq_succ_of_taylor {n : ℕ} {q : ℝ} (x B : ℝ) (k m c : ℕ)
+    (hx : (n : ℝ) * q = x) (hk : 0 < k) (h0 : 0 ≤ x / k) (h1 : x / k ≤ 1)
+    (hB : ∑ i ∈ range 10, (x / k) ^ i / (i.factorial : ℝ) +
+      (x / k) ^ 10 * (10 + 1) / ((Nat.factorial 10 : ℝ) * 10) ≤ B)
+    (hc : 19 / 20 * B ^ k ≤ ∑ j ∈ range (c + 2), x ^ j / (j.factorial : ℝ))
+    (hlt : ∑ j ∈ range (c + 1), x ^ j / (j.factorial : ℝ) <
+      19 / 20 * ∑ j ∈ range m, x ^ j / (j.factorial : ℝ)) :
+    maxToleratedCount n q = c + 1 := by
+  have hx0 : 0 ≤ x := by simpa using (le_div_iff₀ (Nat.cast_pos.mpr hk : (0 : ℝ) < k)).mp h0
+  subst hx
+  exact maxToleratedCount_eq_succ hx0
+    (le_poissonCDF_of_exp_le (exp_le_of_exp_div_le hk h0 h1 hB) hc)
+    (poissonCDF_lt_of_le_exp (Real.sum_le_exp_of_nonneg hx0 m) hlt)
+
 theorem maxToleratedCount_hcm : maxToleratedCount 121412 (4 / 100000) = 9 := by
-  have hx : ((121412 : ℕ) : ℝ) * (4 / 100000) = 30353 / 6250 := by norm_num
-  have hU : Real.exp (30353 / 6250) ≤ (26414 / 10000) ^ 5 :=
-    exp_le_of_exp_div_le (k := 5) (by norm_num) (by norm_num) (by norm_num)
-      (by simp only [Finset.sum_range_succ, Finset.sum_range_zero]; norm_num [Nat.factorial])
-  have hL : ∑ i ∈ range 16, (30353 / 6250 : ℝ) ^ i / (i.factorial : ℝ) ≤
-      Real.exp (30353 / 6250) := Real.sum_le_exp_of_nonneg (by norm_num) 16
-  refine maxToleratedCount_eq_succ (by norm_num) (c := 8) ?_ ?_
-  · rw [hx]
-    refine le_poissonCDF_of_exp_le hU ?_
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-    norm_num [Nat.factorial]
-  · rw [hx]
-    refine poissonCDF_lt_of_le_exp hL ?_
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+  refine maxToleratedCount_eq_succ_of_taylor (30353 / 6250) (26414 / 10000) 5 16 8
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ <;>
+  · simp only [Finset.sum_range_succ, Finset.sum_range_zero]
     norm_num [Nat.factorial]
 
 theorem maxToleratedCount_hcm_one : maxToleratedCount 121412 (2 / 100000) = 5 := by
-  have hx : ((121412 : ℕ) : ℝ) * (2 / 100000) = 30353 / 12500 := by norm_num
-  have hU : Real.exp (30353 / 12500) ≤ (22467 / 10000) ^ 3 :=
-    exp_le_of_exp_div_le (k := 3) (by norm_num) (by norm_num) (by norm_num)
-      (by simp only [Finset.sum_range_succ, Finset.sum_range_zero]; norm_num [Nat.factorial])
-  have hL : ∑ i ∈ range 10, (30353 / 12500 : ℝ) ^ i / (i.factorial : ℝ) ≤
-      Real.exp (30353 / 12500) := Real.sum_le_exp_of_nonneg (by norm_num) 10
-  refine maxToleratedCount_eq_succ (by norm_num) (c := 4) ?_ ?_
-  · rw [hx]
-    refine le_poissonCDF_of_exp_le hU ?_
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-    norm_num [Nat.factorial]
-  · rw [hx]
-    refine poissonCDF_lt_of_le_exp hL ?_
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+  refine maxToleratedCount_eq_succ_of_taylor (30353 / 12500) (22467 / 10000) 3 10 4
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ <;>
+  · simp only [Finset.sum_range_succ, Finset.sum_range_zero]
     norm_num [Nat.factorial]
 
 end Example

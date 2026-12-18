@@ -92,14 +92,18 @@ private theorem quadForm_eq (σ₁ σ₂ ρ δ₁ : ℝ) (hσ₁ : σ₁ ≠ 0) 
   simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]
   field_simp
 
+/-- For `ρ ∈ (-1, 1)`, the factor `1 - ρ²` is positive. -/
+private lemma one_sub_sq_pos {ρ : ℝ} (hρ : ρ ∈ Ioo (-1 : ℝ) 1) : 0 < 1 - ρ ^ 2 := by
+  rcases mem_Ioo.mp hρ with ⟨hlo, hhi⟩
+  apply sub_pos.mpr
+  simpa only [one_pow] using (sq_lt_sq' (b := (1 : ℝ)) hlo hhi)
+
 private theorem interior_eq (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ ρ : ℝ)
     (hn₁ : 0 < n₁) (hn₂ : 0 < n₂)
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂) (hρ : ρ ∈ Ioo (-1 : ℝ) 1) :
     jointNoncentrality n₁ n₂ δ₁ σ₁ σ₂ ρ =
       singleTraitNoncentrality n₁ n₂ δ₁ σ₁ / (1 - ρ ^ 2) := by
-  rw [mem_Ioo] at hρ
-  have hρ2 : ρ ^ 2 < 1 := by nlinarith [hρ.1, hρ.2, sq_nonneg (ρ + 1), sq_nonneg (ρ - 1)]
-  have h1ρ : (0 : ℝ) < 1 - ρ ^ 2 := by linarith
+  have h1ρ := one_sub_sq_pos hρ
   have hqf := quadForm_eq σ₁ σ₂ ρ δ₁ (ne_of_gt hσ₁) (ne_of_gt hσ₂) (ne_of_gt h1ρ)
   rw [jointNoncentrality, hqf, singleTraitNoncentrality]
   field_simp
@@ -127,30 +131,10 @@ private theorem interior_forall (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ : ℝ)
         singleTraitNoncentrality n₁ n₂ δ₁ σ₁ / (1 - ρ ^ 2) := by
   intro ρ hρ
   have hthird := interior_eq n₁ n₂ δ₁ σ₁ σ₂ ρ hn₁ hn₂ hσ₁ hσ₂ hρ
-  rw [mem_Ioo] at hρ
-  have hρ2 : ρ ^ 2 < 1 := by nlinarith [hρ.1, hρ.2, sq_nonneg (ρ + 1), sq_nonneg (ρ - 1)]
-  have h1ρ : (0 : ℝ) < 1 - ρ ^ 2 := by linarith
-  have h1ρ' : (1 : ℝ) - ρ ^ 2 ≠ 0 := ne_of_gt h1ρ
-  have hσ₁' : σ₁ ≠ 0 := ne_of_gt hσ₁
-  have hσ₂' : σ₂ ≠ 0 := ne_of_gt hσ₂
-  have hK : (0 : ℝ) < (n₁ : ℝ) * n₂ / (n₁ + n₂) := by
-    apply div_pos
-    · exact mul_pos (Nat.cast_pos.mpr hn₁) (Nat.cast_pos.mpr hn₂)
-    · exact add_pos (Nat.cast_pos.mpr hn₁) (Nat.cast_pos.mpr hn₂)
-  have hqf := quadForm_eq σ₁ σ₂ ρ δ₁ hσ₁' hσ₂' h1ρ'
-  have hqfpos : (0 : ℝ) < δ₁ ^ 2 / (σ₁ ^ 2 * (1 - ρ ^ 2)) := by
-    apply div_pos
-    · exact sq_pos_of_ne_zero hδ₁
-    · exact mul_pos (sq_pos_of_ne_zero hσ₁') h1ρ
-  have hlam : jointNoncentrality n₁ n₂ δ₁ σ₁ σ₂ ρ =
-      ((n₁ : ℝ) * n₂ / (n₁ + n₂)) * (δ₁ ^ 2 / (σ₁ ^ 2 * (1 - ρ ^ 2))) := by
-    rw [jointNoncentrality, hqf]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hlam]
-    exact mul_pos hK hqfpos
-  · rw [hlam]
-    field_simp
-  · exact hthird
+  refine ⟨?_, ?_, hthird⟩
+  · rw [hthird]
+    exact div_pos (lambda1_pos n₁ n₂ δ₁ σ₁ hn₁ hn₂ hδ₁ hσ₁) (one_sub_sq_pos hρ)
+  · rw [hthird, singleTraitNoncentrality, div_div]
 
 private theorem endpoint_div (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ : ℝ) (s : ℝ)
     (hn₁ : 0 < n₁) (hn₂ : 0 < n₂)
@@ -164,9 +148,7 @@ private theorem endpoint_div (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ : ℝ) (s : �
   norm_num at hcont
   have hev : ∀ᶠ ρ in 𝓝[Ioo (-1 : ℝ) 1] s, (1 : ℝ) - ρ ^ 2 ∈ Ioi (0 : ℝ) := by
     filter_upwards [self_mem_nhdsWithin] with ρ hρ
-    rw [mem_Ioo] at hρ
-    have hρ2 : ρ ^ 2 < 1 := by nlinarith [hρ.1, hρ.2, sq_nonneg (ρ + 1), sq_nonneg (ρ - 1)]
-    exact mem_Ioi.mpr (by linarith)
+    exact one_sub_sq_pos hρ
   have hpos : Tendsto (fun ρ : ℝ => 1 - ρ ^ 2) (𝓝[Ioo (-1 : ℝ) 1] s) (𝓝[>] (0 : ℝ)) :=
     tendsto_nhdsWithin_iff.mpr ⟨hcont, hev⟩
   have hinv := Filter.Tendsto.inv_tendsto_nhdsGT_zero hpos
@@ -341,6 +323,16 @@ private theorem gaussianReal_real_Ioi (m s : ℝ) :
     constructor <;> intro h <;> linarith
   simp only [Measure.real, Measure.map_apply hmeas measurableSet_Ioi, hpre]
 
+/-- For a probability measure `μ`, if `μ (s i)` tends to `μ univ` along `l`, then
+`μ.real (s i)` tends to `1` along `l`. -/
+private lemma tendsto_measureReal_one_of_tendsto_measure {α ι : Type*} {m : MeasurableSpace α}
+    (μ : Measure α) [IsProbabilityMeasure μ] {l : Filter ι} {s : ι → Set α}
+    (h : Tendsto (fun i => μ (s i)) l (𝓝 (μ univ))) :
+    Tendsto (fun i => μ.real (s i)) l (𝓝 1) := by
+  rw [measure_univ] at h
+  have hcomp := (ENNReal.tendsto_toReal ENNReal.one_ne_top).comp h
+  rwa [ENNReal.toReal_one] at hcomp
+
 private theorem gaussianReal_Ioi_atBot :
     Tendsto (fun u : ℝ => (gaussianReal 0 1).real (Ioi u)) atBot (𝓝 1) := by
   have hunion : (⋃ u : ℝ, Ioi u) = univ := by
@@ -354,13 +346,7 @@ private theorem gaussianReal_Ioi_atBot :
         (𝓝 ((gaussianReal 0 1) (⋃ u : ℝ, Ioi u))) := h
     rw [hunion] at h2
     exact h2
-  rw [measure_univ] at hENN
-  have hcont := ENNReal.continuousAt_toReal (x := 1) (by simp)
-  have hcomp := hcont.tendsto.comp hENN
-  have hfun : (ENNReal.toReal ∘ (fun u : ℝ => (gaussianReal 0 1) (Ioi u)))
-      = fun u : ℝ => (gaussianReal 0 1).real (Ioi u) := rfl
-  rw [hfun, ENNReal.toReal_one] at hcomp
-  exact hcomp
+  exact tendsto_measureReal_one_of_tendsto_measure (gaussianReal 0 1) hENN
 
 private theorem gaussian_sq_tail_atTop (K : ℝ) (hK : 0 ≤ K) :
     Tendsto (fun nc : ℝ => (gaussianReal (Real.sqrt nc) 1).real {z : ℝ | K < z ^ 2})
@@ -436,16 +422,8 @@ private theorem chiSquare_real_Iic_zero (d : ℕ) :
 
 private theorem chiSquare_Iic_atTop (d : ℕ) [IsProbabilityMeasure (chiSquareMeasure d)] :
     Tendsto (fun M : ℝ => (chiSquareMeasure d).real (Iic M)) atTop (𝓝 1) := by
-  have hENN : Tendsto (fun M : ℝ => (chiSquareMeasure d) (Iic M)) atTop
-      (𝓝 ((chiSquareMeasure d) univ)) :=
-    tendsto_measure_Iic_atTop _
-  rw [measure_univ] at hENN
-  have hcont := ENNReal.continuousAt_toReal (x := 1) (by simp)
-  have hcomp := hcont.tendsto.comp hENN
-  have hfun : (ENNReal.toReal ∘ (fun M : ℝ => (chiSquareMeasure d) (Iic M)))
-      = fun M : ℝ => (chiSquareMeasure d).real (Iic M) := rfl
-  rw [hfun, ENNReal.toReal_one] at hcomp
-  exact hcomp
+  exact tendsto_measureReal_one_of_tendsto_measure (chiSquareMeasure d)
+    (tendsto_measure_Iic_atTop _)
 
 private theorem chiSquare_Ioc_atTop (d : ℕ) [IsProbabilityMeasure (chiSquareMeasure d)] :
     Tendsto (fun M : ℝ => (chiSquareMeasure d).real (Ioc 0 M)) atTop (𝓝 1) := by

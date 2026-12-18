@@ -22,7 +22,7 @@ example : (1 / 2 : ℚ) ∈ fareySeq 2 := by
   rw [mem_fareySeq_iff, mem_fareyFinset_iff]
   norm_num
 
-example : (fareySeq 4).SortedLT := fareySeq_sorted 4
+example : (fareySeq 4).SortedLT := Finset.sortedLT_sort _
 
 example : (1 / 5 : ℚ) ∉ fareySeq 4 := by
   rw [mem_fareySeq_iff, mem_fareyFinset_iff]

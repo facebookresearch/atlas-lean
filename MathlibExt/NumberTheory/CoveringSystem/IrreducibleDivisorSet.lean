@@ -53,6 +53,9 @@ Their full reciprocal sum is exactly one, so none of the pure moduli can be omit
 * An earlier formalization using the same witness family and a fibre obstruction is
   `Erdos1189.infinite_irreducible_divisor_sets` in
   <https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1189/SunDivisors.lean>.
+
+Source: T. F. Bloom, Erdős Problems, Problem #1189, https://www.erdosproblems.com/1189 (status
+OPEN). UnsolvedMath record UM-30007230 (`EP-1189`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
@@ -193,7 +196,7 @@ private theorem divisor_set_covers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   let a : ℕ → ℤ := v ∘ Function.invFun m
   have hav (i : Fin (p - 1) ⊕ Fin p) : a (m i) = v i :=
     congrArg v (Function.leftInverse_invFun hm i)
-  refine ⟨?_, a, ?_⟩
+  refine isCoveringSet_iff.mpr ⟨?_, a, ?_⟩
   · intro d hd
     rcases (mem_divisors_erase_one_iff hp).mp hd with ⟨i, rfl⟩ | ⟨j, rfl⟩
     · exact pureModulus_gt_one i
@@ -201,7 +204,7 @@ private theorem divisor_set_covers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   · intro z
     rcases pure_class_or_dvd (p - 1) z with ⟨i, hz⟩ | hz
     · have hmem := (mem_divisors_erase_one_iff hp).mpr (Or.inl ⟨i, rfl⟩)
-      refine ⟨_, Finset.mem_image_of_mem _ hmem, ?_⟩
+      refine ⟨_, hmem, ?_⟩
       rw [show a (pureModulus i) = (2 : ℤ) ^ (i : ℕ) from hav (.inl i)]
       exact hz
     · let j : Fin p := ⟨(z % p).toNat, by
@@ -210,7 +213,7 @@ private theorem divisor_set_covers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
         have h₂ := Int.emod_lt_of_pos z hpz
         omega⟩
       have hmem := (mem_divisors_erase_one_iff hp).mpr (Or.inr ⟨j, rfl⟩)
-      refine ⟨_, Finset.mem_image_of_mem _ hmem, ?_⟩
+      refine ⟨_, hmem, ?_⟩
       rw [show a (mixedModulus p j) = b j from hav (.inr j)]
       have hpow : z ≡ (0 : ℤ) [ZMOD ((2 ^ (j : ℕ) : ℕ) : ℤ)] := by
         rw [Nat.cast_pow, Nat.cast_ofNat, Int.modEq_zero_iff_dvd]
@@ -273,11 +276,7 @@ private theorem eq_of_covering_subset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     T = (2 ^ (p - 1) * p).divisors.erase 1 := by
   classical
   let k := p - 1
-  obtain ⟨_, a, ha⟩ := hT
-  have hcover (z : ℤ) : ∃ d ∈ T, z ≡ a d [ZMOD (d : ℤ)] := by
-    obtain ⟨c, hc, hz⟩ := ha z
-    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hc
-    exact ⟨d, hd, hz⟩
+  obtain ⟨_, a, hcover⟩ := isCoveringSet_iff.mp hT
   let pure := Finset.univ.filter fun i : Fin k => pureModulus i ∈ T
   let s := pure.image (some : Fin k → Option (Fin k))
   let residues (r : ℤ) : Option (Fin k) → ℤ := fun i => i.elim r (fun j => a (pureModulus j))

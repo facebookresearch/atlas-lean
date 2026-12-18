@@ -499,6 +499,22 @@ lemma triHexTorusCutDualGraph_le_dualCutGraph
       have hs := hclosed hopen
       simp [triHexTorusEdgeStraddles_mk, hs] at hcut
 
+/-- For `L > 2`, if `pq` is a triangular edge whose dual edge is `s(f, g)`, then `fg` is a
+hexagonal edge whose primal edge is `s(p, q)`. -/
+private lemma triHexTorusDualOfPrimalEdge_spec
+    (L : ℕ) [Fact (2 < L)] {p q : TorusSite L} {f g : HexTorusVertex L}
+    (hpq : (triangularTorusGraph L).Adj p q)
+    (hdual : triHexTorusDualOfPrimalEdge L s(p, q) = s(f, g)) :
+    (hexagonalTorusGraph L).Adj f g ∧
+      triHexTorusPrimalOfDualEdge L s(f, g) = s(p, q) := by
+  have hep : s(p, q) ∈ (triangularTorusGraph L).edgeSet := by
+    simpa only [SimpleGraph.mem_edgeSet] using hpq
+  refine ⟨?_, ?_⟩
+  · rw [← SimpleGraph.mem_edgeSet, ← hdual, triHexTorusDualOfPrimalEdge_of_mem L hep]
+    exact (triHexTorusDualEdgeEquiv L ⟨s(p, q), hep⟩).2
+  · rw [← hdual]
+    exact triHexTorusPrimalOfDualOfPrimalEdge L hep
+
 /-- If `p` and `q` are not connected in `K`, the two endpoints of the dual edge of `pq` stay
 connected in the dual cut graph after that edge is deleted. -/
 lemma triHexTorusDualCutGraph_crossed_reachable_of_primal_not_reachable
@@ -518,21 +534,13 @@ lemma triHexTorusDualCutGraph_crossed_reachable_of_primal_not_reachable
       fun h => h.trans huv.symm.reachable⟩
   have hle : B ≤ triHexTorusDualCutGraph L K :=
     triHexTorusCutDualGraph_le_dualCutGraph L K S hclosed
-  have hep : s(p, q) ∈ (triangularTorusGraph L).edgeSet := by
-    simpa only [SimpleGraph.mem_edgeSet] using hpq
-  have hed : s(f, g) ∈ (hexagonalTorusGraph L).edgeSet := by
-    rw [← hdual, triHexTorusDualOfPrimalEdge_of_mem L hep]
-    exact (triHexTorusDualEdgeEquiv L ⟨s(p, q), hep⟩).2
-  have hprimal : triHexTorusPrimalOfDualEdge L s(f, g) = s(p, q) := by
-    rw [← hdual]
-    exact triHexTorusPrimalOfDualOfPrimalEdge L hep
+  obtain ⟨hfg, hprimal⟩ := triHexTorusDualOfPrimalEdge_spec L hpq hdual
   have hpS : p ∈ S := SimpleGraph.Reachable.refl p
   have hqS : q ∉ S := hmerge
   have hBadj : B.Adj f g := by
-    refine ⟨?_, ?_⟩
-    · simpa only [SimpleGraph.mem_edgeSet] using hed
-    · rw [hprimal, triHexTorusEdgeStraddles_mk]
-      exact iff_of_true hpS hqS
+    refine ⟨hfg, ?_⟩
+    rw [hprimal, triHexTorusEdgeStraddles_mk]
+    exact iff_of_true hpS hqS
   have hEven : ∀ z, Even (B.degree z) :=
     triHexTorusCutDualGraph_degree_even L S
   obtain ⟨u, c, hcyc, hedge⟩ :=
@@ -581,26 +589,15 @@ lemma triHexTorusFaceCount_sup_edge_of_not_reachable
   generalize hed : ed = e
   induction e using Sym2.inductionOn with
   | _ f g =>
-      have hep : s(p, q) ∈ (triangularTorusGraph L).edgeSet := by
-        simpa only [SimpleGraph.mem_edgeSet] using hpq
-      have heDual : s(f, g) ∈ (hexagonalTorusGraph L).edgeSet := by
-        rw [← hed]
-        simp only [ed]
-        rw [triHexTorusDualOfPrimalEdge_of_mem L hep]
-        exact (triHexTorusDualEdgeEquiv L ⟨s(p, q), hep⟩).2
-      have hprimal : triHexTorusPrimalOfDualEdge L s(f, g) = s(p, q) := by
-        rw [← hed]
-        simp only [ed]
-        exact triHexTorusPrimalOfDualOfPrimalEdge L hep
+      have hdual : triHexTorusDualOfPrimalEdge L s(p, q) = s(f, g) := hed
+      obtain ⟨hfg, hprimal⟩ := triHexTorusDualOfPrimalEdge_spec L hpq hdual
       have heD : D.Adj f g := by
-        refine ⟨?_, ?_⟩
-        · simpa only [SimpleGraph.mem_edgeSet] using heDual
-        · rw [hprimal, SimpleGraph.mem_edgeSet]
-          exact fun hadj => hmerge hadj.reachable
-      have hr : (D.deleteEdges {s(f, g)}).Reachable f g := by
-        apply triHexTorusDualCutGraph_crossed_reachable_of_primal_not_reachable
-          L K hpq hmerge
-        simpa only [ed] using hed
+        refine ⟨hfg, ?_⟩
+        rw [hprimal, SimpleGraph.mem_edgeSet]
+        exact fun hadj => hmerge hadj.reachable
+      have hr : (D.deleteEdges {s(f, g)}).Reachable f g :=
+        triHexTorusDualCutGraph_crossed_reachable_of_primal_not_reachable
+          L K hpq hmerge hdual
       have hcard := ecc_deleteEdge_card_nonbridge D heD hr
       rw [triHexTorusFaceCount_eq_dualCutGraph,
         triHexTorusFaceCount_eq_dualCutGraph,
@@ -635,41 +632,24 @@ lemma triHexTorusDefect_le_sup_edge
 
 /-! ## E. Connectedness of the tori -/
 
+/-- For `L > 2`, two sites adjacent in `onsTorusGraph L` differ by `(0, 1)` or by `(1, 0)`, in
+one direction or the other. -/
+private lemma onsTorusGraph_adj_cases (L : ℕ) [Fact (2 < L)] {u v : TorusSite L}
+    (huv : (onsTorusGraph L).Adj u v) :
+    u = v + (0, 1) ∨ v = u + (0, 1) ∨ u = v + (1, 0) ∨ v = u + (1, 0) := by
+  rw [onsTorusGraph_eq_circulantGraph, SimpleGraph.circulantGraph_adj] at huv
+  simpa only [Set.mem_insert_iff, Set.mem_singleton_iff, sub_eq_iff_eq_add', or_assoc,
+    or_left_comm, or_comm] using huv.2
+
 lemma onsTorusGraph_le_triangularTorusGraph
     (L : ℕ) [Fact (2 < L)] :
     onsTorusGraph L ≤ triangularTorusGraph L := by
   intro u v huv
-  rcases huv with (⟨h1, h2 | h2⟩ | ⟨h2, h1 | h1⟩)
-  · have huv' : u = v + (0, 1) := by
-      ext
-      · simpa using h1
-      · simpa using h2
-    refine ⟨(v, 1), ?_⟩
-    change s(v, v + (0, 1)) = s(u, v)
-    rw [huv', Sym2.eq_swap]
-  · have hvu : v = u + (0, 1) := by
-      apply Prod.ext
-      · simpa using h1.symm
-      · change v.2 = u.2 + 1
-        linear_combination -h2
-    refine ⟨(u, 1), ?_⟩
-    change s(u, u + (0, 1)) = s(u, v)
-    rw [hvu]
-  · have huv' : u = v + (1, 0) := by
-      ext
-      · simpa using h1
-      · simpa using h2
-    refine ⟨(v, 0), ?_⟩
-    change s(v, v + (1, 0)) = s(u, v)
-    rw [huv', Sym2.eq_swap]
-  · have hvu : v = u + (1, 0) := by
-      apply Prod.ext
-      · change v.1 = u.1 + 1
-        linear_combination -h1
-      · simpa using h2.symm
-    refine ⟨(u, 0), ?_⟩
-    change s(u, u + (1, 0)) = s(u, v)
-    rw [hvu]
+  rcases onsTorusGraph_adj_cases L huv with rfl | rfl | rfl | rfl
+  · exact ⟨(v, 1), Sym2.eq_swap⟩
+  · exact ⟨(u, 1), rfl⟩
+  · exact ⟨(v, 0), Sym2.eq_swap⟩
+  · exact ⟨(u, 0), rfl⟩
 
 /-- The triangular torus is connected. -/
 lemma triangularTorusGraph_connected (L : ℕ) [Fact (2 < L)] :
@@ -713,31 +693,11 @@ lemma hexagonalTorusGraph_black_reachable_of_ons_adj
     (L : ℕ) [Fact (2 < L)] {u v : TorusSite L}
     (huv : (onsTorusGraph L).Adj u v) :
     (hexagonalTorusGraph L).Reachable (u, false) (v, false) := by
-  rcases huv with (⟨h1, h2 | h2⟩ | ⟨h2, h1 | h1⟩)
-  · have huv' : u = v + (0, 1) := by
-      ext
-      · simpa using h1
-      · simpa using h2
-    simpa [huv'] using
-      (hexagonalTorusGraph_black_reachable_add_snd L v).symm
-  · have hvu : v = u + (0, 1) := by
-      apply Prod.ext
-      · simpa using h1.symm
-      · change v.2 = u.2 + 1
-        linear_combination -h2
-    simpa [hvu] using hexagonalTorusGraph_black_reachable_add_snd L u
-  · have huv' : u = v + (1, 0) := by
-      ext
-      · simpa using h1
-      · simpa using h2
-    simpa [huv'] using
-      (hexagonalTorusGraph_black_reachable_add_fst L v).symm
-  · have hvu : v = u + (1, 0) := by
-      apply Prod.ext
-      · change v.1 = u.1 + 1
-        linear_combination -h1
-      · simpa using h2.symm
-    simpa [hvu] using hexagonalTorusGraph_black_reachable_add_fst L u
+  rcases onsTorusGraph_adj_cases L huv with rfl | rfl | rfl | rfl
+  · exact (hexagonalTorusGraph_black_reachable_add_snd L v).symm
+  · exact hexagonalTorusGraph_black_reachable_add_snd L u
+  · exact (hexagonalTorusGraph_black_reachable_add_fst L v).symm
+  · exact hexagonalTorusGraph_black_reachable_add_fst L u
 
 lemma hexagonalTorusGraph_black_reachable_of_ons_reachable
     (L : ℕ) [Fact (2 < L)] {u v : TorusSite L}

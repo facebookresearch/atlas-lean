@@ -668,7 +668,7 @@ private lemma transfer_increment_bound_gen
     (hn : n ≠ 0) (hN : 2 ≤ N)
     {D : ℝ} (hD : D ≥ A * C ^ 4)
     (hx : ↑n * α + ↑k ≤ b + D * (↑N) ^ 2 / (↑(Int.natAbs n) : ℝ))
-    (i : ℕ) (_ : 1 ≤ i) (_ : i ≤ N)
+    (i : ℕ)
     (m : ℤ) (hm : Int.natAbs m = Int.natAbs n - i * q j) (hm0 : m ≠ 0)
     (l : ℤ) (hml : ↑n * α + ↑k + ↑i * |↑(q j) * α - ↑(p j)| = ↑m * α + ↑l) :
     ↑m * α + ↑l ≤ b + D * (↑N) ^ 2 / (↑(Int.natAbs m) : ℝ) := by
@@ -787,7 +787,7 @@ private lemma lemma2_induction_claim
     have hm_lt2 : m.natAbs < nn := hnn ▸ hm_lt
     have hm_bound : ↑m * α + ↑(l + k) ≤ b + D * ↑N ^ 2 / ↑m.natAbs := by
       exact transfer_increment_bound_gen hA hC (hq_pos j) (h_approx j).2
-        hj_lower hn hN hD1 hx i hi1 hi2 m hm_eq hm0 (l + k) hml2
+        hj_lower hn hN hD1 hx i m hm_eq hm0 (l + k) hml2
     rw [hml2]
     exact ih m.natAbs hm_lt2 m hm0 rfl (l + k) hm_bound
 
@@ -1156,7 +1156,7 @@ set_option maxHeartbeats 1000000 in
 -- The proof does not fit in the default heartbeat limit with this Mathlib.
 /-- Second interpolation bound: `g(a + Nc) ≤ g(b) + 10K/(N+1)`. -/
 private lemma second_interpolation_bound {α : ℝ}
-    {g : ℝ → ℝ} {a b : ℝ} {c d : ℝ} {K : ℝ} {N : ℕ} (_ : 2 ≤ N)
+    {g : ℝ → ℝ} {a b : ℝ} {c d : ℝ} {K : ℝ} {N : ℕ}
     (hg : ∀ x ∈ I α ∩ Icc a b, ∀ h : ℝ, h > 0 → (x + h) ∈ I α ∩ Icc a b →
       (x + 2 * h) ∈ I α ∩ Icc a b → 2 * g x ≤ g (x + h) + g (x + 2 * h))
     (hK : 0 < K)
@@ -1217,7 +1217,7 @@ private lemma interpolation_estimate {α : ℝ} (hα : Irrational α)
       constructor <;> push_cast at * <;> nlinarith [show (i : ℝ) ≤ N + 1 by norm_cast]
     exact ⟨h_mem, h_bounds⟩
   have := first_interpolation_bound hN hg hK (fun i hi ↦ hbound _ (hpts i hi)) ceq.1 hpts
-  have := second_interpolation_bound hN hg hK
+  have := second_interpolation_bound hg hK
     (fun i hi ↦ hbound _ (hpts2 i hi)) ceq.2.1 hpts2
     (by
       push_cast at *

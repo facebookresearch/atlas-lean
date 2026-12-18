@@ -337,6 +337,15 @@ private lemma potential_eq_zero (hτ : 0 < τ) (h : (∃ i, z.1 i = 0) ∨ ∃ j
   · rw [potential, prod_eq_zero (f := fun j => z.2 j ^ τ) (mem_univ j)
       (by rw [hj, Real.zero_rpow hτ.ne']), mul_zero, mul_zero]
 
+/-- For `0 < x`, `0 < x'` and `x' = c r + t`:
+`x' log (x' / x) = c (r log (x' / x)) + t (log x' - log x)`. -/
+private lemma mul_log_div_affine {x x' r c t : ℝ} (hx : 0 < x) (hx' : 0 < x')
+    (h : x' = c * r + t) :
+    x' * Real.log (x' / x) = c * (r * Real.log (x' / x)) + t * (Real.log x' - Real.log x) := by
+  rw [← Real.log_div hx'.ne' hx.ne']
+  subst h
+  ring
+
 -- The Baum–Eagon inequality for the potential at a point with positive frequencies:
 -- `log P(z') - log P(z) ≥ ∑ x'ᵢ log (x'ᵢ / xᵢ) + ∑ y'ⱼ log (y'ⱼ / yⱼ)`, from Jensen's inequality
 -- for `log` under the haplotype weights `xᵢ Wᵢⱼ yⱼ / xᵀ W y`.
@@ -426,19 +435,8 @@ private lemma core (hW : ∀ i j, 0 < W i j) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1 
   rw [hratio, Real.log_div hS'.ne' hS.ne', hsplit] at hjensen
   -- the potentials
   rw [log_potential hS' hx'0 hy'0, log_potential hS hx hy]
-  have hL : ∀ i, z'.1 i * Real.log (z'.1 i / z.1 i) =
-      c * (r i * Real.log (z'.1 i / z.1 i)) + τ * (Real.log (z'.1 i) - Real.log (z.1 i)) := by
-    intro i
-    rw [← Real.log_div (hx'0 i).ne' (hx i).ne', show z'.1 i * Real.log (z'.1 i / z.1 i) =
-      (c * r i + τ) * Real.log (z'.1 i / z.1 i) by rw [← hx' i]]
-    ring
-  have hM : ∀ j, z'.2 j * Real.log (z'.2 j / z.2 j) =
-      c * (s j * Real.log (z'.2 j / z.2 j)) + τ * (Real.log (z'.2 j) - Real.log (z.2 j)) := by
-    intro j
-    rw [← Real.log_div (hy'0 j).ne' (hy j).ne', show z'.2 j * Real.log (z'.2 j / z.2 j) =
-      (c * s j + τ) * Real.log (z'.2 j / z.2 j) by rw [← hy' j]]
-    ring
-  rw [sum_congr rfl fun i _ => hL i, sum_congr rfl fun j _ => hM j, sum_add_distrib,
+  rw [sum_congr rfl fun i _ => mul_log_div_affine (hx i) (hx'0 i) (hx' i),
+    sum_congr rfl fun j _ => mul_log_div_affine (hy j) (hy'0 j) (hy' j), sum_add_distrib,
     sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum, sum_sub_distrib,
     sum_sub_distrib]
   have hJ := mul_le_mul_of_nonneg_left hjensen hc
@@ -685,9 +683,7 @@ private lemma mutationMap_eq_self_iff (hW : ∀ i j, 0 < W i j) (hτ0 : 0 < τ)
       ∀ j, (z.1 ᵥ* W) j / (1 - τ / z.2 j) = payoff W z / (1 - (Fintype.card A : ℝ) * τ) := by
   obtain ⟨hx0, hx1, hy0, hy1⟩ := mem_range_profileVec_iff.1 hz
   have hS := (pos_of_mem hW hz).1
-  have hn : (0 : ℝ) < Fintype.card A := by
-    obtain ⟨i, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hx1.trans_ne one_ne_zero)
-    exact_mod_cast Fintype.card_pos_iff.2 ⟨i⟩
+  have hn : (0 : ℝ) < Fintype.card A := one_div_pos.1 (hτ0.trans hτ1)
   have hc0 : 0 < 1 - (Fintype.card A : ℝ) * τ := by
     rw [lt_div_iff₀ hn] at hτ1
     linarith

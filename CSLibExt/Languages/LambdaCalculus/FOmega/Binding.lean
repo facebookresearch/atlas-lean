@@ -57,16 +57,22 @@ theorem subst_congr {σ τ : Sub Δ Ε}
   have e : @σ = @τ := by funext ν x; exact h x
   rw [e]
 
-/-- Substituting each variable by itself fixes every type operator. -/
-@[simp] theorem subst_id (t : Ty Δ κ) : subst Ty.var t = t := by
-  induction t with
+/-- Renaming is substitution by the corresponding variable constructors. -/
+theorem subst_var_rename (ρ : KRen Δ Ε) (t : Ty Δ κ) :
+    subst (fun {_} x => .var (ρ x)) t = rename ρ t := by
+  induction t generalizing Ε with
   | var => rfl
-  | app f a ihf iha | arr f a ihf iha => simp [subst, ihf, iha]
+  | app f a ihf iha | arr f a ihf iha => simp [subst, rename, ihf, iha]
   | lam b ih | all b ih =>
-    simp only [subst]
+    simp only [subst, rename]
     congr 1
-    rw [subst_congr (σ := liftSub Ty.var) (τ := Ty.var)
+    rw [subst_congr (σ := liftSub (fun {_} x => .var (ρ x)))
+      (τ := fun {_} x => .var (KRen.lift ρ x))
       (by intro ν x; cases x <;> rfl), ih]
+
+/-- Substituting each variable by itself fixes every type operator. -/
+@[simp] theorem subst_id (t : Ty Δ κ) : subst Ty.var t = t :=
+  (subst_var_rename (fun {_} x => x) t).trans (rename_id t)
 
 /-- Substitution after renaming is precomposition on the variable images. -/
 theorem subst_rename (ρ : KRen Δ Ε) (σ : Sub Ε Ζ) (t : Ty Δ κ) :
@@ -147,19 +153,6 @@ theorem rename_instantiate (ρ : KRen Δ Ε)
   apply subst_congr
   intro ν x
   cases x <;> rfl
-
-/-- Renaming is substitution by the corresponding variable constructors. -/
-theorem subst_var_rename (ρ : KRen Δ Ε) (t : Ty Δ κ) :
-    subst (fun {_} x => .var (ρ x)) t = rename ρ t := by
-  induction t generalizing Ε with
-  | var => rfl
-  | app f a ihf iha | arr f a ihf iha => simp [subst, rename, ihf, iha]
-  | lam b ih | all b ih =>
-    simp only [subst, rename]
-    congr 1
-    rw [subst_congr (σ := liftSub (fun {_} x => .var (ρ x)))
-      (τ := fun {_} x => .var (KRen.lift ρ x))
-      (by intro ν x; cases x <;> rfl), ih]
 
 /-- Lifted type substitution commutes with weakening past the new binder. -/
 theorem subst_lift_rename (σ : Sub Δ Ε) (t : Ty Δ κ) :

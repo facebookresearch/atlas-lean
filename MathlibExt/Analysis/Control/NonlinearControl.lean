@@ -15,9 +15,9 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Nonlinear control systems: Lie brackets, stabilisation and Brockett's condition
 
-Definitions for the nonlinear control system `ẋ = f(x, u)` used by the wanted theorems of
-Rashevskii–Chow and Brockett (`WantedExt/Analysis/Control/NonlinearControlWanted.lean`), following
-Coron, *Control and Nonlinearity*, AMS 2007, Chapters 3, 10 and 11:
+The Rashevskii–Chow theorem (`MathlibExt.Analysis.Control.RashevskiiChow`) and Brockett's
+necessary condition (`MathlibExt.Analysis.Control.Brockett`) use the following definitions for
+`ẋ = f(x, u)` from Coron, *Control and Nonlinearity*, AMS 2007, Chapters 3, 10 and 11:
 
 * `iteratedLieBrackets`: the vector fields `f_i` and all their iterated Lie brackets;
 * `accessibilitySpace`: their values at a point, spanning Coron's `A(x, 0)` for driftless

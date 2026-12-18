@@ -109,6 +109,18 @@ public theorem mem_restrictedSumset_iff (h : ℕ) (A : Finset ℤ) (x : ℤ) :
     rw [Finset.sum_congr rfl fun a ha => congrArg (fun z => z * a) (hcoeff a ha)]
     simp [hAB]
 
+/-- Let $N \subseteq B \subseteq A$ be finite sets of integers and $c : \mathbb{Z} \to \mathbb{Z}$.
+If $c(a)\, a = 0$ for $a \in A \setminus B$, and $c(a)\, a = -a$ for $a \in N$ and
+$c(a)\, a = a$ for $a \in B \setminus N$, then
+$\sum_{a \in A} c(a)\, a = \sum_{a \in B} a - 2 \sum_{a \in N} a$. -/
+private lemma sum_coeff_mul_eq {A B N : Finset ℤ} {c : ℤ → ℤ} (hBA : B ⊆ A) (hNB : N ⊆ B)
+    (hout : ∀ a ∈ A, a ∉ B → c a * a = 0)
+    (hin : ∀ a ∈ B, c a * a = a - 2 * (if a ∈ N then a else 0)) :
+    ∑ a ∈ A, c a * a = ∑ a ∈ B, a - 2 * ∑ a ∈ N, a := by
+  rw [← Finset.sum_subset hBA hout, Finset.sum_congr rfl hin, Finset.sum_sub_distrib,
+    Finset.mul_sum]
+  simp [Finset.inter_eq_right.mpr hNB]
+
 /-- **Coefficient description of the restricted signed sumset.** For a natural number $h$, a
 finite set $A$ of integers and an integer $x$, $x$ lies in the restricted signed sumset
 $h^{\wedge}_{\pm} A$ if and only if there is a function $c : \mathbb{Z} \to \mathbb{Z}$ with
@@ -151,16 +163,7 @@ public theorem mem_restrictedSignedSumset_iff (h : ℕ) (A : Finset ℤ) (x : �
         · simp [c, ha, han]
       have hout (a : ℤ) (haA : a ∈ A) (haB : a ∉ B) : c a * a = 0 := by
         simp [c, haB]
-      have hNB' : B ∩ N = N := Finset.inter_eq_right.mpr hNB
-      symm
-      calc
-        ∑ a ∈ A, c a * a = ∑ a ∈ B, c a * a :=
-          (Finset.sum_subset hBA hout).symm
-        _ = ∑ a ∈ B, (a - 2 * (if a ∈ N then a else 0)) :=
-          Finset.sum_congr rfl hcformula
-        _ = ∑ a ∈ B, a - 2 * ∑ a ∈ N, a := by
-          rw [Finset.sum_sub_distrib, Finset.mul_sum]
-          simp [hNB']
+      exact (sum_coeff_mul_eq hBA hNB hout hcformula).symm
   · rintro ⟨c, hc, hsum, rfl⟩
     let B := A.filter fun a => c a ≠ 0
     let N := B.filter fun a => c a = -1
@@ -195,16 +198,7 @@ public theorem mem_restrictedSignedSumset_iff (h : ℕ) (A : Finset ℤ) (x : �
         have hzero : c a = 0 := by
           simpa only [B, Finset.mem_filter, haA, true_and, not_not] using haB
         simp [hzero]
-      have hNB' : B ∩ N = N := Finset.inter_eq_right.mpr hNB
-      symm
-      calc
-        ∑ a ∈ A, c a * a = ∑ a ∈ B, c a * a :=
-          (Finset.sum_subset hBA hout).symm
-        _ = ∑ a ∈ B, (a - 2 * (if a ∈ N then a else 0)) :=
-          Finset.sum_congr rfl hcformula
-        _ = ∑ a ∈ B, a - 2 * ∑ a ∈ N, a := by
-          rw [Finset.sum_sub_distrib, Finset.mul_sum]
-          simp [hNB']
+      exact (sum_coeff_mul_eq hBA hNB hout hcformula).symm
 
 end
 
@@ -219,8 +213,18 @@ private theorem mem_restrictedSignedSumset_support {h : ℕ} {A : Finset ℤ} {x
   · rintro ⟨B, hBA, hB, N, hNB, he⟩
     exact ⟨⟨B, N⟩, ⟨⟨hBA, hB⟩, hNB⟩, he⟩
 
-/-- Adjoining a new largest element adds at least `2 * h` distinct signed sums. -/
-private theorem card_restrictedSignedSumset_insert {h : ℕ} {A : Finset ℤ} {b : ℤ}
+/-- **Adding a new largest term to a restricted signed sumset.** Let $h\in\mathbb N$, let $A$
+be a finite set of nonnegative integers admitting a signed sum of $h$ distinct elements, and
+let $b$ be an integer strictly larger than every element of $A$. Adjoining $b$ gives at least
+$2h$ additional signed sums of $h$ distinct elements. This includes $h=0$, where there is one
+empty sum in each set.
+
+Derived here.
+
+Source: Mohan, Raj Kumar Mistri, and Ram Krishna Pandey, *Some Direct and Inverse Problems for the
+Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 1
+(related extension bound). -/
+public theorem card_restrictedSignedSumset_insert {h : ℕ} {A : Finset ℤ} {b : ℤ}
     (hA : ∀ x ∈ A, 0 ≤ x) (hb : ∀ x ∈ A, x < b)
     (hS : (restrictedSignedSumset h A).Nonempty) :
     (restrictedSignedSumset h A).card + 2 * h ≤

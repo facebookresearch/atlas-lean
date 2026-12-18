@@ -388,28 +388,8 @@ theorem map_embeddingDownNatToIntShiftExtend_iff
     rw [HomologicalComplex.shortExact_iff_degreewise_shortExact] at hS ⊢
     intro n
     let e := ComplexShape.embeddingDownNatToIntShift b
-    let F := e.extendFunctor C
-    let T : ShortComplex C :=
-      (S.map F).map (HomologicalComplex.eval C (ComplexShape.down ℤ) (e.f n))
-    let U : ShortComplex C :=
-      S.map (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
-    let e₁ : T.X₁ ≅ U.X₁ := S.X₁.extendXIso e rfl
-    let e₂ : T.X₂ ≅ U.X₂ := S.X₂.extendXIso e rfl
-    let e₃ : T.X₃ ≅ U.X₃ := S.X₃.extendXIso e rfl
-    have h₁₂ : e₁.hom ≫ U.f = T.f ≫ e₂.hom := by
-      change (S.X₁.extendXIso e rfl).hom ≫ S.f.f n =
-        (HomologicalComplex.extendMap S.f e).f (e.f n) ≫
-          (S.X₂.extendXIso e rfl).hom
-      rw [HomologicalComplex.extendMap_f S.f e rfl]
-      simp
-    have h₂₃ : e₂.hom ≫ U.g = T.g ≫ e₃.hom := by
-      change (S.X₂.extendXIso e rfl).hom ≫ S.g.f n =
-        (HomologicalComplex.extendMap S.g e).f (e.f n) ≫
-          (S.X₃.extendXIso e rfl).hom
-      rw [HomologicalComplex.extendMap_f S.g e rfl]
-      simp
-    let iso : T ≅ U := ShortComplex.isoMk e₁ e₂ e₃ h₁₂ h₂₃
-    exact ShortComplex.shortExact_of_iso iso (hS (e.f n))
+    exact ShortComplex.shortExact_of_iso
+      (S.mapNatIso (e.extendFunctorCompEvalIso C rfl)) (hS (e.f n))
   · exact fun hS => map_embeddingDownNatToIntShiftExtend S hS b
 
 /-- The connecting morphism of an extended short exact sequence agrees with

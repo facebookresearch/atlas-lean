@@ -144,7 +144,7 @@ private theorem isMixedStrategy_mix {ν ν' : Measure ℝ} (hν : M.IsMixedStrat
     simp
   · simp [mix, hν.2, hν'.2]
 
-private theorem integral_mix {ν ν' : Measure ℝ} [IsFiniteMeasure ν] [IsFiniteMeasure ν'] {g : ℝ → ℝ}
+private theorem integral_mix {ν ν' : Measure ℝ} {g : ℝ → ℝ}
     (hg : Integrable g ν) (hg' : Integrable g ν') {θ : ℝ} (hθ : θ ∈ Icc (0 : ℝ) 1) :
     ∫ u, g u ∂mix θ ν ν' = θ * ∫ u, g u ∂ν + (1 - θ) * ∫ u, g u ∂ν' := by
   rw [mix, integral_add_measure (hg.smul_measure ENNReal.ofReal_ne_top)

@@ -11,8 +11,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberExponentUpper
 public import Batteries.Util.ProofWanted
-public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberDecay
+public import MathlibExt.LinearAlgebra.Matrix.ConferenceConditionNumber
+public import MathlibExt.LinearAlgebra.Matrix.SignConditionOneHadamard
+public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberLogLower
 
 @[expose] public section
 
@@ -35,9 +38,6 @@ private theorem_wanted trivialExponentLowerBound : (0 : EReal) ≤ decayExponent
 private theorem_wanted unconditionalExponentLowerBound :
   (((17 : ℝ) / 92 : ℝ) : EReal) ≤ decayExponent
 
-/-- Source: catalogue 23b, upper-bound row one, from AJM2025, Theorem 6. -/
-private theorem_wanted exponentUpperBound : decayExponent ≤ (1 : EReal)
-
 /-- Source: AJM2025 abstract and Theorem 1, through all positive orders. -/
 private theorem_wanted minimumConditionNumberTendstoOne :
   Tendsto minimumConditionNumber atTop (nhds 1)
@@ -45,11 +45,6 @@ private theorem_wanted minimumConditionNumberTendstoOne :
 /-- Source: AJM2025 introduction, quoting uniform boundedness through every positive order. -/
 private theorem_wanted minimumConditionNumberFinite :
   ∀ n : {n : ℕ // 0 < n}, minimumConditionNumber n < ⊤
-
-/-- Source: AJM2025 introduction, equality characterization by actual Hadamard matrices. -/
-private theorem_wanted minimumEqOneIffHadamard :
-  ∀ (n : ℕ) (hn : 0 < n), minimumConditionNumber ⟨n, hn⟩ = 1 ↔
-    ∃ A : SignMatrix n, Matrix.IsHadamard A.realize
 
 /-- Source: AJM2025, Theorem 1. The exponent is strictly positive and chosen before the order. -/
 private theorem_wanted positivePolynomialDecay :
@@ -77,18 +72,6 @@ lower endpoint, not admissibility at one quarter. -/
 private theorem_wanted conditionalHadamardExponentLowerBound :
   HadamardHypothesis → (((1 : ℝ) / 4 : ℝ) : EReal) ≤ decayExponent
 
-/-- Source: AJM2025, Theorem 6. One positive constant precedes the threshold and every order. -/
-private theorem_wanted logarithmicConditionNumberLowerBound :
-  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ (n : ℕ) (hn : 0 < n), N ≤ n → n % 4 ≠ 0 →
-    1 + ENNReal.ofReal (c * Real.log (n : ℝ) / (n : ℝ)) ≤
-      minimumConditionNumber ⟨n, hn⟩
-
-/-- Source: AJM2025, Lemma 10. At order two, the extended quotient is infinity. -/
-private theorem_wanted symmetricConferenceConditionNumber :
-  ∀ (n : ℕ) (C : Matrix (Fin n) (Fin n) ℝ), IsSymmetricConference C →
-    conditionNumber (C + 1) =
-      ENNReal.ofReal (Real.sqrt ((n : ℝ) - 1) + 1) /
-        ENNReal.ofReal (Real.sqrt ((n : ℝ) - 1) - 1)
 
 /-- Source: AJM2025, paragraph following Lemma 10. Uniform only along conference orders. -/
 private theorem_wanted symmetricConferenceDecay :

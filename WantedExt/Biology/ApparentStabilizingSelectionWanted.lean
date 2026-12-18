@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.StationaryCumulantsWanted
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Domains.Biology.PopulationGenetics.Classical.StationaryCumulants
 public import Domains.Biology.PopulationGenetics.Classical.GeneticVariance
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Distributions.Gaussian.Real

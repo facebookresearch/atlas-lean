@@ -235,6 +235,32 @@ private lemma no_inducedP5 (G : SimpleGraph α) [DecidableRel G.Adj]
     exact ⟨s, hs, htree, hdeg⟩
   omega
 
+omit [Fintype α] [DecidableEq α] in
+/-- If `a b`, `b c`, `c d` are edges of `G` and `a c`, `a d` are not, then `a`, `b`, `c`,
+`d` are pairwise distinct. -/
+private lemma inducedP4_pairwise_ne (G : SimpleGraph α) {a b c d : α}
+    (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d)
+    (hac : ¬ G.Adj a c) (had : ¬ G.Adj a d) :
+    a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d :=
+  ⟨hab.ne, (G.ne_of_adj_of_not_adj hcd had).symm, (G.ne_of_adj_of_not_adj hcd.symm hac).symm,
+    hbc.ne, G.ne_of_adj_of_not_adj hab.symm (fun h => had h.symm), hcd.ne⟩
+
+/-- Let `G` be a simple graph on a finite vertex type with decidable equality, with
+decidable adjacency. If the largest induced path of `G` has at most four vertices, then `G`
+has no induced path `a - b - c - d - e`: consecutive vertices adjacent and all other pairs
+non-adjacent. Unlike `no_inducedP5`, distinctness of the five vertices is not assumed. -/
+private lemma no_inducedP5_of_adj (G : SimpleGraph α) [DecidableRel G.Adj]
+    (hPath : largestInducedPathSize G ≤ 4)
+    (a b c d e : α)
+    (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d) (hde : G.Adj d e)
+    (hac : ¬ G.Adj a c) (had : ¬ G.Adj a d) (hae : ¬ G.Adj a e)
+    (hbd : ¬ G.Adj b d) (hbe : ¬ G.Adj b e) (hce : ¬ G.Adj c e) : False := by
+  obtain ⟨habn, hacn, hadn, hbcn, hbdn, hcdn⟩ := inducedP4_pairwise_ne G hab hbc hcd hac had
+  obtain ⟨-, -, hben, -, hcen, hden⟩ := inducedP4_pairwise_ne G hbc hcd hde hbd hbe
+  have haen : a ≠ e := G.ne_of_adj_of_not_adj hab (fun h => hbe h.symm)
+  exact no_inducedP5 G hPath a b c d e habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
+    hab hbc hcd hde hac had hae hbd hbe hce
+
 omit [Fintype α] in
 private lemma exists_private_neighbor (G : SimpleGraph α) [DecidableRel G.Adj]
     (S : Finset α) (hS : IsMinimalTotalDominatingSet G S) {x : α} (hx : x ∈ S) :
@@ -302,19 +328,8 @@ private lemma no_inducedP4_in_minimal (G : SimpleGraph α) [DecidableRel G.Adj]
   have hpb : ¬ G.Adj p b := hp b hb habn.symm
   have hpc : ¬ G.Adj p c := hp c hc hacn.symm
   have hpd : ¬ G.Adj p d := hp d hd hadn.symm
-  have hpa_ne : p ≠ a := hpa.ne
-  have hpb_ne : p ≠ b := by
-    intro h
-    subst p
-    exact hpc hbc
-  have hpc_ne : p ≠ c := by
-    intro h
-    subst p
-    exact hpb hbc.symm
-  have hpd_ne : p ≠ d := by
-    intro h
-    subst p
-    exact hpc hcd.symm
+  obtain ⟨hpa_ne, hpb_ne, hpc_ne, -, -, -⟩ := inducedP4_pairwise_ne G hpa hab hbc hpb hpc
+  have hpd_ne : p ≠ d := (G.ne_of_adj_of_not_adj hcd.symm hpc).symm
   exact no_inducedP5 G hPath p a b c d hpa_ne hpb_ne hpc_ne hpd_ne
     habn hacn hadn hbcn hbdn hcdn hpa hab hbc hcd hpb hpc hpd hac had hbd
 
@@ -337,23 +352,7 @@ private lemma forced_private_edge (G : SimpleGraph α) [DecidableRel G.Adj]
   have hxz_adj : ¬ G.Adj x z := by
     intro h
     exact hTriFree x m z hxm hzm.symm h.symm
-  have hpnx : p ≠ x := hpx.ne
-  have hpnm : p ≠ m := by
-    intro h; subst p; exact hpz hzm.symm
-  have hpnz : p ≠ z := by
-    intro h; subst p; exact hpm hzm
-  have hpnq : p ≠ q := by
-    intro h; subst p; exact hqx hpx
-  have hxnm : x ≠ m := hxm.ne
-  have hxnz : x ≠ z := hxz
-  have hxnq : x ≠ q := by
-    intro h; subst q; exact hqm hxm
-  have hmnz : m ≠ z := hzm.symm.ne
-  have hmnq : m ≠ q := by
-    intro h; subst q; exact hqx hxm.symm
-  have hznq : z ≠ q := hqz.symm.ne
-  exact no_inducedP5 G hPath p x m z q hpnx hpnm hpnz hpnq
-    hxnm hxnz hxnq hmnz hmnq hznq hpx hxm hzm.symm hqz.symm hpm hpz hpq hxz_adj
+  exact no_inducedP5_of_adj G hPath p x m z q hpx hxm hzm.symm hqz.symm hpm hpz hpq hxz_adj
       (fun h => hqx h.symm) (fun h => hqm h.symm)
 
 private lemma same_neighbor_reachable (G : SimpleGraph α) [DecidableRel G.Adj]
@@ -394,27 +393,7 @@ private lemma same_neighbor_reachable (G : SimpleGraph α) [DecidableRel G.Adj]
   have e2 : G.Adj (a : α) u := hua.symm
   have e3 : G.Adj u b := hub
   have e4 : G.Adj (b : α) b' := hbb''
-  have n12 : (a' : α) ≠ a := e1.ne
-  have n23 : (a : α) ≠ u := e2.ne
-  have n34 : u ≠ b := e3.ne
-  have n45 : (b : α) ≠ b' := e4.ne
-  have n13 : (a' : α) ≠ u := by intro h; subst u; exact ha'b e3
-  have n14 : (a' : α) ≠ b := by
-    intro h; apply hab; rw [← h]; exact e1.symm
-  have n15 : (a' : α) ≠ b' := by
-    intro h; apply hab'; rw [← h]; exact e1.symm
-  have n24 : (a : α) ≠ b := by
-    intro h
-    have : a = b := Subtype.ext h
-    subst b
-    exact hn .rfl
-  have n25 : (a : α) ≠ b' := by
-    intro h; apply hab; rw [h]; exact e4.symm
-  have n35 : u ≠ b' := by
-    intro h; apply hab'; rw [← h]; exact e2
-  exact no_inducedP5 G hPath (a' : α) a u b b'
-    n12 n13 n14 n15 n23 n24 n25 n34 n35 n45
-    e1 e2 e3 e4 ha'u ha'b ha'b' hab hab' hub'
+  exact no_inducedP5_of_adj G hPath (a' : α) a u b b' e1 e2 e3 e4 ha'u ha'b ha'b' hab hab' hub'
 
 private lemma adjacent_vertices_have_reachable_choices
     (G : SimpleGraph α) [DecidableRel G.Adj]
@@ -453,30 +432,7 @@ private lemma adjacent_vertices_have_reachable_choices
   have e2 : G.Adj (a : α) u := hua.symm
   have e3 : G.Adj u v := huv
   have e4 : G.Adj v b := hvb
-  have n12 := e1.ne
-  have n23 := e2.ne
-  have n34 := e3.ne
-  have n45 := e4.ne
-  have n13 : (a' : α) ≠ u := by
-    intro h; apply ha'v; rw [h]; exact e3
-  have n14 : (a' : α) ≠ v := by
-    intro h; apply hav; rw [← h]; exact e1.symm
-  have n15 : (a' : α) ≠ b := by
-    intro h
-    apply hab
-    rw [← h]
-    exact e1.symm
-  have n24 : (a : α) ≠ v := by
-    intro h; apply hn; apply hedge; rw [h]; exact e4
-  have n25 : (a : α) ≠ b := by
-    intro h
-    apply hn
-    exact Eq.recOn (Subtype.ext h) (.rfl : H.Reachable a a)
-  have n35 : u ≠ b := by
-    intro h; apply hn; apply hedge; rw [← h]; exact hua.symm
-  exact no_inducedP5 G hPath (a' : α) a u v b
-    n12 n13 n14 n15 n23 n24 n25 n34 n35 n45
-    e1 e2 e3 e4 ha'u ha'v ha'b hav hab hub
+  exact no_inducedP5_of_adj G hPath (a' : α) a u v b e1 e2 e3 e4 ha'u ha'v ha'b hav hab hub
 
 private lemma induced_minimal_connected (G : SimpleGraph α) [DecidableRel G.Adj]
     (hG : G.Connected)
@@ -527,29 +483,17 @@ private lemma edge_neighborhood_covers_minimal
     · have hubn : ¬ G.Adj (u : α) b := by
         intro h
         exact hTriFree (u : α) a b hua hab h.symm
-      have hvu : (v : α) ≠ u := huv'.symm.ne
-      have hva : (v : α) ≠ a := by
-        intro h; apply hv.2; rw [h]; exact hab
-      have hvb : (v : α) ≠ b := by
-        intro h; apply hv.1; rw [h]; exact hab.symm
-      have hua_ne : (u : α) ≠ a := hua.ne
-      have hub_ne : (u : α) ≠ b := by
-        intro h; apply hv.2; rw [← h]; exact huv'.symm
+      obtain ⟨hvu, hva, hvb, hua_ne, hub_ne, hab_ne⟩ :=
+        inducedP4_pairwise_ne G huv'.symm hua hab hv.1 hv.2
       exact no_inducedP4_in_minimal G hPath S hS v.property u.property a.property b.property
-        hvu hva hvb hua_ne hub_ne hab.ne huv'.symm hua hab hv.1 hv.2 hubn
+        hvu hva hvb hua_ne hub_ne hab_ne huv'.symm hua hab hv.1 hv.2 hubn
     · have huan : ¬ G.Adj (u : α) a := by
         intro h
         exact hTriFree (u : α) b a hub hab.symm h.symm
-      have hvu : (v : α) ≠ u := huv'.symm.ne
-      have hvb : (v : α) ≠ b := by
-        intro h; apply hv.1; rw [h]; exact hab.symm
-      have hva : (v : α) ≠ a := by
-        intro h; apply hv.2; rw [h]; exact hab
-      have hub_ne : (u : α) ≠ b := hub.ne
-      have hua_ne : (u : α) ≠ a := by
-        intro h; apply hv.1; rw [← h]; exact huv'.symm
+      obtain ⟨hvu, hvb, hva, hub_ne, hua_ne, hba_ne⟩ :=
+        inducedP4_pairwise_ne G huv'.symm hub hab.symm hv.2 hv.1
       exact no_inducedP4_in_minimal G hPath S hS v.property u.property b.property a.property
-        hvu hvb hva hub_ne hua_ne hab.symm.ne huv'.symm hub hab.symm hv.2 hv.1 huan
+        hvu hvb hva hub_ne hua_ne hba_ne huv'.symm hub hab.symm hv.2 hv.1 huan
   have hwalk {u v : (S : Set α)} (w : H.Walk u v) (hu : D u) : D v := by
     induction w with
     | nil => exact hu
@@ -569,86 +513,30 @@ private lemma no_private_k22 (G : SimpleGraph α) [DecidableRel G.Adj]
     (hpyxS : ¬ G.Adj py x) (hpyzS : ¬ G.Adj py z) (hpywS : ¬ G.Adj py w)
     (hpwxS : ¬ G.Adj pw x) (hpwzS : ¬ G.Adj pw z) (hpwyS : ¬ G.Adj pw y)
     (hpxz : G.Adj px pz) (hpyw : G.Adj py pw) : False := by
-  have hxy0 : x ≠ y := hxy.ne
-  have hxw0 : x ≠ w := hxw.ne
-  have hzy0 : z ≠ y := hzy.ne
-  have hzw0 : z ≠ w := hzw.ne
-  have hpxx0 : px ≠ x := hpx.ne
-  have hpxz0 : px ≠ z := by
-    intro h; apply hpxyS; rw [h]; exact hzy
-  have hpxy0 : px ≠ y := by
-    intro h; apply hpxzS; rw [h]; exact hzy.symm
-  have hpxw0 : px ≠ w := by
-    intro h; apply hpxzS; rw [h]; exact hzw.symm
-  have hpzx0 : pz ≠ x := by
-    intro h; apply hpzyS; rw [h]; exact hxy
-  have hpzz0 : pz ≠ z := hpz.ne
-  have hpzy0 : pz ≠ y := by
-    intro h; apply hpzxS; rw [h]; exact hxy.symm
-  have hpzw0 : pz ≠ w := by
-    intro h; apply hpzxS; rw [h]; exact hxw.symm
-  have hpyx0 : py ≠ x := by
-    intro h; apply hpywS; rw [h]; exact hxw
-  have hpyz0 : py ≠ z := by
-    intro h; apply hpywS; rw [h]; exact hzw
-  have hpyy0 : py ≠ y := hpy.ne
-  have hpyw0 : py ≠ w := by
-    intro h; apply hpyxS; rw [h]; exact hxw.symm
-  have hpwx0 : pw ≠ x := by
-    intro h; apply hpwyS; rw [h]; exact hxy
-  have hpwz0 : pw ≠ z := by
-    intro h; apply hpwyS; rw [h]; exact hzy
-  have hpwy0 : pw ≠ y := by
-    intro h; apply hpwzS; rw [h]; exact hzy.symm
-  have hpww0 : pw ≠ w := hpw.ne
-  have hpxpy0 : px ≠ py := by
-    intro h; apply hpyxS; rw [← h]; exact hpx
-  have hpxpw0 : px ≠ pw := by
-    intro h; apply hpwxS; rw [← h]; exact hpx
-  have hpzpy0 : pz ≠ py := by
-    intro h; apply hpyzS; rw [← h]; exact hpz
-  have hpzpw0 : pz ≠ pw := by
-    intro h; apply hpwzS; rw [← h]; exact hpz
   by_cases hpxpy : G.Adj px py
   · have hpzpyN : ¬ G.Adj pz py := by
       intro h
       exact hTriFree pz px py hpxz.symm hpxpy h.symm
-    have hpxpwN : ¬ G.Adj px pw := by
-      intro h
-      exact hTriFree px py pw hpxpy hpyw h.symm
     by_cases hpzpw : G.Adj pz pw
-    · exact no_inducedP5 G hPath x y py pw pz
-        hxy0 hpyx0.symm hpwx0.symm hpzx0.symm hpyy0.symm hpwy0.symm hpzy0.symm
-        hpyw.ne hpzpy0.symm hpzpw.symm.ne
+    · exact no_inducedP5_of_adj G hPath x y py pw pz
         hxy hpy.symm hpyw hpzpw.symm
         (fun h => hpyxS h.symm) (fun h => hpwxS h.symm)
         (fun h => hpzxS h.symm) (fun h => hpwyS h.symm)
         (fun h => hpzyS h.symm) (fun h => hpzpyN h.symm)
-    · exact no_inducedP5 G hPath px pz z w pw
-        hpxz.ne hpxz0 hpxw0 hpxpw0 hpzz0 hpzw0 hpzpw0 hzw0
-        hpwz0.symm hpww0.symm
-        hpxz hpz hzw hpw.symm hpxzS hpxwS hpxpwN hpzwS hpzpw
-        (fun h => hpwzS h.symm)
+    · exact no_inducedP5_of_adj G hPath py pw w z pz
+        hpyw hpw hzw.symm hpz.symm hpywS hpyzS (fun h => hpzpyN h.symm) hpwzS
+        (fun h => hpzpw h.symm) (fun h => hpzwS h.symm)
   · by_cases hpzpy : G.Adj pz py
-    · have hpzpwN : ¬ G.Adj pz pw := by
-        intro h
-        exact hTriFree pz py pw hpzpy hpyw h.symm
-      by_cases hpxpw : G.Adj px pw
-      · exact no_inducedP5 G hPath z y py pw px
-          hzy0 hpyz0.symm hpwz0.symm hpxz0.symm hpyy0.symm hpwy0.symm
-          hpxy0.symm hpyw.ne hpxpy0.symm hpxpw.symm.ne
+    · by_cases hpxpw : G.Adj px pw
+      · exact no_inducedP5_of_adj G hPath z y py pw px
           hzy hpy.symm hpyw hpxpw.symm
           (fun h => hpyzS h.symm) (fun h => hpwzS h.symm)
           (fun h => hpxzS h.symm) (fun h => hpwyS h.symm)
           (fun h => hpxyS h.symm) (fun h => hpxpy h.symm)
-      · exact no_inducedP5 G hPath pz px x w pw
-          hpxz.symm.ne hpzx0 hpzw0 hpzpw0 hpxx0 hpxw0 hpxpw0 hxw0
-          hpwx0.symm hpww0.symm
-          hpxz.symm hpx hxw hpw.symm hpzxS hpzwS hpzpwN hpxwS hpxpw
-          (fun h => hpwxS h.symm)
-    · exact no_inducedP5 G hPath px pz z y py
-        hpxz.ne hpxz0 hpxy0 hpxpy0 hpzz0 hpzy0 hpzpy0 hzy0
-        hpyz0.symm hpyy0.symm
+      · exact no_inducedP5_of_adj G hPath py pw w x px
+          hpyw hpw hxw.symm hpx.symm hpywS hpyxS (fun h => hpxpy h.symm) hpwxS
+          (fun h => hpxpw h.symm) (fun h => hpxwS h.symm)
+    · exact no_inducedP5_of_adj G hPath px pz z y py
         hpxz hpz hzy hpy.symm hpxzS hpxyS hpxpy hpzyS hpzpy
         (fun h => hpyzS h.symm)
 
@@ -667,15 +555,8 @@ private lemma opposite_side_adjacent
   have has : ¬ G.Adj (a : α) s := by
     intro h
     exact hTriFree (s : α) b a hsb hab.symm h
-  have hne1 : (r : α) ≠ a := hra.ne
-  have hne2 : (r : α) ≠ b := by
-    intro h; apply hrs; rw [h]; exact hsb.symm
-  have hne3 : (r : α) ≠ s := by
-    intro h; apply has; rw [← h]; exact hra.symm
-  have hne4 : (a : α) ≠ b := hab.ne
-  have hne5 : (a : α) ≠ s := by
-    intro h; apply hrs; rw [← h]; exact hra
-  have hne6 : (b : α) ≠ s := hsb.symm.ne
+  obtain ⟨hne1, hne2, hne3, hne4, hne5, hne6⟩ :=
+    inducedP4_pairwise_ne G hra hab hsb.symm hrb hrs
   exact no_inducedP4_in_minimal G hPath S hS r.property a.property b.property s.property
     hne1 hne2 hne3 hne4 hne5 hne6 hra hab hsb.symm hrb hrs has
 

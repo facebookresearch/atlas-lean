@@ -347,34 +347,26 @@ theorem dmBase_isPeriodicPt : Function.IsPeriodicPt (dartNextSub domino) 6 dmBas
   rw [dartNextSub_iterate_val]
   exact iterate_dmD_6
 
-theorem dmBase_not_periodic_two :
-    ¬ Function.IsPeriodicPt (dartNextSub domino) 2 dmBase := by
+/-- If the `n`-th iterate of `dartNext domino` on `dmD0` has a direction different from that of
+`dmD0`, then `dmBase` is not a periodic point of period `n` of `dartNextSub domino`. -/
+private theorem dmBase_not_periodicPt_of_dir_ne {n : ℕ}
+    (hn : ((dartNext domino)^[n] dmD0).dir ≠ dmD0.dir) :
+    ¬ Function.IsPeriodicPt (dartNextSub domino) n dmBase := by
   intro h
-  have h2 : (dartNext domino)^[2] dmD0 = dmD0 := by
+  have hn' : (dartNext domino)^[n] dmD0 = dmD0 := by
     have := congrArg Subtype.val h; rwa [dartNextSub_iterate_val] at this
-  rw [iterate_dmD_2] at h2
-  have hd : dmD2.dir = dmD0.dir := congrArg Dart.dir h2
-  rw [dmD2_dir, dmD0_dir] at hd
-  have := congrFun hd 1; simp at this
+  exact hn (congrArg Dart.dir hn')
+
+theorem dmBase_not_periodic_two :
+    ¬ Function.IsPeriodicPt (dartNextSub domino) 2 dmBase :=
+  dmBase_not_periodicPt_of_dir_ne (by rw [iterate_dmD_2, dmD2_dir, dmD0_dir]; simp)
 
 theorem dmBase_not_periodic_three :
-    ¬ Function.IsPeriodicPt (dartNextSub domino) 3 dmBase := by
-  intro h
-  have h3 : (dartNext domino)^[3] dmD0 = dmD0 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_iterate_val] at this
-  rw [iterate_dmD_3] at h3
-  have hd : dmD3.dir = dmD0.dir := congrArg Dart.dir h3
-  rw [dmD3_dir, dmD0_dir] at hd
-  have := congrFun hd 1; simp at this
+    ¬ Function.IsPeriodicPt (dartNextSub domino) 3 dmBase :=
+  dmBase_not_periodicPt_of_dir_ne (by rw [iterate_dmD_3, dmD3_dir, dmD0_dir]; simp)
 
-theorem dmBase_not_fixedPt : ¬ Function.IsFixedPt (dartNextSub domino) dmBase := by
-  intro h
-  have h1 : dartNext domino dmD0 = dmD0 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_val] at this
-  rw [dartNext_dmD0] at h1
-  have hd : dmD1.dir = dmD0.dir := congrArg Dart.dir h1
-  rw [dmD1_dir, dmD0_dir] at hd
-  have := congrFun hd 0; simp at this
+theorem dmBase_not_fixedPt : ¬ Function.IsFixedPt (dartNextSub domino) dmBase :=
+  dartNextSub_ne_self domino dmBase
 
 theorem domino_orbitPeriod_eq_six : dartOrbitPeriod domino dmBase = 6 := by
   unfold dartOrbitPeriod
@@ -388,9 +380,7 @@ theorem domino_orbitPeriod_eq_six : dartOrbitPeriod domino dmBase = 6 := by
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     interval_cases m <;> omega
   rcases hmem with h | h | h | h
-  · rw [h] at hper
-    rw [Function.IsPeriodicPt, Function.iterate_one] at hper
-    exact absurd hper dmBase_not_fixedPt
+  · rw [h] at hper; exact absurd hper dmBase_not_fixedPt
   · rw [h] at hper; exact absurd hper dmBase_not_periodic_two
   · rw [h] at hper; exact absurd hper dmBase_not_periodic_three
   · exact h
