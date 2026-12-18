@@ -8,7 +8,7 @@ Let $\mathcal F$ be the set of finite subsets of $\mathbb N$. Weak monadic secon
 
 ## Proof depends on
 
-None.
+- [Ultimately periodic sets of natural numbers](../../../../NumberTheory/digits-numeration/numeration-automatic/cobham-s-theorems-on-recognizable-sets/is-ultimately-periodic-set.md)
 
 ## Expansion
 
