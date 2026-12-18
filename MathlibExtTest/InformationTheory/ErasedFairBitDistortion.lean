@@ -13,9 +13,10 @@ open InformationTheory Real
 
 -- At erasure probability one half and minimum distortion one quarter,
 -- the visible bits need half a bit per source symbol, even without decoder side information.
-example := by
-  have h := erased_fair_bit_distortion (1/2) (1/4) (by constructor <;> norm_num)
-    (by constructor <;> norm_num)
-  have opt := h.2.2
-  norm_num at opt
-  exact opt
+example : finiteRateDistortion (erasedFairBitLaw (1 / 2) (by constructor <;> norm_num))
+    erasureSurrogateDistortion (1 / 4) = ENNReal.ofReal (1 / 2) := by
+  rw [erased_fair_bit_distortion (1 / 2) (1 / 4) (by constructor <;> norm_num)
+    (by constructor <;> norm_num)]
+  congr 1
+  have : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
+  norm_num

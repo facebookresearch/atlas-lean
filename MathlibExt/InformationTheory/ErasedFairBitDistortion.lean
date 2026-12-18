@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import MathlibExt.InformationTheory.FiniteRateDistortion
 
 namespace InformationTheory
 
@@ -61,21 +62,10 @@ private lemma binaryInfo (a b : ℝ) (ha : a ∈ Icc 0 1) (hb : b ∈ Icc 0 1) :
   change negMulLog B+negMulLog D=negMulLog z+z*binEntropy (B/z) at split₁
   rw [← e,← f];linarith
 
-/-- **Rate–distortion optimization for a fair bit observed through erasure.**
-A fair source bit is observed without error with probability $1-\delta$ and is otherwise
-erased, independently. The reconstruction has no side information. A stochastic binary output
-rule is specified by its probabilities of reporting one at observations zero, one and erasure.
-For $0\le\delta<1$ and $\delta/2\le D\le1/2$, the smallest mutual information in nats between
-observation and report under mean Hamming loss at most $D$ is
-$(1-\delta)(\log 2-h(t))$, where $t=(D-\delta/2)/(1-\delta)$ and $h$ is binary entropy.
-An optimizer flips each visible bit with probability $t$ and reports a fair bit on erasure.
-
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part V, Exercise V.18(b), p. 548, asks for the difference of two ternary
-entropies on the displayed distortion interval. The equivalent nats formula for the finite
-single-letter problem and the stated optimal rule are proved here; no operational coding
-limit is asserted. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem erased_fair_bit_distortion (δ D : ℝ) (hδ : δ ∈ Ico 0 1)
+-- Closed-form computation step: `loss a b` and `info a b e` are the distortion and the mutual
+-- information in nats of the binary rule reporting one with probabilities `a`, `b`, `e` at
+-- observations zero, one and erasure (proved for the standard definitions below).
+private theorem closedForm (δ D : ℝ) (hδ : δ ∈ Ico 0 1)
     (hD : D ∈ Icc (δ / 2) (1 / 2)) :
     let r := 1-δ
     let t := (D-δ/2)/r
@@ -112,5 +102,164 @@ public theorem erased_fair_bit_distortion (δ D : ℝ) (hδ : δ ∈ Ico 0 1)
   have v := (sub_le_sub_left mono (log 2)).trans (binaryInfo a b ha hb)
   dsimp only [info];change _ ≤ binEntropy (r*z+δ*e)-_-_
   nlinarith [mul_le_mul_of_nonneg_left v rp.le]
+
+open scoped NNReal ENNReal
+
+/-- **Observation of a fair bit through an erasure channel.** For $0 \le \delta \le 1$, the law on
+`Option Bool` giving mass $\delta$ to `none` (an erasure) and mass $(1-\delta)/2$ to each of
+`some false` and `some true`. -/
+@[expose] public noncomputable def erasedFairBitLaw (δ : ℝ) (hδ : δ ∈ Icc (0 : ℝ) 1) :
+    PMF (Option Bool) :=
+  PMF.ofFintype (fun y => y.elim (ENNReal.ofReal δ) fun _ => ENNReal.ofReal ((1 - δ) / 2)) (by
+    have h1 : (0 : ℝ) ≤ (1 - δ) / 2 := by linarith [hδ.2]
+    simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, Fintype.sum_bool]
+    rw [← ENNReal.ofReal_add h1 h1, ← ENNReal.ofReal_add hδ.1 (by linarith)]
+    norm_num)
+
+/-- **Surrogate Hamming distortion for an erased bit.** The distortion between an observation in
+`Option Bool` and a reconstruction in `Bool`: on an observed bit `some y` it is $0$ if the
+reconstruction equals $y$ and $1$ otherwise; on the erasure `none` it is $1/2$. -/
+@[expose] public noncomputable def erasureSurrogateDistortion : Option Bool → Bool → ℝ≥0
+  | none, _ => 1 / 2
+  | some y, x => if y = x then 0 else 1
+
+private noncomputable def joint (p : PMF (Option Bool)) (W : Option Bool → PMF Bool) :
+    PMF (Option Bool × Bool) := p.bind fun y => (W y).map (Prod.mk y)
+
+private theorem joint_apply (p : PMF (Option Bool)) (W : Option Bool → PMF Bool)
+    (y : Option Bool) (x : Bool) : joint p W (y, x) = p y * W y x := by
+  classical
+  rw [joint, PMF.bind_apply, tsum_eq_single y]
+  · congr 1
+    rw [PMF.map_apply, tsum_eq_single x]
+    · simp
+    · intro z hz
+      simp [Ne.symm hz]
+  · intro a ha
+    simp [PMF.map_apply, Ne.symm ha]
+
+private theorem joint_fst (p : PMF (Option Bool)) (W : Option Bool → PMF Bool) :
+    (joint p W).map Prod.fst = p := by
+  rw [joint, PMF.map_bind]
+  calc
+    (p.bind fun x => ((W x).map (Prod.mk x)).map Prod.fst) = p.bind PMF.pure := by
+      congr 1
+      funext x
+      rw [PMF.map_comp]
+      exact PMF.map_const _ _
+    _ = p := PMF.bind_pure _
+
+private theorem joint_snd_apply (p : PMF (Option Bool)) (W : Option Bool → PMF Bool) (x : Bool) :
+    (joint p W).map Prod.snd x = ∑ y, p y * W y x := by
+  rw [joint, PMF.map_bind]
+  have h (y : Option Bool) : ((W y).map (Prod.mk y)).map Prod.snd = W y := by
+    rw [PMF.map_comp]
+    exact PMF.map_id _
+  simp only [h, PMF.bind_apply, tsum_fintype]
+
+private theorem toReal_false (q : PMF Bool) : (q false).toReal = 1 - (q true).toReal := by
+  have h : q true + q false = 1 := by simpa [tsum_fintype, Fintype.sum_bool] using q.tsum_coe
+  have h2 := congrArg ENNReal.toReal h
+  rw [ENNReal.toReal_add (q.apply_ne_top _) (q.apply_ne_top _), ENNReal.toReal_one] at h2
+  linarith
+
+private theorem entropy_bool (q : PMF Bool) :
+    shannonEntropy q = binEntropy (q true).toReal / log 2 := by
+  unfold shannonEntropy
+  rw [Fintype.sum_bool, toReal_false, binEntropy_eq_negMulLog_add_negMulLog_one_sub]
+
+private theorem toReal_mem (q : PMF Bool) (x : Bool) : (q x).toReal ∈ Icc (0 : ℝ) 1 :=
+  ⟨ENNReal.toReal_nonneg, by
+    have := q.coe_le_one x
+    exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using this)⟩
+
+private noncomputable def ber (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : PMF Bool :=
+  PMF.ofFintype (fun x => ENNReal.ofReal (if x then u else 1 - u)) (by
+    simp only [Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false]
+    rw [← ENNReal.ofReal_add hu.1 (by linarith [hu.2])]
+    norm_num)
+
+private theorem ber_true (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : (ber u hu true).toReal = u := by
+  simp [ber, PMF.ofFintype_apply, ENNReal.toReal_ofReal hu.1]
+
+/-- **Rate–distortion function of a fair bit observed through erasure.** Let $0\le\delta<1$ and
+$\delta/2\le D\le1/2$, and put $t=(D-\delta/2)/(1-\delta)$. Take the observation law on
+`Option Bool` with mass $\delta$ on the erasure and $(1-\delta)/2$ on each observed bit, and the
+surrogate distortion that is the Hamming distortion on an observed bit and $1/2$ on an erasure
+(the conditional probability, given the observation, that a reconstruction differs from the fair
+source bit; the reduction of the remote problem to this distortion is not formalized here). The
+infimum, over all channels from observations to binary reconstructions with expected distortion
+at most $D$, of the mutual information in bits between observation and reconstruction equals
+$(1-\delta)(\log 2-h(t))/\log 2$, where $h$ is the binary entropy in nats.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part V, Exercise V.18(b), p. 548, asks for the difference of two ternary
+entropies on this distortion interval. The value of the finite single-letter problem in this
+closed form is proved here; no operational coding limit is asserted.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem erased_fair_bit_distortion (δ D : ℝ) (hδ : δ ∈ Ico 0 1)
+    (hD : D ∈ Icc (δ / 2) (1 / 2)) :
+    finiteRateDistortion (erasedFairBitLaw δ (Ico_subset_Icc_self hδ)) erasureSurrogateDistortion
+      D = ENNReal.ofReal ((1 - δ) * (log 2 - binEntropy ((D - δ / 2) / (1 - δ))) / log 2) := by
+  set p := erasedFairBitLaw δ (Ico_subset_Icc_self hδ)
+  have hr : (0 : ℝ) ≤ (1 - δ) / 2 := by linarith [hδ.2]
+  have pn : (p none).toReal = δ := by
+    simp [p, erasedFairBitLaw, PMF.ofFintype_apply, ENNReal.toReal_ofReal hδ.1]
+  have ps (y : Bool) : (p (some y)).toReal = (1 - δ) / 2 := by
+    simp [p, erasedFairBitLaw, PMF.ofFintype_apply, ENNReal.toReal_ofReal hr]
+  have l2 : 0 < log 2 := log_pos one_lt_two
+  -- distortion and information of an arbitrary channel
+  have key (W : Option Bool → PMF Bool) :
+      let a := (W (some false) true).toReal
+      let b := (W (some true) true).toReal
+      let e := (W none true).toReal
+      distortionMean erasureSurrogateDistortion (joint p W) = δ/2+(1-δ)*((a+1-b)/2) ∧
+      finiteMutualInformation (joint p W) * log 2 = binEntropy ((1-δ)*((a+b)/2)+δ*e)-
+        (1-δ)*((binEntropy a+binEntropy b)/2)-δ*binEntropy e := by
+    intro a b e
+    constructor
+    · unfold distortionMean
+      simp only [Fintype.sum_prod_type, Fintype.sum_option, Fintype.sum_bool, joint_apply,
+        ENNReal.toReal_mul, pn, ps, erasureSurrogateDistortion, toReal_false]
+      norm_num
+      ring
+    · have snd : ((joint p W).map Prod.snd true).toReal = (1-δ)*((a+b)/2)+δ*e := by
+        rw [joint_snd_apply, ENNReal.toReal_sum (fun y _ => ENNReal.mul_ne_top (p.apply_ne_top _)
+          (PMF.apply_ne_top _ _))]
+        simp only [Fintype.sum_option, Fintype.sum_bool, ENNReal.toReal_mul, pn, ps]
+        ring
+      rw [finiteMutualInformation_eq, joint_fst, entropy_bool, snd]
+      simp only [shannonEntropy, Fintype.sum_prod_type, Fintype.sum_option, Fintype.sum_bool,
+        joint_apply, ENNReal.toReal_mul, pn, ps, toReal_false, Real.negMulLog_mul,
+        binEntropy_eq_negMulLog_add_negMulLog_one_sub]
+      field_simp
+      ring
+  have hc := closedForm δ D hδ hD
+  simp only at hc
+  obtain ⟨_, I, _, lower⟩ := hc
+  have rp : 0 < 1 - δ := sub_pos.mpr hδ.2
+  set t := (D - δ / 2) / (1 - δ) with ht
+  have t0 : 0 ≤ t := div_nonneg (by linarith [hD.1]) rp.le
+  have t1 : t ≤ 1 / 2 := (div_le_iff₀ rp).mpr (by linarith [hD.2])
+  have eq : (1 - δ) * t = D - δ / 2 := by rw [ht]; field_simp
+  let W : Option Bool → PMF Bool := fun y => y.elim (ber (1 / 2) ⟨by norm_num, by norm_num⟩)
+    fun z => if z then ber (1 - t) ⟨by linarith, by linarith⟩ else ber t ⟨t0, by linarith⟩
+  apply le_antisymm
+  · obtain ⟨k1, k2⟩ := key W
+    simp only [W, Option.elim_none, Option.elim_some, ite_true, Bool.false_eq_true, ite_false,
+      ber_true] at k1 k2
+    refine iInf_le_of_le W (iInf_le_of_le ?_ (le_of_eq ?_))
+    · change distortionMean _ (joint p W) ≤ D
+      rw [k1]; nlinarith
+    · change ENNReal.ofReal (finiteMutualInformation (joint p W)) = _
+      congr 1
+      rw [eq_div_iff l2.ne', k2, I]
+  · refine le_iInf fun V => le_iInf fun hV => ENNReal.ofReal_le_ofReal ?_
+    obtain ⟨k1, k2⟩ := key V
+    change distortionMean _ (joint p V) ≤ D at hV
+    rw [k1] at hV
+    change (1 - δ) * (log 2 - binEntropy t) / log 2 ≤ finiteMutualInformation (joint p V)
+    rw [div_le_iff₀ l2, k2]
+    exact lower ⟨_, toReal_mem _ _, _, toReal_mem _ _, _, toReal_mem _ _, hV, rfl⟩
 
 end InformationTheory
