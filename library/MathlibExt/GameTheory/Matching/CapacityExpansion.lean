@@ -105,10 +105,6 @@ p. 8)][bobbio2024capacity], where the sets of students and schools are finite. -
 def feasiblePairs : Set (S × Option C) :=
   {p | ∀ c ∈ p.2, Acceptable (Γ.pref p.1) c}
 
-theorem mem_feasiblePairs {s : S} {x : Option C} :
-    (s, x) ∈ Γ.feasiblePairs ↔ ∀ c ∈ x, Acceptable (Γ.pref s) c :=
-  Iff.rfl
-
 -- Being unassigned is on every student's list.
 @[simp]
 theorem none_mem_feasiblePairs (s : S) : (s, none) ∈ Γ.feasiblePairs :=
@@ -238,10 +234,6 @@ theorem expand_priority (t : C → ℕ) : (Γ.expand t).priority = Γ.priority :
 
 @[simp]
 theorem expand_capacity (t : C → ℕ) (c : C) : (Γ.expand t).capacity c = Γ.capacity c + t c :=
-  rfl
-
-@[simp]
-theorem rank_expand [Fintype C] (t : C → ℕ) : (Γ.expand t).rank = Γ.rank :=
   rfl
 
 /-- **Total rank of an assignment.** In a school-choice instance with finite sets $S$ of students
