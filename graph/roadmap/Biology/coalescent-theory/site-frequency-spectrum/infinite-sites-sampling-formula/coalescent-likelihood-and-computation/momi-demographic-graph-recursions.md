@@ -4,11 +4,21 @@ Kamm, Terhorst, Durbin and Song (2020) compute the exact expected infinite-sites
 
 ## Expansion
 
-1. The demographic graph: populations, branches with size histories, splits and admixture pulses, and the infinite-sites sampling model.
-2. Equality of the Moran-model and coalescent sampling distributions for allele counts along a branch.
-3. The four update rules for conditional likelihoods (Lemmas 1–4) and the order in which the junction-tree recursion applies them.
-4. The correctness of the recursion for the expected spectrum (Appendix A.2), by induction over the graph.
-5. Linear functionals of the expected spectrum through rank-one tensor products.
+1. Define the infinite-sites mutation sampling model on the demographic graph and relate the mutation-normalized expected spectrum to branch lengths classified by sampled descendant counts. Account for deterministic pulse endpoints if they are retained in the sampling model.
+2. Establish equality of the Moran and coalescent allele-count sampling distributions along a branch, distinguishing it from the coupling between symmetric and lookdown Moran constructions used for lifting.
+3. Give the three remaining conditional-likelihood updates: the admixture pulse (Lemma 2), a split with two child clusters (Lemma 3), and a split within one cluster, including the hypergeometric pseudoinverse step (Lemma 4). Account for the exchangeability and conditional independence used in their proofs. Specify the full child-before-parent evaluation order, including leaf initialization, lifting to the event, and selection of the appropriate event update.
+4. Give the partial-spectrum update (Lemma 5), including its truncated single-population spectrum input and the zero-derived-count factors for the opposite child subtree. Prove by induction on the event tree that the recursion returns the expected spectrum at the root.
+5. Prove multilinearity of the recursion in the leaf vectors and derive rank-one spectrum contractions, including the all-ancestral and all-derived corrections, and finite sums of those contractions for general linear functionals.
+
+## Depends on
+
+- [Demographic graph with splits and admixture pulses](momi-demographic-graph.md)
+- [The event tree of a demographic graph](momi-event-tree.md)
+- [Conditional likelihood at an event-tree cut](momi-event-conditional-likelihood.md)
+
+## Proof depends on
+
+- [Lifting a conditional likelihood along a Moran branch](momi-moran-branch-lifting.md)
 
 ## Sources
 
