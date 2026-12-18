@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -56,41 +57,41 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-- A star `(z, y₁, y₂, y₃)`: a vertex `z` and three vertices `y₁, y₂, y₃`, its neighbours in
 the subgraph. -/
-private abbrev Star := ℕ × ℕ × ℕ × ℕ
+private abbrev CubicStar := ℕ × ℕ × ℕ × ℕ
 
 /-- The edge list `E` lists the edge `{z, y}`, as `(z, y)` or as `(y, z)`. -/
 private def edgeListed (E : List (ℕ × ℕ)) (z y : ℕ) : Bool :=
   E.any fun e => decide (e.1 = z) && decide (e.2 = y) || decide (e.1 = y) && decide (e.2 = z)
 
 /-- The star `s` lists `y` among its three neighbours. -/
-private def listsNbr (s : Star) (y : ℕ) : Bool :=
+private def listsNbr (s : CubicStar) (y : ℕ) : Bool :=
   decide (s.2.1 = y) || decide (s.2.2.1 = y) || decide (s.2.2.2 = y)
 
 /-- Some star of `C` is centred at `y` and lists `z` among its neighbours. -/
-private def listedBack (C : List Star) (z y : ℕ) : Bool :=
+private def listedBack (C : List CubicStar) (z y : ℕ) : Bool :=
   C.any fun t => decide (t.1 = y) && listsNbr t z
 
 /-- A neighbour `y` of a star centred at `z`: `E` lists `{z, y}`, and some star of `C` is
 centred at `y` and lists `z`. -/
-private def nbrOk (E : List (ℕ × ℕ)) (C : List Star) (z y : ℕ) : Bool :=
+private def nbrOk (E : List (ℕ × ℕ)) (C : List CubicStar) (z y : ℕ) : Bool :=
   edgeListed E z y && listedBack C z y
 
 /-- A star whose three neighbours are distinct and pass `nbrOk`. -/
-private def starOk (E : List (ℕ × ℕ)) (C : List Star) (s : Star) : Bool :=
+private def starOk (E : List (ℕ × ℕ)) (C : List CubicStar) (s : CubicStar) : Bool :=
   nbrOk E C s.1 s.2.1 && nbrOk E C s.1 s.2.2.1 && nbrOk E C s.1 s.2.2.2 &&
     !decide (s.2.1 = s.2.2.1) && !decide (s.2.1 = s.2.2.2) && !decide (s.2.2.1 = s.2.2.2)
 
 /-- Two stars with the same centre list the same neighbours, in the same order. -/
-private def sameNbrs (s t : Star) : Bool :=
+private def sameNbrs (s t : CubicStar) : Bool :=
   !decide (s.1 = t.1) ||
     decide (s.2.1 = t.2.1) && decide (s.2.2.1 = t.2.2.1) && decide (s.2.2.2 = t.2.2.2)
 
 /-- The check of a list `C` of stars against a decoded instance `(n, E)`: `C` is nonempty, each
 star passes `starOk`, and two stars with the same centre list the same neighbours. -/
-private def check (i : CubicSubgraphInstance) (C : List Star) : Bool :=
+private def check (i : CubicSubgraphInstance) (C : List CubicStar) : Bool :=
   !C.isEmpty && C.all (starOk i.2 C) && C.all fun s => C.all (sameNbrs s)
 
-private theorem listsNbr_iff (s : Star) (y : ℕ) :
+private theorem listsNbr_iff (s : CubicStar) (y : ℕ) :
     listsNbr s y = true ↔ y = s.2.1 ∨ y = s.2.2.1 ∨ y = s.2.2.2 := by
   simp only [listsNbr, Bool.or_eq_true, decide_eq_true_eq, or_assoc]
   constructor <;> rintro (h | h | h) <;> simp [h]
@@ -117,7 +118,7 @@ private theorem edgeListed_of_mem {E : List (ℕ × ℕ)} {z y : ℕ} (h : (z, y
 its centre by an edge of `E`, both are vertices, and some star of `C` centred at `y` lists the
 centre; and the three neighbours are distinct. -/
 private theorem starOk_spec {n : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n, E))
-    {C : List Star} {s : Star} (h : starOk E C s = true) :
+    {C : List CubicStar} {s : CubicStar} (h : starOk E C s = true) :
     (∀ y, listsNbr s y = true → s.1 < n ∧ y < n ∧ s.1 ≠ y ∧ ((s.1, y) ∈ E ∨ (y, s.1) ∈ E) ∧
       ∃ t ∈ C, t.1 = y ∧ listsNbr t s.1 = true) ∧
     s.2.1 ≠ s.2.2.1 ∧ s.2.1 ≠ s.2.2.2 ∧ s.2.2.1 ≠ s.2.2.2 := by
@@ -139,7 +140,7 @@ private theorem starOk_spec {n : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (
 /-- **Soundness.** On a well-formed instance, a passing list of stars gives a nonempty subgraph
 in which every vertex has degree `0` or `3`: two vertices are adjacent when a star centred at one
 of them lists the other. -/
-private theorem check_sound {i : CubicSubgraphInstance} {C : List Star} (hw : WellFormed i)
+private theorem check_sound {i : CubicSubgraphInstance} {C : List CubicStar} (hw : WellFormed i)
     (h : check i C = true) : CubicSubgraphFeasible i := by
   classical
   obtain ⟨n, E⟩ := i
@@ -178,7 +179,7 @@ private theorem check_sound {i : CubicSubgraphInstance} {C : List Star} (hw : We
   · obtain ⟨s, hs, hsa, hsb⟩ := (hadj a b).mp hab
     obtain ⟨-, -, hab', hE⟩ := (spec s hs).1 _ hsb
     rw [hsa] at hab' hE
-    refine (SimpleGraph.fromRel_adj _ _ _).mpr ⟨fun h => hab' (congrArg Fin.val h), hE.1⟩
+    exact (SimpleGraph.fromRel_adj _ _ _).mpr ⟨fun h => hab' (congrArg Fin.val h), hE.1⟩
   · obtain ⟨s, hs⟩ := List.exists_mem_of_ne_nil C hne
     have hsy : listsNbr s s.2.1 = true := by simp [listsNbr]
     obtain ⟨hz, hy, -⟩ := (spec s hs).1 _ hsy
@@ -215,7 +216,7 @@ private theorem check_sound {i : CubicSubgraphInstance} {C : List Star} (hw : We
 open Classical in
 /-- The star of a vertex `z` of a graph `H`: `z` and the first three entries of a list of its
 neighbours, with `0` for missing entries. -/
-private noncomputable def starOf {n : ℕ} (H : SimpleGraph (Fin n)) (z : Fin n) : Star :=
+private noncomputable def starOf {n : ℕ} (H : SimpleGraph (Fin n)) (z : Fin n) : CubicStar :=
   (z.val, ((H.neighborFinset z).toList.map Fin.val).getD 0 0,
     ((H.neighborFinset z).toList.map Fin.val).getD 1 0,
     ((H.neighborFinset z).toList.map Fin.val).getD 2 0)
@@ -224,7 +225,7 @@ open Classical in
 /-- The certificate of a subgraph `H`: for each edge `(u, v)` of `E` that `H` keeps, the stars
 of `u` and `v`. -/
 private noncomputable def certificateOf (n : ℕ) (E : List (ℕ × ℕ)) (H : SimpleGraph (Fin n)) :
-    List Star :=
+    List CubicStar :=
   E.flatMap fun e =>
     if h : e.1 < n ∧ e.2 < n then
       if H.Adj ⟨e.1, h.1⟩ ⟨e.2, h.2⟩ then [starOf H ⟨e.1, h.1⟩, starOf H ⟨e.2, h.2⟩] else []
@@ -259,7 +260,7 @@ private theorem starOf_spec {n : ℕ} {H : SimpleGraph (Fin n)} {z : Fin n}
   simp only [List.mem_cons, List.not_mem_nil, or_false]
 
 private theorem mem_certificateOf {n : ℕ} {E : List (ℕ × ℕ)} {H : SimpleGraph (Fin n)}
-    {s : Star} (hs : s ∈ certificateOf n E H) : ∃ z w : Fin n, H.Adj z w ∧ s = starOf H z := by
+    {s : CubicStar} (hs : s ∈ certificateOf n E H) : ∃ z w : Fin n, H.Adj z w ∧ s = starOf H z := by
   classical
   simp only [certificateOf, List.mem_flatMap] at hs
   obtain ⟨e, -, he⟩ := hs
@@ -354,7 +355,7 @@ private theorem length_certificateOf_le (n : ℕ) (E : List (ℕ × ℕ)) (H : S
     simp only [certificateOf, List.flatMap_cons, List.length_append, List.length_cons] at ih ⊢
     split_ifs <;> simp only [List.length_cons, List.length_nil] <;> omega
 
-private theorem length_encode_stars_le (C : List Star) (m : ℕ)
+private theorem length_encode_stars_le (C : List CubicStar) (m : ℕ)
     (h : ∀ s ∈ C, s.1.size ≤ m ∧ s.2.1.size ≤ m ∧ s.2.2.1.size ≤ m ∧ s.2.2.2.size ≤ m) :
     (bitEncode C).length ≤ C.length * (14 * m + 7) := by
   induction C with
@@ -424,7 +425,7 @@ private def checkRaw (x w : List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem star_fields {s : List Bool} {t : Star} (h : bitDecode s = some t) :
+private theorem star_fields {s : List Bool} {t : CubicStar} (h : bitDecode s = some t) :
     decodeNat (firstFrame s) = t.1 ∧ decodeNat (firstFrame (afterFrame s)) = t.2.1 ∧
       decodeNat (firstFrame (afterFrame (afterFrame s))) = t.2.2.1 ∧
       decodeNat (afterFrame (afterFrame (afterFrame s))) = t.2.2.2 := by
@@ -444,32 +445,32 @@ private theorem edgeRaw_eq (Z Y e : List Bool) {p : ℕ × ℕ} (he : bitDecode 
   have eb : decodeNat (afterFrame e) = b := Option.some.inj hb
   simp only [edgeRaw, firstFrame_delimit, afterFrame_delimit, ea, eb]
 
-private theorem backRaw_eq (Y Z t : List Bool) {st : Star} (ht : bitDecode t = some st) :
+private theorem backRaw_eq (Y Z t : List Bool) {st : CubicStar} (ht : bitDecode t = some st) :
     backRaw (delimit Y ++ Z) t = (decide (st.1 = decodeNat Y) && listsNbr st (decodeNat Z)) := by
   obtain ⟨h₀, h₁, h₂, h₃⟩ := star_fields ht
   simp only [backRaw, firstFrame_delimit, afterFrame_delimit, h₀, h₁, h₂, h₃, listsNbr]
 
-private theorem nbrRaw_eq {Ew Cw : List Bool} {E : List (ℕ × ℕ)} {C : List Star}
+private theorem nbrRaw_eq {Ew Cw : List Bool} {E : List (ℕ × ℕ)} {C : List CubicStar}
     (hE : bitDecode Ew = some E) (hC : bitDecode Cw = some C) (Z Y : List Bool) :
     nbrRaw (delimit Ew ++ Cw) Z Y = nbrOk E C (decodeNat Z) (decodeNat Y) := by
   simp only [nbrRaw, nbrOk, firstFrame_delimit, afterFrame_delimit, edgeListed, listedBack]
   rw [anyF_decode hE (fun e p he => edgeRaw_eq Z Y e he),
     anyF_decode hC (fun t st ht => backRaw_eq Y Z t ht)]
 
-private theorem starOkRaw_eq {Ew Cw : List Bool} {E : List (ℕ × ℕ)} {C : List Star}
-    (hE : bitDecode Ew = some E) (hC : bitDecode Cw = some C) {s : List Bool} {st : Star}
+private theorem starOkRaw_eq {Ew Cw : List Bool} {E : List (ℕ × ℕ)} {C : List CubicStar}
+    (hE : bitDecode Ew = some E) (hC : bitDecode Cw = some C) {s : List Bool} {st : CubicStar}
     (hs : bitDecode s = some st) : starOkRaw (delimit Ew ++ Cw) s = starOk E C st := by
   obtain ⟨h₀, h₁, h₂, h₃⟩ := star_fields hs
   simp only [starOkRaw, starOk, nbrRaw_eq hE hC, h₀, h₁, h₂, h₃]
 
-private theorem sameNbrsRaw_eq {s t : List Bool} {a b : Star} (hs : bitDecode s = some a)
+private theorem sameNbrsRaw_eq {s t : List Bool} {a b : CubicStar} (hs : bitDecode s = some a)
     (ht : bitDecode t = some b) : sameNbrsRaw s t = sameNbrs a b := by
   obtain ⟨h₀, h₁, h₂, h₃⟩ := star_fields hs
   obtain ⟨g₀, g₁, g₂, g₃⟩ := star_fields ht
   simp only [sameNbrsRaw, sameNbrs, h₀, h₁, h₂, h₃, g₀, g₁, g₂, g₃]
 
 /-- On a decoded instance and list of stars, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : CubicSubgraphInstance} {C : List Star}
+private theorem checkRaw_eq {x w : List Bool} {i : CubicSubgraphInstance} {C : List CubicStar}
     (hx : bitDecode x = some i) (hw : bitDecode w = some C) : checkRaw x w = check i C := by
   obtain ⟨n, E⟩ := i
   obtain ⟨-, hE⟩ := decode_pair_fields hx
@@ -542,20 +543,9 @@ private theorem decode_toGraphColoring {x : List Bool} {n : ℕ} {E : List (ℕ 
     (hx : bitDecode (α := CubicSubgraphInstance) x = some (n, E)) :
     bitDecode (α := GraphColoring.GraphColoringInstance) (toGraphColoring x) = some (n, E, n) := by
   obtain ⟨p, r, rfl, hp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  simp only [toGraphColoring, firstFrame_delimit, afterFrame_delimit]
-  have hpair : ∀ {α β : Type} [BitstringEncoding α] [BitstringEncoding β] {u v : List Bool}
-      {a : α} {b : β}, bitDecode u = some a → bitDecode v = some b →
-        bitDecode (α := α × β) (delimit u ++ v) = some (a, b) := by
-    intro α β _ _ u v a b hu hv
-    have hs : (bitDecode (α := α × β) (delimit u ++ v)).isSome := by
-      rw [decode_pair_isSome]
-      simp [hu, hv]
-    obtain ⟨⟨a', b'⟩, h⟩ := Option.isSome_iff_exists.mp hs
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-    rw [firstFrame_delimit, hu] at h₁
-    rw [afterFrame_delimit, hv] at h₂
-    rw [h, Option.some.inj h₁, Option.some.inj h₂]
-  exact hpair hp (hpair hr hp)
+  simp only [toGraphColoring, firstFrame_delimit, afterFrame_delimit,
+    Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
+    Option.bind_some, hp, hr, Option.map_some]
 
 /-- Every graph on `n` vertices is `n`-colorable, so GRAPH COLORING accepts `(n, E, n)` exactly
 when the instance `(n, E)` is well formed. -/
@@ -576,7 +566,7 @@ for `(n, E, n)`, which makes the instance well formed, and `w₂` decodes as a l
 passes the check. -/
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := CubicSubgraphInstance) q.1).isSome &&
-    (bitDecode (α := List Star) (afterFrame q.2)).isSome &&
+    (bitDecode (α := List CubicStar) (afterFrame q.2)).isSome &&
     GraphColoring.Verification.gcCheck (toGraphColoring q.1) (firstFrame q.2) &&
     checkRaw q.1 (afterFrame q.2)
 
@@ -588,7 +578,7 @@ private theorem polyVerify : IsPolyTime verify := by
   have hinst : PolyDecodable CubicSubgraphInstance :=
     polyDecodable_prod polyDecodable_nat
       (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hcert : PolyDecodable (List Star) :=
+  have hcert : PolyDecodable (List CubicStar) :=
     polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
       polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
   have hgc := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
