@@ -326,6 +326,127 @@ private theorem sum_le_of_le {s l : Multiset ℕ} (h : s ≤ l) : s.sum ≤ l.su
   obtain ⟨t, rfl⟩ := Multiset.le_iff_exists_add.mp h
   simp
 
+private theorem nat_sup_mem {l : Multiset ℕ} (hl : l ≠ 0) : l.sup ∈ l := by
+  induction l using Multiset.induction_on with
+  | empty => exact (hl rfl).elim
+  | cons a l ih =>
+    rw [Multiset.sup_cons]
+    by_cases h : l.sup ≤ a
+    · simp [sup_eq_left.mpr h]
+    · have hn : l ≠ 0 := by
+        intro he
+        simp [he] at h
+      rw [sup_eq_right.mpr (le_of_not_ge h)]
+      exact Multiset.mem_cons_of_mem (ih hn)
+
+private theorem exists_subpartition_of_below_sup (l : Multiset ℕ)
+    (h : ∀ k < l.sup, ∃ t ≤ l, (t : Multiset ℕ).sum = k) :
+    ∀ k ≤ l.sum, ∃ t ≤ l, (t : Multiset ℕ).sum = k := by
+  revert h
+  refine (measure (Multiset.card : Multiset ℕ → ℕ)).wf.induction
+    (C := fun l => (∀ k < l.sup, ∃ t ≤ l, (t : Multiset ℕ).sum = k) →
+      ∀ k ≤ l.sum, ∃ t ≤ l, (t : Multiset ℕ).sum = k) l ?_
+  intro l ih h k hk
+  by_cases hl : l = 0
+  · subst l
+    have : k = 0 := Nat.eq_zero_of_le_zero hk
+    subst k
+    exact ⟨0, le_rfl, rfl⟩
+  let d := l.sup
+  let p := l.erase d
+  have hd : d ∈ l := nat_sup_mem hl
+  have hcons : d ::ₘ p = l := Multiset.cons_erase hd
+  have hsize : p.card < l.card := by
+    have := congrArg Multiset.card hcons
+    simp only [Multiset.card_cons] at this
+    omega
+  have hbelow (j : ℕ) (hj : j < d) : ∃ t ≤ p, (t : Multiset ℕ).sum = j := by
+    obtain ⟨t, htl, hsum⟩ := h j hj
+    have hnot : d ∉ t := by
+      intro hdt
+      have := Multiset.le_sum_of_mem hdt
+      omega
+    have ht : t ≤ d ::ₘ p := hcons ▸ htl
+    exact ⟨t, (Multiset.le_cons_of_notMem hnot).mp ht, hsum⟩
+  have hgap : d ≤ p.sum + 1 := by
+    by_contra! hg
+    obtain ⟨t, ht, hs⟩ := hbelow (p.sum + 1) hg
+    have := sum_le_of_le ht
+    omega
+  have hpsup : p.sup ≤ d := Multiset.sup_le.mpr fun a ha =>
+    Multiset.le_sup (Multiset.mem_of_le (Multiset.erase_le d l) ha)
+  have hfill : ∀ j ≤ p.sum, ∃ t ≤ p, (t : Multiset ℕ).sum = j :=
+    ih p hsize fun j hj => hbelow j (hj.trans_le hpsup)
+  by_cases hkp : k ≤ p.sum
+  · obtain ⟨t, ht, hs⟩ := hfill k hkp
+    exact ⟨t, ht.trans (Multiset.erase_le _ _), hs⟩
+  · have htotal : d + p.sum = l.sum := by rw [← Multiset.sum_cons, hcons]
+    obtain ⟨t, ht, hs⟩ := hfill (k - d) (by omega)
+    refine ⟨d ::ₘ t, hcons ▸ Multiset.cons_le_cons d ht, ?_⟩
+    rw [Multiset.sum_cons, hs]
+    omega
+
+private theorem core_subpartition {l s : Multiset ℕ} {d : ℕ} (hs : s ≤ l) (hd : d ∉ s) :
+    s ≤ l.filter (· ≠ d) :=
+  Multiset.le_filter.mpr ⟨hs, fun _ ha h => hd (h ▸ ha)⟩
+
+-- Uniqueness through the greatest part forces uniqueness at all sums: each block of
+-- subpartitions with a fixed number of greatest parts is separated from the next one.
+private theorem subpartition_unique_of_below_sup {l : Multiset ℕ}
+    (hfill : ∀ k < l.sup, ∃ s ≤ l, (s : Multiset ℕ).sum = k)
+    (hu : ∀ s t : Multiset ℕ, s ≤ l → t ≤ l → s.sum = t.sum → s.sum ≤ l.sup → s = t) :
+    ∀ s t : Multiset ℕ, s ≤ l → t ≤ l → s.sum = t.sum → s = t := by
+  by_cases hl : l = 0
+  · subst l
+    intro s t hs ht _
+    simpa using (Multiset.le_zero.mp hs).trans (Multiset.le_zero.mp ht).symm
+  let d := l.sup
+  let p := l.filter (· ≠ d)
+  have hd : d ∈ l := nat_sup_mem hl
+  have hple : p ≤ l := Multiset.filter_le _ _
+  have hpsup : p.sup ≤ d := Multiset.sup_le.mpr fun a ha =>
+    Multiset.le_sup (Multiset.mem_of_le hple ha)
+  have hbelow (k : ℕ) (hk : k < d) : ∃ s ≤ p, (s : Multiset ℕ).sum = k := by
+    obtain ⟨s, hs, hsum⟩ := hfill k hk
+    refine ⟨s, core_subpartition hs ?_, hsum⟩
+    intro hds
+    have := Multiset.le_sum_of_mem hds
+    omega
+  have hsize : p.sum < d := by
+    by_contra! hbig
+    obtain ⟨s, hs, hsum⟩ := exists_subpartition_of_below_sup p
+      (fun k hk => hbelow k (hk.trans_le hpsup)) d hbig
+    have hspec : ({d} : Multiset ℕ).sum = s.sum := by simpa using hsum.symm
+    have he := hu {d} s (Multiset.singleton_le.mpr hd) (hs.trans hple) hspec (by simp [d])
+    have hds : d ∈ s := he ▸ Multiset.mem_singleton_self d
+    exact (Multiset.mem_filter.mp (Multiset.mem_of_le hs hds)).2 rfl
+  intro s
+  refine (measure (Multiset.card : Multiset ℕ → ℕ)).wf.induction
+    (C := fun s => ∀ t : Multiset ℕ, s ≤ l → t ≤ l → s.sum = t.sum → s = t) s ?_
+  intro s ih t hs ht he
+  by_cases hds : d ∈ s <;> by_cases hdt : d ∈ t
+  · have hcard : (s.erase d).card < s.card := by
+      have := congrArg Multiset.card (Multiset.cons_erase hds)
+      simp only [Multiset.card_cons] at this
+      omega
+    have hsum : (s.erase d).sum = (t.erase d).sum := by
+      rw [← Multiset.cons_erase hds, ← Multiset.cons_erase hdt, Multiset.sum_cons,
+        Multiset.sum_cons] at he
+      omega
+    have h := ih (s.erase d) hcard (t.erase d) ((Multiset.erase_le _ _).trans hs)
+      ((Multiset.erase_le _ _).trans ht) hsum
+    calc
+      s = d ::ₘ s.erase d := (Multiset.cons_erase hds).symm
+      _ = d ::ₘ t.erase d := congrArg (Multiset.cons d) h
+      _ = t := Multiset.cons_erase hdt
+  · have h₁ := Multiset.le_sum_of_mem hds
+    have h₂ : t.sum ≤ p.sum := sum_le_of_le (core_subpartition ht hdt)
+    omega
+  · have h₁ := Multiset.le_sum_of_mem hdt
+    have h₂ : s.sum ≤ p.sum := sum_le_of_le (core_subpartition hs hds)
+    omega
+  · exact hu s t hs ht he ((sum_le_of_le (core_subpartition hs hds)).trans_lt hsize).le
+
 -- Extend the defining counts to zero and to sums beyond the total.
 private theorem count_at {r n : ℕ} {l : Multiset ℕ} (h : IsDoublePerfectOfOrder r n l) (k : ℕ) :
     subpartitionCount l k =
@@ -355,6 +476,80 @@ private theorem count_at {r n : ℕ} {l : Multiset ℕ} (h : IsDoublePerfectOfOr
     intro s hs
     obtain ⟨hs, hsum⟩ := mem_subpartitions.mp hs
     exact hkn (hsum ▸ h.2.1 ▸ sum_le_of_le hs)
+
+private theorem fill_of_double_perfect {r n : ℕ} {l : Multiset ℕ}
+    (h : IsDoublePerfectOfOrder r n l) (k : ℕ) (hk : k ≤ n) :
+    ∃ s ≤ l, (s : Multiset ℕ).sum = k := by
+  have hpos : 0 < subpartitionCount l k := by
+    rw [count_at h, ite_eq_left hk]
+    split_ifs <;> decide
+  obtain ⟨s, hs⟩ := Finset.card_pos.mp (show 0 < (subpartitions l k).card from hpos)
+  exact ⟨s, mem_subpartitions.mp hs⟩
+
+private theorem greatest_gt_order {r n : ℕ} {l : Multiset ℕ} (hn : 2 * (r + 1) ≤ n)
+    (h : IsDoublePerfectOfOrder r n l) (hne : l.sup ≠ r + 1) : r + 1 < l.sup := by
+  have hl : l ≠ 0 := by
+    intro he
+    have hs := h.2.1
+    rw [he, Multiset.sum_zero] at hs
+    omega
+  have hsup : l.sup ≤ n := h.2.1 ▸ Multiset.le_sum_of_mem (nat_sup_mem hl)
+  by_contra! hle
+  have huniq (s t : Multiset ℕ) (hs : s ≤ l) (ht : t ≤ l) (he : s.sum = t.sum)
+      (hsum : s.sum ≤ l.sup) : s = t := by
+    have hcard : (subpartitions l s.sum).card ≤ 1 := by
+      change subpartitionCount l s.sum ≤ 1
+      rw [count_at h, ite_eq_left (hsum.trans hsup), ite_eq_right (by omega)]
+    exact Finset.card_le_one_iff.mp hcard (mem_subpartitions.mpr ⟨hs, rfl⟩)
+      (mem_subpartitions.mpr ⟨ht, he.symm⟩)
+  have hglobal := subpartition_unique_of_below_sup
+    (fun k hk => fill_of_double_perfect h k (hk.le.trans hsup)) huniq
+  have hone : (subpartitions l (r + 1)).card ≤ 1 :=
+    Finset.card_le_one_iff.mpr fun hs ht => by
+      obtain ⟨hs', hsSum⟩ := mem_subpartitions.mp hs
+      obtain ⟨ht', htSum⟩ := mem_subpartitions.mp ht
+      exact hglobal _ _ hs' ht' (hsSum.trans htSum.symm)
+  change subpartitionCount l (r + 1) ≤ 1 at hone
+  rw [count_at h, ite_eq_left (by omega), ite_eq_left (by omega)] at hone
+  omega
+
+private theorem count_core_below {l : Multiset ℕ} {d k : ℕ} (hk : k < d) :
+    subpartitionCount (l.filter (· ≠ d)) k = subpartitionCount l k := by
+  change (subpartitions (l.filter (· ≠ d)) k).card = (subpartitions l k).card
+  congr 1
+  ext s
+  simp only [mem_subpartitions]
+  constructor
+  · rintro ⟨hs, hsum⟩
+    exact ⟨hs.trans (Multiset.filter_le _ _), hsum⟩
+  · rintro ⟨hs, hsum⟩
+    refine ⟨core_subpartition hs ?_, hsum⟩
+    intro hds
+    have := Multiset.le_sum_of_mem hds
+    omega
+
+private theorem count_complement {l : Multiset ℕ} {k : ℕ} (hk : k ≤ l.sum) :
+    subpartitionCount l k = subpartitionCount l (l.sum - k) := by
+  have hsum (s : Multiset ℕ) (hs : s ≤ l) : (l - s).sum + s.sum = l.sum := by
+    rw [← Multiset.sum_add, Multiset.sub_add_cancel hs]
+  have hsub (s : Multiset ℕ) (hs : s ≤ l) : l - (l - s) = s := by
+    calc
+      _ = (l - s + s) - (l - s) := by rw [Multiset.sub_add_cancel hs]
+      _ = _ := by simp
+  change (subpartitions l k).card = (subpartitions l (l.sum - k)).card
+  refine Finset.card_bij' (fun s _ => l - s) (fun s _ => l - s) ?_ ?_ ?_ ?_
+  · intro s hs
+    obtain ⟨hle, hs⟩ := mem_subpartitions.mp hs
+    have haux := hsum s hle
+    exact mem_subpartitions.mpr ⟨Multiset.sub_le_self _ _, by omega⟩
+  · intro s hs
+    obtain ⟨hle, hs⟩ := mem_subpartitions.mp hs
+    have haux := hsum s hle
+    exact mem_subpartitions.mpr ⟨Multiset.sub_le_self _ _, by omega⟩
+  · intro s hs
+    exact hsub s (mem_subpartitions.mp hs).1
+  · intro s hs
+    exact hsub s (mem_subpartitions.mp hs).1
 
 -- A part of size n - r would leave only r for all the other parts combined.
 private theorem new_part_notMem {r n : ℕ} {l : Multiset ℕ} (hn : 2 * (r + 1) ≤ n)
@@ -428,6 +623,103 @@ private theorem subpartitionCount_add_block {A T c : Multiset ℕ}
     intro s hs
     have := (hshift.mp hs).2
     omega
+
+-- The core without the greatest parts has sum d + r, where d is that greatest part.
+private theorem greatest_core_sum {r n : ℕ} {l : Multiset ℕ} (hn : 2 * (r + 1) ≤ n)
+    (hl : IsDoublePerfectOfOrder r n l) (hne : l.sup ≠ r + 1) :
+    (l.filter (· ≠ l.sup)).sum = l.sup + r := by
+  let d := l.sup
+  let p := l.filter (· ≠ d)
+  have hdr : r + 1 < d := greatest_gt_order hn hl hne
+  have hlne : l ≠ 0 := by
+    intro he
+    have hs := hl.2.1
+    rw [he, Multiset.sum_zero] at hs
+    omega
+  have hd : d ∈ l := nat_sup_mem hlne
+  have hple : p ≤ l := Multiset.filter_le _ _
+  have hpsup : p.sup ≤ d := Multiset.sup_le.mpr fun a ha =>
+    Multiset.le_sup (Multiset.mem_of_le hple ha)
+  have htotalBound : d ≤ n := hl.2.1 ▸ Multiset.le_sum_of_mem hd
+  have hbelow (k : ℕ) (hk : k < d) : ∃ s ≤ p, (s : Multiset ℕ).sum = k := by
+    obtain ⟨s, hs, hsum⟩ := fill_of_double_perfect hl k (hk.le.trans htotalBound)
+    refine ⟨s, core_subpartition hs ?_, hsum⟩
+    intro hds
+    have := Multiset.le_sum_of_mem hds
+    omega
+  have hlarge : d + (r + 1) ≤ n := by
+    obtain ⟨s, hs, hsum⟩ := hbelow (r + 1) hdr
+    have hds : d ∉ s := fun hm => (Multiset.mem_filter.mp (Multiset.mem_of_le hs hm)).2 rfl
+    have hle : d ::ₘ s ≤ l := (Multiset.cons_le_of_notMem hds).mpr ⟨hd, hs.trans hple⟩
+    have := sum_le_of_le hle
+    simpa [Multiset.sum_cons, hsum, hl.2.1] using this
+  have hcorecount (k : ℕ) (hk : k < d) :
+      subpartitionCount p k = if r + 1 ≤ k then 2 else 1 := by
+    change subpartitionCount (l.filter (· ≠ d)) k = _
+    rw [count_core_below hk, count_at hl, ite_eq_left (by omega)]
+    split_ifs <;> omega
+  -- The two representations of r + 1 avoid d. After adding d to them, a third
+  -- representation from the core alone would violate double perfection.
+  have hupper : p.sum ≤ d + r := by
+    by_contra! hbig
+    obtain ⟨s, hs, hsum⟩ := exists_subpartition_of_below_sup p
+      (fun k hk => hbelow k (hk.trans_le hpsup)) (d + (r + 1)) (by omega)
+    let e : Multiset ℕ ↪ Multiset ℕ := ⟨Multiset.cons d, fun _ _ => (Multiset.cons_inj_right d).mp⟩
+    let T := (subpartitions p (r + 1)).map e
+    have hsample : insert s T ⊆ subpartitions l (d + (r + 1)) := by
+      intro t ht
+      rcases Finset.mem_insert.mp ht with rfl | ht
+      · exact mem_subpartitions.mpr ⟨hs.trans hple, hsum⟩
+      · obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp ht
+        obtain ⟨hle, hsum⟩ := mem_subpartitions.mp hu
+        have hdu : d ∉ u := fun hm => (Multiset.mem_filter.mp (Multiset.mem_of_le hle hm)).2 rfl
+        refine mem_subpartitions.mpr ⟨(Multiset.cons_le_of_notMem hdu).mpr ⟨hd, hle.trans hple⟩, ?_⟩
+        change (d ::ₘ u).sum = d + (r + 1)
+        rw [Multiset.sum_cons, hsum]
+    have hnot : s ∉ T := by
+      intro ht
+      obtain ⟨u, _, hu⟩ := Finset.mem_map.mp ht
+      have hds : d ∈ s := hu ▸ Multiset.mem_cons_self d u
+      exact (Multiset.mem_filter.mp (Multiset.mem_of_le hs hds)).2 rfl
+    have hTc : T.card = 2 := by
+      rw [show T = (subpartitions p (r + 1)).map e from rfl, Finset.card_map]
+      change subpartitionCount p (r + 1) = 2
+      rw [hcorecount _ hdr, ite_eq_left le_rfl]
+    have hcard := Finset.card_le_card hsample
+    rw [Finset.card_insert_of_notMem hnot, hTc] at hcard
+    change 3 ≤ subpartitionCount l (d + (r + 1)) at hcard
+    rw [count_at hl, ite_eq_left hlarge] at hcard
+    split_ifs at hcard <;> omega
+  let a := l.count d
+  have hsplit : p + Multiset.replicate a d = l := by
+    dsimp [p, a]
+    rw [← Multiset.filter_eq' l d]
+    simpa using Multiset.filter_add_not (· ≠ d) l
+  have hsum : p.sum + a * d = n := by
+    rw [← hl.2.1, ← hsplit, Multiset.sum_add, Multiset.sum_replicate, Nat.nsmul_eq_mul]
+  have hlowersample : 2 ≤ subpartitionCount l (a * d + (d - 1)) := by
+    let b := Multiset.replicate a d
+    let e : Multiset ℕ ↪ Multiset ℕ := ⟨(b + ·), fun _ _ => add_left_cancel⟩
+    have hIncl : (subpartitions p (d - 1)).map e ⊆ subpartitions l (a * d + (d - 1)) := by
+      intro t ht
+      obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp ht
+      obtain ⟨hu, hsumU⟩ := mem_subpartitions.mp hu
+      refine mem_subpartitions.mpr ⟨?_, ?_⟩
+      · change b + u ≤ l
+        rw [← hsplit]
+        calc
+          b + u ≤ b + p := add_le_add_right hu b
+          _ = p + b := add_comm _ _
+      · change (b + u).sum = _
+        simp only [b, Multiset.sum_add, Multiset.sum_replicate, Nat.nsmul_eq_mul, hsumU]
+    have hcard := Finset.card_le_card hIncl
+    rw [Finset.card_map] at hcard
+    change subpartitionCount p (d - 1) ≤ _ at hcard
+    rw [hcorecount _ (by omega), ite_eq_left (by omega)] at hcard
+    exact hcard
+  change p.sum = d + r
+  rw [count_at hl] at hlowersample
+  split_ifs at hlowersample <;> omega
 
 -- Separate subpartitions using no new part from those where one copy can be removed.
 private theorem count_add_replicate_succ {l : Multiset ℕ} {d : ℕ} (hd : d ∉ l) (m k : ℕ) :
@@ -761,6 +1053,115 @@ theorem isTypeADoublePerfect_add_replicate (r n : ℕ) (hr : 1 ≤ r)
   · rcases hshape with h | h
     · exact Or.inl (by rw [h, add_right_comm])
     · exact Or.inr (by rw [h, add_right_comm])
+
+-- An additional copy cannot enter a subpartition until the full increased multiplicity fits.
+private theorem count_add_singleton_of_lt {l : Multiset ℕ} {d k : ℕ}
+    (hk : k < (l.count d + 1) * d) :
+    subpartitionCount (l + {d}) k = subpartitionCount l k := by
+  change (subpartitions (l + {d}) k).card = (subpartitions l k).card
+  congr 1
+  ext s
+  simp only [mem_subpartitions]
+  constructor
+  · rintro ⟨hs, hsum⟩
+    have hcount : s.count d ≤ l.count d := by
+      by_contra! h
+      have hb : Multiset.replicate (l.count d + 1) d ≤ s := by
+        refine Multiset.le_iff_count.mpr fun a => ?_
+        by_cases ha : d = a
+        · subst a
+          simpa only [Multiset.count_replicate_self] using (Nat.succ_le_of_lt h)
+        · rw [Multiset.count_replicate, ite_eq_right ha]
+          exact Nat.zero_le _
+      have hle := sum_le_of_le hb
+      rw [Multiset.sum_replicate, Nat.nsmul_eq_mul, hsum] at hle
+      omega
+    refine ⟨Multiset.le_iff_count.mpr fun a => ?_, hsum⟩
+    by_cases ha : a = d
+    · subst a
+      exact hcount
+    · have h := Multiset.le_iff_count.mp hs a
+      rwa [Multiset.count_add, Multiset.count_singleton, ite_eq_right ha, Nat.add_zero] at h
+  · rintro ⟨hs, hsum⟩
+    exact ⟨hs.trans (Multiset.le_add_right _ _), hsum⟩
+
+private theorem add_greatest_of_ne_order {r n : ℕ} {l : Multiset ℕ}
+    (hn : 2 * (r + 1) ≤ n) (hl : IsDoublePerfectOfOrder r n l) (hne : l.sup ≠ r + 1) :
+    IsDoublePerfectOfOrder r (n + l.sup) (l + {l.sup}) := by
+  let d := l.sup
+  have hdr : r + 1 < d := greatest_gt_order hn hl hne
+  have hlne : l ≠ 0 := by
+    intro he
+    have hs := hl.2.1
+    rw [he, Multiset.sum_zero] at hs
+    omega
+  have hcore := greatest_core_sum hn hl hne
+  change (l.filter (· ≠ d)).sum = d + r at hcore
+  have hsplit : l.filter (· ≠ d) + Multiset.replicate (l.count d) d = l := by
+    rw [← Multiset.filter_eq' l d]
+    simpa using Multiset.filter_add_not (· ≠ d) l
+  have hsplitSum := congrArg Multiset.sum hsplit
+  rw [Multiset.sum_add, Multiset.sum_replicate, Nat.nsmul_eq_mul, hl.2.1, hcore] at hsplitSum
+  have hcut : (l.count d + 1) * d = n - r := by
+    rw [Nat.add_mul, one_mul]
+    omega
+  have ha : 0 < l.count d := Multiset.count_pos.mpr (nat_sup_mem hlne)
+  have hmul : d ≤ l.count d * d := Nat.le_mul_of_pos_left _ ha
+  have hnewSum : (l + {d}).sum = n + d := by simp [hl.2.1]
+  have hlow (k : ℕ) (hk : k < n - r) :
+      subpartitionCount (l + {d}) k = if r + 1 ≤ k ∧ k + r + 1 ≤ n + d then 2 else 1 := by
+    rw [count_add_singleton_of_lt (by rwa [hcut]), count_at hl, ite_eq_left (by omega)]
+    split_ifs <;> omega
+  refine ⟨?_, hnewSum, ?_⟩
+  · intro a ha
+    rcases Multiset.mem_add.mp ha with ha | ha
+    · exact hl.1 a ha
+    · have he := Multiset.mem_singleton.mp ha
+      omega
+  · intro k hk
+    have hkN := (Finset.mem_Icc.mp hk).2
+    by_cases hlt : k < n - r
+    · exact hlow k hlt
+    · have hsmall : n + d - k < n - r := by omega
+      rw [count_complement (by rwa [hnewSum]), hnewSum, hlow _ hsmall]
+      split_ifs <;> omega
+
+set_option maxRecDepth 2048 in
+/-- **Adding a copy of the largest part to a double-perfect partition.** Let $r \ge 1$,
+$n \ge 2(r+1)$, and let $\lambda$ be a double-perfect partition of $n$ of order $r$ whose largest
+part $\ell$ is not $r + 1$. Then $\lambda$ with one more part $\ell$ is a double-perfect partition
+of $n + \ell$ of order $r$. The condition $\ell \ne r + 1$ cannot be dropped: $(1^2, 3^4, 6)$ is
+a Type-A double-perfect partition of $20$ of order $5$, but $(1^2, 3^4, 6^2)$ is not a
+double-perfect partition of $26$ of order $5$.
+
+The hypothesis $n \ge 2(r+1)$ is needed: for $r = 1$, $(1^3)$ is a double-perfect partition of
+$3$ of order $1$, but $(1^4)$ is not a double-perfect partition of $4$ of order $1$.
+
+Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
+Article A109, Corollary 3 (`integers-2025-A109-cor-3`). -/
+theorem isDoublePerfectOfOrder_add_largest :
+    (∀ (r n : ℕ), 1 ≤ r → 2 * (r + 1) ≤ n → ∀ l : Multiset ℕ, IsDoublePerfectOfOrder r n l →
+      l.sup ≠ r + 1 → IsDoublePerfectOfOrder r (n + l.sup) (l + {l.sup})) ∧
+    IsTypeADoublePerfect 5 20 {1, 1, 3, 3, 3, 3, 6} ∧
+    ¬ IsDoublePerfectOfOrder 5 26 {1, 1, 3, 3, 3, 3, 6, 6} := by
+  -- Munagi states the result for positive order; the counting argument also works at order zero.
+  refine ⟨fun _ _ _hr hn _ hl hne => add_greatest_of_ne_order hn hl hne, ?_, ?_⟩
+  · apply (isTypeADoublePerfect_iff 5 20 (by decide) (by decide) _).mpr
+    refine ⟨{1, 1, 3, 3, 3, 3}, ?_, Or.inr ⟨by decide, by decide, by decide⟩⟩
+    unfold IsPerfectPartition subpartitionCount
+    decide
+  · intro h
+    have hc : subpartitionCount {1, 1, 3, 3, 3, 3, 6, 6} 12 = 2 :=
+      (h.2.2 12 (by decide)).trans (by decide)
+    let S : Finset (Multiset ℕ) := {{6, 6}, {6, 3, 3}, {3, 3, 3, 3}}
+    have hle : S ⊆ subpartitions {1, 1, 3, 3, 3, 3, 6, 6} 12 := by
+      intro s hs
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at hs
+      rcases hs with rfl | rfl | rfl <;> exact mem_subpartitions.mpr ⟨by decide, by decide⟩
+    have hthree : S.card = 3 := by decide
+    have hcard := Finset.card_le_card hle
+    change S.card ≤ subpartitionCount {1, 1, 3, 3, 3, 3, 6, 6} 12 at hcard
+    omega
 
 -- The first four subpartition counts depend only on the parts that can occur in a sum ≤ 4.
 private def smallParts : Multiset ℕ := {1, 1, 1, 1, 2, 2, 3, 4}
