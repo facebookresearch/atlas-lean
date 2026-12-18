@@ -12,3 +12,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Starvation under wait-die without its liveness assumptions](starvation-under-wait-die-without-its-liveness-assumptions.md)
 - [Write-ahead logging and undo/redo crash recovery](write-ahead-logging-and-undo-redo-crash-recovery.md)
 - [View serializability, polygraphs, and multiversion isolation](view-and-multiversion-serializability/README.md)
+- [Snapshot isolation with first-committer-wins](snapshot-isolation-model.md)
+- [Snapshot isolation excludes dirty reads](snapshot-isolation-no-dirty-reads.md)
+- [Snapshot isolation excludes fuzzy rereads](snapshot-isolation-no-fuzzy-reads.md)
+- [A write-skew history under snapshot isolation](snapshot-isolation-write-skew-witness.md)
