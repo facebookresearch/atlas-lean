@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.Algebraic.RectangularCircuitExponent
+import CSLibExt.Complexity.Algebraic.GateTape
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Data.Fin.VecNotation
@@ -26,142 +27,35 @@ dimension, giving the exponent bound `strassen1969Upper` over every field.
 
 namespace Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted
 
+open GateTape
+
 universe u
 variable {F : Type u} [Field F] {I : Type}
 
--- A wire is described by its value on all input assignments at once.
-private abbrev Value (I : Type) (F : Type u) := (I → F) → F
-
--- Each gate has a single description that works for every input assignment.
-private structure Tape (I : Type) (F : Type u) [Field F] where
-  size : ℕ
-  value : ℕ → Value I F
-  valid (i : ℕ) (hi : i < size) : ∃ g : ArithmeticGate F I i,
-    ∀ x, g.evaluate x (fun j => value j x) = value i x
-
-private def wires (p : Tape I F) : Set (Value I F) :=
-  {f | ∃ a : ArithmeticOperand F I p.size, ∀ x, a.evaluate x (fun j => p.value j x) = f x}
-
-private theorem wires_node (p : Tape I F) {i : ℕ} (hi : i < p.size) :
-    p.value i ∈ wires p := ⟨.node ⟨i, hi⟩, fun _ => rfl⟩
-
-private theorem wires_const (p : Tape I F) (a : F) : (fun _ => a) ∈ wires p :=
-  ⟨.constant a, fun _ => rfl⟩
-
-private theorem wires_input (p : Tape I F) (i : I) : (fun x => x i) ∈ wires p :=
-  ⟨.input i, fun _ => rfl⟩
-
-private theorem append_gate (p : Tape I F) (g : ArithmeticGate F I p.size) (f : Value I F)
-    (hg : ∀ x, g.evaluate x (fun j => p.value j x) = f x) :
-    ∃ q : Tape I F, q.size = p.size + 1 ∧ wires p ⊆ wires q ∧ f ∈ wires q := by
-  let v (i : ℕ) := if i = p.size then f else p.value i
-  have old {i : ℕ} (hi : i < p.size) : v i = p.value i := by simp [v, hi.ne]
-  have last : v p.size = f := by simp [v]
-  let q : Tape I F := {
-    size := p.size + 1
-    value := v
-    valid := by
-      intro i hi
-      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with h | rfl
-      · obtain ⟨a, ha⟩ := p.valid i h
-        exact ⟨a, fun x => by simpa only [old h, old (Nat.lt_trans (Fin.isLt _) h)] using ha x⟩
-      · exact ⟨g, fun x => by simpa only [old (Fin.isLt _), last] using hg x⟩ }
-  refine ⟨q, rfl, ?_, ?_⟩
-  · rintro _ ⟨a, ha⟩
-    cases a with
-    | constant c => exact ⟨.constant c, ha⟩
-    | input i => exact ⟨.input i, ha⟩
-    | node i =>
-      refine ⟨.node ⟨i, Nat.lt_succ_of_lt i.isLt⟩, fun x => ?_⟩
-      exact (congrFun (old i.isLt) x).trans (ha x)
-  · simpa only [q, last] using wires_node q (i := p.size) (Nat.lt_succ_self _)
-
--- Starting with all wires in s, append at most n gates to make all wires in t available.
-private def Builds (s : Set (Value I F)) (n : ℕ) (t : Set (Value I F)) : Prop :=
-  ∀ p : Tape I F, s ⊆ wires p → ∃ q : Tape I F,
-    q.size ≤ p.size + n ∧ wires p ⊆ wires q ∧ t ⊆ wires q
-
-private theorem free {s t : Set (Value I F)} (h : t ⊆ s) : Builds s 0 t :=
-  fun p hp => ⟨p, by simp, Set.Subset.rfl, h.trans hp⟩
-
-private theorem weaken {s t t' : Set (Value I F)} {n m : ℕ}
-    (h : Builds s n t) (hn : n ≤ m) (ht : t' ⊆ t) : Builds s m t' := by
-  intro p hp
-  obtain ⟨q, hq, hkeep, htq⟩ := h p hp
-  exact ⟨q, by omega, hkeep, ht.trans htq⟩
-
-private theorem seq {s t v : Set (Value I F)} {n m : ℕ}
-    (a : Builds s n t) (b : Builds t m v) : Builds s (n + m) v := by
-  intro p hp
-  obtain ⟨q, hq, hpq, ht⟩ := a p hp
-  obtain ⟨r, hr, hqr, hv⟩ := b q ht
-  exact ⟨r, by omega, hpq.trans hqr, hv⟩
-
-private theorem both {s t v : Set (Value I F)} {n m : ℕ}
-    (a : Builds s n t) (b : Builds s m v) : Builds s (n + m) (t ∪ v) := by
-  intro p hp
-  obtain ⟨q, hq, hpq, ht⟩ := a p hp
-  obtain ⟨r, hr, hqr, hv⟩ := b q (hp.trans hpq)
-  exact ⟨r, by omega, hpq.trans hqr, Set.union_subset (ht.trans hqr) hv⟩
-
-private theorem family {J : Type} [Fintype J] {s : Set (Value I F)}
-    {t : J → Set (Value I F)} {n : J → ℕ} (h : ∀ j, Builds s (n j) (t j)) :
-    Builds s (∑ j, n j) (⋃ j, t j) := by
-  classical
-  suffices ∀ a : Finset J, Builds s (∑ j ∈ a, n j) (⋃ j ∈ a, t j) by
-    simpa using this Finset.univ
-  intro a
-  induction a using Finset.induction_on with
-  | empty => simpa using (free (s := s) (Set.empty_subset s))
-  | @insert j a hj ih =>
-    simpa [hj] using both (h j) ih
-
-private inductive Op | add | sub | mul
-
-private def Op.act (op : Op) (a b : Value I F) : Value I F :=
-  match op with
-  | .add => a + b
-  | .sub => a - b
-  | .mul => a * b
-
-private theorem one_gate {s : Set (Value I F)} (op : Op) {a b : Value I F}
-    (ha : a ∈ s) (hb : b ∈ s) : Builds s 1 {op.act a b} := by
-  intro p hp
-  obtain ⟨v, hv⟩ := hp ha
-  obtain ⟨w, hw⟩ := hp hb
-  let g : ArithmeticGate F I p.size := match op with
-    | .add => .add v w
-    | .sub => .sub v w
-    | .mul => .mul v w
-  have hg (x) : g.evaluate x (fun j => p.value j x) = op.act a b x := by
-    cases op <;> simp [g, ArithmeticGate.evaluate, Op.act, hv, hw]
-  obtain ⟨q, hq, hkeep, hout⟩ := append_gate p g _ hg
-  exact ⟨q, hq.le, hkeep, Set.singleton_subset_iff.mpr hout⟩
-
-private def entries {J : Type} (M : Matrix J J (Value I F)) : Set (Value I F) :=
+private def entries {J : Type} (M : Matrix J J (WireValue I F)) : Set (WireValue I F) :=
   Set.range fun ij : J × J => M ij.1 ij.2
 
 omit [Field F] in
-private theorem entry {J : Type} (M : Matrix J J (Value I F)) (i j : J) :
+private theorem entry {J : Type} (M : Matrix J J (WireValue I F)) (i j : J) :
     M i j ∈ entries M := ⟨(i, j), rfl⟩
 
-private theorem pointwise {J : Type} [Fintype J] {s : Set (Value I F)}
-    {A B : Matrix J J (Value I F)} {a b : ℕ}
-    (ha : Builds s a (entries A)) (hb : Builds s b (entries B)) (op : Op) :
+private theorem pointwise {J : Type} [Fintype J] {s : Set (WireValue I F)}
+    {A B : Matrix J J (WireValue I F)} {a b : ℕ}
+    (ha : Builds s a (entries A)) (hb : Builds s b (entries B)) (op : BinOp) :
     Builds s (a + b + Fintype.card J ^ 2) (entries (.of fun i j => op.act (A i j) (B i j))) := by
-  apply seq (both ha hb)
+  apply Builds.trans (Builds.union ha hb)
   have h (ij : J × J) :=
-    one_gate op (Set.mem_union_left (entries B) (entry A ij.1 ij.2))
+    Builds.act op (Set.mem_union_left (entries B) (entry A ij.1 ij.2))
       (Set.mem_union_right (entries A) (entry B ij.1 ij.2))
-  simpa [entries, Set.iUnion_singleton_eq_range, sq] using family h
+  simpa [entries, Set.iUnion_singleton_eq_range, sq] using Builds.iUnion h
 
-private theorem add_blocks {J : Type} [Fintype J] {s : Set (Value I F)}
-    {A B : Matrix J J (Value I F)} {a b : ℕ}
+private theorem add_blocks {J : Type} [Fintype J] {s : Set (WireValue I F)}
+    {A B : Matrix J J (WireValue I F)} {a b : ℕ}
     (ha : Builds s a (entries A)) (hb : Builds s b (entries B)) :
     Builds s (a + b + Fintype.card J ^ 2) (entries (A + B)) := pointwise ha hb .add
 
-private theorem sub_blocks {J : Type} [Fintype J] {s : Set (Value I F)}
-    {A B : Matrix J J (Value I F)} {a b : ℕ}
+private theorem sub_blocks {J : Type} [Fintype J] {s : Set (WireValue I F)}
+    {A B : Matrix J J (WireValue I F)} {a b : ℕ}
     (ha : Builds s a (entries A)) (hb : Builds s b (entries B)) :
     Builds s (a + b + Fintype.card J ^ 2) (entries (A - B)) := pointwise ha hb .sub
 
@@ -186,8 +80,8 @@ private theorem index_card (k : ℕ) : Fintype.card (Index k) = 2 ^ k := by
     omega
 
 omit [Field F] in
-private theorem entries_fromBlocks {J : Type} (a b c d : Matrix J J (Value I F))
-    {s : Set (Value I F)} (ha : entries a ⊆ s) (hb : entries b ⊆ s)
+private theorem entries_fromBlocks {J : Type} (a b c d : Matrix J J (WireValue I F))
+    {s : Set (WireValue I F)} (ha : entries a ⊆ s) (hb : entries b ⊆ s)
     (hc : entries c ⊆ s) (hd : entries d ⊆ s) :
     entries (Matrix.fromBlocks a b c d) ⊆ s := by
   rintro _ ⟨⟨i, j⟩, rfl⟩
@@ -197,20 +91,20 @@ private theorem entries_fromBlocks {J : Type} (a b c d : Matrix J J (Value I F))
   · exact hc (entry c _ _)
   · exact hd (entry d _ _)
 
-private theorem builds_dyadic_product (k : ℕ) (A B : Matrix (Index k) (Index k) (Value I F)) :
+private theorem builds_dyadic_product (k : ℕ) (A B : Matrix (Index k) (Index k) (WireValue I F)) :
     Builds (entries A ∪ entries B) (cost k) (entries (A * B)) := by
   classical
   induction k with
   | zero =>
     let u : Index 0 := ()
-    have h := one_gate .mul (Set.mem_union_left (entries B) (entry A u u))
+    have h := Builds.act .mul (Set.mem_union_left (entries B) (entry A u u))
       (Set.mem_union_right (entries A) (entry B u u))
-    apply weaken h (by rfl)
+    apply Builds.mono h (by rfl)
     rintro _ ⟨⟨⟨⟩, ⟨⟩⟩, rfl⟩
     change (∑ i : Unit, A () i * B i ()) = A () () * B () ()
     simp
   | succ k ih =>
-    change Matrix (Index k ⊕ Index k) (Index k ⊕ Index k) (Value I F) at A B
+    change Matrix (Index k ⊕ Index k) (Index k ⊕ Index k) (WireValue I F) at A B
     let a := A.toBlocks₁₁
     let b := A.toBlocks₁₂
     let c := A.toBlocks₂₁
@@ -222,12 +116,12 @@ private theorem builds_dyadic_product (k : ℕ) (A B : Matrix (Index k) (Index k
     let s := entries A ∪ entries B
     have left (r t : Index k → Index (k + 1)) :
         Builds s 0 (entries (A.submatrix r t)) := by
-      apply free
+      apply Builds.of_subset
       rintro _ ⟨⟨i, j⟩, rfl⟩
       exact Or.inl (entry A (r i) (t j))
     have right (r t : Index k → Index (k + 1)) :
         Builds s 0 (entries (B.submatrix r t)) := by
-      apply free
+      apply Builds.of_subset
       rintro _ ⟨⟨i, j⟩, rfl⟩
       exact Or.inr (entry B (r i) (t j))
     have ha : Builds s 0 (entries a) := left Sum.inl Sum.inl
@@ -238,7 +132,7 @@ private theorem builds_dyadic_product (k : ℕ) (A B : Matrix (Index k) (Index k
     have hf : Builds s 0 (entries f) := right Sum.inl Sum.inr
     have hg : Builds s 0 (entries g) := right Sum.inr Sum.inl
     have hh : Builds s 0 (entries h) := right Sum.inr Sum.inr
-    let P : Fin 7 → Matrix (Index k) (Index k) (Value I F) :=
+    let P : Fin 7 → Matrix (Index k) (Index k) (WireValue I F) :=
       ![(a + d) * (e + h), (c + d) * e, a * (f - h), d * (g - e), (a + b) * h,
         (c - a) * (e + f), (b - d) * (g + h)]
     have area : Fintype.card (Index k) ^ 2 = 4 ^ k := by
@@ -246,11 +140,11 @@ private theorem builds_dyadic_product (k : ℕ) (A B : Matrix (Index k) (Index k
       rfl
     -- Ten block operations prepare the inputs to the seven products.
     let prep : Fin 7 → ℕ := ![2, 1, 1, 1, 1, 2, 2]
-    have product {X Y : Matrix (Index k) (Index k) (Value I F)} {x y t : ℕ}
+    have product {X Y : Matrix (Index k) (Index k) (WireValue I F)} {x y t : ℕ}
         (hx : Builds s x (entries X)) (hy : Builds s y (entries Y))
         (hxy : x + y ≤ t) :
         Builds s (t + cost k) (entries (X * Y)) :=
-      weaken (seq (both hx hy) (ih X Y)) (by omega) Set.Subset.rfl
+      Builds.mono (Builds.trans (Builds.union hx hy) (ih X Y)) (by omega) Set.Subset.rfl
     have products (i : Fin 7) : Builds s (prep i * 4 ^ k + cost k) (entries (P i)) := by
       fin_cases i <;> dsimp [prep]
       · exact product (add_blocks ha hd) (add_blocks he hh) (by omega)
@@ -262,12 +156,13 @@ private theorem builds_dyadic_product (k : ℕ) (A B : Matrix (Index k) (Index k
       · exact product (sub_blocks hb hd) (add_blocks hg hh) (by omega)
     -- Eight more block operations assemble the quadrants from the seven stored products.
     have readP (i : Fin 7) : Builds (⋃ j, entries (P j)) 0 (entries (P i)) :=
-      free (Set.subset_iUnion (fun j => entries (P j)) i)
+      Builds.of_subset (Set.subset_iUnion (fun j => entries (P j)) i)
     have q₁₁ := add_blocks (sub_blocks (add_blocks (readP 0) (readP 3)) (readP 4)) (readP 6)
     have q₁₂ := add_blocks (readP 2) (readP 4)
     have q₂₁ := add_blocks (readP 1) (readP 3)
     have q₂₂ := add_blocks (add_blocks (sub_blocks (readP 0) (readP 1)) (readP 2)) (readP 5)
-    apply weaken (seq (family products) (both q₁₁ (both q₁₂ (both q₂₁ q₂₂))))
+    apply Builds.mono (Builds.trans (Builds.iUnion products)
+      (Builds.union q₁₁ (Builds.union q₁₂ (Builds.union q₂₁ q₂₂))))
     · simp [Fin.sum_univ_succ, prep, area, cost]
       omega
     · have mulBlocks : A * B = Matrix.fromBlocks
@@ -284,7 +179,7 @@ private theorem builds_dyadic_product (k : ℕ) (A B : Matrix (Index k) (Index k
       · exact Or.inr (Or.inr (Or.inr hz))
 
 omit [Field F] in
-private theorem entries_reindex {J K : Type} (A : Matrix J J (Value I F)) (e : K ≃ J) :
+private theorem entries_reindex {J K : Type} (A : Matrix J J (WireValue I F)) (e : K ≃ J) :
     entries (A.submatrix e e) = entries A := by
   apply Set.Subset.antisymm
   · rintro _ ⟨⟨i, j⟩, rfl⟩
@@ -293,53 +188,39 @@ private theorem entries_reindex {J K : Type} (A : Matrix J J (Value I F)) (e : K
     exact ⟨(e.symm i, e.symm j), by simp⟩
 
 private theorem builds_product_of_card {J : Type} [Fintype J] (k : ℕ) (h : Fintype.card J = 2 ^ k)
-    (A B : Matrix J J (Value I F)) : Builds (entries A ∪ entries B) (cost k) (entries (A * B)) := by
+    (A B : Matrix J J (WireValue I F)) :
+    Builds (entries A ∪ entries B) (cost k) (entries (A * B)) := by
   let e : Index k ≃ J := Fintype.equivOfCardEq ((index_card k).trans h.symm)
   simpa only [Matrix.submatrix_mul_equiv, entries_reindex] using
     builds_dyadic_product k (A.submatrix e e) (B.submatrix e e)
 
--- Choose the witnessing gate at each position and verify the circuit's recursive evaluator.
-private theorem to_circuit {O : Type} (p : Tape I F) (out : O → Value I F)
-    (hout : ∀ o, out o ∈ wires p) :
-    ∃ c : ArithmeticCircuit F I O, c.size = p.size ∧ ∀ x o, c.evaluate x o = out o x := by
-  choose gates hg using p.valid
-  choose outputs ho using hout
-  let c : ArithmeticCircuit F I O := ⟨p.size, fun i => gates i i.isLt, outputs⟩
-  refine ⟨c, rfl, fun x o => ?_⟩
-  have node (i : ℕ) (hi : i < p.size) : c.evaluateNode x ⟨i, hi⟩ = p.value i x := by
-    induction i using Nat.strong_induction_on with
-    | ind i ih =>
-      rw [ArithmeticCircuit.evaluateNode]
-      exact (congrArg ((gates i hi).evaluate x)
-        (funext fun j => ih j j.isLt (j.isLt.trans hi))).trans (hg i hi x)
-  exact (congrArg ((outputs o).evaluate x) (funext fun j => node j j.isLt)).trans (ho o x)
+private def padded {n : ℕ} (m : ℕ) (A : Matrix (Fin n) (Fin n) (WireValue I F)) :
+    Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) (WireValue I F) := Matrix.fromBlocks A 0 0 0
 
-private def padded {n : ℕ} (m : ℕ) (A : Matrix (Fin n) (Fin n) (Value I F)) :
-    Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) (Value I F) := Matrix.fromBlocks A 0 0 0
-
-private theorem padded_wires {n : ℕ} (m : ℕ) (p : Tape I F) (A : Matrix (Fin n) (Fin n) (Value I F))
+private theorem padded_wires {n : ℕ} (m : ℕ) (p : GateTape I F)
+    (A : Matrix (Fin n) (Fin n) (WireValue I F))
     (ha : ∀ i j, A i j ∈ wires p) : entries (padded m A) ⊆ wires p := by
   rintro _ ⟨⟨i, j⟩, rfl⟩
   cases i <;> cases j
   · exact ha _ _
-  all_goals exact wires_const p 0
+  all_goals exact constant_mem_wires p 0
 
 private theorem padded_circuit (F : Type u) [Field F] (n k : ℕ) (hn : n ≤ 2 ^ k) :
     ∃ c : MatrixArithmeticCircuit F n n n, IsMatrixMultiplication c ∧ c.size ≤ cost k := by
   let I := (Fin n × Fin n) ⊕ (Fin n × Fin n)
-  let L : Matrix (Fin n) (Fin n) (Value I F) := .of fun i j x => x (.inl (i, j))
-  let R : Matrix (Fin n) (Fin n) (Value I F) := .of fun i j x => x (.inr (i, j))
+  let L : Matrix (Fin n) (Fin n) (WireValue I F) := .of fun i j x => x (.inl (i, j))
+  let R : Matrix (Fin n) (Fin n) (WireValue I F) := .of fun i j x => x (.inr (i, j))
   let m := 2 ^ k - n
   have hd : Fintype.card (Fin n ⊕ Fin m) = 2 ^ k := by simp [m, hn]
-  let empty : Tape I F := ⟨0, 0, fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
+  let empty : GateTape I F := ⟨0, 0, fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
   have start := Set.union_subset
-    (padded_wires m empty L fun i j => wires_input empty (.inl (i, j)))
-    (padded_wires m empty R fun i j => wires_input empty (.inr (i, j)))
+    (padded_wires m empty L fun i j => input_mem_wires empty (.inl (i, j)))
+    (padded_wires m empty R fun i j => input_mem_wires empty (.inr (i, j)))
   obtain ⟨p, hp, _, hout⟩ := builds_product_of_card k hd (padded m L) (padded m R) empty start
   have out (ij : Fin n × Fin n) : (L * R) ij.1 ij.2 ∈ wires p := by
     have h := hout (entry (padded m L * padded m R) (.inl ij.1) (.inl ij.2))
     simpa [padded, Matrix.fromBlocks_multiply] using h
-  obtain ⟨c, hs, hc⟩ := to_circuit p _ out
+  obtain ⟨c, hs, hc⟩ := exists_arithmeticCircuit p _ out
   refine ⟨c, ?_, hs.le.trans (by simpa [empty] using hp)⟩
   intro A B i j
   simpa [L, R, Matrix.mul_apply, Finset.sum_apply, matrixInput] using hc (matrixInput A B) (i, j)
