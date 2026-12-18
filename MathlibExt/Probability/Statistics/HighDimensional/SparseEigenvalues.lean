@@ -99,8 +99,8 @@ def sparseUnitSphere (p m : ℕ) : Set (Fin p → ℝ) :=
 
 /-- **Minimal sparse eigenvalue.** For an integer $m \ge 0$ and a real $p \times p$ matrix $M$,
 $\phi_{\min}(m)(M)$ is the infimum of $\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$ over
-the unit vectors $\delta \in \mathbb{R}^p$ with at most $m$ nonzero coordinates, the set
-$\Delta(m)$; it is $0$ when $\Delta(m)$ is empty.
+the vectors $\delta \in \mathbb{R}^p$ with $\sum_{j=1}^p \delta_j^2 = 1$ and at most $m$ nonzero
+coordinates, the set $\Delta(m)$; it is $0$ when $\Delta(m)$ is empty.
 
 Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
 instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
@@ -111,8 +111,8 @@ noncomputable def sparseEigenvalueMin (m : ℕ) (M : Matrix (Fin p) (Fin p) ℝ)
 
 /-- **Maximal sparse eigenvalue.** For an integer $m \ge 0$ and a real $p \times p$ matrix $M$,
 $\phi_{\max}(m)(M)$ is the supremum of $\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$ over
-the unit vectors $\delta \in \mathbb{R}^p$ with at most $m$ nonzero coordinates, the set
-$\Delta(m)$; it is $0$ when $\Delta(m)$ is empty.
+the vectors $\delta \in \mathbb{R}^p$ with $\sum_{j=1}^p \delta_j^2 = 1$ and at most $m$ nonzero
+coordinates, the set $\Delta(m)$; it is $0$ when $\Delta(m)$ is empty.
 
 Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
 instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
@@ -136,8 +136,8 @@ def restrictedSet (C : ℝ) (T : Finset (Fin p)) : Set (Fin p → ℝ) :=
 real $p \times p$ matrix $M$, $\kappa_C^2(M)$ is the infimum of $s\,\delta'M\delta/\|\delta_T\|_1^2$
 over the sets $T \subseteq \{1, \dots, p\}$ with $|T| \le s$ and the vectors $\delta$ of the
 restricted set $\Delta_{C,T} = \{\delta \ne 0 : \|\delta_{T^c}\|_1 \le C\|\delta_T\|_1\}$, where
-$\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$ and
-$\|\delta_T\|_1 = \sum_{j \in T} |\delta_j|$; it is $0$ when there is no such pair $(T, \delta)$.
+$\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$, $\|\delta_T\|_1 = \sum_{j \in T} |\delta_j|$
+and $T^c$ is the complement of $T$; it is $0$ when there is no such pair $(T, \delta)$.
 
 Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
 instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1, (3.12),
@@ -191,11 +191,12 @@ private theorem sparseUnitSphere_nonempty {m : ℕ} (hm : 1 ≤ m) (hp : 0 < p) 
     simp
 
 /-- **Sparse eigenvalues are a minimum and a maximum.** Let $p, m \ge 1$ and let $M$ be a real
-$p \times p$ matrix. There are unit vectors $\delta_-, \delta_+ \in \mathbb{R}^p$ with at most $m$
-nonzero coordinates such that $\delta_-'M\delta_- \le \delta'M\delta \le \delta_+'M\delta_+$ for
-every such unit vector $\delta$, and $\phi_{\min}(m)(M) = \delta_-'M\delta_-$ and
-$\phi_{\max}(m)(M) = \delta_+'M\delta_+$: the infimum and the supremum defining the minimal and the
-maximal $m$-sparse eigenvalues are attained.
+$p \times p$ matrix. There are vectors $\delta_-, \delta_+ \in \mathbb{R}^p$ with
+$\sum_{j=1}^p \delta_j^2 = 1$ and at most $m$ nonzero coordinates such that
+$\delta_-'M\delta_- \le \delta'M\delta \le \delta_+'M\delta_+$ for every such vector $\delta$, where
+$\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$, and $\phi_{\min}(m)(M) = \delta_-'M\delta_-$
+and $\phi_{\max}(m)(M) = \delta_+'M\delta_+$: the infimum and the supremum defining the minimal and
+the maximal $m$-sparse eigenvalues are attained.
 
 Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
 instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1,
@@ -218,7 +219,8 @@ theorem exists_isMinOn_sparseEigenvalueMin_isMaxOn_sparseEigenvalueMax {m : ℕ}
 
 /-- **The minimal sparse eigenvalue is at most the maximal one.** For every integer $m \ge 0$ and
 every real $p \times p$ matrix $M$, $\phi_{\min}(m)(M) \le \phi_{\max}(m)(M)$, where both are taken
-to be $0$ when no unit vector of $\mathbb{R}^p$ has at most $m$ nonzero coordinates.
+to be $0$ when no vector $\delta \in \mathbb{R}^p$ with $\sum_{j=1}^p \delta_j^2 = 1$ has at most
+$m$ nonzero coordinates.
 
 Source: derived here. -/
 theorem sparseEigenvalueMin_le_sparseEigenvalueMax (m : ℕ) (M : Matrix (Fin p) (Fin p) ℝ) :
@@ -297,8 +299,9 @@ vector $\delta$ of the restricted set
 $\Delta_{C,T} = \{\delta \ne 0 : \|\delta_{T^c}\|_1 \le C\|\delta_T\|_1\}$ such that
 $\kappa_C^2(M) = s\,\delta'M\delta/\|\delta_T\|_1^2$ and
 $s\,\delta'M\delta/\|\delta_T\|_1^2 \le s\,\eta'M\eta/\|\eta_{T'}\|_1^2$ for every set $T'$ with
-$|T'| \le s$ and every $\eta \in \Delta_{C,T'}$, where $\|\delta_T\|_1 = \sum_{j \in T} |\delta_j|$:
-the infimum defining the restricted eigenvalue is attained.
+$|T'| \le s$ and every $\eta \in \Delta_{C,T'}$, where
+$\delta'M\delta = \sum_{j,k} \delta_j M_{jk} \delta_k$, $\|\delta_T\|_1 = \sum_{j \in T} |\delta_j|$
+and $T^c$ is the complement of $T$: the infimum defining the restricted eigenvalue is attained.
 
 Source: [A. Belloni, D. Chen, V. Chernozhukov and C. Hansen, *Sparse models and methods for optimal
 instruments with an application to eminent domain*, arXiv:1010.4345v5 (§3.1, (3.12),
