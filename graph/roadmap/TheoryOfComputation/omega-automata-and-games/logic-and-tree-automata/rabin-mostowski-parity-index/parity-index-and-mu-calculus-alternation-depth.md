@@ -17,6 +17,10 @@ Identify each [infinite binary tree](../../automata-on-infinite-trees/infinite-t
 
 - [μ-automata have the expressive power of the modal μ-calculus](../../../../Logic/modal-logic/modal-calculus/disjunctive-modal-automata/mu-automata-are-equivalent-to-the-mu-calculus.md)
 
+## Expansion
+
+This page becomes ready once multimodal (action-indexed) syntax and satisfaction pages for the modal $\mu$-calculus, with one modality pair $\langle a \rangle$ and $[a]$ per action $a$ over transition systems carrying an accessibility relation per action (Bradfield and Stirling, authors' preprint dated 15 November 2005, Sections 3.3–3.4, pp. 7–9), are added and linked so that [Alternation hierarchy of the modal μ-calculus](modal-mu-calculus-alternation-hierarchy.md) is ready.
+
 ## Sources
 
 - I. Walukiewicz, "Deciding low levels of tree-automata hierarchy", *Electronic Notes in Theoretical Computer Science* 67 (2002), pp. 61–75, doi:10.1016/S1571-0661(04)80541-3 (not read; unverified); read as the author's preliminary copy (<https://www.labri.fr/perso/igw/Papers/igw-wollic.pdf>), whose page numbers are used: Section 2, Theorem 2.1, p. 6 (correspondence between $\Sigma^\mu_n$ and alternating index $(1, n)$, and between $\Pi^\mu_n$ and alternating index $(0, n - 1)$ under the min-parity convention; the paper writes $\Sigma^\mu_n, \Pi^\mu_n$ referring to Niwiński's alternation hierarchy and cites A. Arnold and D. Niwiński, *Rudiments of $\mu$-Calculus*, Studies in Logic 146, North-Holland, 2001 (not read; unverified), and D. Niwiński, *Fixed point characterization of infinite behaviour of finite state systems*, Theoretical Computer Science 189 (1997), pp. 1–69 (not read; unverified)).

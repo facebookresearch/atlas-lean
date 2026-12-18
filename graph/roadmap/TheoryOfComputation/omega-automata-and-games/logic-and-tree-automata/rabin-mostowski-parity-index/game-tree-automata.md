@@ -2,7 +2,7 @@
 
 Consider an [alternating parity tree automaton](alternating-and-weak-parity-tree-automata.md) $\mathcal{A} = \langle A, Q, F, \delta, \Omega \rangle$ in the Boolean-formula presentation over a finite nonempty alphabet $A$, with finite state set $Q$, finite exit set $F$ disjoint from $Q$, and directions $\{\mathrm{L}, \mathrm{R}\}$. A transition formula $\delta(q, a)$ is *ambiguous* if some direction $d \in \{\mathrm{L}, \mathrm{R}\}$ occurs at least twice in $\delta(q, a)$.
 
-A *game automaton* (or *game tree automaton*) is an alternating parity tree automaton with no ambiguous transitions; equivalently, every transition $\delta(q, a)$ has one of the six forms
+A *game automaton* (or *game tree automaton*) is an alternating parity tree automaton whose every transition $\delta(q, a)$ has one of the six forms
 
 $$
 \top, \quad \bot, \quad (q_{\mathrm{L}}, \mathrm{L}), \quad (q_{\mathrm{R}}, \mathrm{R}), \quad (q_{\mathrm{L}}, \mathrm{L}) \vee (q_{\mathrm{R}}, \mathrm{R}), \quad (q_{\mathrm{L}}, \mathrm{L}) \wedge (q_{\mathrm{R}}, \mathrm{R})

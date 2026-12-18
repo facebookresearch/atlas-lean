@@ -1,6 +1,6 @@
 # Attractor decompositions and $n$-Strahler number
 
-Let $G = (V, E, L)$ be a countable edge-labeled $I$-parity graph without dead ends under the max-parity convention of [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md). For $E' \subseteq E$, the *attractor* of $E'$ in $G$ is $\mathrm{Attr}(E', G) = \{v \in V \mid \text{every infinite path from } v \text{ in } G \text{ traverses an edge in } E'\}$, and for $V' \subseteq V$, $\mathrm{Attr}(V', G)$ is the set of vertices from which every infinite path eventually visits $V'$ (the one-player analogue of an [attractor in a parity game](../../parity-games/attractor.md)). Write $G|_{V'}$ for the subgraph induced on $V' \subseteq V$ and $G \setminus E'$ for $(V, E \setminus E', L|_{E \setminus E'})$.
+Let $G = (V, E, L)$ be a countable edge-labeled $I$-parity graph without dead ends under the max-parity convention of [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md) and [parity transduction games](parity-transduction-games.md). The parity graph $G$ is *even* if every infinite path in $G$ is max-parity accepting. For $E' \subseteq E$, the *attractor* of $E'$ in $G$ is $\mathrm{Attr}(E', G) = \{v \in V \mid \text{every infinite path from } v \text{ in } G \text{ traverses an edge in } E'\}$, and for $V' \subseteq V$, $\mathrm{Attr}(V', G)$ is the set of vertices from which every infinite path eventually visits $V'$ (the one-player analogue of an [attractor in a parity game](../../parity-games/attractor.md)). Write $G|_{V'}$ for the subgraph induced on $V' \subseteq V$ and $G \setminus E'$ for $(V, E \setminus E', L|_{E \setminus E'})$.
 
 Given an even natural number $h$ with $\max(I) \le h$ and an ordinal $\kappa$, an *$(h\text{-level}, \kappa\text{-width})$-attractor decomposition* of $G$ is defined recursively as a tuple $D = (H, A_0, \{(S_i, A_i, D_i)\}_{0 < i < \ell})$ where:
 
@@ -21,11 +21,12 @@ For each $n \in \mathbb{N}$, the *$n$-Strahler number* $\mathcal{S}_n(T) \in \ma
 - $\mathcal{S}_n(\langle \rangle) = 1$;
 - for $T = \langle (T_k)_{k \in K} \rangle$ with nonempty $K$, let $m = \max\{\mathcal{S}_n(T_k) \mid k \in K\}$; if at least $n + 1$ indices $k \in K$ satisfy $\mathcal{S}_n(T_k) = m$, then $\mathcal{S}_n(T) = m + 1$, and otherwise $\mathcal{S}_n(T) = m$.
 
-A [parity game](../../parity-games/parity-game.md) $\mathcal{G}$ has *$n$-Strahler number* $j$ if Eve has a winning strategy $\sigma$ in $\mathcal{G}$ whose induced even parity graph admits an attractor decomposition whose tree-shape has $n$-Strahler number $j$.
+For an edge-labeled [parity game](parity-transduction-games.md) $\mathcal{G} = (V_E \sqcup V_A, E, L)$ with starting vertex $v_0 \in V$, a strategy $\sigma$ for Eve induces the *strategy parity graph* $\mathcal{G}_\sigma$, obtained from the unfolding of $\mathcal{G}$ rooted at $v_0$ by removing every outgoing edge from an Eve position other than the edge selected by $\sigma$ (so every infinite path in $\mathcal{G}_\sigma$ is a play from $v_0$ consistent with $\sigma$, and $\mathcal{G}_\sigma$ is even if and only if $\sigma$ wins from $v_0$). The game $\mathcal{G}$ (from $v_0$) has *$n$-Strahler number* $j$ if Eve has a winning strategy $\sigma$ in $\mathcal{G}$ from $v_0$ whose induced even parity graph $\mathcal{G}_\sigma$ admits an attractor decomposition whose tree-shape has $n$-Strahler number $j$.
 
 ## Depends on
 
 - [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md)
+- [Parity transduction games](parity-transduction-games.md)
 - [Parity game](../../parity-games/parity-game.md)
 - [Attractor](../../parity-games/attractor.md)
 

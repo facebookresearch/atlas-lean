@@ -3,7 +3,7 @@
 **Theorem.** Under the max-parity edge-labeled convention for [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md), given a [guidable nondeterministic parity tree automaton](guidable-parity-tree-automata.md) $\mathcal{A}$ over a finite nonempty alphabet $\Sigma$ and a positive integer $j \in \mathbb{N}_+$, the following two conditions are equivalent:
 
 1. $L(\mathcal{A})$ is $[1, 2j]$-feasible;
-2. there exist $n \in \mathbb{N}$ and an ordered tree $U$ of [$n$-Strahler number](attractor-decompositions-and-n-strahler-number.md) at most $j$ that is [universal for $\mathcal{A}$](universal-ordered-trees-for-tree-automata.md).
+2. for some natural number $n \in \mathbb{N}$, $\mathcal{A}$ admits a [universal ordered tree](universal-ordered-trees-for-tree-automata.md) $U$ whose [$n$-Strahler number](attractor-decompositions-and-n-strahler-number.md) satisfies $\mathcal{S}_n(U) \le j$.
 
 ## Depends on
 

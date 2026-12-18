@@ -1,6 +1,6 @@
 # Guidable parity tree automata
 
-Let $\mathcal{A} = (Q_{\mathcal{A}}, \Sigma, q^{\mathrm{i}}_{\mathcal{A}}, \Delta_{\mathcal{A}}, c_{\mathcal{A}})$ and $\mathcal{B} = (Q_{\mathcal{B}}, \Sigma, q^{\mathrm{i}}_{\mathcal{B}}, \Delta_{\mathcal{B}}, c_{\mathcal{B}})$ be two nondeterministic parity tree automata over the same finite nonempty alphabet $\Sigma$ (in the state-labeled or edge-labeled max-parity model of [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md)).
+Let $\mathcal{A} = (Q_{\mathcal{A}}, \Sigma, q^{\mathrm{i}}_{\mathcal{A}}, \Delta_{\mathcal{A}}, c_{\mathcal{A}})$ and $\mathcal{B} = (Q_{\mathcal{B}}, \Sigma, q^{\mathrm{i}}_{\mathcal{B}}, \Delta_{\mathcal{B}}, c_{\mathcal{B}})$ be two complete (in the terminology of Niwiński and Skrzypczak, *trimmed*) nondeterministic parity tree automata over the same finite nonempty alphabet $\Sigma$ in the state-labeled or edge-labeled max-parity model of [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md), meaning that for every state $q$ and every letter $a \in \Sigma$ there is at least one outgoing transition from $q$ over $a$.
 
 A *guiding function* from $\mathcal{B}$ to $\mathcal{A}$ is a mapping $g : Q_{\mathcal{A}} \times \Delta_{\mathcal{B}} \to \Delta_{\mathcal{A}}$ that is compatible with states and input letters: for every $p \in Q_{\mathcal{A}}$ and every transition $(q, a, q_0, q_1) \in \Delta_{\mathcal{B}}$,
 
@@ -16,7 +16,7 @@ $$
 
 and in the edge-labeled model, with $q(\varepsilon) = q^{\mathrm{i}}_{\mathcal{A}}$ and $(q(u), t(u), q(u0), q(u1)) = g(q(u), \rho(u))$, the transition run is $g(\rho)(u) = g(q(u), \rho(u))$.
 
-The guiding function $g$ *preserves acceptance* if $g(\rho)$ is an accepting run of $\mathcal{A}$ on $t$ whenever $\rho$ is an accepting run of $\mathcal{B}$ on $t$. In that case, $(\mathcal{B}, g)$ *guides* $\mathcal{A}$, and $\mathcal{B}$ is said to *guide* $\mathcal{A}$ (written $\mathcal{B} \hookrightarrow \mathcal{A}$). An automaton $\mathcal{A}$ is *guidable* if every nondeterministic parity tree automaton $\mathcal{B}$ over $\Sigma$ with $L(\mathcal{B}) \subseteq L(\mathcal{A})$ guides $\mathcal{A}$.
+The guiding function $g$ *preserves acceptance* if $g(\rho)$ is an accepting run of $\mathcal{A}$ on $t$ whenever $\rho$ is an accepting run of $\mathcal{B}$ on $t$. In that case, $(\mathcal{B}, g)$ *guides* $\mathcal{A}$, and $\mathcal{B}$ is said to *guide* $\mathcal{A}$ (written $\mathcal{B} \hookrightarrow \mathcal{A}$). A complete automaton $\mathcal{A}$ is *guidable* if every complete nondeterministic parity tree automaton $\mathcal{B}$ over $\Sigma$ with $L(\mathcal{B}) \subseteq L(\mathcal{A})$ guides $\mathcal{A}$.
 
 ## Depends on
 

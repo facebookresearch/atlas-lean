@@ -1,6 +1,6 @@
 # Characterization of $J$-feasibility via parity transduction games
 
-**Theorem.** Under the max-parity edge-labeled convention for [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md), given a [guidable nondeterministic parity tree automaton](guidable-parity-tree-automata.md) $\mathcal{A}$ over a finite nonempty alphabet $\Sigma$ and a priority index $J$ (with $\min(J) \in \{1, 2\}$), the following two conditions are equivalent:
+**Theorem.** Under the complete max-parity edge-labeled convention for [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md), given a [guidable nondeterministic parity tree automaton](guidable-parity-tree-automata.md) $\mathcal{A}$ over a finite nonempty alphabet $\Sigma$ whose priority index $I$ contains at least one even priority, and a priority index $J$ with $\min(J) \in \{1, 2\}$ and $|J| \ge 2$ (so that $J$ contains both an odd and an even priority), the following two conditions are equivalent:
 
 1. $L(\mathcal{A})$ is $J$-feasible;
 2. there exists $n \in \mathbb{N}$ such that for every infinite binary tree $t \in \mathrm{Tr}_\Sigma$, $t \in L(\mathcal{A})$ if and only if Eve wins the [parity transduction game](parity-transduction-games.md) $\mathcal{T}^n_J(\mathcal{G}(\mathcal{A}, t))$ from the initial position $(\varepsilon, q_I)$.
@@ -21,4 +21,4 @@ The source's claims beyond the statement above. For the downward implication, if
 
 ## Sources
 
-- O. Idir and K. Lehtinen, "Using Games and Universal Trees to Characterise the Nondeterministic Index of Tree Languages", *52nd International Colloquium on Automata, Languages, and Programming (ICALP 2025)*, LIPIcs 334, Schloss Dagstuhl, 2025, pp. 160:1–160:19, doi:10.4230/LIPIcs.ICALP.2025.160: Section 1, Theorem 1, p. 160:3, and Section 3, Theorem 1, Lemmas 7–11, and Remark 12, pp. 160:10–160:11.
+- O. Idir and K. Lehtinen, "Using Games and Universal Trees to Characterise the Nondeterministic Index of Tree Languages", *52nd International Colloquium on Automata, Languages, and Programming (ICALP 2025)*, LIPIcs 334, Schloss Dagstuhl, 2025, pp. 160:1–160:19, doi:10.4230/LIPIcs.ICALP.2025.160: Section 1, Theorem 1, p. 160:3, and Section 3, Theorem 1, Lemmas 7–11, and Remark 12, pp. 160:10–160:11 (stated here with $I$ containing an even priority and $|J| \ge 2$ under the complete edge-labeled convention).

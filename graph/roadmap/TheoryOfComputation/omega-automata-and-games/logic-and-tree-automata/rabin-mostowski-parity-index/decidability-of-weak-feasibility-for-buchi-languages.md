@@ -1,6 +1,6 @@
 # Decidability of weak feasibility for Büchi, co-Büchi, and deterministic tree languages
 
-**Theorem.** Given an [alternating Büchi tree automaton](alternating-and-weak-parity-tree-automata.md) (in particular, a nondeterministic [Büchi tree automaton](../../automata-on-infinite-trees/infinite-tree-automata-model/buchi-tree-automata/buchi-tree-automaton.md)), an alternating co-Büchi tree automaton, or a deterministic parity tree automaton $\mathcal{A}$ over infinite binary trees with [language](../../automata-on-infinite-trees/infinite-tree-automata-model/buchi-tree-automata/language.md) $L = L(\mathcal{A})$, it is decidable whether there exists a [weak alternating tree automaton](alternating-and-weak-parity-tree-automata.md) $\mathcal{W}$ such that $L(\mathcal{W}) = L$, or equivalently whether $L$ is [definable in weak monadic second-order logic](../../automata-on-infinite-trees/weakly-definable-tree-languages.md) over the infinite binary tree.
+**Theorem.** Given an [alternating Büchi tree automaton](alternating-and-weak-parity-tree-automata.md) (in particular, a nondeterministic [Büchi tree automaton](../../automata-on-infinite-trees/infinite-tree-automata-model/buchi-tree-automata/buchi-tree-automaton.md)), an alternating co-Büchi tree automaton, or a deterministic parity tree automaton $\mathcal{A}$ over infinite binary trees with [language](../../automata-on-infinite-trees/infinite-tree-automata-model/buchi-tree-automata/language.md) $L = L(\mathcal{A})$, there is an effective procedure deciding whether $L$ is recognized by some [weak alternating tree automaton](alternating-and-weak-parity-tree-automata.md) (that is, whether $L$ belongs to the class of [weakly definable tree languages](../../automata-on-infinite-trees/weakly-definable-tree-languages.md) over infinite binary trees).
 
 ## Depends on
 
@@ -13,6 +13,10 @@
 ## Proof depends on
 
 - [Complementation of parity tree automata](../../automata-on-infinite-trees/complementation-of-parity-tree-automata.md)
+
+## Expansion
+
+This page becomes ready once planned pages are added and linked under `## Proof depends on` for $B$-quasi-weak cost automata and cost-function equivalence $\approx$ on infinite trees (Colcombet, Kuperberg, Löding, and Vanden Boom, CSL 2013, Section 2.2, pp. 219–220, and Section 2.3, pp. 220–221), the reduction of weak definability of a nondeterministic Büchi tree language $L$ to $[[\mathcal{B}]] \approx \chi_L$ (Section 4.1, Theorem 5, p. 222), decidability of cost-function equivalence for parity and $B$-quasi-weak automata (Section 5.1, Theorem 7 and Corollary 8, pp. 225–226), and conversion of alternating Büchi tree automata to nondeterministic Büchi tree automata (used in Section 5.3, p. 227).
 
 ## Remarks
 

@@ -4,7 +4,7 @@ Consider countable well-ordered trees of finite depth as defined in [attractor d
 
 An ordered tree $T = \langle (T_i)_{i \in I} \rangle$ is *isomorphically embedded* in an ordered tree $T' = \langle (T'_j)_{j \in J} \rangle$ if either $I$ is empty, or there exists a strictly increasing map $\phi : I \to J$ such that for every $i \in I$, $T_i$ is isomorphically embedded in $T'_{\phi(i)}$. Given a set $\mathcal{T}$ of ordered trees, an ordered tree $U$ is *universal for $\mathcal{T}$* if every $T \in \mathcal{T}$ is isomorphically embedded in $U$.
 
-Given a nondeterministic parity tree automaton $\mathcal{A}$ over a finite nonempty alphabet $\Sigma$ with [acceptance game](../../automata-on-infinite-trees/acceptance-of-a-tree-as-a-game.md) $\mathcal{G}(\mathcal{A}, t)$, an ordered tree $U$ is *universal for $\mathcal{A}$* if $U$ is universal for some set $\mathcal{T}$ of ordered trees such that for every [regular infinite tree](../../automata-on-infinite-trees/regular-infinite-trees.md) $t \in L(\mathcal{A})$, Eve has a winning strategy in $\mathcal{G}(\mathcal{A}, t)$ admitting an attractor decomposition whose tree-shape lies in $\mathcal{T}$.
+Given a complete edge-labeled nondeterministic parity tree automaton $\mathcal{A}$ over a finite nonempty alphabet $\Sigma$ with edge-labeled acceptance game $\mathcal{G}(\mathcal{A}, t)$ (as defined in [parity transduction games](parity-transduction-games.md), extending [acceptance of a tree as a game](../../automata-on-infinite-trees/acceptance-of-a-tree-as-a-game.md)), an ordered tree $U$ is *universal for $\mathcal{A}$* if $U$ is universal for some set $\mathcal{T}$ of ordered trees such that for every [regular infinite tree](../../automata-on-infinite-trees/regular-infinite-trees.md) $t \in L(\mathcal{A})$, Eve has a winning strategy in $\mathcal{G}(\mathcal{A}, t)$ from $(\varepsilon, q_I)$ whose induced even parity graph admits an attractor decomposition with tree-shape in $\mathcal{T}$.
 
 For positive integers $n, k, d \in \mathbb{N}_+$, the *canonical universal tree* $\mathcal{U}_{n, k, d}$ is defined recursively as follows, where $\omega(T)$ denotes the $\omega$-fold well-ordered repetition of $T$:
 
@@ -20,6 +20,7 @@ with $n$ occurrences of $\mathcal{U}_{n, k, d - 1}$ (omitted when $d - 1 < k$, i
 
 ## Depends on
 
+- [Parity transduction games](parity-transduction-games.md)
 - [Attractor decompositions and $n$-Strahler number](attractor-decompositions-and-n-strahler-number.md)
 - [Regular infinite trees](../../automata-on-infinite-trees/regular-infinite-trees.md)
 - [Acceptance of a tree as a game](../../automata-on-infinite-trees/acceptance-of-a-tree-as-a-game.md)

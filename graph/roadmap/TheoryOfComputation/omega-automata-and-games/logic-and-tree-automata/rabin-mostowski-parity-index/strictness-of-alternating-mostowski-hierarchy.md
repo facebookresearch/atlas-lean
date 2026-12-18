@@ -8,15 +8,13 @@ For integers $i < j$ in $\mathbb{N}$, consider the finite alphabet $A_{i, j} = \
 2. $L \le_W W_{i, j}$ for every $L \in \mathrm{RM}(i, j)$;
 3. $W_{i, j} \not\le_W W_{i + 1, j + 1}$, and consequently $W_{i, j} \notin \mathrm{RM}(i + 1, j + 1)$.
 
-In particular, the alternating Mostowski index hierarchy on infinite binary trees is strict, and by the [correspondence between alternating parity index and modal $\mu$-calculus alternation depth](parity-index-and-mu-calculus-alternation-depth.md), the modal $\mu$-calculus alternation hierarchy $\Sigma^{N\mu}_n, \Pi^{N\mu}_n$ is strict on infinite binary trees.
+In particular, the alternating Mostowski index hierarchy on infinite binary trees is strict.
 
 ## Depends on
 
 - [Tree](../../automata-on-infinite-trees/infinite-tree-automata-model/tree.md)
 - [Parity game](../../parity-games/parity-game.md)
 - [Alternating and weak parity tree automata](alternating-and-weak-parity-tree-automata.md)
-- [Alternation hierarchy of the modal μ-calculus](modal-mu-calculus-alternation-hierarchy.md)
-- [Correspondence between alternating parity index and modal μ-calculus alternation depth](parity-index-and-mu-calculus-alternation-depth.md)
 
 ## Proof depends on
 
