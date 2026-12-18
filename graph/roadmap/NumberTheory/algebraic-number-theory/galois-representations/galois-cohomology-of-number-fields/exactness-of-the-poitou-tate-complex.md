@@ -54,7 +54,7 @@ A good expansion has pages for:
 - [Poitou–Tate duality](poitou-tate-duality.md), used in items 2 and 4
 - [Global duality for Galois groups with restricted ramification](global-duality-for-galois-groups-with-restricted-ramification.md), for the global duality theorem, the maps $\Xi^i$ and the Shapiro maps, and the divisibility of $D_S$
 - [Global reciprocity law](../../adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for the global reciprocity map in the base case $\mu_p$ of item 4
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the cup-product formula $\chi(\mathrm{rec}(a)) = \mathrm{inv}(a \cup \delta\chi)$ (its item 3), from which NSW derive the local comparison (7.2.12)–(7.2.13) used in the base case $\mu_p$ of item 4
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the cup-product formula $\chi(\mathrm{rec}(a)) = \mathrm{inv}(a \cup \delta\chi)$ (its item 3), from which NSW derive the local comparison (7.2.12)–(7.2.13) used in the base case $\mu_p$ of item 4
 - [Galois cohomology of roots of unity over a p-adic field](../galois-cohomology-of-local-fields/cohomology-of-roots-of-unity-over-p-adic-fields.md), for the Kummer map in that local comparison
 - [Product formula for principal ideles](../../adeles-class-field-theory/adeles-and-ideles/adelic-norm-principal-embedding.md), for $\prod_v \lVert \# A \rVert_v = 1$ in item 3
 - [Local Euler characteristic formula](../galois-cohomology-of-local-fields/local-euler-characteristic-formula.md), used in item 3
