@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Operator-vector basis correspondence](operator-vector-basis-correspondence.md)
+- [Operator-vector correspondence](operator-vector-correspondence.md)
 - [Partial trace over the second factor](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md)
 - [Right partial trace of a rank-one matrix](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right-vec-mul-vec-star.md)
 

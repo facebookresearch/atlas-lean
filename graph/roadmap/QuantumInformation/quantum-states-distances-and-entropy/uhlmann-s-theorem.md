@@ -22,7 +22,6 @@ $$F(\rho, \sigma) = \max\{ |\langle u, v\rangle| : v \in \mathcal{X} \otimes \ma
 - [Trace norm and trace distance](density-matrices-and-fidelity/trace-norm-and-trace-distance.md): isometry invariance and the unitary variational formula, with the maximising unitary rotated by a scalar to pass from the real part to the absolute value
 - [Purification and unitary equivalence of purifications](../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md): unitary equivalence of purifications
 - [Operator-vector correspondence](operator-vector-correspondence.md)
-- [Operator-vector basis correspondence](operator-vector-basis-correspondence.md)
 - [Partial trace of vectorized operators](partial-trace-of-vectorized-operators.md)
 - [Fidelity of operator products](fidelity-of-operator-products.md)
 - [Unitary evolution and elementary gates](../quantum-foundations/unitary-evolution-and-elementary-gates.md)
