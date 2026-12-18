@@ -53,7 +53,9 @@ public theorem norm_five :
     rw [ite_eq_right (by decide)]; exact congrArg some ((div_eq_iff (by decide)).mpr (by decide))
   refine ⟨hu, hc, forward, inf, ?_, ?_⟩
   · rw [← forward]; exact undo 5 i (by decide) (by decide) ⟨u, hu⟩ _
-  · change ((univ.filter fun t : ports 5 ↦ mobius (rep i t.val) none = none).card : ℝ) = 2
+  · change ((univ.filter fun t : ports 5 ↦
+      portPerm 5 i (by decide) (by decide) t none = none).card : ℝ) = 2
+    simp_rw [portPerm_apply]
     have he (t : ports 5) : mobius (rep i t.val) none = none ↔ (rep i t.val) 1 0 = 0 := by
       simp [mobius]
     simp_rw [he]; exact_mod_cast (by decide +kernel :
@@ -75,7 +77,8 @@ public theorem six_permutations :
   have hd (s : ports 5) : (M s).det ≠ 0 := by
     rw [(matrix_laws (12 : ZMod 29) (by decide) s.val).1, ((mem_ports_iff 5 _).mp s.2).1]
     decide
-  have he := congrArg (fun f : Equiv.Perm (Option (ZMod 29)) ↦ f.toFun) h
+  have he : mobius (M u) = mobius (M v) := funext fun z ↦ by
+    simpa only [portPerm_apply] using congrArg (· z) h
   obtain ⟨k, _, hk⟩ := proportional (hd u) (hd v) he
   have tr : ∀ s : ports 5, M s 0 0 + M s 1 1 = 2 := by decide +kernel
   have htr := congrArg (fun A : Matrix (Fin 2) (Fin 2) (ZMod 29) ↦ A 0 0 + A 1 1) hk

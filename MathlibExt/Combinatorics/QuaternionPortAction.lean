@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Quaternion
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import MathlibExt.Combinatorics.RotationMap
 import Mathlib.Tactic
 
@@ -23,6 +24,7 @@ explicit hypotheses. No general count of representations or spectral estimate is
 -/
 
 open Finset Matrix Quaternion
+open scoped OnePoint
 
 namespace MathlibExt.Combinatorics.QuaternionPortAction
 
@@ -108,8 +110,8 @@ private def ratio (x y : F) : Option F := if y = 0 then none else some (x / y)
 
 /-- **Fractional linear map on finite points and infinity.** Use `none` for infinity and
 `some z` for $z∈F$. At a finite $z$, divide $Az+B$ by $Cz+D$ unless the denominator is
-zero; that pole goes to infinity. At infinity use $A/C$, or infinity if $C=0$. This map is
-a permutation whenever $AD-BC≠0$; no nonsingularity is assumed in the raw formula.
+zero; that pole goes to infinity. At infinity use $A/C$, or infinity if $C=0$. No
+nonsingularity is assumed in this raw formula.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.27, p. 104, gives a formula on the projective line. These branches make
@@ -171,6 +173,25 @@ public theorem poles (M : Matrix (Fin 2) (Fin 2) F) (hm : M.det ≠ 0) :
   · intro hc; have hd : M 1 1 ≠ 0 := fun hd ↦ hm (by simp [Matrix.det_fin_two, hc, hd])
     exact ⟨hd, by simp [mobius, hc], fun _ ↦ by simp [mobius, hc, hd]⟩
 
+/-- **The raw formula is Mathlib's projective-line action.** For a field matrix $M$ with
+nonzero determinant, `mobius M` sends each point of `Option F` (that is, `OnePoint F`, with
+`none` the point at infinity) to its image under $M$, viewed in $GL_2(F)$, for Mathlib's action
+of $GL_2(F)$ on `OnePoint F`.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.1, Construction 4.27, p. 104, uses fractional linear maps on the projective line. This
+agreement with Mathlib's action is proved here. -/
+public theorem mobius_eq_smul (M : Matrix (Fin 2) (Fin 2) F) (hm : M.det ≠ 0) (z : OnePoint F) :
+    mobius M z = GeneralLinearGroup.mkOfDetNeZero M hm • z := by
+  have hv : (GeneralLinearGroup.mkOfDetNeZero M hm : Matrix (Fin 2) (Fin 2) F) = M := rfl
+  induction z using OnePoint.rec with
+  | infty =>
+    rw [OnePoint.smul_infty_eq_ite]
+    simp only [hv, mobius]; split_ifs <;> rfl
+  | coe z =>
+    rw [OnePoint.smul_some_eq_ite]
+    simp only [hv, mobius]; split_ifs <;> rfl
+
 /-- **The conjugate port undoes the projective move.** For $i^2=-1$ in a field $F$ and
 nonzero image of the integer norm $p$ in $F$, the conjugate action returns every point,
 including infinity, to its original position.
@@ -183,22 +204,53 @@ public theorem undo (p : ℕ) (i : F) (hi : i ^ 2 = -1) (hp : (p : F) ≠ 0) (u 
   have h := matrix_laws i hi u.val
   rw [h.2]; apply adj_undo; rw [h.1, ((mem_ports_iff p _).mp u.property).1]; exact_mod_cast hp
 
+/-- **Invertible matrix of a normalized port.** For a field $F$ with $i^2=-1$ and $p≠0$ in
+$F$, the matrix of a normalized norm-$p$ integer tuple has determinant $p≠0$; this is that
+matrix as an element of $GL_2(F)$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.1, Construction 4.27, p. 104, specifies the coefficients over a prime field. Their
+invertibility over any such field is checked here. -/
+@[expose] public noncomputable def portGL (p : ℕ) (i : F) (hi : i ^ 2 = -1) (hp : (p : F) ≠ 0)
+    (u : ports p) : GL (Fin 2) F :=
+  GeneralLinearGroup.mkOfDetNeZero (rep i u.val) (by
+    rw [(matrix_laws i hi u.val).1, ((mem_ports_iff p _).mp u.property).1]; exact_mod_cast hp)
+
 /-- **Permutation attached to a normalized port.** For a field $F$ with $i^2=-1$ and
-$p≠0$ in $F$, each normalized norm-$p$ integer tuple gives a permutation of $F∪\{∞\}$.
-Its inverse uses the conjugate tuple, not division of its integer components by $p$.
-No primality assumption is needed for this algebraic assertion.
+$p≠0$ in $F$, each normalized norm-$p$ integer tuple gives a permutation of $F∪\{∞\}$
+(`Option F`, which is `OnePoint F`): the action of its matrix in $GL_2(F)$ under Mathlib's
+action on the projective line. No primality assumption is needed for this definition.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.27, p. 104, uses two distinct primes and a square root of minus one. Here
-nonsingularity and conjugation give the full permutation. -/
-@[expose] public def portPerm (p : ℕ) (i : F) (hi : i ^ 2 = -1) (hp : (p : F) ≠ 0)
-    (u : ports p) : Equiv.Perm (Option F) where
-  toFun := mobius (rep i u.val)
-  invFun := mobius (rep i (star u.val))
-  left_inv := undo p i hi hp u
-  right_inv z := by
-    simpa only [show (reverse p u).val = star u.val from rfl, star_star] using
-      undo p i hi hp (reverse p u) z
+nonsingularity gives the permutation. -/
+@[expose] public noncomputable def portPerm (p : ℕ) (i : F) (hi : i ^ 2 = -1)
+    (hp : (p : F) ≠ 0) (u : ports p) : Equiv.Perm (Option F) :=
+  (MulAction.toPerm (portGL p i hi hp u) : Equiv.Perm (OnePoint F))
+
+/-- **A port moves points by the fractional linear formula.** Under the hypotheses of
+`portPerm`, the permutation of a port sends $z$ to `mobius` of its matrix at $z$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.1, Construction 4.27, p. 104, gives the fractional linear formula. This rewriting is proved
+here. -/
+public theorem portPerm_apply (p : ℕ) (i : F) (hi : i ^ 2 = -1) (hp : (p : F) ≠ 0)
+    (u : ports p) (z : Option F) : portPerm p i hi hp u z = mobius (rep i u.val) z :=
+  (mobius_eq_smul _ _ z).symm
+
+/-- **The reverse port gives the inverse permutation.** For a field $F$ with $i^2=-1$ and
+$p≠0$ in $F$, the permutation of the conjugate port is the inverse of the permutation of the
+port. It uses the conjugate tuple, not division of its integer components by $p$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.3.1, Construction 4.27, p. 104, specifies projective neighbors. Here the adjugate identity
+gives the inverse. -/
+public theorem portPerm_reverse (p : ℕ) (i : F) (hi : i ^ 2 = -1) (hp : (p : F) ≠ 0)
+    (u : ports p) : portPerm p i hi hp (reverse p u) = (portPerm p i hi hp u)⁻¹ := by
+  refine Equiv.ext fun w ↦ ?_
+  rw [Equiv.Perm.inv_def, Equiv.eq_symm_apply, portPerm_apply, portPerm_apply]
+  simpa only [show (reverse p u).val = star u.val from rfl, star_star] using
+    undo p i hi hp (reverse p u) w
 
 /-- **Undirected labeled rotation.** On the projective line over $F$, rotate the dart
 $(z,u)$ to the image of $z$ with reverse label $\bar u$. The assumptions $i^2=-1$ and
@@ -207,11 +259,12 @@ $p≠0$ in $F$ ensure this is an involution, including at finite poles and at in
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.27, p. 104, specifies neighbors from norm representations. Here reverse
 labels implement an undirected multigraph without merging ports. -/
-@[expose] public def graph (p : ℕ) (i : F) (hi : i ^ 2 = -1) (hp : (p : F) ≠ 0) :
+@[expose] public noncomputable def graph (p : ℕ) (i : F) (hi : i ^ 2 = -1) (hp : (p : F) ≠ 0) :
     RotationMap (Option F) ↥(ports p) where
   rot t := (portPerm p i hi hp t.2 t.1, reverse p t.2)
   rot_rot := by
-    rintro ⟨z, u⟩; exact Prod.ext (undo p i hi hp u z) (Subtype.ext (star_star u.val))
+    rintro ⟨z, u⟩
+    exact Prod.ext (by simp [portPerm_reverse]) (Subtype.ext (star_star u.val))
 
 /-- **Vertex count, symmetry and labeled degree.** Over finite $F$ of size $q$ with
 $i^2=-1$ and $p≠0$ in $F$, the graph has $q+1$ vertices. Its real adjacency entries count
