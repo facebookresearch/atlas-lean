@@ -18,7 +18,9 @@ Exercise normality on a multiplication frame with three distinct positive factor
 use minimality to derive one direction of associativity in every associative normal logic.
 The atom counterexample ensures that the semantic logic is a proper set of formulas.
 Propositional evaluation treats a whole binary diamond as an atom, while substitution
-descends into both of its operands in order.
+descends into both of its operands in order. Algebraic completeness gives the associativity axiom
+in the variety of `AK₂`, a Boolean semigroup in that variety refuting the atom counterexample, and
+the equality of two associative normal logics with the same formulas valid in their varieties.
 
 Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
 logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
@@ -88,5 +90,33 @@ example :
   congr 1
   funext i
   cases i <;> rfl
+
+/-! ### Algebraic completeness -/
+
+-- The associativity axiom holds in every Boolean semigroup that validates `AK₂`.
+example : VarietyValid {φ | AK2.{0, 0} φ} associativityAxiom :=
+  (mem_iff_varietyValid _ ak2_isLeast.1 _).1 ak2_isLeast.1.2
+
+-- The atom `p` is outside `AK₂`, so some Boolean semigroup validating `AK₂` refutes it under some
+-- valuation.
+example : ∃ (A : Type) (_ : BooleanAlgebra A) (B : BooleanSemigroup A) (v : ℕ → A),
+    InVariety {φ | AK2.{0, 0} φ} B ∧ algebraEval B v (.atom 0) ≠ ⊤ := by
+  have hp : ¬ AK2.{0, 0} (.atom 0) := by
+    intro h
+    have hs := h ℕ (Frame.ofSemigroup ℕ) (Frame.ofSemigroup_isAssociative ℕ)
+      multiplicationModel rfl 7
+    change 7 = 5 at hs
+    contradiction
+  have h : ¬ VarietyValid {φ | AK2.{0, 0} φ} (.atom 0) := fun h =>
+    hp ((mem_iff_varietyValid _ ak2_isLeast.1 _).2 h)
+  simp only [VarietyValid, AlgebraValid, not_forall] at h
+  obtain ⟨A, inst, B, hB, v, hv⟩ := h
+  exact ⟨A, inst, B, v, hB, hv⟩
+
+-- Two associative normal logics with the same formulas valid in their varieties are equal.
+example (L L' : Set (Formula ℕ)) (hL : IsAssociativeNormal L) (hL' : IsAssociativeNormal L')
+    (h : ∀ φ, VarietyValid L φ ↔ VarietyValid L' φ) : L = L' :=
+  Set.ext fun φ =>
+    (mem_iff_varietyValid L hL φ).trans ((h φ).trans (mem_iff_varietyValid L' hL' φ).symm)
 
 end CSLibExtTest.Logic.AssociativeNormalModalLogicAk2IsLeast
