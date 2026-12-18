@@ -32,9 +32,9 @@ the previous member.
   with the chain on `[0, ∞)`.
 * `steadySource_poissonLaw`: for a positive rate, the chain is the unique solution of Bateman's
   equations on `[0, ∞)`, and at each time `t ≥ 0` its members are the masses of the Poisson law of
-  mean `rate * t`: total mass one, mean and second centered moment `rate * t`, the modes of that
-  law, and the expected number equal to `n` among `K` independent measurable counts with this law
-  on a probability space.
+  mean `rate * t`: total mass one, mean and second centered moment `rate * t`, at positive times
+  the modes of that law, and the expected number equal to `n` among `K` independent measurable
+  counts with this law on a probability space.
 -/
 
 @[expose] public section
@@ -45,7 +45,7 @@ namespace WantedExt.Physics
 
 open MathlibExt.Biology.Dynamics.FeedForwardLoop (relaxation hasDerivAt_relaxation
   relaxation_eq_exp_mul)
-open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_bolus)
+open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_bolus hasDerivAt_amount)
 
 /-- The equal-rate chain, with unit initial amount in its zero-count member. -/
 public noncomputable def steadySourceCounts (rate : ℝ) : ℕ → ℝ → ℝ
@@ -95,12 +95,12 @@ private lemma continuous_steadySourceCounts (rate : ℝ) (n : ℕ) :
     funext (steadySourceCounts_eq rate n)]
   fun_prop
 
+-- The zero-count member is `amount rate 0 1`, whose derivative `hasDerivAt_amount` gives.
 private lemma hasDerivAt_steadySourceCounts_zero (rate t : ℝ) :
     HasDerivAt (steadySourceCounts rate 0) (-rate * steadySourceCounts rate 0 t) t := by
-  rw [show steadySourceCounts rate 0 = fun t => Real.exp (-rate * t) from
-    funext (steadySourceCounts_zero rate)]
-  convert ((hasDerivAt_id' t).const_mul (-rate)).exp using 1
-  ring
+  have h := hasDerivAt_amount rate 0 1 t
+  rw [zero_sub, ← neg_mul] at h
+  exact h
 
 private lemma hasDerivAt_steadySourceCounts_succ (rate : ℝ) (n : ℕ) (t : ℝ) :
     HasDerivAt (steadySourceCounts rate (n + 1))

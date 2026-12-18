@@ -111,9 +111,10 @@ theorem poissonMeasure_real_singleton_lt_floor {r : ℝ≥0} (hr : ∀ m : ℕ, 
     exact strictAntiOn_poissonMeasure_real_singleton hr0 hlt
       (hlt.trans (by gcongr)) h
 
-/-- **The two modes of a Poisson law with an integer mean.** Let $m$ be a positive natural number
-and let the Poisson law of mean $m$ give each natural number $n$ the mass $p_n = e^{-m} m^n / n!$.
-Then $p_{m-1} = p_m$, and $p_n < p_m$ for every natural number $n$ other than $m - 1$ and $m$.
+/-- **The two modes of a Poisson law with a positive integer mean.** Let $m$ be a positive natural
+number and let the Poisson law of mean $m$ give each natural number $n$ the mass
+$p_n = e^{-m} m^n / n!$. Then $p_{m-1} = p_m$, and $p_n < p_m$ for every natural number $n$ other
+than $m - 1$ and $m$.
 
 Source: derived here. -/
 theorem poissonMeasure_real_singleton_modes_of_eq_natCast {r : ℝ≥0} {m : ℕ} (hm : 0 < m)
