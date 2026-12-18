@@ -44,6 +44,8 @@ extra test that lets a second edge to the father become a frond (TR 74-197, p. 1
   April 1973 (§3, pp. 9–12)][hopcroft1973planarity]
 * [J. E. Hopcroft and R. E. Tarjan, *Dividing a Graph into Triconnected Components*, Cornell
   University TR 74-197, February 1974 (pp. 10–11)][hopcroft1974triconnected]
+* [R. Tarjan, *Depth-First Search and Linear Graph Algorithms*, SIAM Journal on Computing 1(2)
+  (1972), 146–160 (§2, pp. 147–148) (not read; unverified)][tarjan1972depth]
 -/
 
 @[expose] public section
@@ -66,9 +68,11 @@ adjacent in $G$.
 
 Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
 University TR 73-165, April 1973 (§3, pp. 9–10: adjacency lists and adjacency
-structures)][hopcroft1973planarity] and [J. E. Hopcroft and R. E. Tarjan, *Dividing a Graph into
+structures)][hopcroft1973planarity], [J. E. Hopcroft and R. E. Tarjan, *Dividing a Graph into
 Triconnected Components*, Cornell University TR 74-197, February 1974 (p. 10: adjacency lists and
-adjacency structures)][hopcroft1974triconnected]. -/
+adjacency structures)][hopcroft1974triconnected] and [R. Tarjan, *Depth-First Search and Linear
+Graph Algorithms*, SIAM Journal on Computing 1(2) (1972), 146–160 (§2, Definition 1, p. 147:
+adjacency lists and adjacency structures) (not read; unverified)][tarjan1972depth]. -/
 structure IsAdjacencyStructure {V : Type u} (G : SimpleGraph V) (adj : DirectedAdjacency V) :
     Prop where
   nodup : ∀ v, (adj.adjacency v).Nodup
@@ -87,7 +91,10 @@ $V$ consists of four components:
 A state imposes no condition relating its components.
 
 Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
-University TR 73-165, April 1973 (§3, pp. 11–12: the procedure DFS)][hopcroft1973planarity]. -/
+University TR 73-165, April 1973 (§3, pp. 11–12: the procedure DFS)][hopcroft1973planarity] and
+[R. Tarjan, *Depth-First Search and Linear Graph Algorithms*, SIAM Journal on Computing 1(2)
+(1972), 146–160 (§2, proof of Theorem 1, p. 148: the procedure DFS)
+(not read; unverified)][tarjan1972depth]. -/
 structure SearchState (V : Type u) where
   number : V → ℕ
   counter : ℕ
@@ -108,7 +115,10 @@ The calls and the scans are the least relations closed under this rule and the f
 scan.
 
 Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
-University TR 73-165, April 1973 (§3, pp. 11–12: the procedure DFS)][hopcroft1973planarity]. -/
+University TR 73-165, April 1973 (§3, pp. 11–12: the procedure DFS)][hopcroft1973planarity] and
+[R. Tarjan, *Depth-First Search and Linear Graph Algorithms*, SIAM Journal on Computing 1(2)
+(1972), 146–160 (§2, proof of Theorem 1, p. 148: the procedure DFS)
+(not read; unverified)][tarjan1972depth]. -/
 inductive Call {V : Type u} [DecidableEq V] (adj : DirectedAdjacency V) :
     V → Option V → SearchState V → SearchState V → Prop
   | intro {v : V} {u : Option V} {σ τ : SearchState V}
@@ -141,7 +151,10 @@ which $\mathrm{NUMBER}$ is read in the state $\sigma$ in which the scan of the l
   started in $\sigma$ ends in $\tau$, then the scan of $L$ started in $\sigma$ ends in $\tau$.
 
 Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
-University TR 73-165, April 1973 (§3, pp. 11–12: the procedure DFS)][hopcroft1973planarity]. -/
+University TR 73-165, April 1973 (§3, pp. 11–12: the procedure DFS)][hopcroft1973planarity] and
+[R. Tarjan, *Depth-First Search and Linear Graph Algorithms*, SIAM Journal on Computing 1(2)
+(1972), 146–160 (§2, proof of Theorem 1, p. 148: the procedure DFS)
+(not read; unverified)][tarjan1972depth]. -/
 inductive Scan {V : Type u} [DecidableEq V] (adj : DirectedAdjacency V) :
     V → Option V → List V → SearchState V → SearchState V → Prop
   | nil {v : V} {u : Option V} {σ : SearchState V} : Scan adj v u [] σ σ
@@ -170,7 +183,10 @@ returns in $\tau$; in the initial state $\mathrm{NUMBER}(x) = 0$ for every $x \i
 is $0$, and there are no tree arcs and no fronds.
 
 Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
-University TR 73-165, April 1973 (§3, p. 12: the start of the search)][hopcroft1973planarity]. -/
+University TR 73-165, April 1973 (§3, p. 12: the start of the search)][hopcroft1973planarity] and
+[R. Tarjan, *Depth-First Search and Linear Graph Algorithms*, SIAM Journal on Computing 1(2)
+(1972), 146–160 (§2, proof of Theorem 1, p. 148: the procedure DFS)
+(not read; unverified)][tarjan1972depth]. -/
 def IsSearchResult {V : Type u} [DecidableEq V] (adj : DirectedAdjacency V) (s : V)
     (τ : SearchState V) : Prop :=
   Call adj s none { number := fun _ => 0, counter := 0, parents := [], fronds := [] } τ
@@ -183,7 +199,10 @@ that is, the pair $(v, w)$ occurs in its list of fronds.
 
 Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
 University TR 73-165, April 1973 (§3, p. 10: the directed graph that a depth-first search makes
-of an undirected graph)][hopcroft1973planarity]. -/
+of an undirected graph)][hopcroft1973planarity] and [R. Tarjan, *Depth-First Search and Linear
+Graph Algorithms*, SIAM Journal on Computing 1(2) (1972), 146–160 (§2, proof of Theorem 1,
+p. 148: the directed graph of the tree arcs and fronds that the procedure DFS constructs)
+(not read; unverified)][tarjan1972depth]. -/
 def SearchState.toDigraph {V : Type u} (τ : SearchState V) : Digraph V where
   Adj v w := ParentRel τ.parents w v ∨ (v, w) ∈ τ.fronds
 

@@ -9,7 +9,9 @@ $w$ in $T$: it is reached from $w$ by zero or more tree arcs.
 
 ## Depends on
 
-- [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md)
+- [Result of the depth-first search from a start vertex](depth-first-search-of-undirected-graph.md)
+- [Adjacency structure of a simple graph](adjacency-structure-of-a-simple-graph.md), for the
+  adjacency structure of $G$ that the search runs through
 - [Ancestor in a depth-first spanning forest](../../traversal-and-connectivity/strongly-connected-components/tree-ancestor.md),
   for descendants
 
