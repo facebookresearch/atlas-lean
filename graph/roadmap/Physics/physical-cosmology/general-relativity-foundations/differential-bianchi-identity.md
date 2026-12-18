@@ -26,7 +26,7 @@ $$
 
 - [Curvature two-form and Bianchi identity of a bundle connection](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
 - [The bracket criterion for zero torsion](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/covariant-derivatives-and-affine-connections/torsion-of-a-tangent-connection/torsion-free-bracket-criterion.md)
-- [Covariant differentiation commutes with metric contraction](differentiating-a-metric-contraction.md)
+- [Lowering the output index commutes with the Levi-Civita derivative](lowering-the-output-index.md)
 - [Pair symmetry of Lorentzian curvature](lorentzian-curvature-pair-exchange.md)
 
 ## Sources

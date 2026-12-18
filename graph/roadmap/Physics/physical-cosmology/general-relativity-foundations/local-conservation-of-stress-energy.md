@@ -31,4 +31,4 @@ This is a pointwise statement, not an assertion of a globally conserved total en
 
 - Sean M. Carroll, [*Lecture Notes on General Relativity*](https://arxiv.org/pdf/gr-qc/9712019v1#page=124), arXiv:gr-qc/9712019v1, §4, pp. 110–112, (4.38), (4.42)–(4.43) and (4.52); p. 117, the discussion before (4.72); p. 118, (4.74) and the discussion of the metric term.
 - Sean M. Carroll, [*The Cosmological Constant*](https://arxiv.org/pdf/astro-ph/0004075v2#page=4), arXiv:astro-ph/0004075v2, §1.2, pp. 3–4, (1) and (7) with the following sentence ($c=1$).
-- Marcelo M. Disconzi, [*Remarks on the Einstein–Euler-Entropy system*](https://doi.org/10.1142/S0129055X15500142), §2, p. 1550014-6, (2.1)–(2.2) for the coupling and the implication at $\Lambda=0$ (opposite metric signature).
+- Marcelo M. Disconzi, [*Remarks on the Einstein–Euler-Entropy system*](https://doi.org/10.1142/S0129055X15500142), §2, [p. 1550014-6](https://www.disconzi.net/Notes_links_media/USCSummer2019/Published-RMP.pdf#page=6), (2.1)–(2.2) for the coupling and the implication at $\Lambda=0$ (opposite metric signature).
