@@ -14,7 +14,7 @@ Here $\Delta^2u=\Delta(\Delta u)$, not the square of the scalar function $\Delta
 ## Proof depends on
 
 - [Strict derivative of the squared norm](../../../hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md): differentiate the squared Euclidean norm of the array of Hessian entries. The term linear in the variation is the Hessian inner product.
-- [Symmetry of the Hessian](../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-symmetric.md): smoothness allows interchanging the mixed derivatives in the twice-integrated coefficient.
+- [Symmetry of the Hessian](../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix-symmetric.md): smoothness allows interchanging the mixed derivatives in the twice-integrated coefficient.
 - [Stokes’ theorem for a smooth manifold with boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): two integrations by parts with compactly supported variations produce no boundary term and give the positive bi-Laplacian.
 - [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): if the continuous bulk coefficient were nonzero, test by the square of a cutoff supported where it has fixed sign.
 
