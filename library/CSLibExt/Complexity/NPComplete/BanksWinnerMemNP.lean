@@ -161,31 +161,16 @@ private theorem check_sound {i : BanksWinnerInstance} {T : Certificate}
   · exact absurd (Fin.ext hv') hne
   · exact hv'
 
--- The members of a set of vertices, in increasing order.
-private def members {n : ℕ} (X₀ : Finset (Fin n)) : List ℕ :=
-  ((List.finRange n).filter (· ∈ X₀)).map Fin.val
-
-private theorem mem_members {n : ℕ} {X₀ : Finset (Fin n)} {a : ℕ} :
-    a ∈ members X₀ ↔ ∃ v ∈ X₀, (v : ℕ) = a := by
-  simp [members, List.mem_filter, List.mem_finRange]
-
-private theorem lt_of_mem_members {n : ℕ} {X₀ : Finset (Fin n)} {a : ℕ}
-    (ha : a ∈ members X₀) : a < n := by
-  obtain ⟨v, -, rfl⟩ := mem_members.mp ha
-  exact v.isLt
-
-private theorem length_members_le {n : ℕ} (X₀ : Finset (Fin n)) : (members X₀).length ≤ n := by
-  simpa [members] using List.length_filter_le (· ∈ X₀) (List.finRange n)
-
 -- Completeness: a well-formed instance in which `c` tops a maximal transitive set `X₀` passes the
 -- certificate that lists every vertex and the members of `X₀`.
 private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
     {X₀ : Finset (Fin i.1)} (hX : Maximal (IsTransitiveSet i) X₀) {c₀ : Fin i.1}
     (hc₀ : c₀ ∈ X₀) (hcv : (c₀ : ℕ) = i.2.2) (htop : ∀ v ∈ X₀, v ≠ c₀ → Dominates i c₀ v) :
-    check i (List.range i.1, members X₀) = true := by
+    check i (List.range i.1, X₀.toList.map Fin.val) = true := by
   obtain ⟨n, E, c⟩ := i
   obtain ⟨hE, harcs, hcomp, hc⟩ := hw
   dsimp only at harcs hcomp hc hcv
+  have mem_members {a : ℕ} : a ∈ X₀.toList.map Fin.val ↔ ∃ v ∈ X₀, (v : ℕ) = a := by simp
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨hE, ?_, hc, List.nodup_range, List.length_range, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine List.all_eq_true.mpr fun e he => ?_
@@ -198,21 +183,23 @@ private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
     · rcases hcomp a (List.mem_range.mp ha) b (List.mem_range.mp hb) hab with h | h
       · simp [h]
       · simp [h]
-  · exact List.all_eq_true.mpr fun a ha => decide_eq_true (lt_of_mem_members ha)
+  · refine List.all_eq_true.mpr fun a ha => decide_eq_true ?_
+    obtain ⟨v, -, rfl⟩ := mem_members.mp ha
+    exact v.isLt
   · refine transOk_iff.mpr fun a ha b hb d hd hab hbd => ?_
     obtain ⟨va, hva, rfl⟩ := mem_members.mp ha
     obtain ⟨vb, hvb, rfl⟩ := mem_members.mp hb
     obtain ⟨vd, hvd, rfl⟩ := mem_members.mp hd
     exact hX.1 va hva vb hvb vd hvd hab hbd
   · refine List.all_eq_true.mpr fun v hv => ?_
-    by_cases hvX : v ∈ members X₀
+    by_cases hvX : v ∈ X₀.toList.map Fin.val
     · simp only [Bool.or_eq_true]
       exact Or.inl (List.any_eq_true.mpr ⟨v, hvX, decide_eq_true rfl⟩)
-    · cases ht : transOk E (v :: members X₀)
+    · cases ht : transOk E (v :: X₀.toList.map Fin.val)
       · simp
       · exfalso
         let w : Fin n := ⟨v, List.mem_range.mp hv⟩
-        have hl : ∀ u ∈ insert w X₀, (u : ℕ) ∈ v :: members X₀ := by
+        have hl : ∀ u ∈ insert w X₀, (u : ℕ) ∈ v :: X₀.toList.map Fin.val := by
           intro u hu
           rcases Finset.mem_insert.mp hu with rfl | hu
           · exact List.mem_cons.mpr (Or.inl rfl)
@@ -263,7 +250,7 @@ private theorem vertices_le_arcs {i : BanksWinnerInstance} (hw : WellFormed i) :
 -- long on an encoding `x`.
 private theorem length_certificate_le {x : List Bool} {i : BanksWinnerInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) (X₀ : Finset (Fin i.1)) :
-    (bitEncode ((List.range i.1, members X₀) : Certificate)).length ≤
+    (bitEncode ((List.range i.1, X₀.toList.map Fin.val) : Certificate)).length ≤
       10 * (x.length + 1) ^ 2 := by
   obtain ⟨n, E, c⟩ := i
   have hn := vertices_le_arcs hw
@@ -271,9 +258,11 @@ private theorem length_certificate_le {x : List Bool} {i : BanksWinnerInstance}
   dsimp only at hn
   have hU := bounded_nat_list_encode_length_le (List.range n) n (by simp)
     (fun a ha => List.mem_range.mp ha)
-  have hX := bounded_nat_list_encode_length_le (members X₀) n (length_members_le X₀)
-    (fun a ha => lt_of_mem_members ha)
-  change (delimit (bitEncode (List.range n)) ++ bitEncode (members X₀)).length ≤ _
+  have hX := bounded_nat_list_encode_length_le (X₀.toList.map Fin.val) n
+    (by simpa using X₀.card_le_univ) (fun a ha => by
+      obtain ⟨v, -, rfl⟩ := List.mem_map.mp ha
+      exact v.isLt)
+  change (delimit (bitEncode (List.range n)) ++ bitEncode (X₀.toList.map Fin.val)).length ≤ _
   simp only [List.length_append, length_delimit]
   have hm : n ≤ x.length + 1 := by omega
   have hsq : n * (2 * n + 1) ≤ (x.length + 1) * (2 * (x.length + 1) + 1) :=
@@ -476,18 +465,14 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
 private theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
     (a b : List Bool) : arcRaw Er a b = E.contains (decodeNat a, decodeNat b) := by
   rw [arcRaw, ← List.any_beq', anyF_decode hE]
   intro q e hq
   obtain ⟨e₁, e₂⟩ := e
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hq
-  rw [arcEqRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode h₁,
-    decodeNat_eq_of_decode h₂, Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq,
+  rw [arcEqRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj h₁,
+    Option.some.inj h₂, Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq,
     decide_eq_true_eq, beq_iff_eq, Prod.mk.injEq]
 
 private theorem arcOkRaw_eq (N : List Bool) {Er : List Bool} {E : List (ℕ × ℕ)}
@@ -496,7 +481,7 @@ private theorem arcOkRaw_eq (N : List Bool) {Er : List Bool} {E : List (ℕ × �
   obtain ⟨e₁, e₂⟩ := e
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hq
   simp only [arcOkRaw, natLtRaw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE, arcOk,
-    decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₂]
+    Option.some.inj h₁, Option.some.inj h₂]
 
 private theorem trans2Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
     (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) (a b : List Bool) :
@@ -507,7 +492,7 @@ private theorem trans2Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : Li
   rw [allF_decode hL]
   intro d v hd
   simp only [trans3Raw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE,
-    decodeNat_eq_of_decode hd]
+    Option.some.inj hd]
 
 private theorem trans1Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
     (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) (a : List Bool) :
@@ -517,14 +502,14 @@ private theorem trans1Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : Li
   simp only [trans1Raw, firstFrame_delimit, afterFrame_delimit]
   rw [allF_decode hL]
   intro b v hb
-  rw [trans2Raw_eq hE hL, decodeNat_eq_of_decode hb]
+  rw [trans2Raw_eq hE hL, Option.some.inj hb]
 
 private theorem transRaw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
     (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) :
     transRaw Er Lr = transOk E L := by
   rw [transRaw, transOk, allF_decode hL]
   intro a v ha
-  rw [trans1Raw_eq hE hL, decodeNat_eq_of_decode ha]
+  rw [trans1Raw_eq hE hL, Option.some.inj ha]
 
 private theorem maxRaw_eq {Er Xr : List Bool} {E : List (ℕ × ℕ)} {X : List ℕ}
     (hE : bitDecode Er = some E) (hX : bitDecode Xr = some X) (v : List Bool) :
@@ -537,7 +522,7 @@ private theorem maxRaw_eq {Er Xr : List Bool} {E : List (ℕ × ℕ)} {X : List 
   simp only [maxRaw, firstFrame_delimit, afterFrame_delimit, transRaw_eq hE hvX]
   rw [anyF_decode hX]
   intro x a hx
-  simp only [natEqRaw, decodeNat_eq_of_decode hx]
+  simp only [natEqRaw, Option.some.inj hx]
 
 private theorem comp1Raw_eq {Er Ur : List Bool} {E : List (ℕ × ℕ)} {U : List ℕ}
     (hE : bitDecode Er = some E) (hU : bitDecode Ur = some U) (a : List Bool) :
@@ -548,7 +533,7 @@ private theorem comp1Raw_eq {Er Ur : List Bool} {E : List (ℕ × ℕ)} {U : Lis
   rw [allF_decode hU]
   intro b v hb
   simp only [comp2Raw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE,
-    decodeNat_eq_of_decode hb]
+    Option.some.inj hb]
 
 private theorem topRaw_eq (C : List Bool) {Er : List Bool} {E : List (ℕ × ℕ)}
     (hE : bitDecode Er = some E) (v : List Bool) :
@@ -564,8 +549,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : BanksWinnerInstance} {T : Cer
   obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
   obtain ⟨hE, hC⟩ := decode_pair_fields hx₁
   obtain ⟨hU, hX⟩ := decode_pair_fields hw
-  have en := decodeNat_eq_of_decode hN
-  have ec := decodeNat_eq_of_decode hC
+  have en := Option.some.inj hN
+  have ec := Option.some.inj hC
   have h₁ : FrameCount.countCheck false (arcCodes (firstFrame (afterFrame x))) [true, true] =
       decide E.Nodup :=
     countCheck_canon (fun p e hp => scan_canon_pair hp) hE
@@ -578,34 +563,34 @@ private theorem checkRaw_eq {x w : List Bool} {i : BanksWinnerInstance} {T : Cer
     rw [natLtRaw, en, ec]
   have h₄ : FrameCount.countCheck false (natCodes (firstFrame w)) [true, true] =
       decide U.Nodup :=
-    countCheck_canon (fun p a hp => by rw [scan_canon_nat, decodeNat_eq_of_decode hp]) hU
+    countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) hU
   have h₅ : frameCountEq (firstFrame x) (firstFrame w) = decide (U.length = n) := by
     rw [frameCountEq_decode hU, en]
   have hlt {Lr : List Bool} {L : List ℕ} (hL : bitDecode Lr = some L) :
       allF natLtRaw (firstFrame x) Lr = L.all fun a => decide (a < n) := by
     rw [allF_decode hL]
     intro a v ha
-    rw [natLtRaw, decodeNat_eq_of_decode ha, en]
+    rw [natLtRaw, Option.some.inj ha, en]
   have h₇ : allF comp1Raw (delimit (firstFrame (afterFrame x)) ++ firstFrame w) (firstFrame w) =
       U.all fun a => U.all fun b => decide (a = b) || E.contains (a, b) || E.contains (b, a) := by
     rw [allF_decode hU]
     intro a v ha
-    rw [comp1Raw_eq hE hU, decodeNat_eq_of_decode ha]
+    rw [comp1Raw_eq hE hU, Option.some.inj ha]
   have h₁₀ : allF maxRaw (delimit (firstFrame (afterFrame x)) ++ afterFrame w) (firstFrame w) =
       U.all fun v => X.any (fun a => decide (a = v)) || !transOk E (v :: X) := by
     rw [allF_decode hU]
     intro v a hv
-    rw [maxRaw_eq hE hX, decodeNat_eq_of_decode hv]
+    rw [maxRaw_eq hE hX, Option.some.inj hv]
   have h₁₁ : anyF natEqRaw (afterFrame (afterFrame x)) (afterFrame w) =
       X.any fun a => decide (a = c) := by
     rw [anyF_decode hX]
     intro y a hy
-    rw [natEqRaw, decodeNat_eq_of_decode hy, ec]
+    rw [natEqRaw, Option.some.inj hy, ec]
   have h₁₂ : allF topRaw (delimit (afterFrame (afterFrame x)) ++ firstFrame (afterFrame x))
       (afterFrame w) = X.all fun v => decide (v = c) || E.contains (c, v) := by
     rw [allF_decode hX]
     intro v a hv
-    rw [topRaw_eq _ hE, decodeNat_eq_of_decode hv, ec]
+    rw [topRaw_eq _ hE, Option.some.inj hv, ec]
   rw [checkRaw, check, h₁, h₂, h₃, h₄, h₅, hlt hU, h₇, hlt hX, transRaw_eq hE hX, h₁₀, h₁₁, h₁₂]
 
 private theorem verify_of_decode {x w : List Bool} {i : BanksWinnerInstance} {T : Certificate}
@@ -728,7 +713,7 @@ public theorem banksWinner_mem_NP :
     simp only [banksWinnerDec, hx, decide_eq_true_eq]
     constructor
     · rintro ⟨hw, X₀, hX, c₀, hc₀, hcv, htop⟩
-      refine ⟨bitEncode ((List.range i.1, members X₀) : Certificate), ?_, ?_⟩
+      refine ⟨bitEncode ((List.range i.1, X₀.toList.map Fin.val) : Certificate), ?_, ?_⟩
       · simpa using length_certificate_le hx hw X₀
       · rw [verify_of_decode hx (bitDecode_bitEncode _)]
         exact check_complete hw hX hc₀ hcv htop
