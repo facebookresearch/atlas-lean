@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesNullMeasurableLimAvgValue
 
 /-!
 # Weighted word values under Markov sources
@@ -67,10 +68,6 @@ end FiniteWords
 section InfiniteWords
 variable [MeasurableSpace α] [MeasurableSingletonClass α]
   [MeasurableSpace S] [MeasurableSingletonClass S]
-
-/-- Remark 2: the infimum over runs is measurable for the completion of the word law. -/
-theorem_wanted nullMeasurable_limAvgValue (A : WeightedNFA α Q) (M : MarkovSource α S) :
-    NullMeasurable A.limAvgValue M.wordLaw
 
 /-- Under a Markov source the negative part of the infinite-word value has finite expectation for
 the completed word law $\bar\mu$: $\int \max(-\mathrm{limAvgValue}(w), 0)\,d\bar\mu(w) < \infty$. -/
