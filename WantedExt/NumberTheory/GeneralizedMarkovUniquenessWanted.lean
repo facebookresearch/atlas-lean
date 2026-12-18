@@ -154,17 +154,6 @@ public theorem_wanted genMarkovUniqueness_iff_label_injective (k : ℕ) :
       ∀ q q' m, q.1 ≤ q.2 → q'.1 ≤ q'.2 → IsGenMarkovLabel k q m → IsGenMarkovLabel k q' m →
         q = q'
 
-/-- **Positive corner entry of the generalized Cohn tree for $\ell = -k$.** Let $k$ be a natural
-number and $w$ a path, and suppose that the middle fraction $n/d$ of the vertex of the Farey
-tree at $w$ satisfies $0 < n < d$. Then the $(1,1)$-entry of the middle matrix of the vertex of
-the $k$-generalized Cohn tree $\mathrm{GCT}(k, -k)$ at $w$ is positive.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.4. -/
-public theorem_wanted genCohnTree_neg_snd_entry_pos (k : ℕ) (w : List Bool)
-    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) :
-    0 < (genCohnTree k (-k) w).2.1 0 0
-
 /-- **The characteristic number is less than $m_t/2 - k$.** Let $k \in \mathbb{N}$, let $w$ be a
 finite sequence of left and right moves, let $(r, t, s)$ be the vertex of the Farey tree at $w$,
 and let $(m_r, m_t, m_s)$ be the vertex of the $k$-generalized Markov tree $\mathrm{MT}(k)$ at
