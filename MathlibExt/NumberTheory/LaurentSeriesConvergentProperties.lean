@@ -23,11 +23,12 @@ noncomputable section
 
 variable {K : Type*} [Field K]
 
-namespace LaurentConvergent
-
-open HahnSeries
-
-private theorem exists_polyPart (x : LaurentSeries K) :
+open HahnSeries in
+/-- **The polynomial part is a polynomial in $x$.** Let $K$ be a field. For every Laurent series
+$\alpha \in K((x^{-1}))$, its polynomial part $[\alpha]$ (`laurentPolyPart`) is the image of
+some polynomial $B \in K[x]$ under the embedding $K[x] \to K((x^{-1}))$
+(`polyToLaurentInv`). -/
+public theorem exists_polyToLaurentInv_eq_laurentPolyPart (x : LaurentSeries K) :
     ∃ B : Polynomial K, polyToLaurentInv B = laurentPolyPart x := by
   classical
   -- The exponents retained by the polynomial part lie between the order and zero.
@@ -59,6 +60,19 @@ private theorem exists_polyPart (x : LaurentSeries K) :
       have hi' := (Finset.mem_Icc.mp hi).2
       simp [show j ≠ i by omega]
 
+open HahnSeries in
+/-- **Order of an inverse.** For a nonzero Laurent series $x$ over a field, the order of $x^{-1}$
+is the negative of the order of $x$. -/
+public theorem _root_.LaurentSeries.order_inv (x : LaurentSeries K) (hx : x ≠ 0) :
+    x⁻¹.order = -x.order := by
+  have h := order_mul hx (inv_ne_zero hx)
+  rw [mul_inv_cancel₀ hx, order_one] at h
+  omega
+
+namespace LaurentConvergent
+
+open HahnSeries
+
 private theorem completeQuotient_irrational {α : LaurentSeries K} (hα : LaurentIsIrrational α)
     (n : ℕ) : LaurentIsIrrational (laurentCompleteQuotient α n) := by
   induction n with
@@ -66,7 +80,7 @@ private theorem completeQuotient_irrational {α : LaurentSeries K} (hα : Lauren
   | succ n ih =>
     let x := laurentCompleteQuotient α n
     let e : Polynomial K →ₐ[K] LaurentSeries K := Polynomial.aeval (laurentInvVar K)
-    obtain ⟨B, hB⟩ := exists_polyPart x
+    obtain ⟨B, hB⟩ := exists_polyToLaurentInv_eq_laurentPolyPart x
     change e B = laurentPolyPart x at hB
     have hd : x - e B ≠ 0 := sub_ne_zero.mpr fun h =>
       not_laurentIsIrrational_polyToLaurentInv B (show LaurentIsIrrational (e B) from h ▸ ih)
@@ -82,17 +96,12 @@ private theorem completeQuotient_irrational {α : LaurentSeries K} (hα : Lauren
     rw [map_add, map_mul, h]
     ring
 
-private theorem order_inv (x : LaurentSeries K) (hx : x ≠ 0) : x⁻¹.order = -x.order := by
-  have h := order_mul hx (inv_ne_zero hx)
-  rw [mul_inv_cancel₀ hx, order_one] at h
-  omega
-
 private theorem quotient_orders {α : LaurentSeries K} (hα : LaurentIsIrrational α) (n : ℕ) :
     (laurentCompleteQuotient α (n + 1)).order < 0 ∧
       (laurentPartialQuotient α (n + 1)).order = (laurentCompleteQuotient α (n + 1)).order := by
   let x := laurentCompleteQuotient α n
   let r := x - laurentPolyPart x
-  obtain ⟨B, hB⟩ := exists_polyPart x
+  obtain ⟨B, hB⟩ := exists_polyToLaurentInv_eq_laurentPolyPart x
   have hr : r ≠ 0 := sub_ne_zero.mpr fun h =>
     not_laurentIsIrrational_polyToLaurentInv B
       ((h.trans hB.symm) ▸ completeQuotient_irrational hα n)
@@ -105,7 +114,7 @@ private theorem quotient_orders {α : LaurentSeries K} (hα : LaurentIsIrrationa
   let y := laurentCompleteQuotient α (n + 1)
   have hy : y.order < 0 := by
     change r⁻¹.order < 0
-    rw [order_inv r hr]
+    rw [LaurentSeries.order_inv r hr]
     omega
   have hc : (laurentPolyPart y).coeff y.order ≠ 0 := by
     simp only [laurentPolyPart_coeff, hy.le, ↓reduceIte]
@@ -238,7 +247,7 @@ public theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
       simp [hz] at hneg
     rw [residual_step α hα n]
     refine ⟨mul_ne_zero (neg_ne_zero.mpr ih.1) (inv_ne_zero ha), ?_⟩
-    rw [order_mul (neg_ne_zero.mpr ih.1) (inv_ne_zero ha), order_neg, order_inv _ ha,
+    rw [order_mul (neg_ne_zero.mpr ih.1) (inv_ne_zero ha), order_neg, LaurentSeries.order_inv _ ha,
       ih.2, (denominator_step α hα n).2.2.2, heq]
     omega
 
@@ -255,14 +264,14 @@ public theorem exists_polyToLaurentInv_eq_laurentConvNum (α : LaurentSeries K) 
     | zero =>
       constructor
       · exact ⟨1, by rw [polyToLaurentInv_one, (laurentConv_zero α).1]⟩
-      · obtain ⟨B, hB⟩ := LaurentConvergent.exists_polyPart α
+      · obtain ⟨B, hB⟩ := exists_polyToLaurentInv_eq_laurentPolyPart α
         exact ⟨B, by rw [(laurentConv_one α).1, (laurentPartialQuotient_zero α).1]; exact hB⟩
     | succ n ih =>
       obtain ⟨⟨P0, hP0⟩, ⟨P1, hP1⟩⟩ := ih
       constructor
       · exact ⟨P1, hP1⟩
       · obtain ⟨B, hB⟩ :=
-          LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
+          exists_polyToLaurentInv_eq_laurentPolyPart (laurentCompleteQuotient α (n + 1))
         refine ⟨B * P1 + P0, ?_⟩
         rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hP1, hP0,
           (laurentConv_succ_succ α n).1, laurentPartialQuotient]
@@ -285,7 +294,7 @@ public theorem exists_polyToLaurentInv_eq_laurentConvDen (α : LaurentSeries K) 
       constructor
       · exact ⟨Q1, hQ1⟩
       · obtain ⟨B, hB⟩ :=
-          LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
+          exists_polyToLaurentInv_eq_laurentPolyPart (laurentCompleteQuotient α (n + 1))
         refine ⟨B * Q1 + Q0, ?_⟩
         rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hQ1, hQ0,
           (laurentConv_succ_succ α n).2, laurentPartialQuotient]
@@ -349,7 +358,7 @@ public theorem laurentConvergent_properties (α : LaurentSeries K)
           (laurentConvDen α (n + 1))⁻¹ := by
       rw [sub_mul, mul_comm _ α, mul_assoc,
         mul_inv_cancel₀ hq, mul_one, div_eq_mul_inv]
-    rw [h, order_mul he (inv_ne_zero hq), ho, order_inv _ hq, hd]
+    rw [h, order_mul he (inv_ne_zero hq), ho, LaurentSeries.order_inv _ hq, hd]
     omega
   · intro n _
     rw [(residual_order α hα (n + 1)).2, (residual_order α hα (n + 2)).2, neg_lt_neg_iff]

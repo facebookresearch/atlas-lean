@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.GDifferenceBases
 public import MathlibExt.Combinatorics.GDifferenceBasesGroupDiffBasisNumberLeHundredSqrt
 public import MathlibExt.Combinatorics.GDifferenceBasesTendstoGroupDiffBasisNumberEvenOdd
 public import MathlibExt.Combinatorics.GDifferenceBasesExistsBoundedDiffSetCardDivSqrtTendsto
+public import MathlibExt.Combinatorics.GDifferenceBasesTendstoBoundedDiffSetNumberDivSqrt
 public import MathlibExt.Combinatorics.GDifferenceBasesTendstoGroupDiffBasisNumberGaloisFieldProd
 
 namespace MetaMathlibExt
@@ -48,31 +49,6 @@ public theorem_wanted singer_product_diffBasis (g q v : ℕ) (a : Fin (q + 1) �
     ∀ s ∈ Finset.Icc (1 : ℤ) ((q ^ 2 + q + 1) * v),
       g ≤ subRepCount
         ((Finset.univ ×ˢ B).image fun ib : Fin (q + 1) × ℤ => a ib.1 + (q ^ 2 + q + 1) * ib.2) s
-
-/-- **Upper bound for sets with bounded difference multiplicities.** For natural numbers $g$ and
-$n$, let $\alpha_g(n)$ be the largest size of a set $A \subseteq \{1, \dots, n\}$ such that every
-nonzero integer $x$ is the difference $a - a'$ of at most $g$ ordered pairs
-$(a, a') \in A \times A$. If $g \ge 1$, then for every real $\varepsilon > 0$ we have
-$\alpha_g(n) \le (1 + \varepsilon)\sqrt{gn}$ for all sufficiently large $n$; that is,
-$\alpha_g(n) \le (1 + o(1))\sqrt{gn}$.
-
-Source: Eric Schmutz and Michael Tait, *Cardinalities of g-Difference Sets*, INTEGERS 25
-(2025), Article A77, Proposition 1 (`integers-2025-A77-prop-1`). -/
-public theorem_wanted boundedDiffSetNumber_le_one_add_mul_sqrt (g : ℕ) (hg : 0 < g) (ε : ℝ)
-    (hε : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, (boundedDiffSetNumber g n : ℝ) ≤ (1 + ε) * Real.sqrt (g * n)
-
-/-- **Asymptotics of the largest sets with bounded difference counts.** For a finite set $A$ of
-integers and an integer $x$, write $r_{A-A}(x)$ for the number of ordered pairs
-$(a, a') \in A \times A$ with $a - a' = x$. For every integer $g \ge 1$, let $\alpha_g(n)$ be the
-largest size of a set $A$ of integers in the interval $[1, n]$ with $r_{A-A}(x) \le g$ for every
-nonzero integer $x$. Then $\alpha_g(n) / \sqrt{gn} \to 1$ as $n \to \infty$, that is,
-$\alpha_g(n) = (1 + o_g(1)) \sqrt{gn}$.
-
-Source: Eric Schmutz and Michael Tait, *Cardinalities of g-Difference Sets*, INTEGERS 25
-(2025), Article A77, Theorem 3 (`integers-2025-A77-thm-3`). -/
-public theorem_wanted tendsto_boundedDiffSetNumber_div_sqrt (g : ℕ) (hg : 0 < g) :
-    Tendsto (fun n : ℕ => (boundedDiffSetNumber g n : ℝ) / Real.sqrt (g * n)) atTop (𝓝 1)
 
 end
 

@@ -394,6 +394,29 @@ private theorem apply_eq_polarization [DecidableEq σ] {N : Matrix σ σ ℝ} (h
   rw [show N j i = N i j from congrFun (congrFun hN i) j]
   ring
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- Polarization in the limit: over a finite index type `σ` with decidable equality, if the
+symmetric matrices `M k` have quadratic forms `x ⬝ᵥ (M k *ᵥ x)` converging to `L x` for every
+`x`, then `M k` converges to the matrix with entries `(L (eᵢ + eⱼ) - L eᵢ - L eⱼ) / 2`, where
+`eᵢ = Pi.single i 1`. -/
+private theorem tendsto_of_tendsto_quad_polarization [DecidableEq σ] {M : ℕ → Matrix σ σ ℝ}
+    (hM : ∀ k, (M k)ᵀ = M k) {L : (σ → ℝ) → ℝ}
+    (h : ∀ x, Tendsto (fun k => x ⬝ᵥ (M k *ᵥ x)) atTop (𝓝 (L x))) :
+    Tendsto M atTop (𝓝 (Matrix.of fun i j =>
+      (L (Pi.single i 1 + Pi.single j 1) - L (Pi.single i 1) - L (Pi.single j 1)) / 2)) := by
+  refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
+  simp only [apply_eq_polarization (hM _) i j, Matrix.of_apply]
+  exact (((h (Pi.single i 1 + Pi.single j 1)).sub (h (Pi.single i 1))).sub
+    (h (Pi.single j 1))).div_const 2
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Over a finite index type `σ`, if the matrices `M k` converge to `P`, then for every `x` the
+quadratic forms `x ⬝ᵥ (M k *ᵥ x)` converge to `x ⬝ᵥ (P *ᵥ x)`. -/
+private theorem tendsto_quad_of_tendsto {M : ℕ → Matrix σ σ ℝ} {P : Matrix σ σ ℝ}
+    (h : Tendsto M atTop (𝓝 P)) (x : σ → ℝ) :
+    Tendsto (fun k => x ⬝ᵥ (M k *ᵥ x)) atTop (𝓝 (x ⬝ᵥ (P *ᵥ x))) :=
+  ((continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)).tendsto P).comp h
+
 -- Stabilizability: the iterates from zero converge to a positive semidefinite fixed point.
 theorem exists_tendsto_riccatiCostToGo_zero [DecidableEq σ] (hQ : Q.PosSemidef)
     (hR : R.PosDef) (hstab : IsStabilizable A B) :
@@ -401,29 +424,12 @@ theorem exists_tendsto_riccatiCostToGo_zero [DecidableEq σ] (hQ : Q.PosSemidef)
       Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P) := by
   have hpsd : ∀ T, (riccatiCostToGo A B Q R 0 T).PosSemidef :=
     riccatiCostToGo_posSemidef hQ hR Matrix.PosSemidef.zero
-  have hL := tendsto_quad_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
   set L : (σ → ℝ) → ℝ := fun x => ⨆ T, x ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ x) with hLdef
   let e : σ → σ → ℝ := fun i => Pi.single i 1
-  have hpol : ∀ T i j, riccatiCostToGo A B Q R 0 T i j =
-      ((e i + e j) ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ (e i + e j)) -
-        e i ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ e i) -
-        e j ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ e j)) / 2 :=
-    fun T i j => apply_eq_polarization (hpsd T).isHermitian.isSymm.eq i j
   let P : Matrix σ σ ℝ := Matrix.of fun i j => (L (e i + e j) - L (e i) - L (e j)) / 2
-  have hlim : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P) := by
-    have key : Tendsto (fun T => (fun i j => riccatiCostToGo A B Q R 0 T i j : σ → σ → ℝ))
-        atTop (𝓝 (fun i j => P i j)) := by
-      rw [tendsto_pi_nhds]
-      intro i
-      rw [tendsto_pi_nhds]
-      intro j
-      simp only [hpol]
-      exact (((hL _).sub (hL _)).sub (hL _)).div_const 2
-    exact key
-  have hq : ∀ x : σ → ℝ, Tendsto (fun T => x ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ x)) atTop
-      (𝓝 (x ⬝ᵥ (P *ᵥ x))) := fun x =>
-    ((continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)).tendsto P).comp
-      hlim
+  have hlim : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P) :=
+    tendsto_of_tendsto_quad_polarization (fun T => (hpsd T).isHermitian.isSymm.eq)
+      (tendsto_quad_riccatiCostToGo_zero hQ hR hstab)
   have hP : P.PosSemidef := by
     refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
     · ext i j
@@ -431,7 +437,7 @@ theorem exists_tendsto_riccatiCostToGo_zero [DecidableEq σ] (hQ : Q.PosSemidef)
       change (L (e j + e i) - L (e j) - L (e i)) / 2 = (L (e i + e j) - L (e i) - L (e j)) / 2
       rw [add_comm (e j)]
       ring
-    · simpa using ge_of_tendsto' (hq x) fun T => quad_nonneg (hpsd T) x
+    · simpa using ge_of_tendsto' (tendsto_quad_of_tendsto hlim x) fun T => quad_nonneg (hpsd T) x
   have h1 : Tendsto (fun T => riccatiMap A B Q R (riccatiCostToGo A B Q R 0 T)) atTop
       (𝓝 (riccatiMap A B Q R P)) := (continuousAt_riccatiMap hR hP).tendsto.comp hlim
   have h2 : Tendsto (fun T => riccatiMap A B Q R (riccatiCostToGo A B Q R 0 T)) atTop (𝓝 P) :=
@@ -691,16 +697,9 @@ private theorem tendsto_of_tendsto_quad {M : ℕ → Matrix σ σ ℝ} {P : Matr
     (h : ∀ x, Tendsto (fun k => x ⬝ᵥ (M k *ᵥ x)) atTop (𝓝 (x ⬝ᵥ (P *ᵥ x)))) :
     Tendsto M atTop (𝓝 P) := by
   classical
-  have key : Tendsto (fun k => (fun i j => M k i j : σ → σ → ℝ)) atTop
-      (𝓝 (fun i j => P i j)) := by
-    rw [tendsto_pi_nhds]
-    intro i
-    rw [tendsto_pi_nhds]
-    intro j
-    rw [apply_eq_polarization hP i j]
-    simp only [apply_eq_polarization (hM _) i j]
-    exact (((h _).sub (h _)).sub (h _)).div_const 2
-  exact key
+  convert tendsto_of_tendsto_quad_polarization hM h using 2
+  ext i j
+  exact apply_eq_polarization hP i j
 
 -- Under detectability, the iterates from every positive semidefinite matrix converge to the
 -- limit `P` of the iterates from zero.
@@ -714,14 +713,10 @@ theorem tendsto_riccatiCostToGo [DecidableEq σ] {κ : Type*} [Fintype κ] {C : 
   refine tendsto_of_tendsto_quad
     (fun k => (riccatiCostToGo_posSemidef hQ hR hM₀ k).isHermitian.isSymm.eq)
     hP.isHermitian.isSymm.eq fun x => ?_
-  have hlow : Tendsto (fun k => x ⬝ᵥ (riccatiCostToGo A B Q R 0 k *ᵥ x)) atTop
-      (𝓝 (x ⬝ᵥ (P *ᵥ x))) :=
-    ((continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)).tendsto P).comp
-      hlim0
   have hup := (tendsto_const_nhds (x := x ⬝ᵥ (P *ᵥ x))).add
     ((tendsto_quad_pow hΦ M₀ x).sub (tendsto_quad_pow hΦ P x))
   rw [sub_zero, add_zero] at hup
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlow hup
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_quad_of_tendsto hlim0 x) hup
     (fun k => quad_riccatiCostToGo_zero_le hQ hR hM₀ k x) fun k => ?_
   have h1 := quad_riccatiCostToGo_le (A := A) (B := B) hQ hR P hM₀ k x
   have h2 := quad_eq_lyapunov_sum hR hP hfix k x
@@ -1015,10 +1010,6 @@ theorem riccatiCostToGo_tendsto_stabilizing [DecidableEq σ] {κ : Type*} [Finty
   · obtain ⟨P, hP, hfix, hlim⟩ := exists_tendsto_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
     have hpsd : ∀ j, (riccatiCostToGo A B (Cᵀ * C) R 0 j).PosSemidef :=
       riccatiCostToGo_posSemidef hQ hR Matrix.PosSemidef.zero
-    have hq : ∀ x : σ → ℝ, Tendsto (fun j => x ⬝ᵥ (riccatiCostToGo A B (Cᵀ * C) R 0 j *ᵥ x))
-        atTop (𝓝 (x ⬝ᵥ (P *ᵥ x))) := fun x =>
-      ((continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)).tendsto
-        P).comp hlim
     refine ⟨fun j => ?_, ⟨P, fun j => ?_⟩, P, hP, hfix, hlim⟩
     · refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ((hpsd (j + 1)).1.sub (hpsd j).1)
         fun x => ?_
@@ -1027,7 +1018,7 @@ theorem riccatiCostToGo_tendsto_stabilizing [DecidableEq σ] {κ : Type*} [Finty
     · refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (hP.1.sub (hpsd j).1) fun x => ?_
       rw [star_trivial, Matrix.sub_mulVec, dotProduct_sub, sub_nonneg]
       exact (monotone_nat_of_le_succ (riccatiCostToGo_zero_le_succ hQ hR x)).ge_of_tendsto
-        (hq x) j
+        (tendsto_quad_of_tendsto hlim x) j
   · obtain ⟨P₀, hP₀, hfix₀, hlim₀⟩ :=
       exists_tendsto_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
     have hlim : Tendsto (riccatiCostToGo A B (Cᵀ * C) R 0) atTop (𝓝 P) := by

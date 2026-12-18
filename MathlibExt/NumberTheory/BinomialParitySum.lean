@@ -42,9 +42,9 @@ there is a nonzero term.
 
 namespace MetaMathlibExt
 
-namespace sum_choose_two_pow_mul_mod_two_two_pow_sub_one
-
-private theorem choose_mod_two_eq_one_iff (n k : ℕ) :
+/-- **Lucas's theorem modulo 2.** The binomial coefficient `n.choose k` is odd if and only if
+every binary digit of `k` that is `1` is also `1` in `n`. -/
+public theorem choose_mod_two_eq_one_iff (n k : ℕ) :
     n.choose k % 2 = 1 ↔ ∀ i, k.testBit i → n.testBit i := by
   let bound := max n k
   have hn : n < 2 ^ bound := (le_max_left n k).trans_lt Nat.lt_two_pow_self
@@ -73,6 +73,8 @@ private theorem choose_mod_two_eq_one_iff (n k : ℕ) :
   · intro h
     rw [Finset.prod_eq_one fun i _ => ite_eq_left (h i)]
     decide
+
+namespace sum_choose_two_pow_mul_mod_two_two_pow_sub_one
 
 private theorem add_eq_shift_of_choose_mod_two_eq_one {m ℓ k : ℕ} (hm : 0 < m) (hℓ : 0 < ℓ)
     (hk : k < 2 ^ ℓ) (h : (2 ^ m * k).choose (2 ^ ℓ - 1 + k) % 2 = 1) :

@@ -118,13 +118,10 @@ bound. -/
 theorem not_hasAtMostOrbits_of_infinite_image {K : Set X} (f : X → Y)
     (hf : ∀ (g : G) (x : X), f (g • x) = f x) (hinf : (f '' K).Infinite) (l : ℕ) :
     ¬HasAtMostOrbits G K l := by
-  classical
-  rintro ⟨reps, -, -, hcov⟩
-  apply hinf
-  refine (reps.image f).finite_toSet.subset ?_
-  rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨r, hr, g, rfl⟩ := hcov x hx
-  exact Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨r, hr, (hf g r).symm⟩)
+  intro h
+  obtain ⟨T, hTsub, hTcard⟩ := hinf.exists_subset_card_eq (l + 1)
+  have hle : T.card ≤ l := h.card_le_of_invariant f hf hTsub
+  omega
 
 /-- An orbit-finite set has finitely many orbits under the whole group. Unlike
 `orbitFinite_iff_exists_hasAtMostOrbits`, this direction needs no invariance assumption. -/

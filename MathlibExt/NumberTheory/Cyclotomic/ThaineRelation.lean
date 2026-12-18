@@ -1352,29 +1352,6 @@ private lemma resultant_Pd_cyclotomic_K' (hℓ : ℓ.Prime) {r : K} (hr : r ≠ 
   rw [eval_cyclotomic_prime_of_pow_eq_self hℓ r hrℓ hrne,
     eval_cyclotomic_prime_of_pow_eq_self hℓ r⁻¹ hrinv hrinvne, mul_one]
 
-private lemma resultant_Pd_cyclotomic_K {p : ℕ} [Fact p.Prime] {ζp : K}
-    (hℓ : ℓ.Prime) (hζp : IsPrimitiveRoot ζp p)
-    (hcong : (ℓ : ZMod p) = 1) (d : ℕ) (hd : ¬ p ∣ d) :
-    (Pd_K (ζp ^ d)).resultant (cyclotomic ℓ K) 2 (ℓ - 1) = 1 := by
-  have hne0 : ζp ≠ 0 := hζp.ne_zero (Fact.out : p.Prime).pos.ne'
-  have hpowne : ζp ^ d ≠ 1 := fun h => hd (hζp.pow_eq_one_iff_dvd d |>.mp h)
-  have hinv : (ζp ^ d)⁻¹ = ζp ^ (d * (p - 1)) := by
-    refine inv_eq_of_mul_eq_one_right ?_
-    have hexp : d + d * (p - 1) = p * d := by
-      have hp1 : 1 ≤ p := (Fact.out : p.Prime).one_le
-      rw [Nat.mul_sub_one, Nat.add_sub_cancel'
-        (Nat.le_mul_of_pos_right d hp1), Nat.mul_comm]
-    rw [← pow_add, hexp, pow_mul, hζp.pow_eq_one, one_pow]
-  have hd' : ¬ p ∣ d * (p - 1) := by
-    intro h; have hpp : p.Prime := Fact.out
-    rcases hpp.dvd_mul.mp h with h | h
-    · exact hd h
-    · have : p - 1 < p := Nat.sub_lt hpp.pos one_pos
-      have := Nat.le_of_dvd (Nat.sub_pos_of_lt hpp.one_lt) h; omega
-  exact resultant_Pd_cyclotomic_K' hℓ (pow_ne_zero d hne0)
-    (primRoot_pow_pow_eq_self hζp hcong d) hpowne
-    (hinv ▸ fun h => hd' (hζp.pow_eq_one_iff_dvd _ |>.mp h))
-
 end R2_resultant_K
 open scoped ThaineReduce
 
@@ -1430,36 +1407,6 @@ private lemma prod_primitiveRoots_eval_Pd' (hℓ : ℓ.Prime)
   rw [← hres_L, show (cyclotomic ℓ L) = (cyclotomic ℓ Kplus).map (algebraMap Kplus L) from
     (map_cyclotomic ℓ (algebraMap Kplus L)).symm, resultant_map_map, hres_Kplus, map_one]
 
-private lemma prod_primitiveRoots_eval_Pd (hℓ : ℓ.Prime) (hζp : IsPrimitiveRoot ζp p)
-    (hζℓ : IsPrimitiveRoot ζℓ ℓ) (hcong : (ℓ : ZMod p) = 1)
-    (ad : Kplus) (d : ℕ) (hd : ¬ p ∣ d)
-    (had : algebraMap Kplus K ad = ζp ^ d + (ζp ^ d)⁻¹) :
-    (((cyclotomic ℓ L).roots).map
-      (fun x => ((Pd ad).map (algebraMap Kplus L)).eval x)).prod = 1 := by
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have hsplits : (cyclotomic ℓ L).Splits := by
-    have h := cyclotomic_eq_prod_X_sub_primitiveRoots hζℓ
-    rw [h]; exact Splits.prod fun _ _ => Splits.X_sub_C _
-  have hcycdeg : (cyclotomic ℓ L).natDegree = ℓ - 1 := by
-    rw [natDegree_cyclotomic]; exact Nat.totient_prime hℓ
-  have hPddeg : ((Pd ad).map (algebraMap Kplus L)).natDegree ≤ 2 := by
-    refine le_trans natDegree_map_le ?_; rw [Pd_natDegree]
-  have hres_L : (cyclotomic ℓ L).resultant ((Pd ad).map (algebraMap Kplus L)) (ℓ - 1) 2 =
-      ((cyclotomic ℓ L).roots.map
-        (fun x => ((Pd ad).map (algebraMap Kplus L)).eval x)).prod := by
-    rw [← hcycdeg, resultant_eq_prod_eval _ _ _ hPddeg hsplits,
-      (cyclotomic.monic ℓ L).leadingCoeff, one_pow, one_mul]
-  have hres_Kplus : (cyclotomic ℓ Kplus).resultant (Pd ad) (ℓ - 1) 2 = 1 := by
-    apply (algebraMap Kplus K).injective
-    rw [← resultant_map_map, map_cyclotomic, map_one,
-      Pd_map_eq_factored ad (ζp ^ d) had (pow_ne_zero d (hζp.ne_zero
-        (Fact.out : p.Prime).pos.ne'))]
-    have := resultant_Pd_cyclotomic_K hℓ hζp hcong d hd
-    unfold Pd_K at this
-    rw [resultant_comm, this, mul_one, mul_comm, pow_mul, neg_one_sq, one_pow]
-  rw [← hres_L, show (cyclotomic ℓ L) = (cyclotomic ℓ Kplus).map (algebraMap Kplus L) from
-    (map_cyclotomic ℓ (algebraMap Kplus L)).symm, resultant_map_map, hres_Kplus, map_one]
-
 end R3_R5_glue
 open scoped ThaineReduce
 
@@ -1505,26 +1452,6 @@ private lemma norm_aeval_Pd' (K : Type*) [Field K] [Algebra Kplus K]
   rw [map_one, Algebra.norm_eq_prod_automorphisms,
     prod_gal_aeval_eq_prod_primitiveRoots hirr hζℓ]
   have hprod := prod_primitiveRoots_eval_Pd' (K := K) hℓ hζℓ ad hr hrℓ hrne hrinvne had
-  have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
-  have : NeZero (ℓ : L) := IsCyclotomicExtension.neZero (n := ℓ) (A := Kplus) (B := L)
-  rw [cyclotomic.roots_eq_primitiveRoots_val, ← Finset.prod_eq_multiset_prod] at hprod
-  simp only [eval_map_algebraMap] at hprod
-  exact hprod
-
-private lemma norm_aeval_Pd (K : Type*) [Field K] [Algebra Kplus K]
-    {p : ℕ} [Fact p.Prime] {ζp : K}
-    (hℓ : ℓ.Prime) (hζp : IsPrimitiveRoot ζp p)
-    (hirr : Irreducible (cyclotomic ℓ Kplus))
-    {ζℓ : L} (hζℓ : IsPrimitiveRoot ζℓ ℓ) (hcong : (ℓ : ZMod p) = 1)
-    (ad : Kplus) (d : ℕ) (hd : ¬ p ∣ d)
-    (had : algebraMap Kplus K ad = ζp ^ d + (ζp ^ d)⁻¹) :
-    Algebra.norm Kplus (aeval ζℓ (Pd ad) : L) = 1 := by
-  have : FiniteDimensional Kplus L := IsCyclotomicExtension.finiteDimensional {ℓ} Kplus L
-  have : IsGalois Kplus L := IsCyclotomicExtension.isGalois {ℓ} Kplus L
-  apply (algebraMap Kplus L).injective
-  rw [map_one, Algebra.norm_eq_prod_automorphisms,
-    prod_gal_aeval_eq_prod_primitiveRoots hirr hζℓ]
-  have hprod := prod_primitiveRoots_eval_Pd (K := K) hℓ hζp hζℓ hcong ad d hd had
   have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
   have : NeZero (ℓ : L) := IsCyclotomicExtension.neZero (n := ℓ) (A := Kplus) (B := L)
   rw [cyclotomic.roots_eq_primitiveRoots_val, ← Finset.prod_eq_multiset_prod] at hprod
@@ -2372,37 +2299,6 @@ private theorem filter_map_eq_pair (Δact : (ZMod p)ˣ →* (A ≃+* A)) (𝔏 :
       rw [heq]
 
 end Fiber2
-open scoped ThaineReduce
-
-section PairSum
-
-variable {p : ℕ} [Fact p.Prime]
-
-private theorem sum_pair_eq (hp2 : p ≠ 2) (t : ZMod p) (d₀ : (ZMod p)ˣ) :
-    ∑ d ∈ ({d₀, -d₀} : Finset (ZMod p)ˣ), t * (((d : ZMod p)) ^ 2)⁻¹
-      = 2 * t * (((d₀ : ZMod p)) ^ 2)⁻¹ := by
-  have h20 : (2 : ZMod p) ≠ 0 := by
-    intro h3
-    have h4 : ((2 : ℕ) : ZMod p) = 0 := by push_cast; exact h3
-    rw [ZMod.natCast_eq_zero_iff] at h4
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h4)
-  have hne : d₀ ≠ -d₀ := by
-    intro h
-    have h1 : (d₀ : ZMod p) = -(d₀ : ZMod p) := by
-      have h6 := congrArg Units.val h
-      rwa [Units.val_neg] at h6
-    have h2 : (2 : ZMod p) * (d₀ : ZMod p) = 0 := by linear_combination h1
-    rcases mul_eq_zero.mp h2 with h | h
-    · exact h20 h
-    · exact d₀.ne_zero h
-  rw [Finset.sum_pair hne]
-  have hsq : ((-d₀ : (ZMod p)ˣ) : ZMod p) ^ 2 = ((d₀ : ZMod p)) ^ 2 := by
-    rw [Units.val_neg]
-    ring
-  rw [hsq]
-  ring
-
-end PairSum
 open scoped ThaineReduce
 
 end ThaineDesk

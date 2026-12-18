@@ -11,6 +11,7 @@
 - [Conserved functionals of a linear flow](apply-linear-flow-eq.md)
 - [Integrated equation of a linear flow](linear-flow-sub.md)
 - [Splitting the exponential series](exp-smul-eq-sum-add.md)
+- [Derivative of the exponential curve in a Banach algebra](derivative-of-the-exponential-curve-in-a-banach-algebra.md)
 
 ## Trajectories of a constant matrix flow
 
@@ -18,3 +19,7 @@
 - [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
 - [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md)
 - [General solution of a three-dimensional system with a two-vector chain](three-dimensional-system-with-a-defective-double-eigenvalue.md)
+
+## Unit-time spectral data
+
+- [Jordan block sizes and eigenvalue multiplicities of the unit-time map](jordan-block-sizes-and-multiplicities-of-the-unit-time-map.md)

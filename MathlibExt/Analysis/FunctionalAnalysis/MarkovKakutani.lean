@@ -38,24 +38,10 @@ private theorem convexFixAux
     (T : E →ᴬ[ℝ] E) : Convex ℝ {x : E | T x = x} := by
   intro x hx y hy a b ha hb hab
   simp only [mem_ofPred_eq] at hx hy ⊢
-  have hTz : ∀ z : E, T z = T 0 + T.toAffineMap.linear z := by
-    intro z
-    have h := affSubAux T z 0
-    rw [sub_zero] at h
-    rw [← h, add_sub_cancel]
-  have hLx : T.toAffineMap.linear x = x - T 0 := by
-    have h := affSubAux T x 0
-    rw [sub_zero, hx] at h
-    exact h.symm
-  have hLy : T.toAffineMap.linear y = y - T 0 := by
-    have h := affSubAux T y 0
-    rw [sub_zero, hy] at h
-    exact h.symm
-  have hT0 : T 0 = a • T 0 + b • T 0 := by
-    rw [← add_smul, hab, one_smul]
-  rw [hTz, map_add, map_smul, map_smul, hLx, hLy, smul_sub, smul_sub]
-  nth_rewrite 1 [hT0]
-  abel
+  have hba : 1 - b = a := by rw [← hab, add_sub_cancel_right]
+  have hline : a • x + b • y = AffineMap.lineMap x y b := by
+    rw [AffineMap.lineMap_apply_module, hba]
+  rw [hline, ContinuousAffineMap.apply_lineMap, hx, hy]
 
 private theorem existsFixAux
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -84,16 +70,6 @@ private theorem existsFixAux
     refine hK_convex.sum_mem (fun k _ => inv_nonneg.mpr (Nat.cast_nonneg _)) (hsum1 m hm) ?_
     intro k _
     exact hmem k x0 hx0
-  have hTz : ∀ z : E, T z = T 0 + T.toAffineMap.linear z := by
-    intro z
-    have h := affSubAux T z 0
-    rw [sub_zero] at h
-    rw [← h, add_sub_cancel]
-  have hLz : ∀ z : E, T.toAffineMap.linear z = T z - T 0 := by
-    intro z
-    have h := affSubAux T z 0
-    rw [sub_zero] at h
-    exact h.symm
   have hshift : ∀ k : ℕ, T ((⇑T)^[k] x0) = (⇑T)^[k + 1] x0 :=
     fun k => (Function.iterate_succ_apply' ⇑T k x0).symm
   have hsum : ∀ m : ℕ, ∑ k ∈ Finset.range m, T ((⇑T)^[k] x0)
@@ -121,13 +97,16 @@ private theorem existsFixAux
     have hLsum : T.toAffineMap.linear (∑ k ∈ Finset.range m, (⇑T)^[k] x0)
         = (∑ k ∈ Finset.range m, T ((⇑T)^[k] x0)) - m • T 0 := by
       rw [map_sum]
-      simp only [hLz]
+      simp only [AffineMap.decomp' T.toAffineMap, Pi.sub_apply,
+        ContinuousAffineMap.coe_toAffineMap]
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range]
     have hcast : (m : ℕ) • T 0 = (m : ℝ) • T 0 := (Nat.cast_smul_eq_nsmul ℝ m (T 0)).symm
     have hcancel : (m : ℝ)⁻¹ • ((m : ℕ) • T 0) = T 0 := by
       rw [hcast, ← mul_smul, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hm), one_smul]
     calc T ((m : ℝ)⁻¹ • ∑ k ∈ Finset.range m, (⇑T)^[k] x0)
-        = T 0 + T.toAffineMap.linear ((m : ℝ)⁻¹ • ∑ k ∈ Finset.range m, (⇑T)^[k] x0) := hTz _
+        = T 0 + T.toAffineMap.linear ((m : ℝ)⁻¹ • ∑ k ∈ Finset.range m, (⇑T)^[k] x0) :=
+          eq_add_of_sub_eq' (congrFun (AffineMap.decomp' T.toAffineMap)
+            ((m : ℝ)⁻¹ • ∑ k ∈ Finset.range m, (⇑T)^[k] x0)).symm
       _ = T 0 + (m : ℝ)⁻¹ • T.toAffineMap.linear (∑ k ∈ Finset.range m, (⇑T)^[k] x0) := by
           rw [map_smul]
       _ = T 0 + (m : ℝ)⁻¹ • ((∑ k ∈ Finset.range m, T ((⇑T)^[k] x0)) - m • T 0) := by
@@ -184,6 +163,19 @@ private theorem existsFixAux
     exact h2
   exact ⟨z, hzK, tendsto_nhds_unique hTlim hlim2⟩
 
+/-- Let `F` be a family of continuous affine self-maps of a real normed space `E`, let `s` be a
+finite set of indices and let `K ⊆ E` be closed. Then the set of points of `K` fixed by every
+`F i` with `i ∈ s` is closed. -/
+private theorem isClosed_commonFix
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {K : Set E} (hK : IsClosed K) {ι : Type*} (F : ι → E →ᴬ[ℝ] E) (s : Finset ι) :
+    IsClosed {x ∈ K | ∀ i ∈ s, (F i) x = x} := by
+  have heq : {x ∈ K | ∀ i ∈ s, (F i) x = x} = K ∩ ⋂ i ∈ s, {x : E | (F i) x = x} := by
+    ext x
+    simp only [mem_inter_iff, mem_iInter, mem_ofPred_eq]
+  rw [heq]
+  exact hK.inter (isClosed_biInter fun i _ => isClosed_eq (F i).cont continuous_id)
+
 private theorem finInterAux
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : Set E} (hK_nonempty : K.Nonempty) (hK_compact : IsCompact K)
@@ -199,14 +191,8 @@ private theorem finInterAux
     exact ⟨x, hx, fun i hi => (Finset.notMem_empty i hi).elim⟩
   · intro a t hat ih
     obtain ⟨y, hyK, hyfix⟩ := ih
-    have hCclosed : IsClosed {x ∈ K | ∀ i ∈ t, (F i) x = x} := by
-      have heq : {x ∈ K | ∀ i ∈ t, (F i) x = x}
-          = K ∩ ⋂ i ∈ t, {x : E | (F i) x = x} := by
-        ext x
-        simp only [mem_inter_iff, mem_iInter, mem_ofPred_eq]
-      rw [heq]
-      exact hK_compact.isClosed.inter
-        (isClosed_biInter fun i _ => isClosed_eq (F i).cont continuous_id)
+    have hCclosed : IsClosed {x ∈ K | ∀ i ∈ t, (F i) x = x} :=
+      isClosed_commonFix hK_compact.isClosed F t
     have hCconvex : Convex ℝ {x ∈ K | ∀ i ∈ t, (F i) x = x} := by
       intro x hx y hy c d hc hd hcd
       simp only [mem_sep_iff] at hx hy ⊢
@@ -253,14 +239,7 @@ theorem markovKakutani_commonFixedPoint
     ∃ x ∈ K, ∀ i, F i x = x := by
   classical
   set t : Finset ι → Set E := fun s => {x ∈ K | ∀ i ∈ s, (F i) x = x} with ht
-  have hclosed : ∀ s, IsClosed (t s) := by
-    intro s
-    have heq : t s = K ∩ ⋂ i ∈ s, {x : E | (F i) x = x} := by
-      ext x
-      simp only [ht, mem_inter_iff, mem_iInter, mem_ofPred_eq]
-    rw [heq]
-    exact hK_compact.isClosed.inter
-      (isClosed_biInter fun i _ => isClosed_eq (F i).cont continuous_id)
+  have hclosed : ∀ s, IsClosed (t s) := fun s => isClosed_commonFix hK_compact.isClosed F s
   have hsub : ∀ s, t s ⊆ K := by
     intro s x hx
     simp only [ht, mem_sep_iff] at hx

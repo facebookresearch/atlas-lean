@@ -49,7 +49,7 @@ private theorem rescaled_strictly_decreasing
     Sbar ((s₀ + michaelisConstant k₁ kb k₂) * θ / k₂) / s₀
   have h := rescaled_positive_trajectory_solves_reduced k₁ kb k₂ s₀ Sbar
     hk₁ hkb hk₂ hs₀ hS_initial hS_pos hS_deriv
-  have hκ := qssaKappa_pos hk₁ hkb hk₂ hs₀
+  have hκ : 0 < qssaKappa k₁ kb k₂ s₀ := div_pos (michaelisConstant_pos hk₁ hkb hk₂) hs₀
   have hanti : StrictAntiOn w (Set.Ici 0) := by
     apply strictAntiOn_of_deriv_neg (convex_Ici 0)
     · intro θ hθ

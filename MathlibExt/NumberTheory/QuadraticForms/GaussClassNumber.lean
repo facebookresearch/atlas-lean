@@ -14,6 +14,9 @@ public import Mathlib.Data.Nat.Factorization.Defs
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 public import MathlibExt.NumberTheory.QuadraticForms.Reduced
 public import MathlibExt.NumberTheory.QuadraticForms.ThreeSquares
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Gauss class numbers of negative discriminants
@@ -23,6 +26,7 @@ binary quadratic forms of discriminant `d`, computed by a finite search, and the
 number `gaussClassNumber d`, the number of primitive forms among them. Both follow Aygin and
 Williams, *A Note on the Evaluation of Two Arithmetic Functions of Kronecker*, INTEGERS 26
 (2026), Article A29, Section 1.
+`GaussClassNumberTotient.mem_reducedForms` characterizes membership in the set.
 -/
 
 namespace MetaMathlibExt
@@ -68,6 +72,46 @@ Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, Section 1. 
 public def gaussClassNumber (d : ℤ) : ℕ :=
   ((reducedFormsOfDiscriminant d).filter fun q =>
     Int.gcd (Int.gcd q.1 q.2.1 : ℤ) q.2.2 = 1).card
+
+namespace GaussClassNumberTotient
+
+open BinaryQuadraticForm in
+/-- **Membership in the finite search set of reduced forms.** A triple `q = (a, b, c)` lies in
+`reducedFormsOfDiscriminant d` if and only if `(a, b, c)` is Gauss-reduced and has discriminant
+`b² - 4ac = d`. -/
+public theorem mem_reducedForms {d : ℤ} {q : ℤ × ℤ × ℤ} :
+    q ∈ reducedFormsOfDiscriminant d ↔
+      IsGaussReduced q.1 q.2.1 q.2.2 ∧ discrim q.1 q.2.1 q.2.2 = d := by
+  unfold reducedFormsOfDiscriminant
+  rw [Finset.mem_filter]
+  refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
+  obtain ⟨hred, hd⟩ := h
+  obtain ⟨a, b, c⟩ := q
+  simp only at hred hd ⊢
+  have ha := hred.pos
+  have hb := hred.abs_le
+  have hac := hred.le
+  have hbl := (abs_le.mp hb).1
+  have hbu := (abs_le.mp hb).2
+  have hb2 : b ^ 2 ≤ a ^ 2 := by nlinarith [sq_abs b, abs_nonneg b]
+  have h3 : 3 * a ^ 2 ≤ -d := by rw [← hd]; unfold discrim; nlinarith
+  rw [Finset.mem_biUnion]
+  refine ⟨a, ?_, ?_⟩
+  · rw [Finset.mem_Icc]
+    refine ⟨ha, ?_⟩
+    have hle : a.toNat * a.toNat ≤ (-d).toNat := by
+      have : (a.toNat : ℤ) * a.toNat ≤ ((-d).toNat : ℤ) := by
+        rw [Int.toNat_of_nonneg ha.le, Int.toNat_of_nonneg (by nlinarith)]; nlinarith
+      exact_mod_cast this
+    have := Nat.le_sqrt.mpr hle
+    have e : ((a.toNat : ℕ) : ℤ) = a := Int.toNat_of_nonneg ha.le
+    omega
+  · rw [Finset.mem_image]
+    refine ⟨b, Finset.mem_Icc.mpr ⟨hbl, hbu⟩, ?_⟩
+    have : b ^ 2 - d = 4 * a * c := by rw [← hd]; unfold discrim; ring
+    rw [this, Int.mul_ediv_cancel_left _ (by positivity)]
+
+end GaussClassNumberTotient
 
 end
 

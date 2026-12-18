@@ -19,7 +19,7 @@ be the stochastic growth rate at low density of the environmental-noise-only dif
 
     under (H) as stated here this can fail when $\sigma$ vanishes inside $(0,\infty)$ (for $b = x - x^4$, $\sigma = x(1-x)$, $a = x$ one has $\Lambda_0 = \tfrac12$, but $\delta_1$ is stationary and the Gibbs density is not integrable near $1$).
 
-The extinction rate $\lambda_{\varepsilon,1}$ (principal eigenvalue of $-\mathcal L_\varepsilon$, $\mathcal L_\varepsilon = \tfrac12(\varepsilon^2a + \sigma^2)\partial_x^2 + b\,\partial_x$) tends to $0$ in both cases.
+The source states (Theorem B) that the extinction rate $\lambda_{\varepsilon,1}$ (principal eigenvalue of $-\mathcal L_\varepsilon$, $\mathcal L_\varepsilon = \tfrac12(\varepsilon^2a + \sigma^2)\partial_x^2 + b\,\partial_x$) tends to $0$ in both cases. For $\Lambda_0 > 0$ its bounds place $\lambda_{\varepsilon,1}$ between two powers of $\varepsilon$, so it does tend to $0$. For $\Lambda_0 < 0$ the claim can fail: in the source's own logistic example with $\Lambda_0 < 0$, $\lambda_{\varepsilon,1}$ stays above a positive constant for every $\varepsilon$. Between the extinction scale $\varepsilon^2$ and densities of order one, the logarithm of the population behaves like a Brownian motion with negative drift, and keeping it away from the extinction scale costs a rate bounded away from $0$.
 
 ## Expansion
 

@@ -100,6 +100,17 @@ theorem eq_convexHull_inter_of_mem_faces {s : Finset E} {F : Set E} (hF : F ∈ 
   rw [hly]
   exact hxmax z hz
 
+/-- **A face is spanned by the points of `s` it contains.** If `F` is a face of `conv s` for a
+finite set `s` and membership in `F` is decidable, then `F` is the convex hull of the points
+of `s` lying in `F`. -/
+private theorem convexHull_filter_mem_eq {s : Finset E} {F : Set E} (hF : F ∈ faces s)
+    [DecidablePred (· ∈ F)] : convexHull ℝ ((s.filter (· ∈ F) : Finset E) : Set E) = F := by
+  have hcoe : ((s.filter (· ∈ F) : Finset E) : Set E) = F ∩ s := by
+    ext y
+    simp [and_comm]
+  rw [hcoe]
+  exact (eq_convexHull_inter_of_mem_faces hF).symm
+
 /-- **A polytope has finitely many faces.** The faces of `conv s` for a finite set `s` form a
 finite set: each face is the convex hull of a subset of `s`. -/
 theorem faces_finite (s : Finset E) : (faces s).Finite := by
@@ -108,12 +119,7 @@ theorem faces_finite (s : Finset E) : (faces s).Finite := by
     (fun t : Finset E => convexHull ℝ (t : Set E))).subset ?_
   intro F hF
   refine ⟨s.filter (· ∈ F), Finset.mem_coe.2 (Finset.mem_powerset.2 (Finset.filter_subset _ _)), ?_⟩
-  have hcoe : ((s.filter (· ∈ F) : Finset E) : Set E) = F ∩ s := by
-    ext y
-    simp [and_comm]
-  change convexHull ℝ ((s.filter (· ∈ F) : Finset E) : Set E) = F
-  rw [hcoe]
-  exact (eq_convexHull_inter_of_mem_faces hF).symm
+  exact convexHull_filter_mem_eq hF
 
 /-- **Faces cut out by a functional.** Let `s` be finite and `T` a set of points of `s`. If a
 functional `l` is at most `V` on `s`, equals `V` on `T`, and equals `V` at no other point of `s`,
@@ -143,6 +149,17 @@ theorem isExposed_convexHull_of_forall_le (s : Finset E) (T : Set E) (l : Strong
   rw [← hFs, ← eq_convexHull_inter_of_mem_faces hF]
   exact hF
 
+/-- **Values of a functional on its set of maximisers.** Let `X` be the set of points of `A` at
+which `l` attains its maximum over `A`, and let `g ∈ X`. Then `l y ≤ l g` for `y ∈ A`,
+`l x = l g` for `x ∈ X`, and `l y < l g` for `y ∈ A` outside `X`. -/
+private theorem le_eq_lt_of_mem_maximisers {A X : Set E} {l : StrongDual ℝ E} {g : E}
+    (hX : X = {x ∈ A | ∀ y ∈ A, l y ≤ l x}) (hg : g ∈ X) :
+    (∀ y ∈ A, l y ≤ l g) ∧ (∀ x ∈ X, l x = l g) ∧ ∀ y ∈ A, y ∉ X → l y < l g := by
+  subst hX
+  refine ⟨hg.2, fun x hx => le_antisymm (hg.2 x hx.1) (hx.2 g hg.1), fun y hy hyX => ?_⟩
+  refine lt_of_le_of_ne (hg.2 y hy) fun h => hyX ?_
+  exact ⟨hy, fun z hz => h ▸ hg.2 z hz⟩
+
 /-- **A face of a face of a polytope is a face of the polytope.** If `F` is a face of
 `P = conv s` and `G` is a face of `F`, then `G` is a face of `P`. For general convex sets the
 analogous statement about exposed subsets fails (see the note in Mathlib's `IsExposed`); for
@@ -159,45 +176,19 @@ theorem mem_faces_of_isExposed {s : Finset E} {F G : Set E} (hF : F ∈ faces s)
   obtain ⟨l₂, hl₂⟩ := hG ⟨g0, hg0⟩
   set P := convexHull ℝ (s : Set E) with hP
   -- the polytope `F` is spanned by the points of `s` it contains
-  have hFeq : F = convexHull ℝ ((s.filter (· ∈ F) : Finset E) : Set E) := by
-    have h := eq_convexHull_inter_of_mem_faces hF
-    have hcoe : ((s.filter (· ∈ F) : Finset E) : Set E) = F ∩ s := by
-      ext y
-      simp [and_comm]
-    rw [hcoe]
-    exact h
+  have hFeq : F = convexHull ℝ ((s.filter (· ∈ F) : Finset E) : Set E) :=
+    (convexHull_filter_mem_eq hF).symm
   have hGface : G ∈ faces (s.filter (· ∈ F)) := by
     change IsExposed ℝ _ G
     rw [← hFeq]
     exact hG
   -- values on the vertices
-  have hmem₁ : ∀ x ∈ F, x ∈ P ∧ ∀ y ∈ P, l₁ y ≤ l₁ x := by
-    intro x hx
-    rw [hl₁] at hx
-    exact hx
   set M₁ := l₁ g0
-  have hFval : ∀ x ∈ F, l₁ x = M₁ := fun x hx =>
-    le_antisymm ((hmem₁ g0 (hGF hg0)).2 x (hmem₁ x hx).1)
-      ((hmem₁ x hx).2 g0 (hmem₁ g0 (hGF hg0)).1)
-  have hle₁ : ∀ y ∈ P, l₁ y ≤ M₁ := (hmem₁ g0 (hGF hg0)).2
-  have hnotF : ∀ y ∈ s, y ∉ F → l₁ y < M₁ := by
-    intro y hy hyF
-    refine lt_of_le_of_ne (hle₁ y (subset_convexHull ℝ _ hy)) fun h => hyF ?_
-    rw [hl₁]
-    exact ⟨subset_convexHull ℝ _ hy, fun z hz => h ▸ hle₁ z hz⟩
-  have hmem₂ : ∀ x ∈ G, x ∈ F ∧ ∀ y ∈ F, l₂ y ≤ l₂ x := by
-    intro x hx
-    rw [hl₂] at hx
-    exact hx
+  obtain ⟨-, hFval, hltF⟩ := le_eq_lt_of_mem_maximisers hl₁ (hGF hg0)
+  have hnotF : ∀ y ∈ s, y ∉ F → l₁ y < M₁ := fun y hy hyF =>
+    hltF y (subset_convexHull ℝ _ hy) hyF
   set M₂ := l₂ g0
-  have hle₂ : ∀ y ∈ F, l₂ y ≤ M₂ := (hmem₂ g0 hg0).2
-  have hGval : ∀ x ∈ G, l₂ x = M₂ := fun x hx =>
-    le_antisymm (hle₂ x (hmem₂ x hx).1) ((hmem₂ x hx).2 g0 (hGF hg0))
-  have hnotG : ∀ y ∈ F, y ∉ G → l₂ y < M₂ := by
-    intro y hy hyG
-    refine lt_of_le_of_ne (hle₂ y hy) fun h => hyG ?_
-    rw [hl₂]
-    exact ⟨hy, fun z hz => h ▸ hle₂ z hz⟩
+  obtain ⟨hle₂, hGval, hnotG⟩ := le_eq_lt_of_mem_maximisers hl₂ hg0
   -- a positive gap `δ` for `l₁` off `F`, and a bound `B` for `|l₂ - M₂|` on `s`
   set out := s.filter (· ∉ F)
   obtain ⟨δ, hδ, hδle⟩ : ∃ δ > 0, ∀ y ∈ out, l₁ y + δ ≤ M₁ := by
@@ -219,18 +210,11 @@ theorem mem_faces_of_isExposed {s : Finset E} {F G : Set E} (hF : F ∈ faces s)
   have hlapp : ∀ y, l y = l₁ y + ε * l₂ y := fun y => by simp [l]
   set V := M₁ + ε * M₂
   have hGfin : G = convexHull ℝ ((s.filter (· ∈ G) : Finset E) : Set E) := by
-    have h := eq_convexHull_inter_of_mem_faces hGface
-    have hcoe : G ∩ ((s.filter (· ∈ F) : Finset E) : Set E) =
-        ((s.filter (· ∈ G) : Finset E) : Set E) := by
-      ext y
-      simp only [Set.mem_inter_iff, Finset.coe_filter, Set.mem_ofPred_eq]
-      constructor
-      · rintro ⟨hyG, hys, -⟩
-        exact ⟨hys, hyG⟩
-      · rintro ⟨hys, hyG⟩
-        exact ⟨hyG, hys, hGF hyG⟩
-    rw [← hcoe]
-    exact h
+    have hfilter : (s.filter (· ∈ F)).filter (· ∈ G) = s.filter (· ∈ G) := by
+      rw [Finset.filter_filter]
+      exact Finset.filter_congr fun y _ => ⟨And.right, fun hyG => ⟨hGF hyG, hyG⟩⟩
+    rw [← hfilter]
+    exact (convexHull_filter_mem_eq hGface).symm
   rw [hGfin]
   -- the tilted functional `l₁ + ε l₂` is maximal on `s` exactly at the points of `G`
   refine isExposed_convexHull_of_forall_le s _ l V ?_ ?_ ?_
