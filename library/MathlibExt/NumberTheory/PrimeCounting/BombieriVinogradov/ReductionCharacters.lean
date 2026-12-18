@@ -20,7 +20,9 @@ The residue-class error of Chebyshev's function is bounded through the orthogona
 characters, and the twisted Chebyshev functions of a character, of its primitive character and of
 the principal character are compared up to the prime powers dividing the modulus.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -36,7 +38,8 @@ a Dirichlet character $\chi$ modulo $q$ and $\chi_0$ for the principal character
 $$\Bigl|\psi(y; q, a) - \frac{y}{\varphi(q)}\Bigr| \le \frac{1}{\varphi(q)}
 \Bigl(|\psi(y, \chi_0) - y| + \sum_{\chi \ne \chi_0} |\psi(y, \chi)|\Bigr).$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28, display (4). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem residueError_le {q : ℕ} [NeZero q] {a : ℕ} (ha : a.Coprime q) (y : ℕ) :
     MetaMathlibExt.NumberTheory.PrimeCounting.bombieriVinogradovResidueError y q a ≤
       ((q.totient : ℝ))⁻¹ *
@@ -99,7 +102,8 @@ private theorem sum_biUnion_le_of_nonneg {ι α : Type*} [DecidableEq α] (s : F
 the sum of $\Lambda(n)$ over $1 \le n \le y$ with $\gcd(n, q) > 1$ is at most $q \log y$ (each
 prime $p \mid q$ contributes $\sum_{p^k \le y} \log p \le \log y$).
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem sum_vonMangoldt_not_coprime_le {q : ℕ} (hq0 : q ≠ 0) (y : ℕ) :
     ∑ n ∈ (Ioc 0 y).filter (fun n => ¬ n.Coprime q), Λ n ≤ q * Real.log y := by
   classical
@@ -167,7 +171,8 @@ with primitive character $\chi^*$ and a natural number $y$,
 $|\psi(y, \chi) - \psi(y, \chi^*)|$ is at most the sum of $\Lambda(n)$ over $1 \le n \le y$ with
 $\gcd(n, q) > 1$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem norm_psi_sub_primitive_le {q : ℕ} (χ : DirichletCharacter ℂ q) (y : ℕ) :
     ‖∑ n ∈ Ioc 0 y, χ n * (Λ n : ℂ) - ∑ n ∈ Ioc 0 y, χ.primitiveCharacter n * (Λ n : ℂ)‖ ≤
       ∑ n ∈ (Ioc 0 y).filter (fun n => ¬ n.Coprime q), Λ n := by
@@ -185,7 +190,8 @@ theorem norm_psi_sub_primitive_le {q : ℕ} (χ : DirichletCharacter ℂ q) (y :
 $\chi_0$ the principal character modulo $q$, $|\psi(y, \chi_0) - \psi(y)|$ is at most the sum of
 $\Lambda(n)$ over $1 \le n \le y$ with $\gcd(n, q) > 1$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem norm_psi_one_sub_le (q y : ℕ) :
     ‖∑ n ∈ Ioc 0 y, (1 : DirichletCharacter ℂ q) n * (Λ n : ℂ) -
         ∑ n ∈ Ioc 0 y, (1 : ℂ) * (Λ n : ℂ)‖ ≤

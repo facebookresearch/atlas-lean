@@ -29,16 +29,17 @@ No zero-free region and no explicit formula are used. With $\sigma = 1 + 1/\log 
 $F(s) = \sum_n a_n n^{-s}$ for $a_n = \chi(n)\Lambda(n)$ (resp. $\Lambda(n) - 1$), Perron's formula
 with the kernel $1/s^2$ and $k$ integrations by parts along $\operatorname{Re} s = \sigma$ bound
 $\sum_{n \le x} a_n \log(x/n)$ by $x (\log x)^{-k}$ times the size of $F^{(j)}$, $j \le k$, on that
-line; these derivatives are bounded uniformly in $\sigma > 1$ by $q^\varepsilon$ times a power of
-$\log(q(|t| + 3))$ (`exists_norm_iteratedDeriv_LSeries_twist_vonMangoldt_le`, which rests on
+line; these derivatives are bounded uniformly in $1 < \sigma \le 2$ by $q^\varepsilon$ times a power
+of $\log(q(|t| + 3))$ (`exists_norm_iteratedDeriv_LSeries_twist_vonMangoldt_le`, which rests on
 Siegel's theorem, and `exists_norm_iteratedDeriv_LSeries_vonMangoldt_sub_one_le`). Desmoothing
 with step $h = (\log x)^{-A-1}$ and the choices $k = \lceil 2A + 2 \rceil$,
 $\varepsilon = 1/(4B)$ give the results.
 
 ## References
 
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapters 17, 18, 21 and 22.
+* [H. Davenport, *Multiplicative Number Theory* (Chapters 18, 21 and
+  22)][davenport1980multiplicative]
+* [A. Walfisz, *Zur additiven Zahlentheorie. II*][walfisz1936additiven]
 -/
 
 @[expose] public section
@@ -194,9 +195,11 @@ private lemma sum_range_succ_eq_add_sum_Icc {M : Type*} [AddCommMonoid M] (f : â
 and $X_0$ such that $|\psi(x) - x| \le C x/(\log x)^A$ for all $x \ge X_0$, where
 $\psi(x) = \sum_{n \le x} \Lambda(n)$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 18 (with the stronger
-error $x \exp(-c\sqrt{\log x})$); the proof here uses Perron's formula with the kernel $1/s^2$
-on $\operatorname{Re} s = 1 + 1/\log x$ and integration by parts instead of a zero-free region. -/
+Source: [H. Davenport, *Multiplicative Number Theory* (Chapter 18)][davenport1980multiplicative];
+the proof here, by Perron's formula with the kernel $1/s^2$ on $\operatorname{Re} s = 1 + 1/\log x$
+and integration by parts instead of a zero-free region, is derived here.
+
+Source claims: the error there is the stronger $x \exp(-c\sqrt{\log x})$ for some $c > 0$. -/
 theorem primeNumberTheoremLogPowerError :
     PrimeNumberTheoremLogPowerError := by
   intro A hA
@@ -274,10 +277,13 @@ theorem primeNumberTheoremLogPowerError :
 /-- **Siegelâ€“Walfisz theorem for character sums.** For all $A, B > 0$ there are $C > 0$ and $X_0$
 such that $|\sum_{n \le x} \chi(n)\Lambda(n)| \le C x/(\log x)^A$ for every $x \ge X_0$, every
 $q$ with $1 \le q \le (\log x)^B$ and every non-principal Dirichlet character $\chi$ modulo $q$.
-The constant $C$ is ineffective (it comes from Siegel's theorem).
 
-Source: A. Walfisz, *Zur additiven Zahlentheorie II*, Math. Z. 40 (1936), 592-607;
-H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 22. -/
+Sources: [A. Walfisz, *Zur additiven Zahlentheorie. II*][walfisz1936additiven];
+[H. Davenport, *Multiplicative Number Theory* (Chapter 22)][davenport1980multiplicative]; the proof
+here, which rests on Siegel's theorem and so gives no computable $C$, is derived here.
+
+Source claims: the saving there is the stronger $\exp(-c\sqrt{\log x})$, with $c > 0$ depending
+on $B$. -/
 theorem siegelWalfiszCharacterBound :
     SiegelWalfiszCharacterBound := by
   intro A B hA hB

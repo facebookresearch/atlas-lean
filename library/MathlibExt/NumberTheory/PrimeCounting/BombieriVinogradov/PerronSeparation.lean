@@ -30,8 +30,9 @@ the truncated Perron formula, at the cost of an integral over $t \in [-T, T]$ of
 the two Dirichlet polynomials $\sum_m \alpha_m m^{-c-it}$ and $\sum_n \beta_n n^{-c-it}$, plus an
 explicit error. We also bound the integral of the Perron weight $1/|c + it|$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapters 17
-and 28.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapters 17 and 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -135,11 +136,11 @@ $$\Bigl|\sum_{\substack{m \in I,\ n \in J \\ mn \le Y}} \alpha_m \beta_n\Bigr|
 \le \frac{e^2}{2\pi} \int_{-T}^{T} \Bigl|\sum_{m \in I} \alpha_m m^{-s}\Bigr|
 \Bigl|\sum_{n \in J} \beta_n n^{-s}\Bigr| \frac{dt}{|s|}
 + \frac{3 e^2 x^2}{\pi T} \sum_{m \in I} |\alpha_m| \sum_{n \in J} |\beta_n|.$$
-The condition $mn \le Y$ is detected by the truncated Perron formula applied to
-$(Y + \tfrac12)/(mn)$, which stays at logarithmic distance at least $1/(3x^2)$ from $1$.
+The proof detects the condition $mn \le Y$ by the truncated Perron formula applied to
+$(Y + \tfrac12)/(mn)$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 17 (the
-truncated Perron formula) and Chapter 28 (its use for the bilinear sums). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapters 17 and 28)][davenport1980multiplicative]; the explicit constants are derived here. -/
 theorem norm_bilinear_sum_le_perron {x : ℕ} (hx : 2 ≤ x) (I J : Finset ℕ)
     (hI : ∀ m ∈ I, 1 ≤ m ∧ m ≤ x) (hJ : ∀ n ∈ J, 1 ≤ n ∧ n ≤ x)
     (α β : ℕ → ℂ) {Y : ℕ} (hY : Y ≤ x) {c T : ℝ} (hc : 0 < c) (hcx : c * Real.log x ≤ 1)
@@ -304,12 +305,13 @@ theorem norm_bilinear_sum_le_perron {x : ℕ} (hx : 2 ≤ x) (I J : Finset ℕ)
   exact (norm_sub_le _ _).trans (add_le_add hmainb herrb)
 
 /-- **The Perron weight integral.** For real numbers $c > 0$ and $T \ge 0$,
-$$\int_{-T}^{T} \frac{dt}{|c + it|} = 2 \operatorname{arsinh}(T/c)
-\le 2 \log\Bigl(\frac{2T}{c} + 1\Bigr).$$
+$$\int_{-T}^{T} \frac{dt}{|c + it|} \le 2 \log\Bigl(\frac{2T}{c} + 1\Bigr).$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28. -/
+Source: derived here. -/
 theorem integral_one_div_norm_le {c T : ℝ} (hc : 0 < c) (hT : 0 ≤ T) :
     ∫ t in (-T)..T, 1 / ‖(c : ℂ) + t * Complex.I‖ ≤ 2 * Real.log (2 * T / c + 1) := by
+  -- Since `arsinh (t / c)` is an antiderivative of `1 / |c + it|`, the integral equals
+  -- `2 * arsinh (T / c) = 2 * log (T / c + √(1 + (T / c)²))`, and `√(1 + u²) ≤ 1 + u` for `u ≥ 0`.
   have hnorm : ∀ t : ℝ, ‖(c : ℂ) + t * Complex.I‖ = c * √(1 + (t / c) ^ 2) := by
     intro t
     rw [Complex.norm_add_mul_I]

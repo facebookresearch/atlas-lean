@@ -76,8 +76,8 @@ and a natural number $x_0$ such that every natural number $x \ge x_0$ satisfies
 $S(x, A) \le C x / (\log x)^A$, where $S(x, A)$ is the Bombieri–Vinogradov sum
 `bombieriVinogradovSum`.
 
-Source: S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets
-of Moduli*, arXiv:math/0602116, display (1.1). -/
+Source: [S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets of Moduli*
+(§1, (1.1))][baier2006sparsemoduli]. -/
 def BombieriVinogradovBound : Prop :=
   ∀ A : ℝ, 0 < A → ∃ (C : ℝ) (x₀ : ℕ), 0 < C ∧ ∀ x : ℕ, x₀ ≤ x →
     bombieriVinogradovSum x A ≤

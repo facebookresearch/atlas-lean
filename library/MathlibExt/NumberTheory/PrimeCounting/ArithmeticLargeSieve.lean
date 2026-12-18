@@ -874,9 +874,9 @@ $$
 \le \frac{q}{\varphi(q)}\,|S|.
 $$
 
-Source: Montgomery–Vaughan, *The large sieve* (1973), Corollary 1 and Lemma 3,
-equations (2.7) and (3.2), lines 322–461. The Farey fractions are weighted by
-the denominator-dependent spacing from `weightedLargeSieve`.
+Source: [H. L. Montgomery and R. C. Vaughan, *The large sieve*][montgomery1973largesieve]. The
+Farey fractions are weighted by the denominator-dependent spacing from `weightedLargeSieve`; the
+specialization to primes $qn + a$ is made here.
 -/
 public theorem arithmeticLargeSieve_progression (N z q a : ℕ) (hz : 0 < z)
     (hq : 0 < q) (S : Finset ℕ) (hS : S ⊆ Finset.range N)

@@ -34,8 +34,8 @@ For a real character (`χ^2 = 1`) the point `s = 1` is handled by Siegel's theor
 
 ## References
 
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapters 13, 14 and 21.
+* [H. Davenport, *Multiplicative Number Theory* (Chapters 13, 14 and
+  21)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -540,11 +540,13 @@ private lemma lip_one {C : ℝ} (hC : UB C) {t : ℝ} (ht : 1 ≤ |t|) {σ σ' :
 
 /-- **Lower bound for non-principal `L`-functions right of `Re s = 1`.** For every
 $\varepsilon > 0$ there are $c > 0$ and $K$ such that for every non-principal Dirichlet character
-$\chi$ modulo $q$ and every $s$ with $1 < \operatorname{Re} s \le 2$,
+$\chi$ modulo $q \ge 1$ and every $s$ with $1 < \operatorname{Re} s \le 2$,
 $$c q^{-\varepsilon} \le \log\bigl(q(|\operatorname{Im} s| + 3)\bigr)^K |L(s, \chi)|.$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapters 14 and 21 (the
-inequality $3 + 4\cos\theta + \cos 2\theta \ge 0$ and Siegel's theorem). -/
+Source: derived here, from the inequality $3 + 4\cos\theta + \cos 2\theta \ge 0$ as used in
+[H. Davenport, *Multiplicative Number Theory* (Chapter 14)][davenport1980multiplicative] and from
+Siegel's theorem (`siegel`;
+[H. Davenport, *Multiplicative Number Theory* (Chapter 21)][davenport1980multiplicative]). -/
 theorem exists_le_norm_LFunction {ε : ℝ} (hε : 0 < ε) : ∃ c K : ℝ, 0 < c ∧
     ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ s : ℂ, 1 < s.re → s.re ≤ 2 →
       c * (q : ℝ) ^ (-ε) ≤ Real.log ((q : ℝ) * (|s.im| + 3)) ^ K * ‖LFunction χ s‖ := by
@@ -592,7 +594,8 @@ theorem exists_le_norm_LFunction {ε : ℝ} (hε : 0 < ε) : ∃ c K : ℝ, 0 < 
 such that $c \le \log(|\operatorname{Im} s| + 3)^K |\zeta(s)|$ for every $s$ with
 $1 < \operatorname{Re} s \le 2$ and $|\operatorname{Im} s| \ge 1$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 13. -/
+Source: derived here, from the inequality $3 + 4\cos\theta + \cos 2\theta \ge 0$ as used in
+[H. Davenport, *Multiplicative Number Theory* (Chapter 13)][davenport1980multiplicative]. -/
 theorem exists_le_norm_riemannZeta : ∃ c K : ℝ, 0 < c ∧
     ∀ s : ℂ, 1 < s.re → s.re ≤ 2 → 1 ≤ |s.im| →
       c ≤ Real.log (|s.im| + 3) ^ K * ‖riemannZeta s‖ := by

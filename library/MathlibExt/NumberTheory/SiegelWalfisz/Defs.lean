@@ -20,7 +20,10 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 * `PrimeNumberTheoremLogPowerError`: the prime number theorem for Chebyshev's function with a
   power-of-logarithm saving.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapters 18 and 22.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapters 18 and 22)][davenport1980multiplicative]
+* [A. Walfisz, *Zur additiven Zahlentheorie. II*][walfisz1936additiven]
 -/
 
 @[expose] public section
@@ -34,8 +37,11 @@ character $\chi$ modulo $q$,
 $$\Bigl|\sum_{n \le x} \chi(n) \Lambda(n)\Bigr| \le \frac{C x}{(\log x)^A},$$
 where $\Lambda$ is the von Mangoldt function.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 22, display (4)
-(stated there with the stronger saving $\exp(-c \sqrt{\log x})$). -/
+Sources: [A. Walfisz, *Zur additiven Zahlentheorie. II*][walfisz1936additiven];
+[H. Davenport, *Multiplicative Number Theory* (Chapter 22)][davenport1980multiplicative].
+
+Source claims: the saving there is the stronger $\exp(-c \sqrt{\log x})$, with $c > 0$ depending
+on $B$, in place of $(\log x)^{-A}$. -/
 def SiegelWalfiszCharacterBound : Prop :=
   ∀ A B : ℝ, 0 < A → 0 < B → ∃ C X₀ : ℝ, 0 < C ∧ ∀ x : ℝ, X₀ ≤ x →
     ∀ (q : ℕ) (χ : DirichletCharacter ℂ q), 1 ≤ q → (q : ℝ) ≤ Real.log x ^ B → χ ≠ 1 →
@@ -47,8 +53,10 @@ there are real numbers $C > 0$ and $X_0$ such that every real $x \ge X_0$ satisf
 $$\Bigl|\sum_{n \le x} \Lambda(n) - x\Bigr| \le \frac{C x}{(\log x)^A},$$
 where $\Lambda$ is the von Mangoldt function.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 18, display (2)
-(stated there with the stronger saving $\exp(-c \sqrt{\log x})$). -/
+Source: [H. Davenport, *Multiplicative Number Theory* (Chapter 18)][davenport1980multiplicative].
+
+Source claims: the saving there is the stronger $\exp(-c \sqrt{\log x})$ for some $c > 0$, in
+place of $(\log x)^{-A}$. -/
 def PrimeNumberTheoremLogPowerError : Prop :=
   ∀ A : ℝ, 0 < A → ∃ C X₀ : ℝ, 0 < C ∧ ∀ x : ℝ, X₀ ≤ x →
     |∑ n ∈ Finset.range (⌊x⌋₊ + 1), ArithmeticFunction.vonMangoldt n - x| ≤

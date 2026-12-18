@@ -34,7 +34,9 @@ The hyperbolic condition $mn \le y$ in a bilinear form is separated by the trunc
 formula, and the resulting bilinear forms are bounded by the multiplicative large sieve,
 uniformly in the cut-off $y \le x$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -97,7 +99,8 @@ a_m b_n \chi(mn)\Bigr| \le C \log x
 + \frac{1}{x} \sum_m |a_m| \sum_n |b_n|,$$
 where $\sum^*$ runs over the primitive characters modulo $q$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 def BilinearMaximalBound (C : ℝ) : Prop :=
   ∀ (Q x M₁ M N₁ N : ℕ), 1 ≤ Q → Q ≤ x → 2 ≤ x → M₁ + M ≤ x → N₁ + N ≤ x →
   ∀ (a b : ℕ → ℂ) (Y : (q : ℕ) → DirichletCharacter ℂ q → ℕ), (∀ q χ, Y q χ ≤ x) →
@@ -123,8 +126,8 @@ a_m b_n \chi(mn)\Bigr| \le C \log x
 + \frac{1}{x} \sum_m |a_m| \sum_n |b_n|,$$
 where $\sum^*$ runs over the primitive characters modulo $q$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28, the estimate of the
-bilinear sum $S_4$ via the lemma on $\int_{-T}^{T} e^{i \alpha t} \sin(\beta t)\,dt/(\pi t)$. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit constants are derived here. -/
 theorem bilinear_maximal_largeSieve : ∃ C : ℝ, 0 < C ∧ BilinearMaximalBound C := by
   refine ⟨11 * Real.exp 2 / Real.pi, by positivity, ?_⟩
   unfold BilinearMaximalBound

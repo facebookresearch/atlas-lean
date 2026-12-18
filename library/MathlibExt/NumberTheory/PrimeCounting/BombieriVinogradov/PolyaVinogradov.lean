@@ -29,7 +29,9 @@ over an interval to geometric sums, each bounded by $2/|e(b/q) - 1| \le 1/\sin(\
 Jordan's inequality and $|\tau(\bar\chi)| = \sqrt q$ then give the bound
 $\sqrt q\,(1 + \log q)$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 23.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 23)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -162,9 +164,10 @@ end Fourier
 character modulo $q$. For all natural numbers $M$ and $N$,
 $$\Bigl|\sum_{M < n \le N} \chi(n)\Bigr| \le \sqrt{q}\,(1 + \log q).$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 23, display (1), which
-states the bound as $\ll \sqrt{q} \log q$ with an unspecified constant; the explicit constant
-$\sqrt{q}\,(1 + \log q)$ here comes from the same Gauss sum argument with Jordan's inequality. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 23)][davenport1980multiplicative], with an unspecified constant; the explicit
+constant $\sqrt{q}\,(1 + \log q)$ is derived here by the same Gauss sum argument with Jordan's
+inequality. -/
 theorem norm_sum_Ioc_le_of_isPrimitive {q : ℕ} (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (M N : ℕ) :
     ‖∑ n ∈ Finset.Ioc M N, χ n‖ ≤ Real.sqrt q * (1 + Real.log q) := by

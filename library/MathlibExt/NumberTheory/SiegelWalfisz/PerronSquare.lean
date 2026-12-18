@@ -31,11 +31,6 @@ Fourier transform is $1/(\sigma + 2\pi i w)^2$. Integrating a Dirichlet series a
 term by term (dominated by $\sum_n |a_n| n^{-\sigma}$) gives `sum_mul_log_eq_integral`:
 $$\sum_{1 \le n \le x} a_n \log\frac{x}{n} =
 \frac{x^\sigma}{2\pi}\int_{\mathbb{R}} F(\sigma + it)\frac{x^{it}}{(\sigma + it)^2}\,dt.$$
-
-## References
-
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapter 17.
 -/
 
 @[expose] public section
@@ -229,7 +224,8 @@ $F(s) = \sum_n a_n n^{-s}$ converges absolutely at $\sigma$, then for every $x >
 $$\sum_{1 \le n \le x} a_n \log\frac{x}{n} =
 \frac{x^\sigma}{2\pi} \int_{\mathbb{R}} F(\sigma + it) \frac{x^{it}}{(\sigma + it)^2}\,dt.$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 17. -/
+Source: derived here, by Fourier inversion for $u \mapsto u e^{-\sigma u}$ on $u > 0$ and termwise
+integration. -/
 theorem sum_mul_log_eq_integral {a : ℕ → ℂ} {σ : ℝ} (hσ : 0 < σ) (ha : LSeriesSummable a σ)
     {x : ℝ} (hx : 0 < x) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, a n * (Real.log (x / n) : ℂ) =

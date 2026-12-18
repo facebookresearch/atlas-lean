@@ -15,8 +15,8 @@ import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.ReductionCharact
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.ReductionDyadic
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.ReductionPrimitive
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.TotientReciprocal
+import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.TypeOne
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Tactic
 
 /-!
@@ -27,7 +27,9 @@ with a power-of-logarithm error (for the principal characters), to the Siegel–
 primitive characters of small conductor) and to the maximal large-sieve estimate
 `primitive_psi_maximal` (for primitive characters of large conductor, summed dyadically).
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -286,11 +288,7 @@ private theorem piErr_le (x : ℕ) {A C X₀ : ℝ} (hA : 0 < A) (hC : 0 < C)
       (le_add_of_nonneg_right (by positivity)))
   · push Not at hys
     have h7 : ∑ n ∈ Ioc 0 y, Λ n ≤ 7 * y := by
-      have h := Chebyshev.psi_le_const_mul_self (x := (y : ℝ)) (Nat.cast_nonneg y)
-      simp only [Chebyshev.psi, Nat.floor_natCast] at h
-      have hl : Real.log 4 ≤ 3 := by
-        linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)]
-      nlinarith [Nat.cast_nonneg (α := ℝ) y]
+      linarith [sum_vonMangoldt_le y, Nat.cast_nonneg (α := ℝ) y]
     have h0 : 0 ≤ ∑ n ∈ Ioc 0 y, Λ n := sum_nonneg fun _ _ => vonMangoldt_nonneg
     have : |∑ n ∈ Ioc 0 y, Λ n - y| ≤ 8 * Real.sqrt x := by
       rw [abs_le]; constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) y]
@@ -327,11 +325,7 @@ private theorem charMax_le_of_small (x d : ℕ) (ψ : DirichletCharacter ℂ d) 
       (le_add_of_nonneg_right (by positivity)))
   · push Not at hys
     have h7 : ∑ n ∈ Ioc 0 y, Λ n ≤ 7 * y := by
-      have h := Chebyshev.psi_le_const_mul_self (x := (y : ℝ)) (Nat.cast_nonneg y)
-      simp only [Chebyshev.psi, Nat.floor_natCast] at h
-      have hl : Real.log 4 ≤ 3 := by
-        linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)]
-      nlinarith [Nat.cast_nonneg (α := ℝ) y]
+      linarith [sum_vonMangoldt_le y, Nat.cast_nonneg (α := ℝ) y]
     calc ‖∑ n ∈ Ioc (0 : ℕ) y, ψ (n : ZMod d) * (Λ n : ℂ)‖
         ≤ ∑ n ∈ Ioc (0 : ℕ) y, Λ n := by
           refine (norm_sum_le _ _).trans (sum_le_sum fun n _ => ?_)
@@ -528,13 +522,17 @@ private theorem eventually_large (A XP XS : ℝ) : ∃ N : ℕ, ∀ x : ℕ, N �
         rw [← Real.rpow_add hx0]; norm_num
 
 open Classical in
-/-- **Bombieri–Vinogradov theorem from the Siegel–Walfisz theorem.** The prime number theorem with
-a power-of-logarithm error term and the Siegel–Walfisz bound for non-principal characters imply
-the Bombieri–Vinogradov bound: for every $A > 0$ there are $C > 0$ and $x_0$ with
-$\sum_{q \le \sqrt{x}/(\log x)^{A + 5}} \max_{y \le x} \max_{(a, q) = 1}
-|\psi(y; q, a) - y/\varphi(q)| \le C x/(\log x)^A$ for all $x \ge x_0$.
+/-- **Bombieri–Vinogradov theorem from the Siegel–Walfisz theorem.** If the prime number theorem
+with a power-of-logarithm error term (`PrimeNumberTheoremLogPowerError`) and the Siegel–Walfisz
+bound for non-principal characters (`SiegelWalfiszCharacterBound`) hold, then so does the
+Bombieri–Vinogradov bound `BombieriVinogradovBound`: for every real $A > 0$ there are a real
+$C > 0$ and a natural number $x_0$ such that every natural number $x \ge x_0$ satisfies
+$S(x, A) \le C x/(\log x)^A$, where $S(x, A)$ is the sum, over the integers $q$ with
+$1 \le q \le x$ and $q \le \sqrt{x}/(\log x)^{A + 5}$, of the maximum of
+$|\psi(y; q, a) - y/\varphi(q)|$ over the natural numbers $y \le x$ and $a < q$ coprime to $q$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28, Theorem. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem bombieriVinogradovBound_of_siegelWalfisz (hPNT : PrimeNumberTheoremLogPowerError)
     (hSW : SiegelWalfiszCharacterBound) : BombieriVinogradovBound := by
   intro A hA

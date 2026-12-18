@@ -41,8 +41,7 @@ of $\log(|\operatorname{Im} s| + 3)$ in the strip $1 < \operatorname{Re} s \le 2
 
 ## References
 
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapters 13 and 18.
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 13)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -263,7 +262,12 @@ private lemma bound_small_im (k : ℕ) : ∃ B : ℝ, 0 ≤ B ∧
 $C > 0$ and $K$ such that the Dirichlet series $F(s) = \sum_n (\Lambda(n) - 1) n^{-s}$ satisfies
 $|F^{(k)}(s)| \le C \log(|\operatorname{Im} s| + 3)^K$ for $1 < \operatorname{Re} s \le 2$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapters 13 and 18. -/
+Source: derived here, from `exists_norm_iteratedDeriv_logDeriv_le`, the partial-summation bounds
+`exists_norm_iteratedDeriv_LFunction_le` and the lower bound `exists_le_norm_riemannZeta`, which
+uses the inequality $3 + 4\cos\theta + \cos 2\theta \ge 0$ as in
+[H. Davenport, *Multiplicative Number Theory* (Chapter 13)][davenport1980multiplicative], for
+$|\operatorname{Im} s| \ge 1$; for $|\operatorname{Im} s| \le 1$, from the holomorphic continuation
+of $F$ across $s = 1$. -/
 theorem exists_norm_iteratedDeriv_LSeries_vonMangoldt_sub_one_le (k : ℕ) : ∃ C K : ℝ, 0 < C ∧
     ∀ s : ℂ, 1 < s.re → s.re ≤ 2 →
       ‖iteratedDeriv k (LSeries (fun n => (Λ n : ℂ) - 1)) s‖ ≤ C * Real.log (|s.im| + 3) ^ K := by

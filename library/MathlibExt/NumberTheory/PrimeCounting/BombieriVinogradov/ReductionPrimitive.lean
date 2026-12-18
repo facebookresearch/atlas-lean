@@ -21,7 +21,9 @@ Every Dirichlet character is induced by a unique primitive character; sums over 
 characters of all moduli up to $Q$, weighted by $1/\varphi(q)$, are bounded by sums over primitive
 characters.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -34,7 +36,8 @@ open Finset
 Dirichlet character $\chi$ modulo $q$ to the pair (conductor of $\chi$, primitive character of
 $\chi$) is injective.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 5. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 5)][davenport1980multiplicative]. -/
 theorem primitiveSigma_injective (q : ℕ) [NeZero q] :
     Function.Injective (fun χ : DirichletCharacter ℂ q =>
       (⟨χ.conductor, χ.primitiveCharacter⟩ : Σ d, DirichletCharacter ℂ d)) := by
@@ -51,7 +54,8 @@ $$\sum_{\chi \bmod q,\ \chi \ne \chi_0} G(\chi^*) \le \sum_{d \mid q,\ d \ge 2}\
 \sideset{}{^*}\sum_{\psi \bmod d} G(d, \psi),$$
 where $\chi^*$ is the primitive character (with its conductor) inducing $\chi$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem sum_nontrivial_le_sum_primitive {q : ℕ} [NeZero q]
     (G : (Σ d, DirichletCharacter ℂ d) → ℝ) (hG : ∀ s, 0 ≤ G s) :
     ∑ χ ∈ univ.filter (fun χ : DirichletCharacter ℂ q => χ ≠ 1),
@@ -77,7 +81,8 @@ theorem sum_nontrivial_le_sum_primitive {q : ℕ} [NeZero q]
 /-- **Reciprocal totients over multiples.** For natural numbers $d \ge 1$ and $Q$,
 $\sum_{q \le Q,\ d \mid q} 1/\varphi(q) \le \varphi(d)^{-1} \sum_{k \le Q} 1/\varphi(k)$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem sum_dvd_inv_totient_le {d : ℕ} (hd : 0 < d) (Q : ℕ) :
     ∑ q ∈ (Icc 1 Q).filter (fun q => d ∣ q), (1 : ℝ) / q.totient ≤
       (1 / d.totient) * ∑ k ∈ Icc 1 Q, (1 : ℝ) / k.totient := by
@@ -117,7 +122,8 @@ $$\sum_{q \le Q} \frac{1}{\varphi(q)} \sum_{\chi \bmod q,\ \chi \ne \chi_0} G(\c
 \sideset{}{^*}\sum_{\psi \bmod d} G(d, \psi),$$
 where $\chi^*$ is the primitive character (with its conductor) inducing $\chi$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 theorem sum_moduli_le_sum_primitive (Q : ℕ)
     (G : (Σ d, DirichletCharacter ℂ d) → ℝ) (hG : ∀ s, 0 ≤ G s) :
     ∑ q ∈ Icc 1 Q, (1 : ℝ) / q.totient *

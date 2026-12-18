@@ -25,11 +25,6 @@ $1/h$ and an error of size $h \cdot \max|a_n| \cdot x$ (`norm_sum_le_of_sum_mul_
 Combined with `exists_norm_sum_mul_log_le` on the line $\operatorname{Re} s = 1 + 1/\log x$, this
 turns uniform bounds for the derivatives of a Dirichlet series right of $\operatorname{Re} s = 1$
 into a bound for its partial sums (`exists_norm_sum_le_of_iteratedDeriv_le`).
-
-## References
-
-* H. Davenport, *Multiplicative Number Theory*, 3rd ed., Graduate Texts in Mathematics 74,
-  Springer, 2000, Chapter 17.
 -/
 
 @[expose] public section
@@ -141,8 +136,9 @@ Then
 $$\Bigl|\sum_{1 \le n \le x} a_n\Bigr| \le \frac{C x M \log(3Q)^K}{h (\log x)^k} +
 (\log x + 2)\bigl((e^h - 1)x + 1\bigr).$$
 
-Source: Perron's formula with the kernel $1/s^2$, integration by parts and desmoothing;
-compare H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 17. -/
+Source: derived here, from Perron's formula with the kernel $1/s^2$ (`sum_mul_log_eq_integral`),
+integration by parts (`exists_norm_sum_mul_log_le`) and desmoothing
+(`norm_sum_le_of_sum_mul_log`). -/
 theorem exists_norm_sum_le_of_iteratedDeriv_le (k : ℕ) {K : ℝ} (hK : 0 ≤ K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : ℕ → ℂ) (Q M x h : ℝ), 1 ≤ Q → 0 ≤ M → Real.exp 1 ≤ x → 0 < h →
       h ≤ 1 → (∀ n : ℕ, ‖a n‖ ≤ Real.log n + 1) →

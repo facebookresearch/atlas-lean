@@ -10,6 +10,7 @@ module
 
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.PolyaVinogradov
+import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.Vaughan
 import MathlibExt.NumberTheory.SiegelWalfisz.Main
 
 open MetaMathlibExt.NumberTheory.PrimeCounting MathlibExt.NumberTheory.SiegelWalfisz
@@ -41,3 +42,29 @@ example {q : ℕ} (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q) (hχ : χ.IsPri
     ‖∑ n ∈ Finset.Ioc 0 N, χ n‖ ≤ Real.sqrt q * (1 + Real.log q) :=
   MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.norm_sum_Ioc_le_of_isPrimitive
     hq χ hχ 0 N
+
+-- Vaughan's Type I coefficient at `W = 2`, `t = 4`: of the divisors `1, 2, 4`, only `b = 2` has
+-- `b ≤ 2` and `4 / b ≤ 2`, so the coefficient is `μ(2) Λ(2) = -log 2`.
+example : MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeICoeff 2 4 =
+    -Real.log 2 := by
+  rw [MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeICoeff,
+    show Nat.divisors 4 = {1, 2, 4} by decide]
+  simp [ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_two,
+    ArithmeticFunction.moebius_apply_prime Nat.prime_two]
+
+-- Vaughan's Type II coefficient just above the cut-off: the divisor `2 > 1` of `2` gives `μ(2)`.
+example : MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeIICoeff 1 2 = -1 := by
+  rw [MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeIICoeff,
+    Nat.Prime.divisors Nat.prime_two]
+  simp [ArithmeticFunction.moebius_apply_prime Nat.prime_two]
+
+-- At the cut-off itself no divisor of `2` exceeds `W = 2`, so the Type II coefficient vanishes.
+example : MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeIICoeff 2 2 = 0 := by
+  rw [MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeIICoeff,
+    Nat.Prime.divisors Nat.prime_two]
+  simp
+
+-- At `m = 0` the divisor set is empty, so the Type II coefficient is `0` for every cut-off.
+example (W : ℕ) :
+    MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeIICoeff W 0 = 0 := by
+  simp [MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.vaughanTypeIICoeff]
