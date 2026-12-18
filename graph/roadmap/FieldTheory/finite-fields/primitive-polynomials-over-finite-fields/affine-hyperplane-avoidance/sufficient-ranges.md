@@ -19,18 +19,24 @@ Thus a single nonzero $\alpha$ of order $q^n-1$ avoids every $A_i$. The ranges a
 
 ## Depends on
 
+
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the finite fields. The [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) is taken in $E^\times$, which has $q^n-1$ elements; here *primitive* means multiplicative order $q^n-1$, not just generation as a field extension. This is the same order condition as in [Order of the root of a primitive polynomial](../root-order-of.md).
 - A [Submodule](../../../../Algebra/modules/submodule.md) of $E$ over $\mathbb F_q$ is a linear subspace; in a [Hyperplane arrangement](../../../../Combinatorics/partially-ordered-sets/m-bius-algebras-and-flag-vectors/is-hyperplane-arrangement.md) in this vector space, each hyperplane is a translate of a codimension-one subspace, and the affine dimension of a nonempty intersection is the dimension of its direction subspace.
+- [The avoidance set of affine hyperplanes](hyperplane-avoidance-set.md)
 
 ## Proof depends on
+
 
 - Inclusion–exclusion expresses the sum of a nontrivial multiplicative character on the complement in terms of sums on the intersections, to which Lemma 2.3 applies in their prescribed dimensions (Theorem 3.1, v1, pp. 4–5).
 - Summing the primitive-element indicator of Lemma 2.1, which weights characters by their orders using the [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) and [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md), yields the lower bound of Theorem 3.2 for the number of generators in the complement (v1, pp. 3, 5–6).
 - In §3.1 the authors use estimates for the number of squarefree divisors of $q^n-1$ to obtain positivity for large $n$ and use explicit inequalities and finite computations for the remaining cases covered by the theorem (v1, pp. 6–7).
+- [Cardinality of the avoidance set in general position](avoidance-set-cardinality.md)
+- [Inclusion–exclusion for a character sum on the avoidance set](avoidance-character-inclusion-exclusion.md)
+- [A totient test for a positive primitive-element count](totient-test-for-primitive-avoidance.md)
 
 ## Expansion
 
-Represent the complement by simultaneous nonmembership in the $n$ hyperplanes, and use positivity of the primitive-element count in each stated range.
+Use the avoidance set for simultaneous nonmembership. To establish positivity across the stated ranges, apply the affine-space character estimate (Lemma 2.3) to the intersection sums to obtain Theorem 3.1, then use the primitive-element indicator (Lemma 2.1) to obtain the count bound in Theorem 3.2. Use the squarefree-divisor estimates to verify §3.1, inequality (2), for all sufficiently large degrees at each of $q=7,8,9$ and to justify the ranges in Table 1. For the remaining prime powers $q\ge 11$ and degrees $n\ge 2$ outside Table 1, verify that each pair other than $(13,4)$, $(11,4)$, $(11,6)$, and $(11,12)$ satisfies either the positive lower-bound test of §3.1(a) or the totient test of §3.1(b). Those four pairs are exclusions from the stated guarantee, not counterexamples.
 
 ## Related results
 
