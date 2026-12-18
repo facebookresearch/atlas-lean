@@ -8,18 +8,23 @@ $$\frac1T\int_0^T x_i(t)\, dt \to z_i \qquad (T \to \infty,\ i = 1, \dots, n)$$
 
 ## Depends on
 
+
 - [Rest points in the interior are equalizers](is-rest-point-iff.md)
 - [Solution of the replicator equation](is-solution.md)
 - [Rest point of the replicator equation](is-rest-point.md)
 - [Generalized Lotka–Volterra vector field](../replicator-and-lotka-volterra-equivalence/lv-field.md)
+- [Permanence of the replicator equation](evolutionary-game-and-replicator-dynamics/replicator-permanence.md)
 
 ## Expansion
 
-1. Permanence of the replicator equation, interior rest points as solutions of $(Ax)_1 = \dots = (Ax)_n$, $\sum_i x_i = 1$.
-2. The integration argument: $\frac1T(\log x_i(T) - \log x_i(0)) \to 0$ for an orbit bounded away from the boundary, so every accumulation point $\bar x$ of the time averages satisfies $(A\bar x)_i = (A\bar x)_j$ for all $i, j$.
-3. Uniqueness of the interior rest point under permanence, and convergence of the time averages.
-4. The Lotka–Volterra form for periodic and for compactly contained orbits.
-5. Volterra's averages for the predator–prey system, and Volterra's third law: harvesting that reduces both growth rates in proportion to the populations raises the average prey and lowers the average predator.
+1. For an interior replicator orbit bounded away from the boundary, show that $T^{-1}(\log x_i(T)-\log x_i(0))\to 0$ for each coordinate $i$. Integrate the differences of logarithmic growth rates to show that every accumulation point $\bar x$ of the time averages satisfies $(A\bar x)_i=(A\bar x)_j$ for all coordinates $i,j$.
+2. Under permanence, prove existence of an interior rest point and convergence of all interior time averages. For uniqueness, apply permanence to the constant solution at each interior rest point, then use the linear equalizer equations to show that two distinct interior rest points would yield interior rest points arbitrarily close to the boundary, contradicting containment in the common compact set.
+3. Establish the exact period-average identity for positive periodic Lotka–Volterra orbits and the limiting average identity for orbits contained in a compact subset of the open orthant, under the target's invertibility and interior-equilibrium hypotheses.
+4. Establish Volterra's period averages in the predator–prey system and the third law: proportional harvesting of both populations raises mean prey abundance and lowers mean predator abundance.
+
+## Proof depends on
+
+- [A rest point gives a constant solution of the replicator equation](is-solution-const.md)
 
 ## Sources
 
