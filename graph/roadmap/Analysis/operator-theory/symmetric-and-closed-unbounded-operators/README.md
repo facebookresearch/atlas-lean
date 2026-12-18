@@ -3,6 +3,7 @@
 Operators defined on a subspace of a complex Hilbert space: symmetric operators and their quadratic forms, closable operators, closures and graph norms, essentially self-adjoint operators and cores, and the basic calculus of adjoints (closedness, double adjoints, inverses and boundedness).
 
 - [Symmetric operator](symmetric-operator.md)
+- [Endpoint domain of the associated Legendre operator](endpoint-domain-of-the-associated-legendre-operator.md)
 - [Kernel of the adjoint of a densely defined operator](kernel-of-the-adjoint.md)
 - [Extending a densely defined operator shrinks its adjoint](adjoint-reverses-inclusion.md)
 - [A densely defined operator is symmetric exactly when its quadratic form is real](symmetric-iff-real-quadratic-form.md)

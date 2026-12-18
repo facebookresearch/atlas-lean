@@ -42,8 +42,7 @@ trap 'rm -f "$modules" "${roots:-}"; if [[ -n "${parts:-}" ]]; then rm -rf -- "$
 roots="$(mktemp "${TMPDIR:-/tmp}/atlas-audited-libraries.XXXXXX")"
 
 # The libraries scripts/checks/audit_compiled_modules.py audits, one per line. They include the
-# five that the "Dump declaration dependencies" step of .github/workflows/blueprint-pages.yml
-# imports, which scripts/checks/list_v2_modules.sh lists by default.
+# five that scripts/checks/list_v2_modules.sh lists by default.
 python3 - "$roots" <<'PY' || {
 import re
 import sys
@@ -87,10 +86,11 @@ root = Path(".")
 modules = Path(sys.argv[1]).read_text(encoding="utf-8").split("\n")
 if modules[-1] == "":
     modules.pop()
-listed = {module.replace(".", "/") + ".lean" for module in modules}
+listed = {"/".join([audit.source_dir(module.split(".")[0]), *module.split(".")[1:]]) + ".lean"
+          for module in modules}
 # The paths audit.inventory reads its module names from.
 walked = {path.relative_to(root).as_posix(): path
-          for library in audit.ROOTS for path in (root / library).rglob("*.lean")}
+          for library in audit.ROOTS for path in (root / audit.source_dir(library)).rglob("*.lean")}
 problems = [f"{path} is not tracked by Git, but the compiled audit reads it; add it, or "
             "remove it." for path in sorted(walked.keys() - listed)]
 problems += [f"{path} is tracked by Git, but the compiled audit's walk of its libraries does "
