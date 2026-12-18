@@ -4,12 +4,18 @@ The analytic curve $X=\{(z,w)\in\mathbb C^2:w^2=z(z-1)^2\}$ is irreducible in $\
 
 ## Depends on
 
+
 - [Reducibility and irreducibility of an analytic set germ](reducibility-of-an-analytic-set-germ.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Global irreducibility of an analytic subset](global-analytic-irreducibility.md)
 
 ## Expansion
 
-Attach the local square-root branch used for the two graphs in Example 6.7.2 (see also §6.3, p. 177), and the connected-regular-locus criterion stated on p. 194, whose hypersurface proof is posed in Exercise 6.7.3, p. 193.
+Prove the connected-regular-locus criterion for analytic hypersurfaces: irreducibility in the ambient domain is equivalent to connectedness of the regular locus. Lebl states the general criterion in §6.7, p. 194, and assigns the hypersurface proof in Exercise 6.7.3, p. 193. Also justify connectedness of the regular locus of the specific curve, which Example 6.7.2, p. 193, asserts without proof.
+
+## Proof depends on
+
+- [A holomorphic square root near one](holomorphic-square-root-near-one.md)
 
 ## Sources
 
