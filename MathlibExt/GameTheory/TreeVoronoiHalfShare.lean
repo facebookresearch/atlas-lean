@@ -209,7 +209,7 @@ private lemma counter [Fintype V] (T : G.IsTree) {a b : V} (hab : G.Adj a b) (u 
     · rintro rfl; have := (inside_outside T hab.symm b).1 hu'; simp at this
     · rw [← edge_score T hab.symm]; exact le_max_left ..
 
-/-- **A centroid is an optimal opening and secures half the tree.**
+/-- **An optimal opening at a distance-sum minimizer secures half the tree.**
 On any finite unweighted tree with at least two vertices, the first player can choose a vertex
 $c$ minimizing the sum of the graph distances to all vertices. Each branch at $c$ contains at
 most half the vertices. Against every distinct reply
@@ -219,7 +219,8 @@ points than the worst reply to $c$ leaves $c$.
 
 Source: Gerbner, Mészáros, Pálvölgyi, Pokrovskiy and Rote,
 [*Advantage in the discrete Voronoi game*](https://arxiv.org/pdf/1303.0523v1), 3 March 2013,
-§4, Proposition 5, one round only. -/
+§4, Proposition 5, one round only; the characterization of $c$ as a minimizer of the distance
+sum is derived here. -/
 theorem exists_optimal_centroid [Fintype V] [Nontrivial V] (T : G.IsTree) :
     ∃ c : V, (∀ w, (∑ x, (G.dist x c : ℚ)) ≤ ∑ x, (G.dist x w : ℚ)) ∧
       (∀ b, G.Adj c b → 2 * (branch G c b).card ≤ Fintype.card V) ∧
