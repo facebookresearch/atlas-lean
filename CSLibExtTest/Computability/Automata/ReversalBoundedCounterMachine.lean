@@ -66,7 +66,7 @@ private def anbnTrans : St → Option Letter → Bool → Set (St × Move × (Fi
   | .readB, none, false => {(.done, .stay, fun _ => 0)}
   | _, _, _ => ∅
 
-private def anbn : OneWayCounterMachine 1 St Letter where
+private def anbn : OneWayCounterMachine (Fin 1) St Letter where
   trans q x z := anbnTrans q x (z 0)
   init := .readA
   accept := {.done}
@@ -92,16 +92,16 @@ private theorem anbn_not_isRealTime : ¬ anbn.IsRealTime := by
   exact Move.noConfusion this
 
 -- The configuration in state `q` with tape `t` left to read and counter value `n`.
-private abbrev cfg (q : St) (t : List (Option Letter)) (n : ℕ) : Config 1 St Letter :=
+private abbrev cfg (q : St) (t : List (Option Letter)) (n : ℕ) : Config (Fin 1) St Letter :=
   ⟨q, t, fun _ => n⟩
 
 -- A configuration with no tape left has no step.
-example (c : Config 1 St Letter) : ¬ anbn.Step (cfg .done [] 0) c := by
+example (c : Config (Fin 1) St Letter) : ¬ anbn.Step (cfg .done [] 0) c := by
   rintro (_ | _)
 
 /-! #### Accepting `aabb`, with exactly one reversal -/
 
-private def aabbRun : List (Config 1 St Letter) :=
+private def aabbRun : List (Config (Fin 1) St Letter) :=
   [cfg .readA [some .a, some .a, some .b, some .b, none] 0,
     cfg .readA [some .a, some .b, some .b, none] 1,
     cfg .readA [some .b, some .b, none] 2,
@@ -146,11 +146,11 @@ example : reversalCount ([cfg .readA [none] 0, cfg .done [none] 0].map fun c => 
 /-! #### Rejecting `aab` -/
 
 -- The configurations reachable from the initial configuration on `aab`.
-private def ReachAAB (c : Config 1 St Letter) : Prop :=
+private def ReachAAB (c : Config (Fin 1) St Letter) : Prop :=
   c = cfg .readA [some .a, some .a, some .b, none] 0 ∨ c = cfg .readA [some .a, some .b, none] 1 ∨
     c = cfg .readA [some .b, none] 2 ∨ c = cfg .readB [none] 1
 
-private theorem reachAAB_step {c c' : Config 1 St Letter} (hc : ReachAAB c)
+private theorem reachAAB_step {c c' : Config (Fin 1) St Letter} (hc : ReachAAB c)
     (h : anbn.Step c c') : ReachAAB c' := by
   rcases hc with rfl | rfl | rfl | rfl
   · cases h with
@@ -190,11 +190,11 @@ private theorem not_accepts_aab : ¬ Acceptor.Accepts anbn [.a, .a, .b] := by
 /-! #### At most one reversal, and the class `DCM(1, 1)` -/
 
 -- The counter value of a configuration.
-private abbrev ctr (c : Config 1 St Letter) : ℕ := c.counters 0
+private abbrev ctr (c : Config (Fin 1) St Letter) : ℕ := c.counters 0
 
 -- A step into `readA` comes from `readA` and does not decrease the counter; a step into another
 -- state does not increase it; and a step from another state does not enter `readA`.
-private theorem step_facts {c c' : Config 1 St Letter} (h : anbn.Step c c') :
+private theorem step_facts {c c' : Config (Fin 1) St Letter} (h : anbn.Step c c') :
     (c'.state = .readA → c.state = .readA ∧ ctr c ≤ ctr c') ∧
       (c'.state ≠ .readA → ctr c' ≤ ctr c) ∧ (c.state ≠ .readA → c'.state ≠ .readA) := by
   have key : ∀ {q p : St} {a : Option Letter} {d : Move} {e : Fin 1 → SignType} {n n' : ℕ},
@@ -209,7 +209,7 @@ private theorem step_facts {c c' : Config 1 St Letter} (h : anbn.Step c c') :
   | right h hc => exact key h (hc 0)
 
 -- Once the machine has left `readA`, its counter never increases.
-private theorem isChain_ge_of_not_readA : ∀ {cs : List (Config 1 St Letter)},
+private theorem isChain_ge_of_not_readA : ∀ {cs : List (Config (Fin 1) St Letter)},
     cs.IsChain anbn.Step → (∀ c ∈ cs.head?, c.state ≠ .readA) → (cs.map ctr).IsChain (· ≥ ·)
   | [], _, _ => List.IsChain.nil
   | [_], _, _ => List.isChain_singleton _
@@ -223,7 +223,7 @@ private theorem isChain_ge_of_not_readA : ∀ {cs : List (Config 1 St Letter)},
     exact ⟨hdec (hkeep hc), ih⟩
 
 -- Along any computation the counter first never decreases and then never increases.
-private theorem unimodal : ∀ {cs : List (Config 1 St Letter)}, cs ≠ [] →
+private theorem unimodal : ∀ {cs : List (Config (Fin 1) St Letter)}, cs ≠ [] →
     cs.IsChain anbn.Step → ∃ u b w, cs.map ctr = u ++ b :: w ∧ (u ++ [b]).IsChain (· ≤ ·) ∧
       (b :: w).IsChain (· ≥ ·)
   | [], h, _ => (h rfl).elim
@@ -268,7 +268,8 @@ example : Acceptor.language anbn ∈ DCMUnion Letter :=
     ⟨1, St, inferInstance, anbn, anbn_isDeterministic, anbn_isReversalBounded_one, rfl⟩⟩
 
 example : Acceptor.language anbn ∈ NCMUnion Letter :=
-  Set.mem_iUnion.2 ⟨1, Set.mem_iUnion.2 ⟨1, St, inferInstance, anbn, anbn_isReversalBounded_one, rfl⟩⟩
+  Set.mem_iUnion.2 ⟨1, Set.mem_iUnion.2
+    ⟨1, St, inferInstance, anbn, anbn_isReversalBounded_one, rfl⟩⟩
 
 example : Acceptor.language anbn ∈ NCA Letter :=
   ⟨St, inferInstance, anbn, rfl⟩

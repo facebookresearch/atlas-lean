@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Computability.Automata.Acceptors.Acceptor
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.Data.List.Chain
+public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Logic.Relation
 
 /-!
@@ -75,60 +77,62 @@ inductive OneWayCounterMachine.Move where
   | right
   deriving DecidableEq
 
-/-- **One-way counter machine.** A one-way $k$-counter machine $M$, for a natural number $k$, over
-an input alphabet $\alpha$ and with states in $Q$, consists of an initial state $q_0 \in Q$, a set
-$F \subseteq Q$ of accepting states and a transition relation $\delta$. A tape symbol is a letter
-of $\alpha$ or the right end-marker $\lhd$. For a state $q$, a tape symbol $a$ and a zero-test
-vector $z = (z_1, \dots, z_k) \in \{0, 1\}^k$, where $z_i = 0$ says that counter $i$ is zero, the
-set $\delta(q, a, z)$ consists of triples $(p, d, e)$ of a next state $p \in Q$, a head move
+/-- **One-way counter machine.** A one-way counter machine $M$ over an input alphabet $\alpha$, with
+states in $Q$ and counters named by the elements of $\iota$, consists of an initial state
+$q_0 \in Q$, a set $F \subseteq Q$ of accepting states and a transition relation $\delta$; it is a
+one-way $k$-counter machine when $\iota = \{1, \dots, k\}$. A tape symbol is a letter of $\alpha$ or
+the right end-marker $\lhd$. For a state $q$, a tape symbol $a$ and a zero-test vector
+$z = (z_i)_{i \in \iota} \in \{0, 1\}^\iota$, where $z_i = 0$ says that counter $i$ is zero, the set
+$\delta(q, a, z)$ consists of triples $(p, d, e)$ of a next state $p \in Q$, a head move
 $d \in \{\mathrm{S}, \mathrm{R}\}$ (stay or move right) and an increment vector
-$e = (e_1, \dots, e_k) \in \{-1, 0, +1\}^k$. No transition decrements a counter that is zero: if
-$(p, d, e) \in \delta(q, a, z)$ and $z_i = 0$, then $e_i \ge 0$. Here $Q$ and $\alpha$ are
-arbitrary types.
+$e = (e_i)_{i \in \iota} \in \{-1, 0, +1\}^\iota$. No transition decrements a counter that is zero:
+if $(p, d, e) \in \delta(q, a, z)$ and $z_i = 0$, then $e_i \ge 0$. Here $\iota$, $Q$ and $\alpha$
+are arbitrary types.
 
 Source: introduced here, for the one-way $k$-counter machines
 $M = (k, Q, \Sigma, \lhd, \delta, q_0, F)$ of [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the
 Density of Context-Free and Counter Languages* (§2, p. 4)][eremondi2019density], which are defined
-there with a finite set $Q$ of states and a finite input alphabet $\Sigma$. -/
-structure OneWayCounterMachine (k : ℕ) (Q α : Type*) where
+there with $k$ counters, a finite set $Q$ of states and a finite input alphabet $\Sigma$. -/
+structure OneWayCounterMachine (ι Q α : Type*) where
   /-- The transition relation: `trans q a z` is the set of moves from the state `q` reading the
   tape symbol `a` (`none` is the end-marker) when the zero-test vector of the counters is `z`
   (`z i = false` when counter `i` is zero). A move is a next state, a head move and an increment
   for each counter. -/
-  trans : Q → Option α → (Fin k → Bool) → Set (Q × OneWayCounterMachine.Move × (Fin k → SignType))
+  trans : Q → Option α → (ι → Bool) → Set (Q × OneWayCounterMachine.Move × (ι → SignType))
   /-- The initial state. -/
   init : Q
   /-- The accepting states. -/
   accept : Set Q
   /-- No transition decrements a counter whose zero test reads zero. -/
-  nonneg_of_zero : ∀ ⦃q : Q⦄ ⦃a : Option α⦄ ⦃z : Fin k → Bool⦄ ⦃p : Q⦄
-    ⦃d : OneWayCounterMachine.Move⦄ ⦃e : Fin k → SignType⦄,
+  nonneg_of_zero : ∀ ⦃q : Q⦄ ⦃a : Option α⦄ ⦃z : ι → Bool⦄ ⦃p : Q⦄
+    ⦃d : OneWayCounterMachine.Move⦄ ⦃e : ι → SignType⦄,
     (p, d, e) ∈ trans q a z → ∀ i, z i = false → 0 ≤ e i
 
 namespace OneWayCounterMachine
 
-variable {k : ℕ} {Q α : Type*}
+variable {ι Q α : Type*}
 
-/-- **Configuration of a one-way counter machine.** A configuration of a one-way $k$-counter
-machine with states in $Q$ over the input alphabet $\alpha$ consists of a state $q \in Q$, the part
-of the tape still to be read, a finite list of tape symbols (each a letter of $\alpha$ or the right
-end-marker $\lhd$) whose first symbol is under the input head, and the counter values
-$c_1, \dots, c_k \in \mathbb{N}$.
+/-- **Configuration of a one-way counter machine.** A configuration of a one-way counter machine
+with states in $Q$, counters named by the elements of $\iota$ and input alphabet $\alpha$ consists
+of a state $q \in Q$, the part of the tape still to be read, a finite list of tape symbols (each a
+letter of $\alpha$ or the right end-marker $\lhd$) whose first symbol is under the input head, and
+the counter values $c = (c_i)_{i \in \iota}$, natural numbers.
 
 Source: introduced here, for the configurations of [J. Eremondi, O. H. Ibarra and I. McQuillan,
 *On the Density of Context-Free and Counter Languages* (§2, p. 4)][eremondi2019density], which are
 written there as $(q, w \lhd, c_1, \dots, c_k)$ with $w$ the input still to be read. -/
-structure Config (k : ℕ) (Q α : Type*) where
+structure Config (ι Q α : Type*) where
   /-- The current state. -/
   state : Q
   /-- The tape still to be read, starting with the symbol under the input head. -/
   tape : List (Option α)
   /-- The counter values. -/
-  counters : Fin k → ℕ
+  counters : ι → ℕ
 
-/-- **One step of a one-way counter machine.** Let $M$ be a one-way $k$-counter machine with
-transition relation $\delta$. Write a configuration as $(q, u, c)$: the state $q$, the list $u$ of
-tape symbols still to be read and the counter values $c = (c_1, \dots, c_k)$. A configuration
+/-- **One step of a one-way counter machine.** Let $M$ be a one-way counter machine with counters
+named by the elements of $\iota$ and transition relation $\delta$. Write a configuration as
+$(q, u, c)$: the state $q$, the list $u$ of tape symbols still to be read and the counter values
+$c = (c_i)_{i \in \iota}$. A configuration
 $(q, a t, c)$, with the tape symbol $a$ under the input head followed by the list $t$, steps to
 $(p, t', c')$ when $(p, d, e) \in \delta(q, a, z)$ for the zero-test vector $z$ with $z_i = 0$ if
 $c_i = 0$ and $z_i = 1$ otherwise, where $t' = a t$ if $d = \mathrm{S}$ and $t' = t$ if
@@ -137,50 +141,48 @@ particular a configuration with no tape left has none.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
-inductive Step (M : OneWayCounterMachine k Q α) : Config k Q α → Config k Q α → Prop
+inductive Step (M : OneWayCounterMachine ι Q α) : Config ι Q α → Config ι Q α → Prop
   /-- A step that keeps the input head in place. -/
-  | stay {q p : Q} {a : Option α} {t : List (Option α)} {c c' : Fin k → ℕ}
-      {e : Fin k → SignType} (h : (p, Move.stay, e) ∈ M.trans q a fun i => decide (c i ≠ 0))
+  | stay {q p : Q} {a : Option α} {t : List (Option α)} {c c' : ι → ℕ}
+      {e : ι → SignType} (h : (p, Move.stay, e) ∈ M.trans q a fun i => decide (c i ≠ 0))
       (hc : ∀ i, (c' i : ℤ) = c i + e i) :
       Step M ⟨q, a :: t, c⟩ ⟨p, a :: t, c'⟩
   /-- A step that moves the input head one cell to the right. -/
-  | right {q p : Q} {a : Option α} {t : List (Option α)} {c c' : Fin k → ℕ}
-      {e : Fin k → SignType} (h : (p, Move.right, e) ∈ M.trans q a fun i => decide (c i ≠ 0))
+  | right {q p : Q} {a : Option α} {t : List (Option α)} {c c' : ι → ℕ}
+      {e : ι → SignType} (h : (p, Move.right, e) ∈ M.trans q a fun i => decide (c i ≠ 0))
       (hc : ∀ i, (c' i : ℤ) = c i + e i) :
       Step M ⟨q, a :: t, c⟩ ⟨p, t, c'⟩
 
-/-- **Language of a one-way counter machine.** A one-way $k$-counter machine $M$ with initial state
+/-- **Language of a one-way counter machine.** A one-way counter machine $M$ with initial state
 $q_0$ and accepting states $F$ accepts a word $w = a_1 \cdots a_n$ over $\alpha$ when, from the
-configuration $(q_0, a_1 \cdots a_n \lhd, 0, \dots, 0)$, which has the input followed by the right
+configuration $(q_0, a_1 \cdots a_n \lhd, 0)$, which has the input followed by the right
 end-marker $\lhd$ left to read and all counters zero, it can reach in zero or more steps a
-configuration $(q, \lhd, c_1, \dots, c_k)$ with $q \in F$: an accepting state with only the
-end-marker left to read and any counter values. The language $L(M)$ of $M$ is the set of the words
-it accepts.
+configuration $(q, \lhd, c)$ with $q \in F$: an accepting state with only the end-marker left to
+read and any counter values $c$. The language $L(M)$ of $M$ is the set of the words it accepts.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
-instance instAcceptor : Acceptor (OneWayCounterMachine k Q α) α where
-  Accepts M w := ∃ c : Config k Q α,
+instance instAcceptor : Acceptor (OneWayCounterMachine ι Q α) α where
+  Accepts M w := ∃ c : Config ι Q α,
     Relation.ReflTransGen M.Step ⟨M.init, w.map some ++ [none], fun _ => 0⟩ c ∧
       c.state ∈ M.accept ∧ c.tape = [none]
 
-/-- **Accepting computation of a one-way counter machine.** Let $M$ be a one-way $k$-counter
-machine with initial state $q_0$ and accepting states $F$, and let $w$ be a word over $\alpha$. An
-accepting computation of $M$ on $w$ is a nonempty finite list of configurations
-$C_0, C_1, \dots, C_n$ ($n \ge 0$) such that $C_0 = (q_0, w \lhd, 0, \dots, 0)$ is the
-configuration with the input $w$ followed by the right end-marker $\lhd$ left to read and all
-counters zero, each $C_j$ steps to $C_{j + 1}$, and $C_n = (q, \lhd, c_1, \dots, c_k)$ for some
-$q \in F$ and some counter values $c_1, \dots, c_k$.
+/-- **Accepting computation of a one-way counter machine.** Let $M$ be a one-way counter machine
+with initial state $q_0$ and accepting states $F$, and let $w$ be a word over $\alpha$. An accepting
+computation of $M$ on $w$ is a nonempty finite list of configurations $C_0, C_1, \dots, C_n$
+($n \ge 0$) such that $C_0 = (q_0, w \lhd, 0)$ is the configuration with the input $w$ followed by
+the right end-marker $\lhd$ left to read and all counters zero, each $C_j$ steps to $C_{j + 1}$,
+and $C_n = (q, \lhd, c)$ for some $q \in F$ and some counter values $c$.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
-def IsAcceptingComputation (M : OneWayCounterMachine k Q α) (w : List α)
-    (cs : List (Config k Q α)) : Prop :=
+def IsAcceptingComputation (M : OneWayCounterMachine ι Q α) (w : List α)
+    (cs : List (Config ι Q α)) : Prop :=
   cs.head? = some ⟨M.init, w.map some ++ [none], fun _ => 0⟩ ∧ cs.IsChain M.Step ∧
     ∃ c ∈ cs.getLast?, c.state ∈ M.accept ∧ c.tape = [none]
 
 -- Acceptance is the existence of an accepting computation.
-theorem accepts_iff_exists_isAcceptingComputation {M : OneWayCounterMachine k Q α}
+theorem accepts_iff_exists_isAcceptingComputation {M : OneWayCounterMachine ι Q α}
     {w : List α} : Acceptor.Accepts M w ↔ ∃ cs, M.IsAcceptingComputation w cs := by
   constructor
   · rintro ⟨c, hc, hacc, htape⟩
@@ -369,14 +371,132 @@ theorem reversalCount_le_one_of_isChain {u : List β} {b : β} {w : List β}
   rw [reversalCount_eq_zero_of_isChain_le hu, reversalCount_eq_zero_of_isChain_ge hw] at this
   omega
 
+-- Appending a value `y` after a last value `x` appends the direction of the change from `x` to `y`.
+private theorem changeDirs_concat {v : List β} {x : β} (hx : v.getLast? = some x) (y : β) :
+    changeDirs (v ++ [y]) = changeDirs v ++ (if x = y then [] else [decide (x < y)]) := by
+  obtain ⟨u, rfl⟩ : ∃ u, v = u ++ [x] :=
+    ⟨v.dropLast, (List.dropLast_append_getLast? x hx).symm⟩
+  rw [List.append_assoc, List.singleton_append, changeDirs_append_cons u x [y],
+    changeDirs_cons_cons, changeDirs_singleton, List.append_nil]
+
+private theorem switches_concat (s : List Bool) (d : Bool) :
+    switches (s ++ [d]) = switches s +
+      (match s.getLast? with
+        | none => 0
+        | some d' => if d' = d then 0 else 1) := by
+  induction s with
+  | nil => rfl
+  | cons x s ih =>
+    rw [List.cons_append, switches_cons, switches_cons, ih]
+    cases s with
+    | nil => simp [switches]
+    | cons y s =>
+      simp only [List.cons_append, List.head?_cons, List.getLast?_cons_cons]
+      omega
+
+-- The direction of the last strict change of a list, if any.
+private def lastDir (v : List β) : Option Bool := (changeDirs v).getLast?
+
+private theorem lastDir_singleton (a : β) : lastDir [a] = none := rfl
+
+private theorem lastDir_concat {v : List β} {x : β} (hx : v.getLast? = some x) (y : β) :
+    lastDir (v ++ [y]) = if x = y then lastDir v else some (decide (x < y)) := by
+  rw [lastDir, changeDirs_concat hx]
+  split_ifs <;> simp [lastDir]
+
+private theorem reversalCount_concat {v : List β} {x : β} (hx : v.getLast? = some x) (y : β) :
+    reversalCount (v ++ [y]) = reversalCount v +
+      (if x = y then 0 else
+        match lastDir v with
+        | none => 0
+        | some d => if d = decide (x < y) then 0 else 1) := by
+  rw [reversalCount_eq_switches, reversalCount_eq_switches, changeDirs_concat hx]
+  split_ifs
+  · simp
+  · rw [switches_concat]
+    rfl
+
+-- Extending a sequence never lowers its reversal count.
+theorem reversalCount_le_reversalCount_append (v w : List β) :
+    reversalCount v ≤ reversalCount (v ++ w) := by
+  induction w using List.reverseRecOn with
+  | nil => simp
+  | append_singleton w y ih =>
+    rw [← List.append_assoc]
+    cases h : (v ++ w).getLast? with
+    | none =>
+      rw [List.getLast?_eq_none_iff, List.append_eq_nil_iff] at h
+      obtain ⟨rfl, rfl⟩ := h
+      exact Nat.zero_le _
+    | some x =>
+      rw [reversalCount_concat h]
+      omega
+
+-- A chain whose head is outside a phase that it can never re-enter, along which the values do not
+-- increase outside the phase, has nonincreasing values.
+private theorem isChain_ge_of_phase {γ : Type*} {R : γ → γ → Prop} (P : γ → Prop) (f : γ → β)
+    (h₂ : ∀ ⦃x y⦄, R x y → ¬ P y → f y ≤ f x) (h₃ : ∀ ⦃x y⦄, R x y → ¬ P x → ¬ P y) :
+    ∀ {l : List γ}, l.IsChain R → (∀ x ∈ l.head?, ¬ P x) → (l.map f).IsChain (· ≥ ·)
+  | [], _, _ => List.IsChain.nil
+  | [_], _, _ => List.isChain_singleton _
+  | x :: y :: l, hl, hx => by
+    rw [List.isChain_cons_cons] at hl
+    have hPx : ¬ P x := hx x rfl
+    have hPy : ¬ P y := h₃ hl.1 hPx
+    have ih := isChain_ge_of_phase P f h₂ h₃ hl.2 (by simpa using hPy)
+    rw [List.map_cons] at ih
+    rw [List.map_cons, List.map_cons, List.isChain_cons_cons]
+    exact ⟨h₂ hl.1 hPy, ih⟩
+
+private theorem exists_unimodal_of_phase {γ : Type*} {R : γ → γ → Prop} (P : γ → Prop)
+    (f : γ → β) (h₁ : ∀ ⦃x y⦄, R x y → P y → P x ∧ f x ≤ f y)
+    (h₂ : ∀ ⦃x y⦄, R x y → ¬ P y → f y ≤ f x) (h₃ : ∀ ⦃x y⦄, R x y → ¬ P x → ¬ P y) :
+    ∀ {l : List γ}, l ≠ [] → l.IsChain R → ∃ u b w, l.map f = u ++ b :: w ∧
+      (u ++ [b]).IsChain (· ≤ ·) ∧ (b :: w).IsChain (· ≥ ·)
+  | [], h, _ => (h rfl).elim
+  | [x], _, _ => ⟨[], f x, [], rfl, List.isChain_singleton _, List.isChain_singleton _⟩
+  | x :: y :: l, _, hl => by
+    rw [List.isChain_cons_cons] at hl
+    by_cases hy : P y
+    · obtain ⟨u, b, w, heq, hu, hw⟩ :=
+        exists_unimodal_of_phase P f h₁ h₂ h₃ (List.cons_ne_nil _ _) hl.2
+      refine ⟨f x :: u, b, w, by simp [heq], ?_, hw⟩
+      have hhead : (u ++ [b]).head? = some (f y) := by
+        have : ((y :: l).map f).head? = some (f y) := rfl
+        rw [heq] at this
+        cases u <;> simpa using this
+      rw [List.cons_append, List.isChain_cons]
+      refine ⟨fun z hz => ?_, hu⟩
+      rw [hhead, Option.mem_some_iff] at hz
+      subst hz
+      exact (h₁ hl.1 hy).2
+    · have hge := isChain_ge_of_phase P f h₂ h₃ hl.2 (by simpa using hy)
+      refine ⟨[], f x, (y :: l).map f, rfl, List.isChain_singleton _, ?_⟩
+      rw [List.map_cons] at hge ⊢
+      exact List.isChain_cons_cons.2 ⟨h₂ hl.1 hy, hge⟩
+
+-- Let `R` be a step relation and `P` a phase of its states that is entered only from itself, is
+-- never re-entered once left, inside which steps do not lower the value `f`, and outside which
+-- steps do not raise it. Then along every `R`-chain the values of `f` switch between increasing and
+-- decreasing at most once.
+theorem reversalCount_map_le_one_of_phase {γ : Type*} {R : γ → γ → Prop} (P : γ → Prop)
+    (f : γ → β) (h₁ : ∀ ⦃x y⦄, R x y → P y → P x ∧ f x ≤ f y)
+    (h₂ : ∀ ⦃x y⦄, R x y → ¬ P y → f y ≤ f x) (h₃ : ∀ ⦃x y⦄, R x y → ¬ P x → ¬ P y)
+    {l : List γ} (hl : l.IsChain R) : reversalCount (l.map f) ≤ 1 := by
+  rcases eq_or_ne l [] with rfl | hne
+  · simp [reversalCount]
+  · obtain ⟨u, b, w, heq, hu, hw⟩ := exists_unimodal_of_phase P f h₁ h₂ h₃ hne hl
+    rw [heq]
+    exact reversalCount_le_one_of_isChain hu hw
+
 end reversalCount
 
 namespace OneWayCounterMachine
 
-variable {k : ℕ} {Q α : Type*}
+variable {ι Q α : Type*}
 
-/-- **Reversal-bounded counter machine.** For a natural number $l$, a one-way $k$-counter machine
-$M$ is $l$-reversal-bounded when, in every accepting computation $C_0, \dots, C_n$ of $M$ on every
+/-- **Reversal-bounded counter machine.** For a natural number $l$, a one-way counter machine $M$
+is $l$-reversal-bounded when, in every accepting computation $C_0, \dots, C_n$ of $M$ on every
 input word, the value of each counter alternates between increasing and decreasing at most $l$
 times: for each counter $i$, the sequence of its values in $C_0, \dots, C_n$ has at most $l$
 switches between increasing and decreasing (its reversal count), where steps that leave the counter
@@ -384,25 +504,25 @@ unchanged are ignored. Computations that do not accept are not constrained.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
-def IsReversalBounded (M : OneWayCounterMachine k Q α) (l : ℕ) : Prop :=
-  ∀ (w : List α) (cs : List (Config k Q α)), M.IsAcceptingComputation w cs →
+def IsReversalBounded (M : OneWayCounterMachine ι Q α) (l : ℕ) : Prop :=
+  ∀ (w : List α) (cs : List (Config ι Q α)), M.IsAcceptingComputation w cs →
     ∀ i, reversalCount (cs.map fun c => c.counters i) ≤ l
 
-/-- **Deterministic counter machine.** A one-way $k$-counter machine is deterministic when its
+/-- **Deterministic counter machine.** A one-way counter machine is deterministic when its
 transition relation $\delta$ is a partial function: for every state $q$, tape symbol $a$ and
-zero-test vector $z \in \{0, 1\}^k$, the set $\delta(q, a, z)$ has at most one element.
+zero-test vector $z$, the set $\delta(q, a, z)$ has at most one element.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
-def IsDeterministic (M : OneWayCounterMachine k Q α) : Prop :=
+def IsDeterministic (M : OneWayCounterMachine ι Q α) : Prop :=
   ∀ q a z, (M.trans q a z).Subsingleton
 
-/-- **Real-time counter machine.** A one-way $k$-counter machine with transition relation $\delta$
-is real-time when every transition moves the input head right: whenever
+/-- **Real-time counter machine.** A one-way counter machine with transition relation $\delta$ is
+real-time when every transition moves the input head right: whenever
 $(p, d, e) \in \delta(q, a, z)$, the head move $d$ is $\mathrm{R}$.
 
 Source: introduced here. -/
-def IsRealTime (M : OneWayCounterMachine k Q α) : Prop :=
+def IsRealTime (M : OneWayCounterMachine ι Q α) : Prop :=
   ∀ ⦃q a z p d e⦄, (p, d, e) ∈ M.trans q a z → d = Move.right
 
 end OneWayCounterMachine
@@ -415,7 +535,7 @@ the set of the words that $M$ accepts. The machines may be nondeterministic.
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
 def NCM (α : Type*) (k l : ℕ) : Set (Language α) :=
-  {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine k Q α),
+  {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine (Fin k) Q α),
     M.IsReversalBounded l ∧ Acceptor.language M = L}
 
 /-- **The class $\mathrm{DCM}(k, l)$.** For natural numbers $k$ and $l$ and an input alphabet
@@ -427,7 +547,7 @@ transition for each state, tape symbol and zero-test vector.
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
 def DCM (α : Type*) (k l : ℕ) : Set (Language α) :=
-  {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine k Q α),
+  {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine (Fin k) Q α),
     M.IsDeterministic ∧ M.IsReversalBounded l ∧ Acceptor.language M = L}
 
 /-- **The class $\mathrm{NCM}$.** For an input alphabet $\alpha$, $\mathrm{NCM}$ is the union of the
@@ -458,6 +578,326 @@ accepts. The machines may be nondeterministic.
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], for a finite input alphabet. -/
 def NCA (α : Type*) : Set (Language α) :=
-  {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine 1 Q α), Acceptor.language M = L}
+  {L | ∃ (Q : Type) (_ : Finite Q) (M : OneWayCounterMachine (Fin 1) Q α), Acceptor.language M = L}
+
+/-! ### Simulating reversals with one-reversal counters -/
+
+namespace OneWayCounterMachine
+
+variable {ι ι' Q α : Type*}
+
+section reindex
+
+-- The machine `M` with its counters renamed along `σ`.
+private def reindex (M : OneWayCounterMachine ι Q α) (σ : ι ≃ ι') :
+    OneWayCounterMachine ι' Q α where
+  trans q a z := {x | (x.1, x.2.1, x.2.2 ∘ σ) ∈ M.trans q a (z ∘ σ)}
+  init := M.init
+  accept := M.accept
+  nonneg_of_zero := by
+    intro q a z p d e h i hz
+    simpa using M.nonneg_of_zero h (σ.symm i) (by simpa using hz)
+
+-- A configuration with its counters renamed along `σ`.
+private def Config.reindex (σ : ι ≃ ι') (c : Config ι Q α) : Config ι' Q α :=
+  ⟨c.state, c.tape, c.counters ∘ σ.symm⟩
+
+private theorem step_reindex {M : OneWayCounterMachine ι Q α} (σ : ι ≃ ι')
+    {c d : Config ι Q α} (h : M.Step c d) :
+    (M.reindex σ).Step (Config.reindex σ c) (Config.reindex σ d) := by
+  cases h with
+  | @stay q p a t c c' e h hc =>
+    refine Step.stay (e := e ∘ σ.symm) ?_ fun i => hc (σ.symm i)
+    change (p, Move.stay, e ∘ σ.symm ∘ σ) ∈ M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
+    simpa [Function.comp_def] using h
+  | @right q p a t c c' e h hc =>
+    refine Step.right (e := e ∘ σ.symm) ?_ fun i => hc (σ.symm i)
+    change (p, Move.right, e ∘ σ.symm ∘ σ) ∈ M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
+    simpa [Function.comp_def] using h
+
+private theorem step_of_step_reindex {M : OneWayCounterMachine ι Q α} (σ : ι ≃ ι')
+    {c d : Config ι' Q α} (h : (M.reindex σ).Step c d) :
+    M.Step (Config.reindex σ.symm c) (Config.reindex σ.symm d) := by
+  cases h with
+  | @stay q p a t c c' e h hc =>
+    exact Step.stay (e := e ∘ σ) h fun i => hc (σ i)
+  | @right q p a t c c' e h hc =>
+    exact Step.right (e := e ∘ σ) h fun i => hc (σ i)
+
+private theorem language_reindex (M : OneWayCounterMachine ι Q α) (σ : ι ≃ ι') :
+    Acceptor.language (M.reindex σ) = Acceptor.language M := by
+  ext w
+  constructor
+  · rintro ⟨c, hc, hacc, htape⟩
+    exact ⟨Config.reindex σ.symm c, Relation.ReflTransGen.lift (Config.reindex σ.symm)
+      (fun _ _ h => step_of_step_reindex σ h) _ _ hc, hacc, htape⟩
+  · rintro ⟨c, hc, hacc, htape⟩
+    exact ⟨Config.reindex σ c, Relation.ReflTransGen.lift (Config.reindex σ)
+      (fun _ _ h => step_reindex σ h) _ _ hc, hacc, htape⟩
+
+private theorem IsDeterministic.reindex {M : OneWayCounterMachine ι Q α}
+    (hM : M.IsDeterministic) (σ : ι ≃ ι') : (M.reindex σ).IsDeterministic := by
+  rintro q a z ⟨p, d, e⟩ hx ⟨p', d', e'⟩ hy
+  have h := hM q a (z ∘ σ) hx hy
+  simp only [Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, he⟩ := h
+  have : e = e' := funext fun i => by simpa using congrFun he (σ.symm i)
+  rw [this]
+
+private theorem IsReversalBounded.reindex {M : OneWayCounterMachine ι Q α} {l : ℕ}
+    (hM : M.IsReversalBounded l) (σ : ι ≃ ι') : (M.reindex σ).IsReversalBounded l := by
+  rintro w cs ⟨hhead, hchain, c, hc, hacc, htape⟩ i
+  have hcs : M.IsAcceptingComputation w (cs.map (Config.reindex σ.symm)) := by
+    refine ⟨?_, List.isChain_map_of_isChain _ (fun _ _ h => step_of_step_reindex σ h) hchain,
+      Config.reindex σ.symm c, ?_, hacc, htape⟩
+    · rw [List.head?_map, hhead]
+      rfl
+    · rw [List.getLast?_map, Option.mem_def.1 hc]
+      rfl
+  have := hM w _ hcs (σ.symm i)
+  simpa [List.map_map, Function.comp_def, Config.reindex] using this
+
+end reindex
+
+section oneReversal
+
+variable {n : ℕ}
+
+-- The first index `t ≤ j` whose zero test reads nonzero.
+private def firstNonzero (j : Fin (n + 1)) (z : Fin (n + 1) → Bool) : Option (Fin (n + 1)) :=
+  (List.finRange (n + 1)).find? fun t => decide (t ≤ j) && z t
+
+private theorem firstNonzero_spec {j t : Fin (n + 1)} {z : Fin (n + 1) → Bool}
+    (h : firstNonzero j z = some t) : t ≤ j ∧ z t = true := by
+  simpa using List.find?_some h
+
+private theorem exists_firstNonzero {j t : Fin (n + 1)} {z : Fin (n + 1) → Bool} (ht : t ≤ j)
+    (hz : z t = true) : ∃ t', firstNonzero j z = some t' := by
+  rw [← Option.isSome_iff_exists, Option.isSome_iff_ne_none]
+  intro h
+  rw [firstNonzero, List.find?_eq_none] at h
+  exact h t (List.mem_finRange t) (by simp [ht, hz])
+
+-- The phase of a simulated counter is the index `j` of the one-reversal counter that receives its
+-- increments and whether its last strict change was a decrease. One step of the simulated counter
+-- by `s` updates the phase and gives the increments of the `n + 1` simulating counters, whose zero
+-- tests are `z`; `none` when the simulation stops.
+private def phaseStep (j : Fin (n + 1)) (down : Bool) (z : Fin (n + 1) → Bool) :
+    SignType → Option ((Fin (n + 1) × Bool) × (Fin (n + 1) → SignType))
+  | .zero => some ((j, down), 0)
+  | .pos =>
+    if down then
+      if h : j.val + 1 < n + 1 then some ((⟨j.val + 1, h⟩, false), Pi.single ⟨j.val + 1, h⟩ 1)
+      else none
+    else some ((j, false), Pi.single j 1)
+  | .neg => (firstNonzero j z).map fun t => ((j, true), Pi.single t (-1))
+
+private theorem phaseStep_cases {j : Fin (n + 1)} {down : Bool} {z : Fin (n + 1) → Bool}
+    {s : SignType} {p : Fin (n + 1) × Bool} {f : Fin (n + 1) → SignType}
+    (h : phaseStep j down z s = some (p, f)) :
+    (s = 0 ∧ p.1 = j ∧ p.2 = down ∧ f = 0) ∨
+      (s = 1 ∧ down = true ∧ (p.1 : ℕ) = j + 1 ∧ p.2 = false ∧ f = Pi.single p.1 1) ∨
+      (s = 1 ∧ down = false ∧ p.1 = j ∧ p.2 = false ∧ f = Pi.single j 1) ∨
+      (s = -1 ∧ p.1 = j ∧ p.2 = true ∧ ∃ t, t ≤ j ∧ z t = true ∧ f = Pi.single t (-1)) := by
+  cases s with
+  | zero =>
+    simp only [phaseStep, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact Or.inl ⟨rfl, rfl, rfl, rfl⟩
+  | pos =>
+    cases down with
+    | true =>
+      simp only [phaseStep, ↓reduceIte] at h
+      split at h
+      · simp only [Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        exact Or.inr (Or.inl ⟨rfl, rfl, rfl, rfl, rfl⟩)
+      · simp at h
+    | false =>
+      simp only [phaseStep, Bool.false_eq_true, ↓reduceIte, Option.some.injEq,
+        Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl, rfl, rfl, rfl⟩))
+  | neg =>
+    simp only [phaseStep, Option.map_eq_some_iff, Prod.mk.injEq] at h
+    obtain ⟨t, ht, rfl, rfl⟩ := h
+    exact Or.inr (Or.inr (Or.inr
+      ⟨rfl, rfl, rfl, t, (firstNonzero_spec ht).1, (firstNonzero_spec ht).2, rfl⟩))
+
+private theorem sum_phaseStep {j : Fin (n + 1)} {down : Bool} {z : Fin (n + 1) → Bool}
+    {s : SignType} {p : Fin (n + 1) × Bool} {f : Fin (n + 1) → SignType}
+    (h : phaseStep j down z s = some (p, f)) : ∑ t, (f t : ℤ) = s := by
+  rcases phaseStep_cases h with ⟨rfl, -, -, rfl⟩ | ⟨rfl, -, -, -, rfl⟩ | ⟨rfl, -, -, -, rfl⟩ |
+      ⟨rfl, -, -, t, -, -, rfl⟩
+  · simp
+  · rw [Finset.sum_eq_single p.1 (fun b _ hb => by simp [hb]) (by simp)]
+    simp
+  · rw [Finset.sum_eq_single j (fun b _ hb => by simp [hb]) (by simp)]
+    simp
+  · rw [Finset.sum_eq_single t (fun b _ hb => by simp [hb]) (by simp)]
+    simp
+
+-- The simulating machine: each counter `i` of `M` becomes the `n + 1` counters `(i, t)`, each of
+-- which first only increases and then only decreases. The state records the phase of every counter.
+private def oneReversal (M : OneWayCounterMachine ι Q α) (n : ℕ) :
+    OneWayCounterMachine (ι × Fin (n + 1)) (Q × (ι → Fin (n + 1) × Bool)) α where
+  trans s a z := {x | ∃ e : ι → SignType,
+    (x.1.1, x.2.1, e) ∈ M.trans s.1 a (fun i => decide (∃ t, z (i, t) = true)) ∧
+      ∀ i, phaseStep (s.2 i).1 (s.2 i).2 (fun t => z (i, t)) (e i) =
+        some (x.1.2 i, fun t => x.2.2 (i, t))}
+  init := (M.init, fun _ => (0, false))
+  accept := {s | s.1 ∈ M.accept}
+  nonneg_of_zero := by
+    rintro ⟨q, ph⟩ a z ⟨p, ph'⟩ d e' ⟨e, -, he⟩ ⟨i, t⟩ hz
+    rcases phaseStep_cases (he i) with ⟨-, -, -, hf⟩ | ⟨-, -, -, -, hf⟩ | ⟨-, -, -, -, hf⟩ |
+        ⟨-, -, -, t₀, -, ht₀, hf⟩
+    · have := congrFun hf t
+      simp only at this
+      rw [this]
+      rfl
+    · have := congrFun hf t
+      simp only at this
+      rw [this, Pi.single_apply]
+      split_ifs <;> decide
+    · have := congrFun hf t
+      simp only at this
+      rw [this, Pi.single_apply]
+      split_ifs <;> decide
+    · have := congrFun hf t
+      simp only at this
+      rw [this, Pi.single_apply]
+      split_ifs with h
+      · subst h
+        simp_all
+      · decide
+
+private theorem decide_exists_ne_zero (C : ι × Fin (n + 1) → ℕ) (i : ι) :
+    decide (∃ t, decide (C (i, t) ≠ 0) = true) = decide (∑ t, C (i, t) ≠ 0) := by
+  simp [Finset.sum_eq_zero_iff]
+
+-- The configuration of `M` that a configuration of the simulating machine stands for: each counter
+-- of `M` is the sum of its simulating counters.
+private def proj (c : Config (ι × Fin (n + 1)) (Q × (ι → Fin (n + 1) × Bool)) α) :
+    Config ι Q α :=
+  ⟨c.state.1, c.tape, fun i => ∑ t, c.counters (i, t)⟩
+
+private theorem sum_counters_eq {C C' : ι × Fin (n + 1) → ℕ} {e' : ι × Fin (n + 1) → SignType}
+    {i : ι} {s : SignType} (hc : ∀ x, (C' x : ℤ) = C x + e' x) (hs : ∑ t, (e' (i, t) : ℤ) = s) :
+    ((∑ t, C' (i, t) : ℕ) : ℤ) = ((∑ t, C (i, t) : ℕ) : ℤ) + s := by
+  push_cast
+  simp only [hc, Finset.sum_add_distrib, hs]
+
+private theorem step_proj {M : OneWayCounterMachine ι Q α}
+    {c d : Config (ι × Fin (n + 1)) (Q × (ι → Fin (n + 1) × Bool)) α}
+    (h : (M.oneReversal n).Step c d) : M.Step (proj c) (proj d) := by
+  cases h with
+  | @stay s p a t C C' e' h hc =>
+    obtain ⟨e, hmem, hph⟩ := h
+    refine Step.stay (e := e) ?_ fun i => sum_counters_eq hc (sum_phaseStep (hph i))
+    simpa [proj, decide_exists_ne_zero] using hmem
+  | @right s p a t C C' e' h hc =>
+    obtain ⟨e, hmem, hph⟩ := h
+    refine Step.right (e := e) ?_ fun i => sum_counters_eq hc (sum_phaseStep (hph i))
+    simpa [proj, decide_exists_ne_zero] using hmem
+
+private theorem language_oneReversal_subset (M : OneWayCounterMachine ι Q α) (n : ℕ) (w : List α)
+    (hw : w ∈ Acceptor.language (M.oneReversal n)) : w ∈ Acceptor.language M := by
+  obtain ⟨c, hc, hacc, htape⟩ := hw
+  refine ⟨proj c, ?_, hacc, htape⟩
+  have := Relation.ReflTransGen.lift proj (fun _ _ h => step_proj h) _ _ hc
+  simp only [Function.onFun] at this
+  convert this using 2 <;> simp [proj, oneReversal]
+
+private theorem IsDeterministic.oneReversal {M : OneWayCounterMachine ι Q α}
+    (hM : M.IsDeterministic) (n : ℕ) : (M.oneReversal n).IsDeterministic := by
+  rintro s a z ⟨⟨p, ph⟩, d, e'⟩ ⟨e, hx, hxph⟩ ⟨⟨p₂, ph₂⟩, d₂, e'₂⟩ ⟨e₂, hy, hyph⟩
+  have h := hM _ _ _ hx hy
+  simp only [Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl⟩ := h
+  have hi : ∀ i, ph i = ph₂ i ∧ (fun t => e' (i, t)) = fun t => e'₂ (i, t) := fun i => by
+    have := (hxph i).symm.trans (hyph i)
+    simpa only [Option.some.injEq, Prod.mk.injEq] using this
+  have hph : ph = ph₂ := funext fun i => (hi i).1
+  have he : e' = e'₂ := funext fun x => congrFun (hi x.1).2 x.2
+  rw [hph, he]
+
+-- Each simulating counter switches between increasing and decreasing at most once, along every
+-- computation.
+private theorem isReversalBounded_oneReversal (M : OneWayCounterMachine ι Q α) (n : ℕ) :
+    (M.oneReversal n).IsReversalBounded 1 := by
+  rintro w cs ⟨-, hchain, -⟩ ⟨i, t⟩
+  -- The counter `(i, t)` may increase only while the phase of `i` is before `t`, or at `t` and
+  -- not yet decreasing.
+  have key : ∀ {c d : Config (ι × Fin (n + 1)) (Q × (ι → Fin (n + 1) × Bool)) α},
+      (M.oneReversal n).Step c d → ∃ (s : SignType) (f : Fin (n + 1) → SignType),
+        phaseStep (c.state.2 i).1 (c.state.2 i).2 (fun t => decide (c.counters (i, t) ≠ 0)) s =
+          some (d.state.2 i, f) ∧ ∀ t, (d.counters (i, t) : ℤ) = c.counters (i, t) + f t := by
+    intro c d h
+    cases h with
+    | @stay s p a t C C' e' h hc =>
+      obtain ⟨e, -, hph⟩ := h
+      exact ⟨e i, _, hph i, fun t => hc (i, t)⟩
+    | @right s p a t C C' e' h hc =>
+      obtain ⟨e, -, hph⟩ := h
+      exact ⟨e i, _, hph i, fun t => hc (i, t)⟩
+  refine reversalCount_map_le_one_of_phase
+    (fun c => ((c.state.2 i).1 : ℕ) < t ∨ (((c.state.2 i).1 : ℕ) = t ∧ (c.state.2 i).2 = false))
+    (fun c => c.counters (i, t)) ?_ ?_ ?_ hchain
+  · intro c d h hP
+    obtain ⟨s, f, hps, hcnt⟩ := key h
+    have hct := hcnt t
+    rcases phaseStep_cases hps with ⟨-, hj, hd, rfl⟩ | ⟨-, hd, hj, hd', rfl⟩ |
+        ⟨-, hd, hj, hd', rfl⟩ | ⟨-, hj, hd', t₀, ht₀, -, rfl⟩
+    · rw [hj, hd] at hP
+      exact ⟨hP, by simp at hct; omega⟩
+    · rw [hd'] at hP
+      refine ⟨Or.inl (by omega), ?_⟩
+      rw [Pi.single_apply] at hct
+      split_ifs at hct <;> simp at hct <;> omega
+    · rw [hj, hd'] at hP
+      refine ⟨by rw [hd]; simpa using hP, ?_⟩
+      rw [Pi.single_apply] at hct
+      split_ifs at hct <;> simp at hct <;> omega
+    · rw [hj, hd'] at hP
+      have hlt : ((c.state.2 i).1 : ℕ) < t := by simpa using hP
+      refine ⟨Or.inl hlt, ?_⟩
+      have hne : t ≠ t₀ := by
+        rintro rfl
+        exact absurd ht₀ (not_le.2 (Fin.lt_def.2 hlt))
+      simp [hne] at hct
+      omega
+  · intro c d h hP
+    obtain ⟨s, f, hps, hcnt⟩ := key h
+    have hct := hcnt t
+    rcases phaseStep_cases hps with ⟨-, -, -, rfl⟩ | ⟨-, -, -, hd', rfl⟩ |
+        ⟨-, -, hj, hd', rfl⟩ | ⟨-, -, -, t₀, -, -, rfl⟩
+    · simp at hct
+      omega
+    · have hne : t ≠ (d.state.2 i).1 := fun h => hP (Or.inr ⟨by rw [h], hd'⟩)
+      simp [hne] at hct
+      omega
+    · have hne : t ≠ (c.state.2 i).1 := fun h => hP (Or.inr ⟨by rw [hj, h], hd'⟩)
+      simp [hne] at hct
+      omega
+    · rw [Pi.single_apply] at hct
+      split_ifs at hct <;> simp at hct <;> omega
+  · intro c d h hP hP'
+    obtain ⟨s, f, hps, -⟩ := key h
+    rcases phaseStep_cases hps with ⟨-, hj, hd, -⟩ | ⟨-, hd, hj, hd', -⟩ |
+        ⟨-, hd, hj, hd', -⟩ | ⟨-, hj, hd', -⟩
+    · rw [hj, hd] at hP'
+      exact hP hP'
+    · rw [hd] at hP
+      rw [hd'] at hP'
+      exact hP (Or.inl (by omega))
+    · rw [hj, hd'] at hP'
+      rw [hd] at hP
+      exact hP (by simpa using hP')
+    · rw [hj, hd'] at hP'
+      exact hP (Or.inl (by simpa using hP'))
+
+end oneReversal
+
+end OneWayCounterMachine
 
 end Cslib.Automata
