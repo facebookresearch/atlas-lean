@@ -37,7 +37,8 @@ example (f : (Fin 0 → Bool) → Bool) :
   exact congrArg f (Subsingleton.elim _ _)
 
 -- Reading a table back as a function and listing that function's values returns the table.
-example (t : Fin (2 ^ 3) → Bool) : truthTable ((circuitComplexity 3).truthTableEquiv.symm t) = t := by
+example (t : Fin (2 ^ 3) → Bool) :
+    truthTable ((circuitComplexity 3).truthTableEquiv.symm t) = t := by
   rw [← (circuitComplexity 3).truthTableEquiv_apply, Equiv.apply_symm_apply]
 
 /-! ### Gate counts -/
