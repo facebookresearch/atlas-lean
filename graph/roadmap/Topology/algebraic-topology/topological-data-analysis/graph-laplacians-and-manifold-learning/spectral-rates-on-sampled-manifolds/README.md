@@ -14,6 +14,7 @@
 - [Uniform consistency of the epsilon graph at the sample points](uniform-consistency-at-the-sample-points.md)
 - [Empirical eigenvector rates for epsilon graphs](empirical-eigenvector-rates-for-epsilon-graphs.md)
 - [Linear eigenvalue rate for epsilon graphs](linear-eigenvalue-rate-for-epsilon-graphs.md)
+- [Two-regime eigenvalue bounds for neighborhood graph denoising](two-regime-weyl-bound-for-neighborhood-graphs.md)
 
 ## Comparing the rates
 

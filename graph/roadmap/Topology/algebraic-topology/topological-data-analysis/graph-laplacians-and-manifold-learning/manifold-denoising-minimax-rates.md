@@ -16,13 +16,13 @@ $$\frac{1}{n} \sum_{i=1}^n \bigl(\hat{f}_{\tau_n, 1}(X_i) - f^*(X_i)\bigr)^2 \le
 
 ## Proof depends on
 
-- [Relative eigenvalue error for the unnormalized graph on a sampled manifold](spectral-rates-on-sampled-manifolds/relative-eigenvalue-error-for-a-sampled-manifold.md)
+- [Two-regime eigenvalue bounds for neighborhood graph denoising](spectral-rates-on-sampled-manifolds/two-regime-weyl-bound-for-neighborhood-graphs.md), for the unnormalized graph under the domain or manifold sampling hypotheses of Lemma 2 or (A.50), respectively.
 - [Continuum limit and label-rate / Sobolev thresholds of Laplacian semi-supervised learning](semi-supervised-laplacian-continuum-limit.md)
 
 ## Expansion
 
 To break this frontier statistical-rates umbrella down into formalizable leaves:
-1. Discrete Weyl lower bound for random geometric graph Laplacian eigenvalues $\lambda_k^{(n)} \ge c\, k^{2/m}$ up to the high-frequency cutoff $k \lesssim \varepsilon_n^{-m}$.
+1. Convert the two-regime bound for $D_W-W$ to the geometric graph normalization by dividing by $n\varepsilon_n^{m+2}$. Separate the constant mode, the modes below the cutoff of order $\varepsilon_n^{-m}$ and the high-frequency part of the variance sum. Check the sampling and kernel hypotheses for the chosen graph.
 2. Empirical Sobolev seminorm comparison $\frac{1}{n}\langle f^*, L_{n,\varepsilon_n} f^*\rangle \le C \|f^*\|_{H^1}^2$ with high probability for $f^* \in H^1$.
 3. Bias–variance decomposition of the ridge spectral filter $(I + n\tau L)^{-1} y$ in the discrete eigenbasis, balancing bias $\tau \langle f^*, L f^*\rangle$ against variance $\frac{\sigma^2}{n} \sum_{k=0}^{n-1} (1 + n\tau \lambda_k^{(n)})^{-2} \asymp \sigma^2 n^{-1} \tau^{-m/2}$ at $\tau_n \asymp n^{-2/(2+m)}$.
 4. Minimax lower bound over $H^1$ via local bump packings and Fano's inequality matching $n^{-2/(2+m)}$, plus extension to higher-order iterated graph Laplacians $L^s$ for $H^s$ balls.

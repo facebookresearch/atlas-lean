@@ -20,13 +20,16 @@ The positive constants may change between estimates and are independent of $n,\v
 
 ## Proof depends on
 
+- [Transport from an auxiliary sampling density](transport-from-an-auxiliary-sampling-density.md)
+- [Kernel of the weighted Laplacian on a connected network](../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/weighted-laplacian-mul-vec-eq-zero-iff-o.md)
+- [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - [Variational eigenvalue bound with an auxiliary density](variational-eigenvalue-bound-with-an-auxiliary-density.md)
 - [Uniform consistency of the epsilon graph at the sample points](uniform-consistency-at-the-sample-points.md)
 
 ## Expansion
 
-Isolate the full cluster with the variational eigenvalue bounds. For the first estimate expand the energy excess on its orthogonal complement. For the second, project the consistency residual there and control the Gram matrix of the restricted continuum basis before matching orthonormal bases.
+Treat the zero mode by connectivity on the transport event. For positive eigenvalues isolate whole clusters around $\sigma\nu_\ell$, including their neighboring gaps. For the first estimate work upwards by distinct eigenvalues. Control projections onto all lower clusters by near orthogonality of cell averages and the previously matched bases before bounding the upper projection by energy. For the linear estimate apply consistency simultaneously to a fixed orthonormal continuum basis and control its empirical Gram matrix. Project and orthonormalize the restrictions, and pass the residual bound to arbitrary unit combinations, including those chosen after observing the sample.
 
 ## Sources
 
-- J. Calder and N. García Trillos, [*Improved spectral convergence rates for graph Laplacians on $\varepsilon$-graphs and $k$-NN graphs*](https://doi.org/10.1016/j.acha.2022.02.004), Appl. Comput. Harmon. Anal. 60 (2022), 123–175, [arXiv:1910.13476v2](https://arxiv.org/pdf/1910.13476v2#page=10), §2.3, Theorem 2.6(1)–(2) and Remark 2.7, pp. 10–11; §4.1, pp. 27–29.
+- J. Calder and N. García Trillos, [*Improved spectral convergence rates for graph Laplacians on $\varepsilon$-graphs and $k$-NN graphs*](https://doi.org/10.1016/j.acha.2022.02.004), Appl. Comput. Harmon. Anal. 60 (2022), 123–175, [arXiv:1910.13476v2](https://arxiv.org/pdf/1910.13476v2#page=10), §2.3, Theorem 2.6(1)–(2) and Remark 2.7, pp. 10–11; §4.1, pp. 27–29, (4.12)–(4.15), for the projection argument and the first positive cluster in the energy estimate.
