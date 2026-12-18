@@ -19,13 +19,16 @@ import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 /-!
 # Exponential weights with time-varying learning rates
 
-The exponentially weighted average forecaster predicts, in each round, the mean of the experts'
-predictions weighted by $e^{-\eta_t L_{i,t}}$, where $L_{i,t}$ is the loss of expert $i$ over the
-earlier rounds and $\eta_t > 0$ is a learning rate that may change from round to round. For a loss
-that is convex in the prediction with values in $[0, 1]$, its regret after $n$ rounds with the rates
-$\sqrt{8 \ln N / t}$ is at most $2 \sqrt{(n/2) \ln N} + \sqrt{\ln N / 8}$, and with a constant rate
-$\eta$ its loss is at most $(\eta L^* + \ln N) / (1 - e^{-\eta})$, where $L^*$ is the best expert's
-loss.
+The exponentially weighted average forecaster predicts, in each round $t = 0, 1, \dots$, the mean of
+the predictions of $N \ge 1$ experts weighted by $e^{-\eta_t L_{i,t}}$, where $L_{i,t}$ is the loss
+of expert $i$ over the rounds before $t$ and $\eta_t$ is a learning rate that may change from round
+to round. These weights are positive, so the weighted mean is defined; the definitions also accept
+$N = 0$, where they take conventional values. Let the loss be convex in the prediction with values
+in $[0, 1]$ on a convex set holding the experts' predictions. With $N \ge 2$ and the rates
+$\sqrt{8 \ln N / (t + 1)}$, its regret over the rounds $t < T$ is at most
+$2 \sqrt{(T/2) \ln N} + \sqrt{\ln N / 8}$ for every $T \ge 1$. With $N \ge 1$ and a constant rate
+$\eta > 0$, its loss is at most $(\eta L^* + \ln N) / (1 - e^{-\eta})$, where $L^*$ is the best
+expert's loss.
 
 ## Main definitions
 
@@ -39,8 +42,8 @@ loss.
 
 * The log-ratio inequality for exponential sums at two rates (Lemma 2.3 of Cesa-Bianchi and Lugosi).
 * A loss bound for losses in $[0, 1]$ and any positive non-increasing rates.
-* The regret bound with the rates $\sqrt{8 \ln N / t}$ (Theorem 2.3), the loss bound in terms of
-  the best expert's loss (Theorem 2.4) and its tuned form (Corollary 2.4).
+* The regret bound with the rates $\sqrt{8 \ln N / (t + 1)}$ (Theorem 2.3), the loss bound in terms
+  of the best expert's loss (Theorem 2.4) and its tuned form (Corollary 2.4).
 
 ## Proof outline
 
@@ -48,7 +51,9 @@ The function $x \mapsto \ln \sum_i e^{-x S_i}$ is convex and equals $\ln N$ at $
 slope from $0$, the potential, is nondecreasing in $x > 0$. One round of exponential weights with
 rate $x$ lowers the potential by at least the round's mean loss minus $x / 8$, by Hoeffding's
 lemma. Summing over the rounds, and passing from each rate to the next, smaller one by the
-monotonicity, bounds the sum of the mean losses by $L_{i,T} + \ln N / \eta_T + \sum_t \eta_t / 8$.
+monotonicity, bounds the sum over the rounds $t < T$ of the mean losses by
+$L_{i,T} + \ln N / \eta_{T-1} + \sum_{t < T} \eta_t / 8$, for $N \ge 1$, $T \ge 1$, losses in
+$[0, 1]$ and positive non-increasing rates.
 This route differs from the source's proof of Theorem 2.3, which follows the current best expert,
 and gives a smaller bound, which implies the stated one. Jensen's inequality then passes from the
 mean of the experts' losses to the loss at the mean prediction.
@@ -57,6 +62,11 @@ mean of the experts' losses to the loss at the mean prediction.
 
 The rounds are numbered from $0$: round $t$ uses the rate of the source's round $t + 1$, and the
 source's rates $\sqrt{8 \ln N / t}$ are $\sqrt{8 \ln N / (t + 1)}$ here.
+
+The definitions are total, with $x / 0 = 0$ and $\ln 0 = 0$. The potential is $0$ at the rate $0$
+and when there are no experts. With no experts, the weighted mean of the losses is $0$ and the
+forecaster predicts the zero vector, so its loss is $\sum_{t < T} \ell(0, y_t)$, which need not be
+$0$.
 
 ## References
 
@@ -79,7 +89,9 @@ variable {n : ℕ}
 
 /-- **Potential of exponential weights.** For cumulative losses $S_1, \dots, S_N$ of $N$ experts and
 a rate $x$, the potential is
-$$\Phi(S, x) = \frac{1}{x} \Big(\ln \sum_{i=1}^{N} e^{-x S_i} - \ln N\Big).$$ -/
+$$\Phi(S, x) = \frac{1}{x} \Big(\ln \sum_{i=1}^{N} e^{-x S_i} - \ln N\Big),$$
+with the conventions $x / 0 = 0$ and $\ln 0 = 0$: it is $0$ at the rate $x = 0$, whatever $S$
+(a convention, not the limit as $x \to 0$), and it is $0$ when $N = 0$. -/
 noncomputable def potential (S : Fin n → ℝ) (x : ℝ) : ℝ :=
   (Real.log (∑ i, Real.exp (-x * S i)) - Real.log n) / x
 
@@ -189,57 +201,6 @@ theorem log_sum_exp_div_le (hn : 0 < n) {α β : ℝ} (hα : 0 < α) (hαβ : α
     nlinarith
   exact le_of_mul_le_mul_left hkey hα
 
-/- `e^{-y} ≤ 1 - y + y² / 2` for `y ≥ 0`. -/
-private theorem exp_neg_le_one_sub_add_sq_div_two {y : ℝ} (hy : 0 ≤ y) :
-    Real.exp (-y) ≤ 1 - y + y ^ 2 / 2 := by
-  have hser : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) ≤ Real.exp y := by
-    rw [Real.exp_eq_exp_ℝ]
-    exact sum_le_hasSum (range 3) (fun k _ ↦ by positivity)
-      (NormedSpace.expSeries_div_hasSum_exp y)
-  have h3 : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) = 1 + y + y ^ 2 / 2 := by
-    simp [sum_range_succ, Nat.factorial]
-  rw [h3] at hser
-  have hq : 0 < 1 - y + y ^ 2 / 2 := by nlinarith [sq_nonneg (1 - y)]
-  have hprod : 1 ≤ Real.exp y * (1 - y + y ^ 2 / 2) := by
-    have h4 : (1 + y + y ^ 2 / 2) * (1 - y + y ^ 2 / 2) = 1 + y ^ 4 / 4 := by ring
-    have h5 := mul_le_mul_of_nonneg_right hser hq.le
-    nlinarith [pow_nonneg hy 4]
-  have hinv : Real.exp (-y) * Real.exp y = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  calc Real.exp (-y) = Real.exp (-y) * 1 := (mul_one _).symm
-    _ ≤ Real.exp (-y) * (Real.exp y * (1 - y + y ^ 2 / 2)) :=
-        mul_le_mul_of_nonneg_left hprod (exp_pos _).le
-    _ = 1 - y + y ^ 2 / 2 := by rw [← mul_assoc, hinv, one_mul]
-
-/-- **A round of exponential weights costs weight in proportion to its loss, up to half the second
-moment.** Let $N \ge 1$, let $w_1, \dots, w_N > 0$ be weights, $\ell_1, \dots, \ell_N \ge 0$ losses
-and $\eta \ge 0$, and write $W = \sum_i w_i$, $\bar\ell = \sum_i w_i \ell_i / W$ and
-$q = \sum_i w_i \ell_i^2 / W$. Then
-$$\sum_{i=1}^{N} w_i e^{-\eta \ell_i} \le W \exp\Big(-\eta \bar\ell + \frac{\eta^2 q}{2}\Big).$$ -/
-theorem total_update_le_half_sq {η : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i, 0 < w i) (hn : 0 < n)
-    (hη : 0 ≤ η) (hℓ : ∀ i, 0 ≤ ℓ i) :
-    total (update η w ℓ) ≤ total w * Real.exp (-η * roundLoss w ℓ + η ^ 2 * (roundSq w ℓ / 2)) := by
-  have hW : 0 < total w := sum_pos (fun j _ ↦ hw j) ⟨⟨0, hn⟩, mem_univ _⟩
-  have h1 : total (update η w ℓ) ≤
-      total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
-    unfold total update
-    calc ∑ j, w j * Real.exp (-η * ℓ j) ≤ ∑ j, w j * (1 - η * ℓ j + (η * ℓ j) ^ 2 / 2) :=
-          sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_left (by
-            rw [neg_mul]; exact exp_neg_le_one_sub_add_sq_div_two (mul_nonneg hη (hℓ j))) (hw j).le
-      _ = ∑ j, w j - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
-          rw [mul_sum, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
-          exact sum_congr rfl fun j _ ↦ by ring
-  have h2 : total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 =
-      total w * (1 + (-η * roundLoss w ℓ + η ^ 2 * (roundSq w ℓ / 2))) := by
-    unfold roundLoss roundSq
-    field_simp
-    ring
-  rw [h2] at h1
-  calc total (update η w ℓ)
-      ≤ total w * ((-η * roundLoss w ℓ + η ^ 2 * (roundSq w ℓ / 2)) + 1) := by linarith
-    _ ≤ total w * Real.exp (-η * roundLoss w ℓ + η ^ 2 * (roundSq w ℓ / 2)) :=
-        mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
-
 /-! ### Exponential weights with time-varying learning rates -/
 
 /-- **Cumulative loss of an expert.** For losses $\ell_{s,i}$ of $N$ experts in rounds
@@ -249,14 +210,17 @@ def cumLoss (ℓ : ℕ → Fin n → ℝ) (t : ℕ) (i : Fin n) : ℝ := ∑ s �
 
 /-- **Weights of exponential weights with time-varying rates.** For losses $\ell_{s,i}$ of $N$
 experts in rounds $s = 0, 1, \dots$ and rates $\eta_0, \eta_1, \dots$, the weight of expert $i$ in
-round $t$ is $\exp\big(-\eta_t \sum_{s=0}^{t-1} \ell_{s,i}\big)$. -/
+round $t$ is $\exp\big(-\eta_t \sum_{s=0}^{t-1} \ell_{s,i}\big)$, a positive number: round $t$
+reweights all earlier losses with its own rate $\eta_t$. -/
 noncomputable def tvWeights (η : ℕ → ℝ) (ℓ : ℕ → Fin n → ℝ) (t : ℕ) : Fin n → ℝ :=
   fun i ↦ Real.exp (-η t * cumLoss ℓ t i)
 
 /-- **Loss of exponential weights with time-varying rates.** For losses $\ell_{s,i}$ of $N$ experts
 in rounds $s = 0, 1, \dots$ and rates $\eta_0, \eta_1, \dots$, let $w_{t,i}$ be the weights of round
 $t$. The loss over the rounds $0, \dots, T - 1$ is
-$$\sum_{t=0}^{T-1} \frac{\sum_{i=1}^{N} w_{t,i} \ell_{t,i}}{\sum_{j=1}^{N} w_{t,j}}.$$ -/
+$$\sum_{t=0}^{T-1} \frac{\sum_{i=1}^{N} w_{t,i} \ell_{t,i}}{\sum_{j=1}^{N} w_{t,j}}.$$
+For $N \ge 1$ the weights have a positive total, so each term is the mean of the round's losses
+under the weights. For $N = 0$ each term is $0 / 0 = 0$, and the loss is $0$. -/
 noncomputable def tvAlgLoss (η : ℕ → ℝ) (ℓ : ℕ → Fin n → ℝ) (T : ℕ) : ℝ :=
   ∑ t ∈ range T, roundLoss (tvWeights η ℓ t) (ℓ t)
 
@@ -405,6 +369,8 @@ $t = 0, 1, \dots$, and learning rates $\eta_0, \eta_1, \dots$, the forecaster pr
 the weighted mean
 $$\hat p_t = \frac{\sum_{i=1}^{N} w_{t,i} f_{t,i}}{\sum_{j=1}^{N} w_{t,j}}, \qquad
   w_{t,i} = e^{-\eta_t L_{i,t}}, \qquad L_{i,t} = \sum_{s=0}^{t-1} \ell(f_{s,i}, y_s).$$
+For $N \ge 1$ the weights are positive, so $\hat p_t$ is a weighted mean of the experts'
+predictions. For $N = 0$ the prediction is the zero vector of $E$.
 
 Source: [N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (Chapter 2, pp. 7–9 and
 14, and Section 2.3, pp. 17–18)][cesabianchi2006prediction], which numbers the rounds from $1$ and
@@ -418,7 +384,10 @@ noncomputable def prediction (η : ℕ → ℝ) (loss : E → Y → ℝ) (f : �
 $\ell : E \times \mathcal{Y} \to \mathbb{R}$ on a real vector space $E$, predictions $f_{t,i} \in E$
 of $N$ experts, outcomes $y_t$ and rates $\eta_t$ in rounds $t = 0, 1, \dots$, the loss of the
 exponentially weighted average forecaster over the rounds $0, \dots, T - 1$ is
-$\sum_{t=0}^{T-1} \ell(\hat p_t, y_t)$, where $\hat p_t$ is its prediction in round $t$. -/
+$\sum_{t=0}^{T-1} \ell(\hat p_t, y_t)$, where $\hat p_t$ is its prediction in round $t$. For $N = 0$
+the prediction is the zero vector, so this loss is $\sum_{t=0}^{T-1} \ell(0, y_t)$, which need not
+be
+$0$. -/
 noncomputable def forecasterLoss (η : ℕ → ℝ) (loss : E → Y → ℝ) (f : ℕ → Fin n → E)
     (y : ℕ → Y) (T : ℕ) : ℝ :=
   ∑ t ∈ range T, loss (prediction η loss f y t) (y t)

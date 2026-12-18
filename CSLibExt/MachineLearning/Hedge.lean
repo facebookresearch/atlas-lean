@@ -35,7 +35,7 @@ Main results:
   `L ≤ L_i + η Q + log n / η` for nonnegative (not necessarily bounded) losses, where `Q`
   (`algSq`) sums the rounds' weighted second moments `∑ x_t(i) ℓ_t(i)²` (Hazan, *Introduction to
   Online Convex Optimization*, Theorem 1.5 in arXiv:1909.05207).
-* `algLoss_le_half_sq`: the second-order bound with coefficient `η / 2`,
+* `total_update_le_half_sq`, `algLoss_le_half_sq`: the second-order bound with coefficient `η / 2`,
   `L ≤ L_i + (η / 2) Q + log n / η`, under the same hypotheses (Lattimore and Szepesvári,
   *Bandit Algorithms*, Eq. (11.14) and the proof of Theorem 11.2), from
   `exp (-y) ≤ 1 - y + y ^ 2 / 2` for `y ≥ 0`.
@@ -266,6 +266,57 @@ theorem total_update_le_sq {η : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i, 0 < w
     _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 * roundSq w ℓ) :=
         mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
 
+/- `e^{-y} ≤ 1 - y + y ^ 2 / 2` for `y ≥ 0`, from the power series of `exp`. -/
+private theorem exp_neg_le_one_sub_add_sq_div_two {y : ℝ} (hy : 0 ≤ y) :
+    exp (-y) ≤ 1 - y + y ^ 2 / 2 := by
+  have hser : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) ≤ exp y := by
+    rw [Real.exp_eq_exp_ℝ]
+    exact sum_le_hasSum (range 3) (fun k _ => by positivity)
+      (NormedSpace.expSeries_div_hasSum_exp y)
+  have h3 : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) = 1 + y + y ^ 2 / 2 := by
+    simp [sum_range_succ, Nat.factorial]
+  rw [h3] at hser
+  have hq : 0 < 1 - y + y ^ 2 / 2 := by nlinarith [sq_nonneg (1 - y)]
+  have hprod : 1 ≤ exp y * (1 - y + y ^ 2 / 2) := by
+    have h4 : (1 + y + y ^ 2 / 2) * (1 - y + y ^ 2 / 2) = 1 + y ^ 4 / 4 := by ring
+    have h5 := mul_le_mul_of_nonneg_right hser hq.le
+    nlinarith [pow_nonneg hy 4]
+  have hinv : exp (-y) * exp y = 1 := by rw [← exp_add, neg_add_cancel, exp_zero]
+  calc exp (-y) = exp (-y) * 1 := (mul_one _).symm
+    _ ≤ exp (-y) * (exp y * (1 - y + y ^ 2 / 2)) :=
+        mul_le_mul_of_nonneg_left hprod (exp_pos _).le
+    _ = 1 - y + y ^ 2 / 2 := by rw [← mul_assoc, hinv, one_mul]
+
+/-- **A round costs weight in proportion to the algorithm's loss, up to half the second moment.**
+Let $n > 0$, let $w$ be positive weights on $n$ experts, let $\ell$ be nonnegative losses, and let
+$\eta \ge 0$. Let $w'$ be the Hedge update of $w$ with learning rate $\eta$, so that
+$w'_i = w_i e^{-\eta \ell_i}$, and let $W$ and $W'$ be the total weights of $w$ and $w'$. Then
+$W' \le W \exp(-\eta L + \eta^2 Q / 2)$, where $L$ is the round's loss and $Q$ its weighted second
+moment under the weights $w$. -/
+theorem total_update_le_half_sq {η : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i, 0 < w i) (hn : 0 < n)
+    (hη : 0 ≤ η) (hℓ : ∀ i, 0 ≤ ℓ i) :
+    total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) := by
+  have hW : 0 < total w := sum_pos (fun j _ => hw j) ⟨⟨0, hn⟩, mem_univ _⟩
+  have h1 : total (update η w ℓ) ≤
+      total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
+    unfold total update
+    calc ∑ j, w j * exp (-η * ℓ j) ≤ ∑ j, w j * (1 - η * ℓ j + (η * ℓ j) ^ 2 / 2) :=
+          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (by
+            rw [neg_mul]; exact exp_neg_le_one_sub_add_sq_div_two (mul_nonneg hη (hℓ j))) (hw j).le
+      _ = ∑ j, w j - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
+          rw [Finset.mul_sum, Finset.mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+          exact sum_congr rfl fun j _ => by ring
+  have h2 : total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 =
+      total w * (1 + (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ)) := by
+    unfold roundLoss roundSq
+    field_simp
+    ring
+  rw [h2] at h1
+  calc total (update η w ℓ)
+      ≤ total w * ((-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) + 1) := by linarith
+    _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) :=
+        mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
+
 /-- **Weight decay over a Hedge run, second-order form.** Let $n > 0$ and $\eta \ge 0$. For every
 sequence of rounds with nonnegative losses and all positive initial weights $w$ on $n$ experts,
 the total weight after running Hedge with learning rate $\eta$ from $w$ is at most
@@ -343,51 +394,11 @@ theorem algLoss_le_half_sq {η : ℝ} (hη : 0 < η) (ls : List (Fin n → ℝ))
     algLoss η ls (fun _ => 1) ≤
       expertLoss i ls + η / 2 * algSq η ls (fun _ => 1) + log n / η := by
   have hn : 0 < n := Fin.pos i
-  -- Step 1: `exp (-y) ≤ 1 - y + y ^ 2 / 2` for `y ≥ 0`, from the power series of `exp`.
-  have hquad : ∀ y : ℝ, 0 ≤ y → exp (-y) ≤ 1 - y + y ^ 2 / 2 := by
-    intro y hy
-    have hser : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) ≤ exp y := by
-      rw [Real.exp_eq_exp_ℝ]
-      exact sum_le_hasSum (range 3) (fun k _ => by positivity)
-        (NormedSpace.expSeries_div_hasSum_exp y)
-    have h3 : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) = 1 + y + y ^ 2 / 2 := by
-      simp [sum_range_succ, Nat.factorial]
-    rw [h3] at hser
-    have hq : 0 < 1 - y + y ^ 2 / 2 := by nlinarith [sq_nonneg (1 - y)]
-    have hprod : 1 ≤ exp y * (1 - y + y ^ 2 / 2) := by
-      have h4 : (1 + y + y ^ 2 / 2) * (1 - y + y ^ 2 / 2) = 1 + y ^ 4 / 4 := by ring
-      have h5 := mul_le_mul_of_nonneg_right hser hq.le
-      nlinarith [pow_nonneg hy 4]
-    have hinv : exp (-y) * exp y = 1 := by rw [← exp_add, neg_add_cancel, exp_zero]
-    calc exp (-y) = exp (-y) * 1 := (mul_one _).symm
-      _ ≤ exp (-y) * (exp y * (1 - y + y ^ 2 / 2)) :=
-          mul_le_mul_of_nonneg_left hprod (exp_pos _).le
-      _ = 1 - y + y ^ 2 / 2 := by rw [← mul_assoc, hinv, one_mul]
-  -- Step 2: one round, `W' ≤ W exp (-η L + η ^ 2 / 2 Q)`.
+  -- Step 1: one round, `W' ≤ W exp (-η L + η ^ 2 / 2 Q)`.
   have hround : ∀ w ℓ : Fin n → ℝ, (∀ j, 0 < w j) → (∀ j, 0 ≤ ℓ j) →
-      total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) := by
-    intro w ℓ hw hℓ
-    have hW : 0 < total w := sum_pos (fun j _ => hw j) ⟨⟨0, hn⟩, mem_univ _⟩
-    have h1 : total (update η w ℓ) ≤
-        total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
-      unfold total update
-      calc ∑ j, w j * exp (-η * ℓ j) ≤ ∑ j, w j * (1 - η * ℓ j + (η * ℓ j) ^ 2 / 2) :=
-            Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (by
-              rw [neg_mul]; exact hquad _ (mul_nonneg hη.le (hℓ j))) (hw j).le
-        _ = ∑ j, w j - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
-            rw [Finset.mul_sum, Finset.mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
-            exact sum_congr rfl fun j _ => by ring
-    have h2 : total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 =
-        total w * (1 + (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ)) := by
-      unfold roundLoss roundSq
-      field_simp
-      ring
-    rw [h2] at h1
-    calc total (update η w ℓ)
-        ≤ total w * ((-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) + 1) := by linarith
-      _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) :=
-          mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
-  -- Step 3: all rounds, by induction on the list of rounds.
+      total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) :=
+    fun _ _ hw hℓ => total_update_le_half_sq hw hn hη.le hℓ
+  -- Step 2: all rounds, by induction on the list of rounds.
   have hall : ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ j, 0 < w j) → Nonneg ls →
       total (weights η ls w) ≤
         total w * exp (-η * algLoss η ls w + η ^ 2 / 2 * algSq η ls w) := by
@@ -410,7 +421,7 @@ theorem algLoss_le_half_sq {η : ℝ} (hη : 0 < η) (ls : List (Fin n → ℝ))
         _ = total w * exp (-η * (roundLoss w ℓ + algLoss η ls (update η w ℓ)) +
               η ^ 2 / 2 * (roundSq w ℓ + algSq η ls (update η w ℓ))) := by
             rw [mul_assoc, ← exp_add]; ring_nf
-  -- Step 4: the weight of expert `i` is at most the total weight; take logarithms.
+  -- Step 3: the weight of expert `i` is at most the total weight; take logarithms.
   have hup := hall ls (fun _ => 1) (fun _ => one_pos) hb
   have htot : total (fun _ : Fin n => (1 : ℝ)) = n := by simp [total]
   rw [htot] at hup
