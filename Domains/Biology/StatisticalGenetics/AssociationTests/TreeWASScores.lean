@@ -67,16 +67,17 @@ states the score is `|N₊ - N₋|` (`simultaneousScore_of_binary`), and it is t
 on which both change only when `N₊ = 0` or `N₋ = 0` (`simultaneousScore_eq_card_iff_of_binary`).
 
 The source refers to its S3 Appendix for the integral form of the subsequent score;
-`subsequent_summand_eq_integral` proves that form for linear interpolation of the states along
-each branch. The source's qualitative assessments, such as the robustness of the terminal score to
-errors in the tree and the patterns of association each score rewards, are not formalized.
+`subsequent_summand_eq_integral` proves an integral form of each summand, for linear interpolation
+of the states along the branch. The source's qualitative assessments, such as the robustness of the
+terminal score to errors in the tree and the patterns of association each score rewards, are not
+formalized.
 
 ## References
 
 * [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide association studies in
-  microbes that accounts for population structure and recombination*][collins2018phylogenetic],
-  Materials and methods, Tests of association: the notation, Eqs. (1)–(3) and the paragraphs
-  around them.
+  microbes that accounts for population structure and recombination* (Materials and methods,
+  Tests of association: the notation, Eqs. (1)–(3) and the paragraphs around
+  them)][collins2018phylogenetic].
 -/
 
 @[expose] public section
@@ -96,10 +97,12 @@ g_i - p_i (1 - g_i)\Big]\right|,$$
 
 with $\frac1n$ read as $0$ when there is no leaf.
 
-Source: [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide association
-studies in microbes that accounts for population structure and recombination* (Materials and
-methods, Eq. (1))][collins2018phylogenetic], which sums over the $n$ leaves the states at the
-descendant node of the branch ending at each. -/
+Source: introduced here, for the terminal score of [C. Collins and X. Didelot, *A phylogenetic
+method to perform genome-wide association studies in microbes that accounts for population
+structure and recombination* (Materials and methods, Eq. (1))][collins2018phylogenetic], which
+sums over the $n$ leaves the states at the descendant node of the branch ending at each and is
+stated there for binary genetic data and binary, discrete or continuous phenotypes (Materials and
+methods, Tests of association). -/
 noncomputable def terminalScore (p g : ι → ℝ) : ℝ :=
   |(Fintype.card ι : ℝ)⁻¹ *
     ∑ i, (p i * g i + (1 - p i) * (1 - g i) - (1 - p i) * g i - p i * (1 - g i))|
@@ -107,30 +110,38 @@ noncomputable def terminalScore (p g : ι → ℝ) : ℝ :=
 /-- **treeWAS simultaneous score of a locus.** Let the branches of a phylogeny be indexed by a
 finite set $B$, and for each branch $i$ let $p_i^{\mathrm{anc}}$ and $g_i^{\mathrm{anc}}$ be real
 phenotype and genotype states at its ancestral (upper) node and $p_i^{\mathrm{des}}$ and
-$g_i^{\mathrm{des}}$ those at its descendant (lower) node. The simultaneous score is
+$g_i^{\mathrm{des}}$ those at its descendant (lower) node; the values that two branches give a node
+they share need not agree. The simultaneous score is
 
 $$\mathrm{Score}_2 = \left|\sum_{i \in B} \big(p_i^{\mathrm{anc}} -
 p_i^{\mathrm{des}}\big)\big(g_i^{\mathrm{anc}} - g_i^{\mathrm{des}}\big)\right|.$$
 
-Source: [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide association
-studies in microbes that accounts for population structure and recombination* (Materials and
-methods, Eq. (2))][collins2018phylogenetic], which sums over the $n_b$ branches of the tree. -/
+Source: introduced here, for the simultaneous score of [C. Collins and X. Didelot, *A
+phylogenetic method to perform genome-wide association studies in microbes that accounts for
+population structure and recombination* (Materials and methods, Eq. (2))][collins2018phylogenetic],
+which sums over the $n_b$ branches of the tree and is stated there for binary genetic data and
+binary, discrete or continuous phenotypes, with the states at the inner nodes from ancestral state
+reconstruction (Materials and methods, Implementation and Tests of association). -/
 def simultaneousScore (pAnc pDes gAnc gDes : β → ℝ) : ℝ :=
   |∑ i, (pAnc i - pDes i) * (gAnc i - gDes i)|
 
 /-- **treeWAS subsequent score of a locus.** Let the branches of a phylogeny be indexed by a
 finite set $B$, and for each branch $i$ let $p_i^{\mathrm{anc}}$ and $g_i^{\mathrm{anc}}$ be real
 phenotype and genotype states at its ancestral (upper) node and $p_i^{\mathrm{des}}$ and
-$g_i^{\mathrm{des}}$ those at its descendant (lower) node. The subsequent score is
+$g_i^{\mathrm{des}}$ those at its descendant (lower) node; the values that two branches give a node
+they share need not agree. The subsequent score is
 
 $$\mathrm{Score}_3 = \left|\sum_{i \in B} \Big[\tfrac43 p_i^{\mathrm{anc}} g_i^{\mathrm{anc}} +
 \tfrac23 p_i^{\mathrm{anc}} g_i^{\mathrm{des}} + \tfrac23 p_i^{\mathrm{des}} g_i^{\mathrm{anc}} +
 \tfrac43 p_i^{\mathrm{des}} g_i^{\mathrm{des}} - p_i^{\mathrm{anc}} - p_i^{\mathrm{des}} -
 g_i^{\mathrm{anc}} - g_i^{\mathrm{des}} + 1\Big]\right|.$$
 
-Source: [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide association
-studies in microbes that accounts for population structure and recombination* (Materials and
-methods, Eq. (3))][collins2018phylogenetic], which sums over the $n_b$ branches of the tree. -/
+Source: introduced here, for the subsequent score of [C. Collins and X. Didelot, *A
+phylogenetic method to perform genome-wide association studies in microbes that accounts for
+population structure and recombination* (Materials and methods, Eq. (3))][collins2018phylogenetic],
+which sums over the $n_b$ branches of the tree and is stated there for binary genetic data and
+binary, discrete or continuous phenotypes, with the states at the inner nodes from ancestral state
+reconstruction (Materials and methods, Implementation and Tests of association). -/
 noncomputable def subsequentScore (pAnc pDes gAnc gDes : β → ℝ) : ℝ :=
   |∑ i, (4 / 3 * pAnc i * gAnc i + 2 / 3 * pAnc i * gDes i + 2 / 3 * pDes i * gAnc i +
     4 / 3 * pDes i * gDes i - pAnc i - pDes i - gAnc i - gDes i + 1)|
@@ -226,11 +237,11 @@ theorem simultaneous_summand_of_binary {pAnc pDes gAnc gDes : ℝ}
 /-- **treeWAS simultaneous score of binary states.** Let the branches of a phylogeny be indexed by
 a finite set $B$, and for each branch $i$ let $p_i^{\mathrm{anc}}, p_i^{\mathrm{des}} \in \{0, 1\}$
 be the phenotype states and $g_i^{\mathrm{anc}}, g_i^{\mathrm{des}} \in \{0, 1\}$ the genotype
-states at its ancestral and descendant nodes. Let $N_+$ be the number of branches $i$ along which
-both change in the same direction ($p_i^{\mathrm{anc}} \ne p_i^{\mathrm{des}}$,
-$g_i^{\mathrm{anc}} \ne g_i^{\mathrm{des}}$ and
-$p_i^{\mathrm{des}} - p_i^{\mathrm{anc}} = g_i^{\mathrm{des}} - g_i^{\mathrm{anc}}$), and $N_-$ the
-number along which both change but not in the same direction. Then the simultaneous score
+states at its ancestral and descendant nodes; the values that two branches give a node they share
+need not agree. Let $N_+$ be the number of branches $i$ along which both change in the same
+direction ($p_i^{\mathrm{anc}} \ne p_i^{\mathrm{des}}$, $g_i^{\mathrm{anc}} \ne g_i^{\mathrm{des}}$
+and $p_i^{\mathrm{des}} - p_i^{\mathrm{anc}} = g_i^{\mathrm{des}} - g_i^{\mathrm{anc}}$), and $N_-$
+the number along which both change but not in the same direction. Then the simultaneous score
 $\mathrm{Score}_2 = \left|\sum_{i \in B} (p_i^{\mathrm{anc}} - p_i^{\mathrm{des}})
 (g_i^{\mathrm{anc}} - g_i^{\mathrm{des}})\right|$ equals $|N_+ - N_-|$.
 
@@ -256,10 +267,11 @@ theorem simultaneousScore_of_binary {pAnc pDes gAnc gDes : β → ℝ}
 phylogeny be indexed by a finite set $B$, and for each branch $i$ let
 $p_i^{\mathrm{anc}}, p_i^{\mathrm{des}} \in \{0, 1\}$ be the phenotype states and
 $g_i^{\mathrm{anc}}, g_i^{\mathrm{des}} \in \{0, 1\}$ the genotype states at its ancestral and
-descendant nodes. Let $N_+$ be the number of branches $i$ along which both change in the same
-direction ($p_i^{\mathrm{anc}} \ne p_i^{\mathrm{des}}$, $g_i^{\mathrm{anc}} \ne g_i^{\mathrm{des}}$
-and $p_i^{\mathrm{des}} - p_i^{\mathrm{anc}} = g_i^{\mathrm{des}} - g_i^{\mathrm{anc}}$), and $N_-$
-the number along which both change but not in the same direction. Then the simultaneous score
+descendant nodes; the values that two branches give a node they share need not agree. Let $N_+$ be
+the number of branches $i$ along which both change in the same direction
+($p_i^{\mathrm{anc}} \ne p_i^{\mathrm{des}}$, $g_i^{\mathrm{anc}} \ne g_i^{\mathrm{des}}$ and
+$p_i^{\mathrm{des}} - p_i^{\mathrm{anc}} = g_i^{\mathrm{des}} - g_i^{\mathrm{anc}}$), and $N_-$ the
+number along which both change but not in the same direction. Then the simultaneous score
 $\mathrm{Score}_2 = \left|\sum_{i \in B} (p_i^{\mathrm{anc}} - p_i^{\mathrm{des}})
 (g_i^{\mathrm{anc}} - g_i^{\mathrm{des}})\right|$ equals the number of branches along which both
 phenotype and genotype change if and only if $N_+ = 0$ or $N_- = 0$.
@@ -337,7 +349,7 @@ theorem subsequent_summand_eq_integral (pAnc pDes gAnc gDes : ℝ) :
 /-- **treeWAS subsequent score as an integral over the tree.** Let the branches of a phylogeny be
 indexed by a finite set $B$, for each branch $i$ let $p_i^{\mathrm{anc}}, g_i^{\mathrm{anc}}$ and
 $p_i^{\mathrm{des}}, g_i^{\mathrm{des}}$ be real phenotype and genotype states at its ancestral
-and descendant nodes, and let
+and descendant nodes (the values that two branches give a node they share need not agree), and let
 $P_i(s) = p_i^{\mathrm{anc}} + s(p_i^{\mathrm{des}} - p_i^{\mathrm{anc}})$ and
 $G_i(s) = g_i^{\mathrm{anc}} + s(g_i^{\mathrm{des}} - g_i^{\mathrm{anc}})$, for $s \in [0, 1]$, be
 their linear interpolations along branch $i$. Then the subsequent score
