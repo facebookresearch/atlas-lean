@@ -33,7 +33,7 @@ integers, and their Pell norm is $s$.
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf),
 §3.1, pp. 35–36. -/
 public theorem odd_half_integral_pell_unit_cube {K : Type*} [Field K] [CharZero K]
-    (m t u s : ℤ) (_hm : 0 < m) (ht : Odd t) (hu : Odd u) (hs : s = 1 ∨ s = -1)
+    (m t u s : ℤ) (ht : Odd t) (hu : Odd u) (hs : s = 1 ∨ s = -1)
     (h : t ^ 2 - m * u ^ 2 = 4 * s) (θ : K) (hθ : θ ^ 2 = m) :
     let A : ℤ := t * (t ^ 2 + 3 * m * u ^ 2) / 8
     let B : ℤ := u * (3 * t ^ 2 + m * u ^ 2) / 8

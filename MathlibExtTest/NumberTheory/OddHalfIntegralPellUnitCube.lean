@@ -16,6 +16,6 @@ open MetaMathlibExt
 
 example {K : Type*} [Field K] [CharZero K] (θ : K) (h : θ ^ 2 = 5) :
     ((1 + θ) / 2) ^ 3 = 2 + θ := by
-  have H := odd_half_integral_pell_unit_cube (K := K) 5 1 1 (-1) (by decide) (by decide)
+  have H := odd_half_integral_pell_unit_cube (K := K) 5 1 1 (-1) (by decide)
     (by decide) (Or.inr rfl) (by decide) θ (by simpa using h)
   norm_num at H; exact H
