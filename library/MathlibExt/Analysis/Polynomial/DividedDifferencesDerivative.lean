@@ -14,8 +14,10 @@ public import MathlibExt.Analysis.Polynomial.InterpolationError
 /-!
 # Divided differences and derivatives
 
-The divided difference of a function at `n + 1` distinct nodes equals its `n`-th derivative at
-some point between them, divided by `n!`. For `n = 1` this is the mean value theorem.
+Let `n ≥ 1`, and let `f` be of class `Cⁿ` on the closed interval from the least to the greatest of
+`n + 1` distinct real nodes. Then the divided difference of `f` at the nodes equals its `n`-th
+derivative at some point strictly between the least and the greatest node, divided by `n!`. For
+`n = 1` this is the mean value theorem.
 
 The nodes are indexed by `Fin (n + 1)`, and the divided difference is the last coefficient of
 `Lagrange.dividedDifferences`. The proof follows the page and its source.
@@ -23,8 +25,9 @@ The nodes are indexed by `Fin (n + 1)`, and the divided difference is the last c
 nodes as the interpolant on the first `n` of them plus the last divided difference times the nodal
 product. Evaluated at the last node, where the interpolant equals the function, this expresses the
 interpolation error of the first `n` nodes at that node.
-`MathlibExt.Analysis.Numerical.exists_lagrange_interpolation_error_eq` expresses the same quantity
-through the `n`-th derivative, and the nodal product is not zero because the nodes are distinct.
+`MathlibExt.Analysis.Numerical.exists_lagrange_interpolation_error_eq`, which applies because `f`
+is of class `Cⁿ` on that interval, expresses the same quantity through the `n`-th derivative, and
+the nodal product is not zero because the nodes are distinct.
 -/
 
 @[expose] public section
