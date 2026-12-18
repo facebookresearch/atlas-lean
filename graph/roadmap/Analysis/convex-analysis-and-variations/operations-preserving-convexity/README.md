@@ -13,3 +13,4 @@
 - [Continuous affine Prod](continuous-affine-prod.md)
 - [Every maximizer is a point of positivity](mem-positivity-set-of-is-max-on.md)
 - [Unique maximizer](exists-unique-is-max-on-affine-prod.md)
+- [Integrals of convex functions are convex](integrals-of-convex-functions-are-convex.md)
