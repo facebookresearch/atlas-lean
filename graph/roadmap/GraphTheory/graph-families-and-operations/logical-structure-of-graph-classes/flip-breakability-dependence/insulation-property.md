@@ -1,13 +1,15 @@
-# Insulated sets and the insulation property
+# The insulation property
 
-In a simple undirected graph $G$, a set $S\subseteq V(G)$ is $(h,k)$-insulated, for positive integers $h,k$, if some insulator of height $h$ and cost at most $k$ admits a bijection from $S$ to its column indices taking each vertex to a column whose first row contains that vertex.
-
-A graph class $\mathcal C$ has the insulation property if for every integer $h\ge1$ there are $k_h\ge1$ and a function $N_h:\mathbb N\to\mathbb N$ such that for every $m\in\mathbb N$, $G\in\mathcal C$ and $W\subseteq V(G)$ with $|W|\ge N_h(m)$, some $(h,k_h)$-insulated subset of $W$ has size at least $m$. The number of colors is bounded independently of $m,G,W$.
+The insulation property of a class of simple undirected graphs concerns enclosing large subsets of prescribed vertex sets in insulators. In the construction of Dreier, Mählmann and Toruńczyk, the height is prescribed, the color bound is independent of the size sought, and the selected vertices occupy different bottom-row columns.
 
 ## Depends on
 
-- [Ordered and orderless insulators in a graph](grids-for-graph-insulation.md)
+- [Insulator grids in graphs](grids-for-graph-insulation.md)
+
+## Expansion
+
+Obtain a settled definition of insulation of a set and of the class property. Check the bottom-row bijection and the order of the height, cost, target size and input threshold quantifiers against Definitions 7.1–7.2 of the full version. The proceedings describe the construction but defer these definitions.
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, [*Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*](https://arxiv.org/pdf/2403.15201v2), full version, arXiv:2403.15201v2 (2024), §5, Definition 5.1, p. 18 (positive height), and §7, Definitions 7.1–7.2, p. 25. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, read in the open copy in the [TU Wien repository](https://repositum.tuwien.at/handle/20.500.12708/208531): §3, p. 1556, which names the insulation property informally and defers its definition to the full version.
+- J. Dreier, N. Mählmann and S. Toruńczyk, [*Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*](https://arxiv.org/pdf/2403.15201v2), full version for the expansion notes, arXiv:2403.15201v2 (2024), §5, Definition 5.1, p. 18 (positive height), and §7, Definitions 7.1–7.2, p. 25. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, read in the open copy in the [TU Wien repository](https://repositum.tuwien.at/handle/20.500.12708/208531): §3, p. 1556, which names the insulation property informally and defers its definition to the full version.

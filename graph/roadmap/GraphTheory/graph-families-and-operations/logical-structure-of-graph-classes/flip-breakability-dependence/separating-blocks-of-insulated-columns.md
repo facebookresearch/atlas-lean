@@ -4,17 +4,17 @@ Let $\mathcal C$ be a class of simple undirected graphs with the insulation prop
 
 ## Depends on
 
-- [Insulated sets and the insulation property](insulation-property.md)
+- [The insulation property](insulation-property.md)
 - [Flip-breakability at every radius](flip-breakability.md)
 - [Flips on a bounded vertex partition](k-flips.md)
 
 ## Proof depends on
 
-- [Ordered and orderless insulators in a graph](grids-for-graph-insulation.md)
+- [Insulator grids in graphs](grids-for-graph-insulation.md)
 
 ## Expansion
 
-For positive radius, isolate the choice of two column blocks in an insulator of height $2r+1$, the bounded refinement of its colors, and the three adjacency controls in Claims 8.4–8.6. Then isolate the short-path argument in the coarsened grid and the passage from an insulated subset to the whole input set.
+First supply the precise insulation definitions deferred in the proceedings. For positive radius, isolate the choice of two column blocks in an insulator of height $2r+1$, the bounded refinement of its colors, and the three adjacency controls in Claims 8.4–8.6. Then isolate the short-path argument in the coarsened grid and the passage from an insulated subset to the whole input set.
 
 ## Sources
 
