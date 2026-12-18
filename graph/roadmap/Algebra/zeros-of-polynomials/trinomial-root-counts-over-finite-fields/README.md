@@ -3,7 +3,22 @@
 The roots of a trinomial with nonzero constant term can come in whole multiplicative cosets. Their size is determined by the two positive exponents and the size of the field’s multiplicative group. Bounding how many cosets occur gives a bound on the number of distinct roots. Over a quadratic extension of a finite field of odd characteristic, a family of trinomials attains it.
 
 - [A coset bound for the roots of a finite-field trinomial](coset-bound.md)
-- [A trinomial attaining the bound over square fields of odd characteristic](square-field-example.md)
+
+## Tools for counting the fiber
+
+- [Strict dimension bound for nested subspaces](strict-dimension-bound-for-subspaces.md)
+- [Size of a finite vector space](size-of-a-finite-vector-space.md)
+- [Translation between an additive fiber and the kernel](additive-fiber-and-kernel.md)
+
+## The square-field example
+
+- [The Frobenius sum on a quadratic extension](frobenius-plus-identity.md)
+- [A nonzero element in the kernel of the Frobenius sum](nonzero-element-in-the-frobenius-sum-kernel.md)
+- [Dimension of the kernel of the Frobenius sum](dimension-of-the-frobenius-sum-kernel.md)
+- [Size of the kernel of the Frobenius sum](size-of-the-frobenius-sum-kernel.md)
+- [The fiber of the Frobenius sum over two](frobenius-sum-fiber-at-two.md)
+- [Exact root count for the translated Frobenius sum](exact-root-count-over-a-square-field.md)
+- [Attainment of the trinomial bound in odd characteristic](attainment-of-the-trinomial-bound.md)
 
 ## Related results
 
@@ -11,4 +26,5 @@ The roots of a trinomial with nonzero constant term can come in whole multiplica
 
 ## Sources
 
-- Zander Kelley and Sean W. Owen, [*Estimating the number of roots of trinomials over finite fields*](https://doi.org/10.1016/j.jsc.2016.08.008), *Journal of Symbolic Computation* 79, Part 1 (2017), 108–118. Locators in the authors’ [arXiv:1510.01758v4](https://arxiv.org/abs/1510.01758v4): Theorems 1.2 and 1.3, p. 2; proofs in §2, pp. 5–6.
+- Z. Kelley and S. W. Owen, [*Estimating the number of roots of trinomials over finite fields*](https://arxiv.org/pdf/1510.01758v4), arXiv:1510.01758v4, Theorems 1.2 and 1.3, p. 2; proofs in §2, pp. 5–6. The [version record](https://arxiv.org/abs/1510.01758v4) lists the journal publication.
+- Journal edition: [*Journal of Symbolic Computation* **79**, Part 1 (2017), 108–118](https://doi.org/10.1016/j.jsc.2016.08.008) (not read; unverified).
