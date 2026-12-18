@@ -1,0 +1,29 @@
+# Local percentage quantifiers
+
+For a binary relation symbol $R$ and a rational number $q$ with $0 \le q \le 100$, the local percentage quantifier $\exists^{=q\%}_R$ says that exactly $q$ percent of the $R$-successors of an element satisfy a formula.
+
+Let $\mathfrak M$ be a structure with a finite universe $M$ over a purely relational signature whose symbols have arity at most $2$, with equality, as for [two-variable logic](../two-variable-logic-and-its-counting-extension.md). Let $R$ be a binary relation symbol, $q$ a rational number with $0 \le q \le 100$ and $\varphi(x, y)$ a formula whose free variables are among $x$ and $y$. For $a \in M$ and a formula $\psi(x, y)$, write $|\psi(x, y)|^{x/a}_{\mathfrak M}$ for the number of elements $b \in M$ such that $\psi(x, y)$ holds in $\mathfrak M$ when $x$ is assigned $a$ and $y$ is assigned $b$. The formula $\exists^{=q\%}_R y\, \varphi(x, y)$ binds $y$, and
+
+$$
+\mathfrak M, x/a \models \exists^{=q\%}_R y\, \varphi(x, y) \quad\text{if and only if}\quad |R(x, y) \wedge \varphi(x, y)|^{x/a}_{\mathfrak M} = \frac{q}{100} \cdot |R(x, y)|^{x/a}_{\mathfrak M} .
+$$
+
+Thus exactly $q$ percent of the $R$-successors of $a$, the elements $b$ with $(a, b) \in R^{\mathfrak M}$, satisfy $\varphi(x, y)$ when $x$ is assigned $a$ and $y$ is assigned $b$; when $a$ has no $R$-successor, both sides are $0$ and the formula holds. The quantifier $\exists^{=q\%}_R x\, \varphi(x, y)$, which binds $x$ and counts the $R$-successors of the element assigned to $y$, is defined in the same way with the roles of $x$ and $y$ exchanged.
+
+## Remarks
+
+The definition is that of the local percentage quantifiers in Section 2.1 of the source (p. 36:3), with the notation $|\varphi(x, y)|^{x/a}_{\mathcal M}$ of the same section for the number of elements $b \in M$ for which the pair $(a, b)$ satisfies $\varphi(x, y)$ (p. 36:3). The source considers finite structures only (p. 36:2), and it also uses the quantifier that binds $x$, when it replaces $\exists^{=50\%} x\, \varphi$ by $\exists^{=50\%}_U x\, \varphi$ (p. 36:8).
+
+The source's claims beyond the statement above. The quantifiers along the inverse relation $R^-$ and those for other thresholds are defined in the same way (p. 36:3); local percentage quantifiers for relations of arity greater than two could be defined as well, but the source never uses them (p. 36:3, footnote 1); the relation $R$ in the subscript acts as a guard (p. 36:4, footnote 2); and the semantics of local percentage quantifiers is meaningful only on finitely branching models (p. 36:2).
+
+## Depends on
+
+- [Two-variable logic and its counting extension](../two-variable-logic-and-its-counting-extension.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- B. Bednarczyk, M. Orłowska, A. Pacanowska and T. Tan, "On Classical Decidable Logics Extended with Percentage Quantifiers and Arithmetics", in M. Bojańczyk and C. Chekuri (eds.), *41st IARCS Annual Conference on Foundations of Software Technology and Theoretical Computer Science (FSTTCS 2021)*, Leibniz International Proceedings in Informatics 213, Schloss Dagstuhl – Leibniz-Zentrum für Informatik, 2021, article 36, [doi:10.4230/LIPIcs.FSTTCS.2021.36](https://doi.org/10.4230/LIPIcs.FSTTCS.2021.36) (open access, CC BY 4.0); read in the published PDF, whose page numbers are used: Section 1, p. 36:2, Section 2.1, p. 36:3, Section 2.3, p. 36:4, and Section 3.1.2, p. 36:8.
