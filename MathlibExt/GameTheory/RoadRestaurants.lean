@@ -118,7 +118,7 @@ The first firm maximizes its visit probability and selects one of the three mile
 $[0,4]$, indexed left to right. The second firm minimizes this share and chooses the columns
 $LL,LC,LR,CC,CR,RR$. Each entry uses the uniform customer's nearest occupied location and a
 uniform pick among restaurants at that location. A tie between distinct nearest sites goes
-to the left, a convention immaterial to the probability under uniform road length.
+to the left.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -157,7 +157,7 @@ Under a uniform customer and uniform restaurant choice at the nearest occupied s
 matrix of visit probabilities for the single-outlet firm has rows $L,C,R$ and columns
 $LL,LC,LR,CC,CR,RR$. Its rows, respectively, are
 $(1/3,3/16,1/4,3/8,3/8,1/2)$, $(5/8,5/16,1/4,1/3,5/16,5/8)$ and
-$(1/2,3/8,1/4,3/8,3/16,1/3)$. Nearest-site ties between distinct mileposts have zero length.
+$(1/2,3/8,1/4,3/8,3/16,1/3)$.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -186,8 +186,8 @@ private theorem certificate : matrixGameValue roadGame = 1/4 ∧ IsMaximinStrate
 /-- **The one-outlet firm's equilibrium share is one quarter.**
 On a four-mile road with candidate sites one, two and three miles from the left endpoint,
 the first firm opens one restaurant and the second opens two, possibly together. A uniform
-customer picks a closest occupied site, then a uniformly chosen restaurant there; ties between
-distinct nearest sites concern only isolated points. The game value in the first firm's visit
+customer picks a closest occupied site, then a uniformly chosen restaurant there; a tie between
+distinct nearest sites goes to the left. The game value in the first firm's visit
 probability is $1/4$. Opening at the center is maximin; the pair consisting of the left and
 right sites is minimax. Alternatively, a fair lottery on the left and right sites is maximin
 for the first firm. The guarantees allow either firm any lottery on its placements.
@@ -213,8 +213,7 @@ repetitions. Both randomize independently. A uniform customer on $[0,4]$ selects
 occupied site and chooses uniformly among the outlets there. The first firm maximizes its
 visit probability and the second minimizes it. The first firm's lottery is optimal exactly
 when $3p_L+p_C\le2$ and $3p_R+p_C\le2$. The only optimal second-firm law puts probability one
-on the left-right pair. Thus a fair lottery on the two outer sites is another optimal first-firm
-strategy, without requiring either firm to put positive mass on every action.
+on the left-right pair.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
