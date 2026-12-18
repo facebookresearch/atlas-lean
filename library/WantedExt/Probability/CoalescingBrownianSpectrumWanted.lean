@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.CoalescingBrownian
 public import MathlibExt.Probability.CoalescingBrownianSpectrumTotalLengthWeakLaw
 public import MathlibExt.Probability.CoalescingBrownianSpectrumEdgeBranchMean
+public import MathlibExt.Probability.CoalescingBrownianSpectrumEdgeLengthNegligible
 
 /-!
 # A weak law for lengths of coalescing Brownian paths
@@ -42,14 +43,5 @@ theorem_wanted properLength_regular {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     (hm : 0 < m) (hmn : m < n) :
     (∀ i : ℕ, AEMeasurable (D.branchLength g i m) P) ∧
       ∀ᵐ ω ∂P, D.totalLength g m ω ≠ ⊤
-
-/-- For fixed `m > 0`, the scaled left and right linear edge lengths each converge to zero
-in probability (§4.2). For each finite positive threshold the event includes equality and,
-when `n > 0`, an infinite length. The infinite expectations are stated in `edge_branch_mean`. -/
-theorem_wanted edgeLength_negligible {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
-    (P : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (P n)]
-    (D : ∀ n, Drivers n (P n)) (rightEnd : Bool) {m : ℕ} (hm : 0 < m) :
-    ∀ ε : ℝ, 0 < ε → Tendsto (fun n => P n (scaledLengthTail n ε
-      ((D n).branchLength .line (if rightEnd then n - m else 0) m))) atTop (𝓝 0)
 
 end ProbabilityTheory.CoalescingBrownian
