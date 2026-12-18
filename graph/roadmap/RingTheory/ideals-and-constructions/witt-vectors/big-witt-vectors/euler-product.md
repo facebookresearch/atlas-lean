@@ -17,7 +17,7 @@ The operation on the series side of the isomorphism is ordinary multiplication; 
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Proof depends on
 

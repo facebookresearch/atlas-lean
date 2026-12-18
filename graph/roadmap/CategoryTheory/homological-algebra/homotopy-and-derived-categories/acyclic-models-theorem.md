@@ -19,7 +19,7 @@ A good expansion of this node links each result it uses: Chain complex of module
 
 - [Category](../../categories-and-functors/category.md)
 - [Functor](../../categories-and-functors/functor.md)
-- [Natural transformation](../../categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Sources
 

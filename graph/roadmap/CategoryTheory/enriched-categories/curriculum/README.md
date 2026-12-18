@@ -138,7 +138,7 @@ result of its own and counts toward no total.
   complexes of `R`-modules. Commutativity is needed for the Hom complex and the tensor product to
   be complexes of `R`-modules. Compare with the existing pages on
   [linear Hom-complex enrichment](../../not-yet-classified/linear-hom-complex-enrichment/linear-hom-complex-enriched-category-hom.md)
-  and [enriched Hom transport](../../not-yet-classified/enriched-hom-transport/README.md).
+  and [enriched Hom transport](../transport-of-enriched-hom-objects-along-equaliti/enriched-hom-transport/README.md).
 - For `C` a monoid regarded as a discrete monoidal category and `V = Set`, compute the Day
   convolution of two functors `C → Set` and identify it with convolution of `C`-graded sets.
 

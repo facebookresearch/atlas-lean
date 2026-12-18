@@ -56,7 +56,7 @@ limit existence does not establish exactness.
 - [Milnor sequences](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 - [Mittag-Leffler vanishing](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
-- [The ordinary limit universal property](../../limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
+- [The ordinary limit universal property](../../limits-and-colimits/limits-of-diagrams/universal-properties-and-existence-of-limits-and/limit-of-diagram.md)
 
 ## Sources
 

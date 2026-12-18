@@ -1,0 +1,17 @@
+# Free groupoids
+
+- [Free Groupoid Admissible Reduction](free-groupoid-admissible-reduction/README.md)
+- [Free Groupoid Admissible Value](free-groupoid-admissible-value/README.md)
+- [Free Groupoid Admissible Words](free-groupoid-admissible-words/README.md)
+- [Free Groupoid Equivalence](free-groupoid-equivalence/README.md)
+- [Free Groupoid Native Normal Form](free-groupoid-native-normal-form/README.md)
+- [Free Groupoid Native Word Value Recovery](free-groupoid-native-word-value-recovery/README.md)
+- [Free Groupoid Normal Admissible Values](free-groupoid-normal-admissible-values/README.md)
+- [Free Groupoid Original Normal Words](free-groupoid-original-normal-words/README.md)
+- [Free Groupoid Original Word Labels](free-groupoid-original-word-labels/README.md)
+- [Free Groupoid Reduction Value](free-groupoid-reduction-value/README.md)
+- [Free Groupoid Signed Path Labels](free-groupoid-signed-path-labels/README.md)
+- [Free Groupoid Signed Path Recovery](free-groupoid-signed-path-recovery/README.md)
+- [Free Groupoid Signed Path Value](free-groupoid-signed-path-value/README.md)
+- [Free Groupoid Terminal Homs](free-groupoid-terminal-homs/README.md)
+- [Free Path Completion](free-path-completion/README.md)

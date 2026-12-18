@@ -145,7 +145,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Kaplansky Idempotent](kaplansky-idempotent/README.md)
 - [Kaplansky Zero Divisor](kaplansky-zero-divisor/README.md)
 - [Kernel Sequence](kernel-sequence/README.md)
-- [Killed By](killed-by/README.md)
 - [Koethe Conjecture](koethe-conjecture/README.md)
 - [Koszul Complex Family Euler](koszul-complex-family-euler/README.md)
 - [Koszul Complex Pair Coordinates](koszul-complex-pair-coordinates/README.md)

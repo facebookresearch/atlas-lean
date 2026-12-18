@@ -4,7 +4,7 @@
 
 ## Before you start
 
-Work in a locally small category, with the indicated universal constructions assumed to exist. Read the definitions of [category](../category.md), [functor](../functor.md), and [natural transformation](../natural-transformation.md). The [foundational curriculum](../curriculum/README.md) gives the reading order. These arguments already appear in a first course; enriched and higher-categorical versions require additional structure and coherence.
+Work in a locally small category, with the indicated universal constructions assumed to exist. Read the definitions of [category](../category.md), [functor](../functor.md), and [natural transformation](../natural-transformations-and-natural-isomorphisms/natural-transformation.md). The [foundational curriculum](../curriculum/README.md) gives the reading order. These arguments already appear in a first course; enriched and higher-categorical versions require additional structure and coherence.
 
 ## The toolkit
 
@@ -16,16 +16,16 @@ Work in a locally small category, with the indicated universal constructions ass
     $$
 
     Products have the dual property for maps *into* the product. See the [limits and colimits curriculum](../../limits-and-colimits/curriculum/README.md).
-3. **Use Yoneda to turn natural data into a morphism.** For a locally small category, a natural transformation $\operatorname{Hom}(-,A)\Rightarrow\operatorname{Hom}(-,B)$ is uniquely induced by a morphism $A\to B$. A natural isomorphism of these representable functors therefore gives an isomorphism $A\cong B$. The covariant form is the [Yoneda lemma](../yoneda-lemma.md); the [representability unit](../curriculum/README.md#representability-and-yoneda) covers both variances and full faithfulness. The word *natural* is essential: unrelated bijections of hom-sets do not supply the conclusion.
+3. **Use Yoneda to turn natural data into a morphism.** For a locally small category, a natural transformation $\operatorname{Hom}(-,A)\Rightarrow\operatorname{Hom}(-,B)$ is uniquely induced by a morphism $A\to B$. A natural isomorphism of these representable functors therefore gives an isomorphism $A\cong B$. The covariant form is the [Yoneda lemma](../representable-functors-and-the-yoneda-lemma/yoneda-lemma.md); the [representability unit](../curriculum/README.md#representability-and-yoneda) covers both variances and full faithfulness. The word *natural* is essential: unrelated bijections of hom-sets do not supply the conclusion.
 4. **Let uniqueness prove functoriality and commuting diagrams.** If a universal property specifies each comparison map, prove that the proposed identity or composite has the same defining composites with the universal maps. Uniqueness then identifies it with the required comparison map. This is how universal constructions acquire maps between them; it does not mean that every diagram commutes automatically.
-5. **Package a family of universal properties as an adjunction.** An [adjunction](../../adjunctions-and-kan-extensions/adjunction.md) $F\dashv G$ gives bijections
+5. **Package a family of universal properties as an adjunction.** An [adjunction](../../adjunctions-and-kan-extensions/adjoint-functors/adjunction.md) $F\dashv G$ gives bijections
 
     $$
     \operatorname{Hom}(F C,D)\cong\operatorname{Hom}(C,G D),
     $$
 
     natural in both variables. Units, counits, and the triangle identities are equivalent ways to organize this data. Naturality, not just objectwise bijectivity, makes the universal constructions compatible.
-6. **Transport a universal property through an adjunction.** A right adjoint [preserves limits](../../adjunctions-and-kan-extensions/right-adjoints-preserve-limits.md): maps into the image of a limiting object correspond, by adjunction, to maps into the original limit, hence to compatible cones. Applying the adjunction componentwise identifies these with cones over the image diagram. This proves the universal property of the image cone without describing its elements. Dually, left adjoints preserve colimits.
+6. **Transport a universal property through an adjunction.** A right adjoint [preserves limits](../../adjunctions-and-kan-extensions/preservation-of-limits-and-colimits-by-adjoints/right-adjoints-preserve-limits.md): maps into the image of a limiting object correspond, by adjunction, to maps into the original limit, hence to compatible cones. Applying the adjunction componentwise identifies these with cones over the image diagram. This proves the universal property of the image cone without describing its elements. Dually, left adjoints preserve colimits.
 
 7. **Use duality and diagram chasing deliberately.** Reverse every arrow, composition, and hypothesis to obtain a dual argument; for example, the terminal-object argument becomes the initial-object argument. In a commutative diagram, replace a composite by an equal path, and cancel a morphism only when an appropriate monomorphism or epimorphism hypothesis permits it. Riehl's Preface and §1.6 explicitly include these techniques under the informal name *abstract nonsense*.
 

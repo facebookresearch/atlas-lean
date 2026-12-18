@@ -20,14 +20,14 @@ $$
 - [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Adjunction between functors](../../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
+- [Adjunction between functors](../../../../CategoryTheory/adjunctions-and-kan-extensions/adjoint-functors/adjunction.md)
 
 ## Proof depends on
 
 - [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
 - [Frobenius maps shift the big Witt ghost indices](frobenius-maps-for-big-witt-vectors.md)
 - [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
-- [Adjunction between functors](../../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
+- [Adjunction between functors](../../../../CategoryTheory/adjunctions-and-kan-extensions/adjoint-functors/adjunction.md)
 
 ## Expansion
 

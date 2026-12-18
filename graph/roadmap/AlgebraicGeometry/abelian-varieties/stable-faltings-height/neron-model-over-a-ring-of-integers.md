@@ -50,7 +50,7 @@ up to unique isomorphism.
   the local rings $\mathcal{O}_{L,\mathfrak{p}}$
 - [Abelian varieties are projective](../abelian-varieties-are-projective.md), for a projective
   embedding of $A$, which spreads out with the group law over some $\mathcal{O}_L[1/f]$
-- [Representing objects are unique up to isomorphism](../../../CategoryTheory/categories-and-functors/uniqueness-of-representing-objects.md),
+- [Representing objects are unique up to isomorphism](../../../CategoryTheory/categories-and-functors/representable-functors-and-the-yoneda-lemma/uniqueness-of-representing-objects.md),
   for the uniqueness of the Néron model
 - [The group structure of a Néron model](../../arithmetic-geometry/neron-model-group-laws/group-structure.md),
   for the extension of the group law of $A$ to the Néron model over $\mathcal{O}_L$

@@ -14,7 +14,7 @@ torsor* is $M$ itself, as a sheaf of sets, with $M$ acting by addition. For an a
 $M$, the *twist* $P^s$ is $P$ with $m$ acting as $p \mapsto p \cdot s(m)$.
 
 This is the case of torsors under a sheaf of groups
-([Is Torsor](../../../../CategoryTheory/not-yet-classified/sheaf-torsor-groupoids/is-torsor.md))
+([Is Torsor](../../../../CategoryTheory/sites-and-sheaves/nonabelian-sheaf-cohomology-in-degree-one/is-torsor.md))
 in which the sheaf of groups is the underlying sheaf of abelian groups of a sheaf of $R$-modules:
 giving an $M$-torsor is equivalent to giving a torsor under that sheaf of groups, through the
 equivalence that keeps the sheaf of sets $P$ and its action. In Stacks' terms
@@ -23,7 +23,7 @@ sheaves of $R$-modules are the abelian sheaves.
 
 ## Depends on
 
-- [Is Torsor](../../../../CategoryTheory/not-yet-classified/sheaf-torsor-groupoids/is-torsor.md),
+- [Is Torsor](../../../../CategoryTheory/sites-and-sheaves/nonabelian-sheaf-cohomology-in-degree-one/is-torsor.md),
   the general notion of a torsor under a sheaf of groups, of which this is the case of a sheaf of
   modules
 

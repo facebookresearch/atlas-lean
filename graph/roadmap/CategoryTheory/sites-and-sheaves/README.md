@@ -26,3 +26,5 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules/README.md)
 - [Algebra-valued sheaves](comm-alg-hom-presheaf-is-sheaf-for.md)
 - [Germ coordinates of the skyscraper adjunction unit](skyscraper-sheaf-adjunction-unit-app.md)
+- [Hypercovers and their matching maps](hypercovers-and-their-matching-maps/README.md)
+- [Nonabelian sheaf cohomology in degree one](nonabelian-sheaf-cohomology-in-degree-one/README.md)

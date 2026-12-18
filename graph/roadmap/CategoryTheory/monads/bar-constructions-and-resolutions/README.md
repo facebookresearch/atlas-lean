@@ -1,0 +1,25 @@
+# Bar constructions and resolutions
+
+Modules over a monad and comodules over a comonad, and the two-sided bar construction B(R,T,L) of a monad with a right and a left module: its levelwise powers, faces and degeneracies, its functoriality in the modules and the monad, its algebra-valued and monoidal forms, balanced tensor products and the augmentations they give, and the extra degeneracy of B(T,T,L); the classifying and universal bars of a monoid object (B(*,M,*) and B(M,M,*) in a cartesian monoidal category), the universal bundle map between them, their functoriality in monoid morphisms, and the identification of the classifying bar of a monoid with the nerve of the one-object category of its opposite monoid. Bar resolutions of algebras over a monad and of adjunctions, simplicial resolutions and two-sided cobar constructions of a comonad, and the cosimplicial coresolution of a monad.
+
+- [Left and right module functors for a monad](left-and-right-module-functors-for-a-monad/README.md)
+- [Comodule functors for a comonad](comodule-functors-for-a-comonad/README.md)
+- [Two-sided monadic bar construction – levelwise core + elementary operators](two-sided-monadic-bar-construction-levelwise-cor/README.md)
+- [Two-sided bar: simplicial assembly](two-sided-bar-simplicial-assembly/README.md)
+- [Monad power comparisons across a functor](monad-power-comparisons-across-a-functor/README.md)
+- [Functoriality of the two-sided bar in its module arguments](functoriality-of-the-two-sided-bar-in-its-module/README.md)
+- [Change of monad in the two-sided bar](change-of-monad-in-the-two-sided-bar/README.md)
+- [Algebra-valued two-sided monadic bar construction](algebra-valued-two-sided-monadic-bar-constructio/README.md)
+- [Two-sided Bar constructions in a monoidal category](two-sided-bar-constructions-in-a-monoidal-catego/README.md)
+- [Balanced tensor products of monadic modules](balanced-tensor-products-of-monadic-modules/README.md)
+- [Bar augmentation via balanced pairings](bar-augmentation-via-balanced-pairings/README.md)
+- [Bar Regular Contraction](bar-regular-contraction/README.md)
+- [Monad bar resolution](monad-bar-resolution/README.md)
+- [Free Bar constructions from an adjunction](free-bar-constructions-from-an-adjunction/README.md)
+- [Functoriality of the augmented adjunction Bar](functoriality-of-the-augmented-adjunction-bar/README.md)
+- [Two-sided cobar constructions of a comonad](two-sided-cobar-constructions-of-a-comonad/README.md)
+- [Simplicial bar resolutions of a comonad](simplicial-bar-resolutions-of-a-comonad/README.md)
+- [The coaugmented cosimplicial coresolution of a monad](the-coaugmented-cosimplicial-coresolution-of-a-m/README.md)
+- [Terminal point data for cartesian classifying bars](terminal-point-data-for-cartesian-classifying-ba/README.md)
+- [Functorial cartesian classifying bars and their augmentations](functorial-cartesian-classifying-bars-and-their/README.md)
+- [Tuple coordinates and nerve comparison of the classifying bar](tuple-coordinates-and-nerve-comparison-of-the-cl/README.md)

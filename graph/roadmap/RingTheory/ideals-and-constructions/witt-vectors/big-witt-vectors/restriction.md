@@ -10,12 +10,12 @@ This homomorphism is natural in the coefficient ring $A$.
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Proof depends on
 
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Expansion
 

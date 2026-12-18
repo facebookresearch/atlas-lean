@@ -2,8 +2,6 @@
 
 Adjoint functors, units and counits, mates, reflective subcategories and adjoint functor theorems, adjoint triples, Kan extensions along functors, dense functors, exact squares and profunctors; monads are in their own field.
 
-- [Right adjoints preserve limits](right-adjoints-preserve-limits.md)
-- [Adjunction between functors](adjunction.md)
 
 - [Adjunctions and Kan extensions: a curriculum guide](curriculum/README.md)
 - [Adjoint triples and quadruples](adjoint-triples-and-quadruples/README.md)
@@ -18,3 +16,10 @@ Adjoint functors, units and counits, mates, reflective subcategories and adjoint
 - [Ordinary cohesive adjoint strings](ordinary-cohesive-adjoint-strings/README.md)
 - [Reflection and coreflection absorption](reflection-and-coreflection-absorption/README.md)
 - [Adjacent adjunction transposition](adjacent-hom-equiv-comp-counit.md)
+- [Adjoint functors](adjoint-functors/README.md)
+- [Parametrized adjunctions](parametrized-adjunctions/README.md)
+- [Uniqueness of adjoints](uniqueness-of-adjoints/README.md)
+- [Preservation of limits and colimits by adjoints](preservation-of-limits-and-colimits-by-adjoints/README.md)
+- [Mates under adjunctions](mates-under-adjunctions/README.md)
+- [Adjoints to evaluation functors](adjoints-to-evaluation-functors/README.md)
+- [Kan extensions](kan-extensions/README.md)

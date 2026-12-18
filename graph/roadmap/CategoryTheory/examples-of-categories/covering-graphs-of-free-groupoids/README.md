@@ -1,0 +1,17 @@
+# Covering graphs of free groupoids
+
+- [Free Groupoid Cover Neighbor Words](free-groupoid-cover-neighbor-words/README.md)
+- [Free Groupoid Cover Parent Edge Data](free-groupoid-cover-parent-edge-data/README.md)
+- [Free Groupoid Cover Parent Edges](free-groupoid-cover-parent-edges/README.md)
+- [Free Groupoid Cover Quiver](free-groupoid-cover-quiver/README.md)
+- [Free Groupoid Cover Rank](free-groupoid-cover-rank/README.md)
+- [Free Groupoid Cover Vertices](free-groupoid-cover-vertices/README.md)
+- [Free Groupoid Positive Cover Equivalence](free-groupoid-positive-cover-equivalence/README.md)
+- [Free Groupoid Positive Cover Full Faithful](free-groupoid-positive-cover-full-faithful/README.md)
+- [Free Groupoid Positive Cover Functor](free-groupoid-positive-cover-functor/README.md)
+- [Free Groupoid Positive Path Endpoint](free-groupoid-positive-path-endpoint/README.md)
+- [Free Groupoid Positive Path Lifting](free-groupoid-positive-path-lifting/README.md)
+- [Free Groupoid Positive Path Uniqueness](free-groupoid-positive-path-uniqueness/README.md)
+- [Free Groupoid Cover Parent](cover-parent-exists.md)
+- [Free Groupoid Native Cover Path Projection](cover-paths-projection-map-path.md)
+- [Free Groupoid Normal Word Edges](normal-word-comp-generator.md)

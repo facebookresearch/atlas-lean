@@ -13,7 +13,7 @@ natural in the commutative ring $A$ with identity and satisfying $w_d(F_n(a))=w_
 - [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Proof depends on
 

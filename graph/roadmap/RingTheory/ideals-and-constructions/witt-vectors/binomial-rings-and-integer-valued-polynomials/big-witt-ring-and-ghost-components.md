@@ -12,13 +12,13 @@ The untruncated big Witt ring $W(A)$ uses all positive integers for $S$.
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Proof depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Torsion-free abelian group](../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
-- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Expansion
 

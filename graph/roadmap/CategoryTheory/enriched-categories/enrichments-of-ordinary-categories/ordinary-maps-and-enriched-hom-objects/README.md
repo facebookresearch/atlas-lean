@@ -1,0 +1,16 @@
+# Ordinary maps and enriched Hom objects
+
+- [E Id comp e Hom Whisker Right](e-id-comp-e-hom-whisker-right.md)
+- [E Id comp e Hom Whisker Left](e-id-comp-e-hom-whisker-left.md)
+- [E Hom Equiv comp e Hom Whisker Right](e-hom-equiv-comp-e-hom-whisker-right.md)
+- [E Hom Equiv comp e Hom Whisker Left](e-hom-equiv-comp-e-hom-whisker-left.md)
+- [E Hom Whisker Right comm Sq](e-hom-whisker-right-comm-sq.md)
+- [E Hom Whisker comm Sq](e-hom-whisker-comm-sq.md)
+- [E Hom Whisker Right Iso](e-hom-whisker-right-iso.md)
+- [E Hom Whisker Left Iso](e-hom-whisker-left-iso.md)
+- [E Hom Whisker Right is Iso](e-hom-whisker-right-is-iso.md)
+- [E Hom Whisker Left is Iso](e-hom-whisker-left-is-iso.md)
+- [To Ordinary Functor](to-ordinary-functor.md)
+- [To Ordinary Functor obj](to-ordinary-functor-obj.md)
+- [To Ordinary Functor map](to-ordinary-functor-map.md)
+- [Uncurry map point](uncurry-map-point.md)

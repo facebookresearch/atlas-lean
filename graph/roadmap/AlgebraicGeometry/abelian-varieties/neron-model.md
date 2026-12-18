@@ -49,7 +49,7 @@ A good expansion follows Bosch, Lütkebohmert and Raynaud and has pages for:
 
 - [Abelian varieties are projective](abelian-varieties-are-projective.md), for the projective
   embedding of $A$ by which Conrad presents it as a quotient of a Jacobian (Proposition 4.3)
-- [Representing objects are unique up to isomorphism](../../CategoryTheory/categories-and-functors/uniqueness-of-representing-objects.md),
+- [Representing objects are unique up to isomorphism](../../CategoryTheory/categories-and-functors/representable-functors-and-the-yoneda-lemma/uniqueness-of-representing-objects.md),
   for the uniqueness of the Néron model up to isomorphism, as an object representing the functor of
   the statement on smooth $R$-schemes; its existence is the content of this node
 
