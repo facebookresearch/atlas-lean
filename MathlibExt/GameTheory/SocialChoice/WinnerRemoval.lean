@@ -331,14 +331,11 @@ private lemma countSorted (E : Election (Fin n)) : (countRanking E).val.Pairwise
 
 /-- **The top and bottom of the vote count.**
 In every finite restricted election ranked by first-place counts with a fixed label priority,
-the first name maximizes the current count and the last name minimizes it. Thus taking the
-top name gives plurality; iterating bottom deletion eliminates a current plurality minimum
-and redistributes each ballot to its next surviving name, the instant-runoff procedure.
-With two candidates left the larger first-place count is the head-to-head majority.
+the first name maximizes the current count and the last name minimizes it.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of 13 December 2016, §13.6, p. 221, defines instant runoff. Exercise 13.3,
-p. 231, asks for the two rules; the extrema for this fixed-priority model are proved here. -/
+authors' version of 13 December 2016, Exercise 13.3, p. 231, asks for the two rules; the extrema
+for this fixed-priority model are proved here. -/
 theorem counting_extrema (E : Election (Fin n)) (a : Fin n) (t : List (Fin n)) :
     ((countRanking E).val = a :: t → ∀ c ∈ E.slate, firstVotes E c ≤ firstVotes E a) ∧
     ((countRanking E).val = t ++ [a] → ∀ c ∈ E.slate, firstVotes E a ≤ firstVotes E c) := by
@@ -354,18 +351,15 @@ theorem counting_extrema (E : Election (Fin n)) (a : Fin n) (t : List (Fin n)) :
       exact (h.2.2 c ht a (by simp)).elim (fun hl => hl.le) (fun he => he.1.ge)
     · simpa using (List.mem_singleton.mp he ▸ le_rfl : firstVotes E a ≤ firstVotes E c)
 
-/-- **Plurality selection versus instant-runoff elimination.**
+/-- **Plurality selection versus bottom-count elimination.**
 In a nonempty finite election with complete strict ballots, taking the first name of the
-current vote-count ranking selects a plurality maximizer. In contrast, every step in the
+current vote-count ranking selects a plurality maximizer, and every step in the
 bottom-deletion run removes a candidate of minimum first-place count in that step's restricted
-election, not according to any previous count. The final survivor is the instant-runoff winner
-with the fixed label tie convention. A last-place deletion from a singleton simply records
-that survivor and ends the run.
+election.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.3, p. 231, asks which rules the extractions
-give for vote counting. This stepwise connection to plurality and §13.6's instant runoff
-(p. 221) is proved here. -/
+give for vote counting. These two stepwise properties are proved here. -/
 theorem counting_procedures (E : Election (Fin n)) (h : E.slate.Nonempty) :
     (∀ c ∈ E.slate, firstVotes E c ≤ firstVotes E (headChoice countRanking E h).val) ∧
     ∀ (Q : Election (Fin n)) a, a ∈ Q.slate →
@@ -401,7 +395,7 @@ private lemma remaining {f : Choice C} (E : Election C) (hne : E.slate.Nonempty)
 
 /-- **Two full vote-count rankings that no deterministic winner removal can reproduce.**
 Take profiles $(BAC,ABC,ACB)$ and $(ABC,ABC,CAB)$ on $A,B,C$, writing each ballot best first.
-Their full plurality orders are $A>B>C$ and $A>C>B$, respectively, with no tied counts.
+Their full plurality orders are $A>B>C$ and $A>C>B$, respectively.
 Their restricted ballots after removing
 $A$ are identical, voter by voter. No choice function seeing only the remaining slate and
 ballots can generate both of the specified rankings, even if its other choices are unrestricted.
