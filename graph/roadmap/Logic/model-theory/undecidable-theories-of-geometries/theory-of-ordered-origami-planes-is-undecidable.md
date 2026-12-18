@@ -15,11 +15,25 @@ The corollary takes $T$ to be (H*5), respectively (H*5) and (H*6), which hold in
 
 ## Proof depends on
 
+
 - [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field-are.md)
+- [Wu coordinates preserve strict betweenness](wu-coordinates-preserve-betweenness.md)
 
 ## Expansion
 
-Ordered metric Wu planes are bi-interpretable with ordered Pythagorean fields (Theorem 4 of the source), and the ordered version of Ziegler's theorem (Theorem 5 of the source, for finite subtheories of the theory of the ordered field $(\mathbb{R}; +, \times, \le)$) transfers by the technique of Theorem 3. Let $T$ be a finite $\tau_{o\text{-}wu}$-theory true in $\Pi_\mathbb{R}$, let $T' = \{\theta^{\mathrm{field}} : \theta \in T\}$ be its translation into the language of ordered fields, and let $\mathrm{OPF}$ be the axioms of ordered Pythagorean fields. The ordered analogue of equation (3) of the source holds: $T' \cup \mathrm{OPF} \models \varphi$ iff $T \cup \mathrm{OWU} \models \forall \ell_0, m_0, Z_0\,(\mathrm{Par}(\ell_0, m_0, Z_0) \to \varphi^{o\text{-}wu})$. Since $T' \cup \mathrm{OPF}$ is a finite set of sentences true in $(\mathbb{R}; +, \times, \le)$, it is undecidable by Theorem 5, and the computable map $\varphi \mapsto \forall \ell_0, m_0, Z_0\,(\mathrm{Par}(\ell_0, m_0, Z_0) \to \varphi^{o\text{-}wu})$ reduces it to $T \cup \mathrm{OWU}$, which is therefore undecidable. A good expansion links a page for the bi-interpretation of ordered metric Wu planes with ordered Pythagorean fields (Theorem 4) and the ordered analogue of (3) it yields. The corollary needs no further correspondence between the origami axioms and classes of fields: (H*5) and (H*6) are finitely many sentences true in $\Pi_\mathbb{R}$, so the theorem applies to them directly.
+The coordinate pages give the axis construction, the field-order check conditional on field arithmetic, the point and line correspondence, and the betweenness check under the field and affine-arithmetic hypotheses. The underlying coordinatization must still establish that the axis arithmetic of a metric Wu plane gives a characteristic-zero Pythagorean field (Theorem 1(ii)) and that its ternary operation is $Q(a,x,b)=ax+b$, as used in the affine line reconstruction in Theorem 1(iv). An ordered Pythagorean field is an ordered field in which every sum of two squares is a square. The full bi-interpretation of Theorem 4 still requires the ordered Cartesian-plane interpretation, the rest of the unordered reconstruction (including orthogonality), and definable round-trip isomorphisms for all admissible parameter choices, including preservation of field order on the field round trip.
+
+The semantic transfer requires the ordered analogue of equation (3), using the two interpretations as in the proof of Theorem 3. Let $T$ be a finite set of incidence, orthogonality and betweenness sentences true in the ordered real plane, let $T'=\{\theta^{\mathrm{field}}:\theta\in T\}$ be its translation into the ordered field language, and let $\mathrm{OPF}$ be a finite axiomatization of ordered Pythagorean fields. For each ordered field sentence $\varphi$, the equivalence to establish is
+
+$$
+T'\cup\mathrm{OPF}\models\varphi
+\quad\Longleftrightarrow\quad
+T\cup\mathrm{OWU}\models\forall\ell_0,m_0,Z_0\,\bigl(\mathrm{Par}(\ell_0,m_0,Z_0)\to\varphi^{o\text{-}wu}\bigr).
+$$
+
+Here $\mathrm{Par}$ says that $\ell_0,m_0$ meet in exactly one point and $Z_0$ lies on neither line, and $\varphi^{o\text{-}wu}$ is the translation using the coordinate interpretation. The other missing input is the ordered Ziegler theorem, Theorem 5(i): the first-order consequences of any finite set of sentences true in $(\mathbb{R};+,\times,\le)$ are undecidable. It applies to the finite set $T'\cup\mathrm{OPF}$, whose sentences are true in that field. The computable map sending $\varphi$ to the universally closed sentence on the right then transfers undecidability to $T\cup\mathrm{OWU}$.
+
+For Corollaries 3 and 4, take $T$ to consist of (H*5), or of (H*5) and (H*6), respectively. These are finitely many sentences true in the ordered real plane, so the theorem applies directly; no correspondence between these fold axioms and classes of fields is needed.
 
 ## Sources
 
