@@ -24,10 +24,12 @@ and `1` and no two adjacent digits `1`. The numbers whose expansion has a given 
 digits around the radix point are generalized Beatty sets `V(p, q, r)`, the integers
 `p ⌊nφ⌋ + qn + r` with `n ≥ 1`, or `V₀(p, q, r)`, the same with `n ≥ 0`:
 
-* `basePhi_short_end_blocks`: the blocks `1`, `10`, `00·0` and `00·1` at positions `0` and
-  `1, 0` and `1, 0, -1` (Theorem 6 of the paper, which cites it from earlier work);
-* `basePhi_short_end_blocks_zero`: the end blocks of length at most three ending in `0`
-  (Proposition 2 of the paper).
+* `basePhi_short_end_blocks_iff`: the blocks `1`, `10`, `00·0` and `00·1` at positions `0`,
+  `1, 0` and `1, 0, -1`, for every natural number `N` (Theorem 6 of the paper, which cites it
+  from earlier work); `basePhi_short_end_blocks` is its case `N ≥ 1`;
+* `basePhi_short_end_blocks_zero`: the end blocks of length at most three ending in `0`, for
+  `N ≥ 1` (Proposition 2 of the paper). Here `N ≥ 1` is needed: `0` has the digit `0` at
+  position `0`, but it is not a term of `V(-1, 3, 0)`.
 
 The definition `beattySet₀` of `V₀(p, q, r)` lives here so that these proved statements can use it.
 
@@ -721,23 +723,19 @@ private theorem not_neg_one_mem {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpans
     (h0 : (0 : ℤ) ∈ S) : (-1 : ℤ) ∉ S :=
   fun hm => hS.1 (-1) hm (by simpa using h0)
 
-set_option linter.unusedVariables false in
-/-- **Short end blocks.** Let $\varphi$ be the golden ratio. For integers $p, q, r$ let
-$V(p, q, r)$ be the set of the integers $p \lfloor n\varphi \rfloor + qn + r$ with $n \ge 1$, and
-$V_0(p, q, r)$ the same set with $n \ge 0$. Then for every natural number $N \ge 1$:
-some base phi expansion of $N$ has digit $1$ at position $0$ if and only if
-$N \in V_0(1, 2, 1)$; some base phi expansion of $N$ has digits $1, 0$ at positions $1, 0$ if
-and only if $N \in V(1, 2, -1)$; some base phi expansion of $N$ has digits $0, 0, 0$ at
-positions $1, 0, -1$ if and only if $N \in V_0(1, 2, 0)$; and some base phi expansion of $N$
-has digits $0, 0, 1$ at positions $1, 0, -1$ if and only if $N \in V(3, 1, 1)$.
-
-In the paper's notation: $R_1 = V_0(1, 2, 1)$, $R_{10} = V(1, 2, -1)$,
-$R_{00 \cdot 0} = V_0(1, 2, 0)$ and $R_{00 \cdot 1} = V(3, 1, 1)$, on the numbers $N \ge 1$.
+/-- **Short end blocks, for every natural number.** Let $\varphi$ be the golden ratio. For
+integers $p, q, r$ let $V(p, q, r)$ be the set of the integers $p \lfloor n\varphi \rfloor + qn + r$
+with $n \ge 1$, and $V_0(p, q, r)$ the same set with $n \ge 0$. Then for every natural number $N$,
+$N = 0$ included: some base phi expansion of $N$ has digit $1$ at position $0$ if and only if
+$N \in V_0(1, 2, 1)$; some base phi expansion of $N$ has digits $1, 0$ at positions $1, 0$ if and
+only if $N \in V(1, 2, -1)$; some base phi expansion of $N$ has digits $0, 0, 0$ at positions
+$1, 0, -1$ if and only if $N \in V_0(1, 2, 0)$; and some base phi expansion of $N$ has digits
+$0, 0, 1$ at positions $1, 0, -1$ if and only if $N \in V(3, 1, 1)$.
 
 Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 6 (`integers-2024-A24-thm-6`). -/
-@[nolint unusedArguments]
-public theorem basePhi_short_end_blocks (N : ℕ) (hN : 1 ≤ N) :
+(2024), Article A24, Theorem 6 (`integers-2024-A24-thm-6`), which counts $N = 0$ in
+$R_{00 \cdot 0} = V_0(1, 2, 0)$. -/
+public theorem basePhi_short_end_blocks_iff (N : ℕ) :
     (N ∈ basePhiOccurrences 0 [1] ↔ (N : ℤ) ∈ beattySet₀ 1 2 1) ∧
     (N ∈ basePhiOccurrences 1 [1, 0] ↔ (N : ℤ) ∈ beattySet 1 2 (-1)) ∧
     (N ∈ basePhiOccurrences 1 [0, 0, 0] ↔ (N : ℤ) ∈ beattySet₀ 1 2 0) ∧
@@ -803,6 +801,30 @@ public theorem basePhi_short_end_blocks (N : ℕ) (hN : 1 ≤ N) :
       by_contra h
       linarith [dm' h]
     simpa [HasDigitBlock] using ⟨h1, h0, hm⟩
+
+-- The hypothesis `hN` is not needed: the statement is `basePhi_short_end_blocks_iff`.
+set_option linter.unusedVariables false in
+/-- **Short end blocks.** Let $\varphi$ be the golden ratio. For integers $p, q, r$ let
+$V(p, q, r)$ be the set of the integers $p \lfloor n\varphi \rfloor + qn + r$ with $n \ge 1$, and
+$V_0(p, q, r)$ the same set with $n \ge 0$. Then for every natural number $N \ge 1$:
+some base phi expansion of $N$ has digit $1$ at position $0$ if and only if
+$N \in V_0(1, 2, 1)$; some base phi expansion of $N$ has digits $1, 0$ at positions $1, 0$ if
+and only if $N \in V(1, 2, -1)$; some base phi expansion of $N$ has digits $0, 0, 0$ at
+positions $1, 0, -1$ if and only if $N \in V_0(1, 2, 0)$; and some base phi expansion of $N$
+has digits $0, 0, 1$ at positions $1, 0, -1$ if and only if $N \in V(3, 1, 1)$.
+
+In the paper's notation: $R_1 = V_0(1, 2, 1)$, $R_{10} = V(1, 2, -1)$,
+$R_{00 \cdot 0} = V_0(1, 2, 0)$ and $R_{00 \cdot 1} = V(3, 1, 1)$, on the numbers $N \ge 1$.
+
+Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
+(2024), Article A24, Theorem 6 (`integers-2024-A24-thm-6`). -/
+@[nolint unusedArguments]
+public theorem basePhi_short_end_blocks (N : ℕ) (hN : 1 ≤ N) :
+    (N ∈ basePhiOccurrences 0 [1] ↔ (N : ℤ) ∈ beattySet₀ 1 2 1) ∧
+    (N ∈ basePhiOccurrences 1 [1, 0] ↔ (N : ℤ) ∈ beattySet 1 2 (-1)) ∧
+    (N ∈ basePhiOccurrences 1 [0, 0, 0] ↔ (N : ℤ) ∈ beattySet₀ 1 2 0) ∧
+    (N ∈ basePhiOccurrences 1 [0, 0, 1] ↔ (N : ℤ) ∈ beattySet 3 1 1) :=
+  basePhi_short_end_blocks_iff N
 
 /- `R₀`, forward: `t ∈ (-φ, 1)` gives a term of `V(-1, 3, 0)`, at `n = a + b`. -/
 private theorem conv_zero_fwd {a b c : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hN : 1 ≤ a + b + c)
@@ -979,7 +1001,6 @@ private theorem disjoint_beattySet_three_one_one {x : ℤ}
   obtain ⟨S', hS', hm'⟩ := neg_one_mem_of_mem (Int.toNat_of_nonneg hx).symm h1
   exact hm (expansion_unique hS hS' ▸ hm')
 
-set_option linter.unusedVariables false in
 /-- **End blocks of length at most three ending in $0$.** Let $\varphi$ be the golden ratio.
 For integers $p, q, r$ let $V(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 1\}$ and
 $V_0(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 0\}$. For a word $w$ of length $\ell$
@@ -993,7 +1014,6 @@ Moreover $V_0(1, 2, 0)$ and $V_0(4, 3, 0)$ are each disjoint from $V(3, 1, 1)$.
 
 Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
 (2024), Article A24, Proposition 2 (`integers-2024-A24-prop-2`). -/
-@[nolint unusedArguments]
 public theorem basePhi_short_end_blocks_zero (N : ℕ) (hN : 1 ≤ N) :
     (N ∈ basePhiOccurrences 0 [0] ↔ (N : ℤ) ∈ beattySet (-1) 3 0) ∧
     (N ∈ basePhiOccurrences 1 [0, 0] ↔ (N : ℤ) ∈ beattySet₀ 1 2 0 ∪ beattySet 3 1 1) ∧
@@ -1003,7 +1023,7 @@ public theorem basePhi_short_end_blocks_zero (N : ℕ) (hN : 1 ≤ N) :
     (N ∈ basePhiOccurrences 2 [1, 0, 0] ↔ (N : ℤ) ∈ beattySet 3 1 (-1)) ∧
     Disjoint (beattySet₀ 1 2 0) (beattySet 3 1 1) ∧ Disjoint (beattySet₀ 4 3 0) (beattySet 3 1 1)
     := by
-  obtain ⟨-, T10, T000, T001⟩ := basePhi_short_end_blocks N hN
+  obtain ⟨-, T10, T000, T001⟩ := basePhi_short_end_blocks_iff N
   have hφ := goldenRatio_bounds
   have hN' : (1 : ℤ) ≤ N := by exact_mod_cast hN
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, T10, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩,
