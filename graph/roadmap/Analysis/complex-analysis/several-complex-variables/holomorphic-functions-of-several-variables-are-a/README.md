@@ -27,3 +27,7 @@
 ## Limits of complexification
 
 - [Poles can limit the domain of complexification](poles-limiting-the-domain-of-complexification.md)
+
+## Complexification from real coordinates
+
+- [Holomorphic extension of real-analytic data from a real coordinate domain](holomorphic-extension-of-real-analytic-data-from-a-real-coordinate-domain.md)
