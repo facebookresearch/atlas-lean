@@ -14,7 +14,7 @@ $$
 H_d(F)=\det\!\left((\alpha_i\alpha_j)(\partial)F\right)_{1\le i,j\le h_d}.
 $$
 
-For $a=(a_1,\ldots,a_n)\in k^n$, let $L$ be the class of $\sum_i a_iX_i$ in $A_1$. In this graded Gorenstein algebra, $L$ is a **strong Lefschetz element** when multiplication by $L^{D-2d}$ gives a bijection $A_d\to A_{D-d}$ for every $0\le d\le\lfloor D/2\rfloor$. These maps are all bijective **if and only if**
+For $a=(a_1,\ldots,a_n)\in k^n$, let $L$ be the class of $\sum_i a_iX_i$ in $A_1$. In the graded algebra $A$, $L$ is a **strong Lefschetz element** when multiplication by $L^{D-2d}$ gives a bijection $A_d\to A_{D-d}$ for every $0\le d\le\lfloor D/2\rfloor$. These maps are all bijective **if and only if**
 
 $$
 F(a)\ne0\quad\text{and}\quad H_d(F)(a)\ne0\quad\text{for every }1\le d\le\lfloor D/2\rfloor.
@@ -25,7 +25,11 @@ The degree-zero test is $F(a)\ne0$. All the positive-order determinants are eval
 ## Depends on
 
 - [Iterated partial derivatives of a homogeneous polynomial](../../multivariate-polynomials-and-their-coefficients/partial-derivatives-of-homogeneous-polynomials/iterate-pderiv.md) gives the degree reduction under differentiation; each entry of the order-$d$ matrix is homogeneous of degree $D-2d$.
+- [Field](../../../rings-and-fields/field.md), for the coefficient field $k$.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the hypothesis that $k$ has characteristic zero.
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md) gives the quotient in which $L$ and the operator classes are taken; changing a representative by an operator annihilating $F$ leaves the matrix unchanged.
+- [Quotient Grading](../../../../RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/quotient-grading.md), for the grading of $A$ by the homogeneous ideal $\operatorname{Ann}_Q(F)$ and its components $A_d$.
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the determinant defining $H_d(F)$.
 
 ## Proof depends on
 
