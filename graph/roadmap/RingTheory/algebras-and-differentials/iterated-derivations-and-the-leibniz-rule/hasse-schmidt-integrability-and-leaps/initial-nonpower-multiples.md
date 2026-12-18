@@ -15,15 +15,22 @@ Each equality concerns first components; neither asserts that every prescribed s
 
 ## Proof depends on
 
+
 - [Detecting leaps on a quotient by logarithmic integrability](leaps-on-a-quotient.md)
 - [Finite higher derivations on a polynomial algebra extend indefinitely](polynomial-integrals.md)
 - [Series maps and the group law for higher derivations](composition.md)
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
+- [The bivariate additivity defect of a Hasse–Schmidt derivation](bivariate-additivity-defect.md)
+- [Mixed coefficients through the first unchecked degree](mixed-coefficients-modulo-an-ideal.md)
+- [The stabilized base-p digit sum](stabilized-base-p-digit-sum.md)
+- [Finite-field weights with zero sum of powers](finite-field-power-cancellation.md)
 
 ## Expansion
 
-In characteristic two the proof uses specific bivariate coefficients and a correction spaced by three indices. The odd-prime proof instead applies the iterated base-$p$ digit-sum criterion of Theorem 2.12. Both constructions require their own top-term correction.
+In characteristic two, the mixed-coefficient comparison gives $G^D_{2,4}=D_6$ modulo operators preserving the ideal. The remaining steps in Proposition 2.3 are to use the bivariate Hasse–Schmidt product rule and the vanishing of the positive-degree axis coefficients (Lemma 1.47) to show that the length-two sequence with positive components $G^D_{1,2}$ and $G^D_{2,4}-G^D_{1,1}\circ G^D_{1,3}$ is a Hasse–Schmidt derivation, then to space it by three and compose it with the original sequence so that the two copies of $D_6$ cancel without changing the first component.
+
+For odd $p$, the digit-sum definition gives $T_p(2p)=2$. To apply Theorem 2.12, the remaining arithmetic step is the identity $a^n=a^{T_p(n)}$ for $a\in\mathbb F_p$ and $n\ge 1$ (Lemma 2.10). The remaining Hasse–Schmidt step is to compose the copies scaled by the finite-field weights, preserving the first component while canceling the multiple of $D_n$ and checking that all other terms through degree $n$ preserve the ideal. This gives the criterion used in Corollary 2.13; the intermediate components need not stay fixed.
 
 ## Sources
 
