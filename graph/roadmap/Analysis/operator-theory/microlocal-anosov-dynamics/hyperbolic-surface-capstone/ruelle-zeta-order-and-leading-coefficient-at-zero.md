@@ -18,7 +18,7 @@ Here $T_{\mathrm{RS}}(M, \mathbb{C}) = 1$ (even-dimensional closed oriented surf
 
 - [Exact quotient relation between the Ruelle and Selberg zeta functions](ruelle-selberg-zeta-quotient-identity.md)
 - [Selberg zeta function, entire continuation, and functional equation](../dynamical-zeta-functions-and-torsion/selberg-zeta-function-and-functional-equation.md)
-- [Fried's theorem on Ruelle zeta values and analytic torsion](../dynamical-zeta-functions-and-torsion/fried-theorem-hyperbolic-manifolds-and-surfaces.md)
+- [Ruelle value for an acyclic twist on a surface unit tangent bundle](../dynamical-zeta-functions-and-torsion/surface-ruelle-value-with-acyclic-twist.md)
 
 ## Sources
 

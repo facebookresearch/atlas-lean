@@ -26,7 +26,7 @@ $$
 - [Contact Anosov flow](../anosov-and-contact-flows/contact-anosov-flow.md)
 - [Meromorphic continuation of the Ruelle zeta function](meromorphic-continuation-of-ruelle-zeta-function.md)
 - [Ray–Singer analytic torsion](ray-singer-analytic-torsion.md)
-- [Fried's theorem on Ruelle zeta values and analytic torsion](fried-theorem-hyperbolic-manifolds-and-surfaces.md)
+- [Ruelle value for an acyclic twist on a surface unit tangent bundle](surface-ruelle-value-with-acyclic-twist.md)
 - [Zero-resonant twisted de Rham complex](zero-resonant-de-rham-complex.md)
 - [Ruelle dynamical zeta function](ruelle-dynamical-zeta-function.md)
 
@@ -35,7 +35,7 @@ $$
 
 - [Meromorphic continuation of the Ruelle zeta function](meromorphic-continuation-of-ruelle-zeta-function.md)
 - [Wavefront set of the meromorphic Anosov resolvent kernel](../pollicott-ruelle-resonances-and-mixing/wavefront-set-of-meromorphic-resolvent.md)
-- [Fried's theorem on Ruelle zeta values and analytic torsion](fried-theorem-hyperbolic-manifolds-and-surfaces.md)
+- [Ruelle value for an acyclic twist on a surface unit tangent bundle](surface-ruelle-value-with-acyclic-twist.md)
 - [Super flat trace of a degree-preserving operator on forms](super-flat-trace.md)
 - [First variation of twisted Ruelle zeta in the convergence half-plane](ruelle-zeta-half-plane-variation.md)
 
