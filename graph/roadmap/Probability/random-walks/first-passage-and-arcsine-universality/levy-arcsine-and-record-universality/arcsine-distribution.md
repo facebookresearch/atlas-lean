@@ -13,14 +13,17 @@ f_{\mathrm{arcsin}}(x) =
 \end{cases}
 $$
 
-Here $dx$ denotes Lebesgue measure. The [density](../arcsine-pdfreal.md) has a
-[U-shaped graph on the open interval](../arcsine-pdfreal-shape.md) and
-[integrates to one](../integral-arcsine-pdfreal.md). The resulting probability
-measure [gives full mass to $(0,1)$](../ae-mem-ioo-arcsine-measure.md).
+Here $dx$ denotes Lebesgue measure.
 
-See also its [absolute continuity and Radon–Nikodym derivative](../arcsine-measure-absolutely-continuous.md),
-[identification with $\operatorname{Beta}(1/2,1/2)$](../arcsine-measure-eq-beta-measure.md)
-and [cumulative distribution function](../cdf-arcsine-measure.md).
+## See also
+
+- [The standard arcsine density](../arcsine-pdfreal.md)
+- [Shape of the arcsine density](../arcsine-pdfreal-shape.md)
+- [Normalisation of the arcsine density](../integral-arcsine-pdfreal.md)
+- [Concentration on the open interval $(0,1)$](../ae-mem-ioo-arcsine-measure.md)
+- [Absolute continuity and the Radon–Nikodym derivative](../arcsine-measure-absolutely-continuous.md)
+- [Identification with $\operatorname{Beta}(1/2,1/2)$](../arcsine-measure-eq-beta-measure.md)
+- [Cumulative distribution function of the arcsine law](../cdf-arcsine-measure.md)
 
 ## Sources
 
