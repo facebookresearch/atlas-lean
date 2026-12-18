@@ -4,7 +4,7 @@ In an oriented two-dimensional Euclidean affine space, take three points $a,b,c$
 
 ## Idea
 
-For a fixed chord the angle at its centre does not depend on the position of the third point. Doubling the angle at that point accounts for the possible change by a half-turn.
+For a fixed chord the angle at the circle's centre does not depend on the position of the third point. Doubling the angle at that point accounts for the possible change by a half-turn.
 
 ## Statements
 

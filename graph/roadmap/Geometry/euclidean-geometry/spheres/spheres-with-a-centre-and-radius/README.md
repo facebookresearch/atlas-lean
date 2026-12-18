@@ -9,7 +9,3 @@ A sphere remembers more than its set of points. For example, changing a negative
 ## Statements
 
 - [Centre and signed radius](centre-and-signed-radius.md) — `EuclideanGeometry.Sphere`.
-
-## In Mathlib
-
-- [The second intersection along a direction in a real inner product space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/SecondInter.lean#L43 "EuclideanGeometry.Sphere.secondInter")

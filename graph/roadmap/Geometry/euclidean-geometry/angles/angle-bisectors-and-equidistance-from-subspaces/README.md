@@ -9,7 +9,3 @@ The two projection triangles share the segment from the common vertex to the poi
 ## Statements
 
 - [Equal angles and equal projection distances](equal-angles-and-equal-projection-distances.md) — `EuclideanGeometry.dist_orthogonalProjection_eq_iff_angle_eq`.
-
-## In Mathlib
-
-- [The incentre halves the angle at a vertex of a triangle](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Incenter.lean#L280 "Affine.Triangle.angle_incenter_eq_angle_div_two")
