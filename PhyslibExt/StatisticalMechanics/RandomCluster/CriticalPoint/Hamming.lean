@@ -55,10 +55,6 @@ variable {E : Type*} [Fintype E]
 noncomputable def hammingToSet (A : Set (ConfigSpace E)) (ω : ConfigSpace E) : ℕ :=
   sInf (hammingDist ω '' A)
 
-lemma hammingToSet_le (A : Set (ConfigSpace E)) {a : ConfigSpace E} (ha : a ∈ A)
-    (ω : ConfigSpace E) : hammingToSet A ω ≤ hammingDist ω a :=
-  Nat.sInf_le ⟨a, ha, rfl⟩
-
 lemma exists_realizer (A : Set (ConfigSpace E)) (hne : A.Nonempty) (ω : ConfigSpace E) :
     ∃ a ∈ A, hammingDist ω a = hammingToSet A ω := by
   obtain ⟨a, haA, ha⟩ := Nat.sInf_mem (hne.image (hammingDist ω))
@@ -83,7 +79,7 @@ lemma hammingToSet_le_add (A : Set (ConfigSpace E)) (hne : A.Nonempty)
     hammingToSet A ω ≤ hammingDist ω ω' + hammingToSet A ω' := by
   obtain ⟨a, haA, ha⟩ := exists_realizer A hne ω'
   calc hammingToSet A ω
-      ≤ hammingDist ω a := hammingToSet_le A haA ω
+      ≤ hammingDist ω a := Nat.sInf_le ⟨a, haA, rfl⟩
     _ ≤ hammingDist ω ω' + hammingDist ω' a := hammingDist_triangle ω ω' a
     _ = hammingDist ω ω' + hammingToSet A ω' := by rw [ha]
 
@@ -114,7 +110,7 @@ lemma hammingToSet_antitone (A : Set (ConfigSpace E)) (hA : IsIncreasing A)
         rw [hwe, hae]; decide
       · simp [hbo] at he
     calc hammingToSet A ω'
-        ≤ hammingDist ω' a' := hammingToSet_le A ha'A ω'
+        ≤ hammingDist ω' a' := Nat.sInf_le ⟨a', ha'A, rfl⟩
       _ ≤ hammingDist ω a := hbound
       _ = hammingToSet A ω := ha
 

@@ -84,11 +84,10 @@ private theorem chr_pow_card_pow_sum {ι : Type*} (m : ℕ) (s : Finset ι)
 omit [Field K] in
 /-- Divisibility criterion shared by N3 and N4: for `i, j < q` with
 `i ≤ q * n + j`, `q ∣ q * n + j - i` iff `i = j`. -/
-private theorem chr_dvd_iff {i j n : ℕ} (hq : 1 ≤ Fintype.card K)
+private theorem chr_dvd_iff {i j n : ℕ}
     (hi : i < Fintype.card K) (hj : j < Fintype.card K)
     (hle : i ≤ Fintype.card K * n + j) :
     Fintype.card K ∣ Fintype.card K * n + j - i ↔ i = j := by
-  have hq0 : 0 < Fintype.card K := lt_of_lt_of_le Nat.zero_lt_one hq
   constructor
   · intro h
     obtain ⟨t, ht⟩ := h
@@ -144,7 +143,7 @@ private theorem chr_lam_X_pow_mul_pow {i j : ℕ} (hq : 1 ≤ Fintype.card K)
     rw [chr_lam_coeff, PowerSeries.coeff_X_pow_mul']
     by_cases hle : i ≤ Fintype.card K * n + j
     · have hneg : ¬ Fintype.card K ∣ Fintype.card K * n + j - i :=
-        fun hd => hij ((chr_dvd_iff hq hi hj hle).mp hd)
+        fun hd => hij ((chr_dvd_iff hi hj hle).mp hd)
       rw [ite_eq_left hle, PowerSeries.coeff_expand, ite_eq_right hneg]
       simp
     · rw [ite_eq_right hle]

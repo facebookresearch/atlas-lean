@@ -501,21 +501,16 @@ private theorem hasCollision_up_to_tail {h : ℕ} (hh : 2 ≤ h) {b : ℤ}
 
 private theorem tailHi_add_one_eq_fourthValue {h : ℕ} (hh : 2 ≤ h) :
     tailHi h + 1 = (fourthValue h : ℤ) := by
-  rcases Nat.even_or_odd h with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · have hparity : ¬Odd (m + m) := Nat.not_odd_iff_even.mpr ⟨m, rfl⟩
-    have hIdx : lastMiddleIndex (m + m) + 1 = m := by unfold lastMiddleIndex; omega
-    have hIdxZ : (lastMiddleIndex (m + m) : ℤ) + 1 = (m : ℤ) := by exact_mod_cast hIdx
-    rw [fourthValue, ite_eq_right hparity,
-      show (m + m) ^ 3 + 2 * (m + m) ^ 2 + 3 * (m + m) + 2 =
-        2 * (4 * m ^ 3 + 4 * m ^ 2 + 3 * m + 1) by ring,
-      Nat.mul_div_cancel_left _ two_pos, tailHi,
-      show (lastMiddleIndex (m + m) : ℤ) + 2 = (m : ℤ) + 1 by omega, hIdxZ]
+  obtain ⟨H, hV, ⟨m, rfl, hm⟩ | ⟨m, rfl, hm⟩⟩ := exists_fourthValue_eq_mul h
+  · obtain rfl : H = 2 * (m + 1) ^ 2 := by linarith
+    have hIdx : lastMiddleIndex (2 * m + 1) = m := by unfold lastMiddleIndex; omega
+    rw [hV, tailHi, hIdx]
     push_cast
     ring
-  · have hIdx : lastMiddleIndex (2 * m + 1) = m := by unfold lastMiddleIndex; omega
-    rw [fourthValue, ite_eq_left (show Odd (2 * m + 1) from ⟨m, rfl⟩),
-      show (2 * m + 1) ^ 3 + 3 * (2 * m + 1) ^ 2 + 3 * (2 * m + 1) + 1 =
-        2 * (4 * (m + 1) ^ 3) by ring, Nat.mul_div_cancel_left _ two_pos, tailHi, hIdx]
+  · obtain rfl : H = 2 * m ^ 2 + m + 1 := by linarith
+    have hIdx : lastMiddleIndex (2 * m) + 1 = m := by unfold lastMiddleIndex; omega
+    have hIdxZ : (lastMiddleIndex (2 * m) : ℤ) + 1 = (m : ℤ) := by exact_mod_cast hIdx
+    rw [hV, tailHi, show (lastMiddleIndex (2 * m) : ℤ) + 2 = (m : ℤ) + 1 by omega, hIdxZ]
     push_cast
     ring
 

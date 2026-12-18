@@ -77,26 +77,8 @@ surjective for this many-one reduction. -/
 theorem subsetMembership_manyOneReducible (φ : FreeGroup (Fin m) →* G)
     (ψ : FreeGroup (Fin n) →* G) (hψ : Function.Surjective ψ) (S : Set G) :
     ManyOneReducible (subsetMembership φ S) (subsetMembership ψ S) := by
-  have wordFor (i : Fin m) : ∃ w : Word n, ψ (FreeGroup.mk w) = φ (FreeGroup.of i) := by
-    obtain ⟨v, hv⟩ := hψ (φ (FreeGroup.of i))
-    exact ⟨v.toWord, by rw [FreeGroup.mk_toWord, hv]⟩
-  choose images himages using wordFor
-  let letters (p : Fin m × Bool) : Word n :=
-    cond p.2 (images p.1) (FreeGroup.invRev (images p.1))
-  let translate (w : Word m) : Word n := w.flatMap letters
-  have hc : Computable translate :=
-    (Primrec.list_flatMap Primrec.id ((Primrec.dom_finite letters).comp₂ Primrec₂.right)).to_comp
-  have he (p : Fin m × Bool) : ψ (FreeGroup.mk (letters p)) = φ (FreeGroup.mk [p]) := by
-    obtain ⟨i, b⟩ := p
-    cases b
-    · simp [letters, ← FreeGroup.inv_mk, FreeGroup.mk_eq_inv_of, himages]
-    · simp [letters, FreeGroup.mk_eq_of, himages]
-  have eval (w : Word m) : ψ (FreeGroup.mk (translate w)) = φ (FreeGroup.mk w) := by
-    induction w with
-    | nil => simp [translate, ← FreeGroup.one_eq_mk]
-    | cons p w ih =>
-      change ψ (FreeGroup.mk (letters p ++ translate w)) = φ (FreeGroup.mk ([p] ++ w))
-      rw [← FreeGroup.mul_mk, ← FreeGroup.mul_mk, map_mul, map_mul, he, ih]
+  obtain ⟨translate, hc, eval⟩ :=
+    MathlibExt.GroupTheory.WordProblemSolvableShared.exists_computable_word_translation φ hψ
   exact ⟨translate, hc, fun w ↦ by simp only [subsetMembership, eval]⟩
 
 /-- Solvability of membership in a fixed subset is independent of the choice of finite

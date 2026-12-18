@@ -140,50 +140,15 @@ theorem exists_yields_iff (op : PrimOp R N) (Q : Configuration R N) :
     | destroyObject => exact ⟨h.1, h.2.1⟩
   · intro h
     cases op with
-    | enter r s o =>
-      refine ⟨{ Q with
-        matrix := fun s₁ o₁ => if (s₁, o₁) = (s, o) then insert r (Q.matrix s o) else Q.matrix s₁ o₁
-        mem_of_mem_matrix := fun {s₁ o₁ r₁} hr => ?_ }, h.1, h.2, rfl, rfl, by simp, ?_⟩
-      · split_ifs at hr with hso
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hso
-          exact h
-        · exact Q.mem_of_mem_matrix hr
-      · intro s₁ o₁ hso
-        simp only [hso, ite_false]
-    | delete r s o =>
-      refine ⟨{ Q with
-        matrix := fun s₁ o₁ => if (s₁, o₁) = (s, o) then Q.matrix s o \ {r} else Q.matrix s₁ o₁
-        mem_of_mem_matrix := fun {s₁ o₁ r₁} hr => ?_ }, h.1, h.2, rfl, rfl, by simp, ?_⟩
-      · split_ifs at hr with hso
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hso
-          exact h
-        · exact Q.mem_of_mem_matrix hr
-      · intro s₁ o₁ hso
-        simp only [hso, ite_false]
-    | createSubject s =>
-      have hsS : s ∉ Q.subjects := fun hs => h (Q.subjects_subset_objects hs)
-      refine ⟨⟨insert s Q.subjects, insert s Q.objects, Q.objects_finite.insert s,
-        Set.insert_subset_insert Q.subjects_subset_objects, Q.matrix, fun hr => ?_⟩,
-        h, rfl, rfl, fun _ _ _ _ => rfl, fun o₁ _ => matrix_eq_empty Q (.inl hsS),
-        fun s₁ _ => matrix_eq_empty Q (.inr h)⟩
-      exact ⟨Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).1,
-        Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).2⟩
+    | enter r _ _ => exact PrimOp.exists_yields_enter r Q h.1 h.2
+    | delete r _ _ => exact PrimOp.exists_yields_delete r Q h.1 h.2
+    | createSubject _ => exact PrimOp.exists_yields_createSubject Q h
     | createObject o =>
       refine ⟨⟨Q.subjects, insert o Q.objects, Q.objects_finite.insert o,
         Q.subjects_subset_objects.trans (Set.subset_insert _ _), Q.matrix, fun hr => ?_⟩,
         h, rfl, rfl, fun _ _ _ _ => rfl, fun s₁ _ => matrix_eq_empty Q (.inr h)⟩
       exact ⟨(Q.mem_of_mem_matrix hr).1, Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).2⟩
-    | destroySubject s =>
-      refine ⟨⟨Q.subjects \ {s}, Q.objects \ {s}, Q.objects_finite.sdiff,
-        Set.sdiff_subset_sdiff_left Q.subjects_subset_objects,
-        fun s₁ o₁ => if s₁ = s ∨ o₁ = s then ∅ else Q.matrix s₁ o₁, fun {s₁ o₁ r₁} hr => ?_⟩,
-        h, rfl, rfl, fun s₁ hs₁ o₁ ho₁ => ?_⟩
-      · split_ifs at hr with hso
-        · exact absurd hr (Set.notMem_empty _)
-        · rw [not_or] at hso
-          exact ⟨⟨(Q.mem_of_mem_matrix hr).1, hso.1⟩, ⟨(Q.mem_of_mem_matrix hr).2, hso.2⟩⟩
-      · simp only [Set.mem_sdiff, Set.mem_singleton_iff] at hs₁ ho₁
-        simp only [hs₁.2, ho₁.2, or_self, ite_false]
+    | destroySubject _ => exact PrimOp.exists_yields_destroySubject Q h
     | destroyObject o =>
       refine ⟨⟨Q.subjects, Q.objects \ {o}, Q.objects_finite.sdiff,
         fun x hx => ⟨Q.subjects_subset_objects hx, fun hxo => h.2 (hxo ▸ hx)⟩,
@@ -364,6 +329,45 @@ theorem start_not_leaks_read : ¬files.Leaks .read start := by
     simp [create] at hmem
     rcases hmem with rfl | rfl <;> simp [PrimOp.map] at heq
   · exact absurd (hx _ List.mem_cons_self) (by simp [start])
+
+/-! ### The effect of single primitive operations on the configurations of Example 2 -/
+
+/-- Entering `own` into `(Sam, Code)` turns `created` into `owned` with the same subjects and
+objects, and with `own` in the cell `(Sam, Code)`. -/
+example : owned.subjects = created.subjects ∧ owned.objects = created.objects ∧
+    Right.own ∈ owned.matrix .sam .code := by
+  obtain ⟨hS, hO, hm⟩ := PrimOp.mem_matrix_of_enter enterOwn_yields
+  exact ⟨hS, hO, (hm _ _ _).2 (.inl ⟨rfl, rfl, rfl⟩)⟩
+
+/-- Deleting `read` from `(Joe, Code)` in `shared` keeps the subjects; afterwards Joe can no longer
+read Code, while Sam still owns it. -/
+example : ∃ Q, (PrimOp.delete Right.read Name.joe Name.code).Yields shared Q ∧
+    Q.subjects = shared.subjects ∧ Right.read ∉ Q.matrix .joe .code ∧
+      Right.own ∈ Q.matrix .sam .code := by
+  obtain ⟨Q, h⟩ := PrimOp.exists_yields_delete (s := Name.joe) (o := Name.code) Right.read shared
+    (by simp [shared]) (by simp [shared])
+  obtain ⟨hS, -, hm⟩ := PrimOp.mem_matrix_of_delete h
+  exact ⟨Q, h, hS, fun hr => ((hm _ _ _).1 hr).1 ⟨rfl, rfl, rfl⟩,
+    (hm _ _ _).2 ⟨by decide, by simp [shared]⟩⟩
+
+/-- Creating the subject Code, which is not yet an object, in `start` makes Code a subject and an
+object, and every cell keeps its rights, so all cells stay empty. -/
+example : ∃ Q, (PrimOp.createSubject Name.code : PrimOp Right Name).Yields start Q ∧
+    Name.code ∈ Q.subjects ∧ Name.code ∈ Q.objects ∧ ∀ x y, Q.matrix x y = ∅ := by
+  obtain ⟨Q, h⟩ := PrimOp.exists_yields_createSubject (s := Name.code) start (by simp [start])
+  obtain ⟨-, hS, hO, hm⟩ := PrimOp.mem_matrix_of_createSubject h
+  refine ⟨Q, h, by simp [hS], by simp [hO], fun x y => ?_⟩
+  exact Set.eq_empty_of_forall_notMem fun r hr => by simpa [start] using (hm x y r).1 hr
+
+/-- Destroying the subject Joe in `shared` removes Joe from the objects and empties his row, so
+Joe can no longer read Code, while Sam still owns it. -/
+example : ∃ Q, (PrimOp.destroySubject Name.joe : PrimOp Right Name).Yields shared Q ∧
+    Name.joe ∉ Q.objects ∧ Right.read ∉ Q.matrix .joe .code ∧
+      Right.own ∈ Q.matrix .sam .code := by
+  obtain ⟨Q, h⟩ := PrimOp.exists_yields_destroySubject (s := Name.joe) shared (by simp [shared])
+  obtain ⟨-, hO, hm⟩ := PrimOp.mem_matrix_of_destroySubject h
+  exact ⟨Q, h, by simp [hO], fun hr => ((hm _ _ _).1 hr).1 rfl,
+    (hm _ _ _).2 ⟨by decide, by decide, by simp [shared]⟩⟩
 
 /-! ### Example 5 of the paper: a command that can leak without completing -/
 

@@ -82,25 +82,32 @@ private lemma summable_expSeries {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra
     Summable (fun n : ℕ => ((n.factorial : ℚ))⁻¹ • x ^ n) :=
   NormedSpace.expSeries_summable' x
 
+/-- For `r : ℝ`, `Real.exp r` is the sum of the power series `∑' n, r ^ n / n!`. -/
+private lemma real_exp_eq_tsum_pow_div_factorial (r : ℝ) :
+    Real.exp r = ∑' n : ℕ, r ^ n / (n.factorial : ℝ) := by
+  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
+
+/-- In a normed `ℚ`-algebra `𝔸` with `‖(1 : 𝔸)‖ = 1`, the `k`-th exponential-series
+term for `x : 𝔸` and `k : ℕ` has norm at most `‖x‖ ^ k / k!`. -/
+private lemma norm_inv_factorial_smul_pow_le {𝔸 : Type*} [NormedRing 𝔸]
+    [NormedAlgebra ℚ 𝔸] [NormOneClass 𝔸] (x : 𝔸) (k : ℕ) :
+    ‖((k.factorial : ℚ))⁻¹ • x ^ k‖ ≤ ‖x‖ ^ k / (k.factorial : ℝ) := by
+  rw [norm_smul, norm_inv_ratCast, div_eq_inv_mul]
+  exact mul_le_mul_of_nonneg_left (norm_pow_le x k) (by positivity)
+
 /-- The exponential is bounded by the real exponential of the norm. -/
 theorem norm_exp_le_exp_norm {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℚ 𝔸]
     [NormOneClass 𝔸] (x : 𝔸) : ‖NormedSpace.exp x‖ ≤ Real.exp ‖x‖ := by
   have hexp : NormedSpace.exp x = ∑' n : ℕ, ((n.factorial : ℚ))⁻¹ • x ^ n := by
     rw [NormedSpace.exp_eq_tsum ℚ]
-  have hreal : Real.exp ‖x‖ = ∑' n : ℕ, ‖x‖ ^ n / (n.factorial : ℝ) := by
-    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
-  rw [hexp, hreal]
+  rw [hexp, real_exp_eq_tsum_pow_div_factorial ‖x‖]
   calc ‖∑' n : ℕ, ((n.factorial : ℚ))⁻¹ • x ^ n‖
       ≤ ∑' n : ℕ, ‖((n.factorial : ℚ))⁻¹ • x ^ n‖ :=
         norm_tsum_le_tsum_norm (summable_norm_expSeries x)
     _ ≤ ∑' n : ℕ, ‖x‖ ^ n / (n.factorial : ℝ) := by
         apply Summable.tsum_le_tsum
         · intro n
-          rw [norm_smul, norm_inv_ratCast]
-          calc ((n.factorial : ℝ))⁻¹ * ‖x ^ n‖
-              ≤ ((n.factorial : ℝ))⁻¹ * ‖x‖ ^ n :=
-                mul_le_mul_of_nonneg_left (norm_pow_le _ _) (by positivity)
-            _ = ‖x‖ ^ n / (n.factorial : ℝ) := by rw [div_eq_mul_inv, mul_comm]
+          exact norm_inv_factorial_smul_pow_le x n
         · exact summable_norm_expSeries x
         · exact Real.summable_pow_div_factorial ‖x‖
 
@@ -124,9 +131,7 @@ theorem norm_exp_sub_one_sub_id_le (x : 𝔸) :
       = ∑' n : ℕ, (((n + 2).factorial : ℚ))⁻¹ • x ^ (n + 2) := by
     rw [hsplit]
     abel
-  have hreal : Real.exp ‖x‖ = ∑' n : ℕ, ‖x‖ ^ n / (n.factorial : ℝ) := by
-    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
-  rw [htail_eq, hreal, ← tsum_mul_left]
+  rw [htail_eq, real_exp_eq_tsum_pow_div_factorial ‖x‖, ← tsum_mul_left]
   calc ‖∑' n : ℕ, (((n + 2).factorial : ℚ))⁻¹ • x ^ (n + 2)‖
       ≤ ∑' n : ℕ, ‖(((n + 2).factorial : ℚ))⁻¹ • x ^ (n + 2)‖ :=
         norm_tsum_le_tsum_norm htail_norm
@@ -134,25 +139,12 @@ theorem norm_exp_sub_one_sub_id_le (x : 𝔸) :
         apply Summable.tsum_le_tsum
         · intro n
           calc ‖(((n + 2).factorial : ℚ))⁻¹ • x ^ (n + 2)‖
-              = (((n + 2).factorial : ℝ))⁻¹ * ‖x ^ (n + 2)‖ := by
-                rw [norm_smul, norm_inv_ratCast]
-            _ ≤ (((n + 2).factorial : ℝ))⁻¹ * ‖x‖ ^ (n + 2) :=
-                mul_le_mul_of_nonneg_left (norm_pow_le _ _) (by positivity)
-            _ = (((n + 2).factorial : ℝ))⁻¹ * (‖x‖ ^ 2 * ‖x‖ ^ n) := by
-                rw [pow_add]; ring
+              ≤ ‖x‖ ^ (n + 2) / ((n + 2).factorial : ℝ) :=
+                norm_inv_factorial_smul_pow_le x (n + 2)
+            _ = ‖x‖ ^ 2 * (‖x‖ ^ n / ((n + 2).factorial : ℝ)) := by ring
             _ ≤ ‖x‖ ^ 2 * (‖x‖ ^ n / (n.factorial : ℝ)) := by
-                have hfac : ((n.factorial : ℝ)) ≤ (((n + 2).factorial : ℝ)) := by
-                  rw [Nat.cast_le]
-                  exact Nat.factorial_le (Nat.le_add_right n 2)
-                have hpos : (0 : ℝ) < ((n.factorial : ℝ)) := by positivity
-                have hpos2 : (0 : ℝ) < (((n + 2).factorial : ℝ)) := by positivity
-                have hinv : (((n + 2).factorial : ℝ))⁻¹ ≤ ((n.factorial : ℝ))⁻¹ :=
-                  (inv_le_inv₀ hpos2 hpos).mpr hfac
-                calc (((n + 2).factorial : ℝ))⁻¹ * (‖x‖ ^ 2 * ‖x‖ ^ n)
-                    ≤ ((n.factorial : ℝ))⁻¹ * (‖x‖ ^ 2 * ‖x‖ ^ n) :=
-                      mul_le_mul_of_nonneg_right hinv (by positivity)
-                  _ = ‖x‖ ^ 2 * (‖x‖ ^ n / (n.factorial : ℝ)) := by
-                      rw [div_eq_mul_inv, mul_comm, mul_assoc]
+                gcongr
+                exact Nat.le_add_right n 2
         · exact htail_norm
         · exact (Real.summable_pow_div_factorial ‖x‖).mul_left _
 

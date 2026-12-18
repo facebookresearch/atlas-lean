@@ -105,9 +105,6 @@ with $1 \le i < j$ and $f(i) \le s(j)$, or $0$ if there is none. -/
 def wisPred (start finish : ℕ → τ) (j : ℕ) : ℕ :=
   Nat.findGreatest (fun i => finish i ≤ start j) (j - 1)
 
-theorem wisPred_succ_le (start finish : ℕ → τ) (j : ℕ) : wisPred start finish (j + 1) ≤ j :=
-  Nat.findGreatest_le _
-
 /-- **Weighted interval scheduling recurrence.** For intervals indexed by the positive integers with
 start times $s$ and finish times $f$ in a linear order and weights $w$ in a commutative additive
 monoid with a linear order, $\mathrm{OPT}(0) = 0$ and
@@ -120,7 +117,7 @@ def wisValue (start finish : ℕ → τ) (weight : ℕ → W) : ℕ → W
 termination_by j => j
 decreasing_by
   · omega
-  · exact Nat.lt_succ_of_le (wisPred_succ_le start finish j)
+  · exact Nat.lt_succ_of_le (Nat.findGreatest_le _)
 
 theorem wisValue_zero (start finish : ℕ → τ) (weight : ℕ → W) :
     wisValue start finish weight 0 = 0 := by
@@ -146,7 +143,7 @@ def wisTrace (start finish : ℕ → τ) (weight : ℕ → W) : ℕ → Finset �
       wisTrace start finish weight j
 termination_by j => j
 decreasing_by
-  · exact Nat.lt_succ_of_le (wisPred_succ_le start finish j)
+  · exact Nat.lt_succ_of_le (Nat.findGreatest_le _)
   · omega
 
 theorem wisTrace_zero (start finish : ℕ → τ) (weight : ℕ → W) :
@@ -240,7 +237,7 @@ private theorem isOptimalSchedule_wisTrace (weight : ℕ → W)
         omega
       simp [this, wisValue_zero]
     · set p := wisPred start finish (j + 1) with hp
-      have hpj : p ≤ j := wisPred_succ_le start finish j
+      have hpj : p ≤ j := Nat.findGreatest_le _
       obtain ⟨hTj, hcj, hsj, hoj⟩ := ih j (by omega) (by omega)
       obtain ⟨hTp, hcp, hsp, hop⟩ := ih p (by omega) (by omega)
       rw [wisValue_succ, wisTrace_succ, ← hp]
@@ -467,7 +464,7 @@ private theorem wisTable_spec (start finish : ℕ → τ) (weight : ℕ → W) {
       · rw [getD_push_of_lt _ _ _ (by omega), hM i (by omega)]
       · obtain rfl : i = j + 1 := by omega
         rw [← hs1, getD_push_size, hs1, wisValue_succ, hM j le_rfl,
-          hM _ (wisPred_succ_le start finish j)]
+          hM (wisPred start finish (j + 1)) (Nat.findGreatest_le _)]
     · rcases Nat.lt_or_ge i (j + 1) with hlt | hge
       · rw [getD_push_of_lt _ _ _ (by omega), hP i h1 (by omega)]
       · obtain rfl : i = j + 1 := by omega
@@ -500,8 +497,8 @@ private theorem wisTraceback_ret (start finish : ℕ → τ) (weight : ℕ → W
       rfl
     · have hq : min (P.getD (j + 1) 0) j = wisPred start finish (j + 1) := by
         rw [hP (j + 1) (by omega) hjn]
-        exact min_eq_left (wisPred_succ_le start finish j)
-      have hpj := wisPred_succ_le start finish j
+        exact min_eq_left (Nat.findGreatest_le _)
+      have hpj : wisPred start finish (j + 1) ≤ j := Nat.findGreatest_le _
       rw [wisTraceback, wisTrace_succ, hq, hM j (by omega), hM _ (by omega)]
       split_ifs
       · simp only [ret_bind, ret_pure]

@@ -106,7 +106,7 @@ theorem danglingReplace_mem_colStochastic {S : Type*} [Fintype S] [DecidableEq S
 /-- The Google matrix of a column-stochastic matrix with a probability
 teleport vector and damping factor `0 < α < 1` is column-stochastic. -/
 theorem googleMatrix_mem_colStochastic {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1) :
     googleMatrix P v α ∈ colStochastic ℝ S := by
   rw [mem_colStochastic_iff_sum]
@@ -149,7 +149,7 @@ theorem l1Norm_mulVec_le_of_mem_colStochastic {S : Type*} [Fintype S]
 set_option linter.unusedDecidableInType false in
 /-- One Google step: `G *ᵥ x = α • (P *ᵥ x) + (1 - α) * (∑ j, x j) • v`.
 In particular on zero-sum vectors the teleport term vanishes. -/
-theorem googleMatrix_mulVec {S : Type*} [Fintype S] [DecidableEq S]
+theorem googleMatrix_mulVec {S : Type*} [Fintype S]
     {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ} (x : S → ℝ) :
     googleMatrix P v α *ᵥ x = α • (P *ᵥ x) + ((1 - α) * ∑ j, x j) • v := by
   funext i
@@ -168,7 +168,7 @@ theorem googleMatrix_mulVec {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- The Google matrix contracts the `ℓ¹` norm of zero-sum vectors by `α`. -/
 theorem googleMatrix_l1_contraction {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     {w : S → ℝ} (hw : ∑ j, w j = 0) :
     l1Norm (googleMatrix P v α *ᵥ w) ≤ α * l1Norm w := by
@@ -201,7 +201,7 @@ private theorem isProbVec_pow_mulVec {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Each coordinate of the Neumann series is dominated by the geometric series. -/
 theorem summable_neumann_term {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     (i : S) : Summable (fun k : ℕ => α ^ k * (((P ^ k) *ᵥ v) i)) := by
   have hprob : ∀ k : ℕ, IsProbVec (((P ^ k) *ᵥ v)) := isProbVec_pow_mulVec hP hv
@@ -237,7 +237,7 @@ theorem pow_succ_mulVec_apply {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Applying `P` to the Neumann candidate shifts each coordinate series forward. -/
 theorem neumann_mulVec_apply {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     (i : S) :
     (P *ᵥ (fun j => (1 - α) * ∑' k : ℕ, α ^ k * (((P ^ k) *ᵥ v) j))) i
@@ -285,7 +285,7 @@ theorem neumann_mulVec_apply {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Existence: the Google matrix has a stationary probability vector. -/
 theorem googleMatrix_exists_stationary {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ π : S → ℝ, IsProbVec π ∧ googleMatrix P v α *ᵥ π = π := by
   have hprob : ∀ k : ℕ, IsProbVec (((P ^ k) *ᵥ v)) := isProbVec_pow_mulVec hP hv
@@ -370,7 +370,7 @@ theorem googleMatrix_exists_stationary {S : Type*} [Fintype S] [DecidableEq S]
 /-- Uniqueness: the Google matrix has at most one stationary probability
 vector. -/
 theorem googleMatrix_stationary_unique {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     {π π' : S → ℝ} (hπ : IsProbVec π) (hπ' : IsProbVec π')
     (hstat : googleMatrix P v α *ᵥ π = π)
@@ -410,7 +410,7 @@ theorem googleMatrix_stationary_unique {S : Type*} [Fintype S] [DecidableEq S]
 /-- Power-iteration rate: from any probability vector `x₀`, the `k`-th
 iterate satisfies `‖Gᵏ x₀ - π‖₁ ≤ αᵏ ‖x₀ - π‖₁`. -/
 theorem googleMatrix_pow_rate {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     {π x₀ : S → ℝ} (hπ : IsProbVec π) (hx₀ : IsProbVec x₀)
     (hstat : googleMatrix P v α *ᵥ π = π) (k : ℕ) :

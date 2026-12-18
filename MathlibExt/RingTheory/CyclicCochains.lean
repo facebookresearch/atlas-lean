@@ -220,6 +220,11 @@ section Face
 
 variable {A : Type*} {n : ℕ}
 
+/-- Every tuple `a : Fin (n + 1) → A` is `k ↦ b k` for some sequence `b : ℕ → A`. -/
+private theorem exists_eq_comp_val (a : Fin (n + 1) → A) :
+    ∃ b : ℕ → A, a = fun k : Fin (n + 1) ↦ b k :=
+  (Fin.val_injective.surjective_comp_right' (fun _ : ℕ ↦ a 0) a).imp fun _ ↦ Eq.symm
+
 section Mul
 
 variable [Mul A]
@@ -248,8 +253,7 @@ theorem hochschildFace_last_eq_contractNth (a : Fin (n + 2) → A) :
 theorem hochschildFace_last (a : Fin (n + 2) → A) :
     hochschildFace (Fin.last (n + 1)) a =
       Fin.cons (a (Fin.last (n + 1)) * a 0) fun k ↦ a k.castSucc.succ := by
-  obtain ⟨b, hb⟩ := Fin.val_injective.surjective_comp_right' (fun _ : ℕ ↦ a 0) a
-  obtain rfl : a = fun k : Fin _ ↦ b k := hb.symm
+  obtain ⟨b, rfl⟩ := exists_eq_comp_val a
   rw [hochschildFace_last_eq_contractNth, comp_finRotate_symm_comp_val, contractNth_comp_val]
   funext k
   cases k using Fin.cases <;> simp [natContract, natRotate]
@@ -275,8 +279,7 @@ theorem hochschildFace_zero_comp_finRotate_symm (a : Fin (n + 2) → A) :
 theorem hochschildFace_succ_comp_finRotate_symm (i : Fin (n + 1)) (a : Fin (n + 2) → A) :
     hochschildFace i.succ (a ∘ (finRotate (n + 2)).symm) =
       hochschildFace i.castSucc a ∘ (finRotate (n + 1)).symm := by
-  obtain ⟨b, hb⟩ := Fin.val_injective.surjective_comp_right' (fun _ : ℕ ↦ a 0) a
-  obtain rfl : a = fun k : Fin _ ↦ b k := hb.symm
+  obtain ⟨b, rfl⟩ := exists_eq_comp_val a
   rw [comp_finRotate_symm_comp_val]
   induction i using Fin.lastCases with
   | last =>
@@ -348,8 +351,7 @@ theorem hochschildFace_hochschildFace [Semigroup A] {i j : Fin (n + 2)} (hij : i
     (a : Fin (n + 3) → A) :
     hochschildFace i (hochschildFace j.succ a) =
       hochschildFace j (hochschildFace i.castSucc a) := by
-  obtain ⟨b, hb⟩ := Fin.val_injective.surjective_comp_right' (fun _ : ℕ ↦ a 0) a
-  obtain rfl : a = fun k : Fin _ ↦ b k := hb.symm
+  obtain ⟨b, rfl⟩ := exists_eq_comp_val a
   induction j using Fin.lastCases with
   | last =>
     rw [Fin.succ_last, hochschildFace_last_comp_val]
@@ -392,14 +394,12 @@ private def contractCoface (j : Fin (n + 1)) (φ : MultilinearMap (RingHom.id R)
   map_update_add' := by
     intro _ a k x y
     obtain rfl : ‹DecidableEq (Fin (n + 2))› = instDecidableEqFin _ := Subsingleton.elim _ _
-    obtain ⟨b, hb⟩ := Fin.val_injective.surjective_comp_right' (fun _ : ℕ ↦ a 0) a
-    obtain rfl : a = fun k : Fin _ ↦ b k := hb.symm
+    obtain ⟨b, rfl⟩ := exists_eq_comp_val a
     simp only [contractNth_update_comp_val, natContract_update_add, MultilinearMap.map_update_add]
   map_update_smul' := by
     intro _ a k c x
     obtain rfl : ‹DecidableEq (Fin (n + 2))› = instDecidableEqFin _ := Subsingleton.elim _ _
-    obtain ⟨b, hb⟩ := Fin.val_injective.surjective_comp_right' (fun _ : ℕ ↦ a 0) a
-    obtain rfl : a = fun k : Fin _ ↦ b k := hb.symm
+    obtain ⟨b, rfl⟩ := exists_eq_comp_val a
     simp only [contractNth_update_comp_val, natContract_update_smul,
       MultilinearMap.map_update_smul]
 

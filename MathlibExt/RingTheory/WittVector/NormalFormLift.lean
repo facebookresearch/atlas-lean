@@ -1204,7 +1204,7 @@ noncomputable section
 namespace HochschildSplitSol
 
 variable {R : Type u} [CommRing R] {S : Type v} [CommRing S] [Algebra R S]
-  {M : Type w} [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+  {M : Type w} [AddCommGroup M] [Module R M] [Module S M]
 
 structure Cocycle (R : Type u) [CommRing R] (S : Type v) [CommRing S] [Algebra R S]
     (M : Type w) [AddCommGroup M] [Module R M] [Module S M] where
@@ -1310,6 +1310,8 @@ instance instCommRing : CommRing (Ext c) where
     · simp only [snd_mul, fst_add, snd_add, smul_add, add_smul, map_add, LinearMap.add_apply]
       abel
   mul_comm := mul_comm' c
+
+variable [IsScalarTower R S M]
 
 theorem smul_mul_assoc' (r : R) (a b : Ext c) : (r • a) * b = r • (a * b) := by
   ext
@@ -1987,7 +1989,6 @@ variable (hd0 : d 0 = 0) (hd : ∀ i, i ≠ 0 → d i = 1 ∨ d i = 2)
 
 
 include hd0 hd in
-
 theorem reflect_term (DΦ DΨ : ℕ)
     (Φ Ψ : Fin (N + 1) → Fin (N + 1) → Fin (N + 1) → S[X])
     (HΦ : ∀ i j k, (Φ i j k).natDegree ≤ DΦ + d i + d j - d k)
@@ -2098,7 +2099,7 @@ theorem natDegree_tw_le (D : ℕ) (Φ : Fin (N + 1) → Fin (N + 1) → Fin (N +
   rw [tw_apply]
   exact natDegree_reflect_le.trans (max_le le_rfl (H i j k))
 
-theorem tw_unit (hd0 : d 0 = 0) (D : ℕ) (Φ : Fin (N + 1) → Fin (N + 1) → Fin (N + 1) → S[X])
+theorem tw_unit (hd0 : d 0 = 0) (Φ : Fin (N + 1) → Fin (N + 1) → Fin (N + 1) → S[X])
     (h : ∀ j k, Φ 0 j k = if j = k then 1 else 0) (j k : Fin (N + 1)) :
     tw d 0 Φ 0 j k = if j = k then 1 else 0 := by
   rw [tw_apply, h, hd0]
@@ -2121,7 +2122,6 @@ section HV
 variable {S : Type*} [CommRing S] {N : ℕ} (d : Fin (N + 1) → ℕ)
   (hd0 : d 0 = 0) (hd : ∀ i, i ≠ 0 → d i = 1 ∨ d i = 2)
 
-include hd0 hd in
 theorem H_of_table (Φ : Fin (N + 1) → Fin (N + 1) → Fin (N + 1) → S[X])
     (h1 : ∀ j k, Φ 0 j k = if j = k then 1 else 0) (hc : ∀ i j k, Φ i j k = Φ j i k)
     (hdg : ∀ i j k, i ≠ 0 → j ≠ 0 → (Φ i j k).natDegree ≤ d i + d j - d k) (i j k : Fin (N + 1)) :
@@ -2207,11 +2207,11 @@ theorem main
     simp only [hγBdef, hb0, one_mul, b.repr_self, Finsupp.single_apply]
   have hγBc : ∀ i j k, γB i j k = γB j i k := fun i j k => by simp only [hγBdef, mul_comm]
   have hγBa : ∀ i j l m, ∑ k, γB i j k * γB k l m = ∑ k, γB j l k * γB i k m := repr_mul_assoc b
-  have HγB := H_of_table d hd0 hd γB hγB1 hγBc hdeg
+  have HγB := H_of_table d γB hγB1 hγBc hdeg
   have VγB := V_of_table d hd0 hd γB hγB1 hγBc
-  have Hγ := H_of_table d hd0 hd γ hγ1 hγc hγd
+  have Hγ := H_of_table d γ hγ1 hγc hγd
   have Vγ := V_of_table d hd0 hd γ hγ1 hγc
-  have Hγ' := H_of_table d hd0 hd γ' hγ'1 hγ'c hγ'd
+  have Hγ' := H_of_table d γ' hγ'1 hγ'c hγ'd
   have Vγ' := V_of_table d hd0 hd γ' hγ'1 hγ'c
   let γBt := tw d 0 γB
   let γt := tw d 0 γ
@@ -2219,7 +2219,7 @@ theorem main
   let act : Fin (n + 1) → Fin (n + 1) → Fin (n + 1) → Fin (n + 1) → A'[X] := fun i j l m =>
     reflect (d i + d j + d l - d m) (ac i j l m)
 
-  have hγBt1 : ∀ j k, γBt 0 j k = if j = k then 1 else 0 := tw_unit d hd0 0 γB hγB1
+  have hγBt1 : ∀ j k, γBt 0 j k = if j = k then 1 else 0 := tw_unit d hd0 γB hγB1
   have hγBtc : ∀ i j k, γBt i j k = γBt j i k := tw_comm d 0 γB hγBc
   have hγBta : ∀ i j l m, ∑ k, γBt i j k * γBt k l m = ∑ k, γBt j l k * γBt i k m := by
     intro i j l m
@@ -2234,7 +2234,7 @@ theorem main
   have hbt0 : bt 0 = 1 := TAlg.basis_zero Tt
   have hbtrepr : ∀ i j k, bt.repr (bt i * bt j) k = γBt i j k := TAlg.repr_basis_mul_basis Tt
 
-  have hγt1 : ∀ j k, γt 0 j k = if j = k then 1 else 0 := tw_unit d hd0 0 γ hγ1
+  have hγt1 : ∀ j k, γt 0 j k = if j = k then 1 else 0 := tw_unit d hd0 γ hγ1
   have hγtc : ∀ i j k, γt i j k = γt j i k := tw_comm d 0 γ hγc
   have hγta : ∀ i j l m, ∑ k, γt i j k * γt k l m = ∑ k, γt j l k * γt i k m := by
     intro i j l m
@@ -2250,7 +2250,7 @@ theorem main
     rw [tw_map]
     congr 1
     funext i j k; exact hγB i j k
-  have hγ't1 : ∀ j k, γ't 0 j k = if j = k then 1 else 0 := tw_unit d hd0 0 γ' hγ'1
+  have hγ't1 : ∀ j k, γ't 0 j k = if j = k then 1 else 0 := tw_unit d hd0 γ' hγ'1
   have hγ'tc : ∀ i j k, γ't i j k = γ't j i k := tw_comm d 0 γ' hγ'c
   have hγ'tπ : ∀ i j k, (γ't i j k).map π = γt i j k := by
     intro i j k
@@ -3757,6 +3757,7 @@ theorem rhoZeroEquiv_apply (x : TruncatedWittVector p 1 K) : rhoZeroEquiv p K x 
 abbrev piT (m : ℕ) : TruncatedWittVector p (m + 2) K →+* TruncatedWittVector p (m + 1) K :=
   TruncatedWittVector.truncate (Nat.le_succ (m + 1))
 
+omit [CharP K p] [PerfectRing K p] in
 theorem piT_surjective (m : ℕ) : Function.Surjective (piT p K m) :=
   TruncatedWittVector.truncate_surjective _
 
@@ -3827,6 +3828,7 @@ theorem isNilpotent_of_rho_piT_eq_zero (m : ℕ) (a : TruncatedWittVector p (m +
   rw [← map_pow, mul_pow]
   exact truncate_p_pow_mul_eq_zero p K m _
 
+omit [CharP K p] [PerfectRing K p] in
 theorem truncate_le_refl {m : ℕ} (x : TruncatedWittVector p m K) :
     TruncatedWittVector.truncate (le_refl m) x = x := by
   obtain ⟨x, rfl⟩ := WittVector.truncate_surjective (p := p) m K x
@@ -4060,6 +4062,7 @@ theorem map_constantCoeff_Γlim (i j k : Fin (n + 1)) :
 
 abbrev red : (𝕎 K)[X] →+* K[X] := Polynomial.mapRingHom (WittVector.constantCoeff : 𝕎 K →+* K)
 
+omit [IsAlgClosed K] [CharP K p] in
 theorem red_apply (f : (𝕎 K)[X]) : red p f = f.map (WittVector.constantCoeff : 𝕎 K →+* K) := rfl
 
 theorem red_Γlim (i j k : Fin (n + 1)) :
@@ -4082,6 +4085,7 @@ theorem piFun_one : piFun p D 1 = 1 := by
   have : (1 : TAlg (tableLim p D)) = TAlg.mk (Pi.single 0 1) := rfl
   rw [this, piFun_single, map_one, one_smul, D.hb0]
 
+omit [IsAlgClosed K] [IsDomain B] [IsIntegrallyClosed B] in
 theorem b_mul_b (i j : Fin (n + 1)) :
     D.b i * D.b j = ∑ m, D.b.repr (D.b i * D.b j) m • D.b m :=
   (D.b.sum_repr (D.b i * D.b j)).symm

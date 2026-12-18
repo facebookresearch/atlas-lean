@@ -835,8 +835,9 @@ theorem primrec_reachable : Primrec (reachable (α := α)) :=
     primrec_states
 
 theorem primrec_isEmptyB : Primrec (isEmptyB (α := α)) :=
-  primrec_list_all (Primrec.not.comp₂ (primrec_memB.comp₂ (primrec_accept.comp₂ Primrec₂.left)
-    Primrec₂.right)) primrec_reachable
+  Primrec.list_all primrec_reachable
+    (Primrec.not.comp₂ (primrec_memB.comp₂ (primrec_accept.comp₂ Primrec₂.left)
+      Primrec₂.right))
 
 omit [DecidableEq α] in
 theorem primrec_pairStates : Primrec₂ (pairStates (α := α)) :=
@@ -863,13 +864,12 @@ theorem primrec_pairReachable : Primrec₂ (pairReachable (α := α)) :=
     primrec_pairNext.to₂ primrec_pairStates
 
 theorem primrec_equivB : Primrec₂ (equivB (α := α)) :=
-  primrec_list_all
+  Primrec.list_all primrec_pairReachable
     (Primrec.beq.comp₂
       (primrec_memB.comp₂ (primrec_accept.comp₂ (Primrec.fst.comp₂ Primrec₂.left))
         (Primrec.fst.comp₂ (Primrec.unpair.comp₂ Primrec₂.right)))
       (primrec_memB.comp₂ (primrec_accept.comp₂ (Primrec.snd.comp₂ Primrec₂.left))
         (Primrec.snd.comp₂ (Primrec.unpair.comp₂ Primrec₂.right))))
-    primrec_pairReachable
 
 /-- **Acceptance for DFAs is decidable.** For every alphabet $\alpha$ with decidable equality and
 a primitive recursive encoding, the property of a pair $(D, w)$ of an encoded DFA $D$ over
@@ -903,8 +903,8 @@ theorem tm2Decidable_language_eq :
     (computablePred_of_primrec_bool primrec_equivB fun _ => equivB_iff)
 
 theorem primrec_isUnivB : Primrec (isUnivB (α := α)) :=
-  primrec_list_all (primrec_memB.comp₂ (primrec_accept.comp₂ Primrec₂.left) Primrec₂.right)
-    primrec_reachable
+  Primrec.list_all primrec_reachable
+    (primrec_memB.comp₂ (primrec_accept.comp₂ Primrec₂.left) Primrec₂.right)
 
 /-- **Universality of DFAs is decidable.** For every alphabet $\alpha$ with decidable equality and
 a primitive recursive encoding, the property of an encoded DFA over $\alpha$ that its language is
@@ -927,11 +927,11 @@ theorem primrec_wordsOfLength : Primrec (wordsOfLength (α := α)) :=
     fun _ => rfl
 
 theorem primrec_infiniteB : Primrec (infiniteB (α := α)) :=
-  primrec_list_any
-    (primrec_list_any (primrec_acceptsB.comp₂ (Primrec.fst.comp₂ Primrec₂.left) Primrec₂.right)
+  Primrec.list_any (Primrec.list_range.comp (Primrec.list_length.comp primrec_states))
+    (Primrec.list_any
       (primrec_wordsOfLength.comp (Primrec.nat_add.comp
-        (Primrec.list_length.comp (primrec_states.comp Primrec.fst)) Primrec.snd))).to₂
-    (Primrec.list_range.comp (Primrec.list_length.comp primrec_states))
+        (Primrec.list_length.comp (primrec_states.comp Primrec.fst)) Primrec.snd))
+      (primrec_acceptsB.comp₂ (Primrec.fst.comp₂ Primrec₂.left) Primrec₂.right)).to₂
 
 /-- **Infiniteness of DFAs is decidable.** For every finite alphabet $\alpha$, given with an
 enumeration of its letters, decidable equality and a primitive recursive encoding, the property

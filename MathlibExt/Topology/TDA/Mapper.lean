@@ -57,7 +57,7 @@ theorem eq_of_mem_slClusters {d : X → X → ℝ} {ε : ℝ} {A C C' : Set X}
   obtain ⟨c', rfl⟩ := hC'
   obtain ⟨hxA, hcx⟩ := hx
   obtain ⟨_, hcx₂⟩ := hx'
-  have e := SLEquiv.equivalence (fun a b : A => d a b) ε
+  have e : Equivalence (SLEquiv (fun a b : A => d a b) ε) := Relation.EqvGen.is_equivalence _
   have hcc₂ : SLEquiv (fun a b : A => d a b) ε c c' := e.trans hcx (e.symm hcx₂)
   ext y
   exact ⟨fun ⟨hy, h⟩ => ⟨hy, e.trans (e.symm hcc₂) h⟩, fun ⟨hy, h⟩ => ⟨hy, e.trans hcc₂ h⟩⟩
@@ -68,7 +68,7 @@ of `A`, so the clusters of the preimages `f⁻¹(U α)` cover `X` when the `U α
 of `X`). -/
 theorem exists_mem_slClusters {d : X → X → ℝ} {ε : ℝ} {A : Set X} {x : X} (hx : x ∈ A) :
     ∃ C ∈ slClusters d ε A, x ∈ C :=
-  ⟨_, ⟨⟨x, hx⟩, rfl⟩, hx, (SLEquiv.equivalence _ ε).refl _⟩
+  ⟨_, ⟨⟨x, hx⟩, rfl⟩, hx, Relation.EqvGen.refl _⟩
 
 /-- **Mapper complex.** For a dissimilarity `d` on `X`, a scale `ε`, a filter `f : X → Z` and a
 family `U : ι → Set Z` (a covering of the reference space), the Mapper complex is the nerve of the
