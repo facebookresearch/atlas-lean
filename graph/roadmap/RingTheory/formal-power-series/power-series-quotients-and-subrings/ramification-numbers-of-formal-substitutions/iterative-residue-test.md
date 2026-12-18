@@ -23,7 +23,9 @@ The equality on the left is an equality of ramification numbers, not an equality
 ## Depends on
 
 - [Formal power series](../../README.md) and [Adic evaluation of a power series](../power-series-coordinates-on-a-tower-with-prescri/adic-eval.md), for substitution into $K[[z]]$ of a series with zero constant term.
-- Nordqvist–Rivera-Letelier, Definition 1 (p. 2), §1.2 (p. 3) and the order convention in §2 (p. 6), for the Laurent coefficient, fixed point multiplicity and lower ramification numbers.
+- [Order of a formal power series](../../units-order-and-completion/order-of-a-power-series.md), for $\operatorname{ord}_z$ with order $+\infty$ for the zero series.
+- [Formal Laurent series](../../hahn-series/formal-laurent-series-basics/bounded-below-coefficients.md) and [The fraction field of the power series ring over a field](../../hahn-series/formal-laurent-series-basics/field-of-fractions.md), for $1/(z-f(z))$ as an element of $K((z))$ and its $z^{-1}$ coefficient.
+- Nordqvist–Rivera-Letelier, Definition 1 (p. 2) and §1.2 (p. 3), for the fixed point multiplicity, the residue fixed point index and the lower ramification numbers, which no page states.
 
 ## Proof depends on
 
