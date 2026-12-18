@@ -54,7 +54,8 @@ run_check() {
 check_structure() {
   local path
   for path in library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest \
-    library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt scripts; do
+    library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt \
+    library/OpenConjectures library/tests/OpenConjecturesTest scripts; do
     if [[ ! -d "$path" ]]; then
       echo "missing required directory: $path" >&2
       return 1
@@ -68,7 +69,8 @@ check_structure() {
     scripts/checks/check_declaration_collisions.sh scripts/checks/check_declaration_collisions.lean \
     scripts/checks/check_declaration_collisions_bounded.lean \
     scripts/checks/list_v2_modules.sh \
-    scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh; do
+    scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh \
+    scripts/checks/check_open_conjectures_provenance.py library/OpenConjectures/provenance.json; do
     if [[ ! -f "$path" ]]; then
       echo "missing required file: $path" >&2
       return 1
@@ -94,10 +96,14 @@ if [[ "$scope" == all || "$scope" == preflight ]]; then
   run_check "import policy" python3 -I scripts/checks/import_policy.py
   run_check "copyright headers" python3 scripts/check_copyright.py --all
   run_check "new quoted passages" python3 -I scripts/checks/check_quoted_passages.py
+  # Every OpenConjectures source must have a reviewed provenance record (fails closed).
+  run_check "OpenConjectures provenance" python3 scripts/checks/check_open_conjectures_provenance.py
 fi
 
 if [[ "$scope" == all || "$scope" == build ]]; then
   run_check "compiler diagnostics" scripts/checks/check_diagnostics.sh
+  # Each OpenConjectures module's compiled definitions of type Prop must equal its record's statements.
+  run_check "OpenConjectures statement binding" python3 scripts/checks/check_open_conjectures_provenance.py --compiled
   # This check loads every module the compiled-policy audit checks into one environment,
   # so that modules which do not load together fail the build. It needs the .olean files
   # that the build above writes and nothing that the audit produces, so it runs first: the

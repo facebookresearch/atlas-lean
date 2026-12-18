@@ -39,8 +39,8 @@ and every merge group (the maintainers' pushes bypass them):
 
 | Check | Workflow | What it checks | Cost |
 | --- | --- | --- | --- |
-| repository integrity | `ci.yml` | `scripts/check.sh preflight`: the repository's layout, the scripts' tests, Lean copyright headers, every Lean file's imports against the import policy; AutoformBot's lint and tests when `autoform/` changes | minutes, no Lean |
-| build | `ci.yml` | compiles every library, so every proof; no `sorry` or `native_decide`; only the three standard axioms; all modules load together | hours from scratch, much less from the cache |
+| repository integrity | `ci.yml` | `scripts/check.sh preflight`: the repository's layout, the scripts' tests, Lean copyright headers, every Lean file's imports against the import policy, and the OpenConjectures source records; AutoformBot's lint and tests when `autoform/` changes | minutes, no Lean |
+| build | `ci.yml` | compiles every library and matches the OpenConjectures records to their compiled propositions; no `sorry` or `native_decide`; only the three standard axioms; all modules load together | hours from scratch, much less from the cache |
 | check the graph | `ci.yml` | `autoform check`: pages and links agree with the Lean; the card move ledger | minutes, no Lean build |
 | source-diagnostics | `source-diagnostics.yml` | reports definitions that share a short name across files and the statements marked as wanted; fails only on its own errors | minutes |
 | guard | `bump-guard.yml` | the toolchain pins ([Version bumps](version-bumps.md)) and the CLA | minutes; runs again on every label change of an open pull request |

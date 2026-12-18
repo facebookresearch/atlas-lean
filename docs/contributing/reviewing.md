@@ -30,8 +30,8 @@ instructions ([atlas-security](../../.agents/skills/atlas-security/SKILL.md)).
 
 Check that each added or changed module is in the library whose role fits its
 public model or theorem, not the application that motivated a generic result.
-Production libraries never import a test library, and no other library
-imports `WantedExt`.
+Production libraries never import a test library, no other library
+imports `WantedExt`, and only `OpenConjecturesTest` imports `OpenConjectures`.
 
 | Library | Contains | May import (only these project libraries) |
 | --- | --- | --- |
@@ -40,11 +40,16 @@ imports `WantedExt`.
 | `PhyslibExt` | Reusable, completed physics developments that extend Physlib | `MathlibExt`, `CSLibExt` |
 | `Domains` | Proved models specific to an application domain | `MathlibExt`, `CSLibExt`, `PhyslibExt` |
 | `WantedExt` | Target statements: established results awaiting Lean proofs, and open problems | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
-| `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each mirrors | That library and what it may import |
+| `OpenConjectures` | Source-reviewed open conjectures, stated but neither assumed nor proved | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
+| `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest`, `OpenConjecturesTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each mirrors | That library and what it may import |
 
 `WantedExt` follows [library/WantedExt/README.md](../../library/WantedExt/README.md), and
 `PhyslibExt` Physlib's conventions ([Coding style](code-style.md#coding-style)).
 A pull request leaves nothing it proves in `WantedExt`, under any name.
+
+`OpenConjectures` states each conjecture as a closed `def` of type `Prop`, not a theorem or an assumption.
+Review its statement against the sources in `library/OpenConjectures/provenance.json`; a copied status or adequacy
+label is not a source review. The graph does not credit these definitions as proofs.
 
 ## Mathematical faithfulness
 
@@ -99,7 +104,7 @@ A pull request leaves nothing it proves in `WantedExt`, under any name.
 ## Tests and repository integrity
 
 - Require focused coverage in the matching test library (`MathlibExtTest`,
-  `CSLibExtTest`, `PhyslibExtTest` or `DomainsTest`) for nontrivial reusable
+  `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` or `OpenConjecturesTest`) for nontrivial reusable
   definitions, instances, notation, tactics, executable behavior, or
   meaningful edge cases.
 - Reject `sorry`, `sorryAx`, `admit`, project-declared axioms, `native_decide`,

@@ -36,7 +36,7 @@ from test_merge_queue_checks import block, jobs, value, workflow  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARIES = ("CSLibExt", "CSLibExtTest", "MathlibExt", "MathlibExtTest", "PhyslibExt",
-             "PhyslibExtTest", "Domains", "DomainsTest", "WantedExt")
+             "PhyslibExtTest", "Domains", "DomainsTest", "WantedExt", "OpenConjectures", "OpenConjecturesTest")
 FINGERPRINT = "Fingerprint the audit tools' inputs"
 LOOKUP = "Look for a build of main that passed the audit tools' tests"
 WRITE = "Write the record of the audit tools' tests"

@@ -18,7 +18,7 @@ private def trustedAxioms : Array Lean.Name :=
 
 private def libraryRoots : Array Lean.Name :=
   #[`CSLibExt, `CSLibExtTest, `MathlibExt, `MathlibExtTest, `PhyslibExt, `PhyslibExtTest,
-    `Domains, `DomainsTest, `WantedExt]
+    `Domains, `DomainsTest, `WantedExt, `OpenConjectures, `OpenConjecturesTest]
 
 private def libraryOf? (name : Lean.Name) : Option Lean.Name :=
   libraryRoots.find? (·.isPrefixOf name)
@@ -34,7 +34,13 @@ private def mayImport (source target : Lean.Name) : Bool :=
     (source == `DomainsTest &&
       (target == `Domains || target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt)) ||
     (source == `WantedExt &&
-      (target == `Domains || target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt))
+      (target == `Domains || target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt)) ||
+    -- Only conjecture modules and their tests depend on this library.
+    (source == `OpenConjectures &&
+      (target == `Domains || target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt)) ||
+    (source == `OpenConjecturesTest &&
+      (target == `OpenConjectures || target == `Domains || target == `PhyslibExt ||
+        target == `CSLibExt || target == `MathlibExt))
 
 /-- `value` with exactly `n` leading `fun` binders removed, if it has that many. -/
 private def lambdaBody? (value : Lean.Expr) : Nat → Option Lean.Expr

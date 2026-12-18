@@ -28,10 +28,10 @@ change.
 ## Running the checks
 
 `scripts/check.sh preflight` runs the quick checks: the layout, the shell syntax of every script, `test_scripts.sh`,
-the library policy (`checks/check_health.sh`), the import policy (`checks/import_policy.py`) and the copyright
-headers. `scripts/check.sh build` builds the libraries,
-then checks their compiler diagnostics, that all their modules load together, and the compiled trust and dependency
-policy. With no argument, it runs both. Every check runs and every failure is reported.
+the library policy (`checks/check_health.sh`), the import policy (`checks/import_policy.py`), the copyright headers, new quoted passages and the source records in
+`library/OpenConjectures/provenance.json` (`checks/check_open_conjectures_provenance.py`). `scripts/check.sh build` builds
+the libraries and checks compiler diagnostics, then matches the compiled conjecture statements to their records
+(`--compiled`) before it checks that all modules load together and enforces the compiled trust and dependency policy. With no argument, it runs both. Every check runs and every failure is reported.
 
 | Variable | Effect |
 | --- | --- |

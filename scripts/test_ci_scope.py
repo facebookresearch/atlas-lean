@@ -48,6 +48,7 @@ SKIPPED = [
 BUILT = [
     "library/MathlibExt/Algebra/Group.lean",
     "library/WantedExt/Foo.lean",
+    "library/OpenConjectures/provenance.json",
     "docs/Example.lean",
     "scripts/checks/check_axioms.sh",
     "scripts/ci_scope.py",
@@ -97,6 +98,8 @@ LEAN = [
     "library/Other/Stray.lean",
     "MathlibExt/Algebra/Group.lean",
     "DomainsTest/Biology/X.lean",
+    "library/OpenConjectures/NumberTheory/Fixture/Statement.lean",
+    "library/tests/OpenConjecturesTest/Fixture.lean",
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
@@ -114,6 +117,7 @@ TOOL_TESTS = [
 ALWAYS = [
     "scripts/landing test_merge_queue_checks.py",
     "scripts test_ci_scope.py",
+    "scripts/checks test_open_conjectures_provenance.py",
     "scripts/checks test_ci_build_trims.py",
     "scripts/graph test_next_task.py",
     "scripts/landing test_preflight.py",

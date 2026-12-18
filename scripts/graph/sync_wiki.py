@@ -3220,7 +3220,9 @@ def run_declarations() -> int:
 
 # What the Lean index leaves out (see run_declarations): the archived release, and AutoformBot's own tree, whose
 # Lean files are test fixtures and probe templates.
-EXCLUDED = ("v1", "autoform")
+# The conjecture and test libraries do not supply proof credit.
+EXCLUDED = ("v1", "autoform", "OpenConjectures", "OpenConjecturesTest",
+            "library/OpenConjectures", "library/tests/OpenConjecturesTest")
 # The graph's files outside its folder, graph/ or blueprint/ (docs/graph/rules.md), and the folders of them: the move
 # ledger's fragments, each of which a pull request adds (docs/graph/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/card-moves.jsonl", "scripts/mathgraph-map.jsonl")
@@ -3343,7 +3345,7 @@ def changed_paths(base: str) -> list[str]:
 
 def lean_source(path: str) -> bool:
     """Whether the Lean index reads *path*: a Lean source outside the folders it leaves out (see EXCLUDED)."""
-    return path.endswith(".lean") and path.split("/", 1)[0] not in EXCLUDED
+    return path.endswith(".lean") and not any(path.startswith(folder + "/") for folder in EXCLUDED)
 
 
 def graph_file(path: str) -> bool:

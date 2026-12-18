@@ -60,11 +60,19 @@ def names(pairs) -> set[tuple[str, str]]:
 
 class PolicyTests(unittest.TestCase):
     def test_the_policy_of_check_axioms(self):
-        self.assertEqual(len(POLICY.roots), 9)
+        self.assertEqual(len(POLICY.roots), 11)
         self.assertEqual({target for source, target in names(POLICY.allowed) if source == "MathlibExt"}, set())
         self.assertIn(("CSLibExt", "MathlibExt"), names(POLICY.allowed))
         self.assertIn(("MathlibExtTest", "MathlibExt"), names(POLICY.allowed))
         self.assertNotIn(("MathlibExtTest", "CSLibExt"), names(POLICY.allowed))
+
+    def test_open_conjecture_imports(self):
+        allowed = names(POLICY.allowed)
+        proved = {"MathlibExt", "CSLibExt", "PhyslibExt", "Domains"}
+        self.assertEqual({dst for src, dst in allowed if src == "OpenConjectures"}, proved)
+        self.assertEqual({dst for src, dst in allowed if src == "OpenConjecturesTest"}, proved | {"OpenConjectures"})
+        self.assertEqual({src for src, dst in allowed if dst == "OpenConjectures"}, {"OpenConjecturesTest"})
+        self.assertFalse(any(dst == "OpenConjecturesTest" for _, dst in allowed))
 
     def test_a_policy_laid_out_otherwise(self):
         small = import_policy.parse_policy(SMALL)

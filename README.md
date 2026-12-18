@@ -115,6 +115,8 @@ does not include `library/`: `MathlibExt.Topology.Foo` is the file
 | [`library/Domains/`](library/Domains/README.md) | Proved domain models: [biology](library/Domains/Biology/), [economics and finance](library/Domains/Economics/), [operations research](library/Domains/OperationsResearch/), [materials science](library/Domains/MaterialsScience/), [chemistry](library/Domains/Chemistry/), [transport](library/Domains/Transport/), and [urban planning](library/Domains/Urban/) |
 | [`library/tests/DomainsTest/`](library/tests/DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`library/WantedExt/`](library/WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+| [`library/OpenConjectures/`](library/OpenConjectures/README.md) | Source-reviewed open conjectures, each a `def` of type `Prop`; no proof credit, and only its tests import it |
+| [`library/tests/OpenConjecturesTest/`](library/tests/OpenConjecturesTest/README.md) | Tests and diagnostics for `OpenConjectures` |
 
 To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
 

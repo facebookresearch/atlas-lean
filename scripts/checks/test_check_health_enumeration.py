@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARIES = (
     "CSLibExt", "CSLibExtTest", "MathlibExt", "MathlibExtTest", "PhyslibExt", "PhyslibExtTest",
-    "Domains", "DomainsTest", "WantedExt",
+    "Domains", "DomainsTest", "WantedExt", "OpenConjectures", "OpenConjecturesTest",
 )
 
 
@@ -26,11 +26,12 @@ class HealthEnumerationTests(unittest.TestCase):
             shutil.copyfile(ROOT / path, self.root / path)
         (self.root / "bin/python3").symlink_to(sys.executable)
         find = self.root / "bin/find"
-        # The symlink enumeration, nine library folders then `-type l -print`, is the one this fakes; any other
+        # The symlink enumeration, eleven library folders then `-type l -print`, is the one this fakes; any other
         # listing, as the layout check's, is the real one.
         find.write_text(
             '#!/bin/bash\n'
-            'if [[ "$#" = 12 && "$1" = library/CSLibExt && "${10}" = -type && "${11}" = l && "${12}" = -print ]]; then\n'
+            'if [[ "$#" = 14 && "$1" = library/CSLibExt && "${10}" = library/OpenConjectures && \n'
+            '      "${11}" = library/tests/OpenConjecturesTest && "${12}" = -type && "${13}" = l && "${14}" = -print ]]; then\n'
             '  if [[ "$FIND_OUTPUT" != "" ]]; then printf "%s\\n" "$FIND_OUTPUT"; fi\n'
             '  exit "$FIND_STATUS"\n'
             'fi\n'
