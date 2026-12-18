@@ -22,7 +22,11 @@ the ancestry process is constant almost surely.
 
 - [Discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md)
 
-## Expansion
+## Proof depends on
+
+None.
+
+## Remarks
 
 For any $x,y\in\mathbb R$, the probability of no candidate point between
 them is $e^{-T|x-y|}$. On that event the two labels coincide; otherwise
