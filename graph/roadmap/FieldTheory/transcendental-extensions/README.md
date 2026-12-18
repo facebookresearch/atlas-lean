@@ -5,10 +5,14 @@ This field covers algebraic independence, transcendence bases and degree, separa
 ## Algebraic independence and rational function fields
 
 - [Transcendence bases and transcendence degree](transcendence-bases-and-transcendence-degree/README.md)
+- [Evaluating rational functions at a point](evaluating-rational-functions-at-a-point/README.md)
 - [Extending automorphisms through transcendence bases](extending-automorphisms-through-transcendence-ba/README.md)
+- [Adjoining transcendental elements](adjoining-transcendental-elements/README.md)
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
 - [Lüroth’s theorem and rational function fields](luroth-and-rational-function-fields/README.md)
+- [Algebraic independence after enlarging the coefficient field](algebraic-independence-over-algebraic-bases/README.md)
 
 ## Differential fields
 
+- [Primitive elements of differential fields](primitive-elements-of-differential-fields/README.md)
 - [Logarithmic derivatives and algebraic extensions](differential-fields-and-logarithmic-derivatives/README.md)
