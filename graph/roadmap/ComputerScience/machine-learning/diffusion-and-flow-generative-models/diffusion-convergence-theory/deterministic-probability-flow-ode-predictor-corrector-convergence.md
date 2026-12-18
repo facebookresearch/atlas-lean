@@ -28,20 +28,22 @@ The authors leave open whether Assumption 3, on the estimated score, can be remo
 
 ## Proof depends on
 
+
 - [Pinsker's inequality for the total variation norm](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-tv-dist-sq-div-two-le-kl-div.md)
 - [Sampling guarantee for score-based diffusion (DDPM)](../sampling-guarantees-for-score-based-diffusion-mo/tv-dist-ddpm-output-le.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Probability-flow ODE matches forward diffusion marginals](../flow-matching-and-probability-flow-ode/probability-flow-ode-marginal-equivalence.md)
 - [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
+- [One-step Wasserstein error of the exponential ODE predictor](exponential-ode-predictor-one-step-error.md)
+- [Short-time KL regularization by overdamped Langevin diffusion](overdamped-langevin-kl-regularization.md)
+- [Short-time KL regularization by underdamped Langevin diffusion](underdamped-langevin-kl-regularization.md)
 
 ## Expansion
 
-A complete expansion formalizes the predictor–corrector analysis of Chen et al. (2023):
-
-1. **Short-time $W_2$ discretization error of the exponential-integrator probability-flow ODE.** Bound the one-step $W_2$ discrepancy of the deterministic ODE update on $[t_k, t_{k+1}]$ under $L$-Lipschitz scores.
-2. **Regularizing effect of underdamped and overdamped Langevin correctors.** Prove that running a short Langevin corrector targeting $q_{t_k}$ converts $W_2$ predictor error into KL/TV error at cost $O(W_2^2 / \eta_{\mathrm{corr}})$ without log-concavity, via short-time Harnack / reverse-regularization estimates.
-3. **Iteration budget.** Balance predictor step size and corrector steps to obtain $\tilde{O}(L^2 \sqrt{d} / \varepsilon)$ for DPUM (Theorem 3) and $\tilde{O}(L^3 d / \varepsilon^2)$ for DPOM (Theorem 2).
+1. **Predictor error.** The [score increment estimate](ou-score-perturbation-along-flow.md) yields the [one-step Wasserstein bound](exponential-ode-predictor-one-step-error.md). Expand the score-derivative argument behind the increment estimate (Lemmas 1–3) and the accumulation of one-step errors over a short predictor epoch, including both the constant-step regime and the decreasing steps near the end of reverse time (Lemma 5).
+2. **Corrector regularization.** For the exact diffusions, the [overdamped KL bound](overdamped-langevin-kl-regularization.md) has cost proportional to $W_2^2/\tau$, while the [underdamped KL bound](underdamped-langevin-kl-regularization.md) has cost proportional to $W_2^2/(\sqrt L\,\tau^3)$ at friction of order $\sqrt L$, where $\tau$ is the corrector duration. Both give TV control by Pinsker's inequality without assuming log-concavity. Expand the short-time inequalities invoked in Lemmas 6 and 9, the coupling and discretization bounds with estimated scores (Lemmas 7–8 and 10–11), and their combination into the implemented-corrector TV estimates (Theorems 4–5), with projection to position for the underdamped scheme.
+3. **Iteration budget.** Derive the one-round TV bound and its accumulation over the two stages (Lemma 12 and §E). Account for Gaussian initialization (Lemma 13) and the terminal TV error from early stopping (the cited Lemma 6.4 of Lee, Lu, and Tan). Then balance the step sizes and count predictor and corrector steps to obtain $\widetilde O(L^2\sqrt d/\varepsilon)$ for DPUM (Theorem 3) and $\widetilde O(L^3d/\varepsilon^2)$ for DPOM (Theorem 2).
 
 ## Sources
 
