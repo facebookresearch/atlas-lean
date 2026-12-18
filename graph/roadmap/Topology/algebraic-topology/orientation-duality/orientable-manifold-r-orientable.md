@@ -27,4 +27,4 @@ Missing proof prerequisite: the canonical isomorphism $H_n(M, M \setminus \{x\};
 ## Sources
 
 - Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§3.3, R-orientability of orientable and nonorientable manifolds, p. 235](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=244).
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §3.3, R-orientability of manifolds, p. 235.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26, read in the [Internet Archive capture of 19 November 2026](https://web.archive.org/web/20261119151915/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) of the author's file; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §3.3, R-orientability of manifolds, p. 235.

@@ -33,4 +33,4 @@ where splitting means the middle group decomposes as a direct sum of the image o
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §3.A, Lemmas 3A.1–3A.2, Theorem 3A.3, and Corollary 3A.4, pp. 261–264.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition, file dated 2022-10-26, read in the [Internet Archive capture of 19 November 2026](https://web.archive.org/web/20261119151915/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) of the author's file; PDF SHA-256 `bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618`), §3.A, Lemmas 3A.1–3A.2, Theorem 3A.3, and Corollary 3A.4, pp. 261–264.
