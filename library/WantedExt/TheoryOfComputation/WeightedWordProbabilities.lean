@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalLimAvg
 public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalSum
 public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesNullMeasurableLimAvgValue
 public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumNegativePartLtTop
@@ -26,6 +27,9 @@ words, but a **location** of mass one for infinite words.
 Proved and moved to
 `CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalSum`:
 `exists_transcendental_sum`.
+Proved and moved to
+`CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalLimAvg`:
+`exists_transcendental_limAvg`.
 -/
 
 @[expose] public section
@@ -67,20 +71,5 @@ variable [MeasurableSpace α] [MeasurableSingletonClass α]
   [MeasurableSpace S] [MeasurableSingletonClass S]
 
 end InfiniteWords
-
-section Transcendence
-
-local instance (n : ℕ) : MeasurableSpace (List (Fin n)) := ⊤
-local instance (n : ℕ) : MeasurableSingletonClass (List (Fin n)) := ⟨fun _ => trivial⟩
-
-/-- Theorem 6(2). Under iid uniform letters, almost every word has the *same*
-transcendental value, which is also the expectation. The mass at that value is one. -/
-theorem_wanted exists_transcendental_limAvg :
-    ∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
-      ∃ c : ℝ, Transcendental ℚ c ∧
-        (∀ᵐ w ∂uniformLetters (Fin (k + 1)), A.limAvgValue w = c) ∧
-        signedMean (uniformLetters (Fin (k + 1))).completion A.limAvgValue = c
-
-end Transcendence
 
 end Cslib.Automata.WordProbability
