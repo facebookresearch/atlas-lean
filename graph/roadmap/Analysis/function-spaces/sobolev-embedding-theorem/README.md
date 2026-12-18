@@ -13,3 +13,4 @@
 - [Sobolev–Poincaré estimates on John domains](sobolev-poincare-estimates-on-john-domains/README.md)
 - [Endpoint Sobolev–Poincaré inequality on balls](endpoint-sobolev-poincare-on-balls/README.md)
 - [Lipschitz representatives and gradient length](lipschitz-representatives-and-gradient-length/README.md)
+- [Zero extension and interior approximation](zero-extension-and-interior-approximation/README.md)
