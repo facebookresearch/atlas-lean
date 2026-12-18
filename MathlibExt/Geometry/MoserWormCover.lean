@@ -365,15 +365,6 @@ adaptation.
 -/
 noncomputable def nonconvexWormCoverConstant : ℝ := coverAreaInfimum.toReal
 
-/-- **The convex worm cover constant is nonnegative.** The convex worm cover constant is at
-least $0$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-theorem convexWormCoverConstant_nonneg : 0 ≤ convexWormCoverConstant :=
-  ENNReal.toReal_nonneg
-
 /-- **Nonnegativity of the nonconvex worm cover constant.** The nonconvex worm cover constant
 is greater than or equal to $0$.
 

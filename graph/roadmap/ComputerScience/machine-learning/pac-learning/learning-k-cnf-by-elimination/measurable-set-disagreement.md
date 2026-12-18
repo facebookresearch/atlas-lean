@@ -1,5 +1,4 @@
-# Disagreement sets of Boolean hypotheses are measurable
+# Every finite set in a measurable singleton space is measurable
 
-For a hypothesis $h$ on truth assignments of $t$ variables, the disagreement set
-$\{(x, y) : h(x) \ne y\}$ is measurable, as is every subset of the finite set of labelled
-assignments.
+Let $\alpha$ be a measurable space in which every singleton set is measurable. Then every
+finite subset $s \subseteq \alpha$ is measurable.

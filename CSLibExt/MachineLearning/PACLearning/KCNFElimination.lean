@@ -257,11 +257,6 @@ theorem isConsistent_learner (k : ℕ) {m : ℕ} :
       fun h => hnot (eliminate_imp hfk _ hpos h)
     simp [this]
 
-/-- Every subset of the finite product `(Fin t → Bool) × Bool` is measurable. -/
-theorem measurableSet_disagreement (h : (Fin t → Bool) → Bool) :
-    MeasurableSet {p : (Fin t → Bool) × Bool | h p.1 ≠ p.2} :=
-  (Set.toFinite _).measurableSet
-
 /-- **k-CNF is PAC learnable by elimination.** Let `D` be any probability distribution on labelled
 truth assignments of `t` variables under which some `k`-CNF function has error `0` (the
 realizable case). For `m` independent examples from `D`, the probability that the elimination
@@ -279,7 +274,7 @@ theorem pi_eliminate_error_gt_le (D : Measure ((Fin t → Bool) × Bool)) [IsPro
       2 ^ (allClauses t k).card * (1 - ε) ^ m := by
   obtain ⟨h, hh, h0⟩ := hD
   refine (pi_consistent_learner_error_gt_le D (kcnfClass t k)
-    (fun h _ => measurableSet_disagreement h) ⟨h, hh, h0⟩ (learner k)
+    (fun _ _ => (Set.toFinite _).measurableSet) ⟨h, hh, h0⟩ (learner k)
     (isConsistent_learner k) ε).trans ?_
   have : ((kcnfClass t k).card : ℝ≥0∞) ≤ 2 ^ (allClauses t k).card := by
     exact_mod_cast card_kcnfClass_le t k
@@ -293,7 +288,7 @@ running-time bound). -/
 theorem isPACLearnable_kcnfClass (t k : ℕ) :
     IsPACLearnable (kcnfClass t k : ConceptClass (Fin t → Bool) Bool)
       (realizableFamily (kcnfClass t k : ConceptClass (Fin t → Bool) Bool)) :=
-  isPACLearnable_of_isConsistent (kcnfClass t k) (fun h _ => measurableSet_disagreement h)
+  isPACLearnable_of_isConsistent (kcnfClass t k) (fun _ _ => (Set.toFinite _).measurableSet)
     (fun _ => learner k) (fun _ => isConsistent_learner k)
 
 end Cslib.MachineLearning.PACLearning.KCNF
