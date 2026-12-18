@@ -25,9 +25,10 @@ answer is `x i`. Alice sends Bob a single message, after which Bob answers.
 * `oneWayDepth_indexing_lower_bound`: for `0 ≤ ε ≤ 1/2`, a one-way deterministic protocol that
   errs on at most `ε n 2 ^ n` of the `n 2 ^ n` input pairs has a root-to-leaf path with at least
   `(1 - H₂(ε)) n` nodes where Alice speaks, where `H₂` is the binary entropy in bits.
-* `oneWayRandComplexity_indexing_lower_bound`: for `n ≥ 1` and `0 ≤ ε < 1/2`, the worst-case
-  public-coin one-way randomized communication complexity of Indexing is at least
-  `(1 - H₂(ε)) n`.
+* `le_oneWayRandComplexity_indexing`: for every `n` and `0 ≤ ε ≤ 1/2`, the worst-case public-coin
+  one-way randomized communication complexity of Indexing is at least `(1 - H₂(ε)) n`.
+* `oneWayRandComplexity_indexing_lower_bound`: the same bound for `n ≥ 1` and `0 ≤ ε < 1/2`,
+  stated with a hypothesis `1 ≤ n` that the proof does not use.
 
 ## Implementation notes
 
@@ -284,8 +285,42 @@ private theorem sum_errorIndicator_index {n : ℕ} (p : Protocol (Fin n → Bool
   refine sum_congr rfl fun x _ => sum_congr rfl fun i _ => ?_
   by_cases h : p.eval x i = x i <;> simp [errorIndicator, h]
 
--- `hn` is kept from the wanted statement; `oneWayDepth_indexing_lower_bound` needs no lower
--- bound on `n`.
+/-- **One-way randomized lower bound for Indexing at every length.** Let $n$ be a natural
+number, zero included, and let $0 \le \varepsilon \le 1/2$. Alice holds $x \in \{0,1\}^n$ and Bob
+holds an index $i \in \{0, \dots, n-1\}$. A public-coin one-way randomized protocol is a finitely
+supported probability distribution over protocol trees in which no node where Alice announces a
+bit lies below a node where Bob announces one. Its cost is the largest number of nodes where
+Alice announces a bit on a path from the root to a leaf of a tree in its support. Let $R$ be the
+least $c$ such that some such protocol of cost at most $c$ answers something other than $x_i$
+with probability at most $\varepsilon$ on every input pair $(x, i)$, read as $0$ when no protocol
+meets this error bound. Then $R \ge (1 - H_2(\varepsilon)) n$, where
+$H_2(\varepsilon) = -\varepsilon \log_2 \varepsilon - (1 - \varepsilon) \log_2 (1 - \varepsilon)$
+is the binary entropy in bits, with $0 \log_2 0 = 0$.
+
+Source: derived here. -/
+theorem le_oneWayRandComplexity_indexing (n : ℕ) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) :
+    (1 - Real.binEntropy ε / Real.log 2) * (n : ℝ) ≤
+      (oneWayRandComplexity (fun (x : Fin n → Bool) (i : Fin n) => x i) Set.univ ε : ℝ) := by
+  obtain ⟨P₀, hP₀, hacc₀⟩ := exists_isOneWayRandomized_isAccurateOn_index n hε0
+  obtain ⟨P, hP, hcost, hacc⟩ := Nat.sInf_mem (s := {c | ∃ P : RandomizedProtocol
+      (Fin n → Bool) (Fin n), IsOneWayRandomized P ∧ randOneWayCost P ≤ c ∧
+        IsAccurateOn P (fun (x : Fin n → Bool) (i : Fin n) => x i) Set.univ ε})
+    ⟨_, P₀, hP₀, le_rfl, hacc₀⟩
+  obtain ⟨p, hp, hperr⟩ := exists_mem_support_sum_errorIndicator_le fun x i => hacc x i trivial
+  have hcount : ((univ.filter fun xi : (Fin n → Bool) × Fin n =>
+      p.eval xi.1 xi.2 ≠ xi.1 xi.2).card : ℝ) ≤ ε * n * 2 ^ n := by
+    rw [← sum_errorIndicator_index]
+    refine hperr.trans (le_of_eq ?_)
+    simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, Nat.cast_pow,
+      Nat.cast_ofNat]
+    ring
+  calc (1 - Real.binEntropy ε / Real.log 2) * (n : ℝ) ≤ oneWayDepth p :=
+        oneWayDepth_indexing_lower_bound n hε0 hε1 (hP p hp) hcount
+    _ ≤ randOneWayCost P := by exact_mod_cast le_sup (f := oneWayDepth) hp
+    _ ≤ _ := by exact_mod_cast hcost
+
+-- `hn` is kept from the wanted statement; `le_oneWayRandComplexity_indexing` needs no lower bound
+-- on `n`.
 set_option linter.unusedVariables false in
 /-- **One-way randomized lower bound for Indexing.** For every `n ≥ 1` and
 `0 ≤ ε < 1/2`, the total function `INDEXₙ(x, i) = x i`, with
@@ -304,23 +339,7 @@ https://doi.org/10.1007/s000370050018. -/
 theorem oneWayRandComplexity_indexing_lower_bound
     (n : ℕ) (hn : 1 ≤ n) (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε < 1 / 2) :
     (1 - Real.binEntropy ε / Real.log 2) * (n : ℝ) ≤
-      (oneWayRandComplexity (fun (x : Fin n → Bool) (i : Fin n) => x i) Set.univ ε : ℝ) := by
-  obtain ⟨P₀, hP₀, hacc₀⟩ := exists_isOneWayRandomized_isAccurateOn_index n hε0
-  obtain ⟨P, hP, hcost, hacc⟩ := Nat.sInf_mem (s := {c | ∃ P : RandomizedProtocol
-      (Fin n → Bool) (Fin n), IsOneWayRandomized P ∧ randOneWayCost P ≤ c ∧
-        IsAccurateOn P (fun (x : Fin n → Bool) (i : Fin n) => x i) Set.univ ε})
-    ⟨_, P₀, hP₀, le_rfl, hacc₀⟩
-  obtain ⟨p, hp, hperr⟩ := exists_mem_support_sum_errorIndicator_le fun x i => hacc x i trivial
-  have hcount : ((univ.filter fun xi : (Fin n → Bool) × Fin n =>
-      p.eval xi.1 xi.2 ≠ xi.1 xi.2).card : ℝ) ≤ ε * n * 2 ^ n := by
-    rw [← sum_errorIndicator_index]
-    refine hperr.trans (le_of_eq ?_)
-    simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, Nat.cast_pow,
-      Nat.cast_ofNat]
-    ring
-  calc (1 - Real.binEntropy ε / Real.log 2) * (n : ℝ) ≤ oneWayDepth p :=
-        oneWayDepth_indexing_lower_bound n hε0 hε1.le (hP p hp) hcount
-    _ ≤ randOneWayCost P := by exact_mod_cast le_sup (f := oneWayDepth) hp
-    _ ≤ _ := by exact_mod_cast hcost
+      (oneWayRandComplexity (fun (x : Fin n → Bool) (i : Fin n) => x i) Set.univ ε : ℝ) :=
+  le_oneWayRandComplexity_indexing n hε0 hε1.le
 
 end Cslib.IndexingRandomizedLowerBoundWanted

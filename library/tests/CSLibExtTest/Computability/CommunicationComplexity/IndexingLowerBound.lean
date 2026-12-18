@@ -53,3 +53,13 @@ example : (1 - Real.binEntropy (1 / 2) / Real.log 2) * ((1 : ℕ) : ℝ) = 0 := 
 example : (2 : ℝ) ≤
     oneWayRandComplexity (fun (x : Fin 2 → Bool) (i : Fin 2) => x i) Set.univ 0 := by
   simpa using oneWayRandComplexity_indexing_lower_bound 2 (by norm_num) 0 le_rfl (by norm_num)
+
+-- The randomized bound at `n = 0`, which the statement for `n ≥ 1` excludes.
+example : (1 - Real.binEntropy (1 / 4) / Real.log 2) * ((0 : ℕ) : ℝ) ≤
+    oneWayRandComplexity (fun (x : Fin 0 → Bool) (i : Fin 0) => x i) Set.univ (1 / 4) :=
+  le_oneWayRandComplexity_indexing 0 (by norm_num) (by norm_num)
+
+-- The randomized bound at `ε = 1/2`, which the statement for `ε < 1/2` excludes.
+example : (1 - Real.binEntropy (1 / 2) / Real.log 2) * ((3 : ℕ) : ℝ) ≤
+    oneWayRandComplexity (fun (x : Fin 3 → Bool) (i : Fin 3) => x i) Set.univ (1 / 2) :=
+  le_oneWayRandComplexity_indexing 3 (by norm_num) le_rfl
