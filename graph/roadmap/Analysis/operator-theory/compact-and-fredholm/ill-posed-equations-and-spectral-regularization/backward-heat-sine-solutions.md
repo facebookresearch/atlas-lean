@@ -21,6 +21,9 @@ $$
 
 ## Proof depends on
 
+- [Smoothness and analyticity of the real sine](../../../calculus-in-normed-spaces/smooth-maps/smoothness-of-the-real-sine.md)
+- [Iterated derivatives of a left constant multiple](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivative-of-a-left-constant-multiple.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), over the reals for the time derivative
 - [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md), with the spatial argument rescaled
 - [Iterated derivatives under dilation](derivatives-under-dilation.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md), restricted to real arguments
@@ -28,4 +31,4 @@ $$
 ## Sources
 
 - John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=138), UC Davis, revised June 18, 2014, §5.1.3, the backward equation immediately before Example 5.6 and the data and solution formulas in Example 5.6, p. 132.
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=219), University of Toronto, 2026, §§6.1.1 and 6.1.2(a), (6.1.5) and (6.1.6), pp. 209–210, for the separated modes on a finite interval and reversal of time.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=219), University of Toronto, snapshot of 7 June 2021 (preface, p. v), §§6.1.1 and 6.1.2(a), (6.1.5) and (6.1.6), pp. 209–210, for time reversal of finite-interval modes only, not for boundary conditions on the line.

@@ -18,6 +18,8 @@ where $f_m^{(0)}=f_m$.
 
 ## Proof depends on
 
+- [Smoothness and analyticity of the real sine](../../../calculus-in-normed-spaces/smooth-maps/smoothness-of-the-real-sine.md)
+- [Iterated derivatives of a left constant multiple](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivative-of-a-left-constant-multiple.md)
 - [Iterated derivatives under dilation](derivatives-under-dilation.md)
 - [Uniform bound for all derivatives of the real sine](sine-derivative-bound.md)
 - [Exponential decay dominates each fixed natural power](power-times-decaying-exponential.md)
