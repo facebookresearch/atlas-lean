@@ -170,7 +170,8 @@ theorem isSequenceFlow_iff (hr : t.PerfectRecall i) (x : t.sequenceSet i → ℝ
       have he : p' = p := (perfectRecall_iff_occursAfter.mp hr) h _ _ hp' hp
       subst p'
       change _ * _ = w a
-      rw [← hf h p hp, StdSimplex.toReal_toPMF_apply, StdSimplex.normalize_weights]
+      rw [← hf h p hp, StdSimplex.toPMF_apply,
+        ENNReal.toReal_ofReal (StdSimplex.weights_nonneg _), StdSimplex.normalize_weights]
       change (∑ a, w a) * StdSimplex.normalizeWeights w a = w a
       rcases (sum_nonneg fun b _ => hw b).eq_or_lt with hz | hpos
       · rw [← hz, zero_mul, (sum_eq_zero_iff_of_nonneg fun b _ => hw b).mp hz.symm a (mem_univ a)]

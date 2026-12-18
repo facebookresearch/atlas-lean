@@ -170,10 +170,6 @@ def PeriodicGraph.edgeIncl (P : PeriodicGraph V) (n : ℕ) :
     Sym2 (P.OrbitVertex n) → Sym2 V :=
   Sym2.map (Subtype.val : P.OrbitVertex n → V)
 
-lemma PeriodicGraph.edgeIncl_injective (P : PeriodicGraph V) (n : ℕ) :
-    Function.Injective (P.edgeIncl n) :=
-  Sym2.map.injective Subtype.val_injective
-
 /-- Extend a configuration on the orbit box to all edges, declaring every edge outside the box
 closed. -/
 noncomputable def PeriodicGraph.extendEdge (P : PeriodicGraph V) (n : ℕ)
@@ -188,7 +184,7 @@ noncomputable def PeriodicGraph.extendEdge (P : PeriodicGraph V) (n : ℕ)
   have hmem : P.edgeIncl n e ∈ Set.range (P.edgeIncl n) := ⟨e, rfl⟩
   rw [dite_eq_left hmem]
   congr 1
-  exact P.edgeIncl_injective n hmem.choose_spec
+  exact Sym2.map.injective Subtype.val_injective hmem.choose_spec
 
 lemma PeriodicGraph.monotone_extendEdge (P : PeriodicGraph V) (n : ℕ) :
     Monotone (P.extendEdge n) := by
@@ -197,10 +193,6 @@ lemma PeriodicGraph.monotone_extendEdge (P : PeriodicGraph V) (n : ℕ) :
   split
   · exact home _
   · exact le_refl false
-
-lemma PeriodicGraph.measurable_extendEdge (P : PeriodicGraph V) (n : ℕ) :
-    Measurable (P.extendEdge n) :=
-  Measurable.of_discrete
 
 /-- The free orbit-box random-cluster measure, viewed on configurations of all edges. -/
 noncomputable def PeriodicGraph.freeFiniteMeasure (P : PeriodicGraph V) (n : ℕ)

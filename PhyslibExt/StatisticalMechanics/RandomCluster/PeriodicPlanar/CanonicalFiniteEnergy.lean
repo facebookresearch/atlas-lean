@@ -92,7 +92,8 @@ lemma PeriodicGraph.bufferedRestrict_setOpen
         (setOpen (P.edgeIncl (P.bufferedRadius N) e) omega) =
       setOpen e (P.bufferedRestrict N omega) := by
   funext x
-  have hinj := P.edgeIncl_injective (P.bufferedRadius N)
+  have hinj : Function.Injective (P.edgeIncl (P.bufferedRadius N)) :=
+    Sym2.map.injective Subtype.val_injective
   by_cases hx : x = e
   · subst x
     simp [PeriodicGraph.bufferedRestrict]
@@ -130,7 +131,8 @@ lemma PeriodicGraph.bufferedRestrict_setClosed
         (setClosed (P.edgeIncl (P.bufferedRadius N) e) omega) =
       setClosed e (P.bufferedRestrict N omega) := by
   funext x
-  have hinj := P.edgeIncl_injective (P.bufferedRadius N)
+  have hinj : Function.Injective (P.edgeIncl (P.bufferedRadius N)) :=
+    Sym2.map.injective Subtype.val_injective
   by_cases hx : x = e
   · subst x
     simp [PeriodicGraph.bufferedRestrict]

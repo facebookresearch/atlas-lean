@@ -135,7 +135,8 @@ private theorem expectedPayoff_mixed [∀ i h, Nonempty (A i h)] (t : ExtensiveF
   have hw (s : ∀ i, PureStrategy A i) : (mixedProfileDistribution (fun j => (σ j).toPMF) s).toReal =
       ∏ j, (σ j).weights (s j) := by
     change (∏ j, (σ j).toPMF (s j)).toReal = _
-    simp only [ENNReal.toReal_prod, StdSimplex.toReal_toPMF_apply]
+    simp only [ENNReal.toReal_prod, StdSimplex.toPMF_apply,
+      ENNReal.toReal_ofReal ((σ _).weights_nonneg _)]
   simp only [expectedPayoff, mixedDistribution, PMF.toReal_bind_apply_of_fintype, hw,
     MixedNashExistence.expectedPayoff, toStrategicGame, sum_mul, mul_sum, mul_assoc]
   exact sum_comm
