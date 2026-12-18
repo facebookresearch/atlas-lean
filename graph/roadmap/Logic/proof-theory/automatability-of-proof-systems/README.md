@@ -26,3 +26,5 @@
 - [Monomial Vector](monomial-vector.md)
 
 - [Uniform Moment Matrix](uniform-moment-matrix.md)
+- [Square identity for the Boolean block squaring chain](boolean-squaring-chain-square-identity.md)
+- [Positivity on squares for products of Boolean knapsack functionals](boolean-knapsack-product-positivity.md)
