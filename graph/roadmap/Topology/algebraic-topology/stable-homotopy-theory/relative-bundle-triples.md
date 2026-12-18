@@ -20,4 +20,4 @@ $\mathbb F$-vector bundles on $X$ under direct sum, and the class is $[E]-[F]$. 
 
 ## Sources
 
-- M. Karoubi, [*K-Theory: An Introduction*](https://doi.org/10.1007/978-3-540-79890-3), Springer (1978), II.2.13–14, pp. 61–62, and II.2.29, pp. 66–67.
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), II.2.13–14, pp. 84–85, and II.2.29, pp. 89–90.

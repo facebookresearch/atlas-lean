@@ -33,4 +33,5 @@ sum, retaining the order of coordinates and the sign on the odd summand.
 
 ## Sources
 
-- M. F. Atiyah, R. Bott and A. Shapiro, [*Clifford modules*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/abs.pdf), Topology 3, Supplement 1 (1964), §6, (6.1), p. 14, §10, Propositions (10.3)–(10.4), pp. 23–24, and §11, Propositions (11.1)–(11.3) and Corollary (11.4), pp. 26–27.
+- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, Definition 2.27 and (2.28), p. 11, Propositions 3.12 and 3.16, pp. 17–19, and Proposition 4.13, pp. 22–23.
+- B. R. Williams, [*The ABS construction*](https://brianrwilliams.github.io/ma726/notes/abs.pdf), MA726, Spring 2025, §§3–4, pp. 7–8, in particular the two ring maps after (30).

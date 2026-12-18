@@ -34,8 +34,10 @@ two, rather than vanishing.
 
 Separate the additive coefficient groups in degrees zero through seven from the
 normalization of the degree-eight generator by complexification. Isolate the
-second Stiefel–Whitney class calculation distinguishing $a^2$ from zero.
+realification map in degree two and its relation to $a^2$ (Karoubi, III.5.19).
 
 ## Sources
 
-- M. F. Atiyah, R. Bott and A. Shapiro, [*Clifford modules*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/abs.pdf), Topology 3, Supplement 1 (1964), §11, p. 28, (i)–(iii) and the calculation immediately before Theorem (11.5).
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), Theorem III.5.19 and its proof, pp. 184–186, for the groups, the square in degree two and complexification in degree eight.
+- B. R. Williams, [*The ABS construction*](https://brianrwilliams.github.io/ma726/notes/abs.pdf), MA726, Spring 2025, (16), Theorem 1.7, (20), and the real line over $\mathbb{RP}^1$, pp. 5–6.
+- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, proof of Theorem 4.23, p. 25, (1)–(3) and Table 4.

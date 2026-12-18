@@ -30,4 +30,4 @@ and the disjoint basepoint case separately.
 
 ## Sources
 
-- M. Karoubi, [*K-Theory: An Introduction*](https://doi.org/10.1007/978-3-540-79890-3), Springer (1978), II.2.29, pp. 66–67, II.2.34–35, pp. 67–68, and Example II.2.38, p. 69.
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), II.2.29, pp. 89–90, II.2.34–35, pp. 91–92, and Example II.2.38, pp. 92–93.

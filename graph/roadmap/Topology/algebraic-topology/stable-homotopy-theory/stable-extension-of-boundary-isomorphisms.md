@@ -13,4 +13,4 @@ is $\sigma\oplus\mathrm{id}_{G|_Y}$.
 
 ## Sources
 
-- M. Karoubi, [*K-Theory: An Introduction*](https://doi.org/10.1007/978-3-540-79890-3), Springer (1978), Proposition II.2.28 and II.2.29, p. 66.
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), II.2.28–29, pp. 89–90.

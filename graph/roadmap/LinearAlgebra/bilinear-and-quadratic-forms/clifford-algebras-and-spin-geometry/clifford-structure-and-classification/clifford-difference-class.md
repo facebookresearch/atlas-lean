@@ -25,5 +25,6 @@ $\dim_{\mathbb F} M^0-\dim_{\mathbb F} M^1$.
 
 ## Sources
 
-- M. F. Atiyah, R. Bott and A. Shapiro, [*Clifford modules*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/abs.pdf), Topology 3, Supplement 1 (1964), §9, p. 21, definition of the difference bundle and its value for empty boundary, Proposition (9.1), p. 22, and §11, pp. 24–25, (1)–(2).
-- M. Karoubi, [*K-Theory: An Introduction*](https://doi.org/10.1007/978-3-540-79890-3), Springer (1978), II.1.20–21, pp. 55–56, II.2.14, pp. 61–62, II.2.29 and II.2.34–35, pp. 66–68.
+- B. R. Williams, [*The ABS construction*](https://brianrwilliams.github.io/ma726/notes/abs.pdf), MA726, Spring 2025, Proposition 2.1 and (25)–(26), p. 7, and §4, (28)–(30), p. 8.
+- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, Theorem 3.5, p. 15, and §4.3.1, (4.8)–(4.10), p. 21, for the reverse arrow and the absolute difference.
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), II.1.20–21, p. 78, II.2.14, p. 85, II.2.29, pp. 89–90, and II.2.34–35, pp. 91–92.

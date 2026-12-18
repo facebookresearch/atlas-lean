@@ -28,4 +28,4 @@ excision (Karoubi, II.5.4–6).
 
 ## Sources
 
-- M. Karoubi, [*K-Theory: An Introduction*](https://doi.org/10.1007/978-3-540-79890-3), Springer (1978), Example II.2.40, p. 69, II.5.1, p. 92, Remark II.5.5 and Proposition II.5.6, pp. 94–95.
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), Example II.2.40, p. 93, II.5.1, pp. 116–117, and II.5.4–6, pp. 118–120.

@@ -13,4 +13,4 @@ is the trivial real line bundle.
 
 ## Sources
 
-- M. Karoubi, [*K-Theory: An Introduction*](https://doi.org/10.1007/978-3-540-79890-3), Springer (1978), I.2.9, p. 7, II.1.11, p. 54, II.1.20–21, pp. 55–56, and II.5.1–2, pp. 92–93.
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), I.2.9, p. 24, II.1.11, p. 76, II.1.20–21, p. 78, and II.5.1–2, pp. 116–117.

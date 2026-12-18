@@ -25,4 +25,5 @@ where $K_{\mathbb R}=KO^0$ and $K_{\mathbb C}=K^0$.
 
 ## Sources
 
-- M. F. Atiyah, R. Bott and A. Shapiro, [*Clifford modules*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/abs.pdf), Topology 3, Supplement 1 (1964), §9, p. 21, additivity, and §11, p. 25, (2) and the upper hemisphere construction, and p. 27, Corollary (11.4).
+- B. R. Williams, [*The ABS construction*](https://brianrwilliams.github.io/ma726/notes/abs.pdf), MA726, Spring 2025, §§3–4, (27)–(30) and Proposition 4.1, p. 8.
+- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, §4.3.1–2, (4.10)–(4.11), p. 21.

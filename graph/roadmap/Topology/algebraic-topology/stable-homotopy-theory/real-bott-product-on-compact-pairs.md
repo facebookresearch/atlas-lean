@@ -25,5 +25,4 @@ map in degree zero and its value on the unit (Karoubi, III.5.13–17).
 
 ## Sources
 
-- M. Karoubi, [*K-Theory: An Introduction*](https://doi.org/10.1007/978-3-540-79890-3), Springer (1978), II.5.7, p. 95, and Theorems III.5.13 and III.5.17, pp. 153–154.
-- M. F. Atiyah, R. Bott and A. Shapiro, [*Clifford modules*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/abs.pdf), Topology 3, Supplement 1 (1964), §11, p. 28, coefficient groups (ii)–(iii).
+- M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), II.5.7, p. 120, and Theorems III.5.13 and III.5.17, pp. 181–182.

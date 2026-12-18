@@ -18,4 +18,5 @@ is an isomorphism, with inverse $(v,n)\mapsto(v,-c(v)n)$.
 
 ## Sources
 
-- M. F. Atiyah, R. Bott and A. Shapiro, [*Clifford modules*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/abs.pdf), Topology 3, Supplement 1 (1964), §11, pp. 24–25, (1)–(2).
+- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, §4.3.1, (4.8)–(4.9) and the inverse on the sphere, p. 21.
+- B. R. Williams, [*The ABS construction*](https://brianrwilliams.github.io/ma726/notes/abs.pdf), MA726, Spring 2025, §4, (28), p. 8, and (31)–(32), p. 9.
