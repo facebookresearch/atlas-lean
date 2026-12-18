@@ -33,8 +33,8 @@ For a mean `r ≥ 0`, the Poisson law `poissonMeasure r` gives each natural numb
   `hasSum_sq_sub_mul_poissonMeasure_real_singleton`: the mean and the second centered moment, as
   convergent series of masses, both equal `r`.
 * `integral_sum_ite_eq_of_hasLaw_poissonMeasure`: for finitely many natural-valued random
-  variables with this law, independent or not, the expected number of them equal to `n` is their
-  number times `p n`.
+  variables with this law, independent or not, the integral of the number of them equal to `n` is
+  their number times `p n`.
 -/
 
 @[expose] public section
@@ -91,9 +91,10 @@ theorem strictAntiOn_poissonMeasure_real_singleton {r : ℝ≥0} (hr : 0 < r) :
     exact mul_lt_mul_of_pos_left ha' hp
 
 /-- **Unique mode of a Poisson law with a mean that is not an integer.** Let $r \ge 0$ be a mean
-that is not a natural number, and let the Poisson law of mean $r$ give each natural number $n$ the
-mass $p_n = e^{-r} r^n / n!$. Then $\lfloor r \rfloor$ is its unique mode: $p_n < p_{\lfloor r
-\rfloor}$ for every natural number $n \ne \lfloor r \rfloor$.
+that is not a natural number, let $\lfloor r \rfloor$ be the largest natural number at most $r$,
+and let the Poisson law of mean $r$ give each natural number $n$ the mass $p_n = e^{-r} r^n / n!$.
+Then $\lfloor r \rfloor$ is its unique mode: $p_n < p_{\lfloor r \rfloor}$ for every natural
+number $n \ne \lfloor r \rfloor$.
 
 Source: derived here. -/
 theorem poissonMeasure_real_singleton_lt_floor {r : ℝ≥0} (hr : ∀ m : ℕ, (r : ℝ) ≠ m) {n : ℕ}
@@ -120,7 +121,7 @@ theorem poissonMeasure_real_singleton_modes_of_eq_natCast {r : ℝ≥0} {m : ℕ
     (poissonMeasure r).real {m - 1} = (poissonMeasure r).real {m} ∧
       ∀ n : ℕ, n ≠ m - 1 → n ≠ m → (poissonMeasure r).real {n} < (poissonMeasure r).real {m} := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
-  simp only [Nat.add_sub_cancel] at *
+  simp only [Nat.add_sub_cancel]
   have hr0 : 0 < r := by
     rw [← NNReal.coe_pos, hr]
     positivity
@@ -129,7 +130,7 @@ theorem poissonMeasure_real_singleton_modes_of_eq_natCast {r : ℝ≥0} {m : ℕ
     push_cast
     field_simp
   refine ⟨heq, fun n hk hk1 ↦ ?_⟩
-  rcases (Nat.lt_or_gt_of_ne hk) with h | h
+  rcases Nat.lt_or_gt_of_ne hk with h | h
   · rw [← heq]
     exact strictMonoOn_poissonMeasure_real_singleton r
       (show (n : ℝ) < r by rw [hr]; push_cast; exact_mod_cast h.trans (Nat.lt_succ_self k))
@@ -175,12 +176,13 @@ theorem hasSum_sq_sub_mul_poissonMeasure_real_singleton (r : ℝ≥0) :
     ring
   · ring
 
-/-- **Expected number of Poisson counts equal to a value.** Let $(\Omega, P)$ be a measure space,
-let $\iota$ be a finite index set, and for each $i \in \iota$ let $X_i \colon \Omega \to
-\mathbb{N}$ be a random variable whose law under $P$ is the Poisson law of mean $r \ge 0$, which
-gives each natural number $k$ the mass $p_k = e^{-r} r^k / k!$. No independence is assumed. Then
-for every natural number $n$, the integral over $\Omega$ of the number of indices $i$ with
-$X_i = n$ is $|\iota|\,p_n$.
+/-- **Integral of the number of Poisson counts equal to a value.** Let $(\Omega, P)$ be a measure
+space, let $\iota$ be a finite index set, and for each $i \in \iota$ let
+$X_i \colon \Omega \to \mathbb{N}$ be almost everywhere measurable with image measure
+$P \circ X_i^{-1}$ equal to the Poisson law of mean $r \ge 0$, which gives each natural number $k$
+the mass $p_k = e^{-r} r^k / k!$. The $X_i$ need not be independent. Then for every natural number
+$n$, the integral over $\Omega$ of the number of indices $i$ with $X_i = n$ is $|\iota|\,p_n$,
+where $|\iota|$ is the number of indices.
 
 Source: derived here. -/
 theorem integral_sum_ite_eq_of_hasLaw_poissonMeasure {Ω ι : Type*} [MeasurableSpace Ω]

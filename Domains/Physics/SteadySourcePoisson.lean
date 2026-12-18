@@ -31,9 +31,10 @@ the previous member.
   `[0, ∞)`, satisfies Bateman's equations at positive times and starts from `1, 0, 0, …` agrees
   with the chain on `[0, ∞)`.
 * `steadySource_poissonLaw`: for a positive rate, the chain is the unique solution of Bateman's
-  equations on `[0, ∞)`, and it is the Poisson law of mean `rate * t`: total mass one, mean and
-  second centered moment `rate * t`, its modes, and the expected number of counts equal to `n`
-  among `K` counts with this law.
+  equations on `[0, ∞)`, and at each time `t ≥ 0` its members are the masses of the Poisson law of
+  mean `rate * t`: total mass one, mean and second centered moment `rate * t`, the modes of that
+  law, and the expected number equal to `n` among `K` independent measurable counts with this law
+  on a probability space.
 -/
 
 @[expose] public section
@@ -114,14 +115,14 @@ private lemma hasDerivAt_steadySourceCounts_succ (rate : ℝ) (n : ℕ) (t : ℝ
   convert h using 1
   ring
 
-/-- **Bateman's equations determine the steady-source counts for `t ≥ 0`.** Let $\lambda$ be a real
-rate, and let $W_0, W_1, \dots$ be the equal-rate chain: $W_0(t) = e^{-\lambda t}$ and, for each
-natural number $n$, $W_{n+1}(t) = \int_0^t e^{-\lambda (t - s)} \lambda W_n(s)\,ds$. Let
-$V_0, V_1, \dots$ be real functions on $\mathbb{R}$, each continuous on $[0, \infty)$, such that at
-every $t > 0$ the function $V_0$ has derivative $-\lambda V_0(t)$ and, for each $n$, the function
-$V_{n+1}$ has derivative $\lambda (V_n(t) - V_{n+1}(t))$, and such that $V_0(0) = 1$ and
-$V_{n+1}(0) = 0$ for each $n$. Then $V_n(t) = W_n(t)$ for every natural number $n$ and every
-$t \ge 0$.
+/-- **Bateman's equations determine the steady-source counts at nonnegative times.** Let
+$\lambda$ be a real rate, and let $W_0, W_1, \dots$ be the equal-rate chain:
+$W_0(t) = e^{-\lambda t}$ and, for each natural number $n$,
+$W_{n+1}(t) = \int_0^t e^{-\lambda (t - s)} \lambda W_n(s)\,ds$. Let $V_0, V_1, \dots$ be real
+functions on $\mathbb{R}$, each continuous on $[0, \infty)$, such that at every $t > 0$ the
+function $V_0$ has derivative $-\lambda V_0(t)$ and, for each $n$, the function $V_{n+1}$ has
+derivative $\lambda (V_n(t) - V_{n+1}(t))$, and such that $V_0(0) = 1$ and $V_{n+1}(0) = 0$ for
+each $n$. Then $V_n(t) = W_n(t)$ for every natural number $n$ and every $t \ge 0$.
 
 Source: derived here. -/
 public theorem steadySourceCounts_unique {rate : ℝ} {V : ℕ → ℝ → ℝ}
