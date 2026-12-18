@@ -16,6 +16,7 @@ Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ri
 - [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](../../local-rings/depth-and-regular-sequences/depth-at-most-dimension.md)
 - [Regular sequence on a module](../../local-rings/regular-sequence.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Expansion
 
