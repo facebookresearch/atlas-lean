@@ -20,10 +20,12 @@ Each input block is hidden from its own player and visible to every other player
 with fewer literals than players misses some block, so one player can evaluate that gate. The
 referee needs counts, not parities: the symmetric top gate can distinguish any two totals.
 
-Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, 8 January 2007
-joint draft, §13.5.1 and Figure 13.4, pp. 248–249,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the simultaneous protocol for a
-given circuit, not a lower bound for a circuit class.
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 joint
+draft, §13.5.1 and Figure 13.4, pp. 248–249, <https://theory.cs.princeton.edu/complexity/book.pdf>,
+whose account is followed here; it credits the construction to A. Razborov and A. Wigderson, 1993
+(not read; unverified). This is the simultaneous protocol for a given circuit, not a lower bound for
+a circuit class. The model of conjunctions as lists of signed literals and the fixed-width message
+bound, which covers every count from zero to the number of assigned gates, are formalised here.
 -/
 
 public section
@@ -51,8 +53,10 @@ does not occur. Each literal records a block, a coordinate and a required Boolea
 and literals may repeat. An empty conjunction belongs to the first player when $k>0$.
 
 Source: Arora and Barak, 8 January 2007 draft, §13.5.1, p. 248,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source assigns each bottom AND gate
-to the lowest-index player who sees all its inputs. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>, which credits the construction to
+A. Razborov and A. Wigderson, 1993 (not read; unverified). The source assigns each bottom AND
+gate to the lowest-index player who sees all its inputs; the list model of signed literals is
+formalised here. -/
 def owner {k m : ℕ} (t : List (Fin k × Fin m × Bool)) (h : t.length < k) : Fin k :=
   (missing t).min' (missed t h)
 
@@ -79,8 +83,10 @@ known number assigned to it. If it owns no gates, it sends a zero-width word. Di
 indices still count separately when their literal lists coincide.
 
 Source: Arora and Barak, 8 January 2007 draft, §13.5.1 and Figure 13.4, pp. 248–249,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source broadcasts counts. The width
-here allows all counts from zero through the local number of gates, inclusively. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>, which credits the construction to A. Razborov
+and A. Wigderson, 1993 (not read; unverified). The source broadcasts counts. The width here allows
+all counts from zero through the local number of gates, inclusively; this fixed-width bound is
+formalised here. -/
 def message {k m N : ℕ} (gate : Fin N → List (Fin k × Fin m × Bool))
     (small : ∀ a, (gate a).length < k) (j : Fin k)
     (view : {i : Fin k // i ≠ j} → Fin m → Bool) :
@@ -94,8 +100,10 @@ The total number of bits is at most $k\lceil\log_2(N+1)\rceil$. Empty gates eval
 when $N=0$ the output is the top gate at zero and no bits are needed.
 
 Source: Arora and Barak, 8 January 2007 draft, §13.5.1 and Figure 13.4, pp. 248–249,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the depth-two count protocol,
-with an inclusive integer range in place of the source's informal logarithmic cost. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>, which credits the construction to A. Razborov
+and A. Wigderson, 1993 (not read; unverified). This proves the depth-two count protocol for
+conjunctions given as lists of signed literals, with an inclusive integer range in place of the
+source's informal logarithmic cost. -/
 theorem protocol {k m N : ℕ} (gate : Fin N → List (Fin k × Fin m × Bool))
     (small : ∀ a, (gate a).length < k) (x : Fin k → Fin m → Bool) (top : ℕ → Bool) :
     top (∑ j, (message gate small j (fun i ↦ x i.val)).toNat) =
