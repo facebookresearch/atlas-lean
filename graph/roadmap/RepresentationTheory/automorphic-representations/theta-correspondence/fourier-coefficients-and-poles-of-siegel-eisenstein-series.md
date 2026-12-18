@@ -38,14 +38,24 @@ general case should be sourced from Kudla–Rallis or from a published account c
 
 ## Depends on
 
+
 - [Eisenstein series and their meromorphic continuation](../automorphic-forms-on-reductive-groups/eisenstein-series.md), for Eisenstein series induced from the Siegel parabolic subgroup, their intertwining operators and constant terms
 - [Meromorphic continuation of Hecke L-functions](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), for the Hecke $L$-functions in the normalizing factors
 - [Jacquet modules of the Weil representation and degenerate principal series](jacquet-modules-of-the-weil-representation.md), for the local degenerate principal series $I_n(s, \chi_v)$ and their constituents
+- [Normalized local Siegel intertwining operator](normalized-local-siegel-intertwiner.md)
 
 ## Proof depends on
 
 - [Eisenstein series and their meromorphic continuation](../automorphic-forms-on-reductive-groups/eisenstein-series.md), for the intertwining operators and the functional equation, which Tan applies to the normalized series (Proposition 4.8); the constant term formula there is for cuspidal Levi data, and $\chi \circ \det$ on $\mathrm{GL}_n$, $n > 1$, is not cuspidal, so the recursion along the line parabolic subgroup behind Proposition 4.4 is Tan's own computation
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../../GroupTheory/linear-groups/parabolic-subgroups-and-rational-bruhat-decomposition.md), for the decomposition of $G_n(F)$ into $Q(F)$-double cosets, after which a non-degenerate $\beta$ kills all but the open cell and the Fourier coefficient of a factorizable section is a product of local integrals
+
+## Expansion
+
+- State the partial Hecke product $b_n^*(s)$ and the global normalization $E^*(s,\Phi)=b_n^*(s)E(s,\Phi)$, with the precise conditions on the omitted places (Tan, (2.3) and §4). The local operator is defined in [Normalized local Siegel intertwining operator](normalized-local-siegel-intertwiner.md); its entireness at every place, including split places, is a separate result (Yamana, Lemma 1.2).
+- State the Euler product for nonsingular Fourier coefficients of decomposable sections, with compatible Haar measures, and its extension by linearity. Separate the unramified local calculation and holomorphy of the normalized local factors from holomorphy of the global normalized nonsingular coefficients for $\operatorname{Re}s>0$ (Tan, §3, Proposition 3.2, and Lemma 4.2).
+- Give the Laurent-coefficient argument excluding poles away from the candidate set in the right half-plane, using a nonsingular irreducible local constituent, and account separately for $s=0$ using complete reducibility and nonsingularity of the constituents (Tan, Proposition 4.1). At a candidate pole the residue can be singular: retain the rank-one example over $\mathbb Q$ with trivial character and spherical section, whose residue at $s=\tfrac12$ is a nonzero constant.
+- State the constant term along the parabolic stabilizing an isotropic line in terms of rank-$n-1$ series and explain the induction bounding the positive candidate poles by order one (Tan, Lemma 4.6 and Proposition 4.4). State the functional equation for the partial normalization and the argument transferring the pole bound to $\operatorname{Re}s<0$ (Tan, Proposition 4.8).
+- Keep the totally real hypothesis on Tan's global arguments. For statements over arbitrary number fields, use a published account that establishes the corresponding global steps in that generality.
 
 ## Sources
 
