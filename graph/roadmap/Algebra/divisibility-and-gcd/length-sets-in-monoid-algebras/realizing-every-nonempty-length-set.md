@@ -19,6 +19,8 @@ The same $D[M]$ works for finite and infinite $L$. The factorizations themselves
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../rings-and-fields/domain.md) supplies the domain condition for $D$, here a commutative ring with identity.
 - [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md) describes $(d)$ as the ideal of multiples of $d$. ACCP concerns only these ideals, not arbitrary ascending chains of ideals.
 - [Irreducible elements in a monoid](../irreducible-elements.md) gives the atom condition in the multiplicative monoid of nonzero elements of $R$; the unit $u$ does not add a factor to the length.
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) supplies the units of $R$ used in the atom condition and in the length set.
+- [Module over a semiring](../../modules/module.md) covers the $\mathbb Q$-vector space $V$, a module over the field $\mathbb Q$.
 - In the chosen direct sum, a vector has finitely supported rational coordinates (`Finsupp`), and positivity in $M$ is tested coordinate by coordinate. In $D[M]$ the coefficient function is instead indexed by $M$ (`AddMonoidAlgebra`); this generalizes the finite sums in [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) from exponents in $\mathbb N$ to exponents in $M$.
 
 ## Proof depends on
