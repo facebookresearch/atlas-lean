@@ -8,7 +8,7 @@ The coefficient ring need not be a field: the construction specifies which denom
 
 ## Statements
 
-- [Polynomial fractions with regular denominators](total-fractions.md)
+- [Polynomial fractions with regular denominators](total-fractions.md) — `RatFunc`.
 
 ## In Mathlib
 

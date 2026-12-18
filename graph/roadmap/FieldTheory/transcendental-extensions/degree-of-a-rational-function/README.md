@@ -8,7 +8,7 @@ Unlike polynomial degree, this difference can record a denominator of larger deg
 
 ## Statements
 
-- [The numerator–denominator degree difference](integer-degree.md)
+- [The numerator–denominator degree difference](integer-degree.md) — `RatFunc.intDegree`.
 - [Degree of a product of nonzero rational functions](product-degree.md)
 
 ## In Mathlib
