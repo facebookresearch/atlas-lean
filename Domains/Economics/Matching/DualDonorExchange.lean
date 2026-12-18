@@ -167,7 +167,7 @@ structure ExchangePool where
 $n(X - Y - Z)$ for each type $X - Y - Z \in \mathcal B^3$ of a patient of blood type $X$ with
 two donors of blood types $Y$ and $Z$, with $n(X - Y - Z) = n(X - Z - Y)$, and with
 $n(X - Y - Z) = 0$ when $Y \trianglerighteq X$ and $Z \trianglerighteq X$. For a natural number
-$K$, a $K$-way exchange in $E$ consists of
+$K$, a $K$-way exchange in $E$ (for $K = 0$, the empty exchange) consists of
 
 - $K$ triples $i \in \{0, \dots, K - 1\}$, where triple $i$ has a patient of blood type $P_i$
   and two donors $(i, 0)$ and $(i, 1)$ of blood types $D_{i,0}$ and $D_{i,1}$, such that for
