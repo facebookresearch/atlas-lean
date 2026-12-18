@@ -17,5 +17,7 @@
 - [The negation object type](negation-object.md)
 - [One fresh negation object solves equality negation](negation-solves-equality-negation.md)
 - [Critical nodes in two-process computation trees](critical-nodes-in-two-process-computation-trees.md)
+- [Schedule replay in a full subtree](schedule-replay-in-a-full-subtree.md)
+- [Univalence in a 1-full computation tree](univalence-in-a-one-full-computation-tree.md)
 - [The negation type has consensus number one](negation-has-consensus-number-one.md)
 - [Non-robustness of wait-free consensus hierarchies](non-robustness-of-wait-free-consensus-hierarchies.md)
