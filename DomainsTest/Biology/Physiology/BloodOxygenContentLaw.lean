@@ -13,7 +13,7 @@ import Mathlib.Tactic.NormNum
 
 /-! # Tests for `blood_oxygen_content`
 
-Positive nonzero physiological evaluation of `blood_oxygen_content` and a genuine negative
+Positive nonzero physiological evaluation of `blood_oxygen_content` and a negative
 boundary test showing that injectivity in hemoglobin concentration fails when the positivity
 hypothesis $0 < S$ on oxygen saturation is dropped ($S = 0 \in [0, 1]$).
 -/
@@ -43,7 +43,7 @@ example :
 /-- Negative boundary test: dropping only $0 < S$ by taking $S = 0 \in [0, 1]$ (with all other
 hypotheses $K > 0$, $\alpha > 0$, $\mathrm{Hb} \ge 0$, $P \ge 0$ satisfied), distinct
 hemoglobin concentrations $h_1 = 10$ and $h_2 = 15$ produce identical oxygen content $0.314$,
-so injectivity in hemoglobin concentration genuinely fails. -/
+so injectivity in hemoglobin concentration fails. -/
 example :
     ¬ (∀ h₁ h₂ : ℝ, 0 ≤ h₁ → 0 ≤ h₂ →
       bloodOxygenContent 1.39 h₁ 0 0.00314 100 =

@@ -35,6 +35,8 @@ namespace WantedExt.Biology.BloodOxygenContentWanted
 
 open Set
 
+-- Fixed wanted statement includes physical-domain hypotheses `hα`, `hHb`, `hS`, `hP` not needed
+-- in the algebraic proof.
 set_option linter.unusedVariables false in
 /-- The oxygen content of blood is the sum of the oxygen bound to hemoglobin and the oxygen
 dissolved in plasma: for hemoglobin concentration `Hb ≥ 0` (g/dL), oxygen saturation
