@@ -37,7 +37,7 @@ Entry points (see .github/workflows/bump-pinned-release.yml and bump-guard.yml):
            tagged Lake code, which can rewrite any working-tree file,
            so filename-only staged-tree checks are not enough: this
            semantically revalidates every prepared file (manifest,
-           lakefile, pin-policy, docs, migration ledgers) against the
+           lakefile, pin-policy, docs) against the
            trusted base tree and the live tags, with a read-only token.
   merge-group-pr
            Parse a merge-group head ref (gh-readonly-queue/<branch>/
@@ -156,7 +156,7 @@ def _require_explicit_rc_target(target: str, *, allow_rc: bool) -> None:
         )
 
 
-_CONFIG_KEYS = {"toolchain_repo", "deps", "doc_replacements", "pin_policy", "migration_ledgers"}
+_CONFIG_KEYS = {"toolchain_repo", "deps", "doc_replacements", "pin_policy"}
 _DEP_KEYS = {"name", "repo"}
 _DOC_REPLACEMENT_KEYS = {"path", "pattern", "replacement"}
 _PIN_POLICY_KEYS = {"path", "replacements"}
@@ -255,11 +255,6 @@ def validate_config_schema(config: dict, path: Path) -> None:
                 raise ValueError(
                     f"bad pin_policy replacement in {path}: empty pattern: {replacement!r}"
                 )
-    for ledger in config.get("migration_ledgers", []):
-        if not _is_safe_relative_path(ledger):
-            raise ValueError(
-                f"bad migration ledger in {path}: unsafe path {ledger!r}"
-            )
 
 
 def load_config(root: Path) -> dict:
@@ -305,7 +300,7 @@ def check_config_extension(
     """Validate that a PR's config only extends the base config.
 
     Allowed: adding a dependency at the current pin (name + repo), adding
-    doc/pin-policy replacements, adding migration ledgers, and removing a
+    doc/pin-policy replacements, and removing a
     replacement rule whose exact identity (_rule_identity) is in
     allow_removed_rules (a rule the forward simulation shows cannot
     apply at the next bump: keeping it bricks the bump, so removing it
@@ -368,15 +363,6 @@ def check_config_extension(
                             "pinned_deps.json: pin_policy replacement removed or changed; "
                             "only additions (or entries mentioning a removed dep) are allowed"
                         )
-    # migration_ledgers must be unchanged, not merely append-only:
-    # apply_pin_edits requires exactly two entries, so a third ledger
-    # passing the guard would disable all subsequent automated bumps.
-    # Adding a ledger needs the ledger consumers generalized first.
-    if pr_config.get("migration_ledgers", []) != base_config.get("migration_ledgers", []):
-        problems.append(
-            "pinned_deps.json: migration_ledgers changed; the field must stay "
-            "unchanged (apply_pin_edits supports exactly two entries)"
-        )
     return problems
 
 
@@ -388,249 +374,7 @@ def prepared_files(config: dict) -> list[str]:
     files += [entry["path"] for entry in config.get("doc_replacements", [])]
     if config.get("pin_policy"):
         files.append(config["pin_policy"]["path"])
-    files += list(config.get("migration_ledgers") or [])
     return sorted(set(files))
-
-
-# Pin-coupled migration ledgers (AlgebraNotes). Their Mathlib API
-# revisions and `pins` must track the pinned Mathlib/Lean release, or
-# `scripts/check_algebra_notes_migration.py --source-revision HEAD` fails
-# on the bump PR with stale pins. They are part of the prepared tree, so
-# `prepared_files` includes them; the guard validates them on pin-change
-# PRs. These paths are fixed repo paths, like lean-toolchain.
-MIGRATION_LEDGER = "blueprint/migrations/AlgebraNotes.json"
-MIGRATION_CHECKS = "blueprint/migrations/AlgebraNotesChecks.json"
-
-
-def _migration_ledger_paths(config: dict) -> tuple[str, str]:
-    ledgers = config.get("migration_ledgers") or []
-    if len(ledgers) == 2:
-        return str(ledgers[0]), str(ledgers[1])
-    return MIGRATION_LEDGER, MIGRATION_CHECKS
-
-
-def _canonical_json(value) -> bytes:
-    """Canonical JSON bytes, matching inventory_v1.canonical: sorted keys,
-    compact separators, no ASCII escaping, no NaN."""
-    return json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-        allow_nan=False,
-    ).encode("utf-8")
-
-
-def _content_sha256(value) -> str:
-    return hashlib.sha256(_canonical_json(value)).hexdigest()
-
-
-def _row_content_sha256(row: dict) -> str:
-    return _content_sha256(
-        {key: value for key, value in row.items() if key != "row_content_sha256"}
-    )
-
-
-def _ledger_identity_sha256(ledger: dict) -> str:
-    return _content_sha256(
-        {key: ledger[key] for key in ("book", "base", "sources", "pins")}
-    )
-
-
-def _lane_content_fingerprints(lane: str, triage_rows: list, api_rows: list) -> dict:
-    """Mirror check_algebra_notes_migration.lane_content_fingerprints."""
-    lane_triage = sorted(
-        (
-            {key: value for key, value in row.items() if key != "row_content_sha256"}
-            for row in triage_rows
-            if row["lane"] == lane
-        ),
-        key=lambda row: row["ordinal"],
-    )
-    declarations = [
-        {"ordinal": row["ordinal"], "legacy_declarations": row["legacy_declarations"]}
-        for row in lane_triage
-    ]
-    lane_apis = sorted(
-        (
-            {key: value for key, value in row.items() if key != "row_content_sha256"}
-            for row in api_rows
-            if row["lane"] == lane
-        ),
-        key=lambda row: row["id"],
-    )
-    return {
-        "targets_content_sha256": _content_sha256(lane_triage),
-        "declarations_content_sha256": _content_sha256(declarations),
-        "api_rows_content_sha256": _content_sha256(lane_apis),
-    }
-
-
-def _expected_api_revision(module: str, *, mathlib_sha: str, base: str) -> str | None:
-    if module.startswith("Mathlib."):
-        return mathlib_sha
-    if module.startswith("MathlibExt."):
-        return base
-    return None
-
-
-def check_migration_ledger_pins(
-    ledger: dict, checks: dict, *, mathlib_sha: str, lean_tag: str
-) -> list[str]:
-    """Pin-consistency problems for a (ledger, checks) pair at the given
-    expected pins, mirroring the pin checks in
-    check_algebra_notes_migration.py. Returns [] when the pair is
-    consistent. This checks pins and content hashes only, not whether the
-    named Mathlib APIs still exist at the new pin; that is checked
-    separately by verify_apis_exist_at_pin (a pin pointer is not audit
-    evidence that the API still exists, and the repo's Lean build does
-    not reference these JSON pointers at all)."""
-    problems: list[str] = []
-    try:
-        pins = ledger["pins"]
-        base = ledger["base"]
-    except (KeyError, TypeError):
-        return ["migration ledger is missing pins/base"]
-    if pins.get("mathlib") != mathlib_sha:
-        problems.append(
-            f"migration ledger pins.mathlib {pins.get('mathlib')!r} != {mathlib_sha!r}"
-        )
-    if pins.get("lean") != lean_tag:
-        problems.append(
-            f"migration ledger pins.lean {pins.get('lean')!r} != {lean_tag!r}"
-        )
-    for api in ledger.get("destination_apis", []):
-        expected = _expected_api_revision(
-            api.get("module", ""), mathlib_sha=mathlib_sha, base=base
-        )
-        if expected is None:
-            problems.append(
-                f"migration API {api.get('id')} has unexpected module "
-                f"{api.get('module')!r}"
-            )
-        elif api.get("revision") != expected:
-            problems.append(
-                f"migration API {api.get('id')} revision is stale: "
-                f"{api.get('revision')!r} != {expected!r}"
-            )
-    if checks.get("identity_sha256") != _ledger_identity_sha256(ledger):
-        problems.append("migration checks identity_sha256 is stale")
-    for api in checks.get("triage_apis", []):
-        expected = _expected_api_revision(
-            api.get("module", ""), mathlib_sha=mathlib_sha, base=base
-        )
-        if expected is None:
-            problems.append(
-                f"triage API {api.get('id')} has unexpected module "
-                f"{api.get('module')!r}"
-            )
-        elif api.get("revision") != expected:
-            problems.append(
-                f"triage API {api.get('id')} revision is stale: "
-                f"{api.get('revision')!r} != {expected!r}"
-            )
-        if api.get("row_content_sha256") != _row_content_sha256(api):
-            problems.append(
-                f"triage API {api.get('id')} has a stale row_content_sha256"
-            )
-    for source in checks.get("triage_sources", []):
-        lane = source.get("lane")
-        expected_fp = _lane_content_fingerprints(
-            lane, checks.get("triage", []), checks.get("triage_apis", [])
-        )
-        for key, value in expected_fp.items():
-            if source.get(key) != value:
-                problems.append(f"triage source {lane} has a stale {key}")
-    return problems
-
-
-def expected_repinned_ledgers(
-    ledger: dict, checks: dict, *, old_mathlib: str, old_lean: str,
-    new_mathlib: str, new_lean: str,
-) -> tuple[dict, dict]:
-    """The intended (ledger, checks) pair after re-pinning a base pair.
-
-    Only the pins, the Mathlib.* API revisions, and the hashes that bind
-    those fields move; every other field (records, migration status,
-    gates, legacy declarations, ...) is copied verbatim from the base
-    pair. The result is the exact expected content for a re-pinned pair,
-    so validating a prepared/guarded pair means comparing it to this
-    derivation, not just re-checking pins/hashes (which would accept a
-    pair with replaced records or a changed migration status as long as
-    the pin fields were kept). Raises ValueError when the base pair is
-    inconsistent at the old pins or the derived pair is inconsistent at
-    the new pins.
-    """
-    pre = check_migration_ledger_pins(
-        ledger, checks, mathlib_sha=old_mathlib, lean_tag=old_lean
-    )
-    if pre:
-        raise ValueError(
-            "cannot re-pin migration ledgers: base pair is inconsistent: "
-            + "; ".join(pre)
-        )
-    if old_mathlib == new_mathlib and old_lean == new_lean:
-        return copy.deepcopy(ledger), copy.deepcopy(checks)
-    new_ledger = copy.deepcopy(ledger)
-    new_ledger["pins"] = {"mathlib": new_mathlib, "lean": new_lean}
-    mathlib_apis = [
-        api for api in new_ledger.get("destination_apis", [])
-        if api.get("module", "").startswith("Mathlib.")
-    ]
-    for api in mathlib_apis:
-        api["revision"] = new_mathlib
-    new_checks = copy.deepcopy(checks)
-    mathlib_triage = [
-        api for api in new_checks.get("triage_apis", [])
-        if api.get("module", "").startswith("Mathlib.")
-    ]
-    for api in mathlib_triage:
-        api["revision"] = new_mathlib
-        api["row_content_sha256"] = _row_content_sha256(api)
-    for source in new_checks.get("triage_sources", []):
-        source.update(_lane_content_fingerprints(
-            source["lane"], new_checks.get("triage", []),
-            new_checks.get("triage_apis", []),
-        ))
-    new_checks["identity_sha256"] = _ledger_identity_sha256(new_ledger)
-    post = check_migration_ledger_pins(
-        new_ledger, new_checks, mathlib_sha=new_mathlib, lean_tag=new_lean
-    )
-    if post:
-        raise ValueError(
-            "cannot re-pin migration ledgers: derived pair is inconsistent: "
-            + "; ".join(post)
-        )
-    return new_ledger, new_checks
-
-
-def check_ledgers_match_expected(
-    prepared_ledger: dict, prepared_checks: dict, *, base_ledger: dict,
-    base_checks: dict, old_mathlib: str, old_lean: str, new_mathlib: str,
-    new_lean: str,
-) -> list[str]:
-    """Problems when a candidate (ledger, checks) pair is not exactly the
-    re-pinned derivation of the base pair. Parsed-JSON (structural)
-    equality: formatting may differ, content may not. Any change outside
-    the pin/API-revision/hash updates -- replaced records, a changed
-    migration status, edited gates, ... -- is a problem, even when the
-    pin fields and hashes are self-consistent."""
-    try:
-        expected_ledger, expected_checks = expected_repinned_ledgers(
-            base_ledger, base_checks, old_mathlib=old_mathlib,
-            old_lean=old_lean, new_mathlib=new_mathlib, new_lean=new_lean,
-        )
-    except ValueError as exc:
-        return [f"cannot derive expected migration ledgers from base: {exc}"]
-    problems: list[str] = []
-    if prepared_ledger != expected_ledger:
-        problems.append(
-            "migration ledger differs from the base ledger with only the "
-            "pin/API-revision/hash updates applied (a non-pin field changed)"
-        )
-    if prepared_checks != expected_checks:
-        problems.append(
-            "migration checks differ from the base checks with only the "
-            "pin/API-revision/hash updates applied (a non-pin field changed)"
-        )
-    return problems
 
 
 def _strip_lean_comments_and_strings(source: str) -> str:
@@ -690,268 +434,6 @@ def _strip_lean_comments_and_strings(source: str) -> str:
         out.append(ch)
         i += 1
     return "".join(out)
-
-
-# One token scanner, in source order, so `namespace` / `end` / `section`
-# / `mutual` blocks nest correctly around the declarations inside them.
-_TOKEN_RE = re.compile(
-    # namespace / end arguments stay on the same line: `\s+` would let a
-    # bare `end` at end-of-line swallow the next line's `end` as its
-    # argument (`end\nend Wanted` -> endname "end").
-    r"\bnamespace[ \t]+(?P<ns>[A-Za-z_][\w\'.]*)"
-    r"|\bsection\b"
-    r"|\bmutual\b"
-    r"|\bend(?:[ \t]+(?P<endname>[A-Za-z_][\w\'.]*))?"
-    r"|\b(?:theorem|lemma|def|abbrev|irreducible_def|structure|class|inductive|axiom|constant|opaque"
-    # Instances may carry a parenthesized priority before the name:
-    # `instance (priority := 100) uniqueFactorizationMonoid : ...`.
-    r"|instance(?:\s*\([^)]*\))*)"
-    r"\s+(?P<decl>[A-Za-z_][\w\'.]*)"
-)
-
-
-def _declared_qualified_names(source: str) -> set[str]:
-    """Fully qualified names declared in Lean source text.
-
-    `theorem N1` inside `namespace Wanted` declares `Wanted.N1`, not
-    `N1`; `theorem Other.N1` at top level declares `Other.N1`, not
-    `Wanted.N1`. Matching on short names let either pass for a ledger
-    pointer to `Wanted.N1`. A `_root_.`-prefixed name is absolute and
-    ignores the enclosing namespace; other names are prefixed with the
-    enclosing namespace path, as Lean resolves them."""
-    cleaned = _strip_lean_comments_and_strings(source)
-    # Each block is ("namespace", components) or ("section", []).
-    blocks: list[tuple[str, list[str]]] = []
-    declared: set[str] = set()
-    for match in _TOKEN_RE.finditer(cleaned):
-        if match.group("ns") is not None:
-            blocks.append(("namespace", match.group("ns").split(".")))
-        elif match.group("endname") is not None:
-            endname = match.group("endname")
-            for idx in range(len(blocks) - 1, -1, -1):
-                if blocks[idx][0] == "namespace" and ".".join(blocks[idx][1]) == endname:
-                    del blocks[idx:]
-                    break
-            else:
-                if blocks and blocks[-1][0] == "section":
-                    blocks.pop()
-        elif match.group(0) in ("section", "mutual"):
-            blocks.append(("section", []))
-        elif match.group(0).strip() == "end" or match.group(0) == "end":
-            if blocks:
-                blocks.pop()
-        elif match.group("decl") is not None:
-            name = match.group("decl")
-            if name.startswith("_root_."):
-                declared.add(name[len("_root_."):])
-            else:
-                prefix = [c for _, comps in blocks for c in comps]
-                declared.add(".".join(prefix + [name]) if prefix else name)
-        # Bare `end` is matched by the `end` alternative above with no
-        # endname; it falls into the `match.group(0) == "end"` branch.
-    return declared
-
-
-def _declared_short_names(source: str) -> set[str]:
-    """Short (last-component) names declared in Lean source text."""
-    return {name.split(".")[-1] for name in _declared_qualified_names(source)}
-
-
-def verify_apis_exist_at_pin(
-    client, ledger: dict, checks: dict, *, mathlib_sha: str,
-    mathlib_repo: str,
-) -> list[str]:
-    """Problems for Mathlib.* destination/triage APIs that no longer name
-    a declaration in their listed module file at ``mathlib_sha``.
-
-    The ledger's ``revision`` fields are pin pointers for unverified
-    candidates (scope ``unverified``, per the ledger README), not audit
-    evidence: advancing them to a new SHA must not record a candidate
-    whose API was removed or renamed at that SHA. Each listed module
-    file is fetched at the exact SHA and the API's fully qualified name
-    must be declared in it, with comments/strings stripped and the
-    enclosing `namespace` blocks tracked: `Wanted.N1` passes on
-    `namespace Wanted` + `theorem N1`, but not on `Other.N1`, on
-    `namespace Other` + `theorem N1`, or on a comment mentioning it.
-    This is source-declaration evidence at the pinned SHA, not a
-    compiler proof (a same-named declaration still passes); it fails
-    closed on any fetch error. MathlibExt.* APIs are not advanced by a
-    bump -- they stay at the frozen base -- so they are not checked
-    here. Unnamed instances (``name`` is null) are checked only for
-    module-file existence.
-    """
-    wanted: dict[str, list[str | None]] = {}
-    for api in ledger.get("destination_apis", []):
-        module = api.get("module", "")
-        if module.startswith("Mathlib."):
-            wanted.setdefault(module, []).append(api.get("name"))
-    for api in checks.get("triage_apis", []):
-        module = api.get("module", "")
-        if module.startswith("Mathlib."):
-            wanted.setdefault(module, []).append(api.get("name"))
-    problems: list[str] = []
-    for module in sorted(wanted):
-        path = module.replace(".", "/") + ".lean"
-        try:
-            source = client.contents(mathlib_repo, path, mathlib_sha).decode(
-                "utf-8", errors="replace"
-            )
-        except Exception as exc:  # noqa: BLE001 - fail closed on any fetch error
-            problems.append(
-                f"cannot fetch {module} at {mathlib_sha}: {exc}"
-            )
-            continue
-        declared = _declared_qualified_names(source)
-        for name in wanted[module]:
-            if name is None:
-                continue
-            if name not in declared:
-                problems.append(
-                    f"Mathlib API {name} is not declared in {module} at "
-                    f"{mathlib_sha} (removed or renamed upstream)"
-                )
-    return problems
-
-
-def _swap_once(text: str, needle: str, replacement: str, *, expected: int, label: str) -> str:
-    count = text.count(needle)
-    if count != expected:
-        raise ValueError(
-            f"cannot re-pin migration ledgers: expected {expected} {label}, "
-            f"found {count}"
-        )
-    return text.replace(needle, replacement)
-
-
-def repin_migration_ledgers(
-    root: Path, target: str, shas: dict[str, str],
-    *, ledger_rel: str = MIGRATION_LEDGER, checks_rel: str = MIGRATION_CHECKS,
-) -> list[str]:
-    """Re-pin the AlgebraNotes migration ledgers to a new release.
-
-    The ledger's `pins` and every Mathlib.* API revision move to the new
-    Mathlib SHA / Lean tag; MathlibExt.* revisions stay at the ledger
-    `base` (the frozen audit base, not the bump). Content hashes that
-    bind the changed rows (triage API `row_content_sha256`, lane
-    `api_rows_content_sha256`, checks `identity_sha256`) are recomputed,
-    so the pair still satisfies check_algebra_notes_migration.py.
-
-    Fail-closed: the pre-bump pair must already be consistent with the
-    tree being prepared from (its manifest Mathlib rev + toolchain), and
-    every Mathlib API revision must be exactly the old pin. Anything else
-    (a stale ledger, an unexpected revision, a mismatched hash) raises
-    ValueError instead of rewriting audit pointers. The writes are
-    textual (same-length SHA/tag swaps plus hash swaps), so the ledgers'
-    committed formatting is unchanged; the result is re-parsed and
-    re-checked against the new pins before returning.
-
-    Advancing the revisions is a pin-pointer update only: whether the
-    APIs still exist at the new SHA is verified separately by
-    verify_apis_exist_at_pin in prepare / validate / guard, never by
-    this rewrite.
-    """
-    ledger_path = root / ledger_rel
-    checks_path = root / checks_rel
-    try:
-        ledger_text = ledger_path.read_text(encoding="utf-8")
-        checks_text = checks_path.read_text(encoding="utf-8")
-        ledger = json.loads(ledger_text)
-        checks = json.loads(checks_text)
-        manifest = load_manifest(root)
-        old_mathlib = next(
-            p["rev"] for p in manifest["packages"] if p["name"] == "mathlib"
-        )
-        old_lean = f"leanprover/lean4:{toolchain_tag(root)}"
-    except (OSError, json.JSONDecodeError, KeyError, StopIteration, ValueError) as exc:
-        raise ValueError(f"cannot re-pin migration ledgers: {exc}") from exc
-    new_mathlib = shas.get("mathlib")
-    if not new_mathlib or not SHA_RE.fullmatch(new_mathlib):
-        raise ValueError("cannot re-pin migration ledgers: missing/invalid mathlib SHA")
-    new_lean = f"leanprover/lean4:{target}"
-    new_ledger, new_checks = expected_repinned_ledgers(
-        ledger, checks, old_mathlib=old_mathlib, old_lean=old_lean,
-        new_mathlib=new_mathlib, new_lean=new_lean,
-    )
-    if old_mathlib == new_mathlib and old_lean == new_lean:
-        return []
-    mathlib_apis = [
-        api for api in new_ledger.get("destination_apis", [])
-        if api.get("module", "").startswith("Mathlib.")
-    ]
-    mathlib_triage = [
-        api for api in new_checks.get("triage_apis", [])
-        if api.get("module", "").startswith("Mathlib.")
-    ]
-    new_ledger_text = _swap_once(
-        ledger_text, f'"mathlib":"{old_mathlib}"', f'"mathlib":"{new_mathlib}"',
-        expected=1, label="pins.mathlib occurrences",
-    )
-    new_ledger_text = _swap_once(
-        new_ledger_text, f'"lean":"{old_lean}"', f'"lean":"{new_lean}"',
-        expected=1, label="pins.lean occurrences",
-    )
-    new_ledger_text = _swap_once(
-        new_ledger_text, f'"revision":"{old_mathlib}"',
-        f'"revision":"{new_mathlib}"',
-        expected=len(mathlib_apis), label="Mathlib destination_apis revisions",
-    )
-    new_checks_text = _swap_once(
-        checks_text, f'"revision":"{old_mathlib}"',
-        f'"revision":"{new_mathlib}"',
-        expected=len(mathlib_triage), label="Mathlib triage_apis revisions",
-    )
-    for api in mathlib_triage:
-        old_hash = next(
-            a["row_content_sha256"] for a in checks["triage_apis"]
-            if a["id"] == api["id"]
-        )
-        new_checks_text = _swap_once(
-            new_checks_text,
-            f'"row_content_sha256":"{old_hash}"',
-            f'"row_content_sha256":"{api["row_content_sha256"]}"',
-            expected=1, label=f"row_content_sha256 for {api['id']}",
-        )
-    old_identity = checks["identity_sha256"]
-    new_checks_text, identity_count = re.subn(
-        r'"identity_sha256"(\s*:\s*)"' + re.escape(old_identity) + r'"',
-        lambda m: f'"identity_sha256"{m.group(1)}"{new_checks["identity_sha256"]}"',
-        new_checks_text,
-    )
-    if identity_count != 1:
-        raise ValueError(
-            "cannot re-pin migration ledgers: expected 1 identity_sha256 "
-            f"occurrences, found {identity_count}"
-        )
-    old_sources = {s["lane"]: s for s in checks.get("triage_sources", [])}
-    for source in new_checks.get("triage_sources", []):
-        old_fp = old_sources[source["lane"]]["api_rows_content_sha256"]
-        new_fp = source["api_rows_content_sha256"]
-        if old_fp != new_fp:
-            new_checks_text = _swap_once(
-                new_checks_text,
-                f'"api_rows_content_sha256":"{old_fp}"',
-                f'"api_rows_content_sha256":"{new_fp}"',
-                expected=1,
-                label=f"api_rows_content_sha256 for {source['lane']}",
-            )
-    ledger_path.write_text(new_ledger_text, encoding="utf-8")
-    checks_path.write_text(new_checks_text, encoding="utf-8")
-    re_ledger = json.loads(new_ledger_text)
-    re_checks = json.loads(new_checks_text)
-    post = check_migration_ledger_pins(
-        re_ledger, re_checks, mathlib_sha=new_mathlib, lean_tag=new_lean
-    )
-    if post:
-        raise ValueError(
-            "cannot re-pin migration ledgers: re-pinned pair is inconsistent: "
-            + "; ".join(post)
-        )
-    if re_ledger != new_ledger or re_checks != new_checks:
-        raise ValueError(
-            "cannot re-pin migration ledgers: re-parsed pair differs from "
-            "the intended re-pinned pair"
-        )
-    return [ledger_rel, checks_rel]
 
 
 def _is_existing_bump_pr(pr: dict, repo: str, branch: str) -> bool:
@@ -2070,8 +1552,9 @@ def config_paths_for(kind: str, base_config: dict, pr_config: dict) -> list[str]
     """Config-derived download paths for the guard workflow.
 
     The workflow needs the union of base + PR doc / pin-policy paths
-    (a same-pin PR may configure new ones), ledgers base-only (the
-    guard requires them unchanged). Reads are defensive: a malformed
+    (a same-pin PR may configure new ones). The `ledger` kind is kept
+    so that a workflow still asking for it gets no path: no migration
+    ledger is configured any more. Reads are defensive: a malformed
     entry is skipped, never raised -- the guard itself validates the
     schema and fails loudly, and the workflow must reach it.
     """
@@ -2094,10 +1577,6 @@ def config_paths_for(kind: str, base_config: dict, pr_config: dict) -> list[str]
                 seen.append(e.get("path"))
         return seen
 
-    def ledger_paths(config: dict) -> list[str]:
-        led = config.get("migration_ledgers")
-        return [x for x in led if _is_safe_relative_path(x)] if isinstance(led, list) else []
-
     if kind == "policy":
         out = []
         for p in policy_paths(base_config) + policy_paths(pr_config):
@@ -2111,7 +1590,7 @@ def config_paths_for(kind: str, base_config: dict, pr_config: dict) -> list[str]
                 out.append(p)
         return out
     if kind == "ledger":
-        return ledger_paths(base_config)
+        return []
     raise ValueError(f"unknown config-paths kind: {kind!r}")
 
 
@@ -2477,21 +1956,9 @@ def apply_pin_edits(
     root: Path, config: dict, current: str, target: str,
     shas: dict[str, str] | None = None,
 ) -> list[str]:
-    """Edit toolchain, lakefile revs, doc + pin-policy version lines, and
-    the pin-coupled migration ledgers. The ledgers move first, while the
-    tree still carries the old pins, so the re-pin can validate the
-    pre-bump pair against the tree being prepared from."""
+    """Edit toolchain, lakefile revs, and doc + pin-policy version lines."""
     shas = shas or {}
     changed: list[str] = []
-    ledgers = config.get("migration_ledgers") or []
-    if ledgers:
-        if len(ledgers) != 2:
-            raise ValueError(
-                f"migration_ledgers must list the ledger and checks files: {ledgers!r}"
-            )
-        changed += repin_migration_ledgers(
-            root, target, shas, ledger_rel=ledgers[0], checks_rel=ledgers[1]
-        )
     toolchain_path = root / "lean-toolchain"
     toolchain_path.write_text(f"leanprover/lean4:{target}\n", encoding="utf-8")
     changed.append("lean-toolchain")
@@ -2818,23 +2285,6 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         print(f"edited: {', '.join(changed)}")
         run(["lake", "update"], cwd=root)
         problems = verify_manifest(client, root, config, target, base_manifest)
-        ledgers = config.get("migration_ledgers") or []
-        if ledgers:
-            ledger_rel, checks_rel = _migration_ledger_paths(config)
-            prepared_ledger = json.loads(
-                (root / ledger_rel).read_text(encoding="utf-8"))
-            prepared_checks = json.loads(
-                (root / checks_rel).read_text(encoding="utf-8"))
-            mathlib = next(
-                d for d in config["deps"] if d["name"] == "mathlib")
-            try:
-                problems.extend(verify_apis_exist_at_pin(
-                    client, prepared_ledger, prepared_checks,
-                    mathlib_sha=shas["mathlib"],
-                    mathlib_repo=mathlib["repo"],
-                ))
-            except Exception as exc:  # noqa: BLE001 - fail closed on any verification error
-                problems.append(f"migration API existence check failed: {exc}")
     except (ValueError, RuntimeError) as exc:
         print(f"prepare: FAIL - {exc}", file=sys.stderr)
         return 1
@@ -2871,9 +2321,7 @@ def validate_prepared_contents(
     the live tags, using the same checks the guard applies to a PR:
     the manifest (direct + transitive, against the base manifest),
     the lakefile (only pinned revs may differ from base), the
-    pin-policy file, the doc replacements, and the migration ledgers
-    (exactly the base pair re-pinned, plus Mathlib API existence at
-    the prepared SHA). A compromised prepare step that rewrites a
+    pin-policy file and the doc replacements. A compromised prepare step that rewrites a
     whitelisted file to arbitrary contents fails here, before any
     write credential exists, even though the filenames are unchanged.
     """
@@ -2964,54 +2412,6 @@ def validate_prepared_contents(
                 )
         except (ValueError, RuntimeError, OSError) as exc:
             problems.append(f"doc validation failed for {path}: {exc}")
-
-    # Migration ledgers: exactly the base pair re-pinned to the prepared
-    # manifest pins -- a pin-consistent pair with replaced records or a
-    # changed migration status must fail here -- and every Mathlib API
-    # pointer must still name a declaration at the prepared Mathlib SHA.
-    # The base pair comes from the trusted base tree, like the manifest
-    # and lakefile above; the base manifest/toolchain give the old pins.
-    ledgers = config.get("migration_ledgers") or []
-    if ledgers:
-        try:
-            ledger_rel, checks_rel = _migration_ledger_paths(config)
-            prepared_manifest = load_manifest(root)
-            prepared_mathlib = next(
-                p["rev"] for p in prepared_manifest["packages"]
-                if p["name"] == "mathlib"
-            )
-            prepared_ledger = json.loads(
-                (root / ledger_rel).read_text(encoding="utf-8"))
-            prepared_checks = json.loads(
-                (root / checks_rel).read_text(encoding="utf-8"))
-            base_ledger = json.loads(base_text(ledger_rel))
-            base_checks = json.loads(base_text(checks_rel))
-            base_manifest_obj = json.loads(base_text("lake-manifest.json"))
-            base_mathlib = next(
-                p["rev"] for p in base_manifest_obj["packages"]
-                if p["name"] == "mathlib"
-            )
-            base_toolchain = base_text("lean-toolchain").strip()
-            problems.extend(check_ledgers_match_expected(
-                prepared_ledger, prepared_checks,
-                base_ledger=base_ledger, base_checks=base_checks,
-                old_mathlib=base_mathlib, old_lean=base_toolchain,
-                new_mathlib=prepared_mathlib,
-                new_lean=f"leanprover/lean4:{target}",
-            ))
-            mathlib_dep = next(
-                d for d in config["deps"] if d["name"] == "mathlib")
-            try:
-                problems.extend(verify_apis_exist_at_pin(
-                    client, prepared_ledger, prepared_checks,
-                    mathlib_sha=prepared_mathlib,
-                    mathlib_repo=mathlib_dep["repo"],
-                ))
-            except Exception as exc:  # noqa: BLE001 - fail closed
-                problems.append(f"migration API existence check failed: {exc}")
-        except (ValueError, RuntimeError, OSError, json.JSONDecodeError,
-                KeyError, StopIteration) as exc:
-            problems.append(f"migration ledgers are inconsistent: {exc}")
 
     # The target must still exist with a published Mathlib cache.
     mathlib = next(d for d in config["deps"] if d["name"] == "mathlib")
@@ -3305,6 +2705,42 @@ def normalized_lakefile(doc: dict, config: dict, tag: str) -> dict:
     return doc
 
 
+def _unlisted_copy_problems(rel: str, merge_base: Path, pr: Path) -> list[str]:
+    """Problems with a file the changed-file list does not name.
+
+    The list is the workflow's --no-renames diff from the merge base, so an
+    unlisted file must be in the PR tree exactly as in the merge base. Its
+    bytes are compared, never parsed: the copy can predate a change main made
+    since, in a form this code would reject. A difference, a merge-base copy
+    that is missing, or an unlisted deletion means an inconsistent list, and
+    the guard fails closed.
+    """
+    pr_path, mb_path = pr / rel, merge_base / rel
+    try:
+        pr_bytes = pr_path.read_bytes() if pr_path.is_file() else None
+        mb_bytes = mb_path.read_bytes() if mb_path.is_file() else None
+    except OSError as exc:
+        return [f"cannot read {rel}: {exc}"]
+    if pr_bytes is None and mb_bytes is None:
+        return [f"{rel} is absent from both the PR and its merge base"]
+    if mb_bytes is None:
+        return [
+            f"{rel} is absent from the merge base but present in the PR and not in the "
+            "changed-file list; failing closed (enumeration inconsistency)"
+        ]
+    if pr_bytes is None:
+        return [
+            f"{rel} is absent from the PR but present in the merge base and not in the "
+            "changed-file list; failing closed (enumeration inconsistency)"
+        ]
+    if pr_bytes != mb_bytes:
+        return [
+            f"{rel} differs from the merge base but is not in the changed-file list; "
+            "failing closed (enumeration inconsistency)"
+        ]
+    return []
+
+
 def cmd_guard(args: argparse.Namespace) -> int:
     base = Path(args.base)
     merge_base = Path(args.merge_base)
@@ -3333,10 +2769,12 @@ def cmd_guard(args: argparse.Namespace) -> int:
     # The config is validated even when no pin file changed: otherwise a
     # PR touching only pinned_deps.json would sail through the old
     # pin-files-only early return and could repoint/remove a dependency
-    # or weaken a replacement unexamined. A PR tree that predates the
-    # config file (and does not touch it) is treated as base-config.
+    # or weaken a replacement unexamined. A PR whose tree and merge base
+    # both predate the config file (and which does not touch it) is
+    # treated as base-config.
     problems: list[str] = []
     pr_config_path = pr / CONFIG_FILE
+    merge_base_config_path = merge_base / CONFIG_FILE
     if CONFIG_FILE in changed:
         if not pr_config_path.is_file():
             print(f"guard: FAIL - {CONFIG_FILE} was deleted")
@@ -3366,28 +2804,67 @@ def cmd_guard(args: argparse.Namespace) -> int:
             check_config_extension(base_config, pr_config, repairable)
         )
     elif pr_config_path.is_file():
+        # The PR does not touch the config (the changed-file list is the
+        # workflow's --no-renames diff from the merge base, so a deletion,
+        # rename or mode change of it lands in the branch above). Its copy
+        # is the merge base's, which can predate a change of main's config
+        # or of its schema (an unknown key there is not the PR's doing), so
+        # it is compared byte for byte with the merge-base copy, never with
+        # main's and never parsed. The merge keeps main's config, so main's
+        # config is the effective one for every check below. A copy that
+        # differs from the merge base's, or a merge-base copy that is
+        # missing, means an inconsistent changed-file list: fail closed.
         try:
-            pr_config = load_config_file(pr_config_path)
-        except (OSError, ValueError, json.JSONDecodeError) as exc:
-            print(f"guard: FAIL - cannot read PR {CONFIG_FILE}: {exc}")
-            return 1
-        if pr_config != base_config:
-            problems.append(
-                f"{CONFIG_FILE} differs from base but is not in the changed-file list; "
-                "failing closed (enumeration inconsistency)"
+            pr_bytes = pr_config_path.read_bytes()
+            mb_bytes = (
+                merge_base_config_path.read_bytes()
+                if merge_base_config_path.is_file() else None
             )
-    else:
+        except OSError as exc:
+            print(f"guard: FAIL - cannot read {CONFIG_FILE}: {exc}")
+            return 1
+        if mb_bytes is None:
+            problems.append(
+                f"{CONFIG_FILE} is absent from the merge base but present in the PR and "
+                "not in the changed-file list; failing closed (enumeration inconsistency)"
+            )
+        elif pr_bytes != mb_bytes:
+            problems.append(
+                f"{CONFIG_FILE} differs from the merge base but is not in the changed-file "
+                "list; failing closed (enumeration inconsistency)"
+            )
         pr_config = base_config
+    elif merge_base_config_path.is_file():
+        # Present at the merge base, absent from the PR, yet not in the
+        # changed-file list: an unlisted deletion. Fail closed.
+        problems.append(
+            f"{CONFIG_FILE} is absent from the PR but present in the merge base and "
+            "not in the changed-file list; failing closed (enumeration inconsistency)"
+        )
+        pr_config = base_config
+    else:
+        # Neither the PR tree nor its merge base has the config: both
+        # predate it, so the PR runs against main's config.
+        pr_config = base_config
+    # The lakefile likewise: a PR that does not touch it (the same changed
+    # list) carries its merge base's copy, which can predate a change main
+    # made since (a new dependency, a repointed require). That copy must be
+    # the merge base's byte for byte, never parsed; a PR that touches it
+    # keeps every check below unchanged.
+    if "lakefile.toml" not in changed:
+        problems.extend(_unlisted_copy_problems("lakefile.toml", merge_base, pr))
     if not (changed & set(PIN_FILES)):
         # Config-only (or unrelated) PR: still check the require-names
         # invariant, so a config-only dependency addition without the
         # lakefile half fails instead of silently drifting the config.
+        # No pin file changed, so the PR does not touch the lakefile: the
+        # merge keeps main's, which is therefore the PR side's lakefile.
         try:
             base_req_names = {e.get("name") for e in lakefile_requires(base)}
-            pr_req_names = {e.get("name") for e in lakefile_requires(pr)}
         except ValueError as exc:
             print(f"guard: FAIL - {exc}")
             return 1
+        pr_req_names = base_req_names
         if base_req_names != {d["name"] for d in base_config["deps"]}:
             problems.append("base lakefile requires do not match base pinned_deps.json")
         if pr_req_names != {d["name"] for d in pr_config["deps"]}:
@@ -3395,17 +2872,14 @@ def cmd_guard(args: argparse.Namespace) -> int:
                 "PR lakefile requires do not match PR pinned_deps.json; "
                 "extend the config in the same PR when adding a dependency"
             )
-        # Defense in depth: the lakefile is not in the changed list here,
-        # so base and PR lakefiles should agree; a source repoint hiding
-        # behind a wrong changed list must still fail.
+        # A source repoint hiding behind a wrong changed list fails above, as
+        # a lakefile that differs from the merge base's; main's lakefile is
+        # not compared with the PR's copy, which may predate it.
         try:
             base_tag_only = current_tag(base, base_config)
         except ValueError as exc:
             problems.append(str(exc))
         else:
-            problems.extend(
-                check_lakefile_sources(base, pr, base_config, pr_config, base_tag_only)
-            )
             # Added replacement rules must already work against the PR
             # tree; a broken rule bricks the next bump and the monotonic
             # policy then blocks repairing it. Simulating them resolves a
@@ -3463,15 +2937,13 @@ def cmd_guard(args: argparse.Namespace) -> int:
         return 1
     if version_key(pr_tag) == version_key(base_tag):
         # Same-pin change (e.g. adding a dependency/library at the current
-        # pin, doc edits, a restructured pin-policy file, ledger content
-        # changes). Only the pins themselves are guarded: the toolchain
+        # pin, doc edits, a restructured pin-policy file). Only the pins themselves are guarded: the toolchain
         # must still be the base toolchain, and the manifest must be
         # exactly derived from the effective deps at the base tag.
-        # Bump-only checks are skipped: pin-policy/doc/ledger exact
-        # re-pin checks would forbid legitimate same-pin restructuring,
-        # and the pin-policy file is self-validating in CI
-        # (check_lake_surface.py fails preflight if its constants disagree
-        # with the manifest) while the ledger validator covers ledgers.
+        # Bump-only checks are skipped: pin-policy/doc exact re-pin
+        # checks would forbid legitimate same-pin restructuring, and the
+        # pin-policy file is self-validating in CI (check_lake_surface.py
+        # fails preflight if its constants disagree with the manifest).
         _ = merge_base
         if (pr / "lean-toolchain").read_text(encoding="utf-8").strip() != (
             base / "lean-toolchain"
@@ -3595,56 +3067,6 @@ def cmd_guard(args: argparse.Namespace) -> int:
                 )
         except (ValueError, OSError) as exc:
             problems.append(f"doc validation failed for {path}: {exc}")
-    # Migration ledgers: if either tree carries them, the PR tree's pair
-    # must be exactly the base pair re-pinned to the PR's pins -- a
-    # pin-consistent pair with replaced records or a changed migration
-    # status must fail here, not just a stale-pin pair -- and every
-    # Mathlib API pointer must still name a declaration at the PR's
-    # Mathlib SHA. Otherwise the bump PR leaves the migration validator
-    # failing on stale pins, or records audit pointers that no longer
-    # name an upstream declaration.
-    ledger_rel, checks_rel = _migration_ledger_paths(config)
-    if (
-        (base / ledger_rel).is_file() or (pr / ledger_rel).is_file()
-        or (base / checks_rel).is_file() or (pr / checks_rel).is_file()
-    ):
-        try:
-            pr_manifest = load_manifest(pr)
-            pr_mathlib = next(
-                p["rev"] for p in pr_manifest["packages"] if p["name"] == "mathlib"
-            )
-            pr_ledger = json.loads((pr / ledger_rel).read_text(encoding="utf-8"))
-            pr_checks = json.loads((pr / checks_rel).read_text(encoding="utf-8"))
-            base_manifest_for_ledgers = load_manifest(base)
-            base_mathlib = next(
-                p["rev"] for p in base_manifest_for_ledgers["packages"]
-                if p["name"] == "mathlib"
-            )
-            base_toolchain = (base / "lean-toolchain").read_text(
-                encoding="utf-8").strip()
-            base_ledger = json.loads(
-                (base / ledger_rel).read_text(encoding="utf-8"))
-            base_checks = json.loads(
-                (base / checks_rel).read_text(encoding="utf-8"))
-            problems.extend(check_ledgers_match_expected(
-                pr_ledger, pr_checks,
-                base_ledger=base_ledger, base_checks=base_checks,
-                old_mathlib=base_mathlib, old_lean=base_toolchain,
-                new_mathlib=pr_mathlib,
-                new_lean=f"leanprover/lean4:{pr_tag}",
-            ))
-            mathlib_dep = next(
-                d for d in config["deps"] if d["name"] == "mathlib")
-            try:
-                problems.extend(verify_apis_exist_at_pin(
-                    client, pr_ledger, pr_checks,
-                    mathlib_sha=pr_mathlib,
-                    mathlib_repo=mathlib_dep["repo"],
-                ))
-            except Exception as exc:  # noqa: BLE001 - fail closed
-                problems.append(f"migration API existence check failed: {exc}")
-        except (OSError, json.JSONDecodeError, KeyError, StopIteration, ValueError) as exc:
-            problems.append(f"migration ledgers are unreadable or inconsistent: {exc}")
     _ = merge_base
     try:
         base_manifest = load_manifest(base)

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DescendingLargestPrimeFactorsErdosProblem372Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26c6a15a728f65c409d84e47aef5640f123f42aa0c949e9b9331b49bb76740ce", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change a36d269ff (Inline the largest prime factor in Erdős 372, 648 and 649 wanted modules) Also: corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2e7fa4be201046067664ecc2d926b2e7d2c009143bea5b13d6e5fabe5d8626a5"}
-  ]
-}

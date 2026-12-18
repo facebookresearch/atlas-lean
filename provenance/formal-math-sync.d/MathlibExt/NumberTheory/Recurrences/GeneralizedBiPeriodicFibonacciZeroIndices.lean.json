@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/GeneralizedBiPeriodicFibonacciZeroIndices.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "360abf8364d0ef31f50443f34c015322d015238fd9d7d53b769d165e4f3536e7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0aaa398f84d63884734938f261f90e5298bcc8254a1efe384b0626c4380a0a8a"}
-  ]
-}

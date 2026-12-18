@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/OlympicGamesNumerationFloorGreedyMixedBronze.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "149a7abdb308f103fae1d4816468e26e3f0fa37887119623c5ef397dd9bffcf3", "rationale": "Move the statement and docstring of floor_greedy_mixed_bronze_sum_mul from WantedExt/NumberTheory/OlympicGamesNumerationWanted.lean, preserving its full name and proving the floor identity with a blockwise error bound. Also: Reuse the public second-order subsequence recurrence for the mixed bronze weights instead of proving its step-two specialization locally. Also: Prove the mixed bronze representation theorem, including its digit caps and neighboring-place constraints."}
-  ]
-}

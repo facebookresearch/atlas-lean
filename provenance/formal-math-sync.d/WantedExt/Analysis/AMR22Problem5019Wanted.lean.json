@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/AMR22Problem5019Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b739b116650bbc85c833a07fcc7b5411974cf9f19a1097b3736b4cdecc5fed1", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: the IsMeromorphicInDisc, HasNoAsymptoticValue, CollingwoodLocalExceptionProblem and resolution docstrings say that the modulus of f tends to infinity at each pole, what no asymptotic value means, and that the answer rests on a report of an unpublished construction. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "e5da7e6b2188124238e04f08eccca6e739b3dd15fdb6fe5ea25af2f0a4982696"}
-  ]
-}

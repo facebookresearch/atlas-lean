@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/PermutationModuleLoewySeriesKourovka8Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f624dc07685a53990f4fc804cfc84cb0f60c338118ac63791bca939b4ff900f8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0d5d8c26d12c371ad089914e76f746264c14d29ff61e605f37ae6d7f419b43e2"}
-  ]
-}
