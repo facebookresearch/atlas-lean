@@ -132,25 +132,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
-/-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
-$p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$
-the Meissel–Mertens constant. For all natural numbers $k$ and $j$ with $1 \le j \le k + 1$,
-
-$$\prod_{1 \le \ell \le k+1,\ \ell \ne j} \frac{p_\ell + 1}{p_\ell} \le
-\log(p_{k+1}) \exp\Bigl(B - \frac{1}{p_j} + \frac{5}{\log p_{k+1}}\Bigr).$$
-
-In the source this constant is called $c_1$, cited there from Tenenbaum's Theorem 1.10.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 2
-(`integers-2026-A86-lem-2`). -/
-public theorem_wanted prod_succ_div_prime_le (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k + 1) :
-    ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-        ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) + 1) / Nat.nth Nat.Prime (ℓ - 1) ≤
-      log (Nat.nth Nat.Prime k) *
-        exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
-          5 / log (Nat.nth Nat.Prime k))
-
 /-- **Explicit bound for a product over the first primes with one prime omitted.** Let $p_\ell$ be
 the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B$ the Meissel–Mertens constant.
 For natural numbers $k \ge 6$ and $j$ with $1 \le j \le k + 1$, put
@@ -193,7 +174,6 @@ public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul (j : �
         exp eulerMascheroniConstant *
           log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
             log (Nat.nth Nat.Prime (j - 1)))
-
 
 end
 
