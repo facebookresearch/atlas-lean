@@ -6,10 +6,9 @@ $$
 \oint_C \frac{e^z}{z^2(z^2+1)}\,dz=-2\pi i\sin(1).
 $$
 
-
 ## Depends on
 
-- [Complex sine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
+- [Complex sine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md): $\sin(1)$ in the value.
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
 - [Jordan curves in the plane](../../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md): the trace is a simple closed curve.
 - [The inside of a set](../../../../../Topology/general-topology/bounded-components-of-the-complement/inside.md): the specified bounded component fixes which singularities are enclosed.
@@ -21,10 +20,6 @@ $$
 
 - [Residues of an exponential quotient at the two roots of $z^2+1$](residues-at-the-imaginary-units-of-an-exponential-quotient.md): the two enclosed residues.
 - [Residue theorem for a simple closed curve](../../residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): the integral is determined by the sum over the enclosed singularities.
-
-## Expansion
-
-Attach the exponential expression for the real sine used in the final simplification in §10.2 (p. 10.6), as given in §3.3 (pp. 3.4–3.5).
 
 ## Sources
 
