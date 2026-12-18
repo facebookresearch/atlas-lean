@@ -50,7 +50,7 @@
 - [Integral units embed injectively into field units](integral-units-to-field-units-injective.md)
 - [Integral units as ray elements](integral-units-to-ray-elements.md)
 - [Ray-element image of an integral unit as a field unit](integral-units-to-ray-elements-coe.md)
-- [Codomain restriction of a monoid homomorphism preserves injectivity](integral-units-to-ray-elements-injective.md)
+- [Codomain restriction of a unital magma homomorphism preserves injectivity](integral-units-to-ray-elements-injective.md)
 - [Ray-one integral units](integral-ray-one-units.md)
 - [Membership in the ray-one integral units](mem-integral-ray-one-units-iff.md)
 - [Inclusion of the ray-one integral units](integral-ray-one-units-inclusion.md)
