@@ -31,7 +31,7 @@ Write $D(r)$ for the displayed supremum. Kinnunen uses $d(r)=D(r)+r^2$ and asser
 
 ## Related topics
 
-- [Porosity on balls](../../../Analysis/harmonic-analysis/fourier-transform/fractal-uncertainty-principle/porous-on-balls.md): porosity on balls asks for a missing ball of fixed relative size throughout a range of scales and centers.
+- [Porosity on balls](../../../Analysis/harmonic-analysis/fourier-transform/uncertainty-principles/fractal-uncertainty-principle/porous-on-balls.md): porosity on balls asks for a missing ball of fixed relative size throughout a range of scales and centers.
 - [Lebesgue differentiation theorem for doubling measures](lebesgue-differentiation-theorem/ae-tendsto-average.md): differentiation of the indicator gives density one almost everywhere in a measurable set; here density one is assumed at the specified point.
 
 ## Sources

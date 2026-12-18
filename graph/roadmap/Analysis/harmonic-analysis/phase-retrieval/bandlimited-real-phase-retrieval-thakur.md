@@ -17,13 +17,13 @@ Thakur notes that there are no simple analogs for complex-valued functions: "The
 ## Depends on
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
-- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
-- [Paley–Wiener theorem on a real vector space](../fourier-transform/paley-wiener-theorem-on-a-real-vector-space.md)
+- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/band-limited-functions-and-sampling/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
+- [Paley–Wiener theorem on a real vector space](../fourier-transform/band-limited-functions-and-sampling/paley-wiener-theorem-on-a-real-vector-space.md)
 
 ## Proof depends on
 
-- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
-- [Paley–Wiener theorem on a real vector space](../fourier-transform/paley-wiener-theorem-on-a-real-vector-space.md)
+- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/band-limited-functions-and-sampling/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
+- [Paley–Wiener theorem on a real vector space](../fourier-transform/band-limited-functions-and-sampling/paley-wiener-theorem-on-a-real-vector-space.md)
 - [Convolution theorem](../fourier-transform/convolution-theorem.md)
 
 ## Sources

@@ -24,16 +24,16 @@ $$
 
 ## Depends on
 
-- [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Real $n$-space with the Euclidean norm](../../../../function-spaces/radial-sobolev-embedding/rn.md)
+- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 
-- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): unit mass lets one replace $f(x-y)$ in the error integral by $f(x-y)-f(x)$. Inside $B(0,\delta)$ the error is at most $M$ times the local oscillation $\sup_{|y|<\delta}|f(x-y)-f(x)|$. Outside, it is at most $2\sup|f|$ times the absolute tail; the sphere at radius $\delta$ is Lebesgue null. Choose $\delta$ using continuity, then $\varepsilon$ using concentration. For continuous compactly supported data, uniform continuity gives a single $\delta$ for all $x$.
+- [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): unit mass lets one replace $f(x-y)$ in the error integral by $f(x-y)-f(x)$. Inside $B(0,\delta)$ the error is at most $M$ times the local oscillation $\sup_{|y|<\delta}|f(x-y)-f(x)|$. Outside, it is at most $2\sup|f|$ times the absolute tail; the sphere at radius $\delta$ is Lebesgue null. Choose $\delta$ using continuity, then $\varepsilon$ using concentration. For continuous compactly supported data, uniform continuity gives a single $\delta$ for all $x$.
 
 ## Related topics
 

@@ -343,7 +343,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Weighted Variance](sum-sum-mul-inner-le-sum-mul-inner-self.md)
 - [Graph Dirichlet Form Contraction](tsum-graph-energy-comp-le-of-lipschitz.md)
 - [Schur Test Operator Matrix](tsum-norm-tsum-apply-sq-le-of-schur-test.md)
-- [A strict Fourier bound at nonzero frequencies](norm-fourier-lt-of-pos.md)
 - [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
 - [Truncated Hilbert Hormander](truncated-hilbert-hormander/README.md)
 - [Implicit Solution](implicit-solution/README.md)

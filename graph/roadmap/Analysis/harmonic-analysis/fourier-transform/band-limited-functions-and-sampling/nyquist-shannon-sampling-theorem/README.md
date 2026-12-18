@@ -15,5 +15,5 @@ For $W > 0$, a square-integrable signal whose spectrum is limited to the band $[
 
 ## Related topics
 
-- [Wavelets and multiscale analysis](../../wavelets/README.md): the band-limited functions form the space $V_0$ of the Shannon multiresolution approximation, whose scaling function is the cardinal sine $\operatorname{sinc}(\pi t)$; wavelet bases replace the sharp frequency cut-off by localized filters.
+- [Wavelets and multiscale analysis](../../../wavelets/README.md): the band-limited functions form the space $V_0$ of the Shannon multiresolution approximation, whose scaling function is the cardinal sine $\operatorname{sinc}(\pi t)$; wavelet bases replace the sharp frequency cut-off by localized filters.
 - [Bernstein inequalities for band-limited functions](../bernstein-inequalities-for-band-limited-function/README.md): other properties of the same class of band-limited functions.

@@ -12,7 +12,7 @@ Here $|z-y|$ and $|\nabla u|$ are Euclidean lengths, and the integral is with re
 ## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](e.md)
-- [Closed cubes in Euclidean space](../../harmonic-analysis/fourier-transform/fractal-uncertainty-principle/cube.md)
+- [Closed cubes in Euclidean space](../../harmonic-analysis/fourier-transform/uncertainty-principles/fractal-uncertainty-principle/cube.md)
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Weak derivative of order `m` on a set](../sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)

@@ -35,7 +35,7 @@ At $p=\infty$ the finite-exponent factor is $g\in L^1$; it is this factor that c
 ## Related topics
 
 - [Convolution of an integrable and a bounded function is uniformly continuous](uniform-continuity-of-convolutions/uniform-continuous-convolution-integrabl.md): the integrable and bounded endpoint.
-- [Convolution of two square-integrable functions is continuous and vanishes at infinity](../../../Analysis/harmonic-analysis/fourier-transform/continuous-and-tendsto-cocompact-convolu.md): for two square-integrable factors, the convolution also tends to zero at infinity.
+- [Convolution of two square-integrable functions is continuous and vanishes at infinity](../../../Analysis/harmonic-analysis/fourier-transform/convolution-and-approximate-identities/continuous-and-tendsto-cocompact-convolu.md): for two square-integrable factors, the convolution also tends to zero at infinity.
 
 ## Sources
 

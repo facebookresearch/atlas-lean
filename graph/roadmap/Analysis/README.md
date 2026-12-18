@@ -19,7 +19,7 @@ Bergman, Dirichlet and Fock [spaces of analytic functions](complex-analysis/anal
 [Harmonic analysis](harmonic-analysis/README.md) covers [Fourier series](harmonic-analysis/fourier-series/README.md),
 with [Fejér's theorem](harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/README.md) on the uniform
 convergence of the Cesàro means of continuous periodic functions,
-[Fourier interpolation](harmonic-analysis/fourier-transform/fourier-interpolation-in-dimensions-8-and-24/README.md) of
+[Fourier interpolation](harmonic-analysis/fourier-transform/linear-programming-and-fourier-interpolation/fourier-interpolation-in-dimensions-8-and-24/README.md) of
 radial Schwartz functions in dimensions $8$ and $24$, and
 [discrete Fourier analysis](harmonic-analysis/discrete-fourier-analysis/README.md) on finite abelian groups and the
 Boolean cube, and [wavelets](harmonic-analysis/wavelets/README.md), from the Haar basis and conjugate mirror filters.

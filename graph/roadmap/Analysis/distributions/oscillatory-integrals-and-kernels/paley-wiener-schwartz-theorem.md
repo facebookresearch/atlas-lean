@@ -19,7 +19,7 @@ In the distributional direction, if $u \in \mathcal{E}'(\mathbb{R}^n)$ has order
 
 ## Proof depends on
 
-- [Paley–Wiener theorem on a real vector space](../../harmonic-analysis/fourier-transform/paley-wiener-theorem-on-a-real-vector-space.md)
+- [Paley–Wiener theorem on a real vector space](../../harmonic-analysis/fourier-transform/band-limited-functions-and-sampling/paley-wiener-theorem-on-a-real-vector-space.md)
 - [Compactly supported distributions and finite order](compactly-supported-distributions.md)
 - [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)

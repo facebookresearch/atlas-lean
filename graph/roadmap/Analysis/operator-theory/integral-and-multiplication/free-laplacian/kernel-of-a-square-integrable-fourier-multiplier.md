@@ -11,11 +11,11 @@ This representative is continuous and tends to zero as $|x|\to\infty$.
 ## Depends on
 
 - [Fourier multiplier on its maximal $L^2$ domain](fourier-multiplier-on-its-maximal-domain.md)
-- [Convolution of two square-integrable functions is continuous and vanishes at infinity](../../../harmonic-analysis/fourier-transform/continuous-and-tendsto-cocompact-convolu.md)
+- [Convolution of two square-integrable functions is continuous and vanishes at infinity](../../../harmonic-analysis/fourier-transform/convolution-and-approximate-identities/continuous-and-tendsto-cocompact-convolu.md)
 
 ## Proof depends on
 
-- [Convolution of two square-integrable functions is continuous and vanishes at infinity](../../../harmonic-analysis/fourier-transform/continuous-and-tendsto-cocompact-convolu.md)
+- [Convolution of two square-integrable functions is continuous and vanishes at infinity](../../../harmonic-analysis/fourier-transform/convolution-and-approximate-identities/continuous-and-tendsto-cocompact-convolu.md)
 
 ## Expansion
 

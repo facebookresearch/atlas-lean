@@ -11,7 +11,7 @@ $$
 Work in $L^2(\mathbb R,dx)$, using the Schwartz space $\mathcal S(\mathbb R)$ as a common domain for the position operator $(Q\psi)(x)=x\psi(x)$, the momentum operator $P=-i\hbar\,d/dx$, and their squares. These operators need not be bounded on $L^2$. For a unit vector on this domain put $\langle F\rangle_\psi=\int_{\mathbb R}\overline{\psi(x)}(F\psi)(x)\,dx$ and $\Delta F=(\langle F^2\rangle-\langle F\rangle^2)^{1/2}$. Write $\langle x\rangle,\Delta x$ for the mean and spread of $Q$, and $\langle p\rangle,\Delta p$ for those of $P$. At time $t$, $\Delta x(t)$ is the spread of $Q$ in the state $\psi(t)$.
 
 1. $\|\psi_0\|_{L^2} = 1$, $\langle x \rangle = x_0$, $\Delta x = \sigma$, $\langle p \rangle = p_0$ and $\Delta p = \hbar/(2\sigma)$; so $\Delta x\, \Delta p = \hbar/2$.
-2. For a Schwartz function $f$, equality holds in [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md), $\big(\int|f|^2\big)^2 = 4 \int (x - \mu)^2|f|^2 \int |f'|^2$, if and only if $f = 0$ or $f(x) = C e^{-a(x - \mu)^2}$ for some $C \in \mathbb C \setminus \{0\}$ and $a > 0$, where $\mu$ is the mean position of $f$.
+2. For a Schwartz function $f$, equality holds in [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/uncertainty-principles/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md), $\big(\int|f|^2\big)^2 = 4 \int (x - \mu)^2|f|^2 \int |f'|^2$, if and only if $f = 0$ or $f(x) = C e^{-a(x - \mu)^2}$ for some $C \in \mathbb C \setminus \{0\}$ and $a > 0$, where $\mu$ is the mean position of $f$.
 3. Let $\psi(t)$ be the free evolution of $\psi_0$, defined through the Fourier transform in the angular wavenumber $k$, $\widehat f(k) = (2\pi)^{-1/2} \int f(x)\, e^{-ikx}\, dx$, by $\widehat{\psi(t)}(k) = e^{-i\hbar k^2 t/(2m)}\, \widehat{\psi_0}(k)$; in the convention $\mathcal F f(\xi) = \int f(x)\, e^{-2\pi i x \xi}\, dx$, where $k = 2\pi\xi$, the same evolution is $\mathcal F \psi(t)(\xi) = e^{-2\pi^2 i \hbar \xi^2 t/m}\, \mathcal F \psi_0(\xi)$. Either way $i\hbar\, \partial_t \psi = -\frac{\hbar^2}{2m} \partial_x^2 \psi$. Then for every $t \in \mathbb R$
 
 $$
@@ -24,11 +24,11 @@ Part 2 concerns the uncentered momentum $\int|f'|^2$ of the linked inequality, s
 
 ## Depends on
 
-- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): the inequality whose equality cases part 2 identifies
+- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/uncertainty-principles/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): the inequality whose equality cases part 2 identifies
 
 ## Proof depends on
 
-- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): its proof by integration by parts and the Cauchy–Schwarz inequality, whose equality condition $f' = -2a(x - \mu)f$ with $a > 0$ gives part 2
+- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/uncertainty-principles/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): its proof by integration by parts and the Cauchy–Schwarz inequality, whose equality condition $f' = -2a(x - \mu)f$ with $a > 0$ gives part 2
 
 ## Expansion
 

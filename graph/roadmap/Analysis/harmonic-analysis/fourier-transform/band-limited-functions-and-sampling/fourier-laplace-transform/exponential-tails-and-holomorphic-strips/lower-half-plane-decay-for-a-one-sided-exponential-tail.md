@@ -5,15 +5,15 @@ Let $u:\mathbb R\to\mathbb C$ be Lebesgue measurable, and fix real rates $a<b$ a
 ## Depends on
 
 - [Fourier–Laplace transform](../fourier-laplace.md): the linked convention has $e^{-2\pi i xw}$ and no prefactor. Wherever the integral converges, take $w=z/(2\pi)$ and divide its value by $2\pi$.
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Measurable function](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): use the Lebesgue σ-algebra on the real line and the Borel σ-algebra on the complex plane.
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the exponential envelope makes the complex integral absolutely convergent in the stated region; a default value outside the integrable case is not a boundary value.
+- [Fréchet derivative at a point](../../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Measurable function](../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): use the Lebesgue σ-algebra on the real line and the Borel σ-algebra on the complex plane.
+- [Bochner integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the exponential envelope makes the complex integral absolutely convergent in the stated region; a default value outside the integrable case is not a boundary value.
 
 ## Proof depends on
 
 - [Holomorphy and decay between two exponential tail rates](holomorphy-and-decay-between-two-exponential-tail-rates.md): on the zero left tail one may use any smaller left rate. This puts any fixed compact height band below the stated threshold inside a strip to which the first result applies.
-- [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): for $\eta<a$ the one-sided integral satisfies $|F(z)|\le C/(2\pi(b-\eta))$. It tends to zero uniformly in the real part as $\eta\to-\infty$; the compact band left over is covered by substrip decay.
-- [Upper-half-plane analyticity of a causal linear susceptibility](../../../../../Physics/fields-electromagnetism/causality-and-dispersion-relations/causal-linear-susceptibility-analyticity.md): directly, the real and imaginary parts of $g(t)=u(t)e^{at}$ on the positive ray are causal $L^1\cap L^2$ inputs after zero extension. The response at $-z+ia$, divided by $2\pi$ and recombined by linearity, gives the stated lower-half-plane decay.
+- [Norm of an integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): for $\eta<a$ the one-sided integral satisfies $|F(z)|\le C/(2\pi(b-\eta))$. It tends to zero uniformly in the real part as $\eta\to-\infty$; the compact band left over is covered by substrip decay.
+- [Upper-half-plane analyticity of a causal linear susceptibility](../../../../../../Physics/fields-electromagnetism/causality-and-dispersion-relations/causal-linear-susceptibility-analyticity.md): directly, the real and imaginary parts of $g(t)=u(t)e^{at}$ on the positive ray are causal $L^1\cap L^2$ inputs after zero extension. The response at $-z+ia$, divided by $2\pi$ and recombined by linearity, gives the stated lower-half-plane decay.
 
 ## Sources
 

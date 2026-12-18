@@ -10,7 +10,7 @@ The quotient is evaluated only at nonzero frequency.
 
 - [Conjugate-character scalar formula of the Fourier integral](fourier-integral-apply.md): use the character $x\mapsto e^{i\xi\cdot x}$, with the forward scalar factor $(2\pi)^{-3}$.
 - [Euclidean three-space](../../potential-theory/harmonic-extension-to-a-half-space/r3.md): the radius is the Euclidean norm and the Fourier phase uses the Euclidean inner product.
-- [Radial function](../fourier-transform/fourier-interpolation-in-dimensions-8-and-24/radial.md): the transform is constant on each sphere centered at the origin.
+- [Radial function](../fourier-transform/linear-programming-and-fourier-interpolation/fourier-interpolation-in-dimensions-8-and-24/radial.md): the transform is constant on each sphere centered at the origin.
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): measurability of the radial profile on the nonnegative half-line.
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): the spatial Fourier integral uses three-dimensional Lebesgue volume.
 

@@ -23,12 +23,12 @@ constant quality factor $(\omega_0 / s) / \sigma_\omega(s) = \sqrt{2}\,\omega_0$
 ## Depends on
 
 - [Continuous wavelet transform and Calderón admissibility](continuous-wavelet-transform-and-admissibility.md)
-- [Heisenberg's uncertainty principle in Fourier form](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
+- [Heisenberg's uncertainty principle in Fourier form](../../../Analysis/harmonic-analysis/fourier-transform/uncertainty-principles/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
 
 ## Proof depends on
 
 - [Continuous wavelet transform and Calderón admissibility](continuous-wavelet-transform-and-admissibility.md)
-- [Heisenberg's uncertainty principle in Fourier form](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
+- [Heisenberg's uncertainty principle in Fourier form](../../../Analysis/harmonic-analysis/fourier-transform/uncertainty-principles/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
 
 ## Sources
 

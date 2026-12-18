@@ -17,14 +17,14 @@ In Battle's operator-theoretic proof for orthonormal bases, assuming both moment
 - [Gabor system and Gabor frame operator](gabor-system-and-frame-operator.md)
 - [Necessary density condition for regular Gabor frames](gabor-frame-density-theorem.md)
 - [Equivalence of Riesz bases and exact frames](riesz-basis-exact-frame-equivalence.md)
-- [Heisenberg's uncertainty principle in Fourier form](../fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
+- [Heisenberg's uncertainty principle in Fourier form](../fourier-transform/uncertainty-principles/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
 
 ## Proof depends on
 
 - [Zak transform and unitarity](zak-transform-and-unitarity.md)
 - [Necessary density condition for regular Gabor frames](gabor-frame-density-theorem.md)
 - [Equivalence of Riesz bases and exact frames](riesz-basis-exact-frame-equivalence.md)
-- [Heisenberg's uncertainty principle in Fourier form](../fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
+- [Heisenberg's uncertainty principle in Fourier form](../fourier-transform/uncertainty-principles/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
 
 ## Sources
 
