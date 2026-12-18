@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinTwoSatDefs
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Algorithms.SAT.DPLL.Solver
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
@@ -46,6 +47,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinTwoSat
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Logic.LegacyPL
+open Cslib.Algorithms.SAT.DPLL (clauseSatisfied clauseSatisfied_eq_true_iff)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
@@ -54,39 +56,33 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-- The certificate: the variables set to true, and one mark per clause. -/
 private abbrev Certificate := List ℕ × List Bool
 
-/-- The literal `(x, b)` holds under the assignment that sets exactly the variables of `T` to
-true: `x ∈ T` exactly when `b` is true. -/
-private def litHolds (T : List ℕ) (l : ℕ × Bool) : Bool :=
-  (T.any fun t => decide (t = l.1)) == l.2
-
-/-- A clause holds when one of its literals does. -/
-private def clauseHolds (T : List ℕ) (c : CNFClause) : Bool :=
-  c.any (litHolds T)
-
 /-- A clause has at most two literals, each with a variable below `n`. -/
 private def clauseOk (n : ℕ) (c : CNFClause) : Bool :=
   decide (c.length ≤ 2) && c.all fun l => decide (l.1 < n)
 
 /-- The check of a certificate `(T, M)` against a decoded instance `(n, φ, K)`: every clause has
-at most two literals with variables below `n`, `M` marks exactly the clauses that hold, and at
-most `K` clauses are marked. -/
+at most two literals with variables below `n`, `M` marks exactly the clauses that hold when the
+variables in `T` are true and all others false, and at most `K` clauses are marked. -/
 private def check (i : MinTwoSatInstance) (c : Certificate) : Bool :=
   i.2.1.all (clauseOk i.1) &&
     (decide (i.2.1.length = c.2.length) &&
-      (i.2.1.zip c.2).all fun p => p.2 == clauseHolds c.1 p.1) &&
+      (i.2.1.zip c.2).all fun p =>
+        p.2 == clauseSatisfied (fun x => c.1.any fun t => decide (t = x)) p.1) &&
     decide (c.2.count true ≤ i.2.2)
 
-/-- `clauseHolds` reads a clause under an assignment `v` that agrees with `T` on the variables of
-the clause. -/
-private theorem clauseHolds_iff {T : List ℕ} {v : ℕ → Bool} {c : CNFClause}
-    (h : ∀ l ∈ c, l.1 ∈ T ↔ v l.1 = true) :
-    clauseHolds T c = true ↔ CNFClause.Satisfies v c := by
-  simp only [clauseHolds, List.any_eq_true, CNFClause.satisfies_def]
-  refine exists_congr fun l => and_congr_right fun hl => ?_
-  have hv : (T.any fun t => decide (t = l.1)) = v l.1 := by
-    rw [Bool.eq_iff_iff, List.any_eq_true, ← h l hl]
+/-- A clause has the same truth value under two assignments that agree on its variables. -/
+private theorem satisfies_iff_of_agree {c : CNFClause} {σ τ : ℕ → Bool}
+    (h : ∀ l ∈ c, σ l.1 = τ l.1) : c.Satisfies σ ↔ c.Satisfies τ := by
+  have hv : ∀ x ∈ CNF.vars [c], σ x = τ x := by
+    intro x hx
+    obtain ⟨c', hc', b, hb⟩ := CNF.mem_vars.mp hx
+    rw [List.mem_singleton] at hc'
+    subst hc'
+    exact h (x, b) hb
+  have e : ∀ v : ℕ → Bool, CNF.Satisfies v [c] ↔ c.Satisfies v := fun v => by
     simp
-  simp only [litHolds, hv, beq_iff_eq]
+  rw [← e, ← e]
+  exact ⟨CNF.satisfies_congr hv, CNF.satisfies_congr fun x hx => (hv x hx).symm⟩
 
 /-- The number of `true` entries of a list of Booleans is the number of its positions that hold
 `true`. -/
@@ -122,15 +118,18 @@ private theorem check_sound {i : MinTwoSatInstance} {c : Certificate}
     have hz : j < (φ.zip M).length := by simp only [List.length_zip]; omega
     have hmem := List.getElem_mem hz
     rw [List.getElem_zip] at hmem
-    have hMj : M[j] = clauseHolds T φ[j] := by simpa using hM _ hmem
-    have hvar : ∀ l ∈ φ[j], l.1 ∈ T ↔
-        ((List.range n).map fun x => decide (x ∈ T)).getD l.1 false = true := by
+    have hMj : M[j] = clauseSatisfied (fun x => T.any fun t => decide (t = x)) φ[j] := by
+      simpa using hM _ hmem
+    have hagree : ∀ l ∈ φ[j], (T.any fun t => decide (t = l.1)) =
+        ((List.range n).map fun x => decide (x ∈ T)).getD l.1 false := by
       intro l hl
-      have hl' : l.1 < n := ((hwf _ (List.getElem_mem hj)).2 l hl)
+      have hl' : l.1 < n := (hwf _ (List.getElem_mem hj)).2 l hl
+      rw [Bool.eq_iff_iff]
       simp [List.getD_eq_getElem?_getD, hl']
     simp only [List.getD_eq_getElem _ _ hj, Finset.mem_map, Finset.mem_filter, Finset.mem_univ,
       true_and, Fin.valEmbedding_apply]
-    rw [← clauseHolds_iff hvar, ← hMj]
+    rw [← satisfies_iff_of_agree (σ := fun x => T.any fun t => decide (t = x)) hagree,
+      ← clauseSatisfied_eq_true_iff, ← hMj]
     constructor
     · intro hm
       exact ⟨⟨j, hj'⟩, hm, rfl⟩
@@ -141,26 +140,32 @@ private theorem check_sound {i : MinTwoSatInstance} {c : Certificate}
 clauses of `φ` that hold. -/
 private def certificateOf (φ : CNF) (v : ℕ → Bool) : Certificate :=
   ((φ.flatMap fun c => c.map Prod.fst).filter v,
-    φ.map (clauseHolds ((φ.flatMap fun c => c.map Prod.fst).filter v)))
+    φ.map (clauseSatisfied fun x =>
+      ((φ.flatMap fun c => c.map Prod.fst).filter v).any fun t => decide (t = x)))
 
-/-- On the variables of `φ`, the certificate of `v` agrees with `v`. -/
-private theorem mem_certificateOf_fst {φ : CNF} {v : ℕ → Bool} {c : CNFClause} (hc : c ∈ φ)
-    {l : ℕ × Bool} (hl : l ∈ c) : l.1 ∈ (certificateOf φ v).1 ↔ v l.1 = true := by
-  simp only [certificateOf, List.mem_filter, List.mem_flatMap, List.mem_map]
-  exact ⟨fun h => h.2, fun h => ⟨⟨c, hc, l, hl, rfl⟩, h⟩⟩
+/-- On the variables of `φ`, the assignment that the certificate of `v` describes agrees with
+`v`. -/
+private theorem certificateOf_agree {φ : CNF} {v : ℕ → Bool} {c : CNFClause} (hc : c ∈ φ)
+    {l : ℕ × Bool} (hl : l ∈ c) :
+    ((certificateOf φ v).1.any fun t => decide (t = l.1)) = v l.1 := by
+  rw [Bool.eq_iff_iff, List.any_eq_true]
+  simp only [certificateOf, List.mem_filter, List.mem_flatMap, List.mem_map, decide_eq_true_eq]
+  exact ⟨fun ⟨t, ⟨_, ht⟩, e⟩ => e ▸ ht, fun h => ⟨l.1, ⟨⟨c, hc, l, hl, rfl⟩, h⟩, rfl⟩⟩
 
 /-- **Completeness.** A well-formed instance with an assignment that satisfies at most `K`
 clauses passes the certificate of that assignment. -/
 private theorem check_complete {i : MinTwoSatInstance} (hw : WellFormed i) {assign : List Bool}
-    {S : Finset ℕ} (hS : S ⊆ Finset.range i.2.1.length) (hcard : S.card ≤ i.2.2)
+    {S : Finset ℕ} (hcard : S.card ≤ i.2.2)
     (hsat : ∀ j < i.2.1.length,
       CNFClause.Satisfies (fun x => assign.getD x false) (i.2.1.getD j []) ↔ j ∈ S) :
     check i (certificateOf i.2.1 fun x => assign.getD x false) = true := by
   obtain ⟨n, φ, K⟩ := i
-  dsimp only at hw hS hcard hsat ⊢
-  have hholds : ∀ c ∈ φ, clauseHolds (certificateOf φ fun x => assign.getD x false).1 c = true ↔
-      CNFClause.Satisfies (fun x => assign.getD x false) c :=
-    fun c hc => clauseHolds_iff fun l hl => mem_certificateOf_fst hc hl
+  dsimp only at hw hcard hsat ⊢
+  have hholds : ∀ c ∈ φ, clauseSatisfied (fun x =>
+      (certificateOf φ fun x => assign.getD x false).1.any fun t => decide (t = x)) c = true ↔
+      CNFClause.Satisfies (fun x => assign.getD x false) c := fun c hc => by
+    rw [clauseSatisfied_eq_true_iff]
+    exact satisfies_iff_of_agree fun l hl => certificateOf_agree hc hl
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
   refine ⟨⟨fun c hc => ?_, ?_, ?_⟩, ?_⟩
   · simp only [clauseOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
@@ -220,19 +225,20 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 private theorem litHoldsRaw_eq {Tw lb : List Bool} {T : List ℕ} {l : ℕ × Bool}
     (hT : bitDecode Tw = some T) (hl : bitDecode lb = some l) :
-    litHoldsRaw Tw lb = litHolds T l := by
+    litHoldsRaw Tw lb = ((T.any fun t => decide (t = l.1)) == l.2) := by
   obtain ⟨x, b⟩ := l
   obtain ⟨hx, hb⟩ := decode_pair_fields hl
-  simp only [litHoldsRaw, litHolds, bool_eq_of_decode hb, List.headD_cons]
+  simp only [litHoldsRaw, bool_eq_of_decode hb, List.headD_cons]
   rw [anyF_decode hT (Q := fun t => decide (t = x))]
   intro tb t ht
   rw [(Option.some.inj ht : decodeNat tb = t), (Option.some.inj hx : decodeNat (firstFrame lb) = x)]
 
 private theorem markOkRaw_eq {Tw cb mb : List Bool} {T : List ℕ} {c : CNFClause} {m : Bool}
     (hT : bitDecode Tw = some T) (hc : bitDecode cb = some c) (hm : bitDecode mb = some m) :
-    markOkRaw Tw cb mb = (m == clauseHolds T c) := by
-  simp only [markOkRaw, bool_eq_of_decode hm, List.headD_cons, clauseHolds]
+    markOkRaw Tw cb mb = (m == clauseSatisfied (fun x => T.any fun t => decide (t = x)) c) := by
+  simp only [markOkRaw, bool_eq_of_decode hm, List.headD_cons]
   rw [anyF_decode hc (fun lb l hl => litHoldsRaw_eq hT hl)]
+  rfl
 
 private theorem clauseOkRaw_eq {Nb cb : List Bool} {c : CNFClause}
     (hc : bitDecode cb = some c) : clauseOkRaw Nb cb = clauseOk (decodeNat Nb) c := by
@@ -380,7 +386,8 @@ private theorem length_certificateOf_le {x : List Bool} {i : MinTwoSatInstance}
   have hφlen : φ.length ≤ Fp.length :=
     Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hFp
   have he : bitEncode (certificateOf φ v) =
-      delimit (bitEncode T) ++ bitEncode (φ.map (clauseHolds T)) := rfl
+      delimit (bitEncode T) ++
+        bitEncode (φ.map (clauseSatisfied fun x => T.any fun t => decide (t = x))) := rfl
   rw [he]
   simp only [List.length_append, length_delimit, length_bitEncode_bits, List.length_map]
   set X := 2 * Np.length + 1 + (2 * Fp.length + 1 + Kp.length) + 1 with hX
@@ -401,11 +408,11 @@ public theorem minTwoSat_mem_NP :
   | some i =>
     simp only [minTwoSatDec, hx, decide_eq_true_eq]
     constructor
-    · rintro ⟨hw, assign, -, S, hS, hcard, hsat⟩
+    · rintro ⟨hw, assign, -, S, -, hcard, hsat⟩
       refine ⟨bitEncode (certificateOf i.2.1 fun x => assign.getD x false), ?_, ?_⟩
       · simpa using length_certificateOf_le hx hw _
       · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hS hcard hsat
+        exact check_complete hw hcard hsat
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := Certificate) w with
       | none => simp [verify_of_decode_none_right hw] at hv
