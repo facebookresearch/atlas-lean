@@ -147281,6 +147281,7 @@
 "MathlibExt.Probability.firstSuccessLaw": "39099540864de765",
 "MathlibExt.Probability.firstSuccessLaw_succ_apply": "20a47792782c2e9d",
 "MathlibExt.Probability.firstSuccessLaw_zero": "719c371246930576",
+"MathlibExt.Probability.four_stratum_shape_gauge": "d70e2db6e95b23a3",
 "MathlibExt.Probability.gaussianFamily": "9b4eba61f7f47e3f",
 "MathlibExt.Probability.generatorPseudoInv": "c65225590d2aafc5",
 "MathlibExt.Probability.generator_archimedeanCopula": "2a1e0032ab1e1f43",
