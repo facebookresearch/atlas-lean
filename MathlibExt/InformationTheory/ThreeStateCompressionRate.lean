@@ -123,7 +123,8 @@ private lemma lower {W : Type*} [Fintype W] (n : ℕ) (p : W → ℝ) (pos : ∀
     rw [← e];gcongr;linarith [(Nat.cast_nonneg n : (0:ℝ)≤n)]
   linarith
 
-/-- **The optimal binary description of a three-state Markov path has rate one bit per step.**
+/-- **One explicit three-state Markov chain has optimal one-to-one compression rate one bit
+per step.**
 Start from any law on three states. The transition rows are $(1/2,1/4,1/4)$, $(0,1/2,1/2)$
 and $(1,0,0)$. For the initial state and $n$ subsequent states, the infimum mean length
 among binary descriptions injective on possible paths lies between $n-4$ and $n+3$ bits.
