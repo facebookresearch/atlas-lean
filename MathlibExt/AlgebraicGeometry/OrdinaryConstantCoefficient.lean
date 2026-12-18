@@ -15,8 +15,9 @@ public import MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficientModels
 Given two inputs, the normalization witness `C : ConstantRingSource A N` for the
 shuffle normalization of a constant ring and the comparison functor's compatibility
 data `J : OrdinaryModuleSource A N C`, the native comparison `J.functor` from
-ordinary module complexes to DG modules is a DG quasi-equivalence. Both inputs are
-hypotheses of the theorem; their constructions remain wanted.
+ordinary module complexes to DG modules is a DG quasi-equivalence. The theorem takes both witnesses
+as inputs: `ordinary_constant_ring_source` constructs `C`, and `ordinary_constant_module_source`
+constructs `J` for any such `C`.
 
 Source for the degree-zero DG comparison: Bernhard Keller, *Deriving DG categories*,
 Section 2.1.
