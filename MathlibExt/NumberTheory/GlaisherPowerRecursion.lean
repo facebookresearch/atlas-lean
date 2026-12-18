@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import all MathlibExt.NumberTheory.ArithmeticFunction.FourTriangularNumbers
-import all MathlibExt.NumberTheory.GlaisherPartitionSigmaConvolutionModFive
+import MathlibExt.NumberTheory.ArithmeticFunction.FourTriangularNumbers
+import MathlibExt.NumberTheory.GlaisherPartitionSigmaConvolutionModFive
 import MathlibExt.NumberTheory.SumSquares.JacobiFourSquares
 import MathlibExt.NumberTheory.SquareRepresentationCongruences
 import MathlibExt.NumberTheory.TriangularRepresentationWindow
@@ -38,138 +38,18 @@ open scoped ArithmeticFunction.sigma
 namespace MetaMathlibExt
 namespace GlaisherPower
 
-open FourTriangular
-
 noncomputable section
 
 private def pairs (n : ℕ) := n.divisorsAntidiagonal.filter fun p => Odd p.2
 
-private lemma mem_pairs {n a x : ℕ} :
-    (a, x) ∈ pairs n ↔ 0 < a ∧ 0 < x ∧ a * x = n ∧ Odd x := by
-  simp only [pairs, mem_filter, Nat.mem_divisorsAntidiagonal]
-  constructor
-  · rintro ⟨⟨rfl, h⟩, ho⟩
-    exact ⟨Nat.pos_of_ne_zero (left_ne_zero_of_mul h),
-      Nat.pos_of_ne_zero (right_ne_zero_of_mul h), rfl, ho⟩
-  · rintro ⟨ha, hx, rfl, ho⟩
-    exact ⟨⟨rfl, (Nat.mul_pos ha hx).ne'⟩, ho⟩
-
 private def oddSeries (k : ℕ) : PowerSeries ℤ :=
   PowerSeries.mk fun n => ∑ p ∈ pairs n, (p.1 : ℤ) ^ k
 
-private lemma coeff_odd_sq (n : ℕ) :
-    coeff n (oddSeries 1 ^ 2) = ∑ q ∈ ftnOddQuad n, (q.1 : ℤ) * q.2.2.1 := by
-  rw [sq, coeff_mul]
-  simp only [oddSeries, coeff_mk, pow_one, sum_mul]
-  simp only [mul_sum]
-  simp_rw [← sum_product']
-  rw [sum_sigma']
-  apply sum_nbij' (fun p => (p.2.1.1, p.2.1.2, p.2.2))
-    (fun q => ⟨(q.1 * q.2.1, q.2.2.1 * q.2.2.2), ((q.1, q.2.1), q.2.2)⟩)
-  · rintro ⟨⟨i, j⟩, ⟨a, x⟩, ⟨b, y⟩⟩ h
-    simp only [mem_sigma, mem_antidiagonal, mem_product, mem_pairs] at h
-    obtain ⟨h, ⟨ha, hx, rfl, hxo⟩, hb, hy, rfl, hyo⟩ := h
-    exact (ftn_mem_oddQuad ..).mpr ⟨ha, hx, hb, hy, h, hxo, hyo⟩
-  · rintro ⟨a, x, b, y⟩ h
-    obtain ⟨ha, hx, hb, hy, he, hxo, hyo⟩ := (ftn_mem_oddQuad ..).mp h
-    exact mem_sigma.mpr ⟨mem_antidiagonal.mpr he, mem_product.mpr
-      ⟨mem_pairs.mpr ⟨ha, hx, rfl, hxo⟩, mem_pairs.mpr ⟨hb, hy, rfl, hyo⟩⟩⟩
-  · rintro ⟨⟨i, j⟩, ⟨a, x⟩, ⟨b, y⟩⟩ h
-    simp only [mem_sigma, mem_product, mem_pairs] at h
-    obtain ⟨_, ⟨_, _, rfl, _⟩, _, _, rfl, _⟩ := h
-    rfl
-  · exact fun _ _ => rfl
-  · exact fun _ _ => rfl
-
--- For equal cofactors split the divisor d into two positive parts in d - 1 ways.
-private lemma equal_cofactors (n : ℕ) :
-    ∑ q ∈ ftnOddQuad n with q.2.1 = q.2.2.2, ((q.1 + q.2.2.1 : ℕ) : ℤ) ^ 2 =
-      ∑ p ∈ pairs n, ((p.1 : ℤ) - 1) * (p.1 : ℤ) ^ 2 := by
-  trans ∑ t ∈ (pairs n).sigma (fun p => Ico 1 p.1), (t.1.1 : ℤ) ^ 2
-  · apply sum_nbij' (fun q => ⟨(q.1 + q.2.2.1, q.2.1), q.1⟩)
-      (fun t => (t.2, t.1.2, t.1.1 - t.2, t.1.2))
-    · rintro ⟨a, x, b, y⟩ h
-      simp only [mem_filter, ftn_mem_oddQuad] at h
-      obtain ⟨⟨ha, hx, hb, _, he, ho, _⟩, rfl⟩ := h
-      dsimp only
-      exact mem_sigma.mpr ⟨mem_pairs.mpr ⟨by omega, hx, by rwa [add_mul], ho⟩,
-        mem_Ico.mpr ⟨ha, show a < a + b by omega⟩⟩
-    · rintro ⟨⟨d, x⟩, a⟩ h
-      simp only [mem_sigma, mem_pairs, mem_Ico] at h
-      obtain ⟨⟨_, hx, he, ho⟩, ha, hd⟩ := h
-      dsimp only
-      exact mem_filter.mpr ⟨(ftn_mem_oddQuad ..).mpr ⟨ha, hx, by omega, hx,
-        by rw [← add_mul, Nat.add_sub_of_le hd.le, he], ho, ho⟩, rfl⟩
-    · rintro ⟨a, x, b, y⟩ h
-      simp only [mem_filter] at h
-      simp [h.2]
-    · rintro ⟨⟨d, x⟩, a⟩ h
-      have ha : a < d := (mem_Ico.mp (mem_sigma.mp h).2).2
-      simp [Nat.add_sub_of_le ha.le]
-    · exact fun _ _ => rfl
-  · rw [sum_sigma]
-    refine sum_congr rfl ?_
-    rintro ⟨d, x⟩ h
-    have hd := (mem_pairs.mp h).1
-    simp [Nat.card_Ico, Nat.cast_sub hd]
-
--- With equal divisors there are (x - 1) / 2 odd-even splittings of the cofactor x.
-private lemma equal_divisors (n : ℕ) :
-    2 * ∑ q ∈ ftnLiouvilleTriples n with q.2.2.1 = q.1, (q.1 : ℤ) ^ 2 =
-      ∑ p ∈ pairs n, ((p.2 : ℤ) - 1) * (p.1 : ℤ) ^ 2 := by
-  have h : (∑ q ∈ ftnLiouvilleTriples n with q.2.2.1 = q.1, (q.1 : ℤ) ^ 2) =
-      ∑ t ∈ (pairs n).sigma (fun p => range (p.2 / 2)), (t.1.1 : ℤ) ^ 2 := by
-    apply sum_nbij' (fun q => ⟨(q.1, q.2.1 + q.2.2.2), q.2.1 / 2⟩)
-      (fun t => (t.1.1, 2 * t.2 + 1, t.1.1, t.1.2 - (2 * t.2 + 1)))
-    · rintro ⟨a, x, b, y⟩ h
-      simp only [mem_filter, ftn_mem_liouvilleTriples, Nat.odd_iff, Nat.even_iff] at h
-      obtain ⟨⟨ha, hx, _, hy, he, hxo, hye⟩, rfl⟩ := h
-      dsimp only
-      exact mem_sigma.mpr ⟨mem_pairs.mpr ⟨ha, by omega, by rwa [mul_add],
-        Nat.odd_iff.mpr (by omega)⟩, mem_range.mpr (show x / 2 < (x + y) / 2 by omega)⟩
-    · rintro ⟨⟨d, x⟩, a⟩ h
-      simp only [mem_sigma, mem_pairs, mem_range, Nat.odd_iff] at h
-      obtain ⟨⟨hd, _, he, ho⟩, ha⟩ := h
-      dsimp only
-      exact mem_filter.mpr ⟨(ftn_mem_liouvilleTriples ..).mpr ⟨hd, by omega, hd, by omega,
-        by rw [← mul_add, Nat.add_sub_of_le (by omega), he], ⟨a, rfl⟩,
-        Nat.even_iff.mpr (by omega)⟩, rfl⟩
-    · rintro ⟨a, x, b, y⟩ h
-      simp only [mem_filter, ftn_mem_liouvilleTriples, Nat.odd_iff] at h
-      have hx := h.1.2.2.2.2.2.1
-      simp [h.2, show 2 * (x / 2) + 1 = x by omega]
-    · rintro ⟨⟨d, x⟩, a⟩ h
-      have ha : a < x / 2 := mem_range.mp (mem_sigma.mp h).2
-      simp [Nat.add_sub_of_le (by omega : 2 * a + 1 ≤ x), show (2*a + 1) / 2 = a by omega]
-    · exact fun _ _ => rfl
-  rw [h, sum_sigma, mul_sum]
-  refine sum_congr rfl ?_
-  rintro ⟨d, x⟩ hp
-  have ho := Nat.odd_iff.mp (mem_pairs.mp hp).2.2.2
-  simp only [sum_const, card_range, nsmul_eq_mul, ← mul_assoc]
-  congr 1
-  omega
-
 private lemma odd_sq (n : ℕ) :
     4 * coeff n (oddSeries 1 ^ 2) = coeff n (oddSeries 3) - n * coeff n (oddSeries 1) := by
-  have hadd := ftn_oddQuad_sum_add_decomp n (fun z => z ^ 2)
-  have hsub := ftn_oddQuad_sum_sub_decomp n (fun z => z ^ 2) (by intro z; ring)
-  have hshift := ftn_liouvilleTriples_shift n (fun z => z ^ 2)
-  simp only [zero_pow (by decide : 2 ≠ 0), zero_mul, zero_add] at hsub
-  rw [coeff_odd_sq, mul_sum]
-  calc
-    _ = (∑ q ∈ ftnOddQuad n, ((q.1 + q.2.2.1 : ℕ) : ℤ) ^ 2) -
-        ∑ q ∈ ftnOddQuad n, ((q.1 : ℤ) - q.2.2.1) ^ 2 := by
-      rw [← sum_sub_distrib]
-      exact sum_congr rfl fun _ _ => by push_cast; ring
-    _ = (∑ p ∈ pairs n, ((p.1 : ℤ) - 1) * (p.1 : ℤ) ^ 2) -
-        ∑ p ∈ pairs n, ((p.2 : ℤ) - 1) * (p.1 : ℤ) ^ 2 := by
-      rw [hadd, hsub, hshift, ← equal_cofactors, ← equal_divisors]; ring
-    _ = _ := by
-      simp only [oddSeries, coeff_mk, mul_sum, ← sum_sub_distrib]
-      refine sum_congr rfl ?_
-      rintro ⟨d, x⟩ hp
-      rw [← (mem_pairs.mp hp).2.2.1]; push_cast; ring
+  rw [sq, coeff_mul]
+  simp only [oddSeries, coeff_mk, pow_one]
+  exact FourTriangular.odd_cofactor_convolution n
 
 private def sig (k : ℕ) : PowerSeries ℤ := PowerSeries.mk fun n => (σ k n : ℤ)
 
@@ -220,18 +100,19 @@ private lemma odd_double (k n : ℕ) :
   symm
   apply sum_nbij' (fun p => (2 * p.1, p.2)) (fun p => (p.1 / 2, p.2))
   · rintro ⟨d, x⟩ h
-    obtain ⟨hd, hx, rfl, ho⟩ := mem_pairs.mp h
-    exact mem_pairs.mpr ⟨by positivity, hx, mul_assoc .., ho⟩
+    simp only [pairs, mem_filter, Nat.mem_divisorsAntidiagonal] at h ⊢
+    exact ⟨⟨by rw [mul_assoc, h.1.1], by omega⟩, h.2⟩
   · rintro ⟨d, x⟩ h
-    obtain ⟨hd, hx, he, ho⟩ := mem_pairs.mp h
+    simp only [pairs, mem_filter, Nat.mem_divisorsAntidiagonal] at h ⊢
+    obtain ⟨⟨he, hn⟩, ho⟩ := h
     have heven : 2 ∣ d := (Nat.prime_two.dvd_mul.mp (show 2 ∣ d*x by rw [he]; simp)).resolve_right
       (by rw [Nat.odd_iff] at ho; omega)
-    exact mem_pairs.mpr ⟨show 0 < d / 2 by omega, hx,
-      Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (by
-        rw [← mul_assoc, Nat.mul_div_cancel' heven, he]), ho⟩
+    exact ⟨⟨Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (by
+      rw [← mul_assoc, Nat.mul_div_cancel' heven, he]), by omega⟩, ho⟩
   · rintro ⟨d, x⟩ _; simp
   · rintro ⟨d, x⟩ h
-    obtain ⟨_, _, he, ho⟩ := mem_pairs.mp h
+    simp only [pairs, mem_filter, Nat.mem_divisorsAntidiagonal] at h
+    obtain ⟨⟨he, _⟩, ho⟩ := h
     have heven : 2 ∣ d := (Nat.prime_two.dvd_mul.mp (show 2 ∣ d*x by rw [he]; simp)).resolve_right
       (by rw [Nat.odd_iff] at ho; omega)
     simp [Nat.mul_div_cancel' heven]
