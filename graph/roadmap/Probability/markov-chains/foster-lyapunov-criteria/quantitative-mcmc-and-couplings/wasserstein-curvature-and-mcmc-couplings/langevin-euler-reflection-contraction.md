@@ -52,13 +52,12 @@ For a related convergence bound rather than a pairwise contraction statement, se
 
 ## Proof depends on
 
+
 - [Exact coalescence probability of reflection-coupled Gaussians](reflection-coupling-maximal-gaussian-coalescence.md)
 - [Distance after one reflection-maximal Gaussian step](reflection-maximal-gaussian-step-distance-bounds.md), for $\hat\beta=0$ and the lower bound on $\hat\alpha$ (Lemma 2.7 (i) and (ii)).
 - [Wasserstein contraction of Markov kernels](wasserstein-contraction-of-markov-kernels.md)
-
-## Expansion
-
-- Add pages, each with its source, for the drift bounds (iv) and (v) of Lemma 2.7, which follow from the Lipschitz and contractivity conditions on the drift and are used in the proof of the contraction.
+- [Global mean distance drift of reflection-coupled Euler steps](euler-global-mean-distance-drift.md)
+- [Mean distance drift at large separation for reflection-coupled Euler steps](euler-large-separation-distance-drift.md)
 
 ## Sources
 
