@@ -24,4 +24,4 @@
 
 ## Sources
 
-- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Chapter 1, equations (1.127)–(1.128) and (1.133), p. 24; Lemma 3.21 and Theorem 3.22, pp. 151–152. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
+- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Chapter 1, equations (1.127)–(1.128) and (1.133), pp. 23–24; Lemma 3.21 and Theorem 3.22, pp. 151–152. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
