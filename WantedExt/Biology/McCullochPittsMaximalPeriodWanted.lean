@@ -22,11 +22,11 @@ public import Mathlib.SetTheory.Cardinal.Finite
 A McCulloch–Pitts network on `n` neurons without external input updates all neurons at once,
 each by a linear threshold function of the current state, so it is a map from `Fin n → Bool` to
 itself. Its states can all lie on one cycle only if that cycle has length `2 ^ n`. An explicit map
-`Φ n`, which complements the longest alternating prefix of a state into the complement of its last
-bit, runs through all `2 ^ n` states in one cycle, and each of its coordinates is a linear
-threshold function with integer weights given by a recursion in `n`. For two, three and four
-neurons the networks with this maximal period, and their classes under renaming neurons and
-complementing bits, have been counted.
+`Φ n`, which sets every bit of the longest alternating prefix of a state to the complement of the
+last bit of that prefix, runs through all `2 ^ n` states in one cycle, and each of its coordinates
+is a linear threshold function with integer weights given by a recursion in `n`. For two, three
+and four neurons the networks with this maximal period, and their classes under renaming neurons
+and complementing bits, have been counted.
 
 The statement takes `Φ`, the weights, linear threshold functions, full-period networks and their
 isomorphism as given by their defining equations, and uses Mathlib's `Function.minimalPeriod`.
@@ -45,7 +45,7 @@ $w_1, \dots, w_n$ and $\theta$ such that $f(x) = 1$ exactly when $\sum_j w_j x_j
 is, $f(x) = H(\sum_j w_j x_j - \theta)$ with $H(d) = 1$ for $d \ge 0$ and $H(d) = 0$ for $d < 0$.
 A *full-period McCulloch–Pitts network* on $n$ neurons is a map
 $F : \{0, 1\}^n \to \{0, 1\}^n$ whose $n$ coordinates are linear threshold functions and under
-whose iteration every state has least period $2^n$, so that the $2^n$ states form one cycle. Two
+whose iteration every state has least period $2^n$, that is, the $2^n$ states form one cycle. Two
 such networks $F$ and $G$ are *isomorphic* if $G \circ g = g \circ F$ for a map $g$ that permutes
 the coordinates and then complements some of them.
 
@@ -53,32 +53,32 @@ Let $\Phi_n : \{0, 1\}^n \to \{0, 1\}^n$ be given, for $n \ge 1$, by
 $\Phi_n(x)_i = \overline{x_m}$ for $1 \le i \le m$ and $\Phi_n(x)_i = x_i$ for $m < i \le n$, where
 $m$ is the largest index such that $x_1, \dots, x_m$ alternate, that is, $x_k \ne x_{k+1}$ for
 $1 \le k < m$. Let integers $w_{n,i,j}$ and $\theta_{n,i}$, for $1 \le i, j \le n$, be given by
-$w_{1,1,1} = -1$, $\theta_{1,1} = 0$ and, for $n \ge 2$: $w_{n,n,j} = 1$ if $j \not\equiv n$,
-$w_{n,n,j} = -1$ if $j \equiv n \pmod 2$ and $j < n$, $w_{n,n,n} = n - 2$,
+$w_{1,1,1} = -1$, $\theta_{1,1} = 0$ and, for $n \ge 2$: $w_{n,n,j} = 1$ if
+$j \not\equiv n \pmod 2$, $w_{n,n,j} = -1$ if $j \equiv n \pmod 2$ and $j < n$, $w_{n,n,n} = n - 2$,
 $\theta_{n,n} = \lfloor n/2 \rfloor$; $w_{n,n-1,j} = w_{n-1,n-1,j}$ for $j \le n - 2$,
 $w_{n,n-1,n-1} = w_{n-1,n-1,n-1} + 1$, $w_{n,n-1,n} = -1$, $\theta_{n,n-1} = \theta_{n-1,n-1}$; and,
 for $i \le n - 2$, $w_{n,i,j} = w_{n-1,i,j} + w_{n-2,i,j}$ for $j \le n - 2$,
 $w_{n,i,n-1} = w_{n-1,i,n-1}$, $w_{n,i,n} = -1$ and
 $\theta_{n,i} = \theta_{n-1,i} + \theta_{n-2,i} - 1$. Then:
 
-1. $\Phi_n(\overline{x}) = \overline{\Phi_n(x)}$ for every $n$ and $x$, where $\overline{x}$
-   complements every bit; $\Phi_1(0) = 1$; and, for $n \ge 2$,
+1. $\Phi_n(\overline{x}) = \overline{\Phi_n(x)}$ for every $n$ (trivially for $n = 0$) and every
+   $x$, where $\overline{x}$ complements every bit; $\Phi_1(0) = 1$; and, for $n \ge 2$,
    $\Phi_n(x_1, \dots, x_{n-1}, 0) = (1, \dots, 1)$ if $(x_1, \dots, x_{n-1}, 0)$ equals
    $(\dots, 1, 0, 1, 0)$, the alternating vector ending in $0$, and
    $(\Phi_{n-1}(x_1, \dots, x_{n-1}), 0)$ otherwise;
-2. for $n \ge 1$, every state has least period $2^n$ under $\Phi_n$; the states $\Phi_n^t(0)$ for
-   $0 \le t < 2^n$ are pairwise distinct; and $\Phi_n^{2^n - 1}(0)$ equals $(\dots, 0, 1, 0, 1)$,
-   the alternating vector ending in $1$;
+2. for $n \ge 1$, every state has least period $2^n$ under $\Phi_n$; writing $0$ for the all-zero
+   state $(0, \dots, 0)$, the states $\Phi_n^t(0)$ for $0 \le t < 2^n$ are pairwise distinct; and
+   $\Phi_n^{2^n - 1}(0)$ equals $(\dots, 0, 1, 0, 1)$, the alternating vector ending in $1$;
 3. for $n \ge 1$ and $1 \le i \le n$, $\Phi_n(x)_i = H(\sum_j w_{n,i,j} x_j - \theta_{n,i})$ for
-   every $x$, so each coordinate of $\Phi_n$ is a linear threshold function and $\Phi_n$ is a
+   every $x$; each coordinate of $\Phi_n$ is a linear threshold function; and $\Phi_n$ is a
    full-period McCulloch–Pitts network on $n$ neurons;
 4. there are exactly $2$ full-period McCulloch–Pitts networks on two neurons; exactly $48$ on
    three neurons, in $2$ isomorphism classes of $24$ networks each; and exactly $9984$ on four
    neurons, in $56$ isomorphism classes.
 
-Source: [V. Chvátal and M. Goldsmith, *Can brains generate random numbers?* (§3, the definition
-of $\Phi_n$, its properties (2)–(4), Theorems 1 and 2 and the construction of the weights, and
-§4)][chvatal2012brains]. -/
+Source: [V. Chvátal and M. Goldsmith, *Can brains generate random numbers?* (§1 and §2, the
+networks and their period; §3, the definition of $\Phi_n$, its properties (2)–(4), Theorems 1
+and 2 and the construction of the weights; and §4)][chvatal2012brains]. -/
 theorem_wanted mcculloch_pitts_maximal_period
     (Φ : (n : ℕ) → (Fin n → Bool) → (Fin n → Bool))
     (hΦ : ∀ (n : ℕ) (x : Fin n → Bool) (k : Fin n),
