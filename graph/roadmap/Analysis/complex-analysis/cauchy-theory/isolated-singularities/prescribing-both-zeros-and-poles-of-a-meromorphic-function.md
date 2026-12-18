@@ -8,7 +8,7 @@ There is a meromorphic function on $U$ whose zeros are precisely the points $a\i
 
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md): the ambient set is open and connected.
 - [Every infinite subset of a compact space has a limit point](../../../../Topology/compactness/compact-implies-limit-point-compact.md): a limit point of either prescribed set is a point every neighborhood of which meets that set away from the point itself; the exclusion applies only in $U$.
-- [Meromorphic functions in the unit disc](../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphicity is local on discs: away from the isolated poles the function is holomorphic.
+- [Meromorphic function on a region](meromorphic-function-on-a-region.md): the function is holomorphic on $U$ except for poles.
 - [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): use the multiplicity of $f=0$ at a zero; a pole has order $m$ when the reciprocal extends with a zero of order $m$.
 
 ## Proof depends on
