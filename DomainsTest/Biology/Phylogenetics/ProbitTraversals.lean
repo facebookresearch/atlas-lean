@@ -48,5 +48,11 @@ example (X : Fin 3 → Fin 2 → ℝ) (m : Fin 2 → ℝ) :
     ∀ a ∈ (twoPass fork X m 2).value, 0 < a.2.variance :=
   probit_tip_variance good.1 X m (by norm_num)
 
+-- The right subtree has variance 3/4, and its branch back to the root has length 1.
+-- Thus the left tip receives 2 + 1 / (1 + 4/7), not the result of swapping the lengths.
+example (X : Fin 3 → Fin 2 → ℝ) (m : Fin 2 → ℝ) :
+    ((twoPass fork X m 1).value.map (fun a => a.2.variance)).head? = some (29 / 11) := by
+  norm_num [twoPass, fork, leaf, postorder, preorder, rootMessage, descend, combine]
+
 example : ¬Admissible (.node (none, 0, 1) (leaf (0 : Fin 2)) (leaf 1)) := by
   simp [Admissible]

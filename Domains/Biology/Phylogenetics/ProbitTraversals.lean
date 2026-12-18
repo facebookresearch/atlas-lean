@@ -70,7 +70,10 @@ def rootMessage {N P : ℕ} : BinaryTree (NodeData N × Message P) → Message P
 
 /-- The post-order combination of the messages `l`, `r` of two children on branches of lengths `t`,
 `s`: variance v = ((l.variance + t)⁻¹ + (r.variance + s)⁻¹)⁻¹, mean v · ((l.variance + t)⁻¹ l.mean +
-(r.variance + s)⁻¹ r.mean) (Zhang et al., eq. (3.18)). -/
+(r.variance + s)⁻¹ r.mean).
+
+Source: [Z. Zhang et al., *Large-scale inference of correlation among mixed-type biological
+traits with phylogenetic multivariate probit models* (§3.1.3, Eq. (3.18))][zhang2019probit]. -/
 noncomputable def combine {P : ℕ} (t s : ℝ) (l r : Message P) : Message P :=
   let a := (l.variance + t)⁻¹
   let b := (r.variance + s)⁻¹
@@ -92,8 +95,11 @@ noncomputable def postorder {N P : ℕ} (X : Fin N → Fin P → ℝ) :
       ⟨.node ((none, (t, s)), m) L.value R.value,
         L.operations + R.operations + 6 + 4 * P, L.visits + R.visits + 1⟩
 
-/-- Equation (3.20): combine the parent outside message with the sibling message,
-then add the branch variance to the child. -/
+/-- Combine the parent outside message with the sibling message,
+then add the branch variance to the child.
+
+Source: [Z. Zhang et al., *Large-scale inference of correlation among mixed-type biological
+traits with phylogenetic multivariate probit models* (§3.1.3, Eq. (3.20))][zhang2019probit]. -/
 noncomputable def descend {P : ℕ} (outside sibling : Message P) (s t : ℝ) : Message P :=
   let a := (sibling.variance + s)⁻¹
   let b := outside.variance⁻¹
