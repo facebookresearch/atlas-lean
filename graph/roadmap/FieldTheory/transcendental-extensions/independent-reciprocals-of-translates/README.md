@@ -4,7 +4,7 @@ If $x$ is transcendental in a field extension $E/F$, the reciprocals of $x-a$, i
 
 ## Idea
 
-The coefficients in a putative linear relation come from the base field; each denominator uses the same transcendental element but a different constant.
+[Clear the finitely many denominators](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Algebraic/LinearIndependent.lean#L28 "Transcendental.linearIndependent_sub_inv") in a proposed relation. In the resulting polynomial identity, substituting one of the constants kills every term except the one belonging to it.
 
 ## Statements
 

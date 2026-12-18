@@ -4,7 +4,7 @@ A family in a commutative algebra is algebraically independent over the coeffici
 
 ## Idea
 
-Only the selected entries can appear in a polynomial relation for the restricted family.
+For a pair $(x_1,x_2)$ restricted to the index set $\{2\}$, a test polynomial may involve $x_2$ but not $x_1$.
 
 ## Statements
 

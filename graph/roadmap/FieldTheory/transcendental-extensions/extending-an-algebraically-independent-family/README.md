@@ -4,7 +4,7 @@ For an algebraically independent family in a commutative $R$-algebra, adjoining 
 
 ## Idea
 
-The coefficients for testing the new element may already involve the old entries. The relevant coefficient algebra is the one they generate.
+Regard a polynomial relation as a polynomial in the new variable. Its coefficients are polynomial expressions in the old entries, so constants from the original base ring alone are not the right test.
 
 ## Statements
 
