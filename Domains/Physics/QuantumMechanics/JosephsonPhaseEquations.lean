@@ -79,8 +79,7 @@ private theorem derivWithin_sqrt_mul_exp {s : Set ℝ} {t : ℝ} {ρ θ : ℝ �
 
 -- One amplitude equation, with the derivative in polar form, is equivalent to the equations for
 -- the derivatives `a` of the density and `b` of the phase.
-private theorem amplitude_equation_iff {ħ K U ρ ρ' θ θ' a b : ℝ} (hħ : ħ ≠ 0) (hρ : 0 < ρ)
-    (hρ' : 0 < ρ') :
+private theorem amplitude_equation_iff {ħ K U ρ ρ' θ θ' a b : ℝ} (hħ : ħ ≠ 0) (hρ : 0 < ρ) :
     Complex.I * ↑ħ * (exp (↑θ * Complex.I) * (↑(a / (2 * Real.sqrt ρ)) +
         ↑(Real.sqrt ρ * b) * Complex.I)) =
         ↑U * (↑(Real.sqrt ρ) * exp (↑θ * Complex.I)) +
@@ -177,8 +176,7 @@ theorem two_amplitude_phase_equations {ħ K : ℝ} (hħ : ħ ≠ 0) (I : Set ℝ
   · simp only [ψ₁, ψ₂, δ]
     rw [derivWithin_sqrt_mul_exp (hρ₁ t ht) (hθ₁ t ht) (hpos₁ t ht),
       derivWithin_sqrt_mul_exp (hρ₂ t ht) (hθ₂ t ht) (hpos₂ t ht),
-      amplitude_equation_iff hħ (hpos₁ t ht) (hpos₂ t ht),
-      amplitude_equation_iff hħ (hpos₂ t ht) (hpos₁ t ht),
+      amplitude_equation_iff hħ (hpos₁ t ht), amplitude_equation_iff hħ (hpos₂ t ht),
       show θ₁ t - θ₂ t = -(θ₂ t - θ₁ t) by ring, Real.sin_neg, Real.cos_neg,
       mul_comm (ρ₂ t) (ρ₁ t), mul_neg]
     tauto
