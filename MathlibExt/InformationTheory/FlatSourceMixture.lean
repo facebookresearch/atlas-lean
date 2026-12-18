@@ -16,7 +16,7 @@ import Mathlib.Analysis.Convex.Birkhoff
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, Lemma 6.10, pp. 173–174; the book decomposes a k-source into uniform laws on sets of
-size K=2ᵏ∈ℕ; here an arbitrary finite alphabet and the equivalent atom-cap formulation are used.
+size K=2ᵏ∈ℕ.
 -/
 
 public section
@@ -95,8 +95,9 @@ first draws the subset and then samples uniformly within it. No rationality cond
 imposed on the atom probabilities or mixing weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.2, Lemma 6.10, pp. 173–174; states decomposition for integral K=2ᵏ; here a PMF on exact
-K-subsets gives the original law iff every atom is ≤1/K, with no rationality restriction. -/
+§6.1.2, Lemma 6.10, pp. 173–174, states that every k-source with K = 2ᵏ ∈ ℕ is a convex
+combination of uniform laws on K-sets, written in its proof as Σ_T p_T U_T; the converse
+direction is derived here. -/
 theorem capped_iff_flat_mixture [Finite α] (p : PMF α) (K : ℕ) (hK : 0 < K) :
     (∀ x, (p x).toReal ≤ (K : ℝ)⁻¹) ↔ ∃ W : PMF {s : Finset α // s.card = K},
       W.bind (fun s ↦ uniformFinset s.val (card_pos.mp (s.property.trans_gt hK))) = p := by
