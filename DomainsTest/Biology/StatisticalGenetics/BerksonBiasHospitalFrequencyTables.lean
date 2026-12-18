@@ -13,8 +13,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the spurious difference of either sign
 
-The four admitted frequencies that `hospitalFrequency_tables` compares, computed exactly, and the
-frequency of disease `0` in both groups when every person is admitted.
+The difference between the two groups changes sign between the two choices of the non-trigger
+probabilities. The four admitted frequencies that `hospitalFrequency_tables` compares are computed
+exactly, and so is the frequency of disease `0` in both groups when every person is admitted.
 -/
 
 namespace DomainsTest.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyTables
