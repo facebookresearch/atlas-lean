@@ -10,3 +10,4 @@
 - [Initial trace of the time-scaled heat solution](heat-solution-tendsto-zero-scaled.md)
 - [Heat flow from translated step profiles](heat-flow-from-translated-step-profiles/README.md)
 - [Boundary forcing for half-line heat flow](boundary-forcing-for-half-line-heat-flow/README.md)
+- [Heat evolution of a triangular initial profile](heat-evolution-of-a-triangular-initial-profile.md)
