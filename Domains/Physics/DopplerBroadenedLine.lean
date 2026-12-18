@@ -60,8 +60,8 @@ namespace WantedExt.Physics
 
 open Real
 
--- The density of a Gaussian law with nonzero variance `r` is at least half of its value at the
--- mean `μ` exactly when `(x - μ) ^ 2 ≤ 2 * r * log 2`.
+-- The density of a Gaussian law with mean `μ` and nonzero variance `r` is at least half of its
+-- value at `μ` exactly on the closed interval of half-width `√(2 * r * log 2)` centred at `μ`.
 private lemma setOf_half_peak_le_gaussianPDFReal (μ : ℝ) {r : NNReal} (hr : r ≠ 0) :
     {x : ℝ | (1 / 2) * gaussianPDFReal μ r μ ≤ gaussianPDFReal μ r x} =
       Icc (μ - √(2 * r * log 2)) (μ + √(2 * r * log 2)) := by
