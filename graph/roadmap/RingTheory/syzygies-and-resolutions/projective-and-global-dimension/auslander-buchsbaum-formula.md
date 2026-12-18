@@ -26,7 +26,7 @@ follows by induction and gives the formula for $M$.
 ## Expansion
 
 - Prove that when $\operatorname{depth} M > 0$ and $M$ has finite projective dimension, $\operatorname{depth} R > 0$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
-- Prove that when $\operatorname{depth} R > 0$ and $\operatorname{depth} M > 0$ there is $x \in \mathfrak m$ that is a nonzerodivisor on both $R$ and $M$ (The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
+- Prove that when $\operatorname{depth} R > 0$ and $\operatorname{depth} M > 0$ there is $x$ in the [maximal ideal](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) $\mathfrak m$ that is a nonzerodivisor on both $R$ and $M$ (The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
 - Prove that for such $x$, reducing a minimal finite free resolution of $M$ modulo $x$ gives a minimal finite free resolution of $M/xM$ over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
 - Prove that for such $x$, the depth of $M/xM$ over $R$ equals its depth over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
 - Prove that for such $x$, the depth of $R/xR$ over $R$ equals its depth over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
@@ -48,6 +48,7 @@ follows by induction and gives the formula for $M$.
 - [Depth inequalities in a short exact sequence](depth-in-short-exact-sequence.md)
 - [Depth drops by one modulo a nonzerodivisor](../../local-rings/depth-and-regular-sequences/depth-quot-smul-top.md)
 - [Depth drops by one modulo a nonzerodivisor](../../local-rings/depth-and-regular-sequences/depth-quot-smul-top-add-one.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 
 ## Sources
 
