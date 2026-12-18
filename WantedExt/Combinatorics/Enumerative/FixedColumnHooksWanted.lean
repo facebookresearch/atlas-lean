@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.FixedFirstColumnHook
+public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksCardZeroFixedColumnHookEqTwoColorCount
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookDistinctGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookPartOddGenFun
@@ -75,33 +76,6 @@ theorem partition4431_isFixedColumnHook :
     IsFixedColumnHook partition4431 1 3 1 ∧ ¬ IsFixedColumnHook partition4431 1 4 0 ∧
       ¬ IsFixedColumnHook partition4431 3 4 (-3) := by
   decide
-
-/-- **Zero-fixed hooks in column $m$ and two-colored partitions.** Let $n$ and $m \ge 1$ be
-natural numbers.
-For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
-than $r$ parts), $\lambda'_m$ for the number of its parts that are at least $m$, and
-$h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square $(r, m)$.
-The partition $\lambda$ has an $h$-fixed hook in column $m$ at row $r$ when $r \ge 1$,
-$m \le \lambda_r$ and $h_{r,m}(\lambda) = r + h$.
-The number of partitions of $n$ that have a $0$-fixed hook in column $m$ at some row $r \le n$
-equals the number of triples $(\mu, \nu, L)$ such that, for some $a \le n$, $\mu$ is a partition
-of $a$, $\nu$ is a partition of $n - a$ all of whose parts are at most $m - 1$, and $L$ is a part
-of $\mu$ that occurs exactly $L + m - 1$ times in $\mu$ while none of $L + 1, \dots, L + 2m - 2$
-is a part of $\mu$.
-
-The pair $(\mu, \nu)$ is a partition of $n$ in which the parts $1, \dots, m - 1$ come in two
-colors, $\mu$ collecting the parts of the first color.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 1 (`integers-2025-A28-thm-1`). -/
-public theorem_wanted card_zeroFixedColumnHook_eq_twoColor_count (n m : ℕ) (hm : 1 ≤ m) :
-    ((Finset.univ : Finset n.Partition).filter
-        (fun p =>
-          ((Finset.Icc 1 n).filter (fun s => IsFixedColumnHook p m s 0)).Nonempty)).card =
-      ∑ a ∈ Finset.range (n + 1), ∑ μ : a.Partition,
-        ∑ ν ∈ (Finset.univ : Finset (n - a).Partition).filter (fun ν => ∀ x ∈ ν.parts, x ≤ m - 1),
-          (μ.parts.toFinset.filter (fun L => μ.parts.count L = L + m - 1 ∧
-            Disjoint (Finset.Icc (L + 1) (L + 2 * m - 2)) μ.parts.toFinset)).card
 
 /-- **Generating function for column-$m$ hooks of size $k$.** Let $n$, $m \ge 1$ and $k \ge 1$
 be natural numbers. For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part

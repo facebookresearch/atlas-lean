@@ -17,16 +17,16 @@ public import Mathlib.Algebra.Homology.SpectralSequence.Basic
 /-!
 # Equality of spectral-sequence maps on later pages
 
-Let `α β : S ⟶ T` be morphisms of spectral sequences in an abelian category, with
-arbitrary page shapes and starting page `r₀`. Equality `α.hom N hN = β.hom N hN` at
-`r₀ ≤ N` passes to its successor and every page `r` with `N ≤ r`. Native
-`HomologicalComplex.congr_hom` then gives equality on every component. Object,
-morphism and page-index universes remain independent.
+Let `α β : S ⟶ T` be morphisms of spectral sequences in an abelian category.
+Each integer `r ≥ r₀` selects a page, a homological complex of shape `c r`.
+On that page, `i : ι` indexes an object of the complex.
+
+If the maps agree on page `N ≥ r₀`, they agree on page `N + 1` and hence on every
+page `r ≥ N`. Applying `HomologicalComplex.congr_hom` at `i` gives equality of the
+corresponding components on that page.
 -/
 
 @[expose] public section
-
-open CategoryTheory
 
 universe u v t
 
@@ -36,8 +36,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   {ι : Type t} {c : ℤ → ComplexShape ι} {r₀ : ℤ}
   {S T : SpectralSequence C c r₀}
 
-/-- For spectral-sequence maps in an abelian category, equality at a page `r ≥ r₀`
-passes to the successor page `r + 1` through the native homology comparisons. -/
+/-- Let `S` and `T` be spectral sequences in an abelian category starting on page `r₀`.
+If two morphisms `S ⟶ T` agree on page `r ≥ r₀`, they agree on page `r + 1`. -/
 theorem Hom.hom_eq_successor_of_hom_eq {α β : S ⟶ T} {r : ℤ} {hr : r₀ ≤ r}
     (h : α.hom r hr = β.hom r hr) :
     α.hom (r + 1) (by omega) = β.hom (r + 1) (by omega) := by

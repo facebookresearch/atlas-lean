@@ -490,8 +490,17 @@ theorem complex_d_one_tprod (m : M) (a : Fin 1 → A) :
   rw [face_first_tprod, face_last_tprod]
   congr 2 <;> apply congrArg (PiTensorProduct.tprod k) <;> funext i <;> exact Fin.elim0 i
 
-/-- For commuting nonunital coefficient actions, the degree-two Hochschild boundary is
-the signed sum of the right action, adjacent multiplication and left action faces. -/
+/-- Let $A$ be a nonunital associative algebra over a commutative ring $k$ and let $M$ be a
+$k$-module with commuting left and right actions of $A$. For $m \in M$ and $a,b \in A$,
+the degree-two Hochschild boundary acts on pure tensors by
+
+$$
+b_2(m \otimes a \otimes b) =
+(m \cdot a) \otimes b - m \otimes (ab) + (b \cdot m) \otimes a.
+$$
+
+Here $m \cdot a = r(a^{\mathrm{op}})(m)$ is the right action and $b \cdot m = l(b)(m)$
+is the left action. All tensor products are over $k$. -/
 theorem complex_d_two_tprod (m : M) (a : Fin 2 → A) :
     ((complex l r h).d 2 1).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
       r (MulOpposite.op (a 0)) m ⊗ₜ[k]

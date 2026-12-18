@@ -1,5 +1,6 @@
 # Differential inequalities and comparison
 
+- [A local Lipschitz estimate for observation time, starting time, and initial state](joint-lipschitz-estimate-for-two-clocks-and-the-initial-state.md)
 - [Comparison with a strict barrier on an interval](le-of-lt-on-eq.md)
 - [One-sided decay estimate for a linear differential inequality](le-of-decay.md)
 - [Two-sided decay estimate for a linear differential inequality](abs-le-of-decay.md)

@@ -6,6 +6,7 @@
 - [Ghost data compatible with a Frobenius lift come from a Witt vector](exists-forall-ghost-component-eq-of-sub.md)
 - [Restriction and power-series addition for big Witt vectors](big-witt-vectors/README.md)
 - [Homomorphisms from Witt vectors over finite fields commute with Frobenius](ring-hom-map-frobenius-of-finite.md)
+- [From ghost components to integral Witt coordinate polynomials](universal-witt-coordinate-polynomials/README.md)
 - [Divisibility of Witt coefficients from divisible ghost components](coeff-mem-span-of-ghost-component-mem-sp.md)
 
 ## Big Witt vectors and binomial rings

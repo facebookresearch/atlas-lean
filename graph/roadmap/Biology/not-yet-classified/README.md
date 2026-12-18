@@ -8,6 +8,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Adaptive Walk Invasion](adaptive-walk-invasion/README.md)
 - [Branch And Bound Alignment Bounds](branch-and-bound-alignment-bounds/README.md)
 - [Canonical Arc Diagram Returns](canonical-arc-diagram-returns/README.md)
+- [Chao Lee Estimator](chao-lee-estimator/README.md)
 - [Colon Cancer Fokker Planck Variation](colon-cancer-fokker-planck-variation/README.md)
 - [Compacted De Bruijn Unitigs](compacted-de-bruijn-unitigs/README.md)
 - [Conflict Hypergraph Rounding](conflict-hypergraph-rounding/README.md)

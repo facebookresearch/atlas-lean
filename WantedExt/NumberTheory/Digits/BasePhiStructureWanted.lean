@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderC
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoBlockOneZerosDot
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructureLucasIntervals
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiPropagationPrinciple
+public import MathlibExt.NumberTheory.Digits.BeattySetComplement
 
 /-!
 # The structure of base phi expansions
@@ -44,16 +45,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Generalized Beatty sequence.** Let $\varphi$ be the golden ratio. For integers $p, q, r$, the
-generalized Beatty sequence $V(p, q, r)$ is the integer sequence defined for every natural number
-$n$, including $n = 0$, by $V(p, q, r)(n) = p\lfloor n\varphi \rfloor + qn + r$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 5. -/
-noncomputable def generalizedBeatty (p q r : ℤ) (n : ℕ) : ℤ :=
-  p * ⌊(n : ℝ) * φ⌋ + q * n + r
-
 /-- **Generalized Beatty sequence at zero.** Let $\varphi$ be the golden ratio. For all integers
 $p, q, r$, the generalized Beatty sequence $V(p, q, r)(n) = p\lfloor n\varphi \rfloor + qn + r$
 takes the value $V(p, q, r)(0) = r$ at $n = 0$.
@@ -75,16 +66,6 @@ theorem generalizedBeatty_one (p q r : ℤ) : generalizedBeatty p q r 1 = p + q 
     exact ⟨by simpa using Real.one_lt_goldenRatio.le, by
       simpa [one_add_one_eq_two] using Real.goldenRatio_lt_two⟩
   simp [generalizedBeatty, h]
-
-/-- **Terms of a generalized Beatty sequence.** For integers $p$, $q$ and $r$, this is the set of
-integers $p \lfloor n\varphi \rfloor + qn + r$ for natural numbers $n \ge 1$, where $\varphi$ is
-the golden ratio: the set of terms $V(p, q, r)(n)$, $n \ge 1$, of the generalized Beatty
-sequence $V(p, q, r)$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 5. -/
-def beattySet (p q r : ℤ) : Set ℤ :=
-  {x | ∃ n : ℕ, 1 ≤ n ∧ x = generalizedBeatty p q r n}
 
 /-- **Terms of a generalized Beatty sequence from index zero.** For integers $p$, $q$ and $r$, this
 is the set of integers $p \lfloor n\varphi \rfloor + qn + r$ for all natural numbers $n \ge 0$,
@@ -129,23 +110,6 @@ public theorem_wanted generalizedBeatty_comp_wythoff (p q r : ℤ) (n : ℕ) (hn
     generalizedBeatty p q r ⌊(n : ℝ) * φ⌋₊ = generalizedBeatty (p + q) p (r - p) n ∧
       generalizedBeatty p q r (⌊(n : ℝ) * φ⌋₊ + n) =
         generalizedBeatty (2 * p + q) (p + q) r n
-
-/-- **Complement of the lower Wythoff part of a generalized Beatty sequence.** Let $\varphi$ be the
-golden ratio and, for integers $a$, $b$, $c$, let $V(a, b, c)$ be the set of integers
-$a \lfloor n\varphi \rfloor + bn + c$ for natural numbers $n \ge 1$. Let $p$, $q$, $r$ be
-integers with $p + q > 0$ and $2p + q > 0$. If $U$ and $W$ are disjoint sets of integers with
-$U \cup W = V(p, q, r)$ and $U = V(p + q, p, r - p)$, then $W = V(2p + q, p + q, r)$.
-
-This is the converse of the composition lemma. The hypotheses $p + q > 0$ and $2p + q > 0$ say
-that the sequence $n \mapsto p \lfloor n\varphi \rfloor + qn + r$ is increasing, as the paper's
-sequences are.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 4 (`integers-2024-A24-lem-4`). -/
-public theorem_wanted beattySet_complement_of_lowerWythoff (p q r : ℤ) (hpq : 0 < p + q)
-    (h2pq : 0 < 2 * p + q) (U W : Set ℤ) (hdisj : Disjoint U W)
-    (hunion : U ∪ W = beattySet p q r) (hU : U = beattySet (p + q) p (r - p)) :
-    W = beattySet (2 * p + q) (p + q) r
 
 /-- **First differences of a generalized Beatty sequence.** Let $\varphi$ be the golden ratio, for
 integers $p, q, r$ let $V(p, q, r)$ be the sequence $n \mapsto p\lfloor n\varphi \rfloor + qn + r$

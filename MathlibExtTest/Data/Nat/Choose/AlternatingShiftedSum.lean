@@ -24,6 +24,21 @@ example {n : ℕ} (hn : 1 ≤ n) :
 example :
     ∑ i ∈ range 4, ((3 : ℕ).choose i : ℤ) * (-1) ^ i * ((11 - i).choose 7 : ℤ) = 70 :=
   alternating_sum_choose_mul_choose_sub (ℓ := 3) (n := 11) (j := 2) (s := 1)
-    (by decide) (by decide) (by decide) (by decide)
+    (hℓ := by decide) (hℓn := by decide) (hj := by decide) (hjn := by decide)
+
+-- The general theorem permits a zero difference order, with a nonzero shift.
+example :
+    ∑ i ∈ range 1, ((0 : ℕ).choose i : ℤ) * (-1) ^ i * ((3 - i).choose 1 : ℤ) = 3 := by
+  calc
+    _ = ((3 : ℕ).choose 1 : ℤ) :=
+      alternating_sum_choose_mul_choose_sub_of_le_of_pos
+        (ℓ := 0) (n := 3) (j := 1) (s := 1) (by decide) le_rfl
+    _ = 3 := by decide
+
+-- The general theorem also permits a lower binomial index greater than n.
+example :
+    ∑ i ∈ range 2, ((1 : ℕ).choose i : ℤ) * (-1) ^ i * ((1 - i).choose 2 : ℤ) = 0 := by
+  simpa using alternating_sum_choose_mul_choose_sub_of_le_of_pos
+    (ℓ := 1) (n := 1) (j := 2) (s := 0) le_rfl (by decide)
 
 end MetaMathlibExt

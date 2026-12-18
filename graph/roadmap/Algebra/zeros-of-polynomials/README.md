@@ -2,6 +2,7 @@
 
 Location, counting and multiplicity of the zeros of polynomials: real-rootedness, stability, interlacing, root bounds and Sturm sequences.
 
+- [Subspace polynomials over finite fields](subspace-polynomials-over-finite-fields/README.md)
 - [L1 norm and root bounds for polynomials](l1-norm-and-root-bounds-for-polynomials/README.md)
 - [Parity-change bound on real zeros](parity-change-bound-on-real-zeros/README.md)
 - [Real roots of cubics](real-roots-of-cubics/README.md)

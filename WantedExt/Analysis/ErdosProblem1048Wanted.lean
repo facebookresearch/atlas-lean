@@ -35,6 +35,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.ErdosProblem1048
 
 @[expose] public section
 
@@ -51,10 +52,6 @@ that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
 positive large-diameter claim is preserved as `conjecture`; its negation is
 the unregistered companion `disprovedConjecture`. The examples and bounds that
 source attributes to Pommerenke are the targets below. -/
-
-/-- The sublevel set `{z : |f(z)| ≤ 1}` (cf. Erdos1043, inlined). -/
-def levelSet (f : Polynomial ℂ) : Set ℂ :=
-  {z : ℂ | ‖f.eval z‖ ≤ 1}
 
 /-- The strict sublevel set `{z : |f(z)| < 1}`. -/
 def openLevelSet (f : Polynomial ℂ) : Set ℂ :=
@@ -120,19 +117,6 @@ def positiveLeHalf : Prop :=
   ∀ (r : ℝ) (_hr₀ : 0 ≤ r) (_hr₁ : r ≤ 1 / 2) (f : ℂ[X])
     (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     2 ≤ Metric.ediam (connectedComponentIn (levelSet f) 0)
-
-/-- **Sublevel component of 0 for zⁿ has diameter 2.**
-The statement that, for every natural number $n \ge 1$, the connected component containing $0$ of
-$\{ z \in \mathbb{C} : |z^n| \le 1 \}$ has diameter exactly $2$ (in $[0, \infty]$).
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, when all roots $z$ of a monic
-polynomial $f$ satisfy $|z| \le r$ with $0 \le r \le 1/2$, the component of
-$\{ z : |f(z)| \le 1 \}$ containing $0$ has diameter at least $2$, which $f(z) = z^n$ shows is
-best possible. -/
-def monomialDiameter : Prop :=
-  ∀ (n : ℕ) (_hn : 1 ≤ n),
-    Metric.ediam (connectedComponentIn (levelSet ((X : ℂ[X]) ^ n)) 0) = 2
 
 /-- The statement that for `1 / 2 < r ≤ (√5 - 1) / 2`, every monic polynomial of positive degree
 whose roots `z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel
@@ -202,17 +186,6 @@ per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
 `OpenConjectures/Analysis/ErdosProblem1048`.
 -/
 public theorem_wanted positiveLeHalf_holds : positiveLeHalf
-
-/-- **Unit sublevel component of zⁿ at the origin has diameter 2.**
-For every natural number $n \ge 1$, the connected component containing $0$ of
-$\{ z \in \mathbb{C} : |z^n| \le 1 \}$ has diameter exactly $2$ (in $[0, \infty]$).
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, when all roots $z$ of a monic
-polynomial $f$ satisfy $|z| \le r$ with $0 \le r \le 1/2$, the component of
-$\{ z : |f(z)| \le 1 \}$ containing $0$ has diameter at least $2$, which $f(z) = z^n$ shows is
-best possible. -/
-public theorem_wanted monomialDiameter_holds : monomialDiameter
 
 /--
 **The `1 / r` bound for `1 / 2 < r ≤ (√5 - 1) / 2`.** This is the statement that for

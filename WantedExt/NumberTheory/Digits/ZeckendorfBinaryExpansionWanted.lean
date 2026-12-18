@@ -36,6 +36,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfClosureUnitReduction
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorfCollectionSubsetIff
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeckendorfBinaryCountDivRpow
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDecomposition
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -281,32 +282,6 @@ pp. 7, 18-38). Zero-based conventions as above: the paper's `β̄^{b+1}` is `max
 `β^b` is `Finsupp.single (b - 1) 1`, `res_n(ε)` keeps the indices `< n`, `Q_n` is `Q (n - 1)`,
 `ω = Q 0` and `ω̃ = Q' 0` (Theorem 6 gives `Q m = ω ^ (m + 1)`), and `γ = log_φ̃ φ`
 is `Real.logb (Q' 0) (Q 0)`. -/
-
-/-- **Periodic Zeckendorf pairs.** Two lists $L$ and $\tilde L$ of natural numbers form a periodic
-Zeckendorf pair when both have length at least $2$ and a nonzero first entry, and the periodic
-Zeckendorf collection $E$ determined by $L$ is a proper subset of the periodic Zeckendorf
-collection $\tilde E$ determined by $\tilde L$.
-
-This is the standing assumption of Sections 3 and 4 of the source.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 3.1. -/
-public structure IsPeriodicZeckendorfPair (L L' : List ℕ) : Prop where
-  two_le_length : 2 ≤ L.length
-  head_ne_zero : L.getD 0 0 ≠ 0
-  two_le_length' : 2 ≤ L'.length
-  head_ne_zero' : L'.getD 0 0 ≠ 0
-  ssubset : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L'
-
-/-- **Periodic Zeckendorf pairs are nested.** If the lists $L$ and $\tilde L$ form a periodic
-Zeckendorf pair, then the periodic Zeckendorf collection determined by $L$ is contained in the
-periodic Zeckendorf collection determined by $\tilde L$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 3.1. -/
-public theorem IsPeriodicZeckendorfPair.subset {L L' : List ℕ} (h : IsPeriodicZeckendorfPair L L') :
-    periodicZeckendorfCollection L ⊆ periodicZeckendorfCollection L' :=
-  h.ssubset.subset
 
 /-- **Evaluation of a coefficient function at a real sequence.** For a real sequence $Q$ and a
 coefficient function $\varepsilon \colon \mathbb{N} \to \mathbb{N}$, not necessarily finitely
@@ -589,28 +564,6 @@ Lemma 3 (`integers-2025-A25-lem-3`). -/
 public theorem_wanted forall_zeckendorfRev_mem_iff_mem_lStarClosure (L : List ℕ)
     (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {ε : ℕ → ℕ} (hε : ε ≠ 0) :
     (∀ n, zeckendorfRev n ε ∈ periodicZeckendorfCollection L) ↔ ε ∈ lStarClosure L
-
-/-- **Decomposition along $L^*$-blocks (Corollary 1).** Let $L$ and $\tilde L$ be a periodic
-Zeckendorf pair, let $E^*$ and $\tilde E^*$ be the collections determined by $L$ and $\tilde L$,
-and let $\varepsilon \in \tilde E^*$. Index coefficient functions from $1$. For $b \ge 0$, let
-$\eta_b$ agree with $\varepsilon$ at the indices $\le b$ and vanish elsewhere, and let
-$\mu_b = \varepsilon - \eta_b$. Call $b$ a decomposition index of $\varepsilon$ if $\eta_b$ is a
-sum of disjoint proper $L^*$-blocks with support intervals inside $[1, b]$ and
-$\bar\beta^{b+1} \le_d \mu_b$, where $\bar\beta^{b+1}$ is the maximal $L^*$-block starting at
-index $b + 1$ and $\le_d$ means equal or smaller in the descending lexicographic order. Then
-$\varepsilon \in E^*$ if and only if $\varepsilon$ has no decomposition index, and if
-$\varepsilon \notin E^*$, then $\varepsilon$ has exactly one decomposition index.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Corollary 1 (`integers-2025-A25-cor-1`). -/
-public theorem_wanted lStarBar_decomposition {L L' : List ℕ} (hp : IsPeriodicZeckendorfPair L L')
-    {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L') :
-    (ε ∈ lStarCollection L ↔ ¬ ∃ b I, IsLStarBlockSum L I (fun i => if i < b then ε i else 0) ∧
-        (∀ p ∈ I, p.2 < b) ∧ (maxLStarBlock L b = (fun i => if i < b then 0 else ε i) ∨
-          DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i))) ∧
-    (ε ∉ lStarCollection L → ∃! b, ∃ I, IsLStarBlockSum L I (fun i => if i < b then ε i else 0) ∧
-        (∀ p ∈ I, p.2 < b) ∧ (maxLStarBlock L b = (fun i => if i < b then 0 else ε i) ∨
-          DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i)))
 
 open Classical in
 /-- **Lemma 10: $\mathrm{rev}_n$ of the bar of $\mathrm{rev}_n(\varepsilon)$.** Let

@@ -13,6 +13,7 @@ The fixed subring records the elements unchanged by every symmetry. Products ove
 
 ## Related results
 
+- For a compact totally disconnected group acting continuously by algebra automorphisms on a discrete commutative algebra whose fixed elements are the image of its base: [Integrality for a continuous profinite action](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Invariant/Profinite.lean#L48 "Algebra.IsInvariant.isIntegral_of_profinite"), and [Conjugacy of primes with equal contraction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Invariant/Profinite.lean#L60 "Algebra.IsInvariant.exists_smul_of_under_eq_of_profinite").
 - For the coset sum viewed as a map in group cohomology: [Corestriction in degree zero is the norm](../../../RepresentationTheory/not-yet-classified/cor-zero-apply.md).
 - Conjugacy of the primes above a prime of $A^G$: [Primes with the same contraction to an invariant ring are conjugate](../../not-yet-classified/invariant-point-maps/exists-smul-eq-of-under-eq.md).
 - Finite generation of the invariants of a finite group acting by $k$-algebra automorphisms on a finitely generated algebra over a field $k$: [Finiteness over a subring containing the invariants](../module-finite-and-finite-type-of-finite.md).

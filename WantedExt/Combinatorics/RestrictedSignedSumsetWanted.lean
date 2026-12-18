@@ -117,27 +117,6 @@ public theorem card_restrictedSignedSumset_three_four :
     (restrictedSignedSumset 3 {1, 2, 3, 4}).card = 19 := by
   decide
 
-/-- **Lower bounds for restricted signed sumsets of nonnegative integers.** Let $h$ and $k$ be
-integers with $1 \le h \le k$, let $A$ be a set of $k$ nonnegative integers, and write
-$h^{\wedge}_{\pm} A$ for the restricted signed $h$-fold sumset of $A$. If $0 \notin A$, then
-$2|h^{\wedge}_{\pm} A| \ge 4(hk - h^2) + h(h+1) + 2$; if $0 \in A$, then
-$2|h^{\wedge}_{\pm} A| \ge 4(hk - h^2) + h(h-1) + 2$.
-
-The source states these bounds divided by $2$. Its remark that they are optimal for
-$h = 1$, $h = 2$ and $h = k$ is not formalized.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 1. -/
-public theorem_wanted card_restrictedSignedSumset_general_lower_bounds
-    (h k : ℕ) (A : Finset ℤ) (hh : 0 < h) (hk : h ≤ k) (hcard : A.card = k)
-    (hnonneg : ∀ a ∈ A, 0 ≤ a) :
-    (0 ∉ A →
-      2 * ((restrictedSignedSumset h A).card : ℤ) ≥
-        4 * ((h : ℤ) * k - (h : ℤ) ^ 2) + (h : ℤ) * (h + 1) + 2) ∧
-    (0 ∈ A →
-      2 * ((restrictedSignedSumset h A).card : ℤ) ≥
-        4 * ((h : ℤ) * k - (h : ℤ) ^ 2) + (h : ℤ) * (h - 1) + 2)
-
 
 
 /-- **Inverse theorem for the extremal restricted signed sumset of positive integers.** Let $h$
@@ -222,23 +201,6 @@ public theorem_wanted eq_scaled_zeroInterval_of_extremal
       (a ⟨1, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.succ_lt_succ (Nat.zero_lt_succ 2))
         (Nat.le_trans hh hk)) (Nat.sub_le k 1)⟩) (zeroInterval k)
 
-
-/-- **Lower bound for restricted signed 4-fold sumsets of positive integers.** Let $k \ge 5$,
-let $A$ be a set of $k$ positive integers, and write $4^{\wedge}_{\pm} A$ for the restricted
-signed 4-fold sumset of $A$. Then $|4^{\wedge}_{\pm} A| \ge 8k - 15$. Moreover,
-$|4^{\wedge}_{\pm} A| = 8k - 15$ if and only if $A = m \cdot \{1, 3, \dots, 2k - 1\}$, where
-$m = \min A$ and $m \cdot B = \{mb : b \in B\}$.
-
-The source states only that equality forces this form; the converse is included here.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 9. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge
-    (k : ℕ) (A : Finset ℤ) (hk : 5 ≤ k) (hcard : A.card = k)
-    (hpos : ∀ a ∈ A, 0 < a) :
-    ((restrictedSignedSumset 4 A).card : ℤ) ≥ 8 * (k : ℤ) - 15 ∧
-    (((restrictedSignedSumset 4 A).card : ℤ) = 8 * (k : ℤ) - 15 ↔
-      ∃ m ∈ A, (∀ a ∈ A, m ≤ a) ∧ A = scaleFinset m (oddProgression k))
 
 /-- **Restricted signed 4-fold sumsets when exactly one gap differs from twice the minimum.**
 Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \dots, a_5\}$,

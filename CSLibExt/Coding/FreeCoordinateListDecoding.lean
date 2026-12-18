@@ -23,8 +23,7 @@ code of minimum distance one when the code is nonempty and the alphabet has at l
 Source: [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*
 (26 August 2025, §7.6, Exercise 7.3(1)–(2), p. 151)][guruswami2025coding].
 For positive relative radii with an integral error threshold, the exercise asks for a list bound
-of $qL$. The exact count, the bound at every integer radius, the case $ρ=0$, and the exact
-cardinality of the extended code are derived here.
+of $qL$. The exact count, the bound at every integer radius and the case $ρ=0$ are derived here.
 -/
 
 @[expose] public section
@@ -58,8 +57,8 @@ differ in exactly one, so the minimum distance is one regardless of the original
 
 Source: [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*
 (26 August 2025, §7.6, Exercise 7.3(1), p. 151)][guruswami2025coding].
-The exercise specifies the dimension parameter and unit distance. The exact cardinality
-$q|C|$ for an arbitrary nonempty code is derived here. -/
+The exercise asks for dimension $k+1$, that is $q|C|$ words, and unit distance; the hypotheses
+that $C$ is nonempty and $q\ge2$, which distance one needs, are made explicit here. -/
 theorem size_and_distance (C : Finset (Fin n → A)) (hC : C.Nonempty) (hq : 2 ≤ Fintype.card A) :
     (extend C).card = Fintype.card A * C.card ∧
       (∀ x ∈ extend C, ∀ y ∈ extend C, x ≠ y → 1 ≤ hammingDist x y) ∧
@@ -129,7 +128,7 @@ Its dimension exceeds that of $C$ by one.
 
 Source: [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*
 (26 August 2025, §7.6, Exercise 7.3(2), p. 151)][guruswami2025coding].
-The exercise asks for a linear extension. The dimension formula for this construction
+The exercise asks for a linear extension of dimension $k+1$ over $\mathbb{F}_q$; the statement
 over an arbitrary field is derived here. -/
 theorem linear_free_parameters {F : Type*} [Field F]
     (C : Cslib.CodingTheory.LinearCode F (Fin n)) :
